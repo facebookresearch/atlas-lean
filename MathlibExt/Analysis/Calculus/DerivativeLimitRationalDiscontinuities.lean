@@ -99,9 +99,10 @@ theorem tendstoUniformly_div_one_add_sq :
 $f_n(x)=x/(1+(nx)^2)$ one has $|f_n'(x)|\le1$ for all $n$ and $x$. Moreover $f_n'(x)\to1$ if
 $x=0$ and $f_n'(x)\to0$ if $x\ne0$, and this pointwise limit is discontinuous at the origin.
 
-Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(b) (posed as an exercise) and (c), p.
-245, https://www.jirka.org/ra/. Part (c) asks for a limit discontinuous at zero; its explicit
-values are computed here. The derivative bound also holds at the extra initial index $n=0$. -/
+Source: Jiří Lebl, *Basic Analysis I*, v6.3, Exercise 6.2.21(b,c) (posed as exercises),
+p. 245, https://www.jirka.org/ra/. Part (b) asks for the derivative bound and part (c) for a
+pointwise limit discontinuous at zero. The explicit limit values and the bound at the extra
+initial index $n=0$ are derived here. -/
 theorem abs_deriv_le_one_and_tendsto_deriv :
     (∀ (n : ℕ) (x : ℝ), |deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * y) ^ 2)) x| ≤ 1) ∧
     (∀ x : ℝ, Tendsto (fun n : ℕ ↦ deriv (fun y : ℝ ↦ y / (1 + ((n : ℝ) * y) ^ 2)) x) atTop

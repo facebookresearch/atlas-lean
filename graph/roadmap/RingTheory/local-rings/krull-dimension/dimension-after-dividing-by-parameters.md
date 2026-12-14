@@ -23,9 +23,9 @@ $$
 
 ## Remarks
 
-- Altman and Kleiman state the analogous result for a system of parameters of a finitely generated module over a Noetherian local ring as Exercise (21.6).
+- Altman and Kleiman pose the analogous formula for a system of parameters of a finite module over a Noetherian local ring as Exercise (21.6); the ring case takes the module to be the ring.
 
 ## Sources
 
-- The Stacks Project, version 58aa526 (9 December 2026), Section 10.60 (Dimension), Lemma 10.60.14, <https://stacks.math.columbia.edu/tag/02IE>, and Section 10.59 (Noetherian local rings), Definition 10.59.1, <https://stacks.math.columbia.edu/tag/07DU>, for ideals of definition.
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, September 1, 2013, Exercise (21.6), p. 126, and its solution, p. 229, <https://web.mit.edu/18.705/www/13Ed.pdf> (the module version mentioned above).
+- The Stacks Project, version 58aa526, Section 10.60 (Dimension), Lemma 10.60.14, <https://stacks.math.columbia.edu/tag/02IE>, and Section 10.59 (Noetherian local rings), Definition 10.59.1, <https://stacks.math.columbia.edu/tag/07DU>, for ideals of definition.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, September 1, 2013, <https://web.mit.edu/18.705/www/13Ed.pdf>. The module version is posed as an exercise in (21.6), p. 126; its solution is on p. 229.
