@@ -33,7 +33,7 @@ A prerequisite in Analysis is the exact Taylor coefficient at zero of the princi
 - [Continuation away from exceptional values](continuation-off-exceptional-values.md)
 - [Transfer of an expansion at one singularity](../transfer-theorems/single-singularity-transfer.md)
 - [Transfer of expansions at several dominant singularities](../transfer-theorems/multiple-singularity-transfer.md)
-- [Coefficient expansion of an algebraic power](../transfer-theorems/algebraic-power-coefficients.md)
+- [Coefficient expansion of an algebraic power](../transfer-theorems/algebraic-power-coefficient-expansion.md)
 
 ## Sources
 

@@ -24,7 +24,7 @@ Missing: the simple holomorphic root and uniform transfer of the model and remai
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
 - [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
 - [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
-- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficients.md)
+- [Coefficient expansion of an algebraic power](../../singularity-analysis/transfer-theorems/algebraic-power-coefficient-expansion.md)
 - [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
 
 ## Sources
