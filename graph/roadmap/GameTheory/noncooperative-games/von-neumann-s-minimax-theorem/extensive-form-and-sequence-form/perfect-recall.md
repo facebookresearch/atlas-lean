@@ -1,10 +1,6 @@
 # Perfect recall
 
-For a node $u$ and player $i$, the *sequence* $\sigma_i(u)$ is the list of pairs (information set of $i$, choice taken) on the path from the root to $u$. Player $i$ has *perfect recall* if any two nodes in the same information set $h \in H_i$ have the same sequence $\sigma_i$; equivalently, player $i$ never forgets its own earlier information and choices. Under perfect recall each information set $h$ has a unique preceding sequence $\sigma_h$.
-
-## Depends on
-
-- [Finite extensive-form game with information sets](finite-extensive-form-game-with-information-sets.md)
+Let $t$ be a [finite extensive-form game with information sets](finite-extensive-form-game-with-information-sets.md), with chance and decision nodes. For a terminal history $\ell$ and a player $i$, the *personal trace* $\sigma_i(\ell)$ is the list of pairs (information set of $i$, action chosen there) on the path from the root to $\ell$, in order from the root. An *occurrence* of an information set $h \in H_i$ is a position of $h$ in the personal trace of some terminal history, and its *own past* is the part of the trace before it. Player $i$ has *perfect recall* if all occurrences of each information set $h \in H_i$ have the same own past: whenever $\sigma_i(\ell) = p \, (h, a) \, q$ and $\sigma_i(\ell') = p' \, (h, a') \, q'$, then $p = p'$.
 
 ## Sources
 
