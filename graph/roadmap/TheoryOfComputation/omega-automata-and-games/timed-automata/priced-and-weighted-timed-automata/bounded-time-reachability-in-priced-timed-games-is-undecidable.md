@@ -1,8 +1,8 @@
 # Bounded-time reachability in priced timed games is undecidable
 
-No algorithm decides whether Player 1 has a winning strategy for a bounded-time reachability objective in a priced timed game with five clocks and price rates $0$ and $1$.
+No algorithm decides whether Player 1 has a winning strategy for the bounded-time reachability objective $\mathrm{TBReach}(18, 40)$ in a priced timed game with five clocks and price rates $0$ and $1$.
 
-**Theorem.** For [priced timed games](priced-timed-games-with-constrained-price-bounde.md) with five or more clocks, location price rates in $\{0, 1\}$ and label prices $0$, the following problem is undecidable: given such a game with a designated initial location, decide whether Player 1 has a winning strategy for the objective $\mathrm{TBReach}(K, T)$ from the initial location with all clocks at $0$. Undecidability holds already for the constants $K = 18$ and $T = 40$.
+**Theorem.** For [priced timed games](priced-timed-games-with-constrained-price-bounde.md) with five or more clocks, location price rates in $\{0, 1\}$ and label prices $0$, the following problem is undecidable: given such a game and a configuration $(\ell_0, \nu_0)$ of it, where $\nu_0$ assigns rational values to the clocks, decide whether Player 1 has a winning strategy for the objective $\mathrm{TBReach}(18, 40)$ from $(\ell_0, \nu_0)$, that is, whether Player 1 can keep the payoff at most $18$ while the total elapsed time stays within $40$ time units.
 
 ## Remarks
 
@@ -21,4 +21,4 @@ The source's claims beyond the statement above.
 
 ## Sources
 
-- T. Brihaye, G. Geeraerts, S. N. Krishna, L. Manasa, B. Monmege and A. Trivedi, "Adding negative prices to priced timed games", in *CONCUR 2014 – Concurrency Theory*, Lecture Notes in Computer Science 8704, pp. 560–575, Springer, 2014, doi:10.1007/978-3-662-44584-6_38; numbering of the version arXiv:1404.5894v6: Theorem 2 (item 2), the proof sketch in Section 4, and Lemma 10 of Appendix C.3 ($\mathrm{TBReach}(18, 40)$ for price rates in $\{0, 1\}$ and five or more clocks, with zero prices on labels). The source's definition of a priced timed game (Definition 2) has no designated initial configuration; its reductions start in the first instruction module with the clocks at $0$.
+- T. Brihaye, G. Geeraerts, S. N. Krishna, L. Manasa, B. Monmege and A. Trivedi, "Adding negative prices to priced timed games", in *CONCUR 2014 – Concurrency Theory*, Lecture Notes in Computer Science 8704, pp. 560–575, Springer, 2014, doi:10.1007/978-3-662-44584-6_38; numbering of the version arXiv:1404.5894v6: Theorem 2 (item 2), the proof sketch in Section 4, and Lemma 10 of Appendix C.3 ($\mathrm{TBReach}(18, 40)$ for price rates in $\{0, 1\}$ and five or more clocks, with zero prices on labels). The source's definition of a priced timed game (Definition 2) has no designated initial configuration; it plays reachability-cost games from a configuration of the game graph (Section 2: "A reachability-cost game begins with a token placed on some initial vertex"), and each reduction enters an instruction module with clock values determined by the counters (Appendix C), so the problems are posed from a given configuration.
