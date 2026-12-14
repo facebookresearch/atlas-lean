@@ -33,7 +33,7 @@ at bounded stopping times. The value is a supremum in the extended reals.
 ## References
 
 * [Hu, Imkeller and Müller, *Utility maximization in incomplete markets*
-  (§§1–2, electronic reprint pp. 3–6)][hu2005utility].
+  (§§1–2, electronic reprint pp. 3–7)][hu2005utility].
 -/
 
 @[expose] public section
@@ -226,9 +226,10 @@ abbrev BoundedStoppingTime (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›) (T 
 integrable for time times probability, and belongs to the volatility image of the closed
 stock constraint almost everywhere for that measure. Wealth is represented continuously on
 the horizon and agrees at each fixed time almost surely with capital plus the coordinate
-Itô integrals and the drift integral. Its exponential at all bounded stopping times must
-be measurable up to null sets and uniformly integrable. Continuity identifies the integral
-version used at random times; a fixed-time equivalence alone would not specify it.
+Itô integrals and the drift integral, with `p · θ` integrable on `[0, T]` almost surely,
+which is automatic here. Its exponential at all bounded stopping times must be uniformly
+integrable. Continuity identifies the integral version used at random times; a fixed-time
+equivalence alone would not specify it.
 
 Source: [Hu, Imkeller and Müller, *Utility maximization in incomplete markets*
 (§2, Definition 1 and Remark 5, electronic reprint pp. 5–6)][hu2005utility]. -/
@@ -246,15 +247,13 @@ def IsAdmissible (M : BrownianMarket P F T d m) (C : ClosedConstraint d)
     (∑ j, itoIntegral P F (M.W j) (fun u y => p u y j) t ω) +
     ∫ s in (0 : ℝ)..t, p s.toNNReal ω ⬝ᵥ marketPriceOfRisk (M.volatility s.toNNReal ω)
       (M.drift s.toNNReal ω)) ∧
-  (∀ τ : BoundedStoppingTime F T,
-    AEMeasurable (fun ω => Real.exp (-α * stoppedValue X τ.val ω)) P) ∧
   UniformIntegrable (fun (τ : BoundedStoppingTime F T) ω =>
     Real.exp (-α * stoppedValue X τ.val ω)) 1 P
 
 /-- A bounded terminal liability is measurable at the horizon and essentially bounded.
 
 Source: [Hu, Imkeller and Müller, *Utility maximization in incomplete markets*
-(§§1–2, bounded terminal liability and Eq. (5), electronic reprint pp. 5–6)][hu2005utility]. -/
+(§§1–2, bounded terminal liability and Eq. (5), electronic reprint pp. 5 and 7)][hu2005utility]. -/
 structure TerminalLiability (P : Measure Ω) (F : Filtration ℝ≥0 ‹MeasurableSpace Ω›)
     (T : ℝ≥0) where
   /-- The liability paid at the horizon. -/
@@ -268,7 +267,7 @@ structure TerminalLiability (P : Measure Ω) (F : Filtration ℝ≥0 ‹Measurab
 exponential loss, in `EReal`. An infinite integral gives minus infinity, not zero.
 
 Source: [Hu, Imkeller and Müller, *Utility maximization in incomplete markets*
-(§2, Eq. (5), electronic reprint p. 6)][hu2005utility]. The extended-real convention
+(§2, Eq. (5), electronic reprint p. 7)][hu2005utility]. The extended-real convention
 is specified here. -/
 noncomputable def expectedUtility (P : Measure Ω) (α : ℝ) (netWealth : Ω → ℝ) : EReal :=
   -((∫⁻ ω, ENNReal.ofReal (Real.exp (-α * netWealth ω)) ∂P) : EReal)
@@ -278,7 +277,7 @@ minus the liability, over admissible exposure and wealth pairs. Risk aversion `�
 strictly positive, and the supremum of an empty admissible class is minus infinity.
 
 Source: [Hu, Imkeller and Müller, *Utility maximization in incomplete markets*
-(§2, Eq. (5), electronic reprint p. 6)][hu2005utility]. The empty-class convention
+(§2, Eq. (5), electronic reprint p. 7)][hu2005utility]. The empty-class convention
 is specified here. -/
 noncomputable def value (M : BrownianMarket P F T d m) (C : ClosedConstraint d)
     (x : ℝ) (α : {a : ℝ // 0 < a}) (L : TerminalLiability P F T) : EReal :=

@@ -52,14 +52,11 @@ private def cashMarket : BrownianMarket (Measure.dirac PUnit.unit)
 -- Cash starts with capital x and satisfies the stopping-time requirement for every risk aversion.
 example (x α : ℝ) : IsAdmissible cashMarket ⟨{0}, isClosed_singleton⟩ x α 0
     (fun _ _ => x) := by
-  refine ⟨stronglyMeasurable_const, by simp, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨stronglyMeasurable_const, by simp, ?_, ?_, ?_, ?_, ?_⟩
   · exact Filter.Eventually.of_forall fun z => ⟨0, by simp, by simp⟩
   · exact Filter.Eventually.of_forall fun _ => continuousOn_const
   · simp [dotProduct]
   · simp [dotProduct]
-  · intro τ
-    change AEMeasurable (fun _ : PUnit => Real.exp (-α * x)) (Measure.dirac PUnit.unit)
-    exact aemeasurable_const
   · exact uniformIntegrable_const le_rfl (by simp)
       (memLp_const (μ := Measure.dirac PUnit.unit) (Real.exp (-α * x)))
 
