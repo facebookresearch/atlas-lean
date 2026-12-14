@@ -31,7 +31,7 @@ This node states a precise definition. A good expansion adds a page for each pen
   [Measure](cake-cutting-and-the-robertson-webb-model/measure.md),
   [To RWValuation](cake-cutting-and-the-robertson-webb-model/to-rwvaluation.md), and
   [Least cut point for a piecewise constant density](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md)
-  cover the representation with real heights; the rational specialization and exact rational query answers remain pending.
+  cover the representation with real heights; the rational specialization and exact rational query answers are further prerequisites.
 - Statement prerequisite: allocations assigning to each agent a finite union of intervals, with disjoint interiors.
 - Statement prerequisite: the query complexity of a protocol as its worst-case number of queries.
 
