@@ -15,4 +15,4 @@ throughout $D$.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §1.8, pp. 63–64, definition via the differential of a potential and its two coordinate partial derivatives; §1.8.1, Example 1.8.4, pp. 66–67 (dependence on the region).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §1.8, pp. 63–64, definition via the differential of a potential and its two coordinate partial derivatives; §1.8.1, Example 1.8.4, pp. 66–67 (dependence on the region).
