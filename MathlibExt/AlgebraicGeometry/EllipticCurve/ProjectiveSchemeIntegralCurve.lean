@@ -22,8 +22,7 @@ proper over `Spec F`, of dimension `1`, and its affine chart `C ∩ {Z ≠ 0} = 
 
 ## References
 
-* B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2.
+* [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal].
 * [J. S. Milne, *Elliptic Curves* (Chapter II, §1, (9), pp. 45–46)][milne2021elliptic]: the plane
   cubic (9), displayed on p. 45 and referred back to on p. 46, and its affine part.
 -/
@@ -54,10 +53,10 @@ structure morphism `C ⟶ Spec F` is proper, `C` has topological Krull dimension
 of the affine chart `Spec A_W ⟶ C`, the open subscheme `C ∩ {Z ≠ 0}` with
 `A_W = F[x, y] / (y² + (a₁ x + a₃) y - x³ - a₂ x² - a₄ x - a₆)`, is dense in `C`.
 
-Source: B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, p. 2 ("the 1-dimensional special
-fiber of such a `W` is geometrically irreducible and geometrically reduced"; the geometric
-statements are not formalized here, only integrality over `F`); [J. S. Milne, *Elliptic Curves*
+Source: [B. Conrad, *Minimal models for elliptic curves* (§2, p. 2)][conrad2015minimal], where the
+special fibre of a planar integral Weierstrass model is a curve that is geometrically irreducible
+and geometrically reduced (the geometric statements are not formalized here, only integrality over
+`F`); [J. S. Milne, *Elliptic Curves*
 (Chapter II, §1, equation (9), p. 45)][milne2021elliptic], referred back to on p. 46. -/
 theorem isIntegral_isProper_dim_one_dense_affineChart :
     IsIntegral W.ProjectiveScheme ∧ IsProper W.projectiveSchemeToSpec ∧

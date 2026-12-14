@@ -41,8 +41,8 @@ This file defines `h` (`WeierstrassCurve.polynomialAtInfinity`), `B_W`
 
 * [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34, and Example 4.20,
   p. 38)][milne2021elliptic].
-* B. Conrad, *Minimal models for elliptic curves*, notes, 2015,
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1) and Definition 2.1, p. 2.
+* [B. Conrad, *Minimal models for elliptic curves* (§2, (2.1) and Definition 2.1,
+  p. 2)][conrad2015minimal].
 -/
 
 @[expose] public section
@@ -442,9 +442,8 @@ commutative ring and `W` any Weierstrass curve.
 
 Source: [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic]: a projective
 plane curve is written, in the standard way, as the union of its three affine pieces
-`C₀ ∪ C₁ ∪ C₂`; B. Conrad, *Minimal models for elliptic curves*, 2015,
-<http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1), p. 2, the projective
-planar Weierstrass curve. -/
+`C₀ ∪ C₁ ∪ C₂`; [B. Conrad, *Minimal models for elliptic curves* (§2, (2.1),
+p. 2)][conrad2015minimal], the projective planar Weierstrass curve. -/
 noncomputable def awayYEquivAwayW : W.AffineAwayY ≃ₐ[R] W.AtInfinityAwayW :=
   AlgEquiv.ofRingEquiv (f := RingEquiv.ofRingHom W.awayYToAwayW W.awayWToAwayY
     W.awayYToAwayW_comp_awayWToAwayY W.awayWToAwayY_comp_awayYToAwayW) (fun r ↦ by

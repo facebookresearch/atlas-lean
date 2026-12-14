@@ -32,8 +32,7 @@ The degree `0` part `S_(Z)` of `S_W[1 / Z]` is the affine coordinate ring
 
 * [J. S. Milne, *Elliptic Curves* (Chapter I, §4, p. 34)][milne2021elliptic]: a projective plane
   curve is the union of its affine pieces `C₀ ∪ C₁ ∪ C₂`, in the standard way.
-* B. Conrad, "Minimal models for elliptic curves", notes (version of 21 November 2015),
-  <http://math.stanford.edu/~conrad/papers/minimalmodel.pdf>, §2, (2.1), p. 2.
+* [B. Conrad, *Minimal models for elliptic curves* (§2, (2.1), p. 2)][conrad2015minimal].
 -/
 
 @[expose] public section
