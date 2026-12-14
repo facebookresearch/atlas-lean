@@ -93,7 +93,8 @@ and splitting rates are positive. The type-fraction sum is retained from the sou
 also follows by taking the limit in the sum of the normalized type counts. If the initial
 free counts divided by `√N` converge to `f₀`, then at time `t / √N` the free counts divided
 by `√N` converge to the nonnegative trajectory from `f₀` with drift
-`c j * η j - pairRate j * f j * ∑ k, |f k|`. The derivative at zero is from the right. On each finite interval the outer probability of any coordinate
+`c j * η j - pairRate j * f j * ∑ k, |f k|`. The derivative at zero is from the right.
+On each finite interval the outer probability of any coordinate
 error greater than `ε > 0` tends to zero. Its nonnegative equilibrium has coordinates
 `c j * ρ j / √(∑ k, c k * ρ k)`, where `ρ j = η j / pairRate j`. Terms at `N = 0` are
 immaterial to the limits.
