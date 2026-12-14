@@ -1,6 +1,6 @@
 # Monetary risk measures
 
-Capital requirements as monetary risk measures and the acceptance sets that define them, the convex and coherent risk measures among them, and the dual representation of convex risk measures by finitely additive set functions and, under the Fatou property, by probability measures.
+Capital requirements as monetary risk measures and the acceptance sets that define them, the convex and coherent risk measures among them, and the dual representation of convex risk measures by finitely additive set functions and, under the Fatou property, by probability measures, and the Choquet-integral representation of comonotonic risk measures.
 
 - [Monetary and convex risk measures](monetary-and-convex-risk-measures.md)
 - [Acceptance sets of monetary risk measures](acceptance-sets-of-monetary-risk-measures.md)

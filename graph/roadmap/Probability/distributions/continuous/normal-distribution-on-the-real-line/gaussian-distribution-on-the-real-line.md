@@ -1,12 +1,10 @@
 # Gaussian (normal) distribution on the real line
 
-For a real mean $m \in \mathbb{R}$ and variance $\sigma^2 > 0$, the **normal** (or **Gaussian**) **distribution** $\mathcal{N}(m, \sigma^2)$ is the Borel probability measure on $\mathbb{R}$ with Lebesgue density
+For a real mean $\mu \in \mathbb{R}$ and variance $v \in \mathbb{R}_{\ge 0}$, the **Gaussian** (or **normal**) **distribution** on $\mathbb{R}$ with mean $\mu$ and variance $v$ is the Borel probability measure $\mathcal{N}(\mu, v)$ on $\mathbb{R}$ defined as the Dirac point mass $\delta_\mu$ when $v = 0$, and when $v > 0$ as the measure with Lebesgue density
 
 $$
-\varphi_{m, \sigma^2}(x) = \frac{1}{\sqrt{2\pi\sigma^2}}\exp\!\left(-\frac{(x - m)^2}{2\sigma^2}\right), \qquad x \in \mathbb{R}.
+\varphi_{\mu, v}(x) = \frac{1}{\sqrt{2\pi v}}\exp\!\left(-\frac{(x - \mu)^2}{2v}\right), \qquad x \in \mathbb{R}.
 $$
-
-For $\sigma^2 = 0$, $\mathcal{N}(m, 0)$ is the Dirac point mass $\delta_m$ at $m$. A real random variable $X$ is **normally distributed** with mean $m$ and variance $\sigma^2$ if its distribution is $\mathcal{N}(m, \sigma^2)$.
 
 ## Sources
 

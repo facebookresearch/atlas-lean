@@ -25,6 +25,7 @@ $$
 
 - [Hardy–Littlewood rearrangement inequality](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/hardy-littlewood-rearrangement-inequality.md)
 - [Quantile representation on an atomless probability space](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/atomless-quantile-coupling.md)
+- [Mixture representation of concave distortion functions](concave-distortion-mixture-representation.md)
 
 ## Proof route
 
