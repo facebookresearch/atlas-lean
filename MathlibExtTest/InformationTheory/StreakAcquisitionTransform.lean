@@ -13,8 +13,8 @@ import Mathlib.Tactic
 
 open Finset InformationTheory
 
--- Three successive fair successes take fourteen draws on average and their
--- waiting-time generating function at 1/2 is exactly 1/43.
+-- With p = 1/2 and k = 3, the series at 1/2 is 1/43 and the starting value of every
+-- solution of the remaining-time equations is 14.
 example : let F := fun z : ℝ => ∑ i ∈ range 3,(1/2:ℝ)^i*(1-1/2)*z^(i+1)
     let G := fun z : ℝ => ∑' h : ℕ,(F z)^h*((1/2)*z)^3
     G (1/2)=1/43 ∧ ∀ E : ℕ → ℝ,E 3=0 →

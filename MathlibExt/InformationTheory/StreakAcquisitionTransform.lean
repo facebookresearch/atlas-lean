@@ -15,16 +15,15 @@ namespace InformationTheory
 open Finset
 
 /-- **Acquisition time for a marker made of consecutive successes.**
-A Bernoulli stream has success probability $p>0$. A run of length $k>0$ completes the
-marker. A failed attempt of length $i+1$ consists of $i<k$ successes and one failure;
-a successful attempt has length $k$. The probability generating function of total time
-is $(pz)^k/(1-F(z))$, where $F(z)$ is the defective length polynomial of failed attempts.
-The mean is $(1-p^k)/((1-p)p^k)$ for $p<1$ and $k$ for $p=1$. This is also the unique
-solution, at the starting state, of the remaining-time equations for partial runs.
+Runs of $k$ successes in a Bernoulli stream motivate these identities; no random waiting time is
+defined. For $0<p\le1$ and $k\in\mathbb N$, put $F(z)=\sum_{i<k}p^i(1-p)z^{i+1}$ and
+$G(z)=\sum_{h\ge0}F(z)^h(pz)^k$. For real $0\le z\le1$, $G(z)=(pz)^k/(1-F(z))$, and $G(1)=1$.
+The quotient $T=(\sum_{i<k}p^i)/p^k$ equals $(1-p^k)/((1-p)p^k)$ for $p<1$ and $k$ for $p=1$.
+The remaining-time equations admit a solution and every solution has starting value $T$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Exercise VI.7, pp. 662–663 (independent coin tosses).
-Proved here: the consecutive-success acquisition transform and mean.
+Proved here: the series identity and the starting value of the remaining-time equations.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem streak_acquisition_transform (p : ℝ) (hp : p ∈ Set.Ioc 0 1) (k : ℕ) :
     let F := fun z : ℝ => ∑ i ∈ range k,p^i*(1-p)*z^(i+1)
