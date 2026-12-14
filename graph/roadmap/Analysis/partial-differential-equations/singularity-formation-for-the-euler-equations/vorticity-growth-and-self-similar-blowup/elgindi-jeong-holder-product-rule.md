@@ -21,7 +21,7 @@ $$
 \|f\|_{C_*^\alpha(\overline D)},
 $$
 
-where $C_*^\alpha$ is the [Hölder seminorm](elgindi-jeong-scale-invariant-holder-spaces.md) defined on the scale-invariant Hölder spaces page.
+where $C_*^\alpha$ is the Hölder seminorm of the [scale-invariant Hölder spaces](elgindi-jeong-scale-invariant-holder-spaces.md).
 
 ## Depends on
 
