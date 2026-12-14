@@ -2242,7 +2242,7 @@ private lemma r3leg_alpha_one {p n : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
 private def r3legG (p k : ℕ) : ℤ :=
   ((p : ℤ) ^ k - 1) / ((p : ℤ) - 1)
 
-private lemma r3leg_g_eq_sum {p k : ℕ} [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
+private lemma r3leg_g_eq_sum {p k : ℕ} (hp3 : 3 ≤ p) :
     r3legG p k = ∑ i ∈ Finset.range k, (p : ℤ) ^ i := by
   apply Int.ediv_eq_of_eq_mul_left
   · have : (1 : ℤ) < p := by exact_mod_cast (show 1 < p by omega)
