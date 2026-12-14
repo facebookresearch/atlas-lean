@@ -1,45 +1,41 @@
 # Spectral sparsification by effective-resistance sampling
 
-There are absolute constants $C>0$ and $N_0$ with the following property. Let $G=(V,E,w)$ be a [connected](../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/underlying-graph.md) weighted undirected graph with $n=|V|\ge N_0$ and positive edge weights. For each edge $e$, let $R_e$ be the [effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md) between its endpoints. Given $1/\sqrt n<\varepsilon\le 1$, let
+There are absolute constants $C>0$ and $N_0$ with the following property. Let $G=(V,E,w)$ be a finite multigraph without loops (parallel edges are allowed), each edge $e$ joining $e^-$ and $e^+$, with [connected underlying graph](../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/underlying-graph.md), $n=|V|\ge N_0$ and positive edge weights $w_e$. For each edge $e$, let $R_e$ be the [effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md) between its endpoints. Given $1/\sqrt n<\varepsilon\le 1$, let
 
-$$q=\frac{9C^2 n\log n}{\varepsilon^2}.$$
+$$q=\left\lceil\frac{9C^2 n\log n}{\varepsilon^2}\right\rceil.$$
 
 Independently sample $q$ edges with replacement, choosing $e$ with probability
 
-$$p_e=\frac{w_eR_e}{n-1},$$
+$$p_e=\frac{w_eR_e}{n-1};$$
 
-and add weight $w_e/(qp_e)$ to each sampled edge, adding the contributions when an edge is selected more than once. If $H$ is the resulting weighted subgraph, then with probability at least $1/2$,
+these numbers sum to $1$ by [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md). Add weight $w_e/(qp_e)$ to each sampled edge, adding the contributions when an edge is selected more than once, and let $H$ be the resulting weighted subgraph on $V$. Let $L_G$ and $L_H$ be the [weighted Laplacians](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md) of $G$ and $H$. Then with probability at least $1/2$,
 
-$$(1-\varepsilon)L_G\preceq L_H\preceq(1+\varepsilon)L_G.$$
+$$(1-\varepsilon)\,x^{\mathsf T}L_Gx\le x^{\mathsf T}L_Hx\le(1+\varepsilon)\,x^{\mathsf T}L_Gx\qquad\text{for all }x\in\mathbb R^V.$$
 
-The number of samples is $O(n\log n/\varepsilon^2)$.
+The source writes $q=9C^2n\log n/\varepsilon^2$, without rounding. The number of samples is $O(n\log n/\varepsilon^2)$.
 
 ## Depends on
 
 - [Underlying simple graph of a multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/underlying-graph.md)
 - [Weighted Laplacian of a multigraph](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md)
-- [Spectral approximation of graphs](../../../GraphTheory/algebraic-graph-theory/part-02/spectral-sparsification/spectral-approximation-of-graphs.md)
 - [Effective resistance](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance.md)
-- [Effective resistance is a potential difference](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance-eq-sub-of-laplacian.md)
+- [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md)
 
 ## Proof depends on
 
-- [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md)
-- [Matrix Chernoff inequality](../../../Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-chernoff.md)
+- [Effective resistance is a potential difference](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance-eq-sub-of-laplacian.md)
+- [Rudelson–Vershynin sampling lemma](../../../Probability/concentration-inequalities/matrix-concentration-inequalities/rudelson-vershynin-sampling-lemma.md)
+- [Markov's inequality](../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md)
 
 ## Proof outline
 
-The proof forms the projection
+Let $W=\operatorname{diag}(w)$, let $B$ be the $V\times E$ oriented incidence matrix of the [weighted Laplacian](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md), $B_{xe}=[x=e^-]-[x=e^+]$, so that $L_G=BWB^{\mathsf T}$, and let $L_G^+$ be the Moore–Penrose pseudoinverse of $L_G$. The proof forms the projection
 
 $$\Pi=W^{1/2}B^{\mathsf T}L_G^+BW^{1/2}.$$
 
-Its diagonal entries are $w_eR_e$, and [Foster's identity](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/sum-mul-effective-resistance.md) normalizes their sum to $n-1$. Sampling edges becomes sampling independent rank-one positive semidefinite matrices whose expectation is $\Pi$. The map $W^{1/2}B^{\mathsf T}$ sends the subspace of vertex vectors orthogonal to the all-ones vector isomorphically onto $\operatorname{im}\Pi$, where concentration controls the sampled quadratic form. Spielman and Srivastava obtain that concentration from their Lemma 5, attributed there to Rudelson and Vershynin, and then apply Markov's inequality.
-
-## Expansion
-
-This page becomes ready once a source-supported specialization applies the matrix Chernoff inequality to the $q$ independent rank-one draws with replacement on $\operatorname{im}\Pi$ and transfers that bound back through $W^{1/2}B^{\mathsf T}$, or once the published Lemma 5 and Markov route has been stated with all of its prerequisites.
+Since $R_e=b_e^{\mathsf T}L_G^+b_e$ for the column $b_e$ of $B$ ([Effective resistance is a potential difference](../../../GraphTheory/algebraic-graph-theory/part-01/effective-resistance-and-electrical-networks/effective-resistance-eq-sub-of-laplacian.md)), the diagonal entries of $\Pi$ are $w_eR_e$. If $e_1,\dots,e_q$ are the sampled edges and $y_i=\Pi(\cdot,e_i)/\sqrt{p_{e_i}}$, then $\Pi S\Pi=\frac1q\sum_{i=1}^q y_iy_i^{\mathsf T}$, where $S$ is the diagonal matrix of the ratios of the weights of $H$ to those of $G$. The $y_i$ are independent, $\mathbb E\,y_iy_i^{\mathsf T}=\Pi$ and $\|y_i\|_2=\sqrt{n-1}$. The [Rudelson–Vershynin sampling lemma](../../../Probability/concentration-inequalities/matrix-concentration-inequalities/rudelson-vershynin-sampling-lemma.md) bounds the expected spectral norm of $\frac1q\sum_{i=1}^q y_iy_i^{\mathsf T}-\Pi$ by $\varepsilon/2$ for $n$ large, and [Markov's inequality](../../../Probability/stochastic-calculus/realized-quadratic-variation-from-predictable-qu/measure-ge-le-of-real-integral-div.md) gives $\|\Pi S\Pi-\Pi\|_2\le\varepsilon$ with probability at least $1/2$. The map $W^{1/2}B^{\mathsf T}$ sends the vertex vectors orthogonal to the all-ones vector isomorphically onto $\operatorname{im}\Pi$, which turns this bound into the quadratic-form inequalities.
 
 ## Sources
 
-- D. A. Spielman and N. Srivastava, "Graph sparsification by effective resistances", *SIAM Journal on Computing* 40(6):1913–1926, 2011, https://doi.org/10.1137/080734029; read in arXiv:0803.0929v4, whose numbering is used: Section 1.1, the algorithm `Sparsify` and Theorem 1; Section 3, equation (3), Lemmas 3–5, and the proof of Theorem 1.
-- J. A. Tropp, "An introduction to matrix concentration inequalities", *Foundations and Trends in Machine Learning* 8(1–2):1–230, 2015, Section 5.1 (the general matrix Chernoff inequality).
+- D. A. Spielman and N. Srivastava, "Graph sparsification by effective resistances", *SIAM Journal on Computing* 40(6):1913–1926, 2011, https://doi.org/10.1137/080734029; read in arXiv:0803.0929v4, whose numbering is used: Section 1.1, the algorithm `Sparsify` and Theorem 1; Section 2.1; Section 3, equation (3), Lemmas 3–5, and the proof of Theorem 1.
+- M. Rudelson and R. Vershynin, "Sampling from large matrices: an approach through geometric functional analysis", *Journal of the ACM* 54(4), Article 21, 2007, https://doi.org/10.1145/1255443.1255449, Theorem 3.1, the source Spielman and Srivastava give for their Lemma 5; the journal version was not read.

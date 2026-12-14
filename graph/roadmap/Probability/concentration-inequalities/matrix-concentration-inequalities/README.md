@@ -13,6 +13,7 @@ Tail and expectation bounds for the extreme eigenvalues of random Hermitian matr
 - [Matrix Chernoff inequality](matrix-chernoff.md)
 - [Matrix Bernstein inequality, Hermitian case](matrix-bernstein.md)
 - [Matrix Hoeffding inequality](matrix-hoeffding.md)
+- [Rudelson–Vershynin sampling lemma](rudelson-vershynin-sampling-lemma.md)
 
 ## Related topics
 
