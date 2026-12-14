@@ -5,4 +5,3 @@ Let $G=\mathbb R/T\mathbb Z$ for $T>0$, with Haar probability $m$. For $1\le p\l
 ## Sources
 
 - The mathlib Community, [`fourierLp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L250), for the stated formulation.
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.

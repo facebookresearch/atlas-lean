@@ -9,4 +9,3 @@ Multiplication here is complex scalar multiplication in $V$. The integral is tak
 ## Sources
 
 - The mathlib Community, [`fourierCoeff`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Fourier/AddCircle.lean#L296), for the stated formulation.
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
