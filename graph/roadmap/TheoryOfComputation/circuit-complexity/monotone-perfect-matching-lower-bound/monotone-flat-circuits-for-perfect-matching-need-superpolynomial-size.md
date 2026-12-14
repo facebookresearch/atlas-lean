@@ -8,7 +8,7 @@ A circuit here is a [well-formed](../../../TheoryOfComputation/complexity-classe
 
 **Theorem.** There is a constant $c>0$ such that, for all sufficiently large $m$, every such circuit computing $f_m$ has at least $m^{c\log m}$ gates other than input gates.
 
-This is the theorem of [Razborov's lower bound for monotone circuits computing perfect matching](razborov-perfect-matching-lower-bound-for-monotone-circuits.md) read in the flat-circuit model; the step between the two models is the derived note on the [folder page](README.md).
+This is the theorem of [Razborov's lower bound for monotone circuits computing perfect matching](razborov-perfect-matching-lower-bound-for-monotone-circuits.md) read in the flat-circuit model.
 
 ## Depends on
 
