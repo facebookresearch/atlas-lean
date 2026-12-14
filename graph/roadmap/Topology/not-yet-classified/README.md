@@ -452,3 +452,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Non Unital Stone Weierstrass](non-unital-stone-weierstrass/README.md)
 - [Real Rational](real-rational/README.md)
 - [Connected Cluster Set](connected-cluster-set/README.md)
+- [Disk Attachment](disk-attachment/README.md)
+- [Disk Attachment Neighborhood](disk-attachment-neighborhood/README.md)
+- [Hyperplane Homology](hyperplane-homology/README.md)
+- [Relative](relative/README.md)
