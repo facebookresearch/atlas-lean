@@ -72,9 +72,6 @@ $$u = p\, A\, q, \qquad v = p\, \beta\, q,$$
 and every symbol of $q$ is a terminal. So the rewritten nonterminal is the rightmost nonterminal of
 $u$.
 
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
-
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -95,9 +92,6 @@ for a production $A \to \beta$ of $g$ and a word $q$ of terminals. Thus $u
 \Rightarrow_{\mathrm{rm}}^* v$ when $v$ arises from $u$ by finitely many (possibly zero) rightmost
 steps.
 
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
-
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -111,9 +105,6 @@ For a word $w$ over an alphabet $T$, the one-letter lookahead $\mathrm{first}_1(
 letter of $w$ if $w \ne \varepsilon$, and the end-of-input marker if $w = \varepsilon$:
 
 $$\mathrm{first}_1(a w') = a, \qquad \mathrm{first}_1(\varepsilon) = \text{end of input}.$$
-
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
 
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
@@ -132,9 +123,6 @@ A sentential form $\pi$ is a viable prefix of $g$ when there are a sentential fo
 nonterminal $A$, a production $A \to \beta$ of $g$ and a terminal word $w$ with $S
 \Rightarrow_{\mathrm{rm}}^* \alpha A w$ such that $\pi$ is a prefix of $\alpha\beta$ (that is,
 $\alpha\beta = \pi\rho$ for some $\rho$).
-
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
 
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
@@ -160,9 +148,6 @@ $w \in T^*$ means: $\pi = \alpha\beta$, $S \Rightarrow_{\mathrm{rm}}^* \alpha A 
 a production of $g$, and $\ell$ is the first letter of $w$ ($\ell$ is the end of input if $w =
 \varepsilon$).
 
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
-
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -187,9 +172,6 @@ $\alpha\beta = \pi\rho$ for some $\rho$).
 
 For a sentential form $\pi$ and a lookahead $\ell$, there is a shift action at $\pi$ with lookahead
 $\ell$ when $\ell$ is a terminal $a$ (not the end of input) and $\pi a$ is a viable prefix.
-
-Source: A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and
-Tools*, 2nd ed., Chapter 4.
 
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
