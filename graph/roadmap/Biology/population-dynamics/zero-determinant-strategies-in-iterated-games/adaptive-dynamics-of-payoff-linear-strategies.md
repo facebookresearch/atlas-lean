@@ -10,7 +10,7 @@ for the payoff of an $(l', s')$-strategy against an $(l, s)$-strategy. The gradi
 
 1. *Infinite population.* The selection gradient of the invasion fitness $A(l', s'; l, s) - A(l, s; l, s)$ is $\big(s/(1 + s),\, 0\big)$: the partial derivatives exist, $\dot l = s/(1 + s)$ and $\dot s = 0$.
 2. *Population of $N \ge 2$.* For the effective payoff $A(l', s'; l, s) - \big(A(l', s'; l, s) + A(l, s; l', s')\big)/N$, the selection gradient is $\Big(\dfrac{(N-1)s - 1}{(1 + s) N},\, 0\Big)$, again with existing partial derivatives.
-3. *Moran process, $N \ge 2$.* With fitness $1 + w$ times the average payoff and the four payoffs between mutants and residents given by $A$, the fixation probability of a single mutant is differentiable in $w$ at $0$, and the selection gradient of this derivative is $\Big(\dfrac{(N-1)s - 1}{2N(1 + s)},\, 0\Big)$, half the gradient of item 2.
+3. *Moran process, $N \ge 2$.* With fitness $1 + w$ times the average payoff and the four payoffs between mutants and residents given by $A$, the [fixation](../evolutionary-games-graphs-and-within-host-models/evolutionary-dynamics/fixation.md) probability of a single mutant is differentiable in $w$ at $0$, and the selection gradient of this derivative is $\Big(\dfrac{(N-1)s - 1}{2N(1 + s)},\, 0\Big)$, half the gradient of item 2.
 
 ## Sources
 
