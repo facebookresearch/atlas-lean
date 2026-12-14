@@ -349,5 +349,18 @@ hook writes:
   leads, which rewrites an explorer link `#node=<old address>` before the
   explorer starts.
 
+Render writes the same history into the whole-project map:
+`dependencies/map/data/search.json` has
+`"moved": {"folders": {<old folder>: <folder>}, "pages": {<old page>: <page>}}`,
+every old folder and statement address with the published folder or page it
+leads to now, a page left out when the nearest moved folder above it already
+leads there. The map opens an old `#part=` or `#result=` link where it went, or
+else at the nearest part above it that it knows. Render reads the ledger, its
+receipt and the history through `autoform/autoform_cli/moved.py`; it and the
+hook hold two copies of the same definitions, which a test keeps identical,
+since the site build loads the hook without the engine. Without a ledger the
+key is absent; when the receipt or the history cannot be read, render keeps no
+moved address in the map and warns, and never fails for it.
+
 Notices are bare redirect pages, as `website/hooks/trim_pages.py` publishes
 render's own.

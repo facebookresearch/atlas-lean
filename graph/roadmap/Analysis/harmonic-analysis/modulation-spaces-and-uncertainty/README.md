@@ -9,5 +9,6 @@ Feichtinger's algebra $S_0(\mathbb{R}^d)$ and its minimality and unconditional P
 - [Duality of modulation spaces and the Wiener amalgam bridge](modulation-space-duality-and-wiener-amalgam-bridge.md)
 - [Hardy's uncertainty principle](hardy-uncertainty-principle.md)
 - [Lieb's uncertainty principle for the Short-Time Fourier Transform](lieb-uncertainty-principle-for-stft.md)
+- [Minimax recovery across a missing time window](minimax-recovery-across-a-missing-time-window.md)
 - [Essential-support concentration uncertainty for the STFT](stft-essential-support-uncertainty.md)
 - [Gaussian-window STFT of time-frequency shifted Gaussians](gaussian-stft-phase-space-localization.md)
