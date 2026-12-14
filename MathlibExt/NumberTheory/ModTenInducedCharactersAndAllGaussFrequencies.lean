@@ -68,7 +68,8 @@ private lemma shifted (χ : DirichletCharacter ℂ 5) (k : ℕ) :
 
 /-- **Every modulo-ten character descends to five, with an exact Gauss sum at every frequency.**
 Every Dirichlet character modulo $10$ is induced from a unique character $\chi$ modulo $5$, and none
-is primitive. For every integer $k$, $G_k(\chi')=(-1)^k\chi(2)\,G_k(\chi)$, where $\chi'$ is the
+is primitive. For every natural number $k$,
+$G_k(\chi')=(-1)^k\chi(2)\,G_k(\chi)$, where $\chi'$ is the
 induced character; for nonprincipal $\chi$, $|G(\chi')|=\sqrt5$. The frequency convention is
 positive.
 
