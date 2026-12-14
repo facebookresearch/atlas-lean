@@ -291,16 +291,23 @@ theorem sum_occupancy [DecidableEq S] {μ : S → ℝ} (hμ : ∑ s, μ s = 1) :
   simp_rw [occupancy, ← Finset.mul_sum, hπ.2, mul_one]
   exact sum_chainOccupancy _ hγ0 hγ1 hμ
 
+/-- Let `S` and `A` be finite, `S` with decidable equality, `M` a stochastic MDP, `π` a
+row-stochastic policy and `0 ≤ γ < 1`. For arbitrary weights `μ : S → ℝ` and any reward
+`g : S × A → ℝ`, the `μ`-weighted chain value of `π` for the state reward
+`s ↦ ∑ a, π s a * g (s, a)` equals `(1 - γ)⁻¹` times the occupancy-weighted sum of `g`. -/
+private theorem sum_mul_chainValue_stateKernel [DecidableEq S] (μ : S → ℝ) (g : S × A → ℝ) :
+    ∑ s, μ s * chainValue (stateKernel M π) (isRowStochastic_stateKernel hM hπ) γ hγ0 hγ1
+        (fun s => ∑ a, π s a * g (s, a)) s =
+      (1 - γ)⁻¹ * ∑ p : S × A, occupancy M γ hM hγ0 hγ1 π hπ μ p * g p := by
+  rw [sum_mul_chainValue _ hγ0 hγ1, Fintype.sum_prod_type]
+  simp only [occupancy, Finset.mul_sum, mul_assoc]
+
 /-- The expected value of `π` is `(1 - γ)⁻¹` times the expected reward under its occupancy
 measure. -/
 theorem sum_mul_stochPolicyValue [DecidableEq S] (μ : S → ℝ) :
     ∑ s, μ s * stochPolicyValue M γ hM hγ0 hγ1 π hπ s =
-      (1 - γ)⁻¹ * ∑ p : S × A, occupancy M γ hM hγ0 hγ1 π hπ μ p * M.reward p.1 p.2 := by
-  rw [stochPolicyValue, sum_mul_chainValue _ hγ0 hγ1, Fintype.sum_prod_type]
-  congr 1
-  refine Finset.sum_congr rfl fun t _ => ?_
-  simp only [occupancy, policyReward, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => by ring
+      (1 - γ)⁻¹ * ∑ p : S × A, occupancy M γ hM hγ0 hγ1 π hπ μ p * M.reward p.1 p.2 :=
+  sum_mul_chainValue_stateKernel hM hγ0 hγ1 hπ μ fun p => M.reward p.1 p.2
 
 omit hπ in
 /-- **Deterministic embedding**: the value of a deterministic policy as a stochastic policy is
@@ -340,14 +347,8 @@ theorem performance_difference [DecidableEq S] {π' : S → A → ℝ} (hπ' : I
     ring
   rw [← Finset.sum_sub_distrib]
   simp_rw [← mul_sub]
-  have hμ := sum_mul_chainValue (isRowStochastic_stateKernel hM hπ') hγ0 hγ1 μ
-    (fun s => ∑ a, π' s a * advantage M γ hM hγ0 hγ1 π hπ (s, a))
-  rw [← hW] at hμ
-  rw [hμ, Fintype.sum_prod_type]
-  congr 1
-  refine Finset.sum_congr rfl fun t _ => ?_
-  simp only [occupancy, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun _ _ => by ring
+  have hμ := sum_mul_chainValue_stateKernel hM hγ0 hγ1 hπ' μ (advantage M γ hM hγ0 hγ1 π hπ)
+  rwa [← hW] at hμ
 
 end Policy
 
