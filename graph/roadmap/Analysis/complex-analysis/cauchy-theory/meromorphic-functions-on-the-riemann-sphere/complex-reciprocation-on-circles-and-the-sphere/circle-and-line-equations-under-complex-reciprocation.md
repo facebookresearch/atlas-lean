@@ -25,7 +25,7 @@ Attach the Cartesian formulas for the real and imaginary parts of a reciprocal u
 
 ## Sources
 
-- Juan Carlos Ponce Campuzano, *Complex Analysis: A Visual and Interactive Introduction*, English web edition (site version released in 2024), [“The Transformation $w=1/z$”](https://complex-analysis.com/content/mapping_1overz.html#section2), “Mappings by $1/z$,” the general equation and discriminant condition, the substitution in complex coordinates, and the resulting equation in $u,v$ just before the numbered list of cases (read 14 December 2026). The sign in the $v$-term is negative.
+- Juan Carlos Ponce Campuzano, *Complex Analysis: A Visual and Interactive Introduction*, English web edition (site version released in 2024), [“The Transformation $w=1/z$”](https://complex-analysis.com/content/mapping_1overz.html#section2), “Mappings by $1/z$,” the general equation and discriminant condition, the substitution in complex coordinates, and the resulting equation in $u,v$ just before the numbered list of cases (read 14 December 2026). The displayed equation has the term $-Cv$; verifying the coordinate transformation is also posed as an exercise in the unnumbered Exercise immediately after cases 1–4 in that section.
 - See also: Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.1, proof of Theorem 3.1.5, equations (3.1)–(3.2), p. 40. (not read; unverified)
 
 ## Related topics
