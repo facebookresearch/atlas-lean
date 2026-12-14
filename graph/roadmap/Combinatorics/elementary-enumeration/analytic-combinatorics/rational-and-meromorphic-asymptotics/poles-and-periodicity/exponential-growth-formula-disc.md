@@ -18,4 +18,4 @@ with $d^{-1}=0$ when $d=\infty$.
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Theorem IV.7 (Exponential Growth Formula), disc clause, and its proof, p. 244, with exponential order, §IV.3.2, p. 243; analyticity as complex differentiability, Theorem IV.1, p. 232; entire functions, §IV.3.1, p. 243](https://ac.cs.princeton.edu/home/AC.pdf).
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge University Press, 2024, [§3.2, equation (3.5), p. 79, for finite radius](https://acsvproject.com/PemantleWilsonMelczer23.pdf).
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded 2nd ed., Cambridge University Press, 2024, [§3.2, equation (3.5), p. 79](https://acsvproject.com/PemantleWilsonMelczer23.pdf), for finite radius, under its assumption that $C_1^n<|a_n|<C_2^n$ for some $C_1,C_2>0$ and all sufficiently large $n$.

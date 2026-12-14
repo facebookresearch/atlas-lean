@@ -10,6 +10,7 @@ Prerequisite still to attach: a Mathlib-credited page for the identity principle
 ## Proof depends on
 
 - [Coefficient growth from the radius of disc continuation](exponential-growth-formula-disc.md)
+- [The continuation radius of a holomorphic function at 0 is its Taylor radius](continuation-radius-taylor-radius.md)
 - [Pringsheim's theorem for nonnegative Taylor coefficients](pringsheim.md)
 
 ## Sources
