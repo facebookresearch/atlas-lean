@@ -75,9 +75,9 @@ def IsRefinement (A : UntimedAutomaton State Action) (B : UntimedAutomaton State
 with the same external actions. A relation $f$ between the states of `A` and the states of `B` is
 a forward simulation from `A` to `B` when every start state of `A` is related to some start state
 of `B`, and, for every step $s' \xrightarrow{a}_A s$ of `A` and every state $u'$ of `B` related
-to $s'$, some state $u$ of `B` related to $s$ has a move $u' \overset{\hat a}{\Longrightarrow}_B u$,
-where $\hat a$ is the word $a$ when the action $a$ is external and the empty word when it is
-internal.
+to $s'$, there is a state $u$ of `B` related to $s$ with a move
+$u' \overset{\hat a}{\Longrightarrow}_B u$, where $\hat a$ is the word $a$ when the action $a$ is
+external and the empty word when it is internal.
 
 Source: [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
 (§3.2)][lynch1994forward]. -/
