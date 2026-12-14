@@ -19,6 +19,7 @@ Restriction leaves the underlying additive groups and maps unchanged and makes $
 
 ## Proof depends on
 
+- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Epi algebras defined by multiplication on the tensor square](epi-algebra.md)
 - [Right cancellation and the tensor-square test for a commutative ring map](epimorphisms-and-the-tensor-square.md)
 - [Testing an epi algebra on pure tensors with a unit factor](tensor-unit-test.md)
@@ -33,7 +34,6 @@ The proof of Stacks Lemma 10.107.14 uses the universal property of the module te
 
 ## Related reading
 
-- [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/45a239f9e38871428b032664cb8cdd47ba24c958/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Restrict Scalars full of surjective](../../../Algebra/not-yet-classified/annihilator-quotient/restrict-scalars-full-of-surjective.md)
 
 ## Sources
