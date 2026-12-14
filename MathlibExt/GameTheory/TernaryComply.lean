@@ -19,8 +19,9 @@ is made, then becomes the proposer for the smaller heap. We classify heap outcom
 unrestricted discrepancies and the restriction to positive discrepancies with ternary digits
 zero or one. The digit mask computes a winning proposal without searching the game tree.
 
-Source: Urban Larsson, [*Comply subtraction games avoiding arithmetic progressions*](https://arxiv.org/abs/1206.5359v2),
-arXiv preprint v2, 10 September 2012, §§3–4, Theorems 3.3, 4.1 and 4.2.
+Source: The model is defined here; the results in this module are proved here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359.
 -/
 
 @[expose] public section
@@ -30,8 +31,9 @@ namespace MathlibExt.GameTheory.TernaryComply
 /-- **Ternary digit set.** A nonnegative integer belongs to $A$ when its ordinary base-three
 expansion has no digit two. Zero belongs since its digit list is empty.
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §4, Theorem 4.1, p. 8. -/
+Source: This implementation is defined here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 def InA (x : ℕ) : Prop := 2 ∉ Nat.digits 3 x
 
 private theorem low (x : ℕ) : InA x ↔ x % 3 ≠ 2 ∧ InA (x / 3) := by
@@ -45,8 +47,9 @@ private theorem low (x : ℕ) : InA x ↔ x % 3 ≠ 2 ∧ InA (x / 3) := by
 numbers without a two in base three and $a+c=2b$, then the endpoints coincide (and hence
 both equal the midpoint).
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §4, pp. 7–8, the progression-free property used in Theorem 4.1. -/
+Source: This statement is proved here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 theorem eq_of_midpoint {a b c : ℕ} (ha : InA a) (hb : InA b) (hc : InA c)
     (hm : a + c = 2 * b) : a = c := by
   by_cases hz : a + c = 0
@@ -64,8 +67,9 @@ decreasing_by omega
 places where $x$ has digit two and put zero at the remaining places. Interpret the resulting
 digits in base three to get the proposed discrepancy.
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §4.1, Theorem 4.2, p. 11 (discrepancy in the proof). -/
+Source: This implementation is defined here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 def mask (x : ℕ) : ℕ := Nat.ofDigits 3 ((Nat.digits 3 x).map (fun k => if k = 2 then 1 else 0))
 
 private theorem mask_step (x : ℕ) :
@@ -96,8 +100,9 @@ $d$ be its discrepancy mask. Then $d>0$, $2d\le x$, and $d,x-d,x-2d$ all have on
 one as ternary digits. Natural subtraction means $\max(x-s,0)$ for removal $s$; neither
 removal in this proposal exceeds the heap.
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §4.1, Theorem 4.2, p. 11. -/
+Source: This statement is proved here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 theorem mask_witness {x : ℕ} (hx : ¬ InA x) :
     0 < mask x ∧ 2 * mask x ≤ x ∧ InA (mask x) ∧ InA (x - mask x) ∧ InA (x - 2 * mask x) := by
   obtain ⟨hfit, hd, h1, h2, he⟩ := mask_spec x
@@ -110,8 +115,9 @@ without a legal proposal loses. Thus a heap is losing when no legal proposal for
 resulting heaps to be losing for the next proposer. Natural subtraction is $\max(x-s,0)$
 for a removal $s$; legality ensures $s\le x$ for either choice.
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §3, comply-number rule and Theorem 3.3, pp. 5–6. -/
+Source: This implementation is defined here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 def Losing (D : Set ℕ) (x : ℕ) : Prop :=
   ∀ d ∈ D, (hp : 0 < d) → (hf : 2 * d ≤ x) → ¬ (Losing D (x - d) ∧ Losing D (x - 2 * d))
 termination_by x
@@ -123,8 +129,9 @@ chooses a removal and becomes proposer. The current proposer loses with best pla
 every legal offer has at least one response that is not losing for the opponent. If none fits,
 the proposer loses. Subtracting a removal $s$ uses $\max(x-s,0)$, with $s\le x$ for legal offers.
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §3, Theorem 3.3, p. 6, specialized to two-removal proposals. -/
+Source: This statement is proved here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 theorem losing_iff_forall (D : Set ℕ) (x : ℕ) : Losing D x ↔
     ∀ d ∈ D, 0 < d → 2 * d ≤ x → ¬ (Losing D (x - d) ∧ Losing D (x - 2 * d)) := by
   rw [Losing]
@@ -157,8 +164,9 @@ no-proposal-loses rule, the losing heaps are precisely those without a ternary t
 all positive discrepancies are allowed and when $d$ must also have only zero and one digits
 in base three. No proposal with $d=0$ is legal, even though zero is a losing heap.
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §4, Theorem 4.1, p. 8 (comply-number part) and §4.1, Theorem 4.2, p. 11. -/
+Source: This statement is proved here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 theorem losing_iff_ternary (x : ℕ) :
     (Losing Set.univ x ↔ InA x) ∧ (Losing {d | InA d} x ↔ InA x) :=
   ⟨status (fun _ _ _ => Set.mem_univ _) x, status (fun _ _ h => h) x⟩
@@ -170,8 +178,9 @@ and $2d\le x$, the opponent selecting which to remove before proposing next; ina
 offer loses. Some three distinct losing heap sizes then form an arithmetic progression with
 positive step.
 
-Source: Urban Larsson, [arXiv:1206.5359v2](https://arxiv.org/abs/1206.5359v2),
-10 September 2012, §4.1, Theorem 4.2, p. 11 (strict restrictions). -/
+Source: This statement is proved here.
+Bibliography only: Urban Larsson, *Comply subtraction games avoiding arithmetic progressions*,
+arXiv:1206.5359. -/
 theorem progression_of_strict_restriction {D : Set ℕ} (hD : D ⊂ {d | 0 < d ∧ InA d}) :
     ∃ a s : ℕ, 0 < s ∧ Losing D a ∧ Losing D (a + s) ∧ Losing D (a + 2 * s) := by
   by_contra noAP

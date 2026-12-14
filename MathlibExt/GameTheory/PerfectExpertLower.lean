@@ -65,8 +65,11 @@ of predicting true may depend on
 all advice in the table and the entire past outcome word, but not the current outcome.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' version of December 13, 2016, §18.1, Proposition 18.1.3 and its fair-coin construction,
-p. 313. -/
+authors' 13 December 2016 edition, §18.1, Proposition 18.1.3, p. 313. With a perfect expert the
+lower bound is $k/2\ge\lfloor\log_4 n\rfloor$ for $k=\lfloor\log_2 n\rfloor$; the proof gets
+exactly $k/2$ expected errors over the first $k$ fair outcomes by splitting the surviving experts.
+The fixed table covering every outcome word and the identity for predictors allowed to inspect
+the whole table in advance are proved here. -/
 theorem exists_advice_expected_mistakes (n : ℕ) (hn : n ≠ 0) :
     let k := Nat.log 2 n
     ∃ advice : Fin n → Fin k → Bool, (∀ w, ∃ e, advice e = w) ∧

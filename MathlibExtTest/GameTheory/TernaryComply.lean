@@ -9,6 +9,8 @@ module
 
 import MathlibExt.GameTheory.TernaryComply
 
+/-! Source: The examples in this file are verified here. -/
+
 open MathlibExt.GameTheory.TernaryComply
 
 namespace MathlibExtTest.GameTheory.TernaryComply
