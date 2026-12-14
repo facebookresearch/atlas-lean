@@ -33,5 +33,6 @@ Section 3, Area and volume centroids, defines the same point in any dimension, f
 
 ## Sources
 
+- E. "Jed" Herman and G. Strang (senior contributing authors), *Calculus Volume 3*, OpenStax, Rice University, 2016 (revision C3-2016-003(03/18)-MJ; print ISBN 978-1-938168-07-9), Section 5.6, "Calculating Centers of Mass and Moments of Inertia", page 596, for the centroid of a plane region: "we have expressions for the centroid of a region on the plane: $x_c=M_y/m=\iint_R x\,dA\big/\iint_R dA$ and $y_c=M_x/m=\iint_R y\,dA\big/\iint_R dA$", the constant-density case of the center of mass of a lamina, where "the center of mass is the geometric center of the object, which is called the centroid" (page 592).
 - E. D. Demaine, J. S. B. Mitchell and J. O'Rourke (eds.), [*The Open Problems Project*, Problem 60: Transforming Polygons via Vertex-Centroid Moves](https://topp.openproblem.net/p60) (entry revised 15 August 2005; read 14 December 2026), which proposes the variant that uses "the area centroid rather than the vertex centroid".
 - Yongjie Guan, [*Exact Reachability under Vertex- and Area-Centroid Control*](https://arxiv.org/html/2607.22981v3), arXiv:2607.22981v3 (October 23, 2026), Section 1, Model, and Section 3, Area and volume centroids, where the area centroid of a simple polygon is the center of mass of the enclosed region.

@@ -4,7 +4,6 @@
 
 - [Can vertex-centroid moves make a polygon regular?](vertex-centroid-polygon-regularization.md)
 - [The area centroid of a simple polygon](area-centroid-of-a-simple-polygon.md)
-- [Area-centroid moves of a simple polygon](area-centroid-moves-of-a-simple-polygon.md)
 - [Can area-centroid moves make a simple polygon regular?](making-a-simple-polygon-regular-by-area-centroid-moves.md)
 
 ## The move rule
@@ -13,4 +12,4 @@ Use the [arithmetic centroid](../../../../../ComputerScience/machine-learning/un
 
 In the model in [Guan's preprint, Section 1, equation (1)](https://arxiv.org/html/2607.22981v3), the same move is described using the mean $c_i$ of the other vertices: a vertex $p_i$ off that mean moves on a straight segment to $c_i+\lambda(p_i-c_i)$. The preprint calls the move positive when $\lambda>0$. If the chosen vertex equals the centroid at the start, its immobile convention permits no motion, and its permissive convention permits a departure in any direction.
 
-The separate area-centroid variant uses the centroid of the polygon's region, not its list of vertices. Guan models this variant by motion toward or away from the instantaneous area centroid rather than by a fixed straight-line slide.
+The separate area-centroid variant uses the centroid of the polygon's region, not its list of vertices, so the centre the vertex moves against shifts as the vertex moves; its page states the question and the moves together.
