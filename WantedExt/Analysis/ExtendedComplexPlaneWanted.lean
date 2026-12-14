@@ -19,6 +19,8 @@ namespace WantedExt.Analysis.ExtendedComplexPlaneWanted
 
 open scoped OnePoint
 
+/-- A partial arithmetic on the extended complex plane: three partial binary operations, addition,
+multiplication and division, each returning a value or undefined. -/
 structure PartialArithmetic where
   add : OnePoint ℂ → OnePoint ℂ → Option (OnePoint ℂ)
   mul : OnePoint ℂ → OnePoint ℂ → Option (OnePoint ℂ)
