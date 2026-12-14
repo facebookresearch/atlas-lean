@@ -18,6 +18,7 @@ $$
 
 - [Poisson arrivals during an independent service time](../poisson-arrivals-during-an-independent-service-time.md)
 - [Fresh marked Poisson input after a stopping time](fresh-marked-poisson-input-after-a-stopping-time.md)
+- [Fresh start of the marked Poisson input after a stopping time](fresh-start-of-the-marked-poisson-input.md), which makes the higher-priority input process after first service starts independent of the stopped history; conditional on a known length $L$, take its increments over $(0,L]$.
 - [Wald's equation](../../../martingales/wald-s-equations/wald-s-equation/wald-equation.md)
 
 ## Expansion
@@ -26,7 +27,7 @@ The proof follows the source's successive portions of higher-priority work (§9.
 
 - **One portion.** Condition on the content $X_0$ of the queue at time $0$, which is independent of the input. Then $T$ is a stopping time of the natural filtration $\mathcal F_t$ of the input; $B_i$ is $\mathcal F_T$-measurable, because the input records $V_i$ at the customer's arrival; and $W_n$ is $\mathcal F_{S_n}$-measurable, so every $S_n$ is a stopping time. At $S_n$, [Fresh marked Poisson input after a stopping time](fresh-marked-poisson-input-after-a-stopping-time.md) makes the shifted input a copy of the input independent of $W_n$. By [Poisson arrivals during an independent service time](../poisson-arrivals-during-an-independent-service-time.md), the number $A_j$ of class-$j$ arrivals in $(S_n,S_n+W_n]$ has mean $\lambda_jE[W_n]$; their requirements are i.i.d. with law $B_j$ and independent of $A_j$, so by [Wald's equation](../../../martingales/wald-s-equations/wald-s-equation/wald-equation.md) they add $\lambda_jE[B_j]E[W_n]$ in mean. Hence $E[W_{n+1}]=\sigma_{i-1}E[W_n]$, which is finite by induction from $E[W_0]=E[B_i]$.
 - **The sum.** $E[W_n]=\sigma_{i-1}^nE[B_i]$, and monotone convergence gives $E[C_i]=E[B_i]/(1-\sigma_{i-1})$, which is finite and satisfies the first equation.
-- **What a good expansion adds.** The conditioning on $X_0$, used at every $S_n$, has no page: the fresh-input lemma covers stopping times of $\mathcal F_t$, while $T$ and the $S_n$ are stopping times of $\sigma(X_0)\vee\mathcal F_t$. A good expansion adds a page for that conditioning, or a form of the fresh-input lemma for a filtration that includes an initial σ-field independent of the input, and links it here.
+- **Without the conditioning.** $T$ and the $S_n$ are stopping times of $\sigma(X_0)\vee\mathcal F_t$. [Fresh start of the marked Poisson input after a stopping time](fresh-start-of-the-marked-poisson-input.md) covers the stopping times of this filtration, since $X_0$ is independent of the input, and so makes the shifted input a fresh copy at every $S_n$ without conditioning on $X_0$.
 
 ## Sources
 
