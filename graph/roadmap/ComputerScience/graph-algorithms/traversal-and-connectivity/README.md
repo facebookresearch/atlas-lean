@@ -1,6 +1,6 @@
 # Graph traversal and connectivity
 
-Graph representations as adjacency lists and adjacency matrices, breadth-first and depth-first search with predecessor trees, strongly connected components, topological sorting, transitive closure and Hierholzer's Euler circuits.
+Adjacency lists and matrices, BFS, DFS, strongly connected components, topological sorting, transitive closure, Euler circuits and tree alignment.
 
 - [Adjacency list](adjacency-list/README.md)
 - [Adjacency matrix](adjacency-matrix/README.md)
@@ -14,3 +14,6 @@ Graph representations as adjacency lists and adjacency matrices, breadth-first a
 - [Transitive closure](transitive-closure/README.md)
 - [Traversal of implicit binary trees](traversal-of-implicit-binary-trees/README.md)
 - [Depth-First Search Applications on the Word RAM](depth-first-search-applications-on-the-word-ram/README.md)
+- [Graph algorithm bounds](graph-algorithm-bounds/README.md)
+- [Unordered rooted tree alignment](unordered-rooted-tree-alignment/README.md)
+- [Parity lifts characterize finite choices by Weisfeiler–Leman equivalence](weisfeiler-leman-parity-lift-choice-reduction.md)

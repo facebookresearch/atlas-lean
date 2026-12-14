@@ -22,7 +22,7 @@ $$
 
 ## Depends on
 
-- [Unit quaternions represent rotations](../../../computational-geometry/geometric-modeling-and-rendering/unit-quaternion-conjugation-is-onto-so-3.md)
+- [Unit quaternions represent rotations](../../../computational-geometry-and-graphics/computer-graphics-and-geometric-modeling/geometric-modeling-and-rendering/unit-quaternion-conjugation-is-onto-so-3.md)
 - [Rot Matrix neg](../../../../Analysis/not-yet-classified/quaternion-rotation/rot-matrix-neg.md)
 
 ## Proof depends on

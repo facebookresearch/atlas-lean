@@ -4,11 +4,11 @@ Computer science studies algorithms, programming-language structures, data abstr
 
 [Data structures](data-structures/README.md) is the largest field, with over a quarter of the articles. It develops
 each structure with its invariants and the cost of its operations:
-[search trees and skip lists](data-structures/binary-search-trees-and-balanced-trees/README.md) from binary search trees to AVL, red–black and B-trees,
+[balanced search trees](data-structures/binary-search-trees-and-balanced-trees/README.md) and [B-trees, skip lists and adaptive trees](data-structures/b-trees-skip-lists-and-adaptive-trees/README.md),
 [heaps and priority queues](data-structures/heaps-and-priority-queues/README.md), hash tables, tries and union-find.
 [Graph algorithms](graph-algorithms/README.md) come with their correctness and cost, from
 [shortest paths](graph-algorithms/shortest-paths/README.md) by Dijkstra's algorithm, Bellman–Ford and Floyd–Warshall
-to [spanning trees, flows and matchings](graph-algorithms/spanning-trees-flows-matchings/README.md) by the algorithms
+to [spanning trees, flows and matchings](graph-algorithms/spanning-trees-and-matchings/README.md) by the algorithms
 of Kruskal, Prim, Edmonds–Karp and Gale–Shapley.
 The design and analysis of algorithms continues with
 [sorting and searching](sorting-and-searching/README.md),
@@ -17,7 +17,7 @@ The design and analysis of algorithms continues with
 [approximation](approximation-algorithms/README.md), [online](online-algorithms/README.md),
 [randomized](randomized-algorithms/README.md) and [parallel](parallel-algorithms/README.md)
 algorithms, [algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md),
-[computational geometry](computational-geometry/README.md),
+[computational geometry](computational-geometry-and-graphics/README.md),
 [string algorithms](string-algorithms/README.md),
 [heuristic search and planning](heuristic-search-and-planning/README.md) and
 [quantum algorithms](quantum-algorithms/README.md).
@@ -54,7 +54,7 @@ mistake bound and the Freund–Schapire bound on the training error of AdaBoost.
 - [Parallel algorithms](parallel-algorithms/README.md)
 - [Memory-hierarchy algorithms](memory-hierarchy-algorithms/README.md)
 - [Algebraic and numerical algorithms](algebraic-and-numerical-algorithms/README.md)
-- [Computational geometry](computational-geometry/README.md)
+- [Computational geometry and computer graphics](computational-geometry-and-graphics/README.md)
 - [String algorithms](string-algorithms/README.md)
 - [Heuristic search and planning](heuristic-search-and-planning/README.md)
 - [Cryptography](cryptography/README.md)
