@@ -16,7 +16,7 @@ import Mathlib.Tactic
 # Rectangular two-flip distance probes
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, indexed word agreement, pp. 132–134. Vadhan defines relative Hamming distance. This
+§5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming distance. This
 restricted probe experiment uses unnormalized counts and proves its complete ambiguity condition.
 -/
 
@@ -31,7 +31,7 @@ from its weight, toggling one reference bit changes distance by plus or minus on
 to whether that unknown bit was zero or one. This is an integer count, not a relative distance.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, indexed word agreement, pp. 132–134. Vadhan compares indexed words by the fraction of
+§5.1, Definition 5.2, p. 133. Vadhan compares indexed words by the fraction of
 unequal sites. This two-bank integer probe reading is defined here. -/
 def readout (x : I → ℤ) (y : J → ℤ) (i : I) (j : J) :=
   (∑ k,x k)+(∑ k,y k)+2-2*(x i+y j)
@@ -44,7 +44,7 @@ uniform zero and uniform one. If the bank sizes differ and both exceed two, the 
 identify both arrays. For equal banks an all-one bank can exchange roles with an all-zero bank.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, indexed word agreement, pp. 132–134. Vadhan defines coordinatewise Hamming comparison. The
+§5.1, Definition 5.2, p. 133. Vadhan defines coordinatewise Hamming comparison. The
 rectangular probe fiber and size-dependent identifiability are proved here. -/
 theorem fibers (i₀ : I) (j₀ : J) (x X : I → ℤ) (y Y : J → ℤ)
     (hx : ∀ i, (x i = 0 ∨ x i = 1) ∧ (X i = 0 ∨ X i = 1))

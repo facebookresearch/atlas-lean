@@ -9,4 +9,4 @@ its supremum is $4$, not attained by any regular interior pair.
 
 ## Sources
 
-- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of August 16, 2024, Exercise III.20, p. 334 (independent uniform observations). Proved here: triangular tail bits, information determinant and the nonattained design bound. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of August 16, 2024, Exercise III.20, p. 334 (independent uniform observations). Proved here: the interior tail integral and its derivatives, the best allocation between the cuts, and the sharp but unattained upper bound for the stated determinant. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>

@@ -9,4 +9,4 @@ single-cell starting design. Zero-length cells need not be removed.
 
 ## Sources
 
-- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of August 16, 2024, Exercise III.20, p. 334 (independent unit-uniform draws). Proved here: one- and two-cut conditional entropy gains from the cell length moments. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of August 16, 2024, Exercise III.20, p. 334 (independent unit-uniform draws). Proved here: the first and second cut gains as weighted integrals over the relative cut location. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>

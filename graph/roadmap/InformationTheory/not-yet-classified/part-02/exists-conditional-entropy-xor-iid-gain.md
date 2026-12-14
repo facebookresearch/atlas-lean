@@ -9,4 +9,4 @@ support assumption.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.5, Lemma 16.5.11(1), pp. 331–334 (finite side information, with closed bounds on the input entropy).
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §16.5, Lemma 16.5.11(1), pp. 331–333 (finite side information, with closed bounds on the input entropy).

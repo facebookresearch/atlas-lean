@@ -8,4 +8,4 @@ identify both arrays. For equal banks an all-one bank can exchange roles with an
 
 ## Sources
 
-- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, indexed word agreement, pp. 132–134. Vadhan defines coordinatewise Hamming comparison. The rectangular probe fiber and size-dependent identifiability are proved here.
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan defines coordinatewise Hamming comparison. The rectangular probe fiber and size-dependent identifiability are proved here.
