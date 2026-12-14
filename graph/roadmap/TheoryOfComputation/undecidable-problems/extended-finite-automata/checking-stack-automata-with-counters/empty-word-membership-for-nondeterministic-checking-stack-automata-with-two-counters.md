@@ -20,7 +20,7 @@ Given a $2\mathrm{DCM}(2)$ machine $M$, construct an $\mathrm{NCSACM}(2)$ machin
 
 ## Remarks
 
-Proposition 7 proves that membership remains decidable for deterministic checking stack automata with reversal-bounded counters, even with two-way input and several heads. For one-way nondeterministic reversal-bounded counter machines without a stack, membership and emptiness are both decidable. The companion result [Emptiness for deterministic checking stack automata with two counters is undecidable](emptiness-for-deterministic-checking-stack.md) states the deterministic emptiness claim. After Corollary 10, the source summarizes that the nondeterministic version also has an undecidable emptiness problem and adds that “this is the first (to our knowledge) model where these properties hold.”
+The source's claims beyond the statement above. Proposition 7 states, “For $r \ge 1$, the membership problem for $r$-head $2\mathrm{DCSACM}$ is decidable.” The companion result [Emptiness for deterministic checking stack automata with two counters is undecidable](emptiness-for-deterministic-checking-stack.md) states the deterministic emptiness claim. After Corollary 10, the source says “the nondeterministic version has an undecidable emptiness problem.” Together with this page's nondeterministic-membership statement, these are the four properties for which the source adds that “this is the first (to our knowledge) model where these properties hold.”
 
 ## Sources
 

@@ -18,5 +18,5 @@ No algorithm decides emptiness for two-way deterministic finite automata with tw
 
 ## Sources
 
-- O. H. Ibarra, [“Reversal-Bounded Multicounter Machines and Their Decision Problems”](https://doi.org/10.1145/322047.322058), *Journal of the ACM* 25(1):116–133, 1978, the original undecidability result credited by Ibarra–McQuillan Proposition 8 (exact theorem or section not read; unverified).
+- O. H. Ibarra, [“Reversal-Bounded Multicounter Machines and Their Decision Problems”](https://doi.org/10.1145/322047.322058), *Journal of the ACM* 25(1):116–133, 1978, the original undecidability result credited by Ibarra–McQuillan Proposition 8.
 - O. H. Ibarra, I. McQuillan, “Variations of checking stack automata: obtaining unexpected decidability properties”, *Theoretical Computer Science* 738:1–12, 2018, doi:[10.1016/j.tcs.2018.04.024](https://doi.org/10.1016/j.tcs.2018.04.024). Numbering of the version read, arXiv:1705.09732v2: Proposition 8, which explicitly states the result for $2\mathrm{DCM}(2)$ over letter-bounded languages and credits Ibarra 1978.
