@@ -1,6 +1,6 @@
 # Weakly singular convolution Gronwall lemma
 
-A Volterra inequality with two weakly singular convolution kernels can be resolved into explicit kernels whose exponential rate is shifted by the strength of the feedback term.
+A Volterra inequality with two weakly singular convolution kernels can be resolved into explicit kernels, and the feedback kernel determines the exact exponential rate of its resolvent.
 
 Let $\sigma,\sigma' \in (0,1)$, $c \in \mathbb{R}$, and $K_0 > 0$. For $s > 0$, set
 
@@ -14,7 +14,7 @@ $$
 f(t) \le g(t) + \int_0^t k_1(t-s)h(s)\,ds + \int_0^t k_2(t-s)f(s)\,ds.
 $$
 
-Then
+Then, for every $t>0$,
 
 $$
 f(t) \le g(t) + \int_0^t \bigl(\bar k_2(t-s)g(s)+\bar k_1(t-s)h(s)\bigr)\,ds,
@@ -41,22 +41,19 @@ $$
 Moreover,
 
 $$
-\frac{1}{s}\log\left(
-\sum_{n=0}^{\infty}
-\frac{\Gamma(1-\sigma)^{n+1}}{\Gamma((n+1)(1-\sigma))}
-s^{n(1-\sigma)}
-\right)
-\longrightarrow \Gamma(1-\sigma)^{1/(1-\sigma)}
+\frac{1}{s}\log\bigl(e^{cs}s^\sigma\bar k_2(s)\bigr)
+\longrightarrow \bigl(K_0\Gamma(1-\sigma)\bigr)^{1/(1-\sigma)}
 \qquad (s\to\infty).
 $$
 
 ## Depends on
 
-The statement uses only integration of nonnegative functions and Euler's gamma function.
+- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Proof depends on
 
-The proof iterates the Volterra inequality and evaluates the resulting beta integrals.
+- [The beta integral in terms of the gamma function](../../special-functions/gamma-function/gamma-beta-relation.md)
+- [Positive-axis asymptotics of the two-parameter Mittag–Leffler function](positive-axis-asymptotics-of-the-two-parameter-mittag-leffler-function.md)
 
 ## Sources
 

@@ -24,11 +24,11 @@ where the implicit constant depends only on $\lambda$.
 
 ## Depends on
 
-The statement uses only continuity and integration of nonnegative real-valued functions.
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Proof depends on
 
-The proof chooses each next time where $F$ has fallen by a fixed factor and sums the resulting geometrically increasing time increments.
+- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
 
 ## Sources
 

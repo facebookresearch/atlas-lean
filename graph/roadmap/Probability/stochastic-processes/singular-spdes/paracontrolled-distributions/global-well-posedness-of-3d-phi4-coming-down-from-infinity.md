@@ -1,22 +1,29 @@
 # Global well-posedness and coming down from infinity for 3D $\Phi^4_3$
 
-The renormalized dynamic $\Phi^4_3$ equation on the three-dimensional torus has a unique global paracontrolled solution, and its norm at every positive time is bounded uniformly over all deterministic initial conditions.
+The renormalized dynamic $\Phi^4_3$ equation on the three-dimensional torus has an almost-sure global paracontrolled solution, unique in the local solution class, and its norm at every positive time is bounded uniformly over all deterministic initial conditions.
 
-Let $X$ solve the renormalized stochastic quantization equation
+Fix $m\in\mathbb{R}$ and a sufficiently small $\kappa>0$, and write $\mathcal C^\alpha:=B^\alpha_{\infty,\infty}(\mathbb T^3)$. For a smooth approximation $\xi_\delta$ of space-time white noise, let $C_\delta^{(1)}$ and $C_\delta^{(2)}$ be the two diverging mass-renormalization constants from [paracontrolled local well-posedness](paracontrolled-local-well-posedness-of-3d-phi4.md), and consider
 
 $$
-(\partial_t-\Delta)X=-X^3+mX+\xi
+(\partial_t-\Delta+1)X_\delta
+=-X_\delta^3+\bigl(m+1+3C_\delta^{(1)}-9C_\delta^{(2)}\bigr)X_\delta+\xi_\delta.
 $$
 
-on $\mathbb{T}^3$, with deterministic initial condition $X_0\in B^{-1/2-\varepsilon}_{\infty}$, where $\xi$ is space-time white noise, $m\in\mathbb{R}$, and $\varepsilon>0$ is sufficiently small.
+After moving the $+X_\delta$ term to the right, the finite linear coefficient is $m$. Let $X$ be the maximal paracontrolled solution obtained as the limit in probability of these equations, so that
 
-**Theorem (Mourrat–Weber global existence and coming down from infinity).** The paracontrolled solution exists uniquely for every time $t\ge0$. Moreover, for every $p<\infty$,
+$$
+(\partial_t-\Delta)X=-X^3+mX+\xi.
+$$
+
+Its deterministic initial condition is $X_0\in\mathcal C^{-1/2-\kappa}$, and uniqueness is in the paracontrolled solution class constructed on the local well-posedness page.
+
+**Theorem (Mourrat–Weber global existence and coming down from infinity).** Almost surely, simultaneously for every deterministic $X_0\in\mathcal C^{-1/2-\kappa}$, the maximal existence time is infinite. Moreover, for every $p<\infty$,
 
 $$
 \sup_{s\ge0}\mathbb{E}\left[
 \left(
-\sup_{s<t\le s+1}\ \sup_{X_0\in B^{-1/2-\varepsilon}_{\infty}}
-\sqrt{t\wedge1}\,\|X(t)\|_{B^{-1/2-\varepsilon}_{\infty}}
+\sup_{s<t\le s+1}\ \sup_{X_0\in\mathcal C^{-1/2-\kappa}}
+\sqrt{t\wedge1}\,\|X(t)\|_{\mathcal C^{-1/2-\kappa}}
 \right)^p
 \right]<\infty.
 $$

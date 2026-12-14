@@ -1,10 +1,77 @@
 # Mourrat–Weber a priori theory for dynamic 3D $\Phi^4_3$
 
-Mourrat and Weber split the local paracontrolled solution into a rough component $v$ and a smoother component $w$, then control the split through damped Volterra estimates, time and space regularity, cubic energy testing, and a superlinear comparison argument.
+Mourrat and Weber decompose the renormalized solution into explicit stochastic diagrams and two remainders, then prove a unit-time bound on those remainders that is independent of the initial condition.
 
-Their construction is made on the unit time window $[0,1]$. It uses the six enhanced-noise diagrams and regularity exponents in their Table 1, uniform spatial bounds by $K\ge1$, and the stated $1/8$-Hölder-in-time bound in $B^{1/4-\varepsilon}_{\infty}$ for the cubic diagram. The solution pair $(v,w)$ satisfies equations (1.22)–(1.23) up to a maximal time $T\in(0,1]$.
+Fix a small $\varepsilon>0$. Write $\prec$, $\circ$, and $\succ$ for Bony's paraproduct, resonant product, and reverse paraproduct, and set $f\succeq g:=f\circ g+f\succ g$. Let $\mathcal I$ be convolution with the heat semigroup from time $0$. The enhanced noise consists of the following six renormalized diagrams, with their spatial regularities in $B^\alpha_{\infty,\infty}$:
 
-This node covers the source-specific split and the estimates needed to turn its local solution into the initial-data-independent bound for the dynamic $\Phi^4_3$ model.
+$$
+\begin{array}{c|cccccc}
+\text{diagram} & Z & V={:Z^2:} & Y=\mathcal I({:Z^3:}) & R_{31}=Y\circ Z & R_{32}=Y\circ V-3C^{(2)}Z & R_{22}=U\circ V-C^{(2)}\\
+\hline
+\alpha & -\frac12-\varepsilon & -1-\varepsilon & \frac12-\varepsilon & -\varepsilon & -\frac12-\varepsilon & -\varepsilon
+\end{array}
+$$
+
+Here $Z$ is the stochastic heat convolution, $C^{(2)}$ is the second diverging renormalization constant, and $U:=\mathcal I(V)$, equivalently $(\partial_t-\Delta)U=V$ with $U(0)=0$. A number $K\ge1$ bounds the six diagrams in the displayed spatial norms uniformly on $[0,1]$ and also bounds the time seminorm
+
+$$
+\sup_{0\le s<t\le1}\frac{\|Y(t)-Y(s)\|_{B^{1/4-\varepsilon}_{\infty,\infty}}}{|t-s|^{1/8}}.
+$$
+
+Set $X=Z-Y+v+w$. With $[\prec,\circ](f,g,h):=(f\prec g)\circ h-f(g\circ h)$, define
+
+$$
+\operatorname{com}_1(v,w):=v+3(v+w-Y)\prec U,
+$$
+
+$$
+\operatorname{com}_2(v,w):=[\prec,\circ]\bigl(-3(v+w-Y),U,V\bigr),
+\qquad
+\operatorname{com}(v,w):=\operatorname{com}_1(v,w)\circ V+\operatorname{com}_2(v,w).
+$$
+
+The coefficients in the lower-order polynomial $P(r)=a_0+a_1r+a_2r^2$ are
+
+$$
+\begin{aligned}
+a_0={}&m(Z-Y)+Y^3-3\bigl(Z\succeq Y^2+Z\circ(Y\circ Y)+2YR_{31}+2[\prec,\circ](Y,Y,Z)\bigr)\\
+&\quad -9YR_{22}+3R_{32},\\
+a_1={}&m+6(Y\succeq Z+R_{31})-3Y^2+9R_{22},\\
+a_2={}&-3Z+3Y.
+\end{aligned}
+$$
+
+For $r=v+w$, set
+
+$$
+F(r):=-3(r-Y)\prec V,
+$$
+
+$$
+G(v,w):=-r^3-3\operatorname{com}(v,w)-3w\circ V-3(r-Y)\succ V+P(r).
+$$
+
+For a damping parameter $c\ge0$, the split system on $[0,1]$ is
+
+$$
+(\partial_t-\Delta)v=F(v+w)-cv,
+\qquad
+(\partial_t-\Delta)w=G(v,w)+cv,
+$$
+
+with prescribed $(v_0,w_0)$. The damping cancels after addition, so $X=Z-Y+v+w$ is unchanged. Let $T^*\in(0,1]$ denote the maximal lifespan supplied by the local theory for this system.
+
+**Theorem (initial-data-independent unit-time bound).** Let $p\ge24$ be an even integer and let $\varepsilon>0$ be sufficiently small. There are constants $c_0,C,\varkappa>0$, depending only on $p$ and $\varepsilon$, such that if $c=c_0K^{30p}$, $v_0=0$, and $w_0\in B^{-3/5}_{\infty,\infty}$, then $T^*=1$ and, for every $0<t\le1$,
+
+$$
+\|v(t)\|_{B^{1/2+2\varepsilon}_{2p,\infty}}
++\sqrt t\,\|w(t)\|_{L^{3p-2}}
+\le CK^{\varkappa}.
+$$
+
+In particular, this estimate does not depend on $w_0$.
+
+This node covers the source-specific construction and the estimates needed to turn local well-posedness into the initial-data-independent bound for the dynamic $\Phi^4_3$ model.
 
 ## Depends on
 
@@ -16,20 +83,20 @@ This node covers the source-specific split and the estimates needed to turn its 
 - [Bony paraproduct decomposition and resonant product estimates](bony-paraproduct-and-resonant-product-estimates.md)
 - [Parabolic Schauder estimates in Besov–Hölder spaces](parabolic-schauder-estimates-in-besov-spaces.md)
 - [Parabolic commutator estimate for the Duhamel integral and paraproducts](parabolic-commutator-for-paraproducts.md)
-- [Weakly singular convolution Gronwall lemma](weakly-singular-convolution-gronwall-lemma.md)
-- [Superlinear integral decay comparison](superlinear-integral-decay-comparison.md)
+- [Weakly singular convolution Gronwall lemma](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/weakly-singular-convolution-gronwall-lemma.md)
+- [Superlinear integral decay comparison](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/differential-inequalities-and-comparison/superlinear-integral-decay-comparison.md)
 
 ## Expansion
 
 Decompose the Mourrat–Weber a priori theory into precise pages for:
 
-1. the six diagrams of Table 1, their regularities, and the spatial and temporal bounds in Theorem 1.1;
-2. the split (1.17)–(1.20), the system (1.22)–(1.23), and Theorem 2.1's maximal local solution, with $v_0\in B^{1/2+2\varepsilon}_{\infty}$, $w_0\in B^{4/3}_{\infty}$, and $T\in(0,1]$;
+1. the six diagrams of Table 1, their regularities, their renormalized approximations, and the spatial and temporal bounds in Theorem 1.1;
+2. the decomposition $X=Z-Y+v+w$, the coupled system above, and Theorem 2.1's maximal local solution;
 3. Theorem 3.1's damped a priori estimates on $v$;
 4. Theorem 4.1's time-increment estimate on $w$;
 5. Theorem 5.1 and Corollary 5.2's higher-Besov regularity estimates on $w$;
 6. Theorem 6.1's cubic energy estimate for even $p\ge24$;
-7. Lemma 7.2 and Theorem 7.1's initial-data-independent estimate on $[0,T)$; and
+7. Lemma 7.2 and Theorem 7.1's initial-data-independent estimate on $[0,T^*)$; and
 8. the uniform moment bounds (1.25)–(1.26) for the massive diagrams that permit the iteration yielding (1.27).
 
 ## Sources
