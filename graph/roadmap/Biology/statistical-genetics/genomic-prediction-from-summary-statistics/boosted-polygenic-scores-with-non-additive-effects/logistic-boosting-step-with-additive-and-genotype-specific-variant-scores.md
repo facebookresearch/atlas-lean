@@ -1,32 +1,30 @@
 # Logistic boosting step with additive and genotype-specific variant scores
 
-**Setting.** Individuals $i = 1,\dots,N$ have disease status $y_i \in \{+1,-1\}$ and genotypes $G(x_i) \in \{0,1,2\}$ (minor-allele count) at each candidate variant; $F_t(x)$ is the current log-odds score, initialized at a covariate-only logistic fit. At iteration $t$ set
+**Setting.** Individuals $i = 1,\dots,N$ have inputs $x_i$, disease status $y_i \in \{+1,-1\}$ and current log-odds $\theta_i = F(x_i)$; each variant $v$ of a set of candidates has genotypes $G_v(x) \in \{0,1,2\}$ (minor-allele count). Write $y^\ast_i = (1 + y_i)/2$, $\sigma$ for the logistic function,
 
-$$p_{t,i} = \frac{1}{1+e^{-F_t(x_i)}}, \qquad z_{t,i} = \begin{cases} 1/p_{t,i} & y_i = +1 \\ -1/(1-p_{t,i}) & y_i = -1\end{cases}, \qquad w_{t,i} = p_{t,i}(1-p_{t,i}),$$
+$$w_i = \sigma(\theta_i)\bigl(1 - \sigma(\theta_i)\bigr), \qquad z_i = \begin{cases} 1/\sigma(\theta_i) & y_i = +1 \\ -1/\bigl(1 - \sigma(\theta_i)\bigr) & y_i = -1\end{cases}$$
 
-and, for a variant, $W_k = \sum_{i:G(x_i) = k} w_{t,i}$ and $U_k = \sum_{i: G(x_i) = k} w_{t,i}z_{t,i}$, $k = 0,1,2$.
+for the [working weights](../working-weight.md) and [working responses](../working-response.md), and, for a variant $v$ and $k = 0,1,2$, $W_v(k) = \sum_{i:G_v(x_i) = k} w_i$ and $U_v(k) = \sum_{i:G_v(x_i) = k} w_i z_i$ for the [class weights](../class-weight.md) and [class responses](../class-response.md). Let $L(f) = \sum_i w_i\bigl(f(x_i) - z_i\bigr)^2$, let
 
-**Proposition (optimal variant scores).** Minimizing the weighted squared loss $\sum_i w_{t,i}\big(f(x_i) - z_{t,i}\big)^2$ over
-1. *additive scores* $f(x) = c + \alpha\,G(x)$ gives
+$$f_v(x) = c_v + \alpha_v\,G_v(x), \qquad g_v(x) = \frac{U_v(G_v(x))}{W_v(G_v(x))},$$
 
-$$c = \frac{(W_1 + 4W_2)U_0 + 2W_2U_1 - W_1U_2}{W_0W_1 + W_1W_2 + 4W_0W_2}, \qquad \alpha = \frac{-(W_1 + 2W_2)U_0 + (W_0 - W_2)U_1 + (2W_0 + W_1)U_2}{W_0W_1 + W_1W_2 + 4W_0W_2};$$
+with the [intercept](../additive-intercept.md) $c_v$ and the [slope](../additive-slope.md) $\alpha_v$,
 
-2. *genotype-specific (non-additive) scores* $f(x) = s_{G(x)}$ gives $s_k = U_k/W_k$.
+$$c_v = \frac{(W_1 + 4W_2)U_0 + 2W_2U_1 - W_1U_2}{W_0W_1 + W_1W_2 + 4W_0W_2}, \qquad \alpha_v = \frac{-(W_1 + 2W_2)U_0 + (W_0 - W_2)U_1 + (2W_0 + W_1)U_2}{W_0W_1 + W_1W_2 + 4W_0W_2},$$
 
-The boosting step selects the variant with the smallest minimized loss and updates $F_{t+1} = F_t + \gamma f_t$ with learning rate $0 < \gamma \le 1$.
+writing $W_k$ and $U_k$ for $W_v(k)$ and $U_v(k)$.
 
-## Depends on
+**Theorem.**
 
-- [Negative log-likelihood of logistic regression](../../../../ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/logistic-nll.md)
+1. For each $i$, the [negative log-likelihood](../../../../ComputerScience/machine-learning/supervised-learning/logistic-regression-and-support-vector-machines/logistic-nll.md) of logistic regression, as a function of the log-odds, has along coordinate $i$ the derivative $\sigma(s) - y^\ast_i$ at every $s$; that derivative has derivative $w_i$ at $\theta_i$; and $z_i = \bigl(y^\ast_i - \sigma(\theta_i)\bigr)/w_i$.
+2. If two individuals have different genotypes at $v$, then $L(f_v) \le L\bigl(x \mapsto c + \alpha G_v(x)\bigr)$ for all real $c$ and $\alpha$, with equality only for $c = c_v$ and $\alpha = \alpha_v$.
+3. $L(g_v) \le L\bigl(x \mapsto s(G_v(x))\bigr)$ for every $s : \{0,1,2\} \to \mathbb R$, and if every genotype occurs at $v$, equality holds only for $s(k) = U_v(k)/W_v(k)$ for every $k$.
+4. If every variant has two individuals with different genotypes and $v$ minimizes $v' \mapsto L(f_{v'})$, then $L(f_v) \le L\bigl(x \mapsto c + \alpha G_{v'}(x)\bigr)$ for every variant $v'$ and all $c$, $\alpha$; and if $v$ minimizes $v' \mapsto L(g_{v'})$, then $L(g_v) \le L\bigl(x \mapsto s(G_{v'}(x))\bigr)$ for every $v'$ and $s$.
 
-## Proof depends on
+## Remarks
 
-Its proof consists of the steps listed under Expansion.
-
-## Expansion
-
-The working response and weights are those of a Newton (iteratively reweighted least squares) step for the logistic log-likelihood, so each iteration fits the best single-variant correction to the log-odds. The loss depends on the data only through $(W_k,U_k)$; for the additive model the normal equations $c\sum_kW_k + \alpha\sum_k kW_k = \sum_kU_k$ and $c\sum_k kW_k + \alpha\sum_k k^2W_k = \sum_k kU_k$ have determinant $W_0W_1 + W_1W_2 + 4W_0W_2$, and for the non-additive model each genotype class is fitted separately by its weighted mean. The triplet $(s_0,s_1,s_2)$ classifies the inferred mode of inheritance (additive, dominant, recessive, heterozygote-specific); in practice the homozygous-minor score is regularized because few individuals carry it.
+The source's claims beyond the statement above. Ohta, Tanigawa, Suzuki, Kellis and Morishita call the scores $U_v(k)/W_v(k)$ "the provably optimal genotype-dependent scores" (Results, "Overview of the GenoBoost study"), and refer to their Supplementary Methods, Theorems 1–7, for the proofs of optimality.
 
 ## Sources
 
-- R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis, S. Morishita, "A polygenic score method boosted by non-additive models", Nature Communications 15 (2024) 4433, Methods (overview of the GenoBoost algorithm), Algorithm 1, Eqs (1)–(7), <https://doi.org/10.1038/s41467-024-48654-x>, PMCID PMC11522481.
+- R. Ohta, Y. Tanigawa, Y. Suzuki, M. Kellis, S. Morishita, "A polygenic score method boosted by non-additive models", Nature Communications 15 (2024) 4433, Methods (overview of the GenoBoost algorithm), Algorithm 1, Eqs (1)–(7), <https://doi.org/10.1038/s41467-024-48654-x>, PMCID PMC11522481. Item 1, the conditions and the uniqueness in items 2 and 3, and item 4 are derived here.
