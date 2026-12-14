@@ -28,6 +28,7 @@ Here $\mathbb{P}$ is the law of the eigenvalue path, over which $r_s$ is random.
 
 - [Short-range and long-range parts of the eigenvector moment flow](short-and-long-range-decomposition.md)
 - [The resolvent control events of the eigenvector moment flow](resolvent-control-events.md)
+- [Generalized Wigner matrices and stochastic domination](../../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
 
 ## Proof depends on
 

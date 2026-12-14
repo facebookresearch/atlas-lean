@@ -2,13 +2,13 @@
 
 Up to the horizon of the rate bound, the short-range semigroup of the eigenvector moment flow differs from the full one by at most $C N s / \ell$, for a cutoff $\ell$ above the scale of that bound.
 
-**Lemma.** Fix a particle number $n \ge 1$. Let the rates satisfy the [rate bound](short-and-long-range-decomposition.md) with exponent $\xi > 0$ and constant $C_{\mathrm{rate}}$, and let the cutoff satisfy $N^{\xi}/\ell(N) \to 0$. Then for every configuration $\boldsymbol{\zeta} \in \Omega_n$ and every $s$ with $0 \le s \le 1$,
+**Lemma.** Fix a particle number $n \ge 1$. Let the rates satisfy the [rate bound](short-and-long-range-decomposition.md) with exponent $\kappa > 0$ and constant $C_{\mathrm{rate}}$, and let the cutoff satisfy $\ell(N) \ge N^{\kappa}$ for every $N$, so that every long-range jump is one the rate bound covers. Then for every configuration $\boldsymbol{\zeta} \in \Omega_n$ and every $s$ with $0 \le s \le 1$,
 
 $$
 \bigl\| \bigl(U_{\mathcal{B}}(0, s) - U_{\mathcal{S}}(0, s)\bigr) \delta_{\boldsymbol{\zeta}} \bigr\|_{1, \pi} \le \frac{C N s}{\ell},
 $$
 
-where $\|g\|_{1,\pi} = \sum_{\boldsymbol{\zeta}' \in \Omega_n} \pi(\boldsymbol{\zeta}') |g(\boldsymbol{\zeta}')|$ is the norm of $\ell^1(\pi)$, for which both semigroups are contractions, and $C$ depends on $\xi$, on $n$ and on $C_{\mathrm{rate}}$, and not on the configuration. The source states the bound for all $s \ge 0$ with a constant depending on $\xi$ alone; the rate bound it assumes is given on $[0, 1]$, and the particle number enters the long-range mass.
+where $\|g\|_{1,\pi} = \sum_{\boldsymbol{\zeta}' \in \Omega_n} \pi(\boldsymbol{\zeta}') |g(\boldsymbol{\zeta}')|$ is the norm of $\ell^1(\pi)$, for which both semigroups are contractions, and $C$ depends on $\kappa$, on $n$ and on $C_{\mathrm{rate}}$, and not on the configuration. The source states the bound for all $s \ge 0$ with a constant depending on its rate-bound exponent alone; the rate bound it assumes is given on $[0, 1]$, and the particle number enters the long-range mass.
 
 ## Depends on
 

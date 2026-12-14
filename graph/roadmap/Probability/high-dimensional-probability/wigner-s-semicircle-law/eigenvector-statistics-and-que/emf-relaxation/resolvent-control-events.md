@@ -2,7 +2,15 @@
 
 The relaxation estimates for the eigenvector moment flow hold on an event on which the isotropic local semicircle law and the averaged local law hold uniformly in time, and on the set of initial data and eigenvalue paths that make that event likely.
 
-Fix $N \ge 2$, $\beta \in \{1, 2\}$ and a deterministic real unit vector $\mathbf{q} \in \mathbb{R}^N$. Let $H(t) = H(0) + N^{-1/2} B(t)$ be the matrix Dyson Brownian motion of the [eigenvector flow](../dyson-eigenvector-flow-and-moment-flow.md) from a generalized Wigner initial matrix $H(0)$, where for $\beta = 1$ the matrix $B$ is symmetric with $B_{ij}$ for $i < j$ and $B_{ii}/\sqrt{2}$ independent standard Brownian motions, and for $\beta = 2$ the same with Hermitian noise and the factor $(2N)^{-1/2}$ in place of $N^{-1/2}$. The matrix is rescaled as the source does from its Section 4.2 on: it is replaced by $\alpha(t) H(t)$ with $\alpha(t) = \bigl(1 + \tfrac{N+1}{N} t\bigr)^{-1/2}$ and the time by $u(t) = \int_0^t \alpha(s)^{-2}\,ds$. Since the variances of $H(t)$ are $\sigma_{ij}^2 + t/N$ off the diagonal and $\sigma_{ii}^2 + 2t/N$ on it, every row of the variance profile then sums to $1$ again, so the rescaled matrix is a generalized Wigner ensemble at every time and the events below may compare with the fixed semicircle law; the rescaling leaves the eigenvector moment flow's rates as they are. Write $\lambda_1(t) < \dots < \lambda_N(t)$ for its eigenvalues, $\mathbf{u}_1(t), \dots, \mathbf{u}_N(t)$ for an orthonormal eigenbasis, $G(z) = (H(t) - z)^{-1}$ for its resolvent, $m(z) = \int \varrho(s)(s - z)^{-1}\,ds$ for the Stieltjes transform of the semicircle law $\varrho$, and $\gamma_k$ for the classical eigenvalue locations of $\varrho$. For $\omega > 0$ put
+Fix $N \ge 2$, $\beta \in \{1, 2\}$ and a deterministic real unit vector $\mathbf{q} \in \mathbb{R}^N$. Let $H(t) = H(0) + N^{-1/2} B(t)$ be the matrix Dyson Brownian motion of the [eigenvector flow](../dyson-eigenvector-flow-and-moment-flow.md) from a generalized Wigner initial matrix $H(0)$ with variances $\sigma_{ij}^2$: for $\beta = 1$ the matrix $B$ is symmetric with $B_{ij}$ for $i < j$ and $B_{ii}/\sqrt{2}$ independent standard Brownian motions, and for $\beta = 2$ it is Hermitian with $\operatorname{Re} B_{ij}$ and $\operatorname{Im} B_{ij}$ for $i < j$ and $B_{ii}/\sqrt{2}$ independent standard Brownian motions, with the factor $(2N)^{-1/2}$ in place of $N^{-1/2}$. The entries of $H(t)$ then have variances $\sigma_{ij}^2 + t/N$ off the diagonal and $\sigma_{ii}^2 + 2t/N$ on it for $\beta = 1$, and $\sigma_{ij}^2 + t/N$ throughout for $\beta = 2$, so every row of the variance profile sums to $1 + c_\beta t$, with $c_1 = (N+1)/N$ and $c_2 = 1$. These pages use the rescaled flow
+
+$$
+\tilde H(t) = \chi(t)\, H(u(t)), \qquad u(t) = \frac{e^{c_\beta t} - 1}{c_\beta}, \qquad \chi(t) = e^{-c_\beta t/2} = \bigl(1 + c_\beta u(t)\bigr)^{-1/2}.
+$$
+
+Since $u'(t) = \chi(t)^{-2}$, the time change undoes the factor $\chi(t)^{-2}$ that the scaling puts on the moment flow's rates $1/(N(\lambda_i - \lambda_j)^2)$, so the eigenvector moment flow along $\tilde H$ is that of $H$ run in the time $u(t)$; and since $\chi(t)^2 (1 + c_\beta u(t)) = 1$, every row of the variance profile of $\tilde H(t)$ sums to $1$, so $\tilde H(t)$ is a generalized Wigner matrix at every time and the events below may compare with the fixed semicircle law. Equivalently, $\tilde H$ solves $d\tilde H = dW - \tfrac{c_\beta}{2} \tilde H\, dt$ with $W$ normalized as $N^{-1/2} B$ (as $(2N)^{-1/2} B$ for $\beta = 2$): the matrix Ornstein–Uhlenbeck flow of the [Gaussian-divisible page](../../dyson-bm-bulk-and-edge-universality/gaussian-divisible-matrix-and-ou-flow.md), with the drift coefficient multiplied by $c_\beta$. The source's Section 4.2 writes the scaling in the additive time, $(1 + \tfrac{N+1}{N} t)^{-1/2}$, with the same time change $\int_0^t (\cdot)^{-2}$; read literally, that pair keeps either the rates or the normalization but not both, and the pair above keeps both.
+
+The time $t \in [0, 1]$ in the events below is the time of $\tilde H$. Write $\lambda_1(t) < \dots < \lambda_N(t)$ for the eigenvalues of $\tilde H(t)$, $\mathbf{u}_1(t), \dots, \mathbf{u}_N(t)$ for an orthonormal eigenbasis, $G(z) = (\tilde H(t) - z)^{-1}$ for its resolvent, $m(z) = \int \varrho(s)(s - z)^{-1}\,ds$ for the Stieltjes transform of the semicircle law $\varrho$, and $\gamma_k$ for the classical eigenvalue locations of $\varrho$. For $\omega > 0$ put
 
 $$
 S(\omega, N) = \{ z = E + i\eta \in \mathbb{C} : |E| \le \omega^{-1},\ N^{-1+\omega} \le \eta \le \omega^{-1} \}.
@@ -22,7 +30,7 @@ $$
     |\lambda_k(t) - \gamma_k| < N^{-2/3+\omega}\,\hat{k}^{-1/3} \qquad \text{for all } t \in [0, 1] \text{ and } k \in [\![1, N]\!],
     $$
 
-    where $\hat{k} = \min(k, N+1-k)$, and the event $A_3(\omega, N)$ holds when $\langle \mathbf{q}, \mathbf{u}_k(t)\rangle^2 < N^{-1+\omega}$ for all $t \in [0, 1]$ and $k \in [\![1, N]\!]$. That $A_1$ is contained in both is [a page of its own](resolvent-control-events-contain-rigidity.md).
+    where $\hat{k} = \min(k, N+1-k)$, and the event $A_3(\omega, N)$ holds when $\langle \mathbf{q}, \mathbf{u}_k(t)\rangle^2 < N^{-1+\omega}$ for all $t \in [0, 1]$ and $k \in [\![1, N]\!]$. That $A_1$ is contained in both, at any larger exponent, is [a page of its own](resolvent-control-events-contain-rigidity.md).
 
 - For $\nu > 0$, the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ is the set of pairs $(H(0), \boldsymbol{\lambda})$ of an initial matrix and an eigenvalue path for which the probability of $A_1(\mathbf{q}, \omega, \xi, N)$, conditionally on $H(0)$ and $\boldsymbol{\lambda}$, exceeds $1 - N^{-\nu}$.
 
@@ -31,6 +39,7 @@ For a generalized Wigner initial matrix these events are overwhelmingly likely, 
 ## Depends on
 
 - [Dyson eigenvector flow and the Bourgade–Yau eigenvector moment flow](../dyson-eigenvector-flow-and-moment-flow.md)
+- [Gaussian-divisible Wigner matrices and matrix Ornstein–Uhlenbeck flow](../../dyson-bm-bulk-and-edge-universality/gaussian-divisible-matrix-and-ou-flow.md)
 - [Generalized Wigner matrices and stochastic domination](../../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
 - [Classical semicircle eigenvalue locations](../../local-laws-and-rigidity/classical-semicircle-eigenvalue-quantiles.md)
 - [Stability of the semicircle self-consistent equation](../../local-laws-and-rigidity/stieltjes-transform-stability-semicircle.md)

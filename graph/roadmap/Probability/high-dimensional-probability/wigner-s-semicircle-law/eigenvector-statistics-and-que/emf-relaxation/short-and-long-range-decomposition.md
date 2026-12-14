@@ -14,15 +14,15 @@ $$
 
 the sums running over ordered pairs of distinct sites and $\boldsymbol{\zeta}^{jk}$ moving one particle from $j$ to $k$; these are the coefficients of the real symmetric case $\beta = 1$, and for $\beta = 2$ the factor $2\zeta_j(1 + 2\zeta_k)$ is $\zeta_j(1 + \zeta_k)$, as on the [generator's page](../dyson-eigenvector-flow-and-moment-flow.md). The source states Sections 4 to 7 for $\beta = 1$ and says that the Hermitian case follows by the same arguments with notational changes. Write $U_{\mathcal{B}}(s, t)$ and $U_{\mathcal{S}}(s, t)$ for the time-ordered semigroups of the two generators, so that $\partial_t U_{\mathcal{S}}(s, t) = \mathcal{S}(t) U_{\mathcal{S}}(s, t)$ with $U_{\mathcal{S}}(s, s) = \mathrm{Id}$, and likewise for $\mathcal{B}$.
 
-The estimates of this topic are made under the **rate bound** with exponent $\xi > 0$ and constant $C_{\mathrm{rate}}$:
+The estimates of this topic are made under the **rate bound** with exponent $\kappa > 0$ and constant $C_{\mathrm{rate}}$:
 
 $$
-c_{jk}(s) \le \frac{C_{\mathrm{rate}} N}{(j - k)^2} \qquad \text{for all } |j - k| > N^{\xi} \text{ and } 0 \le s \le 1 .
+c_{jk}(s) \le \frac{C_{\mathrm{rate}} N}{(j - k)^2} \qquad \text{for all } |j - k| > N^{\kappa} \text{ and } 0 \le s \le 1 .
 $$
 
 That a generalized Wigner matrix satisfies it is [a page of its own](quadratic-decay-of-the-jump-rates.md), as is the [reversibility](short-range-generator-reversibility.md) of $\mathcal{S}(s)$ with respect to the equilibrium measure $\pi$ of the flow.
 
-The cutoff is a sequence $\ell = \ell(N)$ with $\ell(N)/N \to 0$ and $N^{\xi}/\ell(N) \to 0$; the pages that use it say which further bounds they need.
+The cutoff is a sequence $\ell = \ell(N)$ with $\ell(N)/N \to 0$ and $\ell(N) \ge N^{\kappa}$; the pages that use it say which further bounds they need.
 
 ## Depends on
 

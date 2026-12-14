@@ -19,9 +19,15 @@ on functions of configurations $\boldsymbol{\zeta} \in \Omega_n$, the sum runnin
 
 - [Duality and reversibility of the eigenvector moment flow](../eigenvector-moment-flow-duality-and-reversibility.md)
 
-## Expansion
+## Proof outline
 
-The proof of reversibility for the eigenvector moment flow uses the rates only through their symmetry: the detailed-balance identity $\pi(\boldsymbol{\zeta}) \zeta_j (1 + 2\zeta_k) = \pi(\boldsymbol{\zeta}^{jk}) \zeta^{jk}_k (1 + 2\zeta^{jk}_j)$ pairs the jump from $\boldsymbol{\zeta}$ to $\boldsymbol{\zeta}^{jk}$ with the reverse one. A good expansion links a page for that detailed-balance identity, which the duality page proves for the flow's own rates.
+Reversibility of a jump generator with respect to $\pi$ is detailed balance: the flux from $\boldsymbol{\zeta}$ to $\boldsymbol{\zeta}^{jk}$ equals the flux back. The equilibrium measure of the duality page satisfies
+
+$$
+\pi(\boldsymbol{\zeta})\, \zeta_j (1 + 2\zeta_k) = \pi(\boldsymbol{\zeta}^{jk})\, \zeta^{jk}_k (1 + 2\zeta^{jk}_j),
+$$
+
+which involves the configuration alone and not the rates; multiplying by $2a_{jk} = 2a_{kj}$ gives the detailed balance of $\mathcal{A}$ for every pair of sites, and summing over pairs gives the symmetry of $\sum_{\boldsymbol{\zeta}} \pi(\boldsymbol{\zeta}) (\mathcal{A} g)(\boldsymbol{\zeta}) h(\boldsymbol{\zeta})$ in $g$ and $h$. The proof of reversibility for the eigenvector moment flow on the duality page is this computation with its own symmetric rates.
 
 ## Sources
 

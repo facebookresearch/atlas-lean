@@ -2,20 +2,21 @@
 
 The finite-speed estimate holds, with overwhelming probability, for every time of the horizon and every pair of configurations at once, which is the form the bulk relaxation argument uses.
 
-**Lemma.** Let $n \ge 1$, let $H(0)$ be a generalized Wigner matrix and let $\boldsymbol{\lambda}$ be its eigenvalue path under the flow of the [resolvent control events](resolvent-control-events.md). Let $\alpha, c > 0$, let $t = t(N) > 0$ and let the cutoff satisfy $\ell = \ell(N) \ge N t$ with $N^{\omega}/\ell \to 0$ for the exponent $\omega > 0$ of the rigidity event that the [finite-speed lemma](finite-speed-of-propagation.md) uses. Then for every $D > 0$ there is $N_0$ such that for $N \ge N_0$, with probability at least $1 - N^{-D}$, the eigenvalue path satisfies
+**Lemma.** Let $n \ge 1$, let $H(0)$ be a generalized Wigner matrix and let $\boldsymbol{\lambda}$ be its eigenvalue path under the flow of the [resolvent control events](resolvent-control-events.md). Let $\alpha, \theta > 0$, let $t = t(N) > 0$ and let the cutoff satisfy $\ell = \ell(N) \ge N t$ with $N^{\omega}/\ell \to 0$ for the exponent $\omega > 0$ of the rigidity event that the [finite-speed lemma](finite-speed-of-propagation.md) uses. Then for every $D > 0$ there is $N_0$ such that for $N \ge N_0$, with probability at least $1 - N^{-D}$, the eigenvalue path satisfies
 
 $$
-r_s(\boldsymbol{\zeta}, \boldsymbol{\zeta}') < e^{-N^{c/2}}
+r_s(\boldsymbol{\zeta}, \boldsymbol{\zeta}') < e^{-N^{\theta/2}}
 \qquad \text{for all } 0 \le s \le t \text{ and all } \boldsymbol{\zeta}, \boldsymbol{\zeta}' \in \Omega_n
-\text{ with } \boldsymbol{\zeta} \subset [\![\alpha N, (1-\alpha)N]\!] \text{ and } d(\boldsymbol{\zeta}, \boldsymbol{\zeta}') > N^{c}\ell,
+\text{ with } \boldsymbol{\zeta} \subset [\![\alpha N, (1-\alpha)N]\!] \text{ and } d(\boldsymbol{\zeta}, \boldsymbol{\zeta}') > N^{\theta}\ell,
 $$
 
-with $r_s$ and $d$ as on the [finite-speed page](finite-speed-of-propagation.md). This is the hypothesis the bulk relaxation theorem carries.
+with $r_s$ and $d$ as on the [finite-speed page](finite-speed-of-propagation.md). Call this the **uniform finite speed estimate with parameter $\theta$ and margin $\alpha$ at the cutoff $\ell$**. This is the hypothesis the bulk relaxation theorem carries.
 
 ## Depends on
 
 - [Finite speed of propagation for the eigenvector moment flow](finite-speed-of-propagation.md)
 - [The resolvent control events of the eigenvector moment flow](resolvent-control-events.md)
+- [Generalized Wigner matrices and stochastic domination](../../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
 
 ## Proof depends on
 
