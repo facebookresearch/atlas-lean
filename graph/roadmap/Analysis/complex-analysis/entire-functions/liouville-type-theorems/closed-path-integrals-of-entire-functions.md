@@ -23,7 +23,7 @@ $$
 
 ## Expansion
 
-Link the vanishing theorem for integrals along contractible paths (Wilkins, Course 214, Corollary 3.7, p. 40, and Theorem 6.11, p. 64) and the contractibility of every closed path in the plane (Lebl, Example 4.5.11, p. 113).
+Link the winding-number form of Cauchy's theorem (Wilkins, Course 214, Theorem 6.11, p. 64) and the contractibility of every closed path in the plane (Lebl, Example 4.5.11, p. 113).
 
 ## Related topics
 
@@ -32,5 +32,5 @@ Link the vanishing theorem for integrals along contractible paths (Wilkins, Cour
 ## Sources
 
 - Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, ed. 1.6 (August 2025), §4.3, Corollary 4.3.10, p. 71, and Corollary 4.3.8, p. 70; §4.5, Exercise 4.5.25(a), p. 78; §1.4, Definition 1.4.11 and footnote, pp. 13–14; §4.1, Definition 4.1.1, pp. 60–61.
-- David R. Wilkins, Course 214 (second semester 2008), [*Path Integrals in the Complex Plane*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S4_0708.pdf), §4.1, pp. 43–44 (parametrized integral and sum over the pieces, with no nonzero endpoint-speed requirement); [*Cauchy’s Theorem*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S6_0708.pdf), §6.6, Theorem 6.11, p. 64 (one closed path and the whole plane, so there are no exterior winding conditions).
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 4.5.8, p. 112 (vanishing on a contractible path under the regularity convention of Definition 3.1.1, p. 52); Example 4.5.11, p. 113 (contraction of every closed path in the plane).
+- David R. Wilkins, Course 214 (second semester 2008), [*Path Integrals in the Complex Plane*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S4_0708.pdf), §4.1, pp. 43–44 (parametrized integral and sum over the pieces, with no nonzero endpoint-speed requirement); [*Cauchy’s Theorem*](https://www.maths.tcd.ie/~dwilkins/Courses/214/214S6_0708.pdf), §6.6, Theorem 6.11, p. 64 (vanishing of the sum of integrals of a holomorphic function over closed piecewise $C^1$ paths whose total winding number vanishes outside its open set of definition).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), v1.10, Theorem 4.5.8, p. 112 (vanishing of the integral of a holomorphic function on a closed path contractible in its domain, under the regularity convention of Definition 3.1.1, p. 52); Example 4.5.11, p. 113 (contraction of every closed path in the plane).
