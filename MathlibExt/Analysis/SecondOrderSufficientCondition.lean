@@ -37,8 +37,11 @@ strict local minimum: there is `δ > 0` such that `f xStar < f x` whenever `0 < 
 ## Main results
 
 * `isStrictLocalMin_of_fderiv_eq_zero_of_posDef` in namespace
-  `WantedExt.Analysis.SecondOrderSufficientConditionWanted`:
-  second-order sufficient condition for a strict local minimum.
+  `WantedExt.Analysis.SecondOrderSufficientConditionWanted`: for `f : ℝⁿ → ℝ` with
+  `ContDiffAt ℝ 2 f xStar`, `fderiv ℝ f xStar = 0` and
+  `0 < fderiv ℝ (fderiv ℝ f) xStar h h` for every nonzero `h`, the point `xStar` is a strict
+  local minimum of `f`, and some `δ > 0` gives `f xStar < f x` whenever
+  `0 < ‖x - xStar‖ < δ`.
 
 The theorem gives the second-order sufficient condition, concluding both
 `IsStrictLocalMin f xStar` and the explicit `δ`-characterization. This is a coordinate corollary of
