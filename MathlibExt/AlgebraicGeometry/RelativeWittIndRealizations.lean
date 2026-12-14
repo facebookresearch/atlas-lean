@@ -28,7 +28,9 @@ unrelated colimit map is assumed.
 
 Source: Zhu, arXiv:1407.8519v3, Theorems 0.1 and 1.4, pp. 3 and 9.
 The exhaustion by bounded lattices below is a colimit of presheaves; it does not require
-geometric representatives for the stages.
+geometric representatives for the stages. Sheafification preserves this colimit
+(`boundedSheafCoconeIsColimit`), which gives the ind-realization of every choice of stages
+(`latticeIndRealization`).
 -/
 
 set_option autoImplicit false
@@ -175,3 +177,60 @@ def boundedLatticeUnion (p : ℕ) [Fact p.Prime] (k : Type) [Field k]
     exact congrArg ULift.down h
 
 end MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
+
+namespace MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
+
+open CategoryTheory CategoryTheory.Limits
+open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
+open MathlibExt.AlgebraicGeometry.RelativeWittSpaceStages
+open MathlibExt.AlgebraicGeometry.RelativeWittLoopTests
+
+variable (p : ℕ) [Fact p.Prime] (k : Type) [CommRing k]
+
+/-- **Sheafification of point diagrams through Mathlib's sheafification.** For a prime $p$ and a
+commutative ring $k$, the fpqc sheafification of functors on perfect $k$-algebras
+(`sheafification`) is precomposition with the double-opposite equivalence followed by Mathlib's
+sheafification `presheafToSheaf`. -/
+def sheafificationIso :
+    sheafification p k ≅ (Functor.whiskeringLeft _ _ (Type 1)).obj
+        (opOpEquivalence (PerfectAlgebra p k)).functor ⋙
+      presheafToSheaf (fpqcTopology p k) (Type 1) :=
+  NatIso.ofComponents (fun _ ↦ Iso.refl _) (by intros; simp [sheafification])
+
+/-- The fpqc sheafification of point diagrams preserves small colimits, as a composite of
+precomposition with an equivalence and the left adjoint `presheafToSheaf`. -/
+instance preservesColimits_sheafification : PreservesColimitsOfSize.{0, 0} (sheafification p k) :=
+  preservesColimits_of_natIso (sheafificationIso p k).symm
+
+/-- **The fpqc lattice sheaf is the colimit of the bounded lattice sheaves.** For a prime $p$, a
+field $k$, a $W(k)$-algebra $B$, $\pi \in B$ and a scalar extension $D$ of rank $n$, the fpqc
+sheaf cocone of the bounded-lattice inclusions (`boundedSheafCocone`) is a colimit cocone: the
+bounded lattices exhaust the lattice presheaf (`boundedLatticeUnion`) and sheafification
+preserves colimits. -/
+def boundedSheafCoconeIsColimit (k : Type) [Field k] (B : Type) [CommRing B]
+    [Algebra (WittVector p k) B] (pi : B) (n : ℕ) (D : ScalarExtension p k B pi n) :
+    IsColimit (boundedSheafCocone D) :=
+  isColimitOfPreserves (sheafification p k) (boundedLatticeUnion p k B pi n D)
+
+end MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
+
+namespace WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
+
+open CategoryTheory CategoryTheory.Limits
+open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
+open MathlibExt.AlgebraicGeometry.RelativeWittSpaceStages
+open MathlibExt.AlgebraicGeometry.RelativeWittIndRealizations
+
+/-- The actual space-stage colimit equals the original fpqc lattice sheaf. -/
+def latticeIndRealization (p : ℕ) [Fact p.Prime] (k : Type) [Field k]
+    (B : Type) [CommRing B] [Algebra (WittVector p k) B] (pi : B) (n : ℕ)
+    (D : ScalarExtension p k B pi n) (S : IndLatticeStages p k B pi n D) : IndRealization S where
+  comparison :=
+    HasColimit.isoOfNatIso (Functor.isoWhiskerRight (pointDictionary S).symm
+        (sheafification p k)) ≪≫
+      colimit.isoColimitCocone ⟨boundedSheafCocone D, boundedSheafCoconeIsColimit p k B pi n D⟩
+  normalized N := by
+    rw [Iso.trans_hom, HasColimit.ι_isoOfNatIso_hom_assoc, colimit.isoColimitCocone_ι_hom]
+    rfl
+
+end WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
