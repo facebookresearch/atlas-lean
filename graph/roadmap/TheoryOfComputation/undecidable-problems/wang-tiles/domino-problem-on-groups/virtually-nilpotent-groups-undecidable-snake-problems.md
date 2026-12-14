@@ -10,6 +10,7 @@ A group is *virtually* $\mathcal P$ if one of its finite-index subgroups has the
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Nilpotent group](../../../../GroupTheory/commutators-and-engel-conditions/nilpotent-group.md)
+- [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md), for "virtually"
 
 ## Proof depends on
 

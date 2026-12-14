@@ -10,6 +10,7 @@ A group is *virtually* $\mathcal P$ if one of its finite-index subgroups has the
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Nilpotent group](../../../../GroupTheory/commutators-and-engel-conditions/nilpotent-group.md)
+- [Index of a subgroup](../../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md), for "virtually"
 
 ## Proof depends on
 
@@ -17,7 +18,7 @@ A group is *virtually* $\mathcal P$ if one of its finite-index subgroups has the
 
 ## Expansion
 
-A finitely generated infinite nilpotent group has a torsion-free element $g$ in its center, no quotient of a finitely generated nilpotent group is an infinite torsion group, and $G/\langle g\rangle$ is infinite because $G$ is not virtually cyclic; hence $G/\langle g\rangle$ is not a torsion group and the previous page applies to $(G,S\cup\{g\})$. A complete expansion links a page for each of those three facts about nilpotent groups: the torsion-free central element of a finitely generated infinite nilpotent group, the quotients, which the source takes from Clement, Majewicz and Zyman, *The Theory of Nilpotent Groups* (Birkhäuser, 2017), and the infiniteness of $G/\langle g\rangle$ for a group that is not virtually cyclic.
+A finitely generated infinite nilpotent group has an element $g$ of infinite order in its center, no quotient of a finitely generated nilpotent group is an infinite torsion group, and $G/\langle g\rangle$ is infinite because $G$ is not virtually cyclic; hence $G/\langle g\rangle$ is not a torsion group and the previous page applies to $(G,S\cup\{g\})$. A complete expansion links a page for each of those three facts about nilpotent groups: the central element of infinite order of a finitely generated infinite nilpotent group, the quotients, which the source takes from Clement, Majewicz and Zyman, *The Theory of Nilpotent Groups* (Birkhäuser, 2017), as cited in the source's proof of Theorem 4, and the infiniteness of $G/\langle g\rangle$ for a group that is not virtually cyclic.
 
 ## Sources
 

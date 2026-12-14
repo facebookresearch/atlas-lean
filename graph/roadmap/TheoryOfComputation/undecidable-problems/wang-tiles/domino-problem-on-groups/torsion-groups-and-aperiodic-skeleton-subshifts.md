@@ -2,7 +2,7 @@
 
 **Proposition.** Let $G$ be a group with a finite generating set $S$. Then $G$ is a torsion group if and only if the [skeleton subshift](skeleton-subshift-of-a-finitely-generated-group.md) $X_{G,S}$ is aperiodic.
 
-An element $g\in G$ *has torsion* if $g^{n}=1_G$ for some $n\ge1$, and is *torsion-free* otherwise; $G$ is a *torsion group* if each of its elements has torsion. A configuration $x$ of a subshift is *periodic* if $\sigma^{k}(x)=x$ for some $k\in\mathbb Z\setminus\{0\}$, and a subshift is *aperiodic* if it contains no periodic configuration. An empty subshift is aperiodic, so the statement covers a finite $G$, for which $X_{G,S}$ is empty.
+An element $g\in G$ *has torsion* if $g^{n}=1_G$ for some $n\ge1$; $G$ is a *torsion group* if each of its elements has torsion. A configuration $x$ of a subshift is *periodic* if $\sigma^{k}(x)=x$ for some $k\in\mathbb Z\setminus\{0\}$, and a subshift is *aperiodic* if it contains no periodic configuration. An empty subshift is aperiodic, so the statement covers a finite $G$, for which $X_{G,S}$ is empty.
 
 ## Depends on
 
