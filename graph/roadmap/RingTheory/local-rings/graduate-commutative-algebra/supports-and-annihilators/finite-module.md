@@ -6,7 +6,7 @@ $$
 \operatorname{Supp}_R(M)=V(\operatorname{Ann}_R(M)).
 $$
 
-The set on the right consists of the primes containing the ideal of scalars that annihilate all of $M$. Finite generation is a condition on the module; the coefficient ring need not be Noetherian.
+On the left, the support is the set of prime ideals $P$ for which $M_P\ne0$. The set on the right consists of the primes containing the ideal of scalars that annihilate all of $M$. Finite generation is a condition on the module; the coefficient ring need not be Noetherian.
 
 ## Sources
 
