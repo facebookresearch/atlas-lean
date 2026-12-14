@@ -13,6 +13,7 @@ where $S_n$ is the [trapezoidal contour error kernel](trapezoidal-contour-error-
 
 - [Composite trapezoidal rule](../trapezoidal-integral.md)
 - [Trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md)
+- [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 
 ## Proof depends on
 

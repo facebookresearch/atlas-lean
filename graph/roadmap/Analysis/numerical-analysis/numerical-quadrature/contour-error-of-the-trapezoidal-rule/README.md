@@ -1,5 +1,7 @@
 # Contour error of the trapezoidal rule
 
+The error of the composite trapezoidal rule for a function holomorphic on a strip, written as a contour integral, and the estimates for the edges of the contour.
+
 - [Trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md)
 - [Exponential form of the trapezoidal contour error kernel](exponential-form-of-the-trapezoidal-contour-error-kernel.md)
 - [Contour representation of the trapezoidal error](contour-representation-of-the-trapezoidal-error.md)

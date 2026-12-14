@@ -19,6 +19,7 @@ $$
 ## Depends on
 
 - [Trapezoidal contour error kernel](trapezoidal-contour-error-kernel.md)
+- [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 
 ## Proof depends on
 
