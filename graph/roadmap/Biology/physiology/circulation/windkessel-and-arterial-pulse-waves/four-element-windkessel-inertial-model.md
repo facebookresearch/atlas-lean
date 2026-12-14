@@ -6,14 +6,6 @@ The four-element Windkessel model augments the three-element arterial Windkessel
 
 $$L\,\frac{dQ_L}{dt} = Z_c\,(Q - Q_L), \qquad C\,\frac{dP_c}{dt} + \frac{P_c}{R} = Q, \qquad P = P_c + Z_c\,(Q - Q_L).$$
 
-## Depends on
-
-- [Two- and three-element Windkessel models](two-and-three-element-windkessel-models.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - N. Stergiopulos, B. E. Westerhof, and N. Westerhof, "Total arterial inertance as the fourth element of the Windkessel model", *American Journal of Physiology-Heart and Circulatory Physiology* 276(1) (1999), H81–H88 (parallel $L$–$Z_c$ four-element Windkessel model), <https://doi.org/10.1152/ajpheart.1999.276.1.H81>.
