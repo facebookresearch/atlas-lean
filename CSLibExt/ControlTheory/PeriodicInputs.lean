@@ -15,8 +15,8 @@ public import CSLibExt.ControlTheory.DiscreteTimeSystem
 
 For a periodic input stream, each full period applies the same state map. Iterating that map
 computes the states at period boundaries. The input prefix then determines the state at an
-offset from any boundary. A periodic input does not by itself make the state trajectory
-periodic: this happens exactly when the initial state is fixed by the one-period map.
+offset from any boundary. Periodic input alone does not make the state trajectory repeat
+after the supplied period: that happens exactly when the one-period map fixes the initial state.
 -/
 
 @[expose] public section
