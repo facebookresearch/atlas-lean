@@ -49,8 +49,8 @@ For every $R$-module $M$, the following conditions are also equivalent:
 ## Expansion
 
 Proof inputs:
-- Prove that every $\mathfrak m$-power torsion $R$-module $M$ with $\dim_\kappa(M[\mathfrak m]) < \infty$ embeds into a finite direct sum of copies of $E$ (cited as `lemma-torsion-submodule-sum-injective-hulls` in the proof of Stacks Lemma 47.7.7).
-- Prove that $E$ satisfies the descending chain condition (Stacks Lemma 47.7.6), using that $E$ is $\mathfrak m$-power torsion (cited as `lemma-union-artinian`).
+- Prove that every $\mathfrak m$-power torsion $R$-module $M$ with $\dim_\kappa(M[\mathfrak m]) < \infty$ embeds into a finite direct sum of copies of $E$ (Stacks Lemma 47.7.2, tag 08Z3, cited in the proof of Lemma 47.7.7).
+- Prove that $E$ satisfies the descending chain condition (Stacks Lemma 47.7.6), using that $E$ is $\mathfrak m$-power torsion (Stacks Lemma 47.7.3, tag 08Z4).
 - Prove that a $\kappa$-vector space satisfying the descending chain condition is finite dimensional, and that the descending chain condition passes to submodules, quotients and finite direct sums.
 
 ## Sources
