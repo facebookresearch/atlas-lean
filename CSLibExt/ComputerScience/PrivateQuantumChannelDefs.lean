@@ -9,10 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Complex.Order
-public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.LinearAlgebra.UnitaryGroup
+public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 /-!
 # Private quantum channels: definitions
@@ -29,13 +29,13 @@ for every state `|φ⟩` in `S`, so it carries no information about which state 
 
 `n`-qubit pure states are unit vectors indexed by the computational basis `Fin n → ZMod 2`, as in
 `Cslib.Crypto.QuantumOneTimePad`; `a` ancilla qubits make the total system `n + a` qubits, with
-basis `(Fin n → ZMod 2) × (Fin a → ZMod 2)`. The key entropy is the Shannon entropy of `p` in bits.
+basis `(Fin n → ZMod 2) × (Fin a → ZMod 2)`. The key is drawn from a probability mass function `p`
+and the key entropy is `InformationTheory.shannonEntropy p`, in bits.
 
 ## Main definitions
 
 * `Cslib.Crypto.PrivateQuantumChannel.IsPureState`, `pureDensity`, `basisState`: pure states.
 * `Cslib.Crypto.PrivateQuantumChannel.IsDensityMatrix`: ancilla states.
-* `Cslib.Crypto.PrivateQuantumChannel.keyEntropy`: the Shannon entropy of the key distribution.
 * `Cslib.Crypto.PrivateQuantumChannel.IsPrivateQuantumChannel`: the channel of Definition 3.1.
 
 ## References
@@ -81,29 +81,21 @@ Quantum Information* (Definition 3.1, the ancilla density matrix ρa)][mosca2000
 def IsDensityMatrix {X : Type*} [Fintype X] (ρ : Matrix X X ℂ) : Prop :=
   ρ.PosSemidef ∧ ρ.trace = 1
 
-/-- The Shannon entropy `H(p) = -∑ i, p i * log₂ (p i)` of the key distribution `p`, in bits; a
-term with `p i = 0` contributes `0` (`Real.logb 2 0 = 0`).
-
-Source: [M. Mosca, A. Tapp and R. de Wolf, *Private Quantum Channels and the Cost of Randomizing
-Quantum Information* (§2, the entropy H(p₁, …, p_N))][mosca2000private]. -/
-noncomputable def keyEntropy {N : ℕ} (p : Fin N → ℝ) : ℝ :=
-  -∑ i, p i * Real.logb 2 (p i)
-
 /-- The key `i`, drawn with probability `p i`, selects the unitary `U i` on the message and `a`
 ancilla qubits. The channel `[S, {√(p i) U i}, ρa, ρ0]` is **private** for the set `S` of pure
-`n`-qubit states when the weights `p` are nonnegative and sum to `1`, the ancilla `ρa` is a density
-matrix, and for every `φ ∈ S` the mixture
+`n`-qubit states when the ancilla `ρa` is a density matrix and, for every `φ ∈ S`, the mixture
 `∑ i, p i • U i (|φ⟩⟨φ| ⊗ ρa) (U i)†` is the same matrix `ρ0`. The matrix `|φ⟩⟨φ| ⊗ ρa` is the
-Kronecker product, with the message first and the ancilla second.
+Kronecker product, with the message first and the ancilla second. The definition does not require
+`ρ0` to be a density matrix; when `S` is nonempty the equation makes it one.
 
 Source: [M. Mosca, A. Tapp and R. de Wolf, *Private Quantum Channels and the Cost of Randomizing
 Quantum Information* (Definition 3.1)][mosca2000private]. -/
 def IsPrivateQuantumChannel {n a N : ℕ} (S : Set (Qubits n → ℂ))
-    (U : Fin N → Matrix.unitaryGroup (Qubits n × Qubits a) ℂ) (p : Fin N → ℝ)
+    (U : Fin N → Matrix.unitaryGroup (Qubits n × Qubits a) ℂ) (p : PMF (Fin N))
     (ρa : Matrix (Qubits a) (Qubits a) ℂ)
     (ρ0 : Matrix (Qubits n × Qubits a) (Qubits n × Qubits a) ℂ) : Prop :=
-  (∀ i, 0 ≤ p i) ∧ ∑ i, p i = 1 ∧ IsDensityMatrix ρa ∧
-    ∀ φ ∈ S, ∑ i, p i • ((U i).1 * Matrix.kroneckerMap (· * ·) (pureDensity φ) ρa *
+  IsDensityMatrix ρa ∧
+    ∀ φ ∈ S, ∑ i, ((p i).toReal : ℂ) • ((U i).1 * Matrix.kroneckerMap (· * ·) (pureDensity φ) ρa *
       ((U i).1)ᴴ) = ρ0
 
 end Cslib.Crypto.PrivateQuantumChannel

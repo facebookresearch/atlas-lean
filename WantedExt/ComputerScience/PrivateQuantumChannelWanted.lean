@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.ComputerScience.PrivateQuantumChannelDefs
+public import MathlibExt.InformationTheory.FiniteEntropy
 
 /-!
 # Private quantum channels need `2n` bits of key
@@ -30,30 +31,31 @@ basis states of `n` qubits needs key entropy at least `n` bits.
 namespace Cslib.Crypto.PrivateQuantumChannel
 
 /-- **Private quantum channels need `2n` bits of key.** If the unitaries `U i` on `n` message
-qubits and `a` ancilla qubits, used with probabilities `p i` and the ancilla state `ρa`, hide every
-`n`-qubit pure state, then the key entropy is at least `2n` bits, and hence there are at least
-`2 ^ (2 * n)` keys.
+qubits and `a` ancilla qubits, used with the key distribution `p` and the ancilla state `ρa`, hide
+every `n`-qubit pure state, then the key entropy `InformationTheory.shannonEntropy p` is at least
+`2n` bits, and hence there are at least `2 ^ (2 * n)` keys.
 
 Source: [M. Mosca, A. Tapp and R. de Wolf, *Private Quantum Channels and the Cost of Randomizing
 Quantum Information* (Corollary 5.4)][mosca2000private]. -/
-public theorem_wanted two_mul_le_keyEntropy_of_isPrivateQuantumChannel {n a N : ℕ}
-    (U : Fin N → Matrix.unitaryGroup (Qubits n × Qubits a) ℂ) (p : Fin N → ℝ)
+public theorem_wanted two_mul_le_shannonEntropy_of_isPrivateQuantumChannel {n a N : ℕ}
+    (U : Fin N → Matrix.unitaryGroup (Qubits n × Qubits a) ℂ) (p : PMF (Fin N))
     (ρa : Matrix (Qubits a) (Qubits a) ℂ)
     (ρ0 : Matrix (Qubits n × Qubits a) (Qubits n × Qubits a) ℂ)
     (h : IsPrivateQuantumChannel {φ | IsPureState φ} U p ρa ρ0) :
-    2 * (n : ℝ) ≤ keyEntropy p ∧ 2 ^ (2 * n) ≤ N
+    2 * (n : ℝ) ≤ InformationTheory.shannonEntropy p ∧ 2 ^ (2 * n) ≤ N
 
 /-- **Hiding the classical basis states needs `n` bits of key.** If the unitaries `U i` on `n`
-message qubits and `a` ancilla qubits, used with probabilities `p i` and the ancilla state `ρa`,
-hide the `2 ^ n` classical basis states `|x⟩`, then the key entropy is at least `n` bits.
+message qubits and `a` ancilla qubits, used with the key distribution `p` and the ancilla state
+`ρa`, hide the `2 ^ n` classical basis states `|x⟩`, then the key entropy
+`InformationTheory.shannonEntropy p` is at least `n` bits.
 
 Source: [M. Mosca, A. Tapp and R. de Wolf, *Private Quantum Channels and the Cost of Randomizing
 Quantum Information* (Theorem 5.3)][mosca2000private]. -/
-public theorem_wanted le_keyEntropy_of_isPrivateQuantumChannel_basisState {n a N : ℕ}
-    (U : Fin N → Matrix.unitaryGroup (Qubits n × Qubits a) ℂ) (p : Fin N → ℝ)
+public theorem_wanted le_shannonEntropy_of_isPrivateQuantumChannel_basisState {n a N : ℕ}
+    (U : Fin N → Matrix.unitaryGroup (Qubits n × Qubits a) ℂ) (p : PMF (Fin N))
     (ρa : Matrix (Qubits a) (Qubits a) ℂ)
     (ρ0 : Matrix (Qubits n × Qubits a) (Qubits n × Qubits a) ℂ)
     (h : IsPrivateQuantumChannel (Set.range (basisState (n := n))) U p ρa ρ0) :
-    (n : ℝ) ≤ keyEntropy p
+    (n : ℝ) ≤ InformationTheory.shannonEntropy p
 
 end Cslib.Crypto.PrivateQuantumChannel
