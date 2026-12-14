@@ -9,7 +9,7 @@ Bauer and Damian’s Theorem 7 gives, for every arc $a\to b$ of the [six-cone Th
 - [A short Theta path for an incoming Yao–Yao edge from the second cone](theta-path-for-an-incoming-edge-from-the-second-cone.md)
 - [A short Theta path for an incoming Yao–Yao edge from the sixth cone](theta-path-for-an-incoming-edge-from-the-sixth-cone.md)
 
-The proofs also use [the six-cone Theta graph](../six-cone-theta-graph.md), [its 2-spanner property for non-degenerate point sets](../six-cone-theta-stretch-factor.md), [directed Yao graphs](../directed-yao-graph.md) and [incoming-edge pruning](../incoming-pruning-in-a-yao-yao-graph.md).
+The proofs also use [the six-cone Theta graph](../six-cone-theta-graph.md), [its related 2-spanner property for non-degenerate point sets](../six-cone-theta-stretch-factor.md), [directed Yao graphs](../directed-yao-graph.md) and [incoming-edge pruning](../incoming-pruning-in-a-yao-yao-graph.md).
 
 ## Sources
 

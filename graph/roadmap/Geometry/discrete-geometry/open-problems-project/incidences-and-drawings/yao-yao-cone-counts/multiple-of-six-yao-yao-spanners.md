@@ -4,6 +4,8 @@ For every integer $m\ge 6$ and every finite set $P$ of distinct planar points, t
 
 The subscript is the total number $6m$ of cones; the bound applies starting with $36$ cones, not with $6$. It bounds the length of a shortest path, not the number of hops or the degree.
 
+The proof uses the stretch bound $2$ for the six-cone Theta graph with ties broken, which Bauer and Damian quote without the non-degeneracy hypothesis that Bonichon et al. need (see the status on the [short paths for six-cone Theta edges](../six-cone-theta-edge-replacement-proof/short-yao-yao-paths-for-six-cone-theta-edges.md)). The related bound for non-degenerate point sets, with closed cones and every closest arc, is on the page [The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets](../six-cone-theta-stretch-factor.md); it is not the bound used here, because the graph there has ties broken and half-open cones, and a path in the every-closest-arc graph with closed cones need not lie in it.
+
 ## Depends on
 
 - [Incoming-edge pruning in a Yao–Yao graph](../incoming-pruning-in-a-yao-yao-graph.md), using the common half-open sector grid.
@@ -11,7 +13,7 @@ The subscript is the total number $6m$ of cones; the bound applies starting with
 
 ## Proof depends on
 
-- The stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, which Bauer and Damian quote from Bonichon et al. as their Theorem 1. [The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets](../six-cone-theta-stretch-factor.md) is the settled special case.
+- The stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, which Bauer and Damian quote from Bonichon et al. as their Theorem 1.
 - [Short Yao–Yao paths for six-cone Theta edges](../six-cone-theta-edge-replacement-proof/short-yao-yao-paths-for-six-cone-theta-edges.md), with length at most $5.832$ times the length of the edge replaced.
 
 ## Sources

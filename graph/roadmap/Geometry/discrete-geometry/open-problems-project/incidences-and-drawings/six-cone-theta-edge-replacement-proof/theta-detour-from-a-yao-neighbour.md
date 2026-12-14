@@ -13,4 +13,4 @@ Let $P$ be a finite set of distinct points in the plane and let $m\ge2$. Let $\a
 
 ## Sources
 
-- M. Bauer and M. Damian, *An Infinite Class of Sparse-Yao Spanners*, SODA 2013, pp. 184–196 ([author version, arXiv:1206.3628v1](https://arxiv.org/abs/1206.3628v1), the version read), §2, Lemma 3, and §4, “Proof of Lemma 3”. The source writes $k$ for $m$. The source’s lemma says “below the bisector”, and its use in the proof of Theorem 7 (§3) is for an edge along or below the bisector.
+- M. Bauer and M. Damian, *An Infinite Class of Sparse-Yao Spanners*, SODA 2013, pp. 184–196 ([author version, arXiv:1206.3628v1](https://arxiv.org/abs/1206.3628v1), the version read), §2, Lemma 3, and §4, “Proof of Lemma 3”. The source writes $k$ for $m$. The source states the lemma for an edge “below the bisector”, while its proof of Theorem 7 (§3, p. 6) applies it to an edge “along or below” the bisector; the statement here is the source's, so the case of an edge along the bisector is recorded on the page of Theorem 7 as not covered.

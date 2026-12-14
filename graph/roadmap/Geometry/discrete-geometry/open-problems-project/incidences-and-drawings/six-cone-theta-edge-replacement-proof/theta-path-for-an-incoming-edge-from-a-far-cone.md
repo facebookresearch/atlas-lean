@@ -10,7 +10,7 @@ Let $P$ be a finite set of distinct points in the plane and let $m\ge2$. Let $\a
 
 ## Proof depends on
 
-- The stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, which Bauer and Damian quote from Bonichon et al. as their Theorem 1, for a path from $a$ to $a'$ of length at most $2|aa'|$. [The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets](../six-cone-theta-stretch-factor.md) is the settled special case.
+- The stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, which Bauer and Damian quote from Bonichon et al. as their Theorem 1, for a path from $a$ to $a'$ of length at most $2|aa'|$.
 
 ## Expansion
 
@@ -18,7 +18,7 @@ A good expansion adds a page stating the stretch bound $2$ for the six-cone Thet
 
 ## Status
 
-As of 12 December 2026, Bonichon, Gavoille, Hanusse and Ilcinkas (WG 2010, LNCS 6410, pp. 266–278, and the HAL report hal-00454565v1) state the stretch bound $2$ only for non-degenerate point sets and for the graph with every closest arc (issue #43915); for the graph with ties broken and every finite point set the bound is known only as Bauer and Damian (SODA 2013, read as arXiv:1206.3628v1) quote it as their Theorem 1.
+As of 14 December 2026, Bonichon, Gavoille, Hanusse and Ilcinkas (WG 2010, LNCS 6410, pp. 266–278, and the HAL report hal-00454565v1) state the stretch bound $2$ only for non-degenerate point sets and for the graph with every closest arc (issue #43915); for the graph with ties broken and every finite point set the bound is known only as Bauer and Damian (SODA 2013, read as arXiv:1206.3628v1) quote it as their Theorem 1. The related bound for non-degenerate point sets, with closed cones and every closest arc, is on the page [The six-cone Theta graph with every closest arc is a 2-spanner for non-degenerate point sets](../six-cone-theta-stretch-factor.md); it is not the bound used here, because the graph there has ties broken and half-open cones, and a path in the every-closest-arc graph with closed cones need not lie in it.
 
 ## Sources
 
