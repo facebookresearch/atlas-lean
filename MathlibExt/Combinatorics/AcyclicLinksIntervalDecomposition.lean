@@ -217,7 +217,15 @@ private theorem cancel_two (r : Face) (a b : ℕ) (ha : a ∉ r) (hb : b ∉ r) 
   simp [sign, Finset.filter_insert, hab, Nat.not_lt_of_ge hab.le, ha, pow_succ]
   ring
 
-private theorem boundary_sq (K : Finset Face) (hK : IsSimplicialComplex K) (k : ℕ) :
+/-- **Successive oriented simplicial boundary matrices multiply to zero.**
+For a finite simplicial complex, the product of two consecutive rational boundary matrices is
+zero, including the product with the augmentation in degree zero.
+
+Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=114),
+online edition, §2.1, Lemma 2.1, p. 105, for the ordinary simplicial boundary. The convention
+here also includes the empty face and the augmentation. -/
+theorem _root_.MathlibExt.Combinatorics.RationalSimplicialHomologyShared.boundaryMatrix_mul_succ
+    (K : Finset (Finset ℕ)) (hK : IsSimplicialComplex K) (k : ℕ) :
     boundaryMatrix K k * boundaryMatrix K (k + 1) = 0 := by
   apply chain hK
   intro c hc r hr
@@ -322,7 +330,7 @@ private theorem acyclic_link (f : Face) (hf : f ∈ complex) (hsize : f.card < 2
     | succ j =>
       have hprev := lower j (by omega)
       have hle := Matrix.rank_add_rank_le_card_of_mul_eq_zero
-        (boundary_sq L (link_simplicial simplicial f) j)
+        (boundaryMatrix_mul_succ L (link_simplicial simplicial f) j)
       rw [Fintype.card_coe] at hle
       simp only [Nat.succ_ne_zero, ite_false, Nat.add_one_sub_one] at hn ⊢
       omega
