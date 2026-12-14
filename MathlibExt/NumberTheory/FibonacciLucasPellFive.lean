@@ -131,7 +131,8 @@ private theorem three_dvd_of_even_fib {n : ℕ} (h : 2 ∣ Nat.fib n) : 3 ∣ n 
 
 /-- **Unit-norm Pell pairs at discriminant five.** The nonnegative solutions of
 $u^2-5v^2=1$ are precisely $(L_{6k}/2,F_{6k}/2)$; those of $u^2-5v^2=-1$ are precisely
-$(L_{6k+3}/2,F_{6k+3}/2)$. The coordinate equalities are stated after clearing the factor $2$.
+$(L_{6k+3}/2,F_{6k+3}/2)$. In both cases $k$ ranges over all natural numbers, and the
+coordinate equalities are stated after clearing the factor $2$.
 
 Source: B. Demirtürk and R. Keskin, [*Integer Solutions of Some Diophantine Equations via Fibonacci and Lucas Numbers*](https://cs.uwaterloo.ca/journals/JIS/VOL12/Demirturk/demirturk3.pdf#page=11),
 Theorem 31, p. 11. -/
