@@ -1,6 +1,6 @@
 # Trading equilibrium with several informed blockholders
 
-In the [model of trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md), take the first-stage actions as given, with conjectures $\hat a$ and $\hat b_i$ held by the market maker and blockholders. The trading stage has a unique linear equilibrium. It is symmetric, with
+In the [model of trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md), with $I \ge 1$ blockholders, take conjectures $\hat a \ge 0$ and $\hat b_1, \dots, \hat b_I \ge 0$ of the market maker and the blockholders about the first-stage actions. The trading stage has a unique linear equilibrium. It is symmetric, with
 
 $$
 x_i(\tilde v) = \gamma\Bigl(\tilde v - \varphi_a\log(1 + \hat a) - \varphi_b\log\bigl(1 + \textstyle\sum_i \hat b_i\bigr)\Bigr), \qquad
@@ -8,18 +8,10 @@ x_i(\tilde v) = \gamma\Bigl(\tilde v - \varphi_a\log(1 + \hat a) - \varphi_b\log
 $$
 
 $$
-\lambda = \frac{\sqrt I}{I + 1}\,\frac{\sigma_\eta}{\sigma_\epsilon}, \qquad \gamma = \frac{1}{\sqrt I}\,\frac{\sigma_\epsilon}{\sigma_\eta},
+\lambda = \frac{\sqrt I}{I + 1}\,\frac{\sigma_\eta}{\sigma_\epsilon}, \qquad \gamma = \frac{1}{\sqrt I}\,\frac{\sigma_\epsilon}{\sigma_\eta}.
 $$
 
-and each blockholder's expected trading profit is $\sigma_\eta\sigma_\epsilon/(\sqrt I\,(I + 1))$. Price informativeness equals $I/(I + 1)$.
-
-## Depends on
-
-- [Trading and intervention by multiple blockholders](blockholder-trading-and-intervention-model.md)
-
-## Proof depends on
-
-- [Gaussian conditioning (Schur complement)](../../../Probability/distributions/continuous/gaussian-conditioning/cond-distrib-multivariate-gaussian.md)
+When the first-stage actions equal the conjectures, each blockholder's expected trading profit $\mathbb E[x_i(\tilde v)(\tilde v - \tilde p)]$ in this equilibrium is $\sigma_\eta\sigma_\epsilon/(\sqrt I\,(I + 1))$. Whatever the first-stage actions, price informativeness $\mathbb E[d\tilde p/d\tilde v]$ in this equilibrium equals $I/(I + 1)$.
 
 ## Sources
 
