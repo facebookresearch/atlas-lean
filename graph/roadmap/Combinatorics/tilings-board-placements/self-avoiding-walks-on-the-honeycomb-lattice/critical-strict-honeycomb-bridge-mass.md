@@ -23,6 +23,6 @@ Check the solution theorem for this exact ENNReal convention and prove the trace
 
 ## Sources
 
-- [Comparator statement: `OAI.CriticalHoneycomb.finiteBridgeMassEstimate`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HoneycombBridgeMassSupport.lean#L71-L74)
+- [Claimed statement: `OAI.CriticalHoneycomb.finiteBridgeMassEstimate`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HoneycombBridgeMassSupport.lean#L71-L74)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/237.md)
 - [Associated critical bridge mass construction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/HoneycombChords/BridgeMass.lean)
