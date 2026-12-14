@@ -18,7 +18,7 @@ Then there exists $\lambda \in \Lambda$ such that $M_\lambda$ is flat over $R_\l
 
 Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.3, Tag 00R6:
 
-- State the complete module approximation hypotheses of Tag 00QX.
+- State the complete module approximation hypotheses of [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md).
 - State the $\operatorname{Tor}_1$-kernel description cited as Tag 00M6, with
   $\mathfrak m_\lambda$ the maximal ideal of $R_\lambda$.
 - State the finite generation of that kernel over the Noetherian ring $S_\lambda$.

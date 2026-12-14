@@ -19,7 +19,7 @@ $N/u(M)$ is flat over $R$.
 
 Expand the steps of the proof of The Stacks project, Algebra, Lemma 10.128.4, Tag 046Y:
 
-- State the approximation of $R \to S$, of both modules, and of their map using [Tag 00QX](noetherian-approximation-of-finitely-presented-modules.md).
+- State the approximation of $R \to S$, of both modules, and of their map using [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md).
 - Apply [descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
   to the approximation of $N$.
 - Introduce the stage maximal ideals $\mathfrak m_\lambda$, the residue fields
