@@ -19,4 +19,4 @@ where $\mathbf{x}$ is a fresh draw from the marginal law $\mu$, independent of $
 ## Sources
 
 - T. Liang and A. Rakhlin, *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), 1329–1347, <https://doi.org/10.1214/19-AOS1849>, Section 5.2, Eq. (5.9), p. 1339, which restates the bound of Lemma B.2 with $K^{\mathrm{lin}}(x, X)$ of Eq. (5.6).
-- T. Liang and A. Rakhlin, Supplement to *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), <https://doi.org/10.1214/19-AOS1849SUPP>, Appendix B, Lemma B.2 (weak moment case), p. 3, and its proof, pp. 3–5.
+- T. Liang and A. Rakhlin, Supplement to *Just interpolate: Kernel "Ridgeless" regression can generalize*, The Annals of Statistics 48(3) (2020), <https://doi.org/10.1214/19-AOS1849SUPP>, Appendix B, Lemma B.2 (weak moment case), p. 3, and its proof, pp. 4–5.
