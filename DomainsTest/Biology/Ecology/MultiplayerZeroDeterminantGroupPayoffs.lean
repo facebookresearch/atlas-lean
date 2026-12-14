@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Ecology.MultiplayerZeroDeterminantGroupPayoffs
+import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
@@ -19,6 +20,8 @@ import Mathlib.Tactic.NormNum
   every player the payoff `l`, as part 2 of
   `MultiplayerZeroDeterminantStrategy.zeroDeterminant_payoff_relations` does.
 * For three players with slope `1/2`, `κ = 1/2`.
+* Two players with slope `0` and baselines `l 0` and `l 1` get `π 0 = l 1` and `π 1 = l 0`: each
+  sets the other's payoff to its own baseline.
 -/
 
 open Finset Filter Topology
@@ -55,3 +58,23 @@ example {n : ℕ} (hn : 2 ≤ n) (a b : ℕ → ℝ) (p : Fin n → Bool → ℕ
 
 example : ((3 : ℝ) - 1) * (1 - 1 / 2) / (1 + ((3 : ℝ) - 1) * (1 / 2)) = 1 / 2 := by
   norm_num
+
+example (a b : ℕ → ℝ) (p : Fin 2 → Bool → ℕ → ℝ) (l φ : Fin 2 → ℝ)
+    (hp : ∀ i, IsZeroDeterminant 2 a b (p i) (l i) 0 (φ i)) (σ : Fin 2 → Strategy 2)
+    (hσ : ∀ i, IsMemoryOne i (p i) (σ i)) (π : Fin 2 → ℝ)
+    (hπ : ∀ i, Tendsto (fun N => meanPayoff a b σ N i) atTop (𝓝 (π i))) :
+    π 0 = l 1 ∧ π 1 = l 0 := by
+  have h := zeroDeterminant_group_payoffs le_rfl a b p l (fun _ => 0) φ hp (fun _ => by norm_num)
+    σ hσ π hπ
+  simp only at h
+  have hsum : ∑ _j : Fin 2, ((2 : ℕ) - 1 : ℝ) * (1 - 0) / (1 + ((2 : ℕ) - 1 : ℝ) * 0) ≠ 0 := by
+    norm_num
+  obtain ⟨-, h2⟩ := h.2 hsum
+  simp only [Fin.sum_univ_two] at h2
+  norm_num at h2
+  obtain ⟨h20, h21⟩ := h2
+  constructor
+  · rw [h20]
+    ring
+  · rw [h21]
+    ring

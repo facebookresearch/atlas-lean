@@ -78,7 +78,7 @@ private theorem cast_facts (hn : 2 ≤ n) : (n : ℝ) ≠ 0 ∧ (n : ℝ) - 1 �
   have : (2 : ℝ) ≤ n := by exact_mod_cast hn
   refine ⟨by linarith, by linarith, by linarith⟩
 
-theorem linearConditions_iff (hn : 2 ≤ n) {p : Bool → ℕ → ℝ} :
+private theorem linearConditions_iff (hn : 2 ≤ n) {p : Bool → ℕ → ℝ} :
     LinearConditions n p ↔ ∃ d : ℝ, ∀ S, ∀ j < n, p S j = p S 0 + j * d := by
   constructor
   · rintro ⟨h1, h2⟩
@@ -515,10 +515,10 @@ Here a memory-one strategy is `p : Bool → ℕ → ℝ`, with `true` for `C` an
 
 Source's version: Hilbe, Wu, Traulsen and Nowak state that the conditions characterize the
 zero-determinant strategies of the public goods game with $c > 0$ and $1 < r < n$, and prove the
-converse by solving for $l$, $s$ and $\phi$, whose formulas divide by quantities that vanish
-when $u = 0$ or $v = 0$; clauses 3 and 4 state what happens there, and are derived here. For
-reactive strategies of three players they note that extortionate strategies have $p_0 = 0$ and
-generous ones $p_2 = 1$; clause 6, for any strategy, is derived here.
+converse by solving for $l$, $s$ and $\phi$ (Eqs. (23)–(25)); clauses 3 and 4, which treat the
+cases $u = 0$ and $v = 0$, are derived here. For reactive strategies of three players they note
+that extortionate strategies have $p_0 = 0$ and generous ones $p_2 = 1$; clause 6, for any
+strategy, is derived here.
 
 Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, *Evolutionary performance of
 zero-determinant strategies in multiplayer games*, J. Theor. Biol. 374 (2015), 115–124,
