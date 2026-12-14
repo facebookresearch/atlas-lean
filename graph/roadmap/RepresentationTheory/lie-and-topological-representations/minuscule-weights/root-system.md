@@ -13,7 +13,7 @@ A **finite reduced root system** in $V$ is a finite set $\Phi\subseteq V\setminu
 - $s_\alpha(\Phi)=\Phi$ for every $\alpha\in\Phi$.
 - $\Phi\cap\mathbb R\alpha=\{\alpha,-\alpha\}$ for every $\alpha\in\Phi$.
 
-It is **crystallographic** when $(\beta,\alpha^\vee)\in\mathbb Z$ for all $\alpha,\beta\in\Phi$. It is **irreducible** when $\Phi$ is nonempty and there is no partition $\Phi=\Phi_1\sqcup\Phi_2$ into two nonempty subsets such that $(\alpha,\beta)=0$ for every $\alpha\in\Phi_1$ and $\beta\in\Phi_2$.
+It is **crystallographic** when $(\beta,\alpha^\vee)\in\mathbb Z$ for all $\alpha,\beta\in\Phi$. It is **irreducible** when there is no partition $\Phi=\Phi_1\sqcup\Phi_2$ into two nonempty subsets such that $(\alpha,\beta)=0$ for every $\alpha\in\Phi_1$ and $\beta\in\Phi_2$.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Testing a fundamental weight against the highest coroot
 
-Choose simple roots in a finite, reduced, irreducible crystallographic root system. Write the highest root of the **dual** system as $\sum_j c_j\alpha_j^\vee$ in the basis of simple coroots. The fundamental weight $\omega_i$ dual to $\alpha_i^\vee$ is minuscule if and only if $c_i=1$.
+Choose simple roots in a nonempty finite, reduced, irreducible crystallographic root system. Write the highest root of the **dual** system as $\sum_j c_j\alpha_j^\vee$ in the basis of simple coroots. The fundamental weight $\omega_i$ dual to $\alpha_i^\vee$ is minuscule if and only if $c_i=1$.
 
 ## Depends on
 
