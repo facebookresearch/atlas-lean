@@ -23,8 +23,7 @@ import Mathlib.Order.ConditionallyCompleteLattice.Finset
 A deterministic finite automaton separates two words when it accepts exactly one of them. For
 distinct words $w \ne x$, `Cslib.SeparatingWordsWanted.sep w x` is the least number of states of
 an automaton that accepts $w$ and rejects $x$, and `Cslib.SeparatingWords.worstCaseSep n` is the
-largest such number over pairs of distinct binary words of length $n$. `Separates` and `sep` keep
-the full names under which they were first stated.
+largest such number over pairs of distinct binary words of length $n$.
 
 ## Main definitions
 
