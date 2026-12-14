@@ -31,10 +31,13 @@ distortions `ψ_i`, net output `q_i = ψ_i y_i` and effective productivity `a_i 
 * A technology or aggregator is a function on `κ → ℝ`, for a finite set `κ` of inputs; the labor
   and intermediate composite of `F_i` are the coordinates `0` and `1` of `Fin 2 → ℝ`. Only its
   values on the nonnegative orthant enter.
-* Twice continuous differentiability, and the signs of the marginal products and of their own
-  derivatives, are required on the open orthant, as in
-  `Domains.Economics.Labor.LargeFirmSorting`. The Inada conditions for `U` and `V` are the limits
-  of `U'` and `V'` at `0⁺` and at `∞`.
+* Technologies, the consumption aggregator, `U` and `V` are continuous on the closed orthant.
+  Twice continuous differentiability, and the signs of the marginal products and of their own
+  derivatives, are required on the open orthant, as in `Domains.Economics.Labor.LargeFirmSorting`:
+  Cobb–Douglas functions are not twice differentiable on the boundary. The Inada conditions for
+  `U` and `V` are the limits of `U'` and `V'` at `0⁺` and at `∞`.
+* A function of one input that is homogeneous of degree one is linear, so it has no diminishing
+  marginal product; the conditions on `G_i` can hold only with at least two sectors.
 * A firm `k` of sector `i` sets its price `p'` and its inputs taking as given the CES demand
   `(p' / p_i)^{-θ_i} y_i` of the aggregator of its sector. The source says only that firms
   maximize profits.
@@ -57,15 +60,17 @@ open MeasureTheory Set Filter Topology
 
 namespace Domains.Economics.InputOutput.DistortedProductionNetwork
 
--- A neoclassical function on the nonnegative orthant of `κ → ℝ`: nonnegative there, homogeneous
--- of degree one, twice continuously differentiable on the open orthant with positive and
--- diminishing marginal products there, and zero at zero.
+-- A neoclassical function on the nonnegative orthant of `κ → ℝ`: nonnegative and continuous
+-- there, homogeneous of degree one, twice continuously differentiable on the open orthant with
+-- positive and diminishing marginal products there, and zero at zero.
 @[nolint docBlame]
 structure IsNeoclassical {κ : Type*} [Fintype κ] [DecidableEq κ] (F : (κ → ℝ) → ℝ) : Prop where
   /-- `F` is nonnegative on the nonnegative orthant. -/
   nonneg : ∀ x : κ → ℝ, (∀ j, 0 ≤ x j) → 0 ≤ F x
   /-- `F (t x) = t F x` for `t > 0` on the nonnegative orthant. -/
   homogeneous : ∀ (t : ℝ) (x : κ → ℝ), 0 < t → (∀ j, 0 ≤ x j) → F (t • x) = t * F x
+  /-- `F` is continuous on the nonnegative orthant. -/
+  continuousOn : ContinuousOn F {x | ∀ j, 0 ≤ x j}
   /-- `F` is twice continuously differentiable on the open orthant. -/
   contDiffOn : ContDiffOn ℝ 2 F {x | ∀ j, 0 < x j}
   /-- Each marginal product `∂F/∂x_j` is positive on the open orthant. -/
@@ -96,6 +101,8 @@ structure Economy (ι : Type*) [Fintype ι] [DecidableEq ι] where
   C : (ι → ℝ) → ℝ
   /-- `U` is nonnegative on `[0, ∞)`. -/
   U_nonneg : ∀ c, 0 ≤ c → 0 ≤ U c
+  /-- `U` is continuous on `[0, ∞)`. -/
+  U_continuousOn : ContinuousOn U (Ici 0)
   /-- `U` is twice continuously differentiable on `(0, ∞)`. -/
   U_contDiffOn : ContDiffOn ℝ 2 U (Ioi 0)
   /-- `U' > 0` on `(0, ∞)`. -/
@@ -108,6 +115,8 @@ structure Economy (ι : Type*) [Fintype ι] [DecidableEq ι] where
   U_tendsto_deriv_atTop : Tendsto (deriv U) atTop (𝓝 0)
   /-- `V` is nonnegative on `[0, ∞)`. -/
   V_nonneg : ∀ l, 0 ≤ l → 0 ≤ V l
+  /-- `V` is continuous on `[0, ∞)`. -/
+  V_continuousOn : ContinuousOn V (Ici 0)
   /-- `V` is twice continuously differentiable on `(0, ∞)`. -/
   V_contDiffOn : ContDiffOn ℝ 2 V (Ioi 0)
   /-- `V' > 0` on `(0, ∞)`. -/
@@ -228,15 +237,15 @@ noncomputable def firmDemand (s : State ι) (P : Prices ι) (A : Allocation ι) 
 
 /-- **Production network with distortions.** An economy has a finite set $I$ of sectors and a
 representative household with preferences $U(C) - V(L)$ over final consumption $C$ and labor
-$L$. The functions $U, V$ are nonnegative on $[0, \infty)$ and twice continuously differentiable
-on $(0, \infty)$, with $U' > 0$, $U'' < 0$, $V' > 0$ and $V'' > 0$ there, and satisfy the Inada
-conditions $U' \to \infty$ at $0^+$, $U' \to 0$ at $\infty$, $V' \to 0$ at $0^+$ and
-$V' \to \infty$ at $\infty$. A firm $k \in [0, 1]$ of sector $i$ produces
+$L$. The functions $U, V$ are nonnegative and continuous on $[0, \infty)$ and twice continuously
+differentiable on $(0, \infty)$, with $U' > 0$, $U'' < 0$, $V' > 0$ and $V'' > 0$ there, and
+satisfy the Inada conditions $U' \to \infty$ at $0^+$, $U' \to 0$ at $\infty$, $V' \to 0$ at $0^+$
+and $V' \to \infty$ at $\infty$. A firm $k \in [0, 1]$ of sector $i$ produces
 $y_{i,k} = z_i F_i(\ell_{i,k}, G_i(\mathbf x_{i,k}))$ from labor $\ell_{i,k}$ and purchases
 $\mathbf x_{i,k} = (x_{ij,k})_j$ of the sectoral goods, and final consumption is
-$C = C(c_1, \dots, c_N)$. The functions $F_i$, $G_i$ and $C$ are neoclassical: nonnegative on the
-nonnegative orthant, homogeneous of degree one there, twice continuously differentiable on the
-open orthant with positive marginal products $\partial F/\partial x_j > 0$ and
+$C = C(c_1, \dots, c_N)$. The functions $F_i$, $G_i$ and $C$ are neoclassical: nonnegative and
+continuous on the nonnegative orthant, homogeneous of degree one there, twice continuously
+differentiable on the open orthant with positive marginal products $\partial F/\partial x_j > 0$ and
 $\partial^2 F/\partial x_j^2 < 0$ there, and zero at zero.
 
 A state $s = (z, \tau, \theta, \delta)$ consists of productivities $z_i$, revenue taxes $\tau_i$,
@@ -278,11 +287,13 @@ $$\varphi_i = \frac{\theta_i - 1}{\theta_i}\,\frac{1 - \tau_i}{1 - \delta_i\tau_
 \psi_i = 1 - \delta_i\tau_i, \qquad q_i = \psi_i y_i, \qquad a_i = \psi_i z_i.$$
 
 Source: introduced here, for the economy of [S. Bigio and J. La'O, *Distortions in production
-networks* (§II.A–II.C, pp. 2194–2196; §III, Definition 1 and (7)–(8), pp. 2197–2198)
-][bigio2020distortions], which is stated there with $\theta_i > 0$, the technologies twice
-continuously differentiable on the nonnegative orthant, the Inada conditions left unspecified,
-the firms' and aggregators' choices required only to maximize profits, the price of the final good
-normalized to $1$, and no positivity or integrability requirements. -/
+networks* (§II.A–II.C, pp. 2194–2196; §III, Definition 1 and (7)–(8), pp. 2197–2198; §III.B,
+effective productivity, p. 2201)][bigio2020distortions], which is stated there with
+$\theta_i > 0$, the technologies and $U, V$ twice continuously differentiable on the nonnegative
+orthant (here: continuous there and twice continuously differentiable on the open orthant), the
+Inada conditions left unspecified, the firms' and aggregators' choices required only to maximize
+profits, the price of the final good normalized to $1$, and no positivity or integrability
+requirements. -/
 noncomputable def productionNetworkWithDistortions (E : Economy ι) : DistortionNotions ι where
   IsEquilibrium s P A :=
     -- prices are positive
