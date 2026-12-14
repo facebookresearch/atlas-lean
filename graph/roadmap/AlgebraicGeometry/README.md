@@ -34,4 +34,4 @@ uniform bound of Dimitrov, Gao and Habegger on the rational points of curves of 
 - [Motivic homotopy theory](motivic-homotopy-theory/README.md)
 - [p-adic cohomology](p-adic-cohomology/README.md)
 - [Nonarchimedean analytic geometry](nonarchimedean-geometry/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)

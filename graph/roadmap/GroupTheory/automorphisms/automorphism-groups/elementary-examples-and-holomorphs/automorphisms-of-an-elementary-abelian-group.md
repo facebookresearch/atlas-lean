@@ -20,4 +20,4 @@ Two ingredients have more general forms in Mathlib: [additive maps preserve scal
 ## Sources
 
 - J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Example 3.1(a), p. 43.
-- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.2, second example, p. 70; §1.2.4, p. 15, for the matrix description.
+- Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.2, second example, p. 70, where the identification with the general linear group is posed as an exercise; §1.2.4, p. 15, for the matrix description.
