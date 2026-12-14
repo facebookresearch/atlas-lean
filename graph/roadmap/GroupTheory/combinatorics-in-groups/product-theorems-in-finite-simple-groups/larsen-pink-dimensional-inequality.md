@@ -31,7 +31,7 @@ When $A$ is a sufficiently Zariski-dense $K$-approximate subgroup of an almost s
 
 ## Expansion
 
-Complete the proof dependencies of Breuillard–Green–Tao (2011, Theorem 4.1) through Lemmas 3.12 and 4.2. The following source steps remain open:
+Complete the proof dependencies of Breuillard–Green–Tao (2011, Theorem 4.1) through Lemmas 3.12 and 4.2. The steps to complete are:
 
 - Section 3's definitions of $O_M(1)$-generic points and essential products, including the exceptional-subvariety, complexity and fibre-dimension properties used in Section 4.
 - The ultrafilter-appendix proof of Lemma 3.12, the product-conjugation phenomenon.
@@ -40,8 +40,6 @@ Complete the proof dependencies of Breuillard–Green–Tao (2011, Theorem 4.1) 
 - The statement and proof of the composition lemma invoked in Case 1 of the proof of Lemma 4.2, and the source's counting steps in Cases 1, 2a and 2b.
 - The middle of Section 4's iteration argument, applying Lemma 4.2 to $A^{4^i}$ for nonnegative integers $i$, and its termination after $O_M(1)$ steps, including the endpoint bounds and the complexity control through the ultrafilter appendix.
 - The conventions needed for empty subsets, zero-dimensional subvarieties and product sets in these arguments.
-
-The approximate-subgroup conclusion is Corollary 4.3 and is outside this expansion.
 
 ## Sources
 
