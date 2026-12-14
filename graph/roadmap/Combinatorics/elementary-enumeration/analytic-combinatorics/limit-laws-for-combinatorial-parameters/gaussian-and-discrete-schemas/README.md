@@ -13,7 +13,7 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Uniform extraction at a moving simple pole](moving-pole-coefficients.md)
 - [Normal convergence from a moving simple pole](meromorphic-parameter-normal-limit.md)
 - [Component-count limits for supercritical compositions](supercritical-component-normal-limit.md)
-- [Normal convergence for a marked positive rational system](positive-rational-system-normal-limit.md)
+- [Gaussian limit law for a marked positive rational system](positive-linear-system-gaussian-limit.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 - [Normal convergence from a varying singular exponent](varying-exponent-normal-limit.md)
 - [Component-count limits for labelled sets of logarithmic components](logarithmic-set-component-normal-limit.md)
