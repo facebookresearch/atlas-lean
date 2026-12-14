@@ -17,12 +17,10 @@ $$
 
 ## Proof depends on
 
-Isaacs and Passman refer the restriction formula to Curtis and Reiner, Theorem 49.7 (§1, p. 878).
-
-## Expansion
-
-The proof prerequisites of the cited character theorem remain to be identified.
+- [Frobenius reciprocity for characters](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md)
+- [Conjugacy and equal multiplicities of the constituents of a restriction](restriction-orbit-and-multiplicities.md)
 
 ## Sources
 
-- I. M. Isaacs and D. S. Passman, [*A characterization of groups in terms of the degrees of their characters*](https://msp.org/pjm/1965/15-3/pjm-v15-n3-p14-s.pdf), Pacific J. Math. 15 (1965), §1, p. 878, restriction formula in the paragraph on conjugation of irreducible characters.
+- I. M. Isaacs and D. S. Passman, [*A characterization of groups in terms of the degrees of their characters*](https://msp.org/pjm/1965/15-3/pjm-v15-n3-p14-s.pdf), Pacific J. Math. 15 (1965), §1, p. 878, restriction formula in the paragraph on conjugation of irreducible characters. Isaacs and Passman refer the formula to Curtis and Reiner, Theorem 49.7.
+- Peter Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s version of 23 February 2016, §5.3, Theorem 5.3.2(1–2) and proof, pp. 79–80, for the conjugate constituents and their common multiplicity; §4.3, Corollary 4.3.9(1), proof and following paragraph, p. 61, for equality with the multiplicity in the induced character.

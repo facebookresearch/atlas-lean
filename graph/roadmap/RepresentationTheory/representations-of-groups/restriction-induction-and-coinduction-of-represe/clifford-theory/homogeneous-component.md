@@ -1,16 +1,6 @@
 # Homogeneous component of a simple module type
 
-Let $A$ be a ring with identity, $M$ a left $A$-module and $S$ a simple submodule of $M$. The $S$-homogeneous component of $M$ is the sum inside $M$ of all submodules isomorphic to $S$ as $A$-modules.
-
-## Depends on
-
-- [Ring with identity](../../../../Algebra/rings-and-fields/ring-with-identity.md)
-- [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
-- [Submodule](../../../../Algebra/modules/submodule.md)
-
-## Proof depends on
-
-None.
+Let $A$ be a ring with identity and let $M$ and $S$ be left $A$-modules. The $S$-isotypic component of $M$ is the sum inside $M$ of all submodules isomorphic to $S$ as $A$-modules. When $S$ is a simple submodule of $M$, this is its $S$-homogeneous component.
 
 ## Sources
 
