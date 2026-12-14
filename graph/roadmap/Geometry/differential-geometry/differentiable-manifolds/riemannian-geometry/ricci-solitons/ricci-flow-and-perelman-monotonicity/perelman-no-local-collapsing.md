@@ -1,23 +1,14 @@
-# Perelman's uniform noncollapsing theorem for Ricci flow
+# Perelman's no local collapsing theorem for Ricci flow
 
-Let $M$ be a nonempty closed $n$-dimensional manifold, $n\ge2$, and let $g(t)$ be a smooth solution of Hamilton's Ricci flow on $[0,T)$, where $0<T<\infty$. For every scale $\rho>0$, there exists a constant
+A finite-time Ricci flow on a closed manifold cannot collapse locally at bounded curvature scales: for every scale $\rho > 0$ there exists $\kappa = \kappa(g(0), T, \rho) > 0$ depending on the initial metric, finite time horizon $T < \infty$, and $\rho$ such that every ball of radius $r \le \rho$ with $|\operatorname{Rm}| \le r^{-2}$ has volume at least $\kappa r^n$.
 
-$$
-\kappa=\kappa(g(0),T,\rho)>0
-$$
+Let $(M, g(t))$, $t \in [0, T)$, be a smooth solution of Hamilton's Ricci flow on a compact $n$-dimensional manifold $M$ ($n \ge 2$) with finite time horizon $T < \infty$. Then for every scale $\rho > 0$ there exists a constant $\kappa = \kappa(g(0), T, \rho) > 0$ such that for all $t \in [0, T)$, $x_0 \in M$, and $r \in (0, \rho]$ satisfying
 
-such that $g(t)$ is $\kappa$-noncollapsed on the scale $\rho$ for every $t\in[0,T)$.
+$$|\operatorname{Rm}(g(t))|_{g(t)} \le r^{-2} \qquad \text{everywhere on } B_{g(t)}(x_0, r),$$
 
-Explicitly, write $\operatorname{Rm}(g(t))$ for the [Riemann curvature tensor](../../curvature-of-riemannian-manifolds/riemann-curvature.md) and $\operatorname{Vol}_{g(t)}$ for Riemannian volume. For every $t\in[0,T)$, $p\in M$, and $0<r<\rho$, the geodesic ball $B_{g(t)}(p,r)$ satisfies
+the geodesic ball satisfies the uniform noncollapsing lower bound
 
-$$
-\left(
-|\operatorname{Rm}(g(t))|_{g(t)}(x)\le r^{-2}
-\text{ for every }x\in B_{g(t)}(p,r)
-\right)
-\ \Longrightarrow\ 
-\operatorname{Vol}_{g(t)}\!\left(B_{g(t)}(p,r)\right)\ge\kappa r^n.
-$$
+$$\operatorname{Vol}_{g(t)}\!\left(B_{g(t)}(x_0, r)\right) \ge \kappa r^n.$$
 
 This rules out finite-time collapsed singularity models and provides the injectivity-radius lower bound needed for Cheeger–Gromov compactness of blow-up limits.
 
@@ -44,5 +35,5 @@ Resolve the open prerequisites of the minimizer, monotonicity, cutoff-estimate, 
 
 ## Sources
 
-- B. Kleiner and J. Lott, [*Notes on Perelman's papers*](https://doi.org/10.2140/gt.2008.12.2587), Geom. Topol. 12 (2008), 2587–2855, §13, uniform statement following the definition of $\kappa$-noncollapsing.
+- B. Kleiner and J. Lott, [*Notes on Perelman's papers*](https://doi.org/10.2140/gt.2008.12.2587), Geom. Topol. 12 (2008), 2587–2855, §13, Theorem 13.3.
 - J. Morgan and G. Tian, *Ricci Flow and the Poincaré Conjecture*, AMS Clay Mathematics Monographs 3, 2007, Ch. 8, Theorem 8.1.
