@@ -13,7 +13,7 @@ $$
 r_{\max}:=2\alpha\,\partial_q\Psi_{P_{\mathrm{out}}}(\rho;\rho),
 $$
 
-and
+where the endpoint derivative is interpreted by its limit, and set
 
 $$
 R_1(t,\varepsilon):=\varepsilon_1+\int_0^t r_\varepsilon(v)\,dv,
