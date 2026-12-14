@@ -3,6 +3,7 @@
 Stationary energy solutions of 1D stochastic Burgers, the Itô trick and Kipnis–Varadhan resolvent estimates, the second-order Boltzmann–Gibbs principle, uniqueness in law of energy solutions, critical 2D SHE coupling phase transition, subcritical Edwards–Wilkinson fluctuations, and the Caravenna–Sun–Zygouras Critical 2D Stochastic Heat Flow.
 
 - [Stationary energy solutions of the 1D stochastic Burgers equation](stationary-1d-stochastic-burgers-and-energy-solutions.md)
+- [Controlled processes and energy-solution notions for stochastic Burgers and KPZ](controlled-processes-and-energy-solution-notions.md)
 - [Itô trick and Kipnis–Varadhan $H_{-1}$ bound for stationary processes](ito-trick-and-generator-resolvent-equation.md)
 - [Second-order Boltzmann–Gibbs principle and existence of energy solutions](second-order-boltzmann-gibbs-principle-and-energy-existence.md)
 - [Construction and time regularity of the stationary Burgers nonlinearity](construction-and-time-regularity-of-the-burgers-nonlinearity.md)

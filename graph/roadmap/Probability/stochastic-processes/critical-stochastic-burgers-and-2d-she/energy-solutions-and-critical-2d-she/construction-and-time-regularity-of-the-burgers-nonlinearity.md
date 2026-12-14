@@ -2,7 +2,7 @@
 
 For every process controlled by the stationary Ornstein–Uhlenbeck process, time-integrated renormalized mollified squares converge independently of the mollifier; after testing, the limit is locally Hölder continuous in time with every exponent below $3/4$, and its spatial derivative defines the Burgers drift.
 
-Let $(u, A)$ be a continuous $\mathcal{S}'(\mathbb{R})$-valued controlled process with spatial white-noise marginals and the forward–backward Ornstein–Uhlenbeck decomposition. Let $(\rho_N)_{N \geq 1} \subset L^1(\mathbb{R}) \cap L^2(\mathbb{R})$ be an approximate identity: $\sup_N \|\rho_N\|_{L^1} < \infty$, $\widehat{\rho_N}(0) = 1$, and $\widehat{\rho_N}(\xi) \to 1$ for every $\xi \in \mathbb{R}$.
+Let $(u,A)\in\mathcal{Q}$ be a controlled process. Let $(\rho_N)_{N \geq 1} \subset L^1(\mathbb{R}) \cap L^2(\mathbb{R})$ be an approximate identity: $\sup_N \|\rho_N\|_{L^1} < \infty$, $\widehat{\rho_N}(0) = 1$, and $\widehat{\rho_N}(\xi) \to 1$ for every $\xi \in \mathbb{R}$.
 
 **Proposition (construction of the quadratic drift).** For every $\varphi \in \mathcal{S}(\mathbb{R})$, $T > 0$, and $p \geq 1$, the processes
 
@@ -29,8 +29,7 @@ defines the distributional quadratic drift of the stochastic Burgers equation.
 
 ## Depends on
 
-- [Stationary energy solutions of the 1D stochastic Burgers equation](stationary-1d-stochastic-burgers-and-energy-solutions.md)
-- [Itô trick and Kipnis–Varadhan $H_{-1}$ bound for stationary processes](ito-trick-and-generator-resolvent-equation.md)
+- [Controlled processes and energy-solution notions for stochastic Burgers and KPZ](controlled-processes-and-energy-solution-notions.md)
 
 ## Proof depends on
 

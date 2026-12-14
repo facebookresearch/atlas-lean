@@ -51,12 +51,12 @@ $$
 u_t = \lambda^{-1}\partial_x \log Z_t
 $$
 
-in the distributional sense. The construction is obtained by taking the limit of the mollified exponential and using that its martingale remainder vanishes, its deterministic renormalization converges to $\lambda^2/12$, and its remaining zero-quadratic-variation term converges to $Q$.
+in the distributional sense.
 
 ## Depends on
 
+- [Controlled processes and energy-solution notions for stochastic Burgers and KPZ](controlled-processes-and-energy-solution-notions.md)
 - [Construction and time regularity of the stationary Burgers nonlinearity](construction-and-time-regularity-of-the-burgers-nonlinearity.md)
-- [Stationary energy solutions of the 1D stochastic Burgers equation](stationary-1d-stochastic-burgers-and-energy-solutions.md)
 - [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](../../stochastic-heat-equation-and-kpz/cole-hopf-solution-of-the-kpz-equation.md)
 
 ## Proof depends on
