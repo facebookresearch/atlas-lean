@@ -21,18 +21,13 @@ public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectMinFac
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectSteuerwald
 public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectHBCAdmissible
 public import MathlibExt.NumberTheory.ArithmeticFunction.HBCThreeQuarterProductBound
+public import MathlibExt.NumberTheory.ArithmeticFunction.OddPerfectFivePrimes
+
+/-! # Remaining bounds on odd perfect numbers and HBC-admissible tuples -/
 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Sylvester's bound on the number of prime divisors of an odd perfect number.** Every odd
-perfect number has at least five distinct prime divisors.
-
-Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
-(2024), Article A114, Lemma 1 (ii) (`integers-2024-A114-lem-1`). -/
-public theorem_wanted oddPerfect_five_le_card_primeFactors (N : ℕ) (hodd : Odd N)
-    (hperf : N.Perfect) : 5 ≤ N.primeFactors.card
 
 /-- **McDaniel's exponent bound for odd perfect numbers below $10^{9118}$.** If $N$ is an odd
 perfect number with $N < 10^{9118}$, then $N$ has a prime divisor whose exponent in the prime
@@ -98,7 +93,8 @@ $\prod_{i=1}^{k} y_i \le \frac{2}{7}\bigl(\sqrt{15}^{\,2^k} - \sqrt{15}^{\,2^{k-
 
 Source: Andrew Stone, *Improved Upper Bounds for Odd Perfect Numbers -- Part I*, INTEGERS 24
 (2024), Article A114, Lemma 4. -/
-public theorem_wanted hbcAdmissible_seven_tenths_prod_le (k : ℕ) (hk : 3 ≤ k) (y : ℕ → ℕ) (hy0 : 0 < y 1) (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
+public theorem_wanted hbcAdmissible_seven_tenths_prod_le (k : ℕ) (hk : 3 ≤ k) (y : ℕ → ℕ)
+    (hy0 : 0 < y 1) (hmono : ∀ i, 1 ≤ i → i < k → y i < y (i + 1))
     (hle : ∏ i ∈ Finset.Icc 1 k, (1 - 1 / (y i : ℝ)) ≤ 7 / 10)
     (hlt : 7 / 10 < ∏ i ∈ Finset.Icc 1 (k - 1), (1 - 1 / (y i : ℝ))) :
     ∏ i ∈ Finset.Icc 1 k, (y i : ℝ) ≤
