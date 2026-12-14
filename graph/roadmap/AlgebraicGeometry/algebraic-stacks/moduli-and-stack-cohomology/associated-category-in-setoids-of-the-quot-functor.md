@@ -2,14 +2,13 @@
 
 **Definition.** Let $S$ be a scheme, let $f \colon X \to B$ be a finitely presented morphism of algebraic spaces over $S$, and let $\mathcal F$ be a quasi-coherent $\mathcal O_X$-module. View $\mathrm{Quot}_{\mathcal F/X/B}$ as an fppf sheaf of sets on $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ for the [fppf topology](../../grothendieck-topologies/fppf-topology-on-schemes.md).
 
-Define $\mathit{Quot}_{\mathcal F/X/B} = \mathcal S_{\mathrm{Quot}_{\mathcal F/X/B}}$ to be the split category fibred in sets (and hence a [stack in groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md) whose fibre categories have only identity morphisms) over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ associated to the sheaf $\mathrm{Quot}_{\mathcal F/X/B}$ by the split-category construction: its objects over an $S$-scheme $T$ are pairs $(T,\xi)$ with $\xi \in \mathrm{Quot}_{\mathcal F/X/B}(T)$, and a morphism $(T',\xi') \to (T,\xi)$ is an $S$-morphism $a \colon T' \to T$ satisfying $a^*\xi = \xi'$.
+Define $\mathit{Quot}_{\mathcal F/X/B} = \mathcal S_{\mathrm{Quot}_{\mathcal F/X/B}}$ to be the split category fibred in sets over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ associated to the sheaf $\mathrm{Quot}_{\mathcal F/X/B}$ by the split-category construction: its objects over an $S$-scheme $T$ are pairs $(T,\xi)$ with $\xi \in \mathrm{Quot}_{\mathcal F/X/B}(T)$, and a morphism $(T',\xi') \to (T,\xi)$ is an $S$-morphism $a \colon T' \to T$ satisfying $a^*\xi = \xi'$.
 
 ## Depends on
 
 - [Definition of the Quot functor](definition-of-the-quot-functor.md)
 - [Fpqc sheaf property of the Quot functor](fpqc-sheaf-property-of-the-quot-functor.md)
 - [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
-- [Stack In Groupoids](../../not-yet-classified/fppf-stacks/stack-in-groupoids.md)
 
 ## Proof depends on
 
