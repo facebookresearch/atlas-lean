@@ -31,6 +31,7 @@ public import MathlibExt.NumberTheory.RobinAvoidedPrimeBounds
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExpHarmonicExtensionMulLogDivMonotoneOn
 public import MathlibExt.NumberTheory.RobinKanekoLagariasExistsBoundMulProdSqLtExpEulerMascheroniMulLogLog
 public import MathlibExt.NumberTheory.RobinKanekoLagariasHarmonicExtensionMulLogDivSqLtDeriv
+public import MathlibExt.NumberTheory.RobinKanekoLagariasLogLogPrimorialDivPrimeGt
 
 namespace MetaMathlibExt
 
@@ -57,21 +58,6 @@ Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Theorem 1, equatio
 public theorem_wanted nth_prime_bounds (k : ℕ) (hk : 6 ≤ k) :
     (k : ℝ) * (log k + log (log k) - 1) < Nat.nth Nat.Prime (k - 1) ∧
       (Nat.nth Nat.Prime (k - 1) : ℝ) < k * (log k + log (log k))
-
-/-- **Lower bound for the double logarithm of a primorial divided by one of its primes.** Let
-$p_\ell$ be the $\ell$-th prime ($p_1 = 2$) and $\log$ the natural logarithm. For natural numbers
-$k \ge 99$ and $j$ with $1 \le j \le k + 1$, let $m = p_1 p_2 \cdots p_{k+1} / p_j$. Then
-
-$$\log \log m > \log\bigl((k+1)(\log(k+1) + \log \log(k+1) - 1) \log 2.51 - \log p_j\bigr).$$
-
-Source: Idris Assani, Aiden Chester, and Alex Paschal, *On Robin's Inequality and the
-Kaneko-Lagarias Inequality*, INTEGERS 26 (2026), Article A86, Lemma 4 (`integers-2026-A86-lem-4`).
--/
-public theorem_wanted log_log_primorial_div_prime_gt (k j : ℕ) (hk : 99 ≤ k) (hj : 1 ≤ j)
-    (hjk : j ≤ k + 1) :
-    log ((k + 1 : ℝ) * (log (k + 1) + log (log (k + 1)) - 1) * log (251 / 100) -
-        log (Nat.nth Nat.Prime (j - 1))) <
-      log (log ((primorial (Nat.nth Nat.Prime k) : ℝ) / Nat.nth Nat.Prime (j - 1)))
 
 /-- **Robin's inequality for $n > 5040$ when one of $2, 3, 5$ does not divide $n$.** Let
 $\sigma(n)$ denote the sum of the divisors of $n$ and $\gamma$ the Euler–Mascheroni constant.
