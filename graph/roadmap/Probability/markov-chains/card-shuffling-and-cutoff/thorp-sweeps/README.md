@@ -1,7 +1,9 @@
 # Thorp sweeps
 
 - [Quantitative all-grid moment estimate under scalar and perturbation bounds](all-grid-quantitative-moment.md)
-- [Binary coordinate-sweep contraction, sign, and fixed-sweep mixing](binary-sweep-contraction-and-mixing.md)
+- [Operator-norm bound for a binary coordinate sweep](binary-sweep-operator-power-contraction.md)
+- [Mean of the sign of a binary coordinate sweep](binary-sweep-expected-sign-zero.md)
+- [Total-variation distance after a fixed number of binary sweeps](fixed-sweep-binary-total-variation-mixing.md)
 - [Butterfly permutations and their palindromes](thorp-butterfly-palindrome-model.md)
 - [Marked-list transition and reflected butterfly kernels](thorp-marked-list-reflected-kernels.md)
 - [Alternating-cycle routing cost of a marked list](thorp-palindrome-routing-cycle-cost.md)
@@ -21,7 +23,8 @@
 - [All-copy row–column overlap on an occupied board](occupied-board-copy-overlap.md)
 - [Reciprocal Specht degrees and Fourier bounds](reciprocal-degrees-and-fourier/README.md)
 - [Uniform regular Fourier trace bound for Thorp sweeps](regular-fourier-trace-bound-for-thorp-sweeps.md)
-- [Uniform total-variation bound for Thorp sweeps, as a statement](uniform-total-variation-bound-for-thorp-sweeps.md)
+- [Thorp sweep total variation is bounded by the nontrivial Fourier tail](thorp-sweep-variation-fourier-tail.md)
+- [Uniform total-variation estimate after Thorp sweeps](uniform-thorp-sweep-total-variation-estimate.md)
 - [Signed-occurrence moment bounds](signed-moment-bounds/README.md)
 - [Signed spin types and fiber projections](signed-spin-types-and-fiber-projections.md)
 - [One-sided angle bound for signed spin types](one-sided-angle-bound-for-signed-spin-types.md)

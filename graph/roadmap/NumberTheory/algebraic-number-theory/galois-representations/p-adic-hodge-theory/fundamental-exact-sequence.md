@@ -43,8 +43,10 @@ is exact: every $y \in B_{\mathrm{cris}}$ is $\varphi(x) - x$ for some $x \in B_
 - J. Bellaïche, *An introduction to the conjecture of Bloch and Kato*, Clay Mathematics Institute summer
   school, 2009, <http://virtualmath1.stanford.edu/~conrad/BSDseminar/refs/BKintro.pdf>: the proof of
   Proposition 2.8 (the exact sequence with $\alpha$ and $\beta$, cited from Colmez) and Exercise 2.20.
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   bundles seven properties of $B_{\mathrm{cris}}$ as `GlobalTheory.Published.FontaineBcris`. This page supplies four of
   them: the injectivity of $\varphi$ (`PhiInj`), $B_e \cap B_{\mathrm{dR}}^+ = \mathbb{Q}_p$ (`Fund`),
   $B_e + B_{\mathrm{dR}}^+ = B_{\mathrm{dR}}$ (`FundOnto`) and the surjectivity of $\varphi - 1$ from

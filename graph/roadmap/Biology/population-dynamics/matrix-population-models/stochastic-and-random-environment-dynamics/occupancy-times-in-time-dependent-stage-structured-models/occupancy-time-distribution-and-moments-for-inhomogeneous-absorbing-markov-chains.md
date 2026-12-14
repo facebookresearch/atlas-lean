@@ -34,4 +34,4 @@ Occupancy time plays the role of "age" in a structured population: each step spe
 
 ## Sources
 
-- George Chappelle, Alan Hastings, Martin Rasmussen, "Occupancy times for time-dependent stage-structured models", *Journal of Mathematical Biology* 84 (2022), no. 3, Paper No. 16, <https://doi.org/10.1007/s00285-022-01713-7>, Section 2: the lifetime $N$ and Proposition 1 (p. 4), Definition 1 and Proposition 2 (p. 5), Theorem 1 with equations (4)–(5) (p. 7) and Proposition 3; Section 3 (Southern Fulmar application). Preprint: arXiv:2012.00196 (2020), <https://doi.org/10.48550/arXiv.2012.00196>.
+- George Chappelle, Alan Hastings, Martin Rasmussen, "Occupancy times for time-dependent stage-structured models", arXiv:2012.00196 (2020), Section 2: Propositions 1–3, Definition 1, Theorem 1; Section 3 (Southern Fulmar application), <https://doi.org/10.48550/arXiv.2012.00196>.

@@ -182,7 +182,8 @@ noncomputable def alwaysActiveMap (S : Finset ι) (x : ι → ℝ) : ι → ℝ 
 a finite set $S$ of classes, the largest prevalence $\sum_{t \in S} m_t x_t$ of an equilibrium $x$
 in the box $[0, 1]^\iota$ of the always-active dynamics on $S$ (`alwaysActiveMap`).
 
-Source: introduced here, for the prevalence $\bar x^{**}(D_j)$ of Hota, Sneh and Gupta (2022), SIAM
+Source: introduced here, for the prevalence $\bar x^{**}(D_j)$ of Hota, Sneh and Gupta (2022)
+(not read; unverified), SIAM
 Journal on Control and Optimization 60, S92–S118, numbering of arXiv:2011.00445v2 (the version
 read), equation (4.11), which is stated there for the sets $D_j = \{d_1, \dots, d_j\}$ of the $j$
 smallest degrees, as $0$ if $\delta \ge \beta \sum_{d \in D_j} m_d d$ and as the prevalence
