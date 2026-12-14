@@ -12,6 +12,7 @@ Actions of monoids and groups on sets in general: orbits, stabilizers and the or
 - [Fixed points of an action](fixed-points-of-an-action.md)
 - [Points fixed by one element under an action](points-fixed-by-an-element.md)
 - [Burnside's lemma: counting orbits by fixed points](burnside-lemma.md)
+- [Table of marks of a finite group](table-of-marks.md)
 - [Fixed-point congruence for actions of p-groups](fixed-point-congruence-for-p-groups.md)
 - [Transitive action](transitive-action.md)
 - [Faithful action](faithful-action.md)

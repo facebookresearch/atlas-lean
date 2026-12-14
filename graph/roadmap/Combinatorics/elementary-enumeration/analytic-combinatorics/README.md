@@ -5,6 +5,7 @@ Analytic combinatorics uses generating functions to count discrete structures an
 - [Symbolic methods and marked parameters](symbolic-methods-and-marked-parameters/README.md)
 - [Rational and meromorphic asymptotics](rational-and-meromorphic-asymptotics/README.md)
 - [Singularity analysis](singularity-analysis/README.md)
+- [Tree asymptotics](tree-asymptotics/README.md)
 - [Saddle-point methods](saddle-point-methods/README.md)
 - [Limit laws for combinatorial parameters](limit-laws-for-combinatorial-parameters/README.md)
 - [Diagonals, amoebas and minimal points](diagonals-amoebas-and-minimal-points/README.md)
