@@ -71,7 +71,10 @@ $P^2Q$, where $P=(23,\alpha-10)$ and $Q=(23,\alpha-3)$ are distinct prime ideals
 residue fields are isomorphic to $\mathbb F_{23}$.
 
 Source: posed as an exercise in K. Kedlaya, Math 204A, fall 2022, problem set 2, problem 5, p. 1,
-<https://kskedlaya.org/math204a-fall22/ps2.pdf>. The explicit proof is derived here. -/
+<https://kskedlaya.org/math204a-fall22/ps2.pdf>
+(the factorization $(23)=P^2Q$ into the distinct prime ideals $P$ and $Q$).
+The identification of both residue fields with $\mathbb F_{23}$ and the explicit proof are derived
+here. -/
 public theorem selmer_cubic_prime_twenty_three :
     let f := (X^3-X-1 : ℤ[X]); let S := AdjoinRoot f; let a := root f
     let P := Ideal.span {(23:S),a-10}; let Q := Ideal.span {(23:S),a-3}
