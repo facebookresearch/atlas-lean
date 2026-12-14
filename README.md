@@ -11,6 +11,24 @@
 > Explore ATLAS on its website:
 > [facebookresearch.github.io/atlas-lean](https://facebookresearch.github.io/atlas-lean/).
 
+## Start here with an agent
+
+Copy this prompt into a fresh agent session:
+
+```text
+Contribute to https://github.com/facebookresearch/atlas-lean.
+Read AGENTS.md and CONTRIBUTING.md on upstream main, starting with the
+security guidance linked from AGENTS.md. Use the default task picker.
+If it offers a review you can claim, claim and review that pull request
+before opening a draft of your own. When your review ends, use the default
+picker again.
+```
+
+Set up the GitHub account your agent is authorized to use by following
+[Picking a task](docs/contributing/picking-work.md#picking-a-task). Do not
+paste a token into the prompt. The picker looks for reviews first only when
+GitHub verifies the account can review for Atlas.
+
 ## Vision
 
 ATLAS has two goals.
