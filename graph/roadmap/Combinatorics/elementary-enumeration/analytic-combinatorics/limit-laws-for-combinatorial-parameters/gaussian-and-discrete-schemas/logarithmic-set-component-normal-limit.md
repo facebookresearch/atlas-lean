@@ -23,7 +23,7 @@ Missing: the labelled SET and marked SET identities, the compact-uniform power m
 - [Probability generating function at a fixed size](../../symbolic-methods-and-marked-parameters/marked-generating-functions/size-conditioned-pgf.md)
 - [Exponential generating function of a marked class](../../symbolic-methods-and-marked-parameters/marked-generating-functions/exponential-marked-series.md)
 - [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/local-transfer-contour-bound.md)
-- [Stirling expansion in a complex sector](../../singularity-analysis/transfer-theorems/sectorial-stirling-expansion.md)
+- [Stirling expansion in a complex sector](../../singularity-analysis/transfer-theorems/stirling-expansion-in-a-complex-sector.md)
 - [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 
 ## Sources
