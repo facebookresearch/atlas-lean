@@ -7,7 +7,7 @@ Consider the planar Liénard system $\dot x=y-f(x)$, $\dot y=-x$ with $f\in C^1(
 - [Planar Liénard system with linear restoring term](planar-lienard-system.md)
 - [Is Stable](../../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-stable.md)
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md)
-- [Maximal MIntegral Curve](../../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mintegral-curve.md)
+- [Forward solution of an autonomous ODE](../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md)
 
 ## Proof depends on
 
