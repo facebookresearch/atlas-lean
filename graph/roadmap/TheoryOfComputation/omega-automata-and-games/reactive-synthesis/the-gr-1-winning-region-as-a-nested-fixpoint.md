@@ -1,6 +1,6 @@
 # The GR(1) winning region as a nested fixpoint
 
-For a game structure with finitely many input valuations and finitely many output valuations, and sets of states $p_1, \dots, p_m$ and $q_1, \dots, q_n$ with $m, n \ge 1$, the set of states from which the system has a winning strategy for the GR(1) condition $\bigwedge_{i=1}^{m} \mathbf{GF}\, p_i \to \bigwedge_{j=1}^{n} \mathbf{GF}\, q_j$ equals
+For a game structure with finitely many input valuations and finitely many output valuations, and sets of states $p_1, \dots, p_m$ and $q_1, \dots, q_n$ with $m, n \ge 1$, the [set of states from which the system has a winning strategy](winning-region.md) for the GR(1) condition $\bigwedge_{i=1}^{m} \mathbf{GF}\, p_i \to \bigwedge_{j=1}^{n} \mathbf{GF}\, q_j$ equals
 
 $$\nu Z.\, \bigcap_{j=1}^{n} \mu Y.\, \bigcup_{i=1}^{m} \nu X.\, \bigl((q_j \cap \mathrm{Cpre}(Z)) \cup \mathrm{Cpre}(Y) \cup (p_i^{c} \cap \mathrm{Cpre}(X))\bigr),$$
 
