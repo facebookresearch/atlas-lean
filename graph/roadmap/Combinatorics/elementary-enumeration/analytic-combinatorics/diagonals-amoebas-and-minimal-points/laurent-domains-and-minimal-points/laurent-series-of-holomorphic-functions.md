@@ -1,6 +1,6 @@
 # Laurent representation over a convex logarithmic base
 
-Let $U\subseteq\mathbb R^n$ be nonempty, open and [convex](../../../../../Geometry/convex-geometry/convex-set.md), with $n\ge 1$, and let $g$ be holomorphic on $\ell^{-1}(U)$, where $\ell$ is the log-modulus map of [log-modulus fibres](log-modulus-fibre.md). There is exactly one family $(b_k)_{k\in\mathbb Z^n}$ of complex numbers such that the Laurent series $\sum_{k\in\mathbb Z^n}b_kz^k$ [converges normally](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/converges-normally-on.md) on every compact subset $K$ of $\ell^{-1}(U)$, that is $\sum_{k\in\mathbb Z^n}\sup_{z\in K}|b_kz^k|<\infty$, and has sum $g(z)$ at every $z\in\ell^{-1}(U)$. For every $m\in\mathbb Z^n$ and every $x\in U$,
+Let $U\subseteq\mathbb R^n$ be nonempty, open and [convex](../../../../../Geometry/convex-geometry/convex-set.md), with $n\ge 1$, and let $g$ be holomorphic on $\ell^{-1}(U)$, where $\ell$ is the log-modulus map of [log-modulus fibres](log-modulus-fibre.md). There is exactly one family $(b_k)_{k\in\mathbb Z^n}$ of complex numbers such that the Laurent series $\sum_{k\in\mathbb Z^n}b_kz^k$ is absolutely convergent, uniformly on compact subsets of $\ell^{-1}(U)$, that is, for every compact $K\subseteq\ell^{-1}(U)$ and every $\delta>0$ there is a finite set $F\subset\mathbb Z^n$ with $\sum_{k\notin F}|b_kz^k|<\delta$ for all $z\in K$, and has sum $g(z)$ at every $z\in\ell^{-1}(U)$. For every $m\in\mathbb Z^n$ and every $x\in U$,
 
 $$b_m=\frac{1}{(2\pi i)^n}\int_{T_x}g(z)\prod_{j=1}^n z_j^{-m_j-1}\,dz_1\cdots dz_n,$$
 
@@ -10,7 +10,6 @@ the iterated circle integral over the fibre $T_x$ with every coordinate circle t
 
 - [Log-modulus fibres](log-modulus-fibre.md)
 - [Convex set](../../../../../Geometry/convex-geometry/convex-set.md)
-- [Normal convergence of a series of functions on a set](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/converges-normally-on.md)
 
 ## Proof depends on
 
@@ -21,7 +20,7 @@ the iterated circle integral over the fibre $T_x$ with every coordinate circle t
 
 ## Proof outline
 
-Define $b_m$ by the integral over a fibre $T_x$; it does not depend on $x\in U$. A compact subset of $\ell^{-1}(U)$ lies in $\ell^{-1}(K)$ for the compact set $K$ of its log-moduli, and there the exponential bound gives $\sum_m\sup|b_mz^m|\le C\sum_m e^{-\varepsilon|m|}<\infty$. For a box $\prod_j[\log\alpha_j,\log\beta_j]\subseteq U$ with nonempty interior, the Cauchy formula on the polyannulus with centre $0$, inner radius $\alpha$ and outer radius $\beta$ represents $g$ on that polyannulus; expanding each kernel $1/(z_j-w_j)$ in powers of $w_j/z_j$ on the outer circle and of $z_j/w_j$ on the inner circle gives $g(w)=\sum_m b_mw^m$ there. These polyannuli cover $\ell^{-1}(U)$. For uniqueness, a normally convergent series with sum $g$ converges absolutely on every fibre, so its coefficients are the fibre integrals above.
+Define $b_m$ by the integral over a fibre $T_x$; it does not depend on $x\in U$. A compact subset of $\ell^{-1}(U)$ lies in $\ell^{-1}(K)$ for the compact set $K$ of its log-moduli, and there the exponential bound gives $\sum_m\sup|b_mz^m|\le C\sum_m e^{-\varepsilon|m|}<\infty$. For a box $\prod_j[\log\alpha_j,\log\beta_j]\subseteq U$ with nonempty interior, the Cauchy formula on the polyannulus with centre $0$, inner radius $\alpha$ and outer radius $\beta$ represents $g$ on that polyannulus; expanding each kernel $1/(z_j-w_j)$ in powers of $w_j/z_j$ on the outer circle and of $z_j/w_j$ on the inner circle gives $g(w)=\sum_m b_mw^m$ there. These polyannuli cover $\ell^{-1}(U)$. For uniqueness, such a series converges uniformly on every fibre, so its coefficients are the fibre integrals above.
 
 ## Sources
 
