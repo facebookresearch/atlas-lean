@@ -26,7 +26,7 @@ this term is the coefficient group modulo its subgroup of $n$-fold multiples.
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.1,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.1,
   Theorem 3.2 and the cyclic Ext computation following it, pp. 195–196.
   Page numbers here are those of that edition.
 -/

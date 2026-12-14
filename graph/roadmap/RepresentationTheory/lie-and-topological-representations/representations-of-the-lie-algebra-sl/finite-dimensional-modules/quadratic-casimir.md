@@ -24,4 +24,4 @@ Attach Schur’s lemma for endomorphisms of finite-dimensional irreducible compl
 ## Sources
 
 - A. Kirillov, Jr., [*Introduction to Lie Groups and Lie Algebras*](https://www.math.stonybrook.edu/~kirillov/liegroups/liegroups.pdf), author-hosted book draft, §5.1, Example 5.6, p. 72 ($ef + fe + \tfrac12 h^2$ is central in $U\mathfrak{sl}(2,\mathbb C)$, so it commutes with the action in every representation).
-- B. Conrad, [*Representations of $\mathfrak{sl}_2$*](https://math.stanford.edu/~conrad/210CPage/handouts/sl2rep.pdf), Math 210C handout, Stanford University, §4, proof of Theorem 4.2 and Lemma 4.3, p. 7 (the element $H^2 + 2(EF + FE) = 2C$ is central and acts on $V_m$ by $m(m+2)$).
+- B. Conrad, [*Representations of $\mathfrak{sl}_2$*](https://math.stanford.edu/~conrad/210CPage/handouts/sl2rep.pdf), Math 210C handout, Stanford University, §4, proof of Theorem 4.2 and Lemma 4.3, p. 7 (the element $H^2 + 2(EF + FE) = 2C$ is central and acts on $V_m$ by $m(m+2)$; the scalar computation is left to the reader).
