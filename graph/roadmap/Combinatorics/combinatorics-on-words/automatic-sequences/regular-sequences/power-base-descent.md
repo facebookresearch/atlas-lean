@@ -13,4 +13,4 @@ Fix integers $k\ge 2$ and $r\ge 1$, and write $K=k^r$. Every $K$-regular sequenc
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), the proof of Theorem B, invoking Theorem 2.9 of J.-P. Allouche and J. Shallit, “The ring of $k$-regular sequences”, *Theoretical Computer Science* 98 (1992), 163–197.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences”, *Theoretical Computer Science* 907 (2022), 34–44, [arXiv:2005.09507v3](https://arxiv.org/abs/2005.09507v3), §1.4 and the proof of Theorem B, invoking Theorem 2.9 of J.-P. Allouche and J. Shallit, “The ring of $k$-regular sequences”, *Theoretical Computer Science* 98 (1992), 163–197.
