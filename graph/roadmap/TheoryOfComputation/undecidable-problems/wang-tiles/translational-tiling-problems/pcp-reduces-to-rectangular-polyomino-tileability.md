@@ -2,7 +2,7 @@
 
 Given an instance $I$ of the Post correspondence problem, one can compute a finite set $\mathcal T_I$ of simply connected polyominoes such that translated copies of $\mathcal T_I$ tile some rectangle if and only if $I$ has a solution.
 
-The construction applies the geometric Wang-to-polyomino encoding to the white-bordered generalized Wang tiles for $I$, with white edges replaced by straight outer boundaries and the corner zig-zags omitted. A solution therefore gives a polyomino tiling of a rectangle. Conversely, in a smallest rectangle tiled by $\mathcal T_I$, only border polyominoes touch the exterior and those polyominoes cannot occur in the interior; decoding the tiling gives a white-bordered generalized Wang tiling and hence a solution to $I$.
+The source proposes applying a geometric Wang-to-polyomino encoding to the white-bordered generalized Wang tiles for $I$, replacing white edges by straight outer boundaries and omitting the corner zig-zags. An intended white-bordered tiling therefore gives a polyomino tiling of a rectangle.
 
 ## Depends on
 
@@ -13,7 +13,10 @@ The construction applies the geometric Wang-to-polyomino encoding to the white-b
 ## Proof depends on
 
 - [Post correspondence reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
-- [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
+
+## Expansion
+
+A complete proof must first supply a correct white-bordered generalized-Wang reduction, including its handling of empty words. It must then specify the straight-boundary geometric encoding and prove that every rectangular polyomino tiling decodes to a nonempty white-bordered generalized Wang tiling, rather than to a frame with no encoded PCP sequence.
 
 ## Sources
 

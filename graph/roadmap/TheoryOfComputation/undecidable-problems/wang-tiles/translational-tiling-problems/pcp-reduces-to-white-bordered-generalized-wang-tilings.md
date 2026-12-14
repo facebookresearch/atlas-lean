@@ -2,7 +2,7 @@
 
 Given an instance $I$ of the Post correspondence problem, one can compute a finite set $\mathcal W_I$ of [generalized Wang tiles](generalized-wang-tiles.md) such that $\mathcal W_I$ tiles a nonempty white-bordered rectangle if and only if $I$ has a solution.
 
-For pairs of words $j_t=x_1\cdots x_r$ and $k_t=y_1\cdots y_s$, the construction makes horizontal tiles whose lower and upper colors spell the two words, tagging the first letter with $t$. Transmitter tiles move the tags until the two rows align, and eight border tiles are the only tiles with white edges. A correspondence solution builds a white-bordered rectangle. Conversely, in a smallest such rectangle the border tiles occur only on its boundary, the first and last interior rows determine the same index sequence, and the transmitter colors force the two concatenated words to agree.
+For pairs of words $j_t=x_1\cdots x_r$ and $k_t=y_1\cdots y_s$, the source proposes horizontal tiles whose lower and upper colors spell the two words, tagging the first letter with $t$. Transmitter tiles move the tags until the two rows align, and eight border tiles are intended to be the only tiles with white edges. A correspondence solution with nonempty words gives the intended white-bordered tiling.
 
 ## Depends on
 
@@ -12,6 +12,10 @@ For pairs of words $j_t=x_1\cdots x_r$ and $k_t=y_1\cdots y_s$, the construction
 ## Proof depends on
 
 None.
+
+## Expansion
+
+A complete construction must replace or constrain the border tiles so that every white-bordered rectangle contains a nonempty interior encoding a nonempty index sequence. It must also handle instances containing empty words, either by first reducing to [instances with nonempty words](../../post-correspondence-problem/nonempty-words.md) or by an explicit preprocessing step. The converse must then decode every permitted rectangle to a genuine PCP solution.
 
 ## Sources
 

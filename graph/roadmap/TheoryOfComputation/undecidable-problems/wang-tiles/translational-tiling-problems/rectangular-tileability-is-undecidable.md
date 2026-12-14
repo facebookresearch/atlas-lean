@@ -21,7 +21,6 @@ The unbounded reduction is [the computable reduction from PCP to rectangular pol
 - [The Post correspondence problem is undecidable](../../post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
 - [Post correspondence reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
 - [PCP reduces to rectangular polyomino tileability](pcp-reduces-to-rectangular-polyomino-tileability.md)
-- [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
 - [Nineteen polyominoes simulate white-bordered Wang tilings](nineteen-polyominoes-simulate-white-bordered-wang-tilings.md)
 
 ## Sources
