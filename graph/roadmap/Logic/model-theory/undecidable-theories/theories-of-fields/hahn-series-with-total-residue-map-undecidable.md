@@ -16,7 +16,7 @@ If $\Gamma$ has rank $1$, the same paper shows more: $(k((t^\Gamma)), \operatorn
 
 ## Proof depends on
 
-- [Polynomial rings over integral domains are existentially undecidable](../../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md)
+- [Hilbert's tenth problem over polynomial rings over integral domains is undecidable](../../../../NumberTheory/function-fields/undecidability-in-function-fields/polynomial-rings-are-existentially-undecidable.md)
 
 ## Expansion
 
