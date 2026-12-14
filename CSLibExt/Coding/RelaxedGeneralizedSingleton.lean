@@ -9,41 +9,44 @@ module
 
 public import CSLibExt.Coding.ListRecovery
 public import MathlibExt.Combinatorics.Coding.ListDecoding
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Analysis.SpecificLimits.Basic
 
 /-!
 # List recovery and the relaxed generalized Singleton bound
 
 List recovery with one symbol per list is list decoding
-(`isListRecoverable_one_iff_isListDecodable`), and a code of rate `R` over an alphabet folded
-`s` times attains the relaxed generalized Singleton bound for a list size `L` when it is list
-decodable with list size `L` at the radius `(L / (L + 1)) (1 - sR / (s - L + 1))`. With `L`
-fixed, that radius tends to the generalized Singleton radius `(L / (L + 1)) (1 - R)` as `s`
-grows (`tendsto_relaxedGeneralizedSingletonRadius`).
+(`isListRecoverable_one_iff_isListDecodable`), and a code over an alphabet folded `s` times
+attains the relaxed generalized Singleton bound for a list size `L` when it is list decodable
+with list size `L` at the radius `(L / (L + 1)) (1 - sR / (s - L + 1))` of its own rate `R`.
+With `L` fixed, that radius tends to the generalized Singleton radius `(L / (L + 1)) (1 - R)`
+as `s` grows (`tendsto_relaxedGeneralizedSingletonRadius`).
 
 List recovery itself is `Cslib.CodingTheory.IsListRecoverable`, whose error fraction is the
 fraction of coordinates at which a codeword may miss its list, and list decoding is
 `MathlibExt.Combinatorics.Coding.ListDecoding.IsListDecodable`, whose radius is a number of
-errors rather than a fraction.
+errors rather than a fraction. A folded word of `n` blocks of `s` symbols over `F` is a
+`Fin n → Fin s → F`, and the rate of a code of such words is
+`log_{|F|^s} |C| / n`, as `InformationTheory.generalizedSingletonBound` writes a rate.
 
 ## References
 
-* Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve relaxed
-  generalized Singleton bounds*, STOC 2025, arXiv:2408.15925.
-* C. Shangguan and I. Tamo, *Combinatorial list-decoding of Reed-Solomon codes beyond the
-  Johnson radius*, STOC 2020, arXiv:1911.01502.
+* [Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve relaxed
+  generalized Singleton bounds*][chenzhang2025relaxed].
+* [C. Shangguan and I. Tamo, *Combinatorial list-decoding of Reed-Solomon codes beyond the
+  Johnson radius*][shangguantamo2020listdecoding].
 -/
 
 @[expose] public section
 
-namespace CSLibExt.Coding.RelaxedGeneralizedSingleton
+namespace Cslib.CodingTheory.RelaxedGeneralizedSingleton
 
 open Finset Cslib.CodingTheory MathlibExt.Combinatorics.Coding.ListDecoding
 
 variable {𝔸 : Type*} [DecidableEq 𝔸] {n e L : ℕ}
 
-/-- The threshold of list recovery at error fraction `e / n`, read on an agreement count `m` at
-most `n`: at least `(1 - e/n) n` agreements is at most `e` disagreements. -/
+/-- The threshold of list recovery at error fraction `e / n`, read on an agreement count `m`
+at most `n`: at least `(1 - e/n) n` agreements is at most `e` disagreements. -/
 private theorem le_agreement_iff (hn : 0 < n) (m : ℕ) (hm : m ≤ n) :
     (1 - (e : ℝ) / n) * (Fintype.card (Fin n) : ℝ) ≤ (m : ℝ) ↔ n - m ≤ e := by
   rw [Fintype.card_fin, sub_mul, one_mul, div_mul_cancel₀ _ (by positivity : (n : ℝ) ≠ 0)]
@@ -56,16 +59,8 @@ private theorem le_agreement_iff (hn : 0 < n) (m : ℕ) (hm : m ≤ n) :
     rw [Nat.cast_sub hm] at h'
     linarith
 
-/-- **List recovery with one symbol per list is list decoding.** For a code of length `n > 0`,
-being `(e/n, 1, L)`-list recoverable is being list decodable from `e` errors with list size
-`L`: lists of one symbol are a received word, and missing the lists at most `e` times is
-lying within Hamming distance `e` of that word.
-
-Source: Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
-relaxed generalized Singleton bounds*, STOC 2025, arXiv:2408.15925, Section 1, where
-`(ρ, 1, L)`-list recovery is said to be `(ρ, L)`-list decoding; that the two predicates of
-this repository agree is derived here. -/
-theorem isListRecoverable_one_iff_isListDecodable [Nonempty 𝔸] (hn : 0 < n)
+/-- The main equivalence for a code of positive length over a nonempty alphabet. -/
+private theorem isListRecoverable_one_iff_aux [Nonempty 𝔸] (hn : 0 < n)
     (C : Finset (Fin n → 𝔸)) :
     IsListRecoverable C ((e : ℝ) / n) 1 L ↔ IsListDecodable C e L := by
   classical
@@ -102,35 +97,74 @@ theorem isListRecoverable_one_iff_isListDecodable [Nonempty 𝔸] (hn : 0 < n)
     have hthr := (le_agreement_iff (e := e) hn _ (le_trans hagree (Nat.sub_le _ _))).1 hcond
     omega
 
+/-- **List recovery with one symbol per list is list decoding.** A code is `(e/n, 1, L)`-list
+recoverable exactly when it is list decodable from `e` errors with list size `L`.
+
+Source: [Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
+relaxed generalized Singleton bounds* (Section 1, p. 4)][chenzhang2025relaxed], which defines
+`(ρ, ℓ, L)`-list recovery and calls it a natural generalization of list decoding. That the two
+predicates of this repository agree at `ℓ = 1` is derived here. -/
+theorem isListRecoverable_one_iff_isListDecodable (C : Finset (Fin n → 𝔸)) :
+    IsListRecoverable C ((e : ℝ) / n) 1 L ↔ IsListDecodable C e L := by
+  classical
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · constructor
+    · intro h y
+      have h0 := h (fun i => i.elim0) fun i => i.elim0
+      rw [filter_true_of_mem (fun c _ => by simp)] at h0
+      exact (card_filter_le _ _).trans h0
+    · intro h S _
+      have h0 := h (fun i => i.elim0)
+      rw [filter_true_of_mem (fun c _ => by simp [hammingDist])] at h0
+      exact (card_filter_le _ _).trans h0
+  · cases isEmpty_or_nonempty 𝔸 with
+    | inl _ =>
+      have hC : C = ∅ :=
+        Finset.eq_empty_of_forall_notMem fun c _ => (IsEmpty.false (c ⟨0, hn⟩)).elim
+      subst hC
+      simp [IsListRecoverable, IsListDecodable]
+    | inr _ => exact isListRecoverable_one_iff_aux hn C
+
 /-- **The relaxed generalized Singleton radius.** For a rate `R`, a folding parameter `s` and a
 list size `L`, the fraction `(L / (L + 1)) (1 - sR / (s - L + 1))` of coordinates.
 
-Source: Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
-relaxed generalized Singleton bounds*, STOC 2025, arXiv:2408.15925, Section 1, the radius of
-the relaxed generalized Singleton bound. -/
+Source: [Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
+relaxed generalized Singleton bounds* (Theorem 1.3, p. 6)][chenzhang2025relaxed], the radius
+at which their codes are list decodable. -/
 noncomputable def relaxedGeneralizedSingletonRadius (R : ℝ) (s L : ℕ) : ℝ :=
   ((L : ℝ) / (L + 1)) * (1 - (s : ℝ) * R / ((s : ℝ) - L + 1))
 
-/-- **Attaining the relaxed generalized Singleton bound.** A code of length `n` and rate `R`,
-over an alphabet folded `s` times, attains the bound for a list size `L` between `1` and `s`
-when it is list decodable with list size `L` from the number of errors the relaxed generalized
-Singleton radius allows, `⌊ρ n⌋`.
+/-- **The rate of a code of folded words.** For a code of `n` blocks of `s` symbols over `F`,
+the logarithm of its size in the alphabet `Fin s → F`, divided by the length.
 
-Source: Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
-relaxed generalized Singleton bounds*, STOC 2025, arXiv:2408.15925, Section 1, the property
+Source: [C. Shangguan and I. Tamo, *Combinatorial list-decoding of Reed-Solomon codes beyond
+the Johnson radius*][shangguantamo2020listdecoding]; the repository writes a rate this way in
+`InformationTheory.generalizedSingletonBound`, and it is restated here for folded words. -/
+noncomputable def foldedRate {F : Type*} [Fintype F] {n s : ℕ}
+    (C : Finset (Fin n → Fin s → F)) : ℝ :=
+  Real.logb (Fintype.card (Fin s → F) : ℝ) (C.card : ℝ) / (n : ℝ)
+
+/-- **Attaining the relaxed generalized Singleton bound.** A code of `n` blocks of `s` symbols
+over `F` attains the bound for a list size `L` between `1` and `s` when it is list decodable
+with list size `L` from the number of errors the relaxed generalized Singleton radius of its
+own rate allows, `⌊ρ n⌋`.
+
+Source: [Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
+relaxed generalized Singleton bounds* (Theorem 1.3, p. 6)][chenzhang2025relaxed], the property
 their folded Reed-Solomon and multiplicity codes are shown to have; the radius is written here
 as a number of errors, as list decodability is in this repository. -/
-def AttainsRelaxedGeneralizedSingletonBound (C : Finset (Fin n → 𝔸)) (R : ℝ) (s L : ℕ) : Prop :=
-  1 ≤ L ∧ L ≤ s ∧ IsListDecodable C ⌊relaxedGeneralizedSingletonRadius R s L * (n : ℝ)⌋₊ L
+def AttainsRelaxedGeneralizedSingletonBound {F : Type*} [Fintype F] [DecidableEq F] {n s : ℕ}
+    (C : Finset (Fin n → Fin s → F)) (L : ℕ) : Prop :=
+  1 ≤ L ∧ L ≤ s ∧
+    IsListDecodable C ⌊relaxedGeneralizedSingletonRadius (foldedRate C) s L * (n : ℝ)⌋₊ L
 
 /-- **The relaxed radius tends to the generalized Singleton radius.** With the list size fixed,
 the relaxed generalized Singleton radius tends to `(L / (L + 1)) (1 - R)` as the folding
 parameter grows.
 
-Source: Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
-relaxed generalized Singleton bounds*, STOC 2025, arXiv:2408.15925, Section 1, which says the
-bound approaches the generalized Singleton bound as the folding parameter grows; the limit is
-derived here. -/
+Source: [Y. Chen and Z. Zhang, *Explicit folded Reed-Solomon and multiplicity codes achieve
+relaxed generalized Singleton bounds* (Theorem 1.3, p. 6)][chenzhang2025relaxed] for the
+radius; the limit is derived here. -/
 theorem tendsto_relaxedGeneralizedSingletonRadius (R : ℝ) (L : ℕ) :
     Filter.Tendsto (fun s : ℕ => relaxedGeneralizedSingletonRadius R s L) Filter.atTop
       (nhds (((L : ℝ) / (L + 1)) * (1 - R))) := by
@@ -154,4 +188,4 @@ theorem tendsto_relaxedGeneralizedSingletonRadius (R : ℝ) (L : ℕ) :
   simpa [relaxedGeneralizedSingletonRadius] using
     (tendsto_const_nhds.sub hR).const_mul ((L : ℝ) / (L + 1))
 
-end CSLibExt.Coding.RelaxedGeneralizedSingleton
+end Cslib.CodingTheory.RelaxedGeneralizedSingleton
