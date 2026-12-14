@@ -80,12 +80,13 @@ In particular, the total number of critical points is $\mathcal{N}_N:=\mathcal{N
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): spherical gradient, Hessian, and radial derivative
 - [Kac–Rice formula for critical points on spheres](kac-rice-formula-for-critical-points-on-spheres.md): conditional determinant integral for the expected number of critical points
 - [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): normalized GOE and mean spectral density $\rho_N$
+- [Shifted GOE determinant as a mean eigenvalue density](shifted-goe-determinant-mean-density-identity.md): exact expected absolute-determinant identity used to evaluate the conditional Hessian
 
 ## Proof depends on
 
 - [Kac–Rice formula for critical points on spheres](kac-rice-formula-for-critical-points-on-spheres.md): Kac–Rice applied after slicing the sphere by $\gamma=\sigma\cdot\mathbf{u}_N$
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): the shifted spherical Hessian $\nabla^2_{\mathbb S}H_N^h=\nabla^2H_N|_{\mathbb S}-(\partial_rH_N+Nh\gamma)I$
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): reduction of the expected shifted-GOE determinant to $\rho_N$
+- [Shifted GOE determinant as a mean eigenvalue density](shifted-goe-determinant-mean-density-identity.md): reduction of the expected shifted-GOE determinant to $\rho_N$
 
 ## Sources
 

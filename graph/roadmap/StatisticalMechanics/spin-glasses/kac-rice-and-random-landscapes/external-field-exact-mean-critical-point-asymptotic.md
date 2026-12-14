@@ -31,12 +31,12 @@ The two saddles have equal contributions by the symmetry $(x,\gamma)\mapsto(-x,-
 
 - [Exact finite-dimensional Kac–Rice formula with an external field](external-field-finite-dimensional-kac-rice-formula.md): exact finite-$N$ prefactor and two-dimensional integral
 - [Field-regime maximizers of the external-field Kac–Rice exponent](external-field-kac-rice-exponent-maximizers.md): the two supercritical saddles and their common exponent
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): precise GOE density asymptotic outside the semicircle bulk
+- [Mean GOE density outside the semicircle and uniform exponential bounds](mean-goe-density-outside-semicircle-bounds.md): precise GOE density asymptotic outside the semicircle bulk
 
 ## Proof depends on
 
 - [Field-regime maximizers of the external-field Kac–Rice exponent](external-field-kac-rice-exponent-maximizers.md): localization to neighborhoods of $\pm(x_*,\gamma_*)$
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the outside-bulk density prefactor at $\eta_*$
+- [Mean GOE density outside the semicircle and uniform exponential bounds](mean-goe-density-outside-semicircle-bounds.md): the outside-bulk density prefactor at $\eta_*$
 
 ## Sources
 

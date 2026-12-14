@@ -74,11 +74,11 @@ $$
 ## Depends on
 
 - [Exact finite-dimensional Kac–Rice formula with an external field](external-field-finite-dimensional-kac-rice-formula.md): the exponent $G(x,\gamma)$ and the two-dimensional Kac–Rice integral
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the correction $\Phi$ outside the semicircle bulk
+- [Mean GOE density outside the semicircle and uniform exponential bounds](mean-goe-density-outside-semicircle-bounds.md): the correction $\Phi$ and its uniform exponential control
 
 ## Proof depends on
 
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): $\Phi'(\eta)=-\operatorname{sgn}(\eta)\sqrt{\eta^2-2}$ outside $[-\sqrt2,\sqrt2]$
+- [Mean GOE density outside the semicircle and uniform exponential bounds](mean-goe-density-outside-semicircle-bounds.md): $\Phi'(\eta)=-\operatorname{sgn}(\eta)\sqrt{\eta^2-2}$ outside $[-\sqrt2,\sqrt2]$
 - [Exact finite-dimensional Kac–Rice formula with an external field](external-field-finite-dimensional-kac-rice-formula.md): the latitude and radial-derivative variables that produce $F$
 
 ## Sources
