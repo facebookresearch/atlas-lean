@@ -1,43 +1,27 @@
 # Linearized sufficient condition for global incentive compatibility
 
-An agent chooses an action
+Let $m$ and $n$ be nonnegative integers. An agent chooses an action $a = (a_1, \dots, a_m)$ in a convex set $A \subseteq \mathbb R^m$, which determines a real function $f(x \mid a)$ of the signals $x \in \mathbb R^n$, their density in the source's model; signals are observed on a set $X \subseteq \mathbb R^n$. Let $v : \mathbb R \to \mathbb R$ be the agent's utility of money, $c : \mathbb R^m \to \mathbb R$ his cost, convex on $A$, and $w : \mathbb R^n \to \mathbb R$ a wage schedule, and let
 
 $$
-a = (a_1, \dots, a_m) \in A = \prod_{j=1}^m [\underline a_j, \bar a_j],
+EU(a) = \int_X v(w(x))\, f(x \mid a)\, dx - c(a).
 $$
 
-which determines the joint distribution $F(\cdot \mid a)$ of $n \ge 1$ verifiable signals on the box $X = \prod_{i=1}^n [\underline x_i, \bar x_i]$, with strictly positive density $f(x \mid a)$ that is continuously differentiable in $a$. The distribution $F(x \mid a)$ has no mass points, distinct actions induce distributions that differ on a set of positive measure, and $F$ is continuously differentiable in $x$ and $a$ as needed. The agent's utility of money $v$ is strictly increasing, strictly concave and $2n + 1$ times differentiable, and his cost $c$ is differentiable, strictly increasing and convex. Facing a wage schedule $w : X \to \mathbb{R}$, he gets
-
-$$
-EU(a) = \int_X v(w(x))\, f(x \mid a)\, dx - c(a)
-$$
-
-(assumed to exist). For $a^* \in \operatorname{int}(A)$, the contract is *globally incentive compatible* for $a^*$ (G-IC$_{a^*}$) if $EU(a^*) \ge EU(a)$ for all $a \in A$, and *locally incentive compatible* (L-IC$_{a^*}$) if $\int v(w(x))\, f_{a_j}(x \mid a^*)\, dx = c_j(a^*)$ for all $j$, where subscripts denote partial derivatives. Let
+All integrals are Lebesgue integrals over $X$, taken as $0$ when the integrand is not Lebesgue integrable on $X$. Let $a^* \in A$ be an action at which $c$ is differentiable, and write $f_{a_j}(x \mid a^*)$ and $c_j(a^*)$ for the partial derivatives of $f(x \mid \cdot)$ and of $c$ with respect to $a_j$ at $a^*$, read as $0$ where the derivative does not exist. The schedule $w$ is *locally incentive compatible* for $a^*$ (L-IC$_{a^*}$) if for every $j$ the integrand $v(w(x))\, f_{a_j}(x \mid a^*)$ is Lebesgue integrable on $X$ and $\int_X v(w(x))\, f_{a_j}(x \mid a^*)\, dx = c_j(a^*)$, and *globally incentive compatible* for $a^*$ (G-IC$_{a^*}$) if $EU(a) \le EU(a^*)$ for all $a \in A$. Let
 
 $$
 f^L(x \mid a, a^*) = f(x \mid a^*) + \sum_{j=1}^m (a_j - a_j^*)\, f_{a_j}(x \mid a^*)
 $$
 
-be the tangent plane of the density in $a$ at $a^*$ (a signed "density" that integrates to one but need not be nonnegative).
+be the affine expression built from these coordinate derivatives at $a^*$.
 
-**Theorem.** Let $a^* \in \operatorname{int}(A)$ and let $w$ be L-IC$_{a^*}$. If
+**Theorem.** Suppose that the integrand $v(w(x))\, f(x \mid a^*)$ is Lebesgue integrable on $X$ and that $w$ is L-IC$_{a^*}$. If
 
 $$
-\int_X v(w(x))\, f^L(x \mid a, a^*)\, dx \ \ge\ \int_X v(w(x))\, f(x \mid a)\, dx \quad \text{for all } a \in A,
+\int_X v(w(x))\, f(x \mid a)\, dx \ \le\ \int_X v(w(x))\, f^L(x \mid a, a^*)\, dx \quad \text{for all } a \in A,
 $$
 
 then $w$ is G-IC$_{a^*}$.
 
-Under L-IC$_{a^*}$ the linearized expected utility $\int v(w) f^L(\cdot \mid a, a^*) - c^L(a \mid a^*)$, with $c^L$ the tangent plane of $c$, is constant in $a$ and equal to $EU(a^*)$; convexity of $c$ gives $c^L \le c$, so the displayed comparison of two "risky prospects" yields $EU(a^*) \ge EU(a)$. This turns validity of the first-order approach into a stochastic-dominance question: for instance, with one signal and one action, convexity of $F(x \mid a)$ in $a$ makes $F^L$ first-order dominate $F$, so every monotone L-IC contract is G-IC.
-
-## Depends on
-
-None: the statement introduces every object it uses.
-
-## Proof depends on
-
-None: the source proof uses only the model and its own computations.
-
 ## Sources
 
-- R. Kirkegaard, "A unifying approach to incentive compatibility in moral hazard problems", *Theoretical Economics* 12(1) (2017), 25–51, <https://doi.org/10.3982/te2008>: Section 2 (model, G-IC$_{a^*}$, L-IC$_{a^*}$), Section 3.1 (tangent planes, conditions (3)–(6)) and Proposition 1; Section 3.2 for the one-signal illustration. Read in the published version (open access).
+- R. Kirkegaard, "A unifying approach to incentive compatibility in moral hazard problems", *Theoretical Economics* 12(1) (2017), 25–51, <https://doi.org/10.3982/te2008>: Section 2 (model, G-IC$_{a^*}$, L-IC$_{a^*}$), Section 3.1 (tangent planes, conditions (3)–(6)) and Proposition 1; numbering of the published version (open access). The source states the theorem for actions in a box with $a^*$ in its interior, $n \ge 1$ signals in a box, a distribution without mass points, continuously differentiable in the signals and the action, that differs between distinct actions on a set of positive measure, with a strictly positive density, a utility of money that is strictly increasing, strictly concave and $2n + 1$ times differentiable, and a cost that is differentiable, strictly increasing and convex, with $EU(a)$ assumed to exist for every action; the statement above drops these assumptions.
