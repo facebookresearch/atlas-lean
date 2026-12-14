@@ -131,7 +131,7 @@ Source: [Steiner, Stewart and Matějka, *Rational inattention dynamics: inertia 
  decision-making* (§2, definition of δ(t), accepted manuscript p. 8)][steiner2017inattention]. -/
 noncomputable def discountProduct (t : ℕ) : ℝ := ∏ i ∈ Finset.range (t+1), M.discount i
 
-/-- With strictly positive one-period discounts, every finite effective discount is positive.
+/- With strictly positive one-period discounts, every finite effective discount is positive.
 
 Source: derived from [Steiner, Stewart and Matějka, *Rational inattention dynamics: inertia and
  delay in decision-making* (§2, definition of δ(t), p. 8)][steiner2017inattention]. -/

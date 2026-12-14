@@ -79,7 +79,7 @@ noncomputable def logitWeight (v : LogitPayoff A Y Θ) (V : Continuation A Y Θ)
   | none => 0
   | some u => Real.exp (u + M.discount (t+1) * M.expectedContinuation V t w a)
 
-/-- The exponential weight for `u + log q` factors into the default mass and the exponential
+/- The exponential weight for `u + log q` factors into the default mass and the exponential
 of gross payoff plus discounted continuation. The identity also holds at zero default mass.
 
 Source: [Steiner, Stewart and Matějka, *Rational inattention dynamics: inertia and delay in
@@ -96,7 +96,7 @@ lemma biasedLogitWeight (q : DefaultRule A Y) (V : Continuation A Y Θ) (t : ℕ
     simp only [logitWeight, biasedPayoff, ite_eq_right h]
     rw [add_right_comm, Real.exp_add, Real.exp_log hq, mul_comm]
 
-/-- The normalizing sum is strictly positive at every history for biased payoffs: each
+/- The normalizing sum is strictly positive at every history for biased payoffs: each
 PMF has an action of positive mass and finite gross and continuation values.
 
 Source: derived from [Steiner, Stewart and Matějka, *Rational inattention dynamics: inertia
@@ -169,7 +169,7 @@ noncomputable def defaultLogitRule (q : DefaultRule A Y) (V : Continuation A Y �
     rw [← ENNReal.ofReal_sum_of_nonneg (fun a _ => div_nonneg (hf a) hz.le),
       ← Finset.sum_div, div_self hz.ne', ENNReal.ofReal_one])
 
-/-- The probability rule obtained by normalization satisfies the logit equations when the
+/- The probability rule obtained by normalization satisfies the logit equations when the
 continuation satisfies Bellman's equation.
 
 Source: derived from [Steiner, Stewart and Matějka, *Rational inattention dynamics: inertia

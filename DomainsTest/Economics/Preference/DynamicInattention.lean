@@ -188,3 +188,53 @@ private lemma lateNode_reached : zeroDiscountModel.nodeLaw logit 1 lateNode ≠ 
 example : zeroDiscountModel.nodeLaw logit 1 lateNode ≠ 0 ∧
     (logit 1 lateHistory 0).toReal < (logit 1 lateHistory 1).toReal :=
   ⟨lateNode_reached, late_skew lateHistory⟩
+
+-- The unrestricted agreement clause would identify both logit masses with the uniform default.
+example : ¬ zeroDiscountModel.AgreesAtReachedNodes logit fairDefault := by
+  intro h
+  classical
+  let history := zeroDiscountModel.inducedHistory logit 1
+  have onlyLate (w : History (Fin 2) Unit States 1) (hw : w.2 = lateNode) :
+      w = lateHistory := Prod.ext (Subsingleton.elim _ _) hw
+  have hn : zeroDiscountModel.nodeLaw logit 1 lateNode = history lateHistory := by
+    change (history.map Prod.snd) lateNode = history lateHistory
+    rw [PMF.map_apply, tsum_eq_single lateHistory]
+    · simp [lateHistory]
+    · intro w hw
+      have hz : lateNode ≠ w.2 := fun he => hw (onlyLate w he.symm)
+      simp [hz]
+  have hj (a : Fin 2) : ((zeroDiscountModel.actionJoint logit 1).map Prod.snd) (a, lateNode) =
+      history lateHistory * logit 1 lateHistory a := by
+    change ((history.bind fun w => (logit 1 w).map fun b => (w.1, b, w.2)).map Prod.snd)
+      (a, lateNode) = _
+    rw [PMF.map_bind, PMF.bind_apply]
+    simp only [PMF.map_comp]
+    change (∑' w, history w * ((logit 1 w).map fun b => (b, w.2)) (a, lateNode)) = _
+    rw [tsum_eq_single lateHistory]
+    · congr 1
+      rw [PMF.map_apply, tsum_eq_single a]
+      · simp [lateHistory]
+      · intro b hb
+        have hneq : (a, lateNode) ≠ (b, lateHistory.2) := fun he =>
+          hb (congrArg Prod.fst he).symm
+        simp [hneq]
+    · intro w hw
+      have hzero : ((logit 1 w).map fun b => (b, w.2)) (a, lateNode) = 0 := by
+        rw [PMF.map_apply]
+        refine tsum_eq_zero_iff.mpr fun b => ?_
+        have hneq : (a, lateNode) ≠ (b, w.2) := fun he =>
+          hw (onlyLate w (congrArg Prod.snd he).symm)
+        simp [hneq]
+      rw [hzero, mul_zero]
+  have hc (a : Fin 2) : history lateHistory * logit 1 lateHistory a =
+      history lateHistory * fairDefault 1 lateNode a := by
+    simpa only [hj, hn] using h 1 lateNode lateNode_reached a
+  have he : history lateHistory * logit 1 lateHistory 0 =
+      history lateHistory * logit 1 lateHistory 1 := by
+    rw [hc 0, hc 1]
+    rfl
+  have hm : 0 < (history lateHistory).toReal :=
+    ENNReal.toReal_pos (hn ▸ lateNode_reached) (history.apply_ne_top lateHistory)
+  have hreal := congrArg ENNReal.toReal he
+  simp only [ENNReal.toReal_mul] at hreal
+  exact (ne_of_lt (late_skew lateHistory)) (mul_left_cancel₀ hm.ne' hreal)
