@@ -29,6 +29,7 @@ Whether the prefixes, suffixes or infixes of a language exhaust all words, wheth
 - [Suffix-density is undecidable for reversal-bounded counter languages](suffix-density-of-counter-languages.md)
 - [Prefix-density is undecidable for one-counter one-reversal languages](prefix-density-of-ncm-1-1-languages.md)
 - [Density is undecidable for nondeterministic one-counter languages](infix-density-of-one-counter-languages.md)
+- [The pushdown witness language for infix-density](the-pushdown-witness-language.md)
 - [A deterministic pushdown automaton for the infix-density witness](pushdown-witness-for-infix-density.md)
 - [Infixes of the pushdown witness language](infixes-of-the-pushdown-witness.md)
 - [Density is undecidable for deterministic pushdown languages](infix-density-undecidable-for-dpda.md)

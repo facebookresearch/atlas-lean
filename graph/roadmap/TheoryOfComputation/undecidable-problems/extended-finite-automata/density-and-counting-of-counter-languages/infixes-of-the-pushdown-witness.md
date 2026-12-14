@@ -2,7 +2,7 @@
 
 Every word over the alphabet is an infix of the witness language exactly when every computation history of the fixed machine has a wrong step.
 
-**Lemma.** Let $T$ and $L_{na}$ be as in [computation histories of a fixed Turing machine](computation-histories-of-a-fixed-machine.md), and let the letters $\%$, $e$ and $\triangleright$, the alphabet $\Sigma_1$ and the language $L'$ be as in [a deterministic pushdown automaton for the infix-density witness](pushdown-witness-for-infix-density.md). Then $\mathrm{inf}(L') = \Sigma_1^*$, that is, $L'$ is [infix-dense](prefix-suffix-and-infix-dense-languages.md), if and only if $T \subseteq L_{na}$.
+**Lemma.** Let $T$ and $L_{na}$ be as in [computation histories of a fixed Turing machine](computation-histories-of-a-fixed-machine.md), and let the letters $\%$, $e$ and $\triangleright$, the alphabet $\Sigma_1$ and the language $L'$ be as in [the pushdown witness language for infix-density](the-pushdown-witness-language.md). Then $\mathrm{inf}(L') = \Sigma_1^*$, that is, $L'$ is [infix-dense](prefix-suffix-and-infix-dense-languages.md), if and only if $T \subseteq L_{na}$.
 
 Suppose $T \subseteq L_{na}$, and let $w$ be a word over $\Sigma_1$. Cutting off from the left, as long as one exists, the shortest prefix that ends with a word of $T$ writes $w = u_0 y_1 u_1 \cdots y_m u_m$ with every $y_j$ in $T$ and no $u_i$ having an infix in $T$. Each $y_j$ then lies in $L_{na}$, hence in $L_{na}(p_j)$ for some $p_j$, and with $q_j = |u_{j-1}|$ the word $\%^{p_m} e^{q_m} \cdots \%^{p_1} e^{q_1} \triangleright w$ lies in $L'$, so $w$ is an infix of a word of $L'$.
 
@@ -11,7 +11,7 @@ Suppose conversely that $\mathrm{inf}(L') = \Sigma_1^*$, and let $w \in T$. Some
 ## Depends on
 
 - [Computation histories of a fixed Turing machine](computation-histories-of-a-fixed-machine.md)
-- [A deterministic pushdown automaton for the infix-density witness](pushdown-witness-for-infix-density.md)
+- [The pushdown witness language for infix-density](the-pushdown-witness-language.md)
 - [Prefix-dense, suffix-dense and infix-dense languages](prefix-suffix-and-infix-dense-languages.md)
 
 ## Proof depends on
