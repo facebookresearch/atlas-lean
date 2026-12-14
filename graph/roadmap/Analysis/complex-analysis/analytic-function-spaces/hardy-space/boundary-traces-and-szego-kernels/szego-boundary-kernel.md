@@ -16,7 +16,7 @@ For fixed $z$ the boundary kernel in this equality is specified only up to a sur
 ## Proof depends on
 
 - [Interior Poisson evaluation is a bounded functional on the boundary Hardy space](interior-evaluation-of-boundary-data.md): apply boundedness for the fixed interior point.
-- [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md): the trace space is a closed subspace of the Hilbert space of square-integrable boundary functions. Exchange the arguments in the base Riesz convention to obtain the representing vector with the convention linear in the first argument.
+- [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
 
 ## Related topics
 

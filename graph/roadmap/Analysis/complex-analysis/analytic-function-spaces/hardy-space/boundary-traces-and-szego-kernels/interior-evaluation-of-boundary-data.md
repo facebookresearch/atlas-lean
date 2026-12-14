@@ -15,11 +15,11 @@ where $P_U$ is the Poisson kernel of $U$: for every continuous $\varphi$ on $\pa
 
 ## Proof depends on
 
-- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): for fixed interior $z$, pairing against the boundary density is bounded by its $L^2$ norm times $\|f\|_2$. The definition by trace closure then gives the continuous evaluation on the Hardy space.
+- [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Expansion
 
-Attach the fixed-interior-point Poisson density estimate and harmonic reproduction on a bounded smooth domain used on p. 165; a Poisson formula specific to a planar disc does not supply this domain-general input.
+Attach the fixed-interior-point Poisson density estimate, which p. 165 does not state (it asserts without proof that $f\mapsto Pf(z)$ is a continuous linear functional), and harmonic reproduction on a bounded smooth domain, stated on p. 165; a Poisson formula specific to a planar disc does not supply this domain-general input.
 
 ## Related topics
 
