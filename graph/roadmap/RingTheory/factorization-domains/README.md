@@ -7,6 +7,7 @@ Unique factorization domains and monoids, principal ideal domains, Euclidean and
 - [In a principal ideal domain every nonzero prime ideal is maximal](pid-nonzero-prime-ideal-maximal.md)
 - [Criteria for unique factorization](criteria-for-unique-factorization/README.md)
 - [Principal ideal ring and principal ideal domain](principal-ideal-ring.md)
+- [Bézout rings and domains](b-zout-rings-and-domains/README.md)
 - [A Euclidean domain in the classical sense that is not a field has a universal side divisor](euclidean-domain-has-universal-side-divisor.md)
 - [Dedekind–Hasse criterion for principal ideal domains](dedekind-hasse-criterion.md)
 - [A principal ideal domain with no ℕ-valued Euclidean function](principal-ideal-domain-that-is-not-euclidean.md)
