@@ -47,8 +47,8 @@ private lemma totient_blocks (a b : ℕ) (hb : 0 < b) : (a*b).totient ≤ a*b.to
 /-- **Harmonic bound for the totient of a factorial.** For every $t\ge0$, the harmonic number
 $H_t=\sum_{i=1}^{t}1/i$ (with $H_0=0$) and Euler’s totient satisfy $H_t\,\varphi(t!)\le t!$.
 
-Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
-Exercises 6–7, p. 4, on residue classes and the totient; the factorial bound is derived here. -/
+Source: posed as an exercise in N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
+Exercises 6–7, p. 4; the factorial bound and its proof are derived here. -/
 public theorem harmonic_mul_totient_factorial_le (t : ℕ) :
     harmonic t * t.factorial.totient ≤ (t.factorial : ℚ) := by
   let A := t.factorial
@@ -75,8 +75,8 @@ public theorem harmonic_mul_totient_factorial_le (t : ℕ) :
 nonnegative integer $x$, $\pi(x)\le\pi(t!)+x/H_t$, where $\pi(y)$ is the number of primes at
 most $y$ and $H_t=\sum_{i=1}^{t}1/i$ is the $t$-th harmonic number.
 
-Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
-Exercise 6, p. 4, on sieving by residue classes; the quantitative factorial form is derived here. -/
+Source: posed as an exercise in N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
+Exercise 6, p. 4; the quantitative factorial form and its proof are derived here. -/
 public theorem primeCounting_le_factorial_sieve (x t : ℕ) (ht : 0 < t) :
     (x.primeCounting : ℝ) ≤ t.factorial.primeCounting + (x : ℝ) / harmonic t := by
   let A := t.factorial
@@ -107,8 +107,8 @@ public theorem primeCounting_le_factorial_sieve (x t : ℕ) (ht : 0 < t) :
 /-- **Zero density of the primes by a finite sieve.** The ratio of the number of primes at most
 $n$ to $n$ tends to zero as $n$ tends to infinity.
 
-Source: N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
-Exercise 6, p. 4; the factorial-sieve proof of the prime-density consequence is derived here. -/
+Source: posed as an exercise in N. Elkies, [*Elementary approaches I: Variations on a theme of Euclid*](https://people.math.harvard.edu/~elkies/M229.22/elem.pdf),
+Exercise 6, p. 4; the factorial-sieve proof is derived here. -/
 public theorem tendsto_primeCounting_div_elementary :
     Tendsto (fun n : ℕ ↦ (n.primeCounting : ℝ) / n) atTop (𝓝 0) := by
   apply Metric.tendsto_atTop.mpr; intro ε hε

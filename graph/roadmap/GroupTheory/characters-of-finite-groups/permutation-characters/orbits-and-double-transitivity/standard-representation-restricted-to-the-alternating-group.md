@@ -1,6 +1,6 @@
 # Restriction of the standard representation to the alternating group
 
-Let $n\ge 4$. The irreducible complex representation of $S_n$ on its coordinate-sum-zero subspace $U_n\subset\mathbb C^n$ remains irreducible when the action is restricted to $A_n$.
+Let $n\ge 4$, let $S_n$ act on $\mathbb C^n$ by permuting the vectors of the standard basis, and write $\mathbb C^n\cong\mathbb C\oplus V$ as a representation of $S_n$, with $\mathbb C$ trivial and $V$ simple. Then $V$ remains simple when restricted to $A_n$.
 
 ## Depends on
 
@@ -19,5 +19,4 @@ Prerequisite to attach: double transitivity of the natural action of the alterna
 ## Sources
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), author’s text of 23 February 2016, §5.2, Example 5.2.4, p. 78; the actions of the symmetric and alternating groups before Lemma 5.2.2, p. 77.
-- For the coordinate model of the summand: A. Singh, [*Representation Theory of Finite Groups*](https://arxiv.org/pdf/1001.0462v2), revised November 2022, Example 12.10, p. 59.
 - For irreducibility of a representation: [`Representation.IsIrreducible`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RepresentationTheory/Irreducible.lean#L28 "Representation.IsIrreducible"), mathlib4 at the pinned revision.
