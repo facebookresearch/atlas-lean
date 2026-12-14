@@ -12,7 +12,17 @@ $$
 S_0(m, x) := S_\star(m, x) - L\bigl(\theta(m), t(x)\bigr),
 $$
 
-with $\Phi_\star$ the semicircle logarithmic potential, $L$ Maïda's spiked top-eigenvalue rate, $\theta(m) = \sqrt{2p(p-1)}\,\lambda m^{p-2}(1 - m^2)$ and $t(x) = \sqrt{2p/(p-1)}\, x$.
+where
+
+$$
+\Phi_\star(t) := \begin{cases}
+\dfrac{t^2}{4} - \dfrac{1}{2}, & |t| \le 2, \\[8pt]
+\dfrac{t^2}{4} - \dfrac{1}{2} - \dfrac{|t|}{4}\sqrt{t^2 - 4} + \log\Bigl(\sqrt{\dfrac{t^2}{4} - 1} + \dfrac{|t|}{2}\Bigr), & |t| > 2,
+\end{cases}
+$$
+
+the logarithmic potential $\Phi_\star(t) = \int \log|y - t|\, \sigma_{sc}(dy)$ of the semicircle law on $[-2, 2]$ up to the source's additive normalization;
+$L$ is Maïda's spiked top-eigenvalue rate, $\theta(m) = \sqrt{2p(p-1)}\,\lambda m^{p-2}(1 - m^2)$ and $t(x) = \sqrt{2p/(p-1)}\, x$. Both $S_\star$ and $S_0$ take values in $[-\infty, \infty)$: the term $\tfrac{1}{2}\log(1 - m^2)$ is $-\infty$ at $m = \pm 1$, and $L = \infty$ below the bulk edge.
 
 **Theorem (Ben Arous–Mei–Montanari–Nica).** For all Borel sets $M \subset [-1, 1]$ and $E \subset \mathbb{R}$,
 
@@ -25,10 +35,6 @@ $$
 $$
 
 and the same two bounds hold with $\operatorname{Crt}_{N,0}$ in place of $\operatorname{Crt}_{N,\star}$ and $S_0$ in place of $S_\star$.
-
-The rate is the sum of the two contributions the preceding pages compute: $\Lambda(m, x)$ from the latitude-sliced Kac–Rice integral, and $\Phi_\star(t(x))$ from the determinant — less $L(\theta(m), t(x))$ when the count is restricted to local maxima. The gap between the two bounds is the usual one of a large deviation principle, closure against interior; it closes wherever $S_\star$ or $S_0$ is continuous on the set in question.
-
-Exponential tightness in the objective value, so that unbounded $E$ may be reduced to bounded $E$, is part of the proof.
 
 ## Depends on
 
@@ -44,4 +50,4 @@ Exponential tightness in the objective value, so that unbounded $E$ may be reduc
 
 ## Sources
 
-- G. Ben Arous, S. Mei, A. Montanari, and M. Nica, "The Landscape of the Spiked Tensor Model", *Communications on Pure and Applied Mathematics* 72 (2019), 2282–2330, §2, Theorems 1 and 2, [doi:10.1002/cpa.21861](https://doi.org/10.1002/cpa.21861).
+- G. Ben Arous, S. Mei, A. Montanari, and M. Nica, "The Landscape of the Spiked Tensor Model", *Communications on Pure and Applied Mathematics* 72 (2019), 2282–2330, Theorem 2.1 (p. 2287) and Theorem 2.2 (p. 2288), with $S_\star$, $\Phi_\star$, $S_0$ and $L$ as in (2.2)–(2.9), [doi:10.1002/cpa.21861](https://doi.org/10.1002/cpa.21861).
