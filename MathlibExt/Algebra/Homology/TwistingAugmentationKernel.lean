@@ -12,6 +12,7 @@ module
 public import MathlibExt.Algebra.Homology.HomComplexKernelLift
 public import MathlibExt.RingTheory.DifferentialGraded.TwistingCochain
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import MathlibExt.CategoryTheory.Monoidal.KernelMultiplication
 
 /-!
 # Nonunital convolution in an augmentation kernel
@@ -47,6 +48,39 @@ variable [∀ (X Y Z : GradedObject ℤ (ModuleCat R)),
   GradedObject.HasGoodTensor₁₂Tensor X Y Z]
 variable [∀ (X Y Z : GradedObject ℤ (ModuleCat R)),
   GradedObject.HasGoodTensorTensor₂₃ X Y Z]
+/-- The native tensor of integer cochain modules is additive in both variables under the
+original graded tensor hypotheses. This is used locally, with no extra public typeclass. -/
+theorem moduleCochainMonoidalPreadditive :
+    MonoidalPreadditive (CochainComplex (ModuleCat R) ℤ) := by
+  refine { whiskerLeft_zero := ?_, zero_whiskerRight := ?_,
+    whiskerLeft_add := ?_, add_whiskerRight := ?_ }
+  · intro X Y Z
+    have h : (𝟙 X) ⊗ₘ (0 : Y ⟶ Z) = 0 := by
+      apply HomComplex.Cochain.ofHom_injective
+      simp only [← HomComplex.Cochain.tensor_ofHom, HomComplex.Cochain.ofHom_zero,
+        HomComplex.Cochain.tensor_zero_right]
+    simpa only [MonoidalCategory.id_tensorHom] using h
+  · intro X Y Z
+    have h : (0 : Y ⟶ Z) ⊗ₘ (𝟙 X) = 0 := by
+      apply HomComplex.Cochain.ofHom_injective
+      simp only [← HomComplex.Cochain.tensor_ofHom, HomComplex.Cochain.ofHom_zero,
+        HomComplex.Cochain.tensor_zero_left]
+    simpa only [MonoidalCategory.tensorHom_id] using h
+  · intro X Y Z f g
+    have h : (𝟙 X) ⊗ₘ (f + g) = (𝟙 X) ⊗ₘ f + (𝟙 X) ⊗ₘ g := by
+      apply HomComplex.Cochain.ofHom_injective
+      simp only [← HomComplex.Cochain.tensor_ofHom, HomComplex.Cochain.ofHom_add]
+      exact HomComplex.Cochain.tensor_add_right (HomComplex.Cochain.ofHom (𝟙 X))
+        (HomComplex.Cochain.ofHom f) (HomComplex.Cochain.ofHom g)
+    simpa only [MonoidalCategory.id_tensorHom] using h
+  · intro X Y Z f g
+    have h : (f + g) ⊗ₘ (𝟙 X) = f ⊗ₘ (𝟙 X) + g ⊗ₘ (𝟙 X) := by
+      apply HomComplex.Cochain.ofHom_injective
+      simp only [← HomComplex.Cochain.tensor_ofHom, HomComplex.Cochain.ofHom_add]
+      exact HomComplex.Cochain.tensor_add_left (HomComplex.Cochain.ofHom f)
+        (HomComplex.Cochain.ofHom g) (HomComplex.Cochain.ofHom (𝟙 X))
+    simpa only [MonoidalCategory.tensorHom_id] using h
+
 variable [MonObj A] [ComonObj C]
 
 /-- For an actual monoid augmentation ε, lift the product of two kernel inclusions to its
@@ -54,22 +88,17 @@ native kernel. The multiplication is a complex map; it requires no unit in the k
 def augmentationKernelMul
     (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ)) [IsMonHom ε] :
     kernel ε ⊗ kernel ε ⟶ kernel ε :=
-  kernel.lift ε (((kernel.ι ε) ⊗ₘ (kernel.ι ε)) ≫ MonObj.mul (X := A)) (by
-    rw [Category.assoc, IsMonHom.mul_hom, ← Category.assoc,
-      MonoidalCategory.tensorHom_comp_tensorHom]
-    simp only [kernel.condition]
-    change HomologicalComplex.tensorHom
-        (0 : kernel ε ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ)) 0 ≫
-      MonObj.mul (X := 𝟙_ (CochainComplex (ModuleCat R) ℤ)) = 0
-    rw [HomologicalComplex.zero_tensorHom, zero_comp])
+  letI := moduleCochainMonoidalPreadditive (R := R)
+  CategoryTheory.MonoidalCategory.kernelMul ε (IsMonHom.mul_hom ε)
 
 /-- The induced kernel multiplication is computed using the original ambient product. -/
 @[reassoc (attr := simp)]
 theorem augmentationKernelMul_ι
     (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ)) [IsMonHom ε] :
     augmentationKernelMul ε ≫ kernel.ι ε =
-      ((kernel.ι ε) ⊗ₘ (kernel.ι ε)) ≫ MonObj.mul (X := A) :=
-  kernel.lift_ι _ _ _
+      ((kernel.ι ε) ⊗ₘ (kernel.ι ε)) ≫ MonObj.mul (X := A) := by
+  letI := moduleCochainMonoidalPreadditive (R := R)
+  exact CategoryTheory.MonoidalCategory.kernelMul_ι ε (IsMonHom.mul_hom ε)
 
 /-- Convolution of arbitrary integer-degree cochains with values in the augmentation kernel,
 using its induced multiplication and the original coproduct of C. -/

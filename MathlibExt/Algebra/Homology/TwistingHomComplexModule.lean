@@ -163,7 +163,7 @@ category. Use all required graded tensor coproducts, zero-object preservation in
 the two triple-coproduct conditions, and fourfold tensor extensionality. Write Hom^n(C,A) for
 the degree-n cochains and f⋆g=μ_A(f⊗g)Δ_C for convolution. For f,g of degrees m,n and λ∈R,
 (λ•f)⋆g=λ•(f⋆g) in degree m+n. -/
-private theorem conv_smul_left_R {m n : ℤ} (k : R)
+theorem conv_smul_left_R {m n : ℤ} (k : R)
     (f : HomComplex.Cochain C A m) (g : HomComplex.Cochain C A n) :
     conv (k • f) g = k • conv f g := by
   unfold conv
@@ -175,7 +175,7 @@ category. Use all required graded tensor coproducts, zero-object preservation in
 the two triple-coproduct conditions, and fourfold tensor extensionality. Write Hom^n(C,A) for
 the degree-n cochains and f⋆g=μ_A(f⊗g)Δ_C for convolution. For f,g of degrees m,n and λ∈R,
 f⋆(λ•g)=λ•(f⋆g). -/
-private theorem conv_smul_right_R {m n : ℤ} (k : R)
+theorem conv_smul_right_R {m n : ℤ} (k : R)
     (f : HomComplex.Cochain C A m) (g : HomComplex.Cochain C A n) :
     conv f (k • g) = k • conv f g := by
   unfold conv
