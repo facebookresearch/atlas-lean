@@ -31,11 +31,13 @@ the likelihood-defined posterior (`posterior`), the posterior inclusion probabil
 (`posteriorInclusionProbability`), the posterior slab mean conditional on inclusion
 (`posteriorSlabMean`), and Bayesian GReX (`grex`).
 
-It proves `grex_eq_posteriorMean`: conditional on the shared hyperparameters, the SNP effects
-are independent spike-and-slab; the sampling law has the Gaussian product density; the
-posterior is a probability measure; each posterior effect mean factors as the posterior
-inclusion probability (which lies in `[0, 1]`) times the conditional slab mean; and GReX with
-exact posterior weights is the posterior mean of the test-cohort linear predictor.
+It proves `grex_eq_posteriorMean`: under the latent prior `latentPrior` given the
+hyperparameters (`hLatent`), the SNP effects are independent spike-and-slab; for positive
+residual variance, the sampling law has the Gaussian product density; the posterior is a
+probability measure; each posterior effect mean factors as the posterior inclusion probability
+(which lies in `[0, 1]`) times the conditional slab mean; and, when each slab is
+posterior-integrable on its inclusion event (`hMean`), GReX with exact posterior weights is
+the posterior mean of the test-cohort linear predictor.
 
 Source (the model and the GReX sum: Material and Methods, Equations 1–5; the posterior-mean
 identification above is not stated there): J. M. Luningham, J. Chen, S. Tang, et al.,
@@ -160,43 +162,6 @@ private theorem measurable_logLikelihood {Ω : Type*} [MeasurableSpace Ω] {n p 
     (hLP j).prodMk (measurable_const.prodMk measurable_const)
   exact measurable_uncurry_gaussianPDFReal.comp hglue
 
-private theorem prod_pi_mem {p : ℕ} {α β : Fin p → Type*}
-    {mα : ∀ i, MeasurableSpace (α i)} {mβ : ∀ i, MeasurableSpace (β i)}
-    (μ : ∀ i, Measure (α i)) (ν : ∀ i, Measure (β i))
-    [∀ i, SigmaFinite (μ i)] [∀ i, SigmaFinite (ν i)]
-    (t : ∀ i, Set (α i × β i)) (ht : ∀ i, MeasurableSet (t i)) :
-    ((Measure.pi μ).prod (Measure.pi ν))
-        {q : (∀ i, α i) × (∀ i, β i) | ∀ i, (q.1 i, q.2 i) ∈ t i}
-      = ∏ i, (μ i).prod (ν i) (t i) := by
-  have hT : MeasurableSet {q : (∀ i, α i) × (∀ i, β i) | ∀ i, (q.1 i, q.2 i) ∈ t i} := by
-    have hset : {q : (∀ i, α i) × (∀ i, β i) | ∀ i, (q.1 i, q.2 i) ∈ t i}
-        = ⋂ i, (fun q : (∀ i, α i) × (∀ i, β i) => (q.1 i, q.2 i)) ⁻¹' (t i) := by
-      ext q
-      simp
-    rw [hset]
-    exact MeasurableSet.iInter fun i =>
-      (((measurable_pi_apply i).comp measurable_fst).prodMk
-        ((measurable_pi_apply i).comp measurable_snd)) (ht i)
-  rw [Measure.prod_apply hT]
-  have hinner : ∀ a : ∀ i, α i,
-      (Measure.pi ν)
-          (Prod.mk a ⁻¹' {q : (∀ i, α i) × (∀ i, β i) | ∀ i, (q.1 i, q.2 i) ∈ t i})
-        = ∏ i, ν i {b | (a i, b) ∈ t i} := by
-    intro a
-    have hset : Prod.mk a ⁻¹' {q : (∀ i, α i) × (∀ i, β i) | ∀ i, (q.1 i, q.2 i) ∈ t i}
-        = Set.pi Set.univ (fun i => {b : β i | (a i, b) ∈ t i}) := by
-      ext b
-      simp
-    rw [hset, Measure.pi_pi]
-  simp_rw [hinner]
-  have hFub : ∫⁻ a, ∏ i, ν i {b | (a i, b) ∈ t i} ∂(Measure.pi μ)
-      = ∏ i, ∫⁻ a_i, ν i {b | (a_i, b) ∈ t i} ∂(μ i) :=
-    lintegral_fintype_prod_eq_prod (fun i => measurable_measure_prodMk_left (ht i))
-  rw [hFub]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [Measure.prod_apply (ht i)]
-  rfl
-
 private theorem measurable_inclusionMul :
     Measurable (fun q : Bool × ℝ => inclusion q.1 * q.2) := by
   exact (measurable_inclusion.comp measurable_fst).mul measurable_snd
@@ -234,31 +199,33 @@ private theorem map_latentPrior {p : ℕ} (isCis : Fin p → Bool) (σε2 : ℝ�
     (latentPrior isCis σε2 θ).map
         (fun g : (Fin p → Bool) × (Fin p → ℝ) => fun i => effects g.1 g.2 i)
       = Measure.pi (fun i => spikeSlab θ (isCis i) σε2) := by
-  have hprob : ∀ i, IsProbabilityMeasure (spikeSlab θ (isCis i) σε2) := by
-    intro i
-    have h := map_spikeSlabCoord (θ.1 (isCis i)) (θ.2 (isCis i) * σε2)
+  let e := MeasurableEquiv.arrowProdEquivProdArrow Bool ℝ (Fin p)
+  have hMP := MeasureTheory.measurePreserving_arrowProdEquivProdArrow Bool ℝ (Fin p)
+    (fun i => bernoulliMeasure true false (θ.1 (isCis i)))
+    (fun i => gaussianReal 0 (θ.2 (isCis i) * σε2))
+  have hLatent : latentPrior isCis σε2 θ =
+      (Measure.pi fun i => ((bernoulliMeasure true false (θ.1 (isCis i))).prod
+        (gaussianReal 0 (θ.2 (isCis i) * σε2)))).map e := by
+    unfold latentPrior
+    exact hMP.map_eq.symm
+  rw [hLatent, Measure.map_map measurable_effectsMap e.measurable]
+  have hcomp : (fun g : (Fin p → Bool) × (Fin p → ℝ) => fun i => effects g.1 g.2 i) ∘ ⇑e
+      = fun q : Fin p → Bool × ℝ => fun i => inclusion (q i).1 * (q i).2 := by
+    rfl
+  rw [hcomp]
+  have hmeas : ∀ i, AEMeasurable (fun r : Bool × ℝ => inclusion r.1 * r.2)
+      (((bernoulliMeasure true false (θ.1 (isCis i))).prod
+        (gaussianReal 0 (θ.2 (isCis i) * σε2)))) :=
+    fun _ => measurable_inclusionMul.aemeasurable
+  rw [Measure.pi_map_pi hmeas]
+  have h : (fun i => ((bernoulliMeasure true false (θ.1 (isCis i))).prod
+      (gaussianReal 0 (θ.2 (isCis i) * σε2))).map
+        (fun r : Bool × ℝ => inclusion r.1 * r.2))
+      = (fun i => spikeSlab θ (isCis i) σε2) := by
+    funext i
     unfold spikeSlab
-    rw [← h]
-    infer_instance
-  have hF : Measurable (fun g : (Fin p → Bool) × (Fin p → ℝ) => fun i => effects g.1 g.2 i) :=
-    measurable_effectsMap
-  symm
-  refine Measure.pi_eq (fun s hs => ?_)
-  rw [Measure.map_apply hF (MeasurableSet.univ_pi hs)]
-  have hpre : (fun g : (Fin p → Bool) × (Fin p → ℝ) => fun i => effects g.1 g.2 i) ⁻¹'
-        (Set.pi Set.univ s)
-      = {q : (Fin p → Bool) × (Fin p → ℝ) | ∀ i,
-          (q.1 i, q.2 i) ∈ (fun r : Bool × ℝ => inclusion r.1 * r.2) ⁻¹' (s i)} := by
-    ext q
-    simp [effects]
-  rw [hpre]
-  unfold latentPrior
-  rw [prod_pi_mem _ _ _ (fun i => measurable_inclusionMul (hs i))]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  unfold spikeSlab
-  rw [← Measure.map_apply measurable_inclusionMul (hs i)]
-  exact congrArg (fun m => m (s i))
-    (map_spikeSlabCoord (θ.1 (isCis i)) (θ.2 (isCis i) * σε2))
+    exact map_spikeSlabCoord (θ.1 (isCis i)) (θ.2 (isCis i) * σε2)
+  rw [h]
 
 private theorem isProbabilityMeasure_posterior {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] {n p : ℕ}

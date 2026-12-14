@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.BayesianGReX
+import Domains.Biology.StatisticalGenetics.BayesianGReX
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
@@ -16,12 +16,16 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for Bayesian GReX with cis- and trans-eQTL priors
 
-A two-sample, two-SNP instance with one cis and one trans SNP exercises every case of
-`grex_eq_posteriorMean`: centered genotypes and expression, positive noise variance and
-hyperprior parameters, and the cis/trans partition are all verified computationally, and
-the posterior inclusion-probability bounds, the per-SNP posterior-mean factorization, the
-sampling-law density at concrete weights, and the GReX posterior-mean identification with
-exact weights are derived on this instance.
+A two-sample, two-SNP instance with one cis and one trans SNP: centered genotypes and
+expression, positive noise variance and hyperprior parameters, and the cis/trans partition
+are verified computationally. Assuming the model's Beta, inverse-gamma, latent-prior and
+integrability hypotheses, the posterior inclusion-probability bounds, the per-SNP
+posterior-mean factorization, the sampling-law density at concrete weights, and the GReX
+posterior-mean identification with exact weights are derived from `grex_eq_posteriorMean`
+on this instance. In addition, `grex` is evaluated on concrete weights, and
+`posteriorInclusionProbability` and `posteriorSlabMean` are evaluated on explicit Dirac
+measures, including a two-point instance with nontrivial inclusion events, giving concrete
+posterior inclusion probabilities, slab means and GReX values.
 
 Source (the model and the GReX sum: Material and Methods, Equations 1–5; the posterior-mean
 identification above is not stated there): J. M. Luningham, J. Chen, S. Tang, et al.,
@@ -30,7 +34,7 @@ Summary Statistics", American Journal of Human Genetics 107 (2020), 714–726,
 https://doi.org/10.1016/j.ajhg.2020.08.022.
 -/
 
-namespace DomainsTest.Biology.BayesianGReX
+namespace DomainsTest.Biology.StatisticalGenetics.BayesianGReX
 
 open MeasureTheory ProbabilityTheory
 open WantedExt.Biology.BayesianGReXWanted
@@ -196,4 +200,38 @@ private theorem grex_twoSNP_expanded {Ω : Type*} [MeasurableSpace Ω] (P : Meas
   simpa [grex, Xtest, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one,
     hPPHat, hwHat] using h5
 
-end DomainsTest.Biology.BayesianGReX
+private theorem grex_concrete : grex Xtest ![1, 0] ![4, 5] 0 = 8 := by
+  norm_num [grex, Xtest, Fin.sum_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one]
+
+private def gammaUnit : Unit → Fin 2 → Bool := fun _ => ![true, false]
+
+private def betaUnit : Unit → Fin 2 → ℝ := fun _ => ![4, 5]
+
+private theorem pip_dirac_unit_cis :
+    posteriorInclusionProbability (Measure.dirac ()) gammaUnit 0 = 1 := by
+  simp [posteriorInclusionProbability, inclusion, gammaUnit, Matrix.cons_val_zero]
+
+private theorem pip_dirac_unit_trans :
+    posteriorInclusionProbability (Measure.dirac ()) gammaUnit 1 = 0 := by
+  simp [posteriorInclusionProbability, inclusion, gammaUnit, Matrix.cons_val_one]
+
+private theorem slab_dirac_unit_cis :
+    posteriorSlabMean (Measure.dirac ()) gammaUnit betaUnit 0 = 4 := by
+  simp [posteriorSlabMean, betaUnit, gammaUnit, Matrix.cons_val_zero]
+
+private theorem slab_dirac_unit_trans :
+    posteriorSlabMean (Measure.dirac ()) gammaUnit betaUnit 1 = 0 := by
+  simp [posteriorSlabMean, betaUnit, gammaUnit, Matrix.cons_val_one]
+
+private def gammaTwo : Fin 2 → Fin 2 → Bool :=
+  fun ω => ![decide (ω = 0), decide (ω = 1)]
+
+private theorem pip_dirac_two_cis :
+    posteriorInclusionProbability (Measure.dirac 0) gammaTwo 0 = 1 := by
+  simp [posteriorInclusionProbability, inclusion, gammaTwo, Matrix.cons_val_zero]
+
+private theorem pip_dirac_two_trans :
+    posteriorInclusionProbability (Measure.dirac 0) gammaTwo 1 = 0 := by
+  simp [posteriorInclusionProbability, inclusion, gammaTwo, Matrix.cons_val_one]
+
+end DomainsTest.Biology.StatisticalGenetics.BayesianGReX
