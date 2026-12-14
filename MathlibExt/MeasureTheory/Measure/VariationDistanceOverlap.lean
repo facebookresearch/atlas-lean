@@ -32,7 +32,7 @@ Suppose $H$ is measurable, $\mu$ is dominated by $\nu$ on $H$, and $\nu$ is domi
 $\mu$ on its complement. The greatest measure dominated by both $\mu$ and $\nu$ is
 $\mu|_H+\nu|_{H^c}$. Domination here means comparison on every measurable subset.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem IsHahnDecomposition.inf_eq_restrict_add {H : Set X} (h : IsHahnDecomposition μ ν H) :
     μ ⊓ ν = μ.restrict H + ν.restrict Hᶜ := by
   apply le_antisymm
@@ -53,7 +53,7 @@ lower bound in the order of measures. The total variation distance, normalized a
 $d(\mu,\nu)=|\mu-\nu|(X)$ without a factor of one half, satisfies
 $d(\mu,\nu)+2(\mu\wedge\nu)(X)=\mu(X)+\nu(X)$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem tvDist_add_twice_inf_mass (μ ν : Measure X) [IsFiniteMeasure μ] [IsFiniteMeasure ν] :
     tvDist μ ν + 2 * (μ ⊓ ν).real univ = μ.real univ + ν.real univ := by
   obtain ⟨H, h⟩ := exists_isHahnDecomposition μ ν
@@ -67,7 +67,7 @@ For finite positive measures $\mu,\nu$ on one measurable space $X$, the total va
 of their signed difference equals $\mu(X)+\nu(X)$ if and only if $\mu$ and $\nu$ are mutually
 singular. Here the norm is the entire mass of the variation measure, not half that mass.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem mutuallySingular_iff_tvDist_eq_mass_add (μ ν : Measure X) [IsFiniteMeasure μ]
     [IsFiniteMeasure ν] : μ ⟂ₘ ν ↔ tvDist μ ν = μ.real univ + ν.real univ := by
   refine ⟨tvDist_of_mutuallySingular, fun h ↦ ?_⟩
