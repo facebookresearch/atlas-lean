@@ -154,102 +154,40 @@ private lemma sin_two_pi_mul_cast (k : ℕ) : Real.sin (2 * Real.pi * (k : ℝ))
   rw [harg]
   exact h0
 
+/-- Linear change of variables on an interval starting at `0`: for `c ≠ 0` and
+`d ≠ 0`, `∫ t in 0..b, f (c * t / d) = d / c * ∫ u in 0..c * b / d, f u`. -/
+private lemma integral_comp_mul_div (f : ℝ → ℝ) {b c d : ℝ} (hc : c ≠ 0) (hd : d ≠ 0) :
+    ∫ t in (0 : ℝ)..b, f (c * t / d) = d / c * ∫ u in (0 : ℝ)..c * b / d, f u := by
+  rw [intervalIntegral.integral_comp_mul_left (fun x => f (x / d)) hc,
+    intervalIntegral.integral_comp_div f hd, smul_eq_mul, smul_eq_mul, mul_zero, zero_div]
+  ring
+
 private lemma cos_sq_scaled_integral (T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
     (∫ t in (0 : ℝ)..T, Real.cos (2 * Real.pi * (k : ℝ) * t / T) ^ 2) = T / 2 := by
-  have hTne : T ≠ 0 := ne_of_gt hT
-  have hkpos : 0 < k := by omega
-  have hkRpos : 0 < (k : ℝ) := by exact_mod_cast hkpos
-  have hkRne : (k : ℝ) ≠ 0 := ne_of_gt hkRpos
-  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  have hcpos : 0 < 2 * Real.pi * (k : ℝ) / T := by positivity
-  have hcne : (2 * Real.pi * (k : ℝ) / T) ≠ 0 := ne_of_gt hcpos
-  have hrewrite : (∫ t in (0 : ℝ)..T, Real.cos (2 * Real.pi * (k : ℝ) * t / T) ^ 2)
-      = ∫ t in (0 : ℝ)..T, (fun u : ℝ => Real.cos u ^ 2) ((2 * Real.pi * (k : ℝ) / T) * t) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    have harg : (2 : ℝ) * Real.pi * (k : ℝ) * x / T = (2 * Real.pi * (k : ℝ) / T) * x := by
-      ring
-    change Real.cos (2 * Real.pi * (k : ℝ) * x / T) ^ 2
-      = (fun u : ℝ => Real.cos u ^ 2) ((2 * Real.pi * (k : ℝ) / T) * x)
-    rw [harg]
-  rw [hrewrite]
-  have hcomp := intervalIntegral.integral_comp_mul_left (a := (0 : ℝ)) (b := T)
-    (fun u : ℝ => Real.cos u ^ 2) hcne
-  rw [hcomp]
-  simp only [smul_eq_mul]
-  have hc0 : (2 * Real.pi * (k : ℝ) / T) * 0 = 0 := by ring
-  have hcT : (2 * Real.pi * (k : ℝ) / T) * T = 2 * Real.pi * (k : ℝ) := by
-    field_simp
-  rw [hc0, hcT]
-  rw [integral_cos_sq]
-  have hsin : Real.sin (2 * Real.pi * (k : ℝ)) = 0 := sin_two_pi_mul_cast k
-  simp [hsin]
+  have hkRpos : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hcne : 2 * Real.pi * (k : ℝ) ≠ 0 := by positivity
+  rw [integral_comp_mul_div (fun u => Real.cos u ^ 2) hcne hT.ne',
+    mul_div_cancel_right₀ _ hT.ne', integral_cos_sq]
+  simp [sin_two_pi_mul_cast k]
   field_simp
 
 private lemma sin_sq_scaled_integral (T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
     (∫ t in (0 : ℝ)..T, Real.sin (2 * Real.pi * (k : ℝ) * t / T) ^ 2) = T / 2 := by
-  have hTne : T ≠ 0 := ne_of_gt hT
-  have hkpos : 0 < k := by omega
-  have hkRpos : 0 < (k : ℝ) := by exact_mod_cast hkpos
-  have hkRne : (k : ℝ) ≠ 0 := ne_of_gt hkRpos
-  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  have hcpos : 0 < 2 * Real.pi * (k : ℝ) / T := by positivity
-  have hcne : (2 * Real.pi * (k : ℝ) / T) ≠ 0 := ne_of_gt hcpos
-  have hrewrite : (∫ t in (0 : ℝ)..T, Real.sin (2 * Real.pi * (k : ℝ) * t / T) ^ 2)
-      = ∫ t in (0 : ℝ)..T, (fun u : ℝ => Real.sin u ^ 2) ((2 * Real.pi * (k : ℝ) / T) * t) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    have harg : (2 : ℝ) * Real.pi * (k : ℝ) * x / T = (2 * Real.pi * (k : ℝ) / T) * x := by
-      ring
-    change Real.sin (2 * Real.pi * (k : ℝ) * x / T) ^ 2
-      = (fun u : ℝ => Real.sin u ^ 2) ((2 * Real.pi * (k : ℝ) / T) * x)
-    rw [harg]
-  rw [hrewrite]
-  have hcomp := intervalIntegral.integral_comp_mul_left (a := (0 : ℝ)) (b := T)
-    (fun u : ℝ => Real.sin u ^ 2) hcne
-  rw [hcomp]
-  simp only [smul_eq_mul]
-  have hc0 : (2 * Real.pi * (k : ℝ) / T) * 0 = 0 := by ring
-  have hcT : (2 * Real.pi * (k : ℝ) / T) * T = 2 * Real.pi * (k : ℝ) := by
-    field_simp
-  rw [hc0, hcT]
-  rw [integral_sin_sq]
-  have hsin : Real.sin (2 * Real.pi * (k : ℝ)) = 0 := sin_two_pi_mul_cast k
-  simp [hsin]
+  have hkRpos : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hcne : 2 * Real.pi * (k : ℝ) ≠ 0 := by positivity
+  rw [integral_comp_mul_div (fun u => Real.sin u ^ 2) hcne hT.ne',
+    mul_div_cancel_right₀ _ hT.ne', integral_sin_sq]
+  simp [sin_two_pi_mul_cast k]
   field_simp
 
 private lemma sin_cos_scaled_integral (T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
     (∫ t in (0 : ℝ)..T, Real.sin (2 * Real.pi * (k : ℝ) * t / T)
       * Real.cos (2 * Real.pi * (k : ℝ) * t / T)) = 0 := by
-  have hTne : T ≠ 0 := ne_of_gt hT
-  have hkpos : 0 < k := by omega
-  have hkRpos : 0 < (k : ℝ) := by exact_mod_cast hkpos
-  have hcpos : 0 < 2 * Real.pi * (k : ℝ) / T := by positivity
-  have hcne : (2 * Real.pi * (k : ℝ) / T) ≠ 0 := ne_of_gt hcpos
-  have hrewrite : (∫ t in (0 : ℝ)..T, Real.sin (2 * Real.pi * (k : ℝ) * t / T)
-        * Real.cos (2 * Real.pi * (k : ℝ) * t / T))
-      = ∫ t in (0 : ℝ)..T, (fun u : ℝ => Real.sin u * Real.cos u)
-          ((2 * Real.pi * (k : ℝ) / T) * t) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    have harg : (2 : ℝ) * Real.pi * (k : ℝ) * x / T = (2 * Real.pi * (k : ℝ) / T) * x := by
-      ring
-    change Real.sin (2 * Real.pi * (k : ℝ) * x / T)
-            * Real.cos (2 * Real.pi * (k : ℝ) * x / T)
-      = (fun u : ℝ => Real.sin u * Real.cos u) ((2 * Real.pi * (k : ℝ) / T) * x)
-    rw [harg]
-  rw [hrewrite]
-  have hcomp := intervalIntegral.integral_comp_mul_left (a := (0 : ℝ)) (b := T)
-    (fun u : ℝ => Real.sin u * Real.cos u) hcne
-  rw [hcomp]
-  simp only [smul_eq_mul]
-  have hc0 : (2 * Real.pi * (k : ℝ) / T) * 0 = 0 := by ring
-  have hcT : (2 * Real.pi * (k : ℝ) / T) * T = 2 * Real.pi * (k : ℝ) := by
-    field_simp
-  rw [hc0, hcT]
-  rw [integral_sin_mul_cos₁]
-  have hsin : Real.sin (2 * Real.pi * (k : ℝ)) = 0 := sin_two_pi_mul_cast k
-  simp [hsin]
+  have hkRpos : 0 < (k : ℝ) := Nat.cast_pos.mpr hk
+  have hcne : 2 * Real.pi * (k : ℝ) ≠ 0 := by positivity
+  rw [integral_comp_mul_div (fun u => Real.sin u * Real.cos u) hcne hT.ne',
+    mul_div_cancel_right₀ _ hT.ne', integral_sin_mul_cos₁]
+  simp [sin_two_pi_mul_cast k]
 
 /-- The in-phase waveform has unit energy on `[0, T]`. -/
 theorem inPhaseWaveform_norm (T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
@@ -330,10 +268,10 @@ theorem inPhaseWaveform_quadratureWaveform_orthogonal (T : ℝ) (k : ℕ)
 
 /-! ## C. Energy and coefficient recovery -/
 
-/-- The energy of `a * u + b * v` on `[0, T]` is `a^2 + b^2`. -/
-theorem iqWaveform_energy (a b T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
-    (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * iqWaveform a b T k t)
-      = a ^ 2 + b ^ 2 := by
+/-- For `0 < T` and `1 ≤ k`, the inner product on `[0, T]` of `a * u + b * v`
+and `c * u + d * v` is `a * c + b * d`. -/
+private lemma iqWaveform_inner (a b c d T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
+    (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * iqWaveform c d T k t) = a * c + b * d := by
   have hU : Continuous (fun t : ℝ => inPhaseWaveform T k t) := by
     unfold inPhaseWaveform
     fun_prop
@@ -343,51 +281,35 @@ theorem iqWaveform_energy (a b T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
   have hUU : IntervalIntegrable (fun t : ℝ => inPhaseWaveform T k t * inPhaseWaveform T k t)
       MeasureTheory.volume 0 T :=
     (hU.mul hU).intervalIntegrable 0 T
-  have hVV : IntervalIntegrable (fun t : ℝ => quadratureWaveform T k t * quadratureWaveform T k t)
-      MeasureTheory.volume 0 T :=
-    (hV.mul hV).intervalIntegrable 0 T
   have hUV : IntervalIntegrable (fun t : ℝ => inPhaseWaveform T k t * quadratureWaveform T k t)
       MeasureTheory.volume 0 T :=
     (hU.mul hV).intervalIntegrable 0 T
-  have hVU : IntervalIntegrable (fun t : ℝ => quadratureWaveform T k t * inPhaseWaveform T k t)
+  have hVV : IntervalIntegrable (fun t : ℝ => quadratureWaveform T k t * quadratureWaveform T k t)
       MeasureTheory.volume 0 T :=
-    (hV.mul hU).intervalIntegrable 0 T
-  have h1 := hUU.const_mul (a * a)
-  have h2 := hUV.const_mul (a * b)
-  have h3 := hVU.const_mul (b * a)
-  have h4 := hVV.const_mul (b * b)
-  have h12 := h1.add h2
-  have h123 := h12.add h3
-  have h1234 := h123.add h4
-  have hrewrite : (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * iqWaveform a b T k t)
-      = ∫ t in (0 : ℝ)..T, ((a * a) * (inPhaseWaveform T k t * inPhaseWaveform T k t)
-          + (a * b) * (inPhaseWaveform T k t * quadratureWaveform T k t)
-          + (b * a) * (quadratureWaveform T k t * inPhaseWaveform T k t)
-          + (b * b) * (quadratureWaveform T k t * quadratureWaveform T k t)) := by
+    (hV.mul hV).intervalIntegrable 0 T
+  have h1 := hUU.const_mul (a * c)
+  have h2 := hUV.const_mul (a * d + b * c)
+  have h3 := hVV.const_mul (b * d)
+  have hrewrite : (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * iqWaveform c d T k t)
+      = ∫ t in (0 : ℝ)..T, ((a * c) * (inPhaseWaveform T k t * inPhaseWaveform T k t)
+          + (a * d + b * c) * (inPhaseWaveform T k t * quadratureWaveform T k t)
+          + (b * d) * (quadratureWaveform T k t * quadratureWaveform T k t)) := by
     apply intervalIntegral.integral_congr
     intro x _
-    change iqWaveform a b T k x * iqWaveform a b T k x = _
+    change iqWaveform a b T k x * iqWaveform c d T k x = _
     unfold iqWaveform
     ring
-  rw [hrewrite]
-  have hsplit1 := intervalIntegral.integral_add h123 h4
-  have hsplit2 := intervalIntegral.integral_add h12 h3
-  have hsplit3 := intervalIntegral.integral_add h1 h2
-  simp only [intervalIntegral.integral_const_mul] at hsplit1 hsplit2 hsplit3 ⊢
-  rw [hsplit1, hsplit2, hsplit3]
-  have hNormU := inPhaseWaveform_norm T k hT hk
-  have hNormV := quadratureWaveform_norm T k hT hk
-  have hOrth := inPhaseWaveform_quadratureWaveform_orthogonal T k hT hk
-  have hVU0 : (∫ t in (0 : ℝ)..T, quadratureWaveform T k t * inPhaseWaveform T k t) = 0 := by
-    have hcongr : (∫ t in (0 : ℝ)..T, quadratureWaveform T k t * inPhaseWaveform T k t)
-        = (∫ t in (0 : ℝ)..T, inPhaseWaveform T k t * quadratureWaveform T k t) := by
-      apply intervalIntegral.integral_congr
-      intro x _
-      change quadratureWaveform T k x * inPhaseWaveform T k x
-        = inPhaseWaveform T k x * quadratureWaveform T k x
-      exact mul_comm _ _
-    rw [hcongr, hOrth]
-  rw [hNormU, hNormV, hOrth, hVU0]
+  rw [hrewrite, intervalIntegral.integral_add (h1.add h2) h3, intervalIntegral.integral_add h1 h2]
+  simp only [intervalIntegral.integral_const_mul]
+  rw [inPhaseWaveform_norm T k hT hk, quadratureWaveform_norm T k hT hk,
+    inPhaseWaveform_quadratureWaveform_orthogonal T k hT hk]
+  ring
+
+/-- The energy of `a * u + b * v` on `[0, T]` is `a^2 + b^2`. -/
+theorem iqWaveform_energy (a b T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
+    (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * iqWaveform a b T k t)
+      = a ^ 2 + b ^ 2 := by
+  rw [iqWaveform_inner a b a b T k hT hk]
   ring
 
 /-- Projecting `a * u + b * v` against the in-phase waveform recovers
@@ -395,44 +317,11 @@ theorem iqWaveform_energy (a b T : ℝ) (k : ℕ) (hT : 0 < T) (hk : 1 ≤ k) :
 theorem iqWaveform_projection_inPhase (a b T : ℝ) (k : ℕ) (hT : 0 < T)
     (hk : 1 ≤ k) :
     (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * inPhaseWaveform T k t) = a := by
-  have hU : Continuous (fun t : ℝ => inPhaseWaveform T k t) := by
-    unfold inPhaseWaveform
-    fun_prop
-  have hV : Continuous (fun t : ℝ => quadratureWaveform T k t) := by
-    unfold quadratureWaveform
-    fun_prop
-  have hUU : IntervalIntegrable (fun t : ℝ => inPhaseWaveform T k t * inPhaseWaveform T k t)
-      MeasureTheory.volume 0 T :=
-    (hU.mul hU).intervalIntegrable 0 T
-  have hVU : IntervalIntegrable (fun t : ℝ => quadratureWaveform T k t * inPhaseWaveform T k t)
-      MeasureTheory.volume 0 T :=
-    (hV.mul hU).intervalIntegrable 0 T
-  have h1 := hUU.const_mul a
-  have h2 := hVU.const_mul b
-  have hrewrite : (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * inPhaseWaveform T k t)
-      = ∫ t in (0 : ℝ)..T, (a * (inPhaseWaveform T k t * inPhaseWaveform T k t)
-          + b * (quadratureWaveform T k t * inPhaseWaveform T k t)) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    change iqWaveform a b T k x * inPhaseWaveform T k x = _
+  have hU : inPhaseWaveform T k = iqWaveform 1 0 T k := by
+    funext t
     unfold iqWaveform
     ring
-  rw [hrewrite]
-  have hsplit := intervalIntegral.integral_add h1 h2
-  simp only [intervalIntegral.integral_const_mul] at hsplit ⊢
-  rw [hsplit]
-  have hNormU := inPhaseWaveform_norm T k hT hk
-  have hOrth := inPhaseWaveform_quadratureWaveform_orthogonal T k hT hk
-  have hVU0 : (∫ t in (0 : ℝ)..T, quadratureWaveform T k t * inPhaseWaveform T k t) = 0 := by
-    have hcongr : (∫ t in (0 : ℝ)..T, quadratureWaveform T k t * inPhaseWaveform T k t)
-        = (∫ t in (0 : ℝ)..T, inPhaseWaveform T k t * quadratureWaveform T k t) := by
-      apply intervalIntegral.integral_congr
-      intro x _
-      change quadratureWaveform T k x * inPhaseWaveform T k x
-        = inPhaseWaveform T k x * quadratureWaveform T k x
-      exact mul_comm _ _
-    rw [hcongr, hOrth]
-  rw [hNormU, hVU0]
+  rw [hU, iqWaveform_inner a b 1 0 T k hT hk]
   ring
 
 /-- Projecting `a * u + b * v` against the quadrature waveform
@@ -440,35 +329,11 @@ recovers `b`. -/
 theorem iqWaveform_projection_quadrature (a b T : ℝ) (k : ℕ) (hT : 0 < T)
     (hk : 1 ≤ k) :
     (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * quadratureWaveform T k t) = b := by
-  have hU : Continuous (fun t : ℝ => inPhaseWaveform T k t) := by
-    unfold inPhaseWaveform
-    fun_prop
-  have hV : Continuous (fun t : ℝ => quadratureWaveform T k t) := by
-    unfold quadratureWaveform
-    fun_prop
-  have hUV : IntervalIntegrable (fun t : ℝ => inPhaseWaveform T k t * quadratureWaveform T k t)
-      MeasureTheory.volume 0 T :=
-    (hU.mul hV).intervalIntegrable 0 T
-  have hVV : IntervalIntegrable (fun t : ℝ => quadratureWaveform T k t * quadratureWaveform T k t)
-      MeasureTheory.volume 0 T :=
-    (hV.mul hV).intervalIntegrable 0 T
-  have h1 := hUV.const_mul a
-  have h2 := hVV.const_mul b
-  have hrewrite : (∫ t in (0 : ℝ)..T, iqWaveform a b T k t * quadratureWaveform T k t)
-      = ∫ t in (0 : ℝ)..T, (a * (inPhaseWaveform T k t * quadratureWaveform T k t)
-          + b * (quadratureWaveform T k t * quadratureWaveform T k t)) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    change iqWaveform a b T k x * quadratureWaveform T k x = _
+  have hV : quadratureWaveform T k = iqWaveform 0 1 T k := by
+    funext t
     unfold iqWaveform
     ring
-  rw [hrewrite]
-  have hsplit := intervalIntegral.integral_add h1 h2
-  simp only [intervalIntegral.integral_const_mul] at hsplit ⊢
-  rw [hsplit]
-  have hNormV := quadratureWaveform_norm T k hT hk
-  have hOrth := inPhaseWaveform_quadratureWaveform_orthogonal T k hT hk
-  rw [hOrth, hNormV]
+  rw [hV, iqWaveform_inner a b 0 1 T k hT hk]
   ring
 
 /-- Headline correctness: the two waveforms are orthonormal on
@@ -513,34 +378,9 @@ integer-carrier hypothesis cannot be dropped. -/
 lemma quarterCycleCarrier_crossIntegral_ne_zero :
     (∫ t in (0 : ℝ)..1, Real.cos (Real.pi * t / 2) * Real.sin (Real.pi * t / 2))
       ≠ 0 := by
-  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
-  have hcpos : 0 < Real.pi / 2 := by positivity
-  have hcne : (Real.pi / 2 : ℝ) ≠ 0 := ne_of_gt hcpos
-  have hrewrite1 : (∫ t in (0 : ℝ)..1, Real.cos (Real.pi * t / 2) * Real.sin (Real.pi * t / 2))
-      = (∫ t in (0 : ℝ)..1, Real.sin (Real.pi * t / 2) * Real.cos (Real.pi * t / 2)) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    change Real.cos (Real.pi * x / 2) * Real.sin (Real.pi * x / 2)
-      = Real.sin (Real.pi * x / 2) * Real.cos (Real.pi * x / 2)
-    exact mul_comm _ _
-  have hrewrite2 : (∫ t in (0 : ℝ)..1, Real.sin (Real.pi * t / 2) * Real.cos (Real.pi * t / 2))
-      = ∫ t in (0 : ℝ)..1, (fun u : ℝ => Real.sin u * Real.cos u) ((Real.pi / 2) * t) := by
-    apply intervalIntegral.integral_congr
-    intro x _
-    have harg : Real.pi * x / 2 = (Real.pi / 2) * x := by ring
-    change Real.sin (Real.pi * x / 2) * Real.cos (Real.pi * x / 2)
-      = (fun u : ℝ => Real.sin u * Real.cos u) ((Real.pi / 2) * x)
-    rw [harg]
-  rw [hrewrite1, hrewrite2]
-  have hcomp := intervalIntegral.integral_comp_mul_left (a := (0 : ℝ)) (b := 1)
-    (fun u : ℝ => Real.sin u * Real.cos u) hcne
-  rw [hcomp]
-  simp only [smul_eq_mul]
-  have hc0 : (Real.pi / 2 : ℝ) * 0 = 0 := by ring
-  have hc1 : (Real.pi / 2 : ℝ) * 1 = Real.pi / 2 := by ring
-  rw [hc0, hc1]
-  rw [integral_sin_mul_cos₁]
-  have hsin2 : Real.sin (Real.pi / 2) = 1 := Real.sin_pi_div_two
-  simp [hsin2, hpi]
+  simp_rw [mul_comm (Real.cos _)]
+  rw [integral_comp_mul_div (fun u => Real.sin u * Real.cos u) Real.pi_ne_zero two_ne_zero,
+    mul_one, integral_sin_mul_cos₁, Real.sin_pi_div_two]
+  simp [Real.pi_ne_zero]
 
 end PhyslibExt.Communications.FiniteIQSignalSpace
