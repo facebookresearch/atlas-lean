@@ -22,14 +22,10 @@ open Filter Topology Set Metric Real
 namespace SampledLimitDetectionTest
 
 -- Jiří Lebl, Basic Analysis I, v6.3, §2.1, Exercise 2.1.23, p. 60, https://www.jirka.org/ra/.
--- The subsequence bounds every term from above by L, and ultimately crosses any lower threshold.
+-- Apply the monotone subsequence criterion to the cofinal sequence of sample indices.
 example (x : ℕ → ℝ) (hx : Monotone x) (f : ℕ → ℕ) (hf : StrictMono f) {L : ℝ}
     (hs : Tendsto (x ∘ f) atTop (𝓝 L)) : Tendsto x atTop (𝓝 L) := by
-  apply tendsto_order.mpr; constructor
-  · intro a ha; obtain ⟨k,hk⟩ := (hs.eventually_const_lt ha).exists
-    exact (eventually_ge_atTop (f k)).mono (fun n hn ↦ hk.trans_le (hx hn))
-  · intro b hb; apply Eventually.of_forall; intro n
-    exact ((hx (hf.id_le n)).trans ((hx.comp hf.monotone).ge_of_tendsto hs n)).trans_lt hb
+  exact (tendsto_iff_tendsto_subseq_of_monotone hx hf.tendsto_atTop).mpr hs
 
 private def ticks (n : ℕ) : ℝ := n
 private def everyFour (k : ℕ) := 4*k
