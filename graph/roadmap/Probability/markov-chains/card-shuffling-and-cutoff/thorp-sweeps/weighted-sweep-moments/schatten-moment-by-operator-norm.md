@@ -11,12 +11,14 @@ In dimension zero the sum and the right-hand side are zero. No factor of $1/D$ i
 ## Depends on
 
 - [Singular values of a linear map](../../../../../LinearAlgebra/matrix-decompositions/singular-values/singular-values.md)
+- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
-Also uses the operator norm and real powers of nonnegative numbers.
+Also uses the operator norm.
 
 ## Proof depends on
 
 - [The spectral norm is the largest singular value](../../../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md), an alternative way to obtain the pointwise bound when $D>0$.
+- [Monotonicity of real powers in the base](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow.md), for the monotonicity step.
 
 The pinned proof bounds each singular value directly using a unit eigenvector of $A^*A$. The comparison then uses nonnegativity of the singular values and monotonicity of the positive real power on nonnegative numbers.
 

@@ -15,11 +15,13 @@ The exponent is chosen before the shape, and the singular values $s_i$ are count
 - [Physical Thorp pair steps and Specht Fourier averages](../physical-thorp-step-and-specht-averages.md)
 - [Tabloid Specht modules and all-copy subgroups on occupied boards](../occupied-board-specht-model.md)
 - [Singular values of a linear map](../../../../../LinearAlgebra/matrix-decompositions/singular-values/singular-values.md)
+- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
 
 - [Uniform dimension decay of the physical Thorp sweep](physical-thorp-sweep-dimension-decay.md)
 - [Schatten moment bound by the operator norm](schatten-moment-by-operator-norm.md)
+- [Monotonicity of real powers in the base](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-le-rpow.md), for the monotonicity step of the pinned proof.
 
 ## Sources
 

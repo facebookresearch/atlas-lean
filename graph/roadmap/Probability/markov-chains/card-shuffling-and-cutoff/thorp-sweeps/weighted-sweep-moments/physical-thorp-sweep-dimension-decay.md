@@ -12,6 +12,7 @@ Here $D_\mu$ is the dimension of that space, and a sweep is the composition of $
 
 - [Physical Thorp pair steps and Specht Fourier averages](../physical-thorp-step-and-specht-averages.md)
 - [Tabloid Specht modules and all-copy subgroups on occupied boards](../occupied-board-specht-model.md)
+- [Real power of a real number](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md)
 
 ## Proof depends on
 
