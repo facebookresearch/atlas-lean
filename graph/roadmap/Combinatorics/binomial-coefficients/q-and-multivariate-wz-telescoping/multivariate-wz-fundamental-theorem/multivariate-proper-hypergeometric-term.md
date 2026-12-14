@@ -22,7 +22,7 @@ the first of which governs the recurrence bound of the multivariate Sister Celin
 
 ## Depends on
 
-- [Proper hypergeometric term](../../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md)
+Factorials of integer-linear forms in the parameter and the summation indices, over a field of characteristic $0$. The one-variable [proper hypergeometric term](../../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md) is the case $d = 1$, linked above for comparison; this definition does not use it.
 
 ## Proof depends on
 

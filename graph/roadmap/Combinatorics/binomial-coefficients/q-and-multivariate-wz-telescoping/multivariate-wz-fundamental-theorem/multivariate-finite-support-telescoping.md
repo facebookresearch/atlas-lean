@@ -27,11 +27,10 @@ For $d = 1$ and $L(n, S_n) = S_n - 1$ this is the [finite-support Wilf–Zeilber
 ## Depends on
 
 - [Creative telescoping pair (Z-pair)](../../wilf-zeilberger-creative-telescoping/creative-telescoping-pair.md)
-- [Finite-support Wilf–Zeilberger telescoping theorem](../../wilf-zeilberger-creative-telescoping/wz-compact-support-telescoping-theorem.md)
 
 ## Proof depends on
 
-- [Finite-support Wilf–Zeilberger telescoping theorem](../../wilf-zeilberger-creative-telescoping/wz-compact-support-telescoping-theorem.md)
+The vanishing of a telescoping sum with finitely many nonzero terms, index by index.
 
 ## Expansion
 
