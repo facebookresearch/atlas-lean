@@ -182628,6 +182628,7 @@
 "Polynomial.pseudoJacobiDiscrFormula": "c0efd08f3a604258",
 "Polynomial.pseudoJacobiWeight": "855fefa17ed1a5cd",
 "Polynomial.pseudoJacobiWeightSum": "1106a41321638c1a",
+"Polynomial.qDegree_modByMonic_le": "006d39d3f2e76246",
 "Polynomial.rational_fiber_card_add_order_infty": "346942a997f1bde0",
 "Polynomial.resultant_eq_leadingCoeff_pow_mul_resultant_of_eq_mul_add": "dbd91aae3e39a34f",
 "Polynomial.resultant_mul_left_of_natDegree_le": "b39a27c58871a48f",
