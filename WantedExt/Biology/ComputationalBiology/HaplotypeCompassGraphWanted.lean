@@ -41,7 +41,9 @@ Encoding: an instance is decoded from a bitstring with the canonical
 `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings and malformed instances are
 no-instances. Following `WantedExt/README.md`, each problem has two proof obligations: membership
 in `Cslib.Complexity.NP` and a polynomial-time many-one reduction from SAT
-(`Cslib.CookLevin.satDec`).
+(`Cslib.CookLevin.satDec`). The definitions of MWVR are in
+`Domains.Biology.ComputationalBiology.HaplotypeCompassGraphDecision`, and its membership in NP
+is proved in `Domains.Biology.ComputationalBiology.HaplotypeCompassGraphMemNP`.
 -/
 
 @[expose] public section

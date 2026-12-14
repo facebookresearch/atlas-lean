@@ -23,10 +23,10 @@ PMCID PMC3694639, Section 3.1: membership of MWVR in NP.
 The certificate is the set of removed SNPs and a phasing, written as one alternating bit string,
 the slack between their weight and the bound, and padding. The verifier reads the instance and
 the certificate, checks the lengths and the weight bound, reads the rows into entry classes one
-entry per step, builds the table of pair cells from the first row of the certificate's phasing,
-updates it with every row, and checks that every cell is acceptable. The two machines move a
-constant number of list elements per step, so `IsPolyTime.iterate` runs them in polynomial
-time; the padding pays for the steps of the second machine.
+entry per step, starts a table with one cell for each pair of columns from the removed-SNP bits
+and the phasing, updates every cell with every row, and checks that every cell is acceptable. The
+two machines move a constant number of list elements per step, so `IsPolyTime.iterate` runs them
+in polynomial time; the padding pays for the steps of the second machine.
 -/
 
 @[expose] public section
