@@ -192,7 +192,9 @@ end FiniteStoppingTime
 
 /-- `𝒫` is **stable under `F`-pasting**: for all `P ∈ 𝒫`, every finitely-valued stopping time
 `τ`, every `Λ ∈ F_τ` and all `P₁, P₂ ∈ 𝒫(F_τ, P)`, every measure `P̄` with
-`P̄(A) = E_P[P₁(A | F_τ) 1_Λ + P₂(A | F_τ) 1_{Λᶜ}]` for all events `A` belongs to `𝒫`.
+`P̄(A) = E_P[P₁(A | F_τ) 1_Λ + P₂(A | F_τ) 1_{Λᶜ}]` for all events `A` belongs to `𝒫`. The events
+are those of the ambient σ-algebra: on the canonical space the Borel σ-algebra, which is the
+source's `ℱ°_T`.
 
 Source: [M. Nutz and H. M. Soner, *Superhedging and dynamic risk measures under volatility
 uncertainty* (§3, Definition 3.2, (3.2))][nutz2012superhedging]. -/
@@ -210,9 +212,11 @@ of a class in `𝓗`) and all finitely-valued stopping times `σ ≤ τ`,
 `ess sup^P_{P' ∈ 𝒫(F_σ, P)} E_{P'}[ess sup^{P'}_{P'' ∈ 𝒫(F_τ, P')} E_{P''}[X | F_τ] | F_σ] =
 ess sup^P_{P' ∈ 𝒫(F_σ, P)} E_{P'}[X | F_σ]` `P`-almost surely.
 
-The inner essential suprema are extended-real valued and are read back as real random variables
-through `EReal.toReal` before conditioning; for `X ∈ L¹_𝒫` and `𝒫` stable under pasting they are
-almost surely finite, so nothing is lost there.
+The inner essential supremum `Y` is bounded below by the integrable `E_{P'}[X | F_τ]` but need not
+be integrable, and is extended-real valued. Its conditional expectation `E_{P'}[Y | F_σ]` is taken
+as the increasing limit of `E_{P'}[Y ∧ n | F_σ]` as `n → ∞`, where `Y ∧ n` is read back as a real
+random variable through `EReal.toReal`; this is derived here. For `Y` integrable the limit is
+`E_{P'}[Y | F_σ]`.
 
 Source: [M. Nutz and H. M. Soner, *Superhedging and dynamic risk measures under volatility
 uncertainty* (§3, Definition 3.1, (3.1))][nutz2012superhedging]. -/
@@ -220,8 +224,9 @@ def IsTimeConsistent (𝔓 : Set (Measure Ω)) (𝓗 : Set (L1Class (F T) 𝔓))
   ∀ P ∈ 𝔓, ∀ X : L1Rep (F T) 𝔓, L1Class.mk X ∈ 𝓗 →
     ∀ σ τ : FiniteStoppingTime F T, σ ≤ τ →
       (essSupFamily P fun P' : pastingSet σ.sigma 𝔓 P ↦ fun ω ↦
-        ((condExp σ.sigma P'.1
-          (fun ω' ↦ (upperExpectation τ.sigma 𝔓 P'.1 X.1 ω').toReal) ω : ℝ) : EReal)) =ᵐ[P]
+        ⨆ n : ℕ, ((condExp σ.sigma P'.1
+          (fun ω' ↦ (min (upperExpectation τ.sigma 𝔓 P'.1 X.1 ω') (n : EReal)).toReal) ω : ℝ) :
+            EReal)) =ᵐ[P]
         upperExpectation σ.sigma 𝔓 P X.1
 
 /-- The **standing assumption** on `𝒫` and `𝓗`: `𝒫` is stable under pasting, and for every claim
@@ -251,7 +256,8 @@ def zeroTime : Set.Icc (0 : ℝ) T :=
   ⟨0, le_refl 0, T.2⟩
 
 /-- The **canonical space** `Ω = {ω ∈ C([0, T]; ℝ^d) : ω₀ = 0}` of continuous paths started at the
-origin, with the uniform topology and its Borel σ-algebra.
+origin, with the uniform topology and its Borel σ-algebra. The source takes `T > 0`; `T = 0` is
+allowed here.
 
 Source: [M. Nutz and H. M. Soner, *Superhedging and dynamic risk measures under volatility
 uncertainty* (§2, first paragraph)][nutz2012superhedging]. -/
@@ -373,7 +379,8 @@ noncomputable def gaussianIncrement (v : ℝ≥0) : Measure (EuclideanSpace ℝ 
 canonical process is a `d`-dimensional standard Brownian motion on `[0, T]`, that is, each
 increment `B_t - B_s` with `s ≤ t ≤ T` has the law `N(0, (t - s) I_d)` and is independent of `ℱ°_s`.
 (The paths are continuous and start at `0` by definition of the canonical space; Wiener measure is
-the unique such law.)
+the unique such law.) The source only names `P₀` as the Wiener measure: the characterization by its
+increments is the reading here.
 
 Source: [M. Nutz and H. M. Soner, *Superhedging and dynamic risk measures under volatility
 uncertainty* (§2, first paragraph)][nutz2012superhedging]. -/
@@ -405,7 +412,8 @@ def IsVolatilityProcess (P₀ : Measure (CanonicalSpace T d))
 /-- The `i`-th coordinate of the Itô integral `X^α_t = ∫₀ᵗ α_s^{1/2} dB_s` of the canonical
 process under `P₀`, with `α^{1/2}` the positive semidefinite square root. The integral is taken
 coordinatewise, `X^α_{t,i} = ∑ⱼ ∫₀ᵗ (α^{1/2})_{ij} dB^j`, as a local Brownian integral on `[0, T]`
-(the integrand is cut off after `T`).
+(the integrand is cut off after `T`). The source defines the integral as the Itô integral
+under `P₀`: this coordinatewise construction through `localBrownianIntegral` is the reading here.
 
 Source: [M. Nutz and H. M. Soner, *Superhedging and dynamic risk measures under volatility
 uncertainty* (§2, (2.1))][nutz2012superhedging]. -/

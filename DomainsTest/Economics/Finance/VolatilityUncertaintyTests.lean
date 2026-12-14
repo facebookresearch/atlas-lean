@@ -23,6 +23,55 @@ open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
 open Finance.VolatilityUncertainty
 
+/-- The conditional expectations of the truncations `g ∧ n` of an integrable function increase to
+the conditional expectation of `g`, almost surely. -/
+theorem iSup_condExp_min {Ω : Type*} {m m0 : MeasurableSpace Ω} (P : Measure Ω) [IsFiniteMeasure P]
+    (hm : m ≤ m0) {g : Ω → ℝ} (hg : Integrable g P) :
+    (fun ω ↦ ⨆ n : ℕ, ((condExp m P (fun ω' ↦ min (g ω') (n : ℝ)) ω : ℝ) : EReal)) =ᵐ[P]
+      fun ω ↦ ((condExp m P g ω : ℝ) : EReal) := by
+  set a : ℕ → Ω → ℝ := fun n ↦ condExp m P (fun ω' ↦ min (g ω') (n : ℝ)) with ha
+  have hint : ∀ n : ℕ, Integrable (fun ω' ↦ min (g ω') (n : ℝ)) P := fun n ↦
+    hg.inf (integrable_const (n : ℝ))
+  -- monotone and bounded above, almost surely
+  have hmono : ∀ᵐ ω ∂P, ∀ n, a n ω ≤ a (n + 1) ω := by
+    refine ae_all_iff.2 fun n ↦ ?_
+    refine condExp_mono (hint n) (hint (n + 1)) (Filter.Eventually.of_forall fun ω ↦ ?_)
+    exact min_le_min le_rfl (by exact_mod_cast Nat.le_succ n)
+  -- convergence in `L¹`, hence in measure, hence along a subsequence almost surely
+  have hL1 : Filter.Tendsto (fun n : ℕ ↦ condExpL1 hm P (fun ω' ↦ min (g ω') (n : ℝ)))
+      Filter.atTop (nhds (condExpL1 hm P g)) := by
+    refine tendsto_condExpL1_of_dominated_convergence hm (fun ω ↦ |g ω|)
+      (fun n ↦ (hint n).1) hg.abs (fun n ↦ Filter.Eventually.of_forall fun ω ↦ ?_) ?_
+    · simp only [Real.norm_eq_abs]
+      rcases le_total (g ω) (n : ℝ) with h | h
+      · rw [min_eq_left h]
+      · rw [min_eq_right h, abs_of_nonneg (Nat.cast_nonneg n)]
+        exact h.trans (le_abs_self _)
+    · refine Filter.Eventually.of_forall fun ω ↦ ?_
+      refine tendsto_atTop_of_eventually_const (i₀ := ⌈g ω⌉₊) fun n hn ↦ ?_
+      exact min_eq_left ((Nat.le_ceil _).trans (by exact_mod_cast hn))
+  obtain ⟨ns, hns, hae⟩ := (tendstoInMeasure_of_tendsto_Lp hL1).exists_seq_tendsto_ae
+  have hcoe : ∀ n : ℕ, (condExpL1 hm P (fun ω' ↦ min (g ω') (n : ℝ)) : Ω → ℝ) =ᵐ[P] a n :=
+    fun n ↦ (condExp_ae_eq_condExpL1 hm _).symm
+  have hcoe' : (condExpL1 hm P g : Ω → ℝ) =ᵐ[P] condExp m P g :=
+    (condExp_ae_eq_condExpL1 hm _).symm
+  have hall : ∀ᵐ ω ∂P, ∀ n : ℕ, (condExpL1 hm P (fun ω' ↦ min (g ω') (n : ℝ)) : Ω → ℝ) ω = a n ω :=
+    ae_all_iff.2 hcoe
+  filter_upwards [hmono, hae, hall, hcoe'] with ω h1 h2 h3 h4
+  have hmon : Monotone fun n ↦ a n ω := monotone_nat_of_le_succ h1
+  have h2' : Filter.Tendsto (fun i ↦ a (ns i) ω) Filter.atTop (nhds (condExp m P g ω)) := by
+    have := h2
+    simp only [h3, h4] at this
+    exact this
+  have hE' : Filter.Tendsto (fun i ↦ ((a (ns i) ω : ℝ) : EReal)) Filter.atTop
+      (nhds ((condExp m P g ω : ℝ) : EReal)) :=
+    ((EReal.continuous_coe_iff.2 continuous_id).tendsto _).comp h2'
+  refine le_antisymm (iSup_le fun n ↦ ?_)
+    (le_of_tendsto' hE' fun i ↦ le_iSup (fun n ↦ ((a n ω : ℝ) : EReal)) (ns i))
+  have hev : ∀ᶠ i in Filter.atTop, a n ω ≤ a (ns i) ω :=
+    (hns.tendsto_atTop.eventually_ge_atTop n).mono fun i hi ↦ hmon hi
+  exact_mod_cast ge_of_tendsto h2' hev
+
 section Singleton
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} (P : Measure Ω)
@@ -94,11 +143,9 @@ theorem isTimeConsistent_singleton (F : Filtration ℝ≥0 m0) (T : ℝ≥0)
   -- the pasting sets reduce to the single measure
   have hpaste : ∀ m : MeasurableSpace Ω, ∀ P'' ∈ pastingSet m {P'} P', P'' = P' :=
     fun m P'' h ↦ h.1
-  -- inner essential supremum
   have hmeas : ∀ m : MeasurableSpace Ω, m ≤ m0 → ∀ f : Ω → ℝ,
-      AEMeasurable (fun ω ↦ ((condExp m P' f ω : ℝ) : EReal)) P' := fun m hm f ↦
-    (measurable_coe_real_ereal.comp
-      ((stronglyMeasurable_condExp (m := m)).mono hm).measurable).aemeasurable
+      Measurable[m0] fun ω ↦ ((condExp m P' f ω : ℝ) : EReal) := fun m hm f ↦
+    measurable_coe_real_ereal.comp ((stronglyMeasurable_condExp (m := m)).mono hm).measurable
   have hup : ∀ m : MeasurableSpace Ω, m ≤ m0 → ∀ f : Ω → ℝ,
       upperExpectation m {P'} P' f =ᵐ[P'] fun ω ↦ ((condExp m P' f ω : ℝ) : EReal) := by
     intro m hm f
@@ -107,7 +154,8 @@ theorem isTimeConsistent_singleton (F : Filtration ℝ≥0 m0) (T : ℝ≥0)
     have hd : (default : pastingSet m {P'} P').1 = P' :=
       hpaste m _ (default : pastingSet m {P'} P').2
     have := essSupFamily_unique P' (fun P'' : pastingSet m {P'} P' ↦
-      fun ω ↦ ((condExp m P''.1 f ω : ℝ) : EReal)) (by simpa [hd] using hmeas m hm f)
+      fun ω ↦ ((condExp m P''.1 f ω : ℝ) : EReal))
+      (by simpa [hd] using (hmeas m hm f).aemeasurable)
     simpa [upperExpectation, hd] using this
   -- the outer essential supremum
   have hU : Unique (pastingSet σ.sigma {P'} P') :=
@@ -115,21 +163,38 @@ theorem isTimeConsistent_singleton (F : Filtration ℝ≥0 m0) (T : ℝ≥0)
   have hd : (default : pastingSet σ.sigma {P'} P').1 = P' :=
     hpaste _ _ (default : pastingSet σ.sigma {P'} P').2
   have hL := essSupFamily_unique P' (fun P'' : pastingSet σ.sigma {P'} P' ↦ fun ω ↦
-    ((condExp σ.sigma P''.1
-      (fun ω' ↦ (upperExpectation τ.sigma {P'} P''.1 X.1 ω').toReal) ω : ℝ) : EReal))
-    (by simpa [hd] using hmeas σ.sigma hσ _)
+    ⨆ n : ℕ, ((condExp σ.sigma P''.1
+      (fun ω' ↦ (min (upperExpectation τ.sigma {P'} P''.1 X.1 ω') (n : EReal)).toReal) ω : ℝ) :
+        EReal))
+    (by
+      simp only [hd]
+      exact (Measurable.iSup fun n ↦ measurable_coe_real_ereal.comp
+        ((stronglyMeasurable_condExp (m := σ.sigma)).mono hσ).measurable).aemeasurable)
   simp only [hd] at hL
-  -- reading the inner supremum back as a real random variable
-  have h3 : (fun ω' ↦ (upperExpectation τ.sigma {P'} P' X.1 ω').toReal) =ᵐ[P']
-      condExp τ.sigma P' X.1 := by
+  -- the inner supremum is the conditional expectation `E[X | F_τ]`
+  set E : Ω → ℝ := condExp τ.sigma P' X.1 with hE
+  have hEint : Integrable E P' := integrable_condExp
+  have hinner : ∀ n : ℕ,
+      condExp σ.sigma P'
+          (fun ω' ↦ (min (upperExpectation τ.sigma {P'} P' X.1 ω') (n : EReal)).toReal)
+        =ᵐ[P'] condExp σ.sigma P' (fun ω' ↦ min (E ω') (n : ℝ)) := by
+    intro n
+    refine condExp_congr_ae ?_
     filter_upwards [hup τ.sigma hτ X.1] with ω hω
-    simp [hω]
-  have h4 : condExp σ.sigma P' (fun ω' ↦ (upperExpectation τ.sigma {P'} P' X.1 ω').toReal) =ᵐ[P']
-      condExp σ.sigma P' X.1 :=
-    (condExp_congr_ae h3).trans (condExp_condExp_of_le hmono hτ)
+    rw [hω, ← EReal.coe_natCast]
+    rcases le_total (E ω) (n : ℝ) with h | h
+    · rw [min_eq_left (EReal.coe_le_coe_iff.2 h), min_eq_left h, EReal.toReal_coe]
+    · rw [min_eq_right (EReal.coe_le_coe_iff.2 h), min_eq_right h, EReal.toReal_coe]
+  have hinner' : ∀ᵐ ω ∂P', ∀ n : ℕ,
+      condExp σ.sigma P'
+          (fun ω' ↦ (min (upperExpectation τ.sigma {P'} P' X.1 ω') (n : EReal)).toReal) ω
+        = condExp σ.sigma P' (fun ω' ↦ min (E ω') (n : ℝ)) ω := ae_all_iff.2 hinner
+  have h3 := iSup_condExp_min P' hσ hEint
+  have h4 : condExp σ.sigma P' E =ᵐ[P'] condExp σ.sigma P' X.1 := condExp_condExp_of_le hmono hτ
   refine hL.trans (Filter.EventuallyEq.trans ?_ (hup σ.sigma hσ X.1).symm)
-  filter_upwards [h4] with ω hω
-  simp [hω]
+  filter_upwards [hinner', h3, h4] with ω h5 h6 h7
+  simp only [h5]
+  rw [h6, h7]
 
 end Singleton
 
@@ -151,3 +216,4 @@ example (a b : ℝ)
   simp
 
 end Dirac
+
