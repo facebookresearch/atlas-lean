@@ -1,15 +1,6 @@
 # All free generating sets of a free group have the same cardinality
 
-Let $F$ be a free group. Call a subset $S\subseteq F$ a **free generating set** of $F$ if every map from $S$ to a group $G$ extends to exactly one group homomorphism $F\to G$. Then any two free generating sets $S$ and $S'$ of $F$ have the same cardinality: $|S|=|S'|$. Cardinalities may be infinite.
-
-## Depends on
-
-- [Free group](../free-group.md)
-- [Universal property of the free group on a set](universal-property-of-free-groups.md)
-
-## Proof depends on
-
-- [A generating set of a free group is at least as large as a free basis](rank-of-a-free-group.md)
+Let $F$ be a [free group](../free-group.md). Call a subset $S\subseteq F$ a **free generating set** of $F$ if every map from $S$ to a group $G$ extends to exactly one group homomorphism $F\to G$ (the [universal property](universal-property-of-free-groups.md)). Then any two free generating sets $S$ and $S'$ of $F$ have the same cardinality: $|S|=|S'|$. Cardinalities may be infinite.
 
 ## Sources
 
