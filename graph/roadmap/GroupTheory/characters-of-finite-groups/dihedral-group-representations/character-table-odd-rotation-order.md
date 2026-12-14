@@ -2,6 +2,8 @@
 
 Let $n=2m+1\ge3$. In $D_n$ of order $2n$, let $r$ be rotation through $2\pi/n$ and $s$ reflection across the $y$-axis, with the polygon centered at the origin and symmetric about that axis. The columns below are labeled by conjugacy class representatives; the middle column stands for one column for each $1\le j\le m$. The row $\lambda_\delta$ denotes the linear character with $\lambda_\delta(r)=1$ and $\lambda_\delta(s)=\delta$. The row $\chi_k$ corresponds to the two-dimensional representation whose rotation angle is $2\pi k/n$.
 
+The irreducible complex characters of $D_n$ are exactly the following $m+2$ class functions, each listed once; the representatives $1$, $r^j$ ($1\le j\le m$) and $s$ meet each conjugacy class exactly once.
+
 | Irreducible character | $1$ | $r^j$ | $s$ |
 | --- | ---: | ---: | ---: |
 | $\lambda_{1}$ | $1$ | $1$ | $1$ |
