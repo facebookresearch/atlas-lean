@@ -16,8 +16,6 @@ s[a,a+L-1]=s[c,c+L-1],
 s[b,b+L-1]=s[d,d+L-1].
 $$
 
-This is the circular-sequence, fixed-length-$L$ analogue of an [interleaved pair of maximal repeats](../bidirected-de-bruijn-graph-construction/is-interleaved-repeat-pair.md) without the maximality requirement.
-
 ## Depends on
 
 - [I.i.d. circular shotgun sampling model](iid-circular-shotgun-sampling-model.md)
