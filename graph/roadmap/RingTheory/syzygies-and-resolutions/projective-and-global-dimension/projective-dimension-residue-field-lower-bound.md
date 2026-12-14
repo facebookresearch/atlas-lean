@@ -1,9 +1,10 @@
 # Lower bound on the projective dimension of the residue field
 
-Suppose $R$ is a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md) and a [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) with [maximal ideal](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) $\mathfrak m$ and [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$. Then the [projective dimension](projective-dimension.md) of $\kappa$ as an $R$-module is at least $\dim_\kappa \mathfrak m/\mathfrak m^2$.
+Suppose $R$ is a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md) and a [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) with [maximal ideal](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) $\mathfrak m$ and [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$. Then the [projective dimension](projective-dimension.md) of $\kappa$ as an $R$-[module](../../../Algebra/modules/module.md) is at least $\dim_\kappa \mathfrak m/\mathfrak m^2$.
 
 ## Depends on
 
+- [Module over a semiring](../../../Algebra/modules/module.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)

@@ -1,9 +1,10 @@
 # Projective dimension of the residue field is at most the dimension
 
-Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md) and a [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) with [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$. Suppose $\kappa$ has finite [projective dimension](projective-dimension.md) $n$ as an $R$-module. Then $\dim(R) \geq n$.
+Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md) and a [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) with [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$. Suppose $\kappa$ has finite [projective dimension](projective-dimension.md) $n$ as an $R$-[module](../../../Algebra/modules/module.md). Then $\dim(R) \geq n$.
 
 ## Depends on
 
+- [Module over a semiring](../../../Algebra/modules/module.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
