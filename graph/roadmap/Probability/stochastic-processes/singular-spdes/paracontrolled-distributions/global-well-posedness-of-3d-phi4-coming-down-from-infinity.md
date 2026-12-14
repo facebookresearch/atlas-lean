@@ -2,7 +2,7 @@
 
 The renormalized dynamic $\Phi^4_3$ equation on the three-dimensional torus has an almost-sure global paracontrolled solution, unique in the local solution class, and its norm at every positive time is bounded uniformly over all deterministic initial conditions.
 
-Fix $m\in\mathbb{R}$ and a sufficiently small $\kappa>0$, and write $\mathcal C^\alpha:=B^\alpha_{\infty,\infty}(\mathbb T^3)$. For a smooth approximation $\xi_\delta$ of space-time white noise, let $C_\delta^{(1)}$ and $C_\delta^{(2)}$ be the two diverging mass-renormalization constants from [paracontrolled local well-posedness](paracontrolled-local-well-posedness-of-3d-phi4.md), and consider
+Fix $m\in\mathbb{R}$ and a sufficiently small $\kappa>0$, and write $\mathcal C^\alpha:=B^\alpha_{\infty,\infty}(\mathbb T^3)$. For a smooth approximation $\xi_\delta$ of space-time white noise, set $C_\delta^{(i)}:=c_i^\delta$, where $c_i^\delta$ are the two diverging mass-renormalization constants on the [paracontrolled local well-posedness](paracontrolled-local-well-posedness-of-3d-phi4.md) page, and consider
 
 $$
 (\partial_t-\Delta+1)X_\delta

@@ -1,8 +1,6 @@
 # Gronwall inequality
 
 - [Gronwall inequality in integral form](gronwall-inequality-integral-form.md)
-- [Weakly singular convolution Gronwall lemma](differential-inequalities-and-comparison/weakly-singular-convolution-gronwall-lemma.md)
-- [Positive-axis asymptotics of the two-parameter Mittag–Leffler function](../../special-functions/positive-axis-asymptotics-of-the-two-parameter-mittag-leffler-function.md)
 - [Tube bootstrap for perturbed trajectories](tube-bootstrap.md)
 - [Differential inequalities and comparison](differential-inequalities-and-comparison/README.md)
 - [Comparison with the model Riccati solution from the singular point `0`](riccati-le-model-cos-div-model-sin.md)

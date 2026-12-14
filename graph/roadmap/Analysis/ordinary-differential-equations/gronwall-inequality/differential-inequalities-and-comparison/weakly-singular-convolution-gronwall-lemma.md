@@ -53,7 +53,7 @@ $$
 ## Proof depends on
 
 - [The beta integral in terms of the gamma function](../../../special-functions/gamma-function/gamma-beta-relation.md)
-- [Positive-axis asymptotics of the two-parameter Mittag–Leffler function](../../../special-functions/positive-axis-asymptotics-of-the-two-parameter-mittag-leffler-function.md)
+- [Positive-axis asymptotics of the two-parameter Mittag–Leffler function](../../../special-functions/mittag-leffler-functions/positive-axis-asymptotics-of-the-two-parameter-mittag-leffler-function.md)
 
 ## Sources
 

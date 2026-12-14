@@ -9,7 +9,7 @@ E_{\alpha,\beta}(x):=\sum_{n=0}^{\infty}\frac{x^n}{\Gamma(\alpha n+\beta)}
 \qquad (x\ge0).
 $$
 
-where $1/\Gamma$ is the entire reciprocal gamma function, so $1/\Gamma(-k)=0$ for every integer $k\ge0$.
+Here $1/\Gamma$ is the entire reciprocal gamma function, so $1/\Gamma(-k)=0$ for every integer $k\ge0$.
 
 **Theorem (positive-axis Mittag–Leffler asymptotic).** As $x\to\infty$,
 

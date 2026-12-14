@@ -2,9 +2,16 @@
 
 Mourrat and Weber decompose the renormalized solution into explicit stochastic diagrams and two remainders, then prove a unit-time bound on those remainders that is independent of the initial condition.
 
-Fix a small $\varepsilon>0$. Write $\prec$, $\circ$, and $\succ$ for Bony's paraproduct, resonant product, and reverse paraproduct, and let $\mathcal I$ be convolution with the heat semigroup from time $0$.
+Fix $m\in\mathbb R$ and a small $\varepsilon>0$; this $\varepsilon$ is the regularity-loss parameter denoted $\kappa$ on the local and global pages. Write $\prec$, $\circ$, and $\succ$ for Bony's paraproduct, resonant product, and reverse paraproduct, and let $\mathcal I$ be convolution with the massless heat semigroup from time $0$.
 
-For a mollification scale $\delta>0$, let $Z_\delta$ be the mollified stochastic heat convolution and let $C_\delta^{(1)}$ and $C_\delta^{(2)}$ be the two renormalization constants. Define
+For a mollification scale $\delta>0$, let $Z_\delta$ solve
+
+$$
+(\partial_t-\Delta)Z_\delta=\xi_\delta,
+\qquad Z_\delta(0)=0.
+$$
+
+Let $C_\delta^{(i)}:=c_i^\delta$ be the same two renormalization constants denoted $c_i^\delta$ on the local well-posedness page. Define
 
 $$
 \begin{aligned}
@@ -36,10 +43,12 @@ $$
 Set $X=Z-Y+v+w$. With $[\prec,\circ](f,g,h):=(f\prec g)\circ h-f(g\circ h)$, define
 
 $$
-\operatorname{com}_1(v,w):=v+3(v+w-Y)\prec U.
+\begin{aligned}
+\operatorname{com}_1(v,w)(t):={}&e^{t\Delta}v_0
+-3\int_0^t e^{(t-s)\Delta}\bigl((v+w-Y)\prec V\bigr)(s)\,ds\\
+&+3\bigl((v+w-Y)\prec U\bigr)(t).
+\end{aligned}
 $$
-
-This is the damping-compatible modification of the source's undamped heat-flow expression (1.14). It makes the $-cv$ and $+cv$ terms below cancel after addition; an expansion must re-establish the source's estimates for this modified form.
 
 $$
 \operatorname{com}_2(v,w):=[\prec,\circ]\bigl(-3(v+w-Y),U,V\bigr),
@@ -76,17 +85,17 @@ $$
 (\partial_t-\Delta)w=G(v,w)+cv,
 $$
 
-with prescribed $(v_0,w_0)$. The damping cancels after addition, so $X=Z-Y+v+w$ is unchanged. Let $T^*\in(0,1]$ denote the maximal lifespan supplied by the local theory for this system.
+with prescribed $(v_0,w_0)$. These are Mourrat and Weber's equations (1.22)–(1.23), using the commutator (1.14). Their Theorem 2.1 gives a unique maximal solution on $[0,T^*)$ for a maximal time $T^*\in(0,1]$. The source verifies on the regularized system that changing $c$ changes $v$ and $w$ but not their sum, and hence does not change $X=Z-Y+v+w$.
 
-**Theorem (initial-data-independent unit-time bound).** Let $p\ge24$ be an even integer and let $\varepsilon>0$ be sufficiently small. There are constants $c_0,C,\varkappa>0$, depending only on $p$ and $\varepsilon$, such that if $c=c_0K^{30p}$, $v_0=0$, and $w_0\in B^{-3/5}_{\infty,\infty}$, then $T^*=1$ and, for every $0<t\le1$,
+**Theorem (Mourrat–Weber global existence and a priori bound, Theorem 1.1).** Let $p\ge24$ and let $\varepsilon>0$ be sufficiently small. There is a constant $c_0<\infty$ depending only on $p$, and there are constants $C,q<\infty$ depending on $p$, $\varepsilon$, and the fixed mass $m$, such that the following holds. If $c=c_0K^{30p}$, $v_0=0$, and $w_0\in B^{-3/5}_{\infty,\infty}$, then the system has a unique solution on $[0,1]$ in Mourrat and Weber's time-weighted paracontrolled solution class. For every $0<t\le1$,
 
 $$
-\|v(t)\|_{B^{-3\varepsilon}_{2p,\infty}}
-+\sqrt t\,\|w(t)\|_{L^{3p-2}}
-\le CK^{\varkappa}.
+\|v(t)\|_{B^{-3\varepsilon}_{2p,\infty}}\le CK^q,
+\qquad
+\|w(t)\|_{L^{3p-2}}\le \frac{CK^q}{\sqrt t}.
 $$
 
-In particular, this estimate does not depend on $w_0$.
+In particular, these bounds do not depend on $w_0$.
 
 This node covers the source-specific construction and the estimates needed to turn local well-posedness into the initial-data-independent bound for the dynamic $\Phi^4_3$ model.
 
@@ -109,7 +118,7 @@ This node covers the source-specific construction and the estimates needed to tu
 Decompose the Mourrat–Weber a priori theory into precise pages for:
 
 1. the six diagrams of Table 1, their regularities, their renormalized approximations, and the spatial and temporal bounds in Theorem 1.1;
-2. the decomposition $X=Z-Y+v+w$, the coupled system above, Theorem 2.1's maximal local solution, and a reproof of the $\operatorname{com}_1$ estimates for the damping-compatible form used here;
+2. the decomposition $X=Z-Y+v+w$, the commutator (1.14), the coupled system (1.22)–(1.23), and Theorem 2.1's maximal local solution;
 3. Theorem 3.1's damped a priori estimates on $v$;
 4. Theorem 4.1's time-increment estimate on $w$;
 5. Theorem 5.1 and Corollary 5.2's higher-Besov regularity estimates on $w$;
@@ -119,4 +128,4 @@ Decompose the Mourrat–Weber a priori theory into precise pages for:
 
 ## Sources
 
-- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, Theorem 1.1, Table 1, equations (1.17)–(1.26), Theorems 2.1, 3.1, 4.1, 5.1, 6.1, and 7.1, Corollary 5.2, and Lemma 7.2, [Springer](https://doi.org/10.1007/s00220-017-2997-4).
+- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, Theorem 1.1, Table 1, equations (1.14) and (1.17)–(1.26), Theorems 2.1, 3.1, 4.1, 5.1, 6.1, and 7.1, Corollary 5.2, and Lemma 7.2, [Springer](https://doi.org/10.1007/s00220-017-2997-4).
