@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.Biophysics.CompartmentKinetics.Absorption.Model
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Tactic.FieldSimp
@@ -35,21 +36,22 @@ structure Parameters where
   /-- Fraction that passes directly from the unmodified to doubly modified form. -/
   processivity : ℝ
 
-/-- The parameter domain of the pinned structural statement. The two rates may be
+/-- The parameter domain of `prediction_injective_three`. The two rates may be
 identical, and zero processivity is allowed. Processivity one is excluded.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (11) and Appendix A.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 def Admissible (P : Parameters) : Prop :=
   0 < P.k₁ ∧ 0 < P.k₂ ∧ 0 ≤ P.processivity ∧ P.processivity < 1
 
-/-- The identifiable first-step coefficient into singly phosphorylated ERK.
+/-- The first-step coefficient `(1 - processivity) * k₁` into singly phosphorylated ERK.
+When nonzero, `eq_of_two_observations` recovers it from two distinct nonzero times.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10b)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 def influx (P : Parameters) : ℝ := (1 - P.processivity) * P.k₁
 
-/-- The three combinations from Eq. (11). This algebraic reduction is used where the
-two sums in the denominators are nonzero; it is not a claim about recovery of the
-underlying microscopic parameters.
+/-- The three combinations from Eq. (11) (not checked against the source here). The
+definition is total, with `x / 0 = 0`; the reduction uses it where both denominator
+sums are nonzero. This does not claim recovery of the microscopic parameters.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (11)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 noncomputable def reducedParameters (E f₁ c₁ r₁ f₂ c₂ r₂ : ℝ) : Parameters :=
@@ -92,7 +94,8 @@ theorem hasDerivAt_kernel (gap t : ℝ) : HasDerivAt (kernel gap) (Real.exp (gap
     simpa [mul_div_cancel_left₀ _ h] using
       (((hasDerivAt_exp_mul gap t).sub_const 1).div_const gap)
 
-/-- The integrating-factor kernel satisfies `K' = 1 + gap*K`.
+/-- The identity `exp (gap * t) = 1 + gap * kernel gap t`. Together with
+`hasDerivAt_kernel`, it gives the integrating-factor equation `K' = 1 + gap * K`.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
@@ -105,11 +108,15 @@ theorem exp_eq_one_add_gap_mul_kernel (gap t : ℝ) :
     ring
 
 /-- Unphosphorylated ERK under the experiment's known initial amount `5`.
+This matches the oral-absorption depot amount with `D = 5` and `ka = k₁`;
+see `s₀_eq_depotAmount`.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10a) and §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 noncomputable def s₀ (P : Parameters) (t : ℝ) : ℝ := 5 * Real.exp (-P.k₁ * t)
 
-/-- Singly phosphorylated ERK, including the repeated-rate branch.
+/-- Singly phosphorylated ERK, including the repeated-rate branch. This matches the
+oral-absorption canonical central amount with `F = 1 - processivity`, `D = 5`,
+`ka = k₁`, and `k = k₂`; see `s₁_eq_centralAmountCanonical`.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10b) and §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 noncomputable def s₁ (P : Parameters) (t : ℝ) : ℝ :=
@@ -120,7 +127,11 @@ noncomputable def s₁ (P : Parameters) (t : ℝ) : ℝ :=
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10c) and §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 noncomputable def s₂ (P : Parameters) (t : ℝ) : ℝ := 5 - s₀ P t - s₁ P t
 
-/-- The closed form has precisely the paper's two branches for the singly modified form.
+/-- The closed form for the singly modified compartment at equal and distinct rates
+(the paper's two branches, not checked against the source here). This is the
+closed form of the oral-absorption canonical central amount with
+`F = 1 - processivity`, `D = 5`, `ka = k₁`, and `k = k₂`; see
+`s₁_eq_centralAmountCanonical`.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, §4.4 and Appendix A.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
@@ -179,6 +190,36 @@ theorem hasDerivAt_s₁ (P : Parameters) (t : ℝ) :
   rw [he]
   exact ((hasDerivAt_s₀ P t).mul_const (influx P)).mul (hasDerivAt_kernel (P.k₁ - P.k₂) t)
 
+/-- Under initial amount `5` and first rate `k₁`, the unphosphorylated trajectory equals
+the depot amount of the existing compartment model at every real time.
+
+Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10a)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
+
+The identification with the depot model is derived here. -/
+theorem s₀_eq_depotAmount (P : Parameters) (t : ℝ) :
+    s₀ P t = MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model.depotAmount
+      5 P.k₁ t := rfl
+
+open MathlibExt.Biology.Biophysics.CompartmentKinetics.Absorption.Model
+  (centralAmountCanonical centralAmountCanonical_eq_of_forall_hasDerivAt)
+
+/-- The singly phosphorylated trajectory equals the existing canonical central amount
+with fraction `1 - processivity`, initial depot amount `5`, and rates `k₁` and `k₂`.
+This holds at every real time, including when the rates coincide.
+
+Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10b)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
+
+The identification with the central amount is derived here by uniqueness for the
+existing compartment equation. -/
+theorem s₁_eq_centralAmountCanonical (P : Parameters) (t : ℝ) :
+    s₁ P t = centralAmountCanonical (1 - P.processivity) 5 P.k₁ P.k₂ t := by
+  refine (centralAmountCanonical_eq_of_forall_hasDerivAt ?_ (initial_values P).2.1 t).symm
+  intro u
+  convert hasDerivAt_s₁ P u using 1
+  rw [s₀_eq_depotAmount]
+  unfold influx
+  ring
+
 /-- The doubly phosphorylated trajectory solves Eq. (10c); the opposite signs of
 the other two derivatives encode conservation.
 
@@ -219,7 +260,9 @@ private theorem eq_of_decay {f : ℝ → ℝ} {r : ℝ} (h0 : f 0 = 0)
   exact (mul_eq_zero.mp ht).resolve_left (Real.exp_ne_zero _)
 
 /-- The explicit trajectory is the unique solution of the reduced equations with
-initial condition `(5,0,0)`. The statement includes a repeated rate.
+initial condition `(5,0,0)` among functions satisfying the derivative equations
+at every real time. The statement includes a repeated rate but does not cover
+solutions given only for `t ≥ 0`.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10) and §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
