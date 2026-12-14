@@ -112,7 +112,8 @@ theorem binomial_kernel_integrals_tendsto_right_limit {g : ℝ → ℝ} {L M : �
 
 /-- **Both expanding-interval binomial integrals of the logarithmic cosine test tend to log three.**
 On $[0,n]$ multiply $\log(2+\cos(x/n))$ first by $(1+x/n)^{-n}$ and then, in a second
-integral, by $(1-x/n)^n$. Both integrals tend to $\log 3$ as the integer $n\to\infty$.
+integral, by $(1-x/n)^n$. Both Bochner interval integrals tend to $\log 3$ as the integer
+$n\to\infty$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, §7.5,
 Exercises 7.13–7.14, p. 65. -/

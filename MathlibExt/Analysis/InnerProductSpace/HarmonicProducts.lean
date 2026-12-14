@@ -111,8 +111,8 @@ theorem harmonicOnNhd_mul_iff {n : ℕ} {u v : EuclideanSpace ℝ (Fin n) → �
   harmonicOnNhd_mul_iff_aux hD hu hv
 
 /-- **A real-valued harmonic function with harmonic square is constant.**
-Let $D\subseteq\mathbb R^n$ be a connected open set. If $h:\mathbb R^n\to\mathbb R$ and $h^2$
-are harmonic on $D$, then $h$ is constant on $D$.
+For any natural number $n$, let $D\subseteq\mathbb R^n$ be connected and open. If
+$h:\mathbb R^n\to\mathbb R$ and $h^2$ are harmonic on $D$, then $h$ is constant on $D$.
 
 Source: proved here. See also R. F. Bass, *Real Analysis for Graduate Students*, v5.0, Exercise
 22.3, p. 335. -/
