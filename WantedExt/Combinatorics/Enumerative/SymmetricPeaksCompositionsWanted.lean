@@ -87,14 +87,11 @@ $$
 $$
 where $c \models n$ ranges over the compositions of $n$. Precisely: for every $n \ge 0$ the
 coefficients of $x^n$ on the two sides agree when the sum over $a$ is restricted to
-$1 \le a \le n$ (the terms with $a > n$ do not contribute to them). The inner sum equals
-$p(x^{a-1} - d^{a-1})/(x/d - 1) - (x^{a-1} - 1)/(x - 1)$.
+$1 \le a \le n$ (the terms with $a > n$ do not contribute to them).
 
-Corrected reading: the paper prints $(p x^{a-1} - d^{a-1})/(x/d - 1)$, with $p$ on the first
-term only; that is false (at $n = 3$ it gives the composition $111$ a symmetric valley of depth
-$0$). The corrected term $p(x^{a-1} - d^{a-1})/(x/d - 1)$ is the penultimate line of the
-paper's proof, $x^a y^2 p d^a ((x/d)^a - x/d)/(x/d - 1)$, and agrees with the paper's
-specialization $d = 1$, $(x^{a-1} - 1)(p - 1)/(x - 1)$.
+This is the corrected finite-sum form of Asakly and Kezil’s Theorem 3. In equation (7), the factor
+$p$ is printed on only the first term of the numerator; in the proof it multiplies the entire
+depth-weighted sum.
 
 Source: Walaa Asakly and Noor Kezil, *The Heights of Symmetric Peaks and the Depths of
 Symmetric Valleys over Compositions of an Integer*, INTEGERS 26 (2026), Article A65, Theorem 3 (`integers-2026-A65-thm-3`). -/

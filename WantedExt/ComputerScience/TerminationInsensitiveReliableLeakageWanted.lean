@@ -39,6 +39,12 @@ def LeaksReliably {Cmd Low Out : Type*} (lts : LTS (Cmd × (Low × ℕ)) Out) (c
   ∀ (N H : ℕ), H < 2 ^ N → ∃ obs : List Out × Bool,
     outputObservationLength obs ≤ t N ∧ boundedOutputKnowledge lts c (L N) N obs = {H}
 
+theorem bruteForceOutputLTS_subsingleton (q : ℕ × (Unit × ℕ)) :
+    Set.Subsingleton {p : ℕ × (ℕ × (Unit × ℕ)) |
+      (fun q o q' => q.1 ≤ q.2.2 ∧ o = q.1 ∧ q' = (q.1 + 1, q.2)) q p.1 p.2} := by
+  intro a ha b hb
+  exact Prod.ext (ha.2.1.trans hb.2.1.symm) (ha.2.2.trans hb.2.2.symm)
+
 /-- The output behavior of brute-force program 2 of Askarov, Hunt, Sabelfeld and Sands (2008).
 From initial counter `0`, emit `i` and advance to `i + 1` while `i ≤ H`, preserving memory.
 After emitting `H`, there are no further output transitions. The source's silent divergence is
@@ -46,9 +52,8 @@ represented by a terminal configuration in this output-only model. -/
 def bruteForceOutputLTS :
     {lts : LTS (ℕ × (Unit × ℕ)) ℕ //
       ∀ q, Set.Subsingleton {p : ℕ × (ℕ × (Unit × ℕ)) | lts.Tr q p.1 p.2}} :=
-  ⟨⟨fun q o q' => q.1 ≤ q.2.2 ∧ o = q.1 ∧ q' = (q.1 + 1, q.2)⟩, by
-    intro q a ha b hb
-    exact Prod.ext (ha.2.1.trans hb.2.1.symm) (ha.2.2.trans hb.2.2.symm)⟩
+  ⟨⟨fun q o q' => q.1 ≤ q.2.2 ∧ o = q.1 ∧ q' = (q.1 + 1, q.2)⟩,
+    bruteForceOutputLTS_subsingleton⟩
 
 /-- **Termination-insensitive noninterference cannot leak reliably in polynomial time.**
 For a fixed command in a system with at most one outgoing label–successor pair per configuration,
@@ -74,11 +79,10 @@ theorem_wanted terminationInsensitiveNoninterference_reliableLeakage_lowerBound
     {Cmd Low Out : Type*}
     (lts : {lts : LTS (Cmd × (Low × ℕ)) Out //
       ∀ q, Set.Subsingleton {p : Out × (Cmd × (Low × ℕ)) | lts.Tr q p.1 p.2}})
-    (c : Cmd) (L : ℕ → Low) (t : ℕ → ℕ)
-    (hTINI : TerminationInsensitiveNoninterference lts c)
-    (hLeaks : LeaksReliably lts.val c L t) :
-    (∀ N : ℕ, 2 ^ N - 1 ≤ t N) ∧
-      (∀ p : Polynomial ℕ, ¬ (∀ᶠ N : ℕ in atTop, t N ≤ p.eval N)) ∧
+    (c : Cmd) (L : ℕ → Low) (t : ℕ → ℕ) :
+    ((TerminationInsensitiveNoninterference lts c ∧ LeaksReliably lts.val c L t) →
+      (∀ N : ℕ, 2 ^ N - 1 ≤ t N) ∧
+        (∀ p : Polynomial ℕ, ¬ (∀ᶠ N : ℕ in atTop, t N ≤ p.eval N))) ∧
       (TerminationInsensitiveNoninterference bruteForceOutputLTS 0 ∧
         LeaksReliably bruteForceOutputLTS.val 0 (fun _ => ()) (fun N => 2 ^ N) ∧
         ∀ (N H : ℕ), H < 2 ^ N →

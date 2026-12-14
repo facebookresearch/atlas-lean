@@ -236,30 +236,17 @@ def tower (i : ℤ) : Tower.Hom (rawTower p A D Z T i) (Tower.resolved R (wordTo
 
 def sourceProductMap (_C : CompletionMaps p A D Z T R) (i : ℤ) : T.productComplex i ⟶
     ∏ᶜ (Tower.resolved R (wordTower p A D Z T i)).level :=
-  Pi.lift.{0,1,2} (fun n ↦ Pi.π.{0,1,2} (T.levelComplex i) n ≫ finiteCompletionMap p A D Z T R i n)
+  Tower.productMap (_C.tower i)
 
 theorem sourceSquare (i : ℤ) :
     C.sourceProductMap i ≫ (Tower.resolved R (wordTower p A D Z T i)).difference =
-      T.difference i ≫ C.sourceProductMap i := by
-  apply Pi.hom_ext.{0,1,2} (C := CochainComplex (Sheaves p A) ℤ)
-    (f := (Tower.resolved R (wordTower p A D Z T i)).level)
-  intro n
-  simp only [sourceProductMap, Tower.difference, TwistTower.difference, Category.assoc,
-    Pi.lift_comp_π, Pi.lift_comp_π_assoc, Preadditive.comp_sub, Preadditive.sub_comp]
-  have h := C.commutes i n
-  change T.levelTransition i n ≫ finiteCompletionMap p A D Z T R i n =
-    finiteCompletionMap p A D Z T R i (n + 1) ≫
-      (Tower.resolved R (wordTower p A D Z T i)).step n at h
-  rw [h]
+      T.difference i ≫ C.sourceProductMap i :=
+  Tower.square (C.tower i)
 
 /-- Native cone/shift map uses the original source product and difference
 directly, with every finite completion map in the actual product square. -/
 def comparison (i : ℤ) : DerivedCategory.Q.obj (T.complex i) ⟶ completedWord p A D Z T R i :=
-  DerivedCategory.Q.map ((shiftFunctor (CochainComplex (Sheaves p A) ℤ) (-1 : ℤ)).map
-    (HomologicalComplex.homotopyCofiber.mapArrowHom (T.difference i)
-      (Tower.resolved R (wordTower p A D Z T i)).difference
-      (fun j : ℤ ↦ ⟨j - 1, by simp⟩)
-      (Arrow.homMk (C.sourceProductMap i) (C.sourceProductMap i) (C.sourceSquare i))))
+  DerivedCategory.Q.map (X := (rawTower p A D Z T i).milnor) (Tower.map (C.tower i))
 
 end CompletionMaps
 

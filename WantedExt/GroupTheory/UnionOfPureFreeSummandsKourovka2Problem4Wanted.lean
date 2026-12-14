@@ -22,7 +22,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.LinearAlgebra.Dimension.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Basic
 public import Mathlib.SetTheory.Cardinal.Aleph
-public import WantedExt.GroupTheory.PureSubgroupShared
+public import MathlibExt.GroupTheory.PureSubgroupSharedDefs
 
 @[expose] public section
 
@@ -32,7 +32,7 @@ namespace MathlibExt.GroupTheory.UnionOfPureFreeSummandsKourovka2Problem4Wanted
 Source: E. I. Khukhro and V. D. Mazurov (eds.), Unsolved Problems in Group Theory: The Kourovka
 Notebook, 21st issue, arXiv:1401.0300v49 (2026), Archive of Solved Problems, Problem 2.4 (Yu. A.
 Bogan; question of S. Chase). UnsolvedMath record UM-00700083 (`KOU-2.4`), dataset
-ulamai/UnsolvedMath v1.8.0.
+ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The chain is indexed by the ordinals `α < ω₁` (`Ordinal.omega 1`); a function on all ordinals is
 used and only its values below `ω₁` matter. Pure means `nA ∩ A_α = nA_α` for every integer `n`
