@@ -29,5 +29,5 @@ The missing local inputs are the construction of the field of fractions as a loc
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCQ](https://stacks.math.columbia.edu/tag/0DCQ), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), normal-domain criterion and proof.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCQ](https://stacks.math.columbia.edu/tag/0DCQ), normal-domain criterion and proof. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
 - Rankeya Datta, [*Polygons in Quadratically Closed Rings and Properties of n-adically Closed Rings*](https://arxiv.org/pdf/1209.2220v1), arXiv:1209.2220v1 (2012), §3, Definition 3.1 and Lemma 3.3, pp. 2–3, for the fraction-field and monic-splitting characterizations for domains.

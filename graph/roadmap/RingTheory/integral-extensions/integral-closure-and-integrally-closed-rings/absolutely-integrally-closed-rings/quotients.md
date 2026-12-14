@@ -24,5 +24,5 @@ A local proof needs monic lifting of a polynomial along the quotient map and com
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCN](https://stacks.math.columbia.edu/tag/0DCN), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), first assertion, with no restriction on the ideal.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCN](https://stacks.math.columbia.edu/tag/0DCN), first assertion, with no restriction on the ideal. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
 - Rankeya Datta, [*Polygons in Quadratically Closed Rings and Properties of n-adically Closed Rings*](https://arxiv.org/pdf/1209.2220v1), arXiv:1209.2220v1 (2012), §6, Definition 6.10 and Lemma 6.13, p. 9, for preservation of the fixed-degree root property under quotients.

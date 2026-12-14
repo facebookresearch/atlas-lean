@@ -24,4 +24,4 @@ For the different property defined by a common denominator for all powers of an 
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCK](https://stacks.math.columbia.edu/tag/0DCK), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), definition and lemmas through Tag 0DCR.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCK](https://stacks.math.columbia.edu/tag/0DCK), definition and lemmas through Tag 0DCR. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
