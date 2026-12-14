@@ -1,6 +1,6 @@
 # TOT is Π⁰₂ and FIN is Σ⁰₂
 
-Fix the standard numbering $(\varphi_e)_{e\in\mathbb N}$ of codes of the partial computable functions, as on the linked definition pages, write $W_e=\mathrm{dom}(\varphi_e)$, and use many-one reductions $\le_m$ and $\Gamma$-m-completeness as on the page on the [emptiness index set](emptiness-index-set-is-pi01-complete.md).
+Fix the standard numbering $(\varphi_e)_{e\in\mathbb N}$ of codes of the partial computable functions, as on the linked definition pages, and write $W_e=\mathrm{dom}(\varphi_e)$.
 
 **Theorem.** The [totality index set](../../computability/totality-problem-for-programs/total-code.md) $\mathrm{TOT} = \{e : W_e = \mathbb N\}$ is in [$\Pi^0_2$](is-pi.md), and the [finiteness index set](../../computability/finiteness-problem-for-programs/finite-code.md) $\mathrm{FIN} = \{e : W_e \text{ is finite}\}$ is in [$\Sigma^0_2$](is-sigma.md). Writing $W_{e,s}$ for the elements enumerated into $W_e$ within $s$ steps,
 
@@ -14,6 +14,12 @@ $$
 - [The arithmetical class $\Sigma_n$](is-sigma.md)
 - [Total codes](../../computability/totality-problem-for-programs/total-code.md)
 - [Codes with finite domain](../../computability/finiteness-problem-for-programs/finite-code.md)
+
+## Proof depends on
+
+- [Σ₁ is the class of recursively enumerable predicates](sigma-one-eq-re.md)
+- [The hierarchy is closed under computable precomposition](comp-closure.md)
+- [Computable predicates are closed under precomposition with pairing](computable-pred-comp-prod.md)
 
 ## Sources
 

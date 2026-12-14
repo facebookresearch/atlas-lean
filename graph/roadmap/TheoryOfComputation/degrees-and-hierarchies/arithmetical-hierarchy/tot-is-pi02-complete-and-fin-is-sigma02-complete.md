@@ -23,6 +23,7 @@ Neither set is recognizable nor co-recognizable ([totality is not recognizable](
 
 - [TOT is Π⁰₂ and FIN is Σ⁰₂](totality-index-set-is-pi02-and-finiteness-index-set-is-sigma02.md)
 - [Π⁰₂ sets reduce to TOT, and their complements to FIN, by one function](pi02-sets-reduce-to-tot-and-their-complements-to-fin.md)
+- [A set is Σₙ iff its complement is Πₙ](sigma-iff-complement-pi.md)
 
 ## Sources
 

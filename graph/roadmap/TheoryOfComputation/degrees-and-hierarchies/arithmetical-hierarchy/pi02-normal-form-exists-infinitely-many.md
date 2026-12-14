@@ -1,4 +1,4 @@
-# A set is Π⁰₂ iff it holds at infinitely many witnesses of a computable relation
+# Π⁰₂ sets are those defined by ∃^∞ over a computable relation
 
 A set $A \subseteq \mathbb N$ is [$\Pi^0_2$](is-pi.md) if and only if there is a computable relation $P \subseteq \mathbb N \times \mathbb N$ such that, for every $x$,
 
@@ -11,6 +11,11 @@ that is, $P(s, x)$ holds for infinitely many $s$.
 ## Depends on
 
 - [The arithmetical class $\Pi_n$](is-pi.md)
+
+## Proof depends on
+
+- [The hierarchy is closed under computable precomposition](comp-closure.md)
+- [Computable predicates are closed under precomposition with pairing](computable-pred-comp-prod.md)
 
 ## Sources
 
