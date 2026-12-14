@@ -44,7 +44,7 @@ def Admissible (P : Parameters) : Prop :=
   0 < P.k₁ ∧ 0 < P.k₂ ∧ 0 ≤ P.processivity ∧ P.processivity < 1
 
 /-- The first-step coefficient `(1 - processivity) * k₁` into singly phosphorylated ERK.
-When nonzero, `eq_of_two_observations` recovers it from two distinct nonzero times.
+See `eq_of_two_observations` for identifiability from observations.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10b)](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 def influx (P : Parameters) : ℝ := (1 - P.processivity) * P.k₁
