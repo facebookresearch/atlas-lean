@@ -23,6 +23,8 @@ For each unramified degree-one prime above two, we identify the quotients by its
 with the corresponding rings of integers modulo powers of two. The generalized fruit equation
 has no solution with even first coordinate when such a prime exists. For every integer α, the
 curve E_α over ℚ has no rational affine point whose x-coordinate has even reduced numerator.
+Over a number field with such a prime, E_α has no point with even integral x-coordinate, so
+the statement that such torsion points have prime-power order holds.
 -/
 
 namespace MetaMathlibExt
@@ -259,6 +261,50 @@ public theorem fruitWeierstrassCurve_rat_not_isOfFinOrder_of_two_dvd_num (α : �
     (h : (fruitWeierstrassCurve (α : ℚ)).toAffine.Nonsingular x y) (hx : 2 ∣ x.num) :
     ¬ IsOfFinAddOrder (WeierstrassCurve.Affine.Point.some x y h) :=
   False.elim (fruitWeierstrassCurve_rat_not_equation_of_two_dvd_num α x y hx h.1)
+
+set_option linter.unusedVariables false in
+/-- **Torsion points of $E_\alpha$ with even integral $x$-coordinate have prime-power order.** Let
+$K$ be a number field with ring of integers $\mathcal{O}_K$ such that some prime ideal of
+$\mathcal{O}_K$ lying over $2$ has ramification index $1$ and inertia degree $1$ over $\mathbb{Z}$.
+Let $\alpha \in \mathcal{O}_K$ satisfy
+$\alpha^8 + 5\alpha^6 - 432\alpha^4 - 4320\alpha^2 - 10800 \neq 0$, and let $E_\alpha$ be the curve
+$y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over $K$. If $P = (x_0, y_0) \in E_\alpha(K)$ is a point
+of finite order with $x_0 \in \mathcal{O}_K$ and $2 \mid x_0$ in $\mathcal{O}_K$, then the order of
+$P$ is a prime power.
+
+Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
+Number Fields*, INTEGERS 26 (2026), Article A21, Corollary 2 (`integers-2026-A21-cor-2`). -/
+public theorem fruitWeierstrassCurve_not_isOfFinOrder_of_two_dvd (K : Type*) [Field K]
+    [NumberField K] [DecidableEq K] (hT : (twoUnramifiedDegreeOnePrimes K).Nonempty) (α : 𝓞 K)
+    (hα : α ^ 8 + 5 * α ^ 6 - 432 * α ^ 4 - 4320 * α ^ 2 - 10800 ≠ 0) (x : 𝓞 K) (y : K)
+    (h : (fruitWeierstrassCurve (algebraMap (𝓞 K) K α)).toAffine.Nonsingular
+      (algebraMap (𝓞 K) K x) y)
+    (hx : 2 ∣ x) (hfin : IsOfFinAddOrder (WeierstrassCurve.Affine.Point.some _ _ h)) :
+    IsPrimePow (addOrderOf (WeierstrassCurve.Affine.Point.some _ _ h)) := by
+  exfalso
+  have hxy : y ^ 2 - algebraMap (𝓞 K) K α * algebraMap (𝓞 K) K x * y =
+      algebraMap (𝓞 K) K x ^ 3 - (algebraMap (𝓞 K) K α ^ 2 + 5) := by
+    simpa [fruitWeierstrassCurve, WeierstrassCurve.toAffine, sub_eq_add_neg] using
+      (WeierstrassCurve.Affine.equation_iff _ _).mp h.1
+  -- `y` is a root of a monic quadratic over `𝓞 K`, so it lies in `𝓞 K`.
+  have hint : IsIntegral ℤ y := by
+    have hA : IsIntegral (𝓞 K) y := by
+      refine ⟨Polynomial.X ^ 2 - (Polynomial.C (α * x) * Polynomial.X +
+        Polynomial.C (x ^ 3 - (α ^ 2 + 5))), Polynomial.monic_X_pow_sub
+          (Polynomial.degree_linear_lt.trans_le (by norm_num)), ?_⟩
+      rw [Polynomial.eval₂_sub, Polynomial.eval₂_add, Polynomial.eval₂_mul,
+        Polynomial.eval₂_X_pow, Polynomial.eval₂_X, Polynomial.eval₂_C, Polynomial.eval₂_C]
+      simp only [map_mul, map_sub, map_add, map_pow, map_ofNat]
+      linear_combination hxy
+    exact isIntegral_trans y hA
+  let y' : 𝓞 K := ⟨y, hint⟩
+  have heq : 1 * x ^ 3 - y' ^ 2 - α ^ 2 + x * y' * α - (2 ^ 3 * 4 - 3 ^ 3) = 0 := by
+    apply FaithfulSMul.algebraMap_injective (𝓞 K) K
+    have hy' : algebraMap (𝓞 K) K y' = y := rfl
+    simp only [map_sub, map_mul, map_pow, map_one, map_add, map_ofNat, map_zero, hy']
+    linear_combination (-1 : K) * hxy
+  exact generalizedFruit_no_solution_two_dvd K hT 1 4 one_ne_zero (by norm_num) 3 3 (by norm_num)
+    ⟨1, rfl⟩ (by norm_num) ⟨1, rfl⟩ x y' α hx heq
 
 end
 
