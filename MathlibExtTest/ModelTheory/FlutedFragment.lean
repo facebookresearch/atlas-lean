@@ -41,7 +41,9 @@ example (r : L.Relations 2) (s : L.Structure Unit) :
     FlutedSatisfiable.{u, v, 0} false 0 {r} true (.imp .falsum .falsum : L.Sentence) := by
   refine ⟨.imp (.falsum (by decide)) (.falsum (by decide)),
     Unit, s, inferInstance, fun _ => inferInstance, ?_, ?_⟩
-  · intro q _ x y z hxy _
+  · intro q _
+    constructor
+    intro x y z hxy _
     cases x
     cases y
     cases z

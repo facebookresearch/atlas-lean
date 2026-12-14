@@ -64,7 +64,7 @@ def FlutedSatisfiable (withEquality : Bool) (width : ℕ) (designated : Finset (
   IsFluted withEquality width p ∧
     ∃ (M : Type w) (s : L.Structure M),
       Nonempty M ∧ (finite = true → Finite M) ∧
-      (∀ r ∈ designated, Transitive (fun x y : M => @Structure.RelMap L M s 2 r ![x, y])) ∧
+      (∀ r ∈ designated, IsTrans M (fun x y => @Structure.RelMap L M s 2 r ![x, y])) ∧
       @Sentence.Realize L M s p
 
 end FirstOrder.Language.BoundedFormula
