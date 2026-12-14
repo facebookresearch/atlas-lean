@@ -12,20 +12,42 @@ public import Domains.Biology.ComputationalBiology.CombinatorialRNADesign
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Tactic.Ring
 
 /-!
 # Designability of P-unsaturated floral trees
 
-Infrastructure for the designability of P-unsaturated floral trees
-(`Domains.Biology.ComputationalBiology.CombinatorialRNADesign`).
+The proof that the structures of P-unsaturated floral trees are designable
+(`WantedExt.Biology.ComputationalBiology.CombinatorialRNADesignWanted.designable_of_isPUnsaturated`,
+Jedwab, Petrie and Simon, Theorem 3.3 and Corollaries 3.4 and 3.5), for the trees, labellings and
+designs of `Domains.Biology.ComputationalBiology.CombinatorialRNADesign`.
 
-* Unfolding the folds over trees: `numPositions`, `sequence`, `shape` and `arcs` at a node, and
-  the positions of a labelled tree read together with their depths.
-* A sieve on depths: if, for every set `D` of depths whose positions pair among themselves, every
-  pair joins two depths with the same parity of the number of elements of `D` below them, then
-  repeatedly splitting off the depths of the wrong parity isolates a single depth.
+The proof does not follow the source's algorithm. It works with any labelled tree whose vertices of
+depth `d < h` carry `AU`/`UA` at even depth and `GC`/`CG` at odd depth, whose vertices of depth `h`
+are leaves carrying the unpaired base, whose vertices of depth at most `h - 2` have at most two
+children, and in which two children are a forward pair (`AU`, `GC`) followed by a reverse pair
+(`UA`, `CG`).
+
+* Every structure has at most as many pairs as positions carrying `U` or `G`, and the tree's
+  structure has exactly that many; so a maximum structure pairs every `U` and `G`, and with `{G, U}`
+  allowed it never uses that pair.
+* For a set `D` of depths whose positions pair among themselves, the positions of `D` before a
+  position of depth `e ∉ D` have the parity of the number of elements of `D` below `e`, and a pair
+  avoiding `D` encloses evenly many of them. Repeatedly splitting off the depths of the wrong parity
+  shows that the positions of depth `h` are unpaired and that every pair joins positions of equal
+  depth.
+* The orientation of two children then forces the pairs of a maximum structure, from the root down.
+* The natural labelling of a P-unsaturated perfect floral tree meets these conditions, since the
+  first of two children has an even position among the vertices of its depth. A P-unsaturated
+  floral tree is completed to a perfect one by adding full trees after the children of each vertex,
+  and pruning the natural labelling back keeps the conditions.
+
+## References
+
+* J. Jedwab, T. Petrie and S. Simon, *An infinite class of unsaturated rooted trees corresponding
+  to designable RNA secondary structures*, Theoretical Computer Science 833 (2020), 147–163,
+  Theorem 3.3 and Corollaries 3.4 and 3.5.
 -/
-
 namespace Domains.Biology.ComputationalBiology.CombinatorialRNADesign
 
 open Cslib.Algorithms.Lean Cslib.Bioinformatics.RNA.Nussinov
@@ -64,7 +86,7 @@ private theorem shape_node (l : Base × Option Base)
     shape (.node l cs) = .node l.2.isSome (cs.map shape) := by
   simp only [shape, foldTree_node]
 
-/-- The step of the fold defining `arcs`. -/
+/- The step of the fold defining `arcs`. -/
 private def arcsStep (b : Bool) (cs : List (ℕ × (ℕ → Finset (ℕ × ℕ)))) :
     ℕ × (ℕ → Finset (ℕ × ℕ)) :=
   ((if b then 2 else 1) + (cs.map Prod.fst).sum, fun k =>
@@ -83,11 +105,11 @@ private theorem foldTree_arcsStep_fst (t : EulerTourTree.Tree Bool) :
     congr 2
     exact List.map_congr_left fun c hc => ih c hc
 
-/-- The pairs of a tree of secondary structure whose positions start at `k`. -/
+/- The pairs of a tree of secondary structure whose positions start at `k`. -/
 private noncomputable def arcsFrom (t : EulerTourTree.Tree Bool) (k : ℕ) : Finset (ℕ × ℕ) :=
   (foldTree arcsStep t).2 k
 
-/-- The pairs of a list of trees whose positions start at `k`, read one after the other. -/
+/- The pairs of a list of trees whose positions start at `k`, read one after the other. -/
 private noncomputable def arcsForest : List (EulerTourTree.Tree Bool) → ℕ → Finset (ℕ × ℕ)
   | [], _ => ∅
   | c :: cs, k => arcsFrom c k ∪ arcsForest cs (k + numPositions c)
@@ -117,7 +139,7 @@ private theorem arcsFrom_node (b : Bool) (cs : List (EulerTourTree.Tree Bool)) (
   rw [foldTree_node]
   simp only [arcsStep, foldl_arcsStep, Finset.empty_union, List.map_map, hfst]
 
-/-- The positions of a labelled tree whose root has depth `d`, each read as its base together with
+/- The positions of a labelled tree whose root has depth `d`, each read as its base together with
 the depth of the vertex it belongs to. -/
 private noncomputable def toks (t : EulerTourTree.Tree (Base × Option Base)) (d : ℕ) :
     List (Base × ℕ) :=
@@ -163,13 +185,13 @@ end Folds
 
 section Sieve
 
-/-- The parity of the number of elements of `D` below `a`. -/
+/- The parity of the number of elements of `D` below `a`. -/
 private def bpar (D : Finset ℕ) (a : ℕ) : ℕ := (D.filter (· < a)).card % 2
 
 private theorem bpar_lt_two (D : Finset ℕ) (a : ℕ) : bpar D a < 2 :=
-  Nat.mod_lt _ (by norm_num)
+  Nat.mod_lt _ Nat.two_pos
 
-/-- If `f` is the only element of `E` in `[a, b)`, the parities below `a` and below `b`
+/- If `f` is the only element of `E` in `[a, b)`, the parities below `a` and below `b`
 differ. -/
 private theorem bpar_ne_of_unique (E : Finset ℕ) {a b f : ℕ} (hf : f ∈ E) (hfa : a ≤ f)
     (hfb : f < b) (huniq : ∀ x ∈ E, a ≤ x → x < b → x = f) : bpar E a ≠ bpar E b := by
@@ -190,7 +212,7 @@ private theorem bpar_ne_of_unique (E : Finset ℕ) {a b f : ℕ} (hf : f ∈ E) 
   rw [hins, Finset.card_insert_of_notMem hnot]
   omega
 
-/-- **The sieve.** Let `Adj a b` say that some pair joins depth `a` to depth `b`, and let
+/- **The sieve.** Let `Adj a b` say that some pair joins depth `a` to depth `b`, and let
 `Closed D` say that the positions of the depths in `D` pair among themselves. Suppose that every
 pair joining two depths outside a closed set `D` joins depths with the same parity of the number of
 elements of `D` below them, and that every set of depths in `W` avoiding `j` that no pair leaves is
@@ -210,8 +232,11 @@ private theorem sieve (Adj : ℕ → ℕ → Prop) (Closed : Finset ℕ → Prop
   intro n ih F D hcard hjF hFW hD hDF hsep halt b hjb
   by_cases hF : ∀ x ∈ F, x = j
   · exact hF b ((hsep j b hjb).mp hjF)
-  push_neg at hF
-  obtain ⟨x, hxF, hxj⟩ := hF
+  obtain ⟨x, hxF, hxj⟩ : ∃ x ∈ F, x ≠ j := by
+    by_contra hcon
+    exact hF fun x hx => by
+      by_contra hne
+      exact hcon ⟨x, hx, hne⟩
   have hnotD : ∀ a ∈ F, a ∉ D := fun a ha haD => Finset.disjoint_left.mp hDF haD ha
   -- the depths of `F` other than `j` whose parity differs from that of `j`
   set E := F.filter (fun e => e ≠ j ∧ bpar D e ≠ bpar D j) with hE
@@ -330,20 +355,20 @@ end Sieve
 
 section Bases
 
-/-- `U` and `G`, the bases that every pair of a maximum structure must use. -/
+/- `U` and `G`, the bases that every pair of a maximum structure must use. -/
 private def mustPair : Base → Bool
   | .U => true
   | .G => true
   | _ => false
 
-/-- The alphabet of a base: `0` for `A` and `U`, `1` for `G` and `C`. -/
+/- The alphabet of a base: `0` for `A` and `U`, `1` for `G` and `C`. -/
 private def color : Base → ℕ
   | .A => 0
   | .U => 0
   | .G => 1
   | .C => 1
 
-/-- The unpaired base at depth `h`. -/
+/- The unpaired base at depth `h`. -/
 private def leafBase (h : ℕ) : Base := if h % 2 = 0 then .A else .C
 
 private theorem allowedPair_false_mustPair {a b : Base} :
@@ -418,7 +443,7 @@ private theorem injOn_of_end {pair : Base → Base → Prop} {Q : Finset (ℕ ×
     · exact Or.inl h.symm
     · exact Or.inr h.symm
 
-/-- A set of positions each paired, inside the set, by some pair of a structure has an even number
+/- A set of positions each paired, inside the set, by some pair of a structure has an even number
 of elements. -/
 private theorem card_even_of_matched {pair : Base → Base → Prop} {P : Finset (ℕ × ℕ)}
     (hP : IsStructure pair 0 S P) (X : Finset ℕ)
@@ -486,7 +511,7 @@ end Structures
 
 section Layout
 
-/-- A sequence `S` whose position `t` carries the base `bas t` and belongs to a vertex of depth
+/- A sequence `S` whose position `t` carries the base `bas t` and belongs to a vertex of depth
 `dep t ≤ h`, with the alphabet of each depth fixed by its parity, the unpaired base at depth `h`,
 the parity of the positions of a set of depths below `h` before a position given by the depths
 below it, and as many `U`/`G` as `A`/`C` at the depths below `h`. -/
@@ -503,15 +528,15 @@ private structure Layout (S : List Base) (bas : ℕ → Base) (dep : ℕ → ℕ
 
 variable {S : List Base} {bas : ℕ → Base} {dep : ℕ → ℕ} {h : ℕ}
 
-/-- The positions carrying `U` or `G`. -/
+/- The positions carrying `U` or `G`. -/
 private def mustSet (S : List Base) (bas : ℕ → Base) : Finset ℕ :=
   (Finset.range S.length).filter (fun t => mustPair (bas t) = true)
 
-/-- The end of a pair carrying `U` or `G` (the first one if both do). -/
+/- The end of a pair carrying `U` or `G` (the first one if both do). -/
 private def mpEnd (bas : ℕ → Base) (p : ℕ × ℕ) : ℕ :=
   if mustPair (bas p.1) = true then p.1 else p.2
 
-/-- The other end of a pair. -/
+/- The other end of a pair. -/
 private def nmEnd (bas : ℕ → Base) (p : ℕ × ℕ) : ℕ :=
   if mustPair (bas p.1) = true then p.2 else p.1
 
@@ -626,7 +651,7 @@ section Core
 
 variable {S : List Base} {bas : ℕ → Base} {dep : ℕ → ℕ} {h : ℕ}
 
-/-- If no pair of a maximum structure leaves a set `E` of depths below `h`, every position of
+/- If no pair of a maximum structure leaves a set `E` of depths below `h`, every position of
 those depths is paired. -/
 private theorem paired_of_closed (L : Layout S bas dep h) {M : Finset (ℕ × ℕ)}
     (hM : IsStructure (allowedPair false) 0 S M) (hc : M.card = (mustSet S bas).card)
@@ -708,7 +733,7 @@ private theorem paired_of_closed (L : Layout S bas dep h) {M : Finset (ℕ × �
     · exact Or.inl (hh.symm.trans hpt)
     · exact Or.inr (hh.symm.trans hpt)
 
-/-- A pair of a structure joining two depths outside a set `D` of depths whose positions pair
+/- A pair of a structure joining two depths outside a set `D` of depths whose positions pair
 among themselves joins depths with the same parity below `D`. -/
 private theorem bpar_eq_of_arc (L : Layout S bas dep h) {M : Finset (ℕ × ℕ)}
     (hM : IsStructure (allowedPair false) 0 S M) (D : Finset ℕ) (hDh : ∀ e ∈ D, e < h)
@@ -740,7 +765,7 @@ private theorem bpar_eq_of_arc (L : Layout S bas dep h) {M : Finset (ℕ × ℕ)
   unfold bpar at e1 e2 ⊢
   omega
 
-/-- **The core.** In a layout, a structure with as many pairs as positions carrying `U` or `G`
+/- **The core.** In a layout, a structure with as many pairs as positions carrying `U` or `G`
 pairs only positions of equal depth below `h`, and pairs every position of depth below `h`. -/
 private theorem core (L : Layout S bas dep h) {M : Finset (ℕ × ℕ)}
     (hM : IsStructure (allowedPair false) 0 S M) (hc : M.card = (mustSet S bas).card) :
@@ -877,15 +902,15 @@ end Core
 
 section Labels
 
-/-- `l` is a base pair `AU`/`UA` at even depth `d` and `GC`/`CG` at odd depth. -/
+/- `l` is a base pair `AU`/`UA` at even depth `d` and `GC`/`CG` at odd depth. -/
 private def IsPairLabel (d : ℕ) (l : Base × Option Base) : Prop :=
   if d % 2 = 0 then l = (.A, some .U) ∨ l = (.U, some .A)
   else l = (.G, some .C) ∨ l = (.C, some .G)
 
-/-- `A` and `G`, the first bases of the forward pairs `AU` and `GC`. -/
+/- `A` and `G`, the first bases of the forward pairs `AU` and `GC`. -/
 private def IsOpener (b : Base) : Prop := b = .A ∨ b = .G
 
-/-- The conditions at a vertex of depth `d` with label `l` whose children carry the labels `ls`:
+/- The conditions at a vertex of depth `d` with label `l` whose children carry the labels `ls`:
 depth at most `h`; a base pair of the alphabet of its depth below `h`; the unpaired base, and no
 children, at depth `h`; and, at depth at most `h - 2`, at most two children, a forward pair before a
 reverse pair when there are two. -/
@@ -898,7 +923,7 @@ private def okStep (h : ℕ) (l : Base × Option Base)
     (cs : List ((Base × Option Base) × (ℕ → Prop))) : (Base × Option Base) × (ℕ → Prop) :=
   (l, fun d => LocalOK h l (cs.map Prod.fst) d ∧ ∀ c ∈ cs, c.2 (d + 1))
 
-/-- Every vertex of the labelled tree `t`, whose root has depth `d`, satisfies `LocalOK h`. -/
+/- Every vertex of the labelled tree `t`, whose root has depth `d`, satisfies `LocalOK h`. -/
 private def OK (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base)) (d : ℕ) : Prop :=
   (foldTree (okStep h) t).2 d
 
@@ -937,7 +962,7 @@ private theorem OK_root_facts {h : ℕ} {l : Base × Option Base}
     obtain ⟨hl, hls⟩ := hleaf hd
     exact Or.inr ⟨hd, hl, List.map_eq_nil_iff.mp hls⟩
 
-/-- The positions of a subtree satisfying the conditions: depth between `d` and `h`, the alphabet
+/- The positions of a subtree satisfying the conditions: depth between `d` and `h`, the alphabet
 of the depth, and the unpaired base at depth `h`. -/
 private theorem toks_facts (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base)) :
     ∀ d, OK h t d → ∀ x ∈ toks t d,
@@ -971,7 +996,7 @@ private theorem toks_facts (h : ℕ) (t : EulerTourTree.Tree (Base × Option Bas
         exact ⟨le_refl _, hdh, hc, fun hd => absurd (show d = h from hd) (by omega)⟩
       · simp at hy
 
-/-- The number of positions of a list whose depth lies in `D`. -/
+/- The number of positions of a list whose depth lies in `D`. -/
 private def cnt (D : Finset ℕ) (v : List (Base × ℕ)) : ℕ :=
   v.countP (fun x => decide (x.2 ∈ D))
 
@@ -1030,7 +1055,7 @@ private theorem card_filter_Ico_self (D : Finset ℕ) (d : ℕ) :
   intro e _ he
   omega
 
-private theorem forest_even (h : ℕ) (D : Finset ℕ)
+private theorem forest_even (D : Finset ℕ)
     (cs : List (EulerTourTree.Tree (Base × Option Base))) (d : ℕ)
     (heven : ∀ c ∈ cs, cnt D (toks c d) % 2 = 0) :
     cnt D (cs.map fun c => toks c d).flatten % 2 = 0 := by
@@ -1075,7 +1100,7 @@ private theorem forest_par (D : Finset ℕ)
         obtain ⟨rfl, _⟩ := hxq
         exact htree c List.mem_cons_self p x bs hc hx
 
-/-- The parity of the positions of a set `D` of depths below `h` in a subtree: even in total, and,
+/- The parity of the positions of a set `D` of depths below `h` in a subtree: even in total, and,
 before a position of depth `e ∉ D`, the parity of the number of elements of `D` in `[d, e)`. -/
 private theorem toks_par (h : ℕ) (D : Finset ℕ) (hD : ∀ e ∈ D, e < h)
     (t : EulerTourTree.Tree (Base × Option Base)) :
@@ -1090,7 +1115,7 @@ private theorem toks_par (h : ℕ) (D : Finset ℕ) (hD : ∀ e ∈ D, e < h)
     have hev : ∀ c ∈ cs, cnt D (toks c (d + 1)) % 2 = 0 :=
       fun c hc => (ih c hc (d + 1) (hcs c hc)).1
     have htr := fun c hc => (ih c hc (d + 1) (hcs c hc)).2
-    have hF := forest_even h D cs (d + 1) hev
+    have hF := forest_even D cs (d + 1) hev
     have hFp := forest_par D cs (d + 1) htr hev
     rw [toks_node, List.cons_append]
     -- the depth of every position after the root's first one, outside the children, is `d`
@@ -1202,14 +1227,16 @@ private theorem card_filter_range_eq_countP (w : List (Base × ℕ)) (P : Base �
 
 private theorem getElem?_mid {w pre v post : List (Base × ℕ)} (hw : w = pre ++ v ++ post)
     {i : ℕ} (hi : i < v.length) : w[pre.length + i]? = v[i]? := by
-  rw [hw, List.append_assoc, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
+  rw [hw, List.append_assoc,
+    List.getElem?_append_right (l₁ := pre) (i := pre.length + i) (by omega),
+    Nat.add_sub_cancel_left,
     List.getElem?_append_left hi]
 
 private theorem getD_eq_of_getElem? {w : List (Base × ℕ)} {s : ℕ} {x : Base × ℕ}
     (hx : w[s]? = some x) : w.getD s (.A, 0) = x := by
   rw [List.getD_eq_getElem?_getD, hx, Option.getD_some]
 
-/-- The layout of a labelled tree satisfying the conditions with leaf depth `h`. -/
+/- The layout of a labelled tree satisfying the conditions with leaf depth `h`. -/
 private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option Base))
     (hok : OK h τ 0) :
     Layout (sequence τ) (fun t => ((toks τ 0).getD t (.A, 0)).1)
@@ -1272,7 +1299,7 @@ private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option 
     rw [h1, h2]
     exact toks_count h E hE τ 0 hok
 
-/-- Pairs `(i, j)`, `i < j`, no two sharing a position or crossing. -/
+/- Pairs `(i, j)`, `i < j`, no two sharing a position or crossing. -/
 private def Nested (P : Finset (ℕ × ℕ)) : Prop :=
   (∀ p ∈ P, p.1 < p.2) ∧ ∀ p ∈ P, ∀ q ∈ P, p ≠ q →
     (p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) ∧ ¬ (p.1 < q.1 ∧ q.1 < p.2 ∧ p.2 < q.2)
@@ -1309,7 +1336,7 @@ private theorem nested_root {P : Finset (ℕ × ℕ)} (hP : Nested P) {k m : ℕ
     refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> simp only <;> omega
   · exact absurd ((Finset.mem_singleton.mp hp).trans (Finset.mem_singleton.mp hq).symm) hpq
 
-/-- The pairs of a tree whose positions start at `k` are nested pairs of positions in
+/- The pairs of a tree whose positions start at `k` are nested pairs of positions in
 `[k, k + numPositions t)`. -/
 private theorem arcsFrom_facts (t : EulerTourTree.Tree Bool) :
     ∀ k, Nested (arcsFrom t k) ∧ ∀ p ∈ arcsFrom t k, k ≤ p.1 ∧ p.2 < k + numPositions t := by
@@ -1385,7 +1412,7 @@ private theorem forest_depth {h : ℕ} {cs : List (EulerTourTree.Tree (Base × O
   obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hL'
   exact (toks_facts h c (d + 1) (hcs c hc) x hxL').1
 
-/-- Reading the positions of a subtree with two dots at its root inside a list: its first and last
+/- Reading the positions of a subtree with two dots at its root inside a list: its first and last
 positions carry the root's bases at depth `d`, and those between them have larger depth. -/
 private theorem read_two_dot {h : ℕ} {w pre post : List (Base × ℕ)} {l : Base × Option Base}
     {cs : List (EulerTourTree.Tree (Base × Option Base))} {d : ℕ} {y : Base}
@@ -1401,14 +1428,13 @@ private theorem read_two_dot {h : ℕ} {w pre post : List (Base × ℕ)} {l : Ba
   have ht := toks_two_dot l cs d hy
   rw [← hF] at ht
   have hlen : (toks (.node l cs) d).length = F.length + 2 := by
-    rw [ht]; simp only [List.length_cons, List.length_append, List.length_singleton]
+    rw [ht]; simp only [List.length_cons, List.length_append, List.length_singleton] <;> omega
   have hwl : w.length = pre.length + (toks (.node l cs) d).length + post.length := by
     rw [hw]; simp only [List.length_append]
   refine ⟨by omega, by omega, ?_, ?_, ?_⟩
   · have := getElem?_mid hw (i := 0) (by omega)
     rw [Nat.add_zero] at this
-    rw [this, ht]
-    rfl
+    rw [this, ht, List.getElem?_cons_zero]
   · have := getElem?_mid hw (i := F.length + 1) (by omega)
     rw [show pre.length + (toks (.node l cs) d).length - 1 = pre.length + (F.length + 1) by
       omega, this, ht, List.getElem?_cons_succ, List.getElem?_concat_length]
@@ -1416,7 +1442,7 @@ private theorem read_two_dot {h : ℕ} {w pre post : List (Base × ℕ)} {l : Ba
     obtain ⟨i, rfl⟩ : ∃ i, s = pre.length + (i + 1) := ⟨s - pre.length - 1, by omega⟩
     have hi : i < F.length := by omega
     refine ⟨F[i], ?_, forest_depth hcs _ (List.getElem_mem hi)⟩
-    rw [getElem?_mid hw (by omega), ht, List.getElem?_cons_succ,
+    rw [getElem?_mid hw (i := i + 1) (by omega), ht, List.getElem?_cons_succ,
       List.getElem?_append_left hi, List.getElem?_eq_getElem hi]
 
 private theorem arcsForest_leaves {h : ℕ} :
@@ -1434,14 +1460,14 @@ private theorem arcsForest_leaves {h : ℕ} :
       shape_node, arcsFrom_node]
     simp [arcsForest]
 
-/-- A list split around the positions of each child of a vertex. -/
+/- A list split around the positions of each child of a vertex. -/
 private theorem split_forest (pre post v : List (Base × ℕ)) (rest : List (List (Base × ℕ))) :
     pre ++ (v :: rest).flatten ++ post = pre ++ v ++ (rest.flatten ++ post) ∧
       pre ++ (v :: rest).flatten ++ post = (pre ++ v) ++ rest.flatten ++ post := by
   simp only [List.flatten_cons, List.append_assoc]
   exact ⟨rfl, rfl⟩
 
-/-- Every pair of a labelled tree joins complementary bases at equal depth. -/
+/- Every pair of a labelled tree joins complementary bases at equal depth. -/
 private theorem arcs_compl (h : ℕ) (w : List (Base × ℕ))
     (t : EulerTourTree.Tree (Base × Option Base)) :
     ∀ d pre post, OK h t d → w = pre ++ toks t d ++ post →
@@ -1488,7 +1514,7 @@ private theorem arcs_compl (h : ℕ) (w : List (Base × ℕ))
         obtain ⟨_, _, h0, hlast, _⟩ := read_two_dot hok hy hw
         have hm : (toks (.node l cs) d).length = ((cs.map shape).map numPositions).sum + 2 := by
           rw [toks_two_dot l cs d hy, forest_length cs (d + 1)]
-          simp only [List.length_cons, List.length_append, List.length_singleton]
+          simp only [List.length_cons, List.length_append, List.length_singleton] <;> omega
         rw [hp]
         refine ⟨l.1, y, d, h0, ?_, hpair⟩
         rw [show pre.length + 1 + ((cs.map shape).map numPositions).sum =
@@ -1517,7 +1543,7 @@ private theorem arcsForest_ge (cs : List (EulerTourTree.Tree Bool)) :
 private theorem mustPair_leafBase (h : ℕ) : mustPair (leafBase h) = false := by
   unfold leafBase; split_ifs <;> rfl
 
-/-- The pairs of a labelled tree are as many as its positions carrying `U` or `G`. -/
+/- The pairs of a labelled tree are as many as its positions carrying `U` or `G`. -/
 private theorem arcs_card (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base)) :
     ∀ d k, OK h t d →
       (arcsFrom (shape t) k).card = (toks t d).countP (fun x => mustPair x.1) := by
@@ -1558,11 +1584,11 @@ private theorem arcs_card (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base
         simp at this
     · simp [arcsForest, mustPair_leafBase]
 
-/-- Positions `[k, k + m)` that no pair of `M` leaves. -/
+/- Positions `[k, k + m)` that no pair of `M` leaves. -/
 private def IClosed (M : Finset (ℕ × ℕ)) (k m : ℕ) : Prop :=
   ∀ p ∈ M, (k ≤ p.1 ∧ p.1 < k + m) ↔ (k ≤ p.2 ∧ p.2 < k + m)
 
-/-- A structure on the bases of `w` whose pairs join positions of equal depth, pairing every
+/- A structure on the bases of `w` whose pairs join positions of equal depth, pairing every
 position of depth below `h`. -/
 private structure ForceHyp (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ)) (h : ℕ) : Prop where
   struct : IsStructure (allowedPair false) 0 (w.map Prod.fst) M
@@ -1631,7 +1657,7 @@ end Forcing2
 
 section Forcing3
 
-/-- **Forcing.** A structure that pairs positions of equal depth, pairs every position of depth
+/- **Forcing.** A structure that pairs positions of equal depth, pairs every position of depth
 below `h`, and does not leave the positions of a subtree contains the pairs of that subtree. -/
 private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ)) (H : ForceHyp w M h)
     (t : EulerTourTree.Tree (Base × Option Base)) :
@@ -1652,8 +1678,7 @@ private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ
     set m := (toks (.node l cs) d).length with hm
     have hΣ : ((cs.map shape).map numPositions).sum = m - 2 := by
       rw [hm, toks_two_dot l cs d hy, forest_length cs (d + 1)]
-      simp only [List.length_cons, List.length_append, List.length_singleton]
-      omega
+      simp only [List.length_cons, List.length_append, List.length_singleton] <;> omega
     -- the root's two positions pair with each other
     have hroot : (k, k + m - 1) ∈ M := by
       obtain ⟨p, hp, hpk⟩ := force_paired H h0 hlt
@@ -1850,7 +1875,7 @@ end Forcing3
 
 section Design
 
-/-- **A labelled tree satisfying the depth conditions is a design for its structure**, in both
+/- **A labelled tree satisfying the depth conditions is a design for its structure**, in both
 models. -/
 private theorem design_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option Base))
     (hok : OK h τ 0) (wb : Bool) :
@@ -1906,4 +1931,870 @@ private theorem design_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option 
 
 end Design
 
+/-! ### Vertex data, heights and deleting the deepest vertices -/
+
+section Bridge
+
+variable {α : Type*}
+
+/- The vertex data of a tree whose root has depth `d`. -/
+private noncomputable def vd (t : EulerTourTree.Tree α) (d : ℕ) : List (ℕ × α × ℕ) :=
+  foldTree (fun a (fs : List (ℕ → List (ℕ × α × ℕ))) d =>
+    (d, a, fs.length) :: (fs.map fun f => f (d + 1)).flatten) t d
+
+private theorem vertexData_eq (t : EulerTourTree.Tree α) : vertexData t = vd t 0 := rfl
+
+private theorem vd_node (a : α) (cs : List (EulerTourTree.Tree α)) (d : ℕ) :
+    vd (.node a cs) d = (d, a, cs.length) :: (cs.map fun c => vd c (d + 1)).flatten := by
+  simp only [vd, foldTree_node, List.length_map, List.map_map, Function.comp_def]
+
+private theorem mem_vd_node {a : α} {cs : List (EulerTourTree.Tree α)} {d : ℕ}
+    {v : ℕ × α × ℕ} :
+    v ∈ vd (.node a cs) d ↔ v = (d, a, cs.length) ∨ ∃ c ∈ cs, v ∈ vd c (d + 1) := by
+  rw [vd_node, List.mem_cons, List.mem_flatten]
+  constructor
+  · rintro (h | ⟨L, hL, hv⟩)
+    · exact Or.inl h
+    · obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hL
+      exact Or.inr ⟨c, hc, hv⟩
+  · rintro (h | ⟨c, hc, hv⟩)
+    · exact Or.inl h
+    · exact Or.inr ⟨_, List.mem_map.mpr ⟨c, hc, rfl⟩, hv⟩
+
+private theorem vd_depth_ge (t : EulerTourTree.Tree α) : ∀ d, ∀ v ∈ vd t d, d ≤ v.1 := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node a cs ih =>
+    intro d v hv
+    rcases mem_vd_node.mp hv with rfl | ⟨c, hc, hv⟩
+    · exact le_refl _
+    · have := ih c hc (d + 1) v hv
+      omega
+
+/- A recursive height: `0` at a leaf, one more than the largest height of a child otherwise. -/
+private noncomputable def ht : EulerTourTree.Tree α → ℕ :=
+  foldTree fun _ (hs : List ℕ) => (hs.map (· + 1)).foldr max 0
+
+private theorem ht_node (a : α) (cs : List (EulerTourTree.Tree α)) :
+    ht (.node a cs) = (cs.map fun c => ht c + 1).foldr max 0 := by
+  simp only [ht, foldTree_node, List.map_map, Function.comp_def]
+
+private theorem foldr_max_init (l : List ℕ) (b : ℕ) :
+    l.foldr max b = max (l.foldr max 0) b := by
+  induction l with
+  | nil => simp
+  | cons x l ih => simp only [List.foldr_cons, ih]; omega
+
+private theorem foldr_max_append (l r : List ℕ) :
+    (l ++ r).foldr max 0 = max (l.foldr max 0) (r.foldr max 0) := by
+  rw [List.foldr_append, foldr_max_init]
+
+private theorem foldr_max_flatten (L : List (List ℕ)) :
+    L.flatten.foldr max 0 = (L.map fun l => l.foldr max 0).foldr max 0 := by
+  induction L with
+  | nil => rfl
+  | cons l L ih => rw [List.flatten_cons, foldr_max_append, ih, List.map_cons, List.foldr_cons]
+
+private theorem le_foldr_max {l : List ℕ} {x : ℕ} (hx : x ∈ l) : x ≤ l.foldr max 0 := by
+  induction l with
+  | nil => simp at hx
+  | cons y l ih =>
+    rw [List.foldr_cons]
+    rcases List.mem_cons.mp hx with rfl | hx
+    · omega
+    · have := ih hx
+      omega
+
+private theorem foldr_max_map_add (l : List ℕ) (d : ℕ) :
+    max d ((l.map fun x => d + x).foldr max 0) = d + l.foldr max 0 := by
+  induction l with
+  | nil => simp
+  | cons x l ih =>
+    simp only [List.map_cons, List.foldr_cons]
+    omega
+
+private theorem foldr_max_map_min (l : List ℕ) (K : ℕ) :
+    (l.map fun x => min x K).foldr max 0 = min (l.foldr max 0) K := by
+  induction l with
+  | nil => simp
+  | cons x l ih =>
+    simp only [List.map_cons, List.foldr_cons, ih]
+    omega
+
+/- The largest depth in the vertex data of a tree whose root has depth `d` is `d` plus its
+recursive height. -/
+private theorem foldr_max_vd (t : EulerTourTree.Tree α) :
+    ∀ d, ((vd t d).map Prod.fst).foldr max 0 = d + ht t := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node a cs ih =>
+    intro d
+    rw [vd_node, ht_node, List.map_cons, List.foldr_cons, List.map_flatten, foldr_max_flatten]
+    simp only [List.map_map, Function.comp_def]
+    have hcs : (cs.map fun x => ((vd x (d + 1)).map Prod.fst).foldr max 0) =
+        (cs.map fun c => d + (ht c + 1)) :=
+      List.map_congr_left fun c hc => by rw [ih c hc (d + 1)]; omega
+    rw [hcs]
+    have := foldr_max_map_add (cs.map fun c => ht c + 1) d
+    simp only [List.map_map, Function.comp_def] at this
+    exact this
+
+private theorem height_eq_ht (t : EulerTourTree.Tree α) : height t = ht t := by
+  rw [height, vertexData_eq, foldr_max_vd, Nat.zero_add]
+
+private theorem le_height {t : EulerTourTree.Tree α} {v : ℕ × α × ℕ}
+    (hv : v ∈ vertexData t) : v.1 ≤ height t :=
+  le_foldr_max (List.mem_map.mpr ⟨v, hv, rfl⟩)
+
+/- Deleting the vertices of depth at least `H` from a tree whose root has depth `d`. -/
+private noncomputable def dm (H : ℕ) (t : EulerTourTree.Tree α) (d : ℕ) :
+    EulerTourTree.Tree α :=
+  foldTree (fun a (fs : List (ℕ → EulerTourTree.Tree α)) d =>
+    .node a (if d + 1 < H then fs.map fun f => f (d + 1) else [])) t d
+
+private theorem deleteMaxDepth_eq (t : EulerTourTree.Tree α) :
+    deleteMaxDepth t = dm (height t) t 0 := rfl
+
+private theorem dm_node (H : ℕ) (a : α) (cs : List (EulerTourTree.Tree α)) (d : ℕ) :
+    dm H (.node a cs) d = .node a (if d + 1 < H then cs.map fun c => dm H c (d + 1) else []) := by
+  simp only [dm, foldTree_node, List.map_map, Function.comp_def]
+
+private theorem ht_dm (H : ℕ) (t : EulerTourTree.Tree α) :
+    ∀ d, ht (dm H t d) = min (ht t) (H - 1 - d) := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node a cs ih =>
+    intro d
+    rw [dm_node, ht_node, ht_node]
+    split_ifs with hd
+    · rw [List.map_map]
+      have hcs : (cs.map ((fun c => ht c + 1) ∘ fun c => dm H c (d + 1))) =
+          (cs.map fun c => ht c + 1).map fun x => min x (H - 1 - d) := by
+        rw [List.map_map]
+        refine List.map_congr_left fun c hc => ?_
+        simp only [Function.comp_apply]
+        rw [ih c hc (d + 1)]
+        omega
+      rw [hcs, foldr_max_map_min]
+    · simp only [List.map_nil, List.foldr_nil]
+      omega
+
+/- Vertices of depth below `H - 1` keep their data when the vertices of depth at least `H` are
+deleted. -/
+private theorem vd_dm_of (H : ℕ) (t : EulerTourTree.Tree α) :
+    ∀ d, ∀ v ∈ vd t d, v.1 + 1 < H → v ∈ vd (dm H t d) d := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node a cs ih =>
+    intro d v hv hvH
+    rw [dm_node]
+    rcases mem_vd_node.mp hv with rfl | ⟨c, hc, hv⟩
+    · have hvH' : d + 1 < H := hvH
+      rw [if_pos hvH']
+      exact mem_vd_node.mpr (Or.inl (by simp))
+    · have hd := vd_depth_ge c (d + 1) v hv
+      rw [if_pos (show d + 1 < H by omega)]
+      refine mem_vd_node.mpr (Or.inr ⟨dm H c (d + 1), List.mem_map.mpr ⟨c, hc, rfl⟩, ?_⟩)
+      exact ih c hc (d + 1) v hv hvH
+
+/- The vertices left after deleting those of depth at least `H` come from vertices of the tree,
+with their children kept below depth `H - 1`. -/
+private theorem vd_dm_inv (H : ℕ) (t : EulerTourTree.Tree α) :
+    ∀ d, ∀ v ∈ vd (dm H t d) d, v.1 ≤ max d (H - 1) ∧
+      ∃ k, (v.1, v.2.1, k) ∈ vd t d ∧ v.2.2 = if v.1 + 1 < H then k else 0 := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node a cs ih =>
+    intro d v hv
+    rw [dm_node] at hv
+    rcases mem_vd_node.mp hv with rfl | ⟨c', hc', hv⟩
+    · refine ⟨le_max_left _ _, cs.length, mem_vd_node.mpr (Or.inl rfl), ?_⟩
+      simp only
+      split_ifs <;> simp
+    · split_ifs at hc' with hd
+      · obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hc'
+        obtain ⟨hle, k, hk, hv2⟩ := ih c hc (d + 1) v hv
+        refine ⟨by omega, k, mem_vd_node.mpr (Or.inr ⟨c, hc, hk⟩), hv2⟩
+      · simp at hc'
+
+end Bridge
+
+/-! ### The natural labelling of a perfect tree -/
+
+section Natural
+
+private theorem vd_forall_node {α : Type*} {P : ℕ × α × ℕ → Prop} {a : α}
+    {cs : List (EulerTourTree.Tree α)} {d : ℕ} :
+    (∀ v ∈ vd (.node a cs) d, P v) ↔ P (d, a, cs.length) ∧ ∀ c ∈ cs, ∀ v ∈ vd c (d + 1), P v := by
+  constructor
+  · intro hP
+    exact ⟨hP _ (mem_vd_node.mpr (Or.inl rfl)),
+      fun c hc v hv => hP v (mem_vd_node.mpr (Or.inr ⟨c, hc, hv⟩))⟩
+  · rintro ⟨h0, hcs⟩ v hv
+    rcases mem_vd_node.mp hv with rfl | ⟨c, hc, hv⟩
+    · exact h0
+    · exact hcs c hc v hv
+
+/- Every vertex at depth `e` has one dot exactly when `e = H`, and no vertex is deeper than
+`H`. -/
+private def PU (H : ℕ) (t : EulerTourTree.Tree Bool) (d : ℕ) : Prop :=
+  ∀ v ∈ vd t d, (v.2.1 = false ↔ v.1 = H) ∧ v.1 ≤ H
+
+/- Every vertex at depth at most `H - 2` has exactly two children. -/
+private def PF (H : ℕ) (t : EulerTourTree.Tree Bool) (d : ℕ) : Prop :=
+  ∀ v ∈ vd t d, v.1 + 2 ≤ H → v.2.2 = 2
+
+private theorem PU_leaf {H : ℕ} {t : EulerTourTree.Tree Bool} (hPU : PU H t H) :
+    t = .node false [] := by
+  obtain ⟨b, cs⟩ := t
+  obtain ⟨⟨hb, _⟩, hcs⟩ := vd_forall_node.mp hPU
+  have hbf : b = false := hb.mpr rfl
+  cases cs with
+  | nil => rw [hbf]
+  | cons c cs =>
+    obtain ⟨c', cs'⟩ := c
+    have h' : H + 1 ≤ H := (hcs _ List.mem_cons_self _ (mem_vd_node.mpr (Or.inl rfl))).2
+    omega
+
+private theorem naturalLabel_leaf (H i : ℕ) : naturalLabel H H i = (leafBase H, none) := by
+  unfold naturalLabel leafBase
+  rw [if_pos rfl]
+  by_cases hev : Even H
+  · rw [if_pos hev, if_pos (Nat.even_iff.mp hev)]
+  · rw [if_neg hev, if_neg (fun h => hev (Nat.even_iff.mpr h))]
+
+private theorem naturalLabel_pair {H e i : ℕ} (he : e ≠ H) :
+    IsPairLabel e (naturalLabel H e i) := by
+  unfold IsPairLabel naturalLabel
+  rw [if_neg he]
+  by_cases hev : Even e
+  · rw [if_pos (Nat.even_iff.mp hev), if_pos hev]
+    split_ifs <;> simp
+  · rw [if_neg (fun h => hev (Nat.even_iff.mpr h)), if_neg hev]
+    split_ifs <;> simp
+
+private theorem naturalLabel_opener {H e i : ℕ} (he : e ≠ H) :
+    IsOpener (naturalLabel H e i).1 ↔ Even i := by
+  unfold naturalLabel IsOpener
+  rw [if_neg he]
+  split_ifs <;> simp_all
+
+private noncomputable def nlStep (H : ℕ) (_ : Bool)
+    (fs : List (ℕ → (ℕ → ℕ) → EulerTourTree.Tree (Base × Option Base) × (ℕ → ℕ))) (d : ℕ)
+    (seen : ℕ → ℕ) : EulerTourTree.Tree (Base × Option Base) × (ℕ → ℕ) :=
+  let r := fs.foldl (fun acc f => let x := f (d + 1) acc.2; (acc.1 ++ [x.1], x.2))
+    ([], Function.update seen d (seen d + 1))
+  (.node (naturalLabel H d (seen d)) r.1, r.2)
+
+/- The natural labelling of a tree whose root has depth `d`, with `seen` counting the vertices
+of each depth met so far. -/
+private noncomputable def nl (H : ℕ) (t : EulerTourTree.Tree Bool) (d : ℕ) (s : ℕ → ℕ) :
+    EulerTourTree.Tree (Base × Option Base) × (ℕ → ℕ) :=
+  foldTree (nlStep H) t d s
+
+private theorem naturalLabelling_eq (t : EulerTourTree.Tree Bool) :
+    naturalLabelling t = (nl (height t) t 0 fun _ => 0).1 := rfl
+
+private noncomputable def nlKids (H d : ℕ) : List (EulerTourTree.Tree Bool) →
+    List (EulerTourTree.Tree (Base × Option Base)) × (ℕ → ℕ) →
+    List (EulerTourTree.Tree (Base × Option Base)) × (ℕ → ℕ)
+  | [], acc => acc
+  | c :: cs, acc => nlKids H d cs (acc.1 ++ [(nl H c (d + 1) acc.2).1], (nl H c (d + 1) acc.2).2)
+
+private theorem foldl_nlStep (H d : ℕ) (cs : List (EulerTourTree.Tree Bool)) :
+    ∀ acc, (cs.map (foldTree (nlStep H))).foldl
+      (fun acc f => (acc.1 ++ [(f (d + 1) acc.2).1], (f (d + 1) acc.2).2)) acc =
+        nlKids H d cs acc := by
+  induction cs with
+  | nil => intro acc; rfl
+  | cons c cs ih =>
+    intro acc
+    rw [List.map_cons, List.foldl_cons, ih]
+    rfl
+
+private theorem nl_node (H : ℕ) (b : Bool) (cs : List (EulerTourTree.Tree Bool)) (d : ℕ)
+    (s : ℕ → ℕ) :
+    nl H (.node b cs) d s =
+      (.node (naturalLabel H d (s d)) (nlKids H d cs ([], Function.update s d (s d + 1))).1,
+        (nlKids H d cs ([], Function.update s d (s d + 1))).2) := by
+  unfold nl
+  rw [foldTree_node]
+  simp only [nlStep]
+  rw [foldl_nlStep]
+
+private theorem nlKids_leaves (H d : ℕ) (hd : d + 1 = H) :
+    ∀ (cs : List (EulerTourTree.Tree Bool)), (∀ c ∈ cs, c = .node false []) →
+      ∀ acc s, (nlKids H d cs (acc, s)).1 = acc ++ cs.map (fun _ => .node (leafBase H, none) []) ∧
+        ∀ e < H, (nlKids H d cs (acc, s)).2 e = s e := by
+  intro cs
+  induction cs with
+  | nil => intro _ acc s; simp [nlKids]
+  | cons c cs ih =>
+    intro hcs acc s
+    have hc := hcs c List.mem_cons_self
+    subst hc
+    have hnl : nl H (.node false []) (d + 1) s =
+        (.node (leafBase H, none) [], Function.update s (d + 1) (s (d + 1) + 1)) := by
+      rw [nl_node, hd, naturalLabel_leaf]
+      rfl
+    simp only [nlKids]
+    rw [hnl]
+    obtain ⟨h1, h2⟩ := ih (fun c hc => hcs c (List.mem_cons_of_mem _ hc)) _ _
+    refine ⟨by rw [h1]; simp, fun e he => ?_⟩
+    rw [h2 e he, Function.update_of_ne (show e ≠ d + 1 by omega)]
+
+/- The vertices of depth `e` with `d < e ≤ H - 1` already met are `2 ^ (e - d)` times as many as
+those of depth `d`. -/
+private def Inv (H d : ℕ) (s : ℕ → ℕ) : Prop :=
+  ∀ e, d < e → e + 1 ≤ H → s e = 2 ^ (e - d) * s d
+
+private theorem pow_sub_succ {e d : ℕ} (hde : d < e) : 2 ^ (e - d) = 2 ^ (e - (d + 1)) * 2 := by
+  rw [← pow_succ]
+  congr 1
+  omega
+
+/- **The natural labelling of a perfect tree.** It satisfies the depth conditions, has the tree as
+its shape, labels the root by the count of its depth met so far, and adds `2 ^ (e - d)` to the count
+of each depth `e` with `d ≤ e ≤ H - 1`. -/
+private theorem nl_perfect (H : ℕ) (t : EulerTourTree.Tree Bool) :
+    ∀ d s, PU H t d → PF H t d → Inv H d s →
+      OK H (nl H t d s).1 d ∧ shape (nl H t d s).1 = t ∧
+        (nl H t d s).1.root = naturalLabel H d (s d) ∧
+        (∀ e < d, (nl H t d s).2 e = s e) ∧
+        (∀ e, d ≤ e → e + 1 ≤ H → (nl H t d s).2 e = s e + 2 ^ (e - d)) := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node b cs ih =>
+    intro d s hPU hPF hInv
+    obtain ⟨⟨hb, hdH⟩, hcsPU⟩ := vd_forall_node.mp hPU
+    obtain ⟨hlen, hcsPF⟩ := vd_forall_node.mp hPF
+    have hb' : b = false ↔ d = H := hb
+    have hdH' : d ≤ H := hdH
+    have hlen' : d + 2 ≤ H → cs.length = 2 := hlen
+    rw [nl_node]
+    rcases Nat.lt_or_ge d H with hlt | hge
+    swap
+    · -- a leaf of depth `H`
+      have hd : d = H := by omega
+      have hbf : b = false := hb'.mpr hd
+      have hcs : cs = [] := by
+        cases cs with
+        | nil => rfl
+        | cons c cs =>
+          obtain ⟨c', cs'⟩ := c
+          have h' : d + 1 ≤ H :=
+            (hcsPU _ List.mem_cons_self _ (mem_vd_node.mpr (Or.inl rfl))).2
+          omega
+      subst hbf hcs
+      refine ⟨?_, ?_, rfl, fun e he => ?_, fun e h1 h2 => absurd h2 (by omega)⟩
+      · show OK H (.node (naturalLabel H d (s d)) []) d
+        rw [OK_node, hd, naturalLabel_leaf]
+        exact ⟨⟨le_refl _, fun h => absurd h (lt_irrefl _), fun _ => ⟨rfl, rfl⟩,
+          fun h => absurd h (by omega)⟩, by simp⟩
+      · show shape (.node (naturalLabel H d (s d)) []) = .node false []
+        rw [shape_node, hd, naturalLabel_leaf]
+        rfl
+      · show Function.update s d (s d + 1) e = s e
+        exact Function.update_of_ne (by omega) _ _
+    have hbt : b = true := by
+      cases b
+      · exact absurd (hb'.mp rfl) (by omega)
+      · rfl
+    subst hbt
+    have hpair := naturalLabel_pair (H := H) (i := s d) (show d ≠ H by omega)
+    obtain ⟨y, hy, _⟩ := pairLabel_facts hpair
+    by_cases hd1 : d + 1 = H
+    · -- the children are leaves of depth `H`
+      have hleaves : ∀ c ∈ cs, c = .node false [] := fun c hc =>
+        PU_leaf (hd1 ▸ hcsPU c hc)
+      obtain ⟨hk1, hk2⟩ := nlKids_leaves H d hd1 cs hleaves [] (Function.update s d (s d + 1))
+      rw [List.nil_append] at hk1
+      refine ⟨?_, ?_, rfl, fun e he => ?_, fun e h1 h2 => ?_⟩
+      · show OK H (.node (naturalLabel H d (s d))
+          (nlKids H d cs ([], Function.update s d (s d + 1))).1) d
+        rw [OK_node, hk1]
+        refine ⟨⟨by omega, fun _ => hpair, fun h => absurd h (by omega),
+          fun h => absurd h (by omega)⟩, fun c hc => ?_⟩
+        obtain ⟨c', _, rfl⟩ := List.mem_map.mp hc
+        rw [OK_node]
+        exact ⟨⟨by omega, fun h => absurd h (by omega), fun _ => ⟨rfl, rfl⟩,
+          fun h => absurd h (by omega)⟩, by simp⟩
+      · show shape (.node (naturalLabel H d (s d))
+          (nlKids H d cs ([], Function.update s d (s d + 1))).1) = .node true cs
+        rw [shape_node, hk1, hy]
+        have hmap : (cs.map fun _ => (EulerTourTree.Tree.node (leafBase H, none) [] :
+            EulerTourTree.Tree (Base × Option Base))).map shape = cs := by
+          rw [List.map_map]
+          conv_rhs => rw [← List.map_id cs]
+          refine List.map_congr_left fun c hc => ?_
+          rw [hleaves c hc]
+          simp [shape_node]
+        rw [hmap]
+        rfl
+      · show (nlKids H d cs ([], Function.update s d (s d + 1))).2 e = s e
+        rw [hk2 e (by omega), Function.update_of_ne (show e ≠ d by omega)]
+      · have he : e = d := by omega
+        rw [he]
+        show (nlKids H d cs ([], Function.update s d (s d + 1))).2 d = s d + 2 ^ (d - d)
+        rw [hk2 d (by omega), Function.update_self, Nat.sub_self, pow_zero]
+    · -- two children
+      have hcs2 : cs.length = 2 := hlen' (by omega)
+      obtain _ | ⟨c1, _ | ⟨c2, _ | ⟨c3, rest⟩⟩⟩ := cs
+      · simp at hcs2
+      · simp at hcs2
+      swap
+      · simp at hcs2
+      have hPU1 := hcsPU c1 List.mem_cons_self
+      have hPU2 := hcsPU c2 (List.mem_cons_of_mem _ List.mem_cons_self)
+      have hPF1 := hcsPF c1 List.mem_cons_self
+      have hPF2 := hcsPF c2 (List.mem_cons_of_mem _ List.mem_cons_self)
+      set s1 := Function.update s d (s d + 1) with hs1
+      have hs1d : s1 d = s d + 1 := by rw [hs1, Function.update_self]
+      have hs1e : ∀ e, e ≠ d → s1 e = s e := fun e he => by
+        rw [hs1, Function.update_of_ne he]
+      have hsd1 : s (d + 1) = 2 * s d := by
+        rw [hInv (d + 1) (by omega) (by omega), Nat.add_sub_cancel_left, pow_one]
+      have hInv1 : Inv H (d + 1) s1 := by
+        intro e he1 he2
+        rw [hs1e e (by omega), hs1e (d + 1) (by omega), hInv e (by omega) he2, hsd1,
+          pow_sub_succ (show d < e by omega)]
+        ring
+      obtain ⟨hok1, hsh1, hr1, hlo1, hhi1⟩ := ih c1 List.mem_cons_self (d + 1) s1 hPU1 hPF1 hInv1
+      set s2 := (nl H c1 (d + 1) s1).2 with hs2
+      have hInv2 : Inv H (d + 1) s2 := by
+        intro e he1 he2
+        rw [hhi1 e (by omega) he2, hhi1 (d + 1) le_rfl (by omega), hs1e e (by omega),
+          hs1e (d + 1) (by omega), hInv e (by omega) he2, hsd1,
+          pow_sub_succ (show d < e by omega), Nat.sub_self, pow_zero]
+        ring
+      obtain ⟨hok2, hsh2, hr2, hlo2, hhi2⟩ := ih c2 (List.mem_cons_of_mem _ List.mem_cons_self)
+        (d + 1) s2 hPU2 hPF2 hInv2
+      have hkids : nlKids H d [c1, c2] ([], s1) =
+          ([(nl H c1 (d + 1) s1).1, (nl H c2 (d + 1) s2).1], (nl H c2 (d + 1) s2).2) := rfl
+      refine ⟨?_, ?_, rfl, fun e he => ?_, fun e h1 h2 => ?_⟩
+      · show OK H (.node (naturalLabel H d (s d)) (nlKids H d [c1, c2] ([], s1)).1) d
+        rw [hkids, OK_node]
+        refine ⟨⟨by omega, fun _ => hpair, fun h => absurd h (by omega),
+          fun _ => ⟨by simp, ?_⟩⟩, ?_⟩
+        · intro l₁ l₂ hl
+          rw [List.map_cons, List.map_cons, List.map_nil] at hl
+          obtain ⟨rfl, hl⟩ := List.cons.inj hl
+          obtain ⟨rfl, -⟩ := List.cons.inj hl
+          have hne : d + 1 ≠ H := by omega
+          rw [hr1, hr2, naturalLabel_opener (H := H) (e := d + 1) hne,
+            naturalLabel_opener (H := H) (e := d + 1) hne,
+            hhi1 (d + 1) le_rfl (by omega), hs1e (d + 1) (by omega), hsd1, Nat.sub_self, pow_zero,
+            Nat.even_iff, Nat.even_iff]
+          omega
+        · intro c hc
+          simp only [List.mem_cons, List.mem_singleton] at hc
+          rcases hc with rfl | rfl
+          · exact hok1
+          · exact hok2
+      · show shape (.node (naturalLabel H d (s d)) (nlKids H d [c1, c2] ([], s1)).1) =
+          .node true [c1, c2]
+        rw [hkids, shape_node, hy]
+        simp only [Option.isSome_some, List.map_cons, List.map_nil, hsh1, hsh2]
+      · show (nlKids H d [c1, c2] ([], s1)).2 e = s e
+        rw [hkids]
+        show (nl H c2 (d + 1) s2).2 e = s e
+        rw [hlo2 e (by omega), hlo1 e (by omega), hs1e e (by omega)]
+      · show (nlKids H d [c1, c2] ([], s1)).2 e = s e + 2 ^ (e - d)
+        rw [hkids]
+        show (nl H c2 (d + 1) s2).2 e = s e + 2 ^ (e - d)
+        rcases Nat.eq_or_lt_of_le h1 with rfl | hlt'
+        · rw [hlo2 d (by omega), hlo1 d (by omega), hs1d, Nat.sub_self, pow_zero]
+        · rw [hhi2 e (by omega) h2, hhi1 e (by omega) h2, hs1e e (by omega),
+            pow_sub_succ hlt']
+          ring
+
+end Natural
+
+/-! ### Completing a floral tree, and pruning back -/
+
+section Complete
+
+/- The tree with two dots at every vertex whose vertices of depth below `n` have two children
+and whose vertices of depth `n` are leaves. -/
+private def fullT : ℕ → EulerTourTree.Tree Bool
+  | 0 => .node true []
+  | n + 1 => .node true [fullT n, fullT n]
+
+private theorem fullT_facts (n : ℕ) : ∀ e, ∀ v ∈ vd (fullT n) e,
+    e ≤ v.1 ∧ v.1 ≤ e + n ∧ v.2.1 = true ∧ (v.1 < e + n → v.2.2 = 2) := by
+  induction n with
+  | zero =>
+    intro e v hv
+    rw [fullT, vd_node] at hv
+    simp only [List.map_nil, List.flatten_nil, List.mem_singleton] at hv
+    subst hv
+    simp
+  | succ n ih =>
+    intro e v hv
+    rw [fullT] at hv
+    rcases mem_vd_node.mp hv with rfl | ⟨c, hc, hv⟩
+    · simp
+    · simp only [List.mem_cons, List.mem_singleton, or_self] at hc
+      subst hc
+      have := ih (e + 1) v hv
+      refine ⟨by omega, by omega, this.2.2.1, fun h => this.2.2.2 (by omega)⟩
+
+private theorem ht_fullT (n : ℕ) : ht (fullT n) = n := by
+  induction n with
+  | zero => rw [fullT, ht_node]; rfl
+  | succ n ih =>
+    rw [fullT, ht_node]
+    simp only [List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil, ih]
+    omega
+
+private def cstep (H : ℕ) (b : Bool) (fs : List (ℕ → EulerTourTree.Tree Bool)) (d : ℕ) :
+    EulerTourTree.Tree Bool :=
+  .node b (fs.map (fun f => f (d + 1)) ++
+    if d + 2 ≤ H then List.replicate (2 - fs.length) (fullT (H - 2 - d)) else [])
+
+/- Completing a floral tree whose root has depth `d` to a perfect one: every vertex of depth at
+most `H - 2` receives full trees after its children until it has two. -/
+private noncomputable def complete (H : ℕ) (t : EulerTourTree.Tree Bool) (d : ℕ) :
+    EulerTourTree.Tree Bool :=
+  foldTree (cstep H) t d
+
+private theorem complete_node (H : ℕ) (b : Bool) (cs : List (EulerTourTree.Tree Bool)) (d : ℕ) :
+    complete H (.node b cs) d = .node b (cs.map (fun c => complete H c (d + 1)) ++
+      if d + 2 ≤ H then List.replicate (2 - cs.length) (fullT (H - 2 - d)) else []) := by
+  simp only [complete, foldTree_node, cstep, List.map_map, Function.comp_def, List.length_map]
+
+/- Every vertex at depth at most `H - 2` has at most two children. -/
+private def FL (H : ℕ) (t : EulerTourTree.Tree Bool) (d : ℕ) : Prop :=
+  ∀ v ∈ vd t d, v.1 + 2 ≤ H → v.2.2 ≤ 2
+
+private theorem complete_facts (H : ℕ) (t : EulerTourTree.Tree Bool) :
+    ∀ d, PU H t d → FL H t d → PU H (complete H t d) d ∧ PF H (complete H t d) d ∧
+      ht (complete H t d) = max (ht t) (H - 1 - d) := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node b cs ih =>
+    intro d hPU hFL
+    obtain ⟨⟨hb, hdH⟩, hcsPU⟩ := vd_forall_node.mp hPU
+    obtain ⟨hlen, hcsFL⟩ := vd_forall_node.mp hFL
+    have hb' : b = false ↔ d = H := hb
+    have hdH' : d ≤ H := hdH
+    have hlen' : d + 2 ≤ H → cs.length ≤ 2 := hlen
+    have hfull : ∀ v ∈ vd (fullT (H - 2 - d)) (d + 1), d + 2 ≤ H →
+        ((v.2.1 = false ↔ v.1 = H) ∧ v.1 ≤ H) ∧ (v.1 + 2 ≤ H → v.2.2 = 2) := by
+      intro v hv hd2
+      obtain ⟨h1, h2, h3, h4⟩ := fullT_facts (H - 2 - d) (d + 1) v hv
+      refine ⟨⟨by rw [h3]; simp only [Bool.true_eq_false, false_iff]; omega, by omega⟩,
+        fun h => h4 (by omega)⟩
+    rw [complete_node]
+    refine ⟨?_, ?_, ?_⟩
+    · refine vd_forall_node.mpr ⟨⟨hb', hdH'⟩, fun c hc v hv => ?_⟩
+      rcases List.mem_append.mp hc with hc | hc
+      · obtain ⟨c', hc', rfl⟩ := List.mem_map.mp hc
+        exact (ih c' hc' (d + 1) (hcsPU c' hc') (hcsFL c' hc')).1 v hv
+      · split_ifs at hc with hd2
+        · rw [(List.mem_replicate.mp hc).2] at hv
+          exact (hfull v hv hd2).1
+        · simp at hc
+    · refine vd_forall_node.mpr ⟨fun hd2 => ?_, fun c hc v hv => ?_⟩
+      · have hd2' : d + 2 ≤ H := hd2
+        simp only [List.length_append, List.length_map, if_pos hd2', List.length_replicate]
+        have := hlen' hd2'
+        omega
+      · rcases List.mem_append.mp hc with hc | hc
+        · obtain ⟨c', hc', rfl⟩ := List.mem_map.mp hc
+          exact (ih c' hc' (d + 1) (hcsPU c' hc') (hcsFL c' hc')).2.1 v hv
+        · split_ifs at hc with hd2
+          · rw [(List.mem_replicate.mp hc).2] at hv
+            exact (hfull v hv hd2).2
+          · simp at hc
+    · rw [ht_node, ht_node, List.map_append, foldr_max_append, List.map_map]
+      have hcs : (cs.map ((fun c => ht c + 1) ∘ fun c => complete H c (d + 1))) =
+          (cs.map fun c => ht c + 1).map fun x => max x (H - 1 - d) := by
+        rw [List.map_map]
+        refine List.map_congr_left fun c hc => ?_
+        simp only [Function.comp_apply]
+        rw [(ih c hc (d + 1) (hcsPU c hc) (hcsFL c hc)).2.2]
+        omega
+      rw [hcs]
+      have hmax : ∀ l : List ℕ, l ≠ [] →
+          (l.map fun x => max x (H - 1 - d)).foldr max 0 = max (l.foldr max 0) (H - 1 - d) := by
+        intro l hl
+        induction l with
+        | nil => exact absurd rfl hl
+        | cons x l ihl =>
+          cases l with
+          | nil => simp only [List.map_cons, List.map_nil, List.foldr_cons, List.foldr_nil]; omega
+          | cons y l =>
+            have := ihl (by simp)
+            simp only [List.map_cons, List.foldr_cons] at this ⊢
+            omega
+      split_ifs with hd2
+      · simp only [List.map_replicate, List.length_replicate]
+        rw [ht_fullT]
+        have hrep : ∀ n : ℕ, (List.replicate n (H - 2 - d + 1)).foldr max 0 =
+            if n = 0 then 0 else H - 1 - d := by
+          intro n
+          induction n with
+          | zero => rfl
+          | succ n ihn =>
+            rw [List.replicate_succ, List.foldr_cons, ihn]
+            split_ifs <;> omega
+        rw [hrep]
+        rcases cs with _ | ⟨c, cs⟩
+        · simp <;> omega
+        · rw [hmax ((c :: cs).map fun c => ht c + 1) (by simp)]
+          split_ifs <;> omega
+      · simp only [List.map_nil, List.foldr_nil]
+        rcases cs with _ | ⟨c, cs⟩
+        · simp <;> omega
+        · rw [hmax ((c :: cs).map fun c => ht c + 1) (by simp)]
+          omega
+
+/- Pruning `σ` to the shape of `t`: at each vertex keep the leading children, as many as `t`
+has. -/
+private noncomputable def prune (t : EulerTourTree.Tree Bool)
+    (σ : EulerTourTree.Tree (Base × Option Base)) : EulerTourTree.Tree (Base × Option Base) :=
+  foldTree (fun _ (fs : List (EulerTourTree.Tree (Base × Option Base) →
+      EulerTourTree.Tree (Base × Option Base))) σ =>
+    .node σ.root (List.zipWith (fun f p => f p) fs σ.children)) t σ
+
+private theorem prune_node (b : Bool) (cs : List (EulerTourTree.Tree Bool))
+    (σ : EulerTourTree.Tree (Base × Option Base)) :
+    prune (.node b cs) σ = .node σ.root (List.zipWith (fun c p => prune c p) cs σ.children) := by
+  simp only [prune, foldTree_node, List.zipWith_map_left]
+
+private theorem prune_root (t : EulerTourTree.Tree Bool)
+    (σ : EulerTourTree.Tree (Base × Option Base)) : (prune t σ).root = σ.root := by
+  obtain ⟨b, cs⟩ := t
+  rw [prune_node]
+  rfl
+
+private theorem shape_prune (H : ℕ) (t : EulerTourTree.Tree Bool) :
+    ∀ d σ, shape σ = complete H t d → shape (prune t σ) = t := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node b cs ih =>
+    intro d σ hσ
+    obtain ⟨a, ps⟩ := σ
+    rw [shape_node, complete_node, EulerTourTree.Tree.node.injEq] at hσ
+    obtain ⟨hab, hps⟩ := hσ
+    rw [prune_node, shape_node]
+    simp only [EulerTourTree.Tree.root, EulerTourTree.Tree.children]
+    rw [hab]
+    congr 1
+    have key : ∀ (ds : List (EulerTourTree.Tree Bool)) (qs : List (EulerTourTree.Tree
+        (Base × Option Base))) (E : List (EulerTourTree.Tree Bool)), (∀ c ∈ ds, c ∈ cs) →
+        qs.map shape = ds.map (fun c => complete H c (d + 1)) ++ E →
+        (List.zipWith (fun c p => prune c p) ds qs).map shape = ds := by
+      intro ds
+      induction ds with
+      | nil => intro qs E _ _; simp
+      | cons c ds ihds =>
+        intro qs E hds hqs
+        cases qs with
+        | nil => simp at hqs
+        | cons q qs =>
+          rw [List.map_cons, List.map_cons, List.cons_append, List.cons.injEq] at hqs
+          rw [List.zipWith_cons_cons, List.map_cons,
+            ih c (hds c List.mem_cons_self) (d + 1) q hqs.1,
+            ihds qs E (fun c' hc' => hds c' (List.mem_cons_of_mem _ hc')) hqs.2]
+    exact key cs ps _ (fun c hc => hc) hps
+
+private theorem isPruning_node {α : Type*} (τ : EulerTourTree.Tree α) (a : α)
+    (ps : List (EulerTourTree.Tree α)) :
+    IsPruning τ (.node a ps) ↔ τ.root = a ∧ ∃ qs : List (EulerTourTree.Tree α → Prop),
+      qs.Sublist (ps.map fun p c => IsPruning c p) ∧
+        List.Forall₂ (fun c q => q c) τ.children qs := by
+  unfold IsPruning
+  rw [foldTree_node]
+  rfl
+
+private theorem isPruning_prune (t : EulerTourTree.Tree Bool) :
+    ∀ σ, IsPruning (prune t σ) σ := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node b cs ih =>
+    intro σ
+    obtain ⟨a, ps⟩ := σ
+    rw [isPruning_node, prune_node]
+    refine ⟨rfl, (ps.take cs.length).map (fun p c => IsPruning c p),
+      (List.take_sublist _ _).map _, ?_⟩
+    simp only [EulerTourTree.Tree.children]
+    have key : ∀ (ds : List (EulerTourTree.Tree Bool)) (qs : List (EulerTourTree.Tree
+        (Base × Option Base))), (∀ c ∈ ds, c ∈ cs) →
+        List.Forall₂ (fun c q => q c) (List.zipWith (fun c p => prune c p) ds qs)
+          ((qs.take ds.length).map fun p c => IsPruning c p) := by
+      intro ds
+      induction ds with
+      | nil => intro qs _; simp
+      | cons c ds ihds =>
+        intro qs hds
+        cases qs with
+        | nil => simp
+        | cons q qs =>
+          rw [List.zipWith_cons_cons, List.length_cons, List.take_succ_cons, List.map_cons]
+          exact List.Forall₂.cons (ih c (hds c List.mem_cons_self) q)
+            (ihds qs fun c' hc' => hds c' (List.mem_cons_of_mem _ hc'))
+    exact key cs ps fun c hc => hc
+
+private theorem OK_prune (H : ℕ) (t : EulerTourTree.Tree Bool) :
+    ∀ d σ, OK H σ d → OK H (prune t σ) d := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node b cs ih =>
+    intro d σ hok
+    obtain ⟨a, ps⟩ := σ
+    obtain ⟨⟨hdH, hpair, hleaf, hfloral⟩, hps⟩ := (OK_node H a ps d).mp hok
+    rw [prune_node]
+    simp only [EulerTourTree.Tree.root, EulerTourTree.Tree.children]
+    have hpre : ∀ (ds : List (EulerTourTree.Tree Bool))
+        (qs : List (EulerTourTree.Tree (Base × Option Base))),
+        (List.zipWith (fun c p => prune c p) ds qs).map EulerTourTree.Tree.root <+:
+          qs.map EulerTourTree.Tree.root := by
+      intro ds
+      induction ds with
+      | nil => intro qs; simp
+      | cons c ds ihds =>
+        intro qs
+        cases qs with
+        | nil => simp
+        | cons q qs =>
+          obtain ⟨r, hr⟩ := ihds qs
+          refine ⟨r, ?_⟩
+          rw [List.zipWith_cons_cons, List.map_cons, List.map_cons, prune_root, List.cons_append,
+            hr]
+    have hmem : ∀ (ds : List (EulerTourTree.Tree Bool))
+        (qs : List (EulerTourTree.Tree (Base × Option Base))), (∀ c ∈ ds, c ∈ cs) →
+        (∀ q ∈ qs, q ∈ ps) → ∀ x ∈ List.zipWith (fun c p => prune c p) ds qs, OK H x (d + 1) := by
+      intro ds
+      induction ds with
+      | nil => intro qs _ _ x hx; simp at hx
+      | cons c ds ihds =>
+        intro qs hds hqs x hx
+        cases qs with
+        | nil => simp at hx
+        | cons q qs =>
+          rw [List.zipWith_cons_cons, List.mem_cons] at hx
+          rcases hx with rfl | hx
+          · exact ih c (hds c List.mem_cons_self) (d + 1) q (hps q (hqs q List.mem_cons_self))
+          · exact ihds qs (fun c' hc' => hds c' (List.mem_cons_of_mem _ hc'))
+              (fun q' hq' => hqs q' (List.mem_cons_of_mem _ hq')) x hx
+    have hP := hpre cs ps
+    rw [OK_node]
+    refine ⟨⟨hdH, hpair, fun hd => ⟨(hleaf hd).1, ?_⟩, fun hd2 => ⟨?_, ?_⟩⟩,
+      hmem cs ps (fun c hc => hc) (fun q hq => hq)⟩
+    · have hnil := (hleaf hd).2
+      rw [hnil] at hP
+      exact List.prefix_nil.mp hP
+    · exact hP.length_le.trans (hfloral hd2).1
+    · intro l₁ l₂ hl
+      rw [hl] at hP
+      have heq := hP.eq_of_length (by
+        have := (hfloral hd2).1
+        have := hP.length_le
+        simp only [List.length_cons, List.length_nil] at this ⊢
+        omega)
+      exact (hfloral hd2).2 l₁ l₂ heq.symm
+
+end Complete
+
+/-! ### From the hypotheses of the theorem to the depth conditions -/
+
+section Final
+
+private theorem PU_of_isPUnsaturated {T : EulerTourTree.Tree Bool} (h : IsPUnsaturated T) :
+    PU (height T) T 0 := fun v hv => ⟨h v hv, le_height hv⟩
+
+private theorem height_deleteMaxDepth (T : EulerTourTree.Tree Bool) :
+    height (deleteMaxDepth T) = height T - 1 := by
+  rw [deleteMaxDepth_eq, height_eq_ht (dm _ _ _), ht_dm, height_eq_ht T, Nat.sub_zero]
+  omega
+
+private theorem PF_of_isPerfectFloral {T : EulerTourTree.Tree Bool} (h : IsPerfectFloral T) :
+    PF (height T) T 0 := by
+  intro v hv hv2
+  have hmem := vd_dm_of (height T) T 0 v hv (by omega)
+  rcases h v hmem with h2 | ⟨_, hdep⟩
+  · exact h2
+  · rw [height_deleteMaxDepth] at hdep
+    omega
+
+private theorem FL_of_isFloral {T : EulerTourTree.Tree Bool} (h : IsFloral T) :
+    FL (height T) T 0 := by
+  intro v hv hv2
+  exact h v (vd_dm_of (height T) T 0 v hv (by omega))
+
+private theorem part1 {T : EulerTourTree.Tree Bool} (hPU : PU (height T) T 0)
+    (hPF : PF (height T) T 0) :
+    OK (height T) (naturalLabelling T) 0 ∧ shape (naturalLabelling T) = T := by
+  obtain ⟨hok, hsh, -⟩ := nl_perfect (height T) T 0 (fun _ => 0) hPU hPF
+    (fun e _ _ => by simp)
+  exact ⟨hok, hsh⟩
+
+private theorem designable_of_OK {h : ℕ} {τ : EulerTourTree.Tree (Base × Option Base)}
+    (hok : OK h τ 0) (wb : Bool) :
+    IsDesignable (allowedPair wb) (numPositions (shape τ)) (arcs (shape τ)) :=
+  ⟨sequence τ, by rw [← map_fst_toks τ 0, List.length_map, length_toks], design_of_OK h τ hok wb⟩
+
+private theorem complete_perfect {T : EulerTourTree.Tree Bool} (hPU : PU (height T) T 0)
+    (hFL : FL (height T) T 0) :
+    IsPUnsaturated (complete (height T) T 0) ∧ IsPerfectFloral (complete (height T) T 0) ∧
+      PU (height (complete (height T) T 0)) (complete (height T) T 0) 0 ∧
+      PF (height (complete (height T) T 0)) (complete (height T) T 0) 0 ∧
+      height (complete (height T) T 0) = height T := by
+  obtain ⟨hPU', hPF', hht⟩ := complete_facts (height T) T 0 hPU hFL
+  have hH : height (complete (height T) T 0) = height T := by
+    rw [height_eq_ht, hht, ← height_eq_ht]
+    omega
+  refine ⟨fun v hv => by rw [hH]; exact (hPU' v hv).1, ?_, by rw [hH]; exact hPU',
+    by rw [hH]; exact hPF', hH⟩
+  intro v hv
+  have hv' : v ∈ vd (dm (height T) (complete (height T) T 0) 0) 0 := by
+    have h1 := hv
+    rw [vertexData_eq, deleteMaxDepth_eq, hH] at h1
+    exact h1
+  obtain ⟨hle, k, hk, hv2⟩ := vd_dm_inv (height T) _ 0 v hv'
+  rw [height_deleteMaxDepth, hH]
+  split_ifs at hv2 with hlt
+  · exact Or.inl (hv2.trans (hPF' _ hk (show v.1 + 2 ≤ height T by omega)))
+  · exact Or.inr ⟨hv2, by omega⟩
+
+end Final
+
 end Domains.Biology.ComputationalBiology.CombinatorialRNADesign
+
+namespace WantedExt.Biology.ComputationalBiology.CombinatorialRNADesignWanted
+
+open Cslib.Algorithms.Lean Domains.Biology.ComputationalBiology.CombinatorialRNADesign
+
+/-- **Designability of P-unsaturated floral trees** (Jedwab, Petrie and Simon, *Theoret. Comput.
+Sci.* 833 (2020) 147–163, Theorem 3.3 and Corollaries 3.4 and 3.5). Let the allowed base pairs be
+`{G, C}` and `{A, U}` (`wobble = false`), or `{G, C}`, `{A, U}` and `{G, U}` (`wobble = true`),
+and consider trees whose root has two dots, so that the first and last positions pair.
+
+1. If `T` is P-unsaturated and perfect floral, the secondary structure `arcs T` of `T` on its
+`numPositions T` positions is designable, and the sequence of the natural labelling of `T` is a
+design for it: `arcs T` is its unique maximum-size arc set.
+
+2. If `T` is P-unsaturated and floral, `arcs T` is designable, and some P-unsaturated perfect floral
+tree `T'` has a labelled subtree `τ` of its natural labelling whose unlabelled tree is `T` and whose
+sequence is a design for `arcs T`.
+
+3. Both hold for either choice of the allowed pairs. -/
+public theorem designable_of_isPUnsaturated (wobble : Bool) :
+    (∀ T : EulerTourTree.Tree Bool, T.root = true → IsPUnsaturated T → IsPerfectFloral T →
+      IsDesignable (allowedPair wobble) (numPositions T) (arcs T) ∧
+        IsDesignFor (allowedPair wobble) (sequence (naturalLabelling T)) (arcs T)) ∧
+    ∀ T : EulerTourTree.Tree Bool, T.root = true → IsPUnsaturated T → IsFloral T →
+      IsDesignable (allowedPair wobble) (numPositions T) (arcs T) ∧
+        ∃ T' : EulerTourTree.Tree Bool, IsPUnsaturated T' ∧ IsPerfectFloral T' ∧
+          ∃ τ, IsPruning τ (naturalLabelling T') ∧ shape τ = T ∧
+            IsDesignFor (allowedPair wobble) (sequence τ) (arcs T) := by
+  refine ⟨fun T _ hPU hPF => ?_, fun T _ hPU hFL => ?_⟩
+  · obtain ⟨hok, hsh⟩ := part1 (PU_of_isPUnsaturated hPU) (PF_of_isPerfectFloral hPF)
+    have hd := designable_of_OK hok wobble
+    have hD := design_of_OK _ _ hok wobble
+    rw [hsh] at hd hD
+    exact ⟨hd, hD⟩
+  · have hPU0 := PU_of_isPUnsaturated hPU
+    obtain ⟨hPU', hPF', hPUc, hPFc, hH⟩ := complete_perfect hPU0 (FL_of_isFloral hFL)
+    obtain ⟨hokc, hshc⟩ := part1 hPUc hPFc
+    rw [hH] at hokc
+    have hokτ := OK_prune (height T) T 0 _ hokc
+    have hshτ := shape_prune (height T) T 0 _ hshc
+    have hd := designable_of_OK hokτ wobble
+    have hD := design_of_OK _ _ hokτ wobble
+    rw [hshτ] at hd hD
+    exact ⟨hd, _, hPU', hPF', _, isPruning_prune T _, hshτ, hD⟩
+
+end WantedExt.Biology.ComputationalBiology.CombinatorialRNADesignWanted
