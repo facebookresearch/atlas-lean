@@ -1,12 +1,10 @@
 # Tensor-power additivity of entanglement cost
 
-Let $\mathcal H_A,\mathcal H_B$ be finite-dimensional complex Hilbert spaces of positive dimensions, and let $\rho$ be a density operator on $\mathcal H_A\otimes\mathcal H_B$. For every positive integer $k$,
+Let $\mathcal H_A,\mathcal H_B$ be finite-dimensional complex [Hilbert spaces](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) of positive dimensions, and let $\rho$ be a [density operator](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) on $\mathcal H_A\otimes\mathcal H_B$. For every positive integer $k$,
 
 $$
 E_C(\rho^{\otimes k})=kE_C(\rho).
 $$
-
-(Hayden–Horodecki–Terhal 2001, Lemma 1)
 
 The asymptotic LOCC entanglement cost $E_C(\omega)$ of a bipartite density operator $\omega$ uses inputs $|\Psi_-\rangle\langle\Psi_-|^{\otimes m}$, where $|\Psi_-\rangle$ is the singlet in $\mathbb C^2\otimes\mathbb C^2$ and $m$ is a nonnegative integer counting the input singlets; $m=0$ means no input singlets. Its operational definition is given on [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md). The distance convention is
 
@@ -15,12 +13,15 @@ D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)},\qquad
 F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}},
 $$
 
-for density operators $\omega,\tau$ on the same Hilbert space; $F$ is square-root fidelity (authors' open copy, arXiv:quant-ph/0008134, Section 2 for the cost definition and Section 1 for the distance).
+for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
 
 ## Depends on
 
 - [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md)
 - [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Density matrices, pure states and reduced states](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Fidelity of positive semidefinite matrices](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md)
 
 ## Proof depends on
 
@@ -29,7 +30,7 @@ for density operators $\omega,\tau$ on the same Hilbert space; $F$ is square-roo
 
 ## Expansion
 
-Separate results are required for the source's LOCC-closedness assertion, the arbitrarily-large-block argument that uses it, repetition of an exact protocol, and the error bound after discarding subsystems. The linked definition pages do not supply these proof steps. The statement includes $k=1$ and excludes $k=0$.
+Proof inputs: the source's LOCC-closedness assertion, the arbitrarily-large-block argument that uses it, repetition of an exact protocol, and the error bound after discarding subsystems. The statement includes $k=1$ and excludes $k=0$.
 
 ## Sources
 

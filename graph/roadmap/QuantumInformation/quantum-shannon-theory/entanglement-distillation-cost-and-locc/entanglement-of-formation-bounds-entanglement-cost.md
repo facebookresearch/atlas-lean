@@ -1,6 +1,6 @@
 # Entanglement of formation bounds entanglement cost
 
-Let $\mathcal H_A,\mathcal H_B$ be finite-dimensional complex Hilbert spaces of positive dimensions, and let $\rho$ be a density operator on $\mathcal H_A\otimes\mathcal H_B$.
+Let $\mathcal H_A,\mathcal H_B$ be finite-dimensional complex [Hilbert spaces](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) of positive dimensions, and let $\rho$ be a [density operator](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) on $\mathcal H_A\otimes\mathcal H_B$.
 
 For a bipartite density operator $\omega$, its entanglement of formation is
 
@@ -9,7 +9,7 @@ E_F(\omega)=\inf_{\{p_i,|\psi_i\rangle\}_{i=1}^{q}}
 \sum_{i=1}^{q}p_i S\!\left(\operatorname{Tr}_B|\psi_i\rangle\langle\psi_i|\right),
 $$
 
-where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$. Here $\operatorname{Tr}_B$ is the partial trace over the second subsystem and $S$ is the von Neumann entropy of the reduced density operator, with logarithms to base $2$. Write $E_F^\infty(\rho)=\lim_{n\to\infty}E_F(\rho^{\otimes n})/n$, with $n$ ranging over positive integers (Hayden–Horodecki–Terhal 2001, Theorem 1; authors' open copy, Section 2).
+where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$. Here $\operatorname{Tr}_B$ is the [partial trace](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) over the second subsystem and $S$ is the von Neumann entropy of the reduced density operator, with logarithms to base $2$. Write $E_F^\infty(\rho)=\lim_{n\to\infty}E_F(\rho^{\otimes n})/n$, with $n$ ranging over positive integers.
 
 The asymptotic LOCC entanglement cost $E_C(\omega)$ of a bipartite density operator $\omega$ uses inputs $|\Psi_-\rangle\langle\Psi_-|^{\otimes m}$, where $|\Psi_-\rangle$ is the singlet in $\mathbb C^2\otimes\mathbb C^2$ and $m$ is a nonnegative integer counting the input singlets; $m=0$ means no input singlets. Its operational definition is given on [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md). The distance convention is
 
@@ -18,7 +18,7 @@ D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)},\qquad
 F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}},
 $$
 
-for density operators $\omega,\tau$ on the same Hilbert space; $F$ is square-root fidelity (authors' open copy, arXiv:quant-ph/0008134, Section 2 for the cost definition and Section 1 for the distance).
+for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
 
 Suppose a finite ensemble $\{p_i,|\psi_i\rangle\}_{i=1}^{q}$ attains the entanglement of formation of $\rho$, so that
 
@@ -33,7 +33,7 @@ $$
 E_C(\rho)\leq E_F(\rho).
 $$
 
-The hypothesis permits $q=1$ and zero weights. The paragraph immediately following Lemma 2 also states the following bounds, with $k$ ranging over positive integers:
+The hypothesis permits $q=1$ and zero weights. Moreover, for every positive integer $k$,
 
 $$
 E_C(\rho)\leq\frac{E_F(\rho^{\otimes k})}{k},
@@ -41,13 +41,14 @@ E_C(\rho)\leq\frac{E_F(\rho^{\otimes k})}{k},
 E_C(\rho)\leq E_F^\infty(\rho).
 $$
 
-(Hayden–Horodecki–Terhal 2001, Lemma 2 and the paragraph immediately following Lemma 2)
-
 ## Depends on
 
 - [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md)
 - [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
 - [Von Neumann entropy and Holevo information](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Density matrices, pure states and reduced states](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Fidelity of positive semidefinite matrices](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md)
 
 ## Proof depends on
 
@@ -58,9 +59,9 @@ $$
 
 ## Expansion
 
-Separate result pages are required for the asymptotic equipartition theorem cited by the source, joint concavity of square-root fidelity, and preparation of convex combinations using the same EPR pairs. The Bures triangle inequality also needs a result page. The BBPS dilution page is linked, but the source's typical-sequence construction and its uniform resource and approximation bounds require coverage.
+Proof inputs: the asymptotic equipartition theorem cited by the source, joint concavity of square-root fidelity, preparation of convex combinations using the same EPR pairs, the Bures triangle inequality, and the source's typical-sequence construction with its uniform resource and approximation bounds.
 
-The proof's typical-probability display and its normalization of the truncated ensemble require clarification. The pure-state case and zero ensemble weights must be covered without the proof's expressions involving logarithms of the weights. The use of finite optimal ensembles for tensor powers and of the regularized limit requires proof coverage. The tensor-power additivity page remains an open proof dependency.
+Clarify the proof's typical-probability display and its normalization of the truncated ensemble. Cover the pure-state case and zero ensemble weights without the proof's expressions involving logarithms of the weights. Proof inputs: finite optimal ensembles for tensor powers and the regularized limit.
 
 ## Sources
 

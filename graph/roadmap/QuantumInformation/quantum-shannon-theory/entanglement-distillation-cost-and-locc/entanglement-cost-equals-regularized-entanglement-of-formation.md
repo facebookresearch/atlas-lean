@@ -16,19 +16,18 @@ Because $E_F$ is not generally additive—its additivity is equivalent to additi
 
 The proof of Hayden–Horodecki–Terhal (2001), Theorem 1, decomposes into the following results from Section 2 of the authors' open copy, arXiv:quant-ph/0008134:
 
-- [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md): Lemma 1. Its proof uses the assertion that the set of LOCC operations is closed, an arbitrarily-large-block argument, and preservation of the approximation error when subsystems are discarded. These steps require separate results.
-- [Entanglement of formation bounds entanglement cost](entanglement-of-formation-bounds-entanglement-cost.md): Lemma 2 and the regularized bound immediately following it. Its proof uses BBPS pure-state dilution, the asymptotic equipartition theorem, joint concavity of square-root fidelity, preparation of convex combinations from the same EPR pairs, and the triangle inequality for the Bures distance. The steps without linked result pages remain open.
-- [Regularized entanglement of formation is bounded by entanglement cost](regularized-entanglement-of-formation-is-bounded-by-entanglement-cost.md): Lemma 3. Its proof uses Lemma 1's arbitrarily-large-block argument, LOCC monotonicity of entanglement of formation, and Nielsen's continuity bound from Section 1. The specific monotonicity and continuity results and the strict rate inequality used in the source's contradiction argument require separate results or justification.
+- [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md): Lemma 1. Its proof uses the assertion that the set of LOCC operations is closed, an arbitrarily-large-block argument, and preservation of the approximation error when subsystems are discarded.
+- [Entanglement of formation bounds entanglement cost](entanglement-of-formation-bounds-entanglement-cost.md): Lemma 2 and the regularized bound immediately following it. Its proof uses BBPS pure-state dilution, the asymptotic equipartition theorem, joint concavity of square-root fidelity, preparation of convex combinations from the same EPR pairs, and the triangle inequality for the Bures distance.
+- [Regularized entanglement of formation is bounded by entanglement cost](regularized-entanglement-of-formation-is-bounded-by-entanglement-cost.md): Lemma 3. Its proof uses Lemma 1's arbitrarily-large-block argument, LOCC monotonicity of entanglement of formation, and Nielsen's continuity bound from Section 1. Proof inputs: the specific monotonicity and continuity results, and the strict rate inequality used in the source's contradiction argument.
 
-For this proof, entanglement cost uses singlet inputs and the Bures distance $D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)}$, where $F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}}$ is square-root fidelity for density operators $\omega,\tau$ on the same Hilbert space. Nielsen's bound is $|E_F(\omega)-E_F(\tau)|\leq 5D(\omega,\tau)\log_2\dim\mathcal H+2\eta(D(\omega,\tau))$, where $\omega,\tau$ are supported on $\mathcal H$ and $\eta(x)=-x\log_2x$, for sufficiently small positive distance (authors' open copy, Section 1). A result covering the zero-distance case is also required.
+For this proof, entanglement cost uses singlet inputs and the Bures distance $D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)}$, where $F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}}$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md) for [density operators](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) $\omega,\tau$ on the same Hilbert space. Nielsen's bound is $|E_F(\omega)-E_F(\tau)|\leq 5D(\omega,\tau)\log_2\dim\mathcal H+2\eta(D(\omega,\tau))$, where $\omega,\tau$ are supported on $\mathcal H$ and $\eta(x)=-x\log_2x$, for sufficiently small positive distance (authors' open copy, Section 1). Cover the zero-distance case.
 
-Finite optimal ensembles for tensor powers, the regularized limit used by the source, the singlet entanglement value, and the pure-state and zero-weight cases of the dilution construction also require proof coverage. The identity remains open until the proof dependencies of all three lemma pages are covered. The additivity discussion in the statement is outside this expansion.
+Proof inputs: finite optimal ensembles for tensor powers, the regularized limit used by the source, the singlet entanglement value, and the pure-state and zero-weight cases of the dilution construction.
 
 ## Depends on
 
 - [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md)
 - [Von Neumann entropy and Holevo information](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
-
 - [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
 
 ## Proof depends on
@@ -36,7 +35,6 @@ Finite optimal ensembles for tensor powers, the regularized limit used by the so
 - [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md)
 - [Entanglement monotones, LOCC monotonicity and asymptotic continuity](entanglement-monotones-and-locc-monotonicity.md)
 - [Alicki–Fannes–Winter tight continuity bound for conditional entropy](../entropic-inequalities-and-recovery/alicki-fannes-winter-continuity-bound.md)
-
 - [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md)
 - [Entanglement of formation bounds entanglement cost](entanglement-of-formation-bounds-entanglement-cost.md)
 - [Regularized entanglement of formation is bounded by entanglement cost](regularized-entanglement-of-formation-is-bounded-by-entanglement-cost.md)
