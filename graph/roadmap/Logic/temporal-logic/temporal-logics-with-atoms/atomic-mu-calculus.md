@@ -13,6 +13,7 @@ where $\Phi$ ranges over orbit-finite sets of formulas and $X$ occurs only posit
 ## Depends on
 
 - [Atomic Kripke models](atomic-kripke-models.md)
+- [Sets with atoms](sets-with-atoms.md)
 - [Formulas of the modal μ-calculus](../../modal-logic/modal-calculus/mu-formula.md)
 
 ## Proof depends on

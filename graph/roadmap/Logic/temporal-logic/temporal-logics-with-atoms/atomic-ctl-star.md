@@ -7,6 +7,7 @@ Atomic CTL* extends CTL* by disjunctions over orbit-finite sets of formulas, bui
 ## Depends on
 
 - [Atomic Kripke models](atomic-kripke-models.md)
+- [Sets with atoms](sets-with-atoms.md)
 - [State formulas of CTL$^{\ast}$](../ctl/ctl-state-and-path-formulas/state-formula.md)
 
 ## Proof depends on

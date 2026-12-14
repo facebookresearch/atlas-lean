@@ -7,6 +7,8 @@ Atomic LTL extends linear temporal logic by disjunctions over orbit-finite sets 
 ## Depends on
 
 - [Atomic Kripke models](atomic-kripke-models.md)
+- [Sets with atoms](sets-with-atoms.md)
+- [Deterministic atomic Kripke model](deterministic-atomic-kripke-model.md)
 - [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
 - [Atomic CTL*](atomic-ctl-star.md)
 
