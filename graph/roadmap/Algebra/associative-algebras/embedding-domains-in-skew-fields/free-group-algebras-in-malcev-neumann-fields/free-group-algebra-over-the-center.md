@@ -14,6 +14,7 @@ In other words, there are units $u,v\in D$ such that the reduced group words in 
 
 ## Depends on
 
+- [Bi-invariant strict total orders on a group](../../../../GroupTheory/orderable-groups/isolated-orders-on-free-groups/is-bi-order.md) specifies the order on $G$ used for well-ordered supports. The finite sums form the ordinary group ring `MonoidAlgebra K G`, with no twisting of multiplication or of the coefficient action.
 - [Subring containing the identity](../../../rings-and-fields/subring-with-identity.md) gives the ring convention for $K[G]\subseteq D$; the additional closure defining $D$ is inversion of its nonzero elements.
 - [Free group](../../../../GroupTheory/free-groups/free-group.md) gives the reduced words indexing the basis of $Z[F_2]$; their multiplication is concatenation followed by cancellation.
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) specifies what is needed beyond a free subgroup of units: no nonzero finite $Z$-linear combination of distinct basis words vanishes.
@@ -32,4 +33,4 @@ Form the division closure inside the specified series ring and express injectivi
 
 ## Sources
 
-- Javier Sánchez, *Free group algebras in Malcev–Neumann skew fields of fractions*, *Forum Mathematicum* **26** (2014), no. 2, 443–466, DOI `10.1515/form.2011.170`, Zbl 1309.16012. Locators for [arXiv:1107.2429v1](https://arxiv.org/pdf/1107.2429v1): series and division closure pp. 1–2; main-result identification p. 2; ordered groups and convex jumps pp. 2–3; Lemmas 2–3 pp. 5–6; Theorem 6 and the three cases p. 8; Proposition 9 and the first case pp. 10–11; Lemma 12 and the second case p. 12; Lemma 13 and the third case pp. 12–13.
+- Javier Sánchez, *Free group algebras in Malcev–Neumann skew fields of fractions*, *Forum Mathematicum* **26** (2014), no. 2, 443–466, DOI `10.1515/form.2011.170`, Zbl 1309.16012. Locators for [arXiv:1107.2429v1](https://arxiv.org/pdf/1107.2429v1): ambient series and generated division subring pp. 1–2; main-result identification p. 2; ordered groups and convex jumps pp. 2–3; Theorem 6 p. 8 and proof pp. 8–13; Proposition 9 pp. 10–11 and Lemma 2 p. 5; second case pp. 11–12 (Lemma 12 p. 12 and Lemma 3 p. 6); third case pp. 12–13 (Lemma 13) and Lemma 3 p. 6.
