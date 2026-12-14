@@ -1,6 +1,6 @@
 # A maximal-localization test for flatness over the base
 
-Let $M$ be a semimodule over a commutative semiring $R$. For a maximal ideal $\mathfrak m$, write $M_{\mathfrak m}$ for localization away from $\mathfrak m$ and regard it as an $R$-semimodule. If every $M_{\mathfrak m}$ is flat **over $R$**, then $M$ is flat over $R$. The flatness hypothesis in this implication refers to the original scalars, not to a separately chosen module structure over another ring.
+Let $M$ be a semimodule over a commutative semiring $R$. For a maximal ideal $\mathfrak m$, write $M_{\mathfrak m}$ for the localization of $M$ at $\mathfrak m$, obtained by inverting $R\setminus\mathfrak m$, and regard it as an $R$-semimodule. If every $M_{\mathfrak m}$ is flat **over $R$**, then $M$ is flat over $R$. The flatness hypothesis in this implication refers to the original scalars, not to a separately chosen module structure over another ring.
 
 ## Sources
 

@@ -24,8 +24,8 @@ Absolute flatness is a property of the coefficient ring, not a finiteness condit
 ## Related results
 
 - [Elementwise criterion for pure ideals](../pure-ideals-and-finitely-generated-idempotent-id/pure-iff-forall-exists-eq-mul.md)
-- [Boolean ring](https://github.com/facebookresearch/atlas-lean/blob/85ba1335e454c875137bab4d65eee81483044432/graph/roadmap/Algebra/rings-and-fields/boolean-rings-basics/boolean-ring.md)
-- [Idempotents and clopen subsets of the prime spectrum](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-clopen-subsets.md)
+- [Boolean ring](../../../Algebra/rings-and-fields/boolean-rings-basics/boolean-ring.md)
+- [Idempotents and clopen subsets of the prime spectrum (Stacks, Tag 00EC, revision 58aa52616ac4dd2abbe09658e4f090f126371076)](https://stacks.math.columbia.edu/tag/00EC)
 
 ## Sources
 
