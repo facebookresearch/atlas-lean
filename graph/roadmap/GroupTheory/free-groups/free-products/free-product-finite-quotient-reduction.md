@@ -1,0 +1,19 @@
+# Finite-quotient reduction for nontrivial reduced words
+
+Let $G_1$ and $G_2$ be residually finite groups and let $w \ne 1$ be a reduced word in $G_1 \ast G_2$ containing letters from both $G_1$ and $G_2$. Write $A_i$ for the set of elements of $G_i$ appearing in $w$; each $A_i$ is finite and nonempty and does not contain the identity. Then there are finite groups $C_1$ and $C_2$ and surjective homomorphisms $\varphi_1 \colon G_1 \twoheadrightarrow C_1$ and $\varphi_2 \colon G_2 \twoheadrightarrow C_2$ such that each $\varphi_i$ maps every element of $A_i$ to a non-identity element, each $\varphi_i$ is injective on $A_i$, and the induced surjective homomorphism $\varphi \colon G_1 \ast G_2 \twoheadrightarrow C_1 \ast C_2$ with $\varphi|_{G_i} = \varphi_i$ maps $w$ to a nontrivial element of $C_1 \ast C_2$. The statement covers only words with letters from both factors.
+
+## Depends on
+
+- [Free product of monoids and groups](free-product.md)
+- [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+
+## Proof depends on
+
+- [Free product of monoids and groups](free-product.md)
+- [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- The proof uses that finite groups are closed under finite direct products (Introduction: finite groups form a root class).
+
+## Sources
+
+- Federico Berlai, *Residual properties of free products*, Communications in Algebra 44(7) (2016), 2959-2980, DOI 10.1080/00927872.2015.1065858, proof of Theorem 1.1 in Section 3 (finite-quotient reduction).
+- Open copy: [arXiv:1405.0244v2](https://arxiv.org/abs/1405.0244v2).
