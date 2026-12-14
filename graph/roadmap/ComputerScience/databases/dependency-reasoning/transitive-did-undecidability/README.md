@@ -12,4 +12,5 @@ In contrast, the same source proves query answering over transitive relations de
 ## Sources
 
 - Antoine Amarilli, Michael Benedikt, Pierre Bourhis and Michael Vanden Boom, "Query answering with transitive and linear-ordered data", *Journal of Artificial Intelligence Research* 63 (2018), pp. 191–264, doi:[10.1613/jair.1.11240](https://doi.org/10.1613/jair.1.11240): Sections 1 and 6 and Appendix E.
+- Georg Gottlob, Andreas Pieris and Lidia Tendera, "Querying the guarded fragment with transitivity", in *Automata, Languages, and Programming (ICALP 2013)*, Lecture Notes in Computer Science, Springer, 2013, pp. 287–298, doi:[10.1007/978-3-642-39212-2_27](https://doi.org/10.1007/978-3-642-39212-2_27): its Theorem 2 and Corollary 1, as the JAIR article describes them in Section 6.1.6, p. 234.
 - The conference version: Antoine Amarilli, Michael Benedikt, Pierre Bourhis and Michael Vanden Boom, "Query answering with transitive and linear-ordered data", in *Proceedings of the 25th International Joint Conference on Artificial Intelligence (IJCAI 2016)*, pp. 893–898, 2016.

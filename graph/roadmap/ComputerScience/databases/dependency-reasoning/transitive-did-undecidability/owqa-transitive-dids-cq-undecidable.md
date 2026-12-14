@@ -8,6 +8,12 @@ Open-world query answering over one transitive relation is undecidable for a fix
 
 The source's claims beyond the statement above. "Theorem 6.2. There is an arity-two signature $\sigma = \sigma_B \cup \sigma_D$ with a single distinguished relation $S^+$ in $\sigma_D$, a set $\Sigma$ of DIDs on $\sigma$, a CQ $Q$ on $\sigma_B$, such that the following problem is undecidable: given a finite set of facts $F_0$, decide $\mathrm{QA}^{tr}(F_0, \Sigma, Q)$." (Section 6.1, p. 230.)
 
+## Expansion
+
+This page becomes ready once the proof prerequisite below has a page, linked under `## Proof depends on`.
+
+- Proof prerequisite: the undecidability of the [origin-constrained infinite tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/origin-constrained-quadrant-tiling.md) for one fixed set of colors and fixed forbidden-pair sets, with the prefix as the only input, from a source that settles it with a locator, such as the theorem of Börger, Grädel and Gurevich (1997) that the source credits (Section 6, p. 229).
+
 ## Depends on
 
 - [Disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md)
@@ -19,6 +25,7 @@ The source's claims beyond the statement above. "Theorem 6.2. There is an arity-
 
 - [Query answering over a transitive relation with disjunctive inclusion dependencies and a union of conjunctive queries is undecidable](owqa-transitive-dids-ucq-undecidable.md)
 - [The tiling encoding over a transitive relation can use one conjunctive query](transitive-did-ucq-to-cq-reduction.md)
+- [Encoding quadrant tiling with disjunctive inclusion dependencies over a transitive relation](transitive-did-tiling-reduction.md)
 
 ## Sources
 

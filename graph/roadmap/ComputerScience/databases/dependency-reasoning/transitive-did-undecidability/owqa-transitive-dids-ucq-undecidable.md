@@ -8,6 +8,12 @@ Open-world query answering over one transitive relation is undecidable for a fix
 
 The source's claims beyond the statement above. "We can also show that the $\mathrm{QA}^{tr}$ problem is undecidable if we allow disjunctive inclusion dependencies which are not base-guarded" (Section 6.1, p. 230), and, of the dependencies its proof uses, "Note that some of these constraints are not base-guarded" (Section 6.1.1, p. 230).
 
+## Expansion
+
+This page becomes ready once the proof prerequisite below has a page, linked under `## Proof depends on`.
+
+- Proof prerequisite: the undecidability of the [origin-constrained infinite tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/origin-constrained-quadrant-tiling.md) for one fixed set of colors and fixed forbidden-pair sets, with the prefix as the only input, from a source that settles it with a locator, such as the theorem of Börger, Grädel and Gurevich (1997) that the source credits (Section 6, p. 229).
+
 ## Depends on
 
 - [Disjunctive inclusion dependencies](../disjunctive-inclusion-dependencies.md)
@@ -17,7 +23,6 @@ The source's claims beyond the statement above. "We can also show that the $\mat
 
 ## Proof depends on
 
-- [A fixed origin-constrained quadrant tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/origin-constrained-quadrant-tiling-is-undecidable.md)
 - [Encoding quadrant tiling with disjunctive inclusion dependencies over a transitive relation](transitive-did-tiling-reduction.md)
 
 ## Sources

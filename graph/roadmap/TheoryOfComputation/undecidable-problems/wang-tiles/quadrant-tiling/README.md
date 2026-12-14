@@ -5,4 +5,3 @@ Tiling problems on the nonnegative lattice: the unseeded problem, expressed with
 - [The quadrant tiling problem](quadrant-tiling-problem.md)
 - [Quadrant tiling is undecidable](quadrant-tiling-is-undecidable.md)
 - [Origin-constrained infinite tiling of the quadrant](origin-constrained-quadrant-tiling.md)
-- [A fixed origin-constrained quadrant tiling problem is undecidable](origin-constrained-quadrant-tiling-is-undecidable.md)

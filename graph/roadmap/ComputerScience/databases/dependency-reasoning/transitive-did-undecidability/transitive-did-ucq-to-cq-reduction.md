@@ -2,7 +2,7 @@
 
 The fixed tiling reduction with a union of conjunctive queries can be translated to one conjunctive query while keeping the distinguished transitive relation binary and keeping all constraints as disjunctive inclusion dependencies.
 
-**Lemma.** Let $\sigma$, $\Sigma$, $Q = \bigvee_{i=1}^m \exists \vec x_i\, Q_i(\vec x_i)$ and $F_0(\vec c)$ be the fixed signature, dependencies, union of conjunctive queries and input facts of the [tiling encoding](transitive-did-tiling-reduction.md). There are a fixed expanded signature $\sigma' = \sigma'_B \sqcup \{S^+\}$, a fixed set $\Sigma'$ of disjunctive inclusion dependencies, a fixed conjunctive query $Q'$ over $\sigma'_B$, and an effective map $F_0(\vec c) \mapsto F'_0(\vec c)$ such that
+**Lemma.** Let $\sigma$, $\Sigma$, $Q = \bigvee_{i=1}^m \exists \vec x_i\, Q_i(\vec x_i)$ and $F_0(\vec c)$ be the fixed signature, dependencies, union of conjunctive queries and input facts of the [tiling encoding](transitive-did-tiling-reduction.md), and assume that $H \cup V$ is nonempty, so that $Q$ has $m \ge 3$ disjuncts. There are a fixed expanded signature $\sigma' = \sigma'_B \sqcup \{S^+\}$, a fixed set $\Sigma'$ of disjunctive inclusion dependencies, a fixed conjunctive query $Q'$ over $\sigma'_B$, and an effective map $F_0(\vec c) \mapsto F'_0(\vec c)$ such that
 
 $$
 \mathrm{QA}^{tr}(F_0(\vec c), \Sigma, Q)
