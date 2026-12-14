@@ -59,8 +59,10 @@ noncomputable def HelicalBackbone.atomPosition
 
 /-- Fixed geometric bonding surrogate for donor N–H at `j` and carbonyl O at `i`:
 N–O distance is at most 2.8 Å, and H lies strictly between N and O on a straight line.
-The cutoff refers to N–O, not H–O. The cutoff and exact collinearity are explicit
-ideal-model conventions, not universal chemical criteria asserted by the sources. -/
+The cutoff refers to N–O, not H–O. The value 2.8 Å is the N–H····O distance that
+J. McMurry, *Organic Chemistry*, OpenStax (2023), Section 26.9, gives for the α helix;
+reading it as the N–O distance, using it as an upper bound and requiring exact
+collinearity are ideal-model conventions, and McMurry states none of them. -/
 noncomputable def HelicalBackbone.nhCarbonylHydrogenBond
     (h : HelicalBackbone) (j i : ℤ) : Prop :=
   let n := h.atomPosition h.nitrogenOffset j
@@ -79,8 +81,10 @@ every residue, omitting chain ends and missing-donor exceptions. Atom positions 
 fixed local N, H and carbonyl O offsets rotated and translated with the backbone.
 The fixed geometric criterion `HelicalBackbone.nhCarbonylHydrogenBond` holds exactly when
 the donor index `j` equals `i + 4`, where `i` is the acceptor index, excluding all other pairings.
-Its N–O cutoff of 2.8 Å and straight N–H···O alignment are explicit modeling conventions;
-the sources support the helix parameters and pairing, not this precise geometric surrogate.
+The value 2.8 Å is the N–H····O distance that McMurry gives for the α helix; reading it as
+the N–O distance, using it as an upper bound rather than an exact value, and requiring exact
+collinearity are modeling conventions, and McMurry states none of them. McMurry gives the
+helix parameters and the pairing of groups four residues apart.
 Stabilization is represented only by these hydrogen bonds; no energy function or global
 thermodynamic stability is asserted.
 
