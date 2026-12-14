@@ -1,17 +1,6 @@
 # Permanence of two-species endotactic mass-action systems
 
-Every [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md) whose reaction network has two species and is [endotactic](strongly-endotactic-permanence/is-endotactic.md) is [permanent](permanent-kappa-variable-mass-action-system.md). The source's Definition 4.3 states the endotactic condition with the [$v$-essential](strongly-endotactic-permanence/is-essential.md) reactions and the support taken at the minimum of $z\cdot v$ over their source complexes; this is the linked condition, where the [support](strongly-endotactic-permanence/in-support.md) is taken at the maximum of $\langle w,y\rangle$, with $w=-v$.
-
-Precisely, let $S\subseteq\mathbb R^2$ be its [stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md). For each [stoichiometric compatibility class](stoichiometric-compatibility-class.md) $\Sigma=(c^0+S)\cap\mathbb R_{\geq0}^2$ there is $\epsilon_\Sigma>0$ such that every forward concentration trajectory $c(t)=(c_1(t),c_2(t))$ with $c(0)\in\Sigma\cap\mathbb R_{>0}^2$ satisfies
-
-$$
-\epsilon_\Sigma<\liminf_{t\to\infty}c_i(t)
-\quad\text{and}\quad
-\limsup_{t\to\infty}c_i(t)<1/\epsilon_\Sigma
-\qquad(i=1,2).
-$$
-
-Equivalently in the source's [compact-set formulation](permanence-on-a-forward-invariant-set.md), for every class meeting $\mathbb R_{>0}^2$ there is one compact set $K_\Sigma\subset\Sigma\cap\mathbb R_{>0}^2$ such that each trajectory with positive initial condition in that class has a time $T\geq0$ for which $c(t)\in K_\Sigma$ for all $t\geq T$.
+A reaction network is endotactic if for every direction $v$ the following holds (Definition 4.3 of the source): first discard the reactions $y \to y'$ orthogonal to $v$, that is, with $\langle v, y' - y\rangle = 0$; then every remaining reaction whose source complex is maximal in the direction $v$ among the sources of the remaining reactions satisfies $\langle v, y' - y\rangle < 0$. Discarding the orthogonal reactions first matters, since otherwise an extreme reaction tangential to $v$ could hide an outward-pointing reaction from the test. A $\kappa$-variable mass-action system (Definition 2.6 of the source) is a mass-action system whose rate constants are given by a piecewise differentiable $\kappa : [0, \infty) \to (\eta, 1/\eta)^{\mathcal R}$ for some $0 < \eta < 1$, where $\mathcal R$ is the set of reactions. Craciun, Nazarov and Pantea (2013, Theorem 6.4) prove that every two-species endotactic $\kappa$-variable mass-action system is permanent in the sense of their Definitions 2.9 and 2.10: for each stoichiometric compatibility class $S$ meeting the open positive orthant there is a compact set $K$ contained in the intersection of $S$ with the open positive orthant such that every trajectory starting in that intersection eventually enters $K$ and never leaves. The compact set is chosen for the compatibility class, before the trajectory, not separately for each initial condition. The same paper proves the global attractor conjecture for complex-balanced systems with three species (its Theorem 7.2); that result is a separate statement and is not claimed here.
 
 ## Depends on
 
@@ -54,6 +43,8 @@ The source's claims beyond the statement above.
 — Section 6.2, proof of Theorem 6.4, arXiv PDF pp. 17–18.
 
 ## Sources
+
+- G. Craciun, F. Nazarov and C. Pantea, Persistence and permanence of mass-action and power-law dynamical systems, SIAM J. Appl. Math. 73 (2013), 305–329, Theorem 6.4. <https://arxiv.org/abs/1010.3050>
 
 G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, SIAM J. Appl. Math. 73 (2013), 305–329, DOI [10.1137/100812355](https://doi.org/10.1137/100812355). Locators refer to the [arXiv copy](https://arxiv.org/abs/1010.3050).
 
