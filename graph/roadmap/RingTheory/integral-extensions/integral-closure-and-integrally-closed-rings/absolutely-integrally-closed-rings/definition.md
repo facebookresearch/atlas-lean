@@ -25,5 +25,5 @@ The local prerequisites still needed are monic polynomials, linear factors and f
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCL](https://stacks.math.columbia.edu/tag/0DCL), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), definition and the warning immediately following it.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCL](https://stacks.math.columbia.edu/tag/0DCL), definition and the warning immediately following it. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
 - Matthé van der Lee, [*Absolute integral closures of commutative rings*](https://arxiv.org/pdf/2212.06738v1), arXiv:2212.06738v1 (2022), §1, pp. 1–2, ring property and monic linear factors; no uniqueness is imposed.

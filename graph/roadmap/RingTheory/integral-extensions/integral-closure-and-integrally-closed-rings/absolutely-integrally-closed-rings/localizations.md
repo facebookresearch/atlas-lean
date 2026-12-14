@@ -19,5 +19,5 @@ The proof needs a local statement on clearing the finitely many coefficient deno
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCN](https://stacks.math.columbia.edu/tag/0DCN), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), second assertion, for any localization.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCN](https://stacks.math.columbia.edu/tag/0DCN), second assertion, for any localization. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
 - Rankeya Datta, [*Polygons in Quadratically Closed Rings and Properties of n-adically Closed Rings*](https://arxiv.org/pdf/1209.2220v1), arXiv:1209.2220v1 (2012), §6, Lemma 6.13 and its proof, p. 9, for the coefficient-denominator argument at each fixed positive degree.

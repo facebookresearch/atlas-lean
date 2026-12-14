@@ -26,5 +26,5 @@ One still needs the embedding into the localization at regular elements and comp
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCP](https://stacks.math.columbia.edu/tag/0DCP), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), descent along a localization at non-zero-divisors.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCP](https://stacks.math.columbia.edu/tag/0DCP), descent along a localization at non-zero-divisors. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
 - Rankeya Datta, [*Polygons in Quadratically Closed Rings and Properties of n-adically Closed Rings*](https://arxiv.org/pdf/1209.2220v1), arXiv:1209.2220v1 (2012), §6, proof of Lemma 6.14, p. 9, for bringing a root integral over a relatively integrally closed subring back into that subring.

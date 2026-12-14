@@ -29,5 +29,5 @@ The missing inputs are division by a monic linear factor at a root and reduction
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCM](https://stacks.math.columbia.edu/tag/0DCM), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), single-root criterion, with the root condition on positive degrees.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCM](https://stacks.math.columbia.edu/tag/0DCM), single-root criterion, with the root condition on positive degrees. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
 - Rankeya Datta, [*Polygons in Quadratically Closed Rings and Properties of n-adically Closed Rings*](https://arxiv.org/pdf/1209.2220v1), arXiv:1209.2220v1 (2012), §2, p. 2 (positive natural numbers), and §6, Definition 6.10 and Remark 6.11, p. 9, for the distinction between one fixed positive degree and complete splitting.

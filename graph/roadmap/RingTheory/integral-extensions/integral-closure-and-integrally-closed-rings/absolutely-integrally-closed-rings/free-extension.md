@@ -34,4 +34,4 @@ The construction needs simultaneous adjunction of roots of monic polynomials, th
 
 ## Sources
 
-- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCR](https://stacks.math.columbia.edu/tag/0DCR), revision [`58aa52616ac4dd2abbe09658e4f090f126371076`](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex), three simultaneous conclusions and the iterated root-adjunction construction in the proof.
+- The Stacks Project, *More on Algebra*, section “Absolute integral closure,” [Tag 0DCR](https://stacks.math.columbia.edu/tag/0DCR), three simultaneous conclusions and the iterated root-adjunction construction in the proof. Separate file citation: `more-algebra.tex`, revision `58aa52616ac4dd2abbe09658e4f090f126371076` (not read; unverified).
