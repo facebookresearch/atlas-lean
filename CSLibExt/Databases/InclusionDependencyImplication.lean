@@ -53,7 +53,8 @@ theorem seed_val_source (σ : IND S) :
   classical
   simp [seed]
 
-private theorem mem_seed_val {σ : IND S} {R : S.Name} {t : S.Attr R → Empty ⊕ S.Attr σ.source}
+/-- The rows of the seed: the only row is `x₁, …, x_ar(R)` on the left-hand relation `R`. -/
+theorem mem_seed_val {σ : IND S} {R : S.Name} {t : S.Attr R → Empty ⊕ S.Attr σ.source}
     (ht : t ∈ (seed σ).val R) : ∃ h : R = σ.source, h ▸ t = fun a => Sum.inr a := by
   classical
   by_cases h : R = σ.source
