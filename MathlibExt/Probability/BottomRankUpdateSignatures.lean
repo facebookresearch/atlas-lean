@@ -15,10 +15,11 @@ import Mathlib.Tactic
 /-!
 # Updates of a random-priority sample
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.3, p. 67. Vadhan discusses
-sampling and random address functions. The uniform-permutation priority model and update-history
-counts are proved here.
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§2.3.1, Problem 2.23 and Algorithm 2.24, p. 24, estimate an oracle average by sampling;
+§3.5.3, p. 67, assigns table addresses with a random hash function. The permutation model
+and the counts of its update histories are proved here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>
 -/
 
 @[expose] public section
@@ -31,10 +32,10 @@ stream. At chronological index $j$ (starting at zero), record whether its rank a
 first $j+1$ arrivals is below the integer cutoff $k(j)$. With a fixed cutoff this records
 entries into the bottom-rank sample, including the initial filling period.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.3, p. 67. Vadhan discusses
-sampling. This rank-based streaming experiment uses a uniform permutation, not independent draws
-with replacement. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§2.3.1, Problem 2.23 and Algorithm 2.24, p. 24 (oracle sampling); §3.5.3, p. 67 (hashing).
+Here priorities are ranked by one uniform permutation. The arrival indicators are defined here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 noncomputable def history (k : ℕ → ℕ) : (n : ℕ) → Perm (Fin n) → Fin n → Bool
   | 0,_,i => i.elim0
   | 1,_,_ => decide (0<k 0)
@@ -50,10 +51,10 @@ In particular every prescribed bit pattern is counted exactly, and weighting eac
 by $z$ gives the unnormalized generating function of the update count. Dividing counts by
 $n!$ gives probabilities. Cutoffs zero and cutoffs larger than the prefix are included.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.3.1, Computational Problem 2.23 and Algorithm 2.24, p. 24; §3.5.3, p. 67. Vadhan treats
-uniform sampling and random functions. The complete rank-history factorization for a time-varying
-cutoff is proved here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§2.3.1, Problem 2.23 and Algorithm 2.24, p. 24 (oracle sampling); §3.5.3, p. 67 (hashing).
+The factorization of update-history counts for varying cutoffs is proved here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 theorem counts (k : ℕ → ℕ) (n : ℕ) :
     let a := fun j ↦ min (k j) (j+1)
     (∀ g : ℕ → Bool → ℕ,(∑ σ : Perm (Fin n),∏ j : Fin n,g j (history k n σ j))=
