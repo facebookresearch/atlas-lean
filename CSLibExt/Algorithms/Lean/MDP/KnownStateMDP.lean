@@ -85,13 +85,13 @@ section Induced
 variable {X A K : Type*} [Fintype X] [DecidableEq X]
 
 /-- **Induced MDP on a set of states.** Let $M$ be a Markov decision process with a finite set
-$X$ of states, actions $a$, and rewards $r(x, a)$ and transition probabilities $P(x, a, y)$ in a
+$X$ of states, actions $a$, and rewards $r(x, a)$ and transition values $P(x, a, y)$ in a
 commutative additive monoid $K$ with a one, such as $\mathbb{R}$, and let $S \subseteq X$. The
 induced MDP $M_S$ has the states of $S$ and one new state $s_0$, and the actions of $M$. For
 $i, j \in S$ and every action $a$:
 
 * its rewards are $r_S(i, a) = r(i, a)$ and $r_S(s_0, a) = 0$;
-* its transition probabilities are $P_S(i, a, j) = P(i, a, j)$,
+* its transition values are $P_S(i, a, j) = P(i, a, j)$,
   $P_S(i, a, s_0) = \sum_{y \in X \setminus S} P(i, a, y)$, $P_S(s_0, a, s_0) = 1$ and
   $P_S(s_0, a, j) = 0$.
 
@@ -120,7 +120,7 @@ def MDP.inducedOn [AddCommMonoidWithOne K] (M : MDP X A K) (S : Finset X) :
 
 namespace MDP
 
--- The rewards and transition probabilities of `M_S`, entry by entry.
+-- The rewards and transition values of `M_S`, entry by entry.
 section Values
 
 variable [AddCommMonoidWithOne K] {M : MDP X A K} {S : Finset X} {i j : S} {a : A}
@@ -189,16 +189,15 @@ section Known
 variable {X A : Type*} [Fintype X] [Fintype A]
 
 /-- **Known states of a Markov decision process.** Let a Markov decision process have finitely
-many states and actions. Let $n(i, a)$ be a natural number for every state $i$ and action $a$, the
-number of times action $a$ has been executed from state $i$, and let $m$ be a natural number, the
-visit threshold. A state $i$ is known when $n(i, a) \ge m$ for every action $a$; this is the
-finite set of known states.
+many states and actions, either of which may be empty. Let $n(i, a)$ be a natural number for
+every state $i$ and action $a$, the number of times action $a$ has been executed from state $i$,
+and let $m$ be a natural number, the visit threshold. A state $i$ is known when $n(i, a) \ge m$
+for every action $a$; this is the finite set of known states. With no actions every state is
+known, whatever the threshold; with no states the set is empty.
 
 Source: M. Kearns and S. Singh, "Near-Optimal Reinforcement Learning in Polynomial Time",
-*Machine Learning* 49 (2002), 209–232, Definition 8. Their E3 algorithm uses one threshold
-$m_{\mathrm{known}}$, chosen large enough that, with high probability, the empirical transition
-probabilities and payoff mean of every known state meet the accuracy of their Lemma 5; the
-definition here applies to every threshold $m$. -/
+*Machine Learning* 49 (2002), 209–232, Definition 8 (p. 222), which takes the one threshold
+$m_{\mathrm{known}}$ of their Eq. (35). -/
 def knownStates (n : X → A → ℕ) (m : ℕ) : Finset X :=
   Finset.univ.filter fun i => ∀ a, m ≤ n i a
 
