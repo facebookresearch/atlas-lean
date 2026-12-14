@@ -15,7 +15,7 @@
 
 ## Expansion
 
-- The upper bounds follow from the inflationary nature of the languages defining the fixpoint queries, since the number of tuples built from the constants of an instance is polynomial in its size, and similarly for the while queries in polynomial space (Exercise 17.11, p. 460).
+- The upper bounds follow from the inflationary nature of the languages defining the fixpoint queries, since the number of tuples built from the constants of an instance is polynomial in its size, and for the while queries inclusion in $\mathrm{qpspace}$ follows similarly (p. 437; Exercise 17.11, p. 460). A good expansion makes this precise for runs that do not terminate, on which a while query is undefined and its recognition problem has no word.
 - Completeness follows from the characterization on ordered databases and from the existence of problems complete for $\mathrm{PTIME}$ and for $\mathrm{PSPACE}$.
 
 ## Sources

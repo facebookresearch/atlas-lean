@@ -17,6 +17,7 @@ Fixed point formulas are taken without free variables beyond $\vec x$ (parameter
 
 - [First-order logic on finite structures](../../../../TheoryOfComputation/descriptive-complexity/finite-model-theory/first-order-logic-on-finite-structures.md)
 - [The least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
+- [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 
 ## Proof depends on
 

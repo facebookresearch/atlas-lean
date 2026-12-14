@@ -21,4 +21,4 @@ None.
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Theorem 17.4.2 and its proof, pp. 447–451.
+- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Theorem 17.4.2 and its proof, pp. 447–451. The source states the theorem without totality; its proof, which starts from a Turing machine that on input enc(I) produces enc(q(I)) for every ordered instance I (p. 448), proves the total form stated here.

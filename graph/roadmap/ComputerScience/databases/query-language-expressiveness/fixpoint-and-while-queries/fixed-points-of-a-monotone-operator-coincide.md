@@ -10,7 +10,7 @@ $$\mathrm{lfp}(F) = \mathrm{ifp}(F) = \mathrm{pfp}(F).$$
 
 ## Proof depends on
 
-None.
+- [Kleene iteration reaches the least fixed point under the ascending chain condition](../../../../Order/fixed-points-domain-theory/lfp-eq-i-sup-iterate-of-well-founded-gt.md)
 
 ## Sources
 

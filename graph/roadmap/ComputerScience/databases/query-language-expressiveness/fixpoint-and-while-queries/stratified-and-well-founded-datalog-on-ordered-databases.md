@@ -24,4 +24,4 @@
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Theorem 15.4.8 and the sentences before it, pp. 405–406.
+- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995, page numbers of the authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Theorem 15.4.8 and the sentences before it, pp. 405–406. The source states the theorem without totality and obtains it from the result of Chapter 17 that fixpoint expresses qptime on ordered databases (pp. 405–406); through the total form of that result, which this page lists under Proof depends on, it gives the total form stated here.

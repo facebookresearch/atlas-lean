@@ -10,7 +10,7 @@ Relational variables that are not in $\mathbf R$ are initialized to the empty re
 - In the *noninflationary* language $\mathrm{while}$, an assignment $R := E$ is destructive: the value of $R$ becomes the result of evaluating $E$ on the current values of the variables.
 - In the *inflationary* language $\mathrm{while}^+$, an assignment, written $R \mathrel{+}= E$, is cumulative: it adds the result of $E$ to the old value of $R$, so that no tuple is ever removed from a relation.
 
-The *image* $P(I)$ of a program $P$ on an instance $I$ over $\mathbf R$ is the value finally assigned to the output variable if $P$ terminates on $I$; otherwise $P(I)$ is undefined. The queries expressible by while programs are the *while queries*.
+The *image* $P(I)$ of a program $P$ on an instance $I$ over $\mathbf R$ is the value finally assigned to the output variable if $P$ terminates on $I$; otherwise $P(I)$ is undefined. The queries expressible in $\mathrm{while}$ are the *while queries*.
 
 ## Depends on
 

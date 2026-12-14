@@ -12,7 +12,7 @@ ESO and FO(TC) definability already have pages under descriptive complexity (Fag
 
 ## Expansion
 
-The three prerequisites this node lists are stated on the pages under Depends on: first-order logic on finite relational structures, with the Boolean query defined by a sentence; first-order logic with least fixed points, FO(LFP), as the logic LFP; and the standard binary encoding of ordered finite structures, under which Boolean queries become languages. A good expansion now states the node's own content as pages of their own, or replaces the node by these pages and the existing pages on existential second-order logic and transitive closure logic.
+The three prerequisites this node lists are stated on the pages under Depends on: first-order logic on finite relational structures, with the Boolean query defined by a sentence; first-order logic with least fixed points, FO(LFP), as the logic LFP; and the standard binary encoding of ordered finite structures, under which Boolean queries become languages. A good expansion states the node's own content as pages of their own, or replaces the node by these pages and the existing pages on existential second-order logic and transitive closure logic.
 
 ## Sources
 
