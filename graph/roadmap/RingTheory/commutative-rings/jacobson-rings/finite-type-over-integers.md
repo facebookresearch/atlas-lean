@@ -8,5 +8,5 @@ For the integer-base specialization, see [The integers and a Jacobson criterion 
 
 ## Sources
 
-- The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, [Proposition 10.35.19(1), Tag 00GB](https://stacks.math.columbia.edu/tag/00GB), for the general permanence result; [Lemma 10.35.20, Tag 00GC](https://stacks.math.columbia.edu/tag/00GC), for the specialization to the integers.
+- The Stacks Project, revision 58aa52616ac4dd2abbe09658e4f090f126371076, [Proposition 10.35.19(1), Tag 00GB](https://stacks.math.columbia.edu/tag/00GB), for the general permanence result; Lemma 10.35.20, Tag 00GC, for the specialization to the integers.
 - The mathlib Community, *mathlib4*, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [isJacobsonRing_of_finiteType](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Jacobson/Ring.lean#L681 "isJacobsonRing_of_finiteType").
