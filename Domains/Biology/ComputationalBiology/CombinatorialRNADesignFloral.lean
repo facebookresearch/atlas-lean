@@ -873,4 +873,1037 @@ private theorem core (L : Layout S bas dep h) {M : Finset (ℕ × ℕ)}
 
 end Core
 
+/-! ### Labelled trees satisfying the depth conditions -/
+
+section Labels
+
+/-- `l` is a base pair `AU`/`UA` at even depth `d` and `GC`/`CG` at odd depth. -/
+private def IsPairLabel (d : ℕ) (l : Base × Option Base) : Prop :=
+  if d % 2 = 0 then l = (.A, some .U) ∨ l = (.U, some .A)
+  else l = (.G, some .C) ∨ l = (.C, some .G)
+
+/-- `A` and `G`, the first bases of the forward pairs `AU` and `GC`. -/
+private def IsOpener (b : Base) : Prop := b = .A ∨ b = .G
+
+/-- The conditions at a vertex of depth `d` with label `l` whose children carry the labels `ls`:
+depth at most `h`; a base pair of the alphabet of its depth below `h`; the unpaired base, and no
+children, at depth `h`; and, at depth at most `h - 2`, at most two children, a forward pair before a
+reverse pair when there are two. -/
+private def LocalOK (h : ℕ) (l : Base × Option Base) (ls : List (Base × Option Base)) (d : ℕ) :
+    Prop :=
+  d ≤ h ∧ (d < h → IsPairLabel d l) ∧ (d = h → l = (leafBase h, none) ∧ ls = []) ∧
+    (d + 2 ≤ h → ls.length ≤ 2 ∧ ∀ l₁ l₂, ls = [l₁, l₂] → IsOpener l₁.1 ∧ ¬ IsOpener l₂.1)
+
+private def okStep (h : ℕ) (l : Base × Option Base)
+    (cs : List ((Base × Option Base) × (ℕ → Prop))) : (Base × Option Base) × (ℕ → Prop) :=
+  (l, fun d => LocalOK h l (cs.map Prod.fst) d ∧ ∀ c ∈ cs, c.2 (d + 1))
+
+/-- Every vertex of the labelled tree `t`, whose root has depth `d`, satisfies `LocalOK h`. -/
+private def OK (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base)) (d : ℕ) : Prop :=
+  (foldTree (okStep h) t).2 d
+
+private theorem foldTree_okStep_fst (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base)) :
+    (foldTree (okStep h) t).1 = t.root := by
+  cases t with
+  | node l cs => rw [foldTree_node]; rfl
+
+private theorem OK_node (h : ℕ) (l : Base × Option Base)
+    (cs : List (EulerTourTree.Tree (Base × Option Base))) (d : ℕ) :
+    OK h (.node l cs) d ↔
+      LocalOK h l (cs.map EulerTourTree.Tree.root) d ∧ ∀ c ∈ cs, OK h c (d + 1) := by
+  have hfst : (Prod.fst ∘ foldTree (okStep h)) = EulerTourTree.Tree.root :=
+    funext fun c => foldTree_okStep_fst h c
+  unfold OK
+  rw [foldTree_node]
+  simp only [okStep, List.map_map, hfst, List.forall_mem_map]
+
+private theorem pairLabel_facts {d : ℕ} {l : Base × Option Base} (hl : IsPairLabel d l) :
+    ∃ y, l.2 = some y ∧ color l.1 = d % 2 ∧ color y = d % 2 ∧ mustPair l.1 ≠ mustPair y ∧
+      allowedPair false l.1 y ∧ (IsOpener l.1 ↔ ¬ IsOpener y) := by
+  unfold IsPairLabel at hl
+  split_ifs at hl with hd <;> rcases hl with rfl | rfl <;> refine ⟨_, rfl, ?_⟩ <;>
+    simp [color, mustPair, allowedPair, IsOpener] <;> omega
+
+private theorem OK_root_facts {h : ℕ} {l : Base × Option Base}
+    {cs : List (EulerTourTree.Tree (Base × Option Base))} {d : ℕ}
+    (hok : OK h (.node l cs) d) :
+    (d < h ∧ ∃ y, l.2 = some y ∧ color l.1 = d % 2 ∧ color y = d % 2 ∧
+        mustPair l.1 ≠ mustPair y ∧ allowedPair false l.1 y ∧ (IsOpener l.1 ↔ ¬ IsOpener y)) ∨
+      (d = h ∧ l = (leafBase h, none) ∧ cs = []) := by
+  obtain ⟨⟨hdh, hpair, hleaf, _⟩, _⟩ := (OK_node h l cs d).mp hok
+  rcases Nat.lt_or_ge d h with hlt | hge
+  · exact Or.inl ⟨hlt, pairLabel_facts (hpair hlt)⟩
+  · have hd : d = h := by omega
+    obtain ⟨hl, hls⟩ := hleaf hd
+    exact Or.inr ⟨hd, hl, List.map_eq_nil_iff.mp hls⟩
+
+/-- The positions of a subtree satisfying the conditions: depth between `d` and `h`, the alphabet
+of the depth, and the unpaired base at depth `h`. -/
+private theorem toks_facts (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base)) :
+    ∀ d, OK h t d → ∀ x ∈ toks t d,
+      d ≤ x.2 ∧ x.2 ≤ h ∧ color x.1 = x.2 % 2 ∧ (x.2 = h → x.1 = leafBase h) := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node l cs ih =>
+    intro d hok x hx
+    have hroot := OK_root_facts hok
+    obtain ⟨⟨hdh, _, _, _⟩, hcs⟩ := (OK_node h l cs d).mp hok
+    rw [toks_node, List.cons_append] at hx
+    rcases List.mem_cons.mp hx with rfl | hx
+    · refine ⟨le_refl _, hdh, ?_, ?_⟩
+      · rcases hroot with ⟨_, y, _, hc, _⟩ | ⟨rfl, rfl, _⟩
+        · exact hc
+        · exact color_leafBase _
+      · intro hd
+        rcases hroot with ⟨hlt, _⟩ | ⟨_, rfl, _⟩
+        · have : d = h := hd
+          omega
+        · rfl
+    rcases List.mem_append.mp hx with hx | hx
+    · obtain ⟨L', hL', hxL'⟩ := List.mem_flatten.mp hx
+      obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hL'
+      have := ih c hc (d + 1) (hcs c hc) x hxL'
+      exact ⟨by omega, this.2⟩
+    · obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
+      rw [Option.mem_toList] at hy
+      rcases hroot with ⟨hlt, y', hy', _, hc, _⟩ | ⟨_, rfl, _⟩
+      · rw [hy] at hy'
+        cases hy'
+        exact ⟨le_refl _, hdh, hc, fun hd => absurd (show d = h from hd) (by omega)⟩
+      · simp at hy
+
+/-- The number of positions of a list whose depth lies in `D`. -/
+private def cnt (D : Finset ℕ) (v : List (Base × ℕ)) : ℕ :=
+  v.countP (fun x => decide (x.2 ∈ D))
+
+private theorem cnt_append (D : Finset ℕ) (u v : List (Base × ℕ)) :
+    cnt D (u ++ v) = cnt D u + cnt D v := by
+  simp [cnt, List.countP_append]
+
+private theorem cnt_cons (D : Finset ℕ) (x : Base × ℕ) (v : List (Base × ℕ)) :
+    cnt D (x :: v) = (if x.2 ∈ D then 1 else 0) + cnt D v := by
+  simp only [cnt, List.countP_cons, decide_eq_true_eq]
+  omega
+
+private theorem cnt_nil (D : Finset ℕ) : cnt D [] = 0 := rfl
+
+private theorem cnt_cons_mk (D : Finset ℕ) (b : Base) (e : ℕ) (v : List (Base × ℕ)) :
+    cnt D ((b, e) :: v) = (if e ∈ D then 1 else 0) + cnt D v :=
+  cnt_cons D (b, e) v
+
+private theorem card_filter_Ico_succ (D : Finset ℕ) {d X : ℕ} (hdX : d < X) :
+    (D.filter (fun e => d ≤ e ∧ e < X)).card =
+      (if d ∈ D then 1 else 0) + (D.filter (fun e => d + 1 ≤ e ∧ e < X)).card := by
+  split_ifs with hd
+  · have hnot : d ∉ D.filter (fun e => d + 1 ≤ e ∧ e < X) := by
+      intro hm
+      have := (Finset.mem_filter.mp hm).2
+      omega
+    rw [add_comm, ← Finset.card_insert_of_notMem hnot]
+    congr 1
+    ext e
+    simp only [Finset.mem_filter, Finset.mem_insert]
+    constructor
+    · rintro ⟨he, h1, h2⟩
+      by_cases hed : e = d
+      · exact Or.inl hed
+      · exact Or.inr ⟨he, by omega, h2⟩
+    · rintro (rfl | ⟨he, h1, h2⟩)
+      · exact ⟨hd, le_refl _, hdX⟩
+      · exact ⟨he, by omega, h2⟩
+  · rw [zero_add]
+    congr 1
+    ext e
+    simp only [Finset.mem_filter]
+    constructor
+    · rintro ⟨he, h1, h2⟩
+      refine ⟨he, ?_, h2⟩
+      rcases Nat.eq_or_lt_of_le h1 with hde | hde
+      · subst hde
+        exact absurd he hd
+      · omega
+    · rintro ⟨he, h1, h2⟩
+      exact ⟨he, by omega, h2⟩
+
+private theorem card_filter_Ico_self (D : Finset ℕ) (d : ℕ) :
+    (D.filter (fun e => d ≤ e ∧ e < d)).card = 0 := by
+  rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
+  intro e _ he
+  omega
+
+private theorem forest_even (h : ℕ) (D : Finset ℕ)
+    (cs : List (EulerTourTree.Tree (Base × Option Base))) (d : ℕ)
+    (heven : ∀ c ∈ cs, cnt D (toks c d) % 2 = 0) :
+    cnt D (cs.map fun c => toks c d).flatten % 2 = 0 := by
+  induction cs with
+  | nil => rfl
+  | cons c cs ihcs =>
+    rw [List.map_cons, List.flatten_cons, cnt_append]
+    have h1 := heven c List.mem_cons_self
+    have h2 := ihcs fun c' hc' => heven c' (List.mem_cons_of_mem _ hc')
+    omega
+
+private theorem forest_par (D : Finset ℕ)
+    (cs : List (EulerTourTree.Tree (Base × Option Base))) (d : ℕ)
+    (htree : ∀ c ∈ cs, ∀ p x q, toks c d = p ++ x :: q → x.2 ∉ D →
+      cnt D p % 2 = (D.filter (fun e => d ≤ e ∧ e < x.2)).card % 2)
+    (heven : ∀ c ∈ cs, cnt D (toks c d) % 2 = 0) :
+    ∀ p x q, (cs.map fun c => toks c d).flatten = p ++ x :: q → x.2 ∉ D →
+      cnt D p % 2 = (D.filter (fun e => d ≤ e ∧ e < x.2)).card % 2 := by
+  induction cs with
+  | nil => intro p x q hpq; simp at hpq
+  | cons c cs ihcs =>
+    intro p x q hpq hx
+    have ih' := ihcs (fun c' hc' => htree c' (List.mem_cons_of_mem _ hc'))
+      (fun c' hc' => heven c' (List.mem_cons_of_mem _ hc'))
+    rw [List.map_cons, List.flatten_cons] at hpq
+    rcases List.append_eq_append_iff.mp hpq with ⟨as, hp, hrest⟩ | ⟨bs, hc, hxq⟩
+    · rw [hp, cnt_append]
+      have := ih' as x q hrest.symm hx
+      have := heven c List.mem_cons_self
+      omega
+    · cases bs with
+      | nil =>
+        rw [List.append_nil] at hc
+        rw [List.nil_append] at hxq
+        have h0 := ih' [] x q hxq.symm hx
+        rw [cnt_nil] at h0
+        rw [← hc]
+        have := heven c List.mem_cons_self
+        omega
+      | cons b bs =>
+        rw [List.cons_append, List.cons.injEq] at hxq
+        obtain ⟨rfl, _⟩ := hxq
+        exact htree c List.mem_cons_self p x bs hc hx
+
+/-- The parity of the positions of a set `D` of depths below `h` in a subtree: even in total, and,
+before a position of depth `e ∉ D`, the parity of the number of elements of `D` in `[d, e)`. -/
+private theorem toks_par (h : ℕ) (D : Finset ℕ) (hD : ∀ e ∈ D, e < h)
+    (t : EulerTourTree.Tree (Base × Option Base)) :
+    ∀ d, OK h t d → cnt D (toks t d) % 2 = 0 ∧
+      ∀ p x q, toks t d = p ++ x :: q → x.2 ∉ D →
+        cnt D p % 2 = (D.filter (fun e => d ≤ e ∧ e < x.2)).card % 2 := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node l cs ih =>
+    intro d hok
+    have hroot := OK_root_facts hok
+    obtain ⟨_, hcs⟩ := (OK_node h l cs d).mp hok
+    have hev : ∀ c ∈ cs, cnt D (toks c (d + 1)) % 2 = 0 :=
+      fun c hc => (ih c hc (d + 1) (hcs c hc)).1
+    have htr := fun c hc => (ih c hc (d + 1) (hcs c hc)).2
+    have hF := forest_even h D cs (d + 1) hev
+    have hFp := forest_par D cs (d + 1) htr hev
+    rw [toks_node, List.cons_append]
+    -- the depth of every position after the root's first one, outside the children, is `d`
+    have hY : ∀ y ∈ l.2.toList.map (fun y => (y, d)), y.2 = d := by
+      intro y hy
+      obtain ⟨_, _, rfl⟩ := List.mem_map.mp hy
+      rfl
+    have hYc : ∀ v, (∀ y ∈ v, y.2 = d) → d ∉ D → cnt D v = 0 := by
+      intro v hv hd
+      simp only [cnt, List.countP_eq_zero, decide_eq_true_eq]
+      intro y hy hyD
+      exact hd (hv y hy ▸ hyD)
+    constructor
+    · rw [cnt_cons_mk, cnt_append]
+      rcases hroot with ⟨_, y, hy, _⟩ | ⟨hd, rfl, rfl⟩
+      · rw [hy]
+        simp only [Option.toList_some, List.map_cons, List.map_nil, cnt_cons_mk, cnt_nil]
+        split_ifs <;> omega
+      · have hdD : d ∉ D := fun hm => absurd (hD d hm) (by omega)
+        simp [hdD, cnt_nil]
+    · intro p x q hpq hx
+      rcases List.cons_eq_append_iff.mp hpq with ⟨rfl, hxq⟩ | ⟨p', rfl, hrest⟩
+      · rw [List.cons.injEq] at hxq
+        obtain ⟨rfl, _⟩ := hxq
+        rw [cnt_nil, card_filter_Ico_self]
+      · rw [cnt_cons_mk]
+        rcases List.append_eq_append_iff.mp hrest with ⟨as, hp', hYeq⟩ | ⟨bs, hFeq, hxq⟩
+        · -- `x` is the root's second position
+          have hxY : x ∈ l.2.toList.map (fun y => (y, d)) := by rw [hYeq]; simp
+          have hxd := hY x hxY
+          have hdD : d ∉ D := hxd ▸ hx
+          have has : cnt D as = 0 :=
+            hYc as (fun y hy => hY y (by rw [hYeq]; exact List.mem_append_left _ hy)) hdD
+          rw [hp', cnt_append, has, hxd, card_filter_Ico_self, if_neg hdD]
+          omega
+        · cases bs with
+          | nil =>
+            rw [List.append_nil] at hFeq
+            rw [List.nil_append] at hxq
+            have hxY : x ∈ l.2.toList.map (fun y => (y, d)) := by rw [← hxq]; simp
+            have hxd := hY x hxY
+            have hdD : d ∉ D := hxd ▸ hx
+            rw [← hFeq, hxd, card_filter_Ico_self, if_neg hdD]
+            omega
+          | cons b bs =>
+            rw [List.cons_append, List.cons.injEq] at hxq
+            obtain ⟨rfl, _⟩ := hxq
+            have hxF : x ∈ (cs.map fun c => toks c (d + 1)).flatten := by
+              rw [hFeq]; simp
+            have hdx : d < x.2 := by
+              obtain ⟨L', hL', hxL'⟩ := List.mem_flatten.mp hxF
+              obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hL'
+              have := (toks_facts h c (d + 1) (hcs c hc) x hxL').1
+              omega
+            have := hFp p' x bs hFeq hx
+            rw [card_filter_Ico_succ D hdx]
+            split_ifs <;> omega
+
+private theorem toks_count (h : ℕ) (E : Finset ℕ) (hE : ∀ e ∈ E, e < h)
+    (t : EulerTourTree.Tree (Base × Option Base)) :
+    ∀ d, OK h t d →
+      (toks t d).countP (fun x => decide (x.2 ∈ E ∧ mustPair x.1 = true)) =
+        (toks t d).countP (fun x => decide (x.2 ∈ E ∧ mustPair x.1 = false)) := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node l cs ih =>
+    intro d hok
+    have hroot := OK_root_facts hok
+    obtain ⟨_, hcs⟩ := (OK_node h l cs d).mp hok
+    rw [toks_node, List.cons_append, List.countP_cons, List.countP_cons, List.countP_append,
+      List.countP_append, List.countP_flatten, List.countP_flatten, List.map_map, List.map_map]
+    have hsum : (cs.map ((List.countP fun x => decide (x.2 ∈ E ∧ mustPair x.1 = true)) ∘
+        fun c => toks c (d + 1))) =
+        (cs.map ((List.countP fun x => decide (x.2 ∈ E ∧ mustPair x.1 = false)) ∘
+          fun c => toks c (d + 1))) :=
+      List.map_congr_left fun c hc => ih c hc (d + 1) (hcs c hc)
+    rw [hsum]
+    rcases hroot with ⟨_, y, hy, _, _, hne, _⟩ | ⟨hd, rfl, rfl⟩
+    · rw [hy]
+      simp only [Option.toList_some, List.map_cons, List.map_nil, List.countP_cons,
+        List.countP_nil, decide_eq_true_eq]
+      cases hm : mustPair l.1 <;> cases hm' : mustPair y <;> simp_all <;> split_ifs <;> omega
+    · have hdE : d ∉ E := fun hm => absurd (hE d hm) (by omega)
+      simp [hdE]
+
+end Labels
+
+/-! ### The layout of a labelled tree -/
+
+section TreeLayout
+
+private theorem card_filter_range_eq_countP (w : List (Base × ℕ)) (P : Base × ℕ → Prop)
+    [DecidablePred P] : ∀ t ≤ w.length,
+      ((Finset.range t).filter (fun s => P (w.getD s (.A, 0)))).card =
+        (w.take t).countP (fun x => decide (P x)) := by
+  intro t
+  induction t with
+  | zero => intro _; simp
+  | succ t ih =>
+    intro ht
+    have hlt : t < w.length := by omega
+    have hg : w.getD t (.A, 0) = w[t] := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some]
+    rw [Finset.range_add_one, Finset.filter_insert, hg, List.take_add_one,
+      List.getElem?_eq_getElem hlt, Option.toList_some, List.countP_append,
+      List.countP_singleton, ← ih (by omega)]
+    by_cases hP : P w[t]
+    · simp [hP]
+    · simp [hP]
+
+private theorem getElem?_mid {w pre v post : List (Base × ℕ)} (hw : w = pre ++ v ++ post)
+    {i : ℕ} (hi : i < v.length) : w[pre.length + i]? = v[i]? := by
+  rw [hw, List.append_assoc, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
+    List.getElem?_append_left hi]
+
+private theorem getD_eq_of_getElem? {w : List (Base × ℕ)} {s : ℕ} {x : Base × ℕ}
+    (hx : w[s]? = some x) : w.getD s (.A, 0) = x := by
+  rw [List.getD_eq_getElem?_getD, hx, Option.getD_some]
+
+/-- The layout of a labelled tree satisfying the conditions with leaf depth `h`. -/
+private theorem layout_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option Base))
+    (hok : OK h τ 0) :
+    Layout (sequence τ) (fun t => ((toks τ 0).getD t (.A, 0)).1)
+      (fun t => ((toks τ 0).getD t (.A, 0)).2) h := by
+  set w := toks τ 0 with hw
+  have hS : sequence τ = w.map Prod.fst := (map_fst_toks τ 0).symm
+  have hlen : (sequence τ).length = w.length := by rw [hS, List.length_map]
+  have hget : ∀ t < w.length, w.getD t (.A, 0) = w[t] := fun t ht =>
+    getD_eq_of_getElem? (List.getElem?_eq_getElem ht)
+  have hfacts : ∀ t < w.length, 0 ≤ (w.getD t (.A, 0)).2 ∧ (w.getD t (.A, 0)).2 ≤ h ∧
+      color (w.getD t (.A, 0)).1 = (w.getD t (.A, 0)).2 % 2 ∧
+      ((w.getD t (.A, 0)).2 = h → (w.getD t (.A, 0)).1 = leafBase h) := by
+    intro t ht
+    rw [hget t ht]
+    exact toks_facts h τ 0 hok _ (List.getElem_mem ht)
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro t ht
+    rw [hlen] at ht
+    show (sequence τ)[t]? = some (w.getD t (.A, 0)).1
+    rw [hS, List.getElem?_map, List.getElem?_eq_getElem ht, hget t ht]
+    rfl
+  · intro t ht
+    rw [hlen] at ht
+    exact (hfacts t ht).2.1
+  · intro t ht
+    rw [hlen] at ht
+    exact (hfacts t ht).2.2.1
+  · intro t ht
+    rw [hlen] at ht
+    exact (hfacts t ht).2.2.2
+  · intro D hD t ht htD
+    rw [hlen] at ht
+    have hsplit : w = w.take t ++ w[t] :: w.drop (t + 1) := by
+      rw [← List.drop_eq_getElem_cons ht, List.take_append_drop]
+    have hpar := (toks_par h D hD τ 0 hok).2 (w.take t) w[t] (w.drop (t + 1)) hsplit
+      (by rw [← hget t ht]; exact htD)
+    have hbr := card_filter_range_eq_countP w (fun x => x.2 ∈ D) t (by omega)
+    simp only at hbr
+    show ((Finset.range t).filter (fun s => (w.getD s (.A, 0)).2 ∈ D)).card % 2 =
+      bpar D (w.getD t (.A, 0)).2
+    rw [hbr]
+    unfold bpar
+    rw [hget t ht]
+    have hfil : D.filter (fun e => 0 ≤ e ∧ e < w[t].2) = D.filter (· < w[t].2) := by
+      ext e
+      simp
+    rw [← hfil]
+    exact hpar
+  · intro E hE
+    rw [hlen]
+    have h1 := card_filter_range_eq_countP w
+      (fun x => x.2 ∈ E ∧ mustPair x.1 = true) w.length le_rfl
+    have h2 := card_filter_range_eq_countP w
+      (fun x => x.2 ∈ E ∧ mustPair x.1 = false) w.length le_rfl
+    simp only [List.take_length] at h1 h2
+    show ((Finset.range w.length).filter (fun t => (w.getD t (.A, 0)).2 ∈ E ∧
+        mustPair (w.getD t (.A, 0)).1 = true)).card =
+      ((Finset.range w.length).filter (fun t => (w.getD t (.A, 0)).2 ∈ E ∧
+        mustPair (w.getD t (.A, 0)).1 = false)).card
+    rw [h1, h2]
+    exact toks_count h E hE τ 0 hok
+
+/-- Pairs `(i, j)`, `i < j`, no two sharing a position or crossing. -/
+private def Nested (P : Finset (ℕ × ℕ)) : Prop :=
+  (∀ p ∈ P, p.1 < p.2) ∧ ∀ p ∈ P, ∀ q ∈ P, p ≠ q →
+    (p.1 ≠ q.1 ∧ p.1 ≠ q.2 ∧ p.2 ≠ q.1 ∧ p.2 ≠ q.2) ∧ ¬ (p.1 < q.1 ∧ q.1 < p.2 ∧ p.2 < q.2)
+
+private theorem nested_empty : Nested ∅ := ⟨by simp, by simp⟩
+
+private theorem nested_union {P Q : Finset (ℕ × ℕ)} (hP : Nested P) (hQ : Nested Q) {m : ℕ}
+    (hPm : ∀ p ∈ P, p.2 < m) (hQm : ∀ q ∈ Q, m ≤ q.1) : Nested (P ∪ Q) := by
+  refine ⟨fun p hp => ?_, fun p hp q hq hpq => ?_⟩
+  · rcases Finset.mem_union.mp hp with hp | hp
+    · exact hP.1 p hp
+    · exact hQ.1 p hp
+  rcases Finset.mem_union.mp hp with hp | hp <;> rcases Finset.mem_union.mp hq with hq | hq
+  · exact hP.2 p hp q hq hpq
+  · have := hP.1 p hp; have := hQ.1 q hq; have := hPm p hp; have := hQm q hq
+    refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> omega
+  · have := hQ.1 p hp; have := hP.1 q hq; have := hQm p hp; have := hPm q hq
+    refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> omega
+  · exact hQ.2 p hp q hq hpq
+
+private theorem nested_root {P : Finset (ℕ × ℕ)} (hP : Nested P) {k m : ℕ} (hkm : k < m)
+    (hin : ∀ p ∈ P, k < p.1 ∧ p.2 < m) : Nested (P ∪ {(k, m)}) := by
+  refine ⟨fun p hp => ?_, fun p hp q hq hpq => ?_⟩
+  · rcases Finset.mem_union.mp hp with hp | hp
+    · exact hP.1 p hp
+    · rw [Finset.mem_singleton.mp hp]; exact hkm
+  rcases Finset.mem_union.mp hp with hp | hp <;> rcases Finset.mem_union.mp hq with hq | hq
+  · exact hP.2 p hp q hq hpq
+  · rw [Finset.mem_singleton.mp hq]
+    have := hP.1 p hp; have := hin p hp
+    refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> simp only <;> omega
+  · rw [Finset.mem_singleton.mp hp]
+    have := hP.1 q hq; have := hin q hq
+    refine ⟨⟨?_, ?_, ?_, ?_⟩, ?_⟩ <;> simp only <;> omega
+  · exact absurd ((Finset.mem_singleton.mp hp).trans (Finset.mem_singleton.mp hq).symm) hpq
+
+/-- The pairs of a tree whose positions start at `k` are nested pairs of positions in
+`[k, k + numPositions t)`. -/
+private theorem arcsFrom_facts (t : EulerTourTree.Tree Bool) :
+    ∀ k, Nested (arcsFrom t k) ∧ ∀ p ∈ arcsFrom t k, k ≤ p.1 ∧ p.2 < k + numPositions t := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node b cs ih =>
+    have hforest : ∀ (l : List (EulerTourTree.Tree Bool)), (∀ c ∈ l, ∀ k,
+        Nested (arcsFrom c k) ∧ ∀ p ∈ arcsFrom c k, k ≤ p.1 ∧ p.2 < k + numPositions c) →
+        ∀ k, Nested (arcsForest l k) ∧
+          ∀ p ∈ arcsForest l k, k ≤ p.1 ∧ p.2 < k + (l.map numPositions).sum := by
+      intro l
+      induction l with
+      | nil => intro _ k; exact ⟨nested_empty, by simp [arcsForest]⟩
+      | cons c l ihl =>
+        intro hl k
+        have hc := hl c List.mem_cons_self k
+        have hr := ihl (fun c' hc' => hl c' (List.mem_cons_of_mem _ hc')) (k + numPositions c)
+        refine ⟨nested_union hc.1 hr.1 (m := k + numPositions c)
+          (fun p hp => (hc.2 p hp).2) (fun q hq => (hr.2 q hq).1), ?_⟩
+        intro p hp
+        simp only [arcsForest] at hp
+        rcases Finset.mem_union.mp hp with hp | hp
+        · have := hc.2 p hp
+          simp only [List.map_cons, List.sum_cons]
+          omega
+        · have := hr.2 p hp
+          simp only [List.map_cons, List.sum_cons]
+          omega
+    intro k
+    have hF := hforest cs ih (k + 1)
+    rw [arcsFrom_node, numPositions_node]
+    cases b with
+    | false =>
+      simp only [Bool.false_eq_true, ↓reduceIte, Finset.union_empty]
+      refine ⟨hF.1, fun p hp => ?_⟩
+      have := hF.2 p hp
+      omega
+    | true =>
+      simp only [↓reduceIte]
+      refine ⟨nested_root hF.1 (by omega) fun p hp => ?_, fun p hp => ?_⟩
+      · have := hF.2 p hp
+        omega
+      · rcases Finset.mem_union.mp hp with hp | hp
+        · have := hF.2 p hp
+          omega
+        · rw [Finset.mem_singleton.mp hp]
+          simp only
+          omega
+
+private theorem forest_length (cs : List (EulerTourTree.Tree (Base × Option Base))) (d : ℕ) :
+    ((cs.map shape).map numPositions).sum = (cs.map fun c => toks c d).flatten.length := by
+  rw [List.length_flatten, List.map_map, List.map_map]
+  congr 1
+  exact List.map_congr_left fun c _ => (length_toks c d).symm
+
+end TreeLayout
+
+/-! ### The pairs of a labelled tree and the forcing argument -/
+
+section Forcing
+
+private theorem toks_two_dot (l : Base × Option Base)
+    (cs : List (EulerTourTree.Tree (Base × Option Base))) (d : ℕ) {y : Base}
+    (hy : l.2 = some y) :
+    toks (.node l cs) d = (l.1, d) :: ((cs.map fun c => toks c (d + 1)).flatten ++ [(y, d)]) := by
+  rw [toks_node, hy]
+  simp only [Option.toList_some, List.map_cons, List.map_nil, List.cons_append]
+
+private theorem forest_depth {h : ℕ} {cs : List (EulerTourTree.Tree (Base × Option Base))}
+    {d : ℕ} (hcs : ∀ c ∈ cs, OK h c (d + 1)) :
+    ∀ x ∈ (cs.map fun c => toks c (d + 1)).flatten, d + 1 ≤ x.2 := by
+  intro x hx
+  obtain ⟨L', hL', hxL'⟩ := List.mem_flatten.mp hx
+  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hL'
+  exact (toks_facts h c (d + 1) (hcs c hc) x hxL').1
+
+/-- Reading the positions of a subtree with two dots at its root inside a list: its first and last
+positions carry the root's bases at depth `d`, and those between them have larger depth. -/
+private theorem read_two_dot {h : ℕ} {w pre post : List (Base × ℕ)} {l : Base × Option Base}
+    {cs : List (EulerTourTree.Tree (Base × Option Base))} {d : ℕ} {y : Base}
+    (hok : OK h (.node l cs) d) (hy : l.2 = some y)
+    (hw : w = pre ++ toks (.node l cs) d ++ post) :
+    2 ≤ (toks (.node l cs) d).length ∧ pre.length + (toks (.node l cs) d).length ≤ w.length ∧
+      w[pre.length]? = some (l.1, d) ∧
+      w[pre.length + (toks (.node l cs) d).length - 1]? = some (y, d) ∧
+      ∀ s, pre.length < s → s < pre.length + (toks (.node l cs) d).length - 1 →
+        ∃ x, w[s]? = some x ∧ d + 1 ≤ x.2 := by
+  obtain ⟨_, hcs⟩ := (OK_node h l cs d).mp hok
+  set F := (cs.map fun c => toks c (d + 1)).flatten with hF
+  have ht := toks_two_dot l cs d hy
+  rw [← hF] at ht
+  have hlen : (toks (.node l cs) d).length = F.length + 2 := by
+    rw [ht]; simp only [List.length_cons, List.length_append, List.length_singleton]
+  have hwl : w.length = pre.length + (toks (.node l cs) d).length + post.length := by
+    rw [hw]; simp only [List.length_append]
+  refine ⟨by omega, by omega, ?_, ?_, ?_⟩
+  · have := getElem?_mid hw (i := 0) (by omega)
+    rw [Nat.add_zero] at this
+    rw [this, ht]
+    rfl
+  · have := getElem?_mid hw (i := F.length + 1) (by omega)
+    rw [show pre.length + (toks (.node l cs) d).length - 1 = pre.length + (F.length + 1) by
+      omega, this, ht, List.getElem?_cons_succ, List.getElem?_concat_length]
+  · intro s hs1 hs2
+    obtain ⟨i, rfl⟩ : ∃ i, s = pre.length + (i + 1) := ⟨s - pre.length - 1, by omega⟩
+    have hi : i < F.length := by omega
+    refine ⟨F[i], ?_, forest_depth hcs _ (List.getElem_mem hi)⟩
+    rw [getElem?_mid hw (by omega), ht, List.getElem?_cons_succ,
+      List.getElem?_append_left hi, List.getElem?_eq_getElem hi]
+
+private theorem arcsForest_leaves {h : ℕ} :
+    ∀ (cs : List (EulerTourTree.Tree (Base × Option Base))), (∀ c ∈ cs, OK h c h) →
+      ∀ k, arcsForest (cs.map shape) k = ∅ := by
+  intro cs
+  induction cs with
+  | nil => intro _ k; rfl
+  | cons c cs ih =>
+    intro hcs k
+    obtain ⟨l, cs'⟩ := c
+    rcases OK_root_facts (hcs _ List.mem_cons_self) with ⟨hlt, _⟩ | ⟨_, rfl, rfl⟩
+    · omega
+    rw [List.map_cons, arcsForest, ih (fun c hc => hcs c (List.mem_cons_of_mem _ hc)),
+      shape_node, arcsFrom_node]
+    simp [arcsForest]
+
+/-- A list split around the positions of each child of a vertex. -/
+private theorem split_forest (pre post v : List (Base × ℕ)) (rest : List (List (Base × ℕ))) :
+    pre ++ (v :: rest).flatten ++ post = pre ++ v ++ (rest.flatten ++ post) ∧
+      pre ++ (v :: rest).flatten ++ post = (pre ++ v) ++ rest.flatten ++ post := by
+  simp only [List.flatten_cons, List.append_assoc]
+  exact ⟨rfl, rfl⟩
+
+/-- Every pair of a labelled tree joins complementary bases at equal depth. -/
+private theorem arcs_compl (h : ℕ) (w : List (Base × ℕ))
+    (t : EulerTourTree.Tree (Base × Option Base)) :
+    ∀ d pre post, OK h t d → w = pre ++ toks t d ++ post →
+      ∀ p ∈ arcsFrom (shape t) pre.length, ∃ x y e, w[p.1]? = some (x, e) ∧
+        w[p.2]? = some (y, e) ∧ allowedPair false x y := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node l cs ih =>
+    intro d pre post hok hw p hp
+    obtain ⟨_, hcs⟩ := (OK_node h l cs d).mp hok
+    rw [shape_node, arcsFrom_node] at hp
+    -- the children
+    have hforest : ∀ (ds : List (EulerTourTree.Tree (Base × Option Base))), (∀ c ∈ ds, c ∈ cs) →
+        ∀ pre' post', w = pre' ++ (ds.map fun c => toks c (d + 1)).flatten ++ post' →
+        ∀ p ∈ arcsForest (ds.map shape) pre'.length, ∃ x y e, w[p.1]? = some (x, e) ∧
+          w[p.2]? = some (y, e) ∧ allowedPair false x y := by
+      intro ds
+      induction ds with
+      | nil => intro _ pre' post' _ p hp; simp [arcsForest] at hp
+      | cons c ds ihds =>
+        intro hds pre' post' hw' p hp
+        rw [List.map_cons, arcsForest] at hp
+        rw [List.map_cons] at hw'
+        obtain ⟨hw1, hw2⟩ := split_forest pre' post' (toks c (d + 1))
+          (ds.map fun c => toks c (d + 1))
+        rcases Finset.mem_union.mp hp with hp | hp
+        · exact ih c (hds c List.mem_cons_self) (d + 1) pre' _
+            (hcs c (hds c List.mem_cons_self)) (hw'.trans hw1) p hp
+        · refine ihds (fun c' hc' => hds c' (List.mem_cons_of_mem _ hc')) (pre' ++ toks c (d + 1))
+            post' (hw'.trans hw2) p ?_
+          rw [List.length_append, length_toks]
+          exact hp
+    rcases Finset.mem_union.mp hp with hp | hp
+    · rcases OK_root_facts hok with ⟨_, y, hy, _⟩ | ⟨_, rfl, rfl⟩
+      · have ht := toks_two_dot l cs d hy
+        rw [ht] at hw
+        refine hforest cs (fun c hc => hc) (pre ++ [(l.1, d)]) ([(y, d)] ++ post) ?_ p ?_
+        · rw [hw]; simp only [List.append_assoc, List.cons_append, List.singleton_append,
+            List.nil_append]
+        · rw [List.length_append, List.length_singleton]; exact hp
+      · simp [arcsForest] at hp
+    · rcases OK_root_facts hok with ⟨_, y, hy, _, _, _, hpair, _⟩ | ⟨_, rfl, rfl⟩
+      · rw [hy] at hp
+        simp only [Option.isSome_some, ↓reduceIte, Finset.mem_singleton] at hp
+        obtain ⟨_, _, h0, hlast, _⟩ := read_two_dot hok hy hw
+        have hm : (toks (.node l cs) d).length = ((cs.map shape).map numPositions).sum + 2 := by
+          rw [toks_two_dot l cs d hy, forest_length cs (d + 1)]
+          simp only [List.length_cons, List.length_append, List.length_singleton]
+        rw [hp]
+        refine ⟨l.1, y, d, h0, ?_, hpair⟩
+        rw [show pre.length + 1 + ((cs.map shape).map numPositions).sum =
+          pre.length + (toks (.node l cs) d).length - 1 by omega]
+        exact hlast
+      · simp at hp
+
+end Forcing
+
+/-! ### Counting the pairs, and forcing a maximum structure -/
+
+section Forcing2
+
+private theorem arcsForest_ge (cs : List (EulerTourTree.Tree Bool)) :
+    ∀ k, ∀ p ∈ arcsForest cs k, k ≤ p.1 := by
+  induction cs with
+  | nil => intro k p hp; simp [arcsForest] at hp
+  | cons c cs ih =>
+    intro k p hp
+    simp only [arcsForest] at hp
+    rcases Finset.mem_union.mp hp with hp | hp
+    · exact ((arcsFrom_facts c k).2 p hp).1
+    · have := ih _ p hp
+      omega
+
+private theorem mustPair_leafBase (h : ℕ) : mustPair (leafBase h) = false := by
+  unfold leafBase; split_ifs <;> rfl
+
+/-- The pairs of a labelled tree are as many as its positions carrying `U` or `G`. -/
+private theorem arcs_card (h : ℕ) (t : EulerTourTree.Tree (Base × Option Base)) :
+    ∀ d k, OK h t d →
+      (arcsFrom (shape t) k).card = (toks t d).countP (fun x => mustPair x.1) := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node l cs ih =>
+    intro d k hok
+    obtain ⟨_, hcs⟩ := (OK_node h l cs d).mp hok
+    have hforest : ∀ (ds : List (EulerTourTree.Tree (Base × Option Base))),
+        (∀ c ∈ ds, c ∈ cs) → ∀ k', (arcsForest (ds.map shape) k').card =
+          (ds.map fun c => toks c (d + 1)).flatten.countP (fun x => mustPair x.1) := by
+      intro ds
+      induction ds with
+      | nil => intro _ k'; simp [arcsForest]
+      | cons c ds ihds =>
+        intro hds k'
+        have hc := hds c List.mem_cons_self
+        rw [List.map_cons, arcsForest, List.map_cons, List.flatten_cons, List.countP_append,
+          Finset.card_union_of_disjoint, ih c hc (d + 1) k' (hcs c hc),
+          ihds (fun c' hc' => hds c' (List.mem_cons_of_mem _ hc'))]
+        rw [Finset.disjoint_left]
+        intro p hp1 hp2
+        have := ((arcsFrom_facts (shape c) k').2 p hp1).2
+        have := arcsForest_ge _ _ p hp2
+        have := (arcsFrom_facts (shape c) k').1.1 p hp1
+        omega
+    rw [shape_node, arcsFrom_node, toks_node, List.cons_append, List.countP_cons,
+      List.countP_append]
+    rcases OK_root_facts hok with ⟨_, y, hy, _, _, hne, _⟩ | ⟨_, rfl, rfl⟩
+    · rw [hy]
+      simp only [Option.isSome_some, ↓reduceIte, Option.toList_some, List.map_cons,
+        List.map_nil, List.countP_cons, List.countP_nil]
+      rw [Finset.card_union_of_disjoint, hforest cs (fun c hc => hc) (k + 1),
+        Finset.card_singleton]
+      · cases hm : mustPair l.1 <;> cases hm' : mustPair y <;> simp_all
+      · rw [Finset.disjoint_singleton_right]
+        intro hmem
+        have := arcsForest_ge _ _ _ hmem
+        simp at this
+    · simp [arcsForest, mustPair_leafBase]
+
+/-- Positions `[k, k + m)` that no pair of `M` leaves. -/
+private def IClosed (M : Finset (ℕ × ℕ)) (k m : ℕ) : Prop :=
+  ∀ p ∈ M, (k ≤ p.1 ∧ p.1 < k + m) ↔ (k ≤ p.2 ∧ p.2 < k + m)
+
+/-- A structure on the bases of `w` whose pairs join positions of equal depth, pairing every
+position of depth below `h`. -/
+private structure ForceHyp (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ)) (h : ℕ) : Prop where
+  struct : IsStructure (allowedPair false) 0 (w.map Prod.fst) M
+  same : ∀ p ∈ M, (w.getD p.1 (.A, 0)).2 = (w.getD p.2 (.A, 0)).2
+  paired : ∀ t < w.length, (w.getD t (.A, 0)).2 < h → ∃ p ∈ M, p.1 = t ∨ p.2 = t
+
+section
+
+variable {w : List (Base × ℕ)} {M : Finset (ℕ × ℕ)} {h : ℕ}
+
+private theorem force_get (H : ForceHyp w M h) {p : ℕ × ℕ} (hp : p ∈ M) :
+    (∃ x, w[p.1]? = some x) ∧ ∃ x, w[p.2]? = some x := by
+  obtain ⟨a, b, ha, hb, _⟩ := H.struct.compl p hp
+  rw [List.getElem?_map] at ha hb
+  obtain ⟨x, hx, _⟩ := Option.map_eq_some_iff.mp ha
+  obtain ⟨x', hx', _⟩ := Option.map_eq_some_iff.mp hb
+  exact ⟨⟨x, hx⟩, ⟨x', hx'⟩⟩
+
+private theorem force_dep (H : ForceHyp w M h) {p : ℕ × ℕ} (hp : p ∈ M) {x x' : Base × ℕ}
+    (hx : w[p.1]? = some x) (hx' : w[p.2]? = some x') : x.2 = x'.2 := by
+  have := H.same p hp
+  rwa [getD_eq_of_getElem? hx, getD_eq_of_getElem? hx'] at this
+
+private theorem force_pair (H : ForceHyp w M h) {p : ℕ × ℕ} (hp : p ∈ M) {x x' : Base × ℕ}
+    (hx : w[p.1]? = some x) (hx' : w[p.2]? = some x') : allowedPair false x.1 x'.1 := by
+  obtain ⟨a, b, ha, hb, hab⟩ := H.struct.compl p hp
+  rw [List.getElem?_map, hx] at ha
+  rw [List.getElem?_map, hx'] at hb
+  have ha' : some x.1 = some a := ha
+  have hb' : some x'.1 = some b := hb
+  cases ha'
+  cases hb'
+  exact hab
+
+private theorem force_paired (H : ForceHyp w M h) {s : ℕ} {x : Base × ℕ} (hx : w[s]? = some x)
+    (hlt : x.2 < h) : ∃ p ∈ M, p.1 = s ∨ p.2 = s :=
+  H.paired s (List.getElem?_eq_some_iff.mp hx).1 (by rw [getD_eq_of_getElem? hx]; exact hlt)
+
+private theorem iclosed_of_arc (H : ForceHyp w M h) {a n : ℕ} (hn : 2 ≤ n)
+    (hab : (a, a + n - 1) ∈ M) : IClosed M a n := by
+  intro p hp
+  by_cases hpe : p = (a, a + n - 1)
+  · subst hpe
+    constructor <;> intro _ <;> simp only <;> omega
+  have hd := H.struct.disjoint p hp _ hab hpe
+  have hin := struct_inside H.struct hab hp
+  have hlt := struct_lt H.struct hp
+  simp only at hd hin
+  constructor
+  · intro hh
+    have := hin.mp ⟨by omega, by omega⟩
+    omega
+  · intro hh
+    have := hin.mpr ⟨by omega, by omega⟩
+    omega
+
+end
+
+private theorem not_allowedPair_openers {a b : Base} (ha : IsOpener a) (hb : IsOpener b) :
+    ¬ allowedPair false a b := by
+  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp [allowedPair]
+
+end Forcing2
+
+/-! ### The forcing argument -/
+
+section Forcing3
+
+/-- **Forcing.** A structure that pairs positions of equal depth, pairs every position of depth
+below `h`, and does not leave the positions of a subtree contains the pairs of that subtree. -/
+private theorem force (h : ℕ) (w : List (Base × ℕ)) (M : Finset (ℕ × ℕ)) (H : ForceHyp w M h)
+    (t : EulerTourTree.Tree (Base × Option Base)) :
+    ∀ d pre post, OK h t d → w = pre ++ toks t d ++ post →
+      IClosed M pre.length (toks t d).length → arcsFrom (shape t) pre.length ⊆ M := by
+  induction t using EulerTourTree.Tree.children_ind with
+  | node l cs ih =>
+    intro d pre post hok hw hcl
+    obtain ⟨⟨_, _, _, hfloral⟩, hcs⟩ := (OK_node h l cs d).mp hok
+    rw [shape_node, arcsFrom_node]
+    rcases OK_root_facts hok with ⟨hlt, y, hy, _⟩ | ⟨_, rfl, rfl⟩
+    swap
+    · simp [arcsForest]
+    rw [hy]
+    simp only [Option.isSome_some, ↓reduceIte]
+    obtain ⟨h2m, hkm, h0, hlast, hint⟩ := read_two_dot hok hy hw
+    set k := pre.length with hk
+    set m := (toks (.node l cs) d).length with hm
+    have hΣ : ((cs.map shape).map numPositions).sum = m - 2 := by
+      rw [hm, toks_two_dot l cs d hy, forest_length cs (d + 1)]
+      simp only [List.length_cons, List.length_append, List.length_singleton]
+      omega
+    -- the root's two positions pair with each other
+    have hroot : (k, k + m - 1) ∈ M := by
+      obtain ⟨p, hp, hpk⟩ := force_paired H h0 hlt
+      have hlt' := struct_lt H.struct hp
+      have hc := hcl p hp
+      obtain ⟨⟨x1, hx1⟩, ⟨x2, hx2⟩⟩ := force_get H hp
+      have hd12 := force_dep H hp hx1 hx2
+      rcases hpk with hpk | hpk
+      · have h2 := hc.mp ⟨by omega, by omega⟩
+        rw [hpk, h0] at hx1
+        cases hx1
+        have hp2 : p.2 = k + m - 1 := by
+          by_contra hne
+          obtain ⟨x, hx, hdx⟩ := hint p.2 (by omega) (by omega)
+          rw [hx2] at hx
+          cases hx
+          simp only at hd12
+          omega
+        have hpe : p = (k, k + m - 1) := Prod.ext hpk hp2
+        rw [← hpe]
+        exact hp
+      · have h1 := hc.mpr ⟨by omega, by omega⟩
+        omega
+    -- no pair leaves the positions strictly between them
+    have hint_cl : IClosed M (k + 1) (m - 2) := by
+      intro p hp
+      have hin := struct_inside H.struct hroot hp
+      simp only at hin
+      constructor
+      · intro hh
+        have := hin.mp ⟨by omega, by omega⟩
+        omega
+      · intro hh
+        have := hin.mpr ⟨by omega, by omega⟩
+        omega
+    have hwF : w = (pre ++ [(l.1, d)]) ++ (cs.map fun c => toks c (d + 1)).flatten ++
+        ([(y, d)] ++ post) := by
+      rw [hw, toks_two_dot l cs d hy]
+      simp only [List.append_assoc, List.cons_append, List.singleton_append, List.nil_append]
+    have hpre1 : (pre ++ [(l.1, d)]).length = k + 1 := by
+      rw [List.length_append, List.length_singleton]
+    refine Finset.union_subset ?_ ?_
+    swap
+    · rw [Finset.singleton_subset_iff, hΣ, show k + 1 + (m - 2) = k + m - 1 by omega]
+      exact hroot
+    by_cases hd1 : d + 1 = h
+    · rw [arcsForest_leaves cs (fun c hc => hd1 ▸ hcs c hc)]
+      exact Finset.empty_subset _
+    obtain ⟨hlen2, horient⟩ := hfloral (by omega)
+    rw [List.length_map] at hlen2
+    obtain _ | ⟨c1, _ | ⟨c2, _ | ⟨c3, rest⟩⟩⟩ := cs
+    · simp [arcsForest]
+    · -- one child
+      have hw1 : w = (pre ++ [(l.1, d)]) ++ toks c1 (d + 1) ++ ([(y, d)] ++ post) := by
+        rw [hwF]
+        simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+          List.append_nil]
+      have hn : (toks c1 (d + 1)).length = m - 2 := by
+        have := hΣ
+        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+          Nat.add_zero] at this
+        rw [length_toks]
+        exact this
+      have := ih c1 List.mem_cons_self (d + 1) (pre ++ [(l.1, d)]) _ (hcs c1 List.mem_cons_self)
+        hw1 (by rw [hpre1, hn]; exact hint_cl)
+      rw [hpre1] at this
+      simp only [List.map_cons, List.map_nil, arcsForest, Finset.union_empty]
+      exact this
+    · -- two children: a forward pair, then a reverse pair
+      obtain ⟨l1, cs1⟩ := c1
+      obtain ⟨l2, cs2⟩ := c2
+      have hok1 := hcs _ List.mem_cons_self
+      have hok2 := hcs _ (List.mem_cons_of_mem _ List.mem_cons_self)
+      obtain ⟨hop1, hop2⟩ := horient l1 l2 rfl
+      rcases OK_root_facts hok1 with ⟨_, y1, hy1, _, _, _, _, hiff1⟩ | ⟨hh, _⟩
+      swap
+      · omega
+      rcases OK_root_facts hok2 with ⟨_, y2, hy2, _, _, _, _, hiff2⟩ | ⟨hh, _⟩
+      swap
+      · omega
+      have hopy2 : IsOpener y2 := by
+        by_contra hno
+        exact hop2 (hiff2.mpr hno)
+      have hmn : m = (toks (.node l1 cs1) (d + 1)).length +
+          (toks (.node l2 cs2) (d + 1)).length + 2 := by
+        have := hΣ
+        rw [length_toks, length_toks]
+        simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
+          Nat.add_zero] at this
+        omega
+      have hw1 : w = (pre ++ [(l.1, d)]) ++ toks (.node l1 cs1) (d + 1) ++
+          (toks (.node l2 cs2) (d + 1) ++ [(y, d)] ++ post) := by
+        rw [hwF]
+        simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+          List.append_nil, List.append_assoc]
+      have hw2 : w = (pre ++ [(l.1, d)] ++ toks (.node l1 cs1) (d + 1)) ++
+          toks (.node l2 cs2) (d + 1) ++ ([(y, d)] ++ post) := by
+        rw [hwF]
+        simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil,
+          List.append_nil, List.append_assoc]
+      have hpre2 : (pre ++ [(l.1, d)] ++ toks (.node l1 cs1) (d + 1)).length =
+          k + 1 + (toks (.node l1 cs1) (d + 1)).length := by
+        rw [List.length_append, hpre1]
+      obtain ⟨h2n1, _, ha, hb, hint1⟩ := read_two_dot hok1 hy1 hw1
+      obtain ⟨h2n2, _, ha2, hb2, hint2⟩ := read_two_dot hok2 hy2 hw2
+      rw [hpre1] at ha hb hint1
+      rw [hpre2] at ha2 hb2 hint2
+      set n1 := (toks (.node l1 cs1) (d + 1)).length with hn1
+      set n2 := (toks (.node l2 cs2) (d + 1)).length with hn2
+      -- the first child's two positions pair with each other
+      have hab : (k + 1, k + 1 + n1 - 1) ∈ M := by
+        obtain ⟨p, hp, hpa⟩ := force_paired H ha (show d + 1 < h by omega)
+        have hlt' := struct_lt H.struct hp
+        have hc := hint_cl p hp
+        obtain ⟨⟨x1, hx1⟩, ⟨x2, hx2⟩⟩ := force_get H hp
+        have hd12 := force_dep H hp hx1 hx2
+        have hb12 := force_pair H hp hx1 hx2
+        rcases hpa with hpa | hpa
+        · have h2 := hc.mp ⟨by omega, by omega⟩
+          rw [hpa, ha] at hx1
+          cases hx1
+          have hp2 : p.2 = k + 1 + n1 - 1 := by
+            by_contra hne
+            rcases Nat.lt_or_gt_of_ne hne with hlt2 | hgt2
+            · obtain ⟨x, hx, hdx⟩ := hint1 p.2 (by omega) (by omega)
+              rw [hx2] at hx
+              cases hx
+              simp only at hd12
+              omega
+            by_cases hpa2 : p.2 = k + 1 + n1
+            · -- then the first child's second position could not pair
+              obtain ⟨q, hq, hqb⟩ := force_paired H hb (show d + 1 < h by omega)
+              have hin := struct_inside H.struct hp hq
+              rw [hpa, hpa2] at hin
+              have hltq := struct_lt H.struct hq
+              obtain ⟨⟨z1, hz1⟩, ⟨z2, hz2⟩⟩ := force_get H hq
+              have hdz := force_dep H hq hz1 hz2
+              rcases hqb with hqb | hqb
+              · have := hin.mp ⟨by omega, by omega⟩
+                omega
+              · have := hin.mpr ⟨by omega, by omega⟩
+                obtain ⟨x, hx, hdx⟩ := hint1 q.1 (by omega) (by omega)
+                rw [hz1] at hx
+                cases hx
+                rw [hqb, hb] at hz2
+                cases hz2
+                simp only at hdz
+                omega
+            by_cases hpb2 : p.2 = k + 1 + n1 + n2 - 1
+            · rw [hpb2, hb2] at hx2
+              cases hx2
+              exact not_allowedPair_openers hop1 hopy2 hb12
+            · obtain ⟨x, hx, hdx⟩ := hint2 p.2 (by omega) (by omega)
+              rw [hx2] at hx
+              cases hx
+              simp only at hd12
+              omega
+          have hpe : p = (k + 1, k + 1 + n1 - 1) := Prod.ext hpa hp2
+          rw [← hpe]
+          exact hp
+        · have h1 := hc.mpr ⟨by omega, by omega⟩
+          omega
+      have hcl1 : IClosed M (k + 1) n1 := iclosed_of_arc H h2n1 hab
+      have hcl2 : IClosed M (k + 1 + n1) n2 := by
+        intro p hp
+        have e1 := hint_cl p hp
+        have e2 := hcl1 p hp
+        constructor
+        · intro hh
+          have := e1.mp ⟨by omega, by omega⟩
+          by_contra hne
+          have := e2.mpr ⟨by omega, by omega⟩
+          omega
+        · intro hh
+          have := e1.mpr ⟨by omega, by omega⟩
+          by_contra hne
+          have := e2.mp ⟨by omega, by omega⟩
+          omega
+      have hsub1 := ih _ List.mem_cons_self (d + 1) _ _ hok1 hw1 (by rw [hpre1]; exact hcl1)
+      have hsub2 := ih _ (List.mem_cons_of_mem _ List.mem_cons_self) (d + 1) _ _ hok2 hw2
+        (by rw [hpre2]; exact hcl2)
+      rw [hpre1] at hsub1
+      rw [hpre2] at hsub2
+      simp only [List.map_cons, List.map_nil, arcsForest, Finset.union_empty]
+      refine Finset.union_subset hsub1 ?_
+      rw [← length_toks (.node l1 cs1) (d + 1)]
+      exact hsub2
+    · simp only [List.length_cons] at hlen2
+      omega
+
+end Forcing3
+
+/-! ### Designs of labelled trees satisfying the conditions -/
+
+section Design
+
+/-- **A labelled tree satisfying the depth conditions is a design for its structure**, in both
+models. -/
+private theorem design_of_OK (h : ℕ) (τ : EulerTourTree.Tree (Base × Option Base))
+    (hok : OK h τ 0) (wb : Bool) :
+    IsDesignFor (allowedPair wb) (sequence τ) (arcs (shape τ)) := by
+  have L := layout_of_OK h τ hok
+  have hS : sequence τ = (toks τ 0).map Prod.fst := (map_fst_toks τ 0).symm
+  have hlen : (sequence τ).length = (toks τ 0).length := by rw [hS, List.length_map]
+  have hR : IsStructure (allowedPair false) 0 (sequence τ) (arcs (shape τ)) := by
+    rw [arcs_eq_arcsFrom]
+    obtain ⟨hnest, _⟩ := arcsFrom_facts (shape τ) 0
+    refine ⟨fun p hp => by have := hnest.1 p hp; omega, fun p hp => ?_,
+      fun p hp q hq hpq => (hnest.2 p hp q hq hpq).1, fun p hp q hq => ?_⟩
+    · obtain ⟨x, y, e, hx, hy, hxy⟩ := arcs_compl h (toks τ 0) τ 0 [] [] hok (by simp) p hp
+      refine ⟨x, y, ?_, ?_, hxy⟩
+      · rw [hS, List.getElem?_map, hx]; rfl
+      · rw [hS, List.getElem?_map, hy]; rfl
+    · by_cases hpq : p = q
+      · subst hpq
+        have := hnest.1 p hp
+        omega
+      · exact (hnest.2 p hp q hq hpq).2
+  have hRc : (arcs (shape τ)).card =
+      (mustSet (sequence τ) (fun t => ((toks τ 0).getD t (.A, 0)).1)).card := by
+    rw [arcs_eq_arcsFrom, arcs_card h τ 0 0 hok]
+    unfold mustSet
+    rw [hlen]
+    have hbr := card_filter_range_eq_countP (toks τ 0) (fun x => mustPair x.1 = true)
+      (toks τ 0).length le_rfl
+    simp only [List.take_length] at hbr
+    rw [hbr]
+    simp
+  intro P
+  rw [isMaxArcSet_iff L wb hR hRc P]
+  constructor
+  · rintro ⟨hP, hc⟩
+    obtain ⟨hsame, hpaired⟩ := core L hP hc
+    have H : ForceHyp (toks τ 0) P h :=
+      { struct := by rw [← hS]; exact hP
+        same := fun p hp => (hsame p hp).1
+        paired := fun t ht hlt => hpaired t (by rw [hlen]; exact ht) hlt }
+    have hsub : arcs (shape τ) ⊆ P := by
+      rw [arcs_eq_arcsFrom]
+      refine force h (toks τ 0) P H τ 0 [] [] hok (by simp) ?_
+      intro p hp
+      obtain ⟨h1, h2, _⟩ := struct_bas L hP hp
+      have hlt := struct_lt hP hp
+      rw [hlen] at h1 h2
+      simp only [List.length_nil, Nat.zero_le, true_and, Nat.zero_add]
+      constructor <;> intro _ <;> omega
+    exact (Finset.eq_of_subset_of_card_le hsub (by rw [hc, hRc])).symm
+  · rintro rfl
+    exact ⟨hR, hRc⟩
+
+end Design
+
 end Domains.Biology.ComputationalBiology.CombinatorialRNADesign
