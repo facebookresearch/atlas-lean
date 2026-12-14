@@ -58,14 +58,18 @@ Source: S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, arXiv:2302
 def RedAdj (G : SimpleGraph V) (A B : Finset V) : Prop :=
   A ≠ B ∧ (∃ a ∈ A, ∃ b ∈ B, G.Adj a b) ∧ (∃ a ∈ A, ∃ b ∈ B, ¬ G.Adj a b)
 
-/-- Red adjacency is symmetric. -/
+/-- **Red adjacency is symmetric.** Swapping the two parts swaps the witnesses.
+
+Source: proved here, from the definition. -/
 theorem redAdj_comm {G : SimpleGraph V} {A B : Finset V} : G.RedAdj A B ↔ G.RedAdj B A := by
   constructor <;>
   · rintro ⟨hne, ⟨a, ha, b, hb, hab⟩, ⟨a', ha', b', hb', hab'⟩⟩
     exact ⟨hne.symm, ⟨b, hb, a, ha, hab.symm⟩, ⟨b', hb', a', ha', fun h => hab' h.symm⟩⟩
 
-/-- Two singleton parts are never red adjacent: the one pair of vertices across them is an edge
-or a nonedge, not both. -/
+/-- **Two singleton parts are never red adjacent.** The one pair of vertices across them is an
+edge or a nonedge, not both.
+
+Source: proved here, from the definition. -/
 theorem not_redAdj_singleton {G : SimpleGraph V} {u v : V} : ¬ G.RedAdj {u} {v} := by
   rintro ⟨-, ⟨a, ha, b, hb, hab⟩, ⟨a', ha', b', hb', hab'⟩⟩
   rw [Finset.mem_singleton] at ha hb ha' hb'
