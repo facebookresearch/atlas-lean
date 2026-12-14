@@ -51,10 +51,8 @@ identity holds for arbitrary real losses; Stoltz and Lugosi take losses in `[0, 
 
 ## References
 
-* A. Blum and Y. Mansour, "From External to Internal Regret", *Journal of Machine Learning
-  Research* 8 (2007), 1307–1324.
-* G. Stoltz and G. Lugosi, "Internal regret in on-line portfolio selection", *Machine Learning*
-  59 (2005), 125–159.
+* [A. Blum and Y. Mansour, *From External to Internal Regret*][blum2007external]
+* [G. Stoltz and G. Lugosi, *Internal regret in on-line portfolio selection*][stoltz2005internal]
 -/
 
 @[expose] public section
@@ -76,11 +74,11 @@ the modified weights under $w_t$:
 
 $$p_t(i) = \sum_{a \ne b} w_t(a, b)\, p_t^{a \to b}(i) \quad \text{for every } i \in K.$$
 
-Source: G. Stoltz and G. Lugosi, "Internal regret in on-line portfolio selection", *Machine
-Learning* 59 (2005), §3.2, equation (3), where a probability distribution on the pairs of
-different experts induces the distribution played through this fixed point equality, the former
-being given by an external-regret algorithm run on the $N(N-1)$ fictitious experts $i \to j$,
-$i \ne j$, of $N$ experts. -/
+Source: [G. Stoltz and G. Lugosi, *Internal regret in on-line portfolio selection* (§3.2,
+equation (3))][stoltz2005internal], where a probability distribution on the pairs of different
+experts induces the distribution played through this fixed point equality, the former being given
+by an external-regret algorithm run on the $N(N-1)$ fictitious experts $i \to j$, $i \ne j$, of
+$N$ experts. -/
 def IsStoltzLugosiPlay (w : Fin T → {e : K × K // e.1 ≠ e.2} → ℝ) (p : Fin T → K → ℝ) : Prop :=
   (∀ t, IsSimplex (w t)) ∧ (∀ t, IsSimplex (p t)) ∧
     ∀ t i, p t i = ∑ e, w t e * ∑ j with Function.update id e.1.1 e.1.2 j = i, p t j
@@ -125,9 +123,9 @@ $$p_t = \sum_{a \ne b} w_t(a, b)\, p_t^{a \to b}$$
 
 for every round $t$, so that $w$ and $p$ form a Stoltz–Lugosi play.
 
-Source: G. Stoltz and G. Lugosi, "Internal regret in on-line portfolio selection", *Machine
-Learning* 59 (2005), §3.2, Lemma 1 with $\alpha = 0$, stated there for probability distributions
-over the pairs of different experts. -/
+Source: [G. Stoltz and G. Lugosi, *Internal regret in on-line portfolio selection* (§3.2,
+Lemma 1)][stoltz2005internal], with $\alpha = 0$, stated there for probability distributions over
+the pairs of different experts. -/
 theorem exists_isStoltzLugosiPlay (w : Fin T → {e : K × K // e.1 ≠ e.2} → ℝ)
     (hw : ∀ t, IsSimplex (w t)) : ∃ p : Fin T → K → ℝ, IsStoltzLugosiPlay w p := by
   rcases isEmpty_or_nonempty (Fin T) with hT | hT
@@ -179,10 +177,10 @@ $$\max_{(a, b) \in K \times K} \sum_{t < T} p_t(a) \bigl(\ell_t(a) - \ell_t(b)\b
   = \max\Bigl(0,\ \sum_{t < T} \sum_{a \ne b} w_t(a, b)\, L_t(a, b)
   - \min_{a \ne b} \sum_{t < T} L_t(a, b)\Bigr).$$
 
-Source: G. Stoltz and G. Lugosi, "Internal regret in on-line portfolio selection", *Machine
-Learning* 59 (2005), §3.2, the derivation of Theorem 3 from equation (3) and the remark after
-Theorem 3, which bound the cumulative internal regret over the pairs $a \ne b$ by the regret of
-the algorithm run on the pair experts, for losses in $[0, B]$. The equality, for arbitrary real
+Source: [G. Stoltz and G. Lugosi, *Internal regret in on-line portfolio selection* (§3.2, the
+derivation of Theorem 3 from equation (3), and the remark after Theorem 3)][stoltz2005internal],
+which bound the cumulative internal regret over the pairs $a \ne b$ by the regret of the
+algorithm run on the pair experts, for losses in $[0, B]$. The equality, for arbitrary real
 losses, is derived here. -/
 theorem internalRegret_eq_max_zero_externalRegret [Nontrivial K]
     {w : Fin T → {e : K × K // e.1 ≠ e.2} → ℝ} {p : Fin T → K → ℝ}
