@@ -12,10 +12,6 @@ $$
 [z^n]H(z)^k=\frac{\sigma^k\rho^{-n}}{n}\left(S_\lambda\!\left(\frac{c}{\sigma}x_{n,k}\right)+o(1)\right).
 $$
 
-## Expansion
-
-Formalise the compact-uniform boundary-integral limit of Theorem IX.16(i), using the rescaled integrand before Eq. (106) (p. 710).
-
 ## Depends on
 
 - [Delta domains](../../singularity-analysis/transfer-theorems/delta-domain.md)
@@ -23,9 +19,10 @@ Formalise the compact-uniform boundary-integral limit of Theorem IX.16(i), using
 
 ## Proof depends on
 
-- [Evaluation of the discrete-time Fourier transform](../../../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/dtft-apply.md)
-- [Fourier coefficients of the discrete-time Fourier transform](../../../../../Analysis/harmonic-analysis/fourier-series/absolutely-convergent-fourier-series/fourier-coeff-dtft.md)
+- [Hankel-contour approximation for coefficients of semi-large powers](hankel-approximation-for-semi-large-powers.md)
+- [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
+- [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.11.2, Theorem IX.16(i), Eqs. (102) first branch and (103), printed p. 709, and the rescaled integral before Eq. (106), printed p. 710](https://ac.cs.princeton.edu/home/AC.pdf). The normalisation follows the upward integral, not the printed series in Eq. (106).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.11.2, Theorem IX.16(i), Eq. (103), printed p. 709, and the proof of case (i), printed p. 710](https://ac.cs.princeton.edu/home/AC.pdf).
