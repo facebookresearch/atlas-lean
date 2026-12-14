@@ -10,13 +10,16 @@ In every fragment of first-order logic that contains two-variable logic FO², it
 - [Two-variable logic and its counting extension](../two-variable-logic-and-its-extensions/two-variable-logic-and-its-counting-extension.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
+- [Bordered domino tiling reduces to FO² non-conservativity](bordered-domino-reduces-to-fo2-nonconservativity.md)
+
 ## Proof depends on
+- [The bordered finite-rectangle domino problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/translational-tiling-problems/bordered-domino-problem-is-undecidable.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
 
-None.
+## Proof sketch
 
-## Expansion
-
-The proof reduces a tiling problem that asks for a tiling of some rectangle, of any size, whose borders carry designated tiles; the reduction is given in the appendix of the source. A complete expansion links the undecidability of this bordered rectangle tiling problem (Definition 18 of the source), a variant of the tiling problem of the plane, which the proof does not use.
+The reduction lemma gives a two-variable witness to nonconservativity when a tiling exists and a model expansion when none exists. Both implications therefore hold in every fragment containing two-variable logic. Complementing a proposed decision procedure for conservativity would decide the bordered domino problem. Theorem 8 of the cited source also gives the three signature-relative variants.
 
 ## Sources
 
