@@ -8,6 +8,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.CountableProductBandNaturality
+public import MathlibExt.Algebra.Homology.CountableProductPrefixLimit
+public import MathlibExtTest.Algebra.Homology.TriangularZModSixPrefix
+public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 public import MathlibExtTest.Algebra.Homology.CountableTriangularZModSix
 public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public meta import Mathlib.Tactic
@@ -360,5 +363,322 @@ example : (connectingClass ≫ quotientReader) (1 : ℤ) ≠ -(2 : ZMod 6) :=
   wrong_sign_fails
 
 example : IsZero (cokernel (tailMap 2 2 (le_refl 2))) := equal_cutoff_cokernel_isZero
+
+end MathlibExtTest.CountableProductWindowConnectingZModSix
+
+
+/-!
+# Original three-times tuples in the prefix limit and tail filtration
+
+Both countable tuples are defined before the limit: three times the original
+all-ones map, and three times its three-coordinate truncation. The native
+limit lift of the original complex cone completes their compatible prefixes.
+Every depth projection retains the original tuple; the original Nat product
+reconstruction and all depth projections determine the completed point.
+
+The two points agree at depth three and differ at depth four. Their original
+difference lifts to the actual depth-three tail and is a nonzero cycle. Native
+limit maps of the same scalar-two and scalar-three coefficient transformations
+commute with completion and the earned limit Iso. Scalar two kills the nonzero
+original point, and scalar three fixes it. No commutation of homology with
+limits, filtered origin or weak-convergence statement is asserted.
+-/
+
+namespace MathlibExtTest.CountableProductWindowConnectingZModSix
+
+open MathlibExtTest.TriangularZModSixPrefix
+
+private def originalTuple : integers ⟶ K.X 0 := (3 : ℕ) • allOnes
+private def changedTuple : integers ⟶ K.X 0 := (3 : ℕ) • firstThreeOnes
+private def tupleDifference : integers ⟶ K.X 0 := originalTuple - changedTuple
+
+private theorem six_input_zero (u : integers ⟶ P) : (6 : ℕ) • u = 0 := by
+  apply Pi.hom_ext
+  intro n
+  rw [Preadditive.nsmul_comp, zero_comp]
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
+  change (6 : ℕ) • Pi.π family n (u z) = (0 : ZMod 6)
+  simp [nsmul_eq_mul]
+
+private theorem scaled_input_cycle (u : integers ⟶ P) :
+    ((3 : ℕ) • u) ≫ K.d 0 1 = 0 := by
+  rw [K_d_first]
+  change ((3 : ℕ) • u) ≫ ((2 : ℕ) • lowerShift) = 0
+  rw [Preadditive.nsmul_comp, Preadditive.comp_nsmul, smul_smul,
+    ← Preadditive.nsmul_comp, six_input_zero, zero_comp]
+
+private theorem originalTuple_coordinate (n : ℕ) :
+    originalTuple ≫ Pi.π family n = (3 : ℕ) • unitCoefficient := by
+  simp only [originalTuple, Preadditive.nsmul_comp, allOnes_π]
+
+private theorem changedTuple_coordinate_three : changedTuple ≫ Pi.π family 3 = 0 := by
+  simp only [changedTuple, Preadditive.nsmul_comp, firstThreeOnes, Pi.lift_comp_π,
+    if_neg (by decide : ¬ (3 < 3)), smul_zero]
+
+private theorem three_unit_nonzero : (3 : ℕ) • unitCoefficient ≠ 0 := by
+  intro h
+  have hv := congrArg (fun f : integers ⟶ coefficient => f (1 : ℤ)) h
+  change (3 : ℕ) • unitCoefficient (1 : ℤ) = (0 : ZMod 6) at hv
+  rw [unitCoefficient_apply] at hv
+  exact (by decide : (3 : ℕ) • (1 : ZMod 6) ≠ 0) hv
+
+private theorem originalTuple_nonzero : originalTuple ≠ 0 := by
+  intro h
+  apply three_unit_nonzero
+  rw [← originalTuple_coordinate 0, h, zero_comp]
+
+private theorem tupleDifference_coordinate_three :
+    tupleDifference ≫ Pi.π family 3 = (3 : ℕ) • unitCoefficient := by
+  rw [tupleDifference, Preadditive.sub_comp, originalTuple_coordinate,
+    changedTuple_coordinate_three, sub_zero]
+
+private theorem tupleDifference_nonzero : tupleDifference ≠ 0 := by
+  intro h
+  apply three_unit_nonzero
+  rw [← tupleDifference_coordinate_three, h, zero_comp]
+
+private theorem tuples_same_depth_three :
+    originalTuple ≫ (projection 3).f 0 = changedTuple ≫ (projection 3).f 0 := by
+  simp only [originalTuple, changedTuple, countableProductPrefixProjection_f,
+    chart, Iso.refl_hom, Category.id_comp, Preadditive.nsmul_comp]
+  simpa only [Pi.finitePrefixProjection] using
+    congrArg (fun f => (3 : ℕ) • f) same_prefix
+
+private theorem tupleDifference_prefix_zero : tupleDifference ≫ (projection 3).f 0 = 0 := by
+  rw [tupleDifference, Preadditive.sub_comp, tuples_same_depth_three, sub_self]
+
+private theorem tupleDifference_cycle : tupleDifference ≫ K.d 0 1 = 0 := by
+  simp only [tupleDifference, originalTuple, changedTuple, Preadditive.sub_comp,
+    scaled_input_cycle, sub_self]
+
+private def originalTailInput : integers ⟶ (tail 3).X 0 := by
+  let h := prefixComponentExact 3 0
+  letI := h.mono_f
+  exact h.exact.lift tupleDifference tupleDifference_prefix_zero
+
+private theorem originalTailInput_κ : originalTailInput ≫ (κ 3).f 0 = tupleDifference := by
+  let h := prefixComponentExact 3 0
+  letI := h.mono_f
+  exact h.exact.lift_f tupleDifference tupleDifference_prefix_zero
+
+private theorem originalTailInput_nonzero : originalTailInput ≠ 0 := by
+  intro h
+  apply tupleDifference_nonzero
+  rw [← originalTailInput_κ, h, zero_comp]
+
+private theorem originalTailInput_coordinate :
+    originalTailInput ≫ (κ 3).f 0 ≫ Pi.π family 3 = (3 : ℕ) • unitCoefficient := by
+  rw [← Category.assoc, originalTailInput_κ, tupleDifference_coordinate_three]
+
+private theorem originalTailInput_cycle : originalTailInput ≫ (tail 3).d 0 1 = 0 := by
+  letI : Mono ((κ 3).f 1) := (prefixComponentExact 3 1).mono_f
+  apply (cancel_mono ((κ 3).f 1)).1
+  rw [zero_comp, Category.assoc, ← (κ 3).comm 0 1, ← Category.assoc,
+    originalTailInput_κ, tupleDifference_cycle]
+
+private abbrev prefixDiagram := countableProductPrefixFunctor K X chart diagonal earlier rows
+private abbrev prefixLimitIso := countableProductPrefixLimitIso K X chart diagonal earlier rows
+
+private def completeMap : K ⟶ limit prefixDiagram :=
+  limit.lift prefixDiagram (countableProductPrefixCone K X chart diagonal earlier rows)
+
+@[reassoc]
+private theorem completeMap_projection (z : OrderDual ℤ) :
+    completeMap ≫ limit.π prefixDiagram z = projection (z : ℤ).toNat :=
+  limit.lift_π _ z
+
+private theorem completeMap_eq_inverse : completeMap = prefixLimitIso.inv := by
+  apply (limit.isLimit prefixDiagram).hom_ext
+  intro z
+  exact (completeMap_projection z).trans
+    (countableProductPrefixLimitIso_inv_projection K X chart diagonal earlier rows z).symm
+
+private theorem originalComplex_reconstructed : completeMap ≫ prefixLimitIso.hom = 𝟙 K := by
+  apply countableProductPrefixProjection_jointly_monic K X chart diagonal earlier rows
+  intro z
+  rw [Category.assoc, countableProductPrefixLimitIso_hom_projection,
+    completeMap_projection, Category.id_comp]
+
+private theorem completePoint_readback (u : integers ⟶ K.X 0) :
+    (u ≫ completeMap.f 0) ≫ prefixLimitIso.hom.f 0 = u := by
+  have hc := congrArg (fun f : K ⟶ K => f.f 0) originalComplex_reconstructed
+  change completeMap.f 0 ≫ prefixLimitIso.hom.f 0 = 𝟙 (K.X 0) at hc
+  rw [Category.assoc, hc, Category.comp_id]
+
+private def tupleCone : Cone (prefixDiagram ⋙ eval C (.up ℕ) 0) where
+  pt := integers
+  π :=
+    { app z := originalTuple ≫ (projection (z : ℤ).toNat).f 0
+      naturality z z' f := by
+        have hp := (countableProductPrefixCone K X chart diagonal earlier rows).w f
+        have hf : (projection (z : ℤ).toNat).f 0 ≫ (prefixDiagram.map f).f 0 =
+            (projection (z' : ℤ).toNat).f 0 := by
+          simpa only [countableProductPrefixCone, countableProductPrefixProjectionNatTrans,
+            comp_f] using congrArg (fun g : K ⟶ prefixDiagram.obj z' => g.f 0) hp
+        change (𝟙 integers) ≫ (originalTuple ≫ (projection (z' : ℤ).toNat).f 0) =
+          (originalTuple ≫ (projection (z : ℤ).toNat).f 0) ≫ (prefixDiagram.map f).f 0
+        rw [Category.id_comp, Category.assoc, hf] }
+
+private theorem tuple_product_reconstruction :
+    countableProductPrefixComponentLift K X chart diagonal earlier rows 0 tupleCone =
+      originalTuple :=
+  (countableProductPrefixComponentLift_uniq K X chart diagonal earlier rows 0 tupleCone
+    originalTuple (fun _ => rfl)).symm
+
+private def limitTuple : integers ⟶ (limit prefixDiagram).X 0 := originalTuple ≫ completeMap.f 0
+private def changedLimitTuple : integers ⟶ (limit prefixDiagram).X 0 :=
+  changedTuple ≫ completeMap.f 0
+
+private theorem completePoint_prefix (u : integers ⟶ K.X 0) (z : OrderDual ℤ) :
+    (u ≫ completeMap.f 0) ≫ (limit.π prefixDiagram z).f 0 =
+      u ≫ (projection (z : ℤ).toNat).f 0 := by
+  have hp := congrArg (fun f : K ⟶ prefixDiagram.obj z => f.f 0) (completeMap_projection z)
+  change completeMap.f 0 ≫ (limit.π prefixDiagram z).f 0 =
+    (projection (z : ℤ).toNat).f 0 at hp
+  rw [Category.assoc, hp]
+
+private theorem completePoint_coordinate (u : integers ⟶ K.X 0) (n : ℕ) :
+    (u ≫ completeMap.f 0) ≫
+        (limit.π prefixDiagram (Int.ofNat (n + 1) : OrderDual ℤ)).f 0 ≫
+        Pi.π (fun k : Fin (n + 1) => family k.val) (Fin.last n) = u ≫ Pi.π family n := by
+  rw [← Category.assoc, completePoint_prefix]
+  simp only [countableProductPrefixProjection_f, chart, Iso.refl_hom,
+    Category.id_comp, Pi.finitePrefixProjection, Category.assoc, Pi.map'_comp_π,
+    Category.comp_id, Fin.val_last]
+
+private theorem limitTuple_nonzero : limitTuple ≠ 0 := by
+  intro h
+  apply originalTuple_nonzero
+  rw [← completePoint_readback originalTuple]
+  change limitTuple ≫ prefixLimitIso.hom.f 0 = 0
+  rw [h, zero_comp]
+
+private theorem limitTuple_unique (m : integers ⟶ (limit prefixDiagram).X 0)
+    (hm : ∀ z : OrderDual ℤ, m ≫ (limit.π prefixDiagram z).f 0 =
+      originalTuple ≫ (projection (z : ℤ).toNat).f 0) : m = limitTuple := by
+  have hK : m ≫ prefixLimitIso.hom.f 0 = originalTuple := by
+    have hu := countableProductPrefixComponentLift_uniq K X chart diagonal earlier rows 0
+      tupleCone (m ≫ prefixLimitIso.hom.f 0) (fun z => by
+        have hp := congrArg (fun f : limit prefixDiagram ⟶ prefixDiagram.obj z => f.f 0)
+          (countableProductPrefixLimitIso_hom_projection K X chart diagonal earlier rows z)
+        change prefixLimitIso.hom.f 0 ≫ (projection (z : ℤ).toNat).f 0 =
+          (limit.π prefixDiagram z).f 0 at hp
+        rw [Category.assoc, hp]
+        exact hm z)
+    simpa only [tuple_product_reconstruction] using hu
+  letI : IsIso (prefixLimitIso.hom.f 0) :=
+    inferInstanceAs (IsIso ((eval C (.up ℕ) 0).map prefixLimitIso.hom))
+  apply (cancel_mono (prefixLimitIso.hom.f 0)).1
+  exact hK.trans (completePoint_readback originalTuple).symm
+
+private theorem limitTuples_same_depth_three :
+    limitTuple ≫ (limit.π prefixDiagram (3 : OrderDual ℤ)).f 0 =
+      changedLimitTuple ≫ (limit.π prefixDiagram (3 : OrderDual ℤ)).f 0 := by
+  rw [limitTuple, changedLimitTuple, completePoint_prefix, completePoint_prefix]
+  exact tuples_same_depth_three
+
+private theorem limitTuples_different_depth_four :
+    limitTuple ≫ (limit.π prefixDiagram (4 : OrderDual ℤ)).f 0 ≠
+      changedLimitTuple ≫ (limit.π prefixDiagram (4 : OrderDual ℤ)).f 0 := by
+  intro h
+  have hp := congrArg (fun f : integers ⟶ (prefixDiagram.obj (4 : OrderDual ℤ)).X 0 =>
+    f ≫ Pi.π (fun k : Fin 4 => family k.val) (Fin.last 3)) h
+  simp only [Category.assoc] at hp
+  change (originalTuple ≫ completeMap.f 0) ≫
+      (limit.π prefixDiagram (4 : OrderDual ℤ)).f 0 ≫
+      Pi.π (fun k : Fin 4 => family k.val) (Fin.last 3) =
+    (changedTuple ≫ completeMap.f 0) ≫
+      (limit.π prefixDiagram (4 : OrderDual ℤ)).f 0 ≫
+      Pi.π (fun k : Fin 4 => family k.val) (Fin.last 3) at hp
+  rw [completePoint_coordinate, completePoint_coordinate, originalTuple_coordinate,
+    changedTuple_coordinate_three] at hp
+  exact three_unit_nonzero hp
+
+private abbrev originalScalar (n : ℕ) : K ⟶ K := n • 𝟙 K
+private abbrev prefixScalar (n : ℕ) : prefixDiagram ⟶ prefixDiagram := n • 𝟙 prefixDiagram
+private abbrev limitScalar (n : ℕ) : limit prefixDiagram ⟶ limit prefixDiagram :=
+  limMap (prefixScalar n)
+
+private theorem scalar_projection (n : ℕ) (z : OrderDual ℤ) :
+    originalScalar n ≫ projection (z : ℤ).toNat =
+      projection (z : ℤ).toNat ≫ (prefixScalar n).app z := by
+  change (n • 𝟙 K) ≫ projection (z : ℤ).toNat =
+    projection (z : ℤ).toNat ≫ (n • 𝟙 _)
+  simp only [Preadditive.nsmul_comp, Preadditive.comp_nsmul,
+    Category.id_comp, Category.comp_id]
+
+private theorem completion_scalar_naturality (n : ℕ) :
+    originalScalar n ≫ completeMap = completeMap ≫ limitScalar n := by
+  apply (limit.isLimit prefixDiagram).hom_ext
+  intro z
+  simp only [Category.assoc]
+  rw [completeMap_projection, limMap_π, ← Category.assoc, completeMap_projection]
+  exact scalar_projection n z
+
+private theorem reader_scalar_naturality (n : ℕ) :
+    limitScalar n ≫ prefixLimitIso.hom = prefixLimitIso.hom ≫ originalScalar n := by
+  apply countableProductPrefixProjection_jointly_monic K X chart diagonal earlier rows
+  intro z
+  simp only [Category.assoc]
+  rw [countableProductPrefixLimitIso_hom_projection, limMap_π, scalar_projection,
+    ← Category.assoc, countableProductPrefixLimitIso_hom_projection]
+
+private theorem scaled_input_two (u : integers ⟶ P) :
+    ((3 : ℕ) • u) ≫ (originalScalar 2).f 0 = 0 := by
+  change ((3 : ℕ) • u) ≫ ((2 : ℕ) • 𝟙 P) = 0
+  simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp, Category.comp_id, smul_smul]
+  exact six_input_zero u
+
+private theorem scaled_input_three (u : integers ⟶ P) :
+    ((3 : ℕ) • u) ≫ (originalScalar 3).f 0 = (3 : ℕ) • u := by
+  change ((3 : ℕ) • u) ≫ ((3 : ℕ) • 𝟙 P) = (3 : ℕ) • u
+  simp only [Preadditive.comp_nsmul, Preadditive.nsmul_comp, Category.comp_id, smul_smul]
+  change (6 + 3 : ℕ) • u = (3 : ℕ) • u
+  rw [add_nsmul, six_input_zero, zero_add]
+
+private theorem limitTuple_scalar_two : limitTuple ≫ (limitScalar 2).f 0 = 0 := by
+  have hn := congrArg (fun f : K ⟶ limit prefixDiagram => f.f 0)
+    (completion_scalar_naturality 2)
+  change (originalScalar 2).f 0 ≫ completeMap.f 0 =
+    completeMap.f 0 ≫ (limitScalar 2).f 0 at hn
+  rw [limitTuple, Category.assoc, ← hn, ← Category.assoc, originalTuple,
+    scaled_input_two, zero_comp]
+
+private theorem limitTuple_scalar_three : limitTuple ≫ (limitScalar 3).f 0 = limitTuple := by
+  have hn := congrArg (fun f : K ⟶ limit prefixDiagram => f.f 0)
+    (completion_scalar_naturality 3)
+  change (originalScalar 3).f 0 ≫ completeMap.f 0 =
+    completeMap.f 0 ≫ (limitScalar 3).f 0 at hn
+  rw [limitTuple, Category.assoc, ← hn, ← Category.assoc, originalTuple, scaled_input_three]
+
+private theorem limitTuple_cycle : limitTuple ≫ (limit prefixDiagram).d 0 1 = 0 := by
+  rw [limitTuple, Category.assoc, completeMap.comm 0 1, ← Category.assoc,
+    originalTuple, scaled_input_cycle, zero_comp]
+
+example : completeMap ≫ prefixLimitIso.hom = 𝟙 K := originalComplex_reconstructed
+
+example : countableProductPrefixComponentLift K X chart diagonal earlier rows 0 tupleCone =
+    originalTuple := tuple_product_reconstruction
+
+example : limitTuple ≠ 0 ∧ limitTuple ≫ (limitScalar 2).f 0 = 0 :=
+  ⟨limitTuple_nonzero, limitTuple_scalar_two⟩
+
+example : limitTuple ≫ (limitScalar 3).f 0 = limitTuple := limitTuple_scalar_three
+
+example : limitTuple ≫ (limit.π prefixDiagram (3 : OrderDual ℤ)).f 0 =
+    changedLimitTuple ≫ (limit.π prefixDiagram (3 : OrderDual ℤ)).f 0 ∧
+    limitTuple ≫ (limit.π prefixDiagram (4 : OrderDual ℤ)).f 0 ≠
+      changedLimitTuple ≫ (limit.π prefixDiagram (4 : OrderDual ℤ)).f 0 :=
+  ⟨limitTuples_same_depth_three, limitTuples_different_depth_four⟩
+
+example : originalTailInput ≠ 0 ∧ originalTailInput ≫ (tail 3).d 0 1 = 0 :=
+  ⟨originalTailInput_nonzero, originalTailInput_cycle⟩
+
+example (m : integers ⟶ (limit prefixDiagram).X 0)
+    (hm : ∀ z : OrderDual ℤ, m ≫ (limit.π prefixDiagram z).f 0 =
+      originalTuple ≫ (projection (z : ℤ).toNat).f 0) : m = limitTuple :=
+  limitTuple_unique m hm
 
 end MathlibExtTest.CountableProductWindowConnectingZModSix
