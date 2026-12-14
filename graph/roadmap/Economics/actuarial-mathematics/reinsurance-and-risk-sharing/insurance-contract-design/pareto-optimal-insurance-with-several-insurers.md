@@ -1,6 +1,6 @@
 # Pareto optimal insurance with several insurers
 
-Let $(\Omega, \mathcal F, P)$ be a probability space, $1 \le p \le \infty$, and let a policyholder with loss $X \in L^p_+(P)$ share it with insurers $i \in S$, a finite set. Each agent $i \in S \cup \{\mathrm{PH}\}$ evaluates risks by a functional $\rho_i : L^p(P) \to \mathbb R$ that is law-invariant, has $\rho_i(0) = 0$ and is translation invariant, $\rho_i(Y + m) = \rho_i(Y) + m$ for $m \in \mathbb R$, and each insurer's functional is nonnegative on nonnegative risks, $\rho_i(Y) \ge 0$ for $Y \in L^p_+(P)$ and $i \in S$. A contract is a pair $(\pi_S, X_S)$ of premiums $\pi_i \ge 0$, $i \in S$, and a risk allocation $X_S = (X_i)_{i \in S \cup \{\mathrm{PH}\}}$ with $X_i \in L^p_+(P)$ and $\sum_{i \in S \cup \{\mathrm{PH}\}} X_i = X$. It is feasible if
+Let $(\Omega, \mathcal F, P)$ be a probability space, $1 \le p \le \infty$, and let a policyholder with loss $X \in L^p_+(P)$ share it with insurers $i \in S$, a finite set. Each agent $i \in S \cup \{\mathrm{PH}\}$ evaluates risks by a functional $\rho_i : L^p(P) \to \mathbb R$ that is law-invariant, has $\rho_i(0) = 0$ and is translation invariant, $\rho_i(Y + m) = \rho_i(Y) + m$ for $m \in \mathbb R$. A contract is a pair $(\pi_S, X_S)$ of premiums $\pi_i \ge 0$, $i \in S$, and a risk allocation $X_S = (X_i)_{i \in S \cup \{\mathrm{PH}\}}$ with $X_i \in L^p_+(P)$ and $\sum_{i \in S \cup \{\mathrm{PH}\}} X_i = X$. It is feasible if
 
 $$\rho_i(X_i - \pi_i) \le 0 \ (i \in S), \qquad \rho_{\mathrm{PH}}\Bigl(X_{\mathrm{PH}} + \sum_{i \in S} \pi_i\Bigr) \le \rho_{\mathrm{PH}}(X),$$
 
@@ -16,4 +16,4 @@ No proof is written here yet.
 
 ## Sources
 
-- V. Asimit and T. J. Boonen, "Insurance with multiple insurers: a game-theoretic approach", *European Journal of Operational Research* 267(2):778–790, 2018, <https://doi.org/10.1016/j.ejor.2017.12.026>, Section 2 (property (P2), law-invariance, $\rho(0) = 0$, feasibility (2.2)), Section 3, the definition of Pareto optimality and Theorem 3.1. Theorem 3.1 does not assume that each insurer's functional is nonnegative on nonnegative risks; that hypothesis is added here, and the source does not prove the statement without it.
+- V. Asimit and T. J. Boonen, "Insurance with multiple insurers: a game-theoretic approach", *European Journal of Operational Research* 267(2):778–790, 2018, <https://doi.org/10.1016/j.ejor.2017.12.026>, Section 2 (property (P2), law-invariance, $\rho(0) = 0$, feasibility (2.2)), Section 3, the definition of Pareto optimality and Theorem 3.1.
