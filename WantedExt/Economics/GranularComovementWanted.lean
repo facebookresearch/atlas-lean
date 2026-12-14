@@ -75,10 +75,12 @@ initial allocation. Write `Ẑ = (log Z)'(0)` for a quantity `Z(t)`, with `Y(t)`
 `β = 1 / (ψ - bαλ - 1 + b)`.
 
 The source log-differentiates the planner's first-order conditions; the short-run optima are
-assumed differentiable here. Its wage for `λ < 1` is `λ ŵ_V + (1 - λ) ŵ_F`, the changes of the
-marginal products of variable and quasi-fixed labor; the wage here is the marginal disutility
-of aggregate labor, as in its case `λ = 1`. The source's equations (29)–(32) for production,
-price, employment and sales per employee are not stated here.
+assumed differentiable here. The source does not say how each firm's labor splits into
+`L_{V,i}` and `L_{F,i}`; the common ratio `c` is the reading here, so that
+`L_V(0)^λ L_F^{1-λ} = ∑_i L_i` at the start. Its wage for `λ < 1` is `λ ŵ_V + (1 - λ) ŵ_F`, the
+changes of the marginal products of variable and quasi-fixed labor; the wage here is the marginal
+disutility of aggregate labor, as in its case `λ = 1`. The source's equations (29)–(32) for
+production, price, employment and sales per employee are not stated here.
 
 Source: [X. Gabaix, *The granular origins of aggregate fluctuations* (§3, p. 14, Proposition 4,
 (24)–(28) and (33), p. 15, and Appendix B, Proof of Proposition 4, pp. 32–34)][gabaix2009granular].

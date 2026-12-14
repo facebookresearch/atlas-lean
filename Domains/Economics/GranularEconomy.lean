@@ -57,7 +57,8 @@ noncomputable def gdp (ψ : ℝ) (Q X : Fin N → ℝ) : ℝ :=
   grossOutput ψ Q - ∑ i, X i
 
 /-- **Prices.** The price `p_i = ∂H/∂Q_i = (∑_j Q_j^{1/ψ})^{ψ-1} Q_i^{1/ψ - 1}` of good `i` in
-units of the aggregate good, the marginal product of `Q_i` in gross output `H`.
+units of the aggregate good, the marginal product of `Q_i` in gross output `H` when every output
+is positive.
 
 Source: [X. Gabaix, *The granular origins of aggregate fluctuations* (Appendix B, Proof of
 Proposition 4, Step 1, p. 32)][gabaix2009granular]. -/
