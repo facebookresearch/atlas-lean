@@ -585,7 +585,8 @@
      {"slug": "hyperbolic-geometry", "title": "Hyperbolic geometry", "description": "Models of hyperbolic space, their areas and volumes, and Mostow rigidity."},
      {"slug": "coarse-geometry", "title": "Coarse geometry", "description": "Quasi-isometries and the large-scale geometry of metric spaces."},
      {"slug": "metric-embeddings", "title": "Metric embeddings and distortion", "description": "Maps that nearly preserve distances, such as bi-Lipschitz and low-distortion embeddings."},
-     {"slug": "finite-metric-weightings", "title": "Weightings of finite metric spaces", "description": "Weightings of finite metric spaces and the related notions of magnitude."}
+     {"slug": "finite-metric-weightings", "title": "Weightings of finite metric spaces", "description": "Weightings of finite metric spaces and the related notions of magnitude."},
+     {"slug": "alexandrov-curvature-bounds", "title": "Alexandrov lower curvature bounds", "description": "Model triangles and comparison angles give a four-point test for a lower curvature bound. Read the test before its real-line and Euclidean examples.", "msc": ["53C23"]}
     ]},
     {"slug": "geometric-group-theory", "title": "Geometric group theory", "description": "The pages begin with word metrics, geometric actions and growth. They also cover hyperbolic and amenable groups, tree actions, rigidity, and finite permutation approximations.", "msc": ["20F65", "20F67", "20F69", "43A07"], "subfields": [
      {"slug": "actions-and-coarse-geometry", "title": "Group actions and large-scale geometry", "description": "These articles compare word metrics and study groups through their large-scale geometry. They cover orbit maps of isometric actions, quasi-isometry and commensurability, and embeddings into Hilbert space."},
@@ -19733,13 +19734,13 @@
   "MathlibExt/GameTheory/ZeroSumMinimax": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},
   "MathlibExt/GameTheory/ZeroSumOptimal": {"to": "GameTheory/noncooperative-games", "title": "Von Neumann's minimax theorem"},
   "MathlibExt/Geometry/Affine/CevaConverse": {"to": "Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles", "title": "Cevians and isogonal conjugates"},
-  "MathlibExt/Geometry/AlexandrovGeometry/Euclidean": {"to": "Geometry/discrete-geometry", "title": "Euclidean affine spaces satisfy the curvature-0 four-point comparison"},
+  "MathlibExt/Geometry/AlexandrovGeometry/Euclidean": {"to": "Geometry/metric-geometry/alexandrov-curvature-bounds", "title": "Euclidean affine spaces satisfy the curvature-0 four-point comparison", "folder": "euclidean-four-point-comparison"},
   "MathlibExt/Geometry/AlexandrovGeometry/FourPointComparison": {"to": "Geometry/discrete-geometry", "title": "Four-point comparison for curvature bounded below"},
   "MathlibExt/Geometry/AlexandrovGeometry/ModelRiccati": {"to": "Analysis/ordinary-differential-equations", "title": "Gronwall inequality"},
   "MathlibExt/Geometry/AlexandrovGeometry/ModelSturm": {"to": "Analysis/ordinary-differential-equations", "title": "Sturm comparison theorem"},
   "MathlibExt/Geometry/AlexandrovGeometry/ModelTrig": {"to": "Geometry/discrete-geometry", "title": "Derivatives of model trigonometry"},
   "MathlibExt/Geometry/AlexandrovGeometry/ModelTrigQuotient": {"to": "Geometry/discrete-geometry", "title": "Derivatives of model trigonometry"},
-  "MathlibExt/Geometry/AlexandrovGeometry/RealLine": {"to": "Geometry/discrete-geometry", "title": "Degenerate model angles and the real line"},
+  "MathlibExt/Geometry/AlexandrovGeometry/RealLine": {"to": "Geometry/metric-geometry/alexandrov-curvature-bounds", "title": "Degenerate model angles and the real line"},
   "MathlibExt/Geometry/AmbidextrousSofaHammersleyUpper": {"to": "Geometry/discrete-geometry", "title": "Moving sofa problem"},
   "MathlibExt/Geometry/BilliardUnfolding": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Mathematical billiards"},
   "MathlibExt/Geometry/BoseGases": {"to": "Analysis/operator-theory/spectral-theory", "title": "Ground-state energy of dilute Bose gases"},
