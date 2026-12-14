@@ -1,18 +1,6 @@
 # An HNN extension along an automorphism is a semidirect product
 
-Let $G$ be a group and $\phi:G\to G$ an automorphism. Use the stable letter $t$ with $tgt^{-1}=\phi(g)$ for $g\in G$. The resulting HNN extension is isomorphic to $G\rtimes\mathbb Z$, where $1\in\mathbb Z$ acts on $G$ by $\phi$.
-
-## Depends on
-
-- [HNN extension of a group](../../../../free-groups/free-products/hnn-extension.md)
-- [Isomorphism of groups](../../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-- [Semidirect product of groups](../../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
-- [Automorphism group](../../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
-
-## Proof depends on
-
-- [A group with a normal subgroup and a complement is a semidirect product](../../../../extensions-and-cohomology/semidirect-products-and-split-extensions/a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md)
-- [Higgins–Serre normal form theorem for graphs of groups](../../../../../Geometry/geometric-group-theory/bass-serre-theory/normal-form-graph-of-groups.md)
+Let $G$ be a group and $\phi:G\to G$ an [automorphism](../../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md). Use the stable letter $t$ with $tgt^{-1}=\phi(g)$ for $g\in G$. The resulting [HNN extension](../../../../free-groups/free-products/hnn-extension.md) is [isomorphic](../../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md) to the [semidirect product](../../../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) $G\rtimes\mathbb Z$, where $1\in\mathbb Z$ acts on $G$ by $\phi$.
 
 ## Sources
 
