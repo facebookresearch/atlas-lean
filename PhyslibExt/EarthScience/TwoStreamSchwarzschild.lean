@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
@@ -66,9 +67,21 @@ namespace EarthScience.TwoStreamSchwarzschild
 
 /-- `(Ip, Im)` solves the **two-stream grey Schwarzschild equations** on `[0, τ0]` with
 temperature profile `T` and Stefan-Boltzmann constant `σ` (blackbody flux `B(τ) = σ T(τ)⁴`):
-for every `τ ∈ [0, τ0]`, `dIp/dτ = Ip(τ) - σ T(τ)⁴` and `dIm/dτ = -Im(τ) + σ T(τ)⁴`, as
-one-sided derivatives within `[0, τ0]` at the endpoints `0` and `τ0`. -/
+`τ` is the longwave optical depth measured downward, `τ = 0` at the top of the atmosphere and
+`τ = τ0` at the surface, and `Ip`, `Im` are the upward and downward longwave fluxes. Both are
+continuously differentiable on `[0, τ0]`, and for every `τ ∈ [0, τ0]`,
+`dIp/dτ = Ip(τ) - σ T(τ)⁴` and `dIm/dτ = -Im(τ) + σ T(τ)⁴`, as one-sided derivatives within
+`[0, τ0]` at the endpoints `0` and `τ0`. No sign condition on `σ`, `T`, `τ0`, `Ip` or `Im` is
+assumed here; the page's `σ > 0`, `T > 0` and `τ0 > 0` are context, not part of this definition.
+
+Source: R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press
+(2010), Section 4.3; G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge
+University Press (2017), Section 18.5. -/
 structure IsSolution (σ : ℝ) (T : ℝ → ℝ) (τ0 : ℝ) (Ip Im : ℝ → ℝ) : Prop where
+  /-- The upward flux is continuously differentiable on `[0, τ0]`. -/
+  contDiffOn_Ip : ContDiffOn ℝ 1 Ip (Set.Icc 0 τ0)
+  /-- The downward flux is continuously differentiable on `[0, τ0]`. -/
+  contDiffOn_Im : ContDiffOn ℝ 1 Im (Set.Icc 0 τ0)
   /-- The upward flux satisfies `dIp/dτ = Ip - B` on `[0, τ0]`. -/
   hasDerivWithinAt_Ip :
     ∀ τ ∈ Set.Icc (0 : ℝ) τ0, HasDerivWithinAt Ip (Ip τ - σ * T τ ^ 4) (Set.Icc 0 τ0) τ
@@ -76,20 +89,32 @@ structure IsSolution (σ : ℝ) (T : ℝ → ℝ) (τ0 : ℝ) (Ip Im : ℝ → �
   hasDerivWithinAt_Im :
     ∀ τ ∈ Set.Icc (0 : ℝ) τ0, HasDerivWithinAt Im (-(Im τ) + σ * T τ ^ 4) (Set.Icc 0 τ0) τ
 
-/-- The **net upward longwave flux** `F(τ) = Ip(τ) - Im(τ)`. -/
+/-- The **net upward longwave flux** `F(τ) = Ip(τ) - Im(τ)`.
+
+Source: R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press
+(2010), Section 4.3; G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge
+University Press (2017), Section 18.5. -/
 noncomputable def netFlux (Ip Im : ℝ → ℝ) (τ : ℝ) : ℝ :=
   Ip τ - Im τ
 
 /-- **Pure radiative equilibrium**: the net upward longwave flux has zero derivative on
 `[0, τ0]` (the radiative heating condition `dF/dτ = 0`, as a one-sided derivative at the
-endpoints). -/
+endpoints).
+
+Source: R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press
+(2010), Section 4.3; G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge
+University Press (2017), Section 18.5. -/
 def IsPureRadiativeEquilibrium (τ0 : ℝ) (Ip Im : ℝ → ℝ) : Prop :=
   ∀ τ ∈ Set.Icc (0 : ℝ) τ0, HasDerivWithinAt (netFlux Ip Im) 0 (Set.Icc 0 τ0) τ
 
 /-- The **surface boundary condition** for a planet transparent to incoming solar radiation,
 with surface temperature `Ts` (surface blackbody flux `Bs = σ Ts⁴`), absorbed solar flux `F0`
 deposited at the surface, and zero downward longwave flux from space: `Im(0) = 0`,
-`Ip(τ0) = Bs`, `Bs = F0 + Im(τ0)`. -/
+`Ip(τ0) = Bs`, `Bs = F0 + Im(τ0)`.
+
+Source: R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press
+(2010), Section 4.3; G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge
+University Press (2017), Section 18.5. -/
 structure IsSurfaceBoundaryCondition (σ Ts F0 Bs : ℝ) (τ0 : ℝ) (Ip Im : ℝ → ℝ) : Prop where
   /-- The surface blackbody flux is `Bs = σ Ts⁴`. -/
   Bs_eq : Bs = σ * Ts ^ 4
@@ -102,7 +127,10 @@ structure IsSurfaceBoundaryCondition (σ Ts F0 Bs : ℝ) (τ0 : ℝ) (Ip Im : �
   surface_balance : Bs = F0 + Im τ0
 
 /-- The **Eddington-approximation scaling** of vertical optical depth `τv` by the diffusivity
-factor `D = 3/2`: `τ = (3/2) τv`. -/
+factor `D = 3/2`: `τ = (3/2) τv`.
+
+Source: G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University
+Press (2017), Section 18.5 and Chapter 18 Appendix B. -/
 noncomputable def eddingtonOpticalDepth (τv : ℝ) : ℝ :=
   3 / 2 * τv
 
