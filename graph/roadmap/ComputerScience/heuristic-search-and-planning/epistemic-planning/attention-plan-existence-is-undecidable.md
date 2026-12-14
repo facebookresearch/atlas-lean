@@ -11,6 +11,10 @@ The agent set $I$ and the attention bound $N$ are fixed throughout the source; t
 - [Attention models and attention planning tasks](attention-models-and-attention-planning-tasks.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
+## Proof
+
+Map a plan existence task of DEL (an S5 epistemic state $(K, w)$, a finite set $\Sigma$ of S5 epistemic actions without postconditions and a goal formula $\varphi$) to the attention planning task whose initial state is the attention state $(M, w)$ given for $(K, w)$ by [the embedding of epistemic states](epistemic-states-embed-in-attention-states.md), whose actions are the trivial-question attention actions $Y_X$ given for $X \in \Sigma$ by [the embedding of epistemic actions](epistemic-actions-without-postconditions-embed-in-attention-actions.md), and whose goal is $\varphi$. This map is computable. The update by a trivial-question attention action has as epistemic part the product update of the underlying model, so, by induction on the length of a plan, a finite sequence of actions is applicable and reaches a model satisfying $\varphi$ in one task if and only if it does in the other; preconditions and goal contain no attention atoms. Hence a decider for $\mathsf{PlanEx}$-$\mathcal{T}_{\mathsf{triv}}$ with $|I|$ agents would decide the DEL plan existence problem, which is undecidable.
+
 ## Proof depends on
 
 - [Plan existence for S5 epistemic actions without postconditions is undecidable for two or more agents](del-plan-existence-is-undecidable-without-postconditions.md)
