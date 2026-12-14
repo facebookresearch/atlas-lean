@@ -2,7 +2,7 @@
 
 In the stationary [Poisson-relabeling model](poisson-switch-markov-model-of-local-ancestry-al.md),
 let $T>0$, $0\le\alpha\le1$ and $L>0$ Morgans. The chromosome ancestry
-fraction $X=L^{-1}\int_0^L I_x\,dx$ has
+fraction $X=L^{-1}\int_0^L I_x\thinspacedx$ has
 
 $$\mathbb E X=\alpha,\qquad
  \operatorname{Var}X=\alpha(1-\alpha)
@@ -15,22 +15,16 @@ idealization, not total variance across pedigrees or genomes.
 
 ## Depends on
 
-- [Stationary ancestry model and its covariance](poisson-switch-markov-model-of-local-ancestry-al.md)
+- [Stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md)
+
+## Proof depends on
+
+- [Variance of an ancestry fraction as a double covariance integral](variance-of-ancestry-fraction-as-double-covariance-integral.md)
+- [Evaluation and asymptotics of the exponential covariance integral](exponential-covariance-integral-evaluation-and-asymptotics.md)
 
 ## Expansion
 
-The bounded, jointly measurable piecewise-constant process permits
-Fubini. Integrating its covariance yields
-$2\alpha(1-\alpha)L^{-2}\int_0^L(L-d)e^{-Td}\,dd$.
-Evaluation gives the formula. Taylor expansion at zero gives the first
-limit; division by $TL$ gives the large-exposure behavior. In particular
-the normalized factor is in $(0,1]$, also seen by averaging a covariance
-kernel bounded above by its value at zero.
-Gravel distinguishes genealogical variance, assortment variance and
-drift effects. Those additional sources of variation and correlations
-between chromosomes are not represented by this fixed-$\alpha$ process.
-The exposure convention in the model is not silently identified with a
-calendar-generation count.
+Prove the double-integral covariance representation in [Variance of an ancestry fraction as a double covariance integral](variance-of-ancestry-fraction-as-double-covariance-integral.md). Establish the closed-form evaluation, the bounds in $(0,1)$, and the small- and large-exposure limits in [Evaluation and asymptotics of the exponential covariance integral](exponential-covariance-integral-evaluation-and-asymptotics.md). Distinguish genealogical variance, assortment variance, drift effects and correlations between chromosomes from this fixed-$\alpha$ variance. Distinguish the exposure convention from a calendar-generation count.
 
 ## Sources
 
