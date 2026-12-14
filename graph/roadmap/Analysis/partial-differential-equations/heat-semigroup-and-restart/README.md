@@ -5,3 +5,4 @@
 - [Heat Solution heat Duhamel](heat-solution-heat-duhamel.md)
 - [Heat Duhamel restart](heat-duhamel-restart.md)
 - [Heat Solution add heat Duhamel restart](heat-solution-add-heat-duhamel-restart.md)
+- [Hearing a flat two-torus from late heat traces](hearing-a-flat-two-torus-from-late-heat-traces.md)
