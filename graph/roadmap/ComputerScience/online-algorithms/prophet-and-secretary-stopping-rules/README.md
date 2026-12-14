@@ -13,3 +13,4 @@
 - [Monotonicity of the optimal secretary win probability](win-prob-optimal-threshold-le-of-le.md)
 - [The optimal threshold wins with probability at least `1/e`](exp-neg-one-le-win-prob-optimal-threshol.md)
 - [Finite upper bound for secretary threshold rules](win-prob-le-exp-neg-one-add-one-div.md)
+- [Bruss: the odds theorem for optimal stopping](bruss-odds-theorem.md)

@@ -38,3 +38,7 @@
 - [The ratio one half is tight for greedy](greedy-tight.md)
 - [Pick eq some iff](pick-eq-some-iff.md)
 - [Rank Law apply](rank-law-apply.md)
+- [Aggarwal–Goel–Karande–Mehta: vertex-weighted online bipartite matching](vertex-weighted-online-matching.md)
+- [Mahdian–Yan: RANKING under random arrivals is 0.696-competitive](mahdian-yan-random-order-ranking.md)
+- [Feldman–Mehta–Mirrokni–Muthukrishnan: online stochastic matching beats $1 - 1/e$](online-stochastic-matching-beats-1-1-e.md)
+- [Kesselheim–Radke–Tönnis–Vöcking: optimal $1/e$-competitive weighted bipartite matching in random order](optimal-secretary-bipartite-matching.md)

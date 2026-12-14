@@ -7,3 +7,5 @@ Comparator networks that sort: the bubble network, Batcher's bitonic and odd–e
 - [Bubble sorting network](bubble-sorting-network/README.md)
 - [Depth of sorting networks](depth-of-sorting-networks/README.md)
 - [Batcher odd–even mergesort](batcher-odd-even-mergesort/README.md)
+- [Leighton's columnsort](leighton-columnsort.md)
+- [Codish–Cruz-Filipe–Frank–Schneider-Kamp: sorting nine inputs requires 25 comparators](optimal-size-sorting-network-nine.md)
