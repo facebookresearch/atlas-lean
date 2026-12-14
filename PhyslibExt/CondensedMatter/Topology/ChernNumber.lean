@@ -39,7 +39,7 @@ The sign is the one of the Atlas page: `C = +(1/2π) ∫ Ω`.
 ## iv. References
 
 * [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators* (Chapter 2,
-  §2.2.4)][asboth2015shortcourse]. That text defines the Chern number with the opposite sign,
+  §2.2.4)][asboth2016topological]. That text defines the Chern number with the opposite sign,
   `Q = -(1/2π) ∫ Ω`, Eqs. (2.38) and (2.41).
 -/
 
@@ -61,7 +61,7 @@ fundamental parallelepiped `{c₀ b₀ + c₁ b₁ : 0 ≤ cᵢ < 1}` of `b` wit
 The sign convention is `C = +(1/2π) ∫ Ω`; the cited text has the opposite sign.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.4, (2.38), (2.41))][asboth2015shortcourse]. The sign differs from that source. -/
+(§2.2.4, (2.38), (2.41))][asboth2016topological]. The sign differs from that source. -/
 noncomputable def chernNumber {N : ℕ} (b : Module.Basis (Fin 2) ℝ BrillouinPlane)
     (P : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ) : ℝ :=
   (2 * Real.pi)⁻¹ * ∫ k in ZSpan.fundamentalDomain b, berryCurvature P k

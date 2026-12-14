@@ -28,7 +28,7 @@ nonzero Chern number obstructs a smooth periodic eigenvector section.
 ## Sources
 
 * [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators* (Chapter 2,
-  §§2.2.2–2.2.4, 2.4)][asboth2015shortcourse].
+  §§2.2.2–2.2.4, 2.4)][asboth2016topological].
 -/
 
 @[expose] public section
@@ -46,7 +46,7 @@ Brillouin plane, let `H` be a smooth `b`-periodic family of Hermitian `N × N` m
 of `P` and `Λ*` the `ℤ`-span of `b`, is an integer.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.4, (2.38), (2.41))][asboth2015shortcourse]. -/
+(§2.2.4, (2.38), (2.41))][asboth2016topological]. -/
 public theorem_wanted chernNumber_mem_int {N : ℕ} (hN : 2 ≤ N)
     (b : Module.Basis (Fin 2) ℝ BrillouinPlane)
     (H : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ) (hH : IsBlochHamiltonian b H)
@@ -61,7 +61,7 @@ whose eigenvalues are pairwise distinct at every `k`, so that they are all `N` b
 the sum of their Chern numbers is `0`.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.4, (2.59)–(2.60))][asboth2015shortcourse], where the Berry curvatures of all eigenstates of
+(§2.4, (2.59)–(2.60))][asboth2016topological], where the Berry curvatures of all eigenstates of
 a Hamiltonian sum to zero at every parameter value. -/
 public theorem_wanted sum_chernNumber_eq_zero {N : ℕ} (hN : 2 ≤ N)
     (b : Module.Basis (Fin 2) ℝ BrillouinPlane)
@@ -79,7 +79,7 @@ If there is a smooth `b`-periodic family `u (k)` of unit vectors of `ℂᴺ` wit
 number rules out a globally smooth periodic Bloch gauge.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.3, (2.34))][asboth2015shortcourse]. -/
+(§2.2.3, (2.34))][asboth2016topological]. -/
 public theorem_wanted chernNumber_eq_zero_of_smooth_periodic_gauge {N : ℕ} (hN : 2 ≤ N)
     (b : Module.Basis (Fin 2) ℝ BrillouinPlane)
     (H : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ) (hH : IsBlochHamiltonian b H)

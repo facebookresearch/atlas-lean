@@ -74,7 +74,7 @@ argument. All derivatives are partial derivatives along the two coordinate axes 
 ## iv. References
 
 * [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators* (Chapter 2,
-  §§2.2.1–2.2.4, 2.4)][asboth2015shortcourse]. The Berry connection, its gauge law and the
+  §§2.2.1–2.2.4, 2.4)][asboth2016topological]. The Berry connection, its gauge law and the
   Berry curvature as the curl of the connection are Eqs. (2.20), (2.22), (2.31), (2.40) there.
   That text defines the Chern number with the opposite sign, `Q = -(1/2π) ∫ Ω`, Eqs. (2.38) and
   (2.41); the sign used here is the one of the Atlas page.
@@ -145,7 +145,7 @@ coordinate direction `μ` (`μ = 0` for `kₓ`, `μ = 1` for `k_y`), where
 `u` has unit norm near `k` (`berryConnection_ofReal`).
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.1, (2.20), (2.40))][asboth2015shortcourse]. -/
+(§2.2.1, (2.20), (2.40))][asboth2016topological]. -/
 noncomputable def berryConnection (u : BrillouinPlane → Fin N → ℂ) (μ : Fin 2)
     (k : BrillouinPlane) : ℝ :=
   (Complex.I * (star (u k) ⬝ᵥ kPartial μ u k)).re
@@ -154,7 +154,7 @@ noncomputable def berryConnection (u : BrillouinPlane → Fin N → ℂ) (μ : F
 unit norm near `k`, then `⟨u | ∂_μ u⟩` is purely imaginary.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.1)][asboth2015shortcourse]. -/
+(§2.2.1)][asboth2016topological]. -/
 lemma re_dotProduct_kPartial (μ : Fin 2) (u : BrillouinPlane → Fin N → ℂ) (k : BrillouinPlane)
     (hu : DifferentiableAt ℝ u k) (h1 : ∀ᶠ q in nhds k, star (u q) ⬝ᵥ u q = 1) :
     (star (u k) ⬝ᵥ kPartial μ u k).re = 0 := by
@@ -185,7 +185,7 @@ lemma re_dotProduct_kPartial (μ : Fin 2) (u : BrillouinPlane → Fin N → ℂ)
 differentiable at `k` and has unit norm near `k`, so that the Berry connection is real-valued.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.1, (2.20))][asboth2015shortcourse]. -/
+(§2.2.1, (2.20))][asboth2016topological]. -/
 lemma berryConnection_ofReal (u : BrillouinPlane → Fin N → ℂ) (μ : Fin 2) (k : BrillouinPlane)
     (hu : DifferentiableAt ℝ u k) (h1 : ∀ᶠ q in nhds k, star (u q) ⬝ᵥ u q = 1) :
     Complex.I * (star (u k) ⬝ᵥ kPartial μ u k) = (berryConnection u μ k : ℂ) := by
@@ -197,7 +197,7 @@ lemma berryConnection_ofReal (u : BrillouinPlane → Fin N → ℂ) (μ : Fin 2)
 differentiable at `k` and `⟨u (k) | u (k)⟩ = 1`.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.1, (2.22))][asboth2015shortcourse]. -/
+(§2.2.1, (2.22))][asboth2016topological]. -/
 theorem berryConnection_gauge (u : BrillouinPlane → Fin N → ℂ) (χ : BrillouinPlane → ℝ)
     (μ : Fin 2) (k : BrillouinPlane) (hu : DifferentiableAt ℝ u k)
     (hχ : DifferentiableAt ℝ χ k) (h1 : star (u k) ⬝ᵥ u k = 1) :
@@ -249,7 +249,7 @@ derivatives `kPartialMatrix`. For the band projector it is the Berry curvature, 
 (`berryCurvatureComplex_vecMulVec`).
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.3, (2.29)–(2.31), §2.4, (2.54))][asboth2015shortcourse]. -/
+(§2.2.3, (2.29)–(2.31), §2.4, (2.54))][asboth2016topological]. -/
 noncomputable def berryCurvatureComplex (P : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ)
     (k : BrillouinPlane) : ℂ :=
   Complex.I * Matrix.trace (P k * (kPartialMatrix 0 P k * kPartialMatrix 1 P k -
@@ -261,7 +261,7 @@ It depends on the band only through its projector `P`, so it is invariant under 
 change of an eigenvector section.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.3, (2.29)–(2.31), §2.4, (2.54))][asboth2015shortcourse]. -/
+(§2.2.3, (2.29)–(2.31), §2.4, (2.54))][asboth2016topological]. -/
 noncomputable def berryCurvature (P : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ)
     (k : BrillouinPlane) : ℝ :=
   (berryCurvatureComplex P k).re
@@ -310,7 +310,7 @@ and has unit norm near `k`, then `i tr (P [∂ₓ P, ∂_y P])` for the rank-one
 the real number `-2 Im ⟨∂ₓ u | ∂_y u⟩`.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.4, (2.54))][asboth2015shortcourse]. -/
+(§2.4, (2.54))][asboth2016topological]. -/
 theorem berryCurvatureComplex_vecMulVec (u : BrillouinPlane → Fin N → ℂ) (k : BrillouinPlane)
     (hu : DifferentiableAt ℝ u k) (h1 : ∀ᶠ q in nhds k, star (u q) ⬝ᵥ u q = 1) :
     berryCurvatureComplex (fun q => Matrix.vecMulVec (u q) (star (u q))) k =
@@ -333,7 +333,7 @@ theorem berryCurvatureComplex_vecMulVec (u : BrillouinPlane → Fin N → ℂ) (
 with unit norm near `k`, the Berry curvature of `P = |u⟩⟨u|` is `-2 Im ⟨∂ₓ u | ∂_y u⟩`.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.4, (2.54))][asboth2015shortcourse]. -/
+(§2.4, (2.54))][asboth2016topological]. -/
 theorem berryCurvature_vecMulVec (u : BrillouinPlane → Fin N → ℂ) (k : BrillouinPlane)
     (hu : DifferentiableAt ℝ u k) (h1 : ∀ᶠ q in nhds k, star (u q) ⬝ᵥ u q = 1) :
     berryCurvature (fun q => Matrix.vecMulVec (u q) (star (u q))) k =
@@ -429,7 +429,7 @@ and has unit norm near `k`, then the Berry curvature of the rank-one projector `
 `∂ₓ A_y - ∂_y Aₓ` at `k`, where `A_μ` is the Berry connection of `u`.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.3, (2.31))][asboth2015shortcourse]. -/
+(§2.2.3, (2.31))][asboth2016topological]. -/
 theorem berryCurvature_eq_curl (u : BrillouinPlane → Fin N → ℂ) (k : BrillouinPlane)
     (hu : ContDiffAt ℝ 2 u k) (h1 : ∀ᶠ q in nhds k, star (u q) ⬝ᵥ u q = 1) :
     berryCurvature (fun q => Matrix.vecMulVec (u q) (star (u q))) k =
@@ -471,7 +471,7 @@ matrices, with smooth entries, such that `H (k + b i) = H (k)` for the two basis
 and every `k`.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.4, (2.39))][asboth2015shortcourse]. -/
+(§2.2.4, (2.39))][asboth2016topological]. -/
 structure IsBlochHamiltonian (b : Module.Basis (Fin 2) ℝ BrillouinPlane)
     (H : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ) : Prop where
   /-- Each `H (k)` is Hermitian. -/
@@ -495,7 +495,7 @@ in `k`, as the Atlas page takes the eigenprojection to be; the pointwise conditi
 make the branch `E` continuous.
 
 Source: [J. K. Asbóth, L. Oroszlány and A. Pályi, *A Short Course on Topological Insulators*
-(§2.2.4)][asboth2015shortcourse]. -/
+(§2.2.4)][asboth2016topological]. -/
 structure IsIsolatedSimpleBand (H : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ)
     (E : BrillouinPlane → ℝ) (P : BrillouinPlane → Matrix (Fin N) (Fin N) ℂ) : Prop where
   /-- The entries of the eigenprojection are smooth functions of `k`. -/
