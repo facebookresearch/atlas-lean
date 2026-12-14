@@ -2,7 +2,6 @@
 
 Counter nets, finite automata with counters over the natural numbers and no zero tests, and the undecidable question whether a counter net's language is an intersection of languages of counter nets of lower dimension.
 
-- [Counter Net](counter-net.md)
 - [Vec Diff](vec-diff.md)
 - [Is Deterministic](is-deterministic.md)
 - [Is Run](is-run.md)
