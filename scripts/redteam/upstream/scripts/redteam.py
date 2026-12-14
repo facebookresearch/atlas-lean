@@ -70,11 +70,6 @@ COVERED = {"correctness": "object, convention, edge-cases, junk, vacuous and cho
 NOT_WAITING = {"posted": "its review was posted already", "left out": "the site has no page for it",
                "dropped": "its review was dropped", None: "its decision waits to be posted, not for a re-review"}
 
-MODS = r"(?:(?:private|protected|public|noncomputable|partial|unsafe|nonrec|scoped|local)\s+)*"
-ATTRS = r"(?:@\[[^\]]*\]\s*)*"
-DECL = re.compile(r"^\s*" + ATTRS + MODS +
-                  r"(theorem|lemma|def|abbrev|instance|structure|class|inductive|opaque|axiom|irreducible_def)\b(.*)$")
-NAME = re.compile(r"\s*(?:\(priority\s*:=\s*[^)]*\)\s*)?([^\s:({\[⦃]+)")
 # git grep takes POSIX ERE, so no \s or \b there.
 ERE_DEF = (r"^[[:space:]]*(@\[[^]]*\][[:space:]]*)*((private|protected|public|noncomputable|partial|"
            r"unsafe|nonrec|scoped|local)[[:space:]]+)*(def|abbrev|structure|class|inductive|opaque|"
@@ -266,37 +261,38 @@ def problems(f):
     return p
 
 
-def decls_in(text):
-    """(name, line) for each declaration a line-based scan finds. Anonymous instances are
-    named instance@L<line>."""
-    out = []
-    for i, line in enumerate(text.splitlines(), 1):
-        m = DECL.match(line)
-        if not m:
-            continue
-        kind, rest = m.group(1), m.group(2)
-        n = NAME.match(rest)
-        name = n.group(1) if n else ""
-        if kind == "instance" and (not name or name.startswith(("(", "[", "{", "⦃", ":"))):
-            name = "instance@L%d" % i
-        if name:
-            out.append((name, i))
-    return out
-
-
 def audit_inventory(repo, revision, path):
-    """Give each declaration found by the source scan a unique key within its pinned blob."""
+    """Ask Lean to elaborate the pinned source; never certify a guessed inventory."""
     if not isinstance(path, str) or not path.startswith(tuple(r + "/" for r in SOURCE_ROOTS)) \
             or not path.endswith(".lean"):
         die("expected an ATLAS source path", 1)
     spec = revision + ":" + path
-    source = run(["git", "show", spec], cwd=repo, check=False)
+    source = subprocess.run(["git", "show", spec], cwd=repo, capture_output=True)
     if source.returncode:
         die("%s is not on %s" % (path, revision), 1)
     blob = git_lines(repo, ["rev-parse", "--verify", spec])[0]
-    keys = [name if name == "instance@L%d" % line else "%s@L%d" % (name, line)
-            for name, line in decls_in(source.stdout)]
-    return blob, keys
+    if run(["git", "diff", "--quiet", revision, "--", "lean-toolchain", "lake-manifest.json", "lakefile.toml",
+            "lakefile.lean"], cwd=repo, check=False).returncode:
+        die("the audit checkout's Lean dependency pins do not match " + revision, 1)
+    helper = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "inventory.lean"))
+    with tempfile.TemporaryDirectory(prefix="atlas-redteam-inventory-") as tmp:
+        src, output = (os.path.join(tmp, name) for name in ("Source.lean", "inventory.json"))
+        with open(src, "wb") as pinned:
+            pinned.write(source.stdout)
+        try:
+            result = run(["lake", "env", "lean", "--run", helper, src, path[:-5].replace("/", "."), output],
+                         cwd=repo, check=False)
+            if result.returncode:
+                die("Lean could not verify the inventory of %s at %s:\n%s" % (
+                    path, revision, (result.stderr + result.stdout).strip()), 1)
+            with open(output, encoding="utf-8") as result_file:
+                keys = json.load(result_file)
+        except (OSError, ValueError) as e:
+            die("Lean could not verify the inventory of %s at %s: %s" % (path, revision, e), 1)
+    if not isinstance(keys, list) or not all(isinstance(key, str) and re.search(r"@L[1-9]\d*$", key)
+                                              for key in keys) or len(set(keys)) != len(keys):
+        die("invalid or ambiguous Lean inventory for " + path, 1)
+    return blob, sorted(keys)
 
 
 def pinned_revision(repo, ref):
@@ -343,6 +339,38 @@ def active_claims(remote, files):
                 and not lease_expired(claim_record(snapshot, ref), at)}
 
 
+def pr_files_from_git(pr):
+    """Use GitHub's exact merge base and Git trees when the file connection is unavailable."""
+    base, head = pr["baseRefOid"], pr["headRefOid"]
+
+    def sha(value):
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{40}", value):
+            raise ValueError("missing or invalid commit SHA")
+        return value
+
+    def checked(args, cwd=None):
+        result = run(args, cwd=cwd, check=False)
+        if result.returncode:
+            raise ValueError(result.stderr.strip() or "comparison command failed")
+        return result.stdout
+
+    comparison = json.loads(checked(["gh", "api", "repos/%s/compare/%s...%s?per_page=1" % (
+        REPO_SLUG, sha(base), sha(head))]))
+    merge_base = sha(comparison["merge_base_commit"]["sha"])
+    if comparison["base_commit"]["sha"] != base:
+        raise ValueError("comparison did not return the requested base")
+    with tempfile.TemporaryDirectory(prefix="atlas-redteam-pr-diff-") as tmp:
+        checked(["git", "init", "-q", "--bare", tmp])
+        checked(["git", "remote", "add", "origin", "https://github.com/" + REPO_SLUG + ".git"], tmp)
+        checked(["git", "config", "remote.origin.promisor", "true"], tmp)
+        checked(["git", "config", "remote.origin.partialclonefilter", "blob:none"], tmp)
+        checked(["git", "fetch", "-q", "--no-tags", "--depth=1", "--filter=blob:none", "origin",
+                 *sorted({merge_base, head})], tmp)
+        paths = checked(["git", "diff", "--no-ext-diff", "--no-renames", "--name-only", "-z",
+                         merge_base, head, "--", *SOURCE_ROOTS], tmp)
+    return set(paths.split("\0")) - {""}
+
+
 def open_pr_files():
     """Enumerate open PRs and all of their files, or refuse to rank any candidates."""
     file_fields = "totalCount pageInfo { hasNextPage endCursor } nodes { path }"
@@ -356,7 +384,10 @@ def open_pr_files():
             args = ["gh", "api", "graphql", "-f", "query=" + query, *variables]
             if cursor is not None:
                 args += ["-f", "endCursor=" + cursor]
-            result = json.loads(run(args).stdout)
+            r = run(args, check=False)
+            if r.returncode:
+                raise ValueError(r.stderr.strip() or "GitHub query failed")
+            result = json.loads(r.stdout)
             if result.get("errors"):
                 raise ValueError("GraphQL returned errors")
             page = connection(result["data"]["repository"])
@@ -375,26 +406,54 @@ def open_pr_files():
                 raise ValueError("pagination cursor is missing or repeated")
             cursors.add(cursor)
 
+    def files_for_pr(pr):
+        number = pr["number"]
+        expected = (pr["baseRefOid"], pr["headRefOid"])
+
+        def same_revision(current):
+            if (current["baseRefOid"], current["headRefOid"]) != expected:
+                raise ValueError("base or head changed during file enumeration")
+
+        def file_page(repo):
+            current = repo["pullRequest"]
+            same_revision(current)
+            return current["files"]
+
+        try:
+            files = pr["files"]
+            if files is None:
+                paths = pr_files_from_git(pr)
+                response = run(["gh", "api", "repos/%s/pulls/%d" % (REPO_SLUG, number)], check=False)
+                if response.returncode:
+                    raise ValueError(response.stderr.strip() or "could not recheck PR revision")
+                current = json.loads(response.stdout)
+                same_revision({"baseRefOid": current["base"]["sha"], "headRefOid": current["head"]["sha"]})
+                if current["state"] != "open":
+                    raise ValueError("PR state changed during comparison")
+                return paths
+            if files["pageInfo"]["hasNextPage"]:
+                nodes = pages(", $number: Int!", "pullRequest(number: $number) { baseRefOid headRefOid "
+                              "files(first: 100, after: $endCursor) { ", file_fields + " }",
+                              ["-F", "number=%d" % number], file_page)
+            else:
+                nodes = files["nodes"]
+            paths = {node["path"] for node in nodes}
+            if len(paths) != files["totalCount"]:
+                raise ValueError("incomplete changed-file list")
+            return paths
+        except (KeyError, TypeError, ValueError, OSError) as e:
+            raise ValueError("PR #%d: %s" % (number, e)) from e
+
     try:
         prs = pages("", "pullRequests(first: 100, states: OPEN, after: $endCursor, "
                     "orderBy: {field: CREATED_AT, direction: ASC}) { ",
-                    "totalCount pageInfo { hasNextPage endCursor } nodes { number "
+                    "totalCount pageInfo { hasNextPage endCursor } nodes { number baseRefOid headRefOid "
                     "files(first: 20) { " + file_fields + " } }", [], lambda repo: repo["pullRequests"])
         if len({p["number"] for p in prs}) != len(prs):
             raise ValueError("duplicate PRs in enumeration")
         busy = set()
         for pr in prs:
-            files = pr["files"]
-            if files["pageInfo"]["hasNextPage"]:
-                nodes = pages(", $number: Int!", "pullRequest(number: $number) { files(first: 100, "
-                              "after: $endCursor) { ", file_fields + " }", ["-F", "number=%d" % pr["number"]],
-                              lambda repo: repo["pullRequest"]["files"])
-            else:
-                nodes = files["nodes"]
-            paths = {node["path"] for node in nodes}
-            if len(paths) != files["totalCount"]:
-                raise ValueError("incomplete file list for PR #%d" % pr["number"])
-            busy.update(paths)
+            busy.update(files_for_pr(pr))
         return busy
     except (KeyError, TypeError, ValueError) as e:
         die("open PR file coverage is incomplete; stop the round: %s" % e)
