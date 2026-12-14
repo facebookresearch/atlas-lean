@@ -1,6 +1,6 @@
 # Spectral type decomposition of coordinate multiplication
 
-Let $\nu$ be a finite positive Borel measure on $\mathbb R$. Write $\nu_{\mathrm{ac}},\nu_{\mathrm{sc}},\nu_{\mathrm{pp}}$ for its absolutely continuous, singular continuous and pure point parts relative to Lebesgue measure. On $L^2(\nu)=L^2(\mathbb R,\nu;\mathbb C)$ let $A$ be multiplication by $t$ on the domain $\{u\in L^2(\nu):tu\in L^2(\nu)\}$. Choose disjoint Borel sets $S_j$ carrying the respective measures $\nu_j$, for $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$. Multiplication by $\mathbf 1_{S_j}$ gives the projections of the orthogonal decomposition
+Let $\nu$ be a finite positive Borel measure on $\mathbb R$. Write $\nu_{\mathrm{ac}},\nu_{\mathrm{sc}},\nu_{\mathrm{pp}}$ for its absolutely continuous, singular continuous and pure point parts relative to Lebesgue measure. On $L^2(\nu)=L^2(\mathbb R,\nu;\mathbb C)$ let $A$ be multiplication by $t$ on the domain $\{u\in L^2(\nu):tu\in L^2(\nu)\}$. This operator $A$ is self-adjoint. Choose disjoint Borel sets $S_j$ carrying the respective measures $\nu_j$, for $j\in\{\mathrm{ac},\mathrm{sc},\mathrm{pp}\}$. Multiplication by $\mathbf 1_{S_j}$ gives the projections of the orthogonal decomposition
 
 $$
 L^2(\nu)=L^2(\nu_{\mathrm{ac}})\oplus L^2(\nu_{\mathrm{sc}})\oplus L^2(\nu_{\mathrm{pp}}).
@@ -29,8 +29,8 @@ Here a summand is identified with functions on its carrier, extended by zero. In
 
 ## Expansion
 
-Attach the splitting of the singular part into its point masses and its continuous remainder, with disjoint Borel carriers, from §3.2, (3.75), p. 115.
+Attach self-adjointness of multiplication by a real measurable function on its maximal domain (Teschl, §2.2, (2.22)–(2.27), pp. 68–69). Attach the splitting of the singular part into its point masses and its continuous remainder, with disjoint Borel carriers, from §3.2, (3.75), p. 115.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §3.2, p. 111, (3.64), p. 113 and (3.74)–(3.77), pp. 114–115; §2.5, (2.97), p. 89 (direct-sum domain).
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §3.2, p. 111, (3.64), p. 113 and (3.74)–(3.77), pp. 114–115; §2.5, (2.97), p. 89 (direct-sum domain). Self-adjointness on the maximal domain is the multiplication-operator example in §2.2, (2.22)–(2.27), pp. 68–69.

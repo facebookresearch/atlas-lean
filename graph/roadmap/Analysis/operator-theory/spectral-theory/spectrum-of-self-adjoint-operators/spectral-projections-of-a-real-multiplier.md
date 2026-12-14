@@ -1,6 +1,6 @@
 # Spectral projections of a real Borel multiplier
 
-Let $\nu$ be a finite positive Borel measure on $\mathbb R$. On $L^2(\mathbb R,\nu;\mathbb C)$ let $A$ be multiplication by the coordinate $t$, with domain consisting of the functions $u$ for which $t\mapsto t u(t)$ is square integrable. Let $h:\mathbb R\to\mathbb R$ be Borel measurable. For each Borel set $B\subseteq\mathbb R$, the spectral projection of $h(A)$ for $B$ acts by
+Let $\nu$ be a finite positive Borel measure on $\mathbb R$. On $L^2(\mathbb R,\nu;\mathbb C)$ let $A$ be multiplication by the coordinate $t$, with domain consisting of the functions $u$ for which $t\mapsto t u(t)$ is square integrable. This operator $A$ is self-adjoint. Let $h:\mathbb R\to\mathbb R$ be Borel measurable. For each Borel set $B\subseteq\mathbb R$, the spectral projection of $h(A)$ for $B$ acts by
 
 $$
 \bigl(P_{h(A)}(B)u\bigr)(t)=\mathbf 1_{h^{-1}(B)}(t)\,u(t)
@@ -27,8 +27,8 @@ $$
 
 ## Expansion
 
-Attach the integration formula for the image measure in §3.2, (3.68), p. 113.
+Attach self-adjointness of multiplication by a real measurable function on its maximal domain (Teschl, §2.2, (2.22)–(2.27), pp. 68–69). Attach the integration formula for the image measure in §3.2, (3.68), p. 113.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §3.2, p. 111 (finite Borel measure), and p. 113, (3.64) and (3.67)–(3.69).
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, §3.2, p. 111 (finite Borel measure), and p. 113, (3.64) and (3.67)–(3.69). Self-adjointness on the maximal domain is the multiplication-operator example in §2.2, (2.22)–(2.27), pp. 68–69.
