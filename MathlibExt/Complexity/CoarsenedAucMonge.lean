@@ -28,7 +28,9 @@ Only nonempty last segments are considered.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, fixes a positive finite reference law. The exact
-four-interval ranking-loss difference and strict ordering of optimal cuts is proved here. -/
+four-interval ranking-loss difference and the monotone ordering of optimal last cuts (each optimal
+last cut for a smaller right endpoint is at most each one for a larger right endpoint) are proved
+here. -/
 theorem coarsened_auc_monge (p q : ℕ → ℝ) (pq : ∀ i, 0 < q i)
     (order : StrictMono fun i => p i / q i) :
     let loss := fun i j => p j*q i-(p i*q j+p j*q i)/2
