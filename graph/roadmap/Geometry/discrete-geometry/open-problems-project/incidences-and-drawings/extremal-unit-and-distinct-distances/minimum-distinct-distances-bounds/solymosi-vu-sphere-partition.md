@@ -28,12 +28,7 @@ each. Section 3 invokes the sphere cutting result discussed by Matoušek;
 separate that cutting from the refinement to balance the point counts,
 which Solymosi–Vu give for hyperplanes in the proof of Lemma 3.3.
 
-Derived here, not stated by the cited sources: the page keeps $d\ge 2$
-to cover positive-dimensional spheres. The printed point bound $C_dn/r$
-cannot hold uniformly for $r>C_dn$: some cell contains a point of $A$,
-but the bound would be less than one. Restricting to $r\le n$ avoids this
-obstruction and suffices for §4. The choice there satisfies
-$2nr\le n^2/6$ (p. 122), so $r\le n/12$.
+Section 4 chooses $r$ with $2nr\le n^2/6$ (p. 122).
 
 ## Sources
 

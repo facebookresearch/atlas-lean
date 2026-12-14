@@ -25,13 +25,6 @@ within-row sums, from Theorem 13 and Corollary 14, which turn a sum bound
 into a pinned distance bound. The geometric step adapts the proof of
 Solymosi–Tóth; Tardos gives the changes in the proof sketch of Theorem 13.
 
-Derived here, not stated by the cited sources: since $4e/(5e-1)>0.8635$,
-choose a fixed positive $\varepsilon<4e/(5e-1)-0.8635$ to get the pinned
-exponent needed in the three-dimensional application. The paper of
-Solymosi–Vu uses $0.8635$ for the all-pairs count. The pinned estimate
-also implies that input, since every distance from the pin occurs among
-all pairs.
-
 ## Remarks
 
 The [Guth–Katz bound](planar-distinct-distances-lower-bound.md) concerns all

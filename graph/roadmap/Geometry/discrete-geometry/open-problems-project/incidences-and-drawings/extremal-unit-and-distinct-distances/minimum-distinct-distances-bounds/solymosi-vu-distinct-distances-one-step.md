@@ -36,12 +36,6 @@ weighted AM–GM on $n/m^{(d-1)/d}$ and $m^\alpha$. With weight
 $\theta=d\alpha/(d\alpha+d-1)$ on the first term, the geometric mean is
 $n^\theta$, because $-\theta(d-1)/d+(1-\theta)\alpha=0$.
 
-Derived here, not stated by the cited sources: the asymptotic input can
-be applied uniformly at the possibly small slice size $m$. For $n\ge 2$
-some hyperplane contains two distinct points, so $m\ge 2$. For
-$2\le m<n_0$ both distance minima are at least one; replacing $c_0$ by
-$\min\{c_0,n_0^{-\alpha}\}$ handles those cases.
-
 ## Sources
 
 - J. Solymosi and V. H. Vu, [*Near optimal bounds for the Erdős distinct distances problem in high dimensions*](https://doi.org/10.1007/s00493-008-2099-1), *Combinatorica* 28 (2008), 113–125, §2, pp. 115–116, and §2.1, Corollary 2.3 and its proof, p. 116.

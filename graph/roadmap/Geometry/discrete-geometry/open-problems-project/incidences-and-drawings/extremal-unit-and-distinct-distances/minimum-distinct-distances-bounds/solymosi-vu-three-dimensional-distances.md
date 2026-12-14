@@ -23,10 +23,6 @@ The transfer uses an actual lower-dimensional slice and a separate estimate
 for the original set. It is not an application of a plane bound to a
 projection of the three-dimensional set.
 
-Derived here, not stated by the cited sources: as an exact check of the
-rounding in that paragraph, the transfer exponent is
-$6/(6+4/0.8635)=5181/9181>0.5643$.
-
 ## Remarks
 
 Counting zero as in [TOPP 39](minimum-number-of-distinct-distances.md) only
