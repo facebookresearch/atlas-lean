@@ -14,7 +14,7 @@ Introduce the size-biased measure with a distinguished spine whose increments fo
 
 ## Depends on
 
-- [The Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-theorem.md)
+- [The Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-l-log-l-criterion.md)
 
 ## Proof depends on
 

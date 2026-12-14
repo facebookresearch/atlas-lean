@@ -40,7 +40,7 @@ including on $S$.
 
 - [Galton–Watson extinction criterion](../galton-watson-process/extinction-prob-eq-one-iff.md)
 - [Normalized Galton–Watson martingale](../galton-watson-process/galton-watson-martingale/normalized-galton-watson-martingale.md)
-- [The Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-theorem.md)
+- [The Kesten–Stigum theorem](../galton-watson-process/kesten-stigum-l-log-l-criterion.md)
 - [Expected value of a random variable](../../foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [An order-preserving bijection including the endpoints](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/extended-logarithm-as-an-order-isomorphism/an-order-preserving-bijection-including-the-endp.md)
 - [Power series of the exponential function](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
