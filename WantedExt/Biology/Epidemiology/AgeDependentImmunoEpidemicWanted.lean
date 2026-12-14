@@ -116,9 +116,7 @@ noncomputable def characteristicFunction (W α γ δ S0 : ℝ → ℝ) (z : ℂ)
 
 /-- The right-hand side of the **final-size equation**
 `A = ∫₀^∞ W(y) [S₀(y)(1 - e^{-Aα(y)}) + I₀(y)] / (γ(y)+δ(y)) dy`, as a function of the
-candidate cumulative force of infection `A`. The `I₀` term generalizes the source's own
-equation, which sets `I₀ ≡ 0` (see the module docstring); integrating the model's `S` and `I`
-equations from `t = 0` instead of dropping `I(x,0)` gives this equation by the same method.
+candidate cumulative force of infection `A`.
 
 Source: S. Ghosh, V. Volpert, M. Banerjee, Journal of Mathematical Biology (2023), Section 4,
 "Final size of the epidemic", Eqs. (4.11)-(4.13) (there with `I₀ ≡ 0`),
@@ -137,7 +135,7 @@ Source: S. Ghosh, V. Volpert, M. Banerjee, Journal of Mathematical Biology (2023
 "Basic reproduction number", Theorem 3 and its proof,
 https://doi.org/10.1007/s00285-022-01855-8. The source states Theorem 3 as local asymptotic
 stability, resp. instability, of the disease-free equilibrium; this is the
-characteristic-equation form its proof establishes (see the module docstring). -/
+characteristic-equation form its proof establishes. -/
 theorem_wanted reproduction_number_threshold (α γ δ W S0 : ℝ → ℝ)
     (hα : ∀ x, 0 < α x) (hW : ∀ y, 0 ≤ W y) (hγδ : ∀ x, 0 < γ x + δ x)
     (hγδm : Measurable fun y => γ y + δ y) (hS0 : ∀ x, 0 ≤ S0 x)
@@ -148,8 +146,8 @@ theorem_wanted reproduction_number_threshold (α γ δ W S0 : ℝ → ℝ)
         ∃ z : ℝ, 0 < z ∧ characteristicFunction W α γ δ S0 (z : ℂ) = 1)
 
 /-- **Final size of the age-dependent immuno-epidemic SIR model** (Ghosh, Volpert and
-Banerjee 2023, Section 4, final-size relation, generalized to `I₀ ≢ 0`; see the module
-docstring). Let `α(x) > 0`, `W(y) ≥ 0`, `γ+δ` bounded below by some `c > 0`, initial densities
+Banerjee 2023, Section 4, final-size relation, generalized to `I₀ ≢ 0`). Let `α(x) > 0`,
+`W(y) ≥ 0`, `γ+δ` bounded below by some `c > 0`, initial densities
 `S₀(x), I₀(x) ≥ 0` with `∫₀^∞ W(y) I₀(y) dy > 0` (the epidemic is seeded) and the integral
 defining `finalSizeIntegral` finite, and let `(S, I)` solve the model with `S(·,0) = S₀`,
 `I(·,0) = I₀` and, for every age `x`, `S(x,·) → S_f(x)` as `t → ∞` (the source likewise assumes
