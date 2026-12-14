@@ -13,6 +13,21 @@ Then at least one of the following alternatives holds:
 
 Here $O_M(1)$ denotes a bound depending only on $M$.
 
+For a variety $X$ of complexity at most $M$, a property $P(x)$ holds for **$M$-generic points** of $X$ if there is a subvariety $U \subseteq X$ of complexity $M$ with $\dim U < \dim X$ such that $P(x)$ holds for every $x \in X \setminus U$. Such a set $X \setminus U$ is called **$M$-Zariski open**. This convention allows lower-dimensional components of a reducible variety to be excluded. The terms **$O_M(1)$-generic** and **$O_M(1)$-Zariski open** mean $M'$-generic and $M'$-Zariski open, respectively, for some $M' \ge 1$ bounded solely in terms of $M$.
+
+Let $B \ge 1$, let $X,Y$ be varieties of complexity at most $B$, and let $\phi:X \to Y$ be a regular map of complexity at most $B$. An **essential range** of $\phi$ is a subvariety $R \subseteq Y$ with $\dim R \le \dim X$ for which there is an $O_B(1)$-Zariski open subset $X' \subseteq X$ satisfying both conditions:
+
+1. **Generic mapping:** $\phi(X') \subseteq R$.
+2. **Generic fibres:** for every $r \in R$, the set $\{x \in X':\phi(x)=r\}$ is constructible, has complexity $O_B(1)$, and has dimension at most $\dim X-\dim R$.
+
+Here $O_B(1)$ denotes a bound depending only on $B$. An **essential product** of $V$ and $W$ is an essential range of the regular multiplication map
+
+$$
+V \times W \longrightarrow \mathbf{G}, \qquad (v,w) \longmapsto vw.
+$$
+
+For the essential product $(V^a \cdot W)^{\mathrm{ess}}$ in alternative 2, the domain of this map is $V^a \times W$.
+
 ## Depends on
 
 - [Has Algebraic Group Complexity](has-algebraic-group-complexity.md)
@@ -24,11 +39,13 @@ Here $O_M(1)$ denotes a bound depending only on $M$.
 
 - Breuillard–Green–Tao (2011, Section 3), the definitions of $O_M(1)$-generic points and essential products.
 - Breuillard–Green–Tao (2011), the ultrafilter-appendix proof cited for Lemma 3.12.
+- Breuillard–Green–Tao (2011, Section 3), the dimension lemma and its appendix proof establishing the existence of essential ranges.
 
 ## Expansion
 
-Provide Section 3's defining passages for $O_M(1)$-generic points and essential products, and the ultrafilter-appendix proof of Lemma 3.12.
+Provide the dimension lemma and its appendix proof establishing the existence of essential ranges, and the ultrafilter-appendix proof of Lemma 3.12.
 
 ## Sources
 
 - E. Breuillard, B. Green, and T. Tao, *Approximate subgroups of linear groups*, Geom. Funct. Anal. 21(4) (2011), 774–819, Lemma 3.12, [DOI: 10.1007/s00039-011-0122-y](https://doi.org/10.1007/s00039-011-0122-y).
+- E. Breuillard, B. Green, and T. Tao, *Approximate subgroups of linear groups*, Geom. Funct. Anal. 21 (2011), no. 4, 774–819, Section 3, Definition “Generic points,” the dimension lemma, and essential products, [DOI: 10.1007/s00039-011-0122-y](https://doi.org/10.1007/s00039-011-0122-y).

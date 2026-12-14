@@ -53,6 +53,8 @@ Here $A^4$ is the four-fold [product set](../product-growth-in-special-linear-gr
 
 ## Expansion
 
+The cardinalities in the statement require $A$ to be finite.
+
 Complete the proof dependencies named above. In particular, provide the statement and proof of the composition lemma, the essential-product definitions and fibre-dimension bounds, and the slicing lemma's appendix proof.
 
 Resolve the notation and counting discrepancies in Section 4's proof of Lemma 4.2: the displayed Case 1 counting chain reverses the case's inequality for the exceptional subvariety; the primed dimensions are not introduced in the lemma; the displayed definition of $F_w$ leaves $v^+$ unbound; and the Case 2b counting chain drops a factor of two. Also resolve the product-set inclusions used in the proof under the stated symmetry hypothesis, and the empty-set and zero-dimensional conventions.
