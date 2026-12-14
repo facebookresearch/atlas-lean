@@ -33,4 +33,3 @@
 - [The multi-query UHF adversary of Theorem 7.7](collision-finder.md)
 - [The collision finder is a `Q`-query UHF adversary](length-collision-finder-le.md)
 - [PRF(UHF) composition, multi-query form](prf-advantage-prf-uhf-le-batch.md)
-- [PRF(UHF) composition](prf-advantage-prf-uhf-le.md)
