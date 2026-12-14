@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Algebra.Homology.SpectralSequence.MapFunctorHom
+public import MathlibExt.CategoryTheory.Abelian.LeftDerived.Square
 
 /-!
 # Identity and composition of spectral-sequence target transport
@@ -53,21 +54,6 @@ attribute [local instance] CategoryTheory.Functor.preservesHomology_comp
 
 namespace CategoryTheory.ShortComplex
 
-/-- Identical cycle objects, homology objects, inclusions and projections
-determine the data by uniqueness of the two universal properties. -/
-private theorem leftHomologyData_eq_of_fields {S : ShortComplex C}
-    (h₁ h₂ : S.LeftHomologyData) (hK : h₁.K = h₂.K) (hH : h₁.H = h₂.H)
-    (hi : HEq h₁.i h₂.i) (hπ : HEq h₁.π h₂.π) : h₁ = h₂ := by
-  rcases h₁ with ⟨K₁, H₁, i₁, π₁, wi₁, hi₁, wπ₁, hπ₁⟩
-  rcases h₂ with ⟨K₂, H₂, i₂, π₂, wi₂, hi₂, wπ₂, hπ₂⟩
-  cases hK
-  cases hH
-  cases hi
-  cases hπ
-  cases Subsingleton.elim hi₁ hi₂
-  cases Subsingleton.elim hπ₁ hπ₂
-  rfl
-
 /-- The homology comparison for the identity functor acts identically on
 the homology object, as determined by the cycle-class projection. -/
 theorem mapHomologyIso_id_hom (S : ShortComplex C) :
@@ -80,36 +66,9 @@ theorem mapHomologyIso_id_hom (S : ShortComplex C) :
   simpa only [hc, Functor.id_map, Category.id_comp, Category.comp_id] using
     S.homologyπ_comp_mapHomologyIso_hom (𝟭 C)
 
-/-- The two canonical homology comparisons for successive target functors
-compose to the canonical comparison for their composite. -/
-theorem mapHomologyIso_comp_hom (S : ShortComplex C) (T : C ⥤ D) (U : D ⥤ E)
-    [T.PreservesZeroMorphisms] [T.PreservesHomology]
-    [U.PreservesZeroMorphisms] [U.PreservesHomology] :
-    ((S.map T).mapHomologyIso U).hom ≫ U.map (S.mapHomologyIso T).hom =
-      (S.mapHomologyIso (T ⋙ U)).hom := by
-  have hm : (S.homologyData.left.map T).map U =
-      S.homologyData.left.map (T ⋙ U) :=
-    leftHomologyData_eq_of_fields _ _ rfl rfl HEq.rfl HEq.rfl
-  rw [(S.homologyData.left.map T).mapHomologyIso_eq U]
-  change (((S.homologyData.left.map T).map U).homologyIso.hom ≫
-      U.map (S.homologyData.left.map T).homologyIso.inv) ≫
-        U.map (S.homologyData.left.map T).homologyIso.hom =
-      (S.homologyData.left.map (T ⋙ U)).homologyIso.hom
-  calc
-    _ = ((S.homologyData.left.map T).map U).homologyIso.hom := by
-      rw [Category.assoc, ← U.map_comp, Iso.inv_hom_id, U.map_id, Category.comp_id]
-    _ = (S.homologyData.left.map (T ⋙ U)).homologyIso.hom := by rw [hm]
-
 end CategoryTheory.ShortComplex
 
 namespace HomologicalComplex
-
-/-- In every degree, the identity homology comparison is the identity on
-the complex homology. -/
-theorem mapHomologyFunctorIso_id_hom {a : ComplexShape K}
-    (X : HomologicalComplex C a) (i : K) :
-    (mapHomologyFunctorIso i (𝟭 C)).hom.app X = 𝟙 (X.homology i) :=
-  CategoryTheory.ShortComplex.mapHomologyIso_id_hom (X.sc i)
 
 /-- The degreewise canonical homology comparison commutes with composition
 of zero- and homology-preserving target functors. -/
@@ -121,7 +80,7 @@ theorem mapHomologyFunctorIso_comp_hom {a : ComplexShape K}
     (mapHomologyFunctorIso i U).hom.app ((T.mapHomologicalComplex a).obj X) ≫
         U.map ((mapHomologyFunctorIso i T).hom.app X) =
       (mapHomologyFunctorIso i (T ⋙ U)).hom.app X :=
-  CategoryTheory.ShortComplex.mapHomologyIso_comp_hom (X.sc i) T U
+  (CategoryTheory.ShortComplex.mapHomologyIso_comp_hom (X.sc i) T U).symm
 
 end HomologicalComplex
 
