@@ -28,10 +28,10 @@ namespace WantedExt.Analysis.HurwitzZerosDiscWanted
 open Filter
 
 /-- **Hurwitz's theorem on zeros in a disc.** Let $U \subseteq \mathbb{C}$ be open and let
-$f_n : U \to \mathbb{C}$ be holomorphic functions converging to $f$ uniformly on every compact
+$F_n : U \to \mathbb{C}$ be holomorphic functions converging to $f$ uniformly on every compact
 subset of $U$. Fix $a \in \mathbb{C}$ and $r > 0$ with $\{z : |z - a| \le r\} \subseteq U$.
 If $f$ is nonzero everywhere on $|z - a| = r$, then there is $N \ge 1$ such that for each
-$n \ge N$, the zero counts of $f_n$ and $f$ in $|z - a| < r$ agree, counting each zero with
+$n \ge N$, the zero counts of $F_n$ and $f$ in $|z - a| < r$ agree, counting each zero with
 its multiplicity. The counts are the finsums of the divisors on the open disc, which for
 holomorphic functions count zeros with multiplicity.
 

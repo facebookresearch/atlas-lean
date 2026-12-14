@@ -1,6 +1,6 @@
 # Hurwitz’s theorem on zeros in a disc
 
-Let $U\subseteq\mathbb C$ be open. Suppose that the holomorphic functions $f_n:U\to\mathbb C$ converge to $f$ uniformly on every compact subset of $U$. Fix $a\in\mathbb C$ and $r>0$ with $\{z:|z-a|\le r\}\subseteq U$. If $f$ is nonzero everywhere on $|z-a|=r$, then there is an $N\ge 1$ such that, for each $n\ge N$, the zero counts of $f_n$ and $f$ in $|z-a|<r$ agree, counting each zero with its multiplicity.
+Let $U\subseteq\mathbb C$ be open. Suppose that the holomorphic functions $F_n:U\to\mathbb C$ converge to $f$ uniformly on every compact subset of $U$. Fix $a\in\mathbb C$ and $r>0$ with $\{z:|z-a|\le r\}\subseteq U$. If $f$ is nonzero everywhere on $|z-a|=r$, then there is an $N\ge 1$ such that, for each $n\ge N$, the zero counts of $F_n$ and $f$ in $|z-a|<r$ agree, counting each zero with its multiplicity.
 
 ## Sources
 
