@@ -1,12 +1,16 @@
 # Grothendieck's vanishing theorem for sheaf cohomology
 
-Let $X$ be a Noetherian topological space and let $d$ be an integer.
+Let $X$ be a Noetherian [topological space](../../../../Topology/topological-spaces/topological-space.md) and let $d$ be an integer.
 If $\dim(X) \leq d$, then for every abelian sheaf $\mathcal{F}$ on $X$ and every
 nonnegative integer $p > d$,
 
 $$
 H^p(X, \mathcal{F}) = 0.
 $$
+
+## Depends on
+
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 
 ## Expansion
 
