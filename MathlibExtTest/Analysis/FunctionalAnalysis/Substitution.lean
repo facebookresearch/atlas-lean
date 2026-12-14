@@ -49,8 +49,8 @@ example (hp : p ≠ ∞) (ha : IsAtomless μ) : Differentiable ℝ Real.sin ∧
   have z := eq 0; have π := eq Real.pi; have half := eq (Real.pi/2)
   rw [Real.sin_pi] at π; rw [Real.sin_pi_div_two] at half; simp at z; nlinarith
 
--- Each indicator direction sees the ordinary sine derivative at zero, even though the
--- full Fréchet derivative of this same substitution fails there on an atomless space.
+-- Each indicator direction sees the ordinary sine derivative at zero. For finite $p$ on a
+-- nonzero atomless measure space, the preceding example rules out a full Fréchet derivative.
 example {s : Set α} (hs : MeasurableSet s) :
     let e : Lp ℝ p μ := indicatorConstLp p hs (measure_ne_top μ s) 1
     HasDerivAt (fun t : ℝ ↦ Real.lipschitzWith_sin.compLp Real.sin_zero (t • e)) e 0 := by

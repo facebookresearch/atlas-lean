@@ -18,9 +18,9 @@ import Mathlib.Tactic.Module
 /-!
 # Local rigidity of scalar substitution on finite-exponent Lp spaces
 
-On a nonzero finite atomless measure space, changing an input on a small set lets us probe
-any prescribed scalar value in every norm neighborhood. For pointwise substitution on real
-$L^p$, the Lipschitz bounds on any one open ball are exactly the global scalar bounds.
+For $1\le p<\infty$ on a nonzero finite atomless measure space, changing an input on a small set
+lets us probe any scalar value in every norm neighborhood. For substitution on real $L^p$, the
+Lipschitz bounds on any ball of positive radius are exactly the global scalar bounds.
 Fréchet differentiability at even one input forces the scalar function to be affine.
 No smoothness of the scalar function is assumed; the substitution is assumed to act on $L^p$.
 -/
@@ -150,7 +150,7 @@ theorem ball_lipschitz_iff (hp : p ≠ ∞) (ha : IsAtomless μ) (F : Lp ℝ p �
 On a nonzero finite atomless measure space take real $L^p$ with $1\le p<\infty$. Suppose $F$
 sends every input $v$ to $f\circ v$ almost everywhere. It is Fréchet differentiable at a given
 input exactly when $f(t)=a t+b$ on the entire real line for some real $a,b$. No scalar
-regularity is assumed. In the affine case $F$ has derivative $a$ times the identity everywhere.
+regularity is assumed.
 
 Source: proved here. -/
 theorem differentiableAt_iff_affine (hp : p ≠ ∞) (ha : IsAtomless μ)
