@@ -1,8 +1,6 @@
 # Shear lines in polygon tilings
 
-Let $\mathcal S$ be a finite shapeset of polygons. A tiling has a *shear line* when a line splits it into two independently
-tiled half-planes that can be translated continuously relative to each other along that line while remaining a tiling.
-Every shear line is parallel to a side of a shape in $\mathcal S$, because it is made from tile sides.
+Let $\mathcal S$ be a finite shapeset of polygons. A tiling has a *shear line* when a line meets no tile interior and translating all tiles on either side by any vector parallel to the line gives another $\mathcal S$-tiling. Every shear line is parallel to a side of a shape in $\mathcal S$, because it is made from tile sides.
 
 ## Depends on
 

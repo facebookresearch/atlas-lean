@@ -18,6 +18,12 @@ the purely geometric subshift has finite local complexity.
 
 - [Polygon tilings have finite local complexity exactly when they have no shear line](polygon-tilings-have-flc-iff-no-shear-line.md)
 
+## Expansion
+
+This page becomes ready once:
+
+- A page states the effective compactness argument used in Lemma 23, including why failure of a rational-polygon shapeset to tile a half-plane has a finite decidable witness (proof prerequisite; not yet stated).
+
 ## Sources
 
 - B. Hellouin de Menibus, V. H. Lutfalla and P. Vanier, "Decision problems on geometric tilings", *Theoretical Computer Science* 1067, article 115756, 2026, doi:10.1016/j.tcs.2026.115756; read in arXiv:2409.11739v2: Lemma 23 and its proof, with the numbering of that version.

@@ -9,6 +9,8 @@ $$
 The *classical domino problem* asks, given $(A,F)$, whether $X_F$ is nonempty. Its *nearest-neighbor restriction* allows
 only forbidden patterns supported on two horizontally or vertically adjacent cells.
 
+For $G=\mathbb{Z}^2$, the [domino problem of a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/domino-problem-of-a-group.md) takes the empty subshifts as its yes-instances, so $\mathrm{DP}(\mathbb{Z}^2)$ is the complement of the classical problem as defined here. The nearest-neighbor restriction is equivalently the existence problem for [valid Wang tilings](../wang-tiles-and-valid-tilings.md).
+
 ## Depends on
 
 - [Subshifts of finite type, sofic and effective subshifts](../aperiodic-domino-problem/subshifts-and-the-aperiodic-domino-problem.md)

@@ -1,14 +1,11 @@
 # The domino problem on every FLC tiling set is $\Pi^0_1$-hard
 
 Fix a finite shapeset $\mathcal S$ and a nonempty set $X$ of $\mathcal S$-tilings with finite local complexity. The shapeset
-and $X$ are fixed. An input to the domino problem on $X$ consists only of a finite alphabet, a finite symbolic-geometric
-tileset over $\mathcal S$, and finitely many forbidden patterns.
+and $X$ are fixed. Inputs use the [fixed bounded-pattern numbering](geometric-tilings-and-the-domino-problem-on-a-se.md) for $X$: an underlying geometric pattern is named by its number, and the input adds only a finite alphabet and finite labels. Thus an input to the domino problem on $X$ is finite data consisting of a symbolic-geometric tileset over $\mathcal S$ and finitely many forbidden labeled patterns.
 
 **Theorem.** The domino problem on $X$ is $\Pi^0_1$-hard under computable many-one reductions, and therefore undecidable.
 
-This includes the classical domino problem, when $X$ is the edge-to-edge tiling by a unit square, and the corresponding
-earlier theorem for subshifts of rhombus tilings. The conclusion is hardness, not membership in $\Pi^0_1$: the tilings in
-an arbitrary fixed set $X$ can be arbitrarily complex.
+This includes the classical domino problem when $X$ is the set of edge-to-edge tilings by a unit square, and [the corresponding earlier theorem for subshifts of rhombus tilings](domino-problem-on-every-rhombus-subshift.md). The conclusion is hardness, not membership in $\Pi^0_1$: the tilings in an arbitrary fixed set $X$ can be arbitrarily complex.
 
 ## Depends on
 
@@ -20,6 +17,7 @@ an arbitrary fixed set $X$ can be arbitrarily complex.
 
 - [The classical domino problem is $\Pi^0_1$-complete](classical-domino-problem-is-pi-one-complete.md)
 - [The nearest-neighbor domino problem reduces to the domino problem on an FLC tiling set](nearest-neighbor-domino-problem-reduces-to-flc-domino.md)
+- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

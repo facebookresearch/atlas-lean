@@ -4,6 +4,8 @@
 shapeset has finite local complexity is $\Sigma^0_1$-complete under computable many-one reductions, and therefore
 undecidable.
 
+The source states Theorem 22 for polygonal shapesets without fixing a coordinate encoding. The rational-coordinate form therefore depends on the missing rational realization recorded on [the hardness page](flc-problem-is-sigma-one-hard.md).
+
 ## Depends on
 
 - [The finite-local-complexity decision problem for polygon tilings](finite-local-complexity-decision-problem.md)
@@ -14,6 +16,7 @@ undecidable.
 
 - [The finite-local-complexity problem is in $\Sigma^0_1$](flc-problem-is-in-sigma-one.md)
 - [The finite-local-complexity problem is $\Sigma^0_1$-hard](flc-problem-is-sigma-one-hard.md)
+- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

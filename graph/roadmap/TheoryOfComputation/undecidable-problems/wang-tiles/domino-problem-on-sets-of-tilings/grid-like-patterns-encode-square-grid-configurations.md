@@ -1,21 +1,20 @@
-# Grid-like patterns encode square-grid configurations in geometric tilings
+# Grid-like and coherent patterns and their induced square-grid patterns
 
-Fix a finite shapeset $\mathcal S$ and a finite list $L$ of allowed two-shape patterns. Rescale so that each shape
-strictly contains a unit square and no two horizontal or vertical boundary segments of one shape are at integer distance,
-then put a square grid of mesh $1/4$ on each shape. A *placeholder* chooses one residue class modulo $4$ for rows and one
-for columns; cells in both chosen classes are *coding cells*.
+Fix a finite shapeset $\mathcal S$ and a finite list $L$ of translation classes of allowed adjacent two-shape patterns. A geometric pattern is *locally allowed by $L$* when every adjacent pair in it belongs to $L$. Rescale so that each shape strictly contains a unit square and no two horizontal or vertical boundary segments of one shape are at integer distance, then choose an origin on each shape and draw the square grid of mesh $1/4$.
 
-For $r>0$, an *$r$-pattern* is a simply connected geometric $\mathcal S$-pattern locally allowed by $L$ for which some
-center $x$ has the square ball $B(x,r)$ inside the support, and which is minimal for that center: removing a tile breaks
-simple connectedness or the containment of $B(x,r)$. A labeled $r$-pattern is one whose projection is an $r$-pattern.
+For $i,j\in\{0,1,2,3\}$, the $(i,j)$-*placeholder* for a shape chooses $i$ as its row-index residue and $j$ as its column-index residue modulo $4$. A grid cell is a *row cell* or *column cell* when its corresponding index lies in the chosen residue class, a *linking cell* when either condition holds, and a *coding cell* when both hold. For a finite alphabet $A$, a labeled placeholder tile assigns an element of $A$ to each of its coding cells.
 
-A placeholder or labeled pattern is *grid-like* when there is a translated unit grid $g_{x_0,y_0}$ such that no segment
-of that grid lies in a tile boundary or placeholder-cell boundary, the grid contains no point shared by at least three
-tiles, and each horizontal or vertical grid line crosses only cells marked as row or column cells, respectively. A
-grid-like colored pattern is *coherent* when any two coding cells at distance at most $1/4$ have the same color.
+For $r>0$, an *$r$-pattern* is a simply connected geometric $\mathcal S$-pattern locally allowed by $L$ for which some center $x$ has the square ball $B(x,r)$ inside the support, and which is minimal for that center: removing a tile breaks simple connectedness or the containment of $B(x,r)$. A labeled $r$-pattern is one whose projection is an $r$-pattern.
 
-Given a coherent grid-like pattern and a chosen valid translated unit grid, its *induced pattern* on $\mathbb{Z}^2$ takes,
-at each grid vertex in the support, the color of the coding cell containing that vertex.
+For $x_0,y_0\in\mathbb R$, put
+
+$$
+g_{x_0,y_0}=\{(x,y)\in\mathbb R^2:x-x_0\in\mathbb Z\text{ or }y-y_0\in\mathbb Z\}.
+$$
+
+A placeholder or labeled pattern is *grid-like* when some $g_{x_0,y_0}$ has no segment in common with a tile boundary or placeholder-cell boundary, contains no point shared by at least three tiles, and has every horizontal line crossing only row-cell interiors and every vertical line crossing only column-cell interiors. Such a pair $(x_0,y_0)$ is a *valid grid placement* for the pattern. A grid-like labeled pattern is *coherent* when any two coding cells at distance at most $1/4$ have the same label.
+
+Given a coherent grid-like pattern and a valid grid placement, its *induced pattern* on $\mathbb{Z}^2$ assigns to each grid vertex in the support the label of the coding cell containing that vertex. Coherence makes this induced pattern independent of the valid grid placement.
 
 ## Depends on
 

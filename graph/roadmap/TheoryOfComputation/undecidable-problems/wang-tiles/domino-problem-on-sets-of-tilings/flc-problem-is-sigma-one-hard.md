@@ -1,14 +1,13 @@
 # The finite-local-complexity problem is $\Sigma^0_1$-hard
 
-**Lemma.** The finite-local-complexity problem for purely geometric subshifts is $\Sigma^0_1$-hard under computable
+**Lemma (intended rational-coordinate form).** The finite-local-complexity problem for purely geometric subshifts is $\Sigma^0_1$-hard under computable
 many-one reductions. More precisely, from a Turing machine $M$ one can effectively construct a finite polygon shapeset
 $\mathcal S_M$ with rational vertices whose purely geometric subshift is nonempty for every $M$, and has finite local
 complexity if and only if $M$ halts on the empty tape.
 
-The construction geometrizes Robinson tiles modified by Gurevich and Koryakov. If $M$ halts, the smallest hierarchical
-square witnessing the halting computation forces a periodic tiling. If $M$ does not halt, there are tilings made from two
-independent half-planes of Robinson structure separated by a border along which either half-plane can slide continuously;
-the resulting shear line prevents finite local complexity.
+The rational-vertex clause is the input convention of [the decision-problem page](finite-local-complexity-decision-problem.md), not a clause stated in Lemma 24. The source gives polygonal realizations in Figures 13–15 but no vertex coordinates, so its reduction has not yet been shown to stay inside this rational input class.
+
+The construction geometrizes Robinson tiles modified by Gurevich and Koryakov. If $M$ halts, the source says that the only tilings consist of copies of the smallest hierarchical square witnessing the computation, repeated periodically; hence every tiling is periodic and only finitely many patches occur. If $M$ does not halt, there are tilings made from two independent half-planes of Robinson structure separated by a border along which either half-plane can slide continuously; the resulting shear line prevents finite local complexity.
 
 ## Depends on
 
@@ -18,14 +17,13 @@ the resulting shear line prevents finite local complexity.
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 
 ## Expansion
 
 This page becomes ready once:
 
-- A page states the effective Robinson–Gurevich–Koryakov construction that takes a Turing machine $M$ to a nonempty purely geometric rational-polygon tiling space with finite local complexity exactly when $M$ halts on the empty tape (proof prerequisite; not yet stated).
+- A source or explicit formal construction gives rational coordinates for the polygonal Robinson–Gurevich–Koryakov tiles in Lemma 24, thereby placing its effective reduction inside the rational-coordinate input class (statement and proof prerequisite; not yet established).
 
 ## Sources
 

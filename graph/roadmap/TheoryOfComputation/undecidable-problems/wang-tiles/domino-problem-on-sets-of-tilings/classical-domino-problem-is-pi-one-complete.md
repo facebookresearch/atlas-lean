@@ -14,8 +14,6 @@ computably recoded as one given by nearest-neighbor forbidden patterns without c
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
 - [$\Sigma_1$ is the class of recursively enumerable predicates](../../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 
@@ -24,6 +22,7 @@ computably recoded as one given by nearest-neighbor forbidden patterns without c
 This page becomes ready once:
 
 - A page states a computable many-one reduction from the complement of the halting problem to the classical domino problem, using Berger's or Robinson's simulation of Turing-machine computations in nested square frames (proof prerequisite; not yet stated).
+- A page states the compactness criterion that $X_F$ is nonempty exactly when every finite square admits an $F$-admissible pattern, yielding $\Pi^0_1$ membership for arbitrary finite forbidden patterns (proof prerequisite; not yet stated).
 
 ## Sources
 

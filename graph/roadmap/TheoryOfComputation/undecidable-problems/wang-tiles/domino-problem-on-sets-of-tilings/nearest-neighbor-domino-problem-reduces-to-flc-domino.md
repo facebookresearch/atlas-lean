@@ -1,32 +1,22 @@
 # The nearest-neighbor domino problem reduces to the domino problem on an FLC tiling set
 
-Fix a finite shapeset $\mathcal S$ and a nonempty set $X$ of $\mathcal S$-tilings with finite local complexity. For every
-nearest-neighbor classical domino instance consisting of a finite alphabet $A$ and forbidden patterns $F$, one can
-effectively construct a finite symbolic-geometric tileset $\tau \subseteq \mathcal S \times B$ and a finite family $G$
-of forbidden $\tau$-patterns such that
+Fix a finite shapeset $\mathcal S$ and a nonempty set $X$ of $\mathcal S$-tilings with finite local complexity. For every nearest-neighbor classical domino instance consisting of a finite alphabet $A$ and forbidden patterns $F$, one can effectively construct a finite label alphabet $B$, a symbolic-geometric tileset $\tau \subseteq \mathcal S \times B$, and a finite family $G$ of forbidden $\tau$-patterns such that
 
 $$
 \text{some configuration in } A^{\mathbb{Z}^2} \text{ avoids } F
 \quad\Longleftrightarrow\quad
-\text{some valid } \tau\text{-tiling avoids } G \text{ and projects into } X.
+\text{some } \tau\text{-tiling avoids } G \text{ and projects into } X.
 $$
 
-Here $\mathcal S$ and $X$ are fixed, not part of the input. Finite local complexity supplies a finite list of allowed
-two-shape patterns of $X$, which may therefore be hard-coded into the reduction and need not be computable uniformly
-from a description of $X$.
+Here $\mathcal S$ and $X$ are fixed, not part of the input. Finite local complexity supplies the fixed bounded-pattern numbering described on [the domino-problem definition page](geometric-tilings-and-the-domino-problem-on-a-se.md); the reduction therefore outputs each member of $G$ by a finite underlying-pattern index and finite labels. The finite list of allowed two-shape patterns of $X$ may likewise be hard-coded and need not be computable uniformly from a description of $X$.
 
-The construction colors coding cells in grid-like placeholder tiles and takes
-$G=G_{\mathrm{grid}}\cup G_{\mathrm{coding}}\cup G_F$: the three parts enforce a square-grid structure, coherent colors,
-and avoidance of $F$. Finite local complexity makes the relevant $D_{\max}$-pattern families finite, grid-likeness is
-decidable from Definition 15, and coherence makes the induced symbolic pattern independent of the valid translated grid.
-A valid $\mathbb{Z}^2$ configuration colors a generic grid drawn over any tiling in $X$; conversely, the local grids in any
-allowed geometric tiling determine a valid $\mathbb{Z}^2$ configuration.
+Let $D_{\max}$ be the largest diameter of a shape in $\mathcal S$ after the rescaling used in the construction. The construction labels coding cells in grid-like placeholder tiles and takes $G=G_{\mathrm{grid}}\cup G_{\mathrm{coding}}\cup G_F$: the three parts, all made of labeled $D_{\max}$-patterns, enforce a square-grid structure, coherent labels, and avoidance of $F$. Finite local complexity makes the relevant $D_{\max}$-pattern families finite; [grid-likeness and valid grid placements](grid-like-patterns-encode-square-grid-configurations.md) are decidable from their definition; and coherence makes the induced symbolic pattern independent of the valid grid placement. A valid $\mathbb{Z}^2$ configuration labels a generic grid drawn over any tiling in $X$; conversely, the local grids in any allowed geometric tiling determine a valid $\mathbb{Z}^2$ configuration.
 
 ## Depends on
 
 - [The classical and nearest-neighbor domino problems](classical-and-nearest-neighbor-domino-problems.md)
 - [Geometric tilings and the domino problem on a set of tilings](geometric-tilings-and-the-domino-problem-on-a-se.md)
-- [Grid-like patterns encode square-grid configurations in geometric tilings](grid-like-patterns-encode-square-grid-configurations.md)
+- [Grid-like and coherent patterns and their induced square-grid patterns](grid-like-patterns-encode-square-grid-configurations.md)
 
 ## Proof depends on
 
