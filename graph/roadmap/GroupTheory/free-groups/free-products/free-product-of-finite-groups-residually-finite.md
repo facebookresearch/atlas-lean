@@ -1,6 +1,6 @@
 # Free products of two finite groups are residually finite
 
-Let $G_1$ and $G_2$ be finite groups. Then the [free product](free-product.md) $G_1 \ast G_2$ is [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md): for every $w \ne 1$ there is a homomorphism from $G_1 \ast G_2$ to a finite group whose value at $w$ is not the identity. The statement includes the cases where one or both factors are trivial.
+Let $G_1$ and $G_2$ be finite groups. Then the [free product](free-product.md) $G_1 \ast G_2$ is [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md).
 
 ## Depends on
 
