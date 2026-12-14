@@ -31,7 +31,8 @@ query, on some random string and some proof, by `2 ^ (q + r)`, and deduces that 
 
 ## References
 
-* [O. Goldreich, *Computational Complexity: A Conceptual Perspective*][goldreich2008complexity].
+* [O. Goldreich, *Computational Complexity: A Conceptual Perspective* (§9.3.1,
+  Exercise 9.15)][goldreich2008complexity].
 -/
 
 @[expose] public section
@@ -170,11 +171,15 @@ proofs of the verifier can be taken to be binary strings of length `2 ^ (q + r)`
 of `T` has a proof `π'` of `T'` with `(T' ρ).eval π' = (T ρ).eval π` for all `ρ`, and each proof
 `π'` of `T'` has such a proof `π` of `T`. Evaluating a tree gives whether the verifier accepts.
 
-Source: the page credits [O. Goldreich, *Computational Complexity: A Conceptual
-Perspective*][goldreich2008complexity]. The bound is derived here, from the at most `2 ^ q - 1`
-nodes of a tree of depth `q`; for nonadaptive verifiers the corresponding length bound `q 2 ^ r` is
-in [S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (Ch. 18, note 1 after
-Theorem 18.2, p. 18.3)][arora2007complexity]. -/
+Source: [O. Goldreich, *Computational Complexity: A Conceptual Perspective* (§9.3.1, the
+paragraph "Randomness versus proof length"; Exercise 9.15)][goldreich2008complexity] defines the
+positions relevant to an input, those queried for some coin tosses and some oracle, and the
+effective proof length, and bounds it by `2 ^ (r + q)`, the bound of this statement, and by
+`2 ^ r * q` for nonadaptive systems. These passages were read in the author's draft of Chapters 9
+and 10 of April 2007, on pp. 420–421 and 448–449 of that draft. The nonadaptive bound is also in
+[S. Arora and B. Barak, *Computational Complexity: A Modern Approach* (Ch. 18, note 1 after
+Theorem 18.2, p. 18.3)][arora2007complexity]. The proof here, from the at most `2 ^ q - 1` nodes of
+a tree of depth `q`, and the explicit short-proof verifier `T'` are derived here. -/
 theorem effective_proof_length (T : (Fin r → Bool) → DecisionTree P)
     (hT : ∀ ρ, (T ρ).depth ≤ q) :
     (⋃ ρ, ⋃ π : P → Bool, (↑((T ρ).queried π) : Set P)).encard ≤ 2 ^ (q + r) ∧
