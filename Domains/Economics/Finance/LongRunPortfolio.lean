@@ -226,14 +226,15 @@ def IsWellPosed (c : MarketCoefficients n k) (E : Set (Fin k → ℝ)) : Prop :=
       IsMartingaleProblemSolution c E P₁ X₁ x → IsMartingaleProblemSolution c E P₂ X₂ x →
         ∀ I : Finset ℝ≥0, P₁.map (fun ω (t : I) ↦ X₁ t ω) = P₂.map (fun ω (t : I) ↦ X₂ t ω)
 
-/-- **Standing assumptions.** The state space `E` is open and connected, and the coefficients
-satisfy Assumption 1 for the Hölder exponent `γ` and Assumption 2.
+/-- **Standing assumptions.** The state space `E` is open and connected, the Hölder exponent
+satisfies `0 < γ ≤ 1`, and the coefficients satisfy Assumption 1 for `γ` and Assumption 2.
+Local `γ`-Hölder continuity in the source presupposes `γ ∈ (0, 1]`.
 
 Source: [P. Guasoni and S. Robertson, *Portfolios and risk premia for the long run* (§1.1,
 Assumptions 1 and 2, pp. 4–5)][guasoni2012portfolios]. -/
 def SatisfiesStandingAssumptions (c : MarketCoefficients n k) (E : Set (Fin k → ℝ)) (γ : ℝ≥0) :
     Prop :=
-  IsOpen E ∧ IsConnected E ∧ IsRegularMarket c E γ ∧ IsWellPosed c E
+  IsOpen E ∧ IsConnected E ∧ 0 < γ ∧ γ ≤ 1 ∧ IsRegularMarket c E γ ∧ IsWellPosed c E
 
 /-- **Brownian coordinate for a filtration.** A real process `B` is a Brownian motion under `P`,
 adapted to `F`, jointly measurable, and its increments `B_t - B_s` are independent of `F_s`, the
@@ -418,7 +419,8 @@ portfolio `π(Y_t)` and the risk premia `η(Y_t)`,
 
 Source: [P. Guasoni and S. Robertson, *Portfolios and risk premia for the long run* (§1.4,
 (19)–(20) and Definition 6, p. 8)][guasoni2012portfolios], the bound on the certainty equivalent
-loss. -/
+loss. For `p > 0`, at a horizon where both moments are infinite the source's expression is
+undefined, and here the gap is `⊤ - ⊤ = ⊥` in `EReal`. -/
 noncomputable def longRunGap (c : MarketCoefficients n k) {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (Z : Fin n → ℝ≥0 → Ω → ℝ)
     (W : Fin k → ℝ≥0 → Ω → ℝ) (Y : ℝ≥0 → Ω → Fin k → ℝ) (p : ℝ)
@@ -431,18 +433,25 @@ noncomputable def longRunGap (c : MarketCoefficients n k) {Ω : Type*} {mΩ : Me
         (expectedPower P (portfolioWealth c P F Z Y (fun u ω ↦ π (Y u ω)) T.toNNReal) p))
 
 /-- **Long-run optimality.** For a power utility exponent `p` (`p < 1`, `p ≠ 0`), a pair `(π, η)`
-of functions continuous on `E`, with values in `ℝⁿ` and `ℝᵏ`, is long-run optimal if for every
-`y ∈ E` the model has a solution from `y`, and on every solution of the model from `y`
-`limsup_{T → ∞} (1/p) ((1/T) log E[(M^η_T)^q]^{1-p} - (1/T) log E[(X^π_T)^p]) = 0`.
+of Borel functions on `ℝᵏ`, continuous on `E`, with values in `ℝⁿ` and `ℝᵏ`, is long-run optimal
+if for every `y ∈ E` the model has a solution from `y`, and on every solution of the model from
+`y` `limsup_{T → ∞} (1/p) ((1/T) log E[(M^η_T)^q]^{1-p} - (1/T) log E[(X^π_T)^p]) = 0`.
 
 Source: [P. Guasoni and S. Robertson, *Portfolios and risk premia for the long run* (§1.4,
 Definition 6, p. 8)][guasoni2012portfolios]. The source states the condition under `P^y`, which
 Assumption 2 provides; here the existence of a solution from each `y` is part of the definition,
 and the condition is required on every solution, solutions on the source's canonical space
-included. Solutions on probability spaces in the lowest universe are considered. -/
+included. Solutions on probability spaces in the lowest universe are considered. The source's
+pairs are continuous functions on `E`; here they are also Borel on `ℝᵏ`, so that `π(Y_t)` and
+`η(Y_t)` are measurable even on the null set of paths that leave `E`. Every function continuous on
+the open set `E` has a Borel extension (for example by `0` off `E`), and the condition does not
+depend on the extension. The limit superior disregards horizons where the gap is `⊥` (both moments
+infinite, for `p > 0`) unless they persist. For `E = ∅` every Borel pair is long-run optimal for
+every power utility exponent; the standing assumptions rule this out, since a connected set is
+nonempty. -/
 def IsLongRunOptimal (c : MarketCoefficients n k) (E : Set (Fin k → ℝ)) (p : ℝ)
     (π : (Fin k → ℝ) → Fin n → ℝ) (η : (Fin k → ℝ) → Fin k → ℝ) : Prop :=
-  IsPowerUtilityExponent p ∧ ContinuousOn π E ∧ ContinuousOn η E ∧
+  IsPowerUtilityExponent p ∧ Measurable π ∧ Measurable η ∧ ContinuousOn π E ∧ ContinuousOn η E ∧
     ∀ y ∈ E,
       (∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
           (Z : Fin n → ℝ≥0 → Ω → ℝ) (W : Fin k → ℝ≥0 → Ω → ℝ) (R : ℝ≥0 → Ω → Fin n → ℝ)
