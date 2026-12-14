@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Algorithms.Lean.DataStructures.SuffixTree
 public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords
+public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.SuffixTree
 public import Mathlib.Data.Finset.Lattice.Fold
 public import Mathlib.Data.Finset.Range
 public import Mathlib.Data.Set.Card
@@ -23,57 +24,6 @@ namespace WantedExt.Biology.IrredundantCommonSubwordsWanted
 open Cslib.Algorithms.Lean
 open Cslib.Algorithms.Lean.StringMatching (occurrences)
 open Domains.Biology.ComputationalBiology.IrredundantCommonSubwords
-
-/-- A compact tree node. `sample` describes its path by a suffix and a depth;
-`leaf` is absent at internal nodes. Suffix offsets and node IDs are zero-based. -/
-structure TreeNode where
-  parent : ℕ
-  depth : ℕ
-  sample : Bool × ℕ
-  leaf : Option (Bool × ℕ)
-  deriving Inhabited
-
-/-- `false` selects the first string, `true` the second. -/
-def sourceString {α : Type*} (s₁ s₂ : List α) (c : Bool) : List α :=
-  if c then s₂ else s₁
-
-/-- The suffix of the selected string from the zero-based offset `k`, followed by that string's
-own terminator; the two strings get distinct terminators. -/
-def suffixKey {α : Type*} (s₁ s₂ : List α) (c : Bool) (k : ℕ) : List (Sum α Bool) :=
-  ((sourceString s₁ s₂ c).drop k).map Sum.inl ++ [Sum.inr c]
-
-/-- The label of the path from the root to the node: the first `depth` letters of its sample
-suffix key. -/
-def nodeKey {α : Type*} (s₁ s₂ : List α) (v : TreeNode) : List (Sum α Bool) :=
-  (suffixKey s₁ s₂ v.sample.1 v.sample.2).take v.depth
-
-/-- A supplied compact generalized suffix tree, numbered with parents before children.
-The conditions describe its edges, branching and exactly one leaf per terminated suffix. -/
-def GeneralizedSuffixTree {α : Type*} (s₁ s₂ : List α) (t : Array TreeNode) : Prop :=
-  0 < t.size ∧ (t.getD 0 default).parent = 0 ∧ (t.getD 0 default).depth = 0 ∧
-  (∀ v, v < t.size →
-    let a := t.getD v default
-    a.sample.2 ≤ (sourceString s₁ s₂ a.sample.1).length ∧
-    (nodeKey s₁ s₂ a).length = a.depth ∧
-    (v ≠ 0 → a.parent < v ∧ (t.getD a.parent default).depth < a.depth ∧
-      nodeKey s₁ s₂ (t.getD a.parent default) <+: nodeKey s₁ s₂ a) ∧
-    (match a.leaf with
-      | some (c, k) => k ≤ (sourceString s₁ s₂ c).length ∧
-          nodeKey s₁ s₂ a = suffixKey s₁ s₂ c k ∧
-          ¬ ∃ u, u < t.size ∧ u ≠ 0 ∧ (t.getD u default).parent = v
-      | none => ∃ u z, u < t.size ∧ z < t.size ∧ u ≠ 0 ∧ z ≠ 0 ∧ u ≠ z ∧
-          (t.getD u default).parent = v ∧ (t.getD z default).parent = v)) ∧
-  (∀ u v, u < t.size → v < t.size → u ≠ 0 → v ≠ 0 → u ≠ v →
-    (t.getD u default).parent = (t.getD v default).parent →
-    (nodeKey s₁ s₂ (t.getD u default))[(t.getD (t.getD u default).parent default).depth]? ≠
-      (nodeKey s₁ s₂ (t.getD v default))[(t.getD (t.getD v default).parent default).depth]?) ∧
-  (∀ c k, k ≤ (sourceString s₁ s₂ c).length →
-    ∃! v, v < t.size ∧ (t.getD v default).leaf = some (c, k))
-
-/-- Word denoted by a node ID, without either terminator. -/
-def nodeWord {α : Type*} (s₁ s₂ : List α) (t : Array TreeNode) (v : ℕ) : List α :=
-  let a := t.getD v default
-  ((sourceString s₁ s₂ a.sample.1).drop a.sample.2).take a.depth
 
 /-- Machine storage. Masks record descendant colours; `best` records the deepest mixed
 ancestor, and `first`/`second` index these ancestors by suffix offset. -/
