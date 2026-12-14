@@ -10,3 +10,7 @@ For the recourse value $Q(x) = \inf\{q^{\mathsf T}y : Wy = h - Tx,\ y \ge 0\}$ i
 ## Expansion
 
 - A primary source that states this result in the form given here is to be located and checked before the statement is relied on.
+
+## Sources
+
+- J. N. Hooker, "Logic-based Benders Decomposition for Large-scale Optimization", arXiv:1910.11944, Section 3 (stated there for subproblems in inequality form $g(x) + Ay \ge b$), https://arxiv.org/abs/1910.11944.

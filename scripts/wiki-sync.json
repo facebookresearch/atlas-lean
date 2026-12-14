@@ -115109,6 +115109,7 @@
 "MathlibExt.Combinatorics.Matroid.Chow.alphaClass_eq": "83df2530c4c59d69",
 "MathlibExt.Combinatorics.Matroid.Chow.betaClass": "139a98b8e40c0e98",
 "MathlibExt.Combinatorics.Matroid.Chow.betaClass_eq": "29d3607f942bb3a6",
+"MathlibExt.Combinatorics.Matroid.Chow.chowDegree": "9a4afa9d158ab11e",
 "MathlibExt.Combinatorics.Matroid.Chow.chowIdeal": "41c7b2dcbc014421",
 "MathlibExt.Combinatorics.Matroid.Chow.ellClass": "52971372019ea173",
 "MathlibExt.Combinatorics.Matroid.Chow.ellClass_mem_gradedPiece_one": "1eb3fc90c7c46294",
