@@ -13,12 +13,12 @@
 
 - [Support function](supp-func.md)
 - [The support function of a compact set is attained](supp-func-attain.md)
-- [The support function of a compact set is convex](supp-func-convex.md)
+- [The support function of a nonempty compact set is convex](supp-func-convex.md)
 - [The support function of a compact set is Lipschitz](supp-func-lipschitz.md)
 - [The support function of a compact set is continuous](supp-func-continuous.md)
 - [Gateaux points](gateaux-pt.md)
 - [Strict sublevel sets of the symmetrized directional derivative are open](dir-deriv-sublevel-open.md)
-- [Continuity of the directional derivative of a support function in the direction](dir-deriv-continuous-in-v.md)
+- [Continuity of the directional derivative of the support function of a nonempty compact set in the direction](dir-deriv-continuous-in-v.md)
 - [Lipschitz bound on directional derivatives of a support function](dir-deriv-supp-func-bound.md)
 - [Mazur's theorem for support functions](dense-gateaux.md)
 
