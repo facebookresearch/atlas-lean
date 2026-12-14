@@ -12,18 +12,33 @@ assigns to a $B$-scheme $T \to B$ the set of isomorphism classes of surjective $
 
 ## Expansion
 
-Decompose into: (1) verification that $\mathrm{Quot}_{\mathcal{F}/X/B}$ satisfies the fpqc sheaf property (`Tag 09TT`); (2) construction of the forgetful $1$-morphism from the setoid stack associated to $\mathrm{Quot}_{\mathcal{F}/X/B}$ to $\mathcal{C}oh_{X/B}$ sending $[\mathcal{F}_T \twoheadrightarrow \mathcal{Q}]$ to $\mathcal{Q}$; (3) proof that this $1$-morphism is representable by algebraic spaces (open subfunctor of $\mathrm{Hom}(\mathcal{F}_T, \mathcal{Q})$ via `Tag 08K6` and openness of surjectivity); (4) deduction from algebraicity of $\mathcal{C}oh_{X/B}$ (`Tag 09DS`) and triviality of automorphisms of quotients (`Tag 04SZ`) that $\mathrm{Quot}_{\mathcal{F}/X/B}$ is an algebraic space, locally of finite presentation over $B$ when $\mathcal{F}$ is of finite presentation (`Tag 09TU`; compare also the direct Artin-axioms remark `Tag 0CZW`).
+Complete the dependency accounting in the supporting pages: the sheaf property of the finitely presented quotient functor (Tag 082P), descent of properness (Tag 0422), compatibility of scheme-theoretic support with flat base change (Tag 089C), and extension of quotient data to algebraic spaces (Tag 0D3U). Account also for compatibility of proper support with base change (Tag 0CZJ).
+
+State the associated-stack construction from Algebraic Stacks, Section Tag 04SU, and the setoid and sheaf identifications in Stacks, Lemmas Tag 05UI and Tag 0430. State the complete Hom-representability result and proof in Proposition Tag 08K6, and state and prove openness of surjectivity in Lemma Tag 09TP.
+
+State and prove Algebraic Stacks, Lemma Tag 05UM, and account for the passage to an algebraic space using Theorem Tag 09DS and Proposition Tag 04SZ. Supply the argument for the local-finite-presentation conclusion of Proposition Tag 09TU when $\mathcal F$ is finitely presented, specifying the finite-presentation results used; do not infer a finite-presentation statement for Hom from hypotheses alone.
 
 ## Depends on
 
+- [Definition of the Quot functor](definition-of-the-quot-functor.md)
+- [Associated category in setoids of the Quot functor](associated-category-in-setoids-of-the-quot-functor.md)
+- [Fpqc sheaf property of the Quot functor](fpqc-sheaf-property-of-the-quot-functor.md)
+- [Quotient data over algebraic-space test objects](quotient-data-over-algebraic-space-test-objects.md)
+- [Forgetful morphism from Quot to coherent sheaves](forgetful-morphism-from-quot-to-coherent-sheaves.md)
+- [Fibres of the Quot forgetful morphism](fibres-of-the-quot-forgetful-morphism.md)
+- [Representability of the Quot forgetful morphism](representability-of-the-quot-forgetful-morphism.md)
 - [Algebraicity of the stack of coherent sheaves](algebraicity-of-the-stack-of-coherent-sheaves.md)
 - [Algebraic stacks with trivial inertia are algebraic spaces](../artin-and-deligne-mumford-stacks/algebraic-stacks-with-trivial-inertia-are-algebraic-spaces.md)
 
 ## Proof depends on
 
+- [Fpqc sheaf property of the Quot functor](fpqc-sheaf-property-of-the-quot-functor.md)
+- [Fibres of the Quot forgetful morphism](fibres-of-the-quot-forgetful-morphism.md)
+- [Representability of the Quot forgetful morphism](representability-of-the-quot-forgetful-morphism.md)
 - [Algebraicity of the stack of coherent sheaves](algebraicity-of-the-stack-of-coherent-sheaves.md)
 - [Algebraic stacks with trivial inertia are algebraic spaces](../artin-and-deligne-mumford-stacks/algebraic-stacks-with-trivial-inertia-are-algebraic-spaces.md)
-- [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md)
+- The Stacks Project, Algebraic Stacks, Section Tag 04SU.
+- The Stacks Project, Algebraic Stacks, Lemma Tag 05UM.
 
 ## Sources
 
