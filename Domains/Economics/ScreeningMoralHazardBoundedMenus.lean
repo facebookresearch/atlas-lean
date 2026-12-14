@@ -22,9 +22,10 @@ import Mathlib.Tactic.Linarith
 /-!
 # A single contract dominates any bounded menu under multiplicative separability
 
-In the model of screening with moral hazard under limited liability (`Model`), with a compact space
-of efforts, Gottlieb and Moreira show that under multiplicative separability every bounded
-mechanism is dominated, type by type, by a mechanism that offers a single contract.
+In the model of screening with moral hazard under limited liability (`Model`), Gottlieb and Moreira
+argue, for feasible Borel-measurable mechanisms under their Assumption 1, that under multiplicative
+separability a mechanism is dominated, type by type, by a mechanism that offers a single contract.
+Here this is proved for every bounded mechanism over a compact space of efforts.
 
 ## Main results
 
@@ -203,8 +204,9 @@ private theorem exists_of_scaled
 a model $M$ of screening with moral hazard under limited liability whose efforts form a compact
 space: a set $\Theta$ of types, efforts $e$, and outputs $x_1 < \dots < x_N$, which a type-$\theta$
 agent who exerts effort $e$ produces with the probabilities $p^\theta_{e,i}$, at the cost
-$c^\theta_e$. A contract $w$ pays $w_i$ on output $x_i$; the agent's payoff is
-$v^\theta_e(w) = \sum_i p^\theta_{e,i} w_i - c^\theta_e$ (`agentPayoff`) and the principal's is
+$c^\theta_e$, with probabilities and costs continuous in the effort. A contract $w$ pays $w_i$ on
+output $x_i$; the agent's payoff is $v^\theta_e(w) = \sum_i p^\theta_{e,i} w_i - c^\theta_e$
+(`agentPayoff`) and the principal's is
 $u^\theta_e(w) = \sum_i p^\theta_{e,i} (x_i - w_i)$ (`principalPayoff`). A mechanism assigns to each
 type $\theta$ a contract $w^\theta$ with nonnegative payments and an effort $e(\theta)$, such that
 no type gains by reporting another type or exerting another effort; it is bounded if some real
@@ -213,11 +215,11 @@ separable with direction $h$ and function $I$:
 $p^\theta_{e,i} - p^\theta_{\tilde e,i} = [I(\tilde e, \theta) - I(e, \theta)]\, h_i$ for all
 efforts $e$, $\tilde e$, types $\theta$ and outputs $i$.
 
-Let $(w, e)$ be a bounded mechanism. Then there are a contract $\bar w$ and a mechanism that
-offers it to every type (`Mechanism.OffersSingleContract`), with efforts $\bar e(\theta)$, such that
-for every type $\theta$ the effort $\bar e(\theta)$ maximizes $v^\theta_\cdot(\bar w)$ over the
-efforts and $u^\theta_{\bar e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$. The contract
-$\bar w$ has nonnegative payments, by the limited liability of that mechanism.
+Let $(w, e)$ be a bounded mechanism. Then there are a contract $\bar w$ with nonnegative payments
+and a mechanism that offers it to every type (`Mechanism.OffersSingleContract`), with efforts
+$\bar e(\theta)$, such that for every type $\theta$ the effort $\bar e(\theta)$ maximizes
+$v^\theta_\cdot(\bar w)$ over the efforts and
+$u^\theta_{\bar e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$.
 
 Source's version: Gottlieb and Moreira give the argument, in their proof of Theorem 1, for a
 feasible mechanism, a pair of Borel-measurable functions satisfying (IC), (IR) and (LL), which
@@ -234,14 +236,14 @@ theorem single_contract_dominates_bounded_menu [CompactSpace E] (M : Model Θ E 
     {h : Fin N → ℝ} {I : E → Θ → ℝ}
     (hMS : ∀ e e' θ i, M.prob θ e i - M.prob θ e' i = (I e' θ - I e θ) * h i)
     (m : Mechanism M) (hb : m.IsBounded) :
-    ∃ (m' : Mechanism M) (w : Fin N → ℝ), m'.OffersSingleContract w ∧ ∀ θ,
+    ∃ (m' : Mechanism M) (w : Fin N → ℝ), (∀ i, 0 ≤ w i) ∧ m'.OffersSingleContract w ∧ ∀ θ,
       (∀ e', M.agentPayoff θ e' w ≤ M.agentPayoff θ (m'.effort θ) w) ∧
         M.principalPayoff θ (m.effort θ) (m.contract θ) ≤ M.principalPayoff θ (m'.effort θ) w := by
   suffices hex : ∃ (w : Fin N → ℝ) (e : Θ → E), (∀ i, 0 ≤ w i) ∧ ∀ θ,
       (∀ e', M.agentPayoff θ e' w ≤ M.agentPayoff θ (e θ) w) ∧
         M.principalPayoff θ (m.effort θ) (m.contract θ) ≤ M.principalPayoff θ (e θ) w by
     obtain ⟨w, e, hw, he⟩ := hex
-    exact ⟨⟨fun _ => w, e, fun _ i => hw i, fun θ _ e' => (he θ).1 e'⟩, w, fun _ => rfl, he⟩
+    exact ⟨⟨fun _ => w, e, fun _ i => hw i, fun θ _ e' => (he θ).1 e'⟩, w, hw, fun _ => rfl, he⟩
   rcases isEmpty_or_nonempty Θ with hΘ | hΘ
   · exact ⟨0, fun θ => isEmptyElim θ, fun _ => le_rfl, fun θ => isEmptyElim θ⟩
   -- The closure of the menu is closed and bounded, so compact (Heine–Borel).
@@ -251,7 +253,8 @@ theorem single_contract_dominates_bounded_menu [CompactSpace E] (M : Model Θ E 
       rintro _ ⟨θ, rfl⟩
       exact ⟨fun i => m.limitedLiability θ i, fun i => hB θ i⟩) isClosed_Icc
   have hScpt : IsCompact (closure (range m.contract)) :=
-    Metric.isCompact_iff_isClosed_bounded.2 ⟨isClosed_closure, isCompact_Icc.isBounded.subset hSsub⟩
+    Metric.isCompact_iff_isClosed_bounded.2
+      ⟨isClosed_closure, (Metric.isBounded_Icc 0 fun _ => B).subset hSsub⟩
   have hS0 (u : Fin N → ℝ) (hu : u ∈ closure (range m.contract)) (i : Fin N) : 0 ≤ u i :=
     (hSsub hu).1 i
   -- Each type's payoffs under a contract form a compact image of the efforts, which contains
