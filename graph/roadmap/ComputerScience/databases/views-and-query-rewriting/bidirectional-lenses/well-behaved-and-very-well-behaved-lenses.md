@@ -24,7 +24,7 @@ Examples, with $C = \text{string} \times \text{int}$ and $A = \text{string}$:
 
 ## Remarks
 
-The source's claims beyond the statement above. It says that nearly all of its lens combinators are very well behaved when their lens arguments are, with map, flatten, merge, and conditionals as the exceptions (Section 4, p. 12 of the authors' final version). It then shows explicitly that map and flatten fail PutPut (Section 5, p. 22, and Section 9, p. 48). These observations explain which of the source's well-behaved lens combinators do and do not belong to the very-well-behaved class defined on this page.
+The source's claims beyond the statement above. "Indeed, nearly all of the lenses we define are very well behaved (if their lens arguments are), the only exceptions being map, flatten, merge, and conditionals" (Section 4, p. 12 of the authors' final version). "Another point to note about map is that it does not obey the PutPut law." (Section 5, p. 22 there.) "One final point about flatten is that it does not obey PutPut." (Section 9, p. 48 there.)
 
 ## Depends on
 
