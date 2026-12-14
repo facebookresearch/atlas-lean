@@ -23,8 +23,7 @@ Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation
 Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
 regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
-for the binary alphabet. Here the proof uses the word well-quasi-order for the full
-finite-alphabet statement.
+for the binary alphabet. The full finite-alphabet statement is proved here.
 -/
 
 public section
@@ -52,7 +51,7 @@ Theorem 2.10.1, p. 77; §2.10.2, pp. 78–81,
 <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The theorem states
 regularity of the deletion closure of any language on a finite alphabet. The text gives its proof
 for the binary alphabet. The finite basis for an arbitrary language, under scattered subsequence,
-is proved here using the word well-quasi-order. -/
+is proved here. -/
 theorem exists_finset_sublist_basis [Finite α] (L : Language α) :
     ∃ B : Finset (List α), (∀ u ∈ B, u ∈ L) ∧ ∀ v ∈ L, ∃ u ∈ B, u.Sublist v := by
   classical
