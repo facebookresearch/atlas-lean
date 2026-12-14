@@ -33,5 +33,6 @@ pages.
 
 - B. E. Sagan, *The Symmetric Group: Representations, Combinatorial Algorithms, and Symmetric
   Functions*, 2nd ed., Graduate Texts in Mathematics 203, Springer (2001), §2.1 (pp. 54–57),
-  Definitions 2.3.1–2.3.4 and Proposition 2.3.5 (pp. 61–62), and Definition 2.5.1 (p. 66),
+  Definitions 2.3.1–2.3.2 (pp. 60–61), Lemma 2.3.3 (pp. 61–62), Definition 2.3.4
+  and Proposition 2.3.5 (p. 62), and Definition 2.5.1 (p. 66),
   https://doi.org/10.1007/978-1-4757-6804-6.

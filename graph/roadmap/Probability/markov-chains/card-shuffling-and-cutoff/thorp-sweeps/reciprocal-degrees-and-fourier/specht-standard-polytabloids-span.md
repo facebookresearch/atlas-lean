@@ -15,4 +15,4 @@ None.
 
 ## Sources
 
-- B. E. Sagan, *The Symmetric Group: Representations, Combinatorial Algorithms, and Symmetric Functions*, 2nd ed., Graduate Texts in Mathematics 203, Springer (2001), Theorem 2.6.4 (pp. 73–74), https://doi.org/10.1007/978-1-4757-6804-6.
+- B. E. Sagan, *The Symmetric Group: Representations, Combinatorial Algorithms, and Symmetric Functions*, 2nd ed., Graduate Texts in Mathematics 203, Springer (2001), Theorem 2.6.4 (p. 73), https://doi.org/10.1007/978-1-4757-6804-6.
