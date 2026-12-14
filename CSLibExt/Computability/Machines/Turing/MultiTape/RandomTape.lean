@@ -144,7 +144,7 @@ private theorem step_load (r : ℤ → Bool) (c : Cfg (k + 1) Bool (Fin s) x) :
       loadTape r ((M.transition q c.inputSymbol _).apply (loadTape v c))
     simp only [apply_load _ (M.readOnly ..), load_load]
 
--- The word space is countable and discrete. Use its mass function for the public output law.
+/-- The measurable space of output words is discrete. -/
 local instance : MeasurableSpace (List Bool) := ⊤
 
 private theorem measurable_iterate_output (t : ℕ) (c : Cfg (k + 1) Bool (Fin s) x) :
@@ -175,6 +175,38 @@ theorem measurable_run_output (x : List Bool) (t : ℕ) :
     Measurable[inferInstance, ⊤] fun r ↦ (M.run x r t).output := by
   simp only [M.run_eq_iterate]; exact M.measurable_iterate_output ..
 
+/-- **The output law at a fixed time.** Fix an input word and a number of transitions.
+The law on output words is obtained by running the machine for that many transitions
+with independent fair bits on the random tape. This does not assert that the machine
+has halted at that time.
+
+Source: derived here. -/
+noncomputable def outputLawAt (x : List Bool) (t : ℕ) : PMF (List Bool) :=
+  let f := fun r ↦ (M.run x r t).output
+  haveI : IsProbabilityMeasure (tapeLaw.map f) :=
+    (Measure.isProbabilityMeasure_map_iff (M.measurable_run_output ..).aemeasurable).2 inferInstance
+  (tapeLaw.map f).toPMF
+
+lemma outputLawAt_apply (x y : List Bool) (t : ℕ) :
+    M.outputLawAt x t y = tapeLaw {r | (M.run x r t).output = y} := by
+  rw [outputLawAt, Measure.toPMF_apply, Measure.map_apply (M.measurable_run_output ..)
+    (measurableSet_singleton y)]
+  rfl
+
+lemma outputLawAt_eq_of_halted (x : List Bool) {t u : ℕ}
+    (ht : ∀ r, (M.run x r t).Halted) (hu : ∀ r, (M.run x r u).Halted) :
+    M.outputLawAt x t = M.outputLawAt x u := by
+  ext y
+  rw [outputLawAt_apply, outputLawAt_apply]
+  congr 1
+  ext r
+  change (M.run x r t).output = y ↔ (M.run x r u).output = y
+  rcases le_total t u with h | h
+  · rw [show M.run x r u = M.run x r t from
+      _root_.Turing.MultiTapeTM.runFrom_eq_of_halt _ _ h (ht r)]
+  · rw [show M.run x r t = M.run x r u from
+      _root_.Turing.MultiTapeTM.runFrom_eq_of_halt _ _ h (hu r)]
+
 /-- **The distribution of the output word.** For a uniform probabilistic polynomial-time machine
 and an input $x$, the distribution on binary words obtained from the law of the random tape by
 reading the output word after $q(|x|)$ transitions, for a polynomial running-time bound $q$
@@ -182,10 +214,7 @@ chosen for the machine.
 
 Source: derived here. -/
 noncomputable def outputLaw (h : M.IsPPT) (x : List Bool) : PMF (List Bool) :=
-  let f := fun r ↦ (M.run x r (h.choose.eval x.length)).output
-  haveI : IsProbabilityMeasure (tapeLaw.map f) :=
-    (Measure.isProbabilityMeasure_map_iff (M.measurable_run_output ..).aemeasurable).2 inferInstance
-  (tapeLaw.map f).toPMF
+  M.outputLawAt x (h.choose.eval x.length)
 
 /-- **Output probabilities at any valid time bound.** Let $M$ be a uniform probabilistic
 polynomial-time machine, and let $T$ be any worst-case running-time bound for $M$, not necessarily
@@ -196,18 +225,7 @@ transitions is $y$.
 Source: derived here. -/
 theorem outputLaw_apply (h : M.IsPPT) {T : ℕ → ℕ} (hT : M.RunsInTime T) (x y : List Bool) :
     M.outputLaw h x y = tapeLaw {r | (M.run x r (T x.length)).output = y} := by
-  rw [outputLaw, Measure.toPMF_apply, Measure.map_apply (M.measurable_run_output ..)
-    (measurableSet_singleton y)]
-  congr 1
-  ext r
-  change (M.run x r _).output = y ↔ (M.run x r _).output = y
-  have hp := h.choose_spec x r
-  have ht := hT x r
-  rcases le_total (h.choose.eval x.length) (T x.length) with hle | hle
-  · rw [show M.run x r (T x.length) = M.run x r (h.choose.eval x.length) from
-      _root_.Turing.MultiTapeTM.runFrom_eq_of_halt _ _ hle hp]
-  · rw [show M.run x r (h.choose.eval x.length) = M.run x r (T x.length) from
-      _root_.Turing.MultiTapeTM.runFrom_eq_of_halt _ _ hle ht]
+  rw [outputLaw, M.outputLawAt_eq_of_halted x (h.choose_spec x) (hT x), outputLawAt_apply]
 
 end RandomTapeTM
 end Cslib.Turing
