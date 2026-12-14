@@ -29,7 +29,7 @@ In both configurations let $D$ be the set of nodes with a directed path to $T$ t
 
 ## Depends on
 
-- [Conditional Granger causality of differenced series in time and frequency](conditional-granger-causality-of-differenced-series-in-time-and-frequency.md)
+- [Conditional Granger causality of differenced series in the time domain](conditional-granger-causality-of-differenced-series-in-time-and-frequency.md)
 
 ## Sources
 
