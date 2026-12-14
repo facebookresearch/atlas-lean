@@ -1,6 +1,6 @@
 # Nineteen polyominoes simulate white-bordered Wang tilings
 
-For every finite set $\mathcal W$ of Wang tiles with a distinguished white edge color, one can compute a set $P_{\mathcal W}$ of nineteen simply connected polyominoes such that translated copies of $P_{\mathcal W}$ tile some rectangle if and only if $\mathcal W$ tiles some white-bordered rectangle.
+For every finite set $\mathcal W$ of Wang tiles with a distinguished white edge color, one can compute a set $P_{\mathcal W}$ of nineteen edge-connected polyominoes, each simply connected, such that translated copies of $P_{\mathcal W}$ tile some rectangle if and only if $\mathcal W$ tiles some white-bordered rectangle.
 
 The source sketches the construction by arranging the simulated Wang tiles as diamonds, applying the eleven-polyomino simulation, and adding eight distinct border polyominoes whose periodic outer boundary closes exactly the white-bordered rectangular simulations.
 
