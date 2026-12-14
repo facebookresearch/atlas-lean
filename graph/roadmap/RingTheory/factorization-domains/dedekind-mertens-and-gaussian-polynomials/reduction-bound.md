@@ -6,12 +6,13 @@ its reduction number satisfies
 
 $$ r_J(I)\leq\min\{\deg f,\deg g\}. $$
 
-Here $r_J(I)$ is the least integer $r\geq0$ such that $I^{r+1}=JI^r$.
+An ideal $J\subseteq I$ is a reduction of $I$ when $I^{r+1}=JI^r$ for some $r\ge0$. Here $r_J(I)$ is the least integer $r\geq0$ such that $I^{r+1}=JI^r$.
 In particular, the assertion is about reductions of ideals, not cancellation of
 an ideal factor from the Dedekind–Mertens equality.
 
 ## Depends on
 
+- [Sum, intersection and product of two ideals](../../commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [The content ideal of a polynomial](content-ideal.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
