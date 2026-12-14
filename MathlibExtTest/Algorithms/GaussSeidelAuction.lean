@@ -37,6 +37,12 @@ private def previouslyOwned : GaussSeidelAuctionState 2 where
   price := ![0, 0]
   owner_injective := by decide
 
+private theorem twoBidPreviouslyOwned :
+    isGaussSeidelAuctionBid twoCost previouslyOwned 0 0 1 4 := by
+  refine ⟨by decide, rfl, Or.inr ⟨by omega, 1, by decide, rfl, ?_⟩⟩
+  intro l hl
+  fin_cases l <;> simp_all [twoCost, previouslyOwned]
+
 private def afterBid : GaussSeidelAuctionState 2 where
   owner := ![some 0, none]
   price := ![4, 0]
@@ -44,13 +50,13 @@ private def afterBid : GaussSeidelAuctionState 2 where
 
 -- Person zero takes object zero from person one, and its price becomes `4 - 1 + 1 = 4`.
 example : gaussSeidelAuctionStep twoCost 1 previouslyOwned afterBid := by
-  refine ⟨0, 0, 1, 4, ?_, twoBid, ?_, ?_⟩
+  refine ⟨0, 0, 1, 4, ?_, twoBidPreviouslyOwned, ?_, ?_⟩
   · intro j
     fin_cases j <;> simp [previouslyOwned]
   · funext j
-    fin_cases j <;> rfl
+    fin_cases j; rfl
   · funext j
-    fin_cases j <;> rfl
+    fin_cases j; rfl
 
 private def completeOne : GaussSeidelAuctionState 1 where
   owner := ![some 0]
@@ -61,11 +67,11 @@ private theorem initialStepOne :
     gaussSeidelAuctionStep oneCost 1 (initialGaussSeidelAuctionState 1) completeOne := by
   refine ⟨0, 0, 3, 3, ?_, oneBid, ?_, ?_⟩
   · intro j
-    fin_cases j <;> simp [initialGaussSeidelAuctionState]
+    fin_cases j; simp [initialGaussSeidelAuctionState]
   · funext j
-    fin_cases j <;> rfl
+    fin_cases j; rfl
   · funext j
-    fin_cases j <;> rfl
+    fin_cases j; rfl
 
 -- A concrete one-step execution is a complete run, so the relational algorithm is non-vacuous.
 example : gaussSeidelAuction oneCost 1 completeOne := by
