@@ -13,14 +13,31 @@ for all $t \ge 0$.
 ## Depends on
 
 - [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
+- [Vorticity](../vorticity.md)
+- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
+- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
+- [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
+- [Odd-symmetric half-disk Biot–Savart law](kiselev-sverak-half-disk-biot-savart-law.md)
+- [Kiselev–Šverák near-boundary velocity Key Lemma](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
+- [Kiselev–Šverák region below the diagonal](kiselev-sverak-region-below-the-diagonal.md)
+- [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
+- [Boundary squeezing and double-exponential decay](kiselev-sverak-boundary-squeezing-inequality.md)
+- [Normalized double-exponential vorticity gradient lower bound](kiselev-sverak-normalized-vorticity-gradient-lower-bound.md)
 
 ## Proof depends on
 
 - [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
+- [Odd-symmetric half-disk Biot–Savart law](kiselev-sverak-half-disk-biot-savart-law.md)
+- [Kiselev–Šverák near-boundary velocity Key Lemma](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
+- [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
+- [Boundary squeezing and double-exponential decay](kiselev-sverak-boundary-squeezing-inequality.md)
+- [Normalized double-exponential vorticity gradient lower bound](kiselev-sverak-normalized-vorticity-gradient-lower-bound.md)
 
 ## Expansion
 
-A good expansion states the symmetry and sign properties of the initial data, the near-boundary asymptotic formula for the velocity, the squeezing of the vorticity level set towards the boundary stagnation point and the resulting lower bound on the vorticity gradient, following Kiselev–Šverák 2014, Section 3 (Lemma 3.1 for the velocity formula).
+Complete the Section 3 scaling, local elliptic or direct estimate, Green-function expansion, and tail estimates for the Key Lemma. Establish odd-symmetry and sign preservation, the half-disk kernel conventions and singular cases, and the vorticity-distribution and radial-arrangement steps for the logarithmic integral bound. In Section 4, justify the strict-slice velocity extrema and their regularity, the compatible smooth initial-data construction, and the moving-boundary trapping argument. Put the integral comparisons, Gronwall estimate, global positivity and ordering of the moving bounds, boundary-characteristic comparison, and final gradient-norm comparison on result pages. Relate the closed disk centered at $(0,1)$ in Sections 3–4 to the open disk centered at the origin in the statement, and make the vorticity-amplitude and time rescaling explicit.
 
 ## Sources
 
