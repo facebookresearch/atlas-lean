@@ -35,6 +35,18 @@ example : ¬ IsCausallySeparable first second
   have h := hout true true
   simp at h
 
+-- An actual separable pair with the same nonzero direction rules out the identity metric.
+example (γ : (Bool × Bool) → Fin 1 → ℝ)
+    (pairs : Concept (Bool × Bool) → ProbabilityMeasure ((Bool × Bool) × (Bool × Bool)))
+    (joint : Concept (Bool × Bool) → Concept (Bool × Bool) → Bool → Bool → Option (Bool × Bool))
+    (hSep : IsCausallySeparable first second (joint first second))
+    (hFirst : IsUnembeddingDirection γ first (pairs first) 1)
+    (hSecond : IsUnembeddingDirection γ second (pairs second) 1) :
+    ¬ IsCausalInnerProduct γ pairs joint 1 := by
+  intro h
+  have hOrth := h.2 first second 1 1 hSep hFirst hSecond
+  simp [Matrix.one_mulVec, dotProduct] at hOrth
+
 private def binaryVectors (y : Bool) : Fin 1 → ℝ := fun _ => if y then 1 else -1
 
 private noncomputable def pairLaw : ProbabilityMeasure (Bool × Bool) :=

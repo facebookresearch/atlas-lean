@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.LogSumExp
+public import MathlibExt.Probability.FiniteProbability
 public import Mathlib.LinearAlgebra.Matrix.PosDef
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 import Mathlib.Algebra.Order.Star.Real
@@ -16,19 +17,23 @@ import Mathlib.Algebra.Order.Star.Real
 /-!
 # Counterfactual concept directions and causal inner products
 
-The concept-direction predicates take counterfactual outputs as data. The covariance
-result separates two conditions: positive definiteness gives an inner product, and
-uncorrelated dual-coordinate projections give orthogonality on the selected concept basis.
+The concept-direction predicates take counterfactual outputs as data. For the
+inverse vocabulary covariance, uncorrelated projections give orthogonality on the
+selected concept basis, and identity projected covariance recovers the original
+causal inner product on all separable pairs.
 -/
 
 @[expose] public section
 
 open MeasureTheory
+open MathlibExt.Probability.FiniteProbability (covMatrix covMatrix_mulVec)
 open scoped Matrix
 
 namespace Cslib.MachineLearning.ConceptGeometry
 
-variable {V X C : Type*} {d : ℕ}
+variable {V X : Type*} {d : ℕ}
+
+local notation "uniformWeight" => (fun _ : V => (Fintype.card V : ℝ)⁻¹)
 
 /-- A binary concept on a vocabulary assigns each token a Boolean label, or no label if
 it expresses neither value of the concept. For a labelled token the value is determined
@@ -144,57 +149,19 @@ def IsEmbeddingDirection [Fintype V] [Nonempty V] (γ : V → Fin d → ℝ)
         jointMass γ W Z (embed x₀) w z * labelMass γ W (embed x₁) w) →
     ∃ a : ℝ, 0 < a ∧ embed x₁ - embed x₀ = a • u
 
-/-- A causal inner product is represented by a real positive-definite matrix. In this
-inner product, each supplied pair of unembedding directions for causally separable
-concepts is orthogonal.
+/-- A causal inner product is represented by a real positive-definite matrix. For any
+causally separable pair of concepts under the supplied joint tables, all pairs of
+unembedding directions under their respective counterfactual laws are orthogonal.
 
 Source: [Park, Choe and Veitch, *The Linear Representation Hypothesis and the Geometry
-of Large Language Models*
-(Definition 3.1, p. 4, and Theorem 3.4, p. 5)][park2024conceptgeometry]. -/
-def IsCausalInnerProduct (separable : C → C → Prop) (directions : C → Fin d → ℝ)
+of Large Language Models* (Definition 3.1, p. 4)][park2024conceptgeometry]. -/
+def IsCausalInnerProduct [MeasurableSpace (V × V)] (γ : V → Fin d → ℝ)
+    (pairs : Concept V → ProbabilityMeasure (V × V))
+    (joint : Concept V → Concept V → Bool → Bool → Option V)
     (M : Matrix (Fin d) (Fin d) ℝ) : Prop :=
-  M.PosDef ∧ ∀ i j, separable i j → directions i ⬝ᵥ (M *ᵥ directions j) = 0
-
-/-- The matrix whose vocabulary-indexed columns are unembedding vectors with their
-uniform vocabulary mean subtracted.
-
-Source: [Park, Choe and Veitch, *The Linear Representation Hypothesis and the Geometry
-of Large Language Models* (Theorem 3.4, p. 5; §B.5, p. 15)][park2024conceptgeometry].
-This finite matrix representation of centering is specified here. -/
-noncomputable def centeredVocabulary [Fintype V] (γ : V → Fin d → ℝ) :
-    Matrix (Fin d) V ℝ :=
-  fun i y => (γ y - (Fintype.card V : ℝ)⁻¹ • ∑ z, γ z) i
-
-/-- The covariance of unembedding vectors under a uniform draw from the finite
-vocabulary: the mean outer product of each vector after subtracting the vocabulary mean.
-This uses denominator equal to the size of the vocabulary, not a sample correction.
-
-Source: [Park, Choe and Veitch, *The Linear Representation Hypothesis and the Geometry
-of Large Language Models* (Theorem 3.4, p. 5)][park2024conceptgeometry]. The finite-sum
-representation is specified here. -/
-noncomputable def vocabularyCovariance [Fintype V] (γ : V → Fin d → ℝ) :
-    Matrix (Fin d) (Fin d) ℝ :=
-  (Fintype.card V : ℝ)⁻¹ • (centeredVocabulary γ * (centeredVocabulary γ)ᵀ)
-
-/-- Applying a linear map `A` to the vocabulary vectors transports their covariance
-from `cov` to `A * cov * Aᵀ`.
-
-Source: derived here in the finite uniform model from [Park, Choe and Veitch,
-*The Linear Representation Hypothesis and the Geometry of Large Language Models*
-(§B.5, Eqs. (B.22)–(B.23), p. 15)][park2024conceptgeometry]. -/
-lemma vocabularyCovariance_mulVec [Fintype V] {e : ℕ} (A : Matrix (Fin e) (Fin d) ℝ)
-    (γ : V → Fin d → ℝ) :
-    vocabularyCovariance (fun y => A *ᵥ γ y) = A * vocabularyCovariance γ * Aᵀ := by
-  let c := (Fintype.card V : ℝ)⁻¹
-  have hmean : c • (∑ y, A *ᵥ γ y) = A *ᵥ (c • ∑ y, γ y) := by
-    rw [Matrix.mulVec_smul, Matrix.mulVec_sum]
-  have hc : centeredVocabulary (fun y => A *ᵥ γ y) = A * centeredVocabulary γ := by
-    ext i y
-    change ((A *ᵥ γ y) - c • (∑ z, A *ᵥ γ z)) i = _
-    rw [hmean, ← Matrix.mulVec_sub]
-    rfl
-  simp only [vocabularyCovariance, hc, Matrix.transpose_mul, Matrix.mul_smul,
-    Matrix.smul_mul, Matrix.mul_assoc]
+  M.PosDef ∧ ∀ W Z u v, IsCausallySeparable W Z (joint W Z) →
+    IsUnembeddingDirection γ W (pairs W) u → IsUnembeddingDirection γ Z (pairs Z) v →
+    u ⬝ᵥ (M *ᵥ v) = 0
 
 /-- With an invertible matrix `G` of concept directions, suppose that its columns
 are orthonormal for the symmetric metric `M`, and the coordinate projections
@@ -246,34 +213,78 @@ theorem whitening_basis (G M cov : Matrix (Fin d) (Fin d) ℝ) (v : Fin d → �
     simpa only [Matrix.mul_inv_rev, Matrix.nonsing_inv_nonsing_inv _ hG,
       Matrix.nonsing_inv_nonsing_inv _ hGt, hInvDiag, Matrix.mul_assoc] using h
 
-/-- On the supplied basis of mutually separable concepts, the inverse of the vocabulary
-covariance is a causal inner product if the projected covariance is diagonal in that
-basis's dual coordinates. No conclusion about other concept directions is asserted.
+/-- With a symmetric metric `M` and a basis `G` orthonormal for `M`, if the covariance
+in the dual coordinates `Gᵀ * M` is the identity, the inverse of the original
+positive-definite covariance `cov` equals `M`.
+
+Source: [Park, Choe and Veitch, *The Linear Representation Hypothesis and the Geometry
+of Large Language Models* (Eq. (3.3), identity choice for D, p. 5)][park2024conceptgeometry]. -/
+lemma inverseCovariance_eq_of_whitened (G M cov : Matrix (Fin d) (Fin d) ℝ)
+    (hM : Mᵀ = M) (hcov : cov.PosDef)
+    (hNorm : Gᵀ * M * G = 1) (hCov : Gᵀ * M * cov * M * G = 1) : cov⁻¹ = M := by
+  have hGram := (whitening_basis G M cov (fun _ => 1) hM hcov hNorm
+    (by simpa only [Matrix.diagonal_one] using hCov)).2.2.2
+  have hEq : Gᵀ * cov⁻¹ * G = Gᵀ * M * G := by
+    rw [hNorm]
+    simpa only [inv_one, Matrix.diagonal_one] using hGram
+  have hG := Matrix.isUnit_det_of_left_inverse hNorm
+  have hGt := Matrix.isUnit_det_transpose G hG
+  have cancel (A : Matrix (Fin d) (Fin d) ℝ) : Gᵀ⁻¹ * (Gᵀ * A * G) * G⁻¹ = A := by
+    rw [Matrix.mul_assoc Gᵀ A G, Matrix.nonsing_inv_mul_cancel_left _ _ hGt,
+      Matrix.mul_nonsing_inv_cancel_right _ _ hG]
+  simpa only [cancel] using congrArg (fun A => Gᵀ⁻¹ * A * G⁻¹) hEq
+
+/-- If the selected basis is orthonormal for `M` and its dual-coordinate projections have
+pairwise zero covariance under a uniform vocabulary draw, the inverse vocabulary covariance
+is positive definite and makes the distinct basis columns orthogonal. This statement permits
+an arbitrary positive diagonal projected covariance.
 
 Source: derived here from [Park, Choe and Veitch, *The Linear Representation Hypothesis and
- the Geometry of Large Language Models* (Theorem 3.4 and Eqs. (3.2)–(3.3), p. 5;
+ the Geometry of Large Language Models* (Theorem 3.4 and Eq. (3.2), p. 5;
  §B.5, p. 15)][park2024conceptgeometry]. -/
-lemma inverseCovariance_causal_on_basis [Fintype V] (γ : V → Fin d → ℝ)
+lemma inverseCovariance_orthogonal_basis [Fintype V] (γ : V → Fin d → ℝ)
     (G M : Matrix (Fin d) (Fin d) ℝ) (hM : Mᵀ = M)
-    (hcov : (vocabularyCovariance γ).PosDef) (hNorm : Gᵀ * M * G = 1)
-    (hUncorr : ∀ i j, i ≠ j →
-      vocabularyCovariance (fun y => (Gᵀ * M) *ᵥ γ y) i j = 0) :
-    IsCausalInnerProduct (· ≠ ·) (fun i j => G j i) (vocabularyCovariance γ)⁻¹ := by
-  let projCov := vocabularyCovariance (fun y => (Gᵀ * M) *ᵥ γ y)
+    (hcov : (covMatrix uniformWeight γ).PosDef) (hNorm : Gᵀ * M * G = 1)
+    (hUncorr : ∀ i j, i ≠ j → covMatrix uniformWeight (fun y => (Gᵀ * M) *ᵥ γ y) i j = 0) :
+    (covMatrix uniformWeight γ)⁻¹.PosDef ∧
+      ∀ i j : Fin d, i ≠ j →
+        (fun k => G k i) ⬝ᵥ ((covMatrix uniformWeight γ)⁻¹ *ᵥ fun k => G k j) = 0 := by
+  let projCov := covMatrix uniformWeight (fun y => (Gᵀ * M) *ᵥ γ y)
   have hDiag : projCov = Matrix.diagonal (fun i => projCov i i) := by
     ext i j
     by_cases hij : i = j
     · subst j
       rw [Matrix.diagonal_apply_eq]
     · exact (hUncorr i j hij).trans (Matrix.diagonal_apply_ne _ hij).symm
-  have hProj : projCov = Gᵀ * M * vocabularyCovariance γ * M * G := by
+  have hProj : projCov = Gᵀ * M * covMatrix uniformWeight γ * M * G := by
     dsimp only [projCov]
-    simp only [vocabularyCovariance_mulVec, Matrix.transpose_mul, Matrix.transpose_transpose,
+    simp only [covMatrix_mulVec, Matrix.transpose_mul, Matrix.transpose_transpose,
       hM, Matrix.mul_assoc]
   obtain ⟨_, hPos, _, hGram⟩ := whitening_basis G M _ _ hM hcov hNorm (hProj.symm.trans hDiag)
   refine ⟨hPos, fun i j hij => ?_⟩
-  have hEntry : (Gᵀ * ((vocabularyCovariance γ)⁻¹ * G)) i j = 0 := by
+  have hEntry : (Gᵀ * ((covMatrix uniformWeight γ)⁻¹ * G)) i j = 0 := by
     rw [← Matrix.mul_assoc, hGram, Matrix.diagonal_apply_ne _ hij]
   simpa only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.mulVec, dotProduct] using hEntry
+
+/-- For an existing causal inner product `M` and an `M`-orthonormal basis `G`, if the
+uniform-vocabulary projections in the dual coordinates have identity covariance, then
+the inverse vocabulary covariance is a causal inner product for every separable pair.
+
+Source: derived here from [Park, Choe and Veitch, *The Linear Representation Hypothesis
+and the Geometry of Large Language Models*
+(Definition 3.1, p. 4; Eq. (3.3), p. 5)][park2024conceptgeometry]. -/
+lemma inverseCovariance_isCausalInnerProduct_of_whitened [Fintype V] [MeasurableSpace (V × V)]
+    (γ : V → Fin d → ℝ) (pairs : Concept V → ProbabilityMeasure (V × V))
+    (joint : Concept V → Concept V → Bool → Bool → Option V)
+    (G M : Matrix (Fin d) (Fin d) ℝ) (hM : IsCausalInnerProduct γ pairs joint M)
+    (hcov : (covMatrix uniformWeight γ).PosDef) (hNorm : Gᵀ * M * G = 1)
+    (hWhitened : covMatrix uniformWeight (fun y => (Gᵀ * M) *ᵥ γ y) = 1) :
+    IsCausalInnerProduct γ pairs joint (covMatrix uniformWeight γ)⁻¹ := by
+  have hSymm := (Matrix.isHermitian_iff_isSymm.mp hM.1.isHermitian).eq
+  have hCov : Gᵀ * M * covMatrix uniformWeight γ * M * G = 1 := by
+    simpa only [covMatrix_mulVec, Matrix.transpose_mul, Matrix.transpose_transpose, hSymm,
+      Matrix.mul_assoc] using hWhitened
+  rw [inverseCovariance_eq_of_whitened G M _ hSymm hcov hNorm hCov]
+  exact hM
 
 end Cslib.MachineLearning.ConceptGeometry
