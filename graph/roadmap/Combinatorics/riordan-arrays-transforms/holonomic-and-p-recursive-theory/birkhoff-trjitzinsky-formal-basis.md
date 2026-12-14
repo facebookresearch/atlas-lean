@@ -13,7 +13,7 @@ $$
 \sum_{j=0}^{m}(\log n)^j\sum_{s=0}^{\infty}c_{j,s}n^{-s/r},
 $$
 
-where $\kappa\in\mathbb{Q}$, $r\in\mathbb{Z}_{>0}$, $\omega\in\mathbb{C}^{\times}$, $Q\in\mathbb{C}[z]$ has $Q(0)=0$ and degree at most $r-1$, $\alpha\in\mathbb{C}$, $m\in\mathbb{N}$, and the leading coefficients $c_{j,0}$ do not all vanish. Formal linear independence means that their formal Casoratian is nonzero.
+where $\kappa\in\mathbb{Q}$, $r\in\mathbb{Z}_{>0}$, $\omega\in\mathbb{C}^{\times}$, $Q\in\mathbb{C}[z]$ has $Q(0)=0$ and degree at most $r-1$, $\alpha\in\mathbb{C}$, $m\in\mathbb{N}$, and the leading coefficients $c_{j,0}$ do not all vanish. Following Wimp and Zeilberger's Definition 3, formal linear independence means that their formal Casoratian is nonzero.
 
 ## Depends on
 

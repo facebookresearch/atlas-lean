@@ -24,7 +24,6 @@ Stanley's algebraic theory of D-finite formal power series and P-recursive seque
 ## Related topics
 
 - [Poincaré–Perron theorem for linear recurrences](../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/poincare-perron-recurrence-asymptotics.md): constant-limit-coefficient asymptotic ratio theorem
-
 - [P-recursive sequences](../../../NumberTheory/linear-recurrences/recurrence-theory/is-precursive-sequence.md): integer-valued linear recurrences with polynomial coefficients
 - [C-finite polynomial sequences](../sequence-transforms/is-cfinite-sequence.md): constant-coefficient special case of P-recursive sequences
 - [Hadamard products of rational series](../../../Algebra/polynomials/binomial-convolutions-of-rational-power-series/hadamard-product-rational.md): rational special case of D-finite Hadamard closure
