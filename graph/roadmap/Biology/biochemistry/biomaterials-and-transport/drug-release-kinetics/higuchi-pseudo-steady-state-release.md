@@ -10,14 +10,6 @@ $$
 M(t) = \sqrt{(2 A - C_s) C_s D t}.
 $$
 
-## Depends on
-
-- [Higuchi pseudo-steady-state moving-front release model](higuchi-moving-front-release-model.md)
-
-## Proof depends on
-
-- [Higuchi pseudo-steady-state moving-front release model](higuchi-moving-front-release-model.md)
-
 ## Sources
 
 - C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems", *Pharmaceutics* 11(3) (2019), 140, <https://doi.org/10.3390/pharmaceutics11030140> (PMC6471682): section "3.1.2. Steady-State Higuchi’s Moving Boundary Model", Eq. (29) ($M(t) = \sqrt{(2 A - C_s) C_s D t}$).
