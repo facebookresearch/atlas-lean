@@ -31,6 +31,7 @@ The final theorem retains the statement from UnsolvedMath record UM-30006960 (`E
 `ulamai/UnsolvedMath` v1.8.0, CC BY 4.0.
 
 Source: [Dvořák, Hu and Sereni, arXiv:1806.03880v2](https://arxiv.org/pdf/1806.03880v2),
+[Advances in Combinatorics 2019, Paper No. 5](https://doi.org/10.19086/aic.10811),
 Theorem 2, Lemma 3, Corollary 4, Lemmas 5–8 and the final construction, pp. 2–8.
 -/
 
@@ -851,6 +852,7 @@ of $a$ colors per vertex, yet has an assignment of $2a$ colors per vertex that a
 no choice of two colors per vertex disjoint across every edge.
 
 Source: Z. Dvořák, X. Hu and J.-S. Sereni, *A 4-choosable Graph that is Not (8:2)-choosable*,
+[Advances in Combinatorics 2019, Paper No. 5](https://doi.org/10.19086/aic.10811),
 [Theorem 2, p. 2](https://arxiv.org/pdf/1806.03880v2#page=2) and the
 [concluding remarks, p. 8](https://arxiv.org/pdf/1806.03880v2#page=8). The authors explicitly
 state the conclusion for every $a\ge4$. -/
@@ -870,6 +872,7 @@ $(a,b)$-choosable graph is $(am,bm)$-choosable for all positive integers $a,b,m$
 
 Sources:
 - Z. Dvořák, X. Hu and J.-S. Sereni, *A 4-choosable Graph that is Not (8:2)-choosable*,
+  [Advances in Combinatorics 2019, Paper No. 5](https://doi.org/10.19086/aic.10811),
   [Theorem 2, p. 2](https://arxiv.org/pdf/1806.03880v2#page=2), states the counterexample;
   [p. 8](https://arxiv.org/pdf/1806.03880v2#page=8) completes its proof and gives the
   concluding remarks.

@@ -10,3 +10,5 @@
 | [atlas-merge-queue](atlas-merge-queue/SKILL.md) | GitHub's merge queue, not used today; its rule on helper declarations always applies |
 | [atlas-orchestrate-fleet](atlas-orchestrate-fleet/SKILL.md) | Running a fleet of agents across machines |
 | [atlas-manage-machine](atlas-manage-machine/SKILL.md) | Running the agents on one machine of a fleet |
+| [atlas-fleet-overhead-budgets](atlas-fleet-overhead-budgets/SKILL.md) | Adding or changing a gate, rule, check or review step, or a fleet metric crossing a tripwire: the overhead budgets |
+| [atlas-harness-retrospective](atlas-harness-retrospective/SKILL.md) | The six-hourly review of fleet overhead, or a budget tripwire firing: finding and shipping fixes |
