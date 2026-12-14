@@ -4,4 +4,4 @@ Let $(\Omega, \mu)$ be a measure space and $X : \Omega \to \mathbb R$, and let $
 
 $$\varphi(z) = \int_\Omega e^{zX(\omega)}\,d\mu(\omega), \qquad z \in \mathbb C,$$
 
-a Bochner integral, taken to be $0$ when the integrand is not integrable, is analytic on a neighbourhood of every $z$ whose real part lies in the interior of $I$.
+a Bochner integral, taken to be $0$ when the integrand is not integrable, is analytic at every $z$ whose real part lies in the interior of $I$.
