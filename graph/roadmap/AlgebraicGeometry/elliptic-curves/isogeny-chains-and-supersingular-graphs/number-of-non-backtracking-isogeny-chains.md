@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Counting subgroups of prime-power order in the torsion of an elliptic curve](number-of-cyclic-subgroups-of-prime-power-torsion.md)
+- [Subgroups of order ℓ^m of an elliptic curve and separable ℓ^m-isogenies](subgroups-of-prime-power-order-of-an-elliptic-curve.md)
 
 ## Expansion
 

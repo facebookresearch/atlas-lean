@@ -18,7 +18,7 @@ if and only if there is a [cyclic isogeny](../isogeny-chains-and-supersingular-g
 
 ## Proof depends on
 
-- [Counting subgroups of prime-power order in the torsion of an elliptic curve](../isogeny-chains-and-supersingular-graphs/number-of-cyclic-subgroups-of-prime-power-torsion.md)
+- [Subgroups of order ℓ^m of an elliptic curve and separable ℓ^m-isogenies](../isogeny-chains-and-supersingular-graphs/subgroups-of-prime-power-order-of-an-elliptic-curve.md)
 
 ## Expansion
 

@@ -27,7 +27,7 @@ For $\ell=2$ the input is a bit string of length $n$, as in Charles, Goren and L
 - [Existence and uniqueness of the dual isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/dual-isogeny.md)
 - [Chain of isogenies without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/isogeny-chain-without-backtracking.md)
 - [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
-- [Counting subgroups of prime-power order in the torsion of an elliptic curve](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/number-of-cyclic-subgroups-of-prime-power-torsion.md)
+- [Subgroups of order ℓ^m of an elliptic curve and separable ℓ^m-isogenies](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/subgroups-of-prime-power-order-of-an-elliptic-curve.md)
 - [Supersingularity is an isogeny invariant](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/supersingularity-is-an-isogeny-invariant.md)
 
 ## Proof depends on
