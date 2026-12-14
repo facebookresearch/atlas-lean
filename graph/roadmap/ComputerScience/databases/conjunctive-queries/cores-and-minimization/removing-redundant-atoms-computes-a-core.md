@@ -6,10 +6,6 @@ one such atom from $S$. This procedure terminates after at most $|A_q|$ removals
 conjunctive query with head $\bar x$ and body the final $S$ is a [core](minimizations-and-cores-of-conjunctive-queries.md)
 of $q$.
 
-## Depends on
-
-- [Minimizations and cores of conjunctive queries](minimizations-and-cores-of-conjunctive-queries.md)
-
 ## Sources
 
 - M. Arenas, P. Barceló, L. Libkin, W. Martens and A. Pieris, *Database Theory: Querying Data*, preliminary version of 19 August 2022, open access at <https://github.com/pdm-book/community>, Algorithm 4 (ComputeCore) and Lemma 16.6 (pp. 126–127).
