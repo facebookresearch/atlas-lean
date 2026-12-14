@@ -19,7 +19,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Corestriction in degree zero is the norm](cor-zero-apply.md)
 - [Degree-one continuous cohomology with trivial action](h1-iso-of-is-trivial.md)
 - [Derived Discrete GModules](axiom-derived-cohomology.md)
-- [Inflation, restriction and conjugation](inflation-restriction-conjugation.md)
 - [Long Exact Sequence](untitled.md)
 - [Map Additive](map-nsmul.md)
 - [PGroup Fixed Vector](exists-ne-zero-forall-apply-eq-of-is-pgr.md)
