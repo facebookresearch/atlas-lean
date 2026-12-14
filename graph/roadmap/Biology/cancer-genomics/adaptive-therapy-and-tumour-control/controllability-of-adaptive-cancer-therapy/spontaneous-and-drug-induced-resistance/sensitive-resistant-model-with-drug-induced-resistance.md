@@ -15,7 +15,7 @@ Resistance thus arises spontaneously at rate $\epsilon$ and is induced by the dr
 
 **Theorem (eventual resistance).** For every such $u$ and initial condition in $\mathcal{T} \setminus \{(0,0)\}$, $(S(t), R(t)) \to (0, 1)$ as $t \to \infty$. The origin $(0,0)$ is an equilibrium for every $u$.
 
-**Identifiability.** Suppose $d > 0$. For a purely sensitive initial tumour, $S(0) = S_0 \in (0, 1)$ and $R(0) = 0$, the [observations](../observations.md) are the eight values at $t = 0$: $V(0)$ and $V'(0)$ under $u \equiv 0$, $V'(0)$ under $u \equiv 1$, $V''(0)$ under $u \equiv 0, 1, 2$, and $V'''(0)$ under $u \equiv 0$ and under $u(t) = t$, where $V = S + R$ (the source's Eq. (A13)). If two admissible parameter sets with initial fractions $S_0, S_0' \in (0, 1)$ give the same observations, then the parameters $\epsilon$, $\alpha$, $d$, $p_r$ and the initial fractions agree (structural identifiability).
+**Identifiability.** Suppose $d > 0$. For a purely sensitive initial tumour, $S(0) = S_0 \in (0, 1)$ and $R(0) = 0$, the [observations](../observations.md) are the eight values at $t = 0$: $V(0)$ and $V'(0)$ under $u \equiv 0$, $V'(0)$ under $u \equiv 1$, $V''(0)$ under $u \equiv 0, 1, 2$, and $V'''(0)$ under $u \equiv 0$ and under $u(t) = t$, where $V = S + R$ (the source's Eq. (A13)). If two [admissible parameter](../admissible-2.md) sets with initial fractions $S_0, S_0' \in (0, 1)$ give the same observations, then the parameters $\epsilon$, $\alpha$, $d$, $p_r$ and the initial fractions agree (structural identifiability).
 
 ## Sources
 
