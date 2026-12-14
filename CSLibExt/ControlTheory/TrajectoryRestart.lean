@@ -38,8 +38,6 @@ theorem trajectory_restart (S : Cslib.FLTS X U) (x₀ : X) (input : ℕ → U) (
     (fun n => input (start + n)) ?_ ?_
   · simp only [Nat.add_zero]
   · intro n
-    change trajectory S x₀ input (start + (n + 1)) =
-      S.tr (trajectory S x₀ input (start + n)) (input (start + n))
     rw [Nat.add_succ, trajectory_succ]
 
 /-- From the same initial state, input streams that agree at every index strictly
