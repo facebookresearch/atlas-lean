@@ -387,6 +387,52 @@ private theorem filter_length_mul_le_sum (f : V × V → ℚ) (p : V × V → Bo
       · simp only [hp, Bool.false_eq_true, ite_false]
         linarith
 
+omit [DecidableEq V] in
+/-- **Averaging step of Karger's bound.** Let $G$ be a valid multigraph state with $n \ge 3$
+vertices, at least one edge and minimum cut size $k$, and let $X$ be a map from vertices to
+booleans with exactly $k$ crossing edges in $G$. If $g$ is nonnegative on the edges of $G$ and
+$g(e) \ge 2/((n-1)(n-2))$ for every edge $e$ of $G$ whose endpoints $X$ does not separate, then
+the average of $g$ over the edges of $G$, counted with multiplicity, is at least $2/(n(n-1))$. -/
+private theorem two_div_le_edge_average {st : State V} (hv : st.Valid) {k : ℕ}
+    (hmin : IsMinCut st k) {X : V → Bool} (hk : cutSize st.edges X = k)
+    (hn3 : 3 ≤ st.verts.length) (hE : st.edges ≠ []) (g : V × V → ℚ)
+    (hg0 : ∀ e ∈ st.edges, 0 ≤ g e)
+    (hg : ∀ e ∈ st.edges, X e.1 = X e.2 →
+      2 / (((st.verts.length - 1 : ℕ) : ℚ) * (((st.verts.length - 1 : ℕ) : ℚ) - 1)) ≤ g e) :
+    2 / ((st.verts.length : ℚ) * (st.verts.length - 1)) ≤
+      (st.edges.map g).sum / st.edges.length := by
+  have hm : 0 < st.edges.length := List.length_pos_of_ne_nil hE
+  set c : ℚ := 2 / (((st.verts.length - 1 : ℕ) : ℚ) * (((st.verts.length - 1 : ℕ) : ℚ) - 1))
+    with hc
+  have hsum := filter_length_mul_le_sum g (fun e => !(X e.1 != X e.2)) c st.edges hg0
+    fun e he hne => hg e he (by simpa using hne)
+  have hkm : k ≤ st.edges.length := by
+    rw [← hk, cutSize]; exact List.length_filter_le _ _
+  have hcount : (st.edges.filter fun e => !(X e.1 != X e.2)).length =
+      st.edges.length - k := by
+    have := List.length_eq_length_filter_add (l := st.edges) (fun e => X e.1 != X e.2)
+    rw [cutSize] at hk
+    omega
+  have hdeg := card_mul_le_two_mul_edges hv hmin (by omega)
+  rw [hcount] at hsum
+  rw [le_div_iff₀ (by exact_mod_cast hm)]
+  refine le_trans ?_ hsum
+  -- arithmetic: `2 m / (n (n - 1)) ≤ (m - k) · 2 / ((n - 1) (n - 2))` from `n k ≤ 2 m`
+  have hN : (3 : ℚ) ≤ st.verts.length := by exact_mod_cast hn3
+  have hcast1 : ((st.verts.length - 1 : ℕ) : ℚ) = st.verts.length - 1 := by
+    rw [Nat.cast_sub (by omega)]; simp
+  have hcast2 : ((st.edges.length - k : ℕ) : ℚ) = st.edges.length - k := by
+    rw [Nat.cast_sub hkm]
+  have hdeg' : (st.verts.length : ℚ) * k ≤ 2 * st.edges.length := by exact_mod_cast hdeg
+  rw [hc, hcast1, hcast2]
+  set N : ℚ := (st.verts.length : ℚ)
+  set M : ℚ := (st.edges.length : ℚ)
+  have h1 : 0 < N - 1 := by linarith
+  have h2 : 0 < N - 1 - 1 := by linarith
+  have hN0 : 0 < N := by linarith
+  rw [div_mul_eq_mul_div, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
+  nlinarith [mul_pos hN0 h1, mul_pos h1 h2]
+
 private theorem successProb_ge_aux (k : ℕ) : ∀ (fuel : ℕ) (st : State V), st.Valid →
     IsMinCut st k → 2 ≤ st.verts.length → st.verts.length ≤ fuel + 2 →
     2 / ((st.verts.length : ℚ) * (st.verts.length - 1)) ≤ successProb k fuel st
@@ -409,45 +455,13 @@ private theorem successProb_ge_aux (k : ℕ) : ∀ (fuel : ℕ) (st : State V), 
         push Not at hstop
         obtain ⟨hn3, hE⟩ := hstop
         obtain ⟨X, hX, hk⟩ := hmin.1
-        have hm : 0 < st.edges.length := List.length_pos_of_ne_nil hE
-        set c : ℚ := 2 / (((st.verts.length - 1 : ℕ) : ℚ) * (((st.verts.length - 1 : ℕ) : ℚ) - 1))
-          with hc
-        have hgood : ∀ e ∈ st.edges, (!(X e.1 != X e.2)) = true →
-            c ≤ successProb k fuel (contract st e) := by
-          intro e he hne
-          have hsame : X e.1 = X e.2 := by simpa using hne
-          obtain ⟨hv', hlen'⟩ := valid_contract hv he
-          have := successProb_ge_aux k fuel (contract st e) hv'
-            (isMinCut_contract hv hmin hX hk he hsame) (by omega) (by omega)
-          rwa [hlen'] at this
-        have hsum := filter_length_mul_le_sum (fun e => successProb k fuel (contract st e))
-          (fun e => !(X e.1 != X e.2)) c st.edges (fun e _ => successProb_nonneg k fuel _) hgood
-        have hkm : k ≤ st.edges.length := by
-          rw [← hk, cutSize]; exact List.length_filter_le _ _
-        have hcount : (st.edges.filter fun e => !(X e.1 != X e.2)).length =
-            st.edges.length - k := by
-          have := List.length_eq_length_filter_add (l := st.edges) (fun e => X e.1 != X e.2)
-          rw [cutSize] at hk
-          omega
-        have hdeg := card_mul_le_two_mul_edges hv hmin hn
-        rw [hcount] at hsum
-        rw [le_div_iff₀ (by exact_mod_cast hm)]
-        refine le_trans ?_ hsum
-        -- arithmetic: `2 m / (n (n - 1)) ≤ (m - k) · 2 / ((n - 1) (n - 2))` from `n k ≤ 2 m`
-        have hN : (3 : ℚ) ≤ st.verts.length := by exact_mod_cast hn3
-        have hcast1 : ((st.verts.length - 1 : ℕ) : ℚ) = st.verts.length - 1 := by
-          rw [Nat.cast_sub (by omega)]; simp
-        have hcast2 : ((st.edges.length - k : ℕ) : ℚ) = st.edges.length - k := by
-          rw [Nat.cast_sub hkm]
-        have hdeg' : (st.verts.length : ℚ) * k ≤ 2 * st.edges.length := by exact_mod_cast hdeg
-        rw [hc, hcast1, hcast2]
-        set N : ℚ := (st.verts.length : ℚ)
-        set M : ℚ := (st.edges.length : ℚ)
-        have h1 : 0 < N - 1 := by linarith
-        have h2 : 0 < N - 1 - 1 := by linarith
-        have hN0 : 0 < N := by linarith
-        rw [div_mul_eq_mul_div, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [mul_pos hN0 h1, mul_pos h1 h2]
+        refine two_div_le_edge_average hv hmin hk hn3 hE
+          (fun e => successProb k fuel (contract st e)) (fun e _ => successProb_nonneg k fuel _)
+          fun e he hsame => ?_
+        obtain ⟨hv', hlen'⟩ := valid_contract hv he
+        have := successProb_ge_aux k fuel (contract st e) hv'
+          (isMinCut_contract hv hmin hX hk he hsame) (by omega) (by omega)
+        rwa [hlen'] at this
 
 /-- **Karger's bound.** Let $G$ be a valid multigraph with $n \ge 2$ vertices and minimum cut
 size $k$. Then the contraction process on $G$, with $n$ contractions allowed, returns $k$ with
@@ -700,52 +714,19 @@ private theorem surviveProb_ge_aux (X : V → Bool) (k : ℕ) (hk1 : 1 ≤ k) :
       · rw [surviveProb, ite_eq_right_iff.2 fun h => absurd h hstop]
         push Not at hstop
         obtain ⟨hn3, -⟩ := hstop
-        have hm : 0 < st.edges.length := List.length_pos_of_ne_nil hE
-        set c : ℚ := 2 / (((st.verts.length - 1 : ℕ) : ℚ) * (((st.verts.length - 1 : ℕ) : ℚ) - 1))
-          with hc
-        have hgood : ∀ e ∈ st.edges, (!(X e.1 != X e.2)) = true →
-            c ≤ (fun e => if X e.1 = X e.2 then surviveProb X fuel (contract st e) else 0) e := by
-          intro e he hne
-          have hsame : X e.1 = X e.2 := by simpa using hne
-          simp only [hsame, ite_true]
-          obtain ⟨hv', hlen'⟩ := valid_contract hv he
-          obtain ⟨hX', hk'⟩ := isCut_contract hv he hX hsame
-          have := surviveProb_ge_aux X k hk1 fuel (contract st e) hv'
-            (isMinCut_contract hv hmin hX hk he hsame) hX' (hk'.trans hk) (by omega) (by omega)
-          rwa [hlen'] at this
-        have hsum := filter_length_mul_le_sum
+        refine two_div_le_edge_average hv hmin hk hn3 hE
           (fun e => if X e.1 = X e.2 then surviveProb X fuel (contract st e) else 0)
-          (fun e => !(X e.1 != X e.2)) c st.edges
           (fun e _ => by
             split_ifs
             · exact surviveProb_nonneg X fuel _
             · exact le_rfl)
-          hgood
-        have hkm : k ≤ st.edges.length := by
-          rw [← hk, cutSize]; exact List.length_filter_le _ _
-        have hcount : (st.edges.filter fun e => !(X e.1 != X e.2)).length =
-            st.edges.length - k := by
-          have := List.length_eq_length_filter_add (l := st.edges) (fun e => X e.1 != X e.2)
-          rw [cutSize] at hk
-          omega
-        have hdeg := card_mul_le_two_mul_edges hv hmin hn
-        rw [hcount] at hsum
-        rw [le_div_iff₀ (by exact_mod_cast hm)]
-        refine le_trans ?_ hsum
-        have hN : (3 : ℚ) ≤ st.verts.length := by exact_mod_cast hn3
-        have hcast1 : ((st.verts.length - 1 : ℕ) : ℚ) = st.verts.length - 1 := by
-          rw [Nat.cast_sub (by omega)]; simp
-        have hcast2 : ((st.edges.length - k : ℕ) : ℚ) = st.edges.length - k := by
-          rw [Nat.cast_sub hkm]
-        have hdeg' : (st.verts.length : ℚ) * k ≤ 2 * st.edges.length := by exact_mod_cast hdeg
-        rw [hc, hcast1, hcast2]
-        set N : ℚ := (st.verts.length : ℚ)
-        set M : ℚ := (st.edges.length : ℚ)
-        have h1 : 0 < N - 1 := by linarith
-        have h2 : 0 < N - 1 - 1 := by linarith
-        have hN0 : 0 < N := by linarith
-        rw [div_mul_eq_mul_div, mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [mul_pos hN0 h1, mul_pos h1 h2]
+          fun e he hsame => ?_
+        simp only [hsame, ite_true]
+        obtain ⟨hv', hlen'⟩ := valid_contract hv he
+        obtain ⟨hX', hk'⟩ := isCut_contract hv he hX hsame
+        have := surviveProb_ge_aux X k hk1 fuel (contract st e) hv'
+          (isMinCut_contract hv hmin hX hk he hsame) hX' (hk'.trans hk) (by omega) (by omega)
+        rwa [hlen'] at this
 
 /-- **Each minimum cut survives with probability at least $2/(n(n-1))$.** Let $G$ be a valid
 multigraph with $n \ge 2$ vertices whose minimum cut size $k$ is at least $1$, and let $X$ be a
