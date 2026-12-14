@@ -16,10 +16,10 @@ Here $I_p(X)$ consists of all holomorphic germs vanishing on $X$ near $p$, and p
 
 ## Proof depends on
 
-- [Regularity after a linear change of coordinates](../../rings-of-convergent-power-series/exists-is-regular-in-z1-comap-equiv.md): translate to the origin and choose a regular coordinate for a nonzero germ vanishing on the analytic set.
-- [Weierstrass preparation theorem](../../weierstrass-preparation.md): start from a monic fiber polynomial whose zero set contains the given germ.
-- [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md): once the local holomorphic sheets away from the discriminant are known, their number in a given component is locally constant, hence constant on the connected parameter complement.
-- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): small circles around zeros in the exceptional fibers show that each zero of a continued factor is approached by zeros from the complement of the discriminant.
+- [Regularity after a linear change of coordinates](../../rings-of-convergent-power-series/exists-is-regular-in-z1-comap-equiv.md)
+- [Weierstrass preparation theorem](../../weierstrass-preparation.md)
+- [Is Connected set Of ne zero](../is-connected-set-of-ne-zero.md)
+- [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md)
 
 ## Expansion
 
