@@ -10,6 +10,8 @@
 - [CONNECTED DOMINATING SET is NP-complete](connected-dominating-set-np-complete.md)
 - [Instances of CONNECTED DOMINATING SET ON SPLIT GRAPHS](split-connected-dominating-set-instance.md)
 - [The CONNECTED DOMINATING SET ON SPLIT GRAPHS decision problem](split-connected-dominating-set-dec.md)
+- [CONNECTED DOMINATING SET ON SPLIT GRAPHS belongs to NP](split-connected-dominating-set-mem-np.md)
+- [SAT reduces to CONNECTED DOMINATING SET ON SPLIT GRAPHS](sat-dec-poly-many-one-red-split-connecte.md)
 - [CONNECTED DOMINATING SET ON SPLIT GRAPHS is NP-complete](split-connected-dominating-set-np-comple.md)
 - [Well-formed instances of CONNECTED DOMINATING SET ON SPLIT GRAPHS](well-formed-5.md)
 - [Well-formed CONNECTED DOMINATING SET on 4-regular graphs instances](well-formed-2.md)
