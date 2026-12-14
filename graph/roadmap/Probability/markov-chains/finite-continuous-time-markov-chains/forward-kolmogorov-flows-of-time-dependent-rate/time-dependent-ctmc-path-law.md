@@ -6,25 +6,24 @@ Fix a finite state space $S$, a horizon $t > 0$, and rates $r_\tau(n, m) \ge 0$ 
 
 $$p_0(n_0)\,\Bigl(\prod_{j=1}^{N} r_{\tau_j}(n_{j-1}, n_j)\Bigr)\,\exp\Bigl(-\int_0^t R_\sigma(n(\sigma))\,\mathrm{d}\sigma\Bigr).$$
 
-The jump count $N$ is finite $P$-almost surely and is a random variable on this $\sigma$-algebra, so functionals summed over jumps are measurable. The one-time marginals are the [forward Kolmogorov flow](is-forward-flow.md): $P(n(\tau) = n) = p(n, \tau)$ for every $\tau \in [0, t]$, with $p$ the flow from $p_0$.
+The density integrates to $1$, so the construction does not explode and $P$ is a probability measure on $\Omega$; $N$ is a random variable on this $\sigma$-algebra, so functionals summed over jumps are measurable. That the one-time marginals of $P$ are the forward flow is a separate statement, on the page for [one-time marginals](time-dependent-marginals-are-forward-flow.md).
 
-Continuity of $\tau \mapsto r_\tau$ on the compact $[0, t]$ bounds the escape rates there, which is what makes $N$ almost surely finite; it is also what the existence of the forward flow needs.
+Continuity of $\tau \mapsto r_\tau$ on the compact $[0, t]$ bounds the escape rates there, which is what rules out explosion; it is also what the existence of the forward flow needs.
 
 ## Context
 
-The time-homogeneous path law is the usual starting point for continuous-time Markov chains. Driven systems, where a protocol moves the rates, need the time-dependent version: it is the measure against which trajectory functionals such as the entropy produced along a path are defined.
+The [time-homogeneous path law](../stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md), the special case of a constant rate matrix, is the usual starting point for continuous-time Markov chains. Driven systems, where a protocol moves the rates, need the time-dependent version: it is the measure against which trajectory functionals such as the entropy produced along a path are defined.
 
 ## Depends on
 
 - [Rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 - [Forward Kolmogorov flow](is-forward-flow.md)
-- [Path law of a finite continuous-time Markov chain with a random start](../stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md)
 
 ## Proof depends on
 
-- [Existence of forward flows](exists-is-forward-flow.md)
-- [Forward Kolmogorov flow](is-forward-flow.md)
+- [Rate matrix](../rate-matrices-of-finite-continuous-time-markov-c/is-rate-matrix.md)
 
 ## Sources
 
-- J. R. Norris, *Markov Chains*, Cambridge University Press, 1997, Chapter 2 (the jump-chain and holding-time construction of a continuous-time chain, and its path law, in the time-homogeneous case).
+- U. Seifert, Stochastic thermodynamics, fluctuation theorems and molecular machines, Rep. Prog. Phys. 75 (2012), 126001, Sec. 6.1.3 "Path weight and dynamical action", Eqs. (116)-(118): for time-dependent rates $w_{nm}(\tau)$ it defines the instantaneous escape rate $r_n(\tau) = \sum_{m \ne n} w_{nm}(\tau)$, gives the no-jump weight $\exp[-\int_0^t r_{n_0}(\tau)\,\mathrm{d}\tau]$, and gives the weight of a trajectory with $J \ge 1$ jumps as the product of the jump rates at their own jump times with the survival factors over the intervals between them, which telescope into the single escape integral written above. <https://arxiv.org/abs/1205.4176>
+- J. R. Norris, *Markov Chains*, Cambridge University Press, 1997, Chapter 2 (background: the jump-chain and holding-time construction, in the time-homogeneous case).

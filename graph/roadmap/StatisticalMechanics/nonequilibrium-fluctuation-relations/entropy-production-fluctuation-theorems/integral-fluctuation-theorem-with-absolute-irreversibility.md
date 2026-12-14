@@ -20,7 +20,7 @@ The defect can be positive. For two states $0$ and $1$ with rate $1$ in each dir
 
 - [The reverse path density is the exponential of minus the total entropy production](reverse-path-density-is-exponential-entropy.md)
 - [Lebesgue decomposition of a measure](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md)
-- [Radon–Nikodym theorem for finite signed measures](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/with-density-rn-deriv-eq.md)
+- [Integrating against a Radon–Nikodym derivative](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
 - [Mutually singular vector measures](../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/mutually-singular-measures/mutually-singular.md)
 
 ## Proof outline

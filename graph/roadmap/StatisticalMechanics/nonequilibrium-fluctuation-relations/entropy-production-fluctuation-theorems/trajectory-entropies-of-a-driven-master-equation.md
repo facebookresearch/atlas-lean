@@ -8,7 +8,7 @@ Along a trajectory, the three entropies are
 - the **medium entropy** $\displaystyle\Delta s_m = \sum_{j=1}^{N} \ln\frac{r_{\lambda(\tau_j)}(n_{j-1}, n_j)}{r_{\lambda(\tau_j)}(n_j, n_{j-1})}$, each rate taken at the protocol value at its own jump time, with $n_{j-1} \to n_j$ the $j$-th jump;
 - the **total entropy production** $\Delta s_{\mathrm{tot}} = \Delta s + \Delta s_m$.
 
-$\Delta s_{\mathrm{tot}}$ is defined on the set where all three terms are finite, which the hypotheses make a set of full $P$-measure: reversibility gives every jump that occurs a positive reverse rate, so each logarithm in $\Delta s_m$ is finite; continuity of the rates on the compact $[0, t]$ bounds the escape rates, so $N$ is almost surely finite and the sum is a finite sum; and $p_0(n(0)) > 0$ and $p(n(t), t) > 0$ hold almost surely because the one-time marginals of $P$ are the forward flow.
+$\Delta s_{\mathrm{tot}}$ is defined on the set where all three terms are finite, which the hypotheses make a set of full $P$-measure: reversibility gives every jump that occurs a positive reverse rate, so each logarithm in $\Delta s_m$ is finite; continuity of the rates on the compact $[0, t]$ bounds the escape rates, so $N$ is almost surely finite and the sum is a finite sum; and $p_0(n(0)) > 0$ and $p(n(t), t) > 0$ hold almost surely because the one-time marginals of $P$ are the forward flow, which also makes the flow written here the unique one from $p_0$.
 
 The **reversed process** runs the protocol backwards, $\tilde\lambda(\tau) = \lambda(t - \tau)$, started from the forward final law $p(\cdot, t)$. Its path law is carried to $\Omega$ by the time reflection $\tilde n(\tau) = n(t - \tau)$, taken in its right-continuous version, and the resulting measure on $\Omega$ is written $\tilde P$.
 
@@ -18,6 +18,8 @@ The **reversed process** runs the protocol backwards, $\tilde\lambda(\tau) = \la
 - [Forward Kolmogorov flow](../../../Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/is-forward-flow.md)
 - [Path law of a finite continuous-time Markov chain with time-dependent rates](../../../Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/time-dependent-ctmc-path-law.md)
 - [Existence of forward flows](../../../Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/exists-is-forward-flow.md)
+- [Uniqueness of forward flows](../../../Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/forward-flow-unique.md)
+- [One-time marginals of a time-dependent chain are the forward flow](../../../Probability/markov-chains/finite-continuous-time-markov-chains/forward-kolmogorov-flows-of-time-dependent-rate/time-dependent-marginals-are-forward-flow.md)
 
 ## Proof depends on
 

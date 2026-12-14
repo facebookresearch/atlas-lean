@@ -10,6 +10,7 @@ This node records two further parts of the source's treatment: its overdamped La
 
 - [Trajectory entropies of a driven master equation](trajectory-entropies-of-a-driven-master-equation.md)
 - [Overdamped and underdamped Langevin stochastic dynamics](../langevin-fokker-planck-and-linear-response/overdamped-and-underdamped-langevin-dynamics.md)
+- [Detailed balance](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/is-detailed-balance.md)
 
 ## Proof depends on
 
