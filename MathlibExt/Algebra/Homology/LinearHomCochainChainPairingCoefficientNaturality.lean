@@ -83,7 +83,6 @@ public theorem linearHomCochainChainPair_coefficient_naturality
       (Opposite.op K₁)).f p ⊗ₘ 𝟙 (K₃.X (p + q))).hom (φ ⊗ₜ[R] x) =
       (φ ≫ fA) ⊗ₜ[R] x := by
     simp [hcoeff φ]
-    rfl
   change (linearHomCochainChainPair R Δ ρ' p q).hom
       (((((linearHomCochainComplexBifunctor R (ModuleCat.{u} R)).map fA).app
         (Opposite.op K₁)).f p ⊗ₘ 𝟙 _).hom (φ ⊗ₜ[R] x)) =

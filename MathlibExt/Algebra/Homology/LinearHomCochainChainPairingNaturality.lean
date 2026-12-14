@@ -95,7 +95,6 @@ public theorem linearHomCochainChainPair_naturality_right
   have htmul : (𝟙 (ModuleCat.of R (K₁.X p ⟶ A)) ⊗ₘ f₃.f (p + q)).hom
       (φ ⊗ₜ[R] x) = φ ⊗ₜ[R] (f₃.f (p + q)).hom x := by
     simp
-    rfl
   change (fL.f q).hom ((linearHomCochainChainPair R Δ ρ p q).hom (φ ⊗ₜ[R] x)) =
     (linearHomCochainChainPair R Δ' ρ' p q).hom
       ((𝟙 _ ⊗ₘ f₃.f (p + q)).hom (φ ⊗ₜ[R] x))

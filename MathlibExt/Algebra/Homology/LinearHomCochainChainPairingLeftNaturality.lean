@@ -64,7 +64,6 @@ theorem linearHomCochainChainPair_naturality_left
   have hR : ((𝟙 (ModuleCat.of R (K₁.X p ⟶ A)) ⊗ₘ f₃.f (p + q)).hom
       (φ ⊗ₜ[R] x)) = φ ⊗ₜ[R] (f₃.f (p + q)).hom x := by
     simp
-    rfl
   change (linearHomCochainChainPair R Δ' ρ p q).hom
       ((((linearHomCochainComplexFunctor R (ModuleCat.{u} R) A).map f₁.op).f p ⊗ₘ
         𝟙 (K₃'.X (p + q))).hom (φ ⊗ₜ[R] x)) =
