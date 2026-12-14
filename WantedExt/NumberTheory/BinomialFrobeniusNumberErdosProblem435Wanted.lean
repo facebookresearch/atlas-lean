@@ -25,7 +25,7 @@ namespace MathlibExt.NumberTheory.BinomialFrobeniusNumberErdosProblem435Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #435, https://www.erdosproblems.com/435 (status PROVED
-(LEAN)). UnsolvedMath record UM-30006867 (`EP-435`), dataset ulamai/UnsolvedMath v1.8.0.
+(LEAN)). UnsolvedMath record UM-30006867 (`EP-435`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `n ≥ 1` (`n = 0` is not a prime power but the question is void for it). The answer is stated as
 `IsGreatest` over the integers that are not such combinations; negative integers are never
@@ -37,7 +37,8 @@ no code imported).
 def IsBinomialCombination (n : ℕ) (m : ℤ) : Prop :=
   ∃ c : ℕ → ℕ, m = ∑ i ∈ Finset.Ico 1 n, (c i : ℤ) * (n.choose i : ℤ)
 
-/-- `∑_{p ∣ n} (∑_{1 ≤ d ≤ v_p(n)} C(n, p^d)) (p - 1) - n`. -/
+/-- `∑_{p ∣ n} (∑_{1 ≤ d ≤ v_p(n)} C(n, p^d)) (p - 1) - n`, with `p` ranging over the prime factors
+of `n` (none for `n = 0`). -/
 def binomialFrobeniusFormula (n : ℕ) : ℤ :=
   (∑ p ∈ n.primeFactors,
     (∑ d ∈ Finset.Icc 1 (n.factorization p), (n.choose (p ^ d) : ℤ)) * ((p : ℤ) - 1)) - n

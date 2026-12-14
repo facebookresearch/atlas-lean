@@ -91,6 +91,33 @@ lemma gvBondTouch_endpoint {Lambda : Finset (Site d)} {a b : Site d}
   · exact hp.2.2
   · exact hp.2.2.symm
 
+/-- At a site `x` of `Λ`, the configuration glued from `tau` on `Λ` and `η` outside has the spin
+of `tau` at `x`. -/
+private lemma spin_gvGlue_val (η : ConfigSpace (Site d)) (Lambda : Finset (Site d))
+    (tau : ConfigSpace {v // v ∈ Lambda}) (x : {v // v ∈ Lambda}) :
+    spin (gvGlue η Lambda tau) x.1 = spin tau x := by
+  simp [spin, gvGlue, x.2]
+
+open Classical in
+/-- For an edge `s(a, b)` with `a ∈ Λ` and `b ∉ Λ`, the sum of the spins of `tau` over the sites
+of `Λ` on the edge equals the bond of the plus-glued configuration on the edge. -/
+private lemma plusBoundary_edge_contribution_mk (Lambda : Finset (Site d))
+    (tau : ConfigSpace {v // v ∈ Lambda}) {a b : Site d} (ha : a ∈ Lambda) (hb : b ∉ Lambda) :
+    (∑ x : {v // v ∈ Lambda}, if x.1 ∈ s(a, b) then spin tau x else 0) =
+      bond (gvGlue (plusField d) Lambda tau) s(a, b) := by
+  have hmem (x : {v // v ∈ Lambda}) :
+      (x.1 = a ∨ x.1 = b) ↔ x = ⟨a, ha⟩ := by
+    constructor
+    · rintro (hxa | hxb)
+      · exact Subtype.ext hxa
+      · exact absurd (hxb ▸ x.2) hb
+    · rintro rfl
+      exact Or.inl rfl
+  have hspin : spin (gvGlue (plusField d) Lambda tau) a = spin tau ⟨a, ha⟩ :=
+    spin_gvGlue_val (plusField d) Lambda tau ⟨a, ha⟩
+  simp_rw [Sym2.mem_iff, hmem]
+  simp [bond_mk, gvGlue_not_mem, plusField, hb, hspin]
+
 open Classical in
 lemma plusBoundary_edge_contribution (Lambda : Finset (Site d))
     (tau : ConfigSpace {v // v ∈ Lambda})
@@ -100,44 +127,11 @@ lemma plusBoundary_edge_contribution (Lambda : Finset (Site d))
   rw [plusBoundaryEdges, Finset.mem_filter] at he
   induction e using Sym2.inductionOn with
   | _ a b =>
-      have hab := gvBondTouch_endpoint he.1
-      have hnot : ¬ (a ∈ Lambda ∧ b ∈ Lambda) := by
-        intro h
-        apply he.2
-        intro v hv
-        rw [Sym2.mem_iff] at hv
-        rcases hv with rfl | rfl
-        · exact h.1
-        · exact h.2
-      rcases hab with ha | hb
-      · have hb' : b ∉ Lambda := fun hb' ↦ hnot ⟨ha, hb'⟩
-        have hmem (x : {v // v ∈ Lambda}) :
-            (x.1 = a ∨ x.1 = b) ↔ x = ⟨a, ha⟩ := by
-          constructor
-          · rintro (hxa | hxb)
-            · exact Subtype.ext hxa
-            · exact absurd (hxb ▸ x.2) hb'
-          · rintro rfl
-            exact Or.inl rfl
-        have hspin : spin (gvGlue (plusField d) Lambda tau) a =
-            spin tau ⟨a, ha⟩ := by
-          simp [spin, gvGlue, ha]
-        simp_rw [Sym2.mem_iff, hmem]
-        simp [bond_mk, gvGlue_not_mem, plusField, hb', hspin]
-      · have ha' : a ∉ Lambda := fun ha' ↦ hnot ⟨ha', hb⟩
-        have hmem (x : {v // v ∈ Lambda}) :
-            (x.1 = a ∨ x.1 = b) ↔ x = ⟨b, hb⟩ := by
-          constructor
-          · rintro (hxa | hxb)
-            · exact absurd (hxa ▸ x.2) ha'
-            · exact Subtype.ext hxb
-          · rintro rfl
-            exact Or.inr rfl
-        have hspin : spin (gvGlue (plusField d) Lambda tau) b =
-            spin tau ⟨b, hb⟩ := by
-          simp [spin, gvGlue, hb]
-        simp_rw [Sym2.mem_iff, hmem]
-        simp [bond_mk, gvGlue_not_mem, plusField, ha', hspin]
+      have hnot : ¬ (a ∈ Lambda ∧ b ∈ Lambda) := fun h ↦ he.2 (Sym2.ball.mpr h)
+      rcases gvBondTouch_endpoint he.1 with ha | hb
+      · exact plusBoundary_edge_contribution_mk Lambda tau ha (fun hb ↦ hnot ⟨ha, hb⟩)
+      · rw [Sym2.eq_swap]
+        exact plusBoundary_edge_contribution_mk Lambda tau hb (fun ha ↦ hnot ⟨ha, hb⟩)
 
 lemma plusBoundary_bondSum (Lambda : Finset (Site d))
     (tau : ConfigSpace {v // v ∈ Lambda}) :
@@ -178,10 +172,7 @@ lemma plusInternalEdges_eq_map (Lambda : Finset (Site d)) :
       simp only [Finset.mem_filter, Finset.mem_map]
       constructor
       · rintro ⟨he, hins⟩
-        have ha : a ∈ Lambda :=
-          hins a (Sym2.mem_mk_left a b)
-        have hb : b ∈ Lambda :=
-          hins b (Sym2.mem_mk_right a b)
+        obtain ⟨ha, hb⟩ := Sym2.ball.mp hins
         refine ⟨s(⟨a, ha⟩, ⟨b, hb⟩), ?_, rfl⟩
         rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
         exact gv_bondTouch_subset_edgeSet Lambda s(a, b) he
@@ -194,18 +185,8 @@ lemma plusInternalEdges_eq_map (Lambda : Finset (Site d)) :
             have heq : s(a, b) = s(x.1, y.1) := hfe.symm
             rw [Sym2.eq_iff] at heq
             rcases heq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · refine ⟨gv_mk_mem_bondTouch hadj (Or.inl x.2), ?_⟩
-              intro v hv
-              rw [Sym2.mem_iff] at hv
-              rcases hv with rfl | rfl
-              · exact x.2
-              · exact y.2
-            · refine ⟨gv_mk_mem_bondTouch hadj.symm (Or.inl y.2), ?_⟩
-              intro v hv
-              rw [Sym2.mem_iff] at hv
-              rcases hv with rfl | rfl
-              · exact y.2
-              · exact x.2
+            · exact ⟨gv_mk_mem_bondTouch hadj (Or.inl x.2), Sym2.ball.mpr ⟨x.2, y.2⟩⟩
+            · exact ⟨gv_mk_mem_bondTouch hadj.symm (Or.inl y.2), Sym2.ball.mpr ⟨y.2, x.2⟩⟩
 
 open Classical in
 lemma plusInternal_bondSum (Lambda : Finset (Site d))
@@ -221,7 +202,7 @@ lemma plusInternal_bondSum (Lambda : Finset (Site d))
   | _ a b =>
       change bond (gvGlue (plusField d) Lambda tau) s(a.1, b.1) =
         bond tau s(a, b)
-      simp [bond_mk, spin, gvGlue, a.2, b.2]
+      simp [bond_mk, spin_gvGlue_val]
 
 open Classical in
 lemma plusTouch_bondSum (Lambda : Finset (Site d))
@@ -311,7 +292,7 @@ lemma integral_gvMeasure_eq_sum (eta : ConfigSpace (Site d))
     rw [integral_smul_measure, integral_dirac, smul_eq_mul,
       ENNReal.toReal_ofReal (gvProb_nonneg eta Lambda beta h tau)]
   · intro tau _
-    exact (integrable_dirac (by simp [enorm_eq_nnnorm])).smul_measure (by simp)
+    exact (integrable_dirac (by simp [eNorm_eq_nnNorm])).smul_measure (by simp)
 
 lemma spinProd_sourcePair {V : Type*} [Fintype V] [DecidableEq V]
     (tau : ConfigSpace V) (a b : V) :
@@ -336,10 +317,8 @@ lemma gvPlus_pair_eq_vertexField (Lambda : Finset (Site d))
   apply Finset.sum_congr rfl
   intro tau _
   rw [gvPlusProb_eq_vertexField]
-  have hspin (x : {v // v ∈ Lambda}) :
-      spin (gvGlue (plusField d) Lambda tau) x.1 = spin tau x := by
-    simp [spin, gvGlue, x.2]
-  rw [hspin a, hspin b, spinProd_sourcePair]
+  rw [spin_gvGlue_val (plusField d) Lambda tau a, spin_gvGlue_val (plusField d) Lambda tau b,
+    spinProd_sourcePair]
   ring
 
 /-! ## C. Correlations in a subset -/
@@ -512,19 +491,12 @@ lemma plusBoundaryField_eq_zero_of_neighbors
         gv_bondTouch_subset_edgeSet Lambda s(a, b) he.1
       rw [Sym2.mem_iff] at hxe
       apply he.2
-      intro v hv
-      rw [Sym2.mem_iff] at hv
+      refine Sym2.ball.mpr ?_
       rcases hxe with hxa | hxb
       · have haT : a ∈ T := by simpa [hxa] using hx
-        have hbL := hnbr a haT b hadj
-        rcases hv with rfl | rfl
-        · simpa [hxa] using x.2
-        · exact hbL
+        exact ⟨by simpa [hxa] using x.2, hnbr a haT b hadj⟩
       · have hbT : b ∈ T := by simpa [hxb] using hx
-        have haL := hnbr b hbT a hadj.symm
-        rcases hv with rfl | rfl
-        · exact haL
-        · simpa [hxb] using x.2
+        exact ⟨hnbr b hbT a hadj.symm, by simpa [hxb] using x.2⟩
 
 lemma gvPlus_simon_subtype
     (Lambda T : Finset (Site d)) (beta : ℝ) (hbeta : 0 ≤ beta)

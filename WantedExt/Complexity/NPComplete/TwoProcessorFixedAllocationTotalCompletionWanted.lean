@@ -21,11 +21,9 @@ P. Brucker, *Scheduling Algorithms*, 5th ed., Springer (2007), Table 11.2.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
-public import Mathlib.Data.Fintype.Basic
+public import CSLibExt.Complexity.NPComplete.TwoProcessorFixedAllocationTotalCompletionDefs
 
 @[expose] public section
 
@@ -63,48 +61,25 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the tasks, task `i` being the `i`-th pair `(pᵢ, fixᵢ)` of its processing time
-and its list of required processors, and the bound `K`. -/
-abbrev TwoProcessorFixedAllocationTotalCompletionInstance := List (ℕ × List ℕ) × ℕ
-
-/-- Well-formedness of an instance: every task has a positive processing time and a nonempty
-set of required processors, listed without repetitions, all below `2`. -/
-def WellFormed (i : TwoProcessorFixedAllocationTotalCompletionInstance) : Prop :=
-  ∀ t ∈ i.1, 0 < t.1 ∧ t.2 ≠ [] ∧ t.2.Nodup ∧ ∀ k ∈ t.2, k < 2
-
-/-- There are start times `s` such that any two different tasks with a common required processor
-are processed in disjoint time intervals, and the total completion time
-`∑ᵢ (s i + pᵢ)` is at most `K`. -/
-def TwoProcessorFixedAllocationTotalCompletionFeasible
-    (i : TwoProcessorFixedAllocationTotalCompletionInstance) : Prop :=
-  ∃ s : Fin i.1.length → ℕ,
-    (∀ j j', j ≠ j' → (∃ k ∈ (i.1.get j).2, k ∈ (i.1.get j').2) →
-      s j + (i.1.get j).1 ≤ s j' ∨ s j' + (i.1.get j').1 ≤ s j) ∧
-    ∑ j, (s j + (i.1.get j).1) ≤ i.2
-
-open Classical in
-/-- `P2|fixᵢ|∑Cᵢ` as a decision problem over bitstrings. -/
-noncomputable def twoProcessorFixedAllocationTotalCompletionDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := TwoProcessorFixedAllocationTotalCompletionInstance) x with
-  | some i => decide (WellFormed i ∧ TwoProcessorFixedAllocationTotalCompletionFeasible i)
-  | none => false
-
 /-- **TWO-PROCESSOR MULTIPROCESSOR-TASK SCHEDULING TO MINIMIZE TOTAL COMPLETION TIME
-(`P2|fixᵢ|∑Cᵢ`) is NP-complete.** Source: Cai, Lee and Li (1998); Hoogeveen, van de Velde and
-Veltman (1994), Theorem 3.2 (NP-hardness in the ordinary sense). -/
-public theorem_wanted twoProcessorFixedAllocationTotalCompletion_npComplete :
-    twoProcessorFixedAllocationTotalCompletionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L twoProcessorFixedAllocationTotalCompletionDec
+(`P2|fixᵢ|∑Cᵢ`) belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted twoProcessorFixedAllocationTotalCompletion_mem_NP :
+    twoProcessorFixedAllocationTotalCompletionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to TWO-PROCESSOR MULTIPROCESSOR-TASK SCHEDULING TO MINIMIZE TOTAL COMPLETION
+TIME (`P2|fixᵢ|∑Cᵢ`).** The reduction is polynomial-time and preserves the decision on every bit
+string.
+
+For the underlying NP-hardness result: Cai, Lee and Li (1998); Hoogeveen, van de Velde and Veltman
+(1994), Theorem 3.2 (NP-hardness in the ordinary sense). -/
+public theorem_wanted satDec_polyManyOneRed_twoProcessorFixedAllocationTotalCompletion :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec twoProcessorFixedAllocationTotalCompletionDec
 
 end MetaMathlibExt.Complexity.NPComplete.TwoProcessorFixedAllocationTotalCompletion

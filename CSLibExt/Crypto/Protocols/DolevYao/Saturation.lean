@@ -25,9 +25,10 @@ procedure runs `|U|` rounds and reports `t` deducible when the last set contains
 
 Main results: every message the saturation reaches is deducible from `S` (soundness); after the
 `|U|` rounds one more round adds nothing (termination at a fixed point); and a finite set of
-messages has at most as many subterms as its total size, so the number of rounds is linear in the
-size of `S` and `t`, and each round tests at most `|U|` candidates against a set of at most `|U|`
-messages.
+messages has at most as many subterms as its total size (`card_subtermSet_le`,
+`card_subtermSet_insert_le`). By the definitions of `saturation` and `saturationRound`, a remark
+rather than a theorem of this file, the number of rounds is therefore linear in the size of `S` and
+`t`, and each round tests at most `|U|` candidates against a set of at most `|U|` messages.
 
 Model boundaries: finite knowledge sets; the inference system of Figure 3.1 without a public-key
 composition rule, as in `Deducible`. The converse of soundness (every deducible goal is reached)
@@ -126,7 +127,10 @@ def saturation {A : Type u} [DecidableEq A] (S : Finset (Msg A)) (t : Msg A) :
     Finset (Msg A) :=
   (saturationRound (subtermSet (insert t S)))^[(subtermSet (insert t S)).card] S
 
-/-- The saturation procedure: `true` when the saturation of `S` for `t` contains `t`. -/
+/-- **Deducibility**: the saturation procedure returns `true` when the saturation of `S` for `t`
+contains `t`. A `true` answer means that `t` is deducible from `S` (`deducible_of_isDeducible`);
+that every deducible goal gets `true`, which would make the procedure decide deducibility, is not
+proved here. -/
 def isDeducible {A : Type u} [DecidableEq A] (S : Finset (Msg A)) (t : Msg A) : Bool :=
   decide (t ∈ saturation S t)
 
@@ -143,26 +147,27 @@ theorem subset_saturation {A : Type u} [DecidableEq A] (S : Finset (Msg A)) (t :
       exact Finset.subset_union_left
   exact h _
 
+/-- For a finite knowledge set `S` over atoms with decidable equality and a goal `t`, every
+iterate of the saturation round restricted to the candidates `st(S ∪ {t})`, started from `S`,
+stays within `st(S ∪ {t})`. -/
+private theorem iterate_saturationRound_subset_subtermSet {A : Type u} [DecidableEq A]
+    (S : Finset (Msg A)) (t : Msg A) (n : ℕ) :
+    (saturationRound (subtermSet (insert t S)))^[n] S ⊆ subtermSet (insert t S) := by
+  set U := subtermSet (insert t S)
+  let bounded : Set (Finset (Msg A)) := {K | K ⊆ U}
+  have hS : S ∈ bounded := by
+    intro s hs
+    simp only [U, subtermSet, Finset.mem_biUnion]
+    exact ⟨s, Finset.mem_insert_of_mem hs, Msg.mem_subterms_self s⟩
+  have hround : Set.MapsTo (saturationRound U) bounded bounded := by
+    intro K hK
+    exact Finset.union_subset hK (Finset.filter_subset (OneStep K) U)
+  exact Set.MapsTo.iterate hround n hS
+
 /-- The saturation stays within the candidates `st(S ∪ {t})`. -/
 theorem saturation_subset_subtermSet {A : Type u} [DecidableEq A] (S : Finset (Msg A))
-    (t : Msg A) : saturation S t ⊆ subtermSet (insert t S) := by
-  have hSU : S ⊆ subtermSet (insert t S) := by
-    intro s hs
-    simp only [subtermSet, Finset.mem_biUnion]
-    exact ⟨s, Finset.mem_insert_of_mem hs, Msg.mem_subterms_self s⟩
-  have h : ∀ n, (saturationRound (subtermSet (insert t S)))^[n] S ⊆
-      subtermSet (insert t S) := by
-    intro n
-    induction n with
-    | zero => exact hSU
-    | succ n ih =>
-      rw [Function.iterate_succ_apply']
-      intro u hu
-      simp only [saturationRound, Finset.mem_union, Finset.mem_filter] at hu
-      rcases hu with hu | ⟨huU, _⟩
-      · exact ih hu
-      · exact huU
-  exact h _
+    (t : Msg A) : saturation S t ⊆ subtermSet (insert t S) :=
+  iterate_saturationRound_subset_subtermSet S t (subtermSet (insert t S)).card
 
 /-- **Termination.** The `|st(S ∪ {t})|` rounds reach a fixed point: one more round adds
 nothing. -/
@@ -170,29 +175,14 @@ theorem saturationRound_saturation {A : Type u} [DecidableEq A] (S : Finset (Msg
     (t : Msg A) :
     saturationRound (subtermSet (insert t S)) (saturation S t) = saturation S t := by
   unfold saturation
-  have hSU : S ⊆ subtermSet (insert t S) := by
-    intro s hs
-    simp only [subtermSet, Finset.mem_biUnion]
-    exact ⟨s, Finset.mem_insert_of_mem hs, Msg.mem_subterms_self s⟩
   have hsub : ∀ i, (saturationRound (subtermSet (insert t S)))^[i] S ⊆
       (saturationRound (subtermSet (insert t S)))^[i + 1] S := by
     intro i
     rw [Function.iterate_succ_apply']
     exact Finset.subset_union_left
-  have hU : ∀ i, (saturationRound (subtermSet (insert t S)))^[i] S ⊆
-      subtermSet (insert t S) := by
-    intro i
-    induction i with
-    | zero => exact hSU
-    | succ i ih =>
-      rw [Function.iterate_succ_apply']
-      intro u hu
-      simp only [saturationRound, Finset.mem_union, Finset.mem_filter] at hu
-      rcases hu with hu | ⟨huU, _⟩
-      · exact ih hu
-      · exact huU
   have hcard : ∀ i, ((saturationRound (subtermSet (insert t S)))^[i] S).card ≤
-      (subtermSet (insert t S)).card := fun i => Finset.card_le_card (hU i)
+      (subtermSet (insert t S)).card := fun i =>
+    Finset.card_le_card (iterate_saturationRound_subset_subtermSet S t i)
   by_cases hex : ∃ i ≤ (subtermSet (insert t S)).card,
       saturationRound (subtermSet (insert t S))
         ((saturationRound (subtermSet (insert t S)))^[i] S) =
@@ -279,20 +269,9 @@ theorem card_subtermSet_le {A : Type u} [DecidableEq A] (S : Finset (Msg A)) :
     intro m
     induction m with
     | atom a => simp [Msg.subterms, Msg.size]
-    | pair m n ihm ihn =>
-      have h1 := Finset.card_union_le ({Msg.pair m n} ∪ m.subterms) n.subterms
-      have h2 := Finset.card_union_le {Msg.pair m n} m.subterms
-      simp only [Msg.subterms, Msg.size, Finset.card_singleton] at h1 h2 ⊢
-      omega
-    | senc m k ihm ihk =>
-      have h1 := Finset.card_union_le ({Msg.senc m k} ∪ m.subterms) k.subterms
-      have h2 := Finset.card_union_le {Msg.senc m k} m.subterms
-      simp only [Msg.subterms, Msg.size, Finset.card_singleton] at h1 h2 ⊢
-      omega
-    | aenc m k ihm ihk =>
-      have h1 := Finset.card_union_le ({Msg.aenc m k} ∪ m.subterms) k.subterms
-      have h2 := Finset.card_union_le {Msg.aenc m k} m.subterms
-      simp only [Msg.subterms, Msg.size, Finset.card_singleton] at h1 h2 ⊢
+    | pair m n ihm ihn | senc m n ihm ihn | aenc m n ihm ihn =>
+      simp only [Msg.subterms, Msg.size]
+      grw [Finset.card_union_le, Finset.card_union_le, Finset.card_singleton]
       omega
     | pk k ihk =>
       have h1 := Finset.card_union_le {Msg.pk k} k.subterms
@@ -301,8 +280,10 @@ theorem card_subtermSet_le {A : Type u} [DecidableEq A] (S : Finset (Msg A)) :
   simp only [subtermSet]
   exact le_trans Finset.card_biUnion_le (Finset.sum_le_sum (fun s _ => hpt s))
 
-/-- **Round bound.** The saturation of `S` for `t` runs `|st(S ∪ {t})|` rounds, which is at most
-the size of `t` plus the total size of `S`; each round tests at most that many candidates. -/
+/-- **Subterm bound.** The number `|st(S ∪ {t})|` of subterms of `S` and `t` is at most the size of
+`t` plus the total size of `S`. Remark, not proved here: by the definitions of `saturation` and
+`saturationRound`, the saturation of `S` for `t` runs that many rounds, each testing at most that
+many candidates. -/
 theorem card_subtermSet_insert_le {A : Type u} [DecidableEq A] (S : Finset (Msg A))
     (t : Msg A) : (subtermSet (insert t S)).card ≤ t.size + ∑ s ∈ S, s.size := by
   have h := card_subtermSet_le (insert t S)

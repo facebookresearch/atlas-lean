@@ -30,12 +30,26 @@ namespace MathlibExt.Probability.Statistics.Experiment.Identification
 variable {ι : Type*}
 variable [Fintype ι]
 
+/-- Let `Ω` and `β` be measurable spaces, `μ` a measure on `Ω`, and `T` a set in `Ω`.
+For any `W : Ω → γ` and `v : γ → β`, the event `T` is conditionally independent of
+`v ∘ W` given `W` in the `CondIndepDiscrete` sense. The intersection of
+`(v ∘ W) ⁻¹' B` with `W ⁻¹' {w}` is the whole fibre if `v w ∈ B` and empty otherwise. -/
+private lemma condIndepDiscrete_comp_self {Ω β γ : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace β] {μ : Measure Ω} {T : Set Ω} (W : Ω → γ) (v : γ → β) :
+    CondIndepDiscrete μ T (fun ω => v (W ω)) W := by
+  classical
+  intro B _ w
+  have hfib : (fun ω => v (W ω)) ⁻¹' B ∩ W ⁻¹' {w} = if v w ∈ B then W ⁻¹' {w} else ∅ := by
+    ext ω
+    by_cases hω : W ω = w <;> split_ifs <;> simp_all
+  rw [Set.inter_assoc, hfib]
+  split_ifs <;> simp
+
 set_option linter.unusedDecidableInType false in
-/-- Design-based ATE identification: under complete randomization with both arms
-nonempty, the observation law over fixed potential-outcome schedules identifies
-the ATE in the `IsIdentifiedBy` sense. The law equality premise determines the
-per-unit outcome means, hence the ATE. The ATE here is byte-identical to the
-estimand targeted by `integral_diffInMeans_completeRandomization`. -/
+/-- Design-based ATE identification: for a finite unit type `ι` with the discrete σ-algebra,
+under complete randomization with both arms nonempty (`1 ≤ n₁` and `n₁ + 1 ≤ card ι`), the
+observation law over fixed potential-outcome schedules identifies
+the ATE in the `IsIdentifiedBy` sense. -/
 theorem ate_isIdentifiedBy_completeRandomization {ι : Type*} [Fintype ι] [DecidableEq ι]
     [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
     {n₁ : ℕ} (h₁ : 1 ≤ n₁) (h₀ : n₁ + 1 ≤ Fintype.card ι) :
@@ -75,51 +89,8 @@ theorem ate_isIdentifiedBy_completeRandomization {ι : Type*} [Fintype ι] [Deci
       ((Measure.uniformOfFinset Finset.univ).prod (completeRandomization ι n₁))
       {p : ι × Finset ι | p.1 ∈ p.2}
       (fun p : ι × Finset ι => (θ.1 p.1, θ.2 p.1))
-      Prod.fst := by
-    intro θ B _ w
-    by_cases hmem : (θ.1 w, θ.2 w) ∈ B
-    · have h1 : {p : ι × Finset ι | p.1 ∈ p.2} ∩
-          (fun p : ι × Finset ι => (θ.1 p.1, θ.2 p.1)) ⁻¹' B ∩ Prod.fst ⁻¹' {w}
-            = {p : ι × Finset ι | p.1 ∈ p.2} ∩ Prod.fst ⁻¹' {w} := by
-        ext p
-        simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
-        constructor
-        · rintro ⟨⟨hT, _⟩, hX⟩
-          exact ⟨hT, hX⟩
-        · rintro ⟨hT, hX⟩
-          have heq : (θ.1 p.1, θ.2 p.1) = (θ.1 w, θ.2 w) := by rw [hX]
-          exact ⟨⟨hT, heq ▸ hmem⟩, hX⟩
-      have h2 : (fun p : ι × Finset ι => (θ.1 p.1, θ.2 p.1)) ⁻¹' B ∩ Prod.fst ⁻¹' {w}
-            = Prod.fst ⁻¹' {w} := by
-        ext p
-        simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff]
-        constructor
-        · rintro ⟨_, hX⟩
-          exact hX
-        · intro hX
-          have heq : (θ.1 p.1, θ.2 p.1) = (θ.1 w, θ.2 w) := by rw [hX]
-          exact ⟨heq ▸ hmem, hX⟩
-      rw [h1, h2]
-    · have h2 : (fun p : ι × Finset ι => (θ.1 p.1, θ.2 p.1)) ⁻¹' B ∩ Prod.fst ⁻¹' {w}
-            = ∅ := by
-        ext p
-        simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
-          Set.mem_empty_iff_false, iff_false, not_and]
-        intro hB hX
-        have heq : (θ.1 p.1, θ.2 p.1) = (θ.1 w, θ.2 w) := by rw [hX]
-        exact hmem (heq ▸ hB)
-      have h1 : {p : ι × Finset ι | p.1 ∈ p.2} ∩
-          (fun p : ι × Finset ι => (θ.1 p.1, θ.2 p.1)) ⁻¹' B ∩ Prod.fst ⁻¹' {w}
-            = ∅ := by
-        ext p
-        simp only [Set.mem_inter_iff, Set.mem_preimage, Set.mem_singleton_iff,
-          Set.mem_empty_iff_false, iff_false, not_and]
-        intro h hX
-        obtain ⟨_, hB⟩ := h
-        have heq : (θ.1 p.1, θ.2 p.1) = (θ.1 w, θ.2 w) := by rw [hX]
-        exact hmem (heq ▸ hB)
-      rw [h1, h2]
-      simp
+      Prod.fst :=
+    fun θ => condIndepDiscrete_comp_self Prod.fst (fun i => (θ.1 i, θ.2 i))
   have hOverlap : ∀ w : ι,
       ((Measure.uniformOfFinset Finset.univ).prod (completeRandomization ι n₁))
         (Prod.fst ⁻¹' {w}) ≠ 0 →

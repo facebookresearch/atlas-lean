@@ -244,11 +244,8 @@ theorem geom_apply (u : ℂ) (n : ℕ) :
 
 /-- The geometric vector attached to `u` with `‖u‖ < 1` is a unit vector. -/
 theorem norm_geom {u : ℂ} (hu : ‖u‖ < 1) : ‖geom u‖ = 1 := by
-  have hpos : (0 : ℝ) < 1 - ‖u‖ ^ 2 := by
-    have h2 : ‖u‖ ^ 2 < 1 := by
-      nlinarith [mul_pos (sub_pos.mpr hu)
-        (show (0 : ℝ) < 1 + ‖u‖ by linarith [norm_nonneg u])]
-    linarith
+  have hpos : (0 : ℝ) < 1 - ‖u‖ ^ 2 :=
+    sub_pos.mpr (pow_lt_one₀ (norm_nonneg u) hu two_ne_zero)
   have h2 : ‖geom u‖ ^ 2 = 1 := by
     have h := lp.norm_rpow_eq_tsum (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) (geom u)
     have hexp : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
@@ -270,11 +267,8 @@ attached to `u` is `u` itself. -/
 theorem quadForm_fwd_geom {u : ℂ} (hu : ‖u‖ < 1) :
     ⟪LpShiftOperator.shiftCLM (geom u), geom u⟫_ℂ = u := by
   rw [quadForm_fwdShift_eq_tsum]
-  have hpos : (0 : ℝ) < 1 - ‖u‖ ^ 2 := by
-    have h2 : ‖u‖ ^ 2 < 1 := by
-      nlinarith [mul_pos (sub_pos.mpr hu)
-        (show (0 : ℝ) < 1 + ‖u‖ by linarith [norm_nonneg u])]
-    linarith
+  have hpos : (0 : ℝ) < 1 - ‖u‖ ^ 2 :=
+    sub_pos.mpr (pow_lt_one₀ (norm_nonneg u) hu two_ne_zero)
   have hss : ((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ)
       * ((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ) = ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) := by
     rw [← Complex.ofReal_mul, Real.mul_self_sqrt (le_of_lt hpos)]
@@ -308,49 +302,19 @@ theorem quadForm_fwd_geom {u : ℂ} (hu : ‖u‖ < 1) :
   rw [h1e, mul_comm ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) u, mul_assoc, mul_inv_cancel₀ hC,
     mul_one]
 
+/-- For every `x : ℓ²(ℕ, ℂ)`, the quadratic form of the backward shift is the
+complex conjugate of that of the forward shift: `⟪B x, x⟫ = conj ⟪S x, x⟫`. -/
+private theorem quadForm_bwdShift_eq_conj (x : ℓ²(ℕ, ℂ)) :
+    ⟪LpShiftOperator.backwardCLM x, x⟫_ℂ =
+      (starRingEnd ℂ) ⟪LpShiftOperator.shiftCLM x, x⟫_ℂ := by
+  rw [← LpShiftOperator.adjoint_shiftCLM (𝕜 := ℂ), ContinuousLinearMap.adjoint_inner_left,
+    inner_conj_symm]
+
 /-- The quadratic form of the backward shift at the geometric vector
 attached to `u` is `conj u`. -/
 theorem quadForm_bwd_geom {u : ℂ} (hu : ‖u‖ < 1) :
     ⟪LpShiftOperator.backwardCLM (geom u), geom u⟫_ℂ = (starRingEnd ℂ) u := by
-  rw [quadForm_bwdShift_eq_tsum]
-  have hpos : (0 : ℝ) < 1 - ‖u‖ ^ 2 := by
-    have h2 : ‖u‖ ^ 2 < 1 := by
-      nlinarith [mul_pos (sub_pos.mpr hu)
-        (show (0 : ℝ) < 1 + ‖u‖ by linarith [norm_nonneg u])]
-    linarith
-  have hss : ((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ)
-      * ((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ) = ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) := by
-    rw [← Complex.ofReal_mul, Real.mul_self_sqrt (le_of_lt hpos)]
-  have hcu : (starRingEnd ℂ) u * u = ((‖u‖ ^ 2 : ℝ) : ℂ) := by
-    rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  have hterm : ∀ n, (starRingEnd ℂ) ((geom u : ℕ → ℂ) (n + 1)) * (geom u : ℕ → ℂ) n =
-      ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) * (starRingEnd ℂ) u * (((‖u‖ ^ 2 : ℝ) : ℂ) ^ n) := by
-    intro n
-    simp only [geom_apply]
-    rw [map_mul, map_pow, Complex.conj_ofReal]
-    calc (((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ) * (starRingEnd ℂ) u ^ (n + 1))
-          * (((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ) * u ^ n)
-        = (((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ)
-            * ((Real.sqrt (1 - ‖u‖ ^ 2) : ℝ) : ℂ))
-          * ((((starRingEnd ℂ) u * u) ^ n) * (starRingEnd ℂ) u) := by
-            rw [mul_pow, pow_succ]
-            ring
-      _ = ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) * (starRingEnd ℂ) u
-          * (((‖u‖ ^ 2 : ℝ) : ℂ) ^ n) := by
-            rw [hss, hcu]
-            ring
-  rw [tsum_congr hterm, tsum_mul_left,
-    tsum_geometric_of_norm_lt_one (by
-      rw [Complex.norm_real, Real.norm_of_nonneg (sq_nonneg ‖u‖)]
-      linarith)]
-  have hC : ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) ≠ 0 := by
-    rw [Ne, Complex.ofReal_eq_zero]
-    exact ne_of_gt hpos
-  have h1e : (1 : ℂ) - ((‖u‖ ^ 2 : ℝ) : ℂ) = ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) := by
-    push_cast
-    ring
-  rw [h1e, mul_comm ((1 - ‖u‖ ^ 2 : ℝ) : ℂ) ((starRingEnd ℂ) u), mul_assoc,
-    mul_inv_cancel₀ hC, mul_one]
+  rw [quadForm_bwdShift_eq_conj, quadForm_fwd_geom hu]
 
 /-- Every `u` with `‖u‖ < 1` lies in the numerical range of the forward
 shift, witnessed by the geometric vector attached to `u`. -/
@@ -391,16 +355,8 @@ theorem norm_lt_one_of_mem_numericalRange_bwdShift {w : ℂ}
     ‖w‖ < 1 := by
   rw [ToeplitzHausdorffWanted.mem_numericalRange_iff] at hw
   obtain ⟨x, hx, rfl⟩ := hw
-  rw [quadForm_bwdShift_eq_tsum]
-  calc ‖∑' n, (starRingEnd ℂ) ((x : ℕ → ℂ) (n + 1)) * (x : ℕ → ℂ) n‖
-      ≤ ∑' n, ‖(starRingEnd ℂ) ((x : ℕ → ℂ) (n + 1)) * (x : ℕ → ℂ) n‖ :=
-        norm_tsum_le_tsum_norm (by
-          have h := summable_norm_mul_succ x
-          refine h.congr fun n => ?_
-          rw [norm_mul, RCLike.norm_conj, mul_comm])
-    _ = ∑' n, ‖(x : ℕ → ℂ) n‖ * ‖(x : ℕ → ℂ) (n + 1)‖ :=
-        tsum_congr fun n => by rw [norm_mul, RCLike.norm_conj, mul_comm]
-    _ < 1 := sum_norm_mul_succ_lt_one hx
+  rw [quadForm_bwdShift_eq_conj, RCLike.norm_conj]
+  exact norm_lt_one_of_mem_numericalRange_fwdShift ⟨x, hx, rfl⟩
 
 /-- The numerical range of the unilateral shift on `ℓ²(ℕ, ℂ)` is the
 open unit disc. -/
