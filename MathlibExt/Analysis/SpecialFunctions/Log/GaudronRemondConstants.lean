@@ -132,8 +132,8 @@ $c_2(1) \approx 286.04$.
 The proof bounds $\log 800 \le 10 \log 2$, $\log(4b) \le 2 \log 2 + b - 1$ and
 $\log b \le b - 1$, with $\log 2 < 0.6931471808$.
 
-Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (p. 2097 ("On majore $c_2(b)$ par
-$287 b^3$"))][gaudronremond2014polarisations]. -/
+Source: [É. Gaudron and G. Rémond, *Polarisations et isogénies* (p. 2097, the bound of $c_2(b)$ by
+$287 b^3$)][gaudronremond2014polarisations]. -/
 theorem c₂_le (b : ℕ) (hb : 1 ≤ b) : c₂ b ≤ 287 * (b : ℝ) ^ 3 := by
   have hbR : (1 : ℝ) ≤ b := by exact_mod_cast hb
   have hl := log_two_lt_d9
