@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Topology.ContinuousMap.DiscreteTarget.Hitting
 public import MathlibExt.Topology.ContinuousMap.CompactDiscrete
+import Mathlib.Topology.UniformSpace.CompactConvergence
 import Mathlib.Tactic
 
 /-!
@@ -42,17 +43,17 @@ O. Ivanov, N. Netsvetaev and V. Kharlamov,
 §25x, Problem 25.6x, printed p. 135. -/
 theorem compact_basis (f : C(X, D)) : (𝓝 f).HasBasis IsCompact
     (fun K : Set X => {g : C(X, D) | EqOn g f K}) := by
-  constructor; intro A; constructor
-  · intro h; obtain ⟨S,fin,hS,sub⟩ := ContinuousMap.mem_nhds_iff.mp h
-    refine ⟨⋃ p ∈ S, p.1,fin.isCompact_biUnion (fun p hp => (hS _ _ hp).1),?_⟩
-    intro g hg; apply sub; intro K V hp x hx; rw [hg (mem_iUnion₂.mpr ⟨(K,V),hp,hx⟩)]
-    exact (hS K V hp).2.2 hx
-  · rintro ⟨K,hK,sub⟩; exact mem_of_superset ((compact_agree f hK).mem_nhds (fun _ _ => rfl)) sub
+  let u : UniformSpace D := UniformSpace.replaceTopology (⊥ : UniformSpace D)
+    (by rw [UniformSpace.toTopologicalSpace_bot, DiscreteTopology.eq_bot (α := D)])
+  have h : (uniformity D).HasBasis (fun _ : Unit => True) (fun _ => (SetRel.id : Set (D × D))) := by
+    rw [show uniformity D = 𝓟 SetRel.id from bot_uniformity]; exact hasBasis_principal _
+  exact (nhds_basis_uniformity (x := f) (h.compactConvergenceUniformity (α := X))).to_hasBasis
+    (fun i hi => ⟨i.1, hi.1, Subset.rfl⟩) (fun K hK => ⟨(K, ()), ⟨hK, trivial⟩, Subset.rfl⟩)
 
 /-- **A compact clopen-hitting set characterizes compact-open isolation.**
-A continuous map is an isolated point of the compact-open mapping space precisely when some
-compact subset of its source meets every nonempty clopen subset. This asks for a compact
-clopen-hitting set, not for a compact dense subset or a compact source.
+Let the target be discrete with at least two points. A continuous map is isolated in the
+compact-open topology exactly when some compact subset of its source meets every nonempty
+clopen set. The subset need not be dense in the source.
 
 Source: Derived in connection with the counting problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,

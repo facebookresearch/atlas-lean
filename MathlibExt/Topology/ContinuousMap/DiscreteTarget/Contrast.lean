@@ -55,7 +55,7 @@ lemma no_chart [DiscreteTopology C(X, D)] (p : PMap X D) (h : ¬ IsOpen ({p} : S
 /-- **Cantor-space colorings are discrete compact-open but have no isolated point pointwise.**
 For the binary sequence space and any nontrivial discrete target, the compact-open mapping
 space is discrete. In the topology of pointwise convergence no coloring is isolated. The
-two spaces therefore cannot be homeomorphic, even without fixing the underlying functions.
+two spaces are not homeomorphic, even without fixing the underlying functions.
 
 Source: Derived in connection with the counting problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
@@ -80,8 +80,8 @@ lemma spine_hits (B L : Type*) [TopologicalSpace B] [TopologicalSpace L] [Precon
 
 /-- **Compact-open colorings can be discrete without a compact dense set in the source.**
 On the product of the binary sequence space and the usual real line, the compact slice at
-height zero meets every nonempty clopen subset. Thus maps into any nontrivial discrete target
-are isolated compact-open, although no compact subset is dense in the source.
+height zero meets every nonempty clopen subset. For any nontrivial discrete target, the
+compact-open mapping space is discrete, although no compact subset is dense in the source.
 
 Source: Derived in connection with the counting problem posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,

@@ -36,7 +36,7 @@ lemma infinite_maps [Nontrivial D] [Infinite (ConnectedComponents X)] : Infinite
 
 /-- **A finite discrete target with at least two values detects finiteness of components.**
 For a nontrivial finite discrete target the set of continuous maps is finite exactly when
-the source has finitely many connected components. With $n$ finite components and $k$ target
+the source has finitely many connected components. With exactly $n$ components and $k$ target
 points, there are exactly $k^n$ maps. No local connectedness assumption is needed.
 
 Source: Derived in connection with the counting problem posed as an exercise in O. Viro,
@@ -79,8 +79,7 @@ theorem square_iff [Finite D] (hk : 2 ≤ Nat.card D) :
 /-- **The zero-color and one-color cases do not require two connected components.**
 With one available color every space has exactly one continuous coloring. With no colors
 the set of colorings is empty exactly when the source is nonempty; the empty source has one
-empty coloring. Thus the empty-target count uses actual emptiness, not a convention for
-cardinalities of infinite types.
+empty coloring.
 
 Source: The question of when there are exactly $k^2$ maps is posed as an exercise in O. Viro,
 O. Ivanov, N. Netsvetaev and V. Kharlamov,
@@ -109,11 +108,7 @@ lemma palette_test (X : Type*) [TopologicalSpace X] (k : ℕ) :
     have nz : 0 < (k+2)^2 := by positivity
     have criterion : ENat.card C(X, Fin (k+2)) = (( (k+2)^2 : ℕ) : ℕ∞) ↔
         Nat.card C(X, Fin (k+2)) = (k+2)^2 := by
-      cases finite_or_infinite C(X, Fin (k+2)) with
-      | inl fin => let _ := Fintype.ofFinite C(X, Fin (k+2))
-                   rw [ENat.card_eq_coe_fintype_card, Nat.card_eq_fintype_card]; exact Nat.cast_inj
-      | inr inf => rw [ENat.card_eq_top_of_infinite, Nat.card_eq_zero_of_infinite]
-                   exact iff_of_false (ENat.top_ne_natCast _) (Ne.symm nz.ne')
+      rw [← ENat.toNat_card]; exact (ENat.toNat_eq_iff nz.ne').symm
     refine (criterion.trans e).trans ?_
     omega
 
