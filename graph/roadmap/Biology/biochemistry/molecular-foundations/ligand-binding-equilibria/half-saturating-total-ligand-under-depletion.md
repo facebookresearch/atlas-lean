@@ -26,17 +26,6 @@ Under ligand depletion in the closed one-step binding model, the total ligand co
     \lim_{L_T \to 0^+} \delta = \frac{R_T}{K_d + R_T}.
     $$
 
-## Depends on
-
-- [One-step mass-action ligand-binding model](one-step-mass-action-binding-model.md)
-- [Exact equilibrium binding under ligand depletion](exact-binding-under-ligand-depletion.md)
-- [Equilibrium occupancy of one class of independent binding sites](single-class-binding-isotherm.md)
-
-## Proof depends on
-
-- [Exact equilibrium binding under ligand depletion](exact-binding-under-ligand-depletion.md)
-- [Equilibrium occupancy of one class of independent binding sites](single-class-binding-isotherm.md)
-
 ## Proof sketch
 
 If $x = R_T/2$, then $[R] = R_T - x = R_T/2 > 0$, so $K_d x = [R][L]$ gives $[L] = K_d$ (matching [equilibrium occupancy of one class of independent binding sites](single-class-binding-isotherm.md)) and ligand conservation gives $L_T = [L] + x = K_d + R_T/2$. Conversely, when $L_T = K_d + R_T/2$, the triple $([R], [L], x) = (R_T/2, K_d, R_T/2)$ satisfies all equilibrium equations and nonnegativity, so uniqueness from [exact equilibrium binding under ligand depletion](exact-binding-under-ligand-depletion.md) forces $x = R_T/2$, proving part 1 and part 2 via $\delta = (R_T/2)/(K_d + R_T/2) = R_T/(2 K_d + R_T)$. For part 3, whenever $L_T > 0$, we have $x \in (0, \min(R_T, L_T)]$ and $[R] = R_T - x > 0$ (since $x = R_T$ would force $K_d R_T = 0$, impossible); substituting $[L] = K_d x / [R]$ into $L_T = [L] + x$ yields $\delta = x/L_T = [R]/(K_d + [R])$. Since $0 \le x \le L_T$, letting $L_T \to 0^+$ gives $x \to 0$, $[R] \to R_T$, and $\delta \to R_T/(K_d + R_T)$.
