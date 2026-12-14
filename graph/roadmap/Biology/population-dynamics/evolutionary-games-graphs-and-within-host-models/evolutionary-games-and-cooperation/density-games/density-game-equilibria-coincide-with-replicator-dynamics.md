@@ -4,7 +4,7 @@ Let $n \ge 1$ phenotypes have abundances $x_1, \dots, x_n$, total $x_T = \sum_{j
 
 $$\dot x_i = r_i\, x_i \left(1 - \frac{x_T}{K_i}\right), \qquad K_i = \sum_{j=1}^{n} a_{ij}\, y_j, \qquad i = 1, \dots, n,$$
 
-with the [carrying capacities](../carrying-capacity.md) $K_i$, where a quotient by $0$ is read as $0$; states carry the maximum norm. Compare it with the [replicator equation](../../../replicator-dynamics/is-rest-point.md) $\dot y_i = y_i (f_i - \bar f)$, $f_i = \sum_j a_{ij} y_j$, $\bar f = \sum_j y_j f_j$, on the simplex. A forward solution is a function $x$ of time whose derivative at every $t \ge 0$ is the density game at $x(t)$.
+with the [carrying capacities](../carrying-capacity.md) $K_i$, where a quotient by $0$ is read as $0$; states carry the maximum norm. Compare it with the [replicator equation](../../../replicator-dynamics/is-rest-point.md) $\dot y_i = y_i (f_i - \bar f)$, $f_i = \sum_j a_{ij} y_j$, $\bar f = \sum_j y_j f_j$, on the simplex. A [forward solution](../../../../../Analysis/ordinary-differential-equations/lyapunov-s-indirect-method/is-forward-solution.md) is a function $x$ of time whose derivative at every $t \ge 0$ is the density game at $x(t)$.
 
 **Theorem.**
 
