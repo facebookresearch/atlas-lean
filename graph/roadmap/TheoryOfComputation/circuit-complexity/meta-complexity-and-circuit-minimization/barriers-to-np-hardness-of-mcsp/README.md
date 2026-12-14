@@ -3,6 +3,7 @@
 Showing MCSP NP-hard under natural, local, uniform AC0, truth-table or restricted Turing reductions would prove new circuit lower bounds or class separations, and local reductions provably fail.
 
 - [Uniform AC0 NP-hardness of MCSP implies NP is not in P/poly](ac0-np-hardness-of-mcsp-implies-np-not-in-ppoly.md)
+- [Local (TIME(t(n))) reductions](local-time-t-n-reductions.md)
 - [MCSP is not hard under deterministic local reductions](mcsp-is-not-hard-under-deterministic-local-reductions.md)
 - [MCSP is not hard under randomized local reductions](mcsp-is-not-hard-under-randomized-local-reductions.md)
 - [Natural and parametric honest reductions to MCSP](natural-and-parametric-honest-reductions-to-mcsp.md)

@@ -1,8 +1,8 @@
 # MCSP is not hard under deterministic local reductions
 
-No reduction computing each output bit in time $n^{\delta}$ with $\delta<1/2$ reduces even PARITY to MCSP, so MCSP is not $\mathrm{AC}^0[2]$-hard under such reductions.
+Whether MCSP is NP-complete is open. No reduction computing each output bit in time $n^{\delta}$ with $\delta<1/2$ reduces even PARITY to MCSP, so MCSP is not $\mathrm{AC}^0[2]$-hard under such reductions; in particular it is not NP-complete under reductions of that kind, which suffice for many NP-complete problems (see Remarks).
 
-**Local reductions.** For $t:\mathbb{N}\to\mathbb{N}$, an algorithm $R$ is a $\mathrm{TIME}(t(n))$ reduction from $L$ to $L'$ if there is a constant $c\ge1$ such that for every $x$: $R(x,i)$ has random access to $x$ and runs in time $O(t(|x|))$ for all $i\in\{0,1\}^{\lceil 2c\log_2|x|\rceil}$; there is $\ell_x\le|x|^c+c$ with $R(x,i)\in\{0,1\}$ for $i\le\ell_x$ and $R(x,i)=\star$ for $i>\ell_x$; and $x\in L$ iff $R(x,1)\cdots R(x,\ell_x)\in L'$.
+A [$\mathrm{TIME}(t(n))$ reduction](local-time-t-n-reductions.md) computes any single bit of its output in time $O(t(n))$ with random access to the input.
 
 **Theorem (Murray–Williams).** For every $\delta<1/2$ there is no $\mathrm{TIME}(n^{\delta})$ reduction from PARITY to MCSP; hence MCSP is not $\mathrm{AC}^0[2]$-hard under $\mathrm{TIME}(n^{\delta})$ reductions.
 
@@ -10,14 +10,15 @@ No reduction computing each output bit in time $n^{\delta}$ with $\delta<1/2$ re
 
 The source's claims beyond the statement above.
 
+- Section 1: “Under “local” polynomial-time reductions where any given output bit can be computed in $n^{o(1)}$ time, MCSP is provably not NP-complete, contrary to many other natural NP-complete problems.”
 - Proposition 1.2: “SAT, Vertex Cover, Independent Set, Hamiltonian Path, and 3-Coloring are NP-complete under $\mathrm{TIME}(\mathrm{poly}(\log n))$ reductions.”
 
 ## Depends on
 
+- [Local (TIME(t(n))) reductions](local-time-t-n-reductions.md)
 - [The Minimum Circuit Size Problem MCSP and Gap-MCSP](../../minimum-circuit-size-problem/minimum-circuit-size-problem.md)
 - [Parity](../../../complexity-classes/time-and-space-complexity-classes/parity-dec.md)
 - [AC0(m): constant-depth circuits with MOD gates](../../../complexity-classes/time-and-space-complexity-classes/ac0-mod.md)
-- [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 
 ## Proof depends on
 
@@ -25,4 +26,4 @@ The source's claims beyond the statement above.
 
 ## Sources
 
-- Cody D. Murray, R. Ryan Williams, "On the (Non) NP-Hardness of Computing Circuit Complexity", *Theory of Computing* 13(4), 2017, https://doi.org/10.4086/toc.2017.v013a004 (Definition 1.1, Theorem 1.3, Theorem 2.1 and Section 3).
+- Cody D. Murray and R. Ryan Williams, "On the (Non) NP-Hardness of Computing Circuit Complexity", *Theory of Computing* 13, article 4 (2017), pp. 1–22, https://doi.org/10.4086/toc.2017.v013a004, Definition 1.1, Theorem 1.3, Theorem 2.1 and Section 3 (the quotations are from Section 1, including Proposition 1.2).
