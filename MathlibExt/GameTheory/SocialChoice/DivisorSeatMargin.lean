@@ -51,8 +51,7 @@ quotient at $i$ is $v_i/s_i$; the next available quotient at $j$ is $v_j/(s_j+1)
 allocation when these tie. Assume all seated parties have a vote, the original allocation
 is valid, and some seated party has a distinct rival. The fewest transfers making it invalid
 is the minimum, over such ordered pairs, of one plus the integer quotient of
-$v_i(s_j+1)-v_js_i$ by $s_i+s_j+1$. Here the numerator is nonnegative by validity. All the
-votes in a minimum campaign may be moved from a single seated party to a single rival.
+$v_i(s_j+1)-v_js_i$ by $s_i+s_j+1$. Here the numerator is nonnegative by validity.
 The total number of seats is fixed; this criterion changes the allocation only on a strict
 quotient crossing, not on a discretionary cutoff tie.
 
