@@ -24,14 +24,13 @@ B) \to Y \setminus B$ is unramified.
 - [Separability of algebraic extensions of a perfect field](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/algebraic-extensions-of-perfect-fields.md)
 - [Generic unramifiedness, étaleness, and separability](generic-unramifiedness-etaleness-and-separability.md)
 - Nonconstancy and dominance of the finite morphism in the statement, and
-  finiteness of its induced function-field extension: required source steps.
+  finiteness of its induced function-field extension.
 - Finiteness of a proper closed subset of an irreducible one-dimensional
-  Noetherian scheme: a required source step.
+  Noetherian scheme.
 - Stacks, Tag 01WN, for the
   equivalence between being finite and being affine and proper, together
   with the required closedness property of proper morphisms.
-- Preservation of unramifiedness under the restrictions used in the statement:
-  a required source step.
+- Preservation of unramifiedness under the restrictions used in the statement.
 
 ## Expansion
 
