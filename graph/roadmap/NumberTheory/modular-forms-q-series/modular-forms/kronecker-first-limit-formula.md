@@ -15,7 +15,9 @@ where $\gamma$ is the Euler–Mascheroni constant and $\eta(z)=e^{\pi iz/12}\pro
 
 - [Analyticity of the continuation](analytic-at-epstein-zeta.md): for $z$ in the upper half-plane, $Z(z,\cdot)$ is analytic away from $1$.
 - [Residue at $1$](tendsto-sub-one-mul-epstein-zeta.md): $(s-1)Z(z,s)\to\pi$ as $s\to1$ with $s\ne1$.
-- [Modular invariance](epstein-zeta-function-of-a-binary-form/epstein-zeta-smul.md): acting on $z$ by $\mathrm{SL}_2(\mathbb{Z})$ leaves the value unchanged.
+## Consequence (Siegel, Chapter 1, §2, formula (17))
+
+The [continued Epstein zeta function is invariant under $\mathrm{SL}_2(\mathbb{Z})$](epstein-zeta-function-of-a-binary-form/epstein-zeta-smul.md) for every $s$. Comparing the finite parts at $s=1$ shows that $y^{1/4}|\eta(z)|$, or equivalently $\operatorname{Im}(z)|\eta(z)|^4$, is invariant under the same action. This is a consequence of the limit formula and modular invariance, not a separate conclusion of the linked Lean statement.
 
 ## Sources
 
