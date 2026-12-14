@@ -4,29 +4,19 @@ In a commutative ring of prime characteristic $p$, raising elements to the $p$th
 
 ## The power map
 
-- [Exponential characteristic](exponential-characteristic.md)
 - [The Frobenius power endomorphism](power-endomorphism.md)
-- [Frobenius powers of sums of commuting elements](powers-of-commuting-sums.md)
 - [Taking a Frobenius power term by term in a finite sum](finite-sums.md)
 - [Adding iteration indices composes the Frobenius endomorphisms](composition.md)
-
-## Maps and coefficients
-
-- [Multiplicative maps commute with iterated Frobenius](multiplicative-maps.md)
-- [Iterated Frobenius as a semilinear map on an algebra](semilinearity.md)
-- [Frobenius on polynomial coefficients and exponents](polynomial-coefficients.md)
 
 ## What reducedness gives
 
 - [Injectivity of Frobenius iterates in a reduced ring](reduced-rings.md)
-- [Removing characteristic factors from a roots-of-unity equation](roots-of-unity.md)
-- [Every element of a finite reduced ring of characteristic two is a square](square-roots.md)
 
 ## Related reading
 
-- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](https://github.com/facebookresearch/atlas-lean/blob/c18cb45396115c525de76feb810243cbc235d8e4/graph/roadmap/FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
-- [Frobenius on a perfect field is bijective](https://github.com/facebookresearch/atlas-lean/blob/ef26e3023e306ae996d1c89067bd85e724ef0857/graph/roadmap/FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md)
-- [The elementwise power test for pure inseparability](https://github.com/facebookresearch/atlas-lean/blob/d29070791b14256d379fbbebeb4f049b7d76d3c1/graph/roadmap/FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/power-test.md)
+- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../../../FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
+- [Frobenius on a perfect field is bijective](../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md)
+- [The elementwise power test for pure inseparability](../../../FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/power-test.md)
 
 ## Sources
 
