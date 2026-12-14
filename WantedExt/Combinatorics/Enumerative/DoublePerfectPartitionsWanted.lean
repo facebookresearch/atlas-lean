@@ -16,6 +16,9 @@ public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDouble
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectForm
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsTypeADoublePerfectForms
 public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectNcard
+public import MathlibExt.Combinatorics.Enumerative.DoublePerfectPartitionsDoublePerfectOfOrderNcard
+
+/-! # Remaining targets on higher-order double-perfect partitions -/
 
 namespace MetaMathlibExt
 
@@ -108,30 +111,6 @@ public theorem_wanted typeBDoublePerfect_ncard (r N : ℕ) (hr : 1 ≤ r) (hN : 
         ((orderedFactorizationCount (2 * (r + 1)) : ℤ) - 1 - orderedFactorizationCount (r + 1)) *
           orderedFactorizationCount ((N - r) / (r + 1))
       else 0
-
-/-- **Number of double-perfect partitions of higher order.** Let $f(m)$ be the number of ordered
-factorizations of $m$ into factors greater than $1$. Let $r \ge 1$ and $N \ge 2(r+1)$
-(equivalently $1 \le r \le \lfloor (N-2)/2 \rfloor$), put $M = 2(r+1)$, and let $u_r(N)$ be the
-number of double-perfect partitions of $N$ of order $r$. Then $u_r(N)$ equals
-$f(N-r) + (f(M) - 2f(r+1)) f((N-r)/(r+1)) - (f(M) - f(r+1)) f((N-r)/M)$ if $N \equiv r \pmod M$,
-$f(N-r) + (f(M) - 2f(r+1)) f((N-r)/(r+1))$ if $N \equiv -1 \pmod M$, and $f(N-r)$ otherwise.
-
-Source: Augustine O. Munagi, *Double Perfect Partitions of Higher Order*, INTEGERS 25 (2025),
-Article A109, Theorem 7, display (28) (`integers-2025-A109-thm-7`). -/
-public theorem_wanted doublePerfectOfOrder_ncard (r N : ℕ) (hr : 1 ≤ r)
-    (hN : 2 * (r + 1) ≤ N) :
-    ({l | IsDoublePerfectOfOrder r N l}.ncard : ℤ) =
-      if N % (2 * (r + 1)) = r then
-        (orderedFactorizationCount (N - r) : ℤ) +
-          ((orderedFactorizationCount (2 * (r + 1)) : ℤ) - 2 * orderedFactorizationCount (r + 1)) *
-            orderedFactorizationCount ((N - r) / (r + 1)) -
-          ((orderedFactorizationCount (2 * (r + 1)) : ℤ) - orderedFactorizationCount (r + 1)) *
-            orderedFactorizationCount ((N - r) / (2 * (r + 1)))
-      else if N % (2 * (r + 1)) = 2 * (r + 1) - 1 then
-        (orderedFactorizationCount (N - r) : ℤ) +
-          ((orderedFactorizationCount (2 * (r + 1)) : ℤ) - 2 * orderedFactorizationCount (r + 1)) *
-            orderedFactorizationCount ((N - r) / (r + 1))
-      else orderedFactorizationCount (N - r)
 
 end
 
