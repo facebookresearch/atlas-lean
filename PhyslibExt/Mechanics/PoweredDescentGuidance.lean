@@ -86,23 +86,23 @@ structure. -/
 structure ProblemData where
   /-- The uniform gravitational field. -/
   g : Fin 3 → ℝ
-  /-- The fixed horizon: `tf > 0`. -/
+  /-- The horizon (positive under `IsValidData`). -/
   tf : ℝ
-  /-- The constant mass-depletion rate: `α > 0`. -/
+  /-- The mass-depletion rate (positive under `IsValidData`). -/
   α : ℝ
-  /-- The lower thrust-magnitude bound: `0 < ρ1 ≤ ρ2`. -/
+  /-- The lower thrust-magnitude bound (positive and at most `ρ2` under `IsValidData`). -/
   ρ1 : ℝ
   /-- The upper thrust-magnitude bound. -/
   ρ2 : ℝ
   /-- The unit thrust-pointing direction. -/
   nhat : Fin 3 → ℝ
-  /-- The thrust-pointing half-angle: `θmax ∈ (0, π]`. -/
+  /-- The thrust-pointing half-angle (in `(0, π]` under `IsValidData`). -/
   θmax : ℝ
-  /-- The glide-slope half-angle: `γgs ∈ (0, π/2)`. -/
+  /-- The glide-slope half-angle (in `(0, π/2)` under `IsValidData`). -/
   γgs : ℝ
-  /-- The maximum speed: `vmax > 0`. -/
+  /-- The maximum speed (positive under `IsValidData`). -/
   vmax : ℝ
-  /-- The dry-mass floor: `0 < mdry ≤ m0`. -/
+  /-- The dry-mass floor (positive and at most `m0` under `IsValidData`). -/
   mdry : ℝ
   /-- The initial mass. -/
   m0 : ℝ
@@ -120,10 +120,11 @@ thrust bounds are positive and ordered, the pointing direction is a unit vector,
 thrust-pointing half-angle lies in `(0, π]`, the glide-slope half-angle lies in `(0, π/2)`, the
 speed bound is positive, and the dry-mass floor is positive and at most the initial mass.
 
-Source: [Blackmore, Açıkmeşe and Scharf (§II, "0 < ρ1 ≤ ρ2", eq. (3), and "mtf ≥ mdry > 0", eq.
-(5))][blackmore2010minimumlandingerror] and [Carson, Açıkmeşe and Blackmore (§II, "n̂ ∈ S²,
-θmax ∈ (0, π]" and "γgs ∈ (0, π/2)")][carson2011losslessconvexification], with `tf > 0` and
-`α > 0` from the problem's own setup. -/
+Source: [Blackmore, Açıkmeşe and Scharf (§II, Problem 1, eqs. (3) and
+(5))][blackmore2010minimumlandingerror] and [Carson, Açıkmeşe and Blackmore (§II: ‖n̂‖ = 1 and
+0 ≤ θ ≤ π in the pointing constraint, γgs ∈ (0, π/2) in eq. (4), m(tf) ≥ m0 − mf > 0 in eq. (8),
+α > 0 below eq. (2))][carson2011losslessconvexification]; `tf > 0` and the exclusion of `θmax = 0`
+are introduced here. -/
 def IsValidData (data : ProblemData) : Prop :=
   0 < data.tf ∧ 0 < data.α ∧ 0 < data.ρ1 ∧ data.ρ1 ≤ data.ρ2 ∧
     data.nhat ⬝ᵥ data.nhat = 1 ∧ 0 < data.θmax ∧ data.θmax ≤ Real.pi ∧
@@ -186,8 +187,9 @@ solution for valid data: it is admissible, and no admissible trajectory for the 
 a strictly greater final mass. Maximizing `m(tf)` is equivalent to minimizing the propellant
 consumption `m0 - m(tf)`, since `m0` is fixed by the data.
 
-Source: [Blackmore, Açıkmeşe and Scharf (§II, Problem 1, "maximize
-`m(tf)`")][blackmore2010minimumlandingerror]. -/
+Source: [Blackmore, Açıkmeşe and Scharf (§II, Problem 1, eq.
+(1))][blackmore2010minimumlandingerror], which also optimizes over the final time; the fixed
+horizon `tf` is introduced here. -/
 def IsOptimalSolution (data : ProblemData) (r v : ℝ → Fin 3 → ℝ) (m : ℝ → ℝ)
     (T : ℝ → Fin 3 → ℝ) : Prop :=
   IsValidData data ∧ IsAdmissibleTrajectory data r v m T ∧
