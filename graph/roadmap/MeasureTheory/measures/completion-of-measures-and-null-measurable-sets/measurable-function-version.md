@@ -4,5 +4,4 @@ Let $(X,\mathcal S,\mu)$ be a measure space. Let $(Y,\mathcal T)$ have a countab
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
 - [Mathlib, `MeasureTheory.NullMeasurable.aemeasurable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/AEMeasurable.lean#L374-L377).

@@ -4,5 +4,4 @@ Let $(X,\mathcal S,\mu)$ be a measure space. The completion of $\mu$ is the meas
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
-- [Mathlib, `MeasureTheory.Measure.completion`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/NullMeasurable.lean#L474-L480).
+- [Mathlib, `MeasureTheory.Measure.completion`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/NullMeasurable.lean#L474-L481).
