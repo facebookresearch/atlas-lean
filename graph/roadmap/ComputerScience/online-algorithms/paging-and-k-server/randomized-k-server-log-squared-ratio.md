@@ -21,5 +21,5 @@ State the finite-path cost and competitive analysis for the same policy across a
 
 ## Sources
 
-- [Comparator statement: `OAI.KServer.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KServer.lean#L62-L64)
+- [Claimed statement: `OAI.KServer.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/KServer.lean#L62-L64)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/110.md)
