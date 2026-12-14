@@ -359,7 +359,7 @@ end Youla
 there are a unitary $U$, positive weights $s_1,\ldots,s_r$, and a zero block of size $k$ such
 that $A=U D U^T$. Up to labeling the coordinates, $D$ is the direct sum of the zero block and
 blocks with first row $(0,s_j)$ and second row $(-s_j,0)$. Every positive singular value occurs
-twice per block with that weight, and the multiplicity of zero is $k$.
+twice per block with that weight, and zero occurs $k$ times among the $n$ singular values.
 
 Source: J. Schliemann, J. I. Cirac, M. Kuś, M. Lewenstein and D. Loss, *Quantum correlations in
 two-fermion systems*, Physical Review A 64 (2001), 022303
@@ -369,6 +369,7 @@ the lemma gives unitary congruence to two-by-two skew blocks and a zero block. T
 introduce it as a generalization of Theorem 4.3.15 in M. L. Mehta's *Elements of Matrix Theory*,
 which was not read. Positive real block weights, the singular-value count including zero, and
 the zero matrix in all sizes, including the empty size, are proved here.
+
 See also M. Wimmer, *Algorithm 923: Efficient numerical computation of the Pfaffian for dense
 and banded skew-symmetric matrices*, ACM Transactions on Mathematical Software 38 (2012),
 article 30. -/
