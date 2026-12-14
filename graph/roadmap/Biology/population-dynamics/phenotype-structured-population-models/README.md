@@ -15,4 +15,3 @@ Non-local partial differential equations for a population density $n(t,x,y)$ str
 - [Wkb Residual](wkb-residual.md)
 - [Formal Approximation](formal-approximation.md)
 - [Formal Front](formal-front.md)
-- [Exists monomorphic invasion fronts](exists-monomorphic-invasion-fronts.md)
