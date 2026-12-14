@@ -17,7 +17,7 @@
 
 ## Expansion
 
-Establish the universal property for arbitrary algebraic-space targets after every flat algebraic-space base change. Extending the affine-scheme universal property requires a proof.
+Establish the universal property for arbitrary algebraic-space targets after every flat algebraic-space base change.
 
 ## Sources
 

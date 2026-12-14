@@ -14,7 +14,7 @@
 
 ## Expansion
 
-Specify and justify the invariant-subring construction for a finite locally free groupoid presentation, including its compatibility with flat base change and the three morphism properties. The existence statement does not specify that construction; no finite-group presentation is asserted.
+Specify and justify the invariant-subring construction for a finite locally free groupoid presentation, including its compatibility with flat base change and the three morphism properties.
 
 ## Sources
 

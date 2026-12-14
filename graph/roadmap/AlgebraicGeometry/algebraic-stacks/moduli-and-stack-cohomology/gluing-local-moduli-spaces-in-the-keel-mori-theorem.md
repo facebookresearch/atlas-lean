@@ -2,13 +2,13 @@
 
 **Lemma.** Let $\mathcal{X}$ be an algebraic stack with finite [inertia morphism](../artin-and-deligne-mumford-stacks/inertia-stack-of-an-algebraic-stack.md). Fix a set $I$ and morphisms $g_i \colon \mathcal{X}_i \to \mathcal{X}$ given by the [étale-local covering lemma](etale-local-well-nigh-affine-covering-for-finite-inertia.md), and fix morphisms $f_i \colon \mathcal{X}_i \to M_i$ given by the [affine categorical moduli-space lemma](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md). Put $\mathcal{X}_{ij}=\mathcal{X}_i \times_{\mathcal{X}} \mathcal{X}_j$ for $i,j\in I$.
 
-There exist schemes $M_{ij}$ and uniform categorical moduli morphisms $f_{ij} \colon \mathcal{X}_{ij}\to M_{ij}$ such that the two projections from $\mathcal{X}_{ij}$ descend to separated étale morphisms $M_{ij}\to M_i$ and $M_{ij}\to M_j$, and both resulting squares are cartesian. Set
+There exist schemes $M_{ij}$ and uniform categorical moduli morphisms $f_{ij} \colon \mathcal{X}_{ij}\to M_{ij}$ such that the two projections from $\mathcal{X}_{ij}$ descend to separated [étale morphisms](../../schemes-and-morphisms/etale-morphism-of-schemes.md) $M_{ij}\to M_i$ and $M_{ij}\to M_j$, and both resulting squares are cartesian. Set
 
 $$
 U=\coprod_{i\in I}M_i,\qquad R=\coprod_{(i,j)\in I\times I}M_{ij}.
 $$
 
-The induced morphism $R\to U\times U$ is an étale equivalence relation. Its [quotient](../algebraic-spaces/quotient-of-an-etale-equivalence-relation-is-an-algebraic-space.md) $M=U/R$ is an algebraic space. There exists a uniform categorical moduli morphism $f\colon\mathcal{X}\to M$ such that $f\circ g_i$ equals the composite $\mathcal{X}_i\xrightarrow{f_i}M_i\to M$ and
+The induced morphism $R\to U\times U$ is an [étale equivalence relation](../algebraic-spaces/etale-equivalence-relation-presentation-of-an-algebraic-space.md). Its [quotient](../algebraic-spaces/quotient-of-an-etale-equivalence-relation-is-an-algebraic-space.md) $M=U/R$ is an algebraic space. There exists a uniform categorical moduli morphism $f\colon\mathcal{X}\to M$ such that $f\circ g_i$ equals the composite $\mathcal{X}_i\xrightarrow{f_i}M_i\to M$ and
 
 $$
 \mathcal{X}_i\cong M_i\times_M\mathcal{X}
@@ -24,6 +24,8 @@ $$
 
 ## Depends on
 
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
+- [Étale equivalence relation presentation of an algebraic space](../algebraic-spaces/etale-equivalence-relation-presentation-of-an-algebraic-space.md)
 - [Well-nigh affine algebraic stacks](well-nigh-affine-algebraic-stacks.md)
 - [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
 - [Uniform categorical moduli spaces of well-nigh affine stacks](uniform-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)

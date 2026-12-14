@@ -8,7 +8,7 @@
 
 ## Proof depends on
 
-- None; this is a definition.
+None; this is a definition.
 
 ## Sources
 
