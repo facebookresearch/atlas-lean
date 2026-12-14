@@ -13,6 +13,8 @@ public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Option
 public import Mathlib.Data.Fintype.Sum
 
+import MathlibExt.Analysis.SpecialFunctions.SigmoidRatio
+
 /-!
 # Tractor local ancestry regression
 
@@ -26,17 +28,17 @@ $\sigma(\eta_i)$, with $\sigma$ the logistic function and $\eta = X \beta$ the l
 the design $X$ and coefficients $\beta$, which lie strictly between $0$ and $1$ and have log odds
 $\eta_i$; the null predictor, in which every allele-count coefficient is zero; the
 continuous-phenotype mean $\eta_i$ and, for phenotypes $y$, the least-squares objective
-$\sum_i (y_i - \eta_i)^2$; the likelihood-ratio statistic, twice the supremum of the logistic log
-likelihood over all coefficients minus its supremum over the null coefficients; the count
-`extra + 2` of removed parameters; and the facts that each ancestry dosage is at most $2$, that
-each ancestry's allele count is at most its dosage, and that the allele counts sum to the genotype
-count.
+$\sum_i (y_i - \eta_i)^2$; for binary outcomes, the likelihood-ratio statistic, twice the
+difference between the supremum of the logistic log likelihood over all coefficients and its
+supremum over the null coefficients; the count `extra + 2` of removed parameters; and the facts
+that each ancestry dosage is at most $2$, that each ancestry's allele count is at most its dosage,
+and that the allele counts sum to the genotype count.
 
 ## Implementation notes
 
 The allele counts sum to the genotype count by splitting the risk-carrying haplotypes according
-to their ancestry, and the log odds follow from $\sigma(t) e^{-t} = \sigma(-t) = 1 - \sigma(t)$
-for real $t$.
+to their ancestry, and the log odds follow from $\sigma(t)/\sigma(-t) = e^t$
+(`Real.sigmoid_div_sigmoid_neg`) and $\sigma(-t) = 1 - \sigma(t)$ for real $t$.
 -/
 
 @[expose] public section
@@ -234,12 +236,7 @@ public noncomputable def tractorRegression (n extra covariates : ℕ)
   successProbability_eq β i := rfl
   successProbability_bounds β i := ⟨Real.sigmoid_pos _, Real.sigmoid_lt_one _⟩
   logit_eq β i := by
-    set t := glmPredictor (tractorDesign ancestry risk x) 0 β i
-    have h : Real.sigmoid t * Real.exp (-t) = 1 - Real.sigmoid t :=
-      (Real.sigmoid_mul_rexp_neg t).trans (Real.sigmoid_neg t)
-    change Real.log (Real.sigmoid t / (1 - Real.sigmoid t)) = t
-    rw [← h, div_mul_eq_div_div, div_self (Real.sigmoid_pos t).ne', one_div, ← Real.exp_neg,
-      neg_neg, Real.log_exp]
+    rw [← Real.sigmoid_neg, Real.sigmoid_div_sigmoid_neg, Real.log_exp]
   nullPredictor_eq γ i := by
     simp [glmPredictor, Matrix.mulVec, dotProduct, tractorDesign, nullCoefficients,
       Fintype.sum_sum_type, mul_comm]

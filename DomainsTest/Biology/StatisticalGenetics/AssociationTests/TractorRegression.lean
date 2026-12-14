@@ -27,6 +27,12 @@ open WantedExt.Biology.TractorRegressionWanted
 example : ancestryDosage (n := 1) (extra := 0) (fun _ h => h) 0 0 = 1 := by
   decide
 
+example : ancestryDosage (n := 1) (extra := 0) (fun _ h => h) 0 1 = 1 := by
+  decide
+
+example : ancestryAlleleCount (n := 1) (extra := 0) (fun _ h => h) (fun _ _ => true) 0 0 = 1 := by
+  decide
+
 example : ancestryAlleleCount (n := 1) (extra := 0) (fun _ h => h) (fun _ _ => true) 0 1 = 1 := by
   decide
 
