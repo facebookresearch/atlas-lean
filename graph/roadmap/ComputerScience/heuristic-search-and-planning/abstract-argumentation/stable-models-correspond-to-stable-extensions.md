@@ -13,16 +13,16 @@ $$
 ## Depends on
 
 - [Logic programs as argumentation under negation as possibly infinite failure](arguments-from-logic-programs-under-possibly-infinite-failure.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Least Herbrand model of a definite logic program](../../programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
 
 ## Proof depends on
 
-None.
+- [Stable extensions: their characterization, and stable implies preferred](stable-extensions-are-preferred-extensions.md)
 
 ## Proof outline
 
-For a stable model $M$, let $E$ consist of all arguments $(K,\ell)$ in $\mathrm{AR}_{\mathrm{pif}}(P)$ with $K\subseteq\neg C_M$, including the singleton negative arguments. By Lemma 14 it suffices to check that $E$ is exactly the set of arguments not attacked by $E$; the definition of attack and the least-model property of the reduct give this equality and the displayed conclusion set. Conversely, if $E$ is stable with that conclusion set, every argument in $E$ has its assumptions in $\neg C_M$, and every atom in $M$ has a finite derivation in the reduct. Stability supplies all and only the atoms in the reduct's least Herbrand model, so $M$ is stable.
+For a stable model $M$, let $E$ consist of all arguments $(K,\ell)$ in $\mathrm{AR}_{\mathrm{pif}}(P)$ with $K\subseteq\neg C_M$, including the singleton negative arguments. By Lemma 14 (part 1 of [Stable extensions: their characterization, and stable implies preferred](stable-extensions-are-preferred-extensions.md)) it suffices to check that $E$ is exactly the set of arguments not attacked by $E$; the definition of attack and the least-model property of the reduct give this equality and the displayed conclusion set. Conversely, if $E$ is stable with that conclusion set, every argument in $E$ has its assumptions in $\neg C_M$, and every atom in $M$ has a finite derivation in the reduct. Stability supplies all and only the atoms in the reduct's least Herbrand model, so $M$ is stable.
 
 ## Sources
 

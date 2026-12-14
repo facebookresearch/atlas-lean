@@ -19,11 +19,11 @@ $$
 ## Depends on
 
 - [Logic programs as argumentation under negation as finite failure](arguments-from-logic-programs-under-finite-failure.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 
 ## Proof depends on
 
-None.
+- [Stable extensions: their characterization, and stable implies preferred](stable-extensions-are-preferred-extensions.md)
 
 ## Proof outline
 

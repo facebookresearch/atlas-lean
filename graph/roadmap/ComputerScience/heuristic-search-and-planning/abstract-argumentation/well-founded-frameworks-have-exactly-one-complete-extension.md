@@ -10,13 +10,13 @@ Suppose the grounded extension $\mathrm{GE}$ is not stable, so that $S = \{A \in
 
 - [Abstract argumentation frameworks and admissible sets](abstract-argumentation-framework.md)
 - [Complete extensions are the conflict-free fixed points of the characteristic function](complete-extensions-are-the-fixed-points-of-the-characteristic-function.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Every argumentation framework has a preferred extension; stable extensions are preferred](argumentation-frameworks-have-preferred-extensions.md)
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
 
 ## Proof depends on
 
 - [The grounded extension is the least complete extension](grounded-extension-is-the-least-complete-extension.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Every argumentation framework has a preferred extension; stable extensions are preferred](argumentation-frameworks-have-preferred-extensions.md)
 
 ## Sources
 

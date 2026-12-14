@@ -21,7 +21,9 @@ The intersection of the preferred extensions can be larger than the grounded set
 ## Proof depends on
 
 - [The least fixed point of a monotone map on a complete lattice](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Fundamental lemma of abstract argumentation](fundamental-lemma-of-abstract-argumentation.md)
+- [Every argumentation framework has a preferred extension](argumentation-frameworks-have-preferred-extensions.md)
+- [Stable extensions: their characterization, and stable implies preferred](stable-extensions-are-preferred-extensions.md)
 - [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattices-and-infinite-joins/complete-lattice.md)
 - [Preferred extensions are complete extensions](preferred-extensions-are-complete-extensions.md)
 

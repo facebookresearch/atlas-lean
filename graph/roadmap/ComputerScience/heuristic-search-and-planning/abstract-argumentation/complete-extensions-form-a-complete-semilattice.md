@@ -10,7 +10,7 @@ Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framewo
 ## Proof depends on
 
 - [The characteristic function of an argumentation framework is monotone](characteristic-function-of-an-argumentation-framework.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Every argumentation framework has a preferred extension; stable extensions are preferred](argumentation-frameworks-have-preferred-extensions.md)
 - [Preferred extensions are complete extensions](preferred-extensions-are-complete-extensions.md)
 
 ## Sources

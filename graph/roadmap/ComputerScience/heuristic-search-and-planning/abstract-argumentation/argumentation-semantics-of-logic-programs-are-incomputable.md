@@ -21,7 +21,7 @@ A single finite first-order definite logic program already makes stable, well-fo
 
 - [A definite logic program can have an undecidable argument set](argument-set-of-a-definite-logic-program-can-be-undecidable.md)
 - [The well-founded model corresponds to the grounded extension](well-founded-model-corresponds-to-grounded-extension.md)
-- [Every argumentation framework has a preferred extension; stable extensions are preferred](existence-of-preferred-extensions.md)
+- [Stable extensions: their characterization, and stable implies preferred](stable-extensions-are-preferred-extensions.md)
 - [Least Herbrand model of a definite logic program](../../programming-language-semantics/effects-modules-and-logic-programming/least-herbrand-model-of-a-definite-logic-program.md)
 
 ## Proof outline
