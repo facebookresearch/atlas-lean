@@ -9,8 +9,8 @@ $$H(x,y)=\tfrac12 y^2+V(x).$$
 ## Depends on
 
 - [Fréchet derivative at a point](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): primes on $x,y$ refer to time; $V'=f$ is differentiation with respect to position.
-- [Hamiltonian Vector Field](../hamiltonian-vector-field.md): the momentum coordinate is $y$ for the unit-mass convention used here.
+- [Hamiltonian Vector Field](../hamiltonian-vector-field.md): the Hamiltonian description of the first-order equations.
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §8.1.1, pp. 352–353 (phase coordinates and constant solutions), and §8.2.4, p. 361 (conservative equation, first-order system and energy).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §8.1.1, pp. 352–353 (phase coordinates and constant solutions), and §8.2.4, p. 361 (conservative equation, first-order system and energy).

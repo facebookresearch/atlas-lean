@@ -122,6 +122,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Paired Conjunction Disjunction Detector](part-17/paired-conjunction-disjunction-detector/README.md)
 - [Paired Seed Capped Output Region](part-17/paired-seed-capped-output-region/README.md)
 - [Pc Far Contour](part-17/pc-far-contour/README.md)
+- [Poisson Level Spacing](part-17/poisson-level-spacing/README.md)
 - [Reimer Butterfly Counterexample](part-17/reimer-butterfly-counterexample/README.md)
 - [Reimer Butterfly Double Cover](part-17/reimer-butterfly-double-cover/README.md)
 - [Reimer Butterfly Mono Refute](part-17/reimer-butterfly-mono-refute/README.md)

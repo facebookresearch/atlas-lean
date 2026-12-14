@@ -65,6 +65,7 @@
 - [Paired Conjunction Disjunction Detector](paired-conjunction-disjunction-detector/README.md)
 - [Paired Seed Capped Output Region](paired-seed-capped-output-region/README.md)
 - [Pc Far Contour](pc-far-contour/README.md)
+- [Poisson Level Spacing](poisson-level-spacing/README.md)
 - [Reimer Butterfly Counterexample](reimer-butterfly-counterexample/README.md)
 - [Reimer Butterfly Double Cover](reimer-butterfly-double-cover/README.md)
 - [Reimer Butterfly Mono Refute](reimer-butterfly-mono-refute/README.md)
