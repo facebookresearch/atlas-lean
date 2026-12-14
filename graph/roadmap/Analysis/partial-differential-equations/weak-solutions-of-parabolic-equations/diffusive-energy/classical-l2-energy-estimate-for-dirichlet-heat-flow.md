@@ -40,4 +40,4 @@ $$
 
 ## Sources
 
-- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=184), UC Davis, revised June 18, 2014, §6.1, problem (6.2), p. 177, and estimate (6.4), p. 178; §4.4, (4.13), p. 99, for the standard first-order norm written here in terms of the classical gradient.
+- John K. Hunter, [*Notes on Partial Differential Equations*](https://www.math.ucdavis.edu/~hunter/pdes/pde_notes.pdf#page=184), UC Davis, revised June 18, 2014, §6.1, problem (6.2), p. 177, and estimate (6.4), p. 178; §4.4, (4.13), p. 99, for the standard first-order norm written here in terms of the classical gradient. (not read; unverified)

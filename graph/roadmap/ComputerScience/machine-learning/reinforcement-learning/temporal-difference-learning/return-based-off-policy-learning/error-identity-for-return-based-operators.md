@@ -23,7 +23,7 @@ where $(\mathbb{E}_\pi \Delta Q)(y) = \sum_b \pi(b \mid y) \Delta Q(y,b)$.
 
 ## Remarks
 
-The source states Lemma 1 for the operator (3) with "some non-negative coefficients $(c_{s})$" (Section 2), with no summability hypothesis; the finite expected discounted trace mass assumed above is the condition under which the [return-based operator](return-based-off-policy-operator.md) is defined here.
+The page assumes a finite expected discounted trace mass at every pair, the condition under which the return-based operator is defined here.
 
 ## Sources
 
