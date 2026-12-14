@@ -1,14 +1,6 @@
 # Planar graphs have a vertex of degree at most five
 
-In a simple planar graph with $n \ge 3$ vertices the vertex degrees sum to at most $6n - 12$. Consequently the average degree is less than $6$ and some vertex has degree at most $5$.
-
-## Depends on
-
-- [Straight-line planar graph](straight-line-planar-drawings/is-planar.md)
-
-## Proof depends on
-
-- [Edge and face bounds for planar graphs](edge-and-face-bounds-for-planar-graphs.md)
+Every nonempty finite [straight-line planar](straight-line-planar-drawings/is-planar.md) simple graph has a vertex of degree at most $5$.
 
 ## Sources
 
