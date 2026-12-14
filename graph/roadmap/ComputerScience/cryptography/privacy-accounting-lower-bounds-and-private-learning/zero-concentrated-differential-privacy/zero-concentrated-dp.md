@@ -1,16 +1,17 @@
 # Zero-concentrated differential privacy
 
-Datasets are elements of $\mathcal{X}^n$; two datasets are neighbours if they differ in exactly one entry; a mechanism $M$ maps a dataset to a random output. For distributions $P, Q$ and $\alpha \in (1, \infty)$ the Rényi divergence is $D_\alpha(P \| Q) = \frac{1}{\alpha - 1}\log \int \big(\frac{dP}{dQ}\big)^{\alpha} dQ$ (and $+\infty$ if $P \not\ll Q$). For $\rho \ge 0$, a mechanism $M$ is **$\rho$-zero-concentrated differentially private** ($\rho$-zCDP) if
+Let the dataset set carry any directed neighbouring relation, not assumed symmetric, and let $M$ assign to each dataset a probability law on a fixed measurable output space. The definition applies to ordered pairs in the relation; in the source, datasets are elements of $\mathcal{X}^n$ and two datasets are neighbours if they differ in exactly one entry. For probability laws $P,Q$ on that space and $\alpha \in (1, \infty)$ the Rényi divergence is $D_\alpha(P \| Q) = \frac{1}{\alpha - 1}\log \int \big(\frac{dP}{dQ}\big)^{\alpha} dQ$, with natural logarithm and a nonnegative extended integral. The divergence is $+\infty$ if $P\not\ll Q$ or if the integral is infinite. For $\rho \ge 0$, a mechanism $M$ is **$\rho$-zero-concentrated differentially private** ($\rho$-zCDP) if
 
 $$
-D_\alpha\big(M(S) \,\|\, M(S')\big) \le \rho\,\alpha \quad \text{for all neighbouring } S, S' \text{ and all } \alpha \in (1, \infty).
+D_\alpha\big(M(S) \,\|\, M(S')\big) \le \rho\,\alpha \quad \text{for all ordered neighbouring pairs } (S, S') \text{ and all } \alpha \in (1, \infty).
 $$
 
-Equivalently, the privacy loss random variable $Z = \log\frac{dM(S)}{dM(S')}(Y)$, $Y \sim M(S)$, satisfies $\mathbb{E}[e^{(\alpha - 1)Z}] \le e^{(\alpha - 1)\alpha\rho}$ for all $\alpha > 1$, the moment bound of a Gaussian with mean $\rho$ and variance $2\rho$ on that one-sided range (a sub-Gaussian-type condition, not a full two-sided sub-Gaussian bound). Unlike approximate differential privacy, zCDP has no additive failure probability; it lies strictly between pure and approximate differential privacy.
+The [privacy-loss characterization](zero-concentrated-differentially-private-2.md) applies to the one-entry neighbouring relation: the equivalent conditions are $\rho\ge0$ and, for every ordered neighbouring pair $(S,S')$, $M(S)\ll M(S')$ together with the following bound. The privacy loss random variable $Z = \log\frac{dM(S)}{dM(S')}(Y)$, $Y \sim M(S)$, satisfies $\mathbb{E}[e^{(\alpha - 1)Z}] \le e^{(\alpha - 1)\alpha\rho}$ for all $\alpha>1$, where the expectation is a nonnegative extended integral. This is the moment bound of a Gaussian with mean $\rho$ and variance $2\rho$ on that one-sided range; it asserts no bound for negative moment parameters. Unlike approximate [differential privacy](../../differential-privacy/differentially-private.md), zCDP has no additive failure probability.
 
-## Depends on
+## Related topics
 
-- [Differential privacy](../../differential-privacy/differentially-private.md)
+- [Pure differential privacy implies zCDP with half the squared parameter](pure-dp-implies-zcdp.md): for the usual one-entry neighbours, every $\varepsilon$-differentially private mechanism is $\varepsilon^2/2$-zCDP, and for $\rho > 0$, $\rho$-zCDP does not imply pure differential privacy.
+- [Conversion from zCDP to approximate differential privacy](zcdp-to-approximate-dp.md): for the usual one-entry neighbours and $\rho>0$, a $\rho$-zCDP mechanism is $(\rho + 2\sqrt{\rho \log(1/\delta)}, \delta)$-differentially private for every $0 < \delta < 1$.
 
 ## Sources
 
