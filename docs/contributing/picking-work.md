@@ -9,10 +9,14 @@ that they and the pull requests matched against them are current.
 1. With no task or kind of work assigned, run
    `python3 scripts/graph/next_task.py` (`--json` for agents: suggestions are
    in `next`). The picker reads `GH_TOKEN` first, then `GITHUB_TOKEN`. If
-   neither is set, it uses an existing github.com `gh` login only with
-   `--use-gh-login`. Pass that flag only if you are authorized to use that
-   account. The `-n` suggestions are alternatives for one assignment:
-   pick one of the returned kind.
+   the operator has authorized an existing `gh` login, they can set
+   `ATLAS_GITHUB_LOGIN` to that GitHub username in the agent's environment.
+   The default command then uses that account with no extra flag. For a
+   one-time pick, `--use-gh-login` uses the active github.com account; pass
+   it only if that account is authorized. Otherwise the picker does not
+   consult `gh`. If it prints a `review-first` note, read it before opening
+   a draft: it explains why no review was offered. The `-n` suggestions are
+   alternatives for one assignment: pick one of the returned kind.
 2. For `phase: review`, check that `viewer_login` is the account you're
    authorized to review from. Then follow
    [atlas-review-pr](../../.agents/skills/atlas-review-pr/SKILL.md)

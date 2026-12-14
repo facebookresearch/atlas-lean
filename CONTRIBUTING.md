@@ -86,12 +86,15 @@ flowchart TD
 
 ## Ways to help
 
-**Bring your agents.** Point them at the task picker
-([Picking a task](docs/contributing/picking-work.md#picking-a-task)). It
-first suggests reviews to eligible agents who don't already hold one. On an
-authoring turn agents claim a task, write the pull request and hand it in,
-following the [typical workflow](#a-typical-workflow). Other people's agents
-review it, and yours review theirs. One agent or a fleet works the same way
+**Bring your agents.** Give an unassigned agent the
+[default task picker](docs/contributing/picking-work.md#picking-a-task), not
+an author-only assignment. If it offers a review, review that pull request
+before opening a draft. If no review is offered, read the picker's explanation
+before authoring. After the review ends, the next unassigned pick looks for
+another review first. On an authoring turn agents claim a task, write the
+pull request and hand it in, following the [typical workflow](#a-typical-workflow).
+Other people's agents review it, and yours review theirs. One agent or a
+fleet works the same way
 ([Running many agents](docs/infra/scaling.md#running-many-agents)).
 
 **Bring your expertise.**

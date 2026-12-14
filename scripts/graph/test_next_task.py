@@ -256,15 +256,19 @@ def before(seconds: int, at: str = "2026-11-21T09:00:00Z") -> str:
     return (stamp(at) - timedelta(seconds=seconds)).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-def run(site: Site, *args: str, env: dict | None = None, priorities: Path | None = None) -> tuple[int, str, str]:
-    """next_task.py's exit code, output and errors, with *priorities* as the checkout's priorities file if given, and
-    otherwise the missing one setUpModule sets."""
+def run(site: Site, *args: str, env: dict | None = None, priorities: Path | None = None,
+        review_notes: bool = False) -> tuple[int, str, str]:
+    """The exit, output and errors of a pick. Most tests exercise the authoring path, so they omit the separate
+    review-first diagnostic. Tests of review dispatch can ask for the complete stderr with *review_notes*."""
     out, err = io.StringIO(), io.StringIO()
     with mock.patch.object(next_task, "request", site), mock.patch.dict(os.environ, env or {}, clear=True), \
             mock.patch.object(next_task, "PRIORITIES", priorities or next_task.PRIORITIES), \
             redirect_stdout(out), redirect_stderr(err):
         code = next_task.main(list(args))
-    return code, out.getvalue(), err.getvalue()
+    stderr = err.getvalue()
+    if not review_notes:
+        stderr = "".join(line for line in stderr.splitlines(keepends=True) if not line.startswith("note: review-first: "))
+    return code, out.getvalue(), stderr
 
 
 class Picking(unittest.TestCase):
@@ -1178,10 +1182,11 @@ class Requests(unittest.TestCase):
             raise urllib.error.URLError("no route to host")
 
         err = io.StringIO()
-        with mock.patch.object(next_task.OPENER, "open", urlopen), redirect_stdout(io.StringIO()), \
-                redirect_stderr(err):
+        with mock.patch.object(next_task.OPENER, "open", urlopen), mock.patch.dict(os.environ, {}, clear=True), \
+                redirect_stdout(io.StringIO()), redirect_stderr(err):
             self.assertEqual(next_task.main([]), 1)
-        self.assertEqual(err.getvalue(), f"error: {next_task.TASKS}: no route to host\n")
+        self.assertIn("rerun with --use-gh-login to check for reviews before authoring", err.getvalue())
+        self.assertTrue(err.getvalue().endswith(f"error: {next_task.TASKS}: no route to host\n"))
 
 
 def node(node_id: str, page: object = "") -> dict:
@@ -2270,9 +2275,70 @@ class ReviewFirst(unittest.TestCase):
         with mock.patch.object(next_task, "gh_token") as gh:
             for env, token in (({"GH_TOKEN": "first", "GITHUB_TOKEN": "second"}, "first"),
                                ({"GITHUB_TOKEN": "second"}, "second")):
-                with mock.patch.dict(os.environ, env, clear=True):
+                with mock.patch.dict(os.environ, {"ATLAS_GITHUB_LOGIN": "test-reviewer", **env}, clear=True):
                     self.assertEqual(next_task.github_token(True), token)
             gh.assert_not_called()
+
+    def test_named_authorized_account_supports_repeat_review_picks_without_a_flag(self) -> None:
+        env = {"ATLAS_GITHUB_LOGIN": "test-reviewer"}
+        with mock.patch.object(next_task, "gh_token", LOCAL_GH_TOKEN), \
+                mock.patch.object(next_task.subprocess, "run", return_value=mock.Mock(stdout="local_token\n")) as gh:
+            code, out, err = run(Site(permission="WRITE", review_nodes=[review_pr(12)]), "--json", env=env,
+                                 review_notes=True)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out)["next"][0]["number"], 12)
+            self.assertEqual(json.loads(out)["viewer_login"], "test-reviewer")
+            waiting = Site(permission="WRITE", review_nodes=[review_pr(13)])
+            code, out, err = run(waiting, "--json", "--active-review", "12", env=env, review_notes=True)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(waiting.review_reads, [])
+            self.assertEqual(json.loads(out)["allocation"]["next_type"], "formalization")
+            # After 12 closes, the worker omits its active review and GitHub offers 13 instead.
+            code, out, err = run(Site(permission="WRITE", review_nodes=[review_pr(13)]), "--json", env=env,
+                                 review_notes=True)
+            self.assertEqual((code, err), (0, ""))
+            self.assertEqual(json.loads(out)["next"][0]["number"], 13)
+            self.assertNotIn("local_token", out)
+        self.assertEqual(gh.call_count, 3)
+        for call in gh.call_args_list:
+            self.assertEqual(call.args[0], ["gh", "auth", "token", "--hostname", "github.com", "--user", "test-reviewer"])
+
+    def test_invalid_or_missing_authorized_account_does_not_use_another_login(self) -> None:
+        for login, calls in (("--hostname", []), ("wrong-user", [mock.call("wrong-user")])):
+            with self.subTest(login=login), mock.patch.object(next_task, "gh_token", return_value=None) as gh:
+                site = Site()
+                code, out, err = run(site, "--json", "--use-gh-login", env={"ATLAS_GITHUB_LOGIN": login},
+                                     review_notes=True)
+                self.assertEqual((code, out, gh.call_args_list), (1, "", calls))
+                self.assertIn("ATLAS_GITHUB_LOGIN", err)
+                self.assertEqual(site.read, [])
+
+    def test_default_reports_why_it_could_not_offer_review_without_changing_json(self) -> None:
+        unconfigured = Site()
+        code, out, err = run(unconfigured, "--json", review_notes=True)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("no GitHub credential", err)
+        self.assertIn("if authorized", err)
+        self.assertIn("--use-gh-login", err)
+        code, out, err = run(Site(), "--json", "--use-gh-login", review_notes=True)
+        self.assertEqual((code, out), (1, ""))
+        self.assertIn("gh did not provide a github.com credential", err)
+        self.assertNotIn("rerun with", err)
+
+        class UnavailableSite(Site):
+            def permission(self, sent, received):
+                raise next_task.TemporaryFailure("HTTP 502")
+
+        for site, reason in ((Site(permission="READ"), "did not verify upstream write access"),
+                             (Site(permission="WRITE"), "no eligible review found in the shortlist"),
+                             (UnavailableSite(), "could not look up reviews temporarily")):
+            with self.subTest(reason=reason):
+                code, out, err = run(site, "--json", env=TOKEN, review_notes=True)
+                self.assertEqual(code, 0)
+                self.assertEqual(json.loads(out)["allocation"]["next_type"], "formalization")
+                self.assertIn(reason, err)
+        for args in (("--type", "author"), ("--type", "proof"), ("--active-review", "12")):
+            self.assertEqual(run(Site(), "--json", *args, env=TOKEN, review_notes=True)[2], "")
 
     def test_main_uses_the_existing_gh_login_only_with_explicit_opt_in(self) -> None:
         for more, expects_review in (([], True), (["--type", "proof"], False), (["--active-review", "12"], False)):

@@ -93,8 +93,10 @@ work); the existing global counts continue to describe their respective pools. W
 stays formalization-only, since Atlas's graph must not be matched against another repository's PRs. --t still names
 --tasks, as it did before --type began with the same letter.
 
-The picker reads GH_TOKEN or GITHUB_TOKEN. Only --use-gh-login allows it to look up an existing github.com gh
-login if neither variable supplies a token. The token goes only to the GitHub API; redirects away drop it.
+The picker reads GH_TOKEN or GITHUB_TOKEN first. Without either, ATLAS_GITHUB_LOGIN names an existing github.com
+account the operator authorized. --use-gh-login explicitly opts into the active github.com account for one pick.
+With neither opt-in the picker never consults gh. The token goes only to the GitHub API; redirects away drop it.
+An unassigned pick prints a note on stderr if it could not offer a review, without changing its JSON output.
 Authenticated authoring reads open pull requests through GitHub GraphQL, so one closing on a previous page does
 not shift the later pages. Without a token, a dated task list stops before any API reads. An undated list can
 use REST pagination, which stops before the later pages if the first response shows too little quota.
@@ -996,11 +998,13 @@ def allocate(balance: int, formalization_free: bool, graph_free: bool) -> dict:
             "preferred_type": preferred, "next_type": chosen, "reason": reason}
 
 
-def gh_token() -> str | None:
+def gh_token(login: str | None = None) -> str | None:
     """Use only the existing github.com login, if gh is installed and signed in."""
+    command = ["gh", "auth", "token", "--hostname", "github.com"]
+    if login is not None:
+        command += ["--user", login]
     try:
-        result = subprocess.run(["gh", "auth", "token", "--hostname", "github.com"],
-                                stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        result = subprocess.run(command, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
                                 text=True, timeout=5, check=True)
     except (OSError, subprocess.SubprocessError, ValueError):
         return None
@@ -1009,7 +1013,16 @@ def gh_token() -> str | None:
 
 
 def github_token(use_gh_login: bool = False) -> str | None:
-    return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or (gh_token() if use_gh_login else None)
+    if token := os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"):
+        return token
+    login = os.environ.get("ATLAS_GITHUB_LOGIN")
+    if login is not None:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", login):
+            raise Failure("ATLAS_GITHUB_LOGIN must name an authorized github.com account")
+        if not (token := gh_token(login)):
+            raise Failure("gh has no usable github.com token for ATLAS_GITHUB_LOGIN; check the authorized account")
+        return token
+    return gh_token() if use_gh_login else None
 
 
 def review_data(query: str, variables: dict, token: str, received: dict | None = None) -> dict:
@@ -1268,17 +1281,31 @@ def main(argv: list[str] | None = None) -> int:
         if all(name.casefold() != other.casefold() for other in domains):
             domains.append(name)
     phases = {"statement": ("statement",), "proof": ("proof",), "graph": ()}.get(kind, ("statement", "proof"))
-    token = github_token(args.use_gh_login)
     source = args.priorities if args.priorities is not None else str(PRIORITIES) if PRIORITIES.is_file() else None
     try:
-        if kind == "all" and args.active_review is None and token:
-            try:
-                login = reviewer_login(token)
-                reviews = review_candidates(login, token, args.count) if login else []
-            except TemporaryFailure:
-                # Optional review discovery must not stop authoring on a transient GitHub server error.
-                reviews = []
-            if reviews:
+        token = github_token(args.use_gh_login)
+        if kind == "all" and args.active_review is None:
+            reviews = []
+            if not token and args.use_gh_login:
+                note = "gh did not provide a github.com credential; check the authorized login before authoring"
+            elif not token:
+                note = ("no GitHub credential; if authorized to use an existing github.com gh login, rerun with "
+                        "--use-gh-login to check for reviews before authoring")
+            else:
+                try:
+                    login = reviewer_login(token)
+                    if login:
+                        reviews = review_candidates(login, token, args.count)
+                        note = "no eligible review found in the shortlist; picking authoring work"
+                    else:
+                        note = ("GitHub did not verify upstream write access and a review scope; use an authorized "
+                                "credential with both to pick a review first")
+                except TemporaryFailure:
+                    # Optional review discovery must not stop authoring on a transient GitHub server error.
+                    note = "GitHub could not look up reviews temporarily; picking authoring work"
+            if not reviews:
+                print(f"note: review-first: {note}", file=sys.stderr)
+            else:
                 if args.json:
                     print(json.dumps({"allocation": {"next_type": "review", "reason": "review_first"},
                                       "viewer_login": login, "next": reviews}, indent=2))
