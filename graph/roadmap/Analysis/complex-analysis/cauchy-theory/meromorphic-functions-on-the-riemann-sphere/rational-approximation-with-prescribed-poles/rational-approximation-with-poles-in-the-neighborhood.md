@@ -15,11 +15,13 @@ Let $f$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ co
 
 ## Proof depends on
 
+- [Cauchy integral formula for a cycle](cauchy-integral-formula-for-a-cycle.md): for $z\in K$, $f(z)$ is the Cauchy integral over $\Gamma$, since $n(\Gamma;z)=1$.
+- [Uniform pathwise Riemann-sum approximation](uniform-pathwise-riemann-sum-approximation.md): each path integral is uniformly approximated on $K$ by its Riemann sums, rational with poles on the path.
 - [Nested admissible grids around a compact set and an inner region](../../../../not-yet-classified/admissible-grid/part-04/exists-nested-is-admissible-for.md): its inner reduced trace gives a surrounding cycle with index one on $K$ and zero outside $U$. This establishes existence of a suitable cycle, not the formula for an arbitrary prescribed cycle.
 
 ## Expansion
 
-Attach the Cauchy integral formula for a null-homologous cycle as a whole (Lebl, Theorem 4.2.2, p. 97) and the uniform-in-$z$ pathwise Riemann-sum estimate from Lemma 9.2.1.
+Prove the combination over the paths of $\Gamma$ with integer multiplicities, the division by $2\pi i$, and the scaling from the per-path $\le\varepsilon$ bound to the stated $<\varepsilon$ bound (proof of Lemma 9.2.1, pp. 209–210).
 
 ## Sources
 
