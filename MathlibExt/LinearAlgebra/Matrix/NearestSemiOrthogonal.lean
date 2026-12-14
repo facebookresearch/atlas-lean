@@ -53,7 +53,8 @@ private theorem trace_transpose_mul_eq_sum (A B : Matrix (Fin m) (Fin n) ℝ) :
 
 Derived here by summing the diagonal entries of the Gram matrix.
 
-Source: Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix B, (44)–(47). -/
+Source: [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*
+(Appendix B, (44)–(47))][bernstein2024oldOptimizer]. -/
 theorem frobenius_sq_eq_trace (A : Matrix (Fin m) (Fin n) ℝ) :
     ‖A‖ ^ (2 : ℕ) = trace (Aᵀ * A) := by
   have hnonneg : 0 ≤ ∑ i : Fin m, ∑ j : Fin n, ‖A i j‖ ^ (2 : ℝ) :=

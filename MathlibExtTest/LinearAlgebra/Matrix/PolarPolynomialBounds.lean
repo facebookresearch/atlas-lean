@@ -12,6 +12,7 @@ import MathlibExt.LinearAlgebra.Matrix.PolarNewtonSchulzOutsideBasin
 import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialNormalization
 import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialSpectralError
 import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialSupport
+import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialWorstCase
 
 open Matrix Polynomial Set Filter
 open scoped Topology

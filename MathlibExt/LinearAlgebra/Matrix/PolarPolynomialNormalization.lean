@@ -18,8 +18,12 @@ import Mathlib.Tactic.Positivity
 The proof of `polarNewtonSchulz_normalized` derives the normalized limit from the
 Frobenius norm identity, positive rescaling, and cubic convergence on $(0,\sqrt 3)$.
 
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>, (2);
-Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36).
+## References
+
+- [N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*
+  (§1.2, (2))][amsel2026polarExpress].
+- [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*
+  (Appendix A, (36))][bernstein2024oldOptimizer].
 -/
 
 @[expose] public section
@@ -37,8 +41,8 @@ entries can be signed, and the empty diagonal has squared norm zero.
 
 Derived here from the Frobenius trace formula and cyclicity of trace.
 
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>,
-§1, notation for the Frobenius norm and rank-reduced SVD. -/
+Source: [N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*
+(§1, notation for the Frobenius norm and rank-reduced SVD)][amsel2026polarExpress]. -/
 theorem frobenius_sq_of_orthonormal_factors
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (d : Fin r → ℝ)
     (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) :

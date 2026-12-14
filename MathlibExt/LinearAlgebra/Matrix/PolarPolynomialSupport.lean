@@ -13,7 +13,10 @@ public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-! # Zero and signed entries in odd polar iteration
 
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>, §1 notation and §2.
+## References
+
+- [N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*
+  (§1 notation and §2)][amsel2026polarExpress].
 -/
 
 @[expose] public section
@@ -30,8 +33,8 @@ restriction. Signed entries need not be made positive to use this identity.
 
 Derived here by reindexing the diagonal sum over its support.
 
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>,
-notation for the rank-reduced SVD and §2. -/
+Source: [N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*
+(§1, notation for the rank-reduced SVD, and §2)][amsel2026polarExpress]. -/
 theorem restrict_diagonal_orthonormal_factors
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (d : Fin r → ℝ)
     (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) :
@@ -66,8 +69,8 @@ In particular, zero slots in the factorization do not count toward the rank.
 
 Derived here by compressing back to the diagonal using the transpose frames.
 
-Source: Amsel, Persson, Musco and Gower, <https://arxiv.org/pdf/2505.16932v5>,
-notation for the rank-reduced SVD and §2. -/
+Source: [N. Amsel, D. Persson, C. Musco and R. M. Gower, *The Polar Express*
+(§1, notation for the rank-reduced SVD, and §2)][amsel2026polarExpress]. -/
 theorem rank_orthonormal_factors_diagonal
     (U : Matrix (Fin m) (Fin r) ℝ) (V : Matrix (Fin n) (Fin r) ℝ) (d : Fin r → ℝ)
     (hU : Uᵀ * U = 1) (hV : Vᵀ * V = 1) :

@@ -18,7 +18,10 @@ The proof of `polarNewtonSchulzScalar_outside_basin` derives both behaviors from
 the cubic formula. The explicit radical goes through `−2` to `1`; `9/5` enters the
 negative of the positive basin, where oddness transports the limit to `−1`.
 
-Source: Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36).
+## References
+
+- [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*
+  (Appendix A, (36))][bernstein2024oldOptimizer].
 -/
 
 @[expose] public section
@@ -33,7 +36,8 @@ written as a sum of real cube roots.
 
 Derived here from the cubic equation for a preimage of negative two.
 
-Source: Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36). -/
+Source: [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*
+(Appendix A, (36))][bernstein2024oldOptimizer]. -/
 noncomputable def polarNewtonSchulzOutsideRoot : ℝ :=
   Real.rpow (2 + Real.sqrt 3) (1 / 3) + Real.rpow (2 - Real.sqrt 3) (1 / 3)
 
@@ -45,7 +49,8 @@ satisfies the cubic equation `x³ − 3x − 4 = 0`.
 
 Derived here by multiplying the two cube roots, whose radicands multiply to one.
 
-Source: Bernstein and Newhouse, <https://arxiv.org/pdf/2409.20325v2>, Appendix A, (36). -/
+Source: [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*
+(Appendix A, (36))][bernstein2024oldOptimizer]. -/
 theorem polarNewtonSchulzOutsideRoot_spec :
     Real.sqrt 3 < polarNewtonSchulzOutsideRoot ∧
       polarNewtonSchulzOutsideRoot ^ 3 - 3 * polarNewtonSchulzOutsideRoot - 4 = 0 := by
