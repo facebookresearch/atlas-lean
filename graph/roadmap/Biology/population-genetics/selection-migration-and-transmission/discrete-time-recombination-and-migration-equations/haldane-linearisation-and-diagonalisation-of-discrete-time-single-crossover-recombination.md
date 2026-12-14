@@ -19,7 +19,7 @@ The [linkage-disequilibrium operators](../../linkage-disequilibrium-and-haldane-
 6. If every block of $G$ has at most two inner links (every segment into which $G$ cuts the links contains at most two links), then $T_G(\Phi(p))=\lambda_G\,T_G(p)$.
 7. (limit) $R_{L}(p)$ is the product of the one-site marginals of $p$, and there are $C$ and $0\le r<1$ with $\sum_x\bigl|\Phi^t(p)(x)-R_{L}(p)(x)\bigr|\le C\,r^t$ for every $t$: convergence to linkage equilibrium, exponentially fast.
 
-Moreover $z(\varnothing,\varnothing)=1-\sum_k\rho_k$; for $G\subseteq K$, $z(G,K)$ is the product over the blocks $B$ of $G$ of the [coefficients](../../linkage-disequilibrium-and-haldane-s-map-functio/lin-coeff-in.md) $z^{(B)}(\varnothing,K\cap I_B)$ of the subsystems $B$, where $I_B$ is the set of links inside $B$; and $z(G,G)=\lambda_G$, where the [eigenvalue](../../linkage-disequilibrium-and-haldane-s-map-functio/eigenvalue.md)
+Moreover $z(\varnothing,\varnothing)=1-\sum_k\rho_k$; for $G\subseteq K$, $z(G,K)$ is the product over the [blocks](../../../../Combinatorics/integer-compositions/compositions-of-integers/blocks.md) $B$ of $G$ of the [coefficients](../../linkage-disequilibrium-and-haldane-s-map-functio/lin-coeff-in.md) $z^{(B)}(\varnothing,K\cap I_B)$ of the subsystems $B$, where $I_B$ is the set of links inside $B$; and $z(G,G)=\lambda_G$, where the [eigenvalue](../../linkage-disequilibrium-and-haldane-s-map-functio/eigenvalue.md)
 
 $$\lambda_G=\prod_{B\in\mathrm{blocks}(G)}\Bigl(1-\sum_{k\in I_B}\rho_k\Bigr)$$
 
