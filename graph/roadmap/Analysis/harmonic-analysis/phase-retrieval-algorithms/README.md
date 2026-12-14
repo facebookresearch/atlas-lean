@@ -8,6 +8,7 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Wirtinger flow objective and complex gradient](wirtinger-flow-objective-and-gradient.md)
 - [Spectral initialization for phase retrieval](spectral-initialization-for-phase-retrieval.md)
 - [Wirtinger flow regularity condition and deterministic linear convergence](wirtinger-flow-regularity-condition.md)
+- [Spectral laws from two tilted return probabilities](spectral-laws-from-two-tilted-return-probabilities.md)
 - [Local basin convergence of Wirtinger flow for Gaussian phase retrieval](wirtinger-flow-local-basin-convergence.md)
 - [Gerchberg–Saxton alternating projections and error-reduction monotonicity](gerchberg-saxton-alternating-projections.md)
 - [Local linear convergence of alternating projections for Gaussian phase retrieval](alternating-projections-local-linear-convergence.md)
