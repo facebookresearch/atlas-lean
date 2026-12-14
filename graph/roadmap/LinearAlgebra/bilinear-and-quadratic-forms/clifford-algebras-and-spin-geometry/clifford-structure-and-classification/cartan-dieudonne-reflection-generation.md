@@ -1,8 +1,8 @@
 # Cartan–Dieudonné theorem on reflection generation of orthogonal groups
 
-Over any field of characteristic not two, every isometry of a finite-dimensional nondegenerate quadratic space is a composition of at most $\dim V$ hyperplane reflections, with the determinant determined by the parity of the number of reflections.
+Over any field of characteristic not two, every isometry of a finite-dimensional nondegenerate quadratic space $(V,Q)$ is a composition of at most $\dim V$ hyperplane reflections, with the determinant determined by the parity of the number of reflections.
 
-Let $K$ be a field with $\operatorname{char}(K) \ne 2$, let $(V, Q)$ be a nondegenerate quadratic space of finite dimension $n = \dim_K V \ge 0$, and write $\mathrm{O}(V, Q) = \{\varphi \in \mathrm{GL}(V) : Q(\varphi(v)) = Q(v)\}$ and $\mathrm{SO}(V, Q) = \{\varphi \in \mathrm{O}(V, Q) : \det(\varphi) = 1\}$.
+Let $K$ be a field with $\operatorname{char}(K) \ne 2$, let $(V, Q)$ be a nondegenerate quadratic space of finite dimension $n = \dim_K V \ge 0$, and write $\mathrm{O}(V, Q) = \{\varphi \in \mathrm{GL}(V) : Q(\varphi(v)) = Q(v) \text{ for all } v \in V\}$ and $\mathrm{SO}(V, Q) = \{\varphi \in \mathrm{O}(V, Q) : \det(\varphi) = 1\}$.
 
 **Theorem (Cartan–Dieudonné).** Every orthogonal transformation $\varphi \in \mathrm{O}(V, Q)$ can be written as a product
 
@@ -21,5 +21,7 @@ Moreover:
 
 - É. Cartan, *Leçons sur la théorie des spineurs*, Hermann, Paris, 1938 (English transl. *The Theory of Spinors*, Dover, 1981).
 - J. Dieudonné, *Sur les groupes classiques*, Hermann, Paris, 1948.
-- T. Y. Lam, [*Introduction to Quadratic Forms over Fields*](https://doi.org/10.1090/gsm/067), Graduate Studies in Mathematics 67, AMS, 2005, Ch. 1 (Foundations).
-- W. Scharlau, [*Quadratic and Hermitian Forms*](https://doi.org/10.1007/978-3-642-69971-9), Grundlehren der mathematischen Wissenschaften 270, Springer, 1985, Ch. 1.
+- T. Y. Lam, *Introduction to Quadratic Forms over Fields*, Graduate Studies in Mathematics 67, AMS, 2005 (not read; unverified).
+- W. Scharlau, *Quadratic and Hermitian Forms*, Grundlehren der mathematischen Wissenschaften 270, Springer, 1985 (not read; unverified).
+
+The reflection bound, determinant parity, even-length characterization and sharpness at the negative identity are proved in the linked declaration.
