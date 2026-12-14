@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Domains.Biology.Phylogenetics.FewReticulationNetworkCountsExistsCardDivFactorialEq
 
 /-!
 # Exact counts of tree-child and normal networks with few reticulations
@@ -259,24 +260,5 @@ theorem_wanted relabellings_mul_labelSymmetries {m ℓ : ℕ} (p : LeafLabelled 
     (hp : IsNetwork p.val.1 p.val.2.1) :
     relabellings p * labelSymmetries p = ℓ.factorial ∧
       ∃ f : ℕ, labelSymmetries p = 2 ^ f
-
-/-- **Counts of a label-closed class have a power of two as denominator** (Fuchs, Gittenberger
-and Mansouri, Appendix, Corollary). Fix natural numbers $m$ and $\ell$. Let $\mathcal C$ be a
-finite set of binary phylogenetic network presentations on `Fin m` whose leaves are labelled
-bijectively by `Fin ℓ`. Assume it is closed under permuting the leaf labels and under
-isomorphisms preserving the root and every leaf label. Then the number of its isomorphism
-classes divided by $\ell!$ is a fraction whose denominator is a power of two.
-
-Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
-networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
-Appendix, Corollary. -/
-theorem_wanted exists_card_div_factorial_eq {m ℓ : ℕ} (C : Finset (LeafLabelled m ℓ))
-    (hC : ∀ p ∈ C, IsNetwork p.val.1 p.val.2.1)
-    (hiso : ∀ p ∈ C, ∀ q : LeafLabelled m ℓ, LeafLabelledIso p q → q ∈ C)
-    (hclosed : ∀ p ∈ C, ∀ π : Equiv.Perm (Fin ℓ), ∀ q : LeafLabelled m ℓ,
-      q.val.1 = p.val.1 → q.val.2.1 = p.val.2.1 → q.val.2.2 = p.val.2.2 ∘ π → q ∈ C) :
-    ∃ (a j : ℕ),
-      (Nat.card (Quot fun x y : {p : LeafLabelled m ℓ // p ∈ C} =>
-          LeafLabelledIso x.val y.val) : ℚ) / (ℓ.factorial : ℚ) = (a : ℚ) / 2 ^ j
 
 end WantedExt.Biology.Phylogenetics.FewReticulationNetworkCountsWanted
