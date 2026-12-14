@@ -59,10 +59,11 @@ private theorem compatible {a b T} (h : Layout a b T) : ∀ p ∈ T,∀ q ∈ T,
       | exact il _ pm _ qm | exact ir _ pm _ qm | dsimp [Compatible]; grind
 
 /-- **Noncrossing demands are exactly the realizable families, with an explicit root split test.**
-For a nonempty word every requested nonempty span must lie inside the word. If two
-requests cross, no full parse contains both. Otherwise every strict interior gap is
-an attainable root split precisely when no proper requested span straddles it.
-The whole-word request does not constrain that split, and unit spans cost no choice.
+Assume the word is nonempty (`a < b`) and every requested span is nonempty and lies inside the
+word (`a ≤ p.1 < p.2 ≤ b`). If two requests cross, no full parse contains both. Otherwise every
+strict interior gap is an attainable root split precisely when no proper requested span
+straddles it. The whole-word request does not constrain that split, and unit spans cost no
+choice.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 5,
 §5.8, full binary parse shapes, p. 15,
