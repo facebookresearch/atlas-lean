@@ -821,7 +821,7 @@ private theorem range_lSpaceQuotientToAdeleBddQuotient {D₁ D₂ : Divisor K F}
       rw [← hsum, hfδ]; ring
     rw [hβsub]; exact (adeleBdd D₁).neg_mem hγ
 
-private theorem finrank_adeleBddSup_quotient [IsCurveOver K F] [Nonempty (Place K F)]
+private theorem finrank_adeleBddSup_quotient [IsCurveOver K F]
     {D₁ D₂ : Divisor K F} (hD : D₁ ≤ D₂) [hL : FiniteDimensional K (LSpace D₂)] :
     Module.Finite K (↥(adeleBdd D₂ ⊔ globalSub K F)
         ⧸ (adeleBdd D₁ ⊔ globalSub K F).comap (adeleBdd D₂ ⊔ globalSub K F).subtype) ∧
@@ -1586,7 +1586,6 @@ end PoleDivisorPackage
 namespace PoleDivisorPackage
 open scoped _root_.AlgebraicCurve.PoleDivisorPackage in
 private theorem _root_.AlgebraicCurve.PoleDivisorPackage.degree_sub_ell_le [IsCurveOver K F]
-    [Nonempty (Place K F)]
     [FiniteDimensional K (LSpace (0 : Divisor K F))]
     (P : PoleDivisorPackage K F) (D : Divisor K F) :
     Divisor.degree D - ell D ≤ (P.n : ℤ) * (P.c - 1) := by

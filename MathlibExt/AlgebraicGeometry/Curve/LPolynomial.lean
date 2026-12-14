@@ -508,11 +508,13 @@ private theorem lSpace_mono {D E : Divisor K F} (h : D ≤ E) : LSpace D ≤ LSp
 
 variable [IsCurveOver K F]
 
+omit [IsCurveOver K F] in
 private theorem self_mem_lSpace_neg {z : F} {P : Divisor K F} (hP : ∀ v, P v = v.ord z) :
     z ∈ LSpace (-P) := by
   rw [mem_lSpace_iff_ord]
   exact Or.inr fun v => by simp [hP v]
 
+omit [IsCurveOver K F] in
 private theorem inv_mem_lSpace {z : F} {P : Divisor K F} (hP : ∀ v, P v = v.ord z) :
     z⁻¹ ∈ LSpace P := by
   rw [mem_lSpace_iff_ord]
@@ -911,6 +913,7 @@ private noncomputable def toDegZero (D : Divisor K F) : Divisor.degZero (K := K)
   ⟨D - Divisor.degree D • (D₁ : Divisor K F), by
     rw [Divisor.mem_degZero, map_sub, map_zsmul, D₁.2, smul_eq_mul, mul_one, sub_self]⟩
 
+omit [IsCurveOver K F] in
 private theorem coe_toDegZero (D : Divisor K F) :
     (toDegZero D₁ D : Divisor K F) = D - Divisor.degree D • (D₁ : Divisor K F) := rfl
 
@@ -919,12 +922,14 @@ private noncomputable def cls (D : Divisor K F) : Pic0 K F := Pic0.mk (toDegZero
 private noncomputable def rep (c : Pic0 K F) (n : ℤ) : Divisor K F :=
   ((Pic0.mk_surjective c).choose : Divisor K F) + n • (D₁ : Divisor K F)
 
+omit [IsCurveOver K F] in
 private theorem degree_rep (c : Pic0 K F) (n : ℤ) :
     Divisor.degree (rep D₁ c n) = n := by
   have hdeg : Divisor.degree ((Pic0.mk_surjective c).choose : Divisor K F) = 0 :=
     (Pic0.mk_surjective c).choose.2
   rw [rep, map_add, map_zsmul, D₁.2, hdeg, smul_eq_mul, mul_one, zero_add]
 
+omit [IsCurveOver K F] in
 private theorem mk_eq_mk_iff (x y : Divisor.degZero (K := K) (F := F)) :
     Pic0.mk x = Pic0.mk y ↔ Divisor.IsPrincipal ((x : Divisor K F) - (y : Divisor K F)) := by
   show (QuotientAddGroup.mk x : Pic0 K F) = QuotientAddGroup.mk y ↔ _
@@ -982,7 +987,7 @@ private theorem count_H1 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase 
     Nat.card_eq_fintype_card (α := Pic0 K F), ← Finset.sum_congr rfl fun c _ => hc c,
     Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
 
-private theorem count_H2 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
+private theorem count_H2 [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
     (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
       (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
     (n : ℕ) (hn : 2 * genusFF K F ≤ n + 1) :
@@ -1002,7 +1007,7 @@ private theorem count_H2 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase 
   rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
     Nat.card_eq_fintype_card (α := Pic0 K F)]
 
-private theorem count_H3 [Finite K] [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
+private theorem count_H3 [Fintype (Pic0 K F)] (hC : ConstantsAreBase K F)
     (hRR : ∃ W : Divisor K F, ∀ D : Divisor K F,
       (ell D : ℤ) - (ell (W - D) : ℤ) = Divisor.degree D + 1 - (genusFF K F : ℤ))
     (n : ℕ) (hn : n + 2 ≤ 2 * genusFF K F) :
