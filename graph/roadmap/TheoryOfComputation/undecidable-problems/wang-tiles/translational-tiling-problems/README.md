@@ -18,7 +18,7 @@ Tiling a region by translated copies of finitely many tiles is undecidable alrea
 - [Tiling the complement of a finite region is undecidable](complementary-tileability-is-undecidable.md)
 - [Tiling the plane with translates of 7 polyominoes is undecidable](tiling-the-plane-with-7-polyominoes-is-undecidable.md)
 - [Translational tiling of four-dimensional space with three tiles is undecidable](translational-tiling-of-four-dimensional-space-w.md)
-- [Translational tiling of ℤ³ by six polycubes is undecidable](translational-tiling-of-z3-by-six-polycubes.md)
+- [Translational tiling of three-dimensional space with six polycubes is undecidable](tiling-z3-with-6-polycubes-is-undecidable.md)
 - [Generalized Wang tiles](generalized-wang-tiles.md)
 - [Tileability by polyominoes and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md)
 - [Post correspondence reduces to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md)
