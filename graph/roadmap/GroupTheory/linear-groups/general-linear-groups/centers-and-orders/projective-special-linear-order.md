@@ -23,4 +23,4 @@ $$
 ## Sources
 
 - Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §2.3.2, p. 59, display following the count of scalar matrices of determinant one.
-- Peter J. Cameron, [*Classical Groups*, Chapter 2](https://webspace.maths.qmul.ac.uk/p.j.cameron/class_gps/ch2.pdf), University of London course A31 (2000), §2.1, Theorem 2.3(b), p. 16.
+- Peter J. Cameron, *Classical Groups*, Chapter 2, §2.1, Theorem 2.3(b), p. 16.
