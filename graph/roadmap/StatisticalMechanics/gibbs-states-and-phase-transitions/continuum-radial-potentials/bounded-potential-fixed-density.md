@@ -1,10 +1,6 @@
 # A bounded radial potential with a free-energy corner at fixed density, as a statement
 
-Let $M(L)$ be the largest number of points in $[0,L]^3$ whose pairwise distances are at least $1$, and set
-
-$$
-p=\lim_{L\to\infty}\frac{M(L)}{L^3}.
-$$
+Let $M(L)$ be the largest number of points in $[0,L]^3$ whose pairwise distances are at least $1$.
 
 For a radial pair potential $\phi$, define
 

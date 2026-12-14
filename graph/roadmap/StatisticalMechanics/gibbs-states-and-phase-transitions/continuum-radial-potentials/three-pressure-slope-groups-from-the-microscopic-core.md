@@ -39,7 +39,7 @@ $$
 g=(17p/4,5p/3).
 $$
 
-Let $B(x,r)$ denote the **closed** Euclidean ball. The checked constants may be taken as
+Let $B(x,r)$ denote the **closed** Euclidean ball. Take
 
 $$
 \tau=\frac{p}{128}<\frac{p}{16},
