@@ -144,10 +144,12 @@ private lemma compare (μ ν : Measure ℝ) {K : ℝ≥0} {d : ℝ} (hd : 0 ≤ 
   linarith [(le_abs_self _).trans first, (le_abs_self _).trans last]
 
 /-- **A cdf error below one controls all quantiles at the optimal speed scale.**
-For two real measures use Mathlib's cumulative distribution functions (the ordinary cdfs for
-probability laws). Suppose the quantiles are $K$-Lipschitz on the open unit interval. If the
-cdfs differ by at most $d$ everywhere, where $0\le d<1$, then the quantiles differ by at most
-$Kd$ at every interior level. No convention for the endpoint quantiles is needed.
+Let $F,G$ be the probability cdfs associated to two measures on the real line. They are
+nondecreasing and right-continuous, with limits $0$ and $1$ at the two ends of the line; for a
+probability law its cdf is its mass on $(-\infty,x]$ as a function of $x$. For $0<u<1$, write
+$Q_F(u)=\inf\{x:u\le F(x)\}$, and define $Q_G$ likewise. If both quantiles are $K$-Lipschitz
+on $(0,1)$ and $|F(x)-G(x)|\le d$ everywhere for $0\le d<1$, then
+$|Q_F(u)-Q_G(u)|\le Kd$ for every $0<u<1$.
 
 Source: proved here. -/
 theorem quantile_gap_le (μ ν : Measure ℝ)
@@ -174,8 +176,7 @@ private noncomputable abbrev twoCDF (a b p x : ℝ) := if x < a then 0 else if x
 Let $a<b$, $0\le p\le1$, and put masses $p$ and $1-p$ at $a$ and $b$ respectively. For $K,d\ge0$,
 there exists a $K$-Lipschitz real sampler whose output law, for uniform input on $[0,1]$, has
 cdf error at most $d$ everywhere exactly when $d\ge p$, $d\ge1-p$, or $2Kd\ge b-a$.
-The bounds are inclusive, including when $K=0$. A constant sampler suffices in either of the
-first two cases; in the third case the transition can be made by a clipped affine function.
+The bounds are inclusive, including when $K=0$.
 
 Source: proved here. -/
 theorem two_point_threshold {a b p d : ℝ} (hab : a < b) (hp : p ∈ Icc (0 : ℝ) 1)

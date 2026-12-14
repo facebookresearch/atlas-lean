@@ -38,7 +38,8 @@ private lemma quantile_shift (a : ℝ) {u : ℝ} (hu : u ∈ Ioo (0 : ℝ) 1) :
     · linarith [hu.1]
 
 -- The uniform law on any interval of length one needs speed at least one.
-example (a : ℝ) (K : ℝ≥0) : (∃ f : ℝ → ℝ, LipschitzWith K f ∧ U.map f = shift a) ↔ 1 ≤ K := by
+private lemma shift_speed (a : ℝ) (K : ℝ≥0) :
+    (∃ f : ℝ → ℝ, LipschitzWith K f ∧ U.map f = shift a) ↔ 1 ≤ K := by
   rw [(sampler_iff (shift a) K).2]; constructor
   · intro h
     have H := h.dist_le_mul (1/4) (by constructor <;> norm_num) (3/4) (by constructor <;> norm_num)
@@ -49,6 +50,11 @@ example (a : ℝ) (K : ℝ≥0) : (∃ f : ℝ → ℝ, LipschitzWith K f ∧ U.
   · intro h; apply LipschitzOnWith.of_dist_le_mul; intro u hu v hv
     rw [quantile_shift _ hu, quantile_shift _ hv, dist_add_left]; exact le_mul_of_one_le_left
       dist_nonneg (show (1 : ℝ) ≤ K from h)
+
+-- For a translated unit interval the open-interval mass test is itself sharp at speed one.
+example (a : ℝ) (K : ℝ≥0) : (∀ l r : ℝ, l < r → 0 < shift a (Iic l) → 0 < shift a (Ici r) →
+    r-l ≤ K * (shift a).real (Ioo l r)) ↔ 1 ≤ K :=
+  ((sampler_iff (shift a) K).1.symm).trans (shift_speed a K)
 
 -- The unit coefficient of the cdf error cannot be decreased: two translates of the
 -- uniform law have both cdf gap and quantile gap exactly h, for each 0 < h < 1.
@@ -62,6 +68,16 @@ example {h : ℝ} (hh : h ∈ Ioo (0 : ℝ) 1) :
   · simpa [cdf_shift, Real.dist_eq, abs_of_nonneg hh.1.le] using lip.dist_le_mul x (x-h)
   · simp [cdf_shift, min_eq_left hh.2.le, max_eq_left hh.1.le, abs_of_nonneg hh.1.le]
   · simp [quantile_shift _ hu, abs_of_nonneg hh.1.le]
+
+-- Conversely, translating a unit interval by h costs at least h in cdf error:
+-- use the cdf-to-quantile theorem at the midpoint for any proposed tolerance below one.
+example {h d : ℝ} (hh : 0 ≤ h) (hd : 0 ≤ d) (hd' : d < 1)
+    (gap : ∀ x, |cdf (shift 0) x - cdf (shift h) x| ≤ d) : h ≤ d := by
+  have lip (a : ℝ) := (sampler_iff (shift a) 1).2.mp ((shift_speed a 1).mpr le_rfl)
+  have mid : (1/2 : ℝ) ∈ Ioo 0 1 := by constructor <;> norm_num
+  have q := quantile_gap_le (shift 0) (shift h) hd hd' (lip 0) (lip h) gap mid
+  rw [quantile_shift _ mid, quantile_shift _ mid] at q
+  simpa [show 0 + 1/2 - (h+1/2) = -h by ring, abs_of_nonneg hh] using q
 
 -- At cdf error one, two separated uniform laws can have quantile gaps larger than one,
 -- even with unit speed. Thus the strict restriction on the cdf error cannot be dropped.
