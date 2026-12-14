@@ -13,12 +13,12 @@ Then the curvature bound $\ge \kappa$ holds **globally** on $X$:
 ## Depends on
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
-- [Four Point Comparison](../../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/four-point-comparison.md)
+- [Four Point Comparison](../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/four-point-comparison.md)
 
 ## Proof depends on
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
-- [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
+- [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
 
 ## Sources
 

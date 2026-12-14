@@ -11,7 +11,7 @@ Let $(X, d)$ be a $\mathrm{CBB}(\kappa)$ Alexandrov space of finite Hausdorff di
 
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
 - [Space of directions and metric tangent cone of an Alexandrov space](space-of-directions-and-tangent-cone.md)
-- [Gromov's pointed precompactness theorem](../../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
+- [Gromov's pointed precompactness theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/gromov-pointed-precompactness-theorem.md)
 
 ## Proof depends on
 
