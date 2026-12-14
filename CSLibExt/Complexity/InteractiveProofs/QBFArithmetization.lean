@@ -187,7 +187,7 @@ theorem var_ofQuantifier (e : Bool) (v : ℕ) : (ofQuantifier e v).var = v := by
   cases e <;> rfl
 
 /-- An operator's value at `x` is `reduce` of the coordinate `x o.var` and the inner function's
-values at `x[o.var ↦ 1]` and `x[o.var ↦ 0]`. -/
+values at $x[v \mapsto 1]$ and $x[v \mapsto 0]$, where $v$ is `o.var`. -/
 theorem apply_eq_reduce (o : ArithOp) (f : (ℕ → R) → R) (x : ℕ → R) :
     o.apply f x = o.reduce (x o.var) (f (Function.update x o.var 1))
       (f (Function.update x o.var 0)) := by
@@ -420,7 +420,7 @@ theorem comp_update (hf : DegreeLE f w d) (h : v ≠ w) (c : R) :
   change f (Function.update (Function.update x w t) v c) = p.eval t
   rw [Function.update_comm h.symm, hpe]
 
-/-- A function of `x[v ↦ c]` does not depend on `x v`. -/
+/-- A function of $x[v \mapsto c]$ does not depend on `x v`. -/
 theorem update_self (f : (ℕ → R) → R) (v : ℕ) (c : R) :
     DegreeLE (fun x => f (Function.update x v c)) v 0 :=
   of_forall_update fun x t => by
@@ -568,8 +568,9 @@ theorem nodup_snoc_of_nodup_append_cons {outer L : List ℕ} {v : ℕ}
   have h3 : v ∉ outer ++ [] := (List.nodup_cons.mp h2).1
   exact ⟨h1, by simpa using h3, h'⟩
 
-/-- Every variable quantified further out has degree at most `max 2 N` in the function that
-Shamir's sequence after `outer` produces. -/
+/-- If `f` has degree at most $N$ in every variable and the variables of `outer` followed by
+those of `Q` are pairwise distinct, then every variable of `outer` (quantified further out) has
+degree at most $\max(2, N)$ in `applyOps (shamirOpsFrom outer Q) f`. -/
 theorem degreeLE_applyOps_shamirOpsFrom_of_mem (outer : List ℕ) (Q : List (Bool × ℕ))
     (hnd : (outer ++ Q.map Prod.snd).Nodup) {f : (ℕ → R) → R} {N : ℕ}
     (hf : ∀ w, DegreeLE f w N) {w : ℕ} (hw : w ∈ outer) :
@@ -589,8 +590,9 @@ theorem degreeLE_applyOps_shamirOpsFrom_of_mem (outer : List ℕ) (Q : List (Boo
       exact hvo hw
     exact ((ArithOp.ofQuantifier e v).degreeLE_apply_of_ne hG hne).mono (le_max_left 2 N)
 
-/-- Every operator of Shamir's sequence after `outer` acts on a function of degree at most
-`max 2 N` in its variable. -/
+/-- If `f` has degree at most $N$ in every variable and the variables of `outer` followed by
+those of `Q` are pairwise distinct, then every operator of Shamir's sequence after `outer`,
+applied to `f`, acts on a function of degree at most $\max(2, N)$ in its variable. -/
 theorem allDegreeLE_shamirOpsFrom (Q : List (Bool × ℕ)) {f : (ℕ → R) → R} {N : ℕ}
     (hf : ∀ w, DegreeLE f w N) :
     ∀ (outer : List ℕ), (outer ++ Q.map Prod.snd).Nodup →
@@ -617,17 +619,20 @@ theorem allDegreeLE_shamirOps {Q : List (Bool × ℕ)} (hQ : (Q.map Prod.snd).No
     AllDegreeLE (max 2 (numLits φ)) (shamirOps Q) (cnfPoly φ : (ℕ → R) → R) :=
   allDegreeLE_shamirOpsFrom Q (degreeLE_cnfPoly φ) [] (by simpa using hQ)
 
-/-- **Degree bound at each position.** Operator `i` of `shamirOps Q` acts on stage `i + 1`,
-which has degree at most `max 2 (numLits φ)` in that operator's variable. -/
+/-- **Degree bound at each position.** When the variables of the prefix `Q` are distinct, for
+every $i$ below the length of `shamirOps Q`, operator `i` acts on stage `i + 1` of the sequence
+applied to `cnfPoly φ`, which has degree at most `max 2 (numLits φ)` in that operator's
+variable. -/
 theorem degreeLE_shamirOps_stage {Q : List (Bool × ℕ)} (hQ : (Q.map Prod.snd).Nodup) (φ : CNF)
     (i : ℕ) (hi : i < (shamirOps Q).length) :
     DegreeLE (stage (shamirOps Q) (cnfPoly φ : (ℕ → R) → R) (i + 1)) (shamirOps Q)[i].var
       (max 2 (numLits φ)) :=
   (allDegreeLE_shamirOps hQ φ).degreeLE_stage i hi
 
-/-- **Univariate restriction.** For every position `i` and point `x`, the restriction of stage
-`i + 1` to the line through `x` in operator `i`'s variable is a polynomial of degree at most
-`max 2 (numLits φ)`. -/
+/-- **Univariate restriction.** When the variables of the prefix `Q` are distinct, for every
+position `i` of `shamirOps Q` and every point `x`, the restriction of stage `i + 1` of the
+sequence applied to `cnfPoly φ` to the line through `x` in operator `i`'s variable is a
+polynomial of degree at most `max 2 (numLits φ)`. -/
 theorem exists_restriction_shamirOps {Q : List (Bool × ℕ)} (hQ : (Q.map Prod.snd).Nodup)
     (φ : CNF) (i : ℕ) (hi : i < (shamirOps Q).length) (x : ℕ → R) :
     ∃ p : Polynomial R, p.natDegree ≤ max 2 (numLits φ) ∧
@@ -650,13 +655,13 @@ theorem two_mul_length_shamirOpsFrom (Q : List (Bool × ℕ)) :
     simp only [List.length_append, List.length_cons, List.length_nil] at h ⊢
     nlinarith [h]
 
-/-- **Length of Shamir's sequence.** For a prefix of length `m`, `shamirOps Q` has
-`m (m + 3) / 2` operators: `2 * length = m * (m + 3)`. -/
+/-- **Length of Shamir's sequence.** For a prefix of length $m$, `shamirOps Q` has
+$m(m + 3)/2$ operators: twice its length is $m(m + 3)$. -/
 theorem two_mul_length_shamirOps (Q : List (Bool × ℕ)) :
     2 * (shamirOps Q).length = Q.length * (Q.length + 3) := by
   simpa [shamirOps] using two_mul_length_shamirOpsFrom Q []
 
-/-- Shamir's sequence for a prefix of length `m` has at most `(m + 1) ^ 2` operators. -/
+/-- Shamir's sequence for a prefix of length $m$ has at most $(m + 1)^2$ operators. -/
 theorem length_shamirOps_le (Q : List (Bool × ℕ)) :
     (shamirOps Q).length ≤ (Q.length + 1) ^ 2 := by
   have h := two_mul_length_shamirOps Q
