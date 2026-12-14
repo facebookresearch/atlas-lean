@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.AutomatedReasoning.TheoryPurification
+import CSLibExt.AutomatedReasoning.TheoryPurificationSeparateForm
 meta import CSLibExt.AutomatedReasoning.TheoryPurification
 
 /-!
