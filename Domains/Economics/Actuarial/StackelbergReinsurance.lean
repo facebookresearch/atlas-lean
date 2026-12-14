@@ -73,14 +73,23 @@ structure IsGameUtility (U : ℝ → ℝ) : Prop where
 reinsurer's loading, the deterministic interest rates `ρL` of the reinsurer and `ρF` of the
 insurer, and the initial surpluses `x0L` and `x0F`. -/
 structure Params (Ω : Type*) where
+  /-- The drift `a` of the claim process `dC = a dt - σ dW`. -/
   a : ℝ≥0 → Ω → ℝ
+  /-- The volatility `σ` of the claim process. -/
   σ : ℝ≥0 → Ω → ℝ
+  /-- The insurer's relative security loading `θ`. -/
   θ : ℝ≥0 → Ω → ℝ
+  /-- The upper bound `η` of the reinsurer's relative security loading. -/
   η : ℝ≥0 → Ω → ℝ
+  /-- The deterministic interest rate `ρL` of the reinsurer's surplus. -/
   ρL : ℝ≥0 → ℝ
+  /-- The deterministic interest rate `ρF` of the insurer's surplus. -/
   ρF : ℝ≥0 → ℝ
+  /-- The reinsurer's initial surplus. -/
   x0L : ℝ
+  /-- The insurer's initial surplus. -/
   x0F : ℝ
+  /-- The time horizon. -/
   T : ℝ≥0
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -96,8 +105,9 @@ def Params.g (m : Params Ω) (t : ℝ≥0) (ω : Ω) : ℝ :=
 /-- The standing assumptions of the model: `F` is the augmented Brownian filtration of `B`; `a`,
 `σ`, `θ` and `η` are `F`-progressive, positive and uniformly bounded on `[0, T]`, with `η ≥ θ`;
 `ρL` and `ρF` are measurable, positive and bounded on `[0, T]`; and the initial surpluses are
-positive. Progressive measurability, which implies adaptedness, is what the Itô integral and the
-time integrals below use.
+positive. The source assumes the processes `F`-adapted; progressive measurability, which implies
+it, is what the Itô integral and the time integrals below use. Measurability of `ρL` and `ρF`,
+which are deterministic in the source, is added for the time integrals.
 
 Source: [L. Chen and Y. Shen, *On a New Paradigm of Optimal Reinsurance: A Stochastic Stackelberg
 Differential Game Between an Insurer and a Reinsurer* (§2, the paragraphs before and after
@@ -130,7 +140,8 @@ structure IsModel (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (B : ℝ≥0 →
 
 /-- A **reinsurance premium strategy**: a progressive process with `p t ∈ [c t, g t]` on
 `[0, T]`, so that the reinsurance is not cheap and the reinsurer cannot charge more than the
-upper bound `g`.
+upper bound `g`. The source asks for an `F`-adapted process; progressive measurability, which
+implies it, is what the Itô integral and the time integrals use.
 
 Source: [L. Chen and Y. Shen, *On a New Paradigm of Optimal Reinsurance: A Stochastic Stackelberg
 Differential Game Between an Insurer and a Reinsurer* (Definition 2.1, conditions
@@ -139,7 +150,9 @@ def IsPremiumStrategy (F : Filtration ℝ≥0 mΩ) (m : Params Ω) (p : ℝ≥0 
   IsProgressive F p ∧ ∀ t ≤ m.T, ∀ ω, m.c t ω ≤ p t ω ∧ p t ω ≤ m.g t ω
 
 /-- A **reinsurance (retention) strategy**: a progressive process with values in `[0, 1]` on
-`[0, T]`: the insurer can neither borrow nor short-sell the insurance risk.
+`[0, T]`: the insurer can neither borrow nor short-sell the insurance risk. The source asks for
+an `F`-adapted process; progressive measurability, which implies it, is what the Itô integral
+and the time integrals use.
 
 Source: [L. Chen and Y. Shen, *On a New Paradigm of Optimal Reinsurance: A Stochastic Stackelberg
 Differential Game Between an Insurer and a Reinsurer* (Definition 2.1, conditions
@@ -221,22 +234,31 @@ noncomputable def stateOf (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (B : ℝ
     (m : Params Ω) (p q : ℝ≥0 → Ω → ℝ) : (ℝ≥0 → Ω → ℝ) × (ℝ≥0 → Ω → ℝ) :=
   if h : HasUniqueStrongSolution P F B m p q then h.choose else (0, 0)
 
-/-- The reinsurer's cost functional `J_L(p, q) = E[U_L(X_L(T))]`, with the surplus of
-`stateOf`.
+open Classical in
+/-- The reinsurer's cost functional `J_L(p, q) = E[U_L(X_L(T))]`, with the surplus of `stateOf`,
+as an extended real number: `⊥` when `U_L(X_L(T))` is not integrable. For a utility of the game,
+`U(X(T))⁺` is integrable, since `U` lies below its tangent line at `0` and `X(T)` is square
+integrable; so a non-integrable `U(X(T))` has expectation `-∞`, which is `⊥` here.
 
 Source: [L. Chen and Y. Shen, *On a New Paradigm of Optimal Reinsurance: A Stochastic Stackelberg
 Differential Game Between an Insurer and a Reinsurer* (§2, (2.9))][chen2018reinsurance]. -/
 noncomputable def reinsurerPayoff (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (B : ℝ≥0 → Ω → ℝ)
-    (m : Params Ω) (UL : ℝ → ℝ) (p q : ℝ≥0 → Ω → ℝ) : ℝ :=
-  ∫ ω, UL ((stateOf P F B m p q).1 m.T ω) ∂P
+    (m : Params Ω) (UL : ℝ → ℝ) (p q : ℝ≥0 → Ω → ℝ) : EReal :=
+  if Integrable (fun ω => UL ((stateOf P F B m p q).1 m.T ω)) P then
+    ((∫ ω, UL ((stateOf P F B m p q).1 m.T ω) ∂P : ℝ) : EReal)
+  else ⊥
 
-/-- The insurer's cost functional `J_F(p, q) = E[U_F(X_F(T))]`, with the surplus of `stateOf`.
+open Classical in
+/-- The insurer's cost functional `J_F(p, q) = E[U_F(X_F(T))]`, with the surplus of `stateOf`,
+as an extended real number: `⊥` when `U_F(X_F(T))` is not integrable, as in `reinsurerPayoff`.
 
 Source: [L. Chen and Y. Shen, *On a New Paradigm of Optimal Reinsurance: A Stochastic Stackelberg
 Differential Game Between an Insurer and a Reinsurer* (§2, (2.10))][chen2018reinsurance]. -/
 noncomputable def insurerPayoff (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (B : ℝ≥0 → Ω → ℝ)
-    (m : Params Ω) (UF : ℝ → ℝ) (p q : ℝ≥0 → Ω → ℝ) : ℝ :=
-  ∫ ω, UF ((stateOf P F B m p q).2 m.T ω) ∂P
+    (m : Params Ω) (UF : ℝ → ℝ) (p q : ℝ≥0 → Ω → ℝ) : EReal :=
+  if Integrable (fun ω => UF ((stateOf P F B m p q).2 m.T ω)) P then
+    ((∫ ω, UF ((stateOf P F B m p q).2 m.T ω) ∂P : ℝ) : EReal)
+  else ⊥
 
 /-- The **insurer's problem**: `α` maps each admissible premium strategy `p` to an admissible
 retention strategy `α p` such that `(p, α p)` is admissible and `α p` maximizes the insurer's
