@@ -12,4 +12,4 @@ $$
 
 ## Sources
 
-- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, [doi:10.4171/129](https://doi.org/10.4171/129); in the version read: arXiv:1208.5753, section “The $N$-particle flow”, definition of the domain labeled `def:DNHS`.
+- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, [doi:10.4171/129](https://doi.org/10.4171/129); in the version read: arXiv:1208.5753, Section 4.1 (“The $N$-particle flow”), definition of the domain $\mathcal D_N$.

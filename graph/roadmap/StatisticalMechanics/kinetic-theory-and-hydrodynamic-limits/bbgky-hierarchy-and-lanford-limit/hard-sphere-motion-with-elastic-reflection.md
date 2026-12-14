@@ -21,7 +21,7 @@ $$
 \nu^{i,j}\cdot(v_i^{\mathrm{in}}-v_j^{\mathrm{in}})<0,
 $$
 
-the [elastic reflection law](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/elastic-boltzmann-collision-operator.md) is
+the elastic reflection law is
 
 $$
 \begin{aligned}
@@ -37,8 +37,7 @@ $$
 ## Depends on
 
 - [Hard-sphere excluded-volume phase space](hard-sphere-excluded-volume-phase-space.md)
-- [Elastic Boltzmann collision operator](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/elastic-boltzmann-collision-operator.md): elastic binary collision law
 
 ## Sources
 
-- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, [doi:10.4171/129](https://doi.org/10.4171/129); in the version read: arXiv:1208.5753, section “The $N$-particle flow”, equations labeled `hard-spheres` and `hard-spheres-BC`.
+- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, [doi:10.4171/129](https://doi.org/10.4171/129); in the version read: arXiv:1208.5753, Section 4.1 (“The $N$-particle flow”), equations (4.1.1) and (4.1.2).
