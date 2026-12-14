@@ -1,20 +1,11 @@
 # Nayak's bound for quantum random access codes
 
-Let $n$ be a positive integer, let $m$ be a nonnegative integer, and let $p\in[1/2,1]$. Let $\mathcal{Y}$ be a complex Euclidean space of dimension $2^m$, and let $\rho_x$ be a density operator on $\mathcal{Y}$ for each string $x=(x_1,\ldots,x_n)\in\{0,1\}^n$. For each $i\in\{1,\ldots,n\}$, let $\mu_i$ be a positive-operator-valued measurement on $\mathcal{Y}$ with outcomes $0$ and $1$.
+Suppose $n$-bit strings $x$ are encoded into states $\rho_x$ of $m$ qubits such that, for every $i$, the bit
+$x_i$ can be recovered from $\rho_x$ with success probability at least $p \ge 1/2$, averaged over uniformly random $x$ and the randomness of the measurement. Then
 
-Suppose that each bit can be recovered with success probability at least $p$, averaged over uniformly random strings and the measurement outcome: for every $i\in\{1,\ldots,n\}$,
+$$m \ge (1 - H(p))\, n,$$
 
-$$
-2^{-n}\sum_{x\in\{0,1\}^n}\operatorname{Tr}\bigl(\mu_i(x_i)\rho_x\bigr)\ge p,
-$$
-
-where $\operatorname{Tr}$ denotes the trace. Then
-
-$$
-m\ge (1-h_2(p))n,
-$$
-
-where $h_2$ is the binary entropy function in bits. The case $m=0$ is included through $\dim(\mathcal{Y})=1$.
+where $H$ is the binary entropy function.
 
 ## Expansion
 
@@ -38,4 +29,5 @@ where $h_2$ is the binary entropy function in bits. The case $m=0$ is included t
 ## Sources
 
 - R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §15.2, Theorem 4. <https://arxiv.org/pdf/1907.09415v6>
-- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), §5.3, Theorem 5.53, Lemma 5.54, and Corollary 5.55, pp. 303–306. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
+- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Theorem 5.53. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
+- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), §5.3, Lemma 5.54 and Corollary 5.55, pp. 303–306. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
