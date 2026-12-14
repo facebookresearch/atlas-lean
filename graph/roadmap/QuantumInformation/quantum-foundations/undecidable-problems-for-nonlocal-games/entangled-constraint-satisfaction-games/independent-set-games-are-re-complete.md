@@ -1,18 +1,12 @@
 # Independent set games with entangled players are RE-complete
 
-For a succinctly presented family $C=\{\mathcal G_n\}_n$ of nonlocal games with nonempty finite answer sets and a constant $0<s<1$, the $(1,s)$-gap$^*$ problem asks, given a game $\mathcal G_n\in C$ (presented by its index $n$), whether
+There are a constant $s < 1$ and a number $t$ of questions such that deciding whether a succinctly presented $t$-independent set game has quantum value 1 or less than $s$ is RE-complete, although its classical counterpart is decidable in polynomial time.
 
-$$
-\omega^*(\mathcal G_n)=1
-\qquad\text{or}\qquad
-\omega^*(\mathcal G_n)<s,
-$$
+**Independent set games.** For a finite simple graph $X$ with vertex set $\mathcal V(X)$ and a positive integer $t$, the *$t$-independent set game* for $X$ has question set $[t]$ for both players, answer set $\mathcal V(X)$, and predicate $V(i, j; u, v) = 1$ iff $u = v$ when $i = j$, and $u, v$ are distinct non-adjacent vertices when $i \neq j$. Its question distribution is either uniform on $[t] \times [t]$ or the diagonally weighted distribution $\pi_d(i, j) = \frac{1}{2t}\delta_{i,j} + \frac{1}{2t^2}$. The players try to convince the referee that $X$ has an independent set of size $t$. For a family $C$ of games and $0 < s \leq 1$, the *$(1, s)$-gap$^*$ problem* for $C$ asks, given a game $\mathcal G \in C$, whether its [entangled (quantum) value](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md) satisfies $\omega^*(\mathcal G) = 1$ or $\omega^*(\mathcal G) < s$, under the promise that one holds. A family of games is *succinctly presented* if Turing machines running in time polynomial in the family parameter sample the questions and evaluate the predicate.
 
-under the promise that one of these conditions holds. The quantum value $\omega^*(\mathcal G)$ is the supremum of winning probabilities over finite-dimensional entangled strategies. The class $\mathrm{RE}$ consists of the recursively enumerable languages. A family $C=\{\mathcal G_n\}_n$ is succinctly presented when the question and answer sizes of $\mathcal G_n$ grow polynomially in $n$ and Turing machines running in time polynomial in $n$, on input $n$, sample a question pair according to the distribution of $\mathcal G_n$ and, on input $n$ and a question and answer pair, evaluate the acceptance predicate of $\mathcal G_n$.
+**Theorem (Mančinska, Spaas, Spirig and Vernooij).** There exist a constant $0 < s < 1$, a positive integer $t$, and a succinctly presented family $C$ of $t$-independent set games such that the $(1, s)$-gap$^*$ problem for $C$ is RE-complete (Corollary B of arXiv:2505.05253v2).
 
-There exist a constant $0<s<1$, a positive integer $t$, and a succinctly presented family $C=\{\mathcal G_n\}_n$ of $t$-independent set games such that the $(1,s)$-gap$^*$ problem for $C$ is $\mathrm{RE}$-complete.
-
-Here a $t$-independent set game has question set $[t]=\{1,\ldots,t\}$ and graph vertices as answers, with predicate and question distributions as defined in [Independent set games](independent-set-games.md). The parameter $t=0$ is excluded. The equality $\omega^*(\mathcal G)=1$ is an assertion about a supremum and does not assert the existence of a perfect strategy.
+According to the source, an exponential-time reduction then shows that for this $s$ the $(1, s)$-gap$^*$ problem is undecidable for explicitly given $t$-independent set games, whereas for each fixed $t$ the classical question whether $X$ has an independent set of size $t$ is decidable in polynomial time.
 
 ## Depends on
 
@@ -21,6 +15,7 @@ Here a $t$-independent set game has question set $[t]=\{1,\ldots,t\}$ and graph 
 - [Independent set games](independent-set-games.md)
 - [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -36,4 +31,4 @@ Here a $t$-independent set game has question set $[t]=\{1,\ldots,t\}$ and graph 
 
 ## Sources
 
-- L. Mančinska, P. Spaas, T. Spirig and M. Vernooij, "Gap-preserving reductions and RE-completeness of independent set games", in *2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS 2025)*, IEEE, 2025, pp. 1074–1090, doi:10.1109/FOCS63196.2025.00056; full version arXiv:2505.05253v2, <https://arxiv.org/abs/2505.05253v2>: Section 1, Corollary B and the later statement that its family is succinctly presented; Section 2.2 (quantum value); Definition 2.8 (the gapped promise problem); Definition 2.10 and Remark 2.11 (succinctly presented families); Section 5 and Definition 2.15 (the proof of Corollary B).
+- L. Mančinska, P. Spaas, T. Spirig and M. Vernooij, "Gap-preserving reductions and RE-completeness of independent set games", in *2025 IEEE 66th Annual Symposium on Foundations of Computer Science (FOCS 2025)*, IEEE, 2025, pp. 1074–1090, doi:10.1109/FOCS63196.2025.00056; read as arXiv:2505.05253v2, <https://arxiv.org/abs/2505.05253v2>: Section 1 (Theorem A, Corollary B and the discussion after them), the preliminaries on nonlocal games and complexity theory (the definitions of independent set games, of the game graph, of the gapped promise problem and of succinctly presented families) and the section on the approximate regime (the proof of Corollary B).
