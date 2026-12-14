@@ -9,8 +9,8 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 
 ## Proof depends on
 
-- [Lines through a point of a separated quadruple meet both segments](kelly-moser-order-zero-separation-step.md)
-- [A point is joined to each boundary point of its residence by a segment of the residence](kelly-moser-residence-segment.md)
+- [Each segment from $p$ to $x$ meets the line $p_2p_4$ or the line $p_3p_4$](kelly-moser-order-zero-separation-step.md)
+- [A line through a point meets its residence in a segment ending on the boundary](kelly-moser-residence-segment.md)
 
 ## Sources
 
