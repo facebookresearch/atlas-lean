@@ -24,7 +24,9 @@ The normalization $\tau(1)=1$ excludes the zero algebra.
 
 ## Depends on
 
-None.
+- [Hilbert space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md)
 
 ## Proof depends on
 

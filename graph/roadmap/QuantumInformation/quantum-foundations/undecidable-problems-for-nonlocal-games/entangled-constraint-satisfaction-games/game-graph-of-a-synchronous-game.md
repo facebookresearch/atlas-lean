@@ -12,7 +12,7 @@ $$
 V(q,q;a,a')=1\quad\Longleftrightarrow\quad a=a'.
 $$
 
-This is the source's convention. The page [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md) uses a different one: a symmetric question distribution $\mu$ with $\mu(x,x)>0$ whenever $x$ has positive marginal probability, and only the requirement that unequal answers to equal questions lose.
+The page [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md) uses a different convention: a symmetric question distribution $\mu$ with $\mu(x,x)>0$ whenever $x$ has positive marginal probability, and only the requirement that unequal answers to equal questions lose.
 
 The game graph $X(\mathcal G)$ is the undirected graph with vertex set $Q\times A$. Its adjacency relation is defined by
 
@@ -22,7 +22,7 @@ $$
 V(q,q';a,a')=0\ \text{or}\ V(q',q;a',a)=0.
 $$
 
-The question set cannot be empty because $\pi$ is a probability distribution on $Q\times Q$. If $A$ is empty, the vertex set $Q\times A$ is empty.
+If $A$ is empty, the vertex set $Q\times A$ is empty.
 
 ## Depends on
 
