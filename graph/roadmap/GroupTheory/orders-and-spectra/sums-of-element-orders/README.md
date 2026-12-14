@@ -16,8 +16,8 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 - [Equality exactly for coprime orders](direct-product-equality.md)
 - [Normal quotient inequality](normal-quotient-bound.md)
 - [Normal cyclic Sylow subgroup inequality](normal-cyclic-sylow-bound.md)
-- [Cyclic lower estimate](cyclic-lower-estimate.md)
-- [Odd cyclic prime-power order-to-order-sum bound](odd-cyclic-prime-power-ratio.md)
+- [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
+- [The order-to-order-sum bound for a nontrivial odd cyclic prime-power group](odd-cyclic-prime-power-ratio.md)
 
 ## Extremal results
 
@@ -27,8 +27,8 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 
 ## Nilpotency reductions
 
-- [Normal cyclic Sylow subgroup above the threshold](large-ratio-normal-cyclic-sylow.md)
-- [Nilpotent groups above the threshold](nilpotent-large-ratio-classification.md)
+- [A normal cyclic Sylow subgroup above the nilpotency threshold](large-ratio-normal-cyclic-sylow.md)
+- [Nilpotent groups above the thirteen-twenty-firsts ratio](nilpotent-large-ratio-classification.md)
 
 ## Structural criteria
 

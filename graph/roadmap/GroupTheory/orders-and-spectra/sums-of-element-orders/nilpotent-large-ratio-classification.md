@@ -12,7 +12,7 @@ then at least one of the following holds:
 - $G\cong Q_8\times C_m$ for some odd integer $m\geq1$.
 - $G\cong (C_2\times C_2)\times C_m$ for some odd integer $m\geq1$.
 
-Here $Q_8$ is the quaternion group of order $8$, and $C_m$ is the cyclic group of order $m$; in particular, $m=1$ is permitted.
+Here $Q_8$ is the quaternion group of order $8$, and $C_m$ is the cyclic group of order $m$.
 
 ## Depends on
 
@@ -25,7 +25,7 @@ Here $Q_8$ is the quaternion group of order $8$, and $C_m$ is the cyclic group o
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
 - [Cyclic groups uniquely maximize the order sum](cyclic-maximality.md)
 - [Sharp bound using the least prime divisor](least-prime-noncyclic-bound.md)
-- [Cyclic lower estimate](cyclic-lower-estimate.md)
+- [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
 - [Cyclic prime-power formula](cyclic-prime-power-formula.md)
 - Tărnăuceanu, Section 1, inequality (1).
 - Tărnăuceanu, proof of Lemma 2.2: the Sylow direct-product decomposition and the reduction to a $2$-group with a cyclic maximal subgroup.

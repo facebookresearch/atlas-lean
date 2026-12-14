@@ -24,11 +24,11 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
 - [Cyclic prime-power formula](cyclic-prime-power-formula.md)
 - [Cyclic groups uniquely maximize the order sum](cyclic-maximality.md)
-- [Cyclic lower estimate](cyclic-lower-estimate.md)
+- [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
 - Tărnăuceanu, Lemma 1.4(5): the semidirect-product order-sum formula, quoted from Herzog–Longobardi–Maj, Lemma 2.2(5).
-- [Odd cyclic prime-power order-to-order-sum bound](odd-cyclic-prime-power-ratio.md)
-- [Normal cyclic Sylow subgroup above the threshold](large-ratio-normal-cyclic-sylow.md)
-- [Nilpotent groups above the threshold](nilpotent-large-ratio-classification.md)
+- [The order-to-order-sum bound for a nontrivial odd cyclic prime-power group](odd-cyclic-prime-power-ratio.md)
+- [A normal cyclic Sylow subgroup above the nilpotency threshold](large-ratio-normal-cyclic-sylow.md)
+- [Nilpotent groups above the thirteen-twenty-firsts ratio](nilpotent-large-ratio-classification.md)
 - Tărnăuceanu, Section 1, inequality (1).
 - Tărnăuceanu, proof of Theorem 1.1: induction through the normal Sylow quotient, the normal $2$-complement step, and the three centralizer/maximal-subgroup cases.
 

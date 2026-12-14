@@ -16,7 +16,7 @@ then $G$ has a cyclic normal Sylow $r$-subgroup for some prime $r$ with $r=2$ or
 ## Proof depends on
 
 - [Sharp bound using the least prime divisor](least-prime-noncyclic-bound.md)
-- [Cyclic lower estimate](cyclic-lower-estimate.md)
+- [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
 - Tărnăuceanu, Section 1, inequality (1).
 - Tărnăuceanu, proof of Lemma 2.1: the large-element estimate, cyclic-subgroup indices, Sylow normalizers, and the final index-three case.
 
@@ -24,7 +24,7 @@ then $G$ has a cyclic normal Sylow $r$-subgroup for some prime $r$ with $r=2$ or
 
 Resolve the cyclic lower estimate of Lemma 1.4(3) and the proof dependency of the least-prime noncyclic bound. Supply a proof of Section 1, inequality (1), $f(q)<1/(q-1)$ for a prime $q$, where $f(q)=(q^3-q+1)(q+1)/(q^5+1)$.
 
-Complete the final index-three case in the proof of Lemma 2.1, where the normalizer of the Sylow $2$-subgroup is the cyclic subgroup and every element outside that cyclic subgroup has order at most $|G|/3$. The closing computation for this case requires the full proof of Lemma 2.1.
+Complete the final index-three case in the proof of Lemma 2.1, where the normalizer of the Sylow $2$-subgroup is the cyclic subgroup and every element outside that cyclic subgroup has order at most $|G|/3$. Complete the closing computation for this case.
 
 ## Sources
 

@@ -16,7 +16,7 @@ $$
 
 ## Expansion
 
-Resolve the proof of Herzog–Longobardi–Maj, Lemma 2.9(2), cited by the source for this estimate. Tărnăuceanu, Lemma 1.4(3), gives the inequality by that citation rather than a proof.
+Resolve the proof of Herzog–Longobardi–Maj, Lemma 2.9(2), cited by the source for this estimate.
 
 ## Sources
 
