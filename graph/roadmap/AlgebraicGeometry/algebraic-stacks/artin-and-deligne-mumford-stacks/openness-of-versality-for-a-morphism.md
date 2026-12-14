@@ -12,11 +12,16 @@ satisfies openness of versality. The fiber product uses the morphism induced by 
 
 ## Depends on
 
+- [Characterization of categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Versality at a finite-type point](versality-at-a-finite-type-point.md)
 - [Openness of versality for a category](openness-of-versality-for-a-category.md)
 
 ## Expansion
 
-The definition of versality used in openness of versality for a category remains a prerequisite.
+Open steps:
+
+- Construct fiber products of categories fibered in groupoids over the base site.
+- State the $2$-Yoneda correspondence that associates a $1$-morphism to an object.
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Versality at finite-type points implies condition 07XS
+# Versality at finite-type points gives smoothness on predeformation categories
 
 Let $S$ be a locally Noetherian scheme, let $\mathcal{X}$ be a category fibered in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$, let $U$ be a scheme locally of finite type over $S$, and let $x$ be an object of $\mathcal{X}$ over $U$.
 
@@ -8,9 +8,9 @@ $$
 x \colon (\mathrm{Sch}/U)_{\mathrm{fppf}} \longrightarrow \mathcal{X}
 $$
 
-satisfies condition [Tag 07XS](https://stacks.math.columbia.edu/tag/07XS).
+induces smooth morphisms on predeformation categories at all finite-type field-valued objects.
 
-For a $1$-morphism $g \colon \mathcal{A} \to \mathcal{B}$ of categories fibered in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$, condition 07XS means that, for every field $k$ of finite type over $S$ and every object $a_0 \in \operatorname{Ob}(\mathcal{A}_{\operatorname{Spec}(k)})$, the induced map of predeformation categories
+For a $1$-morphism $g \colon \mathcal{A} \to \mathcal{B}$ of categories fibered in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$, smoothness on predeformation categories at all finite-type field-valued objects means that, for every field $k$ of finite type over $S$ and every object $a_0 \in \operatorname{Ob}(\mathcal{A}_{\operatorname{Spec}(k)})$, the induced map of predeformation categories
 
 $$
 \mathcal{F}_{\mathcal{A},k,a_0} \longrightarrow \mathcal{F}_{\mathcal{B},k,g(a_0)}
@@ -20,16 +20,26 @@ is smooth.
 
 ## Depends on
 
+- [Categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Smooth morphisms of categories cofibered in groupoids](smooth-morphism-of-categories-cofibered-in-groupoids.md)
+- [Versality at a finite-type point](versality-at-a-finite-type-point.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 
 ## Proof depends on
 
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Smooth morphisms of categories cofibered in groupoids](smooth-morphism-of-categories-cofibered-in-groupoids.md)
+- [Versality at a finite-type point](versality-at-a-finite-type-point.md)
 - Finite-type points and the finite residue-field extension in Morphisms, Section Tag 01T9.
 - Versality under change of field, Lemma Tag 07XG.
 
 ## Expansion
 
-The definition of condition 07XS and the definition of versality remain prerequisites. Expand the finite-type-point and residue-field assertions of Tag 01T9 and the change-of-field lemma Tag 07XG. The conclusion here is condition 07XS.
+Open steps:
+
+- Expand the finite-type-point and finite residue-field extension assertions in Morphisms, Section Tag 01T9.
+- Expand versality under change of field, Lemma Tag 07XG.
 
 ## Sources
 

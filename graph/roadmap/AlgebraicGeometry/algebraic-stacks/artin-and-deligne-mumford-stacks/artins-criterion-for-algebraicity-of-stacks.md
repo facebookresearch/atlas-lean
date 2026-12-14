@@ -20,20 +20,26 @@ Let $S$ be a locally Noetherian scheme such that for every finite-type point $s 
 
 ## Expansion
 
-Open item (1): formal predeformation categories $\mathcal{F}_{\mathcal{X},k,x_0}$ and existence of versal formal objects, using Tags 07WU, 07WV, and 06IW.
+Open steps:
 
-Open item (2): algebraization of effective versal formal objects via Artin approximation over G-rings, using Tag 07XH. These prerequisites remain open in [Smooth neighborhood of a field-valued object](smooth-neighborhood-of-a-field-valued-object.md).
-
-Item (3) is separated into [Versality at finite-type points implies condition 07XS](versality-implies-condition-07xs.md), [Formal or representable smoothness implies condition 07XS](smoothness-implies-condition-07xs.md), [Condition 07XS implies smoothness](condition-07xs-implies-smoothness.md), and [Smooth neighborhood of a field-valued object](smooth-neighborhood-of-a-field-valued-object.md). The definition of condition 07XS, the definition of versality, and the cited proof steps named on those pages remain open.
-
-Item (4) is isolated in [Smooth atlas from field-valued neighborhoods](smooth-atlas-from-field-valued-neighborhoods.md). Its remaining source steps are the coproduct size bound (Tag 000R), the affine finite-presentation reduction (Tag 07WI), and enough finite-type points (Tag 02J4). To conclude algebraicity from the smooth surjective atlas, expand the étale-stack criterion Tag 076V, using axiom [0].
-
-Item (5) is isolated in [Representable diagonal from the double diagonal](representable-diagonal-from-double-diagonal.md), using [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md). The transfer steps Tags 07WH, 04SI, 07WG, 0432, 05UI, 07XM, 07WQ, 07WR, 07X1, 07X2, 07X8, and 07X9 remain open. The set-theoretic bound required by Tag 07WH is explicitly left without details in the proof of Tag 07Y5.
-
-The axioms of Tag 07XJ, formal objects and effectiveness, and the outstanding dependencies of the algebraic-space criterion remain prerequisites. Openness of versality is separated into [Openness of versality for a category](openness-of-versality-for-a-category.md) and [Openness of versality for a morphism](openness-of-versality-for-a-morphism.md).
+- Expand the deformation-category results and existence of versal formal objects in Lemma Tag 07WU, Remark Tag 07WV, and Formal Deformation Theory, Lemma Tag 06IW, used in [Smooth neighborhood of a field-valued object](smooth-neighborhood-of-a-field-valued-object.md).
+- Expand approximation and algebraization of effective versal formal objects over G-rings, Lemma Tag 07XH.
+- Expand the proof prerequisites listed in [Versality at finite-type points gives smoothness on predeformation categories](versality-implies-condition-07xs.md), [Formal or representable smoothness gives smoothness on predeformation categories](smoothness-implies-condition-07xs.md), and [Smoothness on predeformation categories implies smoothness](condition-07xs-implies-smoothness.md).
+- Expand the coproduct size bound, Sets, Lemma Tag 000R; the affine finite-presentation reduction, Criteria for Representability, Lemma Tag 07WI; and enough finite-type points, Morphisms, Lemma Tag 02J4, used in [Smooth atlas from field-valued neighborhoods](smooth-atlas-from-field-valued-neighborhoods.md).
+- Expand the étale-stack criterion for algebraicity from a smooth surjective atlas, Criteria for Representability, Lemma Tag 076V, using axiom [0].
+- Expand the transfer steps Tags 07WH, 04SI, 07WG, 0432, 05UI, 07XM, 07WQ, 07WR, 07X1, 07X2, 07X8, and 07X9 listed in [Representable diagonal from the double diagonal](representable-diagonal-from-double-diagonal.md).
+- Expand the proof prerequisites of [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md).
+- Establish the set-theoretic bound required when applying Criteria for Representability, Lemma Tag 07WH.
 
 ## Depends on
 
+- [Categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Artin's axioms for a category fibered in groupoids](artins-axioms.md)
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Limit-preserving categories fibered in groupoids](limit-preserving-categories-fibered-in-groupoids.md)
+- [Formal objects of a category fibered in groupoids](formal-objects-of-a-category-fibered-in-groupoids.md)
+- [Effective formal objects](effective-formal-objects.md)
+- [Versality at a finite-type point](versality-at-a-finite-type-point.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
@@ -43,16 +49,23 @@ The axioms of Tag 07XJ, formal objects and effectiveness, and the outstanding de
 
 ## Proof depends on
 
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Smooth morphisms of categories cofibered in groupoids](smooth-morphism-of-categories-cofibered-in-groupoids.md)
+- [Versality at a finite-type point](versality-at-a-finite-type-point.md)
+- [Formal objects of a category fibered in groupoids](formal-objects-of-a-category-fibered-in-groupoids.md)
+- [Effective formal objects](effective-formal-objects.md)
+- [Limit-preserving categories fibered in groupoids](limit-preserving-categories-fibered-in-groupoids.md)
+- [Morphisms formally smooth on objects](morphisms-formally-smooth-on-objects.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
-- [Versality at finite-type points implies condition 07XS](versality-implies-condition-07xs.md)
-- [Formal or representable smoothness implies condition 07XS](smoothness-implies-condition-07xs.md)
-- [Condition 07XS implies smoothness](condition-07xs-implies-smoothness.md)
+- [Versality at finite-type points gives smoothness on predeformation categories](versality-implies-condition-07xs.md)
+- [Formal or representable smoothness gives smoothness on predeformation categories](smoothness-implies-condition-07xs.md)
+- [Smoothness on predeformation categories implies smoothness](condition-07xs-implies-smoothness.md)
 - [Smooth neighborhood of a field-valued object](smooth-neighborhood-of-a-field-valued-object.md)
 - [Smooth atlas from field-valued neighborhoods](smooth-atlas-from-field-valued-neighborhoods.md)
 - [Representable diagonal from the double diagonal](representable-diagonal-from-double-diagonal.md)
-- Artin's axioms, The Stacks Project (commit `a04446e57ec1`), Section Tag 07XJ.
+- [Artin's axioms for a category fibered in groupoids](artins-axioms.md)
 - The étale-stack criterion for algebraicity from a smooth surjective atlas, The Stacks Project (commit `a04446e57ec1`), Criteria for Representability, Lemma Tag 076V.
 
 ## Sources

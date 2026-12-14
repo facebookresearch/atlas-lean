@@ -10,13 +10,20 @@ $$
 $$
 
 is representable by algebraic spaces;
-- $\mathcal{X}$ satisfies Artin's axioms $[-1]$, $[0]$, $[1]$, $[2]$, $[3]$, $[4]$, and $[5]$ of [Tag 07XJ](https://stacks.math.columbia.edu/tag/07XJ); and
+- $\mathcal{X}$ satisfies Artin's axioms $[-1]$, $[0]$, $[1]$, $[2]$, $[3]$, $[4]$, and $[5]$; and
 - $\mathcal{O}_{S,s}$ is a G-ring for every finite-type point $s \in S$.
 
 Then $\Delta$ is representable by algebraic spaces.
 
 ## Depends on
 
+- [Categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Artin's axioms for a category fibered in groupoids](artins-axioms.md)
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Limit-preserving categories fibered in groupoids](limit-preserving-categories-fibered-in-groupoids.md)
+- [Formal objects of a category fibered in groupoids](formal-objects-of-a-category-fibered-in-groupoids.md)
+- [Effective formal objects](effective-formal-objects.md)
+- [Versality at a finite-type point](versality-at-a-finite-type-point.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
 - [Openness of versality for a category](openness-of-versality-for-a-category.md)
@@ -24,6 +31,11 @@ Then $\Delta$ is representable by algebraic spaces.
 
 ## Proof depends on
 
+- [Artin's axioms for a category fibered in groupoids](artins-axioms.md)
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Limit-preserving categories fibered in groupoids](limit-preserving-categories-fibered-in-groupoids.md)
+- [Formal objects of a category fibered in groupoids](formal-objects-of-a-category-fibered-in-groupoids.md)
+- [Effective formal objects](effective-formal-objects.md)
 - [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md)
 - Checking representability using affine schemes locally of finite presentation, Criteria for Representability, Lemma Tag 07WH.
 - The isomorphism category as a 2-fiber product, Stacks, Lemma Tag 04SI.
@@ -37,19 +49,18 @@ Then $\Delta$ is representable by algebraic spaces.
 
 ## Expansion
 
-Expand the cited steps Tags 07WH, 04SI, 07WG, 0432, 05UI, 07XM, 07WQ, 07WR, 07X1, 07X2, 07X8, and 07X9, and the outstanding proof dependencies of the algebraic-space criterion Tag 07Y1.
+Open steps:
 
-The auxiliary category in the source is
-
-$$
-\mathcal{Y} =
-\mathcal{X} \times_{\Delta,\,\mathcal{X}\times_S\mathcal{X},\,y}
-(\mathrm{Sch}/V)_{\mathrm{fppf}},
-$$
-
-where $V$ is an affine scheme locally of finite presentation over $S$ and $y$ is an object of $\mathcal{X}\times_S\mathcal{X}$ over $V$. The remaining prerequisites include the cited statements used for its functor of isomorphism classes and the axioms of Tag 07XJ.
-
-The set-theoretic bound required in applying Tag 07WH remains open: the proof of Tag 07Y5 explicitly omits its details.
+- Expand the affine finite-presentation reduction for representability, Criteria for Representability, Lemma Tag 07WH.
+- Expand the isomorphism category as a 2-fiber product, Stacks, Lemma Tag 04SI.
+- Expand representability from a second diagonal, Criteria for Representability, Lemma Tag 07WG.
+- Expand stacks in setoids and their étale sheaf property, Stacks, Lemmas Tag 0432 and Tag 05UI.
+- Expand limit preservation for fiber products, Lemma Tag 07XM.
+- Expand the Rim–Schlessinger condition for algebraic stacks and fiber products, Lemmas Tag 07WQ and Tag 07WR.
+- Expand finite-dimensional deformation spaces for fiber products, Lemmas Tag 07X1 and Tag 07X2.
+- Expand effectiveness and its behavior under fiber products, Lemmas Tag 07X8 and Tag 07X9.
+- Expand the proof prerequisites of [Artin's representability criterion for algebraic spaces](../algebraic-spaces/artin-representability-criterion-for-algebraic-spaces.md).
+- Establish the set-theoretic bound required when applying Criteria for Representability, Lemma Tag 07WH.
 
 ## Sources
 

@@ -1,10 +1,10 @@
-# Formal or representable smoothness implies condition 07XS
+# Formal or representable smoothness gives smoothness on predeformation categories
 
 Let $S$ be a locally Noetherian scheme and let $f \colon \mathcal{X} \to \mathcal{Y}$ be a $1$-morphism of categories fibered in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$.
 
-If $f$ is formally smooth on objects, or if $f$ is representable by algebraic spaces and smooth, then $f$ satisfies condition [Tag 07XS](https://stacks.math.columbia.edu/tag/07XS).
+If $f$ is formally smooth on objects, or if $f$ is representable by algebraic spaces and smooth, then $f$ induces smooth morphisms on predeformation categories at all finite-type field-valued objects.
 
-Here condition 07XS means that, for every field $k$ of finite type over $S$ and every object $x_0 \in \operatorname{Ob}(\mathcal{X}_{\operatorname{Spec}(k)})$, the induced map of predeformation categories
+Here smoothness on predeformation categories at all finite-type field-valued objects means that, for every field $k$ of finite type over $S$ and every object $x_0 \in \operatorname{Ob}(\mathcal{X}_{\operatorname{Spec}(k)})$, the induced map of predeformation categories
 
 $$
 \mathcal{F}_{\mathcal{X},k,x_0} \longrightarrow \mathcal{F}_{\mathcal{Y},k,f(x_0)}
@@ -14,15 +14,24 @@ is smooth.
 
 ## Depends on
 
+- [Categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Smooth morphisms of categories cofibered in groupoids](smooth-morphism-of-categories-cofibered-in-groupoids.md)
+- [Morphisms formally smooth on objects](morphisms-formally-smooth-on-objects.md)
 - [Characterizations of representable diagonals for categories fibered in groupoids](representable-diagonal-characterizations-for-stacks.md)
 
 ## Proof depends on
 
+- [Predeformation category of a field-valued object](predeformation-category-of-a-field-valued-object.md)
+- [Smooth morphisms of categories cofibered in groupoids](smooth-morphism-of-categories-cofibered-in-groupoids.md)
+- [Morphisms formally smooth on objects](morphisms-formally-smooth-on-objects.md)
 - Formal smoothness on deformation categories, Lemma Tag 07WK.
 
 ## Expansion
 
-The definitions of condition 07XS and formal smoothness on objects remain prerequisites. Expand Tag 07WK; Tag 07XW proves its assertion by referring to that lemma.
+Open steps:
+
+- Expand formal smoothness on deformation categories, Lemma Tag 07WK.
 
 ## Sources
 

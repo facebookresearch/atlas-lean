@@ -6,11 +6,14 @@ The category $\mathcal{X}$ satisfies **openness of versality** if, for every sch
 
 ## Depends on
 
-None.
+- [Characterization of categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Versality at a finite-type point](versality-at-a-finite-type-point.md)
 
 ## Expansion
 
-The definition of an object being versal at a finite-type point remains a prerequisite. Tag 07XQ uses this notion without defining it.
+Open steps:
+
+- Define finite-type points.
 
 ## Sources
 
