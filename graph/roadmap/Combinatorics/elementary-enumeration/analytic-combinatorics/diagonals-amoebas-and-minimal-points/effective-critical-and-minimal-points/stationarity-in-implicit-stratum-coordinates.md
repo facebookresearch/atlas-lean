@@ -12,7 +12,7 @@ where the local logarithms vanish at $1$. Then $\psi(0)=0$ and $D\psi(0)=0$.
 
 ## Proof depends on
 
-- [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
+- [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
 - [Derivative of the implicit function of a $C^n$ map](../../../../../Analysis/real-functions/multivariable-calculus/derivative-of-an-implicit-function.md)
 - [Cramer's rule](../../../../../LinearAlgebra/determinants-and-matrix-identities/cramer-s-rule.md)
 - [A determinant vanishes exactly when the rows are linearly dependent](../../../../../LinearAlgebra/matrix-algebra/determinant-zero-iff-rows-are-dependent.md)
@@ -26,4 +26,4 @@ The source's proof of Lemma 8.21. Let $H_1,\dots,H_c$ be the local equations. Si
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §8.4.1, implicit coordinate block, (8.6) and Lemma 8.21 with its proof, printed pp. 254–256. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), §8.2.2, the rank condition (8.3) for a critical point, printed p. 245; §8.4.1, implicit coordinate block, (8.6) and Lemma 8.21 with its proof, printed pp. 254–256. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
