@@ -13,3 +13,5 @@
 - [Sample Law](sample-law.md)
 - [Estimator](estimator.md)
 - [Plain Mean](plain-mean.md)
+- [Integrability on a stratum](integrable-cond.md)
+- [The stratified estimator is unbiased](integral-estimator.md)
