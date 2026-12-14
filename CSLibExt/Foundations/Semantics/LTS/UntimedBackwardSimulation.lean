@@ -301,23 +301,29 @@ private theorem omegaTrace_mem (htotal : ∀ s, ∃ u, b s u)
 end
 
 /-- **Backward simulations are sound for trace inclusion** (Lynch and Vaandrager, Theorem 3.17).
-Let `A` and `B` be untimed automata with the same external actions, and let $b$ be a backward
-simulation from `A` to `B`: a relation between the states of `A` and the states of `B` such that
+Let $A$ and $B$ be untimed automata with the same external actions: each has a set of states, a
+nonempty set of start states, and steps $s' \xrightarrow{a} s$ labelled by an external action or
+by the internal action. A move $u' \overset{\gamma}{\Longrightarrow}_B u$ is a finite sequence of
+steps of $B$ from $u'$ to $u$ whose external actions, in order, form the word $\gamma$. A finite
+trace of an automaton is the word of external actions of a finite sequence of steps from a start
+state, and an infinite trace is the sequence of external actions of an infinite sequence of steps
+from a start state that has infinitely many of them. Let $b$ be a backward simulation from $A$ to
+$B$: a relation between the states of $A$ and the states of $B$ such that
 
-* $b$ is total: every state $s$ of `A` has a nonempty image $b[s]$;
-* for every start state $s$ of `A`, every state of $b[s]$ is a start state of `B`;
-* for every step $s' \xrightarrow{a}_A s$ of `A` and every $u \in b[s]$, there is
-  $u' \in b[s']$ with a move $u' \overset{\hat a}{\Longrightarrow}_B u$ of `B`, where $\hat a$ is
-  the word $a$ when the action $a$ is external and the empty word when it is internal.
+* $b$ is total: every state $s$ of $A$ has a nonempty image $b[s]$;
+* for every start state $s$ of $A$, every state of $b[s]$ is a start state of $B$;
+* for every step $s' \xrightarrow{a}_A s$ of $A$ and every $u \in b[s]$, there is
+  $u' \in b[s']$ with a move $u' \overset{\hat a}{\Longrightarrow}_B u$, where $\hat a$ is the
+  word $a$ when the action $a$ is external and the empty word when it is internal.
 
 Then
 
-1. every finite trace of `A` is a finite trace of `B`: $A \le_{\ast T} B$;
+1. every finite trace of $A$ is a finite trace of $B$: $A \le_{\ast T} B$;
 2. if $b$ is image-finite, that is, every $b[s]$ is finite, then every finite or infinite trace of
-   `A` is a trace of `B`: $A \le_T B$.
+   $A$ is a trace of $B$: $A \le_T B$.
 
 So $A \le_B B$ implies $A \le_{\ast T} B$, and $A \le_{iB} B$ implies $A \le_T B$, where
-$A \le_B B$ means that there is a backward simulation from `A` to `B` and $A \le_{iB} B$ that
+$A \le_B B$ means that there is a backward simulation from $A$ to $B$ and $A \le_{iB} B$ that
 there is an image-finite one.
 
 Source: [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
