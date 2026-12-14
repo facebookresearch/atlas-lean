@@ -1,7 +1,7 @@
 # Models of a Datalog program are the pre-fixpoints of its immediate consequence operator
 
-Let $P$ be a [Datalog program](../datalog-programs-and-the-immediate-consequence-operator.md) and $T_P$ its immediate consequence operator, as on
-[the monotonicity page](the-immediate-consequence-operator-is-monotone.md), taken on arbitrary sets of facts: $T_P(K)$ consists of the facts of $K$ over relations that head no rule of $P$, together with the heads $\nu(A_0)$ of all rules $A_0 \leftarrow A_1, \dots, A_n$ of $P$ and valuations $\nu$ with $\nu(A_1), \dots, \nu(A_n) \in K$. A set of facts $K$ is a model of $P$ (it satisfies every rule, read as a universally quantified implication) if and only if $T_P(K) \subseteq K$. In particular every fixpoint of $T_P$ is a model of $P$.
+Let $P$ be a [Datalog program](../program.md) and $T_P$ its [immediate consequence operator](../t.md), as on
+[the monotonicity page](the-immediate-consequence-operator-is-monotone.md), taken on arbitrary sets of facts: $T_P(K)$ consists of the facts of $K$ over relations that head no rule of $P$, together with [the heads](../conseq-2.md) $\nu(A_0)$ of all rules $A_0 \leftarrow A_1, \dots, A_n$ of $P$ and valuations $\nu$ with $\nu(A_1), \dots, \nu(A_n) \in K$. A set of [facts](../fact.md) $K$ is a [model](../is-model.md) of $P$ (it satisfies every rule, read as a universally quantified implication) if and only if $T_P(K) \subseteq K$. In particular every fixpoint of $T_P$ is a model of $P$.
 
 ## Sources
 
