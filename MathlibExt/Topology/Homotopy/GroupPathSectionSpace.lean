@@ -19,33 +19,16 @@ universe u
 
 namespace PathFiberSection
 
-private lemma uniform_graph {A Z : Type*} [TopologicalSpace A] [UniformSpace Z] :
+private lemma continuous_graph {A Z : Type*} [TopologicalSpace A] [TopologicalSpace Z] [R1Space Z] :
     Continuous (fun f : C(A, Z) ↦ (ContinuousMap.id A).prodMk f) := by
-  apply continuous_iff_continuousAt.mpr; intro f; apply tendsto_nhds_compactOpen.mpr
-  intro K hK U hU incl
-  let thick (T : Set A) := ∃ V ∈ 𝓤 Z, ∀ x ∈ T, ∀ y, (f x, y) ∈ V → (x, y) ∈ U
-  -- A single entourage suffices over each compact piece of the graph.
-  have tube : thick K := by
-    apply hK.induction_on (p := thick)
-    · exact ⟨univ, univ_mem, by simp⟩
-    · rintro T S h ⟨V, hV, hS⟩; exact ⟨V, hV, fun x hx ↦ hS x (h hx)⟩
-    · rintro T S ⟨V, hV, vt⟩ ⟨D, hD, ds⟩; refine ⟨V ∩ D, inter_mem hV hD, ?_⟩
-      rintro x (hx | hx) y hy
-      · exact vt x hx y hy.1
-      · exact ds x hx y hy.2
-    · intro a ha
-      obtain ⟨O, N, hO, hN, ao, fn, box⟩ := isOpen_prod_iff.mp hU a (f a) (incl ha)
-      obtain ⟨V, hV, small⟩ :=
-        comp_mem_uniformity_sets (mem_nhds_uniformity_iff_right.mp (hN.mem_nhds fn))
-      let T := O ∩ f ⁻¹' {z | (f a, z) ∈ V}
-      have nh : T ∈ 𝓝 a :=
-        inter_mem (hO.mem_nhds ao) (f.continuous.continuousAt (mem_nhds_left (f a) hV))
-      refine ⟨T, mem_nhdsWithin_of_mem_nhds nh, V, hV, ?_⟩
-      intro x hx y hy; exact box ⟨hx.1, small (show (f a, y) ∈ V ○ V from ⟨f x, hx.2, hy⟩) rfl⟩
-  obtain ⟨V, hV, good⟩ := tube
-  have conv := tendsto_iff_forall_isCompact_tendstoUniformlyOn.mp (tendsto_id (α := C(A, Z))
-    (x := 𝓝 f)) K hK V hV
-  exact conv.mono (fun g near x hx ↦ good x hx _ (near x hx))
+  rw [continuous_iff_continuousAt]; intro f
+  apply (tendsto_compactOpen_iff_forall ..).mpr; intro K hK
+  let : CompactSpace K := isCompact_iff_compactSpace.mp hK
+  apply Continuous.tendsto
+  apply continuous_of_continuous_uncurry
+  exact (continuous_subtype_val.comp continuous_snd).prodMk
+    (continuous_eval.comp (((continuous_restrict K).comp continuous_fst).prodMk continuous_snd))
+
 variable {X G : TopCat.{u}} [Group G] [IsTopologicalGroup G] (f : X ⟶ G)
 local notation "F" => homotopyFiber f 1
 local notation "π" => homotopyFiberToTotal f 1
@@ -81,7 +64,7 @@ public def sectionChart : (Sections X f) ≃ₜ C(X, Ω) where
     let _ : UniformSpace G := IsTopologicalGroup.rightUniformSpace G
     let _ : UniformSpace Ω := UniformSpace.comap Path.toContinuousMap inferInstance
     apply Continuous.subtype_mk
-    exact (continuous_postcomp (ContinuousMap.ofClass (chart f s).symm)).comp uniform_graph
+    exact (continuous_postcomp (ContinuousMap.ofClass (chart f s).symm)).comp continuous_graph
 
 public theorem sectionChart_apply (r : Sections X f) (x : X) (t) : sectionChart f s r x t =
     (trace f (s.val x) t)⁻¹ * trace f (r.val x) t := by

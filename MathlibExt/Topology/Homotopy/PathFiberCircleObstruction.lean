@@ -37,14 +37,10 @@ public def fiberChart (q : Path (f x) 1) : Layer ≃ₜ Ω := by
     change (q 0)⁻¹ * trace f z.val 0 = 1; rw [q.source, trace_start, z.2, inv_mul_cancel], by
     change (q 1)⁻¹ * trace f z.val 1 = 1; rw [q.target, trace_end, inv_one, mul_one]⟩
   have c : Continuous read := by
-    apply continuous_induced_rng.mpr; apply continuous_of_continuous_uncurry
-    exact ((q.continuous.comp continuous_snd).inv).mul (continuous_eval.comp
-      (((trace f).continuous.comp
-        (continuous_subtype_val.comp continuous_fst)).prodMk continuous_snd))
-  let prod : C(Ω, C(unitInterval, G)) := ⟨fun l ↦ q.toContinuousMap * l.toContinuousMap, by
-    have hc : Continuous (fun l : Ω ↦ l.toContinuousMap) := continuous_induced_dom
-    apply continuous_of_continuous_uncurry; exact (q.continuous.comp continuous_snd).mul
-      (continuous_eval.comp ((hc.comp continuous_fst).prodMk continuous_snd))⟩
+    exact continuous_induced_rng.mpr
+      (continuous_const.mul ((trace f).continuous.comp continuous_subtype_val))
+  let prod : C(Ω, C(unitInterval, G)) := ⟨fun l ↦ q.toContinuousMap * l.toContinuousMap,
+    continuous_const.mul continuous_induced_dom⟩
   let a := ContinuousMap.const Ω x
   have start (l : Ω) : prod l 0 = f (a l) := by
     change q 0 * l 0 = f x; rw [q.source, l.source, mul_one]

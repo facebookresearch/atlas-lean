@@ -33,26 +33,15 @@ private def normalized (z : F) : Ω where
     change ((trace f (s.val (π z)) 1)⁻¹ * (trace f z 1)) = 1
     simp only [trace_end, inv_one, mul_one]
 
-private lemma cmul {W : Type*} [TopologicalSpace W] (a b : W → C(unitInterval, G))
-    (ha : Continuous a) (hb : Continuous b) : Continuous (fun w ↦ a w * b w) := by
-  apply continuous_of_continuous_uncurry
-  exact (continuous_eval.comp ((ha.comp continuous_fst).prodMk continuous_snd)).mul
-    (continuous_eval.comp ((hb.comp continuous_fst).prodMk continuous_snd))
-
-private lemma cinv {W : Type*} [TopologicalSpace W] (a : W → C(unitInterval, G))
-    (ha : Continuous a) :
-    Continuous (fun w ↦ (a w)⁻¹) := by
-  apply continuous_of_continuous_uncurry
-  exact (continuous_eval.comp ((ha.comp continuous_fst).prodMk continuous_snd)).inv
-
 private lemma cnormalized : Continuous (normalized f s) := by
   apply continuous_induced_rng.mpr
-  exact cmul _ _ (cinv _ ((trace f).continuous.comp (s.val.continuous.comp (π).hom.continuous)))
-    (trace f).continuous
+  let invMap : C(G, G) := ⟨Inv.inv, continuous_inv⟩
+  exact ((continuous_postcomp invMap).comp ((trace f).continuous.comp
+    (s.val.continuous.comp (π).hom.continuous))).mul (trace f).continuous
 
 private def restoreTrace : C(X × Ω, C(unitInterval, G)) :=
   ⟨fun v ↦ trace f (s.val v.1) * v.2.toContinuousMap,
-  cmul _ _ ((trace f).continuous.comp (s.val.continuous.comp continuous_fst))
+  ((trace f).continuous.comp (s.val.continuous.comp continuous_fst)).mul
     (continuous_induced_dom.comp continuous_snd)⟩
 
 private def restore : C(X × Ω, F) :=
