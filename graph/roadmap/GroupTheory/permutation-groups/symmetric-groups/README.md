@@ -11,6 +11,7 @@ The symmetric group of a set as a group: support, cycles and cycle decomposition
 - [Full cycle type of a permutation of a finite set, fixed points included](permutation-cycle-type.md)
 - [The alternating group of a finite set with at least two elements has index two in the symmetric group](order-of-alternating-group.md)
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](conjugate-permutations-have-same-cycle-type.md)
+- [Permutation centralizers and conjugacy in alternating groups](conjugacy-and-class-splitting/README.md)
 - [Normal subgroups of the symmetric group of degree at least five](normal-subgroups-of-symmetric-group.md)
 - [The center of the symmetric group of degree at least three is trivial](center-of-symmetric-group-is-trivial.md)
 - [Any two 3-cycles are conjugate in the alternating group of a set with at least five elements](three-cycles-are-conjugate-in-the-alternating-group.md)
