@@ -50,6 +50,21 @@ def IsCournotNash (a b c₁ c₂ q₁ q₂ : ℝ) : Prop :=
   0 ≤ q₁ ∧ 0 ≤ q₂ ∧ (∀ q, 0 ≤ q → profit a b c₁ q q₂ ≤ profit a b c₁ q₁ q₂) ∧
     ∀ q, 0 ≤ q → profit a b c₂ q q₁ ≤ profit a b c₂ q₂ q₁
 
+/-- If `b > 0` and the output `q` satisfies the first-order condition
+`a - 2 b q - b r - c = 0` against the rival output `r`, then `q` maximizes the profit
+`profit a b c · r` over all real outputs: indeed
+`profit a b c q r - profit a b c q' r = b (q' - q)²`. -/
+private theorem profit_le_of_foc {a b c q r : ℝ} (hb : 0 < b)
+    (hFOC : a - 2 * b * q - b * r - c = 0) (q' : ℝ) :
+    profit a b c q' r ≤ profit a b c q r := by
+  have hlin : profit a b c q r - profit a b c q' r - b * (q' - q) ^ 2
+      = (q - q') * (a - 2 * b * q - b * r - c) := by
+    unfold profit
+    ring
+  rw [hFOC, mul_zero] at hlin
+  have hnn : 0 ≤ b * (q' - q) ^ 2 := mul_nonneg (le_of_lt hb) (sq_nonneg _)
+  linarith
+
 /-- **Linear Cournot equilibrium.** With `b > 0` and costs such that both candidate outputs are
 nonnegative (`a - 2 c₁ + c₂ ≥ 0` and `a - 2 c₂ + c₁ ≥ 0`), the outputs
 `q₁ = (a - 2 c₁ + c₂) / (3 b)` and `q₂ = (a - 2 c₂ + c₁) / (3 b)` form a Cournot–Nash
@@ -70,34 +85,12 @@ theorem isCournotNash_linear {a b c₁ c₂ : ℝ} (hb : 0 < b) (h₁ : 0 ≤ a 
     rw [hq₁, hq₂]
     field_simp
     ring
-  have hdiff₁ : ∀ q : ℝ, profit a b c₁ q₁ q₂ - profit a b c₁ q q₂ = b * (q - q₁) ^ 2 := by
-    intro q
-    have hlin : profit a b c₁ q₁ q₂ - profit a b c₁ q q₂ - b * (q - q₁) ^ 2
-        = (q₁ - q) * (a - 2 * b * q₁ - b * q₂ - c₁) := by
-      unfold profit
-      ring
-    rw [hFOC₁, mul_zero] at hlin
-    linarith
-  have hdiff₂ : ∀ q : ℝ, profit a b c₂ q₂ q₁ - profit a b c₂ q q₁ = b * (q - q₂) ^ 2 := by
-    intro q
-    have hlin : profit a b c₂ q₂ q₁ - profit a b c₂ q q₁ - b * (q - q₂) ^ 2
-        = (q₂ - q) * (a - 2 * b * q₂ - b * q₁ - c₂) := by
-      unfold profit
-      ring
-    rw [hFOC₂, mul_zero] at hlin
-    linarith
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hq₁]
     exact div_nonneg h₁ (le_of_lt h3b)
   · rw [hq₂]
     exact div_nonneg h₂ (le_of_lt h3b)
-  · intro q _
-    have hnn : 0 ≤ b * (q - q₁) ^ 2 := mul_nonneg (le_of_lt hb) (sq_nonneg _)
-    have h := hdiff₁ q
-    linarith
-  · intro q _
-    have hnn : 0 ≤ b * (q - q₂) ^ 2 := mul_nonneg (le_of_lt hb) (sq_nonneg _)
-    have h := hdiff₂ q
-    linarith
+  · exact fun q _ => profit_le_of_foc hb hFOC₁ q
+  · exact fun q _ => profit_le_of_foc hb hFOC₂ q
 
 end MathlibExt.Economics.Cournot
