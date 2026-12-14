@@ -10,7 +10,7 @@ $$
 
 the represented space $(\mathcal A(X), \psi_-)$ is written $\mathcal A_-(X)$. Its computable points are the *co-c.e. closed* sets.
 
-**Definition.** Let $X$ be a computable metric space, with represented spaces as in [represented spaces and realizers](represented-spaces-and-realizers.md).
+**Definition.** Let $X$ be a [computable metric space](computable-metric-space.md). Use the [Cauchy representation](cauchy-representation.md) on $X$.
 
 1. The *choice problem* of $X$ is $\mathrm C_X :\subseteq \mathcal A_-(X) \rightrightarrows X$, $A \mapsto A$, with $\operatorname{dom}(\mathrm C_X) = \{ A : A \neq \emptyset \}$: given a name of a non-empty closed set, find a point of it.
 2. *Connected choice* $\mathrm{CC}_X$ is $\mathrm C_X$ restricted to non-empty connected closed sets.
@@ -20,7 +20,10 @@ The non-empty connected closed subsets of $[0,1]$ are exactly the intervals $[a,
 
 ## Depends on
 
-- [Represented spaces, problems and realizers](represented-spaces-and-realizers.md)
+- [Computable metric space](computable-metric-space.md)
+- [Represented space](represented-space.md)
+- [Cauchy representation](cauchy-representation.md)
+- [Solving a multivalued problem](solving-a-multivalued-problem.md)
 
 ## Proof depends on
 
