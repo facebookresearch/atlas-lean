@@ -1,10 +1,10 @@
 # Comparison between a bracket power and its Frobenius root
 
-Suppose $R$ is a regular $F$-finite commutative ring of prime characteristic $p$, and $q=p^e$, $q'=p^{e'}$ with $e,e'\geq1$. For each ideal $J$ of $R$, including the zero ideal and $R$ itself, if $q'\geq q$ then $q'/q$ is an integer power of $p$ and
+Suppose $R$ is a regular $F$-finite commutative ring of prime characteristic $p$, and $q=p^e$, $q'=p^{e'}$ with $e,e'\geq1$. Write $J^{[r]}$ for the [bracket power](bracket-power.md) and $J^{[1/r]}$ for the [Frobenius root](least-root.md) of an ideal $J$ at a power $r$ of $p$. For each ideal $J$ of $R$, if $q'\geq q$, so that $q'/q=p^{e'-e}$, then
 
-$$ (J^{[q']})^{[1/q]} = J^{[q'/q]} \subseteq (J^{[1/q]})^{[q']}, $$
+$$ (J^{[q']})^{[1/q]} = J^{[q'/q]} \subseteq (J^{[1/q]})^{[q']}; $$
 
-where $J^{[q'/q]}$ is the bracket power; and if $q\geq q'$ then
+and if $q\geq q'$ then
 
 $$ (J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}. $$
 
