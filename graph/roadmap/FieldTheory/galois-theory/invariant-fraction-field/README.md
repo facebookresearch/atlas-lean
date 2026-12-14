@@ -1,4 +1,4 @@
-# Invariant Fraction Field
+# Invariant fraction fields and semilinear automorphisms
 
 - [Semilinear automorphisms](semilinear-aut.md)
 - [Automorphism underlying a semilinear automorphism](to-ring-aut.md)
