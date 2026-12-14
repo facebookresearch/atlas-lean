@@ -153,12 +153,15 @@ public def avlJoin (l : Tree α Nat) (a : α) (r : Tree α Nat) : Tree α Nat :=
   else if ht r > ht l + 1 then avlJoinL l a r
   else node l a r
 
+omit [LinearOrder α] in
 public theorem set_node (l r : Tree α Nat) (a : α) :
     set_tree (node l a r) = set_tree l ∪ {a} ∪ set_tree r := rfl
 
+omit [LinearOrder α] in
 public theorem ht_node (l r : Tree α Nat) (a : α) :
     ht (node l a r) = max (ht l) (ht r) + 1 := rfl
 
+omit [LinearOrder α] in
 public theorem height_node (l r : Tree α Nat) (a : α) :
     height (node l a r) = max (height l) (height r) + 1 := rfl
 

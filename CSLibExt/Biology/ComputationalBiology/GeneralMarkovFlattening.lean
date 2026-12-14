@@ -117,7 +117,7 @@ private theorem mem_sideNear {V : Type} [Fintype V] (G : SimpleGraph V) (p v w :
     w ∈ sideNear G p v ↔ G.dist w p < G.dist w v := by
   simp [sideNear]
 
-private theorem disjoint_sideNear {V : Type} [Fintype V] [DecidableEq V]
+private theorem disjoint_sideNear {V : Type} [Fintype V]
     (G : SimpleGraph V) (p v : V) :
     Disjoint (sideNear G p v) (sideNear G v p) := by
   rw [Finset.disjoint_left]
@@ -133,7 +133,7 @@ private theorem cover_sideNear {V : Type} [Fintype V] [DecidableEq V]
   rw [mem_sideNear, mem_sideNear]
   rcases hG.dist_eq_dist_add_one_of_adj w hpv with h | h <;> omega
 
-private theorem self_mem_sideNear {V : Type} [Fintype V] [DecidableEq V]
+private theorem self_mem_sideNear {V : Type} [Fintype V]
     (G : SimpleGraph V) {p v : V} (hpv : G.Adj p v) : p ∈ sideNear G p v := by
   rw [mem_sideNear, SimpleGraph.dist_self]
   rw [SimpleGraph.dist_eq_one_iff_adj.mpr hpv]
@@ -289,7 +289,7 @@ the crossing edge, exhibits the flattening as a matrix product with middle dimen
 private theorem flatten_eq_mul_of_partition
     {V K R X : Type} [Fintype V] [Fintype K] [DecidableEq K]
     [CommSemiring R] [DecidableEq X]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (ℓ : X → V)
+    (G : SimpleGraph V) (ℓ : X → V)
     (r : V) (π : K → R) (M : V → V → Matrix K K R)
     (S₁ S₂ : Finset V) (hdisj : Disjoint S₁ S₂) (hcover : ∀ v : V, v ∈ S₁ ∨ v ∈ S₂)
     (hr : r ∈ S₁) (q₁ q₂ : V) (hq₁ : q₁ ∈ S₁) (hq₂ : q₂ ∈ S₂)
@@ -1308,7 +1308,7 @@ private theorem flatten_eq_of_phi03 {K : Type} [Fintype K] [DecidableEq K]
   · have hP : ¬(w 0 = w 1 ∧ w 2 = w 3) := fun h => hφ (hiff.mp h)
     rw [ite_eq_right hP, ite_eq_right hφ]
 
-private theorem card_lt_card_row {K : Type} [Fintype K] [DecidableEq K]
+private theorem card_lt_card_row {K : Type} [Fintype K]
     (hK : 2 ≤ Fintype.card K) (A : Finset (Fin 4)) (hAcard : A.card = 2) :
     Fintype.card K < Fintype.card ({x // x ∈ A} → K) := by
   have hsub : Fintype.card {x // x ∈ A} = 2 := by

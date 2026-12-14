@@ -355,9 +355,9 @@ private theorem fin_two_eq_one_of_ne_zero {x : Fin 2} (h : x ≠ 0) : x = 1 :=
   Fin.forall_fin_two (p := fun i => i ≠ 0 → i = 1).mpr
     ⟨fun h0 => absurd rfl h0, fun _ => rfl⟩ x h
 
-/-- `toffoliIndex` commutes with flipping a bit distinct from both controls and the target. -/
+/-- `toffoliIndex` commutes with flipping a bit distinct from both controls. -/
 private theorem toffoliIndex_flipBit_comm {N a b c q : ℕ} (hqa : q ≠ a) (hqb : q ≠ b)
-    (hqc : q ≠ c) (s : Fin (2 ^ N)) :
+    (s : Fin (2 ^ N)) :
     toffoliIndex N a b c (flipBit N q s) = flipBit N q (toffoliIndex N a b c s) := by
   unfold toffoliIndex
   have ha : qBit a (flipBit N q s).val = qBit a s.val :=
@@ -608,7 +608,7 @@ private theorem mcnotLadderIndex_of_clean {N a c t : ℕ} {cs ws : List ℕ}
         have hRHS : mcnotIndex N (a :: c :: c' :: cs) t s = flipBit N t s := by
           unfold mcnotIndex
           rw [ite_eq_left hfull]
-        rw [hflip, hRHS, toffoliIndex_flipBit_comm hta htc htw,
+        rw [hflip, hRHS, toffoliIndex_flipBit_comm hta htc,
           toffoliIndex_toffoliIndex haw hcw s]
       · have hmid : ¬ ∀ q ∈ w :: c' :: cs,
             qBit q (toffoliIndex N a c w s).val = 1 :=
