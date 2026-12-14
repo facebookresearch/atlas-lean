@@ -32,8 +32,7 @@ The same section's reading of the generator $y$ ends: "and therefore $(2^s(2m + 
 $(2^s(2m+1), 2^{s+1}n)$", from the premise that $y$ carries
 $(0^s 1 0 u_{s+2} \dots, 0^{s+1} v_{s+2} \dots)$ to $(0^s 1 1 u_{s+2} \dots, 0^{s+1} v_{s+2} \dots)$.
 
-Neither description agrees with the edge list above; the pull request description says where each differs and why
-the list follows the generators. Section 5.2 also says the graph "is a variant of a graph considered by
+Section 5.2 also says the graph "is a variant of a graph considered by
 Barbieri-Sablik [3] in their investigation of domino problems on self-similar structures", and Section 6.2
 has $x$ and $y$ generating "dihedral groups of order $2^{s+2}$ on the row at height $2^s(2n + 1)$".
 
