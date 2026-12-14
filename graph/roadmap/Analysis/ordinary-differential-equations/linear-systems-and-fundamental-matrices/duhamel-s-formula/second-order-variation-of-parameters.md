@@ -1,6 +1,6 @@
 # Variation of parameters for a second-order linear equation
 
-Let $p,q,g$ be real functions on an interval, and consider the equation
+Let $I\subseteq\mathbb R$ be an open interval and $p,q,g:I\to\mathbb R$, and consider the equation
 
 $$
 y''+p(t)y'+q(t)y=g(t).
@@ -8,7 +8,7 @@ $$
 
 When the leading coefficient is $a(t)$ instead of one, this form is obtained on intervals where $a$ does not vanish by dividing both sides by $a(t)$.
 
-Suppose $h_1,h_2$ are linearly independent solutions of the homogeneous equation and their constant linear combinations exhaust its solutions on the interval. To construct a particular solution, seek functions $u,v$ whose derivatives satisfy the two pointwise conditions
+Suppose $h_1,h_2:I\to\mathbb R$ are linearly independent twice differentiable solutions of the homogeneous equation and their constant linear combinations exhaust its solutions on the interval. To construct a particular solution, seek functions $u,v$ whose derivatives satisfy the two pointwise conditions
 
 $$
 \begin{aligned}
@@ -17,7 +17,7 @@ h_1' u'+h_2' v' &= g.
 \end{aligned}
 $$
 
-Whenever these equations can be solved for the two derivatives throughout the interval and the resulting functions have antiderivatives $u,v$ there, $y=u h_1+v h_2$ is a particular solution on that interval.
+If differentiable functions $u,v:I\to\mathbb R$ satisfy both conditions at every $t\in I$, then $y=uh_1+vh_2$ is a particular solution on $I$.
 
 ## Depends on
 
