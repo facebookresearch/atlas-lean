@@ -84,19 +84,24 @@ namespace Domains.Biology.Ecology.LevinsTimeVarying
 open Filter Topology MeasureTheory intervalIntegral Real Set Asymptotics
 open MathlibExt.Biology.Ecology.LevinsMetapopulation (balance)
 
--- The lower Bohl exponent of `D` on `[0, ∞)`: the lower limit of the averages
--- `(∫ r in s..t, D r) / (t - s)` over the pairs `0 ≤ s < t` as `t - s → ∞` (the lower average (3.8)
--- of Robledo and Bustamante, arXiv:2504.20396v1, Section 3.1). Lean's lower limit on `ℝ` is the
--- true one when that is finite, and `0` when it is infinite; the theorems use it for bounded `D`.
-@[nolint docBlame]
+/-- **Lower Bohl exponent.** For $D : \mathbb R \to \mathbb R$, the lower limit $\beta^-(D)$ of the
+averages $\frac{1}{t - s} \int_s^t D(r)\,dr$ over the pairs $0 \le s < t$ as $t - s \to \infty$.
+Lean's lower limit on $\mathbb R$ is the true one when that is finite, and $0$ when it is infinite.
+
+Source: introduced here, for the lower average (3.8) of G. Robledo and R. Bustamante,
+"Generalizing the Levins metapopulation model to time varying colonization and extinction rates",
+arXiv:2504.20396v1 (2025), Section 3.1. -/
 noncomputable def lowerBohl (D : ℝ → ℝ) : ℝ :=
   liminf (fun q : ℝ × ℝ => (∫ r in q.1..q.2, D r) / (q.2 - q.1))
     (comap (fun q : ℝ × ℝ => q.2 - q.1) atTop ⊓ 𝓟 {q | 0 ≤ q.1})
 
--- The upper Bohl exponent of `D` on `[0, ∞)`: the upper limit of the same averages (the upper
--- average (3.9) of the source). Lean's upper limit on `ℝ` is the true one when that is finite, and
--- `0` when it is infinite.
-@[nolint docBlame]
+/-- **Upper Bohl exponent.** For $D : \mathbb R \to \mathbb R$, the upper limit $\beta^+(D)$ of the
+averages $\frac{1}{t - s} \int_s^t D(r)\,dr$ over the pairs $0 \le s < t$ as $t - s \to \infty$.
+Lean's upper limit on $\mathbb R$ is the true one when that is finite, and $0$ when it is infinite.
+
+Source: introduced here, for the upper average (3.9) of G. Robledo and R. Bustamante,
+"Generalizing the Levins metapopulation model to time varying colonization and extinction rates",
+arXiv:2504.20396v1 (2025), Section 3.1. -/
 noncomputable def upperBohl (D : ℝ → ℝ) : ℝ :=
   limsup (fun q : ℝ × ℝ => (∫ r in q.1..q.2, D r) / (q.2 - q.1))
     (comap (fun q : ℝ × ℝ => q.2 - q.1) atTop ⊓ 𝓟 {q | 0 ≤ q.1})
