@@ -211,7 +211,8 @@ example : simexQuadraticExtrapolant ![0, 1, 2] ![1 / 2, 1 / 3, 1 / 4] (-1) = 3 /
   have e0 : (Finset.univ.erase (0 : Fin 3)) = {1, 2} := by decide
   have e1 : (Finset.univ.erase (1 : Fin 3)) = {0, 2} := by decide
   have e2 : (Finset.univ.erase (2 : Fin 3)) = {0, 1} := by decide
-  simp [simexQuadraticExtrapolant, Fin.sum_univ_three, e0, e1, e2, Finset.prod_insert]
+  simp [simexQuadraticExtrapolant, Lagrange.interpolate_apply, Lagrange.basis,
+    Lagrange.basisDivisor, Fin.sum_univ_three, e0, e1, e2, Finset.prod_insert]
   norm_num
 
 /-- The SIMEX estimate is the extrapolant read at `λ = -1`. -/
