@@ -52,7 +52,7 @@ theorem path_target (γ : C(I, Y)) (ne : γ 0 ≠ γ 1) :
   change dist (γ (f K x)) (γ 0) ≤ _ at step; rw [hx] at step
   exact not_lt_of_ge step small
 
-/-- **The unit interval detects agreement for metric targets in any universe.**
+/-- **The unit interval tests agreement of the two topologies for all metric targets.**
 For a fixed source, the sup topology is the induced compact-open topology for every metric
 target if and only if it is so for the unit interval. A compact set witnessing the interval
 criterion works for all metric targets, including spaces with no nonconstant paths.

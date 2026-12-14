@@ -22,8 +22,7 @@ namespace ContinuousMap.CompactNorming
 
 variable {X : Type*} [TopologicalSpace X]
 
-lemma interval_bound (y z : I) : dist y z ≤ 1 := by
-  change |(y:ℝ)-(z:ℝ)| ≤ 1; rw [abs_le]; constructor <;> linarith [y.2.1,y.2.2,z.2.1,z.2.2]
+lemma interval_bound (y z : I) : dist y z ≤ 1 := Real.dist_le_of_mem_Icc_01 y.property z.property
 
 @[expose]
 def pack (X : Type*) [TopologicalSpace X] : C(X, I) ≃ (X →ᵇ I) where
@@ -50,7 +49,7 @@ lemma test_at_zero (h : ContinuousAt (pack X) (const X 0)) :
   rw [packed_zero_dist fx] at d; exact lt_irrefl _ d
 
 /-- **Compact-open control of the sup metric is detected by one compact Stone–Čech image.**
-For any space, the native bounded-map distance on its continuous interval-valued maps gives
+For any space, the sup distance on its continuous interval-valued maps gives
 the compact-open topology exactly when some compact subset maps onto its Stone–Čech
 compactification. Continuity from compact-open to sup at the single constant zero map
 already suffices.

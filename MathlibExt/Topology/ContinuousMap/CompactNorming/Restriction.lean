@@ -37,7 +37,8 @@ O. Ivanov, N. Netsvetaev and V. Kharlamov,
 theorem restrict_isometry {K : Set X} (h : Covers K) :
     Isometry (fun f : X →ᵇ Y => f.domRestrict K) := by
   apply Isometry.of_dist_eq; intro f g; apply le_antisymm
-  · exact (BoundedContinuousFunction.dist_le dist_nonneg).mpr fun x => dist_coe_le_dist x.val
+  · exact ((lipschitz_compContinuous ((ContinuousMap.id X).restrict K)).dist_le_mul f g).trans_eq
+      (one_mul _)
   · apply (BoundedContinuousFunction.dist_le dist_nonneg).mpr; intro x
     obtain ⟨y,hy,e⟩ := h x
     rw [← fiber_value f.continuous e,← fiber_value g.continuous e]

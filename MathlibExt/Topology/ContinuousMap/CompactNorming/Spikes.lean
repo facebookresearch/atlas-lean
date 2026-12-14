@@ -42,8 +42,8 @@ lemma spike_limit : Tendsto spike atTop (𝓝 (const ℕ 0)) := by
 /-- **Moving unit spikes distinguish compact-open convergence from uniform convergence.**
 On the discrete natural numbers let the $n$th interval-valued map be one at $n$ and zero
 elsewhere. These maps converge to zero compact-open, yet each has sup distance one from zero
-and any two distinct spikes have sup distance one. Consequently the compact-open and sup
-topologies on these bounded maps differ.
+and any two distinct spikes have sup distance one. The compact-open and sup topologies on
+these bounded maps differ.
 
 Source: Finding a pair of spaces where the two topologies differ is posed as an exercise in
 O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
@@ -57,18 +57,13 @@ theorem spike_example : Tendsto spike atTop (𝓝 (const ℕ 0)) ∧
     fun h => not_compactSpace_iff.mpr inferInstance ((regular_iff ℕ).mp h)⟩
 
 lemma sup_not_compact : ¬ CompactSpace (ℕ →ᵇ I) := by
-  intro h; obtain ⟨v,φ,hφ,hlim⟩ := CompactSpace.tendsto_subseq (fun n => pack ℕ (spike n))
-  obtain ⟨N,hN⟩ := Metric.tendsto_atTop.mp hlim (1/3) (by norm_num)
-  have p := dist_triangle_right (pack ℕ (spike (φ N))) (pack ℕ (spike (φ (N+1)))) v
-  rw [pair_spikes (hφ (Nat.lt_succ_self N)).ne] at p
-  have a : dist (pack ℕ (spike (φ N))) v < 1/3 := hN N le_rfl
-  have b : dist (pack ℕ (spike (φ (N+1)))) v < 1/3 := hN (N+1) (by omega)
-  linarith
+  intro h
+  exact spike_example.2.2.2 (forget_cont.isClosedEmbedding (pack ℕ).symm.injective).isEmbedding
 
 /-- **The compact-open interval cube is not homeomorphic to the sup-metric cube.**
 Every function from the discrete naturals to the unit interval is bounded and continuous.
 The compact-open space of these maps is compact, whereas the sup-metric space on the same
-functions is not compact. There is therefore no homeomorphism between the two spaces.
+functions is not compact. There is no homeomorphism between the two spaces.
 
 Source: Finding a pair of spaces where the two topologies differ is posed as an exercise in
 O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
