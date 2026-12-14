@@ -21,4 +21,4 @@ where $x_\sigma$ represents the right coset $\sigma$. When $k$ is algebraically 
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, version of January 10, 2011, <https://math.mit.edu/~etingof/replect.pdf>, Theorem 4.32 (the Mackey formula) and its proof, pp. 55–56.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, version of January 10, 2011, <https://math.mit.edu/~etingof/replect.pdf>, Theorem 4.32 (the Mackey formula) and its proof, pp. 55–56. (not read; unverified)

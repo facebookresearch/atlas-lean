@@ -101,8 +101,8 @@ private theorem one_lt_norm {f : C(Icc (0 : ℝ) 1, ℝ)} (hf : L f = 1) : 1 < �
         ⟨1 / 2, ⟨by norm_num, le_rfl⟩, by linarith⟩
     linarith
 
-/-- For $0<\varepsilon$, the ramp equals $1$ on $x\le 1/2-\varepsilon$ and $-1$ on
-$x\ge 1/2+\varepsilon$, with linear interpolation in between. -/
+/-- For $0<\varepsilon$, the ramp at a real point $x$ equals $1$ if $x\le 1/2-\varepsilon$ and
+$-1$ if $x\ge 1/2+\varepsilon$. It interpolates linearly between these two values. -/
 private noncomputable def ramp (ε : ℝ) (x : ℝ) : ℝ := max (-1) (min 1 ((1 / 2 - x) / ε))
 
 private theorem continuous_ramp (ε : ℝ) : Continuous (ramp ε) := by
@@ -182,10 +182,8 @@ of real continuous functions $f$ on $[0,1]$ with $\int_0^{1/2}f-\int_{1/2}^1f=1$
 space $C([0,1])$ with the supremum norm, $A$ is closed and convex, but there is no $f\in A$ with
 $\|f\|=\inf_{g\in A}\|g\|$.
 
-Source: posed as an exercise in Richard F. Bass, *Real Analysis for Graduate Students*, version
-5.0, Exercise 18.14, p. 195, https://bass.math.uconn.edu/; the hint on p. 451 uses rescaled
-piecewise linear functions through $1/2$ for the infimum and a sign argument against
-attainment. The Lean proof, with its positivity argument at $1/2$, is derived here. -/
+Source: proved here. See also Richard F. Bass, *Real Analysis for Graduate Students*,
+version 5.0, Exercise 18.14, p. 195, hint p. 451. -/
 theorem isClosed_convex_not_exists_norm_eq_iInf :
     let A : Set C(Icc (0 : ℝ) 1, ℝ) := {f | (∫ x in (0 : ℝ)..1 / 2, f (projIcc 0 1 zero_le_one x)) -
       ∫ x in (1 / 2 : ℝ)..1, f (projIcc 0 1 zero_le_one x) = 1}
