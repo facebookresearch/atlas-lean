@@ -16,10 +16,18 @@ In particular the two-point matrix is realized by a bounded operator at $p_c$. T
 - [Critical threshold](independent-bond-percolation-with-edge-labels/pc.md).
 - [Two-point connection probability](independent-bond-percolation-with-edge-labels/two-point.md).
 - [Operator norm of the two-point kernel](independent-bond-percolation-with-edge-labels/operator-norm.md).
+- [Bond graph](independent-bond-percolation-with-edge-labels/bond-graph.md).
+- [Locally finite](independent-bond-percolation-with-edge-labels/locally-finite.md).
+- [Quasi-transitive](independent-bond-percolation-with-edge-labels/quasi-transitive.md).
+- [Vertex expansion](independent-bond-percolation-with-edge-labels/vertex-expansion.md).
 
 ## Proof
 
 The checked proof first obtains the critical boundedness of the labelled graph by passing to its subdivision and transferring the bound back. In the subdivision the proof separates the unimodular case from the case in which a strict threshold gap gives boundedness at criticality. The release proves the required subdivision gap rather than assuming it. The first two clauses of its `MainConclusion` give the equality with the supremum and finiteness, respectively. Finiteness excludes the empty set of realizing operators by the norm convention.
+
+## Expansion
+
+- Add pages, each with its source, for the inputs of the proof above that no page states: critical boundedness for unimodular graphs; the nonunimodular case, which rests on a strict threshold gap for the subdivision, obtained from the subdivision's critical boundedness (the combinatorially unimodular case, otherwise the critical quarter-moment bound) and the openness step; the transfer of critical boundedness between the subdivision and the labelled graph; and the identity $\sup_{p<p_c}N(p)=N(p_c)$, that is, left-continuity of $N$ at $p_c$.
 
 ## Sources
 
