@@ -19,4 +19,5 @@ whole module as $N$ gives the formula above.
 
 ## Sources
 
-- Yankı Lekili, [*Local rings: Nakayama’s lemma*](https://lekili.duckdns.org/teaching/calg/lec19.pdf), Lecture 19, PDF of November 17, 2026, Proposition 6.17 and the definition of the generator number preceding it, p. 84.
+- Yankı Lekili, [*Local rings: Nakayama’s lemma*](https://lekili.duckdns.org/teaching/calg/lec19.pdf), Lecture 19, Proposition 6.17 and the definition of the generator number preceding it, p. 84.
+- Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 2013 edition, Exercise 10.16, p. 62, asks for the criterion relating minimal generating sets to bases modulo the maximal ideal; the solution on p. 193 proves it.
