@@ -110,8 +110,8 @@ variable {K : Type*}
 a target space `W` with decidable equality, both over `ZMod q`, a type `K` of prover coins and a
 map `s : K → V`, the prover uses the nonce `s b` for coins `b : K`: for statement `y`, witness
 `x` and challenge `c`, the commitment is `ψ y (s b)` and the response is `s b + c • x`. The
-relation and the verifier are those of `linearSigma ψ target`, which is the case `K = V`,
-`s = id`. With `K = Fin N → Bool`, the nonces come from `N` fair coins. -/
+relation and the verifier are those of `linearSigma ψ target`, whose prover uses its coins in
+`V` as the nonce. With `K = Fin N → Bool`, the nonces come from `N` fair coins. -/
 def linearSigmaSampled (s : K → V) : SigmaProtocol Y V K W (ZMod q) V where
   Rel := (linearSigma ψ target).Rel
   commit y x b := (linearSigma ψ target).commit y x (s b)
@@ -285,17 +285,19 @@ this simulator is an accepting conversation.
 Moreover, let $s:\{0,1\}^N\to V$ send $N$ fair coins to nonces within statistical distance
 $\varepsilon$ of uniform on $V$, let `linearSigmaSampled ψ target s` be the protocol with the
 nonce $s(b)$ for coins $b$, and let `linearSigmaSim ψ target s` answer with $s(b)$ for uniform
-coins $b$. Then for every statement–witness pair and every challenge, the honest
+coins $b$. Then for every statement, every witness of it and every challenge, the honest
 commitment–response pair is within statistical distance $2\varepsilon$ of the simulated one, and
 the protocol is statistically honest-verifier zero knowledge with error $2\varepsilon$ for the
 simulator that draws a uniform challenge and runs `linearSigmaSim ψ target s` on it. For
 $\varepsilon=2^{-n}$ the error is $2\cdot 2^{-n}$.
 
-Boneh and Shoup state the first paragraph for group equations and leave its proof as an
-exercise; the statement for nonces from fair coins is derived here.
+Boneh and Shoup state the first paragraph for systems of group equations and leave its proof as
+an exercise, after giving the extractor and the simulator for Schnorr's protocol; the statement
+for nonces from fair coins is derived here.
 
-Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (§19.5.3,
-Figure 19.8 and Theorem 19.11, p. 779)][boneh2023graduate]. -/
+Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (§19.4,
+Examples 19.2 and 19.3, pp. 773–774; §19.5.3, Figure 19.8 and Theorem 19.11,
+p. 779)][boneh2023graduate]. -/
 theorem linearSigma_complete_specialSound_specialHVZK :
     (linearSigma ψ target).Complete ∧
       (linearSigma ψ target).SpecialSound (fun _ _ c z c' z' => (c - c')⁻¹ • (z - z')) ∧
