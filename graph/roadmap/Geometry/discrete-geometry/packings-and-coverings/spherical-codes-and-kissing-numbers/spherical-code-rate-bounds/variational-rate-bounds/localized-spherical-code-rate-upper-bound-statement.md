@@ -11,7 +11,9 @@ The bound these results are compared with is Kabatianskii and Levenshtein's of 1
 
 ## Proof depends on
 
-- [Eventual spherical code bound from a feasible interlacing, as a statement](eventual-code-bound-from-a-feasible-interlacing.md)
+- [Spherical code rate bounded by the interlacing hierarchy, as a statement](spherical-code-rate-bounded-by-the-hierarchy.md)
+- [Localization of the hierarchy bound on the spherical code rate, as a statement](localization-of-the-hierarchy-bound.md)
+- Taking the infimum over levels of the localized bounds gives $R(s)\le L_*^{\rm loc}(s)$.
 
 ## Sources
 

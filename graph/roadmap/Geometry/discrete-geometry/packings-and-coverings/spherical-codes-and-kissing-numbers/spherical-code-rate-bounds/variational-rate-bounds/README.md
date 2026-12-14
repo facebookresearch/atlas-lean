@@ -10,5 +10,7 @@ Bounds on the rate of a spherical code can be expressed through optimisation ove
 - [Spherical code rate bounded by the closed hierarchy, as a statement](closed-hierarchy-upper-bound.md)
 - [Strict decrease of spherical code hierarchy levels, as a statement](strict-decrease-of-spherical-code-hierarchy-levels.md)
 - [Sidelnikov localization of spherical code bounds](sidelnikov-localized-rates.md)
-- [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound.md)
+- [Spherical code rate bounded by the localized hierarchy, as a statement](localized-spherical-code-rate-upper-bound-statement.md)
+- [Spherical code rate bounded by the interlacing hierarchy, as a statement](spherical-code-rate-bounded-by-the-hierarchy.md)
+- [Localization of the hierarchy bound on the spherical code rate, as a statement](localization-of-the-hierarchy-bound.md)
 - [Strict comparisons of localized spherical code rates, as a statement](localized-rate-comparisons.md)
