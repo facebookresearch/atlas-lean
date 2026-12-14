@@ -13,11 +13,9 @@ The finite models of a universal sentence in a finite relational signature form 
 
 ## Proof depends on
 
+- [Universality of context-free grammars reduces to joint embedding for universal Horn sentences](cfg-universality-reduces-to-joint-embedding.md)
 - [Whether a context-free grammar generates every word is undecidable](../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-univ.md)
-
-## Expansion
-
-The proof reduces the universality problem for context-free grammars $G = (N, \Sigma, P, S)$, assuming without loss of generality $(A \to A) \in P$ for every nonterminal. The signature has unary symbols $I$, $T$ and a binary symbol $R_a$ for each $a \in N \cup \Sigma$. The sentence $\Phi_1$ contains, for every production $A \to a_1 \cdots a_n$, the Horn clause $\bigwedge_{i \in [n]} R_{a_i}(x_i, x_{i+1}) \Rightarrow R_A(x_1, x_{n+1})$, so that finite models derive along paths the nonterminals generating the word read on the path; $[\![\Phi_1]\!]_{<\omega}$ is closed under disjoint unions. A second sentence $\Phi_2$, depending only on $\Sigma$, contains Horn clauses that witness failures of the JEP unless they are prevented. Then $[\![\Phi_1 \wedge \Phi_2]\!]_{<\omega}$ has the JEP iff $L(G) = \Sigma^+$.
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
