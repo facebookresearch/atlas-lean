@@ -1,23 +1,30 @@
-# Decision procedure for the Risch differential equation
+# Risch differential equation in an elementary differential tower
 
-Let $F$ be a level of a computable purely transcendental elementary differential tower over a computable constant field of characteristic $0$. Given $w,v\in F$, it is decidable whether the first-order linear differential equation
+Let $(F,\delta)$ be a differential field. Given $w,v\in F$, the **Risch differential-equation problem** asks whether the first-order linear differential equation
 
 $$
 \delta y+w y=v
 $$
 
-has a solution $y\in F$. The Risch differential-equation algorithm computes bounds for the normal and special parts of the denominator of $y$, bounds its degree in the top tower generator, and reduces the remaining unknown coefficients to finitely many parametric equations over the preceding level. When a solution exists, the recursion constructs it.
+has a solution $y\in F$.
+
+## Expansion
+
+The solver for this problem in a purely transcendental elementary tower should be expanded into:
+
+1. one-step denominator and degree bounds for primitive and hyperexponential monomial extensions, with every required lower-field integration hypothesis stated explicitly;
+2. the parametric Risch differential equation and parametric logarithmic-derivative problem used by the cancellation cases; and
+3. the mutual induction that solves those parameter problems together with integration and limited integration down the tower.
 
 ## Depends on
 
 - [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
-- [Normal and special denominators in monomial Hermite reduction](monomial-normal-special-hermite-reduction.md)
 
 ## Proof depends on
 
-- [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
 - [Normal and special denominators in monomial Hermite reduction](monomial-normal-special-hermite-reduction.md)
 
 ## Sources
 
-- M. Bronstein, *Symbolic Integration I: Transcendental Functions*, 2nd ed., Springer (2005), Chapter 6 (§§6.1–6.6), <https://doi.org/10.1007/b138171>.
+- R. H. Risch, "The solution of the problem of integration in finite terms," *Bull. Amer. Math. Soc.* 76 (1970), 605–608 (p. 606), <https://doi.org/10.1090/S0002-9904-1970-12454-5>.
+- M. Bronstein, *Symbolic Integration I: Transcendental Functions*, 2nd ed., Springer (2005), Chapter 6 (§§6.1–6.6) and Chapter 7 (§§7.1–7.3), <https://doi.org/10.1007/b138171>.

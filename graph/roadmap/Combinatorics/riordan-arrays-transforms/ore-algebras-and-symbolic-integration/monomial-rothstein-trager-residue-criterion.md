@@ -6,24 +6,23 @@ $$
 R(z)=\operatorname{Res}_{\theta}(Q,A-z\,\delta Q)\in F[z].
 $$
 
-The normal fraction $A/Q$ is a finite sum of logarithmic derivatives
+Every root of $R$ is constant if and only if there are constants $c_i\in\overline C$ and nonzero polynomials $v_i\in(\overline C F)[\theta]$ such that
 
 $$
-\frac{A}{Q}=\sum_i c_i\frac{\delta v_i}{v_i},
-\qquad c_i\in\overline C,\quad v_i\in(\overline C F)[\theta]^\times,
+\frac{A}{Q}-\sum_i c_i\frac{\delta v_i}{v_i}\in(\overline C F)[\theta].
 $$
-
-if and only if every root of $R$ is constant. When this holds, the constant roots $c_i$ and the polynomial greatest common divisors $\gcd(Q,A-c_i\delta Q)$ recover the logarithmic factors $v_i$; subtracting their logarithmic derivatives removes the normal denominator and leaves only the special-denominator part for the recursive integration step.
 
 ## Depends on
 
 - [Normal and special denominators in monomial Hermite reduction](monomial-normal-special-hermite-reduction.md)
-- [Rothstein–Trager and Lazard–Rioboo–Trager logarithmic integration theorem](rothstein-trager-logarithmic-integration.md)
 
 ## Proof depends on
 
-- [Normal and special denominators in monomial Hermite reduction](monomial-normal-special-hermite-reduction.md)
 - [Rothstein–Trager and Lazard–Rioboo–Trager logarithmic integration theorem](rothstein-trager-logarithmic-integration.md)
+
+## Proof
+
+Squarefree factorization of $R$ and coefficientwise differentiation isolate its constant-root factors. For each constant root $c_i$, the polynomial greatest common divisor $\gcd(Q,A-c_i\delta Q)$ recovers $v_i$; subtracting the resulting logarithmic derivatives leaves a polynomial in $\theta$.
 
 ## Sources
 

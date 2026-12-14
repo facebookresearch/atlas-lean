@@ -10,7 +10,7 @@ $$
 
 are coprime, $p_{\mathrm{sp}}$ is special, and $p_{\mathrm{norm}}$ is normal. Combining this decomposition with squarefree factorization writes every nonzero $q\in F[\theta]$ as $q=q_{\mathrm{sp}}q_{\mathrm{norm}}$, where $q_{\mathrm{sp}}$ is special and every squarefree factor of $q_{\mathrm{norm}}$ is normal.
 
-For every $f\in F(\theta)$, generalized Hermite reduction effectively computes $g,h_{\mathrm{norm}},h_{\mathrm{sp}}\in F(\theta)$ such that
+For every $f\in F(\theta)$, generalized Hermite reduction yields $g,h_{\mathrm{norm}},h_{\mathrm{sp}}\in F(\theta)$ such that
 
 $$
 f=\delta g+h_{\mathrm{norm}}+h_{\mathrm{sp}},
@@ -21,13 +21,11 @@ where $h_{\mathrm{norm}}$ has a squarefree normal denominator and every irreduci
 ## Depends on
 
 - [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
-- [Hermite reduction for rational function integration](hermite-reduction-rational-integration.md)
 
 ## Proof depends on
 
-- [Differential field and elementary differential extension](differential-field-and-elementary-extension.md)
 - [Hermite reduction for rational function integration](hermite-reduction-rational-integration.md)
 
 ## Sources
 
-- M. Bronstein, *Symbolic Integration I: Transcendental Functions*, 2nd ed., Springer (2005), Chapter 3 (§3.4) and Chapter 5 (§5.3), <https://doi.org/10.1007/b138171>.
+- M. Bronstein, *Symbolic Integration I: Transcendental Functions*, 2nd ed., Springer (2005), Chapter 3 (§§3.4–3.5) and Chapter 5 (§5.3), <https://doi.org/10.1007/b138171>.
