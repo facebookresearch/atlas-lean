@@ -41,7 +41,7 @@ This is the representation of `MetaMathlibExt.levy_Khintchin`.
 Source: [A. Kuznetsov, A. E. Kyprianou and V. Rivero, *The theory of scale functions for
 spectrally negative Lévy processes* (§1.1, (1.1))][kuznetsov2011scale]. The source writes the
 characteristic function as `e^{-Ψ}` with drift `μ` and truncation `𝟙_{|x| < 1}`; its triple
-`(μ, σ, Π)` corresponds to `γ = -μ - ∫_{|x| = 1} x Π(dx)`, the same `σ²` and `ν = Π`. -/
+`(μ, σ, Π)` corresponds to `γ = -μ + ∫_{|x| = 1} x Π(dx)`, the same `σ²` and `ν = Π`. -/
 def IsLevyKhintchinTriple (μ : Measure ℝ) (γ σ : ℝ) (ν : Measure ℝ) : Prop :=
   0 ≤ σ ∧ ν {0} = 0 ∧ (∫⁻ x, ENNReal.ofReal (min 1 (x ^ 2)) ∂ν < ∞) ∧
     ∀ t : ℝ, charFun μ t =
