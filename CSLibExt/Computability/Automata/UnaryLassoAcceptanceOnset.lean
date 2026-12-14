@@ -122,10 +122,11 @@ theorem spectrum (h p : Nat) (g : Fin (p + 1) → Bool) :
     have ny : k ∉ y := fun m => (lt_irrefl k) (mem_range.mp (mem_powerset.mp ym m))
     simpa [nx,ny] using congrArg (·.erase k) e
 
-/-- **Every stem labelling in the onset law is realized by the finite unary lasso.**
-The states are the successive clocks below $h+p+1$. The last state steps back to $h$.
-At time $i$ the Boolean acceptance bit is exactly the specified observation, including
-when the cycle length is one or when the stem is empty.
+/-- **Every stem labelling in the onset law is realized by a unary DFA with $h+p+1$ states.**
+For a stem of $h$ states, a cycle of $p+1$ states, any cycle labels and any stem labelling,
+some DFA over a one-letter alphabet, whose states are the numbers below $h+p+1$, accepts the
+word of length $i$ exactly when the specified observation at time $i$ is true, including when
+the cycle length is one or when the stem is empty.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 3,
 §3.2, deterministic runs and acceptance, pp. 3–4,
