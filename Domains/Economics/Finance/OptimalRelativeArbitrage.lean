@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.Actuarial.LundbergStockInvestment
+public import MathlibExt.Analysis.Calculus.HigherPartials
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
@@ -87,42 +88,32 @@ noncomputable def marketPriceOfRisk (b : (Fin n → ℝ) → Fin n → ℝ)
     (s : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) : Fin n → ℝ :=
   (s x)⁻¹ *ᵥ b x
 
-/-- **First partial derivative.** `D_i f(x)`, the derivative of `f` at `x` in the direction of the
-`i`-th coordinate vector, through Mathlib's `fderiv`. It is the true partial derivative where `f`
-is differentiable, in particular on the open orthant for `f` of class `C²` there.
-
-Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 8, the derivatives
-D_i in (8.4) and (8.9))][fernholz2010optimal]. -/
-noncomputable def partialDeriv (f : (Fin n → ℝ) → ℝ) (i : Fin n) (x : Fin n → ℝ) : ℝ :=
-  fderiv ℝ f x (Pi.single i 1)
-
-/-- **Second partial derivative.** `D²_ij f(x) = D_i (D_j f)(x)`, through Mathlib's `fderiv`; the
-true second partial derivative for `f` of class `C²` on the open orthant at points of it.
-
-Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 8, the derivatives D²_ij
-in (8.4))][fernholz2010optimal]. -/
-noncomputable def secondPartialDeriv (f : (Fin n → ℝ) → ℝ) (i j : Fin n) (x : Fin n → ℝ) : ℝ :=
-  fderiv ℝ (fun y => partialDeriv f j y) x (Pi.single i 1)
-
 /-- **Generator of the capitalization diffusion.** For `f` of class `C²` on the orthant,
-`Lf(x) = ½ ∑_{i,j} x_i x_j a_ij(x) D²_ij f(x) + ∑_i x_i b_i(x) D_i f(x)`.
+`Lf(x) = ½ ∑_{i,j} x_i x_j a_ij(x) D²_ij f(x) + ∑_i x_i b_i(x) D_i f(x)`. Here `D_i` is
+MathlibExt's coordinate-slice partial derivative `MetaMathlibExt.partialDeriv` and
+`D²_ij f = D_i (D_j f)`; they are the true partial derivatives at points of the open orthant for
+functions of class `C²` there.
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 8, equations (8.3) and
 (8.4))][fernholz2010optimal]. -/
 noncomputable def generator (b : (Fin n → ℝ) → Fin n → ℝ)
     (s : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ) (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
-  (∑ i, ∑ j, x i * x j * covariance s x i j * secondPartialDeriv f i j x) / 2 +
-    ∑ i, x i * b x i * partialDeriv f i x
+  (∑ i, ∑ j, x i * x j * covariance s x i j *
+      MetaMathlibExt.partialDeriv (MetaMathlibExt.partialDeriv f j) i x) / 2 +
+    ∑ i, x i * b x i * MetaMathlibExt.partialDeriv f i x
 
 /-- **The function `k`.** For `H`,
-`k(x) = -∑_{i,j} (x_i x_j a_ij(x) / 2) (D²_ij H(x) + D_i H(x) D_j H(x))`.
+`k(x) = -∑_{i,j} (x_i x_j a_ij(x) / 2) (D²_ij H(x) + D_i H(x) D_j H(x))`, with MathlibExt's
+coordinate-slice partial derivatives, the true partial derivatives at points of the open orthant
+for `H` of class `C²` there.
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 9, equation
 (9.3))][fernholz2010optimal]. -/
 noncomputable def killingRate (s : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (H : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
   -∑ i, ∑ j, x i * x j * covariance s x i j / 2 *
-    (secondPartialDeriv H i j x + partialDeriv H i x * partialDeriv H j x)
+    (MetaMathlibExt.partialDeriv (MetaMathlibExt.partialDeriv H j) i x +
+      MetaMathlibExt.partialDeriv H i x * MetaMathlibExt.partialDeriv H j x)
 
 /-- **The function `g`.** For `H`, `g(x) = e^{-H(x)} (x_1 + ⋯ + x_n)`.
 
@@ -133,24 +124,28 @@ noncomputable def terminalPayoff (H : (Fin n → ℝ) → ℝ) (x : Fin n → �
 
 /-- **The operator `L̂`.** For `f` of class `C²` on the orthant,
 `L̂f(x) = ½ ∑_{i,j} x_i x_j a_ij(x) D²_ij f(x) + ∑_i x_i c_i(x) D_i f(x)` with
-`c_i(x) = ∑_j x_j a_ij(x) / (x_1 + ⋯ + x_n)`.
+`c_i(x) = ∑_j x_j a_ij(x) / (x_1 + ⋯ + x_n)`, with MathlibExt's coordinate-slice partial
+derivatives, the true partial derivatives at points of the open orthant for `f` of class `C²`
+there.
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 1, equation (1.2), and
 Section 9, equation (9.8))][fernholz2010optimal]. -/
 noncomputable def operatorHat (s : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (f : (Fin n → ℝ) → ℝ) (x : Fin n → ℝ) : ℝ :=
-  (∑ i, ∑ j, x i * x j * covariance s x i j * secondPartialDeriv f i j x) / 2 +
-    ∑ i, x i * (∑ j, x j * covariance s x i j / ∑ l, x l) * partialDeriv f i x
+  (∑ i, ∑ j, x i * x j * covariance s x i j *
+      MetaMathlibExt.partialDeriv (MetaMathlibExt.partialDeriv f j) i x) / 2 +
+    ∑ i, x i * (∑ j, x j * covariance s x i j / ∑ l, x l) * MetaMathlibExt.partialDeriv f i x
 
 /-- **Gradient condition on the drift.** `H` is of class `C²` on the orthant and
-`x_i b_i(x) = ∑_j x_i x_j a_ij(x) D_j H(x)` for every `x` in the orthant and every `i`.
+`x_i b_i(x) = ∑_j x_i x_j a_ij(x) D_j H(x)` for every `x` in the orthant and every `i`, with
+MathlibExt's coordinate-slice partial derivative, the true partial derivative there.
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 8, Assumption D, equation
 (8.9) with the notation (8.3))][fernholz2010optimal]. -/
 def IsGradientDrift (b : (Fin n → ℝ) → Fin n → ℝ) (s : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (H : (Fin n → ℝ) → ℝ) : Prop :=
   ContDiffOn ℝ 2 H (orthant n) ∧ ∀ x ∈ orthant n, ∀ i,
-    x i * b x i = ∑ j, x i * x j * covariance s x i j * partialDeriv H j x
+    x i * b x i = ∑ j, x i * x j * covariance s x i j * MetaMathlibExt.partialDeriv H j x
 
 /-! ### The market -/
 
@@ -164,7 +159,7 @@ measurable with continuous paths in the open orthant, `X_0 = x`; and almost sure
 and `i`,
 `X_i(t) = x_i + ∫_0^t X_i b_i(X) du + ∑_k ∫_0^t X_i s_ik(X) dW_k`,
 the stochastic integrals being main's `localBrownianIntegral` and the drift being integrable on
-every `[0, t]` (required as a `Prop`).
+every `[0, t]` along every path (required as a `Prop`).
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 2, the setting of (2.1),
 and Section 8, (8.1) and (8.2))][fernholz2010optimal]. -/
@@ -204,8 +199,10 @@ def IsInvestmentStrategy (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (b : (Fin
 progressively measurable with continuous paths, `V_0 = v`, and almost surely, for all `t`,
 `V(t) = v + ∫_0^t V π' b(X) du + ∑_k ∫_0^t V (π' s(X))_k dW_k`,
 the solution of `dV = V ∑_i π_i dX_i / X_i = V π'(b(X) dt + s(X) dW)` (the money market pays no
-interest), with the drift integrable on every `[0, t]` and the stochastic integrals main's
-`localBrownianIntegral`.
+interest), with the drift integrable on every `[0, t]` along every path and the stochastic
+integrals main's `localBrownianIntegral`. Strategies and wealth are progressive for the filtration
+`F` of the given solution, not for the augmented filtration generated by `X` that the source fixes
+from Section 8 on.
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 3, equation
 (3.1))][fernholz2010optimal]. -/
@@ -242,7 +239,8 @@ def IsRelativeArbitrage (P : Measure Ω) (T : ℝ≥0) (Vπ Vρ : ℝ≥0 → Ω
 /-- **Deflator.** `Z(t) = exp (-∫_0^t Θ(X)' dW - ½ ∫_0^t ‖Θ(X)‖² ds)`, with
 `∫_0^t Θ(X)' dW = ∑_k ∫_0^t Θ_k(X) dW_k` through main's `localBrownianIntegral`, and
 `∫_0^t ‖Θ(X)‖² ds` computed in `[0, ∞]` and converted to a real number; it is finite almost surely
-under the standing assumptions.
+under the standing assumptions. Where it is infinite the value is not `Z(t)`; under the standing
+assumptions this happens only on a null set.
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 5, equation (5.2), with the
 market price of risk Θ(X) of Section 8)][fernholz2010optimal]. -/
@@ -258,7 +256,9 @@ noncomputable def deflator (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (W : Fi
 capitalization process `X` started at `x` and a horizon `T`, the infimum, in `[0, ∞]`, of the
 proportions `w > 0` for which some investment strategy `π` has a wealth process `V^{w X(0), π}` from
 the initial capital `w (x_1 + ⋯ + x_n)` with `V(T) ≥ X_1(T) + ⋯ + X_n(T)` almost surely; it is `∞`
-when there is no such `w`.
+when there is no such `w`. The strategies range over those whose wealth drift is integrable along
+every path, as `IsWealthProcess` requires, and are progressive for the filtration `F` of the given
+solution.
 
 Source: [D. Fernholz and I. Karatzas, *On optimal arbitrage* (Section 6, equation
 (6.1))][fernholz2010optimal]. -/
@@ -290,9 +290,10 @@ def IsC12 (G : ℝ → (Fin n → ℝ) → ℝ) : Prop :=
   (∀ τ, 0 < τ → ContDiffOn ℝ 2 (G τ) (orthant n)) ∧
   ContinuousOn (fun p : ℝ × (Fin n → ℝ) => deriv (fun τ => G τ p.2) p.1)
     (Set.Ioi 0 ×ˢ orthant n) ∧
-  (∀ i, ContinuousOn (fun p : ℝ × (Fin n → ℝ) => partialDeriv (G p.1) i p.2)
+  (∀ i, ContinuousOn (fun p : ℝ × (Fin n → ℝ) => MetaMathlibExt.partialDeriv (G p.1) i p.2)
     (Set.Ioi 0 ×ˢ orthant n)) ∧
-  ∀ i j, ContinuousOn (fun p : ℝ × (Fin n → ℝ) => secondPartialDeriv (G p.1) i j p.2)
+  ∀ i j, ContinuousOn (fun p : ℝ × (Fin n → ℝ) =>
+    MetaMathlibExt.partialDeriv (MetaMathlibExt.partialDeriv (G p.1) j) i p.2)
     (Set.Ioi 0 ×ˢ orthant n)
 
 /-- **Standing assumptions.** For continuous coefficients `b` and `s` on the orthant, a function `H`

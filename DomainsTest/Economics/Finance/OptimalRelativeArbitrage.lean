@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.Finance.OptimalRelativeArbitrage
-import Mathlib.Analysis.Calculus.FDeriv.Const
 
 /-! # Tests for `Domains.Economics.Finance.OptimalRelativeArbitrage` -/
 
@@ -31,13 +30,13 @@ example {n : ℕ} (x : Fin n → ℝ) : terminalPayoff (fun _ => 0) x = ∑ i, x
 /-- Partial derivatives of a constant vanish, so `k = 0` for `H = 0`. -/
 example {n : ℕ} (s : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ) (x : Fin n → ℝ) :
     killingRate s (fun _ => 0) x = 0 := by
-  simp [killingRate, secondPartialDeriv, partialDeriv]
+  simp [killingRate, MetaMathlibExt.partialDeriv]
 
 /-- The generator and the operator `L̂` vanish on constants. -/
 example {n : ℕ} (b : (Fin n → ℝ) → Fin n → ℝ) (s : (Fin n → ℝ) → Matrix (Fin n) (Fin n) ℝ)
     (c : ℝ) (x : Fin n → ℝ) :
     generator b s (fun _ => c) x = 0 ∧ operatorHat s (fun _ => c) x = 0 := by
-  simp [generator, operatorHat, secondPartialDeriv, partialDeriv]
+  simp [generator, operatorHat, MetaMathlibExt.partialDeriv]
 
 /-- A sure gain is an arbitrage relative to the strategy that only holds the money market. -/
 example (T : NNReal) :
