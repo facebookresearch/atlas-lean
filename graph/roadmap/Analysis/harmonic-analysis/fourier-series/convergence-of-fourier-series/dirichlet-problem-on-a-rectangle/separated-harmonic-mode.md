@@ -10,18 +10,16 @@ is harmonic on $(0,a)\times(0,b)$, vanishes on the two vertical sides and the to
 
 ## Depends on
 
-- [Dirichlet data on one edge of a rectangle](one-edge-dirichlet-problem.md)
+- [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-- [Sine basis functions on $(0, 1)$](../../../../ordinary-differential-equations/green-s-operator-of-the-dirichlet-laplacian-on-0/sine-basis-fun.md)
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Proof depends on
 
-- [Dirichlet eigenvalues of $-y'' = \lambda y$ on $(0, \pi)$](../../../../ordinary-differential-equations/dirichlet-eigenvalues-eq-nat-sq.md)
 
 ## Expansion
 
-Attach the classification of the horizontal Dirichlet eigenspaces on $(0,a)$, the general hyperbolic solution of $Y''=k^2Y$, and the subtraction formula for $\sinh$ used in Lebl, §4.9, p. 260.
+Attach the derivatives of the hyperbolic sine and cosine (Lebl, §0.2.4, p. 14).
 
 ## Sources
 

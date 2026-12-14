@@ -1,6 +1,6 @@
 # Constant data on one side of a square
 
-On the square $(0,\pi)\times(0,\pi)$, prescribe the value $\pi$ along the bottom and zero along each of the other three open sides. A harmonic function with these edge values is
+On the square $(0,\pi)\times(0,\pi)$, prescribe the value $\pi$ along the bottom and zero along each of the other three open sides. With the same pointwise edge-value convention, an interior harmonic function with these assigned values is
 
 $$
 u(x,y)=\sum_{\substack{n\ge 1\\ n\ \mathrm{odd}}}
@@ -9,7 +9,7 @@ $$
 
 ## Depends on
 
-- [Dirichlet data on one edge of a rectangle](one-edge-dirichlet-problem.md)
+- [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
 - [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [A separated harmonic mode on a rectangle](separated-harmonic-mode.md)
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)

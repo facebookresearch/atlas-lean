@@ -6,7 +6,7 @@ $$
 f(x)=\sum_{n=1}^{\infty}c_n\sin(k_nx)\qquad(0<x<a).
 $$
 
-A solution of $u_{xx}+u_{yy}=0$ in the rectangle, with value $f$ on the bottom and zero on the other three open edges, is
+Under the pointwise edge-value convention (no continuity up to an edge is claimed), a solution of $u_{xx}+u_{yy}=0$ in the rectangle, with value $f$ on the bottom and zero on the other three open edges, is
 
 $$
 u(x,y)=\sum_{n=1}^{\infty} c_n\sin(k_n x)\,
@@ -15,7 +15,7 @@ $$
 
 ## Depends on
 
-- [Dirichlet data on one edge of a rectangle](one-edge-dirichlet-problem.md)
+- [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
 - [Laplacian](../../../../../Biology/pattern-formation/chemotaxis-alignment-and-wavetrains/keller-segel-critical-mass-and-blow-up/laplacian.md)
 - [A separated harmonic mode on a rectangle](separated-harmonic-mode.md)
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
