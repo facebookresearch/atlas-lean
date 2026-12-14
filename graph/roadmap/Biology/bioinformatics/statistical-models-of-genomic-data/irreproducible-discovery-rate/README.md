@@ -21,5 +21,4 @@
 - [Score-ordering errors are strict deficits from the best target score](is-score-ordering-error-iff-lt-best-scor.md)
 - [Score-ordering errors happen only when the generator is in the target database](in-database-eq-true-of-is-score-ordering.md)
 - [Target–decoy p-values are uniform up to `2 / q` under the null](abs-cond-measure-real-empirical-pvalue-l.md)
-- [Target–decoy p-values counting decoys at most the target are uniform up to `2 / q`](abs-cond-measure-real-empirical-pvalue-n.md)
 - [Target–decoy p-values from database scores](abs-cond-measure-real-best-score-le-sub.md)
