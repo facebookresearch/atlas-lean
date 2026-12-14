@@ -11,6 +11,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 - [Lax entropy condition for scalar conservation laws](lax-entropy-condition-for-scalar-shocks.md)
 - [Kružkov entropy solution of a multidimensional scalar conservation law](kruzkov-entropy-solution.md)
 - [Kružkov L¹ contraction, comparison principle and uniqueness theorem](kruzkov-l1-contraction-and-uniqueness.md)
+- [Exact sawtooth locking time for periodic inviscid Burgers flow](exact-sawtooth-locking-time-for-periodic-burgers-flow.md)
 - [Nonuniqueness of weak solutions of inviscid Burgers without an entropy condition](nonuniqueness-of-nonentropic-burgers-weak-solutions.md)
 - [No smooth Burgers similarity profile has the sign datum](no-smooth-burgers-similarity-profile-for-sign-data.md)
 - [Global existence of Kružkov entropy solutions via vanishing viscosity](existence-of-kruzkov-entropy-solutions-vanishing-viscosity.md)

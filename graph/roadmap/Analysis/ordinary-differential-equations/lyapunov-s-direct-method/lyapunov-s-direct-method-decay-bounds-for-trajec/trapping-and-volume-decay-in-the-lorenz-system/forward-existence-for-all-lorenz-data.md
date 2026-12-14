@@ -14,7 +14,7 @@ For any positive parameters $\sigma,r,b$ and any initial point in $\mathbb R^3$ 
 
 ## Expansion
 
-Attach the confinement to a compact quadratic sublevel determined by the initial value and $M+1$, using the strict decrease outside the open ellipsoid in the argument around (8.27), §8.2, p. 236.
+Attach the forward-existence argument using the trapping region $E_1$ (Teschl, §8.2, p. 236, around (8.27)).
 
 ## Sources
 
