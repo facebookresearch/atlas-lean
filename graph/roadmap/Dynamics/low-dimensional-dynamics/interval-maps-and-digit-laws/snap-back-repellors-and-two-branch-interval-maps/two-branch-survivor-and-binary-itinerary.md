@@ -10,7 +10,7 @@ Let $F:I\to I$ be an interval map and $I_0,I_1$ disjoint compact subintervals. I
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=323), AMS Graduate Studies in Mathematics 140, §11.7, p. 312, (11.58)–(11.59) in Theorem 11.23; §11.5, p. 302, (11.27) for the one-sided indexing.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=323), AMS Graduate Studies in Mathematics 140, author's preliminary version, §11.7, p. 312, (11.58)–(11.59) in Theorem 11.23; §11.5, p. 302, (11.27) for the one-sided indexing.
 
 ## Related topics
 

@@ -9,4 +9,4 @@ For a continuously differentiable self-map $f:I\to I$ of a real interval, a poin
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=324), AMS Graduate Studies in Mathematics 140, §11.7, p. 313, definition in the paragraph preceding Theorem 11.24.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=324), AMS Graduate Studies in Mathematics 140, author's preliminary version, §11.7, p. 313, definition in the paragraph preceding Theorem 11.24.

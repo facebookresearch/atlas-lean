@@ -28,4 +28,4 @@ Attach the localization of the nontrivial return by a backward iterate under $g$
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=325), AMS Graduate Studies in Mathematics 140, §11.7, p. 314, construction and derivative bounds on the two intervals in the proof of Theorem 11.24.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=325), AMS Graduate Studies in Mathematics 140, author's preliminary version, §11.7, p. 314, construction and derivative bounds on the two intervals in the proof of Theorem 11.24.
