@@ -84,8 +84,8 @@ the exercise. -/
 @[expose] def touchedBlocks (n m a t : ℕ) : Finset (Fin n) :=
   univ.filter fun j ↦ ∃ k : Fin m, a ≤ k.val + m*j.val ∧ k.val + m*j.val < a+t
 
-/-- **Cost of a single bit burst.** For symbol blocks of positive length $m$, a window of at most
-$t$ consecutive bits meets at most $1+\lceil\max\{t-1,0\}/m\rceil$ blocks.
+/-- **Cost of a single bit burst.** For symbol blocks of positive length $m$, a window $[a,a+t)$ of
+exactly $t$ consecutive bits meets at most $1+\lceil\max\{t-1,0\}/m\rceil$ blocks.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
