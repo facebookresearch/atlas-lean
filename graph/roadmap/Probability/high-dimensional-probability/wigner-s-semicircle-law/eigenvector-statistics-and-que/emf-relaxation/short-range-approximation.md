@@ -1,26 +1,28 @@
 # The short-range dynamics approximate the eigenvector moment flow
 
-Up to time $s$, the short-range semigroup of the eigenvector moment flow differs from the full one by at most $C N s / \ell$ in total variation, for a cutoff $\ell$ above the scale of the rate bound.
+Up to the horizon of the rate bound, the short-range semigroup of the eigenvector moment flow differs from the full one by at most $C N s / \ell$, for a cutoff $\ell$ above the scale of that bound.
 
-**Lemma.** Let the rates satisfy the bound $c_{jk}(s) \le C N (j-k)^{-2}$ for $|j - k| > N^{\xi}$ of the [short-range decomposition](short-and-long-range-decomposition.md), for some $\xi > 0$, and let the cutoff satisfy $\ell \gg N^{\xi}$. Then for every configuration $\boldsymbol{\eta} \in \Omega_n$ and every $s \ge 0$,
+**Lemma.** Fix a particle number $n \ge 1$. Let the rates satisfy the [rate bound](short-and-long-range-decomposition.md) with exponent $\xi > 0$ and constant $C_{\mathrm{rate}}$, and let the cutoff satisfy $N^{\xi}/\ell(N) \to 0$. Then for every configuration $\boldsymbol{\zeta} \in \Omega_n$ and every $s$ with $0 \le s \le 1$,
 
 $$
-\bigl\| \bigl(U_{\mathcal{B}}(0, s) - U_{\mathcal{S}}(0, s)\bigr) \delta_{\boldsymbol{\eta}} \bigr\|_1 \le \frac{C N s}{\ell},
+\bigl\| \bigl(U_{\mathcal{B}}(0, s) - U_{\mathcal{S}}(0, s)\bigr) \delta_{\boldsymbol{\zeta}} \bigr\|_{1, \pi} \le \frac{C N s}{\ell},
 $$
 
-with $C$ depending on $\xi$ alone, and in particular not on the configuration.
+where $\|g\|_{1,\pi} = \sum_{\boldsymbol{\zeta}' \in \Omega_n} \pi(\boldsymbol{\zeta}') |g(\boldsymbol{\zeta}')|$ is the norm of $\ell^1(\pi)$, for which both semigroups are contractions, and $C$ depends on $\xi$, on $n$ and on $C_{\mathrm{rate}}$, and not on the configuration. The source states the bound for all $s \ge 0$ with a constant depending on $\xi$ alone; the rate bound it assumes is given on $[0, 1]$, and the particle number enters the long-range mass.
 
 ## Depends on
 
 - [Short-range and long-range parts of the eigenvector moment flow](short-and-long-range-decomposition.md)
+- [Duality and reversibility of the eigenvector moment flow](../eigenvector-moment-flow-duality-and-reversibility.md)
 
 ## Proof depends on
 
 - [Short-range and long-range parts of the eigenvector moment flow](short-and-long-range-decomposition.md)
+- [Reversibility of the short-range eigenvector moment flow](short-range-generator-reversibility.md)
 
 ## Expansion
 
-Duhamel's formula writes the difference of the two semigroups applied to $\delta_{\boldsymbol{\eta}}$ as the time integral of $U_{\mathcal{B}}(s', s) \mathcal{L}(s') U_{\mathcal{S}}(0, s') \delta_{\boldsymbol{\eta}}$ over $s' \in [0, s]$. Under the rate bound the long-range generator has total mass $O(N/\ell)$, because summing $(j-k)^{-2}$ over $|j - k| > \ell$ gives $O(1/\ell)$ at each site, and both semigroups are contractions for the $\ell^1$ norm. A complete expansion states the Duhamel formula and the contraction property as pages of their own.
+Duhamel's formula writes the difference of the two semigroups applied to $\delta_{\boldsymbol{\zeta}}$ as the time integral of $U_{\mathcal{B}}(s', s) \mathcal{L}(s') U_{\mathcal{S}}(0, s') \delta_{\boldsymbol{\zeta}}$ over $s' \in [0, s]$. Under the rate bound the long-range generator has total mass $O_n(C_{\mathrm{rate}} N/\ell)$, because summing $(j-k)^{-2}$ over $|j - k| > \ell$ gives $O(1/\ell)$ at each site and each of the $n$ particles jumps with weight at most $2n(1+2n)$, and both semigroups are contractions of $\ell^1(\pi)$ by reversibility. A good expansion links a page for the Duhamel formula of a time-dependent generator and one for the contraction property.
 
 ## Sources
 

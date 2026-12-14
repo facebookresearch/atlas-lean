@@ -2,25 +2,27 @@
 
 In the bulk the eigenvector moment flow relaxes to $1$ already at time $t = N^{-1+\varepsilon}$: localizing the maximum principle with finite speed of propagation gives the bound $C N^{-c}$.
 
-**Theorem.** Let $n \ge 1$ and let $\alpha, \varepsilon > 0$ be arbitrarily small, set $t = N^{-1+\varepsilon}$ and let the short-range cutoff be $\ell = N^{\delta} N t$ for a small $\delta > 0$. There is $\omega_0 > 0$ such that the following holds. Assume that for some $0 < \xi < \omega < \omega_0$ the matrix path $(H(s))_{0 \le s \le 1}$ lies in the event $A_1(\mathbf{q}, \omega, \xi, N)$ of the [resolvent control events](resolvent-control-events.md), and that the finite speed of propagation estimate holds along the path, in the form: for every small $c > 0$, uniformly in configurations $\boldsymbol{\eta}$ supported in $[\![\alpha N, (1-\alpha)N]\!]$ and in $\boldsymbol{\xi}$ with $d(\boldsymbol{\eta}, \boldsymbol{\xi}) > N^{c}\ell$, one has $r_s(\boldsymbol{\eta}, \boldsymbol{\xi}) < e^{-N^{c/2}}$ for $0 \le s \le t$ and large enough $N$. Let $f$ solve the eigenvector moment flow with that matrix and that path. Then there is $c > 0$ such that for all large enough $N$,
+**Theorem.** Let $N \ge 2$, $\beta \in \{1, 2\}$, $n \ge 1$ and a deterministic real unit vector $\mathbf{q} \in \mathbb{R}^N$ be given, let $\alpha, \varepsilon > 0$ be arbitrarily small, set $t = N^{-1+\varepsilon}$ and let the short-range cutoff be $\ell = N^{\delta} N t$ for a small $\delta > 0$. There is $\omega_0 > 0$ such that the following holds for all $0 < \xi < \omega < \omega_0$ and every $N$ beyond an $N_0(\alpha, \varepsilon, \delta, \omega, \xi, n)$. Assume that the pair $(H(0), \boldsymbol{\lambda})$ of initial matrix and eigenvalue path lies in the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ of the [resolvent control events](resolvent-control-events.md) for some $\nu > 2$, and that the path satisfies the [uniform finite speed of propagation](uniform-finite-speed-of-propagation.md) estimate at the cutoff $\ell$. Let $f$ solve the eigenvector moment flow with that matrix and that path. Then there are $c, C > 0$ with
 
 $$
-\sup_{\boldsymbol{\eta} \in \Omega_n,\ \boldsymbol{\eta} \subset [\![\alpha N, (1-\alpha)N]\!]} \bigl| f_t(\boldsymbol{\eta}) - 1 \bigr| \le C N^{-c}.
+\sup_{\boldsymbol{\zeta} \in \Omega_n,\ \boldsymbol{\zeta} \subset [\![\alpha N, (1-\alpha)N]\!]} \bigl| f_t(\boldsymbol{\zeta}) - 1 \bigr| \le C N^{-c}.
 $$
+
+The source states the hypothesis as the matrix path lying in $A_1(\mathbf{q}, \omega, \xi, N)$ together with its equation (7.17); since $f_t$ is a conditional expectation given $(H(0), \boldsymbol{\lambda})$, this page conditions on that pair, as the global relaxation theorem does.
 
 ## Depends on
 
 - [Dyson eigenvector flow and the Bourgade–Yau eigenvector moment flow](../dyson-eigenvector-flow-and-moment-flow.md)
 - [The resolvent control events of the eigenvector moment flow](resolvent-control-events.md)
-- [Finite speed of propagation for the eigenvector moment flow](finite-speed-of-propagation.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](uniform-finite-speed-of-propagation.md)
 
 ## Proof depends on
 
 - [The short-range dynamics approximate the eigenvector moment flow](short-range-approximation.md)
-- [Finite speed of propagation for the eigenvector moment flow](finite-speed-of-propagation.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](uniform-finite-speed-of-propagation.md)
 - [The isotropic law for the cutoff eigenvector moment flow](cutoff-dynamics-isotropic-law.md)
 - [Global relaxation of the eigenvector moment flow by the maximum principle](global-relaxation-maximum-principle.md)
-- [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
+- [The resolvent control event contains rigidity and delocalization](resolvent-control-events-contain-rigidity.md)
 
 ## Proof outline
 

@@ -2,13 +2,13 @@
 
 The short-range dynamics started from the edge-flattened initial data still average to the semicircle law: the resolvent average of the cutoff observable is the imaginary part of the Stieltjes transform, up to the local-law error and a term from the cutoff.
 
-**The flattened dynamics.** Fix a small $\alpha > 0$ and a particle number $n \ge 1$. For $a \in [\![1, N/2]\!]$ let $(\mathrm{Flat}_a f)(\boldsymbol{\eta}) = f(\boldsymbol{\eta})$ when $\boldsymbol{\eta} \subset [\![a, N+1-a]\!]$ and $1$ otherwise, and let
+**The flattened dynamics.** Fix $N \ge 2$, $\beta \in \{1, 2\}$, a deterministic real unit vector $\mathbf{q} \in \mathbb{R}^N$, a small $\alpha > 0$ and a particle number $n \ge 1$. For $a \in [\![1, N/2]\!]$ let $(\mathrm{Flat}_a f)(\boldsymbol{\zeta}) = f(\boldsymbol{\zeta})$ when $\boldsymbol{\zeta} \subset [\![a, N+1-a]\!]$ and $1$ otherwise, and let
 
 $$
 \mathrm{Av}(f) = \frac{1}{|[\![\alpha N, 2\alpha N]\!]|} \sum_{a \in [\![\alpha N, 2\alpha N]\!]} \mathrm{Flat}_a(f),
 $$
 
-so that $\mathrm{Av}(f)(\boldsymbol{\eta}) = a_{\boldsymbol{\eta}} f(\boldsymbol{\eta}) + (1 - a_{\boldsymbol{\eta}})$ for a coefficient $a_{\boldsymbol{\eta}} \in [0, 1]$, the fraction of the cut points $a$ for which $\boldsymbol{\eta} \subset [\![a, N+1-a]\!]$: it is $0$ when $\boldsymbol{\eta} \not\subset [\![\alpha N, (1-\alpha)N]\!]$ and $1$ when $\boldsymbol{\eta} \subset [\![2\alpha N, (1-2\alpha)N]\!]$. The **cutoff dynamics** is the [short-range flow](short-and-long-range-decomposition.md) started from the flattened initial data,
+so that $\mathrm{Av}(f)(\boldsymbol{\zeta}) = a_{\boldsymbol{\zeta}} f(\boldsymbol{\zeta}) + (1 - a_{\boldsymbol{\zeta}})$ for a coefficient $a_{\boldsymbol{\zeta}} \in [0, 1]$, the fraction of the cut points $a$ for which $\boldsymbol{\zeta} \subset [\![a, N+1-a]\!]$: it is $0$ when $\boldsymbol{\zeta} \not\subset [\![\alpha N, N+1-\alpha N]\!]$ and $1$ when $\boldsymbol{\zeta} \subset [\![2\alpha N, N+1-2\alpha N]\!]$. The **cutoff dynamics** is the [short-range flow](short-and-long-range-decomposition.md) started from the flattened initial data,
 
 $$
 \partial_t g_t = \mathcal{S}(t) g_t, \qquad g_0 = \mathrm{Av}(f_0),
@@ -16,32 +16,32 @@ $$
 
 where $f_0$ is the initial data of the eigenvector moment flow.
 
-**Lemma (deterministic).** Fix $\varepsilon > 0$, let $t = N^{-1+\varepsilon}$ and let the cutoff be $\ell = N^{\delta} N t$ for some $\delta > 0$. There are $\omega_0, \xi_0 > 0$ such that the following holds for all $0 < \omega < \omega_0$ and $0 < \xi < \xi_0$. Assume that the matrix path $(H(s))_{0 \le s \le 1}$ lies in the event $A_1(\mathbf{q}, \omega, \xi, N)$ of the [resolvent control events](resolvent-control-events.md) and that the finite speed of propagation estimate holds along it: for every small $c > 0$, uniformly in configurations $\boldsymbol{\eta}$ supported in $[\![\alpha N, (1-\alpha)N]\!]$ and in $\boldsymbol{\xi}$ with $d(\boldsymbol{\eta}, \boldsymbol{\xi}) > N^{c}\ell$, one has $r_s(\boldsymbol{\eta}, \boldsymbol{\xi}) < e^{-N^{c/2}}$ for $0 \le s \le t$ and large enough $N$. Let $z$ satisfy $-3 < \operatorname{Re} z < 3$ and $N^{-1+2\omega} < \eta < \min(N^{-1+\delta/2}, N^{-3/4})$, where $\eta = \operatorname{Im} z$, and write $m$ for the Stieltjes transform of the semicircle law. Then, with one particle,
+**Lemma.** Fix $\varepsilon > 0$, let $t = N^{-1+\varepsilon}$ and let the cutoff be $\ell = N^{\delta} N t$ for some $\delta > 0$. There are $\omega_0, \xi_0 > 0$ such that the following holds for all $0 < \omega < \omega_0$ and $0 < \xi < \xi_0$, for every $N$ beyond an $N_0(\varepsilon, \delta, \omega, \xi, \alpha, n)$. Assume that the pair $(H(0), \boldsymbol{\lambda})$ lies in the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ of the [resolvent control events](resolvent-control-events.md) for some $\nu > 2$, and that the eigenvalue path satisfies the [uniform finite speed of propagation](uniform-finite-speed-of-propagation.md) estimate at the cutoff $\ell$. Let $z$ satisfy $-3 < \operatorname{Re} z < 3$ and $N^{-1+2\omega} < \eta < \min(N^{-1+\delta/2}, N^{-3/4})$, where $\eta = \operatorname{Im} z$, and write $m$ for the Stieltjes transform of the semicircle law. Then, with one particle,
 
 $$
-\left| \operatorname{Im} \sum_{k=1}^N \frac{1}{N} \frac{g_t(k)}{z - \lambda_k} - \operatorname{Im} m(z) \right|
+\left| \operatorname{Im} \sum_{k=1}^N \frac{1}{N} \frac{g_t(k)}{\lambda_k - z} - \operatorname{Im} m(z) \right|
 \le C N^{\xi+\omega} \left( \sqrt{\frac{\operatorname{Im} m(z)}{N\eta}} + \frac{1}{N\eta} \right) + C \frac{\ell N^{2\omega}}{N},
 $$
 
-and, with $n$ particles, for an index $k_0$, $z = \lambda_{k_0} + i\eta$ and any configuration $\boldsymbol{\eta}$ carrying a particle at $k_0$,
+and, with $n$ particles, for an index $k_0$, $z = \lambda_{k_0} + i\eta$ and any configuration $\boldsymbol{\zeta}$ carrying a particle at $k_0$,
 
 $$
-\left| \operatorname{Im} \sum_{k=1}^N \frac{1}{N} \frac{g_t(\boldsymbol{\eta}^{k_0 k})}{z - \lambda_k} - \operatorname{Im} m(z) \bigl( a_{\boldsymbol{\eta}} f_t(\boldsymbol{\eta} \setminus k_0) + (1 - a_{\boldsymbol{\eta}}) \bigr) \right|
+\left| \operatorname{Im} \sum_{k=1}^N \frac{1}{N} \frac{g_t(\boldsymbol{\zeta}^{k_0 k})}{\lambda_k - z} - \operatorname{Im} m(z) \bigl( a_{\boldsymbol{\zeta}} f_t(\boldsymbol{\zeta} \setminus k_0) + (1 - a_{\boldsymbol{\zeta}}) \bigr) \right|
 \le C N^{\xi+n\omega} \left( \sqrt{\frac{\operatorname{Im} m(z)}{N\eta}} + \frac{1}{N\eta} \right) + C \frac{\ell N^{2\omega}}{N},
 $$
 
-where $\boldsymbol{\eta} \setminus k_0$ is the configuration with one particle removed from $k_0$ and $\boldsymbol{\eta}^{k_0 k}$ moves that particle to $k$. The constants depend on $\xi, \omega, \varepsilon, \alpha, n$ alone.
+where $\boldsymbol{\zeta} \setminus k_0$ is the configuration with one particle removed from $k_0$ and $\boldsymbol{\zeta}^{k_0 k}$ moves that particle to $k$, and $\eta = \operatorname{Im} z$. The constants depend on $\xi, \omega, \varepsilon, \alpha, n$ alone. The source prints both displays with the kernel $1/(z - \lambda_k)$; with its own conventions $G(z) = (H - z)^{-1}$ and $m(z) = \int \varrho(s)(s - z)^{-1} ds$, which this graph shares, the sum of that kernel against a nonnegative $g_t$ has nonpositive imaginary part, so the orientation above is the one the bound holds for.
 
 ## Depends on
 
 - [Short-range and long-range parts of the eigenvector moment flow](short-and-long-range-decomposition.md)
 - [The resolvent control events of the eigenvector moment flow](resolvent-control-events.md)
-- [Finite speed of propagation for the eigenvector moment flow](finite-speed-of-propagation.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](uniform-finite-speed-of-propagation.md)
 
 ## Proof depends on
 
 - [The short-range dynamics approximate the eigenvector moment flow](short-range-approximation.md)
-- [Finite speed of propagation for the eigenvector moment flow](finite-speed-of-propagation.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](uniform-finite-speed-of-propagation.md)
 - [Isotropic local semicircle law](../../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
 
 ## Expansion
