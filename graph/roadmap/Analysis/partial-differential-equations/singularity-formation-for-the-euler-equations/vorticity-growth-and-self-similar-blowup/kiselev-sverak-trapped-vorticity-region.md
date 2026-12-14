@@ -1,12 +1,12 @@
 # Vorticity trapping between moving vertical boundaries
 
-**Lemma.** Fix smooth initial data $\omega_0\in C^\infty(D)$ in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md) that is odd in $x_1$ and satisfies $0\le\omega_0\le 1$ on $D^+$, $\|\omega_0\|_{L^\infty(D^\circ)}=1$, and $\omega_0=1$ on $D^+\cap\{x_1\ge\delta\}$ for a strip width $\delta>0$. Fix a sufficiently small $\gamma>0$ and choose $\delta>0$ sufficiently small for the Key Lemma and
+**Lemma.** Fix smooth initial data $\omega_0\in C^\infty(D)$ in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md) that is odd in $x_1$ and satisfies $0\le\omega_0\le 1$ on $D^+$, $\|\omega_0\|_{L^\infty(D^\circ)}=1$, and $\omega_0=1$ on $D^+\cap\{x_1\ge\delta\}$ for a strip width $\delta>0$. Fix a sufficiently small $\gamma>0$ and choose $\delta>0$ sufficiently small for the [near-boundary velocity asymptotics](kiselev-sverak-near-boundary-velocity-key-lemma.md) and
 
 $$
 C_1\log\delta^{-1}>100C(\gamma),
 $$
 
-where $C_1$ is from the logarithmic integral bound and $C(\gamma)$ bounds the Key Lemma's errors.
+where $C_1$ is from the logarithmic integral bound and $C(\gamma)$ bounds the error terms $B_1,B_2$ of the near-boundary velocity asymptotics.
 
 For $0<s<1$, define the horizontal velocity envelopes
 
@@ -37,7 +37,7 @@ $$
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-- [Kiselev–Šverák near-boundary velocity Key Lemma](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [Kiselev–Šverák region below the diagonal](kiselev-sverak-region-below-the-diagonal.md)
 - [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
@@ -46,14 +46,14 @@ $$
 
 ## Proof depends on
 
-- [Kiselev–Šverák near-boundary velocity Key Lemma](kiselev-sverak-near-boundary-velocity-key-lemma.md)
+- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 - Kiselev–Šverák, Section 4, diagonal velocity comparison and exclusion of incoming trajectories through the diagonal, moving vertical segments, and disk boundary.
 
 ## Expansion
 
-Justify attainment of the minimum and maximum on the strict slices $x_2<s$, their local Lipschitz regularity in $s$, and existence of the stated moving bounds; do not replace these extrema silently by infima or suprema. Put the diagonal trajectory-direction estimate and the moving-boundary no-entry argument on result pages. Establish tangency of boundary trajectories and vorticity transport for the chosen solution. The construction of smooth data satisfying both the strip and plateau conditions, including the sharp cutoff, also requires a precise result. Global ordering of $a$ and $b$ is a proof obligation of the squeezing result.
+Justify attainment of the minimum and maximum on the strict slices $x_2<s$, their local Lipschitz regularity in $s$, and existence of the stated moving bounds. Put the diagonal trajectory-direction estimate and the moving-boundary no-entry argument on result pages. Establish tangency of boundary trajectories and vorticity transport for the chosen solution. Construct smooth initial data satisfying both the strip and plateau conditions, including the sharp cutoff.
 
 ## Sources
 

@@ -1,4 +1,4 @@
-# Kiselev–Šverák near-boundary velocity Key Lemma
+# Near-boundary velocity asymptotics for odd-symmetric disk Euler flows
 
 **Lemma.** Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). For $x=(x_1,x_2)\in D^+$ define
 
@@ -50,7 +50,7 @@ on their stated domains.
 
 ## Expansion
 
-Expand the Section 3 scaling argument with the horizontal coordinate normalized to $x_1=1$; the estimate over the local ball by elliptic regularity or direct calculation; the Green-function expansion outside that ball using the inversion identities; and the integrals of the remainder and tail terms. Establish uniform convergence and integrability of the remainder and nonlocal kernels on the stated near-origin sectors. Put any externally cited elliptic result used by the proof on a result page before declaring this lemma ready.
+Expand the Section 3 scaling argument with the horizontal coordinate normalized to $x_1=1$; the estimate over the local ball by elliptic regularity or direct calculation; the Green-function expansion outside that ball using the inversion identities; and the integrals of the remainder and tail terms. Establish uniform convergence and integrability of the remainder and nonlocal kernels on the stated near-origin sectors. Put any externally cited elliptic result used by the proof on a result page.
 
 ## Sources
 

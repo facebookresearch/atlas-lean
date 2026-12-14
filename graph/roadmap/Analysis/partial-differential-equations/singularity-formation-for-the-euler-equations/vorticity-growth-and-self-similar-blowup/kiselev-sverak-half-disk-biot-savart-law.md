@@ -45,7 +45,7 @@ $$
 
 ## Expansion
 
-Establish the Green-kernel representation, treatment of the inversion point $y=e_2$ and logarithmic singularities, and differentiation of the integral. Put the preservation of odd symmetry under Euler evolution, asserted in the opening of Section 3, on a separate result page; the setup definition assumes the odd-symmetric class and does not prove its invariance.
+Establish the Green-kernel representation, treatment of the inversion point $y=e_2$ and logarithmic singularities, and differentiation of the integral. Put the preservation of odd symmetry under Euler evolution, asserted in the opening of Section 3, on a separate result page.
 
 ## Sources
 
