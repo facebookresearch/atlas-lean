@@ -5,7 +5,6 @@ Heap shape constraints given by homomorphisms into a fixed summary graph, and th
 - [Graph](pointer-graph.md)
 - [Heap](is-heap.md)
 - [Homomorphism](is-hom.md)
-- [Satisfying a regular graph constraint](satisfies.md)
 - [Satisfiability over a class](satisfiable-over.md)
 - [Implication over a class](implies-over.md)
 - [The implication problem over a class](implication-problem.md)
