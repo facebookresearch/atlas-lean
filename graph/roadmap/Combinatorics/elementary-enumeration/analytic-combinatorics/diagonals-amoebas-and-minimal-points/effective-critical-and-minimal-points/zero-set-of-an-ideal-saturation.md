@@ -1,6 +1,6 @@
-# The zero set of an ideal saturation is the algebraic closure of the difference
+# The zero set of an ideal saturation is the smallest algebraic set containing the difference
 
-Let $K$ be a field, let $I,J\subseteq K[z_1,\ldots,z_d]$ be polynomial ideals, and let $V(L)$ denote the common zero set of an ideal $L$ over an algebraic closure of $K$. Then $V(I:J^\infty)$ is the smallest algebraic set containing $V(I)\setminus V(J)$.
+Let $K$ be a subfield of $\mathbb C$, let $I,J\subseteq K[z_1,\ldots,z_d]$ be polynomial ideals, and let $V(L)$ denote the common zero set of an ideal $L$ in $\mathbb C^d$. Then $V(I:J^\infty)$ is the smallest algebraic set containing $V(I)\setminus V(J)$.
 
 ## Depends on
 
@@ -9,7 +9,6 @@ Let $K$ be a field, let $I,J\subseteq K[z_1,\ldots,z_d]$ be polynomial ideals, a
 ## Proof depends on
 
 - [Hilbert's Nullstellensatz](../../../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/hilbert-nullstellensatz.md)
-- [Elimination Theorem](../../../../../RingTheory/ideals-and-constructions/gr-bner-bases/elimination.md)
 
 ## Sources
 

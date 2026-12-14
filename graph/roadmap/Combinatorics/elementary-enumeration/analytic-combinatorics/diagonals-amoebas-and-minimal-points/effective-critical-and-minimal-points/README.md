@@ -12,7 +12,7 @@ Stratified critical equations, one-way certificates at the torus boundary, minim
 - [Critical point at infinity in a fixed direction](critical-point-at-infinity.md)
 - [Finite critical value at infinity in a fixed direction](finite-critical-value-at-infinity.md)
 - [Ideal saturation](ideal-saturation.md)
-- [The zero set of an ideal saturation is the algebraic closure of the difference](zero-set-of-an-ideal-saturation.md)
+- [The zero set of an ideal saturation is the smallest algebraic set containing the difference](zero-set-of-an-ideal-saturation.md)
 - [Critical pieces are saturated before direction specialization](critical-pieces-are-saturated-before-direction-specialization.md)
 - [An absence certificate for boundary critical points of a smooth hypersurface](smooth-boundary-critical-ideal.md)
 - [Monomial encoding of finite boundary heights](monomial-encoding-of-finite-boundary-heights.md)

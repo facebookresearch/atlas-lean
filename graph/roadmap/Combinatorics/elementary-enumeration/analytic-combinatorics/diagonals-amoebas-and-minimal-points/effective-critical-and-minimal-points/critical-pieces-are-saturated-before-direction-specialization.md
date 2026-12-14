@@ -8,18 +8,16 @@ b=Z_0Z_1\cdots Z_d,
 D=C^{\mathrm h}:\langle b\rangle^\infty.
 $$
 
-Then $V(D)$ is the algebraic closure of $V(C^{\mathrm h})\setminus V(b)$, with the direction coordinates $y$ left as variables. For a fixed direction $r$, the boundary system is formed after this saturation by substituting $y=r$ in $D$ and adjoining $b$ to its generators. Algorithm 1 applies this construction to each prime component visited in its loop over the filtration levels.
+Then $V(D)$ is the smallest algebraic set containing $V(C^{\mathrm h})\setminus V(b)$, with the direction coordinates $y$ left as variables. For a fixed direction $r$, the boundary system is formed after this saturation by substituting $y=r$ in $D$ and adjoining $b$ to its generators.
 
 ## Depends on
 
 - [Ideal saturation](ideal-saturation.md)
 - [Constructible systems for stratified critical points](constructible-systems-for-stratified-critical-points.md)
-- [Critical point at infinity in a fixed direction](critical-point-at-infinity.md)
-- [Projective space](../../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md)
 
 ## Proof depends on
 
-- [The zero set of an ideal saturation is the algebraic closure of the difference](zero-set-of-an-ideal-saturation.md)
+- [The zero set of an ideal saturation is the smallest algebraic set containing the difference](zero-set-of-an-ideal-saturation.md)
 
 ## Sources
 
