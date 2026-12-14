@@ -36,19 +36,15 @@ forecast years are natural numbers `t > T`, and `Fin.last T` is the last sample 
 namespace Domains.Economics.Actuarial.AugmentedCommonFactor
 
 open MeasureTheory ProbabilityTheory
+open scoped BigOperators
 
 variable {ι : Type*} {w T : ℕ}
-
--- The average over the sample years of a row of an age–year array.
-@[nolint docBlame]
-noncomputable def timeAverage (L : Fin (w + 1) → Fin (T + 1) → ℝ) (x : Fin (w + 1)) : ℝ :=
-  (∑ t, L x t) / (T + 1)
 
 -- The age–year matrix of log death rates centred at their time averages.
 @[nolint docBlame]
 noncomputable def centredLogRates (m : Fin (w + 1) → Fin (T + 1) → ℝ) :
     Matrix (Fin (w + 1)) (Fin (T + 1)) ℝ :=
-  Matrix.of fun x t => Real.log (m x t) - timeAverage (fun x t => Real.log (m x t)) x
+  Matrix.of fun x t => Real.log (m x t) - (𝔼 s, Real.log (m x s))
 
 -- `b(x) k(t)` is the first term `σ₁ u₁(x) v₁(t)` of a singular value decomposition
 -- `M = U Σ Vᵀ` with nonnegative, nonincreasing singular values.
@@ -98,15 +94,19 @@ and, on a probability space, the forecast indices `K'(t)` and `k'(t, i)` start a
 * `K'` is a random walk with drift: `K'(t) = K'(t - 1) + d + σ e(t)` with `σ ≥ 0` and
   `e(t) ~ N(0, 1)`, `E[e(s) e(t)] = 0` for `s ≠ t`;
 * each `k'(·, i)` is a first-order autoregression `k'(t, i) = c₀(i) + c₁(i) k'(t - 1, i) +
-  σᵢ eᵢ(t)` with `σᵢ ≥ 0`, `eᵢ(t) ~ N(0, 1)`, and either `c₁(i) < 1` or `c₀(i) = 0` and
-  `c₁(i) = 1`, the random walk without drift;
+  σᵢ eᵢ(t)` with `σᵢ ≥ 0`, `eᵢ(t) ~ N(0, 1)`, `E[eᵢ(s) eᵢ(t)] = 0` for `s ≠ t`, and either
+  `c₁(i) < 1` or `c₀(i) = 0` and `c₁(i) = 1`, the random walk without drift;
 
 and the forecast log death rates are, for `t > T`,
-`log m(x, T, i) + B(x) [K'(t) - K(T)] + b(x, i) [k'(t, i) - k(T, i)]`.
+`log m(x, T, i) + B(x) [K'(t) - K(T)] + b(x, i) [k'(t, i) - k(T, i)]`. The drift `d`, the
+coefficients `c₀(i)`, `c₁(i)` and the standard deviations `σ`, `σᵢ` are any values: the source
+estimates them from `K` and `k` and, in its forecast trajectories (10), also draws `d`, `c₀(i)` and
+`c₁(i)` around their estimates; that estimation error is not modelled here.
 
-The group's death rates `m_G` and the life-table map `e₀` are given: the source fits the group as
-a whole and mentions averaging its members' death rates unweighted as an alternative (note i), and
-it does not say how life expectancy is computed from death rates. The source fixes the split
+The group's death rates `m_G` and the life-table map `e₀` are parameters, and any map `e₀` is
+accepted: the source fits the group as a whole and mentions averaging its members' death rates
+unweighted as an alternative (note i), and it does not say how life expectancy is computed from
+death rates. The source fixes the split
 of each singular component between its age and time vectors by a normalization that is not
 imposed here: only the products `B(x) K₀(t)` and `b(x, i) k(t, i)` are determined.
 
@@ -122,16 +122,16 @@ def IsAugmentedCommonFactorModel (e₀ : (Fin (w + 1) → ℝ) → ℝ)
     (f : ι → Fin (w + 1) → ℕ → Ω → ℝ) : Prop :=
   IsProbabilityMeasure P ∧ (∀ i x t, 0 < m i x t) ∧ (∀ x t, 0 < mG x t) ∧
     (∃ K₀, IsFirstSingularComponent (centredLogRates mG) B K₀) ∧
-    (∀ t, e₀ (fun x => Real.exp (timeAverage (fun x t => Real.log (mG x t)) x + B x * K t)) =
-      eG t) ∧
+    (∀ t, e₀ (fun x => Real.exp ((𝔼 s, Real.log (mG x s)) + B x * K t)) = eG t) ∧
     (∀ i, IsFirstSingularComponent (Matrix.of fun x t =>
-      Real.log (m i x t) - timeAverage (fun x t => Real.log (m i x t)) x - B x * K t)
+      Real.log (m i x t) - (𝔼 s, Real.log (m i x s)) - B x * K t)
         (b i) (k i)) ∧
     (∃ (d σ : ℝ) (e : ℕ → Ω → ℝ), 0 ≤ σ ∧ (∀ t, P.map (e t) = gaussianReal 0 1) ∧
       (∀ s t, s ≠ t → ∫ ω, e s ω * e t ω ∂P = 0) ∧ (∀ ω, K' T ω = K (Fin.last T)) ∧
       ∀ t, T < t → ∀ ω, K' t ω = K' (t - 1) ω + d + σ * e t ω) ∧
     (∀ i, ∃ (c₀ c₁ σᵢ : ℝ) (eᵢ : ℕ → Ω → ℝ), (c₁ < 1 ∨ c₀ = 0 ∧ c₁ = 1) ∧ 0 ≤ σᵢ ∧
-      (∀ t, P.map (eᵢ t) = gaussianReal 0 1) ∧ (∀ ω, k' i T ω = k i (Fin.last T)) ∧
+      (∀ t, P.map (eᵢ t) = gaussianReal 0 1) ∧
+      (∀ s t, s ≠ t → ∫ ω, eᵢ s ω * eᵢ t ω ∂P = 0) ∧ (∀ ω, k' i T ω = k i (Fin.last T)) ∧
       ∀ t, T < t → ∀ ω, k' i t ω = c₀ + c₁ * k' i (t - 1) ω + σᵢ * eᵢ t ω) ∧
     ∀ i x t, T < t → ∀ ω,
       f i x t ω = forecastLogRate m B K b k (fun s => K' s ω) (fun j s => k' j s ω) i x t

@@ -18,6 +18,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 namespace Domains.Economics.Actuarial.AugmentedCommonFactor.Tests
 
 open MeasureTheory ProbabilityTheory
+open scoped BigOperators
 
 variable {ι : Type*} {w T : ℕ}
 
@@ -30,13 +31,16 @@ example (M : Matrix (Fin (w + 1)) (Fin (T + 1)) ℝ) : ∃ b k, IsFirstSingularC
 
 -- `a(x, i)` is the time average (4) of the log death rates.
 example (L : Fin (w + 1) → Fin (T + 1) → ℝ) (x : Fin (w + 1)) :
-    timeAverage L x = (∑ t, L x t) / (T + 1) := rfl
+    𝔼 t, L x t = (∑ t, L x t) / (T + 1) := by
+  rw [Fintype.expect_eq_sum_div_card, Fintype.card_fin]
+  push_cast
+  ring
 
 -- The model (6) with its error: log death rates are the time average, the common factor, the
 -- specific factor and the remainder.
 example (m : Fin (w + 1) → Fin (T + 1) → ℝ) (B b : Fin (w + 1) → ℝ) (K k : Fin (T + 1) → ℝ)
     (x : Fin (w + 1)) (t : Fin (T + 1)) :
-    let a := timeAverage (fun x t => Real.log (m x t)) x
+    let a := 𝔼 s, Real.log (m x s)
     Real.log (m x t) =
       a + B x * K t + b x * k t + (Real.log (m x t) - a - B x * K t - b x * k t) := by
   intro a
@@ -95,20 +99,20 @@ example (e₀ : (Fin (w + 1) → ℝ) → ℝ) (m : ι → Fin (w + 1) → Fin (
       (centredLogRates mG).exists_orthogonalGroup_rectangularDiagonal_antitone
     exact ⟨_, _, U, V, σ, hσ, hanti, hzero, hM, fun _ _ => rfl⟩
   have hbk : ∀ i, ∃ bi ki, IsFirstSingularComponent (Matrix.of fun x t =>
-      Real.log (m i x t) - timeAverage (fun x t => Real.log (m i x t)) x - B x * K t) bi ki :=
+      Real.log (m i x t) - (𝔼 s, Real.log (m i x s)) - B x * K t) bi ki :=
     fun i => by
       obtain ⟨U, V, σ, hσ, hanti, hzero, hM⟩ :=
         Matrix.exists_orthogonalGroup_rectangularDiagonal_antitone _ _ (Matrix.of fun x t =>
-          Real.log (m i x t) - timeAverage (fun x t => Real.log (m i x t)) x - B x * K t)
+          Real.log (m i x t) - (𝔼 s, Real.log (m i x s)) - B x * K t)
       exact ⟨_, _, U, V, σ, hσ, hanti, hzero, hM, fun _ _ => rfl⟩
   choose b k hbk using hbk
   obtain ⟨hmap, hunc⟩ := gaussian_coordinates
-  refine ⟨fun t => e₀ fun x => Real.exp (timeAverage (fun x t => Real.log (mG x t)) x +
-      B x * K t), B, K, b, k, fun _ _ => K (Fin.last T), fun i _ _ => k i (Fin.last T),
+  refine ⟨fun t => e₀ fun x => Real.exp ((𝔼 s, Real.log (mG x s)) + B x * K t), B, K, b, k,
+    fun _ _ => K (Fin.last T), fun i _ _ => k i (Fin.last T),
     fun i x t ω => forecastLogRate m B K b k (fun _ => K (Fin.last T))
       (fun j _ => k j (Fin.last T)) i x t, inferInstance, hm, hmG, ⟨K, hBK⟩, fun _ => rfl, hbk,
     ⟨0, 0, fun t ω => ω t, le_rfl, hmap, hunc, fun _ => rfl, fun _ _ _ => by ring⟩,
-    fun i => ⟨0, 1, 0, fun t ω => ω t, Or.inr ⟨rfl, rfl⟩, le_rfl, hmap, fun _ => rfl,
+    fun i => ⟨0, 1, 0, fun t ω => ω t, Or.inr ⟨rfl, rfl⟩, le_rfl, hmap, hunc, fun _ => rfl,
       fun _ _ _ => by ring⟩, fun _ _ _ _ _ => rfl⟩
 
 end Domains.Economics.Actuarial.AugmentedCommonFactor.Tests
