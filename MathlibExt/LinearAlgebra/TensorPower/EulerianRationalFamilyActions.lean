@@ -56,11 +56,12 @@ theorem coefficientEulerianLambda_mul (n : ℕ) (a b : ℚ) :
       b) = _
   rw [← map_mul, Equiv.Perm.eulerianLambda_mul]
 
-/-- The eigenvalue on an Eulerian summand.
+/-- The projector action relation for an Eulerian summand.
 
-For a commutative ℚ-algebra k, k-modules M,V, i ≤ n and a ∈ ℚ, the action Aₙ(a) composed
-with the projector eₙ⁽ⁱ⁾ equals algebraMap(aⁱ) times that projector on M ⊗ V⊗n. -/
-theorem coefficientEulerianLambda_comp_eulerian (n i : ℕ) (hi : i ≤ n) (a : ℚ) :
+For a commutative ℚ-algebra k, k-modules M,V, n,i : ℕ and a ∈ ℚ, the action Aₙ(a) composed
+with the projector eₙ⁽ⁱ⁾ equals algebraMap(aⁱ) times that projector on M ⊗ V⊗n.
+The equation does not assert that the projector image is nonzero. -/
+theorem coefficientEulerianLambda_comp_eulerian (n i : ℕ) (a : ℚ) :
     (coefficientRationalPermutationAction (k := k) (M := M) (V := V) n (Equiv.Perm.eulerianLambda n
       a)).comp
       (coefficientRationalPermutationAction (k := k) (M := M) (V := V) n (Equiv.Perm.eulerianElement
@@ -71,7 +72,7 @@ theorem coefficientEulerianLambda_comp_eulerian (n i : ℕ) (hi : i ≤ n) (a : 
     (Equiv.Perm.eulerianLambda n a) *
     coefficientRationalPermutationAction (k := k) (M := M) (V := V) n (Equiv.Perm.eulerianElement n
       i) = _
-  rw [← map_mul, Equiv.Perm.eulerianLambda_mul_eulerianElement n i hi a,
+  rw [← map_mul, Equiv.Perm.eulerianLambda_mul_eulerianElement n i a,
     coefficientRationalPermutationAction_smul]
 
 /-- The Eulerian convolution equivalence at a nonzero parameter.
