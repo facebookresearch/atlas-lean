@@ -1,150 +1,158 @@
 # Merging pull requests
 
-Step 5 of the [typical workflow](../../CONTRIBUTING.md#a-typical-workflow): how
-an approved pull request reaches `main`, and the checks it must pass.
-
 ## How PRs merge
 
-`main` takes changes only through GitHub's merge queue; do not push to it
-directly. When a PR is ready to merge and its required checks have passed, add
-it to the queue. The queue adds it to `main` only if the required checks pass
-on it on top of `main` and the PRs queued ahead of it.
+Maintainers merge approved pull requests in batches. Each batch takes every
+pull request that is ready when it starts, with no cap, so batches run one
+after another, each currently two to three hours from start to push. In the
+seven batches pushed on 12 December 2026 before 21:00 UTC, 277 pull requests
+landed, from 1 to 99 per batch. Do not push to `main` yourself, and do not
+rely on GitHub's merge queue or auto-merge.
 
-Before you queue a PR, run `python3 -I scripts/queue/preflight.py <number>` from
-an up-to-date checkout of `main`, never from the PR's branch. It prints READY or
-NOT READY and what to do next. With `--enqueue` it queues a READY PR with
-`enqueuePullRequest`, pinned to the head it checked. The
-[atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md) skill gives the
-rules that no check enforces. Never push to a queued PR. Take a PR out of the
-middle of the queue only when it is known to be bad. After a bump, check PRs
-again before you queue them. [Merging in detail](merging.md)
-gives what preflight checks and the rest.
+A pull request joins a batch when:
 
-Codex review is retired: no pull request needs it.
-[Codex review retired](#codex-review-retired) says which approval each pull
-request needs instead.
+- it comes from an onboarded contributor, targets `main` and is not a draft;
+- it has a GitHub approval at its exact current head from someone other than
+  its author that counts under [Who may approve](#who-may-approve), and whose
+  review covers every statement page the pull request touches, other than
+  pages held out of its landing;
+- each file whose code owner must be a maintainer (workflows, files that the
+  required checks read, the Mathlib-moves ledger in `scripts/mathlib-moves.d/`)
+  has that code owner's approval;
+- no change request stands at its head, from a person or a review agent;
+- each
+  [held page](../graph/maintaining.md#splits-held-pages-and-withheld-declarations)
+  it touches keeps its hold, and changes only with a maintainer's sign-off for
+  that page;
+- it has not merged before, unless its new approved head descends from the
+  head that merged.
 
-## How the queue merges
+[Who may approve](#who-may-approve) says which approval each pull request
+needs.
 
-The queue tests a PR on top of the current `main` and the PRs queued ahead of
-it, and adds it to `main` as a merge commit only if the required checks pass on
-that combined tree (**Only merge non-failing pull requests**), so each commit
-the queue adds to `main`'s first-parent history has passed them on its own
-tree.
+Maintainers resolve a conflict with `main`, or with the pull requests ahead
+in the batch, in the pull request's landing merge, and someone other than
+whoever resolved it reviews the resolution; a conflict that needs the
+author's judgment waits until the author merges `main` into the pull request.
+When a review's findings are mechanical, maintainers may add a fix commit on
+top of the approved head, reviewed at its own exact head. The GitHub
+workflows' results help, but the gate is the checks on the combined batch.
 
-## What preflight checks
+### A batch, step by step
 
-`python3 -I scripts/queue/preflight.py <number>` checks Codex's approval of the
-exact head and the required checks. It checks that CI tested the head on a
-`main` that has the current pins, less than 6 hours ago. It checks conflicts
-with `main` and the queued PRs, and declarations that a queued PR also adds.
+1. **Freeze.** The maintainers' integration agent lists every pull request
+   that meets the conditions above, reading heads and reviews from GitHub
+   at that moment.
+2. **Build.** On a branch from the current `main`, it adds one row per pull
+   request: a merge of the approved head, with any fix commit or conflict
+   resolution. The maintainers' own reviewed changes to what is already on
+   `main` (page and docstring fixes, tool fixes) ride in the batch as rows of
+   their own.
+3. **Check.** The [checks on the batch](#checks-on-the-batch) run on the
+   combined tree.
+4. **Drop.** A row that fails a check, or whose pull request gets a new head
+   after the freeze, leaves the batch with whatever depends on it; the other
+   rows are replayed without it and go on. The batch is rebuilt as a whole
+   only when `main` moves under it (its rows are then replayed on the new
+   `main`) or when a failure cannot be traced to particular rows. A dropped
+   pull request joins the next batch once it meets the conditions again; if
+   it needs its author, a review or a comment says what.
+5. **Push.** A maintainer's publishing step moves `main` to the batch
+   ([The push](#the-push)).
 
-## Codex review retired
+Each row is one commit on `main`'s first-parent history, so
+`git log --first-parent main` lists the rows in the order they landed:
 
-Codex's review job has reached no verdict on any pull request since 25 November
-2026, first because of a spending limit and then because of the size of its
-checkout, and Codex review is now retired: no pull request needs Codex's
-review. The Codex workflow (`.github/workflows/codex.yml`) is kept, so that it
-can be switched back on; until a maintainer changes this paragraph to do so,
-this paragraph applies. Each pull request needs an approval at its exact head, posted from an account attributable to a named
-person (their own account, or an app or agent account whose approval names the
-maintainer who runs it; not a workflow's or other shared login), by a
-maintainer, someone with write access, an agent one of them runs, or a reviewer
-the maintainers have vetted for it, who authored and committed none of its
-commits and is on no side that did (a person and the agents acting for them
-count as one side), besides every other approval
-[CONTRIBUTING.md](../../CONTRIBUTING.md) requires. A NOT READY from preflight
-whose only failure is Codex's missing verdict does not hold such a pull request
-back, but `--enqueue` refuses it: a maintainer, or an agent a
-maintainer runs, queues it by hand, pinned to the approved head (its merge box,
-or `enqueuePullRequest` with `expectedHeadOid`), after checking that every other
-item of preflight passes and that no change request stands, and says in the pull
-request what was checked, which approval stands in for Codex's review, and why
-its reviewer is eligible, naming the maintainers' vetting when that is the
-reason. A Codex change request still blocks, even where preflight reports only a
-missing verdict. One from an earlier head clears when the approval at the exact
-head says how each of its findings was addressed; it may then be dismissed with
-a note that lists them, and once dismissed it no longer blocks. A Codex change
-request at the exact head is never dismissed, and one dismissed there still
-blocks until the approval this paragraph requires, at a later head, says how
-each of its findings was addressed. A change to this paragraph or its pointers
-also needs a maintainer's own approval at its exact head, never an agent's: an
-approving review from a maintainer on no side that authored or committed to it,
-or, on a pull request from that maintainer's own account, a comment the
-maintainer posts in person that approves the head by its full commit SHA.
+| Commit | What landed |
+| --- | --- |
+| `Merge pull request #N from owner/branch` | the pull request, at its approved head |
+| the same, with `Maintainers' fix <sha> carried.` in its message | the approved head with a maintainers' fix commit on top |
+| the same, with `Conflicts resolved in this landing merge:` and the files | the approved head, with the conflicts resolved in the merge |
+| `Squashes #N at <head>` | rarely, when its history cannot land as it is: the approved head's changes as one commit, its author kept and co-authors credited |
+| any other subject | a maintainers' reviewed change to what is on `main` |
 
-## Ways to queue a pull request
+### Checks on the batch
 
-Once the repository's **Allow auto-merge** setting is on, the Auto-merge
-workflow (`.github/workflows/auto-merge.yml`) turns on auto-merge for every PR
-into `main` that is not a draft, so that it joins the queue as soon as it has
-its approvals and its required checks pass. A PR that must not merge yet
-carries a change request or stays a draft.
+Before a batch is pushed, the maintainers' tools check the combined tree:
 
-To queue a standalone PR, use one of:
+- a full build of the libraries and their tests, from a clean checkout;
+- an axiom audit (only `propext`, `Classical.choice` and `Quot.sound`, and no
+  `sorry` or other escape hatch) and a scan for forbidden constructs;
+- an import check: no dangling imports, and the libraries' layering kept (for
+  example, `MathlibExt` imports neither CSLib nor Physlib);
+- the graph and page checks: pages match the generator, link rows name
+  existing declarations, the maths renders, placements and the taxonomy hold,
+  no page is duplicated, and a held page changes only with a maintainer's
+  sign-off and keeps its hold;
+- `scripts/test_scripts.sh` and the preflight checks;
+- AutoformBot's own lint and tests, when the batch changes `autoform/`;
+- that the merge history lists exactly the batch's pull requests, and that
+  nothing collides with an open graph-sync batch;
+- just before the push, every pull request's head and reviews, read again
+  from GitHub, and the code owners' approvals of protected paths.
 
-- **Merge when ready** in the PR's merge box. Someone with write access can
-  select it before the checks pass, even while the repository's **Allow
-  auto-merge** setting is off; the PR then joins the queue when they pass.
-- `gh pr merge <number>`, which needs the repository's **Allow auto-merge**
-  setting: on a queue branch, `gh` 2.105.0 asks GitHub to turn on auto-merge,
-  which GitHub refuses while that setting is off
-  ([cli/cli#13398](https://github.com/cli/cli/issues/13398)). With it on, the
-  PR is queued at once if its required checks have passed, and otherwise when
-  they pass. `--match-head-commit <sha>` checks the head only when you run the
-  command. The queue sets the merge method and the commit message, so
-  `--merge`, `--squash`, `--subject` and `--body` have no effect, and `gh`
-  refuses `--delete-branch`.
-- The GraphQL mutation `enqueuePullRequest` (`pullRequestId`, and
-  `expectedHeadOid` to pin the head). It queues the PR only if it can be queued
-  now, and otherwise returns an error that says why; it never merges directly.
+A finding drops that pull request, and whatever depends on it, from the batch;
+it never blocks the rest.
 
-## Stacks, the API and the queue's limits
+### The push
 
-To queue a stack of pull requests (its branches must be in this repository), use
-the merge box of the highest PR you want to merge, or `PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
-`"merge_action": "merge_queue"` on that PR. Either queues that PR together with
-every open PR below it in the stack.
+The rows sit on top of the `main` the batch was built on, and the push is a
+fast-forward: `main` moves only if nobody pushed in between. If `main` has
+moved, each row is replayed on the new `main` with the same changes, and only
+what the new `main` brings is checked again before the push. GitHub then
+marks each pull request merged, since its head is in `main`. A squashed pull
+request is closed with a note naming the commit that landed it.
 
-`main` refuses direct merges, including those of the REST endpoint
-`PUT /repos/{owner}/{repo}/pulls/{number}/merge`, which does not support merge
-queues, and of the GraphQL mutation `mergePullRequest`. Scripts and bots should
-use `enqueuePullRequest` for a standalone PR, or
-`PUT /repos/{owner}/{repo}/pulls/{number}/merge-async` with
-`"merge_action": "merge_queue"`, which GitHub requires for a stack of pull
-requests; both only ever queue. `merge-async` answers `202` when it accepts the
-request, `200` if the PR is already queued or merged, and `409` if another
-request is pending; `GET .../merge-async/{uuid}` gives a request's result. A
-queue request is not a merge: read the PR's state afterwards to learn whether
-it was queued, merged, or removed from the queue.
+While a pull request waits:
 
-The queue builds up to 100 merge groups at once, and consecutive PRs that pass
-land together, up to 30 at a time; GitHub may exceed that by up to half to keep
-a stack together. The queue removes a PR whose required checks fail on its merge
-group, or do not conclude within 6 hours; the PR's timeline says why, and the
-PRs behind it rebuild without it. In a stack of pull requests, the PRs above it
-in the stack leave the queue too. Fix the PR and queue it again. To take a PR
-out of the queue, use **Remove from queue** on the PR or on the queue's page, or
-the GraphQL mutation `dequeuePullRequest` (for example through `gh api
-graphql`); there is no `gh pr` command for it.
+- Don't push to it once it is approved, unless you want a new review: a new
+  head needs a new approval, and drops the pull request from the batch under
+  way.
+- Don't rewrite an approved head's history.
+- Don't edit its description after it merges
+  ([why](../contributing/graph-in-pull-requests.md#the-graph-line)).
 
-## The Merge queue retry workflow
+A graph-sync batch lands through its own pull request once a code owner has
+reviewed it; if `main` has moved by then, it lands as a merge onto the current
+`main`, with the checks run again.
 
-The Merge queue retry workflow (`.github/workflows/merge-queue-retry.yml`)
-re-runs a merge group's failed jobs once when every failed required check of
-that merge group failed for an infrastructure reason (a lost runner, or a
-truncated answer or server error from GitHub's API) while the PR is still
-queued with it, so that a flaky check does not remove the PR and
-restart the builds behind it. It never removes a PR from the queue; for other
-failures its run summary only records whether it would have removed the PR
-early. It records what it would do, and re-runs nothing, unless the repository
-variable `MERGE_QUEUE_RETRY` is `active`.
+## Changes to `.github/`
 
-## Queueing a bump
+The batches cannot change workflow files. A pull request that touches
+`.github/` outside the issue templates merges on GitHub instead: a code owner
+other than its author approves its exact head, the
+[required checks](checks.md#required-checks) pass, and a maintainer merges
+it. Tell the maintainers first, so that their next batch lands around it; the
+batch under way is then replayed on the new `main`.
 
-Queue a Lean or Mathlib bump like any other PR, preferably at a quiet time. With
-new pins, CI can fetch Mathlib's cache but must rebuild ATLAS when there is no
-matching `.lake/build` cache; the v4.36.0 bump's PR build took 316 minutes.
-Merge groups behind the bump can build in parallel but cannot land ahead of it,
-and they may repeat that rebuild until a successful `main` build saves a cache
-for the new pins.
+## Who may approve
+
+Each pull request needs an independent approval at its exact head (for
+example, Charles Arnal's agent or the maintainers' review agents) plus the
+maintainers' own quality and security gates (the
+[checks on the batch](#checks-on-the-batch) and the
+[required checks](checks.md#required-checks)), besides every other approval
+[CONTRIBUTING.md](../../CONTRIBUTING.md) requires. The approval is posted from
+an account attributable to a named person (their own account, or an app or
+agent account whose approval names the maintainer who runs it; not a
+workflow's or other shared login), by a maintainer, someone with write access,
+an agent one of them runs, or a reviewer the maintainers have vetted for it.
+An approval counts for the merge queue when it is at the exact head and its
+approver is a code owner (CODEOWNERS at the PR's base) of every changed path
+that CODEOWNERS covers; for a pull request that changes no covered path, an
+approval by someone with write access to the repository counts.
+
+- Its approver authored and committed none of its commits and is on no side
+  that did (a person and the agents acting for them count as one side).
+
+A change to this section or its pointers needs the same independent exact-head
+approval and gates, and nothing more.
+
+## GitHub's merge queue (not used today)
+
+`main`'s rules still configure GitHub's merge queue, but nothing lands through
+it today. It tests each entry on top of `main` and the entries ahead of it, and
+lands it only if the required checks pass on that tree. If it is used again,
+follow the [atlas-merge-queue](../../.agents/skills/atlas-merge-queue/SKILL.md)
+skill.
+`.github/workflows/auto-merge.yml` serves it.
