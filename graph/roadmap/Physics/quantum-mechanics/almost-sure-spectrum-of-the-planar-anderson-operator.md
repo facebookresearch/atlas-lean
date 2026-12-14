@@ -15,12 +15,22 @@ for every $u$ and every site, and its spectrum in the complex bounded-operator a
 ## Proof depends on
 
 - [Bounded self-adjoint realization](anderson-operator-exists-ae.md)
+- [Discrete Laplacian on the integer lattice](electronic-models-in-solids/random-lattice-schrodinger-operators/discrete-laplacian-on-the-integer-lattice.md)
+- [Spectrum of the discrete Laplacian](electronic-models-in-solids/random-lattice-schrodinger-operators/spectrum-of-the-discrete-laplacian.md)
+- [Support of the single-site distribution](electronic-models-in-solids/random-lattice-schrodinger-operators/support-of-the-single-site-distribution.md)
+- [Almost-sure recurrence of finite potential patterns](electronic-models-in-solids/random-lattice-schrodinger-operators/almost-sure-recurrence-of-finite-potential-patterns.md)
+- [Translation invariance of the discrete Laplacian](electronic-models-in-solids/random-lattice-schrodinger-operators/translation-invariance-of-the-discrete-laplacian.md)
+- [Spectrum of a diagonal operator](../../Analysis/operator-theory/integral-and-multiplication/diagonal-operators/spectrum-diagonal-clm.md)
+- [Approximate eigenvalue of an operator](../../Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-approximate-eigenvalue.md)
 - [Approximate eigenvalues belong to the spectrum](../../Analysis/operator-theory/spectral-theory/approximate-point-spectrum/mem-spectrum-of-is-approximate-eigenvalu.md)
-- [Spectrum of a bounded self-adjoint operator](../../Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc.md)
+- [Spectrum bounds over all vectors](../../Analysis/operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/self-adjoint-spectrum-subset-icc.md)
+- [Second Borel–Cantelli lemma for independent measurable sets](../../Probability/foundations/borel-cantelli-lemmas/second-borel-cantelli-lemma/measure-limsup-eq-one.md)
 
 ## Expansion
 
-For the upper inclusion, bound the norm of each translation by one and that of the diagonal multiplier by $h$. For the reverse inclusion, first prove that for each tolerance and side length, disjoint trials almost surely include a box where all potentials approximate a fixed interior value. Choose a countable family of tolerances, lengths and potential levels to get one full-measure event. Cut off plane waves on these boxes, estimate the boundary error relative to the norm, and use approximate eigenvalues and closedness of the spectrum to include both endpoints.
+Prove that every point of the spectrum of the discrete Laplacian on $\ell^2(\mathbb Z^2)$ is an approximate eigenvalue with finitely supported approximate eigenvectors, the part of the Weyl criterion that Kirsch's proof of Theorem 3.9 cites to M. Reed and B. Simon, *Methods of Modern Mathematical Physics I*, and to J. Weidmann, *Linear Operators in Hilbert Spaces*.
+
+Prove that $H=4I-(H_0+V')$, where $H_0$ is the discrete Laplacian and $V'=-V$ has independent site values with the same uniform law on $[-h,h]$ (whose support is $[-h,h]$), so that Kirsch's equality $\sigma(H_0+V')=[0,8]+[-h,h]$ (Theorem 3.9 with $d=2$) gives the stated spectrum.
 
 ## Sources
 
