@@ -18,23 +18,13 @@ import Mathlib.Tactic
 @[expose] public section
 namespace PairedPicks
 
-/-- **All selections of positions are listed by the word spelled at those positions.**
-Different position choices with the same spelling are separate entries. The empty word
-has the single empty selection.
-
-Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
-§1.5, pp. 6–7, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
-text defines subsequences by deletion. Defined here. -/
-def picks {A : Type*} : List A → List (List A)
-  | [] => [[]] | a::s => picks s ++ (picks s).map (a::·)
-
 /-- **The embeddings of a prescribed word count the positional selections spelling it.**
 The target word is fixed; this count is not a membership indicator.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, pp. 6–7, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
 text describes subsequences. Defined here. -/
-def embeddings {A : Type*} [DecidableEq A] (s w : List A) := (picks s).count w
+def embeddings {A : Type*} [DecidableEq A] (s w : List A) := s.sublists'.count w
 
 /-- **The size-$k$ alignment census counts pairs of equal-spelling positional selections.**
 Select positions independently in the two supplied words. Only matching spellings of the
@@ -44,7 +34,7 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 §1.5, pp. 6–7, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
 text defines ordered subsequences. Defined here. -/
 def census {A : Type*} [DecidableEq A] (s t : List A) (k : Nat) :=
-  (((picks s).filter (fun w => w.length=k)).map (embeddings t)).sum
+  ((s.sublists'.filter (fun w => w.length=k)).map (embeddings t)).sum
 
 /-- **Extending both words gives an inclusion-exclusion law for alignment counts at each size.**
 For positive size, dropping either first letter counts the selections that omit at least
@@ -57,23 +47,23 @@ Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 201
 §1.5, pp. 6–7, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The
 source defines subsequence selection. Proved here. -/
 theorem relation {A : Type*} [DecidableEq A] (s t : List A) (a b : A) (k : Nat) :
-    census s t 0=1 ∧ census s t k=(∑ w ∈ ((picks s).filter (fun w => w.length=k)).toFinset,
+    census s t 0=1 ∧ census s t k=(∑ w ∈ (s.sublists'.filter (fun w => w.length=k)).toFinset,
       embeddings s w*embeddings t w) ∧
     census (a::s) (b::t) (k+1)+census s t (k+1)=
       census (a::s) t (k+1)+census s (b::t) (k+1)+(if a=b then census s t k else 0) := by
-  have empty (x : List A) : (picks x).count []=1 := by
-    induction x with | nil => rfl | cons c x ih => simp [picks,ih,List.count_eq_zero]
-  have zero (x : List A) : ((picks x).filter (fun w => w.length=0))=[[]] := by
+  have empty (x : List A) : x.sublists'.count []=1 := by
+    induction x with | nil => rfl | cons c x ih => simp [List.sublists'_cons,ih,List.count_eq_zero]
+  have zero (x : List A) : (x.sublists'.filter (fun w => w.length=0))=[[]] := by
     induction x with
     | nil => rfl
     | cons c x ih =>
-      simpa [picks,List.filter_append,List.filter_map,Function.comp_def] using ih
+      simpa [List.sublists'_cons,List.filter_append,List.filter_map,Function.comp_def] using ih
   have hit (c : A) (x y : List A) (d : A) : embeddings (c::x) (d::y)=
       embeddings x (d::y)+(if c=d then embeddings x y else 0) := by
     by_cases h : c=d
-    · subst d; simp [embeddings,picks,List.count_map_of_injective,List.cons_injective]
-    · have ne : (d::y) ∉ (picks x).map (c::·) := by simp [h]
-      simp [embeddings,picks,h,List.count_eq_zero.mpr ne]
+    · subst d; simp [embeddings,List.sublists'_cons,List.count_map_of_injective,List.cons_injective]
+    · have ne : (d::y) ∉ x.sublists'.map (c::·) := by simp [h]
+      simp [embeddings,List.sublists'_cons,h,List.count_eq_zero.mpr ne]
   let sum (x : List (List A)) (f : List A → Nat) := (x.map f).sum
   have group (xs : List (List A)) (f : List A → Nat) :
       sum xs f=∑ w ∈ xs.toFinset,xs.count w*f w := by
@@ -85,8 +75,9 @@ theorem relation {A : Type*} [DecidableEq A] (s t : List A) (a b : A) (k : Nat) 
     have len : w.length=k := by simpa using (List.mem_filter.mp (List.mem_toFinset.mp m)).2
     rw [List.count_filter (by simp [len])]; rfl
   · have peel (c : A) (x y : List A) : census (c::x) y (k+1)=census x y (k+1)+
-        sum ((picks x).filter (fun w => w.length=k)) (fun w => embeddings y (c::w)) := by
-      simp [census,picks,List.filter_append,List.filter_map,List.map_map,Function.comp_def,sum]
+        sum (x.sublists'.filter (fun w => w.length=k)) (fun w => embeddings y (c::w)) := by
+      simp [census,List.sublists'_cons,List.filter_append,
+        List.filter_map,List.map_map,Function.comp_def,sum]
     rw [peel,peel]; by_cases eq : a=b
     · subst b; have add (xs : List (List A)) : sum xs (fun w => embeddings (a::t) (a::w))=
           sum xs (fun w => embeddings t (a::w))+sum xs (embeddings t) := by
