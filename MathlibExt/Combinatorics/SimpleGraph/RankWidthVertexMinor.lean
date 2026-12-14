@@ -97,6 +97,76 @@ private theorem sym2_ne_of_subtype {p q b' c' : D.ι}
   · exact Sym2.eq_iff.mpr (Or.inl ⟨congrArg Subtype.val h1, congrArg Subtype.val h2⟩)
   · exact Sym2.eq_iff.mpr (Or.inr ⟨congrArg Subtype.val h1, congrArg Subtype.val h2⟩)
 
+/-- **Reachability passes to the pruned graph.** Let `G₁ ≤ D.T` be a graph on the tree nodes
+and `G₂` a graph on the nodes other than `i0` and `u`, such that every `G₁`-edge between nodes
+other than `i0` and `u` is a `G₂`-edge and `G₂` contains the new edge `ab`. Suppose `u` is the
+only tree neighbour of `i0`, the tree neighbours of `u` are exactly `i0`, `a` and `b`, where
+`a, b ≠ i0`, and `a` and `b` are both adjacent to `u` in the tree. If `y` is `G₁`-reachable
+from `x ≠ i0, u`, then in `G₂`: `y` is reachable from `x` when `y ≠ i0, u`; both `a` and `b`
+are reachable from `x` when `y = u`; and `a` or `b` is reachable from `x` when `y = i0`. -/
+private theorem reachable_pruned_of_reachable_of_le
+    (ha0 : a ≠ i0) (hb0 : b ≠ i0) (hau : D.T.Adj a u) (hub : D.T.Adj b u)
+    (hN0 : D.T.neighborSet i0 = {u}) (hN : D.T.neighborSet u = {i0, a, b})
+    {G₁ : SimpleGraph D.ι} {G₂ : SimpleGraph {i : D.ι // i ≠ i0 ∧ i ≠ u}} (hle : G₁ ≤ D.T)
+    (hstep : ∀ {z w : D.ι} (hz : z ≠ i0 ∧ z ≠ u) (hw : w ≠ i0 ∧ w ≠ u),
+      G₁.Adj z w → G₂.Adj ⟨z, hz⟩ ⟨w, hw⟩)
+    (new_ab : G₂.Adj ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩)
+    {x : D.ι} (hx : x ≠ i0 ∧ x ≠ u) {y : D.ι} (h : G₁.Reachable x y) :
+    (∀ hy0 : y ≠ i0, ∀ hyu : y ≠ u, G₂.Reachable ⟨x, hx⟩ ⟨y, ⟨hy0, hyu⟩⟩) ∧
+    (y = u →
+      G₂.Reachable ⟨x, hx⟩ ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ ∧
+        G₂.Reachable ⟨x, hx⟩ ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩) ∧
+    (y = i0 →
+      G₂.Reachable ⟨x, hx⟩ ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ ∨
+        G₂.Reachable ⟨x, hx⟩ ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩) := by
+  have adj_i0 : ∀ z, D.T.Adj z i0 → z = u := by
+    intro z hz
+    have hz' : z ∈ D.T.neighborSet i0 := hz.symm
+    rw [hN0] at hz'
+    exact Set.mem_singleton_iff.mp hz'
+  have adj_u : ∀ z, D.T.Adj z u → z = i0 ∨ z = a ∨ z = b := by
+    intro z hz
+    have hz' : z ∈ D.T.neighborSet u := hz.symm
+    rw [hN] at hz'
+    simpa using hz'
+  rw [reachable_iff_reflTransGen] at h
+  induction h with
+  | refl =>
+    refine ⟨fun _ _ => Reachable.refl _, fun h => absurd h hx.2, fun h => absurd h hx.1⟩
+  | tail hbc hadj ih =>
+    rename_i mid last
+    have hT : D.T.Adj mid last := hle hadj
+    obtain ⟨ih1, ih2, ih3⟩ := ih
+    refine ⟨?_, ?_, ?_⟩
+    · intro hy0 hyu
+      by_cases hmid0 : mid = i0
+      · rw [hmid0] at hT
+        exact absurd (adj_i0 _ hT.symm) hyu
+      by_cases hmidu : mid = u
+      · rw [hmidu] at hT
+        rcases adj_u _ hT.symm with rfl | rfl | rfl
+        · exact absurd rfl hy0
+        · exact (ih2 hmidu).1
+        · exact (ih2 hmidu).2
+      · exact (ih1 hmid0 hmidu).trans (hstep ⟨hmid0, hmidu⟩ ⟨hy0, hyu⟩ hadj).reachable
+    · intro hyu
+      rw [hyu] at hT
+      by_cases hmid0 : mid = i0
+      · rcases ih3 hmid0 with h | h
+        · exact ⟨h, h.trans new_ab.reachable⟩
+        · exact ⟨h.trans new_ab.symm.reachable, h⟩
+      by_cases hmidu : mid = u
+      · rw [hmidu] at hT
+        exact absurd hT (D.T.loopless.irrefl _)
+      · rcases adj_u _ hT with rfl | rfl | rfl
+        · exact absurd rfl hmid0
+        · exact ⟨ih1 hmid0 hmidu, (ih1 hmid0 hmidu).trans new_ab.reachable⟩
+        · exact ⟨(ih1 hmid0 hmidu).trans new_ab.symm.reachable, ih1 hmid0 hmidu⟩
+    · intro hy0
+      rw [hy0] at hT
+      have hmid : mid = u := adj_i0 _ hT
+      exact Or.inl (ih2 hmid).1
+
 private theorem reachable_pruned_of_reachable_old
     {hab : a ≠ b} {ha0 : a ≠ i0} {hb0 : b ≠ i0} {hau : D.T.Adj a u} {hub : D.T.Adj b u}
     {hN0 : D.T.neighborSet i0 = {u}} {hN : D.T.neighborSet u = {i0, a, b}}
@@ -130,23 +200,14 @@ private theorem reachable_pruned_of_reachable_old
     · have e1 : a = q := congrArg Subtype.val h1
       have e2 : b = p := congrArg Subtype.val h2
       rw [e1, e2]; exact hpq.symm
-  have adj_i0 : ∀ z, D.T.Adj z i0 → z = u := by
-    intro z hz
-    have hz' : z ∈ D.T.neighborSet i0 := hz.symm
-    rw [hN0] at hz'
-    exact Set.mem_singleton_iff.mp hz'
-  have adj_u : ∀ z, D.T.Adj z u → z = i0 ∨ z = a ∨ z = b := by
-    intro z hz
-    have hz' : z ∈ D.T.neighborSet u := hz.symm
-    rw [hN] at hz'
-    simpa using hz'
   have old_step : ∀ {z w : D.ι} (hz : z ≠ i0 ∧ z ≠ u) (hw : w ≠ i0 ∧ w ≠ u),
-      D.T.Adj z w → s(z, w) ≠ s(p, q) →
+      (D.T.deleteEdges {s(p, q)}).Adj z w →
       ((prunedTree (D := D) hab).deleteEdges {s(⟨p, hp⟩, ⟨q, hq⟩)}).Adj ⟨z, hz⟩ ⟨w, hw⟩ := by
-    intro z w hz hw hT hne
+    intro z w hz hw hzw
+    obtain ⟨hT, hne⟩ := deleteEdges_adj.mp hzw
     rw [deleteEdges_adj]
     refine ⟨Or.inl hT, ?_⟩
-    simp only [Set.mem_singleton_iff]
+    simp only [Set.mem_singleton_iff] at hne ⊢
     exact sym2_ne_of_subtype hne
   have new_ab : ((prunedTree (D := D) hab).deleteEdges {s(⟨p, hp⟩, ⟨q, hq⟩)}).Adj
       ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := by
@@ -154,50 +215,8 @@ private theorem reachable_pruned_of_reachable_old
     refine ⟨Or.inr (Or.inl ⟨rfl, rfl⟩), ?_⟩
     simp only [Set.mem_singleton_iff]
     exact hne_new
-  have new_ba : ((prunedTree (D := D) hab).deleteEdges {s(⟨p, hp⟩, ⟨q, hq⟩)}).Adj
-      ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := by
-    rw [deleteEdges_adj]
-    refine ⟨Or.inr (Or.inr ⟨rfl, rfl⟩), ?_⟩
-    simp only [Set.mem_singleton_iff]
-    simpa [Sym2.eq_swap] using hne_new
-  rw [reachable_iff_reflTransGen] at h
-  induction h with
-  | refl =>
-    refine ⟨fun _ _ => Reachable.refl _, fun h => absurd h hx.2, fun h => absurd h hx.1⟩
-  | tail hbc hstep ih =>
-    rename_i mid last
-    obtain ⟨hT, hne⟩ := deleteEdges_adj.mp hstep
-    simp only [Set.mem_singleton_iff] at hne
-    obtain ⟨ih1, ih2, ih3⟩ := ih
-    refine ⟨?_, ?_, ?_⟩
-    · intro hy0 hyu
-      by_cases hmid0 : mid = i0
-      · rw [hmid0] at hT
-        exact absurd (adj_i0 _ hT.symm) hyu
-      by_cases hmidu : mid = u
-      · rw [hmidu] at hT
-        rcases adj_u _ hT.symm with rfl | rfl | rfl
-        · exact absurd rfl hy0
-        · exact (ih2 hmidu).1
-        · exact (ih2 hmidu).2
-      · exact (ih1 hmid0 hmidu).trans (old_step ⟨hmid0, hmidu⟩ ⟨hy0, hyu⟩ hT hne).reachable
-    · intro hyu
-      rw [hyu] at hT
-      by_cases hmid0 : mid = i0
-      · rcases ih3 hmid0 with h | h
-        · exact ⟨h, h.trans new_ab.reachable⟩
-        · exact ⟨h.trans new_ba.reachable, h⟩
-      by_cases hmidu : mid = u
-      · rw [hmidu] at hT
-        exact absurd hT (D.T.loopless.irrefl _)
-      · rcases adj_u _ hT with rfl | rfl | rfl
-        · exact absurd rfl hmid0
-        · exact ⟨ih1 hmid0 hmidu, (ih1 hmid0 hmidu).trans new_ab.reachable⟩
-        · exact ⟨(ih1 hmid0 hmidu).trans new_ba.reachable, ih1 hmid0 hmidu⟩
-    · intro hy0
-      rw [hy0] at hT
-      have hmid : mid = u := adj_i0 _ hT
-      exact Or.inl (ih2 hmid).1
+  exact reachable_pruned_of_reachable_of_le ha0 hb0 hau hub hN0 hN (deleteEdges_le _) old_step
+    new_ab hx h
 
 
 private theorem sym2_ne_of_ne {z w p q : D.ι} (h1 : w ≠ p) (h2 : w ≠ q) :
@@ -399,58 +418,10 @@ private theorem reachable_pruned_of_reachable
     (y = i0 →
       (prunedTree (D := D) hab).Reachable ⟨x, hx⟩ ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ ∨
         (prunedTree (D := D) hab).Reachable ⟨x, hx⟩ ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩) := by
-  classical
-  have adj_i0 : ∀ z, D.T.Adj z i0 → z = u := by
-    intro z hz
-    have hz' : z ∈ D.T.neighborSet i0 := hz.symm
-    rw [hN0] at hz'
-    exact Set.mem_singleton_iff.mp hz'
-  have adj_u : ∀ z, D.T.Adj z u → z = i0 ∨ z = a ∨ z = b := by
-    intro z hz
-    have hz' : z ∈ D.T.neighborSet u := hz.symm
-    rw [hN] at hz'
-    simpa using hz'
   have new_ab : (prunedTree (D := D) hab).Adj ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩
       ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Or.inr (Or.inl ⟨rfl, rfl⟩)
-  have new_ba : (prunedTree (D := D) hab).Adj ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩
-      ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Or.inr (Or.inr ⟨rfl, rfl⟩)
-  rw [reachable_iff_reflTransGen] at h
-  induction h with
-  | refl =>
-    refine ⟨fun _ _ => Reachable.refl _, fun h => absurd h hx.2, fun h => absurd h hx.1⟩
-  | tail hbc hstep ih =>
-    rename_i mid last
-    obtain ⟨ih1, ih2, ih3⟩ := ih
-    refine ⟨?_, ?_, ?_⟩
-    · intro hy0 hyu
-      by_cases hmid0 : mid = i0
-      · rw [hmid0] at hstep
-        exact absurd (adj_i0 _ hstep.symm) hyu
-      by_cases hmidu : mid = u
-      · rw [hmidu] at hstep
-        rcases adj_u _ hstep.symm with rfl | rfl | rfl
-        · exact absurd rfl hy0
-        · exact (ih2 hmidu).1
-        · exact (ih2 hmidu).2
-      · exact (ih1 hmid0 hmidu).trans (show (prunedTree (D := D) hab).Adj
-          ⟨mid, ⟨hmid0, hmidu⟩⟩ ⟨last, ⟨hy0, hyu⟩⟩ from Or.inl hstep).reachable
-    · intro hyu
-      rw [hyu] at hstep
-      by_cases hmid0 : mid = i0
-      · rcases ih3 hmid0 with h | h
-        · exact ⟨h, h.trans new_ab.reachable⟩
-        · exact ⟨h.trans new_ba.reachable, h⟩
-      by_cases hmidu : mid = u
-      · rw [hmidu] at hstep
-        exact absurd hstep (D.T.loopless.irrefl _)
-      · rcases adj_u _ hstep with rfl | rfl | rfl
-        · exact absurd rfl hmid0
-        · exact ⟨ih1 hmid0 hmidu, (ih1 hmid0 hmidu).trans new_ab.reachable⟩
-        · exact ⟨(ih1 hmid0 hmidu).trans new_ba.reachable, ih1 hmid0 hmidu⟩
-    · intro hy0
-      rw [hy0] at hstep
-      have hmid : mid = u := adj_i0 _ hstep
-      exact Or.inl (ih2 hmid).1
+  exact reachable_pruned_of_reachable_of_le ha0 hb0 hau hub hN0 hN le_rfl
+    (fun _ _ hT => Or.inl hT) new_ab hx h
 
 private theorem not_reachable_deleteEdges_of_adj_u
     {s t : D.ι} (hsu : D.T.Adj s u) (htu : D.T.Adj t u) (hts : t ≠ s) (hsu_ne : s ≠ u) :
@@ -470,6 +441,54 @@ private theorem not_reachable_deleteEdges_of_adj_u
   simp [Walk.edges_append, Walk.edges_cons, hp, hne] at hmem
 
 
+/-- Let `a ≠ b`, and let `c` and `d` be the two endpoints of the new edge, in either order (so
+`c, d` is `a, b` or `b, a`, both nodes other than `i0` and `u`). If `c` is adjacent to `u` but not
+to `d` in the tree, and every tree neighbour of `i0` equals `u`, then `c` has as many neighbours
+in the pruned tree as in the original tree: the neighbour `u` is replaced by `d`. -/
+private theorem neighborSet_pruned_ncard_of_endpoint
+    {hab : a ≠ b} {c d : D.ι} (hc : c ≠ i0 ∧ c ≠ u) (hd : d ≠ i0 ∧ d ≠ u)
+    (hcd : (c = a ∧ d = b) ∨ (c = b ∧ d = a)) (hcu : D.T.Adj c u) (hnotcd : ¬ D.T.Adj c d)
+    (adj_i0 : ∀ z, D.T.Adj z i0 → z = u) :
+    ((prunedTree (D := D) hab).neighborSet ⟨c, hc⟩).ncard = (D.T.neighborSet c).ncard := by
+  classical
+  have := D.fintype
+  have huN : u ∈ D.T.neighborSet c := hcu
+  have hset : (prunedTree (D := D) hab).neighborSet ⟨c, hc⟩ =
+      Subtype.val ⁻¹' (D.T.neighborSet c \ {u}) ∪ {⟨d, hd⟩} := by
+    ext y
+    constructor
+    · intro hy
+      rcases hy with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
+      · exact Set.mem_union_left _ ⟨h, fun hh => y.2.2 (Set.mem_singleton_iff.mp hh)⟩
+      · refine Set.mem_union_right _ (Subtype.ext ?_)
+        rcases hcd with ⟨-, hdb⟩ | ⟨hcb, -⟩
+        · exact h2.trans hdb.symm
+        · exact absurd (h1.symm.trans hcb) hab
+      · refine Set.mem_union_right _ (Subtype.ext ?_)
+        rcases hcd with ⟨hca, -⟩ | ⟨-, hda⟩
+        · exact absurd (hca.symm.trans h1) hab
+        · exact h2.trans hda.symm
+    · intro hy
+      rcases hy with hy | hy
+      · exact Or.inl hy.1
+      · rw [hy]
+        exact Or.inr hcd
+  have hdisj : (⟨d, hd⟩ : {i : D.ι // i ≠ i0 ∧ i ≠ u}) ∉
+      Subtype.val ⁻¹' (D.T.neighborSet c \ {u}) := by
+    intro hdmem
+    exact hnotcd hdmem.1
+  have hsub : D.T.neighborSet c \ {u} ⊆ Set.range
+      (Subtype.val : {i : D.ι // i ≠ i0 ∧ i ≠ u} → D.ι) := by
+    intro z hz
+    refine ⟨⟨z, ⟨?_, hz.2⟩⟩, rfl⟩
+    intro hzi
+    have hz' : D.T.Adj c z := hz.1
+    rw [hzi] at hz'
+    exact hcu.ne (adj_i0 _ hz')
+  rw [hset, Set.union_singleton, Set.ncard_insert_of_notMem hdisj,
+    Set.ncard_preimage_of_injective_subset_range Subtype.val_injective hsub,
+    Set.ncard_sdiff_singleton_add_one huN]
+
 /-- The neighbours of a node in the pruned tree are the neighbours in the original tree, with
 the smoothed node removed and, at its two other neighbours, replaced by the new edge. In
 particular the number of neighbours is unchanged. -/
@@ -479,8 +498,6 @@ private theorem neighborSet_pruned_ncard
     {hnotab : ¬ D.T.Adj a b}
     (x : {i : D.ι // i ≠ i0 ∧ i ≠ u}) :
     ((prunedTree (D := D) hab).neighborSet x).ncard = (D.T.neighborSet x.1).ncard := by
-  classical
-  haveI := D.fintype
   have adj_i0 : ∀ z, D.T.Adj z i0 → z = u := by
     intro z hz
     have hz' : z ∈ D.T.neighborSet i0 := hz.symm
@@ -491,83 +508,14 @@ private theorem neighborSet_pruned_ncard
     have hz' : z ∈ D.T.neighborSet u := hz.symm
     rw [hN] at hz'
     simpa using hz'
-  have hpre : ∀ (f : {i : D.ι // i ≠ i0 ∧ i ≠ u} → D.ι), Function.Injective f →
-      ∀ S : Set D.ι, S ⊆ Set.range f → (f ⁻¹' S).ncard = S.ncard := by
-    intro f hf S hS
-    rw [← Set.ncard_image_of_injective _ hf]
-    congr 1
-    exact Set.image_preimage_eq_of_subset hS
   by_cases hxa : x.1 = a
   · obtain rfl : x = ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ := Subtype.ext hxa
-    change ((prunedTree (D := D) hab).neighborSet ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩).ncard =
-      (D.T.neighborSet a).ncard
-    have huN : u ∈ D.T.neighborSet a := hau
-    have hset : (prunedTree (D := D) hab).neighborSet ⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ =
-        Subtype.val ⁻¹' (D.T.neighborSet a \ {u}) ∪
-          {⟨b, ⟨hb0, fun h => hub.ne h⟩⟩} := by
-      ext y
-      constructor
-      · intro hy
-        rcases hy with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Set.mem_union_left _ ⟨h, fun hh => y.2.2 (Set.mem_singleton_iff.mp hh)⟩
-        · exact Set.mem_union_right _ (Subtype.ext h2)
-        · exact absurd h1 hab
-      · intro hy
-        rcases hy with hy | hy
-        · exact Or.inl hy.1
-        · rw [hy]
-          exact Or.inr (Or.inl ⟨rfl, rfl⟩)
-    have hdisj : (⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ :
-        {i : D.ι // i ≠ i0 ∧ i ≠ u}) ∉ Subtype.val ⁻¹' (D.T.neighborSet a \ {u}) := by
-      intro hbmem
-      exact hnotab hbmem.1
-    have hsub : D.T.neighborSet a \ {u} ⊆ Set.range
-        (Subtype.val : {i : D.ι // i ≠ i0 ∧ i ≠ u} → D.ι) := by
-      intro z hz
-      refine ⟨⟨z, ⟨?_, hz.2⟩⟩, rfl⟩
-      intro hzi
-      have hz' : D.T.Adj a z := hz.1
-      rw [hzi] at hz'
-      exact hau.ne (adj_i0 _ hz')
-    rw [hset, Set.union_singleton, Set.ncard_insert_of_notMem hdisj,
-      hpre _ Subtype.val_injective _ hsub, Set.ncard_sdiff_singleton_of_mem huN]
-    rcases D.degree_one_or_three a with h1 | h3 <;> omega
+    exact neighborSet_pruned_ncard_of_endpoint _ ⟨hb0, fun h => hub.ne h⟩
+      (Or.inl ⟨rfl, rfl⟩) hau hnotab adj_i0
   · by_cases hxb : x.1 = b
     · obtain rfl : x = ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ := Subtype.ext hxb
-      change ((prunedTree (D := D) hab).neighborSet ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩).ncard =
-        (D.T.neighborSet b).ncard
-      have huN : u ∈ D.T.neighborSet b := hub
-      have hnotab' : ¬ D.T.Adj b a := fun h => hnotab h.symm
-      have hset : (prunedTree (D := D) hab).neighborSet ⟨b, ⟨hb0, fun h => hub.ne h⟩⟩ =
-          Subtype.val ⁻¹' (D.T.neighborSet b \ {u}) ∪
-            {⟨a, ⟨ha0, fun h => hau.ne h⟩⟩} := by
-        ext y
-        constructor
-        · intro hy
-          rcases hy with h | ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · exact Set.mem_union_left _ ⟨h, fun hh => y.2.2 (Set.mem_singleton_iff.mp hh)⟩
-          · exact absurd h1.symm hab
-          · exact Set.mem_union_right _ (Subtype.ext h2)
-        · intro hy
-          rcases hy with hy | hy
-          · exact Or.inl hy.1
-          · rw [hy]
-            exact Or.inr (Or.inr ⟨rfl, rfl⟩)
-      have hdisj : (⟨a, ⟨ha0, fun h => hau.ne h⟩⟩ :
-          {i : D.ι // i ≠ i0 ∧ i ≠ u}) ∉ Subtype.val ⁻¹' (D.T.neighborSet b \ {u}) := by
-        intro hamem
-        exact hnotab' hamem.1
-      have hsub : D.T.neighborSet b \ {u} ⊆ Set.range
-          (Subtype.val : {i : D.ι // i ≠ i0 ∧ i ≠ u} → D.ι) := by
-        intro z hz
-        refine ⟨⟨z, ⟨?_, hz.2⟩⟩, rfl⟩
-        intro hzi
-        have hz' : D.T.Adj b z := hz.1
-        rw [hzi] at hz'
-        exact hub.ne (adj_i0 _ hz')
-      rw [hset, Set.union_singleton, Set.ncard_insert_of_notMem hdisj,
-        hpre _ Subtype.val_injective _ hsub, Set.ncard_sdiff_singleton_of_mem huN]
-      rcases D.degree_one_or_three b with h1 | h3 <;> omega
+      exact neighborSet_pruned_ncard_of_endpoint _ ⟨ha0, fun h => hau.ne h⟩
+        (Or.inr ⟨rfl, rfl⟩) hub (fun h => hnotab h.symm) adj_i0
     · have hset : (prunedTree (D := D) hab).neighborSet x =
           Subtype.val ⁻¹' (D.T.neighborSet x.1) := by
         ext y
@@ -593,7 +541,7 @@ private theorem neighborSet_pruned_ncard
           · exact x.2.1 h
           · exact hxa h
           · exact hxb h
-      rw [hset, hpre _ Subtype.val_injective _ hsub]
+      rw [hset, Set.ncard_preimage_of_injective_subset_range Subtype.val_injective hsub]
 
 /-- Deleting the edge `s(x, y)` or the edge `s(y, x)` gives the same graph. -/
 private theorem reachable_deleteEdges_sym2 {ι : Type*} {G' : SimpleGraph ι} {x y u v : ι}

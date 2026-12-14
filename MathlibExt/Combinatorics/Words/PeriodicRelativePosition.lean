@@ -117,16 +117,11 @@ private theorem diff_period_of_period (hw : BothLettersInfinite w)
 
 private theorem letterCount_eq_count_of_prefix (w : ℕ → Bool) (α : Bool) (u : List Bool)
     (h : ∀ i < u.length, w i = u.getD i false) : letterCount w α u.length = u.count α := by
-  induction u generalizing w with
-  | nil => simp [letterCount_zero]
-  | cons b u ih =>
-    have h₀ : w 0 = b := h 0 (by simp)
-    have hs (i : ℕ) (hi : i < u.length) : w (i + 1) = u.getD i false := by
-      simpa only [List.getD_cons_succ] using h (i + 1) (Nat.succ_lt_succ hi)
-    have htail := ih (fun i => w (i + 1)) hs
-    simp only [letterCount_eq_count] at htail ⊢
-    rw [List.length_cons, Nat.count_add', Nat.count_one, htail, h₀, List.count_cons]
-    cases b <;> cases α <;> rfl
+  have hmap : (List.range u.length).map w = u :=
+    List.ext_getElem (by simp) fun i hi _ => by
+      rw [List.getElem_map, List.getElem_range, h i (by simpa using hi), List.getD_eq_getElem]
+  simpa [letterCount_eq_count, Nat.count, List.count, List.countP_map, Function.comp_def,
+    Bool.beq_eq_decide_eq] using congrArg (List.count α) hmap
 
 -- If the word has no `false` before `m`, deleting `m` leading `true`s shifts it by `m`.
 private theorem iterate_deleteFirst_true_eq_shift {w : ℕ → Bool} {m : ℕ}
@@ -190,6 +185,15 @@ private theorem letterPosition_diff_period (hper : Function.Periodic w q)
     letterPosition_add_count hper hα (by omega : 1 ≤ n + 1),
     letterPosition_add_count hper hα hn, Nat.add_sub_add_right]
 
+/-- If `w i = u.getD (i % u.length) false` for all `i`, then `w` has period `u.length`,
+and each letter occurs in the first `u.length` letters of `w` as often as in `u`. -/
+private theorem periodic_and_letterCount_of_repeat {u : List Bool}
+    (h : ∀ i, w i = u.getD (i % u.length) false) :
+    Function.Periodic w u.length ∧ ∀ α, letterCount w α u.length = u.count α :=
+  ⟨fun i => by rw [h (i + u.length), Nat.add_mod_right, ← h i],
+    fun α => letterCount_eq_count_of_prefix w α u fun i hi => by
+      simpa only [Nat.mod_eq_of_lt hi] using h i⟩
+
 end relativePosition_diff_periodic_of_periodic
 
 open relativePosition_diff_periodic_of_periodic in
@@ -216,12 +220,7 @@ public theorem relativePosition_diff_periodic_of_periodic {w : ℕ → Bool}
   · rintro ⟨q, hq, hper⟩
     exact ⟨_, diff_period_of_period hw hper hq⟩
   · intro u hu h
-    have hper : Function.Periodic w u.length := by
-      intro i
-      rw [h (i + u.length), Nat.add_mod_right, ← h i]
-    have hcount (α : Bool) : letterCount w α u.length = u.count α :=
-      letterCount_eq_count_of_prefix w α u fun i hi => by
-        simpa only [Nat.mod_eq_of_lt hi] using h i
+    obtain ⟨hper, hcount⟩ := periodic_and_letterCount_of_repeat h
     have hdiff := (diff_period_of_period hw hper hu).2
     rwa [hcount true, hcount false] at hdiff
 
@@ -327,12 +326,7 @@ public theorem periodic_iff_letterPosition_diff_periodic {w : ℕ → Bool}
     exact exists_pos_periodic_of_letterPosition_diff_periodic hq (hInf true) h₀ hgap
   refine ⟨⟨forward true, backward⟩, ⟨fun h => ⟨h, forward false (backward h)⟩, And.left⟩, ?_⟩
   · intro u _ hu
-    have hper : Function.Periodic w u.length := by
-      intro i
-      rw [hu (i + u.length), Nat.add_mod_right, ← hu i]
-    have hc (α : Bool) : letterCount w α u.length = u.count α :=
-      letterCount_eq_count_of_prefix w α u fun i hi => by
-        simpa only [Nat.mod_eq_of_lt hi] using hu i
+    obtain ⟨hper, hc⟩ := periodic_and_letterCount_of_repeat hu
     exact ⟨hc true ▸ letterPosition_diff_period hper (hInf true),
       hc false ▸ letterPosition_diff_period hper (hInf false)⟩
 
