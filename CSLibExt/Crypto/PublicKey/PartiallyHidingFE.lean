@@ -30,7 +30,9 @@ indistinguishable from the one a simulator produces from the public input of the
 the values of the functions on the challenge message. `DegreeTwo` is the class of functions each
 of whose outputs is a polynomial of degree at most two in the private input over `ZMod p`, with
 coefficients computed from the public input by functions of a given class. `LinearlyEfficient`
-bounds the size of honestly generated ciphertexts by a polynomial in `k` times `n`.
+bounds the size of honestly generated ciphertexts by a polynomial in `k` times `n`, for every
+positive `n`; of the source's three levels of efficiency, only this one, linear efficiency, is
+defined here.
 
 Nothing here constrains the running time of the scheme's or the simulator's algorithms. The
 class of distinguishers, which the source takes to be the efficient ones, and the class of
@@ -168,7 +170,9 @@ distinguishers.
 
 Source: [A. Jain, H. Lin and A. Sahai, *Indistinguishability Obfuscation from Well-Founded
 Assumptions* (arXiv:2008.09317v1, Appendix A, Definition A.3, p. 37)][jain2020io],
-with indistinguishability in the sense of its Definition 2.1 (p. 5). -/
+with indistinguishability in the plain sense of its Definition 2.1 (negligible advantage), the
+instance of its (T, ε)-SIM security the page states; the (T, ε) and subexponential forms are not
+expressed here. -/
 def SimSecure {X Y Z F CRS MSK CT SK : ℕ → ℕ → Type u}
     (eval : (k n : ℕ) → F k n → X k n → Y k n → Z k n)
     (S : (k n : ℕ) → Scheme (X k n) (Y k n) (Z k n) (F k n) (CRS k n) (MSK k n) (CT k n) (SK k n)
@@ -213,9 +217,9 @@ def DegreeTwo {p a b m : ℕ} (C : Set ((Fin a → ZMod p) → ZMod p))
       ∀ x y, f x y o = ∑ i, ∑ j, c₂ i j x * y i * y j + ∑ i, c₁ i x * y i + c₀ x
 
 /-- **Linear efficiency.** For schemes `S k n` at security parameter `k` and length parameter
-`n`, and a size `size k n ct` of each ciphertext, there is a polynomial `q` such that every
-ciphertext produced by running `ppgen`, `setup` and `enc` honestly at `(k, n)` has size at most
-`q(k) · n`.
+`n`, and a size `size k n ct` of each ciphertext, there is a polynomial `q` such that, for every
+positive length parameter `n`, every ciphertext produced by running `ppgen`, `setup` and `enc`
+honestly at `(k, n)` has size at most `q(k) · n`.
 
 Source: [A. Jain, H. Lin and A. Sahai, *Indistinguishability Obfuscation from Well-Founded
 Assumptions* (arXiv:2008.09317v1, Appendix A, Definition A.1, p. 37)][jain2020io],
@@ -225,7 +229,8 @@ def LinearlyEfficient {X Y Z F CRS MSK CT SK : ℕ → ℕ → Type u}
     (S : (k n : ℕ) → Scheme (X k n) (Y k n) (Z k n) (F k n) (CRS k n) (MSK k n) (CT k n) (SK k n)
       (eval k n))
     (size : (k n : ℕ) → CT k n → ℕ) : Prop :=
-  ∃ q : Polynomial ℕ, ∀ k n, ∀ crs ∈ (S k n).ppgen.support, ∀ msk ∈ ((S k n).setup crs).support,
-    ∀ m, ∀ ct ∈ ((S k n).enc msk m).support, size k n ct ≤ q.eval k * n
+  ∃ q : Polynomial ℕ, ∀ k n, 0 < n → ∀ crs ∈ (S k n).ppgen.support,
+    ∀ msk ∈ ((S k n).setup crs).support, ∀ m, ∀ ct ∈ ((S k n).enc msk m).support,
+      size k n ct ≤ q.eval k * n
 
 end Cslib.Crypto.PartiallyHidingFE

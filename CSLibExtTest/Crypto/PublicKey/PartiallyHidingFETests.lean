@@ -52,4 +52,48 @@ example : DegreeTwo (p := 5) (a := 1) (b := 2) (m := 1) Set.univ
   intro x y
   simp [Fin.sum_univ_two]
 
+/-- The clear-text scheme for a constant functionality of one private bit. -/
+private noncomputable def clearBit : Scheme Unit Bool Unit Unit Unit Unit Bool Unit
+    (fun _ _ _ => ()) where
+  ppgen := PMF.pure ()
+  setup _ := PMF.pure ()
+  enc _ m := PMF.pure m.2
+  keygen _ _ := PMF.pure ()
+  dec _ _ := some ()
+  correct := by intros; rfl
+
+open Cslib.Crypto.Framework in
+-- Against all distinguishers the clear-text scheme is not simulation secure: the simulator,
+-- fixed before the messages, encrypts the challenge from its public input alone.
+example : ¬ SimSecure (X := fun _ _ => Unit) (Y := fun _ _ => Bool) (Z := fun _ _ => Unit)
+    (F := fun _ _ => Unit) (CRS := fun _ _ => Unit) (MSK := fun _ _ => Unit)
+    (CT := fun _ _ => Bool) (SK := fun _ _ => Unit)
+    (fun _ _ _ _ _ => ()) (fun _ _ => clearBit) (fun _ _ => True) := by
+  rintro ⟨MSK', sim, h⟩
+  have h1 : ∀ k, 0 < (1 : Polynomial ℕ).eval k := fun _ => by simp
+  let D : (k : ℕ) → Unit × Bool × List Bool × List Unit → PMF Bool := fun _ o => PMF.pure o.2.1
+  have hb : ∀ b : Bool, NegligibleAdv fun k =>
+      advantage ((real clearBit ((), b) (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) =>
+          ((), false)) (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) => ())).bind (D k))
+        ((ideal clearBit (sim k ((1 : Polynomial ℕ).eval k)) ((), b)
+          (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) => ((), false))
+          (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) => ())).bind (D k)) := fun b =>
+    h 1 1 1 h1 h1 h1 (fun _ => ((), b)) (fun _ _ => ((), false)) (fun _ _ => ()) D trivial
+  have hreal : ∀ b k, (real clearBit ((), b) (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) =>
+      ((), false)) (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) => ())).bind (D k) =
+      PMF.pure b := by
+    intro b k
+    simp only [real, clearBit, D, PMF.pure_bind, PMF.bind_bind, PMF.bind_map, Function.comp_def]
+    simp only [PMF.bind_const]
+  have hsum := (hb true).add (hb false)
+  refine not_negligibleAdv_const one_pos (hsum.mono fun k => ?_)
+  simp only [Pi.add_apply, hreal, advantage, winProb, PMF.pure_apply]
+  set w := ((ideal clearBit (sim k ((1 : Polynomial ℕ).eval k)) ((), false)
+      (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) => ((), false))
+      (List.ofFn fun (_ : Fin ((1 : Polynomial ℕ).eval k)) => ())).bind (D k) true).toReal
+  simp only [Bool.true_eq_false, ↓reduceIte, ENNReal.toReal_one, ENNReal.toReal_zero]
+  calc (1 : ℝ) = |(1 - w) + (w - 0)| := by norm_num
+    _ ≤ |1 - w| + |w - 0| := abs_add_le _ _
+    _ = |1 - w| + |0 - w| := by rw [abs_sub_comm w 0]
+
 end Cslib.Crypto.PartiallyHidingFE
