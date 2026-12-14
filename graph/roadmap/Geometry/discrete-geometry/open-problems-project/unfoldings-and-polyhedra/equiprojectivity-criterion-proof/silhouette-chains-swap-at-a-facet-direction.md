@@ -8,13 +8,13 @@ Crossing the plane of $f$ swaps the silhouette chains of the facets that change 
 
 - [Equiprojective convex polyhedra with a given number of sides](../k-equiprojective-convex-polyhedra.md), for the projection and its admissible directions.
 - [The upper and lower chains of a facet](upper-and-lower-chains-of-a-facet.md)
+- [Silhouette edges in an admissible view of a convex polyhedron](../silhouette-edges-of-convex-polyhedra.md), which selects exactly the edges between facets of opposite visibility.
 
 ## Proof depends on
 
 - [The silhouette edges of a facet across its direction plane](silhouette-edges-of-a-facet-across-its-direction-plane.md)
 - [The silhouette edges of the opposite parallel facet](silhouette-edges-of-the-opposite-parallel-facet.md)
-- [Silhouette edges in an admissible view of a convex polyhedron](../silhouette-edges-of-convex-polyhedra.md), which selects exactly the edges between facets of opposite visibility.
 
 ## Sources
 
-- M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; also the authors' CCCG 2003 version, pp. 47–50, §3, the sentence before Lemma 3.2 that the two perturbed directions affect no other faces except $f'$ if it exists; Lemma 3.2, Corollary 3.1 and Figure 3.
+- M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; also the authors' CCCG 2003 version, pp. 47–50, §3: p. 49, the paragraph introducing $d$ and $\varepsilon$, where the two perturbed directions "make $f$ invisible and visible, respectively, and affect no other faces except $f'$ if it exists"; Lemma 3.2, Corollary 3.1 and Figure 3.
