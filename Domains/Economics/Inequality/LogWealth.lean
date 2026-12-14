@@ -7,11 +7,39 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+
+/-!
+# Log wealth with idiosyncratic returns and random lifetimes
+
+In the economy of Kasa and Lei, a unit measure of agents die at Poisson rate `δ > 0`, each one who
+dies is replaced by a newborn with log wealth `x₀`, and while alive an agent's log wealth follows a
+Brownian motion with drift `a₀` and volatility `b₀ > 0`. This file defines the quadratic
+`Γ(s) = ½ b₀² s² - a₀ s - δ` and the stationary densities of log wealth: the probability densities
+on `ℝ`, continuous, twice continuously differentiable away from `x₀` and with one-sided derivatives
+at `x₀`, that solve the stationary forward equation `½ b₀² f'' - a₀ f' - δ f = 0` away from `x₀`
+and whose derivative jumps by `-2δ / b₀²` at `x₀`, where newborns enter.
+
+## Main definitions
+
+* `gamma`: the quadratic `Γ`.
+* `stationary_density`: the stationary-density predicate, given with the equivalence that
+  specifies it.
+
+## Implementation notes
+
+The two definitions were wanted statements of this namespace. They keep their names, types and
+docstrings, so the pages that link them stay linked. The positivity hypotheses of
+`stationary_density` belong to its statement; the definition does not use them.
+
+## References
+
+* [K. Kasa and X. Lei, *Risk, uncertainty, and the dynamics of inequality* (Section 3; Section 4,
+  equations (4.13)–(4.16))][kasa2017risk]
+-/
 
 @[expose] public section
 
@@ -45,7 +73,7 @@ Journal of Monetary Economics 94 (2018), 60–78, typeset journal article,
 The interface condition is the classical stationary restatement of the point source in
 (4.14), not a separately displayed equation in the paper.
 https://doi.org/10.1016/j.jmoneco.2017.11.008. -/
-def_wanted stationary_density (δ a₀ b₀ x₀ : ℝ) (hδ : 0 < δ) (hb₀ : 0 < b₀) :
+def stationary_density (δ a₀ b₀ x₀ : ℝ) (_hδ : 0 < δ) (_hb₀ : 0 < b₀) :
     {P : (ℝ → ℝ) → Prop // ∀ f : ℝ → ℝ, P f ↔
       (∀ x : ℝ, 0 ≤ f x) ∧
       Integrable f volume ∧
@@ -57,6 +85,7 @@ def_wanted stationary_density (δ a₀ b₀ x₀ : ℝ) (hδ : 0 < δ) (hb₀ : 
         HasDerivWithinAt f dRight (Set.Ici x₀) x₀ ∧
         (∀ x : ℝ, x ≠ x₀ →
           (1 / 2 : ℝ) * b₀ ^ 2 * deriv (deriv f) x - a₀ * deriv f x - δ * f x = 0) ∧
-        (1 / 2 : ℝ) * b₀ ^ 2 * (dRight - dLeft) = -δ}
+        (1 / 2 : ℝ) * b₀ ^ 2 * (dRight - dLeft) = -δ} :=
+  ⟨_, fun _ => Iff.rfl⟩
 
 end WantedExt.Economics.LogWealthWanted
