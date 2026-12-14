@@ -10,6 +10,7 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [Divisor form of the secant conjecture](divisor-form-of-the-secant-conjecture/README.md)
 - [Equimultiplicity of μ-constant families](equimultiplicity-of-constant-families/README.md)
 - [Factoriality of nodal hypersurfaces in four-dimensional projective space](factoriality-of-nodal-hypersurfaces-in-four-dime/README.md)
+- [Generic properties of polynomials](generic-properties-of-polynomials/README.md)
 - [Fields of definition of algebraic sets](fields-of-definition-of-algebraic-sets/README.md)
 - [Line arrangements in the projective plane](line-arrangements-in-the-projective-plane/README.md)
 - [Multiplicity of a hypersurface at a point](multiplicity-of-a-hypersurface-at-a-point/README.md)
