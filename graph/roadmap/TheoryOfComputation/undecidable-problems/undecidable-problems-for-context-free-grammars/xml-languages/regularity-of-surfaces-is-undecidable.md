@@ -2,7 +2,7 @@
 
 No algorithm decides, for a context-free language of Dyck primes, whether all its surfaces are regular.
 
-An input is a pair $(A, G)$ of a nonempty finite set $A = \{a_1, \dots, a_k\}$ of opening tags, with closing tags $\bar A$, and a [context-free grammar](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md) $G$ over $A \cup \bar A$ whose language $L(G)$ is contained in the set $D_A$ of [Dyck primes](dyck-primes.md) over $A$; pairs of a finite set of tags and a context-free grammar are identified with natural numbers through a computable coding.
+An input is a pair $(A, G)$ of a nonempty finite set $A = \{a_1, \dots, a_k\}$ of opening tags, with closing tags $\bar A$, and a [context-free grammar](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md) $G$ over $A \cup \bar A$ whose language $L(G)$ is contained in the set $D_A$ of [Dyck primes](dyck-primes.md) over $A$; pairs of a finite set of tags and a context-free grammar are identified with natural numbers through a computable coding.
 
 **Theorem (Berstel and Boasson).** No predicate on pairs $(A, G)$ that is [decidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md) holds, at every input $(A, G)$, exactly when every [surface](surfaces.md) $S_a(L(G))$, $a \in A$, is a regular language.
 
@@ -12,7 +12,7 @@ The source states: "Corollary 5.4 Given a context-free subset of the Dyck set, i
 
 ## Depends on
 
-- [Context-free languages](../../../context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Context-free languages](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [Dyck primes](dyck-primes.md)
 - [Surfaces of a language over a set of tags](surfaces.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
