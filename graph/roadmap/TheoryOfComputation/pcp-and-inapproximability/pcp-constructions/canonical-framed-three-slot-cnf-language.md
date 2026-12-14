@@ -1,14 +1,19 @@
 # Canonical framed three-slot CNF language
 
-A literal is a natural-number variable name together with a sign bit, with `true` meaning positive. It evaluates under an assignment $a : \mathbb N \to \{0,1\}$ to $a(x)$ when positive and to its negation otherwise. A clause is exactly three literals, a formula is a finite list of clauses, and a formula is satisfiable when one assignment makes every clause true.
+A source formula is a [CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md) in which every clause has exactly three literals. Its variables are named by natural numbers, and it is [satisfiable](../../../Logic/propositional-logic/conjunctive-normal-form/cnfsat.md) in the usual sense.
 
-A variable name is encoded by its canonical binary digits in least-significant-digit-first order: each digit $b$ is framed as the two bits $1b$, and a final $0$ ends the name. Decoding rejects a digit list unless it is exactly the canonical digit list of the natural number it represents. A literal begins with its sign bit, followed by its framed name. A clause consists of three consecutive literals. A formula begins each clause with $1$ and ends its clause list with $0$; decoding rejects an incomplete clause, a noncanonical name, a missing list terminator, or any trailing bits.
+The canonical raw-word code starts each literal with a sign bit, with $1$ meaning positive and $0$ meaning negative, followed by the variable name's [prefix-free natural-number code](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/encode-nat-prefix.md). A clause is three consecutive literals. Each clause begins with a continuation bit $1$, and a final $0$ ends the clause list. Decoding uses the [canonical natural-number decoder](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/decode-nat-prefix.md) and rejects an incomplete clause, a noncanonical name, a missing list terminator, or trailing bits.
 
-The canonical framed three-slot CNF language is the set of raw binary words that decode to a satisfiable formula in this sense. Thus membership in the bit language is exactly satisfiability of the decoded native three-slot formula, while every malformed word is outside the language.
+The canonical digit list of variable $0$ is empty, so its name code is the single bit $0$; the last payload bit of every nonzero canonical name is $1$. The empty clause list is satisfiable, so the one-bit word $0$ belongs to the language.
+
+The canonical framed three-slot CNF language is the set of raw binary words that decode to a satisfiable source formula. This sign-first, fixed-three-literal framing differs from the existing [name-then-sign literal code](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/encode-lit.md), [length-prefixed clause code](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/encode-clause.md), and [length-prefixed formula code](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/encode-cnf.md).
 
 ## Depends on
 
-None.
+- [CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
+- [Satisfiability of a CNF formula](../../../Logic/propositional-logic/conjunctive-normal-form/cnfsat.md)
+- [Prefix-free code of a natural number](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/encode-nat-prefix.md)
+- [Decoding a prefix-coded natural number](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/decode-nat-prefix.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ Index the entries of a finite constraint list by their occurrence positions. The
 
 ## Depends on
 
-- [Explicit bit code for nonempty unique games](explicit-nonempty-unique-game-bit-code.md)
+- [Explicit nonempty unique games and their bit code](explicit-nonempty-unique-game-bit-code.md)
 
 ## Proof depends on
 

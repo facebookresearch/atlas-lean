@@ -1,6 +1,6 @@
-# Bit-coded binary gap-reduction contract for translation unique games
+# Gap-introducing reductions from binary 3SAT to translation unique games
 
-For reals $\varepsilon,\delta$, a bit-coded binary gap reduction consists of all the following data, fixed before the raw input word is quantified:
+For reals $\varepsilon,\delta$, such a reduction consists of all the following data, fixed before the raw input word is quantified:
 
 - an alphabet size $q\ge2$, a dimension $s\ge1$, and a bijection $[q]\simeq\mathbb F_2^s$, hence $q=2^s$;
 - a map from every raw binary word to an explicit nonempty unique game over $[q]$;
@@ -12,7 +12,7 @@ A constraint occurrence is satisfied exactly when its permutation sends the sour
 ## Depends on
 
 - [Canonical framed three-slot CNF language](canonical-framed-three-slot-cnf-language.md)
-- [Explicit bit code for nonempty unique games](explicit-nonempty-unique-game-bit-code.md)
+- [Explicit nonempty unique games and their bit code](explicit-nonempty-unique-game-bit-code.md)
 - [Zero-one bipartite orientation of a unique game](zero-one-bipartite-unique-game.md)
 - [Occurrence-wise simplicity of a unique game](occurrence-wise-simple-unique-game.md)
 - [Translation-only unique-game instances](translation-only-unique-game-instance.md)

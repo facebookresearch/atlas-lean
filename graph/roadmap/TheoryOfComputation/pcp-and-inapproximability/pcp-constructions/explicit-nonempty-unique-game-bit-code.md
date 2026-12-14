@@ -1,4 +1,4 @@
-# Explicit bit code for nonempty unique games
+# Explicit nonempty unique games and their bit code
 
 Fix an alphabet size $q$. An explicit game output record has a natural number $V$ of vertices and a nonempty finite list of constraint occurrences. Each occurrence has source and target indices in $[V]$ and a permutation of $[q]$ represented by forward and inverse tables of length $q$, with the two tables inverse to one another on every label. Occurrences are list entries, so repeated entries retain their multiplicity.
 

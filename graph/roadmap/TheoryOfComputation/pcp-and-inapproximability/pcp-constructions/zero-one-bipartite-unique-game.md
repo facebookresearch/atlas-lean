@@ -4,7 +4,7 @@ A finite constraint-list game has a zero-one bipartite orientation when there is
 
 ## Depends on
 
-- [Explicit bit code for nonempty unique games](explicit-nonempty-unique-game-bit-code.md)
+- [Explicit nonempty unique games and their bit code](explicit-nonempty-unique-game-bit-code.md)
 
 ## Proof depends on
 
