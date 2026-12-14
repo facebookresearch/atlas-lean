@@ -23,11 +23,8 @@ The source's claims beyond the statement above. Lemma 13 is stated "for any $0 \
 
 - [Pinsker's inequality for probability measures](../../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/of-real-two-mul-total-variation-dist-sq.md)
 - [Chain rule for the relative entropy](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div-comp-prod-eq-add.md)
+- [Kullback–Leibler divergence on a finite space](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-eq-sum.md)
 - [Quadratic upper bound on the binary relative entropy](../../../../../InformationTheory/information-inequalities/binary-relative-entropy/binary-relative-entropy-quadratic-upper-bound.md)
-
-## Expansion
-
-The proof (Appendix E) bounds $\mathbb E_a[f(s)] - \mathbb E_{\mathrm{unif}}[f(s)]$ by Pinsker's inequality for the laws of the state sequence, expands their relative entropy over the steps by the chain rule (50), and bounds each step by Lemma 20. The chain rule of the graph gives $D(\mu \otimes \kappa \,\|\, \mu \otimes \eta)$; that on a finite space this equals $\sum_x \mu(x)\, D(\kappa(x) \,\|\, \eta(x))$ has no page in the graph, and a good expansion adds one.
 
 ## Sources
 
