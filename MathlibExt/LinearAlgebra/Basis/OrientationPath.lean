@@ -118,11 +118,10 @@ finite-dimensional real normed space, indexed by the same finite set, their orie
 if and only if there is a family of bases $p(t)$ for $0\le t\le1$ with $p(0)=b$, $p(1)=c$,
 and each basis vector $p(t)_i$ depending continuously on $t$.
 
-Source: B. C. Hall, *An Elementary Introduction to Groups and Representations*, lecture notes,
-arXiv:math-ph/0005032v1 (2000), Ch. 2, Proposition 2.10, printed p. 18
-(https://arxiv.org/pdf/math-ph/0005032v1#page=24), identifies the two path components of
-the real general linear group in positive dimension by the sign of the determinant. The
-formulation for orientations of finite labeled bases, including empty bases, is derived here.
+Source: The path criterion for the orientations of finite labeled real bases, including empty
+bases, is proved here.
+See also B. C. Hall, *An Elementary Introduction to Groups and Representations*, lecture notes,
+arXiv:math-ph/0005032v1 (2000), Ch. 2, Proposition 2.10, p. 18.
 See also S. Treil, *Linear Algebra Done Wrong* (2017), Chapter 6, §6.3. -/
 theorem orientation_eq_iff_exists_continuous_family (b c : Basis ι ℝ E) :
     b.orientation = c.orientation ↔
