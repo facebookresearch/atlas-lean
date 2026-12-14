@@ -32,4 +32,4 @@ If $\mathcal{U}$ does not halt, its run determines how to fold every gadget, tri
 
 ## Sources
 
-- David Eppstein, "Computational Complexities of Folding", *Journal of Information Processing* 33 (2025), 954–973, doi:10.2197/ipsjjip.33.954: Theorem 6 and its proof, p. 971; Section 6.3 (the plan of the simulation, with active, passive and top rectangles), p. 966, and Fig. 18; Section 6.7 ("Universality", with the universal machine $\mathcal{U}$ and Lemma 22), pp. 970–971; and Lemma 17, p. 965.
+- David Eppstein, "Computational Complexities of Folding", *Journal of Information Processing* 33 (2025), 954–973, doi:10.2197/ipsjjip.33.954: Theorem 6 and its proof, p. 971; Section 6.3 (the plan of the simulation, with active, passive and top rectangles), pp. 966–967, and Fig. 18; Section 6.7 ("Universality", with the universal machine $\mathcal{U}$ and Lemma 22), pp. 970–971; and Lemma 17, p. 965.
