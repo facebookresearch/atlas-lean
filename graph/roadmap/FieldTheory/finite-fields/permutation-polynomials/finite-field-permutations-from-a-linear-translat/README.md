@@ -2,9 +2,15 @@
 
 The map $x\mapsto x+\gamma f(x)$ changes a point along a single direction $\gamma$ in a finite field extension. When moving the input along that direction changes the subfield-valued function $f$ at a constant rate, that rate determines whether the map permutes the field, its inverse when it does, and the lengths of its cycles.
 
+- [Linear translator](linear-translator.md)
 - [When a linear translator gives a permutation](permutation-or-equal-fibers.md)
+- [Iterates of the translator map](iterates.md)
 - [Inverse of a permutation defined by a linear translator](inverse-map.md)
-- [Fixed points and cycle lengths of a translator permutation](lengths-of-the-cycles.md)
+- [Fixed points of the translator map](fixed-points.md)
+- [Cycles for a zero translator parameter](cycles-zero-parameter.md)
+- [Cycles for a nonzero translator parameter](cycles-nonzero-parameter.md)
+- [Return time for a zero translator parameter](return-time-zero-parameter.md)
+- [Return time for a nonzero translator parameter](return-time-nonzero-parameter.md)
 
 ## Related results
 
@@ -13,4 +19,4 @@ The map $x\mapsto x+\gamma f(x)$ changes a point along a single direction $\gamm
 
 ## Sources
 
-- Gohar M. Kyureghyan, [*Constructing permutations of finite fields via linear translators*](https://arxiv.org/pdf/0903.0743v2), arXiv:0903.0743v2 (8 May 2009), §2, equation (2), Theorem 2, Lemma 4 and Theorems 4–5 (pp. 2–7). Published in *Journal of Combinatorial Theory, Series A* 118 (2011), 1052–1061.
+- Gohar M. Kyureghyan, *Constructing permutations of finite fields via linear translators*, *Journal of Combinatorial Theory, Series A* 118 (2011), 1052–1061. [Author's version, arXiv:0903.0743v2](https://arxiv.org/pdf/0903.0743v2), §2, equation (2), Theorem 2, Lemma 4 and Theorems 4–5, pp. 2–7.
