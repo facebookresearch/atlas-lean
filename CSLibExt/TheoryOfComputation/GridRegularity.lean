@@ -54,7 +54,7 @@ private lemma mean_eq_expect {X Z : Type*} [Fintype X] [Fintype Z]
     (A : X → Z → NNReal) : mean A = 𝔼 x, 𝔼 z, (A x z : ℝ) := by
   simp only [mean, Fintype.expect_eq_sum_div_card, ← Finset.sum_div, div_div, mul_comm]
 private lemma mean_pos {X Z : Type*} [Fintype X] [Fintype Z]
-    [Nonempty X] [Nonempty Z] (A : X → Z → NNReal)
+    (A : X → Z → NNReal)
     (hA : ∃ x z, A x z ≠ 0) : 0 < mean A := by
   rw [mean_eq_expect]
   obtain ⟨x, z, hxz⟩ := hA

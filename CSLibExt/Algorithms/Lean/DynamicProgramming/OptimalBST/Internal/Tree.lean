@@ -33,7 +33,7 @@ private def IntervalTree {n : Nat} (a b : Nat)
     (tree : BinaryTree (Fin n)) : Prop :=
   inorder tree = rankInterval a b
 
-private theorem rankInterval_length {n a b : Nat} (_ha : a ≤ b) (hb : b ≤ n) :
+private theorem rankInterval_length {n a b : Nat} (hb : b ≤ n) :
     (rankInterval (n := n) a b).length = b - a := by
   simp [rankInterval, List.length_take, List.length_drop]
   omega
@@ -62,7 +62,7 @@ private theorem intervalTree_nil_iff {n a b : Nat} (ha : a ≤ b) (hb : b ≤ n)
   constructor
   · intro h
     have hLength := congrArg List.length h
-    simp only [inorder_nil, List.length_nil, rankInterval_length ha hb] at hLength
+    simp only [inorder_nil, List.length_nil, rankInterval_length hb] at hLength
     omega
   · rintro rfl
     simp [IntervalTree, rankInterval_self]
@@ -78,7 +78,7 @@ private theorem intervalTree_node_iff {n a b : Nat} (key : Fin n)
       simpa [IntervalTree] using hTree
     have hWidth : (inorder left).length < b - a := by
       have hLength := congrArg List.length hInorder
-      simp only [List.length_append, List.length_cons, rankInterval_length ha hb] at hLength
+      simp only [List.length_append, List.length_cons, rankInterval_length hb] at hLength
       omega
     have hIndex : a + (inorder left).length < n := by omega
     have hAt := congrArg (fun xs => xs[(inorder left).length]?) hInorder
@@ -218,7 +218,7 @@ private theorem fin_sum_halfOpen_singleton [AddCommMonoid R] {N : Nat}
 
 private theorem intervalMass_split [AddCommMonoid R] {n : Nat}
     (p : Vector R n) (q : Vector R (n + 1)) (a : Nat) (r : Fin n) (b : Nat)
-    (har : a ≤ r.val) (hrb : r.val < b) (_hb : b ≤ n) :
+    (har : a ≤ r.val) (hrb : r.val < b) :
     intervalMass p q a b =
       intervalMass p q a r.val + p[r.val] + intervalMass p q (r.val + 1) b := by
   have hKeys₁ := fin_sum_halfOpen_split (fun i : Fin n => p[i.val])
@@ -250,7 +250,7 @@ private theorem treeMass_eq_intervalMass [AddCommMonoid R] {n : Nat}
       dsimp only [afterKey]
       rw [ihLeft a key.val haKey (by omega) hLeft,
         ihRight (key.val + 1) b (by omega) hb hRight,
-        intervalMass_split p q a key b haKey hKeyB hb]
+        intervalMass_split p q a key b haKey hKeyB]
       ac_rfl
 
 private def dummyListCost [AddCommMonoid R] {n : Nat}
@@ -320,7 +320,7 @@ private theorem dummyCost_eq_listCost [AddCommMonoid R] {n : Nat}
     dummyCost q ⟨a, by omega⟩ depth tree =
       dummyListCost q a (dummyDepths tree depth) (by
         rw [dummyDepths_length, BinaryTree.numLeaves_eq_numNodes_succ,
-          numNodes_eq_length_inorder, hTree, rankInterval_length ha hb]
+          numNodes_eq_length_inorder, hTree, rankInterval_length hb]
         omega) := by
   induction tree generalizing a b depth with
   | nil =>
@@ -332,7 +332,7 @@ private theorem dummyCost_eq_listCost [AddCommMonoid R] {n : Nat}
         ⟨haKey, hKeyB, hLeft, hRight⟩
       have hLeftLength : (dummyDepths left (depth + 1)).length = key.val - a + 1 := by
         rw [dummyDepths_length, BinaryTree.numLeaves_eq_numNodes_succ,
-          numNodes_eq_length_inorder, hLeft, rankInterval_length haKey (by omega)]
+          numNodes_eq_length_inorder, hLeft, rankInterval_length (by omega)]
       have hOffset : a + (dummyDepths left (depth + 1)).length = key.val + 1 := by omega
       rw [dummyCost]
       simp only [dummyDepths]
