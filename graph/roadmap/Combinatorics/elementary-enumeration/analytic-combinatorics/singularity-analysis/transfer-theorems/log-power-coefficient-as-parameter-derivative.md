@@ -16,14 +16,15 @@ The derivative is in the complex parameter $s$, not the series variable. For $s\
 
 ## Proof depends on
 
-- [Taylor coefficients of $(1-w)^{-s}$ in the exponent $s$](power-of-one-minus-w-taylor-coefficients.md)
 - [Differentiating a Cauchy coefficient integral in the exponent of $(1-w)^{-s}$](coefficient-integral-exponent-derivative.md)
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
-- Fix $n$, $k$, $a$ and a radius $0<r<1$. The function $(1-w)^{-a}L(w)^k$ is holomorphic on the unit disc, so its coefficient of $w^n$ is $\frac1{2\pi i}\oint_{|w|=r}(1-w)^{-a}L(w)^k\,w^{-n-1}\,dw$. By the second page above, this integral is $I_n^{(k)}(a)$ for the function $I_n(s)=\frac1{2\pi i}\oint_{|w|=r}(1-w)^{-s}w^{-n-1}\,dw$.
-- By the first page above, applied to the same coefficient formula, $I_n(s)=B_n(s)$ for every $s\in\mathbb C$. So $I_n$ and the polynomial $B_n$ are equal functions of $s$ and have the same $k$th derivative at $a$: $I_n^{(k)}(a)=B_n^{(k)}(a)$. This holds at every $a\in\mathbb C$, the poles of the gamma quotient included, because it is the derivative of the polynomial.
-- The gamma quotient for $s\notin\{0,-1,-2,\ldots\}$ is the statement of the first page above.
+- [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
+- Fix $n$, $k$, $a$ and a radius $0<r<1$. The function $(1-w)^{-a}L(w)^k$ is holomorphic on the unit disc, so its coefficient of $w^n$ is $\frac1{2\pi i}\oint_{|w|=r}(1-w)^{-a}L(w)^k\,w^{-n-1}\,dw$. By the page on differentiating the coefficient integral, this integral is $I_n^{(k)}(a)$ for the function $I_n(s)=\frac1{2\pi i}\oint_{|w|=r}(1-w)^{-s}w^{-n-1}\,dw$.
+- The binomial series gives $(1-w)^{-s}=\sum_{n\ge0}B_n(s)w^n$ for $|w|<1$ and every $s\in\mathbb C$, since $\binom{s+n-1}{n}=s(s+1)\cdots(s+n-1)/n!=B_n(s)$ (Mathlib's `Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero`, whose $1/(1-x)^s$ equals $\exp(sL(x))$ on the unit disc). So the coefficient formula applied to $(1-w)^{-s}$ gives $I_n(s)=B_n(s)$ for every $s\in\mathbb C$. Hence $I_n$ and the polynomial $B_n$ are equal functions of $s$ and have the same $k$th derivative at $a$: $I_n^{(k)}(a)=B_n^{(k)}(a)$. This holds at every $a\in\mathbb C$, the poles of the gamma quotient included, because it is the derivative of the polynomial.
+- For $s\notin\{0,-1,-2,\ldots\}$ the gamma recurrence gives $\Gamma(n+s)=s(s+1)\cdots(s+n-1)\Gamma(s)$ and $\Gamma(n+1)=n!$, with $\Gamma(s)\ne0$; dividing gives $B_n(s)=\Gamma(n+s)/(\Gamma(s)\Gamma(n+1))$.
 
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VI.2, binomial coefficients and Eq. (11), p. 380](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [Note VI.7, Eq. (28), p. 389](https://ac.cs.princeton.edu/home/AC.pdf), read in the authors' PDF dated 2008-10-03.
+- The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842, for the binomial series of $1/(1-x)^a$ on the unit ball: `Complex.one_div_one_sub_cpow_hasFPowerSeriesOnBall_zero`, https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Binomial.lean#L154-L156.
