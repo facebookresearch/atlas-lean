@@ -1,17 +1,13 @@
 # The immediate consequence operator is monotone
 
-For a Datalog program $P$, the operator $T_P$ maps an instance $K$ over the schema of $P$ to the set of its immediate
-consequences: the facts of $K$ over extensional relations together with the heads $\nu(A_0)$ of all rules
-$A_0 \leftarrow A_1, \dots, A_n$ of $P$ and valuations $\nu$ with $\nu(A_1), \dots, \nu(A_n) \in K$. For an extensional
-instance $I$ and an intensional instance $J$ over the domain $U$ of the [definition page](../datalog-programs-and-the-immediate-consequence-operator.md),
-$T_P(I \cup J) = I \cup T_{P,I}(J)$.
+For a [Datalog program](../program.md) $P$, the [operator $T_P$](../t.md) maps a set $K$ of [facts](../fact.md) to the
+facts of $K$ over relations that head no rule of $P$ together with the heads $\nu(A_0)$ of all rules
+$A_0 \leftarrow A_1, \dots, A_n$ of $P$ and valuations $\nu$ with $\nu(A_1), \dots, \nu(A_n) \in K$. For a set of facts
+$I$, let $T_{P,I}$ map a set of facts $J$ to the heads $\nu(A_0)$ of all rules of $P$ and valuations $\nu$ with
+$\nu(A_1), \dots, \nu(A_n) \in I \cup J$. If no relation of a fact of $I$ heads a rule of $P$ and every relation of a
+fact of $J$ heads one, then $T_P(I \cup J) = I \cup T_{P,I}(J)$.
 
-**Lemma.** $T_P$ is monotone: if $K \subseteq K'$ then $T_P(K) \subseteq T_P(K')$. Consequently each $T_{P,I}$ is monotone on
-intensional instances over $U$.
-
-## Depends on
-
-- [Datalog programs and the immediate consequence operator](../datalog-programs-and-the-immediate-consequence-operator.md)
+**Lemma.** $T_P$ is monotone: if $K \subseteq K'$ then $T_P(K) \subseteq T_P(K')$. Each $T_{P,I}$ is monotone as well.
 
 ## Sources
 
