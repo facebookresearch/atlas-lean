@@ -10,6 +10,7 @@ Let a finite group $G$ have a Frobenius action with point stabilizer $H$, and le
 
 ## Proof depends on
 
+- [Stabilizers of points in one orbit are conjugate](../../group-actions/stabilizers-in-one-orbit-are-conjugate.md)
 - [The conjugate-intersection criterion for a Frobenius action](coset-action-criterion.md)
 
 ## Sources

@@ -21,7 +21,6 @@ is an irreducible character of $G$ whose restriction to $H$ is $\varphi$.
 ## Proof depends on
 
 - [Expansion of class functions in irreducible characters](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/classfun-expand.md)
-
 - [Frobenius reciprocity for characters](../../../characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/frobenius-reciprocity-for-characters.md)
 - [Orthogonality of irreducible characters](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/char-inner-orth.md)
 - [The conjugate-intersection criterion for a Frobenius action](coset-action-criterion.md)
