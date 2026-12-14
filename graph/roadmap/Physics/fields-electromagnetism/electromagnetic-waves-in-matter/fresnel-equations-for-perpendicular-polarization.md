@@ -1,6 +1,6 @@
 # Snell's law and the Fresnel equations for perpendicular polarization
 
-A plane wave crossing a flat boundary between two transparent nonmagnetic media keeps its frequency and tangential wavevector, which gives Snell's law, and for an electric field perpendicular to the plane of incidence the reflected and transmitted amplitudes follow from continuity of the tangential fields.
+A plane wave crossing a flat boundary between two transparent nonmagnetic media keeps its frequency and tangential wavevector, which gives [Snell](../electromagnetic-fields-and-waves/electrostatics-plane-waves-and-fresnel-coefficie/snell.md)'s law, and for an electric field perpendicular to the plane of incidence the reflected and transmitted amplitudes follow from continuity of the tangential fields.
 
 Let the region $x < 0$ be filled with a lossless nonmagnetic medium of real index $n_1 > 0$ and $x > 0$ with one of index $n_2 > 0$ ($\mu = \mu_0$, $\epsilon = n^2\epsilon_0$, $\sigma = 0$). Let the speed of light $c$ be positive, let all frequencies and wavevector components be real, let $\omega > 0$ and $0 \le \theta_i < \pi/2$, and consider fields with electric vector along $e_z$:
 
