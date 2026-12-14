@@ -2,7 +2,7 @@
 
 Let $S$, $E$, $I$ and $R$ denote the susceptible, exposed, infective and recovered populations. The total population $N=S+E+I+R$ is constant, so the recovered-population equation is omitted. Let $\mu$ be the birth and death rate, $\delta$ the recovery rate and $\alpha$ the loss-of-immunity rate. Let $\theta$ be the model parameter multiplying $E$ in the equation for $\dot I$.
 
-The incidence $f(S,I,N)$ is independent of $E$ and continuous together with its derivatives. It satisfies the general-incidence conditions (2.1)–(2.3):
+The incidence $f(S,I,N)$ is independent of $E$ and continuous together with its derivatives. It satisfies the general-incidence hypotheses:
 
 $$
 f(S,0,N)=f(0,I,N)=0,

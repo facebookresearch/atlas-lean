@@ -1,12 +1,12 @@
 # Local stability for SEIRS with concave incidence
 
-Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume conditions (2.1)–(2.3). Let
+Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume the general-incidence hypotheses of that model. Let
 
 $$
 R_0=\frac{\theta f_I(N,0,N)}{(\theta+\mu)(\delta+\mu)},
 $$
 
-where $f_I$ denotes the partial derivative with respect to $I$. Write $Q_0=(N,0,0)$ for the disease-free equilibrium, and, when $R_0>1$, fix the unique positive endemic equilibrium $Q^*=(S^*,E^*,I^*)$ given by [Lemma 3.8](seirs-equilibrium-threshold-with-concave-incidence.md).
+where $f_I$ denotes the partial derivative with respect to $I$. Write $Q_0=(N,0,0)$ for the disease-free equilibrium, and, when $R_0>1$, fix the unique positive endemic equilibrium $Q^*=(S^*,E^*,I^*)$ given by the [equilibrium threshold for SEIRS with concave incidence](seirs-equilibrium-threshold-with-concave-incidence.md).
 
 Then:
 

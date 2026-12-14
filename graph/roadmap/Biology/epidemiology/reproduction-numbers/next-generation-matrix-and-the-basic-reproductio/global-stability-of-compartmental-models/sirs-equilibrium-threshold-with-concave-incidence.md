@@ -1,6 +1,6 @@
 # Equilibrium threshold for SIRS with concave incidence
 
-Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population, let $f(S,I,N)$ be the incidence, and let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates. Assume conditions (2.1)–(2.3), and use the basic reproduction number
+Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population, let $f(S,I,N)$ be the incidence, and let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates. Assume the general-incidence hypotheses of that model, and use the basic reproduction number
 
 $$
 R_0=\frac{f_I(N,0,N)}{\delta+\mu},
