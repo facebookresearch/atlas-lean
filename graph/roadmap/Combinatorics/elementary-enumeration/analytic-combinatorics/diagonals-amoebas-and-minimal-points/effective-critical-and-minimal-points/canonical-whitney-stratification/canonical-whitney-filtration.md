@@ -12,7 +12,7 @@ The **canonical filtration** of $X$ is the decreasing sequence $X=F_0\supseteq F
 
 - [Polar multiplicities of a complex analytic germ](polar-multiplicities-of-an-analytic-germ.md)
 - [Polar multiplicities are locally constant off a nowhere dense set](polar-multiplicities-are-generically-constant.md)
-- [Polar-multiplicity jump loci in the canonical filtration are closed analytic](polar-multiplicity-jump-loci-in-the-canonical-filtration-are-closed-analytic.md)
+- [Polar-multiplicity jump loci are closed analytic](polar-multiplicity-jump-loci-in-the-canonical-filtration-are-closed-analytic.md)
 
 ## Proof depends on
 

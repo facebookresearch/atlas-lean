@@ -9,7 +9,7 @@ Whitney's conditions for complex analytic spaces, Teissier's polar multiplicitie
 - [Polar multiplicities are locally constant off a nowhere dense set](polar-multiplicities-are-generically-constant.md)
 - [Upper semicontinuity of polar multiplicities](upper-semicontinuity-of-polar-multiplicities.md)
 - [Whitney conditions as constancy of polar multiplicities](whitney-conditions-and-polar-multiplicities.md)
-- [Polar-multiplicity jump loci in the canonical filtration are closed analytic](polar-multiplicity-jump-loci-in-the-canonical-filtration-are-closed-analytic.md)
+- [Polar-multiplicity jump loci are closed analytic](polar-multiplicity-jump-loci-in-the-canonical-filtration-are-closed-analytic.md)
 - [Canonical filtration of a complex analytic space](canonical-whitney-filtration.md)
 - [The canonical filtration gives a Whitney stratification](canonical-filtration-gives-a-whitney-stratification.md)
 - [Every Whitney stratification refines the canonical one](whitney-stratifications-refine-the-canonical-one.md)

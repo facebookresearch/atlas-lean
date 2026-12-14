@@ -1,6 +1,6 @@
-# Polar-multiplicity jump loci in the canonical filtration are closed analytic
+# Polar-multiplicity jump loci are closed analytic
 
-Let $X$ be a reduced, locally equidimensional complex analytic space, and suppose closed analytic subsets $F_0,\ldots,F_{k-1}$ of its canonical filtration have been constructed. Let $C$ be an irreducible component of $F_{k-1}$. Then the set of points $x\in C$ at which one of the sequences $M_{X,x}$ and $M_{D,x}$, for $D$ an irreducible component of some $F_i$ with $1\le i\le k-2$ that contains $C$, differs from its value at a general point of $C$ is a closed, nowhere dense analytic subset of $C$.
+Let $X$ be a reduced, locally equidimensional complex analytic space, let $D$ be either $X$ or an irreducible closed analytic subset of $X$, and let $C$ be an irreducible closed analytic subset of $D$. Then the set of points $x\in C$ at which the sequence $M_{D,x}$ differs from its value at a general point of $C$ is a closed, nowhere dense analytic subset of $C$.
 
 ## Depends on
 

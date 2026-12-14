@@ -1,6 +1,6 @@
 # Canonical Whitney stratification of a pole hypersurface
 
-Let $F=G/P\in\mathbb Q(z_1,\ldots,z_n)$ be a rational function in lowest terms with nonconstant denominator $P$, let $X=\{z\in\mathbb C^n:P(z)=0\}$ be its reduced pole hypersurface, and let $(F_k)_{k\ge0}$ be the canonical filtration of $X$. There is an integer $m\ge1$ such that
+Let $G/P\in\mathbb Q(z_1,\ldots,z_n)$ be a rational function in lowest terms with nonconstant denominator $P$, let $X=\{z\in\mathbb C^n:P(z)=0\}$ be its reduced pole hypersurface, and let $(F_k)_{k\ge0}$ be the canonical filtration of $X$. There is an integer $m\ge1$ such that
 
 $$X=F_0\supsetneq F_1\supsetneq\cdots\supsetneq F_m=\varnothing,$$
 
