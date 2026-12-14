@@ -38,7 +38,8 @@ twice the finder's successes plus the pairs whose input has no second preimage.
 
 * [P. Rogaway and T. Shrimpton, *Cryptographic hash-function basics: definitions, implications,
   and separations for preimage resistance, second-preimage resistance, and collision resistance*
-  (Definition 2, Theorem 7 (1) and its proof in Appendix B.1)][rogaway2004cryptographic]
+  (Definition 2, p. 6; Theorem 7 (1), p. 9, and its proof in Appendix B.1,
+  pp. 14–15)][rogaway2004cryptographic]
 -/
 
 @[expose] public section
@@ -67,9 +68,17 @@ preimages.** Let $H$ map $n$-bit inputs to $\mathrm{out}(n)$-bit digests, at inp
 
 No compression is assumed: when $\mathrm{out}(n) \ge n$ both bounds are at least $1$.
 
+Source's version: Rogaway and Shrimpton prove
+$\mathrm{Adv}^{\mathrm{Pre}[m]}_H(t) \le 2\,\mathrm{Adv}^{\mathrm{Sec}[m]}_H(t') + 2^{n-m}$ for a
+keyed family $H : K \times M \to \{0,1\}^n$ with $\{0,1\}^m \subseteq M$, where $t'$ adds a
+constant times the time to compute $H$, by the same reduction; the counting bound appears in the
+proof. Here the hash is unkeyed, the bounds are stated for each inverter and its finder, and no
+running time is counted.
+
 Source: [P. Rogaway and T. Shrimpton, *Cryptographic hash-function basics: definitions,
 implications, and separations for preimage resistance, second-preimage resistance, and collision
-resistance* (Theorem 7 (1) and its proof in Appendix B.1)][rogaway2004cryptographic]. -/
+resistance* (Theorem 7 (1), p. 9, and its proof in Appendix B.1,
+pp. 14–15)][rogaway2004cryptographic]. -/
 theorem secondPreimage_counting_and_inversion (H : (n : ℕ) → Bits[n] → Bits[out n]) (n : ℕ) :
     ((univ.filter fun x : Bits[n] => ∀ x', H n x' = H n x → x' = x).card : ℝ) / 2 ^ n ≤
         2 ^ out n / 2 ^ n ∧
