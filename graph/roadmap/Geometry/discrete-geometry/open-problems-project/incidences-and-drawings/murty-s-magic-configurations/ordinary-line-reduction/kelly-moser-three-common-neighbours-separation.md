@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), separation step in the proof of Theorem 3.4 (p. 213).
+- L. M. Kelly and W. O. J. Moser, [*On the Number of Ordinary Lines Determined by $n$ Points*](https://doi.org/10.4153/CJM-1958-024-6), Canad. J. Math. 10 (1958), 210–219, §2 (p. 211) and the separation step in the proof of Theorem 3.4 (p. 213): “Then, because of the lines $pp_i$ and $pp_j$, $s$ cannot be a neighbour of $p_k$.”
