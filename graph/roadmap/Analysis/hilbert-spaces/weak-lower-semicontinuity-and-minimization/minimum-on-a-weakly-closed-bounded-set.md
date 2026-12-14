@@ -11,9 +11,13 @@ Let $K$ be a nonempty bounded subset of a Hilbert space $H$, closed in the weak 
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
 - [Norm lower semicontinuity and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
 
+## Proof depends on
+
+- [Norm lower semicontinuity and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
+
 ## Expansion
 
-Attach the weak compactness and subsequence-extraction inputs for Theorem 8.46; Hunter and Nachtergaele state Theorem 8.45 for all Hilbert spaces but give the subsequence construction on pp. 208–209 only in the separable case.
+Prove that every bounded sequence in a Hilbert space has a weakly convergent subsequence.
 
 ## Sources
 
