@@ -12,8 +12,8 @@ Let $(R,\mathfrak m)$ be a regular $F$-finite commutative local ring of prime ch
 
 ## Proof depends on
 
-- Frobenius flatness for a regular ring, cited to Kunz in §2, standing notation (arXiv p. 3); a proof page is required.
-- The passage from finiteness and flatness of Frobenius to finite local freeness over $R^p$, stated in §2, standing notation (arXiv p. 3); a result page is required.
+- Frobenius flatness for a regular ring, cited to Kunz in §2, standing notation (arXiv p. 3).
+- The passage from finiteness and flatness of Frobenius to finite local freeness over $R^p$, stated in §2, standing notation (arXiv p. 3).
 - [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md), for the passage from projectivity to freeness in the local case.
 
 ## Expansion
