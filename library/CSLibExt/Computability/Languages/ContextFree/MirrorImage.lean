@@ -135,6 +135,12 @@ private theorem rev_sandwich (i j k : ℕ) : (sandwich i j k).reverse = sandwich
 /-- **Even binary palindromes need not be regular.** Mirroring the universal binary root
 language produces all words $uu^R$ over $\{0,1\}$, a nonregular language.
 
+Source: Jeff Erickson, *Models of Computation*,
+Spring 2018, compilation of 28 December 2018, Lecture 3, Lemma 3.7, p. 15,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lemma proves
+nonregularity of even palindromes using the symbols zero and one. Here the same binary language is
+written as the mirror image of all roots.
+
 Source: Counterexample for Boaz Barak,
 *Introduction to Theoretical Computer Science*,
 6 December 2023, Exercise 6.1(7), p. 249, taking both predicates to accept every root
