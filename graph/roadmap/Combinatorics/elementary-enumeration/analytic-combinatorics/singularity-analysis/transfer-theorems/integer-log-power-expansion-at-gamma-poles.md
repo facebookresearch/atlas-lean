@@ -21,11 +21,12 @@ $$
 =(-1)^m\frac{m!}{n(n-1)\cdots(n-m)}.
 $$
 
-For $k=0$, the function $(1-w)^m$ is a polynomial and its coefficient sequence is zero for $n>m$. For the normalised model $M_{-m,k}(w)=(1-w)^m(L(w)/w)^k$, one has $[w^n]M_{-m,k}(w)=u_{n+k}$.
+(For $k=0$, excluded above, the function $(1-w)^m$ is a polynomial, so $u_n=0$ for $n>m$.) For the normalised model $M_{-m,k}(w)=(1-w)^m(L(w)/w)^k$, one has $[w^n]M_{-m,k}(w)=u_{n+k}$.
 
 ## Depends on
 
 - [Algebraic and logarithmic model functions](algebraic-logarithmic-models.md)
+- [Wiman Taylor coefficient](../../../../../Analysis/complex-analysis/entire-functions/wiman-valiron-theory/wiman-taylor-coefficient.md)
 
 ## Proof depends on
 
@@ -35,6 +36,11 @@ For $k=0$, the function $(1-w)^m$ is a polynomial and its coefficient sequence i
 - [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
 - [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 - [Analyticity of the Gamma function](../../../../../Analysis/special-functions/gamma-function/digamma-and-trigamma-functions/analytic-at-gamma.md)
+- [The complex gamma function has no zeros away from its poles](../../../../../Analysis/special-functions/gamma-function/gamma-function-no-zeros.md)
+
+## Proof
+
+Proceed as for exponents away from the poles, on a closed disc $D$ about $-m$ that contains no other pole, multiplying by the entire reciprocal $1/\Gamma$ instead of dividing by $\Gamma$. For $n>m$, the remainder and every coefficient of the undifferentiated expansion of $n^{1-s}B_n(s)$ carry the factor $1/\Gamma(s)$, which vanishes at $-m$. So in the Leibniz expansion of $B_n^{(k)}(-m)$ the $(\log n)^k$ term drops out of both the main terms and the error, leaving polynomials of degree at most $k-1$. For $k=1$, only the factor $s+m$ of $B_n(s)=\prod_{j=0}^{n-1}(s+j)/n!$ vanishes at $-m$, so $u_n=B_n'(-m)=(-1)^m m!\,(n-m-1)!/n!$ for $n>m$.
 
 ## Sources
 
