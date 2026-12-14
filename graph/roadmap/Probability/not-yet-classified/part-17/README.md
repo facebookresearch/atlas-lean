@@ -94,5 +94,4 @@
 - [Finite single-server queue occupancy from two prescribed Poisson clocks](finite-single-server-queue-models.md)
 - [Rounded Ratio](rounded-ratio-consistent.md)
 - [Midpoint Median Majority](two-copy-majority-median-failure.md)
-- [Maximal couplings realize statistical distance](maximal-discrete-coupling.md)
 - [Sharp quarter bound for a fair binomial split](integral-min-sub-of-has-law-fair-binomia.md)

@@ -151,5 +151,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Finite single-server queue occupancy from two prescribed Poisson clocks](part-17/finite-single-server-queue-models.md)
 - [Rounded Ratio](part-17/rounded-ratio-consistent.md)
 - [Midpoint Median Majority](part-17/two-copy-majority-median-failure.md)
-- [Maximal couplings realize statistical distance](part-17/maximal-discrete-coupling.md)
 - [Sharp quarter bound for a fair binomial split](part-17/integral-min-sub-of-has-law-fair-binomia.md)

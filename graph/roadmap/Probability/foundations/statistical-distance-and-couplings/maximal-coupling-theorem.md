@@ -1,22 +1,12 @@
 # Maximal couplings realize statistical distance
 
-Let $\mu, \nu$ be discrete probability distributions on an arbitrary set $\alpha$. There is a coupling $\omega$ of $\mu$ and $\nu$ with
+Let $\mu, \nu$ be discrete probability distributions on an arbitrary set $\alpha$, possibly infinite, and let $d = \sum_{a \in \alpha}\big(\mu(a) - \nu(a)\big)_+$. A [coupling](../../convergence-of-measures/total-variation-and-couplings-on-finite-spaces/is-coupling.md) of $\mu$ and $\nu$ is a discrete distribution $\omega$ on $\alpha \times \alpha$ with marginals $\mu$ and $\nu$, and its disagreement probability is $\omega(\{(a,b) : a \ne b\})$. Then:
 
-$$
-\omega(\{(a,b) : a \ne b\}) = \sum_{a \in \alpha}\big(\mu(a) - \nu(a)\big)_+ = \sup_{S \subseteq \alpha}\big(\mu(S) - \nu(S)\big),
-$$
-
-and every coupling has disagreement probability at least this value. Hence $\mu, \nu$ are coupled within $\varepsilon$ if and only if $\mu(S) \le \nu(S) + \varepsilon$ for every $S \subseteq \alpha$, and on a finite set the statistical distance $\delta(\mu,\nu) = \frac12\sum_a|\mu(a) - \nu(a)|$ is the minimum disagreement probability over all couplings.
-
-## Proof sketch
-
-Put $\min(\mu(a), \nu(a))$ on each diagonal point $(a,a)$ and spread the residual masses $(\mu - \nu)_+$ and $(\nu - \mu)_+$, each of total mass $d = \sum_a(\mu(a)-\nu(a))_+$, independently over the off-diagonal (normalized by $d$). The marginals are $\mu$ and $\nu$ and the disagreement mass is $d$. Conversely, for any coupling and event $S$, $\mu(S) - \nu(S) \le \omega(a \in S, b \notin S) \le \omega(a \ne b)$.
-
-## Depends on
-
-- [Approximate coupling of discrete distributions](approximate-coupling.md)
-- [Total variation distance between finite measures](../../convergence-of-measures/total-variation-distance/total-variation-dist.md)
+- some coupling has disagreement probability $d$, and every coupling has disagreement probability at least $d$;
+- $d = \sup_{S \subseteq \alpha}\big(\mu(S) - \nu(S)\big)$;
+- for every $\varepsilon \in [0, \infty]$, $\mu$ and $\nu$ are [coupled within](approximate-coupling.md) $\varepsilon$, that is, some coupling has disagreement probability at most $\varepsilon$, if and only if $\mu(S) \le \nu(S) + \varepsilon$ for every $S \subseteq \alpha$;
+- when $\alpha$ is finite, $d$ is the [total variation distance](../../markov-chains/mixing-times-of-markov-chains/tv-dist.md) $\frac12\sum_{a \in \alpha}|\mu(a) - \nu(a)|$, so this is the minimum disagreement probability over all couplings.
 
 ## Sources
 
-- D. A. Levin and Y. Peres, "Markov Chains and Mixing Times", American Mathematical Society, 2nd ed., 2017.
+- D. A. Levin and Y. Peres, with contributions by E. L. Wilmer, "Markov Chains and Mixing Times", American Mathematical Society, 2nd ed., 2017, §§4.1–4.2, Propositions 4.2 and 4.7 and their proofs, pp. 48–52, <https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=64>. The book treats finite state spaces; the discrete laws here can have infinite support.
