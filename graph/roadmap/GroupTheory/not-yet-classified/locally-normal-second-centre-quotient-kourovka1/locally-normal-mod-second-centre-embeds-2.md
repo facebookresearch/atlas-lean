@@ -1,4 +1,4 @@
-# Locally Normal Mod Second Centre Embeds In Direct Product holds
+# Locally Normal Mod Second Centre Embeds In Direct Product (claim)
 
 Resolved true: the Kourovka Archive answers "Yes, it can", citing Gorchakov (1976): for every
 locally normal group `G`, `G / ζ₂(G)` embeds in a direct product of finite groups. Source: E. I.

@@ -1,4 +1,4 @@
-# Bounded burnside problem refuted
+# Negation of Bounded burnside problem
 
 Resolved false: Refuted. For odd n>=665 (Novikov-Adian, Adian), the free Burnside group B(2,n)
 is finitely generated, satisfies g^n=1, and is infinite, so the universal finiteness statement

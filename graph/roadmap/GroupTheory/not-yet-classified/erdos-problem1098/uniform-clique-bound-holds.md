@@ -1,4 +1,4 @@
-# Uniform Clique Bound holds
+# Uniform Clique Bound (claim)
 
 Resolved true: Neumann proved that the non-commuting graph has no infinite clique iff the centre
 has finite index n, and that cliques then have at most n vertices. uniformCliqueBound (no

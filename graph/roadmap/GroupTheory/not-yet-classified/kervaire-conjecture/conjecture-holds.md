@@ -1,4 +1,4 @@
-# Conjecture holds
+# Kervaire Conjecture (claim)
 
 The statement that, for every nontrivial group `G`, no element of the free product `ℤ ∗ G` has the
 whole group as its normal closure.
