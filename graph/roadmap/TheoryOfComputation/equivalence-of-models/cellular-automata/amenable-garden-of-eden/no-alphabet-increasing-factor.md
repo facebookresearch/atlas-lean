@@ -21,7 +21,7 @@ Since both cardinalities are positive, strict monotonicity of the logarithm yiel
 
 ## Proof depends on
 
-- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/countable-folner-criterion.md)
+- [The countable Følner criterion](../../../../Geometry/geometric-group-theory/amenable-groups/folner-sequences/countable-folner-criterion.md)
 - [Entropy of the full shift](entropy-of-full-shift.md)
 - [Cellular automata do not increase pattern entropy](entropy-does-not-increase.md)
 

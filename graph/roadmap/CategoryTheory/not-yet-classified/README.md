@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Binary Cofan](binary-cofan-mono-of-disjoint.md)
 - [Leibniz Pullback Maps](canonical-arrow-iso.md)
