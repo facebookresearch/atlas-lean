@@ -1,6 +1,6 @@
 # Unique endemic equilibrium of the network SIS model with media coverage
 
-**Setting.** The [heterogeneous mean-field SIS model with media coverage](heterogeneous-mean-field-sis-model-with-media-coverage.md), with degree classes $k = 1, \dots, n$, $n > 0$, degree probabilities $p(k) \ge 0$ with $\sum_k p(k) = 1$, $N > 0$ nodes, rates $\beta, \mu, a, \omega, \lambda > 0$ and baseline coverage $m_0 \ge 0$; edge-infection probability $\Theta = \langle k\rangle^{-1}\sum_k k\,p(k)\,i_k$, prevalence $i = \sum_k p(k) i_k$ and threshold $R_0$. An *endemic equilibrium* is a state $(i_1, \dots, i_n, M)$ with every $i_k \in [0, 1]$ and $M \ge 0$, at which the vector field of the model vanishes and every $i_k > 0$.
+**Setting.** The [heterogeneous mean-field SIS model with media coverage](heterogeneous-mean-field-sis-model-with-media-coverage.md), with [degree](degree.md) classes $k = 1, \dots, n$, $n > 0$, degree probabilities $p(k) \ge 0$ with $\sum_k p(k) = 1$, $N > 0$ nodes, rates $\beta, \mu, a, \omega, \lambda > 0$ and baseline coverage $m_0 \ge 0$; edge-infection probability $\Theta = \langle k\rangle^{-1}\sum_k k\,p(k)\,i_k$, [prevalence](prevalence.md) $i = \sum_k p(k) i_k$ and threshold $R_0$. An *[endemic equilibrium](is-endemic-equilibrium.md)* is a [state](state.md) $(i_1, \dots, i_n, M)$ with every $i_k \in [0, 1]$ and $M \ge 0$, at which the vector field of the model vanishes and every $i_k > 0$.
 
 **Theorem.**
 
