@@ -14,3 +14,4 @@
 - [Parseval's identity on the circle](parseval-identity-on-the-circle.md)
 
 - [Almost-everywhere convergence of symmetric Fourier sums in L log L, as a statement](symmetric-fourier-convergence-l-log-l.md)
+- [The Dirichlet problem on a rectangle](dirichlet-problem-on-a-rectangle/README.md)
