@@ -17,11 +17,12 @@ import Mathlib.Topology.UnitInterval
 /-!
 # Criteria for uniform convergence of real functions
 
-Comparison with a uniformly null sequence, squeezing between two uniformly convergent
-sequences, and monotonicity of the distance to the limit (with Dini's theorem) each force
-uniform convergence. Averages of a continuous function over shrinking intervals converge
-uniformly, while the geometric series converges uniformly on each $[-c,c]$ with $c<1$ but not
-on $(-1,1)$.
+Comparison with a uniformly null sequence, squeezing between two sequences with the same
+uniform limit, and, for continuous functions converging pointwise to a continuous limit on
+$[a,b]$, monotonicity of the distance to the limit (with Dini's theorem) each force uniform
+convergence. Averages over shrinking intervals of a function continuous on $[a,b]$ and extended
+by constants converge uniformly on $[a,b]$, while the geometric series converges uniformly on
+each $[-c,c]$ with $0\le c<1$ but not on $(-1,1)$.
 -/
 
 public section
