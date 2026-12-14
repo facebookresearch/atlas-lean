@@ -1,17 +1,11 @@
 # Non-monotone queries are not expressible in Datalog
 
-If a query $Q$ over a schema $\mathbf S$ is not monotone, that is, $D \subseteq D'$ and $Q(D) \not\subseteq Q(D')$ for some
-databases $D, D'$, then no Datalog query over $\mathbf S$ expresses $Q$, even when $Q$ is computable in polynomial time. For
-example, the Boolean query asking whether an undirected graph is 2-colorable is not expressible in Datalog: adding edges
-can destroy 2-colorability.
-
-## Depends on
-
-- [Datalog programs and the immediate consequence operator](../datalog-programs-and-the-immediate-consequence-operator.md)
-
-## Proof depends on
-
-- [Datalog queries are monotone](datalog-queries-are-monotone.md)
+Let $Q$ be a query sending each set of [facts](../fact.md) to a set of tuples. If $Q$ is not monotone, that is,
+$D \subseteq D'$ and $Q(D) \not\subseteq Q(D')$ for some sets of facts $D, D'$, then no Datalog query expresses $Q$: there
+are no [Datalog program](../program.md) $P$ and relation name $R$ with $Q(D) = \{\bar t : R(\bar t) \in P(D)\}$ for every
+set of facts $D$, where $P(D)$ is the [minimum model](../min-model.md) of $P$ containing $D$. For example, for every
+relation name $E$, the Boolean query asking whether the graph whose edges are the pairs $(x, y)$ with $E(x, y)$ is
+2-colorable is not expressible in Datalog: adding edges can destroy 2-colorability.
 
 ## Sources
 
