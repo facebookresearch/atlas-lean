@@ -6,7 +6,7 @@ counters, against integers up to $k$.
 
 **Machines.** Let $x_1, \dots, x_n$ be *dense-choice counters* with values in $\mathbb{R}_{\ge 0}$, let $G = \{(x = 0), (x > 0), \mathit{true}\}$ be the
 set of guards and $A = \{1, \Delta\}$ the set of actions. A *dense-choice counter machine* (DCM) with $n > 0$ counters is a pair
-$\mathcal{M} = \langle S, T \rangle$ of a finite set $S$ of control states, with a designated final state $s_{\mathrm{fin}}$, and a finite set of transitions
+$\mathcal{M} = \langle S, T \rangle$ of a finite set $S$ of control states, with a designated initial state $s_{\mathrm{init}}$ and a designated final state $s_{\mathrm{fin}}$, and a finite set of transitions
 $T \subseteq S \times (G \times \mathbb{Z} \times A)^n \times S$. Configurations are pairs $(s, \mathbf{x}) \in S \times \mathbb{R}_{\ge 0}^n$, and a transition
 $(s, (\mathbf{g}, \boldsymbol{\lambda}, \mathbf{a}), s')$ leads from $(s, \mathbf{x})$ to $(s', \mathbf{x}')$ if for some $\delta$ with $0 < \delta < 1$ the valuation
 $\mathbf{x}$ satisfies the guards $\mathbf{g}$ and
@@ -23,16 +23,8 @@ counters; a DCM whose actions are all $1$ is an ordinary counter machine. For $k
 $(x > i)$ and $\mathit{true}$ for $i \in [0, k]$, and its counters are called *$k$-testable*. A counter is *$b$-bounded* if its value stays at most $b$
 along every run from the initial configuration (defined below), and *bounded* if it is $b$-bounded for some $b$.
 
-**Problems.** To interpret a DCM one specifies an initial control state $s_{\mathrm{init}}$ and an initial valuation of the counters; as in the source's proof of Proposition 3.1, the initial configuration here is $(s_{\mathrm{init}}, \mathbf{0})$, every counter $0$. A *run* is a finite sequence of transitions $(s_0, \mathbf{x}_0) \to \cdots \to (s_l, \mathbf{x}_l)$, $l \ge 0$, from $(s_0, \mathbf{x}_0) = (s_{\mathrm{init}}, \mathbf{0})$; it is *accepting* if it ends in the final state $s_{\mathrm{fin}}$. The *state reachability problem* asks, for a DCM (a finite object, its transitions carrying integer coefficients) with its initial state $s_{\mathrm{init}}$ and a control state $s$, whether $s$ occurs on some accepting run from $(s_{\mathrm{init}}, \mathbf{0})$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+**Problems.** The source interprets a DCM from a specified initial control state and initial valuation of the counters; as in the source's proof of Proposition 3.1, the initial configuration here is $(s_{\mathrm{init}}, \mathbf{0})$, every counter $0$. A *run* is a finite sequence of transitions $(s_0, \mathbf{x}_0) \to \cdots \to (s_l, \mathbf{x}_l)$, $l \ge 0$, from $(s_0, \mathbf{x}_0) = (s_{\mathrm{init}}, \mathbf{0})$; it is *accepting* if it ends in the final state $s_{\mathrm{fin}}$. The *state reachability problem* asks, for a DCM (a finite object, its transitions carrying integer coefficients) with its initial state $s_{\mathrm{init}}$ and a control state $s$, whether $s$ occurs on some accepting run from $(s_{\mathrm{init}}, \mathbf{0})$.
 
 ## Sources
 
-- F. Bouchy, A. Finkel and P. San Pietro, "Dense-choice counter machines revisited", in *Proceedings of the International Workshop on Verification of Infinite-State Systems (INFINITY 2009)*, Electronic Proceedings in Theoretical Computer Science 10, pp. 3–22, 2009, doi:10.4204/EPTCS.10.1; journal version *Theoretical Computer Science* 542:17–31, 2014, doi:10.1016/j.tcs.2014.04.029. Read in arXiv:0911.3405v1: Definitions 2.4 and 2.5 in Section 2.2 (DCMs and their semantics, the state reachability problem), the definition of $k$-DCMs in Section 2.2, Definition 2.7 (purely dense-choice counters), and the definition of bounded counters at the start of Section 3.1.
+- F. Bouchy, A. Finkel and P. San Pietro, "Dense-choice counter machines revisited", in *Proceedings of the International Workshop on Verification of Infinite-State Systems (INFINITY 2009)*, Electronic Proceedings in Theoretical Computer Science 10, pp. 3–22, 2009, doi:10.4204/EPTCS.10.1; journal version *Theoretical Computer Science* 542:17–31, 2014, doi:10.1016/j.tcs.2014.04.029. Locators follow arXiv:0911.3405v1: Definitions 2.4 and 2.5 in Section 2.2 (DCMs and their semantics, the state reachability problem), the definition of $k$-DCMs in Section 2.2, Definition 2.7 (purely dense-choice counters), and the definition of bounded counters at the start of Section 3.1.
