@@ -11,7 +11,7 @@ $$
 This node states a precise result. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
 
 - Proof prerequisite: the monotonicity (63) of the source: for a probability vector $p$ on the states, an integer $n \ge 1$ and vectors $v$ with $0 \le v \le H$ entrywise, $f(p, v, n) = \langle p, v\rangle + \max\{\frac{20}{3}\sqrt{\mathbb{V}(p, v)\log(1/\delta')/n},\ \frac{400}{9} H\log(1/\delta')/n\}$ is non-decreasing in each entry of $v$.
-- Proof prerequisite: the empirical Bernstein inequality of Maurer and Pontil (2009), Theorem 4, for i.i.d. $Z, Z_1, \dots, Z_n$ in $[0, 1]$ with $n \ge 2$, in the two-sided form that the source quotes as its Lemma 19.
+- Proof prerequisite: the empirical Bernstein inequality of Maurer and Pontil (2009), Theorem 4: for i.i.d. $Z, Z_1, \dots, Z_n$ in $[0, 1]$ with $n \ge 2$ and $\delta > 0$, with probability at least $1 - \delta$, $\mathbb{E}Z - \frac1n\sum_{i=1}^n Z_i \le \sqrt{2V_n\ln(2/\delta)/n} + 7\ln(2/\delta)/(3(n-1))$, where $V_n$ is the sample variance defined before the theorem. Theorem 4 is one-sided; a union bound over $Z$ and $1 - Z$ gives the two-sided form with probability at least $1 - 2\delta$. The source uses a two-sided form as its Lemma 19, and a page should check that the form it states gives what the source's proofs of Lemmas 8 and 10 use.
 
 ## Depends on
 
