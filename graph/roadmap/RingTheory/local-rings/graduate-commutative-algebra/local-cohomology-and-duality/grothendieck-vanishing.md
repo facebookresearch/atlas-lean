@@ -10,18 +10,8 @@ Noetherian ring is $H^i_I$ by Stacks Lemma 47.10.1.
 
 ## Expansion
 
-Establish the steps in the proof of Stacks Lemma 51.4.7 concerning localization of
-cohomological dimension, comparison with cohomology on the open complement, the
-identification of the [support](../../../modules/module-support.md) of a
-[finitely generated module](../../../modules/finitely-generated-module.md) with the
-spectrum of the quotient by its annihilator, and invariance of cohomology with support
-under restriction of scalars.
-
-Complete the proof steps specified for
-[Grothendieck's vanishing theorem for sheaf cohomology](grothendieck-vanishing-sheaf-cohomology.md)
-and [local cohomology and cohomology with support over a Noetherian ring](local-cohomology-support-comparison.md),
-including the induction on dimension, the cited sheaf-cohomology results, and the formal
-argument omitted in Stacks Lemma 47.10.1.
+Proof inputs:
+- Prove the steps of the proof of Stacks Lemma 51.4.7: localization of cohomological dimension, comparison with cohomology on the open complement, the identification of the support of a finitely generated module with the spectrum of the quotient by its annihilator, and invariance of cohomology with support under restriction of scalars.
 
 ## Depends on
 
@@ -35,9 +25,6 @@ argument omitted in Stacks Lemma 47.10.1.
 
 - [Grothendieck's vanishing theorem for sheaf cohomology](grothendieck-vanishing-sheaf-cohomology.md)
 - [Local cohomology and cohomology with support over a Noetherian ring](local-cohomology-support-comparison.md)
-- Localization of cohomological dimension and its comparison with cohomology on the open complement (Local Cohomology, proof of Stacks Lemma 51.4.7).
-- Identification of the support of a finite module with the spectrum of the quotient by its annihilator (Algebra, cited in the proof of Stacks Lemma 51.4.7).
-- Invariance of cohomology with support under restriction of scalars (Dualizing Complexes, cited in the proof of Stacks Lemma 51.4.7).
 
 ## Sources
 
