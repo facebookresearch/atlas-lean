@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/SumsetGrowthZeroDensityErdosProblem245Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b23460a234ffc5f6f9bccfa69b8405919cbdf5d2276bce846826ca705feea354", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7abe4a8baa339e9f79cb5b7899cde503560691f208526d181bfb0b2d18525600"}
-  ]
-}

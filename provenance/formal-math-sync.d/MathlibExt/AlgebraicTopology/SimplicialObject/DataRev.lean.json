@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/AlgebraicTopology/SimplicialObject/DataRev.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "d6f47acebc4cd3c8fb73740eb4075af1461e9a81f14aac7a8a84648e8d34822b", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "10c5c7ecd6d94cb6e28ed0365a0f5683180204db181f8d644c2eeb8fbe5bd842"}
-  ]
-}

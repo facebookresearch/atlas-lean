@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ThreeIsospectralSimpleGroupsKourovka16Problem25Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9a62772a55ca6de40b24a81e99e077a8a8b24fdb56d1c59650da7b35a5b7ecf2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_commit": "80e4ccca5bd03ce75e59d100edb4e037a1fc0aec", "upstream_sha256": "10c4cd397bc74cc38747747daab7c787f9f96e58f38bc16f28ddf77a2e45767e"}
-  ]
-}

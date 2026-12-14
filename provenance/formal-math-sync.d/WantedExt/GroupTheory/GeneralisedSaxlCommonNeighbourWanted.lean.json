@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GeneralisedSaxlCommonNeighbourWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1255a4c5fa533db3d592a53e5a99de0ab63725b007027d07e11994a1a2a52b6", "rationale": "Complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "5d60043b1c6163fb978886e1b2bed42903aedae59a30f584773997cceaba56a2"}
-  ]
-}

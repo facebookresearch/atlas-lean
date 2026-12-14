@@ -19,7 +19,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.GroupTheory.FullPrimeMaximalSupersolubleKourovka19Problem55
-public import WantedExt.GroupTheory.KourovkaNotebookShared
+public import MathlibExt.GroupTheory.KourovkaNotebookShared
 
 @[expose] public section
 

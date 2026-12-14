@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/GrothendieckInequality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "36453999342a76dc6b8fe93bbe86bb1a800262723d3037cf26e692cbc4fe20d0", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "3a6b72e1361b5d80fc8e3b6496ecefc28d090d1ab1491ca03b1003b586b39e68"}
-  ]
-}

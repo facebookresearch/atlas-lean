@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/SteinerSystemExistenceErdosProblem722Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7ca988908c2dc7911315066ef5fcb0af60f4c4ef2229861043633926489a277c", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bebfb2bf0a7c3c13b22dd51f0c7fae2f5f631306bb7940f9df78f7560ef4665f"}
-  ]
-}

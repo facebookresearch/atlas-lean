@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/PentagonalNumber.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1c0ced6f84a44e9fe43e9592e679fef4a394f07e57c13df076f0097779cb862", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ddd6545ce7300296824b4af478e87343b3a9424746159121e59d450cadcb9a8b"}
-  ]
-}

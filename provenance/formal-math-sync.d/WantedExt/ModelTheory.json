@@ -1,6 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/MorleyCategoricityWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b33718e5ccb555f76ce874de65aff6ac2854f8d9f493fb23c58f9a5c3d2f8a88", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993)", "upstream_commit": "5fd265aeddd78c36677d9b4bf7cf60dece08cbb7", "upstream_sha256": "2265724b23815d3c524582ccd340ae56292556531968add18f50249749187ef7"},
-    {"path": "WantedExt/ModelTheory/WilkiesConjectureWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c08fbc193bcf0146e8463985c37224ca7f26ad5444eea7c9a4d0b435e0cba64f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #993)", "upstream_sha256": "00242fa93cc69f53ec763d7a33bacee9a5299587f4e7b758326044692d1b8b87"}
-  ]
-}

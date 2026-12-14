@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/Monad/MonoidalBar.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "664c548b7a2b0844c301ff55cc2936a0a03f19fe60af42e1839a7d8694e8c9fb", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "67e50044bebae9471478d32822c03ea21eb588946d2de4d5d54001e8cfe0c979"}
-  ]
-}

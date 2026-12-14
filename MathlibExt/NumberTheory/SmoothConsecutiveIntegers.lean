@@ -24,6 +24,7 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 
 We prove the location variant of Erdős Problem 369 using the cyclotomic construction
 in [Bober–Fretwell–Martin–Wooley, §2](https://arxiv.org/html/1710.01970#S2).
+UnsolvedMath record `EP-369`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 @[expose] public section
