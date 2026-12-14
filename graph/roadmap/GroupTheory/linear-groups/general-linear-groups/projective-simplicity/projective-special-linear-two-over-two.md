@@ -1,24 +1,6 @@
 # $\mathrm{PSL}_2(\mathbb F_2)$ is isomorphic to $S_3$
 
-Over the two-element field $\mathbb F_2$, the group $\mathrm{PSL}_2(\mathbb F_2)$ is isomorphic to the symmetric group $S_3$ on three letters.
-
-## Depends on
-
-- [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md)
-- [Projective special linear group](../../../orders-and-spectra/element-orders-of-extensions-of-projective-linea/psl.md)
-- [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
-
-## Proof depends on
-
-- [Center of the general linear group and its action on lines](../centers-and-orders/general-linear-center.md)
-- [Center of the special linear group](../centers-and-orders/special-linear-center.md)
-- [Projective space of a vector space over a division ring](../../../../Geometry/affine-and-projective-geometry/projective-spaces-and-incidence/projective-space-of-a-vector-space.md)
-- [Order of the projective special linear group over a finite field](../centers-and-orders/projective-special-linear-order.md)
-- [Order of the special linear group over a finite field](../centers-and-orders/special-linear-order.md)
-- [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
-- [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md)
-- [Number of permutations of a finite type](../../../../Combinatorics/permutations/card-perm.md)
+Over the [two-element field](../../../../FieldTheory/finite-fields/finite-field-existence.md) $\mathbb F_2$, the group $\mathrm{PSL}_2(\mathbb F_2)$ ([projective special linear group](../../../orders-and-spectra/element-orders-of-extensions-of-projective-linea/psl.md)) is [isomorphic](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md) to the [symmetric group](../../../automorphisms/automorphism-groups/symmetric-group.md) $S_3$ on three letters.
 
 ## Sources
 
