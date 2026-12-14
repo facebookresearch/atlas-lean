@@ -19,12 +19,14 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: the bound of the cohomological dimension of an ideal by its number of generators (Stacks Lemma 51.4.3); invariance of the cohomological dimension under faithfully flat base change (Stacks Lemma 51.4.5); existence of a normalized dualizing complex on a complete Noetherian local ring (Stacks Lemma 47.22.4); the nonvanishing of $H^{-\dim A}(\omega_A^\bullet)$ (Stacks Lemma 47.16.11).
+Depends on links Noetherian rings and local rings. Proof depends on links the bound on cohomological dimension (Stacks Lemma 51.4.3(2)), invariance under faithfully flat base change (Stacks Lemma 51.4.5), existence of a dualizing complex on a complete Noetherian local ring (Stacks Lemma 47.22.4(2)), and nonvanishing at a minimal prime (Stacks Lemma 47.16.11). Those four pages are not_ready with further Stacks citations in their Expansions. The node is not_ready: the source proves nonvanishing via a normalized dualizing complex while Lemma 47.22.4 states a dualizing complex; it uses a minimal prime $\mathfrak p$ with $\dim(A/\mathfrak p) = d$ and the implication from $H^{-d}(\omega_A^\bullet)_\mathfrak p \ne 0$ to $H^{-d}(\omega_A^\bullet) \ne 0$, neither stated in the passages.
 
 ## Depends on
 
 - [Local cohomology of a module](local-cohomology.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 
 ## Proof depends on
 
@@ -33,6 +35,10 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Local duality theorem](matlis-and-local-duality.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Ring Krull Dim adic Completion maximal Ideal eq](../../adic-completion/ring-krull-dim-adic-completion-maximal-i.md)
+- [Bound on cohomological dimension by number of generators](cohomological-dimension-generators-bound.md)
+- [Cohomological dimension under faithfully flat base change](cohomological-dimension-faithfully-flat-invariance.md)
+- [Existence of a dualizing complex on a complete Noetherian local ring](dualizing-complex-complete-local-ring.md)
+- [Nonvanishing of a normalized dualizing complex at a minimal prime](dualizing-complex-nonvanishing-minimal-prime.md)
 
 ## Sources
 
