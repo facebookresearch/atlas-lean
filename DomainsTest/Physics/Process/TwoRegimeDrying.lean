@@ -157,3 +157,21 @@ example : HasDerivAt (moistureTrajectory 1 3 3 (3 * 4 / 6) 3) (-6) 0 := by
   have hslope : (-3 : ℝ) * (3 - 1) = -6 := by norm_num
   rw [hzero, hslope] at hderiv
   exact hderiv
+
+-- With the critical moisture below equilibrium (`Xc = 1 < Xeq = 2 < X0 = 3`), the
+-- equilibrium-floor statement still gives the starting value and continuity.
+example : moistureTrajectory 2 1 3 (3 * 4 / 6) 3 0 = 3 ∧
+    Continuous (moistureTrajectory 2 1 3 (3 * 4 / 6) 3) :=
+  let h := WantedExt.Physics.twoRegime_drying_equilibriumFloor
+    (Xeq := 2) (Xc := 1) (X0 := 3) (ms := 6) (A := 3) (Nc := 4) (kd := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+  ⟨h.1, h.2.1⟩
+
+-- In the switching regime the moisture is linear up to the switch time `tc = 6 * 4 / 12 = 2`.
+example : moistureTrajectory 1 3 7 (3 * 4 / 6) 3 1 = 7 - 3 * 4 / 6 * 1 :=
+  ((WantedExt.Physics.twoRegime_drying_equilibriumFloor
+    (Xeq := 1) (Xc := 3) (X0 := 7) (ms := 6) (A := 3) (Nc := 4) (kd := 3)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2.1
+    (by norm_num) (by norm_num)).2.2.1 1 (by norm_num) (by norm_num)
+
+#print axioms WantedExt.Physics.twoRegime_drying_equilibriumFloor

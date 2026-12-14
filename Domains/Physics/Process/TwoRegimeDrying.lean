@@ -12,6 +12,7 @@ public import PhyslibExt.Engineering.Process.DryingMoistureTrajectory
 
 import Mathlib.Analysis.Calculus.TangentCone.Real
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.Piecewise
 
@@ -187,3 +188,107 @@ theorem two_regime_drying_with_equilibrium_floor {Xeq Xc X0 ms A Nc kd : ℝ}
         exact lt_add_of_pos_right _ (mul_pos (sub_pos.mpr h') (Real.exp_pos _))
 
 end Engineering.Process.Drying
+
+namespace WantedExt.Physics
+
+open Engineering.Process.Drying
+
+/-- At fixed water activity, let equilibrium moisture `Xeq ≥ 0`, initial moisture
+`X0 ≥ Xeq`, and dry-solid mass `ms`, area `A`, constant drying flux `Nc`, and falling-rate
+coefficient `kd` all be positive. Write `c = A * Nc / ms` and use the existing
+`moistureTrajectory`, which starts at `X0` and is continuous on its real-time extension.
+
+If `Xeq < Xc < X0`, the positive switch time is `tc = ms * (X0 - Xc) / (A * Nc)`.
+For nonnegative times through `tc`, moisture is `X0 - c * t`, with derivative `-c`
+before the switch, and reaches `Xc` at `tc`. From `tc` onwards it is
+`Xeq + (Xc - Xeq) * exp (-kd * (t - tc))`, with derivative `-kd * (X(t) - Xeq)`
+after the switch, and stays strictly above `Xeq`. Its derivative is continuous at
+`tc` if and only if `kd * (Xc - Xeq) = c`.
+
+If `Xeq ≤ X0 ≤ Xc`, use only `Xeq + (X0 - Xeq) * exp (-kd * t)` for `t ≥ 0`;
+the falling-rate law holds even at zero, the equilibrium floor is preserved, and
+`X0 = Xeq` is constant. Thus `X0 = Xc` has no interior switch and requires no
+matching with the unused constant-rate slope. This includes `Xeq = X0 = Xc`.
+Starts below equilibrium are excluded.
+
+Source: *AENG 252*, Lecture 05, section “Drying rate periods”, for the regimes and
+critical and equilibrium moisture terminology, <http://eagri.org/eagri50/AENG252/lec14.html>.
+The constant and linear falling-rate laws and their rate constants are stipulated
+empirical models, not formulas derived from the lecture. -/
+public theorem twoRegime_drying_equilibriumFloor {Xeq Xc X0 ms A Nc kd : ℝ}
+    (heq : 0 ≤ Xeq) (h0 : Xeq ≤ X0)
+    (hms : 0 < ms) (hA : 0 < A) (hNc : 0 < Nc) (hkd : 0 < kd) :
+    let c := A * Nc / ms
+    let tc := ms * (X0 - Xc) / (A * Nc)
+    let X := Engineering.Process.Drying.moistureTrajectory Xeq Xc X0 c kd
+    X 0 = X0 ∧ Continuous X ∧
+      (Xeq < Xc → Xc < X0 →
+        0 < tc ∧ X tc = Xc ∧
+        (∀ t : ℝ, 0 ≤ t → t ≤ tc → X t = X0 - c * t) ∧
+        (∀ t : ℝ, 0 ≤ t → t < tc → HasDerivAt X (-c) t) ∧
+        (∀ t : ℝ, tc ≤ t →
+          X t = Xeq + (Xc - Xeq) * Real.exp (-kd * (t - tc))) ∧
+        (∀ t : ℝ, tc < t → HasDerivAt X (-kd * (X t - Xeq)) t) ∧
+        (∀ t : ℝ, 0 ≤ t → Xeq < X t) ∧
+        (ContinuousAt (deriv X) tc ↔ kd * (Xc - Xeq) = c)) ∧
+      (X0 ≤ Xc →
+        (∀ t : ℝ, 0 ≤ t → X t = Xeq + (X0 - Xeq) * Real.exp (-kd * t)) ∧
+        (∀ t : ℝ, 0 ≤ t → HasDerivAt X (-kd * (X t - Xeq)) t) ∧
+        (∀ t : ℝ, 0 ≤ t → Xeq ≤ X t) ∧
+        (X0 = Xeq → ∀ t : ℝ, 0 ≤ t → X t = Xeq)) := by
+  intro c tc X
+  have hc : 0 < c := div_pos (mul_pos hA hNc) hms
+  have htc_eq : tc = (X0 - Xc) / c := by
+    simp only [tc, c]
+    field_simp
+  by_cases h : Xc < X0
+  · let tc' := (X0 - Xc) / c
+    let L : ℝ → ℝ := fun t ↦ X0 - c * t
+    let R : ℝ → ℝ := fun t ↦ Xeq + (Xc - Xeq) * Real.exp (-kd * (t - tc'))
+    have hX : X = (Iic tc').piecewise L R := moistureTrajectory_of_critical_lt_initial h
+    have htc : 0 < tc' := div_pos (sub_pos.mpr h) hc
+    have hLtc : L tc' = Xc := by
+      simp only [L, tc']
+      rw [mul_comm c, div_mul_cancel₀ _ hc.ne', sub_sub_cancel]
+    have hRtc : R tc' = Xc := by simp [R]
+    have hleft : EqOn X L (Iic tc') := by
+      intro t ht
+      rw [hX]
+      exact piecewise_eq_of_mem _ _ _ ht
+    have hright : EqOn X R (Ici tc') := by
+      intro t ht
+      rcases eq_or_lt_of_le ht with rfl | ht'
+      · rw [hleft self_mem_Iic, hLtc, hRtc]
+      · rw [hX]
+        exact piecewise_eq_of_notMem _ _ _ (not_le.mpr ht')
+    have hL (t : ℝ) : HasDerivAt L (-c) t := by
+      simpa [L] using ((hasDerivAt_id t).const_mul c).const_sub X0
+    have hR (t : ℝ) : HasDerivAt R (-kd * (R t - Xeq)) t :=
+      hasDerivAt_falling Xeq Xc kd tc' t
+    have hLcont : Continuous L := continuous_iff_continuousAt.mpr fun t ↦ (hL t).continuousAt
+    have hRcont : Continuous R := continuous_iff_continuousAt.mpr fun t ↦ (hR t).continuousAt
+    have hcont : Continuous X := by
+      rw [hX]
+      exact hLcont.piecewise (by
+        intro t ht
+        have ht' : t = tc' := frontier_Iic_subset tc' ht
+        rw [ht', hLtc, hRtc]) hRcont
+    refine ⟨by rw [hleft htc.le]; simp [L], hcont, fun hec _ ↦ ?_, fun h' ↦ (h.not_ge h').elim⟩
+    -- With `Xeq < Xc`, the derivative clauses come from `two_regime_drying_with_equilibrium_floor`.
+    obtain ⟨-, -, -, hmain, -⟩ := two_regime_drying_with_equilibrium_floor heq hec h0 hms hA hNc hkd
+    obtain ⟨-, hXtc, hld, hrd, hfloor, -, hdc⟩ := hmain h
+    rw [htc_eq]
+    exact ⟨htc, hXtc, fun t _ ht ↦ hleft ht, fun t _ ht ↦ hld t ht, fun t ht ↦ hright ht, hrd,
+      fun t _ ↦ hfloor t, hdc⟩
+  · have hX : X = fun t ↦ Xeq + (X0 - Xeq) * Real.exp (-kd * t) :=
+      moistureTrajectory_of_initial_le_critical (le_of_not_gt h)
+    have hderiv (t : ℝ) : HasDerivAt X (-kd * (X t - Xeq)) t := by
+      rw [hX]
+      simpa using hasDerivAt_falling Xeq X0 kd 0 t
+    have hcont : Continuous X := continuous_iff_continuousAt.mpr fun t ↦ (hderiv t).continuousAt
+    refine ⟨by simp [hX], hcont, fun _ h' ↦ (h h').elim, fun _ ↦ ⟨fun t _ ↦ by rw [hX],
+      fun t _ ↦ hderiv t, fun t _ ↦ ?_, fun h' t _ ↦ by simp [hX, h']⟩⟩
+    rw [hX]
+    exact le_add_of_nonneg_right (mul_nonneg (sub_nonneg.mpr h0) (Real.exp_pos _).le)
+
+end WantedExt.Physics
