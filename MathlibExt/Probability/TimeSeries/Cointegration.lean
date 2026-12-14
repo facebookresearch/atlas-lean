@@ -91,12 +91,12 @@ coefficients `∑_j j ‖Ψ_j‖ < ∞`, and nonzero long-run impact `∑_j Ψ_j
 The page states the i.i.d., mean-zero, finite-covariance, summability and nonzero
 long-run-impact clauses, fixing no dimension for the innovations. It does not state the
 nondegenerate-covariance clause; without it, a zero innovation coordinate could make
-`Ψ(1) ≠ 0` hold with no genuine driving randomness (page-problem issue filed).
+`Ψ(1) ≠ 0` hold with no genuine driving randomness (issue #52729).
 
 Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, Section 2
 (p. 252, the `I(d)` definition) and Section 3, Eq. (3.1), p. 254 (the moving-average form
 `(1-B)x_t = C(B)ε_t`; its N-dimensional innovation form `z_t = K(B)ε_t`, p. 256), with the
-nondegenerate-covariance clause above derived here, not stated by the source.
+nondegenerate-covariance clause above introduced here, not stated by the source.
 doi:10.2307/1913236. -/
 def IsI0 {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
     (Y : ℤ → Ω → E) (μ : Measure Ω) : Prop :=
