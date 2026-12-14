@@ -20,7 +20,9 @@ API (`RatEnc`, `qBit`, `setBits`, `basisState`, `tensorProd`, `zeroState`,
 `IsFanInLeTwo` of the `NC` definition. `AC0` is non-uniform: every language
 that depends only on the input length is in it, including an undecidable unary
 version of the halting problem. `ApproxAt` is a maximization notion: taking a
-cost as `val` lets the costlier solution pass with ratio `1`. -/
+cost as `val` lets the costlier solution pass with ratio `1`. A one-way family is weakly
+one-way with the constant polynomial `p = 2`, so the guard `0 < p(n)` of
+`IsWeaklyOneWayFunction` can be met. -/
 
 namespace Cslib.Complexity.Classes
 
@@ -590,5 +592,22 @@ example (k : ℕ) : ApproxAt twoSolutions (fun _ => [true]) k 1 := by
   intro x s hs
   simp [twoSolutions] at hs ⊢
   rcases hs with rfl | rfl <;> norm_num
+
+/-! ### Weakly one-way function families -/
+
+/-- A one-way family is weakly one-way with `p = 2`: the negligible bound at `c = 1` gives
+success at most `1 / n ≤ 1 / 2 = 1 - 1 / 2` once `n ≥ 2`. -/
+example (f : (n : ℕ) → (Fin n → Bool) → List Bool) (hf : IsOneWayFunction f) :
+    IsWeaklyOneWayFunction f := by
+  obtain ⟨hlen, heval, hinv⟩ := hf
+  refine ⟨hlen, heval, Polynomial.C 2, fun q inv hinvp => ?_⟩
+  obtain ⟨N, hN⟩ := hinv q inv hinvp 1
+  refine ⟨max N 2, fun n hn => ⟨by simp, ?_⟩⟩
+  have h1 : invertSucc f inv n (q.eval n) ≤ 1 / (n : ℚ) ^ 1 := hN n ((le_max_left N 2).trans hn)
+  have h2 : (2 : ℚ) ≤ n := by exact_mod_cast (le_max_right N 2).trans hn
+  have h3 : 1 / (n : ℚ) ≤ 1 / 2 := one_div_le_one_div_of_le (by norm_num) h2
+  rw [pow_one] at h1
+  simp only [Polynomial.eval_C, Nat.cast_ofNat]
+  linarith
 
 end Cslib.Complexity.Classes
