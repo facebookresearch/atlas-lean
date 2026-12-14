@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Homology.TotalComplexSymmetry
 public import Mathlib.Algebra.Homology.Additive
+public import MathlibExt.Algebra.Homology.TotalHomotopy
 
 /-!
 # Naturality of the canonical total-flip comparison
@@ -38,17 +39,6 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
     [TotalComplexShape c₁ c₂ c] [TotalComplexShape c₂ c₁ c]
     [TotalComplexShapeSymmetry c₁ c₂ c] [DecidableEq J]
     {K L : HomologicalComplex₂ C c₁ c₂} [K.HasTotal c] [L.HasTotal c]
-
-/-- The native flip map commutes with the original totalized morphism. -/
-@[reassoc]
-theorem totalFlipIso_hom_naturality (φ : K ⟶ L) :
-    total.map ((flipFunctor C c₁ c₂).map φ) c ≫ (L.totalFlipIso c).hom =
-      (K.totalFlipIso c).hom ≫ total.map φ c := by
-  ext j i₂ i₁ h
-  simpa only [HomologicalComplex.comp_f, Category.assoc,
-    ιTotal_map_assoc, ιTotal_totalFlipIso_f_hom,
-    ιTotal_totalFlipIso_f_hom_assoc, Linear.comp_units_smul,
-    Linear.units_smul_comp, ιTotal_map]
 
 /-- The inverse comparison retains the same morphism and index directions. -/
 @[reassoc]
