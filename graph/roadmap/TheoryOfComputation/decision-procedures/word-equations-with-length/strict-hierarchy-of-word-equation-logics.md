@@ -11,7 +11,7 @@ and neither of $\mathcal L_\Sigma(\text{WE + LEN})$ and $\mathcal L_\Sigma(\text
 ## Depends on
 
 - [Languages expressible by word equations with length and regular constraints](expressible-languages-of-word-equation-logics.md)
-- [Unrestricted grammars generate exactly the recursively enumerable languages](../../context-sensitive-languages/chomsky-hierarchy/unrestricted-grammars-generate-exactly-the.md)
+- [Unrestricted grammars generate exactly the recursively enumerable languages](../../automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/chomsky-hierarchy/unrestricted-grammars-generate-exactly-the.md)
 
 ## Proof depends on
 

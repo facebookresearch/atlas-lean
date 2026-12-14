@@ -21,7 +21,7 @@ Concatenation occurs only inside the two sides of a word equation, and lengths o
 
 - [Ordinary word equation](../string-constraints-and-word-equations/ordinary-word-equations/word-eq.md)
 - [Solution of a word equation](../string-constraints-and-word-equations/ordinary-word-equations/satisfies.md)
-- [Language denoted by a regular expression](../../regular-languages/automata-and-expressions/kleene-s-theorem/is-regex-denoted.md)
+- [Language denoted by a regular expression](../../automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
 
 ## Proof depends on
 
