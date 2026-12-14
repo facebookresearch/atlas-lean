@@ -13,4 +13,4 @@ is a [legitimate lattice](monotone-families-legitimate-lattices-and-the-distance
 
 ## Sources
 
-- S. Jukna, *Boolean Function Complexity: Advances and Frontiers*, Algorithms and Combinatorics 27, Springer (2012), doi:10.1007/978-3-642-24508-4; read in the author copy of Chapter 9, <https://web.vu.lt/mif/s.jukna/boolean/Chapter9.pdf>: Section 9.10.1, Lemma 9.31 and its proof, p. 276.
+- S. Jukna, *Boolean Function Complexity: Advances and Frontiers*, Algorithms and Combinatorics 27, Springer (2012), doi:10.1007/978-3-642-24508-4; read in the author copy of Chapter 9, <https://web.vu.lt/mif/s.jukna/boolean/Chapter9.pdf>: Section 9.10.1, Lemma 9.31 and its proof, p. 276. The hypothesis that $\mathcal P$ contains $\emptyset$ and every singleton is not in the lemma's statement; its proof uses it, since $A(1) = \ulcorner \mathcal P \urcorner = 2^X$ needs $\emptyset \in \mathcal P$ and $A(x) = \ulcorner \{x\} \urcorner \in \mathfrak M$ needs $\{x\} \in \mathcal P$. $\mathrm{Per}_s$ satisfies it.

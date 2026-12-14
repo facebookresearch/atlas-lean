@@ -1,6 +1,6 @@
 # The perfect matching function, the matching lattice and the random test graphs
 
-Let $m \ge 1$ and let $K_{m,m}$ be the complete bipartite graph with parts $U$ and $V$, $|U| = |V| = m$. An input is a set $E \subseteq K_{m,m}$ of edges, one Boolean variable $x_{i,j}$ for each edge.
+Let $m \ge 1$ and let $K_{m,m}$ be the complete bipartite graph with parts $U = \{u_1, \dots, u_m\}$ and $V = \{v_1, \dots, v_m\}$. An input is a set $E \subseteq U \times V$ of edges, one Boolean variable $x_{i,j}$ for each edge $(u_i, v_j)$.
 
 - **Perfect matching function.** $f_m(E) = 1$ iff $E$ contains a perfect matching, a set of $m$ vertex-disjoint edges; equivalently
 

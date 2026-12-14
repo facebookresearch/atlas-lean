@@ -4,7 +4,7 @@ Let $X$ be a finite set and $r \ge 2$ an integer. Sets $F_1, \dots, F_r$ *imply*
 
 Fix an *ambient* family $\mathcal P \subseteq 2^X$. A family $\mathcal F \subseteq \mathcal P$ is *$r$-closed* (or *closed*) if $\mathcal F \vdash F$ and $F \in \mathcal P$ imply $F \in \mathcal F$. An intersection of closed families is closed, so every $\mathcal A \subseteq \mathcal P$ is contained in a smallest closed family $\mathcal A^\star$, its *closure*. The *lattice of $\mathcal P$* is
 
-$$\mathfrak M = \{\ulcorner \mathcal A \urcorner : \mathcal A \subseteq \mathcal P \text{ is $r$-closed}\},$$
+$$\mathfrak M = \{\ulcorner \mathcal A \urcorner : \mathcal A \subseteq \mathcal P \text{ is } r\text{-closed}\},$$
 
 where $\ulcorner \mathcal A \urcorner$ is the [monotone family generated](monotone-families-legitimate-lattices-and-the-distance-of-a-function.md) by $\mathcal A$, with the operations $\ulcorner \mathcal A \urcorner \sqcap \ulcorner \mathcal B \urcorner = \ulcorner \mathcal A \cap \mathcal B \urcorner$ and $\ulcorner \mathcal A \urcorner \sqcup \ulcorner \mathcal B \urcorner = \ulcorner (\mathcal A \cup \mathcal B)^\star \urcorner$ for closed $\mathcal A, \mathcal B$. For a family $\mathcal F$, $\min(\mathcal F)$ is the antichain of its inclusion-minimal members.
 
