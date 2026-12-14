@@ -6,7 +6,7 @@ Let $H \in \mathbb{C}[z_1, \ldots, z_d]$ be a nonzero polynomial and let $r \in 
 
 This page becomes ready once the proof prerequisite below has a page, linked under `## Proof depends on`.
 
-- Proof prerequisite: a bound on the number of isolated solutions of a system of polynomial equations, such as the form of Bézout's theorem the source cites (Bürgisser, Clausen and Shokrollahi, *Algebraic Complexity Theory*, Theorem 8.2). The existing Bézout page counts the common zeros of homogeneous polynomials only when there are finitely many, which the smooth critical point equations need not satisfy.
+- Proof prerequisite: a bound on the number of isolated solutions of a system of polynomial equations, such as the form of Bézout's theorem the source cites (Bürgisser, Clausen and Shokrollahi, *Algebraic Complexity Theory*, Theorem 8.2).
 
 ## Depends on
 
