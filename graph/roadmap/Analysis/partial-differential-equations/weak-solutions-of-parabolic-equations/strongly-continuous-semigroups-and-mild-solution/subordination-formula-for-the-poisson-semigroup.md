@@ -21,14 +21,14 @@ The integral is taken in $H$.
 
 ## Proof depends on
 
-- [Non-equilibrium steady-state Laplace density of Brownian motion with resetting](../../../../Probability/stochastic-processes/stochastic-resetting-and-active-particles/brownian-resetting-capstone/brownian-resetting-ness-laplace-density.md): the scalar Gaussian identity is proved here by specializing the linked density to $D=r=1/2$ and $x_0=0$. Driver, §47.6.2, (47.10), p. 986.
+- [Non-equilibrium steady-state Laplace density of Brownian motion with resetting](../../../../Probability/stochastic-processes/stochastic-resetting-and-active-particles/brownian-resetting-capstone/brownian-resetting-ness-laplace-density.md): the scalar Gaussian identity is proved here by specializing the linked density. Driver, §47.6.2, (47.10), p. 986.
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 - [Scalar coefficient identity of the spectral integral](../../../not-yet-classified/integral/inner-spectral-integral-apply.md)
 - [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 
-Attach the composition rule for the spectral calculus of a possibly unbounded self-adjoint operator needed for the square-root substitution (Teschl, §3.2, (3.67)–(3.69), p. 113). Driver, §47.6.2, immediately after (47.10), p. 986.
+Attach the composition rule for the spectral calculus of a possibly unbounded self-adjoint operator needed for the square-root substitution (for the change of variable in the multiplication-operator model, see Teschl, §3.2, (3.67)–(3.69), p. 113). Driver, §47.6.2, immediately after (47.10), p. 986.
 
 ## Sources
 
