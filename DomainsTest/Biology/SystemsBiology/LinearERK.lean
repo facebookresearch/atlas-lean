@@ -87,14 +87,14 @@ example {Q : Parameters} (h₁ : observe ⟨3, 3, 0⟩ 1 = observe Q 1)
     (h₂ : observe ⟨3, 3, 0⟩ 2 = observe Q 2) : Q = ⟨3, 3, 0⟩ := by
   symm
   exact eq_of_two_observations (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num [influx]) h₁ h₂
+    (by norm_num [influx]) h₁ h₂
 
 -- A zero second rate remains identifiable from two samples when the influx is nonzero.
 example {Q : Parameters} (h₁ : observe ⟨3, 0, 0⟩ 1 = observe Q 1)
     (h₂ : observe ⟨3, 0, 0⟩ 2 = observe Q 2) : Q = ⟨3, 0, 0⟩ := by
   symm
   exact eq_of_two_observations (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num) (by norm_num [influx]) h₁ h₂
+    (by norm_num [influx]) h₁ h₂
 
 -- By contrast, zero first rate leaves a flat observation and full processivity hides k₂.
 example (t : ℝ) : observe ⟨0, 2, 1 / 4⟩ t = (5, 0, 0) ∧

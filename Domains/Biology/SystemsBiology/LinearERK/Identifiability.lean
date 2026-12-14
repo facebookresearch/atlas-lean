@@ -55,13 +55,15 @@ theorem fromCoefficients_coefficients (P : Parameters) (h : P.k₁ ≠ 0) :
 
 /-- The observation at a given time lists all three concentrations, in increasing
 phosphorylation order. For the reduced model the paper approximates the two
-complex-inclusive measurements by `S₀` and `S₁`.
+complex-inclusive measurements by `S₀` and `S₁` (not checked against the source here).
+Conservation fixes `s₂`, so the triple carries the same information as `(S₀, S₁)`.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, §3.3, §4 and Appendix A.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 noncomputable def observe (P : Parameters) (t : ℝ) : ℝ × ℝ × ℝ := (s₀ P t, s₁ P t, s₂ P t)
 
-/-- The prediction map made by evaluating at a list of scheduled times. Replicating
-an observation repeats the same exact prediction and does not alter injectivity.
+/-- The prediction map evaluates the observation at an indexed family of scheduled times.
+Replicating a time repeats the same exact prediction; preservation of injectivity under
+replication is not formalized here.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Definition 5 and Proposition 20](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 noncomputable def prediction {ι : Type*} (times : ι → ℝ) (P : Parameters) : ι → ℝ × ℝ × ℝ :=
@@ -117,17 +119,19 @@ private theorem two_zeros_with_initial {a b d e t u : ℝ} (ha : a ≠ 0) (ht : 
   · exact H h ht hu h₁ h₂
   · exact H h hu ht h₂ h₁
 
-/-- Two distinct nonzero observations suffice whenever the observed first rate and
-singly phosphorylated influx are nonzero. The known initial condition supplies
+/-- Observations at two distinct nonzero times determine the parameters whenever
+`influx P ≠ 0`, which forces `P.k₁ ≠ 0`. The known initial condition supplies
 one of the three zeros needed for Rolle's theorem, not an extra measured sample.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Proposition 20 and Appendix A.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
-This strengthens the published three-time statement. The derivative comparison
-uses the difference of the two second rates; it also covers repeated rates. -/
+This is derived here from the trajectory and the known initial condition. It
+uses the difference of the two second rates and covers repeated rates. The
+comparison to the cited three-time result was not checked against the source here. -/
 theorem eq_of_two_observations {P Q : Parameters} {t u : ℝ}
-    (ht : t ≠ 0) (hu : u ≠ 0) (htu : t ≠ u) (hfirst : P.k₁ ≠ 0) (hin : influx P ≠ 0)
+    (ht : t ≠ 0) (hu : u ≠ 0) (htu : t ≠ u) (hin : influx P ≠ 0)
     (h₁ : observe P t = observe Q t) (h₂ : observe P u = observe Q u) : P = Q := by
+  have hfirst : P.k₁ ≠ 0 := fun h => hin (by simp [influx, h])
   have hk := k₁_eq_of_s₀_eq ht (congrArg Prod.fst h₁)
   have H {s : ℝ} (h : observe P s = observe Q s) :
       influx P * kernel (P.k₁ - P.k₂) s - influx Q * kernel (Q.k₁ - Q.k₂) s = 0 := by
@@ -142,9 +146,9 @@ theorem eq_of_two_observations {P Q : Parameters} {t u : ℝ}
   rw [← fromCoefficients_coefficients P hfirst,
     ← fromCoefficients_coefficients Q (hk ▸ hfirst), hcoe]
 
-/-- The published global identifiability result: three distinct positive sampling
-times give an injective prediction map on the stated domain. It does not exclude
-equal rates or zero processivity within that domain.
+/-- Three distinct positive sampling times give an injective prediction map on the
+stated domain, including equal rates and zero processivity. This is the published
+global identifiability claim (not checked against the source here).
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Proposition 20 and Theorem 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
@@ -155,11 +159,11 @@ theorem prediction_injective_three (times : Fin 3 → ℝ) (hp : ∀ i, 0 < time
   intro P hP Q _ h
   have hP' : Admissible P := hP
   exact eq_of_two_observations (hp 0).ne' (hp 1).ne'
-    (fun e => (by decide : (0 : Fin 3) ≠ 1) (ht e)) hP'.1.ne'
+    (fun e => (by decide : (0 : Fin 3) ≠ 1) (ht e))
     (mul_ne_zero (sub_pos.mpr hP'.2.2.2).ne' hP'.1.ne') (congrFun h 0) (congrFun h 1)
 
-/-- If processivity is one, the singly phosphorylated pool is never populated, and
-varying the second rate leaves every observation unchanged.
+/-- If processivity is one, the influx is zero and `s₁` vanishes (not stated here).
+Varying the second rate leaves every observation unchanged.
 
 Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10) and §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
