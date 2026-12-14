@@ -32,12 +32,12 @@ $\underline N_t+\underline M_t$ are nonincreasing.
 
 ## Depends on
 
-- [Marked (active/dormant) seed-bank coalescent on N: projective extension](marked-active-dormant-seed-bank-coalescent-on-n.md)
+- [The seed-bank coalescent on the natural numbers](marked-active-dormant-seed-bank-coalescent-on-n.md)
 
 ## Proof depends on
 
 - Consistency of finite marked-partition laws.
-- Kolmogorov's extension theorem.
+- [Kolmogorov extension theorem](../../../../Probability/foundations/kolmogorov-extension-theorem/kolmogorov-extension.md)
 - Projection of coloured partitions and inclusion of blocks containing white labels.
 
 ## Expansion
