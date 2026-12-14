@@ -1,8 +1,8 @@
 # Cluster weights and their reweighting transformation
 
-Let $G$ be a random probability measure on the unit ball of a separable Hilbert space $H$. Let $(\sigma^\ell)_{\ell\ge1}$ be replicas sampled independently from $G$. Write $\langle\cdot\rangle$ for averaging with respect to $G^{\otimes\infty}$ and $\mathbb E$ for expectation over the randomness of $G$. Set $R_{\ell,\ell'}=\sigma^\ell\cdot\sigma^{\ell'}$ and $R^k=(R_{\ell,\ell'})_{\ell,\ell'\le k}$ for $k\ge1$.
+Let $G$ be a random [probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md) on the unit ball of a separable Hilbert space $H$. Let $(\sigma^\ell)_{\ell\ge1}$ be replicas sampled independently from $G$. Write $\langle\cdot\rangle$ for averaging with respect to $G^{\otimes\infty}$ and $\mathbb E$ for expectation over the randomness of $G$. Set $R_{\ell,\ell'}=\sigma^\ell\cdot\sigma^{\ell'}$ and $R^k=(R_{\ell,\ell'})_{\ell,\ell'\le k}$ for $k\ge1$.
 
-Fix an integer $n\ge1$ and bounded measurable functions $f_1,\ldots,f_n:\mathbb R\to\mathbb R$. Let $F$ be the [overlap reweighting function](overlap-reweighting-functions.md).
+Fix an integer $n\ge1$ and bounded [measurable functions](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f_1,\ldots,f_n:\mathbb R\to\mathbb R$. Let $F$ be the [overlap reweighting function](overlap-reweighting-functions.md).
 
 Let $\mathcal A$ be a finite index set. Given $\sigma^1,\ldots,\sigma^n$, let $(B_\alpha)_{\alpha\in\mathcal A}$ be a partition of $H$ such that each indicator $I_{B_\alpha}(\sigma)=I(\sigma\in B_\alpha)$ is a measurable function of $R^n$ and $(\sigma\cdot\sigma^\ell)_{\ell\le n}$. Here $I$ denotes an indicator. The partition hypothesis requires the sets to be pairwise disjoint and their union to equal $H$; it cannot hold for $\mathcal A=\varnothing$.
 
@@ -31,6 +31,8 @@ The average $\langle\cdot\rangle_\sigma$ is over $\sigma$ with law $G$, for fixe
 
 - [Overlap reweighting functions](overlap-reweighting-functions.md)
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 
 ## Sources
 
