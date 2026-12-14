@@ -15,7 +15,7 @@ Here $\exp(w)=\sum_{k=0}^{\infty} w^k/k!$ and $\sin(w)=(\exp(iw)-\exp(-iw))/(2i)
 
 ## Proof depends on
 
-- [Laurent coefficient integral on a log-modulus fibre](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficient-integral-on-a-fibre.md): in one variable, at radius one and index $-1$, this extracts the reciprocal-term coefficient from the circle integral.
+- [Laurent coefficients from a log-modulus fibre](../../../../../Combinatorics/elementary-enumeration/analytic-combinatorics/diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md): in one variable, at radius one and index $-1$, this extracts the reciprocal-term coefficient from the circle integral.
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the expansion of the numerator at zero used in the coefficient calculation.
 
 ## Expansion

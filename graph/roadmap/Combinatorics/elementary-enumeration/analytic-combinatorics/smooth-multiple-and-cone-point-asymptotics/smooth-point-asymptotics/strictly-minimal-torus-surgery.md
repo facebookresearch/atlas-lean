@@ -13,7 +13,7 @@ Let $F=P/Q$ be reduced in $d\ge2$ variables, and let $a_r$ be the coefficients o
 
 ## Proof depends on
 
-- [Laurent coefficient integral on a log-modulus fibre](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficient-integral-on-a-fibre.md)
+- [Laurent coefficients from a log-modulus fibre](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md)
 - [Logarithmic convexity of Laurent convergence](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/log-convex-laurent-convergence.md)
 - [Nonremovable singularities of a reduced rational function](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/singular-locus-of-reduced-rational-function.md)
 - [Convergence-boundary fibres meet the singular locus](../../diagonals-amoebas-and-minimal-points/laurent-domains-and-minimal-points/boundary-fibres-meet-the-singular-locus.md)
