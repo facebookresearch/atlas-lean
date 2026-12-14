@@ -1,0 +1,13 @@
+# Every proper ideal of a commutative ring lies in a maximal ideal
+
+Let $R$ be a commutative ring with identity and $\mathfrak a$ an ideal of $R$ with $\mathfrak a \ne R$. Then there is a maximal ideal $\mathfrak m$ of $R$ with $\mathfrak a \subseteq \mathfrak m$.
+
+## Remarks
+
+- Source scope: [Stacks, Lemma 10.17.2(2), Tag 00E0](https://stacks.math.columbia.edu/tag/00E0), revision 58aa52616ac4dd2abbe09658e4f090f126371076, treats the case of the zero ideal in a nonzero ring.
+- Mathlib proves the statement for every semiring (for left ideals when the semiring is not commutative): [Ideal.exists_le_maximal](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maximal.lean#L79 "Ideal.exists_le_maximal").
+
+## Sources
+
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, Theorem (2.30), p. 10.
+- J. S. Milne, *A Primer of Commutative Algebra*, version 4.03, 2020, https://www.jmilne.org/math/xnotes/CA.pdf, Section 2, Corollary 2.3, p. 5.
