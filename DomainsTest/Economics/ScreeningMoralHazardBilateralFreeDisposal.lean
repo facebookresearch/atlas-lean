@@ -26,9 +26,10 @@ import Mathlib.Topology.Compactness.Compact
   bilateral free disposal from which the principal gets at least the original `3/8` from each
   type.
 * Assumption 3 cannot be dropped: with one type for whom high effort lowers output, success with
-  probability `1/4` instead of `3/4`, and both efforts free, the zero contract with low effort
-  satisfies every other hypothesis, and no single contract gives the principal its payoff `3/4`
-  under the effort rule of the theorem.
+  probability `1/4` instead of `3/4`, and both efforts free, no single contract gives the principal
+  the payoff `3/4` of the zero contract with low effort under the effort rule of the theorem. Every
+  other hypothesis of the theorem holds there, so the theorem shows that assumption 3 fails, as a
+  direct computation does too.
 -/
 
 @[expose] public section
@@ -58,10 +59,10 @@ noncomputable def twoTypeModel : Model Bool Bool 2 where
   continuous_cost _ := continuous_of_discreteTopology
   exists_cost_nonpos _ := ⟨false, by simp⟩
 
--- The contract that pays `1/2` on success.
+/-- The contract that pays `1/2` on success. -/
 noncomputable def bonus : Fin 2 → ℝ := ![0, 1 / 2]
 
--- The contract `bonus` with high effort for both types is a mechanism.
+/-- The contract `bonus` with high effort for both types, a mechanism. -/
 noncomputable def bonusMechanism : Mechanism twoTypeModel where
   contract _ := bonus
   effort _ := true
@@ -71,7 +72,7 @@ noncomputable def bonusMechanism : Mechanism twoTypeModel where
     cases θ <;> cases e' <;> simp [Model.agentPayoff, twoTypeModel, bonus, Fin.sum_univ_two] <;>
       norm_num
 
--- On two outputs a vector is nondecreasing when its second entry is at least its first.
+/-- On two outputs a vector is nondecreasing when its second entry is at least its first. -/
 theorem monotone_fin_two {g : Fin 2 → ℝ} (h : g 0 ≤ g 1) : Monotone g := by
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all
@@ -82,7 +83,7 @@ example : ∃ w : Fin 2 → ℝ, (Monotone w ∧ Monotone fun i => twoTypeModel.
     ∃ m' : Mechanism twoTypeModel, m'.OffersSingleContract w ∧
       ∀ θ, 3 / 8 ≤ twoTypeModel.principalPayoff θ (m'.effort θ) w := by
   obtain ⟨w, hw, m', hsingle, -, hdom⟩ :=
-    bilateral_free_disposal_single_contract_dominance inferInstance twoTypeModel
+    bilateral_free_disposal_single_contract_dominance twoTypeModel
       (fun θ θ' => θ' ≤ θ) (fun θ θ' => le_total θ' θ) (fun _ _ _ h h' => h'.trans h)
       (fun _ => ⟨isClosed_discrete _, isClosed_discrete _⟩)
       (fun _ _ _ _ _ => le_rfl)
@@ -124,7 +125,7 @@ noncomputable def fallModel : Model Unit Bool 2 where
   continuous_cost _ := continuous_const
   exists_cost_nonpos _ := ⟨false, le_rfl⟩
 
--- The zero contract with low effort is a mechanism.
+/-- The zero contract with low effort, a mechanism. -/
 noncomputable def zeroLow : Mechanism fallModel where
   contract _ := 0
   effort _ := false
@@ -137,20 +138,15 @@ example : paymentGain fallModel.prob () true false fallModel.output < 0 := by
   simp [paymentGain, fallModel, Fin.sum_univ_two]
   norm_num
 
--- The zero contract satisfies bilateral free disposal, and no type works under it.
-example : (∀ θ, Monotone (zeroLow.contract θ) ∧
-    Monotone fun i => fallModel.output i - zeroLow.contract θ i) ∧ ∀ θ, zeroLow.effort θ = false :=
-  ⟨fun _ => ⟨monotone_const, monotone_fin_two (by norm_num [zeroLow, fallModel])⟩,
-    fun _ => rfl⟩
-
 -- No single contract with bilateral free disposal gives the principal the payoff `3/4` of the
 -- zero contract with low effort, under the effort rule of the theorem.
-example : ¬ ∃ w : Fin 2 → ℝ, (Monotone w ∧ Monotone fun i => fallModel.output i - w i) ∧
-    ∃ m' : Mechanism fallModel, m'.OffersSingleContract w ∧
-      (∀ θ, m'.effort θ = true ↔ fallModel.cost θ true - fallModel.cost θ false ≤
-        paymentGain fallModel.prob θ true false w) ∧
-      ∀ θ, fallModel.principalPayoff θ (zeroLow.effort θ) (zeroLow.contract θ) ≤
-        fallModel.principalPayoff θ (m'.effort θ) w := by
+private theorem not_exists_single_contract :
+    ¬ ∃ w : Fin 2 → ℝ, (Monotone w ∧ Monotone fun i => fallModel.output i - w i) ∧
+      ∃ m' : Mechanism fallModel, m'.OffersSingleContract w ∧
+        (∀ θ, m'.effort θ = true ↔ fallModel.cost θ true - fallModel.cost θ false ≤
+          paymentGain fallModel.prob θ true false w) ∧
+        ∀ θ, fallModel.principalPayoff θ (zeroLow.effort θ) (zeroLow.contract θ) ≤
+          fallModel.principalPayoff θ (m'.effort θ) w := by
   rintro ⟨w, -, m', hsingle, hrule, hdom⟩
   have h0 : 0 ≤ w 0 := hsingle () ▸ m'.limitedLiability () 0
   have h1 : 0 ≤ w 1 := hsingle () ▸ m'.limitedLiability () 1
@@ -172,5 +168,19 @@ example : ¬ ∃ w : Fin 2 → ℝ, (Monotone w ∧ Monotone fun i => fallModel.
     have := (hrule ()).2 (by simpa [fallModel] using hgain)
     rw [he] at this
     exact Bool.false_ne_true this
+
+-- With the order under which every type is above every other, every hypothesis of the theorem but
+-- assumption 3 holds: the zero contract satisfies bilateral free disposal and no type works under
+-- it. So the theorem, which would give the single contract that `not_exists_single_contract` rules
+-- out, shows that assumption 3 fails.
+example : ¬ ∀ θ (g : Fin 2 → ℝ), Monotone g → 0 ≤ paymentGain fallModel.prob θ true false g := by
+  intro hrise
+  exact not_exists_single_contract <|
+    bilateral_free_disposal_single_contract_dominance fallModel (fun _ _ => True)
+      (fun _ _ => Or.inl trivial) (fun _ _ _ _ _ => trivial)
+      (fun _ => ⟨isClosed_discrete _, isClosed_discrete _⟩) (fun _ _ _ _ _ => le_rfl)
+      (fun _ _ _ => le_rfl) hrise zeroLow
+      (fun _ => ⟨monotone_const, monotone_fin_two (by norm_num [zeroLow, fallModel])⟩)
+      (Or.inl fun _ => rfl)
 
 end DomainsTest.Economics.ScreeningMoralHazardBilateralFreeDisposal

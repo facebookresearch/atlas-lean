@@ -145,8 +145,9 @@ $u^\theta_{\bar e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$ for every
 is the principal's payoff (`Model.principalPayoff`).
 
 The compactness of the types and the completeness, transitivity and continuity of the order are
-the source's hypotheses, under which a least type exerting high effort exists; here that type is
-assumed, and the proof uses none of them.
+the source's hypotheses, under which the types exerting high effort, when there are some, have an
+infimum. Here a least type exerting high effort, or none, is assumed instead, and the proof uses
+none of these hypotheses.
 
 Source's version: Gottlieb and Moreira state Proposition 3 for their model with a probability
 measure on the types: under assumptions 1 and 2, among the mechanisms satisfying bilateral free
@@ -163,7 +164,7 @@ Source: [D. Gottlieb and H. Moreira, *Simple contracts with adverse selection an
 (Section 3, Proposition 3, p. 1371; Appendix A, the proof of Proposition 3, case (i),
 pp. 1391–1392)][gottlieb2022simple]. -/
 theorem bilateral_free_disposal_single_contract_dominance [TopologicalSpace Θ]
-    (_hΘ : CompactSpace Θ) (M : Model Θ Bool N) (r : Θ → Θ → Prop)
+    [_hΘ : CompactSpace Θ] (M : Model Θ Bool N) (r : Θ → Θ → Prop)
     (_htotal : ∀ θ θ', r θ θ' ∨ r θ' θ) (_htrans : ∀ θ θ' θ'', r θ θ' → r θ' θ'' → r θ θ'')
     (_hclosed : ∀ θ, IsClosed {θ' | r θ' θ} ∧ IsClosed {θ' | r θ θ'})
     (hincr : ∀ θH θL, r θH θL → ∀ g : Fin N → ℝ, Monotone g →
