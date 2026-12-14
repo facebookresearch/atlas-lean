@@ -23,12 +23,6 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 - [Sharp noncyclic bound: seven elevenths](noncyclic-seven-elevenths.md)
 - [Sharp bound using the least prime divisor](least-prime-noncyclic-bound.md)
 
-## Supersolvability proof reductions
-
-- [Small cyclic index dichotomy](normal-cyclic-sylow-or-maximal-index.md)
-- [Cyclic index from an order-sum comparison](cyclic-index-from-order-sum-comparison.md)
-- [Cyclic order-sum lower bound for a largest prime at least eleven](cyclic-order-sum-large-prime-bound.md)
-
 ## Structural criteria
 
 - [Nilpotency when $\rho(G)>13/21$](nilpotency-cyclic-threshold.md)
@@ -44,6 +38,9 @@ Two normalizations serve different purposes: $\rho(G)=\psi(G)/\psi(C_{|G|})$ com
 
 - [A square-normalized sum at least one third forces cyclic index at most two](large-normalized-sum-small-index.md)
 - [Lucchini's bound on the core of a proper cyclic subgroup](cyclic-core-index-bound.md)
+- [A small cyclic index forces a normal Sylow subgroup or a maximal subgroup](normal-cyclic-sylow-or-maximal-index.md)
+- [Cyclic subgroup index from an order-sum comparison](cyclic-index-from-order-sum-comparison.md)
+- [A cyclic order-sum lower bound with largest prime at least eleven](cyclic-order-sum-large-prime-bound.md)
 
 The strict thresholds distinguish $C_2\times C_2$, $Q_8$, $S_3$, $A_4$ and $A_5$. Each criterion records its boundary example, so an equality case is not mistaken for an implication at the endpoint.
 
