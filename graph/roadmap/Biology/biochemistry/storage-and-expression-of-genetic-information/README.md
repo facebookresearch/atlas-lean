@@ -11,4 +11,4 @@ Nucleic-acid duplex stability and melting, sequence recognition, kinetic proofre
 - [Genetic code](genetic-code/README.md)
 - [Energy cost of adding one amino acid to a protein](energy-cost-of-adding-one-amino-acid-to-a-protein.md)
 - [Laboratory techniques](laboratory-techniques/README.md)
-- [Langmuir birth–death model of microarray hybridization](langmuir-birth-death-model-of-microarray-hybridization/README.md)
+- [Langmuir birth–death model of microarray hybridization](langmuir-model-of-microarray-hybridization/README.md)
