@@ -12,6 +12,14 @@ The constants are independent of the mesh, center and radii in this range. The s
 
 - [Critical site percolation on the triangular lattice and exploration interface](critical-site-percolation-triangular-lattice.md)
 
+## Proof depends on
+
+- [FKG inequality for increasing events](../../correlation-inequalities/harris-fkg-bk/fkg-and-holley-inequalities/fkg-inequality-events.md), for the correlation step that combines Russo–Seymour–Welsh crossings.
+
+## Expansion
+
+- Add pages, each with its source, for the inputs of the proof that no page states: the Russo–Seymour–Welsh lower bound for critical site percolation on the triangular lattice (Sun's references [23, 47] for Theorem 3.7); and the independence of the crossing events over the disjoint annuli of fixed modulus that fit between radii $r$ and $R$, which turns the single-annulus bound into the factor $(r/R)^\varepsilon$.
+
 ## Sources
 
 - N. Sun, [*Conformally invariant scaling limits in planar critical percolation*](https://doi.org/10.1214/11-PS180), *Probability Surveys* 8 (2011), 155–209, §3.2, Theorem 3.7, p. 173, the annular consequence of the Russo–Seymour–Welsh estimate.
