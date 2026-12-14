@@ -26,4 +26,12 @@ example : 2 ≤ MatrixMultiplicationExponent.matrixMultiplicationExponent ℚ :=
   rw [← squareOperationRankBridge ℚ]
   exact two_le_squareMatrixMultiplicationCircuitExponent ℚ
 
+#check @Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.characteristicInvariance
+#print axioms Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted.characteristicInvariance
+
+-- Two infinite fields of characteristic zero.
+example : squareMatrixMultiplicationCircuitExponent ℚ =
+    squareMatrixMultiplicationCircuitExponent ℝ :=
+  characteristicInvariance ℚ ℝ (by simp)
+
 end CSLibExtTest.Complexity.Algebraic.SquareMatrixMultiplicationBounds
