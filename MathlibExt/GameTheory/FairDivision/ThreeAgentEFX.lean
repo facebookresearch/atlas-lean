@@ -1040,27 +1040,6 @@ there is a complete allocation $X = (X_0, X_1, X_2)$, three pairwise disjoint bu
 together hold every good, that is EFX: $v_i(X_j \setminus \{g\}) \le v_i(X_i)$ for all agents $i$
 and $j$ and every good $g \in X_j$.
 
-The proof follows the second source's. First the instance is made non-degenerate, so that every good
-has positive value and distinct sets of goods have distinct values. This adds $\varepsilon 2^{e(g)}$
-to the values, for an enumeration $e$ of the goods and a small $\varepsilon > 0$, and an EFX
-allocation of the new instance is EFX for the original one. Then take, among the partitions of the
-goods into three bundles in which agent $0$ finds the first two EFX-feasible and agent $1$ or agent
-$2$ finds the third, one maximizing its potential, agent $0$'s smaller value of the first two; a
-bundle is EFX-feasible for an agent who values it at least as much as every other bundle without any
-one of its goods. If no allocation were EFX, the second source's reallocation, which moves goods out
-of the third bundle and re-partitions with one agent's valuation, would give such a partition of
-larger potential.
-
-Source's version: the first source proves the theorem (its Theorem 20) by improving partial EFX
-allocations step by step (its Corollary 7 and Lemmas 15 and 19). The second source proves it, as its
-Theorem 10 under weaker hypotheses, by iterating the reallocation followed here; the proof here
-takes a maximizer of the potential instead. The second source's Lemma 4 states that Plaut and
-Roughgarden's algorithm turns a partition into one that is EFX for a single valuation, whose least
-bundle value is at least the input's, with equality only when the input is already EFX for that
-valuation. The reallocation needs only the inequality, which the proof here takes from a partition
-minimizing the sum of the squared values. The reduction to non-degenerate instances is the first
-source's Lemma 1, which the second source's Lemma 5 extends to monotone valuations.
-
 Source: B. R. Chaudhury, J. Garg and K. Mehlhorn, "EFX exists for three agents", Journal of the ACM
 71(1) (2024) (EC 2020); numbering of arXiv:2002.05119v3 (the version read): Lemma 1 and Theorem 20,
 which are stated there for three agents with additive valuations of a finite set of goods. H.
