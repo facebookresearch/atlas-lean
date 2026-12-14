@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/PrecompositionNormalization.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "776b10ce72719335338c9895ba6dbd48fb040007b17f5c5f7871c7f4a0557358",
+      "rationale": "Retain normalized extension, uniqueness and canonical connecting-map comparisons using the native rightDerivedZeroIsoSelf identifications. Preserve the current coefficient and independent-universe hypotheses; finite-limit hypotheses are retained only where needed. The removed unused plain-function helper is not restored.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "6297bbce96fa13547497754d9f9856b4d6c7d4887621cf6f5d36607987058072"
+    }
+  ]
+}

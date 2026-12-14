@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/ParameterMap.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "086fba2fadc8fd6182dc12782fe237f3ffb3b32069b0135518a93c4937d9478e",
+      "rationale": "Retain coefficient naturality of horseshoe connecting maps for arbitrary additive functor transformations, with the current mathematical module documentation and all compatible injective-horseshoe inputs.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "eb9149beb09d726c08a76b69c23b375fabce2439aecc4bb38cd5e5762c49fa05"
+    }
+  ]
+}

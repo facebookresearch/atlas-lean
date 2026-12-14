@@ -1,0 +1,13 @@
+{
+  "rows": [
+    {
+      "path": "MathlibExt/CategoryTheory/Abelian/RightDerived/Precomposition.lean",
+      "backport": "pending",
+      "disposition": "diverged",
+      "published_sha256": "09965f27ed9da8e787c5e30325d97c1764947c76da448961b70cd8e3e0d24462",
+      "rationale": "Retain right-derived precomposition through mapped injective resolutions, its supplied-resolution/cohomology formulas and coefficient-isomorphism normalization. Preserve the current production natural-transformation degree-zero lemma NatTrans.rightDerived_zeroIsoSelf and the corresponding NatIso corollary, along with every current public declaration.",
+      "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0",
+      "upstream_sha256": "068df6fe3ca65cc7b5eea267b8cb3d397a1f631a60753ea86e3f03f747c15f1c"
+    }
+  ]
+}
