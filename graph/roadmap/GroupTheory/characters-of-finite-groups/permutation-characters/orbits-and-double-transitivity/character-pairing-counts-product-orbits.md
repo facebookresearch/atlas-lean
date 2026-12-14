@@ -1,19 +1,6 @@
 # Pairing two permutation characters counts product orbits
 
-Let a finite group $G$ act on finite sets $X$ and $Y$ with complex permutation characters $\pi_X$ and $\pi_Y$. The number of orbits on $X\times Y$ for the simultaneous action on both coordinates is $\langle\pi_X,\pi_Y\rangle_G$.
-
-## Depends on
-
-- [A permutation character counts fixed points](permutation-character-counts-fixed-points.md)
-- [Class inner product](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/class-inner-product.md)
-- [Orbit of a point under a group action](../../../permutation-groups/group-actions/orbit.md)
-- [Action of a monoid or a group on a set](../../../permutation-groups/group-actions/group-action.md)
-- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
-
-## Proof depends on
-
-- [The permutation character of a Cartesian product](permutation-character-of-a-cartesian-product.md)
-- [The trivial-character multiplicity counts orbits](multiplicity-of-the-trivial-character-counts-orbits.md)
+Let a finite group $G$ [act](../../../permutation-groups/group-actions/group-action.md) on [finite sets](../../../../SetTheory/finite-sets/finite-set.md) $X$ and $Y$ with complex permutation characters $\pi_X$ and $\pi_Y$ (each [counts fixed points](permutation-character-counts-fixed-points.md)). The number of [orbits](../../../permutation-groups/group-actions/orbit.md) on $X\times Y$ for the simultaneous action on both coordinates is the [class inner product](../../../../RepresentationTheory/finite-group-representations/characters-of-representations/class-inner-product.md) $\langle\pi_X,\pi_Y\rangle_G$.
 
 ## Sources
 
