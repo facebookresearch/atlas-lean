@@ -21,10 +21,10 @@ One can construct an integer linear representation in base $k$ for $h_p$. It has
 
 ## Remarks
 
-Krenn and Shallit's proof (§4.1, Theorem H), paraphrased: Remark 1.1 gives effective regularity over $\mathbb Z$ for a polynomial in base-$K$ digit counts; Allouche and Shallit [1, Theorem 2.9] give the passage from $K=k^r$ to $k$. To prescribe the first $t$ counts, the proof uses the word $1^{x_1}\cdots t^{x_t}$, where exponents denote repetition. Theorem J (§4.2) uses the unsquared polynomial itself in one residue class.
+Krenn and Shallit's proof (§4.1, Theorem H), paraphrased (not read; unverified): Remark 1.1 gives effective regularity over $\mathbb Z$ for a polynomial in base-$K$ digit counts; Allouche and Shallit [1, Theorem 2.9] give the passage from $K=k^r$ to $k$. To prescribe the first $t$ counts, the proof uses the word $1^{x_1}\cdots t^{x_t}$, where exponents denote repetition. Theorem J (§4.2) uses the unsquared polynomial itself in one residue class.
 
 The [digit-count gap construction](../diophantine-digit-count-gap.md) uses a different sequence: an extra digit lets each solution produce infinitely many zero terms.
 
 ## Sources
 
-- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1.2, Remark 1.1, §4.1, proof of Theorem H, and §4.2, proof of Theorem J.
+- Daniel Krenn and Jeffrey Shallit, “Decidability and $k$-regular sequences,” *Theoretical Computer Science* 907 (2022), 34–44, [doi:10.1016/j.tcs.2022.01.018](https://doi.org/10.1016/j.tcs.2022.01.018); [arXiv:2005.09507v2](https://arxiv.org/abs/2005.09507v2), §1.2, Remark 1.1, §4.1, proof of Theorem H, and §4.2, proof of Theorem J. (not read; unverified)
