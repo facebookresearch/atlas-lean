@@ -22,10 +22,6 @@ idealization, not total variance across pedigrees or genomes.
 - [Variance of an ancestry fraction as a double covariance integral](variance-of-ancestry-fraction-as-double-covariance-integral.md)
 - [Evaluation and asymptotics of the exponential covariance integral](exponential-covariance-integral-evaluation-and-asymptotics.md)
 
-## Expansion
-
-Prove the [double-integral covariance representation](variance-of-ancestry-fraction-as-double-covariance-integral.md). Establish the [closed-form evaluation, bounds in $(0,1)$, and small- and large-exposure limits](exponential-covariance-integral-evaluation-and-asymptotics.md). Distinguish genealogical variance, assortment variance, drift effects and correlations between chromosomes from this fixed-$\alpha$ variance. Distinguish the exposure convention from a calendar-generation count.
-
 ## Sources
 
 - S. Gravel, *Population genetics models of local ancestry* (2012), <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, assortment-variance discussion and equation (8), pp. 15–16. The exact covariance integral above belongs to the specified Poisson-relabeling model, not to all terms of equation (8).

@@ -21,7 +21,7 @@ $$\operatorname{Var}(X)=2\alpha(1-\alpha)L^{-2}\int_0^L (L-d)e^{-Td}\,dd.$$
 
 - [Stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md)
 - [Variance of the integral of a bounded process](../../../Probability/moments/covariance-of-random-variables/variance-integral.md)
-- Fubini's theorem for bounded jointly measurable processes.
+- [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
 - Symmetry of $|x-y|$ on $[0,L]^2$.
 
 ## Expansion
