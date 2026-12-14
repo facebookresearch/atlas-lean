@@ -147,10 +147,10 @@ theorem eq_of_two_observations {P Q : Parameters} {t u : ℝ}
     ← fromCoefficients_coefficients Q (hk ▸ hfirst), hcoe]
 
 /-- Three distinct positive sampling times give an injective prediction map on the
-stated domain, including equal rates and zero processivity. This is the published
-global identifiability claim (not checked against the source here).
+stated domain, including equal rates and zero processivity. This is the structural
+identifiability claim of Proposition 20 (not checked against the source here).
 
-Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Proposition 20 and Theorem 1](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
+Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Proposition 20](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
 
 The first two times already suffice with the shared known zero initial condition. -/
 theorem prediction_injective_three (times : Fin 3 → ℝ) (hp : ∀ i, 0 < times i)
@@ -162,12 +162,10 @@ theorem prediction_injective_three (times : Fin 3 → ℝ) (hp : ∀ i, 0 < time
     (fun e => (by decide : (0 : Fin 3) ≠ 1) (ht e))
     (mul_ne_zero (sub_pos.mpr hP'.2.2.2).ne' hP'.1.ne') (congrFun h 0) (congrFun h 1)
 
-/-- If processivity is one, the influx is zero and `s₁` vanishes (not stated here).
-Varying the second rate leaves every observation unchanged.
+/-- At processivity one, parameters with the same first rate give the same observation at
+every real time, regardless of the second rate.
 
-Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10) and §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/).
-
-This boundary obstruction is derived by substituting zero influx. -/
+Source: Marsh, Dufresne, Byrne and Harrington, [PMC9588486, Eq. (10) and §4.4](https://pmc.ncbi.nlm.nih.gov/articles/PMC9588486/). -/
 theorem observe_processivity_one (a b c t : ℝ) :
     observe ⟨a, b, 1⟩ t = observe ⟨a, c, 1⟩ t := by
   simp [observe, s₂, s₁, s₀, influx]
