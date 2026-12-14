@@ -21,8 +21,11 @@ Let $0\to L\to M\to N\to0$ be a short exact sequence of modules over a commutati
 - [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
 - [Restricted short exact sequence on a submodule of the middle term](restricted-exact-sequence.md)
 - [Extensions of finitely generated modules](../../modules/nakayama-and-finite-modules/finite-extension.md)
-- [Finite kernel of a surjection onto a finitely presented module](../../modules/nakayama-and-finite-modules/finite-kernel.md)
 - [Extensions of finitely presented modules](../../modules/nakayama-and-finite-modules/finite-presentation-extension.md)
+
+## Expansion
+
+Attach the finite generation of the kernel of a surjection from a finitely generated module onto a finitely presented module, used in the proof (Tag 0519, part (5)).
 
 ## Related results
 
