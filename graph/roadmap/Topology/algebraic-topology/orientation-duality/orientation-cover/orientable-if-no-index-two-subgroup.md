@@ -2,10 +2,6 @@
 
 Let $M$ be a connected $n$-manifold (a Hausdorff space in which every point has an open neighbourhood homeomorphic to $\mathbb{R}^n$) and let $x_0 \in M$. Let $\pi_1(M, x_0)$ be the fundamental group of $M$ at $x_0$: the group of homotopy classes of loops at $x_0$, relative to their endpoints, under concatenation, that is, the group of arrows from $x_0$ to itself in the fundamental groupoid. If $\pi_1(M, x_0)$ has no subgroup of index two, then $M$ is orientable, that is, $\mathbb{Z}$-orientable.
 
-## Expansion
-
-Missing proof prerequisite: for a covering space with path-connected total space and base, the number of sheets equals the index of the image of the fundamental group of the total space (Hatcher, Proposition 1.32, p. 61).
-
 ## Depends on
 
 - [Hausdorff space](../../../general-topology/hausdorff-separation/hausdorff-space.md)
@@ -19,6 +15,7 @@ Missing proof prerequisite: for a covering space with path-connected total space
 
 - [A nonempty connected manifold is orientable iff its orientation cover has two components](orientable-iff-orientation-cover-two-components.md)
 - [The orientation cover $\widetilde M \to M$ of a manifold is a two-sheeted covering space](orientation-double-cover-is-covering.md)
+- [The number of sheets of a covering space with path-connected total space and base equals the index of the image of the fundamental group of the total space](../../covering-spaces-and-quotient-coverings/number-of-sheets-equals-index-of-image-subgroup.md)
 
 ## Sources
 
