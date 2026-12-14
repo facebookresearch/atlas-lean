@@ -12,3 +12,4 @@ For an integral inclusion of commutative rings with identity, primes lie over pr
 - [Lying over for injective integral ring maps](lying-over.md)
 - [Going up for integral ring maps](going-up.md)
 - [Going down for integral extensions of a normal domain](going-down-normal-domain.md)
+- [Spectral tests for perinormality](spectral-tests-for-perinormality/README.md)
