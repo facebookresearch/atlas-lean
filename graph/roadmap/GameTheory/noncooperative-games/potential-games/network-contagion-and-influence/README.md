@@ -1,7 +1,17 @@
 # Network Contagion and Influence
 
 - [Networked coordination game and contagion threshold](networked-coordination-game-and-contagion-threshold.md)
-- [General threshold, linear threshold and cascade models of influence](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [General threshold model](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [Linear threshold weights](linear-threshold-weights.md)
+- [Linear weights as threshold scores](linear-threshold-score.md)
+- [Final active set of a threshold process](threshold-final-active-set.md)
+- [Cascade activation probabilities](cascade-activation-probabilities.md)
+- [Order independence of cascade trials](cascade-order-independence.md)
+- [Independent cascade model](independent-cascade-model.md)
+- [Final state of a cascade process](cascade-final-state.md)
+- [Independent uniform coordinates](uniform-coordinates.md)
+- [Influence in a threshold process](threshold-influence.md)
+- [Influence in a cascade process](cascade-influence.md)
 - [Progressive and nonprogressive contagion are equivalent](progressive-and-nonprogressive-contagion-are-equivalent.md)
 - [Influence in the independent cascade and linear threshold models is submodular](influence-in-the-independent-cascade-and-linear-threshold-models-is-submodular.md)
 - [Equivalence of general threshold and cascade models](equivalence-of-general-threshold-and-cascade-models.md)

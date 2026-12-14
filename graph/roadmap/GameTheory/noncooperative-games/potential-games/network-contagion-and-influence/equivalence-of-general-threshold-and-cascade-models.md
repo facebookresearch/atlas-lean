@@ -8,7 +8,12 @@ Couple the two processes vertex by vertex: the probability that $v$ is still ina
 
 ## Depends on
 
-- [General threshold, linear threshold and cascade models of influence](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [General threshold model](general-threshold-linear-threshold-and-cascade-models-of-influence.md)
+- [Final active set of a threshold process](threshold-final-active-set.md)
+- [Order independence of cascade trials](cascade-order-independence.md)
+- [Independent cascade model](independent-cascade-model.md)
+- [Final state of a cascade process](cascade-final-state.md)
+- [Independent uniform coordinates](uniform-coordinates.md)
 
 ## Sources
 
