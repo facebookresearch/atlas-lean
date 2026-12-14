@@ -19,4 +19,4 @@ The map $x\mapsto x+\gamma f(x)$ changes a point along a single direction $\gamm
 
 ## Sources
 
-- Gohar M. Kyureghyan, *Constructing permutations of finite fields via linear translators*, *Journal of Combinatorial Theory, Series A* 118 (2011), 1052–1061. [Author's version, arXiv:0903.0743v2](https://arxiv.org/pdf/0903.0743v2), §2, equation (2), Theorem 2, Lemma 4 and Theorems 4–5, pp. 2–7.
+- Gohar M. Kyureghyan, [*Constructing permutations of finite fields via linear translators*](https://arxiv.org/pdf/0903.0743v2), arXiv:0903.0743v2 (8 May 2009), §2, equation (2), Theorem 2, Lemma 4 and Theorems 4–5 (pp. 2–7). Published in *Journal of Combinatorial Theory, Series A* 118 (2011), 1052–1061.
