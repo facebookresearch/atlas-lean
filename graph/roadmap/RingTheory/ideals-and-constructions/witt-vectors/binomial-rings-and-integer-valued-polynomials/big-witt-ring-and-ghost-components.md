@@ -30,4 +30,4 @@ The proof needs Dwork’s ghost-image criterion on a divisor-closed set, using a
 
 ## Sources
 
-- L. Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1, §1, definition of truncation sets and ghost map, p. 5; Proposition 1.2 and proof, p. 6.
+- L. Hesselholt, *The big de Rham–Witt complex*, *Acta Math.* **214** (2015), 135–207, DOI `10.1007/s11511-015-0124-y`, §1, Lemma 1.1 and Proposition 1.2; [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3), pp. 5–7, for the truncation set, ghost map and unique natural ring operations.

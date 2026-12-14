@@ -19,5 +19,7 @@ The proof uses detection of the zero rational polynomial by all integer substitu
 
 ## Sources
 
+- G. Horel, [*Binomial rings and homotopy theory*](https://geoffroy.horel.org/binomial.pdf), *J. Reine Angew. Math.* **813** (2024), 283–305, DOI `10.1515/crelle-2024-0039`, §1, pp. 3–4 of the author’s copy: the left adjoint applied to a polynomial ring is its ring of numerical polynomials. An identity on all integer tuples is equality in that free ring and is preserved by each evaluation homomorphism.
+
 - Q. R. Xantcha, [*Binomial Rings: Axiomatisation, Transfer and Classification*](https://arxiv.org/pdf/1104.1931v4), arXiv:1104.1931v4, §3, the term algebra on p. 9 and Theorem 5 with proof on p. 10.
 - Q. Xantcha, [*Polynomiality*](https://www2.math.su.se/reports/2009/2/2009-2.pdf), Stockholm University licentiate thesis, Research Reports in Mathematics 2009:2, Chapter 1, §5, Theorem 4 and the characterization after its proof, p. 17; §9, Theorem 8 and proof, p. 19. The thesis calls these rings numerical rings.
