@@ -24,4 +24,3 @@ A set in the completion can be enclosed between two original measurable sets tha
 ## Sources
 
 - Mathlib: [completion of a measure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/NullMeasurable.lean#L474-L484) and [measurable representatives for countably generated targets](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/AEMeasurable.lean#L374-L377).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
