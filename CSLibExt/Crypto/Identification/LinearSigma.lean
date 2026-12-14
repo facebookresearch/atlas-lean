@@ -106,12 +106,14 @@ section Sampled
 
 variable {K : Type*}
 
-/-- **The linear Sigma protocol with sampled nonces.** For `q` prime, a finite witness space `V`,
-a target space `W` with decidable equality, both over `ZMod q`, a type `K` of prover coins and a
-map `s : K → V`, the prover uses the nonce `s b` for coins `b : K`: for statement `y`, witness
-`x` and challenge `c`, the commitment is `ψ y (s b)` and the response is `s b + c • x`. The
-relation and the verifier are those of `linearSigma ψ target`, whose prover uses its coins in
-`V` as the nonce. With `K = Fin N → Bool`, the nonces come from `N` fair coins. -/
+/-- **The linear Sigma protocol with sampled nonces.** Let $q$ be a prime, $V$ a finite
+$\mathbb Z_q$-vector space, $W$ a $\mathbb Z_q$-vector space with decidable equality, $Y$ a type
+of statements, and for each $y \in Y$ let $\psi_y : V \to W$ be linear and $u_y \in W$ (`ψ y` and
+`target y`). Let $K$ be a type of prover coins and $s : K \to V$. The protocol has the relation
+$\psi_y(x) = u_y$ and the verifier of the linear Sigma protocol, which accepts $(t,c,z)$ for $y$
+exactly when $\psi_y(z) = t + c\,u_y$. Its prover, on a statement $y$, a witness $x$, coins $b$
+and a challenge $c \in \mathbb Z_q$, commits to $\psi_y(s(b))$ and responds with $s(b) + c\,x$.
+With $K = \{0,1\}^N$, the nonces come from $N$ fair coins. -/
 def linearSigmaSampled (s : K → V) : SigmaProtocol Y V K W (ZMod q) V where
   Rel := (linearSigma ψ target).Rel
   commit y x b := (linearSigma ψ target).commit y x (s b)
@@ -120,12 +122,13 @@ def linearSigmaSampled (s : K → V) : SigmaProtocol Y V K W (ZMod q) V where
 
 variable [Fintype K] [Nonempty K]
 
-/-- **The simulator of the linear Sigma protocol, with sampled responses.** For `q` prime, a
-finite witness space `V`, a target space `W` with decidable equality, both over `ZMod q`, a
-finite nonempty type `K` of coins and a map `s : K → V`, the simulator receives a statement `y`
-and a challenge `c`, draws uniform coins `b : K`, and outputs the commitment
-`ψ y (s b) - c • target y` and the response `s b`. It never sees a witness. With `K = V` and
-`s = id`, the response is uniform on `V`. -/
+/-- **The simulator of the linear Sigma protocol, with sampled responses.** Let $q$ be a prime,
+$V$ and $W$ vector spaces over $\mathbb Z_q$, $Y$ a type of statements, and for each $y \in Y$ let
+$\psi_y : V \to W$ be linear and $u_y \in W$ (`ψ y` and `target y`). Let $K$ be a finite nonempty
+type of coins and $s : K \to V$. On a statement $y$ and a challenge $c \in \mathbb Z_q$, the
+simulator draws uniform coins $b \in K$ and outputs the commitment $\psi_y(s(b)) - c\,u_y$ and the
+response $s(b)$. It never sees a witness. With $K = V$ and $s$ the identity, the response is
+uniform on $V$. -/
 noncomputable def linearSigmaSim (s : K → V) (y : Y) (c : ZMod q) : PMF (W × V) :=
   (Cslib.Probability.PMF.uniformOfFintype K).map fun b => (ψ y (s b) - c • target y, s b)
 
