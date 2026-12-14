@@ -2,10 +2,6 @@
 
 If a class $\mathcal C$ of simple undirected graphs is monadically dependent, then it is flip-breakable. In particular the bound on the number of parts for a given radius is uniform over all graphs in the class and all target subset sizes.
 
-## Proof idea
-
-If prepatterns of unbounded order occur on insulators of fixed height and bounded cost, they yield arbitrarily large flipped crossings of bounded length or comparability grids as **induced subgraphs**. These patterns allow a first-order transduction to produce all graphs. Thus monadic dependence rules out the prepatterns. In their absence an insulator can be grown around vertices of the prescribed set. Two blocks of its columns then give large sets that a bounded flip separates. None of this requires the induced subgraphs themselves to belong to $\mathcal C$.
-
 ## Remarks
 
 For finite input graphs the construction is algorithmic. For fixed $\mathcal C$ and $r$, it finds a $k_r$-flip and two subsets of the input set $W$ at distance greater than $r$, each of size at least $f_r(|W|)$ for an unbounded function $f_r:\mathbb N\to\mathbb N$. With adjacency-matrix input the running time is $O_{\mathcal C,r}(|V(G)|^2)$.

@@ -2,10 +2,6 @@
 
 Let $\mathcal C$ be a flip-breakable graph class. Its hereditary closure, consisting of the induced subgraphs of graphs in $\mathcal C$ up to isomorphism, is flip-breakable with the same bounds $k_r$ and $N_r$ at each radius $r$.
 
-## Proof
-
-Let $G\in\mathcal C$, let $U\subseteq V(G)$, and take $W\subseteq U$ with $|W|\ge N_r(m)$. Apply flip-breakability in $G$ to this very set $W$, obtaining $A,B\subseteq W$ and a flip $H$. Intersect each part of the partition with $U$ and discard empty parts. Keeping the flip choices for the surviving parts gives $H[U]$ as a $k_r$-flip of $G[U]$. Every path in $H[U]$ is also a path in $H$, so there is still no path of length at most $r$ from $A$ to $B$.
-
 ## Depends on
 
 - [Flip-breakability at every radius](flip-breakability.md)

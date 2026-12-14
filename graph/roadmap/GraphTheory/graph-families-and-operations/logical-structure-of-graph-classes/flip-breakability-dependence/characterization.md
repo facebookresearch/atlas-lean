@@ -4,7 +4,7 @@ Let $\mathcal C$ be a class of simple undirected graphs. Then $\mathcal C$ is mo
 
 ## Remarks
 
-A transduction in this statement colors the input vertices, defines the output adjacency by one fixed first-order formula on the colored graph, then takes an induced subgraph. If a flip-breakable class transduces another class, that output class is also flip-breakable (full version, Lemma 19.6). In particular one may [pass to induced subgraphs](hereditary-closure.md); the class $\mathcal C$ itself need not be hereditary.
+A transduction in this statement colors the input vertices, defines the output adjacency by one fixed first-order formula on the colored graph, then takes an induced subgraph. The class $\mathcal C$ need not be hereditary.
 
 The paper's separate hardness theorem **does** assume heredity: on a hereditary, monadically independent graph class, first-order model checking is $\mathrm{AW}[*]$-hard. The equivalence above is not a tractability theorem for model checking.
 
