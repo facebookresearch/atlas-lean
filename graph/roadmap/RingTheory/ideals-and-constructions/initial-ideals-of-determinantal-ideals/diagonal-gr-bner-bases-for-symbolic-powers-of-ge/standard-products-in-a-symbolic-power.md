@@ -23,12 +23,20 @@ A $K$-vector-space basis of $I_t^{(k)}$ consists of the standard bitableaux $\Si
 
 - [Membership in the saturation](../../localization-of-ideals-and-submodules/mem-localized-at.md), for recovering membership after inverting a non-zero-divisor modulo the ideal.
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [The straightening law for standard bitableaux](straightening-law.md), for the $K$-basis of $K[X]$ by standard bitableaux and the straightening relations.
+- [Straightening does not decrease shape](straightening-does-not-decrease-shape.md), for $\gamma_t(\Sigma)\ge\gamma_t(\Delta)$ for the standard constituents.
+- [Induction by inverting the corner entry](induction-lemma-inverting-corner.md), for induction on $t$ after inverting $X_{mn}$.
+- [The symbolic valuation of a generic minor](gamma-t-value-on-a-minor.md), for the value of $\gamma_t$ on a minor and hence on products.
 
-Bruns–Conca use straightening and its control of shapes (Theorems 1.1 and 1.5), and induction on minor size after inverting the corner entry (Lemma 1.9). These inputs identify the span of the indicated standard products with the contracted power.
+Bruns–Conca invert $X_{mn}$, using that it is a non-zero-divisor modulo $I_t^{(k)}$ and modulo the right-hand side, and use that multiplication by $X_{mn}$ preserves standard bitableaux and $\gamma_t$-values. These inputs identify the span of the indicated standard products with the contracted power.
 
 ## Expansion
 
-Formalize the standard-product basis with the symbolic-power threshold in Bruns–Conca, Proposition 2.2 (p. 13).
+Prove in Bruns–Conca, §2, Proposition 2.2 that $I_t^{(k)}=\sum_{\sigma}I^\sigma$ over $\sigma=(s_1,\dots,s_u)$ with $\gamma_t(\sigma)\ge k$, where $I^\sigma=I_{s_1}\cdots I_{s_u}$, by induction on $t$ after inverting $X_{mn}$ using Lemma 1.9.
+
+Prove that $X_{mn}$ is a non-zero-divisor modulo $I_t^{(k)}$ and modulo the sum, and that multiplication by $X_{mn}$ maps standard bitableaux to standard bitableaux without changing $\gamma_t$.
+
+Prove the $t=1$ case and the $K$-basis claim using Theorem 1.1, that straightening does not decrease shape, and the value of $\gamma_t$ on a minor.
 
 ## Related results
 
