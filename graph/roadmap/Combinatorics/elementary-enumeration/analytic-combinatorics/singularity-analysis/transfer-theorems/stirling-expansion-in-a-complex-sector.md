@@ -16,6 +16,7 @@ Since $\Gamma(s+1)=s\Gamma(s)$ and $A(s)=\sqrt{2\pi}\,s^{s+1/2}e^{-s}$, the quot
 ## Proof depends on
 
 - [Asymptotic expansion of the logarithm of the gamma function in a sector](log-gamma-expansion-in-a-sector.md)
+- [Recurrence of the gamma function](../../../../../Analysis/special-functions/gamma-function/gamma-function-recurrence.md)
 
 ## Sources
 
