@@ -276,7 +276,7 @@ return is `α(r) = (1 - b) e^{rT} A(r) B(b) / (e^{A(r) T} + A(r) B(b) - 1)`.
 
 Source: [J. Benhabib, A. Bisin and S. Zhu, *The distribution of wealth and fiscal policy in
 economies with finitely lived agents* (Appendix A, (5), p. 144)][benhabib2011distribution]. -/
-theorem alpha_eq {r : ℝ} (hr : p.ρ ≤ r) :
+theorem alpha_eq (Ω : Type*) [MeasurableSpace Ω] {r : ℝ} (hr : p.ρ ≤ r) :
     (wealthRecursion p Ω).α r = (1 - p.b) * exp (r * p.T) *
       (effA p r * bequestB p / (exp (effA p r * p.T) + effA p r * bequestB p - 1)) := by
   change alpha p r = _
@@ -312,8 +312,9 @@ theorem alpha_eq {r : ℝ} (hr : p.ρ ≤ r) :
 
 Source: [J. Benhabib, A. Bisin and S. Zhu, *The distribution of wealth and fiscal policy in
 economies with finitely lived agents* (§3, footnote 23, p. 130)][benhabib2011distribution]. -/
-theorem alpha_pos {r : ℝ} (hr : p.ρ ≤ r) : 0 < (wealthRecursion p Ω).α r := by
-  rw [alpha_eq hr]
+theorem alpha_pos (Ω : Type*) [MeasurableSpace Ω] {r : ℝ} (hr : p.ρ ≤ r) :
+    0 < (wealthRecursion p Ω).α r := by
+  rw [alpha_eq Ω hr]
   have hb : 0 < 1 - p.b := by linarith [p.b_lt_one]
   have := effA_pos hr
   have := bequestB_pos (p := p)
@@ -328,7 +329,8 @@ theorem alpha_pos {r : ℝ} (hr : p.ρ ≤ r) : 0 < (wealthRecursion p Ω).α r 
 Source: [J. Benhabib, A. Bisin and S. Zhu, *The distribution of wealth and fiscal policy in
 economies with finitely lived agents* (§3.1, p. 130; Appendix A, (6), p. 144)
 ][benhabib2011distribution]. -/
-theorem beta_pos {r y : ℝ} (hr : p.ρ ≤ r) (hy : 0 < y) : 0 < (wealthRecursion p Ω).β r y := by
+theorem beta_pos (Ω : Type*) [MeasurableSpace Ω] {r y : ℝ} (hr : p.ρ ≤ r) (hy : 0 < y) :
+    0 < (wealthRecursion p Ω).β r y := by
   change 0 < beta p r y
   have hb : 0 < 1 - p.b := by linarith [p.b_lt_one]
   have hr0 : 0 < r := lt_of_lt_of_le p.ρ_pos hr
@@ -342,13 +344,13 @@ theorem beta_pos {r y : ℝ} (hr : p.ρ ≤ r) (hy : 0 < y) : 0 < (wealthRecursi
   unfold beta
   positivity
 
-/-- **The coefficient of initial wealth is positive.** For `r ≥ ρ` and an age `τ ∈ [0, T]`,
-`σ_w(r, τ) > 0`.
+/-- **The coefficient of initial wealth is positive.** For `r ≥ ρ` and `τ ≤ T` (every age in
+`[0, T]`), `σ_w(r, τ) > 0`.
 
 Source: [J. Benhabib, A. Bisin and S. Zhu, *The distribution of wealth and fiscal policy in
 economies with finitely lived agents* (Appendix A, (4), p. 144; Appendix B, proof of Theorem 2,
 p. 150)][benhabib2011distribution]. -/
-theorem sigmaW_pos {r τ : ℝ} (hr : p.ρ ≤ r) (hτ : τ ≤ p.T) :
+theorem sigmaW_pos (Ω : Type*) [MeasurableSpace Ω] {r τ : ℝ} (hr : p.ρ ≤ r) (hτ : τ ≤ p.T) :
     0 < (wealthRecursion p Ω).σw r τ := by
   change 0 < sigmaW p r τ
   have hA := effA_pos hr
@@ -405,9 +407,9 @@ theorem identDistrib_alpha_beta {P : Measure Ω} {w₀ : Ω → ℝ} {r y : ℕ 
 /-- **Initial wealth is independent of the current draw.** In the i.i.d. case the initial wealth
 `w_n` of generation `n` is independent of its return and earnings `(r_n, y_n)`.
 
-Source: [J. Benhabib, A. Bisin and S. Zhu, *The distribution of wealth and fiscal policy in
-economies with finitely lived agents* (§3.2, the product law of initial wealth and returns,
-p. 132)][benhabib2011distribution]. -/
+Source: derived here; the source takes the stationary law of initial wealth and returns to be a
+product measure in [J. Benhabib, A. Bisin and S. Zhu, *The distribution of wealth and fiscal
+policy in economies with finitely lived agents* (§3.2, p. 132)][benhabib2011distribution]. -/
 theorem indepFun_initialWealth {P : Measure Ω} {w₀ : Ω → ℝ} {r y : ℕ → Ω → ℝ}
     (h : (wealthRecursion p Ω).IsIIDCase P w₀ r y) (n : ℕ) :
     IndepFun (fun ω => (wealthRecursion p Ω).initialWealth (r · ω) (y · ω) (w₀ ω) n)

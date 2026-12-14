@@ -18,9 +18,11 @@ import Mathlib.Tactic.Positivity
 
 /-! # Tests for the intergenerational wealth recursion
 
-With logarithmic utility (`σ = 1`), `A(r) = ρ` and `B(b) = χ`. In the economy with `T = 1`,
-`ρ = 1`, `χ = 2` and `b = 1/2`, the effective return is `α(r) = e^r / (e + 1)` and effective
-lifetime earnings are `β(r, y) = y (e^r - 1) / (r (e + 1))`. The coefficients of wealth at age `τ`
+With logarithmic utility (`σ = 1`), `A(r) = ρ` and `B(b) = χ`; with `σ = 2`, `A(r) = (r + ρ)/2`.
+In the economy with `T = 1`, `ρ = 1`, `χ = 2` and `b = 1/2`, the effective return is
+`α(r) = e^r / (e + 1)`, effective lifetime earnings are `β(r, y) = y (e^r - 1) / (r (e + 1))`
+(checked at `r = 1` and `r = 2`), and at mid-life `σ_w(1, 1/2) = (e + √e) / (e + 1)` and
+`σ_y(1, 1/2) = 2 (√e - 1) / (e + 1)`. The coefficients of wealth at age `τ`
 start at `σ_w = 1`, `σ_y = 0` and reach `α / (1 - b)` and `β / (1 - b)` at death, so that
 `w_{n+1} = (1 - b) w_n(T)`. With no wealth and no earnings, the population holds no wealth. A
 two-point law of `α` with values `4/5` and `5/4` and weights `5/9` and `4/9` has tail exponent
@@ -141,7 +143,7 @@ example (p : Params) {r : ℝ} (hr : p.ρ ≤ r) : (wealthRecursion p Ω).σy r 
 -- `(1 - b) w_n(T) = w_{n+1}`: `(1 - b) σ_w(r, T) = α(r)` and `(1 - b) σ_y(r, T) y = β(r, y)`.
 example (p : Params) {r : ℝ} (hr : p.ρ ≤ r) :
     (1 - p.b) * (wealthRecursion p Ω).σw r p.T = (wealthRecursion p Ω).α r := by
-  rw [alpha_eq hr]
+  rw [alpha_eq Ω hr]
   change (1 - p.b) * sigmaW p r p.T = _
   simp only [sigmaW, sub_self, mul_zero, exp_zero, add_sub_cancel_left, denom]
   ring
@@ -269,5 +271,66 @@ example : (wealthRecursion logParams Bool).IsTailExponent twoPoint
     have : (5 / 4 : ℝ) ^ μ = (5 / 4 : ℝ) ^ (1 : ℝ) := by rw [← hx, hx2, rpow_one]
     have hl := congrArg (logb (5 / 4)) this
     rwa [logb_rpow (by norm_num) (by norm_num), logb_rpow (by norm_num) (by norm_num)] at hl
+
+-- Elasticity `σ = 2`: `A(r) = (r + ρ) / 2`.
+private noncomputable def sqParams : Params where
+  T := 1
+  σ := 2
+  ρ := 1
+  χ := 1
+  b := 0
+  T_pos := one_pos
+  one_le_σ := by norm_num
+  ρ_pos := one_pos
+  χ_pos := one_pos
+  b_nonneg := le_rfl
+  b_lt_one := one_pos
+
+private theorem exp_half_sq : exp (1 / 2) * exp (1 / 2) = exp 1 := by
+  rw [← exp_add]; norm_num
+
+-- With `σ = 2`, `A(3) = (3 + 1) / 2 = 2`.
+example : (wealthRecursion sqParams Ω).A 3 = 2 := by
+  change effA sqParams 3 = 2
+  simp only [effA, sqParams]
+  norm_num
+
+-- `β(2, y) = y (e² - 1) / (2 (e + 1))`: lifetime earnings carry the factor `(1 - e^{-rT}) / r`.
+example (y : ℝ) :
+    (wealthRecursion logParams Ω).β 2 y = y * (exp 2 - 1) / (2 * (exp 1 + 1)) := by
+  change beta logParams 2 y = _
+  simp only [beta, denom_log, effA_log, bequestB_log]
+  simp only [logParams, mul_one, exp_neg]
+  have h : 0 < exp 1 + 1 := by positivity
+  have h2 : exp 2 ≠ 0 := (exp_pos 2).ne'
+  field_simp
+  ring
+
+-- Mid-life coefficients: `σ_w(1, 1/2) = (e + √e) / (e + 1)` and
+-- `σ_y(1, 1/2) = 2 (√e - 1) / (e + 1)`.
+example : (wealthRecursion logParams Ω).σw 1 (1 / 2) =
+    (exp 1 + exp (1 / 2)) / (exp 1 + 1) := by
+  change sigmaW logParams 1 (1 / 2) = _
+  simp only [sigmaW, denom_log, effA_log, bequestB_log]
+  simp only [logParams]
+  have h : 0 < exp 1 + 1 := by positivity
+  rw [← exp_half_sq]
+  field_simp
+  norm_num
+  ring
+
+example : (wealthRecursion logParams Ω).σy 1 (1 / 2) = 2 * (exp (1 / 2) - 1) / (exp 1 + 1) := by
+  change sigmaY logParams 1 (1 / 2) = _
+  simp only [sigmaY, denom_log, effA_log, bequestB_log]
+  simp only [logParams, one_mul, div_one, exp_neg]
+  norm_num
+  rw [show exp 1 = exp (1 / 2) ^ 2 by rw [sq, exp_half_sq]]
+  have hs1 : 1 < exp (1 / 2) := one_lt_exp_iff.mpr (by norm_num)
+  generalize exp (1 / 2) = s at hs1 ⊢
+  have h0 : s ≠ 0 := by positivity
+  have h1 : s ^ 2 - 1 ≠ 0 := by nlinarith
+  have h2 : s ^ 2 + 1 ≠ 0 := by positivity
+  field_simp
+  ring
 
 end DomainsTest.Economics.IntergenerationalWealth
