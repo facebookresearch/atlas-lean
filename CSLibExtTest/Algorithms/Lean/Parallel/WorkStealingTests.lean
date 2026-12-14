@@ -118,4 +118,54 @@ example (C : ℕ) : perfect.IsStable C := by
   | nil => simp [Cache.misses]
   | cons b bs ih => simp [Cache.misses, perfect]
 
+/-! ### Nested forks: pops take the bottom of the deque, steals its top -/
+
+private def nested : Comp ℕ := .par (.par (.instr 0) (.instr 1)) (.instr 2)
+
+-- With nested forks the deque holds two threads. One worker pops the newer one, from the
+-- bottom, so it still runs depth first.
+example : ∃ c : Config ℕ 1, IsExecution nested c ∧ c.trace 0 = nested.accesses := by
+  refine ⟨?_, ⟨?chain, ?fin⟩, ?tr⟩
+  case chain =>
+    refine .head (Step.fork _ 0 (.par (.instr 0) (.instr 1)) (.instr 2) []
+      (by simp [Config.start, nested])) ?_
+    refine .head (Step.fork _ 0 (.instr 0) (.instr 1) [Item.join 0]
+      (by simp [Config.start])) ?_
+    refine .head (Step.instr _ 0 0 [Item.join 1] (by simp [Config.start])) ?_
+    refine .head (Step.joinFirst _ 0 1 (by simp [Config.start]) (by simp [Config.start])) ?_
+    refine .head (Step.pop _ 0 [Item.run (.instr 1), Item.join 1]
+      [[Item.run (.instr 2), Item.join 0]] (by simp [Config.start])
+      (by simp [Config.start])) ?_
+    refine .head (Step.instr _ 0 1 [Item.join 1] (by simp [Config.start])) ?_
+    refine .head (Step.joinSecond _ 0 1 (by simp [Config.start]) (by simp [Config.start])) ?_
+    refine .head (Step.joinFirst _ 0 0 (by simp [Config.start]) (by simp [Config.start])) ?_
+    refine .head (Step.pop _ 0 [Item.run (.instr 2), Item.join 0] []
+      (by simp [Config.start]) (by simp [Config.start])) ?_
+    refine .head (Step.instr _ 0 2 [Item.join 0] (by simp [Config.start])) ?_
+    refine .head (Step.joinSecond _ 0 0 (by simp [Config.start]) (by simp [Config.start])) ?_
+    exact .refl
+  case fin =>
+    intro q
+    fin_cases q
+    simp [Config.start]
+  case tr => simp [Config.start, nested, Comp.accesses]
+
+-- After the two forks, an idle second worker steals the older thread, from the top.
+example : ∃ c c' : Config ℕ 2, Relation.ReflTransGen Step (Config.start nested) c ∧ Step c c' ∧
+    c'.thread 1 = [Item.run (.instr 2), Item.join 0] ∧
+    c'.deque 0 = [[Item.run (.instr 1), Item.join 1]] :=
+  ⟨_, _,
+    .head (Step.fork _ 0 (.par (.instr 0) (.instr 1)) (.instr 2) []
+        (by simp [Config.start, nested]))
+      (.single (Step.fork _ 0 (.instr 0) (.instr 1) [Item.join 0] (by simp [Config.start]))),
+    Step.steal _ 1 0 [[Item.run (.instr 1), Item.join 1]] [Item.run (.instr 2), Item.join 0]
+      (by decide) (by simp [Config.start]) (by simp [Config.start]) (by simp [Config.start]),
+    by simp, by simp⟩
+
+/-! ### The bridge to the repository's LRU paging policy -/
+
+example (C : ℕ) (s as : List ℕ) :
+    (Cache.lru ℕ C).misses s as = Cslib.Algorithms.Lean.Online.Paging.lruMisses C s as :=
+  Cache.misses_lru C s as
+
 end CSLibExtTest.WorkStealing

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Algorithms.Lean.Online.Paging
 public import CSLibExt.Algorithms.Lean.Parallel.ForkJoin
 public import Mathlib.Data.Finset.Insert
 public import Mathlib.Data.Fintype.Basic
@@ -19,8 +20,10 @@ public import Mathlib.Logic.Function.Basic
 A **nested-parallel computation** (`Comp`) is a fork-join program whose unit tasks are
 instructions, each accessing one memory block: it is
 `Cslib.Algorithms.Lean.Parallel.ForkJoin.Prog` with a block on every task (`Comp.toProg`). Its
-series-parallel structure is the one of the recursive definition of a series-parallel dag: a
-single instruction, sequential composition, parallel composition.
+three cases, a single instruction, sequential composition and parallel composition, follow the
+shape of the recursive definition of a series-parallel dag, with the fork and the join of a
+parallel composition accessing no block; a source dag, whose fork and join nodes are
+instructions too, is written here with an `instr` before and after the `par`.
 
 **Work stealing.** Each worker holds a thread of items to run and a deque of threads that other
 workers may take. Running `Comp.par x y` pushes the thread for `y` onto the bottom of the
@@ -36,7 +39,9 @@ the predicate telling whether an access misses; `Cache.misses` counts the misses
 sequence. `Cache.IsStable C` says that the same access sequence run from two cache states
 differs by at most `C` misses, the property that Acar, Blelloch and Blumofe establish for caches
 of `C` blocks managed by a simple (deterministic, locally decided) replacement policy.
-`Cache.lru` is the least-recently-used cache of `C` blocks, one of their examples.
+`Cache.lru` is the least-recently-used cache of `C` blocks, one of their examples; it is the
+repository's `Cslib.Algorithms.Lean.Online.Paging.lruStep` as a `Cache`, and
+`Cache.misses_lru` identifies its miss count with `Paging.lruMisses`.
 
 ## References
 
@@ -59,12 +64,14 @@ variable {β : Type u} {P : ℕ}
 
 /-- **A nested-parallel computation.** A fork-join program whose unit tasks are instructions:
 `instr b` accesses the memory block `b`, `seq x y` runs `x` and then `y`, and `par x y` runs `x`
-and `y` in parallel. This is the recursive definition of a series-parallel dag, with one
-instruction as the base case.
+and `y` in parallel. The fork and the join of a `par` access no block. In the source's
+series-parallel dags the fork and join nodes are instructions too; such a dag is written here
+with an `instr` for each, before and after the `par`.
 
 Source: Umut A. Acar, Guy E. Blelloch and Robert D. Blumofe, *The Data Locality of Work
 Stealing*, Theory of Computing Systems 35(3):321–347, 2002, §3 (series-parallel dags and
-nested-parallel computations), https://doi.org/10.1007/s00224-002-1057-3. -/
+nested-parallel computations), https://doi.org/10.1007/s00224-002-1057-3; the encoding, whose
+forks and joins access no block, is derived here. -/
 inductive Comp (β : Type u) where
   /-- One instruction, accessing one memory block. -/
   | instr : β → Comp β
@@ -259,16 +266,34 @@ def Cache.IsStable (K : Cache β) (C : ℕ) : Prop :=
   ∀ s t : K.State, ∀ as : List β, K.misses s as ≤ K.misses t as + C
 
 /-- **The least-recently-used cache of `C` blocks.** Its state lists the resident blocks, most
-recently accessed first; an access to a block not resident misses, and brings it to the front,
-evicting the least recently used block when the capacity is exceeded.
+recently accessed first, and an access to a block not resident misses. Its step is the
+repository's `Cslib.Algorithms.Lean.Online.Paging.lruStep`, which brings the accessed block to
+the front and keeps the first `C` blocks, evicting the least recently used one when the
+capacity is exceeded.
 
 Source: Umut A. Acar, Guy E. Blelloch and Robert D. Blumofe, *The Data Locality of Work
 Stealing*, Theory of Computing Systems 35(3):321–347, 2002, §3 (least-recently used replacement
 as an example of a simple policy), https://doi.org/10.1007/s00224-002-1057-3. -/
-def Cache.lru (β : Type u) [DecidableEq β] (C : ℕ) : Cache β where
+def Cache.lru (β : Type) [DecidableEq β] (C : ℕ) : Cache β where
   State := List β
   start := []
-  step s b := (b :: s.erase b).take C
+  step := Cslib.Algorithms.Lean.Online.Paging.lruStep C
   miss s b := decide (b ∉ s)
+
+/-- **The misses of `Cache.lru` are the misses of the repository's LRU paging policy.**
+
+Source: derived here. -/
+theorem Cache.misses_lru {β : Type} [DecidableEq β] (C : ℕ) (s : List β) (as : List β) :
+    (Cache.lru β C).misses s as = Cslib.Algorithms.Lean.Online.Paging.lruMisses C s as := by
+  induction as generalizing s with
+  | nil => rfl
+  | cons b bs ih =>
+    change (if decide (b ∉ s) = true then 1 else 0) +
+        (Cache.lru β C).misses (Cslib.Algorithms.Lean.Online.Paging.lruStep C s b) bs =
+      (if b ∈ s then 0 else 1) +
+        Cslib.Algorithms.Lean.Online.Paging.lruMisses C
+          (Cslib.Algorithms.Lean.Online.Paging.lruStep C s b) bs
+    rw [ih]
+    by_cases hb : b ∈ s <;> simp [hb]
 
 end Cslib.Algorithms.Lean.Parallel.WorkStealing
