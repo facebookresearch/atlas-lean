@@ -8,8 +8,6 @@ $$\sup_{I\subset[\![1,N]\!],\,|I|=m,\,|\mathbf q|=1}\bigl|\mathbb E\,P\bigl((N\l
 
 the $\mathscr N_j$ being independent standard Gaussians, where $C$ depends on $P$, $\varepsilon$ and $\delta$ but not on $\mathbf q$.
 
-the $\mathscr N_j$ being independent standard Gaussians.
-
 The same estimate holds for the Ornstein–Uhlenbeck form $H_t=e^{-t/2}H_0+(1-e^{-t})^{1/2}U$, with $U$ an independent standard GOE matrix normalized so that its limiting spectral measure is supported on $(-2,2)$, that is with off-diagonal variance $1/N$, at every time $t\ge N^{-1/4+\delta}$.
 
 ## Depends on
