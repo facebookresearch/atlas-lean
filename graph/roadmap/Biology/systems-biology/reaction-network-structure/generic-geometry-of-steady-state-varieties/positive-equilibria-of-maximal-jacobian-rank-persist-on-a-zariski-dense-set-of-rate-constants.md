@@ -16,12 +16,26 @@ If a mass-action system has, for one vector of positive rate constants, a positi
 
 - [Mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Hurwitz determinants for the reduced mass-action characteristic polynomial](hurwitz-determinants-for-the-reduced-mass-action-characteristic-polynomial.md)
+- [Maximal Jacobian rank gives a positive component of stoichiometric codimension](maximal-jacobian-rank-gives-a-positive-component-of-stoichiometric-codimension.md)
+- [Nonempty Euclidean balls are Zariski dense](nonempty-euclidean-balls-are-zariski-dense.md)
+- [Deficient-Jacobian equilibrium locus](deficient-jacobian-equilibrium-locus.md)
+- [Vanishing-Hurwitz-determinant equilibrium locus](vanishing-hurwitz-determinant-equilibrium-locus.md)
+- [Exceptional equilibrium loci are real algebraic](exceptional-equilibrium-loci-are-real-algebraic.md)
+- [Positive zeros persist in a parameter ball](positive-zeros-persist-in-a-parameter-ball.md)
+- [A positive equilibrium has a local good neighbourhood](a-positive-equilibrium-has-a-local-good-neighbourhood.md)
 
 ## Expansion
 
-*Proof in the source.* Proposition 3.6(a) uses the implicit function theorem to obtain a norm-open parameter neighbourhood, which is Zariski dense. Its eigenvalue clause uses the Hurwitz-determinant criterion, and its dimension clause uses the tangent-space dimension theorem cited there to Cox, Little and O'Shea, §9.6, Theorem 9.
+*Proof in the source.* Proposition 3.6(a) uses the exceptional algebraic loci and a local good neighbourhood, invokes the implicit function theorem to obtain a parameter ball centered at the original rate vector, and uses the Zariski density of Euclidean balls. The eigenvalue clause uses the reduced-characteristic-polynomial Hurwitz criterion, and the component-dimension clause uses the tangent-space dimension theorem.
 
-*Proof prerequisites.* The Hurwitz-determinant criterion for the number of eigenvalues with negative real part; the Zariski density of Euclidean balls in $\mathbb{R}^m$; the tangent-space dimension theorem for varieties. Part (b) of the proposition, on Tikhonov–Fenichel parameter values, is not stated here.
+*Proof inputs.*
+
+1. Prove the tangent-space dimension theorem (Cox, Little and O'Shea, section 9.6, Theorem 9) and the Zariski density of Euclidean balls.
+2. Prove the stoichiometric Jacobian rank bound, the characteristic-polynomial factor $\tau^{s^\ast}$, the polynomial descriptions of the exceptional loci, and that positive Hurwitz determinants stay positive on the chosen ball.
+3. Apply the implicit function theorem in reduced coordinates, including the zero-dimensional cases, so that the positive equilibria over the parameter ball centered at $\kappa^\ast$ lie in the chosen state-parameter neighbourhood.
+
+Part (b) of the proposition, on Tikhonov–Fenichel parameter values, is not stated here.
 
 ## Sources
 
