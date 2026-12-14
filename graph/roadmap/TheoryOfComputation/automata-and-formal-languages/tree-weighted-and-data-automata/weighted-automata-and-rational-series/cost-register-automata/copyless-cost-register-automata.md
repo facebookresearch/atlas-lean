@@ -9,7 +9,7 @@ The CRA is *linear* if every update is affine, $c\oplus\bigoplus_{x}s_x\odot x$;
 ## Depends on
 
 - [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
-- [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
+- [Semirings for weighted automata](../part-01/semirings-for-weighted-automata.md)
 
 ## Proof depends on
 
