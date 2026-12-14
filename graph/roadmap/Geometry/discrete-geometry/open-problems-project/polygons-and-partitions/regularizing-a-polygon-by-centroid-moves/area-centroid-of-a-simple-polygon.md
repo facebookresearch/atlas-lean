@@ -29,7 +29,7 @@ $$
 \mathcal{A}(P)=\frac{1}{2}\sum_{i}\det(p_{i},p_{i+1}),\qquad g(P)=\frac{1}{6\mathcal{A}(P)}\sum_{i}(p_{i}+p_{i+1})\det(p_{i},p_{i+1}).
 $$
 
-Section 3, Area and volume centroids, defines the same point in any dimension, for an oriented simplicial complex on $n$ vertices: "Let $\mathcal{U}$ be an open set of configurations, invariant under orientation-preserving affine maps, on which the complex is realized by nondegenerate simplices as the embedded, outward-oriented boundary of a bounded Lipschitz polyhedral domain $K(P)$. Simple polygons are the planar case, with the cycle reversed on the negatively oriented component." It then sets $g(P)=|K(P)|^{-1}\int_{K(P)}x\,dx$, the integral above, and adds: "Signed-simplex formulas for volume and first moment make $g$ smooth on $\mathcal{U}$, and a change of variables makes it affine equivariant." The source is an unrefereed preprint.
+Section 3, Area and volume centroids, defines the same point in any dimension, for an oriented simplicial complex on $n$ vertices: "Let $\mathcal{U}$ be an open set of configurations, invariant under orientation-preserving affine maps, on which the complex is realized by nondegenerate simplices as the embedded, outward-oriented boundary of a bounded Lipschitz polyhedral domain $K(P)$. Simple polygons are the planar case, with the cycle reversed on the negatively oriented component. Let $g(P)=\frac{1}{|K(P)|}\int_{K(P)}x\,dx$ […] Signed-simplex formulas for volume and first moment make $g$ smooth on $\mathcal{U}$, and a change of variables makes it affine equivariant." The source is an unrefereed preprint.
 
 ## Sources
 
