@@ -25,8 +25,8 @@ the whole graph in finite time, and it is minimal when no proper subset of it pe
 Two results of the source are stated here. A percolation function that attains its minimum `m`
 infinitely often gives the same final infected set, the same percolating sets and the same
 critical probability of infection as classical `m`-bootstrap percolation. On a finite rooted
-tree, a greedy procedure that seeds the vertices it cannot infect otherwise and passes
-infection deadlines up to parents returns a smallest minimal percolating set.
+tree, a greedy procedure that seeds the vertices it cannot infect through their parents and
+passes infection deadlines up to parents returns a smallest minimal percolating set.
 
 Neighbours are counted with `Set.encard`, which is `⊤` on an infinite set, so the threshold
 test grows with the infected set on every graph.
@@ -113,51 +113,46 @@ the infimum form is used here. https://doi.org/10.48550/arXiv.1911.01988 -/
 noncomputable def criticalProbability (G : SimpleGraph V) (F : ℕ → ℕ) : I :=
   sInf {p : I | 1 / 2 ≤ setBernoulli (Set.univ : Set V) p {A | Percolates G F A}}
 
-/-- `v` is isolated for the initially infected set `A₀` and the deadline `d`: no single vertex
-other than `v`, added to `A₀`, infects `v` at any time up to `d`. The source's definition is the
-deadline-free case `d = ⊤`; its test for isolation, and the algorithm, use this deadline form,
-with `d` the latest time at which `v` is still allowed to be infected.
+/-- `v` is isolated from its parent for the initially infected set `A₀` and the deadline `d`:
+infecting the parent of `v` from the start still leaves `v` uninfected at every time up to `d`.
+
+The source's definition of an isolated vertex allows any one added vertex. The algorithm needs
+this parent form, which its own closing argument for trees gives: percolation above `v` passes
+through the parent of `v`, so the vertex to add for the sake of `v` is that parent. The source
+does not prove this corrected form.
 
 Source: Y. Luo and L. P. Schaposnik, "Minimal percolating sets for mutating infectious
-diseases", arXiv:1911.01988 (2019), Definition 16 and Lemma 18,
-https://doi.org/10.48550/arXiv.1911.01988. -/
-def Isolated (G : SimpleGraph V) (F : ℕ → ℕ) (A₀ : Set V) (d : ℕ∞) (v : V) : Prop :=
-  ∀ w, w ≠ v → ∀ t : ℕ, (t : ℕ∞) ≤ d → v ∉ infected G F (insert w A₀) t
+diseases", arXiv:1911.01988 (2019), Definition 16, Lemmas 18 and 22, and the closing paragraph
+of Section 6. https://doi.org/10.48550/arXiv.1911.01988 -/
+def IsolatedFromParent (G : SimpleGraph V) (F : ℕ → ℕ) (par : V → V) (A₀ : Set V) (d : ℕ∞)
+    (v : V) : Prop :=
+  ∀ t : ℕ, (t : ℕ∞) ≤ d → v ∉ infected G F (insert (par v) A₀) t
 
-/-- The first time at which at least `i` neighbours of `v` are infected, percolating from `A₀`,
-and `⊤` when there is no such time; it is `0` for `i = 0`.
-
-Source: Y. Luo and L. P. Schaposnik, "Minimal percolating sets for mutating infectious
-diseases", arXiv:1911.01988 (2019), the function `N` of Lemma 18,
-https://doi.org/10.48550/arXiv.1911.01988. -/
-noncomputable def neighbourTime (G : SimpleGraph V) (F : ℕ → ℕ) (A₀ : Set V) (v : V) (i : ℕ) :
-    ℕ∞ :=
-  sInf ((Nat.cast : ℕ → ℕ∞) '' {t | (i : ℕ∞) ≤ (G.neighborSet v ∩ infected G F A₀ t).encard})
-
-/-- The latest time, no later than the deadline `d`, at which one further infected neighbour
-still infects `v`: the largest positive `t ≤ d` for which `v` has at least `i + 1` neighbours,
-`i` of them infected before `t`, and `F (t - 1) ≤ i + 1`. It is `⊤` when the current set
-already infects `v` by the deadline, so that the algorithm then leaves the deadline of the
-parent of `v` alone.
+/-- The latest time, no later than the deadline `d`, at which infecting the parent of `v` still
+infects `v`: the largest positive `t ≤ d` at which the neighbours of `v` other than its parent
+that are infected at time `t - 1`, together with the parent, meet the threshold `F (t - 1)`. It
+is `⊤` when the current set already infects `v` by the deadline, so that the algorithm then
+leaves the deadline of the parent of `v` alone.
 
 Three things differ from the source's Definition 20, which the statement needs: the threshold
 is read at `t - 1`, because `infectionStep` applies `F t` to pass from time `t` to time
 `t + 1`, while the source's algorithm indexes the percolation function by the time of the
-infection; `i + 1` neighbours must exist, since the one further infected neighbour has to be
-one of them; and a vertex the current set already infects in time keeps its parent's deadline,
-which the source's Step 3 lowers even then, which can make the procedure return a set that is
-not smallest. The source does not prove this corrected form.
+infection; the one further infected neighbour is the parent, so the other neighbours are the
+ones counted; and a vertex the current set already infects in time keeps its parent's deadline,
+where the source's Step 3 lowers it. The source does not prove this corrected form.
 
 Source: Y. Luo and L. P. Schaposnik, "Minimal percolating sets for mutating infectious
 diseases", arXiv:1911.01988 (2019), Definition 20,
 https://doi.org/10.48550/arXiv.1911.01988. -/
-noncomputable def tP (G : SimpleGraph V) (F : ℕ → ℕ) (A₀ : Set V) (d : ℕ∞) (v : V) : ℕ∞ :=
+noncomputable def tP (G : SimpleGraph V) (F : ℕ → ℕ) (par : V → V) (A₀ : Set V) (d : ℕ∞)
+    (v : V) : ℕ∞ :=
   letI := Classical.propDecidable (∃ t : ℕ, (t : ℕ∞) ≤ d ∧ v ∈ infected G F A₀ t)
   if ∃ t : ℕ, (t : ℕ∞) ≤ d ∧ v ∈ infected G F A₀ t then ⊤
   else
     sSup ((Nat.cast : ℕ → ℕ∞) ''
-      {t | 0 < t ∧ (t : ℕ∞) ≤ d ∧ ∃ i : ℕ, (i : ℕ∞) + 1 ≤ (G.neighborSet v).encard ∧
-        neighbourTime G F A₀ v i < (t : ℕ∞) ∧ F (t - 1) ≤ i + 1})
+      {t | 0 < t ∧ (t : ℕ∞) ≤ d ∧
+        (F (t - 1) : ℕ∞) ≤
+          ((G.neighborSet v \ {par v}) ∩ infected G F A₀ (t - 1)).encard + 1})
 
 /-- The deadlines `d` with the deadline of `x` lowered to `t`, when `t` is smaller than the
 deadline `x` already has.
@@ -174,16 +169,16 @@ noncomputable def lowerDeadline (d : V → ℕ∞) (x : V) (t : ℕ∞) : V → 
 and the set `C` of vertices already considered, ends with the initially infected set `A`.
 
 The run stops as soon as the current set percolates (Step 2). Otherwise it considers a vertex
-`v` that has not been considered yet and is furthest from the root, choosing an isolated one
-when some unconsidered vertex at that distance is isolated (Step 3). An isolated `v`, and the
+`v` that has not been considered yet and is furthest from the root, choosing one isolated from
+its parent when some unconsidered vertex at that distance is (Step 3). Such a `v`, and the
 root, are added to the initially infected set; any other `v` instead lowers the deadline of its
 parent to `tP v - 1`, which leaves that deadline alone when the current set already infects `v`
 in time, as `tP` says. Either way `v` becomes considered (Step 3), and the run continues
 (Step 4). Every tie-breaking is covered, since the relation holds for each admissible choice.
 
 Source: Y. Luo and L. P. Schaposnik, "Minimal percolating sets for mutating infectious
-diseases", arXiv:1911.01988 (2019), Theorem 23, Steps 1 to 4, with the correction `tP`
-describes, which the source does not prove.
+diseases", arXiv:1911.01988 (2019), Theorem 23, Steps 1 to 4, with the corrections
+`IsolatedFromParent` and `tP` describe, which the source does not prove.
 https://doi.org/10.48550/arXiv.1911.01988 -/
 inductive GreedyReaches (G : SimpleGraph V) (F : ℕ → ℕ) (r : V) (par : V → V) :
     Set V → (V → ℕ∞) → Set V → Set V → Prop
@@ -193,18 +188,18 @@ inductive GreedyReaches (G : SimpleGraph V) (F : ℕ → ℕ) (r : V) (par : V �
       (hopen : ¬ Percolates G F A₀) (hnew : v ∉ C)
       (hfurthest : ∀ u, u ∉ C → G.dist r u ≤ G.dist r v)
       (hpreferIsolated : ∀ u, u ∉ C → G.dist r u = G.dist r v →
-        Isolated G F A₀ (d u) u → Isolated G F A₀ (d v) v)
-      (hseed : Isolated G F A₀ (d v) v ∨ v = r)
+        IsolatedFromParent G F par A₀ (d u) u → IsolatedFromParent G F par A₀ (d v) v)
+      (hseed : IsolatedFromParent G F par A₀ (d v) v ∨ v = r)
       (hrest : GreedyReaches G F r par (insert v A₀) d (insert v C) A) :
       GreedyReaches G F r par A₀ d C A
   | delay (A₀ : Set V) (d : V → ℕ∞) (C : Set V) (v : V) (A : Set V)
       (hopen : ¬ Percolates G F A₀) (hnew : v ∉ C)
       (hfurthest : ∀ u, u ∉ C → G.dist r u ≤ G.dist r v)
       (hpreferIsolated : ∀ u, u ∉ C → G.dist r u = G.dist r v →
-        Isolated G F A₀ (d u) u → Isolated G F A₀ (d v) v)
-      (hnotIsolated : ¬ Isolated G F A₀ (d v) v) (hnotRoot : v ≠ r)
+        IsolatedFromParent G F par A₀ (d u) u → IsolatedFromParent G F par A₀ (d v) v)
+      (hnotIsolated : ¬ IsolatedFromParent G F par A₀ (d v) v) (hnotRoot : v ≠ r)
       (hrest : GreedyReaches G F r par A₀
-        (lowerDeadline d (par v) (tP G F A₀ (d v) v - 1)) (insert v C) A) :
+        (lowerDeadline d (par v) (tP G F par A₀ (d v) v - 1)) (insert v C) A) :
       GreedyReaches G F r par A₀ d C A
 
 /-- **Smallest minimal percolating sets of `F(t)`-bootstrap percolation on trees**
@@ -230,10 +225,8 @@ are the background conditions of the algorithm.
 
 The source proves the equality of the final infected sets in the proof of Proposition 4, whose
 statement is the equality of the critical probabilities; the equality of the percolating sets
-is derived here. The algorithm is the source's Theorem 23 with the correction that `tP`
-describes, which the source does not prove: its Step 3 lowers the deadline of the parent of a
-vertex the current set already infects in time, and then the procedure can return a set that is
-not smallest.
+is derived here. The algorithm is the source's Theorem 23 with the corrections that
+`IsolatedFromParent` and `tP` describe, which the source does not prove.
 
 Not stated here: that the algorithm runs in time `O(tn)` for `n` vertices and percolation time
 `t`, which the source's last section argues and which needs a cost model; the source's
