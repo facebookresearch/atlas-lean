@@ -1,6 +1,6 @@
-# The index set of computable c.e. sets is Σ⁰₃
+# The index set of computable c.e. sets is in Σ⁰₃
 
-Fix the standard numbering $(\varphi_e)_{e\in\mathbb N}$ of codes of the partial computable functions, as on the linked definition pages, write $W_e=\mathrm{dom}(\varphi_e)$, and use many-one reductions $\le_m$ and $\Gamma$-m-completeness as on the page on the [emptiness index set](emptiness-index-set-is-pi01-complete.md).
+Fix a standard acceptable numbering $(\varphi_e)_{e\in\mathbb N}$ of the partial computable functions and write $W_e=\mathrm{dom}(\varphi_e)$.
 
 **Theorem.** The set $\mathrm{REC} = \{e \in \mathbb N : W_e \text{ is computable}\}$ is in [$\Sigma^0_3$](is-sigma.md). Indeed,
 
@@ -17,7 +17,9 @@ where the relation $W_e \cup W_{e'} = \mathbb N$ of $(e, e')$ is $\Pi^0_2$ and t
 
 ## Proof depends on
 
-- [A set is computable iff it and its complement are computably enumerable](computable-iff-c-e-and-co-c-e.md)
+- [A predicate is computable iff it and its negation are recursively enumerable](../../computability/decidable-and-recognizable-predicates/computable-iff-c-e-and-co-c-e.md)
+- [Monotonicity of the Π hierarchy](pi-mono.md)
+- [The hierarchy is closed under computable precomposition](comp-closure.md)
 
 ## Sources
 
