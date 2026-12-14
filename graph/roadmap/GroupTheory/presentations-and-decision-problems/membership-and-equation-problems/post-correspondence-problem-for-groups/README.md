@@ -9,7 +9,6 @@ Post's correspondence problem for a group asks, for two homomorphisms from a fre
 - [The binary Post correspondence problem for torsion-free hyperbolic groups is undecidable](binary-pcp-torsion-free-hyperbolic-undecidable.md)
 - [Instance](instance.md)
 - [Pair Count](pair-count.md)
-- [Gpcp](gpcp.md)
 - [Gpcp At Most](gpcp-at-most.md)
 - [Is Restricted](is-restricted.md)
 - [Restricted Instance](restricted-instance.md)
