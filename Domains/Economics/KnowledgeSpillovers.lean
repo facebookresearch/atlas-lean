@@ -525,8 +525,7 @@ The bound $\varepsilon < 1$ is not used; it is kept because the source's Definit
 $\varepsilon \in [0, 1)$.
 
 Source's version: Eeckhout and Jovanovic state this for fixed $\varepsilon$ and bounded $\alpha$,
-from (22). The proof is derived here, from the bound
-$z_m(\beta) \ge (1 + \alpha_{\max})^{-\beta/\varepsilon}$ for $\alpha_{\max} = \sup \alpha$.
+from (22). The proof is derived here.
 
 Source: J. Eeckhout and B. Jovanovic, "Knowledge spillovers and inequality", American Economic
 Review 92(5) (2002), 1290–1307 (the version read: the typeset journal article): Section IV.A,
