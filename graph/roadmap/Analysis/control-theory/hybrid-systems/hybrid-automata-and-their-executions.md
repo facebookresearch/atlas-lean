@@ -1,8 +1,8 @@
 # Hybrid automata and their executions
 
-A closed-invariant hybrid automaton has finite sets $L$ of locations and $E$ of named edges,
-and a nonnegative integer dimension $n$. Its state space is the full product
-$L \times \mathbb{R}^n$. Its data are:
+Fix a closed-invariant hybrid automaton $H$ with finite sets $L$ of locations and $E$ of named
+edges, and a nonnegative integer dimension $n$. Its states are all of $L \times \mathbb{R}^n$.
+The data of $H$ are:
 
 - an initial set $\mathrm{Init} \subseteq L \times \mathbb{R}^n$;
 - for each location $\ell$, an invariant $\mathrm{Inv}(\ell) \subseteq \mathbb{R}^n$ and,
@@ -15,6 +15,14 @@ $L \times \mathbb{R}^n$. Its data are:
 The sets need not be rectangular, and the invariant sets need not be topologically closed.
 Distinct edges may have the same source and target.
 
+There is a **finite execution from $p$ to $q$** exactly when a finite chain of blocks goes
+from $p$ to some state $z$, followed by an optional dwell from $z$ to $q$. A block is one
+optional dwell followed by one jump. The chain of blocks may be empty, in which case $z=p$.
+A dwell is either a time step of some nonnegative duration or is omitted, leaving the state
+unchanged. An omitted dwell does not require a legal zero-duration step. In particular, the
+empty execution from $p$ to itself is allowed for every state $p$. The predicate does not
+require $p$ to be in $\mathrm{Init}$.
+
 A time step keeps the location fixed. A step of duration zero stays at a state satisfying its
 location invariant. For $r>0$, a single arc $\gamma$ is continuous on $[0,r]$, satisfies the
 invariant at every time of $[0,r]$, including both endpoints, and has
@@ -24,17 +32,12 @@ at a shared state, adding their durations; no derivative is required at a join.
 
 A jump along $e$ takes $(s(e),x)$ to $(t(e),y)$ when $x \in \mathrm{Guard}(e)$,
 $y \in \mathrm{Reset}(e,x)$, and $y \in \mathrm{Inv}(t(e))$. There is no separate source-invariant
-condition on a jump. A finite execution consists of zero or more blocks, each an optional time
-step followed by a jump, and then an optional final time step. Omitting a dwell is not the same as
-requiring a legal zero-duration step. Reachable states are endpoints of these executions from
-$\mathrm{Init}$. In particular, the empty execution reaches any initial state, even one outside
-its location invariant.
+condition on a jump.
 
-The timed transition system uses the same states. Its labels distinguish durations from edge
-identifiers, and its transitions are exactly the corresponding time steps and jumps. The
-[execution–path equivalence](executes-iff-timed-path.md) gives the
-[reachability equivalence](reachable-iff-timed-path.md) for finite paths from the initial set.
-This does not impose a semantics for infinite or Zeno executions.
+For finite paths in the timed transition system and reachability from the initial set, see the
+[execution–path equivalence](executes-iff-timed-path.md) and the
+[reachability equivalence](reachable-iff-timed-path.md), respectively. This definition does not
+specify infinite or Zeno executions.
 
 ## Sources
 
