@@ -143,48 +143,47 @@ lemma codeMap_mono_u {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
     Monotone (fun u : Fin n → ℝ => codeMap μ σ u) :=
   fun u u' hle => codePrefix_mono_u hpos hmono σ u u' hle n
 
-lemma measurable_codeMap (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) :
-    Measurable (fun u : Fin n → ℝ => codeMap μ (σ : Fin n → E) u) := by
-  apply measurable_to_countable'
-  intro x
-  change MeasurableSet {u : Fin n → ℝ | codeMap μ (σ : Fin n → E) u = x}
-  have hrw : {u : Fin n → ℝ | codeMap μ (σ : Fin n → E) u = x}
-      = ⋂ t : Fin n, {u : Fin n → ℝ |
-          x ((σ : Fin n → E) t) = decide (u t ≥ thr μ (σ : Fin n → E) x t)} := by
-    ext u; simp only [Set.mem_ofPred_eq, Set.mem_iInter]; exact codeMap_eq_iff μ σ x u
-  rw [hrw]
-  apply MeasurableSet.iInter
-  intro t
-  by_cases hbit : x ((σ : Fin n → E) t)
-  · have hset : {u : Fin n → ℝ | x ((σ : Fin n → E) t) = decide (u t ≥ thr μ (σ : Fin n → E) x t)}
-        = {u : Fin n → ℝ | u t ≥ thr μ (σ : Fin n → E) x t} := by
-      ext u; simp only [Set.mem_ofPred_eq, hbit]
-      constructor
-      · intro h; have := h.symm; rw [decide_eq_true_eq] at this; exact this
-      · intro h; symm; rw [decide_eq_true_eq]; exact h
-    rw [hset]; exact measurableSet_le measurable_const (measurable_pi_apply t)
-  · have hbit' : x ((σ : Fin n → E) t) = false := by
-      cases h : x ((σ : Fin n → E) t) with
-        | false => rfl
-        | true => exact absurd h hbit
-    have hset : {u : Fin n → ℝ | x ((σ : Fin n → E) t) = decide (u t ≥ thr μ (σ : Fin n → E) x t)}
-        = {u : Fin n → ℝ | u t < thr μ (σ : Fin n → E) x t} := by
-      ext u; simp only [Set.mem_ofPred_eq, hbit']
-      constructor
-      · intro h; rw [eq_comm, decide_eq_false_iff_not, not_le] at h; exact h
-      · intro h; symm; rw [decide_eq_false_iff_not, not_le]; exact h
-    rw [hset]; exact measurableSet_lt (measurable_pi_apply t) measurable_const
-
-lemma measurable_g_codeMap (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
-    (g : ConfigSpace E → ℝ) :
-    Measurable (fun u : Fin n → ℝ => g (codeMap μ (σ : Fin n → E) u)) :=
-  (measurable_of_finite g).comp (measurable_codeMap μ σ)
-
 /-- The interval of labels at step `t` that code the value of the `t`-th coordinate of `x`, given
   the earlier coordinates. -/
 noncomputable def rawInterval (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n → E)
     (x : ConfigSpace E) (t : Fin n) : Set ℝ :=
   if x (σ t) then Set.Ici (thr μ σ x t) else Set.Iio (thr μ σ x t)
+
+lemma codeMap_fibre_eq_rawbox (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
+    (x : ConfigSpace E) :
+    {u : Fin n → ℝ | codeMap μ (σ : Fin n → E) u = x}
+      = Set.univ.pi (fun t => rawInterval μ (σ : Fin n → E) x t) := by
+  ext u
+  simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies]
+  rw [codeMap_eq_iff μ σ x u]
+  apply forall_congr'
+  intro t
+  unfold rawInterval
+  by_cases hbit : x ((σ : Fin n → E) t)
+  · simp only [hbit, ite_true, Set.mem_Ici]
+    constructor
+    · intro h; have := h.symm; rw [decide_eq_true_eq] at this; exact this
+    · intro h; symm; rw [decide_eq_true_eq]; exact h
+  · simp only [hbit, Bool.false_eq_true, ite_false, Set.mem_Iio]
+    constructor
+    · intro h; rw [eq_comm, decide_eq_false_iff_not, not_le] at h; exact h
+    · intro h; symm; rw [decide_eq_false_iff_not, not_le]; exact h
+
+lemma measurable_codeMap (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E) :
+    Measurable (fun u : Fin n → ℝ => codeMap μ (σ : Fin n → E) u) := by
+  apply measurable_to_countable'
+  intro x
+  change MeasurableSet {u : Fin n → ℝ | codeMap μ (σ : Fin n → E) u = x}
+  rw [codeMap_fibre_eq_rawbox μ σ x]
+  refine MeasurableSet.univ_pi fun t => ?_
+  unfold rawInterval
+  split_ifs
+  exacts [measurableSet_Ici, measurableSet_Iio]
+
+lemma measurable_g_codeMap (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
+    (g : ConfigSpace E → ℝ) :
+    Measurable (fun u : Fin n → ℝ => g (codeMap μ (σ : Fin n → E) u)) :=
+  (measurable_of_finite g).comp (measurable_codeMap μ σ)
 
 lemma vcube_rawInterval (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) {n : ℕ}
     (σ : Fin n → E) (x : ConfigSpace E) (t : Fin n) :
@@ -213,26 +212,6 @@ lemma vcube_rawInterval (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) 
       · rintro ⟨ha, ha0, _⟩; exact ⟨ha0, ha⟩
       · rintro ⟨ha0, ha⟩; exact ⟨ha, ha0, le_trans (le_of_lt ha) h1⟩
     rw [hint, Real.volume_Ico, sub_zero, ENNReal.toReal_ofReal h0, hthr_eq]
-
-lemma codeMap_fibre_eq_rawbox (μ : ConfigSpace E → ℝ) {n : ℕ} (σ : Fin n ≃ E)
-    (x : ConfigSpace E) :
-    {u : Fin n → ℝ | codeMap μ (σ : Fin n → E) u = x}
-      = Set.univ.pi (fun t => rawInterval μ (σ : Fin n → E) x t) := by
-  ext u
-  simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, true_implies]
-  rw [codeMap_eq_iff μ σ x u]
-  apply forall_congr'
-  intro t
-  unfold rawInterval
-  by_cases hbit : x ((σ : Fin n → E) t)
-  · simp only [hbit, ite_true, Set.mem_Ici]
-    constructor
-    · intro h; have := h.symm; rw [decide_eq_true_eq] at this; exact this
-    · intro h; symm; rw [decide_eq_true_eq]; exact h
-  · simp only [hbit, Bool.false_eq_true, ite_false, Set.mem_Iio]
-    constructor
-    · intro h; rw [eq_comm, decide_eq_false_iff_not, not_le] at h; exact h
-    · intro h; symm; rw [decide_eq_false_iff_not, not_le]; exact h
 
 lemma vcube_fibre (μ : ConfigSpace E → ℝ) (hpos : ∀ ω, 0 < μ ω) (hμ1 : ∑ ω, μ ω = 1)
     {n : ℕ} (σ : Fin n ≃ E) (x : ConfigSpace E) :

@@ -41,8 +41,9 @@ namespace MathlibExt.NumberTheory.ErdosProblem419Wanted
 `ErdosProblems/419.lean` (`theorem erdos_419`) and checked against
 erdosproblems.com/419. `σ` is Mathlib's divisor-sum notation;
 `MapClusterPt` is Mathlib's. The upstream answer wrapper is dropped.
-Status: resolved true (limit points are exactly `{1} ∪ {1 + 1/k}`,
-per erdosproblems.com/419; the formal proof is linked from the FC file). -/
+Status: the Erdős Problems record (page read 10 December 2026, in a stored copy of 28 November 2026)
+reports that $1$ and the numbers $1 + 1/k$ for $k \ge 1$ are the only limit points; see the
+docstring of `conjecture_holds`. -/
 
 /-- The factorial divisor-count ratio. -/
 noncomputable def factorialDivisorRatio (n : ℕ) : ℝ :=

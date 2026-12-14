@@ -76,8 +76,10 @@ two different representations, whose integrands need not be invariant under $Z$,
   groups", Invent. Math. 42 (1977), 1–62, <https://gdz.sub.uni-goettingen.de/id/PPN356556735_0042>:
   §1 (the irreducible representations entering the discrete part of $L^2(G)$ are "(by definition)
   those of the discrete series").
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states a different result as `GlobalTheory.Published.SchurOrthogonalitySquareIntegrable`: for
   an irreducible unitary representation of a locally compact group with a right-invariant Haar
   measure, if one matrix coefficient of nonzero vectors is square-integrable on the group, then all
