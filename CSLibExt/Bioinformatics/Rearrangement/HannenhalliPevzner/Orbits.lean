@@ -481,4 +481,102 @@ theorem PermOn.card_reps_two_add_fix (h : PermOn N σ) :
   rw [e1, e2, Nat.add_comm]
   exact Finset.card_filter_add_card_filter_not _
 
+/-- `ρ` is an involution of the numbers below `N`. -/
+structure InvolOn (N : ℕ) (ρ : ℕ → ℕ) : Prop where
+  /-- `ρ` maps the numbers below `N` to numbers below `N`. -/
+  lt : ∀ x, x < N → ρ x < N
+  /-- `ρ` is its own inverse. -/
+  inv : ∀ x, x < N → ρ (ρ x) = x
+
+/-- The conjugate of `σ` by `ρ`. -/
+def conj (σ ρ : ℕ → ℕ) : ℕ → ℕ := fun x => ρ (σ (ρ x))
+
+theorem PermOn.conj (h : PermOn N σ) {ρ : ℕ → ℕ} (hρ : InvolOn N ρ) : PermOn N (conj σ ρ) := by
+  refine ⟨fun x hx => hρ.lt _ (h.lt _ (hρ.lt _ hx)), fun x y hx hy e => ?_⟩
+  have e : ρ (σ (ρ x)) = ρ (σ (ρ y)) := e
+  have e1 := congrArg ρ e
+  rw [hρ.inv _ (h.lt _ (hρ.lt _ hx)), hρ.inv _ (h.lt _ (hρ.lt _ hy))] at e1
+  have e2 := h.inj _ _ (hρ.lt _ hx) (hρ.lt _ hy) e1
+  have e3 := congrArg ρ e2
+  rwa [hρ.inv _ hx, hρ.inv _ hy] at e3
+
+theorem iter_conj (h : PermOn N σ) {ρ : ℕ → ℕ} (hρ : InvolOn N ρ) (k : ℕ) {x : ℕ} (hx : x < N) :
+    (conj σ ρ)^[k] (ρ x) = ρ (σ^[k] x) := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', ih, Function.iterate_succ_apply']
+    simp only [conj]
+    rw [hρ.inv _ (h.iter_lt k hx)]
+
+theorem orb_conj (h : PermOn N σ) {ρ : ℕ → ℕ} (hρ : InvolOn N ρ) {x : ℕ} (hx : x < N) :
+    orb (conj σ ρ) N (ρ x) = (orb σ N x).image ρ := by
+  classical
+  ext y
+  simp only [mem_orb, Finset.mem_image]
+  constructor
+  · rintro ⟨hy, k, rfl⟩
+    refine ⟨σ^[k] x, ⟨h.iter_lt k hx, k, rfl⟩, ?_⟩
+    rw [iter_conj h hρ k hx]
+  · rintro ⟨z, ⟨hz, k, rfl⟩, rfl⟩
+    exact ⟨hρ.lt _ hz, k, iter_conj h hρ k hx⟩
+
+/-- Conjugation by an involution does not change the number of orbits. -/
+theorem nc_conj (h : PermOn N σ) {ρ : ℕ → ℕ} (hρ : InvolOn N ρ) :
+    nc (conj σ ρ) N = nc σ N := by
+  classical
+  unfold nc cls
+  symm
+  apply Finset.card_bij (fun O _ => O.image ρ)
+  · intro O hO
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hO
+    have hx' := Finset.mem_range.mp hx
+    refine Finset.mem_image.mpr ⟨ρ x, Finset.mem_range.mpr (hρ.lt _ hx'), ?_⟩
+    rw [orb_conj h hρ hx']
+  · intro O1 hO1 O2 hO2 e
+    obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hO1
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hO2
+    have hsub : ∀ (z : ℕ), ∀ w ∈ orb σ N z, ρ (ρ w) = w := fun z w hw =>
+      hρ.inv _ (mem_orb.mp hw).1
+    have e' := congrArg (Finset.image ρ) e
+    rw [Finset.image_image, Finset.image_image] at e'
+    have h1 : (orb σ N x).image (ρ ∘ ρ) = orb σ N x := by
+      conv_rhs => rw [← Finset.image_id (s := orb σ N x)]
+      apply Finset.image_congr
+      intro w hw
+      exact hsub x w hw
+    have h2 : (orb σ N y).image (ρ ∘ ρ) = orb σ N y := by
+      conv_rhs => rw [← Finset.image_id (s := orb σ N y)]
+      apply Finset.image_congr
+      intro w hw
+      exact hsub y w hw
+    rw [h1, h2] at e'
+    exact e'
+  · intro O' hO'
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hO'
+    have hy' := Finset.mem_range.mp hy
+    refine ⟨orb σ N (ρ y), Finset.mem_image.mpr ⟨ρ y, Finset.mem_range.mpr (hρ.lt _ hy'), rfl⟩, ?_⟩
+    have := orb_conj h hρ (hρ.lt _ hy')
+    rw [hρ.inv _ hy'] at this
+    exact this.symm
+
+/-- Two permutations that agree below `N` have the same orbits. -/
+theorem iter_congr (h : PermOn N σ) {σ' : ℕ → ℕ} (hs : ∀ x, x < N → σ x = σ' x) (k : ℕ) {x : ℕ}
+    (hx : x < N) : σ'^[k] x = σ^[k] x := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, hs _ (h.iter_lt k hx)]
+
+theorem nc_congr (h : PermOn N σ) {σ' : ℕ → ℕ} (hs : ∀ x, x < N → σ x = σ' x) :
+    nc σ' N = nc σ N := by
+  classical
+  unfold nc cls
+  congr 1
+  apply Finset.image_congr
+  intro x hx
+  have hx' := Finset.mem_coe.mp hx |> Finset.mem_range.mp
+  ext y
+  simp only [mem_orb, Reach, iter_congr h hs _ hx']
+
 end Cslib.Bioinformatics.Rearrangement.HannenhalliPevzner
