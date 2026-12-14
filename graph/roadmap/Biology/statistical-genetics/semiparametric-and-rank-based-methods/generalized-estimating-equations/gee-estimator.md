@@ -6,7 +6,7 @@ $$\mathbb E[Y_{it}]=\mu_{it}(\beta_\star),\qquad \operatorname{Var}(Y_{it})=\phi
 
 The joint distribution within each cluster is not specified by the moment conditions. Fix an outcome and write $y_i$ for its observed response vector. Each working correlation $R_i(\alpha)$ is an $n_i\times n_i$ real matrix with unit diagonal, indexed by $\alpha\in\mathbb R^q$. At a candidate $\beta\in\mathbb R^p$, the estimates $\hat\alpha(\beta)$ and $\hat\phi(\beta)$ are prescribed functions of the complete array of [Pearson residuals](pearson-residuals.md), with entries $(y_{it}-\mu_{it}(\beta))/\sqrt{v(\mu_{it}(\beta))}$.
 
-Call $\beta$ *admissible* when every mean map $\mu_i$ is differentiable at $\beta$, every variance factor $v(\mu_{it}(\beta))$ and the estimate $\hat\phi(\beta)$ are positive, and every $R_i(\hat\alpha(\beta))$ is positive definite. For such $\beta$, write $D_i(\beta)$ for the Jacobian of $\mu_i$, $A_i(\beta)=\operatorname{diag}_t(v(\mu_{it}(\beta)))$, and
+Call $\beta$ *admissible* when every mean map $\mu_i$ is differentiable at $\beta$, every variance factor $v(\mu_{it}(\beta))$ and the estimate $\hat\phi(\beta)$ are positive, and every $R_i(\hat\alpha(\beta))$ is positive definite. For such $\beta$, write $D_i(\beta)$ for the [Jacobian](../../../../Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/mean-jacobian.md) of $\mu_i$, $A_i(\beta)=\operatorname{diag}_t(v(\mu_{it}(\beta)))$, and
 
 $$V_i(\beta)=\hat\phi(\beta)\,A_i(\beta)^{1/2}R_i(\hat\alpha(\beta))A_i(\beta)^{1/2}.$$
 
