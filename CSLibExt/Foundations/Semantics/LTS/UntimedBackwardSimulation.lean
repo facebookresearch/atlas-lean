@@ -196,8 +196,8 @@ variable {A : UntimedAutomaton State Action} {B : UntimedAutomaton State' Action
 
 -- Infinite-trace inclusion under an image-finite backward simulation. The cutting of the execution
 -- of `A` and the concatenation of the moves of `B` are adapted (largely verbatim) from the private
--- `omegaTrace_mem` of #52900 (forward simulations, under review); the choice of the path of `B` by
--- Kőnig's lemma and Lemma 3.15 are new here.
+-- `omegaTrace_mem` of the forward-simulation module (`UntimedForwardSimulation.lean`); the choice
+-- of the path of `B` by Kőnig's lemma and Lemma 3.15 are new here.
 private theorem omegaTrace_mem (htotal : ∀ s, ∃ u, b s u)
     (hstart : ∀ s ∈ A.start, ∀ u, b s u → u ∈ B.start)
     (hstep : ∀ s' a s, A.Tr s' a s → ∀ u, b s u → ∃ u', b s' u' ∧ B.Move u' a.toList u)
@@ -265,8 +265,9 @@ private theorem omegaTrace_mem (htotal : ∀ s, ∃ u, b s u)
     have : (L k)[m k]? = some (some (β k)) := by rw [hmn k]; simp
     rw [List.getElem?_eq_getElem h] at this
     exact Option.some_inj.1 this
-  -- Adapted (largely verbatim) from the private `eq_of_getElem_ne_none` of #52900, which is under
-  -- review: in a fragment of `B` the only external action is at position `m k`.
+  -- Adapted (largely verbatim) from the private `eq_of_getElem_ne_none` of the forward-simulation
+  -- module (`UntimedForwardSimulation.lean`): in a fragment of `B` the only external action is at
+  -- position `m k`.
   have hother {k r : ℕ} (hr : r < (L k).length) (hne : (L k)[r] ≠ none) : r = m k := by
     by_contra hrm
     apply hne
