@@ -796,8 +796,29 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
 #: The keys a line of a place plan may have; the first three are required.
 PLACE_KEYS = ("topic", "to", "title", "folder", "reason", "held_ok")
 #: What a plan's title may not hold: the characters Markdown or HTML would read in the heading and the list item it
-#: becomes (written there as given, with_title), those graph_batch.parse_place refuses in a `Place:` title included.
-TITLE_UNSAFE = frozenset("<>[]{}|`\\@#*_")
+#: becomes (written there as given, with_title), those graph_batch.parse_place refuses in a `Place:` title included, and
+#: `~`, which `~~` makes a strikethrough.
+TITLE_UNSAFE = frozenset("<>[]{}|`\\@#*_~")
+#: An HTML character reference, which the site shows as the character it names.
+TITLE_ENTITY = re.compile(r"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
+#: A math span that opens or closes on a space, which the site shows as typed (graph_batch.SPACED_MATH).
+SPACED_MATH = re.compile(r"\$(?:\s[^$]*|[^\s$][^$]*\s)\$(?!\d)")
+
+
+def title_math_problem(title: str) -> str | None:
+    """What keeps the math of a plan's title from showing as the site shows math, or None: a `$` that pairs with no
+    other, which fails the site's build, `$$`, and a math span that opens or closes on a space. As graph_batch's
+    math_findings finds them on a `Place:` title, for a title that can hold no code span, escape or HTML (TITLE_UNSAFE),
+    so that every `$` in it is a delimiter."""
+    if "$" not in title:
+        return None
+    if "$$" in title:
+        return "it holds `$$`"
+    if title.count("$") % 2:
+        return "it holds a math delimiter `$` that pairs with no other"
+    if SPACED_MATH.search(title):
+        return "it holds a math span that opens or closes on a space, which the site shows as typed"
+    return None
 
 
 def plan_lines(path: str) -> list[tuple[int, dict]]:
@@ -831,6 +852,11 @@ def plan_lines(path: str) -> list[tuple[int, dict]]:
         if not entry["title"].isprintable() or TITLE_UNSAFE & set(entry["title"]) or "://" in entry["title"]:
             raise Refused(f"--plan {path}:{number}: the title must be printable, free of addresses and of the "
                           f"characters Markdown or HTML would read in its heading, {''.join(sorted(TITLE_UNSAFE))}")
+        if TITLE_ENTITY.search(entry["title"]):
+            raise Refused(f"--plan {path}:{number}: the title holds an HTML character reference, which the site would "
+                          "show as the character it names; write the character itself")
+        if problem := title_math_problem(entry["title"]):
+            raise Refused(f"--plan {path}:{number}: the title's math would not show as written: {problem}")
         found.append((number, entry))
     if not found:
         raise Refused(f"--plan {path}: no line to place")
