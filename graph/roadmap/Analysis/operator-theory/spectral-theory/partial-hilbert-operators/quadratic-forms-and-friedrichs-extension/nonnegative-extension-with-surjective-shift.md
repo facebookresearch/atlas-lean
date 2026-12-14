@@ -10,6 +10,7 @@ Then $B$ extends $T$, its diagonal $\langle u,Bu\rangle$ is nonnegative througho
 
 ## Depends on
 
+- [Sum of two partial semilinear maps](../unitary-evolution-and-product-formulas/operator-sum-on-the-common-domain.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
@@ -20,14 +21,11 @@ Then $B$ extends $T$, its diagonal $\langle u,Bu\rangle$ is nonnegative througho
 
 ## Proof depends on
 
+- [A densely defined operator is symmetric exactly when its quadratic form is real](../../../symmetric-and-closed-unbounded-operators/symmetric-iff-real-quadratic-form.md)
 - [Riesz representation theorem for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 - [Vectors with the same inner product against every vector are equal](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/inner-product-nondegenerate.md)
-
-## Expansion
-
-Attach the operator-sum definition for the unit shift in Teschl, §2.3, Lemma 2.11, p. 78.
 
 ## Sources
 

@@ -36,6 +36,7 @@ public import Mathlib.Order.Bounds.Basic
 public import Mathlib.Order.Filter.AtTopBot.Basic
 public import Mathlib.Topology.Connected.Basic
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.NonconvexPolynomialSublevelComponent
 
 @[expose] public section
 
@@ -56,21 +57,8 @@ negation is the unregistered companion `disprovedConjecture`. The four
 recorded examples are the targets `pommerenke`, `goodman`,
 `goodmanSimpleRoots`, and `referee`. -/
 
-/-- The sublevel set `{ z: |f(z)| ≤ c }` of a polynomial `f ∈ ℂ[x]`. -/
-def sublevelSet (f : ℂ[X]) (c : ℝ) : Set ℂ := {z : ℂ | ‖f.eval z‖ ≤ c}
-
 /-- The strict sublevel set `{ z: |f(z)| < c }` of a polynomial `f ∈ ℂ[x]`. -/
 def strictSublevelSet (f : ℂ[X]) (c : ℝ) : Set ℂ := {z : ℂ | ‖f.eval z‖ < c}
-
-/-- The connected components of a set `s ⊆ ℂ`, viewed as subsets of `ℂ`. -/
-def componentsIn (s : Set ℂ) : Set (Set ℂ) :=
-  {t : Set ℂ | ∃ z ∈ s, t = connectedComponentIn s z}
-
-/-- The historical claim that maximal-component sublevel sets are convex. -/
-def conjecture : Prop :=
-  ∀ (f : ℂ[X]) (m : ℕ) (c : ℝ), f.Monic → (f.rootSet ℂ).ncard = m →
-    0 < c → (componentsIn (sublevelSet f c)).ncard = m →
-      ∀ t ∈ componentsIn (sublevelSet f c), Convex ℝ t
 
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
@@ -119,17 +107,6 @@ def referee : Prop :=
       (5 * (6 : ℝ) ^ (-(6 : ℝ) / 5)))).ncard = 6 ∧
     ∃ t ∈ componentsIn (strictSublevelSet (X * (X ^ 5 - 1))
       (5 * (6 : ℝ) ^ (-(6 : ℝ) / 5))), ¬ Convex ℝ t
-
-/--
-**Negative form of Erdős problem #1047.** This is the statement that for some natural number `m`
-some monic polynomial `f` with `m` distinct roots and some `c > 0` give a closed sublevel set
-`{z : ‖f z‖ ≤ c}` with exactly `m` connected components, at least one of them not convex. Erdős
-Problems, Problem #1047, records the problem as disproved. Source: Pommerenke [Po61], per
-erdosproblems.com/1047, https://www.erdosproblems.com/1047; Goodman [Go66], per
-erdosproblems.com/1047, https://www.erdosproblems.com/1047. Moved from
-`OpenConjectures/Analysis/ErdosProblem1047`.
--/
-public theorem_wanted conjecture_refuted : ¬ conjecture
 
 /--
 **Pommerenke's non-convex family.** This is the statement that for all sufficiently large `k` there

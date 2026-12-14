@@ -18,11 +18,12 @@ $$
 
 ## Proof depends on
 
+- [A densely defined operator is symmetric exactly when its quadratic form is real](../../../symmetric-and-closed-unbounded-operators/symmetric-iff-real-quadratic-form.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
 ## Expansion
 
-Attach the real-diagonal criterion for symmetry (§2.2, Lemma 2.1, p. 67), preservation of Cauchy sequences on passing to a weaker norm (§0.3, Lemma 0.24, p. 24), and boundedness of a Cauchy sequence (§0.1, p. 11), used on p. 77.
+Attach preservation of Cauchy sequences on passing to a weaker norm (§0.3, Lemma 0.24, p. 24), and boundedness of a Cauchy sequence (§0.1, p. 11), used on p. 77.
 
 ## Related topics
 

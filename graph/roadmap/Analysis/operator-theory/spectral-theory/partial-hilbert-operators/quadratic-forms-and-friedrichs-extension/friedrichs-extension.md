@@ -10,6 +10,8 @@ identified with its image in $H$. The restriction $A_F$ of $A^*$ to $D(A^*)\cap 
 
 ## Depends on
 
+- [Lower bound for a symmetric Hilbert-space operator](../unitary-evolution-and-product-formulas/lower-bound-of-a-symmetric-operator.md)
+- [Symmetric operator](../../../symmetric-and-closed-unbounded-operators/symmetric-operator.md)
 - [Hilbert space](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Densely defined Hilbert operators and their adjoints](../../densely-defined-hilbert-operators-and-adjoints.md)
@@ -20,12 +22,14 @@ identified with its image in $H$. The restriction $A_F$ of $A^*$ to $D(A^*)\cap 
 
 ## Proof depends on
 
+- [Self-adjoint operators have no proper symmetric extensions](../../../symmetric-and-closed-unbounded-operators/self-adjoint-operators-are-maximal.md)
+- [A densely defined operator is symmetric exactly when its quadratic form is real](../../../symmetric-and-closed-unbounded-operators/symmetric-iff-real-quadratic-form.md)
 - [A nonnegative extension with surjective unit shift](nonnegative-extension-with-surjective-shift.md)
 - [Continuous maps into a Hausdorff space that agree on a dense set are equal](../../../../../Topology/general-topology/hausdorff-separation/continuous-maps-agree-on-dense.md)
 
 ## Expansion
 
-Attach the real-diagonal symmetry criterion, the surjective-shift criterion for self-adjointness, and maximality among symmetric extensions (Teschl, §2.2, Lemmas 2.1 and 2.3 and Corollary 2.2, pp. 67, 71 and 69, respectively).
+Attach the surjective-shift criterion for self-adjointness (Teschl, §2.2, Lemma 2.3, p. 71).
 
 ## Related topics
 

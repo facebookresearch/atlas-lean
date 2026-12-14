@@ -17,7 +17,7 @@ which is positive ($M(f) \ge 0$ whenever $f \ge 0$), normalized ($M(1) = 1$), an
 - [Topological group](../../../Topology/topological-groups/topological-group.md)
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md)
-- [Left-invariant mean on a group](../../geometric-group-theory/amenable-groups/left-invariant-mean.md)
+- [Left-invariant mean on a group](../../../Geometry/geometric-group-theory/amenable-groups/left-invariant-mean.md)
 
 ## Proof depends on
 
