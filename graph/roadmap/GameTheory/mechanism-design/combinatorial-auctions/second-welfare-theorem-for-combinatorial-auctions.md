@@ -1,6 +1,6 @@
 # Second welfare theorem for combinatorial auctions
 
-For arbitrary real valuations, if the indicator of an allocation $S$ is an optimal solution of the [LP relaxation](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md), then there are item prices $p$ such that $(S, p)$ is a Walrasian equilibrium.
+For arbitrary real valuations, if the [indicator of an allocation](allocation-indicator.md) $S$ is an optimal solution of the [LP relaxation](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md), then there are item prices $p$ such that $(S, p)$ is a Walrasian equilibrium.
 
 ## Related topics
 
