@@ -14,7 +14,8 @@ public import Mathlib.Data.Finset.Sort
 
 /-! # The face-order complex of a semisimplicial set -/
 
-@[expose] public noncomputable section
+@[expose]
+public noncomputable section
 
 open CategoryTheory Opposite Function
 open scoped Simplicial

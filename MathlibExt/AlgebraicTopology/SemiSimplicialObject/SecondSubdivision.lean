@@ -12,7 +12,8 @@ public import MathlibExt.AlgebraicTopology.SemiSimplicialObject.FlagFaceOrderCom
 
 /-! # Two subdivisions of a delta complex -/
 
-@[expose] public noncomputable section
+@[expose]
+public noncomputable section
 
 open CategoryTheory Opposite Function
 open scoped Simplicial
@@ -75,13 +76,13 @@ def flagEquiv (h : DistinctVertices X) (k : ℕ) : Flag X k ≃ OrderedFace X k 
 
 /-- **Subdividing a delta complex with distinct simplex vertices gives its face-order complex.**
 
-Suppose each simplex has distinct vertices. Each flag of proper incidences is then
-uniquely specified by the underlying chain of faces. This identification commutes with
-every ordered face restriction, so it is an isomorphism of semisimplicial sets.
+For a delta complex with distinct vertices in each simplex, assigning to each incidence
+flag its underlying chain of faces gives an isomorphism of semisimplicial sets.
 
 Source: Posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 23, printed p. 133. -/
+§2.1, Exercise 23, printed p. 133, for the subdivision result. The identification with the
+ordered face diagram is derived here. -/
 def subdivisionIso (h : DistinctVertices X) : subdivision X ≅ faceDiagram X :=
   NatIso.ofComponents (fun a ↦ (flagEquiv h a.unop.len).toIso) (by
     intro a b f; apply ConcreteCategory.hom_ext; intro x; apply OrderedFace.ext; intro i; rfl)
@@ -98,7 +99,8 @@ The vertices of that abstract complex are the simplices of the first subdivision
 
 Source: Posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
-§2.1, Exercise 23, printed p. 133. -/
+§2.1, Exercise 23, printed p. 133, for the two-step conclusion. The bijection with marked
+face supports of each cardinality is derived here. -/
 def secondFaces (X : SemiSimplicialObject (Type u)) (k : ℕ) :
     (subdivision (subdivision X)) _⦋k⦌ₛ ≃
       {s : Finset (subdivision X).Elementsᵒᵖ // s ∈ orderComplex (subdivision X) ∧

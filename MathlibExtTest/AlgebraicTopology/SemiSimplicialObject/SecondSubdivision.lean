@@ -29,6 +29,10 @@ example (p : Flag X k) : StrictMono fun i ↦ dim (p.chain.obj i) := p.increasin
 example : DistinctVertices (subdivision X) := subdivision_vertices X
 example : (subdivision X) _⦋0⦌ₛ ≃ X.Elementsᵒᵖ := barycenterEquiv X
 
+example (p : Flag X 0) : barycenterEquiv X p = CategoryTheory.nerveEquiv p.chain := rfl
+example (a : X.Elementsᵒᵖ) : ((barycenterEquiv X).symm a).chain =
+    CategoryTheory.nerveEquiv.symm a := rfl
+
 example (p : Flag X k) (i : Fin (k + 1)) :
     barycenterEquiv X (vertex (X := subdivision X) (a := ⦋k⦌ₛ) p i) = p.chain.obj i :=
   selected_barycenter p i

@@ -13,7 +13,8 @@ public import Mathlib.CategoryTheory.ComposableArrows.Basic
 
 /-! # The first subdivision of a one-edge loop -/
 
-@[expose] public noncomputable section
+@[expose]
+public noncomputable section
 
 open CategoryTheory Opposite
 open scoped Simplicial
@@ -66,7 +67,7 @@ lemma halfEdge_vertices (j : Fin 2) :
 
 Start with one vertex and one edge whose two endpoints are that vertex. In the first
 subdivision, the two ways of including the vertex into the edge give distinct edges with
-the same ordered pair of endpoints. Thus one subdivision need not be an abstract complex.
+the same ordered pair of endpoints.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,

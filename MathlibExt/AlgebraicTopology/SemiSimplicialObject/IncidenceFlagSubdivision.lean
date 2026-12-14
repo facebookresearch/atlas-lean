@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.AlgebraicTopology.SemiSimplicialObject.AlternatingFaceMapComplex
+public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 public import Mathlib.CategoryTheory.Elements
 public import Mathlib.CategoryTheory.Category.Preorder
 public import Mathlib.Order.Preorder.Finite
@@ -16,7 +17,8 @@ public import Mathlib.Tactic
 
 /-! # Barycentric subdivision by flags of face incidences -/
 
-@[expose] public noncomputable section
+@[expose]
+public noncomputable section
 
 open CategoryTheory Opposite Function
 open scoped Simplicial
@@ -31,9 +33,8 @@ variable {X : SemiSimplicialObject (Type u)}
 -- embeddings from face to simplex, even when two embeddings have the same two endpoints.
 def dim (a : X.Elementsᵒᵖ) : ℕ := a.unop.obj.unop.len
 
-lemma dim_le {a b : X.Elementsᵒᵖ} (f : a ⟶ b) : dim a ≤ dim b := by
-  have h := Fintype.card_le_of_injective _ (SemiSimplexCategory.homEquiv f.unop.hom.unop).injective
-  simpa [dim] using h
+lemma dim_le {a b : X.Elementsᵒᵖ} (f : a ⟶ b) : dim a ≤ dim b :=
+  SimplexCategory.len_le_of_mono (SemiSimplexCategory.toSimplexCategory.map f.unop.hom.unop)
 
 lemma eq_of_dim {a b : X.Elementsᵒᵖ} (f : a ⟶ b) (h : dim a = dim b) : a = b := by
   apply Opposite.unop_injective
@@ -102,9 +103,9 @@ def DistinctVertices (X : SemiSimplicialObject (Type u)) : Prop :=
 
 /-- **Every simplex in the first barycentric subdivision has distinct vertices.**
 
-A simplex is a flag of proper face incidences, not merely a list of face labels. Its vertices
-are the barycenters of the successive original simplices. Their dimensions increase strictly,
-so selecting different positions gives different vertices even when original vertices coincide.
+The vertices of a subdivided simplex are the barycenters of the successive simplices in its
+incidence flag. Different positions give different vertices, even if the original simplex
+has repeated vertices.
 
 Source: Posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
@@ -139,18 +140,11 @@ lemma incidence_unique (h : DistinctVertices X) {a b : X.Elementsᵒᵖ} (f g : 
 -- The zero-flags are precisely barycenters of the old simplices, in every dimension.
 def barycenterEquiv (X : SemiSimplicialObject (Type u)) :
     (subdivision X) _⦋0⦌ₛ ≃ X.Elementsᵒᵖ where
-  toFun p := p.chain.obj 0
-  invFun a := ⟨(Functor.const (Fin 1)).obj a,
+  toFun p := CategoryTheory.nerveEquiv p.chain
+  invFun a := ⟨CategoryTheory.nerveEquiv.symm a,
     fun i j h ↦ (h.ne (Subsingleton.elim (α := Fin 1) i j)).elim⟩
-  left_inv p := by
-    apply Flag.ext
-    refine CategoryTheory.Functor.ext (F := (Functor.const (Fin 1)).obj (p.chain.obj 0))
-      (G := p.chain) (fun i ↦ congrArg p.chain.obj (Subsingleton.elim (α := Fin 1) 0 i)) ?_
-    intro i j f
-    obtain rfl : i = j := Subsingleton.elim (α := Fin 1) _ _
-    have ef : f = 𝟙 _ := Subsingleton.elim _ _
-    simp [ef]
-  right_inv _ := rfl
+  left_inv p := Flag.ext (CategoryTheory.nerveEquiv.symm_apply_apply p.chain)
+  right_inv a := CategoryTheory.nerveEquiv.apply_symm_apply a
 
 lemma selected_barycenter {k : ℕ} (p : Flag X k) (i : Fin (k + 1)) :
     barycenterEquiv X (vertex (X := subdivision X) (a := ⦋k⦌ₛ) p i) = p.chain.obj i := rfl
