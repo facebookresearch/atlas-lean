@@ -47,14 +47,19 @@ independence exactly when it is a Luce rule, and its values are unique up to a p
 
 * A random choice rule is a real function `ρ B A` of two finite sets; only its values at nonempty
   menus `A` are constrained.
-* Write $q(A, X) = \rho(A, A \cup X)$ for disjoint $A$ and $X$. From independence and richness,
-  the proof shows that $q(A, X) = q(A', X)$ for all sets $X$ once it holds for one, that sets $A$
-  and $A'$ related in this way can replace each other inside a union, and that the members of a
-  family of pairwise disjoint such sets are chosen equally often from their union. The odds
-  $V(A)$ of $A$ against a fixed reference set then satisfy $q(A, B) = V(A) / (V(A) + V(B))$:
-  first for rational values, through such families, then in general by monotonicity and the
-  density of the rationals. The additivity of $\rho$ makes $V$ additive, and the values of the
-  options are $v(s) = V(\{s\})$.
+* Menus here are finite, so richness can hold only if $S$ is uncountable: for fixed $A$ and $C$
+  it asks for uncountably many values $\rho(A, A \cup B)$, while a countable $S$ has only
+  countably many finite subsets $B$.
+* Write $q(A, X) = \rho(A, A \cup X)$ for disjoint $A$ and $X$, and call $A$ and $A'$
+  indifferent when $q(A, X) = q(A', X)$ for every nonempty $X$ disjoint from both; by
+  independence, one such $X$ suffices. The first steps follow Lemmas A.1–A.4 of the source's
+  Appendix A.2, up to the fact that disjoint $A$ and $B$ with $q(A, B) = 1/2$ are indifferent.
+  The rest takes a different route: indifferent sets can replace each other inside a union, and
+  the members of a family of pairwise disjoint indifferent sets are chosen equally often from
+  their union. The odds $V(A)$ of $A$ against a fixed reference set then satisfy
+  $q(A, B) = V(A) / (V(A) + V(B))$: first for rational values, through such families, then in
+  general by monotonicity and the density of the rationals. The additivity of $\rho$ makes $V$
+  additive, and the values of the options are $v(s) = V(\{s\})$.
 
 ## References
 
@@ -889,7 +894,7 @@ rule $\rho$, then a function $\hat v : S \to (0, \infty)$ represents $\rho$ if a
 $\hat v = \alpha v$ for some $\alpha > 0$.
 
 Source: [F. Gul, P. Natenzon and W. Pesendorfer, *Random choice as behavioral optimization*
-(§2, Theorem 1 and the sentence after it)][gul2014random], for the finite subsets of $S$. -/
+(§2, Theorem 1 and the remark after it)][gul2014random], for the finite subsets of $S$. -/
 theorem satisfiesIndependence_iff_isLuceRule :
     (∀ ρ : Finset S → Finset S → ℝ, IsRandomChoiceRule ρ → IsRich ρ →
       (SatisfiesIndependence ρ ↔ IsLuceRule ρ)) ∧
