@@ -1,4 +1,4 @@
-# Conjugates of one generator freely generate a free subgroup
+# Conjugates of one generator by powers of the other freely generate a free subgroup
 
 Sending the $i$-th generator to a word of two letters that records $i$ gives an injective homomorphism of free groups.
 
@@ -12,7 +12,7 @@ so that $\alpha(\overline{z_i}) = c^i \overline{d} \, \overline{c}^{\,i}$, is in
 
 ## Remarks
 
-The source's claims beyond the statement above. The source states the lemma for the map on letters: "Define the mapping $\alpha : \Gamma \to \mathrm{FG}(\Gamma_2)$ by $\alpha(z_i) = c^i d c^{-i}$, and $\alpha(\overline{z_i}) = c^i \overline{d} c^{-i}$, where $1 \le i \le \ell$. Then $\alpha$ is a monomorphism, that is, an injective morphism. Note that $\alpha$ can be extended to domain $\mathrm{FG}(\Gamma)$ in the usual way." (Lemma 2, page 132:4.) Injectivity of a map defined on letters alone carries no content here; the statement above is the induced homomorphism's injectivity, which is what the source's own citation of Birget and Margolis supplies and what its later use requires.
+The source's claims beyond the statement above. "Define the mapping $\alpha : \Gamma \to \mathrm{FG}(\Gamma_2)$ by $\alpha(z_i) = c^i d c^{-i}$, and $\alpha(\overline{z_i}) = c^i \overline{d} c^{-i}$, where $1 \le i \le \ell$. Then $\alpha$ is a monomorphism, that is, an injective morphism. Note that $\alpha$ can be extended to domain $\mathrm{FG}(\Gamma)$ in the usual way." (Lemma 2, page 132:4.) The source states the lemma for the map on letters; the page states it for the induced homomorphism, as the source uses it.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ The source's claims beyond the statement above. The source states the lemma for 
 
 ## Proof depends on
 
-- That $\{a^n b a^{-n} : n \ge 0\}$ is a Nielsen basis, which Birget and Margolis record in the proof of their Proposition 1.2 and which gives the injectivity above.
+- [Reduced-word normal form of an element of a free group](../../../../GroupTheory/free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 
 ## Sources
 
