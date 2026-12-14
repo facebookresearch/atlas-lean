@@ -15,12 +15,12 @@ Let $f:U\to\mathbb C$ be a nonconstant holomorphic function on an open connected
 
 - [Identity theorem for a sequence of zeros](identity-theorem-for-a-sequence-of-zeros.md)
 - [Identity theorem for agreement on a sequence](identity-theorem-for-agreement-on-a-sequence.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Holomorphy and derivative of the principal logarithm on the slit plane](../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 
 ## Expansion
 
-Attach the positive-real-part result for a holomorphic function vanishing at the centre of a disc (Lebl, proof of Theorem 7.1.11, p. 170) and the continuity and scalar normalization (Lebl, Proposition 2.1.3, p. 27, and Proposition 2.2.4(ii), p. 31).
+Attach the real-part maximum argument for a nonconstant holomorphic function on a disc (Lebl, proof of Theorem 7.1.11, p. 170), continuity of holomorphic functions (Proposition 2.1.3, p. 27), and the product rule (Proposition 2.2.4(ii), p. 31).
 
 ## Sources
 
