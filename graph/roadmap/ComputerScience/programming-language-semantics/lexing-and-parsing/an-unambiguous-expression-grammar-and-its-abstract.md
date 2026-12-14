@@ -28,7 +28,7 @@ Abstract syntax trees are numerals, sums $a \oplus b$ and products $a \otimes b$
 
 ## Background
 
-- [Ambiguous grammars](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/ambiguity-of-context-free-grammars/is-ambiguous.md)
+- [Ambiguous grammars](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/ambiguity-of-context-free-grammars/is-ambiguous.md)
 
 ## Sources
 
