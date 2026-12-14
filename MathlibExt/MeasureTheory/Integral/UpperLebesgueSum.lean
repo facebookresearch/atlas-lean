@@ -35,7 +35,7 @@ For a measure $\mu$ on $X$, a function $f:X\to[0,\infty]$ and a finite family $P
 of $X$, the upper sum is $\sum_{A\in P}\mu(A)\sup_{x\in A} f(x)$. Here $\mu$ evaluates
 arbitrary sets by outer measure, the supremum on an empty cell is zero, and $0\cdot\infty=0$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def upperLebesgueSum (μ : Measure X) (f : X → ℝ≥0∞) (P : Finset (Set X)) : ℝ≥0∞ :=
   ∑ s ∈ P, (⨆ x ∈ s, f x) * μ s
 
@@ -44,7 +44,7 @@ Given a measure $\mu$ on $X$ and any $f:X\to[0,\infty]$, take the infimum of
 $\sum_{A\in P}\mu(A)\sup_{x\in A} f(x)$ over finite collections $P$ of pairwise disjoint
 measurable sets whose union is $X$. Empty cells may be used and contribute zero.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 noncomputable def upperPartitionIntegral (μ : Measure X) (f : X → ℝ≥0∞) : ℝ≥0∞ :=
   ⨅ (P : Finset (Set X)) (_ : ∀ s ∈ P, MeasurableSet s)
       (_ : (P : Set (Set X)).PairwiseDisjoint id) (_ : ⋃ s ∈ P, s = univ), upperLebesgueSum μ f P
@@ -54,7 +54,7 @@ Let $\mu$ be a measure on $X$, let $f:X\to[0,\infty]$, and let $P$ be a finite c
 measurable sets covering $X$. The lower Lebesgue integral of $f$ is at most its upper sum on
 $P$. Neither disjointness of the cells nor measurability of the function is required.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_le_upperLebesgueSum (μ : Measure X) (f : X → ℝ≥0∞) {P : Finset (Set X)}
     (hm : ∀ s ∈ P, MeasurableSet s) (hc : ⋃ s ∈ P, s = univ) :
     ∫⁻ x, f x ∂μ ≤ upperLebesgueSum μ f P := by
@@ -110,7 +110,7 @@ Let $(X,\mathcal S,\mu)$ be a finite measure space and let $f:X\to[0,\infty]$ be
 If $f(x)\le C$ for all $x$ for some finite $C$, then $\int f\,d\mu$ equals the infimum of
 $\sum_{A\in P}\mu(A)\sup_{x\in A}f(x)$ over finite measurable partitions $P$ of $X$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_eq_upperPartitionIntegral (μ : Measure X) [IsFiniteMeasure μ] {f : X → ℝ≥0∞}
     (hf : Measurable f) (C : ℝ≥0) (hb : ∀ x, f x ≤ C) :
     (∫⁻ x, f x ∂μ) = upperPartitionIntegral μ f := by
@@ -172,7 +172,7 @@ There is a finite measure $\mu$ on the natural numbers with their power-set σ-a
 an unbounded nonnegative measurable function $f$ with finite values such that $\int f\,d\mu=2$,
 but the infimum of its upper sums over all finite measurable partitions is infinite.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_finite_measure_upperPartitionIntegral_top :
     ∃ (μ : Measure ℕ) (f : ℕ → ℝ≥0∞), IsFiniteMeasure μ ∧ Measurable f ∧
       (∀ n, f n ≠ ∞) ∧ (⨆ n, f n) = ∞ ∧ (∫⁻ n, f n ∂μ) = 2 ∧ upperPartitionIntegral μ f = ∞ := by
@@ -209,7 +209,7 @@ Let $\mu$ be counting measure on the natural numbers. It has infinite total mass
 a measurable $f$ with $0<f(n)\le 1$ for all $n$ and $\int f\,d\mu=2$ such that the infimum
 of its upper sums over finite measurable partitions is infinite.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem exists_bounded_upperPartitionIntegral_count_top :
     Measure.count (univ : Set ℕ) = ∞ ∧ ∃ f : ℕ → ℝ≥0∞, Measurable f ∧
       (∀ n, 0 < f n ∧ f n ≤ 1) ∧ (∫⁻ n, f n ∂Measure.count) = 2 ∧
