@@ -51,5 +51,7 @@ Give a separate result for $\sigma(i\Phi(x))=-\sigma(x)$ under the stated isomet
 
 ## Sources
 
-- G. Gallavotti and E. G. D. Cohen, "Dynamical ensembles in stationary states", *Journal of Statistical Physics* 80 (1995), 931–970, [doi:10.1007/BF02179860](https://doi.org/10.1007/BF02179860); arXiv copy [chao-dyn/9501015v1](https://arxiv.org/abs/chao-dyn/9501015v1), Section 2, the Anosov-system paragraph and properties (A) and (B), for dissipation, entropy-production terminology, and reversibility.
-- D. Ruelle, "Smooth dynamics and new theoretical ideas in nonequilibrium statistical mechanics", *Journal of Statistical Physics* 95 (1999), 393–468, [doi:10.1023/A:1004593915069](https://doi.org/10.1023/A:1004593915069); arXiv copy [chao-dyn/9812032v1](https://arxiv.org/abs/chao-dyn/9812032v1), Chapter 2, Sections 2–4, especially Section 4, first paragraph, equation (10), and the final mixing-attractor statement.
+- G. Gallavotti and E. G. D. Cohen, "Dynamical ensembles in stationary states", *Journal of Statistical Physics* 80 (1995), 931–970, §§2–3, [doi:10.1007/BF02179860](https://doi.org/10.1007/BF02179860).
+- D. Ruelle, "Smooth dynamics and new theoretical ideas in nonequilibrium statistical mechanics", *Journal of Statistical Physics* 95 (1999), 393–468, §3, [doi:10.1023/A:1004593915069](https://doi.org/10.1023/A:1004593915069).
+- G. Gallavotti and E. G. D. Cohen, "Dynamical ensembles in stationary states", arXiv copy [chao-dyn/9501015v1](https://arxiv.org/abs/chao-dyn/9501015v1), Section 2, the Anosov-system paragraph and properties (A) and (B), for dissipation, entropy-production terminology, and reversibility.
+- D. Ruelle, "Smooth dynamics and new theoretical ideas in nonequilibrium statistical mechanics", arXiv copy [chao-dyn/9812032v1](https://arxiv.org/abs/chao-dyn/9812032v1), Chapter 2, Sections 2–4, especially Section 4, first paragraph, equation (10), and the final mixing-attractor statement.
