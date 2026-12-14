@@ -16,6 +16,7 @@
 - [Solutions of the normal equations minimize the Tikhonov functional](is-min-on-tikhonov-functional-of-normal.md)
 - [Tikhonov minimizers solve the normal equations](eq-of-is-min-on-tikhonov-functional.md)
 - [Existence and uniqueness of the Tikhonov minimizer](exists-unique-tikhonov-minimizer.md)
+- [Spectral laws from a norm-constrained residual curve](spectral-laws-from-a-norm-constrained-residual-curve.md)
 - [Stability bound for Tikhonov regularized solutions](norm-le-of-tikhonov-normal-equations.md)
 - [Tikhonov solutions tend to zero as the parameter grows](tendsto-tikhonov-solution-zero.md)
 
