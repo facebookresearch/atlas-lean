@@ -4,12 +4,12 @@ Satisfiability of asynchronous HyperLTL sentences whose trajectory quantifier is
 
 **Theorem (Regaud and Zimmermann).** The satisfiability problem for E-AHLTL, the [asynchronous HyperLTL](asynchronous-hyperltl.md) sentences whose trajectory quantifier is $\mathsf E$, is $\Sigma^1_1$-complete (Theorem 2 of the source). For A-AHLTL, satisfiability is $\Sigma^1_1$-hard and in $\Sigma^1_2$ (Theorem 3).
 
-Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$, as on the page [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md), and a problem is $\Sigma^1_1$-hard if every $\Sigma^1_1$ set many-one reduces to it by a computable function. $\Sigma^1_2$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$ followed by a block of universal ones, and a problem is $\Sigma^1_2$-hard if every $\Sigma^1_2$ set many-one reduces to it by a computable function.
+Here $\Sigma^1_1$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$, as on the page [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-sigma-1-1-complete.md), and a problem is $\Sigma^1_1$-hard if every $\Sigma^1_1$ set many-one reduces to it by a computable function. $\Sigma^1_2$ is the class of sets of natural numbers definable by an arithmetic formula preceded by a block of existential quantifiers over functions $\mathbb N \to \mathbb N$ followed by a block of universal ones, and a problem is $\Sigma^1_2$-hard if every $\Sigma^1_2$ set many-one reduces to it by a computable function.
 
 ## Depends on
 
 - [Asynchronous HyperLTL](asynchronous-hyperltl.md)
-- [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-is-sigma-1-1-complete.md)
+- [HyperLTL satisfiability is Σ¹₁-complete](../satisfiability-of-hyperltl-and-hyperctl-star/hyperltl-satisfiability-sigma-1-1-complete.md)
 
 ## Proof depends on
 
