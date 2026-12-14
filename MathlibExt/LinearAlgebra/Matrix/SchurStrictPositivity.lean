@@ -44,7 +44,7 @@ noncomputable def schurComplement {m p : Type*} [Fintype m] [Fintype p]
 positive definite: `D` is the principal submatrix on the interior
 indices. This is the first step in deriving invertibility. -/
 theorem interior_posDef {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) : D.PosDef := by
   have h : ((Matrix.fromBlocks A B Bᵀ D).submatrix Sum.inr Sum.inr).PosDef :=
@@ -57,7 +57,7 @@ theorem interior_posDef {m p : Type*} [Fintype m] [Fintype p]
 /-- The exterior block of a positive-definite block matrix is itself
 positive definite, by the same principal-submatrix argument. -/
 theorem exterior_posDef {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] {A : Matrix m m ℝ} {B : Matrix m p ℝ}
+    {A : Matrix m m ℝ} {B : Matrix m p ℝ}
     {D : Matrix p p ℝ}
     (hG : (Matrix.fromBlocks A B Bᵀ D).PosDef) : A.PosDef := by
   have h : ((Matrix.fromBlocks A B Bᵀ D).submatrix Sum.inl Sum.inl).PosDef :=
