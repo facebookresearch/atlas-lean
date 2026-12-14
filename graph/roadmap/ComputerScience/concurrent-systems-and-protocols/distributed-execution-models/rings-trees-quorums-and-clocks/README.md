@@ -15,3 +15,7 @@
 - [Scheduled Execution](scheduled-execution.md)
 - [Invariants and progress of the Gallager–Humblet–Spira distributed MST protocol](invariants-and-progress-of-the-gallager-humblet-spira-distributed-mst-protocol.md)
 - [Message complexity of Chang–Roberts and Peterson ring election](message-complexity-of-chang-roberts-and-peterson-ring-election.md)
+- [Lamport's acceptor and fast-learning lower bounds for asynchronous consensus](lamport-lower-bounds-asynchronous-consensus.md)
+- [Naor–Wool load bounds and the Paths quorum system](naor-wool-quorum-systems.md)
+- [Awerbuch's synchronizer γ and the synchronization time–communication trade-off](awerbuch-synchronizers.md)
+- [Afek et al.: reliable FIFO communication over lossy reordering channels with finitely many packets exists but is never bounded](afek-et-al-bounded-header-impossibility.md)

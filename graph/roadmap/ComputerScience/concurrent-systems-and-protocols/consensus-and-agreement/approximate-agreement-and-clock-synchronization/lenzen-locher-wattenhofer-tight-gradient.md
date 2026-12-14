@@ -1,0 +1,38 @@
+# Lenzen–Locher–Wattenhofer asymptotically tight bounds on global and local clock skew
+
+For hardware clocks with drift ρ, delay uncertainty U and logical rates in [α, β] with α ≤ 1 − ρ and β ≥ 1 + ρ, an algorithm has global skew (1 + ρ)DU plus lower-order terms, close to optimal, and local skew logarithmic in D, while every discrete algorithm has local skew Ω(αU(1 + log D / log((β − α)/(αρ)))).
+
+**Theorem (Lenzen, Locher and Wattenhofer, 2010).** Consider a connected network of diameter $D \ge 1$ whose nodes have hardware clocks with rates varying arbitrarily in $[1 - \rho, 1 + \rho]$ for a constant $0 < \rho < 1$, and which communicate with neighbours by messages whose variable delays lie in $[0, U]$ (the delay uncertainty $U$, any fixed known part of the delay being removed), with $U \ge 1/(1 - \rho)$ as in the source's tick convention. Nodes act only at ticks of their hardware clocks (discrete clock synchronization). A clock synchronization algorithm must keep every logical clock $L_v$ in the real-time envelope $(1 - \rho)(t - t_v) \le L_v(t) \le (1 + \rho)t$ at all ticks $t$ of $v$, where $t_v$ is the time $v$ is initialized, and must satisfy $\alpha(t' - t) \le L_v(t') - L_v(t) \le \beta(t' - t)$ for all ticks $t < t'$ of $v$, for constants $0 < \alpha \le 1 - \rho$ and $1 + \rho \le \beta$. The global skew is the supremum of $L_v(t) - L_w(t)$ over executions, nodes $v, w$ and times $t$, and the local skew the same supremum over neighbours $v, w$. Then:
+
+1. (Theorem 5.1.) The source's algorithm $\mathcal A^{\mathrm{opt}}$, with parameters $H_0 \ge 1$, $\mu > 0$ and $\kappa > 0$ satisfying (4) $\mu \ge 24\rho/(1 - \rho)$ and (5) $\kappa \ge 2\bigl((1 + \rho)(1 + \mu)(U + \frac{1}{1 - \rho}) + 4 + \mu + (2\rho + \mu)H_0\bigr)$, satisfies the envelope and rate conditions with $\alpha = 1 - \rho$ and $\beta = (1 + \rho)(1 + \mu)$ and has global skew at most $\mathcal G = (1 + \rho)DU + \frac{2\rho}{1 - \rho}\partial H + \frac{6}{1 - \rho}$, with $\partial H$ the hardware-clock term of the source's equation (6).
+2. (Theorem 5.2.) Even with exact knowledge of $\rho$ and $U$, every algorithm satisfying the envelope condition has global skew at least $(1 - \rho)DU$ on every graph of diameter $D$.
+3. (Theorem 5.4.) Under (4) and (5), and assuming $\sigma = \lfloor \mu(1 - \rho)/(8\rho) \rfloor - 1 \ge 2$, the local skew of $\mathcal A^{\mathrm{opt}}$ is at most $\min\bigl\{\mathcal G,\ \kappa\bigl(\lceil \log_\sigma \max\{2\mathcal G/\kappa,\, 1\} \rceil + \frac12\bigr)\bigr\}$. Conditions (4) and (5) bound $\kappa$ only from below, so $2\mathcal G/\kappa < 1$ is possible; the source prints the second term without the guard, and in that regime its literal value $\kappa(\lceil \log_\sigma(2\mathcal G/\kappa) \rceil + \frac12)$ can be negative (for example $\rho = 0.1$, $\mu = 3$, $H_0 = 1$, $U = D = 2$ give $\sigma = 2$, and any $\kappa \ge 8\mathcal G$ gives a negative value). The guarded bound is valid in every case: when $2\mathcal G/\kappa \ge 1$ it is the source's bound, and otherwise the minimum is the trivial bound $\mathcal G$, since the local skew never exceeds the global skew. The logarithm is to the exact base $\sigma$. If moreover $\rho \le 1/2$, then $\mu/(32\rho) \le \sigma \le \mu/(8\rho)$ (because $\sigma \ge 2$ and $\sigma \ge \mu(1 - \rho)/(8\rho) - 2$), hence $\log_\sigma x \le 6 \log_{\mu/\rho} x$ for $x \ge 1$. Without such a bound on $\rho$ no simplification $\sigma = \Theta(\mu/\rho)$ holds uniformly: with $\mu = 24\rho/(1 - \rho)$ one has $\sigma = 2$ while $\mu/\rho \to \infty$ as $\rho \to 1$.
+4. (Theorems 5.5 and 5.6.) On every graph of diameter $D$, every discrete algorithm has local skew $\Omega\bigl(\alpha U(1 + \log_{(\beta - \alpha)/(\alpha\rho)} D)\bigr)$, and every continuous algorithm (one that may change its logical clock at any time) has local skew $\Omega\bigl(\alpha U(1 + \log_{1/\rho} D)\bigr)$.
+
+The logarithm bases exceed $1$: $1/\rho > 1$, and $(\beta - \alpha)/(\alpha\rho) \ge 2/(1 - \rho) > 2$ because $\alpha \le 1 - \rho$ and $\beta \ge 1 + \rho$. The summand $1$ in the lower bounds keeps them of order $\alpha U$ when the logarithm is small, for example when $\rho$ is tiny relative to $D$. The implied constants are absolute.
+
+## Expansion
+
+The algorithm combines a fast mode and a slow mode for the logical clock rate: a node increases its logical clock faster than its hardware clock when its clock lags behind a neighbour by more than a threshold depending on a level structure of skew values, and it must not run fast when it is ahead of some neighbour by a corresponding amount. The analysis bounds, for each level $s$, the length of paths along which the average skew per edge can exceed $s$ times a base unit proportional to $U$; the length allowed at level $s + 1$ is a factor $\sigma = \lfloor \mu(1 - \rho)/(8\rho) \rfloor - 1$ smaller than at level $s$ (of order $\mu/\rho$ when $\rho$ is bounded away from $1$), which leads to the local skew bound of item 3 with its logarithm to the exact base $\sigma$. The lower bound strengthens the Fan–Lynch skew-amplification argument: using the maximum logical rate $\beta$, the adversary gains a factor of order $(\beta - \alpha)/(\alpha\rho)$ per iteration instead of a factor depending on the current skew, which gives $\Omega(\alpha U(1 + \log_{(\beta - \alpha)/(\alpha\rho)} D))$ instead of $\Omega(\log D / \log \log D)$.
+
+Key unstated prerequisites needed before this node is ready for formalization:
+
+- Timed executions with bounded hardware drift, delay uncertainty $U$, hardware ticks, and logical clock rates in $[\alpha, \beta]$ with $\alpha \le 1 - \rho$ and $\beta \ge 1 + \rho$.
+- Global and local skew, the real-time envelope condition, and the parameter conditions (4) and (5) of the algorithm.
+- The level structure of skew thresholds and the fast/slow mode rule.
+- The skew-amplification lower-bound argument with bounded logical rates.
+
+## Depends on
+
+- [Lundelius–Lynch skew bound in the lockstep drift-free model](lundelius-lynch-skew-bound-in-the-lockstep-drift-free-model.md)
+
+## Proof depends on
+
+- [Lundelius–Lynch skew bound in the lockstep drift-free model](lundelius-lynch-skew-bound-in-the-lockstep-drift-free-model.md)
+- [Fan–Lynch Ω(log D / log log D) lower bound for gradient clock synchronization](fan-lynch-gradient-clock-lower-bound.md)
+- [Timed message-passing runs](../../distributed-execution-models/timed-message-passing-runs.md)
+
+## Sources
+
+- Christoph Lenzen, Thomas Locher and Roger Wattenhofer, "Tight bounds for clock synchronization", *Journal of the ACM* 57(2), 2010, 1–42, [https://doi.org/10.1145/1667053.1667057](https://doi.org/10.1145/1667053.1667057) (model, algorithm, global and local skew bounds and the lower bounds); conference version: Christoph Lenzen, Thomas Locher and Roger Wattenhofer, "Tight bounds for clock synchronization", *Proceedings of the 28th ACM Symposium on Principles of Distributed Computing (PODC 2009)*, [https://doi.org/10.1145/1582716.1582730](https://doi.org/10.1145/1582716.1582730) (Section 3, conditions (2)–(5), and Theorems 5.1, 5.2 and 5.4–5.6; read in the [authors' copy](https://tik-db.ee.ethz.ch/file/37e70af543bce9f55832b9804e68dff0/podc09_LLW.pdf)).
+- Fabian Kuhn, Christoph Lenzen, Thomas Locher and Rotem Oshman, "Optimal gradient clock synchronization in dynamic networks", *Proceedings of the 29th ACM Symposium on Principles of Distributed Computing (PODC 2010)*, 2010, 430–439, [https://doi.org/10.1145/1835698.1835799](https://doi.org/10.1145/1835698.1835799) (Section 2, stating the local skew bounds of the static case in terms of $b$).

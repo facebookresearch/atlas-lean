@@ -11,6 +11,7 @@ The theorem of Fischer, Lynch and Paterson (1985): in an asynchronous message-pa
 - [A bivalent configuration survives any pending event](exists-bivalent-recv-msg.md)
 - [Deciding runs give reachable decisions](pseudo-termination-of-forall-decides.md)
 - [FLP impossibility of asynchronous consensus, original form](flp-original.md)
+- [Asynchronous computability and topology](asynchronous-computability-and-topology/README.md)
 
 ## Related topics
 
