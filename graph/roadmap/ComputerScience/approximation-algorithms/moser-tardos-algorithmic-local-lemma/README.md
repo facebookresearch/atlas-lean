@@ -8,3 +8,4 @@
 - [Parallel Moser-Tardos algorithm: logarithmically many rounds](parallel-moser-tardos.md)
 - [Coupled Moser-Tardos runs and stability of the output law in total variation](moser-tardos-output-stability.md)
 - [Occurrence from an agreeing local assignment](holds-iff-mem-bad-of-agrees.md)
+- [Kolipaka–Szegedy: Moser–Tardos under Shearer's condition](kolipaka-szegedy-moser-tardos-shearer.md)

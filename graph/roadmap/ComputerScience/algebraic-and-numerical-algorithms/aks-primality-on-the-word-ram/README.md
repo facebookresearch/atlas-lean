@@ -7,3 +7,4 @@
 - [Perfect-power detector](detect.md)
 - [Perfect-power detection by integer roots](perfect-power-detection.md)
 - [The AKS primality test runs in polylogarithmic word-RAM time](aks-word-ram-running-time.md)
+- [Primality proving and integer factoring](primality-proving-and-integer-factoring/README.md)

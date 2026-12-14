@@ -18,6 +18,8 @@ paper extend it (for example §4, where the algorithm also returns a vertex set)
 - [Goemans–Williamson integrality gap for proper constrained forest problems](exists-forest-cost-le-of-lp-feasible.md)
 
 - [Tree and Connectivity Augmentation](tree-and-connectivity-augmentation/README.md)
+- [Facility location and k-median](facility-location-and-k-median/README.md)
+- [Steiner tree approximation](steiner-tree-approximation/README.md)
 
 ## Related topics
 

@@ -24,3 +24,5 @@ Greedy choice and exchange arguments: the matroid greedy algorithm and its chara
 - [Terminal](terminal.md)
 - [Can Reach Sink](can-reach-sink.md)
 - [Step](step.md)
+- [Classical machine scheduling](classical-machine-scheduling/README.md)
+- [Matroid optimization algorithms](matroid-optimization-algorithms/README.md)

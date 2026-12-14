@@ -46,3 +46,4 @@
 - [The tour from Prim's tree is a tour](prim-tsptour-is-tour.md)
 - [Edge sums over a parent tree](sum-edge-finset-eq.md)
 - [APPROX-TSP-TOUR with Prim's tree is a 2-approximation](prim-tsptour-two-approx.md)
+- [Graphic, path and asymmetric TSP](graphic-path-and-asymmetric-tsp/README.md)

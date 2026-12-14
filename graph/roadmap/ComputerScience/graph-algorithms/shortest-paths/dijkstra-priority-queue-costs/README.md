@@ -9,3 +9,5 @@
 - [Valid](valid.md)
 - [Run With Queue](run-with-queue.md)
 - [Run](run.md)
+- [Duan–Mao–Mao–Shu–Yin: breaking the sorting barrier for directed SSSP](duan-et-al-breaking-sorting-barrier-sssp.md)
+- [Universal optimality of Dijkstra's algorithm](haeupler-et-al-universal-optimality-dijkstra.md)

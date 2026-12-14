@@ -8,3 +8,4 @@
 - [Stoer-Wagner in O(n^3) word-RAM time](stoer-wagner-word-ram.md)
 - [Only nontrivial maximum adjacency comparisons are needed](is-maximum-adjacency-ordering-iff-nontri.md)
 - [Maximum adjacency equals maximum prefix weight for graph cuts](is-maximum-adjacency-ordering-cut-capaci.md)
+- [Hao–Orlin minimum cut in one maximum-flow time](hao-orlin-minimum-cut.md)

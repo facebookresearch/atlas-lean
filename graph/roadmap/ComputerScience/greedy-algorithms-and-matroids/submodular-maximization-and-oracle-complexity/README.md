@@ -20,3 +20,4 @@
 - [Series of supermodular set functions have supermodular sums](of-has-sum.md)
 - [Series of non-increasing set functions have non-increasing sums](antitone-on-of-has-sum.md)
 - [Submodular Maximization and Oracle Complexity](is-xos-of-union-inter-le.md)
+- [Buchbinder–Feldman–Naor–Schwartz double greedy](buchbinder-et-al-double-greedy.md)

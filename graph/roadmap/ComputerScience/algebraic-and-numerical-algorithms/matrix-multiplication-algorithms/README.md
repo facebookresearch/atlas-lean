@@ -13,6 +13,7 @@
 - [Entries of the recursive matrix multiply-accumulate](recursive-matrix-accumulate-apply.md)
 - [Correctness of the recursive matrix multiply-accumulate](recursive-matrix-accumulate-ret.md)
 - [Operation count of the recursive matrix multiply-accumulate](recursive-matrix-accumulate-time.md)
+- [Fast algebraic algorithms](fast-algebraic-algorithms/README.md)
 
 ## Related topics
 

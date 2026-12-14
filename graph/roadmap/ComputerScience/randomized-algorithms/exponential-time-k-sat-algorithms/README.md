@@ -14,3 +14,4 @@
 - [Satisfies of mem walk support](satisfies-of-mem-walk-support.md)
 - [Satisfies of mem trial support](satisfies-of-mem-trial-support.md)
 - [Cnf Sat of mem trial support](cnf-sat-of-mem-trial-support.md)
+- [Moser–Scheder full derandomization of Schöning's algorithm](moser-scheder-derandomized-schoning.md)
