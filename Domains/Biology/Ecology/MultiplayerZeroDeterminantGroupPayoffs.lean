@@ -32,8 +32,7 @@ determines every payoff.
 ## Implementation notes
 
 Each player's enforced relation `(Σ - π i) / (n - 1) = s i π i + (1 - s i) l i` is part 1 of
-`MultiplayerZeroDeterminantStrategy.zeroDeterminant_payoff_relations`
-(`MultiplayerZeroDeterminantStrategy.IsZeroDeterminant.coplayer_eq_of_tendsto`). It gives
+`MultiplayerZeroDeterminantStrategy.zeroDeterminant_payoff_relations`. It gives
 `(1 + (n - 1) s i) π i = Σ - (n - 1)(1 - s i) l i`; dividing by `1 + (n - 1) s i` and summing over
 the players gives the rest. With equal baselines and slopes, `s ≠ 1`, the mean is the baseline and
 every payoff is the baseline, part 2 of `zeroDeterminant_payoff_relations`.
@@ -74,9 +73,8 @@ The long-run payoffs are taken as limits of `meanPayoff`, as in
 `Fin n`.
 
 Source's version: Hilbe, Wu, Traulsen and Nowak derive the formulas for $\pi_i$ and $\Sigma / n$
-from the enforced relations of the players, without stating the conditions
-$(n - 1) s_i \ne -1$ and $\sum_j \kappa_j \ne 0$ under which their divisions are defined; these are
-added here.
+from the enforced relations of the players; the conditions $(n - 1) s_i \ne -1$ and
+$\sum_j \kappa_j \ne 0$ are added here.
 
 Source: C. Hilbe, B. Wu, A. Traulsen and M. A. Nowak, J. Theor. Biol. 374 (2015), 115–124,
 Section 2.2, Eqs. (3)–(4), and Appendix A.2, Eqs. (13)–(18), read in PMC4425415. -/
@@ -100,7 +98,8 @@ theorem zeroDeterminant_group_payoffs (hn : 2 ≤ n) (a b : ℕ → ℝ) (p : Fi
   have hd (i : Fin n) : 1 + ((n : ℝ) - 1) * s i ≠ 0 := fun h => hs i (by linarith)
   -- The enforced relation of player `i`, in terms of the total payoff.
   have hrel (i : Fin n) : (∑ j, π j) - π i = ((n : ℝ) - 1) * (s i * π i + (1 - s i) * l i) := by
-    have h := (hp i).coplayer_eq_of_tendsto hn σ (hσ i) hπ
+    have h := ((zeroDeterminant_payoff_relations hn).1 a b (p i) (l i) (s i) (φ i) (hp i) i σ
+      (hσ i)).2 π hπ
     rw [div_eq_iff hn1] at h
     rw [← add_sum_erase _ _ (mem_univ i), h]
     ring
