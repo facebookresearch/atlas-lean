@@ -21,11 +21,6 @@ polynomial of degree less than $d - 1$, contradicting the
 
 ## Expansion
 
-- Define multivariate polynomial rings and their grading by total degree.
-- Define [graded ideals and graded quotient rings](graded-rings-and-modules.md#expansion).
-- Prove the [degree drop for a nonzero graded ideal quotient](nonzero-graded-quotient-hilbert-polynomial.md#expansion).
-- Prove the [dimension theorem](../graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
-  and the [Hilbert polynomial theorem for finitely generated graded modules](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md).
 - Treat dimension $d=0$ separately in the proof of the isomorphism.
 
 ## Depends on
