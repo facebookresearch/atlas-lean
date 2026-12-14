@@ -13,5 +13,4 @@ is empty for $d = 0$, and for $d + 1$ it is the union of the leaf for $A \to a$ 
 single terminal $a$ and $A \to a$ is a rule) with all nodes for rules $A \to B\,C$ of the grammar,
 over all split points $k$ of $w$ into a nonempty prefix $w_{\lt k}$ and a nonempty suffix $w_{\ge k}$,
 whose left subtree lies in the set for $d$, $B$ and $w_{\lt k}$ and whose right subtree lies in the set
-for $d$, $C$ and $w_{\ge k}$. It consists exactly of the valid trees of depth at most $d$ with root
-$A$ and yield $w$.
+for $d$, $C$ and $w_{\ge k}$.

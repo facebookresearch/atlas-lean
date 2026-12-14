@@ -8,4 +8,4 @@ $0$ otherwise) plus the sum, over all rules $A \to B\,C$ of the grammar and all 
 k \le |w|$ for which the prefix $w_{\lt k}$ and the suffix $w_{\ge k}$ are both nonempty, of $q(A \to
 B\,C)\, I_d(B, w_{\lt k})\, I_d(C, w_{\ge k})$. Rules of other shapes contribute nothing. If $w$ is a
 nonempty word and $I_d(A, w) > 0$ for some $d$, then $A$ belongs to the cell of the CYK table for
-the whole word $w$, that is, $A$ derives $w$.
+the whole word $w$.
