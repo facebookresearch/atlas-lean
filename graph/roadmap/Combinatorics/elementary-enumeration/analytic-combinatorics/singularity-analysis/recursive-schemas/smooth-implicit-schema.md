@@ -17,4 +17,4 @@ A combinatorial class belongs to the schema when its ordinary generating functio
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§VII.4.1, Definition VII.4 with conditions (44)–(45), pp. 467–468, and the explanation of the condition on $g_{0,1}$, p. 468](https://ac.cs.princeton.edu/home/AC.pdf).
-- Flajolet and Sedgewick, [authors' errata for the first edition](https://ac.cs.princeton.edu/errata/): an entry filed under p. 446 proposes replacing $g_{0,1}$ by $g_{1,0}$ in (44). This page follows the printed condition $g_{0,1}\ne1$ of (44) on p. 468, as do the explanation after (45) and footnote 7 on that page.
+- Flajolet and Sedgewick, [authors' errata for the first edition](https://ac.cs.princeton.edu/errata/): entry filed under p. 446 for (44). This page follows the condition $g_{0,1}\ne1$ printed in (44) on p. 468 and repeated in the explanation after (45) and in footnote 7.
