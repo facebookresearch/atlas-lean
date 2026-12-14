@@ -36,12 +36,6 @@ $\sin^{-1}(\sin\theta_o \, \rho)$.
 
 Fibrils straighten progressively as the fascicle is stretched, and all are taut once the fibre stretch reaches $1/\cos\theta_o$.
 
-## Depends on
-
-- [Strain invariants of a fibre-reinforced solid](strain-invariants-of-a-fibre-reinforced-solid.md), for $I_1$ and $I_4$
-
-## Proof depends on
-
 ## Sources
 
 - T. Shearer, "A new strain energy function for the hyperelastic modelling of ligaments and tendons based on fascicle microstructure", *Journal of Biomechanics* 48 (2015), 290–297, <https://doi.org/10.1016/j.jbiomech.2014.11.031>, pp. 293–295:
