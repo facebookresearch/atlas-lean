@@ -13,10 +13,8 @@ the metric and the dense sequence; the limit is taken in the given space.
 
 The distance condition makes the sequence Cauchy, so convergence in $X$ is automatic when $X$ is
 complete, as with $\mathbb N$ with its usual discrete metric, $\mathbb R$ and $[0,1]$.
-On $\mathbb Q$, a sequence of rationals with $|\alpha(p(n))-\sqrt 2|<2^{-n-1}$ satisfies
-the distance condition but has no limit in $\mathbb Q$. A standard enumeration of
-the rationals for $\mathbb R$, and of the rationals in $[0,1]$ for the interval,
-gives the usual representations of those spaces.
+A standard enumeration of the rationals for $\mathbb R$, and of the rationals in
+$[0,1]$ for the interval, gives the usual representations of those spaces.
 
 ## Depends on
 
