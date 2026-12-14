@@ -24,17 +24,21 @@ example : oneEdge.Satisfies false p.dia :=
 -- The box of the diamond rules that out once both conditions are required.
 example : ¬ oneEdge.Satisfies false (p.dia.and (.box p.dia)) := by
   apply not_satisfies_dia_and_box_dia_of_finite
-  · intro x hx
+  · constructor
+    intro x hx
     exact Bool.noConfusion (hx.1.symm.trans hx.2)
-  · intro _ _ _ hxy hyz
+  · constructor
+    intro _ _ _ hxy hyz
     exact ⟨hxy.1, hyz.2⟩
 
 example : FrameModels oneEdge strictFrameSentence := by
   apply (frameModels_strictFrameSentence_iff oneEdge).mpr
   refine ⟨?_, ?_⟩
-  · intro x hx
+  · constructor
+    intro x hx
     exact Bool.noConfusion (hx.1.symm.trans hx.2)
-  · intro _ _ _ hxy hyz
+  · constructor
+    intro _ _ _ hxy hyz
     exact ⟨hxy.1, hyz.2⟩
 
 example : GlobalSatisfiable strictFrameSentence (p.dia.and (.box p.dia)) ∧
