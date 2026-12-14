@@ -265,6 +265,8 @@ theorem run4_exact : ∀ (rs : List (List Bool)) (k : ℕ) (acc : List ℕ) (out
     rw [h, iter_row, ih]
     simp []
 
+/-- The row machine, run for at least `ticks rs` steps from the rows `rs`, leaves the permutations
+of the rows, after one empty row. -/
 theorem run4 (rs : List (List Bool)) (k : ℕ) (acc : List ℕ) (out : List (List ℕ)) (dd n : ℕ)
     (hn : ticks rs ≤ n) : tick4^[n] ⟨rs ++ [[]], [], k, acc, out, dd⟩ =
       ⟨[], [], 0, [], out ++ [acc] ++ rs.map (lamFrom 0), dd⟩ := by
@@ -355,6 +357,7 @@ theorem ticks_le (rs : List (List Bool)) : ticks rs ≤ (bitEncode rs).length + 
     rw [ht, length_bitEncode_cons, length_bitEncode_listBool]
     omega
 
+/-- The rows of the short-block-move instance are computable in polynomial time. -/
 theorem isPolyTime_rowsOfInst : IsPolyTime rowsOfInst := by
   obtain ⟨q, hq⟩ := tick4_orbit
   have h := isPolyTime_fueled (init := init4) rep_init4.isPolyTime rep_tick4.isPolyTime q hq

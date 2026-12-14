@@ -35,6 +35,8 @@ namespace Cslib.Complexity.PermutationConsensus.ShortBlock
 open scoped List
 open MetaMathlibExt.Complexity.NPComplete.ClosestString (hd ClosestStringFeasible)
 
+/-- The neighbours of a list under a short block move: the exchange of two adjacent blocks of total
+length at most three. -/
 theorem mem_neighbors_shortBlock (x z : List ℕ) :
     z ∈ neighbors .shortBlock x ↔ ∃ i j l, i < j ∧ j < l ∧ l ≤ x.length ∧ l ≤ i + 3 ∧
       z = x.take i ++ ((x.drop j).take (l - j) ++ ((x.drop i).take (j - i) ++ x.drop l)) := by
@@ -162,6 +164,8 @@ theorem length_le_one_of_unique {α : Type} {L : List α} (hnd : L.Nodup)
     simp at hnd
     exact absurd this hnd.1.1
 
+/-- A short block move changes the order of at most one pair `2i+2, 2i+1`: two changed pairs would
+put two letters in each of the two exchanged blocks, of total length at most three. -/
 theorem sd_neighbors_le {x z : List ℕ} (hz : z ∈ neighbors .shortBlock x) (m : ℕ) :
     sd x z m ≤ 1 := by
   obtain ⟨i, j, l, h1, h2, h3, h4, rfl⟩ := (mem_neighbors_shortBlock x z).mp hz
@@ -192,6 +196,8 @@ theorem within_succ (x y : List ℕ) (b : ℕ) :
       x = y ∨ ∃ z ∈ neighbors .shortBlock x, within (.moves .shortBlock) z y b = true := by
   simp [within]
 
+/-- A list within `t` short block moves of `y` differs from `y` in the order of at most `t`
+pairs. -/
 theorem within_sd : ∀ (t : ℕ) (x y : List ℕ) (m : ℕ),
     within (.moves .shortBlock) x y t = true → sd x y m ≤ t := by
   intro t
@@ -291,6 +297,7 @@ def lamFrom : ℕ → List Bool → List ℕ
   | _, [] => []
   | k, b :: t => (if b then [k + 2, k + 1] else [k + 1, k + 2]) ++ lamFrom (k + 2) t
 
+/-- The permutation of a bit string `s` is a rearrangement of the letters `k+1, …, k+2|s|`. -/
 theorem lamFrom_perm (s : List Bool) :
     ∀ k, (lamFrom k s).Perm (List.range' (k + 1) (2 * s.length)) := by
   induction s with
@@ -388,6 +395,8 @@ theorem sd_lam_eq_hd (c s : List Bool) (h : c.length = s.length) :
   unfold sd
   simp only [st_lamFrom]
 
+/-- The permutation of a bit string `c` is within `hd c s` short block moves of the permutation
+of a bit string `s` of the same length: swap the pairs at which they differ, one move each. -/
 theorem within_lamFrom : ∀ (c s : List Bool) (k : ℕ), c.length = s.length →
     within (.moves .shortBlock) (lamFrom k c) (lamFrom k s) (hd c s) = true := by
   intro c
@@ -419,6 +428,8 @@ theorem within_lamFrom : ∀ (c s : List Bool) (k : ℕ), c.length = s.length �
         have := within_trans _ _ _ _ _ hswap h2
         simpa [hb, add_comm] using this
 
+/-- The permutations of the strings of a closest-string instance have a center within `D` short
+block moves of every row exactly when the instance is feasible. -/
 theorem accepts_lam (S : List (List Bool)) (D : ℕ) (hne : S ≠ [])
     (hwf : ∀ s ∈ S, ∀ t ∈ S, s.length = t.length) :
     accepts (.moves .shortBlock) .closest none (S.map (lamFrom 0), D) = true ↔

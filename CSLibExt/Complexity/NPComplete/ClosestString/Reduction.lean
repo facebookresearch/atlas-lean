@@ -130,12 +130,15 @@ theorem flat_range (C : Clause) (d : ℕ) :
       show 4 * (d + 1) = 4 * d + 4 by ring, List.replicate_add]
     simp [slotBits, List.append_assoc]
 
+/-- The string that the clause machine builds for a clause of at most `B` slots is the string
+`crow B C` of the instance. -/
 theorem rowOf_eq_crow (B : ℕ) (C : Clause) (h : C.length ≤ B) : rowOf B C = crow B C := by
   rw [crow_eq, rowOf]
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
   rw [flat_range]
   simp
 
+/-- A clause read from the bits of a formula has at most as many slots as there are bits. -/
 theorem decodeAux_length_le : ∀ (n : ℕ) (w : List Bool) (cur : Clause), w.length ≤ n →
     ∀ C ∈ decodeAux w cur, C.length ≤ w.length + cur.length := by
   intro n
@@ -188,6 +191,7 @@ def rowsMach (B : ℕ) (w : List Bool) : List (List Bool) :=
 def csInstOf (w : List Bool) : ClosestStringInstance :=
   (rowsMach w.length w, 2 * w.length + 2)
 
+/-- The instance built by the machines is the instance `csInst` of the formula decoded from `w`. -/
 theorem csInstOf_eq (w : List Bool) : csInstOf w = csInst w.length (decodeCNF w) := by
   set B := w.length with hB
   unfold csInstOf csInst rowsMach csRows
@@ -234,6 +238,7 @@ def stage2 (w : List Bool) : St2 :=
 
 theorem isPolyTime_stage2' : IsPolyTime stage2 := isPolyTime_stage2
 
+/-- The instance of the reduction is computable in polynomial time from the bits of the formula. -/
 theorem isPolyTime_csInstOf : IsPolyTime csInstOf := by
   obtain ⟨q, hq⟩ := tick3_orbit
   have h := isPolyTime_fueled (init := init3) rep_init3.isPolyTime rep_tick3.isPolyTime q hq

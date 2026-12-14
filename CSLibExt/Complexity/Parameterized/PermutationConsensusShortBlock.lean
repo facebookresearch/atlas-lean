@@ -16,15 +16,17 @@ public import CSLibExt.Complexity.Parameterized.PermutationConsensusShortBlock.I
 # SAT reduces to SHORT-BLOCK-MOVE CLOSEST
 
 L. Cunha, I. Sau and U. Souza, *On the complexity of the median and closest permutation
-problems*, arXiv:2311.17224 v1, Section 3 (doi:10.1186/s13015-024-00269-z), show that CLOSEST
-PERMUTATION is NP-hard for the short block move distance by reducing from CLOSEST STRING: a bit
-string of length `n` becomes a permutation of `1, …, 2n` that lists the pair `2i+1, 2i+2` in order
-or swapped by the bit `i`.
+problems*, arXiv:2311.17224 v1, Section 4.2 (doi:10.1186/s13015-024-00269-z), show that CLOSEST
+PERMUTATION is NP-hard for the short block move distance by reducing from CLOSEST STRING. Their
+Algorithm 1 sends a bit string of length `n` to the permutation of `1, …, 2n` that lists the pair
+`2i-1, 2i` in order or swapped by the bit `i`. The source states the correctness (Lemmas 10, 11 and
+12) with a proof sketch only; the proof here is derived here.
 
-Here the reduction is composed with the reduction of SAT to CLOSEST STRING of
-`ClosestString.Reduction`. The two directions of the correctness of the source's reduction are in
-`Internal.Semantics`: a short block move changes the order of at most one pair, and the pairs of a
-bit string that differ from those of another can be swapped one move at a time.
+The reduction is composed with the reduction of SAT to CLOSEST STRING of
+`ClosestString.Reduction`. The two directions of the correctness of Algorithm 1 are in
+`Internal.Semantics`: a short block move changes the order of at most one pair, and the pairs of
+a bit string that differ from those of another can be swapped one move at a time. The machines
+that build the rows in polynomial time are in `Internal.Rows`.
 -/
 
 @[expose] public section
