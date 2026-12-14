@@ -32,14 +32,6 @@ In the constant-enthalpy two-state unfolding model $N \rightleftharpoons U$, the
     K_{NU}(T) = \exp\!\left[-\frac{\Delta H^\circ}{R}\left(\frac{1}{T} - \frac{1}{T_m}\right)\right] \quad (T > 0), \qquad \left.\frac{d\Theta_U}{dT}\right|_{T = T_m} = \frac{\Delta H^\circ}{4 R T_m^2}.
     $$
 
-## Depends on
-
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
-
-## Proof depends on
-
-- [Two-state unimolecular unfolding equilibrium model](two-state-unfolding-model.md)
-
 ## Proof sketch
 
 Since $\ln K_{NU}(T) = -\Delta H^\circ/(R T) + \Delta S^\circ / R$, differentiating in $T > 0$ yields $d\ln K_{NU}/dT = \Delta H^\circ/(R T^2)$. By the chain rule, $d\Theta_U/dK_{NU} = (1 + K_{NU})^{-2}$ and $dK_{NU}/dT = K_{NU}\,d\ln K_{NU}/dT$, giving $d\Theta_U/dT = \Theta_U(1 - \Theta_U)\Delta H^\circ/(R T^2)$. Subtracting $\ln K_{NU}(T_{\mathrm{ref}})$ from $\ln K_{NU}(T)$ and exponentiating gives the integrated ratio, proving part 1. Since $K_{NU} \mapsto K_{NU}/(1 + K_{NU})$ equals $1/2$ iff $K_{NU} = 1$, and $K_{NU}(T) = 1$ holds iff $\Delta G^\circ(T) = 0$ (i.e. $\Delta H^\circ = T\Delta S^\circ$), solving this linear equation on $T > 0$ gives part 2. Substituting $T_{\mathrm{ref}} = T_m$ (where $K_{NU}(T_m) = 1$ and $\Theta_U(T_m) = 1/2$) into part 1 yields part 3.
