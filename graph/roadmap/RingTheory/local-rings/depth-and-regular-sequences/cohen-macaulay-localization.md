@@ -8,15 +8,27 @@ nonzero).
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: prime ideals; localization of a ring at a prime ideal. It also links, under Proof depends on, the results its proof uses that have no page of their own: the depth estimate $\operatorname{depth}(M_{\mathfrak p}) \ge \operatorname{depth}(M) - \dim(R/\mathfrak p)$ (Stacks Lemma 10.72.10).
+The statement dependencies link prime ideals and module localization. Ring
+localization is the case $M = R$ with $S = R \setminus \mathfrak p$.
+
+Establish the maximal-prime-chain reduction and induction, and the extension
+of chains in the support of a localized module, used in the proof of Stacks
+Lemma 10.103.11. Resolve the proof dependencies of the linked depth estimate
+and depth-at-most-dimension result. Stacks Lemma 10.104.5 uses the module
+localization result as its special case. These proof dependencies remain open.
 
 ## Depends on
 
 - [Cohen–Macaulay local ring](cohen-macaulay-local-ring.md)
 - [Cohen–Macaulay module over a Noetherian local ring](cohen-macaulay-module.md)
+- [Prime ideal](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Localization of a module](../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 
+- [Depth under localization](depth-under-localization.md)
+- Maximal prime chains and induction along a maximal prime chain: Stacks, proof of Lemma 10.103.11.
+- Extension of prime chains in module support under localization: Stacks, proof of Lemma 10.103.11.
 - [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](depth-at-most-dimension.md)
 
 ## Sources
