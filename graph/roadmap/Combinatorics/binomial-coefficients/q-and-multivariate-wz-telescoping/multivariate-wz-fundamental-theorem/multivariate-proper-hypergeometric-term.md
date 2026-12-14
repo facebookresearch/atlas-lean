@@ -12,7 +12,7 @@ where $P \in K[n, k_1, \dots, k_d]$ is a polynomial, the $\xi_r$ lie in $K^\time
 
 As in one summation variable, $F$ is **well-defined** at $(n, \mathbf{k})$ when no numerator argument $a_s n + \mathbf{b}_s \cdot \mathbf{k} + c_s$ is a negative integer, and $F(n, \mathbf{k}) = 0$ when $F$ is well-defined there and either $P(n, \mathbf{k}) = 0$ or some denominator argument $u_s n + \mathbf{v}_s \cdot \mathbf{k} + w_s$ is a negative integer.
 
-Its **slope complexity parameters** are the coordinatewise sums of the absolute slopes in the summation indices,
+Its **slope complexity parameters** are the total absolute slopes, summed over the factorials and over the summation indices,
 
 $$
 B = \sum_{s=1}^{p}\sum_{r=1}^{d} |(\mathbf{b}_s)_r| + \sum_{s=1}^{q}\sum_{r=1}^{d} |(\mathbf{v}_s)_r|, \qquad A = \sum_{s=1}^{p} |a_s| + \sum_{s=1}^{q} |u_s|,
@@ -22,7 +22,7 @@ the first of which governs the recurrence bound of the multivariate Sister Celin
 
 ## Depends on
 
-Factorials of integer-linear forms in the parameter and the summation indices, over a field of characteristic $0$. The one-variable [proper hypergeometric term](../../wilf-zeilberger-creative-telescoping/proper-hypergeometric-term.md) is the case $d = 1$, linked above for comparison; this definition does not use it.
+None: factorials of integer-linear forms in the parameter and the summation indices, over a field of characteristic $0$. The one-variable case is linked from the body, for comparison only.
 
 ## Proof depends on
 

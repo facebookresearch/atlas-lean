@@ -32,7 +32,7 @@ The decomposition is the substitution $S_{k_r} = 1 + (S_{k_r} - 1)$ followed by 
 
 ## Depends on
 
-- [Creative telescoping pair (Z-pair)](../../wilf-zeilberger-creative-telescoping/creative-telescoping-pair.md)
+None: the statement is about the algebra of shift operators, whose difference operators it defines itself.
 
 ## Proof depends on
 
@@ -45,4 +45,4 @@ State the decomposition in the operator algebra first and the consequence for an
 ## Sources
 
 - H. S. Wilf and D. Zeilberger, "An algorithmic proof theory for hypergeometric (ordinary and '$q$') multisum/integral identities," *Invent. Math.* 108 (1992), 575–633 (§4, the passage from a $\mathbf{k}$-free recurrence to a telescoped identity), <https://doi.org/10.1007/BF02100618>.
-- M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), §6.2, Theorem 6.2.1 with its proof, including the decomposition $P(N, n, K) = P(N, n, 1) + (1 - K)Q$ of display (6.2.2), and §4.5 (the multivariate setting), <https://www2.math.upenn.edu/~wilf/AeqB.html>.
+- M. Petkovšek, H. S. Wilf, and D. Zeilberger, *A = B*, A K Peters (1996), §6.2, Theorem 6.2.1 with its proof: the decomposition $P(u, v, w) = P(u, v, 1) + (1 - w)Q(u, v, w)$ in the display before (6.2.2), and the telescoped identity (6.2.2) it gives; and §4.5 (the multivariate setting), <https://www2.math.upenn.edu/~wilf/AeqB.html>.

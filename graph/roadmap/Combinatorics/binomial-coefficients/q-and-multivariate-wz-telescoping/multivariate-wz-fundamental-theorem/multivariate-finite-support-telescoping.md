@@ -26,7 +26,7 @@ For $d = 1$ and $L(n, S_n) = S_n - 1$ this is the [finite-support Wilf–Zeilber
 
 ## Depends on
 
-- [Creative telescoping pair (Z-pair)](../../wilf-zeilberger-creative-telescoping/creative-telescoping-pair.md)
+None: the statement defines the difference operators it uses, and asks only that the functions have finite support.
 
 ## Proof depends on
 
