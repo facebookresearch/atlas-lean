@@ -85,4 +85,34 @@ theorem roster_eq_of_stable_of_lt (ha : IsStable sp cp a) (hb : IsStable sp cp b
   exact (optimal_roster_eq_of_slack hu opt ha slack).symm.trans
     (optimal_roster_eq_of_slack hu opt hb (by rwa [← roster_card_eq_of_stable ha hb c]))
 
+/-- **Roth's rural hospitals theorem.** In a many-to-one Hospitals–Residents market,
+resident-proposing deferred acceptance produces a stable assignment that every resident weakly
+prefers to every stable assignment, and across any two stable assignments the same residents
+are matched, every hospital is assigned the same number of residents, and every hospital that
+does not fill its quota is assigned exactly the same set of residents.
+
+By the second conclusion a hospital below quota at one stable assignment is below quota at
+both, so the third is symmetric in the two assignments. The parts are
+`residentDA_stable`, `residentDA_optimal`, `isSome_assign_iff_of_stable`,
+`roster_card_eq_of_stable` and `roster_eq_of_stable_of_lt`; this theorem is the whole
+statement in one place.
+
+Source: [A. E. Roth, *On the Allocation of Residents to Rural Hospitals: A General Property of
+Two-Sided Matching Markets* (the Theorem and Lemma 1, p. 426)][roth1986rural], whose Lemma 1
+Roth credits to his 1984 Journal of Political Economy paper with an independent proof by Gale
+and Sotomayor (1985); the deferred-acceptance half is the algorithm of D. Gale and
+L. S. Shapley, *College Admissions and the Stability of Marriage*, The American Mathematical
+Monthly 69(1) (1962), 9–15. -/
+theorem rural_hospitals (q : C → ℕ) (sp : MPrefsSingle S C) (cp : WPrefsSingle S C) :
+    (IsStable sp cp (residentDA q sp cp) ∧
+        ∀ v : Assignment S C q, IsStable sp cp v →
+          ∀ s, ¬ (sp s).lt (v.assign s) ((residentDA q sp cp).assign s)) ∧
+      ∀ a b : Assignment S C q, IsStable sp cp a → IsStable sp cp b →
+        (∀ s, (a.assign s).isSome ↔ (b.assign s).isSome) ∧
+          (∀ c, (roster a.assign c).card = (roster b.assign c).card) ∧
+          ∀ c, (roster a.assign c).card < q c → roster a.assign c = roster b.assign c :=
+  ⟨⟨residentDA_stable q sp cp, residentDA_optimal q sp cp⟩, fun _ _ ha hb =>
+    ⟨isSome_assign_iff_of_stable ha hb, roster_card_eq_of_stable ha hb,
+      fun _ h => roster_eq_of_stable_of_lt ha hb h⟩⟩
+
 end MathlibExt.GameTheory.Matching.CollegeAdmissions
