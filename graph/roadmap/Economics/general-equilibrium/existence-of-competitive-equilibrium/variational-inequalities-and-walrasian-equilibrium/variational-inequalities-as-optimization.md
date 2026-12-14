@@ -10,13 +10,11 @@ a value in $(-\infty, \infty]$.
 
 **Proof.** Apply the [Fenchel–Young inequality](fenchel-young-inequality-and-its-equality-case.md) at $v$ with $w = -F(v)$: it gives $f(v) + f^*(-F(v)) + v \cdot F(v) \ge 0$, with equality if and only if $-F(v) \in \partial f(v)$. ∎
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Fenchel–Young inequality and its equality case](fenchel-young-inequality-and-its-equality-case.md)
-
-## Proof depends on
-
-None.
 
 ## Sources
 

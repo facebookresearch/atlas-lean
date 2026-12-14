@@ -22,6 +22,6 @@ Show nonemptiness of the count set before passing from an infimum to the least c
 
 ## Sources
 
-- [Comparator statement: `OAI.Paper170.complete_graph_crossing_number`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CompleteCrossing.lean#L81-L84)
+- [Claimed statement: `OAI.Paper170.complete_graph_crossing_number`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CompleteCrossing.lean#L81-L84)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/165.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/CompleteCrossing/Main.lean)

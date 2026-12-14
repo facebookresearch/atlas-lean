@@ -53,17 +53,8 @@ private lemma dickApprox_continuous (n : ℕ) : Continuous (dickApprox n) := by
     apply Continuous.sub continuous_const
     have hcont : Continuous (fun t : ℝ => dickApprox n (t - 1) / max t 1) :=
       dickIntegrand_continuous _ ih
-    have hprim : Continuous (fun u : ℝ => ∫ t in (1 : ℝ)..u, dickApprox n (t - 1) / max t 1) := by
-      rw [continuous_iff_continuousAt]
-      intro u
-      have hderiv : HasDerivAt
-          (fun u => ∫ t in (1 : ℝ)..u, dickApprox n (t - 1) / max t 1)
-          (dickApprox n (u - 1) / max u 1) u := by
-        apply intervalIntegral.integral_hasDerivAt_right
-        · exact (hcont.continuousOn).intervalIntegrable
-        · exact hcont.stronglyMeasurableAtFilter _ _
-        · exact hcont.continuousAt
-      exact hderiv.continuousAt
+    have hprim : Continuous (fun u : ℝ => ∫ t in (1 : ℝ)..u, dickApprox n (t - 1) / max t 1) :=
+      intervalIntegral.continuous_primitive (fun a b => hcont.intervalIntegrable a b) 1
     exact hprim.comp (continuous_id.max continuous_const)
 
 private lemma dickApprox_eq_one_of_le_one : ∀ (n : ℕ) (x : ℝ), x ≤ 1 → dickApprox n x = 1
@@ -125,41 +116,23 @@ private lemma dickApprox_agree_le {n m : ℕ} (hnm : n ≤ m) (x : ℝ) (hx : x 
     rw [dickApprox_agree_succ k x hx']
     exact ih
 
+/-- For continuous `f` and `1 ≤ u`, the step map `dickStep f` has derivative `-(f (u - 1) / u)`
+at `u` within `[1, ∞)`. -/
+private lemma dickStep_hasDerivWithinAt {f : ℝ → ℝ} (hf : Continuous f) {u : ℝ} (hu : 1 ≤ u) :
+    HasDerivWithinAt (dickStep f) (-(f (u - 1) / u)) (Set.Ici 1) u := by
+  have hprim : HasDerivAt (fun x => ∫ t in (1 : ℝ)..x, f (t - 1) / max t 1)
+      (f (u - 1) / max u 1) u :=
+    ((dickIntegrand_continuous f hf).integral_hasStrictDerivAt 1 u).hasDerivAt
+  rw [max_eq_left hu] at hprim
+  have hsub : HasDerivAt (fun x => 1 - ∫ t in (1 : ℝ)..x, f (t - 1) / max t 1)
+      (-(f (u - 1) / u)) u :=
+    hprim.const_sub 1
+  refine hsub.hasDerivWithinAt.congr_of_mem (fun x hx => ?_) hu
+  rw [dickStep, max_eq_left (Set.mem_Ici.mp hx)]
+
 private lemma dickApprox_hasDerivAt {N : ℕ} {u : ℝ} (hu : 1 < u) :
-    HasDerivAt (dickApprox (N + 1)) (-(dickApprox N (u - 1) / u)) u := by
-  have hcont : Continuous (fun t : ℝ => dickApprox N (t - 1) / max t 1) :=
-    dickIntegrand_continuous _ (dickApprox_continuous N)
-  have hprim : HasDerivAt
-      (fun x => ∫ t in (1 : ℝ)..x, dickApprox N (t - 1) / max t 1)
-      (dickApprox N (u - 1) / max u 1) u := by
-    apply intervalIntegral.integral_hasDerivAt_right
-    · exact (hcont.continuousOn).intervalIntegrable
-    · exact hcont.stronglyMeasurableAtFilter _ _
-    · exact hcont.continuousAt
-  have hmax_eq : max u 1 = u := max_eq_left (le_of_lt hu)
-  have hev : (fun x => ∫ t in (1 : ℝ)..(max x 1), dickApprox N (t - 1) / max t 1)
-      =ᶠ[nhds u] (fun x => ∫ t in (1 : ℝ)..x, dickApprox N (t - 1) / max t 1) := by
-    have hmem : Set.Ioi (1 : ℝ) ∈ nhds u := Ioi_mem_nhds hu
-    filter_upwards [hmem] with y hy
-    simp only [Set.mem_Ioi] at hy
-    rw [max_eq_left (le_of_lt hy)]
-  have hcomp : HasDerivAt
-      (fun x => ∫ t in (1 : ℝ)..(max x 1), dickApprox N (t - 1) / max t 1)
-      (dickApprox N (u - 1) / max u 1) u :=
-    hprim.congr_of_eventuallyEq hev
-  rw [hmax_eq] at hcomp
-  have hsub : HasDerivAt
-      (fun x => 1 - ∫ t in (1 : ℝ)..(max x 1), dickApprox N (t - 1) / max t 1)
-      (0 - dickApprox N (u - 1) / u) u :=
-    (hasDerivAt_const u (1 : ℝ)).sub hcomp
-  have hzero : (0 : ℝ) - dickApprox N (u - 1) / u = -(dickApprox N (u - 1) / u) := by ring
-  rw [hzero] at hsub
-  have hstep : dickApprox (N + 1) =
-      (fun x => 1 - ∫ t in (1 : ℝ)..(max x 1), dickApprox N (t - 1) / max t 1) := by
-    funext x
-    simp [dickApprox, dickStep]
-  rw [hstep]
-  exact hsub
+    HasDerivAt (dickApprox (N + 1)) (-(dickApprox N (u - 1) / u)) u :=
+  (dickStep_hasDerivWithinAt (dickApprox_continuous N) hu.le).hasDerivAt (Ici_mem_nhds hu)
 
 private noncomputable def dickRho (x : ℝ) : ℝ :=
   if x < 0 then 0 else dickApprox ⌈x⌉₊ x
@@ -189,24 +162,13 @@ private lemma dickRho_eq_one_of_mem_Icc {x : ℝ} (hx : x ∈ Set.Icc (0 : ℝ) 
 private lemma dickRho_continuousOn : ContinuousOn dickRho (Set.Ici (0 : ℝ)) := by
   intro x hx
   simp only [Set.mem_Ici] at hx
-  obtain ⟨N, hN⟩ := exists_nat_ge x
-  have hnn : (0 : ℝ) ≤ (N : ℝ) := Nat.cast_nonneg _
-  have hNle : (N : ℝ) < ((N + 1 : ℕ) : ℝ) := by push_cast; linarith
-  have hxN1 : x < ((N + 1 : ℕ) : ℝ) := lt_of_le_of_lt hN hNle
-  have hN' : x ≤ ((N + 1 : ℕ) : ℝ) := le_of_lt hxN1
-  have hcont : ContinuousWithinAt (dickApprox (N + 1)) (Set.Ici 0) x :=
+  obtain ⟨N, hN⟩ := exists_nat_gt x
+  have hcont : ContinuousWithinAt (dickApprox N) (Set.Ici 0) x :=
     (dickApprox_continuous _).continuousWithinAt
-  have heq_at : dickRho x = dickApprox (N + 1) x := dickRho_of_nonneg_le hx hN'
-  have hev : dickRho =ᶠ[nhdsWithin x (Set.Ici 0)] dickApprox (N + 1) := by
-    have hmem : Set.Iio ((N + 1 : ℕ) : ℝ) ∈ nhds x := Iio_mem_nhds hxN1
-    have hmemW : Set.Iio ((N + 1 : ℕ) : ℝ) ∈ nhdsWithin x (Set.Ici 0) :=
-      mem_nhdsWithin_of_mem_nhds hmem
-    filter_upwards [hmemW, self_mem_nhdsWithin] with y hy1 hy2
-    simp only [Set.mem_Iio] at hy1
-    simp only [Set.mem_Ici] at hy2
-    have hyle : y ≤ ((N + 1 : ℕ) : ℝ) := le_of_lt hy1
-    have : dickRho y = dickApprox (N + 1) y := dickRho_of_nonneg_le hy2 hyle
-    rw [this]
+  have heq_at : dickRho x = dickApprox N x := dickRho_of_nonneg_le hx (le_of_lt hN)
+  have hev : dickRho =ᶠ[nhdsWithin x (Set.Ici 0)] dickApprox N := by
+    filter_upwards [inter_mem_nhdsWithin (Set.Ici 0) (Iio_mem_nhds hN)] with y hy
+    exact dickRho_of_nonneg_le hy.1 (le_of_lt hy.2)
   exact hcont.congr_of_eventuallyEq hev heq_at
 
 private lemma dickRho_hasDerivAt {u : ℝ} (hu : 1 < u) :
@@ -222,15 +184,8 @@ private lemma dickRho_hasDerivAt {u : ℝ} (hu : 1 < u) :
   have happrox : HasDerivAt (dickApprox (N + 1)) (-(dickApprox N (u - 1) / u)) u :=
     dickApprox_hasDerivAt hu
   have hev : dickRho =ᶠ[nhds u] dickApprox (N + 1) := by
-    have h1 : Set.Iio ((N + 1 : ℕ) : ℝ) ∈ nhds u := Iio_mem_nhds huM
-    have h2 : Set.Ioi (0 : ℝ) ∈ nhds u := Ioi_mem_nhds (by linarith)
-    filter_upwards [h1, h2] with y hy1 hy2
-    simp only [Set.mem_Iio] at hy1
-    simp only [Set.mem_Ioi] at hy2
-    have hyle : y ≤ ((N + 1 : ℕ) : ℝ) := le_of_lt hy1
-    have hy0 : (0 : ℝ) ≤ y := le_of_lt hy2
-    have : dickRho y = dickApprox (N + 1) y := dickRho_of_nonneg_le hy0 hyle
-    rw [this]
+    filter_upwards [Ioo_mem_nhds (by linarith : (0 : ℝ) < u) huM] with y hy
+    exact dickRho_of_nonneg_le (le_of_lt hy.1) (le_of_lt hy.2)
   have htrans := happrox.congr_of_eventuallyEq hev
   rw [← hRho_sub] at htrans
   exact htrans
@@ -384,16 +339,8 @@ private lemma dickPrim_hasDerivWithinAt_right_zero :
       (Set.Ici 0) 0 := by
   have heq : (fun u => ∫ t in (0 : ℝ)..u, dickRho t)
       =ᶠ[nhdsWithin (0 : ℝ) (Set.Ici 0)] id := by
-    have hmem : Set.Icc (0 : ℝ) 1 ∈ nhdsWithin (0 : ℝ) (Set.Ici 0) := by
-      have h1 : Set.Iic (1 : ℝ) ∈ nhds (0 : ℝ) := by
-        apply Filter.mem_of_superset (Iio_mem_nhds (show (0 : ℝ) < 1 by norm_num))
-        intro y hy
-        simp only [Set.mem_Iio] at hy
-        simp only [Set.mem_Iic]
-        linarith
-      have h2 := mem_nhdsWithin_of_mem_nhds h1 (t := Set.Ici (0 : ℝ))
-      have h3 := Filter.inter_mem self_mem_nhdsWithin h2
-      rwa [Set.Ici_inter_Iic] at h3
+    have hmem : Set.Icc (0 : ℝ) 1 ∈ nhdsWithin (0 : ℝ) (Set.Ici 0) :=
+      Icc_mem_nhdsGE zero_lt_one
     filter_upwards [hmem] with y hy
     simp only [id_eq]
     exact dickPrim_eq_id hy
@@ -419,36 +366,8 @@ private lemma dickPrim_contOn_Ici :
 private lemma dickApprox1_hasDerivWithinAt_right :
     HasDerivWithinAt (dickApprox 1) (-(dickApprox 0 ((1 : ℝ) - 1) / max (1 : ℝ) 1))
       (Set.Ici 1) 1 := by
-  have hcont : Continuous (fun t : ℝ => dickApprox 0 (t - 1) / max t 1) :=
-    dickIntegrand_continuous _ (dickApprox_continuous 0)
-  have hprim : HasDerivAt
-      (fun y => ∫ t in (1 : ℝ)..y, dickApprox 0 (t - 1) / max t 1)
-      (dickApprox 0 ((1 : ℝ) - 1) / max (1 : ℝ) 1) 1 := by
-    apply intervalIntegral.integral_hasDerivAt_right
-    · exact (hcont.continuousOn).intervalIntegrable
-    · exact hcont.stronglyMeasurableAtFilter _ _
-    · exact hcont.continuousAt
-  have hev : (fun y => ∫ t in (1 : ℝ)..(max y 1), dickApprox 0 (t - 1) / max t 1)
-      =ᶠ[nhdsWithin (1 : ℝ) (Set.Ici 1)]
-        (fun y => ∫ t in (1 : ℝ)..y, dickApprox 0 (t - 1) / max t 1) := by
-    filter_upwards [self_mem_nhdsWithin] with y hy
-    simp only [Set.mem_Ici] at hy
-    rw [max_eq_left hy]
-  have hval_at : (fun y => ∫ t in (1 : ℝ)..(max y 1), dickApprox 0 (t - 1) / max t 1) 1
-      = (fun y => ∫ t in (1 : ℝ)..y, dickApprox 0 (t - 1) / max t 1) 1 := by simp
-  have hcomp : HasDerivWithinAt
-      (fun y => ∫ t in (1 : ℝ)..(max y 1), dickApprox 0 (t - 1) / max t 1)
-      (dickApprox 0 ((1 : ℝ) - 1) / max (1 : ℝ) 1) (Set.Ici 1) 1 :=
-    hprim.hasDerivWithinAt.congr_of_eventuallyEq hev hval_at
-  have hc : HasDerivWithinAt (fun _ : ℝ => (1 : ℝ)) 0 (Set.Ici (1 : ℝ)) 1 :=
-    (hasDerivAt_const 1 (1 : ℝ)).hasDerivWithinAt
-  have h := hc.sub hcomp
-  have hstep : dickApprox 1
-      = fun y => 1 - ∫ t in (1 : ℝ)..(max y 1), dickApprox 0 (t - 1) / max t 1 := by
-    funext y
-    simp [dickApprox, dickStep]
-  rw [hstep]
-  simpa [Pi.sub_def] using h
+  rw [max_self]
+  exact dickStep_hasDerivWithinAt (dickApprox_continuous 0) le_rfl
 
 private lemma dickRho_approx1_on_Icc12 (y : ℝ) (hy : y ∈ Set.Icc (1 : ℝ) 2) :
     dickRho y = dickApprox 1 y := by
@@ -467,16 +386,8 @@ private lemma dickRho_approx1_on_Icc12 (y : ℝ) (hy : y ∈ Set.Icc (1 : ℝ) 2
 
 private lemma dickRho_hasDerivWithinAt_right_one :
     HasDerivWithinAt dickRho (-(dickRho ((1 : ℝ) - 1) / 1)) (Set.Ici 1) 1 := by
-  have hmem : Set.Icc (1 : ℝ) 2 ∈ nhdsWithin (1 : ℝ) (Set.Ici 1) := by
-    have h1 : Set.Iic (2 : ℝ) ∈ nhds (1 : ℝ) := by
-      apply Filter.mem_of_superset (Iio_mem_nhds (show (1 : ℝ) < 2 by norm_num))
-      intro y hy
-      simp only [Set.mem_Iio] at hy
-      simp only [Set.mem_Iic]
-      linarith
-    have h2 := mem_nhdsWithin_of_mem_nhds h1 (t := Set.Ici (1 : ℝ))
-    have h3 := Filter.inter_mem self_mem_nhdsWithin h2
-    rwa [Set.Ici_inter_Iic] at h3
+  have hmem : Set.Icc (1 : ℝ) 2 ∈ nhdsWithin (1 : ℝ) (Set.Ici 1) :=
+    Icc_mem_nhdsGE one_lt_two
   have hev : dickRho =ᶠ[nhdsWithin (1 : ℝ) (Set.Ici 1)] dickApprox 1 := by
     filter_upwards [hmem] with y hy
     exact dickRho_approx1_on_Icc12 y hy

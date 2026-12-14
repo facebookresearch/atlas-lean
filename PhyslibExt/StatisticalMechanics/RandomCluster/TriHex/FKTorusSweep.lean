@@ -279,6 +279,35 @@ lemma hexagonalTorus_openSub_adj_spoke
     change omega (triHexTorusStarSweepEdgeEquiv L (z, i)) = true
     exact (hexagonalTorusActiveConfigEquiv_direction L omega z i).symm.trans hopen
 
+lemma hexagonalTorus_openSub_adj_eq_spoke
+    (L : ℕ) [Fact (2 < L)]
+    (omega : ConfigSpace (hexagonalTorusGraph L).edgeSet)
+    {u v : HexTorusVertex L}
+    (huv : (openSub (hexagonalTorusGraph L)
+      (extendActive (hexagonalTorusGraph L) omega)).Adj u v) :
+    ∃ z i, triHexLocalDirection
+        (hexagonalTorusActiveConfigEquiv L omega z) i = true ∧
+      ((u = (z, false) ∧ v = (triHexTorusCellTerminal L z i, true)) ∨
+        (v = (z, false) ∧ u = (triHexTorusCellTerminal L z i, true))) := by
+  obtain ⟨⟨z, i⟩, hedge⟩ := huv.1
+  rw [hexagonalTorusIndexedEdge, Sym2.eq_iff] at hedge
+  have hopen : triHexLocalDirection
+      (hexagonalTorusActiveConfigEquiv L omega z) i = true := by
+    rw [hexagonalTorusActiveConfigEquiv_direction]
+    let e := triHexTorusStarSweepEdgeEquiv L (z, i)
+    have heq : (e.1 : Sym2 (HexTorusVertex L)) = s(u, v) := by
+      rw [triHexTorusStarSweepEdge_val]
+      exact (Sym2.eq_iff).2 hedge
+    have := huv.2
+    rw [← heq, extendActive_apply] at this
+    exact this
+  refine ⟨z, i, hopen, ?_⟩
+  rcases hedge with ⟨hu, hv⟩ | ⟨hv, hu⟩
+  · exact Or.inl ⟨hu.symm, by
+      simpa [triHexTorusCellTerminal] using hv.symm⟩
+  · exact Or.inr ⟨hv.symm, by
+      simpa [triHexTorusCellTerminal] using hu.symm⟩
+
 lemma hexagonalTorus_openSub_adj_center_iff
     (L : ℕ) [Fact (2 < L)]
     (omega : ConfigSpace (hexagonalTorusGraph L).edgeSet)
@@ -290,22 +319,12 @@ lemma hexagonalTorus_openSub_adj_center_iff
           v = (triHexTorusCellTerminal L z i, true) := by
   constructor
   · intro h
-    obtain ⟨⟨a, i⟩, ha⟩ := h.1
-    rw [hexagonalTorusIndexedEdge, Sym2.eq_iff] at ha
-    rcases ha with ⟨hcenter, hterminal⟩ | ⟨hbad, _hbad'⟩
-    · have haz : a = z := congrArg Prod.fst hcenter
+    obtain ⟨a, i, hopen, ⟨hcenter, hterminal⟩ | ⟨_, hbad⟩⟩ :=
+      hexagonalTorus_openSub_adj_eq_spoke L omega h
+    · have haz : a = z := (congrArg Prod.fst hcenter).symm
       subst a
-      refine ⟨i, ?_, hterminal.symm⟩
-      rw [hexagonalTorusActiveConfigEquiv_direction]
-      let e := triHexTorusStarSweepEdgeEquiv L (z, i)
-      have heq : (e.1 : Sym2 (HexTorusVertex L)) = s((z, false), v) := by
-        rw [triHexTorusStarSweepEdge_val]
-        exact congrArg (fun w => s((z, false), w)) hterminal
-      have hopen := h.2
-      rw [← heq, extendActive_apply] at hopen
-      exact hopen
-    · have : (true : Bool) = false := by
-        exact congrArg Prod.snd _hbad'
+      exact ⟨i, hopen, hterminal⟩
+    · have : (false : Bool) = true := congrArg Prod.snd hbad
       simp at this
   · rintro ⟨i, hopen, rfl⟩
     exact hexagonalTorus_openSub_adj_spoke L omega z i hopen
@@ -612,18 +631,7 @@ lemma hexagonalTorus_openSub_adj_representative_reachable
     (hexagonalTorusTerminalSectorGraph L omega).Reachable
       (hexagonalTorusOpenRepresentative L omega u)
       (hexagonalTorusOpenRepresentative L omega v) := by
-  obtain ⟨⟨z, i⟩, hedge⟩ := huv.1
-  rw [hexagonalTorusIndexedEdge, Sym2.eq_iff] at hedge
-  have hopen : triHexLocalDirection
-      (hexagonalTorusActiveConfigEquiv L omega z) i = true := by
-    rw [hexagonalTorusActiveConfigEquiv_direction]
-    let e := triHexTorusStarSweepEdgeEquiv L (z, i)
-    have heq : (e.1 : Sym2 (HexTorusVertex L)) = s(u, v) := by
-      rw [triHexTorusStarSweepEdge_val]
-      exact (Sym2.eq_iff).2 hedge
-    have := huv.2
-    rw [← heq, extendActive_apply] at this
-    exact this
+  obtain ⟨z, i, hopen, horient⟩ := hexagonalTorus_openSub_adj_eq_spoke L omega huv
   have hselected := starFKRepresentativeDirection_open_of_open
     (hexagonalTorusActiveConfigEquiv L omega z) i hopen
   have hconnects : (starFKLocalConnectivity
@@ -636,14 +644,10 @@ lemma hexagonalTorus_openSub_adj_representative_reachable
     (triHexTorusCellTerminal L)
     (fun z => starFKLocalConnectivity
       (hexagonalTorusActiveConfigEquiv L omega z)) z _ _ hconnects
-  rcases hedge with ⟨hu, hv⟩ | ⟨hv, hu⟩
-  · subst u
-    subst v
-    simpa [hexagonalTorusOpenRepresentative,
+  rcases horient with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  · simpa [hexagonalTorusOpenRepresentative,
       hexagonalTorusTerminalSectorGraph, triHexTorusCellTerminal] using hreach
-  · subst u
-    subst v
-    simpa [hexagonalTorusOpenRepresentative,
+  · simpa [hexagonalTorusOpenRepresentative,
       hexagonalTorusTerminalSectorGraph, triHexTorusCellTerminal] using hreach.symm
 
 lemma hexagonalTorus_terminalSectorGraph_adj_openSub_reachable
@@ -691,35 +695,6 @@ lemma hexagonalTorus_openSub_white_reachable_iff_terminalSectorGraph
       (fun _ _ hab =>
         hexagonalTorus_terminalSectorGraph_adj_openSub_reachable L omega hab)
       h
-
-lemma hexagonalTorus_openSub_adj_eq_spoke
-    (L : ℕ) [Fact (2 < L)]
-    (omega : ConfigSpace (hexagonalTorusGraph L).edgeSet)
-    {u v : HexTorusVertex L}
-    (huv : (openSub (hexagonalTorusGraph L)
-      (extendActive (hexagonalTorusGraph L) omega)).Adj u v) :
-    ∃ z i, triHexLocalDirection
-        (hexagonalTorusActiveConfigEquiv L omega z) i = true ∧
-      ((u = (z, false) ∧ v = (triHexTorusCellTerminal L z i, true)) ∨
-        (v = (z, false) ∧ u = (triHexTorusCellTerminal L z i, true))) := by
-  obtain ⟨⟨z, i⟩, hedge⟩ := huv.1
-  rw [hexagonalTorusIndexedEdge, Sym2.eq_iff] at hedge
-  have hopen : triHexLocalDirection
-      (hexagonalTorusActiveConfigEquiv L omega z) i = true := by
-    rw [hexagonalTorusActiveConfigEquiv_direction]
-    let e := triHexTorusStarSweepEdgeEquiv L (z, i)
-    have heq : (e.1 : Sym2 (HexTorusVertex L)) = s(u, v) := by
-      rw [triHexTorusStarSweepEdge_val]
-      exact (Sym2.eq_iff).2 hedge
-    have := huv.2
-    rw [← heq, extendActive_apply] at this
-    exact this
-  refine ⟨z, i, hopen, ?_⟩
-  rcases hedge with ⟨hu, hv⟩ | ⟨hv, hu⟩
-  · exact Or.inl ⟨hu.symm, by
-      simpa [triHexTorusCellTerminal] using hv.symm⟩
-  · exact Or.inr ⟨hv.symm, by
-      simpa [triHexTorusCellTerminal] using hu.symm⟩
 
 /-- The black centers of the hexagonal torus all of whose spokes are closed. -/
 def HexagonalTorusIsolatedCenter
@@ -999,22 +974,10 @@ lemma triangularTorus_localOddsProduct_eq_activeOddsProduct
         ∏ e : (triangularTorusGraph L).edgeSet,
           if omega e then triangularTorusSweepEdgeOdds L y0 y1 y2 e else 1 := by
   rw [triangleFKGlobalLocalOdds_eq_directionProduct]
-  calc
-    (∏ a : TorusSite L × Fin 3,
-        if triHexLocalDirection (triangularTorusActiveConfigEquiv L omega a.1) a.2 then
-          triHexDirectionOdds y0 y1 y2 a.2 else 1) =
-      ∏ a : TriHexTorusEdgeIndex L,
-        if omega (triHexTorusTriangleSweepEdgeEquiv L a) then
-          triHexDirectionOdds y0 y1 y2 a.2 else 1 := by
-      apply Fintype.prod_congr
-      rintro ⟨z, i⟩
-      fin_cases i <;> rfl
-    _ = ∏ e : (triangularTorusGraph L).edgeSet,
-          if omega e then triangularTorusSweepEdgeOdds L y0 y1 y2 e else 1 := by
-      simpa [triangularTorusSweepEdgeOdds] using
-        (triHexTorusTriangleSweepEdgeEquiv L).prod_comp
-          (fun e => if omega e then
-            triangularTorusSweepEdgeOdds L y0 y1 y2 e else 1)
+  refine Fintype.prod_equiv (triHexTorusTriangleSweepEdgeEquiv L) _ _ ?_
+  rintro ⟨z, i⟩
+  rw [triangularTorusActiveConfigEquiv_direction]
+  simp [triangularTorusSweepEdgeOdds]
 
 lemma hexagonalTorus_localOddsProduct_eq_activeOddsProduct
     (L : ℕ) [Fact (2 < L)] (q y0 y1 y2 : ℝ)
@@ -1027,22 +990,10 @@ lemma hexagonalTorus_localOddsProduct_eq_activeOddsProduct
           if omega e then hexagonalTorusSweepEdgeOdds L y0 y1 y2 e else 1 := by
   rw [starFKGlobalLocalOdds_eq_isolated_mul_directionProduct]
   congr 1
-  calc
-    (∏ a : TorusSite L × Fin 3,
-        if triHexLocalDirection (hexagonalTorusActiveConfigEquiv L omega a.1) a.2 then
-          triHexDirectionOdds y0 y1 y2 a.2 else 1) =
-      ∏ a : TriHexTorusEdgeIndex L,
-        if omega (triHexTorusStarSweepEdgeEquiv L a) then
-          triHexDirectionOdds y0 y1 y2 a.2 else 1 := by
-      apply Fintype.prod_congr
-      rintro ⟨z, i⟩
-      fin_cases i <;> rfl
-    _ = ∏ e : (hexagonalTorusGraph L).edgeSet,
-          if omega e then hexagonalTorusSweepEdgeOdds L y0 y1 y2 e else 1 := by
-      simpa [hexagonalTorusSweepEdgeOdds] using
-        (triHexTorusStarSweepEdgeEquiv L).prod_comp
-          (fun e => if omega e then
-            hexagonalTorusSweepEdgeOdds L y0 y1 y2 e else 1)
+  refine Fintype.prod_equiv (triHexTorusStarSweepEdgeEquiv L) _ _ ?_
+  rintro ⟨z, i⟩
+  rw [hexagonalTorusActiveConfigEquiv_direction]
+  simp [hexagonalTorusSweepEdgeOdds]
 
 lemma fintype_prod_ite_eq_pow_card_subtype
     {I : Type*} [Fintype I] (P : I → Prop) [DecidablePred P]
@@ -1124,14 +1075,10 @@ lemma triangularTorus_activeZ_eq_closedProduct_mul_globalConfigSum
           (triHexTorusSectorClusterWeight L q) := by
   classical
   unfold activeZ triangleFKGlobalConfigSum
-  rw [← (triangularTorusActiveConfigEquiv L).symm.sum_comp
-    (fun omega => activeWeight (triangularTorusGraph L) pf q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
+  refine Fintype.sum_equiv (triangularTorusActiveConfigEquiv L) _ _ fun omega => ?_
   rw [triangularTorus_activeWeight_eq_closedProduct_mul_cellWeight
     L pf q y0 y1 y2 hodds]
-  rw [(triangularTorusActiveConfigEquiv L).apply_symm_apply config]
 
 lemma hexagonalTorus_activeZ_eq_closedProduct_mul_globalConfigSum
     (L : ℕ) [Fact (2 < L)] (pf : Sym2 (HexTorusVertex L) → ℝ)
@@ -1144,14 +1091,10 @@ lemma hexagonalTorus_activeZ_eq_closedProduct_mul_globalConfigSum
           (triHexTorusSectorClusterWeight L q) := by
   classical
   unfold activeZ starFKGlobalConfigSum
-  rw [← (hexagonalTorusActiveConfigEquiv L).symm.sum_comp
-    (fun omega => activeWeight (hexagonalTorusGraph L) pf q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
+  refine Fintype.sum_equiv (hexagonalTorusActiveConfigEquiv L) _ _ fun omega => ?_
   rw [hexagonalTorus_activeWeight_eq_closedProduct_mul_cellWeight
     L pf q y0 y1 y2 hodds]
-  rw [(hexagonalTorusActiveConfigEquiv L).apply_symm_apply config]
 
 /-! ## F. Star–triangle identities on the torus -/
 
@@ -1256,16 +1199,10 @@ lemma triangularTorus_activeNumer_sector_eq
             observable sector) := by
   classical
   unfold activeNumer triangleFKGlobalConfigSum triangularTorusSectorObservable
-  rw [← (triangularTorusActiveConfigEquiv L).symm.sum_comp
-    (fun omega => observable (fun z => triangleFKLocalConnectivity
-      (triangularTorusActiveConfigEquiv L omega z)) *
-        activeWeight (triangularTorusGraph L) pf q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
+  refine Fintype.sum_equiv (triangularTorusActiveConfigEquiv L) _ _ fun omega => ?_
   rw [triangularTorus_activeWeight_eq_closedProduct_mul_cellWeight
     L pf q y0 y1 y2 hodds]
-  rw [(triangularTorusActiveConfigEquiv L).apply_symm_apply config]
   ring
 
 lemma hexagonalTorus_activeNumer_sector_eq
@@ -1282,16 +1219,10 @@ lemma hexagonalTorus_activeNumer_sector_eq
             observable sector) := by
   classical
   unfold activeNumer starFKGlobalConfigSum hexagonalTorusSectorObservable
-  rw [← (hexagonalTorusActiveConfigEquiv L).symm.sum_comp
-    (fun omega => observable (fun z => starFKLocalConnectivity
-      (hexagonalTorusActiveConfigEquiv L omega z)) *
-        activeWeight (hexagonalTorusGraph L) pf q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
+  refine Fintype.sum_equiv (hexagonalTorusActiveConfigEquiv L) _ _ fun omega => ?_
   rw [hexagonalTorus_activeWeight_eq_closedProduct_mul_cellWeight
     L pf q y0 y1 y2 hodds]
-  rw [(hexagonalTorusActiveConfigEquiv L).apply_symm_apply config]
   ring
 
 lemma triHexFK_torus_activeSectorRatio_eq
