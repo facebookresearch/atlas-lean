@@ -32,6 +32,10 @@ open scoped BigOperators
 /-- Independent Gaussian vectors, one for each round. Centering and normalizing each vector gives
 the source's random unit direction orthogonal to the all-ones vector.
 
+The Gaussian realization is this module's: the source chooses a uniformly random unit vector
+orthogonal to the all-ones vector, and centering and normalizing a standard Gaussian vector gives
+that law, a standard fact the source does not state.
+
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
 STOC 2006, FINDBISECTION, printed p. 387. -/
 abbrev ProjectionSeed (n : ℕ) := ℕ → Fin n → ℝ
@@ -40,10 +44,14 @@ abbrev ProjectionSeed (n : ℕ) := ℕ → Fin n → ℝ
 and normalizing, this realizes the uniform law on the unit sphere orthogonal to the all-ones
 vector used by FINDBISECTION.
 
+The Gaussian realization is this module's: the source chooses a uniformly random unit vector
+orthogonal to the all-ones vector, and centering and normalizing a standard Gaussian vector gives
+that law, a standard fact the source does not state.
+
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
-STOC 2006, FINDBISECTION and the Gaussian projection discussion, printed p. 387. -/
+STOC 2006, FINDBISECTION, printed p. 387. -/
 noncomputable def randomProjectionSeedLaw (n : ℕ) : Measure (ProjectionSeed n) :=
-  Measure.pi fun _ : ℕ => Measure.pi fun _ : Fin n => gaussianReal 0 1
+  Measure.infinitePi fun _ : ℕ => Measure.pi fun _ : Fin n => gaussianReal 0 1
 
 instance instIsProbabilityMeasureRandomProjectionSeedLaw (n : ℕ) :
     IsProbabilityMeasure (randomProjectionSeedLaw n) := by
@@ -85,7 +93,7 @@ noncomputable def randomWalkProbability {n : ℕ} (H : State (Fin n)) (t : ℕ)
 /-- The total squared distance of the walk distributions from the uniform distribution.
 
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
-STOC 2006, the potential `ψ(t)` in Section 3, printed p. 386. -/
+STOC 2006, the potential `ψ(t)` in Section 3, printed pp. 386–387. -/
 noncomputable def randomWalkPotential (n : ℕ) (t : ℕ) (H : State (Fin n)) : ℝ :=
   ∑ u, ∑ v, (randomWalkProbability H t u v - (n : ℝ)⁻¹) ^ 2
 
@@ -100,7 +108,7 @@ def IsMixing (n : ℕ) (t : ℕ) (H : State (Fin n)) : Prop :=
 private noncomputable def lowerHalf (n : ℕ) (score : Fin n → ℝ) : Bisection (Fin n) n := by
   classical
   let ordered := (Finset.univ.toList).insertionSort
-    (fun u v => (score u, u) ≤ (score v, v))
+    (fun u v => toLex (score u, u) ≤ toLex (score v, v))
   have hperm : ordered ~ (Finset.univ : Finset (Fin n)).toList := by
     dsimp [ordered]
     exact List.perm_insertionSort _ _
@@ -130,28 +138,29 @@ public theorem_wanted randomProjection_expectedPotentialDrop :
     ∃ c : ℝ, 0 < c ∧
       ∀ (n T : ℕ) (heven : Even n) (hn : 2 ≤ n)
         (response : MatchingPlayer (Fin n) n) (t : Fin T),
-        let game := cutMatchingGame (Fin n) n T rfl heven hn
-        (∫ seed, randomWalkPotential n (t.val + 1)
-            (game.run (randomProjectionCutPlayer n seed) response t.succ)
-            ∂randomProjectionSeedLaw n) ≤
-          (1 - c / Real.log n) *
-            ∫ seed, randomWalkPotential n t.val
-              (game.run (randomProjectionCutPlayer n seed) response t.castSucc)
-              ∂randomProjectionSeedLaw n
+        let game := cutMatchingGame (Fin n) n T (Fintype.card_fin n) heven hn
+        ∀ seed : ProjectionSeed n,
+          (∫ z, randomWalkPotential n (t.val + 1)
+              (game.run (randomProjectionCutPlayer n (Function.update seed (t.val + 1) z))
+                response t.succ)
+              ∂(Measure.pi fun _ : Fin n => gaussianReal 0 1)) ≤
+            (1 - c / Real.log n) *
+              randomWalkPotential n t.val
+                (game.run (randomProjectionCutPlayer n seed) response t.castSucc)
 
-/-- **High-probability mixing in logarithmic-squared rounds.** There are positive constants such
-that, against every matching-player strategy, after `O(log² n)` rounds the random-projection
-strategy produces a mixing sequence and a terminal multigraph of edge expansion at least `1 / 2`
-with probability at least `1 - n⁻ᶜ`.
+/-- **High-probability mixing in logarithmic-squared rounds.** For every positive failure
+exponent `c`, there is a positive constant `C` such that, against every matching-player strategy,
+after `C * (⌊log₂ n⌋ + 1)²` rounds the random-projection strategy produces a mixing sequence and a
+terminal multigraph of edge expansion at least `1 / 2` with probability at least `1 - n⁻ᶜ`.
 
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
 STOC 2006, the mixing criterion, printed p. 386, FINDBISECTION and Lemmas 3.1–3.3, printed p. 387,
 and the high-probability `O(log² n)` conclusion, printed p. 388. -/
 public theorem_wanted randomProjection_mixesInLogSquaredRounds :
-    ∃ C c : ℕ, 0 < C ∧ 0 < c ∧
+    ∀ c : ℕ, 0 < c → ∃ C : ℕ, 0 < C ∧
       ∀ (n : ℕ) (heven : Even n) (hn : 2 ≤ n),
         let T := C * (Nat.log 2 n + 1) ^ 2
-        let game := cutMatchingGame (Fin n) n T rfl heven hn
+        let game := cutMatchingGame (Fin n) n T (Fintype.card_fin n) heven hn
         ∀ response : MatchingPlayer (Fin n) n,
           1 - ((n : ℝ) ^ c)⁻¹ ≤
             (randomProjectionSeedLaw n).real {seed |
