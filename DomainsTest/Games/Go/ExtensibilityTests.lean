@@ -17,7 +17,7 @@ ownership, infinite-result rules and the concrete Go agreement adapter. -/
 namespace Go.ExtensibilityTests
 
 /-- Both outcomes of the single chosen action must be covered. -/
-private abbrev branchSpec : GameSpec where
+abbrev branchSpec : GameSpec where
   State := Nat
   Action := Unit
   Result := Nat × Nat
@@ -62,7 +62,7 @@ example (n : Nat) : ¬ Nonempty (branchSpec.Certificate .black (fun o => o.1 = 1
   | respond owner enabled next => exact owner rfl
 
 /-- Infinite play is permitted and has an explicitly chosen outcome convention. -/
-private abbrev infiniteSpec : GameSpec where
+abbrev infiniteSpec : GameSpec where
   State := Nat
   Action := Unit
   Result := Nat

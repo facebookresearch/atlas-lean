@@ -18,10 +18,10 @@ open PureEyeLeaf
 set_option maxRecDepth 4096
 set_option maxHeartbeats 2000000
 
-private def middle : Point 1 3 := (0, 1)
-private def board : Board 1 3 := fun p => if p = middle then some .black else none
-private def setup := State.fromBoard board .white
-private def witness : Witness 1 3 where
+def middle : Point 1 3 := (0, 1)
+def board : Board 1 3 := fun p => if p = middle then some .black else none
+def setup := State.fromBoard board .white
+def witness : Witness 1 3 where
   cores := [⟨middle, {middle}⟩]
   rooms := [{(0, 0)}, {(0, 2)}]
 

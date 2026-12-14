@@ -9,7 +9,7 @@
   "atlas_mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
   "source_toolchain": "leanprover/lean4:v4.37.0-rc1",
   "source_mathlib_commit": "9a422c5b432b4aff2bbb4f8c6a3dd49f0c778e52",
-  "validation": "source-only: Lean 4.36 port not yet compiled; prior 4.37 evidence is not port acceptance",
+  "validation": "All 30 production and five test/diagnostic modules compile on pinned Lean/Mathlib 4.36.0; the compiled axiom and dependency policy audit passes for all 35 modules.",
   "production": [
     {
       "source": "GoFormal/Board.lean",
@@ -192,15 +192,16 @@
       "source_sha256": "e98e758ad06c1ad858e94a28b229ddac372c9ee3a54e3ed79ded48221fdc77b2",
       "source_bytes": 7091,
       "path": "Domains/Games/Go/CaptureInvariant.lean",
-      "sha256": "e7074bb5382cec7e323edf4b2b09d1932677463897ed1eb69b7aa4b3120e061b",
-      "bytes": 7244,
+      "sha256": "7c7dc1651c7bc4fc83a29a26dc4d02fd2f90d037a6de3fc89f9698f65b83a579",
+      "bytes": 7216,
       "transformation": [
         "Meta license header",
         "modern module/public exposed declarations",
         "import prefix GoFormal to Domains.Games.Go",
         "namespace GoFormal to Go",
         "move diagnostic prints to test library",
-        "remove stale module progress wording"
+        "remove stale module progress wording",
+        "use the pinned Mathlib Finset.nonempty_of_ne_empty and Nonempty.ne_empty APIs"
       ]
     },
     {
@@ -208,15 +209,16 @@
       "source_sha256": "366989533c8b322d68f278d902645a81126f94c5865c11485ca114f40654a5bc",
       "source_bytes": 4554,
       "path": "Domains/Games/Go/RoomReserve.lean",
-      "sha256": "9ad0323dc802078cc5ef3f54125ebfb04fa78425c6c2941ef9653fb9ea1c71f2",
-      "bytes": 4736,
+      "sha256": "6b5a28b9cd5317a3b766a9a93a979eb29f2d9a190e3ce56fe2542f2658f4c62c",
+      "bytes": 4732,
       "transformation": [
         "Meta license header",
         "modern module/public exposed declarations",
         "import prefix GoFormal to Domains.Games.Go",
         "namespace GoFormal to Go",
         "move diagnostic prints to test library",
-        "remove stale module progress wording"
+        "remove stale module progress wording",
+        "use the pinned Mathlib Finset.nonempty_of_ne_empty API"
       ]
     },
     {
@@ -288,15 +290,16 @@
       "source_sha256": "41b77421fe52b3eee5adba11ec900ace94dd1e32e96720a0cddbdd5c7a40fd1e",
       "source_bytes": 11905,
       "path": "Domains/Games/Go/BoardValidity.lean",
-      "sha256": "c84ac7cba6bcc4c217b5eb3f20f8d35655a369689f73430f9e3bb47e9be4cf7f",
-      "bytes": 11978,
+      "sha256": "39f3887ca8e81a2885a69fc457dd8db4f4be4d63deb94f6fe471bcf23f8d5409",
+      "bytes": 11974,
       "transformation": [
         "Meta license header",
         "modern module/public exposed declarations",
         "import prefix GoFormal to Domains.Games.Go",
         "namespace GoFormal to Go",
         "move diagnostic prints to test library",
-        "remove stale module progress wording"
+        "remove stale module progress wording",
+        "use the pinned Mathlib Finset.nonempty_of_ne_empty API"
       ]
     },
     {
@@ -432,15 +435,16 @@
       "source_sha256": "ccec4624cb447cb2458be4e9bdafd65d233de985033ff75ab1981808b222f8bb",
       "source_bytes": 4623,
       "path": "Domains/Games/Go/PureEyeLeaf.lean",
-      "sha256": "e41c50939d19480e7fe433c60a7ba561ae6eb9f192ce99f88fc22d0a18626bea",
-      "bytes": 4829,
+      "sha256": "1562e112179567584139ff6fdffdeea99db82bb001e102f199cda2f9441bffd5",
+      "bytes": 4948,
       "transformation": [
         "Meta license header",
         "modern module/public exposed declarations",
         "import prefix GoFormal to Domains.Games.Go",
         "namespace GoFormal to Go",
         "move diagnostic prints to test library",
-        "remove stale module progress wording"
+        "remove stale module progress wording",
+        "expose finite scan helpers used by public definitions in Lean 4.36"
       ]
     },
     {
@@ -464,15 +468,16 @@
       "source_sha256": "d47dad95868696da7c4b076c83c9beabbf4f64633d411818a994fa85f2194a69",
       "source_bytes": 575,
       "path": "Domains/Games/Go/RuleProfiles.lean",
-      "sha256": "8aaed2915b5715b7df013a98597524f4d159e4de5096900653c55525bbac51ce",
-      "bytes": 770,
+      "sha256": "8f46953ddd7c21260f7c108fe06feac3b407c7c19408d39afbcb6ff13623fce7",
+      "bytes": 800,
       "transformation": [
         "Meta license header",
         "modern module/public exposed declarations",
         "import prefix GoFormal to Domains.Games.Go",
         "namespace GoFormal to Go",
         "move diagnostic prints to test library",
-        "remove stale module progress wording"
+        "remove stale module progress wording",
+        "import norm_num explicitly for Lean 4.36"
       ]
     },
     {
@@ -504,22 +509,31 @@
       "source": "GoFormal/ExtensibilityTests.lean",
       "source_sha256": "1e484910c6db5b389663181901b44ba6afe36720d4e35dab61d75ff897783d2d",
       "path": "DomainsTest/Games/Go/ExtensibilityTests.lean",
-      "sha256": "76bb6e4a53636766733c2e6eafee04e6dd9c544479e4271fff5cb205f6048239",
-      "bytes": 4413
+      "sha256": "80945526bcfcb0d36a10bd90f52fd44f3f7ce74aa3030e2ce7989bd00920afc0",
+      "bytes": 4397,
+      "transformation": [
+        "expose test specification types for Lean 4.36 module compilation"
+      ]
     },
     {
       "source": "GoFormal/PureEyeLeafTests.lean",
       "source_sha256": "fb161ab5d18500561c2d42c14c5f5d129f06b86c27f6905fe83e969e15834724",
       "path": "DomainsTest/Games/Go/PureEyeLeafTests.lean",
-      "sha256": "9e72e56627f8e9c25129d5e3dfc4aaf313ac62951920552ae5ad710aa0a74f32",
-      "bytes": 1607
+      "sha256": "9a980fb0c58de0b2b5db5058d9fc9a4d4c73429d140f3c8178f32aebb37da072",
+      "bytes": 1575,
+      "transformation": [
+        "expose fixtures referenced by public theorem statements in Lean 4.36"
+      ]
     },
     {
       "source": "GoFormal/KomiExamples.lean",
       "source_sha256": "3571a2d0a632fdb44207a804e38d4ed0dca068e6ac43b50a076cc8e28a6b54a8",
       "path": "DomainsTest/Games/Go/KomiTests.lean",
-      "sha256": "ff2bee49638cc9ee08174fb472bffad839ae1e4c3af7db4764e6823467d8b0ee",
-      "bytes": 827
+      "sha256": "01437dce573af061dbd31f53b4529d937225eb30fa947de5a55ea615eeb346b5",
+      "bytes": 792,
+      "transformation": [
+        "import norm_num explicitly and use kernel-checked numeric proofs"
+      ]
     }
   ],
   "compiled_proof_audit": {
@@ -571,5 +585,6 @@
     "generated root certificates",
     "OD tooling/artifacts",
     "empty 5x5 theorem"
-  ]
+  ],
+  "validated_atlas_base_commit": "5d2bbea27beea4c52237341f01ad734ae807f723"
 }

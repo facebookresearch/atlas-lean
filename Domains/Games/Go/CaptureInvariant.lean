@@ -98,7 +98,7 @@ theorem stone_result_sanko_facts {s : State rows cols} {played : Point rows cols
       have equal := (Prod.mk.inj (Option.some.inj stone)).1
       refine ⟨vacant, equal.symm, ?_⟩
       rw [←equal]
-      exact Finset.ne_empty_iff_nonempty.mp nonzero
+      exact Finset.nonempty_of_ne_empty nonzero
   · simp [stoneResult?, vacant] at stone
 
 
@@ -109,7 +109,7 @@ theorem stone_result_sanko_of_liberty {s : State rows cols} {played : Point rows
     s.stoneResult? Rules.sanko played = some (s.board.placeAndCapture s.toMove played,
       s.prisoners.add s.toMove
         ((s.board.set played (some s.toMove)).capturedBy s.toMove played).card) := by
-  have nonzero := Finset.ne_empty_iff_nonempty.mpr liberty
+  have nonzero := liberty.ne_empty
   dsimp only [Board.placeAndCapture] at nonzero
   simp [stoneResult?, Rules.sanko, vacant, nonzero, Board.placeAndCapture]
 

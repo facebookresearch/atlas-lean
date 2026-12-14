@@ -90,7 +90,7 @@ theorem enemy_liberty_after_placement {b : Board rows cols} {mover : Color}
   by_contra noLiberty
   have noLib : placed.liberties (placed.component seed) = ∅ := by
     by_contra nonzero
-    exact noLiberty (Finset.ne_empty_iff_nonempty.mp nonzero)
+    exact noLiberty (Finset.nonempty_of_ne_empty nonzero)
   have bounded : b.liberties (b.component seed) ⊆ {played} := by
     intro p member
     by_cases equal : p = played

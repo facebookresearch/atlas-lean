@@ -26,7 +26,7 @@ theorem capturedBy_of_single_liberty {b : Board rows cols} {owner : Color}
   have noLib : placed.liberties (placed.component seed) = ∅ := by
     rw [sameChain]
     by_contra nonzero
-    obtain ⟨q, member⟩ := Finset.ne_empty_iff_nonempty.mp nonzero
+    obtain ⟨q, member⟩ := Finset.nonempty_of_ne_empty nonzero
     obtain ⟨_, empty, a, aChain, adjacent⟩ := Finset.mem_filter.mp member
     have different : q ≠ played := by
       intro equal

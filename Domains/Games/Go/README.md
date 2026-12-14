@@ -132,6 +132,10 @@ ownership. `PureEyeLeafTests.lean` checks a complete 1×3 strategy and rejects a
 missing-eye witness and an unsafe stopping-pass state. `KomiTests.lean` checks
 exact zero, 6.5 and 7.5 point compensation. `ProofAudit.lean` prints the axioms of the public proof chain for compiled validation.
 
-The original development was checked on Lean 4.37.0-rc1. This contribution
-targets ATLAS's pinned Lean/Mathlib 4.36.0 and requires a fresh build there;
-the original build is not evidence of compatibility with ATLAS's pins.
+The original development used Lean 4.37.0-rc1. This port is checked on ATLAS's
+pinned Lean/Mathlib 4.36.0: all 30 production modules and five test/diagnostic
+modules compile, and the compiled policy audit checks all 35 modules.
+`ProofAudit.lean` checks the axioms of the public proof chain.
+
+Run `scripts/check.sh` for the repository checks and
+`lake env lean DomainsTest/Games/Go/ProofAudit.lean` for the focused axiom output.

@@ -31,13 +31,15 @@ def Witness.Valid (w : Witness rows cols) : Prop :=
     (∀ p ∈ a, ∃ q ∈ core.stones, Adjacent p q) ∧
     (∀ p ∈ b, ∃ q ∈ core.stones, Adjacent p q))
 
-private def members (points : Finset (Point rows cols)) : List (Point rows cols) :=
+/-- Enumerate a supplied finite set in the board's canonical point order. -/
+def members (points : Finset (Point rows cols)) : List (Point rows cols) :=
   (Playout.points rows cols).filter (fun p => decide (p ∈ points))
 
 private theorem mem_members (points : Finset (Point rows cols)) (p : Point rows cols) :
     p ∈ members points ↔ p ∈ points := by simp [members]
 
-private def vitalTo (core : Core rows cols) (room : Finset (Point rows cols)) : Bool :=
+/-- Every room point must touch a supplied core stone. -/
+def vitalTo (core : Core rows cols) (room : Finset (Point rows cols)) : Bool :=
   (members room).all (fun p => (members core.stones).any (fun q => decide (Adjacent p q)))
 
 /-- Bounded scans of the supplied cores/rooms and actual board points. -/
