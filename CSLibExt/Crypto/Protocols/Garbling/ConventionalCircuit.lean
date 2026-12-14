@@ -136,7 +136,8 @@ end ConventionalCircuit
 a vector of `n` tokens. Encoding data `e` is projective if for all inputs `x`, `x'` and every
 `i < n`, the `i`th tokens of `En e x` and `En e x'` have the same length, and they are equal when
 `x` and `x'` have the same `i`th bit. With `L = List Bool` and `len = List.length` these are the
-source's strings and lengths.
+source's strings and lengths. The source requires the garbled input to be an `n`-vector; here `En`
+returns one by its type.
 
 Source: [M. Bellare, V. T. Hoang and P. Rogaway, *Foundations of Garbled Circuits*, full version
 of 1 October 2012 (§3.2)][bellare2012foundations-full]. -/
@@ -184,8 +185,8 @@ theorem isProjectiveEncoding_iff {n : ℕ} {E L : Type*} (len : L → ℕ)
     refine ⟨?_, fun hi => by rw [hi]⟩
     cases x i <;> cases x' i <;> simp [hlen]
 
-/-- **Main's projective garbling schemes are projective in the sense of the source.** Let `S` be a
-`Cslib.Crypto.ProjectiveGarbling.Scheme`, whose encoding data is a family of label pairs used
+/-- **When main's projective garbling schemes are projective in the sense of the source.** Let `S`
+be a `Cslib.Crypto.ProjectiveGarbling.Scheme`, whose encoding data is a family of label pairs used
 through `select`, and let `len` measure labels. Viewing `S.garble` as a garbling algorithm that
 ignores the security parameter and returns `(F, e, d)` = (garbled circuit, label pairs, decoder),
 the scheme is projective exactly when in every supported garbling the two labels of each input
