@@ -20,8 +20,6 @@ $$
 
 There are no negative eigenvalues: no $\lambda<0$ admits a solution $x$, not identically zero.
 
-## Depends on
-
 ## Proof depends on
 
 - Lebl §4.1, Example 4.1.4, case $\lambda>0$.
