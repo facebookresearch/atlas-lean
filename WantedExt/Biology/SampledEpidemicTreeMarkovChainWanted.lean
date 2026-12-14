@@ -23,22 +23,24 @@ infectives (Theorem 6.3), and an explicit likelihood of the sampled tree (Coroll
 
 ## References
 
-* A. Lambert, H. K. Alexander and T. Stadler, *Phylogenetic analysis accounting for age-dependent
-  death and sampling with applications to epidemics*, J. Theoret. Biol. 352 (2014), 60–70;
-  numbering of arXiv:1306.3427v1: Theorem 6.3, (12)–(14) and Corollary 6.4.
+* [Lambert, Alexander and Stadler, *Phylogenetic analysis accounting for age-dependent death and
+  sampling with applications to epidemics* (Theorem 6.3, (12)–(14) and
+  Corollary 6.4)][lambert2013phylogenetic].
 -/
 
 @[expose] public section
 
 open MeasureTheory Set Domains.Biology.Epidemiology.SampledEpidemicTree
+open Domains.Biology.PopulationGenetics
 open scoped ENNReal
 
 namespace WantedExt.Biology.SampledEpidemicTreeMarkovChainWanted
 
 /-- **The coalescence and sampling times of a sampled epidemic tree form a killed Markov chain**
-(Lambert, Alexander and Stadler 2013, Theorem 6.3 and Corollary 6.4). Let `W` be the `q`-scale
-function of the contour of unsampled infectives. There is a killed Markov chain `L` whose
-transitions depend only on the last sampling time, such that:
+(Lambert, Alexander and Stadler, Theorem 6.3 and Corollary 6.4). Let `W` be the `q`-scale
+function of the contour of unsampled infectives, the scale function of `killedLifespanMeasure M`.
+There is a killed Markov chain `L` whose transitions depend only on the last sampling time, such
+that:
 
 * the sampling and coalescence times `S₁, (R₂, S₂), (R₃, S₃), …` of the tips sampled by time
   `t`, read in contour order, have the law of `L`: for every `n`, the law of the first `n + 1`
@@ -60,14 +62,15 @@ transitions depend only on the last sampling time, such that:
   exactly `n + 1` tips with positive probability, the law of the sampled tree conditional on
   having exactly `n + 1` tips is the normalized measure with density `L_S`.
 
-The source's remark after Theorem 6.3, on the chain conditioned on its number of samples, and its
-likelihood `L_n` in Corollary 6.4 are not stated here; the last clause states the law of the
-sampled tree conditional on its number of tips.
+The last clause, the law conditional on exactly `n + 1` tips, is derived here from the
+likelihood `L_S`. The source's remark after Theorem 6.3, on the chain conditioned on its number of
+samples, and its likelihood `L_n` in Corollary 6.4 are not stated here.
 
-Source: Lambert, Alexander and Stadler (2013), arXiv:1306.3427v1, Theorem 6.3, (12)–(14) and
-Corollary 6.4. -/
+Source: [Lambert, Alexander and Stadler, *Phylogenetic analysis accounting for age-dependent death
+and sampling with applications to epidemics* (Theorem 6.3, pp. 13–14, (12)–(14), p. 14, and
+Corollary 6.4, p. 15)][lambert2013phylogenetic]. -/
 public theorem_wanted exists_sampledTreeLaw (M : EpidemicModel) (W : ℝ → ℝ)
-    (hW : IsQScaleFunction M W) :
+    (hW : SplittingTree.IsScaleFunction (killedLifespanMeasure M) W) :
     ∃ L : SampledTreeLaw,
       IsLawOfSampledTree M L ∧
       L.first = firstLaw M W ∧
