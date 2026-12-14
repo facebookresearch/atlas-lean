@@ -11,10 +11,7 @@ Let $X$ be a connected graph considered as a one-dimensional CW complex, let $T\
 ## Proof depends on
 
 - [For a CW pair $(X, A)$ with $A$ contractible, the quotient map $X \to X/A$ is a homotopy equivalence](../../../../Topology/algebraic-topology/homotopy-theory/cw-collapse-contractible-subcomplex-homotopy-equivalence.md)
-
-## Expansion
-
-Attach the free basis for the fundamental group of a wedge of circles (Hatcher, Example 1.21, p. 43).
+- [The fundamental group of a wedge of circles is free with basis the loops given by the circles](fundamental-group-of-a-wedge-of-circles.md)
 
 ## Sources
 
