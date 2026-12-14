@@ -1,6 +1,6 @@
 # Graph of the inverse as the coordinate swap of the graph
 
-Let $A$ be a [densely defined operator](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md) on a [separable](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md) complex [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $\mathcal H$. Assume $A$ is injective, and let $A^{-1}$ be its inverse. Let $V: \mathcal H^2 \to \mathcal H^2$ be the unitary operator $V(\phi, \psi) = (\psi, \phi)$. For an operator $B$, $\Gamma(B) = \{(\psi, B\psi) \mid \psi \in D(B)\}$ is its graph. Then $\Gamma(A^{-1}) = V\Gamma(A)$.
+Let $A$ be a [densely defined operator](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md) on a [separable](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md) complex [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $\mathcal H$. Assume $A$ is injective, and let $A^{-1}$ be its inverse. Let $V\colon$ [$\mathcal H^2$](../../hilbert-spaces/hilbert-direct-sum-finite.md) $\to \mathcal H^2$ be the unitary operator $V(\phi, \psi) = (\psi, \phi)$. For an operator $B$, $\Gamma(B) = \{(\psi, B\psi) \mid \psi \in D(B)\}$ is its graph. Then $\Gamma(A^{-1}) = V\Gamma(A)$.
 
 ## Depends on
 
