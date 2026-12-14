@@ -252,7 +252,9 @@ class Fixture:
         base = self.root.parent / f"{self.root.name}-base"
         shutil.rmtree(base, ignore_errors=True)
         (base / "ledger").mkdir(parents=True)
-        (base / "ledger" / "card-moves.jsonl").write_text(self.git("show", f"{self.base}:scripts/card-moves.jsonl"))
+        # git show's output, stripped of its last line feed by self.git, is the ledger's text without it: put it back.
+        ledger = self.git("show", f"{self.base}:scripts/card-moves.jsonl")
+        (base / "ledger" / "card-moves.jsonl").write_text(ledger + "\n" if ledger else "")
         links = base / "links"
         links.mkdir()
         for name in self.git("ls-tree", "--name-only", f"{self.base}:graph/links").splitlines():
@@ -3124,6 +3126,27 @@ def holding(fixture: Fixture) -> dict[str, str]:
 PLACED = [{"topic": f"{HOLDING}/part-02/loose-one", "to": "Algebra/groups", "title": "Loose ones", "reason": "groups"},
           {"topic": f"graph/roadmap/{HOLDING}/part-02/loose-two.md", "to": "Algebra/polynomials", "title": "Loose two"}]
 
+GEOMETRY = {"title": "Geometry", "description": "Shapes.", "fields": [
+    {"slug": "convexity", "title": "Convexity", "description": "Convex sets.", "msc": ["52"], "subfields": []}]}
+
+
+def geometry(fixture: Fixture) -> dict[str, str]:
+    """A second subject, Geometry, in its own area, whose one field (convexity) lists a page: where a place across
+    subjects goes. The article id of each of its pages, by page."""
+    taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+    taxonomy["regions"]["Geometry & Topology"] = ["Geometry"]
+    taxonomy["subjects"]["Geometry"] = GEOMETRY
+    fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+    fixture.write("graph/roadmap/README.md",
+                  PAGES["README.md"] + "\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n")
+    fixture.write("graph/links/Geometry.jsonl", "")
+    pages = {"Geometry/README.md": "# Geometry\n\nShapes.\n\n- [Convexity](convexity/README.md)\n",
+             "Geometry/convexity/README.md": "# Convexity\n\nConvex sets.\n\n- [Hull](hull.md)\n",
+             "Geometry/convexity/hull.md": "# Hull\n\nA planned statement.\n"}
+    ids = {page: fixture.add_page(page, text, subject="Geometry") for page, text in pages.items()}
+    fixture.base = fixture.commit("a second subject")
+    return ids
+
 
 @unittest.skipUnless(shutil.which("git") and shutil.which("grep"), "git and grep are needed")
 class Place(unittest.TestCase):
@@ -3357,6 +3380,101 @@ class Place(unittest.TestCase):
                      "MathlibExt/Algebra/LooseOne: its pages go to two places")
         self.refused([{"topic": f"{HOLDING}/poly-a3.md", "to": "Algebra/groups", "title": "A3"}],
                      "MathlibExt/Algebra/PolyA: placed already by MathlibExt/Algebra/PolyA (Algebra/polynomials)")
+
+    def across(self, fixture: Fixture) -> tuple[dict[str, str], str]:
+        """The setup of a move across subjects: a second subject (geometry), the row of a page that moves written as the
+        sync writes a docstring's page (`"from": "docstring"`), and a retirement in the move ledger whose replacement is
+        that page. The second subject's pages' ids, and the moving page's id."""
+        ids = geometry(fixture)
+        moving = self.ids[f"{HOLDING}/part-02/loose-one/loose-one-a.md"]
+        lines = fixture.read("graph/links/Algebra.jsonl").splitlines()
+        lines = [json.dumps({**json.loads(line), "extensions": {"org.atlas-wiki": {"from": "docstring"}}},
+                            ensure_ascii=False) if json.loads(line)["id"] == moving else line for line in lines]
+        fixture.write("graph/links/Algebra.jsonl", "".join(line + "\n" for line in lines))
+        retired = {"statement": "af_" + "e" * 24, "page": "Algebra/polynomials/old-wish", "replaced_by": moving}
+        fixture.write("scripts/card-moves.jsonl", json.dumps(retired) + "\n")
+        fixture.base = fixture.commit("a docstring's row and a retirement replaced by its page")
+        return ids, moving
+
+    def test_a_line_into_another_subject_says_across_and_the_plan_reports_it(self) -> None:
+        geometry(self.fixture)
+        line = {**PLACED[0], "to": "Geometry/convexity"}
+        self.refused([line], 'is not in Algebra; place moves a topic within its subject only, unless the line says '
+                             '"across": true')
+        self.refused([{**line, "across": "yes"}], "'across' must be true or false")
+        self.refused([{**PLACED[0], "across": True}], 'it says "across": true, but Algebra/groups is in Algebra')
+        self.refused([{**line, "to": "Geometry/plane", "across": True}],
+                     "Geometry/plane is not a field or subfield of Geometry")
+        self.refused([{**line, "title": "Convexity", "across": True}], "'Convexity' is the title of Geometry/convexity")
+        moving = self.ids[f"{HOLDING}/part-02/loose-one/loose-one-a.md"]
+        self.refused([{**line, "across": True}], "it moves held pages", held=[moving])
+        result = self.place([{**line, "across": True, "held_ok": True}, PLACED[1]], "--plan-only", held=[moving])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        out = result.stdout
+        self.assertIn(f"  {HOLDING}/part-02/loose-one/README.md -> Geometry/convexity/loose-one/README.md\n", out)
+        self.assertIn("  across: Algebra -> Geometry: the 3 rows go from graph/links/Algebra.jsonl to "
+                      "graph/links/Geometry.jsonl, ids kept\n", out)
+        self.assertEqual(out.count("  across: "), 1)
+        self.assertIn(f"  held: {moving}, Algebra -> Geometry\n", out)
+        self.assertIn('  taxonomy: + "MathlibExt/Algebra/LooseOne": {"to": "Geometry/convexity", "title": "Loose ones", '
+                      '"folder": "loose-one"}\n', out)
+        self.assertIn("  Geometry/convexity: 2 entries once placed\n", out)
+
+    def test_an_apply_across_subjects_moves_the_rows_into_the_other_subjects_file(self) -> None:
+        fixture = self.fixture
+        geometry_ids, moving = self.across(fixture)
+        before = {json.loads(line)["id"]: line for line in fixture.read("graph/links/Algebra.jsonl").splitlines()}
+        others = fixture.read("graph/links/Geometry.jsonl").splitlines()
+        lines = [{**PLACED[0], "to": "Geometry/convexity", "across": True}, PLACED[1]]
+        result = self.place(lines)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("rows moved to another subject's links file, ids kept: 3 (to graph/links/Geometry.jsonl)",
+                      result.stdout)
+        roadmap = fixture.root / "graph" / "roadmap"
+        old, new = f"{HOLDING}/part-02/loose-one", "Geometry/convexity/loose-one"
+        for name in ("README.md", "loose-one-a.md", "loose-one-b.md"):
+            self.assertTrue((roadmap / new / name).is_file(), name)
+        self.assertFalse((roadmap / HOLDING / "part-02").exists())
+        # Each row leaves Algebra's file whole and joins Geometry's, its id and every byte kept but for its page.
+        algebra = {json.loads(line)["id"]: line for line in fixture.read("graph/links/Algebra.jsonl").splitlines()}
+        geometry_rows = fixture.read("graph/links/Geometry.jsonl").splitlines()
+        for name in ("README.md", "loose-one-a.md", "loose-one-b.md"):
+            article = self.ids[f"{old}/{name}"]
+            self.assertNotIn(article, algebra)
+            line = before[article].replace(f'"../roadmap/{old}/{name}"', f'"../roadmap/{new}/{name}"')
+            self.assertNotEqual(line, before[article])
+            self.assertEqual(geometry_rows.count(line), 1, line)
+        self.assertIn('"from": "docstring"', next(line for line in geometry_rows if moving in line))
+        self.assertEqual([line for line in geometry_rows if line in others], others)
+        self.assertEqual(len(geometry_rows), len(others) + 3)
+        self.assertEqual(set(algebra), set(before) - {self.ids[f"{old}/{name}"] for name in
+                                                      ("README.md", "loose-one-a.md", "loose-one-b.md")}
+                         - {self.ids[f"{HOLDING}/part-02/README.md"]})
+        self.assertEqual(fixture.read("graph/roadmap/Geometry/convexity/README.md"),
+                         "# Convexity\n\nConvex sets.\n\n- [Hull](hull.md)\n- [Loose ones](loose-one/README.md)\n")
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/README.md"),
+                         PAGES["Algebra/polynomials/README.md"] + "- [Loose two](loose-two.md)\n")
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertEqual(placements["MathlibExt/Algebra/LooseOne"],
+                         {"to": "Geometry/convexity", "title": "Loose ones", "folder": "loose-one"})
+        self.assertEqual({row["to"] for row in fixture.fragment()},
+                         {f"{new}/loose-one-a", f"{new}/loose-one-b", new, "Algebra/polynomials/loose-two"})
+        # The retirement's replacement is found by its id, which the move kept: it leads to the page's new address.
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+        self.assertEqual(json.loads(fixture.read("scripts/card-moves.jsonl"))["replaced_by"], moving)
+        # The moves, the pages and the rows are those of a whole-vault apply.
+        other = Fixture(self)
+        holding(other)
+        self.across(other)
+        plan = other.root.parent / f"{other.root.name}-plan.jsonl"
+        plan.write_text("".join(json.dumps(line) + "\n" for line in lines))
+        self.addCleanup(plan.unlink, True)
+        whole = other.tool("place", HOLDING, "--plan", str(plan), "--whole-vault")
+        self.assertEqual(whole.returncode, 0, whole.stdout + whole.stderr)
+        self.assertEqual(self.files(other), self.files(fixture))
+        self.assertEqual(other.fragment(), fixture.fragment())
+        self.assertEqual(set(geometry_ids.values()) & set(algebra), set())
 
     def test_new_placements_go_among_the_others_in_key_order(self) -> None:
         # One placement written over several lines, as scripts/taxonomy.json has some.

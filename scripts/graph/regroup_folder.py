@@ -70,8 +70,14 @@ The modes choose the entries and G:
   "title"}` in scripts/taxonomy.json, with `"folder"` when the topic's folder is not the title's slug, so that the
   generator and the sync place the module there (generate_wiki.topic_folders). A part of FOLDER, and FOLDER itself,
   that the moves empty is reported, to go with its folder page and row (docs/graph/cards.md, an emptied plain folder).
+  A line that says `"across": true` moves its topic into a field or subfield of another subject: the moves, pages and
+  placements are as for any line, and the rows of the pages and folder pages it moves go from its subject's links file
+  to that subject's (graph/links/<Subject>.jsonl), each found by its id and taken out whole, and placed among the
+  other file's rows as the sync places a row (sync_wiki.inserted), with its bytes and id kept; the plan reports each
+  such line, its two subjects and its held pages.
   It refuses a topic outside FOLDER or its parts, or a part; a `to` that is no field or subfield of FOLDER's subject in
-  the taxonomy (a move to another subject moves rows to another links file); a destination that exists or that the
+  the taxonomy, or, on a line that says `"across": true`, of another subject's (a move to another subject moves rows to
+  another links file, so the line must say so); a destination that exists or that the
   ledger records as left; two lines with one topic, destination, or title in one `to`, or a title a placement of `to`
   has already, which the generator would merge; a module the taxonomy places already, of no library of this project,
   whose pages go to two places or stay in FOLDER; and a line that moves a held page without `"held_ok": true`. With
@@ -81,6 +87,8 @@ The modes choose the entries and G:
   its item (and a section that this empties its heading), each emptied part and an emptied FOLDER go with their rows
   (FOLDER's item on its subject's page too), and each topic is listed on the page of the folder it went into, as the
   sync lists a new page (sync_wiki.add_to_listing), the copy of a part's list following (sync_wiki.with_part_lists).
+  After the apply, each moved page's and folder page's row must name its new path, with its id, once, in the links
+  file of its new path's subject.
 
 --dry-run writes nothing in the checkout: it prints the new folders, each move and the ledger rows, and runs every
 `autoform move` in a scratch copy, so that a move Autoform refuses shows; --plan-only prints the plan alone. Both run
@@ -249,6 +257,9 @@ class Plan:
     page_bytes: dict[str, bytes] = field(default_factory=dict)
     #: For place: the article ids of the rows of the folder pages it removes.
     drop_rows: list[str] = field(default_factory=list)
+    #: For place: each article a line moves to another subject, with its subject and the one it goes to, whose links
+    #: file takes its row.
+    relocate: list[tuple[str, str, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -273,6 +284,8 @@ class Placing:
     held: list[str] = field(default_factory=list)
     pages: int = 0
     folders: int = 0
+    #: For a line that says `"across": true`: the subject it goes to, whose links file takes the rows of what it moves.
+    across: str | None = None
 
     @property
     def page(self) -> str:
@@ -794,7 +807,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
 # Placing topics of a not-yet-classified folder ----------------------------------------------------------------------
 
 #: The keys a line of a place plan may have; the first three are required.
-PLACE_KEYS = ("topic", "to", "title", "folder", "reason", "held_ok")
+PLACE_KEYS = ("topic", "to", "title", "folder", "reason", "held_ok", "across")
 #: What a plan's title may not hold: the characters Markdown or HTML would read in the heading and the list item it
 #: becomes (written there as given, with_title), those graph_batch.parse_place refuses in a `Place:` title included, and
 #: `~`, which `~~` makes a strikethrough.
@@ -851,6 +864,8 @@ def plan_lines(path: str) -> list[tuple[int, dict]]:
                 raise Refused(f"--plan {path}:{number}: {key!r} must be a string")
         if "held_ok" in entry and not isinstance(entry["held_ok"], bool):
             raise Refused(f"--plan {path}:{number}: 'held_ok' must be true or false")
+        if "across" in entry and not isinstance(entry["across"], bool):
+            raise Refused(f"--plan {path}:{number}: 'across' must be true or false")
         if "\n" in entry["title"] or "\r" in entry["title"] or len(entry["title"]) > 200:
             raise Refused(f"--plan {path}:{number}: the title must be one line of at most 200 characters")
         if not entry["title"].isprintable() or TITLE_UNSAFE & set(entry["title"]) or "://" in entry["title"]:
@@ -964,8 +979,10 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
     if not (under(folder_path) / "README.md").is_file():
         raise Refused(f"{folder_path}: no folder page (README.md) there")
     subject = folder_path.split("/")[0]
-    fields = {f"{subject}/{path}": spec["title"]
-              for path, spec in wiki.taxonomy_folders(taxonomy["subjects"][subject]["fields"])}
+    # The fields and subfields of every subject, with their titles: a line goes into one of its own subject's, or, when
+    # it says "across": true, into one of another subject's.
+    fields = {f"{name}/{path}": spec["title"] for name, entry in taxonomy["subjects"].items()
+              for path, spec in wiki.taxonomy_folders(entry["fields"])}
     lines = plan_lines(options.plan)
     held = held_ids(options.held)
     rows = folder_rows(folder_path)
@@ -1000,11 +1017,16 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
             raise Refused(f"{where}: placed by line {seen[topic]} already")
         seen[topic] = number
         to = roadmap_id(entry["to"]).rstrip("/")
-        if to.split("/")[0] != subject:
-            raise Refused(f"{where}: {to} is not in {subject}; place moves a topic within its subject only (a move to "
-                          "another subject also moves its rows to another links file)")
+        target = to.split("/")[0]
+        across = entry.get("across", False)
+        if target != subject and not across:
+            raise Refused(f"{where}: {to} is not in {subject}; place moves a topic within its subject only, unless the "
+                          'line says "across": true (a move to another subject also moves its rows to another links '
+                          "file)")
+        if across and target == subject:
+            raise Refused(f'{where}: it says "across": true, but {to} is in {subject}, the topic\'s own subject')
         if to not in fields:
-            raise Refused(f"{where}: {to} is not a field or subfield of {subject} in scripts/taxonomy.json")
+            raise Refused(f"{where}: {to} is not a field or subfield of {target} in scripts/taxonomy.json")
         if not (under(to) / "README.md").is_file():
             raise Refused(f"{where}: {to} has no folder page (README.md)")
         title = entry["title"].strip()
@@ -1032,7 +1054,7 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
             if os.path.lexists(under(candidate)):
                 raise Refused(f"{where}: {candidate} exists already")
         placing = Placing(number, topic, to, title, new_name, is_folder, at, entry.get("reason", ""),
-                          entry.get("held_ok", False))
+                          entry.get("held_ok", False), across=target if across else None)
         placings.append(placing)
     targets: dict[str, int] = {}
     for placing in placings:
@@ -1041,6 +1063,7 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         targets[placing.new] = placing.number
 
     moves, ledger, moved, report = [], [], [], []
+    relocate: list[tuple[str, str, str]] = []
     topic_of: dict[str, Placing] = {}
     for placing in placings:
         new = PurePosixPath(placing.new).parent.as_posix() if placing.folder else placing.new
@@ -1050,6 +1073,8 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                            "article_id": article_id})
             suffix = "/README.md" if kind_ == "folder" else ""
             moved.append((old_path + suffix, new_path + suffix, article_id))
+            if placing.across:
+                relocate.append((article_id, subject, placing.across))
             if (address := ledger_path(new_path + suffix, kind_)) in retired:
                 raise Refused(f"--plan line {placing.number}: {address}: the move ledger records that address as left, "
                               "so nothing moves into it")
@@ -1128,12 +1153,17 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                       + (f"  ({placing.reason})" if placing.reason else ""))
         report.append(f"  moves {placing.pages} pages and {placing.folders} folders"
                       + (" (the topic's own folder included)" if placing.folder else ""))
+        if placing.across:
+            report.append(f"  across: {subject} -> {placing.across}: the {placing.pages + placing.folders} rows go from "
+                          f"graph/links/{subject}.jsonl to graph/links/{placing.across}.jsonl, ids kept")
         for key, place in sorted(placing.places.items()):
             report.append(f"  taxonomy: + {json.dumps(key, ensure_ascii=False)}: {json.dumps(place, ensure_ascii=False)}")
         if not placing.places:
             report.append("  taxonomy: nothing (no page of it credits a declaration of this project)")
         if placing.held:
             report.append(f"  held pages it moves (held_ok): {', '.join(placing.held)}")
+            if placing.across:
+                report += [f"  held: {article_id}, {subject} -> {placing.across}" for article_id in placing.held]
         report.append(f"  {placing.at}: {size} entries once placed" + (
             f"; warning: more than {LARGE}, which autoform audit reports; regroup it (nest)" if size > LARGE else ""))
     report.append("emptied, and removed with their folder pages and rows: " + (", ".join(emptied) if emptied else "none"))
@@ -1165,7 +1195,7 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
     plan_ = Plan("place", folder_path, options.base_sha, [], moves, ledger, {}, [], moved, taxonomy_text, notes, None,
                  taxonomy_base)
     plan_.placings, plan_.emptied, plan_.report = placings, emptied, report
-    plan_.page_bytes, plan_.drop_rows = page_bytes, drop_rows
+    plan_.page_bytes, plan_.drop_rows, plan_.relocate = page_bytes, drop_rows, relocate
     return plan_
 
 
@@ -1305,6 +1335,48 @@ def drop_rows(plan_: Plan, journal: Journal) -> list[str]:
     if missing := sorted(wanted - set(removed)):
         raise RuntimeError(f"the rows of the removed folder pages were not found: {', '.join(missing)}")
     return removed
+
+
+def relocate_rows(plan_: Plan, journal: Journal) -> list[str]:
+    """Move the row of each page and folder page a line moves to another subject into that subject's links file: found
+    by its id in its subject's file, which loses it whole, and placed among the other file's rows as the sync places a
+    row (sync_wiki.inserted), with its bytes kept; the ids moved."""
+    if not plan_.relocate:
+        return []
+    leaving: dict[str, set[str]] = {}
+    goes: dict[str, str] = {}
+    for article_id, old, new in plan_.relocate:
+        leaving.setdefault(old, set()).add(article_id)
+        goes[article_id] = new
+    arriving: dict[str, list[dict]] = {}
+    moved: list[str] = []
+    for old, ids in sorted(leaving.items()):
+        path = sync.LINKS / f"{old}.jsonl"
+        base = path.read_bytes()
+        records, ends = sync.records(base.decode("utf-8"))
+        kept = []
+        for line, end in zip(records, ends):
+            article_id = row_id(line) if line.strip() else None
+            if article_id not in ids:
+                kept.append((line, end))
+                continue
+            row = json.loads(line)
+            # The new file gets the row as the sync writes one: it must read so already, or its bytes would change.
+            if json.dumps(row, ensure_ascii=False) != line:
+                raise RuntimeError(f"graph/links/{old}.jsonl: the row {article_id} is not written as the sync writes "
+                                   "a row, so moving it to another links file would change its bytes")
+            arriving.setdefault(goes[article_id], []).append(row)
+            moved.append(article_id)
+        if (missing := sorted(ids - set(moved))) or len(set(moved)) != len(moved):
+            raise RuntimeError(f"graph/links/{old}.jsonl: the rows to move to another subject's file are not each "
+                               f"there once: {', '.join(missing) or 'one is there twice'}")
+        journal.write(path, "".join(line + end for line, end in kept).encode("utf-8"), base=base)
+    for new, rows in sorted(arriving.items()):
+        path = sync.LINKS / f"{new}.jsonl"
+        base = path.read_bytes() if path.exists() else None
+        journal.write(path, sync.inserted(base.decode("utf-8") if base is not None else "", rows).encode("utf-8"),
+                      base=base)
+    return moved
 
 
 def all_groups(group: Group):
@@ -2664,8 +2736,9 @@ def write_fragment(slug: str, base: str, rows: list[dict], journal: Journal, nam
 
 
 def moved_rows_problems(plan_: Plan) -> list[str]:
-    """Each moved page or folder page whose row, found by its id, the sync does not read as about its new path."""
-    found: dict[str, str] = {}
+    """Each moved page or folder page whose row, found by its id, the sync does not read as about its new path, or that
+    is not in the links file of its new path's subject, or is there more than once."""
+    found: dict[str, list[tuple[str, Path]]] = {}
     wanted = {article_id: new for _, new, article_id in plan_.moved}
     for path in sorted(sync.LINKS.glob("*.jsonl")):
         for line in sync.records(path.read_text(encoding="utf-8"))[0]:
@@ -2673,9 +2746,18 @@ def moved_rows_problems(plan_: Plan) -> list[str]:
             if match and match.group() in wanted:
                 row = json.loads(line)
                 if row.get("id") in wanted:
-                    found[row["id"]] = sync.page_key(row)
-    return [f"{new}: its row ({article_id}) " + (f"names {found[article_id]}" if article_id in found else "is gone")
-            for article_id, new in wanted.items() if found.get(article_id) != new]
+                    found.setdefault(row["id"], []).append((sync.page_key(row), path))
+    problems = []
+    for article_id, new in wanted.items():
+        rows = found.get(article_id, [])
+        if len(rows) > 1:
+            problems.append(f"{new}: {len(rows)} rows have its id ({article_id})")
+        elif not rows or rows[0][0] != new:
+            problems.append(f"{new}: its row ({article_id}) " + (f"names {rows[0][0]}" if rows else "is gone"))
+        elif rows[0][1] != sync.links_file(under(new)):
+            problems.append(f"{new}: its row ({article_id}) is in graph/links/{rows[0][1].name}, not in its "
+                            f"subject's graph/links/{sync.links_file(under(new)).name}")
+    return problems
 
 
 def insert_new_rows(plan_: Plan, journal: Journal) -> list[dict]:
@@ -2968,6 +3050,10 @@ def main(argv: list[str]) -> int:
         if plan_.drop_rows:
             gone = drop_rows(plan_, journal)
             log(f"rows of the removed folder pages, removed: {', '.join(gone)}")
+        if plan_.relocate:
+            relocated = relocate_rows(plan_, journal)
+            log(f"rows moved to another subject's links file, ids kept: {len(relocated)} (to "
+                + ", ".join(f"graph/links/{new}.jsonl" for new in sorted({new for _, _, new in plan_.relocate})) + ")")
         if problems := moved_rows_problems(plan_):
             raise RuntimeError("rows left behind: " + "; ".join(problems[:10]))
         log(f"rows: the {len(plan_.moved)} moved pages' rows name their new paths, ids kept")
