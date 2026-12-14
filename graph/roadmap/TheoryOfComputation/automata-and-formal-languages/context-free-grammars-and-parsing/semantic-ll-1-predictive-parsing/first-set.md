@@ -14,5 +14,4 @@ It is defined through derivations, not as the result of a fixpoint computation.
 
 ## Sources
 
-- A. V. Aho, M. S. Lam, R. Sethi, and J. D. Ullman, *Compilers: Principles, Techniques, and Tools*, 2nd ed., Chapter 4.
 - Aho, Lam, Sethi, and Ullman, Compilers: Principles, Techniques, and Tools, 2nd ed., Chapter 4 (predictive parsing).

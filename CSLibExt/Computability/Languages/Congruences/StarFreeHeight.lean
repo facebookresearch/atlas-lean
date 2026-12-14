@@ -42,9 +42,7 @@ concatenation. A generalized regular expression may use complement as well as un
 and Kleene star; its generalized star height is the largest nesting depth of stars, and a language
 has generalized star height at most $n$ when some generalized regular expression of star height at
 most $n$ denotes it. Over any alphabet, every locally star-free language has generalized star height
-$0$. The generalized expressions also allow the language containing only the empty word as a base
-case; over an infinite alphabet that language is not locally star-free, so the converse fails there.
--/
+$0$. -/
 theorem IsStarFree.hasGenHeightLe_zero {L : Language α} (h : IsStarFree L) :
     HasGenHeightLe L 0 := by
   induction h with
@@ -105,7 +103,7 @@ concatenation. A generalized regular expression may use complement as well as un
 and Kleene star; its generalized star height is the largest nesting depth of stars, and a language
 has generalized star height at most $n$ when some generalized regular expression of star height at
 most $n$ denotes it. If $\alpha$ is infinite, then the language containing only the empty word is
-not locally star-free, although it has generalized star height $0$. -/
+not locally star-free. -/
 theorem not_isStarFree_one [Infinite α] : ¬ IsStarFree (1 : Language α) := by
   intro h
   obtain ⟨s, hs⟩ := starFree_nil_singleton_exceptions h
