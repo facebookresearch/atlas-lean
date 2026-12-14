@@ -8,15 +8,6 @@ $$\mathrm{diam}(G) := \max_{\substack{S \subseteq G \setminus \{1\} \\ S = S^{-1
 
 with $\mathrm{diam}(G) = 0$ when $|G| = 1$. Since $G$ is finite, the collection of generating subsets is finite and nonempty (containing $G \setminus \{1\}$), so the maximum is well-defined and finite.
 
-## Depends on
-
-- [Regular Cayley graph](../../../Probability/random-walks/return-probabilities-of-random-walks-on-cayley-g/regular-cayley-graph.md)
-- [Word distance of a finite subset of a group](../../../Geometry/geometric-group-theory/actions-and-coarse-geometry/hilbert-space-compression/word-dist.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - L. Babai and Á. Seress, *On the diameter of permutation groups*, European J. Combin. 13(4) (1992), 231–243, Section 1, [DOI: 10.1016/s0195-6698(05)80029-0](https://doi.org/10.1016/s0195-6698(05)80029-0).
