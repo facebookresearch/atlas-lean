@@ -1,6 +1,6 @@
 # Optimality of equal fractionated doses under Emax pharmacodynamics and the Norton–Simon hypothesis
 
-**Setting.** Let $\xi,\theta,L_0,T,\lambda,\sigma,k_1,k_2>0$ with $L_0<\theta$, let $\tilde k_2=k_2/\sigma$, and let $0<d_{\min}<d_{\max}$ (the source's standing assumption). Tumour volume $L(t)$ grows by the Gompertz law and the cytotoxic effect $\rho$ follows the Norton–Simon hypothesis (kill proportional to the untreated growth rate):
+**Setting.** Let $\xi,\theta,L_0,T,\lambda,\sigma,k_1,k_2>0$ with $L_0<\theta$, let $\tilde k_2=k_2/\sigma$, and let $0<d_{\min}<d_{\max}$ (the source's standing assumption). [Tumour volume](tumour-volume.md) $L(t)$ grows by the Gompertz law and the cytotoxic effect $\rho$ follows the Norton–Simon hypothesis (kill proportional to the untreated growth rate):
 
 $$L'(t)=\xi L(t)\log\Big(\frac{\theta}{L(t)}\Big)\big(1-\rho(t)\big),\qquad L(0)=L_0 .$$
 
@@ -8,7 +8,7 @@ For a function $\rho$ write
 
 $$L_\rho(t)=\theta\exp\Big(\log(L_0/\theta)\,\exp\Big(-\xi\int_0^t\big(1-\rho(s)\big)\,ds\Big)\Big).$$
 
-A schedule is $N$ doses $d_i\in[d_{\min},d_{\max}]$ given at times $0\le t_1<\dots<t_N<T$; put $t_{N+1}=T$. The drug concentration follows one-compartment bolus kinetics $c'(t)=-\lambda c(t)+\sum_{i=1}^N\sigma d_i\,\delta(t-t_i)$ with $c=0$ before the first dose, read in integrated form: a *bolus solution* is a function $c$ integrable on $[0,T]$ with $c(s)=\sigma\sum_{t_i\le s}d_i-\lambda\int_0^sc$ for almost every $s\in[0,T]$. The effect is the Emax response $\rho(t)=k_1c(t)/(k_2+c(t))$. Let
+A schedule is $N$ doses $d_i\in[d_{\min},d_{\max}]$ given at times $0\le t_1<\dots<t_N<T$; put $t_{N+1}=T$. The drug concentration follows one-compartment bolus kinetics $c'(t)=-\lambda c(t)+\sum_{i=1}^N\sigma d_i\,\delta(t-t_i)$ with $c=0$ before the first dose, read in integrated form: a *bolus solution* is a function $c$ integrable on $[0,T]$ with $c(s)=\sigma\sum_{t_i\le s}d_i-\lambda\int_0^sc$ for almost every $s\in[0,T]$. The effect is the Emax [response](../pharmacodynamic-response-models/response.md) $\rho(t)=k_1c(t)/(k_2+c(t))$. Let
 
 $$A=\frac{\prod_{i=1}^N\big(\sum_{j<i}d_je^{\lambda(t_j-t_i)}+d_i+\tilde k_2\big)}{\prod_{i=1}^N\big(\sum_{j\le i}d_je^{\lambda(t_j-t_{i+1})}+\tilde k_2\big)},\qquad \hat f_1(N,d)=\prod_{i=1}^N\Big(1+\frac{d_i}{\tilde k_2}\Big).$$
 
