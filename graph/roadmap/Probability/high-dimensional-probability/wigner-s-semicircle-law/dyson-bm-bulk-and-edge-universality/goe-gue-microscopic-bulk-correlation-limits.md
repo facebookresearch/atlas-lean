@@ -1,6 +1,21 @@
 # GOE and GUE microscopic bulk correlation limits
 
-Fix $\beta\in\{1,2\}$, with $\beta=1$ for the GOE and $\beta=2$ for the GUE, in the normalization whose limiting density is the semicircle law on $[-2,2]$. Let $p_{N,\beta}^{(k)}$ be the $k$-point eigenvalue correlation function. For every fixed integer $k\ge1$, there is a locally bounded function $\rho_{k,\beta}:\mathbb R^k\to[0,\infty)$ such that
+Fix $\beta\in\{1,2\}$, with $\beta=1$ for the GOE and $\beta=2$ for the GUE, in the normalization whose limiting density is the semicircle law on $[-2,2]$. Let $\mu_{N,\beta}$ be the probability law of the ordered eigenvalues on the Weyl chamber, let $\widetilde\mu_{N,\beta}$ be its symmetrization over all $N!$ permutations, and define the probability-normalized $k$-point marginal by
+
+$$
+p_{N,\beta}^{(k)}(du_1\cdots du_k)
+:=\int_{\mathbb R^{N-k}}\widetilde\mu_{N,\beta}(du_1\cdots du_N).
+$$
+
+For the Gaussian ensembles these measures have smooth densities, denoted by the same symbols. For the GUE, the point-process correlation density $R_{N,k,2}$ and its determinantal kernel $K_N$ satisfy
+
+$$
+R_{N,k,2}(u_1,\ldots,u_k)
+=\det\!\left[K_N(u_i,u_j)\right]_{i,j=1}^k
+=\frac{N!}{(N-k)!}\,p_{N,2}^{(k)}(u_1,\ldots,u_k).
+$$
+
+For every fixed integer $k\ge1$, there is a locally bounded function $\rho_{k,\beta}:\mathbb R^k\to[0,\infty)$ such that
 
 $$
 \frac{p_{N,\beta}^{(k)}\!\left(E+\frac{v_1}{N\rho_{\mathrm{sc}}(E)},\ldots,E+\frac{v_k}{N\rho_{\mathrm{sc}}(E)}\right)}{\rho_{\mathrm{sc}}(E)^k}
@@ -8,6 +23,43 @@ $$
 $$
 
 uniformly for $(\boldsymbol v,E)$ in every compact subset of $\mathbb R^k\times(-2,2)$. In particular, the microscopic limit exists and is independent of the bulk energy $E$.
+
+The limits have explicit sine-kernel formulas. Put
+
+$$
+S(r):=\frac{\sin(\pi r)}{\pi r},
+\qquad S(0):=1.
+$$
+
+For the GUE,
+
+$$
+\rho_{k,2}(v_1,\ldots,v_k)
+=\det\!\left[S(v_i-v_j)\right]_{i,j=1}^k.
+$$
+
+For the GOE, put
+
+$$
+D(r):=S'(r),
+\qquad
+I(r):=\int_0^r S(s)\,ds-\frac12\operatorname{sgn}(r),
+\qquad \operatorname{sgn}(0):=0.
+$$
+
+Then
+
+$$
+\rho_{k,1}(v_1,\ldots,v_k)
+=\operatorname{Pf}\!\left[
+\begin{pmatrix}
+I(v_i-v_j) & S(v_i-v_j)\\
+-S(v_i-v_j) & -D(v_i-v_j)
+\end{pmatrix}
+\right]_{i,j=1}^k,
+$$
+
+where the right side is the Pfaffian of the displayed $2k\times2k$ antisymmetric block matrix.
 
 ## Depends on
 
@@ -20,10 +72,9 @@ uniformly for $(\boldsymbol v,E)$ in every compact subset of $\mathbb R^k\times(
 
 ## Expansion
 
-The GOE Pfaffian-kernel asymptotics and the uniform $O(N^{-1/2})$ estimates at arbitrary bulk energy still need their own proof pages. The cited source credits these estimates to Shcherbina, Theorem 3, and Deift–Gioev; the existing Gaudin–Mehta page covers only the GUE kernel at the origin.
+The GOE Pfaffian-kernel asymptotics and the uniform $O(N^{-1/2})$ estimates at arbitrary bulk energy still need their own proof pages. The existing Gaudin–Mehta page covers only the GUE kernel at the origin.
 
 ## Sources
 
-- P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, *Comm. Pure Appl. Math.* 69 (2016), no. 10, 1815–1881, [DOI](https://doi.org/10.1002/cpa.21624), Section 2.1, equation (2.3), and Section 4, Lemma 4.3 and equation (4.11). The statement and locators were read in the authors' manuscript of 14 September 2015, posted at [cims.nyu.edu/~bourgade/papers/WignerDysonMehta.pdf](https://cims.nyu.edu/~bourgade/papers/WignerDysonMehta.pdf), whose numbering these locators follow; the relations were also checked in the TeX source of [arXiv:1407.5606v3](https://arxiv.org/abs/1407.5606v3). The published numbering was not checked.
-- M. Shcherbina, *Orthogonal and Symplectic Matrix Models: Universality and Other Properties*, *Comm. Math. Phys.* 307 (2011), no. 3, 761–790, Theorem 3 (not consulted).
-- P. Deift and D. Gioev, *Random Matrix Theory: Invariant Ensembles and Universality*, Courant Lecture Notes in Mathematics 18, American Mathematical Society, 2009 (not consulted).
+- P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, *Comm. Pure Appl. Math.* 69 (2016), no. 10, 1815–1881, [DOI](https://doi.org/10.1002/cpa.21624); exact locators in [arXiv:1407.5606v3](https://arxiv.org/abs/1407.5606v3), Section 2.1, equation (2.3), Section 4, Lemma 4.3 and equation (4.11).
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge University Press, 2010, Chapter 3, especially Section 3.2.1 and Lemma 3.5.1 for the GUE determinant and sine kernel, and Sections 3.9.1 and 3.9.3, equations (3.9.30)–(3.9.35) and Theorem 3.9.22 for the GOE/GUE bulk matrix kernels; locators read in the [authors' CUP book PDF](https://cims.nyu.edu/~zeitouni/cupbook.pdf). The formulas above rescale those kernels to unit intensity and write the GOE self-dual matrix kernel in its equivalent antisymmetric Pfaffian form.
