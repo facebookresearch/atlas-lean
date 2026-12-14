@@ -87,7 +87,8 @@ $\mathrm{fdr}_k(z) = \sum_{|h| < k} P(z \mid h)\pi(h) / \sum_h P(z \mid h)\pi(h)
 sum running over the configurations with fewer than $k$ studies and the second over all
 configurations; it is $0$ when the denominator is $0$.
 
-Source: Amar, Shamir and Yekutieli (2017), with the numbering of arXiv:1609.01118v1, Results,
+Source: D. Amar, R. Shamir and D. Yekutieli, *Extracting replicable associations across multiple
+studies: algorithms for controlling the false discovery rate*, arXiv:1609.01118v1 (2016), Results,
 "Preliminaries and notations", pp. 4–5: the configurations, the conditionally independent
 z-scores, the replicated configurations $\{h : |h| \ge k\}$ and $\mathrm{fdr}_k$. -/
 noncomputable def replicabilityLocalFdr (D : Fin m → TwoGroupsModel) (π : Finset (Fin m) → ℝ)
@@ -136,7 +137,8 @@ $\mathrm{fdr}_k(z) = \sum_{s < k} P(S = s)$ for a Poisson-binomial count $S$ wit
 probabilities $1 - \mathrm{fdr}^j(z_j)$, where $\mathrm{fdr}^j = \pi_0^j f_0^j / f^j$ is the local
 fdr of study $j$.
 
-Source: Amar, Shamir and Yekutieli (2017), with the numbering of arXiv:1609.01118v1, Results,
+Source: D. Amar, R. Shamir and D. Yekutieli, *Extracting replicable associations across multiple
+studies: algorithms for controlling the false discovery rate*, arXiv:1609.01118v1 (2016), Results,
 "An $O(mnk)$ algorithm under independence assumption", pp. 5–6: the Lemma and the formula with
 which the proof of the Proposition starts. The reading as a Poisson-binomial lower tail is
 derived here. -/
@@ -284,7 +286,8 @@ denominator is $0$). Then
 $\mathrm{fdr}_k(z) = \sum_{s < k} \sum_{t_1 + \dots + t_M = s} \prod_l V_l(t_l)$, the inner sum
 running over $t \in \mathbb{N}^M$: the mass below $k$ of the convolution of $V_1, \dots, V_M$.
 
-Source: Amar, Shamir and Yekutieli (2017), with the numbering of arXiv:1609.01118v1, Results,
+Source: D. Amar, R. Shamir and D. Yekutieli, *Extracting replicable associations across multiple
+studies: algorithms for controlling the false discovery rate*, arXiv:1609.01118v1 (2016), Results,
 "An algorithm for combining study clusters", pp. 9–10: the product prior over independent clusters,
 the form of $\mathrm{fdr}_k$ as a sum of products of within-cluster posteriors, the probabilities
 $V_{C_j}$ of numbers of non-null studies within the clusters, and their merging across the
