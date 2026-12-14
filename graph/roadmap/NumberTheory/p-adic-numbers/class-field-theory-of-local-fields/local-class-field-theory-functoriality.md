@@ -29,7 +29,7 @@ groups and the extensions they generate (Milne, Sections I.2 and I.3).
 ## Proof depends on
 
 - [Local class field theory: cohomology and the existence theorem](local-class-field-theory-cohomology.md), for the cohomological construction of the local Artin maps of finite extensions (its item 3), in item 1
-- [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for cup products and their compatibility with restriction and corestriction, in item 1
+- [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for cup products and their compatibility with restriction and corestriction, in item 1
 
 ## Sources
 
