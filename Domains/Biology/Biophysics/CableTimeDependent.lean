@@ -402,42 +402,43 @@ theorem decayRate_mono {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) : Monotone (decay
   rw [key, key]
   gcongr
 
+/-- A decaying mode is bounded by any slower exponential: for `c ≤ k` and `t ≥ 0`,
+`|e^{-k t} cos (n π x / L)| ≤ e^{-c t}`. -/
+private theorem abs_exp_mul_cosMode_le {k c : ℝ} (hc : c ≤ k) {t : ℝ} (ht : 0 ≤ t) (L : ℝ)
+    (n : ℕ) (x : ℝ) : |exp (-k * t) * cosMode L n x| ≤ exp (-c * t) := by
+  rw [abs_mul, abs_exp]
+  calc exp (-k * t) * |cosMode L n x| ≤ exp (-c * t) * 1 := by
+        gcongr; exact abs_cosMode_le L n x
+    _ = exp (-c * t) := mul_one _
+
+/-- Uniform decay of the finite expansion at any rate `c` below every rate in `s`: if
+`c ≤ k_n` for all `n ∈ s` and `t ≥ 0`, then `|V t x| ≤ e^{-c t} ∑ |a n|`. -/
+private theorem abs_cableSum_le_of_forall_le (τ ℓ L : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) {c : ℝ}
+    (hc : ∀ n ∈ s, c ≤ decayRate τ ℓ L n) {t : ℝ} (ht : 0 ≤ t) (x : ℝ) :
+    |cableSum τ ℓ L s a t x| ≤ exp (-c * t) * ∑ n ∈ s, |a n| := by
+  unfold cableSum
+  rw [Finset.mul_sum]
+  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n hn => ?_)
+  rw [abs_mul, mul_comm (exp (-c * t))]
+  exact mul_le_mul_of_nonneg_left (abs_exp_mul_cosMode_le (hc n hn) ht L n x) (abs_nonneg _)
+
 /-- Uniform decay of the finite expansion at the membrane rate: for `τ > 0` and `t ≥ 0`,
 `|V t x| ≤ e^{-t/τ} ∑ |a n|`. -/
 theorem abs_cableSum_le {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) (s : Finset ℕ) (a : ℕ → ℝ) {t : ℝ}
     (ht : 0 ≤ t) (x : ℝ) :
     |cableSum τ ℓ L s a t x| ≤ exp (-t / τ) * ∑ n ∈ s, |a n| := by
-  unfold cableSum
-  rw [Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n _ => ?_)
-  rw [abs_mul, abs_mul, abs_exp]
-  have h1 : exp (-decayRate τ ℓ L n * t) ≤ exp (-t / τ) := by
-    rw [exp_le_exp]
-    have := mul_le_mul_of_nonneg_right (one_div_le_decayRate hτ ℓ L n) ht
-    have e : -t / τ = -(1 / τ * t) := by ring
-    linarith
-  have h2 := abs_cosMode_le L n x
-  calc |a n| * (exp (-decayRate τ ℓ L n * t) * |cosMode L n x|)
-      ≤ |a n| * (exp (-t / τ) * 1) := by gcongr
-    _ = exp (-t / τ) * |a n| := by ring
+  have e : -t / τ = -(1 / τ) * t := by ring
+  rw [e]
+  exact abs_cableSum_le_of_forall_le τ ℓ L s a (fun n _ => one_div_le_decayRate hτ ℓ L n) ht x
 
 /-- For `τ > 0`, without the uniform mode (`0 ∉ s`), the finite expansion decays at least at the
 first nonuniform rate `k₁`: for `t ≥ 0`, `|V t x| ≤ e^{-k₁ t} ∑ |a n|`. -/
 theorem abs_cableSum_le_of_zero_notMem {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) {s : Finset ℕ}
     (hs : 0 ∉ s) (a : ℕ → ℝ) {t : ℝ} (ht : 0 ≤ t) (x : ℝ) :
     |cableSum τ ℓ L s a t x| ≤ exp (-decayRate τ ℓ L 1 * t) * ∑ n ∈ s, |a n| := by
-  unfold cableSum
-  rw [Finset.mul_sum]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun n hn => ?_)
-  rw [abs_mul, abs_mul, abs_exp]
+  refine abs_cableSum_le_of_forall_le τ ℓ L s a (fun n hn => ?_) ht x
   have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr fun h => hs (h ▸ hn)
-  have h1 : exp (-decayRate τ ℓ L n * t) ≤ exp (-decayRate τ ℓ L 1 * t) := by
-    rw [exp_le_exp, neg_mul, neg_mul, neg_le_neg_iff]
-    exact mul_le_mul_of_nonneg_right (decayRate_mono hτ ℓ L hn1) ht
-  have h2 := abs_cosMode_le L n x
-  calc |a n| * (exp (-decayRate τ ℓ L n * t) * |cosMode L n x|)
-      ≤ |a n| * (exp (-decayRate τ ℓ L 1 * t) * 1) := by gcongr
-    _ = exp (-decayRate τ ℓ L 1 * t) * |a n| := by ring
+  exact decayRate_mono hτ ℓ L hn1
 
 /-- Splitting off the uniform mode: for `0 ∉ s`, the expansion over `insert 0 s` is
 `a₀ e^{-t/τ}` plus the expansion over `s`, for every real `τ` (at `τ = 0`, `e^{-t/τ} = 1`). -/
@@ -748,15 +749,9 @@ private theorem summable_mul_of_abs_le {a : ℕ → ℝ} (ha : Summable fun n =>
 
 private theorem abs_term_le {τ : ℝ} (hτ : 0 < τ) (ℓ L : ℝ) (n : ℕ) {t : ℝ} (ht : 0 ≤ t)
     (x : ℝ) : |exp (-decayRate τ ℓ L n * t) * cosMode L n x| ≤ exp (-t / τ) := by
-  rw [abs_mul, abs_exp]
-  have h1 : exp (-decayRate τ ℓ L n * t) ≤ exp (-t / τ) := by
-    rw [exp_le_exp]
-    have := mul_le_mul_of_nonneg_right (one_div_le_decayRate hτ ℓ L n) ht
-    have e : -t / τ = -(1 / τ * t) := by ring
-    linarith
-  calc exp (-decayRate τ ℓ L n * t) * |cosMode L n x| ≤ exp (-t / τ) * 1 := by
-        gcongr; exact abs_cosMode_le L n x
-    _ = exp (-t / τ) := mul_one _
+  have e : -t / τ = -(1 / τ) * t := by ring
+  rw [e]
+  exact abs_exp_mul_cosMode_le (one_div_le_decayRate hτ ℓ L n) ht L n x
 
 /-- For `τ > 0`, `t ≥ 0` and absolutely summable coefficients the expansion converges
 absolutely. -/
@@ -897,6 +892,33 @@ theorem sealedEnds_cableSeries {τ ℓ L : ℝ} (hτ : 0 < τ) (hℓ : ℓ ≠ 0
   rw [deriv_cableSeries_space hτ hℓ L ha ht]
   simp [deriv_cosMode_zero, deriv_cosMode_length hL]
 
+/-- Integrating an absolutely convergent cosine series against a continuous weight, term by term.
+-/
+private theorem hasSum_integral_cosSeries_mul {L : ℝ} {b : ℕ → ℝ}
+    (hb : Summable fun n => |b n|) {g : ℝ → ℝ} (hg : Continuous g) :
+    HasSum (fun n => b n * ∫ y in (0 : ℝ)..L, cosMode L n y * g y)
+      (∫ y in (0 : ℝ)..L, (∑' n, b n * cosMode L n y) * g y) := by
+  obtain ⟨C, hC⟩ := (isCompact_uIcc (a := (0 : ℝ)) (b := L)).exists_bound_of_continuousOn
+    hg.continuousOn
+  have heq : (fun n => b n * ∫ y in (0 : ℝ)..L, cosMode L n y * g y) =
+      fun n => ∫ y in (0 : ℝ)..L, b n * (cosMode L n y * g y) :=
+    funext fun n => (intervalIntegral.integral_const_mul _ _).symm
+  rw [heq]
+  refine intervalIntegral.hasSum_integral_of_dominated_convergence (fun n _ => |b n| * C)
+    (fun n => ?_) (fun n => ?_) ?_ intervalIntegrable_const ?_
+  · exact (continuous_const.mul ((continuous_cosMode L n).mul hg)).aestronglyMeasurable
+  · refine Eventually.of_forall fun y hy => ?_
+    have h2 : |g y| ≤ C := by
+      have := hC y (uIoc_subset_uIcc hy); rwa [Real.norm_eq_abs] at this
+    have h1 := abs_cosMode_le L n y
+    rw [Real.norm_eq_abs, abs_mul, abs_mul]
+    calc |b n| * (|cosMode L n y| * |g y|) ≤ |b n| * (1 * C) := by gcongr
+      _ = |b n| * C := by ring
+  · exact Eventually.of_forall fun _ _ => hb.mul_right C
+  · refine Eventually.of_forall fun y _ => ?_
+    simpa only [mul_assoc] using
+      (summable_mul_of_abs_le hb fun n => abs_cosMode_le L n y).hasSum.mul_right (g y)
+
 /-- Coefficients of the infinite expansion: for `τ > 0`, `L ≠ 0`, absolutely summable
 coefficients and `t ≥ 0`, its `n`-th cosine coefficient (an oriented integral) is
 `a n e^{-k_n t}` times the mode's self-inner-product `∫₀ᴸ cos (n π x / L)² dx` (`L` for `n = 0`,
@@ -905,42 +927,15 @@ theorem integral_cableSeries_mul_cosMode {τ L : ℝ} (hτ : 0 < τ) (hL : L ≠
     {a : ℕ → ℝ} (ha : Summable fun n => |a n|) {t : ℝ} (ht : 0 ≤ t) (m : ℕ) :
     ∫ x in (0 : ℝ)..L, cableSeries τ ℓ L a t x * cosMode L m x =
       a m * exp (-decayRate τ ℓ L m * t) * (if m = 0 then L else L / 2) := by
-  have hsum : HasSum (fun n => ∫ x in (0 : ℝ)..L,
-      a n * (exp (-decayRate τ ℓ L n * t) * cosMode L n x) * cosMode L m x)
-      (∫ x in (0 : ℝ)..L, cableSeries τ ℓ L a t x * cosMode L m x) := by
-    refine intervalIntegral.hasSum_integral_of_dominated_convergence (fun n _ => |a n|)
-      (fun n => ?_) (fun n => ?_) ?_ ?_ ?_
-    · exact (by unfold cosMode; fun_prop : Continuous fun x =>
-        a n * (exp (-decayRate τ ℓ L n * t) * cosMode L n x) * cosMode L m x).aestronglyMeasurable
-    · refine Eventually.of_forall fun x _ => ?_
-      rw [Real.norm_eq_abs, abs_mul, abs_mul]
-      have h1 := abs_term_le hτ ℓ L n ht x
-      have h2 : exp (-t / τ) ≤ 1 := by
-        rw [exp_le_one_iff, neg_div, neg_nonpos]; exact div_nonneg ht hτ.le
-      have h3 := abs_cosMode_le L m x
-      calc |a n| * |exp (-decayRate τ ℓ L n * t) * cosMode L n x| * |cosMode L m x|
-          ≤ |a n| * 1 * 1 := by gcongr; exact h1.trans h2
-        _ = |a n| := by ring
-    · exact Eventually.of_forall fun _ _ => ha
-    · exact intervalIntegrable_const
-    · refine Eventually.of_forall fun x _ => ?_
-      unfold cableSeries
-      exact (summable_cableSeries hτ ℓ L ha ht x).hasSum.mul_right (cosMode L m x)
-  have hterm : ∀ n, ∫ x in (0 : ℝ)..L,
-      a n * (exp (-decayRate τ ℓ L n * t) * cosMode L n x) * cosMode L m x =
-      if m = n then a n * exp (-decayRate τ ℓ L n * t) * (if m = 0 then L else L / 2)
-      else 0 := by
-    intro n
-    have h : (fun x => a n * (exp (-decayRate τ ℓ L n * t) * cosMode L n x) * cosMode L m x) =
-        fun x => (a n * exp (-decayRate τ ℓ L n * t)) * (cosMode L n x * cosMode L m x) := by
-      funext x; ring
-    rw [h, intervalIntegral.integral_const_mul, integral_cosMode_mul_cosMode hL]
-    by_cases hmn : m = n
-    · subst hmn; simp
-    · simp [hmn, Ne.symm hmn]
-  simp_rw [hterm] at hsum
-  rw [← hsum.tsum_eq, tsum_eq_single m (fun n hn => by simp [Ne.symm hn])]
-  simp
+  have hb : Summable fun n => |a n * exp (-decayRate τ ℓ L n * t)| := by
+    refine ha.of_nonneg_of_le (fun n => abs_nonneg _) fun n => ?_
+    rw [abs_mul, abs_exp]
+    exact mul_le_of_le_one_right (abs_nonneg _) (exp_neg_decayRate_le_one hτ ℓ L n ht)
+  have hsum := hasSum_integral_cosSeries_mul (L := L) hb (continuous_cosMode L m)
+  simp_rw [integral_cosMode_mul_cosMode hL, mul_assoc] at hsum
+  unfold cableSeries
+  rw [← hsum.tsum_eq, tsum_eq_single m (fun n hn => by simp [hn])]
+  simp [mul_assoc]
 
 /-! ### Consequences of the exponential evolution law -/
 
@@ -1209,33 +1204,6 @@ theorem tendsto_cableSeries_of_bounded {τ ℓ L : ℝ} (hτ : 0 < τ) (hℓ : �
   change cableSeries τ ℓ L (fun n => a n * exp (-decayRate τ ℓ L n * 1)) (t + -1) x =
     cableSeries τ ℓ L a t x
   rw [cableSeries_eq_shift τ ℓ L a 1 t, sub_eq_add_neg]
-
-/-- Integrating an absolutely convergent cosine series against a continuous weight, term by term.
--/
-private theorem hasSum_integral_cosSeries_mul {L : ℝ} {b : ℕ → ℝ}
-    (hb : Summable fun n => |b n|) {g : ℝ → ℝ} (hg : Continuous g) :
-    HasSum (fun n => b n * ∫ y in (0 : ℝ)..L, cosMode L n y * g y)
-      (∫ y in (0 : ℝ)..L, (∑' n, b n * cosMode L n y) * g y) := by
-  obtain ⟨C, hC⟩ := (isCompact_uIcc (a := (0 : ℝ)) (b := L)).exists_bound_of_continuousOn
-    hg.continuousOn
-  have heq : (fun n => b n * ∫ y in (0 : ℝ)..L, cosMode L n y * g y) =
-      fun n => ∫ y in (0 : ℝ)..L, b n * (cosMode L n y * g y) :=
-    funext fun n => (intervalIntegral.integral_const_mul _ _).symm
-  rw [heq]
-  refine intervalIntegral.hasSum_integral_of_dominated_convergence (fun n _ => |b n| * C)
-    (fun n => ?_) (fun n => ?_) ?_ intervalIntegrable_const ?_
-  · exact (continuous_const.mul ((continuous_cosMode L n).mul hg)).aestronglyMeasurable
-  · refine Eventually.of_forall fun y hy => ?_
-    have h2 : |g y| ≤ C := by
-      have := hC y (uIoc_subset_uIcc hy); rwa [Real.norm_eq_abs] at this
-    have h1 := abs_cosMode_le L n y
-    rw [Real.norm_eq_abs, abs_mul, abs_mul]
-    calc |b n| * (|cosMode L n y| * |g y|) ≤ |b n| * (1 * C) := by gcongr
-      _ = |b n| * C := by ring
-  · exact Eventually.of_forall fun _ _ => hb.mul_right C
-  · refine Eventually.of_forall fun y _ => ?_
-    simpa only [mul_assoc] using
-      (summable_mul_of_abs_le hb fun n => abs_cosMode_le L n y).hasSum.mul_right (g y)
 
 /-! ### Green's function of the sealed cable: response to a localized input -/
 

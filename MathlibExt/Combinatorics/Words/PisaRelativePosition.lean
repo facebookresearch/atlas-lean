@@ -33,7 +33,7 @@ If that `a` is at position `j = p_a(n)`, the first `j` letters of `w` contain `n
 and `j - n + 1` letters `b`, hence
 `p_b(n) = (n - 1)(k + l + 1) + (p_a(n) - n + 1) m + k`;
 solving this identity for `p_a(n)` gives the formula for `r(n)`. The hypothesis `w 0 = true` of
-the main result follows from the fixed point equation, and the proof does not use it.
+the main result follows from the fixed point equation.
 -/
 
 namespace MetaMathlibExt
@@ -95,18 +95,29 @@ private theorem getD_pisa_false {i : ℕ} (hi : i < m) :
   simp only [pisa, Bool.false_eq_true, ite_false]
   exact List.getD_replicate _ hi
 
+/-- A letter at offset `i < |σ(w j)|` of the block `σ(w j)` of the fixed point is `b` if and
+only if `w j = a` and `i = k`. -/
+private theorem eq_false_iff_of_lt_length (hfix : IsSubstitutionImage (pisa k l m) w w) (j : ℕ)
+    {i : ℕ} (hi : i < (pisa k l m (w j)).length) :
+    w ((img (pisa k l m) w j).length + i) = false ↔ w j = true ∧ i = k := by
+  rw [apply_length_add hfix j hi]
+  cases h : w j with
+  | false =>
+    rw [getD_pisa_false (by rwa [h, length_pisa_false] at hi)]
+    simp
+  | true =>
+    rw [getD_pisa_true (by rwa [h, length_pisa_true] at hi)]
+    simp
+
 /-- Every block of the fixed point starts with `a`. -/
 private theorem apply_length_img (hk : 1 ≤ k) (hm : 1 ≤ m)
     (hfix : IsSubstitutionImage (pisa k l m) w w) (j : ℕ) :
     w (img (pisa k l m) w j).length = true := by
-  cases h : w j with
-  | false =>
-    have := apply_length_add hfix j (i := 0) (by rw [h, length_pisa_false]; omega)
-    rwa [Nat.add_zero, h, getD_pisa_false (by omega)] at this
-  | true =>
-    have := apply_length_add hfix j (i := 0) (by rw [h, length_pisa_true]; omega)
-    rw [Nat.add_zero, h, getD_pisa_true (by omega)] at this
-    exact this.trans (decide_eq_true (by omega))
+  have hpos : 0 < (pisa k l m (w j)).length := by
+    cases w j
+    · rwa [length_pisa_false]
+    · simp [length_pisa_true]
+  simpa using mt (eq_false_iff_of_lt_length hfix j hpos).1 (by omega)
 
 private theorem le_length_img (hk : 1 ≤ k) (hm : 1 ≤ m) (j : ℕ) :
     j ≤ (img (pisa k l m) w j).length := by
@@ -120,12 +131,26 @@ private theorem le_length_img (hk : 1 ≤ k) (hm : 1 ≤ m) (j : ℕ) :
     · rw [length_pisa_true]
       omega
 
-/-- The letter `a` occurs infinitely often in the fixed point. -/
-private theorem infinite_true (hk : 1 ≤ k) (hm : 1 ≤ m)
-    (hfix : IsSubstitutionImage (pisa k l m) w w) : (Set.ofPred fun i => w i = true).Infinite :=
-  Set.infinite_of_forall_exists_gt fun N =>
+end pisa_relativePosition_of_letterPosition_b
+
+open pisa_relativePosition_of_letterPosition_b in
+/-- **Infinitely many occurrences of $a$ in a Pisa fixed point.** Let $k,m \ge 1$ and $l \ge 0$
+be integers. In every one-sided fixed point of the substitution $a \mapsto a^k b a^l$,
+$b \mapsto a^m$, the set of positions occupied by $a$ is infinite.
+
+Source: Proved here from the defining substitution. -/
+public theorem pisa_infinite_true {k l m : ℕ} {w : ℕ → Bool} (hk : 1 ≤ k) (hm : 1 ≤ m)
+    (hfix : IsSubstitutionImage (fun x : Bool => if x then List.replicate k true ++ [false] ++
+      List.replicate l true else List.replicate m true) w w) :
+    (Set.ofPred fun i => w i = true).Infinite := by
+  change IsSubstitutionImage (pisa k l m) w w at hfix
+  exact Set.infinite_of_forall_exists_gt fun N =>
     ⟨_, apply_length_img hk hm hfix (N + 1),
       Nat.lt_of_lt_of_le (Nat.lt_succ_self N) (le_length_img (w := w) (l := l) hk hm (N + 1))⟩
+
+namespace pisa_relativePosition_of_letterPosition_b
+
+variable {k l m : ℕ} {w : ℕ → Bool}
 
 private theorem count_add_count (j : ℕ) :
     Nat.count (fun i => w i = true) j + Nat.count (fun i => w i = false) j = j := by
@@ -157,34 +182,33 @@ private theorem count_false_length_img (hfix : IsSubstitutionImage (pisa k l m) 
   induction j with
   | zero => simp [img_zero]
   | succ j ih =>
-    rw [img_succ, List.length_append, Nat.count_add, ih, Nat.count_succ]
-    cases h : w j with
-    | false =>
-      rw [length_pisa_false, Nat.count_of_forall_not
-        (p := fun i => w ((img (pisa k l m) w j).length + i) = false) fun i hi => ?_]
-      · simp
-      · rw [apply_length_add hfix j (by rw [h, length_pisa_false]; exact hi), h,
-          getD_pisa_false hi]
-        simp
-    | true =>
-      rw [length_pisa_true, Nat.count_congr
-        (p := fun i => w ((img (pisa k l m) w j).length + i) = false) (q := fun i => i = k)
-        fun i hi => ?_]
-      · have hone : Nat.count (fun i => i = k) (k + 1 + l) = 1 := by
-          rw [Nat.count_eq_card_filter_range, Finset.filter_eq']
-          simp [show k < k + 1 + l by omega]
-        simp [hone]
-      · rw [apply_length_add hfix j (by rw [h, length_pisa_true]; exact hi), h,
-          getD_pisa_true hi]
-        simp
+    have hone : Nat.count (fun i => i = k) (k + 1 + l) = 1 := by
+      rw [Nat.count_eq_card_filter_range, Finset.filter_eq']
+      simp [show k < k + 1 + l by omega]
+    rw [img_succ, List.length_append, Nat.count_add, ih, Nat.count_succ,
+      Nat.count_congr fun i hi => eq_false_iff_of_lt_length hfix j hi]
+    cases w j <;> simp [length_pisa_true, hone]
 
-/-- The `(n + 1)`-th `b` of the fixed point is the `b` of the block of its `(n + 1)`-th `a`:
-`p_b(n + 1) + n m = n (k + 1 + l) + p_a(n + 1) m + k`. -/
-private theorem letterPosition_false_succ (hk : 1 ≤ k) (hm : 1 ≤ m)
-    (hfix : IsSubstitutionImage (pisa k l m) w w) (n : ℕ) :
+end pisa_relativePosition_of_letterPosition_b
+
+open pisa_relativePosition_of_letterPosition_b in
+/-- **Positions of successive $b$'s in a Pisa fixed point.** Let $k,m \ge 1$ and $l \ge 0$
+be integers, and let $w$ be a one-sided fixed point of $a \mapsto a^k b a^l$, $b \mapsto a^m$.
+Write $p_a(r)$ and $p_b(r)$ for the positions, counted from zero, of the $r$-th $a$ and $b$.
+For every integer $n \ge 0$,
+$$p_b(n+1)+nm=n(k+1+l)+mp_a(n+1)+k.$$
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
+Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5,
+[proof of Theorem 57, p. 26](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=26),
+with occurrence rank $n+1$. -/
+public theorem pisa_letterPosition_false_succ {k l m : ℕ} {w : ℕ → Bool} (hk : 1 ≤ k) (hm : 1 ≤ m)
+    (hfix : IsSubstitutionImage (fun x : Bool => if x then List.replicate k true ++ [false] ++
+      List.replicate l true else List.replicate m true) w w) (n : ℕ) :
     letterPosition w false (n + 1) + n * m =
       n * (k + 1 + l) + letterPosition w true (n + 1) * m + k := by
-  have hinf := infinite_true hk hm hfix
+  change IsSubstitutionImage (pisa k l m) w w at hfix
+  have hinf := pisa_infinite_true hk hm hfix
   have hwj : w (Nat.nth (fun i => w i = true) n) = true := Nat.nth_mem_of_infinite hinf n
   have hcj := Nat.count_nth_of_infinite hinf n
   have hj : letterPosition w true (n + 1) = Nat.nth (fun i => w i = true) n := by
@@ -194,15 +218,12 @@ private theorem letterPosition_false_succ (hk : 1 ≤ k) (hm : 1 ≤ m)
   have hlt : k < (pisa k l m (w j)).length := by
     rw [hwj, length_pisa_true]
     omega
-  have hb : w ((img (pisa k l m) w j).length + k) = false := by
-    rw [apply_length_add hfix j hlt, hwj, getD_pisa_true (by omega)]
-    simp
+  have hb : w ((img (pisa k l m) w j).length + k) = false :=
+    (eq_false_iff_of_lt_length hfix j hlt).2 ⟨hwj, rfl⟩
   have hcount : Nat.count (fun i => w i = false) ((img (pisa k l m) w j).length + k) = n := by
-    rw [Nat.count_add, count_false_length_img hfix, hcj, Nat.count_of_forall_not
-      (p := fun i => w ((img (pisa k l m) w j).length + i) = false) fun i hi => ?_, Nat.add_zero]
-    rw [apply_length_add hfix j (by omega), hwj, getD_pisa_true (by omega)]
-    simp
-    omega
+    rw [Nat.count_add, count_false_length_img hfix, hcj,
+      Nat.count_congr fun i hi => eq_false_iff_of_lt_length hfix j (hi.trans hlt),
+      Nat.count_of_forall_not fun i hi => by omega, Nat.add_zero]
   have hpos : letterPosition w false (n + 1) = (img (pisa k l m) w j).length + k := by
     have := Nat.nth_count (p := fun i => w i = false) hb
     rw [hcount] at this
@@ -214,10 +235,6 @@ private theorem letterPosition_false_succ (hk : 1 ≤ k) (hm : 1 ≤ m)
   subst hsum
   ring
 
-end pisa_relativePosition_of_letterPosition_b
-
--- The hypothesis `h₀` follows from `hfix` and is kept for fidelity with the source statement.
-set_option linter.unusedVariables false in
 /-- **Relative position of the extended Pisa fixed point via the positions of $b$.** Let
 $k \ge 1$, $l \ge 0$ and $m \ge 1$ be natural numbers, let $\sigma$ be the substitution
 $a \mapsto a^k b a^l$, $b \mapsto a^m$, and let $w$ be a one-sided fixed point of $\sigma$ (so
@@ -237,7 +254,7 @@ public theorem pisa_relativePosition_of_letterPosition_b (k l m : ℕ) (hk : 1 �
     (relativePosition w n : ℚ) = (m - 1) / m * letterPosition w false n +
       (k + l + 1 - m) / m * n + (m - l - 1) / m := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have h := pisa_relativePosition_of_letterPosition_b.letterPosition_false_succ hk hm hfix n
+  have h := pisa_letterPosition_false_succ hk hm hfix n
   have hq : (letterPosition w false (n + 1) : ℚ) + n * m =
       n * (k + 1 + l) + letterPosition w true (n + 1) * m + k := by
     exact_mod_cast h
@@ -245,6 +262,11 @@ public theorem pisa_relativePosition_of_letterPosition_b (k l m : ℕ) (hk : 1 �
   simp only [relativePosition, Int.cast_sub, Int.cast_natCast]
   field_simp
   push_cast
-  linear_combination hq
+  by_cases hfirst : n = 0
+  · subst n
+    have ha := letterPosition_one_of_head h₀
+    simp only [ha, Nat.cast_zero, zero_mul, zero_add] at hq ⊢
+    linear_combination hq
+  · linear_combination hq
 
 end MetaMathlibExt

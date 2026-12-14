@@ -24,18 +24,26 @@ open Filter Set Topology
 open scoped BigOperators
 open Domains.Biology.Biophysics.BloodBrainBarrier
 
-/-- Apparent half-saturation constant for a finite set of competitive substrates.
-`Km` is the target's absolute constant; `K i` and `C i` are a competitor's absolute
-constant and plasma concentration. -/
+/-- **Apparent half-saturation constant for competitive substrates.**
+`apparentHalfSaturation Km competitors K C = Km * (1 + ∑ i ∈ competitors, C i / K i)`,
+the competitive-inhibition replacement of `Km` (Pardridge Equation (6)). The definition accepts
+arbitrary real parameters with Lean's total division (`x / 0 = 0`) when some `K i = 0`;
+positivity of the constants and nonnegativity of the concentrations are physical conditions
+imposed by the theorem. -/
 noncomputable def apparentHalfSaturation {ι : Type*} (Km : ℝ)
     (competitors : Finset ι) (K C : ι → ℝ) : ℝ :=
   Km * (1 + ∑ i ∈ competitors, C i / K i)
 
-/-- Permeability–surface area product for parallel saturable and nonsaturable transport. -/
+/-- **Permeability–surface area product for parallel saturable and nonsaturable transport.**
+`carrierPS Vmax Km KNS S = Vmax / (Km + S) + KNS` (Pardridge Equation (5)), with Lean's total
+real division (`x / 0 = 0`) when `Km + S = 0`. The definition is unrestricted; the theorem
+imposes the physical parameter conditions. -/
 noncomputable def carrierPS (Vmax Km KNS S : ℝ) : ℝ :=
   Vmax / (Km + S) + KNS
 
-/-- Unidirectional influx at plasma concentration `S`. -/
+/-- **Unidirectional influx at plasma concentration `S`.**
+`carrierInflux Vmax Km KNS S = carrierPS Vmax Km KNS S * S`, that is
+`Vmax / (Km + S) * S + KNS * S`, i.e. `Vmax * S / (Km + S) + KNS * S` when `Km + S ≠ 0`. -/
 noncomputable def carrierInflux (Vmax Km KNS S : ℝ) : ℝ :=
   carrierPS Vmax Km KNS S * S
 
@@ -45,9 +53,9 @@ its product with `S`. Competitive substrates replace the absolute `Km` by
 `Km * (1 + ∑ i, C i / K i)`. Concentrations and capacities are nonnegative,
 half-saturation constants are positive, and the competitor family is finite.
 
-Clearance is nonincreasing in the target and each competitor concentration,
-strictly decreasing when `Vmax > 0`. With
-`ρ = S / Km + ∑ i, C i / K i`, the difference from dilute clearance is exactly
+The permeability–surface area product `PS` is nonincreasing in the target and
+each competitor concentration, strictly decreasing when `Vmax > 0`. With
+`ρ = S / Km + ∑ i, C i / K i`, the difference from the dilute `PS` is exactly
 `(Vmax / Km) * ρ / (1 + ρ)` and lies between zero and `(Vmax / Km) * ρ`.
 It tends to zero when all these concentration ratios tend to zero. Increasing
 one shared-carrier substrate strictly lowers influx of every other substrate
@@ -55,14 +63,10 @@ having positive concentration and capacity. The source illustrates this with
 LAT1 amino acids and elevated phenylalanine in phenylketonuria; the algebraic
 competition conclusion does not require a comparability threshold.
 
-For the brain uptake index method, the response used for nonlinear regression
-is `brainUptakeIndex brainTest brainRef injTest injRef * Eref * F`.
-Using the unbound single-pass model of `renkin_crone_extraction`, this response
-is exactly `F * (1 - exp (-PS / F))`. Its ratio to `PS` tends to one as flow
-tends to infinity at fixed positive `PS`, justifying regression on the
-saturable clearance curve in the small-extraction regime. The source specifies
-neither a regression objective nor an optimizer; no estimator existence or
-uniqueness is asserted here.
+For the brain uptake index method, `brainUptakeIndex brainTest brainRef injTest injRef * Eref * F`
+is exactly `F * (1 - exp (-PS / F))` under the unbound single-pass model of
+`renkin_crone_extraction`. Its ratio to `PS` tends to one as flow tends to infinity at fixed
+positive `PS`.
 
 Source: W. M. Pardridge, "A historical review of brain drug delivery",
 Pharmaceutics 14(6) (2022), 1283, Section 11.4.1, Equations (5)–(6),

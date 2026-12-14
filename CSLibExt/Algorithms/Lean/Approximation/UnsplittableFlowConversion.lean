@@ -37,14 +37,14 @@ Skutella reports the conjecture (§7, p. 21, of the manuscript in the references
 Goemans turn a splittable flow into an unsplittable one while increasing the flow on any edge by
 less than `dmax`, and Goemans conjectured that this result generalizes to the problem with costs.
 Skutella's Theorem 2 (p. 6) proves it when the demands divide one another, with the cost bounded by
-that of the initial flow. Morell and Skutella (§5, p. 491), whose digraphs are acyclic (§1.1,
-p. 478), give it as their Conjecture 2 without its lower bounds: given costs on the arcs and a flow
-`x`, there is an unsplittable flow `y` with `c(y) ≤ c(x)` and `y_a ≤ x_a + d_max` on every arc `a`.
-Their Conjecture 2 also asks for `x_a − d_max ≤ y_a`, and is, in their words, "a strengthening of a
-famous, yet still unresolved conjecture of Goemans", which "does not take the lower bounds on y into
-account". Neither statement has capacities or the no-bottleneck condition. The network below is
-acyclic, its costs are nonnegative, and it meets the hypotheses that `conjecture` adds, so it is
-also a counterexample to both statements.
+that of the initial flow. In 2022, Morell and Skutella (§5, p. 491), whose digraphs are acyclic
+(§1.1, p. 478), gave it as their Conjecture 2 without its lower bounds: given costs on the arcs and
+a flow `x`, there is an unsplittable flow `y` with `c(y) ≤ c(x)` and `y_a ≤ x_a + d_max` on every
+arc `a`. Their Conjecture 2 also asked for `x_a − d_max ≤ y_a`, and was, in their words, "a
+strengthening of a famous, yet still unresolved conjecture of Goemans", which "does not take the
+lower bounds on y into account". Neither statement has capacities or the no-bottleneck condition.
+The network below is acyclic, its costs are nonnegative, and it meets the hypotheses that
+`conjecture` adds.
 
 ## The counterexample
 
@@ -119,7 +119,8 @@ open scoped BigOperators
 
 namespace MathlibExt.ComputerScience.UnsplittableFlowConversionWanted
 
-/-! Source record `OWR-2489-003`. -/
+/-! Problem record from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`OWR-2489-003`), CC BY 4.0. -/
 
 /-- A single-source multi-sink network with rational data. -/
 structure Network where
@@ -194,9 +195,16 @@ def IsValid (N : Network) : Prop :=
 def IsCapacityFeasible (N : Network) (x : Fin N.E → ℚ) : Prop :=
   ∀ e, x e ≤ N.cap e
 
-/-- [OWR-2489-003] Under the no-bottleneck condition, every capacity-feasible
-splittable flow converts to an unsplittable flow overflowing each edge by
-at most `dmax` at no greater cost (the output keeps the relaxed bound). -/
+/-- **Conjecture.** Goemans' *cost-preserving single-source unsplittable-flow conjecture*, in this
+folder's form, asserts that for every network with one source, finitely many vertices and arcs, and
+rational data, namely a capacity and a nonnegative cost on each arc and positive demands, each at a
+sink other than the source and none larger than any capacity, every splittable flow $x$ that meets
+the demands within the capacities has an unsplittable flow $y$ with $y_e \le x_e + d_{\max}$ on
+every arc $e$ and $\sum_e c_e y_e \le \sum_e c_e x_e$. Here a splittable flow is nonnegative on
+every arc and conserves flow, the source sending out the total demand and each sink taking in the
+demands at it; an unsplittable flow routes each demand along a single simple path from the source to
+its sink, its value on an arc being the sum of the demands routed through that arc; $c_e$ is the
+cost of the arc $e$; and $d_{\max}$ is the largest demand. -/
 def conjecture : Prop :=
   ∀ N : Network, IsValid N →
     ∀ x : Fin N.E → ℚ, IsFlow N x → IsCapacityFeasible N x →
@@ -323,15 +331,37 @@ private theorem sixty_le_totalCost_routeLoad (c : Fin 3 → Bool)
   decide +kernel
 
 /--
-Resolved false: Refuted: Rybin's 2026 seven-vertex counterexample, Isabelle-verified in the
-Archive of Formal Proofs, has a fractional flow of cost 58 for which every unsplittable flow
-within fractional load plus d_max costs at least 60. This records external mathematics; no
-external Lean proof was replayed or imported by this migration. Source: A. Freitas Ramos, D.
-Barros Hulak, R. J. G. B. de Queiroz, A Formal Counterexample to the Cost-Preserving
-Single-Source Unsplittable Flow Conjecture, Archive of Formal Proofs (2026),
-https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html. Moved from
-`OpenConjectures/ComputerScience/UnsplittableFlowConversion`.
--/
+**Negation of Goemans' cost-preserving no-bottleneck unsplittable-flow conjecture, as a statement.**
+There are a network with one source, finitely many vertices and arcs, and rational data, namely a
+capacity and a nonnegative cost on each arc and positive demands, each at a sink other than the
+source and none larger than any capacity, and a splittable flow $x$ that meets the demands within
+the capacities, such that no unsplittable flow $y$ has both $y_e \le x_e + d_{\max}$ on every arc
+$e$ and $\sum_e c_e y_e \le \sum_e c_e x_e$. Here a splittable flow is nonnegative on every arc and
+conserves flow, the source sending out the total demand and each sink taking in the demands at it;
+an unsplittable flow routes each demand along a single simple path from the source to its sink, its
+value on an arc being the sum of the demands routed through that arc; $c_e$ is the cost of the arc
+$e$; and $d_{\max}$ is the largest demand.
+
+Skutella writes (§7): "Goemans (personal communication, January 2000) conjectures that the basic
+result of Dinitz, Garg, and Goemans [4] discussed above can be generalized to the problem with
+costs." In 2022, Morell and Skutella (§5) called it "a famous, yet still unresolved conjecture of
+Goemans (see [16])", their reference [16] being Skutella's paper. The Archive of Formal Proofs entry
+states: "This entry verifies the finite counterexample announced by Dmitry Rybin in July 2026."
+
+As of 7 December 2026, the Lean statement `conjecture_refuted` is proved in this library (Lean 4,
+Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842; axiom check: only `propext`,
+`Classical.choice`, `Quot.sound`, as verified at commit 398e3c3677d0b7ad804cbe247d1529e838b1a9ee).
+
+Source: M. Skutella, Approximating the single source unsplittable min-cost flow problem, Math.
+Program. 91 (2002) 493–514, §7, read in the author's manuscript, Preprint 685 (2000) of the Institut
+für Mathematik, Technische Universität Berlin, as revised on 25 April 2001,
+https://depositonce.tu-berlin.de/handle/11303/15957, p. 21; S. Morell and M. Skutella, Single source
+unsplittable flows with arc-wise lower and upper bounds, Math. Program. 192 (2022) 477–496, §5, p.
+491; A. Freitas Ramos, D. Barros Hulak, R. J. G. B. de Queiroz, A Formal Counterexample to the
+Cost-Preserving Single-Source Unsplittable Flow Conjecture, Archive of Formal Proofs, release of 26
+October 2026, https://isa-afp.org/entries/Dinitz_Garg_Goemans_Counterexample.html; D. Rybin,
+Counterexample to the Dinitz-Garg-Goemans Cost Conjecture, post on X, 22 July 2026, as the entry's
+bibliography gives it (unrefereed). -/
 public theorem conjecture_refuted : ¬ conjecture := by
   intro h
   obtain ⟨y, -, ⟨paths, hpaths, hy⟩, hbound, hcost⟩ :=

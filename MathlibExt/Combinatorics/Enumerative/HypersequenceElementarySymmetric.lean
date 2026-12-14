@@ -59,17 +59,23 @@ private theorem hypersequence_succ_eq_sum (a : ℕ → ℂ) (r n : ℕ) :
     simp only [Nat.add_sub_cancel_left]
     rw [Nat.sum_range_add_choose, Nat.add_assoc]
 
-/-- `j!` times a binomial coefficient is a rising factorial. -/
-private theorem factorial_mul_choose_eq_prod (j m : ℕ) :
-    (j.factorial : ℂ) * ((m + j).choose j : ℂ) = ∏ x ∈ Icc 1 j, ((m : ℂ) + x) := by
+/-- In a commutative semiring, the product of the `x + i` for `1 ≤ i ≤ j` is the rising
+factorial `ascPochhammer R j` evaluated at `x + 1`. -/
+private theorem prod_Icc_add_eq_eval_ascPochhammer {R : Type*} [CommSemiring R] (x : R) (j : ℕ) :
+    ∏ i ∈ Icc 1 j, (x + i) = (ascPochhammer R j).eval (x + 1) := by
   induction j with
   | zero => simp
   | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ← ih, ← Nat.cast_mul, ← Nat.cast_mul,
-      ← Nat.ascFactorial_eq_factorial_mul_choose, ← Nat.ascFactorial_eq_factorial_mul_choose,
-      Nat.ascFactorial_succ]
+    rw [prod_Icc_succ_top (by omega), ih, ascPochhammer_succ_eval]
     push_cast
     ring
+
+/-- `j!` times a binomial coefficient is a rising factorial. -/
+private theorem factorial_mul_choose_eq_prod (j m : ℕ) :
+    (j.factorial : ℂ) * ((m + j).choose j : ℂ) = ∏ x ∈ Icc 1 j, ((m : ℂ) + x) := by
+  rw [prod_Icc_add_eq_eval_ascPochhammer, ← Nat.cast_mul,
+    ← Nat.ascFactorial_eq_factorial_mul_choose, ← ascPochhammer_nat_eq_ascFactorial,
+    ascPochhammer_eval_cast, Nat.cast_add_one]
 
 /-- Vieta's formula evaluated at a point. -/
 private theorem prod_add_eq_sum_esymm {R : Type*} [CommSemiring R] (s : Multiset R) (x : R) :
@@ -182,15 +188,10 @@ expanded in unsigned Stirling numbers of the first kind. -/
 private theorem prod_X_add_C_eq_sum_stirlingFirst (n j : ℕ) :
     ∏ i ∈ Icc 1 j, (X + C (n + i) : ℕ[X]) =
       ∑ m ∈ range (j + 1), (Nat.stirlingFirst j m : ℕ[X]) * (X + C (n + 1)) ^ m := by
-  rw [Nat.sum_stirlingFirst_mul_pow]
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ih, ascPochhammer_succ_eval, ← C_eq_natCast, add_assoc,
-      ← C_add]
-    congr 3
-    rw [Nat.cast_id]
-    omega
+  rw [Nat.sum_stirlingFirst_mul_pow, map_add, map_one, ← add_assoc,
+    ← prod_Icc_add_eq_eval_ascPochhammer]
+  refine prod_congr rfl fun i _ => ?_
+  rw [map_add, add_assoc, ← C_eq_natCast, Nat.cast_id]
 
 /-- Vieta's formula: `e_{j,k}(n)` is the coefficient of `X ^ (j - k)` in the product of the
 `X + n + i` for `1 ≤ i ≤ j`. -/
@@ -208,11 +209,9 @@ private theorem esymm_eq_stirlingFirst (j k : ℕ) (hk : k ≤ j) :
     (Icc 1 j).val.esymm k = Nat.stirlingFirst (j + 1) (j + 1 - k) := by
   have hprod (m : ℕ) :
       X * (∏ i ∈ Icc 1 m, (X + C i : ℕ[X])) = ascPochhammer ℕ (m + 1) := by
-    induction m with
-    | zero => simp
-    | succ m ih =>
-      rw [prod_Icc_succ_top (by omega), ← mul_assoc, ih]
-      simpa only [← C_eq_natCast, Nat.cast_id] using (ascPochhammer_succ_right ℕ (m + 1)).symm
+    rw [ascPochhammer_succ_left, comp, ← eval_map, ascPochhammer_map,
+      ← prod_Icc_add_eq_eval_ascPochhammer]
+    simp only [← C_eq_natCast, Nat.cast_id]
   have hvieta := esymm_eq_coeff 0 j k hk
   simp only [Nat.zero_add, Multiset.map_id'] at hvieta
   have hindex : j + 1 - k = (j - k) + 1 := by omega
@@ -237,21 +236,19 @@ private theorem esymm_eq_sum (n j k : ℕ) (hk : k ≤ j) :
 /-- The product of the `1 + (n + i)` for `1 ≤ i ≤ j` is the rising factorial `(n + 2)^{(j)}`. -/
 private theorem prod_one_add (n j : ℕ) :
     ∏ i ∈ Icc 1 j, (1 + (n + i)) = (n + 2).ascFactorial j := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ih, Nat.ascFactorial_succ]
-    ring
+  simp_rw [← add_assoc, add_comm 1 n]
+  exact (prod_Icc_add_eq_eval_ascPochhammer (n + 1) j).trans
+    (ascPochhammer_nat_eq_ascFactorial (n + 2) j)
 
 /-- The product of the `1 - (n + i)` for `1 ≤ i ≤ j` is `(-1)^j n^{(j)}`. -/
 private theorem prod_one_sub (n j : ℕ) :
     ∏ i ∈ Icc 1 j, (1 - ((n + i : ℕ) : ℤ)) = (-1) ^ j * (n.ascFactorial j : ℕ) := by
-  induction j with
-  | zero => simp
-  | succ j ih =>
-    rw [prod_Icc_succ_top (by omega), ih, Nat.ascFactorial_succ]
-    push_cast
-    ring
+  have h := prod_Icc_add_eq_eval_ascPochhammer ((n : ℤ) - 1) j
+  rw [sub_add_cancel, ← ascPochhammer_eval_cast, ascPochhammer_nat_eq_ascFactorial] at h
+  rw [← h]
+  trans ∏ i ∈ Icc 1 j, -((n : ℤ) - 1 + i)
+  · exact prod_congr rfl fun i _ => by push_cast; ring
+  · rw [prod_neg, Nat.card_Icc, Nat.add_sub_cancel]
 
 /-- The row sums of `e_{j,k}(n)`: Vieta's formula at the point `1`. -/
 private theorem sum_esymm (n j : ℕ) :

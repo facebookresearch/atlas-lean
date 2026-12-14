@@ -57,11 +57,11 @@ otherwise. -/
 def bb84BobResult (e be bb cb : Bool) : Bool :=
   if bb = be then e else cb
 
-/-- The BB84 intercept-resend error event in closed form, for Alice's bit `a`, Bob's coin `cb`,
-and the bases `ba`, `be`, `bb` of Alice, Eve and Bob: the round is sifted (`bb = ba`), Eve measured
-in the other basis (`be ≠ ba`), and Bob's coin differs from Alice's bit. By `bb84Error_eq` this is
-the event that the round is sifted and Bob's result differs from `a`, for every value of Eve's
-coin. -/
+/-- **Error event of the BB84 intercept-resend attack.** For Alice's bit `a`, Bob's fair coin `cb`,
+and the bases `ba`, `be`, `bb` of Alice, Eve and Bob (booleans, with `false` for the Z basis and
+`true` for the X basis), `bb84Error a cb ba be bb` is the boolean that is true exactly when the
+round is sifted (`bb = ba`), Eve measured in the other basis (`be ≠ ba`), and Bob's coin differs
+from Alice's bit (`cb ≠ a`). -/
 def bb84Error (a cb : Bool) (ba be bb : Bool) : Bool :=
   (bb == ba) && (be != ba) && (cb != a)
 
@@ -74,16 +74,16 @@ theorem bb84Error_eq (a cb ba be bb ce : Bool) :
   revert a cb ba be bb ce
   decide
 
-/-- Of the 32 equally likely values of `(a, cb, ba, be, bb)`, exactly 4 are sifted rounds
-(`bb = ba`) with an error. -/
+/-- **Number of sifted error rounds in BB84 intercept-resend.** Of the 32 Boolean tuples
+`(a, cb, ba, be, bb)`, exactly 4 are sifted rounds (`bb = ba`) with an error. -/
 theorem bb84_sifted_errors :
     (Finset.univ.filter (fun p : Bool × Bool × Bool × Bool × Bool =>
       bb84Error p.1 p.2.1 p.2.2.1 p.2.2.2.1 p.2.2.2.2
         && (p.2.2.2.2 == p.2.2.1))).card = 4 := by
   decide
 
-/-- Exactly 16 of the 32 values of `(a, cb, ba, be, bb)` are sifted rounds (`bb = ba`). With
-`bb84_sifted_errors`, the sifted error rate is `4 / 16 = 1 / 4`. -/
+/-- **Number of sifted rounds in BB84 intercept-resend.** Exactly 16 of the 32 Boolean tuples
+`(a, cb, ba, be, bb)` satisfy `bb = ba`. -/
 theorem bb84_sifted_total :
     (Finset.univ.filter (fun p : Bool × Bool × Bool × Bool × Bool =>
       p.2.2.2.2 == p.2.2.1)).card = 16 := by

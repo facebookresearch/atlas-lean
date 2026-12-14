@@ -33,7 +33,8 @@ open scoped ENNReal
 
 namespace MathlibExt.Analysis.ConformalPreimageFiniteLengthWanted
 
-/-! Source record `AMR-022-6114`. -/
+/-! Problem statement adapted from the UnsolvedMath dataset (ulamai/UnsolvedMath v1.8.0, record
+`AMR-022-6114`), CC BY 4.0. -/
 
 /-- A set is regular when its 1-dimensional Hausdorff measure in every disc
 of radius `r` is bounded by `C * r`. -/
