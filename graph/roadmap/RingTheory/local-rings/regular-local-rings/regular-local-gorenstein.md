@@ -11,7 +11,7 @@ dimension at most $d$ over itself.
 
 ## Expansion
 
-A good expansion of this node links, under Proof depends on, the results its proof uses that have no page of their own: that a module $K$ with $\operatorname{Ext}^i_R(R/I, K) = 0$ for all ideals $I$ and all $i > d$ has injective dimension at most $d$ (Stacks Lemma 15.71.2).
+A good expansion of this node links, under Proof depends on, the results its proof uses that have no page of their own.
 
 ## Depends on
 
@@ -22,6 +22,7 @@ A good expansion of this node links, under Proof depends on, the results its pro
 
 - [Serre's homological characterization of regular local rings](../../syzygies-and-resolutions/projective-and-global-dimension/serre-regularity-criterion.md)
 - [Baer's criterion for injective modules](../../../Algebra/modules/baer-criterion.md)
+- [Ext vanishing on ideal quotients bounds injective dimension](injective-dimension-from-ext-vanishing.md)
 
 ## Sources
 

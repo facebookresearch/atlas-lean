@@ -4,6 +4,7 @@
 - [The associated graded ring of a regular local ring is a polynomial ring](associated-graded-polynomial.md)
 - [Localizations of a regular local ring are regular](localization-regular.md)
 - [A regular local ring is a unique factorization domain](regular-local-ufd.md)
+- [Ext vanishing on ideal quotients bounds injective dimension](injective-dimension-from-ext-vanishing.md)
 - [A regular local ring is Gorenstein](regular-local-gorenstein.md)
 - [Quotient of a regular local ring by a regular parameter is regular](quotient-span-singleton-of-not-mem-sq-of.md)
 - [Smooth algebras over a Dedekind domain at the generic points of a closed fibre](is-discrete-valuation-ring-localization.md)
