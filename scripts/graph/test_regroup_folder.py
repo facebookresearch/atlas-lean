@@ -3557,6 +3557,57 @@ class Place(unittest.TestCase):
                 # Within its subject the row stays in its file: no such check.
                 self.assertEqual(self.place([PLACED[0]], "--plan-only").returncode, 0)
 
+    def test_a_line_that_joins_a_topic_goes_inside_it_with_its_placement(self) -> None:
+        fixture = self.fixture
+        # "topic a" names Topic A, placed in Algebra/polynomials, whose folder is topic-a.
+        line = {**PLACED[0], "to": "Algebra/polynomials", "title": "topic a", "join": True}
+        result = self.place([line], "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"  {HOLDING}/part-02/loose-one/README.md -> Algebra/polynomials/topic-a/loose-one/README.md\n",
+                      result.stdout)
+        self.assertIn("  joins the topic Algebra/polynomials/topic-a: it goes inside that topic's folder", result.stdout)
+        self.assertIn('  taxonomy: + "MathlibExt/Algebra/LooseOne": {"to": "Algebra/polynomials", "title": "Topic A"}\n',
+                      result.stdout)
+        result = self.place([line])
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        roadmap = fixture.root / "graph" / "roadmap"
+        self.assertTrue((roadmap / "Algebra/polynomials/topic-a/loose-one/loose-one-a.md").is_file())
+        # It keeps its heading, and the topic's page lists it after its own items.
+        self.assertTrue(fixture.read("graph/roadmap/Algebra/polynomials/topic-a/loose-one/README.md")
+                        .startswith("# Loose one\n"))
+        self.assertEqual(fixture.read("graph/roadmap/Algebra/polynomials/topic-a/README.md"),
+                         PAGES["Algebra/polynomials/topic-a/README.md"] + "- [Loose one](loose-one/README.md)\n")
+        placements = json.loads(fixture.read("scripts/taxonomy.json"))["placements"]
+        self.assertEqual(placements["MathlibExt/Algebra/LooseOne"], {"to": "Algebra/polynomials", "title": "Topic A"})
+        check = fixture.cards_check()
+        self.assertEqual(check.returncode, 0, check.stdout + check.stderr)
+
+    def test_a_join_needs_its_topic_and_names_no_folder(self) -> None:
+        cases = (({**PLACED[0], "to": "Algebra/groups", "title": "No such topic", "join": True},
+                  "it says \"join\": true, but no topic titled 'No such topic' is placed in Algebra/groups to join"),
+                 ({**PLACED[0], "to": "Algebra/polynomials", "title": "Topic A", "join": True, "folder": "elsewhere"},
+                  'names no "folder"'),
+                 ({**PLACED[0], "to": "Algebra/polynomials", "title": "Topic A"},
+                  'or say "join": true to move it inside that topic'),
+                 ({**PLACED[0], "join": "yes"}, "'join' must be true or false"))
+        for line, message in cases:
+            with self.subTest(message=message[:30]):
+                result = self.place([line], "--plan-only")
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(message, result.stderr)
+        self.assertEqual(self.fixture.status(), "")
+        # Two topics of Algebra/polynomials whose titles differ only in case: a join names neither alike.
+        fixture = self.fixture
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        taxonomy["placements"]["MathlibExt/Algebra/Single"] = {"to": "Algebra/polynomials", "title": "topic b",
+                                                               "folder": "lower-topic-b"}
+        fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+        fixture.base = fixture.commit("two titles alike")
+        result = self.place([{**PLACED[0], "to": "Algebra/polynomials", "title": "Topic B", "join": True}], "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("Algebra/polynomials places topics titled 'Topic B', 'topic b', which the title matches alike",
+                      result.stderr)
+
     def test_a_placement_that_places_pages_outside_the_folder_goes_only_with_them(self) -> None:
         fixture = self.fixture
         # A directory's placement in Algebra/polynomials: its module One has a topic there, its module Two a page in
