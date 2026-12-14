@@ -1,8 +1,8 @@
 # Uniform positional winning strategies on winning regions
 
-Let $G$ be a parity game on a finite set of positions with the max-parity condition, in which every position has a move.
+Let $G$ be a [parity game](parity-game.md) on a finite set of positions with the max-parity condition, in which every position has a move.
 
-**Theorem.** The positions split into the winning regions $W_{\mathrm{Even}}$ and $W_{\mathrm{Odd}}$: every position lies in exactly one of them. Each player has a single positional strategy that wins from every position of that player's winning region: every play starting there and conforming to the strategy is won by that player. Every positional strategy of a player keeps the plays it wins inside that player's winning region: if it wins from a position $v$, then every position of every play starting at $v$ and conforming to it lies in the winning region.
+**Theorem.** The positions split into the winning regions $W_{\mathrm{Even}}$ and $W_{\mathrm{Odd}}$: every position lies in exactly one of them. Each [player](player.md) has a single positional strategy that [wins from](wins-from.md) every position of that player's winning region: every play starting there and conforming to the strategy is won by that player. Every positional strategy of a player keeps the plays it wins inside that player's winning region: if it wins from a position $v$, then every position of every play starting at $v$ and conforming to it lies in the winning region.
 
 ## Related topics
 
