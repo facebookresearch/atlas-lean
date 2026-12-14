@@ -10,13 +10,13 @@ a superpolylogarithmic speed-up over cubic time; previous combinatorial algorith
 
 ## Proof sketch
 
-By the subcubic equivalence of Vassilevska Williams and Williams it suffices to detect triangles. Decompose the bipartite graphs between layers into grid-regular pieces; if two pieces sharing the middle layer are both grid-regular and dense, their product is nearly uniform, so either the third piece is very sparse (handled directly) or a triangle must exist and is found quickly. Sparse pieces are handled by brute force, and the quasipolynomial number of pieces yields the $2^{\Omega((\log n)^{1/7})}$ saving.
+By the subcubic equivalence of Vassilevska Williams and Williams it suffices to detect triangles. Decompose the bipartite graphs between layers into grid-regular pieces; if two pieces sharing the middle layer are nonzero and, with the second one transposed, both are $\varepsilon$-left-lower-bounded and $U(2,\lceil k/\varepsilon\rceil)$-regular for the required even $k\ge2$ and $0<\varepsilon<1/20$, their product is [nearly uniform](grid-regular-product-uniform.md), so either the third piece is very sparse (handled directly) or a triangle must exist and is found quickly. Sparse pieces are handled by brute force, and the quasipolynomial number of pieces yields the $2^{\Omega((\log n)^{1/7})}$ saving.
 
 ## Proof depends on
 
 - [Abboud–Fischer–Kelley–Lovett–Meka: efficient grid-regularity decomposition with quasipolynomially many parts](afklm-grid-regularity-decomposition.md)
 - [Strassen's 1969 bound on the matrix multiplication exponent](../../algebraic-complexity/matrix-multiplication-exponent/strassen1969-upper.md)
-- [Grid norms and grid regularity of Boolean matrices (Kelley–Lovett–Meka)](grid-norms-and-grid-regularity.md)
+- [Regular matrices have uniform products (Kelley–Lovett–Meka)](grid-regular-product-uniform.md)
 
 ## Sources
 
