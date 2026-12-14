@@ -27,8 +27,9 @@ one, and `compatibilityDec Bool` the compatible instances over the binary alphab
 
 ## Statements
 
-* `unitCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_unitCompatibilityDec` (Theorem 1):
-  compatibility with labels of length one is in NP, and SAT reduces to it in polynomial time.
+* `unitCompatibilityDec_mem_NP` (Theorem 1, membership): compatibility with labels of length
+  one is in NP. The hardness half, `polyManyOneRed_satDec_unitCompatibilityDec`, is proved in
+  `Domains.Biology.ComputationalBiology.StringToGraphMatchingHardness`.
 * `binaryCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_binaryCompatibilityDec`
   (Theorem 2): the same over a binary alphabet.
 * `np_subset_p_of_unitRestrictedMatchingAlgorithm` and
@@ -69,16 +70,6 @@ Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph 
 matching", arXiv:2001.01961 (2020), Section 3.1, Theorem 1. -/
 public theorem_wanted unitCompatibilityDec_mem_NP :
     unitCompatibilityDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to compatibility with labels of length one** (Theorem 1, hardness). There is a
-polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from SAT
-(`Cslib.CookLevin.satDec`) to `unitCompatibilityDec`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.1, Lemma 1 and
-Theorem 1 (by reduction from h-Path). -/
-public theorem_wanted polyManyOneRed_satDec_unitCompatibilityDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec unitCompatibilityDec
 
 /-- **Binary compatibility is in NP** (Theorem 2, membership). The decision problem
 `compatibilityDec Bool`, which accepts the bitstrings that decode to a well-formed encoded
