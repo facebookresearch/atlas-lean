@@ -216,7 +216,10 @@ the cost of each splay be the number of rotations it performs, or $1$ if it perf
 key $y$, let $d(f, y)$ be the finger distance from $f$ to $y$: $0$ if $y = f$, and otherwise one
 plus the number of keys of $s$ strictly between $f$ and $y$. Then the total cost of the $m$
 splays is at most
-$$(2 + \log_2 3)\, n \log_2 n + (4 \log_2 3 + 1)\, m + 6 \sum_{j=0}^{m-1} \log_2 (d(f, x_j) + 1).$$
+
+$$
+(2 + \log_2 3)\, n \log_2 n + (4 \log_2 3 + 1)\, m + 6 \sum_{j=0}^{m-1} \log_2 (d(f, x_j) + 1).
+$$
 
 Source: [D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees* (§2, Theorem 3,
 p. 659)][sleator1985self], stated there as the bound
@@ -250,7 +253,7 @@ theorem static_finger (xs : ℕ → α) {t : BinaryTree α} (hord : Ordered t) {
     Real.logb_le_logb_of_le (by norm_num) hWpos hW3
   have hlogw : ∀ y, Real.logb 2 (w y) = -(2 * Real.logb 2 ((d y : ℝ) + 1)) := by
     intro y
-    show Real.logb 2 (1 / ((d y : ℝ) + 1) ^ 2) = _
+    simp only [hw_def]
     rw [one_div, Real.logb_inv, Real.logb_pow]
     push_cast
     ring
