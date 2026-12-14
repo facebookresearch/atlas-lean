@@ -1,15 +1,10 @@
 # Translate criterion for a block of imprimitivity
 
-Let a group $G$ act transitively on a set $X$, and let $B$ be a nonempty subset of $X$. Then $B$ is a block of imprimitivity, meaning a part of some $G$-invariant partition of $X$, if and only if each $g\in G$ satisfies
+Let a group $G$ act [transitively](../../group-actions/transitive-action.md) on a set $X$, and let $B$ be a nonempty subset of $X$. Then $B$ is a block of imprimitivity, meaning a part of some [$G$-invariant partition](invariant-partition.md) of $X$, if and only if each $g\in G$ satisfies
 
 $$
 gB=B \quad\text{or}\quad gB\cap B=\varnothing.
 $$
-
-## Depends on
-
-- [Transitive action](../../group-actions/transitive-action.md)
-- [Invariant partition of a group action](invariant-partition.md)
 
 ## Sources
 
