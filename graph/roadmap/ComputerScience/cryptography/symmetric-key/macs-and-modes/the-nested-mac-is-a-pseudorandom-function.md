@@ -14,7 +14,7 @@ $$
 \mathrm{PRFadv}[A, \mathrm{NMAC}] \le Q(\ell + 1) \cdot \mathrm{PRFadv}[B_1, F] + \mathrm{PRFadv}[B_2, F] + \frac{Q^2}{2|K|}.
 $$
 
-In particular, if $F$ is a [secure PRF](../pseudorandom-functions/prfsecure.md), that is, PRF-secure relative to the class of probabilistic polynomial-time distinguishers ([efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)), with $K$ embedded in $X$ by $g$ and $\ell$ polynomially bounded, then NMAC is a secure PRF in the same sense over $(K^2, X^{\le \ell}, K)$.
+In particular, if $F$ is a [secure PRF](../pseudorandom-functions/prfsecure.md), that is, PRF-secure relative to the class of probabilistic polynomial-time distinguishers ([efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)), and $\ell$ is polynomially bounded, then NMAC is a secure PRF in the same sense over $(K^2, X^{\le \ell}, K)$.
 
 ## Depends on
 
@@ -22,6 +22,12 @@ In particular, if $F$ is a [secure PRF](../pseudorandom-functions/prfsecure.md),
 - [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)
 - [Efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)
 - [Elementary wrappers](../../security-games/asymptotic-security/elementary-wrappers.md)
+
+## Proof depends on
+
+- [The cascade construction is a prefix-free pseudorandom function](../pseudorandom-function-constructions/cascade-is-a-prefix-free-prf.md)
+- [An extendable prefix-free PRF is a computational universal hash](../computational-universal-hashing/extendable-prefix-free-prf-is-universal.md)
+- [Hash-then-PRF composition from a computational universal hash](../cbc-mac-and-mac-security/hash-then-prf-composition.md)
 
 ## Sources
 

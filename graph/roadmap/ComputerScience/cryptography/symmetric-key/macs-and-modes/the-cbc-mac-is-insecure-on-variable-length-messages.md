@@ -10,7 +10,9 @@ $$
 \mathrm{CBC}\big(k, (a_1, a_1 \oplus t)\big) = F(k, t \oplus a_1 \oplus t) = t .
 $$
 
-Hence the forger that requests the tag $t$ of the one-block message $(a_1)$ and outputs $\big((a_1, a_1 \oplus t), t\big)$ wins the [existential-forgery experiment](../pseudorandom-functions/mac-game.md) for the MAC $\mathrm{Mac}_k(m) = \mathrm{CBC}(k, m)$ on $X^{\le \ell}$ with probability $1$, whatever $F$ is. So this MAC is not a secure MAC, that is, not one against which every efficient forger has [negligible](../../security-games/asymptotic-security/negligible-adv.md) forgery advantage ([asymptotic security](../../security-games/asymptotic-security/asymptotically-secure.md) for [efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)), since this forger is efficient and makes one query. When $|X| = 2^n$ is superpolynomial, CBC is therefore not a [secure PRF](../pseudorandom-functions/prfsecure.md), that is, PRF-secure relative to the class of probabilistic polynomial-time distinguishers ([efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)) over $(K, X^{\le \ell}, X)$, because a secure PRF with superpolynomial output space gives a secure MAC in that sense.
+Hence the forger that requests the tag $t$ of the one-block message $(a_1)$ and outputs $\big((a_1, a_1 \oplus t), t\big)$ wins the [existential-forgery experiment](../pseudorandom-functions/mac-game.md) for the MAC $\mathrm{Mac}_k(m) = \mathrm{CBC}(k, m)$ on $X^{\le \ell}$ with probability $1$, whatever $F$ is. So this MAC is not a secure MAC, that is, not one against which every efficient forger has [negligible](../../security-games/asymptotic-security/negligible-adv.md) forgery advantage ([asymptotic security](../../security-games/asymptotic-security/asymptotically-secure.md) for [efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)), since this forger is efficient and makes one query.
+
+When $|X| = 2^n$ is superpolynomial, CBC is therefore not a [secure PRF](../pseudorandom-functions/prfsecure.md) over $(K, X^{\le \ell}, X)$: it is not PRF-secure relative to the class of probabilistic polynomial-time distinguishers ([efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)), because a secure PRF with superpolynomial output space gives a secure MAC in that sense.
 
 ## Depends on
 
@@ -20,6 +22,10 @@ Hence the forger that requests the tag $t$ of the one-block message $(a_1)$ and 
 - [Negligible advantage](../../security-games/asymptotic-security/negligible-adv.md)
 - [Efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)
 - [Asymptotic PRF security relative to a class of distinguishers](../pseudorandom-functions/prfsecure.md)
+
+## Proof depends on
+
+- [The MAC from a PRF, concrete security](../pseudorandom-functions/mac-game-le.md)
 
 ## Related topics
 

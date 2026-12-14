@@ -24,6 +24,12 @@ In particular, if $F$ is a [secure PRF](../pseudorandom-functions/prfsecure.md),
 - [Efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)
 - [Elementary wrappers](../../security-games/asymptotic-security/elementary-wrappers.md)
 
+## Proof depends on
+
+- [CBC-MAC is a prefix-free PRF](../cbc-mac-and-mac-security/cbc-mac-is-a-prefix-free-prf.md)
+- [An extendable prefix-free PRF is a computational universal hash](../computational-universal-hashing/extendable-prefix-free-prf-is-universal.md)
+- [Hash-then-PRF composition from a computational universal hash](../cbc-mac-and-mac-security/hash-then-prf-composition.md)
+
 ## Sources
 
 - D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6, January 2023, <https://toc.cryptobook.us/>, Section 6.4.1 (the CBC chain) and Theorem 6.6 (ECBC security), Section 6.5.1.1; the proof, through Theorem 6.5, is in Section 7.3.1.
