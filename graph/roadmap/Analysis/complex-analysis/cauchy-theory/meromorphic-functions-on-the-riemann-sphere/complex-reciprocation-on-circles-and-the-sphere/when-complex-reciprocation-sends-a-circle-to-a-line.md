@@ -11,14 +11,10 @@ Let $K$ be a circle of positive radius in the finite complex plane. On $\mathbb 
 
 ## Proof depends on
 
-- [Complex reciprocation as a half-turn of the Riemann sphere](reciprocation-as-a-half-turn-of-the-riemann-sphere.md): the rotation interchanges the south and north poles.
-- [Orthogonal coefficient Sphere image](../../../../../Geometry/euclidean-geometry/inversion/inversion-in-spheres-and-moebius-transformations/orthogonal-coefficient-sphere-image.md): the orthogonal rotation carries a plane section of the unit sphere to another plane section.
+- [Circle and line equations under complex reciprocation](circle-and-line-equations-under-complex-reciprocation.md): distinguish the circle and line cases in the transformed equation.
 
-## Expansion
-
-Attach the stereographic circle correspondence and its north-pole criterion. Lebl §1.4 gives the generalized-circle mapping property. Supply a source for the spherical-circle correspondence with its north-pole criterion and for the stated equivalence between a circle containing zero and its reciprocal image being an extended line.
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.3, Theorem 3.3.4, pp. 45–46, and p. 47; §3.2, p. 43.
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf), version 1.10, §1.3, pp. 18–19, for the extended reciprocal map; §1.4, p. 22, for lines as circles through infinity; preservation of generalized circles is posed as an exercise in Exercise 1.4.3, p. 22.
+- Juan Carlos Ponce Campuzano, *Complex Analysis: A Visual and Interactive Introduction*, English web edition (site version released in 2024), [“The Transformation $w=1/z$”](https://complex-analysis.com/content/mapping_1overz.html#section2), “Mappings by $1/z$,” numbered cases 1–2, for circles missing or passing through zero; the preceding section defines reciprocation at zero and infinity (read 14 December 2026).
+- See also: Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.3, Theorem 3.3.4, pp. 45–46, and p. 47; §3.2, p. 43. (not read; unverified)
