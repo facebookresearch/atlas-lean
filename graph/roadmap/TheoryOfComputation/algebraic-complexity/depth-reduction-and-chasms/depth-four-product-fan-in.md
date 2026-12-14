@@ -14,15 +14,9 @@ where each exponent sum is finite. These are the two product-layer bounds in
 $\Sigma\Pi^{[a]}\Sigma\Pi^{[t]}$ notation. They apply to the listed gates,
 including gates with coefficient zero and gates whose contributions cancel.
 
-## Remarks
-
-**The source's claims beyond the statement above.** The collected-polynomial
-convention in Gupta, Kamath, Kayal and Saptharishi, ECCC TR12-098, revision 3
-(§1, “The model”, equation (1), p. 2), reads: “where each $d_i\le a$ and each
-$Q_{ij}$ is polynomial of degree bounded by $b$.”
-
 ## Related topics
 
+- [Depth-four circuits with bounded factor degree](depth-four-circuits-with-bounded-factor-degree.md)
 - [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
 - [Formal degree of a depth-three presentation](depth-three-formal-degree.md)
 - [Homogeneity of a depth-four circuit](homogeneity-of-depth-four-circuits.md)

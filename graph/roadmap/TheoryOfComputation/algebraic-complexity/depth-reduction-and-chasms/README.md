@@ -2,6 +2,7 @@
 
 - [Depth-four circuit presentation](homogeneous-depth-four.md)
 - [Product fan-in bounds for a depth-four circuit](depth-four-product-fan-in.md)
+- [Depth-four circuits with bounded factor degree](depth-four-circuits-with-bounded-factor-degree.md)
 - [Homogeneity of a depth-four circuit](homogeneity-of-depth-four-circuits.md)
 - [Size of a depth-four circuit](size-of-a-depth-four-circuit.md)
 - [Formal degree of a depth-three presentation](depth-three-formal-degree.md)

@@ -10,7 +10,7 @@ Take $k = \varepsilon\sqrt{n}$ and $\ell = n^{3/2}/\varepsilon'$. Every $k$-th o
 
 - [Depth-four circuit presentation](../depth-reduction-and-chasms/homogeneous-depth-four.md)
 - [Polynomial of a depth-four circuit](../depth-reduction-and-chasms/polynomial-of-a-depth-four-circuit.md)
-- [Product fan-in bounds for a depth-four circuit](../depth-reduction-and-chasms/depth-four-product-fan-in.md)
+- [Depth-four circuits with bounded factor degree](../depth-reduction-and-chasms/depth-four-circuits-with-bounded-factor-degree.md)
 - [Homogeneity of a depth-four circuit](../depth-reduction-and-chasms/homogeneity-of-depth-four-circuits.md)
 - [Size of a depth-four circuit](../depth-reduction-and-chasms/size-of-a-depth-four-circuit.md)
 

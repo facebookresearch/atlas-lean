@@ -11,7 +11,7 @@ If $f_n$ had circuits of size $s = n^{O(1)}$, the reduction to depth four would 
 - [Valiant's VP versus VNP conjecture](../valiant-s-vp-versus-vnp-conjecture.md)
 - [Depth-four circuit presentation](homogeneous-depth-four.md)
 - [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
-- [Product fan-in bounds for a depth-four circuit](depth-four-product-fan-in.md)
+- [Depth-four circuits with bounded factor degree](depth-four-circuits-with-bounded-factor-degree.md)
 - [Homogeneity of a depth-four circuit](homogeneity-of-depth-four-circuits.md)
 - [Size of a depth-four circuit](size-of-a-depth-four-circuit.md)
 
