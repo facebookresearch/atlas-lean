@@ -116,3 +116,77 @@ structure QuotientComparison (C : OrbitCoordinates p k B pi n P D A) where
       (sheafification p k).map C.map
 
 end MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
+
+namespace MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
+
+open _root_.CategoryTheory _root_.AlgebraicGeometry
+open RelativeWittLoopTests RelativeWittLatticeModels RelativeWittIndRealizations
+open NativeGeneralLinearSchemeCoordinates
+
+variable (p : ℕ) [Fact p.Prime] (k : Type) [CommRing k]
+  (B : Type) [CommRing B] [Algebra (WittVector p k) B] (pi : B) (n : ℕ)
+
+/-- **The rational test algebra map of a perfect-algebra map.** For a map $f : R \to S$ of
+perfect algebras, the $B$-algebra map `rationalAlgebra R → rationalAlgebra S` given by
+`rationalMap f`. -/
+def rationalAlgebraMap {R S : PerfectAlgebra p k} (f : R ⟶ S) :
+    rationalAlgebra p k B pi R ⟶ rationalAlgebra p k B pi S :=
+  letI : Algebra B (Rational p k B pi R) :=
+    ((algebraMap (Integral p k B R) (Rational p k B pi R)).comp (coefficient p k B R)).toAlgebra
+  letI : Algebra B (Rational p k B pi S) :=
+    ((algebraMap (Integral p k B S) (Rational p k B pi S)).comp (coefficient p k B S)).toAlgebra
+  CommAlgCat.ofHom
+    { toRingHom := rationalMap p k B pi f
+      commutes' := fun b ↦ by
+        change rationalMap p k B pi f (algebraMap _ _ (coefficient p k B R b)) =
+          algebraMap _ _ (coefficient p k B S b)
+        rw [rationalMap_unit, integralMap_coefficient] }
+
+variable (P : PointRealization B n)
+
+/-- **Loop matrices are natural.** For a map $f : R \to S$ of perfect algebras and a loop $g$ over
+$R$, the matrix of the image of $g$ over $S$ is the image under `rationalMap f` of the matrix of
+$g$. -/
+theorem loopMatrix_map {R S : PerfectAlgebra p k} (f : R ⟶ S) (g : LoopPoints p k B pi n P R) :
+    loopMatrix p k B pi n P S
+        (letI := P.group; (RelativeWittLoopTests.loops p k B pi (scheme B n)).map f g) =
+      Matrix.GeneralLinearGroup.map (rationalMap p k B pi f) (loopMatrix p k B pi n P R g) := by
+  let _ : GrpObj (scheme B n) := P.group
+  exact ConcreteCategory.congr_hom (P.points.hom.naturality (rationalAlgebraMap p k B pi f)) g
+
+variable (D : ScalarExtension p k B pi n) (A : MatrixAction p k B pi n D)
+
+/-- **The natural orbit map of loops.** The map from the loop presheaf of the general linear group
+to the lattice functor sending a loop to its matrix-translated standard lattice
+(`loopLattice`); it is natural because the matrix action and the standard lattice are natural
+and loop matrices are natural (`loopMatrix_map`). -/
+def orbitMap : loopPresheaf p k B pi n P ⟶ D.functor where
+  app R := ↾fun g ↦ ULift.up (loopLattice p k B pi n P D A R g.down)
+  naturality {R S} f := by
+    apply ConcreteCategory.hom_ext
+    intro g
+    apply ULift.ext
+    change loopLattice p k B pi n P D A S
+        (letI := P.group; (RelativeWittLoopTests.loops p k B pi (scheme B n)).map f g.down) =
+      D.map f (loopLattice p k B pi n P D A R g.down)
+    simp only [loopLattice]
+    rw [A.naturality, A.standard_naturality, loopMatrix_map]
+
+end MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
+
+namespace WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
+
+open MathlibExt.AlgebraicGeometry.RelativeWittLatticeModels
+open MathlibExt.AlgebraicGeometry.RelativeWittCoefficientDVRModels
+open MathlibExt.AlgebraicGeometry.RelativeWittGeneralLinearOrbits
+open MathlibExt.AlgebraicGeometry.NativeGeneralLinearSchemeCoordinates
+
+/-- The natural map on loops is their original matrix-translated standard lattice. -/
+def loopLatticeCoordinates (p : ℕ) [Fact p.Prime] (k : Type) [Field k]
+    (B : Type) [CommRing B] [IsDomain B] [Algebra (WittVector p k) B] (pi : B) (n : ℕ)
+    (D : ScalarExtension p k B pi n) (P : PointRealization B n) (A : MatrixAction p k B pi n D)
+    (_C : CoefficientData p k B pi) : OrbitCoordinates p k B pi n P D A where
+  map := orbitMap p k B pi n P D A
+  normalized _ _ := rfl
+
+end WantedExt.AlgebraicGeometry.RelativeWittNativeGeometry
