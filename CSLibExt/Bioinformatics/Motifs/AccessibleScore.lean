@@ -223,9 +223,16 @@ theorem isPolyTime_natTableToIntTable : IsPolyTime natTableToIntTable :=
   polyAppend polyDelimit (polyAppend ((polyField true false).comp (polyBlocks ..))
     ((polyField false true).comp (polyBlocks ..)))
 
-private def castCols (cs : List (ℕ × ℕ)) : List (ℤ × ℤ) := cs.map (Prod.map Nat.cast Nat.cast)
+/-- Embed nonnegative columns in the signed format.
 
-private theorem natTableToIntTable_encode (cs : List (ℕ × ℕ)) (t : ℕ) :
+Source: derived here. -/
+def castCols (cs : List (ℕ × ℕ)) : List (ℤ × ℤ) := cs.map (Prod.map Nat.cast Nat.cast)
+
+/-- The signed embedding of the encoding of a nonnegative table is the signed encoding of the
+same table.
+
+Source: derived here. -/
+theorem natTableToIntTable_encode (cs : List (ℕ × ℕ)) (t : ℕ) :
     natTableToIntTable (encodeNatTable cs t) = encodeIntTable (castCols cs) t := by
   have ht : encodeSS (cs.map Prod.fst) t = row (t :: cs.map Prod.fst) := rfl
   simp only [natTableToIntTable, encodeIntTable, encodeNatTable, field_delimit,
@@ -268,7 +275,10 @@ an integer target exactly when a word of their width scores that target. -/
     exact hu
   · exact fun h => ⟨cs, t, rfl, h⟩
 
-private theorem accessible_castCols (cs : List (ℕ × ℕ)) (t : ℕ) :
+/-- Accessibility does not change when nonnegative columns are read as signed ones.
+
+Source: derived here. -/
+theorem accessible_castCols (cs : List (ℕ × ℕ)) (t : ℕ) :
     Accessible (twoLetterMatrix (castCols cs)) (t : ℤ) ↔ Accessible (twoLetterMatrix cs) t := by
   have h := accessible_reindex (W := twoLetterMatrix (castCols cs))
     (V := fun i b => ((twoLetterMatrix cs i b : ℕ) : ℤ)) (List.length_map ..) (fun i b => by
