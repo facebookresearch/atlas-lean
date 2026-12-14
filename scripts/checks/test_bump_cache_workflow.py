@@ -18,6 +18,7 @@ from __future__ import annotations
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import textwrap
 import time
@@ -25,6 +26,9 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+# ci.yml's `runs-on` may be an expression: read it as the merge-queue checks do.
+sys.path.insert(0, str(ROOT / "scripts" / "landing"))
+from test_merge_queue_checks import MERGE_GROUP, MERGE_GROUP_RUNNER, runner  # noqa: E402
 WORKFLOWS = ROOT / ".github" / "workflows"
 CI = WORKFLOWS / "ci.yml"
 WARM = WORKFLOWS / "bump-cache.yml"
@@ -124,11 +128,15 @@ class BumpCacheWorkflowTest(unittest.TestCase):
 
     def test_large_runner_builds_the_heavy_modules_with_the_rest(self) -> None:
         # ci.yml builds its memory-heavy modules one at a time on the 16 GB standard
-        # runner; the warm-up's 64-core runner has the memory to build them with the rest.
+        # runner, for pull requests and merge groups (main's own pushes may build on a
+        # larger one); the warm-up's 64-core runner has the memory to build them with the rest.
         build, warm = job(self.ci, "build"), job(self.warm, "warm")
         self.assertEqual(len(heavy_modules(build)), 1, "ci.yml's build job moved its memory-heavy list; update this test")
-        self.assertIn("    runs-on: ubuntu-24.04\n",
-                      build, "ci.yml's build job runs merge groups, pull requests and pushes on the standard runner")
+        runs_on = re.search(r"(?m)^    runs-on: (.+?)\s*$", build).group(1)
+        for context in (MERGE_GROUP, {"github.event_name": "pull_request", "github.ref": "refs/pull/1/merge"}):
+            with self.subTest(event=context["github.event_name"]):
+                self.assertEqual(runner(runs_on, context), MERGE_GROUP_RUNNER,
+                                 "ci.yml's build job runs merge groups and pull requests on the standard runner")
         self.assertIn("    runs-on: 64-core-ubuntu\n", warm)
         self.assertEqual(heavy_modules(self.warm), [], "a serial heavy step leaves the 64-core runner idle")
         self.assertNotIn("swapon", self.warm)
