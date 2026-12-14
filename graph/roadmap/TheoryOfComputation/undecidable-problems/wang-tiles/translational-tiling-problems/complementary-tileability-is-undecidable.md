@@ -24,7 +24,7 @@ Simple connectivity in item 2 is needed: if $\Gamma$ has a hole of one unit squa
 
 For item 1, fix a universal Turing machine. A finite region $\Gamma_x$ encodes an input word $x$ and the start state along a boundary, and a fixed set of Wang tiles emulating the machine must fill the cofinite complement: the emulation can be completed to the whole complement iff the machine does not halt on $x$ (a halting configuration cannot be continued), and the Wang tiles are then converted to polyominoes. Item 2 reduces item 1 to a fixed region: given $\mathcal T$ and $\Gamma$, pass $\mathcal T \cup \{\Gamma\}$ to Wang tiles and back to polyominoes, scale all tiles by $2$ and remove one unit square from the tile corresponding to $\Gamma$; the new tiles align in a dilated grid in every tiling, so $\mathbb Z^2$ minus a unit square is tileable by them iff $\mathbb Z^2\setminus\Gamma$ is $\mathcal T$-tileable, and other fixed simply connected regions are handled the same way. The source notes that this is essentially the origin-constrained tiling problem (Wang).
 
-A good expansion links a page for the emulation of a given Turing machine by a computable set of Wang squares (Lemma B.1 of the source) and a page for the equivalence of tileability by Wang squares, by generalized Wang tiles and by polyominoes, for finite and for cofinite regions (Lemma A.1, Appendix A).
+A good expansion links a page for the emulation of a given Turing machine by a computable set of Wang squares (Lemma B.1 of the source) and [tileability by tiles in Yang's sense and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md), for finite and for cofinite regions (Lemma A.1, Appendix A).
 
 ## Sources
 

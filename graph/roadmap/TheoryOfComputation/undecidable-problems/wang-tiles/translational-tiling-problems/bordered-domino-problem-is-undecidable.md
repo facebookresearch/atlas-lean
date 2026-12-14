@@ -14,7 +14,7 @@ No algorithm decides whether a given [bordered domino system](bordered-domino-sy
 
 ## Expansion
 
-Lutz, Walther and Wolter state the undecidability for the four-border formulation. For the version with [Wang tiles](../wang-tiles-and-valid-tilings.md) and a single prescribed color on every outer edge, Di Stefano et al. cite Yang's rectangular tileability proof. Yang's Lemma 3.2 encodes a Post correspondence instance by generalized Wang tiles for a white-bordered rectangle, and the generalized-to-unit-square direction of Lemma A.1 forces the pieces to assemble with fresh interior colors. A further expansion should link pages for these two steps and for the mapping from the prescribed-color problem to the four-border formulation.
+Lutz, Walther and Wolter state the undecidability for the four-border formulation. For the version with [Wang tiles](../wang-tiles-and-valid-tilings.md) and a single prescribed color on every outer edge, Di Stefano et al. cite Yang's rectangular tileability proof. Yang's [reduction from the Post correspondence problem to white-bordered generalized Wang tilings](pcp-reduces-to-white-bordered-generalized-wang-tilings.md) encodes an instance by generalized Wang tiles, and the generalized-to-unit-square direction of [tileability by tiles in Yang's sense and Wang tiles is linearly equivalent](tileability-by-polyominoes-and-wang-tiles-is-linearly-equivalent.md) assigns fresh interior colors intended to force the pieces to reassemble. Both pages record gaps in the printed source arguments. A further expansion should give the mapping from the prescribed-color problem to the four-border formulation.
 
 ## Sources
 
