@@ -23,7 +23,9 @@ Its own declarations are those its Lean adds, documents, makes public or
 undeprecates. The scoped run writes pages, rows and digests for those only,
 updates the digests of declarations whose docstring it edits, drops those of
 declarations it removes, and lists the pages whose declaration's docstring the
-pull request edits or removes, to check. It leaves `graph/atlas.json` and
+pull request edits or removes, and the pages of rows taken from a docstring that
+it re-points, adds, newly marks so, or moves with an edit, whose text is not
+what the docstring gives, to check. It leaves `graph/atlas.json` and
 `graph/coverage/README.md` to the full run.
 
 The sync writes nothing when it finds an error, and names it. For a link to a

@@ -16,9 +16,10 @@ import Mathlib.Algebra.Order.Interval.Set.Group
 /-!
 # Derivative energy controls increments on disjoint intervals
 
-An increment divided by the interval length is the average derivative. Jensen's inequality
-bounds the energy of this slope by the integral of the derivative energy on the cell. Since
-the cells are disjoint, their contributions can be added without counting any part twice.
+On a positive-length interval where the function is absolutely continuous, its increment divided
+by the interval length is the average derivative. Jensen's inequality bounds the energy of this
+slope by the integral of the derivative energy on the cell. Since the cells are disjoint, their
+contributions can be added without counting any part twice.
 -/
 
 public section

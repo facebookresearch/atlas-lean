@@ -63,7 +63,7 @@ Nachtergaele, [*Applied Analysis*, ch.
 5](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=15), Examples 5.3 and 5.28, pp. 92 and
 104: the Volterra integral on the continuous functions on the unit interval, with the supremum
 norm. The zero-map surjectivity criterion is elementary, not a separate assertion by Paulin; it is
-proved over general scalar fields in
+proved over any nontrivially normed field in
 `MathlibExtTest/Analysis/LocallyConvex/FrechetOpenMapping.lean:45–54`. -/
 public theorem_wanted open_mapping_frechet {𝕜 : Type} [RCLike 𝕜] :
     let Frechet (V : Type) [AddCommGroup V] [Module 𝕜 V] [TopologicalSpace V] : Prop :=

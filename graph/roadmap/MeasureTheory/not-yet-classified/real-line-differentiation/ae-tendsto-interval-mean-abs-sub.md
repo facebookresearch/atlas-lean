@@ -6,4 +6,4 @@ $f$ on $\mathbb R$, at almost every $x$ the integral of $|f(y)-f(x)|$ from $x-t$
 
 ## Sources
 
-- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
