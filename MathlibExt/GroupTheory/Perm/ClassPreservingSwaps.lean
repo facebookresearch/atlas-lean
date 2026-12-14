@@ -131,11 +131,11 @@ private theorem product_stays {r : Setoid α} (l : List (Perm α))
 /-- **All transposition lengths under a partition constraint.**
 Partition a finite $n$-element set into classes. A permutation $\sigma$ with $c$ cycles, counting
 fixed points, is a product of exactly $m$ swaps within classes if and only if it preserves each
-class and $m=n-c+2k$ for some $k\ge0$. Positive $k$ requires a class containing at least two
-points; if there is no such class, only the empty word is possible.
+class and $m=n-c+2k$ for a nonnegative integer $k$ such that either $k=0$ or some class contains
+two distinct points. If all classes are singletons, the empty word is the only possibility.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.2, Exercise
-8.2.7(a), p. 32, asks for unrestricted existence. The exact lengths and the partition constraint
+8.2.7(a), p. 32, is the one-class existence case. The exact lengths under a partition constraint
 are proved here. -/
 theorem lengths_iff (r : Setoid α) (σ : Perm α) (m : ℕ) :
     (∃ l : List (Perm α), l.prod = σ ∧ l.length = m ∧
