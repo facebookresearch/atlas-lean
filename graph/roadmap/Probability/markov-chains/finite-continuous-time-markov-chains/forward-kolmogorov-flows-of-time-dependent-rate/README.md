@@ -15,3 +15,6 @@
 ## Probability Theory
 
 - [Existence of forward flows](exists-is-forward-flow.md)
+- [Uniqueness of forward flows](forward-flow-unique.md)
+- [Path law of a finite continuous-time Markov chain with time-dependent rates](time-dependent-ctmc-path-law.md)
+- [One-time marginals of a time-dependent chain are the forward flow](time-dependent-marginals-are-forward-flow.md)
