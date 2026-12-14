@@ -14,7 +14,8 @@ $$x \mapsto M^{-1} N x + M^{-1} b.$$
 - [Fixed points solve the original system](splitting-step-eq-self-iff.md)
 - [Preconditioned fixed-point equation](splitting-step-eq-self-iff-preconditione.md)
 - [Limit of a splitting iteration](mul-vec-eq-of-tendsto-splitting-step.md)
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Gauss–Seidel iteration](gauss-seidel-iteration.md)
 - [Successive overrelaxation](sor-iteration.md)
 
 ## Sources

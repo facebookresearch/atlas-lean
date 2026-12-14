@@ -10,7 +10,7 @@ that is, exactly when the Jacobi iteration for $Ax = b$ converges for every righ
 
 - [Z-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md)
 - [Nonsingular M-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-nonsingular-mmatrix.md)
-- [Jacobi and Gauss–Seidel iteration matrices](../jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](../jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Proof depends on
 

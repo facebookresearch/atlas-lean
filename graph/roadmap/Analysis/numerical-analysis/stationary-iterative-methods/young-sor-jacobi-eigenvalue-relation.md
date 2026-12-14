@@ -12,7 +12,8 @@ The key property is that, with $L$ and $U$ the strictly lower and upper parts of
 
 - [Consistently ordered matrix](consistently-ordered-matrix.md)
 - [Successive overrelaxation](sor-iteration.md)
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Gauss–Seidel iteration](gauss-seidel-iteration.md)
 
 ## Sources
 

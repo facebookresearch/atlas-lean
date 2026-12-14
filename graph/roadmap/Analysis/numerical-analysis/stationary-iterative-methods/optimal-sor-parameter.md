@@ -9,7 +9,7 @@ For the five-point discretization of Poisson's equation with Dirichlet boundary 
 ## Depends on
 
 - [Successive overrelaxation](sor-iteration.md)
-- [Jacobi and Gauss–Seidel iterations](jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Proof depends on
 

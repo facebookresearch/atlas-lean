@@ -5,7 +5,7 @@ Let $A$ be a real $n \times n$ [Z-matrix](../../../../LinearAlgebra/special-matr
 ## Depends on
 
 - [Z-matrix](../../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-zmatrix.md)
-- [Jacobi and Gauss–Seidel iteration matrices](../jacobi-and-gauss-seidel-iteration-matrices.md)
+- [Jacobi iteration](../jacobi-and-gauss-seidel-iteration-matrices.md)
 
 ## Proof depends on
 
