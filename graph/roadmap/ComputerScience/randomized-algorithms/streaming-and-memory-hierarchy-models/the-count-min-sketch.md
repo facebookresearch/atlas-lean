@@ -2,9 +2,9 @@
 
 Let $\varepsilon > 0$ and $0 < \delta < 1$. A stream over a finite set $X$ of keys consists of updates $(j, c)$ with $j \in X$ and a natural number $c$ (possibly $0$), the *cash-register* model, and the frequency $f_j$ is the [total weight](weighted-freq.md) of the updates to $j$. Write $\|f_{-a}\|_1 = \sum_{j \ne a} f_j$.
 
-The *Count-Min sketch* keeps a $t \times k$ array $C$ of counters, with $k = \lceil 2/\varepsilon \rceil$ and $t = \lceil \log_2(1/\delta) \rceil$, and $t$ hash functions $h_1, \dots, h_t : X \to [k]$, one per row, given by seeds drawn uniformly and independently from a finite family with the collision condition: for any two distinct keys, at most a $1/k$ fraction of the seeds make them collide (as in a 2-universal family).
+The *Count-Min sketch* keeps a $t \times k$ array $C$ of [counters](../../data-structures/hashing/count-min-sketch-deterministic-guarantees/counter.md), with $k = \lceil 2/\varepsilon \rceil$ and $t = \lceil \log_2(1/\delta) \rceil$, and $t$ hash functions $h_1, \dots, h_t : X \to [k]$, one per row, given by seeds drawn uniformly and independently from a finite family with the [collision condition](../../data-structures/hashing/universal-hashing/is-universal-on.md): for any two distinct keys, at most a $1/k$ fraction of the seeds make them collide (as in a 2-universal family).
 - Each update $(j, c)$ adds $c$ to $C[i][h_i(j)]$ for every row $i$.
-- The estimate for $a$ is $\hat f_a = \min_i C[i][h_i(a)]$.
+- The [estimate](seeded-estimate.md) for $a$ is $\hat f_a = \min_i C[i][h_i(a)]$.
 
 **Theorem.** For a fixed stream and every fixed $a$:
 1. $\hat f_a \ge f_a$ for every choice of the seeds;
