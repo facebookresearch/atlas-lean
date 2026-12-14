@@ -11,4 +11,4 @@ This resolves [AimPL question on Liouville-like functions with vanishing correla
 ## Sources
 
 - AimPL: Sarnak's conjecture, Problem 7.2.
-- O. Klurman, A. P. Mangerel and J. Teräväinen, On Elliott's conjecture and applications, Proc. London Math. Soc. 133 (2026), arXiv:2304.05344, Theorem 2.1.
+- O. Klurman, A. P. Mangerel and J. Teräväinen, On Elliott's conjecture and applications, Proc. London Math. Soc. 133 (2026), arXiv:2304.05344, Theorem 2.1, DOI 10.1112/plms.70205.
