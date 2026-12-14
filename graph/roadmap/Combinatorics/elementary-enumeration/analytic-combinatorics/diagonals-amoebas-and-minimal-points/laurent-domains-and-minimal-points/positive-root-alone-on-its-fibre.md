@@ -4,7 +4,7 @@ Let $n\ge1$ and let $J\in\mathbb R[z_1,\ldots,z_n]$ have nonnegative coefficient
 
 ## Expansion
 
-The source writes $J(z)=\sum_k c_kz^k$ and, for a point $z\ne r$ of the fibre, uses the triangle inequality: it states that the terms $c_kz^k$ then do not all have the same argument, so that $|J(z)|<J(r)=1$ (proof of Lemma 6.41, p. 175). A good expansion adds, from a source that settles it, a proof that $J(z)\ne1$ when all the terms $c_kz^k$ have the same argument.
+- A good expansion has, from a source that settles it, a proof that $J(z)\ne1$ at each point $z\ne r$ of the fibre at which all the terms $c_kz^k$ of $J(z)=\sum_kc_kz^k$ have the same argument.
 
 ## Depends on
 
