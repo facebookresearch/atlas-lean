@@ -1,21 +1,6 @@
-# Unrooted gene-tree probabilities marginalize to the induced species tree
+# Gene trees restricted to a taxon subset follow the induced species tree
 
-Let $X$ be a finite set of taxa and let $\sigma^+=(\psi^+,\lambda^+)$ be a rooted, binary, leaf-labeled metric [species tree](../species-tree.md) on $X$. Here $\psi^+$ is its topological tree and $\lambda^+$ assigns a strictly positive length to each internal edge, in coalescent units.
-
-Let $S\subseteq X$ satisfy $|S|\geq 3$, and let $\sigma^+(S)$ be the [species tree restricted to the taxa](../restrict-tree.md) $S$. For $Y=X$ or $Y=S$, let $\mathcal T_Y$ be the collection of all unrooted, binary, leaf-labeled topological [gene trees](../gene-tree.md) for the taxa $Y$; lower-case taxon labels correspond to upper-case gene leaf labels. For $T\in\mathcal T_X$, write $T(S)$ for the unrooted tree induced on $S$: the minimal subtree with leaves in $S$, with all nodes of degree 2 suppressed.
-
-For a rooted metric species tree $\rho$ with strictly positive internal edge lengths and an unrooted topological gene tree $V$ for its taxa, $\mathbb P_\rho(V)$ is the probability, under [the multispecies coalescent](../gene-tree-prob.md) with one individual sampled per taxon, that the gene tree's [unrooted topology](../unrooted-topology.md) is $V$: the sum of the probabilities of the rooted gene trees with unrooted topology $V$.
-
-For every $T'\in\mathcal T_S$,
-
-$$
-\mathbb P_{\sigma^+(S)}(T')
-=
-\sum_{\substack{T\in\mathcal T_X\\T(S)=T'}}
-\mathbb P_{\sigma^+}(T).
-$$
-
-For four-taxon subsets, the resulting quartet concordance factors are stated in [quartet concordance factors depend only on the unrooted quartet network](../quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md).
+Let $\sigma^+$ be a rooted metric species tree on a taxon set $X$, with internal edge lengths in coalescent units, and consider the multispecies coalescent with one lineage sampled per taxon. Allman, Degnan and Rhodes (2011, Lemma 5) show that for every subset $S \subseteq X$ the distribution of the gene tree restricted to $S$ is the multispecies coalescent distribution of the species tree $\sigma^+(S)$ induced on $S$: summing the gene tree probabilities on $X$ over all gene trees whose restriction to $S$ is a given tree gives that tree's probability on $\sigma^+(S)$, where an edge of $\sigma^+(S)$ has as length the sum of the lengths of the edges of $\sigma^+$ that it replaces. For four-taxon subsets, the resulting quartet concordance factors $\bigl(1 - \frac23 e^{-t}, \frac13 e^{-t}, \frac13 e^{-t}\bigr)$, with $t$ the internal edge length of the induced unrooted quartet, are stated in [quartet concordance factors depend only on the unrooted quartet network](../quartet-concordance-factors-depend-only-on-the-unrooted-quartet-network.md).
 
 ## Depends on
 
@@ -46,7 +31,7 @@ The source's claims beyond the statement above.
 
 ## Sources
 
-- E. S. Allman, J. H. Degnan and J. A. Rhodes, Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent, J. Math. Biol. 62 (2011; online 2010), 833–862, Section 1 (the probability of an unrooted gene tree), Section 2 (Notation: coalescent units, induced trees), Section 3 (The multispecies coalescent model), and Section 4.3, Lemma 5 and its preceding observation. <https://doi.org/10.1007/s00285-010-0355-7> Locators refer to the [arXiv copy](https://arxiv.org/abs/0912.4472).
+- E. S. Allman, J. H. Degnan and J. A. Rhodes, Identifying the rooted species tree from the distribution of unrooted gene trees under the coalescent, J. Math. Biol. 62 (2011; online 2010), 833–862, Lemma 5. <https://doi.org/10.1007/s00285-010-0355-7>
 
 Section 1, on unrooted gene trees:
 
