@@ -8,6 +8,7 @@ Hasan and Lubiw's characterization tests whether a convex polyhedron has the sam
 - [The upper and lower chains of a facet](upper-and-lower-chains-of-a-facet.md)
 - [The silhouette edges of a facet across its direction plane](silhouette-edges-of-a-facet-across-its-direction-plane.md)
 - [The silhouette edges of the opposite parallel facet](silhouette-edges-of-the-opposite-parallel-facet.md)
-- [Balancing oriented incidences within parallel families](parallel-family-compensation.md)
+- [Parallel families have five compensation configurations](parallel-family-compensation-configurations.md)
+- [Balancing oriented incidences within parallel families](parallel-family-orientation-balance.md)
 
 An admissible view lies away from the directions parallel to a facet plane. Between two admissible views, the proof crosses one parallel class of facet planes at a time. At a crossing, the set of silhouette edges may change even when the number of sides is unchanged. Counting which edges enter and leave the silhouette, rather than matching the projected segments themselves, is what makes compensation useful. The reverse implication detects an imbalance by turning the direction within one facet plane and comparing the changes on the two sides of an edge direction.
