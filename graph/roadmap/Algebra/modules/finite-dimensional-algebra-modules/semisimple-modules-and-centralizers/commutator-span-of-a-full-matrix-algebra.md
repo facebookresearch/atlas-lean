@@ -1,12 +1,16 @@
 # The span of commutators in a full matrix algebra is the trace-zero subspace
 
-Let $k$ be a field and $d$ a positive integer. Let $\mathrm{Mat}_d(k)$ be the algebra of $d\times d$ matrices over $k$. Let $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ be the $k$-linear span of the elements $XY-YX$ for $X,Y\in \mathrm{Mat}_d(k)$. Then $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ equals the subspace of matrices in $\mathrm{Mat}_d(k)$ with trace $0$. For $d=1$, both sides are the zero subspace.
+Let $k$ be a [field](../../../rings-and-fields/field.md) and $d$ a positive integer. Let $\mathrm{Mat}_d(k)$ be the algebra of $d\times d$ matrices over $k$. Let $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ be the $k$-linear span of the elements $XY-YX$ for $X,Y\in \mathrm{Mat}_d(k)$. Then $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ equals the subspace of matrices in $\mathrm{Mat}_d(k)$ with trace $0$.
 
-## Proof depends on
+## Depends on
 
-- That $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ is contained in the trace-zero subspace (§3.6, proof of Theorem 3.6.2(ii), p. 52).
-- The matrix-unit identities $[E_{ij}, E_{jm}] = E_{im}$ for $i\neq m$ and $[E_{i,i+1}, E_{i+1,i}] = E_{ii} - E_{i+1,i+1}$, and that these matrices span the trace-zero subspace (§3.6, proof of Theorem 3.6.2(ii), p. 52).
+- [Field](../../../rings-and-fields/field.md)
+
+## Expansion
+
+- Prove that $\operatorname{tr}(XY - YX) = 0$ for all $X, Y \in \mathrm{Mat}_d(k)$, so that $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ lies in the trace-zero subspace (asserted as clear in the proof of Theorem 3.6.2(ii), p. 52).
+- Prove that the matrices $E_{im}$ with $i \neq m$ and $E_{ii} - E_{i+1,i+1}$ with $1 \le i < d$ form a basis of the trace-zero subspace (asserted in the proof of Theorem 3.6.2(ii), p. 52).
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.6, proof of Theorem 3.6.2(ii), p. 52.
+- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.6, proof of Theorem 3.6.2(ii), p. 52.
