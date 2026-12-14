@@ -10,13 +10,14 @@ For a finite group $G$, nilpotence is equivalent to the inclusion $[G,G]\leq\Phi
 
 ## Proof depends on
 
+- [Characterizations of finite nilpotent groups](../../../commutators-and-engel-conditions/criteria-for-nilpotency/finite-nilpotent-groups/characterizations-of-finite-nilpotent-groups.md) — conditions 1 and 3 give Craven’s Exercise 2.7, p. 68, used in the proof of Proposition 2.15, p. 31.
 - [A quotient is abelian exactly when the normal subgroup contains the commutator subgroup](../../../commutators-and-engel-conditions/criteria-for-nilpotency/central-series-and-nilpotent-groups/a-quotient-is-abelian-exactly-when-the-normal-subgroup-contains-the-commutator-subgroup.md)
 - [Correspondence theorem for groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/correspondence-theorem.md)
 - [Cauchy's theorem: a finite group whose order is divisible by a prime p has an element of order p](../../../permutation-groups/symmetric-groups/cauchy-theorem-groups.md) — Craven uses this in Proposition 2.15 for the quotient by a normal maximal subgroup.
 
 ## Expansion
 
-Prerequisites to attach: [normality of the inverse image of a normal subgroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Basic.lean#L979 "Subgroup.Normal.comap") and the [maximal-subgroup criterion for finite nilpotence](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent.lean#L1105 "Group.isNilpotent_of_finite_tfae") (Craven, Proposition 2.15, p. 31, and Exercise 2.7, p. 68).
+Prerequisite to attach: [normality of the inverse image of a normal subgroup](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/Group/Subgroup/Basic.lean#L979 "Subgroup.Normal.comap") (Craven, Proposition 2.15, p. 31).
 
 ## Sources
 
