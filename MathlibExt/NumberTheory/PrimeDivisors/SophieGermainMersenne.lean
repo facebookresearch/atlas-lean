@@ -12,7 +12,7 @@ public import Mathlib.NumberTheory.LucasLehmer
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 
 /-!
-# Test the least possible Mersenne prime factor at a Sophie Germain exponent
+# Test whether $2p+1$ is a prime factor of $2^p-1$ at a Sophie Germain exponent
 
 ## References
 
