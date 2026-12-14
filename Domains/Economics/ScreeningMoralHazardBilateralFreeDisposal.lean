@@ -20,11 +20,13 @@ import Mathlib.Tactic.Linarith
 
 In the model of screening with moral hazard under limited liability (`Model`) with a low and a
 high effort, Gottlieb and Moreira order the types by a weak order under which higher types have
-larger incremental output distributions and smaller incremental costs. They show that a mechanism
-whose contracts all satisfy bilateral free disposal, so that both the payment and the principal's
-net output are nondecreasing in output, is dominated type by type by a single contract. This file
-proves that step of their argument for a mechanism whose types exerting high effort have a least
-element under the order, or are absent.
+incremental output distributions larger in the sense of first-order stochastic dominance and
+smaller incremental costs. Their Proposition 3 says that an optimal mechanism among those whose
+contracts all satisfy bilateral free disposal, so that both the payment and the principal's net
+output are nondecreasing in output, offers a single contract; its proof replaces a mechanism by a
+single contract that gives the principal at least as much from every type. This file proves that
+step for a mechanism whose types exerting high effort have a least element under the order, or
+are absent.
 
 ## Main results
 
@@ -147,11 +149,13 @@ the source's hypotheses, under which a least type exerting high effort exists; h
 assumed, and the proof uses none of them.
 
 Source's version: Gottlieb and Moreira state Proposition 3 for their model with a probability
-measure on the types: under assumptions 1 and 2 there is an essentially unique optimal mechanism
-among those satisfying bilateral free disposal, and it offers a single contract. Their proof of
-case (i), with the least type exerting high effort in the mechanism, compares the mechanism with
-the single contract above type by type, in its steps (a)–(c); this theorem states that comparison.
-Assumption 3, which their step (b) uses, is stated here explicitly. When no type exerts high
+measure on the types: under assumptions 1 and 2, among the mechanisms satisfying bilateral free
+disposal there is an essentially unique optimal one, and it offers a single contract. Assumption 2
+is their displayed condition on incremental costs, which their text calls nondecreasing. In case
+(i) of their proof, when the infimum of the types exerting high effort exerts high effort itself,
+they compare the principal's profit from each type under the mechanism and under the single
+contract above, in steps (a)–(c), and integrate; this theorem states that comparison for each
+type. Assumption 3, which their step (b) uses, is stated here explicitly. When no type exerts high
 effort, the single contract here is $\bar w = 0$, where their case (ii) offers the contract of a
 least type.
 
