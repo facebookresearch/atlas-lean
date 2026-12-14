@@ -1,21 +1,19 @@
 # Absolute risk under proportional hazards with competing mortality
 
-Let $Z = (Z_1, \dots, Z_K)$ be an individual's risk factors (genetic scores, environmental exposures and interaction terms). Assume the age-specific disease incidence (hazard) follows the proportional hazards model
+Let $K$ be a nonnegative integer and let $\beta,Z\in\mathbb R^K$ be coefficients and covariates. Take functions $I_0:\mathbb R\to\mathbb R$ and $m:\mathbb R\times\mathbb R^K\to\mathbb R$ and put
 
-$$I(a \mid Z) = I_0(a)\exp\Big(\sum_{k=1}^{K}\beta_k Z_k\Big),$$
+$$I(u\mid Z)=I_0(u)\exp\Bigl(\sum_{k=1}^K\beta_kZ_k\Bigr).$$
 
-with baseline hazard $I_0$ and hazard ratios $e^{\beta_k}$; $\exp(\sum_k\beta_k Z_k)$ is the **multivariate relative risk**. Let $m(v \mid Z)$ be the hazard of death from other causes. For a person disease-free and alive at age $a$, the **absolute risk** of developing the disease in the age interval $[a, a+s]$ is
+When $K=0$, the sum is empty and $I=I_0$. For real $a$ and $s$ define
 
-$$R_{a, a+s}(Z) = \int_a^{a+s} I(u \mid Z)\exp\Big(-\int_a^u \big\{I(v \mid Z) + m(v \mid Z)\big\}\,dv\Big)\,du .$$
+$$R_{a,a+s}(Z)=\int_a^{a+s} I(u\mid Z)\exp\Bigl(-\int_a^u [I(v\mid Z)+m(v\mid Z)]\,dv\Bigr)\,du.$$
 
-It is the cumulative incidence of disease in the presence of the competing risk of death: the probability of developing the disease at age $u$ having remained free of both disease and death until $u$, integrated over the interval.
-
-When relative risks are estimated from cohort or case–control studies and the overall population incidence $\bar I(a)$ is known from registries, the baseline hazard is recovered from the fact that $\bar I(a)$ is the average of the covariate-specific incidence over the distribution $F_a$ of risk factors in the at-risk population at age $a$, that is, among members of the underlying population who are disease-free and alive at age $a$ (not the whole population): $\bar I(a) = I_0(a)\int\exp\big(\sum_k\beta_k z_k\big)\,dF_a(z)$. For a relatively rare disease with fixed risk factors (such as SNPs) that have modest effects on disease and competing mortality, $F_a$ can be taken to be constant in $a$.
+Each integral is an oriented interval integral, set to zero when its own integrand is not integrable on that interval. There is no sign or integrability hypothesis in the definition. To interpret it as cumulative disease risk from age $a$ over horizon $s$, use a forward horizon, nonnegative interval-integrable hazards and a first-event model that satisfies the hazard balance equations described in the related result. $I_0$ is the baseline disease hazard and $m$ is the hazard of death from other causes. Ages and horizons use the same unit, and hazards are rates per that unit.
 
 ## Related topics
 
-- [Absolute-risk integral under proportional hazards with competing mortality](../absolute-risk.md), the definition stated in Lean
-- [Competing-risk absolute risk from cause-specific hazards, with baseline calibration](absolute-risk-eq-integral-and-baseline-c.md)
+- [Competing-risk absolute risk from cause-specific hazards, with baseline calibration](absolute-risk-eq-integral-and-baseline-c.md): the wanted result links this integral to conditional disease incidence under the cause-specific hazard balance equations and its measurability, integrability and nonzero-conditioning assumptions. It also gives the registry calibration under the at-risk covariate law $F_a$ and bounds the calibration error when another integrable probability law approximates the mean relative risk under $F_a$.
+- [Baseline-hazard recovery](../baseline-hazard-eq-div-iff.md): for a probability law $F_a$ of the risk factors at age $a$ under which the relative risk is integrable, its mean relative risk is positive, and a population incidence $\bar I(a)$ equals the mean of $I(a \mid z)$ under $F_a$ if and only if $I_0(a) = \bar I(a) \big/ \int\exp\big(\sum_k\beta_k z_k\big)\,dF_a(z)$.
 - [Relative Risk](relative-risk.md)
 - [At Risk Covariate Law](at-risk-covariate-law.md)
 
