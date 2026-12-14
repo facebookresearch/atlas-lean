@@ -18,7 +18,7 @@ In particular, if $\varphi_n\circ\cdots\circ\varphi_1=\varphi'_n\circ\cdots\circ
 
 ## Proof depends on
 
-- [A cyclic isogeny of prime-power degree is a chain without backtracking](cyclic-prime-power-isogeny-factors-without-backtracking.md)
+- [A cyclic isogeny of prime-power degree is a chain without backtracking](cyclic-isogeny-factors-as-a-chain-without-backtracking.md)
 - [A chain without backtracking composes to a cyclic isogeny](non-backtracking-chain-composes-to-cyclic-isogeny.md)
 - [Every finite subgroup is the kernel of a separable isogeny](../isogenies-of-elliptic-curves/separable-isogeny-with-prescribed-kernel.md)
 
