@@ -12,4 +12,4 @@ Equivalently, $F\odot G$ results from $H$ by taking, for $i=1,\dots,d$ in turn, 
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.4.1, elementary diagonals in Definition 2.28 and the text after it, printed p. 62, and the repeated-diagonal expression in Example 2.31, printed p. 63. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024, §2.4.1, elementary diagonals in Definition 2.28 (p. 62 of the authors’ manuscript of the second edition) and the repeated-diagonal expression in Example 2.31 (p. 63 of that manuscript). [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
