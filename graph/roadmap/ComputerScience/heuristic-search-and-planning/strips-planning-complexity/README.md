@@ -12,5 +12,6 @@
 - [h_add can overestimate the optimal plan cost](h-add-can-overestimate.md)
 - [The LM-cut heuristic](the-lm-cut-heuristic.md)
 - [LM-cut lies between h_max and h+](lm-cut-lies-between-h-max-and-h-plus.md)
-- [A* with planning heuristics returns optimal plans](a-with-planning-heuristics-returns-optimal-plans.md)
+- [A* with h_max or LM-cut finds optimal plans](a-with-h-max-or-lm-cut-finds-optimal-plans.md)
+- [STRIPS planning as search](strips-planning-as-search.md)
 - [Relaxed solvability is polynomial and necessary](relaxed-solvability-is-polynomial-and-necessary.md)
