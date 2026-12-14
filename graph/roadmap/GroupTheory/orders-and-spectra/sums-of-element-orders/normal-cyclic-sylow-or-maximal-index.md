@@ -29,6 +29,8 @@ then at least one of the following holds:
 
 Supply the proof of Herzog–Longobardi–Maj, Proposition 2.5.
 
+Define maximal subgroups of a group.
+
 ## Sources
 
 - M. Baniasad Azad and B. Khosravi, *On two conjectures about the sum of element orders*, Canadian Mathematical Bulletin 65 (2022), no. 1, 30–38, [doi:10.4153/S0008439521000047](https://doi.org/10.4153/S0008439521000047), Section 1, Lemma 1.5.
