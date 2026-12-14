@@ -5,6 +5,7 @@ Given a finite [parity game](../parity-games/parity-game.md) with the max-parity
 ## Depends on
 
 - [Parity game](../parity-games/parity-game.md)
+- [Winning region of a parity game](../parity-games/winning-region.md)
 - [The class NP](../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [The class coNP](../../complexity-classes/the-classes-p-np-and-conp/co-np.md)
 
@@ -16,7 +17,7 @@ Given a finite [parity game](../parity-games/parity-game.md) with the max-parity
 
 This page becomes ready once:
 
-- The winning regions of one-player parity games, in which every position is owned by the same player, are computable in polynomial time (proof prerequisite; not yet stated). The source leaves it as "a simple graph analysis that we do not detail here" (proof of Theorem 2.1).
+- The winning regions of one-player parity games, in which every position is owned by the same player, are computable in polynomial time (proof prerequisite; not yet stated). The winning condition of such a game is already characterised, for priorities on edges, by [Satisfies Parity From iff all Reachable Closed Walks Even](satisfies-parity-from-iff-all-reachable.md): every infinite path from $v$ satisfies the max-parity condition if and only if every reachable nonempty closed walk has even largest priority. What remains is to decide that cycle condition in polynomial time. The source leaves the step as "a simple graph analysis that we do not detail here" (proof of Theorem 2.1).
 
 ## Sources
 
