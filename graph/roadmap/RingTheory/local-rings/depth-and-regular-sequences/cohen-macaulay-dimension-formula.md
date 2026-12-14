@@ -12,16 +12,20 @@ chain of primes of $R$ has length $\dim R$.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: prime ideals; localization of a ring at a prime ideal. It also links, under Proof depends on, the results its proof uses that have no page of their own: that elements cutting the dimension of the support of a Cohen–Macaulay module form a regular sequence (Stacks Proposition 10.103.4); that the associated primes $\mathfrak p$ of a Cohen–Macaulay module satisfy $\dim R/\mathfrak p = \dim \operatorname{Supp}(M)$ (Stacks Lemma 10.103.7).
+A good expansion of this node links, under Proof depends on, the results cited in the proofs of Lemmas 10.104.3 and 10.104.4 that have no page of their own (The Stacks Project, Section 10.104 (Cohen-Macaulay rings)): the lemma of which Lemma 10.104.3 is a special case; the lemma from which Lemma 10.104.4 follows immediately and the alternative lemma of which it is a special case.
 
 ## Depends on
 
 - [Cohen–Macaulay local ring](cohen-macaulay-local-ring.md)
 - [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
+- [Prime ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 
 ## Proof depends on
 
 - [The height of a prime ideal of a commutative ring equals the Krull dimension of the localization at it](../height-equals-dimension-localization.md)
+- [Elements cutting the dimension of the support of a Cohen–Macaulay module form a regular sequence](cohen-macaulay-dimension-cutting-regular-sequence.md)
+- [Associated primes of a finite Cohen–Macaulay module are minimal in its support](cohen-macaulay-associated-primes.md)
 
 ## Sources
 

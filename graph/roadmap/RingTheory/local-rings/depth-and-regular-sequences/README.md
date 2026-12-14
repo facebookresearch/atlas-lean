@@ -6,6 +6,8 @@
 - [Depth of a module over a local ring](local-depth.md)
 - [Depth is the length of a maximal regular sequence](depth-via-regular-sequences.md)
 - [Cohen–Macaulay module over a Noetherian local ring](cohen-macaulay-module.md)
+- [Elements cutting the dimension of the support of a Cohen–Macaulay module form a regular sequence](cohen-macaulay-dimension-cutting-regular-sequence.md)
+- [Associated primes of a finite Cohen–Macaulay module are minimal in its support](cohen-macaulay-associated-primes.md)
 - [Localizations of a Cohen–Macaulay local ring are Cohen–Macaulay](cohen-macaulay-localization.md)
 - [Dimension formula for a Cohen–Macaulay local ring](cohen-macaulay-dimension-formula.md)
 - [Gorenstein local ring](gorenstein-local-ring.md)
