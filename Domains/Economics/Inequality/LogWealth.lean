@@ -53,8 +53,9 @@ finds the common value at `x₀` from continuity and total mass one.
 ## Implementation notes
 
 The two definitions were wanted statements of this namespace. They keep their names, types and
-docstrings, so the pages that link them stay linked. The positivity hypotheses of
-`stationary_density` belong to its statement; the definition does not use them.
+docstrings, so the pages that link them stay linked; this is why `stationary_density` keeps an
+underscore in its name. The positivity hypotheses of `stationary_density` belong to its
+statement; the definition does not use them.
 
 ## References
 
@@ -94,6 +95,7 @@ Journal of Monetary Economics 94 (2018), 60–78, typeset journal article,
 The interface condition is the classical stationary restatement of the point source in
 (4.14), not a separately displayed equation in the paper.
 https://doi.org/10.1016/j.jmoneco.2017.11.008. -/
+@[nolint defsWithUnderscore]
 def stationary_density (δ a₀ b₀ x₀ : ℝ) (_hδ : 0 < δ) (_hb₀ : 0 < b₀) :
     {P : (ℝ → ℝ) → Prop // ∀ f : ℝ → ℝ, P f ↔
       (∀ x : ℝ, 0 ≤ f x) ∧
