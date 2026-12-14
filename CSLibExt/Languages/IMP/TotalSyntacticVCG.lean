@@ -28,9 +28,11 @@ the rules for partial correctness (`Cslib.IMP.SyntacticVCG.conditions`). A loop
   (`Cslib.IMP.ArithmeticLanguage`), with natural-number variable names, whose standard model is
   the integers. Its only relation symbol is `<`, so `E ≥ 0` is the formula `¬(E < 0)`, and
   `E = n` is logical equality.
-* The auxiliary variable of a loop is one more than the largest variable occurring in `P`, `C`,
-  `S`, `R`, `E` or `Q`, so it occurs in none of them. For a nested loop, the auxiliary variable of
-  the enclosing loop occurs in the precondition, so the inner loop gets another one.
+* The auxiliary variable of a loop is one more than the largest variable occurring in that loop's
+  own `P`, `C`, `S`, `R`, `E` and `Q`, so it occurs in none of them, as Gordon requires. A nested
+  loop whose pre- or postcondition mentions the enclosing loop's auxiliary variable gets another
+  one; otherwise it may get the same one, which is harmless, since each verification condition is
+  a separate formula.
 * The clauses for assignments, conditionals and sequences are those of
   `Cslib.IMP.SyntacticVCG.conditions`, with the same order of the conditions.
 
@@ -56,7 +58,7 @@ with a command and appends either an assignment $V := E$ without an assertion, o
 $\{R\}\, C$ other than an assignment, preceded by an assertion $R$. There is no empty sequence and
 no skip. A Boolean index records whether the command is a single assignment.
 
-Source: [M. Gordon, *Background reading on Hoare Logic* (§5.5)][gordon2016hoare]. -/
+Source: [M. Gordon, *Background reading on Hoare Logic* (§3.4 and §5.5)][gordon2016hoare]. -/
 inductive VariantCmd : Bool → Type where
   | assign (name : ℕ) (value : ArithmeticLanguage.Term ℕ) : VariantCmd true
   | ite {b₁ b₂ : Bool} (guard : ArithmeticLanguage.Formula ℕ) (thenBranch : VariantCmd b₁)
@@ -73,7 +75,7 @@ variants, over first-order integer arithmetic with variables named by natural nu
 variables occurring in $C$ form the finite set of its assigned variables, the variables of its
 assigned terms and variants, and the free variables of its guards, invariants and assertions.
 
-Source: derived here, for the variables "occurring in" a command of
+Source: introduced here, for the variables "occurring in" a command of
 [M. Gordon, *Background reading on Hoare Logic* (§5.3)][gordon2016hoare]. -/
 def VariantCmd.vars : {b : Bool} → VariantCmd b → Finset ℕ
   | _, .assign V E => insert V E.varFinset
