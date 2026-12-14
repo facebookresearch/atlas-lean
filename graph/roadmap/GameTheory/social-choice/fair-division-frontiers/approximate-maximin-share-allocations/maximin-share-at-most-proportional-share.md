@@ -3,7 +3,7 @@
 Let $N$ be a nonempty finite set of $n$ agents and $M$ a finite set of indivisible goods; agent $i$ has an additive valuation $v_i(S) = \sum_{g \in S} v_i(g)$, with real values $v_i(g)$ of any sign. Let $\mu_i$ be agent $i$'s [maximin share](alpha-maximin-share-allocation.md): the maximum, over all allocations of the goods to the agents, of the smallest value $v_i(S)$ of a bundle $S$ of the allocation. Then:
 
 1. $\mu_i \le v_i(M)/n$ for every agent $i$;
-2. the maximin share is scale-invariant: for every agent $i$ and every $\lambda > 0$, if $w_i(g) = \lambda v_i(g)$ for every good $g$, then agent $i$'s maximin share for the valuations $w$ is $\lambda \mu_i$;
+2. the [maximin share](../../../cooperative-games/fair-division-of-indivisible-goods/fair-division-of-indivisible-goods-ef1-via-envy/maximin-share.md) is scale-invariant: for every agent $i$ and every $\lambda > 0$, if $w_i(g) = \lambda v_i(g)$ for every good $g$, then agent $i$'s maximin share for the valuations $w$ is $\lambda \mu_i$;
 3. an instance can be normalized: there are factors $c_j > 0$, one for each agent $j$, such that for the valuations $c_j v_j$ every agent $j$ with $\mu_j > 0$ has maximin share $1$; and there are factors $c_j > 0$ with $c_j v_j(M) = n$ for every agent $j$ with $\mu_j > 0$.
 
 ## Sources
