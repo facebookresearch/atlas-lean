@@ -514,6 +514,47 @@ theorem ivw_of_pleiotropy {γ se : ι → ℝ} (hse : ∀ j, 0 < se j) (hγ : �
   congr 1
   exact Finset.sum_congr rfl fun j _ => by ring
 
+
+/-! ### SIMEX adjustment of the MR-Egger slope -/
+
+/-- One SIMEX replicate's exposure estimates: the observed SNP–exposure estimates `β̂_X`
+perturbed so that the added error has variance `λ σ_{Xj}²` for variant `j`, written as
+`β̂_{Xj} + √λ σ_{Xj} z_j` for standard draws `z`. Together with the error already in `β̂_X`,
+the simulated estimates carry total error variance `(1 + λ) σ_{Xj}²` about `γ_j`, which is the
+violation of NOME that SIMEX simulates (Bowden et al. 2016). -/
+noncomputable def simexPerturbedExposure (bX seX : ι → ℝ) (lam : ℝ) (z : ι → ℝ) : ι → ℝ :=
+  fun j => bX j + Real.sqrt lam * seX j * z j
+
+/-- The SIMEX average slope at one grid point: the mean over `B` simulated data sets of the
+MR-Egger slope refitted on the perturbed exposure estimates and the observed `β̂_Y`.
+`z b` is the `b`-th replicate's standard draws, supplied by the caller. The number of
+replicates `B` is specified here; the source fixes no value. -/
+noncomputable def simexMeanSlope (v bX seX bY : ι → ℝ) (lam : ℝ) {B : ℕ}
+    (z : Fin B → ι → ℝ) : ℝ :=
+  (∑ b : Fin B, eggerSlope v (simexPerturbedExposure bX seX lam (z b)) bY) / B
+
+/-- The SIMEX curve: the average refitted slope at each point of the `λ` grid. The grid is
+specified here; the source fixes no grid, asking only for a range of nonnegative `λ`. -/
+noncomputable def simexCurve (v bX seX bY : ι → ℝ) {m B : ℕ} (grid : Fin m → ℝ)
+    (z : Fin m → Fin B → ι → ℝ) : Fin m → ℝ :=
+  fun i => simexMeanSlope v bX seX bY (grid i) (z i)
+
+/-- The SIMEX estimate of the MR-Egger slope: fit an extrapolant to the points
+`(λ, average slope)` and evaluate it at `λ = -1`, which is the value the slope would have taken
+with no measurement error in the exposure estimates (Bowden et al. 2016). The extrapolant
+family is a parameter here: the source says only that "a statistical model is then fitted",
+and its own application uses a quadratic, for which see `simexQuadraticExtrapolant`. -/
+noncomputable def simexEstimate (v bX seX bY : ι → ℝ) {m B : ℕ} (grid : Fin m → ℝ)
+    (z : Fin m → Fin B → ι → ℝ)
+    (extrapolant : (Fin m → ℝ) → (Fin m → ℝ) → ℝ → ℝ) : ℝ :=
+  extrapolant grid (simexCurve v bX seX bY grid z) (-1)
+
+/-- The quadratic extrapolant through three grid points, evaluated by Lagrange interpolation:
+the extrapolant the source's own analysis uses. Specified here; the source names the quadratic
+model but no interpolation scheme. -/
+noncomputable def simexQuadraticExtrapolant (grid : Fin 3 → ℝ) (y : Fin 3 → ℝ) (x : ℝ) : ℝ :=
+  ∑ i : Fin 3, y i * ∏ j ∈ Finset.univ.erase i, (x - grid j) / (grid i - grid j)
+
 end SummaryData
 
 /-! ### Weak instruments: the ratio estimator has no mean -/
