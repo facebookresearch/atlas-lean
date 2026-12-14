@@ -62,7 +62,7 @@ $$
 
 ## Expansion
 
-The [GOE and GUE microscopic bulk correlation limits](goe-gue-microscopic-bulk-correlation-limits.md) page remains marked for expansion until its GOE Pfaffian asymptotics are represented. The proof of Lemma 4.1 also still needs pages for the Fourier-support reduction and Gaussian calculation in Lemmas 4.4–4.10 and the mesoscopic linear-statistics central limit estimates of Theorem 5.4 and Lemma 5.6. The available optimal-rigidity dependency is stated under all-moment bounds, whereas this page assumes only one fixed $q\ge10$ moment; rigidity under that fixed-moment hypothesis still needs to be represented. These are the missing steps between Dyson-Brownian-motion homogenization and the displayed fixed-energy estimate.
+The [GOE and GUE microscopic bulk correlation limits](goe-gue-microscopic-bulk-correlation-limits.md) page remains marked for expansion until its GOE matrix-kernel asymptotics are represented. The proof of Lemma 4.1 also still needs pages for the Fourier-support reduction and Gaussian calculation in Lemmas 4.4–4.10 and the mesoscopic linear-statistics central limit estimates of Theorem 5.4 and Lemma 5.6. The available optimal-rigidity dependency is stated under all-moment bounds, whereas this page assumes only one fixed $q\ge10$ moment; rigidity under that fixed-moment hypothesis still needs to be represented. These are the missing steps between Dyson-Brownian-motion homogenization and the displayed fixed-energy estimate.
 
 ## Sources
 
