@@ -21,4 +21,4 @@ The statement is the strong Markov property of a Lévy process, applied to $Z$. 
 
 ## Sources
 
-- R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), 2016 course notes: Example 3.2.d), pp. 16–17, and Theorem 3.4, p. 18 (a compound Poisson process in $\mathbb R^d$ is a Lévy process), and Theorem 4.12, p. 29 (strong Markov property for Lévy processes).
+- R. L. Schilling, [*An Introduction to Lévy and Feller Processes*](https://arxiv.org/pdf/1603.00251v2), 2016 course notes: Example 3.2.d), p. 17, and Theorem 3.4, p. 18 (a compound Poisson process in $\mathbb R^d$ is a Lévy process), and Theorem 4.12, p. 29 (strong Markov property for Lévy processes).
