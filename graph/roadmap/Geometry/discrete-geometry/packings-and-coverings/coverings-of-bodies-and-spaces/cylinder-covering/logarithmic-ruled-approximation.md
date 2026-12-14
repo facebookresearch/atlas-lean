@@ -1,6 +1,6 @@
 # Scaled hyperbolic ruled families on a $C^2$ rectangle have finite open-base covers at their projection cost
 
-When the direction field has trace zero and negative determinant everywhere and is twice differentiable on a coordinate rectangle, scaling it by a constant small enough against the segment length gives a ruled family covered by finitely many cylinders with open bounded bases, at its projection cost plus any positive error.
+When the direction field has trace zero and negative determinant at every label of $D$ and is twice differentiable on a coordinate rectangle, scaling it by a constant small enough against the segment length gives a ruled family covered by finitely many cylinders with open bounded bases, at its projection cost plus any positive error.
 
 **Theorem.** Let $X > 0$ and $k > 0$, let $D \subseteq \mathbb{R}^2$ be compact with boundary of measure zero, and let the field $v$ be $C^2$ on an open coordinate rectangle $\prod_i (a_i, b_i)$ containing $D$. Assume that at every $p \in D$ the differential has trace zero and negative determinant with
 
@@ -10,9 +10,9 @@ Then for every $\varepsilon > 0$ the [physical ruled family](ruled-families-and-
 
 $$\int_D \left(1 + k^2\lVert v(p)\rVert^2\right)^{-1/2} dp + \varepsilon,$$
 
-This is the [open-base result](product-cell-ruled-approximation.md) for the field $kv$ with $h = 1$ and $M = X$: the trace and determinant conditions with $kX\sqrt{-\det Dv(p)} < 1$ say that $kv$ is hyperbolic at length $X$, being $C^2$ on an open rectangle containing $D$ gives $C^1$ near $D$, and the cost there is the integral above.
-
 the projection cost $\int_D w(k\,v(p))\,dp$ of the scaled field.
+
+This is the [open-base result](product-cell-ruled-approximation.md) for the field $kv$ with $h = 1$ and $M = X$: the trace and determinant conditions with $kX\sqrt{-\det Dv(p)} < 1$ say that $kv$ is hyperbolic at length $X$, being $C^2$ on an open rectangle containing $D$ gives $C^1$ near $D$, and the cost there is the integral above.
 
 ## Depends on
 
