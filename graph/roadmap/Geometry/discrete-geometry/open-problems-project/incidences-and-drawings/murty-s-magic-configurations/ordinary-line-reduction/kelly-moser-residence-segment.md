@@ -11,7 +11,7 @@ Let $P$ be a finite set of points in $\mathbb{RP}^2$, not all on a single projec
 
 ## Expansion
 
-Link the convexity of the regions into which finitely many lines of a plane divide it, as in O. Veblen and J. W. Young, [*Projective Geometry*, vol. II](https://archive.org/details/projectivegeomet02vebluoft), Ginn, Boston, 1918, §185, Theorem 72 (p. 460), and the facts about the boundary of a planar convex region cut by a line that the proof of its Corollary 2 uses, §§148–150, Theorems 8 and 10 (pp. 390–393).
+Link the convexity of the regions into which finitely many lines of a plane divide it, as in O. Veblen and J. W. Young, [*Projective Geometry*, vol. II](https://archive.org/details/projectivegeomet02vebluoft), Ginn, Boston, 1918, §185, Theorem 72 (p. 460), and the facts about convex regions and their boundaries that the proofs of Theorem 72 and its Corollary 2 use, §§148–150, Theorems 3, 8 and 10 (pp. 387–393); and that these regions are the connected components of the complement that [The residence and neighbours of a point](kelly-moser-residence-and-neighbours.md) calls the residence: by Theorem 72 they are disjoint and hold every point on none of the lines, each is open by condition (2), and any two of its points are joined by an interval of it by condition (1), of the definition of a planar convex region in Veblen and Young, §148 (p. 386).
 
 ## Sources
 
