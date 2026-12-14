@@ -4,7 +4,7 @@ If $M\subseteq\mathbb C^n$ is a compact real-analytic hypersurface, then at no $
 
 ## Depends on
 
-- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md): the regular real defining function is required to be real-analytic.
+- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md): the regular real defining function is required to be real-analytic.
 - [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Zero Set](../../../../../Analysis/complex-analysis/several-complex-variables/analytic-nullstellensatz/zero-set.md)
