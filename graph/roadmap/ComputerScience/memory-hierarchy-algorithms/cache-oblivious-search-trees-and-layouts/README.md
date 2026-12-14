@@ -10,3 +10,4 @@
 - [Amortized cost of packed memory arrays](packed-memory-array-cost.md)
 - [Root-to-leaf paths in the recursive layout touch $O(1 + \log_L N)$ lines](recursive-layout-search-cost.md)
 - [Cache-oblivious B-trees](cache-oblivious-b-tree.md)
+- [Arge–Bender–Demaine–Holland-Minkley–Munro: an optimal cache-oblivious priority queue](cache-oblivious-priority-queue.md)
