@@ -38,4 +38,4 @@ optimize it with minibatch SGD (or usually for better performance, Adam [KB14]),
 
 ## Sources
 
-- J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Section 2.1 (the empirical average $\hat{\mathbb{E}}_t$ over a finite batch), Section 3 (the ratio $r_t$ and equation (7)) and Section 5.
+- J. Schulman, F. Wolski, P. Dhariwal, A. Radford and O. Klimov, *Proximal Policy Optimization Algorithms*, preprint, arXiv:1707.06347v2, 2017, Section 2.1 (the empirical average $\hat{\mathbb{E}}_t$ over a finite batch), Section 3 (the ratio $r_t$ and equation (7)) and Section 5. The source takes $\pi_\theta$ to be the probability mass or density of a policy and $\epsilon$ a hyperparameter, and gives no value to a quotient by $0$ or to an average over an empty batch; here $\pi_\theta(a \mid s)$ and $\epsilon$ are any real numbers.
