@@ -11,19 +11,19 @@ There are three measurements one can make from the Gauss map $N$ of a smooth clo
 
 ## Depends on
 
-- [Orienting a smooth surface in three-space](../orientation-of-an-embedded-surface.md)
-- [The shape operator and the derivative of the unit normal](normal-derivative.md)
-- [Principal curvatures, their product and the normal map’s area factor](quadratic-contact.md)
+- [Orienting a smooth surface in three-space](../../orientation-of-an-embedded-surface.md)
+- [The shape operator and the derivative of the unit normal](../normal-derivative.md)
+- [Principal curvatures, their product and the normal map’s area factor](../quadratic-contact.md)
 - [Sheet signs and regular fibres](signed-normal-fibres.md)
 - [The two index sums of a projected vector](projected-vector-indices.md)
-- [Riemannian volume in the surface metric](../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
+- [Riemannian volume in the surface metric](../../../../differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
 
 The Euler characteristic $\chi(M)$ of a closed surface: the alternating count of cells in a finite cell decomposition.
 
 ## Proof depends on
 
-- [The integral of a pulled-back top form is scaled by the degree](../../../differentiable-manifolds/differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
-- [Unsigned change of variables on each diffeomorphic surface sheet](../smooth-embedded-surface-patches/unsigned-area.md)
+- [The integral of a pulled-back top form is scaled by the degree](../../../../differentiable-manifolds/differential-topology/mapping-degree-by-integration/top-degree-pullback-and-integration.md)
+- [Unsigned change of variables on each diffeomorphic surface sheet](../../smooth-embedded-surface-patches/unsigned-area.md)
 
 ## Sources
 
