@@ -4,7 +4,7 @@ For finite simple graphs $G$ and $H$,
 
 $$G\cong_{qc}H\quad\Longleftrightarrow\quad G\cong_{\mathcal P}H.$$
 
-Here $G\cong_{\mathcal P}H$ means that the targets have equal homomorphism counts from every finite simple planar graph, and $G\cong_{qc}H$ means that the synchronous $(G,H)$-isomorphism game has a perfect commuting-operator strategy on a possibly infinite-dimensional shared Hilbert space. A finite-dimensional tensor-product strategy is not required.
+Here $G\cong_{\mathcal P}H$ means that $\hom(K,G)=\hom(K,H)$ for every planar graph $K$, where a graph may have loops (at most one per vertex) but no multiple edges, as in Mančinska and Roberson's Definition 7.1 and §2.1. A homomorphism maps vertices with loops only to vertices with loops (the note after their Definition 2.1). $G\cong_{qc}H$ means that the $(G,H)$-isomorphism game has a perfect commuting-operator strategy on a possibly infinite-dimensional shared Hilbert space. A finite-dimensional tensor-product strategy is not required.
 
 ## Proof sketch
 
@@ -12,7 +12,7 @@ Mančinska and Roberson identify the intertwiners of a graph’s quantum automor
 
 Conversely, the proof of Theorem 7.16 reduces to connected targets. Using counts from rooted planar graphs, it finds a vertex of $G$ and a vertex of $H$ in the same orbit of the quantum automorphism group of their disjoint union. For connected targets this is the criterion for quantum commuting isomorphism (Theorem 2.23).
 
-The theorem allows loops. On the game side the relation checked by the referee reduces to equality, adjacency, or distinct nonadjacency, exactly as in the simple-graph game (Remark 2.20).
+The theorem allows loops. On the game side, since $G$ and $H$ are loopless, the relation checked by the referee reduces to equality, adjacency, or distinct nonadjacency, exactly as in the simple-graph game (Remark 2.20).
 
 ## Depends on
 
