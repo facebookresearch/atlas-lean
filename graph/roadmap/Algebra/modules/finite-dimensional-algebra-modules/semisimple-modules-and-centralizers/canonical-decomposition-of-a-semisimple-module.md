@@ -1,6 +1,6 @@
 # Canonical decomposition of a finite-dimensional semisimple module
 
-Let $k$ be an algebraically closed [field](../../../rings-and-fields/field.md), let $A$ be an algebra over $k$, and let $V$ be a [finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) over $k$ with a semisimple left $A$-module structure. Let $\mathcal{X}$ be a set of representatives of the isomorphism classes of [simple left $A$-modules](../../simple-module.md). Then the natural map
+Let $k$ be an algebraically closed [field](../../../rings-and-fields/field.md), let $A$ be an algebra over $k$, and let $V$ be a [finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) over $k$ with a [semisimple](../../simple-and-semisimple-modules/complements.md) left $A$-module structure. Let $\mathcal{X}$ be a set of representatives of the isomorphism classes of [simple left $A$-modules](../../simple-module.md). Then the natural map
 
 $$
 \bigoplus_{X \in \mathcal{X}} \operatorname{Hom}_A(X, V) \otimes_k X \to V,
@@ -10,6 +10,7 @@ given by $g \otimes x \mapsto g(x)$ for $g \in \operatorname{Hom}_A(X, V)$ and $
 
 ## Depends on
 
+- [Semisimple modules and complements](../../simple-and-semisimple-modules/complements.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Simple module over a ring](../../simple-module.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
