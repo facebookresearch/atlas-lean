@@ -28,7 +28,6 @@ The triple $(x',\beta,\gamma')$ is called a **solution** to these data.
 
 Proof steps:
 
-- Define first-order thickenings of affine schemes.
 
 ## Sources
 

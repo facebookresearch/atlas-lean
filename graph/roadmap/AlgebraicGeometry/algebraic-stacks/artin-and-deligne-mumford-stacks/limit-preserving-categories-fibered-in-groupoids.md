@@ -10,7 +10,7 @@ $$
 \mathcal{X}_T
 $$
 
-is an equivalence of categories. The index $i$ ranges over the directed indexing set of the system.
+is an equivalence of categories.
 
 ## Depends on
 
