@@ -13,7 +13,10 @@ import Mathlib.Tactic
 
 /-! # Rectangular two-flip distance probes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, indexed word agreement, pp. 132–134. Vadhan defines relative Hamming distance. This restricted probe experiment uses unnormalized counts and proves its complete ambiguity condition. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](
+https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf),
+published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan defines relative Hamming
+distance. The example computes one unnormalized two-bank count. -/
 
 namespace CrossBankHammingProbeAliasesTest
 open MathlibExt.InformationTheory.CrossBankHammingProbeAliases

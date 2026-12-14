@@ -7,4 +7,4 @@ to whether that unknown bit was zero or one. This is an integer count, not a rel
 
 ## Sources
 
-- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, indexed word agreement, pp. 132–134. Vadhan compares indexed words by the fraction of unequal sites. This two-bank integer probe reading is defined here.
+- Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1, Definition 5.2, p. 133. Vadhan compares indexed words by the fraction of unequal sites. This two-bank integer probe reading is defined here.
