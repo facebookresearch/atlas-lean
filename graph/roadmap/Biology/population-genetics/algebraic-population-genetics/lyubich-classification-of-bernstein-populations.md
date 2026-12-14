@@ -22,7 +22,7 @@ Lyubich proved:
 
 1. (Regularity criterion; Lyubich 1992, Theorems 3.3.4, 3.3.6, 3.4.15 and 3.4.17.) For a Bernstein algebra of type $(m, \delta)$ the following are equivalent: $A$ is regular; $\dim J = m$; $U \circ W = 0$ and $W \circ W = 0$ for one, equivalently every, idempotent $e$ of weight $1$; and $x^2 \circ y = \omega(x)\, x \circ y$ for all $x, y$. Every regular operator is Bernstein, but not conversely (p. 172).
 2. (Regular normal populations; Lyubich 1992, Theorems 4.3.9 for elementary and 4.6.1 for nonelementary gene structures.) Call $V$ *normal* if no coordinate of $Vx$ vanishes identically, no two coordinates of $Vx$ are proportional, and there is no pair of types $i \ne k$ such that $Vx$ depends on $x_i, x_k$ only through $x_i + x_k$. Every regular normal Bernstein operator is given explicitly: its types are identified with some pairs of genes $A_1, \dots, A_r$, and the canonical invariant forms $f_1(x), \dots, f_r(x)$ are the gene frequencies.
-3. (Small dimensions.) Every normal stochastic Bernstein algebra with $m \le 2$ or $\delta \le 1$, in particular every one with $n \le 4$, is regular (Lyubich 1996, Theorem 2.13). Every *ultranormal* one, whose restrictions to all invariant faces of $\Delta^{n-1}$ are normal, is regular when $m \le 3$ or $\delta \le 1$, in particular when $n \le 5$ (Lyubich 1992, §5.7), and Lyubich (1996) proves this in every dimension. With item 2, this describes these Bernstein populations explicitly.
+3. (Small-dimension ultranormal populations; Lyubich 1992, §5.7.) Every *ultranormal* stochastic Bernstein algebra (whose restrictions to all invariant faces of $\Delta^{n-1}$ are normal) with $m \le 3$ or $\delta \le 1$, in particular every one with $n \le 5$, is regular. With item 2, this describes these ultranormal Bernstein populations explicitly.
 
 ## Expansion
 
@@ -31,10 +31,9 @@ A sound expansion replaces this node with planned pages covering:
 1. Definition of quadratic stochastic operators on $\Delta^{n-1}$, the Bernstein stationarity identity $V^2 = V$, and the associated commutative baric (Bernstein) algebra with $(x^2)^2 = \omega(x)^2 x^2$.
 2. The Peirce decomposition $A = \mathbb{R} e \oplus U \oplus W$ relative to an idempotent $e = x^2$ with $\omega(x) = 1$, the inclusions $U^2 \subseteq W$, $UW \subseteq U$, $W^2 \subseteq U$, and invariance of the type $(m, \delta)$.
 3. Invariant forms, regularity and canonical forms, and Lyubich's regularity criterion: regular iff $\dim J = m$ iff $UW = W^2 = 0$ iff $x^2 y = \omega(x)\, xy$.
-4. The explicit form of regular normal Bernstein operators, elementary and nonelementary, and the regularity of normal and ultranormal Bernstein populations in small dimensions.
+4. The explicit form of regular normal Bernstein operators, elementary and nonelementary, and the regularity of ultranormal Bernstein populations with $m \le 3$ or $\delta \le 1$.
 
 ## Sources
 
 - Yu. I. Lyubich, *Mathematical Structures in Population Genetics*, Biomathematics, Vol. 22, Springer-Verlag, Berlin, 1992: §§3.3–3.4 (baric and Bernstein algebras), Theorems 3.3.4, 3.3.6, 3.4.15 and 3.4.17; §4.1 (stationary gene structure), Corollary 4.3.4, Lemma 4.3.5, Theorems 4.3.9 and 4.6.1; p. 172; §5.7 (ultranormal Bernstein populations).
-- Yu. I. Lyubich, "A new advance in the Bernstein problem in mathematical genetics", arXiv:math/9608212 (1996): §1 (definitions with locators in the 1992 book), Theorem 2.7 (regularity criterion), Theorems 2.13 and 2.14, Main Theorem.
 - S. N. Bernstein, "Principe de stationnarité et généralisation de la loi de Mendel", *Comptes Rendus de l'Académie des Sciences* 177 (1923), 581–584.

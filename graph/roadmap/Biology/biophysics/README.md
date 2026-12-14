@@ -1,6 +1,6 @@
 # Biophysics
 
-Physical models of biological molecules and membranes: statistics of polymer chains (freely jointed and worm-like chains), electrostatics of charged membranes in electrolytes (Poisson–Boltzmann) bending energies and shapes of lipid vesicles (Helfrich), and low-Reynolds-number biological locomotion.
+Physical models of biological molecules and membranes: statistics of polymer chains (freely jointed and worm-like chains), electrostatics of charged membranes in electrolytes (Poisson–Boltzmann), bending energies and shapes of lipid vesicles (Helfrich), and low-Reynolds-number biological locomotion.
 
 - [Polymer chain models](polymer-chain-models/README.md)
 - [Membrane electrostatics and mechanics](membrane-electrostatics-and-mechanics/README.md)

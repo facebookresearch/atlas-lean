@@ -14,10 +14,6 @@ This is integral feedback: every steady state has the same activity $A^*$, whate
 
 Two robustness claims must be kept apart. What is robust is the *exactness* of adaptation: $A^*$ does not depend on $L$ or on the $a_m$, for all values of the kinetic parameters. The *value* of $A^*$ is not robust: it moves with $k_R R$ and $k_B B$ (and $X_{\text{tot}}$ in the linear form, or $V_R$, $V_B$, $K_B$ in the Michaelis–Menten form).
 
-## Depends on
-
-- [Integral feedback is necessary](has-integral-feedback-iff-has-perfect-ad.md)
-
 ## Expansion
 
 A sound expansion replaces this node with planned pages covering:

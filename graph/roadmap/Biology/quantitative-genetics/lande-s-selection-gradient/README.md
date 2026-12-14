@@ -27,4 +27,3 @@
 - [Stability under a time varying g matrix](stability-under-a-time-varying-g-matrix/README.md)
 - [Pearson–Aitken selection formulas under linear homoscedastic regression](pearson-aitken-lawley-selection-formulas.md)
 - [Lande's phenotypic peak-shift and genetic drift diffusion theorem](lande-phenotypic-peak-shift-diffusion-theorem.md)
-- [Half-life and optimal selected fraction of Robertson's selection limit](robertson-selection-limit-theorem.md)

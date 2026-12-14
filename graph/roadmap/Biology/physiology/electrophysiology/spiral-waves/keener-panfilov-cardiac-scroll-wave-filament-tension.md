@@ -1,4 +1,4 @@
-# Keener–Panfilov cardiac scroll wave filament tension law
+# Keener's filament motion law and Biktashev–Holden–Zhang filament tension
 
 This node covers J. P. Keener's asymptotic law of filament motion (1988), the filament-tension analysis of V. N. Biktashev, A. V. Holden, and H. Zhang (1994), and the expanding scroll rings found in numerical simulations by A. V. Panfilov and A. N. Rudenko (1987), for three-dimensional scroll waves in excitable reaction–diffusion media $\partial_t u = D \Delta u + F(u)$ on $\mathbb{R}^3$ modelling cardiac tissue. A 3D scroll wave rotates around a one-dimensional organizing curve (its *filament*) $\mathbf{R}(s, t) \subset \mathbb{R}^3$ with local curvature $\kappa$ and unit normal and binormal vectors $(\mathbf{N}, \mathbf{B})$. By a singular perturbation expansion in small filament curvature $\kappa \ll 1$, imposing Fredholm-alternative solvability against the response functions (adjoint translational Goldstone modes) of the underlying 2D spiral wave, Keener derived formally that an untwisted filament moves according to
 

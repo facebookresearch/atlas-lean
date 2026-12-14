@@ -4,9 +4,9 @@ This node covers C. W. Clark's optimal-harvesting and bioeconomic-extinction the
 
 1. *Fundamental Equation of Renewable Resource Economics*: Any singular interior optimal equilibrium stock $x^* \in (0, K)$ satisfies the modified golden rule
 
-$$
-F'(x^*) - \frac{c'(x^*)\, F(x^*)}{p - c(x^*)} = \delta.
-$$
+    $$
+    F'(x^*) - \frac{c'(x^*)\, F(x^*)}{p - c(x^*)} = \delta.
+    $$
 
 2. *Bioeconomic extinction theorem*: Clark's condition for extinction to be optimal is $p > c(0)$ (harvesting remains profitable down to zero stock) and $\delta > F'(0) = r$ (the discount rate exceeds the species' maximum biotic potential). At $x = 0$ the left side of the fundamental equation reduces to $F'(0) = r$: the stock-effect term $c'(x)F(x)/(p - c(x))$ vanishes there because $F(0) = 0$ (with $c$ differentiable at $0$ and $p > c(0)$). For constant unit cost $c(x) \equiv c < p$, concavity gives $F'(x) \le r < \delta$ on $(0, K)$, the fundamental equation has no root, and every optimal policy drives the biological population to extinction, in finite time when $h_{\max} > F$ on $[0, K]$.
 

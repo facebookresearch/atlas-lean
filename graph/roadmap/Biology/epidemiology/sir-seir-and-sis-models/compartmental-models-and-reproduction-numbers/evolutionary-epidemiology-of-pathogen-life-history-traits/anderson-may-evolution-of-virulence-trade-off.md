@@ -1,6 +1,6 @@
 # Anderson–May evolution of virulence trade-off theorem
 
-This node covers R. M. Anderson and R. M. May's evolution-of-virulence trade-off theorem (1982) for directly transmitted microparasites. In an SIR-type host–pathogen model with host natural mortality $\mu > 0$, recovery rate $\gamma \ge 0$, disease-induced mortality (virulence) $\alpha \ge 0$, and transmission rate $\beta(\alpha)$ coupled to virulence via a trade-off, the basic reproduction number of a strain with virulence $\alpha$ is
+This node covers R. M. Anderson and R. M. May's evolution-of-virulence trade-off theorem (1982) for directly transmitted microparasites. In an SIR-type host–pathogen model with susceptible host density $N > 0$ at the disease-free equilibrium, host natural mortality $\mu > 0$, recovery rate $\gamma \ge 0$, disease-induced mortality (virulence) $\alpha \ge 0$, and transmission rate $\beta(\alpha)$ coupled to virulence via a trade-off, the basic reproduction number of a strain with virulence $\alpha$ is
 
 $$
 R_0(\alpha) = \frac{\beta(\alpha)\, N}{\mu + \gamma + \alpha}.
