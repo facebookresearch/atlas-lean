@@ -1,0 +1,466 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import MathlibExt.Algebra.Homology.PartialTotalSecondPageOfShapes
+public import MathlibExt.Algebra.Homology.PartialTotalHomologyCoordinates
+public import MathlibExt.Algebra.Homology.FirstQuadrantSpectralSequenceSupport
+public import MathlibExt.CategoryTheory.Abelian.DiagramLemmas.ImageQuotient
+
+/-!
+# Finite convergence in the canonical partial-total coordinates
+
+The native zero-source mapping-cone comparison identifies every bottom
+interval with the homology of its actual completed filtration stage. These
+comparisons preserve the original stage maps. They are the coordinates used
+to compare the canonical spectral quotient with the existing homology
+filtration and its actual cokernel graded pieces.
+-/
+
+@[expose] public section
+noncomputable section
+set_option autoImplicit false
+
+open CategoryTheory CategoryTheory.Limits CategoryTheory.ComposableArrows
+
+universe v u
+
+namespace HomologicalComplex₂
+
+variable {C : Type u} [Category.{v} C] [Abelian C]
+  (B : HomologicalComplex₂ C (ComplexShape.down ℕ) (ComplexShape.down ℕ))
+
+local notation "X" => B.partialTotalSpectralObject
+local notation "E" => X.spectralSequence
+  CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem bottomInterval_homology_naturality
+    (k : ℤ) {s t : EInt} (hs : ⊥ ≤ s) (ht : ⊥ ≤ t) (hst : s ≤ t) :
+    (X.H k).map
+        (homMk₁ (𝟙 _) (homOfLE hst) (by subsingleton) :
+          mk₁ (homOfLE hs) ⟶ mk₁ (homOfLE ht)) ≫
+      (B.partialTotalSpectralObjectHObjIso k ht).hom ≫
+      (CochainComplex.mappingConeZeroSourceHomologyIso
+        (B.partialTotalCochainFiltration.map (homOfLE ht))
+        B.isZero_partialTotalCochainFiltration_obj_bot k).hom =
+    (B.partialTotalSpectralObjectHObjIso k hs).hom ≫
+      (CochainComplex.mappingConeZeroSourceHomologyIso
+        (B.partialTotalCochainFiltration.map (homOfLE hs))
+        B.isZero_partialTotalCochainFiltration_obj_bot k).hom ≫
+      HomologicalComplex.homologyMap
+        (B.partialTotalCochainFiltration.map (homOfLE hst)) k := by
+  let F := B.partialTotalCochainFiltration
+  let α : mk₁ (homOfLE hs) ⟶ mk₁ (homOfLE ht) :=
+    homMk₁ (𝟙 _) (homOfLE hst) (by subsingleton)
+  let f := F.map (homOfLE hs)
+  let f' := F.map (homOfLE ht)
+  let stageMap := F.map (homOfLE hst)
+  have hcomm : f ≫ stageMap = 𝟙 _ ≫ f' := by
+    dsimp only [f, f', stageMap]
+    rw [Category.id_comp, ← F.map_comp]
+    apply F.congr_map
+    subsingleton
+  have hConeMap :
+      (HomotopyCategory.composableArrowsFunctor C).map
+          ((F.mapComposableArrows 1).map α) =
+        CochainComplex.mappingCone.map f f' (𝟙 _) stageMap hcomm := by
+    dsimp only [HomotopyCategory.composableArrowsFunctor]
+    congr 2
+    · change F.map (𝟙 _) = 𝟙 _
+      exact F.map_id _
+  have hH := B.partialTotalSpectralObjectHObjIso_hom_naturality k hs ht α
+  have hCone := CochainComplex.mappingConeZeroSourceHomologyIso_hom_naturality
+    f f' B.isZero_partialTotalCochainFiltration_obj_bot
+    B.isZero_partialTotalCochainFiltration_obj_bot (𝟙 _) stageMap hcomm k
+  have hConeRaw :
+      HomologicalComplex.homologyMap
+        ((HomotopyCategory.composableArrowsFunctor C).map
+          ((F.mapComposableArrows 1).map α)) k ≫
+        (CochainComplex.mappingConeZeroSourceHomologyIso
+          f' B.isZero_partialTotalCochainFiltration_obj_bot k).hom =
+      (CochainComplex.mappingConeZeroSourceHomologyIso
+        f B.isZero_partialTotalCochainFiltration_obj_bot k).hom ≫
+        HomologicalComplex.homologyMap stageMap k := by
+    simpa only [hConeMap] using hCone
+  rw [reassoc_of% hH, hConeRaw]
+
+/-- For every completed stage, including negative and infinite indices, the
+bottom-interval spectral homology is the homology of the actual stage complex.
+The isomorphism uses the native zero-source cone and extension comparisons. -/
+noncomputable def partialTotalSpectralStageHomologyIso (n : ℕ) (i : EInt) :
+    ((X.H (-(n : ℤ))).obj (mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)))) ≅
+      (B.partialTotalEIntFiltration.obj i).homology n :=
+  B.partialTotalSpectralObjectHObjIso (-(n : ℤ)) bot_le ≪≫
+    CochainComplex.mappingConeZeroSourceHomologyIso
+      (B.partialTotalCochainFiltration.map (homOfLE (show (⊥ : EInt) ≤ i from bot_le)))
+      B.isZero_partialTotalCochainFiltration_obj_bot (-(n : ℤ)) ≪≫
+    (B.partialTotalEIntFiltration.obj i).extendHomologyIso ComplexShape.embeddingDownNat rfl
+
+/-- The actual stage comparisons preserve every completed-filtration map. -/
+@[reassoc]
+theorem partialTotalSpectralStageHomologyIso_hom_naturality
+    (n : ℕ) {i j : EInt} (h : i ≤ j) :
+    (X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE h) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le))) ≫
+      (B.partialTotalSpectralStageHomologyIso n j).hom =
+    (B.partialTotalSpectralStageHomologyIso n i).hom ≫
+      HomologicalComplex.homologyMap (B.partialTotalEIntFiltration.map (homOfLE h)) n := by
+  have hH := B.bottomInterval_homology_naturality (-(n : ℤ)) bot_le bot_le h
+  have hExtend := HomologicalComplex.extendHomologyIso_hom_naturality
+    (φ := B.partialTotalEIntFiltration.map (homOfLE h))
+    (e := ComplexShape.embeddingDownNat) (j := n) (j' := -(n : ℤ)) rfl
+  dsimp only [partialTotalSpectralStageHomologyIso, Iso.trans_hom]
+  rw [reassoc_of% hH]
+  simpa only [Category.assoc] using
+    ((B.partialTotalSpectralObjectHObjIso (-(n : ℤ)) (show (⊥ : EInt) ≤ i from bot_le)).hom ≫
+      (CochainComplex.mappingConeZeroSourceHomologyIso
+        (B.partialTotalCochainFiltration.map
+          (homOfLE (show (⊥ : EInt) ≤ i from bot_le)))
+        B.isZero_partialTotalCochainFiltration_obj_bot (-(n : ℤ))).hom) ≫= hExtend
+
+/-- The top-stage comparison is the existing native comparison to homology
+of the same original total complex. -/
+@[simp]
+theorem partialTotalSpectralStageHomologyIso_top (n : ℕ) :
+    B.partialTotalSpectralStageHomologyIso n ⊤ =
+      B.partialTotalSpectralAbutmentHomologyIso n := by
+  rfl
+
+/-- The original spectral bottom-to-stage map, followed by the existing total
+homology coordinate, is the actual stage map to total homology. -/
+@[reassoc]
+theorem partialTotalSpectralStageToTotal_homologySquare (n : ℕ) (i : EInt) :
+    (X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE (show i ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le))) ≫
+      (B.partialTotalSpectralAbutmentHomologyIso n).hom =
+    (B.partialTotalSpectralStageHomologyIso n i).hom ≫
+      (B.partialTotalHomologyToTotal n).app i := by
+  have hmap : (B.partialTotalHomologyToTotal n).app i =
+      HomologicalComplex.homologyMap
+        (B.partialTotalEIntFiltration.map (homOfLE (show i ≤ (⊤ : EInt) from le_top))) n := by
+    change HomologicalComplex.homologyMap
+        (B.partialTotalEIntFiltration.map
+          (homOfLE (show i ≤ (⊤ : EInt) from le_top)) ≫
+            eqToHom B.partialTotalEIntFiltration_obj_top) n = _
+    simp only [eqToHom_refl, Category.comp_id]
+  rw [hmap]
+  simpa only [partialTotalSpectralStageHomologyIso_top] using
+    B.partialTotalSpectralStageHomologyIso_hom_naturality n
+      (show i ≤ (⊤ : EInt) from le_top)
+
+/-- The actual spectral stage-to-total arrow is the existing partial-total
+homology arrow in the native stage and total coordinates. -/
+noncomputable def partialTotalSpectralStageToTotalArrowIso (n : ℕ) (i : EInt) :
+    Arrow.mk ((X.H (-(n : ℤ))).map
+      (homMk₁ (𝟙 _) (homOfLE (show i ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+        mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le)))) ≅
+      Arrow.mk ((B.partialTotalHomologyToTotal n).app i) :=
+  Arrow.isoMk' _ _ (B.partialTotalSpectralStageHomologyIso n i)
+    (B.partialTotalSpectralAbutmentHomologyIso n)
+    (B.partialTotalSpectralStageToTotal_homologySquare n i).symm
+
+/-- Images of the original spectral bottom-to-stage arrows are the actual
+steps of the existing partial-total homology filtration. -/
+noncomputable def partialTotalSpectralStageImageIso (n : ℕ) (i : EInt) :
+    image ((X.H (-(n : ℤ))).map
+      (homMk₁ (𝟙 _) (homOfLE (show i ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+        mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le)))) ≅
+      (B.partialTotalHomologyFiltration n).obj i :=
+  (Limits.im (C := C)).mapIso (B.partialTotalSpectralStageToTotalArrowIso n i)
+
+private theorem spectralStage_comp_toTotal (n : ℕ) {i j : EInt} (h : i ≤ j) :
+    (X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE h) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le))) ≫
+      (X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE (show j ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le))) =
+    (X.H (-(n : ℤ))).map
+      (homMk₁ (𝟙 _) (homOfLE (show i ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+        mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le))) := by
+  rw [← Functor.map_comp]
+  apply Functor.congr_map
+  subsingleton
+
+private noncomputable def spectralStageCompositeToTotalArrowIso
+    (n : ℕ) {i j : EInt} (h : i ≤ j) :
+    Arrow.mk ((X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE h) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le))) ≫
+      (X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE (show j ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le)))) ≅
+      Arrow.mk ((B.partialTotalHomologyToTotal n).app i) :=
+  Arrow.isoMk' _ _ (B.partialTotalSpectralStageHomologyIso n i)
+    (B.partialTotalSpectralAbutmentHomologyIso n) (by
+      rw [B.spectralStage_comp_toTotal n h]
+      exact (B.partialTotalSpectralStageToTotal_homologySquare n i).symm)
+
+private theorem spectralStageImageSquare (n : ℕ) {i j : EInt} (h : i ≤ j) :
+    CategoryTheory.imageCompMap
+        ((X.H (-(n : ℤ))).map
+          (homMk₁ (𝟙 _) (homOfLE h) (by subsingleton) :
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+              mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le))))
+        ((X.H (-(n : ℤ))).map
+          (homMk₁ (𝟙 _) (homOfLE (show j ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le)) ⟶
+              mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le)))) ≫
+      (B.partialTotalSpectralStageImageIso n j).hom =
+    ((Limits.im (C := C)).mapIso
+      (B.spectralStageCompositeToTotalArrowIso n h)).hom ≫
+        (B.partialTotalHomologyFiltration n).diagram.map (homOfLE h) := by
+  let F := B.partialTotalHomologyFiltration n
+  let a := (X.H (-(n : ℤ))).map
+    (homMk₁ (𝟙 _) (homOfLE h) (by subsingleton) :
+      mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+        mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le)))
+  let b := (X.H (-(n : ℤ))).map
+    (homMk₁ (𝟙 _) (homOfLE (show j ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+      mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le)) ⟶
+        mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le)))
+  let e := (Limits.im (C := C)).mapIso (B.spectralStageCompositeToTotalArrowIso n h)
+  have hcurrent := image.map_ι (B.partialTotalSpectralStageToTotalArrowIso n j).hom
+  change (B.partialTotalSpectralStageImageIso n j).hom ≫ F.ι.app j =
+    image.ι b ≫ (B.partialTotalSpectralAbutmentHomologyIso n).hom at hcurrent
+  have hprevious := image.map_ι (B.spectralStageCompositeToTotalArrowIso n h).hom
+  change e.hom ≫ F.ι.app i =
+    image.ι (a ≫ b) ≫ (B.partialTotalSpectralAbutmentHomologyIso n).hom at hprevious
+  have hstep := MonoOver.w (F.toMonoOver.map (homOfLE h))
+  change F.diagram.map (homOfLE h) ≫ F.ι.app j = F.ι.app i at hstep
+  apply (cancel_mono (F.ι.app j)).1
+  calc
+    _ = CategoryTheory.imageCompMap a b ≫ image.ι b ≫
+        (B.partialTotalSpectralAbutmentHomologyIso n).hom := by
+      simpa only [Category.assoc] using CategoryTheory.imageCompMap a b ≫= hcurrent
+    _ = image.ι (a ≫ b) ≫ (B.partialTotalSpectralAbutmentHomologyIso n).hom := by
+      simpa only [Category.assoc] using
+        CategoryTheory.imageCompMap_ι a b =≫ (B.partialTotalSpectralAbutmentHomologyIso n).hom
+    _ = e.hom ≫ F.ι.app i := hprevious.symm
+    _ = _ := by simpa only [Category.assoc] using (e.hom ≫= hstep).symm
+
+/-- The original spectral nested-image cokernel is the actual cokernel of the
+same completed-filtration step on homology. The isomorphism preserves the
+native stage and total coordinates. -/
+noncomputable def partialTotalSpectralImageStepCokernelIso
+    (n : ℕ) {i j : EInt} (h : i ≤ j) :
+    cokernel (CategoryTheory.imageCompMap
+      ((X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE h) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ i from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le))))
+      ((X.H (-(n : ℤ))).map
+        (homMk₁ (𝟙 _) (homOfLE (show j ≤ (⊤ : EInt) from le_top)) (by subsingleton) :
+          mk₁ (homOfLE (show (⊥ : EInt) ≤ j from bot_le)) ⟶
+            mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le))))) ≅
+      cokernel ((B.partialTotalHomologyFiltration n).diagram.map (homOfLE h)) :=
+  cokernel.mapIso _ _
+    ((Limits.im (C := C)).mapIso (B.spectralStageCompositeToTotalArrowIso n h))
+    (B.partialTotalSpectralStageImageIso n j) (B.spectralStageImageSquare n h)
+
+/-- The canonical spectral term with bottom and top endpoints and the two
+actual adjacent homology-filtration indices. It is an actual native `E` term. -/
+noncomputable def partialTotalCanonicalGradedTerm (n p : ℕ) : C :=
+  X.E
+    (homOfLE (show (⊥ : EInt) ≤ partialTotalHomologyPreviousIndex p from bot_le))
+    (homOfLE (partialTotalHomologyPreviousIndex_le p))
+    (homOfLE (show ((p : ℤ) : EInt) ≤ ⊤ from le_top))
+    (-((n + 1 : ℕ) : ℤ)) (-(n : ℤ)) (-(n : ℤ) + 1)
+
+/-- The actual canonical spectral term is the nested-image quotient from its
+native six-term exact sequence. The incoming boundary and the stage map are
+the original spectral maps. -/
+noncomputable def partialTotalCanonicalGradedTermImageQuotientIso (n p : ℕ) :
+    B.partialTotalCanonicalGradedTerm n p ≅
+      cokernel (CategoryTheory.imageCompMap
+        ((X.H (-(n : ℤ))).map
+          (homMk₁ (𝟙 _) (homOfLE (partialTotalHomologyPreviousIndex_le p))
+            (by subsingleton) :
+              mk₁ (homOfLE (show (⊥ : EInt) ≤ partialTotalHomologyPreviousIndex p
+                from bot_le)) ⟶
+              mk₁ (homOfLE (show (⊥ : EInt) ≤ ((p : ℤ) : EInt) from bot_le))))
+        ((X.H (-(n : ℤ))).map
+          (homMk₁ (𝟙 _) (homOfLE (show ((p : ℤ) : EInt) ≤ ⊤ from le_top))
+            (by subsingleton) :
+              mk₁ (homOfLE (show (⊥ : EInt) ≤ ((p : ℤ) : EInt) from bot_le)) ⟶
+              mk₁ (homOfLE (show (⊥ : EInt) ≤ ⊤ from bot_le))))) := by
+  let f : (⊥ : EInt) ⟶ partialTotalHomologyPreviousIndex p := homOfLE bot_le
+  let g := homOfLE (partialTotalHomologyPreviousIndex_le p)
+  let h : ((p : ℤ) : EInt) ⟶ ⊤ := homOfLE le_top
+  let fg : (⊥ : EInt) ⟶ ((p : ℤ) : EInt) := homOfLE bot_le
+  let μ : (⊥ : EInt) ⟶ ⊤ := homOfLE bot_le
+  have hfg : f ≫ g = fg := Subsingleton.elim _ _
+  have hμ : fg ≫ h = μ := Subsingleton.elim _ _
+  let n₀ : ℤ := -((n + 1 : ℕ) : ℤ)
+  let n₁ : ℤ := -(n : ℤ)
+  let n₂ : ℤ := -(n : ℤ) + 1
+  let a := (X.H n₁).map (twoδ₂Toδ₁ f g fg hfg)
+  let δ := X.δ fg h n₀ n₁ (by dsimp [n₀, n₁]; omega)
+  let b := (X.H n₁).map (twoδ₂Toδ₁ fg h μ hμ)
+  let S : ShortComplex C := X.cokernelSequenceE f g h fg hfg n₀ n₁ n₂
+  have hS : S.Exact := X.cokernelSequenceE_exact f g h fg hfg n₀ n₁ n₂
+  letI : Epi S.g := by dsimp only [S]; infer_instance
+  let canonical : CokernelCofork S.f := CokernelCofork.ofπ S.g S.zero
+  let standard : CokernelCofork S.f :=
+    CokernelCofork.ofπ (cokernel.π S.f) (cokernel.condition S.f)
+  have hCanonical : IsColimit canonical := hS.gIsCokernel
+  have hStandard : IsColimit standard := cokernelIsCokernel S.f
+  let e : cokernel S.f ≅ S.X₃ :=
+    IsColimit.coconePointUniqueUpToIso hStandard hCanonical
+  have hzero : δ ≫ b = 0 := X.zero₁ fg h μ hμ n₀ n₁ (by dsimp [n₀, n₁]; omega)
+  have hex : (ShortComplex.mk δ b hzero).Exact :=
+    X.exact₁ fg h μ hμ n₀ n₁ (by dsimp [n₀, n₁]; omega)
+  change S.X₃ ≅ cokernel (CategoryTheory.imageCompMap a b)
+  exact e.symm ≪≫ CategoryTheory.imageQuotientBiprodIso a δ b hzero hex
+
+/-- The canonical spectral term is the actual cokernel graded object of the
+existing partial-total homology filtration. It is earned from the original
+image maps and the native exact spectral sequence. -/
+noncomputable def partialTotalCanonicalGradedTermIso (n p : ℕ) :
+    B.partialTotalCanonicalGradedTerm n p ≅ B.partialTotalHomologyGradedPiece n p :=
+  B.partialTotalCanonicalGradedTermImageQuotientIso n p ≪≫
+    B.partialTotalSpectralImageStepCokernelIso n (partialTotalHomologyPreviousIndex_le p)
+
+/-- The native piecewise previous-stage index is the uniform integer index
+`p - 1`, including the zero-stage predecessor `-1`. -/
+theorem partialTotalHomologyPreviousIndex_eq_sub (p : ℕ) :
+    partialTotalHomologyPreviousIndex p = (((p : ℤ) - 1) : EInt) := by
+  cases p with
+  | zero => rfl
+  | succ p =>
+    change ((p : ℤ) : EInt) = ((((p + 1 : ℕ) : ℤ) - 1) : EInt)
+    congr 1
+    omega
+
+private theorem isZero_cochainStage_of_neg (z : ℤ) (hz : z < 0) :
+    IsZero ((horizontalCompleteFiltrationCochainDiagram B).obj (z : EInt)) := by
+  have hstage : IsZero (B.partialTotalEIntFiltration.obj (z : EInt)) := by
+    change IsZero (CategoryTheory.Functor.nonnegativeIntObj B.partialTotalFunctor z)
+    exact CategoryTheory.Functor.isZero_nonnegativeIntObj_of_neg
+      B.partialTotalFunctor z hz
+  change IsZero ((ComplexShape.embeddingDownNat.extendFunctor C).obj
+    (B.partialTotalEIntFiltration.obj (z : EInt)))
+  exact (ComplexShape.embeddingDownNat.extendFunctor C).map_isZero hstage
+
+private theorem spectralH_isZero_of_target_neg
+    {i : EInt} (z : ℤ) (hz : z < 0) (h : i ≤ (z : EInt)) (k : ℤ) :
+    IsZero ((X.H k).obj (mk₁ (homOfLE h))) := by
+  have htarget : IsZero
+      (((horizontalCompleteFiltrationCochainDiagram B).obj (z : EInt)).X k) :=
+    (HomologicalComplex.eval C (ComplexShape.up ℤ) k).map_isZero
+      (B.isZero_cochainStage_of_neg z hz)
+  letI : Epi (((horizontalCompleteFiltrationCochainDiagram B).map (homOfLE h)).f k) :=
+    { left_cancellation := fun Z f g _ => htarget.eq_of_src f g }
+  exact horizontalCompleteFiltrationSpectralObject_H_isZero_of_epi_f B h k
+
+private theorem spectralH_isZero_upper_toTop
+    (r : ℤ) (p q : ℕ) (h : (q : ℤ) + 2 ≤ r) :
+    IsZero ((X.H (-((p + q + 1 : ℕ) : ℤ))).obj
+      (mk₁ (homOfLE (show (((p : ℤ) + r - 1) : EInt) ≤ ⊤ from le_top)))) := by
+  let t : ℕ := p + q + 1
+  let z : ℤ := (p : ℤ) + r - 1
+  have hz : 0 ≤ z := by dsimp [z]; omega
+  have ht : t ≤ z.toNat := by dsimp [z, t]; omega
+  have hsource : IsIso ((partialTotalEIntFiltrationι B (z : EInt)).f t) :=
+    partialTotalEIntFiltrationι_f_isIso_of_nonneg B z hz t ht
+  have htop : IsIso (partialTotalEIntFiltrationι B ⊤) := by
+    dsimp only [partialTotalEIntFiltrationι]
+    rw [Subsingleton.elim (homOfLE (show (⊤ : EInt) ≤ ⊤ from le_top)) (𝟙 (⊤ : EInt)),
+      Functor.map_id, Category.id_comp]
+    infer_instance
+  letI := hsource
+  letI := htop
+  letI : IsIso ((partialTotalEIntFiltrationι B ⊤).f t) := inferInstance
+  have hmap : IsIso ((B.partialTotalEIntFiltration.map
+      (homOfLE (show (z : EInt) ≤ ⊤ from le_top))).f t) :=
+    horizontalCompleteFilteredTotalMap_f_isIso_of_toTotal B le_top t
+  letI := hmap
+  letI : IsIso (((horizontalCompleteFiltrationCochainDiagram B).map
+      (homOfLE (show (z : EInt) ≤ ⊤ from le_top))).f (-(t : ℤ))) :=
+    horizontalCompleteFiltrationCochainDiagram_map_f_isIso B
+      (show (z : EInt) ≤ ⊤ from le_top) t
+  change IsZero ((X.H (-(t : ℤ))).obj
+    (mk₁ (homOfLE (show (z : EInt) ≤ ⊤ from le_top))))
+  exact horizontalCompleteFiltrationSpectralObject_H_isZero_of_epi_f B le_top (-(t : ℤ))
+
+/-- A sufficiently late actual page is the canonical bottom-to-top term at
+the same bidegree. Both inequalities are explicit and are earned from actual
+completed-filtration degree coordinates. -/
+noncomputable def partialTotalStablePageCanonicalGradedTermIso
+    (r : ℤ) (hr : 1 ≤ r) (p q : ℕ)
+    (hlower : (p : ℤ) + 1 ≤ r) (hupper : (q : ℤ) + 2 ≤ r) :
+    (E.page r hr).X (p, q) ≅ B.partialTotalCanonicalGradedTerm (p + q) p := by
+  let l₀ : EInt := ((p : ℤ) - r : ℤ)
+  let l₁ := partialTotalHomologyPreviousIndex p
+  let l₂ : EInt := (p : ℤ)
+  let l₃ : EInt := ((p : ℤ) + r - 1 : ℤ)
+  have h₀₁ : l₀ ≤ l₁ := by
+    rw [show l₁ = (((p : ℤ) - 1) : EInt) from partialTotalHomologyPreviousIndex_eq_sub p]
+    apply WithBotTop.coe_monotone
+    omega
+  have h₁₂ : l₁ ≤ l₂ := partialTotalHomologyPreviousIndex_le p
+  have h₂₃ : l₂ ≤ l₃ := WithBotTop.coe_monotone (by omega)
+  let n₀ : ℤ := -((p + q + 1 : ℕ) : ℤ)
+  let n₁ : ℤ := -((p + q : ℕ) : ℤ)
+  let n₂ : ℤ := -((p + q : ℕ) : ℤ) + 1
+  have hLower : IsZero ((X.H n₂).obj (mk₁ (homOfLE (show (⊥ : EInt) ≤ l₀
+      from bot_le)))) :=
+    B.spectralH_isZero_of_target_neg ((p : ℤ) - r) (by omega) bot_le n₂
+  have hUpper : IsZero ((X.H n₀).obj (mk₁ (homOfLE (show l₃ ≤ (⊤ : EInt)
+      from le_top)))) := B.spectralH_isZero_upper_toTop r p q hupper
+  let ePage := X.spectralSequencePageXIso
+    CategoryTheory.Abelian.SpectralObject.coreE₁IncreasingHomologicalNat
+    r hr (p, q) l₀ l₁ l₂ l₃ rfl (partialTotalHomologyPreviousIndex_eq_sub p) rfl rfl n₀ n₁ n₂ (by
+      dsimp [n₁]
+      push_cast
+      omega)
+  let eLower := X.isoMapFourδ₁Toδ₀'
+    (⊥ : EInt) l₀ l₁ l₂ l₃ bot_le h₀₁ h₁₂ h₂₃ n₀ n₁ n₂ hLower
+  let eUpper := X.isoMapFourδ₄Toδ₃'
+    (⊥ : EInt) l₁ l₂ l₃ (⊤ : EInt) bot_le h₁₂ h₂₃ le_top n₀ n₁ n₂ hUpper
+  exact ePage ≪≫ eLower.symm ≪≫ eUpper
+
+/-- The sufficiently late actual page is the actual cokernel graded object
+of total homology. No desired graded or convergence isomorphism is assumed. -/
+noncomputable def partialTotalStablePageHomologyGradedIso
+    (r : ℤ) (hr : 1 ≤ r) (p q : ℕ)
+    (hlower : (p : ℤ) + 1 ≤ r) (hupper : (q : ℤ) + 2 ≤ r) :
+    (E.page r hr).X (p, q) ≅ B.partialTotalHomologyGradedPiece (p + q) p :=
+  B.partialTotalStablePageCanonicalGradedTermIso r hr p q hlower hupper ≪≫
+    B.partialTotalCanonicalGradedTermIso (p + q) p
+
+/-- Vanishing of an actual second-page object persists through every finite
+number of successor pages of the same native sequence. -/
+theorem isZero_partialTotalPage_add_two_of_isZero_secondPage
+    (p q t : ℕ) (h : IsZero ((E.page 2).X (p, q))) :
+    IsZero ((E.page ((t : ℤ) + 2)).X (p, q)) := by
+  induction t with
+  | zero => exact h
+  | succ t ih =>
+    let P := E.page ((t : ℤ) + 2)
+    have hH : IsZero (P.homology (p, q)) :=
+      ShortComplex.isZero_homology_of_isZero_X₂ (P.sc (p, q)) ih
+    let e := E.iso ((t : ℤ) + 2) (((t : ℤ) + 2) + 1) (p, q) rfl (by omega) ≪≫
+      E.pageXIsoOfEq (p, q) (((t : ℤ) + 2) + 1) (((t + 1 : ℕ) : ℤ) + 2)
+        (by omega) (by omega)
+    exact hH.of_iso e.symm
+
+end HomologicalComplex₂
