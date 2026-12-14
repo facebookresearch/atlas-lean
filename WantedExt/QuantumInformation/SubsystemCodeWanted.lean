@@ -105,8 +105,7 @@ distance `3`.
 
 Source: D. Poulin, *Stabilizer formalism for operator quantum error correction*, Phys. Rev.
 Lett. 95 (2005), 230504, read in arXiv:quant-ph/0508131v4, p. 4 ("the code defined by Table II
-is a `[[9, 1, 4, 3]]` code"; the caption of Table II reads `[[9, 1, 3, 3]]`, while the text,
-which lists four gauge pairs, gives `4` gauge qubits). -/
+is a `[[9, 1, 4, 3]]` code"). -/
 theorem_wanted shorGaugeCode_isValid_and_distance_eq_three :
     shorGaugeCode.IsValid ∧ shorGaugeCode.distance = 3
 

@@ -22,6 +22,8 @@ public import CSLibExt.Coding.SubsystemCode
 * `i` lies in its gauge group.
 * Its first gauge pair anticommutes, `g_1^x g_1^z = -g_1^z g_1^x`, while `g_1^x` commutes with
   `g_2^z`; its logical pair anticommutes.
+* Its logical `X̄` lies in the normalizer: it commutes with the four stabilizer generators, hence
+  with the stabilizer group they generate.
 -/
 
 namespace Cslib.CodingTheory.SubsystemCode.Tests
@@ -54,5 +56,22 @@ example : shorGaugeCode.gaugeX (0 : Fin 4) * shorGaugeCode.gaugeZ (1 : Fin 4) =
 example : shorGaugeCode.logicalX (0 : Fin 1) * shorGaugeCode.logicalZ (0 : Fin 1) =
     ⟨2, 0, 0⟩ * (shorGaugeCode.logicalZ (0 : Fin 1) * shorGaugeCode.logicalX (0 : Fin 1)) := by
   decide
+
+example : shorGaugeCode.logicalX (0 : Fin 1) ∈ shorGaugeCode.normalizer := by
+  have hparts : ∀ j, (shorGaugeCode.stab j * shorGaugeCode.logicalX (0 : Fin 1)).phase =
+        (shorGaugeCode.logicalX (0 : Fin 1) * shorGaugeCode.stab j).phase ∧
+      (shorGaugeCode.stab j * shorGaugeCode.logicalX (0 : Fin 1)).x =
+        (shorGaugeCode.logicalX (0 : Fin 1) * shorGaugeCode.stab j).x ∧
+      (shorGaugeCode.stab j * shorGaugeCode.logicalX (0 : Fin 1)).z =
+        (shorGaugeCode.logicalX (0 : Fin 1) * shorGaugeCode.stab j).z := by
+    decide
+  have hgen : shorGaugeCode.logicalX (0 : Fin 1) ∈
+      Subgroup.centralizer (Set.range shorGaugeCode.stab) := by
+    rw [Subgroup.mem_centralizer_iff]
+    rintro _ ⟨j, rfl⟩
+    exact PauliGroup.ext (hparts j).1 (hparts j).2.1 (hparts j).2.2
+  rw [StabilizerSubsystemCode.normalizer, StabilizerSubsystemCode.stabilizer,
+    Subgroup.centralizer_closure]
+  exact hgen
 
 end Cslib.CodingTheory.SubsystemCode.Tests

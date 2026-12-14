@@ -31,6 +31,10 @@ the gauge group `G`. The normalizer `N(S)` is the subgroup of Pauli elements tha
 every element of `S`, and the distance is the least weight of an element of `N(S)` outside `G`.
 `shorGaugeCode` is the version of Shor's nine-qubit code with four gauge qubits.
 
+Poulin chooses `2n` virtual Pauli operators `X'_j`, `Z'_j` with the commutation relations of
+single-qubit Pauli operators and sets `S_j = Z'_j` for `j ≤ s`. The remaining `X'_j` with
+`j ≤ s` enter neither `G` nor `L`, so `StabilizerSubsystemCode` does not record them.
+
 ## Sources
 
 * D. Poulin, *Stabilizer formalism for operator quantum error correction*, Phys. Rev. Lett. 95
@@ -156,10 +160,6 @@ def normalizer : Subgroup (PauliGroup n) :=
   (`PauliGroup.symplecticForm`, which is `0` exactly for commuting elements),
   `ω(g_i^x, g_j^z) = ω(X̄_i, Z̄_j) = 1` if `i = j` and `0` otherwise, and `ω` vanishes on every
   other pair of these operators.
-
-Poulin chooses `2n` virtual Pauli operators `X'_j`, `Z'_j` with these commutation relations and
-sets `S_j = Z'_j` for `j ≤ s`; the remaining `X'_j` with `j ≤ s` enter neither `G` nor `L` and
-are not recorded here.
 
 Source: D. Poulin, *Stabilizer formalism for operator quantum error correction*, Phys. Rev.
 Lett. 95 (2005), 230504, read in arXiv:quant-ph/0508131v4, p. 2 (the virtual qubits "obey the
