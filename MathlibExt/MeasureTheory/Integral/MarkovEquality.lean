@@ -32,7 +32,7 @@ On a measure space $(X,\mu)$ let $f:X\to[0,\infty]$ be almost everywhere measura
 finite integral. For $c\in[0,\infty]$, equality $c\,\mu\{x:f(x)\ge c\}=\int f\,d\mu$ holds
 exactly when $f(x)\in\{0,c\}$ almost everywhere. Multiplication uses $0\cdot\infty=0$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem markov_mul_eq_iff_ae_two_values {f : X → ℝ≥0∞} (hf : AEMeasurable f μ)
     (hi : (∫⁻ x, f x ∂μ) ≠ ∞) (c : ℝ≥0∞) :
     c * μ {x | c ≤ f x} = ∫⁻ x, f x ∂μ ↔ ∀ᵐ x ∂μ, f x = 0 ∨ f x = c := by
@@ -66,7 +66,7 @@ Let $h:X\to\mathbb R$ be integrable for a measure $\mu$, and let $c>0$. Then
 $\mu\{x:|h(x)|\ge c\}=\|h\|_1/c$ if and only if $|h(x)|$ equals either zero or $c$ for
 $\mu$-almost every $x$, where $\|h\|_1=\int_X |h|\,d\mu$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem markov_eq_iff_ae_abs_zero_or_eq {h : X → ℝ} (hi : Integrable h μ) {c : ℝ} (hc : 0 < c) :
     μ {x | c ≤ |h x|} = ENNReal.ofReal ((∫ x, |h x| ∂μ) / c) ↔ ∀ᵐ x ∂μ, |h x| = 0 ∨ |h x| = c := by
   have hset : {x | c ≤ |h x|} = {x | ENNReal.ofReal c ≤ ‖h x‖ₑ} := by
@@ -83,7 +83,7 @@ theorem markov_eq_iff_ae_abs_zero_or_eq {h : X → ℝ} (hi : Integrable h μ) {
 If $h:X\to\mathbb R$ is integrable for $\mu$ and $\|h\|_1=\int_X|h|\,d\mu>0$, the set of
 positive numbers $c$ such that $\mu\{x:|h(x)|\ge c\}=\|h\|_1/c$ contains at most one element.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem subsingleton_markov_equality_thresholds {h : X → ℝ} (hi : Integrable h μ)
     (hn : 0 < ∫ x, |h x| ∂μ) :
     {c : ℝ | 0 < c ∧ μ {x | c ≤ |h x|} = ENNReal.ofReal ((∫ x, |h x| ∂μ) / c)}.Subsingleton := by
