@@ -19,4 +19,4 @@ empty prior history; it does not quantify over additional prior failures.
 
 ## Sources
 
-- D. Kempe, J. Kleinberg and É. Tardos, “Influential Nodes in a Diffusion Model for Social Networks”, ICALP 2005, §1.1, the product condition at empty prior failure history, <https://www.cs.cornell.edu/home/kleinber/icalp05-inf.pdf>.
+- D. Kempe, J. Kleinberg and É. Tardos, “Influential Nodes in a Diffusion Model for Social Networks”, ICALP 2005, §1.1, the $S=\emptyset$ specialization of the product condition, <https://www.cs.cornell.edu/home/kleinber/icalp05-inf.pdf>.
