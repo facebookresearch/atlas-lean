@@ -68,7 +68,7 @@ private lemma triBound_nonneg (a r x : ℂ) (hr : ‖r‖ < 1) (n : ℕ) :
   · exact pow_nonneg (by positivity) _
 
 private lemma rightDenom_ne {r x : ℂ} (hr : ‖r‖ < 1) (hx : ‖x‖ ≤ 1)
-    (k : ℕ) (_hk : 1 ≤ k) : 1 - r * x ^ (k - 1) ≠ 0 := by
+    (k : ℕ) : 1 - r * x ^ (k - 1) ≠ 0 := by
   intro h
   have h1 : r * x ^ (k - 1) = 1 := (sub_eq_zero.mp h).symm
   have hnorm : ‖r * x ^ (k - 1)‖ = 1 := by rw [h1, norm_one]
@@ -523,7 +523,6 @@ private lemma row_tsum {a r x : ℂ}
 private lemma fubini_step {a r x : ℂ}
     (hL : Summable (chapter6Entry16LeftTerm a r x))
     (hM : Summable (chapter6Entry16MiddleTerm a r x))
-    (_hR : Summable (chapter6Entry16RightTerm a r x))
     (hpair : Summable (Function.uncurry (triFun a r x)))
     (hrow : ∀ m, ∑' n, triFun a r x n m
       = chapter6Entry16LeftTerm a r x m - chapter6Entry16MiddleTerm a r x m)
@@ -567,7 +566,7 @@ theorem ramanujan_part1_ch6_entry16_infinite_sum
         (∑' j : ℕ, chapter6Entry16MiddleTerm a r x j) +
           ∑' j : ℕ, chapter6Entry16RightTerm a r x j := by
   have hRne : ∀ k : ℕ, 1 ≤ k → 1 - r * x ^ (k - 1) ≠ 0 :=
-    fun k hk => rightDenom_ne hr hx k hk
+    fun k _ => rightDenom_ne hr hx k
   have hrow : ∀ m, ∑' n, triFun a r x n m
       = chapter6Entry16LeftTerm a r x m - chapter6Entry16MiddleTerm a r x m :=
     fun m => row_tsum hpoles m
@@ -595,7 +594,7 @@ theorem ramanujan_part1_ch6_entry16_infinite_sum
         (fun n => fiber_norm_summable hr hx n)
         (fun n => column_le_bound hr hx n)
         hgB
-    have heq := fubini_step hL hM hR hpair hrow hcol
+    have heq := fubini_step hL hM hpair hrow hcol
     exact ⟨hRne, hL, hM, hR, heq⟩
   · have hxlt : ‖x‖ < 1 := lt_of_le_of_ne hx (fun h => hξ1 h)
     have hev := eventually_norm_ax_le_half (a := a) hxlt
@@ -623,7 +622,7 @@ theorem ramanujan_part1_ch6_entry16_infinite_sum
         (fun n => fiber_norm_summable hr hx n)
         (fun n => column_le_bound hr hx n)
         hgI
-    have heq := fubini_step hL hM hR hpair hrow hcol
+    have heq := fubini_step hL hM hpair hrow hcol
     exact ⟨hRne, hL, hM, hR, heq⟩
 
 end
