@@ -19,11 +19,10 @@ public import Mathlib.Topology.UnitInterval
 # Labor market with firm dynamics and privately known productivity
 
 The environment of Coles and Mortensen's continuous-time labor market with wage posting: a unit
-measure of identical, risk-neutral, infinitely lived workers, and firms whose productivity
-`x ∈ [0, 1]` is known only to themselves. `LaborMarket` collects the primitives and their
-assumptions. `LaborMarket.revenue` and `LaborMarket.hiringCost` are a firm's flow revenue and
-hiring cost, `startupProductivity` is the uniform productivity of new firms,
-`LaborMarket.entrepreneurSuccessRate` is the rate at which each entrepreneur starts a firm,
+measure of identical workers, and firms of productivity `x ∈ [0, 1]`. `LaborMarket` collects the
+primitives and their assumptions. `LaborMarket.revenue` and `LaborMarket.hiringCost` are a
+firm's flow revenue and hiring cost, `startupProductivity` is the uniform productivity of new
+firms, `LaborMarket.entrepreneurSuccessRate` is the rate at which each entrepreneur starts a firm,
 `AcceptsOutsideOffer` is the worker's choice between the current job and an outside offer, and
 `WorkerDistribution.employmentCDF` is the distribution `G(x)` of workers that, with the aggregate
 productivity `θ`, forms the aggregate state.
@@ -37,7 +36,9 @@ productivity `θ`, forms the aggregate state.
 * The source's conventions that firms post wages without committing to future wages and without
   matching outside offers, that job offers are allocated at random across all workers, and that a
   rejected job cannot be recalled describe the strategic setting of the equilibrium notion; they
-  are not separate definitions here.
+  are not separate definitions here. Nor are the private knowledge of `x` (known only to the
+  firm), the workers being risk neutral and infinitely lived, and new firms starting with one
+  employee.
 -/
 
 @[expose] public section
@@ -49,7 +50,7 @@ open MeasureTheory ProbabilityTheory unitInterval
 namespace Domains.Economics.WagePostingFirmDynamics
 
 /-- **Labor market with firm dynamics and privately known productivity.** The primitives of the
-labor market, with a unit measure of identical, risk-neutral, infinitely lived workers:
+labor market, with a unit measure of identical workers:
 
 * the workers' discount rate `r > 0` and the flow `b ≥ 0` of home production of the unemployed;
 * aggregate productivity `θ ∈ [θlo, θhi]`, which changes at Poisson rate `α ≥ 0` according to
@@ -117,7 +118,8 @@ noncomputable def hiringCost (M : LaborMarket) (n : ℕ) (x : I) (θ : Set.Icc M
     (h : ℝ) : ℝ :=
   n * M.p x θ * M.c h
 
-/-- The rate `μ / E` at which each of `E` entrepreneurs starts a new firm.
+/-- The rate `μ / E` at which each of `E` entrepreneurs starts a new firm. It is meant for
+`E > 0`; Lean's division gives `μ / 0 = 0`.
 
 Source: M. G. Coles and D. T. Mortensen, "Equilibrium labor turnover, firm growth, and
 unemployment", Econometrica 84 (2016), 347–363, Section 2, p. 350. -/
@@ -126,8 +128,7 @@ noncomputable def entrepreneurSuccessRate (M : LaborMarket) (E : ℝ) : ℝ :=
 
 end LaborMarket
 
-/-- The productivity of a new firm, drawn uniformly from `[0, 1]`; a new firm starts with one
-employee.
+/-- The productivity of a new firm, drawn uniformly from `[0, 1]`.
 
 Source: M. G. Coles and D. T. Mortensen, "Equilibrium labor turnover, firm growth, and
 unemployment", Econometrica 84 (2016), 347–363, Section 2, p. 350. -/
