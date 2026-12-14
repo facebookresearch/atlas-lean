@@ -1,12 +1,12 @@
 # The period as the energy derivative of the action
 
-In a family of periodic orbits of $H(p,q)=p^2/2+U(q)$ surrounding a local minimum of $U$, suppose the orbit is uniquely specified by its energy $E$. Let $I(E)$ be its action, $T(E)$ the time for one circuit, and $q_-(E)<q_+(E)$ its turning positions. The energy derivative of the action satisfies
+In a family of periodic orbits of $H(p,q)=p^2/2+U(q)$ surrounding a local minimum of $U$, suppose the orbit is uniquely specified by its energy $E\in J$, for an open interval $J$. Let $I(E)$ be its action, $T(E)$ the time for one circuit, and $q_-(E)<q_+(E)$ its turning positions. The energy derivative of the action satisfies
 
 $$
 \frac{dI}{dE}(E)=\frac{1}{\pi}\int_{q_-(E)}^{q_+(E)}\frac{ds}{\sqrt{2(E-U(s))}}=\frac{T(E)}{2\pi}>0.
 $$
 
-Thus the energy in this family can be written as a function $E=K(I)$ of the action.
+Thus the energy in this family can be written as a function $K:I(J)\to J$ of the action, with $E=K(I)$.
 
 ## Depends on
 
