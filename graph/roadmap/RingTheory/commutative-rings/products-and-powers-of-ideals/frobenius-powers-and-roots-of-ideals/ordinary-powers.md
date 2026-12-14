@@ -14,13 +14,15 @@ The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets
 
 ## Proof depends on
 
-- [The least ideal defining a Frobenius root](least-root.md)
+- [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
-- [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 
 ## Expansion
 
-The cited proof uses the comparison between a bracket power and its root in Lemma 2.4(4), followed by the inclusion of a bracket power in the ordinary power of the same exponent.
+Proof inputs:
+- Prove $I^{[1/q]} = (I^{[q']})^{[1/(qq')]}$ from the comparison between a bracket power and its root.
+- Prove $I^{[q']} \subseteq I^{q'}$: a bracket power lies in the ordinary power of the same exponent.
+- Prove $(I^{[q']})^{[1/(qq')]} \subseteq (I^{q'})^{[1/(qq')]}$ from preservation of inclusion by Frobenius roots.
 
 ## Related results
 
