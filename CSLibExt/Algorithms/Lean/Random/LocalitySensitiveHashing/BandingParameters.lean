@@ -130,11 +130,12 @@ $s(p) = 1 - (1 - p^k)^L$ (`bandingProb`).
 
 Here the ceiling of a negative number is $0$, as for `Nat.ceil`.
 
-Source's version: Har-Peled, Indyk and Motwani amplify a locality-sensitive family by banding,
-with $k = \lceil \log_{1/p_2} n \rceil$ and $L = n^\rho / p_1$, and bound the probability that a
-near pair becomes a candidate below by $1 - (1 - p_1 n^{-\rho})^L$; the bounds of clauses 1–3
-for general $k$, $L$ and $\delta$, and the proofs of clauses 4 and 5, are derived here. The
-triangle inequality of clause 4 is credited to Charikar.
+Source's version: Har-Peled, Indyk and Motwani amplify a locality-sensitive family with $L$
+independent concatenations of $k$ hashes, with $k = \lceil \log_{1/p_2} n \rceil$ and
+$L = n^\rho / p_1$, and bound the probability that a near pair collides under one of them below
+by $1 - (1 - p_1 n^{-\rho})^L$; the bounds of clauses 1–3 for general $k$, $L$ and $\delta$, and
+the proofs of clauses 4 and 5, are derived here. The triangle inequality of clause 4 is credited
+to Charikar.
 
 Source: [S. Har-Peled, P. Indyk and R. Motwani, *Approximate nearest neighbor: towards removing
 the curse of dimensionality* (Section 3.2, p. 337, and the proof of Theorem 3.4,
