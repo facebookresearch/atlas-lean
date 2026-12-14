@@ -29,7 +29,7 @@ BUDGETS = {
     # refuses to start (macOS, root, no sandbox), which runs are never resumed, the mount check and linked
     # state paths.
     "autoform_cli/reference/work-loop.md": 400,
-    "autoform_cli/reference/work.md": 125,
+    "autoform_cli/reference/work.md": 134,  # work nodes: the pages still to break down, which work list leaves out.
 }
 
 

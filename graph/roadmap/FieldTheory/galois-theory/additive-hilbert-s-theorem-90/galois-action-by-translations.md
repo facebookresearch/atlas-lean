@@ -28,4 +28,4 @@ is an injective group homomorphism. Its domain is cyclic of order dividing $p$. 
 ## Sources
 
 - The Stacks Project, *Fields*, [§9.25, opening paragraph before Lemma 9.25.1 (Tag 09I7)](https://stacks.math.columbia.edu/tag/09I7), revision 58aa52616ac4dd2abbe09658e4f090f126371076.
-- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, proof of Theorem 5.13, pp. 14–15, for the translation action in the nontrivial case.
+- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), proof of Theorem 5.13, pp. 14–15, for the translation action in the nontrivial case.
