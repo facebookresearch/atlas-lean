@@ -11,4 +11,4 @@ word.
 
 ## Sources
 
-- N. Chomsky and M. P. Schützenberger, "The algebraic theory of context-free languages", in *Computer Programming and Formal Systems*, North-Holland, 1963, 118-161.
+- Chomsky and Schützenberger, "The algebraic theory of context-free languages", in Computer Programming and Formal Systems, North-Holland, 1963, 118-161.
