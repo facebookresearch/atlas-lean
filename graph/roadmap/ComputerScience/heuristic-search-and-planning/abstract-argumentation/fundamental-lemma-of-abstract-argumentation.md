@@ -4,7 +4,7 @@ Let $\mathrm{AF}=(\mathrm{AR},\mathit{attacks})$ be an [argumentation framework]
 
 ## Proof
 
-For the first part it suffices to show that $S'$ is conflict-free, since acceptability with respect to $S$ gives acceptability with respect to the larger set $S'$. Suppose not. Then some $B \in S$ is attacked by $A$ or attacks $A$. As $S$ is admissible and $A$ is acceptable with respect to $S$, in either case some $B' \in S$ attacks $B$ or attacks $A$. Since $S$ is conflict-free, $B'$ attacks $A$. But then, as $A$ is acceptable with respect to $S$, some $B'' \in S$ attacks $B'$, contradicting that $S$ is conflict-free. The second part holds because an argument acceptable with respect to $S$ is acceptable with respect to every superset of $S$.
+For the first part it suffices to show that $S'$ is conflict-free, since acceptability with respect to $S$ gives acceptability with respect to the larger set $S'$. Suppose not. Then some $B \in S'$ is attacked by $A$ or attacks $A$ (here $B = A$ is allowed). As $S$ is admissible and $A$ is acceptable with respect to $S$, in either case some $B' \in S$ attacks $B$ or attacks $A$. Since $S$ is conflict-free, $B'$ attacks $A$. But then, as $A$ is acceptable with respect to $S$, some $B'' \in S$ attacks $B'$, contradicting that $S$ is conflict-free. The second part holds because an argument acceptable with respect to $S$ is acceptable with respect to every superset of $S$.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
-# Stable extensions are preferred extensions
+# Stable extensions: their characterization, and stable implies preferred
 
-Let $\mathrm{AF}=(\mathrm{AR},\mathit{attacks})$ be an [argumentation framework](abstract-argumentation-framework.md). A conflict-free set $S$ of arguments is a *stable extension* if it attacks every argument that does not belong to $S$. Then:
+Let $\mathrm{AF}=(\mathrm{AR},\mathit{attacks})$ be an [argumentation framework](abstract-argumentation-framework.md). Recall that a conflict-free set $S$ of arguments is a [stable extension](abstract-argumentation-framework.md) if it attacks every argument that does not belong to $S$. Then:
 
 1. a set $S$ is a stable extension if and only if $S = \{A : A \text{ is not attacked by } S\}$;
 2. every stable extension is a preferred extension;
@@ -20,4 +20,4 @@ None.
 
 ## Sources
 
-- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2.1: Definition 13 (stable extension), Lemma 14 and Lemma 15 with its counterexample.
+- P. M. Dung, "On the acceptability of arguments and its fundamental role in nonmonotonic reasoning, logic programming and n-person games", *Artificial Intelligence* 77(2) (1995), 321–357, doi:[10.1016/0004-3702(94)00041-X](https://doi.org/10.1016/0004-3702(94)00041-X), §2.1: Lemma 14 and Lemma 15 with its counterexample (Definition 13 is the definition of a stable extension).

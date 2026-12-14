@@ -1,6 +1,6 @@
 # Every argumentation framework has a preferred extension
 
-Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framework.md). Every admissible set of $\mathrm{AF}$ is contained in some preferred extension. Consequently, since $\emptyset$ is admissible, $\mathrm{AF}$ has at least one preferred extension, so the credulous semantics is always defined.
+Let $\mathrm{AF}$ be an [argumentation framework](abstract-argumentation-framework.md). Every admissible set of $\mathrm{AF}$ is contained in some preferred extension. Consequently, since $\emptyset$ is admissible, $\mathrm{AF}$ has at least one preferred extension, so preferred (credulous) semantics assigns every framework at least one extension.
 
 ## Proof
 
