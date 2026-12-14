@@ -50,7 +50,6 @@
 - [SAT reduces to MINIMUM COMMON STRING PARTITION](sat-dec-poly-many-one-red-minimum-common.md)
 - [MINIMUM COMMON STRING PARTITION is NP-complete](minimum-common-string-partition-np-compl.md)
 - [Substring between two positions](substring.md)
-- [String attractors](is-string-attractor.md)
 - [Feasible instances of MINIMUM STRING ATTRACTOR](minimum-string-attractor-feasible.md)
 - [MINIMUM STRING ATTRACTOR as a decision problem](minimum-string-attractor-dec.md)
 - [MINIMUM STRING ATTRACTOR belongs to NP](minimum-string-attractor-mem-np.md)
