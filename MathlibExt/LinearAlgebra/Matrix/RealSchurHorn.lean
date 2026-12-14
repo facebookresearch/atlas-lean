@@ -261,8 +261,9 @@ theorem exists_orthogonal_diagonal_of_majorization {ι : Type*} [Fintype ι] [De
 /-- **The real Schur–Horn converse for symmetric matrices.**
 For a real symmetric matrix $A$, every real list $d$ majorized by its eigenvalues occurs,
 in the prescribed coordinate order, as the diagonal of $Q^{\mathsf T} A Q$ for a single
-real orthogonal $Q$. Majorization means that the totals agree and every $k$-entry sum of
-$d$ is bounded by some $k$-entry eigenvalue sum, with eigenvalues counted with multiplicity.
+real orthogonal $Q$. Majorization means that the totals agree and, for each cardinality $k$ from
+zero to the number of rows of $A$, every sum of $k$ entries of $d$ is bounded by some sum of $k$
+eigenvalues, counted with multiplicity.
 
 Source: E. A. Carlen and E. H. Lieb, *Short proofs of theorems of Mirsky and Horn on diagonals
 and eigenvalues of matrices*, Electronic Journal of Linear Algebra 18 (2009), 438–441,

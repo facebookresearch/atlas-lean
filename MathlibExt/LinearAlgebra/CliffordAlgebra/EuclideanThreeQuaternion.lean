@@ -289,7 +289,8 @@ Source: The basis, center, oriented even-algebra isomorphism, and compatibility 
 reversion are proved here.
 
 See also C. Doran and A. Lasenby, *Geometric Algebra for Physicists*, Cambridge University
-Press, 2003, §1.4, (1.23)–(1.28), pp. 9–10. -/
+Press, 2003, §1.4, (1.23)–(1.28), book pp. 9–10 (also pp. 9–10 of the publisher’s excerpt)
+(not read; unverified). -/
 theorem euclideanThree_even_quaternion :
     let Q := QuadraticMap.weightedSumSquares ℝ (1 : Fin 3 → ℝ)
     let e := fun i : Fin 3 => ι Q (Pi.single i 1)

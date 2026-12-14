@@ -16,6 +16,7 @@
 - [The ring of integers in terms of the discriminant](mem-integral-closure-iff-of-sq-eq-discr.md)
 - [The discriminant of a quadratic field is a square in the field](exists-sq-eq-discr.md)
 - [A fundamental discriminant that is a square in a quadratic field is its discriminant](discr-eq-of-sq-eq-fundamental.md)
+- [Trace image of the quadratic integers](trace-image-integral-closure-of-sq-eq.md)
 - [The splitting sign of a rational prime in a quadratic field](quadratic-splitting-sign.md)
 - [The splitting sign takes the values $1$, $-1$, $0$](quadratic-splitting-sign-eq-one-or.md)
 - [Decomposition of a rational prime in a quadratic field](normalized-factors-span-nat-cast-of-finr.md)
