@@ -1,16 +1,6 @@
 # Two-point interpolation in a function algebra
 
-Let $K$ be $\mathbb R$ or $\mathbb C$, and let $A$ be a function algebra over $K$ on a set $X$. Suppose that $A$ separates points and has no common zero on $X$. For distinct $x,y\in X$ and arbitrary $u,v\in K$, there is a single $f\in A$ with $f(x)=u$ and $f(y)=v$.
-
-## Depends on
-
-- [Real and complex function algebras](algebra-of-functions.md)
-- [Point separation by a family of functions](separation-of-points.md)
-- [Function families with no common zero](no-common-zero.md)
-
-## Proof depends on
-
-None.
+Let $K$ be $\mathbb R$ or $\mathbb C$, and let $A$ be a [function algebra](algebra-of-functions.md) over $K$ on a set $X$. Suppose that $A$ [separates points](separation-of-points.md) and has [no common zero](no-common-zero.md) on $X$. For distinct $x,y\in X$ and arbitrary $u,v\in K$, there is a single $f\in A$ with $f(x)=u$ and $f(y)=v$.
 
 ## Sources
 
