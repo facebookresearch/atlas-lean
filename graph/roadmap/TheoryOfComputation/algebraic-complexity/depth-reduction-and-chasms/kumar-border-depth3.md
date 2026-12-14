@@ -17,6 +17,10 @@ Derived here, not stated by the source: the printed form of Theorem 1.5 fails wi
 ## Depends on
 
 - [Arithmetic circuit](../arithmetic-circuits/arithmetic-circuit.md)
+- [Depth-four circuit presentation](homogeneous-depth-four.md)
+- [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
+- [Product fan-in bounds for a depth-four circuit](depth-four-product-fan-in.md)
+- [Formal degree of a depth-three presentation](depth-three-formal-degree.md)
 
 ## Proof depends on
 

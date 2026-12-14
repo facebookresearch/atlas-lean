@@ -10,6 +10,9 @@ Induct on $k$ using a ``differentiation-and-division'' process: divide by one pr
 
 - [Arithmetic circuit](../arithmetic-circuits/arithmetic-circuit.md)
 - [Valiant's VP versus VNP conjecture](../valiant-s-vp-versus-vnp-conjecture.md)
+- [Depth-four circuit presentation](homogeneous-depth-four.md)
+- [Polynomial of a depth-four circuit](polynomial-of-a-depth-four-circuit.md)
+- [Product fan-in bounds for a depth-four circuit](depth-four-product-fan-in.md)
 
 ## Proof depends on
 
