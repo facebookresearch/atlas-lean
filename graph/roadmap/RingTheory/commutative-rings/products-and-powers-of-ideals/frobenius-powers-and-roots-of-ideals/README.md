@@ -19,6 +19,7 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 ## Computing and changing the ring
 
 - [Computing a Frobenius root from coefficients in a basis](basis-coefficients.md)
+- [Least critical exponents in height one](least-critical-exponents-in-height-one/README.md)
 - [Frobenius roots commute with localization](localization.md)
 - [Frobenius roots commute with completion of a local ring](completion.md)
 
