@@ -22,6 +22,7 @@
 - [The pallet loading problem](the-pallet-loading-problem.md) (TOPP 55)
 - [Pallet loading in NP](pallet-loading-in-np.md) (TOPP 55)
 - [Pallet loading in polynomial time](pallet-loading-in-polynomial-time.md) (TOPP 55)
-- TOPP 56: [Unit-square packing inside a simple polygon](unit-square-packing-inside-a-simple-polygon.md)
+- [TOPP 56: Packing axis-parallel unit squares in a simple polygon](packing-axis-parallel-unit-squares-in-a-polygon.md)
+- [TOPP 56: Unit-square packing in simple polygons is NP-hard](unit-square-packing-in-simple-polygons-is-np-hard.md)
 - [Rolling a die over a fully labeled rectangular board](rolling-a-die-over-a-fully-labeled-rectangular-board.md) (TOPP 68)
 - [Rolling a die over a fully labeled board in polynomial time](rolling-a-die-over-a-fully-labeled-board-in-polynomial-time.md) (TOPP 68)
