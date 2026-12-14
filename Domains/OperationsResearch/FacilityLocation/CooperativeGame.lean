@@ -65,8 +65,7 @@ reading of the metric condition, that the distances "are symmetric and obey the 
 inequality", allows.
 
 Source: Kamal Jain and Mohammad Mahdian, "Cost Sharing", in *Algorithmic Game Theory*, Cambridge
-University Press (2007) (Definition 15.1, p. 386); Michel X. Goemans and Martin Skutella,
-"Cooperative facility location games", *Journal of Algorithms* 50 (2004) (§1.6, p. 198). -/
+University Press (2007) (Definition 15.1, p. 386). -/
 def IsMetric (P : Instance Facility Agent) : Prop :=
   ∃ δ : Facility ⊕ Agent → Facility ⊕ Agent → ℝ, (∀ x, δ x x = 0) ∧ (∀ x y, δ x y = δ y x) ∧
     (∀ x y z, δ x z ≤ δ x y + δ y z) ∧
