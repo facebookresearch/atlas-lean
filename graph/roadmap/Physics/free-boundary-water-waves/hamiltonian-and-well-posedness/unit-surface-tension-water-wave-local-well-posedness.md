@@ -40,7 +40,7 @@ satisfying $\mathbf{H_t}$ for every $t\in[0,T]$.
 
 State the approximate system (5.5) of the version read, its ODE local-solvability argument, and the uniform estimate of Proposition 5.2. Complete the Cauchy argument of Lemma 6.3, with its threshold $s'<s-3/2$, identification of the limit as a solution, and continuity in $H^{s+1/2}\times H^s$. State the result of D. Lannes, *Well-posedness of the water-waves equations*, J. Amer. Math. Soc. 18 (2005), 605–654, that Section 6 uses. Complete the proof of the [uniqueness lemma](unit-surface-tension-water-wave-uniqueness.md).
 
-The proof ingredients of Sections 3–5 also require separate precise statements and proof dependencies: Theorem 3.12 of the version read, used in the proof of Lemma 3.25, the full symbols and remainder estimates of Proposition 3.24, the lower-order symbol corrections and operator equivalence in Proposition 4.8, Corollary 4.9, and the proof of Proposition 5.2.
+State, with their proof dependencies, the proof ingredients of Sections 3–5: Theorem 3.12 of the version read, used in the proof of Lemma 3.25; the full symbols and remainder estimates of Proposition 3.24; the lower-order symbol corrections and operator equivalence in Proposition 4.8 and Corollary 4.9; and the proof of Proposition 5.2.
 
 ## Sources
 
