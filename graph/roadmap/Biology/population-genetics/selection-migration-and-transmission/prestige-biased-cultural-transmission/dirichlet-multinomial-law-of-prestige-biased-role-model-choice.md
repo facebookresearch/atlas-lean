@@ -28,9 +28,7 @@ None.
 
 ## Expansion
 
-Dividing numerator and denominator of $G_{i,j}$ by $1-\alpha$ shows that the choice process is a Pólya urn: role-model $j$ starts with weight $\theta_j$ and gains one unit of weight each time it is chosen. A Pólya urn with initial weights $\theta$ run for $N$ draws produces counts with the Dirichlet-multinomial law with parameter $\theta$, equivalently a multinomial sample from shares drawn from $\mathrm{Dirichlet}(\theta)$. The source's Corollary 3.2 states that "the number of copiers of each role-model approximates a Dirichlet-multinomial distribution […] under the conditions of result 2", and it checks by simulation that the approximation survives relaxing those conditions: "First, we relaxed our assumption of constant estimation error […] Even when the estimation error variance is […], both the fixation probability and fixation time DMD approximations are accurate" (§3.2, "Numerical validation"). Iterating over generations yields a Wright-Fisher-like cultural dynamic whose effective drift is inflated by prestige bias.
-
-(Derived, not stated in the source.) As $\alpha\to1$ (pure success bias) this tends to the multinomial law of independent choices.
+The source's Corollary 3.2 states that "The number of copiers of each role-model approximates a Dirichlet-multinomial distribution […] under the conditions of result 2", and it checks by simulation that the approximation survives relaxing those conditions: "First, we relaxed our assumption of constant estimation error […] Even when the estimation error variance is […], both the fixation probability and fixation time DMD approximations are accurate" (§3.2, "Numerical validation").
 
 ## Sources
 

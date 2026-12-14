@@ -52,8 +52,10 @@ character $\psi$, so it is isomorphic to $\rho_\psi$; this is the starting point
   <https://www.math.iitb.ac.in/~dprasad/dp.pdf>: §1, Theorem 1 (uniqueness, for any local field).
 - A. Prasad, "An easy proof of the Stone–von Neumann–Mackey theorem", arXiv:0912.0574 (2009): §4.1
   (statement for the Heisenberg group of a locally compact abelian group), §§4.2–4.3 (proofs), for item 2.
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states the existence and uniqueness of a smooth irreducible representation with central character $\psi$
   in the non-archimedean case, without the admissibility of item 1, as
   `GlobalTheory.Published.StoneVonNeumann`.

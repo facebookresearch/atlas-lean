@@ -25,7 +25,7 @@ $$
 ## Depends on
 
 - [Serre graphs and inversion-free group actions on trees](serre-graph-and-inversion-free-action.md)
-- [Displacement function and axes of an isometry](../../../Geometry/metric-geometry/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
+- [Displacement function and axes of an isometry](../../metric-geometry/nonpositive-curvature/cat-0-spaces/displacement-and-axes-of-an-isometry.md)
 
 ## Proof depends on
 
