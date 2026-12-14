@@ -7,7 +7,7 @@ y_jz_1\partial_1q-y_1z_j\partial_jq,
 \qquad 2\le j\le d.
 $$
 
-Homogenize these generators in the spatial variables $z$ only, with homogenizing variable $Z_0$, and let $C^{\mathrm h}\subseteq K[Z_0,\ldots,Z_d,y]$ be the ideal they generate. With $b=Z_0Z_1\cdots Z_d$, set
+Let $C^{\mathrm h}\subseteq K[Z_0,\ldots,Z_d,y]$ be the homogenization of the ideal $C$ in the spatial variables $z$ only, with homogenizing variable $Z_0$. With $b=Z_0Z_1\cdots Z_d$, set
 
 $$
 D=C^{\mathrm h}:\langle b\rangle^\infty.
@@ -17,7 +17,6 @@ The **smooth boundary critical ideal** for $r$ is the ideal in $K[Z_0,\ldots,Z_d
 
 ## Depends on
 
-- [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
 - [Saturated closure of an algebraic critical piece](saturated-closure-of-a-critical-piece.md)
 
 ## Proof depends on
