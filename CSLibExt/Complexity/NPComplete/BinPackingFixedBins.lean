@@ -140,14 +140,10 @@ private theorem reduce_correct (K : ℕ) (x : Bits) :
         simp only [decide_eq_false_iff_not, not_and]
         exact fun h => absurd (hwf.mp h) ha
 
--- The hypothesis `hK` belongs to the wanted statement and is kept, but the proof does not use
--- it: membership holds for every number of bins. For this reason the unused-variables linter
--- is off and `unusedArguments` is silenced here.
-set_option linter.unusedVariables false in
 /-- **BIN PACKING belongs to NP for every fixed number `K ≥ 2` of bins.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-@[nolint unusedArguments]
-public theorem binPackingFixedBins_mem_NP (K : ℕ) (hK : 2 ≤ K) :
+polynomially bounded certificate checkable in polynomial time. The proof does not use the
+hypothesis `K ≥ 2`; the statement keeps it from the page. -/
+public theorem binPackingFixedBins_mem_NP (K : ℕ) (_hK : 2 ≤ K) :
     binPackingFixedBinsDec K ∈ Cslib.Complexity.NP := by
   have h : binPackingFixedBinsDec K = BinPacking.binPackingDec ∘ reduce K :=
     funext (reduce_correct K)
