@@ -25,5 +25,4 @@ Finite fields and polynomials over them: irreducible and primitive polynomials, 
 - [$U_q + U_q = \mathbb{F}_q$ for $q \ge 15$](traces-of-irreducible-quadratics-add-sel-6.md)
 - [Poonen's step for $q \ge 23$](traces-of-irreducible-quadratics-add-sel-7.md)
 - [Every element of a finite field with more than 11 elements is a sum of two elements of $U_q$](sums-of-two-irreducible-quadratic-traces.md)
-- [Berlekamp's theorem: deterministic polynomial-time factorization over finite fields of small characteristic](berlekamp-polynomial-factorization.md)
-- [Cantor–Zassenhaus theorem: randomized polynomial-time factorization over arbitrary finite fields](cantor-zassenhaus-polynomial-factorization.md)
+- [Factoring polynomials over finite fields](factoring-polynomials-over-finite-fields/README.md)

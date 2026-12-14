@@ -4,10 +4,10 @@ Global connectivity problems, such as Hamiltonian Cycle, Steiner Tree, Feedback 
 
 **Theorem (Cygan, Nederlof, Pilipczuk, Pilipczuk, van Rooij, and Wojtaszczyk, 2011/2022).** Given an $n$-vertex graph $G$ together with a tree decomposition of width $t$, there exist Monte Carlo randomized algorithms running in time $c^t \cdot n^{O(1)}$ (with constant base $c$ depending only on the problem) that decide:
 
-- **Connected Vertex Cover** in time $O^*(3^t)$ (and $O^*(2^t)$ via fast subset convolution / Cut & Count on bipartite-cut states in the journal version);
-- **Steiner Tree** in time $O^*(3^t)$;
-- **Feedback Vertex Set** in time $O^*(3^t)$;
-- **Hamiltonian Cycle** in time $O^*(4^t)$.
+- **Connected Vertex Cover** in time $O^*(3^t)$ (Theorem 1.1 and Table I);
+- **Steiner Tree** in time $O^*(3^t)$ (Table I);
+- **Feedback Vertex Set** in time $O^*(3^t)$ (Table I);
+- **Hamiltonian Cycle** in time $O^*(4^t)$ (Table I, as Longest Path / Cycle).
 
 All algorithms achieve constant one-sided error probability by combining the Isolation Lemma with counting consistent cuts modulo $2$.
 

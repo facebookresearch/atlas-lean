@@ -2,7 +2,7 @@
 
 Isomorphism of graphs of bounded maximum degree is decidable in polynomial time via permutation-group divide-and-conquer, introducing the group-theoretic machinery underlying quasipolynomial-time Graph Isomorphism.
 
-**Theorem (Luks, 1982).** For every fixed integer $d \ge 1$, there exists a deterministic polynomial-time algorithm (running in time $n^{O(d / \log d)}$, and $n^{f(d)}$ in Luks, 1982; sharpened to $n^{O(d)}$ via Babai, Cameron, and Pálfy, 1982) that decides whether two $n$-vertex graphs $G_1, G_2$ of maximum degree at most $d$ are isomorphic, and computes a generating set for $\mathrm{Aut}(G_1)$ and the isomorphism coset $\mathrm{Iso}(G_1, G_2)$.
+**Theorem (Luks, 1982).** For every fixed integer $d \ge 1$, there exists a deterministic polynomial-time algorithm (running in time $n^{f(d)}$ in Luks, 1982, and $n^{O(d)}$ via the order bound for primitive $\Gamma_d$-groups of Babai, Cameron, and Pálfy, 1982) that decides whether two $n$-vertex graphs $G_1, G_2$ of maximum degree at most $d$ are isomorphic, and computes a generating set for $\mathrm{Aut}(G_1)$ and the isomorphism coset $\mathrm{Iso}(G_1, G_2)$.
 
 More generally, let $\Gamma_d$ be the class of finite groups all of whose composition factors are isomorphic to subgroups of the symmetric group $S_d$. Given a finite domain $\Omega$, a permutation group $G \le \mathrm{Sym}(\Omega)$ specified by generators with $G \in \Gamma_d$, and two strings $x, y : \Omega \to \Sigma$, the *String Isomorphism* problem asks for the coset $\mathrm{Iso}_G(x, y) = \{\sigma \in G : x \circ \sigma = y\}$; for every fixed $d$, String Isomorphism for $\Gamma_d$-groups is solvable in polynomial time.
 

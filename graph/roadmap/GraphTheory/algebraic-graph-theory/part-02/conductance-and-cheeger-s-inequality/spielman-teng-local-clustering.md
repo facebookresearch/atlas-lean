@@ -2,11 +2,11 @@
 
 A low-conductance cluster near a given seed vertex can be discovered in time proportional to the target cluster volume times polylogarithmic factors in the total graph size, via truncated random walks (`Nibble`).
 
-**Theorem (Spielman and Teng, 2004/2013, Theorem 3.1).** Let $G = (V, E)$ be an undirected graph with $m = |E|$ edges. For $S \subseteq V$, let $\mathrm{vol}(S) = \sum_{v \in S} \deg_G(v)$ be its volume (so $\mathrm{vol}(V) = 2m$) and let $\Phi(S) = |E(S, V \setminus S)| / \min(\mathrm{vol}(S), \mathrm{vol}(V \setminus S))$ be its conductance. There exist universal constants $c_1, c_2 > 0$ such that for every target conductance $\varphi \in (0, 1)$ and every vertex subset $C \subseteq V$ satisfying $\mathrm{vol}(C) \le \frac{1}{2}\mathrm{vol}(V)$ and $\Phi(C) \le c_1 \varphi^2 / \log^3 m$ (equivalently, $\varphi = \Theta(\sqrt{\Phi(C) \log^3 m})$), there exists a subset of good starting vertices $C^g \subseteq C$ with $\mathrm{vol}(C^g) \ge \frac{1}{2}\mathrm{vol}(C)$ such that for every $v \in C^g$, there is an integer scale $b \in \{1, \dots, \lceil \log_2 m \rceil\}$ for which running Nibble from $(v, \varphi, b)$ outputs a vertex set $S \subseteq V$ satisfying:
+**Theorem (Spielman and Teng, 2004/2013, Theorem 2.1).** Let $G = (V, E)$ be an undirected graph with $m = |E|$ edges. For $S \subseteq V$, let $\mathrm{vol}(S) = \sum_{v \in S} \deg_G(v)$ be its volume (so $\mathrm{vol}(V) = 2m$) and let $\Phi(S) = |E(S, V \setminus S)| / \min(\mathrm{vol}(S), \mathrm{vol}(V \setminus S))$ be its conductance. There exists a universal constant $c_1 > 0$ such that for every target conductance $\varphi \in (0, 1)$, the algorithm $\mathrm{Nibble}(G, v, \varphi, b)$ runs in time $O\!\left(2^b \log^6 m / \varphi^4\right)$ on every input and satisfies properties (N.1)–(N.3):
 
-1. (**Conductance**) $\Phi(S) \le \varphi$;
-2. (**Volume and cluster overlap**) $\mathrm{vol}(S) \le \frac{2}{3}\mathrm{vol}(V)$ and $\mathrm{vol}(S \cap C) \ge 2^{b - 1}$;
-3. (**Local running time**) $O\!\left(2^b \log^6 m / \varphi^4\right)$ operations.
+1. (**Conductance and volume bound, (N.1)**) Whenever $S = \mathrm{Nibble}(G, v, \varphi, b)$ is nonempty, $\Phi(S) \le \varphi$ and $\mathrm{vol}(S) \le \frac{5}{6}\mathrm{vol}(V)$;
+2. (**Diffusion core and cluster overlap, (N.2)**) Every vertex subset $C \subseteq V$ satisfying $\mathrm{vol}(C) \le \frac{2}{3}\mathrm{vol}(V)$ and $\Phi(C) \le c_1 \varphi^2 / \log^3 m$ (that is, $\varphi \ge \sqrt{\Phi(C) \log^3 m / c_1}$) contains a subset of good starting vertices $C^g \subseteq C$ with $\mathrm{vol}(C^g) \ge \frac{1}{2}\mathrm{vol}(C)$ such that if $v \in C^g$ and $S = \mathrm{Nibble}(G, v, \varphi, b)$ is nonempty, then $\mathrm{vol}(S \cap C) \ge 2^{b - 1}$;
+3. (**Existence of a good scale, (N.3)**) The subset $C^g$ partitions into sets $C_0^g, \dots, C_{\lceil \log_2 m \rceil}^g$ such that for every $b$ and every $v \in C_b^g$, $\mathrm{Nibble}(G, v, \varphi, b)$ returns a nonempty set $S$.
 
 ## Depends on
 
@@ -23,5 +23,5 @@ Formalize lazy random walks $p_t = W^t \chi_v$ and the Lovász–Simonovits mixi
 
 ## Sources
 
-- D. A. Spielman and S.-H. Teng, "A local clustering algorithm for massive graphs and its application to nearly linear time graph partitioning", *SIAM Journal on Computing* 42(1) (2013), 1–26, Section 3 (Theorem 3.1).
+- D. A. Spielman and S.-H. Teng, "A local clustering algorithm for massive graphs and its application to nearly linear time graph partitioning", *SIAM Journal on Computing* 42(1) (2013), 1–26, Section 2.1.5 (Theorem 2.1).
 - D. A. Spielman and S.-H. Teng, "Nearly-linear time algorithms for graph partitioning, graph sparsification, and solving linear systems", *Proceedings of the 36th Annual ACM Symposium on Theory of Computing (STOC 2004)*, 81–90.
