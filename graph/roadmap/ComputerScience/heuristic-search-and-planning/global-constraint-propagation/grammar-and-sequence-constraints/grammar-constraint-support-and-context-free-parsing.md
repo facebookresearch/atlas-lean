@@ -2,7 +2,7 @@
 
 Deciding whether a GRAMMAR constraint has any solution (detecting disentailment) and context-free membership reduce to each other by constructions linear in the string length for a fixed grammar and alphabet; membership reduces to feasibility even for simple, hence deterministic and LL(1), grammars.
 
-Use the [GRAMMAR constraint](grammar-constraint.md) and its Cartesian product languages $L(R_{D_1,\dots,D_n})$, grammars without empty productions, and $|G|=\sum_{A\to\alpha}|A\alpha|$. A grammar is in [Greibach normal form](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/greibach-normal-form/is-greibach-normal-form.md) when every production has the form $A\to a\alpha$ with $a$ a terminal and $\alpha$ a string of nonterminals; it is **simple** when moreover, for every nonterminal $A$ and terminal $a$, there is at most one production $A\to a\alpha$.
+Use the [GRAMMAR constraint](grammar-constraint.md) and its Cartesian product languages $L(R_{D_1,\dots,D_n})$, grammars without empty productions, and $|G|=\sum_{A\to\alpha}|A\alpha|$. A grammar is in [Greibach normal form](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/greibach-normal-form/is-greibach-normal-form.md) when every production has the form $A\to a\alpha$ with $a$ a terminal and $\alpha$ a string of nonterminals; it is **simple** when moreover, for every nonterminal $A$ and terminal $a$, there is at most one production $A\to a\alpha$.
 
 **Theorem.**
 
@@ -14,7 +14,7 @@ Both constructions are linear in $n$ once the grammar (and, in item 2, the alpha
 ## Depends on
 
 - [GRAMMAR and REGULAR constraints](grammar-constraint.md): the constraint, Cartesian product languages and grammar size.
-- [Greibach normal form](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/greibach-normal-form/is-greibach-normal-form.md): the input form in both reductions.
+- [Greibach normal form](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/greibach-normal-form/is-greibach-normal-form.md): the input form in both reductions.
 
 ## Proof depends on
 
