@@ -73,18 +73,79 @@ class RedteamPortTest(unittest.TestCase):
         tally = json.loads(self.run_command("tally", "--json").stdout)
         self.assertEqual((tally["wins"], tally["queued_topics"]), (1, 1))
 
+    def inventory(self, path="MathlibExt/A.lean", *args):
+        return json.loads(self.run_command("inventory", path, *args).stdout)
+
+    def complete_audit(self, path="MathlibExt/A.lean", *args):
+        row = self.inventory(path, *args)
+        row["matrix"] = {key: dict.fromkeys(CATEGORIES, "ok") for key in row["matrix"]}
+        return row
+
     def test_full_matrix_and_no_tau_ceti_publication(self):
-        cells = dict.fromkeys(CATEGORIES, "ok")
-        row = {"file": "MathlibExt/A.lean", "matrix": {"(file)": cells, "sample": {"generality": "ok"}}}
+        row = self.complete_audit()
+        cells = row["matrix"]["sample@L1"]
+        row["matrix"]["sample@L1"] = {"generality": "ok"}
         self.assertIn("category", self.run_command("audit", json.dumps(row), code=1).stderr)
-        row["matrix"]["sample"] = cells
+        row["matrix"]["sample@L1"] = cells
         row["yes"] = {"sample": {}}
         self.assertIn("does not publish", self.run_command("audit", json.dumps(row), code=1).stderr)
         del row["yes"]
+        self.run_command("claim", "acquire", row["file"])
         self.run_command("audit", json.dumps(row))
         self.assertNotIn("MathlibExt/A.lean", {item["file"] for item in self.queue()})
         self.run_command("reviews", code=2)
         self.run_command("yes", code=2)
+
+    def test_audit_needs_both_namespaced_declarations(self):
+        path = "MathlibExt/A.lean"
+        (self.repo / path).write_text("namespace A\ntheorem foo : True := trivial\nend A\n"
+                                     "namespace B\ntheorem foo : True := trivial\nend B\n")
+        self.git("commit", "-qam", "duplicate short names")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.run_command("claim", "acquire", path)
+        full = self.complete_audit(path)
+        self.assertEqual(set(full["matrix"]), {"(file)", "foo@L2", "foo@L5"})
+        for key in ("foo@L2", "foo@L5"):
+            partial = dict(full, matrix={k: v for k, v in full["matrix"].items() if k != key})
+            self.assertIn("no verdicts for " + key, self.run_command("audit", json.dumps(partial), code=1).stderr)
+        self.run_command("audit", json.dumps(full))
+
+    def test_audit_needs_current_claim_for_the_pinned_revision(self):
+        original = self.complete_audit()
+        path = original["file"]
+        self.assertIn("claim the file", self.run_command("audit", json.dumps(original), code=1).stderr)
+        self.run_command("claim", "acquire", path, "--ttl", "-120")
+        self.assertIn("unexpired claimant", self.run_command("audit", json.dumps(original), code=1).stderr)
+        self.run_command("claim", "acquire", path, owner="successor")
+        self.assertIn("unexpired claimant", self.run_command("audit", json.dumps(original), code=1).stderr)
+        self.git("commit", "--allow-empty", "-qm", "new revision with the same file")
+        self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.run_command("claim", "renew", path, owner="successor")
+        self.assertIn("pinned commit and blob", self.run_command("audit", json.dumps(original),
+                                                                  owner="successor", code=1).stderr)
+        self.assertIn("different revision", self.run_command("audit", json.dumps(self.complete_audit()),
+                                                               owner="successor", code=1).stderr)
+        self.assertEqual(json.loads(self.run_command("tally", "--json").stdout)["files_audited"], 0)
+        self.run_command("audit", json.dumps(original), "--ref", original["main"], owner="successor")
+
+    def test_live_queue_checks_later_pr_and_file_pages(self):
+        def page(nodes, total, cursor=None):
+            return {"nodes": nodes, "totalCount": total,
+                    "pageInfo": {"hasNextPage": cursor is not None, "endCursor": cursor}}
+
+        first_path = {"path": "README.md"}
+        hidden_path = {"path": "MathlibExt/A.lean"}
+        stub = {
+            "": {"pullRequests": page([{"number": 7, "files": page([first_path], 1)}], 2, "next")},
+            "next": {"pullRequests": page([{"number": 9, "files": page([first_path], 2, "more")}], 2)},
+            "9": {"pullRequest": {"files": page([first_path], 2, "files")}},
+            "9files": {"pullRequest": {"files": page([hidden_path], 2)}},
+        }
+        self.gh_fixture(pages=stub)
+        self.assertEqual(json.loads(self.run_command("next", "--under", hidden_path["path"], "--json").stdout), [])
+        stub["9files"]["pullRequest"]["files"] = page([], 2)
+        self.gh_fixture(pages=stub)
+        self.assertIn("coverage is incomplete", self.run_command("next", "--json", code=2).stderr)
 
     def test_claims_use_local_git_and_exclude_second_owner(self):
         path = "MathlibExt/A.lean"
@@ -96,17 +157,28 @@ class RedteamPortTest(unittest.TestCase):
         self.run_command("claim", "release", path)
         self.assertEqual(self.git("for-each-ref", "--format=%(refname)", "refs/atlas-redteam-claims/"), "")
 
-    def gh_fixture(self, data):
+    def gh_fixture(self, data=None, pages=None):
         bin_dir = Path(self.tmp.name) / "bin"
         bin_dir.mkdir(exist_ok=True)
         script = bin_dir / "gh"
         self.env["PATH"] = str(bin_dir) + os.pathsep + os.environ["PATH"]
         self.env["GH_FIXTURE"] = json.dumps(data)
-        script.write_text('#!/bin/sh\ncase "$1 $2" in\n'
-                          '  "pr list") exit 0;;\n'
-                          '  "pr view") printf "%s\\n" "$GH_FIXTURE";;\n'
-                          '  "api user") printf "fixture-user\\n";;\n'
-                          '  *) exit 1;;\nesac\n')
+        empty = {"totalCount": 0, "nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
+        self.env["GH_PAGES"] = json.dumps(pages or {"": {"pullRequests": empty}})
+        script.write_text(f'#!{sys.executable}\n'
+                          'import json, os, sys\n'
+                          'command = sys.argv[1:3]\n'
+                          'if command == ["api", "graphql"]:\n'
+                          '    params = dict(arg.split("=", 1) for arg in sys.argv[3:] if "=" in arg)\n'
+                          '    key = params.get("number", "") + params.get("endCursor", "")\n'
+                          '    page = json.loads(os.environ["GH_PAGES"])[key]\n'
+                          '    print(json.dumps({"data": {"repository": page}}))\n'
+                          'elif command == ["pr", "view"]:\n'
+                          '    print(os.environ["GH_FIXTURE"])\n'
+                          'elif command == ["api", "user"]:\n'
+                          '    print("fixture-user")\n'
+                          'else:\n'
+                          '    sys.exit(1)\n')
         script.chmod(0o755)
 
     def test_expired_claim_is_visible_and_can_be_recovered(self):
@@ -133,7 +205,8 @@ class RedteamPortTest(unittest.TestCase):
         subprocess.run(["git", "push", "-q", "origin", "main"], cwd=self.ledger,
                        env=self.env, check=True)
         path = "MathlibExt/A.lean"
-        partial = {"file": path, "matrix": {"sample": {"generality": "ok"}}}
+        partial = self.inventory(path)
+        partial["matrix"] = {"sample@L1": {"generality": "ok"}}
         (self.ledger / "private-scratch.txt").write_text("not a ledger entry")
         self.env["REDTEAM_LEDGER_ENDPOINT"] = str(bare)
         self.run_command("checkpoint", "save", json.dumps(partial), code=1)
@@ -150,9 +223,8 @@ class RedteamPortTest(unittest.TestCase):
         self.assertEqual(result["main"], self.git("rev-parse", "HEAD"))
         self.assertEqual(json.loads(self.run_command("tally", "--json").stdout)["files_audited"], 0)
         self.run_command("audit", json.dumps(partial), code=1)
-        cells = dict.fromkeys(CATEGORIES, "ok")
-        self.run_command("audit", json.dumps({"file": path, "matrix": {"(file)": cells, "sample": cells}}),
-                         owner="successor")
+        self.run_command("claim", "acquire", path, owner="successor")
+        self.run_command("audit", json.dumps(self.complete_audit(path)), owner="successor")
         self.assertNotIn(path, {x["file"] for x in self.queue()})
         self.git("commit", "--allow-empty", "-qm", "new revision with the same blob")
         self.assertIsNone(json.loads(self.run_command("checkpoint", "load", path, "--ref", "HEAD").stdout))
@@ -180,6 +252,12 @@ class RedteamPortTest(unittest.TestCase):
                    "severity": "MINOR", "status": "confirmed", "claim": "fixture", "pattern": "test",
                    "rubric": "generality"}
         self.run_command("finding", json.dumps(finding))
+        self.assertIn("only the finding owner", self.run_command(
+            "finding", json.dumps({"id": "RT-test", "claim": "wrong owner"}), owner="another", code=1).stderr)
+        for update in ({"owner": "another"}, {"status": "pr-open", "pr": 123},
+                       {"status": "landed", "pr": 123}, {"pr_head": "0" * 40}):
+            self.assertIn("use track-pr and sync", self.run_command(
+                "finding", json.dumps(dict(update, id="RT-test")), code=1).stderr)
         head = self.git("rev-parse", "HEAD")
         marker = '<!--redteam:v1 {"owner":"test-owner","findings":["RT-test"]}-->'
         pr = {"state": "OPEN", "baseRefName": "main", "headRefOid": "0" * 40, "body": marker,

@@ -5,19 +5,24 @@ The sweep audits and repairs ATLAS code using eight categories. The [round instr
 ## Run one round
 
 1. Use a dedicated ATLAS audit checkout whose `origin` points to the canonical repository. Keep the reviewed integration available in a separate tools checkout if the audit will switch refs. Set up Python 3, Git, `gh` read access for live queue and PR state, Lean and Lean LSP at ATLAS's dependency pins, and access to the configured model. Use a warm pinned build or the scoped `lake --no-cache build <module>` fallback when a cache download stalls; do not bypass an access denial.
-2. To inspect the queue without claims or GitHub reads, run `python3 scripts/redteam/upstream/scripts/redteam.py --repo /path/to/audit next --offline --json` from the tools checkout. This is not a live selection or an audit. In a live round, `next` skips active leases, not expired ones. Acquisition still checks the exact ref atomically. By default linked worktrees share claims through the checkout's Git common directory. Across independent clones, use the same explicit **private** `--remote` for `next`, `claim acquire`, `renew` and `release`.
+2. To inspect the queue without claims or GitHub reads, run `python3 scripts/redteam/upstream/scripts/redteam.py --repo /path/to/audit next --offline --json` from the tools checkout. This is not a live selection or an audit. In a live round, `next` checks all open PR and changed-file pages and stops on incomplete results. It skips active leases, not expired ones. Acquisition still checks the exact ref atomically. By default linked worktrees share claims through the checkout's Git common directory. Across independent clones, use the same explicit **private** `--remote` for `next`, `claim acquire`, `renew` and `release`.
 3. In the agent session, invoke `/atlas-redteam --only hunt --under MathlibExt/` and give it the exact audit checkout. `--under` selects files, not audit categories. Astra at `max` is the default. To use the model exercised in the ATLAS pilot, add `--model gpt-6.2-sol`; both passes use the selected model and no fallback is attempted. A full round follows upstream's maintenance → ship → hunt order. Invoke it again for another round; nothing schedules itself.
 
 The evidence ledger defaults to `~/.atlas-redteam`. To share it across hosts, use dedicated clones on the same branch of an authorised private Git repository. Set `REDTEAM_LEDGER` to your clone and `REDTEAM_LEDGER_ENDPOINT` to its exact effective `origin` URL (fetch and push must match). Updates only fast-forward that branch; a concurrent or failed push leaves local evidence intact and stops the round so you can reconcile it, rather than replaying a stale transition. Never make the evidence or lease repository public. `next --offline` still reads a configured Git ledger; use a local-only ledger for a network-free queue check. Back up local-only evidence before releasing the node.
 
 ## Recover or ship a finding
 
-Set `RT` to the absolute path to `upstream/scripts/redteam.py` in the tools checkout. Run these examples from the target checkout (use `--ref` to pin a different trusted commit):
+Set `RT` to the absolute path to `upstream/scripts/redteam.py` in the tools checkout. From the audit checkout, use the same revision for the claim, inventory and audit. Keep the inventory's `main`, `blob` and row keys unchanged: `foo@L12` and `foo@L39` are separate rows even when the declarations have the same short name. Review the full source, not just the line-based inventory.
 
 ```sh
-python3 "$RT" checkpoint save @partial-audit.json
-python3 "$RT" checkpoint load MathlibExt/path/Module.lean
-python3 "$RT" audit @complete-audit.json
+revision=$(git rev-parse origin/main)
+file=MathlibExt/path/Module.lean
+python3 "$RT" claim acquire "$file" --ref "$revision"
+python3 "$RT" inventory "$file" --ref "$revision" > audit.json
+# Fill only verdicts backed by the audit. Save partial work if interrupted.
+python3 "$RT" checkpoint save @audit.json --ref "$revision"
+python3 "$RT" checkpoint load "$file" --ref "$revision"
+python3 "$RT" audit @audit.json --ref "$revision"
 ```
 
 A checkpoint is the same `file` / `matrix` shape as an audit, but missing cells are allowed. Save cumulative evidence and findings before interruption. A successor first claims the file, then loads the latest checkpoint for the **same commit**. A checkpoint never counts as coverage and never clears the queue. `audit` still requires the original full matrix.

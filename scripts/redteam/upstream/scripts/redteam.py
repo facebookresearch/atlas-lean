@@ -284,6 +284,32 @@ def decls_in(text):
     return out
 
 
+def audit_inventory(repo, revision, path):
+    """Give each declaration found by the source scan a unique key within its pinned blob."""
+    if not isinstance(path, str) or not path.startswith(tuple(r + "/" for r in SOURCE_ROOTS)) \
+            or not path.endswith(".lean"):
+        die("expected an ATLAS source path", 1)
+    spec = revision + ":" + path
+    source = run(["git", "show", spec], cwd=repo, check=False)
+    if source.returncode:
+        die("%s is not on %s" % (path, revision), 1)
+    blob = git_lines(repo, ["rev-parse", "--verify", spec])[0]
+    keys = [name if name == "instance@L%d" % line else "%s@L%d" % (name, line)
+            for name, line in decls_in(source.stdout)]
+    return blob, keys
+
+
+def pinned_revision(repo, ref):
+    return git_lines(repo, ["rev-parse", "--verify", "--end-of-options", ref + "^{commit}"])[0]
+
+
+def cmd_inventory(a):
+    revision = pinned_revision(a.repo, a.ref)
+    blob, keys = audit_inventory(a.repo, revision, a.file)
+    print(json.dumps({"file": a.file, "main": revision, "blob": blob,
+                      "matrix": {key: {} for key in ["(file)", *keys]}}, ensure_ascii=False, indent=2))
+
+
 # --- next -------------------------------------------------------------------------------
 
 def git_lines(repo, args):
@@ -317,6 +343,63 @@ def active_claims(remote, files):
                 and not lease_expired(claim_record(snapshot, ref), at)}
 
 
+def open_pr_files():
+    """Enumerate open PRs and all of their files, or refuse to rank any candidates."""
+    file_fields = "totalCount pageInfo { hasNextPage endCursor } nodes { path }"
+
+    def pages(declaration, select, fields, variables, connection):
+        query = ("query($endCursor: String" + declaration + ") { repository(owner: \"facebookresearch\", "
+                 "name: \"atlas-lean\") { " + select + fields + " } } }")
+        cursor, cursors, nodes = None, set(), []
+        total = None
+        while True:
+            args = ["gh", "api", "graphql", "-f", "query=" + query, *variables]
+            if cursor is not None:
+                args += ["-f", "endCursor=" + cursor]
+            result = json.loads(run(args).stdout)
+            if result.get("errors"):
+                raise ValueError("GraphQL returned errors")
+            page = connection(result["data"]["repository"])
+            seen_count = page["totalCount"]
+            if total is not None and total != seen_count:
+                raise ValueError("the open PR or file count changed during enumeration")
+            total = seen_count
+            nodes.extend(page["nodes"])
+            info = page["pageInfo"]
+            if not info["hasNextPage"]:
+                if len(nodes) != total:
+                    raise ValueError("enumeration ended before all results were read")
+                return nodes
+            cursor = info["endCursor"]
+            if not cursor or cursor in cursors:
+                raise ValueError("pagination cursor is missing or repeated")
+            cursors.add(cursor)
+
+    try:
+        prs = pages("", "pullRequests(first: 100, states: OPEN, after: $endCursor, "
+                    "orderBy: {field: CREATED_AT, direction: ASC}) { ",
+                    "totalCount pageInfo { hasNextPage endCursor } nodes { number "
+                    "files(first: 20) { " + file_fields + " } }", [], lambda repo: repo["pullRequests"])
+        if len({p["number"] for p in prs}) != len(prs):
+            raise ValueError("duplicate PRs in enumeration")
+        busy = set()
+        for pr in prs:
+            files = pr["files"]
+            if files["pageInfo"]["hasNextPage"]:
+                nodes = pages(", $number: Int!", "pullRequest(number: $number) { files(first: 100, "
+                              "after: $endCursor) { ", file_fields + " }", ["-F", "number=%d" % pr["number"]],
+                              lambda repo: repo["pullRequest"]["files"])
+            else:
+                nodes = files["nodes"]
+            paths = {node["path"] for node in nodes}
+            if len(paths) != files["totalCount"]:
+                raise ValueError("incomplete file list for PR #%d" % pr["number"])
+            busy.update(paths)
+        return busy
+    except (KeyError, TypeError, ValueError) as e:
+        die("open PR file coverage is incomplete; stop the round: %s" % e)
+
+
 def cmd_next(a):
     repo, d = a.repo, ledger_dir()
     pull(d)
@@ -343,11 +426,7 @@ def cmd_next(a):
         audited[row["file"]] = row
     busy, claimed = set(), set()
     if not a.offline:
-        r = run(["gh", "pr", "list", "--repo", REPO_SLUG, "--state", "open", "--limit", "1000",
-                 "--json", "files", "--jq", ".[].files[].path"], check=False)
-        if r.returncode != 0:
-            die("gh pr list failed, so the open PRs' files are unknown; stop the round.\n" + r.stderr)
-        busy = set(r.stdout.split())
+        busy = open_pr_files()
         claimed = active_claims(a.remote, files)
     suspected = {}
     for f in findings(d).values():
@@ -438,7 +517,8 @@ def cmd_claim(a):
         die("held by %s until %s" % (held.get("owner"), iso(held.get("expires_at", 0))), 1)
     if a.action == "renew" and not mine:
         die("cannot renew: %s" % ("the claim is gone" if not cur else "held by %s" % held.get("owner")), 1)
-    observed = run(["git", "rev-parse", "origin/main"], cwd=a.repo, check=False).stdout.strip()
+    observed = (held["observed_branch_oid"] if cur and mine and not expired and held.get("observed_branch_oid")
+                else pinned_revision(a.repo, a.ref))
     new = lease(g, key, owner, a.ttl, observed)
     r = run(["git", "push", "-q", "--force-with-lease=%s:%s" % (ref, cur), a.remote, "%s:%s" % (new, ref)], cwd=g, check=False)
     if r.returncode != 0:
@@ -466,7 +546,12 @@ def cmd_finding(a):
     known = findings(d)
     if not row.get("id"):
         row["id"] = "RT-%s-%s" % (datetime.date.today().strftime("%Y%m%d"), secrets.token_hex(3))
-    merged = dict(known.get(row["id"], {}))
+    previous = known.get(row["id"], {})
+    if previous and previous.get("owner") != owner:
+        die("only the finding owner may update %s" % row["id"], 1)
+    if {"owner", "pr", "pr_head"} & row.keys() or row.get("status") in ("pr-open", "landed"):
+        die("finding ownership is fixed; use track-pr and sync for PR transitions", 1)
+    merged = dict(previous)
     merged.update(row)
     bad = problems(merged)
     if bad:
@@ -478,11 +563,31 @@ def cmd_finding(a):
     print(row["id"])
 
 
+def require_audit_claim(a, d, path, owner, revision):
+    ref = CLAIM_PREFIX + path
+    rows = run(["git", "ls-remote", "--", a.remote, ref]).stdout.splitlines()
+    matches = [line.split("\t", 1)[0] for line in rows if line.endswith("\t" + ref)]
+    if not matches:
+        die("claim the file before saving coverage", 1)
+    g = claims_git(d)
+    run(["git", "fetch", "-q", "--", a.remote, ref], cwd=g)
+    current = git_lines(g, ["rev-parse", "FETCH_HEAD"])[0]
+    if matches != [current]:
+        die("claim moved during validation; stop and check ownership", 1)
+    held = claim_record(g, current)
+    expires = held.get("expires_at")
+    if held.get("owner") != owner or type(expires) is not int or expires <= now():
+        die("only the current, unexpired claimant may save coverage", 1)
+    if held.get("observed_branch_oid") != revision:
+        die("the claim is pinned to a different revision", 1)
+    return current
+
+
 def cmd_checkpoint(a):
     """A partial audit receipt is not coverage and does not affect `next`."""
     d = ledger_dir()
     pull(d)
-    revision = git_lines(a.repo, ["rev-parse", "--verify", a.ref + "^{commit}"])[0]
+    revision = pinned_revision(a.repo, a.ref)
     rows = [row for row in read_jsonl(d, "checkpoints") if row["main"] == revision]
     if a.action == "load":
         rows = [row for row in rows if row["file"] == a.value]
@@ -490,10 +595,11 @@ def cmd_checkpoint(a):
         return
     row = load_arg_json(a.value)
     path, matrix = row.get("file"), row.get("matrix")
-    if not isinstance(path, str) or not path.startswith(tuple(r + "/" for r in SOURCE_ROOTS)) \
-            or not path.endswith(".lean") or not isinstance(matrix, dict):
-        die("checkpoint needs an ATLAS source file and a partial matrix", 1)
-    blob = git_lines(a.repo, ["rev-parse", "--verify", revision + ":" + path])[0]
+    if not isinstance(matrix, dict):
+        die("checkpoint needs a partial matrix", 1)
+    blob, keys = audit_inventory(a.repo, revision, path)
+    if set(matrix) - {"(file)", *keys} or row.get("main") != revision or row.get("blob") != blob:
+        die("checkpoint rows must come from the pinned inventory", 1)
     known = findings(d)
     for decl, cells in matrix.items():
         if not isinstance(cells, dict):
@@ -503,14 +609,7 @@ def cmd_checkpoint(a):
             if category not in CATEGORIES or ids is None or any(i not in known for i in ids):
                 die("invalid checkpoint verdict at " + decl + "/" + category, 1)
     owner = owner_id(a.repo)
-    latest = run(["git", "ls-remote", "--", a.remote, CLAIM_PREFIX + path]).stdout.split()
-    if not latest:
-        die("claim the file before saving partial coverage", 1)
-    g = claims_git(d)
-    run(["git", "fetch", "-q", "--no-write-fetch-head", "--", a.remote, CLAIM_PREFIX + path], cwd=g)
-    held = claim_record(g, latest[0])
-    if held.get("owner") != owner or type(held.get("expires_at")) is not int or held["expires_at"] <= now():
-        die("only the current, unexpired claimant may save partial coverage", 1)
+    require_audit_claim(a, d, path, owner, revision)
     sequence = 1 + max((row.get("sequence", 0) for row in rows if row["file"] == path), default=0)
     append(d, "checkpoints", owner, {
         "file": path, "matrix": matrix, "main": revision, "blob": blob,
@@ -525,25 +624,23 @@ def cmd_audit(a):
     pull(d)
     owner = owner_id(a.repo)
     row = load_arg_json(a.json)
-    path, matrix = row.get("file"), row.get("matrix") or {}
-    if not path or not matrix:
-        die("an audit needs 'file' and a 'matrix' of declaration -> {category: verdict}", 1)
-    r = run(["git", "show", "%s:%s" % (a.ref, path)], cwd=a.repo, check=False)
-    if r.returncode != 0:
-        die("%s is not on %s" % (path, a.ref), 1)
-    blob = run(["git", "rev-parse", "%s:%s" % (a.ref, path)], cwd=a.repo).stdout.strip()
+    path, matrix = row.get("file"), row.get("matrix")
+    if not isinstance(matrix, dict):
+        die("an audit needs a matrix of declaration -> {category: verdict}", 1)
+    revision = pinned_revision(a.repo, a.ref)
+    blob, keys = audit_inventory(a.repo, revision, path)
+    if row.get("main") != revision or row.get("blob") != blob:
+        die("audit must use the inventory for the pinned commit and blob", 1)
     known = findings(d)
-    bad = []
-    keys = set(matrix)
-    if "(file)" not in keys:
-        bad.append("no verdicts for (file): the row for the file itself — header, module docstring, "
-                   "imports, leftovers between declarations")
-    for name, line in decls_in(r.stdout):
-        if name not in keys and not any(k.endswith("." + name) for k in keys):
-            bad.append("no verdicts for %s (line %d)" % (name, line))
+    expected = {"(file)", *keys}
+    bad = ["no verdicts for " + key for key in sorted(expected - matrix.keys())]
+    bad.extend("unexpected row " + key for key in sorted(matrix.keys() - expected))
     for decl, cells in matrix.items():
+        if not isinstance(cells, dict):
+            bad.append(decl + ": expected category verdicts")
+            continue
         for c in CATEGORIES:
-            ids = cell_ids((cells or {}).get(c))
+            ids = cell_ids(cells.get(c))
             if ids is None:
                 bad.append("%s: category '%s' needs \"ok\" or \"F:<finding id>[,<id>…]\"" % (decl, c))
             for i in ids or []:
@@ -555,11 +652,12 @@ def cmd_audit(a):
     if bad:
         die("audit of %s not recorded (%d problems):\n  - %s" % (path, len(bad), "\n  - ".join(bad[:60])), 1)
     ids = sorted({i for cells in matrix.values() for v in cells.values() for i in cell_ids(v) or []})
-    row.update({"blob": blob, "main": run(["git", "rev-parse", a.ref], cwd=a.repo).stdout.strip(),
-                "audited_at": iso(), "owner": owner, "decls": len(matrix) - 1, "findings": ids})
+    current = require_audit_claim(a, d, path, owner, revision)
+    row.update({"blob": blob, "main": revision, "claim": current,
+                "audited_at": iso(), "owner": owner, "decls": len(keys), "findings": ids})
     append(d, "audits", owner, row)
     push(d, "redteam: audited %s" % path)
-    print("recorded: %s, %d declarations and the file row, %d findings" % (path, len(matrix) - 1, len(ids)))
+    print("recorded: %s, %d declarations and the file row, %d findings" % (path, len(keys), len(ids)))
 
 
 def yes_problems(row, matrix, known):
@@ -1058,6 +1156,10 @@ def main():
     c.add_argument("action", choices=["acquire", "renew", "release"])
     c.add_argument("file", help="an ATLAS source file, or branch/<pr>")
     c.add_argument("--ttl", type=int, default=1500)
+    c.add_argument("--ref", default="origin/main", help="pin a new claim to this revision")
+    inv = sub.add_parser("inventory", help="print a blank audit matrix for the pinned file")
+    inv.add_argument("file")
+    inv.add_argument("--ref", default="origin/main")
     f = sub.add_parser("finding", help="record a finding or an update to one")
     f.add_argument("json", help="the record as JSON, or @path to a JSON file")
     au = sub.add_parser("audit", help="record a finished file audit")
@@ -1081,10 +1183,11 @@ def main():
     t.add_argument("--limit", type=int, default=10)
     a = ap.parse_args()
     a.repo = os.path.abspath(os.path.expanduser(a.repo))
-    if a.remote is None and (a.cmd == "claim" or (a.cmd == "next" and not a.offline)
+    if a.remote is None and (a.cmd in ("claim", "audit") or (a.cmd == "next" and not a.offline)
                              or (a.cmd == "checkpoint" and a.action == "save")):
         a.remote = git_lines(a.repo, ["rev-parse", "--path-format=absolute", "--git-common-dir"])[0]
     dispatch = {"next": cmd_next, "claim": cmd_claim, "finding": cmd_finding, "audit": cmd_audit,
+                "inventory": cmd_inventory,
                 "sync": cmd_sync, "checkpoint": cmd_checkpoint, "track-pr": cmd_track_pr,
                 "whoami": cmd_whoami, "astra": cmd_astra, "tally": cmd_tally}
     if a.cmd == "astra":
