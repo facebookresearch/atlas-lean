@@ -11,15 +11,16 @@ LICENSE file in the root directory of this source tree.
 
 Komjáthy, Lapinskas, Lengler and Schaller study one-dependent first passage percolation on three
 spatial random graph models with power-law degrees (their Definitions 1.1–1.2). Fix `d ≥ 1`,
-`τ ∈ (2, 3)`, `α > 1`, constants `c̲ > 0` and `c̄`, and a connection function
-`h : ℝ^d × ℝ × ℝ → [0, 1]` with
+`τ ∈ (2, 3)`, `α > 1`, constants `c̲ > 0` and `c̄`, and a measurable connection function
+`h : ℝ^d × ℝ × ℝ → [0, 1]`, symmetric (`h(-z, w₂, w₁) = h(z, w₁, w₂)`), with
 `c̲ min{1, w₁ w₂ / |z|^d}^α ≤ h(z, w₁, w₂) ≤ c̄ min{1, w₁ w₂ / |z|^d}^α` for `z ≠ 0` and
 `w₁, w₂ ≥ 1`. Each vertex `v` gets an independent weight `W_v ≥ 1` with
 `P(W > w) = ℓ(w) / w^(τ-1)` for `w ≥ 1`, `ℓ` slowly varying; given the positions and weights,
 each unordered pair `{u, v}` of vertices is an edge independently with probability
 `h(u - v, W_u, W_v)`, and each edge gets the transmission cost `L_uv (W_u W_v)^μ`, `μ > 0`, with
-`L_uv` i.i.d. and `c₁ t^β ≤ P(L ≤ t) ≤ c₂ t^β` for `t ∈ [0, t₀]`. The cost distance `d_C(u, v)`
-is the least total cost of a path from `u` to `v`.
+`L_uv` i.i.d. and `c₁ t^β ≤ P(L ≤ t) ≤ c₂ t^β` for `t ∈ [0, t₀]`, where `β, c₁, t₀ > 0`. The
+cost distance `d_C(u, v)` is the infimum of the total costs of the paths from `u` to `v` (`∞` when
+there is none).
 
 * **Scale-free percolation** (SFP) has vertex set `ℤ^d` (`sfpGraph`, law `sfpMeasure`).
 * The **infinite geometric inhomogeneous random graph** (IGIRG) has as vertices a Poisson point
@@ -34,7 +35,9 @@ is the least total cost of a path from `u` to `v`.
   induced by the vertices in the cube `Q_n` of volume `n` centred at `0` (`cube`).
 
 The edges are decided by independent uniform variables `U_uv ∈ [0, 1]`: `{u, v}` is an edge when
-`U_uv < h(u - v, W_u, W_v)`, which happens with that probability given the rest. With
+`U_uv < h(u - v, W_u, W_v)` (the same condition with `u` and `v` exchanged, `h` being symmetric).
+Given the rest, this happens with probability `h(u - v, W_u, W_v)`, since a uniform variable on
+`[0, 1]` lies below `a ∈ [0, 1]` with probability `a`. With
 `μ_expl = (3 - τ) / (2β)`, `μ_log = (3 - τ) / β`, `μ_pol,α = (α - (τ - 1)) / (d (α - 2))`,
 `μ_pol = 1/d + (3 - τ) / min{β, d (α - 2)}`,
 `Δ₀ = 1 / (1 - log₂ min{α, τ - 1 + μβ})` and `η₀ = 1` for `μ > μ_pol`,
@@ -47,9 +50,9 @@ The edges are decided by independent uniform variables `U_uv ∈ [0, 1]`: `{u, v
    `P(|x|^(η₀ - ε) ≤ d_C(0, x) ≤ |x|^(η₀ + ε) | 0, x ∈ 𝒞_∞) → 1`, on SFP and on IGIRG; and
    `η₀ < 1` when `μ < μ_pol`.
 3. On the GIRG `G_n`, for two vertices `u_n, v_n` chosen independently and uniformly from the
-   vertices in `Q_n`, `P(d_C^{G_n}(u_n, v_n) ≤ b(|u_n - v_n|) | u_n, v_n ∈ 𝒞_max^(n)) → 1` as
-   `n → ∞`, with `b(r) = (log r)^(Δ₀ + ε)` under the hypotheses of 1 and `b(r) = r^(η₀ + ε)`
-   under those of 2.
+   vertices in `Q_n`, and for every `ε > 0`,
+   `P(d_C^{G_n}(u_n, v_n) ≤ b(|u_n - v_n|) | u_n, v_n ∈ 𝒞_max^(n)) → 1` as `n → ∞`, with
+   `b(r) = (log r)^(Δ₀ + ε)` under the hypotheses of 1 and `b(r) = r^(η₀ + ε)` under those of 2.
 
 Here `𝒞_∞` is the source's unique infinite component and `𝒞_max^(n)` the largest component of
 `G_n`. Cost distances are `SimpleGraph.weightedDist` of the edge costs, with value
@@ -113,7 +116,8 @@ def InCommonInfiniteComponent {V : Type*} (G : SimpleGraph V) (u v : V) : Prop :
   G.Reachable u v ∧ {w | G.Reachable u w}.Infinite
 
 /-- The vertices `u` and `v` of `G` lie in one connected component of `G`, and no vertex of `S`
-has a component with more vertices. -/
+has a component of larger size, sizes being `Set.ncard` of the vertex sets: the number of vertices
+of a finite component, and `0` for an infinite one. -/
 def InCommonLargestComponent {V : Type*} (G : SimpleGraph V) (S : Set V) (u v : V) : Prop :=
   G.Reachable u v ∧ ∀ w ∈ S, {z | G.Reachable w z}.ncard ≤ {z | G.Reachable u z}.ncard
 
@@ -125,9 +129,10 @@ transmission factors `ω.2.2`, both indexed by the unordered pairs of points of 
 abbrev SFPSpace (d : ℕ) : Type :=
   ((Fin d → ℤ) → ℝ) × (Sym2 (Fin d → ℤ) → unitInterval) × (Sym2 (Fin d → ℤ) → ℝ)
 
-/-- **Law of scale-free percolation with transmission costs.** The weights are i.i.d. with law
-`νW`, the uniform variables are i.i.d. uniform on `[0, 1]`, the transmission factors are i.i.d.
-with law `νL`, and the three families are independent. -/
+/-- **Law of scale-free percolation with transmission costs.** For probability measures `νW` and
+`νL` (otherwise `Measure.infinitePi` gives `0`): the weights are i.i.d. with law `νW`, the uniform
+variables are i.i.d. uniform on `[0, 1]`, the transmission factors are i.i.d. with law `νL`, and
+the three families are independent. -/
 noncomputable def sfpMeasure (d : ℕ) (νW νL : Measure ℝ) : Measure (SFPSpace d) :=
   (Measure.infinitePi fun _ => νW).prod
     ((Measure.infinitePi fun _ => (volume : Measure unitInterval)).prod
@@ -135,14 +140,15 @@ noncomputable def sfpMeasure (d : ℕ) (νW νL : Measure ℝ) : Measure (SFPSpa
 
 /-- **Scale-free percolation** on `ℤ^d` with connection function `h`, at the sample point `ω`:
 every lattice point is a vertex, at its own position, with weight `ω.1`; a pair `{u, v}` is an
-edge when `ω.2.1 {u, v} < h (u - v) (W u) (W v)` (`spatialGraph`). -/
+edge when `ω.2.1 {u, v} < h (u - v) (W u) (W v)` or the same with `u` and `v` exchanged
+(`spatialGraph`; the two conditions agree for symmetric `h`). -/
 noncomputable def sfpGraph {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ → ℝ → unitInterval)
     (ω : SFPSpace d) : SimpleGraph (Fin d → ℤ) :=
   spatialGraph h (fun _ => True) latticePoint ω.1 ω.2.1
 
-/-- **Cost distance in scale-free percolation.** The least total cost
-`∑ L_e (W_u W_v)^μ` of a walk from `u` to `v` in `sfpGraph h ω`, with weights `ω.1` and
-transmission factors `ω.2.2`; it is `∞` when no walk joins them. -/
+/-- **Cost distance in scale-free percolation.** The infimum of the total costs
+`∑ L_e (W_u W_v)^μ` (each as in `edgeCost`) of the walks from `u` to `v` in `sfpGraph h ω`, with
+weights `ω.1` and transmission factors `ω.2.2`; it is `∞` when no walk joins them. -/
 noncomputable def sfpCostDist {d : ℕ} (h : EuclideanSpace ℝ (Fin d) → ℝ → ℝ → unitInterval)
     (μ : ℝ) (ω : SFPSpace d) (u v : Fin d → ℤ) : ℝ≥0∞ :=
   (sfpGraph h ω).weightedDist (edgeCost μ ω.1 ω.2.2) u v
@@ -171,12 +177,13 @@ abbrev GIRGSpace (d : ℕ) (P : Type) : Type :=
   ((Fin d → ℤ) → ℕ) × (((Fin d → ℤ) × ℕ) → (Fin d → unitInterval)) × (GIRGVertex d P → ℝ) ×
     (Sym2 (GIRGVertex d P) → unitInterval) × (Sym2 (GIRGVertex d P) → ℝ)
 
-/-- **Law of a geometric inhomogeneous random graph with transmission costs.** The counts of the
-unit cubes are i.i.d. Poisson with mean `1`; the offsets are i.i.d. uniform on `[0, 1]^d`, so that,
-given the counts, the points of each cube are i.i.d. uniform in it (the mixed binomial
-construction of a Poisson point process of intensity one on each cube); the weights are i.i.d.
-with law `νW`, the uniform variables i.i.d. uniform on `[0, 1]`, the transmission factors i.i.d.
-with law `νL`, and the five families are independent. -/
+/-- **Law of a geometric inhomogeneous random graph with transmission costs.** For probability
+measures `νW` and `νL` (otherwise `Measure.infinitePi` gives `0`): the counts of the unit cubes are
+i.i.d. Poisson with mean `1`; the offsets are i.i.d. uniform on `[0, 1]^d`, so that, given the
+counts, the points of each cube are i.i.d. uniform in it (the mixed binomial construction of a
+Poisson point process of intensity one on each cube); the weights are i.i.d. with law `νW`, the
+uniform variables i.i.d. uniform on `[0, 1]`, the transmission factors i.i.d. with law `νL`, and
+the five families are independent. -/
 noncomputable def girgMeasure (d : ℕ) (P : Type) (νW νL : Measure ℝ) : Measure (GIRGSpace d P) :=
   (Measure.infinitePi fun _ => poissonMeasure 1).prod
     ((Measure.infinitePi fun _ => (volume : Measure (Fin d → unitInterval))).prod
@@ -211,9 +218,10 @@ noncomputable def girgGraph {d : ℕ} {P : Type}
     (B : Set (EuclideanSpace ℝ (Fin d))) (ω : GIRGSpace d P) : SimpleGraph (GIRGVertex d P) :=
   spatialGraph h (· ∈ girgVertices q B ω) (girgPos q ω) ω.2.2.1 ω.2.2.2.1
 
-/-- **Cost distance in a geometric inhomogeneous random graph restricted to `B`.** The least total
-cost `∑ L_e (W_u W_v)^μ` of a walk from `u` to `v` in `girgGraph h q B ω`, with weights `ω.2.2.1`
-and transmission factors `ω.2.2.2.2`; it is `∞` when no walk joins them. -/
+/-- **Cost distance in a geometric inhomogeneous random graph restricted to `B`.** The infimum of
+the total costs `∑ L_e (W_u W_v)^μ` (each as in `edgeCost`) of the walks from `u` to `v` in
+`girgGraph h q B ω`, with weights `ω.2.2.1` and transmission factors `ω.2.2.2.2`; it is `∞` when
+no walk joins them. -/
 noncomputable def girgCostDist {d : ℕ} {P : Type}
     (h : EuclideanSpace ℝ (Fin d) → ℝ → ℝ → unitInterval) (μ : ℝ)
     (q : P → EuclideanSpace ℝ (Fin d)) (B : Set (EuclideanSpace ℝ (Fin d))) (ω : GIRGSpace d P)
@@ -287,14 +295,22 @@ noncomputable def eta0 (d : ℕ) (τ α β μ : ℝ) : ℝ :=
 
 /-- **Growth regimes of degree-penalized first passage percolation** (Komjáthy, Lapinskas,
 Lengler and Schaller, Theorems 1.4, 1.6 and 1.9 and Corollary 1.7). Let `d ≥ 1`, `τ ∈ (2, 3)`,
-`α > 1` and `c̲ > 0`. Let `h : ℝ^d × ℝ × ℝ → [0, 1]` be measurable and symmetric
+`α > 1`, `c̲ > 0` and `c̄` real. Let `h : ℝ^d × ℝ × ℝ → [0, 1]` be measurable and symmetric
 (`h (-z) w₂ w₁ = h z w₁ w₂`, so that the pair `{u, v}` is an edge with probability
 `h (u - v) (W_u) (W_v)`), with
 `c̲ min{1, w₁ w₂ / |z|^d}^α ≤ h z w₁ w₂ ≤ c̄ min{1, w₁ w₂ / |z|^d}^α` for `z ≠ 0` and
 `w₁, w₂ ≥ 1`. Let the weight law `νW` be a probability measure on `[1, ∞)` with
-`νW (w, ∞) = ℓ(w) / w^(τ-1)` for `w ≥ 1`, `ℓ` slowly varying, and the transmission law `νL` a
-probability measure with `c₁ t^β ≤ νL (-∞, t] ≤ c₂ t^β` for `t ∈ [0, t₀]`, where `β, c₁, t₀ > 0`
-(so the transmission factors are positive almost surely). Let `μ > 0`. Then:
+`νW (w, ∞) = ℓ(w) / w^(τ-1)` for `w ≥ 1`, `ℓ` slowly varying. Let `β, c₁, t₀ > 0` and `c₂`
+real, and let the transmission law `νL` be a probability measure with
+`c₁ t^β ≤ νL (-∞, t] ≤ c₂ t^β` for `t ∈ [0, t₀]` (so the transmission factors are positive almost
+surely). Let `μ > 0`. Write `μ_expl`, `μ_log`, `μ_pol`, `Δ₀` and `η₀` for `muExpl τ β`,
+`muLog τ β`, `muPol d τ α β`, `delta0 τ α β μ` and `eta0 d τ α β μ`. Write `d_C(0, x)` for the
+cost distance between the vertices at `0` and `x` of scale-free percolation (`sfpCostDist`), or
+of the infinite GIRG with two vertices planted at `0` and `x` (`girgCostDist`), and
+`0, x ∈ 𝒞_∞` for the event that they lie in a common infinite component. On the finite GIRG
+`G_n`, induced on the cube `Q_n` of volume `n`, write `u_n, v_n` for two independent uniform
+vertices, `d_C^{G_n}` for the cost distance in `G_n` and `u_n, v_n ∈ 𝒞_max^(n)` for the event
+that they lie in a common largest component of `G_n` (`girgCondProb`). Then:
 
 1. If `α < 2` or `μ_expl < μ < μ_log`, then for every `ε > 0`, as `|x| → ∞`, the probability that
    `d_C(0, x) ≤ (log |x|)^(Δ₀ + ε)` given `0, x ∈ 𝒞_∞` tends to `1` on scale-free percolation
@@ -308,8 +324,9 @@ probability measure with `c₁ t^β ≤ νL (-∞, t] ≤ c₂ t^β` for `t ∈ 
    `u_n, v_n ∈ 𝒞_max^(n)` tends to `1`; and `η₀ < 1` when `μ < μ_pol` (strictly sublinear
    growth), while `η₀ = 1` for `μ > μ_pol` by definition.
 
-The constants `c̄` and `c₂` need no sign condition (the bounds force `c̄ ≥ c̲` and `c₂ ≥ c₁`), and
-for `α < 2` no lower bound on `μ` beyond `μ > 0` is assumed, as in the source's Theorem 1.4.
+The constants `c̄` and `c₂` need no sign condition (the bounds force `c̄ ≥ c̲` and `c₂ ≥ c₁`). For
+`α < 2` no lower bound on `μ` beyond `μ > 0` is assumed: the source's Theorem 1.4 assumes
+`τ ∈ (2, 3)`, `α > 1` and `μ > 0`, and `α ∈ (1, 2)` or `μ ∈ (μ_expl, μ_log)`.
 
 Source: J. Komjáthy, J. Lapinskas, J. Lengler and U. Schaller, Forum Math. Sigma 14 (2026), e22,
 <https://doi.org/10.1017/fms.2025.10161> (arXiv:2309.11840), Theorems 1.4, 1.6 and 1.9 and
