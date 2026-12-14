@@ -16,7 +16,7 @@ The source's setting, $1 \le p$ and value distributions with bounded moments, an
 
 ## Remarks
 
-The source's claims beyond the statement above. Bellemare, Dabney and Munos state "Lemma 2. d̄p is a metric over value distributions." (Section 3.2, p. 3), and its proof begins "The only nontrivial property is the triangle inequality." (Appendix B). Rowland and coauthors write: "The supremum-$p$-Wasserstein metric $\bar{d}_p$ is defined on $\mathscr{P}_p(\mathbb{R})^{\mathcal{X}\times\mathcal{A}}$ by $\bar{d}_p(\eta, \mu) = \sup_{(x,a) \in \mathcal{X} \times \mathcal{A}} d_p(\eta^{(x,a)}, \mu^{(x,a)})$, for all $\eta, \mu \in \mathscr{P}_p(\mathbb{R})^{\mathcal{X}\times\mathcal{A}}$." (Section 2.3, Definition 2, p. 3). For a single pair of laws, Bellemare, Dabney and Munos add: "The infimum is attained by the inverse c.d.f. transform of a random variable $U$ uniformly distributed on $[0, 1]$: $d_p(F, G) = \|F^{-1}(U) - G^{-1}(U)\|_p$." (Section 3.2, p. 3).
+The source's claims beyond the statement above. Bellemare, Dabney and Munos state "Lemma 2. d̄p is a metric over value distributions." (Section 3.2, p. 3), and its proof begins "The only nontrivial property is the triangle inequality." (Appendix B). For a single pair of laws, Bellemare, Dabney and Munos add: "The infimum is attained by the inverse c.d.f. transform of a random variable $U$ uniformly distributed on $[0, 1]$: $d_p(F, G) = \|F^{-1}(U) - G^{-1}(U)\|_p$." (Section 3.2, p. 3).
 
 ## Sources
 
