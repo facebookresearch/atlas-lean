@@ -6,9 +6,9 @@ Let $\mathbb{D} = \{z \in \mathbb{C} : |z| < 1\}$ be the open unit disc, and let
 
 Define $g(z) = f(z)/z$ for $z \ne 0$. Since $f(0) = 0$, $g(z) \to f'(0)$ as $z \to 0$, so $g$ is bounded near $0$, and by Riemann's theorem on removable singularities it extends to a holomorphic function on $\mathbb{D}$. For $0 < r < 1$ and $|z| = r$ we have $|g(z)| \le 1/r$, so the maximum modulus principle gives $|g(z)| \le 1/r$ for all $|z| \le r$. Fixing $z$ and letting $r \to 1$ yields $|g(z)| \le 1$, that is, $|f(z)| \le |z|$.
 
-## Expansion
+## Depends on
 
-A good expansion of this node links each result it uses: Holomorphic function.
+- [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
 
 ## Proof depends on
 
