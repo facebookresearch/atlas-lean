@@ -47,7 +47,7 @@ theorem kernelSubobject_limit_isGLB (F : J ⥤ C) [HasLimit F]
     apply le_kernelSubobject f B
     apply limit.hom_ext
     intro j
-    have hj : B ≤ kernelSubobject (f ≫ limit.π F j) := hB _ ⟨j, rfl⟩
+    have hj : B ≤ kernelSubobject (f ≫ limit.π F j) := hB ⟨j, rfl⟩
     have hz : B.arrow ≫ (f ≫ limit.π F j) = 0 := by
       rw [← Subobject.ofLE_arrow hj, Category.assoc,
         kernelSubobject_arrow_comp, comp_zero]
@@ -136,7 +136,7 @@ theorem le_productTotalPrefixHomologyKernel_iff (n : ℤ)
   have h := productTotalPrefixHomologyKernel_isGLB M hneg n
   constructor
   · intro hB p
-    exact le_trans hB (h.1 _ ⟨p, rfl⟩)
+    exact le_trans hB (h.1 ⟨p, rfl⟩)
   · intro hB
     apply h.2
     rintro D ⟨p, rfl⟩
