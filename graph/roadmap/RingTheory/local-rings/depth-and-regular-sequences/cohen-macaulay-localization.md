@@ -10,8 +10,7 @@ nonzero).
 
 Establish the maximal-prime-chain reduction and induction, and the extension
 of chains in the support of a localized module, used in the proof of Stacks
-Lemma 10.103.11. Resolve the proof dependencies of the linked depth estimate
-and depth-at-most-dimension result. Stacks Lemma 10.104.5 uses the module
+Lemma 10.103.11. Stacks Lemma 10.104.5 uses the module
 localization result as its special case.
 
 ## Depends on
