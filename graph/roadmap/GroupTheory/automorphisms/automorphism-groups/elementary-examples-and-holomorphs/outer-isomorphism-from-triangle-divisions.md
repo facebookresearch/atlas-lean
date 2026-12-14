@@ -32,7 +32,7 @@ Attach:
 
 - a page defining the six mystic pentagons of Howard–Millson–Snowden–Vakil, §1.1, and the bijection between them and the admissible triangle divisions, from which §1.2 reads off the image $(a\,d)(b\,c)(e\,f)$ of $(12)$;
 - a proof of the actions of $(12)$ and $(123)$ on $\mathcal C$, which §1.2 reports as verified visually;
-- an element of the alternating group $A_X$ that acts nontrivially on $\mathcal C$, to exclude the kernel $A_X$; that $(12)$ acts nontrivially excludes only the kernel $S_X$.
+- an element of the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$ that acts nontrivially on $\mathcal C$, to exclude the kernel $A_X$; that $(12)$ acts nontrivially excludes only the kernel $S_X$.
 
 ## Sources
 
