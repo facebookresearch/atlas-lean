@@ -106,7 +106,8 @@ theorem truncationProjection_isoStrictPositive_hom :
       strictPositiveProjection P h₁ h₂ := by
   simp only [truncationProjection, strictPositiveProjection,
     truncationQuotientIsoStrictPositiveCokernel, cokernel.mapIso, cokernel.map,
-    cokernel.π_desc, Iso.refl_hom, Category.id_comp]
+    Iso.refl_hom, Category.id_comp]
+  exact cokernel.π_desc _ _ _
 
 /-- For an abelian monoidal category C with additive tensor product and a nonnegative chain
 pairing whose two degree-one boundaries vanish, the strict-positive projection followed by

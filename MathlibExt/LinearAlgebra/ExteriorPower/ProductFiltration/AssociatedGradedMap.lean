@@ -269,27 +269,31 @@ theorem gradeMap_comp
   have hs : (f.comp g).stageMap m q x = g.stageMap m q (f.stageMap m q x) :=
     (LinearMap.congr_fun (f.stageMap_comp g m q) x).trans
       (LinearMap.comp_apply (g.stageMap m q) (f.stageMap m q) x)
-  calc
-    (f.comp g).gradeMap m q (Submodule.Quotient.mk (p := nextStage R M N m q) x) =
-        (Submodule.Quotient.mk (p := nextStage R M'' N'' m q)
-          ((f.comp g).stageMap m q x) : associatedGraded R M'' N'' m q) :=
-      (f.comp g).gradeMap_mk m q x
-    _ = (Submodule.Quotient.mk (p := nextStage R M'' N'' m q)
-          (g.stageMap m q (f.stageMap m q x)) : associatedGraded R M'' N'' m q) :=
-      congrArg (fun y : filtration R M'' N'' m q =>
-        (Submodule.Quotient.mk (p := nextStage R M'' N'' m q) y :
-          associatedGraded R M'' N'' m q)) hs
-    _ = g.gradeMap m q
-          (Submodule.Quotient.mk (p := nextStage R M' N' m q) (f.stageMap m q x)) :=
-      (g.gradeMap_mk m q (f.stageMap m q x)).symm
-    _ = g.gradeMap m q
-          (f.gradeMap m q (Submodule.Quotient.mk (p := nextStage R M N m q) x)) :=
-      congrArg (fun y : associatedGraded R M' N' m q => g.gradeMap m q y)
-        (f.gradeMap_mk m q x).symm
-    _ = ((g.gradeMap m q).comp (f.gradeMap m q))
-          (Submodule.Quotient.mk (p := nextStage R M N m q) x) :=
-      (LinearMap.comp_apply (g.gradeMap m q) (f.gradeMap m q)
-        (Submodule.Quotient.mk (p := nextStage R M N m q) x)).symm
+  change (f.comp g).gradeMap m q (Submodule.Quotient.mk (p := nextStage R M N m q) x) =
+    g.gradeMap m q (f.gradeMap m q (Submodule.Quotient.mk (p := nextStage R M N m q) x))
+  have h₀ : (f.comp g).gradeMap m q (Submodule.Quotient.mk (p := nextStage R M N m q) x) =
+      (Submodule.Quotient.mk (p := nextStage R M'' N'' m q)
+        ((f.comp g).stageMap m q x) : associatedGraded R M'' N'' m q) :=
+    (f.comp g).gradeMap_mk m q x
+  have h₁ : (Submodule.Quotient.mk (p := nextStage R M'' N'' m q)
+        ((f.comp g).stageMap m q x) : associatedGraded R M'' N'' m q) =
+      (Submodule.Quotient.mk (p := nextStage R M'' N'' m q)
+        (g.stageMap m q (f.stageMap m q x)) : associatedGraded R M'' N'' m q) :=
+    congrArg (fun y : filtration R M'' N'' m q =>
+      (Submodule.Quotient.mk (p := nextStage R M'' N'' m q) y :
+        associatedGraded R M'' N'' m q)) hs
+  have h₂ : (Submodule.Quotient.mk (p := nextStage R M'' N'' m q)
+        (g.stageMap m q (f.stageMap m q x)) : associatedGraded R M'' N'' m q) =
+      g.gradeMap m q
+        (Submodule.Quotient.mk (p := nextStage R M' N' m q) (f.stageMap m q x)) :=
+    (g.gradeMap_mk m q (f.stageMap m q x)).symm
+  have h₃ : g.gradeMap m q
+        (Submodule.Quotient.mk (p := nextStage R M' N' m q) (f.stageMap m q x)) =
+      g.gradeMap m q
+        (f.gradeMap m q (Submodule.Quotient.mk (p := nextStage R M N m q) x)) :=
+    congrArg (fun y : associatedGraded R M' N' m q => g.gradeMap m q y)
+      (f.gradeMap_mk m q x).symm
+  exact h₀.trans (h₁.trans (h₂.trans h₃))
 
 end exteriorPower.ProductFiltration.FirstSummandMap
 

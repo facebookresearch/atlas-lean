@@ -130,9 +130,14 @@ private def signedDifferential : E ⟶ E :=
     (splitResolution.cochainShiftTermIso 1 0).hom
 
 private lemma signedDifferential_eq : signedDifferential = -(𝟙 E) := by
-  simpa [signedDifferential, signedComplex, splitResolution_d, Units.smul_def,
-    neg_one_smul] using
-    cochainShiftTermIso_d splitResolution (1 : ℤ) 0
+  calc
+    signedDifferential = (-1 : ℤˣ) • (𝟙 E) := by
+      simpa only [signedDifferential, signedComplex, splitResolution_d,
+        Int.negOnePow_neg, Int.negOnePow_one] using
+        cochainShiftTermIso_d splitResolution (1 : ℤ) 0
+    _ = -(𝟙 E) := by
+      change (-1 : ℤ) • (𝟙 E) = -(𝟙 E)
+      exact neg_one_smul ℤ (𝟙 E)
 
 -- The odd shift has a genuinely nonzero negative differential.
 example : ModuleCat.Hom.hom signedDifferential (1 : ℤ) = -1 ∧ signedDifferential ≠ 0 := by
@@ -151,8 +156,9 @@ private def shiftedAugmentation : E ⟶ E :=
 private lemma shiftedAugmentation_eq : shiftedAugmentation = 𝟙 E := by
   dsimp only [shiftedAugmentation]
   erw [cochainShiftAugmentation_f]
-  simp [identityResolution, Tests.identityResolution, augmentation₀,
-    HomologicalComplex.XIsoOfEq, eqToIso]
+  simpa [identityResolution, Tests.identityResolution, augmentation₀,
+    HomologicalComplex.XIsoOfEq, eqToIso, Category.assoc] using
+    (identityResolution.cochainShiftTermIso 1 0).inv_hom_id
 
 example : ModuleCat.Hom.hom shiftedAugmentation (1 : ℤ) = 1 := by
   rw [shiftedAugmentation_eq]
@@ -199,7 +205,12 @@ example : ModuleCat.Hom.hom
   rw [← HomologicalComplex.πStupidTrunc_eq_unit,
     HomologicalComplex.πStupidTrunc_f_eq (K := singleZero)
       (e := ComplexShape.embeddingDownNat) (p := 0) (q := 0) (by simp)]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id]
+  let e := singleZero.stupidTruncXIso ComplexShape.embeddingDownNat
+    (show ComplexShape.embeddingDownNat.f 0 = 0 by simp)
+  have h : singleZeroX.inv ≫ e.inv ≫ e.hom ≫ singleZeroX.hom = 𝟙 E := by
+    simp only [Category.assoc, Iso.inv_hom_id_assoc, Iso.inv_hom_id]
+  change ModuleCat.Hom.hom (singleZeroX.inv ≫ e.inv ≫ e.hom ≫ singleZeroX.hom) (7 : ℤ) = 7
+  rw [h]
   rfl
 
 private abbrev family : Fin 2 → C := fun _ => singleZero
@@ -285,8 +296,11 @@ private def boundaryMap : singleZero ⟶ singleOne⟦(1 : ℤ)⟧ :=
     (Cocycle.mappedShiftedHom (𝟭 C) identityCocycle)
 
 private lemma boundaryMap_eq : boundaryMap = negativeBoundary := by
-  dsimp only [boundaryMap]
-  erw [Cocycle.mappedShiftedHom_boundary]
+  have h := Cocycle.mappedShiftedHom_boundary (𝟭 C) boundaryTriangle
+    (K := singleZero) (0 : ℤ) identityCocycle
+  change boundaryMap = Cocycle.mappedShiftedHom (𝟭 C)
+    ((identityCocycle.postcomp negativeBoundary).rightUnshift 1 rfl) at h
+  rw [h]
   dsimp only [Cocycle.mappedShiftedHom, ShiftedHom.map]
   rw [Cocycle.equivHomShift_symm_postcomp_rightUnshift]
   simp [identityCocycle, boundaryTriangle]
