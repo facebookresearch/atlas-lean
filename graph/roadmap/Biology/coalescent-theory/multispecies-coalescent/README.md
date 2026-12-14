@@ -191,7 +191,6 @@
 - [Full Data Prob](full-data-prob.md)
 - [Estimate Prob](estimate-prob.md)
 - [Is Consistent](is-consistent.md)
-- [Topology-dependent taxon deletion destroys identifiability](exists-deletion-not-is-consistent.md)
 
 ## Independent taxon deletion commutes with the multispecies coalescent
 
