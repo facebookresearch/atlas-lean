@@ -8,15 +8,18 @@ For a homogeneous hyperbolic polynomial $A$ and a selected cone $C$, use the loc
 
 ## Proof depends on
 
+- [Strong local hyperbolicity along a segment into the initial-form cone](strong-test-along-a-segment.md)
 - [Tube criterion for directional hyperbolicity](tube-criterion-for-hyperbolicity.md)
 - [Strong and weak local hyperbolicity](strong-and-weak-local-hyperbolicity.md)
 - [Rouché's theorem on a disc](../../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
 
 ## Expansion
 
-- Strong-test extension along the normalized segment from the original cone into a localized cone (proof sketch of Lemma 11.27(i), citing BP11, Theorem 2.14 and Corollary 2.15).
-- Uniform persistence under nearby imaginary centres along that compact path, and the strong-test implication for polynomial initial forms at those centres (Lemma 11.27(i) proof sketch and the affine-disc input to Proposition 11.25).
+- A good expansion has, from a source that settles it, a proof that $A$ passes the strong test of local hyperbolicity at each of its real zeros in every direction of $C$.
+- A good expansion has, from a source that settles it, a proof that the strong test at $a$ along the segment from a direction of $C$ to $u$ places $u$ in $K_{A,C}(a_n)$ for all sufficiently large $n$.
+- A good expansion has, from a source that settles it, a proof that a polynomial passing the strong test at a zero in a direction $w$ has an initial form hyperbolic in direction $w$.
 
 ## Sources
 
 - Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition (Cambridge University Press, 2024), Chapter 11 introduction, sequential convention, printed p. 357; §11.2.4, Lemma 11.27(i) and proof sketch, printed pp. 370–372. [Author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf)
+- Yuliy Baryshnikov and Robin Pemantle, “Asymptotics of multivariate sequences, part III: quadratic points”, *Advances in Mathematics* 228 (2011), 3127–3206, [§2.4, Corollary 2.15(ii) and its proof](https://doi.org/10.1016/j.aim.2011.08.004) (read in arXiv:0810.4898v3, pp. 15–16; numbering of v3).
