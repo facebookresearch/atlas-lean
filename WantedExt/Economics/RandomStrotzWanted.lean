@@ -42,13 +42,16 @@ taken over the directions `𝒱 = {v ∈ 𝒲 | v · u = 0}` and the intensities
 
 Without the normalization the statement is false: a point mass at a nontrivial `w` and one at
 `2 w` give the same preference, which is as temptation averse as itself, but no decompositions
-with `v + A u` of the two masses have the same directions.
+with `v + A u` of the two masses have the same directions. With two prizes `𝒲 = {u, -u}` and `𝒱`
+is empty, so no decomposition exists and the statement fails (a preference is as temptation averse
+as itself); the source's Lemma 2 needs at least three prizes, an assumption added here.
 
 Source: [E. Dekel and B. L. Lipman, *Costly Self-Control and Random Self-Indulgence* (Theorem 4;
 the normalization in Appendix B, pp. 1289–1290, and Appendix C, pp. 1295–1296)][dekel2012costly]. -/
 public theorem_wanted moreTemptationAverse_iff_conditionallyDominates
     (R₁ R₂ : Menu Z → Menu Z → Prop) (u : Z → ℝ)
-    (μ₁ μ₂ : MeasureTheory.ProbabilityMeasure (Z → ℝ)) (hu : u ∈ normalizedEU Z)
+    (hZ : 3 ≤ Fintype.card Z) (μ₁ μ₂ : MeasureTheory.ProbabilityMeasure (Z → ℝ))
+    (hu : u ∈ normalizedEU Z)
     (hμ₁ : (μ₁ : MeasureTheory.Measure (Z → ℝ)) (normalizedEU Z)ᶜ = 0)
     (hμ₂ : (μ₂ : MeasureTheory.Measure (Z → ℝ)) (normalizedEU Z)ᶜ = 0)
     (hn₁ : IsNontrivialPref R₁) (hn₂ : IsNontrivialPref R₂)

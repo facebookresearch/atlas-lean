@@ -26,9 +26,7 @@ temptation in the normalization of the source's proof, conditional dominance, an
 
 An expected-utility function is used as its vector `w ∈ ℝ^Z` of utilities of the pure prizes, as
 the source identifies them with `ℝ^K`, and evaluated on a lottery by main's `expectedUtility`.
-`Menu` is a helper with no source of its own; it has the meaning of
-`TemptationDrivenPreferences.Menu` of the open pull request #52861, which can replace it once that
-pull request has merged.
+`Menu` is a helper with no source of its own.
 
 ## Main definitions
 
@@ -59,7 +57,7 @@ universe u v
 
 variable {Z : Type u} [Fintype Z]
 
-/-- Menu of lotteries: a compact nonempty set of lotteries over `Z`, compact in the topology of the
+/- Menu of lotteries: a compact nonempty set of lotteries over `Z`, compact in the topology of the
 standard simplex. -/
 @[ext, nolint docBlame]
 structure Menu (Z : Type u) [Fintype Z] where
@@ -69,7 +67,7 @@ structure Menu (Z : Type u) [Fintype Z] where
 
 attribute [nolint docBlame] Menu.carrier
 
-/-- The menu `{α}` of one lottery. -/
+/- The menu `{α}` of one lottery. -/
 @[nolint docBlame]
 def Menu.singleton (α : Convexity.StdSimplex ℝ Z) : Menu Z :=
   ⟨{α}, isCompact_singleton, Set.singleton_nonempty α⟩
