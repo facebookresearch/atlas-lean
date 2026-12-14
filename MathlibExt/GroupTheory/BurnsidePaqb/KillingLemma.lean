@@ -252,6 +252,17 @@ theorem abs_add_two_ne_unit_lt_two {a b : ℂ} (ha : ‖a‖ = 1) (hb : ‖b‖ 
   have hlt := abs_lt_of_sq_lt_sq hsq (by norm_num)
   rwa [abs_of_nonneg hnn] at hlt
 
+/-- **Triangle inequality for unit complex numbers, multiset form.** Let $s$ be a finite multiset
+of complex numbers, each of absolute value $1$. Then the absolute value of the sum of $s$ is at
+most the number of elements of $s$, counted with multiplicity. -/
+private theorem norm_multiset_sum_le_card_of_norm_eq_one (s : Multiset ℂ)
+    (h : ∀ μ ∈ s, ‖μ‖ = 1) : ‖s.sum‖ ≤ s.card := by
+  refine (norm_multiset_sum_le s).trans ?_
+  simpa using Multiset.sum_le_card_nsmul (s.map fun μ => ‖μ‖) 1 (fun r hr => by
+    rw [Multiset.mem_map] at hr
+    obtain ⟨μ, hμ, rfl⟩ := hr
+    exact (h μ hμ).le)
+
 /-- **Strict triangle inequality for unit complex numbers, multiset form.** Let $s$ be a finite
 multiset of complex numbers, each of absolute value $1$, containing two distinct elements. Then
 the absolute value of the sum of $s$ is strictly less than the number of elements of $s$,
@@ -275,12 +286,7 @@ theorem abs_multiset_sum_lt (s : Multiset ℂ) (hunit : ∀ μ ∈ s, ‖μ‖ =
   rw [Multiset.sum_cons, Multiset.sum_cons, Multiset.card_cons,
     Multiset.card_cons]
   have h1 : ‖a + b‖ < 2 := abs_add_two_ne_unit_lt_two ha1 hb1' hab
-  have h2 : ‖t.sum‖ ≤ (t.card : ℝ) := by
-    apply (norm_multiset_sum_le t).trans
-    simpa using Multiset.sum_le_card_nsmul (t.map fun μ => ‖μ‖) 1 (fun r hr => by
-      rw [Multiset.mem_map] at hr
-      obtain ⟨μ, hμ, rfl⟩ := hr
-      exact (ht μ hμ).le)
+  have h2 : ‖t.sum‖ ≤ (t.card : ℝ) := norm_multiset_sum_le_card_of_norm_eq_one t ht
   have h3 : ‖a + (b + t.sum)‖ ≤ ‖a + b‖ + ‖t.sum‖ := by
     calc ‖a + (b + t.sum)‖ = ‖(a + b) + t.sum‖ := by rw [add_assoc]
       _ ≤ ‖a + b‖ + ‖t.sum‖ := norm_add_le _ _
@@ -476,15 +482,8 @@ theorem char_eq_zero_of_coprime_of_norm_lt {V : Type*} [AddCommGroup V]
     have hle2 : ‖(((ρ g).charpoly.roots.attach.map
             (fun x => σ (conjRootElem m hm ρ g hmg x))).sum)‖
         ≤ (Module.finrank ℂ V : ℝ) := by
-      have h := (norm_multiset_sum_le _).trans
-        (Multiset.sum_le_card_nsmul
-          (((ρ g).charpoly.roots.attach.map
-            (fun x => σ (conjRootElem m hm ρ g hmg x))).map fun w => ‖w‖) 1
-          (fun r hr => by
-            rw [Multiset.mem_map] at hr
-            obtain ⟨w, hw, rfl⟩ := hr
-            exact (hunit w hw).le))
-      simpa only [Multiset.card_map, hcard, nsmul_eq_mul, mul_one] using h
+      rw [← hcard]
+      exact norm_multiset_sum_le_card_of_norm_eq_one _ hunit
     rw [hσα, norm_div, Complex.norm_natCast]
     exact div_le_one_of_le₀ hle2 (Nat.cast_nonneg _)
   have hσ0 : ‖K.val α‖ < 1 := by
@@ -543,13 +542,9 @@ theorem burnside_coprime_vanish {V : Type*} [AddCommGroup V]
     ‖ρ.character g‖ = Module.finrank ℂ V ∨ ρ.character g = 0 := by
   have hle : ‖ρ.character g‖ ≤ Module.finrank ℂ V := by
     rw [character_eq_sum_roots]
-    refine (norm_multiset_sum_le (ρ g).charpoly.roots).trans ?_
-    simpa only [Multiset.card_map, charpoly_roots_card, nsmul_eq_mul, mul_one] using
-      Multiset.sum_le_card_nsmul ((ρ g).charpoly.roots.map fun μ => ‖μ‖) 1
-        (fun r hr => by
-          rw [Multiset.mem_map] at hr
-          obtain ⟨μ, hμ, rfl⟩ := hr
-          exact (charpoly_root_norm_eq_one ρ g μ hμ).le)
+    rw [← charpoly_roots_card ρ g]
+    exact norm_multiset_sum_le_card_of_norm_eq_one (ρ g).charpoly.roots
+      (fun μ hμ => charpoly_root_norm_eq_one ρ g μ hμ)
   by_cases h : ‖ρ.character g‖ = Module.finrank ℂ V
   · exact Or.inl h
   · exact Or.inr (char_eq_zero_of_coprime_of_norm_lt ρ g hcop

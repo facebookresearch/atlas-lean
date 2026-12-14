@@ -26,4 +26,4 @@ of any member.
 ## Sources
 
 - Dan Abramovich, [*Primary decompositions*](https://www.math.brown.edu/dabramov/MA/s1617/252/MA252Ch4.pdf), MA 252 notes dated February 11, 2017, slide 5, intersection lemma.
-- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03 (March 23, 2020), Proposition 19.6, p. 90.
+- J. S. Milne, [*A Primer of Commutative Algebra*](https://www.jmilne.org/math/xnotes/CA.pdf), v4.03, Proposition 19.6, p. 90.
