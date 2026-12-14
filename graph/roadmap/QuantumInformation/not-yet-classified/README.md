@@ -1,12 +1,13 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 ## [Part 1 of 1](part-01/README.md)
 
 - [Chapter11](part-01/chapter11/README.md)
 - [Chapter4](part-01/chapter4/README.md)
 - [Chapter5](part-01/chapter5/README.md)
+- [Adiabatic Evolution](part-01/adiabatic-evolution/README.md)
 - [Bacon Shor Schedule](part-01/bacon-shor-schedule/README.md)
 - [Mutually Unbiased Bases Six](part-01/mutually-unbiased-bases-six/README.md)
 - [Shor Factoring](part-01/shor-factoring/README.md)
