@@ -9,7 +9,7 @@ Extension of bounded linear maps from dense subspaces, comparison of norms, comp
 - [Uniform convergence of bounded operators](uniform-convergence-of-operators.md)
 - [Strong convergence of bounded operators](strong-convergence-of-operators.md)
 - [Uniform convergence of operators implies strong convergence](uniform-convergence-of-operators-implies-strong-convergence.md)
-- [The exponential of a bounded operator is a one-parameter uniformly continuous group](exponential-of-a-bounded-operator-is-a-uniformly-continuous-group.md)
+- [For a bounded linear operator $A$ on a Banach space, the family $(e^{tA})_{t\in\mathbb{R}}$ is a one-parameter uniformly continuous group](exponential-of-a-bounded-operator-is-a-uniformly-continuous-group.md)
 
 ## Related topics
 
