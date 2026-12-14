@@ -58,40 +58,55 @@ namespace Cslib.LTS.UntimedAutomaton
 
 variable {State State' State'' Action : Type*}
 
-/-- **Refinement** (Lynch and Vaandrager, §3.1). Let `A` and `B` be untimed automata with the
-same external actions. A function $r$ from the states of `A` to the states of `B` is a refinement
-from `A` to `B` when it maps every start state of `A` to a start state of `B`, and every step
-$s' \xrightarrow{a}_A s$ of `A` to a move $r(s') \overset{\hat a}{\Longrightarrow}_B r(s)$ of
-`B`, where $\hat a$ is the word $a$ when the action $a$ is external and the empty word when it is
-internal.
+/-- **Refinement.** Let $A$ and $B$ be untimed automata over the same set of external actions: each
+has a set of states, a nonempty set of start states and a set of steps $s' \xrightarrow{a} s$, each
+labelled by an external action or by the internal action $\tau$; their sets of states may differ.
+For a finite word $\beta$ of external actions, a move $u' \overset{\beta}{\Longrightarrow}_B u$ of
+$B$ is a finite sequence of steps of $B$ from $u'$ to $u$, possibly empty, whose labels, with every
+$\tau$ deleted, form $\beta$; for an action $a$, $\hat a$ is the word $a$ when $a$ is external and
+the empty word when $a = \tau$. A function $r$ from the states of $A$ to the states of $B$ is a
+refinement from $A$ to $B$ when $r(s)$ is a start state of $B$ for every start state $s$ of $A$, and
+$r(s') \overset{\hat a}{\Longrightarrow}_B r(s)$ for every step $s' \xrightarrow{a}_A s$ of $A$.
 
 Source: [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
-(§3.1)][lynch1994forward]. -/
+(§2.1; §3.1)][lynch1994forward]. -/
 def IsRefinement (A : UntimedAutomaton State Action) (B : UntimedAutomaton State' Action)
     (r : State → State') : Prop :=
   (∀ s ∈ A.start, r s ∈ B.start) ∧ ∀ s' a s, A.Tr s' a s → B.Move (r s') a.toList (r s)
 
-/-- **Forward simulation** (Lynch and Vaandrager, §3.2). Let `A` and `B` be untimed automata
-with the same external actions. A relation $f$ between the states of `A` and the states of `B` is
-a forward simulation from `A` to `B` when every start state of `A` is related to some start state
-of `B`, and, for every step $s' \xrightarrow{a}_A s$ of `A` and every state $u'$ of `B` related
-to $s'$, there is a state $u$ of `B` related to $s$ with a move
-$u' \overset{\hat a}{\Longrightarrow}_B u$, where $\hat a$ is the word $a$ when the action $a$ is
-external and the empty word when it is internal.
+/-- **Forward simulation.** Let $A$ and $B$ be untimed automata over the same set of external
+actions: each has a set of states, a nonempty set of start states and a set of steps
+$s' \xrightarrow{a} s$, each labelled by an external action or by the internal action $\tau$; their
+sets of states may differ. For a finite word $\beta$ of external actions, a move
+$u' \overset{\beta}{\Longrightarrow}_B u$ of $B$ is a finite sequence of steps of $B$ from $u'$ to
+$u$, possibly empty, whose labels, with every $\tau$ deleted, form $\beta$; for an action $a$,
+$\hat a$ is the word $a$ when $a$ is external and the empty word when $a = \tau$. A relation $f$
+between the states of $A$ and the states of $B$ is a forward simulation from $A$ to $B$ when every
+start state of $A$ is related by $f$ to some start state of $B$, and, for every step
+$s' \xrightarrow{a}_A s$ of $A$ and every state $u'$ of $B$ related to $s'$, there is a state $u$ of
+$B$ related to $s$ with a move $u' \overset{\hat a}{\Longrightarrow}_B u$.
 
 Source: [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
-(§3.2)][lynch1994forward]. -/
+(§2.1; §3.2)][lynch1994forward]. -/
 def IsForwardSimulation (A : UntimedAutomaton State Action) (B : UntimedAutomaton State' Action)
     (f : State → State' → Prop) : Prop :=
   (∀ s ∈ A.start, ∃ u ∈ B.start, f s u) ∧
     ∀ s' a s, A.Tr s' a s → ∀ u', f s' u' → ∃ u, f s u ∧ B.Move u' a.toList u
 
-/-- **Forward simulation preorder** $A \le_F B$ (Lynch and Vaandrager, §3.2). For untimed
-automata `A` and `B` with the same external actions, $A \le_F B$ when there is a forward
-simulation from `A` to `B`. The state types may differ.
+/-- **Forward simulation preorder.** Let $A$ and $B$ be untimed automata over the same set of
+external actions: each has a set of states, a nonempty set of start states and a set of steps
+$s' \xrightarrow{a} s$, each labelled by an external action or by the internal action $\tau$; their
+sets of states may differ. For a finite word $\beta$ of external actions, a move
+$u' \overset{\beta}{\Longrightarrow}_B u$ of $B$ is a finite sequence of steps of $B$ from $u'$ to
+$u$, possibly empty, whose labels, with every $\tau$ deleted, form $\beta$; for an action $a$,
+$\hat a$ is the word $a$ when $a$ is external and the empty word when $a = \tau$. Then $A \le_F B$
+when there is a forward simulation from $A$ to $B$: a relation $f$ between the states of $A$ and the
+states of $B$ such that every start state of $A$ is related to some start state of $B$, and, for
+every step $s' \xrightarrow{a}_A s$ of $A$ and every state $u'$ of $B$ related to $s'$, some state
+$u$ of $B$ related to $s$ has a move $u' \overset{\hat a}{\Longrightarrow}_B u$.
 
 Source: [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
-(§3.2)][lynch1994forward]. -/
+(§2.1; §3.2)][lynch1994forward]. -/
 def ForwardSimLE (A : UntimedAutomaton State Action) (B : UntimedAutomaton State' Action) :
     Prop :=
   ∃ f : State → State' → Prop, A.IsForwardSimulation B f
@@ -257,16 +272,31 @@ private theorem traces_subset {f : State → State' → Prop} (hf : A.IsForwardS
 
 end
 
-/-- **Forward simulations are sound for trace inclusion** (Lynch and Vaandrager, Theorem 3.10,
-with Propositions 3.7 and 3.9). Let `A`, `B` and `C` be untimed automata with the same external
-actions. If there is a forward simulation from `A` to `B`, then every finite or infinite trace of
-`A` is a trace of `B`: $A \le_F B$ implies $A \le_T B$. The relation $\le_F$ is a preorder:
-$A \le_F A$, and $A \le_F B$ and $B \le_F C$ imply $A \le_F C$. Every refinement $r$ from `A` to
-`B` is a forward simulation from `A` to `B`, namely the relation that relates each state $s$ of
-`A` to $r(s)$ only.
+/-- **Forward simulations are sound for trace inclusion.** Let $A$, $B$ and $C$ be untimed
+automata over the same set of external actions: each has a set of states, a nonempty set of start
+states and a set of steps $s' \xrightarrow{a} s$, each labelled by an external action or by the
+internal action $\tau$; their sets of states may differ. For a finite word $\beta$ of external
+actions, a move $u' \overset{\beta}{\Longrightarrow} u$ is a finite sequence of steps from $u'$ to
+$u$, possibly empty, whose labels, with every $\tau$ deleted, form $\beta$; for an action $a$,
+$\hat a$ is the word $a$ when $a$ is external and the empty word when $a = \tau$.
+
+A forward simulation from $A$ to $B$ is a relation $f$ between their states such that every start
+state of $A$ is related to some start state of $B$, and, for every step $s' \xrightarrow{a}_A s$
+and every state $u'$ of $B$ related to $s'$, some state $u$ of $B$ related to $s$ has a move
+$u' \overset{\hat a}{\Longrightarrow}_B u$; write $A \le_F B$ when there is one. A refinement from
+$A$ to $B$ is a function $r$ from the states of $A$ to those of $B$ that maps start states to start
+states and satisfies $r(s') \overset{\hat a}{\Longrightarrow}_B r(s)$ for every step
+$s' \xrightarrow{a}_A s$. A trace of $A$ is the word of external actions, in order, along an
+execution of $A$: a finite, possibly empty, or infinite sequence of consecutive steps from a start
+state. An infinite execution with finitely many external actions has a finite trace. Then:
+
+1. if $A \le_F B$, every finite or infinite trace of $A$ is a trace of $B$;
+2. $A \le_F A$, and $A \le_F B$ and $B \le_F C$ imply $A \le_F C$;
+3. every refinement $r$ from $A$ to $B$ is a forward simulation from $A$ to $B$, namely the
+   relation that relates each state $s$ of $A$ to $r(s)$ only.
 
 Source: [N. Lynch and F. Vaandrager, *Forward and backward simulations, Part I: Untimed systems*
-(§3.1; §3.2, Propositions 3.7 and 3.9 and Theorem 3.10)][lynch1994forward]. -/
+(§2.1; §3.1; §3.2, Propositions 3.7 and 3.9 and Theorem 3.10)][lynch1994forward]. -/
 theorem traceLE_of_forwardSimLE (A : UntimedAutomaton State Action)
     (B : UntimedAutomaton State' Action) (C : UntimedAutomaton State'' Action) :
     (A.ForwardSimLE B → A.TraceLE B) ∧ A.ForwardSimLE A ∧
