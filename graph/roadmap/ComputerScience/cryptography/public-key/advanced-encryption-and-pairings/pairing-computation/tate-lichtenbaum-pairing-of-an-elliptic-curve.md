@@ -21,6 +21,7 @@ Equivalently, the unreduced pairing $t_n(P,R)=f(D_R)\cdot(F^\times)^n\in F^\time
 - [Miller functions](miller-functions.md)
 - [Embedding degree](../embedding-degree-and-pairing-attacks/embedding-degree.md)
 - [Divisors on a curve](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/divisors-on-a-curve/curve-divisor.md)
+- [Order of an element at a place](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/place/ord.md)
 - [Evaluation of a divisor against a function](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/evaluation-of-curve-divisors/eval.md)
 - [Quotient group](../../../../../GroupTheory/group-basics/quotient-group.md)
 - [Group homomorphisms](../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)

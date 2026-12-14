@@ -11,16 +11,16 @@ Let $k$ be a perfect field, $\overline k$ an algebraic closure, $G=\operatorname
 
 ## Depends on
 
-- [Divisors on a curve](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/divisors-on-a-curve/curve-divisor.md)
-- [Order of an element at a place](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/place/ord.md)
+- [Divisors on a curve](../divisors-on-a-curve/curve-divisor.md)
+- [Order of an element at a place](../place/ord.md)
 
 ## Proof depends on
 
-- [Hilbert's Theorem 90 for Galois extensions](../../../../../FieldTheory/not-yet-classified/infinite-hilbert90-cohomology/subsingleton-continuous-cohomology-one-u.md)
+- [Hilbert's Theorem 90 for Galois extensions](../../../../FieldTheory/not-yet-classified/infinite-hilbert90-cohomology/subsingleton-continuous-cohomology-one-u.md)
 
 ## Expansion
 
-Galbraith's proof of part 2 from part 1: for $\sigma\in G$, $\operatorname{div}(\sigma f)=\sigma(\operatorname{div}f)=\operatorname{div}(f)$, so $\sigma(f)=c(\sigma)f$ for some $c(\sigma)\in\overline k^\times$, because two nonzero functions with the same divisor differ by a nonzero constant. The map $c\colon G\to\overline k^\times$ is a continuous $1$-cocycle, so [Hilbert's Theorem 90](../../../../../FieldTheory/not-yet-classified/infinite-hilbert90-cohomology/subsingleton-continuous-cohomology-one-u.md) gives $\gamma\in\overline k^\times$ with $c(\sigma)=\sigma(\gamma)/\gamma$ for all $\sigma$; then $h=f/\gamma$ is fixed by $G$ and lies in $k(C)$ by part 1. Galbraith derives part 1 from his Remark 5.4.14 (see also Remark 8.4.11). A good expansion adds pages for part 1, for the action of $G$ on functions and divisors with $\operatorname{div}(\sigma f)=\sigma(\operatorname{div}f)$, and for the fact that a function with divisor $0$ on a curve over an algebraically closed field is constant (Sutherland, Corollary 23.10).
+Galbraith's proof of part 2 from part 1: for $\sigma\in G$, $\operatorname{div}(\sigma f)=\sigma(\operatorname{div}f)=\operatorname{div}(f)$, so $\sigma(f)=c(\sigma)f$ for some $c(\sigma)\in\overline k^\times$, because two nonzero functions with the same divisor differ by a nonzero constant. The map $c\colon G\to\overline k^\times$ is a continuous $1$-cocycle, so [Hilbert's Theorem 90](../../../../FieldTheory/not-yet-classified/infinite-hilbert90-cohomology/subsingleton-continuous-cohomology-one-u.md) gives $\gamma\in\overline k^\times$ with $c(\sigma)=\sigma(\gamma)/\gamma$ for all $\sigma$; then $h=f/\gamma$ is fixed by $G$ and lies in $k(C)$ by part 1. Galbraith derives part 1 from his Remark 5.4.14 (see also Remark 8.4.11). A good expansion adds pages for part 1, for the action of $G$ on functions and divisors with $\operatorname{div}(\sigma f)=\sigma(\operatorname{div}f)$, and for the fact that a function with divisor $0$ on a curve over an algebraically closed field is constant (Sutherland, Corollary 23.10).
 
 ## Sources
 

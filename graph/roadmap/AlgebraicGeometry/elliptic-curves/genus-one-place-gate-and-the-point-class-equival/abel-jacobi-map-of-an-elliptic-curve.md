@@ -14,18 +14,18 @@ is a group isomorphism. In particular, a divisor $D=\sum_Xn_X(X)$ on $E$ is the 
 
 ## Depends on
 
-- [Divisors on a curve](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/divisors-on-a-curve/curve-divisor.md)
-- [Order of an element at a place](../../../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/place/ord.md)
-- [Quotient group](../../../../../GroupTheory/group-basics/quotient-group.md)
-- [Group homomorphisms](../../../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
+- [Divisors on a curve](../../algebraic-curves/divisors-on-curves/divisors-on-a-curve/curve-divisor.md)
+- [Order of an element at a place](../../algebraic-curves/divisors-on-curves/place/ord.md)
+- [Quotient group](../../../GroupTheory/group-basics/quotient-group.md)
+- [Group homomorphisms](../../../GroupTheory/semigroups-and-monoids/group-homomorphism.md)
 
 ## Proof depends on
 
-- [Miller functions](miller-functions.md)
+- [The divisor of a line function on an elliptic curve](divisor-of-a-line-function.md)
 
 ## Expansion
 
-Sutherland's proof: the line functions of [Miller functions](miller-functions.md), with $\operatorname{div}(G_{A,B})=(A)+(B)-(A+B)-(O)$, give $(A)+(B)\sim(A+B)+(O)$, so the map is a homomorphism, and applying this repeatedly shows that every degree-zero divisor $\sum_Xn_X(X)$ is equivalent to $(S)-(O)$ with $S=\sum_X[n_X]X$, so it is surjective. Injectivity comes down to the fact that for $T\neq O$ no function has divisor $(T)-(O)$: Galbraith states this as Theorem 7.9.7 and proves it as Corollary 8.6.5, from his characterization of genus-zero curves (Theorem 8.6.1) and the fact that an elliptic curve does not have genus $0$ (Theorem 8.6.4); Sutherland shows that such a function $t$ would give $K(E)=K(t)$, which is impossible since $E$ has genus $1$. A good expansion adds a page for that fact and for the fact that a principal divisor has degree $0$ (Sutherland, Corollary 23.10). The pages [Abel's criterion, as a hypothesis](../../../../../AlgebraicGeometry/elliptic-curves/genus-one-place-gate-and-the-point-class-equival/abel-theorem.md) and [Genus-one `Pic0` as the group of points, under the two hypotheses](../../../../../AlgebraicGeometry/elliptic-curves/genus-one-place-gate-and-the-point-class-equival/genus-one-pic0-equiv.md) state this isomorphism in terms of places, assuming the criterion.
+Sutherland's proof: the [line functions](divisor-of-a-line-function.md), with $\operatorname{div}(G_{A,B})=(A)+(B)-(A+B)-(O)$, give $(A)+(B)\sim(A+B)+(O)$, so the map is a homomorphism, and applying this repeatedly shows that every degree-zero divisor $\sum_Xn_X(X)$ is equivalent to $(S)-(O)$ with $S=\sum_X[n_X]X$, so it is surjective. Injectivity comes down to the fact that for $T\neq O$ no function has divisor $(T)-(O)$: Galbraith states this as Theorem 7.9.7 and proves it as Corollary 8.6.5, from his characterization of genus-zero curves (Theorem 8.6.1) and the fact that an elliptic curve does not have genus $0$ (Theorem 8.6.4); Sutherland shows that such a function $t$ would give $K(E)=K(t)$, which is impossible since $E$ has genus $1$. A good expansion adds a page for that fact and for the fact that a principal divisor has degree $0$ (Sutherland, Corollary 23.10). The pages [Abel's criterion, as a hypothesis](abel-theorem.md) and [Genus-one $\operatorname{Pic}^0$ as the group of points, under the two hypotheses](genus-one-pic0-equiv.md) state this isomorphism in terms of places, assuming the criterion.
 
 ## Sources
 
