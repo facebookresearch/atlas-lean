@@ -17570,7 +17570,7 @@
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/health-science-and-technology/paired-device-differences.md"}], "id": "af_12602188eedebb5e57703f25", "object": [{"location": {"declaration": "WantedExt.Biology.DifferenceVersusMeanWanted.differenceVersusMeanPlot"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/health-science-and-technology/pulse-echo-depth.md"}], "id": "af_4a74b6cc9006e150c71082d0", "extensions": {"org.atlas-wiki": {"kind": "lemma"}}}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/health-science-and-technology/session-spirometry-ratio.md"}], "id": "af_34f81c3e3736a7a986f69b55", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
-{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/health-science-and-technology/spirometry-repeatability.md"}], "id": "af_c6ee91bd4c84f3ba35fdcc1b", "extensions": {"org.atlas-wiki": {"kind": "def"}}}
+{"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/health-science-and-technology/spirometry-repeatability.md"}], "id": "af_c6ee91bd4c84f3ba35fdcc1b", "object": [{"location": {"declaration": "MathlibExt.Biology.Physiology.Spirometry.MeetsRepeatability"}}]}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/muscle/README.md"}], "id": "af_4b83624e1beb0bbea4dd2d2e"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/muscle/mathematical-biomechanics/README.md"}], "id": "af_a7c36775b811b595671ecbb1"}
 {"subject": [{"type": "generic", "uri": "../roadmap/Biology/physiology/muscle/mathematical-biomechanics/active-contraction/README.md"}], "id": "af_121d7a6118cfd006ed94c261"}

@@ -12,14 +12,6 @@ $$
 
 Equality meets the criterion. Two equal acceptable readings give a gap of zero; one reading supplies no second result and does not establish repeatability. For the younger group a largest reading of 1.80 L gives a 0.18 L tolerance, not 0.10 L. Checking this inequality does not replace the separate acceptability or session-quality criteria.
 
-## Depends on
-
-- [Forced expiratory volumes from a volume–time trace](forced-expiratory-volumes.md)
-
-## Proof depends on
-
-None; the inequality defines the repeatability test in this standard.
-
 ## Sources
 
 - B. L. Graham et al., [Standardization of Spirometry 2019 Update](https://doi.org/10.1164/rccm.201908-1590ST), Table 7 (repeatability row, applied to acceptable values) and “Between-Maneuver Evaluation” (age-specific tolerances).
