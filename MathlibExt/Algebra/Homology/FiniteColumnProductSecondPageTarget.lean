@@ -1,5 +1,12 @@
 /-
 Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
 module
@@ -105,7 +112,8 @@ theorem finiteColumnSecondPageTargetIso_signed (p q : ℤ) :
   simp only [ShortComplex.homologyMap_comp] at hSC
   have hcompute : ((X.sc (p, q)).mapHomologyIso H).inv ≫ homologyMap φ (p, q) ≫ eY.hom ≫
       ShortComplex.homologyMap (KH.dualResolutionTailE1ShortComplexIso p q).hom ≫ eW.inv =
-    H.map eX.hom ≫ H.map (ShortComplex.homologyMap (K.dualResolutionTailE1ShortComplexIso p q).hom) ≫
+    H.map eX.hom ≫
+      H.map (ShortComplex.homologyMap (K.dualResolutionTailE1ShortComplexIso p q).hom) ≫
       H.map eZ.inv ≫ ((Z.sc p).mapHomologyIso H).inv ≫ homologyMap χ p := by
     simp only [Category.assoc]
     rw [reassoc_of% hφ, ← reassoc_of% hX, reassoc_of% hSC,
@@ -120,7 +128,8 @@ theorem finiteColumnSecondPageTargetIso_signed (p q : ℤ) :
       ← Category.assoc, Iso.inv_hom_id, Category.id_comp]
   change (finiteColumnSecondPageTargetIso K H hz b hupper (p, q)).hom ≫
       ((KH.dualResolutionTailSpectralSequence.iso 1 2 (p, q) rfl le_rfl).inv ≫
-        eY.hom ≫ ShortComplex.homologyMap (KH.dualResolutionTailE1ShortComplexIso p q).hom ≫ eW.inv) =
+        eY.hom ≫
+          ShortComplex.homologyMap (KH.dualResolutionTailE1ShortComplexIso p q).hom ≫ eW.inv) =
     H.map ((K.dualResolutionTailSpectralSequence.iso 1 2 (p, q) rfl le_rfl).inv ≫
       eX.hom ≫ ShortComplex.homologyMap (K.dualResolutionTailE1ShortComplexIso p q).hom ≫ eZ.inv) ≫
         (((Z.sc p).mapHomologyIso H).inv ≫ homologyMap χ p)
