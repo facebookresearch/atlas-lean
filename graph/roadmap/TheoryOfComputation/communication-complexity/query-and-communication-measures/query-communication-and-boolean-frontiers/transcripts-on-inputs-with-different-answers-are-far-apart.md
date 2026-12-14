@@ -18,11 +18,7 @@ $$
 
 ## Proof depends on
 
-- [Classical Fuchs-van de Graaf upper bound](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/classical-fuchs-van-de-graaf-inequalities/tv-dist-le-sqrt-one-sub-bhattacharyya-co.md)
-
-## Proof sketch
-
-The proof uses Le Cam's bound $V \le h \sqrt{2 - h^2}$ on the total variation distance $V$ (Proposition 6.10 of the source). It is the [classical Fuchs–van de Graaf upper bound](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/classical-fuchs-van-de-graaf-inequalities/tv-dist-le-sqrt-one-sub-bhattacharyya-co.md) $V \le \sqrt{1 - B^2}$ for the Bhattacharyya coefficient $B = 1 - h^2$, since $1 - B^2 = h^2(2 - h^2)$.
+- [Classical Fuchs-van de Graaf upper bound](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/classical-fuchs-van-de-graaf-inequalities/tv-dist-le-sqrt-one-sub-bhattacharyya-co.md): the proof uses Le Cam's bound $V \le h \sqrt{2 - h^2}$ on the total variation distance $V$ (Proposition 6.10 of the source).
 
 ## Sources
 
