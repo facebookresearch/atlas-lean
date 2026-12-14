@@ -39,12 +39,13 @@ creator remain eligible. A target with no observed eligible incoming pair has co
 
 When reporting `P`, `S`, and the admitted rows, specify database coverage, document types,
 snapshot, and citing-publication window. Zero describes absence of observed eligible citations
-under that policy, without asserting absence of citations elsewhere or complete database coverage.
+under that policy (by `Finset.card_eq_zero` and `Finset.filter_eq_empty_iff`), without asserting
+absence of citations elsewhere or complete database coverage.
 Finiteness of `P` and `S` and exclusion of self-links are the counting policy of this definition.
 
 Source: *The OpenCitations Index: description of a database providing open citation data*,
-[“Representing citation data,” Fig. 1 and the citing/cited entity descriptions; “Provenance,
-change tracking, and dataset metadata”](https://doi.org/10.1007/s11192-024-05160-7). -/
+Scientometrics (2024), “Representing citation data,” Fig. 1; “Provenance, change tracking, and
+dataset metadata” (not read; unverified). This definition is formulated here. -/
 noncomputable def observedCitationCount {Work Row : Type*} [DecidableEq Work]
     (P S : Finset Work) (rows : Set Row) (resolve : Row → Work × Work) :
     { c : ↥P → ℕ // ∀ p : ↥P,
@@ -92,8 +93,8 @@ Sources:
 - J. E. Hirsch, *An index to quantify an individual's scientific research output*,
   [p. 16569, definition before Eq. (1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC1283832/), for the individual threshold.
 - *The OpenCitations Index: description of a database providing open citation data*,
-  [“Representing citation data,” Fig. 1](https://doi.org/10.1007/s11192-024-05160-7), for directed, deduplicated citation links.
-  Neither source specifies the fixed eligibility and self-link policies used here. -/
+  Scientometrics (2024), “Representing citation data,” Fig. 1.
+  The fixed eligibility and self-link policies are defined here. -/
 theorem corpusHIndex_rows_iff {Row : Type*} (P S : Finset W) (rows : Set Row)
     (resolve : Row → W × W) (k : ℕ) :
     k ≤ corpusHIndex P (citationPairs P S rows resolve) ↔
@@ -363,7 +364,7 @@ recorded leave even the observed pair set unchanged.
 
 Sources:
 - *The OpenCitations Index: description of a database providing open citation data*,
-  [“Representing citation data,” Fig. 1](https://doi.org/10.1007/s11192-024-05160-7), for deduplication of directional links, not for the self-link policy.
+  Scientometrics (2024), “Representing citation data,” Fig. 1.
 - A. Quesada, *Monotonicity and the Hirsch index*,
   [§2, A2 and §3, Remark 3.1, p. 3](https://gandalf.fee.urv.cat/professors/AntonioQuesada/152.2.pdf#page=3),
   for count-vector monotonicity. The row-level conclusions and upper bound are proved here. -/
