@@ -7,7 +7,6 @@ Let $f$ be a holomorphic self-map of the open unit disc, fixing zero. If $|f^{\p
 - [Open unit disc](../riemann-mapping-theorem/unit-disk.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): take the scalar field to be $\mathbb C$.
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): on the complex line the norm is the modulus.
-- [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/apollonian-circle-packings/plane-circle.md): the multiplier lies on the circle of radius one about zero.
 
 ## Proof depends on
 
