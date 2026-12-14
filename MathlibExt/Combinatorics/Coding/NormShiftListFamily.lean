@@ -84,7 +84,7 @@ matrix rank over $E$ equals $2^m$, one for each subset of the $m$ Frobenius powe
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §12.4, Exercise 12.7, p. 265. The hint proposes finding $2^m$
-base-field-linearly independent shifted polynomials. It does not state equality for a matrix
+linearly independent shifted polynomials. It does not state equality for a matrix
 rank: the exact rank $2^m$ over the extension field of the full shifted-norm evaluation matrix
 is proved here. -/
 theorem norm_rank (F E : Type*) [Field F] [Fintype F] [Field E] [Fintype E] [Algebra F E]
