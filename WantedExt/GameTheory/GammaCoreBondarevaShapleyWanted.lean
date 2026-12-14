@@ -41,7 +41,8 @@ optimum of the linear program (15.2). Then `v / c(N)` is the largest real `γ` f
 Source: K. Jain and M. Mahdian, “Cost Sharing,” in *Algorithmic Game Theory*, Cambridge
 University Press (2007), §15.2.2, Theorem 15.8 and the remark after it that, by linear
 programming duality, the `γ`-core is nonempty exactly when the optimum of (15.2) is at least
-`γ` times the cost of the grand coalition, p. 389. The source does not state the ratio form. -/
+`γ` times the cost of the grand coalition, p. 389. The source states the ratio only for
+subadditive costs, as the integrality gap in Corollary 15.9, p. 389. -/
 theorem_wanted isGreatest_exists_isGammaCore (c : CoopGame ι) (hc : 0 < c.charFun Set.univ)
     {v : ℝ} (hv : IsLeast {t | ∃ w : Finset ι → ℝ, IsBalancedWeights w ∧
       t = ∑ S, w S * c.charFun ↑S} v) :
