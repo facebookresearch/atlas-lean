@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.LinearAlgebra.Matrix.Hermitian
 
@@ -38,7 +39,7 @@ namespace MathlibExt.Probability.ResolventIdentities
 
 Source: [L. Erdős, A. Knowles, H.-T. Yau and J. Yin, *The local semicircle law for a
  general class of random matrices* (Definition 4.1, p. 11)][erdosKnowlesYauYin2013local]. -/
-def minorIndex {N : ℕ} (T : Finset (Fin N)) := {i : Fin N // i ∉ T}
+abbrev minorIndex {N : ℕ} (T : Finset (Fin N)) := {i : Fin N // i ∉ T}
 
 /-- The principal minor obtained by removing the rows and columns indexed by `T`.
 
@@ -145,6 +146,6 @@ Source: [L. Erdős and H.-T. Yau, *A Dynamical Approach to Random Matrix Theory*
  (Lemma 8.3(iii), (8.3), pp. 49–50)][erdosYau2017dynamical]. -/
 theorem_wanted resolvent_ward {N : ℕ} (_hN : 2 ≤ N) (H : Matrix (Fin N) (Fin N) ℂ)
     (hH : H.IsHermitian) {z : ℂ} (hz : 0 < z.im) (i : Fin N) :
-    ∑ j, ‖resolvent H z i j‖ ^ 2 = (resolvent H z i i).im / z.im
+    (∑ j : Fin N, ‖resolvent H z i j‖ ^ (2 : ℕ)) = (resolvent H z i i).im / z.im
 
 end MathlibExt.Probability.ResolventIdentities
