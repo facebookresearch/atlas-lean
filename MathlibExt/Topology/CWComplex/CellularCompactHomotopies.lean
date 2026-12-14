@@ -9,6 +9,8 @@ module
 
 public import MathlibExt.Topology.CWComplex.CompactBoundaryTracks
 public import Mathlib.Topology.CWComplex.Classical.Subcomplex
+import MathlibExt.Topology.CWComplex.LocallyPathConnected
+import MathlibExt.Topology.Homotopy.Contractible
 import Mathlib.Topology.Homotopy.Path
 import Mathlib.Tactic
 
@@ -39,35 +41,8 @@ private def diskMap {n} (i : cell C n) : C(Disk n, C) :=
 private lemma continuous_by_cells (f : C → Y)
     (hB : Continuous (f ∘ Set.inclusion (base_subset_complex (C := C))))
     (h : ∀ n (i : cell C n), Continuous (f ∘ diskMap i)) : Continuous f := by
-  apply continuous_iff_isClosed.mpr
-  intro Z hZ
-  let F := Subtype.val '' (f ⁻¹' Z)
-  have hF : IsClosed F := by
-    apply (RelCWComplex.closed C F (by rintro _ ⟨x, hx, rfl⟩; exact x.2)).mpr
-    constructor
-    · intro n i
-      have hh : F ∩ closedCell n i =
-          (fun t : Disk n ↦ (diskMap i t).val) '' ((f ∘ diskMap i) ⁻¹' Z) := by
-        ext x
-        constructor
-        · rintro ⟨⟨v, hv, rfl⟩, t, ht, he⟩
-          have eqv : diskMap i ⟨t, ht⟩ = v := Subtype.ext he
-          exact ⟨⟨t, ht⟩, show f (diskMap i ⟨t, ht⟩) ∈ Z from eqv.symm ▸ hv, he⟩
-        · rintro ⟨t, ht, rfl⟩
-          exact ⟨⟨diskMap i t, ht, rfl⟩, ⟨t.val, t.2, rfl⟩⟩
-      rw [hh]
-      exact (continuous_subtype_val.comp (diskMap i).continuous).isClosedMap _ (hZ.preimage (h n i))
-    · have hh : F ∩ B =
-          Subtype.val '' ((f ∘ Set.inclusion (base_subset_complex (C := C))) ⁻¹' Z) := by
-        ext x
-        constructor
-        · rintro ⟨⟨v, hv, rfl⟩, hb⟩
-          exact ⟨⟨v.val, hb⟩, hv, rfl⟩
-        · rintro ⟨v, hv, rfl⟩
-          exact ⟨⟨Set.inclusion (base_subset_complex (C := C)) v, hv, rfl⟩, v.2⟩
-      rw [hh]
-      exact (RelCWComplex.isClosedBase (C := C)).isClosedMap_subtype_val _ (hZ.preimage hB)
-  simpa [F] using hF.preimage (continuous_subtype_val (p := fun x ↦ x ∈ C))
+  apply (isQuotientMap_characteristicSum C).continuous_iff.mpr
+  exact continuous_sum_dom.mpr ⟨hB, continuous_sigma (fun ⟨n, i⟩ ↦ h n i)⟩
 
 private abbrev fromDisk {n} (i : cell C n) (t : Disk n) : sk C n :=
   ⟨RelCWComplex.map n i t.val, closedCell_subset_skeleton n i ⟨t.val, t.2, rfl⟩⟩
@@ -232,8 +207,8 @@ private lemma agree (f g : C(A, Y)) (conn : ∀ x y : Y, Joined x y)
 private lemma joined_of_compact (null : ∀ K : Set Y, IsCompact K →
     (ContinuousMap.subtypeVal K).Nullhomotopic)
     (x y : Y) : Joined x y := by
-  obtain ⟨z, ⟨H⟩⟩ := null {x, y} ((isCompact_singleton (x := y)).insert x)
-  exact ⟨(H.evalAt ⟨x, by simp⟩).trans (H.evalAt ⟨y, by simp⟩).symm⟩
+  exact (null {x, y} ((isCompact_singleton (x := y)).insert x)).joined_apply _
+    ⟨x, by simp⟩ ⟨y, by simp⟩
 
 /-- **Maps from a CW complex to a space whose compact subsets contract in it.**
 If the inclusion of every compact subset of a space is nullhomotopic, any two maps

@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.Topology.CWComplex.CellularCompactHomotopies
 public import MathlibExt.Topology.CWComplex.CompactSubset
+import MathlibExt.Topology.Homotopy.Contractible
 import Mathlib.Topology.CWComplex.Classical.Finite
 import Mathlib.Topology.Homotopy.Path
 import Mathlib.Tactic
@@ -33,11 +34,6 @@ private lemma compact_part (K : Subcomplex C) (h : RelCWComplex.Finite (K : Set 
     isCompact_iUnion fun _ ↦ isCompact_closedCell
   rw [iUnion_sigma] at hc
   simpa only [← RelCWComplex.union (C := (K : Set X)), empty_union] using hc
-omit [T2Space X] [CWComplex C] in
-private lemma toward [ContractibleSpace C] (z : C) : (.id C : C(C, C)).Homotopic (.const C z) := by
-  obtain ⟨b, h⟩ := id_nullhomotopic C
-  exact h.trans ⟨(PathConnectedSpace.somePath b z).toHomotopyConst⟩
-
 /-- **One finite subcomplex contains the entire track of a finite part.**
 Fix an actual contraction of a classical CW complex in a Hausdorff space to a specified
 point. For every finite subcomplex, some finite enlargement contains the point and all
@@ -77,7 +73,8 @@ public theorem centered [ContractibleSpace C] (z : C) (K : Subcomplex C)
     (hK : RelCWComplex.Finite (K : Set X)) :
     ∃ (L : Subcomplex C) (_ : RelCWComplex.Finite (L : Set X)) (i : K ≤ L) (hz : z.val ∈ L),
       (ContinuousMap.inclusion i).Homotopic (.const K (⟨z.val, hz⟩ : L)) := by
-  obtain ⟨H⟩ := toward z; obtain ⟨L, hL, i, hz, ht⟩ := finite_track z H K hK
+  obtain ⟨H⟩ := homotopic_of_contractible_codomain (.id C) (.const C z)
+  obtain ⟨L, hL, i, hz, ht⟩ := finite_track z H K hK
   refine ⟨L, hL, i, hz, ⟨{
     toFun := fun v ↦ ⟨(H (v.1, Set.inclusion K.subset_complex v.2)).val, ht v.1 v.2⟩
     continuous_toFun := ?_
@@ -139,9 +136,9 @@ private lemma captured (B : ℕ → Subcomplex C) (mono : Monotone B) (cover : (
   exact mono (hN (mem_image_of_mem stage hc)) (hs c hj)
 
 /-- **A CW complex contracted one stage later is contractible.**
-Suppose a classical CW complex is the union of an increasing sequence of subcomplexes,
-and the inclusion of each subcomplex into its successor is nullhomotopic. Then the whole
-CW complex is contractible. The nullhomotopies need not agree on overlaps.
+If a classical CW complex in a Hausdorff space is the union of an increasing sequence of
+subcomplexes, and each inclusion into the next subcomplex is nullhomotopic, the whole complex
+is contractible. The nullhomotopies need not agree on overlaps.
 
 Source: Posed as an exercise in A. Hatcher, *Algebraic Topology*, author's online edition,
 §4.1, Exercise 11, p. 358 (continued on p. 359)

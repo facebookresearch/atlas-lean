@@ -111,10 +111,10 @@ private def cylinder (p : D E × I) : D (ℝ × E) :=
     (mem_closedBall_zero_iff.mp p.1.2))⟩
 
 /-- **Extending a path family over a cell with both ends prescribed.**
-Let two maps from a closed unit ball be given, together with a path between their
-values at each boundary point, continuously in that point. If every map from the unit
-sphere of the product of the real line and the ambient space to the target is
-nullhomotopic, these paths extend across the ball with both ends unchanged.
+Let $E$ be a finite-dimensional real normed space. Given two maps from its closed unit
+ball, prescribe a path between their values at each boundary point, continuously in that
+point. If every map from the unit sphere of $\mathbb R\times E$ with its maximum norm
+to the target is nullhomotopic, the paths extend across the ball with both ends unchanged.
 
 Source: Derived here in connection with A. Hatcher, *Algebraic Topology*, author's online
 edition, §4.1, Exercise 11, pp. 358–359
