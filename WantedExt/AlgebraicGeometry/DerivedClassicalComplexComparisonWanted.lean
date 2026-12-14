@@ -83,10 +83,6 @@ def_wanted classical_ordinary_module_source (k : Type u) [CommRing k]
     (N : ShuffleAlgebraFunctor k) (A : CommAlgCat.{u} k) (C : OrdinaryCoefficientSource N A) :
   OrdinaryModuleSource C
 
-/-- Choose an actual point of the scalar-category Reedy frame. -/
-def_wanted classical_scalar_frame_point (k : Type u) [CommRing k]
-    (R : DGFrame k (oppositeCategory (scalarCategory k))) : ScalarFramePoint R
-
 /-- Construct the actual closed interval arrow whose scalar augmentation is the identity. -/
 def_wanted classical_scalar_frame_interval (k : Type u) [CommRing k]
     (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R) :
