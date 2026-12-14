@@ -16,12 +16,10 @@ $$
 
 ## Proof depends on
 
-- Induction on the walk length, including the length-zero case (Browne, §3, Lemma 3.2, p. 6 in arXiv:2003.09502v1).
-- [Maschke's theorem](../../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md) (for decomposition into irreducible representations in Browne, §3, proof of Lemma 3.2, p. 6 in arXiv:2003.09502v1).
-
-## Expansion
-
-Prove the length-zero case. Prove the induction step using the penultimate vertex of a directed walk and the decomposition of $V^{\otimes(L-1)}\otimes U$ into irreducible representations.
+- [McKay graph of a finite-group representation](mckay-graph.md)
+- [Multiplicity equals the dimension of the intertwining space](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md)
+- [Maschke's theorem](../../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
+- Induction on the walk length, including the length-zero case and penultimate-vertex decomposition (Browne, §3, Lemma 3.2, p. 6 in arXiv:2003.09502v1).
 
 ## Sources
 
