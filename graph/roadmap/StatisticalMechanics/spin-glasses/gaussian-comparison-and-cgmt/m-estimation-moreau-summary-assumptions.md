@@ -50,7 +50,7 @@ L_{2,+}(c,\tau)
 :=\lim_{t\downarrow0}\frac{L(c,\tau+t)-L(c,\tau)}{t}.
 $$
 
-With error-radius parameter $\alpha$, the conditions are
+For every error-radius parameter $\alpha>0$, the conditions are
 
 $$
 \lim_{\tau\to0^+}L(\alpha,\tau)<+\infty,\qquad
@@ -84,8 +84,6 @@ For a sequence of random variables $\{\mathcal X^{(n)}\}_{n\in\mathbb N}$, defin
 None; this page records defining conditions.
 
 ## Expansion
-
-Supply the range of $\alpha$ in Assumption 2(b).
 
 ## Sources
 
