@@ -2,6 +2,8 @@
 
 - [Read-once branching program and space-bounded pseudorandom generator](read-once-branching-programs-and-space-bounded-prgs.md)
 - [Small-bias distribution and generator](small-bias-distributions.md)
+- [Nisan's recursion](nisan-block.md)
+- [Closed form of Nisan's recursion](nisan-block-eq-foldl.md)
 - [Nisan's generator for read-once branching programs](nisan-generator.md)
 - [An exponentially small-bias distribution fooled by no width-four automaton](small-bias-not-space-pseudorandom.md)
 - [Space-bounded pseudorandom generators are small-bias generators](space-bounded-prgs-are-small-bias.md)
