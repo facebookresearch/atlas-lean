@@ -1,6 +1,6 @@
 # Writing the gcd of a finite family as a linear combination
 
-Let $R$ be a commutative Bézout ring with identity, equipped with a normalized gcd structure on its multiplicative monoid with zero. Thus the gcd has a specified representative, not merely an associate class. For a finite subset $S$ of any set $J$ and any $a:J\to R$, there exists a function $c:J\to R$ such that
+Let $R$ be a commutative ring with identity in which every finitely generated ideal is principal. Assume a normalized gcd structure, including cancellation by nonzero elements. Thus $R$ is an integral domain or the zero ring. Thus the gcd has a specified representative, not merely an associate class. For a finite subset $S$ of any set $J$ and any $a:J\to R$, there exists a function $c:J\to R$ such that
 
 $$\gcd_{j\in S} a(j)=\sum_{j\in S}a(j)c(j).$$
 

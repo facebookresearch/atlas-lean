@@ -22,8 +22,8 @@ A principal ideal ring has one generator for *every* ideal. The Bézout conditio
 ## Related reading
 
 - [Principal ideal ring and principal ideal domain](../principal-ideal-ring.md)
-- [Bézout’s identity for a greatest common divisor](https://github.com/facebookresearch/atlas-lean/blob/20f373916e0378ad8db601b57425a53a35a9d3bc/graph/roadmap/RingTheory/factorization-domains/euclidean-domains/bezout.md)
-- [The greatest common divisor generates the two-element ideal](https://github.com/facebookresearch/atlas-lean/blob/20f373916e0378ad8db601b57425a53a35a9d3bc/graph/roadmap/RingTheory/factorization-domains/euclidean-domains/gcd-generates-pair.md)
+- [Bézout’s identity for a greatest common divisor](../euclidean-domains/bezout.md)
+- [The greatest common divisor generates the two-element ideal](../euclidean-domains/gcd-generates-pair.md)
 
 ## Sources
 
