@@ -2,7 +2,7 @@
 
 The logic of functional dependence LFD extends a relational first-order language, evaluated at assignments drawn from a fixed set of admissible ones, by dependence atoms $D_X y$ (the values of $X$ determine the value of $y$) and dependence modalities $\mathbb{D}_X\varphi$ (the values of $X$ determine the truth of $\varphi$).
 
-**Models.** A *dependence model* is $\mathbf{M} = (M, A)$ where $M = (O, I)$ is a relational first-order structure with domain $O$ and $A \subseteq O^V$ is a set of *admissible assignments* of objects to the variables $V$. It is *full* if $A = O^V$. For $X \subseteq V$, assignments $s, t$ *agree on $X$*, $s =_X t$, if $s(x) = t(x)$ for all $x \in X$.
+**Models.** A *dependence model* is $\mathbf{M} = (M, A)$ where $M = (O, I)$ is a relational first-order structure with nonempty domain $O$ (the source does not require the domain to be nonempty) and $A \subseteq O^V$ is a set of *admissible assignments* of objects to the variables $V$. For $X \subseteq V$, assignments $s, t$ *agree on $X$*, $s =_X t$, if $s(x) = t(x)$ for all $x \in X$.
 
 **Syntax.** For a vocabulary of variables and predicate symbols,
 
@@ -12,21 +12,13 @@ $$
 
 with $X$ a finite set of variables, $y$ a variable and $\mathbf{x}$ a tuple of variables of the arity of $P$.
 
-**Semantics** at $s \in A$: $P\mathbf{x}$ is true iff $s(\mathbf{x}) \in I(P)$; Booleans as usual; $\mathbb{D}_X\varphi$ is true iff $\varphi$ is true at every $t \in A$ with $s =_X t$; and $D_X y$ is true iff every $t \in A$ with $s =_X t$ has $s =_y t$. Validity means truth at every assignment of every dependence model. $\mathbb{D}_\varnothing$ is the universal modality.
+**Semantics** at $s \in A$: $P\mathbf{x}$ is true iff $s(\mathbf{x}) \in I(P)$; Booleans as usual; $\mathbb{D}_X\varphi$ is true iff $\varphi$ is true at every $t \in A$ with $s =_X t$; and $D_X y$ is true iff every $t \in A$ with $s =_X t$ has $s =_y t$. Validity means truth at every assignment of every dependence model.
 
-**Independence.** For sets $X, Y$ of variables, the information $X$ carries about $Y$ at $s$ is $\mathrm{Inf}_s(X, Y) = \{t \restriction Y : t \in A, t =_X s\}$, and the *independence atom* $I_X Y$ is true at $s$ iff $\mathrm{Inf}_s(X, Y) = \mathrm{Inf}_s(\varnothing, Y)$. LFDI is LFD extended with the atoms $I_X y$.
+**Independence.** For sets $X, Y$ of variables, the information $X$ carries about $Y$ at $s$ is $\mathrm{Inf}_s(X, Y) = \{t \restriction Y : t \in A, t =_X s\}$, and the *independence atom* $I_X Y$ is true at $s$ iff $\mathrm{Inf}_s(X, Y) = \mathrm{Inf}_s(\varnothing, Y)$. LFDI is LFD extended with the atoms $I_X y$, for a finite set $X$ and a variable $y$, true at $s$ iff $\mathrm{Inf}_s(X, \{y\}) = \mathrm{Inf}_s(\varnothing, \{y\})$.
 
-## Depends on
+## Related topics
 
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-LFD translates effectively into first-order logic, so its validities are recursively enumerable; the source gives a complete axiomatization and proves LFD decidable, by a filtration-style argument with Hintikka sets. The dependence modalities generalize the quantifiers of the cylindric relativized set (CRS) semantics, and on full models they behave like first-order quantifiers.
+- [Realize modal empty](realize-modal-empty.md): $\mathbb{D}_\varnothing\varphi$ is true at $s$ iff $\varphi$ is true at every admissible assignment, so $\mathbb{D}_\varnothing$ is the universal modality.
 
 ## Sources
 
