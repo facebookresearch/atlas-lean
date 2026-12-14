@@ -39,7 +39,6 @@ reachability, Büchi, parity and Muller conditions are in [Muller, Rabin and Str
 - [Play Prefix succ](play-prefix-succ.md)
 - [Product](product.md)
 - [Root Value](root-value.md)
-- [Payoff](payoff.md)
 - [Adam Ensures](adam-ensures.md)
 - [Eve Ensures](eve-ensures.md)
 - [Determined With Value](determined-with-value.md)
