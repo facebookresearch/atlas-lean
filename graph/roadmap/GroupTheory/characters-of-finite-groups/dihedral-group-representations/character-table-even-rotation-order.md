@@ -2,6 +2,8 @@
 
 Let $n=2m\ge4$. In $D_n$ of order $2n$, let $r$ be rotation through $2\pi/n$ and $s$ reflection across the $y$-axis, with the polygon centered at the origin and symmetric about that axis. Below, $r^j$ indexes the classes for $1\le j<m$; the half-turn $r^m$ has its own column. The linear character $\lambda_{\epsilon,\delta}$ takes values $\epsilon$ on $r$ and $\delta$ on $s$, with the two signs independently chosen. The row $\chi_k$ corresponds to the two-dimensional representation whose rotation angle is $2\pi k/n$.
 
+The irreducible complex characters of $D_n$ are exactly the following $m+3$ class functions, each listed once; the representatives $1$, $r^j$ ($1\le j<m$), $r^m$, $s$ and $rs$ meet each conjugacy class exactly once.
+
 | Irreducible character | $1$ | $r^j$ | $r^m$ | $s$ | $rs$ |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | $\lambda_{1,1}$ | $1$ | $1$ | $1$ | $1$ | $1$ |
