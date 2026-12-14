@@ -437,8 +437,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Ward Continuity](ward-continuity/README.md)
 - [The compactly generated CW product topology](compactly-generated-prod-eq.md)
 - [Weak Hausdorffness after collapsing a closed subspace](weak-hausdorff-space-of-collapse.md)
-- [Exterior Presentation](exterior-presentation/README.md)
-- [Scalar Invariants](scalar-invariants/README.md)
 - [A sphere admits a nowhere-zero continuous tangent field exactly in odd dimension](exists-nonvanishing-tangent-field-sphere.md)
 - [Compact Intersections](compact-intersections/README.md)
 - [Deck Normalizer](deck-normalizer/README.md)

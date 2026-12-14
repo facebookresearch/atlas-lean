@@ -5,6 +5,7 @@ Rings of invariants of finite groups acting on commutative rings: finiteness of 
 - [Finiteness of rings of invariants](finiteness-of-rings-of-invariants/README.md)
 - [Invariants of finite groups acting on commutative rings](invariants-of-finite-groups/README.md)
 - [Invariants of tensor spaces](invariants-of-tensor-spaces/README.md)
+- [Invariant extensions of rings](invariant-extensions-of-rings/README.md)
 - [Laplacian algebras of polynomials](laplacian-algebras-of-polynomials/README.md)
 - [Poincaré series of modular invariant rings](poincar-series-of-modular-invariant-rings/README.md)
 - [Finiteness over a subring containing the invariants](module-finite-and-finite-type-of-finite.md)
