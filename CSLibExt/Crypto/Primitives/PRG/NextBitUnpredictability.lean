@@ -30,7 +30,8 @@ negligible rational function.
 ## References
 
 * D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
-  version 0.6, 2023.
+  version 0.6, 2023, Section 3.5 ("The next bit test"), Attack Game 3.2 and Definition 3.3,
+  p. 64.
 * A. C. Yao, "Theory and Application of Trapdoor Functions", Proceedings of the 23rd Annual
   IEEE Symposium on Foundations of Computer Science (FOCS), 1982.
 * M. Blum and S. Micali, "How to Generate Cryptographically Strong Sequences of Pseudo-Random
@@ -51,7 +52,8 @@ encoding of `(1ⁿ, i, y)`, the security parameter in unary, as the source's pre
 it.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
-version 0.6, 2023; A. C. Yao, "Theory and Application of Trapdoor Functions", FOCS 1982. -/
+version 0.6, 2023, Section 3.5, Attack Game 3.2 and Definition 3.3, p. 64; A. C. Yao, "Theory
+and Application of Trapdoor Functions", FOCS 1982. -/
 def predictorInput (n i : ℕ) (y : List Bool) : List Bool :=
   bitEncode (List.replicate n true, i, y)
 
@@ -63,9 +65,10 @@ probability, over the random tape of `P`, that the first bit of its output word 
 position beyond the output of `G` reads as `false` there.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
-version 0.6, 2023; A. C. Yao, "Theory and Application of Trapdoor Functions", FOCS 1982; M. Blum
-and S. Micali, "How to Generate Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM
-Journal on Computing 13(4), 1984. -/
+version 0.6, 2023, Section 3.5, Attack Game 3.2 and Definition 3.3, p. 64; A. C. Yao, "Theory
+and Application of Trapdoor Functions", FOCS 1982; M. Blum and S. Micali, "How to Generate
+Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM Journal on Computing 13(4),
+1984. -/
 noncomputable def nextBitSucc (G : (n : ℕ) → (Fin n → Bool) → List Bool)
     {P : RandomTapeTM k s} (hP : P.IsPPT) (n i : ℕ) : ℝ :=
   (∑ seed : Fin n → Bool,
@@ -76,9 +79,10 @@ noncomputable def nextBitSucc (G : (n : ℕ) → (Fin n → Bool) → List Bool)
 minus one half, the success of guessing at random.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
-version 0.6, 2023; A. C. Yao, "Theory and Application of Trapdoor Functions", FOCS 1982; M. Blum
-and S. Micali, "How to Generate Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM
-Journal on Computing 13(4), 1984. -/
+version 0.6, 2023, Section 3.5, Attack Game 3.2 and Definition 3.3, p. 64; A. C. Yao, "Theory
+and Application of Trapdoor Functions", FOCS 1982; M. Blum and S. Micali, "How to Generate
+Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM Journal on Computing 13(4),
+1984. -/
 noncomputable def nextBitAdv (G : (n : ℕ) → (Fin n → Bool) → List Bool)
     {P : RandomTapeTM k s} (hP : P.IsPPT) (n i : ℕ) : ℝ :=
   nextBitSucc G hP n i - 1 / 2
@@ -88,9 +92,10 @@ prediction advantage of `P` against `G` over the positions `i < ℓ n` of the ou
 the output is empty.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
-version 0.6, 2023; A. C. Yao, "Theory and Application of Trapdoor Functions", FOCS 1982; M. Blum
-and S. Micali, "How to Generate Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM
-Journal on Computing 13(4), 1984. -/
+version 0.6, 2023, Section 3.5, Attack Game 3.2 and Definition 3.3, p. 64; A. C. Yao, "Theory
+and Application of Trapdoor Functions", FOCS 1982; M. Blum and S. Micali, "How to Generate
+Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM Journal on Computing 13(4),
+1984. -/
 noncomputable def nextBitMaxAdv (G : (n : ℕ) → (Fin n → Bool) → List Bool)
     {P : RandomTapeTM k s} (hP : P.IsPPT) (ℓ : ℕ → ℕ) (n : ℕ) : ℝ :=
   (Finset.range (ℓ n)).fold max 0 fun i => |nextBitAdv G hP n i|
@@ -100,13 +105,14 @@ an output word of length `ℓ n`, is next-bit unpredictable when for every proba
 polynomial-time predictor the largest absolute prediction advantage over the positions of the
 output is negligible in the security parameter.
 
-The length `ℓ` is the generator's output length, which the definition uses to say which
-positions are scored; `G` and `ℓ` belong together.
+The definition does not require the outputs of `G` at `n` to have length `ℓ n`: it scores the
+positions `i < ℓ n`, and a position beyond an output reads as `false`.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, draft textbook,
-version 0.6, 2023; A. C. Yao, "Theory and Application of Trapdoor Functions", FOCS 1982; M. Blum
-and S. Micali, "How to Generate Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM
-Journal on Computing 13(4), 1984. -/
+version 0.6, 2023, Section 3.5, Attack Game 3.2 and Definition 3.3, p. 64; A. C. Yao, "Theory
+and Application of Trapdoor Functions", FOCS 1982; M. Blum and S. Micali, "How to Generate
+Cryptographically Strong Sequences of Pseudo-Random Bits", SIAM Journal on Computing 13(4),
+1984. -/
 def IsNextBitUnpredictable (G : (n : ℕ) → (Fin n → Bool) → List Bool) (ℓ : ℕ → ℕ) : Prop :=
   ∀ {k s : ℕ} (P : RandomTapeTM k s) (hP : P.IsPPT), NegligibleAdv (nextBitMaxAdv G hP ℓ)
 

@@ -94,4 +94,102 @@ private theorem nextBitMaxAdv_of_length_zero (G : (n : ℕ) → (Fin n → Bool)
     (n : ℕ) : nextBitMaxAdv G alwaysTrue_ppt (fun _ => 0) n = 0 := by
   simp [nextBitMaxAdv]
 
+
+/-- A guess and its negation together have probability one. -/
+private theorem toReal_headD_add_not {p : PMF (List Bool)} (b : Bool) :
+    (p.toOuterMeasure {w : List Bool | w.headD false = b}).toReal +
+      (p.toOuterMeasure {w : List Bool | w.headD false = !b}).toReal = 1 := by
+  have hc : {w : List Bool | w.headD false = !b} = {w : List Bool | w.headD false = b}ᶜ := by
+    ext w
+    cases b <;> simp
+  have hsum : p.toOuterMeasure {w : List Bool | w.headD false = b} +
+      p.toOuterMeasure {w : List Bool | w.headD false = !b} = 1 := by
+    rw [hc, PMF.toOuterMeasure_apply, PMF.toOuterMeasure_apply,
+      ← CompleteLattice.summable.tsum_add CompleteLattice.summable]
+    simp only [Set.indicator_self_add_compl_apply]
+    exact p.tsum_coe
+  have h1 : p.toOuterMeasure {w : List Bool | w.headD false = b} ≠ ∞ := by
+    intro h; rw [h, top_add] at hsum; exact ENNReal.top_ne_one hsum
+  have h2 : p.toOuterMeasure {w : List Bool | w.headD false = !b} ≠ ∞ := by
+    intro h; rw [h, add_top] at hsum; exact ENNReal.top_ne_one hsum
+  rw [← ENNReal.toReal_add h1 h2, hsum, ENNReal.toReal_one]
+
+/-- The generator that outputs its seed. -/
+private def idGen : (n : ℕ) → (Fin n → Bool) → List Bool := fun _ seed => List.ofFn seed
+
+/-- Every probabilistic polynomial-time predictor guesses each bit of the seed with probability
+exactly one half from the bits before it. -/
+private theorem nextBitSucc_idGen {k s : ℕ} {P : RandomTapeTM k s} (hP : P.IsPPT) {n i : ℕ}
+    (hi : i < n) : nextBitSucc idGen hP n i = 1 / 2 := by
+  set j : Fin n := ⟨i, hi⟩
+  let σ : (Fin n → Bool) → (Fin n → Bool) := fun seed => Function.update seed j (!seed j)
+  have hσ : Function.Involutive σ := by
+    intro seed
+    funext m
+    by_cases hm : m = j
+    · subst hm; simp [σ]
+    · simp [σ, Function.update_of_ne hm]
+  let f : (Fin n → Bool) → ℝ := fun seed =>
+    ((P.outputLaw hP (predictorInput n i ((idGen n seed).take i))).toOuterMeasure
+      {w : List Bool | w.headD false = (idGen n seed).getD i false}).toReal
+  have htake : ∀ seed, (idGen n (σ seed)).take i = (idGen n seed).take i := by
+    intro seed
+    apply List.ext_getElem
+    · simp [idGen]
+    · intro m h₁ h₂
+      have hm : m < i := by simp [idGen] at h₁; omega
+      have hne : (⟨m, by omega⟩ : Fin n) ≠ j := by
+        intro h; simp [j, Fin.ext_iff] at h; omega
+      simp [idGen, σ, Function.update_of_ne hne]
+  have hget : ∀ seed, (idGen n seed).getD i false = seed j := by
+    intro seed
+    simp [idGen, j, List.getD_eq_getElem?_getD, hi]
+  have hpair : ∀ seed, f seed + f (σ seed) = 1 := by
+    intro seed
+    simp only [f, htake, hget]
+    simpa [σ] using toReal_headD_add_not (seed j)
+  have hsum : ∑ seed, f (σ seed) = ∑ seed, f seed := Equiv.sum_comp (hσ.toPerm σ) f
+  have h2 : 2 * ∑ seed, f seed = 2 ^ n := by
+    calc 2 * ∑ seed, f seed = ∑ seed, (f seed + f (σ seed)) := by
+          rw [Finset.sum_add_distrib, hsum]; ring
+      _ = 2 ^ n := by simp [hpair]
+  change (∑ seed, f seed) / 2 ^ n = 1 / 2
+  rw [div_eq_div_iff (by positivity) (by norm_num)]
+  linarith
+
+/-- The identity generator, with output length `n`, is next-bit unpredictable. -/
+private theorem isNextBitUnpredictable_idGen : IsNextBitUnpredictable idGen fun n => n := by
+  intro k s P hP
+  have h : nextBitMaxAdv idGen hP (fun n => n) = fun _ => 0 := by
+    funext n
+    refine le_antisymm ((Finset.fold_max_le _).2 ⟨le_rfl, fun i hi => ?_⟩)
+      ((Finset.le_fold_max _).2 (Or.inl le_rfl))
+    simp [nextBitAdv, nextBitSucc_idGen hP (Finset.mem_range.1 hi)]
+  rw [h]
+  exact negligibleAdv_zero
+
+/-- The generator that ignores its seed and outputs `true, true`. -/
+private def constGen₂ : (n : ℕ) → (Fin n → Bool) → List Bool := fun _ _ => [true, true]
+
+/-- With two perfectly predicted positions the greatest advantage is one half, a maximum and not
+a sum. -/
+private theorem nextBitMaxAdv_constGen₂ (n : ℕ) :
+    nextBitMaxAdv constGen₂ alwaysTrue_ppt (fun _ => 2) n = 1 / 2 := by
+  have hadv : ∀ i ∈ Finset.range 2, |nextBitAdv constGen₂ alwaysTrue_ppt n i| = 1 / 2 := by
+    intro i hi
+    have hi : i < 2 := Finset.mem_range.1 hi
+    have hmass : ∀ seed : Fin n → Bool,
+        ((alwaysTrue.outputLaw alwaysTrue_ppt
+            (predictorInput n i ((constGen₂ n seed).take i))).toOuterMeasure
+          {w : List Bool | w.headD false = (constGen₂ n seed).getD i false}).toReal = 1 := by
+      intro seed
+      rw [alwaysTrue_guess _ _ (by interval_cases i <;> simp [constGen₂])]
+      simp
+    rw [nextBitAdv, nextBitSucc]
+    simp only [hmass, Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_univ,
+      Fintype.card_fun]
+    norm_num
+  refine le_antisymm ((Finset.fold_max_le _).2 ⟨by norm_num, fun i hi => (hadv i hi).le⟩) ?_
+  exact (Finset.le_fold_max _).2 (Or.inr ⟨0, by simp, (hadv 0 (by simp)).ge⟩)
+
 end CSLibExtTest.Crypto.PRG.NextBitUnpredictability
