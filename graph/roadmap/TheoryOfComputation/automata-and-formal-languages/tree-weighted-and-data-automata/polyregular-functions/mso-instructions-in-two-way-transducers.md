@@ -14,7 +14,7 @@ The equality is between the realized input–output relations, including their d
 
 ## Proof depends on
 
-- [Büchi–Elgot–Trakhtenbrot theorem](../../../omega-automata-and-games/logic-and-tree-automata/buchielgottrakhtenbrot-theorem.md)
+- [Büchi–Elgot–Trakhtenbrot theorem](../../../omega-automata-and-games/monadic-logic-on-infinite-words/mso-definable-languages-are-regular.md)
 
 ## Expansion
 

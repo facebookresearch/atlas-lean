@@ -18,7 +18,7 @@ in which the formulas $\alpha_i$ and $\beta_i$ are bounded in $y$: they quantify
 - [McNaughton's theorem](../rabin-and-streett-automata/mc-naughton-wanted.md)
 - [Latest appearance records turn Muller conditions into parity conditions](../muller-rabin-and-streett-games/latest-appearance-record.md)
 - [Parity-to-Rabin conversion preserves the language](../rabin-and-streett-automata/language-to-rabin.md)
-- [Büchi–Elgot–Trakhtenbrot theorem](../logic-and-tree-automata/buchielgottrakhtenbrot-theorem.md)
+- [MSO-definable languages are regular](mso-definable-languages-are-regular.md), the Büchi–Elgot–Trakhtenbrot theorem
 
 ## Sources
 

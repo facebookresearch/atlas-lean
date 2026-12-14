@@ -10,7 +10,7 @@ For the proof, group witnesses by the information about their position relative 
 
 ## Proof depends on
 
-- [Büchi–Elgot–Trakhtenbrot theorem](../../../omega-automata-and-games/logic-and-tree-automata/buchielgottrakhtenbrot-theorem.md)
+- [Büchi–Elgot–Trakhtenbrot theorem](../../../omega-automata-and-games/monadic-logic-on-infinite-words/mso-definable-languages-are-regular.md)
 
 ## Sources
 
