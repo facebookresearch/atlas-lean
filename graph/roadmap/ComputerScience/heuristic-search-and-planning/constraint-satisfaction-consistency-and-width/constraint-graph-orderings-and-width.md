@@ -1,20 +1,21 @@
 # Constraint graph, orderings and width
 
-The constraint graph of a binary constraint network has the variables as vertices and an edge
-between two variables when some constraint involves both. For an ordering $d$ of the vertices, the width
-of a vertex is the number of its neighbours that precede it in $d$, the width of $d$ is the maximum
-vertex width (zero for a graph with no vertices or no edges), and the width of the graph is the minimum
-width over all orderings. Ordinary width is not the induced width: the induced width of $d$ is computed
-after adding fill edges between earlier neighbours (a separate definition), and its minimum over
-orderings is the treewidth. Forests have width at most $1$.
-
-## Depends on
-
-- [Binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md)
+Let $P$ be a [binary constraint satisfaction problem](../ac-3-algorithm/binary-csp.md) with a finite set $X$ of
+variables. Its *constraint graph* is the simple graph on $X$ in which two distinct variables $x$ and $y$ are adjacent
+when $(x, y)$ or $(y, x)$ is one of the arcs of $P$: repeated and reversed arcs give one edge, an arc from a variable to
+itself gives none, and the graph depends only on the list of arcs, not on which pairs of values the constraints allow.
+An *ordering* of the variables is a bijection $d$ from $X$ to $\{0, \dots, |X| - 1\}$ (the empty set if $X$ is empty). The *width* of a variable $x$ in
+$d$ is the number of neighbours $y$ of $x$ in the constraint graph with $d(y) < d(x)$, the width of $d$ is the maximum
+of the widths of the variables ($0$ when there are no variables), and the *width* of the constraint graph is the
+minimum of the widths of all orderings. Only edges of the constraint graph count: unlike the
+[induced width](../../machine-learning/probabilistic-graphical-models/induced-width-of-an-ordering.md), no fill edges
+are added between earlier neighbours.
 
 ## Related topics
 
 - [Induced width of an ordering](../../machine-learning/probabilistic-graphical-models/induced-width-of-an-ordering.md)
+- [Width zero](constraint-width-eq-zero-iff.md): the ordinary width is zero exactly when the constraint graph has no edges, including when it has no vertices.
+- [Forests have ordinary width at most one](constraint-width-le-one-of-is-acyclic.md)
 
 ## Sources
 
