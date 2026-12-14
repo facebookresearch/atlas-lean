@@ -295,9 +295,8 @@ private lemma vertical_mod (E : G → ℕ) (n : ℕ) (hp : Function.Periodic E (
 private lemma periodic_strip_retile {ι : Type*} [Fintype ι]
     (v : ι → G) (D E : G → ℕ) (m : ℕ) (hm : 0 < m)
     (hD : Function.Periodic D (m, 0))
-    (_hE : Function.Periodic E (m, 0))
     (hEfin : (periods E).FiniteIndex)
-    (hD1 : ∀ x, D x ≤ 1) (_hE1 : ∀ x, E x ≤ 1)
+    (hD1 : ∀ x, D x ≤ 1)
     (hcov : ∀ x, ∑ i, D (x - v i) = E x) :
     ∃ D' : G → ℕ, (periods D').FiniteIndex ∧ ∀ x, ∑ i, D' (x - v i) = E x := by
   classical
@@ -438,8 +437,8 @@ private lemma periodic_retile_piece {ι : Type*} [Fintype ι]
     rw [add_sub_right_comm, hD]
   have hc₁ (x : G) : ∑ i, D₁ (x - e (v i)) = E₁ x := by
     simpa only [D₁, E₁, Function.comp_def, map_sub, e.symm_apply_apply] using hcov (e.symm x)
-  obtain ⟨d, hdf, hdcov⟩ := periodic_strip_retile (fun i => e (v i)) D₁ E₁ m hm hD₁ hE₁
-    (periods_comp_equiv E e.symm hEf) (fun x => hD1 (e.symm x)) (fun x => hE1 (e.symm x)) hc₁
+  obtain ⟨d, hdf, hdcov⟩ := periodic_strip_retile (fun i => e (v i)) D₁ E₁ m hm hD₁
+    (periods_comp_equiv E e.symm hEf) (fun x => hD1 (e.symm x)) hc₁
   refine ⟨d ∘ e, periods_comp_equiv d e hdf, ?_⟩
   intro x
   simpa only [Function.comp_def, E₁, map_sub, e.symm_apply_apply] using hdcov (e x)
