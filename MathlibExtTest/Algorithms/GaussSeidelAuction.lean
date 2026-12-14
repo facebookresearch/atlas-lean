@@ -34,11 +34,11 @@ private theorem twoBid :
 
 private def previouslyOwned : GaussSeidelAuctionState 2 where
   owner := ![some 1, none]
-  price := ![0, 0]
+  price := ![1, 0]
   owner_injective := by decide
 
 private theorem twoBidPreviouslyOwned :
-    isGaussSeidelAuctionBid twoCost previouslyOwned 0 0 1 4 := by
+    isGaussSeidelAuctionBid twoCost previouslyOwned 0 0 2 4 := by
   refine ⟨by decide, rfl, Or.inr ⟨by omega, 1, by decide, rfl, ?_⟩⟩
   intro l hl
   fin_cases l <;> simp_all [twoCost, previouslyOwned]
@@ -50,13 +50,13 @@ private def afterBid : GaussSeidelAuctionState 2 where
 
 -- Person zero takes object zero from person one, and its price becomes `4 - 1 + 1 = 4`.
 example : gaussSeidelAuctionStep twoCost 1 previouslyOwned afterBid := by
-  refine ⟨0, 0, 1, 4, ?_, twoBidPreviouslyOwned, ?_, ?_⟩
+  refine ⟨0, 0, 2, 4, ?_, twoBidPreviouslyOwned, ?_, ?_⟩
   · intro j
     fin_cases j <;> simp [previouslyOwned]
   · funext j
-    fin_cases j; rfl
+    fin_cases j <;> rfl
   · funext j
-    fin_cases j; rfl
+    fin_cases j <;> rfl
 
 private def completeOne : GaussSeidelAuctionState 1 where
   owner := ![some 0]
