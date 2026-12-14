@@ -26,7 +26,6 @@ The following holds: every context-free grammar $g$ over $\{a, b, c\}$ with $L(g
 that is, some word of $L$ has two different leftmost derivations in $g$.
 
 Sources:
-- S. Ginsburg, *The Mathematical Theory of Context-Free Languages*, McGraw-Hill, 1966.
 - M. Sipser, *Introduction to the Theory of Computation*, 3rd ed., Cengage, 2013, p. 108 and Problem
   2.29.
 

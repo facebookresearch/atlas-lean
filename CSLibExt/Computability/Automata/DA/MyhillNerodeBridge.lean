@@ -64,8 +64,7 @@ noncomputable def nerodeClassEquivNerodeQuotient : NerodeClass L ≃ L.NerodeQuo
 
 /-- **The Nerode bijection respects word classes.**
 The bijection between the Nerode classes of a language $L$ and the Nerode quotient of $L$ sends the
-Nerode class of each word $x$ to the class of $x$ in the quotient. Equivalently, its inverse sends
-the class of $x$ in the quotient to the Nerode class of $x$. -/
+Nerode class of each word $x$ to the class of $x$ in the quotient. -/
 @[simp]
 theorem nerodeClassEquivNerodeQuotient_mk (x : List Symbol) :
     nerodeClassEquivNerodeQuotient L ⟦x⟧ = ⟦x⟧ := by
@@ -74,10 +73,7 @@ theorem nerodeClassEquivNerodeQuotient_mk (x : List Symbol) :
   rfl
 
 /-- **Finitely many Nerode classes in either construction.**
-A language has finitely many Nerode classes if and only if its Nerode quotient is finite. Hence the
-quotient form of the Myhill–Nerode theorem stated with Nerode classes and the one stated with the
-Nerode
-quotient are the same statement. -/
+A language has finitely many Nerode classes if and only if its Nerode quotient is finite. -/
 theorem finite_nerodeClass_iff_finite_nerodeQuotient :
     Finite (NerodeClass L) ↔ Finite L.NerodeQuotient :=
   Equiv.finite_iff (nerodeClassEquivNerodeQuotient L)
