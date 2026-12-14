@@ -11,20 +11,36 @@ Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th p
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [The least ideal defining a Frobenius root](least-root.md)
+- [Frobenius power of an ideal](bracket-power.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on
 
+- [Coefficient powers in a containing Frobenius power](coefficient-powers.md)
+- [A Frobenius membership test for the prime exponent](prime-frobenius-membership.md)
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the coordinate functionals of the chosen finite free basis.
 
+- Faithful flatness of Frobenius in the source’s setting, §2 notation, arXiv:math/0607660v2, p. 3.
+- The basis and generating-family independence stated in the remark following Proposition 2.5, arXiv:math/0607660v2, p. 5.
+
 ## Expansion
 
-The reverse containment uses the coordinate functionals of a dual basis and the faithfully flat Frobenius test that a $q$th power in a bracket power comes from an element of the original ideal.
+The remaining step is the iterated Frobenius membership test: for every ideal $J$ of $R$, every $u\in R$, and every integer $e\geq1$,
+
+$$
+u^{p^e}\in J^{[p^e]}\quad\Longleftrightarrow\quad u\in J.
+$$
+
+The source explicitly states the test for $p$ in §2 notation and uses the test for $q=p^e$ in the proof of Proposition 2.5. The iteration step to be recorded is iteration of [the prime-exponent membership test](prime-frobenius-membership.md) using, for every integer $r\geq1$, the identity $(J^{[p^r]})^{[p]}=J^{[p^{r+1}]}$ from [Generators and iteration of Frobenius powers](generators-and-iteration.md). The source passages do not state this iterated membership result separately, so it remains an open proof dependency.
+
+[Coefficient powers in a containing Frobenius power](coefficient-powers.md) records the dual-basis calculation before the membership test. It gives membership of $a_{ij}^q$ in $J^{[q]}$; the open iterated test is the step needed to obtain $a_{ij}\in J$.
+
+These source steps are in M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, Michigan Math. J. 57 (2008), 43–61, §2 notation and §2.1, proof of Proposition 2.5; the open copy arXiv:math/0607660v2 (1 May 2007) has the prime-exponent test on p. 3 and the proof on pp. 5–6.
 
 ## Related results
 
