@@ -10,6 +10,7 @@ module
 
 import Batteries.Util.ProofWanted
 public import Mathlib.Data.Nat.Nth
+public import MathlibExt.NumberTheory.MallowsRepresentationMallowsOddIndexGap
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
@@ -20,6 +21,11 @@ public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 
 Statements from Takanori Hida, *The Mallows Representation of the Irrational Numbers*,
 INTEGERS 25 (2025), Article A78.
+
+The parity alphabet `MallowsParityLetter`, the admissible set `mallowsAdmissible` and the odd
+positions `mallowsOddIndex` are defined in
+`MathlibExt.NumberTheory.MallowsRepresentationMallowsOddIndexGap`, which proves
+`mallowsOddIndex_gap`.
 
 Fractions are pairs `(n, m) : ℕ × ℕ` (numerator, denominator); a vertex of the Stern–Brocot
 or Mallows tree is encoded by its path from the root (a list of letters) or by the gap
@@ -58,19 +64,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 inductive SternBrocotLetter
   | L
   | R
-  deriving DecidableEq
-
-/-- **The parity alphabet.** The parity alphabet consists of the four letters $O_L$, $E_R$, $O_R$
-and $E_L$. The intermediate set $I$ linking the Stern–Brocot and Mallows representations is a set
-of infinite sequences over this alphabet.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-inductive MallowsParityLetter
-  | OL
-  | ER
-  | OR
-  | EL
   deriving DecidableEq
 
 /-- **Real value of a fraction encoded as a pair.** The pair $(n, m)$ of natural numbers encodes
@@ -479,23 +472,6 @@ theorem mallowsQ_small (x : ℕ → SternBrocotLetter) (h0 : x 0 = .R) (h1 : x 1
     mallowsQ x 0 = .OL ∧ mallowsQ x 1 = .ER ∧ mallowsQ x 2 = .OR := by
   simp [mallowsQ, mallowsQStep, h0, h1]
 
-/-- **The admissible parity sequences $I$.** The set $I$ consists of the infinite sequences
-$x = (x_0, x_1, \dots)$ over the alphabet $\{O_L, E_R, O_R, E_L\}$ such that $x_0 = O_L$; no two
-consecutive terms $(x_j, x_{j+1})$ form one of the pairs $(O_L, O_R)$, $(O_L, E_L)$,
-$(E_R, E_L)$, $(E_R, E_R)$, $(O_R, O_L)$, $(O_R, E_R)$, $(E_L, E_L)$, $(E_L, E_R)$; $x$ is not
-eventually constant equal to $O_L$, nor eventually constant equal to $O_R$; and no tail of $x$
-is the periodic sequence $(O_L, E_R, O_L, E_R, \dots)$ or $(O_R, E_L, O_R, E_L, \dots)$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-def mallowsAdmissible : Set (ℕ → MallowsParityLetter) :=
-  {x | x 0 = .OL ∧
-    (∀ j, (x j, x (j + 1)) ∉ [(.OL, .OR), (.OL, .EL), (.ER, .EL), (.ER, .ER), (.OR, .OL),
-      (.OR, .ER), (.EL, .EL), (.EL, .ER)]) ∧
-    (¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .OL) ∧ (¬ ∃ j₀, ∀ j, j₀ ≤ j → x j = .OR) ∧
-    (¬ ∃ j₀, ∀ t, x (j₀ + 2 * t) = .OL ∧ x (j₀ + 2 * t + 1) = .ER) ∧
-    (¬ ∃ j₀, ∀ t, x (j₀ + 2 * t) = .OR ∧ x (j₀ + 2 * t + 1) = .EL)}
-
 /-- **The constant sequence $O_L O_L O_L \cdots$ is not admissible.** The constant sequence whose
 every term is $O_L$ does not belong to the set $I$ of admissible sequences over
 $\{O_L, E_R, O_R, E_L\}$.
@@ -505,19 +481,6 @@ Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, I
 theorem const_OL_not_mem_mallowsAdmissible :
     (fun _ => MallowsParityLetter.OL) ∉ mallowsAdmissible :=
   fun h => h.2.2.1 ⟨0, fun _ _ => rfl⟩
-
-/-- **Odd positions of a parity sequence.** Let $x = x_0 x_1 x_2 \cdots$ be an infinite sequence
-over the parity alphabet $\{O_L, E_R, O_R, E_L\}$, and call a position $j \ge 0$ odd when
-$x_j \in \{O_L, O_R\}$. For $i \ge 0$, the $i$-th odd position of $x$ is the $(i+1)$-st smallest
-odd position of $x$, and it is $0$ by convention when $x$ has at most $i$ odd positions.
-
-In the source, positions are numbered from $1$ and the odd positions are enumerated as
-$o(1) < o(2) < \cdots$; the $i$-th odd position here is $o(i+1) - 1$.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Section 3. -/
-noncomputable def mallowsOddIndex (x : ℕ → MallowsParityLetter) : ℕ → ℕ :=
-  Nat.nth fun j => x j = .OL ∨ x j = .OR
 
 /-- **The first odd position of a sequence starting with $O_L$.** Let $x = x_0 x_1 x_2 \cdots$
 be an infinite sequence over the parity alphabet $\{O_L, E_R, O_R, E_L\}$ with $x_0 = O_L$, and
@@ -767,22 +730,6 @@ public theorem_wanted sternBrocotFrac_parity_side (α : ℝ) (hα : α ∈ Set.I
         mallowsQ (sternBrocotRep α) j = .OL ∨ mallowsQ (sternBrocotRep α) j = .EL) ∧
       (sternBrocotFrac α j = (mallowsLabel w).2 →
         mallowsQ (sternBrocotRep α) j = .OR ∨ mallowsQ (sternBrocotRep α) j = .ER)
-
-/-- **Gaps between odd letters of admissible sequences.** Let $x = x_0 x_1 x_2 \cdots$ be a
-sequence in the admissible set $I$ over the letters $O_L$, $E_R$, $O_R$, $E_L$, and for
-$i \ge 0$ let $p_i$ be the $i$-th position (counting from $0$) at which $x$ has one of the
-letters $O_L$, $O_R$. Then for every $i \ge 0$, $p_{i+1} > p_i + 1$ holds if and only if
-$p_{i+1} = p_i + 2$.
-
-Since the positions increase, this says that consecutive positions of $O_L$ or $O_R$ are at
-distance one or two.
-
-Source: Takanori Hida, *The Mallows Representation of the Irrational Numbers*, INTEGERS 25
-(2025), Article A78, Proposition 7 (`integers-2025-A78-prop-7`). -/
-public theorem_wanted mallowsOddIndex_gap (x : ℕ → MallowsParityLetter)
-    (hx : x ∈ mallowsAdmissible) (i : ℕ) :
-    mallowsOddIndex x i + 1 < mallowsOddIndex x (i + 1) ↔
-      mallowsOddIndex x (i + 1) = mallowsOddIndex x i + 2
 
 /-- **Hida's map $T$ is a bijection from $I$ onto the Mallows representations.** Let $I$ be the
 set of admissible sequences over $\{O_L, E_R, O_R, E_L\}$, let $T$ be Hida's map from sequences
