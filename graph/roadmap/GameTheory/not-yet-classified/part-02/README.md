@@ -27,7 +27,6 @@
 - [Weighted Envy Freeness](weighted-envy-freeness/README.md)
 - [Zero Sum Parallel Sum](zero-sum-parallel-sum/README.md)
 - [Nisan-Ronen lower bound (factor 2)](exists-task-count-not-is-approximate-of.md)
-- [Strong Nash equilibria are Pareto optimal pure Nash equilibria](is-pure-nash-and-pareto-optimal.md)
 - [The best Nash equilibrium need not minimize the potential](best-nash-not-potential-minimizer.md)
 - [Valid reductions for the maximin share](maximin-share-le-restricted-maximin-shar.md)
 - [Block-affine polynomials are realized as expected pure-strategy costs](eval-cost-polynomial-some-eq-of-block-af.md)
