@@ -16,7 +16,7 @@ It is asymptotically $N(0,1)$ under the null and is the locally optimal test whe
 
 ## Depends on
 
-- [Trend statistic of a case-control table](../../../genomic-prediction-from-summary-statistics/trend-stat.md)
+- [Trend statistic of a case-control table](../../../polygenic-scores/genomic-prediction-from-summary-statistics/trend-stat.md)
 
 ## Expansion
 
