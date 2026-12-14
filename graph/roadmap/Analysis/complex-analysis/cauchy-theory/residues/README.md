@@ -14,3 +14,7 @@
 
 - [The residue does not depend on the holomorphic coordinate](residue-comp-mul-deriv.md)
 - [Invariance of the residue under an analytic coordinate change](residue-comp-mul-deriv-of-analytic-at.md)
+
+## Harmonic functions on a punctured disc
+
+- [The derivative of a local holomorphic real-part representation has real residue](the-residue-of-the-derivatives-of-local-holomorphic-real-parts.md)
