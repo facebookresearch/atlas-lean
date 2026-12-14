@@ -399,7 +399,15 @@ private lemma pairing_five :
       ((tensorHom sourceFive (𝟙 source)).f 2 ≫ (pairing 2).f 2) =
     ιTensorObj source source p q 2 h ≫
       ((pairing 2).f 2 ≫ targetFive.f 2)
-  rw [← Category.assoc, ιTensorObj_tensorHom, Category.assoc]
+  have hι : ιTensorObj source source p q 2 h ≫
+      (tensorHom sourceFive (𝟙 source)).f 2 =
+      (sourceFive.f p ⊗ₘ 𝟙 (source.X q)) ≫
+        ιTensorObj source source p q 2 h := by
+    simpa only [HomologicalComplex.tensorHom, HomologicalComplex.ιTensorObj,
+      HomologicalComplex.id_f, CategoryTheory.MonoidalCategory.tensorHom_def_assoc] using!
+      HomologicalComplex.ι_mapBifunctorMap sourceFive (𝟙 source)
+        (CategoryTheory.MonoidalCategory.curriedTensor C) shape p q 2 h
+  rw [← Category.assoc, hι, Category.assoc]
   change (sourceFive.f p ⊗ₘ 𝟙 (source.X q)) ≫
       pairAt (pairing 2) p q 2 h =
     pairAt (pairing 2) p q 2 h ≫ targetFive.f 2
@@ -409,7 +417,10 @@ private lemma pairing_five :
     · subst q
       apply ModuleCat.hom_ext
       apply TensorProduct.ext
-      intro x y
+      apply LinearMap.ext
+      intro x
+      apply LinearMap.ext
+      intro y
       obtain ⟨r, rfl⟩ := sourceValue_surjective x
       obtain ⟨s, rfl⟩ := sourceValue_surjective y
       change (pairAt (pairing 2) 1 1 2 rfl).hom
