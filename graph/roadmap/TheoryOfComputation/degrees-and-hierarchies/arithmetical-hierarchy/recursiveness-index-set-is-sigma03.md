@@ -20,6 +20,7 @@ where the relation $W_e \cup W_{e'} = \mathbb N$ of $(e, e')$ is $\Pi^0_2$ and t
 - [A predicate is computable iff it and its negation are recursively enumerable](../../computability/decidable-and-recognizable-predicates/computable-iff-c-e-and-co-c-e.md)
 - [Monotonicity of the Π hierarchy](pi-mono.md)
 - [The hierarchy is closed under computable precomposition](comp-closure.md)
+- [Σₙ and Πₙ are closed under like quantifiers, conjunction and disjunction](sigma-pi-closed-under-like-quantifiers-and-connectives.md)
 
 ## Sources
 
