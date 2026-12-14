@@ -443,6 +443,103 @@ class InTopic(unittest.TestCase):
             with self.subTest(page=page):
                 self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
 
+    def test_parts_within_parts_are_passed_over_as_one_part_is(self) -> None:
+        for page, expected in (("Algebra/groups/part-02/part-04/sylow-theorems/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/part-01/sylow-theorems/x/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/sylow.md", True),
+                               ("Algebra/groups/part-02/part-04/group-basics/sylow.md", False)):
+            with self.subTest(page=page):
+                self.assertEqual(batch.in_topic(page, "Algebra/groups", "Sylow theorems"), expected)
+                self.assertEqual(batch.in_topic_folder(page, "Algebra/groups", "Sylow theorems"),
+                                 expected and not page.endswith("part-04/sylow.md"))
+
+    def test_a_folder_whose_page_carries_the_topic_s_title_is_its_folder(self) -> None:
+        field, title = "Biology/mathematical-neuroscience", "Neural coding, decision making and brain networks"
+        headings = {f"{field}/part-02": "Information, causation and spike-train statistics",
+                    f"{field}/part-02/part-04": title, f"{field}/part-02/part-04/brain-and-cognitive-science":
+                    "Brain and cognitive science", f"{field}/coding": title, f"{field}/other": "Other"}
+        heading = headings.get
+        for page, by_title in ((f"{field}/part-02/part-04/brain-and-cognitive-science/memory/recognition.md", True),
+                               (f"{field}/part-02/part-04/x.md", True),
+                               (f"{field}/coding/x.md", True), (f"{field}/part-02/coding/x.md", False),
+                               (f"{field}/other/x.md", False),
+                               (f"{field}/part-02/actual-causation/x.md", False)):
+            with self.subTest(page=page):
+                # Without the folder pages' titles, only the title's slug names the topic's folder, as before: a page
+                # right in the field's parts is where a topic of one page goes, in no topic's folder.
+                self.assertFalse(batch.in_topic_folder(page, field, title))
+                self.assertEqual(batch.in_topic(page, field, title), page.endswith("/part-02/part-04/x.md"))
+                self.assertEqual(batch.in_topic(page, field, title, heading=heading), by_title)
+                self.assertEqual(batch.in_topic_folder(page, field, title, heading=heading), by_title)
+        # A folder a placement names stays the one folder, whatever the titles say.
+        self.assertFalse(batch.in_topic(f"{field}/coding/x.md", field, title, "named", heading))
+        self.assertTrue(batch.in_topic(f"{field}/named/x.md", field, title, "named", heading))
+        # The slug still names the topic's folder, and a page right in the field or its parts is still in a topic of
+        # one page.
+        slug = batch.wiki.slugify(title)
+        self.assertTrue(batch.in_topic(f"{field}/part-02/{slug}/x.md", field, title, heading=heading))
+        self.assertTrue(batch.in_topic(f"{field}/part-02/x.md", field, title, heading=heading))
+        self.assertFalse(batch.in_topic_folder(f"{field}/part-02/x.md", field, title, heading=heading))
+
+    def test_a_page_is_in_the_innermost_topic_folder_on_its_path_only(self) -> None:
+        # A part whose page carries one topic's title holds a folder of another topic: a page in that folder is in
+        # the inner topic, not in both; a page elsewhere in the part is in the outer one.
+        field = "Biology/mathematical-neuroscience"
+        outer, inner = "Neural coding, decision making and brain networks", "Brain and cognitive science"
+        heading = {f"{field}/part-02": "Information, causation and spike-train statistics",
+                   f"{field}/part-02/part-04": outer,
+                   f"{field}/part-02/part-04/brain-and-cognitive-science": inner}.get
+        topics = {(outer, None), (inner, None)}
+        for page, home in ((f"{field}/part-02/part-04/brain-and-cognitive-science/perception/x.md", inner),
+                           (f"{field}/part-02/part-04/brain-and-cognitive-science/x.md", inner),
+                           (f"{field}/part-02/part-04/copula-models-of-spike-counts/x.md", outer),
+                           (f"{field}/part-02/part-04/x.md", outer)):
+            for title in (outer, inner):
+                with self.subTest(page=page, title=title):
+                    self.assertEqual(batch.in_topic(page, field, title, None, heading, topics), title == home)
+                    self.assertEqual(batch.in_topic_folder(page, field, title, None, heading, topics), title == home)
+            self.assertEqual(batch.topic_of_page(page, field, heading, topics), (frozenset({home}), None))
+        # Outside the part, and in a part that carries no topic's title, a page is in a topic's folder or right in
+        # the field, as before.
+        self.assertIsNone(batch.topic_of_page(f"{field}/part-02/x.md", field, heading, topics))
+        self.assertTrue(batch.in_topic(f"{field}/part-02/x.md", field, inner, None, heading, topics))
+        self.assertFalse(batch.in_topic(f"{field}/part-02/actual-causation/x.md", field, inner, None, heading, topics))
+
+    def test_the_title_a_named_folder_s_page_carries_is_that_topic_s_too(self) -> None:
+        # littles-law/ is the slug of one topic's title and carries another's: the two are one topic, so that a page
+        # the sync gives the second (titled_home) is in its topic.
+        field = "Probability/queueing-theory"
+        slugged, carried = "Littles Law", "Little's law"
+        heading = {f"{field}/littles-law": carried}.get
+        topics = {(slugged, None), (carried, None)}
+        page = f"{field}/littles-law/x.md"
+        for title in (slugged, carried):
+            with self.subTest(title=title):
+                self.assertTrue(batch.in_topic(page, field, title, None, heading, topics))
+                self.assertTrue(batch.in_topic_folder(page, field, title, None, heading, topics))
+        self.assertEqual(batch.topic_of_page(page, field, heading, topics), (frozenset({slugged, carried}), None))
+        # Without the page's title, the slug alone names the folder, as before.
+        self.assertFalse(batch.in_topic(page, field, carried, None, None, topics))
+        # A folder a key names: the title its page carries is that topic's too.
+        keyed, other = ("Cohomology of profinite groups", "profinite-group-cohomology"), "Profinite group cohomology"
+        heading = {f"{field}/profinite-group-cohomology": other}.get
+        topics = {keyed, (other, None)}
+        page = f"{field}/profinite-group-cohomology/x.md"
+        self.assertTrue(batch.in_topic(page, field, keyed[0], keyed[1], heading, topics))
+        self.assertTrue(batch.in_topic(page, field, other, None, heading, topics))
+        self.assertEqual(batch.topic_of_page(page, field, heading, topics),
+                         (frozenset({keyed[0], other}), "profinite-group-cohomology"))
+
+    def test_titles_whose_slugs_name_one_folder_are_one_topic(self) -> None:
+        field = "Biology/population-genetics/selection-migration-and-transmission"
+        one, other = "Selection drives and polygenic adaptation", "Selection, drives, and polygenic adaptation"
+        self.assertEqual(batch.wiki.slugify(one), batch.wiki.slugify(other))
+        page = f"{field}/{batch.wiki.slugify(one)}/x.md"
+        topics = {(one, None), (other, None)}
+        for title in (one, other):
+            self.assertTrue(batch.in_topic_folder(page, field, title, None, None, topics))
+        self.assertEqual(batch.topic_of_page(page, field, None, topics), (frozenset({one, other}), None))
+
 
 class TopicFolder(unittest.TestCase):
     def test_a_topic_s_named_folder_is_its_topic_folder(self) -> None:
@@ -1441,6 +1538,67 @@ class MathFindings(unittest.TestCase):
                 self.assertEqual(batch.math_findings(text), ([], []))
 
 
+class FolderHeadings(unittest.TestCase):
+    TAXONOMY = json.dumps({"subjects": {"Analysis": {"title": "Analysis", "fields": [
+        {"slug": "complex-analysis", "title": "Complex analysis", "subfields": [
+            {"slug": "analytic-function-spaces", "title": "Spaces of analytic functions"}]}]}}, "placements": {}})
+    PAGES = {"roadmap/Analysis/complex-analysis/README.md": "# Complex analysis\n",
+             "roadmap/Analysis/complex-analysis/analytic-function-spaces/README.md": "# Spaces of analytic functions\n",
+             "roadmap/Analysis/complex-analysis/part-01/README.md": "# Bergman spaces\n",
+             "roadmap/Analysis/complex-analysis/riemann-mapping/README.md": "---\nx: y\n---\n\n# Riemann **mapping**\n"}
+
+    def setUp(self) -> None:
+        self.root = Path(tempfile.mkdtemp()).resolve()
+        self.addCleanup(shutil.rmtree, self.root, True)
+        subprocess.run(["git", "-C", str(self.root), "init", "-q", "-b", "main"], check=True)
+
+    def commit(self, folders: tuple[str, ...]) -> str:
+        """A commit whose wiki is in each of *folders*, and only there; the checkout is left at it."""
+        for folder in ("blueprint", "graph"):
+            shutil.rmtree(self.root / folder, ignore_errors=True)
+        files = {"scripts/taxonomy.json": self.TAXONOMY,
+                 **{f"{folder}/{path}": text for folder in folders for path, text in self.PAGES.items()}}
+        for path, text in files.items():
+            (self.root / path).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / path).write_text(text)
+        for args in (["add", "-A"], ["commit", "-q", "--allow-empty", "-m", "files"]):
+            subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                           check=True)
+        return subprocess.run(["git", "-C", str(self.root), "rev-parse", "HEAD"], check=True, capture_output=True,
+                              text=True).stdout.strip()
+
+    def assert_headings(self, commit: str) -> None:
+        heading = batch.folder_headings(commit)
+        self.assertIsNone(heading("Analysis/complex-analysis/analytic-function-spaces"))
+        self.assertIsNone(heading("Analysis/complex-analysis"))
+        self.assertEqual(heading("Analysis/complex-analysis/part-01"), "Bergman spaces")
+        self.assertEqual(heading("Analysis/complex-analysis/riemann-mapping"), "Riemann mapping")
+        self.assertIsNone(heading("Analysis/complex-analysis/none"))
+
+    def test_a_field_s_or_a_subfield_s_folder_carries_no_topic_s_title(self) -> None:
+        # The wiki's folder is blueprint/, or graph/ once the wiki has moved there.
+        for folder in ("blueprint", "graph"):
+            with self.subTest(folder=folder):
+                commit = self.commit((folder,))
+                with sync.relocated(root=self.root):
+                    self.assertEqual(batch.vault(), folder)
+                    self.assert_headings(commit)
+
+    def test_a_commit_from_before_the_move_is_read_in_the_checkout_s_folder(self) -> None:
+        old = self.commit(("blueprint",))
+        self.commit(("graph",))
+        with sync.relocated(root=self.root):
+            self.assertEqual(batch.vault(), "graph")
+            self.assert_headings(old)
+
+    def test_a_commit_with_both_folders_is_refused(self) -> None:
+        both = self.commit(("blueprint", "graph"))
+        self.commit(("graph",))
+        with sync.relocated(root=self.root):
+            with self.assertRaises(sync.GitError):
+                batch.folder_headings(both)("Analysis/complex-analysis/part-01")
+
+
 class FolderSizes(unittest.TestCase):
     def setUp(self) -> None:
         self.root = Path(tempfile.mkdtemp()).resolve()
@@ -1493,9 +1651,9 @@ class FolderSizes(unittest.TestCase):
         for name in names:
             files[f"{roadmap}/Algebra/{name}/README.md"] = f"# {name.capitalize()}\n"
             files[f"{roadmap}/Algebra/{name}/x.md"] = "# X\n"
+        # Front matter holds no facts, with or without an annotation: one page says `module` in its front matter and
+        # has no annotation, one says it in its front matter beside an annotation, the other in its annotation only.
         files[f"{roadmap}/Algebra/front/README.md"] = "---\nnavigation: Module\n---\n\n# Front\n"
-        # A page with an annotation, whose front matter does not count: one says `module` in its front matter only, the
-        # other in its annotation only.
         files[f"{roadmap}/Algebra/annotated/README.md"] = "---\nnavigation: module\n---\n\n# Annotated\n"
         files[f"{roadmap}/Algebra/flipped/README.md"] = "---\nnavigation: topic\n---\n\n# Flipped\n"
         # In another case; on a second row of the page; beside a declaration's kind, which voids it.
@@ -1510,7 +1668,7 @@ class FolderSizes(unittest.TestCase):
         with sync.relocated(root=self.root):
             sizes = batch.folder_sizes(commit)
         self.assertEqual(sizes, self.autoform_sizes())
-        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 120, 24, 120])
+        self.assertEqual([sizes[f"Algebra/{name}/README.md"][1] for name in names], [120, 120, 24, 24, 24, 120])
 
     def test_counted_as_autoform_counts(self) -> None:
         roadmap, module = "graph/roadmap", {"org.autoform": {"navigation": "module"}}
@@ -1524,7 +1682,7 @@ class FolderSizes(unittest.TestCase):
             f"{roadmap}/Algebra/groups/sub/c.md": "# C\n", f"{roadmap}/Algebra/groups/loose/d.md": "# D\n",
             f"{roadmap}/Algebra/groups/loose/e.md": "# E\n", f"{roadmap}/Algebra/groups/.hidden.md": "# Hidden\n",
             f"{roadmap}/Algebra/groups/notes.txt": "Notes.\n",
-            # A module's folder page, by its annotation, and by its frontmatter for one with no annotation.
+            # A module's folder page, by its annotation; front matter, which holds no facts, makes none.
             f"{roadmap}/Algebra/mod/README.md": "# Mod\n", f"{roadmap}/Algebra/mod/x.md": "# X\n",
             f"{roadmap}/Biology/front/README.md": "---\nnavigation: module\n---\n\n# Front\n",
             f"{roadmap}/Biology/front/y.md": "# Y\n",
@@ -1534,7 +1692,7 @@ class FolderSizes(unittest.TestCase):
             self.assertEqual(batch.folder_sizes(first), {
                 "README.md": (2, 64), "Algebra/README.md": (2, 24), "Algebra/groups/README.md": (5, 24),
                 "Algebra/groups/sub/README.md": (1, 24), "Algebra/mod/README.md": (1, 120),
-                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 120)})
+                "Biology/README.md": (1, 24), "Biology/front/README.md": (1, 24)})
             self.assertEqual(batch.folder_sizes(first), self.autoform_sizes())
         # Twenty more pages take the topic's folder past its limit; a page right in the roadmap makes its folder page
         # no subject index, with the limit any other page has; the module's folder stays within its own.
@@ -1721,9 +1879,9 @@ class GraphFolderReads(unittest.TestCase):
         commit = self.before_the_move("batch", self.row("b"), "Sync the graph" + trailers)
         onto = self.before_the_move("mainline", self.row("c"), "A change to main")
         self.git("checkout", "-q", "batch")
-        merged = subprocess.run(["git", "-C", str(self.root), "merge", "-q", "--no-ff", "--no-commit", onto],
-                                capture_output=True, text=True)
-        self.assertNotEqual(merged.returncode, 0)  # git cannot merge the links file
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "--no-commit", onto], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 1, merged.stdout + merged.stderr)  # git cannot merge the links file
         self.write("blueprint/links/A.jsonl", rows)
         link = self.commit(f"Merge main at {onto[:12]} into the batch {commit[:12]}" + trailers)
         self.git("checkout", "-q", "main")
@@ -1741,6 +1899,41 @@ class GraphFolderReads(unittest.TestCase):
         with self.assertRaisesRegex(batch.BatchError, f"{link} does not resolve blueprint/links/A.jsonl as the "
                                                       "three-way merge"):
             batch.check_trail(commit, [(link, onto)])
+
+    def test_a_trailing_merge_across_the_move_is_refused_as_one(self) -> None:
+        # A batch from before the move, and main's merge of the move into it, made with git: refused as a trailing merge
+        # across the move, which a refresh replaces, whatever git's merge left.
+        commit = self.before_the_move("batch", self.row("b"), "Sync the graph\n\nGraph-sync-through: " + self.base)
+        merged = subprocess.run(["git", "-C", str(self.root), "-c", "user.name=t", "-c", "user.email=t@t", "merge",
+                                 "-q", "--no-ff", "-m", "Merge main into the batch\n\nGraph-sync-through: " + self.base,
+                                 self.head], capture_output=True, text=True)
+        self.assertEqual(merged.returncode, 0, merged.stdout + merged.stderr)  # clean: git renames into graph/
+        link = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "main")
+        refused = (f"{link} is a trailing merge across the move: it merges {self.head}, whose wiki is in graph/, "
+                   f"into {commit}, whose wiki is in blueprint/; replace that trailing merge with a refresh of the "
+                   "batch onto main")
+        with self.assertRaisesRegex(batch.BatchError, refused):
+            batch.check_trail(commit, [(link, self.head)])
+        self.assertRegex(batch.trail_problem(commit, ((link, self.head),)), refused)  # the advice, as base reports it
+
+    def test_a_merge_across_the_move_with_several_merge_bases_is_refused(self) -> None:
+        # Two branches that each merged the other's first commit (a criss-cross) have two merge bases; one of them then
+        # moves the wiki. Their merge, laid out across the move, has no one base to be read from.
+        left = self.before_the_move("left", self.row("l"), "left")
+        right = self.before_the_move("right", self.row("r"), "right")
+        self.git("checkout", "-q", "left")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "left takes right", right)
+        crossed = self.git("rev-parse", "HEAD")
+        self.git("checkout", "-q", "right")
+        self.git("merge", "-q", "--no-ff", "-s", "ours", "-m", "right takes left", left)
+        self.git("mv", "blueprint", "graph")
+        moved = self.commit("the move, on right")
+        self.git("checkout", "-q", "main")
+        self.assertEqual(len(self.git("merge-base", "--all", moved, crossed).split()), 2)
+        with self.assertRaisesRegex(batch.BatchError, f"{moved}, whose wiki is in graph/, and {crossed}, whose wiki is "
+                                                      "in blueprint/, have 2 merge bases, not one"):
+            batch.merge_tree(moved, crossed)
 
     def test_a_path_git_gives_for_a_commit_is_read_there_and_others_need_no_folder(self) -> None:
         self.assertEqual(batch.blob(self.base, "blueprint/links/A.jsonl", raw=True), self.FILES["links/A.jsonl"].encode())

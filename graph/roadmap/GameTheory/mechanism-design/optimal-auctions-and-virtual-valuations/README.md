@@ -813,6 +813,13 @@ For a value with continuous positive density $f$ and distribution function $F$ o
 - [Iid Optimal Revenue pos](iid-optimal-revenue-pos.md)
 - [`AR = OPT` on `(0, H)`](anonymous-reserve-benchmark-eq-of-real-i.md)
 - [Ratio `1` on `(0, H)`](iid-regular-density-optimal-support-reve.md)
+- [Utility of a report](report-utility.md)
+- [Bayesian incentive compatibility and individual rationality, in interim form](is-bicand-bir.md)
+- [Flow](is-flow.md)
+- [Virtual value of a flow](flow-virtual-value.md)
+- [Revenue](revenue-5.md)
+- [Virtual welfare](virtual-welfare.md)
+- [Canonical flow for one item](canonical-flow.md)
 
 ## Related topics
 

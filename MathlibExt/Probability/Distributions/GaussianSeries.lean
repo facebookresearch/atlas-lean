@@ -210,8 +210,11 @@ theorem hasGaussianLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure
     exact Finset.sum_attach (range n) (fun k => X k ω)
   rwa [heq] at hG
 
-/-- For independent `X k ~ 𝓝(0, v k)`, `∑_{k < n} X k ~ 𝓝(0, ∑_{k < n} v k)`. -/
-lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+/-- **Finite sums of independent centred Gaussian variables.** On a probability space, let
+$X_k$ be independent real random variables with laws $\mathcal N(0,v_k)$ for $v_k\ge 0$.
+For every natural number $n$, the sum of the first $n$ variables has law
+$\mathcal N(0,\sum_{k<n}v_k)$. -/
+public lemma hasLaw_partialSum {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P]
     (X : ℕ → Ω → ℝ) (v : ℕ → ℝ≥0)
     (hindep : iIndepFun X P)

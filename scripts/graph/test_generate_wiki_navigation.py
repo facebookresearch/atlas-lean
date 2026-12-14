@@ -64,14 +64,12 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(
             rendered,
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
-            "# ATLAS roadmap\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
+            "# The Graph of all Maths\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
             "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
-            "## Domains\n\nApplication-specific models and their roadmaps.\n\n"
-            "- [Browse Domains](../coverage/README.md#domains)\n\n"
-            "## CSLibExt\n\nComputer-science developments and their roadmaps.\n\n"
-            "- [Browse CSLibExt](../coverage/README.md#cslibext)\n\n"
-            "## PhyslibExt\n\nPhysics developments and their roadmaps.\n\n"
-            "- [Browse PhyslibExt](../coverage/README.md#physlibext)\n",
+            "## Lean libraries\n\nThe same pages, by the Lean library that holds their declarations.\n\n"
+            "- [Domains](../coverage/README.md#domains): application-specific models.\n"
+            "- [CSLibExt](../coverage/README.md#cslibext): computer-science developments.\n"
+            "- [PhyslibExt](../coverage/README.md#physlibext): physics developments.\n",
         )
 
     def test_a_subject_without_a_region_still_appears(self):
@@ -278,7 +276,7 @@ class NavigationTests(unittest.TestCase):
     def test_an_unplaced_module_is_listed_as_not_yet_classified(self):
         targets = [_target(0, module="MathlibExt/Geometry/NewTopic"), _target(1, module="MathlibExt/Geometry/NewTopic")]
         (field,) = wiki.subject_tree("Geometry", targets, TAXONOMY).children
-        self.assertEqual(field.title, "Not yet classified")
+        self.assertEqual(field.title, "Unsorted yet")
         self.assertEqual([topic.title for topic in field.children], ["New Topic"])
 
     def test_a_module_with_one_article_is_that_article(self):
@@ -550,9 +548,10 @@ These are entry points, not separate graph regions.
 class LibraryNavigationTests(unittest.TestCase):
     def test_root_keeps_mathematical_regions_and_adds_library_entry_points(self):
         rendered = wiki.render_roadmap_root(TAXONOMY, ["Geometry", "Algebra"], None)
+        self.assertEqual(rendered.count("## Lean libraries\n"), 1)
         for library in ("Domains", "CSLibExt", "PhyslibExt"):
-            self.assertEqual(rendered.count(f"## {library}\n"), 1)
-            self.assertIn(f"(../coverage/README.md#{library.lower()})", rendered)
+            self.assertEqual(rendered.count(f"## {library}\n"), 0)
+            self.assertEqual(rendered.count(f"- [{library}](../coverage/README.md#{library.lower()}): "), 1)
         self.assertIn("[Geometry](Geometry/README.md)", rendered)
         self.assertIn("[Algebra](Algebra/README.md)", rendered)
         self.assertEqual(wiki.regions(TAXONOMY, ["Geometry", "Algebra"]), {
