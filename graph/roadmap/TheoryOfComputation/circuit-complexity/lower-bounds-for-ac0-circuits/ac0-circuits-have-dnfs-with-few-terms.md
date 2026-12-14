@@ -1,6 +1,6 @@
 # AC0 circuits have DNFs with few terms
 
-There is an absolute constant $K > 0$ such that for every depth bound $d \ge 1$ there is a polynomial $P$ with natural-number coefficients with the following property. Let $C$ be a Boolean circuit on $n \ge 1$ inputs with one output, built from NOT gates and AND and OR gates of arbitrary positive fan-in, of depth at most $d$, and let $s$ be its size counting the input nodes. Then there are a DNF $F$ (a set of terms, each a set of literals) using only the variables $x_0, \dots, x_{n-1}$, agreeing with $C$ on every Boolean assignment, and a real number $\mu$ with
+There is an absolute constant $K > 0$ such that for every depth bound $d \ge 1$ there is a polynomial $P$ with natural-number coefficients with the following property. Let $C$ be a Boolean circuit on $n \ge 1$ inputs with one output, built from NOT gates and AND and OR gates of [arbitrary positive fan-in](../unbounded-fan-in-circuits/ac-signature.md), of depth at most $d$, and let $s$ be its size counting the input nodes. Then there are a DNF $F$ (a set of terms, each a set of literals) using only the variables $x_0, \dots, x_{n-1}$, agreeing with $C$ on every Boolean assignment, and a real number $\mu$ with
 
 $$
 \mu \ge \frac{1}{\bigl(K(\log_2(s/n) + d\log_2 d)\bigr)^{d-1}}
