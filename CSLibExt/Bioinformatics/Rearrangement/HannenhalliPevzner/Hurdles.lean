@@ -661,7 +661,7 @@ theorem one_le_tau_of_card_one {U : α} (h : 𝒰 = {U}) : 1 ≤ tau P 𝒰 := b
 /-- **Existence of a good move.** A nonempty family has a move that lowers `tau` by its cost. -/
 theorem exists_move (hne : 𝒰.Nonempty) :
     (∃ X ∈ 𝒰, tau P (𝒰.erase X) + 1 ≤ tau P 𝒰) ∨
-      (∃ A ∈ 𝒰, ∃ B ∈ 𝒰, tau P (𝒰 \ pathSet P 𝒲 A B) + 2 ≤ tau P 𝒰) := by
+      (∃ A ∈ 𝒰, ∃ B ∈ 𝒰, A ≠ B ∧ tau P (𝒰 \ pathSet P 𝒲 A B) + 2 ≤ tau P 𝒰) := by
   by_cases h1 : 𝒰.card = 1
   · obtain ⟨U, hU⟩ := Finset.card_eq_one.mp h1
     left
@@ -696,7 +696,7 @@ theorem exists_move (hne : 𝒰.Nonempty) :
     rw [leaves_inter_path h𝒰 hA hB hAB, Finset.card_pair hAB]
   by_cases hF : IsFort P 𝒰
   · right
-    refine ⟨A, hA.1, B, hB.1, ?_⟩
+    refine ⟨A, hA.1, B, hB.1, hAB, ?_⟩
     rw [fort_tau hF]
     by_cases hN0 : (leaves P (𝒰 \ pathSet P 𝒲 A B) \ leaves P 𝒰).card = 0
     · have hN : leaves P (𝒰 \ pathSet P 𝒲 A B) \ leaves P 𝒰 = ∅ := Finset.card_eq_zero.mp hN0
@@ -755,7 +755,7 @@ theorem exists_move (hne : 𝒰.Nonempty) :
           simp [leaves_empty]
       have hpair' := card_leaves_pair h𝒰 hA' hB' hAB'
       rw [hN, Finset.card_empty] at hpair'
-      refine ⟨A', hA'.1, B', hB'.1, ?_⟩
+      refine ⟨A', hA'.1, B', hB'.1, hAB', ?_⟩
       have hF' : ¬ IsFort P (𝒰 \ pathSet P 𝒲 A' B') := by
         rintro ⟨h, -⟩
         rw [Nat.odd_iff] at h
@@ -782,7 +782,7 @@ theorem exists_clr_aux : ∀ (n : ℕ) (𝒰 : Finset α), 𝒰.card = n → �
     · subst hemp
       exact ⟨0, Clr.nil, by rw [tau_empty]⟩
     have hne : 𝒰.Nonempty := Finset.nonempty_iff_ne_empty.mpr hemp
-    rcases exists_move hW h𝒰 hne with ⟨X, hX, hlt⟩ | ⟨A, hA, B, hB, hlt⟩
+    rcases exists_move hW h𝒰 hne with ⟨X, hX, hlt⟩ | ⟨A, hA, B, hB, -, hlt⟩
     · have hcard : (𝒰.erase X).card < n := by
         rw [Finset.card_erase_of_mem hX, ← hc]
         exact Nat.sub_lt (Finset.card_pos.mpr hne) one_pos
