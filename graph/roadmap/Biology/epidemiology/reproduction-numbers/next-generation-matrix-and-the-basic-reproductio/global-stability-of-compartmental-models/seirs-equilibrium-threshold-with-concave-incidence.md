@@ -1,6 +1,6 @@
 # Equilibrium threshold for SEIRS with concave incidence
 
-Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume conditions (2.1)–(2.3), and use
+Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$ and incidence $f(S,I,N)$ independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume the general-incidence hypotheses of that model, and use
 
 $$
 R_0=\frac{\theta f_I(N,0,N)}{(\theta+\mu)(\delta+\mu)},

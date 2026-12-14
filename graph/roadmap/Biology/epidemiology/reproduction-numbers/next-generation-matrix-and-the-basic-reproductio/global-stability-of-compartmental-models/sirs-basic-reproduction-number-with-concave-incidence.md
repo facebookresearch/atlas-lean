@@ -14,7 +14,7 @@ $$
 f_I(S,I,N)>0,\qquad f_S(S,I,N)>0,\qquad f_{II}(S,I,N)\le0,
 $$
 
-where $f_I=\partial f/\partial I$, $f_S=\partial f/\partial S$ and $f_{II}=\partial^2 f/\partial I^2$. These are conditions (2.1)–(2.3).
+where $f_I=\partial f/\partial I$, $f_S=\partial f/\partial S$ and $f_{II}=\partial^2 f/\partial I^2$.
 
 The reduced SIRS model is
 

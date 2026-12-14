@@ -1,6 +1,6 @@
 # Incidence slope at a SIRS endemic equilibrium
 
-Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$, incidence $f(S,I,N)$, birth and death rate $\mu$, recovery rate $\delta$ and loss-of-immunity rate $\alpha$. Assume conditions (2.1)–(2.3).
+Consider the [SIRS model with concave incidence](sirs-basic-reproduction-number-with-concave-incidence.md), with constant population $N$, incidence $f(S,I,N)$, birth and death rate $\mu$, recovery rate $\delta$ and loss-of-immunity rate $\alpha$. Assume the general-incidence hypotheses of that model.
 
 Let $Q^*=(S^*,I^*)$ be a positive endemic equilibrium, so $S^*>0$ and $I^*>0$ and both right-hand sides of the reduced SIRS equations vanish there. Then
 

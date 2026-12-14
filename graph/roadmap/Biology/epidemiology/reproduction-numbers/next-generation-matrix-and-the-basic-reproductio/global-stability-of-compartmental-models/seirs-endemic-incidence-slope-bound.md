@@ -1,6 +1,6 @@
 # Incidence slope at a SEIRS endemic equilibrium
 
-Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population and $f(S,I,N)$ the incidence, independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume conditions (2.1)–(2.3).
+Consider the [SEIRS model with concave incidence](seirs-basic-reproduction-number-with-concave-incidence.md). Let $N$ be the constant population and $f(S,I,N)$ the incidence, independent of the exposed population $E$. Let $\mu$, $\delta$ and $\alpha$ be the birth and death, recovery and loss-of-immunity rates, and let $\theta$ be the coefficient of $E$ in the equation for $\dot I$. Assume the general-incidence hypotheses of that model.
 
 Let $Q^*=(S^*,E^*,I^*)$ be a positive endemic equilibrium: $S^*,E^*,I^*>0$, and all three right-hand sides of the reduced SEIRS equations vanish there. Then
 
