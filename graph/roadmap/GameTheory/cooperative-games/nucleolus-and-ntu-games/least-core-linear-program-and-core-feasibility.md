@@ -1,6 +1,6 @@
 # Least-core linear program and core feasibility
 
-Let $v$ be a normalized real worth game on a finite set $N$ with $|N|\ge2$, and let $\varepsilon_0(v)$ be its least-core value: the minimum, over the efficient payoff vectors $x$, of the largest excess $v(S)-\sum_{i\in S}x_i$ of a proper nonempty coalition $S$ ([this minimum is attained](the-least-core-value-is-attained.md)). Consider the linear program with unrestricted real variables $x_i$ and $t$:
+Let $v$ be a normalized real worth game on a finite set $N$ with $|N|\ge2$, and let $\varepsilon_0(v)$ be its least-core value: the minimum, over the efficient payoff vectors $x$, of the [largest excess](largest-excess.md) $v(S)-\sum_{i\in S}x_i$ of a proper nonempty coalition $S$ ([this minimum is attained](the-least-core-value-is-attained.md)). Consider the linear program with unrestricted real variables $x_i$ and $t$:
 
 $$
 \min t \quad\text{subject to}\quad \sum_{i\in N}x_i=v(N),\qquad \sum_{i\in S}x_i+t\ge v(S)\quad(\varnothing\ne S\subsetneq N).
