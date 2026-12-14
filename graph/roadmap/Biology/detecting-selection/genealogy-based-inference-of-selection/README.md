@@ -65,7 +65,6 @@ Likelihood inference of a selection coefficient and of the allele-frequency traj
 - [The allele-`1` count is beta-binomial](allele-count-law-singleton.md)
 - [The beta-binomial likelihood of the supply](supply-likelihood.md)
 - [Equation (1) in beta-function form](supply-likelihood-eq-beta.md)
-- [The likelihood is the probability of the observed counts](pi-allele-count-law-singleton.md)
 - [Maximum-likelihood estimate of `θ`](is-supply-mle.md)
 - [Estimated supply](supply-estimate.md)
 - [Estimated effective population size](effective-size-estimate.md)

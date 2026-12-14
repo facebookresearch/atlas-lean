@@ -1,26 +1,19 @@
 # Beta-binomial estimation of the beneficial mutation supply from soft sweeps
 
-Suppose two distinct point mutations (alleles $1$ and $2$) produce the same beneficial phenotype, each arising at the same rate $\mu$ per genome per generation in a population of effective size $N_e$, and let $\theta = 2N_e\mu$; following the source, $\theta/2$ is the total population-wide beneficial mutation rate (the supply). After the beneficial phenotype has swept to fixation, the following hold approximately. They are the strong-selection approximations of the soft-sweep theory the source relies on (Pennings and Hermisson 2006): selection on the beneficial phenotype is strong ($N_e s \gg 1$, with $s$ its selective advantage) and the sample is small compared with the population. They are not exact identities for a finite population.
+The likelihood below is exact for the stated sampling model. Its use for soft sweeps in a finite population relies on the source’s approximation for the allele frequency; the likelihood identity does not prove that approximation.
 
-1. **Number of origins.** The partition of a sample of $n$ beneficial sequences by mutational origin is approximately distributed by Ewens' sampling formula with parameter $\theta$; in particular the probability that all $n$ sampled beneficial sequences descend from a single origin (a hard sweep in the sample) is approximately
+**Theorem.** Let $\theta > 0$, and let a finite set of populations $i$ (possibly empty) have sample sizes $n_i$ and allele-$1$ counts $k_i$, both nonnegative integers. Suppose that, independently across populations, the frequency $X_i$ of allele $1$ in population $i$ has the law $\mathrm{Beta}(\theta/2, \theta/2)$ and, given $X_i$, the number of copies of allele $1$ among the $n_i$ sampled beneficial sequences has the law $\mathrm{Binomial}(n_i, X_i)$ (the [law of the allele-$1$ count](../allele-count-law.md)). Then the probability of the observed counts $(k_i)$ is the [likelihood](../supply-likelihood.md)
 
-$$\prod_{i=1}^{n-1} \frac{i}{i + \theta} = \frac{\Gamma(n)\,\Gamma(1 + \theta)}{\Gamma(n + \theta)} .$$
+$$L(\theta) = \prod_i \binom{n_i}{k_i} \frac{(\theta/2)^{(k_i)}\,(\theta/2)^{(n_i - k_i)}}{\theta^{(n_i)}},$$
 
-2. **Allele frequency.** The frequency $X$ of allele $1$ among beneficial copies is approximately $\mathrm{Beta}(\theta/2, \theta/2)$ distributed.
+a product of beta-binomial masses. Here $x^{(j)} = x(x+1)\cdots(x+j-1)$ is the rising factorial with $x^{(0)}=1$, the product over no populations is $1$, and $n_i-k_i$ is natural subtraction (truncated at $0$). If $k_i>n_i$, the binomial coefficient and the whole factor are $0$. The same conventions apply in the beta-function formula. In beta-function form, this is the source's Equation (1), [$L(\theta) = \prod_i \binom{n_i}{k_i} B(k_i + \theta/2,\, n_i - k_i + \theta/2)/B(\theta/2, \theta/2)$](../supply-likelihood-eq-beta.md), with $B$ the beta function.
 
-If in population $i$ ($i = 1, \dots, P$) a sample of $n_i$ beneficial sequences contains $k_i$ copies of allele $1$, with $k_i \mid X_i \sim \mathrm{Binomial}(n_i, X_i)$ independently, the approximate likelihood under this model (the source's Equation (1)) is the product of beta-binomial probabilities
+## Related topics
 
-$$L(\theta) = \prod_{i=1}^{P} \binom{n_i}{k_i} \frac{B(k_i + \theta/2,\, n_i - k_i + \theta/2)}{B(\theta/2, \theta/2)},$$
-
-where $B$ is the beta function. Maximizing $L$ gives $\hat\theta$, the estimated supply is $\hat\theta/2$, and the effective size relevant for adaptation is estimated as $\hat N_e = \hat\theta/(2\mu)$. A sample containing both alleles proves a soft sweep, whatever the approximation (each allele needs its own mutation); a sample with one allele is compatible with either.
-
-## Depends on
-
-- [Ewens sampling formula](../../../population-genetics/allelic-diversity-and-sampling-formulas/ewens-sampling-formula-and-the-chinese-restauran/ewens-prob.md)
-
-## Expansion
-
-Tracing the beneficial lineages backwards during the sweep, each lineage either coalesces with another beneficial lineage or reaches a mutational origin, and under strong selection the competition between these events has, to leading order, the same Hoppe-urn structure as the infinite-alleles coalescent, with mutation parameter $\theta$; this is why the Ewens and beta laws are approximations rather than exact laws. Labelling each origin independently as allele $1$ or $2$ with probability $1/2$ splits the Ewens (Dirichlet) frequencies into a $\mathrm{Beta}(\theta/2, \theta/2)$ fraction of allele $1$; integrating the binomial against this law gives the beta-binomial factor. In the source's simulations (its Figure S4) the number of origins did not depend on whether the beneficial mutations were standing variation or arose after the environmental change. In within-patient HIV data the source exploits that reverse-transcriptase codon 103 can mutate from AAA (lysine) to either AAC or AAT (asparagine, drug resistant): 7 of 17 populations carried both codons after the sweep. The fit gives $\hat\theta \approx 0.62$, an estimated supply $\hat\theta/2 \approx 0.31$ new resistance mutations per generation, and, with $\mu \approx 2 \times 10^{-6}$, an effective size $\hat\theta/(2\mu)$ around $1.5 \times 10^5$, far below the number of infected cells and far above estimates from synonymous diversity.
+- [Single-origin probability as a product](../num-alleles-prob-one-eq-prod.md): for $\theta > 0$ and $n \ge 1$, the Ewens probability that all $n$ sampled beneficial sequences descend from a single mutational origin (a hard sweep in the sample) is $\prod_{i=1}^{n-1} i/(i + \theta)$, which is also [$\Gamma(n)\,\Gamma(1 + \theta)/\Gamma(n + \theta)$](../num-alleles-prob-one-eq-gamma.md).
+- [Maximum-likelihood estimate of $\theta$](../is-supply-mle.md): a $\hat\theta > 0$ with $L(\theta) \le L(\hat\theta)$ for every $\theta > 0$. The [estimated supply](../supply-estimate.md) is $\hat\theta/2$ and the [estimated effective size](../effective-size-estimate.md) is $\hat N_e = \hat\theta/(2\mu)$, which, for $\mu \ne 0$, [equals $N$ exactly when $\hat\theta = 2N\mu$](../effective-size-estimate-eq-iff.md).
+- [Without a two-allele sample there is no maximum-likelihood estimate](../not-is-supply-mle-of-monomorphic.md): if every sample carries a single allele and some sample has at least two sequences, no $\hat\theta$ maximizes $L$.
+- [Two alleles prove a soft sweep](../two-le-num-origins-of-allele-ne.md): if each origin carries a fixed allele and two sampled sequences carry different alleles, the sample has at least two mutational origins. In a sample of size at least two, [one allele is compatible with one origin and with two](../exists-num-origins-eq-one-and-two.md).
 
 ## Sources
 
