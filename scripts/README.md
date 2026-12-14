@@ -122,7 +122,8 @@ refused, 3 when there is no conflict and 4 when a check failed; see `scripts/lan
 
 For the pull-request pipeline health report (where pull requests wait, why throughput moved, the merge queue, review
 and queueing capacity, the ready tasks' runway and CI), see [`pipeline_health.md`](metrics/pipeline_health.md):
-`pipeline_health.py`, with `pipeline_health_html.py`, reads GitHub and the published task lists, or replays a saved
+`pipeline_health.py`, with `pipeline_health_html.py`, reads GitHub and the checkout's task snapshot (`work/`; a
+published copy of the task lists only with `--site`), or replays a saved
 snapshot offline; its tests need no network.
 
 For the regular quality review, which scores a sample of public statements on faithfulness, tactics, Mathlib
