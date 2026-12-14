@@ -8,7 +8,7 @@ Here an analytic subvariety is locally a common zero set of holomorphic function
 
 ## Depends on
 
-- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md): use a regular real-valued defining function which is real-analytic near each point.
+- [Local defining function](../../../curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md): use a regular real-valued defining function which is real-analytic near each point.
 - [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Zero Set](../../../../../Analysis/complex-analysis/several-complex-variables/analytic-nullstellensatz/zero-set.md): local common zeros of holomorphic germs, after translating the point to the origin.
 - [Closed set](../../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
