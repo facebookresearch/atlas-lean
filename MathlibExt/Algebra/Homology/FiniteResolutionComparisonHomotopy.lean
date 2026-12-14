@@ -6,24 +6,17 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 -- Author: @toskua
 module
 
 public import MathlibExt.Algebra.Homology.FiniteResolutionHomTransport
 
 /-!
-# Homotopy uniqueness and transport of finite-resolution comparisons
+# Homotopies between augmented finite-resolution comparisons
 
-Let P be preadditive, A abelian and i : P → A additive full faithful. Two augmented
-finite-resolution maps over the same base morphism are homotopic if the images of their
-resolution terms are projective. Chosen comparison maps therefore preserve identities and
-composition after passing to the homotopy category.
-
-Additive source functors transport the resolving complexes and homotopies. Homology-preserving
-target functors transport the augmentations while retaining the original resolving chain maps.
-Compatibility isomorphisms identify the image terms, and the stated projectivity hypotheses give
-comparison homotopies in the changed setting.
+For a fully faithful resolving functor, two augmented lifts of the same morphism are homotopic
+when the mapped resolution terms are projective. The resulting uniqueness gives identity and
+composition laws in the homotopy category, together with source and target transport laws.
 -/
 
 @[expose] public section
@@ -44,10 +37,8 @@ variable {R₁ : FiniteResolution i X₁} {R₂ : FiniteResolution i X₂}
 variable {R₃ : FiniteResolution i X₃}
 variable {f : X₁ ⟶ X₂} {g : X₂ ⟶ X₃}
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. For two comparisons φ,ψ over the same f, assume each i(R₁,ₙ)
-and i(R₂,ₙ) is projective, for all n ∈ ℕ. Then their resolving chain maps are homotopic in P. -/
+/-- Two augmented lifts of the same morphism are homotopic when their mapped terms are projective.
+  -/
 def comparisonHomotopyOfProjectiveTerms [i.Full] [i.Faithful]
     (φ ψ : Hom R₁ R₂ f)
     (h₁ : ∀ n : ℕ, Projective (i.obj (R₁.complex.X n)))
@@ -69,66 +60,60 @@ def comparisonHomotopyOfProjectiveTerms [i.Full] [i.Faithful]
     ((i.mapHomologicalComplex (ComplexShape.down ℕ)).map ψ.map)
     φ.augmentation_comm ψ.augmentation_comm
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. Assume i(P₀) is projective for every object P₀ of P. Any two
-augmented comparisons R₁ → R₂ over f have homotopic resolving chain maps. -/
+/-- Two augmented lifts are homotopic when all mapped resolving objects are projective. -/
 def comparisonHomotopy [i.Full] [i.Faithful] (φ ψ : Hom R₁ R₂ f)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) : Homotopy φ.map ψ.map :=
   comparisonHomotopyOfProjectiveTerms φ ψ
     (fun n => hproj (R₁.complex.X n)) (fun n => hproj (R₂.complex.X n))
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. Assume i(P₀) is projective for every object P₀ of P. For a
-finite resolution R of X₁, the chosen comparison over id_X₁ is homotopic to id_{R.complex}. -/
+/-- The chosen identity comparison is homotopic to the identity chain map. -/
 def comparisonHomotopyId [i.Full] [i.Faithful] (R : FiniteResolution i X₁)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
-    Homotopy (comparisonHom R R (𝟙 X₁) hproj).map (𝟙 R.complex) :=
-  comparisonHomotopy (comparisonHom R R (𝟙 X₁) hproj) (Hom.id R) hproj
+    Homotopy (comparisonHom R R (𝟙 X₁) (fun n => hproj (R.complex.X n)) (fun n => hproj (R.complex.X
+      n))).map (𝟙 R.complex) :=
+  comparisonHomotopy (comparisonHom R R (𝟙 X₁) (fun n => hproj (R.complex.X n)) (fun n => hproj
+    (R.complex.X n))) (Hom.id R) hproj
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. Assume i(P₀) is projective for every object P₀ of P. For a
-third resolution R₃ of X₃ and g : X₂ → X₃, the chosen comparison over g ∘ f is homotopic to the
-chosen comparison over f followed by that over g. -/
+/-- The chosen comparison of a composite is homotopic to the composite of the chosen comparisons. -/
 def comparisonHomotopyComp [i.Full] [i.Faithful]
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (R₃ : FiniteResolution i X₃) (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
-    Homotopy (comparisonHom R₁ R₃ (f ≫ g) hproj).map
-      ((comparisonHom R₁ R₂ f hproj).map ≫ (comparisonHom R₂ R₃ g hproj).map) :=
-  comparisonHomotopy (comparisonHom R₁ R₃ (f ≫ g) hproj)
-    ((comparisonHom R₁ R₂ f hproj).comp (comparisonHom R₂ R₃ g hproj)) hproj
+    Homotopy (comparisonHom R₁ R₃ (f ≫ g) (fun n => hproj (R₁.complex.X n)) (fun n => hproj
+      (R₃.complex.X n))).map
+      ((comparisonHom R₁ R₂ f (fun n => hproj (R₁.complex.X n)) (fun n => hproj (R₂.complex.X
+        n))).map ≫ (comparisonHom R₂ R₃ g (fun n => hproj (R₂.complex.X n)) (fun n => hproj
+        (R₃.complex.X n))).map) :=
+  comparisonHomotopy (comparisonHom R₁ R₃ (f ≫ g) (fun n => hproj (R₁.complex.X n)) (fun n => hproj
+    (R₃.complex.X n)))
+    ((comparisonHom R₁ R₂ f (fun n => hproj (R₁.complex.X n)) (fun n => hproj (R₂.complex.X
+      n))).comp (comparisonHom R₂ R₃ g (fun n => hproj (R₂.complex.X n)) (fun n => hproj
+      (R₃.complex.X n)))) hproj
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. Assume i(P₀) is projective for every object P₀ of P. In the
-homotopy category of nonnegative complexes in P, the chosen comparison of R with itself over
-id_X is the identity of [R.complex]. -/
+/-- The identity comparison maps to the identity in the homotopy category. -/
 theorem comparisonHom_quotient_id [i.Full] [i.Faithful] (R : FiniteResolution i X₁)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom R R (𝟙 X₁) hproj).map =
+        (comparisonHom R R (𝟙 X₁) (fun n => hproj (R.complex.X n)) (fun n => hproj (R.complex.X
+          n))).map =
       𝟙 ((HomotopyCategory.quotient P (ComplexShape.down ℕ)).obj R.complex) := by
   simpa only [CategoryTheory.Functor.map_id] using
     HomotopyCategory.eq_of_homotopy _ _ (comparisonHomotopyId R hproj)
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. Assume i(P₀) is projective for every object P₀ of P. The
-homotopy class of the chosen comparison over g ∘ f is the composite of the homotopy classes of
-the chosen comparisons over f and g. -/
+/-- Chosen comparisons preserve composition in the homotopy category. -/
 theorem comparisonHom_quotient_comp [i.Full] [i.Faithful]
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂)
     (R₃ : FiniteResolution i X₃) (f : X₁ ⟶ X₂) (g : X₂ ⟶ X₃)
     (hproj : ∀ P₀ : P, Projective (i.obj P₀)) :
     (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-        (comparisonHom R₁ R₃ (f ≫ g) hproj).map =
+        (comparisonHom R₁ R₃ (f ≫ g) (fun n => hproj (R₁.complex.X n)) (fun n => hproj (R₃.complex.X
+          n))).map =
       (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-          (comparisonHom R₁ R₂ f hproj).map ≫
+          (comparisonHom R₁ R₂ f (fun n => hproj (R₁.complex.X n)) (fun n => hproj (R₂.complex.X
+            n))).map ≫
         (HomotopyCategory.quotient P (ComplexShape.down ℕ)).map
-          (comparisonHom R₂ R₃ g hproj).map := by
+          (comparisonHom R₂ R₃ g (fun n => hproj (R₂.complex.X n)) (fun n => hproj (R₃.complex.X
+            n))).map := by
   simpa only [CategoryTheory.Functor.map_comp] using
     HomotopyCategory.eq_of_homotopy _ _ (comparisonHomotopyComp R₁ R₂ R₃ f g hproj)
 
@@ -138,40 +123,23 @@ variable {Q : Type uQ} [Category.{vQ} Q] [Preadditive Q]
 variable {j : Q ⥤ A} [j.Additive]
 variable (F : P ⥤ Q) [F.Additive] (e : F ⋙ j ≅ i)
 
-/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
-and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose image commutes with
-augmentation. Let Q be preadditive, j : Q → A additive, and F : P → Q additive with
-compatibility e : j ∘ F ≅ i. A homotopy between two augmented resolving maps φ,ψ is sent by F to
-a homotopy between their source-changed comparison maps, with the compatibility e supplying
-their augmentations. -/
+/-- Apply the additive source functor to a homotopy between augmented comparisons. -/
 def Hom.mapSourceHomotopy (φ ψ : Hom R₁ R₂ f) (h : Homotopy φ.map ψ.map) :
     Homotopy (φ.mapSource F e).map (ψ.mapSource F e).map :=
   F.mapHomotopy h
 
-/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
-and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose image commutes with
-augmentation. Let Q be preadditive, j : Q → A additive, and F : P → Q additive with
-compatibility e : j ∘ F ≅ i. The resolution-degree-(n,m) component of the transported homotopy
-is F applied to the original homotopy component h(n,m). -/
+/-- Source transport applies the source functor to each homotopy component. -/
 theorem Hom.mapSourceHomotopy_hom (φ ψ : Hom R₁ R₂ f) (h : Homotopy φ.map ψ.map)
     (n m : ℕ) : (Hom.mapSourceHomotopy F e φ ψ h).hom n m = F.map (h.hom n m) :=
   rfl
 
-/-- Let P,Q be preadditive, A abelian, i : P → A and j : Q → A additive, and F : P → Q additive with
-jF ≅ i. For a finite resolution R of X and n ∈ ℕ, projectivity of i(Rₙ) implies projectivity of
-j(F(Rₙ)), by the component of the compatibility isomorphism. -/
+/-- The source compatibility isomorphism transports projectivity of a mapped resolution term. -/
 theorem mapSource_projective_term (R : FiniteResolution i X₁) (n : ℕ)
     (h : Projective (i.obj (R.complex.X n))) :
     Projective (j.obj ((R.mapSource F e).complex.X n)) :=
   Projective.of_iso (e.app (R.complex.X n)).symm h
 
-/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
-and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose image commutes with
-augmentation. Let Q be preadditive, j : Q → A additive, and F : P → Q additive with
-compatibility e : j ∘ F ≅ i. Assume j is full faithful and the original image terms of R₁,R₂
-under i are projective. The source transport of a comparison φ is homotopic to any augmented
-comparison over f between the source-changed resolutions, because compatibility transports term
-projectivity. -/
+/-- Compare a source-transported augmented lift with another lift using mapped term projectivity. -/
 def sourceComparisonHomotopy [j.Full] [j.Faithful]
     (φ : Hom R₁ R₂ f) (ψ : Hom (R₁.mapSource F e) (R₂.mapSource F e) f)
     (h₁ : ∀ n : ℕ, Projective (i.obj (R₁.complex.X n)))
@@ -181,21 +149,20 @@ def sourceComparisonHomotopy [j.Full] [j.Faithful]
     (fun n => mapSource_projective_term F e R₁ n (h₁ n))
     (fun n => mapSource_projective_term F e R₂ n (h₂ n))
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. Assume i(P₀) is projective for every object P₀ of P. Let Q be
-preadditive, j : Q → A additive, and F : P → Q additive with compatibility e : j ∘ F ≅ i. Assume
-j is full faithful and every j(Q₀) is projective. The F-transport of the chosen original
-comparison over f is homotopic to the chosen comparison between the source-changed finite
+/-- Source transport of a chosen comparison is homotopic to the comparison of the transported
 resolutions. -/
 def comparisonHomotopySourceChange [i.Full] [i.Faithful] [j.Full] [j.Faithful]
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂) (f : X₁ ⟶ X₂)
     (hprojP : ∀ P₀ : P, Projective (i.obj P₀))
     (hprojQ : ∀ Q₀ : Q, Projective (j.obj Q₀)) :
-    Homotopy ((comparisonHom R₁ R₂ f hprojP).mapSource F e).map
-      (comparisonHom (R₁.mapSource F e) (R₂.mapSource F e) f hprojQ).map :=
-  sourceComparisonHomotopy F e (comparisonHom R₁ R₂ f hprojP)
-    (comparisonHom (R₁.mapSource F e) (R₂.mapSource F e) f hprojQ)
+    Homotopy ((comparisonHom R₁ R₂ f (fun n => hprojP (R₁.complex.X n)) (fun n => hprojP
+      (R₂.complex.X n))).mapSource F e).map
+      (comparisonHom (R₁.mapSource F e) (R₂.mapSource F e) f (fun n => hprojQ ((R₁.mapSource F
+        e).complex.X n)) (fun n => hprojQ ((R₂.mapSource F e).complex.X n))).map :=
+  sourceComparisonHomotopy F e (comparisonHom R₁ R₂ f (fun n => hprojP (R₁.complex.X n)) (fun n =>
+    hprojP (R₂.complex.X n)))
+    (comparisonHom (R₁.mapSource F e) (R₂.mapSource F e) f (fun n => hprojQ ((R₁.mapSource F
+      e).complex.X n)) (fun n => hprojQ ((R₂.mapSource F e).complex.X n)))
     (fun n => hprojP (R₁.complex.X n)) (fun n => hprojP (R₂.complex.X n))
 
 end SourceChange
@@ -206,31 +173,17 @@ variable {B : Type uB} [Category.{vB} B] [Abelian B]
 variable {j : P ⥤ B} [j.Additive]
 variable (H : A ⥤ B) [H.Additive] [H.PreservesHomology] (e : i ⋙ H ≅ j)
 
-/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
-and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose image commutes with
-augmentation. Let B be abelian, j : P → B additive, and H : A → B additive and
-homology-preserving, with compatibility e : H ∘ i ≅ j. Target transport leaves the resolving
-complexes and their chain maps in P unchanged. Thus a homotopy h between φ and ψ is also a
-homotopy between their target-changed comparison maps over H(f). -/
+/-- Target transport retains a homotopy between resolving chain maps. -/
 def Hom.mapTargetHomotopy (φ ψ : Hom R₁ R₂ f) (h : Homotopy φ.map ψ.map) :
     Homotopy (φ.mapTarget H e).map (ψ.mapTarget H e).map :=
   h
 
-/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
-and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose image commutes with
-augmentation. Let B be abelian, j : P → B additive, and H : A → B additive and
-homology-preserving, with compatibility e : H ∘ i ≅ j. Every component h(n,m) of the original
-homotopy remains the same morphism in P under target transport. -/
+/-- Target transport retains every homotopy component. -/
 theorem Hom.mapTargetHomotopy_hom (φ ψ : Hom R₁ R₂ f) (h : Homotopy φ.map ψ.map)
     (n m : ℕ) : (Hom.mapTargetHomotopy H e φ ψ h).hom n m = h.hom n m :=
   rfl
 
-/-- Let P be preadditive, A abelian and i : P → A additive. Let R₁,R₂ be finite resolutions of X₁,X₂
-and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose image commutes with
-augmentation. Let B be abelian, j : P → B additive, and H : A → B additive and
-homology-preserving, with compatibility e : H ∘ i ≅ j. Assume j is full faithful and the terms
-of the two resolving complexes have projective j-images. The target transport of φ is homotopic
-to any augmented comparison over H(f) between the target-changed resolutions. -/
+/-- Compare a target-transported augmented lift with another lift using mapped term projectivity. -/
 def targetComparisonHomotopy [j.Full] [j.Faithful]
     (φ : Hom R₁ R₂ f)
     (ψ : Hom (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f))
@@ -239,21 +192,20 @@ def targetComparisonHomotopy [j.Full] [j.Faithful]
     Homotopy (φ.mapTarget H e).map ψ.map :=
   comparisonHomotopyOfProjectiveTerms (φ.mapTarget H e) ψ h₁ h₂
 
-/-- Let P be preadditive, A abelian and i : P → A additive full faithful. Let R₁,R₂ be finite
-resolutions of X₁,X₂ and f : X₁ → X₂. A comparison is a chain map of resolving complexes whose
-image commutes with augmentation. Assume i(P₀) is projective for every object P₀ of P. Let B be
-abelian, j : P → B additive, and H : A → B additive and homology-preserving, with compatibility
-e : H ∘ i ≅ j. Assume j is full faithful and every j(P₀) is projective. The target transport of
-the chosen comparison over f is homotopic to the chosen comparison over H(f) between the
-target-changed resolutions. -/
+/-- Target transport of a chosen comparison is homotopic to the comparison of the transported
+resolutions. -/
 def comparisonHomotopyTargetChange [i.Full] [i.Faithful] [j.Full] [j.Faithful]
     (R₁ : FiniteResolution i X₁) (R₂ : FiniteResolution i X₂) (f : X₁ ⟶ X₂)
     (hprojA : ∀ P₀ : P, Projective (i.obj P₀))
     (hprojB : ∀ P₀ : P, Projective (j.obj P₀)) :
-    Homotopy ((comparisonHom R₁ R₂ f hprojA).mapTarget H e).map
-      (comparisonHom (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f) hprojB).map :=
-  targetComparisonHomotopy H e (comparisonHom R₁ R₂ f hprojA)
-    (comparisonHom (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f) hprojB)
+    Homotopy ((comparisonHom R₁ R₂ f (fun n => hprojA (R₁.complex.X n)) (fun n => hprojA
+      (R₂.complex.X n))).mapTarget H e).map
+      (comparisonHom (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f) (fun n => hprojB ((R₁.mapTarget
+        H e).complex.X n)) (fun n => hprojB ((R₂.mapTarget H e).complex.X n))).map :=
+  targetComparisonHomotopy H e (comparisonHom R₁ R₂ f (fun n => hprojA (R₁.complex.X n)) (fun n =>
+    hprojA (R₂.complex.X n)))
+    (comparisonHom (R₁.mapTarget H e) (R₂.mapTarget H e) (H.map f) (fun n => hprojB ((R₁.mapTarget H
+      e).complex.X n)) (fun n => hprojB ((R₂.mapTarget H e).complex.X n)))
     (fun n => hprojB (R₁.complex.X n)) (fun n => hprojB (R₂.complex.X n))
 
 end TargetChange

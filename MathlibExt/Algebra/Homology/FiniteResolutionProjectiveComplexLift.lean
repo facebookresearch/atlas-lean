@@ -6,7 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-
 -- Author: @toskua, Avocado
 module
 
@@ -14,13 +13,10 @@ public import MathlibExt.Algebra.Homology.FiniteResolutionComparison
 public import MathlibExt.CategoryTheory.Abelian.Projective.ComplexLift
 
 /-!
-# Lifting projective complexes into finite resolutions
+# Lifting projective complexes to finite resolutions
 
-Let P be a preadditive category, A an abelian category, and i : P → A an additive functor whose
-object images are projective. Let R be a finite resolution of Z relative to i. For a
-natural-number-indexed chain complex K of projective objects of A, an augmentation ε : K → Y[0],
-and a map f : Y → Z, there is a chain map g : K → i(R) with g ≫ ε_R = ε ≫ f[0]. Neither
-exactness nor boundedness of K is required.
+An augmented complex of projective objects lifts to a finite resolution whose mapped terms are
+projective. The lift commutes with the augmentations, both as a chain map and in degree zero.
 -/
 
 @[expose] public section
@@ -40,11 +36,7 @@ variable {A : Type uA} [Category.{vA} A] [Abelian A]
 variable {i : P ⥤ A} [i.Additive]
 variable {Y Z : A}
 
-/-- Let P be preadditive, A abelian, and i : P → A additive, with every i(P₀) projective. Let K be a
-natural-number-indexed chain complex of projective objects, ε : K → Y[0] an augmentation, R a
-finite resolution of Z relative to i, and f : Y → Z. Then liftFromProjectiveComplex gives a
-chain map g : K → R.mappedComplex lifting f along the resolution augmentation. The source K may
-be unbounded and need not resolve Y. -/
+/-- Lift an augmented projective complex to a finite resolution with projective mapped terms. -/
 @[no_expose]
 def liftFromProjectiveComplex
     (K : ChainComplex A ℕ)
@@ -57,10 +49,7 @@ def liftFromProjectiveComplex
   ProjectiveResolution.liftFromComplex f K ε
     (R.toProjectiveResolution (fun n => hproj (R.complex.X n))) hK
 
-/-- Let P be preadditive, A abelian, and i : P → A additive with projective object images. Given a
-complex K with projective terms, an augmentation ε : K → Y[0], a finite resolution R of Z, and f
-: Y → Z, the lift g : K → R.mappedComplex satisfies g₀ ≫ ε_R,₀ = ε₀ ≫ f. Here ε_R is the
-augmentation of R. -/
+/-- The degree-zero component of the lift factors the augmentation through the base morphism. -/
 @[reassoc (attr := simp)]
 theorem liftFromProjectiveComplex_f_zero_comp
     (K : ChainComplex A ℕ)
@@ -75,10 +64,7 @@ theorem liftFromProjectiveComplex_f_zero_comp
   exact ProjectiveResolution.liftFromComplex_f_zero_comp f K ε
     (R.toProjectiveResolution (fun n => hproj (R.complex.X n))) hK
 
-/-- Let P be preadditive, A abelian, and i : P → A additive with projective object images. For an
-augmented natural-number-indexed complex ε : K → Y[0] of projective objects, a finite resolution
-R of Z relative to i, and f : Y → Z, the lifted chain map g satisfies g ≫ ε_R = ε ≫ f[0] as maps
-K → Z[0]. -/
+/-- The lifted chain map commutes with the augmentations. -/
 @[reassoc (attr := simp)]
 theorem liftFromProjectiveComplex_commutes
     (K : ChainComplex A ℕ)

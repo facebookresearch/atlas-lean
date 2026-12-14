@@ -59,7 +59,8 @@ private def scale (r : ℚ) : V ⟶ V :=
 private lemma projectiveTerms (X : C) : Projective X :=
   ModuleCat.projective_of_free (Basis.ofVectorSpace ℚ X)
 
-private abbrev chosen (r : ℚ) := comparisonHom R R (scale r) projectiveTerms
+private abbrev chosen (r : ℚ) := comparisonHom R R (scale r) (fun n => projectiveTerms (R.complex.X
+  n)) (fun n => projectiveTerms (R.complex.X n))
 
 private lemma component {N M : ℕ} {f : V ⟶ V}
     (φ : FiniteResolution.Hom (resolution V N) (resolution V M) f) :
@@ -93,13 +94,15 @@ example : ModuleCat.Hom.hom (((chosen 2).add (chosen 3)).map.f 0) (3 : ℚ) = 15
 
 example :
     (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map
-        (comparisonHom R R (scale 2 + scale 3) projectiveTerms).map =
+        (comparisonHom R R (scale 2 + scale 3) (fun n => projectiveTerms (R.complex.X n)) (fun n =>
+          projectiveTerms (R.complex.X n))).map =
       (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map (chosen 2).map +
         (HomotopyCategory.quotient C (ComplexShape.down ℕ)).map (chosen 3).map :=
   comparisonHom_quotient_add R R (scale 2) (scale 3) projectiveTerms
 
 -- Zero padding leaves the degree-zero comparison equal to the identity.
-example : ModuleCat.Hom.hom ((comparisonHom R S (𝟙 V) projectiveTerms).map.f 0)
+example : ModuleCat.Hom.hom ((comparisonHom R S (𝟙 V) (fun n => projectiveTerms (R.complex.X n))
+  (fun n => projectiveTerms (S.complex.X n))).map.f 0)
     (3 : ℚ) = 3 := by
   rw [component]
   rfl
