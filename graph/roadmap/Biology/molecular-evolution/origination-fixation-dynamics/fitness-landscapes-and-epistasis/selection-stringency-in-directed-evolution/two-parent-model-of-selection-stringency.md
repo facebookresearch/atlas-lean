@@ -1,28 +1,19 @@
 # Two-parent model of selection stringency
 
-**Model.** Two parent variants differ in fitness by $\Delta x > 0$: the fitter has fitness $0$ and the other $-\Delta x$. A budget of $n$ mutants is split into $n_{\mathrm{low}}$ mutants of the less-fit parent and $n - n_{\mathrm{low}}$ of the fitter one. Only beneficial mutations are modelled, with exponential distributions of fitness effects (DFEs): mutants of the fitter parent have fitness $\mathrm{Exp}(\lambda_{\mathrm{high}})$ and mutants of the less-fit parent have fitness $\mathrm{Exp}(\lambda_{\mathrm{low}}) - \Delta x$, all independent. Heterogeneity between the parents' DFEs is modelled by drawing $\lambda_{\mathrm{low}}, \lambda_{\mathrm{high}}$ independently from a common exponential law whose parameter $\alpha$ sets the spread of DFE scales. The outcome is the maximum fitness $M$ of the $n$ mutants; $n_{\mathrm{low}} = 0$ is maximal stringency and $n_{\mathrm{low}} = n/2$ maximal diversification.
+**Definition.** Let $n$ and $n_{\mathrm{low}}$ be nonnegative integers, $\Delta x\in\mathbb R$, and $Y_i:\Omega\to\mathbb R$ for $0\le i<n$, on any set $\Omega$. At $\omega\in\Omega$ define
 
-**Diminishing returns (Rényi).** If $Y_1, \dots, Y_m$ are i.i.d. $\mathrm{Exp}(\lambda)$, then
+$$
+M(\omega)=\max_{0\le i<n}\bigl(Y_i(\omega)-\Delta x\,[i<n_{\mathrm{low}}]\bigr),
+$$
 
-$$\mathbb E\big[\max(Y_1, \dots, Y_m)\big] = \frac1\lambda \sum_{i=1}^m \frac1i,$$
+where $[i<n_{\mathrm{low}}]$ is $1$ if the inequality holds and $0$ otherwise. The empty maximum is $0$. There is no restriction $n_{\mathrm{low}}\le n$; when $n_{\mathrm{low}}\ge n$, the shift applies to every term. No measure, measurability or sign assumption enters the definition.
 
-so the $i$-th draw from the same DFE raises the expected maximum by only $1/(\lambda i)$.
+In the source's two-parent interpretation, $\Delta x>0$ is a baseline difference and $n_{\mathrm{low}}\le n$ counts the terms assigned the lower baseline. The formal definition permits arbitrary real shifts and effects.
 
-**Consequences.** If $\lambda_{\mathrm{low}} = \lambda_{\mathrm{high}}$ deterministically, $n_{\mathrm{low}} = 0$ maximizes $M$. With random, independently drawn rates, the less-fit parent's DFE is sometimes more favorable, and because extra draws from the fitter parent's DFE yield only harmonic gains, spending some of the budget on a second DFE can raise the typical maximum despite the $\Delta x$ handicap. The optimal $n_{\mathrm{low}}$ increases with the DFE heterogeneity relative to $\Delta x$ and with the budget $n$, and never exceeds $n/2$ because each parent is equally likely to have the better DFE. Diversification is further favored with more parents, more rounds, and inherited changes in DFEs.
+## Related topics
 
-## Depends on
-
-- [Mean of the exponential law](../../../../../Probability/distributions/continuous/exponential-distribution/integral-id-exp-measure.md)
-- [Harmonic numbers](../../../../coalescent-theory/site-frequency-spectrum/fu-s-branch-length-covariances-for-every-sample/harm.md)
-
-## Proof depends on
-
-- [Competing exponential clocks](../../../../../Probability/distributions/continuous/exponential-distribution/competing-exponential-clocks.md)
-- [The memoryless property characterizes the exponential law](../../../../../Probability/distributions/continuous/exponential-distribution/memoryless-property-characterizes-the-exponential-law.md)
-
-## Expansion
-
-The Rényi representation writes the order statistics of $m$ exponentials as partial sums of independent exponentials with rates $m\lambda, (m-1)\lambda, \dots, \lambda$, so $\max = \sum_{i=1}^m E_i/(i\lambda)$ with $E_i \sim \mathrm{Exp}(1)$, giving the harmonic expectation. Averaged over random rates $\lambda$ the expectation of $M$ can diverge (small $\lambda$ gives heavy tails), so comparisons across $n_{\mathrm{low}}$ are made on $\mathbb E[\log M]$ by simulation. The multi-parent version selects the fittest variant plus $k - 1$ others and splits the $n$ mutants equally; the inheritance version lets each mutant keep its parent's DFE scale except, with some probability, a fixed decrement, and iterates selection of the top $k$ over rounds.
+- [Law of the maximum fitness](../../max-fitness-law-and-stringency.md): under the stated independence and positive-rate exponential hypotheses, the law of the maximum is expressed by the product of the coordinate distribution functions evaluated at the shifted cutoffs.
+- [The coordinates under the product measure of the fitness effects](../../effect-law-coords.md): with positive rates, the coordinate projections under the product probability measure have the designated exponential laws and are independent.
 
 ## Sources
 
