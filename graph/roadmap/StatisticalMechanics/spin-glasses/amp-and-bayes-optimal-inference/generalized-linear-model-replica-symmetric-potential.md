@@ -31,7 +31,7 @@ $$
 \mathbb E\log\int P_{\mathrm{out}}\!\left(\widetilde Y_0\middle|\sqrt q\,V+\sqrt{\rho-q}\,w\right)Dw.
 $$
 
-Assume these scalar free entropies are finite, convex and differentiable on the interiors of their domains, with the one-sided endpoint limits below. Define
+Assume these scalar free entropies are finite and convex, right-differentiable at $0$, and differentiable on $(0,\infty)$ for $\psi_{P_0}$ and on $(0,\rho)$ for $\Psi_{P_{\mathrm{out}}}(\,\cdot\,;\rho)$, with the one-sided endpoint limits below. Define
 
 $$
 f_{\mathrm{RS}}(q,r;\rho):=\psi_{P_0}(r)+\alpha\Psi_{P_{\mathrm{out}}}(q;\rho)-\frac{rq}{2},
