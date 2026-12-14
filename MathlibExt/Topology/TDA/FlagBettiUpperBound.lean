@@ -21,11 +21,12 @@ balanced bipartite equality, this computes the maximum on every positive number 
 
 ## References
 
-* J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
-  *Entropy* 24 (2022), 896, Proposition 3, p. 9.
 * Mathlib, `Mathlib.Combinatorics.SimpleGraph.Extremal.Turan`,
   `SimpleGraph.CliqueFree.card_edgeFinset_le` and `SimpleGraph.turanNumber_two`, for Mantel’s bound.
-  The extremal flag Betti inequality is proved here.
+  The extremal flag Betti inequality is derived here from that bound on each component.
+
+Related work: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+Entropy 24 (2022), 896, Proposition 3, p. 9. DOI 10.3390/e24070896.
 -/
 
 open SimpleGraph Finset
@@ -103,12 +104,12 @@ For every finite simple graph on $n\ge1$ vertices, the first rational Betti numb
 clique complex is at most $\lfloor n/2\rfloor\lceil n/2\rceil-(n-1)$. The graph need not be
 connected or triangle-free.
 
-Source: Mathlib, `Mathlib.Combinatorics.SimpleGraph.Extremal.Turan`,
-`SimpleGraph.CliqueFree.card_edgeFinset_le` and `SimpleGraph.turanNumber_two`, for Mantel’s bound.
-The component correction and the flag Betti bound are proved here.
+Source: Derived here from Mantel’s bound on each component, using Mathlib’s
+`SimpleGraph.CliqueFree.card_edgeFinset_le` and `SimpleGraph.turanNumber_two`, and from the
+cycle-rank formula after deleting edges indexed by independent triangle-boundary rows.
 
-Source: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
-*Entropy* 24 (2022), 896, Proposition 3, p. 9. -/
+Related work: J. Aslam, S. Ardanza-Trevijano, J. Xiong, J. Arsuaga and R. Sazdanović,
+Entropy 24 (2022), 896, Proposition 3, p. 9. DOI 10.3390/e24070896. -/
 public theorem flagBettiOne_le_flagPairBound (n : ℕ) (hn : 0 < n) (G : SimpleGraph (Fin n)) :
     flagBettiOne G ≤ flagPairBound n := by
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
