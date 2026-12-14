@@ -44,4 +44,3 @@
 - [Maximum credible population allele frequency, recessive model](max-credible-afrecessive.md)
 - [Maximum tolerated allele count](max-tolerated-count.md)
 - [Filtering allele frequency](filtering-af.md)
-- [Maximum credible population allele frequency for a Mendelian variant](max-credible-af-spec.md)
