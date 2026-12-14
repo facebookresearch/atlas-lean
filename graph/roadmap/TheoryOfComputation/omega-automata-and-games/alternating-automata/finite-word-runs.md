@@ -10,11 +10,14 @@ $s\in S$ on a word is a tree defined recursively on the remaining word:
   from its own label. The labels may repeat, and the bound counts the children, not just
   the distinct labels. The set of their labels must satisfy $\rho(s,a)$.
 
+A node may have no children on nonempty input exactly when the empty label set satisfies
+its transition. The run type does not test finality.
+
+## Satisfaction of positive formulas
+
 A set of labels satisfies a positive formula by assigning true exactly to the variables
 named by that set, interpreting the constants as true and false and the two connectives
-as conjunction and disjunction. In particular, a node may have no children on nonempty
-input exactly when the empty label set satisfies its transition. The run type does not
-test finality.
+as conjunction and disjunction.
 
 ## Related topics
 
