@@ -1,6 +1,6 @@
 # Asymptotic normality of eigenvector projections for generalized Wigner matrices
 
-For a generalized Wigner matrix, the projections $\sqrt{N}\,|\langle \mathbf{q}, \mathbf{u}_k\rangle|$ of finitely many eigenvectors onto a fixed unit vector $\mathbf{q}$ have, in the limit, the moments of independent standard Gaussians, uniformly over $\mathbf{q}$ and over index sets in $\mathbb{T}_N$.
+For a generalized Wigner matrix, the projections $\sqrt{N}\,|\langle \mathbf{q}, \mathbf{u}_k\rangle|$ of finitely many eigenvectors onto a fixed unit vector $\mathbf{q}$ have, in the limit, the moments of independent standard real Gaussians, and of standard complex Gaussians in the Hermitian case, uniformly over $\mathbf{q}$ and over index sets in $\mathbb{T}_N$.
 
 Let $(H_N)_{N \ge 2}$ be a sequence of generalized Wigner matrices of symmetry class $\beta \in \{1, 2\}$ in the sense of [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md) (doubly stochastic variance profile $c_1 N^{-1} \le s_{ij} \le C_1 N^{-1}$, moments of $\sqrt{N} h_{ij}$ of every order bounded uniformly in $i, j, N$, and, for $\beta = 2$, the non-degeneracy $\mathbb{E}[\mathbf{h}_{ij}^{*}\mathbf{h}_{ij}] \ge cN^{-1}$ as $2 \times 2$ positive matrices for $\mathbf{h}_{ij} = (\operatorname{Re} h_{ij}, \operatorname{Im} h_{ij})$). Write $\lambda_1 \le \dots \le \lambda_N$ for the eigenvalues and $(\mathbf{u}_1, \dots, \mathbf{u}_N)$ for an orthonormal eigenbasis, $\mathbf{u}_k$ belonging to $\lambda_k$. Let $\mathscr{N}_j, \mathscr{N}^{(1)}_j, \mathscr{N}^{(2)}_j$ be independent standard real Gaussians.
 
@@ -32,10 +32,11 @@ The source proves it in two steps: the projections of a Gaussian-divisible matri
 
 The source's claims beyond the statement above. Its Section 5, after the definition of the level repulsion estimate, reports: "such level repulsion estimates for generalized Wigner matrices was proved near the edge (more precisely for $0 \le \hat k \le N^{1/4}$) [BouErdYau2013, Theorem 2.7] and in the bulk [ErdYau2012] via the universality of gap statistics. In the intermediate regime, the level repulsion in this sense has not been worked out although it is clear that the techniques developed in these papers can be adapted to prove such results." It then states: "From now on, we will assume that this level repulsion estimate holds in the region $\mathbb{T}_N = \llbracket 1, N^{1/4}\rrbracket \cup \llbracket N^{1-\delta}, N - N^{1-\delta}\rrbracket \cup \llbracket N - N^{1/4}, N\rrbracket$ needed for Theorem 1.2 and its corollaries." The statement of Theorem 1.2 in Section 1 carries no such hypothesis.
 
+That assumption is what lets the source apply its comparison theorem, whose own hypothesis is the uniform estimate: closing the proof, it writes "By the eigenvector comparison theorem, Theorem 5.2, we have proved [the displayed bound] and this concludes our proof of Theorem 1.2." So the proof route recorded below is complete only up to that assumption: no page of this graph states that the level repulsion estimate holds, on $\mathbb{T}_N$ or anywhere, and the two works the source credits for it are, in the editions read, a survey and a paper whose level repulsion statements are about local equilibrium measures rather than the eigenvalues of a generalized Wigner matrix.
+
 ## Depends on
 
 - [Generalized Wigner matrices and stochastic domination](../local-laws-and-rigidity/generalized-wigner-matrix-and-stochastic-domination.md)
-- [Classical semicircle eigenvalue quantiles](../local-laws-and-rigidity/classical-semicircle-eigenvalue-quantiles.md)
 
 ## Proof depends on
 
