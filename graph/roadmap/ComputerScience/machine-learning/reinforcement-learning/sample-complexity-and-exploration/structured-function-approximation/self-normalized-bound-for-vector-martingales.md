@@ -1,6 +1,6 @@
 # Self-normalized bound for vector-valued martingales
 
-For conditionally $R$-sub-Gaussian noise $\eta_t$ and predictable vectors $X_t$, the squared norm of the noise sum $S_t = \sum_{s \le t} \eta_s X_s$ in the inverse regularized Gram matrix is at most $2R^2 \log(\det(\bar V_t)^{1/2} \det(V)^{-1/2} / \delta)$ for all $t$ at once, with probability at least $1-\delta$.
+For conditionally $R$-sub-Gaussian noise $\eta_t$ and predictable vectors $X_t$, the squared norm of the noise sum $S_t = \sum_{s \le t} \eta_s X_s$ in the inverse regularized [Gram matrix](../../multi-armed-bandits/linear-bandits/elliptical-gram.md) is at most $2R^2 \log(\det(\bar V_t)^{1/2} \det(V)^{-1/2} / \delta)$ for all $t$ at once, with probability at least $1-\delta$.
 
 **Statement.** Let $(\Omega, \mathbb{P})$ be a probability space, $(\mathcal{F}_t)_{t \ge 0}$ a [filtration](../../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) indexed by $\mathbb{N}$, and $R \ge 0$. Let $(\eta_t)_{t \ge 1}$ be real-valued with $\eta_t$ $\mathcal{F}_t$-measurable and conditionally $R$-sub-Gaussian: for every $t \ge 1$ and $\lambda \in \mathbb{R}$, $e^{\lambda \eta_t}$ is integrable and, almost surely, its [conditional expectation](../../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md) satisfies
 
