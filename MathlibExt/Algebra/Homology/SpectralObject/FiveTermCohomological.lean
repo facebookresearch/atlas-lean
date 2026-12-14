@@ -1,4 +1,12 @@
 /-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
 Released under Apache 2.0 license.
 -/
 module
@@ -31,9 +39,9 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 
 private abbrev f₀₁ : (0 : EInt) ⟶ (1 : EInt) := homOfLE (by simp)
 private abbrev f₁₂ : (1 : EInt) ⟶ (2 : EInt) := homOfLE (by simp)
-private abbrev f₂∞ : (2 : EInt) ⟶ (⊤ : EInt) := homOfLE le_top
-private abbrev f₁∞ : (1 : EInt) ⟶ (⊤ : EInt) := homOfLE le_top
-private abbrev f₀∞ : (0 : EInt) ⟶ (⊤ : EInt) := homOfLE le_top
+private abbrev f_two_top : (2 : EInt) ⟶ (⊤ : EInt) := homOfLE le_top
+private abbrev f_one_top : (1 : EInt) ⟶ (⊤ : EInt) := homOfLE le_top
+private abbrev f_zero_top : (0 : EInt) ⟶ (⊤ : EInt) := homOfLE le_top
 
 /-- The native page-two identification on the horizontal axis. -/
 noncomputable def fiveTermHorizontalPageIso (p : ℕ) :
@@ -50,46 +58,46 @@ noncomputable def fiveTermVerticalPageIso :
     1 2 (by simp) (by simp) 1 (by simp)
 
 private noncomputable def tailInclusion :
-    (X.H 1).obj (mk₁ f₁₂) ⟶ (X.H 1).obj (mk₁ f₁∞) :=
-  (X.H 1).map (twoδ₂Toδ₁ f₁₂ f₂∞ f₁∞ (Subsingleton.elim _ _))
+    (X.H 1).obj (mk₁ f₁₂) ⟶ (X.H 1).obj (mk₁ f_one_top) :=
+  (X.H 1).map (twoδ₂Toδ₁ f₁₂ f_two_top f_one_top (Subsingleton.elim _ _))
 
 private instance tailInclusion_isIso : IsIso (tailInclusion X) := by
-  have hz₀ : IsZero ((X.H 0).obj (mk₁ f₂∞)) :=
+  have hz₀ : IsZero ((X.H 0).obj (mk₁ f_two_top)) :=
     X.isZero₂_of_isFirstQuadrant 2 ⊤ le_top 0 (by simp)
-  have hz₁ : IsZero ((X.H 1).obj (mk₁ f₂∞)) :=
+  have hz₁ : IsZero ((X.H 1).obj (mk₁ f_two_top)) :=
     X.isZero₂_of_isFirstQuadrant 2 ⊤ le_top 1 (by simp)
   letI : Mono (tailInclusion X) :=
-    (X.exact₁ f₁₂ f₂∞ f₁∞ (Subsingleton.elim _ _) 0 1 rfl).mono_g
+    (X.exact₁ f₁₂ f_two_top f_one_top (Subsingleton.elim _ _) 0 1 rfl).mono_g
       (hz₀.eq_of_src _ _)
   letI : Epi (tailInclusion X) :=
-    (X.exact₂ f₁₂ f₂∞ f₁∞ (Subsingleton.elim _ _) 1).epi_f
+    (X.exact₂ f₁₂ f_two_top f_one_top (Subsingleton.elim _ _) 1).epi_f
       (hz₁.eq_of_tgt _ _)
   exact isIso_of_mono_of_epi _
 
 /-- In degree one, first-quadrant vanishing makes `[1,2) → [1,⊤)` an
 isomorphism. The forward map is the native interval inclusion. -/
 noncomputable def fiveTermTailIso :
-    (X.H 1).obj (mk₁ f₁₂) ≅ (X.H 1).obj (mk₁ f₁∞) :=
+    (X.H 1).obj (mk₁ f₁₂) ≅ (X.H 1).obj (mk₁ f_one_top) :=
   asIso (tailInclusion X)
 
 /-- The abutment object in total degree `n`, read on the full nonnegative
 interval. For a derived truncation spectral object this is the cohomology of
 the derived object, rather than an independently chosen abutment. -/
 noncomputable abbrev fiveTermAbutment (n : ℤ) :=
-  (X.H n).obj (mk₁ f₀∞)
+  (X.H n).obj (mk₁ f_zero_top)
 
 /-- The horizontal edge in total degree `p`. -/
 noncomputable def fiveTermHorizontalEdge (p : ℕ) :
     ((X.spectralSequence coreE₂Cohomological).page 2).X (p, 0) ⟶
       X.fiveTermAbutment p :=
   (X.fiveTermHorizontalPageIso p).hom ≫
-    (X.H (p : ℤ)).map (twoδ₂Toδ₁ f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _))
+    (X.H (p : ℤ)).map (twoδ₂Toδ₁ f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _))
 
 /-- The vertical edge in total degree one. -/
 noncomputable def fiveTermVerticalEdge :
     X.fiveTermAbutment 1 ⟶
       ((X.spectralSequence coreE₂Cohomological).page 2).X (0, 1) :=
-  (X.H 1).map (twoδ₁Toδ₀ f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _)) ≫
+  (X.H 1).map (twoδ₁Toδ₀ f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _)) ≫
     (X.fiveTermTailIso).inv ≫ (X.fiveTermVerticalPageIso).inv
 
 /-- The transgression is the actual page-two differential. -/
@@ -111,12 +119,12 @@ theorem fiveTermTransgression_eq :
       0 1 2 (by simp) (by simp) (by simp) 1 2 (by simp) rfl
 
 private theorem tailInclusion_comp_δ :
-    (X.fiveTermTailIso).hom ≫ X.δ f₀₁ f₁∞ 1 2 rfl =
+    (X.fiveTermTailIso).hom ≫ X.δ f₀₁ f_one_top 1 2 rfl =
       X.δ f₀₁ f₁₂ 1 2 rfl := by
   simpa only [fiveTermTailIso, asIso_hom, tailInclusion, Functor.map_id,
     Category.comp_id] using
-    X.δ_naturality f₀₁ f₁₂ f₀₁ f₁∞ (𝟙 _)
-      (twoδ₂Toδ₁ f₁₂ f₂∞ f₁∞ (Subsingleton.elim _ _)) 1 2
+    X.δ_naturality f₀₁ f₁₂ f₀₁ f_one_top (𝟙 _)
+      (twoδ₂Toδ₁ f₁₂ f_two_top f_one_top (Subsingleton.elim _ _)) 1 2
       (by rfl) rfl
 
 /-- The actual page-two differential agrees with the connecting morphism
@@ -124,7 +132,7 @@ in the abutment's long exact sequence, after the canonical tail comparison. -/
 theorem fiveTermVerticalPageIso_inv_comp_transgression :
     (X.fiveTermTailIso).inv ≫ (X.fiveTermVerticalPageIso).inv ≫
       X.fiveTermTransgression =
-        X.δ f₀₁ f₁∞ 1 2 rfl ≫ (X.fiveTermHorizontalPageIso 2).inv := by
+        X.δ f₀₁ f_one_top 1 2 rfl ≫ (X.fiveTermHorizontalPageIso 2).inv := by
   rw [X.fiveTermTransgression_eq]
   simp only [Category.assoc, Iso.inv_hom_id_assoc]
   rw [← X.tailInclusion_comp_δ]
@@ -137,10 +145,10 @@ noncomputable def fiveTermSequence : ComposableArrows C 4 :=
     X.fiveTermTransgression (X.fiveTermHorizontalEdge 2)
 
 private noncomputable def rawFiveTermSequence : ComposableArrows C 4 :=
-  mk₄ ((X.H 1).map (twoδ₂Toδ₁ f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _)))
-    ((X.H 1).map (twoδ₁Toδ₀ f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _)))
-    (X.δ f₀₁ f₁∞ 1 2 rfl)
-    ((X.H 2).map (twoδ₂Toδ₁ f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _)))
+  mk₄ ((X.H 1).map (twoδ₂Toδ₁ f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _)))
+    ((X.H 1).map (twoδ₁Toδ₀ f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _)))
+    (X.δ f₀₁ f_one_top 1 2 rfl)
+    ((X.H 2).map (twoδ₂Toδ₁ f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _)))
 
 private noncomputable def fiveTermSequenceIso :
     X.rawFiveTermSequence ≅ X.fiveTermSequence := by
@@ -157,17 +165,17 @@ private noncomputable def fiveTermSequenceIso :
 sequence of this spectral object. -/
 theorem fiveTermSequence_exact : X.fiveTermSequence.Exact := by
   have hraw : X.rawFiveTermSequence.Exact := by
-    exact (X.composableArrows₅_exact f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _) 1 2 rfl).δlast
+    exact (X.composableArrows₅_exact f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _) 1 2 rfl).δlast
   exact ComposableArrows.exact_of_iso (X.fiveTermSequenceIso) hraw
 
 /-- The first horizontal edge is injective, so the five-term sequence
 starts with `0 → E₂^(1,0)`. -/
 instance fiveTermHorizontalEdge_one_mono : Mono (X.fiveTermHorizontalEdge 1) := by
-  have hz : IsZero ((X.H 0).obj (mk₁ f₁∞)) :=
+  have hz : IsZero ((X.H 0).obj (mk₁ f_one_top)) :=
     X.isZero₂_of_isFirstQuadrant 1 ⊤ le_top 0 (by simp)
   letI : Mono ((X.H 1).map
-      (twoδ₂Toδ₁ f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _))) :=
-    (X.exact₁ f₀₁ f₁∞ f₀∞ (Subsingleton.elim _ _) 0 1 rfl).mono_g
+      (twoδ₂Toδ₁ f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _))) :=
+    (X.exact₁ f₀₁ f_one_top f_zero_top (Subsingleton.elim _ _) 0 1 rfl).mono_g
       (hz.eq_of_src _ _)
   dsimp only [fiveTermHorizontalEdge]
   infer_instance
@@ -216,7 +224,7 @@ noncomputable def cohomologicalTailIso (n : ℕ) :
 in every nonnegative total degree. -/
 noncomputable def cohomologicalVerticalEdge (n : ℕ) :
     X.fiveTermAbutment n ⟶ ((X.spectralSequence coreE₂Cohomological).page 2).X (0, n) :=
-  (X.H n).map (twoδ₁Toδ₀ (zeroDegreeArrow n) (tailArrow n) f₀∞
+  (X.H n).map (twoδ₁Toδ₀ (zeroDegreeArrow n) (tailArrow n) f_zero_top
     (Subsingleton.elim _ _)) ≫
       (X.cohomologicalTailIso n).inv ≫ (X.cohomologicalVerticalPageIso n).inv
 
