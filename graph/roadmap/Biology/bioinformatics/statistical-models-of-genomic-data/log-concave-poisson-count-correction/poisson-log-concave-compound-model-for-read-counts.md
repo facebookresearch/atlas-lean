@@ -1,6 +1,6 @@
 # Poisson log-concave compound model for read counts
 
-Let $\phi : \mathbb R \to \mathbb R$ be the logarithm of an unnormalized density of a latent log-rate $\lambda$ (log-concave when $\phi$ is concave). In the *Poisson log-concave compound model* a count $x \in \mathbb N$ arises from $\lambda$ with density proportional to $e^{\phi(\lambda)}$ and, given $\lambda$, a Poisson law with rate $e^{\lambda}$. Its marginal probability of a count $x$ is
+Let $\phi : \mathbb R \to \mathbb R$ be the logarithm of an unnormalized density of a latent log-rate $\lambda$ (log-concave when $\phi$ is concave). In the *Poisson log-concave compound model*, when $e^{\phi}$ is integrable, a count $x \in \mathbb N$ arises from $\lambda$ with density proportional to $e^{\phi(\lambda)}$ and, given $\lambda$, a Poisson law with rate $e^{\lambda}$. The marginal probability of a count $x$ is defined for every $\phi$ as
 
 $$P_\phi(x) = \frac{\displaystyle\int_{\mathbb R}\frac{e^{x\lambda - e^{\lambda}}}{x!}\,e^{\phi(\lambda)}\,d\lambda}{\displaystyle\int_{\mathbb R}e^{\phi(\lambda)}\,d\lambda},$$
 

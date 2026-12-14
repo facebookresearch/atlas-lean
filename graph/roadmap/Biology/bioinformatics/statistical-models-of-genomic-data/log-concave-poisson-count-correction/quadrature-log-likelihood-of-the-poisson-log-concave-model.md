@@ -1,10 +1,10 @@
 # Quadrature log-likelihood of the Poisson log-concave model
 
-On a grid $\lambda_1, \dots, \lambda_Q$ of real points, let $n_x$ be the number of bases with count $x$, for finitely many counts $x$, and let $\phi_1, \dots, \phi_Q$ be the values of the latent log-density on the grid. The *quadrature log-likelihood* of the Poisson log-concave compound model is
+On a grid $\lambda_1, \dots, \lambda_Q$ of real points, let $n_x$ be the number of bases with count $x$, for finitely many counts $x$, and assign an arbitrary real log-weight $\phi_q$ to each grid index $q$; the values of a latent log-density sampled on the grid are one application. The *quadrature log-likelihood* of the Poisson log-concave compound model is
 
 $$\ell(\phi) = \sum_{x} n_x \log \sum_{q=1}^{Q} w_{xq}\, e^{\phi_q} \;-\; \Big(\sum_x n_x\Big) \log \sum_{q=1}^{Q} e^{\phi_q}, \qquad w_{xq} = \frac{e^{x\lambda_q - e^{\lambda_q}}}{x!},$$
 
-the sums over $x$ running over the counts with $n_x > 0$ and $\log 0 = 0$. On a nonempty grid it equals $\sum_x n_x \log P^Q_\phi(x)$ for the [quadrature marginal](quadrature-marginal-of-the-poisson-log-concave-model.md) $P^Q_\phi$.
+the sums over $x$ running over the counts with $n_x > 0$ and $\log 0 = 0$.
 
 ## Related topics
 
@@ -13,7 +13,9 @@ the sums over $x$ running over the counts with $n_x > 0$ and $\log 0 = 0$. On a 
 - [Is Maximum Likelihood Estimate](is-maximum-likelihood-estimate.md)
 - [Concave Sequences](concave-sequences.md)
 - [The discrete concavity constraint](antitone-grid-sub-of-concave-on.md)
+- [Is Concave Projection](is-concave-projection.md)
 - [Is Accelerated Proximal Ascent](is-accelerated-proximal-ascent.md)
+- [Quadrature marginal of the Poisson log-concave model](quadrature-marginal-of-the-poisson-log-concave-model.md)
 
 ## Sources
 
