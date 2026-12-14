@@ -25,6 +25,21 @@ example {q₀ q₁ : ℍ} (h : q₁ ≠ q₀) (hs : Real.sin (angle q₀ q₁) �
     slerp q₀ q₁ 1 = q₁ := by
   simp [slerp, h, hs]
 
+-- Halfway between `1` and `i`, at angle `π / 2`, slerp gives `(1 + i) / √2`, on the unit sphere,
+-- and not the chord's midpoint `(1 + i) / 2`.
+example : slerp 1 ⟨0, 1, 0, 0⟩ (1 / 2) = ⟨√2 / 2, √2 / 2, 0, 0⟩ := by
+  have hne : (⟨0, 1, 0, 0⟩ : ℍ) ≠ 1 := by
+    intro h
+    simpa using congrArg (fun q : ℍ => q.re) h
+  have ha : angle (1 : ℍ) ⟨0, 1, 0, 0⟩ = Real.pi / 2 := by
+    rw [← inner_eq_zero_iff_angle_eq_pi_div_two, Quaternion.inner_def]
+    simp
+  have h4 : (1 - 1 / 2 : ℝ) * (Real.pi / 2) = Real.pi / 4 := by ring
+  have h4' : (1 / 2 : ℝ) * (Real.pi / 2) = Real.pi / 4 := by ring
+  simp only [slerp, hne, ↓reduceIte, ha, h4, h4', Real.sin_pi_div_two, Real.sin_pi_div_four,
+    div_one]
+  ext <;> simp
+
 -- At an antipodal pair the source leaves slerp undefined, and the formula gives `0`.
 example {q : ℍ} (hq : q ≠ 0) (t : ℝ) : slerp q (-q) t = 0 := by
   have hne : -q ≠ q := by
