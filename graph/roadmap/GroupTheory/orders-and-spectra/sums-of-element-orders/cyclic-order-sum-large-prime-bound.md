@@ -6,7 +6,7 @@ $$
 n=\prod_{i=1}^{r}p_i^{\alpha_i}
 $$
 
-be a positive integer, where $r\geq1$, the $p_i$ are primes with $p_1<\cdots<p_r=p$, and each $\alpha_i$ is a positive integer. Let $C_n$ be a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $n$, and let $\psi(C_n)$ be its sum of element orders. If $p\geq11$, then
+be a positive integer, where $r\geq1$, the $p_i$ are primes with $p_1<\cdots<p_r=p$, and each $\alpha_i$ is a positive integer. Let $C_n$ be a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $n$, and let $\psi(C_n)$ be its [sum of element orders](sum-of-element-orders.md). If $p\geq11$, then
 
 $$
 \psi(C_n)\geq\frac{385}{96}\frac{n^2}{p+1}.
@@ -15,11 +15,11 @@ $$
 ## Depends on
 
 - [Sum of element orders](sum-of-element-orders.md)
-- [Cyclic prime-factorization formula](cyclic-factorization-formula.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 
+- [Cyclic prime-factorization formula](cyclic-factorization-formula.md)
 - Herzog–Longobardi–Maj, Lemmas 2.4 and 2.5.
 
 ## Expansion
