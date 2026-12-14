@@ -57,4 +57,5 @@ The underlying setting and results are recorded in [Micro Reversible](../../../B
 
 ## Sources
 
+- G. E. Crooks, Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences, Phys. Rev. E 60 (1999), 2721–2726, Eqs. (2), (3), (5) and Sec. III, Eq. (11). <https://arxiv.org/abs/cond-mat/9901352>
 - G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences", Phys. Rev. E 60 (1999), 2721–2726, Sec. I, Eqs. (2)–(3); Sec. II, Eqs. (5)–(6) and the detailed-balance remark following Eq. (5); Sec. III, Eqs. (9)–(11) (arXiv:cond-mat/9901352v4).

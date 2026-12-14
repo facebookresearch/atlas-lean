@@ -38,19 +38,6 @@ $$
 - [Crooks fluctuation theorem](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/fluctuation-theorem.md), Crooks (1999), Sec. I, Eq. (2).
 - [Nonequilibrium work relation](../../../Biology/not-yet-classified/crooks-fluctuation-theorem/work-relation.md), Crooks (1999), Sec. III, Eq. (10), applied to the forward and reverse processes.
 
-## Remarks
-
-The source's claims beyond the statement above.
-
-$$
-\frac{{\mathrm P}_{\mathrm F}(+\beta W)}{{\mathrm P}_{\mathrm R}(-\beta W)}
-=e^{-\Delta F}e^{+\beta W}.
-$$
-
-— Crooks, arXiv:cond-mat/9901352v4, Sec. III, Eq. (11).
-
-As typeset there, the first exponent lacks $\beta$, and Eq. (2) with Eq. (10) gives the factor with exponent $-\beta\Delta F$.
-
 ## Sources
 
-- G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences", Phys. Rev. E 60 (1999), 2721–2726, Sec. I, Eq. (2), and Sec. III, Eqs. (9)–(11) (arXiv:cond-mat/9901352v4).
+- G. E. Crooks, "Entropy production fluctuation theorem and the nonequilibrium work relation for free energy differences", Phys. Rev. E 60 (1999), 2721–2726, Sec. I, Eq. (2), and Sec. III, Eqs. (9)–(11) (arXiv:cond-mat/9901352v4); Eq. (11) as typeset there omits $\beta$ in its first exponent.
