@@ -6,3 +6,7 @@ The Fréchet derivative and the derivative of functions of one variable over a n
 - [Fréchet differentiability](fr-chet-differentiability/README.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](chain-rule-holomorphic.md)
 - [First derivatives at constrained extrema](first-derivatives-at-constrained-extrema/README.md)
+
+## Applications to periodic equations
+
+- [Periodic forcing near pendulum equilibrium](periodic-forcing-near-pendulum-equilibrium/README.md)
