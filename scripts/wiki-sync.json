@@ -144092,6 +144092,7 @@
 "MathlibExt.Probability.condMean_Iic_mono": "d6861553148cd5ba",
 "MathlibExt.Probability.congeneric_alpha_optimum": "4d6e6476f1448738",
 "MathlibExt.Probability.covariance_nonneg_of_same_monotonicity": "ac6794282aa577db",
+"MathlibExt.Probability.deleted_slope_deck": "6ac6307e06096487",
 "MathlibExt.Probability.distribTransform": "e4faf818436e410d",
 "MathlibExt.Probability.div_one_add_le_one_sub_rpow": "e2729a5a5413c93b",
 "MathlibExt.Probability.eq_smul_of_vecMul_eq_self": "2247f6f085fd7f34",
