@@ -26,6 +26,7 @@ public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatter
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass99
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass206
 public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentWilfClass93
+public import MathlibExt.Combinatorics.Enumerative.AscentSequenceQuadruplePatternsWeakAscentClass211
 
 namespace MetaMathlibExt
 
@@ -60,27 +61,6 @@ public theorem_wanted weakAscent_wilf_classes_quadruples :
         ↑(lengthThreePatterns.powersetCard 4)).ncard = 228 ∨
       ((fun P : Finset (List ℕ) => fun n : ℕ => (weakAscentAvoiders P n).ncard) ''
         ↑(lengthThreePatterns.powersetCard 4)).ncard = 229
-
-/-- **Generating function for weak ascent sequences avoiding 101, 102, 110 and 201.** Let $a_n$
-be the number of weak ascent sequences of length $n$ that avoid each of the patterns $101$,
-$102$, $110$ and $201$, and let $F = \sum_{n \ge 0} a_n X^n$ in $\mathbb{Q}[[X]]$. For every
-power series $S \in \mathbb{Q}[[X]]$ with $S^2 = 1 - 4X$ and constant term $1$,
-$$F \cdot 2(1 - X)(1 - 4X - X^2) = (2 - 3X - X^2) S - X - X^2.$$
-
-Such an $S$ is the power series $\sqrt{1 - 4X}$, and $1 - X$ and $1 - 4X - X^2$ are invertible,
-so this is the formula
-$F = \frac{(2 - 3X - X^2)\sqrt{1 - 4X} - X - X^2}{2(1 - X)(1 - 4X - X^2)}$ with the denominator
-cleared.
-
-Source: David Callan and Toufik Mansour, *Ascent Sequences and Weak Ascent Sequences
-Avoiding a Quadruple of Length-3 Patterns*, INTEGERS 25 (2025), Article A80,
-Theorem 12 (`integers-2025-A80-thm-12`). -/
-public theorem_wanted weakAscent_class211_generatingFunction (S : PowerSeries ℚ)
-    (hS : S ^ 2 = 1 - 4 * PowerSeries.X) (hS0 : PowerSeries.constantCoeff S = 1) :
-    PowerSeries.mk (fun n : ℕ =>
-        ((weakAscentAvoiders {[1, 0, 1], [1, 0, 2], [1, 1, 0], [2, 0, 1]} n).ncard : ℚ)) *
-        (2 * (1 - PowerSeries.X) * (1 - 4 * PowerSeries.X - PowerSeries.X ^ 2)) =
-      (2 - 3 * PowerSeries.X - PowerSeries.X ^ 2) * S - PowerSeries.X - PowerSeries.X ^ 2
 
 end
 

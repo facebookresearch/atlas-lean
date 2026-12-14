@@ -25,10 +25,6 @@ See [Admissibility as a bound by the ratio of the policies](../is-admissible-iff
 
 None.
 
-## Expansion
-
-A definition. Writing admissibility as $\mu c \le \pi$ avoids dividing by $\mu(b \mid x_s)$, which the source's notation $\pi/\mu$ leaves undefined at zero behaviour probabilities; the proofs use only $\pi(b \mid x_s) - \mu(b \mid x_s)\, c_s(b, h_s) \ge 0$. The source writes the history as $\mathcal{F}_s$ and once describes it as the sequence up to time $s$; its proofs condition on $\mathcal{F}_s$ and then average over $a_s \sim \mu(\cdot \mid x_s)$, which requires the history to stop at $x_s$, the reading used here.
-
 ## Sources
 
 - R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 1 (the history $\mathcal{F}_t$), Section 2 (traces $(c_s)$, empty product equal to $1$), Section 3.1 (history-dependent $c_s = c_s(a_s, \mathcal{F}_s)$ and the condition of Theorem 1), Section 3.2 (Markovian traces $c(a_s, x_s)$).
