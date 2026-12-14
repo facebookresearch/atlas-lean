@@ -18,9 +18,11 @@ A scalar multiple of a set here consists of the multiples of all its points by t
 - [Limit Shape](../limit-shape.md)
 - [Lattice Floor](../lattice-floor.md)
 
-## Proof depends on
+## Expansion
 
-The Cox–Durrett shape theorem: the minimum of the squares of four independent copies of a Gamma weight has finite expectation, and the Gamma law's mass at zero is strictly below the bond-percolation threshold.
+- Add pages, each with its source, for the inputs of the proof that no page states:
+  - the difference estimate for planar Gamma weights: some constant $\kappa<\infty$ makes $\sup_{z\ne x}T(x,z)/\|x-z\|_1<\kappa$ have positive probability for every lattice point $x$, from the moment hypothesis that the minimum of the squares of four independent copies of a Gamma weight has finite expectation, and a Borel–Cantelli argument (the survey's Lemma 2.20, p. 17, which gives only an idea of the proof and refers to Cox and Durrett, *Some limit theorems for percolation processes with necessary and sufficient conditions*, Annals of Probability 9 (1981), 583–603);
+  - the ergodic theorem along a lattice direction, which makes the good vertices $n_k\zeta$ infinite in number with $n_{k+1}/n_k\to1$ (Claim 1 in the survey's proof of Theorem 2.16, p. 17).
 
 ## Sources
 
