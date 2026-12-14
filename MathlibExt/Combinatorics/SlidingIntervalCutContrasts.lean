@@ -11,6 +11,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Order.Interval.Finset.Basic
+public import MathlibExt.Combinatorics.Graph.MaxFlowMinCut
 import Mathlib.Tactic
 
 /-!
@@ -29,12 +30,20 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 /-- **Cut score of a symmetric loopless weight table.** Sum the incident weights
 of the selected sites and subtract their full internal ordered weight. Each crossing edge
 is counted at its selected endpoint; edges with both endpoints selected cancel.
+For any real weight table this equals the outgoing cut capacity
+`MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity`; see `cut_eq_cutCapacity`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.4, cut weight and random cuts, pp. 31–32. Vadhan counts crossing edges of a cut. The
 real-weight form here supports interval probes and differences of layouts. -/
 noncomputable def cut (W : I → I → ℝ) (S : Finset I) :=
   (∑ i ∈ S,∑ j,W i j)-(∑ i ∈ S,∑ j ∈ S,W i j)
+
+/-- Subtracting the internal ordered weight leaves exactly the capacity leaving `S`. -/
+theorem cut_eq_cutCapacity (W : I → I → ℝ) (S : Finset I) :
+    cut W S = MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity W S := by
+  simp only [cut, MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted.cutCapacity,
+    Finset.sum_sdiff_eq_sub (Finset.subset_univ S), Finset.sum_sub_distrib]
 
 private theorem addSite (W : I → I → ℝ) (sym : ∀ i j, W i j = W j i) (diag : ∀ i, W i i = 0)
     (S : Finset I) (a : I) (absent : a ∉ S) :
