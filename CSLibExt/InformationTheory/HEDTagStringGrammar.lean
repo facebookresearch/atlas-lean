@@ -16,7 +16,7 @@ public import Mathlib.Computability.ContextFreeGrammar
 A HED string is a comma-separated list of HED tags and tag groups, and a tag group is such a list
 enclosed in parentheses; groups nest to any depth, parentheses are matched, and empty
 parentheses, repeated commas and leading or trailing commas are invalid. Over the lexed token
-alphabet of parentheses, commas and tag tokens, these strings are the language of the factored
+alphabet of parentheses, commas and tag tokens, these strings are modeled by the factored
 context-free grammar
 
 `S → I E'`, `E → I E'`, `E' → , I E' | ε`, `I → TAG | ( E )`,
@@ -48,7 +48,8 @@ namespace InformationTheory.HED
 comma, and the token `tag` standing for one tag token, a nonempty slash-separated tag, value or
 extension containing no parentheses or commas.
 
-Source: [HED Working Group, *HED Specification* (§3.2.7)][hedspec2024v330]. -/
+Source: introduced here, to formalize the tags, values and extensions of [HED Working Group,
+*HED Specification* (§3.2.2, §3.2.4, §3.2.5, §3.2.7)][hedspec2024v330]. -/
 inductive HEDToken
   | lparen
   | rparen
@@ -71,10 +72,7 @@ inductive HEDNonterminal
 
 open HEDNonterminal in
 /-- The HED tag-string grammar over the lexed token alphabet, with start symbol `S` and the
-productions `S → I E'`, `E → I E'`, `E' → , I E'`, `E' → ε`, `I → TAG` and `I → ( E )`. It
-generates the comma-separated lists of tags and tag groups, nested to any depth with matched
-parentheses, and excludes the empty string, empty parentheses, consecutive commas and leading or
-trailing commas.
+productions `S → I E'`, `E → I E'`, `E' → , I E'`, `E' → ε`, `I → TAG` and `I → ( E )`.
 
 Source: introduced here, to formalize the HED strings and tag groups of [HED Working Group,
 *HED Specification* (§3.2.7, §3.2.7.1, §3.2.7.3)][hedspec2024v330]. -/
@@ -91,6 +89,7 @@ def hedGrammar : ContextFreeGrammar HEDToken where
 
 /-- An item of a HED abstract syntax tree, with tags of type `τ`: an atomic tag `Atom(t)`, or a
 parenthesized tag group `Group(c₁, …, cₘ)` with `m ≥ 1` items, written `group c₁ [c₂, …, cₘ]`.
+The items of a group keep their written order, which the specification treats as immaterial.
 
 Source: [HED Working Group, *HED Specification* (§3.2.7)][hedspec2024v330]. -/
 inductive HEDItem (τ : Type*)
@@ -98,11 +97,15 @@ inductive HEDItem (τ : Type*)
   | group (first : HEDItem τ) (rest : List (HEDItem τ))
 
 /-- A top-level HED event annotation with tags of type `τ`: `Event(i₁, …, iₖ)` with `k ≥ 1`
-items, given by its first item and the list of the others.
+items, given by its first item and the list of the others, in their written order, which the
+specification treats as immaterial.
 
-Source: [HED Working Group, *HED Specification* (§3.2.7)][hedspec2024v330]. -/
+Source: introduced here (the condition `k ≥ 1` included), to formalize the HED strings of
+[HED Working Group, *HED Specification* (§3.2.7, §3.2.7.1)][hedspec2024v330]. -/
 structure HEDEvent (τ : Type*) where
+  /-- The first item of the annotation. -/
   first : HEDItem τ
+  /-- The other items of the annotation, in order. -/
   rest : List (HEDItem τ)
 
 variable {τ : Type*}
