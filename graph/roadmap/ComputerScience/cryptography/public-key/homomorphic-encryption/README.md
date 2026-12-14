@@ -34,5 +34,4 @@
 - [Public support of the acyclic chain](mem-support-public-acyclic-key-chain-iff.md)
 - [Bit-by-bit encryption of words](bitwise-scheme.md)
 - [Direct Bitwise Reduction](direct-bitwise-reduction.md)
-- [Bit-by-bit encryption of words is IND-CPA secure](pub-cpasecure-bitwise-scheme-with-time.md)
 - [Bitwise encryption preserves CPA security with an ℓ-factor loss](pub-cpasecure-bitwise-scheme-direct.md)
