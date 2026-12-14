@@ -24,8 +24,9 @@ namespace Matroid.DowlingGeometry
 open Set
 
 /-- The points in the triangle construction on generators `S`: three vertices and three
-side copies of each formal label. On each side, `none` is the identity label and
-`some (s, false)` and `some (s, true)` are the generator `s` and its formal inverse.
+side copies of each formal label. On each side, `none` is the identity label, and
+`some (s, true)` and `some (s, false)` are the generator `s` and its formal inverse, the
+letters of Mathlib's `FreeGroup`.
 
 Source: [Kühne and Yashfe, *Representability of matroids by c-arrangements is undecidable*
 (arXiv v2, Definition 4.3, p. 8)][kuhne2020arrangements]. -/
@@ -40,10 +41,11 @@ Source: [Kühne and Yashfe, *Representability of matroids by c-arrangements is u
 def vertices : Set (Point S) := range Sum.inl
 
 /-- The proposed dependent lines of the generalized Dowling geometry for length-three
-relators `R`. The family consists of the three sides, the inverse triples on all
-permutations of the three sides, the identity triple, and one triple per relator. A
-relator `xyz` puts `x`, `y` and `z` on sides 2, 1 and 3 of the paper (indices 1, 0 and 2
-here). The signs describe letters in a presentation, not equality in its quotient group.
+relators `R`. The family consists of the three sides (side `i` holds the vertices `i` and
+`i + 1` and every label on side `i`), the inverse triples on all permutations of the three
+sides, the identity triple, and one triple per relator. A relator `xyz` puts `x`, `y` and
+`z` on sides 2, 1 and 3 of the paper (indices 1, 0 and 2 here). The signs describe letters
+in a presentation, not equality in its quotient group.
 
 Source: [Kühne and Yashfe, *Representability of matroids by c-arrangements is undecidable*
 (arXiv v2, Definition 3.9, p. 7, and Definition 4.3, p. 8)][kuhne2020arrangements]. -/
@@ -114,7 +116,10 @@ length-three relators `R`. When distinct listed lines intersect in at most one p
 the bases are the three-point sets not contained in any listed line.
 
 Source: [Kühne and Yashfe, *Representability of matroids by c-arrangements is undecidable*
-(arXiv v2, Definition 4.3, p. 8)][kuhne2020arrangements]. -/
+(arXiv v2, Definition 4.3 and the sentence after it, p. 8)][kuhne2020arrangements], which
+specifies the matroid by its dependent flats of rank two and asserts the intersection
+condition for every presentation with relators of length three. Here the intersection
+condition is a hypothesis, and the description by bases is introduced here. -/
 noncomputable def matroid [Finite S] (R : Set ((S × Bool) × (S × Bool) × (S × Bool)))
     (hR : (lines R).Pairwise fun L K => (L ∩ K).ncard ≤ 1) : Matroid (Point S) :=
   Matroid.ofExistsFiniteIsBase univ (IsLineBase (lines R))
@@ -180,12 +185,14 @@ private lemma three_le_ncard_line {L : Set (Point S)} (hL : L ∈ lines R) : 3 �
   · exact bound _ _ _ (by simp) (by simp) (by simp) Subset.rfl
   · exact bound _ _ _ (by simp) (by simp) (by simp) Subset.rfl
 
-/-- The listed lines of the generalized Dowling geometry are exactly its dependent
-rank-two flats. Every pair is independent, and a third point is in the closure of that
-pair precisely when the three points lie on a listed line.
+/-- Let `S` be a finite set of generators and `R` a set of relators of length three such
+that distinct listed lines of their generalized Dowling geometry meet in at most one point.
+Then a set of points is a listed line if and only if it is a flat of rank two of the
+geometry that is not independent: the listed lines are exactly its dependent flats of rank
+two.
 
 Source: [Kühne and Yashfe, *Representability of matroids by c-arrangements is undecidable*
-(arXiv v2, Definition 4.3, p. 8)][kuhne2020arrangements]. -/
+(arXiv v2, Definition 4.3 and the sentence after it, p. 8)][kuhne2020arrangements]. -/
 theorem mem_lines_iff {L : Set (Point S)} :
     L ∈ lines R ↔ (matroid R hR).IsFlat L ∧ (matroid R hR).eRk L = 2 ∧
       ¬(matroid R hR).Indep L := by
@@ -230,17 +237,113 @@ lemma mem_closure_side (p : Point S) :
     (by simp [L, insert_subset])
   exact ⟨i, hCL.symm ▸ (show Sum.inr (i, a) ∈ L from Or.inr (Or.inr ⟨a, rfl⟩))⟩
 
-/-- On the full set of labelled points, the three vertices and the listed dependent
-rank-two flats determine the generalized Dowling geometry among matroids with every
-pair independent.
+private abbrev side (i : Fin 3) : Set (Point S) :=
+  {p | p = .inl i ∨ p = .inl (i + 1) ∨ ∃ a, p = .inr (i, a)}
+
+omit [Finite S] in
+private lemma side_mem_lines (i : Fin 3) : side i ∈ lines R :=
+  Or.inl ⟨i, rfl⟩
+
+omit [Finite S] in
+private lemma inl_mem_side {k i : Fin 3} :
+    (Sum.inl k : Point S) ∈ side i ↔ k = i ∨ k = i + 1 := by
+  simp [side]
+
+omit [Finite S] in
+private lemma inr_mem_side {j i : Fin 3} {a : Option (S × Bool)} :
+    (Sum.inr (j, a) : Point S) ∈ side i ↔ j = i := by
+  simp [side]
+
+omit [Finite S] in
+private lemma eq_side_of_inl_mem {L : Set (Point S)} (hL : L ∈ lines R) {v : Fin 3}
+    (hv : (Sum.inl v : Point S) ∈ L) : ∃ i, L = side i := by
+  rcases hL with ⟨i, rfl⟩ | ⟨s, i, j, k, -, -, -, rfl⟩ | rfl | ⟨x, y, z, -, rfl⟩
+  · exact ⟨i, rfl⟩
+  all_goals simp at hv
+
+/- In a matroid on all the points whose dependent flats of rank two are exactly the listed
+lines, there are no loops (every point misses a side) and no parallel pairs (a pair `p, q`
+with `q` in the closure of `p` would put `q` on every listed line through `p`). -/
+omit [Finite S] in
+private lemma indep_of_ncard_two_of_lines {M : Matroid (Point S)} (hE : M.E = univ)
+    (hLines : ∀ L, L ∈ lines R ↔ M.IsFlat L ∧ M.eRk L = 2 ∧ ¬M.Indep L)
+    {I : Set (Point S)} (hI : I.ncard = 2) : M.Indep I := by
+  classical
+  obtain ⟨p, q, hpq, rfl⟩ := ncard_eq_two.mp hI
+  by_contra hdep
+  have hflat : ∀ L ∈ lines R, M.IsFlat L := fun L hL => ((hLines L).mp hL).1
+  have hsub : ∀ {X L : Set (Point S)}, L ∈ lines R → X ⊆ L → M.closure X ⊆ L :=
+    fun hL hXL => (M.closure_mono hXL).trans (hflat _ hL).closure.subset
+  have avoid : ∀ x : Point S, ∃ i, x ∉ side i := by
+    rintro (k | ⟨k, a⟩)
+    · exact ⟨k + 1, by rw [inl_mem_side]; fin_cases k <;> decide⟩
+    · exact ⟨k + 1, by rw [inr_mem_side]; fin_cases k <;> decide⟩
+  have nonloop : ∀ x, M.IsNonloop x := by
+    intro x
+    by_contra hx
+    have hl : M.IsLoop x := (Matroid.not_isNonloop_iff (by simp [hE])).mp hx
+    obtain ⟨i, hi⟩ := avoid x
+    exact hi (hsub (side_mem_lines i) (empty_subset _) (hl.mem_closure ∅))
+  have par : ∀ x y : Point S, x ≠ y → ¬M.Indep {x, y} → y ∈ M.closure {x} := by
+    intro x y hxy hd
+    rw [(nonloop x).indep.mem_closure_iff_of_notMem (by simpa using hxy.symm),
+      Matroid.dep_iff, pair_comm]
+    exact ⟨hd, by simp [hE]⟩
+  have hq := par p q hpq hdep
+  have hon : ∀ L ∈ lines R, p ∈ L → q ∈ L := fun L hL hp =>
+    hsub hL (singleton_subset_iff.mpr hp) hq
+  rcases p with j | ⟨j, a⟩
+  · have h1 := hon _ (side_mem_lines j) (by rw [inl_mem_side]; exact Or.inl rfl)
+    have h2 := hon _ (side_mem_lines (j + 2)) (by rw [inl_mem_side]; fin_cases j <;> decide)
+    rcases q with k | ⟨k, b⟩
+    · rw [inl_mem_side] at h1 h2
+      apply hpq
+      fin_cases j <;> fin_cases k <;> simp_all
+    · rw [inr_mem_side] at h1 h2
+      subst h1
+      fin_cases k <;> simp at h2
+  · have hvne : (Sum.inl (j + 2) : Point S) ≠ Sum.inr (j, a) := by simp
+    have hvp : M.Indep {Sum.inl (j + 2), Sum.inr (j, a)} := by
+      by_contra hd
+      have hp' := par _ _ hvne hd
+      have := hsub (side_mem_lines (j + 1))
+        (singleton_subset_iff.mpr (by rw [inl_mem_side]; fin_cases j <;> decide)) hp'
+      rw [inr_mem_side] at this
+      fin_cases j <;> simp at this
+    have hpq_sub : ({Sum.inr (j, a), q} : Set (Point S)) ⊆
+        M.closure {Sum.inl (j + 2), Sum.inr (j, a)} := by
+      refine insert_subset (M.subset_closure _ (by simp [hE]) (by simp)) ?_
+      exact singleton_subset_iff.mpr
+        (M.closure_mono (singleton_subset_iff.mpr (by simp)) hq)
+    have hmem : M.closure {Sum.inl (j + 2), Sum.inr (j, a)} ∈ lines R := by
+      refine (hLines _).mpr ⟨M.isFlat_closure _, ?_, fun hind => hdep (hind.subset hpq_sub)⟩
+      rw [Matroid.eRk_closure_eq, hvp.eRk_eq_encard, encard_pair hvne]
+    obtain ⟨i, hi⟩ := eq_side_of_inl_mem hmem
+      (M.subset_closure _ (by simp [hE]) (mem_insert _ _))
+    have hpL : (Sum.inr (j, a) : Point S) ∈ side i :=
+      hi ▸ M.subset_closure _ (by simp [hE]) (by simp)
+    have hvL : (Sum.inl (j + 2) : Point S) ∈ side i :=
+      hi ▸ M.subset_closure _ (by simp [hE]) (by simp)
+    rw [inr_mem_side] at hpL
+    subst hpL
+    rw [inl_mem_side] at hvL
+    fin_cases j <;> simp at hvL
+
+/-- Let `S` be a finite set of generators and `R` a set of relators of length three such
+that distinct listed lines of their generalized Dowling geometry meet in at most one point.
+A matroid on all the points of the geometry in which the three vertices form a basis and
+whose dependent flats of rank two are exactly the listed lines is the generalized Dowling
+geometry.
 
 Source: [Kühne and Yashfe, *Representability of matroids by c-arrangements is undecidable*
-(arXiv v2, Definition 4.3 and the following sentence, p. 8)][kuhne2020arrangements]. -/
+(arXiv v2, Definition 4.3 and the sentence after it, p. 8)][kuhne2020arrangements]. -/
 theorem eq_matroid_of_lines {M : Matroid (Point S)} (hE : M.E = univ)
-    (hV : M.IsBase vertices) (hPair : ∀ I : Set (Point S), I.ncard = 2 → M.Indep I)
+    (hV : M.IsBase vertices)
     (hLines : ∀ L, L ∈ lines R ↔ M.IsFlat L ∧ M.eRk L = 2 ∧ ¬M.Indep L) :
     M = matroid R hR := by
   classical
+  have hPair : ∀ I : Set (Point S), I.ncard = 2 → M.Indep I :=
+    fun _ hI => indep_of_ncard_two_of_lines hE hLines hI
   have hRank : M.eRank = 3 := (hV.eRk_eq_eRank.symm.trans hV.indep.eRk_eq_encard).trans (by
     rw [← (toFinite (vertices : Set (Point S))).cast_ncard_eq, (vertices_isLineBase R).1]
     rfl)
