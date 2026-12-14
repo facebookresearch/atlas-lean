@@ -2,4 +2,5 @@
 
 - [Complete continuity of compact operators](tendsto-apply-of-is-compact-operator-of.md)
 - [Compact operators send weakly null sequences to norm null sequences](tendsto-apply-of-is-compact-operator-of-2.md)
+- [Compact left factors detect normality of a strong limit of normal operators](compact-left-tests-for-strong-limits-of-normal-operators.md)
 - [Complete continuity of compact operators, weak-topology form](tendsto-apply-of-is-compact-operator-of-3.md)
