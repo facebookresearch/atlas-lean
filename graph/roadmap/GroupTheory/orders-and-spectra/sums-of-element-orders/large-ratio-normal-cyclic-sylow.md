@@ -6,12 +6,15 @@ $$
 \rho(G)>\frac{13}{21},
 $$
 
-then $G$ has a cyclic normal Sylow $r$-subgroup for some prime $r$ with $r=2$ or $r=p$.
+then $G$ has a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [normal](../../group-basics/normal-subgroup.md) [Sylow $r$-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) for some prime $r$ with $r=2$ or $r=p$.
 
 ## Depends on
 
 - [Comparison with the cyclic group](cyclic-comparison-ratio.md)
 - [Normal cyclic Sylow subgroup inequality](normal-cyclic-sylow-bound.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
+- [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 
 ## Proof depends on
 

@@ -1,6 +1,6 @@
 # A lower estimate for the cyclic order sum
 
-Let $n>1$ be an integer, let $q$ and $p$ be its least and largest prime divisors, respectively, and let $C_n$ be the cyclic group of order $n$. Then
+Let $n>1$ be an integer, let $q$ and $p$ be its least and largest prime divisors, respectively, and let $C_n$ be the [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $n$. Then
 
 $$
 \psi(C_n)\geq\frac{q}{p+1}n^2.
@@ -9,6 +9,7 @@ $$
 ## Depends on
 
 - [Sum of element orders](sum-of-element-orders.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 

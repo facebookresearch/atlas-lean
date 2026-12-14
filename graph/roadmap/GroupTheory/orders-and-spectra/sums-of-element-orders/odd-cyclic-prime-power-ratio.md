@@ -1,6 +1,6 @@
 # The order-to-order-sum bound for a nontrivial odd cyclic prime-power group
 
-Let $p$ be an odd prime, let $n\geq1$ be an integer, and let $P$ be a cyclic group of order $p^n$. Let $C_{|P|}$ be the cyclic group of order $|P|$. Then
+Let $p$ be an odd prime, let $n\geq1$ be an integer, and let $P$ be a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $p^n$. Let $C_{|P|}$ be the cyclic group of order $|P|$. Then
 
 $$
 \frac{|P|}{\psi(C_{|P|})}\leq\frac{3}{7},
@@ -11,6 +11,7 @@ with equality if and only if $p=3$ and $n=1$.
 ## Depends on
 
 - [Sum of element orders](sum-of-element-orders.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 

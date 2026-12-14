@@ -8,17 +8,20 @@ $$
 
 then at least one of the following holds:
 
-- $G$ is cyclic.
+- $G$ is [cyclic](../../group-basics/cyclic-groups/cyclic-group.md).
 - $G\cong Q_8\times C_m$ for some odd integer $m\geq1$.
 - $G\cong (C_2\times C_2)\times C_m$ for some odd integer $m\geq1$.
 
-Here $Q_8$ is the quaternion group of order $8$, and $C_m$ is the cyclic group of order $m$.
+Here $Q_8$ is the [quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md) of order $8$, and $C_m$ is the [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $m$.
 
 ## Depends on
 
 - [Comparison with the cyclic group](cyclic-comparison-ratio.md)
 - [Nilpotent group](../../commutators-and-engel-conditions/nilpotent-group.md)
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
+- [Quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md)
+- [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 
 ## Proof depends on
 
