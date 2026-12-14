@@ -10,20 +10,6 @@ and form the corresponding ideal from the minors of size $n'-k$ in $B$. These id
 of $R$ are equal. In this rule a nonpositive size gives the unit ideal; a positive
 size for which there is no minor gives the zero ideal.
 
-## Depends on
-
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Finitely generated module](../../finitely-generated-module.md)
-- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Linear map](../../../../Algebra/modules/linear-map.md)
-- [Exact pair of maps and exact sequences of groups](../../../../Algebra/modules/exact-sequence-groups.md)
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
-- [Ideal of a ring](../../../commutative-rings/ideal.md)
-
-## Proof depends on
-
-- [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md)
-
 ## Sources
 
 - The Stacks Project Authors, [Tag 07Z8](https://stacks.math.columbia.edu/tag/07Z8), independence of the presentation; [source at 58aa52616ac4](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/more-algebra.tex#L1356-L1366).
