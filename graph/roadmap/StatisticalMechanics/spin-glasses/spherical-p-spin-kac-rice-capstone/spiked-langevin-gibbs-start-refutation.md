@@ -2,7 +2,7 @@
 
 For $k > 2$, $\beta < \infty$ and $\lambda = N^\alpha$ with $\alpha < (k-2)/2$, Langevin dynamics for the spiked spherical Hamiltonian started from the pure-noise Gibbs measure on the upper hemisphere needs stretched-exponential time to reach correlation $2N^{-1/2 + \varepsilon}$.
 
-**Theorem (Ben Arous–Gheissari–Jagannath, Theorem 2.10).** In the setting of [Langevin dynamics for a spiked isotropic spin-glass Hamiltonian on the sphere](spiked-spherical-langevin-dynamics.md), fix $\xi$, $\beta \in (0, \infty)$ and a real $k > 2$, and let $\lambda_N = N^\alpha$. Let $\pi_{0,\beta}$ be the probability measure on $\mathcal S^N$ with $d\pi_{0,\beta}(x) \propto \exp(-\beta H_0(x))\, dx$, let $\pi^+_{0,\beta} = \pi_{0,\beta}(\,\cdot \mid x_1 > 0)$, and for $\varepsilon > 0$ let $\tau_\varepsilon = \inf\{t > 0 : m_N(X_t) \ge \varepsilon\}$. If $\alpha < (k-2)/2$, there is a $c > 0$ such that for every sufficiently small $\varepsilon > 0$,
+**Theorem (Ben Arous–Gheissari–Jagannath, Theorem 2.10).** In the setting of [Langevin dynamics for a spiked isotropic spin-glass Hamiltonian on the sphere](spiked-spherical-langevin-dynamics.md), fix $\xi$, $\beta \in (0, \infty)$ and an integer $k > 2$, and let $\lambda_N = N^\alpha$. Let $\pi_{0,\beta}$ be the probability measure on $\mathcal S^N$ with $d\pi_{0,\beta}(x) \propto \exp(-\beta H_0(x))\, dx$, let $\pi^+_{0,\beta} = \pi_{0,\beta}(\,\cdot \mid x_1 > 0)$, and for $\varepsilon > 0$ let $\tau_\varepsilon = \inf\{t > 0 : m_N(X_t) \ge \varepsilon\}$. If $\alpha < (k-2)/2$, there is a $c > 0$ such that for every sufficiently small $\varepsilon > 0$,
 
 $$\limsup_{N\to\infty} \frac{1}{N^{2\varepsilon}} \log \int Q_x\Bigl(\tau_{2N^{-1/2+\varepsilon}} \le e^{cN^\varepsilon}\Bigr)\, d\pi^+_{0,\beta}(x) < -c \qquad \mathbb P\text{-almost surely}.$$
 
@@ -16,7 +16,7 @@ Break into, following §7 of the source: (1) the definition of an $\varepsilon$-
 
 ## Remarks
 
-The source's claims beyond the statement above. "Motivated by the fact that in the limit as $\beta \to 0$, $\pi^+_{0,\beta}$ approximates the volume measure on $\mathcal S^N \cap \{x_1 > 0\}$, we believe that a similar refutation result also holds for initialization from the volume measure whenever $\alpha < \alpha_c(\infty)$; this would make the thresholds $\alpha_c(\infty)$ and $k_c(\infty)$ sharp for initialization from the volume measure." (§2.4).
+The source's claims beyond the statement above. "We conjecture that this is also the case when $H_0$ is added back, so that $\alpha_c(\infty)$ is sharp for uniform at random initialization." (§1). "Motivated by the fact that in the limit as $\beta \to 0$, $\pi^+_{0,\beta}$ approximates the volume measure on $\mathcal S^N \cap \{x_1 > 0\}$, we believe that a similar refutation result also holds for initialization from the volume measure whenever $\alpha < \alpha_c(\infty)$; this would make the thresholds $\alpha_c(\infty)$ and $k_c(\infty)$ sharp for initialization from the volume measure." (§2.4).
 
 ## Sources
 
