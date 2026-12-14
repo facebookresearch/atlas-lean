@@ -40,6 +40,20 @@ class RedteamPortTest(unittest.TestCase):
         self.git("add", ".")
         self.git("commit", "-qm", "fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.bin = root / "bin"
+        self.bin.mkdir()
+        self.env["PATH"] = str(self.bin) + os.pathsep + os.environ["PATH"]
+        lake = self.bin / "lake"
+        lake.write_text(f'#!{sys.executable}\n'
+                        'import json, os, pathlib, sys\n'
+                        'assert sys.argv[1:4] == ["env", "lean", "--run"]\n'
+                        'if lean := os.environ.get("ATLAS_REDTEAM_TEST_LEAN"):\n'
+                        '    os.execv(lean, [lean, *sys.argv[3:]])\n'
+                        'source = pathlib.Path(sys.argv[-3]).read_text()\n'
+                        'rows = json.loads(os.environ["LEAN_FIXTURES"])[source]\n'
+                        'pathlib.Path(sys.argv[-1]).write_text(json.dumps(rows))\n')
+        lake.chmod(0o755)
+        self.env["LEAN_FIXTURES"] = json.dumps({"def sample : Nat := 0\n": ["sample@L1"]})
 
     def git(self, *args):
         return subprocess.check_output(["git", *args], cwd=self.repo, env=self.env, text=True).strip()
@@ -98,17 +112,25 @@ class RedteamPortTest(unittest.TestCase):
 
     def test_audit_needs_both_namespaced_declarations(self):
         path = "MathlibExt/A.lean"
-        (self.repo / path).write_text("namespace A\ntheorem foo : True := trivial\nend A\n"
-                                     "namespace B\ntheorem foo : True := trivial\nend B\n")
-        self.git("commit", "-qam", "duplicate short names")
+        source = ("namespace A\n/- outer /- nested -/\ntheorem ghost : True := trivial\n-/\n"
+                  "/- before -/ theorem foo : True := trivial\nend A\n"
+                  "namespace B\ntheorem foo : True := trivial\nend B\n")
+        (self.repo / path).write_text(source)
+        keys = ("A.foo@L5", "B.foo@L8")
+        self.env["LEAN_FIXTURES"] = json.dumps({source: keys})
+        self.git("commit", "-qam", "duplicate short names and comments")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
         self.run_command("claim", "acquire", path)
         full = self.complete_audit(path)
-        self.assertEqual(set(full["matrix"]), {"(file)", "foo@L2", "foo@L5"})
-        for key in ("foo@L2", "foo@L5"):
+        self.assertEqual(set(full["matrix"]), {"(file)", *keys})
+        for key in keys:
             partial = dict(full, matrix={k: v for k, v in full["matrix"].items() if k != key})
             self.assertIn("no verdicts for " + key, self.run_command("audit", json.dumps(partial), code=1).stderr)
         self.run_command("audit", json.dumps(full))
+        (self.repo / path).write_text("theorem malformed : True :=\n")
+        self.git("commit", "-qam", "malformed source")
+        self.assertIn("could not verify the inventory", self.run_command("inventory", path, "--ref", "HEAD",
+                                                                       code=1).stderr)
 
     def test_audit_needs_current_claim_for_the_pinned_revision(self):
         original = self.complete_audit()
@@ -135,17 +157,42 @@ class RedteamPortTest(unittest.TestCase):
 
         first_path = {"path": "README.md"}
         hidden_path = {"path": "MathlibExt/A.lean"}
+        revision = {"baseRefOid": "a" * 40, "headRefOid": "b" * 40}
         stub = {
-            "": {"pullRequests": page([{"number": 7, "files": page([first_path], 1)}], 2, "next")},
-            "next": {"pullRequests": page([{"number": 9, "files": page([first_path], 2, "more")}], 2)},
-            "9": {"pullRequest": {"files": page([first_path], 2, "files")}},
-            "9files": {"pullRequest": {"files": page([hidden_path], 2)}},
+            "": {"pullRequests": page([dict(revision, number=7, files=page([first_path], 1))], 2, "next")},
+            "next": {"pullRequests": page([dict(revision, number=9, files=page([first_path], 2, "more"))], 2)},
+            "9": {"pullRequest": dict(revision, files=page([first_path], 2, "files"))},
+            "9files": {"pullRequest": dict(revision, files=page([hidden_path], 2))},
         }
         self.gh_fixture(pages=stub)
         self.assertEqual(json.loads(self.run_command("next", "--under", hidden_path["path"], "--json").stdout), [])
-        stub["9files"]["pullRequest"]["files"] = page([], 2)
+        stub["9files"]["pullRequest"]["headRefOid"] = "c" * 40
+        self.gh_fixture(pages=stub)
+        self.assertIn("PR #9: base or head changed", self.run_command("next", "--json", code=2).stderr)
+        stub["9files"]["pullRequest"] = dict(revision, files=page([], 2))
         self.gh_fixture(pages=stub)
         self.assertIn("coverage is incomplete", self.run_command("next", "--json", code=2).stderr)
+
+    def test_null_pr_files_fall_back_to_exact_merge_base_diff(self):
+        path = "MathlibExt/A.lean"
+        base = self.git("rev-parse", "HEAD")
+        (self.repo / path).unlink()
+        self.git("commit", "-qam", "PR removes the candidate file")
+        head = self.git("rev-parse", "HEAD")
+        # Redirect only this fixture's canonical Git reads to its local object store.
+        self.env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0=f"url.{self.repo.as_uri()}.insteadOf",
+                        GIT_CONFIG_VALUE_0="https://github.com/facebookresearch/atlas-lean.git")
+        page = {"pullRequests": {"totalCount": 1, "pageInfo": {"hasNextPage": False},
+                                 "nodes": [{"number": 7289, "baseRefOid": base, "headRefOid": head, "files": None}]}}
+        compare = f"repos/facebookresearch/atlas-lean/compare/{base}...{head}?per_page=1"
+        rest = {compare: {"base_commit": {"sha": base}, "merge_base_commit": {"sha": base}},
+                "repos/facebookresearch/atlas-lean/pulls/7289": {"base": {"sha": base}, "head": {"sha": head},
+                                                                 "state": "open"}}
+        self.gh_fixture(pages={"": page}, rest=rest)
+        self.assertEqual(json.loads(self.run_command("next", "--under", path, "--json").stdout), [])
+        rest[compare]["merge_base_commit"]["sha"] = "0" * 40
+        self.gh_fixture(pages={"": page}, rest=rest)
+        self.assertIn("PR #7289:", self.run_command("next", "--json", code=2).stderr)
 
     def test_claims_use_local_git_and_exclude_second_owner(self):
         path = "MathlibExt/A.lean"
@@ -157,12 +204,13 @@ class RedteamPortTest(unittest.TestCase):
         self.run_command("claim", "release", path)
         self.assertEqual(self.git("for-each-ref", "--format=%(refname)", "refs/atlas-redteam-claims/"), "")
 
-    def gh_fixture(self, data=None, pages=None):
+    def gh_fixture(self, data=None, pages=None, rest=None):
         bin_dir = Path(self.tmp.name) / "bin"
         bin_dir.mkdir(exist_ok=True)
         script = bin_dir / "gh"
         self.env["PATH"] = str(bin_dir) + os.pathsep + os.environ["PATH"]
         self.env["GH_FIXTURE"] = json.dumps(data)
+        self.env["GH_REST"] = json.dumps(rest or {})
         empty = {"totalCount": 0, "nodes": [], "pageInfo": {"hasNextPage": False, "endCursor": None}}
         self.env["GH_PAGES"] = json.dumps(pages or {"": {"pullRequests": empty}})
         script.write_text(f'#!{sys.executable}\n'
@@ -177,6 +225,8 @@ class RedteamPortTest(unittest.TestCase):
                           '    print(os.environ["GH_FIXTURE"])\n'
                           'elif command == ["api", "user"]:\n'
                           '    print("fixture-user")\n'
+                          'elif command[:1] == ["api"]:\n'
+                          '    print(json.dumps(json.loads(os.environ["GH_REST"])[command[1]]))\n'
                           'else:\n'
                           '    sys.exit(1)\n')
         script.chmod(0o755)
