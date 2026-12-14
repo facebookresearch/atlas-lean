@@ -124,8 +124,8 @@ def IsRootedOn (L : Finset V) (r : V) (w : Finset V → ℝ) : Prop :=
   r ∈ L ∧ ∀ P, 0 < w P → P ⊆ L ∧ r ∉ P ∧ P.Nonempty
 
 /-- The tree on `L` is *binary*: every split of `L` compatible with all of its splits is
-already one of them, so no edge can be resolved further. The source assumes this throughout
-its Section 3 ("we will assume that T is binary", p. 8), and its Lemma 3.7 needs it.
+already one of them, so no edge can be resolved further. This is the source's standing
+assumption for its Section 3 ("we will assume that T is binary", p. 8).
 
 Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
 space* (§3, the standing assumption that the target tree is binary, p. 8; numbering of
@@ -182,9 +182,7 @@ def InConnectionSpace (L : Finset V) (Q : Finset (Finset V)) (w : Finset V → �
 target tree, an orthant carries a tree reducing to the target exactly when its splits reduce
 onto the target's splits.
 
-The binary hypothesis is the source's standing assumption, not an addition: without it the
-equivalence fails, because an unresolved edge of the target lets an orthant carry a reducing
-tree while some of its splits reduce onto no positively weighted split.
+The binary hypothesis is the source's standing assumption, not an addition.
 
 Source: [G. Grindstaff and M. Owen, *Representations of partial leaf sets in phylogenetic tree
 space* (§3, Lemma 3.7 with Proposition 3.6; numbering of
