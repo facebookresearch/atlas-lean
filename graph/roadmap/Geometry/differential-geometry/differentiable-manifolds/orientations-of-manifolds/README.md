@@ -6,7 +6,6 @@ Orientations of smooth manifolds, the outward-first orientation they induce on a
 - [Inward Differential](inward-differential.md)
 - [Is Outward](is-outward.md)
 - [Is Smooth Orientation](is-smooth-orientation.md)
-- [Outward-first orientation of a smooth boundary](outward-first-boundary-orientation-2.md)
 - [Stokes theorem on manifolds with boundary](outward-first-boundary-orientation.md)
 - [Boundary Form Calculus](boundary-form-calculus.md)
 - [Boundary Form C1 Calculus](boundary-form-c1-calculus.md)
