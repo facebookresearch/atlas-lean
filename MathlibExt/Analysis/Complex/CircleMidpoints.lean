@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Complex.Basic
+import Mathlib.Analysis.Normed.Module.Normalize
+import Mathlib.Analysis.InnerProductSpace.Basic
 import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -26,7 +28,7 @@ the same tolerance. The two unit-modulus functions receive equal weights.
 public section
 noncomputable section
 
-open Complex Set Filter
+open Complex Set Filter NormedSpace
 open scoped Topology ComplexConjugate
 
 namespace MathlibExt.CircleMidpoints
@@ -34,23 +36,16 @@ namespace MathlibExt.CircleMidpoints
 variable {X : Type*} [TopologicalSpace X]
 
 private abbrev mid (u v : ℂ) := (u + v) / 2
-private def phase (z : ℂ) := z / (‖z‖ : ℂ)
-private lemma norm_phase {z : ℂ} (hz : z ≠ 0) : ‖phase z‖ = 1 := by
-  simp [phase, norm_ne_zero_iff.mpr hz]
-
 private lemma plane (z w : ℂ) : ‖z+w‖^2 = ‖z‖^2 + ‖w‖^2 + 2*(z * conj w).re := by
   simp only [Complex.sq_norm, Complex.normSq_add]
 
 private lemma perp_mid {u v : ℂ} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1) :
-    (mid u v * conj (phase (u-v))).re = 0 := by
-  have h : ((u+v) * conj (u-v)).re = 0 := by
-    simp only [map_sub, mul_sub, add_mul, Complex.mul_conj, Complex.sub_re, Complex.add_re,
-      Complex.ofReal_re, ← Complex.sq_norm, hu, hv, Complex.mul_re, Complex.conj_re,
-      Complex.conj_im]
-    ring
-  have e : mid u v * conj (phase (u-v)) = ((u+v) * conj (u-v)) / ((2*‖u-v‖ : ℝ) : ℂ) := by
-    simp [phase, mid, div_eq_mul_inv]; ring
-  rw [e, Complex.div_ofReal_re, h, zero_div]
+    (mid u v * conj (NormedSpace.normalize (u-v))).re = 0 := by
+  have em : mid u v = (2 : ℝ)⁻¹ • (u+v) := by simp [mid, Complex.real_smul, div_eq_inv_mul, mul_add]
+  change inner ℝ (NormedSpace.normalize (u-v)) (mid u v) = 0
+  rw [em, NormedSpace.normalize, real_inner_smul_left, real_inner_smul_right,
+    real_inner_comm (u+v), (real_inner_add_sub_eq_zero_iff u v).mpr (hu.trans hv.symm)]
+  simp
 
 private lemma build_pair (f n : X → ℂ) (hf : Continuous f) (small : ∀ x, ‖f x‖ ≤ 1)
     (hn : ContinuousOn n {x | ‖f x‖ < 1})
@@ -106,10 +101,10 @@ theorem exact_iff (f : X → ℂ) (hf : Continuous f) (small : ∀ x, ‖f x‖ 
       intro he; have e := (eq x).2.2; rw [sub_eq_zero.mp he] at e
       have e' : f x = v x := by rw [e]; ring
       rw [e', (eq x).2.1] at h; exact lt_irrefl _ h
-    refine ⟨fun x ↦ phase (u x-v x), ?_, fun x hx ↦ ⟨norm_phase (nz x hx), ?_⟩⟩
-    · apply (hu.sub hv).continuousOn.div
-        (Complex.continuous_ofReal.comp (hu.sub hv).norm).continuousOn
-      exact fun x hx ↦ Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (nz x hx))
+    refine ⟨fun x ↦ NormedSpace.normalize (u x-v x), ?_, fun x hx ↦ ⟨norm_normalize (nz x hx), ?_⟩⟩
+    · change ContinuousOn (fun x ↦ (‖u x-v x‖⁻¹ : ℝ) • (u x-v x)) {x | ‖f x‖ < 1}
+      exact ((hu.sub hv).norm.continuousOn.inv₀ (fun x hx ↦ norm_ne_zero_iff.mpr (nz x hx))).smul
+        (hu.sub hv).continuousOn
     · rw [(eq x).2.2]; exact perp_mid (eq x).1 (eq x).2.1
   · rintro ⟨n, hn, spec⟩; exact build_pair f n hf small hn (fun x h ↦ (spec x h).1)
       (fun x h ↦ (spec x h).2)
@@ -122,9 +117,8 @@ private lemma line_distance (z w : ℂ) (hw : ‖w‖ = 1) (a : ℝ) :
       norm_mul, norm_conj, hw, mul_one]
   rw [rot, rot]; let q := z * conj w
   change ‖q - (q.re : ℂ)‖ ≤ ‖q - (a : ℂ)‖
-  apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mp
-  simp only [Complex.sq_norm, Complex.normSq_apply, sub_re, sub_im, ofReal_re, ofReal_im]
-  nlinarith [sq_nonneg (q.re - a)]
+  rw [← Complex.dist_eq, Complex.dist_of_re_eq (by simp), Real.dist_eq]
+  simpa only [sub_im, ofReal_im, sub_zero] using Complex.abs_im_le_norm (q - (a : ℂ))
 
 /-- **Strict approximation by two phases has exactly the same tolerances as avoiding zero.**
 Let $f$ be a continuous map into the closed complex unit disk and let $e$ be a continuous real
@@ -161,10 +155,9 @@ theorem strict_error_iff (f : X → ℂ) (hf : Continuous f) (small : ∀ x, ‖
       rw [norm_mul, Complex.norm_real, Real.norm_of_nonneg pos.le, uu, mul_one]
       dsimp only [d]; linarith
   · rintro ⟨g, hg, spec⟩
-    let s x := phase (g x)
-    have cs : Continuous s := hg.div (Complex.continuous_ofReal.comp hg.norm)
-      (fun x ↦ Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr (spec x).1))
-    have us x : ‖s x‖ = 1 := norm_phase (spec x).1
+    let s x := NormedSpace.normalize (g x)
+    have cs : Continuous s := (hg.norm.inv₀ (fun x ↦ norm_ne_zero_iff.mpr (spec x).1)).smul hg
+    have us x : ‖s x‖ = 1 := norm_normalize (spec x).1
     let a x := (f x * conj (s x)).re
     let m x := (a x : ℂ) * s x
     have ca : Continuous a := Complex.continuous_re.comp (hf.mul (continuous_star.comp cs))
@@ -183,7 +176,7 @@ theorem strict_error_iff (f : X → ℂ) (hf : Continuous f) (small : ∀ x, ‖
     refine ⟨u, v, hu, hv, fun x ↦ ⟨(rep x).1, (rep x).2.1, ?_⟩⟩
     rw [← (rep x).2.2]
     have idg : (‖g x‖ : ℂ) * s x = g x := by
-      dsimp [s, phase]; field_simp [norm_ne_zero_iff.mpr (spec x).1]
+      simpa only [Complex.real_smul] using norm_smul_normalize (g x)
     have b := line_distance (f x) (s x) (us x) ‖g x‖
     rw [idg] at b; exact b.trans_lt (spec x).2
 
