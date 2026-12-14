@@ -26,3 +26,4 @@ The topic below treats Boolean queries over a corpus and the inverted index that
 ## Sorted postings intersection
 
 - [Intersect Postings](intersect-postings.md)
+- [Fagin-Lotem-Naor: the threshold algorithm is instance optimal](fagin-lotem-naor-instance-optimality.md)

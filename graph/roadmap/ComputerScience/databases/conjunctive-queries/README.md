@@ -182,3 +182,5 @@
 - [Containment of unions of conjunctive queries with inequalities](contained-4.md)
 
 - [Answers of a union of conjunctive queries with inequalities](answers-4.md)
+- [Aho-Sagiv-Ullman: polynomial minimization of simple tableaux](aho-sagiv-ullman-simple-tableau-minimization.md)
+- [Ibaraki-Kameda: optimal nested-loop join ordering is NP-complete in general and polynomial for tree queries](ibaraki-kameda-join-order-optimization.md)
