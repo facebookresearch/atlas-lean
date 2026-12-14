@@ -15,7 +15,8 @@ By induction the same holds for a finite family of mutually independent Lévy pr
 
 ## Proof depends on
 
-- The factorization of $\mathbb E[e^{i\langle\xi,X_t-X_s\rangle}\mathbf 1_F]$ over $F=F_1\cap F_2$ with $F_k$ in the natural filtration of $X^k$, which gives the increments of the sum their independence and their law; the independence it uses is the one listed under `## Depends on`.
+- [Characteristic function of a sum of independent random vectors](../../characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md), which gives $\Psi=\Psi_1+\Psi_2$ directly from the independence of $X^1$ and $X^2$.
+- That a law on $\mathbb R^d$ is determined by its characteristic function, which carries the factorization of $\mathbb E[e^{i\langle\xi,X_t-X_s\rangle}\mathbf 1_F]$ over $F=F_1\cap F_2$, with $F_k$ in the natural filtration of $X^k$, to the independence and the law of the increment. No page states this.
 
 ## Sources
 
