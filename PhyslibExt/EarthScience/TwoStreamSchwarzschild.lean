@@ -72,7 +72,7 @@ temperature profile `T` and Stefan-Boltzmann constant `σ` (blackbody flux `B(τ
 continuously differentiable on `[0, τ0]`, and for every `τ ∈ [0, τ0]`,
 `dIp/dτ = Ip(τ) - σ T(τ)⁴` and `dIm/dτ = -Im(τ) + σ T(τ)⁴`, as one-sided derivatives within
 `[0, τ0]` at the endpoints `0` and `τ0`. No sign condition on `σ`, `T`, `τ0`, `Ip` or `Im` is
-assumed here; the page's `σ > 0`, `T > 0` and `τ0 > 0` are context, not part of this definition.
+assumed here.
 
 Source: R. T. Pierrehumbert, *Principles of Planetary Climate*, Cambridge University Press
 (2010), Section 4.3; G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge
