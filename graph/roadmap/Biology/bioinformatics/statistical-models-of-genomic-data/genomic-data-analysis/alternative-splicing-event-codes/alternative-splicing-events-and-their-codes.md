@@ -18,7 +18,7 @@ The definition takes any lists. It does not require $r$ to be an alternative spl
 
 The source's claims beyond the statement above.
 
-> A transcript can be described by a sequence of sites, $S=\langle s_i^j\rangle_{i=1}^n$ ordered by their genomic positions $pos(s_i^j) < pos(s_{i+1}^j)$ $\forall 1 \le i < n$.
+> A transcript can be described by a sequence of sites, $S=\langle s_i^j\rangle_{i=1}^n$ ordered by their genomic positions $pos(s_i^j) < pos(s_{i+1}^j)$ $\forall 1 \le i < n$. A locus $C=\{S^j\}_{j=1}^k$ comprises $k \ge 1$ transcripts that align to a common genomic region (see Materials and Methods, Figure 2). [...] we adapted the subsequent analyzes to the exclusive comparison of transcript pairs $\{S^t,S^u\} \subseteq C$ in order to make our results comparable with previous reports.
 
 — Sammeth, Foissac and Guigó, Results, Definition 1 (Site).
 
