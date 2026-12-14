@@ -13,7 +13,7 @@ Thus every wire is prepared once and measured once, and from its preparation thr
 ## Related topics
 
 - [Consecutive locations of a quantum circuit](consecutive-locations-of-a-quantum-circuit.md)
-- [Fault-tolerant simulation of a circuit and extended rectangles](fault-tolerant-simulation-and-extended-rectangles.md): fault-tolerant protocols replace each location by a gadget acting on encoded blocks, with error-correction gadgets between consecutive locations.
+- [Fault-tolerant simulation of a circuit and extended rectangles](fault-tolerant-simulation-and-extended-rectangles.md)
 
 ## Sources
 
