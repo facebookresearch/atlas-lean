@@ -1,6 +1,6 @@
 # The sign of the mixed partials for an expanding motion
 
-Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers in $\mathbb R^m$ on $[0,1]$, pairwise distinct at every time, with fixed positive base radii $r_i$, and let $U_m(t;s)$ and $I_m(t;s)$ be the union and common-intersection volumes with the common squared-radius increment $s>0$. Let $d_{ij}(t)=\|c_i(t)-c_j(t)\|$. Let $(t,s)$ be a pair as in [Interchanging partials of moving-ball volumes](interchanging-partials-of-moving-ball-volumes.md): at the interior time $t$ the combinatorial types of the nearest-point and farthest-point untruncated power cells are constant on an open interval about $t$, and no sphere with center $c_i(t)$ and radius $r_i(s)$ is tangent to a face of either untruncated cell for that label. Suppose every distance $d_{ij}(t)$ is nondecreasing in $t$. If every nonempty closed nearest-point power cell at time $t$ has nonempty interior in $\mathbb R^m$, then
+Let $m\ge 2$ and $N\ge 1$. Let $c(t)$ be a real-analytic motion of $N$ centers in $\mathbb R^m$ on $[0,1]$, pairwise distinct at every time, with fixed positive base radii $r_i$, and let $U_m(t;s)$ and $I_m(t;s)$ be the union and common-intersection volumes with the common squared-radius increment $s>0$. Let $d_{ij}(t)=\|c_i(t)-c_j(t)\|$. Let $(t,s)$ be a pair as in [Mixed partials of moving-ball volumes agree](mixed-partials-of-moving-ball-volumes-agree.md): at the interior time $t$ the combinatorial types of the nearest-point and farthest-point untruncated power cells are constant on an open interval about $t$, and no sphere with center $c_i(t)$ and radius $r_i(s)$ is tangent to a face of either untruncated cell for that label. Suppose every distance $d_{ij}(t)$ is nondecreasing in $t$. If every nonempty closed nearest-point power cell at time $t$ has nonempty interior in $\mathbb R^m$, then
 
 $$
 \frac{\partial^2}{\partial t\,\partial s}U_m(t;s)\ge 0,
@@ -15,7 +15,7 @@ $$
 ## Depends on
 
 - [Ball volumes with a common squared-radius increment](ball-volumes-with-common-squared-radius-increment.md).
-- [Interchanging partials of moving-ball volumes](interchanging-partials-of-moving-ball-volumes.md), for the pairs $(t,s)$.
+- [Mixed partials of moving-ball volumes agree](mixed-partials-of-moving-ball-volumes-agree.md), for the pairs $(t,s)$.
 
 ## Proof depends on
 
