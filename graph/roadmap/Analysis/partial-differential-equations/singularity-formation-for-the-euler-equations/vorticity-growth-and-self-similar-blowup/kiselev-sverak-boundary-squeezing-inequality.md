@@ -12,7 +12,7 @@ $$
 -\Omega(b(t),b(t),t)+C,
 $$
 
-and hence
+and
 
 $$
 \frac{d}{dt}\bigl(\log a(t)-\log b(t)\bigr)
