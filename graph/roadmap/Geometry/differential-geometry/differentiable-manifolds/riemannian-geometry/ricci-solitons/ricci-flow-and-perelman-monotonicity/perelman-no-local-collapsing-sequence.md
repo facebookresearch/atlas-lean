@@ -1,6 +1,6 @@
 # Perelman's no local collapsing theorem in sequence form
 
-Let $M$ be a nonempty closed $n$-dimensional manifold, $n\ge 2$, and let $g(t)$ be a smooth solution of Hamilton's Ricci flow on $[0,T)$, where $0<T<\infty$. Then $g(t)$ is not locally collapsing at $T$, in the sequence sense of local collapsing.
+Let $M$ be a nonempty closed $n$-dimensional manifold, $n\ge 2$, and let $g(t)$ be a smooth solution of Hamilton's Ricci flow on $[0,T)$, where $0<T<\infty$. Then $g(t)$ is not [locally collapsing](ricci-flow-local-collapsing.md) at $T$.
 
 ## Depends on
 

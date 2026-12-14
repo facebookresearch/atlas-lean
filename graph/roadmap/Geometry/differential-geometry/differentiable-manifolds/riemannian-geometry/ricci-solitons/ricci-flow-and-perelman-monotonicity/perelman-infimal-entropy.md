@@ -1,6 +1,6 @@
 # Perelman's infimal entropy
 
-Let $M$ be a nonempty closed $n$-dimensional manifold, $n\ge 2$, with Riemannian metric $g$, and let $\tau>0$. Let $\mathcal W(g,f,\tau)$ denote Perelman's W-functional and $dV_g$ the Riemannian volume measure. Perelman's infimal entropy is defined by
+Let $M$ be a nonempty closed $n$-dimensional manifold, $n\ge 2$, with Riemannian metric $g$, and let $\tau>0$. Let $\mathcal W(g,f,\tau)$ denote Perelman's W-functional and $dV_g$ the Riemannian volume measure. Perelman's infimal entropy, an element of $[-\infty,\infty)$, is defined by
 
 $$
 \mu(g,\tau)

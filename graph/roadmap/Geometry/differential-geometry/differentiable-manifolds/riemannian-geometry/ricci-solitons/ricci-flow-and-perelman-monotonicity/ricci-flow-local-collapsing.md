@@ -26,8 +26,6 @@ $$
 \operatorname{Vol}_{g(t_k)}\!\left(B_{g(t_k)}(p_k,r_k)\right)=0.
 $$
 
-For $T=\infty$, the condition $t_k\to T$ means $t_k\to+\infty$.
-
 ## Depends on
 
 - [Riemann curvature endomorphism](../../curvature-of-riemannian-manifolds/riemann-curvature.md)

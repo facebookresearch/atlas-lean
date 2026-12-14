@@ -40,7 +40,7 @@ e^{c_k}\le(4\pi r_k^2)^{-n/2}\operatorname{Vol}_{g(t_k)}(B_k),
 \qquad c_k\longrightarrow-\infty.
 $$
 
-There is a constant $C$, depending only on $n$, such that
+There is a constant $C$, depending only on $n$ and the fixed function $\phi$, such that
 
 $$
 \mu(g(t_k),r_k^2)
@@ -49,7 +49,7 @@ $$
 \quad\text{for every }k.
 $$
 
-Here $\mathcal W_\Phi$ is the entropy expression for nonnegative densities, with its convention at zeros, and $\mu$ is Perelman's infimal entropy over normalized smooth functions. In particular,
+Here $\mathcal W_\Phi$ is the entropy expression for nonnegative densities, with its convention at zeros, and $\mu$ is Perelman's infimal entropy over normalized smooth functions. Consequently
 
 $$
 \mu(g(t_k),r_k^2)\longrightarrow-\infty.
