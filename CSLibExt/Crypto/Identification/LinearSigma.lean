@@ -27,11 +27,11 @@ With prime-order groups written additively as `ZMod q`-vector spaces, the Schnor
 moves the challenge term to the left as an inverse. These are choices of the linear map, not
 additional protocol definitions.
 
-`linearSigma_complete_specialSound_specialHVZK` shows that, for a finite target space, the
-protocol is complete, special sound with the extractor `(c - c')⁻¹ • (z - z')`, and perfectly
-special honest-verifier zero knowledge with the simulator `linearSigmaSim ψ target id`, which
-answers with a uniform response `z` and the commitment `ψ y z - c • target y`; every output of
-the simulator is an accepting conversation. The theorem also covers nonces drawn from fair coins:
+`linearSigma_complete_specialSound_specialHVZK` shows that the protocol is complete, special
+sound with the extractor `(c - c')⁻¹ • (z - z')`, and perfectly special honest-verifier zero
+knowledge with the simulator `linearSigmaSim ψ target id`, which answers with a uniform response
+`z` and the commitment `ψ y z - c • target y`; every output of the simulator is an accepting
+conversation. For a finite target space, the theorem also covers nonces drawn from fair coins:
 `linearSigmaSampled ψ target s` uses the nonce `s b` for coins `b`, and when `s` sends uniform
 coins to within statistical distance `ε` of uniform, the honest and simulated conversations are
 within statistical distance `2ε` for each challenge, and the protocol is statistically
@@ -189,12 +189,11 @@ private theorem verify_of_mem_support_linearSigmaSim {K : Type*} [Fintype K] [No
   obtain ⟨b, -, rfl⟩ := haz
   rw [linearSigma_verify_eq_true_iff, sub_add_cancel]
 
-variable [Fintype W]
-
 -- Statistical special HVZK with sampled nonces, for one challenge: the honest and the simulated
 -- conversations are the images under two maps of the sampled nonce, and the two maps have the
 -- same image of a uniform nonce.
-private theorem dist_challengeTranscript_le {K : Type*} [Fintype K] [Nonempty K] (s : K → V)
+private theorem dist_challengeTranscript_le [Fintype W] {K : Type*} [Fintype K] [Nonempty K]
+    (s : K → V)
     {ε : ℝ} (hs : dist ((uniformOfFintype K).map s) (uniformOfFintype V) ≤ ε) {y : Y} {x : V}
     (hx : (linearSigma ψ target).Rel y x) (c : ZMod q) :
     dist ((linearSigmaSampled ψ target s).challengeTranscript y x c)
@@ -224,7 +223,6 @@ private theorem dist_challengeTranscript_le {K : Type*} [Fintype K] [Nonempty K]
 -- Statistical HVZK with sampled nonces: the honest transcripts and the uniform-challenge
 -- simulation are the images of the sampled pair (nonce, challenge) under two maps that agree on
 -- a uniform pair.
-omit [Fintype W] in
 private theorem statHVZK_linearSigmaSampled [Finite W] {K : Type*} [Fintype K] [Nonempty K]
     (s : K → V) {ε : ℝ} (hs : dist ((uniformOfFintype K).map s) (uniformOfFintype V) ≤ ε) :
     (linearSigmaSampled ψ target s).StatHVZK
@@ -273,7 +271,7 @@ private theorem statHVZK_linearSigmaSampled [Finite W] {K : Type*} [Fintype K] [
     _ = 2 * ε := by ring
 
 /-- **Linear Sigma protocols are complete, special sound and special HVZK.** Let $q$ be a prime,
-$V$ a finite $\mathbb Z_q$-vector space, $W$ a finite $\mathbb Z_q$-vector space with decidable
+$V$ a finite $\mathbb Z_q$-vector space, $W$ a $\mathbb Z_q$-vector space with decidable
 equality, and $Y$ a type of statements, and for each $y\in Y$ let $\psi_y : V\to W$ be linear
 and $u_y\in W$ (`ψ y` and `target y`). For instance $V=\mathbb Z_q^k$, and $W=G^l$ for a group
 $G$ of prime order $q$ written additively, where the verifier's check
@@ -285,14 +283,14 @@ statement $y$ and a challenge $c$ draws a uniform $z\in V$ and outputs the commi
 $\psi_y(z)-c\cdot u_y$ and the response $z$. For every statement and challenge, every output of
 this simulator is an accepting conversation.
 
-Moreover, let $s:\{0,1\}^N\to V$ send $N$ fair coins to nonces within statistical distance
-$\varepsilon$ of uniform on $V$, let `linearSigmaSampled ψ target s` be the protocol with the
-nonce $s(b)$ for coins $b$, and let `linearSigmaSim ψ target s` answer with $s(b)$ for uniform
-coins $b$. Then for every statement, every witness of it and every challenge, the honest
-commitment–response pair is within statistical distance $2\varepsilon$ of the simulated one, and
-the protocol is statistically honest-verifier zero knowledge with error $2\varepsilon$ for the
-simulator that draws a uniform challenge and runs `linearSigmaSim ψ target s` on it. For
-$\varepsilon=2^{-n}$ the error is $2\cdot 2^{-n}$.
+Moreover, suppose that $W$ is finite, and let $s:\{0,1\}^N\to V$ send $N$ fair coins to nonces
+within statistical distance $\varepsilon$ of uniform on $V$. Let `linearSigmaSampled ψ target s`
+be the protocol with the nonce $s(b)$ for coins $b$, and let `linearSigmaSim ψ target s` answer
+with $s(b)$ for uniform coins $b$. Then for every statement, every witness of it and every
+challenge, the honest commitment–response pair is within statistical distance $2\varepsilon$ of
+the simulated one, and the protocol is statistically honest-verifier zero knowledge with error
+$2\varepsilon$ for the simulator that draws a uniform challenge and runs
+`linearSigmaSim ψ target s` on it. For $\varepsilon=2^{-n}$ the error is $2\cdot 2^{-n}$.
 
 Boneh and Shoup state the first paragraph for systems of group equations and leave its proof as
 an exercise, after giving the extractor and the simulator for Schnorr's protocol; the statement
@@ -307,7 +305,7 @@ theorem linearSigma_complete_specialSound_specialHVZK :
       (linearSigma ψ target).SpecialHVZK (linearSigmaSim ψ target id) ∧
       (∀ y c, ∀ az ∈ (linearSigmaSim ψ target id y c).support,
         (linearSigma ψ target).verify y az.1 c az.2 = true) ∧
-      ∀ (N : ℕ) (s : (Fin N → Bool) → V) (ε : ℝ),
+      ∀ [Fintype W] (N : ℕ) (s : (Fin N → Bool) → V) (ε : ℝ),
         dist ((uniformOfFintype (Fin N → Bool)).map s) (uniformOfFintype V) ≤ ε →
         (∀ y x, (linearSigma ψ target).Rel y x → ∀ c,
           dist ((linearSigmaSampled ψ target s).challengeTranscript y x c)
