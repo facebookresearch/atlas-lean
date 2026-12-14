@@ -14,6 +14,7 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Normal convergence from a moving simple pole](meromorphic-parameter-normal-limit.md)
 - [Component-count limits for supercritical compositions](supercritical-component-normal-limit.md)
 - [Normal convergence for a marked positive rational system](positive-rational-system-normal-limit.md)
+- [A complex power of $1-z$ is bounded by its real-exponent power on the transfer contour](algebraic-power-bound-on-the-transfer-contour.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 - [Normal convergence from a varying singular exponent](varying-exponent-normal-limit.md)
 - [Component-count limits for labelled sets of logarithmic components](logarithmic-set-component-normal-limit.md)
