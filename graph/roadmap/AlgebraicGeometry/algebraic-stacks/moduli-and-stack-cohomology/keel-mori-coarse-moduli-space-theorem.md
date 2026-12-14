@@ -20,13 +20,12 @@ Use the [well-nigh affine definition](well-nigh-affine-algebraic-stacks.md) and 
 
 Complete the proofs specified in these supporting pages, including the invariant-subring construction, the externally cited base-change and geometric-point results, the étale-equivalence-relation criterion, and the verifications of descent and cartesianness.
 
-Resolve the presentation alignment: the Stacks Project's characterization uses finite locally free groupoids and quotient stacks $[U/R]$. It does not assert a presentation by a finite-group action $[U/G]$, or a finite-group invariant-subring construction.
+Resolve the presentation alignment: the Stacks Project's characterization uses finite locally free groupoids and quotient stacks $[U/R]$.
 
 Align the locally Noetherian coarse-moduli and general quasi-separated Rydh clauses with their cited sources. The Stacks Project's general theorem and its local geometric-point argument do not state those additional clauses with their hypotheses. Establish the separated Deligne–Mumford and finite-diagonal inertia implications, and clarify the role of [Zariski's main theorem](../algebraic-spaces/zariskis-main-theorem-for-algebraic-spaces.md) in the cartesian-square argument.
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Inertia stack and relative inertia of an algebraic stack](../artin-and-deligne-mumford-stacks/inertia-stack-of-an-algebraic-stack.md)
 - [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)

@@ -5,11 +5,10 @@
 1. $|\mathcal{X}|=\bigcup_{i\in I}|g_i|(|\mathcal{X}_i|)$, where $|\mathcal{Y}|$ denotes the underlying topological space of an algebraic stack $\mathcal{Y}$ and $|g_i|$ is the induced map.
 2. Every $\mathcal{X}_i$ is [well-nigh affine](well-nigh-affine-algebraic-stacks.md).
 3. The natural morphism $\mathcal{I}_{\mathcal{X}_i} \to \mathcal{X}_i \times_{\mathcal{X}} \mathcal{I}_{\mathcal{X}}$ is an isomorphism.
-4. Every $g_i$ is representable by algebraic spaces, separated, and [étale](../../schemes-and-morphisms/etale-morphism-of-schemes.md).
+4. Every $g_i$ is representable by algebraic spaces, separated, and étale.
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
 - [Well-nigh affine algebraic stacks](well-nigh-affine-algebraic-stacks.md)
 - [Inertia stack and relative inertia of an algebraic stack](../artin-and-deligne-mumford-stacks/inertia-stack-of-an-algebraic-stack.md)
 - [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)
