@@ -10,11 +10,10 @@ $$
 
 ## Expansion
 
-Yuan's proof replaces Zhang's smooth positive-curvature hypothesis with Yuan's bigness inequality for differences of nef Hermitian line bundles, enabling arbitrary continuous perturbations at both archimedean and non-archimedean places. Required sub-nodes include:
+Proof inputs:
 
-- Chambert-Loir measures $c_1(\overline{L})_v^d$ on Berkovich spaces $X_v^{\mathrm{an}}$;
-- Yuan's bigness inequality $\widehat{\operatorname{vol}}(\overline{L} - \overline{M}) \ge \overline{L}^{d+1} - (d+1)\overline{L}^d \cdot \overline{M}$ (already in the graph under `arithmetic-volumes/yuan-inequality.md`);
-- variational inequality for continuous model-function perturbations $f$ on $X_v^{\mathrm{an}}$ using Yuan's inequality and density of model functions in $C^0(X_v^{\mathrm{an}})$ (Gubler / Yuan 2008, §3).
+- The adelic Minkowski theorem used to obtain nonzero small sections.
+- The comparison of the geometric and algebraic forms of equidistribution by the Stone–Weierstrass theorem, using the algebraic form over every finite extension of $K$.
 
 ## Depends on
 
@@ -26,6 +25,12 @@ Yuan's proof replaces Zhang's smooth positive-curvature hypothesis with Yuan's b
 
 - [Yuan's inequality for arithmetic volumes](../../../arakelov-geometry/arithmetic-volumes/yuan-inequality.md)
 - [Generic sequences of small algebraic points](generic-sequence-of-small-points.md)
+
+- [Adelic-volume bound for an archimedean twist](archimedean-twisted-adelic-volume-bound.md)
+- [Model functions on a compact strictly analytic Berkovich space](model-functions.md)
+- [Uniform density of model functions](gubler-density-of-model-functions.md)
+- [Global-model realization of formal metrics](global-model-realization-of-formal-metrics.md)
+- [Variational inequality for generic small points](variational-inequality-for-small-points.md)
 
 ## Sources
 
