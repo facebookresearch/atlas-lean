@@ -64,10 +64,6 @@ public theorem_wanted tripleMap_reduces :
       language (.moves .blockInterchange) .median (some 3) w =
         language (.moves .blockInterchange) .closest (some 3) (tripleMap w)
 
-/-- SHORT-BLOCK-MOVE CLOSEST is NP-hard when the number of rows is part of the input. -/
-public theorem_wanted sat_to_shortBlockClosest :
-    PolyManyOneRed Cslib.CookLevin.satDec (language (.moves .shortBlock) .closest none)
-
 /-- A polynomial decision kernel maps the input in polynomial time to a valid instance
 of the same problem with the same yes/no answer. Both its entire binary size and its
 new numerical budget are polynomial in the original budget. A nondecoding word has
