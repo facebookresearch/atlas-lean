@@ -69,11 +69,23 @@ noncomputable def randomProjectionDirection {n : ℕ} (z : Fin n → ℝ) : Fin 
   let length := Real.sqrt (∑ i, centered i ^ 2)
   fun i => centered i / length
 
-private noncomputable def roundMate {n : ℕ} (H : State (Fin n)) (round : ℕ) (v : Fin n) :
+open Classical in
+/-- The partner of `v` in the matching of round `round`: some vertex `w` joined to `v` by an edge
+of that round, or `v` itself when there is none.
+
+Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
+STOC 2006, Section 3 and the natural random-walk matrices, printed pp. 386–387. -/
+noncomputable def roundMate {n : ℕ} (H : State (Fin n)) (round : ℕ) (v : Fin n) :
     Fin n :=
   if h : ∃ w x, H.IsLink (round, x) v w then h.choose else v
 
-private noncomputable def applyMatchingRounds {n : ℕ} (H : State (Fin n)) :
+/-- The first `t` rounds of lazy matching steps applied to a function on the vertices: each step
+replaces the value at `v` by the average of the values at `v` and at its partner in that round
+(`roundMate`).
+
+Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
+STOC 2006, Section 3 and the natural random-walk matrices, printed pp. 386–387. -/
+noncomputable def applyMatchingRounds {n : ℕ} (H : State (Fin n)) :
     ℕ → (Fin n → ℝ) → Fin n → ℝ
   | 0, f => f
   | t + 1, f =>
@@ -105,18 +117,25 @@ STOC 2006, definition of a mixing sequence and its expansion consequence, printe
 def IsMixing (n : ℕ) (t : ℕ) (H : State (Fin n)) : Prop :=
   ∀ u v, (2 * (n : ℝ))⁻¹ ≤ randomWalkProbability H t u v
 
-private noncomputable def lowerHalf (n : ℕ) (score : Fin n → ℝ) : Bisection (Fin n) n := by
+/-- The lower half of the vertices for a score: order the vertices by score, breaking ties by
+vertex label, and take the first `n / 2`.
+
+Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
+STOC 2006, FINDBISECTION, printed p. 387. -/
+noncomputable def lowerHalf (n : ℕ) (score : Fin n → ℝ) : Bisection (Fin n) n := by
   classical
   let ordered := (Finset.univ.toList).insertionSort
     (fun u v => toLex (score u, u) ≤ toLex (score v, v))
-  have hperm : ordered ~ (Finset.univ : Finset (Fin n)).toList := by
-    dsimp [ordered]
+  have hperm : List.Perm ordered (Finset.univ : Finset (Fin n)).toList := by
+    dsimp only [ordered]
     exact List.perm_insertionSort _ _
   have hnodup : ordered.Nodup :=
-    hperm.nodup_iff.mpr Finset.nodup_toList
+    hperm.nodup_iff.mpr (Finset.nodup_toList _)
   refine ⟨(ordered.take (n / 2)).toFinset, ?_⟩
-  rw [List.toFinset_card_of_nodup (hnodup.take _), List.length_take, hperm.length_eq]
-  simp
+  rw [List.toFinset_card_of_nodup (hnodup.sublist (List.take_sublist _ _)), List.length_take,
+    hperm.length_eq]
+  simp only [Finset.length_toList, Finset.card_univ, Fintype.card_fin]
+  omega
 
 /-- FINDBISECTION as a cut-player strategy. In round `t`, apply the previous matching matrices to
 a fresh centered, normalized Gaussian direction, order vertices by the resulting projections
