@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.Framework.Games
 
 /-!
@@ -79,7 +78,7 @@ transcripts is this definition's extension of that restriction.
 Sources: D. Boneh, A. Sahai and B. Waters, *Functional Encryption: Definitions and Challenges*,
 TCC 2011, LNCS 6597; D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*,
 version 0.6, 2023. This states the concrete adaptive indistinguishability experiment. -/
-def_wanted semanticSecurityExperiment {K M Y PK MSK SK C R : Type*}
+noncomputable def semanticSecurityExperiment {K M Y PK MSK SK C R : Type*}
     (F : K × M → Y) (ε : K) (S : Scheme K M Y PK MSK SK C F)
     (A : Adversary K M PK SK C R) :
     { experiment : Bool → PMF Bool // ∀ b, experiment b =
@@ -89,6 +88,7 @@ def_wanted semanticSecurityExperiment {K M Y PK MSK SK C R : Type*}
             (S.enc kp.1 (pick pre.1.1 b)).bind fun c =>
               (OracleComp.evalLog (S.keygen kp.2) (pre.1.2 c)).map fun post =>
                 @ite Bool (Valid F ε pre.1.1 (pre.2 ++ post.2))
-                  (Classical.propDecidable _) post.1 false }
+                  (Classical.propDecidable _) post.1 false } :=
+  ⟨_, fun _ => rfl⟩
 
 end Cslib.Crypto.FunctionalEncryption
