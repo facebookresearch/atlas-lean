@@ -4,7 +4,7 @@ Let $\ell$ be a line in $\mathbb{R}^2$, let $H$ be a set of $m$ closed half-plan
 
 ## Depends on
 
-- [Closed half-plane](closed-half-plane.md)
+- [Closed half-plane](../low-dimensional-linear-programming/closed-half-plane.md)
 
 ## Sources
 

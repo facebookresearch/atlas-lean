@@ -4,7 +4,7 @@ Let $h_1,\ldots,h_i$ be closed half-planes in $\mathbb{R}^2$, let $c\in\mathbb{R
 
 ## Depends on
 
-- [Closed half-plane](closed-half-plane.md)
+- [Closed half-plane](../low-dimensional-linear-programming/closed-half-plane.md)
 
 ## Sources
 

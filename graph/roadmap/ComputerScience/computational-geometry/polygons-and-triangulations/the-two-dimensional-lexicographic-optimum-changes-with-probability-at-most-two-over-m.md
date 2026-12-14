@@ -4,7 +4,7 @@ Fix closed half-planes that make a two-dimensional linear program bounded for a 
 
 ## Depends on
 
-- [Closed half-plane](closed-half-plane.md)
+- [Closed half-plane](../low-dimensional-linear-programming/closed-half-plane.md)
 - [Uniformly random rearrangement of a list](../../randomized-algorithms/average-case-running-time/uniform-permutation.md)
 
 ## Sources

@@ -30,9 +30,9 @@ No general-position assumption is required.
 ## Proof depends on
 
 - [Average formula for the expected time over random orderings](../../randomized-algorithms/average-case-running-time/expected-time-uniform-permutation.md)
-- [A violated constraint contains the new lexicographic optimum](../low-dimensional-linear-programming/a-violated-constraint-contains-the-new-lexicographic-optimum.md)
-- [One-dimensional linear programming in linear time](../low-dimensional-linear-programming/one-dimensional-linear-programming-in-linear-time.md)
-- [The two-dimensional lexicographic optimum changes with probability at most $2/m$](../low-dimensional-linear-programming/the-two-dimensional-lexicographic-optimum-changes-with-probability-at-most-two-over-m.md)
+- [A violated constraint contains the new lexicographic optimum](a-violated-constraint-contains-the-new-lexicographic-optimum.md)
+- [One-dimensional linear programming in linear time](one-dimensional-linear-programming-in-linear-time.md)
+- [The two-dimensional lexicographic optimum changes with probability at most $2/m$](the-two-dimensional-lexicographic-optimum-changes-with-probability-at-most-two-over-m.md)
 
 ## Sources
 

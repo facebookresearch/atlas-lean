@@ -3,9 +3,6 @@
 Randomized incremental algorithms for linear programming in fixed dimension and for the smallest enclosing disk, and half-plane intersection.
 
 - [A violated constraint contains the new optimum](a-violated-constraint-contains-the-new-optimum.md)
-- [A violated constraint contains the new lexicographic optimum](a-violated-constraint-contains-the-new-lexicographic-optimum.md)
-- [One-dimensional linear programming in linear time](one-dimensional-linear-programming-in-linear-time.md)
-- [The two-dimensional lexicographic optimum changes with probability at most $2/m$](the-two-dimensional-lexicographic-optimum-changes-with-probability-at-most-two-over-m.md)
 - [Seidel's algorithm in fixed dimension](seidel-s-algorithm-in-fixed-dimension.md)
 - [Half-plane intersection in $O(n \log n)$ time](half-plane-intersection-in-o-n-log-n-time.md)
 - [Structure of the minimum enclosing disk](structure-of-the-minimum-enclosing-disk.md)
