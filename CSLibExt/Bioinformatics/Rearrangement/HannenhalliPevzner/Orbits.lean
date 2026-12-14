@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Nat.Find
+public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Image
 public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Logic.Equiv.Basic
@@ -388,5 +389,96 @@ theorem nc_swp_of_not_reach (h : PermOn N σ) {u v : ℕ} (hu : u < N) (hv : v <
   have e2 := (h.swp hu hv).card_cls_of_reach hu hv (reach_swp_of_not_reach h hv hr)
   rw [farCls_swp] at e2
   omega
+
+open Classical in
+/-- The fixed points of `σ` among the numbers below `N`. -/
+noncomputable def fixPts (σ : ℕ → ℕ) (N : ℕ) : Finset ℕ :=
+  (Finset.range N).filter fun x => σ x = x
+
+theorem mem_fixPts {x : ℕ} : x ∈ fixPts σ N ↔ x < N ∧ σ x = x := by
+  unfold fixPts
+  rw [Finset.mem_filter, Finset.mem_range]
+
+open Classical in
+/-- The numbers below `N` that are the least element of their orbit. -/
+noncomputable def reps (σ : ℕ → ℕ) (N : ℕ) : Finset ℕ :=
+  (Finset.range N).filter fun x => ∀ y ∈ orb σ N x, x ≤ y
+
+theorem mem_reps {x : ℕ} : x ∈ reps σ N ↔ x < N ∧ ∀ y ∈ orb σ N x, x ≤ y := by
+  unfold reps
+  rw [Finset.mem_filter, Finset.mem_range]
+
+/-- The number of orbits is the number of orbit representatives. -/
+theorem PermOn.nc_eq_card_reps (h : PermOn N σ) : nc σ N = (reps σ N).card := by
+  classical
+  unfold nc cls
+  have himg : (reps σ N).image (orb σ N) = (Finset.range N).image (orb σ N) := by
+    ext O
+    simp only [Finset.mem_image]
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      exact ⟨x, Finset.mem_range.mpr (mem_reps.mp hx).1, rfl⟩
+    · rintro ⟨x, hx, rfl⟩
+      have hx' := Finset.mem_range.mp hx
+      have hne : (orb σ N x).Nonempty := ⟨x, h.mem_orb_self hx'⟩
+      set m := (orb σ N x).min' hne with hm
+      have hmmem : m ∈ orb σ N x := Finset.min'_mem _ _
+      have hmN := (mem_orb.mp hmmem).1
+      have hxm := (mem_orb.mp hmmem).2
+      have heq : orb σ N m = orb σ N x := h.orb_eq_of_reach hx' hxm
+      refine ⟨m, mem_reps.mpr ⟨hmN, ?_⟩, heq⟩
+      intro y hy
+      rw [heq] at hy
+      exact Finset.min'_le _ _ hy
+  rw [← himg]
+  apply Finset.card_image_of_injOn
+  intro x hx y hy e
+  have hx' := mem_reps.mp hx
+  have hy' := mem_reps.mp hy
+  have e : orb σ N x = orb σ N y := e
+  have h1 : y ∈ orb σ N x := by rw [e]; exact h.mem_orb_self hy'.1
+  have h2 : x ∈ orb σ N y := by rw [← e]; exact h.mem_orb_self hx'.1
+  exact le_antisymm (hx'.2 y h1) (hy'.2 x h2)
+
+/-- A point is moved exactly when its orbit has at least two points. -/
+theorem PermOn.two_le_card_orb_iff (h : PermOn N σ) {x : ℕ} (hx : x < N) :
+    2 ≤ (orb σ N x).card ↔ σ x ≠ x := by
+  constructor
+  · intro h2 hfix
+    have : orb σ N x ⊆ {x} := by
+      intro y hy
+      obtain ⟨-, k, rfl⟩ := mem_orb.mp hy
+      rw [Function.iterate_fixed hfix]
+      exact Finset.mem_singleton_self _
+    have := Finset.card_le_card this
+    simp at this
+    omega
+  · intro hne
+    have h1 : x ∈ orb σ N x := h.mem_orb_self hx
+    have h2 : σ x ∈ orb σ N x := mem_orb.mpr ⟨h.lt x hx, Reach.step σ x⟩
+    exact Finset.one_lt_card.mpr ⟨σ x, h2, x, h1, hne⟩
+
+/-- The orbits with at least two points, and the fixed points, make up all orbits. -/
+theorem PermOn.card_reps_two_add_fix (h : PermOn N σ) :
+    ((reps σ N).filter fun x => 2 ≤ (orb σ N x).card).card + (fixPts σ N).card = nc σ N := by
+  classical
+  rw [h.nc_eq_card_reps]
+  have e1 : ((reps σ N).filter fun x => 2 ≤ (orb σ N x).card) =
+      (reps σ N).filter fun x => σ x ≠ x := by
+    apply Finset.filter_congr
+    intro x hx
+    exact h.two_le_card_orb_iff (mem_reps.mp hx).1
+  have e2 : fixPts σ N = (reps σ N).filter fun x => σ x = x := by
+    ext x
+    simp only [Finset.mem_filter, mem_fixPts, mem_reps]
+    constructor
+    · rintro ⟨hx, hfix⟩
+      refine ⟨⟨hx, fun y hy => ?_⟩, hfix⟩
+      obtain ⟨-, k, rfl⟩ := mem_orb.mp hy
+      rw [Function.iterate_fixed hfix]
+    · rintro ⟨⟨hx, -⟩, hfix⟩
+      exact ⟨hx, hfix⟩
+  rw [e1, e2, Nat.add_comm]
+  exact Finset.card_filter_add_card_filter_not _
 
 end Cslib.Bioinformatics.Rearrangement.HannenhalliPevzner
