@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Topology/DescriptiveSetTheory/BernsteinSet.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57ab72b77b54504d3fc60f5dfc0db8db428fb0d603b04cd65ab05986d8da7209", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "ed16a24622d19411c6653399ddcfcf4c5597b9f52583adb828356d4d699061eb"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/Greedy/GraphicMatroid.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "09ad7eb31c0f36d9b1e3ccab5101f1001bc5a42d72e1a1de10058c0c37a852b7", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #964). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "2f2cb7dde3bad28ba16a60e4aaf826a54b7f581876630d7a60a48cc7fb3f9f10"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/GeneralPellBisectorsStrictPrimitiveExponentLeClassNumber.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4685c7e04357b0c14ad85bbd1a03227fd1eb72b9e2aab62f665e7624ca8408da", "rationale": "Moved `strictPrimitivePrimes`, `strictPrimitiveExponent` from WantedExt/NumberTheory/GeneralPellBisectorsWanted.lean when `strictPrimitiveExponent_le_classNumber` was proved, preserving their names, definitions and statements."}
-  ]
-}

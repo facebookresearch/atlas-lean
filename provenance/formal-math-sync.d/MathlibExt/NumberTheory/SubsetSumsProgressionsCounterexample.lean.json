@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/SubsetSumsProgressionsCounterexample.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9e00a2b181f2e55a3299d8a0895dd6817423b0d3cdcec8c32e2053511b466f79", "rationale": "Prove the Erdős Problem 253 refutation using the inverse golden ratio and summable approximation errors. Move the two unchanged definitions and the proved theorem to MathlibExt and publicly re-export them from the original WantedExt module."}
-  ]
-}

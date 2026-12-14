@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/MedianGenocchiDivisibility.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d7333a702f4b9903301637e294d6340284038707e1a707d6b3ca281b5a4928a3", "rationale": "ATLAS-side edit not in formal-math: retire private copies of Mathlib lemmas, citing the Mathlib lemmas at their uses (#1085 batch 1, #1867); Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e8ca7c79bc52af51eee7dafeebfbeb1438d8fb1b503b2f088bd17ef28b590462"}
-  ]
-}

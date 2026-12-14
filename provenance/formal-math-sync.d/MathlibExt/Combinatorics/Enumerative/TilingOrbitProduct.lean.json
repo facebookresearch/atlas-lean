@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TilingOrbitProduct.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ef9d43fb104128d7c787e5f974c7fbd3669097c41a5ae80c1266bf850594111e", "rationale": "Move and prove fixedTilingCount_eq_orbit_product from GridCylinderTorusTilingsWanted, preserving the original statement and docstring and moving permOrbit and permOrbits unchanged. Also: Reuse Mathlib's periodic-iterate lemma to reduce the extension exponents modulo the orbit length."}
-  ]
-}

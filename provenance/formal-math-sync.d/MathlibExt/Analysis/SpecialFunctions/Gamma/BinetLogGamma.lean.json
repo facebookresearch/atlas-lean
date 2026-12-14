@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/SpecialFunctions/Gamma/BinetLogGamma.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "51b553713a8ca6b46f484b160fb3ceab15e3295b7a0b48dd0db910b2063fc223", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/JensenPolynomialsWrightCircleWanted.lean when `integral_exp_div_one_sub_exp_sub_eq_log_Gamma` was proved, preserving its name, statement, and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

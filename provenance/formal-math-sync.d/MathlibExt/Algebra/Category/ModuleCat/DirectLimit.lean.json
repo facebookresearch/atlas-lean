@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/Category/ModuleCat/DirectLimit.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "04cf2af42a9ae5179914bf85fe7c2aeda3cc8403dc95945563a709377f21ef4c", "rationale": "Import the reusable MathlibExt API with Atlas copyright headers and mathematical module and declaration documentation, omitting source-campaign and textbook-consumer commentary. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "f8255d73697cce63fc1c7f97f644582076d114d05c7e299b0ccf4fc09aab60c4"}
-  ]
-}
