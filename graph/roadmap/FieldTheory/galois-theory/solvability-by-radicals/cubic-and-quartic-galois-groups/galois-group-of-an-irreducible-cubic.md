@@ -1,9 +1,10 @@
 # Discriminant test for the Galois group of an irreducible cubic
 
-Suppose $F$ is a field of characteristic different from two and $f\in F[X]$ is a separable irreducible cubic. In the permutation action on its three roots, the Galois group is $A_3$ when the discriminant of $f$ is a square in $F$, and $S_3$ when it is not.
+Suppose $F$ is a field of characteristic different from two and $f\in F[X]$ is a separable irreducible cubic. Write $a$ for its leading coefficient and $r_1,r_2,r_3$ for its roots in a splitting field. The root discriminant is $D=\prod_{i<j}(r_i-r_j)^2$ (Conrad, Definition 1.2); the coefficient discriminant equals $a^4D$, so the two have the same square class. In the permutation action on its three roots, the Galois group is $A_3$ when the discriminant of $f$ is a square in $F$, and $S_3$ when it is not.
 
 ## Depends on
 
+- [The discriminant of a cubic from its coefficients](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/cubic-coefficient-discriminant.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Every polynomial over a field has a splitting field](../../../extensions-and-closure/splitting-field-existence.md)

@@ -37,7 +37,7 @@ The proof uses the transitive subgroups on four letters and their intersections 
 
 ## Related results
 
-- [The order-reversing Galois correspondence](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
+- [The order-reversing Galois correspondence](../../galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
 
 ## Sources
 

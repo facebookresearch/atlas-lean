@@ -6,10 +6,11 @@ $$
 R_f(Y)=Y^3-bY^2+(ac-4d)Y+4bd-a^2d-c^2.
 $$
 
-The two monic polynomials $R_f$ and $f$ have the same discriminant.
+The two monic polynomials $R_f$ and $f$ have the same discriminant, where the discriminant of a monic polynomial is the product of the squared differences of its roots, one factor for each unordered pair of root indices.
 
 ## Depends on
 
+- [Galois automorphisms and the product of root differences](root-differences-under-automorphisms.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Separable extension](../../../extensions-and-closure/separable-extension.md)

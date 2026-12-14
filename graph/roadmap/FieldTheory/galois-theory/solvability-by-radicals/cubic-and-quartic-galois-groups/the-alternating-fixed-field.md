@@ -8,6 +8,7 @@ $$
 
 ## Depends on
 
+- [Fixed subfield of a monoid action](../../galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Every polynomial over a field has a splitting field](../../../extensions-and-closure/splitting-field-existence.md)
@@ -19,16 +20,8 @@ $$
 
 ## Proof depends on
 
+- [The order-reversing Galois correspondence](../../galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
 - [Galois automorphisms and the product of root differences](root-differences-under-automorphisms.md)
-
-## Expansion
-
-The proof also uses the Galois correspondence for finite Galois extensions (Milne, proof of Corollary 4.2(b), p. 48); see [The order-reversing Galois correspondence](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md).
-
-## Related results
-
-- [Fixed subfield of a monoid action](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
-- [The order-reversing Galois correspondence](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
 
 ## Sources
 

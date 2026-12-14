@@ -22,7 +22,7 @@ $$
 
 ## Related results
 
-- [The Galois group acts faithfully on the roots](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md)
+- [The Galois group acts faithfully on the roots](../../galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md)
 
 ## Sources
 
