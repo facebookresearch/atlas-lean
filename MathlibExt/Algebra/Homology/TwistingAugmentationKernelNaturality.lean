@@ -62,24 +62,23 @@ theorem augmentationKernelConv_map {m n : ℤ}
       augmentationKernelConv ε₂
         (f.comp (ofHom (kernel.map ε₁ ε₂ α (𝟙 _) h)) (add_zero m))
         (g.comp (ofHom (kernel.map ε₁ ε₂ α (𝟙 _) h)) (add_zero n)) := by
-  apply comp_ofHom_kernel_injective ε₂
-  calc
-    _ = (conv (f.comp (ofHom (kernel.ι ε₁)) (add_zero m))
-        (g.comp (ofHom (kernel.ι ε₁)) (add_zero n))).comp
-          (ofHom α) (add_zero (m + n)) := by
-      rw [comp_kernel_map_ι, augmentationKernelConv_comp_ι]
-    _ = conv
-        ((f.comp (ofHom (kernel.ι ε₁)) (add_zero m)).comp (ofHom α) (add_zero m))
-        ((g.comp (ofHom (kernel.ι ε₁)) (add_zero n)).comp (ofHom α) (add_zero n)) := by
-      exact conv_postcomp
-        (f.comp (ofHom (kernel.ι ε₁)) (add_zero m))
-        (g.comp (ofHom (kernel.ι ε₁)) (add_zero n))
-        α
-    _ = (augmentationKernelConv ε₂
-        (f.comp (ofHom (kernel.map ε₁ ε₂ α (𝟙 _) h)) (add_zero m))
-        (g.comp (ofHom (kernel.map ε₁ ε₂ α (𝟙 _) h)) (add_zero n))).comp
-          (ofHom (kernel.ι ε₂)) (add_zero (m + n)) := by
-      rw [augmentationKernelConv_comp_ι, comp_kernel_map_ι, comp_kernel_map_ι]
+  letI := moduleCochainMonoidalPreadditive (R := R)
+  have hmul : augmentationKernelMul ε₁ ≫ kernel.map ε₁ ε₂ α (𝟙 _) h =
+      ((kernel.map ε₁ ε₂ α (𝟙 _) h) ⊗ₘ (kernel.map ε₁ ε₂ α (𝟙 _) h)) ≫
+        augmentationKernelMul ε₂ :=
+    CategoryTheory.MonoidalCategory.kernelMul_map ε₁ ε₂
+      (IsMonHom.mul_hom ε₁) (IsMonHom.mul_hom ε₂) α (𝟙 _) h (IsMonHom.mul_hom α)
+  have hmul_ofHom : (ofHom (augmentationKernelMul ε₁)).comp
+      (ofHom (kernel.map ε₁ ε₂ α (𝟙 _) h)) (zero_add 0) =
+      (ofHom ((kernel.map ε₁ ε₂ α (𝟙 _) h) ⊗ₘ
+        (kernel.map ε₁ ε₂ α (𝟙 _) h))).comp (ofHom (augmentationKernelMul ε₂))
+          (zero_add 0) := by
+    have hOf := congrArg ofHom hmul
+    rw [ofHom_comp, ofHom_comp] at hOf
+    exact hOf
+  unfold augmentationKernelConv
+  simp only [comp_assoc_of_first_is_zero_cochain, comp_assoc_of_second_is_zero_cochain]
+  rw [hmul_ofHom, ← comp_assoc_of_second_is_zero_cochain, tensor_comp_ofHom_tensorHom]
 
 /-- The original degree-two curvature is transported through the native kernel map;
 no Maurer–Cartan equation is assumed for either side. -/

@@ -51,16 +51,8 @@ theorem augmentationKernelMul_assoc
     (augmentationKernelMul ε ▷ kernel ε) ≫ augmentationKernelMul ε =
       (α_ (kernel ε) (kernel ε) (kernel ε)).hom ≫
         (kernel ε ◁ augmentationKernelMul ε) ≫ augmentationKernelMul ε := by
-  apply (cancel_mono (kernel.ι ε)).1
-  have h := congrArg
-    (fun f : (A ⊗ A) ⊗ A ⟶ A =>
-      (((kernel.ι ε) ⊗ₘ (kernel.ι ε)) ⊗ₘ (kernel.ι ε)) ≫ f)
-    (MonObj.mul_assoc A)
-  simpa only [Category.assoc, ← MonoidalCategory.id_tensorHom,
-    ← MonoidalCategory.tensorHom_id, augmentationKernelMul_ι,
-    MonoidalCategory.tensorHom_comp_tensorHom,
-    MonoidalCategory.tensorHom_comp_tensorHom_assoc,
-    MonoidalCategory.associator_naturality_assoc, Category.id_comp, Category.comp_id] using h
+  letI := moduleCochainMonoidalPreadditive (R := R)
+  exact CategoryTheory.MonoidalCategory.kernelMul_assoc ε (IsMonHom.mul_hom ε)
 
 private theorem augmentationKernelProduct_degree_comp_ι
     (ε : A ⟶ 𝟙_ (CochainComplex (ModuleCat R) ℤ)) [IsMonHom ε]

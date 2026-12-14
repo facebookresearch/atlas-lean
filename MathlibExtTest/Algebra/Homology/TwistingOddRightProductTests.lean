@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Algebra.Homology.TwistingHomComplexModule
+import MathlibExt.Algebra.Homology.TwistingHomComplexModuleMap
+import Mathlib.CategoryTheory.Monoidal.Internal.Limits
 import MathlibExt.CategoryTheory.DGAlgebraCategoryModels
 import MathlibExt.CategoryTheory.DGSource.DGCochainCategory
 import Mathlib.Algebra.Category.ModuleCat.Abelian
@@ -314,5 +316,131 @@ example : readout (twistedDifferential tau oddInput) ≠ readout (conv tau oddIn
     readout (twistedDifferential tau oddInput) ≠ readout (conv oddInput tau) := by
   rw [twisted_read, left_read, right_read]
   decide
+
+
+/-! Actual diagonal algebra transport of the same nonzero odd twisting example. -/
+
+private def diagonalProduct : LimitCone (pair (Mon.mk A) (Mon.mk A)) :=
+  let F := pair (Mon.mk A) (Mon.mk A)
+  let c₀ : BinaryFan A A := BinaryFan.mk (prod.fst : A ⨯ A ⟶ A) prod.snd
+  let e := pairComp (Mon.mk A) (Mon.mk A) (Mon.forget H)
+  let c : Cone (F ⋙ Mon.forget H) := (Cone.postcompose e.inv).obj c₀
+  let hc : IsLimit c := (IsLimit.postcomposeInvEquiv e c₀).symm (prodIsProd A A)
+  ⟨Mon.limitCone F c hc, Mon.limitConeIsLimit F c hc⟩
+
+private abbrev B : H := diagonalProduct.cone.pt.X
+private instance diagonalProductMonoid : MonObj B := diagonalProduct.cone.pt.mon
+
+private abbrev diagonalMon : Mon.mk A ⟶ diagonalProduct.cone.pt :=
+  diagonalProduct.isLimit.lift (BinaryFan.mk (𝟙 (Mon.mk A)) (𝟙 (Mon.mk A)))
+private abbrev diagonal : A ⟶ B := diagonalMon.hom
+private instance diagonalMonoidMap : IsMonHom diagonal := diagonalMon.isMonHom_hom
+private abbrev diagonalFirstMon : diagonalProduct.cone.pt ⟶ Mon.mk A :=
+  diagonalProduct.cone.π.app ⟨WalkingPair.left⟩
+private abbrev diagonalFirst : B ⟶ A := diagonalFirstMon.hom
+private instance diagonalFirstMonoidMap : IsMonHom diagonalFirst :=
+  diagonalFirstMon.isMonHom_hom
+
+private lemma diagonal_first : diagonal ≫ diagonalFirst = 𝟙 A := by
+  have h : diagonalMon ≫ diagonalFirstMon = 𝟙 (Mon.mk A) :=
+    diagonalProduct.isLimit.fac
+      (BinaryFan.mk (𝟙 (Mon.mk A)) (𝟙 (Mon.mk A))) ⟨WalkingPair.left⟩
+  exact congrArg (fun f : Mon.mk A ⟶ Mon.mk A => f.hom) h
+
+private abbrev diagonalTau : HomComplex.Cochain I B 1 :=
+  HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal tau
+private lemma diagonalTau_MC : HomComplex.δ 1 (1 + 1) diagonalTau +
+    conv diagonalTau diagonalTau = 0 := by
+  change HomComplex.δ 1 (1 + 1)
+      (HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal tau) +
+    conv (HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal tau)
+      (HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal tau) = 0
+  rw [sourceTargetMap_curvature]
+  simp only [tau_isMC, map_zero]
+
+private abbrev diagonalX : H := twistedHomComplexModule tau tau_isMC
+private abbrev diagonalY : H := twistedHomComplexModule diagonalTau diagonalTau_MC
+private def diagonalF : diagonalX ⟶ diagonalY :=
+  twistedHomComplexModuleMap tau tau_isMC (𝟙 I) diagonal
+
+private lemma diagonal_first_cochain {n : ℤ} (f : HomComplex.Cochain I A n) :
+    (HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal f).comp
+        (HomComplex.Cochain.ofHom diagonalFirst) (add_zero n) = f := by
+  simp only [HomComplex.Cochain.sourceTargetMap_apply, HomComplex.Cochain.id_comp]
+  rw [HomComplex.Cochain.comp_assoc_of_second_is_zero_cochain,
+    ← HomComplex.Cochain.ofHom_comp, diagonal_first, HomComplex.Cochain.comp_id]
+
+private def diagonalRead (f : HomComplex.Cochain I B 2) : R :=
+  readout (f.comp (HomComplex.Cochain.ofHom diagonalFirst) (add_zero 2))
+
+private lemma diagonal_source_read :
+    diagonalRead ((diagonalF.f 2).hom ((diagonalX.d 1 2).hom oddInput)) = (-15 : R) := by
+  change readout
+    ((HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal
+      (twistedDifferential tau oddInput)).comp
+        (HomComplex.Cochain.ofHom diagonalFirst) (add_zero 2)) = _
+  rw [diagonal_first_cochain]
+  exact twisted_read
+
+private lemma diagonal_target_read :
+    diagonalRead ((diagonalY.d 1 2).hom ((diagonalF.f 1).hom oddInput)) = (-15 : R) := by
+  have h := ConcreteCategory.congr_hom (diagonalF.comm 1 2) oddInput
+  change (diagonalY.d 1 2).hom ((diagonalF.f 1).hom oddInput) =
+    (diagonalF.f 2).hom ((diagonalX.d 1 2).hom oddInput) at h
+  rw [h]
+  exact diagonal_source_read
+
+/-- The actual diagonal transport retains the original odd input under the first projection. -/
+example : ((diagonalF.f 1).hom oddInput).comp
+    (HomComplex.Cochain.ofHom diagonalFirst) (add_zero 1) = oddInput := by
+  exact diagonal_first_cochain oddInput
+
+/-- The transported input is nonzero, with no assumed injectivity of the complex map. -/
+example : (diagonalF.f 1).hom oddInput ≠ 0 := by
+  intro h
+  have hc := diagonal_first_cochain oddInput
+  change ((diagonalF.f 1).hom oddInput).comp
+    (HomComplex.Cochain.ofHom diagonalFirst) (add_zero 1) = oddInput at hc
+  rw [h, HomComplex.Cochain.zero_comp] at hc
+  have ho : oddInput ≠ 0 := by
+    intro hz
+    have hv := congrArg
+      (fun f : HomComplex.Cochain I A 1 => ((probe 1 f).v 0 1 rfl).hom (1 : R)) hz
+    have hr : (1 : R) = 0 := by
+      simpa [oddInput, probe_point, raising, scalar, HomComplex.Cochain.single] using hv
+    exact (by decide : (1 : R) ≠ 0) hr
+  exact ho hc.symm
+
+/-- Both actual R-module differential routes have the original nonzero readout. -/
+example : diagonalF.f 1 ≫ diagonalY.d 1 2 = diagonalX.d 1 2 ≫ diagonalF.f 2 ∧
+    diagonalRead ((diagonalF.f 2).hom ((diagonalX.d 1 2).hom oddInput)) = (-15 : R) ∧
+    diagonalRead ((diagonalY.d 1 2).hom ((diagonalF.f 1).hom oddInput)) = (-15 : R) :=
+  ⟨diagonalF.comm 1 2, diagonal_source_read, diagonal_target_read⟩
+
+/-- R-linear source transport doubles the same nonzero differential to -30 in ZMod25. -/
+example : diagonalRead ((diagonalF.f 2).hom
+    ((2 : R) • (diagonalX.d 1 2).hom oddInput)) = (-30 : R) := by
+  change readout
+    ((HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal
+      ((2 : R) • twistedDifferential tau oddInput)).comp
+        (HomComplex.Cochain.ofHom diagonalFirst) (add_zero 2)) = _
+  rw [diagonal_first_cochain]
+  simpa only [two_smul, map_add, twisted_read] using
+    (by ring : (-15 : R) + (-15 : R) = (-30 : R))
+
+/-- The target route on the doubled odd input has the same -30 readout. -/
+example : diagonalRead ((diagonalY.d 1 2).hom
+    ((diagonalF.f 1).hom ((2 : R) • oddInput))) = (-30 : R) := by
+  have h := ConcreteCategory.congr_hom (diagonalF.comm 1 2) ((2 : R) • oddInput)
+  change (diagonalY.d 1 2).hom ((diagonalF.f 1).hom ((2 : R) • oddInput)) =
+    (diagonalF.f 2).hom ((diagonalX.d 1 2).hom ((2 : R) • oddInput)) at h
+  rw [h]
+  change readout
+    ((HomComplex.Cochain.sourceTargetMap (𝟙 I) diagonal
+      (twistedDifferential tau ((2 : R) • oddInput))).comp
+        (HomComplex.Cochain.ofHom diagonalFirst) (add_zero 2)) = _
+  rw [diagonal_first_cochain, twistedDifferential_smul]
+  simpa only [two_smul, map_add, twisted_read] using
+    (by ring : (-15 : R) + (-15 : R) = (-30 : R))
 
 end MathlibExtTest.TwistingOddRightProduct
