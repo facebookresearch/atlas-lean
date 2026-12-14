@@ -2551,6 +2551,9 @@ class WorkerProfile(unittest.TestCase):
         self.assertEqual(result["taken_by"], [{"node_id": items[1]["node_id"], "pull_requests": [1300]}])
         self.assertEqual(result["selection"]["type"], "proof")
         self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
+        # The worker claims from the claim branch the picker names.
+        self.assertEqual(profile["pull_request"]["claim_branch_prefix"], next_task.CLAIM)
+        self.assertTrue(result["next"][0]["claim_branch"].startswith(next_task.CLAIM))
 
 
 # A work snapshot's header, and the trees it records, which a stubbed git gives HEAD unless a test changes one.

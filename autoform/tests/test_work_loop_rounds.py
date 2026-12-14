@@ -1363,6 +1363,45 @@ def test_a_draft_claim_opens_a_draft_at_once_then_marks_it_ready_with_the_verifi
     assert len(claim_refs(world)) == 1
 
 
+def with_claim_branches(world) -> str:
+    """Claim branches under claim/, and a task list whose row names its claim branch: that branch."""
+
+    profile_key(world, "pull_request", 'claim_branch_prefix = "claim/"')
+    tasks = json.loads((world["root"] / "tasks.json").read_text())
+    branch = f"claim/{ARTICLE}"
+    tasks["items"][0]["claim_branch"] = branch
+    (world["root"] / "tasks.json").write_text(json.dumps(tasks))
+    return branch
+
+
+def test_a_draft_claim_comes_from_the_claim_branch_the_task_names(world):
+    with_draft_claim(world)
+    branch = with_claim_branches(world)
+    (world["root"] / "plan.json").write_text(json.dumps([
+        {"edit": {"Proof.md": "the proof\n"},
+         "report": {"status": "done", "pr_title": "Prove the great result", "pr_body": "Proves it.",
+                    "commit_message": "Prove the great result"}},
+    ]))
+    result = run_loop(world)
+    assert '"outcome": "pr-opened"' in result.stdout, result.stdout
+    pr = gh_state(world)["prs"]["100"]
+    assert pr["branch"] == branch and pr["draft"] is False and f"Tasks: {ARTICLE}" in pr["body"]
+    fork = world["remotes"] / "octo" / "proj.git"
+    log = git(fork, "log", "--format=%s", f"refs/heads/{branch}", "-2").splitlines()
+    assert log[0] == "Prove the great result" and log[1].startswith("Claim: ")
+
+
+def test_a_claim_branch_the_fork_has_already_holds_the_task(world):
+    with_draft_claim(world)
+    branch = with_claim_branches(world)
+    fork = world["remotes"] / "octo" / "proj.git"
+    git(fork, "branch", branch, "main")  # another worker of this fork claimed the task first
+    result = run_loop(world)
+    assert '"outcome": "claimed-by-branch"' in result.stdout, result.stdout
+    assert gh_state(world)["prs"] == {} and agent_log(world) == [] and claim_refs(world) == []
+    assert git(fork, "rev-parse", f"refs/heads/{branch}") == git(fork, "rev-parse", "main")
+
+
 def test_a_blocked_draft_attempt_closes_its_draft_and_an_older_claim_wins(world):
     with_draft_claim(world)
     (world["root"] / "plan.json").write_text(json.dumps([

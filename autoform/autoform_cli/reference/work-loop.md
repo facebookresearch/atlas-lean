@@ -78,7 +78,8 @@ round, so an outage never reads as having nothing to do.
    a branch whose only commit is an empty claim commit on the base branch's tip,
    opens a draft pull request naming the task, and closes it again when an
    older open pull request or claim issue takes the task: the first claim stands.
-   Claim issues count while open and updated in the last 30 days.
+   Claim issues count while open and updated in the last 30 days. A row's
+   `claim_branch` under `claim_branch_prefix` is the draft's branch, exactly.
 3. **Prepare.** The worker's worktree, `workers/<id>/worktree` in the state
    directory, is reset to the base branch's tip. Its `.lake/packages` and its
    first `.lake/build` are copies of the checkout's (copy-on-write where the
@@ -329,8 +330,8 @@ Every key is optional:
   `{metadata}` (a JSON file) filled in, and `publish_check_public`, the option
   that passes each commit already public; `statement_fidelity` (default true);
   `forbidden`, more regular expressions for added Lean lines.
-- `[pull_request]`: `branch_prefix`, `body_lines`, `blueprint`; `claim =
-  "draft"` for draft claims.
+- `[pull_request]`: `branch_prefix`, `claim_branch_prefix`, `body_lines`,
+  `blueprint`; `claim = "draft"` for draft claims.
 - `[review]`: `bot`, the reviewer's login; `markers`, text its verdicts carry;
   `checks`, the checks its workflow runs. For the review job: `guide`, a file or
   a list, `claim` (the claim comment's text), `skip_paths`, `skip_trailers` and

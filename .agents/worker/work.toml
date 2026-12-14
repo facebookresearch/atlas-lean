@@ -27,6 +27,10 @@ statement_fidelity = true
 
 [pull_request]
 branch_prefix = "autoform-work/"
+# A claim's draft comes from the task's claim branch, which the picker names (claim_branch), so that a lookup by the
+# branch's name finds it (docs/contributing/picking-work.md, "Claim the work you start"). Older drafts keep their
+# autoform-work/ branches.
+claim_branch_prefix = "claim/"
 # Proofs of ready statements cite the tracking issue without taking it on (CONTRIBUTING.md).
 body_lines = ["Part of #6002."]
 blueprint = "graph"

@@ -11,6 +11,7 @@ import sys
 import tempfile
 import textwrap
 import time
+import types
 from pathlib import Path
 
 import pytest
@@ -125,6 +126,9 @@ def test_the_base_commit_s_profile_wins_over_the_defaults_and_an_explicit_one_wi
         profile_text(tasks="phases = ['lemma']"),
         profile_text(pull_request="branch_prefix = 'no-slash'"),
         profile_text(pull_request="branch_prefix = '../up/'"),
+        profile_text(pull_request="claim_branch_prefix = 'claim'"),
+        profile_text(pull_request="claim_branch_prefix = '../claim/'"),
+        profile_text(pull_request="claim_branch_prefix = 1"),
         profile_text(verify="commands = [[]]"),
         profile_text(verify="statement_fidelity = 'yes'"),
         profile_text(agent="instructions = '../outside.md'"),
@@ -976,6 +980,44 @@ def test_a_worker_tends_only_its_operator_s_loop_pull_requests_on_its_push_branc
     assert worker.owns(mine)
     for change in ({"author": "other"}, {"body": "no marker"}, {"body": "Docs mention `<!-- autoform-work` here."},
                    {"base": "dev"}, {"head_repository": "other/r"}, {"branch": "feature/a"}):
+        assert not worker.owns({**mine, **change}), change
+
+
+@posix_only
+def test_a_claim_branch_the_picker_names_is_the_claim_s_branch_and_a_push_target(tmp_path, monkeypatch):
+    from autoform_cli.work_loop import worker as worker_module
+
+    assert Profile().claim_branch_prefix is None
+    profile = parse_profile(profile_text(pull_request='claim_branch_prefix = "claim/"'), source="test")
+    assert profile.claim_branch_prefix == "claim/"
+    worker = make_worker(tmp_path, profile=profile, github=types.SimpleNamespace(gh="gh"))
+    task = dict(TASK, claim_branch=f"claim/{TASK['article_id']}")
+    monkeypatch.setattr(worker_module.gitops, "remote_branch", lambda url, branch, **options: None)
+    assert worker.claim_branch(task) == worker.branch_name(task) == f"claim/{TASK['article_id']}"
+    assert not worker.claim_branch_held(task, worker.branch_name(task))
+    # A row without a claim branch, or one outside the prefix, keeps the loop's own names.
+    for row in (TASK, dict(TASK, claim_branch="feature/x"), dict(TASK, claim_branch="claim/"),
+                dict(TASK, claim_branch=7)):
+        assert worker.claim_branch(row) is None and worker.branch_name(row).startswith("autoform-work/b-")
+    assert make_worker(tmp_path).claim_branch(task) is None  # a profile without claim branches ignores the row
+    # Each push is bounded by its own branch's prefix.
+    assert worker.prefix_of(f"claim/{TASK['article_id']}") == "claim/"
+    assert worker.prefix_of("autoform-work/a") == worker.prefix_of("claim/") == "autoform-work/"
+    # A claim branch the push repository has already is held by another claim.
+    monkeypatch.setattr(worker_module.gitops, "remote_branch", lambda url, branch, **options: "f" * 40)
+    assert worker.claim_branch_held(task, f"claim/{TASK['article_id']}")
+    assert not worker.claim_branch_held(TASK, "autoform-work/b-012345")
+
+
+@posix_only
+def test_a_worker_with_claim_branches_tends_its_drafts_on_them_and_on_its_own_prefix(tmp_path):
+    mine = {"author": "Me", "body": 'x <!-- autoform-work {"task": "af_1", "v": 1} -->', "base": "main",
+            "head_repository": "ME/r", "branch": "claim/af_1"}
+    assert not make_worker(tmp_path).owns(mine)
+    worker = make_worker(tmp_path, profile=Profile(claim_branch_prefix="claim/"))
+    assert worker.owns(mine) and worker.owns({**mine, "branch": "autoform-work/a"})
+    for change in ({"author": "other"}, {"body": "no marker"}, {"head_repository": "other/r"},
+                   {"branch": "feature/claim/af_1"}):
         assert not worker.owns({**mine, **change}), change
 
 

@@ -563,15 +563,29 @@ class Worker:
 
     def owns(self, pr: Mapping[str, object]) -> bool:
         """Whether this worker tends ``pr``: the operator opened it with the loop's marker, against the base
-        branch, from a branch under the prefix on the repository this worker pushes to."""
+        branch, from a branch under the prefix, or the profile's claim branches' prefix, on the repository this
+        worker pushes to."""
 
+        branch = str(pr.get("branch") or "")
         return (
             str(pr.get("author") or "").lower() == self.s.login.lower()
             and bool(parse_marker(str(pr.get("body") or "")).get("task"))
             and str(pr.get("base") or "") == self.s.base_branch
             and str(pr.get("head_repository") or "").lower() == self.s.push_repository.lower()
-            and str(pr.get("branch") or "").startswith(self.s.branch_prefix)
+            and any(branch.startswith(prefix) for prefix in self.prefixes())
         )
+
+    def prefixes(self) -> tuple[str, ...]:
+        """The prefixes of the branches this worker pushes: its own, and the profile's claim branches'."""
+
+        return tuple(dict.fromkeys(prefix for prefix in (self.s.branch_prefix, self.profile.claim_branch_prefix)
+                                   if prefix))
+
+    def prefix_of(self, branch: str) -> str:
+        """The prefix that bounds a push to ``branch``: the claim branches' when it is one, else the worker's."""
+
+        claim = self.profile.claim_branch_prefix
+        return claim if claim and branch.startswith(claim) and branch != claim else self.s.branch_prefix
 
     def required_checks(self) -> frozenset[tuple[str, int | None]]:
         at, value = self._required
@@ -1186,7 +1200,8 @@ class Worker:
         if problem:
             return {"outcome": "moved", "detail": problem}
         gitops.safe_push(self.worktree, url=gitops.remote_url(str(pr["head_repository"] or self.s.push_repository)),
-                         commit_sha=sha, branch=str(pr["branch"]), old=str(pr["head"]), prefix=self.s.branch_prefix,
+                         commit_sha=sha, branch=str(pr["branch"]), old=str(pr["head"]),
+                         prefix=self.prefix_of(str(pr["branch"])),
                          protected=protected, gh=self.github.gh, env=self.env)
         self.state.update_pr(number, pushed_head=sha)
         if handled_key:
@@ -2359,7 +2374,26 @@ class Worker:
             return {**result, **self.abandon(task, target, "verify-failed", failed)}
         return {**result, **self.publish(task, target, report, base_tip, check)}
 
+    def claim_branch(self, task: Mapping[str, object]) -> str | None:
+        """The task's claim branch: the one its row names (``claim_branch``, as atlas-lean's picker gives it) when
+        the profile has claim branches and it is one of them; ``None`` otherwise. A claim of the task comes from
+        that branch, exactly, so that a lookup by its name finds the claim."""
+
+        prefix, name = self.profile.claim_branch_prefix, task.get("claim_branch")
+        if not prefix or not isinstance(name, str) or not name.startswith(prefix) or name == prefix:
+            return None
+        return name
+
+    def claim_branch_held(self, task: Mapping[str, object], branch: str) -> bool:
+        """Whether ``branch`` is the task's claim branch and the push repository has it already: another claim
+        of the task holds it, as no second branch of the name can be made there."""
+
+        return self.claim_branch(task) == branch and gitops.remote_branch(
+            gitops.remote_url(self.s.push_repository), branch, gh=self.github.gh, env=self.env) is not None
+
     def branch_name(self, task: Mapping[str, object]) -> str:
+        if (claim := self.claim_branch(task)) is not None:
+            return claim
         names = declarations(task)
         stem = names[0].rsplit(".", 1)[-1] if names else str(task.get("title") or "task")
         base = f"{self.s.branch_prefix}{slug(stem)}-{str(task.get('article_id') or task_id(task))[3:9]}"
@@ -2438,6 +2472,8 @@ class Worker:
         if task_id(task) not in {task_id(item) for item in fresh.free}:
             return self.abandon(task, target, "taken-before-push",
                                 "another pull request took the task, or it is no longer ready", record=False)
+        if not draft and self.claim_branch_held(task, branch):
+            return self.abandon(task, target, "claimed-by-branch", f"{branch} exists already: a claim holds the task")
         if self.s.dry_run:
             self.release(target, "dry run")
             self.state.event("dry-run-ready", task=task_id(task), branch=branch, head=sha, title=title)
@@ -2451,7 +2487,7 @@ class Worker:
         url = gitops.remote_url(self.s.push_repository)
         try:
             gitops.safe_push(self.worktree, url=url, commit_sha=sha, branch=branch, old=None,
-                             prefix=self.s.branch_prefix, protected=self.protected(), gh=self.github.gh, env=self.env)
+                             prefix=self.prefix_of(branch), protected=self.protected(), gh=self.github.gh, env=self.env)
         except GitError:
             # The push may have landed even so: keep the claim and let recover_pending look.
             self._pushed = True
@@ -2503,6 +2539,8 @@ class Worker:
         title, body = pull_request_text(report, task, profile=self.profile, repository=self.s.repository,
                                         spec=self.s.agent, login=self.s.login, fields=fields)
         branch = self.branch_name(task)
+        if self.claim_branch_held(task, branch):
+            return self.abandon(task, target, "claimed-by-branch", f"{branch} exists already: a claim holds the task")
         tree = gitops.git(self.worktree, "rev-parse", f"{base_tip}^{{tree}}").stdout.strip()
         sha = gitops.commit(self.worktree, f"Claim: {title}\n\nTasks: {task.get('article_id') or task_id(task)}",
                             author=self.s.author, tree=tree)
@@ -2518,7 +2556,7 @@ class Worker:
                                         **self.origin()})
         try:
             gitops.safe_push(self.worktree, url=gitops.remote_url(self.s.push_repository), commit_sha=sha,
-                             branch=branch, old=None, prefix=self.s.branch_prefix, protected=self.protected(),
+                             branch=branch, old=None, prefix=self.prefix_of(branch), protected=self.protected(),
                              gh=self.github.gh, env=self.env)
         except GitError:
             self._pushed = True  # it may have landed: recover_pending looks
@@ -2622,7 +2660,8 @@ class Worker:
                     return {**out, "outcome": "waiting"}
                 step = "push"
                 gitops.safe_push(self.s.checkout, url=gitops.remote_url(self.s.push_repository), commit_sha=proof,
-                                 branch=str(pr["branch"]), old=claim, prefix=self.s.branch_prefix, protected=protected,
+                                 branch=str(pr["branch"]), old=claim, prefix=self.prefix_of(str(pr["branch"])),
+                                 protected=protected,
                                  gh=self.github.gh, env=self.env)
                 step, wrote = "", True
                 # safe_push read the branch back at the proof: the ref that held it goes.

@@ -23,7 +23,7 @@ _PHASES = ("statement", "proof")
 _SECTIONS: dict[str, frozenset[str]] = {
     "tasks": frozenset({"command", "tasks_option", "source", "taken_module", "phases", "claims_repo", "claim_issues"}),
     "verify": frozenset({"commands", "publish_check", "publish_check_public", "statement_fidelity", "forbidden"}),
-    "pull_request": frozenset({"branch_prefix", "body_lines", "blueprint", "claim"}),
+    "pull_request": frozenset({"branch_prefix", "claim_branch_prefix", "body_lines", "blueprint", "claim"}),
     "review": frozenset({"bot", "markers", "checks", "guide", "claim", "skip_paths", "skip_trailers", "max_lines"}),
     "merge": frozenset({"check", "handoff"}),
     "agent": frozenset({"instructions"}),
@@ -55,6 +55,9 @@ class Profile:
     statement_fidelity: bool = True
     forbidden: tuple[str, ...] = ()
     branch_prefix: str = "autoform-work/"
+    #: Claim branches: a task whose row names its claim branch (``claim_branch``) under this prefix is claimed from
+    #: that branch, exactly, as a project's picker finds a claim by its branch's name.
+    claim_branch_prefix: str | None = None
     body_lines: tuple[str, ...] = ()
     blueprint: str = "blueprint"
     review_bot: str | None = None
@@ -131,6 +134,10 @@ def parse_profile(text: str, *, source: str, base_dir: Path | None = None) -> Pr
     prefix = pull_request.get("branch_prefix", "autoform-work/")
     if not isinstance(prefix, str) or not prefix.endswith("/") or prefix.startswith("/") or ".." in prefix:
         raise ProfileError(f"{source}: [pull_request] branch_prefix must be a relative ref prefix ending in '/'")
+    claim_prefix = pull_request.get("claim_branch_prefix")
+    if claim_prefix is not None and (not isinstance(claim_prefix, str) or not claim_prefix.endswith("/")
+                                     or claim_prefix.startswith("/") or ".." in claim_prefix):
+        raise ProfileError(f"{source}: [pull_request] claim_branch_prefix must be a relative ref prefix ending in '/'")
     claim = optional_string(pull_request, "claim", "[pull_request] claim")
     if claim not in (None, "draft"):
         raise ProfileError(f"{source}: [pull_request] claim must be \"draft\"")
@@ -172,6 +179,7 @@ def parse_profile(text: str, *, source: str, base_dir: Path | None = None) -> Pr
         statement_fidelity=fidelity,
         forbidden=_strings(verify.get("forbidden", []), f"{source}: [verify] forbidden"),
         branch_prefix=prefix,
+        claim_branch_prefix=claim_prefix,
         body_lines=_strings(pull_request.get("body_lines", []), f"{source}: [pull_request] body_lines"),
         blueprint=optional_string(pull_request, "blueprint", "[pull_request] blueprint") or "blueprint",
         review_bot=optional_string(review, "bot", "[review] bot"),
