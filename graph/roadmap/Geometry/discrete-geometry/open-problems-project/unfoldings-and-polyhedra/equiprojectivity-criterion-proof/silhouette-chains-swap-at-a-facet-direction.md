@@ -1,8 +1,8 @@
 # A single facet-direction crossing swaps silhouette chains
 
-Let $P$ be a full-dimensional convex polytope in $\mathbb R^3$, let $f$ be a facet of $P$ and let $d$ be a direction in the plane of $f$ and in the plane of no other facet, except that of the opposite parallel facet $f'$ if $P$ has one. Let $\varepsilon$ be a small vector normal to the plane of $f$, so that $d+\varepsilon$ makes $f$ invisible and $d-\varepsilon$ makes $f$ visible, and no other facet changes visibility. Write $S_d(f)$ for the edges of $f$ that are edges of the shadow of $P$ in direction $d$.
+Let $P$ be a full-dimensional convex polytope in $\mathbb R^3$, let $f$ be a facet of $P$ and let $d$ be a direction in the plane of $f$ and in the plane of no other facet, except that of the opposite parallel facet $f'$ if $P$ has one. Let $\varepsilon$ be a small vector normal to the plane of $f$, so that $d+\varepsilon$ makes $f$ invisible and $d-\varepsilon$ makes $f$ visible, and no facet other than $f$ and its opposite parallel facet $f'$ (if $P$ has one) changes visibility. For an admissible direction $u$, write $S_u(f)$ for the set of edges $e$ of $f$ whose projection $\pi_{u/|u|}(e)$ is a side of the polygon $\pi_{u/|u|}(P)$.
 
-Crossing the plane of $f$ swaps the silhouette chains of the facets that change visibility and leaves every other edge alone: $S_{d+\varepsilon}(f)=U_d(f)$ and $S_{d-\varepsilon}(f)=L_d(f)$; if the opposite parallel facet $f'$ exists, $S_{d+\varepsilon}(f')=L_d(f')$ and $S_{d-\varepsilon}(f')=U_d(f')$, the reverse order; and every edge of $P$ incident to neither $f$ nor $f'$ keeps its silhouette membership, because no other facet changes visibility; that last clause is derived here from the source's observation that the perturbation affects no facet other than $f$ and $f'$.
+Crossing the plane of $f$ swaps the silhouette chains of the facets that change visibility and leaves every other edge alone. For $f$ itself, $S_{d+\varepsilon}(f)=U_d(f)$ and $S_{d-\varepsilon}(f)=L_d(f)$, its upper chain $U_d(f)$ and lower chain $L_d(f)$. If the opposite parallel facet $f'$ exists, its chains switch in the reverse order: $S_{d+\varepsilon}(f')=L_d(f')$ and $S_{d-\varepsilon}(f')=U_d(f')$. Every edge of $P$ incident to neither $f$ nor $f'$ keeps its silhouette membership. This local swap is what [the compensating-pairs theorem](equiprojectivity-by-compensating-pairs-theorem.md) uses to count which edges enter and leave the silhouette at each crossing.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ Crossing the plane of $f$ swaps the silhouette chains of the facets that change 
 
 ## Sources
 
-- M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; read in the authors' version in the CCCG 2003 proceedings, paginated 1 to 4 within the paper in the copy read, whose numbering these locators follow and whose published numbering and text were not checked: §3, Lemma 3.2, Corollary 3.1 and Figure 3.
+- M. Hasan and A. Lubiw, [*Equiprojective polyhedra*](https://doi.org/10.1016/j.comgeo.2007.05.002), *Computational Geometry* 40 (2008), 148–155; also the authors' CCCG 2003 version, pp. 47–50, §3, the sentence before Lemma 3.2 that the two perturbed directions affect no other faces except $f'$ if it exists; Lemma 3.2, Corollary 3.1 and Figure 3.
