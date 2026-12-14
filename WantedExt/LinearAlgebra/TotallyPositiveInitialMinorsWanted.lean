@@ -25,17 +25,18 @@ of Integer Sequences 29 (2026), Article 26.2.5. The Gasca–Peña criterion,
 `MetaMathlibExt.hasPositiveMinors_iff_initial_minors_pos`, is proved in
 `MathlibExt.LinearAlgebra.Matrix.TotallyPositiveInitialMinors`, which this module re-exports.
 
-A real `n × n` matrix is totally positive (`Matrix.HasPositiveMinors`) when every minor (rows
-`r 0 < ⋯ < r (k-1)`, columns `c 0 < ⋯ < c (k-1)`) is positive.
+A real $n \times n$ matrix is totally positive (`Matrix.HasPositiveMinors`) when every minor with
+increasing row indices $r_0 < \cdots < r_{k-1}$ and column indices $c_0 < \cdots < c_{k-1}$
+is positive.
 
-`W_{p,n}` is `generalizedPFibonacci p a b n` and `W_{p,n}^{(r)}` is
-`generalizedHyperFibonacci p a b r n`; the hyper `p`-Fibonacci and hyper `p`-Lucas numbers are
-the cases `(a, b) = (0, 1)` and `(2, p)` (bridges to `lucasU` and `lucasV`). The `m × m` Toeplitz
-matrix `T_{m,n}^{(r)}` has entry `W_{p,n+i-j}^{(r)}` in row `i`, column `j` (`0 ≤ i, j < m`); all
-statements about it are for large `n`, where every index is nonnegative, so natural subtraction
-is harmless. `TP_k` (every minor of order at most `k` positive) is written out with the same
-strictly increasing row and column maps as `Matrix.HasPositiveMinors`. The paper's standing
-hypotheses are `p ≥ 1`, `a ≥ 0`, `b > 0`.
+Write $W_{p,n}$ for `generalizedPFibonacci p a b n` and $W_{p,n}^{(r)}$ for
+`generalizedHyperFibonacci p a b r n`. The hyper $p$-Fibonacci and hyper $p$-Lucas numbers are
+the cases $(a,b)=(0,1)$ and $(a,b)=(2,p)$ (bridges to `lucasU` and `lucasV`). The $m \times m$
+Toeplitz matrix $T_{m,n}^{(r)}$ has entry $W_{p,n+i-j}^{(r)}$ in row $i$, column $j$, for
+$0 \le i,j < m$. The statements concern large $n$, when all indices are nonnegative. The
+condition $\mathrm{TP}_k$ means that every minor of order at most $k$ is positive; it uses the
+same strictly increasing row and column maps as `Matrix.HasPositiveMinors`. The paper's standing
+hypotheses are $p \ge 1$, $a \ge 0$ and $b > 0$.
 -/
 
 namespace MetaMathlibExt
