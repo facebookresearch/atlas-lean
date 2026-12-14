@@ -14,6 +14,7 @@ the set is nonempty because $U$ contains a disc about $0$, on which $F$ itself r
 
 - [Taylor series of a holomorphic function on an open disc](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/taylor-series-on-open-disc.md)
 - [The sum of a power series is analytic on its ball of convergence](../../../../../Analysis/sequences-and-series/power-series/sum-analytic-on-ball-of-convergence.md)
+- [Norm of a term of a scalar power series](../../../../../Analysis/sequences-and-series/power-series/norm-of-scalar-series-term.md)
 - [A function analytic at each point of a set is differentiable on it](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/analytic-on-nhd-differentiable-on.md)
 
 ## Informally uses
