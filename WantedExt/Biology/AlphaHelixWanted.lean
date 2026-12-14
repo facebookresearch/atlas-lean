@@ -84,7 +84,7 @@ the donor index `j` equals `i + 4`, where `i` is the acceptor index, excluding a
 The value 2.8 Å is the N–H····O distance that McMurry gives for the α helix; reading it as
 the N–O distance, using it as an upper bound rather than an exact value, and requiring exact
 collinearity are modeling conventions, and McMurry states none of them. McMurry gives the
-helix parameters and the pairing of groups four residues apart.
+3.6 residues per turn, the 5.4 Å pitch and the pairing of groups four residues apart.
 Stabilization is represented only by these hydrogen bonds; no energy function or global
 thermodynamic stability is asserted.
 
