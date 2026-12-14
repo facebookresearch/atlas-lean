@@ -9,3 +9,4 @@
 - [Vénéreau's question on x-preserving automorphisms modulo t squared](nonliftable-xpreserving-reduction-exists.md)
 - [Laplacian on complex polynomials](laplacian.md)
 - [Zhao's vanishing conjecture for quartic forms](conjecture.md)
+- [Permutations induced by tame automorphisms](permutations-induced-by-tame-automorphisms/README.md)
