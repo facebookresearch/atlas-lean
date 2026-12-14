@@ -48,7 +48,7 @@ def clauseFormula (c : Clause L) : L.Formula ℕ :=
 input clause. The representation of a ground substitution leaves no variables in any image.
 
 Source: [Strass, *Correctness of SLD Resolution*
-(Lecture 4, ground instances and Lemma 4.26, slides 21 and 25)][strass2026sldcorrectness]. -/
+(Lecture 4, ground instances and Lemma 4.26, slides 19 and 25)][strass2026sldcorrectness]. -/
 def groundInstances (P : Set (Clause L)) : Set (DefiniteClause (Atom L)) :=
   {c | ∃ cl ∈ P, ∃ σ : Substitution L, (∀ x, (σ x).varFinset = ∅) ∧
     c.head = cl.1.subst σ ∧ c.body = cl.2.map fun a ↦ a.subst σ}
@@ -66,7 +66,7 @@ def CorrectAnswer (P : Set (Clause L)) (Q : Query L) (θ : Substitution L) : Pro
 /-- All term instances of the clauses of a program, including clauses with variables.
 
 Source: [Strass, *Correctness of SLD Resolution*
-(Lecture 4, term interpretations and Lemma 4.7, slides 23–24)][strass2026sldcorrectness]. -/
+(Lecture 4, term instances and Lemma 4.7, slides 19–20 and 24)][strass2026sldcorrectness]. -/
 def termInstances (P : Set (Clause L)) : Set (DefiniteClause (Atom L)) :=
   {c | ∃ cl ∈ P, ∃ σ : Substitution L,
     c.head = cl.1.subst σ ∧ c.body = cl.2.map fun a ↦ a.subst σ}
@@ -225,8 +225,12 @@ finite-support substitution on its remaining variables produces the other answer
 on each variable of that query. Values outside the original query are not compared.
 
 Source: [Strass, *Correctness of SLD Resolution*
-(Lecture 4, Lemma 4.15 and Theorem 4.13, slides 29–30)][strass2026sldcorrectness].
-The query-variable restriction is explicit in this representation. -/
+(Lecture 4, Lemma 4.15 and Theorem 4.13, slides 29–30)][strass2026sldcorrectness], where the
+computed answer is "at least as general as" the correct answer. The comparison on the query's
+variables, that is, of the instances of the query, is derived here: the source's comparison of
+whole substitutions, τ = θη (H. Strass, *Unification*, Lecture 2 of *Foundations of Logic
+Programming*, TU Dresden, 2026, slide 13), can fail for answers restricted to the query's
+variables. -/
 def AnswerMoreGeneral (Q : Query L) (answer : (↑(queryVars Q)) → L.Term ℕ)
     (θ : Substitution L) : Prop :=
   ∃ τ : Substitution L, ({x | τ x ≠ Term.var x} : Set ℕ).Finite ∧
@@ -247,7 +251,7 @@ def LiftsImplicationTrees (P : Set (Clause L)) : Prop :=
 
 /-- Given lifting of term implication trees, every correct answer substitution to a
 query admits a refutation following any selection rule with a computed answer at least
-as general as the correct answer. This proves the semantic reduction, not lifting itself.
+as general as the correct answer on the variables of the original query.
 
 Source: [Strass, *Correctness of SLD Resolution*
 (Lecture 4, Theorem 4.13 and its proof, slide 30)][strass2026sldcorrectness]. -/
@@ -259,8 +263,7 @@ theorem strongCompleteness_of_liftsImplicationTrees {P : Set (Clause L)}
   lift Q θ (fun _ => h.hasImplicationTree) R
 
 /-- Lifting implication trees is equivalent to strong completeness: the semantic and
-implication-tree hypotheses describe the same query instances. The unproved
-operational direction needed for either assertion is isolated in lifting.
+implication-tree hypotheses describe the same query instances.
 
 Source: derived here from [Strass, *Correctness of SLD Resolution*
 (Lecture 4, Lemma 4.15 and Theorem 4.13, slides 29–30)][strass2026sldcorrectness]. -/

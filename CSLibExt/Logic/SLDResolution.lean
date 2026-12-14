@@ -167,8 +167,9 @@ abbrev SelectionRule {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀
 
 /-- Every step selects the occurrence prescribed by the rule on the preceding derivation.
 
-Source: [Strass, *Correctness of SLD Resolution*
-(Lecture 4, Lemma 4.15 and Theorem 4.13, slides 29–30)][strass2026sldcorrectness]. -/
+Source: H. Strass (based on M. Thielscher's slides), *SLD Resolution*, Lecture 3 of
+*Foundations of Logic Programming*, TU Dresden, 2026, selection rules and derivations via a
+selection rule, slide 31, https://iccl.inf.tu-dresden.de/w/images/b/b2/FLP2026-03.pdf. -/
 def Via {L : FirstOrder.Language.{u, v}} (P : Set (Clause L)) (Q₀ : Query L)
     (R : SelectionRule P Q₀) (d : List (Step L)) : Prop :=
   ∀ (i : Fin d.length) (hp : Derivation P Q₀ (d.take i.val))

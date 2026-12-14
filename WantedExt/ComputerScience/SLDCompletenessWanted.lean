@@ -22,13 +22,10 @@ open FirstOrder
 /-- **Lifting implication trees for SLD refutations.** If every atom in the instance of a
 query has a term implication tree, then for every selection rule there is a successful,
 standardized-apart SLD derivation of the original query with a computed answer at least as
-general as the instantiating substitution on the query's variables. The tree assumption
-implies correctness of the answer, and a finite query has finitely many trees to lift.
+general as the instantiating substitution on the query's variables.
 
 Source: [Strass, *Correctness of SLD Resolution* (Lecture 4, Lemma 4.15,
-slides 28–29)][strass2026sldcorrectness]. This is the remaining operational step in
-Theorem 4.13; the semantic reduction and the ground consequence of Theorem 4.37 do not
-assume it as an axiom. -/
+slides 28–29)][strass2026sldcorrectness]. The comparison is on instances of the query. -/
 theorem_wanted sld_liftsImplicationTrees {L : Language} (P : Set (Clause L)) :
     LiftsImplicationTrees P
 
