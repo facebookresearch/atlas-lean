@@ -41,7 +41,7 @@ private theorem exists_cut_jordan_masses (ν : SignedMeasure X) :
 measurable $E$, the signed masses $\nu(A)$ of measurable $A\subseteq E$ have greatest value
 $\nu^+(E)$ and least value $-\nu^-(E)$, where $\nu^+,\nu^-$ are the Jordan measures.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem isGreatest_isLeast_subset_apply (ν : SignedMeasure X) {E : Set X} (hE : MeasurableSet E) :
     IsGreatest {r : ℝ | ∃ A ⊆ E, MeasurableSet A ∧ ν A = r}
         (ν.toJordanDecomposition.posPart.real E) ∧
@@ -63,7 +63,7 @@ theorem isGreatest_isLeast_subset_apply (ν : SignedMeasure X) {E : Set X} (hE :
 measurable set $E$, consider $|\nu(A)|+|\nu(B)|$ for disjoint measurable $A,B$ whose union
 lies in $E$. The largest such sum is $|\nu|(E)$, with $|\nu|$ the total variation measure.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem isGreatest_twoSet_variation (ν : SignedMeasure X) {E : Set X} (hE : MeasurableSet E) :
     IsGreatest {r : ℝ≥0∞ | ∃ A B : Set X, MeasurableSet A ∧ MeasurableSet B ∧ Disjoint A B ∧
       A ∪ B ⊆ E ∧ ‖ν A‖ₑ + ‖ν B‖ₑ = r} (ν.variation E) := by
