@@ -1,6 +1,6 @@
 # Truncating Laurent-series constants
 
-Let $K$ be a field, let $\iota$ and $V$ be finite sets, and let $c_a \in K((\varepsilon))$ be a Laurent series for each $a \in \iota$. There are Laurent polynomials $q_a \in K[\varepsilon, \varepsilon^{-1}]$, $a \in \iota$, such that for every map $w : V \to \iota$ and every integer $i \le 0$ the coefficient of $\varepsilon^i$ in $\prod_{v \in V} q_{w(v)}$ equals the coefficient of $\varepsilon^i$ in $\prod_{v \in V} c_{w(v)}$.
+Let $K$ be a field, let $\iota$ and $V$ be finite sets, and let $c_a \in K((\varepsilon))$ be a Laurent series for each $a \in \iota$. There are Laurent polynomials $q_a \in K[\varepsilon, \varepsilon^{-1}]$, $a \in \iota$, such that for every map $w : V \to \iota$ and every integer $i \le 0$ the coefficient of $\varepsilon^i$ in $\prod_{v \in V} q_{w(v)}$ equals the coefficient of $\varepsilon^i$ in $\prod_{v \in V} c_{w(v)}$. It lets Laurent-series constants be replaced by Laurent polynomials in any sum of $|V|$-fold products of them, without changing the coefficients of $\varepsilon^i$ for $i \le 0$.
 
 ## Sources
 
