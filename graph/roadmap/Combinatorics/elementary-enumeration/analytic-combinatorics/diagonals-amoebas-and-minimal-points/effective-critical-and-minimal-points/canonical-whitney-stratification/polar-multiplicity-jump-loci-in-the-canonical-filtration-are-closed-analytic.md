@@ -1,6 +1,6 @@
 # Polar-multiplicity jump loci are closed analytic
 
-Let $X$ be a reduced, locally equidimensional complex analytic space, let $D$ be either $X$ or an irreducible closed analytic subset of $X$, and let $C$ be an irreducible closed analytic subset of $D$. Then the set of points $x\in C$ at which the sequence $M_{D,x}$ differs from its value at a general point of $C$ is a closed, nowhere dense analytic subset of $C$.
+Let $X$ be a reduced, locally equidimensional complex analytic space, let $D$ be either $X$ or an irreducible closed analytic subset of $X$, and let $C$ be an irreducible closed analytic subset of $D$. Then the set of points $x\in C$ at which the sequence $M_{D,x}$ differs from its value at a general point of $C$ (the value off a nowhere dense closed analytic subset of $C$, as in [Polar multiplicities are locally constant off a nowhere dense set](polar-multiplicities-are-generically-constant.md)) is a closed, nowhere dense analytic subset of $C$.
 
 ## Depends on
 
