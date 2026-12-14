@@ -35,11 +35,11 @@ Complete the proof dependencies of Breuillard–Green–Tao (2011, Theorem 4.1) 
 
 - Section 3's definitions of $O_M(1)$-generic points and essential products, including the exceptional-subvariety, complexity and fibre-dimension properties used in Section 4.
 - The ultrafilter-appendix proof of Lemma 3.12, the product-conjugation phenomenon.
-- Section 3's Weak Bezout lemma: a zero-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$; its ultrafilter-appendix proof is required for the zero-dimensional endpoint.
-- Section 3's slicing lemma and its ultrafilter-appendix proof, required for Case 2 of the proof of Lemma 4.2.
+- Section 3's Weak Bezout lemma: a zero-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$, with its ultrafilter-appendix proof, used at the zero-dimensional endpoint.
+- Section 3's slicing lemma and its ultrafilter-appendix proof, used in Case 2 of the proof of Lemma 4.2.
 - The statement and proof of the composition lemma invoked in Case 1 of the proof of Lemma 4.2, and the source's counting steps in Cases 1, 2a and 2b.
 - The middle of Section 4's iteration argument, applying Lemma 4.2 to $A^{4^i}$ for nonnegative integers $i$, and its termination after $O_M(1)$ steps, including the endpoint bounds and the complexity control through the ultrafilter appendix.
-- The conventions needed for empty subsets, zero-dimensional subvarieties and product sets in these arguments.
+- The conventions for empty subsets, zero-dimensional subvarieties and product sets in these arguments.
 
 ## Sources
 

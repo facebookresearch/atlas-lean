@@ -13,7 +13,7 @@ Then at least one of the following alternatives holds:
 
 Here $O_M(1)$ denotes a bound depending only on $M$.
 
-For a variety $X$ of complexity at most $M$, a property $P(x)$ holds for **$M$-generic points** of $X$ if there is a subvariety $U \subseteq X$ of complexity $M$ with $\dim U < \dim X$ such that $P(x)$ holds for every $x \in X \setminus U$. Such a set $X \setminus U$ is called **$M$-Zariski open**. This convention allows lower-dimensional components of a reducible variety to be excluded. The terms **$O_M(1)$-generic** and **$O_M(1)$-Zariski open** mean $M'$-generic and $M'$-Zariski open, respectively, for some $M' \ge 1$ bounded solely in terms of $M$.
+For a variety $X$ of complexity at most $M$, a property $P(x)$ holds for **$M$-generic points** of $X$ if there is a subvariety $U \subseteq X$ of complexity $M$ with $\dim U < \dim X$ such that $P(x)$ holds for every $x \in X \setminus U$. Such a set $X \setminus U$ is called **$M$-Zariski open**. The terms **$O_M(1)$-generic** and **$O_M(1)$-Zariski open** mean $M'$-generic and $M'$-Zariski open, respectively, for some $M' \ge 1$ bounded solely in terms of $M$.
 
 Let $B \ge 1$, let $X,Y$ be varieties of complexity at most $B$, and let $\phi:X \to Y$ be a regular map of complexity at most $B$. An **essential range** of $\phi$ is a subvariety $R \subseteq Y$ with $\dim R \le \dim X$ for which there is an $O_B(1)$-Zariski open subset $X' \subseteq X$ satisfying both conditions:
 
