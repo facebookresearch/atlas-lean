@@ -1,6 +1,6 @@
 # Quasipolynomial universal trees
 
-For all positive integers $n$ and $h$ there is a tree of height $h$ that is $(n, h)$-[universal](universal-trees.md) and has size $f(n, h)$, where $f(n, 0) = 1$ for $n \ge 1$,
+For all positive integers $n$ and $h$ there is a [tree](tree.md) of [height](has-height.md) $h$ that is $(n, h)$-[universal](universal-trees.md) and has size $f(n, h)$, where $f(n, 0) = 1$ for $n \ge 1$,
 $f(0, h) = 0$ for $h \ge 1$ (the value of an empty side in the recurrence, not a tree), and
 $f(n, h) = f(n, h - 1) + f(\lfloor n/2 \rfloor, h) + f(n - 1 - \lfloor n/2 \rfloor, h)$ for $n, h \ge 1$. Moreover, with $k = \lfloor \log_2 n \rfloor$,
 
