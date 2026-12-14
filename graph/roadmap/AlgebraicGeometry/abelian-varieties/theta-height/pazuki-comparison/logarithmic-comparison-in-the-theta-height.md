@@ -58,4 +58,4 @@ $h_F^{\mathrm{Del}}(A)$ by $H_F$ uses a lower bound for $h_F^{\mathrm{Del}}(A)$,
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Corollary 1.3 (1), pp. 21–22, with $C_1(g, r)$ on p. 22;
   Remarks 1.4 and 1.5, p. 22; Definition 2.1, p. 26; the derivation from Theorem 1.1 in §5.2.1, p. 42; the numbering
-  agrees with arXiv:0907.1458v2.
+  agrees with arXiv:0907.1458v2. (not read; unverified)

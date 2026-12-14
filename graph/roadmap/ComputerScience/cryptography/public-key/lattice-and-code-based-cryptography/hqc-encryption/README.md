@@ -6,7 +6,6 @@
 - [Public Code](public-code.md)
 - [Accepts](accepts.md)
 - [Computationally Indistinguishable](computationally-indistinguishable.md)
-- [Specification](specification.md)
 - [Family](family.md)
 - [HQC public-key encryption](hqc-public-key-encryption.md)
 - [Fixed-weight support sampling in HQC](hqc-fixed-weight-sampling.md)
