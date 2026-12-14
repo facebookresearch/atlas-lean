@@ -8,7 +8,7 @@ with $a, b > 0$, Allee threshold $0 < p < 1$, and $c, q > 0$ except where one of
 
 $$A_1 x^2 + A_2 x + A_3 = 0,\qquad A_1 = a c^2 q + 1,\quad A_2 = -(2acq + ac + p + 1),\quad A_3 = a + aq + p,$$
 
-with discriminant $\Delta = A_2^2 - 4A_1A_3$ and quadratic-formula values $x_1 = (-A_2 - \sqrt{\Delta})/(2A_1)$ and $x_2 = (-A_2 + \sqrt{\Delta})/(2A_1)$, where $\sqrt{\Delta}$ is read as $0$ for $\Delta < 0$ and a quotient by $0$ as $0$. Linear types (stable node, unstable node, saddle, degenerate) are read from the trace and determinant of the Jacobian $J$ of the field.
+with discriminant $\Delta = A_2^2 - 4A_1A_3$ and quadratic-formula values $x_1 = (-A_2 - \sqrt{\Delta})/(2A_1)$ and $x_2 = (-A_2 + \sqrt{\Delta})/(2A_1)$, where $\sqrt{\Delta}$ is read as $0$ for $\Delta < 0$ and a quotient by $0$ as $0$. [Linear types](../../../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/linear-type-2.md) (stable node, unstable node, saddle, degenerate) are read from the trace and determinant of the [Jacobian](../../jacobian.md) $J$ of the field.
 
 **Theorem.**
 
