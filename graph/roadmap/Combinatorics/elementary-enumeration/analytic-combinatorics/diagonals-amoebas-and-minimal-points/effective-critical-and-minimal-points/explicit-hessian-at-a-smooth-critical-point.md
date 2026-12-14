@@ -18,12 +18,11 @@ $$\partial_i\partial_j\phi(0)=B_{ij}-v_j B_{ik}-v_i B_{jk}+v_iv_j B_{kk}+v_iv_j+
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md)
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
+- [Second derivatives of an implicit function](../../../../../Analysis/real-functions/multivariable-calculus/second-derivatives-of-an-implicit-function.md)
 
-## Expansion
+## Proof outline
 
-This page becomes ready once:
-
-- the second partial derivatives at $w'$ of the local implicit function $g$, with $z_k=g(z')$ on the hypersurface near $w$, are expressed through the derivatives of $q$ at $w$ by differentiating $q(z',g(z'))=0$ twice, on a page resting on a settled source (proof prerequisite; not yet stated). The source's proof of the Hessian formula is Exercise 8.4, "Use the chain rule to prove Lemma 8.22."
+By the chain rule, as Exercise 8.4 (printed p. 256) asks: "Use the chain rule to prove Lemma 8.22."
 
 ## Sources
 
