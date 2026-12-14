@@ -13,7 +13,9 @@ For a STRIPS task in positive normal form with atom set $F$ and operator set $O$
 
 ## Depends on
 
+- [Positive normal form of a STRIPS task](positive-normal-form-of-a-strips-task.md)
 - [Delete relaxation](delete-relaxation-of-strips-tasks.md)
+- [Relaxed reachable set](relaxed-reachable-set.md)
 
 ## Sources
 
