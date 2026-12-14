@@ -7,5 +7,4 @@ $s(x)$.
 
 ## Sources
 
-- D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
-  652–686, §2 (item weights and node sizes).
+- D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985) 652–686, §2 (item weights and node sizes).

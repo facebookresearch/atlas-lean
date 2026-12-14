@@ -18,5 +18,4 @@ A zig step counts one rotation and a zig-zig or zig-zag step counts two.
 
 ## Sources
 
-- D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985)
-  652–686, §2 (zig, zig-zig and zig-zag steps).
+- D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees*, J. ACM 32(3) (1985) 652–686, §2 (zig, zig-zig and zig-zag steps).

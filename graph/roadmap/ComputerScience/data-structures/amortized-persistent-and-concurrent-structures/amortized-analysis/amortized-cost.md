@@ -12,5 +12,4 @@ unit-cost steps); nothing here fixes a machine model.
 
 ## Sources
 
-- R. E. Tarjan, *Amortized computational complexity*, SIAM J. Algebraic Discrete Methods 6(2)
-  (1985) 306–318, §2 (the physicist's view, credited there to D. Sleator).
+- R. E. Tarjan, *Amortized computational complexity*, SIAM J. Algebraic Discrete Methods 6(2) (1985) 306–318, §2 (the physicist's view, credited there to D. Sleator).

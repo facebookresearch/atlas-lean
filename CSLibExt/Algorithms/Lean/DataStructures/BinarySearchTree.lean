@@ -50,8 +50,9 @@ Nothing is a member of the empty binary tree. -/
     x ∈ (BinaryTree.nil : BinaryTree α) ↔ False :=
   Iff.rfl
 
-/-- A member of a node is a member of its left subtree, its key, or a member of its right
-subtree. -/
+/-- **Mem node.**
+For a binary tree node with key $k$ and subtrees $L$ and $R$, an element $x$ is a member of the node
+if and only if $x \in L$, $x = k$ or $x \in R$. No ordering hypothesis is needed. -/
 @[simp] theorem mem_node {α : Type u} {x key : α}
     {left right : BinaryTree α} :
     x ∈ BinaryTree.node key left right ↔ x ∈ left ∨ x = key ∨ x ∈ right :=
