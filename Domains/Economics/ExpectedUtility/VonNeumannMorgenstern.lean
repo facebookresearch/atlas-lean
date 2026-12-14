@@ -407,7 +407,7 @@ private theorem best_worst_bounds {X : Type*} [Finite X]
 
 private theorem seg_gt_W {X : Type*} [Finite X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
-    (_hR : IsPreferenceRelation R) (hI : SatisfiesIndependence R)
+    (hI : SatisfiesIndependence R)
     (B W : StdSimplex ℝ X)
     (hbounds : ∀ p, R B p ∧ R p W)
     (hstrict : R B W ∧ ¬ R W B) :
@@ -427,7 +427,7 @@ private theorem seg_gt_W {X : Type*} [Finite X]
 
 private theorem seg_lt_B {X : Type*} [Finite X]
     (R : StdSimplex ℝ X → StdSimplex ℝ X → Prop)
-    (_hR : IsPreferenceRelation R) (hI : SatisfiesIndependence R)
+    (hI : SatisfiesIndependence R)
     (B W : StdSimplex ℝ X)
     (hbounds : ∀ p, R B p ∧ R p W)
     (hstrict : R B W ∧ ¬ R W B) :
@@ -464,7 +464,7 @@ private theorem seg_strict_mono {X : Type*} [Finite X]
   have hμ1 : (b - a) / (1 - a) ≤ 1 := by
     rw [div_le_one h1a]
     linarith
-  have hBmid := seg_lt_B R hR hI B W hbounds hstrict a ha0 ha1 ha1'
+  have hBmid := seg_lt_B R hI B W hbounds hstrict a ha0 ha1 ha1'
   have hkey := mix_mono_key a b ha0 ha1 hb0 hb1 hab B W
   constructor
   · have h := (hI B (mix a ha0 ha1 B W) (mix a ha0 ha1 B W)
@@ -514,7 +514,7 @@ private theorem seg_upper_cont {X : Type*} [Finite X]
       exact hpW ⟨(hbounds p).2, hc⟩
     have ha2 : (0 : ℝ) < a / 2 := by linarith
     have ha2le : a / 2 ≤ 1 := by linarith
-    have hseg := seg_gt_W R hR hI B W hbounds hstrict (a / 2) ha2.le ha2le ha2
+    have hseg := seg_gt_W R hI B W hbounds hstrict (a / 2) ha2.le ha2le ha2
     refine ⟨a / 2, ha2.le, ha2le, by linarith, ?_⟩
     constructor
     · exact hR.2 _ _ _ hseg.1 hWp
@@ -557,7 +557,7 @@ private theorem seg_lower_cont {X : Type*} [Finite X]
       exact hBp ⟨(hbounds p).1, hc⟩
     have ha2 : (a + 1) / 2 < 1 := by linarith
     have ha2ge : (0 : ℝ) ≤ (a + 1) / 2 := by linarith
-    have hseg := seg_lt_B R hR hI B W hbounds hstrict ((a + 1) / 2) ha2ge ha2.le ha2
+    have hseg := seg_lt_B R hI B W hbounds hstrict ((a + 1) / 2) ha2ge ha2.le ha2
     refine ⟨(a + 1) / 2, ha2ge, ha2.le, by linarith, ?_⟩
     constructor
     · exact hR.2 _ _ _ hpB hseg.1
