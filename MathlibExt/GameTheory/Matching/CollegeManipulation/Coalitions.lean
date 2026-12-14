@@ -93,7 +93,7 @@ markets* (Section I.B, Definition 1)][kojima2009incentives]; [F. Kojima and P. A
 *Online appendix to "Incentives and stability in large two-sided matching markets"* (Section A.7;
 Appendix B.5, Lemma 11)][kojima2009incentivesappendix]. -/
 def coalition (M : ResponsiveMarket S C)
-    (φ : (q : C → ℕ) → MPrefsSingle S C → WPrefsSingle S C → Assignment S C q) (K : Finset C) :
+    (φ : Mechanism S C) (K : Finset C) :
     CoalitionNotions S C where
   IsJointReport _ q' := ∀ c ∈ K, 1 ≤ q' c ∧ q' c ≤ M.quota c
   Manipulates := ∃ (P' : C → StrictTotalOrder (Option S)) (q' : C → ℕ),
