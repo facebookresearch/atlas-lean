@@ -16,10 +16,12 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # A streaming membership test for full-length Reed–Solomon codes
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112, streaming version of Proposition
-2.3.5.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112, asks for a streaming detector for
+full-length Reed–Solomon codes, in contrast to the parity-check operation bound of §2.3,
+Proposition 2.3.5, p. 38. The geometric checksum and its one-sided error guarantee are derived
+here; the exercise’s bit-space and per-symbol time bounds are not asserted here.
 -/
 
 set_option linter.style.whitespace true
@@ -128,9 +130,11 @@ j<m}(ab)^j$ for each pair $(a,y)\in F^2$ in stream order, with both entries embe
 One running field element suffices in addition to the seed. If $ab=1$, the geometric sum is
 $m$ in $K$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112 (streaming error detection). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112, asks for a streaming error
+detector. The update adding $y\sum_{j<m}(ab)^j$ to one accumulator over an extension field is
+defined here, not prescribed by the exercise. -/
 def fingerprint (m : ℕ) (b : K) (stream : List (F × F)) : K :=
   stream.foldl (fun acc ay ↦ acc + algebraMap F K ay.2 * fastGeom (algebraMap F K ay.1 * b) m) 0
 
@@ -169,10 +173,13 @@ the streaming checksum $\sum_i y_i\sum_{0\le j<n-k}(a_i b)^j$ vanishes. If some 
 degree below $k$ has values $y_i$ at all $a_i$, every seed accepts; otherwise at least two
 thirds of the seeds reject.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112 (randomized membership test);
-Definition 2.3.2 (the code is the kernel of its parity-check matrix). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.24(2), p. 112, asks for streaming detection of a
+full-length $[q,k]_q$ code with success at least $2/3$. Definition 2.3.2 (§2.3, p. 37)
+identifies a code with its parity-check kernel. Perfect acceptance and at least $2/3$ rejection
+for this checksum with a uniform seed in an extension of size at least $3q$ are proved here,
+not a bit-complexity bound. -/
 theorem fingerprint_test [Fintype K] (a : Fin n ≃ F) (hk : k ≤ n)
     (hK : 3 * n ≤ Fintype.card K) (y : Fin n → F) :
     let run := fun b : K ↦ fingerprint (n - k) b (List.ofFn fun i ↦ (a i, y i))

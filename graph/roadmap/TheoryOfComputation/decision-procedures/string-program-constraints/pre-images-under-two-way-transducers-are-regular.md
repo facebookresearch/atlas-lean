@@ -16,7 +16,7 @@ the set of inputs on which some accepting run of $T$ has an output accepted by $
 
 ## Proof depends on
 
-- [Two-way automata with end-markers convert to one-way automata](../../regular-languages/automata-and-expressions/two-way-finite-automata/two-way-automata-with-end-markers-to-one-way-automata.md)
+- [Two-way automata with end-markers convert to one-way automata](../../automata-and-formal-languages/regular-languages-and-finite-automata/two-way-finite-automata/two-way-automata-with-end-markers-to-one-way-automata.md)
 
 ## Remarks
 
