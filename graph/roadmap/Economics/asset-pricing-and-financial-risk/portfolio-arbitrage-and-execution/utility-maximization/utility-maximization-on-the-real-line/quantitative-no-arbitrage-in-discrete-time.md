@@ -9,16 +9,22 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 ## Depends on
 
 - [Discrete-time utility maximization with utility on the whole real line](discrete-time-utility-maximization-problem.md)
+- [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md)
 
 ## Proof depends on
 
 - [Discrete-time utility maximization with utility on the whole real line](discrete-time-utility-maximization-problem.md)
 - [Convergent random subsequences](../one-step-and-dynamic-programming-lemmas/convergent-random-subsequences.md)
+- [Fatou's lemma](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/fatou-s-lemma/fatou-lemma.md)
 - [Measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md)
+- [Conditional-support affine hulls are vector subspaces under no-arbitrage](conditional-support-affine-hulls-are-vector-subspaces-under-no-arbitrage.md)
 
 ## Expansion
 
-A proof must establish: the essential infimum of $P(\langle p, \Delta S_{t+1} \rangle < -\delta_n \mid \mathcal F_t)$ over $\tilde\Xi_t$ is attained, by a convergent random subsequence (Lemma A.2, a variant of Kabanov and Stricker 2001, Lemma 2) and Fatou's lemma; the sets where it vanishes decrease to a null set by (NA); and $D_{t+1}$ is a measurable random subspace (Proposition A.1), which under (NA) is a vector subspace (Jacod and Shiryaev 1998, Theorem 3, used as Proposition 3.2), the latter on its own page linked here. Until it is in place, this page is not ready. The conclusion is equivalent to (NA).
+Establish the conclusion on $\{D_{t+1} \ne \{0\}\}$ also when $\{D_{t+1} = \{0\}\}$ has positive probability; the proof of Proposition 3.3 supposes $D_{t+1} \ne \{0\}$ almost surely.
+
+For the threshold $\beta_t$ constructed in the proof of Proposition 3.3, prove that $P(\langle p, \Delta S_{t+1} \rangle < -\beta_t \mid \mathcal F_t) > 0$ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$; the proof asserts this as easy to see. Construct a single positive $\mathcal F_t$-measurable $\kappa_t$ giving the displayed lower bound for every $p \in \tilde\Xi_t$ (Proposition 3.3, equation (6)); the final display of that proof states strict positivity for each direction without constructing a common bound. Prove the converse implication to (NA) asserted after that proof.
 
 ## Sources
 
