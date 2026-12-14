@@ -2,13 +2,17 @@
 
 For a two-party randomized protocol with private coins, the probability of each transcript is a product of a function of Alice's input and a function of Bob's input.
 
-Alice holds $x \in \mathcal X$ and Bob holds $y \in \mathcal Y$, for finite sets $\mathcal X$ and $\mathcal Y$. A two-party randomized protocol $\Pi$ lets them exchange messages, written on a shared blackboard, that depend on their inputs, their own private coin tosses and the messages so far; $\Pi(x, y)$ is the random transcript. The protocol is defined on all of $\mathcal X \times \mathcal Y$, and all its transcripts have the same length.
+Protocols and transcripts are as on the page on [private-coin randomized protocols](private-coin-randomized-protocols.md).
 
-**Theorem (Bar-Yossef, Jayram, Kumar and Sivakumar).** Let $\Pi$ be a two-party randomized protocol with input set $L \subseteq \mathcal X \times \mathcal Y$ and let $\mathcal T$ be the set of its possible transcripts. There are maps $q_1 : \mathcal T \times \mathcal X \to \mathbb R$ and $q_2 : \mathcal T \times \mathcal Y \to \mathbb R$ such that for every $x \in \mathcal X$, $y \in \mathcal Y$ and $t \in \mathcal T$,
+**Theorem (Bar-Yossef, Jayram, Kumar and Sivakumar).** Let $\Pi$ be a two-party randomized protocol and let $\mathcal T$ be the set of its possible transcripts. There are maps $q_1 : \mathcal T \times \mathcal X \to \mathbb R$ and $q_2 : \mathcal T \times \mathcal Y \to \mathbb R$ such that for every $x \in \mathcal X$, $y \in \mathcal Y$ and $t \in \mathcal T$,
 
 $$
 \Pr[\Pi(x, y) = t] = q_1(t, x)\, q_2(t, y) .
 $$
+
+## Depends on
+
+- [Private-coin randomized protocols and their communication complexity](private-coin-randomized-protocols.md)
 
 ## Sources
 

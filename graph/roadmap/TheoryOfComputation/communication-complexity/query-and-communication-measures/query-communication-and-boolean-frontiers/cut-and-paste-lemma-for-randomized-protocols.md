@@ -2,7 +2,7 @@
 
 The Hellinger distance between the transcript distributions on $(x, y)$ and $(x', y')$ equals that on $(x, y')$ and $(x', y)$.
 
-Notation is as on the page on the [Hellinger distance](hellinger-distance.md): $\Pi_{xy}$ is the distribution of the transcript $\Pi(x, y)$ of a two-party randomized protocol with private coins.
+Protocols and the transcript distributions $\Pi_{xy}$ are as on the page on [private-coin randomized protocols](private-coin-randomized-protocols.md), and for probability distributions $P$ and $Q$ on a finite set $\Omega$, $h(P, Q)$ is their [Hellinger distance](../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md), which there satisfies $h^2(P, Q) = 1 - \sum_{\omega \in \Omega} \sqrt{P(\omega) Q(\omega)}$ ([computed with densities against counting measure](../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist-with-density.md)).
 
 **Theorem (Bar-Yossef, Jayram, Kumar and Sivakumar).** For every two-party randomized protocol $\Pi$ and all $x, x' \in \mathcal X$ and $y, y' \in \mathcal Y$,
 
@@ -12,7 +12,9 @@ $$
 
 ## Depends on
 
-- [Hellinger distance](hellinger-distance.md)
+- [Private-coin randomized protocols and their communication complexity](private-coin-randomized-protocols.md)
+- [Hellinger distance](../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist.md)
+- [Hellinger distance through densities against any dominating measure](../../../../Probability/convergence-of-measures/hellinger-distance/hellinger-dist-with-density.md)
 
 ## Proof depends on
 

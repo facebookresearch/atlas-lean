@@ -12,7 +12,11 @@ $$
 
 ## Depends on
 
-- [Information cost and conditional information complexity](information-cost-and-conditional-information-complexity.md)
+- [Conditional information cost and conditional information complexity](information-cost-and-conditional-information-complexity.md)
+
+## Proof depends on
+
+- [Chain rule for mutual information](../../../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information-chain-rule.md)
 
 ## Sources
 
