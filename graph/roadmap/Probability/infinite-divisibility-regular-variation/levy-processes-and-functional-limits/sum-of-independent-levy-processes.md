@@ -15,7 +15,7 @@ By induction the same holds for a finite family of mutually independent Lévy pr
 
 ## Proof depends on
 
-- [Independence of σ-fields](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md), for the factorization of $\mathbb E[e^{i\langle\xi,X_t-X_s\rangle}\mathbf 1_F]$ over $F=F_1\cap F_2$ with $F_k$ in the natural filtration of $X^k$, which gives the increments of the sum their independence and their law.
+- The factorization of $\mathbb E[e^{i\langle\xi,X_t-X_s\rangle}\mathbf 1_F]$ over $F=F_1\cap F_2$ with $F_k$ in the natural filtration of $X^k$, which gives the increments of the sum their independence and their law; the independence it uses is the one listed under `## Depends on`.
 
 ## Sources
 

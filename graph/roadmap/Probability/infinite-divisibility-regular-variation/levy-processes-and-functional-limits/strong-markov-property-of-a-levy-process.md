@@ -27,7 +27,7 @@ in place of $\mathcal F_\tau$.
 
 ## Informally uses
 
-- The dyadic stopping times $\tau_n=(\lfloor2^n\tau\rfloor+1)2^{-n}$, which decrease to $\tau$ and take countably many values, so that the independence can be read off at each $\tau_n$ and carried to $\tau$ by the right-continuity of the paths.
+- [Filtrations and stopping times](../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md): the dyadic times $\tau_n=(\lfloor2^n\tau\rfloor+1)2^{-n}$ decrease to $\tau$ and take countably many values, so that the independence can be read off at each $\tau_n$ and carried to $\tau$ by the right-continuity of the paths.
 
 ## Sources
 
