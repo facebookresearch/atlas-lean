@@ -13,6 +13,9 @@ Uniform super McDuffness is the property of Definition 3.3 in the cited author m
 ## Depends on
 
 - [Tracial-ultraproduct conventions](tracial-ultraproduct-conventions.md)
+- [Finite-set property Gamma](property-gamma.md)
+- [Finite-set McDuffness](finite-set-mcduffness.md)
+- [Central-sequence algebra](central-sequence-algebra.md)
 
 ## Proof depends on
 
@@ -21,6 +24,12 @@ No solution to a question is assumed by these definitions.
 ## Expansion
 
 Separate the finite-set Gamma and McDuff conditions, the central-sequence algebra and the uniform super McDuff definition. State each equivalence with its exact separability and ultrafilter hypotheses; retain the finite-set McDuff condition when separability is unstated.
+- Obtain settled sources for the survey's super McDuff and pseudocompact conventions before promoting them to ready definition pages.
+- State the finitary factoriality criterion of Goldbring–Jekel–Kunnawalkam Elayavalli–Pi, Proposition 3.1, the arbitrary-factor finitary super McDuff definition indicated by their Remark 3.2, and their uniform super McDuff definition, Definition 3.3, each on its own page. Source the meaning of $\mathcal P_2(M)$ in Goldbring–Jekel–Kunnawalkam Elayavalli–Pi, Proposition 3.1 and Definition 3.3, where $M$ denotes their II$_1$ factor, and resolve the empty-set maxima in Definition 3.3.
+- Represent the unstated proof steps used in Proposition 3.1: saturation, projection-pair and unitary representatives in the ultrapower, unitary conjugacy in a factorial relative commutant, and the strong-operator-topology dense sets used in its proof.
+- Complete the proof dependencies of the two McDuff equivalence pages: [Sdiv, Remark 2.12], the arguments analogous to Farah–Hart–Sherman, Propositions 3.6 and 3.7(3), used in the proof of their Proposition 3.9, and McDuff's work cited as [M].
+- If a Gamma axiomatizability result is added, represent the trace-zero-unitary perturbation cited in Farah–Hart–Sherman, Section 3.2.2, as [SS, Corollary 13.4.3]. No such result is asserted by the Gamma definition page.
+- Keep finite-set McDuffness when separability is unstated. Do not identify the arbitrary-factor finitary super McDuff extension with the survey's ultrapower formulation without a theorem applying in that setting.
 
 ## Sources
 
