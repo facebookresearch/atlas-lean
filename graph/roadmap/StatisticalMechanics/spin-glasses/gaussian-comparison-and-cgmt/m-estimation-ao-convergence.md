@@ -1,6 +1,6 @@
 # Convergence properties of the M-estimation auxiliary optimization
 
-Assume [Assumption 1(a) and Assumption 2](m-estimation-moreau-summary-assumptions.md). Let $\mathcal R_n(\alpha,\tau_g,\beta,\tau_h;g,h,z,x_0)$ and $\phi(g,h,z,x_0)$ be the [centered random objective and random scalar optimal cost](m-estimation-scalar-comparison-programs.md). For $\mathcal A\subseteq[0,\infty)$, define
+Assume the [summary-functional convergence condition and the summary-functional regularity conditions](m-estimation-moreau-summary-assumptions.md). Let $\mathcal R_n(\alpha,\tau_g,\beta,\tau_h;g,h,z,x_0)$ and $\phi(g,h,z,x_0)$ be the [centered random objective and random scalar optimal cost](m-estimation-scalar-comparison-programs.md). For $\mathcal A\subseteq[0,\infty)$, define
 
 $$
 \phi_{\mathcal A}:=\inf_{\substack{\alpha\in\mathcal A\\\tau_g>0}}
@@ -38,7 +38,7 @@ $$
 
 ## Depends on
 
-- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): Assumptions 1(a) and 2.
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): summary-functional convergence and regularity conditions.
 - [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): $g,h,z,x_0$ and auxiliary setting.
 - [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): $\mathcal R_n$, $\phi$, $\mathcal D$, deterministic costs, and minimizing radius.
 

@@ -1,8 +1,8 @@
 # Bounded dual reformulation for regularized M-estimation
 
-Use the [normalized comparison problems](m-estimation-normalized-comparison-problems.md) in the source's boundedness setting $K_\alpha=\alpha_*+\zeta$, where $\alpha_*\ge0$ is the finite radius of the [scalar comparison program](m-estimation-scalar-comparison-programs.md) and $\zeta>0$ is constant. Assume [Assumption 1(b)](m-estimation-moreau-summary-assumptions.md).
+Use the [normalized comparison problems](m-estimation-normalized-comparison-problems.md) with $K_\alpha=\alpha_*+\zeta$, where $\alpha_*\ge0$ is the finite radius of the [scalar comparison program](m-estimation-scalar-comparison-programs.md) and $\zeta>0$ is constant. Assume the [bounded-noise-or-bounded-subgradient condition](m-estimation-moreau-summary-assumptions.md).
 
-Lemma A.2 states that there exists a sufficiently large constant $K_\beta>0$ such that the bounded dual optimization
+Then there exists a sufficiently large constant $K_\beta>0$ such that the bounded dual optimization
 
 $$
 \min_{\substack{w\in\mathcal S_w\\v\in\mathbb R^m}}\max_{u\in\mathcal S_u}
@@ -10,11 +10,11 @@ $$
 +\frac{\mathcal L(v)+\lambda f(x_0+\sqrt nw)}{n}\right\}
 $$
 
-is equivalent to $\min_{w\in\mathcal S_w}J_n(w)$ with probability approaching one as $n\to\infty$. Here $\mathcal S_w=\{w:\|w\|_2\le K_\alpha\}$ and $\mathcal S_u=\{u:\|u\|_2\le K_\beta\}$. The existence assertion concerns $K_\beta$, rather than every positive dual bound.
+is equivalent to $\min_{w\in\mathcal S_w}J_n(w)$ with probability approaching one as $n\to\infty$. Here $\mathcal S_w=\{w:\|w\|_2\le K_\alpha\}$ and $\mathcal S_u=\{u:\|u\|_2\le K_\beta\}$.
 
 ## Depends on
 
-- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): Assumption 1(b).
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): bounded-noise-or-bounded-subgradient condition.
 - [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): bounded primary and bounded dual problems.
 - [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): $\alpha_*$.
 
@@ -24,7 +24,7 @@ is equivalent to $\min_{w\in\mathcal S_w}J_n(w)$ with probability approaching on
 
 ## Expansion
 
-Retain the proof of Lemma A.2, including the dual-variable bound under Assumption 1(b), and the source's meaning of equivalence. Resolve the residual scaling in the preceding equality-constrained formulation as identified on the normalized comparison-problems page. No separate Fenchel-dual theorem is asserted here.
+Supply the proof of Lemma A.2, including the dual-variable bound under Assumption 1(b), and the meaning of the equivalence of the two optimizations. Resolve the residual scaling in the preceding equality-constrained formulation as identified on the normalized comparison-problems page.
 
 ## Sources
 

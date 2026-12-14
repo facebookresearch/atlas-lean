@@ -8,7 +8,7 @@ $$
 e_\omega(v;\tau):=\min_{b\in\mathbb R^d}\left\{\frac{\|v-b\|_2^2}{2\tau}+\omega(b)\right\}.
 $$
 
-Here $d$ is the dimension of $v$. Assumption 1(a) requires continuous summary functionals $L,F:\mathbb R\times\mathbb R_{>0}\to\mathbb R$ satisfying, for every $c\in\mathbb R$ and $\tau>0$,
+Here $d$ is the dimension of $v$. The summary-functional convergence condition requires continuous summary functionals $L,F:\mathbb R\times\mathbb R_{>0}\to\mathbb R$ satisfying, for every $c\in\mathbb R$ and $\tau>0$,
 
 $$
 \frac{e_{\mathcal L}(cg+z;\tau)-\mathcal L(z)}{m}\xrightarrow{\mathbb P}L(c,\tau),\qquad
@@ -26,13 +26,13 @@ $$
 \text{ for every }a\in\mathbb R^m\}.
 $$
 
-Assumption 1(b) requires at least one of the following: there is a constant $C>0$ for which $\|z\|_2/\sqrt m\le C$ with probability approaching one, or
+The bounded-noise-or-bounded-subgradient condition requires at least one of the following: there is a constant $C>0$ for which $\|z\|_2/\sqrt m\le C$ with probability approaching one, or
 
 $$
 \sup_{b\in\mathbb R^m}\sup_{s\in\partial\mathcal L(b)}\|s\|_2<\infty\qquad\text{for every }m\in\mathbb N.
 $$
 
-Assumption 2 consists of the following conditions on the summary functionals:
+The summary-functional regularity conditions are the following conditions on the summary functionals:
 
 (a) $\lim_{\tau\to0^+}F(\tau,\tau)=0$, and for every $\tau>0$,
 

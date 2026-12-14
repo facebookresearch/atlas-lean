@@ -13,13 +13,11 @@ $$
 \phi_{\mathcal S^c}(g,h)>\bar\phi_{\mathcal S^c}-\eta
 $$
 
-hold with probability approaching one as $n\to\infty$. Lemma A.3 concludes
+hold with probability approaching one as $n\to\infty$. Then
 
 $$
 \lim_{n\to\infty}\mathbb P\bigl(|\|\hat w(A)\|_2-\alpha_*|<\varepsilon\bigr)=1.
 $$
-
-The neighborhood inequality is strict; its complement contains the boundary $|\|w\|_2-\alpha_*|=\varepsilon$. The statement includes $\alpha_*=0$.
 
 ## Depends on
 
@@ -31,12 +29,12 @@ The neighborhood inequality is strict; its complement contains the boundary $|\|
 
 - [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md): bounded-to-unbounded reduction.
 - [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md): admissible dual bound.
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): the source's Theorem 7.1 and Corollary 7.1.
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): the CGMT and its asymptotic form (Theorem 7.1 and Corollary 7.1).
 - Appendix A, The CGMT for M-estimators, proof of Lemma A.3.
 
 ## Expansion
 
-Retain the proof of Lemma A.3 and its application of Theorem 7.1 and Corollary 7.1. Retain the source's restricted-cost convention if $\mathcal S_w\setminus\mathcal S$ is empty. Establish the two cost bounds and their strict deterministic separation using scalarization and convergence results; neither bound is a two-sided convergence assertion.
+Supply the proof of Lemma A.3 and its application of Theorem 7.1 and Corollary 7.1. Supply the restricted-cost convention when $\mathcal S_w\setminus\mathcal S$ is empty. Establish the two cost bounds and their strict deterministic separation using scalarization and convergence results.
 
 ## Sources
 

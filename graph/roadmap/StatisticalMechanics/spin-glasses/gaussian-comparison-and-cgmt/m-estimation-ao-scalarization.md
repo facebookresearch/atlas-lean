@@ -2,7 +2,7 @@
 
 Consider the vector auxiliary optimization of the [normalized comparison problems](m-estimation-normalized-comparison-problems.md) and the four-variable scalar auxiliary optimization of the [scalar comparison programs](m-estimation-scalar-comparison-programs.md), with the same $K_\alpha,K_\beta>0$ and the same $g,h,z,x_0,\mathcal L,f,\lambda$.
 
-Lemma A.4 states:
+Then:
 
 (i) The two optimizations have the same optimal cost.
 
@@ -10,7 +10,7 @@ Lemma A.4 states:
 
 (iii) Interchanging the order of infimum and supremum in the scalar auxiliary optimization does not change its optimal cost.
 
-The stated scalar domain is $0\le\alpha\le K_\alpha$, $0\le\beta\le K_\beta$, $\tau_g>0$, and $\tau_h>0$, including $\alpha=0$ and $\beta=0$.
+The scalar domain is $0\le\alpha\le K_\alpha$, $0\le\beta\le K_\beta$, $\tau_g>0$, and $\tau_h>0$.
 
 ## Depends on
 
@@ -24,7 +24,7 @@ The stated scalar domain is $0\le\alpha\le K_\alpha$, $0\le\beta\le K_\beta$, $\
 
 ## Expansion
 
-Retain the proof of Lemma A.4, including all steps in optimizing vector directions, the regularizer's conjugate representation, and interchange of infimum and supremum. Resolve the scalar objective's $\alpha=0$ sign and its $\beta=0$ envelope convention before the equality, continuity, and convexity–concavity claims have fully defined endpoint statements.
+Supply the proof of Lemma A.4, including all steps in optimizing vector directions, the regularizer's conjugate representation, and interchange of infimum and supremum. Resolve the scalar objective's $\alpha=0$ sign and its $\beta=0$ envelope convention before the equality, continuity, and convexity–concavity claims have fully defined endpoint statements.
 
 ## Sources
 

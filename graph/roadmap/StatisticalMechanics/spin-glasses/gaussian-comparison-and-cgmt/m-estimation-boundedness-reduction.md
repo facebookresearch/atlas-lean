@@ -2,15 +2,13 @@
 
 Use $J_n$ from the [normalized comparison problems](m-estimation-normalized-comparison-problems.md). Fix the finite minimizing radius $\alpha_*\ge0$ of the [deterministic scalar comparison program](m-estimation-scalar-comparison-programs.md), and a constant $\zeta>0$. Put $K_\alpha=\alpha_*+\zeta$.
 
-Let $\hat w$ be an optimal solution of $\min_{w\in\mathbb R^n}J_n(w)$ and $\hat w^B$ an optimal solution of $\min_{\|w\|_2\le K_\alpha}J_n(w)$. Lemma A.1 states the implication
+Let $\hat w$ be an optimal solution of $\min_{w\in\mathbb R^n}J_n(w)$ and $\hat w^B$ an optimal solution of $\min_{\|w\|_2\le K_\alpha}J_n(w)$. Then
 
 $$
 \|\hat w^B\|_2\xrightarrow{\mathbb P}\alpha_*
 \quad\Longrightarrow\quad
 \|\hat w\|_2\xrightarrow{\mathbb P}\alpha_*.
 $$
-
-Optimal solutions are assumed as in the source statement; this lemma does not assert their existence. The case $\alpha_*=0$ is included, with $K_\alpha=\zeta>0$.
 
 ## Depends on
 
@@ -23,7 +21,7 @@ Optimal solutions are assumed as in the source statement; this lemma does not as
 
 ## Expansion
 
-Retain the proof of Lemma A.1 from Appendix A. The implication is conditional on the bounded minimizer's norm convergence; it does not establish that convergence.
+Supply the proof of Lemma A.1.
 
 ## Sources
 
