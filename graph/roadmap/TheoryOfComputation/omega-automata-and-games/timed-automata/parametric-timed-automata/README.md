@@ -11,7 +11,7 @@ Timed automata with parameters in place of constants: emptiness and universality
 - [Language preservation for one-parameter timed automata is undecidable](language-preservation-for-one-parameter-timed.md)
 - [Parametric timed automata](parametric-timed-automata.md)
 - [Robust language preservation for parametric timed automata is undecidable](robust-language-preservation-for-parametric.md)
-- [Time-bounded EF-emptiness of parametric timed automata is undecidable](time-bounded-ef-emptiness-of-parametric-timed.md)
+- [Time-bounded EF-emptiness of parametric timed automata is undecidable](time-bounded-ef-emptiness-of-parametric-timed-automata-is-undecidable.md)
 - [Trace preservation for one-parameter timed automata is undecidable](trace-preservation-for-one-parameter-timed.md)
 - [Language emptiness of parametric timed automata with one integer parameter and three clocks is undecidable](language-emptiness-of-pta-with-one-integer.md)
 - [Language preservation for parametric event-recording automata is undecidable](language-preservation-for-parametric-event.md)

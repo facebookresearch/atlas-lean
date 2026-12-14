@@ -8,10 +8,14 @@ $\mathbb{Q}_{\ge 0}$ and dense time. *Time-bounded* EF-emptiness asks, given $\m
 $T \ge 0$, whether the set of parameter valuations $v$ such that $v(\mathcal{A})$ has a run reaching the target within total
 elapsed time at most $T$ is empty.
 
-**Theorem.** The EF-emptiness problem is undecidable over bounded time for PTAs with three clocks and two parameters (Theorem 3.12 of the source); undecidability holds already for the fixed bound $T = 1$, which the reduction uses.
+**Theorem.** The EF-emptiness problem is undecidable over bounded time for PTAs with three clocks and two parameters.
 
-The source attributes an earlier statement of the result to Jovanović and gives a different full proof; it
-uses the result to transfer the other undecidability results of the paper to the time-bounded setting.
+## Remarks
+
+The source's claims beyond the statement above.
+
+- Theorem 3.12, proof: “The system is studied over 1 time unit (i.e. T = 1)”.
+- Section 3.5: “This result was already mentioned in [Jov13]; however, we provide here a full (and different) proof. Most importantly, this result will then be used to prove the undecidability of the problems considered earlier in this section in the time-bounded setting too.”
 
 ## Depends on
 
@@ -22,15 +26,6 @@ uses the result to transfer the other undecidability results of the paper to the
 
 - [Two-counter machines are universal](../../../equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-
-## Expansion
-
-The reduction from halting of two-counter machines studies the system over one time unit ($T = 1$). It modifies the
-encoding of the robust preservation proof by replacing the constant $1$ by a new parameter $p_1$, so that $x_i = p_1 - p_2
-\cdot c_i$ whenever the tick clock is $0$, and counter values up to $p_1 / p_2$ can be represented. Every gadget (increment,
-decrement, zero-test) takes at least $p_1$ time units, so within one time unit at most about $1/p_1$ machine steps are
-simulated; a halting computation is simulated for a valuation with $p_1$ small enough for its length and $p_2$ small enough
-for its counter values.
 
 ## Sources
 
