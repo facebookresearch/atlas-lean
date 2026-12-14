@@ -23,18 +23,22 @@ set_option autoImplicit false
 
 namespace Cslib.HopcroftCostWanted
 
-/-- **Hopcroft's total-work bound.** With `n` states and alphabet `Σ`, the trace at fuel
-`|Σ| * (n + 1)` from the initial partition and waiting list has cost at most
-`C * |Σ| * (n + 1) * (Nat.log 2 (n + 1) + 1)` for an absolute constant `C`.
-Each pop of `(B, a)` charges `(preimage M B a).card + 1`, not `B.card + 1`:
-distinct states with the same `a`-successor all contribute. This is a bound on
-charged predecessor visits and pops, not on the runtime of the implementation.
+/-- **Hopcroft's total-work bound.**
+There is a natural number $C$ such that, for every deterministic finite automaton $M$ with a finite
+input alphabet $\Sigma$, listed in a fixed order, a finite state set $Q$ with decidable equality and
+$n = |Q|$, and a decidable accepting set, the predecessor cost of the splitter trace of Hopcroft's
+loop with fuel $|\Sigma|(n + 1)$ from the initial partition and the initial waiting list is at most
 
-The algorithm is from J. E. Hopcroft, *An n log n algorithm for minimizing states in a
-finite automaton*, in *Theory of Machines and Computations*, Academic Press, 1971,
-pp. 189–196. For the smaller-half counting argument see J. Berstel, L. Boasson,
-O. Carton and I. Fagnot, *Minimization of automata*, 2010, arXiv:1010.5318,
-Section 5.3, Proposition 5.3. -/
+$$C\,|\Sigma|\,(n + 1)\,(\lfloor \log_2 (n + 1) \rfloor + 1).$$
+
+The constant $C$ is absolute: it depends neither on $M$ nor on $\Sigma$. The predecessor-work bound
+for the complete Hopcroft run gives this statement with $C = 2$.
+
+Sources:
+- J. E. Hopcroft, "An $n \log n$ algorithm for minimizing states in a finite automaton", in *Theory
+  of Machines and Computations*, Academic Press, 1971, 189–196.
+- J. Berstel, L. Boasson, O. Carton and I. Fagnot, "Minimization of automata", 2010, arXiv:1010.5318
+  (the counting argument). -/
 public theorem hopcroft_total_work :
   ∃ C : ℕ, ∀ (α σ : Type) [Fintype α] [FinEnum α] [Fintype σ] [DecidableEq σ]
     (M : DFA α σ) [DecidablePred (· ∈ M.accept)],
