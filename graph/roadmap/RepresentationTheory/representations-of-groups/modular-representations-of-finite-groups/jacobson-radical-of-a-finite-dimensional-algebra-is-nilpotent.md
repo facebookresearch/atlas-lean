@@ -1,6 +1,6 @@
 # The Jacobson radical of a finite-dimensional algebra over a field is nilpotent
 
-Let $k$ be a field and $A$ a finite-dimensional unital associative $k$-algebra. Its Jacobson radical $J=J(A)$ satisfies $J^m=0$ for some positive integer $m$.
+Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md) and $A$ a finite-dimensional unital associative $k$-algebra. Its [Jacobson radical](jacobson-radical-as-intersection-of-maximal-left-ideals.md) $J=J(A)$ satisfies $J^m=0$ for some positive integer $m$.
 
 ## Depends on
 
