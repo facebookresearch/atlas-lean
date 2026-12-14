@@ -37,7 +37,7 @@ example : IsNetwork oneLink := by
 link, leaving the final good producer's output minus all labour. -/
 example (κ : Contracts 1) (α : Allocation 1) :
     ∑ i, grossProfit oneLink κ α i = α.y 0 - ∑ i, α.lab i := by
-  simp +decide [grossProfit, oneLink, Fin.sum_univ_succ, Finset.filter_singleton]
+  simp +decide [grossProfit, Fin.sum_univ_succ, Finset.filter_singleton]
   ring
 
 /-- If the contracted price makes the input from firm `1` unprofitable for firm `0` (`hF`), the
@@ -62,22 +62,22 @@ example {d : ℕ} (E : SupplyChainEconomy 1 d) (κ : Contracts 1) (hL : 0 ≤ E.
       · intro I' L' X' hI' hL' hX' _ hy
         have h := hF I' L' X' hI' hL' hX'
         change E.L ≤ _ at hy
-        simp +decide [oneLink, Finset.filter_singleton]
+        simp +decide [Finset.filter_singleton]
         linarith
     · refine ⟨∅, by simp, by simp, by simp, by simp, ?_, ?_⟩
       · show (0 : ℝ) ≤ E.F 1 ∅ (E.A 1 ∅) 0 (fun _ => 0)
         simp [E.laborEssential]
       · intro I' L' X' _ hL' _ _ _
-        simp +decide [oneLink, Finset.filter_singleton, hL']
+        simp +decide [Finset.filter_singleton, hL']
   · unfold HouseholdOptimal
-    simp +decide [netProfit, grossProfit, oneLink, Fin.sum_univ_succ, Finset.filter_singleton]
+    simp +decide [netProfit, grossProfit, Fin.sum_univ_succ, Finset.filter_singleton]
     ring
   · unfold MarketsClear
     refine ⟨fun j hj => ?_, ?_, ?_⟩
     · rcases two j with rfl | rfl
       · exact absurd rfl hj
-      · simp +decide [oneLink, Finset.filter_singleton]
+      · simp +decide [Finset.filter_singleton]
     · simp [oneLink]
-    · simp [Fin.sum_univ_succ]
+    · simp
 
 end DomainsTest.Economics.SupplyChainEconomy
