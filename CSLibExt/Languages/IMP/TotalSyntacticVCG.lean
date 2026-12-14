@@ -54,7 +54,7 @@ commands. A while loop $\mathtt{while}\ S\ \mathtt{do}\ \{R\}[E]\, C$ has a form
 guard, a formula $R$ as its invariant, a term $E$ as its variant and a body $C$. A sequence starts
 with a command and appends either an assignment $V := E$ without an assertion, or a command
 $\{R\}\, C$ other than an assignment, preceded by an assertion $R$. There is no empty sequence and
-no skip. The index is `true` exactly for a single assignment.
+no skip. A Boolean index records whether the command is a single assignment.
 
 Source: [M. Gordon, *Background reading on Hoare Logic* (§5.5)][gordon2016hoare]. -/
 inductive VariantCmd : Bool → Type where
