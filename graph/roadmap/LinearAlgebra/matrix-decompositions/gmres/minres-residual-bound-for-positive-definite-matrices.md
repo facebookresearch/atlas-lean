@@ -1,6 +1,6 @@
 # Convergence of MINRES for positive definite matrices
 
-Let $A$ be a real symmetric positive definite $n\times n$ matrix with $n\ge 1$, and let $0\ne b\in\mathbb R^n$. Starting from $x_0=0$, let $x_m$ be a MINRES iterate at step $m\ge 0$: it is a [residual-minimizing iterate](is-gmresiterate.md) for $Ax=b$ on the [Krylov subspace](../conjugate-gradient-method/krylov.md) spanned by $b,Ab,\ldots,A^{m-1}b$. At $m=0$ this subspace is $\{0\}$.
+Let $A$ be a real symmetric positive definite $n\times n$ matrix with $n\ge 1$, and let $0\ne b\in\mathbb R^n$. Starting from $x_0=0$, let $x_m$ be a MINRES iterate at step $m\ge 0$: it is a [residual-minimizing iterate](is-gmresiterate.md) for $Ax=b$, minimizing the Euclidean norm $\|b-Ax\|_2$ over the [Krylov subspace](../conjugate-gradient-method/krylov.md) spanned by $b,Ab,\ldots,A^{m-1}b$. At $m=0$ this subspace is $\{0\}$.
 
 Writing $\kappa=\lambda_{\max}(A)/\lambda_{\min}(A)$ for the [spectral condition number](../conjugate-gradient-method/cond-num.md), the relative Euclidean residual satisfies
 

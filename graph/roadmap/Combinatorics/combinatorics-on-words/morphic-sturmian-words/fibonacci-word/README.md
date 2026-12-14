@@ -16,6 +16,7 @@
 - [The finite Fibonacci word of index $n + 2$ has more than $n$ letters](fib-inf-bound.md)
 - [Finite Fibonacci words agree with the infinite Fibonacci word](fib-inf-agrees.md)
 - [Fourth finite Fibonacci word](fib-word-four.md)
+- [Reversed finite Fibonacci words occur two stages later](fib-word-reverse-is-infix-add-two.md)
 - [Recurrence for the finite Fibonacci words](fib-word-add-two.md)
 - [Concatenating the finite Fibonacci words](fib-word-factorization.md)
 - [Finite Fibonacci words are prefixes of the infinite Fibonacci word](fib-word-eq-of-fn-fib-inf.md)
