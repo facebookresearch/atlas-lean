@@ -36,8 +36,7 @@ private theorem geometric_sum_eq_poisson {w : ℂ} (hw : ‖w‖ < 1) :
 series over all integers with terms $r^{|n|}z^n$ sums unconditionally to the real number
 $(1-r^2)/|1-rz|^2$, considered as complex. The term of index zero is one, also at $r=0$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem hasSum_poissonKernel_circle {r : ℝ} (hr : 0 ≤ r) (hr' : r < 1) (z : Circle) :
     HasSum (fun n : ℤ ↦ (r : ℂ) ^ n.natAbs * (z : ℂ) ^ n)
       (poissonKernel 0 ((r : ℂ) * z) 1 : ℂ) := by
@@ -60,8 +59,7 @@ on a circle of period $T>0$. For $0\le r<1$, the normalized Haar Fourier coeffic
 integer $n$ of $x\mapsto (1-r^2)/|1-r e_1(x)|^2$ equals $r^{|n|}$. At $r=0$, the
 zeroth coefficient is one.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem fourierCoeff_poissonKernel_circle {T r : ℝ} [Fact (0 < T)] (hr : 0 ≤ r) (hr' : r < 1) :
     fourierCoeff (fun x : AddCircle T ↦ (poissonKernel 0 ((r : ℂ) * toCircle x) 1 : ℂ)) =
       fun n : ℤ ↦ (r : ℂ) ^ n.natAbs := by
@@ -76,8 +74,7 @@ $0\le r<1$. The terms $r^{|n|}\widehat f(n)e^{2\pi i nx/T}$ are absolutely summa
 every $x$, and their finite subsums converge uniformly on the circle to a continuous sum.
 Here the zeroth damping factor is one even if $r=0$.
 
-Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282,
-https://measure.axler.net/. -/
+Source: proved here. See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem uniformly_convergent_abel_fourier {T r : ℝ} [Fact (0 < T)] (hr : 0 ≤ r) (hr' : r < 1)
     (f : Lp ℂ 1 (haarAddCircle (T := T))) :
     let term := fun (n : ℤ) (x : AddCircle T) ↦
