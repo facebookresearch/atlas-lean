@@ -26,11 +26,13 @@ and makes the two traces agree.
 
 @[expose] public noncomputable section
 
-namespace WantedExt.Physics.PivotalAndSphericalFusionCategoriesWanted
+namespace WantedExt.Physics.PivotalFusionCategoriesWanted
 
 open CategoryTheory MonoidalCategory
 
 universe u v w
+
+section Rigid
 
 variable {C : Type u} [Category.{v} C] [MonoidalCategory C] [RigidCategory C]
 
@@ -47,7 +49,7 @@ private def doubleRightDualTensorIso (X Y : C) : (X ⊗ Y)ᘁᘁ ≅ Xᘁᘁ ⊗
     (rightDualTensorIso (Yᘁ) (Xᘁ))
 
 /-- A pivotal structure on a rigid monoidal category is a natural family of isomorphisms from
-objects to their double right duals, compatible with the tensor product and tensor unit.
+objects to their double right duals, compatible with the tensor product.
 
 Source: [P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik, *Tensor Categories*
 (Definition 4.7.7, p. 74)][etingof2015tensor]. -/
@@ -61,8 +63,6 @@ public structure PivotalStructure where
   tensor : ∀ X Y : C,
     (app (X ⊗ Y)).hom ≫ (doubleRightDualTensorIso X Y).hom =
       (app X).hom ⊗ₘ (app Y).hom
-  /-- Compatibility with the tensor unit. -/
-  unit : (app (𝟙_ C)).hom = 𝟙 (𝟙_ C)
 
 namespace PivotalStructure
 
@@ -101,13 +101,25 @@ Source: [P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik, *Tensor Categories*
 public def IsSpherical (j : PivotalStructure (C := C)) : Prop :=
   ∀ X : C, j.leftDimension X = j.leftDimension (Xᘁ)
 
-/-- For a fusion category, sphericality is equivalent to equality of the left and right traces
-on every endomorphism.
+end PivotalStructure
+
+end Rigid
+
+section Fusion
+
+variable {C : Type u} [Category.{v} C]
+
+namespace PivotalStructure
+
+/-- For a fusion category over an algebraically closed field, sphericality is equivalent to
+equality of the left and right traces on every endomorphism.
 
 Source: [P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik, *Tensor Categories*
-(Definition 4.7.14 and Theorem 4.7.15, p. 75)][etingof2015tensor]. -/
+(Definition 4.7.14 and Theorem 4.7.15, p. 75)][etingof2015tensor]. The book's standing
+convention (§1.1, p. 1) is that fields are algebraically closed; the proof of Theorem 4.7.15
+uses it through Schur's lemma. -/
 public theorem_wanted isSpherical_iff_trace_eq (k : Type w) [Field k]
-    [MetaMathlibExt.Fusion k C] (j : PivotalStructure (C := C)) :
+    [IsAlgClosed k] [MetaMathlibExt.Fusion k C] (j : PivotalStructure (C := C)) :
     j.IsSpherical ↔ ∀ (X : C) (f : X ⟶ X), j.leftTrace f = j.rightTrace f
 
 /-- In a fusion category over an algebraically closed field, sphericality can be checked by
@@ -130,13 +142,14 @@ public theorem_wanted isSpherical_iff_simple_dual_dimensions (k : Type w) [Field
     j.IsSpherical ↔
       ∀ X : C, CategoryTheory.Simple X → j.leftDimension X = j.leftDimension (Xᘁ)
 
-/-- The categorical trace in a spherical fusion category is cyclic.
+/-- The categorical trace in a spherical fusion category is cyclic on the endomorphisms of an
+object.
 
 Source: [P. Etingof, S. Gelaki, D. Nikshych, V. Ostrik, *Tensor Categories*
 (Proposition 4.7.3(4) and Theorem 4.7.15, pp. 74–75)][etingof2015tensor]. -/
 public theorem_wanted trace_cyclic (k : Type w) [Field k] [MetaMathlibExt.Fusion k C]
-    (j : PivotalStructure (C := C)) (hj : j.IsSpherical) {X Y : C}
-    (h : X ⟶ Y) (g : Y ⟶ X) :
+    (j : PivotalStructure (C := C)) (hj : j.IsSpherical) {X : C}
+    (h g : X ⟶ X) :
     j.leftTrace (h ≫ g) = j.leftTrace (g ≫ h)
 
 /-- The categorical trace in a spherical fusion category is multiplicative on tensor products.
@@ -150,4 +163,6 @@ public theorem_wanted trace_tensor (k : Type w) [Field k] [MetaMathlibExt.Fusion
 
 end PivotalStructure
 
-end WantedExt.Physics.PivotalAndSphericalFusionCategoriesWanted
+end Fusion
+
+end WantedExt.Physics.PivotalFusionCategoriesWanted
