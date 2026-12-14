@@ -6,9 +6,10 @@ polynomials over the indicated ring in each case.
 
 ## Depends on
 
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 - [Gaussian polynomials and Gaussian rings](gaussian.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Sources
 
