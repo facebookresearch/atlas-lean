@@ -50,4 +50,3 @@ Valence-constrained molecular graphs and molecular string encodings, including b
 - [Neighbor Allowed](neighbor-allowed.md)
 - [Label Allowed](label-allowed.md)
 - [Step](step.md)
-- [Valence masking in sequential graph generation](is-admissible-iff-all-reachable.md)
