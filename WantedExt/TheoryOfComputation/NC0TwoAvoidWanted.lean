@@ -39,7 +39,7 @@ open MetaMathlibExt.ComplexityTheory (IsPolyTime)
 /-- An output gate of an explicit `NC⁰₂` circuit: a pair `(i, j)` of input positions and a
 truth table `((t₀₀, t₀₁), (t₁₀, t₁₁))`, where `t_ab` is the gate's value when input `i` has value
 `a` and input `j` has value `b`, writing `0` for `false` and `1` for `true`. The two positions may
-coincide, so the gate depends on at most two inputs.
+coincide.
 
 Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
 Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, §1.1.2, p. 20:5
@@ -69,7 +69,8 @@ The list format is chosen here. -/
 abbrev NC0TwoCircuit := ℕ × List NC0TwoGate
 
 /-- A circuit is well formed when every gate reads two input positions below its number `n` of
-input bits.
+input bits. A circuit with at least one gate is therefore well formed only when `n ≥ 1`; the format
+cannot express a circuit with no inputs and some outputs.
 
 Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
 Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, §1.1.2, p. 20:5.
@@ -79,8 +80,7 @@ def NC0TwoCircuit.WellFormed (C : NC0TwoCircuit) : Prop :=
 
 /-- The output of a circuit on an input `x`, a list of input bits: the list of the values of its
 gates, in order, each read at the bits of `x` in its two input positions. A position beyond the
-end of `x` reads `false`; on a well-formed circuit and an input of length `n` this does not
-occur.
+end of `x` reads `false`.
 
 Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
 Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, §1.1.2, p. 20:5.
@@ -93,7 +93,8 @@ polynomial-time algorithm `A` that, given a well-formed explicit `NC⁰₂` circ
 `C : {0,1}ⁿ → {0,1}ᵐ` with `m > n`, outputs a string `A C` of `m` bits that is not in the range
 of `C`: no input of `n` bits is mapped to it. Polynomial time is `IsPolyTime` for the canonical
 bitstring encodings of circuits and of lists of bits. Nothing is required of the output on other
-inputs.
+inputs. A well-formed circuit with `m > n` has a gate, so `n ≥ 1`: the statement covers circuits
+with at least one input.
 
 Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
 Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, Theorem 3, p. 20:5;
