@@ -1,4 +1,4 @@
-# Parameter expansions for differential equations
+# Regular perturbation theory
 
 This folder covers smooth dependence on external parameters, the differential equations for parameter Taylor coefficients, the local remainder estimate and the example of linear drag.
 
