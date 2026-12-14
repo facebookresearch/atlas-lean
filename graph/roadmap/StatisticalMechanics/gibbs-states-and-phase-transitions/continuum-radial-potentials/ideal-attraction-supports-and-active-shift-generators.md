@@ -22,7 +22,7 @@ $$
 \in\partial(T_aQ)(\beta,h).
 $$
 
-The checked full support statement is local. Let $x=(\beta,h)$, let $B(x,r)$ denote the **closed** Euclidean ball, and assume:
+The full support statement is local. Let $x=(\beta,h)$, let $B(x,r)$ denote the **closed** Euclidean ball, and assume:
 
 - $Q$ is convex on the half-plane $\beta>0$;
 - an active shift exists at every $(\beta',h')$ with $\beta'>0$;

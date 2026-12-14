@@ -1,6 +1,12 @@
 # Multiscale bounded radial potential with a common free-energy corner
 
-Use the fixed bump from [the stable radial family](stable-bounded-radial-family-and-thermodynamic-functions.md), and let $B(x,r)$ denote the **closed** Euclidean ball. Choose the finite core parameter $t$ from [the initial three-slope construction](three-pressure-slope-groups-from-the-microscopic-core.md). For a sufficiently large $R_1>2$, set
+Use the fixed bump from [the stable radial family](stable-bounded-radial-family-and-thermodynamic-functions.md), and let $B(x,r)$ denote the **closed** Euclidean ball. Choose the sufficiently large $t\geq1$ and $b\geq2$ supplied by the construction, so that
+
+$$
+2197\,t\,I_w^{-1}(A+1)\leq\frac{t^2/8}{8}.
+$$
+
+Put $R_1=b^{32}>2$, and set
 
 $$
 R_n=R_1^{2^{n-1}},
@@ -26,21 +32,9 @@ $$
 \sup_{W_1}|q_n-P_n|\leq C_3R_n^{-1/4},
 $$
 
-where $C_3$ is independent of both $n$ and $R_1$. The ranges can be chosen so that these errors and the associated parameter and slope losses are summable.
+where $C_3$ is independent of both $n$ and $R_1$.
 
-Let $v_1,v_2,v_3$ be the three slopes from the preceding page. At each scale there is a radius $r_n\leq p/128$ such that, throughout the surviving parameter window,
-
-$$
-\partial P_n(\lambda)
-=
-\overline{\operatorname{conv}}
-\left(
-\partial P_n(\lambda)
-\cap\bigcup_{i=1}^3B(v_i,r_n)
-\right).
-$$
-
-The checked multiscale induction then gives, for every $n$, a parameter
+For every $n$, there is
 
 $$
 \lambda_n\in B((1,-3/4),1/8)
@@ -70,7 +64,7 @@ $$
 |\Phi(r)|\leq Cr^{-3-1/32}\qquad(r\geq1)
 $$
 
-for some $C>0$. Compactness of the parameter ball, local uniform convergence of the pressures, and the checked support-limit theorem give a parameter $(\beta_c,h_c)\in B((1,-3/4),1/8)$ with
+for some $C>0$. Compactness of the parameter ball, local uniform convergence of the pressures, and the support-limit theorem give a parameter $(\beta_c,h_c)\in B((1,-3/4),1/8)$ with
 
 $$
 B((17p/4,5p/3),p/32)
@@ -83,7 +77,7 @@ $$
 \left|\rho-\frac{5p}{3}\right|<\frac{p}{64},
 $$
 
-the support ball contains two slopes $(s_1,\rho)$ and $(s_2,\rho)$ with $s_1<s_2$. The checked canonical duality and concavity theorem therefore yields one finite canonical free energy
+the support ball contains two slopes $(s_1,\rho)$ and $(s_2,\rho)$ with $s_1<s_2$. Canonical duality and concavity therefore yield one finite canonical free energy
 
 $$
 f(\beta,\rho)
@@ -114,8 +108,9 @@ throughout that density interval.
 
 ## Sources
 
-- Checked double-exponential ranges and masses in [`ScaleSequence.lean`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/ScaleSequence.lean#L43-L46) and [`ScaleSequence.lean` lines 56–108](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/ScaleSequence.lean#L56-L108), and the checked quantitative iteration estimate [`iteration_kac`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/PhysicalIteration.lean#L46-L57).
-- Checked multiscale support-ball induction [`multiscale_pressure_balls`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/MultiScale.lean#L10-L29) and checked support-limit theorem [`pressure_ball_limit`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/MultiScale.lean#L92-L100).
+- Checked double-exponential ranges and masses in [`ScaleSequence.lean`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/ScaleSequence.lean#L43-L46) and [`ScaleSequence.lean` lines 56–108](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/ScaleSequence.lean#L56-L108), and the quantitative iteration estimate [`iteration_kac`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/PhysicalIteration.lean#L46-L57).
+- Checked existence of parameters satisfying the mass, row and scale-budget bounds in [`exists_family_pressure_ball`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/InfiniteBall.lean#L10-L31).
+- Checked multiscale support-ball induction [`multiscale_pressure_balls`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/MultiScale.lean#L10-L29) and support-limit theorem [`pressure_ball_limit`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/MultiScale.lean#L92-L100).
 - Checked extraction of two pressure supports at each nearby density [`support_ball_two_pressures_nearby`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/DensityInterval.lean#L10-L31).
 - Checked conversion from two pressure supports to a canonical corner [`canonical_corner_of_pressure_supports`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/CanonicalCorner.lean#L78-L90).
 - Checked final density-interval theorem [`OAI.RadialTransition.densityInterval`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/DensityInterval.lean#L33-L42).
