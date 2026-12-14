@@ -14,5 +14,5 @@ division is already given, not that $A$ is complete.
 
 ## Sources
 
-- N. Sankaran, *Rings of formal power series*, Canadian Mathematical Bulletin 14 (1971), §2, p. 209.
+- N. Sankaran, *Rings of formal power series*, Canadian Mathematical Bulletin 14 (1971), §2, p. 209 (not read; unverified).
 - The result from a given division, without a completeness hypothesis is [proved here](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/PowerSeries/WeierstrassPreparation.lean#L748 "PowerSeries.IsWeierstrassDivision.isWeierstrassFactorization").

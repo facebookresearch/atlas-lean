@@ -295,13 +295,13 @@ $\mathcal{F}$." The family taken here is $\mathcal F=\{K_{1,2},2K_2\}$, a star w
 matching with two edges. Both forbidden graphs are forests, so this statement does not bear on the
 corrected conjecture, in which every forbidden graph must contain a cycle. A negative answer to that
 corrected conjecture has been claimed in OpenAI's *Ten Advances in Mathematics and Theoretical
-Computer Science*, Chapter 10, Theorem 1.1 (p. 237; version of 6 August 2026); the source is a
+Computer Science*, Chapter 10, Theorem 1.1 (p. 237) (not read; unverified); the source is a
 preprint; no published version is listed. The Erdős Problems page states "This was disproved by an
 internal model at OpenAI" (page read 9 December 2026).
 
 Source: Erdős Problems #180, https://www.erdosproblems.com/180 (read 9 December 2026); OpenAI, Ten
-Advances in Mathematics and Theoretical Computer Science, Chapter 10, Theorem 1.1, p. 237 (version
-of 6 August 2026), https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
+Advances in Mathematics and Theoretical Computer Science, Chapter 10, Theorem 1.1, p. 237
+(not read; unverified), https://cdn.openai.com/pdf/ten-proofs-oai.pdf.
 -/
 theorem conjecture_refuted : ¬ conjecture := by
   intro h
