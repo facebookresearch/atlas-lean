@@ -533,6 +533,84 @@ private theorem discriminantPolynomial_factorization (m : ℕ) :
   rw [discriminantFactor_eq_one_sub_mul_quotientFactor, analyticFactor]
   ring
 
+private theorem eval_quotientFactor_alpha (m : ℕ) :
+    (quotientFactor m).eval (alpha m) =
+      -alpha m * (discriminantFactor m).derivative.eval (alpha m) := by
+  let q := discriminantFactor m /ₘ (Polynomial.X - Polynomial.C (alpha m))
+  have hroot : (discriminantFactor m).IsRoot (alpha m) := alpha_spec m |>.2.2
+  have hfac : (Polynomial.X - Polynomial.C (alpha m)) * q = discriminantFactor m :=
+    Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hroot
+  have hder := congrArg Polynomial.derivative hfac
+  have hev := congrArg (fun p : Polynomial ℝ => p.eval (alpha m)) hder
+  have hq : q.eval (alpha m) = (discriminantFactor m).derivative.eval (alpha m) := by
+    simpa [q] using hev
+  simp [quotientFactor, q, hq]
+
+private theorem eval_analyticFactor_alpha (m : ℕ) :
+    (analyticFactor m).eval (alpha m) =
+      -4 * alpha m ^ 2 * (discriminantFactor m).derivative.eval (alpha m) := by
+  rw [analyticFactor, Polynomial.eval_mul, eval_geometricPolynomial,
+    eval_quotientFactor_alpha]
+  have hroot := alpha_spec m |>.2.2
+  rw [eval_discriminantFactor] at hroot
+  rw [show (∑ k ∈ Finset.range (m + 2), alpha m ^ k) = 4 * alpha m by linarith]
+  ring
+
+private theorem eval_analyticFactor_alpha_pos (m : ℕ) :
+    0 < (analyticFactor m).eval (alpha m) := by
+  rw [eval_analyticFactor_alpha]
+  have hαpos : 0 < alpha m := by linarith [alpha_spec m |>.1]
+  have hd := derivative_discriminantFactor_at_alpha_neg m
+  positivity
+
+private theorem Fx_alpha_inv (m : ℕ) :
+    Fx m (alpha m) (alpha m)⁻¹ =
+      -(discriminantFactor m).derivative.eval (alpha m) / alpha m := by
+  have hα0 : alpha m ≠ 0 := by linarith [alpha_spec m |>.1]
+  have hder : (discriminantFactor m).derivative.eval (alpha m) =
+      (∑ k ∈ Finset.range (m + 2), (k : ℝ) * alpha m ^ (k - 1)) - 4 := by
+    simp [discriminantFactor, geometricPolynomial, Polynomial.derivative_sum,
+      Polynomial.derivative_pow]
+  rw [Fx, hder]
+  field_simp
+  ring
+
+private theorem target_constant_eq (m : ℕ) :
+    Real.sqrt ((analyticFactor m).eval (alpha m)) /
+          (4 * Real.sqrt Real.pi * alpha m ^ 2) =
+      Real.sqrt (alpha m * Fx m (alpha m) (alpha m)⁻¹ /
+        (2 * Real.pi * Fyy (alpha m))) := by
+  have hαpos : 0 < alpha m := by linarith [alpha_spec m |>.1]
+  have hdneg := derivative_discriminantFactor_at_alpha_neg m
+  rw [eval_analyticFactor_alpha, Fx_alpha_inv, Fyy]
+  have hpi : 0 < Real.pi := Real.pi_pos
+  have hsα : Real.sqrt (alpha m ^ 2) = alpha m := by rw [Real.sqrt_sq_eq_abs, abs_of_pos hαpos]
+  have hsd : Real.sqrt (-4 * alpha m ^ 2 *
+      (discriminantFactor m).derivative.eval (alpha m)) =
+      2 * alpha m * Real.sqrt (-(discriminantFactor m).derivative.eval (alpha m)) := by
+    rw [show -4 * alpha m ^ 2 * (discriminantFactor m).derivative.eval (alpha m) =
+      (2 * alpha m) ^ 2 * (-(discriminantFactor m).derivative.eval (alpha m)) by ring,
+      Real.sqrt_mul (sq_nonneg (2 * alpha m)), Real.sqrt_sq_eq_abs,
+      abs_of_pos (by positivity)]
+  rw [hsd]
+  have hsπ : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.2 Real.pi_pos).ne'
+  have hsd0 : Real.sqrt (-(discriminantFactor m).derivative.eval (alpha m)) ≠ 0 :=
+    (Real.sqrt_pos.2 (by linarith)).ne'
+  rw [show alpha m * (-(discriminantFactor m).derivative.eval (alpha m) / alpha m) /
+      (2 * Real.pi * (2 * alpha m ^ 2)) =
+      (-(discriminantFactor m).derivative.eval (alpha m)) /
+        (4 * Real.pi * alpha m ^ 2) by field_simp; ring]
+  rw [show (-(discriminantFactor m).derivative.eval (alpha m)) /
+      (4 * Real.pi * alpha m ^ 2) =
+      (Real.sqrt (-(discriminantFactor m).derivative.eval (alpha m)) /
+        (2 * Real.sqrt Real.pi * alpha m)) ^ 2 by
+    rw [div_pow, mul_pow, Real.sq_sqrt (by linarith), Real.sq_sqrt Real.pi_pos.le]
+    field_simp
+    ring,
+    Real.sqrt_sq_eq_abs, abs_of_pos (by positivity)]
+  field_simp
+  ring
+
 /-- **Asymptotic number of secondary structures** (Hofacker, Schuster and Stadler 1998,
 Corollaries 4.11 and 4.12 with equations (30)–(31), `l = 1`): for every minimum hairpin size
 `m`, with `α` the smallest positive root of `∑_{k=0}^{m+1} x^k - 4x = 0` and `β = 1 / α`,

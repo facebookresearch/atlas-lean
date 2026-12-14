@@ -216,6 +216,85 @@ theorem polynomialSqrtSeries_radius_gt_of_zero_free
     le_radius_of_summable_norm (r := τnn) (by simpa [τnn] using hsumℝ)
   exact lt_of_lt_of_le (by simpa [τnn] using hρτ) hτle
 
+private theorem polynomialSqrtSeries_sum_sq
+    (p : Polynomial ℝ) (x : ℝ)
+    (hx : ‖x‖ₑ < (FormalMultilinearSeries.ofScalars ℝ
+      (fun n => PowerSeries.coeff n (polynomialSqrtSeries p))).radius)
+    (hp0 : p.eval 0 = 1) :
+    FormalMultilinearSeries.ofScalarsSum (E := ℝ)
+        (fun n => PowerSeries.coeff n (polynomialSqrtSeries p)) x ^ 2 = p.eval x := by
+  let a : ℕ → ℝ := fun n => PowerSeries.coeff n (polynomialSqrtSeries p)
+  let P : FormalMultilinearSeries ℝ ℝ ℝ := FormalMultilinearSeries.ofScalars ℝ a
+  have hs : Summable fun n => ‖a n * x ^ n‖ := by
+    simpa only [P, a, FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
+      using P.summable_norm_apply hx
+  rw [FormalMultilinearSeries.ofScalars_sum_eq]
+  rw [tsum_mul_tsum_eq_tsum_sum_antidiagonal_of_summable_norm hs hs]
+  calc
+    (∑' n, ∑ ij ∈ Finset.antidiagonal n,
+        (a ij.1 * x ^ ij.1) * (a ij.2 * x ^ ij.2)) =
+        ∑' n, PowerSeries.coeff n (polynomialSqrtSeries p ^ 2) * x ^ n := by
+      apply tsum_congr
+      intro n
+      rw [PowerSeries.coeff_mul]
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro ij hij
+      rw [Finset.mem_antidiagonal] at hij
+      rw [← pow_add, hij]
+      ring
+    _ = ∑' n, p.coeff n * x ^ n := by
+      rw [polynomialSqrtSeries_sq p hp0]
+      rfl
+    _ = p.eval x := by
+      rw [tsum_eq_sum p.support]
+      · simp [Polynomial.eval_eq_sum]
+      · intro n hn
+        rw [p.coeff_eq_zero_of_not_mem_support hn, zero_mul]
+
+/-- Inside a zero-free real interval, the canonical convergent square-root series takes the positive
+square root at the right endpoint. -/
+theorem polynomialSqrtSeries_sum_eq_sqrt_of_zero_free
+    (p : Polynomial ℝ) (ρ : ℝ) (hρ : 0 ≤ ρ) (hp0 : p.eval 0 = 1)
+    (hrad : ENNReal.ofReal ρ <
+      (FormalMultilinearSeries.ofScalars ℝ
+        (fun n => PowerSeries.coeff n (polynomialSqrtSeries p))).radius)
+    (hzero : ∀ x : ℝ, 0 ≤ x → x ≤ ρ → p.eval x ≠ 0) :
+    FormalMultilinearSeries.ofScalarsSum (E := ℝ)
+        (fun n => PowerSeries.coeff n (polynomialSqrtSeries p)) ρ = Real.sqrt (p.eval ρ) := by
+  let a : ℕ → ℝ := fun n => PowerSeries.coeff n (polynomialSqrtSeries p)
+  let P : FormalMultilinearSeries ℝ ℝ ℝ := FormalMultilinearSeries.ofScalars ℝ a
+  let f : ℝ → ℝ := P.sum
+  have hrad0 : 0 < P.radius := (ENNReal.ofReal_nonneg.trans_lt hrad)
+  have hfps := P.hasFPowerSeriesOnBall hrad0
+  have hI : Set.Icc (0 : ℝ) ρ ⊆ Metric.eball 0 P.radius := by
+    intro x hx
+    rw [Metric.mem_eball_zero_iff, Real.eNorm_eq_ofReal_abs, abs_of_nonneg hx.1]
+    exact (ENNReal.ofReal_le_ofReal hx.2).trans_lt hrad
+  have hfcont : ContinuousOn f (Set.Icc (0 : ℝ) ρ) :=
+    hfps.continuousOn.mono hI
+  have hsq (x : ℝ) (hx : x ∈ Set.Icc (0 : ℝ) ρ) : f x ^ 2 = p.eval x := by
+    exact polynomialSqrtSeries_sum_sq p x (hI hx) hp0
+  have hf0 : f 0 = 1 := by
+    simp [f, P, a, polynomialSqrtSeries_constantCoeff p hp0,
+      ← PowerSeries.coeff_zero_eq_constantCoeff_apply]
+  have hfρpos : 0 < f ρ := by
+    have hfρne : f ρ ≠ 0 := by
+      intro h
+      have := hsq ρ ⟨hρ, le_rfl⟩
+      rw [h, zero_pow (by norm_num : 2 ≠ 0)] at this
+      exact hzero ρ hρ le_rfl this.symm
+    by_contra h
+    have hfρneg : f ρ < 0 := lt_of_le_of_ne (le_of_not_gt h) (Ne.symm hfρne)
+    obtain ⟨x, hx, hx0⟩ := intermediate_value_Icc'
+      hρ hfcont ⟨hfρneg.le, by simpa [hf0]⟩
+    have hpx := hsq x hx
+    rw [hx0, zero_pow (by norm_num : 2 ≠ 0)] at hpx
+    exact hzero x hx.1 hx.2 hpx.symm
+  have hsqρ := hsq ρ ⟨hρ, le_rfl⟩
+  rw [← hsqρ, Real.sqrt_sq_eq_abs, abs_of_pos hfρpos]
+  rfl
+
 /-- The formal square root of `1 - X / ρ` with constant coefficient `1`. -/
 noncomputable def sqrtOneSubSeries (ρ : ℝ) : PowerSeries ℝ :=
   PowerSeries.rescale (-ρ⁻¹) (PowerSeries.binomialSeries ℝ (1 / 2 : ℝ))
