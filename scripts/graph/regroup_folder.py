@@ -80,7 +80,9 @@ The modes choose the entries and G:
   `to` and title (and the topic's folder name when it is not the title's slug), and so does every placement of FOLDER
   of the same title, which the generator lists as the same topic; a placement whose modules' pages do not all go with
   one line, a module the taxonomy places elsewhere, and a placement of the same title whose pages stay are refused. A
-  field or subfield is never removed, emptied or not.
+  placement that also places pages outside FOLDER (a directory's, or a module's with pages in other folders), which
+  every links file is read for, is refused too, unless they go with the same line. A field or subfield is never
+  removed, emptied or not.
   It refuses a topic outside FOLDER or its parts, or a part; a `to` that is no field or subfield of FOLDER's subject in
   the taxonomy, or, on a line that says `"across": true`, of another subject's (a move to another subject moves rows to
   another links file, so the line must say so); a destination that exists or that the
@@ -1182,6 +1184,24 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                 entry["folder"] = placing.name
             changed[other] = entry
             placing.repointed[other] = entry
+    # A placement goes with its topic only if every page it places goes with it. A directory's placement, or a module's
+    # whose pages sit in other folders too, places pages that FOLDER's rows do not show, so every links file is read for
+    # them: one this plan leaves where it is refuses the plan.
+    if changed:
+        others: dict[str, tuple[int, dict]] = {}
+        for subject_ in sorted(taxonomy["subjects"]):
+            others.update((page, row) for page, row in folder_rows(subject_).items() if page not in topic_of)
+        outside: dict[str, list[str]] = {}
+        for page, module in page_modules(others).items():
+            if (found := wiki.placement(module, placements)) and found[0] in changed:
+                outside.setdefault(found[0], []).append(page)
+        for key in sorted(outside):
+            placing = next(p for p in placings if key in p.repointed)
+            pages_ = sorted(outside[key])
+            raise Refused(f"--plan line {placing.number}: {key}: it places {', '.join(pages_[:5])}"
+                          f"{' and more' if len(pages_) > 5 else ''} too, which the plan leaves where they are; a "
+                          "placement places all of its pages, so move them with the same line, or give their modules "
+                          "placements of their own first")
     # The placements as the generator and the sync read them (generate_wiki.topic_folders): a folder name another topic
     # of the field has or would be numbered to, say, refuses the plan.
     try:

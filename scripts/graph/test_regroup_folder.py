@@ -3557,6 +3557,35 @@ class Place(unittest.TestCase):
                 # Within its subject the row stays in its file: no such check.
                 self.assertEqual(self.place([PLACED[0]], "--plan-only").returncode, 0)
 
+    def test_a_placement_that_places_pages_outside_the_folder_goes_only_with_them(self) -> None:
+        fixture = self.fixture
+        # A directory's placement in Algebra/polynomials: its module One has a topic there, its module Two a page in
+        # Algebra/groups, which FOLDER's rows do not show and moving the topic alone would leave where it is.
+        fixture.write("MathlibExt/Algebra/Dir/One.lean", module(["dir_one"]))
+        fixture.write("MathlibExt/Algebra/Dir/Two.lean", module(["dir_two"]))
+        fixture.add_page("Algebra/polynomials/dir-topic/README.md", "# Dir topic\n\n- [Dir one](dir-one.md)\n")
+        fixture.add_page("Algebra/polynomials/dir-topic/dir-one.md", "# Dir one\n\nThe statement dir_one.\n", "Ext.dir_one")
+        outside = fixture.add_page("Algebra/groups/dir-two.md", "# Dir two\n\nThe statement dir_two.\n", "Ext.dir_two")
+        taxonomy = json.loads(fixture.read("scripts/taxonomy.json"))
+        taxonomy["placements"]["MathlibExt/Algebra/Dir"] = {"to": "Algebra/polynomials", "title": "Dir topic"}
+        fixture.write("scripts/taxonomy.json", taxonomy_text(taxonomy))
+        fixture.base = fixture.commit("a directory placed in Algebra/polynomials")
+        line = {"topic": "Algebra/polynomials/dir-topic", "to": "Algebra/groups", "title": "Dir topic"}
+        result = self.from_field("Algebra/polynomials", [line], "--plan-only")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("--plan line 1: MathlibExt/Algebra/Dir: it places Algebra/groups/dir-two.md too, which the plan "
+                      "leaves where they are", result.stderr)
+        self.assertEqual(fixture.status(), "")
+        # Without that page, the placement goes whole with its topic.
+        (fixture.root / "graph/roadmap/Algebra/groups/dir-two.md").unlink()
+        rows = [row for row in fixture.rows() if row["id"] != outside]
+        fixture.write("graph/links/Algebra.jsonl", "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows))
+        fixture.base = fixture.commit("the outside page gone")
+        result = self.from_field("Algebra/polynomials", [line], "--plan-only")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('  taxonomy: ~ "MathlibExt/Algebra/Dir": {"to": "Algebra/groups", "title": "Dir topic"} (was '
+                      '{"to": "Algebra/polynomials", "title": "Dir topic"})\n', result.stdout)
+
     def test_what_a_move_out_of_a_field_cannot_take_is_refused(self) -> None:
         fixture = self.fixture
 
