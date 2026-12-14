@@ -14,16 +14,34 @@ When $A$ is a sufficiently Zariski-dense $K$-approximate subgroup of an almost s
 
 ## Depends on
 
-None.
+- [Has Algebraic Group Complexity](has-algebraic-group-complexity.md)
+- [Has Variety Complexity](has-variety-complexity.md)
+- [Is Zariski Closed In](is-zariski-closed-in.md)
+- [Tao's non-commutative tripling-to-approximate-subgroup theorem](tao-noncommutative-tripling-approximate-subgroup.md)
 
 ## Proof depends on
 
 - [Escape from proper algebraic subvarieties in algebraic groups](escape-from-subvarieties-lemma.md)
 - [Tao's non-commutative tripling-to-approximate-subgroup theorem](tao-noncommutative-tripling-approximate-subgroup.md)
+- [Product-conjugation phenomenon for varieties](product-conjugation-phenomenon-for-varieties.md)
+- [Larsen–Pink inductive step for symmetric subsets](larsen-pink-inductive-step.md)
+- Breuillard–Green–Tao (2011, Section 3), Weak Bezout and the slicing lemma, with their proofs in the ultrafilter appendix.
+- Breuillard–Green–Tao (2011, Section 4), the iteration of Lemma 4.2 in the proof of Theorem 4.1.
+- Breuillard–Green–Tao (2011, Corollary 4.3), for the approximate-subgroup conclusion.
 
 ## Expansion
 
-Decompose Breuillard–Green–Tao (2011, Section 4) into: (1) algebraic-geometry complexity bounds (Bézout's theorem) controlling degrees and component counts of intersections and conjugates $g V g^{-1} \cap W$, (2) the product-conjugation phenomenon for varieties (BGT Lemma 3.12), (3) the inductive step (BGT Lemma 4.2) replacing a pair $(V^-, V^+)$ with simpler subvarieties satisfying $|A \cap V^-|\,|A \cap V^+| \le 4 |A^4 \cap \tilde{V}^-|\,|A^4 \cap \tilde{V}^+|$, and (4) termination of the induction in $O_M(1)$ steps yielding $|A \cap V| \le C |A^C|^{\dim V / \dim \mathbf{G}}$.
+Complete the proof dependencies of Breuillard–Green–Tao (2011, Theorem 4.1) through Lemmas 3.12 and 4.2. The following source steps remain open:
+
+- Section 3's definitions of $O_M(1)$-generic points and essential products, including the exceptional-subvariety, complexity and fibre-dimension properties used in Section 4.
+- The ultrafilter-appendix proof of Lemma 3.12, the product-conjugation phenomenon.
+- Section 3's Weak Bezout lemma: a zero-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$; its ultrafilter-appendix proof is required for the zero-dimensional endpoint.
+- Section 3's slicing lemma and its ultrafilter-appendix proof, required for Case 2 of the proof of Lemma 4.2.
+- The statement and proof of the composition lemma invoked in Case 1 of the proof of Lemma 4.2, and the source's counting steps in Cases 1, 2a and 2b.
+- The middle of Section 4's iteration argument, applying Lemma 4.2 to $A^{4^i}$ for nonnegative integers $i$, and its termination after $O_M(1)$ steps, including the endpoint bounds and the complexity control through the ultrafilter appendix.
+- The conventions needed for empty subsets, zero-dimensional subvarieties and product sets in these arguments.
+
+The approximate-subgroup conclusion is Corollary 4.3 and is outside this expansion.
 
 ## Sources
 
