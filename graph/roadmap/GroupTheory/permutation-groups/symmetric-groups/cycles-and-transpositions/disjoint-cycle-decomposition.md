@@ -1,11 +1,6 @@
 # Every permutation of a finite set is a product of disjoint cycles in exactly one way
 
-Let $X$ be a finite set and let $\sigma$ be a permutation of $X$. Call two [cycles](cycle.md) of $X$ *disjoint* if no element of $X$ is moved by both of them; disjoint cycles commute. Then there is a finite set $C$ of pairwise disjoint cycles of $X$ whose product, taken in any order, is $\sigma$, and $C$ is unique: every finite set of pairwise disjoint cycles of $X$ whose product is $\sigma$ equals $C$. For $\sigma$ the identity, $C$ is the empty set, whose product is the identity.
-
-## Depends on
-
-- [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Cycle: a nonidentity permutation whose moved points form one orbit](cycle.md)
+Let $X$ be a finite set and let $\sigma$ be a [permutation](../../../automorphisms/automorphism-groups/symmetric-group.md) of $X$. Call two [cycles](cycle.md) of $X$ *disjoint* if no element of $X$ is moved by both of them; disjoint cycles commute. There is a finite set $C(\sigma)$ of permutations of $X$, the cycle factors of $\sigma$, such that a finite set $C$ of permutations of $X$ equals $C(\sigma)$ if and only if the elements of $C$ are pairwise disjoint cycles whose product, taken in any order, is $\sigma$. So $\sigma$ is the product of a finite set of pairwise disjoint cycles, and that set is unique: every finite set of pairwise disjoint cycles of $X$ whose product is $\sigma$ equals $C(\sigma)$. For $\sigma$ the identity, $C(\sigma)$ is the empty set, whose product is the identity.
 
 ## Remarks
 
