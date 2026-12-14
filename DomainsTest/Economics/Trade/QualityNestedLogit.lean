@@ -14,7 +14,9 @@ import Domains.Economics.Trade.QualityNestedLogit
 
 Every variety has a positive share within its quality, and these shares add up to one over the
 varieties of a quality. The shares of the quality levels at any income add up to one. Under a
-probability measure, the fraction of individuals who choose a variety is at most one.
+probability measure, the fraction of individuals who choose a variety is at most one. With a
+single variety, that variety has share one and is chosen by every individual. The distribution
+function of tastes takes values in `(0, 1]`.
 -/
 
 open MeasureTheory Economics.QualityNestedLogit
@@ -55,3 +57,41 @@ private theorem choiceProbability_le_one (μ : Measure (J → ℝ)) [IsProbabili
     (quality : J → ℝ) (p : J → ℝ) (y : ℝ) (j : J) :
     choiceProbability μ quality p y j ≤ 1 :=
   prob_le_one
+
+private theorem varietyShare_of_unique [Unique J] (quality : J → ℝ) (θ : ℝ → ℝ) (p : J → ℝ)
+    (y : ℝ) (j : J) : varietyShare quality θ p y j = 1 := by
+  have hj : ∀ l : J, l = j := fun l ↦ Subsingleton.elim l j
+  have hw : withinQualityShare quality θ p j = 1 := by
+    have := sum_withinQualityShare quality θ p j
+    rwa [Finset.sum_eq_single_of_mem j (mem_varietiesOf_self quality j)
+      fun l _ hl ↦ absurd (hj l) hl] at this
+  have hq : qualityShare quality θ p y (quality j) = 1 := by
+    have := sum_qualityShare quality θ p y
+    have hQ : qualityLevels quality = {quality j} := by
+      ext q
+      simp only [qualityLevels, Finset.mem_image, Finset.mem_univ, true_and,
+        Finset.mem_singleton]
+      exact ⟨fun ⟨l, hl⟩ ↦ by rw [← hl, hj l], fun h ↦ ⟨j, h.symm⟩⟩
+    rwa [hQ, Finset.sum_singleton] at this
+  rw [varietyShare, hw, hq, one_mul]
+
+private theorem choiceProbability_of_unique [Unique J] (μ : Measure (J → ℝ))
+    [IsProbabilityMeasure μ] (quality : J → ℝ) (p : J → ℝ) (y : ℝ) (j : J) :
+    choiceProbability μ quality p y j = 1 := by
+  have hset : {ε : J → ℝ | ∀ l ≠ j, utility (y - p l) (quality l) (ε l) <
+      utility (y - p j) (quality j) (ε j)} = Set.univ := by
+    ext ε
+    simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
+    intro l hl
+    exact absurd (Subsingleton.elim l j) hl
+  rw [choiceProbability, hset, measure_univ]
+
+private theorem gevCDF_pos (quality : J → ℝ) (θ : ℝ → ℝ) (ε : J → ℝ) :
+    0 < gevCDF quality θ ε :=
+  Real.exp_pos _
+
+private theorem gevCDF_le_one (quality : J → ℝ) (θ : ℝ → ℝ) (ε : J → ℝ) :
+    gevCDF quality θ ε ≤ 1 := by
+  rw [gevCDF, Real.exp_le_one_iff, neg_nonpos]
+  exact Finset.sum_nonneg fun q _ ↦
+    Real.rpow_nonneg (Finset.sum_nonneg fun _ _ ↦ (Real.exp_pos _).le) _

@@ -25,6 +25,14 @@ the aggregate demand for a variety and its profit. That the fraction of consumer
 variety is given by the nested-logit shares is the target statement
 `nested_logit_choice_probability`.
 
+## Implementation notes
+
+* No declaration here encodes the following clauses of the model: firms set prices taking the
+  aggregate sums in the nested-logit shares as given; entry at each quality level continues
+  until profits are zero, with the number of producers of a quality treated as a continuous
+  variable; the homogeneous good is produced competitively and the wage per unit of effective
+  labor is one; and the taste vectors are distributed independently across individuals.
+
 Source: P. Fajgelbaum, G. M. Grossman and E. Helpman, “Income distribution, product quality,
 and international trade”, Journal of Political Economy 119(4):721–765 (2011),
 https://doi.org/10.1086/662628, Section II, pp. 726–730.
@@ -45,7 +53,7 @@ levels is the set of qualities of the varieties.
 
 Source: P. Fajgelbaum, G. M. Grossman and E. Helpman, “Income distribution, product quality,
 and international trade”, Journal of Political Economy 119(4):721–765 (2011),
-https://doi.org/10.1086/662628, Section II.A, p. 727 (the finite set `Q` of quality levels). -/
+https://doi.org/10.1086/662628, Section II, p. 727 (the finite set `Q` of quality levels). -/
 def qualityLevels (quality : J → ℝ) : Finset ℝ :=
   Finset.univ.image quality
 
@@ -94,7 +102,7 @@ def IsGEV (quality : J → ℝ) (θ : ℝ → ℝ) (μ : Measure (J → ℝ)) : 
     ∀ x : J → ℝ, μ (Set.Iic x) = ENNReal.ofReal (gevCDF quality θ x)
 
 /-- **Assumption 1.**
-`θ q` is increasing in the quality level `q`.
+`θ q` is strictly increasing in the quality level `q`.
 
 Source: P. Fajgelbaum, G. M. Grossman and E. Helpman, “Income distribution, product quality,
 and international trade”, Journal of Political Economy 119(4):721–765 (2011),
