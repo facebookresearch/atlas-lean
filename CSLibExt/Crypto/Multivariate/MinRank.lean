@@ -115,8 +115,9 @@ $\operatorname{rank} M_0 \le r$.
 
 Source: [J. F. Buss, G. S. Frandsen and J. O. Shallit, *The computational complexity of some
 problems of linear algebra* (§3, Table 1, MINRANK)][buss1997computational], stated there for an
-$n \times n$ matrix whose entries are field elements or single variables; the form with the
-matrices $M_0, \dots, M_k$ is the case of degree $1$ of [J.-C. Faugère, M. Safey El Din and
+$n \times n$ matrix over a commutative ring $R$ whose entries are elements of a set $E \subseteq R$
+or variables, which take their values in a set $S \subseteq R$; the form with the matrices
+$M_0, \dots, M_k$ is the case of degree $1$ of [J.-C. Faugère, M. Safey El Din and
 P.-J. Spaenlehauer, *On the complexity of the generalized MinRank problem*
 (§1)][faugere2013generalized]. -/
 def InhomogeneousMinRank (M₀ : Matrix (Fin m) (Fin n) F)
