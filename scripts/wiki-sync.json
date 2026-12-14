@@ -116518,6 +116518,7 @@
 "MathlibExt.Complexity.LinearityTest.blr_soundness": "4dbeb385b9b6791e",
 "MathlibExt.Complexity.LinearityTest.disagreeProb": "d432f1c1771ed093",
 "MathlibExt.Complexity.LinearityTest.linFun": "99ac3afde75fa27c",
+"MathlibExt.Complexity.LocalTesting.repetition_pair_test": "49a4289988da9d70",
 "MathlibExt.Complexity.MatrixMultiplicativeWeights.iterate": "43e9c8385afbc377",
 "MathlibExt.Complexity.MatrixMultiplicativeWeights.regret": "188841b5cab580d1",
 "MathlibExt.Complexity.ParityConstraints.constant_assignment_e3lin": "3569a5aa64e89c8b",
