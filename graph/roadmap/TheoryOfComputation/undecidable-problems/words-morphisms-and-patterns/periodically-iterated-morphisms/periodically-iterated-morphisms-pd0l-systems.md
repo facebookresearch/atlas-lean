@@ -14,6 +14,10 @@ $H^\omega(s)$ of the iterates $H^i(s)$, with $H^0(s)=s$ and $H^{i+1}(s)=H(H^i(s)
 letter at a position that no iterate reaches, so it is finite (possibly empty) or infinite. The system is *productive* if $H^\omega(s)$ is infinite and
 *erasing* if some $h_i$ maps a letter to the empty word, whether or not that letter occurs in an iterate. D0L systems are the case $p = 1$.
 
+## Related topics
+
+- [Morphic words via a coding](../../../../Combinatorics/combinatorics-on-words/morphic-sturmian-words/morphic-words/is-morphic.md): a pure morphic infinite word over a finite alphabet gives a morphic word by applying a coding to each letter.
+
 ## Sources
 
 - J. Endrullis and D. Hendriks, "On periodically iterated morphisms", in *Proceedings of the Joint Meeting of the 23rd EACSL Annual Conference on Computer Science Logic and the 29th Annual ACM/IEEE Symposium on Logic in Computer Science (CSL-LICS 2014)*, ACM, 2014, pp. 1–10, doi:10.1145/2603088.2603152; locators follow arXiv:1207.2336v1: Definition 1.1 in Section 1 ("D0L Systems with Periodic Control") and the following paragraph, with the numbering of that version. The source takes $\Sigma$ finite; the definitions do not need it.
