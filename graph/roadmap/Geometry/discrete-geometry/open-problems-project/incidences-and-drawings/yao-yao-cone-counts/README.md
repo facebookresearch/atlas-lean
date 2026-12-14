@@ -5,7 +5,6 @@ The number of cones $k$ decides whether incoming-edge pruning preserves uniforml
 - [Which even Yao–Yao cone counts from 8 to 28, or from 32 to 82 and not divisible by six, admit a uniform stretch bound?](even-counts-8-to-82-stretch-question.md)
 - [Six-cone Yao–Yao graphs have no uniform stretch bound, even in convex position](six-cone-yao-yao-nonspanner.md)
 - [Yao–Yao spanners with a multiple of six cones](multiple-of-six-yao-yao-spanners.md)
-- [Short Yao–Yao paths for six-cone Theta edges](six-cone-theta-edge-replacement.md)
 
 By cone count $k$:
 
@@ -16,3 +15,5 @@ By cone count $k$:
 - $k=6m$ with $m\ge6$: a uniform bound ([multiples of six](multiple-of-six-yao-yao-spanners.md)).
 - Even $k\ge84$: a uniform bound, by the [theorem for all even counts from 84 onward](../large-even-yao-yao-spanner-proof/large-even-yao-yao-spanner-theorem.md).
 - The other even counts make up the [question above](even-counts-8-to-82-stretch-question.md).
+
+See also the [short Yao–Yao paths for six-cone Theta edges](../six-cone-theta-edge-replacement-proof/short-yao-yao-paths-for-six-cone-theta-edges.md).
