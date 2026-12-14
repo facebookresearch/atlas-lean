@@ -20,10 +20,9 @@ Section 3 (STRIPS actions, relaxed planning tasks without delete lists, plans) a
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import Mathlib.Data.Finset.Basic
+public import CSLibExt.Complexity.NPComplete.OptimalDeleteFreePlanningDefs
 
 @[expose] public section
 
@@ -50,47 +49,22 @@ NP-complete decision version of computing the optimal relaxed plan length `h⁺`
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: the actions `(pre(o), add(o))`, the initial state `I`, the goals `G`, and the
-bound `K`. -/
-abbrev OptimalDeleteFreePlanningInstance := List (List ℕ × List ℕ) × List ℕ × List ℕ × ℕ
+/-- **OPTIMAL DELETE-FREE PLANNING belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted optimalDeleteFreePlanning_mem_NP :
+    optimalDeleteFreePlanningDec ∈ Cslib.Complexity.NP
 
-/-- `Result(S, ⟨o⟩)`: `S ∪ add(o)` if `pre(o) ⊆ S`, undefined otherwise. -/
-def applyAction (S : Finset ℕ) (o : List ℕ × List ℕ) : Option (Finset ℕ) :=
-  if o.1.toFinset ⊆ S then some (S ∪ o.2.toFinset) else none
+/-- **SAT reduces to OPTIMAL DELETE-FREE PLANNING.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- `Result(S, ⟨o₁, …, oₙ⟩)`: the actions applied from left to right, undefined as soon as one
-of them is inapplicable. -/
-def result (O : List (List ℕ × List ℕ)) (S : Finset ℕ) : List (Fin O.length) → Option (Finset ℕ)
-  | [] => some S
-  | a :: p => (applyAction S O[a]).bind fun S' => result O S' p
-
-/-- Some plan of at most `K` actions of `O`, applied to `I`, reaches a state containing `G`. -/
-def OptimalDeleteFreePlanningFeasible (i : OptimalDeleteFreePlanningInstance) : Prop :=
-  ∃ p : List (Fin i.1.length), p.length ≤ i.2.2.2 ∧
-    ∃ S, result i.1 i.2.1.toFinset p = some S ∧ i.2.2.1.toFinset ⊆ S
-
-open Classical in
-/-- OPTIMAL DELETE-FREE PLANNING as a decision problem over bitstrings. -/
-noncomputable def optimalDeleteFreePlanningDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := OptimalDeleteFreePlanningInstance) x with
-  | some i => decide (OptimalDeleteFreePlanningFeasible i)
-  | none => false
-
-/-- **OPTIMAL DELETE-FREE PLANNING is NP-complete.** Source: Bylander (1994); Hoffmann and Nebel
-(2001). -/
-public theorem_wanted optimalDeleteFreePlanning_npComplete :
-    optimalDeleteFreePlanningDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L optimalDeleteFreePlanningDec
+For the underlying NP-hardness result: Bylander (1994); Hoffmann and Nebel (2001). -/
+public theorem_wanted satDec_polyManyOneRed_optimalDeleteFreePlanning :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec optimalDeleteFreePlanningDec
 
 end MetaMathlibExt.Complexity.NPComplete.OptimalDeleteFreePlanning

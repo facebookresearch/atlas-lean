@@ -24,6 +24,12 @@ Formalization of the hyperplane slicing conjecture collected from Oberwolfach Re
 Source report: Mini-Workshop: Stochastic Analysis for Poisson Point Processes
 (2013), Oberwolfach Reports, DOI 10.4171/owr/2013/09, pp. 483--520.
 Stable identifier: [OWR-12337-001].
+UnsolvedMath record `OWR-12337-001`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
+Klartag and Lehec prove the conjecture (Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168,
+Theorem 1.1), building on Guan's bound, an unrefereed preprint (arXiv:2412.09075v1);
+`conjecture_holds` states their theorem. It was moved here from
+`OpenConjectures/Geometry/HyperplaneSlicingUniversal`.
 
 ## Clause list
 
@@ -71,8 +77,12 @@ set $\{x : f(x) = t\}$ for a nonzero linear functional $f$ on $\mathbb{R}^n$ and
 $t \in \mathbb{R}$) and an isometry $\varphi \colon \mathbb{R}^{n-1} \to \mathbb{R}^n$ with image
 $H$ such that the $(n-1)$-dimensional Lebesgue volume of $\varphi^{-1}(K \cap H)$ is at least $c$.
 
-Source: `OWR-12337-001` (DOI 10.4171/owr/2013/09), where it is posed as an open problem; it has
-since been resolved. -/
+Klartag and Lehec (Geom. Funct. Anal. 2025) prove it:
+[Hyperplane slicing theorem](conjecture-holds.md).
+
+Source: *Mini-Workshop: Stochastic Analysis for Poisson Point Processes: Malliavin Calculus,
+Wiener–Itô Chaos Expansions and Stochastic Geometry*, Oberwolfach Reports 10 (2013), 483–520,
+DOI 10.4171/OWR/2013/09 (poses it as an open problem). -/
 def conjecture : Prop :=
   ∃ (c : ℝ), 0 < c ∧
     ∀ (n : ℕ), 1 ≤ n →
@@ -93,14 +103,14 @@ $\{x : f(x) = t\}$ for a nonzero linear functional $f$ on $\mathbb{R}^n$ and som
 $t \in \mathbb{R}$) and an isometry $\varphi \colon \mathbb{R}^{n-1} \to \mathbb{R}^n$ with image
 $H$ such that the $(n-1)$-dimensional Lebesgue volume of $\varphi^{-1}(K \cap H)$ is at least $c$.
 
-This is Bourgain's slicing conjecture, proved by Klartag and Lehec building on Guan's bound
-(Theorem 1.1); equivalently, the isotropic constant of convex bodies is bounded by a universal
-constant.
+This is Bourgain's slicing problem, recorded as a proposition in
+[Hyperplane slicing conjecture](conjecture.md).
 
-Source: B. Klartag, J. Lehec, Affirmative resolution of Bourgain's slicing
-problem using Guan's bound, Geometric and Functional Analysis (2025), arXiv:2412.15044,
-https://arxiv.org/abs/2412.15044. Moved from
-`OpenConjectures/Geometry/HyperplaneSlicingUniversal`.
+Source: B. Klartag and J. Lehec, Affirmative resolution of Bourgain's slicing problem using
+Guan's bound, Geom. Funct. Anal. 35 (2025), no. 4, 1147–1168,
+<https://doi.org/10.1007/s00039-025-00718-w> (proves this as Theorem 1.1, building on Guan's
+bound, an unrefereed preprint (arXiv:2412.09075v1); Theorem 1.2 states that the isotropic
+constants are bounded).
 -/
 public theorem_wanted conjecture_holds : conjecture
 

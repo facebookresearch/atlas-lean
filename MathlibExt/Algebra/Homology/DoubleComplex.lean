@@ -1,5 +1,5 @@
 /-
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -181,6 +181,17 @@ private theorem neg_one_pow_smul_neg_one_pow_smul {M : Type u} [AddCommGroup M] 
     ((-1 : ℤ) ^ m) • (((-1 : ℤ) ^ m) • x) = x := by
   rw [smul_smul, ← pow_add, ← two_mul, pow_mul, neg_one_sq, one_pow, one_smul]
 
+/-- Let `D` be a bounded double complex over a commutative ring. If `k + q' = n` and
+`w : D.C k q'`, then the element of `Tot D n` given by `Pi.single` at `(k, q')` with value `w`
+evaluates to zero at `(p, r)` whenever `p + r = n` and (`p ≠ k` or `r ≠ q'`). -/
+private theorem tot_single_apply_of_ne {n k q' : ℕ} (hk : k + q' = n) (w : D.C k q') {p r : ℕ}
+    (hj : p + r = n) (h : p ≠ k ∨ r ≠ q') :
+    (Pi.single (⟨(k, q'), hk⟩ : Diag n) w : Tot D n) ⟨(p, r), hj⟩ = 0 :=
+  Pi.single_eq_of_ne (M := fun j : Diag n => D.C j.1.1 j.1.2)
+    (fun e : (⟨(p, r), hj⟩ : Diag n) = ⟨(k, q'), hk⟩ => by
+      obtain ⟨rfl, rfl⟩ := Prod.mk.inj (congrArg Subtype.val e)
+      simp at h) w
+
 open Classical in
 private theorem dTot_single_vert {n k q' : ℕ} (hk : k + q' = n) (w : D.C k q')
     (h : k + (q' + 1) = n + 1) :
@@ -192,15 +203,11 @@ private theorem dTot_single_vert {n k q' : ℕ} (hk : k + q' = n) (w : D.C k q')
     congr 1
     exact Pi.single_eq_same _ _
   | succ k' =>
-    rw [dTot_apply_succ_succ]
-    have h1 : (Pi.single (⟨(k' + 1, q'), hk⟩ : Diag n) w : Tot D n) ⟨(k', q' + 1), by omega⟩ = 0 :=
-      Pi.single_eq_of_ne (fun e => by
-        have := congrArg (fun i : Diag n => i.1.1) e
-        simp only at this
-        omega) _
+    rw [dTot_apply_succ_succ, tot_single_apply_of_ne D hk w (p := k') (r := q' + 1) _
+      (Or.inl (by omega))]
     have h2 : (Pi.single (⟨(k' + 1, q'), hk⟩ : Diag n) w : Tot D n) ⟨(k' + 1, q'), by omega⟩ = w :=
       Pi.single_eq_same _ _
-    rw [h1, h2, map_zero, zero_add]
+    rw [h2, map_zero, zero_add]
 
 open Classical in
 private theorem dTot_single_eq_zero {n k q' : ℕ} (hk : k + q' = n) (w : D.C k q') (j : Diag (n + 1))
@@ -210,32 +217,14 @@ private theorem dTot_single_eq_zero {n k q' : ℕ} (hk : k + q' = n) (w : D.C k 
   simp only at hj hj' hpr
   rcases p with _ | p' <;> rcases r with _ | r'
   · exfalso; omega
-  · rw [dTot_apply_zero_succ]
-    have e : (Pi.single (⟨(k, q'), hk⟩ : Diag n) w : Tot D n) ⟨(0, r'), by omega⟩ = 0 :=
-      Pi.single_eq_of_ne (fun e => by
-        have := congrArg Subtype.val e
-        simp only [Prod.mk.injEq] at this
-        omega) _
-    rw [e, map_zero]
-  · rw [dTot_apply_succ_zero]
-    have e : (Pi.single (⟨(k, q'), hk⟩ : Diag n) w : Tot D n) ⟨(p', 0), by omega⟩ = 0 :=
-      Pi.single_eq_of_ne (fun e => by
-        have := congrArg Subtype.val e
-        simp only [Prod.mk.injEq] at this
-        omega) _
-    rw [e, map_zero]
-  · rw [dTot_apply_succ_succ]
-    have e1 : (Pi.single (⟨(k, q'), hk⟩ : Diag n) w : Tot D n) ⟨(p', r' + 1), by omega⟩ = 0 :=
-      Pi.single_eq_of_ne (fun e => by
-        have := congrArg Subtype.val e
-        simp only [Prod.mk.injEq] at this
-        omega) _
-    have e2 : (Pi.single (⟨(k, q'), hk⟩ : Diag n) w : Tot D n) ⟨(p' + 1, r'), by omega⟩ = 0 :=
-      Pi.single_eq_of_ne (fun e => by
-        have := congrArg Subtype.val e
-        simp only [Prod.mk.injEq] at this
-        omega) _
-    rw [e1, e2, map_zero, map_zero, smul_zero, add_zero]
+  · rw [dTot_apply_zero_succ, tot_single_apply_of_ne D hk w (p := 0) (r := r') _ (by omega),
+      map_zero]
+  · rw [dTot_apply_succ_zero, tot_single_apply_of_ne D hk w (p := p') (r := 0) _ (by omega),
+      map_zero]
+  · rw [dTot_apply_succ_succ,
+      tot_single_apply_of_ne D hk w (p := p') (r := r' + 1) _ (by omega),
+      tot_single_apply_of_ne D hk w (p := p' + 1) (r := r') _ (by omega),
+      map_zero, map_zero, smul_zero, add_zero]
 
 open Classical in
 private theorem stair (n : ℕ)

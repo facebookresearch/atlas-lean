@@ -16,7 +16,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -49,8 +49,8 @@ irreducible in `R`, the image of `R` in `ℚ` is exactly this subring.
 
 namespace Rat
 
-/-- The subring of `ℚ` of rationals whose denominator is coprime to `p`:
-the localization of `ℤ` at the prime `p`, viewed inside `ℚ`. -/
+/-- **Rationals localized at p.** For a natural number `p`, this is the subring of `ℚ` consisting of
+the rationals whose denominator in lowest terms is coprime to `p`. -/
 public def localizedAt (p : ℕ) : Subring ℚ where
   carrier := {q : ℚ | q.den.Coprime p}
   mul_mem' {a b} ha hb :=

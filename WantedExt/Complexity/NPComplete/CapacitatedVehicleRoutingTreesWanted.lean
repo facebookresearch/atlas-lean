@@ -16,12 +16,9 @@ Research 39 (1991), 616-622, doi:10.1287/opre.39.4.616.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
-public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import CSLibExt.Complexity.NPComplete.CapacitatedVehicleRoutingTreesDefs
 
 @[expose] public section
 
@@ -50,70 +47,22 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n`, edges as `(u, v, length)`, vertex weights (indexed by
-vertex), vehicle capacity `Q`, objective coefficients `α` (per vehicle) and `β` (per unit of
-distance), and the bound `B`. -/
-abbrev CapacitatedVehicleRoutingTreesInstance :=
-  ℕ × List (ℕ × ℕ × ℕ) × List ℕ × ℕ × ℕ × ℕ × ℕ
+/-- **CAPACITATED VEHICLE ROUTING ON TREES belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted capacitatedVehicleRoutingTrees_mem_NP :
+    capacitatedVehicleRoutingTreesDec ∈ Cslib.Complexity.NP
 
-/-- The endpoint pairs of the edge list. -/
-def endpoints (i : CapacitatedVehicleRoutingTreesInstance) : List (ℕ × ℕ) :=
-  i.2.1.map fun e => (e.1, e.2.1)
+/-- **SAT reduces to CAPACITATED VEHICLE ROUTING ON TREES.** The reduction is polynomial-time and
+preserves the decision on every bit string.
 
-/-- The graph of the instance as a `SimpleGraph (Fin n)`. -/
-def Graph (i : CapacitatedVehicleRoutingTreesInstance) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 (endpoints i)
-
-/-- The length of an edge (the length of the first list entry with these endpoints; in a
-well-formed instance there is exactly one). -/
-def edgeLength (i : CapacitatedVehicleRoutingTreesInstance) (s : Sym2 (Fin i.1)) : ℕ :=
-  ((i.2.1.find? fun e => s.map Fin.val = s(e.1, e.2.1)).map fun e => e.2.2).getD 0
-
-/-- The weight of vertex `v`. -/
-def weight (i : CapacitatedVehicleRoutingTreesInstance) (v : Fin i.1) : ℕ :=
-  i.2.2.1.getD v 0
-
-/-- Well-formedness of an instance: a simple edge list on `Fin n` (no loops, no repeated or
-reversed edges), one weight per vertex, and the graph is a tree. -/
-def WellFormed (i : CapacitatedVehicleRoutingTreesInstance) : Prop :=
-  ((endpoints i).Nodup ∧
-    ∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1 ∧ (e.2.1, e.1) ∉ endpoints i) ∧
-    i.2.2.1.length = i.1 ∧ (Graph i).IsTree
-
-/-- There are `m` closed walks `C k` at the depot `v₀ = 0` and an assignment `s` of every
-vertex of positive weight to one walk, such that every such vertex lies on its walk, the
-weight assigned to each walk is at most `Q`, and `α · m + β · (total walk length) ≤ B`. -/
-def CapacitatedVehicleRoutingTreesFeasible (i : CapacitatedVehicleRoutingTreesInstance) :
-    Prop :=
-  ∃ v₀ : Fin i.1, (v₀ : ℕ) = 0 ∧
-    ∃ (m : ℕ) (C : Fin m → (Graph i).Walk v₀ v₀) (s : {v : Fin i.1 // 0 < weight i v} → Fin m),
-      (∀ v, v.1 ∈ (C (s v)).support) ∧
-      (∀ k, ∑ v ∈ Finset.univ.filter (fun v => s v = k), weight i v.1 ≤ i.2.2.2.1) ∧
-      i.2.2.2.2.1 * m + i.2.2.2.2.2.1 * ∑ k, ((C k).edges.map (edgeLength i)).sum ≤
-        i.2.2.2.2.2.2
-
-open Classical in
-/-- CAPACITATED VEHICLE ROUTING ON TREES as a decision problem over bitstrings. -/
-noncomputable def capacitatedVehicleRoutingTreesDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := CapacitatedVehicleRoutingTreesInstance) x with
-  | some i => decide (WellFormed i ∧ CapacitatedVehicleRoutingTreesFeasible i)
-  | none => false
-
-/-- **CAPACITATED VEHICLE ROUTING ON TREES is NP-complete.** Source: Labbé, Laporte and
-Mercure (1991). -/
-public theorem_wanted capacitatedVehicleRoutingTrees_npComplete :
-    capacitatedVehicleRoutingTreesDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L capacitatedVehicleRoutingTreesDec
+For the underlying NP-hardness result: Labbé, Laporte and Mercure (1991). -/
+public theorem_wanted satDec_polyManyOneRed_capacitatedVehicleRoutingTrees :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec capacitatedVehicleRoutingTreesDec
 
 end MetaMathlibExt.Complexity.NPComplete.CapacitatedVehicleRoutingTrees

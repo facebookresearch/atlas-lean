@@ -54,87 +54,6 @@ variable {C A : CochainComplex (ModuleCat R) ℤ}
 
 variable [∀ (X₁ X₂ : GradedObject ℤ (ModuleCat R)), GradedObject.HasTensor X₁ X₂]
 
-/-- Koszul sign on a tensor summand of homogeneous cochains.
-
-For f of degree m, g of degree n and source degrees i₁+i₂=r, the map to (A⊗A)_s with s=r+m+n
-is (−1)^{ni₁}(f_{i₁} ⊗ g_{i₂}) followed by the inclusion of output degrees i₁+m and i₂+n. -/
-noncomputable def convSummand {m n : ℤ} (f : HomComplex.Cochain C A m)
-    (g : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (m + n) = s)
-    (i₁ i₂ : ℤ)
-    (hij : ComplexShape.π (ComplexShape.up ℤ) (ComplexShape.up ℤ)
-      (ComplexShape.up ℤ) ⟨i₁, i₂⟩ = r) :
-    C.X i₁ ⊗ C.X i₂ ⟶ (HomologicalComplex.tensorObj A A).X s := by
-  have h12 : i₁ + i₂ = r := hij
-  exact (n * i₁).negOnePow •
-      (f.v i₁ (i₁ + m) rfl ⊗ₘ g.v i₂ (i₂ + n) rfl) ≫
-    HomologicalComplex.ιTensorObj A A (i₁ + m) (i₂ + n) s (by omega)
-
-/-- Tensor product of homogeneous cochains.
-
-For f,g : C → A of integer degrees m,n, use the graded tensor coproduct to assemble the maps
-(−1)^{ni}(f_i⊗g_j). This gives a cochain C⊗C → A⊗A of degree m+n. -/
-noncomputable def tensorCochain {m n : ℤ} (f : HomComplex.Cochain C A m)
-    (g : HomComplex.Cochain C A n) :
-    HomComplex.Cochain (HomologicalComplex.tensorObj C C)
-      (HomologicalComplex.tensorObj A A) (m + n) :=
-  HomComplex.Cochain.mk fun r s hrs =>
-    HomologicalComplex.mapBifunctorDesc (F := curriedTensor (ModuleCat R))
-      (c := ComplexShape.up ℤ) fun i₁ i₂ hij =>
-      convSummand f g r s hrs i₁ i₂ hij
-
-/-- Degree component of the tensor product of cochains.
-
-At r,s with r+m+n=s, tensorCochain(f,g) is the coproduct descendant of the signed tensor maps
-on every source bidegree i+j=r. -/
-@[simp]
-lemma tensorCochain_v {m n : ℤ} (f : HomComplex.Cochain C A m)
-    (g : HomComplex.Cochain C A n) (r s : ℤ) (hrs : r + (m + n) = s) :
-    (tensorCochain f g).v r s hrs =
-      HomologicalComplex.mapBifunctorDesc (F := curriedTensor (ModuleCat R))
-        (c := ComplexShape.up ℤ) fun i₁ i₂ hij =>
-        convSummand f g r s hrs i₁ i₂ hij := rfl
-
-/-- Agreement with the general tensor product of Hom cochains.
-
-For cochains f,g with the same source C and target A, tensorCochain f g equals
-HomComplex.Cochain.tensor f g. Both use the sign (−1)^{ni} for the right cochain degree n and
-left source degree i. -/
-theorem tensorCochain_eq_tensor {m n : ℤ} (f : HomComplex.Cochain C A m)
-    (g : HomComplex.Cochain C A n) :
-    tensorCochain f g = HomComplex.Cochain.tensor f g := by
-  apply HomComplex.Cochain.ext
-  intro r s hrs
-  rw [tensorCochain_v, HomComplex.Cochain.tensor_v]
-  rfl
-
-/-- Zero left factor in a tensor product of cochains.
-
-For any degree-n cochain g and integer m, tensorCochain(0,g) is the zero degree-(m+n) cochain. -/
-lemma tensorCochain_zero_left {m n : ℤ} (g : HomComplex.Cochain C A n) :
-    tensorCochain (0 : HomComplex.Cochain C A m) g = 0 := by
-  apply HomComplex.Cochain.ext
-  intro r s hrs
-  rw [tensorCochain_v, HomComplex.Cochain.zero_v]
-  apply HomologicalComplex.mapBifunctor.hom_ext (c := ComplexShape.up ℤ)
-  intro i₁ i₂ hh
-  rw [HomologicalComplex.ι_mapBifunctorDesc]
-  simp only [convSummand, HomComplex.Cochain.zero_v,
-    MonoidalPreadditive.zero_tensor, smul_zero, zero_comp, comp_zero]
-
-/-- Zero right factor in a tensor product of cochains.
-
-For any degree-m cochain f and integer n, tensorCochain(f,0) is the zero degree-(m+n) cochain. -/
-lemma tensorCochain_zero_right {m n : ℤ} (f : HomComplex.Cochain C A m) :
-    tensorCochain f (0 : HomComplex.Cochain C A n) = 0 := by
-  apply HomComplex.Cochain.ext
-  intro r s hrs
-  rw [tensorCochain_v, HomComplex.Cochain.zero_v]
-  apply HomologicalComplex.mapBifunctor.hom_ext (c := ComplexShape.up ℤ)
-  intro i₁ i₂ hh
-  rw [HomologicalComplex.ι_mapBifunctorDesc]
-  simp only [convSummand, HomComplex.Cochain.zero_v,
-    MonoidalPreadditive.tensor_zero, smul_zero, zero_comp, comp_zero]
-
 variable [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
   ((curriedTensor (ModuleCat R)).obj X)]
 variable [∀ (X : ModuleCat R), PreservesColimit (Functor.empty.{0} (ModuleCat R))
@@ -154,12 +73,12 @@ variable {C' : CochainComplex (ModuleCat R) ℤ} [ComonObj C']
 /-- Graded convolution of homogeneous cochains.
 
 For a cochain comonoid C and monoid A, define f⋆g as the degree-zero coproduct Δ_C followed by
-tensorCochain(f,g) and the degree-zero multiplication μ_A. Its degree is m+n for f of degree m
-and g of degree n. -/
+HomComplex.Cochain.tensor(f,g) and the degree-zero multiplication μ_A. Its degree is m+n
+for f of degree m and g of degree n. -/
 noncomputable def conv {m n : ℤ} (f : HomComplex.Cochain C A m)
     (g : HomComplex.Cochain C A n) : HomComplex.Cochain C A (m + n) :=
   ((HomComplex.Cochain.ofHom (ComonObj.comul (X := C))).comp
-    (tensorCochain f g) (zero_add (m + n))).comp
+    (HomComplex.Cochain.tensor f g) (zero_add (m + n))).comp
     (HomComplex.Cochain.ofHom (MonObj.mul (X := A))) (add_zero (m + n))
 
 /-- Vanishing convolution with a zero left cochain.
@@ -168,7 +87,7 @@ For a cochain comonoid C, monoid A and any homogeneous g, 0⋆g=0 in the sum of 
 lemma conv_zero_left {m n : ℤ} (g : HomComplex.Cochain C A n) :
     conv (0 : HomComplex.Cochain C A m) g = 0 := by
   unfold conv
-  rw [tensorCochain_zero_left, HomComplex.Cochain.comp_zero,
+  rw [HomComplex.Cochain.tensor_zero_left, HomComplex.Cochain.comp_zero,
     HomComplex.Cochain.zero_comp]
 
 /-- Vanishing convolution with a zero right cochain.
@@ -177,7 +96,7 @@ For a cochain comonoid C, monoid A and any homogeneous f, f⋆0=0 in the sum of 
 lemma conv_zero_right {m n : ℤ} (f : HomComplex.Cochain C A m) :
     conv f (0 : HomComplex.Cochain C A n) = 0 := by
   unfold conv
-  rw [tensorCochain_zero_right, HomComplex.Cochain.comp_zero,
+  rw [HomComplex.Cochain.tensor_zero_right, HomComplex.Cochain.comp_zero,
     HomComplex.Cochain.zero_comp]
 
 /-- Monoid-morphism naturality of convolution.
@@ -203,7 +122,6 @@ theorem conv_postcomp {m n : ℤ} (f : HomComplex.Cochain C A m)
     rw [HomComplex.Cochain.ofHom_comp] at hOf
     exact hOf
   unfold conv
-  rw [tensorCochain_eq_tensor, tensorCochain_eq_tensor]
   simp only [HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain,
     HomComplex.Cochain.comp_assoc_of_second_is_zero_cochain]
   rw [hmul_ofHom]
@@ -233,7 +151,6 @@ theorem conv_precomp {m n : ℤ} (f : HomComplex.Cochain C A m)
     rw [HomComplex.Cochain.ofHom_comp] at hOf
     exact hOf
   unfold conv
-  rw [tensorCochain_eq_tensor, tensorCochain_eq_tensor]
   simp only [HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain]
   rw [← HomComplex.Cochain.comp_assoc_of_first_is_zero_cochain]
   rw [hcomul_ofHom]
@@ -244,9 +161,10 @@ theorem conv_precomp {m n : ℤ} (f : HomComplex.Cochain C A m)
 
 /-- Augmented twisting cochain in cohomological degree one.
 
-For a cochain comonoid C and monoid A over R, specify a degree-one cochain τ, comonoid
-coaugmentation η : I → C and monoid augmentation ε : A → I. Require τ∘η=0, ε∘τ=0 and δτ+τ⋆τ=0
-in degree 1+1. -/
+For a cochain comonoid C and monoid A over R, assume the stated graded tensor coproducts,
+iterated-tensor coherence and preservation of the initial colimit in both tensor variables.
+Specify a degree-one cochain τ, comonoid coaugmentation η : I → C and monoid augmentation
+ε : A → I. Require τ∘η=0, ε∘τ=0 and δτ+τ⋆τ=0 in degree 1+1. -/
 structure TwistingCochain where
   /-- Underlying degree-one homogeneous twisting cochain.
 
