@@ -20,6 +20,7 @@ $$
 
 ## Proof depends on
 
+- [A maximal-ideal power kills a finite-length module](finite-length-annihilation.md), applied to $M/M'$: since $I\subseteq\mathfrak m$, this gives $I^cM\subseteq M'$ for some $c$.
 - [Length quotient eq add of le](../../length-of-modules/quotient-lengths-and-submodules-of-finite-coleng/length-quotient-eq-add-of-le.md)
 
 ## Sources
