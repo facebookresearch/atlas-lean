@@ -1,10 +1,11 @@
 # Cell-probe lower bound for partial retroactivity
 
-In the setting of Demaine, Iacono and Langerman's Theorem 3, there is a word-register data structure whose ordinary updates and queries take $O(1)$ time on a word RAM and $O(\log n)$ on a pointer machine with arithmetic on words. A partially retroactive implementation of the same operations in their cell-probe model, with cells of at least $\log_2 n$ bits, needs $\Omega(\sqrt{r/\log r})$ amortized time for updates or queries. Here $r$ counts the updates after the point of a retroactive edit.
+In the setting of Demaine, Iacono and Langerman's Theorem 3, there is a word-register data structure whose ordinary updates and queries take $O(1)$ time on a word RAM and $O(\log n)$ on a pointer machine with arithmetic on words. A partially retroactive implementation of the same operations in their cell-probe model, with cells of at least $\log_2 n$ bits, needs $\Omega(\sqrt{r/\log r})$ amortized time for updates or queries. Here $n$ is the maximum number of elements present at any single time, and $r$ counts the updates after the point of a retroactive edit. As in the source, edits are restricted to valid ones: every update of the edited history must be legal in the state that replay reaches just before it.
 
 ## Depends on
 
 - [Partially and fully retroactive data structures](partially-and-fully-retroactive-data-structures.md)
+- [Replaying retroactive update histories](replaying-retroactive-update-histories.md)
 - Word registers start at zero. An update assigns a word or the sum or product of two registers to a named register; a query reads a named register.
 - [The cell-probe model](../../range-query-and-spatial-structures/advanced-data-structures/the-cell-probe-model.md)
 - [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)

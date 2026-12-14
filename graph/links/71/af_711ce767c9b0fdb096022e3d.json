@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/data-structures/amortized-persistent-and-concurrent-structures/retroactive-data-structures/replaying-retroactive-update-histories.md"}], "id": "af_711ce767c9b0fdb096022e3d", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.RetroactiveHistory.run"}}]}
