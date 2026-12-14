@@ -4,6 +4,7 @@
 
 - [A moving chain for equal-area polygons](moving-chain-for-equal-area-polygons-theorem.md)
 - [A common static hinged dissection of equal-area polygons](common-static-hinged-dissection-of-equal-area-polygons.md)
+- [A common dissection of equal-area polygons into orientation-preserved pieces](common-dissection-with-orientation-preserved-pieces.md)
 - [Refinement of hinged figures](refinement-of-hinged-figures.md)
 - [Tree-like and realizable hinged figures, their equivalence and their boundary](tree-like-and-realizable-hinged-figures.md)
 - [Rooted subtrees and rooted subtree movements](rooted-subtrees-and-subtree-movements.md)

@@ -2,7 +2,7 @@
 
 Every nonempty finite family $P_1,\dots,P_n$ of simple planar polygons of equal area admits one hinged figure with a planar configuration tiling each polygon. The figure has the same pieces and hinges in all these configurations. This statement does not require a legal continuous motion between the configurations or that the hinge incidence graph be a path.
 
-The pieces come from a common polygonal dissection of the family. For each target, a spanning tree of the dual graph of the pieces as they tile that target gives a tree-like hinging, with one hinge at a shared vertex for each tree edge. These hingings differ from target to target; a common refinement of them is a single hinged figure refining every target, and refinement carries planar configurations along, so that figure has a configuration tiling each polygon.
+The pieces come from a common polygonal dissection of the family in which every piece is placed in every target by an orientation-preserving rigid motion. For each target, a spanning tree of the dual graph of the pieces as they tile that target gives a tree-like hinging, with one hinge at a shared vertex for each tree edge. These hingings differ from target to target; a common refinement of them is a single hinged figure refining every target, and refinement carries planar configurations along, so that figure has a configuration tiling each polygon.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ The pieces come from a common polygonal dissection of the family. For each targe
 - [A common refinement of tree-like hinged figures with the same pieces](common-refinement-of-hinged-figures.md)
 - [Transitivity of refinement of hinged figures](transitivity-of-hinged-refinement.md)
 - [The configuration induced by a refinement](configuration-induced-by-a-refinement.md)
-- The Lowry–Wallace–Bolyai–Gerwien theorem, used without hinges to give the same set of pieces for all targets: polygons $P_1,\dots,P_n$ of equal area have a common decomposition into finitely many polygons $L_1,\dots,L_k$.
+- [A common dissection of equal-area polygons into orientation-preserved pieces](common-dissection-with-orientation-preserved-pieces.md), used without hinges to give the same set of pieces for all targets.
 
 ## Sources
 
