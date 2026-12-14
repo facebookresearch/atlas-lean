@@ -4,13 +4,14 @@ Let $M$ be a compact connected smooth Riemannian manifold without boundary of di
 
 $$-\tfrac32\partial_s^2\partial_t^2 c(\exp_x(t\xi),\exp_x(v+s\eta))\big|_{s=t=0}\ge0.$$
 
-Use the $n$-dimensional Hausdorff volume normalized to agree with Euclidean Lebesgue volume. Fix real bounds $0<\ell\le h$ such that the admissible density class is nonempty, where admissibility is a.e. measurability, integrability with integral one, and $\ell\le\rho\le h$ a.e. This is the statement that there are $0<\alpha\le1$, $C\ge0$ such that for every pair of admissible densities $\rho_0,\rho_1$ there is a homeomorphism $T:M\to M$ carrying $\rho_0\,d\mathrm{vol}$ to $\rho_1\,d\mathrm{vol}$ and minimizing $\int c(x,T(x))\rho_0(x)\,d\mathrm{vol}(x)$ among all measurable maps with that pushforward. The statement also includes that every optimal map equals $T$ almost everywhere for the source measure, and that both $T$ and $T^{-1}$ are globally Hölder with the **same** exponent $\alpha$ and constant $C$, which are fixed before choosing the pair on this manifold.
+Use the $n$-dimensional Hausdorff volume normalized to agree with Euclidean Lebesgue volume. Fix real bounds $0<\ell\le h$ such that the admissible density class is nonempty, where admissibility is a.e. measurability, integrability with integral one, and $\ell\le\rho\le h$ a.e. This is the statement that, if weak MTW holds, there are $0<\alpha\le1$, $C\ge0$ such that for every pair of admissible densities $\rho_0,\rho_1$ there is a homeomorphism $T:M\to M$ carrying $\rho_0\,d\mathrm{vol}$ to $\rho_1\,d\mathrm{vol}$ and minimizing $\int c(x,T(x))\rho_0(x)\,d\mathrm{vol}(x)$ among all measurable maps with that pushforward. The statement also includes that every optimal map equals $T$ almost everywhere for the source measure, and that both $T$ and $T^{-1}$ are globally Hölder with the **same** exponent $\alpha$ and constant $C$, which are fixed before choosing the pair on this manifold.
 
 Figalli, Gallouët and Rifford (2015) give (MTW) and the convexity of all injectivity domains as necessary for the continuity of optimal transport maps between densities bounded away from zero and infinity (their Theorem 1.3), and as sufficient in dimension two (Theorem 1.4); they wrote that proving Villani's conjecture, that all injectivity domains are convex under (MTW), "will give a very nice formulation of necessary and sufficient conditions for regularity of optimal transport maps", and they proved it for nonfocal manifolds (their Theorem 1.7). A proof of the statement here has been claimed in an OpenAI preprint, "Uniform Bi-Hölder Transport from Weak MTW" (25 September 2026).
 
 ## Depends on
 
 - [Riemannian volume](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/riemannian-volume/riemannian-volume.md)
+- [Convexity of tangent injectivity domains under weak MTW, as a statement](weak-mtw-implies-convex-tangent-injectivity-domains.md)
 
 ## Proof depends on
 

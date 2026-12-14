@@ -23,8 +23,8 @@ flowchart TD
   end
   subgraph sg1["Worker mode, scripts/worker --loop"]
     person["Person<br/>runs scripts/worker --loop"]
-    wloop["AutoformBot worker loop<br/>.autoform/work.toml<br/>proof tasks only, claims and posts,<br/>preflight read-only, never lands"]
-    wagents["Worker agents<br/>.autoform/worker.md<br/>write proofs and review text only"]
+    wloop["AutoformBot worker loop<br/>.agents/worker/work.toml<br/>proof tasks only, claims and posts,<br/>preflight read-only, never lands"]
+    wagents["Worker agents<br/>.agents/worker/worker.md<br/>write proofs and review text only"]
     maint["Maintainer<br/>lands fully approved fork heads"]
   end
   owner -->|"asks"| orch
@@ -55,8 +55,8 @@ The fleet's rules are in the
 [atlas-orchestrate-fleet](../../.agents/skills/atlas-orchestrate-fleet/SKILL.md)
 and [atlas-manage-machine](../../.agents/skills/atlas-manage-machine/SKILL.md)
 skills. The worker loop (`scripts/worker --loop`) is configured by
-[`.autoform/work.toml`](../../.autoform/work.toml) and
-[`.autoform/worker.md`](../../.autoform/worker.md): it takes proof tasks only,
+[`.agents/worker/work.toml`](../../.agents/worker/work.toml) and
+[`.agents/worker/worker.md`](../../.agents/worker/worker.md): it takes proof tasks only,
 its agents write only proofs, pull request descriptions and review text, it
 posts what they write, and it asks a maintainer to land a fork's head once it
 has all its required approvals.
@@ -134,11 +134,11 @@ reviewer, a coordinator. Split it, or give each role its own.
   keeping what every page repeats small, serving more of the explorer from
   compact data files, and hosting the full site elsewhere, from the copy each
   `main` build keeps.
-- **People's time.** Some changes need a maintainer's own approval, and few
-  maintainers means waits. Written rules help; more maintainers and trusted
-  reviewers, one list of the decisions that wait on them, and few, short
-  rules would help more. Let tools check what tools can check, and keep people
-  for what only a reader can judge, such as whether a statement says what its
-  source says.
+- **People's time.** No change waits on a maintainer's approval in person: each
+  needs an independent exact-head approval (for example, Charles Arnal's agent
+  or the maintainers' review agents) plus the maintainers' own quality and
+  security gates. More trusted reviewers and few, short rules help. Let tools
+  check what tools can check, and keep people for what only a reader can judge,
+  such as whether a statement says what its source says.
 - **Cost.** When a budget runs out, the work it pays for stops. Separate
   budgets for writing and reviewing would keep one from starving the other.
