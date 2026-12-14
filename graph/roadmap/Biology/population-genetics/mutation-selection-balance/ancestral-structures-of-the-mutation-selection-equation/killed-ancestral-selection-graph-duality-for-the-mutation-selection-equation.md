@@ -1,6 +1,6 @@
 # Killed ancestral selection graph duality for the mutation–selection equation
 
-**Setting.** Let $s \ge 0$, $u > 0$ and $\nu_0 \in [0, 1]$, with $\nu_1 = 1 - \nu_0$. In the two-type haploid Moran model of size $N$, type-0 (fit) individuals reproduce at rate $1+s$ and type-1 (unfit) individuals at rate $1$, the offspring replacing an individual chosen uniformly; every individual mutates at rate $u$ to type $i$ with probability $\nu_i$. Let $y$ solve the **mutation–selection equation**
+**Setting.** Let $s \ge 0$, $u > 0$ and $\nu_0 \in [0, 1]$, with $\nu_1 = 1 - \nu_0$. In the two-type haploid Moran model of size $N$, realized in Kurtz's random time-change form driven by unit-rate Poisson processes (the drivers need not be independent), type-0 (fit) individuals reproduce at rate $1+s$ and type-1 (unfit) individuals at rate $1$, the offspring replacing an individual chosen uniformly; every individual mutates at rate $u$ to type $i$ with probability $\nu_i$. Let $y$ solve the **mutation–selection equation**
 
 $$\frac{dy}{dt} = -s\,y(1-y) - u\nu_0\,y + u\nu_1(1-y)$$
 
@@ -22,8 +22,8 @@ $$P(R_r = 0 \mid R_0 = n) \to \bar y^{\,n} \qquad (r \to \infty).$$
 
 **Absorption (error threshold).** For $n \ge 1$ lines:
 
-1. If $\nu_0 = 1$, then $\bar y = 0$ and $P(R_r \ne \Delta) \to 0$: $R$ is absorbed in $\Delta$ almost surely.
-2. If $\nu_0 \in (0,1)$, then $P(R_r \notin \{0, \Delta\}) \to 0$: $R$ is absorbed in $\{0, \Delta\}$ almost surely.
+1. If $\nu_0 = 1$, then $\bar y = 0$ and $\sum'_{m} P(R_r = m \mid R_0 = n) \to 0$, where $\sum'$ is the sum of a summable family and is $0$ for a family that is not summable.
+2. If $\nu_0 \in (0,1)$, then $\sum'_{m} P(R_r = m+1 \mid R_0 = n) \to 0$, with $\sum'$ as in case 1.
 3. If $\nu_0 = 0$ and $u < s$, then $\bar y = u/s < 1$, $P(R_r = 0) \to (u/s)^n < 1$, $P(R_r = \Delta) = 0$ for every $r$, and $P(1 \le R_r \le K) \to 0$ for every $K$: $R$ is absorbed in $0$ with probability $(u/s)^n < 1$, and the rest of its mass leaves every finite set (the fit type persists).
 4. If $\nu_0 = 0$ and $u \ge s$, then $\bar y = 1$ and $P(R_r = 0) \to 1$: $R$ is absorbed in $0$ almost surely (the fit type is lost).
 
