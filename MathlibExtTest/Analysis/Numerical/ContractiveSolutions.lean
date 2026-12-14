@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Analysis.Numerical.ContractiveSolutions
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
@@ -145,3 +146,27 @@ example : AreContractive 0 circle (fun _ ↦ 0) :=
   areContractive_of_isStarNormal rotation_normal (fun _ hμ ↦ rotation_eigenvalue_re hμ)
     (fun t _ ↦ (circle_deriv t).hasDerivWithinAt)
     (fun t _ ↦ by simpa using (hasDerivAt_const t (0 : EuclideanSpace ℝ (Fin 2))).hasDerivWithinAt)
+
+-- The time-dependent field of `y' = -x² y` is dissipative from any time, though no single
+-- matrix gives it, and its solutions `exp (-x³ / 3) z` are contractive.
+private noncomputable def cubicDecay (z : EuclideanSpace ℝ (Fin 1)) (x : ℝ) :
+    EuclideanSpace ℝ (Fin 1) := Real.exp (-(x ^ 3 / 3)) • z
+
+private theorem cubicDecay_deriv (z : EuclideanSpace ℝ (Fin 1)) (x : ℝ) :
+    HasDerivAt (cubicDecay z) (-(x ^ 2) • cubicDecay z x) x := by
+  have h₁ : HasDerivAt (fun s : ℝ ↦ -(s ^ 3 / 3)) (-(x ^ 2)) x :=
+    ((hasDerivAt_pow 3 x).div_const 3).neg.congr_deriv (by norm_num)
+  have hd := ((Real.hasDerivAt_exp _).comp x h₁).smul_const z
+  exact hd.congr_deriv (by rw [cubicDecay, smul_smul, mul_comm])
+
+private theorem isDissipativeSystem_neg_sq_smul (x₀ : ℝ) :
+    IsDissipativeSystem x₀ (fun x (y : EuclideanSpace ℝ (Fin 1)) ↦ -(x ^ 2) • y) := by
+  intro x _ u v
+  rw [← smul_sub, real_inner_smul_left, real_inner_self_eq_norm_sq]
+  exact mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr (sq_nonneg x)) (sq_nonneg _)
+
+example (z w : EuclideanSpace ℝ (Fin 1)) (x₀ : ℝ) :
+    AreContractive x₀ (cubicDecay z) (cubicDecay w) :=
+  areContractive_of_isDissipativeSystem (isDissipativeSystem_neg_sq_smul x₀)
+    (fun x _ ↦ (cubicDecay_deriv z x).hasDerivWithinAt)
+    (fun x _ ↦ (cubicDecay_deriv w x).hasDerivWithinAt)
