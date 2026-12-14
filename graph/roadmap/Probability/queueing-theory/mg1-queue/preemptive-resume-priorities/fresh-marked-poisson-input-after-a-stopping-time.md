@@ -13,7 +13,7 @@ for the joint input, whose paths are right-continuous with left limits. Let $\ma
 - [Poisson process](../../../point-processes/poisson-processes/is-poisson-process.md)
 - [Natural filtration of a process](../../../stochastic-calculus/blumenthal-zero-one-law/natural-filtration.md)
 - [Filtrations and stopping times](../../../martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
-- [Independence of σ-fields and random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Expansion
 

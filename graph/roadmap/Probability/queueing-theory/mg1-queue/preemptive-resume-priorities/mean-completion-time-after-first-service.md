@@ -2,7 +2,7 @@
 
 In an M/G/1 queue with $\sum_j\rho_j<1$, where $\rho_j=\lambda_j E[B_j]$, let classes $j=1,\ldots,r$ have independent Poisson arrivals of rates $\lambda_j>0$ and independent service requirements, independent of arrivals, with class-$j$ law $B_j$ of finite positive mean. The unit-rate server gives strict preemptive-resume priority to smaller class indices, first come first served within each class, without switching time or loss of service. The content of the queue at time $0$ is independent of the arrivals and service requirements after time $0$, as it is when the queue starts empty or is stationary.
 
-For a class-$i$ customer let $C_i$ be the elapsed time **from its first entry into service until departure**. It includes interruptions but not the wait before first service. Set $\sigma_{i-1}=\sum_{j<i}\rho_j$, with $\sigma_0=0$. The mean completion time satisfies
+For a class-$i$ customer that arrives after time $0$, let $C_i$ be the elapsed time **from its first entry into service until departure**. It includes interruptions but not the wait before first service. Set $\sigma_{i-1}=\sum_{j<i}\rho_j$, with $\sigma_0=0$. The mean completion time satisfies
 
 $$
 E[C_i]=E[B_i]+\sigma_{i-1}E[C_i],\qquad
@@ -12,7 +12,7 @@ $$
 ## Depends on
 
 - [Poisson process](../../../point-processes/poisson-processes/is-poisson-process.md)
-- [Independence of σ-fields and random variables](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Independence of σ-fields, random variables and events](../../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 
