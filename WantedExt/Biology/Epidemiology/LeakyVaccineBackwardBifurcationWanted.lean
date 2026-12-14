@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation
 public import Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwardBifurcationBistableParams
+public import MathlibExt.Analysis.ODE.LocalExponentialStability
 
 /-!
 # Invariance and backward bifurcation for the leaky-vaccine COVID-19 model
@@ -23,6 +24,11 @@ arXiv:2311.18369v3, Eq. (11)) that are not proved there:
   `0 < N(0) ≤ Λ / μ`, there is a solution on `[0, ∞)` that stays nonnegative with
   `N(t) ≤ Λ / μ`, and every solution on `[0, ∞)` with the same initial state agrees with it
   there (Theorem 3.1).
+* `globallyStable_dfe_of_perfect`: for admissible parameters with `ρ = 1`, `ω = 0` and
+  `R₀ < 1`, the disease-free equilibrium is Lyapunov stable and every forward solution starting
+  in `Ω` (nonnegative entries, `N(0) ≤ Λ / μ`) converges to it (Theorem 3.8).
+* `not_isLyapunovStable_dfe`: for admissible parameters with `R₀ > 1`, the disease-free
+  equilibrium is not Lyapunov stable (the instability in Theorem 3.4).
 
 `backwardBifurcation_bistableParams` is proved in
 `Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwardBifurcationBistableParams`.
@@ -32,7 +38,8 @@ arXiv:2311.18369v3, Eq. (11)) that are not proved there:
 
 namespace WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted
 
-open Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation
+open Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation MathlibExt.Analysis.ODE
+open Filter Topology
 
 /-- **Positive invariance and well-posedness.** For admissible parameters and an initial state
 `x₀` with nonnegative entries and `0 < N(x₀) ≤ Λ / μ`, there is a solution `x` on `[0, ∞)` with
@@ -48,5 +55,30 @@ theorem_wanted exists_unique_solution {P : Params} (hP : P.Valid)
       (∀ t, 0 ≤ t → (∀ i, 0 ≤ x t i) ∧ totalPopulation (x t) ≤ P.Λ / P.μ) ∧
       ∀ y : ℝ → Fin 4 ⊕ Fin 4 → ℝ, y 0 = x₀ → (∀ t, 0 ≤ t → HasDerivAt y (field P (y t)) t) →
         ∀ t, 0 ≤ t → y t = x t
+
+/-- **Global asymptotic stability of the disease-free state for a perfect, permanent vaccine.**
+For admissible parameters with vaccine efficacy `ρ = 1`, no loss of immunity (`ω = 0`) and
+`R₀ < 1`, the disease-free equilibrium is Lyapunov stable for the forward solutions of the model
+(`IsLyapunovStable`), and every forward solution starting in the region `Ω` of Theorem 3.1, with
+nonnegative entries and `N(0) ≤ Λ / μ`, converges to it as `t → ∞`.
+
+Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Theorem 3.8, and Appendix D.
+The source proves Theorem 3.8 with a Lyapunov function on the part of `Ω` where `A₁ = I₁ = 0`. -/
+theorem_wanted globallyStable_dfe_of_perfect {P : Params} (hP : P.Valid) (hρ : P.ρ = 1)
+    (hω : P.ω = 0) (hR : reproductionNumber P < 1) :
+    IsLyapunovStable (field P) (dfe P) ∧
+      ∀ x : ℝ → Fin 4 ⊕ Fin 4 → ℝ, IsForwardSolution (field P) x → (∀ i, 0 ≤ x 0 i) →
+        totalPopulation (x 0) ≤ P.Λ / P.μ → Tendsto x atTop (𝓝 (dfe P))
+
+/-- **Instability of the disease-free state above the threshold.** For admissible parameters
+with `R₀ > 1`, the disease-free equilibrium is not Lyapunov stable for the forward solutions of
+the model (`IsLyapunovStable`): there is `ε > 0` such that, however close to it, some forward
+solution starts and later leaves its `ε`-ball.
+
+Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Theorem 3.4 ("unstable
+whenever `R₀ > 1`"); `exists_re_pos_of_one_lt_reproductionNumber` gives the linearization's
+eigenvalue with positive real part. -/
+theorem_wanted not_isLyapunovStable_dfe {P : Params} (hP : P.Valid)
+    (hR : 1 < reproductionNumber P) : ¬ IsLyapunovStable (field P) (dfe P)
 
 end WantedExt.Biology.Epidemiology.LeakyVaccineBackwardBifurcationWanted
