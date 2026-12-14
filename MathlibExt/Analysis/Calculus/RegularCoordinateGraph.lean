@@ -43,12 +43,13 @@ private theorem coord_inj (hX : ContinuousOn X (Ioo a b))
 /-- **Global inverse for a regular real coordinate on an open interval.**
 Suppose $X$ is $C^1$ on $(a,b)$ and $X'(t)\ne0$ throughout that interval. Then $X$ is injective
 there, and its image is an open interval (possibly empty or unbounded). At every $X(t)$ in that
-image the inverse parameter function has derivative $1/X'(t)$. Its values outside the image
-can be assigned arbitrarily.
+image the inverse parameter function has derivative $1/X'(t)$. Values outside the open image
+do not affect that derivative.
 
-Source: posed as an exercise in Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/),
-§8.5, Exercise 8.5.6, p. 58, with the inverse function theorem, Theorem 8.5.1, p. 51. The global
-coordinate inverse and its derivative are derived here from the hypotheses of the planar exercise.
+Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §8.5, Theorem 8.5.1,
+p. 51, gives the local inverse and its derivative. Exercise 8.5.6, p. 58, asks for a global
+graph of a planar curve. The inverse of its first coordinate on the entire image and the
+derivative formula there are derived here.
 -/
 theorem inverse_coordinate_on_interval (hX : ContDiffOn ℝ 1 X (Ioo a b))
     (hn : ∀ t ∈ Ioo a b, deriv X t ≠ 0) :

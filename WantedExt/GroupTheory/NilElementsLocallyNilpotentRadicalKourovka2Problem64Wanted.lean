@@ -17,7 +17,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Matrix.Mul
-public import WantedExt.GroupTheory.LocallyNilpotentShared
+public import MathlibExt.GroupTheory.LocallyNilpotentShared
 
 @[expose] public section
 
