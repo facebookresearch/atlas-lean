@@ -677,6 +677,7 @@ PUBLIC_DOIS = (
     "https://doi.org/10.1137/S0895480198349014",
     "https://doi.org/10.1112/S0024609305004261",
     "doi:10.1142/S0129054103001820",
+    "https://doi.org/10.4153/S0008439521000047",
 )
 PUBLIC_PII_URL = (
     "https://www.sciencedirect.com/science/article/pii/S0001870810002471"
@@ -753,6 +754,7 @@ class CitationSlots(unittest.TestCase):
         for text in (
             "doi:10.1017/" + pii,
             "https://doi.org/10.1017/" + pii,
+            "doi:10.4153/" + pii,
             "https://www.sciencedirect.com/science/article/pii/" + pii,
         ):
             self.assertEqual(gate.scan(text, "text", citation_start=0), [])
@@ -768,6 +770,7 @@ class CitationSlots(unittest.TestCase):
             "https://sciencedirect.com/science/article/pii/" + pii,
             "doi:10.1017/" + synthetic_pii(issn7="0000000"),
             "doi:10.1017/" + synthetic_pii(corrupt=True),
+            "doi:10.4153/" + synthetic_pii(corrupt=True),
         )
         for text in texts:
             ref = text[text.rindex("S") :]
