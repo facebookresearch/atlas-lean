@@ -158,6 +158,9 @@ def uncafAxiom {n : ℕ} (atoms : List (UncafAtom L n)) : L.Sentence :=
 
 /-- A sentence is an UNCAF axiom if it is `uncafAxiom atoms` for some list of atomic formulae.
 
+Here the list of atoms may be empty and `n` may be `0`; over nonempty structures such a sentence
+is false, like the UNCAF axiom `∀ x ¬ (x = x)`, so `𝒯(uncaf(T))` is unchanged.
+
 Source: [C. P. Chambers, F. Echenique and E. Shmaya, *The axiomatic structure of empirical
 content* (Section III, p. 2309, Definition 4)][chambers2014axiomatic]. -/
 def IsUncaf (φ : L.Sentence) : Prop :=
@@ -179,7 +182,7 @@ section Realize
 
 variable {M : Type*} [L.Structure M]
 
-/-- Truth of an atomic formula under an assignment `xs` of the variables.
+/- Truth of an atomic formula under an assignment `xs` of the variables.
 
 Source: derived here. -/
 theorem UncafAtom.realize_toBoundedFormula {n : ℕ} (a : UncafAtom L n) (xs : Fin n → M) :
@@ -190,7 +193,7 @@ theorem UncafAtom.realize_toBoundedFormula {n : ℕ} (a : UncafAtom L n) (xs : F
       | .rel R s => Structure.RelMap R (xs ∘ s) := by
   cases a <;> simp [UncafAtom.toBoundedFormula, Function.comp_def]
 
-/-- A conjunction is true exactly when each of its atomic formulae is.
+/- A conjunction is true exactly when each of its atomic formulae is.
 
 Source: derived here. -/
 theorem realize_conjunction {n : ℕ} (atoms : List (UncafAtom L n)) (xs : Fin n → M) :
@@ -203,7 +206,7 @@ theorem realize_conjunction {n : ℕ} (atoms : List (UncafAtom L n)) (xs : Fin n
       forall_eq_or_imp] at ih ⊢
     rw [ih]
 
-/-- An UNCAF axiom is true in `M` exactly when no assignment of the variables makes every one
+/- An UNCAF axiom is true in `M` exactly when no assignment of the variables makes every one
 of its atomic formulae true.
 
 Source: derived here. -/
@@ -236,7 +239,7 @@ noncomputable def dataSetAtoms [Finite (Σ l, L.Relations l)] (D : Type*) [L.Str
       ((Finset.univ : Finset (Σ s : Σ l, L.Relations l, Fin s.1 → D)).toList.filterMap fun q =>
         if Structure.RelMap q.1.2 q.2 then some (UncafAtom.rel q.1.2 (e.symm ∘ q.2)) else none)
 
-/-- The atomic formulae of `dataSetAtoms D` are the inequalities of distinct variables and the
+/- The atomic formulae of `dataSetAtoms D` are the inequalities of distinct variables and the
 observed relations of `D`.
 
 Source: derived here. -/
@@ -288,6 +291,9 @@ assigned objects with the observed relations of the axiom form a data set that `
 and that no member of `T` rationalizes. Conversely, a data set `D` that falsifies `T` gives the
 UNCAF axiom `φ_D` saying that no distinct objects carry the relations of `D`; it is true in every
 member of `T`, so it holds in `M`, and then `M` does not rationalize `D`.
+
+The source's relation symbols have positive arities; the proof does not use this, and an axiom
+with no variables is handled with a one-point data set.
 
 Source: [C. P. Chambers, F. Echenique and E. Shmaya, *The axiomatic structure of empirical
 content* (Section III, p. 2309, Theorem 1, and Appendix A, pp. 2315–2316, Lemma 1 and the proof of
