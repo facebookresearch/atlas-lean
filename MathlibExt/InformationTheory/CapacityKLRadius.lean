@@ -658,7 +658,7 @@ There is exactly one minimizing law.
 
 Source: Y. Polyanskiy and Y. Wu, [*Information Theory: From Coding to
 Learning*](https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf), prepublication
-version of August 16, 2024, §5.4, Theorem 5.9, equation (5.10). -/
+version of August 16, 2024, §5.4, Theorem 5.9, equations (5.7) and (5.10). -/
 theorem capacity_eq_row_radius [Nonempty X] (hfin : (⨆ P, mutualInfoNats W P) < ⊤) :
     let C := ⨆ P, mutualInfoNats W P
     (∃! R : ProbabilityMeasure Y, (⨆ x, klDiv (W x) R) = C) ∧
