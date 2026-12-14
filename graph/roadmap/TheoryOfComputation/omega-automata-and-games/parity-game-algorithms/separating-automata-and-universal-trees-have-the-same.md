@@ -9,6 +9,7 @@ sizes (Czerwiński, Daviaud, Fijalkow, Jurdziński, Lazić and Parys).
 ## Depends on
 
 - [Separating automata for parity games](separating-automata-for-parity-games.md)
+- [Safety automaton acceptance](accepts-iff.md)
 - [Universal trees](ordered-and-universal-trees/universal-trees.md)
 
 ## Sources
