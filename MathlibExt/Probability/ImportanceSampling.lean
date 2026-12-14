@@ -40,30 +40,47 @@ section Density
 
 variable {g : ℝ → ℝ}
 
-/-- Integrals against the law with density `g`. -/
-lemma integral_withDensity_ofReal (hgm : Measurable g) (hg : 0 ≤ g) (φ : ℝ → ℝ) :
-    ∫ x, φ x ∂(volume.withDensity fun x ↦ ENNReal.ofReal (g x)) = ∫ x, g x * φ x := by
+lemma integral_withDensity_ofReal_measure {α : Type*} [MeasurableSpace α]
+    (ν : Measure α) {g : α → ℝ} (hgm : Measurable g) (hg : 0 ≤ g) (φ : α → ℝ) :
+    ∫ x, φ x ∂(ν.withDensity fun x ↦ ENNReal.ofReal (g x)) = ∫ x, g x * φ x ∂ν := by
   rw [show (fun x ↦ ENNReal.ofReal (g x)) = fun x ↦ ((g x).toNNReal : ℝ≥0∞) from rfl,
     integral_withDensity_eq_integral_smul hgm.real_toNNReal]
   congr 1
   ext x
   simp [NNReal.smul_def, Real.coe_toNNReal _ (hg x)]
 
-lemma integrable_withDensity_ofReal_iff (hgm : Measurable g) (hg : 0 ≤ g) (φ : ℝ → ℝ) :
-    Integrable φ (volume.withDensity fun x ↦ ENNReal.ofReal (g x)) ↔
-      Integrable fun x ↦ g x * φ x := by
+/-- Integrals against the law with density `g`. -/
+lemma integral_withDensity_ofReal (hgm : Measurable g) (hg : 0 ≤ g) (φ : ℝ → ℝ) :
+    ∫ x, φ x ∂(volume.withDensity fun x ↦ ENNReal.ofReal (g x)) = ∫ x, g x * φ x :=
+  integral_withDensity_ofReal_measure volume hgm hg φ
+
+lemma integrable_withDensity_ofReal_measure_iff {α : Type*} [MeasurableSpace α]
+    (ν : Measure α) {g : α → ℝ} (hgm : Measurable g) (hg : 0 ≤ g) (φ : α → ℝ) :
+    Integrable φ (ν.withDensity fun x ↦ ENNReal.ofReal (g x)) ↔
+      Integrable (fun x ↦ g x * φ x) ν := by
   rw [show (fun x ↦ ENNReal.ofReal (g x)) = fun x ↦ ((g x).toNNReal : ℝ≥0∞) from rfl,
     integrable_withDensity_iff_integrable_smul hgm.real_toNNReal]
   refine integrable_congr (Eventually.of_forall fun x ↦ ?_)
   simp [NNReal.smul_def, Real.coe_toNNReal _ (hg x)]
 
-/-- The law with a probability density `g` is a probability measure. -/
-lemma isProbabilityMeasure_withDensity_ofReal (hg : 0 ≤ g) (hgi : Integrable g)
-    (hg1 : ∫ x, g x = 1) :
-    IsProbabilityMeasure (volume.withDensity fun x ↦ ENNReal.ofReal (g x)) := by
+lemma integrable_withDensity_ofReal_iff (hgm : Measurable g) (hg : 0 ≤ g) (φ : ℝ → ℝ) :
+    Integrable φ (volume.withDensity fun x ↦ ENNReal.ofReal (g x)) ↔
+      Integrable fun x ↦ g x * φ x :=
+  integrable_withDensity_ofReal_measure_iff volume hgm hg φ
+
+lemma isProbabilityMeasure_withDensity_ofReal_measure {α : Type*} [MeasurableSpace α]
+    (ν : Measure α) {g : α → ℝ} (hg : 0 ≤ g) (hgi : Integrable g ν)
+    (hg1 : ∫ x, g x ∂ν = 1) :
+    IsProbabilityMeasure (ν.withDensity fun x ↦ ENNReal.ofReal (g x)) := by
   constructor
   rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
     ← ofReal_integral_eq_lintegral_ofReal hgi (Eventually.of_forall hg), hg1, ENNReal.ofReal_one]
+
+/-- The law with a probability density `g` is a probability measure. -/
+lemma isProbabilityMeasure_withDensity_ofReal (hg : 0 ≤ g) (hgi : Integrable g)
+    (hg1 : ∫ x, g x = 1) :
+    IsProbabilityMeasure (volume.withDensity fun x ↦ ENNReal.ofReal (g x)) :=
+  isProbabilityMeasure_withDensity_ofReal_measure volume hg hgi hg1
 
 end Density
 
@@ -115,16 +132,19 @@ section Optimal
 
 variable {a g : ℝ → ℝ}
 
-/-- Cauchy-Schwarz core of id 100: for a density `g` that is almost everywhere positive where
-`a` is,
-`(∫ a)² ≤ ∫ a² / g`. -/
-theorem sq_integral_le_integral_sq_div (ha : 0 ≤ a) (hg : 0 ≤ g) (ham : Measurable a)
-    (hgm : Measurable g) (hgi : Integrable g) (hg1 : ∫ x, g x = 1)
-    (hsupp : ∀ᵐ x, g x = 0 → a x = 0) (hint : Integrable fun x ↦ a x ^ 2 / g x) :
-    (∫ x, a x) ^ 2 ≤ ∫ x, a x ^ 2 / g x := by
-  set F : ℝ → ℝ := fun x ↦ a x / √(g x)
-  set G : ℝ → ℝ := fun x ↦ √(g x)
-  have hFG : ∀ᵐ x, F x * G x = a x := by
+/-- Cauchy–Schwarz for importance weights over a base measure: if `g` integrates to one,
+`a` is nonnegative and vanishes almost everywhere where `g` vanishes, and `a² / g` is
+integrable, then the square of the integral of `a` is bounded by the integral of `a² / g`.
+
+Source: derived here by using the Cauchy–Schwarz argument over the given measure. -/
+theorem sq_integral_le_integral_sq_div_measure {α : Type*} [MeasurableSpace α]
+    {ν : Measure α} {a g : α → ℝ} (ha : 0 ≤ a) (hg : 0 ≤ g) (ham : Measurable a)
+    (hgm : Measurable g) (hgi : Integrable g ν) (hg1 : ∫ x, g x ∂ν = 1)
+    (hsupp : ∀ᵐ x ∂ν, g x = 0 → a x = 0) (hint : Integrable (fun x ↦ a x ^ 2 / g x) ν) :
+    (∫ x, a x ∂ν) ^ 2 ≤ ∫ x, a x ^ 2 / g x ∂ν := by
+  set F : α → ℝ := fun x ↦ a x / √(g x)
+  set G : α → ℝ := fun x ↦ √(g x)
+  have hFG : ∀ᵐ x ∂ν, F x * G x = a x := by
     filter_upwards [hsupp] with x hx
     by_cases hgx : g x = 0
     · simp [F, G, hgx, hx hgx]
@@ -137,27 +157,36 @@ theorem sq_integral_le_integral_sq_div (ha : 0 ≤ a) (hg : 0 ≤ g) (ham : Meas
   have hG2 : ∀ x, G x ^ 2 = g x := fun x ↦ Real.sq_sqrt (hg x)
   have hFm : Measurable F := ham.div hgm.sqrt
   have hGm : Measurable G := hgm.sqrt
-  have hFL : MemLp F (ENNReal.ofReal 2) volume := by
+  have hFL : MemLp F (ENNReal.ofReal 2) ν := by
     rw [show ENNReal.ofReal 2 = 2 by simp, memLp_two_iff_integrable_sq hFm.aestronglyMeasurable]
     simpa [hF2] using hint
-  have hGL : MemLp G (ENNReal.ofReal 2) volume := by
+  have hGL : MemLp G (ENNReal.ofReal 2) ν := by
     rw [show ENNReal.ofReal 2 = 2 by simp, memLp_two_iff_integrable_sq hGm.aestronglyMeasurable]
     simpa [hG2] using hgi
-  have hCS := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := volume) Real.HolderConjugate.two_two
+  have hCS := integral_mul_le_Lp_mul_Lq_of_nonneg (μ := ν) Real.HolderConjugate.two_two
     (Eventually.of_forall fun x ↦ div_nonneg (ha x) (Real.sqrt_nonneg _))
     (Eventually.of_forall fun x ↦ Real.sqrt_nonneg _) hFL hGL
-  have e1 : ∫ x, F x * G x = ∫ x, a x := integral_congr_ae hFG
-  have e2 : ∫ x, F x ^ (2 : ℝ) = ∫ x, a x ^ 2 / g x := by
+  have e1 : ∫ x, F x * G x ∂ν = ∫ x, a x ∂ν := integral_congr_ae hFG
+  have e2 : ∫ x, F x ^ (2 : ℝ) ∂ν = ∫ x, a x ^ 2 / g x ∂ν := by
     congr 1; ext x; rw [Real.rpow_two, hF2]
-  have e3 : ∫ x, G x ^ (2 : ℝ) = 1 := by
+  have e3 : ∫ x, G x ^ (2 : ℝ) ∂ν = 1 := by
     rw [← hg1]; congr 1; ext x; rw [Real.rpow_two, hG2]
   rw [e1, e2, e3, Real.one_rpow, mul_one] at hCS
-  have hV : 0 ≤ ∫ x, a x ^ 2 / g x :=
+  have hV : 0 ≤ ∫ x, a x ^ 2 / g x ∂ν :=
     integral_nonneg fun x ↦ div_nonneg (sq_nonneg _) (hg x)
-  have hA : 0 ≤ ∫ x, a x := integral_nonneg ha
-  calc (∫ x, a x) ^ 2 ≤ ((∫ x, a x ^ 2 / g x) ^ (1 / (2 : ℝ))) ^ 2 := by gcongr
-    _ = ∫ x, a x ^ 2 / g x := by
+  have hA : 0 ≤ ∫ x, a x ∂ν := integral_nonneg ha
+  calc (∫ x, a x ∂ν) ^ 2 ≤ ((∫ x, a x ^ 2 / g x ∂ν) ^ (1 / (2 : ℝ))) ^ 2 := by gcongr
+    _ = ∫ x, a x ^ 2 / g x ∂ν := by
       rw [← Real.sqrt_eq_rpow, Real.sq_sqrt hV]
+
+/-- Cauchy-Schwarz core of id 100: for a density `g` that is almost everywhere positive where
+`a` is,
+`(∫ a)² ≤ ∫ a² / g`. -/
+theorem sq_integral_le_integral_sq_div (ha : 0 ≤ a) (hg : 0 ≤ g) (ham : Measurable a)
+    (hgm : Measurable g) (hgi : Integrable g) (hg1 : ∫ x, g x = 1)
+    (hsupp : ∀ᵐ x, g x = 0 → a x = 0) (hint : Integrable fun x ↦ a x ^ 2 / g x) :
+    (∫ x, a x) ^ 2 ≤ ∫ x, a x ^ 2 / g x :=
+  sq_integral_le_integral_sq_div_measure ha hg ham hgm hgi hg1 hsupp hint
 
 /-- Under the optimal density `g* = a / ∫ a`, the integrand `a² / g*` is `(∫ a) a`. -/
 lemma sq_div_optimal_eq (x : ℝ) : a x ^ 2 / (a x / ∫ y, a y) = (∫ y, a y) * a x := by
@@ -337,9 +366,19 @@ def admissibleDensities (f h : ℝ → ℝ) : Set (ℝ → ℝ) :=
   {g | 0 ≤ g ∧ Measurable g ∧ Integrable g ∧ ∫ x, g x = 1 ∧ (∀ᵐ x, g x = 0 → h x * f x = 0) ∧
     Integrable fun x ↦ (h x * f x) ^ 2 / g x}
 
+/-- Normalize the absolute weighted integrand against the base measure `ν` to obtain
+its optimal proposal density. When the integral of `|w|` is positive this is a density;
+no normalization claim is made if that integral is zero.
+
+Source: [Kroese, *Monte Carlo Methods* (§6.5.1, Eq. (6.15), p. 114)][kroese2011montecarlo].
+The formulation over a general base measure is derived here. -/
+noncomputable def optimalProposal {α : Type*} [MeasurableSpace α]
+    (ν : Measure α) (w : α → ℝ) : α → ℝ :=
+  fun x ↦ |w x| / ∫ y, |w y| ∂ν
+
 /-- The optimal density `g* = |h f| / ∫ |h f|` of id 100. -/
 noncomputable def optimalDensity (f h : ℝ → ℝ) : ℝ → ℝ :=
-  fun x ↦ |h x * f x| / ∫ y, |h y * f y|
+  optimalProposal volume (fun x ↦ h x * f x)
 
 /-- The variance of one term under an admissible `g` is `∫ (h f)² / g - (E_f[h])²`. -/
 lemma variance_eq_of_mem_admissibleDensities (hfm : Measurable f) (hhm : Measurable h)
