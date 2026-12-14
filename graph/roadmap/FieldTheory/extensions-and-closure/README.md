@@ -3,6 +3,7 @@
 Algebraic field extensions and closures: minimal polynomials, separable and purely inseparable extensions, base change to separably closed fields, algebraic closures of series fields and quasi-algebraically closed fields.
 
 - [Field theory reading route](field-theory-reading-route.md)
+- [Algebraic extensions and degree](algebraic-extensions-and-degree/README.md)
 - [Linearly disjoint field extensions](linearly-disjoint-field-extensions/README.md)
 - [Minimal polynomials and integrality](minimal-polynomials-and-integrality/README.md)
 - [Puiseux's theorem](puiseux-s-theorem/README.md)
