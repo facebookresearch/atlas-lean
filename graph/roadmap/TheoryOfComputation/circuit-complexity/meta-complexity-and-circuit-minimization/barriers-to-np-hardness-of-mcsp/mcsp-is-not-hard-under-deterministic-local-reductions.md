@@ -1,6 +1,6 @@
 # MCSP is not hard under deterministic local reductions
 
-Whether MCSP is NP-complete is open. No reduction computing each output bit in time $n^{\delta}$ with $\delta<1/2$ reduces even PARITY to MCSP, so MCSP is not $\mathrm{AC}^0[2]$-hard under such reductions; in particular it is not NP-complete under reductions of that kind, which suffice for many NP-complete problems (see Remarks).
+Whether MCSP is NP-complete is open. No reduction computing each output bit in time $n^{\delta}$ with $\delta<1/2$ reduces even PARITY to MCSP, so MCSP is not $\mathrm{AC}^0[2]$-hard under such reductions, although reductions of that kind suffice for many NP-complete problems (see Remarks).
 
 A [$\mathrm{TIME}(t(n))$ reduction](local-time-t-n-reductions.md) computes any single bit of its output in time $O(t(n))$ with random access to the input.
 
