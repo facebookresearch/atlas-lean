@@ -2450,11 +2450,11 @@ section Cycle
 variable {P : Type u} [CommRing P]
 
 omit [CommRing P] in
-private theorem concat_inl {J I : Type} [LinearOrder J] [LinearOrder I]
+private theorem concat_inl {J I : Type}
     (f : J → P) (x : I → P) (j : J) : concat f x (toLex (Sum.inl j)) = f j := rfl
 
 omit [CommRing P] in
-private theorem concat_inr {J I : Type} [LinearOrder J] [LinearOrder I]
+private theorem concat_inr {J I : Type}
     (f : J → P) (x : I → P) (i : I) : concat f x (toLex (Sum.inr i)) = x i := rfl
 
 variable {n : ℕ}
@@ -4738,7 +4738,7 @@ namespace JacobianSquarePresentation.Assembly
 open scoped TensorProduct
 
 private theorem solution
-    {R : Type*} [CommRing R] [IsDomain R] [IsNoetherianRing R] {A : Type*} [CommRing A]
+    {R : Type*} [CommRing R] {A : Type*} [CommRing A]
         [Algebra R A]
     [Module.Free R A] [Module.Finite R A]
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι R A)
