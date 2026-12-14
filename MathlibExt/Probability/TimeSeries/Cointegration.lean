@@ -25,20 +25,27 @@ representing a long-run equilibrium relation (Engle and Granger 1987).
 
 ## i. Overview
 
-`IsI0` is a causal moving-average representation `Y_t = m + ∑_{j≥0} Ψ_j ε_{t-j}` (as an a.e.
-equality, since the series need not converge everywhere) with i.i.d., mean-zero,
-square-integrable innovations `ε`, absolutely summable weighted coefficients
-`∑_j j ‖Ψ_j‖ < ∞`, and nonzero long-run impact `∑_j Ψ_j ≠ 0`. `totalVariance` is
-`E‖Y_t - E[Y_t]‖²`, the trace of the covariance matrix at time `t`; `IsI1` is nonstationary
-(`totalVariance` not constant over time, as for a random walk) with `I(0)` first difference.
-`cointegratingVectors` is the set of `β` with `β^T X` stationary; `cointegratingRank` is the
-dimension of its span; `IsCointegratingMatrix` is a `p × r` matrix whose columns are a basis
-of that span.
+`IsI0` is a causal moving-average representation `Y_t = m + ∑_{j≥0} Ψ_j(ε_{t-j})` (as an a.e.
+equality, since the series need not converge everywhere), driven by innovations `ε` valued in
+a possibly *different* space `Fin k → ℝ` than `Y`'s own space `E` (so that a real-valued linear
+combination `β^T X_t` of a vector `I(0)` process can still be driven by genuinely
+vector-valued innovations, rather than forcing `Y`'s own driving noise to live in `Y`'s space).
+The innovations are i.i.d., mean-zero, square-integrable, with a *nondegenerate* covariance (no
+nonzero linear functional of them is a.e. constant: this rules out padding `ε` with an inert
+extra coordinate solely to make `Ψ(1) ≠ 0` hold with no corresponding genuine randomness), the
+weighted coefficients are absolutely summable (`∑_j j ‖Ψ_j‖ < ∞`), and the long-run impact is
+nonzero (`∑_j Ψ_j ≠ 0`).
+
+`IsStationary` is strict stationarity: for every shift, the law of the *whole* shifted sequence
+(as a random element of `ℤ → E`) equals the law of the unshifted sequence. `IsI1` is the
+negation of `IsStationary` together with an `I(0)` first difference. `cointegratingVectors` is
+the set of `β` with `β^T X` stationary; `cointegratingRank` is the dimension of its span;
+`IsCointegratingMatrix` is a `p × r` matrix whose columns are a basis of that span.
 
 ## ii. Key results
 
 - `MathlibExt.Probability.TimeSeries.Cointegration.IsI0`: integration of order zero.
-- `MathlibExt.Probability.TimeSeries.Cointegration.totalVariance`: `E‖Y_t - E[Y_t]‖²`.
+- `MathlibExt.Probability.TimeSeries.Cointegration.IsStationary`: strict stationarity.
 - `MathlibExt.Probability.TimeSeries.Cointegration.IsI1`: integration of order one.
 - `MathlibExt.Probability.TimeSeries.Cointegration.IsCointegrated`: Engle-Granger
   cointegration of a vector process.
@@ -52,6 +59,9 @@ of that span.
 - B. Cointegration
 
 ## iv. References
+
+Derived here from the following (see individual docstrings for exact attribution of each
+clause; none of them states this formalization verbatim):
 
 - Robert F. Engle and C. W. J. Granger, "Co-Integration and Error Correction:
   Representation, Estimation, and Testing", Econometrica 55(2):251-276, 1987,
@@ -70,48 +80,61 @@ open MeasureTheory ProbabilityTheory
 namespace MathlibExt.Probability.TimeSeries.Cointegration
 
 /-- **Integration of order zero**, `Y_t ~ I(0)`: `Y` admits a causal moving-average
-representation `Y_t = m + ∑_{j≥0} Ψ_j(ε_{t-j})` (an a.e. equality in `t`) with innovations `ε`
-that are independent, identically distributed, mean-zero and square-integrable, absolutely
-summable weighted coefficients `∑_j j ‖Ψ_j‖ < ∞`, and nonzero long-run impact
-`∑_j Ψ_j ≠ 0`.
+representation `Y_t = m + ∑_{j≥0} Ψ_j(ε_{t-j})` (an a.e. equality for every `t`, since the
+series need not converge everywhere) with innovations `ε` valued in `Fin k → ℝ` (a space that
+may differ from `Y`'s own space `E`, so a real-valued combination of a vector process can still
+be driven by vector-valued innovations) that are independent, identically distributed,
+mean-zero, square-integrable, with nondegenerate covariance (`∀ v ≠ 0, 0 < Var (v ∘ ε_0)`: no
+nonzero linear functional of the innovations is a.e. constant), absolutely summable weighted
+coefficients `∑_j j ‖Ψ_j‖ < ∞`, and nonzero long-run impact `∑_j Ψ_j ≠ 0`.
+
+The page states no fixed dimension for the innovations, i.i.d.-ness, mean-zero-ness,
+finite-covariance-ness, summability and nonzero long-run impact. Derived here: the
+nondegenerate-covariance clause, needed because otherwise a degenerate extra innovation
+coordinate (one that is a.e. constant) could make `Ψ(1) ≠ 0` hold with no genuine driving
+randomness.
 
 Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, Section 2,
 doi:10.2307/1913236. -/
 def IsI0 {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
     (Y : ℤ → Ω → E) (μ : Measure Ω) : Prop :=
-  ∃ (m : E) (Ψ : ℕ → E →L[ℝ] E) (ε : ℤ → Ω → E),
+  ∃ (k : ℕ) (m : E) (Ψ : ℕ → (Fin k → ℝ) →L[ℝ] E) (ε : ℤ → Ω → Fin k → ℝ),
     iIndepFun ε μ ∧
       (∀ t, IdentDistrib (ε t) (ε 0) μ μ) ∧
       MemLp (ε 0) 2 μ ∧
       (∫ ω, ε 0 ω ∂μ) = 0 ∧
+      (∀ v : (Fin k → ℝ) →L[ℝ] ℝ, v ≠ 0 → 0 < variance (fun ω => v (ε 0 ω)) μ) ∧
       Summable (fun j : ℕ => (j : ℝ) * ‖Ψ j‖) ∧
       (∑' j : ℕ, Ψ j) ≠ 0 ∧
       ∀ t : ℤ, Y t =ᵐ[μ] fun ω => m + ∑' j : ℕ, Ψ j (ε (t - (j : ℤ)) ω)
 
-/-- The total variance `E‖Y_t - E[Y_t]‖²` of `Y` at time `t`: the trace of its covariance
-matrix. A process with non-constant `totalVariance`, such as a random walk, is nonstationary
-(`IsI1`'s witness of nonstationarity). -/
-noncomputable def totalVariance {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
-    (Y : ℤ → Ω → E) (μ : Measure Ω) (t : ℤ) : ℝ :=
-  ∫ ω, ‖Y t ω - (∫ ω', Y t ω' ∂μ)‖ ^ 2 ∂μ
+/-- **Strict stationarity**: for every integer shift `k`, the law of the whole shifted
+sequence `(t ↦ X (t + k))`, as a random element of `ℤ → E`, equals the law of the whole
+unshifted sequence `(t ↦ X t)`.
 
-/-- **Integration of order one**, `X_t ~ I(1)`: `X` is nonstationary (`totalVariance X μ` is
-not constant over time) while its first difference `ΔX_t = X_t - X_{t-1}` satisfies
-`ΔX ~ I(0)` (with its built-in nonzero long-run impact).
+Derived here: a notion not named on the page, used to phrase nonstationarity for `IsI1`. -/
+def IsStationary {Ω E : Type*} [MeasurableSpace Ω]
+    [MeasurableSpace E] (X : ℤ → Ω → E) (μ : Measure Ω) : Prop :=
+  ∀ k : ℤ, IdentDistrib (fun ω (t : ℤ) => X (t + k) ω) (fun ω (t : ℤ) => X t ω) μ μ
+
+/-- **Integration of order one**, `X_t ~ I(1)`: `X` is not strictly stationary (`IsStationary`)
+while its first difference `ΔX_t = X_t - X_{t-1}` satisfies `ΔX ~ I(0)` (with its built-in
+nonzero long-run impact).
 
 Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, Section 2,
 doi:10.2307/1913236. -/
 def IsI1 {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [MeasurableSpace E] [BorelSpace E] [CompleteSpace E]
-    (X : ℤ → Ω → E) (μ : Measure Ω) : Prop :=
-  (¬ ∃ c : ℝ, ∀ t, totalVariance X μ t = c) ∧ IsI0 (fun t => X t - X (t - 1)) μ
+    [MeasurableSpace E] (X : ℤ → Ω → E) (μ : Measure Ω) : Prop :=
+  ¬ IsStationary X μ ∧ IsI0 (fun t => X t - X (t - 1)) μ
 
 /-! ## B. Cointegration -/
 
 /-- **Engle-Granger cointegration**: an `I(1)` `ℝ^p`-valued process `X` is cointegrated if
 there is a nonzero `β ∈ ℝ^p` with `β^T X_t` stationary (`I(0)`).
+
+The page requires `X` to be `I(1)` as a vector; Engle and Granger's own `CI(d, b)` (p. 253)
+instead requires each *component* of `X` to be `I(d)` individually, a related but different
+condition. This formalizes the page's own bullet, not Engle-Granger's `CI(d, b)` verbatim.
 
 Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, Section 2,
 doi:10.2307/1913236. -/
@@ -119,19 +142,28 @@ def IsCointegrated {Ω : Type*} [MeasurableSpace Ω] {p : ℕ} (X : ℤ → Ω �
     (μ : Measure Ω) : Prop :=
   IsI1 X μ ∧ ∃ β : Fin p → ℝ, β ≠ 0 ∧ IsI0 (fun t ω => ∑ i, β i * X t ω i) μ
 
-/-- The **cointegrating vectors** of `X`: the `β` with `β^T X` stationary (`I(0)`). -/
+/-- The **cointegrating vectors** of `X`: the `β` with `β^T X` stationary (`I(0)`).
+
+Derived here: not separately named on the page, which only names the span of this set. -/
 def cointegratingVectors {Ω : Type*} [MeasurableSpace Ω] {p : ℕ} (X : ℤ → Ω → (Fin p → ℝ))
     (μ : Measure Ω) : Set (Fin p → ℝ) :=
   {β | IsI0 (fun t ω => ∑ i, β i * X t ω i) μ}
 
 /-- The **cointegrating rank** of `X`: the dimension of the linear subspace spanned by its
-cointegrating vectors. -/
+cointegrating vectors.
+
+Source: Robert F. Engle and C. W. J. Granger, Econometrica 55(2):251-276, 1987, p. 254 ("if
+there are r linearly independent co-integrating vectors ... this will be called the
+'co-integrating rank'"). -/
 noncomputable def cointegratingRank {Ω : Type*} [MeasurableSpace Ω] {p : ℕ}
     (X : ℤ → Ω → (Fin p → ℝ)) (μ : Measure Ω) : ℕ :=
   Module.finrank ℝ (Submodule.span ℝ (cointegratingVectors X μ))
 
-/-- `β : Matrix (Fin p) (Fin r) ℝ)` is a **cointegrating matrix** of `X`: its columns form a
-basis of the linear subspace spanned by `X`'s cointegrating vectors. -/
+/-- `β : Matrix (Fin p) (Fin r) ℝ` is a **cointegrating matrix** of `X`: its columns form a
+basis of the linear subspace spanned by `X`'s cointegrating vectors.
+
+Derived here: not separately named on the page, which only names a cointegrating matrix in
+passing ("any `p × r` matrix β whose columns form a basis of that subspace"). -/
 def IsCointegratingMatrix {Ω : Type*} [MeasurableSpace Ω] {p r : ℕ}
     (X : ℤ → Ω → (Fin p → ℝ)) (μ : Measure Ω) (β : Matrix (Fin p) (Fin r) ℝ) : Prop :=
   LinearIndependent ℝ (fun j : Fin r => fun i : Fin p => β i j) ∧
