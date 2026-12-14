@@ -8,10 +8,10 @@ Let $\Sigma$ be a finite alphabet and view a word $w = a_1 \cdots a_n$ over $\Si
 
 ## Proof depends on
 
-- [Regular languages are closed under union](../../regular-languages/automata-and-expressions/closure-properties-of-regular-languages/regular-languages-are-closed-under-union.md)
-- [Regular languages are closed under intersection](../../regular-languages/automata-and-expressions/closure-properties-of-regular-languages/regular-languages-are-closed-under-intersection.md)
-- [Regular languages are closed under complement](../../regular-languages/automata-and-expressions/closure-properties-of-regular-languages/regular-languages-are-closed-under-complement.md)
-- [Homomorphic images of regular languages over finite alphabets are regular](../../regular-languages/automata-and-expressions/closure-properties-of-regular-languages/hom-image.md)
+- [Regular languages are closed under union](../../automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-of-regular-languages/regular-languages-are-closed-under-union.md)
+- [Regular languages are closed under intersection](../../automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-of-regular-languages/regular-languages-are-closed-under-intersection.md)
+- [Regular languages are closed under complement](../../automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-of-regular-languages/regular-languages-are-closed-under-complement.md)
+- [Homomorphic images of regular languages over finite alphabets are regular](../../automata-and-formal-languages/regular-languages-and-finite-automata/closure-properties-of-regular-languages/hom-image.md)
 
 ## Remarks
 

@@ -20,7 +20,7 @@ $$(k+1)\log(md) \le (m - k - 1)\log\sigma .$$
 ## Proof depends on
 
 - [Suffix array](../../../../ComputerScience/data-structures/tries-and-integer-dictionaries/suffix-array/suffix-array.md)
-- [Sparse table range-minimum query](../../../../ComputerScience/data-structures/range-query-structures/sparse-table/query.md)
+- [Sparse table range-minimum query](../../../../ComputerScience/data-structures/range-query-and-spatial-structures/sparse-table/query.md)
 
 ## Expansion
 
