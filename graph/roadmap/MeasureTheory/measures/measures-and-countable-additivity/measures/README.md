@@ -28,9 +28,7 @@ Fubini's theorem and the Radon–Nikodym theorem.
 - [σ-finite measure](sigma-finite.md): $X$ is a countable union of sets of finite measure.
 - [Counting measure of a measurable set](counting-measure.md): counts the points in the set.
 - [Point mass on a measurable set](dirac-measure.md): puts the entire mass at one point.
-- [Counting measure with point weights](weighted-counting-measure.md): adds the weights of the points in a measurable set.
 - [Removing a subset of finite measure](finite-measure-difference.md): subtracts the mass of the removed subset.
-- [Measure of a union with finite overlap](two-set-inclusion-exclusion.md): subtracts the finite overlap when combining two measurable sets.
 
 ## Background
 
@@ -38,5 +36,4 @@ Fubini's theorem and the Radon–Nikodym theorem.
 
 ## Sources
 
-- Mathlib: [definition of a measure](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/MeasureSpaceDef.lean#L77-L87).
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- S. Axler, *Measure, Integration & Real Analysis*, Definition 2.54 (version read: the open-access PDF dated 12 June 2026).
