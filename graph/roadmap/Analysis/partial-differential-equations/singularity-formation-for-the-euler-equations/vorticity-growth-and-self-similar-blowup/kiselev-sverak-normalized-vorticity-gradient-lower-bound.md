@@ -27,7 +27,7 @@ $$
 
 ## Expansion
 
-Put the boundary-characteristic comparison with $a(t)$, transport of its initial vorticity value, and the conversion of its distance from the vertical axis into a gradient lower bound on result pages. Make the smooth cutoff construction and the constant in the initial gradient estimate precise. Complete the quantitative comparison giving the normalized bound for every $t\ge 0$, and establish the global smooth-solution and vorticity-transport steps.
+Prove the boundary-characteristic comparison with $a(t)$, transport of its initial vorticity value, and the conversion of its distance from the vertical axis into a gradient lower bound. Make the smooth cutoff construction and the constant in the initial gradient estimate precise. Complete the quantitative comparison giving the normalized bound for every $t\ge 0$, and establish the global smooth-solution and vorticity-transport steps.
 
 ## Sources
 
