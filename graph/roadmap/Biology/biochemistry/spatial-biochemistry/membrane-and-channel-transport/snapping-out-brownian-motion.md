@@ -24,19 +24,18 @@ The source also relates the SNOB to diffusions with a thin layer around the barr
 
 ## Depends on
 
-None.
+- [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
 
 ## Proof depends on
 
-None.
+- [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
+- The piecing-out theorem for Markov processes: Lejay, Section 3, Theorem 1, attributed there to Ikeda, Nagasawa and Watanabe.
 
 ## Expansion
 
-Missing prerequisites are elastic (partially reflected) Brownian motion on a half-line and the piecing-out theorem
-for Markov processes (the source's Theorem 1, from earlier work). [Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
-provides a related local-time construction for real Brownian motion, not by itself the boundary-local-time
-normalization or elastic process used here. The characterization uses the strong Markov property and the source's
-resolvent computation.
+Define the piecing-out procedure and state the complete hypotheses and notation of Section 3, Theorem 1. Establish its cited proof dependencies and its applicability to elastic Brownian motion with rebirth at the two boundary points. The quoted theorem begins with "Using the above defined notation"; that notation and the construction preceding it are needed for a complete statement.
+
+Resolve the reflected-Brownian-motion and boundary-local-time prerequisites of the elastic Brownian motion definition. Existence of the constructed strong Markov process belongs on a separate result page once the piecing-out theorem and its application are stated with all hypotheses.
 
 ## Sources
 
