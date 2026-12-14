@@ -85,7 +85,7 @@ Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 D
 Lecture 1, Exercise 16, p. 12,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise introduces
 contraction and asks about its properties, not unique factorization of positive-length runs. The
-uniqueness result is proved here using Mathlib’s split-by-equality characterization. -/
+uniqueness result is proved here. -/
 theorem runCode_eq_iff [DecidableEq α] (w : List α) (ps : List (α × ℕ)) :
     w.runCode = ps ↔ (∀ p ∈ ps, 0 < p.2) ∧ (ps.map Prod.fst).IsChain (· ≠ ·) ∧
       ps.flatMap (fun p => replicate p.2 p.1) = w := by
@@ -184,8 +184,8 @@ Reversing before contraction or after it gives the same word, also for the empty
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, compilation of 28 December 2018,
 Lecture 1, Exercise 16(c), p. 12,
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks
-whether contraction commutes with reversal. The identity is proved here. -/
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for
+a proof that contraction commutes with reversal. The identity is proved here. -/
 theorem destutter_ne_reverse [DecidableEq α] (w : List α) :
     w.reverse.destutter (· ≠ ·) = (w.destutter (· ≠ ·)).reverse := by
   rw [← runCode_letters, runCode_reverse, map_reverse, runCode_letters]
