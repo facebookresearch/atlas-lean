@@ -1,7 +1,10 @@
 # Sites, arrangements and subdivisions
 
 - TOPP 2: [Changes of a moving Voronoi diagram](changes-of-a-moving-voronoi-diagram.md)
-- TOPP 3: [Spatial Voronoi diagrams of lines and segments](spatial-voronoi-diagrams-of-lines-and-segments.md)
+- [Euclidean Voronoi diagram of lines in space](voronoi-diagram-of-lines-in-space.md)
+- [Euclidean Voronoi diagram of segments in space](voronoi-diagram-of-segments-in-space.md)
+- [Complexity of the Voronoi diagram of lines in space](complexity-of-the-voronoi-diagram-of-lines-in-space.md) (TOPP 3)
+- [Complexity of the Voronoi diagram of segments in space](complexity-of-the-voronoi-diagram-of-segments-in-space.md) (TOPP 3)
 - [TOPP 4: The complexity of the union of fat objects in space](complexity-of-the-union-of-fat-objects-in-space.md)
 - [TOPP 4: The union of fat dihedral wedges has at most nearly quadratic complexity](union-of-fat-dihedral-wedges.md)
 - [TOPP 4: The union of fat tetrahedra has at most nearly quadratic complexity](union-of-fat-tetrahedra.md)
