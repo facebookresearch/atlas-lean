@@ -2,7 +2,7 @@
 
 Given a finite dictionary of $M$ candidate predictors, Tsybakov's three aggregation problems ask for a data-driven predictor whose excess squared risk matches the best single dictionary element, the best convex combination, or the best linear combination up to an optimal minimax penalty.
 
-Let $(\mathcal{X} \times \mathbb{R}, P)$ be a probability space with $Y = f^*(X) + \xi$, $\mathbb{E}[\xi \mid X] = 0$, $\mathbb{E}[\xi^2 \mid X] \le \sigma^2$, and let $\mathcal{D} = \{f_1, \dots, f_M\} \subseteq L^2(P_X)$ be a finite dictionary of $M \ge 2$ measurable functions. For a weight vector $\theta \in \mathbb{R}^M$, write $f_\theta = \sum_{j=1}^M \theta_j f_j$ and $R(f) = \mathbb{E}_P[(f(X) - Y)^2]$.
+Let $(\mathcal{X} \times \mathbb{R}, P)$ be a probability space with $Y = f^*(X) + \xi$, where $f^* \in L^2(P_X)$, $\mathbb{E}[\xi \mid X] = 0$, $\mathbb{E}[\xi^2 \mid X] \le \sigma^2$, and let $\mathcal{D} = \{f_1, \dots, f_M\} \subseteq L^2(P_X)$ be a finite dictionary of $M \ge 2$ measurable functions. For a weight vector $\theta \in \mathbb{R}^M$, write $f_\theta = \sum_{j=1}^M \theta_j f_j$ and $R(f) = \mathbb{E}_P[(f(X) - Y)^2]$.
 
 Given a constraint set $\Theta \subseteq \mathbb{R}^M$, the **aggregation problem** over $\Theta$ seeks an estimator $\hat{f}_n$ (not necessarily of the form $f_\theta$ with $\theta \in \Theta$) constructed from $n$ i.i.d. observations $(X_1, Y_1), \dots, (X_n, Y_n) \sim P$ that minimizes the **excess risk over the oracle** $\mathbb{E}[R(\hat{f}_n)] - \inf_{\theta \in \Theta} R(f_\theta)$. The three canonical cases are:
 
