@@ -16,7 +16,7 @@ The sum includes $w=0$ if it is a pole of $J_t$, and poles need not be simple.
 
 ## Proof depends on
 
-- [Laurent coefficients from a log-modulus fibre](../laurent-domains-and-minimal-points/laurent-coefficients-on-a-fibre.md)
+- [Laurent coefficient integral on a log-modulus fibre](../laurent-domains-and-minimal-points/laurent-coefficient-integral-on-a-fibre.md)
 - [Residue theorem for a curve winding once around its inside](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/two-pi-i-inv-mul-curve-integral-eq-finsu.md)
 
 ## Sources
