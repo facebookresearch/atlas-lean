@@ -8,15 +8,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Basic.Real.Basic
-public import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Linarith
 
 /-!
 # Three half-weight corner sums force the fourth
 
 In the discharging argument for magic configurations, a blue quadrangle carries a weight on
-each of its four sides, cyclically ordered, and a corner is good when the two sides meeting
-there have weights summing to one half. Three good corners force the fourth: this is the
-arithmetic step of that argument, and it holds for any four reals.
+each of its four sides, cyclically ordered. At a corner lying on one red circle and exactly
+two blue circles, the weights of the two sides meeting there sum to one half. Three such
+corners force the fourth sum to be one half as well: this is the arithmetic step of the proof
+of Claim 6, and it holds for any four reals.
 
 ## References
 
@@ -35,8 +36,7 @@ the fourth, `w₄ + w₁`.
 
 The source's weights are positive, by its Theorem 3; the hypotheses `_hw₁`, `_hw₂`, `_hw₃`
 and `_hw₄` record that and carry a leading underscore because the conclusion holds for any
-four reals. The three hypotheses give `w₁ = w₃`, from the first two, and then `w₄ + w₁` is
-`w₃ + w₄`.
+four reals.
 
 Source: E. Ackerman, K. Buchin, C. Knauer, R. Pinchasi and G. Rote, *There Are Not Too Many
 Magic Configurations*, Discrete Comput. Geom. 39 (2008), 3–16, the three equalities and their
