@@ -20,6 +20,8 @@ $$
 - [Green function comparison theorem for Wigner matrices](../dyson-bm-bulk-and-edge-universality/green-function-comparison-theorem.md)
 - [Global relaxation of the eigenvector moment flow by the maximum principle](emf-relaxation/global-relaxation-maximum-principle.md)
 - [Bulk relaxation of the eigenvector moment flow at the optimal time](emf-relaxation/bulk-relaxation-at-optimal-time.md)
+- [The resolvent control events are overwhelmingly likely](emf-relaxation/resolvent-control-events-are-likely.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](emf-relaxation/uniform-finite-speed-of-propagation.md)
 
 ## Expansion
 

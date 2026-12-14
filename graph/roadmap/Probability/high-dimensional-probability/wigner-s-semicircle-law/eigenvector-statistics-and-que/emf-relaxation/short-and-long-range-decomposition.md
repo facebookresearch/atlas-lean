@@ -32,7 +32,6 @@ The cutoff is a sequence $\ell = \ell(N)$ with $\ell(N)/N \to 0$ and $N^{\xi}/\e
 ## Proof depends on
 
 None.
-- [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 
 ## Sources
 

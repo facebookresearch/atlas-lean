@@ -2,7 +2,7 @@
 
 For a generalized Wigner matrix, the jump rates of the eigenvector moment flow between sites far apart are of order $N$ over the squared index distance, uniformly in time, with overwhelming probability.
 
-**Lemma.** Let $H(0)$ be a generalized Wigner matrix and let $c_{jk}(s) = (N(\lambda_j(s) - \lambda_k(s))^2)^{-1}$ be the rates of the [eigenvector moment flow](../dyson-eigenvector-flow-and-moment-flow.md) along the flow of the [resolvent control events](resolvent-control-events.md). For every $\xi > 0$ there are $C$ and $c > 0$ such that, with probability at least $1 - e^{-c(\log N)^2}$,
+**Lemma.** Let $H(0)$ be a generalized Wigner matrix and let $c_{jk}(s) = (N(\lambda_j(s) - \lambda_k(s))^2)^{-1}$ be the rates of the [eigenvector moment flow](../dyson-eigenvector-flow-and-moment-flow.md) along the flow of the [resolvent control events](resolvent-control-events.md). For every $\xi > 0$ and every $D > 0$ there is $C$ such that, with probability at least $1 - N^{-D}$,
 
 $$
 c_{jk}(s) \le \frac{C N}{(j - k)^2} \qquad \text{for all } |j - k| > N^{\xi} \text{ and all } s \in [0, 1].
@@ -18,10 +18,14 @@ $$
 - [Optimal eigenvalue rigidity for generalized Wigner matrices](../../local-laws-and-rigidity/optimal-eigenvalue-rigidity-wigner.md)
 - [Classical semicircle eigenvalue locations](../../local-laws-and-rigidity/classical-semicircle-eigenvalue-quantiles.md)
 
+## Remarks
+
+The source's claims beyond the statement above. Section 6.1 of the source, after its equation (6.1): "If $M_N$ is distributed as a generalized Wigner matrix, then for any $\xi > 0$, (6.1) holds [19] with probability $1 - e^{-c(\log N)^2}$ for some $c > 0$." Its reference [19] works under subexponential decay of the matrix entries, while the generalized Wigner class of this graph assumes finite polynomial moments, which give the polynomial bound stated above; every use made of this lemma here needs only that.
+
 ## Expansion
 
-The bound is the level repulsion of the classical locations: $|\gamma_j - \gamma_k| \gtrsim |j - k|/N$ away from the edge, and rigidity transfers it to the eigenvalues once $|j - k|$ exceeds the rigidity scale $N^{\xi}$, uniformly in $s \in [0, 1]$ by a union bound over a fine grid of times. The probability $1 - e^{-c(\log N)^2}$ is the one the source quotes from the rigidity literature; the rigidity page of this graph gives $1 - N^{-D}$ for every $D$, which also suffices for every use made of this lemma here. A good expansion links a page for the quantile spacing and one for the uniformity in time.
+The bound is the level repulsion of the classical locations: $|\gamma_j - \gamma_k| \gtrsim |j - k|/N$ away from the edge, and rigidity transfers it to the eigenvalues once $|j - k|$ exceeds the rigidity scale $N^{\xi}$, uniformly in $s \in [0, 1]$ by a union bound over a fine grid of times. A good expansion links a page for the quantile spacing and one for the uniformity in time.
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 6.1, equation (6.1) and the sentence after it, which attributes the probability $1 - e^{-c(\log N)^2}$ to the rigidity estimates of its reference [19].
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 6.1, equation (6.1) with the sentence after it, quoted under Remarks.

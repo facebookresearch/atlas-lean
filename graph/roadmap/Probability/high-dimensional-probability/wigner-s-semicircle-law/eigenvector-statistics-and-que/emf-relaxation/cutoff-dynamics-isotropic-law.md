@@ -30,7 +30,7 @@ $$
 \le C N^{\xi+n\omega} \left( \sqrt{\frac{\operatorname{Im} m(z)}{N\eta}} + \frac{1}{N\eta} \right) + C \frac{\ell N^{2\omega}}{N},
 $$
 
-where $\boldsymbol{\zeta} \setminus k_0$ is the configuration with one particle removed from $k_0$ and $\boldsymbol{\zeta}^{k_0 k}$ moves that particle to $k$, and $\eta = \operatorname{Im} z$. The constants depend on $\xi, \omega, \varepsilon, \alpha, n$ alone. The source prints both displays with the kernel $1/(z - \lambda_k)$; with its own conventions $G(z) = (H - z)^{-1}$ and $m(z) = \int \varrho(s)(s - z)^{-1} ds$, which this graph shares, the sum of that kernel against a nonnegative $g_t$ has nonpositive imaginary part, so the orientation above is the one the bound holds for.
+where $\boldsymbol{\zeta} \setminus k_0$ is the configuration with one particle removed from $k_0$ and $\boldsymbol{\zeta}^{k_0 k}$ moves that particle to $k$, and $\eta = \operatorname{Im} z$. The constants depend on $\xi, \omega, \varepsilon, \alpha, n$ alone. The source prints both displays with the kernel $1/(z - \lambda_k)$; with its own conventions $G(z) = (H - z)^{-1}$ and $m(z) = \int \varrho(s)(s - z)^{-1} ds$, which this graph shares, the sum of that kernel against a nonnegative $g_t$ has nonpositive imaginary part, so the orientation above is the one the bound holds for. The source also prints the $n$-particle display one-sided, without the absolute value; its proof bounds the difference both ways, which is what this page states.
 
 ## Depends on
 
