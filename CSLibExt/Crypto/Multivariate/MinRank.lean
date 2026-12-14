@@ -39,7 +39,9 @@ $r$. In cryptography $F$ is a finite field $\mathbb F_q$.
 
 ## Implementation notes
 
-* The definitions apply to every field $F$ and all natural numbers $m$, $n$, $k$ and $r$.
+* The definitions apply to every field $F$ and all natural numbers $m$, $n$, $k$ and $r$. In
+  cryptography $F$ is a finite field, and the problems are posed for $m, n, k \ge 1$ and
+  $r < \min(m, n)$.
 
 ## References
 
