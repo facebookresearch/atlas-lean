@@ -47,8 +47,8 @@ tremble models with tremble probabilities below one half.
 
 ## References
 
-* J. Apesteguia and M. A. Ballester, *A measure of rationality and welfare*, Journal of Political
-  Economy 123(6) (2015), 1278–1310: Section IV (pp. 1288–1291) and Proposition 1 (p. 1290).
+* [J. Apesteguia and M. A. Ballester, *A Measure of Rationality and Welfare* (Section IV,
+  pp. 1288–1291, Proposition 1)][apesteguia2015measure]
 -/
 
 @[expose] public section
@@ -524,8 +524,8 @@ frequencies $f(A, a) \ge 0$ of facing $A$ and choosing $a$, with total $1$.
 
 * *Random utility.* Let $u : X \to \mathbb R$ satisfy $u(x) > u(y)$ whenever $x \mathrel{P} y$,
   and for each menu $A$ let $(\varepsilon_A(x))_{x \in A}$ be independent and identically
-  distributed real random variables on a probability space, each taking every single value with
-  probability $0$. Let $\rho_A(a)$ be the probability that
+  distributed real random variables, on one probability space for all menus, each taking every
+  single value with probability $0$. Let $\rho_A(a)$ be the probability that
   $u(a) + \varepsilon_A(a) > u(z) + \varepsilon_A(z)$ for all $z \in A$ other than $a$. Then
   $f$ is *weakly $P$-monotone*: whenever $x \mathrel{P} y$,
   $\sum_{A \supseteq \{x, y\}} f(A, y) \le \sum_{A \supseteq \{x, y\}} f(A, x)$.
@@ -538,10 +538,12 @@ frequencies $f(A, a) \ge 0$ of facing $A$ and choosing $a$, with total $1$.
   $\rho_A(a) = (1 - \mu_A)\,\mu_A^{k_A(a)}$ if $k_A(a) < |A| - 1$ and
   $\rho_A(a) = \mu_A^{|A| - 1}$ otherwise, with $0^0 = 1$. Then $f$ is $P$-monotone.
 
+Source claims: the source states $P$-monotonicity also for random utility models, and the same
+for choice-control models.
+
 Source: [J. Apesteguia and M. A. Ballester, *A Measure of Rationality and Welfare* (Section IV,
-pp. 1288–1291, Proposition 1)][apesteguia2015measure], stated there for positive utilities, also
-for choice-control models, and with a strict inequality for random utility models, for which its
-argument gives the weak one. -/
+pp. 1288–1291, Proposition 1)][apesteguia2015measure], stated there for positive utilities and
+for distributions on all menus, here restricted to menus with at least two elements. -/
 theorem pMonotone_randomUtility_trembles (P : StrictTotalOrder X) (r : Finset X → ℝ)
     (hr0 : ∀ A, 0 ≤ r A) (hr1 : ∑ A, r A = 1) (hr2 : ∀ A : Finset X, A.card < 2 → r A = 0) :
     (∀ (u : X → ℝ), (∀ x y, P.lt x y → u y < u x) →
