@@ -8,10 +8,6 @@ $$
 
 Then $g_1, \ldots, g_c$ is an $M$-[regular sequence](../regular-sequence.md), and can be extended to a maximal $M$-regular sequence.
 
-## Expansion
-
-A good expansion of this node links, under Proof depends on, the results its proof uses that have no page of their own: that in the chain of support intersections each step decreases the dimension at most by $1$; the successive regularity step for the modules $M/(g_1, \ldots, g_i)$ and the elements $g_{i+1}$; the choice of $g_{c+1} \in \mathfrak m$ outside the finitely many minimal primes when $c < d$ (proof of Proposition 10.103.4, The Stacks Project, Section 10.103 (Cohen-Macaulay modules)).
-
 ## Depends on
 
 - [Cohen–Macaulay module over a Noetherian local ring](cohen-macaulay-module.md)
@@ -24,9 +20,12 @@ A good expansion of this node links, under Proof depends on, the results its pro
 
 ## Proof depends on
 
-- The Stacks Project, Section 10.103 (Cohen-Macaulay modules): in the chain of successive support intersections each step decreases the dimension at most by $1$.
-- The Stacks Project, Section 10.103 (Cohen-Macaulay modules): the step applied successively to the modules $M/(g_1, \ldots, g_i)$ and the elements $g_{i+1}$ to conclude regularity.
-- The Stacks Project, Section 10.103 (Cohen-Macaulay modules): the step choosing $g_{c+1} \in \mathfrak m$ outside the finitely many minimal primes of the support intersection when $c < d$.
+- [Prime avoidance](../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md)
+
+## Expansion
+
+- Prove that for a finite module $M$ over a Noetherian local ring with maximal ideal $\mathfrak m$ and any $g \in \mathfrak m$, $\dim \operatorname{Supp}(M/gM) \ge \dim \operatorname{Supp}(M) - 1$ (cited in the proof of Proposition 10.103.4).
+- Prove that if $M$ is a Cohen–Macaulay module over a Noetherian local ring with maximal ideal $\mathfrak m$ and $g \in \mathfrak m$ satisfies $\dim \operatorname{Supp}(M/gM) = \dim \operatorname{Supp}(M) - 1$, then $g$ is a nonzerodivisor on $M$ and $M/gM$ is a Cohen–Macaulay module (cited in the proof of Proposition 10.103.4).
 
 ## Sources
 
