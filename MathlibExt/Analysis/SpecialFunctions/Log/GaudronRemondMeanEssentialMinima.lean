@@ -70,9 +70,9 @@ lemma for polarized abelian varieties (their Proposition 3.6, p. 10), and the co
 comes from their key theorem (Théorème 4.5, p. 13) with the constant $23$, applied to abelian
 subvarieties $B[\sigma]$ of $A_\sigma$ with $x(B[\sigma]) = x$.
 
-Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
-arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, Proposition 3.6, p. 10, and §4.2,
-Théorème 4.5, Corollaire 4.6 and its proof, p. 13. -/
+Source: [É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*
+(Proposition 3.6, p. 10, and §4.2, Théorème 4.5, Corollaire 4.6 and its proof,
+p. 13)][gaudronremond2014periodes]. -/
 theorem meanEssentialMinima_le_of_matrixLemma_of_keyTheorem (g : ℕ) (hg : 1 ≤ g) (S R x h D : ℝ)
     (hSR : S ≤ R) (hR : R ≤ 11 * max 1 (max h (log D)))
     (hkey : g = 1 ∨ x ≤ 1 / 2141 →

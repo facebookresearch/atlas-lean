@@ -32,9 +32,8 @@ $$M \le \beta \Bigl(\frac{\alpha}{2 \sqrt{\beta}} + \sqrt{1 + \frac{\alpha^2}{4 
 The right side is $\bigl(\frac{\alpha}{2} + \sqrt{\beta + \frac{\alpha^2}{4}}\bigr)^2$, the square
 of the positive root of $X^2 - \alpha X - \beta$, and $\sqrt{M}$ is at most that root.
 
-Source: É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*,
-arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, the "Fait" after inequality (16), §6.8,
-p. 23. -/
+Source: [É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies* (the
+"Fait" after inequality (16), §6.8, p. 23)][gaudronremond2014periodes]. -/
 theorem le_of_sub_mul_sqrt_le {α β M : ℝ} (hα : 0 < α) (hβ : 0 < β) (hM : 0 ≤ M)
     (h : M - α * √M ≤ β) :
     M ≤ β * (α / (2 * √β) + √(1 + α ^ 2 / (4 * β))) ^ 2 := by

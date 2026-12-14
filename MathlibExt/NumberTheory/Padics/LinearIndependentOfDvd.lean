@@ -33,8 +33,8 @@ rank of `Hom(A, B)`.
 * J. S. Milne, *Abelian varieties*, in *Arithmetic Geometry* (Storrs, 1984), Springer, 1986,
   103–150, Theorem 12.5, p. 123, and its proof with Lemma 12.6, p. 124,
   <https://www.jmilne.org/math/articles/1986b.pdf>.
-* J. S. Milne, *Abelian Varieties*, course notes, version 2.00 (2008), Chapter I, Theorem 10.15
-  and Lemma 10.16, p. 49, <https://www.jmilne.org/math/CourseNotes/AV.pdf>.
+* [J. S. Milne, *Abelian Varieties* (Chapter I, Theorem 10.15 and Lemma 10.16,
+  p. 49)][milne2008abelian].
 -/
 
 @[expose] public section
@@ -82,8 +82,8 @@ over `ℤ_p`, and its `ℤ_p`-span is `p`-saturated in `N`: for every `ψ : N`, 
 span, then so does `ψ`.
 
 Source: J. S. Milne, *Abelian varieties*, in *Arithmetic Geometry* (Storrs, 1984), Springer, 1986,
-Theorem 12.5, p. 123, and its proof with Lemma 12.6, p. 124; J. S. Milne, *Abelian Varieties*,
-course notes, version 2.00 (2008), Chapter I, Theorem 10.15 and Lemma 10.16, p. 49. -/
+Theorem 12.5, p. 123, and its proof with Lemma 12.6, p. 124; [J. S. Milne, *Abelian Varieties*
+(Chapter I, Theorem 10.15 and Lemma 10.16, p. 49)][milne2008abelian]. -/
 theorem linearIndependent_and_saturated_of_dvd
     (hN : ∀ x : N, (p : ℤ_[p]) • x = 0 → x = 0) (e : ι → N)
     (he : ∀ n : ι → ℤ, (∃ y : N, ∑ i, (n i : ℤ_[p]) • e i = (p : ℤ_[p]) • y) →
