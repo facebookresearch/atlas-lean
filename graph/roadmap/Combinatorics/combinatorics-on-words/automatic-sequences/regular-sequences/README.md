@@ -26,4 +26,4 @@
 - [A zero digit matrix relates growth to the joint spectral radius](zero-digit-joint-radius.md)
 - [At least polynomial growth of a regular sequence is undecidable](undecidable-polynomial-growth.md)
 - [Image and preimage problems for $k$-regular sequences](image-problems/README.md)
-- [Whether a k-regular sequence contains an α-power or a palindrome is undecidable](powers-and-palindromes-in-k-regular-sequences.md)
+- [Powers and palindromes in $k$-regular sequences](powers-and-palindromes/README.md)

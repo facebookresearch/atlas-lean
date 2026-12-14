@@ -23,4 +23,4 @@ None.
 
 ## Sources
 
-- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Lemma 3.6(b) (block rank); §2, the block normal form following Figure 1, and the proof of Proposition 4.5, equation (1) (side order).
+- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Lemma 3.6(b) (block rank); §2, the block normal form following Figure 1, and the proof of Proposition 4.5, equation (1) (side order). (not read; unverified)
