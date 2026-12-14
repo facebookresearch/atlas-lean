@@ -218,7 +218,7 @@ Source: John Greene and Clayton Higgins, *Maximal Subset Sums in a Group of Orde
 of 2*, Journal of Integer Sequences 28 (2025), Article 25.7.8, Theorem 15 (c)
 (`jis-2025-25.7.8-thm-15`). "Union of equivalence classes" is stated as closure under odd
 multiples (`0 ∈ 𝒯(A)` is `zero_mem_oddCombinations`). -/
-public theorem zsmul_mem_oddCombinations {G : Type*} [AddCommGroup G] [DecidableEq G]
+public theorem zsmul_mem_oddCombinations {G : Type*} [AddCommGroup G]
     (A : Finset G) {g : G} (hg : g ∈ oddCombinations A) (j : ℤ) :
     (2 * j + 1) • g ∈ oddCombinations A := by
   obtain ⟨c, hc, rfl⟩ := hg
