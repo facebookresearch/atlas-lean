@@ -16,7 +16,10 @@ import Mathlib.LinearAlgebra.Dimension.Free
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.34, p. 50.
+version of August 26, 2025, §2.6, Definition 2.6.2, p. 43, defines the positive-order binary
+Hadamard code, including the zero column. Exercise 2.34, p. 50, asks for puncturing and
+maximal length without repeated coordinates. The coordinate embeddings and the dimension-zero
+case are proved here.
 -/
 
 public section
@@ -32,7 +35,9 @@ such that restriction along this injection gives exactly the original code.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.34, p. 50. -/
+version of August 26, 2025, §2.7, Exercise 2.34, p. 50, asks for a puncturing when the code
+has no repeated coordinate functions. The explicit injection, equality after reindexing and
+case $k=0$ are proved here. -/
 theorem exists_puncturing {ι : Type*} [Finite ι] (C : LinearCode (ZMod 2) ι)
     (hsep : ∀ i j : ι, i ≠ j → ∃ x ∈ C, x i ≠ x j) :
     let k := finrank (ZMod 2) C
@@ -70,7 +75,8 @@ whose coordinate functions are all distinct has length at most $2^k$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.34, p. 50. -/
+version of August 26, 2025, §2.7, Exercise 2.34, p. 50, asks for the maximal-length conclusion.
+Here the bound is proved as $2^k$ for a binary code of dimension $k$, including $k=0$. -/
 theorem length_le_two_pow_finrank {ι : Type*} [Fintype ι] (C : LinearCode (ZMod 2) ι)
     (hsep : ∀ i j : ι, i ≠ j → ∃ x ∈ C, x i ≠ x j) :
     Fintype.card ι ≤ 2 ^ finrank (ZMod 2) C := by
