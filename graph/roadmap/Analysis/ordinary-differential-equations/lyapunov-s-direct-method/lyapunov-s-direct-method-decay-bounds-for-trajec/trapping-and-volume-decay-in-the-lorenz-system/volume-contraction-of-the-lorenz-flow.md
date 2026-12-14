@@ -23,7 +23,7 @@ $$
 
 ## Expansion
 
-Attach the injectivity of the time map by uniqueness on trajectory segments, the local-in-time bound for differentiating its Jacobian integral on bounded $U$, and the specialization of (8.28) to the divergence (8.30) in Lemma 8.8 and its application, §8.2, pp. 236–237.
+Attach the change-of-variables and Liouville formula argument in Lemma 8.8 and its application to the Lorenz divergence (Teschl, §8.2, pp. 236–237, (8.28)–(8.30)).
 
 ## Sources
 
