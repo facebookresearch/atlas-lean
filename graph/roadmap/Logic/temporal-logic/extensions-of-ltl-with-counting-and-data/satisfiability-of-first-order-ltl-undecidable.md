@@ -19,12 +19,10 @@ The source nevertheless gives a sound monitoring procedure for $\mathrm{LTL}^{\m
 
 ## Proof depends on
 
-None.
-
-## Expansion
-
-For each first-order sentence $\varphi$ one constructs an $\mathrm{LTL}^{\mathrm{FO}}$ sentence $\psi$ that is satisfiable iff $\varphi$ has a finite model (Lemma 1, proved in the appendix of the source): a fresh uninterpreted operator $d$ marks the finite domain, quantifiers are relativized to it, and a trace with a single event, listing the tuples of each predicate and the elements of $d$, witnesses a finite model. Finite satisfiability of first-order logic is undecidable by Trakhtenbrot's theorem, which gives the result. A good expansion links Trakhtenbrot's theorem and a page for Lemma 1.
+- [Satisfiability of relational calculus queries is undecidable](../../../ComputerScience/databases/query-language-expressiveness/satisfiability-of-relational-calculus-queries-is-undecidable.md)
+- [Finite satisfiability of first-order logic reduces to satisfiability of first-order LTL](first-order-finite-satisfiability-reduces-to-ltl-fo.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
-- A. Bauer, J.-C. Küster and G. Vegliach, "From Propositional to First-Order Monitoring", in *Runtime Verification (RV 2013)*, Lecture Notes in Computer Science 8174, Springer, 2013, pp. 59–75, <https://doi.org/10.1007/978-3-642-40787-1_4>; numbers from arXiv:1303.3645v1, <https://arxiv.org/abs/1303.3645v1>: Section 3 (syntax and semantics of $\mathrm{LTL}^{\mathrm{FO}}$), Section 4 (Lemma 1, Theorems 2 and 5) and the abstract.
+- A. Bauer, J.-C. Küster and G. Vegliach, "From Propositional to First-Order Monitoring", in *Runtime Verification (RV 2013)*, Lecture Notes in Computer Science 8174, Springer, 2013, pp. 59–75, <https://doi.org/10.1007/978-3-642-40787-1_4>; numbers from arXiv:1303.3645v1, <https://arxiv.org/abs/1303.3645v1>: Section 3 (syntax and semantics of $\mathrm{LTL}^{\mathrm{FO}}$), Section 4 (Lemma 1, Theorems 2 and 5) and the abstract. Theorem 2 follows from Lemma 1 and Trakhtenbrot's theorem, for which the source cites L. Libkin, *Elements of Finite Model Theory*, Springer, 2004, §9 (its reference [16]).
