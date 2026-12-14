@@ -1,6 +1,6 @@
 # Eigenvector comparison theorem
 
-Say that a generalized Wigner ensemble satisfies the **level repulsion estimate** at an energy $E$ with $\gamma_k\le E\le\gamma_{k+1}$ for some $k\in[\![1,N]\!]$, as the source's Definition 5.1 fixes it, the $\gamma_k$ being the [classical semicircle quantiles](../local-laws-and-rigidity/classical-semicircle-eigenvalue-quantiles.md), when there is $\alpha_0>0$ such that for every $0<\alpha<\alpha_0$ there is $\delta>0$ with
+Following the source's Definition 5.1, say that a generalized Wigner ensemble satisfies the **level repulsion estimate** at an energy $E$ with $\gamma_k\le E\le\gamma_{k+1}$ for some $k\in[\![1,N]\!]$, the $\gamma_k$ being the [classical semicircle quantiles](../local-laws-and-rigidity/classical-semicircle-eigenvalue-quantiles.md), when there is $\alpha_0>0$ such that for every $0<\alpha<\alpha_0$ there is $\delta>0$ with
 
 $$\mathbb P\Bigl(\bigl|\{j:\lambda_j\in[E-N^{-2/3-\alpha}\hat k^{-1/3},\,E+N^{-2/3-\alpha}\hat k^{-1/3}]\}\bigr|\ge2\Bigr)\le N^{-\alpha-\delta},$$
 
@@ -20,7 +20,7 @@ for every smooth $\Theta$ with $|\partial^{\mathbf m}\Theta(x)|\le C(1+|x|)^C$ f
 ## Proof depends on
 
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md), which replaces the local semicircle law of the argument the source extends.
-- Knowles and Yin's universality of bulk eigenvectors, Knowles–Yin, Theorem 1.10, whose Green function comparison for the resolvent entries $G_{ij}$ carries the argument; the source replaces the local semicircle law by the isotropic one to reach $\langle\mathbf q,G(z)\mathbf q\rangle$.
+- Knowles and Yin's universality of bulk eigenvectors (Knowles–Yin, Theorem 1.10), whose Green function comparison for the resolvent entries $G_{ij}$ carries the argument; the source replaces the local semicircle law by the isotropic one to reach $\langle\mathbf q,G(z)\mathbf q\rangle$.
 
 ## Expansion
 
