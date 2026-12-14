@@ -10,8 +10,8 @@ intersection* if its $\mathfrak m$-adic completion is one.
 
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../local-rings-and-residue-fields/local-ring.md)
-- [Adically complete module](../adic-completion/adically-complete-module.md)
-- [Completed module as compatible residues](../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md)
+- [Adically complete modules](../adic-completion/adically-complete-module.md)
+- [The adic completion of a module as compatible residues](../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md)
 - [Regular local ring](../regular-local-rings/regular-local-ring.md)
 - [Regular sequence on a module](../regular-sequence.md)
 
