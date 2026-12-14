@@ -29,8 +29,8 @@ $$
 
 - Kingman's coalescent coming down from infinity.
 - Competing exponential clocks and independence of jump types and holding times.
-- Expectation and variance of sums of independent Bernoulli variables.
-- Chebyshev's inequality.
+- Expectation and variance of sums of independent [Bernoulli random variables](../../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md).
+- [Chebyshev's inequality](../../../../Probability/moments/chebyshev-s-inequality/meas-ge-le-variance-div-sq.md)
 - Finite-sample coupling and monotonicity in time.
 
 ## Expansion
