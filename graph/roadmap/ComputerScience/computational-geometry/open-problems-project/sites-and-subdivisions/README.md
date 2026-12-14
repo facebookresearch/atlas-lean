@@ -11,7 +11,10 @@
 - [Testing for a red and a blue point at distance at most one](bichromatic-unit-distance-test.md)
 - [Expected time to find a bichromatic closest pair](bichromatic-closest-pair-time.md)
 - [Expected time to construct a Euclidean minimum spanning tree](euclidean-spanning-tree-expected-time.md)
-- TOPP 6: [Exact minimum-length planar matching](exact-minimum-length-planar-matching.md)
+- [Minimum-length Euclidean perfect matching of planar points](minimum-length-euclidean-perfect-matching.md) (TOPP 6)
+- [Minimum-length Euclidean bipartite matching of planar points](minimum-length-euclidean-bipartite-matching.md) (TOPP 6)
+- [Exact minimum-length perfect matching of planar points](exact-minimum-length-perfect-matching-of-planar-points.md) (TOPP 6)
+- [Exact minimum-length bipartite matching of planar points](exact-minimum-length-bipartite-matching-of-planar-points.md) (TOPP 6)
 - [TOPP 8](https://topp.openproblem.net/p8): [Strongly polynomial linear programming](../../../../TheoryOfComputation/polynomial-time-problems/strongly-polynomial-linear-programming.md).
 - [Queries on a dynamic planar convex hull](queries-on-a-dynamic-planar-convex-hull.md) (TOPP 12)
 - [Dynamic planar convex hull with logarithmic amortized updates](dynamic-planar-convex-hull-with-logarithmic-amortized-updates.md) (TOPP 12)
