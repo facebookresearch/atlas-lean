@@ -10,7 +10,7 @@ The bounds for updates are amortized, not worst case, and the result gives no bo
 ## Depends on
 
 - [Queries on a dynamic planar convex hull](queries-on-a-dynamic-planar-convex-hull.md)
-- [Amortized cost of an operation](../../../data-structures/amortized-analysis/amortized-cost.md)
+- [Amortized cost of an operation](../../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
 
 ## Proof depends on
 

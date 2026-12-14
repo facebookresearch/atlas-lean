@@ -20,6 +20,7 @@ public import MathlibExt.Combinatorics.Enumerative.TribDigitMultiples
 public import MathlibExt.Combinatorics.Enumerative.TribonacciCanonization
 public import MathlibExt.Combinatorics.Enumerative.TribonacciRootError
 public import MathlibExt.Combinatorics.Enumerative.TribonacciSuccessorRecordIndices
+public import MathlibExt.Combinatorics.Enumerative.TribonacciWordDigits
 public import MathlibExt.Combinatorics.Enumerative.TrithoffPrecolumns
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowDifference
 public import MathlibExt.Combinatorics.Enumerative.TrithoffRowNumber
@@ -75,22 +76,7 @@ public theorem isTribonacciRepr_nine : IsTribonacciRepr [0, 1, 0, 1] 9 := by
   unfold IsTribonacciRepr
   decide
 
-/-- **Duchêne–Rigo: letters of the Tribonacci word from Tribonacci representations.** Let $w$
-be a Tribonacci representation of a natural number $m$, written most significant digit first,
-with missing digits read as $0$. The letter of the infinite Tribonacci word at position $m$
-(positions counted from $0$) is $a$ if $w$ ends in $0$, $b$ if $w$ ends in $01$, and $c$ if $w$
-ends in $11$. In particular the empty representation of $0$ ends in $0$, and the
-representation $1$ of $1$ ends in $01$.
-
-This is the paper's statement about the $n$-th letter, with $m = n - 1$.
-
-Source: E. Chen et al., *Generalizing the Wythoff Array and Other Fibonacci Facts to
-Tribonacci Numbers*, Journal of Integer Sequences 28 (2025), Article 25.5.4, Theorem 1
-(quoting Duchêne and Rigo 2008) (`jis-2025-25.5.4-thm-1`). -/
-public theorem_wanted tribonacciWord_eq_of_isTribonacciRepr (m : ℕ) (w : List ℕ)
-    (hw : IsTribonacciRepr w m) :
-    InfiniteWord.tribonacciWord m =
-      if w.getD 0 0 = 0 then .a else if w.getD 1 0 = 0 then .b else .c
+-- The letter at a given Tribonacci representation is determined in `TribonacciWordDigits`.
 
 /-- **Tribonacci differences do not keep one strict sign for three steps.** Let $T_n$ be the
 Tribonacci numbers ($T_0 = T_1 = 0$, $T_2 = 1$, $T_{n+3} = T_{n+2} + T_{n+1} + T_n$) and let
