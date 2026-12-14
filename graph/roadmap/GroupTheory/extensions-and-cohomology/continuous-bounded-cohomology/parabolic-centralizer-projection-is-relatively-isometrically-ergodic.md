@@ -26,7 +26,7 @@ Proof inputs:
 
 1. The definitions of a minimal parabolic subgroup and of a maximal split torus of a connected semisimple Lie group, and the inclusion $A'\subseteq P$, which makes $\pi$ well defined; the source does not state that inclusion.
 2. The criterion and the identification the proof uses: "The relative isometric ergodicity for the transitive $G$-actions $\pi:G/A'\to G/P$ follows formally from the isometric ergodicity of a.e. stabilizer ${\rm Stab}_G(gP)$ on its fiber $\pi^{-1}(\{gP\})$" (Section 2, proof of Theorem 2.5), together with the source's next clause that these fiber actions are isomorphic to the action of $P$ on $P/A'$.
-3. [Isometric ergodicity of a minimal parabolic quotient](minimal-parabolic-centralizer-quotient-is-isometrically-ergodic.md), which is not yet ready.
+3. [Isometric ergodicity of a minimal parabolic quotient](minimal-parabolic-centralizer-quotient-is-isometrically-ergodic.md).
 
 ## Sources
 
