@@ -8,7 +8,7 @@ Moreover, under the same hypothesis, for a dropping strategy $(P'_c, q_c)$ with 
 
 1. it is individually rational;
 2. no college other than $c$ is part of a blocking pair;
-3. if $(s, c)$ blocks $\mu'$, then $c$ prefers every student of $\mu(c)$ to $s$;
+3. if $(s, c)$ [blocks](../../stable-matching-mechanisms-and-incentives/blocks.md) $\mu'$, then $c$ prefers every student of $\mu(c)$ to $s$;
 4. if $(s, c)$ blocks $\mu'$ and $\mu'(c) \ne \varnothing$, then $c$ ranks every student of $\mu'(c)$ above $s$ under $P'_c$.
 
 ## Sources
