@@ -804,6 +804,35 @@
   // to a lane toward another route's end across the gap, so the ends are spread a lane wider.
   function sideFor(count, gap) { return (gap + LANE) * (count + 1) / PORT_SPREAD; }
 
+  // Where an address went that the map no longer has, from search.json's "moved", which render writes from the move
+  // ledger: "folders" maps an old folder to its live one and "pages" an old page to its live one. A page goes with the
+  // nearest folder above it that moved, unless it has an entry of its own. Null when nothing there names it.
+  function movedId(moved, id, result) {
+    var own = Object.prototype.hasOwnProperty;
+    if (!moved || typeof moved !== "object" || typeof id !== "string") return null;
+    var exact = result ? moved.pages : moved.folders, folders = moved.folders;
+    if (exact && typeof exact === "object" && own.call(exact, id) && typeof exact[id] === "string") return exact[id];
+    if (!folders || typeof folders !== "object") return null;
+    for (var at = id.slice(0, Math.max(0, id.lastIndexOf("/"))); at; at = at.slice(0, Math.max(0, at.lastIndexOf("/")))) {
+      if (own.call(folders, at) && typeof folders[at] === "string") return folders[at] + id.slice(at.length);
+    }
+    return null;
+  }
+  // The part an address names, which `known` may not accept, as an old link names one: where it went (movedId), else
+  // the part that held a group the map made up ("<part>/~n", renumbered whenever its level changes), else the nearest
+  // part above it that `known` accepts. Null when there is none.
+  function livePart(moved, id, known) {
+    if (known(id)) return id;
+    var to = movedId(moved, id, false);
+    if (to && known(to)) return to;
+    var group = /^(.*)\/~\d+$/.exec(id);
+    if (group && known(group[1])) return group[1];
+    for (var at = to || (group ? group[1] : id); at; at = at.slice(0, Math.max(0, at.lastIndexOf("/")))) {
+      if (known(at)) return at;
+    }
+    return null;
+  }
+
   // The camera that fits a box to the stage, centred.
   function fitCamera(box, stage) {
     var z = Math.min(stage.w / box.w, stage.h / box.h);
@@ -838,7 +867,7 @@
 
   var api = {packLevels: packLevels, packPart: packPart, bundleEdges: bundleEdges, layoutCommunity: layoutCommunity,
     placeLabels: placeLabels, fitCamera: fitCamera, focusCamera: focusCamera, contentOf: contentOf, dependencyOrder: dependencyOrder,
-    routeColumns: routeColumns, sideFor: sideFor,
+    routeColumns: routeColumns, sideFor: sideFor, movedId: movedId, livePart: livePart,
     constants: {BAND: BAND, GAP: GAP, MIN_W: MIN_W, MIN_H: MIN_H, LINE: LINE, COMPACT_LINE: COMPACT_LINE, TITLE_EM: TITLE_EM,
       TITLE_ROOM: TITLE_ROOM}};
   window.AutoformMapLayout = api;

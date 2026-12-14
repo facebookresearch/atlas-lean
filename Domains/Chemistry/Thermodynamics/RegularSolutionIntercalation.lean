@@ -249,15 +249,17 @@ theorem strictMonoOn_chemPot {Ω k_B T : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2
   have hc : 1 / 2 ∈ Ioo (0 : ℝ) 1 := by constructor <;> norm_num
   exact (step ha hc h.2 (Or.inl le_rfl)).trans (step hc hb h.1 (Or.inr le_rfl))
 
+/-- For all real parameters, the per-site free energy is continuous on all of `ℝ`. -/
+private theorem continuous_freeEnergy (Ω k_B T : ℝ) : Continuous (freeEnergy Ω k_B T) := by
+  have h : Continuous fun x ↦ Ω * x * (1 - x) - k_B * T * Real.binEntropy x := by fun_prop
+  exact h.congr fun x ↦ (freeEnergy_eq_sub_binEntropy Ω k_B T x).symm
+
 /-- For positive thermal energy and `Ω ≤ 2 k_B T`, the per-site free energy is strictly convex
 on the full physical filling interval `[0,1]`, including at the threshold interaction. -/
 theorem strictConvexOn_freeEnergy_Icc {Ω k_B T : ℝ} (hT : 0 < k_B * T) (hΩ : Ω ≤ 2 * k_B * T) :
     StrictConvexOn ℝ (Icc 0 1) (freeEnergy Ω k_B T) := by
   apply StrictMonoOn.strictConvexOn_of_deriv (convex_Icc 0 1)
-  · simp_rw [show freeEnergy Ω k_B T =
-        (fun x ↦ Ω * x * (1 - x) - k_B * T * Real.binEntropy x) from
-        funext (freeEnergy_eq_sub_binEntropy Ω k_B T)]
-    fun_prop
+  · exact (continuous_freeEnergy Ω k_B T).continuousOn
   · rw [interior_Icc]
     exact (strictMonoOn_chemPot hT hΩ).congr fun _ hx ↦
       (hasDerivAt_freeEnergy Ω k_B T hx).deriv.symm
@@ -329,14 +331,10 @@ theorem regularSolution_intercalation (Ω k_B T : ℝ) (hk : 0 < k_B) (hT : 0 < 
       Real.exp (chemPot 0 k_B T x / (k_B * T)) / x = 1 / (1 - x)) ∧
     Tendsto (fun x ↦ Real.exp (chemPot 0 k_B T x / (k_B * T)) / x) (𝓝[<] 1) atTop := by
   have hkT : 0 < k_B * T := mul_pos hk hT
-  refine ⟨freeEnergy_eq_sub_binEntropy Ω k_B T, ?_, freeEnergy_zero Ω k_B T,
-    freeEnergy_one Ω k_B T,
+  exact ⟨freeEnergy_eq_sub_binEntropy Ω k_B T, (continuous_freeEnergy Ω k_B T).continuousOn,
+    freeEnergy_zero Ω k_B T, freeEnergy_one Ω k_B T,
     fun _ hx => ⟨hasDerivAt_freeEnergy Ω k_B T hx, chemPot_eq_artanh Ω k_B T hx⟩,
     fun _ hx => ⟨ideal_activity hkT hx, ideal_activityCoeff hkT hx⟩,
     tendsto_ideal_activityCoeff hkT⟩
-  simp_rw [show freeEnergy Ω k_B T =
-      (fun x ↦ Ω * x * (1 - x) - k_B * T * Real.binEntropy x) from
-      funext (freeEnergy_eq_sub_binEntropy Ω k_B T)]
-  fun_prop
 
 end Domains.Chemistry.Thermodynamics.RegularSolutionIntercalation
