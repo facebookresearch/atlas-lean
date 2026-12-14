@@ -69,6 +69,7 @@ public import Mathlib.Analysis.Normed.Module.Connected
 namespace WantedExt.Biology.ComputationalBiology.RNASecondaryStructureAsymptoticsWanted
 
 open Filter Topology Asymptotics
+open Cslib.Bioinformatics.RNA.PartitionFunction
 open Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics (S total unpaired)
 
 /-- **Components.** The number of base pairs of `P` enclosed by no other pair of `P`, the exterior
@@ -101,11 +102,104 @@ noncomputable def Fx (m : ℕ) (x y : ℝ) : ℝ :=
 def Fyy (x : ℝ) : ℝ :=
   2 * x ^ 2
 
+private theorem S_eq_watermanNumber (m n : ℕ) : S m n = watermanNumber m n := by
+  simp [S, Domains.Biology.ComputationalBiology.RNASecondaryStructureAsymptotics.structs,
+    card_structures_eq_watermanNumber]
+
+private theorem S_zero (m : ℕ) : S m 0 = 1 := by
+  rw [S_eq_watermanNumber]
+  rfl
+
+private theorem S_succ (m n : ℕ) :
+    S m (n + 1) = S m n +
+      ∑ k : Fin n, if m ≤ k.val then S m k.val * S m (n - 1 - k.val) else 0 := by
+  rw [S_eq_watermanNumber, watermanNumber]
+  push_cast
+  simp only [S_eq_watermanNumber]
+
+private theorem S_eq_one_of_le (m n : ℕ) (hn : n ≤ m + 1) : S m n = 1 := by
+  induction n with
+  | zero => exact S_zero m
+  | succ n ih =>
+      rw [S_succ, ih (by omega)]
+      have hzero : ∀ k : Fin n, ¬m ≤ k.val := fun k => by omega
+      simp [hzero]
+
+private noncomputable def watermanSeries (m : ℕ) : PowerSeries ℝ :=
+  PowerSeries.mk (S m)
+
+private noncomputable def watermanTailSeries (m : ℕ) : PowerSeries ℝ :=
+  PowerSeries.mk fun n => if m ≤ n then S m n else 0
+
+private theorem watermanSeries_recursion (m : ℕ) :
+    watermanSeries m = 1 + PowerSeries.X * watermanSeries m +
+      PowerSeries.X ^ 2 * (watermanTailSeries m * watermanSeries m) := by
+  ext n
+  rcases n with _ | _ | n
+  · simp [watermanSeries, S_zero]
+  · simp [watermanSeries, watermanTailSeries, PowerSeries.coeff_succ_X_mul, S_succ]
+  · simp only [watermanSeries, watermanTailSeries, map_add, PowerSeries.coeff_mk,
+      PowerSeries.coeff_one, Nat.add_eq_zero, OfNat.ofNat_ne_zero, and_false,
+      ↓reduceIte, zero_add, PowerSeries.coeff_succ_X_mul,
+      PowerSeries.coeff_X_pow_mul', show 2 ≤ n + 2 by omega, ↓reduceIte,
+      Nat.add_sub_cancel]
+    rw [PowerSeries.coeff_mul,
+      Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+        (fun i j => (if m ≤ i then S m i else 0) * S m j)]
+    have hrec := S_succ m (n + 1)
+    simp only [Nat.add_sub_cancel] at hrec
+    rw [hrec]
+    congr 1
+    rw [Fin.sum_univ_eq_sum_range]
+    apply Finset.sum_congr rfl
+    intro k hk
+    simp only [Finset.mem_range] at hk
+    split_ifs <;> rfl
+
+private noncomputable def hairpinInitialSeries (m : ℕ) : PowerSeries ℝ :=
+  ∑ k ∈ Finset.range m, PowerSeries.X ^ k
+
+private theorem watermanTailSeries_eq (m : ℕ) :
+    watermanTailSeries m = watermanSeries m - hairpinInitialSeries m := by
+  ext n
+  simp only [watermanTailSeries, watermanSeries, hairpinInitialSeries,
+    PowerSeries.coeff_mk, map_sub, map_sum, PowerSeries.coeff_X_pow]
+  by_cases hmn : m ≤ n
+  · rw [if_pos hmn]
+    have hnot : n ∉ Finset.range m := by simpa using hmn
+    rw [Finset.sum_eq_zero fun k hk => if_neg fun h => hnot (h ▸ hk), sub_zero]
+  · rw [if_neg hmn]
+    have hnm : n < m := Nat.lt_of_not_ge hmn
+    rw [S_eq_one_of_le m n (by omega), Finset.sum_ite_eq]
+    simp [hnm]
+
 private noncomputable def geometricPolynomial (m : ℕ) : Polynomial ℝ :=
   ∑ k ∈ Finset.range (m + 2), Polynomial.X ^ k
 
 private noncomputable def discriminantFactor (m : ℕ) : Polynomial ℝ :=
   geometricPolynomial m - Polynomial.C 4 * Polynomial.X
+
+private theorem geometricPolynomial_coe (m : ℕ) :
+    (geometricPolynomial m : PowerSeries ℝ) =
+      1 + PowerSeries.X + PowerSeries.X ^ 2 * hairpinInitialSeries m := by
+  ext n
+  simp only [geometricPolynomial, hairpinInitialSeries, map_sum, Polynomial.coeff_coe,
+    Polynomial.finsetSum_coeff, Polynomial.coeff_X_pow, map_add, PowerSeries.coeff_one,
+    PowerSeries.coeff_X, PowerSeries.coeff_X_pow_mul']
+  rcases n with _ | _ | n
+  · simp
+  · simp
+  · simp only [show 2 ≤ n + 2 by omega, ↓reduceIte, Nat.add_sub_cancel,
+      Finset.sum_ite_eq]
+    by_cases hn : n < m <;> simp [hn, show n + 2 < m + 2 ↔ n < m by omega]
+
+private theorem watermanSeries_quadratic (m : ℕ) :
+    1 + (2 * PowerSeries.X - (geometricPolynomial m : PowerSeries ℝ)) * watermanSeries m +
+      PowerSeries.X ^ 2 * watermanSeries m ^ 2 = 0 := by
+  have hrec := watermanSeries_recursion m
+  rw [watermanTailSeries_eq] at hrec
+  rw [geometricPolynomial_coe]
+  linear_combination -hrec
 
 private theorem eval_geometricPolynomial (m : ℕ) (x : ℝ) :
     (geometricPolynomial m).eval x = ∑ k ∈ Finset.range (m + 2), x ^ k := by
@@ -240,6 +334,204 @@ private theorem alpha_spec (m : ℕ) :
   have hαeq : alpha m = ρ := le_antisymm hαle hρα
   subst ρ
   exact ⟨hρ13, hρhalf, by simpa [eval_discriminantFactor] using hαroot⟩
+
+private theorem complex_eq_of_re_eq_norm {z : ℂ} (h : z.re = ‖z‖) : z = (‖z‖ : ℂ) := by
+  have hz : z.im = 0 := by
+    have hs := Complex.sq_norm_sub_sq_re z
+    rw [h, sub_self] at hs
+    exact sq_eq_zero_iff.mp hs.symm
+  exact Complex.ext h (by simpa using hz)
+
+private theorem discriminantFactor_root_norm_ge_alpha (m : ℕ) {z : ℂ}
+    (hz : ((discriminantFactor m).map (algebraMap ℝ ℂ)).eval z = 0) :
+    alpha m ≤ ‖z‖ := by
+  obtain ⟨hα13, hαhalf, hαroot⟩ := alpha_spec m
+  have hαpos : 0 < alpha m := by linarith
+  have hzid := eval_discriminantFactor_identity m z
+  rw [hz, mul_zero] at hzid
+  have hzpow : ‖1 - 2 * z‖ ^ 2 = ‖z‖ ^ (m + 2) := by
+    have h := congrArg norm hzid
+    simpa [norm_pow] using h
+  have hαid := congrArg (fun p : Polynomial ℝ => p.eval (alpha m))
+    (discriminantFactor_identity m)
+  simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_one,
+    Polynomial.eval_X, Polynomial.eval_pow, hαroot, mul_zero] at hαid
+  have hαpow : (1 - 2 * alpha m) ^ 2 = alpha m ^ (m + 2) := by nlinarith
+  by_contra h
+  push Not at h
+  have hrhalf : ‖z‖ < 1 / 2 := h.trans hαhalf
+  have hnorm : 1 - 2 * ‖z‖ ≤ ‖1 - 2 * z‖ := by
+    have hrev := norm_sub_norm_le (1 : ℂ) (2 * z)
+    rw [norm_one, norm_mul, norm_ofNat, mul_comm] at hrev
+    linarith
+  have hnormsq : (1 - 2 * ‖z‖) ^ 2 ≤ ‖1 - 2 * z‖ ^ 2 :=
+    pow_le_pow_left₀ (by linarith) hnorm 2
+  have hrpow : ‖z‖ ^ (m + 2) < alpha m ^ (m + 2) :=
+    pow_lt_pow_left₀ h (norm_nonneg z) (by omega)
+  have hleft : (1 - 2 * alpha m) ^ 2 < (1 - 2 * ‖z‖) ^ 2 :=
+    pow_lt_pow_left₀ (by linarith) (by linarith) (by norm_num)
+  nlinarith
+
+private theorem discriminantFactor_unique_root_in_closedDisk (m : ℕ) {z : ℂ}
+    (hz : ((discriminantFactor m).map (algebraMap ℝ ℂ)).eval z = 0)
+    (hznorm : ‖z‖ ≤ alpha m) : z = alpha m := by
+  have hge := discriminantFactor_root_norm_ge_alpha m hz
+  have hnorm : ‖z‖ = alpha m := le_antisymm hznorm hge
+  obtain ⟨hα13, hαhalf, hαroot⟩ := alpha_spec m
+  have hzid := eval_discriminantFactor_identity m z
+  rw [hz, mul_zero] at hzid
+  have hzpow : ‖1 - 2 * z‖ ^ 2 = ‖z‖ ^ (m + 2) := by
+    have h := congrArg norm hzid
+    simpa [norm_pow] using h
+  have hαid := congrArg (fun p : Polynomial ℝ => p.eval (alpha m))
+    (discriminantFactor_identity m)
+  simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_one,
+    Polynomial.eval_X, Polynomial.eval_pow, hαroot, mul_zero] at hαid
+  have hαpow : (1 - 2 * alpha m) ^ 2 = alpha m ^ (m + 2) := by nlinarith
+  have hw : ‖1 - 2 * z‖ ^ 2 = (1 - 2 * alpha m) ^ 2 := by
+    rw [hzpow, hnorm, hαpow]
+  rw [Complex.sq_norm, Complex.normSq_apply] at hw
+  simp only [Complex.sub_re, Complex.one_re, Complex.mul_re, Complex.ofNat_re,
+    Complex.ofNat_im, zero_mul, sub_zero, Complex.sub_im, Complex.one_im,
+    Complex.mul_im, zero_add, zero_sub] at hw
+  have hzsq := Complex.sq_norm z
+  rw [hnorm, Complex.normSq_apply] at hzsq
+  have hre : z.re = alpha m := by nlinarith
+  exact (complex_eq_of_re_eq_norm hre).trans (by rw [hnorm])
+
+private noncomputable def quotientFactor (m : ℕ) : Polynomial ℝ :=
+  -Polynomial.C (alpha m) *
+    (discriminantFactor m /ₘ (Polynomial.X - Polynomial.C (alpha m)))
+
+private theorem derivative_discriminantFactor_identity (m : ℕ) :
+    (1 - Polynomial.X) * (discriminantFactor m).derivative - discriminantFactor m =
+      -4 * (1 - 2 * Polynomial.X) -
+        Polynomial.C (m + 2 : ℝ) * Polynomial.X ^ (m + 1) := by
+  have h := congrArg Polynomial.derivative (discriminantFactor_identity m)
+  simpa [Polynomial.derivative_pow] using h
+
+private theorem derivative_discriminantFactor_at_alpha_neg (m : ℕ) :
+    (discriminantFactor m).derivative.eval (alpha m) < 0 := by
+  obtain ⟨hα13, hαhalf, hαroot⟩ := alpha_spec m
+  have hαpos : 0 < alpha m := by linarith
+  have h := congrArg (fun p : Polynomial ℝ => p.eval (alpha m))
+    (derivative_discriminantFactor_identity m)
+  simp only [Polynomial.eval_sub, Polynomial.eval_mul, Polynomial.eval_one,
+    Polynomial.eval_X, Polynomial.eval_neg, Polynomial.eval_ofNat,
+    Polynomial.eval_C, Polynomial.eval_pow, hαroot, sub_zero] at h
+  have hpow : 0 ≤ alpha m ^ (m + 1) := pow_nonneg hαpos.le _
+  have hm : (0 : ℝ) < m + 2 := by positivity
+  have hone : 0 < 1 - alpha m := by linarith
+  nlinarith
+
+private theorem eval_quotientFactor_alpha_ne_zero (m : ℕ) :
+    (quotientFactor m).eval (alpha m) ≠ 0 := by
+  have hα0 : alpha m ≠ 0 := by linarith [alpha_spec m |>.1]
+  let q := discriminantFactor m /ₘ (Polynomial.X - Polynomial.C (alpha m))
+  have hroot : (discriminantFactor m).IsRoot (alpha m) := alpha_spec m |>.2.2
+  have hfac : (Polynomial.X - Polynomial.C (alpha m)) * q = discriminantFactor m :=
+    Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hroot
+  have hder := congrArg Polynomial.derivative hfac
+  have hev := congrArg (fun p : Polynomial ℝ => p.eval (alpha m)) hder
+  have hq : q.eval (alpha m) = (discriminantFactor m).derivative.eval (alpha m) := by
+    simpa [q] using hev
+  dsimp [quotientFactor]
+  simp only [Polynomial.eval_mul, Polynomial.eval_neg, Polynomial.eval_C]
+  rw [hq]
+  exact mul_ne_zero (neg_ne_zero.mpr hα0)
+    (ne_of_lt (derivative_discriminantFactor_at_alpha_neg m))
+
+private theorem discriminantFactor_eq_one_sub_mul_quotientFactor (m : ℕ) :
+    discriminantFactor m =
+      (1 - Polynomial.C (alpha m)⁻¹ * Polynomial.X) * quotientFactor m := by
+  have hα0 : alpha m ≠ 0 := by linarith [alpha_spec m |>.1]
+  have hroot : (discriminantFactor m).IsRoot (alpha m) := alpha_spec m |>.2.2
+  have hfac := Polynomial.mul_divByMonic_eq_iff_isRoot.mpr hroot
+  dsimp [quotientFactor]
+  rw [← hfac]
+  field_simp
+  ring
+
+private noncomputable def analyticFactor (m : ℕ) : Polynomial ℝ :=
+  geometricPolynomial m * quotientFactor m
+
+private theorem geometricPolynomial_root_norm (m : ℕ) {z : ℂ}
+    (hz : ((geometricPolynomial m).map (algebraMap ℝ ℂ)).eval z = 0) : ‖z‖ = 1 := by
+  have h := congrArg (fun p : Polynomial ℝ =>
+    (p.map (algebraMap ℝ ℂ)).eval z) (one_sub_X_mul_geometricPolynomial m)
+  rw [map_mul, map_sub, map_one, map_X, Polynomial.eval_mul, Polynomial.eval_sub,
+    Polynomial.eval_one, Polynomial.eval_X, map_sub, map_one, map_pow, map_X,
+    Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_pow, Polynomial.eval_X, hz,
+    mul_zero] at h
+  have hn := congrArg norm h
+  simp only [norm_pow, norm_one] at hn
+  exact (pow_left_inj₀ (norm_nonneg z) zero_le_one (by omega)).mp hn.symm
+
+private theorem quotientFactor_zero_free_closedDisk (m : ℕ) {z : ℂ}
+    (hz : ((quotientFactor m).map (algebraMap ℝ ℂ)).eval z = 0)
+    (hznorm : ‖z‖ ≤ alpha m) : False := by
+  have hfac := congrArg (fun p : Polynomial ℝ =>
+    (p.map (algebraMap ℝ ℂ)).eval z)
+    (discriminantFactor_eq_one_sub_mul_quotientFactor m)
+  simp only [map_mul, map_sub, map_one, map_C, map_inv₀, map_X,
+    Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_one, Polynomial.eval_C,
+    Polynomial.eval_X, hz, mul_zero] at hfac
+  have hzα := discriminantFactor_unique_root_in_closedDisk m hfac hznorm
+  subst z
+  have h := eval_quotientFactor_alpha_ne_zero m
+  exact h (by exact_mod_cast hz)
+
+private theorem analyticFactor_zero_free_closedDisk (m : ℕ) {z : ℂ}
+    (hz : ((analyticFactor m).map (algebraMap ℝ ℂ)).eval z = 0)
+    (hznorm : ‖z‖ ≤ alpha m) : False := by
+  rw [analyticFactor, map_mul, Polynomial.eval_mul, mul_eq_zero] at hz
+  rcases hz with hz | hz
+  · have hnorm := geometricPolynomial_root_norm m hz
+    linarith [alpha_spec m |>.2.1]
+  · exact quotientFactor_zero_free_closedDisk m hz hznorm
+
+private theorem analyticFactor_eval_zero (m : ℕ) : (analyticFactor m).eval 0 = 1 := by
+  have hfac := congrArg (fun p : Polynomial ℝ => p.eval 0)
+    (discriminantFactor_eq_one_sub_mul_quotientFactor m)
+  simp only [Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_one,
+    Polynomial.eval_C, Polynomial.eval_X, mul_zero, sub_zero, one_mul] at hfac
+  simp [analyticFactor, eval_geometricPolynomial, hfac]
+
+private theorem exists_analyticFactor_zero_free_radius (m : ℕ) :
+    ∃ R : ℝ, alpha m < R ∧ ∀ z : ℂ, ‖z‖ < R →
+      ((analyticFactor m).map (algebraMap ℝ ℂ)).eval z ≠ 0 := by
+  classical
+  let G : Polynomial ℂ := (analyticFactor m).map (algebraMap ℝ ℂ)
+  have hG0 : G ≠ 0 := by
+    intro h
+    have hz := congrArg (fun p : Polynomial ℂ => p.eval 0) h
+    simpa [G, analyticFactor_eval_zero] using hz
+  let roots := G.roots.toFinset
+  by_cases hroots : roots.Nonempty
+  · let R := roots.inf' hroots (fun z => ‖z‖)
+    refine ⟨R, ?_, ?_⟩
+    · obtain ⟨z, hz, hRz⟩ := Finset.exists_mem_eq_inf' hroots (fun z => ‖z‖)
+      rw [hRz]
+      have hzroot : G.eval z = 0 := (Polynomial.mem_roots hG0).mp
+        (Multiset.mem_toFinset.mp hz)
+      exact lt_of_not_ge fun h => analyticFactor_zero_free_closedDisk m hzroot h
+    · intro z hzR hz0
+      have hzmem : z ∈ roots := by
+        rw [Multiset.mem_toFinset, Polynomial.mem_roots hG0]
+        exact hz0
+      exact (not_lt_of_ge (Finset.inf'_le (fun w => ‖w‖) hzmem)) hzR
+  · refine ⟨alpha m + 1, by linarith, ?_⟩
+    intro z _ hz0
+    apply hroots
+    refine ⟨z, ?_⟩
+    rw [Multiset.mem_toFinset, Polynomial.mem_roots hG0]
+    exact hz0
+
+private theorem discriminantPolynomial_factorization (m : ℕ) :
+    geometricPolynomial m * discriminantFactor m =
+      (1 - Polynomial.C (alpha m)⁻¹ * Polynomial.X) * analyticFactor m := by
+  rw [discriminantFactor_eq_one_sub_mul_quotientFactor, analyticFactor]
+  ring
 
 /-- **Asymptotic number of secondary structures** (Hofacker, Schuster and Stadler 1998,
 Corollaries 4.11 and 4.12 with equations (30)–(31), `l = 1`): for every minimum hairpin size
