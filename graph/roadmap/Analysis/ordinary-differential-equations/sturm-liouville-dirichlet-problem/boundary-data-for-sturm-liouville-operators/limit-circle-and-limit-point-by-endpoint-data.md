@@ -1,6 +1,6 @@
 # Limit-circle and limit-point endpoints
 
-The endpoint classification of a Sturm–Liouville expression $\tau$ at $e$ is *limit circle* if the following test succeeds, and *limit point* otherwise:
+Let $e$ be an endpoint $a$ or $b$ of $I=(a,b)$, with $W_e$ the corresponding endpoint Wronskian. The endpoint classification of a Sturm–Liouville expression $\tau$ at $e$ is *limit circle* if the following test succeeds, and *limit point* otherwise:
 
 $$
 \exists v,f\in D(\tau):\qquad W_e(\overline v,v)=0\quad\text{and}\quad W_e(v,f)\ne0.

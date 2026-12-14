@@ -1,6 +1,6 @@
 # A regular endpoint is limit circle
 
-A Sturm–Liouville expression that is regular at the left endpoint $a$ is limit circle there. In the Wronskian test one may use any real-valued $v\in D(\tau)$ whose endpoint data satisfy $(v(a),(pv')(a))\ne(0,0)$.
+A Sturm–Liouville expression that is regular at the left endpoint $a$ is limit circle there. Every $f\in D(\tau)$ has $f$ and $pf'$ extending continuously to $a$; $v(a)$ and $(pv')(a)$ denote these one-sided limits for $v$. The corresponding assertion holds at a regular right endpoint $b$. In the Wronskian test one may use any real-valued $v\in D(\tau)$ whose endpoint data satisfy $(v(a),(pv')(a))\ne(0,0)$.
 
 ## Depends on
 
@@ -15,7 +15,7 @@ A Sturm–Liouville expression that is regular at the left endpoint $a$ is limit
 
 ## Expansion
 
-Attach the availability of arbitrary endpoint data for maximal-domain test functions at a regular endpoint, as invoked in §9.1, p. 221, and (9.18), p. 223.
+Attach the continuous endpoint extensions at a regular endpoint (§9.1, p. 219), the availability of arbitrary endpoint data for maximal-domain test functions at a regular endpoint, as invoked in §9.1, p. 221, and (9.18), p. 223.
 
 ## Sources
 
