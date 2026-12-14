@@ -28,11 +28,9 @@ The source's claims beyond the statement above. Eső and Szentes, after the proo
 
 ## Expansion
 
-Extend $\Pi$ to $\mathbb{R}$ by $\Pi(e) = \Pi(0)$ for $e < 0$ and $\Pi(e) = \Pi(1)$ for $e > 1$; the extension has the same Lipschitz constant $K$. Then $e \mapsto \Pi(e) + Ke$ and $e \mapsto Ke$ are non-decreasing, so $\Pi$ is differentiable at almost every point.
-
 Fix $e \in (0,1) \setminus N$ at which $\Pi$ is differentiable. Apply the envelope inequalities with choice set $X = [0,1]$ (the report) and objective $f(\hat e, t) = W(t, \hat e)$. By assumption 1, $V(t) = \sup_{\hat e} W(t, \hat e) = W(t, t) = \Pi(t)$, and $\hat e = e$ is optimal at $t = e$. The partial derivative $f_t(e, e)$ is the derivative of $y \mapsto U(y, e) - P(e)$ at $y = e$, which is $D(e)$. So $\Pi'(e) = D(e)$, and $D = \Pi'$ almost everywhere on $[0,1]$.
 
-Because $\Pi$ is $K$-Lipschitz on $[0,1]$, it is absolutely continuous on $[0,1]$: this is Mathlib's `LipschitzOnWith.absolutelyContinuousOnInterval`, which takes $f : \mathbb{R} \to X$ Lipschitz on the closed interval between $a$ and $b$ and concludes that $f$ is absolutely continuous on that interval. At every point where $\Pi$ is differentiable its difference quotients are bounded by $K$, so $|\Pi'| \le K$ there. With $\Pi'$ taken to be $0$ where $\Pi$ is not differentiable, $\Pi'$ is measurable, as an almost-everywhere limit of continuous difference quotients, and bounded, so it is integrable on $[0,1]$; $D$, which agrees with it almost everywhere, is Lebesgue measurable and integrable with the same integrals. The fundamental theorem of calculus for absolutely continuous functions gives $\Pi(e) - \Pi(0) = \int_0^e \Pi' = \int_0^e D$. (The envelope step and the recovery of the payoff from its derivative follow the source's proof of Proposition 1, which uses its Lemma 3 for the Lipschitz property and Theorem 1 of Milgrom and Segal; the rest is derived, not stated in the source.)
+The fundamental theorem of calculus for absolutely continuous functions gives $\Pi(e) - \Pi(0) = \int_0^e \Pi' = \int_0^e D$. (The envelope step and the recovery of the payoff from its derivative follow the source's proof of Proposition 1, which uses its Lemma 3 for the Lipschitz property and Theorem 1 of Milgrom and Segal.)
 
 ## Sources
 

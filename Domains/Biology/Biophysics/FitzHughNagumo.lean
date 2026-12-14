@@ -269,6 +269,16 @@ theorem hasDerivAt_energy {t : ℝ} (hv : HasDerivAt v (vField I (v t) (w t)) t)
   push_cast
   ring
 
+/-- **Constant barrier.** If `f` has derivative `f' s` at every `s ∈ [0, T]`, `f 0 ≤ R`, and
+`f' s < 0` at every `s ∈ [0, T)` with `f s = R`, then `f t ≤ R` for every `t ∈ [0, T]`. -/
+private theorem le_const_of_deriv_neg_at_level {f f' : ℝ → ℝ} {R T : ℝ}
+    (hd : ∀ s ∈ Icc 0 T, HasDerivAt f (f' s) s) (h0 : f 0 ≤ R)
+    (hneg : ∀ s ∈ Ico 0 T, f s = R → f' s < 0) : ∀ t ∈ Icc 0 T, f t ≤ R :=
+  image_le_of_deriv_right_lt_deriv_boundary' (B := fun _ => R) (B' := fun _ => 0)
+    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
+    (fun s hs => (hd s (Ico_subset_Icc_self hs)).hasDerivWithinAt) h0 continuousOn_const
+    (fun _ _ => hasDerivWithinAt_const _ _ _) hneg
+
 /-- **Forward invariance of the trapping ellipses.** For `b, ε > 0` and `R > trapRadius`, a
 solution starting in `energy ≤ R` stays there for all `t ≥ 0`.
 
@@ -277,15 +287,10 @@ Proof: `t ↦ energy (v t) (w t)` can only reach the level `R` with negative der
 `image_le_of_deriv_right_lt_deriv_boundary'` keeps it below the constant barrier `R`. -/
 theorem IsSolution.energy_le (h : IsSolution a b ε I v w) (hb : 0 < b) (hε : 0 < ε) {R : ℝ}
     (hR : trapRadius a b ε I < R) (h0 : energy ε (v 0) (w 0) ≤ R) {t : ℝ} (ht : 0 ≤ t) :
-    energy ε (v t) (w t) ≤ R := by
-  have hd : ∀ s ∈ Icc 0 t, HasDerivAt (fun s => energy ε (v s) (w s))
-      (energyFlux a b ε I (v s) (w s)) s := fun s hs =>
-    hasDerivAt_energy (h s hs.1).1 (h s hs.1).2
-  refine image_le_of_deriv_right_lt_deriv_boundary' (B := fun _ => R) (B' := fun _ => 0)
-    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-    (fun s hs => (hd s (Ico_subset_Icc_self hs)).hasDerivWithinAt) h0 continuousOn_const
-    (fun _ _ => hasDerivWithinAt_const _ _ _) (fun s _ hs => ?_) ⟨ht, le_rfl⟩
-  exact energyFlux_neg_of_energy_eq hb hε hR hs
+    energy ε (v t) (w t) ≤ R :=
+  le_const_of_deriv_neg_at_level (f := fun s => energy ε (v s) (w s))
+    (fun s hs => hasDerivAt_energy (h s hs.1).1 (h s hs.1).2) h0
+    (fun _ _ hs => energyFlux_neg_of_energy_eq hb hε hR hs) t ⟨ht, le_rfl⟩
 
 /-- **Boundedness.** For `b, ε > 0` every solution stays in the ellipse of level
 `max (energy at 0) (trapRadius + 1)` for all `t ≥ 0`. -/
@@ -293,6 +298,17 @@ theorem IsSolution.energy_le_max (h : IsSolution a b ε I v w) (hb : 0 < b) (hε
     {t : ℝ} (ht : 0 ≤ t) :
     energy ε (v t) (w t) ≤ max (energy ε (v 0) (w 0)) (trapRadius a b ε I + 1) :=
   h.energy_le hb hε (lt_of_lt_of_le (lt_add_one _) (le_max_right _ _)) (le_max_left _ _) ht
+
+/-- **Grönwall bound from a derivative.** If `f` has derivative `f' s` at every `s ∈ [0, T]` and
+`f' s ≤ K f s + e` at every `s ∈ [0, T)`, then `f t ≤ gronwallBound (f 0) K e t` for every
+`t ∈ [0, T]`. -/
+private theorem le_gronwallBound_of_hasDerivAt {f f' : ℝ → ℝ} {K e T : ℝ}
+    (hd : ∀ s ∈ Icc 0 T, HasDerivAt f (f' s) s) (hle : ∀ s ∈ Ico 0 T, f' s ≤ K * f s + e) :
+    ∀ t ∈ Icc 0 T, f t ≤ gronwallBound (f 0) K e t := fun t ht => by
+  simpa only [sub_zero] using le_gronwallBound_of_liminf_deriv_right_le
+    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
+    (fun s hs _ hr => (hd s (Ico_subset_Icc_self hs)).hasDerivWithinAt.liminf_right_slope_le hr)
+    le_rfl hle t ht
 
 /-- **Absorption.** For `b, ε > 0`, with `C = absorbConst a b I` and `κ = decayRate b ε`,
 `energy(t) ≤ e^{-2κt} energy(0) + (C / κ)(1 - e^{-2κt})` for `t ≥ 0`; in particular every
@@ -305,17 +321,12 @@ theorem IsSolution.energy_le_absorb (h : IsSolution a b ε I v w) (hb : 0 < b) (
     energy ε (v t) (w t) ≤ exp (-(2 * decayRate b ε) * t) * energy ε (v 0) (w 0) +
       trapRadius a b ε I * (1 - exp (-(2 * decayRate b ε) * t)) := by
   have hk := decayRate_pos hb hε
-  have hd : ∀ s ∈ Icc 0 t, HasDerivAt (fun s => energy ε (v s) (w s))
-      (energyFlux a b ε I (v s) (w s)) s := fun s hs =>
-    hasDerivAt_energy (h s hs.1).1 (h s hs.1).2
-  have := le_gronwallBound_of_liminf_deriv_right_le (f := fun s => energy ε (v s) (w s))
-    (δ := energy ε (v 0) (w 0)) (K := -(2 * decayRate b ε)) (ε := 2 * absorbConst a b I)
-    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-    (fun s hs _ hr => ((hd s (Ico_subset_Icc_self hs)).hasDerivWithinAt).liminf_right_slope_le hr)
-    le_rfl (fun s hs => by
+  have := le_gronwallBound_of_hasDerivAt (f := fun s => energy ε (v s) (w s))
+    (K := -(2 * decayRate b ε)) (e := 2 * absorbConst a b I)
+    (fun s hs => hasDerivAt_energy (h s hs.1).1 (h s hs.1).2) (fun s _ => by
       have := energyFlux_le (a := a) (I := I) hb hε (v s) (w s)
       linarith) t ⟨ht, le_rfl⟩
-  rw [gronwallBound_of_K_ne_0 (by linarith), sub_zero] at this
+  rw [gronwallBound_of_K_ne_0 (by linarith)] at this
   convert this using 1
   unfold trapRadius
   field_simp
@@ -375,15 +386,10 @@ theorem exists_isSolution (hb : 0 < b) (hε : 0 < ε) (v₀ w₀ : ℝ) :
   -- the energy bound on `[0, T]` for `T ∈ J`
   have hbd : ∀ T ∈ J, 0 ≤ T → energy ε (x T).1 (x T).2 ≤ R := by
     intro T hT hT0
-    have hdT : ∀ s ∈ Icc 0 T, HasDerivAt (fun s => energy ε (x s).1 (x s).2)
-        (energyFlux a b ε I (x s).1 (x s).2) s := fun s hs =>
-      hasDerivAt_energy (hd s (hJc 0 h0J T hT hs)).1 (hd s (hJc 0 h0J T hT hs)).2
-    refine image_le_of_deriv_right_lt_deriv_boundary' (B := fun _ => R) (B' := fun _ => 0)
-      (fun s hs => (hdT s hs).continuousAt.continuousWithinAt)
-      (fun s hs => (hdT s (Ico_subset_Icc_self hs)).hasDerivWithinAt)
-      (by simp only [hx0]; exact le_max_left _ _) continuousOn_const
-      (fun _ _ => hasDerivWithinAt_const _ _ _) (fun s _ hs => ?_) ⟨hT0, le_rfl⟩
-    exact energyFlux_neg_of_energy_eq hb hε hR hs
+    exact le_const_of_deriv_neg_at_level (f := fun s => energy ε (x s).1 (x s).2)
+      (fun s hs => hasDerivAt_energy (hd s (hJc 0 h0J T hT hs)).1 (hd s (hJc 0 h0J T hT hs)).2)
+      (by simp only [hx0]; exact le_max_left _ _)
+      (fun _ _ hs => energyFlux_neg_of_energy_eq hb hε hR hs) T ⟨hT0, le_rfl⟩
   have hglobal : Ici 0 ⊆ J := by
     intro T hT0
     by_contra hTJ
@@ -856,11 +862,8 @@ theorem abs_le_of_energy_le (hε : 0 < ε) {R v w : ℝ} (h : energy ε v w ≤ 
 theorem IsSolution.v_le_of_barrier (h : IsSolution a b ε I v w) {T β w₀ η : ℝ}
     (hw : ∀ t ∈ Icc 0 T, |w t - w₀| ≤ η) (hβ : vField I β w₀ + η < 0) (h0 : v 0 ≤ β) :
     ∀ t ∈ Icc 0 T, v t ≤ β := by
-  intro t ht
-  refine image_le_of_deriv_right_lt_deriv_boundary' (f := v) (B := fun _ => β) (B' := fun _ => 0)
-    (fun s hs => (h s hs.1).1.continuousAt.continuousWithinAt)
-    (fun s hs => (h s hs.1).1.hasDerivWithinAt) h0 continuousOn_const
-    (fun _ _ => hasDerivWithinAt_const _ _ _) (fun s hs hvs => ?_) ht
+  refine le_const_of_deriv_neg_at_level (f := v) (fun s hs => (h s hs.1).1) h0
+    (fun s hs hvs => ?_)
   have := abs_le.1 (hw s (Ico_subset_Icc_self hs))
   unfold vField at hβ ⊢
   rw [hvs]
@@ -872,11 +875,9 @@ theorem IsSolution.le_v_of_barrier (h : IsSolution a b ε I v w) {T α w₀ η :
     (hw : ∀ t ∈ Icc 0 T, |w t - w₀| ≤ η) (hα : η < vField I α w₀) (h0 : α ≤ v 0) :
     ∀ t ∈ Icc 0 T, α ≤ v t := by
   intro t ht
-  have := image_le_of_deriv_right_lt_deriv_boundary' (f := fun s => -v s) (B := fun _ => -α)
-    (B' := fun _ => 0) (f' := fun s => -vField I (v s) (w s))
-    (fun s hs => (h s hs.1).1.neg.continuousAt.continuousWithinAt)
-    (fun s hs => (h s hs.1).1.neg.hasDerivWithinAt) (by simpa using h0) continuousOn_const
-    (fun _ _ => hasDerivWithinAt_const _ _ _) (fun s hs hvs => ?_) ht
+  have := le_const_of_deriv_neg_at_level (f := fun s => -v s) (R := -α)
+    (f' := fun s => -vField I (v s) (w s)) (fun s hs => (h s hs.1).1.neg) (by simpa using h0)
+    (fun s hs hvs => ?_) t ht
   · simpa using this
   have := abs_le.1 (hw s (Ico_subset_Icc_self hs))
   have hvs' : v s = α := by simpa using hvs
@@ -1092,18 +1093,12 @@ theorem IsSolution.restEnergy_le_exp (h : IsSolution a b ε I v w) {vr wr : ℝ}
     (hq : ∀ s ∈ Icc 0 t, restFactor vr (v s - vr) ≤ -c) :
     restEnergy ε vr wr (v t) (w t) ≤
       exp (-(2 * min c (b * ε)) * t) * restEnergy ε vr wr (v 0) (w 0) := by
-  have hd : ∀ s ∈ Icc 0 t, HasDerivAt (fun s => restEnergy ε vr wr (v s) (w s))
-      (restFlux a b ε I vr wr (v s) (w s)) s := fun s hs =>
-    hasDerivAt_restEnergy (h s hs.1).1 (h s hs.1).2
-  have := le_gronwallBound_of_liminf_deriv_right_le
-    (f := fun s => restEnergy ε vr wr (v s) (w s))
-    (δ := restEnergy ε vr wr (v 0) (w 0)) (K := -(2 * min c (b * ε))) (ε := 0)
-    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-    (fun s hs _ hr => ((hd s (Ico_subset_Icc_self hs)).hasDerivWithinAt).liminf_right_slope_le hr)
-    le_rfl (fun s hs => by
+  have := le_gronwallBound_of_hasDerivAt (f := fun s => restEnergy ε vr wr (v s) (w s))
+    (K := -(2 * min c (b * ε))) (e := 0)
+    (fun s hs => hasDerivAt_restEnergy (h s hs.1).1 (h s hs.1).2) (fun s hs => by
       rw [add_zero]
       exact restFlux_le hrest hε (hq s (Ico_subset_Icc_self hs))) t ⟨ht, le_rfl⟩
-  rw [gronwallBound_ε0, sub_zero] at this
+  rw [gronwallBound_ε0] at this
   exact this.trans_eq (mul_comm _ _)
 
 /-- **Global return to rest, rate form.** For `ε > 0` and any equilibrium `(vr, wr)`, every
@@ -1124,13 +1119,9 @@ theorem IsSolution.restEnergy_le_of_basin (h : IsSolution a b ε I v w) {vr wr :
     (hrest : IsEquilibrium a b ε I vr wr) (hb : 0 < b) (hε : 0 < ε) {ρ : ℝ} (hρ : 0 < ρ)
     (hρv : |vr| * ρ < vr ^ 2 - 1) (h0 : restEnergy ε vr wr (v 0) (w 0) ≤ ρ ^ 2) {t : ℝ}
     (ht : 0 ≤ t) : restEnergy ε vr wr (v t) (w t) ≤ ρ ^ 2 := by
-  have hd : ∀ s ∈ Icc 0 t, HasDerivAt (fun s => restEnergy ε vr wr (v s) (w s))
-      (restFlux a b ε I vr wr (v s) (w s)) s := fun s hs =>
-    hasDerivAt_restEnergy (h s hs.1).1 (h s hs.1).2
-  refine image_le_of_deriv_right_lt_deriv_boundary' (B := fun _ => ρ ^ 2) (B' := fun _ => 0)
-    (fun s hs => (hd s hs).continuousAt.continuousWithinAt)
-    (fun s hs => (hd s (Ico_subset_Icc_self hs)).hasDerivWithinAt) h0 continuousOn_const
-    (fun _ _ => hasDerivWithinAt_const _ _ _) (fun s _ hs => ?_) ⟨ht, le_rfl⟩
+  refine le_const_of_deriv_neg_at_level (f := fun s => restEnergy ε vr wr (v s) (w s))
+    (fun s hs => hasDerivAt_restEnergy (h s hs.1).1 (h s hs.1).2) h0 (fun s _ hs => ?_)
+    t ⟨ht, le_rfl⟩
   have hs' : restEnergy ε vr wr (v s) (w s) = ρ ^ 2 := hs
   have hx : |v s - vr| ≤ ρ := by
     have := Real.abs_le_sqrt ((sq_sub_le_restEnergy hε vr wr (v s) (w s)).trans hs'.le)

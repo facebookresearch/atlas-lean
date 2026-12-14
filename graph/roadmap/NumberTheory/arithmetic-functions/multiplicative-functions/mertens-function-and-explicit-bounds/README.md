@@ -14,7 +14,6 @@
 - [El Marraki's $O(x / \log x)$ explicit Mertens bound](el-marraki-thm2.md)
 - [El Marraki's $O(x / (\log x)^2)$ explicit Mertens bound](el-marraki-thm3-cor.md)
 - [El Marraki Section 5 induction to every logarithmic power](mertens-all-powers-of-el-marraki-pnt.md)
-- [Summatory Möbius (Mertens) function](m.md)
 - [Logarithmically weighted Möbius summatory function](n.md)
 - [Chebyshev prime-power remainder](rho.md)
 - [Squarefree counting function](q.md)

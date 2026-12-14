@@ -31,6 +31,9 @@ subsequences whose successive ratios are at least four and take the product of t
   in `src/latest/ErdosProblems/Erdos894.lean`.
 
 [lean-proofs]: https://github.com/plby/lean-proofs/tree/8822f7ddef30fadbd92e1c6ab4ed897af356af5e
+
+Source: T. F. Bloom, Erdős Problems, Problem #894, https://www.erdosproblems.com/894 (status
+PROVED). UnsolvedMath record UM-30007072 (`EP-894`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 -/
 
 namespace MathlibExt.NumberTheory.LacunaryDifferenceColoringErdosProblem894Wanted
