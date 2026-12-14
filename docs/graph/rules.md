@@ -232,9 +232,14 @@ The required `check the graph` job runs `autoform check graph`, which fails
 on cycles, dangling targets and missing declarations. CI does not run
 `autoform audit graph --lean-root .`; reviewers check what it reports
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
-`build the wiki` job publishes the task list as `tasks.json`; the lists of a
-build of `main` are also committed as the work snapshot under `work/`
+task lists of a build of `main` are committed as the work snapshot under
+`work/`, JSON Lines whose header names the commit they come from; the picker
+reads them from the checkout
 ([Computing the lists](../contributing/picking-work.md#computing-the-lists)).
+The `build the wiki` job also publishes copies, `tasks.json` and
+`graph-tasks.json`, which the picker reads only in a checkout without a work
+snapshot or when `--tasks` and `--graph-tasks` name them
+([Published copies](../contributing/picking-work.md#published-copies)).
 
 ## Procedures
 
