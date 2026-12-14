@@ -14,4 +14,7 @@ Laurent expansions of multivariate rational functions, their domains of converge
 - [Logarithmic segment test for minimality](log-segment-test-for-minimality.md)
 - [Multivariate Vivanti–Pringsheim theorem](multivariate-vivanti-pringsheim.md)
 - [Strict minimality from lattice generation](strict-minimality-from-lattice-generation.md)
-- [Logarithmic gradient at a minimal point](log-gradient-at-a-minimal-point.md)
+- [Tangent spaces at a smooth minimal point](tangent-spaces-at-a-smooth-minimal-point.md)
+- [A real direction for the logarithmic gradient](real-direction-of-the-log-gradient.md)
+- [Supporting hyperplane from a real logarithmic gradient](supporting-hyperplane-at-a-minimal-point.md)
+- [Logarithmic gradient at a minimal point](log-gradient-and-supporting-hyperplane.md)
