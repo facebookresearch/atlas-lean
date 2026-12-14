@@ -62,7 +62,9 @@ private theorem literalLayerIso_eq
 
 open ResolutionProductTailCommonBoundary
 
-private theorem firstPageTermIso_eq
+/-- The original first-page term comparison is the physical adjacent-tail chart,
+translated-row homology and native unop comparison, with its actual sum-degree transport. -/
+theorem firstPageTermIso_eq
     (B : HomologicalComplex₂ Dᵒᵖ (.down ℤ) (.down ℤ)) [B.HasTotal (.down ℤ)] (p q : ℤ) :
     (B.dualResolutionTailE1TermIso p q).hom =
       (finiteStageFirstLayerIso B p q).hom ≫
@@ -180,7 +182,9 @@ theorem firstPageUntwistedIso_naturality (q : ℤ) :
   rw [← Category.assoc, firstPageRowIso_naturality K α q, Category.assoc,
     phase_naturality K α q, ← Category.assoc]
 
-private theorem homologyScCompare_naturality {I : Type*} {c : ComplexShape I}
+/-- Native homology of an actual complex map preserves its original three-term
+short-complex comparison at the given predecessor, center and successor. -/
+theorem homologyScCompare_naturality {I : Type*} {c : ComplexShape I}
     {X Y : HomologicalComplex D c} (f : X ⟶ Y)
     (i j k : I) (hi : c.prev j = i) (hk : c.next j = k) :
     homologyMap f j ≫ (Y.homologyIsoSc' i j k hi hk).hom =
