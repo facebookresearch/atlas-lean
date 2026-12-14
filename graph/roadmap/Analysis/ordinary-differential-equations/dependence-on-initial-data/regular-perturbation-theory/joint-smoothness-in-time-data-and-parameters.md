@@ -9,11 +9,11 @@ $$
 ## Depends on
 
 - [Solution map with an external parameter](solution-map-with-an-external-parameter.md)
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Smooth dependence on initial data](../../../../ordinary-differential-equations/dependence-on-initial-data/cont-diff-on-solutions.md)
+- [Smooth dependence on initial data](../cont-diff-on-solutions.md)
 
 ## Expansion
 
@@ -21,4 +21,4 @@ Attach the passage from initial-state smoothness to the nonautonomous solution m
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=58), AMS Graduate Studies in Mathematics 140, §2.4, pp. 47–48, Theorem 2.11, (2.53)–(2.54) and its proof by adjoining a constant parameter; Theorem 2.10, pp. 46–47.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=58), AMS Graduate Studies in Mathematics 140, author's preliminary version, §2.4, pp. 47–48, Theorem 2.11, (2.53)–(2.54) and its proof by adjoining a constant parameter; Theorem 2.10, pp. 46–47.

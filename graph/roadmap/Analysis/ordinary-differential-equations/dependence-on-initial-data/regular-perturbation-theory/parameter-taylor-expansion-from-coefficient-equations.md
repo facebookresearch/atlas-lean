@@ -19,13 +19,13 @@ with the differential equation used for each $0\le j\le k$. The little-$o$ asser
 
 - [Solution map with an external parameter](solution-map-with-an-external-parameter.md)
 - [Coefficient fields for repeated parameter differentiation](coefficient-fields-for-parameter-differentiation.md)
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
+- [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 
 ## Proof depends on
 
 - [Joint smoothness in the times, initial state and parameter](joint-smoothness-in-time-data-and-parameters.md)
-- [Taylor's theorem with little-o remainder in several variables](../../../multivariable-calculus/taylor-is-little-o-multivariable.md)
+- [Taylor's theorem with little-o remainder in several variables](../../../real-functions/multivariable-calculus/taylor-is-little-o-multivariable.md)
 
 ## Expansion
 
@@ -33,4 +33,4 @@ Attach the identification of the time derivatives of the parameter coefficients 
 
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=60), AMS Graduate Studies in Mathematics 140, §2.5, pp. 49–50, Theorem 2.12, (2.59)–(2.62) and the coefficient-comparison proof.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=60), AMS Graduate Studies in Mathematics 140, author's preliminary version, §2.5, pp. 49–50, Theorem 2.12, (2.59)–(2.62) and the coefficient-comparison proof.
