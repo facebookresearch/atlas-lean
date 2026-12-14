@@ -1,8 +1,8 @@
 # Next-bit unpredictability against circuits implies pseudorandomness
 
-If no small circuit predicts any bit of a random string from the bits before it with advantage more than $\varepsilon$, then no circuit of the same size distinguishes the string from uniform with advantage more than $m\varepsilon$, where $m$ is its length.
+If no small circuit predicts any bit of a random string from the bits before it with advantage more than $\varepsilon$, then no circuit of the same size distinguishes the string from uniform with advantage more than $m\varepsilon$, where $m$ is its length. This is the nonuniform, size-preserving form of [Yao's next-bit theorem](../../../ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/yao-next-bit-theorem.md).
 
-Circuits are Boolean circuits with AND and OR gates of fan-in two and with negations; the *size* of a circuit is its number of AND and OR gates, so inputs and negations are free. A *probabilistic* circuit also reads independent uniformly random bits besides its inputs.
+Circuits are Boolean circuits with AND and OR gates of fan-in two, with negations, and with the constants 0 and 1 available as inputs; the *size* of a circuit is its number of AND and OR gates, so inputs, negations and constants are free. A *probabilistic* circuit also reads independent uniformly random bits besides its inputs.
 
 **Theorem.** Let $m \ge 1$ and $t$ be integers, let $\varepsilon \in [0, 1]$, and let $X = (X_1, \dots, X_m)$ be a random variable on $\{0,1\}^m$. Suppose that $X$ is *$(t, \varepsilon)$ next-bit unpredictable*: for every $i \in \{1, \dots, m\}$ and every probabilistic circuit $P$ of size at most $t$ with $i - 1$ inputs,
 
@@ -34,10 +34,10 @@ For a test $T$ with advantage more than $m\varepsilon$, which may be taken posit
 
 This page becomes ready once:
 
-- Boolean circuits with fan-in-two AND and OR gates and free negations, their size as the number of AND and OR gates, and probabilistic circuits that read random bits (statement prerequisite; not yet stated)
+- Boolean circuits with fan-in-two AND and OR gates, free negations and the free constants 0 and 1, their size as the number of AND and OR gates, and probabilistic circuits that read random bits (statement prerequisite; not yet stated)
 
 The nearby pages [Circuit complexity of a Boolean function and truth tables](../../circuit-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md) and the [Boolean circuits](../../circuit-complexity/boolean-circuits/README.md) folder use a different size measure, which counts every gate, NOT gates included, so they do not supply this model.
 
 ## Sources
 
-- S. P. Vadhan, *Pseudorandomness*, *Foundations and Trends in Theoretical Computer Science* 7(1–3):1–336 (volume dated 2011, published 2012), doi:[10.1561/0400000010](https://doi.org/10.1561/0400000010); [published version](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf): the measure of circuit size after Definition 7.1 (p. 214), fan-in two for the gates of usual Boolean circuits in Definition 7.26 (p. 236), Definition 7.15 (p. 227), and the second implication of Proposition 7.16 with its proof (pp. 227–229).
+- S. P. Vadhan, *Pseudorandomness*, *Foundations and Trends in Theoretical Computer Science* 7(1–3):1–336 (volume dated 2011, published 2012), doi:[10.1561/0400000010](https://doi.org/10.1561/0400000010); [published version](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf): the measure of circuit size after Definition 7.1 (p. 214), fan-in two for the gates of usual Boolean circuits and the constants 0 and 1 among the input gates in Definition 7.26 (p. 236), Definition 7.15 (p. 227), and the second implication of Proposition 7.16 with its proof (pp. 227–229).

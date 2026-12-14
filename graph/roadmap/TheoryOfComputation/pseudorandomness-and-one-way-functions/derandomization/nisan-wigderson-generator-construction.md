@@ -1,6 +1,6 @@
 # Nisan–Wigderson generator
 
-The Nisan–Wigderson generator evaluates one Boolean function on many nearly disjoint sets of seed bits, one output bit per set.
+The Nisan–Wigderson generator evaluates one Boolean function on many sets of seed bits (in its analysis, the nearly disjoint sets of a design), one output bit per set.
 
 **Definition.** Let $\ell, n, m$ be positive integers, let $S_1, \dots, S_m \subseteq \{1, \dots, \ell\}$ be sets with $|S_i| = n$ for every $i$, and let $f : \{0,1\}^n \to \{0,1\}$. For $z \in \{0,1\}^\ell$ and a set $S = \{j_1 < \dots < j_n\} \subseteq \{1, \dots, \ell\}$, write $z|_S = (z_{j_1}, \dots, z_{j_n}) \in \{0,1\}^n$ for the bits of $z$ indexed by $S$. The *Nisan–Wigderson generator* based on $f$ and $S_1, \dots, S_m$ is the map $\mathrm{NW}^f : \{0,1\}^\ell \to \{0,1\}^m$,
 

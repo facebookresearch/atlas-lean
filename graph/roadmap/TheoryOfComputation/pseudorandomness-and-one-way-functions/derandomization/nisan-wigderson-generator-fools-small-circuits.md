@@ -2,7 +2,7 @@
 
 If no small circuit computes $f$ noticeably better than a coin flip, the Nisan–Wigderson generator based on $f$ and a design fools all slightly smaller circuits.
 
-Circuits are Boolean circuits with AND and OR gates of fan-in two and with negations; the *size* of a circuit is its number of AND and OR gates, so inputs and negations are free. A *probabilistic* circuit also reads independent uniformly random bits besides its inputs. $U_k$ denotes a uniformly random element of $\{0,1\}^k$.
+Circuits are Boolean circuits with AND and OR gates of fan-in two, with negations, and with the constants 0 and 1 available as inputs; the *size* of a circuit is its number of AND and OR gates, so inputs, negations and constants are free. A *probabilistic* circuit also reads independent uniformly random bits besides its inputs. $U_k$ denotes a uniformly random element of $\{0,1\}^k$.
 
 **Theorem.** Let $\ell, n, m$ be positive integers, $a \ge 0$ and $s$ integers, and $\varepsilon \in [0, 1]$. Let $S_1, \dots, S_m \subseteq \{1, \dots, \ell\}$ be an $(\ell, n, a)$-design: $|S_i| = n$ for every $i$ and $|S_i \cap S_j| \le a$ for $i \ne j$. Let $f : \{0,1\}^n \to \{0,1\}$ be such that every probabilistic circuit $A$ of size at most $s$ with $n$ inputs satisfies
 
@@ -33,16 +33,16 @@ If a circuit of size at most $t$ distinguishes with advantage more than $\vareps
 
 This page becomes ready once:
 
-- Boolean circuits with fan-in-two AND and OR gates and free negations, their size as the number of AND and OR gates, and probabilistic circuits that read random bits (statement prerequisite; not yet stated)
+- Boolean circuits with fan-in-two AND and OR gates, free negations and the free constants 0 and 1, their size as the number of AND and OR gates, and probabilistic circuits that read random bits (statement prerequisite; not yet stated)
 - Every function of $a$ bits is computed by a circuit of size at most $a \cdot 2^a$ in this model (proof prerequisite; not yet stated)
 
 The nearby pages [Circuit complexity of a Boolean function and truth tables](../../circuit-complexity/minimum-circuit-size-problem/circuit-complexity-of-a-boolean-function.md) and the [Boolean circuits](../../circuit-complexity/boolean-circuits/README.md) folder use a different size measure, which counts every gate, NOT gates included, so they do not supply this model.
 
 ## Remarks
 
-The source's claims beyond the statement above. "Let m,n,l be integers; let f a boolean function, f:{0,1}^m→{0,1}, such that H_f(m)≥n^2; and let A be a boolean n×l matrix which is a (log n,m) design. Then G:l→n given by G(x)=f_A(x) is a pseudorandom generator." (Nisan and Wigderson, Lemma 2.4, Section 2.3). "The Hardness of f at m, H_f(m) is defined to be the maximum integer h_m such that f_m is (1/h_m,h_m)-hard" (Section 2.2).
+The source's claims beyond the statement above. "Let $m, n, l$ be integers; let $f$ a boolean function, $f : \{0,1\}^m \to \{0,1\}$, such that $H_f(m) \ge n^2$; and let $A$ be a boolean $n \times l$ matrix which is a $(\log n, m)$ design. Then $G : l \to n$ given by $G(x) = f_A(x)$ is a pseudorandom generator." (Nisan and Wigderson, Lemma 2.4, Section 2.3). "The Hardness of $f$ at $m$, $H_f(m)$ is defined to be the maximum integer $h_m$ such that $f_m$ is $(1/h_m, h_m)$-hard" (Section 2.2).
 
 ## Sources
 
-- S. P. Vadhan, *Pseudorandomness*, *Foundations and Trends in Theoretical Computer Science* 7(1–3):1–336 (volume dated 2011, published 2012), doi:[10.1561/0400000010](https://doi.org/10.1561/0400000010); [published version](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf): Theorem 7.24 with its proof (pp. 234–235), for the generator of Construction 7.23 and an $(\ell, a)$-design in the sense of Definition 7.21; average-case hardness in Definition 7.17 (p. 231), with $f$ "$(s, 1/2 - \varepsilon/m)$ average-case hard"; and the measure of circuit size after Definition 7.1 (p. 214), with fan-in two for usual Boolean circuits in Definition 7.26 (p. 236).
+- S. P. Vadhan, *Pseudorandomness*, *Foundations and Trends in Theoretical Computer Science* 7(1–3):1–336 (volume dated 2011, published 2012), doi:[10.1561/0400000010](https://doi.org/10.1561/0400000010); [published version](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf): Theorem 7.24 with its proof (pp. 234–235), for the generator of Construction 7.23 and designs in the sense of Definition 7.21 (there over $[d]$, with sets of size $\ell$); average-case hardness in Definition 7.17 (p. 231), which Theorem 7.24 asks of $f$ with parameters $(s, 1/2 - \varepsilon/m)$; and the measure of circuit size after Definition 7.1 (p. 214), with fan-in two for usual Boolean circuits, and the constants 0 and 1 among the input gates, in Definition 7.26 (p. 236).
 - N. Nisan and A. Wigderson, "Hardness vs randomness", *Journal of Computer and System Sciences* 49(2):149–167, 1994, doi:[10.1016/S0022-0000(05)80043-1](https://doi.org/10.1016/S0022-0000(05)80043-1): the original construction and its proof (Lemma 2.4, Section 2.3, in the [authors' version](https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/NOAM/HARDNESS/final.pdf)).

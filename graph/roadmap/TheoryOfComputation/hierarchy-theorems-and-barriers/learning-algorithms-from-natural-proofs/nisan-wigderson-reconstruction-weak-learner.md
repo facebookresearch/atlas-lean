@@ -14,7 +14,7 @@ A hybrid argument turns the distinguishing advantage into a next-bit predictor w
 
 ## Proof depends on
 
-- [The Nisan–Wigderson generator fools small circuits](../../pseudorandomness-and-one-way-functions/derandomization/nisan-wigderson-generator-fools-small-circuits.md)
+- [Next-bit predictors and distinguishers: exact transfer and the positional sum bound](../../../ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/predictor-distinguisher-correspondence.md)
 
 ## Sources
 

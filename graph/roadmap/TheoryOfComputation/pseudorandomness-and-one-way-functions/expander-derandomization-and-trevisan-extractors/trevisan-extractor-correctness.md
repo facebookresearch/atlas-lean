@@ -34,7 +34,7 @@ using $m \cdot 2^a \le k/2$ and $2 + 3\log_2(m/\varepsilon) < k/2$. Since $H_\in
 ## Proof depends on
 
 - [Trevisan's seeded randomness extractor construction](trevisan-extractor-construction.md)
-- [The Nisan–Wigderson generator fools small circuits](../derandomization/nisan-wigderson-generator-fools-small-circuits.md)
+- [Next-bit predictors and distinguishers: exact transfer and the positional sum bound](../../../ComputerScience/cryptography/security-games/computational-indistinguishability-of-ensembles/predictor-distinguisher-correspondence.md)
 - [Guessing probability, min-entropy and collision probability](../../../ComputerScience/cryptography/randomness-extraction/guessing-probability-min-entropy-and-collision.md)
 
 ## Sources
