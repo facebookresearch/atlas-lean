@@ -29,8 +29,10 @@ authors' 13 December 2016 edition, Definition 13.2.1, p. 218, concerns rules act
 on voting profiles. The majority rule with a participation quorum is defined here. -/
 def Pass (Y Q k : ℕ) : Prop := Q ≤ Y + k ∧ k < Y
 
-/-- **All opposition turnout equilibria and the price of a quorum boycott.** Take $Y>0$.
-Each opponent loses $v_i≥0$ on adoption and pays $c_i>0$ to vote. Empty opposition turnout
+/-- **All pure opposition turnout equilibria and the price of a quorum boycott.** Take $Y>0$.
+Each opponent loses $v_i≥0$ on adoption and pays $c_i>0$ to vote. A turnout is stable when no
+opponent strictly lowers its loss by switching alone between voting and abstaining; mixed
+strategies are not considered. Empty opposition turnout
 is stable unless one affirmative vote already meets the quorum and some opponent strictly
 prefers paying to block it. Any nonempty stable negative turnout consists of exactly $Y$
 votes, has $Q≤2Y-1$, and every participating opponent values rejection at least as much as
