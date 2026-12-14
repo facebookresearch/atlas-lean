@@ -42,6 +42,7 @@ $$
 ## Expansion
 
 The flow $\Psi_N^t$ is defined through Alexander's theorem that, for Lebesgue-almost every initial state in $\mathcal{D}_N^\varepsilon$, the hard-sphere dynamics has no grazing collisions, no multiple collisions and finitely many collisions in every bounded time interval. No page states that theorem yet; a planned page for it, listed under `## Depends on`, would make this definition ready.
+
 Establish the measure invariance of the hard-sphere flow used in the proof of the proposition labeled `flowwelldefined`, including reflections at the boundary; relate this step to [Liouville's theorem for Hamiltonian flows](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md). Prove the geometric measure estimate in the lemma labeled `sizehardspheres`, whose proof concludes “and the lemma follows directly.” Justify the null-set removal of grazing collisions and the velocity-ball stability used in the iteration. Establish the time reversibility asserted for $\Psi_N^t$.
 
 Specify the state space of $\Psi_N^t$ at collision times, when the source's reflection law applies on $\partial\mathcal{D}_N^\varepsilon$ whereas the displayed domain uses strict separation.

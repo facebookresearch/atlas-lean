@@ -7,10 +7,8 @@ $$
 =
 \big\{Z_N \in \mathbb{R}^{2dN} :
 |x_i-x_j|>\varepsilon
-\text{ for all } i,j \in \{1,\ldots,N\} \text{ with } i\ne j\big\},
+\text{ for all } i,j \in \{1,\ldots,N\} \text{ with } i\ne j\big\}.
 $$
-
-where $|\cdot|$ is the Euclidean norm.
 
 ## Sources
 

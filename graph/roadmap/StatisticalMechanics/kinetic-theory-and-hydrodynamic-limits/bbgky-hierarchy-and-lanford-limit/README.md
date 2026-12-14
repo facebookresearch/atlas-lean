@@ -12,7 +12,3 @@ N-particle hard-sphere dynamics, the BBGKY hierarchy, Boltzmann–Grad scaling a
 - [Lanford's theorem on the hard-sphere Boltzmann–Grad limit](lanford-theorem-boltzmann-grad-limit.md)
 - [DiPerna–Lions global existence of renormalized Boltzmann solutions](diperna-lions-renormalized-boltzmann-solutions.md)
 - [Golse–Saint-Raymond incompressible Navier–Stokes hydrodynamic limit](incompressible-navier-stokes-hydrodynamic-limit.md)
-
-## Sources
-
-- I. Gallagher, L. Saint-Raymond, and B. Texier, *From Newton to Boltzmann: Hard Spheres and Short-Range Potentials*, Zurich Lectures in Advanced Mathematics, EMS, 2013, [doi:10.4171/129](https://doi.org/10.4171/129); in the version read: arXiv:1208.5753, section “The $N$-particle flow”, definition of the domain, free-motion and elastic-reflection equations, definition of pathological trajectories, and proposition labeled `flowwelldefined`.
