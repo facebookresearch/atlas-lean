@@ -4,5 +4,5 @@ Let $X$ be a measurable space and $I$ a countable preordered set. Let $f_i:X\to 
 
 ## Sources
 
-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, https://measure.axler.net/.
+- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282.
 - [Mathlib, `MeasureTheory.Egorov.measurableSet_notConvergentSeq`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Function/Egorov.lean#L69-L72).
