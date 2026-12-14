@@ -10,11 +10,8 @@ In particular $D(R) = E$ and $D(E) = R$.
 
 ## Expansion
 
-Provide the proofs of the endomorphism description for the injective hull and
-the characterizations in [Stacks Lemma 47.7.7](modules-with-chain-conditions.md), including the
-omitted ascending-chain argument and the results cited in its proof. Provide
-the exactness of $\operatorname{Hom}_R(-, E)$ for injective $E$, used in the proof
-of Stacks Proposition 47.7.8 (Section 47.7).
+Proof inputs:
+- Prove that $\operatorname{Hom}_R(-, E)$ is exact for an injective module $E$ (used in the proof of Stacks Proposition 47.7.8).
 
 ## Depends on
 
@@ -24,12 +21,12 @@ of Stacks Proposition 47.7.8 (Section 47.7).
 - [Injective hull of a module](injective-hull.md)
 - [Adically complete modules](../../adic-completion/adically-complete-module.md)
 - [A module is Noetherian iff every increasing chain of submodules stabilizes](../../../noetherian-and-artinian-rings/noetherian-acc.md)
+- [Artinian module](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-module.md)
 
 ## Proof depends on
 
 - [Endomorphisms of the injective hull of the residue field](matlis-endomorphism-ring.md)
 - [Characterizations of modules with chain conditions](modules-with-chain-conditions.md)
-- Exactness of $\operatorname{Hom}_R(-, E)$ for injective $E$ (Stacks, Section 47.7, proof of Proposition 47.7.8).
 
 ## Sources
 
