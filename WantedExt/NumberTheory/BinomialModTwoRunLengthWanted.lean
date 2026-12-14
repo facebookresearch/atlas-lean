@@ -58,18 +58,6 @@ public theorem_wanted runLengthTransform_choose_three_mul_fib (n : ℕ) :
     ((∑ k ∈ Finset.range (n + 1), ((3 * k).choose k * n.choose k) % 2 : ℕ) : ℤ) =
       runLengthTransform (fun i => (Nat.fib (i + 2) : ℤ)) n
 
-/-- **Sum of $\binom{n+2k}{2k}\binom{n}{k} \bmod 2$ as a run length transform.** For every
-natural number $n$, the sum $\sum_{k=0}^{n} \bigl(\binom{n+2k}{2k}\binom{n}{k} \bmod 2\bigr)$
-equals the value at $n$ of the run length transform of the sequence $S$ with $S(0) = 1$ and
-$S(i) = 2$ for $i \ge 1$, that is, $1, 2, 2, 2, \dots$.
-
-Source: Narad Rampersad and Max Wiebe, *Sums of Products of Binomial Coefficients Mod 2 and
-2-Regular
-Sequences*, INTEGERS 24 (2024), Article A73, Theorem 5. -/
-public theorem_wanted runLengthTransform_choose_add_two_mul_one_two (n : ℕ) :
-    ((∑ k ∈ Finset.range (n + 1), ((n + 2 * k).choose (2 * k) * n.choose k) % 2 : ℕ) : ℤ) =
-      runLengthTransform (fun i => if i = 0 then 1 else 2) n
-
 /-- **Rampersad–Wiebe Theorem 7.** Let $(N_j)_{j \ge 0}$ be Narayana's cows sequence, $N_0 = 0$,
 $N_1 = N_2 = 1$ and $N_j = N_{j-1} + N_{j-3}$ for $j \ge 3$, and let $T$ be the run length
 transform of $S(i) = N_{i+1}$, i.e. of $1, 1, 1, 2, 3, 4, 6, 9, \dots$. Then for every natural

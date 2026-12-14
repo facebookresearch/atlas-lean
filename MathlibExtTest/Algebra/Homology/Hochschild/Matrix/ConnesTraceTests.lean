@@ -64,21 +64,29 @@ private abbrev word1 (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
   a ⊗ₜ[ℤ] PiTensorProduct.tprod ℤ (fun _ : Fin 1 => b)
 
 private def zeroEval (C : Type) [Ring C] [Algebra ℤ C] :
-    C ⊗[ℤ] TensorPower ℤ 0 C →ₗ[ℤ] C :=
-  (TensorProduct.AlgebraTensorModule.rid ℤ ℤ C).toLinearMap.comp
-    (TensorProduct.map LinearMap.id (TensorPower.zeroEquiv ℤ C).toLinearMap)
+    NonUnital.chainLevel ℤ C C 0 →ₗ[ℤ] C := by
+  let e := (TensorProduct.congr (LinearEquiv.refl ℤ C) (TensorPower.zeroEquiv ℤ C)).trans
+    (TensorProduct.rid ℤ C)
+  let a : (C ⊗[ℤ] TensorPower ℤ 0 C) ≃+ C := by
+    letI : Module ℤ (C ⊗[ℤ] TensorPower ℤ 0 C) := TensorProduct.instModule
+    exact e.toAddEquiv
+  exact (a.toIntLinearEquiv
+    (modM := AddCommGroup.toIntModule (C ⊗[ℤ] TensorPower ℤ 0 C))
+    (modM₂ := Algebra.toModule)).toLinearMap
 
 @[simp]
 private lemma zeroEval_word0 (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     zeroEval C (word0 C a) = a := by
-  change TensorProduct.AlgebraTensorModule.rid ℤ ℤ C
-    (TensorProduct.map LinearMap.id (TensorPower.zeroEquiv ℤ C).toLinearMap (word0 C a)) = a
-  rw [TensorProduct.map_tmul]
-  change TensorProduct.AlgebraTensorModule.rid ℤ ℤ C
-    (a ⊗ₜ[ℤ] PiTensorProduct.isEmptyEquiv (Fin 0)
-      (PiTensorProduct.tprod ℤ (fun i : Fin 0 => Fin.elim0 i))) = a
-  rw [PiTensorProduct.isEmptyEquiv_apply_tprod,
-    TensorProduct.AlgebraTensorModule.rid_tmul, one_smul]
+  change (TensorProduct.rid ℤ C)
+    ((TensorProduct.congr (LinearEquiv.refl ℤ C) (TensorPower.zeroEquiv ℤ C))
+      (word0 C a)) = a
+  have h : (TensorProduct.congr (LinearEquiv.refl ℤ C) (TensorPower.zeroEquiv ℤ C))
+      (word0 C a) = (TensorProduct.rid ℤ C).symm a := by
+    simp only [word0, TensorProduct.congr_tmul, LinearEquiv.refl_apply,
+      TensorPower.zeroEquiv, PiTensorProduct.isEmptyEquiv_apply_tprod,
+      TensorProduct.rid_symm_apply]
+  rw [h]
+  exact (TensorProduct.rid ℤ C).apply_symm_apply a
 
 private lemma word1_zero_right (C : Type) [Ring C] [Algebra ℤ C] (a : C) :
     word1 C a 0 = 0 := by
@@ -109,16 +117,19 @@ private lemma diagonal_ne_zero : diagonalDifference ≠ 0 := by
 
 private lemma projection_zero_injective (C : Type) [Ring C] [Algebra ℤ C] :
     Function.Injective (connesProjection ℤ C 0).hom := by
-  let f : NonUnital.chainLevel ℤ C C 0 ⟶ NonUnital.chainLevel ℤ C C 0 :=
+  let V : ModuleCat ℤ := NonUnital.chainLevel ℤ C C 0
+  letI : Module ℤ V := V.isModule
+  let f : V ⟶ V :=
     ((NonUnital.cyclicBicomplex ℤ C).d 1 0).f 0
+  letI : Module ℤ (↑V ⧸ f.hom.range) := Submodule.Quotient.module f.hom.range
   let E := NonUnital.connesComplexXIsoRangeQuotient ℤ C 0
   have hf : f.hom = 0 := by
     have ht : TensorPower.consCyclicOperator ℤ C 0 =
-        (1 : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C)) :=
+        (1 : Module.End ℤ V) :=
       TensorPower.consCyclicOperator_zero ℤ C
     exact (NonUnital.connesComplex_levelMap ℤ C 0).trans
-      ((congrArg (fun t : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C) => 1 - t) ht).trans
-        (sub_self (1 : Module.End ℤ (C ⊗[ℤ] TensorPower ℤ 0 C))))
+      ((congrArg (fun t : Module.End ℤ V => 1 - t) ht).trans
+        (sub_self (1 : Module.End ℤ V)))
   have hr : f.hom.range = ⊥ := by rw [hf, LinearMap.range_zero]
   have hk : LinearMap.ker f.hom.range.mkQ = ⊥ :=
     (Submodule.ker_mkQ f.hom.range).trans hr
@@ -141,7 +152,8 @@ private lemma representative_zero_ne_zero (a : A) (ha : a ≠ 0) :
   have hw : word0 A a = 0 :=
     projection_zero_injective A (h.trans (connesProjection ℤ A 0).hom.map_zero.symm)
   have hz := congrArg (zeroEval A) hw
-  have hz' : a = 0 := by simpa only [zeroEval_word0, map_zero] using hz
+  have hz' : a = 0 := (zeroEval_word0 A a).symm.trans
+    (hz.trans (zeroEval A).map_zero)
   exact ha hz'
 
 private lemma first_face_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
@@ -167,6 +179,8 @@ private lemma last_face_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
 
 private lemma boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
     ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) = word0 C (a * b - b * a) := by
+  let V : ModuleCat ℤ := NonUnital.chainLevel ℤ C C 0
+  letI : Module ℤ V := V.isModule
   have h := congrArg (fun f => f.hom (word1 C a b)) (NonUnital.bComplex_d ℤ C 0)
   change ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) =
     ∑ d : Fin 2, (-1 : ℤ) ^ d.val •
@@ -175,10 +189,17 @@ private lemma boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
   have h0 : (0 : Fin 2).val = 0 := rfl
   have h1 : (1 : Fin 2).val = 1 := rfl
   rw [h0, h1] at h
+  rw [pow_zero, pow_one, one_smul] at h
+  change ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) =
+    (NonUnital.regularFace ℤ C 0 (0 : Fin 2)).hom (word1 C a b) +
+      (-1 : ℤ) • (NonUnital.regularFace ℤ C 0 (1 : Fin 2)).hom (word1 C a b) at h
   have hs : ((NonUnital.bComplex ℤ C).d 1 0).hom (word1 C a b) =
       word0 C (a * b) - word0 C (b * a) := by
-    simpa only [first_face_pair, last_face_pair, pow_zero, pow_one,
-      one_smul, neg_one_smul, sub_eq_add_neg] using h
+    rw [first_face_pair, last_face_pair] at h
+    have hn : (-1 : ℤ) • (show V from word0 C (b * a)) = -(show V from word0 C (b * a)) := by
+      exact neg_one_zsmul (show V from word0 C (b * a))
+    rw [hn] at h
+    exact h.trans (sub_eq_add_neg _ _).symm
   exact hs.trans (TensorProduct.sub_tmul (a * b) (b * a) _).symm
 
 private lemma projected_boundary_pair (C : Type) [Ring C] [Algebra ℤ C] (a b : C) :
@@ -217,8 +238,14 @@ private lemma cyclic_xy_ne_reverse :
   have hd := congrArg ((NonUnital.connesComplex ℤ A).d 1 0).hom hz
   rw [map_neg, projected_xy_boundary, ← map_neg] at hd
   have hw := projection_zero_injective A hd
-  have he := congrArg (fun z => zeroEval A z 0 0) hw
-  simp only [zeroEval_word0, map_neg, Matrix.neg_apply, diagonal_entry] at he
+  have hword : zeroEval A (word0 A diagonalDifference) = diagonalDifference :=
+    zeroEval_word0 A diagonalDifference
+  have hneg : zeroEval A (-word0 A diagonalDifference) = -diagonalDifference :=
+    ((zeroEval A).map_neg _).trans (congrArg Neg.neg hword)
+  have hvalue : diagonalDifference = -diagonalDifference :=
+    hword.symm.trans ((congrArg (zeroEval A) hw).trans hneg)
+  have he := congrArg (fun z : A => z 0 0) hvalue
+  simp only [Matrix.neg_apply, diagonal_entry] at he
   norm_num at he
 
 private lemma trace_outer_pair (Q : B) :
@@ -364,8 +391,10 @@ example : ((connesTrace ℤ A 2).f 0).hom ((connesProjection ℤ B 0).hom (word0
   rw [traced_identity_zero]
   intro h
   have hw := projection_zero_injective A h
-  have he := congrArg (fun z => zeroEval A z 0 0) hw
-  simp only [zeroEval_word0] at he
+  have hvalue : (2 : ℤ) • (1 : A) = 1 :=
+    (zeroEval_word0 A ((2 : ℤ) • (1 : A))).symm.trans
+      ((congrArg (zeroEval A) hw).trans (zeroEval_word0 A (1 : A)))
+  have he := congrArg (fun z : A => z 0 0) hvalue
   norm_num [Matrix.smul_apply, Matrix.one_apply] at he
 
 end MathlibExtTest.Algebra.Homology.Hochschild.Matrix.ConnesTraceTests

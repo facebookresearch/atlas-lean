@@ -102,24 +102,29 @@ end OriginalAlgebraMaps
 variable (k : Type u) [CommRing k] (A : Type v) [NonUnitalRing A] [Module k A]
   [IsScalarTower k A A] [SMulCommClass k A A] (I : NonUnitalSubalgebra k A) [I.IsTwoSided]
 
+private theorem quotient_mk_comp_subtype_zero :
+    (NonUnitalSubalgebra.Quotient.mk I).comp I.subtypeHom = 0 := by
+  ext x
+  exact (NonUnitalSubalgebra.Quotient.mk_eq_zero I x.val).2 x.property
+
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear
 multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. relativeNaiveComplex is
-kernel(cyclicBComplexHom I.quotientMap), a chain complex indexed by ℕ with the restricted b
+kernel(cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I)), a chain complex indexed by ℕ with the restricted b
 differential. -/
 abbrev relativeNaiveComplex : ChainComplex (ModuleCat.{max u v} k) ℕ :=
-  kernel (cyclicBComplexHom I.quotientMap)
+  kernel (cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I))
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear
 multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. The induced map
 bComplex(I) → bComplex(A) has zero quotient composite. Its kernel lift defines
 idealToRelativeNaiveComplex : bComplex(I) ⟶ relativeNaiveComplex. -/
-def idealToRelativeNaiveComplex : bComplex k I.Algebra ⟶ relativeNaiveComplex k A I :=
-  kernel.lift (cyclicBComplexHom I.quotientMap) (cyclicBComplexHom I.subtypeHom) (by
-    rw [← cyclicBComplexHom_comp, I.quotientMap_comp_inclusion, cyclicBComplexHom_zero_original])
+def idealToRelativeNaiveComplex : bComplex k ↥I ⟶ relativeNaiveComplex k A I :=
+  kernel.lift (cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I)) (cyclicBComplexHom I.subtypeHom) (by
+    rw [← cyclicBComplexHom_comp, quotient_mk_comp_subtype_zero k A I, cyclicBComplexHom_zero_original])
 
 @[reassoc]
 theorem idealToRelativeNaiveComplex_ι :
-    idealToRelativeNaiveComplex k A I ≫ kernel.ι (cyclicBComplexHom I.quotientMap) =
+    idealToRelativeNaiveComplex k A I ≫ kernel.ι (cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I)) =
       cyclicBComplexHom I.subtypeHom := kernel.lift_ι _ _ _
 
 variable (V : Type w) [AddCommGroup V] [Module k V]
@@ -127,35 +132,38 @@ variable (V : Type w) [AddCommGroup V] [Module k V]
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear
 multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. Let V be an arbitrary
 k-module in a separate carrier universe. relativeBarComplex is the kernel of barAlgebraMap
-I.quotientMap on the V-coefficient bar complexes. The quotient map is identity on V and
+(NonUnitalSubalgebra.Quotient.mk I) on the V-coefficient bar complexes. The quotient map is identity on V and
 applies A → Q to every algebra factor. -/
 abbrev relativeBarComplex : ChainComplex (ModuleCat.{max u v w} k) ℕ :=
-  kernel (barAlgebraMap (V := V) I.quotientMap)
+  kernel (barAlgebraMap.{u, v, w} (V := V) (NonUnitalSubalgebra.Quotient.mk I))
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear
 multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. Let V be an arbitrary
 k-module in a separate carrier universe. barAlgebraMap I.subtypeHom ≫ barAlgebraMap
-I.quotientMap = 0 as a map from the V-coefficient bar complex of I to that of Q. -/
+(NonUnitalSubalgebra.Quotient.mk I) = 0 as a map from the V-coefficient bar complex of I to that of Q. -/
 theorem barIdeal_quotient_zero :
-    barAlgebraMap (V := V) I.subtypeHom ≫ barAlgebraMap (V := V) I.quotientMap = 0 := by
-  let F := ((ModuleCat.tensorBifunctorAt k).obj (ModuleCat.of k V)).mapHomologicalComplex
-    (ComplexShape.down ℕ)
-  change F.map (barAlgebraComplexMap I.subtypeHom) ≫ F.map (barAlgebraComplexMap I.quotientMap) = 0
-  rw [← F.map_comp, ← barAlgebraComplexMap_comp_original, I.quotientMap_comp_inclusion,
+    barAlgebraMap.{u, v, w} (V := V) I.subtypeHom ≫ barAlgebraMap.{u, v, w} (V := V) (NonUnitalSubalgebra.Quotient.mk I) = 0 := by
+  let T : ModuleCat.{max u v} k ⥤ ModuleCat.{max u v w} k :=
+    (ModuleCat.tensorBifunctorAt k :
+      ModuleCat.{w} k ⥤ ModuleCat.{max u v} k ⥤ ModuleCat.{max u v w} k).obj
+        (ModuleCat.of k V)
+  let F := T.mapHomologicalComplex (ComplexShape.down ℕ)
+  change F.map (barAlgebraComplexMap I.subtypeHom) ≫ F.map (barAlgebraComplexMap (NonUnitalSubalgebra.Quotient.mk I)) = 0
+  rw [← F.map_comp, ← barAlgebraComplexMap_comp_original, quotient_mk_comp_subtype_zero k A I,
     barAlgebraComplexMap_zero_original, Functor.map_zero]
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear
 multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. Let V be an arbitrary
 k-module in a separate carrier universe. The zero composite of ideal inclusion with quotient
 gives a kernel lift idealToRelativeBarComplex : barComplex k I V ⟶ relativeBarComplex k A I V. -/
-def idealToRelativeBarComplex : barComplex k I.Algebra V ⟶ relativeBarComplex k A I V :=
-  kernel.lift (barAlgebraMap (V := V) I.quotientMap) (barAlgebraMap (V := V) I.subtypeHom)
+def idealToRelativeBarComplex : barComplex k ↥I V ⟶ relativeBarComplex k A I V :=
+  kernel.lift (barAlgebraMap.{u, v, w} (V := V) (NonUnitalSubalgebra.Quotient.mk I)) (barAlgebraMap.{u, v, w} (V := V) I.subtypeHom)
     (barIdeal_quotient_zero k A I V)
 
 @[reassoc]
 theorem idealToRelativeBarComplex_ι :
-    idealToRelativeBarComplex k A I V ≫ kernel.ι (barAlgebraMap (V := V) I.quotientMap) =
-      barAlgebraMap (V := V) I.subtypeHom := kernel.lift_ι _ _ _
+    idealToRelativeBarComplex k A I V ≫ kernel.ι (barAlgebraMap.{u, v, w} (V := V) (NonUnitalSubalgebra.Quotient.mk I)) =
+      barAlgebraMap.{u, v, w} (V := V) I.subtypeHom := kernel.lift_ι _ _ _
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear
 multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. Let V be an arbitrary
@@ -188,7 +196,7 @@ multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. Let V be 
 k-module in a separate carrier universe. positiveBarQuotientMap : positiveBarComplex A V ⟶
 positiveBarComplex Q V is the extension of the coefficient bar quotient map along n ↦ n + 1. -/
 abbrev positiveBarQuotientMap : positiveBarComplex k A V ⟶ positiveBarComplex k I.Quotient V :=
-  HomologicalComplex.extendMap (barAlgebraMap (V := V) I.quotientMap)
+  HomologicalComplex.extendMap (barAlgebraMap.{u, v, w} (V := V) (NonUnitalSubalgebra.Quotient.mk I))
     (ComplexShape.embeddingDown'Add (1 : ℕ) 1)
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear

@@ -51,7 +51,7 @@ variable (k : Type u) [CommRing k] (A : Type v) [NonUnitalRing A] [Module k A]
 splitWordEntry false is the module I, and splitWordEntry true is the module A/I, both in A's
 carrier universe. -/
 def splitWordEntry (colour : Bool) : ModuleCat.{v} k :=
-  if colour then ModuleCat.of k I.Quotient else ModuleCat.of k I.Algebra
+  if colour then ModuleCat.of k I.Quotient else ModuleCat.of k ↥I
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and I a nonunital
 k-subalgebra. Let q : A → A/I and s : I.KSplit be a k-linear section with q ∘ s = id; write
@@ -60,7 +60,9 @@ inclusion when c is false and s.sectionMap when c is true. -/
 def splitWordEntryMap (splitting : I.KSplit) (colour : Bool) :
     splitWordEntry k A I colour →ₗ[k] A := by
   cases colour with
-  | false => exact (I.subtypeHom : I.Algebra →ₗ[k] A)
+  | false =>
+      change ↥I →ₗ[k] A
+      exact (I.subtypeHom : ↥I →ₗ[k] A)
   | true => exact splitting.sectionMap
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and I a nonunital
@@ -70,7 +72,9 @@ false and q when c is true. -/
 def splitWordEntryProjection (splitting : I.KSplit) (colour : Bool) :
     A →ₗ[k] splitWordEntry k A I colour := by
   cases colour with
-  | false => exact splitting.projection
+  | false =>
+      change A →ₗ[k] ↥I
+      exact splitting.projection
   | true => exact NonUnitalSubalgebra.Quotient.mkL I
 
 omit [IsScalarTower k A A] [SMulCommClass k A A] [I.IsTwoSided] in
@@ -84,7 +88,10 @@ theorem splitWordEntryProjection_leftInverse (splitting : I.KSplit) (colour : Bo
     splitWordEntryProjection k A I splitting colour
         (splitWordEntryMap k A I splitting colour a) = a := by
   cases colour with
-  | false => exact splitting.projection_subtype a
+  | false =>
+      change ↥I at a
+      change splitting.projection a = a
+      exact splitting.projection_subtype a
   | true => exact splitting.quotient_section a
 
 omit [IsScalarTower k A A] [SMulCommClass k A A] [I.IsTwoSided] in
@@ -100,9 +107,12 @@ theorem splitWordEntryProjection_map_zero (splitting : I.KSplit)
         (splitWordEntryMap k A I splitting source a) = 0 := by
   cases source <;> cases target
   · exact False.elim (h rfl)
-  · change NonUnitalSubalgebra.Quotient.mkL I a.val = 0
+  · change ↥I at a
+    change NonUnitalSubalgebra.Quotient.mkL I a.val = 0
     exact (Submodule.Quotient.mk_eq_zero I.toSubmodule).mpr a.property
-  · exact splitting.projection_section a
+  · change I.Quotient at a
+    change splitting.projection (splitting.sectionMap a) = 0
+    exact splitting.projection_section a
   · exact False.elim (h rfl)
 
 variable {N : ℕ}
@@ -282,6 +292,8 @@ private theorem splitWordEntryEnd_sum (splitting : I.KSplit) :
   apply LinearMap.ext
   intro a
   rw [Fintype.sum_bool, LinearMap.add_apply]
+  dsimp only [splitWordEntryEnd, LinearMap.comp_apply, splitWordEntryMap,
+    splitWordEntryProjection, splitWordEntry]
   change splitting.sectionMap (NonUnitalSubalgebra.Quotient.mkL I a) +
     (splitting.projection a : A) = a
   rw [add_comm]

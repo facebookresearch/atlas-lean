@@ -116,7 +116,7 @@ kernel inclusion, giving W_n : (K_b)_n →ₗ[k] TensorPower k (n + 1) A. -/
 def relativeNaiveWordMap (n : ℕ) :
     (relativeNaiveComplex k A I).X n →ₗ[k] TensorPower k (n + 1) A :=
   (TensorPower.consEquiv k A n).toLinearMap.comp
-    ((kernel.ι (cyclicBComplexHom I.quotientMap)).f n).hom
+    ((kernel.ι (cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I))).f n).hom
 
 /-- Let k be a commutative ring, A a nonunital ring with a k-module structure and k-bilinear
 multiplication, and I a two-sided nonunital k-subalgebra. Put Q = A/I. Write K_b =

@@ -81,9 +81,17 @@ private lemma anti_cyclic : anti.comp T = anti := by
   ring
 
 private lemma anti_relation : anti.comp f = 0 := by
-  change anti.comp (((cyclicBicomplex ℚ A).d 1 0).f 1).hom = 0
-  rw [connesComplex_levelMap ℚ A 1, LinearMap.comp_sub, LinearMap.comp_id, anti_cyclic]
-  exact sub_self anti
+  have hf : f = (LinearMap.id : V →ₗ[ℚ] V) - T := connesComplex_levelMap ℚ A 1
+  apply LinearMap.ext
+  intro v
+  have ht : anti (T v) = anti v :=
+    congrArg (fun g : V →ₗ[ℚ] ℚ => g v) anti_cyclic
+  calc
+    (anti.comp f) v = anti (((LinearMap.id : V →ₗ[ℚ] V) - T) v) :=
+      congrArg (fun g : V →ₗ[ℚ] V => anti (g v)) hf
+    _ = anti (v - T v) := rfl
+    _ = anti v - anti (T v) := anti.map_sub v (T v)
+    _ = 0 := by rw [ht, sub_self]
 
 private def detector : V ⧸ LinearMap.range f →ₗ[ℚ] ℚ :=
   (LinearMap.range f).liftQ anti (by
@@ -100,9 +108,12 @@ private lemma augmentation_coordinate :
       ModuleCat.ofHom (LinearMap.range f).mkQ := by
     rw [cyclicRowAugmentation_f_zero]
     exact connesComplex_X_isoRangeQuotient_π ℚ A 1
-  exact (ModuleCat.comp_apply _ _ (word x y)).symm.trans
-    (congrArg (fun g : NonUnital.chainLevel ℚ A A 1 ⟶ ModuleCat.of ℚ (V ⧸ LinearMap.range f) =>
-      g.hom (word x y)) hπ)
+  have hc := congrArg (fun g => g (word x y))
+    (ModuleCat.hom_comp ((cyclicRowAugmentation ℚ A 1).f 0) E.hom)
+  have hv := congrArg
+    (fun g : NonUnital.chainLevel ℚ A A 1 ⟶ ModuleCat.of ℚ (V ⧸ LinearMap.range f) =>
+      g.hom (word x y)) hπ
+  exact hc.symm.trans hv
 
 private lemma detected : detector (E.hom.hom augmented) = (1 : ℚ) := by
   rw [augmentation_coordinate]
@@ -112,19 +123,20 @@ private lemma detected : detector (E.hom.hom augmented) = (1 : ℚ) := by
 
 local instance : Invertible (((1 + 1 : ℕ) : ℚ)) :=
   invertibleOfNonzero (by norm_num)
+private lemma inverse_two : ⅟(((1 + 1 : ℕ) : ℚ)) = (1 / 2 : ℚ) := by
+  rw [invOf_eq_inv]
+  norm_num
 private lemma even_operator : (cyclicRowContractionOperator ℚ A 1 0).hom = -((1 / 2 : ℚ) • T) := by
   have hw : (∑ i ∈ Finset.range 2, i • T ^ i) = T := by
     simp [Finset.sum_range_succ]
-  change (if Even 0 then -(⅟(2 : ℚ) • (∑ i ∈ Finset.range 2, i • T ^ i))
-    else ⅟(2 : ℚ) • 1) = _
-  rw [if_pos (show Even 0 from ⟨0, rfl⟩), hw, invOf_eq_inv]
-  norm_num
+  change (if Even 0 then -(⅟(((1 + 1 : ℕ) : ℚ)) •
+    (∑ i ∈ Finset.range 2, i • T ^ i)) else ⅟(((1 + 1 : ℕ) : ℚ)) • 1) = _
+  rw [if_pos (show Even 0 from ⟨0, rfl⟩), hw, inverse_two]
 private lemma odd_operator :
     (cyclicRowContractionOperator ℚ A 1 1).hom = (1 / 2 : ℚ) • (1 : Module.End ℚ V) := by
-  change (if Even 1 then -(⅟(2 : ℚ) • (∑ i ∈ Finset.range 2, i • T ^ i))
-    else ⅟(2 : ℚ) • 1) = _
-  rw [if_neg (by decide : ¬ Even 1), invOf_eq_inv]
-  norm_num
+  change (if Even 1 then -(⅟(((1 + 1 : ℕ) : ℚ)) •
+    (∑ i ∈ Finset.range 2, i • T ^ i)) else ⅟(((1 + 1 : ℕ) : ℚ)) • 1) = _
+  rw [if_neg (by decide : ¬ Even 1), inverse_two]
 
 example : detector (E.hom.hom augmented) = (1 : ℚ) := detected
 example : augmented ≠ 0 := by
@@ -134,9 +146,11 @@ example : augmented ≠ 0 := by
       ((congrArg detector E.hom.hom.map_zero).trans detector.map_zero)
   exact (by norm_num : (1 : ℚ) ≠ 0) (detected.symm.trans hz)
 example : anti ((cyclicRowContractionOperator ℚ A 1 0).hom (word x y)) = -(1 / 2 : ℚ) := by
+  have ht : anti (T (word x y)) = anti (word x y) :=
+    congrArg (fun g : V →ₗ[ℚ] ℚ => g (word x y)) anti_cyclic
   rw [even_operator]
   change anti (-((1 / 2 : ℚ) • T (word x y))) = _
-  rw [map_neg, map_smul, congrArg (fun g : V →ₗ[ℚ] ℚ => g (word x y)) anti_cyclic, anti_word]
+  rw [map_neg, map_smul, ht, anti_word]
   norm_num [x, y, Matrix.single_apply, smul_eq_mul]
 example : anti ((cyclicRowContractionOperator ℚ A 1 1).hom (word x y)) = (1 / 2 : ℚ) := by
   rw [odd_operator]
@@ -153,7 +167,12 @@ example : ((cyclicTwoColumnSequence ℚ A).g.f 2).hom
   have hx := congrArg (fun g : NonUnital.chainLevel ℚ A A 1 ⟶
       (cyclicTwoColumnSequence ℚ A).X₃.X 2 =>
     g.hom (word x y)) h
-  simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_zero,
-    LinearMap.zero_apply] using hx
+  have hc := congrArg (fun g => g (word x y))
+    (ModuleCat.hom_comp
+      ((cyclicBicomplex ℚ A).ιTotal (ComplexShape.down ℕ) 1 1 2 (by decide))
+      ((cyclicTwoColumnSequence ℚ A).g.f 2))
+  have hz : (0 : NonUnital.chainLevel ℚ A A 1 ⟶
+      (cyclicTwoColumnSequence ℚ A).X₃.X 2).hom (word x y) = 0 := rfl
+  exact hc.symm.trans (hx.trans hz)
 
 end RationalConnesRowTests

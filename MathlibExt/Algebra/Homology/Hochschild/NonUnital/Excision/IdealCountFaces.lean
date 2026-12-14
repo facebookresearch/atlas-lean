@@ -204,18 +204,19 @@ its word inclusion in degree n. For x : K_b.X (n + 1), W_n(d_K x) = regularWordB
 theorem relativeNaiveWordMap_d (n : ℕ) (x : (relativeNaiveComplex k A I).X (n + 1)) :
     relativeNaiveWordMap k A I n (((relativeNaiveComplex k A I).d (n + 1) n).hom x) =
       regularWordBoundary k A n (relativeNaiveWordMap k A I (n + 1) x) := by
-  have hcomm := (kernel.ι (cyclicBComplexHom I.quotientMap)).comm (n + 1) n
+  have hcomm := (kernel.ι (cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I))).comm (n + 1) n
   have hvalue := congrArg
     (fun f : (relativeNaiveComplex k A I).X (n + 1) ⟶ (bComplex k A).X n => f.hom x) hcomm
   simp only [ModuleCat.hom_comp, LinearMap.comp_apply] at hvalue
   change TensorPower.consEquiv k A n
-      (((kernel.ι (cyclicBComplexHom I.quotientMap)).f n).hom
+      (((kernel.ι (cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I))).f n).hom
         (((relativeNaiveComplex k A I).d (n + 1) n).hom x)) =
     TensorPower.consEquiv k A n
       (((bComplex k A).d (n + 1) n).hom
         ((TensorPower.consEquiv k A (n + 1)).symm
           (TensorPower.consEquiv k A (n + 1)
-            (((kernel.ι (cyclicBComplexHom I.quotientMap)).f (n + 1)).hom x))))
+            (((kernel.ι (cyclicBComplexHom (NonUnitalSubalgebra.Quotient.mk I))).f (n + 1)).hom
+              x))))
   rw [LinearEquiv.symm_apply_apply]
   exact congrArg (TensorPower.consEquiv k A n) hvalue.symm
 

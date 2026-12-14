@@ -39,8 +39,6 @@ References: Atiyah and Macdonald, *Introduction to Commutative Algebra*, Chapter
 @[expose] public section
 
 set_option autoImplicit false
-set_option backward.privateInPublic true
-set_option backward.privateInPublic.warn false
 
 noncomputable section
 
@@ -164,6 +162,7 @@ private def firstOrderMulBilinear (I : Ideal R)
 the `R/I`-linear map `(M/IM) ⊗[R/I] I.Cotangent → I.FirstOrderModuleLayer M`, where
 `I.Cotangent = I/I²` and the target is `IM/I²M`. It sends `[m] ⊗ I.toCotangent i` to the class
 of `(i : R) • m`. -/
+@[no_expose]
 def firstOrderMul (I : Ideal R)
     (M : Type v) [AddCommGroup M] [Module R M] :
     (M ⧸ (I • ⊤ : Submodule R M)) ⊗[R ⧸ I] I.Cotangent

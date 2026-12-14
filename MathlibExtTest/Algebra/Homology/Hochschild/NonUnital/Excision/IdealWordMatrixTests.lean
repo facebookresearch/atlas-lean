@@ -159,17 +159,17 @@ example : TensorProduct.map (LinearMap.id : ℚ →ₗ[ℚ] ℚ) (regularWordFac
   (coefficientIdealWordSpan_regularWordFace ℚ A I ℚ 0 2 (0 : Fin 1))
     (Submodule.mem_map.mpr ⟨coefficientWord, coefficient_mem, rfl⟩)
 
-private abbrev xI : I.Algebra := ⟨x, rfl⟩
-private abbrev yI : I.Algebra := ⟨y, rfl⟩
-private abbrev prefix : Fin 1 → A := fun _ => 1
-private abbrev block : Fin 2 → I.Algebra := Fin.cons xI (fun _ : Fin 1 => yI)
+private abbrev xI : ↥I := ⟨x, rfl⟩
+private abbrev yI : ↥I := ⟨y, rfl⟩
+private abbrev prefixWord : Fin 1 → A := fun _ => 1
+private abbrev block : Fin 2 → ↥I := Fin.cons xI (fun _ : Fin 1 => yI)
 private abbrev suffix : Fin 0 → A := Fin.elim0
 
 example : ((hochschildMulAdjacent (surroundedIdealFaceIndex 1 0 0 (0 : Fin 1))
-      (surroundedIdealWord ℚ A I 1 0 2 prefix block suffix)) (1 : Fin 2)).1 0 0 = 1 := by
-  have h := surroundedIdealWord_mulAdjacent ℚ A I 1 0 0 prefix block suffix (0 : Fin 1)
+      (surroundedIdealWord ℚ A I 1 0 2 prefixWord block suffix)) (1 : Fin 2)).1 0 0 = 1 := by
+  have h := surroundedIdealWord_mulAdjacent ℚ A I 1 0 0 prefixWord block suffix (0 : Fin 1)
   have hv := congrArg (fun f : Fin 2 → A => (f 1).1 0 0) h
-  have hp : ((surroundedIdealWord ℚ A I 1 0 1 prefix
+  have hp : ((surroundedIdealWord ℚ A I 1 0 1 prefixWord
       (hochschildMulAdjacent (0 : Fin 1) block) suffix) (1 : Fin 2)).1 0 0 = 1 := by
     change (x * y).1 0 0 = 1
     norm_num [x, y, Matrix.mul_apply, Fin.sum_univ_two, Matrix.single_apply]

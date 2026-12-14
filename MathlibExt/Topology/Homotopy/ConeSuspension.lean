@@ -55,7 +55,8 @@ def topologicalConeSetoid.{u} (X : Type u) :
     carrying the quotient topology, that is, the finest
     topology on the set of equivalence classes for which
     the quotient map X×[0,1]→ C(X) is
-    continuous. -/
+    continuous.
+  -/
   abbrev TopologicalCone.{u} (X : Type u) : Type u :=
     Quotient (topologicalConeSetoid X)
 
