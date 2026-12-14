@@ -8,8 +8,16 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Hoare.AsyncDisk
+
+/-!
+# Persistence properties of file systems
+
+`persistenceProperty` classifies the conditions on execution histories and observable states
+that hold after every permitted crash followed by recovery, in the asynchronous disk model of
+`CSLibExt.Logics.Hoare.AsyncDisk`. A condition qualifies exactly when it holds for every history
+and every disk that a permitted crash followed by recovery can reach from that history's disk.
+-/
 
 @[expose] public section
 
@@ -30,7 +38,7 @@ Source: This classifier is motivated by the persistence properties studied in T.
 V. Chidambaram, R. Alagappan, S. Al-Kiswany, A. C. Arpaci-Dusseau and R. H. Arpaci-Dusseau,
 *All file systems are not created equal: on the complexity of crafting crash-consistent
 applications*, OSDI 2014. -/
-def_wanted persistenceProperty (size : ℕ) (Value History Observation : Type*)
+def persistenceProperty (size : ℕ) (Value History Observation : Type*)
     (before : History → Disk size Value)
     (allowed : History → Disk size Value → Prop)
     (recovery : Disk size Value → Disk size Value → Prop)
@@ -42,6 +50,12 @@ def_wanted persistenceProperty (size : ℕ) (Value History Observation : Type*)
             (model size Value).crashThenRecover
               (fun crashed recovered => allowed history crashed ∧ recovery crashed recovered)
               (before history) after →
-            condition history (observe after) }
+            condition history (observe after) } :=
+  ⟨fun condition => ∀ (history : History) (after : Disk size Value),
+      (model size Value).crashThenRecover
+        (fun crashed recovered => allowed history crashed ∧ recovery crashed recovered)
+        (before history) after →
+      condition history (observe after),
+    fun _ => Iff.rfl⟩
 
 end Cslib.Hoare.AsyncDisk
