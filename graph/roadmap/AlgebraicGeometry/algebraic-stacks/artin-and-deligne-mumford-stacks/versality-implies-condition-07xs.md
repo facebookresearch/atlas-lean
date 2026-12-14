@@ -10,6 +10,14 @@ $$
 
 satisfies condition [Tag 07XS](https://stacks.math.columbia.edu/tag/07XS).
 
+For a $1$-morphism $g \colon \mathcal{A} \to \mathcal{B}$ of categories fibered in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$, condition 07XS means that, for every field $k$ of finite type over $S$ and every object $a_0 \in \operatorname{Ob}(\mathcal{A}_{\operatorname{Spec}(k)})$, the induced map of predeformation categories
+
+$$
+\mathcal{F}_{\mathcal{A},k,a_0} \longrightarrow \mathcal{F}_{\mathcal{B},k,g(a_0)}
+$$
+
+is smooth.
+
 ## Depends on
 
 - [Strong Rim–Schlessinger condition for algebraic stacks](rim-schlessinger-condition-for-algebraic-stacks.md)
@@ -26,3 +34,4 @@ The definition of condition 07XS and the definition of versality remain prerequi
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Chapter *Artin's Axioms*, [Tag 07XT](https://stacks.math.columbia.edu/tag/07XT).
+- The Stacks Project (commit `a04446e57ec1`), Chapter *Artin's Axioms*, Section [Tag 07XP](https://stacks.math.columbia.edu/tag/07XP), equation [Tag 07XS](https://stacks.math.columbia.edu/tag/07XS).
