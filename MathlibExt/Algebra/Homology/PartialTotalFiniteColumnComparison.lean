@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Algebra.Homology.HomologySequenceMiddleComparison
+public import MathlibExt.Algebra.Homology.ShortComplex.MiddleQuasiIso
 public import MathlibExt.Algebra.Homology.PartialTotalStep
 public import MathlibExt.Algebra.Homology.PartialTotalRowHomologyNaturality
 
