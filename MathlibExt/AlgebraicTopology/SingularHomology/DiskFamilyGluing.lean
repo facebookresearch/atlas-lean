@@ -183,6 +183,12 @@ def rims (J : Type) : TopCat.of (Σ _ : J, S) ⟶ TopCat.of (Σ _ : J, D) :=
 def diskMap : TopCat.of (Σ _ : J, D) ⟶ TopCat.of (Glued f) :=
   TopCat.ofHom ⟨fun z ↦ param f z.1 z.2, continuous_sigma (continuous_param f)⟩
 
+lemma edgeMap_apply (j : J) (u : S) : edgeMap f ⟨j, u⟩ = f j u := by rfl
+
+lemma rims_apply (j : J) (u : S) : rims J ⟨j, u⟩ = ⟨j, boundary u⟩ := by rfl
+
+lemma diskMap_apply (j : J) (z : D) : diskMap f ⟨j, z⟩ = param f j z := by rfl
+
 set_option maxHeartbeats 650000 in
 -- Evaluating the cocone legs unfolds the bundled coproduct and its two structure maps.
 /-- **Attaching a family of disks is a topological pushout.**

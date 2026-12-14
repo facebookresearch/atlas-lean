@@ -39,11 +39,9 @@ def survivingGroup : Selection → AddCommGrpCat
 private def survivors (t : Selection) :
     AddCommGrpCat.of (t.complement.Slot →₀ ℤ) ≅ t.survivingGroup := by
   let one (s : Selection) (j : s.Slot) (u : ∀ k : s.Slot, k = j) : (s.Slot →₀ ℤ) ≃+ ℤ :=
-    { toFun := fun x ↦ x j
-      invFun := fun n ↦ Finsupp.single j n
-      left_inv := by intro x; ext k; rw [u k, Finsupp.single_eq_same]
-      right_inv := fun _ ↦ Finsupp.single_eq_same
-      map_add' := by intros; rfl }
+    by
+      letI : Subsingleton s.Slot := ⟨fun x y ↦ (u x).trans (u y).symm⟩
+      exact Finsupp.uniqueAddEquiv j
   cases t with
   | neither =>
     refine AddEquiv.toAddCommGrpIso (show (both.Slot →₀ ℤ) ≃+ (ℤ × ℤ) from ?_)

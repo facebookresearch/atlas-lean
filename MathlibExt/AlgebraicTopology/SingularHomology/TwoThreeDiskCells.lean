@@ -42,6 +42,10 @@ def CellUnion (A : Set Full) : Prop := IsClosed A ∧
   (∀ x y : S, x ≠ vertex → y ≠ vertex → (base x ∈ A ↔ base y ∈ A)) ∧
   ∀ i : Selection.both.Slot, ∀ u v : B, inside i u ∈ A ↔ inside i v ∈ A
 
+lemma cellUnion_iff (A : Set Full) : a.CellUnion A ↔ IsClosed A ∧
+    (∀ x y : S, x ≠ vertex → y ≠ vertex → (base x ∈ A ↔ base y ∈ A)) ∧
+    ∀ i : Selection.both.Slot, ∀ u v : B, inside i u ∈ A ↔ inside i v ∈ A := Iff.rfl
+
 private def center : B := ⟨0, by simp⟩
 
 private lemma filled_implies_circle {A : Set Full} (ha : a.CellUnion A) {i : Selection.both.Slot}
@@ -86,7 +90,7 @@ private lemma exists_selection (p : Bool → Prop) : ∃ t : Selection, ∀ i, t
   · exact ⟨.three, by intro i; cases i <;> simp [Selection.keep, h, h']⟩
   · exact ⟨.neither, by intro i; cases i <;> simp [Selection.keep, h, h']⟩
 
-/-- **The degree-two and degree-three disk complex has six possible subcomplexes.**
+/-- **Every subcomplex is one of six listed cell unions.**
 
 Give the circle one vertex and one open edge, and attach disks of degrees two and three.
 Every closed union of these open cells and the two open disks is empty, the vertex,

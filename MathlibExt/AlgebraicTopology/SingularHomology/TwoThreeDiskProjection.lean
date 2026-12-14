@@ -56,23 +56,24 @@ private lemma removed_leg (j : Selection.both.Slot) (hj : t.keep j.val = true) :
     · exact a.project_kept t j hj z
   rw [e, Functor.map_comp, dot_zero.eq_of_tgt ((R 2).map toDot) 0, zero_comp]
 
-private def restrictCoeffs : (Selection.both.Slot →₀ ℤ) →+ (t.complement.Slot →₀ ℤ) where
-  toFun x := Finsupp.equivFunOnFinite.symm fun i ↦ x (allSlot i.val)
-  map_zero' := by ext; rfl
-  map_add' _ _ := by ext; rfl
+private def survivorEmbedding (t : Selection) : t.complement.Slot ↪ Selection.both.Slot where
+  toFun i := allSlot i.val
+  inj' _ _ h := Subtype.ext (congrArg (fun z : Selection.both.Slot ↦ z.val) h)
+
+private def restrictCoeffs : (Selection.both.Slot →₀ ℤ) →+ (t.complement.Slot →₀ ℤ) :=
+  Finsupp.comapDomain.addMonoidHom (survivorEmbedding t).injective
 
 private lemma restrict_keep (j : Selection.both.Slot) (k : ℤ) (hj : t.keep j.val = true) :
     restrictCoeffs t (Finsupp.single j k) = 0 := by
-  ext i; change Finsupp.single j k (allSlot i.val) = 0
-  apply Finsupp.single_eq_of_ne; intro e
-  have same : i.val = j.val := congrArg Subtype.val e
-  have h := i.prop; rw [Selection.complement_keep, same, hj] at h; contradiction
+  apply Finsupp.comapDomain_single_of_notMem_range (f := survivorEmbedding t) _ k
+  rintro ⟨i, rfl⟩
+  have h := i.prop
+  change t.keep i.val = true at hj
+  rw [Selection.complement_keep, hj] at h; contradiction
 
 private lemma restrict_left (j : t.complement.Slot) (k : ℤ) :
-    restrictCoeffs t (Finsupp.single (allSlot j.val) k) = Finsupp.single j k := by
-  classical
-  ext i; change Finsupp.single (allSlot j.val) k (allSlot i.val) = _
-  simp [Finsupp.single_apply, Subtype.ext_iff, allSlot]
+    restrictCoeffs t (Finsupp.single (allSlot j.val) k) = Finsupp.single j k :=
+  Finsupp.comapDomain_single (survivorEmbedding t) j k _
 
 private lemma rel_mark (v : Selection.both.Slot →₀ ℤ) :
     (R 2).map (a.projectionPair t) ((relativeCoordinates (a.family .both)).hom v) =

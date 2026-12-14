@@ -29,6 +29,21 @@ example {J Y : Type} [TopologicalSpace Y] (f : J → C(S, Y)) :
     IsPushout (edgeMap f) (rims J) (TopCat.ofHom (⟨base, continuous_base f⟩ : C(Y, Glued f)))
       (diskMap f) := Glued.isPushout f
 
+section PushoutMaps
+
+variable {J Y : Type} [TopologicalSpace Y] (f : J → C(S, Y))
+
+example (j : J) (u : S) : edgeMap f ⟨j, u⟩ = f j u := edgeMap_apply f j u
+example (j : J) (u : S) : rims J ⟨j, u⟩ = ⟨j, boundary u⟩ := rims_apply j u
+example (j : J) (z : D) : diskMap f ⟨j, z⟩ = param f j z := diskMap_apply f j z
+
+end PushoutMaps
+
+example (A : Set Full) : a.CellUnion A ↔ IsClosed A ∧
+    (∀ x y : S, x ≠ Attaching.vertex → y ≠ Attaching.vertex → (base x ∈ A ↔ base y ∈ A)) ∧
+    ∀ i : Selection.both.Slot, ∀ u v : ball (0 : V) 1, inside i u ∈ A ↔ inside i v ∈ A :=
+  a.cellUnion_iff A
+
 example (v : C(S, S)) : nativeDegree v = sphereIntegerDegree
     (TopCat.ofHom (X := TopCat.sphere.{0} 1) (Y := TopCat.sphere.{0} 1)
       ⟨fun z ↦ ULift.up (v z.down),
