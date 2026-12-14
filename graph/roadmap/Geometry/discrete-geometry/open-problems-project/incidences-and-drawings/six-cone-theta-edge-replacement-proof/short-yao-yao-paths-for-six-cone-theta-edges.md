@@ -16,7 +16,7 @@ Fix a finite set $P$ of distinct planar points and an integer $m\ge6$. Use a com
 
 ## Expansion
 
-A good expansion adds a page stating the stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, on a settling source.
+A good expansion adds a page stating the stretch bound $2$ for the six-cone Theta graph with ties broken, for every finite point set, on a settling source. It also covers an edge $a\to b$ along the bisector of $C_{\Theta1}(a)$, by versions of Lemmas 3, 5 and 6 stated for an edge on or below the bisector, and the case above the bisector under the half-open convention, where a reflection in the bisector exchanges the included and the excluded bounding ray.
 
 ## Status
 
