@@ -16,13 +16,27 @@ $\omega_A^\bullet$ is $\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; injective modules; the derived category of a ring and derived Hom.
+The prerequisite [Derived Hom](derived-hom.md) requires definitions of the derived tensor product,
+K-injective complexes and Hom complexes, and the source steps named in its Expansion. Complete that
+prerequisite from settled sources. The claims in Remarks require the results of Stacks Section 47.16
+and Lemma 47.22.4.
 
 ## Depends on
 
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Injective module](injective-module.md)
+- [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [Derived Hom](derived-hom.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
+
+## Proof depends on
+
+- The Stacks Project, version a04446e (28 July 2026), Definition 47.15.1, Sections 47.16 and 47.19,
+  and Definition 15.71.1, for the defining conditions.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.16 and Lemma 47.22.4, for the claims
+  in Remarks.
 
 ## Remarks
 
