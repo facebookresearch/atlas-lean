@@ -156,7 +156,7 @@ Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, 28 December 2018 compilation, Lecture 5, Exercise 1(p), p. 19 (PDF p. 100),
 specifies the unary tally language as a grammar-construction problem. The equality for this
-grammar is proved here by checking the rules and deriving the tally by induction on the prefix. -/
+grammar is proved here. -/
 theorem markedTallyGrammar_unary_language : (markedTallyGrammar false).language =
     {w | ∃ x : List Bool,
       w = x.map some ++ none :: List.replicate (x.count false) (some false)} := by
@@ -174,8 +174,7 @@ Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, 28 December 2018 compilation, Lecture 5, Exercise 1(s), p. 19 (PDF p. 100), asks
 for a grammar for the cross-marker count condition. Correctness of these productions is proved
-here: in the converse direction a final zero on the right can be peeled off, while a final one
-can be paired with a leading zero on the left. -/
+here. -/
 theorem markedTallyGrammar_cross_language : (markedTallyGrammar true).language =
     {w | ∃ x y : List Bool, x.count false = y.count true ∧
       w = x.map some ++ none :: y.map some} := by
@@ -191,7 +190,7 @@ Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, 28 December 2018 compilation, Lecture 5, Exercise 1(p) and (s), p. 19 (PDF
 p. 100), places one separator between binary strings in both specifications. This counting
-statement is proved here from those word forms: no tagged digit equals `none`. -/
+statement is proved here. -/
 theorem markedTallyGrammar_count_separator {b : Bool} {w : List (Option Bool)}
     (hw : w ∈ (markedTallyGrammar b).language) : w.count none = 1 := by
   obtain ⟨x, y, -, rfl⟩ := sound b hw

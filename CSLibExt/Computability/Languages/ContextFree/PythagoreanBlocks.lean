@@ -139,7 +139,7 @@ respectively, and the exponents specify consecutive block lengths.
 Source: Anil Maheshwari and Michiel Smid, *Introduction to Theory of Computation*, 29 August 2024,
 Exercise 2.20(5), p. 87, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
 The exercise asks for a pumping-lemma proof of nonregularity for ordered blocks with nonnegative
-Pythagorean lengths. Here nonregularity is deduced from the stronger context-free impossibility. -/
+Pythagorean lengths. Nonregularity is derived here. -/
 public theorem pythagoreanBlocks_not_isRegular : ¬ pythagoreanBlocks.IsRegular :=
   fun h => pythagoreanBlocks_not_isContextFree (IsRegular.isContextFree h)
 

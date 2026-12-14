@@ -34,8 +34,7 @@ def mirrorImage (L : Language α) : Language α := {w | ∃ u ∈ L, w = u ++ u.
 of a language $L$ exactly when the root $u$ belongs to $L$; $u^R$ denotes reversal.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here. Equality of two doubled mirror
-words forces equal root lengths and then equal first halves. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here. -/
 theorem mem_mirrorImage_self_iff (L : Language α) (u : List α) :
     u ++ u.reverse ∈ mirrorImage L ↔ u ∈ L := by
   constructor
@@ -112,8 +111,7 @@ theorem mirrorGrammar_language [Fintype α] [Fintype Q] (M : DFA α Q) :
 language $L$, the words $uu^R$ with $u\in L$ form a context-free language; $R$ denotes reversal.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here by constructing a grammar from a
-finite automaton for the root language. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here. -/
 theorem mirrorImage_isContextFree_of_isRegular [Finite α] {L : Language α} (h : L.IsRegular) :
     (mirrorImage L).IsContextFree := by
   let _ := Fintype.ofFinite α
@@ -163,8 +161,7 @@ theorem mirrorImage_univ_not_isRegular : ¬ (mirrorImage (⊤ : Language Bool)).
 mirrored image consists precisely of $0^n1^{2n}0^n$, including the empty word for $n=0$.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here by computing the reversal and
-concatenation of the two blocks. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here. -/
 theorem mirrorImage_eqPowLang_binary : mirrorImage (eqPowLang false true) =
     {w | ∃ n, w = List.replicate n false ++ List.replicate (2 * n) true ++
       List.replicate n false} := by
@@ -238,8 +235,7 @@ language $L=\{0^n1^n:n\ge0\}$. Although $L$ is context-free, the language of $uu
 $u\in L$ is not context-free. Here the second half reverses the first.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here using the equal-block root
-language and its non-context-free mirrored image. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here. -/
 theorem mirrorImage_eqPowLang_not_isContextFree : (eqPowLang false true).IsContextFree ∧
     ¬ (mirrorImage (eqPowLang false true)).IsContextFree := by
   refine ⟨eqPowLang_isContextFree .., fun h => anbncnLang_not_isContextFree ?_⟩
@@ -269,8 +265,7 @@ Regular $F,G$ always give context-free $H$, but can give nonregular $H$. Context
 can give $H$ outside the context-free class.
 
 Source: B. Barak, *Introduction to Theoretical Computer Science*, 6 December 2023,
-<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here by applying the regular-root
-grammar to the intersection and by exhibiting counterexamples for the stated root classes. -/
+<https://files.boazbarak.org/introtcs/lnotes_book.pdf>. Proved here. -/
 theorem mirrorImage_two_root_tests :
     (∀ F G : Language Bool, F.IsRegular → G.IsRegular → (mirrorImage (F ⊓ G)).IsContextFree) ∧
     (∃ F G : Language Bool, F.IsRegular ∧ G.IsRegular ∧ ¬ (mirrorImage (F ⊓ G)).IsRegular) ∧

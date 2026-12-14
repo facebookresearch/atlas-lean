@@ -30,8 +30,9 @@ embeds the binary letters into the terminal alphabet.
 
 Source: J. Erickson, *Models of Computation* (28 December 2018), Lecture 5, Exercise 1(r), p.
 19, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise
-specifies the unequal binary fields with the second reversed and asks for a grammar; the
-encoding by a separate marker symbol is defined here. -/
+specifies the language x#y^R of unequal binary fields x ≠ y, separated by the marker #, with the
+second reversed, and asks for a grammar; the encoding over `Option Bool`, with `none` for #, is
+defined here. -/
 def markedReversalInequality : Language (Option Bool) :=
   {w | ∃ x y : List Bool, x ≠ y ∧ w = x.map some ++ none :: y.reverse.map some}
 

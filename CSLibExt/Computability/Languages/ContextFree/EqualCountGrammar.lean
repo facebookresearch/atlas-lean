@@ -116,8 +116,8 @@ Source: Jeff Erickson,
 [*Models of Computation*](https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf),
 Spring 2018, 28 December 2018 compilation, Lecture 5, §5.3.1, Lemma 5.3, p. 6, proves the
 inclusion from derivability to equal counts. Section 5.4, pp. 7–8, gives the characterization
-for these four rules. Lean proves soundness by checking a language invariant for each rule;
-for the converse it uses the first balanced prefix, as in the next grammar example on p. 8. -/
+for these four rules. Both inclusions are proved here, the converse as in the next grammar
+example on p. 8. -/
 theorem equalCountGrammar_language : equalCountGrammar.language = equalLetterCounts :=
   le_antisymm equalCountGrammar_sound (fun w hw => equalCountGrammar_complete w hw)
 
