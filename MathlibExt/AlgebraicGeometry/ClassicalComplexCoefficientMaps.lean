@@ -9,6 +9,7 @@ module
 
 public import MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonModels
 public import MathlibExt.AlgebraicGeometry.EtaleComplexesPullbackCoherence
+public import MathlibExt.AlgebraicGeometry.AffineCoefficientModules
 
 /-!
 # Coefficient and small étale pullback maps of the actual complexes comparison
@@ -17,6 +18,10 @@ The coefficient scalar map is normalized on 1 tensor x in every degree
 to the unit of the same StrictPerfectSystem realization. B-linearity
 then fixes its value on every b tensor x. Tilde inverse image is fixed
 by the native scheme pullback adjunction unit and that same tensor unit.
+
+The tilde comparison `classical_tilde_affine_pullback_source` is the
+adjoint-uniqueness isomorphism `AffineCoefficientModules.pullbackTildeIso`,
+whose unit equation gives the value on 1 tensor x.
 
 The small étale pullback map is normalized after adjunction at every
 étale test and every degree to the native scheme pullback-pasting map
@@ -274,3 +279,22 @@ structure ClassicalCoefficientNaturality {N : ShuffleAlgebraFunctor k} {S : Affi
       (derivedEtaleCoefficientMap (D E.val))
 
 end MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps
+
+universe u
+
+open _root_.CategoryTheory _root_.AlgebraicGeometry
+  MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps
+  MathlibExt.AlgebraicGeometry.AffineCoefficientModules in
+/-- Native scheme tilde pullback agrees with actual coefficient extension on 1 tensor x. -/
+def classical_tilde_affine_pullback_source (A B : CommRingCat.{u}) (f : A ⟶ B) :
+    TildeAffinePullbackSource f where
+  iso := pullbackTildeIso f
+  unit_eq M x := by
+    have h := ConcreteCategory.congr_hom (pullbackTildeIso_unit f M) x
+    have h' : ((pullbackTildeIso f).hom.app M).app ⊤
+        ((globalPullbackUnit (Spec.map f) ((tilde.functor A).obj M))
+          ((tilde.isoTop M).hom.hom x)) =
+        (tilde.isoTop ((ModuleCat.extendScalars f.hom).obj M)).hom.hom
+          ((ModuleCat.ExtendRestrictScalarsAdj.Unit.map f.hom).hom x) := h
+    rw [h']
+    exact Iso.hom_inv_id_apply _ _

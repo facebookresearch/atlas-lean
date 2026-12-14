@@ -23,7 +23,9 @@ adjunction or localization maps in its public contract. The actual
 groupoid comparison, its equivalence, scalar naturality and coherent
 composition assertions are separate results; the coherent unit assertion
 `classical_coefficient_family_unit` is proved in
-`MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyUnit`.
+`MathlibExt.AlgebraicGeometry.DerivedClassicalComplexComparisonClassicalCoefficientFamilyUnit`,
+and the tilde comparison `classical_tilde_affine_pullback_source` is
+constructed in `MathlibExt.AlgebraicGeometry.ClassicalComplexCoefficientMaps`.
 No equivalence is asserted for unrestricted ordinary-coefficient M_k or
 for a general T-action after forgetting that action.
 
@@ -105,10 +107,6 @@ def_wanted classical_ordinary_complex_source_system (k : Type u) [CommRing k]
     (R : DGFrame k (oppositeCategory (scalarCategory k))) (r : ScalarFramePoint R)
     (P : StrictPerfectSystem N S) (O : ∀ X : Scheme.{u}, EtaleStructureSource X)
     (L : EtalePullbackSystem O) : OrdinaryComplexSourceSystem r P O L
-
-/-- Native scheme tilde pullback agrees with actual coefficient extension on 1 tensor x. -/
-def_wanted classical_tilde_affine_pullback_source (A B : CommRingCat.{u}) (f : A ⟶ B) :
-  TildeAffinePullbackSource f
 
 /-- Construct the coefficient maps with their actual module unit and all-test étale adjunction mates. -/
 def_wanted classical_coefficient_map_system (k : Type u) [CommRing k]
