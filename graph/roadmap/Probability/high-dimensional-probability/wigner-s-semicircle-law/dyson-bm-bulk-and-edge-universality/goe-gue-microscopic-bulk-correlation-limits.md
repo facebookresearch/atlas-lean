@@ -44,22 +44,27 @@ $$
 D(r):=S'(r),
 \qquad
 I(r):=\int_0^r S(s)\,ds-\frac12\operatorname{sgn}(r),
-\qquad \operatorname{sgn}(0):=0.
+\qquad \operatorname{sgn}(0):=0,
+$$
+
+and define the self-dual matrix kernel
+
+$$
+K^{(1)}(x,y):=
+\begin{pmatrix}
+S(x-y) & D(x-y)\\
+I(x-y) & S(y-x)
+\end{pmatrix}.
 $$
 
 Then
 
 $$
 \rho_{k,1}(v_1,\ldots,v_k)
-=\operatorname{Pf}\!\left[
-\begin{pmatrix}
-I(v_i-v_j) & S(v_i-v_j)\\
--S(v_i-v_j) & -D(v_i-v_j)
-\end{pmatrix}
-\right]_{i,j=1}^k,
+=\operatorname{Qdet}\!\left[K^{(1)}(v_i,v_j)\right]_{i,j=1}^k,
 $$
 
-where the right side is the Pfaffian of the displayed $2k\times2k$ antisymmetric block matrix.
+where $\operatorname{Qdet}$ is Dyson's quaternion determinant of the displayed self-dual $k\times k$ block matrix.
 
 ## Depends on
 
@@ -72,10 +77,11 @@ where the right side is the Pfaffian of the displayed $2k\times2k$ antisymmetric
 
 ## Expansion
 
-The GOE Pfaffian-kernel asymptotics and the uniform $O(N^{-1/2})$ estimates at arbitrary bulk energy still need their own proof pages. Lemma 4.3 is not proved in arXiv:1407.5606v3, which credits it to Shcherbina, *Comm. Math. Phys.* 307 (2011), Theorem 3, and to Deift–Gioev. The existing Gaudin–Mehta page covers only the GUE kernel at the origin.
+The GOE matrix-kernel asymptotics and the uniform $O(N^{-1/2})$ estimates at arbitrary bulk energy still need their own proof pages. Deift–Gioev's Theorem 1.1 covers even matrix size; the all-size limit above uses Lemma 4.3 of arXiv:1407.5606v3. The existing Gaudin–Mehta page covers only the GUE kernel at the origin.
 
 ## Sources
 
 - P. Bourgade, L. Erdős, H.-T. Yau, and J. Yin, *Fixed energy universality for generalized Wigner matrices*, *Comm. Pure Appl. Math.* 69 (2016), no. 10, 1815–1881, [DOI](https://doi.org/10.1002/cpa.21624); exact locators in [arXiv:1407.5606v3](https://arxiv.org/abs/1407.5606v3), Section 2.1, equation (2.3), Section 4, Lemma 4.3 and equation (4.11).
-- C. A. Tracy and H. Widom, *Correlation Functions, Cluster Functions, and Spacing Distributions for Random Matrices*, *J. Stat. Phys.* 92 (1998), 809–835, [published PDF](https://www.math.ucdavis.edu/~tracy/selectedPapers/1990s/CV59.pdf), Sections 1 and 3 for the point-process normalization and the quaternion-determinant representation of the $\beta=1$ correlation functions, and Sections 9–10 for the finite-$N$ GOE matrix kernel.
-- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge University Press, 2010, Chapter 3: Lemmas 3.2.2 and 3.5.1 for the GUE determinant and sine kernel, and Section 3.9.3, equations (3.9.30)–(3.9.35) and Theorem 3.9.22 for the GOE/GUE bulk matrix-kernel limits. Combining Tracy–Widom's correlation-function representation with this matrix-kernel limit gives the displayed GOE Pfaffian. The formulas above rescale the kernels to unit intensity and use the standard equality between the quaternion determinant of a self-dual block kernel and the Pfaffian of its antisymmetric block form.
+- C. A. Tracy and H. Widom, *Correlation Functions, Cluster Functions, and Spacing Distributions for Random Matrices*, *J. Stat. Phys.* 92 (1998), 809–835, [published PDF](https://www.math.ucdavis.edu/~tracy/selectedPapers/1990s/CV59.pdf), Sections 2–3 for recovering correlation functions from cluster functions and for the quaternion-determinant representation of the $\beta=1$ correlations.
+- P. Deift and D. Gioev, *Universality in random matrix theory for orthogonal and symplectic ensembles*, *Int. Math. Res. Pap.* 2007, [DOI](https://doi.org/10.1093/imrp/rpm004); exact locators in [arXiv:math-ph/0411075v3](https://arxiv.org/abs/math-ph/0411075v3), Theorem 1.1 and equation (1.27) for the unit-intensity GOE matrix-kernel limit along even matrix size, and Corollary 1.2 and equation (1.29) for the cluster-function limits. Together with Tracy–Widom Sections 2–3, these give the displayed quaternion determinant; Bourgade–Erdős–Yau–Yin Lemma 4.3 supplies the limit for all matrix sizes.
+- G. W. Anderson, A. Guionnet, and O. Zeitouni, *An Introduction to Random Matrices*, Cambridge University Press, 2010, Chapter 3: Lemmas 3.2.2 and 3.5.1 for the GUE determinant and sine kernel, and Section 3.9.3, equations (3.9.30)–(3.9.35) and Theorem 3.9.22 for the GOE/GUE bulk matrix-kernel limits.
