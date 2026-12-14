@@ -42,7 +42,7 @@ namespace LieAlgebra
 
 Source: J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (2013),
 Chapter I, §4, Corollary 4.19 and its proof, p. 45,
-https://www.jmilne.org/math/CourseNotes/LAG.pdf; the proof is derived here. -/
+https://www.jmilne.org/math/CourseNotes/LAG.pdf. -/
 theorem lie_top_top_eq_top_of_hasTrivialRadical (K L : Type*) [Field K] [CharZero K] [LieRing L]
     [LieAlgebra K L] [FiniteDimensional K L] [HasTrivialRadical K L] :
     ⁅(⊤ : LieIdeal K L), (⊤ : LieIdeal K L)⁆ = ⊤ := by
