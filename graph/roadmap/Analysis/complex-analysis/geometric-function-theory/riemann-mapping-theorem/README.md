@@ -8,6 +8,6 @@
 
 ## Extension to the boundary
 
-- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md)
-- [Distinct accesses have distinct Riemann map values](separation-of-simple-boundary-points.md)
-- [Homeomorphic extension of a Riemann map on a Jordan domain](homeomorphic-extension-at-simple-boundary-points.md)
+- [Boundary values of a Riemann map along an access](boundary-values-along-an-access.md)
+- [Distinct accesses have distinct Riemann map values](distinct-accesses-have-distinct-values.md)
+- [Homeomorphic extension of a Riemann map on a Jordan domain](caratheodory-extension-for-jordan-domains.md)

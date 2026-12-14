@@ -4,6 +4,7 @@ For a bounded simply connected domain $\Omega\subseteq\mathbb C$ and a conformal
 
 ## Depends on
 
+- [Boundary values of a Riemann map along an access](boundary-values-along-an-access.md)
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
 - [Simply connected space](../../../../Topology/algebraic-topology/simply-connected-spaces/simply-connected.md)
 - [Open unit disc](unit-disk.md)
@@ -14,7 +15,8 @@ For a bounded simply connected domain $\Omega\subseteq\mathbb C$ and a conformal
 
 ## Proof depends on
 
-- [Boundary values of a Riemann map along an access](continuous-extension-at-a-simple-boundary-point.md): each access has a definite limit. As in the proof on p. 22, choose simple representatives starting at the same interior point and otherwise disjoint in the domain. If their unit-circle limits coincide, the closures of their images then form a Jordan curve and bound a region inside the disc.
+- [Jordan Curve](../../../../Topology/not-yet-classified/jordan-curve-separation.md)
+- [Boundary values of a Riemann map along an access](boundary-values-along-an-access.md): each access has a definite limit. As in the proof on p. 22, choose simple representatives starting at the same interior point and otherwise disjoint in the domain. If their unit-circle limits coincide, the closures of their images then form a Jordan curve and bound a region inside the disc.
 
 ## Expansion
 
