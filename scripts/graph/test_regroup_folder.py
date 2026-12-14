@@ -3193,7 +3193,7 @@ class Place(unittest.TestCase):
     def test_a_title_keeps_its_en_dash_and_its_letters(self) -> None:
         # Printable Unicode is no Markdown: the heading and the list item take the title as given; so is math that
         # pairs, and an ampersand that names no character.
-        title = "Loose ones – Théorie des ensembles & level $N$"
+        title = "Loose ones – Théorie des ensembles & level $N$ and $M$"
         result = self.place([{**PLACED[0], "title": title}])
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(self.fixture.read("graph/roadmap/Algebra/groups/loose-one/README.md").startswith(f"# {title}\n"))
@@ -3322,7 +3322,8 @@ class Place(unittest.TestCase):
         # A numeric reference holds `#`, refused with the other markup.
         self.refused([{**line, "title": "Loose &#60;"}], "the title must be printable, free of addresses and of the")
         for title, why in (("Level $N", "a math delimiter `$` that pairs with no other"), ("Level $$N$$", "`$$`"),
-                           ("Level $ N$", "a math span that opens or closes on a space")):
+                           ("Level $ N$", "a math span that opens or closes on a space"),
+                           ("Level $N$ and $M $", "a math span that opens or closes on a space")):
             self.refused([{**line, "title": title}], f"the title's math would not show as written: it holds {why}")
         self.refused([], "no line to place")
 
