@@ -14,16 +14,25 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 - [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
 - [The adic completion of a Noetherian ring is flat over the ring](../../../local-rings/adic-completion/completion-flat.md), for its description of the completed ring as compatible residues modulo powers of the ideal.
 - [The least ideal defining a Frobenius root](least-root.md)
+- [An $F$-finite ring](f-finite.md)
 
 ## Proof depends on
 
 - [Computing a Frobenius root from coefficients in a basis](basis-coefficients.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Kaplansky's theorem on projective modules over local rings](../../../modules/kaplansky-projective-local-free.md), for the passage from projectivity to freeness in the local case.
+- [A regular $F$-finite local ring is free over its $q$th powers](local-frobenius-free.md)
+- [A basis over $q$th powers persists under completion](completion-basis.md)
+- Regularity and $F$-finiteness of the completed ring, stated in Example 2.1 (arXiv p. 3); a separate result page is required.
 
 ## Expansion
 
-The proof needs freeness over the $q$th-power subring in the local case and the fact that a basis stays a basis over the completed $q$th-power subring.
+Proof inputs without a page:
+
+- Resolve Frobenius flatness for a regular ring, cited to Kunz in §2, standing notation (arXiv p. 3).
+- Represent the passage from finite flat Frobenius to local freeness, its prerequisites for applying Kaplansky's theorem, and the passage to $q=p^e$, including the finiteness needed to choose a finite $R^q$-basis.
+- Supply the general-$q$ completion-basis argument invoked in Lemma 2.7(2) (arXiv p. 6) by analogy with the $p$ argument in Example 2.1 (arXiv p. 3), with pages for its inverse-limit and Frobenius base-extension steps.
+- Provide a separate result page for the regularity and $F$-finiteness of $\widehat R$ stated in Example 2.1 (arXiv p. 3).
 
 ## Related results
 
