@@ -18,8 +18,9 @@ timeline (draft toggles, reviews and their dismissals, merge-queue entries and r
 reopen) and from the runs of the CI workflow on its head commits. The arithmetic over the stages is that of
 Tau Ceti's pipeline_health.py (see NOTICE).
 
-A live run reads GitHub with GH_TOKEN or GITHUB_TOKEN, else with `gh auth token`, and the site's published
-tasks.json and graph-tasks.json. It takes twenty to thirty minutes, about 500 points of the hourly GraphQL
+A live run reads GitHub with GH_TOKEN or GITHUB_TOKEN, else with `gh auth token`, and the checkout's task
+snapshot, work/tasks.jsonl and work/graph-tasks.jsonl (--site URL reads a published tasks.json and
+graph-tasks.json instead). It takes twenty to thirty minutes, about 500 points of the hourly GraphQL
 budget and 1,800 REST requests. --dump-data keeps what it read; --data replays such a snapshot without the
 network, measured as at the time it was taken unless --as-of says otherwise. It only ever reads.
 """
@@ -47,7 +48,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 REPO = "facebookresearch/atlas-lean"
-SITE = "https://facebookresearch.github.io/atlas-lean"
+# The task lists come from the checkout's work snapshot (docs/contributing/picking-work.md), committed at a known
+# commit; a published copy is read only when --site names it.
+CHECKOUT = Path(__file__).resolve().parents[2]
+WORK_TASKS = "work/tasks.jsonl"
+WORK_GRAPH = "work/graph-tasks.jsonl"
+WORK_SCHEMA = "atlas-work-snapshot/v1"
+TASKS_SCHEMA = "autoform-work/v2"  # the records' formats, as scripts/graph/next_task.py names them
+NODES_SCHEMA = "autoform-work-nodes/v1"
 CI_WORKFLOW = "ci.yml"
 SNAPSHOT_SCHEMA = "atlas-pipeline-health-snapshot/v2"
 RESULT_SCHEMA = 1
@@ -531,10 +539,60 @@ def read_site(site: str) -> dict | None:
         return None
 
 
+def snapshot_file(root: Path, name: str, kind: str, schema: str) -> tuple[dict, list[dict]]:
+    """The header and records of the work snapshot *name* under *root*: JSON Lines whose first record is a
+    WORK_SCHEMA header of *kind* whose records are in the Autoform format *schema* (next_task.py checks the
+    same), then one JSON object a line. A symlinked file or work/ folder is refused, as next_task.py refuses it."""
+    path = root / name
+    if path.parent.is_symlink() or path.is_symlink():
+        raise ValueError(f"{name} or its folder is a symlink")
+    lines = path.read_text(encoding="utf-8").splitlines()
+    header = json.loads(lines[0]) if lines else None
+    if not isinstance(header, dict) or header.get("schema") != WORK_SCHEMA or header.get("kind") != kind \
+            or header.get("autoform_schema") != schema:
+        raise ValueError(f"{name} does not open with a {WORK_SCHEMA} header of the {kind} list ({schema})")
+    records = [json.loads(line) for line in lines[1:] if line.strip()]
+    if not all(isinstance(record, dict) for record in records):
+        raise ValueError(f"{name} has a record that is not a JSON object")
+    return header, records
+
+
+def commit_id(value) -> str | None:
+    """*value* if it is a full commit id (40 lowercase hex digits), else None: a snapshot's header is data."""
+    return value if isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value) else None
+
+
+def fetch_checkout(root: Path) -> dict:
+    """What the runway needs from the checkout's work snapshot, in the shape fetch_site gives."""
+    header, items = snapshot_file(root, WORK_TASKS, "tasks", TASKS_SCHEMA)
+    _, nodes = snapshot_file(root, WORK_GRAPH, "graph-tasks", NODES_SCHEMA)
+    date = header.get("commit_date")
+    return {"tasks_commit_date": date if isinstance(date, str) else None,
+            "tasks_commit": commit_id(header.get("commit")),
+            "ready": sorted({item["article_id"] for item in items if isinstance(item.get("article_id"), str)}),
+            "phases": dict(Counter(item.get("phase") for item in items)),
+            "nodes_to_expand": len(nodes)}
+
+
+def read_checkout(root: Path) -> dict | None:
+    """The checkout's task lists, or None with a warning, as read_site."""
+    if not (root / WORK_TASKS).exists() and not (root / WORK_TASKS).is_symlink():
+        log(f"warning: no runway, this checkout has no {WORK_TASKS} (the task snapshot); "
+            "pass --site URL to read a published copy of the task lists instead")
+        return None
+    try:
+        return fetch_checkout(root)
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        log(f"warning: no runway, the checkout's task snapshot could not be read: {error!r}")
+        return None
+
+
 def fetch_snapshot(repo: str, history_days: float, window_hours: float, baseline_hours: float,
-                   jobs_per_day: int, site: str | None) -> dict:
+                   jobs_per_day: int, site: str | None, checkout: Path | None = CHECKOUT) -> dict:
+    """*site* reads the task lists from that published copy; otherwise they come from *checkout*'s work
+    snapshot, and neither means no runway."""
     gh = GitHub(read_token())
-    site_data = read_site(site) if site else None
+    site_data = read_site(site) if site else read_checkout(checkout) if checkout else None
     created = parse_dt(gh.rest(f"repos/{repo}")["created_at"])
     required = fetch_required_checks(gh, repo)
     # The live state first. The snapshot is as of the end of that read, and the history is read up to it, so
@@ -1562,7 +1620,10 @@ def runway(prs, site, now) -> dict:
     last7 = [day(now - timedelta(days=i)) for i in range(1, 8)]
     pace = sum(len(taken.get(d, ())) for d in last7) / 7
     ready = len(site["ready"])
-    return {"tasks_commit_date": site.get("tasks_commit_date"), "ready_tasks": ready,
+    date = site.get("tasks_commit_date")
+    return {"tasks_commit_date": date if isinstance(date, str) else None,
+            "tasks_commit": commit_id(site.get("tasks_commit")),
+            "ready_tasks": ready,
             "phases": site.get("phases") or {}, "nodes_to_expand": site.get("nodes_to_expand"),
             "taken_per_day_7d": pace, "runway_days": ready / pace if pace else None,
             "taken_by_day": {day(now - timedelta(days=i)): len(taken.get(day(now - timedelta(days=i)), ()))
@@ -1726,7 +1787,9 @@ def main(argv: list[str] | None = None) -> int:
                         help="read pull requests touched in this many days (default 30)")
     parser.add_argument("--jobs-per-day", type=int, default=20,
                         help="CI runs a day, of each event, whose job timings are read (default 20; 0 skips)")
-    parser.add_argument("--site", default=SITE, help="where tasks.json is published ('' skips the runway)")
+    parser.add_argument("--site", default=None,
+                        help="read tasks.json and graph-tasks.json from this published copy instead of the "
+                             f"checkout's {WORK_TASKS} and {WORK_GRAPH} ('' skips the runway)")
     parser.add_argument("--json", action="store_true", help="print the result as JSON instead of the report")
     parser.add_argument("--out", type=Path, help="also write the result as JSON here")
     parser.add_argument("--html", type=Path, help="also write a standalone HTML page here")
@@ -1748,7 +1811,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.history_days * 24 < args.window + args.baseline + (REPLAY_DAYS + 1) * 24:
             parser.error(f"--history-days must cover the window, the baseline and {REPLAY_DAYS + 1} days more")
         snapshot = fetch_snapshot(args.repo, args.history_days, args.window, args.baseline, args.jobs_per_day,
-                                  args.site or None)
+                                  args.site or None, None if args.site == "" else CHECKOUT)
         if args.dump_data:  # before anything can refuse it: the read took minutes
             args.dump_data.write_text(json.dumps(snapshot), encoding="utf-8")
         problem = check_coverage(snapshot, args.window, args.baseline, None)
