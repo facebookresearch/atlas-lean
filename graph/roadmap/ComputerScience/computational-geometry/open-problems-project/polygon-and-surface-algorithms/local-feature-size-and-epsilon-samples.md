@@ -12,7 +12,9 @@ the distance from $x$ to the medial axis.
 
 $$d(p, x) \le \varepsilon f(x).$$
 
-Amenta and Bern confine the surface at each point $x$ between two tangent balls of radius $f(x)$ and use them to bound its curvature in terms of $f(x)$ (Section 5, p. 487); for curves they take "smooth" to mean twice differentiable (Section 3, p. 483).
+## Remarks
+
+The source's claims beyond the statement above. Amenta and Bern: "Since LFS(p) is at most the radius of the smaller medial ball, W is also confined between the two tangent balls of radius LFS(p). We call these the tangent balls at p; we shall use the tangent balls to bound the curvature of W in terms of LFS(p)." (Section 5, p. 487.) "Let W be a smooth (twice differentiable) curve embedded in $\mathbb{R}^2$" (Section 3, p. 483.)
 
 ## Depends on
 
@@ -26,4 +28,4 @@ None.
 ## Sources
 
 - T. K. Dey, "Curve and surface reconstruction", Chapter 35 of *Handbook of Discrete and Computational Geometry*, 3rd edition, J. E. Goodman, J. O'Rourke and C. D. Tóth (editors), CRC Press, 2017; read in the preliminary version dated July 19, 2017, <http://www.csun.edu/~ctoth/Handbook/chap35.pdf>: the glossary entries "Sample", "Medial axis" (p. 915), "Local feature size" and "ε-sample" (p. 916), the glossary entries "Surface", "Smooth Surface" and "Smooth Closed Surface" (p. 921).
-- N. Amenta and M. Bern, "Surface reconstruction by Voronoi filtering", *Discrete & Computational Geometry* 22 (1999), 481–504, <https://doi.org/10.1007/PL00009475>: Definitions 1–3 (medial axis, local feature size and $r$-sample), pp. 485–486.
+- N. Amenta and M. Bern, "Surface reconstruction by Voronoi filtering", *Discrete & Computational Geometry* 22 (1999), 481–504, <https://doi.org/10.1007/PL00009475>: Definitions 1–3 (medial axis, local feature size and $r$-sample), pp. 485–486; Section 3, p. 483, and Section 5, p. 487.

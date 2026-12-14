@@ -10,7 +10,7 @@ The *Voronoi diagram* $\operatorname{Vor} P$ of $P$ is the collection of all suc
 
 **Delaunay triangulation.** A *$k$-simplex* is the convex hull of $k + 1$ affinely independent points. The *Delaunay triangulation* $\operatorname{Del} P$ consists of the simplices $\operatorname{conv}\{p_0, \dots, p_k\}$ with vertices $p_0, \dots, p_k \in P$ such that $V_{p_0} \cap \dots \cap V_{p_k} \ne \emptyset$.
 
-**General position.** Amenta, Choi, Dey and Leekha assume that $P$ is *in general position*, "to keep the description simple", in this form: $\operatorname{Del} P$ has an edge $pq$ exactly when $V_p$ and $V_q$ share a two-dimensional face of $\operatorname{Vor} P$, a triangle $pqr$ exactly when $V_p$, $V_q$ and $V_r$ share an edge, and a tetrahedron $pqrs$ exactly when $V_p$, $V_q$, $V_r$ and $V_s$ share a vertex.
+**General position.** $P$ is *in general position* if $\operatorname{Del} P$ has an edge $pq$ exactly when $V_p$ and $V_q$ share a two-dimensional face of $\operatorname{Vor} P$, a triangle $pqr$ exactly when $V_p$, $V_q$ and $V_r$ share an edge, and a tetrahedron $pqrs$ exactly when $V_p$, $V_q$, $V_r$ and $V_s$ share a vertex.
 
 **Restricted Delaunay triangulation.** For a set $S \subseteq \mathbb{R}^3$, the *restricted Delaunay triangulation* $\operatorname{Del} P|_S$ consists of the simplices $\operatorname{conv}\{p_0, \dots, p_k\}$ of $\operatorname{Del} P$ such that $V_{p_0} \cap \dots \cap V_{p_k} \cap S \ne \emptyset$. For a set $K$ of simplices, its *underlying space* $|K|$ is the union of its simplices.
 
