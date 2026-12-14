@@ -19,7 +19,7 @@ $$
 
 Provide the proof of the Fact
 $\Pr(U\text{ is an identity sequence})\le (2/d)^t$.
-Alon–Roichman refers to [BS] or [Lu], Section 4.5, rather than proving it in Section 2.1. Those cited proofs are an unresolved dependency.
+Alon–Roichman cite [BS] or [Lu], Section 4.5, for this proof.
 
 ## Sources
 
