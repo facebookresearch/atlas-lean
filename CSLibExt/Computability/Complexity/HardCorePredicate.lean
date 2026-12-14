@@ -73,8 +73,9 @@ the word $1^n$ of $n$ ones and the word $f(x)$, outputs the one-letter word $b(x
 output word, the empty word included, is a wrong prediction.
 
 Source: R. Pass and A. shelat, *A Course in Cryptography*, Cornell University, 2010, §3.3.3,
-Definition 78.3, p. 78 (the probability $\Pr[x \leftarrow \{0,1\}^n : A(1^n, f(x)) = h(x)]$);
-the encoding of the pair as one binary word is introduced here. -/
+Definition 78.3, p. 78 (the probability that the adversary $A$, given $1^n$ and $f(x)$ for a
+uniformly random input $x$, outputs $h(x)$); the encoding of the pair as one binary word is
+introduced here. -/
 noncomputable def hardCorePredictSucc (f : List Bool → List Bool) (b : List Bool → Bool)
     {k s : ℕ} (M : RandomTapeTM k s) (hM : M.IsPPT) (n : ℕ) : ℝ :=
   (∑ x : Fin n → Bool,
@@ -101,7 +102,9 @@ Source: O. Goldreich, *Foundations of Cryptography, Volume 1: Basic Tools*, Camb
 Press, 2001, Section 2.5 (hard-core predicates); R. Pass and A. shelat, *A Course in
 Cryptography*, Cornell University, 2010, §3.3.3, Definition 78.3, p. 78, which gives the
 adversary the input $(1^n, f(x))$ and quantifies over non-uniform adversaries, where this
-definition quantifies over uniform machines. -/
+definition quantifies over uniform machines. Neither definition restricts $f$; the requirement
+that $f$ be polynomial-time computable is introduced here, so no predicate is hard-core for an
+$f$ that is not polynomial-time computable. -/
 def IsHardCorePredicate (f : List Bool → List Bool) (b : List Bool → Bool) : Prop :=
   IsPolyTime f ∧ IsPolyTime b ∧
     ∀ (k s : ℕ) (M : RandomTapeTM k s) (hM : M.IsPPT),

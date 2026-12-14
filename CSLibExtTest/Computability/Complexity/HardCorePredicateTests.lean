@@ -9,10 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Computability.Complexity.HardCorePredicate
+import CSLibExt.Logics.Propositional.CookReckhowProperties
 
-/-! # Hard-core predicates: a perfect predictor, a fair coin, and the success bounds -/
+/-! # Hard-core predicates: a perfect predictor, a fair coin, a hidden bit and the bounds -/
 
 open Turing Cslib.Turing Cslib.Turing.RandomTapeTM Cslib.Complexity.Classes MeasureTheory
+open MetaMathlibExt.BitstringEncoding
 open scoped ENNReal NNReal
 
 namespace CSLibExtTest.HardCorePredicate
@@ -98,5 +100,50 @@ example (f : List Bool → List Bool) (b : List Bool → Bool) {k s : ℕ} (M : 
 example (f : List Bool → List Bool) (b : List Bool → Bool) (h : IsHardCorePredicate f b) :
     MetaMathlibExt.ComplexityTheory.IsPolyTime f ∧ MetaMathlibExt.ComplexityTheory.IsPolyTime b :=
   ⟨h.1, h.2.1⟩
+
+-- A constant map hides the first bit of its input: at every positive length, every predictor
+-- outputs that bit with probability at most `1/2`.
+private theorem hidden_bound {k s : ℕ} (M : RandomTapeTM k s) (hM : M.IsPPT) (m : ℕ) :
+    hardCorePredictSucc (fun _ ↦ []) (fun x ↦ x.headD false) M hM (m + 1) ≤ 1 / 2 := by
+  unfold hardCorePredictSucc
+  set μ := M.outputLaw hM (bitEncode (List.replicate (m + 1) true, ([] : List Bool)))
+  have hx : ∀ x : Fin (m + 1) → Bool, (List.ofFn x).headD false = x 0 := by
+    intro x; simp [List.ofFn_succ]
+  simp only [hx]
+  have key : ∑ x : Fin (m + 1) → Bool, (μ [x 0]).toReal =
+      2 ^ m * ((μ [false]).toReal + (μ [true]).toReal) := by
+    rw [← (Fin.consEquiv fun _ ↦ Bool).sum_comp, Fintype.sum_prod_type]
+    simp [Fin.consEquiv, Finset.sum_const]
+    ring
+  have hle : μ [false] + μ [true] ≤ 1 := by
+    have h := sum_le_tsum (f := fun y ↦ μ y) ({[false], [true]} : Finset (List Bool))
+    rw [Finset.sum_pair (by decide), PMF.tsum_coe] at h
+    exact h
+  have hr : (μ [false]).toReal + (μ [true]).toReal ≤ 1 := by
+    rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) (PMF.apply_ne_top _ _)]
+    exact (ENNReal.toReal_mono ENNReal.one_ne_top hle).trans_eq ENNReal.toReal_one
+  rw [key, div_le_iff₀ (by positivity), pow_succ]
+  nlinarith [pow_pos (show (0 : ℝ) < 2 by norm_num) m]
+
+-- So every predictor meets the negligible bound for that bit (length `0` is absorbed by `e 0`).
+private theorem hidden_predictors (k s : ℕ) (M : RandomTapeTM k s) (hM : M.IsPPT) :
+    ∃ e : ℕ → ℚ, Negligible e ∧ ∀ n,
+      hardCorePredictSucc (fun _ ↦ []) (fun x ↦ x.headD false) M hM n - 1 / 2 ≤ e n := by
+  refine ⟨fun n ↦ if n = 0 then 1 else 0, fun c ↦ ⟨1, fun n hn ↦ ?_⟩, fun n ↦ ?_⟩
+  · simp only [show n ≠ 0 by omega, ite_false]; positivity
+  · cases n with
+    | zero =>
+      have := hardCorePredictSucc_le_one (fun _ ↦ []) (fun x ↦ x.headD false) M hM 0
+      show _ - 1 / 2 ≤ ((1 : ℚ) : ℝ)
+      push_cast; linarith
+    | succ m =>
+      have := hidden_bound M hM m
+      simp only [Nat.succ_ne_zero, ite_false]; push_cast; linarith
+
+-- The definition is not vacuous: the first bit is hard-core for a constant map as soon as the
+-- first bit is polynomial-time computable.
+example (hb : MetaMathlibExt.ComplexityTheory.IsPolyTime fun x : List Bool ↦ x.headD false) :
+    IsHardCorePredicate (fun _ ↦ []) (fun x ↦ x.headD false) :=
+  ⟨Cslib.Complexity.isPolyTime_const _, hb, hidden_predictors⟩
 
 end CSLibExtTest.HardCorePredicate
