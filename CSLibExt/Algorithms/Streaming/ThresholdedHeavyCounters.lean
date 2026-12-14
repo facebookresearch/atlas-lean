@@ -16,8 +16,8 @@ public import Mathlib.Data.Fintype.BigOperators
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.5.1, Observations 22.5.5–22.5.6 and (22.6)–(22.7), pp.
-424–426.
+version of August 26, 2025, §22.5, (22.6), and §22.5.1, Observations 22.5.5–22.5.6
+and (22.7), pp. 424–426.
 -/
 
 @[expose] public section
@@ -81,7 +81,8 @@ Then $\sum_{i\in P} f_i>T$ exactly when $P$ contains a heavy item.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.5.1, Observations 22.5.5–22.5.6, (22.6)–(22.7), pp. 424–426,
+version of August 26, 2025, §22.5, (22.6), and §22.5.1, Observations 22.5.5–22.5.6
+and (22.7), pp. 424–426,
 for the total-frequency threshold divided by the sparsity parameter; here $T$ is arbitrary. -/
 theorem pool_exceeds_iff_heavy [Fintype I] (f : I → ℕ) (T : ℕ)
     (htail : (∑ i ∈ univ.filter (fun i ↦ f i ≤ T), f i) ≤ T) (P : Finset I) :
