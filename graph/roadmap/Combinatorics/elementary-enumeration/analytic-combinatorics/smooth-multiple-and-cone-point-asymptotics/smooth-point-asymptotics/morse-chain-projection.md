@@ -22,4 +22,4 @@ The source follows the chain $C=\psi^{-1}(N)$, on which $h(z)=\operatorname{Re}S
 
 ## Sources
 
-- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024. Page numbers follow the linked authors' PDF. §5.3, proof of Theorem 5.2, printed pp. 139–140; Appendix A, Theorem A.24 (Stokes's Theorem). [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=139).
+- Robin Pemantle, Mark C. Wilson and Stephen Melczer, *Analytic Combinatorics in Several Variables*, expanded second edition, Cambridge University Press, 2024. Page numbers follow the linked authors' PDF. §5.3, proof of Theorem 5.2, printed pp. 139–140; Appendix A, Theorem A.24 (Stokes's Theorem), printed p. 475. [Public author PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=139).

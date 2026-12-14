@@ -4,6 +4,10 @@ Let $S(z)=z_1^2+\cdots+z_m^2$ on $\mathbb C^m$, let $W=\{z\in\mathbb C^m:\operat
 
 **Lemma.** The linear map $\pi\circ\alpha$ preserves the orientation of $\mathbb R^m$ if and only if $\det\alpha$ is the product of the principal square roots of the eigenvalues of $M$, rather than its negative.
 
+## Expansion
+
+- A page, from a source that settles it, for this orientation criterion with $\alpha$ mapping $\mathbb R^m\setminus\{0\}$ into $W$ (compare Lemma 5.10, p. 141).
+
 ## Depends on
 
 None.
