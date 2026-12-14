@@ -3,7 +3,9 @@
 Temporally safe and temporally live HyperLTL formulas and the arithmetical and analytical complexity of their satisfiability.
 
 - [Satisfiability of temporal liveness HyperLTL is Σ¹₁-hard](satisfiability-of-temporal-liveness-hyperltl-is.md)
-- [Satisfiability of temporally safe HyperLTL is co-r.e.-complete](satisfiability-of-temporally-safe-hyperltl-is.md)
+- [Satisfiability of temporally safe HyperLTL is co-recursively enumerable](temporally-safe-hyperltl-satisfiability-is-co-re.md)
+- [Non-termination of Turing machines reduces to satisfiability of ∀∃ temporally safe HyperLTL](non-termination-reduces-to-temporally-safe-hyperltl.md)
+- [Satisfiability of temporally safe HyperLTL is co-r.e.-complete](temporally-safe-hyperltl-satisfiability-co-re-complete.md)
 - [Temporally safe HyperLTL with LTL specifications is Σ¹₁-complete](temporally-safe-hyperltl-with-ltl-specifications.md)
 - [LTL and HyperLTL specifications](ltl-and-hyperltl-specifications.md)
 - [Temporal liveness HyperLTL formulas](temporal-liveness-hyperltl-formulas.md)
