@@ -1,15 +1,15 @@
 # Rectangle-DAGs (dag-like communication protocols)
 
-Let $X$, $Y$ and $O$ be sets of inputs of Alice, inputs of Bob and outputs, and let $S \subseteq X \times Y \times O$ be a two-party search relation. A *combinatorial rectangle* is a product $A \times B$ of sets $A \subseteq X$ and $B \subseteq Y$. A **rectangle-DAG** for $S$ on a finite vertex set $V$ consists of a root $v_0 \in V$, for each vertex $v$ a finite set of children, a rectangle $R_v \subseteq X \times Y$ for each vertex, and an output $o_v \in O$ for each sink (a vertex with no children), such that:
+Let $X$, $Y$ and $O$ be sets of inputs of Alice, inputs of Bob and outputs, and let $S \subseteq X \times Y \times O$ be a two-party search relation. A *rectangle* is a pair $(A, B)$ of sets $A \subseteq X$ and $B \subseteq Y$; its points are the pairs of the product $A \times B$. A **rectangle-DAG** for $S$ on a finite vertex set $V$ consists of a root $v_0 \in V$, for each vertex $v$ a finite set of children, a rectangle $(A_v, B_v)$ for each vertex, with points $R_v = A_v \times B_v$, and an output $o_v \in O$ for each sink (a vertex with no children), such that:
 
 - descent from a vertex to a child is well founded, so there are no directed cycles;
 - the root is a child of no vertex;
 - every vertex has at most two distinct children;
-- the root rectangle is all of $X \times Y$;
-- every input pair in the rectangle of a non-sink vertex lies in the rectangle of one of its children;
+- the points of the root rectangle are all of $X \times Y$;
+- every point of the rectangle of a non-sink vertex is a point of the rectangle of one of its children;
 - every sink output is valid on the whole sink rectangle: $S(x, y, o_v)$ for every $(x, y) \in R_v$.
 
-A vertex may have several parents, a vertex may have a single child, and the rectangles of the children may overlap; $S$ is not required to be total.
+A vertex may have several parents, a vertex may have a single child, and the rectangles of the children may overlap. Totality is not a separate hypothesis on $S$.
 
 ## Related topics
 
