@@ -27,7 +27,7 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 
 ## Expansion
 
-Proof inputs without a page:
+Proof inputs:
 
 - Resolve Frobenius flatness for a regular ring, cited to Kunz in §2, standing notation (arXiv p. 3).
 - Represent the passage from finite flat Frobenius to local freeness, its prerequisites for applying Kaplansky's theorem, and the passage to $q=p^e$, including the finiteness needed to choose a finite $R^q$-basis.
