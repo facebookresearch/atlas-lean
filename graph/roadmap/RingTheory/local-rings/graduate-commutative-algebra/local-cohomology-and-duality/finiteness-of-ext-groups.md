@@ -7,17 +7,23 @@ Then the [Ext group](ext-groups-of-modules.md) $\operatorname{Ext}^i_R(M,N)$
 is a [finitely generated $R$-module](../../../modules/finitely-generated-module.md)
 for every integer $i$.
 
-## Expansion
-
-Proof inputs:
-- Prove that a finitely generated module over a Noetherian ring has a resolution by finite free modules (cited in the proof of Stacks Lemma 10.71.9).
-- Prove that submodules and quotients of finitely generated modules over a Noetherian ring are finitely generated.
-
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Ext groups of modules](ext-groups-of-modules.md)
+
+## Proof depends on
+
+- [Finite generation and finite presentation over a Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/finite-presentations.md)
+- [Submodules inherit the Noetherian property](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/submodules.md)
+- [Quotients of Noetherian modules are Noetherian](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/quotient-modules.md)
+
+## Expansion
+
+Proof inputs:
+- Prove that a finitely generated module over a Noetherian ring is a Noetherian module, so that its submodules and quotients are finitely generated.
+- Prove that a finitely generated module over a Noetherian ring has a resolution by finite free modules, by iterating finite presentations on the kernels (cited in the proof of Stacks Lemma 10.71.9).
 
 ## Sources
 

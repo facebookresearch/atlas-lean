@@ -1,6 +1,6 @@
 # Ext groups of modules
 
-Let $R$ be a ring and let $M$ and $N$ be [$R$-modules](../../../../Algebra/modules/module.md). Fix a free resolution
+Let $R$ be a [ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and let $M$ and $N$ be [$R$-modules](../../../../Algebra/modules/module.md). Fix a free resolution
 $F_\bullet$ of $M$. For every integer $i \geq 0$, define
 $\operatorname{Ext}^i_R(M,N)$ to be the $i$th cohomology group of the
 cohomological complex
@@ -14,15 +14,16 @@ $$
 
 For every integer $i < 0$, set $\operatorname{Ext}^i_R(M,N)=0$.
 
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+
 ## Expansion
 
 Proof inputs:
 - Define free resolutions of an $R$-module and the complex $\operatorname{Hom}_R(F_\bullet, N)$.
 - Prove that every $R$-module has a free resolution and that $\operatorname{Ext}^i_R(M,N)$ does not depend, up to canonical isomorphism, on the chosen resolution (Stacks Section 10.71).
-
-## Depends on
-
-- [Module over a semiring](../../../../Algebra/modules/module.md)
 
 ## Sources
 
