@@ -83,6 +83,11 @@ The modes choose the entries and G:
   placement that also places pages outside FOLDER (a directory's, or a module's with pages in other folders), which
   every links file is read for, is refused too, unless they go with the same line. A field or subfield is never
   removed, emptied or not.
+  A line that says `"join": true` moves its topic inside the topic of its title already placed in `to` (the folder its
+  placements name, else its title's slug, right in `to`), as one more of that topic's modules: the topic keeps its
+  name and heading there and is listed on that topic's page, and its modules take that topic's placement (its field,
+  title and folder key). It is refused when no such topic is placed in `to` or its folder page is missing, and when
+  it names a "folder".
   It refuses a topic outside FOLDER or its parts, or a part; a `to` that is no field or subfield of FOLDER's subject in
   the taxonomy, or, on a line that says `"across": true`, of another subject's (a move to another subject moves rows to
   another links file, so the line must say so); a destination that exists or that the
@@ -296,6 +301,10 @@ class Placing:
     across: str | None = None
     #: Out of a field or subfield: the placements of the folder that go with it, by key, as they will read.
     repointed: dict[str, dict] = field(default_factory=dict)
+    #: For a line that says `"join": true`: the folder of the topic it goes inside, and that topic's folder key, if
+    #: its placements name one (topic_folders).
+    joins: str | None = None
+    join_folder: str | None = None
 
     @property
     def page(self) -> str:
@@ -817,7 +826,7 @@ def plan(mode: str, folder_path: str, options: argparse.Namespace) -> Plan:
 # Placing topics of a not-yet-classified folder ----------------------------------------------------------------------
 
 #: The keys a line of a place plan may have; the first three are required.
-PLACE_KEYS = ("topic", "to", "title", "folder", "reason", "held_ok", "across")
+PLACE_KEYS = ("topic", "to", "title", "folder", "reason", "held_ok", "across", "join")
 #: What a plan's title may not hold: the characters Markdown or HTML would read in the heading and the list item it
 #: becomes (written there as given, with_title), those graph_batch.parse_place refuses in a `Place:` title included, and
 #: `~`, which `~~` makes a strikethrough.
@@ -876,6 +885,8 @@ def plan_lines(path: str) -> list[tuple[int, dict]]:
             raise Refused(f"--plan {path}:{number}: 'held_ok' must be true or false")
         if "across" in entry and not isinstance(entry["across"], bool):
             raise Refused(f"--plan {path}:{number}: 'across' must be true or false")
+        if "join" in entry and not isinstance(entry["join"], bool):
+            raise Refused(f"--plan {path}:{number}: 'join' must be true or false")
         if "\n" in entry["title"] or "\r" in entry["title"] or len(entry["title"]) > 200:
             raise Refused(f"--plan {path}:{number}: the title must be one line of at most 200 characters")
         if not entry["title"].isprintable() or TITLE_UNSAFE & set(entry["title"]) or "://" in entry["title"]:
@@ -1005,6 +1016,11 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
     seen: dict[str, int] = {}
     titled: dict[tuple[str, str], int] = {}
     existing_titles = {(entry.get("to"), entry.get("title")) for entry in placements.values() if isinstance(entry, dict)}
+    # The folders topics name with a placement's `folder` key, by field and title; another topic's is its title's slug.
+    try:
+        folder_keys = wiki.topic_folders(placements, taxonomy["subjects"])
+    except SystemExit as error:
+        raise Refused(f"the placements do not hold already: {error}") from None
     for number, entry in lines:
         topic = roadmap_id(entry["topic"]).rstrip("/").removesuffix("/README.md")
         where = f"--plan line {number} ({topic})"
@@ -1043,15 +1059,38 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
         if not (under(to) / "README.md").is_file():
             raise Refused(f"{where}: {to} has no folder page (README.md)")
         title = entry["title"].strip()
+        join = entry.get("join", False)
+        host = host_key = None
         if wiki.same_title(title, fields[to]):
             raise Refused(f"{where}: {title!r} is the title of {to} itself, whose topic of that title has its pages on "
                           "the field's own page; choose another title")
-        if (to, title) in existing_titles:
+        if join:
+            # It goes inside the topic of that title in `to`, as one of its modules: the folder the generator makes for
+            # that topic (its placements' `folder`, else its title's slug) must be there, right in `to`.
+            same = sorted({spot["title"] for spot in placements.values()
+                           if isinstance(spot, dict) and spot.get("to") == to and isinstance(spot.get("title"), str)
+                           and wiki.same_title(spot["title"], title)})
+            if not same:
+                raise Refused(f'{where}: it says "join": true, but no topic titled {title!r} is placed in {to} to join')
+            if len(same) > 1:
+                raise Refused(f'{where}: it says "join": true, but {to} places topics titled {", ".join(map(repr, same))}, '
+                              "which the title matches alike; name the one to join exactly once")
+            title = same[0]
+            host_key = folder_keys.get((to, title))
+            host = f"{to}/{host_key or wiki.slugify(title)}"
+            if not (under(host) / "README.md").is_file() or under(host).is_symlink():
+                raise Refused(f"{where}: the topic {title!r} of {to} has no folder page at {host}/README.md to join")
+            if entry.get("folder"):
+                raise Refused(f'{where}: a line that says "join": true keeps its name inside the topic it joins, so it '
+                              'names no "folder"')
+        elif (to, title) in existing_titles:
             raise Refused(f"{where}: a topic titled {title!r} is placed in {to} already, which the generator would "
-                          "merge this one with; choose another title, or move the pages into that topic by hand")
-        if (to, title) in titled:
+                          'merge this one with; choose another title, or say "join": true to move it inside that '
+                          "topic")
+        elif (to, title) in titled:
             raise Refused(f"{where}: line {titled[(to, title)]} places a topic of the same title in {to}")
-        titled[(to, title)] = number
+        else:
+            titled[(to, title)] = number
         own = name.removesuffix(".md") if not is_folder else name
         given = entry.get("folder")
         new_name = given.strip() if given else own
@@ -1060,14 +1099,17 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                           "and digits joined by hyphens, not a part's name)")
         part = last_part(to)
         at = f"{to}/{part}" if part else to
-        if part and is_folder and new_name != wiki.slugify(title):
+        if host:
+            at = host
+        elif part and is_folder and new_name != wiki.slugify(title):
             raise Refused(f"{where}: {to} is split into parts, and a topic in a part takes its title's slug (a placement "
                           f"names only a folder right in its field); give it the folder {wiki.slugify(title)!r}")
         for candidate in (f"{at}/{new_name}", f"{at}/{new_name}.md"):
             if os.path.lexists(under(candidate)):
                 raise Refused(f"{where}: {candidate} exists already")
         placing = Placing(number, topic, to, title, new_name, is_folder, at, entry.get("reason", ""),
-                          entry.get("held_ok", False), across=target if across else None)
+                          entry.get("held_ok", False), across=target if across else None, joins=host,
+                          join_folder=host_key)
         placings.append(placing)
     targets: dict[str, int] = {}
     for placing in placings:
@@ -1148,7 +1190,10 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
             continue
         placing = next(p for p in placings if p.number in moving)
         place = {"to": placing.to, "title": placing.title}
-        if placing.folder and placing.name != wiki.slugify(placing.title):
+        if placing.joins:
+            if placing.join_folder:
+                place["folder"] = placing.join_folder
+        elif placing.folder and placing.name != wiki.slugify(placing.title):
             place["folder"] = placing.name
         new_places[key] = place
         placing.places[key] = place
@@ -1180,7 +1225,10 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                               "places pages that stay there; the generator lists them as one topic: move them too")
             entry = {**placements[other], "to": placing.to, "title": placing.title}
             entry.pop("folder", None)
-            if placing.folder and placing.name != wiki.slugify(placing.title):
+            if placing.joins:
+                if placing.join_folder:
+                    entry["folder"] = placing.join_folder
+            elif placing.folder and placing.name != wiki.slugify(placing.title):
                 entry["folder"] = placing.name
             changed[other] = entry
             placing.repointed[other] = entry
@@ -1238,6 +1286,9 @@ def place_plan(folder_path: str, options: argparse.Namespace) -> Plan:
                       + (f"  ({placing.reason})" if placing.reason else ""))
         report.append(f"  moves {placing.pages} pages and {placing.folders} folders"
                       + (" (the topic's own folder included)" if placing.folder else ""))
+        if placing.joins:
+            report.append(f"  joins the topic {placing.joins}: it goes inside that topic's folder, which lists it, and "
+                          "its modules take that topic's placement")
         if placing.across:
             report.append(f"  across: {subject} -> {placing.across}: the {placing.pages + placing.folders} rows go from "
                           f"graph/links/{subject}.jsonl to graph/links/{placing.across}.jsonl, ids kept")
@@ -1363,7 +1414,8 @@ def write_place_pages(vault: Path, plan_: Plan, journal: Journal | None = None) 
             put(roadmap / relative, edited.encode("utf-8"), journal, data)
 
     for placing in plan_.placings:
-        if placing.folder:
+        # A topic that joins another keeps its own heading, as a module's page inside that topic.
+        if placing.folder and not placing.joins:
             edit(placing.new, lambda text, title=placing.title: with_title(text, title))
     gone = {f"{folder}/README.md" for folder in plan_.emptied}
     targets = {placing.new for placing in plan_.placings} | gone
@@ -1382,7 +1434,8 @@ def write_place_pages(vault: Path, plan_: Plan, journal: Journal | None = None) 
 
         def listed(text: str, at: str = at, relative: str = relative) -> str:
             for placing in [placing for placing in plan_.placings if placing.at == at]:
-                label = placing.title if placing.folder else (heading_of(roadmap / placing.new) or placing.name)
+                label = (placing.title if placing.folder and not placing.joins
+                         else (heading_of(roadmap / placing.new) or placing.name))
                 href = f"{placing.name}/README.md" if placing.folder else f"{placing.name}.md"
                 text, how = listed_with(text, f"- [{wiki.link_text(label)}]({href})")
                 if how == "unlisted":
