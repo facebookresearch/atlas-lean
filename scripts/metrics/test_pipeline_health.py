@@ -383,6 +383,87 @@ class FetchTests(unittest.TestCase):
             self.assertIsNone(health.read_site("https://example.org/atlas-lean"))
         self.assertIn("no runway", err.getvalue())
 
+    def test_the_checkout_snapshot_feeds_the_runway(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_work(root)
+            with contextlib.redirect_stderr(io.StringIO()) as err:
+                site = health.read_checkout(root)
+        self.assertEqual(err.getvalue(), "")
+        self.assertEqual(site, {"tasks_commit_date": "2026-12-02T10:00:00Z", "tasks_commit": "c" * 40,
+                                "ready": ["af_" + "1" * 24, "af_" + "2" * 24],
+                                "phases": {"formalize": 1, "prove": 2}, "nodes_to_expand": 2})
+
+    def test_a_checkout_without_the_snapshot_says_how_to_read_a_published_copy(self):
+        with tempfile.TemporaryDirectory() as temp, contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertIsNone(health.read_checkout(Path(temp)))
+        self.assertIn("no runway", err.getvalue())
+        self.assertIn("work/tasks.jsonl", err.getvalue())
+        self.assertIn("--site URL", err.getvalue())
+
+    def test_a_foreign_or_symlinked_snapshot_leaves_out_only_the_runway(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_work(root, tasks_kind="graph-tasks")  # the tasks file opens with the other list's header
+            (root / "elsewhere").mkdir()
+            write_work(root / "elsewhere")
+            linked = root / "linked"
+            linked.mkdir()
+            (linked / "work").symlink_to(root / "elsewhere" / "work")
+            no_graph = root / "no-graph"
+            write_work(no_graph)
+            (no_graph / health.WORK_GRAPH).unlink()
+            other_format = root / "other-format"
+            write_work(other_format)
+            path = other_format / health.WORK_GRAPH
+            lines = path.read_text(encoding="utf-8").splitlines()
+            path.write_text("\n".join([json.dumps(dict(json.loads(lines[0]), autoform_schema="autoform-work-nodes/v9"))]
+                                      + lines[1:]) + "\n", encoding="utf-8")
+            not_objects = root / "not-objects"
+            write_work(not_objects)
+            with (not_objects / health.WORK_TASKS).open("a", encoding="utf-8") as tasks:
+                tasks.write('["af_' + "6" * 24 + '"]\n"prove"\n')
+            for case in (root, linked, no_graph, other_format, not_objects):
+                with self.subTest(case=case.name), contextlib.redirect_stderr(io.StringIO()) as err:
+                    self.assertIsNone(health.read_checkout(case))
+                    self.assertIn("no runway, the checkout's task snapshot could not be read", err.getvalue())
+
+    def test_the_task_lists_come_from_the_checkout_unless_site_names_a_copy(self):
+        cases = (([], None, health.CHECKOUT), (["--site", "https://example.org/atlas-lean"],
+                                               "https://example.org/atlas-lean", health.CHECKOUT),
+                 (["--site", ""], None, None))
+        for argv, site, checkout in cases:
+            with self.subTest(argv=argv), \
+                    mock.patch.object(health, "fetch_snapshot", return_value=snapshot()) as fetch, \
+                    contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(health.main(argv), 0)
+                self.assertEqual(fetch.call_args.args[5:], (site, checkout))
+
+    def test_a_live_read_takes_the_site_over_the_checkout(self):
+        class Stop(Exception):
+            pass
+
+        class StopGitHub:
+            def __init__(self, token):
+                pass
+
+            def rest(self, path, params=None):
+                raise Stop  # the task lists were read just before
+
+        for site_arg, read in (("https://example.org/atlas-lean", "read_site"), (None, "read_checkout")):
+            with self.subTest(site=site_arg), mock.patch.object(health, "read_token", return_value="t"), \
+                    mock.patch.object(health, "GitHub", StopGitHub), \
+                    mock.patch.object(health, "read_site", return_value={"ready": []}) as from_site, \
+                    mock.patch.object(health, "read_checkout", return_value={"ready": []}) as from_checkout, \
+                    self.assertRaises(Stop):
+                health.fetch_snapshot("x/y", 30, 24, 336, 0, site_arg, health.CHECKOUT)
+            if read == "read_site":
+                from_site.assert_called_once_with("https://example.org/atlas-lean")
+                from_checkout.assert_not_called()
+            else:
+                from_checkout.assert_called_once_with(health.CHECKOUT)
+                from_site.assert_not_called()
+
     def test_bad_numbers_and_times_are_refused_before_any_request(self):
         with mock.patch.object(health, "read_token", side_effect=AssertionError("network")), \
                 contextlib.redirect_stderr(io.StringIO()):
@@ -395,6 +476,20 @@ class FetchTests(unittest.TestCase):
         with mock.patch.object(health, "read_token", side_effect=AssertionError("network")), \
                 contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             health.main(["--history-days", "16"])
+
+
+def write_work(root: Path, tasks_kind: str = "tasks") -> None:
+    """A work snapshot under *root*: work/tasks.jsonl (three items, two ready articles) and work/graph-tasks.jsonl
+    (two nodes), each opening with its header."""
+    (root / "work").mkdir(parents=True)
+    header = {"schema": health.WORK_SCHEMA, "commit": "c" * 40, "commit_date": "2026-12-02T10:00:00Z"}
+    items = [{"article_id": "af_" + "1" * 24, "phase": "formalize"}, {"article_id": "af_" + "2" * 24, "phase": "prove"},
+             {"article_id": "af_" + "1" * 24, "phase": "prove"}]
+    nodes = [{"node_id": "n1", "article_id": "af_" + "3" * 24}, {"node_id": "n2", "article_id": "af_" + "4" * 24}]
+    for name, kind, schema, records in ((health.WORK_TASKS, tasks_kind, "autoform-work/v2", items),
+                                        (health.WORK_GRAPH, "graph-tasks", "autoform-work-nodes/v1", nodes)):
+        lines = [dict(header, kind=kind, autoform_schema=schema)] + records
+        (root / name).write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
 
 
 def snapshot() -> dict:
@@ -657,6 +752,36 @@ class AnalysisTests(unittest.TestCase):
         html_text = pipeline_health_html.render(health.analyse(bare))
         self.assertIn("Where pull requests wait", html_text)
         self.assertNotIn("runway of ready tasks", html_text)
+
+    def test_the_page_names_the_task_lists_it_read(self):
+        from_checkout = snapshot()
+        from_checkout["site"] = dict(from_checkout["site"], tasks_commit="c" * 40)
+        page = pipeline_health_html.render(health.analyse(from_checkout))
+        self.assertIn("The task snapshot <code>work/tasks.jsonl</code> (from <code>main</code> at <code>" + "c" * 12,
+                      page)
+        self.assertIn("The published <code>tasks.json</code>", pipeline_health_html.render(health.analyse(snapshot())))
+
+    def test_a_malformed_snapshot_commit_is_treated_as_absent(self):
+        for bad in ("C" * 40, "c" * 39, "c" * 40 + "\n", 12345, None, ["c" * 40]):
+            with self.subTest(commit=bad):
+                data = snapshot()
+                data["site"] = dict(data["site"], tasks_commit=bad, tasks_commit_date=bad)
+                result = health.analyse(data)
+                self.assertIsNone(result["runway"]["tasks_commit"])
+                self.assertEqual(result["runway"]["tasks_commit_date"], bad if isinstance(bad, str) else None)
+                self.assertIn("The published <code>tasks.json</code>", pipeline_health_html.render(result))
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            write_work(root)
+            path = root / health.WORK_TASKS
+            lines = path.read_text(encoding="utf-8").splitlines()
+            header = dict(json.loads(lines[0]), commit={"not": "a commit"}, commit_date=["not", "a", "date"])
+            path.write_text("\n".join([json.dumps(header)] + lines[1:]
+                                      + [json.dumps({"article_id": ["af_" + "7" * 24], "phase": "prove"})]) + "\n",
+                            encoding="utf-8")
+            site = health.read_checkout(root)
+            self.assertEqual((site["tasks_commit"], site["tasks_commit_date"]), (None, None))
+            self.assertEqual(site["ready"], ["af_" + "1" * 24, "af_" + "2" * 24])  # a list is no article id
 
 
 if __name__ == "__main__":
