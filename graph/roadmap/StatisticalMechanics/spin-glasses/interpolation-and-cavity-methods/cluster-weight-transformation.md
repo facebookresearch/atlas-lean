@@ -30,6 +30,7 @@ The average $\langle\cdot\rangle_\sigma$ is over $\sigma$ with law $G$, for fixe
 ## Depends on
 
 - [Overlap reweighting functions](overlap-reweighting-functions.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
 
 ## Sources
 

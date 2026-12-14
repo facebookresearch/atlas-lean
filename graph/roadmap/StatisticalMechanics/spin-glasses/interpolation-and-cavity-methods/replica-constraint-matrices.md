@@ -22,6 +22,10 @@ $$
 
 The condition $n\ge2$ ensures that this maximum is over a nonempty set.
 
+## Depends on
+
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
+
 ## Sources
 
 - D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Section 1 (random-measure notation) and Section 3 (definitions preceding Theorem 4), [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).

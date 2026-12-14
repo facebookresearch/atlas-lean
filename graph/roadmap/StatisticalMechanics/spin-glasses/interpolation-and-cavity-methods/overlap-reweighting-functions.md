@@ -22,6 +22,10 @@ $$
 
 For $\ell\ge n+1$, define $F_\ell(\sigma,\sigma^1,\ldots,\sigma^n)=F(\sigma,\sigma^1,\ldots,\sigma^n)$.
 
+## Depends on
+
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
+
 ## Sources
 
 - D. Panchenko, "The Parisi ultrametricity conjecture", *Annals of Mathematics* 177 (2013), 383–393, Section 1 (random-measure notation) and Section 2 (definitions preceding Theorem 2), [doi:10.4007/annals.2013.177.1.8](https://doi.org/10.4007/annals.2013.177.1.8).

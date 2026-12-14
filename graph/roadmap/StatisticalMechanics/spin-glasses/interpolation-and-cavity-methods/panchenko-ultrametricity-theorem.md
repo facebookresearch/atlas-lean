@@ -33,7 +33,7 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 
 ## Expansion
 
-Prerequisites still to attach: the reduction of this array form to the [random-measure form](random-measure-ultrametricity.md), through the [Dovbysh–Sudakov representation](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md) of the array and the passage from the power test functions $R_{1,n+1}^p$ to bounded measurable test functions by approximation on $[-1,1]$; and the open dependency of the random-measure form, the [sphere support](overlap-sphere-support.md) cited from Theorem 2 of D. Panchenko, "A connection between Ghirlanda–Guerra identities and ultrametricity", *Annals of Probability* 38 (2010), 327–347.
+Prerequisites still to attach: the reduction of this array form to the [random-measure form](random-measure-ultrametricity.md), through the [Dovbysh–Sudakov representation](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md) of the array, whose measure's marginal on the Hilbert-space factor is supported in the unit ball because the array has unit diagonal, and the passage from the power test functions $R_{1,n+1}^p$ to bounded measurable test functions by approximation on $[-1,1]$; and the open dependency of the random-measure form, the [sphere support](overlap-sphere-support.md) cited from Theorem 2 of D. Panchenko, "A connection between Ghirlanda–Guerra identities and ultrametricity", *Annals of Probability* 38 (2010), 327–347.
 
 ## Sources
 

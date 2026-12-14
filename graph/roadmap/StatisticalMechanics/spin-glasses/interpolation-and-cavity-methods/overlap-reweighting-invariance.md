@@ -34,6 +34,7 @@ Here $\langle\cdot\rangle_\sigma$ averages over $\sigma$ with law $G$, keeping $
 
 - [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md)
 - [Overlap reweighting functions](overlap-reweighting-functions.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
 
 ## Proof depends on
 
