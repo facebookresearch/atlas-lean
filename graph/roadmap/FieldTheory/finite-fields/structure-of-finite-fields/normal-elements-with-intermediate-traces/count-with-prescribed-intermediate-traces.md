@@ -1,6 +1,6 @@
 # Counting normal elements of a finite field with prescribed intermediate traces
 
-Let $q$ be a prime power and let $m>1$ be an integer that is not a prime power. Write $K_u=\mathbb F_{q^u}$ inside $K_m$ for each positive divisor $u$ of $m$. For $v\mid u$ use the relative field trace
+Let $q$ be a prime power and let $m>1$ be an integer that is not a prime power and is coprime to $q$; the source assumes $\gcd(m,q)=1$ throughout its Section 3, where the theorem is stated. Write $K_u=\mathbb F_{q^u}$ inside $K_m$ for each positive divisor $u$ of $m$. For $v\mid u$ use the relative field trace
 
 $$
 \operatorname{Tr}_{u/v}(z)=\sum_{r=0}^{u/v-1} z^{q^{vr}}\in K_v \qquad(z\in K_u).
@@ -40,4 +40,4 @@ Formalize the relative trace constraints in Frobenius coordinates, allowing the 
 
 ## Sources
 
-- Arpan Chandra Mazumder, Giorgos Kapetanakis and Dhiren Kumar Basnet, *Normal and primitive normal elements with prescribed traces in intermediate extensions of finite fields*, Finite Fields and Their Applications **110** (2026), article 102745, DOI `10.1016/j.ffa.2025.102745`. Locators in [arXiv:2510.14840v1](https://arxiv.org/abs/2510.14840v1): normal elements and relative traces on p. 1; Propositions 2.2 and 2.4 on p. 3; polynomial $\Phi$ on pp. 3–4; Definition 2.5 on p. 4; Lemma 3.1 on p. 5; Definition 3.2, Lemma 3.3 and Theorem 3.6 on p. 6, with the proof on p. 7.
+- Arpan Chandra Mazumder, Giorgos Kapetanakis and Dhiren Kumar Basnet, *Normal and primitive normal elements with prescribed traces in intermediate extensions of finite fields*, Finite Fields and Their Applications **110** (2026), article 102745, DOI `10.1016/j.ffa.2025.102745`. Locators in [arXiv:2510.14840v1](https://arxiv.org/abs/2510.14840v1): normal elements and relative traces on p. 1; Propositions 2.2 and 2.4 on p. 3; polynomial $\Phi$ on pp. 3–4; Definition 2.5 on p. 4; the standing assumptions of Section 3 and Lemma 3.1 on p. 5; Definition 3.2, Lemma 3.3 and Theorem 3.6 on p. 6, with the proof on p. 7.
