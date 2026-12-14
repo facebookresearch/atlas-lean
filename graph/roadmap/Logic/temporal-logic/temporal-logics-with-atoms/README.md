@@ -19,7 +19,7 @@ LTL, CTL* and the modal μ-calculus with orbit-finite connectives over Kripke mo
 - [Of Classical to Kripke Model](of-classical-to-kripke-model.md)
 - [Of Classical orbit Finite iff](of-classical-orbit-finite-iff.md)
 
-Classical [μ-calculus](../../modal-logic/modal-calculus/README.md) satisfiability is decidable (EXPTIME-complete), and model checking of the vectorial [atomic μ-calculus](atomic-mu-calculus.md) over orbit-finite models is decidable (Theorem 5.1 of the source).
+Model checking of the vectorial [atomic μ-calculus](atomic-mu-calculus.md) over orbit-finite models is decidable (Theorem 5.1 of the source).
 
 ## Sources
 

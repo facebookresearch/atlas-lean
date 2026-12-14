@@ -6,7 +6,7 @@ $$
 W,i\models\varphi\quad\Longrightarrow\quad W,i\models M(\varphi).
 $$
 
-On the left, satisfaction is that of atomic LTL on the infinite word. On the right, the same word model is read as a Kripke model, and satisfaction is that of the [atomic μ-calculus](atomic-mu-calculus.md). Word models use the conventions of [linear temporal logic](../linear-temporal-logic/README.md).
+On the left, satisfaction is that of atomic LTL on the infinite word. On the right, the same word model is read as a Kripke model, and satisfaction is that of the [atomic μ-calculus](atomic-mu-calculus.md). Word models use the conventions of [linear temporal logic](../linear-temporal-logic/satisfies.md).
 
 The source states this implication as property (i) (Section 9, proof of Theorem 9.2):
 
@@ -17,7 +17,8 @@ The source states this implication as property (i) (Section 9, proof of Theorem 
 - [Atomic LTL](atomic-ltl.md)
 - [Atomic μ-calculus](atomic-mu-calculus.md)
 - [Atomic Kripke models](atomic-kripke-models.md)
-- [Linear temporal logic](../linear-temporal-logic/README.md)
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
+- [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
 - [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
 - [Translation from atomic LTL to the scalar atomic μ-calculus](atomic-ltl-to-scalar-mu-calculus-translation.md)
 
@@ -25,7 +26,8 @@ The source states this implication as property (i) (Section 9, proof of Theorem 
 
 - [Atomic LTL](atomic-ltl.md)
 - [Atomic μ-calculus](atomic-mu-calculus.md)
-- [Linear temporal logic](../linear-temporal-logic/README.md)
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
+- [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
 - [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 - [Greatest fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md)
 - [The greatest fixed point of a monotone map on a complete lattice](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-greatest-gfp.md)

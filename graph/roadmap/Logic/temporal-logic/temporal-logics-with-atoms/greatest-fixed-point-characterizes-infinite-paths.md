@@ -13,7 +13,7 @@ K,x\models\chi\quad\Longleftrightarrow\quad
 \text{there is an infinite path in }K\text{ starting at }x.
 $$
 
-Here an infinite path is a sequence $(x_0,x_1,\ldots)$ with $x_0=x$ and $x_i\longrightarrow_K x_{i+1}$ for every $i\in\mathbb N$. The diamond and greatest fixed point have the [modal μ-calculus](../../modal-logic/modal-calculus/README.md) semantics used by Definition 4.7. At a state with no infinite path, $\chi$ is false.
+Here an infinite path is a sequence $(x_0,x_1,\ldots)$ with $x_0=x$ and $x_i\longrightarrow_K x_{i+1}$ for every $i\in\mathbb N$. The diamond and greatest fixed point have the [modal μ-calculus](../../modal-logic/modal-calculus/README.md) semantics used by Definition 4.7.
 
 The source states the characterization in its proof of Theorem 9.2 (Section 9):
 

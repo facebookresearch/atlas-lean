@@ -7,7 +7,7 @@ K,x\models M(\varphi)\quad\Longrightarrow\quad
 \pi,0\models\varphi\text{ for every infinite path }\pi\text{ in }K\text{ starting at }x.
 $$
 
-An infinite path is a sequence $\pi=(x_0,x_1,\ldots)$ with $x_0=x$ and $x_i\longrightarrow_K x_{i+1}$ for every $i\in\mathbb N$. The path is considered as a word model with the basic propositions inherited from its states. The antecedent uses [atomic μ-calculus](atomic-mu-calculus.md) satisfaction, and the consequent uses atomic LTL satisfaction at the initial position of that word model. The universal quantifier includes states with no infinite path, where the consequent is vacuous.
+An infinite path is a sequence $\pi=(x_0,x_1,\ldots)$ with $x_0=x$ and $x_i\longrightarrow_K x_{i+1}$ for every $i\in\mathbb N$. The path is considered as a word model with the basic propositions inherited from its states. The antecedent uses [atomic μ-calculus](atomic-mu-calculus.md) satisfaction, and the consequent uses atomic LTL satisfaction at the initial position of that word model.
 
 The source states this implication as property (ii) (Section 9, proof of Theorem 9.2):
 
@@ -18,7 +18,8 @@ The source states this implication as property (ii) (Section 9, proof of Theorem
 - [Atomic LTL](atomic-ltl.md)
 - [Atomic μ-calculus](atomic-mu-calculus.md)
 - [Atomic Kripke models](atomic-kripke-models.md)
-- [Linear temporal logic](../linear-temporal-logic/README.md)
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
+- [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
 - [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
 - [Translation from atomic LTL to the scalar atomic μ-calculus](atomic-ltl-to-scalar-mu-calculus-translation.md)
 
@@ -27,7 +28,8 @@ The source states this implication as property (ii) (Section 9, proof of Theorem
 - [Atomic LTL](atomic-ltl.md)
 - [Atomic μ-calculus](atomic-mu-calculus.md)
 - [Atomic Kripke models](atomic-kripke-models.md)
-- [Linear temporal logic](../linear-temporal-logic/README.md)
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
+- [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
 - [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 - [The least fixed point is the least pre-fixed point](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp-le.md)
 - [Greatest fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/gfp.md)

@@ -18,13 +18,14 @@ The source describes the negation normal form as follows (Section 9, proof of Th
 
 > one where negations occur only in front of basic predicates, and where conjunction, disjunction, X, U and R modal operators are used
 
-The symbols $\mathbf X$, $\mathbf U$, and $\mathbf R$ denote next, until, and release in [linear temporal logic](../linear-temporal-logic/README.md). The symbols $\top$, $\square$, $\mu$, and $\nu$ use the [modal μ-calculus](../../modal-logic/modal-calculus/README.md) conventions of Definition 4.1; $Y$ is bound by the displayed fixed-point operator.
+The symbols $\mathbf X$, $\mathbf U$, and $\mathbf R$ denote next, until, and release in [linear temporal logic](../linear-temporal-logic/formula.md). The symbols $\top$, $\square$, $\mu$, and $\nu$ use the [modal μ-calculus](../../modal-logic/modal-calculus/README.md) conventions of Definition 4.1; $Y$ is bound by the displayed fixed-point operator.
 
 ## Depends on
 
 - [Atomic LTL](atomic-ltl.md)
 - [Atomic μ-calculus](atomic-mu-calculus.md)
-- [Linear temporal logic](../linear-temporal-logic/README.md)
+- [Formulas of linear temporal logic](../linear-temporal-logic/formula.md)
+- [Satisfaction of LTL formulas on ω-words](../linear-temporal-logic/satisfies.md)
 - [Modal μ-calculus](../../modal-logic/modal-calculus/README.md)
 - [Nominal set](../../../ComputerScience/programming-language-semantics/nominal-sets/nominal-set.md)
 
