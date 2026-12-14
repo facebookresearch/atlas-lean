@@ -141,15 +141,13 @@ $B_j > 0$ and bids $0 \le b_{tj} \le B_j$, the queries arriving in index order
 (`List.ofFn I.bid`), and let `A` be a policy run in the truncated-spend model, where a query
 assigned to bidder $j$ pays $\min(b_{tj}, r_j)$, with $r_j$ the remaining budget of $j$. Suppose
 `A` is greedy: on every prefix of the input, the revenue it collects on the next query is at least
-$\min(b_{tj}, r_j)$ for every bidder $j$, so that it proposes a bidder maximizing this effective
+$\min(b_{tj}, r_j)$ for every bidder $j$, that is, it proposes a bidder maximizing this effective
 payment, or no bidder when every effective payment is zero. Then for all pairwise disjoint sets
-$A_j$ of queries, its revenue is at least
-$$\frac12 \sum_j \min\Bigl(B_j, \sum_{t \in A_j} b_{tj}\Bigr),$$
+$A_j$ of queries, its revenue is at least $\frac12 \sum_j \min(B_j, \sum_{t \in A_j} b_{tj})$,
 half the revenue of the offline assignment of the queries in $A_j$ to bidder $j$ in the same
 model. No small-bid assumption is needed.
 
-The cap $b_{tj} \le B_j$ is not used: a bidder whose remaining budget is below a bid is charged
-the rest of its budget, so that bid never counts for more than the budget it exhausts.
+The cap $b_{tj} \le B_j$ is not used: the bound holds for all nonnegative bids.
 
 Source: [A. Mehta, *Online Matching and Ad Allocation* (§5.2, Algorithm 8 and Theorem 5.1, with
 its proof)][mehta2013online]. -/
