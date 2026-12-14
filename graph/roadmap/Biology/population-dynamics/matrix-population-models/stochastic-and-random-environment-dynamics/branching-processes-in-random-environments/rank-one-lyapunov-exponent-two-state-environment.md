@@ -34,6 +34,18 @@ For a 1-type process ($p = 1$) the last term vanishes and $\varphi_Z = E\log M(I
 
 For the rank-one product decomposition see Blath, Hermann and Slowik, Lemma 3.1, equation (3.3); for the stationary pair sum and trace identities see their proof of Corollary 3.2.
 
+Choose $M(e)=u_e v_e^\top$ with both factors entrywise nonnegative. The diagonal pairings
+are the positive individual traces. The two cross pairings are nonnegative, and their product
+is the positive mixed trace, so each is positive. With this choice the interior of an ordered product contributes
+one scalar $v_e^\top u_f$ per transition $e\to f$. The two endpoint vectors contribute a
+bounded log norm. To recover the long-run average directly from the finite-history law,
+let $g(e,f)=\log(v_e^\top u_f)$ and $r_e=\sum_f P_{ef}g(e,f)$. With
+$H(1)=0$ and $H(2)=(r_2-r_1)/(s_1+s_2)$, the conditional mean of
+$g(e,f)+H(f)-H(e)$ is the same in both states: $\pi_1r_1+\pi_2r_2$.
+The centered increments are bounded martingale differences, and the $H$ terms telescope.
+The two directed switch weights are both $s_1s_2/(s_1+s_2)$; combining their logarithms
+gives the mixed-trace correction above.
+
 Proof prerequisites:
 
 - [Birkhoff pointwise ergodic theorem (ergodic case)](../../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
