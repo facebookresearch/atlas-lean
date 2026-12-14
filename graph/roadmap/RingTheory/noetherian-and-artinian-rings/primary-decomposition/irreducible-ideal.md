@@ -11,4 +11,4 @@ must equal one of them. In the lattice of ideals the top is $A$ and the meet is 
 
 ## Sources
 
-- Alireza Salehi Golsefidy, [*MATH 200C, Lecture 10*](https://mathweb.ucsd.edu/~asalehig/math200c-19-s-lecture10.pdf), Spring 2019 (PDF of May 3, 2019), Definition 1, p. 1.
+- Alireza Salehi Golsefidy, [*MATH 200C, Lecture 10*](https://mathweb.ucsd.edu/~asalehig/math200c-19-s-lecture10.pdf), Spring 2019, Definition 1, p. 1 (irreducibility for proper ideals).
