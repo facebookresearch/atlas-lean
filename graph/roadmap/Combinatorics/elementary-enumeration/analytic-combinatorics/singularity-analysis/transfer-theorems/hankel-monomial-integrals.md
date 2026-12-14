@@ -24,4 +24,4 @@ For an integer $r$, $(-t)^r=\exp(r\operatorname{Log}(-t))$, so $t^r(-t)^{-a}=(-1
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009. Hankel's formula and its contour: [§B.3, Theorem B.1, Eq. (13), and Note B.8, Eq. (14), p. 745](https://ac.cs.princeton.edu/home/AC.pdf). Its use on the terms of the kernel expansion, and the identity for the reciprocal gamma function at shifted arguments: [§VI.2, proof of Theorem VI.1, p. 383](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009. The source says that a term $t^r/n^s$ of the kernel expansion induces "a term of the form" $n^{-s}/\Gamma(\alpha-r)$; the sign $(-1)^r$ is derived here from $t^r=(-1)^r(-t)^r$. Hankel's formula and its contour: [§B.3, Theorem B.1, Eq. (13), and Note B.8, Eq. (14), p. 745](https://ac.cs.princeton.edu/home/AC.pdf). Its use on the terms of the kernel expansion, and the identity for the reciprocal gamma function at shifted arguments: [§VI.2, proof of Theorem VI.1, p. 383](https://ac.cs.princeton.edu/home/AC.pdf).

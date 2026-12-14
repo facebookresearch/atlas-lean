@@ -20,4 +20,4 @@ For $|t|<n$, $(1+t/n)^{-n-1}=e^{-t}\exp(E_n(t))$ with $E_n(t)=t-(n+1)\operatorna
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009. The expansion, its first terms, and its terminating form with uniform error terms where $\operatorname{Re}t\le\log^2n$ on the Hankel contour: [§VI.2, proof of Theorem VI.1, Eq. (19), p. 382, and step (iii), p. 383](https://ac.cs.princeton.edu/home/AC.pdf). The generating function: [Note VI.3, p. 384](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009. The explicit bound $C_K|e^{-t}|(1+|t|)^{2K+2}n^{-K-1}$ on $|t|\le1+(\log n)^2$ is derived here; it makes explicit the uniform error terms of step (iii). The expansion, its first terms, and its terminating form with uniform error terms where $\operatorname{Re}t\le\log^2n$ on the Hankel contour: [§VI.2, proof of Theorem VI.1, Eq. (19), p. 382, and step (iii), p. 383](https://ac.cs.princeton.edu/home/AC.pdf). The generating function: [Note VI.3, p. 384](https://ac.cs.princeton.edu/home/AC.pdf).
