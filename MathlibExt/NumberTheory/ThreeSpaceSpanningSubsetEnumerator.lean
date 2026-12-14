@@ -112,9 +112,6 @@ public theorem three_space_spanning_subset_enumerator (k : ℕ) :
   linear_combination -h3 + ((Nat.card K:ℤ)^2+Nat.card K+1)*h2 -
     (Nat.card K:ℤ)*((Nat.card K:ℤ)^2+Nat.card K+1)*h1+(Nat.card K:ℤ)^3*h0
 
-/-- Primality of the characteristic for the binary count. -/
-public instance binarySpanPrime : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 /-- **There are 184 spanning subsets of the binary three-space.**
 By size $0,\dots,8$ the counts are $0,0,0,28,63,56,28,8,1$, including subsets which
 contain the zero vector.
