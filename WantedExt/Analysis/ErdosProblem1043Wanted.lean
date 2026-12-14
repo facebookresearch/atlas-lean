@@ -32,6 +32,7 @@ public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 public import Mathlib.MeasureTheory.Measure.Hausdorff
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Analysis.ErdosProblem1043
 
 @[expose] public section
 
@@ -50,22 +51,6 @@ length-2 claim is preserved as `conjecture`; its negation is the unregistered
 companion `disprovedConjecture`. The 3.3 bound is the companion target
 `weakVariant`. -/
 
-/-- The sublevel set `{z : |f(z)| ≤ 1}`. -/
-def levelSet (f : Polynomial ℂ) : Set ℂ :=
-  {z : ℂ | ‖f.eval z‖ ≤ 1}
-
-/-- One-dimensional Hausdorff length of the orthogonal projection of the
-sublevel set onto the real line spanned by `u`. -/
-noncomputable def projectionLength (f : Polynomial ℂ) (u : ℂ) : ℝ≥0∞ :=
-  MeasureTheory.Measure.hausdorffMeasure 1
-    ((ℝ ∙ u).orthogonalProjectionOnto '' levelSet f)
-
-/-- The historical uniform length-2 projection claim. -/
-def conjecture : Prop :=
-  ∀ (f : ℂ[X]), f.Monic → f.degree ≥ 1 →
-    ∃ (u : ℂ), ‖u‖ = 1 ∧
-    projectionLength f u ≤ 2
-
 /-- Its disproof (companion). -/
 def disprovedConjecture : Prop := ¬ conjecture
 
@@ -82,16 +67,6 @@ def weakVariant : Prop :=
   ∀ (f : ℂ[X]), f.Monic → f.degree ≥ 1 →
     ∃ (u : ℂ), ‖u‖ = 1 ∧
     projectionLength f u ≤ 3.3
-
-/--
-**Negative form of Erdős problem #1043.** This is the statement that some monic polynomial `f` of
-degree at least `1` is such that, for every unit complex number `u`, the orthogonal projection of
-`{z : ‖f z‖ ≤ 1}` onto the real line spanned by `u` has one-dimensional Hausdorff measure greater
-than `2`. Erdős Problems, Problem #1043, records the problem as disproved. Source: Pommerenke
-[Po61], per erdosproblems.com/1043, https://www.erdosproblems.com/1043. Moved from
-`OpenConjectures/Analysis/ErdosProblem1043`.
--/
-public theorem_wanted conjecture_refuted : ¬ conjecture
 
 /-- **Some projection of a polynomial sublevel set has length at most 3.3.**
 For every monic polynomial $f \in \mathbb{C}[X]$ of degree at least $1$ there exists a unit complex
