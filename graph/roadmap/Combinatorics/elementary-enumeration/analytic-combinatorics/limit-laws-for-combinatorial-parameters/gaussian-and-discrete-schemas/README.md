@@ -6,7 +6,6 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Convergence from probability generating functions](pgf-continuity.md)
 - [Generating-function bounds for discrete distribution functions](pgf-distribution-function-bounds.md)
 - [Weak convergence from moment generating functions](laplace-transform-continuity.md)
-- [A characteristic-function bound for distribution functions](characteristic-function-smoothing.md)
 - [Logarithmic mean and variance coefficients](analytic-mean-and-variance.md)
 - [Mean and variance under a quasi-power approximation](quasi-power-moments.md)
 - [Quantitative normal convergence for quasi-powers](quasi-power-normal-limit.md)
