@@ -2,7 +2,7 @@
 
 At a point of the unit sphere, the value, spherical gradient, tangent ambient Hessian, and radial derivative of a mixed spherical Gaussian field have an explicit joint law.
 
-Let $\xi(t)=\sum_{p\ge2}a_pt^p$ have nonnegative coefficients and radius of convergence $r>1$. Let $H_N$ be the centered smooth Gaussian field on
+Let $N\ge2$, and let $\xi(t)=\sum_{p\ge2}a_pt^p$ have nonnegative coefficients, with $a_p>0$ for at least one $p$, and radius of convergence $r>1$. Let $H_N$ be the centered smooth Gaussian field on
 
 $$
 B_{\sqrt r}:=\{\sigma\in\mathbb R^N:\|\sigma\|_2<\sqrt r\}
@@ -14,10 +14,16 @@ $$
 \mathbb E[H_N(\sigma)H_N(\tau)]=N\xi(\sigma\cdot\tau).
 $$
 
-Write $\xi:=\xi(1)$, $\xi':=\xi'(1)$, and $\xi'':=\xi''(1)$. Fix $\sigma\in S^{N-1}$, choose an orthonormal basis $(e_i)_{i=1}^N$ with $e_N=\sigma$, and define
+Write $\xi':=\xi'(1)$ and $\xi'':=\xi''(1)$. Fix $\sigma\in S^{N-1}$, choose an orthonormal basis $(e_i)_{i=1}^N$ with $e_N=\sigma$, and define
 
 $$
 \partial_rH_N(\sigma):=\sigma\cdot\nabla H_N(\sigma).
+$$
+
+For $n\ge1$ and $a>0$, $\operatorname{GOE}_n(a)$ denotes a symmetric $n\times n$ matrix whose entries on and above the diagonal are independent centered Gaussians with
+
+$$
+\operatorname{Var}(M_{ij})=\frac{1+\delta_{ij}}2a.
 $$
 
 **Lemma (Belius–Černý–Nakajima–Schmidt, 2022, Lemmas 3.2 and 6.1).**
@@ -49,7 +55,7 @@ $$
 3. The remaining covariances are
 
 $$
-\mathbb E[H_N(\sigma)^2]=N\xi,
+\mathbb E[H_N(\sigma)^2]=N\xi(1),
 \qquad
 \mathbb E[H_N(\sigma)\partial_rH_N(\sigma)]=N\xi'.
 $$
@@ -63,7 +69,7 @@ N\frac{\xi'}{\xi'+\xi''}x,
 N J^2
 \right),
 \qquad
-J^2:=\xi-\frac{(\xi')^2}{\xi'+\xi''}\ge0.
+J^2:=\xi(1)-\frac{(\xi')^2}{\xi'+\xi''}\ge0.
 $$
 
 For a pure monomial mixture, $J=0$ and this conditional law is a point mass.
@@ -72,7 +78,7 @@ For a pure monomial mixture, $J=0$ and this conditional law is a point mass.
 
 - [Isotropic Gaussian random fields on the high-dimensional sphere](isotropic-gaussian-fields-on-the-sphere.md): covariance $N\xi$ and the radius-$\sqrt N$/unit-sphere rescaling
 - [Riemannian gradient and Hessian on the sphere](riemannian-gradient-and-hessian-on-the-sphere.md): tangent gradient, tangent ambient Hessian, and radial derivative
-- [Joint eigenvalue density of the Gaussian orthogonal and unitary ensembles](../../../Probability/high-dimensional-probability/wigner-s-semicircle-law/spectral-laws-and-dyson-bm/gaussian-ensembles-joint-eigenvalue-density.md): normalized GOE convention
+- [Shifted GOE determinant as a mean eigenvalue density](shifted-goe-determinant-mean-density-identity.md): the same $\operatorname{GOE}_n(a)$ variance convention
 
 ## Proof depends on
 
