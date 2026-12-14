@@ -15,7 +15,7 @@ Here the polynomial model has no coefficients for $n>m$, so the conclusion is a 
 
 ## Proof depends on
 
-- [Little-o transfer in a Delta domain](little-o-transfer.md)
+- [Little-o transfer in a Delta domain](little-o-transfer-in-a-delta-domain.md)
 
 ## Sources
 
