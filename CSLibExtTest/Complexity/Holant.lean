@@ -35,7 +35,7 @@ private theorem exactOne_mem_exactOneSignatures (n : ℕ) :
 private theorem withApex_adj_some {V : Type*} (G : SimpleGraph V) (X : Set V) (v w : V) :
     (withApex G X).Adj (some v) (some w) ↔ G.Adj v w := by
   simp only [withApex, SimpleGraph.fromRel_adj, ne_eq, Option.some.injEq]
-  exact ⟨fun ⟨_, h⟩ => h.elim id G.symm, fun h => ⟨h.ne, Or.inl h⟩⟩
+  exact ⟨fun ⟨_, h⟩ => h.elim id fun h' => h'.symm, fun h => ⟨h.ne, Or.inl h⟩⟩
 
 private theorem withApex_adj_none_some {V : Type*} (G : SimpleGraph V) (X : Set V) (w : V) :
     (withApex G X).Adj none (some w) ↔ w ∈ X := by
