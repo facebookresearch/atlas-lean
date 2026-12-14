@@ -29,7 +29,7 @@ The technology and its cost function carry the same information: the technology 
 - [The cost function is concave on nonnegative prices](../cost-function/concave-on-cost-fn-nonneg.md)
 - [The cost function is homogeneous of degree one](../cost-function/cost-fn-smul.md)
 - [Strict separation of a point from a closed convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/strict-separation-of-a-point-from-a-closed-convex-set.md)
-- [Hahn–Banach extension of a linear functional dominated by a sublinear functional](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-real-sublinear.md)
+- [Hahn–Banach separation of an open convex set from a disjoint convex set](../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-separation.md)
 
 ## Expansion
 

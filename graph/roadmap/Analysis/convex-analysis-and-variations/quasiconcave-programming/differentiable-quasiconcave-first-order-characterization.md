@@ -1,12 +1,12 @@
 # First-order characterization of differentiable quasiconcave functions
 
-Let $C \subseteq \mathbb{R}^n$ be convex and let $f$ be a real function that is differentiable on an open set containing $C$. Call $f$ **quasiconcave** on $C$ if the upper level sets $\lbrace x \in C : f(x) \ge c \rbrace$ are convex for every $c \in \mathbb{R}$. Then $f$ is quasiconcave on $C$ if and only if, for all $x, y \in C$,
+Let $C \subseteq \mathbb{R}^n$ be an open convex set and let $f : C \to \mathbb{R}$ be differentiable on $C$. Call $f$ **quasiconcave** on $C$ if the upper level sets $\lbrace x \in C : f(x) \ge c \rbrace$ are convex for every $c \in \mathbb{R}$. Then $f$ is quasiconcave on $C$ if and only if, for all $x, y \in C$,
 
 $$f(y) \ge f(x) \implies \nabla f(x) \cdot (y - x) \ge 0.$$
 
 ## Remarks
 
-Boyd and Vandenberghe state the equivalent condition for quasiconvex functions, $f(y) \le f(x) \implies \nabla f(x) \cdot (y - x) \le 0$, when the domain of $f$ is convex; applying it to $-f$ gives the form above. The Arrow–Enthoven theorem uses only the forward implication.
+Boyd and Vandenberghe state the equivalent condition for differentiable quasiconvex functions on an open convex domain, $f(y) \le f(x) \implies \nabla f(x) \cdot (y - x) \le 0$; applying it to $-f$ gives the form above.
 
 ## Proof sketch
 
@@ -16,4 +16,4 @@ Boyd and Vandenberghe state the equivalent condition for quasiconvex functions, 
 
 ## Sources
 
-- Stephen Boyd and Lieven Vandenberghe, *Convex Optimization*, Cambridge University Press, 2004, Section 3.4.3, first-order condition (3.20) (p. 99).
+- Stephen Boyd and Lieven Vandenberghe, *Convex Optimization*, Cambridge University Press, 2004, Section 3.4.3, first-order condition (3.20) (pp. 99–100, with differentiable functions defined on an open domain per Section 3.1.3).

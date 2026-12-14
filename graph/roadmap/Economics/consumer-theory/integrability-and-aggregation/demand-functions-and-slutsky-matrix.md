@@ -1,14 +1,14 @@
 # Demand functions and the Slutsky matrix
 
-Fix $n \ge 2$ commodities and write $\Omega = \mathbb{R}^n_{++} \times \mathbb{R}_{++}$ for the set of price–income pairs $(p, m)$. For $(p, m) \in \Omega$ let $B(p,m) = \lbrace x \in \mathbb{R}^n_{+} : p \cdot x \le m \rbrace$ be the [budget set of nonnegative bundles](../budget-sets/nonneg-budget-set.md).
+Fix $n \ge 2$ commodities and write $\Omega = \mathbb{R}^n_{++} \times \mathbb{R}_{++}$ for the set of price–income pairs $(p, m)$. For $(p, m) \in \Omega$ let $B(p,m) = \lbrace q \in \mathbb{R}^n_{+} : p \cdot q \le m \rbrace$ be the [budget set of nonnegative bundles](../budget-sets/nonneg-budget-set.md).
 
-- A **demand function** is a map $h : \Omega \to \mathbb{R}^n_{+}$; the coordinate $h_i(p,m)$ is the quantity of commodity $i$ demanded at prices $p$ and income $m$.
-- A demand function $h$ satisfies **budget balance** (Walras' law) if $p \cdot h(p,m) = m$ for all $(p,m) \in \Omega$.
-- A demand function $h$ is **homogeneous of degree zero** if $h(\lambda p, \lambda m) = h(p,m)$ for all $(p,m) \in \Omega$ and all $\lambda > 0$.
-- A demand function $h$ is **rationalized** by a utility function $u : \mathbb{R}^n_{+} \to \mathbb{R}$ if, for every $(p,m) \in \Omega$, the bundle $h(p,m)$ is the unique [utility-maximizing (Marshallian) demand](../duality-of-expenditure-and-indirect-utility/is-marshallian-demand.md) of $u$ at $(p, m)$, that is, the unique maximizer of $u$ over $B(p,m)$.
-- If $h$ is continuously differentiable, its **Slutsky matrix** at $(p,m)$ is the $n \times n$ matrix $S(p,m)$ with entries
+- A **demand function** is a map $x : \Omega \to \mathbb{R}^n_{+}$; the coordinate $x_i(p,m)$ is the quantity of commodity $i$ demanded at prices $p$ and income $m$.
+- A demand function $x$ satisfies **budget balance** (Walras' law) if $p \cdot x(p,m) = m$ for all $(p,m) \in \Omega$.
+- A demand function $x$ is **homogeneous of degree zero** if $x(\lambda p, \lambda m) = x(p,m)$ for all $(p,m) \in \Omega$ and all $\lambda > 0$.
+- A demand function $x$ is **rationalized** by a utility function $u : \mathbb{R}^n_{+} \to \mathbb{R}$ if, for every $(p,m) \in \Omega$, the bundle $x(p,m)$ is the unique [utility-maximizing (Marshallian) demand](../duality-of-expenditure-and-indirect-utility/is-marshallian-demand.md) of $u$ at $(p, m)$, that is, the unique maximizer of $u$ over $B(p,m)$.
+- If $x$ is continuously differentiable, its **Slutsky matrix** at $(p,m)$ is the $n \times n$ matrix $S(p,m)$ with entries
 
-    $$S_{ij}(p,m) = \frac{\partial h_i}{\partial p_j}(p,m) + h_j(p,m)\,\frac{\partial h_i}{\partial m}(p,m), \qquad i, j = 1, \dots, n.$$
+    $$S_{ij}(p,m) = \frac{\partial x_i}{\partial p_j}(p,m) + x_j(p,m)\,\frac{\partial x_i}{\partial m}(p,m), \qquad i, j = 1, \dots, n.$$
 
 ## Remarks
 
