@@ -1,12 +1,14 @@
 # Logarithmic line-stabbing on a dynamic planar convex hull
 
-Is there a data structure for a finite set of points of $\mathbb{R}^2$, with $n$ the current number of points, in which insertions and deletions of points and [line-stabbing queries](queries-on-a-dynamic-planar-convex-hull.md) each take $O(\log n)$ amortized time? The same question with $O(\log n)$ worst-case bounds for each of these operations is stronger.
+Is there a data structure, on the unit-cost [real RAM](../../../../TheoryOfComputation/fine-grained-complexity/real-hypotheses-and-combinatorial-matrix-multiplication/real-ram-real-3sum-real-apsp-hypotheses.md), the model of Brodal and Jacob's data structure (Jacob, Section 2.1.1), that maintains a finite set of points of $\mathbb{R}^2$ under insertions and deletions such that, with $n$ the number of points before the operation and each bound $O(\log n)$ read as $O(1 + \log n)$, insertions and deletions of points and [line-stabbing queries](queries-on-a-dynamic-planar-convex-hull.md) each take $O(\log n)$ [amortized](../../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md) time, over any sequence of operations starting from the empty set? The same question with $O(\log n)$ worst-case bounds for each of these operations is stronger.
 
 A line-stabbing query must return the edges of the hull that the line intersects. For deciding only whether the line meets the hull, two extreme-point queries suffice, which [the Brodal–Jacob structure](dynamic-planar-convex-hull-with-logarithmic-amortized-updates.md) supports in logarithmic time; that structure gives no bound for line-stabbing queries.
 
 ## Depends on
 
 - [Queries on a dynamic planar convex hull](queries-on-a-dynamic-planar-convex-hull.md)
+- [Amortized cost of an operation](../../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md)
+- [Real RAM, the Real 3SUM hypothesis and the Real APSP hypothesis](../../../../TheoryOfComputation/fine-grained-complexity/real-hypotheses-and-combinatorial-matrix-multiplication/real-ram-real-3sum-real-apsp-hypotheses.md)
 
 ## Proof depends on
 
@@ -20,4 +22,5 @@ The source's claims beyond the statement above. The problem as posed asks for in
 
 - [The Open Problems Project, problem 12](https://topp.openproblem.net/p12), source file `Problems/P.000012` at revision [e82a6ed](https://github.com/edemaine/topp/tree/e82a6ed90c6e5ee6f6b8b3ad16b356f570864d4d/Problems): Statement, Status/Conjectures, and Partial and Related Results.
 - G. S. Brodal and R. Jacob, "Dynamic planar convex hull", *Proceedings of the 43rd Annual IEEE Symposium on Foundations of Computer Science* (FOCS 2002), 617–626, doi:[10.1109/SFCS.2002.1181985](https://doi.org/10.1109/SFCS.2002.1181985); author copy at <https://cs.au.dk/~gerth/papers/focs02.pdf>: abstract (extreme-point queries can be used to decide whether a given line intersects the convex hull) and Section 8.
+- R. Jacob, *Dynamic Planar Convex Hull*, PhD dissertation, University of Aarhus, BRICS Dissertation Series DS-02-3, 2002, <https://www.brics.dk/DS/02/3/BRICS-DS-02-3.pdf>: Section 2.1.1 (the model of computation).
 - M. H. Overmars and J. van Leeuwen, "Maintenance of configurations in the plane", *Journal of Computer and System Sciences* 23 (1981), 166–204.
