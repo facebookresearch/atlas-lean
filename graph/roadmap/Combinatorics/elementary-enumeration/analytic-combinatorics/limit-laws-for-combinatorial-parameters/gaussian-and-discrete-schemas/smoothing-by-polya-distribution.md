@@ -8,6 +8,10 @@ $$\eta_L\ge\frac{\eta}{2}-\frac{12\lambda}{\pi L},\qquad\text{that is,}\qquad \e
 
 - [Pólya's distribution](polya-distribution.md)
 
+## Proof depends on
+
+None.
+
 ## Proof outline
 
 The supremum $\eta$ is attained as $\Delta(x_0)=\eta$ or $\Delta(x_0-)=-\eta$ for some $x_0$; replacing both laws by their reflections reduces to the first case. Then $\Delta(x_0+s)\ge\eta-\lambda s$ for $s\ge0$. With $\delta=\eta/(2\lambda)$ and $t=x_0+\delta$, one has $\Delta(t-x)\ge\eta/2+\lambda x$ for $|x|\le\delta$ and $\Delta(t-x)\ge-\eta$ otherwise. The tail bound $2\int_\delta^\infty h_L\le4/(\pi L\delta)$ and the symmetry of $h_L$ give $\Delta_L(t)\ge\eta/2-6\eta/(\pi L\delta)$, which is the claim.
