@@ -1,6 +1,6 @@
 # Delegation is valuable if and only if preferences are minimally aligned
 
-In the model of [delegation sets, backward bias and forward bias](delegation-sets-and-preference-biases.md):
+In the model of [delegation sets, backward bias and forward bias](delegation-sets-and-preference-biases.md), suppose the source's “large compact interval” contains the two symmetric decisions $y_A(\theta) \pm [T(\theta)-S(\theta)]$ whenever $T(\theta)>0>S(\theta)$:
 
 **Theorem.** Delegation is valuable if and only if there is a state $\theta \in (0, 1)$ with $T(\theta) > 0$ and $S(\theta) < 0$.
 
