@@ -8,6 +8,8 @@ Stationary-point geometry of smooth Gaussian landscapes on high-dimensional sphe
 - [Kac–Rice formula for critical points on spheres](kac-rice-formula-for-critical-points-on-spheres.md)
 - [Conditional shifted-GOE Hessian law of the pure spherical p-spin model](conditional-hessian-law-of-pure-spherical-p-spin.md)
 - [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md)
+- [Shifted GOE determinant as a mean eigenvalue density](shifted-goe-determinant-mean-density-identity.md)
+- [Mean GOE density outside the semicircle and uniform exponential bounds](mean-goe-density-outside-semicircle-bounds.md)
 - [Auffinger–Ben Arous–Černý exact finite-N complexity identities](auffinger-ben-arous-cerny-exact-finite-n-formula.md)
 - [Auffinger–Ben Arous–Černý annealed complexity of spherical p-spin glasses](auffinger-ben-arous-cerny-annealed-complexity.md)
 - [Subag's second-moment quenched complexity matching](subag-quenched-complexity-concentration.md)

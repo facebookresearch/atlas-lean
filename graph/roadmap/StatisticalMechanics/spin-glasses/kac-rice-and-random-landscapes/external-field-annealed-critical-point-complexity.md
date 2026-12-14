@@ -37,7 +37,7 @@ $$
 ## Proof depends on
 
 - [Field-regime maximizers of the external-field Kac–Rice exponent](external-field-kac-rice-exponent-maximizers.md): substitution of the explicit maximum into the Laplace exponent
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): uniform exponential control of the GOE density and the tails of $F$
+- [Mean GOE density outside the semicircle and uniform exponential bounds](mean-goe-density-outside-semicircle-bounds.md): uniform exponential control of the GOE density and the tails of $F$
 
 ## Sources
 
