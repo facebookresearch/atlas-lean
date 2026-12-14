@@ -103,7 +103,8 @@ $$\sum_{k=0}^{d-1} a_k \binom{d-1}{k} x^k (1 - x)^{d-1-k}.$$
 Source: introduced here, for the average payoff of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
 and Applications 10 (2020) 641–663, Section 2.3, Equation (12) in the numbering of
-arXiv:1904.09805v2, which is stated there for a frequency $0 \le x \le 1$, a group size
+arXiv:1904.09805v2 (not read; unverified),
+which is stated there for a frequency $0 \le x \le 1$, a group size
 $d \ge 2$ and the payoff $a_k$ of a focal player facing $k$ co-players of its own strategy,
 $0 \le k \le d - 1$. -/
 noncomputable def payoffAvg (d : ℕ) (a : ℕ → ℝ) (x : ℝ) : ℝ :=
@@ -118,7 +119,8 @@ $$q \big((1 - x) f_2(x) - x f_1(x)\big) + x (1 - x) \big(f_1(x) - f_2(x)\big).$$
 Source: introduced here, for the right-hand side of the replicator–mutator equation of
 M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation in
 deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663, Section 2.3,
-Equation (13) in the numbering of arXiv:1904.09805v2, which is stated there for a frequency
+Equation (13) in the numbering of arXiv:1904.09805v2 (not read; unverified),
+which is stated there for a frequency
 $0 \le x \le 1$, a group size $d \ge 2$ and a mutation probability $0 \le q \le 1/2$. -/
 noncomputable def replicatorMutatorField (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) (x : ℝ) : ℝ :=
   q * ((1 - x) * payoffAvg d b x - x * payoffAvg d a x) +
@@ -140,7 +142,8 @@ $B = \sum_{k=0}^{d-1} b_k \binom{d-1}{k} X^k$.
 Source: introduced here, for the polynomial of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
 and Applications 10 (2020) 641–663, Section 2.3, Equations (17) and (18) in the numbering of
-arXiv:1904.09805v2, which is stated there through its coefficients $c_0, \dots, c_{d+1}$, for a
+arXiv:1904.09805v2 (not read; unverified),
+which is stated there through its coefficients $c_0, \dots, c_{d+1}$, for a
 group size $d \ge 2$ and a mutation probability $0 \le q \le 1/2$. -/
 noncomputable def equilibriumPoly (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) : Polynomial ℝ :=
   C q * (1 + X) * (X * payoffPoly d a - payoffPoly d b) -
