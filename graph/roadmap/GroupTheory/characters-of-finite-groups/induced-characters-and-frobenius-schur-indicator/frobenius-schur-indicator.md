@@ -22,5 +22,5 @@ That $\mathrm{FS}(V)$ is $1$, $0$ or $-1$ exactly when $V$ is of real, complex o
 
 ## Sources
 
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, version of January 10, 2011, <https://math.mit.edu/~etingof/replect.pdf>, Section 4.1, the definition of the three types and Definition 4.3, p. 47; for "exactly one of these types", Section 3.4, p. 36, Proposition 1.16 and Corollary 1.17, pp. 8–9, the hint to Problem 4.1, p. 47, and the proof of Theorem 4.4, pp. 47–48.
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, version of January 10, 2011, <https://math.mit.edu/~etingof/replect.pdf>, Section 4.1, the definition of the three types and Definition 4.3, p. 47; for "exactly one of these types", Section 3.4, p. 36, Proposition 1.16 and Corollary 1.17, pp. 8–9, the hint to Problem 4.1, p. 47, and the proof of Theorem 4.4, pp. 47–48. (not read; unverified)
 - V. Serganova, *Representation theory*, lecture notes, week 5, <https://math.berkeley.edu/~serganov/math252/notes5.pdf>, Lemma 1.1, Corollary 1.2 and Lemma 1.3, pp. 1–2 (uniqueness up to a scalar of a nonzero invariant form on an irreducible representation, and the three types distinguished by $m_\rho \in \{1, 0, -1\}$).
