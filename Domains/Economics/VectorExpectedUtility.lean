@@ -13,6 +13,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.MeasureTheory.MeasurableSpace.CountablyGenerated
 public import Mathlib.Topology.UnitInterval
+public import Domains.Economics.Preference.Basic
 
 /-!
 # Vector expected utility
@@ -167,6 +168,8 @@ end SimpleAct
 
 section Preference
 
+open MathlibExt.Economics.PreferenceRelation (StrictPref)
+
 variable {Ω : Type u} [MeasurableSpace Ω] {X : ConsequenceSet V}
 
 /-- **Indifference.** The symmetric part `f ∼ g` of the preference `R`.
@@ -175,13 +178,6 @@ Source: [M. Siniscalchi, *Vector Expected Utility and Attitudes Toward Variation
 2)][siniscalchi2009veu]. -/
 def Indiff (R : SimpleAct Ω X → SimpleAct Ω X → Prop) (f g : SimpleAct Ω X) : Prop :=
   R f g ∧ R g f
-
-/-- **Strict preference.** The asymmetric part `f ≻ g` of the preference `R`.
-
-Source: [M. Siniscalchi, *Vector Expected Utility and Attitudes Toward Variation* (Section
-2)][siniscalchi2009veu]. -/
-def StrictPref (R : SimpleAct Ω X → SimpleAct Ω X → Prop) (f g : SimpleAct Ω X) : Prop :=
-  R f g ∧ ¬ R g f
 
 /-- **Axiom 1 (weak order).** The preference `R` is transitive and complete on the simple acts.
 
@@ -292,7 +288,8 @@ variable {Ω : Type u} [MeasurableSpace Ω] {X : ConsequenceSet V}
 
 /-- **Bounded measurable functions.** The set `B(Σ)` of the source is the sup-norm closure of the
 `Σ`-measurable real functions of finite range; a real function is in it if and only if it is
-measurable and bounded (derived here, not proved).
+measurable and bounded, by the standard uniform approximation of bounded measurable functions by
+simple functions (derived here, not proved).
 
 Source: [M. Siniscalchi, *Vector Expected Utility and Attitudes Toward Variation* (Section
 2)][siniscalchi2009veu]. -/
@@ -319,11 +316,12 @@ def veuValue (u : X → ℝ) (p : ProbabilityMeasure Ω) (n : ℕ∞) (ζ : ℕ 
 
 /-- **VEU representation.** The tuple `(u, p, n, ζ, A)` represents the preference `R`: `u` is
 nonconstant and affine, `p` is a countably additive probability measure, `n ∈ ℕ ∪ {∞}` counts the
-adjustment factors `ζᵢ`, `i < n`, which are bounded (uniformly if `n = ∞`) with `E_p[ζᵢ] = 0`, the
+adjustment factors `ζᵢ`, `i < n`, which are bounded with `E_p[ζᵢ] = 0`, the
 adjustment `A` satisfies `A 0 = 0` and `A φ = A (-φ)` on the adjustment vectors, the evaluation is
 monotone for the utility profiles, and `R f g` holds exactly when the evaluation of `f` is at
 least that of `g`. The source takes `A` on the set of adjustment vectors; here it is a function on
-all sequences, of which only its values on adjustment vectors matter.
+all sequences, of which only its values on adjustment vectors matter. The uniform bound on the
+factors in the source's footnote 11 belongs to its `ℓ∞`-valued reformulation, not to Definition 1.
 
 Source: [M. Siniscalchi, *Vector Expected Utility and Attitudes Toward Variation* (Section 2,
 Definition 1)][siniscalchi2009veu]. -/
@@ -335,8 +333,6 @@ structure IsVEURepresentation (R : SimpleAct Ω X → SimpleAct Ω X → Prop) (
   nonconstant : ∃ x y, u x ≠ u y
   /-- The adjustment factors are bounded and measurable. -/
   factor_bounded : ∀ i : ℕ, (i : ℕ∞) < n → IsBoundedMeasurable (ζ i)
-  /-- If there are infinitely many adjustment factors, they are uniformly bounded. -/
-  factor_uniformly_bounded : n = ⊤ → ∃ C : ℝ, ∀ i ω, |ζ i ω| ≤ C
   /-- The adjustment factors have mean zero under `p`. -/
   factor_mean_zero : ∀ i : ℕ, (i : ℕ∞) < n → ∫ ω, ζ i ω ∂(p : Measure Ω) = 0
   /-- The adjustment of the zero vector is zero. -/

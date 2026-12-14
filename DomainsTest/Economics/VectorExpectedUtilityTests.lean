@@ -77,7 +77,6 @@ theorem isVEURepresentation_euPref :
   affine α x y := by simp [ConsequenceSet.mix]
   nonconstant := ⟨⟨0, trivial⟩, ⟨1, trivial⟩, by simp⟩
   factor_bounded i hi := by simp at hi
-  factor_uniformly_bounded h := by simp at h
   factor_mean_zero i hi := by simp at hi
   adjustment_zero := rfl
   adjustment_symm _ := rfl
