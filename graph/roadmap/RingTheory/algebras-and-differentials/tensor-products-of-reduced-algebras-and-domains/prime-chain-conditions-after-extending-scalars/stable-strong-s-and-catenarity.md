@@ -25,12 +25,14 @@ Only the second implication assumes pairwise comaximality of the minimal primes 
 - [Transcendence basis](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/transcendence-basis.md) specifies the family $B$ used to form $k(B)$; [Transcendence degree](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/transcendence-degree.md) applies to $K/k$ and to the fraction fields in the supremum above.
 - [Height of a prime ideal](../../../local-rings/krull-dimension/height-of-prime-ideal.md) gives the local finiteness and adjacent-height conditions; no common finite bound on all prime heights is assumed.
 - [Comaximal ideals](../../../commutative-rings/operations-on-ideals/comaximal-ideals.md) specifies the sum condition in the tensor ring in the second branch.
+- [Scalar extension and restriction of commutative algebras](../../../../Algebra/categories-of-algebraic-structures/rings-and-algebras/extend-restrict-scalars-adj.md) gives the construction $T=K\otimes_k A$; [Degree of a field extension](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md) supplies the degree used in the hypothesis on $L$.
+- [An ideal is prime if and only if its quotient ring is an integral domain](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md) explains the domains used in the transcendence-degree convention and the strong S-ring test.
 
 ## Proof depends on
 
-- Proposition 4.14 gives the required ascent from $A$ to $k(B)\otimes_k A$ for the purely transcendental step.
-- In the finite separable step the proof presents $L\otimes_k A$ as a quotient of a polynomial algebra over $k(B)\otimes_k A$, retaining the comaximality requirement in the catenarity argument.
-- The final extension $K/L$ is purely inseparable, so Proposition 4.5 transfers the relevant prime-chain property from $L\otimes_k A$ to $T$ (see [Purely inseparable extensions](../../../../FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/README.md)).
+- Proposition 4.14 handles the scalar extension from $k$ to $k(B)$, a [Purely transcendental extension](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/purely-transcendental-extension.md), under the stipulated transcendence-degree bound (pp. 19–21).
+- Since $L/k(B)$ is finite separable, the proof writes $S=L\otimes_k A$ as a quotient of a polynomial ring over $k(B)\otimes_k A$: stable strong S passes to this quotient, and in (2) its prime quotients after adjoining variables inherit catenarity while comaximality of minimal primes descends from $T$ to $S$ as in the proof of Proposition 4.5 (pp. 5, 16, 21).
+- Applying [The unique separable intermediate field with purely inseparable top extension](../../../../FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/separable-intermediate-field.md) to $K/k(B)$ identifies $K/L$ as purely inseparable, so Proposition 4.5 passes the property from $L\otimes_k A$ to $K\otimes_k A$ (pp. 16, 21).
 
 ## Expansion
 
