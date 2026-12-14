@@ -96,20 +96,14 @@ public theorem product_iff_root :
 public theorem local_roots (x : X) : ∃ U : Set X, IsOpen U ∧ x ∈ U ∧
     ∃ s : C(U, Circle), ∀ y, s y ^ 2 = a y.val := by
   obtain ⟨u, hu⟩ := exists_unit (a x)
-  let f (y : X) : ℂ := u + (a y : ℂ) * conj (u : ℂ)
-  have hf : Continuous f := continuous_const.add
-    ((continuous_subtype_val.comp a.continuous).mul continuous_const)
-  let U := {y | f y ≠ 0}
-  have hunit (y : X) : (a y : ℂ) * conj (a y : ℂ) = 1 := by
-    rw [← Circle.coe_inv_eq_conj, ← Circle.coe_mul, mul_inv_cancel, Circle.coe_one]
-  have mem (y : X) : f y ∈ line (a y) := by
-    rw [mem_line]; simp only [f, map_add, map_mul, conj_conj]; linear_combination (u : ℂ) * hunit y
-  refine ⟨U, isOpen_ne_fun hf continuous_const, ?_, ?_⟩
-  · change (u : ℂ) + (a x : ℂ) * conj (u : ℂ) ≠ 0
-    rw [(mem_line ..).mp ((unit_mem ..).mpr hu)]; simp [← two_mul]
-  · let b : C(U, Circle) := ⟨fun y ↦ a y.val, a.continuous.comp continuous_subtype_val⟩
-    exact (section_iff_root b).mp ⟨⟨fun y ↦ f y.val, hf.comp continuous_subtype_val⟩,
-      fun y ↦ ⟨mem y.val, y.property⟩⟩
+  let h := (Circle.isQuotientCoveringMap_npow 2).isLocalHomeomorph
+  let e := h.localInverseAt u
+  let U := a ⁻¹' e.source
+  refine ⟨U, e.open_source.preimage a.continuous, ?_, ?_⟩
+  · change a x ∈ e.source; rw [← hu]; exact h.apply_self_mem_localInverseAt_source
+  · refine ⟨⟨fun y ↦ e (a y.val), e.continuousOn.comp_continuous
+      (a.continuous.comp continuous_subtype_val) (fun y : U ↦ y.property)⟩, ?_⟩
+    exact fun y ↦ h.apply_localInverseAt_of_mem (x := u) y.property
 
 /-- **Real fixed-line families are locally products over the base.**
 Every base point of a continuous fixed-line family has an open neighborhood whose entire

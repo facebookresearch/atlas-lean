@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 public import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.Algebra.Module.Submodule.EqLocus
 import Mathlib.Tactic
 
 /-! # Fixed real lines of complex reflections -/
@@ -17,14 +18,8 @@ open Complex Set Function
 open scoped ComplexConjugate
 namespace MobiusLine
 
-public def line (z : Circle) : Submodule ℝ ℂ where
-  carrier := {v | (z : ℂ) * conj v = v}
-  zero_mem' := by simp
-  add_mem' {x y} hx hy := by
-    change (z : ℂ) * conj (x + y) = _; rw [map_add, mul_add, hx, hy]
-  smul_mem' r x hx := by
-    change (z : ℂ) * conj (r • x) = r • x
-    simp only [real_smul, map_mul, conj_ofReal]; rw [mul_left_comm, hx]
+public def line (z : Circle) : Submodule ℝ ℂ :=
+  ((z : ℂ) • Complex.conjAe.toLinearMap).eqLocus LinearMap.id
 
 public theorem mem_line (z : Circle) (v : ℂ) : v ∈ line z ↔ (z : ℂ) * conj v = v := Iff.rfl
 
@@ -34,9 +29,8 @@ public theorem unit_mem (z u : Circle) : (u : ℂ) ∈ line z ↔ u ^ 2 = z := b
   · intro h; simpa [sq, mul_assoc] using (congrArg (· * u) h).symm
   · rintro rfl; simp [sq, mul_assoc]
 
-public theorem exists_unit (z : Circle) : ∃ u : Circle, u ^ 2 = z := by
-  obtain ⟨t, rfl⟩ := Circle.exp_surjective z
-  exact ⟨Circle.exp (t / 2), by rw [sq, ← Circle.exp_add]; congr 1; ring⟩
+public theorem exists_unit (z : Circle) : ∃ u : Circle, u ^ 2 = z :=
+  (Circle.isQuotientCoveringMap_npow 2).surjective z
 
 private lemma mul_conj_unit (u : Circle) : (u : ℂ) * conj (u : ℂ) = 1 := by
   rw [← Circle.coe_inv_eq_conj, ← Circle.coe_mul, mul_inv_cancel, Circle.coe_one]
@@ -51,8 +45,7 @@ private lemma real_coord {z u : Circle} (hu : u ^ 2 = z) (v : line z) :
     rw [map_mul, conj_conj]; nth_rw 2 [← hv]; symm
     calc _ = ((u : ℂ) * conj (u : ℂ)) * (conj v * (u : ℂ)) := by ring
          _ = _ := by rw [mul_conj_unit, one_mul]
-  apply Complex.ext <;> simp only [ofReal_re, ofReal_im]
-  have e := congrArg Complex.im h; simp only [conj_im] at e; linarith
+  exact Complex.conj_eq_iff_re.mp h
 
 /-- **Real coordinates on a complex reflection line.**
 For a unit complex number and a chosen square root, the real fixed line of its twisted
