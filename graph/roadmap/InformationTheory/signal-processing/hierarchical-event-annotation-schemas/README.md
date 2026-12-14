@@ -9,6 +9,8 @@ Formal syntax, taxonomic semantics, and query theory for Hierarchical Event Desc
 - [Taxonomic subsumption on DAG ontologies and HED syntax trees](dag-taxonomy-subsumption-preorder.md)
 - [Time-stamped experimental event stream and active temporal context](timestamped-experimental-event-stream.md)
 - [Group-scoped taxonomic query language over HED event streams](hed-event-query-language-and-semantics.md)
+- [Schema Attribute](schema-attribute.md)
+- [Taxonomy Data](taxonomy-data.md)
 
 ## Related topics
 
