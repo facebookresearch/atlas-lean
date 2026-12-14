@@ -109,7 +109,15 @@ Four contracts of two doctors: `0` and `1` name the first doctor, `2` and `3` th
 the source's notation `0` is `x` and `1` is `x′`, both of doctor `x_D`, while `2` is `z` and
 `3` is `z̃` in Example 1 and `z′` in Example 3, both of doctor `z_D`. A hospital choosing by a
 strict ranking of sets is `ChoiceFn.ofRanked`, which takes the first set of the ranking that
-the menu contains. -/
+the menu contains.
+
+Each hospital separates one of the implications. Example 1's satisfies bilateral substitutes
+and not unilateral substitutes, so bilateral substitutes does not imply unilateral
+substitutes; its witness is the specialist contract `3`, which it rejects from the menu
+`{0, 3}` and chooses from `{0, 1, 3}`, the doctor of `3` naming no contract of `{0}` while
+the doctor of the added `1` does. Example 3's satisfies unilateral substitutes and not
+substitutes, so unilateral substitutes does not imply substitutes. Both hold at most one
+contract per doctor, so both separations are among the hospitals the source considers. -/
 
 /-- The doctor of each of the four contracts: the first doctor names `0` and `1`, the second
 `2` and `3`.
@@ -145,7 +153,7 @@ do.
 
 Source: J. W. Hatfield and F. Kojima, *Substitutes and stability for matching with contracts*,
 Journal of Economic Theory 145(5):1704–1723, 2010, Section 2, p. 1707, and Example 1, p. 1709;
-that the ranking there meets the condition is checked here,
+that the ranking there meets the condition is derived here,
 https://doi.org/10.1016/j.jet.2010.01.007. -/
 theorem choosesFeasible_specialistPairChoice :
     specialistPairChoice.ChoosesFeasible exampleDoctor := by
@@ -156,7 +164,7 @@ do.
 
 Source: J. W. Hatfield and F. Kojima, *Substitutes and stability for matching with contracts*,
 Journal of Economic Theory 145(5):1704–1723, 2010, Section 2, p. 1707, and Example 3, p. 1716;
-that the ranking there meets the condition is checked here,
+that the ranking there meets the condition is derived here,
 https://doi.org/10.1016/j.jet.2010.01.007. -/
 theorem choosesFeasible_crossSpecialtyChoice :
     crossSpecialtyChoice.ChoosesFeasible exampleDoctor := by
@@ -172,9 +180,8 @@ theorem bilateralSubstitutes_specialistPairChoice :
     specialistPairChoice.BilateralSubstitutes exampleDoctor := by
   unfold ChoiceFn.BilateralSubstitutes; decide
 
-/-- That same hospital does not satisfy unilateral substitutes: it rejects the specialist
-contract `3` from the menu `{0, 3}` and chooses it from `{0, 1, 3}`, and the doctor of `3`
-names no contract of `{0}`. So bilateral substitutes does not imply unilateral substitutes.
+/-- The hospital that prefers two specialists to one generalist does not satisfy unilateral
+substitutes.
 
 Source: J. W. Hatfield and F. Kojima, *Substitutes and stability for matching with contracts*,
 Journal of Economic Theory 145(5):1704–1723, 2010, Example 1, p. 1709, which gives these
@@ -194,8 +201,7 @@ theorem unilateralSubstitutes_crossSpecialtyChoice :
     crossSpecialtyChoice.UnilateralSubstitutes exampleDoctor := by
   unfold ChoiceFn.UnilateralSubstitutes; decide
 
-/-- That same hospital does not satisfy substitutes. So unilateral substitutes does not imply
-substitutes.
+/-- The hospital with one position in each of two specialties does not satisfy substitutes.
 
 Source: J. W. Hatfield and F. Kojima, *Substitutes and stability for matching with contracts*,
 Journal of Economic Theory 145(5):1704–1723, 2010, Example 3, p. 1716,
