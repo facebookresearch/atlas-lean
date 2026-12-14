@@ -47,7 +47,8 @@ def Essential {I : Type*} [DecidableEq I] (f : (I → Bool) → Bool) (i : I) :=
   ∃ x,slice f i false x≠slice f i true x
 
 open scoped Classical in
-/-- **Every constant-slice choice is safe for list recognition and removes exactly one variable.**
+/-- **At a nonconstant table, every constant-slice choice is safe for list recognition and
+removes exactly one variable.**
 At a nonconstant table, any slice returning a fixed bit can serve as the first test.
 The opposite slice is representable exactly when the full table is. Its essential
 variables are the old ones except that test. A nonconstant representable table always
