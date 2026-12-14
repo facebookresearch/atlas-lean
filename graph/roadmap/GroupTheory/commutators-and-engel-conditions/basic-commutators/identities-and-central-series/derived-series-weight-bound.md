@@ -4,6 +4,7 @@ Let $G^{(0)}=G$ and $G^{(r+1)}=[G^{(r)},G^{(r)}]$ be the derived series of a gro
 
 ## Depends on
 
+- [Lower central series](../../criteria-for-nilpotency/central-series-and-nilpotent-groups/lower-central-series.md)
 - [Commutator of two subgroups](commutator-of-two-subgroups.md)
 - [Derived series](../../../soluble-finite-groups/derived-series-and-solvability/derived-series.md)
 

@@ -1,13 +1,8 @@
 # Each term of the lower central series is characteristic
 
-Let $G$ be a group, with $\gamma_1(G)=G$ and $\gamma_{k+1}(G)=[G,\gamma_k(G)]$ for $k\ge1$. For every integer $k\ge1$ and every automorphism $\alpha$ of $G$, one has $\alpha(\gamma_k(G))=\gamma_k(G)$.
-
-## Depends on
-
-- [Commutator of two subgroups](commutator-of-two-subgroups.md)
-- [Characteristic subgroup](../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/characteristic-subgroup.md)
-- [Automorphism group](../../../automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
+Let $H$ be a characteristic subgroup of $G$. Form subgroups of $G$ by $H_0=H$ and $H_{n+1}=[H_n,H]$. Each $H_n$ is characteristic in $G$. Taking $H=G$ gives the lower central series of $G$.
 
 ## Sources
 
-- J. Darné, “On the stable Andreadakis problem”, *Journal of Pure and Applied Algebra* 223 (2019), 5484–5525; [arXiv:1711.05991v2](https://arxiv.org/pdf/1711.05991v2), §1.1, paragraph introducing Definition 1.1, p. 5.
+- J. Darné, “On the stable Andreadakis problem”, *Journal of Pure and Applied Algebra* 223 (2019), 5484–5525; [arXiv:1711.05991v2](https://arxiv.org/pdf/1711.05991v2), §1.1, paragraph introducing Definition 1.1, p. 5 (the case of the whole group).
+- The Mathlib Community, *mathlib4* at revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [`Subgroup.lowerCentralSeries_characteristic`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Nilpotent/LowerCentralSeries.lean#L99 "Subgroup.lowerCentralSeries_characteristic").

@@ -16,7 +16,7 @@ Here $[x,y]=xyx^{-1}y^{-1}$, as in [Commutator subgroup of a group](../../commut
 - [Interchanging the subgroups in a commutator](subgroup-commutator-is-symmetric.md)
 - [Three subgroups lemma for trivial iterated commutators](three-subgroups-trivial-case.md)
 - [Three subgroups lemma modulo a normal subgroup](three-subgroups-modulo-a-normal-subgroup.md)
-- [Commutators distribute over products of normal subgroups](products-of-normal-subgroups.md)
+- [The commutator of a subgroup join with a normal subgroup](products-of-normal-subgroups.md)
 
 ## Weights and central series
 
@@ -28,4 +28,4 @@ Here $[x,y]=xyx^{-1}y^{-1}$, as in [Commutator subgroup of a group](../../commut
 - [The lower central series bounds every descending central series](lower-bound-on-descending-central-series.md)
 - [The upper central series bounds every ascending central series](upper-bound-on-ascending-central-series.md)
 
-For the existing central-series definitions and applications, see [Upper central series](../../criteria-for-nilpotency/central-series-and-nilpotent-groups/upper-central-series.md), [Nilpotency class at most m through iterated commutators](../../criteria-for-nilpotency/central-series-and-nilpotent-groups/nilpotency-class-through-iterated-commutators.md) and [Derived series](../../../soluble-finite-groups/derived-series-and-solvability/derived-series.md). The numbering here starts at $\gamma_1(G)=G$; in Conrad’s notation this is $L_0=G$ (*Subgroup series I*, §4, Definition 4.14, p. 9).
+For the existing central-series definitions and applications, see [Lower central series](../../criteria-for-nilpotency/central-series-and-nilpotent-groups/lower-central-series.md), [Upper central series](../../criteria-for-nilpotency/central-series-and-nilpotent-groups/upper-central-series.md), [Nilpotency class at most m through iterated commutators](../../criteria-for-nilpotency/central-series-and-nilpotent-groups/nilpotency-class-through-iterated-commutators.md) and [Derived series](../../../soluble-finite-groups/derived-series-and-solvability/derived-series.md). The numbering here starts at $\gamma_1(G)=G$; in the zero-based numbering this gives $\gamma_k(G)=L_{k-1}$ for $k\ge1$ (*Subgroup series I*, §4, Definition 4.14, p. 9).

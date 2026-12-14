@@ -10,6 +10,7 @@ Moreover, for every strongly central filtration $(G_k)_{k\ge1}$ of $G$, one has 
 
 ## Depends on
 
+- [Lower central series](../../criteria-for-nilpotency/central-series-and-nilpotent-groups/lower-central-series.md)
 - [Commutator of two subgroups](commutator-of-two-subgroups.md)
 - [Strongly central filtration of a group](strongly-central-filtration.md)
 
