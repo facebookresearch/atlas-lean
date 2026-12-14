@@ -1,6 +1,4 @@
-# Truthful scheduling and budgets
-
-Budget-constrained auctions and truthful scheduling: multi-unit auctions with hard or private budgets, the adaptive clinching auction, one-parameter cost mechanisms, and truthful scheduling on related and unrelated machines, including the MinWork mechanism.
+# Truthful Scheduling and Budget-Constrained Auctions
 
 - [Multi-unit auction with hard budgets](multi-unit-auction-with-hard-budgets.md)
 - [MinWork is a truthful n-approximation for unrelated scheduling](minwork-is-a-truthful-n-approximation-for-unrelated-scheduling.md)
@@ -9,4 +7,3 @@ Budget-constrained auctions and truthful scheduling: multi-unit auctions with ha
 - [Archer–Tardos characterization of truthful one-parameter cost mechanisms](archer-tardos-characterization-of-truthful-one-parameter-cost-mechanisms.md)
 - [The adaptive clinching auction with public budgets](the-adaptive-clinching-auction-with-public-budgets.md)
 - [Truthful optimal makespan scheduling on related machines](truthful-optimal-makespan-scheduling-on-related-machines.md)
-- [Truthful scheduling on unrelated machines](truthful-scheduling-on-unrelated-machines/README.md)
