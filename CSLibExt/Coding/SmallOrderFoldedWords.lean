@@ -17,9 +17,13 @@ import Mathlib.Tactic
 /-!
 # Constant blocks from folding at the order of the multiplier
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §17.5, Exercise 17.3(1)–(2), pp. 366–367.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.5, Exercise 17.3(1)–(2), pp. 366–367, asks for a shifted
+equation with at least $q^{k/r}$ low-degree solutions, and for transfer of efficient list
+decoding at equal length and rate. The exact $q^{\lfloor k/r\rfloor+1}$ count for $f(\gamma
+X)=f(X)$ and the constant-block reduction for aligned degree bounds are proved here, without a
+decoder running-time bound.
 -/
 
 namespace Cslib.CodingTheory.FoldedReedSolomon
