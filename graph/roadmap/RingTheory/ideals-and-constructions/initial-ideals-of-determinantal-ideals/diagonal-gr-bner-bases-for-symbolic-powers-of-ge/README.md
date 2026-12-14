@@ -1,6 +1,6 @@
 # Diagonal Gröbner bases for symbolic powers of generic determinantal ideals
 
-For a matrix of independent variables, a diagonal term order makes the main diagonal of each minor its leading monomial. For a symbolic power of the ideal of size-$t$ minors, two different families of products occur: standard products above a weight threshold give a vector-space basis, while products at the threshold, without a standardness requirement, give a Gröbner basis.
+For a matrix of independent variables, a diagonal term order makes the main diagonal of each minor its leading monomial. For a symbolic power of the ideal of size-$t$ minors, two different families of products occur: standard products of weight at least the threshold give a vector-space basis, while products of weight exactly at the threshold, with every factor of size at least $t$ but no standardness requirement, give a Gröbner basis.
 
 - [Minors give a Gröbner basis in a diagonal term order](diagonal-initial-ideal.md)
 - [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md)
