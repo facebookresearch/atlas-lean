@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Databases.KRelation
 public import Mathlib.Data.Finsupp.Basic
 
 /-!
@@ -38,10 +39,10 @@ observation. Keys, intervals and purposes are stipulated inputs of this mathemat
 
 ## References
 
-* PostgreSQL 16 documentation, §9.23.1 (`EXISTS`) and §8.17.3 (inclusive and exclusive range
-  bounds).
-* T. J. Green, G. Karvounarakis and V. Tannen, *Provenance Semirings*, PODS 2007, §3,
-  Definitions 3.1–3.2.
+* [PostgreSQL 16, §9.23.1, `EXISTS`](https://www.postgresql.org/docs/16/functions-subquery.html) and
+  [§8.17.3, inclusive and exclusive bounds](https://www.postgresql.org/docs/16/rangetypes.html).
+* [T. J. Green, G. Karvounarakis and V. Tannen, *Provenance Semirings* (§3, Definitions
+  3.1–3.2)][green2007provenance].
 -/
 
 @[expose] public section
@@ -54,8 +55,10 @@ variable {Obs K P T : Type*}
 interval of times that the grant covers.
 
 Source: [PostgreSQL 16, §8.17.3, inclusive and exclusive
-bounds](https://www.postgresql.org/docs/16/rangetypes.html) supplies the half-open interval
-convention. The columns here are an example, not a policy prescribed by SQL. -/
+bounds](https://www.postgresql.org/docs/16/rangetypes.html): an inclusive bound `[` includes its
+boundary point and an exclusive bound `)` does not, so `[b, e)` contains `t` exactly when
+`b ≤ t < e`. The page's standing assumption `b ≤ e` is not made here: a grant with `¬ b < e` covers
+no time. The columns here are an example, not a policy prescribed by SQL. -/
 abbrev Grant (K P T : Type*) : Type _ := K × P × T × T
 
 /-- A unit `a` is authorized at time `t` for purpose `p` by the bag `G` of grants when some grant
@@ -71,12 +74,13 @@ def Authorized [Preorder T] (G : Grant K P T →₀ ℕ) (a : K) (t : T) (p : P)
 open Classical in
 /-- The **eligible bag** `E(M, G, t, p)` of the bag `M` of observations, with unit key `key`, for
 the grant bag `G`, time `t` and purpose `p`: the multiplicity at `o` is `M o` if the unit `key o` is
-authorized (`Authorized G (key o) t p`) and `0` otherwise. It is finitely supported, and its
-support is contained in that of `M`.
+authorized (`Authorized G (key o) t p`) and `0` otherwise. It is finitely supported, and its support
+is contained in that of `M` (`support_eligibleBag_subset`).
 
-Source: [T. J. Green, G. Karvounarakis and V. Tannen, *Provenance
-Semirings*](https://web.cs.ucdavis.edu/~green/papers/pods07.pdf) (2007, §3, Definitions 3.1–3.2):
-finite support and selection on natural-number annotations. -/
+Source: [T. J. Green, G. Karvounarakis and V. Tannen, *Provenance Semirings* (§3,
+Definitions 3.1–3.2)][green2007provenance]: finite support (Definition 3.1) and selection, which
+multiplies an annotation by a `{0, 1}`-valued predicate (Definition 3.2); over `(ℕ, +, ·, 0, 1)`
+this is bag semantics (§3, after Proposition 3.3). -/
 noncomputable def eligibleBag [Preorder T] (M : Obs →₀ ℕ) (key : Obs → K)
     (G : Grant K P T →₀ ℕ) (t : T) (p : P) : Obs →₀ ℕ :=
   M.filter fun o => Authorized G (key o) t p
@@ -93,11 +97,24 @@ theorem eligibleBag_apply [Preorder T] (M : Obs →₀ ℕ) (key : Obs → K) (G
 finite bag. -/
 theorem support_eligibleBag_subset [Preorder T] (M : Obs →₀ ℕ) (key : Obs → K)
     (G : Grant K P T →₀ ℕ) (t : T) (p : P) :
-    (eligibleBag M key G t p).support ⊆ M.support :=
-  by
+    (eligibleBag M key G t p).support ⊆ M.support := by
   intro o ho
   rw [Finsupp.mem_support_iff] at ho ⊢
   rw [eligibleBag_apply] at ho
   by_cases h : Authorized G (key o) t p <;> simp_all
+
+open Classical in
+/-- The eligible bag of a bag of rows is the selection, in the positive algebra on `ℕ`-relations,
+of the rows whose unit key is authorized.
+
+Source: [T. J. Green, G. Karvounarakis and V. Tannen, *Provenance Semirings* (§3,
+Definition 3.2, selection)][green2007provenance]. -/
+theorem eligibleBag_eq_select {A D : Type*} [DecidableEq A] {S : Finset A} [Preorder T]
+    (M : KRelation D ℕ S) (key : Subtype (Tuple.IsOver (D := D) S) → K)
+    (G : Grant K P T →₀ ℕ) (t : T) (p : P) :
+    eligibleBag M key G t p =
+      (KRelation.positiveAlgebra A D ℕ).select (fun o => Authorized G (key o) t p) M := by
+  ext o
+  rw [eligibleBag_apply, KRelation.select_apply]
 
 end Cslib.Databases

@@ -52,6 +52,13 @@ theorem eligibleBag_unit_one : eligibleBag obs id grants 3 7 1 = 0 := by
 theorem authorized_at_five : Authorized grants 0 5 7 :=
   ⟨(0, 7, 2, 6), by simp [grants], rfl, rfl, by decide, by decide⟩
 
+/-- The first grant alone does not cover time `5`: its interval `[1, 5)` is half open. -/
+theorem not_authorized_first_grant_at_five :
+    ¬ Authorized (Finsupp.single ((0 : ℕ), (7 : ℕ), (1 : ℕ), (5 : ℕ)) 1) 0 5 7 := by
+  rintro ⟨g, hg, -, -, -, h⟩
+  rw [Finset.mem_singleton.1 (Finsupp.support_single_subset hg)] at h
+  simp at h
+
 /-- At time `6` neither interval, whose ends are `5` and `6`, contains the time. -/
 theorem not_authorized_at_six : ¬ Authorized grants 0 6 7 := by
   rintro ⟨g, hg, -, -, -, h⟩
