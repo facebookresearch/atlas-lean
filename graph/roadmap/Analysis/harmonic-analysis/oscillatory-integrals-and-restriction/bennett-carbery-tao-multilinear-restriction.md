@@ -17,15 +17,24 @@ Unlike linear restriction, the theorem requires no curvature assumption beyond s
 ## Depends on
 
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
+- [Fourier extension operator for a smooth hypersurface](fourier-extension-operator-hypersurface.md)
 
 ## Proof depends on
 
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
+- [Multilinear restriction estimates with scale loss](multilinear-restriction-scale-loss.md)
+- [Multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md)
+- [Near-optimal multilinear Kakeya inequality](bennett-carbery-tao-multilinear-kakeya.md)
+- [Multilinear restriction scale bootstrapping](multilinear-restriction-scale-bootstrap.md)
 - [Fourier inversion formula](../fourier-transform/fourier-inv-fourier-eq.md)
+- The source's Section 2 passage from the endpoint $L^2$ restriction estimates to Theorem 1.16.
 
 ## Expansion
 
 Break this frontier theorem into three main sub-results following Bennett–Carbery–Tao (2006): (1) the multilinear Kakeya inequality for $\nu$-transversal families of $\delta$-tubes (proved via heat-flow monotonicity of Loomis–Whitney functionals or Guth's polynomial-method proof), (2) wave-packet decomposition of $E_{S_j} g_j$ on $B_R$ into $R^{1/2} \times \dots \times R^{1/2} \times R$ tubes with $L^2$ orthogonality, and (3) induction on scales from $B_{R^{1/2}}$ to $B_R$ converting multilinear Kakeya into multilinear restriction with $R^\varepsilon$ loss.
+Complete the exact spanning, smoothness and parameter-domain conventions referred to in Section 1. Resolve the open proof dependencies of multilinear Kakeya, the uncertainty lemma and Proposition 2.1. State the initial restriction estimate, the iteration on scales giving every positive loss, and the passage to the stated $p,q$ range.
+
+A separate wave-packet result must specify the $R^{1/2}\times\cdots\times R^{1/2}\times R$ tube geometry and the exact $L^2$ orthogonality estimate used in the induction. The Section 2 uncertainty lemma and Proposition 2.1 do not themselves state that decomposition. State its hypotheses, conclusion and settled proof dependencies before using it as a result page.
 
 ## Sources
 
