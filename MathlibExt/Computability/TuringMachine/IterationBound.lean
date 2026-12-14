@@ -40,7 +40,9 @@ section main
 variable {β βΓ : Type} {eβ : β → List βΓ} {f : β → β} (h : TM2ComputableInPolyTime eβ eβ f)
 
 /-- The time bound of the iterated machine when every iterate has length at most `q` at the length
-of the start value. -/
+of the start value.
+
+Source: derived here. -/
 noncomputable def iterTimeQ (q : Polynomial ℕ) : Polynomial ℕ :=
   Polynomial.C 4 * Polynomial.X + Polynomial.C 2 + (Polynomial.X + 1) *
     (h.time.comp q + Polynomial.C 4 * q + Polynomial.C 3)
@@ -78,7 +80,9 @@ theorem iter_run_q (q : Polynomial ℕ)
     erw [P₁, P₂]
     exact P₃
 
-/-- The iterated machine, under a polynomial bound on the length of every iterate. -/
+/-- The iterated machine, under a polynomial bound on the length of every iterate.
+
+Source: derived here. -/
 noncomputable def iterComputableQ (q : Polynomial ℕ)
     (hq : ∀ b i, i ≤ (eβ b).length + 1 → (eβ (f^[i] b)).length ≤ q.eval (eβ b).length) :
     TM2ComputableInPolyTime eβ eβ (fun b => f^[(eβ b).length + 1] b) where

@@ -27,16 +27,22 @@ open MetaMathlibExt ComplexityTheory BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 
 /-- One transition of the incrementing scan: the carry flips the low ones to zeros and the first
-zero to one. -/
+zero to one.
+
+Source: derived here. -/
 def succStep : Bool → Bool → Bool × List Bool
   | true, true => (true, [false])
   | true, false => (false, [true])
   | false, b => (false, [b])
 
-/-- The numeral after a carry: a final carry adds a high bit. -/
+/-- The numeral after a carry: a final carry adds a high bit.
+
+Source: derived here. -/
 def succFinish (c : Bool) : List Bool := if c then [true] else []
 
-/-- Increment a little-endian binary numeral. -/
+/-- Increment a little-endian binary numeral.
+
+Source: derived here. -/
 def succBits : List Bool → List Bool := scan succStep succFinish true
 
 theorem scan_succ_nocarry (l : List Bool) : scan succStep succFinish false l = l := by
@@ -66,12 +72,16 @@ theorem succBits_encodeNat (n : ℕ) :
       Computability.encodePosNum]
   · simp [Computability.encodeNum, Num.succ, Num.succ', succBits_encodePosNum]
 
-/-- Incrementing a natural number has a raw implementation. -/
+/-- Incrementing a natural number has a raw implementation.
+
+Source: derived here. -/
 theorem Rep.succ : Rep (fun n : ℕ => n + 1) :=
   ⟨succBits, polyScan _ _ _, fun n => by
     simpa using succBits_encodeNat n⟩
 
-/-- The size of a successor is at most one more than the size. -/
+/-- The size of a successor is at most one more than the size.
+
+Source: derived here. -/
 theorem size_succ_le (n : ℕ) : (n + 1).size ≤ n.size + 1 := by
   rw [Nat.size_le]
   have h := Nat.lt_size_self n

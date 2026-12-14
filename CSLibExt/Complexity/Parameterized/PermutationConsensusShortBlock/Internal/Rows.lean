@@ -29,24 +29,38 @@ namespace Cslib.Complexity.PermutationConsensus.ShortBlock
 open MetaMathlibExt ComplexityTheory BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.Fueled
 
-/-- The state of the machine. -/
+/-- The state of the machine.
+
+Source: derived here. -/
 structure St4 where
+  /-- The bit strings not read yet, followed by an empty one. -/
   rows : List (List Bool)
+  /-- The bits of the current bit string not read yet. -/
   cur : List Bool
+  /-- The number of letters used by the finished pairs of the current bit string. -/
   k : ℕ
+  /-- The pairs of letters of the current bit string read so far. -/
   curOut : List ℕ
+  /-- The finished permutations, after an empty first entry. -/
   out : List (List ℕ)
+  /-- The distance bound, carried along. -/
   dd : ℕ
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 abbrev St4.T :=
   List (List Bool) × List Bool × ℕ × List ℕ × List (List ℕ) × ℕ
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 def St4.toT (s : St4) : St4.T :=
   (s.rows, s.cur, s.k, s.curOut, s.out, s.dd)
 
-/-- The state from nested pairs. -/
+/-- The state from nested pairs.
+
+Source: derived here. -/
 def St4.ofT (t : St4.T) : St4 :=
   ⟨t.1, t.2.1, t.2.2.1, t.2.2.2.1, t.2.2.2.2.1, t.2.2.2.2.2⟩
 
@@ -127,18 +141,26 @@ theorem St4.length_enc (s : St4) :
   simp [St4.bitEncode_eq, St4.toT, bitEncode_pair]
   omega
 
-/-- The two numerals, in the order of a bit: `k+2, k+1` for a one bit, `k+1, k+2` for a zero bit. -/
+/-- The two numerals, in the order of a bit: `k+2, k+1` for a one bit, `k+1, k+2` for a zero bit.
+
+Source: derived here. -/
 def pairNums (b : Bool) (k : ℕ) : List ℕ := if b then [k + 1 + 1, k + 1] else [k + 1, k + 1 + 1]
 
-/-- Read one bit of the current row. -/
+/-- Read one bit of the current row.
+
+Source: derived here. -/
 def bitStep (b : Bool) (t : List Bool) (s : St4) : St4 :=
   ⟨s.rows, t, s.k + 1 + 1, s.curOut ++ pairNums b s.k, s.out, s.dd⟩
 
-/-- Finish the current row and load the next one. -/
+/-- Finish the current row and load the next one.
+
+Source: derived here. -/
 def loadStep (r : List Bool) (rs : List (List Bool)) (s : St4) : St4 :=
   ⟨rs, r, 0, [], s.out ++ [s.curOut], s.dd⟩
 
-/-- One step. -/
+/-- One step.
+
+Source: derived here. -/
 def tick4 (s : St4) : St4 :=
   match s.cur with
   | b :: t => bitStep b t s
@@ -239,7 +261,9 @@ theorem iter_row (s : List Bool) : ∀ (rows : List (List Bool)) (k : ℕ) (acc 
     refine ⟨by ring, ?_⟩
     simp only [lamFrom, pairNums, List.append_assoc]
 
-/-- The number of steps to read all the rows and the final empty row. -/
+/-- The number of steps to read all the rows and the final empty row.
+
+Source: derived here. -/
 def ticks (rs : List (List Bool)) : ℕ := (rs.map fun r => r.length + 1).sum + 1
 
 theorem tick4_done (k acc out dd) :
@@ -266,7 +290,9 @@ theorem run4_exact : ∀ (rs : List (List Bool)) (k : ℕ) (acc : List ℕ) (out
     simp []
 
 /-- The row machine, run for at least `ticks rs` steps from the rows `rs`, leaves the permutations
-of the rows, after one empty row. -/
+of the rows, after one empty row.
+
+Source: derived here. -/
 theorem run4 (rs : List (List Bool)) (k : ℕ) (acc : List ℕ) (out : List (List ℕ)) (dd n : ℕ)
     (hn : ticks rs ≤ n) : tick4^[n] ⟨rs ++ [[]], [], k, acc, out, dd⟩ =
       ⟨[], [], 0, [], out ++ [acc] ++ rs.map (lamFrom 0), dd⟩ := by
@@ -324,13 +350,19 @@ theorem tick4_orbit : ∃ q : Polynomial ℕ, ∀ b i, i ≤ (bitEncode b).lengt
     rw [St4.length_enc]
     omega
 
-/-- The start of the machine: the rows and a final empty row. -/
+/-- The start of the machine: the rows and a final empty row.
+
+Source: derived here. -/
 def init4 (i : List (List Bool) × ℕ) : St4 := ⟨i.1 ++ [[]], [], 0, [], [], i.2⟩
 
-/-- The permutations, without the first empty row, and the bound. -/
+/-- The permutations, without the first empty row, and the bound.
+
+Source: derived here. -/
 def out4 (s : St4) : List (List ℕ) × ℕ := (s.out.tail, s.dd)
 
-/-- The rows of the instance of the short-block-move problem for a closest-string instance. -/
+/-- The rows of the instance of the short-block-move problem for a closest-string instance.
+
+Source: derived here. -/
 def rowsOfInst (i : List (List Bool) × ℕ) : List (List ℕ) × ℕ := (i.1.map (lamFrom 0), i.2)
 
 theorem rep_init4 : Rep init4 :=
@@ -357,7 +389,9 @@ theorem ticks_le (rs : List (List Bool)) : ticks rs ≤ (bitEncode rs).length + 
     rw [ht, length_bitEncode_cons, length_bitEncode_listBool]
     omega
 
-/-- The rows of the short-block-move instance are computable in polynomial time. -/
+/-- The rows of the short-block-move instance are computable in polynomial time.
+
+Source: derived here. -/
 theorem isPolyTime_rowsOfInst : IsPolyTime rowsOfInst := by
   obtain ⟨q, hq⟩ := tick4_orbit
   have h := isPolyTime_fueled (init := init4) rep_init4.isPolyTime rep_tick4.isPolyTime q hq

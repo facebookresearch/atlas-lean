@@ -26,22 +26,34 @@ namespace MetaMathlibExt.Complexity.NPComplete.ClosestString
 open MetaMathlibExt ComplexityTheory BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.Fueled
 
-/-- The state of the machine. -/
+/-- The state of the machine.
+
+Source: derived here. -/
 structure St1 where
+  /-- The bits of the input not read yet. -/
   todo : List Bool
+  /-- The input bit string. -/
   w : List Bool
+  /-- Four zeros for each bit read. -/
   z4 : List Bool
+  /-- Four ones for each bit read. -/
   o4 : List Bool
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 abbrev St1.T :=
   List Bool × List Bool × List Bool × List Bool
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 def St1.toT (s : St1) : St1.T :=
   (s.todo, s.w, s.z4, s.o4)
 
-/-- The state from nested pairs. -/
+/-- The state from nested pairs.
+
+Source: derived here. -/
 def St1.ofT (t : St1.T) : St1 :=
   ⟨t.1, t.2.1, t.2.2.1, t.2.2.2⟩
 
@@ -104,7 +116,9 @@ theorem St1.length_enc (s : St1) :
   simp [St1.bitEncode_eq, St1.toT, bitEncode_pair]
   omega
 
-/-- One step: take one bit off the todo list and add four zeros and four ones. -/
+/-- One step: take one bit off the todo list and add four zeros and four ones.
+
+Source: derived here. -/
 def tick1 (s : St1) : St1 :=
   match s.todo with
   | [] => s
@@ -133,7 +147,9 @@ theorem rep_tick1 : Rep tick1 := by
   funext s
   rcases s with ⟨_ | ⟨a, t⟩, w, z, o⟩ <;> rfl
 
-/-- The start of the ruler machine: the whole bit string is still to do. -/
+/-- The start of the ruler machine: the whole bit string is still to do.
+
+Source: derived here. -/
 def init1 (w : List Bool) : St1 := ⟨w, w, [], []⟩
 
 theorem rep_init1 : Rep init1 :=
@@ -190,7 +206,9 @@ theorem tick1_orbit : ∃ q : Polynomial ℕ, ∀ b i, i ≤ (bitEncode b).lengt
     rw [St1.length_enc]
     omega
 
-/-- The rulers of four times as many zeros and ones as bits, computed in polynomial time. -/
+/-- The rulers of four times as many zeros and ones as bits, computed in polynomial time.
+
+Source: derived here. -/
 theorem isPolyTime_rulers : IsPolyTime (fun w : List Bool =>
     (⟨[], w, List.replicate (4 * w.length) false, List.replicate (4 * w.length) true⟩ : St1)) := by
   obtain ⟨q, hq⟩ := tick1_orbit

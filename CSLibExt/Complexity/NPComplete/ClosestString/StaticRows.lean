@@ -28,30 +28,48 @@ namespace MetaMathlibExt.Complexity.NPComplete.ClosestString
 open MetaMathlibExt ComplexityTheory BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.Fueled
 
-/-- The state of the machine. -/
+/-- The state of the machine.
+
+Source: derived here. -/
 structure St2 where
+  /-- The bits of the counter not consumed yet: one per pair of the instance. -/
   todo : List Bool
+  /-- The zeros before the current pair. -/
   pre : List Bool
+  /-- The zeros after the current pair. -/
   suf : List Bool
+  /-- Whether the number of pairs emitted so far is odd. -/
   odd : Bool
+  /-- The number of pairs emitted so far. -/
   cnt : ℕ
+  /-- The strings with ones at one pair emitted so far. -/
   outE : List (List Bool)
+  /-- The strings with a one at the first bit of an odd pair emitted so far. -/
   outU : List (List Bool)
+  /-- The input bit string, carried along. -/
   w : List Bool
+  /-- Four zeros for each input bit, carried along. -/
   z4 : List Bool
+  /-- Four ones for each input bit, carried along. -/
   o4 : List Bool
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 abbrev St2.T :=
   List Bool × List Bool × List Bool × Bool × ℕ × List (List Bool) × List (List Bool) ×
     List Bool × List Bool × List Bool
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 def St2.toT (s : St2) : St2.T :=
   (s.todo, s.pre, s.suf, s.odd, s.cnt, s.outE, s.outU, s.w, s.z4,
     s.o4)
 
-/-- The state from nested pairs. -/
+/-- The state from nested pairs.
+
+Source: derived here. -/
 def St2.ofT (t : St2.T) : St2 :=
   ⟨t.1, t.2.1, t.2.2.1, t.2.2.2.1, t.2.2.2.2.1, t.2.2.2.2.2.1,
     t.2.2.2.2.2.2.1, t.2.2.2.2.2.2.2.1, t.2.2.2.2.2.2.2.2.1, t.2.2.2.2.2.2.2.2.2⟩
@@ -172,7 +190,9 @@ theorem St2.length_enc (s : St2) :
 theorem Rep.bnot : Rep (fun b : Bool => !b) := Rep.ofBounded _ 1 (by intro b; cases b <;> decide)
 
 /-- One step: the row with the ones at the current pair, and, at odd pairs, the row with a one at
-the first bit of the current pair; then move the pair marker on. -/
+the first bit of the current pair; then move the pair marker on.
+
+Source: derived here. -/
 def tick2 (s : St2) : St2 :=
   match s.todo with
   | [] => s
@@ -238,7 +258,9 @@ theorem rep_tick2 : Rep tick2 := by
   funext s
   rcases s with ⟨_ | ⟨a, t⟩, pre, suf, odd, cnt, oE, oU, w, z, o⟩ <;> rfl
 
-/-- The start of the machine, from the finished ruler machine. -/
+/-- The start of the machine, from the finished ruler machine.
+
+Source: derived here. -/
 def init2 (s : St1) : St2 :=
   ⟨s.w ++ s.w ++ [false, false], [], s.z4 ++ [false, false], false, 0, [], [], s.w, s.z4, s.o4⟩
 
@@ -259,11 +281,15 @@ theorem rep_init2 : Rep init2 := by
       St1.rep_z4 (Rep.append_const _))
     (Rep.const false) (Rep.const 0) (Rep.const []) (Rep.const []) St1.rep_w St1.rep_z4 St1.rep_o4
 
-/-- The string with ones at pair `τ` of the machine's rows. -/
+/-- The string with ones at pair `τ` of the machine's rows.
+
+Source: derived here. -/
 def rowE (L τ : ℕ) : List Bool := List.replicate (2 * τ) false ++ [true, true] ++
   List.replicate (L - 2 * τ) false
 
-/-- The string with a one at the first bit of pair `τ`. -/
+/-- The string with a one at the first bit of pair `τ`.
+
+Source: derived here. -/
 def rowU (L τ : ℕ) : List Bool := List.replicate (2 * τ) false ++ [true, false] ++
   List.replicate (L - 2 * τ) false
 
@@ -280,7 +306,9 @@ theorem tail_tail_replicate (n : ℕ) :
     (List.replicate n false).tail.tail = List.replicate (n - 2) false := by
   rcases n with _ | _ | n <;> simp
 
-/-- The state after `k` steps from the start. -/
+/-- The state after `k` steps from the start.
+
+Source: derived here. -/
 theorem run2 (B : ℕ) (w : List Bool) (hw : w.length = B) (k : ℕ) (hk : k ≤ 2 * B + 2) :
     tick2^[k] (init2 ⟨[], w, List.replicate (4 * B) false, List.replicate (4 * B) true⟩) =
       ⟨(w ++ w ++ [false, false]).drop k, List.replicate (2 * k) false,
@@ -390,7 +418,9 @@ theorem final2_eq (B : ℕ) (w : List Bool) (hw : w.length = B) (n : ℕ) (hn : 
   rw [h0, h1]
   exact Function.iterate_fixed rfl k
 
-/-- The strings with ones at one pair, and the counter, computed in polynomial time. -/
+/-- The strings with ones at one pair, and the counter, computed in polynomial time.
+
+Source: derived here. -/
 theorem isPolyTime_stage2 : IsPolyTime (fun w : List Bool =>
     (⟨[], List.replicate (2 * (2 * w.length + 2)) false, [], false, 2 * w.length + 2,
       (List.range (2 * w.length + 2)).map (rowE (4 * w.length + 2)),

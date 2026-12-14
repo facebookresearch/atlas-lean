@@ -26,19 +26,29 @@ function `p` giving its pair at each index (`exists_ofFn`).
 namespace MetaMathlibExt.Complexity.NPComplete.ClosestString
 
 /-- The Hamming distance of two strings: the number of positions, within the shorter length, at
-which they differ. -/
+which they differ.
+
+Source: derived here. -/
 def hd (c s : List Bool) : ℕ := ((List.zip c s).filter (fun p => !(p.1 == p.2))).length
 
-/-- The two bits of a pair. -/
+/-- The two bits of a pair.
+
+Source: derived here. -/
 def pairBits (p : Bool × Bool) : List Bool := [p.1, p.2]
 
-/-- The string of the first `m` pairs of the function `p`. -/
+/-- The string of the first `m` pairs of the function `p`.
+
+Source: derived here. -/
 def ofFn (m : ℕ) (p : ℕ → Bool × Bool) : List Bool := ((List.range m).map p).flatMap pairBits
 
-/-- The number of positions at which two pairs differ. -/
+/-- The number of positions at which two pairs differ.
+
+Source: derived here. -/
 def hd2 (p q : Bool × Bool) : ℕ := (if p.1 = q.1 then 0 else 1) + (if p.2 = q.2 then 0 else 1)
 
-/-- The number of ones in a pair. -/
+/-- The number of ones in a pair.
+
+Source: derived here. -/
 def ones (p : Bool × Bool) : ℕ := (if p.1 then 1 else 0) + (if p.2 then 1 else 0)
 
 theorem ofFn_zero (p : ℕ → Bool × Bool) : ofFn 0 p = [] := rfl

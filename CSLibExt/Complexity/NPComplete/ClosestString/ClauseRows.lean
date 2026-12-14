@@ -27,30 +27,48 @@ namespace MetaMathlibExt.Complexity.NPComplete.ClosestString
 open MetaMathlibExt ComplexityTheory BitstringEncoding
 open Cslib.Complexity.PolynomialEncoding.Fueled
 
-/-- The state of the machine. -/
+/-- The state of the machine.
+
+Source: derived here. -/
 structure St3 where
+  /-- The bits of the dense formula not read yet. -/
   bits : List Bool
+  /-- The padding that the slots of the current clause have used. -/
   pad1 : List Bool
+  /-- The padding that the current clause has not used. -/
   pad2 : List Bool
+  /-- The bits of the slots of the current clause. -/
   cur : List Bool
+  /-- The strings of the clauses finished so far. -/
   outC : List (List Bool)
+  /-- The strings with ones at one pair, carried along. -/
   outE : List (List Bool)
+  /-- The strings with a one at the first bit of an odd pair, carried along. -/
   outU : List (List Bool)
+  /-- The number of pairs, carried along. -/
   cnt : ℕ
+  /-- Four zeros for each bit of the formula, carried along. -/
   z4 : List Bool
+  /-- Four ones for each bit of the formula, carried along. -/
   o4 : List Bool
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 abbrev St3.T :=
   List Bool × List Bool × List Bool × List Bool × List (List Bool) ×
     List (List Bool) × List (List Bool) × ℕ × List Bool × List Bool
 
-/-- The state as nested pairs. -/
+/-- The state as nested pairs.
+
+Source: derived here. -/
 def St3.toT (s : St3) : St3.T :=
   (s.bits, s.pad1, s.pad2, s.cur, s.outC, s.outE, s.outU, s.cnt,
     s.z4, s.o4)
 
-/-- The state from nested pairs. -/
+/-- The state from nested pairs.
+
+Source: derived here. -/
 def St3.ofT (t : St3.T) : St3 :=
   ⟨t.1, t.2.1, t.2.2.1, t.2.2.2.1, t.2.2.2.2.1, t.2.2.2.2.2.1,
     t.2.2.2.2.2.2.1, t.2.2.2.2.2.2.2.1, t.2.2.2.2.2.2.2.2.1, t.2.2.2.2.2.2.2.2.2⟩
@@ -169,30 +187,40 @@ theorem St3.length_enc (s : St3) :
   simp [St3.bitEncode_eq, St3.toT, bitEncode_pair]
   omega
 
-/-- The four bits of the pair of strings of a slot: the variable pair and the forced pair. -/
+/-- The four bits of the pair of strings of a slot: the variable pair and the forced pair.
+
+Source: derived here. -/
 def slotBits : Option Bool → List Bool
   | none => [false, false, false, false]
   | some true => [true, false, true, false]
   | some false => [false, true, true, false]
 
 /-- Read a slot: the extra bits go to the current clause string, and four padding bits move from
-the unused padding to the used padding. -/
+the unused padding to the used padding.
+
+Source: derived here. -/
 def slot (add : List Bool) (s : St3) (r : List Bool) : St3 :=
   ⟨r, s.pad1 ++ [false, false, false, false], s.pad2.tail.tail.tail.tail, s.cur ++ add, s.outC,
     s.outE, s.outU, s.cnt, s.z4, s.o4⟩
 
 /-- End a clause: its string is the bits of its slots, the unused padding and the bits of the
-last slot; the padding is restored. -/
+last slot; the padding is restored.
+
+Source: derived here. -/
 def endC (s : St3) (r : List Bool) : St3 :=
   ⟨r, [], s.pad1 ++ s.pad2, [], s.outC ++ [s.cur ++ s.pad2 ++ [false, false, false, true]],
     s.outE, s.outU, s.cnt, s.z4, s.o4⟩
 
-/-- The action on the next two bits `a b` of the dense encoding. -/
+/-- The action on the next two bits `a b` of the dense encoding.
+
+Source: derived here. -/
 def act (a b : Bool) (s : St3) (r : List Bool) : St3 :=
   if a then (if b then slot [false, true, true, false] s r else slot [true, false, true, false] s r)
   else (if b then slot [false, false, false, false] s r else endC s r)
 
-/-- One step: read two bits. -/
+/-- One step: read two bits.
+
+Source: derived here. -/
 def tick3 (s : St3) : St3 :=
   match s.bits with
   | [] => s
@@ -303,7 +331,9 @@ theorem rep_tick3 : Rep tick3 := by
   funext s
   rcases s with ⟨_ | ⟨a, _ | ⟨b, r⟩⟩, pad1, pad2, cur, oC, oE, oU, cnt, z, o⟩ <;> rfl
 
-/-- The start of the machine, from the finished machine of the strings with ones at one pair. -/
+/-- The start of the machine, from the finished machine of the strings with ones at one pair.
+
+Source: derived here. -/
 def init3 (s : St2) : St3 :=
   ⟨s.w, [], s.z4, [], [], s.outE, s.outU, s.cnt, s.z4, s.o4⟩
 
@@ -316,10 +346,14 @@ theorem rep_init3 : Rep init3 :=
     St2.rep_w (Rep.const []) St2.rep_z4 (Rep.const []) (Rep.const []) St2.rep_outE St2.rep_outU
     St2.rep_cnt St2.rep_z4 St2.rep_o4
 
-/-- The bits of the slots of a clause. -/
+/-- The bits of the slots of a clause.
+
+Source: derived here. -/
 def flatBits (C : List (Option Bool)) : List Bool := C.flatMap slotBits
 
-/-- The string of a clause among `B` slots: its slots, the padding and the last slot. -/
+/-- The string of a clause among `B` slots: its slots, the padding and the last slot.
+
+Source: derived here. -/
 def rowOf (B : ℕ) (C : List (Option Bool)) : List Bool :=
   flatBits C ++ List.replicate (4 * (B - C.length)) false ++ [false, false, false, true]
 
@@ -347,7 +381,9 @@ theorem slot_step (B : ℕ) (C0 : List (Option Bool)) (sl : Option Bool)
   rw [e2]
   rfl
 
-/-- The run of the machine on the remaining bits `bits`, with the clause `C0` read so far. -/
+/-- The run of the machine on the remaining bits `bits`, with the clause `C0` read so far.
+
+Source: derived here. -/
 theorem run3 (B : ℕ) : ∀ (N : ℕ) (bits : List Bool), bits.length ≤ N →
     ∀ (C0 : List (Option Bool)) (oC oE oU : List (List Bool)) (cnt : ℕ) (z o : List Bool),
     C0.length + bits.length ≤ B → ∀ n, bits.length ≤ n →
@@ -466,7 +502,9 @@ theorem tick3_orbit : ∃ q : Polynomial ℕ, ∀ b i, i ≤ (bitEncode b).lengt
     omega
 
 /-- The instance of the machine: the all-zero and all-one strings, the strings with ones at one
-pair, and the strings of the clauses. -/
+pair, and the strings of the clauses.
+
+Source: derived here. -/
 def out3 (s : St3) : List (List Bool) × ℕ :=
   ([s.z4 ++ [false, false, false, false], s.o4 ++ [true, true, true, true]] ++ s.outE ++ s.outU ++
     s.outC, s.cnt)

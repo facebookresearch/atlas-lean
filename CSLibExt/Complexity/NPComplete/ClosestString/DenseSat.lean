@@ -45,32 +45,44 @@ namespace MetaMathlibExt.Complexity.NPComplete.ClosestString
 
 open Cslib.Complexity.DenseSAT
 
-/-- The pair of a slot at one of its two pair indices. -/
+/-- The pair of a slot at one of its two pair indices.
+
+Source: derived here. -/
 def slotPair : Option Bool → ℕ → Bool × Bool
   | none, _ => (false, false)
   | some true, _ => (true, false)
   | some false, k => if k = 0 then (false, true) else (true, false)
 
-/-- The pair of the clause string `C` at pair index `i`, for `B` slots. -/
+/-- The pair of the clause string `C` at pair index `i`, for `B` slots.
+
+Source: derived here. -/
 def cfun (B : ℕ) (C : Clause) (i : ℕ) : Bool × Bool :=
   if i < 2 * B then slotPair (C.getD (i / 2) none) (i % 2)
   else if i = 2 * B then (false, false) else (false, true)
 
-/-- The string of a clause. -/
+/-- The string of a clause.
+
+Source: derived here. -/
 def crow (B : ℕ) (C : Clause) : List Bool := ofFn (2 * B + 2) (cfun B C)
 
-/-- The string with the pair `q` at index `τ` and `(0, 0)` elsewhere. -/
+/-- The string with the pair `q` at index `τ` and `(0, 0)` elsewhere.
+
+Source: derived here. -/
 def prow (m τ : ℕ) (q : Bool × Bool) : List Bool :=
   ofFn m (fun i => if i = τ then q else (false, false))
 
-/-- The strings of the instance for `B` slots and the formula `φ`. -/
+/-- The strings of the instance for `B` slots and the formula `φ`.
+
+Source: derived here. -/
 def csRows (B : ℕ) (φ : CNF) : List (List Bool) :=
   [ofFn (2 * B + 2) (fun _ => (false, false)), ofFn (2 * B + 2) (fun _ => (true, true))] ++
     (List.range (2 * B + 2)).map (fun τ => prow (2 * B + 2) τ (true, true)) ++
     (List.range (B + 1)).map (fun j => prow (2 * B + 2) (2 * j + 1) (true, false)) ++
     φ.map (crow B)
 
-/-- The CLOSEST STRING instance of a dense CNF formula. -/
+/-- The CLOSEST STRING instance of a dense CNF formula.
+
+Source: derived here. -/
 def csInst (B : ℕ) (φ : CNF) : ClosestStringInstance := (csRows B φ, 2 * B + 2)
 
 theorem ones_add_hd2_one (q : Bool × Bool) : ones q + hd2 q (true, true) = 2 := by
@@ -85,7 +97,9 @@ theorem ones_le_two (q : Bool × Bool) : ones q ≤ 2 := by
 theorem ones_eq_one_iff (q : Bool × Bool) : ones q = 1 ↔ q = (true, false) ∨ q = (false, true) := by
   rcases q with ⟨a, b⟩; cases a <;> cases b <;> simp [ones]
 
-/-- The distance from a string with one special pair, in terms of the number of ones. -/
+/-- The distance from a string with one special pair, in terms of the number of ones.
+
+Source: derived here. -/
 theorem hd_prow (m : ℕ) (p : ℕ → Bool × Bool) (τ : ℕ) (hτ : τ < m) (q : Bool × Bool) :
     hd (ofFn m p) (prow m τ q) + ones (p τ) =
       hd2 (p τ) q + ∑ i ∈ Finset.range m, ones (p i) := by
@@ -103,7 +117,9 @@ theorem hd_prow (m : ℕ) (p : ℕ → Bool × Bool) (τ : ℕ) (hτ : τ < m) (
   omega
 
 /-- The number of satisfied literals at slot `j` of a clause (zero or one) under the assignment `a`:
-one when slot `j` holds the literal `x_j = b` and `a j = b`. -/
+one when slot `j` holds the literal `x_j = b` and `a j = b`.
+
+Source: derived here. -/
 def satAt (a : ℕ → Bool) (C : Clause) (j : ℕ) : ℕ :=
   match C.getD j none with
   | some b => if a j = b then 1 else 0
@@ -125,7 +141,9 @@ theorem sum_range_pairs (f : ℕ → ℕ) (n : ℕ) :
     ring
 
 /-- The distance from a clause string, for a center whose pairs have one one each and whose forced
-pairs are `(1, 0)`. -/
+pairs are `(1, 0)`.
+
+Source: derived here. -/
 theorem hd_crow (B : ℕ) (p : ℕ → Bool × Bool) (C : Clause)
     (hone : ∀ i < 2 * B + 2, ones (p i) = 1) (hforced : ∀ j ≤ B, p (2 * j + 1) = (true, false)) :
     hd (ofFn (2 * B + 2) p) (crow B C) +
@@ -163,7 +181,9 @@ theorem length_crow (B : ℕ) (C : Clause) : (crow B C).length = 2 * (2 * B + 2)
 
 theorem length_prow (m τ : ℕ) (q : Bool × Bool) : (prow m τ q).length = 2 * m := length_ofFn _ _
 
-/-- Every string of the instance has `2 * (2 * B + 2)` bits. -/
+/-- Every string of the instance has `2 * (2 * B + 2)` bits.
+
+Source: derived here. -/
 theorem length_of_mem_csRows (B : ℕ) (φ : CNF) (s : List Bool) (hs : s ∈ csRows B φ) :
     s.length = 2 * (2 * B + 2) := by
   simp only [csRows, List.mem_append, List.mem_cons, List.mem_map, List.mem_range,
@@ -174,12 +194,14 @@ theorem length_of_mem_csRows (B : ℕ) (φ : CNF) (s : List Bool) (hs : s ∈ cs
   · exact length_prow _ _ _
   · exact length_crow _ _
 
-/-- The instance of a dense formula is well formed. -/
+/-- The instance of a dense formula is well formed.
+
+Source: derived here. -/
 theorem wellFormed_csInst (B : ℕ) (φ : CNF) : WellFormed (csInst B φ) := by
   intro s hs t ht
   rw [length_of_mem_csRows B φ s hs, length_of_mem_csRows B φ t ht]
 
-theorem one_le_of_sum_eq {m : ℕ} (f : ℕ → ℕ) (h1 : ∀ i < m, 1 ≤ f i)
+private theorem one_le_of_sum_eq {m : ℕ} (f : ℕ → ℕ) (h1 : ∀ i < m, 1 ≤ f i)
     (hs : ∑ i ∈ Finset.range m, f i = m) : ∀ i < m, f i = 1 := by
   intro i hi
   by_contra hne
@@ -191,7 +213,9 @@ theorem one_le_of_sum_eq {m : ℕ} (f : ℕ → ℕ) (h1 : ∀ i < m, 1 ≤ f i)
   omega
 
 /-- A formula whose clauses have at most `B` slots is satisfiable exactly when its CLOSEST STRING
-instance is feasible. -/
+instance is feasible.
+
+Source: derived here. -/
 theorem feasible_csInst_iff (B : ℕ) (φ : CNF) (hφ : ∀ C ∈ φ, C.length ≤ B) :
     ClosestStringFeasible (csInst B φ) ↔ ∃ a, cnfSat φ a := by
   have hZ : (csRows B φ).getD 0 [] = ofFn (2 * B + 2) (fun _ => (false, false)) := by

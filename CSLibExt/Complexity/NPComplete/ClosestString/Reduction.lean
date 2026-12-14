@@ -81,7 +81,9 @@ theorem prow_eq (m τ : ℕ) (hτ : τ < m) (q : Bool × Bool) :
     exact ofFn_congr d (fun i hi => by simp [show τ + 1 + i ≠ τ by omega])
   simp only [h1, h2, h3, show τ + 1 + d - 1 - τ = d by omega]
 
-/-- The pair of the clause string at pair index `i`, without the tail. -/
+/-- The pair of the clause string at pair index `i`, without the tail.
+
+Source: derived here. -/
 def sp (C : Clause) (i : ℕ) : Bool × Bool := slotPair (C.getD (i / 2) none) (i % 2)
 
 theorem slotBits_eq (s : Option Bool) :
@@ -131,14 +133,18 @@ theorem flat_range (C : Clause) (d : ℕ) :
     simp [slotBits, List.append_assoc]
 
 /-- The string that the clause machine builds for a clause of at most `B` slots is the string
-`crow B C` of the instance. -/
+`crow B C` of the instance.
+
+Source: derived here. -/
 theorem rowOf_eq_crow (B : ℕ) (C : Clause) (h : C.length ≤ B) : rowOf B C = crow B C := by
   rw [crow_eq, rowOf]
   obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
   rw [flat_range]
   simp
 
-/-- A clause read from the bits of a formula has at most as many slots as there are bits. -/
+/-- A clause read from the bits of a formula has at most as many slots as there are bits.
+
+Source: derived here. -/
 theorem decodeAux_length_le : ∀ (n : ℕ) (w : List Bool) (cur : Clause), w.length ≤ n →
     ∀ C ∈ decodeAux w cur, C.length ≤ w.length + cur.length := by
   intro n
@@ -180,18 +186,24 @@ theorem filter_odd_range (B : ℕ) :
     simp [show (2 * B + 2) % 2 = 0 by omega, show (2 * B + 2 + 1) % 2 = 1 by omega]
     ring
 
-/-- The strings of the instance that the machines build. -/
+/-- The strings of the instance that the machines build.
+
+Source: derived here. -/
 def rowsMach (B : ℕ) (w : List Bool) : List (List Bool) :=
   [List.replicate (4 * B + 4) false, List.replicate (4 * B + 4) true] ++
     (List.range (2 * B + 2)).map (rowE (4 * B + 2)) ++
     ((List.range (2 * B + 2)).filter (fun τ => τ % 2 = 1)).map (rowU (4 * B + 2)) ++
     (decodeAux w []).map (rowOf B)
 
-/-- The instance that the machines build for a dense formula. -/
+/-- The instance that the machines build for a dense formula.
+
+Source: derived here. -/
 def csInstOf (w : List Bool) : ClosestStringInstance :=
   (rowsMach w.length w, 2 * w.length + 2)
 
-/-- The instance built by the machines is the instance `csInst` of the formula decoded from `w`. -/
+/-- The instance built by the machines is the instance `csInst` of the formula decoded from `w`.
+
+Source: derived here. -/
 theorem csInstOf_eq (w : List Bool) : csInstOf w = csInst w.length (decodeCNF w) := by
   set B := w.length with hB
   unfold csInstOf csInst rowsMach csRows
@@ -229,7 +241,9 @@ theorem csInstOf_eq (w : List Bool) : csInstOf w = csInst w.length (decodeCNF w)
     simpa using this
   rw [hz, ho, he, hu, hc]
 
-/-- The first stage of the reduction: the strings with ones at one pair, built by the machines. -/
+/-- The first stage of the reduction: the strings with ones at one pair, built by the machines.
+
+Source: derived here. -/
 def stage2 (w : List Bool) : St2 :=
   ⟨[], List.replicate (2 * (2 * w.length + 2)) false, [], false, 2 * w.length + 2,
     (List.range (2 * w.length + 2)).map (rowE (4 * w.length + 2)),
@@ -238,7 +252,9 @@ def stage2 (w : List Bool) : St2 :=
 
 theorem isPolyTime_stage2' : IsPolyTime stage2 := isPolyTime_stage2
 
-/-- The instance of the reduction is computable in polynomial time from the bits of the formula. -/
+/-- The instance of the reduction is computable in polynomial time from the bits of the formula.
+
+Source: derived here. -/
 theorem isPolyTime_csInstOf : IsPolyTime csInstOf := by
   obtain ⟨q, hq⟩ := tick3_orbit
   have h := isPolyTime_fueled (init := init3) rep_init3.isPolyTime rep_tick3.isPolyTime q hq
@@ -275,7 +291,9 @@ theorem isPolyTime_csInstOf : IsPolyTime csInstOf := by
   rw [e, e']
   rfl
 
-/-- Framing every bit of a bit string: the encoding of a list of bits. -/
+/-- Framing every bit of a bit string: the encoding of a list of bits.
+
+Source: derived here. -/
 def frameBits : List Bool → List Bool :=
   scan (fun (_ : Unit) b => ((), [true, b, false])) (fun _ => []) ()
 
@@ -299,7 +317,9 @@ theorem closestStringDec_bitEncode (i : ClosestStringInstance) :
     closestStringDec (bitEncode i) = decide (WellFormed i ∧ ClosestStringFeasible i) := by
   simp [closestStringDec, bitDecode_bitEncode]
 
-/-- **Dense CNF-SAT reduces to CLOSEST STRING.** -/
+/-- **Dense CNF-SAT reduces to CLOSEST STRING.**
+
+Source: derived here. -/
 theorem denseSat_polyManyOneRed_closestString :
     Cslib.Complexity.PolyManyOneRed denseSatDec closestStringDec := by
   refine ⟨fun w => bitEncode (csInstOf w), isPolyTime_reduce, fun w => ?_⟩
@@ -319,7 +339,8 @@ on every bit string.
 For the underlying NP-hardness result: J. K. Lanctot et al., "Distinguishing string selection
 problems" (2003); M. Frances and A. Litman, "On covering problems of codes" (1997). -/
 theorem satDec_polyManyOneRed_closestString :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec closestStringDec :=
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec closestStringDec :=
   Cslib.Complexity.PolyManyOneRed.trans
     (Cslib.Complexity.CookLevin.Hardness.denseSatDec_npHard _
       MetaMathlibExt.cook_levin_SAT_np_complete.1)

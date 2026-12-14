@@ -34,7 +34,9 @@ open MetaMathlibExt ComplexityTheory BitstringEncoding
 
 /-- The iterates of a step function that appends to an output, where the other fields grow by a
 constant per step and one step appends at most `k` times their size, have polynomially long
-encodings. The output measure `O` is at most `K` times the length of the encoding. -/
+encodings. The output measure `O` is at most `K` times the length of the encoding.
+
+Source: derived here. -/
 theorem orbit_bound_weighted {β : Type} [BitstringEncoding β] (f : β → β) (A O : β → ℕ)
     (K k c₁ c₂ c₃ : ℕ) (hA : ∀ b, A (f b) ≤ A b + c₁) (hO : ∀ b, O (f b) ≤ O b + k * A b + c₂)
     (hs : ∀ b, (bitEncode b).length ≤ A b + O b + c₃) (hA' : ∀ b, A b ≤ (bitEncode b).length)
@@ -82,7 +84,9 @@ theorem orbit_bound_weighted {β : Type} [BitstringEncoding β] (f : β → β) 
 
 /-- The iterates of a step function that appends to an output, where the other fields grow by a
 constant per step and one step appends at most `k` times their size, have polynomially long
-encodings. -/
+encodings.
+
+Source: derived here. -/
 theorem orbit_bound {β : Type} [BitstringEncoding β] (f : β → β) (A O : β → ℕ) (k c₁ c₂ c₃ : ℕ)
     (hA : ∀ b, A (f b) ≤ A b + c₁) (hO : ∀ b, O (f b) ≤ O b + k * A b + c₂)
     (hs : ∀ b, (bitEncode b).length ≤ A b + O b + c₃) (hA' : ∀ b, A b ≤ (bitEncode b).length)
@@ -91,7 +95,9 @@ theorem orbit_bound {β : Type} [BitstringEncoding β] (f : β → β) (A O : β
       (bitEncode (f^[i] b)).length ≤ q.eval (bitEncode b).length :=
   orbit_bound_weighted f A O 1 k c₁ c₂ c₃ hA hO hs hA' (fun b => by simpa using hO' b)
 
-/-- A function computed by a fueled step machine is polynomial-time. -/
+/-- A function computed by a fueled step machine is polynomial-time.
+
+Source: derived here. -/
 theorem isPolyTime_fueled {α β γ : Type} [BitstringEncoding α] [BitstringEncoding β]
     [BitstringEncoding γ] {init : α → β} (hinit : IsPolyTime init) {step : β → β}
     (hstep : IsPolyTime step) (q : Polynomial ℕ)
@@ -101,7 +107,9 @@ theorem isPolyTime_fueled {α β γ : Type} [BitstringEncoding α] [BitstringEnc
     IsPolyTime (fun a => out (step^[(bitEncode (init a)).length + 1] (init a))) :=
   hinit.comp ((hstep.iterate_bound q hq).comp hout)
 
-/-- The encoding of a list of bits has three bits per element. -/
+/-- The encoding of a list of bits has three bits per element.
+
+Source: derived here. -/
 theorem length_bitEncode_listBool (l : List Bool) : (bitEncode l).length = 3 * l.length := by
   induction l with
   | nil => rfl
@@ -126,23 +134,31 @@ namespace Rep
 
 variable {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
 
-/-- Appending a constant list. -/
+/-- Appending a constant list.
+
+Source: derived here. -/
 theorem append_const (c : List β) : Rep (fun l : List β => l ++ c) :=
   Rep.comp (f := fun l : List β => (l, c)) (g := fun p : List β × List β => p.1 ++ p.2)
     (Rep.pair Rep.id (Rep.const c)) Rep.append
 
-/-- Prepending a constant list. -/
+/-- Prepending a constant list.
+
+Source: derived here. -/
 theorem const_append (c : List β) : Rep (fun l : List β => c ++ l) :=
   Rep.comp (f := fun l : List β => (c, l)) (g := fun p : List β × List β => p.1 ++ p.2)
     (Rep.pair (Rep.const c) Rep.id) Rep.append
 
-/-- A function of the context in a triple `(a, b, context)`. -/
+/-- A function of the context in a triple `(a, b, context)`.
+
+Source: derived here. -/
 theorem ctx {γ δ : Type} [BitstringEncoding γ] [BitstringEncoding δ] {f : γ → δ}
     (h : Rep f) : Rep (fun a : α × β × γ => f a.2.2) :=
   Rep.comp (f := fun a : α × β × γ => a.2.2) (g := f)
     (Rep.comp (f := fun a : α × β × γ => a.2) (g := fun u : β × γ => u.2) Rep.snd Rep.snd) h
 
-/-- The second component of a triple. -/
+/-- The second component of a triple.
+
+Source: derived here. -/
 theorem second {γ : Type} [BitstringEncoding γ] : Rep (fun a : α × β × γ => a.2.1) :=
   Rep.comp (f := fun a : α × β × γ => a.2) (g := fun u : β × γ => u.1) Rep.snd Rep.fst
 
