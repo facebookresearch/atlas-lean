@@ -1,6 +1,7 @@
 # Compact operators
 
 - [Compact operators](map-lcompletion.md)
+- [Completeness in the Schatten norm](completeness-in-the-schatten-norm.md)
 - [Compact Map LCompletion Linear](compact-map-lcompletion-linear.md)
 - [Compact Map LCompletion Linear tmul](compact-map-lcompletion-linear-tmul.md)
 - [Map LCompletion rank One](map-lcompletion-rank-one.md)

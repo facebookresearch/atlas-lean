@@ -32,7 +32,7 @@ import MathlibExt.Combinatorics.LittlewoodOfford
 
 Source: T. F. Bloom, Erdős Problems, Problem #362,
 https://www.erdosproblems.com/362 (status PROVED (LEAN)). UnsolvedMath record UM-30006838
-(`EP-362`), dataset ulamai/UnsolvedMath v1.8.0. Resolution: A. Sárközy and E. Szemerédi,
+(`EP-362`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. Resolution: A. Sárközy and E. Szemerédi,
 Über ein Problem von Erdős und Moser, Acta Arith. (1965), 205-208; G. Halász, Estimates for the
 concentration function of combinatorial number theory and probability, Period. Math. Hungar. (1977),
 197-211, erdosproblems.com/362: the first question answered by Sárközy and Szemerédi, the second by

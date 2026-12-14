@@ -187,6 +187,26 @@ theorem wlDistinguishesAt_mono {C : Type u} (initialG : V → C) (initialH : W �
   intro hcon
   exact h (wlColors_eq_of_le G H initialG initialH hk hcon)
 
+/-- One refinement step preserves a factorization of colors: if equal round-`j` colors
+across `G` and `H` imply equal round-`l` colors, then two vertices with equal colors at
+rounds `j + 1` and `l` have equal colors at round `l + 1`. -/
+private theorem wlColor_succ_eq_of_factor {V W : Type*} [Fintype V] [Fintype W]
+    (G : SimpleGraph V) [DecidableRel G.Adj] (H : SimpleGraph W)
+    [DecidableRel H.Adj] {C : Type u} (initialG : V → C) (initialH : W → C)
+    {j l : ℕ} {v : V} {w : W}
+    (hfac : ∀ (x : V) (y : W), wlColor G initialG j x = wlColor H initialH j y →
+      wlColor G initialG l x = wlColor H initialH l y)
+    (hj : wlColor G initialG (j + 1) v = wlColor H initialH (j + 1) w)
+    (hl : wlColor G initialG l v = wlColor H initialH l w) :
+    wlColor G initialG (l + 1) v = wlColor H initialH (l + 1) w := by
+  have hnb : (G.neighborFinset v).val.map (wlColor G initialG j) =
+      (H.neighborFinset w).val.map (wlColor H initialH j) := by
+    have h2 := congrArg (fun c => c.2) hj
+    rwa [wlColor_succ, wlColor_succ] at h2
+  have hnbL := Multiset.map_eq_of_factor (wlColor G initialG j)
+    (wlColor G initialG l) (wlColor H initialH j) (wlColor H initialH l) hfac _ _ hnb
+  rw [wlColor_succ G initialG l v, wlColor_succ H initialH l w, hl, hnbL]
+
 /-- Stabilization persistence on a single graph: if rounds `k` and `k + 1` induce the same
 color equality relation on `V`, then every later round `m ≥ k` induces that same equality
 relation. -/
@@ -215,19 +235,10 @@ theorem wlColor_eq_iff_of_stabilizes {C : Type u} (initial : V → C) {k m : ℕ
         have hkk : wlColor G initial k u = wlColor G initial k v :=
           wlColor_eq_of_le G G initial initial (Nat.le_add_right k d) hkd
         have hk1 := hstab u v hkk
-        have hnb : (G.neighborFinset u).val.map (wlColor G initial k) =
-            (G.neighborFinset v).val.map (wlColor G initial k) := by
-          have h2 := congrArg (fun c => c.2) hk1
-          rwa [wlColor_succ, wlColor_succ] at h2
         have hfacD : ∀ x y : V, wlColor G initial k x = wlColor G initial k y →
             wlColor G initial (k + d) x = wlColor G initial (k + d) y :=
           fun x y hxy => (ih x y).mpr hxy
-        have hnbD := Multiset.map_eq_of_factor (wlColor G initial k)
-          (wlColor G initial (k + d)) (wlColor G initial k)
-          (wlColor G initial (k + d)) hfacD _ _ hnb
-        have eU := wlColor_succ G initial (k + d) u
-        have eV := wlColor_succ G initial (k + d) v
-        rw [eU, eV, hkd, hnbD]
+        exact wlColor_succ_eq_of_factor G G initial initial hfacD hk1 hkd
 
 /-- A surjection between finite types of equal cardinality is injective. -/
 private theorem Function.Injective.of_surjective_of_card_eq {α β : Type*}
@@ -271,48 +282,14 @@ private theorem stabilized_of_image_card_eq {V : Type*} [Fintype V]
     ∀ u v : V, wlColor G initial k u = wlColor G initial k v →
       wlColor G initial (k + 1) u = wlColor G initial (k + 1) v := by
   classical
-  have hmem : ∀ c : ↥(Finset.univ.image (wlColor G initial (k + 1))), (c.val).1 ∈
-      Finset.univ.image (wlColor G initial k) := by
-    intro c
-    obtain ⟨v, _, hvv⟩ := Finset.mem_image.mp c.property
-    have e1 := wlColor_fst_succ G initial k v
-    rw [← hvv, ← e1]
-    exact Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩
-  have hsurj : Function.Surjective
-      (fun c : ↥(Finset.univ.image (wlColor G initial (k + 1))) =>
-        (⟨(c.val).1, hmem c⟩ :
-          ↥(Finset.univ.image (wlColor G initial k)))) := by
-    intro t
-    obtain ⟨v, _, hvv⟩ := Finset.mem_image.mp t.property
-    refine ⟨⟨wlColor G initial (k + 1) v, ?_⟩, ?_⟩
-    · exact Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩
-    · apply Subtype.ext
-      change (wlColor G initial (k + 1) v).1 = t.val
-      have e1 := wlColor_fst_succ G initial k v
-      rw [← e1]
-      exact hvv
-  have hcard : Fintype.card ↥(Finset.univ.image (wlColor G initial (k + 1))) =
-      Fintype.card ↥(Finset.univ.image (wlColor G initial k)) := by
-    rw [Fintype.card_coe, Fintype.card_coe, h]
-  have hinj := Function.Injective.of_surjective_of_card_eq hsurj hcard
+  rw [image_fst_eq G initial k] at h
+  have hinj := Finset.card_image_iff.mp h
   intro u v huv
-  have hsu : wlColor G initial (k + 1) u ∈
-      Finset.univ.image (wlColor G initial (k + 1)) :=
-    Finset.mem_image.mpr ⟨u, Finset.mem_univ u, rfl⟩
-  have hsv : wlColor G initial (k + 1) v ∈
-      Finset.univ.image (wlColor G initial (k + 1)) :=
-    Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩
-  have h_eq : (⟨wlColor G initial (k + 1) u, hsu⟩ :
-        ↥(Finset.univ.image (wlColor G initial (k + 1)))) =
-      ⟨wlColor G initial (k + 1) v, hsv⟩ := by
-    apply hinj
-    apply Subtype.ext
-    change (wlColor G initial (k + 1) u).1 = (wlColor G initial (k + 1) v).1
-    have eU := wlColor_fst_succ G initial k u
-    have eV := wlColor_fst_succ G initial k v
-    rw [← eU, ← eV]
-    exact huv
-  exact congrArg Subtype.val h_eq
+  apply hinj (Finset.mem_image_of_mem _ (Finset.mem_univ u))
+    (Finset.mem_image_of_mem _ (Finset.mem_univ v))
+  change (wlColor G initial (k + 1) u).1 = (wlColor G initial (k + 1) v).1
+  rw [← wlColor_fst_succ, ← wlColor_fst_succ]
+  exact huv
 
 /-- On a finite graph, color refinement stabilizes at some round `k ≤ card - 1`. -/
 private theorem exists_stabilized_le_card_sub_one {V : Type*} [Fintype V]
@@ -416,19 +393,8 @@ private theorem wlColors_eq_upward_of_cross_stabilizes {V W : Type*}
             wlColor H initialH (k + (d + 1) + 1) w := by
         intro v w hvw
         have e : k + (d + 1) = (k + d) + 1 := by omega
-        rw [e] at hvw
-        have hnb : (G.neighborFinset v).val.map (wlColor G initialG (k + d)) =
-            (H.neighborFinset w).val.map (wlColor H initialH (k + d)) := by
-          have h2 := congrArg (fun c => c.2) hvw
-          rwa [wlColor_succ, wlColor_succ] at h2
-        have hnbS := Multiset.map_eq_of_factor (wlColor G initialG (k + d))
-          (wlColor G initialG ((k + d) + 1)) (wlColor H initialH (k + d))
-          (wlColor H initialH ((k + d) + 1)) hQd _ _ hnb
-        have e2 : k + (d + 1) + 1 = ((k + d) + 1) + 1 := by omega
-        rw [e2]
-        have eV := wlColor_succ G initialG ((k + d) + 1) v
-        have eW := wlColor_succ H initialH ((k + d) + 1) w
-        rw [eV, eW, hvw, hnbS]
+        rw [e] at hvw ⊢
+        exact wlColor_succ_eq_of_factor G H initialG initialH hQd hvw hvw
       exact ⟨hP, hQ⟩
 
 /-- Cross-graph stabilization persistence: if `G` and `H` have the same 1-WL color multiset
@@ -481,85 +447,14 @@ private theorem cross_stabilized_of_joint_card_eq {V W : Type*} [Fintype V]
     ∀ (v : V) (w : W), wlColor G initialG k v = wlColor H initialH k w →
       wlColor G initialG (k + 1) v = wlColor H initialH (k + 1) w := by
   classical
-  set SU := ((Finset.univ.image (wlColor G initialG (k + 1))) ∪
-    (Finset.univ.image (wlColor H initialH (k + 1))))
-  set TU := ((Finset.univ.image (wlColor G initialG k)) ∪
-    (Finset.univ.image (wlColor H initialH k)))
-  have hmem : ∀ c : ↥SU, (c.val).1 ∈ TU := by
-    intro c
-    have hcprop : c.val ∈ ((Finset.univ.image (wlColor G initialG (k + 1))) ∪
-      (Finset.univ.image (wlColor H initialH (k + 1)))) := c.property
-    rcases Finset.mem_union.mp hcprop with hc | hc
-    · obtain ⟨v, _, hvv⟩ := Finset.mem_image.mp hc
-      have e1 := wlColor_fst_succ G initialG k v
-      rw [← hvv, ← e1]
-      change wlColor G initialG k v ∈ ((Finset.univ.image (wlColor G initialG k)) ∪
-        (Finset.univ.image (wlColor H initialH k)))
-      exact Finset.mem_union.mpr (Or.inl
-        (Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩))
-    · obtain ⟨w, _, hww⟩ := Finset.mem_image.mp hc
-      have e1 := wlColor_fst_succ H initialH k w
-      rw [← hww, ← e1]
-      change wlColor H initialH k w ∈ ((Finset.univ.image (wlColor G initialG k)) ∪
-        (Finset.univ.image (wlColor H initialH k)))
-      exact Finset.mem_union.mpr (Or.inr
-        (Finset.mem_image.mpr ⟨w, Finset.mem_univ w, rfl⟩))
-  have hsurj : Function.Surjective
-      (fun c : ↥SU => (⟨(c.val).1, hmem c⟩ : ↥TU)) := by
-    intro t
-    have htprop : t.val ∈ ((Finset.univ.image (wlColor G initialG k)) ∪
-      (Finset.univ.image (wlColor H initialH k))) := t.property
-    rcases Finset.mem_union.mp htprop with ht | ht
-    · obtain ⟨v, _, hvv⟩ := Finset.mem_image.mp ht
-      refine ⟨⟨wlColor G initialG (k + 1) v, ?_⟩, ?_⟩
-      · change wlColor G initialG (k + 1) v ∈
-          ((Finset.univ.image (wlColor G initialG (k + 1))) ∪
-          (Finset.univ.image (wlColor H initialH (k + 1))))
-        exact Finset.mem_union.mpr (Or.inl
-          (Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩))
-      · apply Subtype.ext
-        change (wlColor G initialG (k + 1) v).1 = t.val
-        have e1 := wlColor_fst_succ G initialG k v
-        rw [← e1]
-        exact hvv
-    · obtain ⟨w, _, hww⟩ := Finset.mem_image.mp ht
-      refine ⟨⟨wlColor H initialH (k + 1) w, ?_⟩, ?_⟩
-      · change wlColor H initialH (k + 1) w ∈
-          ((Finset.univ.image (wlColor G initialG (k + 1))) ∪
-          (Finset.univ.image (wlColor H initialH (k + 1))))
-        exact Finset.mem_union.mpr (Or.inr
-          (Finset.mem_image.mpr ⟨w, Finset.mem_univ w, rfl⟩))
-      · apply Subtype.ext
-        change (wlColor H initialH (k + 1) w).1 = t.val
-        have e1 := wlColor_fst_succ H initialH k w
-        rw [← e1]
-        exact hww
-  have hcard : Fintype.card ↥SU = Fintype.card ↥TU := by
-    rw [Fintype.card_coe, Fintype.card_coe, h]
-  have hinj := Function.Injective.of_surjective_of_card_eq hsurj hcard
+  rw [image_fst_eq G initialG k, image_fst_eq H initialH k, ← Finset.image_union] at h
+  have hinj := Finset.card_image_iff.mp h
   intro v w hvw
-  have hsv : wlColor G initialG (k + 1) v ∈ SU := by
-    change wlColor G initialG (k + 1) v ∈
-      ((Finset.univ.image (wlColor G initialG (k + 1))) ∪
-      (Finset.univ.image (wlColor H initialH (k + 1))))
-    exact Finset.mem_union.mpr (Or.inl
-      (Finset.mem_image.mpr ⟨v, Finset.mem_univ v, rfl⟩))
-  have hsw : wlColor H initialH (k + 1) w ∈ SU := by
-    change wlColor H initialH (k + 1) w ∈
-      ((Finset.univ.image (wlColor G initialG (k + 1))) ∪
-      (Finset.univ.image (wlColor H initialH (k + 1))))
-    exact Finset.mem_union.mpr (Or.inr
-      (Finset.mem_image.mpr ⟨w, Finset.mem_univ w, rfl⟩))
-  have h_eq : (⟨wlColor G initialG (k + 1) v, hsv⟩ : ↥SU) =
-      ⟨wlColor H initialH (k + 1) w, hsw⟩ := by
-    apply hinj
-    apply Subtype.ext
-    change (wlColor G initialG (k + 1) v).1 = (wlColor H initialH (k + 1) w).1
-    have eV := wlColor_fst_succ G initialG k v
-    have eW := wlColor_fst_succ H initialH k w
-    rw [← eV, ← eW]
-    exact hvw
-  exact congrArg Subtype.val h_eq
+  apply hinj (Finset.mem_union_left _ (Finset.mem_image_of_mem _ (Finset.mem_univ v)))
+    (Finset.mem_union_right _ (Finset.mem_image_of_mem _ (Finset.mem_univ w)))
+  change (wlColor G initialG (k + 1) v).1 = (wlColor H initialH (k + 1) w).1
+  rw [← wlColor_fst_succ, ← wlColor_fst_succ]
+  exact hvw
 
 /-- A map whose image has full cardinality is injective. -/
 private theorem Function.Injective.of_image_card_eq {V C : Type*} [Fintype V]
@@ -725,6 +620,23 @@ private theorem image_eq_of_wlColors_eq {V W : Type*} [Fintype V] [Fintype W]
   rw [← Finset.image_toFinset, ← Finset.image_toFinset,
     Finset.val_toFinset, Finset.val_toFinset] at hT
   exact hT
+
+/-- If every vertex whose `f`-value equals that of `x` is `x` itself or `u`, then `u` is
+adjacent to `x` if and only if `f x` occurs in the multiset of `f`-values of the neighbors
+of `u`. -/
+private theorem adj_iff_mem_map_neighborFinset {V D : Type*} [Fintype V]
+    (G : SimpleGraph V) [DecidableRel G.Adj] {f : V → D} (u x : V)
+    (hx : ∀ y : V, f y = f x → y = x ∨ y = u) :
+    G.Adj u x ↔ f x ∈ (G.neighborFinset u).val.map f := by
+  constructor
+  · intro hadj
+    exact Multiset.mem_map_of_mem f ((G.mem_neighborFinset u x).mpr hadj)
+  · intro hmem
+    obtain ⟨y, hy, hyx⟩ := Multiset.mem_map.mp hmem
+    have hadj : G.Adj u y := (G.mem_neighborFinset u y).mp (Finset.mem_val.mp hy)
+    rcases hx y hyx with rfl | rfl
+    · exact hadj
+    · exact absurd hadj G.irrefl
 
 /-- Cross-graph 1-WL stabilization bound: if two finite colored graphs `G` and `H` have the
 same 1-WL color multiset at round `min (Fintype.card V) (Fintype.card W) - 1`, then they
@@ -958,11 +870,11 @@ theorem wlColors_eq_of_eq_at_min_card_sub_one {C : Type u}
           rw [hR] at hKv
           exact wlColor_eq_of_le H G initialH initialG (Nat.le_add_right R 1)
             hKv
-        have huniqT : ∀ w : V, (∀ y : V, wlColor G initialG R y =
-            wlColor G initialG R w → y = w) →
+        have huniqT : ∀ w w' : V, (∀ y : V, wlColor G initialG R y =
+            wlColor G initialG R w → y = w ∨ y = w') →
             ∀ y : W, wlColor H initialH R y =
-              wlColor H initialH R (φe w) → y = φe w := by
-          intro w hw y hy
+              wlColor H initialH R (φe w) → y = φe w ∨ y = φe w' := by
+          intro w w' hw y hy
           have e1 := hcR (φe.symm y)
           rw [Equiv.apply_symm_apply] at e1
           have e2 := hcR w
@@ -970,9 +882,7 @@ theorem wlColors_eq_of_eq_at_min_card_sub_one {C : Type u}
               wlColor G initialG R w := by
             rw [← e1, ← e2]
             exact hy
-          have e4 := hw _ e3
-          have e5 := congrArg ⇑φe e4
-          rwa [Equiv.apply_symm_apply] at e5
+          exact (hw _ e3).imp φe.symm_apply_eq.mp φe.symm_apply_eq.mp
         have hclass : ∀ w : V, (∀ y : V, wlColor G initialG R y =
             wlColor G initialG R w → y = w) ∨ (w = p ∨ w = q) := by
           intro w
@@ -984,58 +894,17 @@ theorem wlColors_eq_of_eq_at_min_card_sub_one {C : Type u}
             · exact h
             · exact absurd (Or.inr h2) hw
             · exact absurd (Or.inl h2) hw
-        have eGqp : G.Adj q p ↔ wlColor G initialG R p ∈
-            (G.neighborFinset q).val.map (wlColor G initialG R) := by
-          constructor
-          · intro hadj
-            have hmem : p ∈ G.neighborFinset q :=
-              (SimpleGraph.mem_neighborFinset G q p).mpr hadj
-            exact Multiset.mem_map_of_mem _ hmem
-          · intro hmem
-            obtain ⟨y, hy, hyx⟩ := Multiset.mem_map.mp hmem
-            have hyu : y ∈ G.neighborFinset q := Finset.mem_val.mp hy
-            rcases huniq y p hyx with h | ⟨_, h2⟩ | ⟨h1, _⟩
-            · rw [h] at hyu
-              exact (SimpleGraph.mem_neighborFinset G q p).mp hyu
-            · exact absurd h2 hpq
-            · rw [h1] at hyu
-              have hadjqq : G.Adj q q :=
-                (SimpleGraph.mem_neighborFinset G q q).mp hyu
-              exact absurd hadjqq G.irrefl
-        have eHqp : H.Adj (φe q) (φe p) ↔ wlColor H initialH R (φe p) ∈
-            (H.neighborFinset (φe q)).val.map (wlColor H initialH R) := by
-          constructor
-          · intro hadj
-            have hmem : φe p ∈ H.neighborFinset (φe q) :=
-              (SimpleGraph.mem_neighborFinset H (φe q) (φe p)).mpr hadj
-            exact Multiset.mem_map_of_mem _ hmem
-          · intro hmem
-            obtain ⟨y, hy, hyx⟩ := Multiset.mem_map.mp hmem
-            have hyu : y ∈ H.neighborFinset (φe q) := Finset.mem_val.mp hy
-            have e1 := hcR (φe.symm y)
-            rw [Equiv.apply_symm_apply] at e1
-            have e2 : wlColor G initialG R (φe.symm y) =
-                wlColor G initialG R p := by
-              have ep := hcR p
-              rw [← e1, hyx, ep]
-            rcases huniq (φe.symm y) p e2 with h | ⟨_, h2⟩ | ⟨h1, _⟩
-            · have hey : y = φe p := by
-                have hh := congrArg ⇑φe h
-                rwa [Equiv.apply_symm_apply] at hh
-              subst hey
-              exact (SimpleGraph.mem_neighborFinset H (φe q) (φe p)).mp hyu
-            · exact absurd h2 hpq
-            · have hey : y = φe q := by
-                have hh := congrArg ⇑φe h1
-                rwa [Equiv.apply_symm_apply] at hh
-              subst hey
-              have hadjqq : H.Adj (φe q) (φe q) :=
-                (SimpleGraph.mem_neighborFinset H (φe q) (φe q)).mp hyu
-              exact absurd hadjqq H.irrefl
+        have hpair : ∀ y : V, wlColor G initialG R y = wlColor G initialG R p →
+            y = p ∨ y = q := by
+          intro y hy
+          rcases huniq y p hy with h | ⟨h, _⟩ | ⟨h, _⟩
+          · exact Or.inl h
+          · exact Or.inl h
+          · exact Or.inr h
         have e_qp : G.Adj q p ↔ H.Adj (φe q) (φe p) := by
-          have hMqp := hM q
-          have hcp := hcR p
-          rw [eGqp, eHqp, ← hcp, hMqp]
+          rw [adj_iff_mem_map_neighborFinset G q p hpair,
+            adj_iff_mem_map_neighborFinset H (φe q) (φe p) (huniqT p q hpair),
+            ← hcR p, hM q]
         have e_pq : G.Adj p q ↔ H.Adj (φe p) (φe q) := by
           rw [show G.Adj p q ↔ G.Adj q p from
               ⟨fun h => h.symm, fun h => h.symm⟩,
@@ -1045,78 +914,17 @@ theorem wlColors_eq_of_eq_at_min_card_sub_one {C : Type u}
         have hedge : ∀ u₁ u₂ : V, G.Adj u₁ u₂ ↔ H.Adj (φe u₁) (φe u₂) := by
           intro u₁ u₂
           rcases hclass u₂ with h2uniq | h2pair
-          · have e1 : G.Adj u₁ u₂ ↔ wlColor G initialG R u₂ ∈
-                (G.neighborFinset u₁).val.map (wlColor G initialG R) := by
-              constructor
-              · intro hadj
-                have hmem : u₂ ∈ G.neighborFinset u₁ :=
-                  (SimpleGraph.mem_neighborFinset G u₁ u₂).mpr hadj
-                exact Multiset.mem_map_of_mem _ hmem
-              · intro hmem
-                obtain ⟨y, hy, hyx⟩ := Multiset.mem_map.mp hmem
-                have hyu : y ∈ G.neighborFinset u₁ := Finset.mem_val.mp hy
-                have heq : y = u₂ := h2uniq y hyx
-                rw [heq] at hyu
-                exact (SimpleGraph.mem_neighborFinset G u₁ u₂).mp hyu
-            have e2 : H.Adj (φe u₁) (φe u₂) ↔
-                wlColor H initialH R (φe u₂) ∈
-                (H.neighborFinset (φe u₁)).val.map (wlColor H initialH R) := by
-              constructor
-              · intro hadj
-                have hmem : φe u₂ ∈ H.neighborFinset (φe u₁) :=
-                  (SimpleGraph.mem_neighborFinset H (φe u₁) (φe u₂)).mpr hadj
-                exact Multiset.mem_map_of_mem _ hmem
-              · intro hmem
-                obtain ⟨y, hy, hyx⟩ := Multiset.mem_map.mp hmem
-                have hyu : y ∈ H.neighborFinset (φe u₁) := Finset.mem_val.mp hy
-                have huniqW := huniqT u₂ h2uniq
-                have heq : y = φe u₂ := huniqW y hyx
-                subst heq
-                exact (SimpleGraph.mem_neighborFinset H (φe u₁) (φe u₂)).mp hyu
-            have hM1 := hM u₁
-            have hc2 := hcR u₂
-            rw [e1, e2, ← hc2, hM1]
+          · have h2 : ∀ y : V, wlColor G initialG R y = wlColor G initialG R u₂ →
+                y = u₂ ∨ y = u₁ := fun y hy => Or.inl (h2uniq y hy)
+            rw [adj_iff_mem_map_neighborFinset G u₁ u₂ h2,
+              adj_iff_mem_map_neighborFinset H (φe u₁) (φe u₂) (huniqT u₂ u₁ h2),
+              ← hcR u₂, hM u₁]
           · rcases hclass u₁ with h1uniq | h1pair
-            · have e1 : G.Adj u₁ u₂ ↔ wlColor G initialG R u₁ ∈
-                  (G.neighborFinset u₂).val.map (wlColor G initialG R) := by
-                constructor
-                · intro hadj
-                  have hadj' := hadj.symm
-                  have hmem : u₁ ∈ G.neighborFinset u₂ :=
-                    (SimpleGraph.mem_neighborFinset G u₂ u₁).mpr hadj'
-                  exact Multiset.mem_map_of_mem _ hmem
-                · intro hmem
-                  obtain ⟨y, hy, hyx⟩ := Multiset.mem_map.mp hmem
-                  have hyu : y ∈ G.neighborFinset u₂ := Finset.mem_val.mp hy
-                  have heq : y = u₁ := h1uniq y hyx
-                  rw [heq] at hyu
-                  have hadj2 : G.Adj u₂ u₁ :=
-                    (SimpleGraph.mem_neighborFinset G u₂ u₁).mp hyu
-                  exact hadj2.symm
-              have e2 : H.Adj (φe u₁) (φe u₂) ↔
-                  wlColor H initialH R (φe u₁) ∈
-                  (H.neighborFinset (φe u₂)).val.map
-                    (wlColor H initialH R) := by
-                constructor
-                · intro hadj
-                  have hadj' := hadj.symm
-                  have hmem : φe u₁ ∈ H.neighborFinset (φe u₂) :=
-                    (SimpleGraph.mem_neighborFinset H (φe u₂) (φe u₁)).mpr
-                      hadj'
-                  exact Multiset.mem_map_of_mem _ hmem
-                · intro hmem
-                  obtain ⟨y, hy, hyx⟩ := Multiset.mem_map.mp hmem
-                  have hyu : y ∈ H.neighborFinset (φe u₂) :=
-                    Finset.mem_val.mp hy
-                  have huniqW := huniqT u₁ h1uniq
-                  have heq : y = φe u₁ := huniqW y hyx
-                  subst heq
-                  have hadj2 : H.Adj (φe u₂) (φe u₁) :=
-                    (SimpleGraph.mem_neighborFinset H (φe u₂) (φe u₁)).mp hyu
-                  exact hadj2.symm
-              have hM2 := hM u₂
-              have hc1 := hcR u₁
-              rw [e1, e2, ← hc1, hM2]
+            · have h1 : ∀ y : V, wlColor G initialG R y = wlColor G initialG R u₁ →
+                  y = u₁ ∨ y = u₂ := fun y hy => Or.inl (h1uniq y hy)
+              rw [G.adj_comm, H.adj_comm, adj_iff_mem_map_neighborFinset G u₂ u₁ h1,
+                adj_iff_mem_map_neighborFinset H (φe u₂) (φe u₁) (huniqT u₁ u₂ h1),
+                ← hcR u₁, hM u₂]
             · rcases h2pair with h2p | h2q
               · rcases h1pair with h1p | h1q
                 · rw [h1p, h2p]

@@ -590,3 +590,35 @@ public theorem ncPullback_comp_homotopic {X Y Z : Prestack k} (f : X ⟶ Y) (g :
 end NC
 
 end MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic
+
+namespace WantedExt.AlgebraicGeometry.DerivedPullbackFunctorialityWanted
+
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.Opposite
+open MathlibExt.AlgebraicGeometry.SimplicialAlgebraGeometry
+open MathlibExt.AlgebraicGeometry.DerivedPrestackMapping
+open MathlibExt.AlgebraicGeometry.DerivedAffineFamilies
+open MathlibExt.AlgebraicGeometry.DerivedGlobalClosedForms
+open MathlibExt.AlgebraicGeometry.DerivedClosedFormComplexes
+open MathlibExt.Algebra.Homology.WeightedNegativeCyclicDiagrams
+
+universe u
+
+variable {k : Type u} [CommRing k]
+
+section NC
+
+variable {Q : AlgebraReplacementFunctor k} {D : AffineDRSystem Q} {p : ℕ}
+  {NC : NegativeCyclicDiagram D.functor (p : ℤ)}
+
+/-- Two lifts give cochain-homotopic global NC pullbacks. -/
+public theorem ncPullbackOf_homotopic {X Y : Prestack k} (f : X ⟶ Y)
+    (GY : GlobalNCModel D p NC Y) (GX : GlobalNCModel D p NC X)
+    {ℓ ℓ' : reindex f ⋙ GY.closed.diagram ⟶ GX.closed.diagram}
+    (hℓ : IsNCPullbackLift f GY GX ℓ) (hℓ' : IsNCPullbackLift f GY GX ℓ') :
+    Nonempty (Homotopy (ncPullbackOf f GY GX ℓ) (ncPullbackOf f GY GX ℓ')) :=
+  open MathlibExt.AlgebraicGeometry.DerivedPullbackFunctorialityNcPullbackCompHomotopic in
+  pullbackOf_homotopic f hℓ hℓ'
+
+end NC
+
+end WantedExt.AlgebraicGeometry.DerivedPullbackFunctorialityWanted

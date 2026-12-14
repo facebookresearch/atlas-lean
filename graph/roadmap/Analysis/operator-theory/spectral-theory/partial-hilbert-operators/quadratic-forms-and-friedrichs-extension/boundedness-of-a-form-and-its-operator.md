@@ -26,7 +26,7 @@ $$
 
 ## Expansion
 
-Attach the bounded-case equivalence of the shifted and ambient vector norms and the identification of their completions (§2.3, p. 82), the Hellinger–Toeplitz theorem (§2.2, Theorem 2.10, p. 76), and the polarization and parallelogram identities (§0.3, Problem 0.22, p. 25).
+Attach the closed semibounded form representation (Teschl, Theorem 2.14) and the form domain of the associated self-adjoint operator, including the shift to a nonnegative form. Attach the bounded-case equivalence of the shifted and ambient vector norms and the identification of their completions (§2.3, p. 82), the Hellinger–Toeplitz theorem (§2.2, Theorem 2.10, p. 76), and the polarization and parallelogram identities (§0.3, Problem 0.22, p. 25).
 
 ## Related topics
 

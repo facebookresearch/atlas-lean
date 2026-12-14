@@ -120,25 +120,13 @@ private theorem re_inner_apply_le_of_normal {E : Type*} [NormedAddCommGroup E]
       intro i _
       rw [smul_smul, mul_comm]
   have hself : ∑ i, ‖a i‖ ^ 2 = ‖x‖ ^ 2 := by
-    calc
-      ∑ i, ‖a i‖ ^ 2 = (⟪a, a⟫_ℂ).re := by
-        rw [PiLp.inner_apply]
-        change _ = Complex.reCLM (∑ i, ⟪a i, a i⟫_ℂ)
-        rw [map_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        exact (inner_self_eq_norm_sq (𝕜 := ℂ) (a i)).symm
-      _ = ‖x‖ ^ 2 := by
-        rw [show ⟪a, a⟫_ℂ = ⟪x, x⟫_ℂ from e.repr.inner_map_map x x]
-        exact inner_self_eq_norm_sq (𝕜 := ℂ) x
+    rw [← e.repr.norm_map x, EuclideanSpace.norm_sq_eq]
   calc
     (⟪x, T x⟫_ℂ).re = (⟪a, c⟫_ℂ).re := by
       rw [hxT, ← e.repr.inner_map_map]
       simp only [LinearIsometryEquiv.apply_symm_apply, a]
     _ = ∑ i, (μ i).re * ‖a i‖ ^ 2 := by
-      rw [PiLp.inner_apply]
-      change Complex.reCLM (∑ i, ⟪a i, c i⟫_ℂ) = _
-      rw [map_sum]
+      rw [PiLp.inner_apply, Complex.re_sum]
       apply Finset.sum_congr rfl
       intro i _
       change (⟪a i, μ i • a i⟫_ℂ).re = _
@@ -154,9 +142,7 @@ private noncomputable def complexCoordinates {m : ℕ} (v : EuclideanSpace ℝ (
 
 private theorem complexCoordinates_inner {m : ℕ} (v w : EuclideanSpace ℝ (Fin m)) :
     (⟪complexCoordinates v, complexCoordinates w⟫_ℂ).re = ⟪v, w⟫_ℝ := by
-  rw [PiLp.inner_apply, PiLp.inner_apply]
-  change Complex.reCLM (∑ i, ⟪complexCoordinates v i, complexCoordinates w i⟫_ℂ) = _
-  rw [map_sum]
+  rw [PiLp.inner_apply, PiLp.inner_apply, Complex.re_sum]
   apply Finset.sum_congr rfl
   intro i _
   simp [complexCoordinates, RCLike.inner_apply, mul_comm]
