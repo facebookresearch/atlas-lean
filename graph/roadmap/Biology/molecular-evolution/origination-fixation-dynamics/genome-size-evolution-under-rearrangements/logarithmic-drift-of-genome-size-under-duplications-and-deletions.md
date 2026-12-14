@@ -1,6 +1,6 @@
 # Logarithmic drift of genome size under duplications and deletions
 
-**Single-mutation chain.** Genome size $s \in \mathbb N$ changes by one mutation of one of four types, a mutation being of each type with probability $\mu_{\mathrm{kind}}/\mu$, where $\mu_{\mathrm{ins}}, \mu_{\mathrm{sdel}}, \mu_{\mathrm{dup}}, \mu_{\mathrm{ldel}} \ge 0$ are the per-base rates of the types and their total $\mu$ is positive:
+**[Single-mutation chain](../one-mutation-kernel.md).** Genome size $s \in \mathbb N$ changes by one mutation of one of four types, a mutation being of each type with probability $\mu_{\mathrm{kind}}/\mu$, where $\mu_{\mathrm{ins}}, \mu_{\mathrm{sdel}}, \mu_{\mathrm{dup}}, \mu_{\mathrm{ldel}} \ge 0$ are the per-base rates of the types and their total $\mu$ is positive:
 - small insertion: $+1, \dots, +l_{\mathrm{ins}}$ bases, with a law not depending on $s$;
 - small deletion: $-1, \dots, -l_{\mathrm{sdel}}$ bases (truncated at $0$), with a law not depending on $s$;
 - duplication: new size uniform on $\{s+1, \dots, 2s\}$ (from size $0$ the size stays $0$);
