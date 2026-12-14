@@ -11,6 +11,13 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.LinearAlgebra.Matrix.Defs
 public import Mathlib.Topology.MetricSpace.Basic
 
+import Mathlib.Analysis.SpecialFunctions.Exp
+import Mathlib.Topology.Algebra.Monoid
+import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Topology.Order.IntermediateValue
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+
 /-!
 # Fuzzy k-nearest-neighbour graph of spike waveforms
 
@@ -23,6 +30,11 @@ having a neighbour at positive distance and fewer than `log₂ k` neighbours wit
 scales `σᵢ > 0` solving the scale equation at every point, the directed weights lie in `[0, 1]`,
 the fuzzy graph `B` is symmetric, and every point is joined by an edge of weight `1` to a
 neighbour at the positive distance `ρᵢ`.
+
+`localScale_properties_and_fuzzyGraph_bounds` shows, under the same hypotheses, that each scale
+sum is strictly increasing and continuous in `σ > 0`, tends to the number of neighbours within
+`ρᵢ` as `σ → 0⁺` and to `k` as `σ → ∞`, so that the scale equation has exactly one positive
+solution; for such scales the fuzzy weights lie in `[0, 1]` and dominate both directed weights.
 
 Sources: E. K. Lee, H. Balasubramanian, A. Tsolias, S. U. Anakwe, M. Medalla, K. V. Shenoy and
 C. Chandrasekaran, "Non-linear dimensionality reduction on extracellular waveforms reveals cell
@@ -198,5 +210,142 @@ public theorem exists_unique_localScale_and_fuzzyGraph
     have hB : fuzzyGraph x nbrs hpos σ p j = 1 :=
       fuzzyGraph_eq_one_of_dirMatrix_eq_one x nbrs hpos σ p j hA
     exact ⟨j, hj_nbrs, hne, hj_pos, hdist, hB⟩
+
+open Filter Topology
+
+/-- **The local scales and the bounds of the fuzzy k-nearest-neighbour graph of spike
+waveforms.** Let `xᵢ` be waveforms in a pseudometric space, each with a set of `k` neighbours,
+let `ρᵢ = min {d(xᵢ, xⱼ) : xⱼ a neighbour of xᵢ, d(xᵢ, xⱼ) > 0}`, and assume that every point
+has a neighbour at positive distance and that fewer than `log₂ k` of its neighbours lie within
+distance `ρᵢ`; then `k ≥ 3`, since the neighbour at distance `ρᵢ` is one of those within distance
+`ρᵢ`, so that `1 < log₂ k`. Then at each `i` the function
+`σ ↦ ∑ⱼ exp(-max(0, d(xᵢ, xⱼ) - ρᵢ)/σ)` over the neighbours of `xᵢ` is strictly increasing and
+continuous on `(0, ∞)`, tends to the number of neighbours within distance `ρᵢ` as `σ → 0⁺` and to
+`k` as `σ → ∞`, and takes the value `log₂ k` at a unique `σᵢ > 0`. For any scales `σᵢ > 0`
+solving these equations, with `a_{ij}` and `B = A + Aᵀ - A ∘ Aᵀ` as in
+`exists_unique_localScale_and_fuzzyGraph`, every entry of `B` lies in `[0, 1]` and
+`b_{ij} ≥ max(a_{ij}, a_{ji})`.
+
+Derived here, not stated in the source: E. K. Lee et al., "Non-linear dimensionality reduction on
+extracellular waveforms reveals cell type diversity in premotor cortex", eLife 10 (2021), e67490,
+`https://doi.org/10.7554/eLife.67490`, Appendix 1, "UMAP dimensionality reduction", "Graph
+construction", set `σᵢ` "such that" the equation holds, without stating that it has a solution or
+a unique one, and state no bounds on the entries of `B`. -/
+public theorem localScale_properties_and_fuzzyGraph_bounds
+    {N : ℕ} {X : Type*} [PseudoMetricSpace X]
+    (x : Fin N → X) (nbrs : Fin N → Finset (Fin N)) (k : ℕ)
+    (hcard : ∀ i, (nbrs i).card = k)
+    (hpos : ∀ p, (posNbrs x nbrs p).Nonempty)
+    (hcount : ∀ p, (((nbrs p).filter
+      (fun j => dist (x p) (x j) ≤ localScale x nbrs p (hpos p))).card : ℝ) <
+      Real.logb 2 (k : ℝ)) :
+    (∀ i, StrictMonoOn (scaleSum x nbrs i (hpos i)) (Set.Ioi (0 : ℝ)))
+    ∧ (∀ i, ContinuousOn (scaleSum x nbrs i (hpos i)) (Set.Ioi (0 : ℝ)))
+    ∧ (∀ i, Tendsto (scaleSum x nbrs i (hpos i)) (𝓝[>] (0 : ℝ))
+        (𝓝 ((((nbrs i).filter
+          (fun j => dist (x i) (x j) ≤ localScale x nbrs i (hpos i))).card : ℝ))))
+    ∧ (∀ i, Tendsto (scaleSum x nbrs i (hpos i)) atTop (𝓝 (k : ℝ)))
+    ∧ (∀ i, ∃! σ : ℝ, 0 < σ ∧ scaleSum x nbrs i (hpos i) σ = Real.logb 2 (k : ℝ))
+    ∧ (∀ σ : Fin N → ℝ,
+        (∀ i, 0 < σ i ∧ scaleSum x nbrs i (hpos i) (σ i) = Real.logb 2 (k : ℝ)) →
+        (∀ p q, fuzzyGraph x nbrs hpos σ p q ∈ Set.Icc (0 : ℝ) 1)
+        ∧ ∀ p q, max (dirMatrix x nbrs hpos σ p q) (dirMatrix x nbrs hpos σ q p) ≤
+            fuzzyGraph x nbrs hpos σ p q) := by
+  -- Write `c i j = max 0 (d(xᵢ, xⱼ) - ρᵢ) ≥ 0`, so that `scaleSum` is `∑ⱼ exp(-cᵢⱼ/σ)`.
+  have hc0 (i j : Fin N) :
+      0 ≤ max 0 (dist (x i) (x j) - localScale x nbrs i (hpos i)) := le_max_left _ _
+  have hc_eq (i j : Fin N) :
+      max 0 (dist (x i) (x j) - localScale x nbrs i (hpos i)) = 0 ↔
+        dist (x i) (x j) ≤ localScale x nbrs i (hpos i) := by
+    rw [max_eq_left_iff, sub_nonpos]
+  -- `k > 0` and `log₂ k < k`, since fewer than `log₂ k` neighbours lie within `ρᵢ`.
+  have hlog (i : Fin N) : Real.logb 2 (k : ℝ) < k := by
+    have hk : 0 < k := by
+      rcases Nat.eq_zero_or_pos k with h | h
+      · have := hcount i
+        rw [h] at this
+        simp only [Nat.cast_zero, Real.logb_zero] at this
+        exact absurd this (not_lt.mpr (Nat.cast_nonneg _))
+      · exact h
+    have h1 : (k : ℝ) < 2 ^ k := by exact_mod_cast Nat.lt_two_pow_self
+    calc Real.logb 2 (k : ℝ) < Real.logb 2 ((2 : ℝ) ^ k) :=
+          Real.logb_lt_logb (by norm_num) (by exact_mod_cast hk) h1
+      _ = k := by rw [Real.logb_pow, Real.logb_self_eq_one (by norm_num), mul_one]
+  -- Some neighbour of each point lies beyond its local scale.
+  have hfar (i : Fin N) :
+      ∃ j ∈ nbrs i, 0 < max 0 (dist (x i) (x j) - localScale x nbrs i (hpos i)) := by
+    by_contra hne
+    simp only [not_exists, not_and, not_lt] at hne
+    have hall : (nbrs i).filter
+        (fun j => dist (x i) (x j) ≤ localScale x nbrs i (hpos i)) = nbrs i := by
+      refine Finset.filter_true_of_mem fun j hj => (hc_eq i j).1 ?_
+      exact le_antisymm (hne j hj) (hc0 i j)
+    have := hcount i
+    rw [hall, hcard] at this
+    exact absurd (this.trans (hlog i)) (lt_irrefl _)
+  have hmono (i : Fin N) : StrictMonoOn (scaleSum x nbrs i (hpos i)) (Set.Ioi (0 : ℝ)) := by
+    intro σ hσ τ hτ hστ
+    simp only [Set.mem_Ioi] at hσ hτ
+    obtain ⟨j₀, hj₀, hcj₀⟩ := hfar i
+    refine Finset.sum_lt_sum (fun j _ => ?_) ⟨j₀, hj₀, ?_⟩
+    · exact Real.exp_le_exp.mpr (neg_le_neg (div_le_div_of_nonneg_left (hc0 i j) hσ hστ.le))
+    · exact Real.exp_lt_exp.mpr (neg_lt_neg (div_lt_div_of_pos_left hcj₀ hσ hστ))
+  have hcont (i : Fin N) : ContinuousOn (scaleSum x nbrs i (hpos i)) (Set.Ioi (0 : ℝ)) := by
+    unfold scaleSum
+    refine continuousOn_finsetSum _ fun j _ => Real.continuous_exp.comp_continuousOn ?_
+    exact (continuousOn_const.div continuousOn_id fun σ hσ => ne_of_gt hσ).neg
+  have hzero (i : Fin N) : Tendsto (scaleSum x nbrs i (hpos i)) (𝓝[>] (0 : ℝ))
+      (𝓝 ((((nbrs i).filter
+        (fun j => dist (x i) (x j) ≤ localScale x nbrs i (hpos i))).card : ℝ))) := by
+    have hlim : ((((nbrs i).filter
+        (fun j => dist (x i) (x j) ≤ localScale x nbrs i (hpos i))).card : ℝ)) =
+        ∑ j ∈ nbrs i,
+          if max 0 (dist (x i) (x j) - localScale x nbrs i (hpos i)) = 0 then 1 else 0 := by
+      rw [Finset.sum_boole]
+      simp only [hc_eq]
+    rw [hlim]
+    unfold scaleSum
+    refine tendsto_finsetSum _ fun j _ => ?_
+    by_cases hc : max 0 (dist (x i) (x j) - localScale x nbrs i (hpos i)) = 0
+    · simp only [hc, zero_div, neg_zero, Real.exp_zero, ite_true]
+      exact tendsto_const_nhds
+    · have hcpos := lt_of_le_of_ne (hc0 i j) (Ne.symm hc)
+      have h1 : Tendsto (fun σ : ℝ => max 0 (dist (x i) (x j) - localScale x nbrs i (hpos i)) *
+          σ⁻¹) (𝓝[>] 0) atTop := tendsto_inv_nhdsGT_zero.const_mul_atTop hcpos
+      have h2 := Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp h1)
+      simpa [hc, div_eq_mul_inv, Function.comp_def] using h2
+  have htop (i : Fin N) : Tendsto (scaleSum x nbrs i (hpos i)) atTop (𝓝 (k : ℝ)) := by
+    have hk : (k : ℝ) = ∑ j ∈ nbrs i, Real.exp (-0) := by simp [hcard]
+    rw [hk]
+    unfold scaleSum
+    refine tendsto_finsetSum _ fun j _ => ?_
+    exact (Real.continuous_exp.tendsto _).comp (tendsto_const_nhds.div_atTop tendsto_id).neg
+  refine ⟨hmono, hcont, hzero, htop, fun i => ?_, fun σ hσ => ?_⟩
+  · -- The scale equation has a solution by the intermediate value theorem, unique by
+    -- strict monotonicity.
+    obtain ⟨σ₁, hσ₁, hσ₁pos⟩ := (((hzero i).eventually (gt_mem_nhds (hcount i))).and
+      self_mem_nhdsWithin).exists
+    obtain ⟨σ₂, hσ₂, hσ₁₂⟩ := (((htop i).eventually (lt_mem_nhds (hlog i))).and
+      (eventually_ge_atTop σ₁)).exists
+    have hpos₁ : (0 : ℝ) < σ₁ := hσ₁pos
+    obtain ⟨σ, hσmem, hσeq⟩ := intermediate_value_Icc hσ₁₂
+      ((hcont i).mono fun t ht => lt_of_lt_of_le hpos₁ ht.1) ⟨hσ₁.le, hσ₂.le⟩
+    refine ⟨σ, ⟨lt_of_lt_of_le hpos₁ hσmem.1, hσeq⟩, fun τ hτ => ?_⟩
+    exact (hmono i).injOn hτ.1 (lt_of_lt_of_le hpos₁ hσmem.1) (hτ.2.trans hσeq.symm)
+  · -- `b_pq = 1 - (1 - a_pq)(1 - a_qp)` with `a_pq, a_qp ∈ [0, 1]`.
+    have hσpos : ∀ i, 0 < σ i := fun i => (hσ i).1
+    have hfuz (p q : Fin N) : fuzzyGraph x nbrs hpos σ p q =
+        1 - (1 - dirMatrix x nbrs hpos σ p q) * (1 - dirMatrix x nbrs hpos σ q p) := by
+      simp only [fuzzyGraph, symMatrix, Matrix.of_apply]
+    refine ⟨fun p q => ?_, fun p q => ?_⟩
+    · obtain ⟨ha0, ha1⟩ := dirMatrix_mem_Icc x nbrs hpos σ hσpos p q
+      obtain ⟨hb0, hb1⟩ := dirMatrix_mem_Icc x nbrs hpos σ hσpos q p
+      rw [hfuz]
+      constructor <;> nlinarith [mul_nonneg (sub_nonneg.2 ha1) (sub_nonneg.2 hb1)]
+    · obtain ⟨ha0, ha1⟩ := dirMatrix_mem_Icc x nbrs hpos σ hσpos p q
+      obtain ⟨hb0, hb1⟩ := dirMatrix_mem_Icc x nbrs hpos σ hσpos q p
+      rw [hfuz]
+      exact max_le (by nlinarith [mul_nonneg (sub_nonneg.2 ha1) hb0])
+        (by nlinarith [mul_nonneg ha0 (sub_nonneg.2 hb1)])
 
 end WantedExt.Biology.FuzzyKnnSpikeGraphWanted
