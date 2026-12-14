@@ -28,9 +28,9 @@ such that $A$ is finite over $R$ and $B\otimes_R k=0$, where $0$ denotes the zer
 
 ## Expansion
 
-Record the source-stated definitions of quasi-finite algebras, finite algebras, and the tensor-product and product constructions used in the statement. No separate definition pages for these constructions are identified by these dependencies.
+State the definitions of quasi-finite algebras, finite algebras, and the tensor-product and product constructions used in the statement.
 
-Complete the route $1\Rightarrow8\Rightarrow11\Rightarrow13$ in Stacks Lemma 10.153.3, retaining the use of Lemma 10.145.3 through the existing étale-neighborhood page. Record the base change of its decomposition along the retraction and the quasi-finiteness step giving $B\otimes_R k=0$. The use of the cited lemma and the base change remain proof obligations.
+Complete the route $1\Rightarrow8\Rightarrow11\Rightarrow13$ in Stacks Lemma 10.153.3, using Lemma 10.145.3. State the base change of its decomposition along the retraction and the quasi-finiteness step giving $B\otimes_R k=0$.
 
 ## Sources
 

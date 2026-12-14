@@ -16,9 +16,9 @@ Let $R$ be a commutative local ring and let $M$ be a finitely generated flat $R$
 
 ## Expansion
 
-Record the source-stated definition of a flat module and Stacks Lemma 10.39.11, including the equational criterion used for a relation among finitely many elements. No page for that definition or criterion is identified by these dependencies.
+State the definition of a flat module and Stacks Lemma 10.39.11, including the equational criterion used for a relation among finitely many elements.
 
-Record the residue-basis lifting step using Nakayama and the source's induction proving linear independence over $R$ from linear independence modulo the maximal ideal. The citation to Lemma 10.39.11 remains a proof obligation.
+State the residue-basis lifting step using Nakayama and the induction proving linear independence over $R$ from linear independence modulo the maximal ideal.
 
 ## Sources
 

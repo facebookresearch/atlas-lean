@@ -37,16 +37,12 @@ Relative primality here means that $g_0$ and $h_0$ generate the unit ideal of $k
 ## Expansion
 
 The proof in Stacks 10.153.3 uses the decomposition of a quasi-finite algebra into its finite part and a part with empty closed fibre, and freeness of finite flat modules over a local ring.
-The supporting results are [quasi-finite algebra decomposition](quasi-finite-algebra-decomposition.md), Stacks Lemma 10.153.3, condition (13), and [finite flat modules are finite free](finite-flat-local-free.md), Stacks Lemma 10.78.5.
+Prove the routes $2\Rightarrow1$, $1\Rightarrow8\Rightarrow2$, $3\Rightarrow1$, and $1\Rightarrow6\Rightarrow4\Rightarrow3$ of Stacks Lemma 10.153.3; the numbers refer to that lemma's conditions.
 
-The remaining proof obligations follow the routes $2\Rightarrow1$, $1\Rightarrow8\Rightarrow2$, $3\Rightarrow1$, and $1\Rightarrow6\Rightarrow4\Rightarrow3$ in Stacks Lemma 10.153.3; the numbers refer to that lemma's conditions.
-
-- For $8\Rightarrow2$, record the étaleness of $R[T]_{f'}/(f)$ and the prime with residue field $k$ constructed from a simple residue root.
-- For $3\Rightarrow1$, record the source's use of Nakayama and the Chinese remainder theorem on $R[T]/(f)$, freeness of its finite projective summand, and the identification of the resulting rank-one algebra with $R$.
-- For $1\Rightarrow6$, record the applicability of Stacks Lemma 10.128.5 to flatness of $R[T]/(f)$, including its local-ring-map hypotheses and the steps whose details are omitted. Also record the finite-fibre and quasi-finiteness assertions, the grouping of local factors according to the residue factorization, and the rank, reduction of the characteristic polynomial, and Nakayama-isomorphism steps.
+- For $8\Rightarrow2$, state the étaleness of $R[T]_{f'}/(f)$ and the prime with residue field $k$ constructed from a simple residue root.
+- For $3\Rightarrow1$, state the use of Nakayama and the Chinese remainder theorem on $R[T]/(f)$, freeness of its finite projective summand, and the identification of the resulting rank-one algebra with $R$.
+- For $1\Rightarrow6$, state the applicability of Stacks Lemma 10.128.5 to flatness of $R[T]/(f)$, including its local-ring-map hypotheses and the steps whose details are omitted. Also state the finite-fibre and quasi-finiteness assertions, the grouping of local factors according to the residue factorization, and the rank, reduction of the characteristic polynomial, and Nakayama-isomorphism steps.
 - In the same implication, treat $f=0$ and factorizations with a zero residue factor before using the source's assertion that the coefficients of $f$ generate the unit ideal. These cases are included in the arbitrary-polynomial condition (6).
-
-The supporting pages retain their own obligations concerning cited results and definitions. These obligations, together with flatness and the steps whose details are omitted, keep this page open.
 
 ## Sources
 
