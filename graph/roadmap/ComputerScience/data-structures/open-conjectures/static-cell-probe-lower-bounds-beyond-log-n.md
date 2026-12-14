@@ -2,13 +2,13 @@
 
 Does there exist an explicit static data structure problem for which every cell-probe structure using linear space and logarithmic word size needs $\omega(\log N)$ probes per query, where $N$ is the input length in bits? The strongest bounds in the cited refereed sources are $\Omega(\log N)$.
 
-**Model.** A static data structure problem is a function $f : \mathcal{D} \times \mathcal{Q} \to \{0,1\}$, with inputs $\mathcal{D} \subseteq \{0,1\}^N$ and a set of queries $\mathcal{Q}$. A static cell-probe structure for $f$ with space $S$, word size $w$ and query time $t$ stores each $D \in \mathcal{D}$ in $S$ cells of $w$ bits and answers each $q \in \mathcal{Q}$ by adaptively probing at most $t$ cells, all computation being free ([Static cell-probe structure with space $S$ and query time $t$](../cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)). A family $(f_N)_{N \ge 1}$ is explicit if $|\mathcal{Q}_N| \le N^{O(1)}$ and $f_N(D,q)$ is computable in time polynomial in $N$.
+**Model.** A static data structure problem is a function $f : \mathcal{D} \times \mathcal{Q} \to \{0,1\}$, with inputs $\mathcal{D} \subseteq \{0,1\}^N$ and a set of queries $\mathcal{Q}$. A static cell-probe structure for $f$ with space $S$, word size $w$ and query time $t$ stores each $D \in \mathcal{D}$ in $S$ cells of $w$ bits and answers each $q \in \mathcal{Q}$ by adaptively probing at most $t$ cells, all computation being free ([Static cell-probe structure with space $S$ and query time $t$](../amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)). A family $(f_N)_{N \ge 1}$ is explicit if $|\mathcal{Q}_N| \le N^{O(1)}$ and $f_N(D,q)$ is computable in time polynomial in $N$.
 
 **Question.** Is there an explicit family $(f_N)$ such that for every constant $c$, every static cell-probe structure for $f_N$ with word size $w = \Theta(\log N)$ and space $Sw \le cN$ bits has query time $t = \omega(\log N)$? The analogous question with space $S = N^{O(1)}$ asks for a stronger statement.
 
 ## Depends on
 
-- [Static cell-probe structure with space $S$ and query time $t$](../cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
+- [Static cell-probe structure with space $S$ and query time $t$](../amortized-persistent-and-concurrent-structures/cell-sampling-and-range-counting-lower-bounds/static-cell-probe-structure.md)
 
 ## Proof depends on
 

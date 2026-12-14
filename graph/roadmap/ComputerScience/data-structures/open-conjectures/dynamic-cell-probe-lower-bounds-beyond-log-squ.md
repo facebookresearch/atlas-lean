@@ -2,13 +2,13 @@
 
 Does there exist an explicit dynamic data structure problem for which every cell-probe structure with word size $\Theta(\log n)$ has $\max\{t_u, t_q\} = \omega(\log^2 n)$, where $t_u$ and $t_q$ are the amortized update and query costs over $n$ operations? The strongest bound in the cited sources is $\Omega((\log n/\log\log n)^2)$.
 
-**Model.** A dynamic data structure problem specifies an initial state, a set of updates and a set of queries with answers determined by the sequence of updates so far. A dynamic cell-probe structure with $w$-bit cells has amortized update cost $t_u$ and amortized query cost $t_q$ if every sequence of $m_u$ updates and $m_q$ queries is served with at most $m_ut_u + m_qt_q$ cell probes in total, computation being free ([Amortized update and query cost of a dynamic cell-probe structure](../dynamic-information-transfer-lower-bounds/amortized-cell-probe-costs.md)). Randomized structures bound the expected number of probes and must answer each query correctly with probability at least $2/3$. A family of problems is explicit if updates and queries have $O(\log n)$-bit descriptions and answers are computable in time polynomial in $n$ from the update sequence.
+**Model.** A dynamic data structure problem specifies an initial state, a set of updates and a set of queries with answers determined by the sequence of updates so far. A dynamic cell-probe structure with $w$-bit cells has amortized update cost $t_u$ and amortized query cost $t_q$ if every sequence of $m_u$ updates and $m_q$ queries is served with at most $m_ut_u + m_qt_q$ cell probes in total, computation being free ([Amortized update and query cost of a dynamic cell-probe structure](../amortized-persistent-and-concurrent-structures/dynamic-information-transfer-lower-bounds/amortized-cell-probe-costs.md)). Randomized structures bound the expected number of probes and must answer each query correctly with probability at least $2/3$. A family of problems is explicit if updates and queries have $O(\log n)$-bit descriptions and answers are computable in time polynomial in $n$ from the update sequence.
 
 **Question.** Is there an explicit dynamic problem such that every randomized cell-probe structure for it with word size $w = \Theta(\log n)$, run on sequences of $n$ operations, has $\max\{t_u, t_q\} = \omega(\log^2 n)$?
 
 ## Depends on
 
-- [Amortized update and query cost of a dynamic cell-probe structure](../dynamic-information-transfer-lower-bounds/amortized-cell-probe-costs.md)
+- [Amortized update and query cost of a dynamic cell-probe structure](../amortized-persistent-and-concurrent-structures/dynamic-information-transfer-lower-bounds/amortized-cell-probe-costs.md)
 
 ## Proof depends on
 
