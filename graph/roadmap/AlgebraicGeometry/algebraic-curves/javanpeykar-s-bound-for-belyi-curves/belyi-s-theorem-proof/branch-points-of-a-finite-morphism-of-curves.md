@@ -55,7 +55,7 @@ Proof inputs:
 - Provide definitions for the scheme concepts in the statement: finite and
   proper morphisms, relative dimension, geometric
   irreducibility, closed points, and unramified morphisms, together with the
-  concepts used by the missing proof inputs.
+  concepts used by the proof inputs above.
 
 ## Sources
 
