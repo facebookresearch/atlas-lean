@@ -2,10 +2,6 @@
 
 Fix a finite partition $\mathcal P$ of the vertices of a simple undirected graph $G$, and a symmetric relation $F$ on the parts. Form the flip $H$ specified by $(\mathcal P,F)$ and give each part its own unary color predicate in $H$. There is a quantifier-free formula in this colored graph that defines the original adjacency of $G$. The formula uses just the table $F$ on the color names, not the individual vertices of $G$.
 
-## Proof
-
-For distinct vertices $u,v$, test whether their colors form a pair in $F$. This test is a finite disjunction of pairs of color predicates. If the test holds, use the negation of adjacency in $H$; otherwise use adjacency in $H$. Each case recovers the corresponding edge decision in $G$. The formula is false for $u=v$, so it defines no loops.
-
 ## Depends on
 
 - [Flips on a bounded vertex partition](k-flips.md)
