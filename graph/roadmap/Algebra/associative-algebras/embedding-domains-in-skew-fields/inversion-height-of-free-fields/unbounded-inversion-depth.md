@@ -1,4 +1,4 @@
-# Infinite inversion height of a finitely generated free algebra in its universal skew field
+# Infinite inversion height for free associative algebras of finite rank at least two
 
 Let $k$ be a commutative field, let $X$ be a finite set with $|X|\ge 2$, and put $R=k\langle X\rangle$. This is the free associative unital algebra: its elements are finite $k$-linear combinations of words in $X$, and multiplication concatenates words. Let $\iota:R\hookrightarrow E$ be the canonical embedding in the universal skew field of fractions of $R$, also called its free field. A skew field is a division ring, not necessarily commutative. Here $E$ is generated as a division ring by $\iota(R)$; it is the universal matrix localization that inverts the full square matrices over $R$. A square matrix of size $m$ is full if it has no factorization through matrices of sizes $m\times r$ and $r\times m$ with $r<m$.
 
@@ -17,13 +17,13 @@ The theorem supplies witnesses: for distinct $x,y\in X$, put $w_0=y$ and $w_{i+1
 ## Depends on
 
 - [Field](../../../rings-and-fields/field.md) gives the commutative scalar field $k$; commutativity is not assumed for $E$.
-- [Finite words](../../../../Combinatorics/combinatorics-on-words/finite-words/README.md) index the basis of $R$, with the empty word representing $1$.
+- As a [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md) over $k$, $R$ has one basis element for each finite word in $X$, with the empty word representing $1$.
 - [Subring containing the identity](../../../rings-and-fields/subring-with-identity.md) gives the closure used to form $E_{j+1}$, before inverses of new nonzero elements become available at the following stage.
 
 ## Proof depends on
 
 - Reutenauer’s bound for inverse entries of generic matrices (Theorem 4.1 as recalled), applied through Corollary 4.2, provides elements of prescribed finite height over a countably generated free algebra.
-- In the proof of Theorem 4.5 the commutator embedding realizes $R$ as a differential polynomial ring $S[x;\delta]$ over that free subalgebra $S$, with Lemma 4.4 extending $\delta$ to its universal skew field of fractions (the bracket is the associative commutator, as in [Nonunital commutator Lie algebras](../../../nonassociative-algebras/nonunital-commutator-lie-algebras/README.md)).
+- In the proof of Theorem 4.5 the commutator embedding realizes $R$ as a differential polynomial ring $S[x;\delta]$ over that free subalgebra $S$, with Lemma 4.4 extending $\delta$ to its universal skew field of fractions (the bracket is the associative commutator, as in [Of nonunital associative ring bracket](../../../nonassociative-algebras/nonunital-commutator-lie-algebras/of-nonunital-associative-ring-bracket.md)).
 - Proposition 3.4(ii)–(iii) preserves the heights from the coefficient skew field for this differential extension, so adjoining $x$ in this construction does not reduce the unbounded heights to a bounded family.
 
 ## Expansion
