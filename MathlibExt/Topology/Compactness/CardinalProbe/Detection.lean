@@ -57,8 +57,7 @@ theorem probe_iff (I : Type u) [Infinite I] (f : X → Y) :
 /-- **The single cardinal probe tests every parameter of bounded local character.**
 For infinite $\kappa$, closedness of a map times the identity on the finite-tag probe of
 size $\kappa$ is equivalent to closedness for all parameter spaces in the probe's universe
-having local bases of size at most $\kappa$. In the forward direction the same closedness
-conclusion holds in arbitrary parameter universes.
+having local bases of size at most $\kappa$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),

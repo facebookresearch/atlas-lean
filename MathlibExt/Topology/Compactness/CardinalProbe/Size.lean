@@ -35,8 +35,7 @@ lemma first_countable_iff (Z : Type*) [TopologicalSpace Z] :
 
 /-- **The finite-tag probe has precisely the character of its infinite index set.**
 For infinite $I$ and infinite $\kappa$, all points of the probe have a neighborhood basis
-of size at most $\kappa$ if and only if $|I|\le\kappa$. Thus two distinct infinite cardinal
-bounds permit different parameter spaces.
+of size at most $\kappa$ if and only if $|I|\le\kappa$.
 
 Source: O. Viro, O. Ivanov, N. Netsvetaev and V. Kharlamov,
 [*Elementary Topology*](https://www.math.stonybrook.edu/~oleg/easymath/topoman/eng-book-nopfs.pdf),
