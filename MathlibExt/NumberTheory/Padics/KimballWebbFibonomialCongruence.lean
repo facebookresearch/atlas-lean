@@ -117,7 +117,7 @@ private theorem piHom_eq_zero_of_dvd (p a : ℕ) (h : p ∣ a) :
   rw [piHom_natCast, ZMod.natCast_eq_zero_iff]
   exact h
 
-private theorem piHom_eq_zero_iff_dvd_val (p : ℕ) [NeZero p] [NeZero (p ^ 3)]
+private theorem piHom_eq_zero_iff_dvd_val (p : ℕ) [NeZero (p ^ 3)]
     (x : ZMod (p ^ 3)) : piHom p x = 0 ↔ p ∣ x.val := by
   conv_lhs => rw [← ZMod.natCast_zmod_val x, piHom_natCast, ZMod.natCast_eq_zero_iff]
 
@@ -1050,11 +1050,7 @@ private theorem fib_k_rho_dvd (p rho k : ℕ) (hfib0 : Nat.fib rho % p = 0) :
   exact h1.trans h2
 
 -- Helper: the k = 0 case of the congruence (both sides equal 1).
-private theorem fibonomial_zero_case (p rho : ℕ) (ε : ℤ) (k : ℕ) (hk : k = 0)
-    (_hp : Nat.Prime p) (_hp7 : 7 ≤ p)
-    (_hε : ε = 1 ∨ ε = -1) (_hrho : (rho : ℤ) = (p : ℤ) - ε)
-    (_hfib0 : Nat.fib rho % p = 0)
-    (_hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m) :
+private theorem fibonomial_zero_case (p rho : ℕ) (ε : ℤ) (k : ℕ) (hk : k = 0) :
     Int.ModEq ((p : ℤ) ^ 3)
       (((Finset.prod (Finset.range ((k + 1) * rho - 1)) (fun i => Nat.fib (i + 1)) /
         (Finset.prod (Finset.range (rho - 1)) (fun i => Nat.fib (i + 1)) *
@@ -1074,7 +1070,7 @@ private theorem piHom_inv_of_unit (p : ℕ) [Fact p.Prime] (x : ZMod (p ^ 3))
     rw [← map_mul, h1, map_one]
   exact eq_inv_of_mul_eq_one_right hpi
 
-private theorem isUnit_of_pi_ne_zero (p : ℕ) (hp : Nat.Prime p) [NeZero p]
+private theorem isUnit_of_pi_ne_zero (p : ℕ) (hp : Nat.Prime p)
     [NeZero (p ^ 3)] (x : ZMod (p ^ 3)) (hx : piHom p x ≠ 0) : IsUnit x := by
   have hx_eq : x = ((x.val : ℕ) : ZMod (p ^ 3)) := (ZMod.natCast_zmod_val x).symm
   rw [hx_eq, ZMod.isUnit_iff_coprime]
@@ -1283,7 +1279,7 @@ private theorem fib_rho_sub_K_eq (p rho i : ℕ) [Fact p.Prime]
   rw [hfull, h0, mul_zero, zero_mul, add_zero]
 
 private theorem pi_W_eq_zero (p rho : ℕ) (ε : ℤ) [Fact p.Prime] [NeZero p]
-    [NeZero (p ^ 3)] (hp : Nat.Prime p) (hp7 : 7 ≤ p)
+    (hp : Nat.Prime p) (hp7 : 7 ≤ p)
     (hε : ε = 1 ∨ ε = -1) (hrho : (rho : ℤ) = (p : ℤ) - ε)
     (hfib0 : Nat.fib rho % p = 0)
     (hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m)
@@ -1575,7 +1571,7 @@ private theorem telescoping_prod_eq_c (p rho : ℕ) [Fact p.Prime]
   rw [hF1, div_one] at htel
   exact htel
 
-private theorem image_range_eq_Q_sdiff (p rho : ℕ) [Fact p.Prime] [NeZero p]
+private theorem image_range_eq_Q_sdiff (p rho : ℕ) [Fact p.Prime]
     (hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m)
     (hfib0 : Nat.fib rho % p = 0) (hrho1 : 1 ≤ rho) (hrho2 : 2 ≤ rho) :
     Finset.image (fun i => qFun p (i + 1)) (Finset.range (rho - 2))
@@ -1703,7 +1699,7 @@ private theorem univ_sdiff_eq (p rho : ℕ) [Fact p.Prime] [NeZero p]
   exact hprod.symm
 
 private theorem c_eq_eps (p rho : ℕ) (ε : ℤ) [Fact p.Prime] [NeZero p]
-    (_hp : Nat.Prime p) (hp7 : 7 ≤ p)
+    (hp7 : 7 ≤ p)
     (hε : ε = 1 ∨ ε = -1) (hrho : (rho : ℤ) = (p : ℤ) - ε)
     (hfib0 : Nat.fib rho % p = 0)
     (hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m)
@@ -1764,7 +1760,7 @@ private theorem fib_rho_add_one_eq_eps (p rho : ℕ) (ε : ℤ) [Fact p.Prime] [
   have h0 : ((((Nat.fib rho : ℕ)) : ZMod p)) = 0 := by
     rw [ZMod.natCast_eq_zero_iff]
     exact Nat.dvd_of_mod_eq_zero hfib0
-  have hc := c_eq_eps p rho ε _hp hp7 hε hrho hfib0 hmin hrho1 hrho2
+  have hc := c_eq_eps p rho ε hp7 hε hrho hfib0 hmin hrho1 hrho2
   rw [hR, h0, add_zero]
   exact hc
 
@@ -1801,7 +1797,7 @@ private theorem fib_k_rho_add_one_eq_pow (p rho : ℕ) (ε : ℤ) [Fact p.Prime]
     rw [hR, h0j, zero_mul, zero_add, h1, ih, pow_succ]
 
 private theorem pi_a_eq_eps_pow (p rho n k : ℕ) (ε : ℤ) [Fact p.Prime] [NeZero p]
-    [NeZero (p ^ 3)] (hp : Nat.Prime p) (hp7 : 7 ≤ p)
+    (hp : Nat.Prime p) (hp7 : 7 ≤ p)
     (hε : ε = 1 ∨ ε = -1) (hrho : (rho : ℤ) = (p : ℤ) - ε)
     (hfib0 : Nat.fib rho % p = 0)
     (hmin : ∀ m : ℕ, 0 < m → m < rho → ¬ p ∣ Nat.fib m)
@@ -1848,10 +1844,10 @@ private theorem pi_a_eq_eps_pow (p rho n k : ℕ) (ε : ℤ) [Fact p.Prime] [NeZ
   have hFn1' : ((Nat.fib (n - 1) : ZMod p)) = (((ε : ℤ) : ZMod p)) ^ k := hFn1
   rw [hpi, hpiFn1, hpiFn, mul_zero, add_zero, hFn1']
 
-private theorem pi_B_eq_eps_pow (p rho _n k : ℕ) (ε : ℤ) [Fact p.Prime] [NeZero p]
-    [NeZero (p ^ 3)] (hp : Nat.Prime p) (hp7 : 7 ≤ p)
+private theorem pi_B_eq_eps_pow (p rho k : ℕ) (ε : ℤ) [Fact p.Prime]
+    (hp : Nat.Prime p) (hp7 : 7 ≤ p)
     (hε : ε = 1 ∨ ε = -1) (hrho : (rho : ℤ) = (p : ℤ) - ε)
-    (_hrho1 : 1 ≤ rho) (hrho2 : 2 ≤ rho)
+    (hrho2 : 2 ≤ rho)
     (a b : ZMod (p ^ 3)) (hb0 : piHom p b = 0)
     (hpa : piHom p a = (((ε : ℤ) : ZMod p)) ^ k) :
     piHom p (∏ i ∈ Finset.range (rho - 1), (a + b * rFun p (i + 1)))
@@ -1922,7 +1918,7 @@ theorem fibonomial_prime_cube_congr :
         (ε ^ k) := by
   intro p rho ε k hp hp7 hε hrho hfib0 hmin
   rcases Nat.eq_zero_or_pos k with rfl | _hpos
-  · exact fibonomial_zero_case p rho ε 0 rfl hp hp7 hε hrho hfib0 hmin
+  · exact fibonomial_zero_case p rho ε 0 rfl
   · -- Step 1 (hint): split the numerator and cancel the common factor,
     -- reducing the quotient to X / Y.
     have hrho1 : 1 ≤ rho := (rho_facts p rho ε hp hp7 hε hrho).2.2.2
@@ -2056,7 +2052,7 @@ theorem fibonomial_prime_cube_congr :
         hn_eq hn1 half
     have hpiB_prod : piHom p (∏ i ∈ Finset.range (rho - 1), (a + b * rFun p (i + 1)))
         = (((ε : ℤ) : ZMod p)) ^ k :=
-      pi_B_eq_eps_pow p rho n k ε hp hp7 hε hrho hrho1 hrho2 a b hb_small hpa
+      pi_B_eq_eps_pow p rho k ε hp hp7 hε hrho hrho2 a b hb_small hpa
     have hpiB : piHom p ((Finset.prod (Finset.range (rho - 1))
           (fun i => Nat.fib (n + i + 1)) /
           Finset.prod (Finset.range (rho - 1)) (fun i => Nat.fib (i + 1)) : ZMod (p ^ 3)))

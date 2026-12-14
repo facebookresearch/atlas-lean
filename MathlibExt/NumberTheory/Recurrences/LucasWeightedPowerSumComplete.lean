@@ -1701,7 +1701,7 @@ private theorem bernoulli_sub {u : ℝ} (hu1 : u ≤ 1) (m : ℕ) :
 and `(x - 1)^(q * (n - 1) - p * (k - 1)) < 6 * k`. -/
 private theorem param_size_bound (P : LucasSequenceParams)
     (hy : (P.q = -1 ∧ 2 ≤ P.p) ∨ (P.q = 1 ∧ 3 ≤ P.p)) {n k p q : ℕ}
-    (hn : 0 < n) (hp : 0 < p) (_hq : 0 < q) (hk : 3 ≤ k)
+    (hn : 0 < n) (hp : 0 < p) (hk : 3 ≤ k)
     (hsol : ∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P j ^ p = lucasU P n ^ q) :
     P.p ^ 2 < 3 * (p : ℤ) * ((k - 1 : ℕ) : ℤ) ∨
       (p * (k - 1) < q * (n - 1) ∧
@@ -3621,7 +3621,7 @@ private theorem sizeOk_eq_true_of_sol (P : LucasSequenceParams)
     (hsol : ∑ j ∈ Finset.Icc 1 k, (j : ℤ) * lucasU P j ^ p = lucasU P n ^ q) :
     sizeOk x k n p q = true := by
   have hx2 : 2 ≤ x := by rcases hy with ⟨_, h⟩ | ⟨_, h⟩ <;> omega
-  have hbound := param_size_bound P hy hn hp hq hk hsol
+  have hbound := param_size_bound P hy hn hp hk hsol
   dsimp [sizeOk]
   rw [Bool.or_eq_true]
   rcases hbound with hsmall | ⟨hlt, hpow⟩
