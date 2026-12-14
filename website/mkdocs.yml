@@ -9,6 +9,10 @@ site_dir: ../site
 use_directory_urls: false
 
 hooks:
+  # Markdown 3.10.3 splits a list into items in time quadratic in an item's
+  # length, and the nav's Mathematics entry holds nearly all of SUMMARY.md:
+  # give it 3.11.4's linear method, which splits every list the same way.
+  - hooks/linear_lists.py
   # Material eagerly builds its search index in every browser tab. Keep one
   # title-only record per page so the index of the ~9,000-page site stays bounded.
   - hooks/title_only_search.py
