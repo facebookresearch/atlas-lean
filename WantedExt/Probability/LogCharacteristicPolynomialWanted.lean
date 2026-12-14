@@ -65,8 +65,8 @@ noncomputable def circularLogField (U : Matrix.unitaryGroup (Fin N) ℂ) (θ : �
 `(0, 1)` with `exp (ℓ r) = det(I - r e^{-iθ} U)` for `0 < r < 1`, `ℓ r → 0` as `r → 0`, and
 `ℓ r → L` as `r → 1`. Keating and Snaith define `log Z(U, θ)` by continuous variation along
 `θ - iε`, starting at `ε = ∞` where `log Z(U, θ - iε) → 0`, in the limit `ε → 0`, for `θ` not an
-eigenangle; with `r = e^{-ε}`, `Z(U, θ - iε) = det(I - r e^{-iθ} U)`, and this reading of their
-convention through `r` is the formalization's.
+eigenangle; with `r = e^{-ε}`, `Z(U, θ - iε) = det(I - r e^{-iθ} U)`. This reading of their
+convention through `r` is the formalization's: it is the exact change of variable `r = e^{-ε}`.
 
 Source: J. P. Keating and N. C. Snaith, "Random matrix theory and ζ(1/2 + it)", Communications in
 Mathematical Physics 214 (2000), 57–89, the definition of `arg Z(U, θ)` after Eq. (7), p. 59. -/
@@ -120,15 +120,18 @@ theorem_wanted circularLogField_eq_sum (U : Matrix.unitaryGroup (Fin N) ℂ) (θ
 /-- **Real and imaginary parts of the Hermitian field.** For a probability measure `ν` with
 bounded density for which `log |E - x|` is integrable, and `E` not an eigenvalue of `H`,
 `Re L_N(E) = log |det(H - E I)| - N ∫ log |E - x| dν(x)` and
-`Im L_N(E) = π (#{j : λⱼ > E} - N ν((E, ∞)))`. These are the real and imaginary parts of the
-principal logarithm, `log(r e^{iφ}) = log r + iφ` with `φ ∈ (-π, π]`.
+`Im L_N(E) = π (#{j : λⱼ > E} - N ν((E, ∞)))`. The source states, for real `λ` and `E`,
+"Re log(E − λ) = log|E − λ|" and "Im log(E − λ) = π 1_{λ>E}"; the identities for `L_N` follow by
+summing and integrating. The source takes `ν` with bounded density (§1.2); the identities do not
+use it, so it is the unused hypothesis `_hν`. The integrability of `log |E - ·|`, which (1.5)
+presupposes for the integral, is a hypothesis here.
 
 Source: P. Bourgade, P. Lopatto and O. Zeitouni, "Optimal rigidity and maximum of the
 characteristic polynomial of Wigner matrices", Geometric and Functional Analysis 35 (2025),
 161–253, Section 1.2, the branch convention and Eq. (1.5). -/
 theorem_wanted hermitianLogField_re_im {H : Matrix (Fin N) (Fin N) ℂ} (hH : H.IsHermitian)
     (ν : Measure ℝ) [IsProbabilityMeasure ν]
-    (hν : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ν ≤ C • volume) (E : ℝ) (hE : ∀ j, hH.eigenvalues j ≠ E)
+    (_hν : ∃ C : ℝ≥0∞, C ≠ ⊤ ∧ ν ≤ C • volume) (E : ℝ) (hE : ∀ j, hH.eigenvalues j ≠ E)
     (hint : Integrable (fun x => Real.log |E - x|) ν) :
     (hermitianLogField hH ν E).re =
         Real.log ‖(H - (E : ℂ) • (1 : Matrix (Fin N) (Fin N) ℂ)).det‖ -
