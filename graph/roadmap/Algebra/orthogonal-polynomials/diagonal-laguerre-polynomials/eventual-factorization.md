@@ -18,7 +18,7 @@ with $g,h\in\mathbb Q[X]$, $\deg g=1$, $\deg h=m-1$, and $h$ irreducible in $\ma
 ## Proof depends on
 
 - Filaseta–Williams, §1, Theorem 2: the eventual factorization alternative for the weighted polynomials.
-- Filaseta–Williams, §1, paragraph after Theorem 1 (calling Theorem 1 an easy consequence of Theorem 2), together with the §1 opening definition and Theorem 2: taking $a_j=(-1)^j$ gives $|a_0|=|a_m|=1$ and coefficient $(-1)^j\binom{2m}{m-j}/j! = (2m)(2m-1)\cdots(m+j+1)(-1)^j/((m-j)!\,j!)$ of $X^j$ in $L_m^{(m)}(X)$, so every reducible $L_m^{(m)}$ places $m$ in Theorem 2's exceptional set.
+- Filaseta–Williams, §1, paragraph after Theorem 1 (calling Theorem 1 an easy consequence of Theorem 2), together with the §1 opening definition and Theorem 2: taking $a_j=(-1)^j$ gives $|a_0|=|a_m|=1$ and coefficient $(-1)^j\binom{2m}{m-j}/j! = (2m)(2m-1)\cdots(m+j+1)(-1)^j/((m-j)!\,j!)$ of $X^j$ in $L_m^{(m)}(X)$, so $L_m^{(m)}$ is one of Theorem 2's weighted polynomials and its eventual linear-times-irreducible alternative applies.
 - [Newton polygon](../../polynomials/newton-polygon/newton-polygon.md), used in the source's proof of Theorem 2.
 - The Newton-polygon and prime-distribution results cited as [3], [4], [5], and [6] in the source's proof of Theorem 2.
 - Filaseta–Williams, §1, paragraph after Theorem 3: the quadratic-factor argument discussed around Lemma 2.
