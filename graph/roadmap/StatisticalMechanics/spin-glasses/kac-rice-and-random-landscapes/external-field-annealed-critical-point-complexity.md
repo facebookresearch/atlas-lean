@@ -23,11 +23,7 @@ $$
 \end{cases}
 $$
 
-At $h=h_c$ the rate is $0$. For comparison, when $h>h_c$, the same Laplace principle and the supercritical maximizer give
-
-$$
-\lim_{N\to\infty}\frac1N\log\mathbb{E}[\mathcal{N}_N]=0.
-$$
+At $h=h_c$ the rate is $0$.
 
 ## Depends on
 

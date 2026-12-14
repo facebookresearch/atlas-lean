@@ -29,14 +29,15 @@ Under the equivalent radius-$\sqrt N$ normalization, the second limit is the nor
 ## Depends on
 
 - [Exact finite-dimensional Kac–Rice formula with an external field](external-field-finite-dimensional-kac-rice-formula.md): critical-point counts restricted by energy, radial derivative, and alignment
+- [Joint value, gradient, Hessian, and radial-derivative law of a mixed spherical field](mixed-spherical-field-joint-derivative-law.md): conditional law of $H_N$ given $\partial_rH_N$
 - [Field-regime maximizers of the external-field Kac–Rice exponent](external-field-kac-rice-exponent-maximizers.md): the supercritical values $\gamma_*=h/\sqrt{\xi'+h^2}$ and $x_*$
-- [Exact mean critical-point asymptotic above the trivialization field](external-field-exact-mean-critical-point-asymptotic.md): bounded total expected critical-point count in the supercritical regime
 
 ## Proof depends on
 
 - [Exact finite-dimensional Kac–Rice formula with an external field](external-field-finite-dimensional-kac-rice-formula.md): expectations of critical points restricted away from the limiting energy and alignment
+- [Joint value, gradient, Hessian, and radial-derivative law of a mixed spherical field](mixed-spherical-field-joint-derivative-law.md): the conditional Gaussian law that sends $x_*$ to the energy $\sqrt{\xi'+h^2}$
 - [Field-regime maximizers of the external-field Kac–Rice exponent](external-field-kac-rice-exponent-maximizers.md): exponential suppression away from $\pm(x_*,\gamma_*)$
 
 ## Sources
 
-- D. Belius, J. Černý, S. Nakajima, and M. A. Schmidt, "Triviality of the Geometry of Mixed $p$-Spin Spherical Hamiltonians with External Field", *Journal of Statistical Physics* 186 (2022), article 12, Theorem 1.1, equations (1.5)–(1.6), and Lemma 6.2, [doi:10.1007/s10955-021-02855-6](https://doi.org/10.1007/s10955-021-02855-6).
+- D. Belius, J. Černý, S. Nakajima, and M. A. Schmidt, "Triviality of the Geometry of Mixed $p$-Spin Spherical Hamiltonians with External Field", *Journal of Statistical Physics* 186 (2022), article 12, Theorem 1.1, equations (1.5)–(1.6), and Lemmas 6.1–6.3, [doi:10.1007/s10955-021-02855-6](https://doi.org/10.1007/s10955-021-02855-6).

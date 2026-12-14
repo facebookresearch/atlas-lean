@@ -18,7 +18,9 @@ $$
 \bigr)=1.
 $$
 
-Indeed, every differentiable function on the compact sphere has a global maximum and a global minimum, both critical, so $\mathcal{N}_N\ge2$. Therefore
+## Proof
+
+Every differentiable function on the compact sphere has a global maximum and a global minimum, both critical, so $\mathcal{N}_N\ge2$. Therefore
 
 $$
 \mathbb{P}(\mathcal{N}_N>2)
@@ -40,3 +42,4 @@ by the exact mean asymptotic.
 ## Sources
 
 - D. Belius, J. Černý, S. Nakajima, and M. A. Schmidt, "Triviality of the Geometry of Mixed $p$-Spin Spherical Hamiltonians with External Field", *Journal of Statistical Physics* 186 (2022), article 12, Theorem 1.1, equation (1.4), and the observation after Theorem 1.2, [doi:10.1007/s10955-021-02855-6](https://doi.org/10.1007/s10955-021-02855-6).
+- Y. V. Fyodorov and P. Le Doussal, "Topology Trivialization and Large Deviations for the Minimum in the Simplest Random Optimization", *Journal of Statistical Physics* 154 (2014), 466–490, the spherical $p=2$ case, [doi:10.1007/s10955-013-0838-1](https://doi.org/10.1007/s10955-013-0838-1).

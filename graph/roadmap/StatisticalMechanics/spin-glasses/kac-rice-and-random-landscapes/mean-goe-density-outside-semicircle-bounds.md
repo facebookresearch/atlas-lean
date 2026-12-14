@@ -39,7 +39,9 @@ $$
 
 ## Proof depends on
 
-- [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](goe-determinant-representation-and-semicircle-potential.md): the logarithmic-potential correction $\Phi$ outside $[-\sqrt2,\sqrt2]$
+- Mehta's Hermite-function formula for $\rho_N$ (Belius–Černý–Nakajima–Schmidt, 2022, Appendix A, Lemma A.1)
+- Deift–Gioev uniform Hermite asymptotics in the bulk, outside the bulk, and through the spectral edge (Appendix A, Lemma A.2)
+- Airy-function asymptotics at positive and negative infinity (Appendix A, Lemma A.3)
 
 ## Sources
 
