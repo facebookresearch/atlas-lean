@@ -3,6 +3,8 @@
 Well-separated pair decompositions of point sets in fixed dimension and their applications to diameter, closest pair and geometric spanners.
 
 - [Well-separated pair decomposition](well-separated-pair-decomposition.md)
+- [Well-separated pair](well-separated-pair.md)
+- [Distinct unordered cross-pairs](distinct-unordered-cross-pairs.md)
 - [Packing lemma for quadtree cells](packing-lemma-for-quadtree-cells.md)
 - [Existence of linear-size well-separated pair decompositions](existence-of-linear-size-well-separated-pair-decompositions.md)
 - [Distances within a well-separated pair](distances-within-a-well-separated-pair.md)
