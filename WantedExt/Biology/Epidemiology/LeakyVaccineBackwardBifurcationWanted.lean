@@ -14,7 +14,7 @@ public import Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwa
 public import MathlibExt.Analysis.ODE.LocalExponentialStability
 
 /-!
-# Invariance and backward bifurcation for the leaky-vaccine COVID-19 model
+# Invariance, stability and backward bifurcation for the leaky-vaccine COVID-19 model
 
 Statements for the model of
 `Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcation` (Tegegn and Terefe,
@@ -56,14 +56,15 @@ theorem_wanted exists_unique_solution {P : Params} (hP : P.Valid)
       ∀ y : ℝ → Fin 4 ⊕ Fin 4 → ℝ, y 0 = x₀ → (∀ t, 0 ≤ t → HasDerivAt y (field P (y t)) t) →
         ∀ t, 0 ≤ t → y t = x t
 
-/-- **Global asymptotic stability of the disease-free state for a perfect, permanent vaccine.**
-For admissible parameters with vaccine efficacy `ρ = 1`, no loss of immunity (`ω = 0`) and
-`R₀ < 1`, the disease-free equilibrium is Lyapunov stable for the forward solutions of the model
-(`IsLyapunovStable`), and every forward solution starting in the region `Ω` of Theorem 3.1, with
-nonnegative entries and `N(0) ≤ Λ / μ`, converges to it as `t → ∞`.
+/-- **Global asymptotic stability of the disease-free state for a perfect vaccine.** For
+admissible parameters with vaccine efficacy `ρ = 1`, no loss of immunity after recovery
+(`ω = 0`) and `R₀ < 1`, the disease-free equilibrium is Lyapunov stable for the forward
+solutions of the model (`IsLyapunovStable`), and every forward solution starting in the region
+`Ω` of Theorem 3.1, with nonnegative entries and `N(0) ≤ Λ / μ`, converges to it as `t → ∞`.
 
-Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Theorem 3.8, and Appendix D.
-The source proves Theorem 3.8 with a Lyapunov function on the part of `Ω` where `A₁ = I₁ = 0`. -/
+Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Theorem 3.8. The source does
+not prove this statement: its Appendix D argues only where `A₁ = I₁ = 0`, and its estimate there
+uses only `S / N ≤ 1`, which does not bring in the factor `μ / (σ + μ)` of `R₀`. -/
 theorem_wanted globallyStable_dfe_of_perfect {P : Params} (hP : P.Valid) (hρ : P.ρ = 1)
     (hω : P.ω = 0) (hR : reproductionNumber P < 1) :
     IsLyapunovStable (field P) (dfe P) ∧
@@ -72,12 +73,13 @@ theorem_wanted globallyStable_dfe_of_perfect {P : Params} (hP : P.Valid) (hρ : 
 
 /-- **Instability of the disease-free state above the threshold.** For admissible parameters
 with `R₀ > 1`, the disease-free equilibrium is not Lyapunov stable for the forward solutions of
-the model (`IsLyapunovStable`): there is `ε > 0` such that, however close to it, some forward
-solution starts and later leaves its `ε`-ball.
+the model (`IsLyapunovStable`): there is `ε > 0` such that for every `r > 0` some forward
+solution starts within `r` of it and later reaches distance at least `ε` from it.
 
 Source: Tegegn and Terefe, arXiv:2311.18369v3 (2025), Section 3, Theorem 3.4 ("unstable
-whenever `R₀ > 1`"); `exists_re_pos_of_one_lt_reproductionNumber` gives the linearization's
-eigenvalue with positive real part. -/
+whenever `R₀ > 1`"), which the source derives from Theorem 2 of P. van den Driessche and
+J. Watmough, "Further notes on the basic reproduction number", in *Mathematical Epidemiology*
+(2008). -/
 theorem_wanted not_isLyapunovStable_dfe {P : Params} (hP : P.Valid)
     (hR : 1 < reproductionNumber P) : ¬ IsLyapunovStable (field P) (dfe P)
 
