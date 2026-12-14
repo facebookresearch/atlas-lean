@@ -1,16 +1,10 @@
 # Upper bounds on the rainbow cycle number
 
-For every $d \ge 1$ the rainbow cycle number satisfies $R(d) \le d^4 + d$, and in a $k$-partite digraph as in its definition with $k > d^4 + d$ parts a rainbow cycle can be found in time polynomial in $k$. Moreover $R(d) \le (1 + o(1))\, d \log d$, and this is tight up to the logarithmic factor since $R(d) \ge d$.
+For every integer $d \ge 1$, the [rainbow cycle number](rainbow-cycle-number.md) $R(d)$ satisfies $d \le R(d) \le d^4 + d$, and for every $\varepsilon > 0$ there is an integer $D$ such that $R(d) \le (1 + \varepsilon)\, d \log d$ (natural logarithm) for every integer $d\ge\max(1,D)$.
 
-## Proof sketch
-
-For the polynomial bound, fix a part $V$ and trace a path backwards that alternates between $V$ and the other parts, using that every vertex has an in-arc from every part; since $V$ has at most $d$ vertices, the pigeonhole principle closes a cycle that visits every part other than $V$ at most once. With more than $d^4 + d$ parts, each two-step connection through $V$ can be rerouted through a distinct bypass part, which yields a cycle visiting every part at most once. For the $d \log d$ bound, choose one vertex from each part independently and uniformly at random. A fixed chosen vertex lacks a chosen in-neighbour with probability at most $(1 - 1/d)^{k-1}$, so by the union bound, if $k(1 - 1/d)^{k-1} < 1$, with positive probability every chosen vertex has a chosen in-neighbour; the induced subgraph then contains a cycle, which is rainbow since it uses one vertex per part.
-
-## Depends on
-
-- [Rainbow cycle number](rainbow-cycle-number.md)
+Moreover, let $n$, $k$ and $d$ be nonnegative integers with $k > d^4 + d$, and let $G$ be a directed graph on $n$ vertices whose vertices are split into $k$ nonempty parts of at most $d$ vertices each (arcs inside a part are allowed), in which every vertex has an incoming neighbour in each other part. Then $G$ has a [rainbow cycle](has-rainbow-cycle.md): a directed cycle of positive length whose vertices lie in pairwise distinct parts, where a loop at a vertex counts as a cycle of length one.
 
 ## Sources
 
-- B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta, P. Misra, "Improving EFX Guarantees through Rainbow Cycle Number", EC 2021, arXiv:2103.01628.
-- H. Akrami, N. Alon, B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta, "EFX: A Simpler Approach and an (Almost) Optimal Guarantee via Rainbow Cycle Number", EC 2023; Operations Research (2024); arXiv:2205.07638 (titled "EFX Allocations: Simplifications and Improvements").
+- B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta, P. Misra, "Improving EFX Guarantees through Rainbow Cycle Number", EC 2021, arXiv:2103.01628; Mathematics of Operations Research 49(4) (2024), 2323–2340, as "Improving envy freeness up to any good guarantees through rainbow cycle number". Numbering of arXiv:2103.01628v1: Theorem 3, for $R(d) \le d^4 + d$ and the rainbow cycle, and Lemma 22, for $R(d) \ge d$.
+- H. Akrami, N. Alon, B. R. Chaudhury, J. Garg, K. Mehlhorn, R. Mehta, "EFX: A Simpler Approach and an (Almost) Optimal Guarantee via Rainbow Cycle Number", EC 2023; Operations Research 73(2) (2025), 738–751; arXiv:2205.07638 (titled "EFX Allocations: Simplifications and Improvements"). Numbering of arXiv:2205.07638v2: Theorem 11, stated there as $R(d) \le (1 + o(1))\, d \log d$.
