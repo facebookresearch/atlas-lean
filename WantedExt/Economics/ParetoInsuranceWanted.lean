@@ -22,9 +22,10 @@ policyholder's evaluation of its retained risk plus the premiums it pays is at m
 evaluation of the whole loss, and Pareto optimal when no feasible contract is at least as good
 for every agent and better for one.
 
-With every evaluation translation invariant, the agents' values of a contract add up to the
-sum of their evaluations of their own risks, the premiums cancelling, and the Pareto optimal
-contracts are exactly the feasible contracts minimizing that sum.
+With every evaluation translation invariant and each insurer's nonnegative on nonnegative
+risks, the Pareto optimal contracts are exactly the feasible contracts minimizing the sum of
+the agents' evaluations of their own risks. That nonnegativity is not in the source's theorem,
+whose proof needs it; without it the equivalence fails.
 
 Agents are indexed by `Option ι`, the policyholder being `none`.
 
@@ -58,7 +59,7 @@ the risks add up to the loss `X`.
 Source: V. Asimit and T. J. Boonen, *Insurance with multiple insurers: a game-theoretic
 approach*, European Journal of Operational Research 267(2):778–790, 2018, Section 2,
 https://doi.org/10.1016/j.ejor.2017.12.026. -/
-def Admissible {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P] {p : ℝ≥0∞}
+def Admissible {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {p : ℝ≥0∞}
     {ι : Type*} [Fintype ι] (X : Lp ℝ p P) (K : Contract P p ι) : Prop :=
   (∀ i, 0 ≤ K.1 i) ∧ (∀ a, 0 ≤ K.2 a) ∧ ∑ a : Option ι, K.2 a = X
 
@@ -105,9 +106,8 @@ evaluation of its own risk, premiums left out.
 Source: V. Asimit and T. J. Boonen, *Insurance with multiple insurers: a game-theoretic
 approach*, European Journal of Operational Research 267(2):778–790, 2018, Section 3,
 Theorem 3.1, https://doi.org/10.1016/j.ejor.2017.12.026. -/
-noncomputable def totalRisk {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
-    {p : ℝ≥0∞} {ι : Type*} [Fintype ι] (ρ : Option ι → Lp ℝ p P → ℝ)
-    (K : Contract P p ι) : ℝ :=
+noncomputable def totalRisk {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {p : ℝ≥0∞}
+    {ι : Type*} [Fintype ι] (ρ : Option ι → Lp ℝ p P → ℝ) (K : Contract P p ι) : ℝ :=
   ∑ a : Option ι, ρ a (K.2 a)
 
 /-- **Translation invariance.** Adding a constant to a risk adds that constant to its
@@ -125,29 +125,35 @@ def TranslationInvariant {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsF
 Source: V. Asimit and T. J. Boonen, *Insurance with multiple insurers: a game-theoretic
 approach*, European Journal of Operational Research 267(2):778–790, 2018, Section 2,
 https://doi.org/10.1016/j.ejor.2017.12.026. -/
-def LawInvariant {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsFiniteMeasure P]
-    {p : ℝ≥0∞} (ρ : Lp ℝ p P → ℝ) : Prop :=
+def LawInvariant {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {p : ℝ≥0∞}
+    (ρ : Lp ℝ p P → ℝ) : Prop :=
   ∀ Y Z : Lp ℝ p P, P.map (Y : Ω → ℝ) = P.map (Z : Ω → ℝ) → ρ Y = ρ Z
 
-/-- **Pareto optimal insurance with several insurers** (Asimit and Boonen 2018, Theorem 3.1).
+/-- **Pareto optimal insurance with several insurers** (Asimit and Boonen 2018, Theorem 3.1,
+with the hypothesis its proof needs).
 
-A policyholder with loss `X`, nonnegative in `Lᵖ`, shares it with the insurers `ι`, finitely
-many. Each agent evaluates risks by a functional `ρ a` on `Lᵖ` that is law invariant, vanishes
-at zero and is translation invariant. A contract gives each insurer a nonnegative premium and
-each agent a nonnegative risk, the risks adding up to `X`; it is feasible when each insurer's
-value, its own risk less its premium, is at most zero and the policyholder's value, its
-retained risk plus the premiums it pays, is at most `ρ none X`; and it is Pareto optimal when
-no feasible contract gives every agent a value at most its own and some agent a strictly
-smaller one.
+A policyholder with loss `X`, nonnegative in `Lᵖ` for any exponent `p`, shares it with the
+insurers `ι`, finitely many. Each agent evaluates risks by a functional `ρ a` on `Lᵖ` that is
+law invariant, vanishes at zero and is translation invariant, and each insurer's functional is
+nonnegative on nonnegative risks. A contract gives each insurer a nonnegative premium and each
+agent a nonnegative risk, the risks adding up to `X`; it is feasible when each insurer's value,
+its own risk less its premium, is at most zero and the policyholder's value, its retained risk
+plus the premiums it pays, is at most `ρ none X`; and it is Pareto optimal when no feasible
+contract gives every agent a value at most its own and some agent a strictly smaller one.
 
-Conclusions: the values of a contract add up to its total risk evaluation, the premiums
-cancelling, for every contract, feasible or not; and a contract is Pareto optimal exactly when
-it is feasible and no feasible contract has a smaller total risk evaluation.
+Conclusion: a contract is Pareto optimal exactly when it is feasible and no feasible contract
+has a smaller total risk evaluation, the sum over the agents of each one's evaluation of its
+own risk.
 
-Of the source's three properties of its risk functionals only translation invariance is used
-here: law invariance (`_hLawInvariant`) and vanishing at zero (`_hZero`) are named with a
-leading underscore because the conclusions hold without them. The finitely many insurers make
-the sums finite, and the probability law makes the constants of `Lᵖ` available.
+The hypothesis that each insurer's functional is nonnegative on nonnegative risks is not in
+the source's Theorem 3.1, and the source does not prove the statement without it: its proof
+builds premiums `ρ i (X i) - a i` and needs them nonnegative, and without the hypothesis a
+Pareto optimal contract need not minimize the total risk evaluation. Of the source's three
+properties of its risk functionals only translation invariance is used here: law invariance
+(`_hLawInvariant`) and vanishing at zero (`_hZero`) are named with a leading underscore for
+that reason, as is the nonnegativity of the loss (`_hX`), which an admissible contract already
+forces. The finitely many insurers make the sums finite, and the probability law makes the
+constants of `Lᵖ` available.
 
 Source: V. Asimit and T. J. Boonen, *Insurance with multiple insurers: a game-theoretic
 approach*, European Journal of Operational Research 267(2):778–790, 2018, Section 2
@@ -159,9 +165,9 @@ public theorem_wanted paretoOptimal_iff_minimizes_totalRisk
     {ι : Type*} [Fintype ι] (ρ : Option ι → Lp ℝ p P → ℝ)
     (_hLawInvariant : ∀ a, LawInvariant (ρ a)) (_hZero : ∀ a, ρ a 0 = 0)
     (hTranslation : ∀ a, TranslationInvariant (ρ a))
-    (X : Lp ℝ p P) (hX : 0 ≤ X) :
-    (∀ K : Contract P p ι, ∑ a : Option ι, contractValue ρ K a = totalRisk ρ K) ∧
-    (∀ K : Contract P p ι, ParetoOptimal ρ X K ↔
-      Feasible ρ X K ∧ ∀ K' : Contract P p ι, Feasible ρ X K' → totalRisk ρ K ≤ totalRisk ρ K')
+    (hInsurerNonneg : ∀ (i : ι) (Y : Lp ℝ p P), 0 ≤ Y → 0 ≤ ρ (some i) Y)
+    (X : Lp ℝ p P) (_hX : 0 ≤ X) (K : Contract P p ι) :
+    ParetoOptimal ρ X K ↔
+      Feasible ρ X K ∧ ∀ K' : Contract P p ι, Feasible ρ X K' → totalRisk ρ K ≤ totalRisk ρ K'
 
 end WantedExt.Economics.ParetoInsuranceWanted
