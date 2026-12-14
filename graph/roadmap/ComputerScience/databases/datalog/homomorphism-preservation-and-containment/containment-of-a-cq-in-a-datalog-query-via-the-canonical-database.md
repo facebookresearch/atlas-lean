@@ -1,13 +1,13 @@
 # Containment of a conjunctive query in a Datalog query via the canonical database
 
 Let $q(\bar x)$ be a conjunctive query and $(P, T)$ a Datalog query over the same extensional schema, both of arity $k$.
-Freeze $q$ by a bijection $G$ from its variables to fresh constants that occur neither in $q$ nor in $P$, extended by the
-identity on constants. Then $q \subseteq (P, T)$, that is, $q(D) \subseteq (P, T)(D)$ for every database $D$, if and only if
+Take values and constants to be natural numbers and the variables of $q$ to be numbered $v = 0, 1, \dots$; let $N$ exceed
+every constant of $q$ and of $P$, and freeze $q$ by $G(v) = N + v$, which sends its variables injectively to fresh constants
+that occur neither in $q$ nor in $P$, extended by the identity on constants. Then $q \subseteq (P, T)$, that is, $q(D) \subseteq (P, T)(D)$ for every database $D$, if and only if
 
 $$G(\bar x) \in (P, T)\bigl(G(A_q)\bigr),$$
 
-where $A_q$ is the body of $q$. In particular containment of a conjunctive query in a Datalog query is decidable, by one
-evaluation of $P$ on the frozen body of $q$.
+where $A_q$ is the body of $q$.
 
 ## Depends on
 
