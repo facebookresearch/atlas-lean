@@ -1,5 +1,6 @@
 # Perron method and harmonic measure
 
+- [Blind calibration of disk Poisson profiles](blind-calibration-of-disk-poisson-profiles.md)
 - [Superharmonic functions](is-superharmonic-on.md)
 - [Upper Perron solution](upper-perron-solution.md)
 - [Continuous subharmonic function on an open subset of $\mathbb{R}^n$](continuous-subharmonic-function.md)
