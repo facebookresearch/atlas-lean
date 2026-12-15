@@ -561,6 +561,20 @@ private theorem log_combo {r : ℂ} (hr : r.im < 0) :
     simp
     ring
 
+/-- A property `P a v` holds for the four sides `(a, v)` = `(z₀, ω₁)`, `(z₀ + ω₁, ω₂)`,
+`(z₀ + ω₂, ω₁)`, `(z₀, ω₂)` of `parallelogramPath z₀ ω₁ ω₂` if it holds for every `a` and every
+`v ∈ {ω₁, ω₂}` such that the segment `{a + t v : t ∈ [0, 1]}` lies on the path. -/
+private theorem parallelogramPath_sides {z₀ ω₁ ω₂ : ℂ} {P : ℂ → ℂ → Prop}
+    (h : ∀ a v : ℂ, (v = ω₁ ∨ v = ω₂) →
+      (∀ t ∈ Icc (0 : ℝ) 1, a + t • v ∈ range (parallelogramPath z₀ ω₁ ω₂)) → P a v) :
+    P z₀ ω₁ ∧ P (z₀ + ω₁) ω₂ ∧ P (z₀ + ω₂) ω₁ ∧ P z₀ ω₂ := by
+  simp only [parallelogramPath, Path.trans_range, Path.symm_range, Path.range_segment,
+    segment_eq_image', mem_union] at h
+  exact ⟨h _ _ (Or.inl rfl) fun t ht => Or.inl (Or.inl ⟨t, ht, by module⟩),
+    h _ _ (Or.inr rfl) fun t ht => Or.inl (Or.inr ⟨t, ht, by module⟩),
+    h _ _ (Or.inl rfl) fun t ht => Or.inr (Or.inl ⟨t, ht, by module⟩),
+    h _ _ (Or.inr rfl) fun t ht => Or.inr (Or.inr ⟨t, ht, by module⟩)⟩
+
 /-- The winding number of the boundary path about the centre of the parallelogram. -/
 private theorem windingNumber_center {z₀ ω₁ ω₂ : ℂ} (hpos : 0 < pdet ω₁ ω₂) :
     Complex.windingNumber (parallelogramPath z₀ ω₁ ω₂)
@@ -572,22 +586,10 @@ private theorem windingNumber_center {z₀ ω₁ ω₂ : ℂ} (hpos : 0 < pdet �
     exact fun hm => hm.2 ⟨1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, by norm_num, rfl⟩
   have hne : ∀ z ∈ range (parallelogramPath z₀ ω₁ ω₂), z - m ≠ 0 := fun z hz =>
     sub_ne_zero.2 fun hzm => hm (hzm ▸ hz)
-  have hs₁ : ∀ t ∈ Icc (0 : ℝ) 1, (z₀ - m) + t • ω₁ ≠ 0 := fun t ht => by
-    rw [sub_add_eq_add_sub]
-    exact hne _ (mem_range_parallelogramPath_iff.2
-      ⟨t, 0, ht.1, ht.2, le_rfl, zero_le_one, Or.inr (Or.inr (Or.inl rfl)), by module⟩)
-  have hs₂ : ∀ t ∈ Icc (0 : ℝ) 1, (z₀ + ω₁ - m) + t • ω₂ ≠ 0 := fun t ht => by
-    rw [sub_add_eq_add_sub]
-    exact hne _ (mem_range_parallelogramPath_iff.2
-      ⟨1, t, zero_le_one, le_rfl, ht.1, ht.2, Or.inr (Or.inl rfl), by module⟩)
-  have hs₃ : ∀ t ∈ Icc (0 : ℝ) 1, (z₀ + ω₂ - m) + t • ω₁ ≠ 0 := fun t ht => by
-    rw [sub_add_eq_add_sub]
-    exact hne _ (mem_range_parallelogramPath_iff.2
-      ⟨t, 1, ht.1, ht.2, zero_le_one, le_rfl, Or.inr (Or.inr (Or.inr rfl)), by module⟩)
-  have hs₄ : ∀ t ∈ Icc (0 : ℝ) 1, (z₀ - m) + t • ω₂ ≠ 0 := fun t ht => by
-    rw [sub_add_eq_add_sub]
-    exact hne _ (mem_range_parallelogramPath_iff.2
-      ⟨0, t, le_rfl, zero_le_one, ht.1, ht.2, Or.inl rfl, by module⟩)
+  obtain ⟨hs₁, hs₂, hs₃, hs₄⟩ := parallelogramPath_sides
+    (P := fun a v => ∀ t ∈ Icc (0 : ℝ) 1, (a - m) + t • v ≠ 0) fun a v _ hav t ht => by
+      rw [sub_add_eq_add_sub]
+      exact hne _ (hav t ht)
   obtain ⟨i₁, e₁⟩ := integral_inv_mul hs₁
   obtain ⟨i₂, e₂⟩ := integral_inv_mul hs₂
   obtain ⟨i₃, e₃⟩ := integral_inv_mul hs₃
@@ -776,21 +778,18 @@ theorem MeromorphicOn.parallelogramBoundaryIntegral_logDeriv_of_im_pos {Ω : Set
     · exact hne h0
     · exact htop P (pInt_subset_pCl z₀ ω₁ ω₂ hP) h0
   -- The boundary integral is the curve integral along the boundary path.
-  have hside : ∀ a v : ℂ, v ≠ 0 → (∀ t ∈ Icc (0 : ℝ) 1, a + t • v ∈ range γ) →
-      IntervalIntegrable (fun t : ℝ => logDeriv f (a + t • v) * v) volume 0 1 :=
-    fun a v hv hav => intervalIntegrable_logDeriv_side hf hv (fun t ht => hγΩ (hav t ht))
+  have hside : ∀ a v : ℂ, (v = ω₁ ∨ v = ω₂) → (∀ t ∈ Icc (0 : ℝ) 1, a + t • v ∈ range γ) →
+      IntervalIntegrable (fun t : ℝ => logDeriv f (a + t • v) * v) volume 0 1 := by
+    intro a v hv hav
+    have hv0 : v ≠ 0 := by
+      rcases hv with rfl | rfl
+      exacts [ne_zero_left h, ne_zero_right h]
+    exact intervalIntegrable_logDeriv_side hf hv0 (fun t ht => hγΩ (hav t ht))
       (fun t ht => hγf _ (hav t ht))
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := parallelogramPath_sides hside
   have hint : ∫ᶜ z in γ, logDeriv f z • ContinuousLinearMap.id ℂ ℂ =
       parallelogramBoundaryIntegral (logDeriv f) z₀ ω₁ ω₂ :=
-    curveIntegral_parallelogramPath
-      (hside _ _ (ne_zero_left h) fun t ht => mem_range_parallelogramPath_iff.2
-        ⟨t, 0, ht.1, ht.2, le_rfl, zero_le_one, Or.inr (Or.inr (Or.inl rfl)), by module⟩)
-      (hside _ _ (ne_zero_right h) fun t ht => mem_range_parallelogramPath_iff.2
-        ⟨1, t, zero_le_one, le_rfl, ht.1, ht.2, Or.inr (Or.inl rfl), by module⟩)
-      (hside _ _ (ne_zero_left h) fun t ht => mem_range_parallelogramPath_iff.2
-        ⟨t, 1, ht.1, ht.2, zero_le_one, le_rfl, Or.inr (Or.inr (Or.inr rfl)), by module⟩)
-      (hside _ _ (ne_zero_right h) fun t ht => mem_range_parallelogramPath_iff.2
-        ⟨0, t, le_rfl, zero_le_one, ht.1, ht.2, Or.inl rfl, by module⟩)
+    curveIntegral_parallelogramPath h₁ h₂ h₃ h₄
   rw [hint, inv_mul_eq_iff_eq_mul₀ two_pi_I_ne_zero] at hres
   rw [hres]
   congr 2
@@ -829,21 +828,15 @@ theorem curveIntegral_parallelogramPath_of_continuousOn {φ : ℂ → ℂ} {z₀
     (hφ : ContinuousOn φ (range (parallelogramPath z₀ ω₁ ω₂))) :
     ∫ᶜ z in parallelogramPath z₀ ω₁ ω₂, φ z • ContinuousLinearMap.id ℂ ℂ =
       parallelogramBoundaryIntegral φ z₀ ω₁ ω₂ := by
-  have hside : ∀ a v : ℂ, (∀ t ∈ Icc (0 : ℝ) 1, a + t • v ∈ range (parallelogramPath z₀ ω₁ ω₂)) →
-      IntervalIntegrable (fun t : ℝ => φ (a + t • v) * v) volume 0 1 := by
-    intro a v hav
+  have hside : ∀ a v : ℂ, (v = ω₁ ∨ v = ω₂) →
+      (∀ t ∈ Icc (0 : ℝ) 1, a + t • v ∈ range (parallelogramPath z₀ ω₁ ω₂)) →
+        IntervalIntegrable (fun t : ℝ => φ (a + t • v) * v) volume 0 1 := by
+    intro a v _ hav
     refine ContinuousOn.intervalIntegrable ?_
     rw [uIcc_of_le zero_le_one]
     exact (hφ.comp (by fun_prop) hav).mul continuousOn_const
-  exact curveIntegral_parallelogramPath
-    (hside _ _ fun t ht => mem_range_parallelogramPath_iff.2
-      ⟨t, 0, ht.1, ht.2, le_rfl, zero_le_one, Or.inr (Or.inr (Or.inl rfl)), by module⟩)
-    (hside _ _ fun t ht => mem_range_parallelogramPath_iff.2
-      ⟨1, t, zero_le_one, le_rfl, ht.1, ht.2, Or.inr (Or.inl rfl), by module⟩)
-    (hside _ _ fun t ht => mem_range_parallelogramPath_iff.2
-      ⟨t, 1, ht.1, ht.2, zero_le_one, le_rfl, Or.inr (Or.inr (Or.inr rfl)), by module⟩)
-    (hside _ _ fun t ht => mem_range_parallelogramPath_iff.2
-      ⟨0, t, le_rfl, zero_le_one, ht.1, ht.2, Or.inl rfl, by module⟩)
+  obtain ⟨h₁, h₂, h₃, h₄⟩ := parallelogramPath_sides hside
+  exact curveIntegral_parallelogramPath h₁ h₂ h₃ h₄
 
 private theorem im_div_swap_pos {ω₁ ω₂ : ℂ} (h : (ω₂ / ω₁).im < 0) : 0 < (ω₁ / ω₂).im := by
   have hne : ω₂ / ω₁ ≠ 0 := by rintro h0; rw [h0] at h; simp at h
