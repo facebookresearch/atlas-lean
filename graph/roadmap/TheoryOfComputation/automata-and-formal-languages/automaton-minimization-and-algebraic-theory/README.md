@@ -19,3 +19,4 @@ Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, H
 - [Syntactic monoids and Boolean operations](syntactic-monoids-and-boolean-operations/README.md)
 - [Transition monoids and regularity](transition-monoids-and-regularity/README.md)
 - [Varieties and algebraic characterizations](varieties-and-algebraic-characterizations/README.md)
+- [Pointlikes and concatenation hierarchies](pointlikes-and-concatenation-hierarchies/README.md)

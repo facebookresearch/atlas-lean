@@ -10,3 +10,5 @@ Weighted automata and rational series, register automata on data words, forest a
 - [Register automata on data words](register-automata-on-data-words/README.md)
 - [Two-dimensional automata](two-dimensional-automata/README.md)
 - [Weighted automata and rational series](weighted-automata-and-rational-series/README.md)
+- [Automata over infinite alphabets](automata-over-infinite-alphabets/README.md)
+- [Rational series and weighted logics](rational-series-and-weighted-logics/README.md)

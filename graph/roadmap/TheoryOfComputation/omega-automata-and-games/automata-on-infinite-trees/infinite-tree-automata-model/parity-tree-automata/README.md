@@ -8,3 +8,4 @@ The Parity tree automata on infinite binary trees: the automaton, its runs on a 
 - [Parity Cell](parity-cell.md)
 - [Is Index Successful](is-index-successful.md)
 - [Language](language.md)
+- [Strictness of the index hierarchy for alternating parity tree automata](strict-index-hierarchy-alternating-parity.md)

@@ -15,3 +15,4 @@ best upper bounds known are cubic.
 - [Reset Lengths eq of relabel](reset-lengths-eq-of-relabel.md)
 - [Bound of card](bound-of-card.md)
 - [Cerny Function one](cerny-function-one.md)
+- [Kari's reset bound for Eulerian automata](kari-cerny-bound-eulerian-automata.md)
