@@ -14,7 +14,7 @@ Let $\bigoplus_\alpha G_\alpha$ be the direct sum of the $G_\alpha$, each $G_\al
 
 ## Proof depends on
 
-- None.
+None.
 
 ## Expansion
 
