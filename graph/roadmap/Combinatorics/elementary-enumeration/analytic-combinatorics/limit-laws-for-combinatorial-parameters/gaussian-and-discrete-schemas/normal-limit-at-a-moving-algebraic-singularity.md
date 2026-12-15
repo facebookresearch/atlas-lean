@@ -22,6 +22,6 @@ By (62) at $u=1$, $f_n(1)$ is asymptotic to a nonzero multiple of $\rho^{-n}n^{\
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.7.2, Theorem IX.12(i)–(iii) and footnote 15, p. 676, and its proof, pp. 677–678; §IX.6, Eq. (37), p. 656](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.7.2, Theorem IX.12(i)–(iii) and footnote 15, p. 676, and its proof, pp. 677–678, including Eq. (62), p. 677; §IX.6, Eq. (37), p. 656](https://ac.cs.princeton.edu/home/AC.pdf).
 - Flajolet and Sedgewick, [book errata](https://ac.cs.princeton.edu/errata), entries for pp. 676 and 678 ("standard deviation" -> "variance").
 - Flajolet and Sedgewick, [Proposition III.1, Eqs. (8)–(9), p. 157; §IX.1, horizontal coefficient series and its normalisation, p. 617](https://ac.cs.princeton.edu/home/AC.pdf).

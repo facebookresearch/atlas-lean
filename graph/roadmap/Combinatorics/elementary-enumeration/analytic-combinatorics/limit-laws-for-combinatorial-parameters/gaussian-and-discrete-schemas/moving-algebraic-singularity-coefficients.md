@@ -36,3 +36,4 @@ The coefficients of $A(z,u)$ are exponentially small compared with $\rho^{-n}$ f
 ## Sources
 
 - Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.7.2, Theorem IX.12(i)–(ii), p. 676, and its proof, Eqs. (63)–(64), pp. 677–678; Appendix B.5, Theorem B.4, p. 753](https://ac.cs.princeton.edu/home/AC.pdf).
+- Pinned Mathlib implementation inputs: [OpenPartialHomeomorph.hasFPowerSeriesAt_symm for the triangular inverse](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Analytic/Inverse.lean).
