@@ -6,7 +6,7 @@ Robinson's theory R of Tarski, Mostowski and Robinson, whose axioms are infinite
 - [Sequence of numerals of a theory](sequence-of-numerals-of-a-theory.md)
 - [Predicate represented in a theory](predicate-represented-in-a-theory.md)
 - [Function represented in a theory](function-represented-in-a-theory.md)
-- [A predicate is represented when its characteristic function is](predicate-represented-through-its-characteristic-function.md)
+- [A decidable predicate is represented when its characteristic function is](predicate-represented-through-its-characteristic-function.md)
 - [Formulas refuted at their own code by a decidable extension form a decidable set](formulas-refuted-at-their-own-code-form-a-decidable-set.md)
 - [A theory that represents every recursive set of naturals is essentially undecidable](representing-every-recursive-set-gives-essential-undecidability.md)
 - [Every total recursive function is represented in Robinson's theory R](recursive-functions-are-represented-in-r.md)

@@ -4,7 +4,7 @@ Let $T$ be a [theory](../essentially-undecidable-theory.md) in a first-order lan
 
 ## Remarks
 
-The source defines: "Let $T$ be a theory in a language $L$, and $\sigma = \{\underline n : n \in \mathbb N\}$ a fixed *sequence of numerals*: i.e., a sequence of closed terms $\underline n$ such that $T \vdash \underline n \neq \underline m$ for $n, m \in \mathbb N$, $n \neq m$." (Definition 2.2, p. 6). The page writes $t_n$ for the source's $\underline n$, which on the pages on arithmetic denotes the [numeral](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md) $S^n 0$.
+The source's claims beyond the statement above. The source gives this definition in its Definition 2.2, writing $\underline n$ for the terms of the sequence (p. 6). The page writes $t_n$ for the source's $\underline n$, which on the pages on arithmetic denotes the [numeral](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md) $S^n 0$.
 
 ## Depends on
 

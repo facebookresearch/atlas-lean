@@ -8,7 +8,7 @@ whenever $f(n_0, \dots, n_{k-1}) = m$.
 
 ## Remarks
 
-Jeřábek writes, after his own variant of R: "As already proved in [12] (for the original, slightly stronger definition of the theory), $R$ can represent recursive functions." (p. 9), and, of representations: "In fact, [12] only considers representation of total recursive functions (trf)" (p. 6), where [12] is Tarski, Mostowski and Robinson, *Undecidable Theories*. The page states the result for the original theory and the total recursive functions.
+The source's claims beyond the statement above. Jeřábek notes, after defining his own variant of R, that Tarski, Mostowski and Robinson, *Undecidable Theories*, already proved that R represents the recursive functions, for their original, somewhat stronger formulation of the theory (p. 9), and that the book deals only with representing total recursive functions (p. 6). The page states the result for the original theory and the total recursive functions.
 
 ## Depends on
 

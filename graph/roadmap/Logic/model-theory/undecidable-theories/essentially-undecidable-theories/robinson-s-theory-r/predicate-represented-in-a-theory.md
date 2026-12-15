@@ -9,7 +9,7 @@ Here $\varphi(t_{n_0}, \dots, t_{n_{k-1}})$ is the sentence obtained from $\varp
 
 ## Remarks
 
-The source defines: "A recursive predicate (rp) $P \subseteq \mathbb N^k$ is *represented* in $T$ w.r.t. $\sigma$ by a formula $\varphi(x_0, \dots, x_{k-1})$ if $\langle n_0, \dots, n_{k-1} \rangle \in P \implies T \vdash \varphi(\underline{n_0}, \dots, \underline{n_{k-1}})$, $\langle n_0, \dots, n_{k-1} \rangle \notin P \implies T \vdash \neg\varphi(\underline{n_0}, \dots, \underline{n_{k-1}})$ for all $n_0, \dots, n_{k-1} \in \mathbb N$." (Definition 2.2, p. 6), and notes: "Definition 2.2 formally makes sense for representation of *arbitrary* predicates or partial functions in $T$." (p. 7). The page states the definition for every predicate, as the second sentence allows. The source calls the notion "representable" and adds in a footnote: "In the terminology of [12], *definable*." (p. 6), where [12] is Tarski, Mostowski and Robinson, *Undecidable Theories*.
+The source's claims beyond the statement above. The source gives the definition for recursive predicates (Definition 2.2, p. 6) and remarks that, formally, Definition 2.2 makes sense for arbitrary predicates and partial functions (p. 7); the page states the definition for every predicate, as that remark allows. The source calls the notion representability and records in a footnote that Tarski, Mostowski and Robinson, *Undecidable Theories*, call it *definability* (p. 6).
 
 ## Depends on
 
