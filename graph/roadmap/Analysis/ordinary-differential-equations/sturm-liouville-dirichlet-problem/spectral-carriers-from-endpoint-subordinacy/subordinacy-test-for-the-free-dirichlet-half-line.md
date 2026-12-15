@@ -1,6 +1,6 @@
 # Subordinacy test for the free Dirichlet half-line
 
-For $H_0=-d^2/dx^2$ in $L^2(0,\infty)$ with $u(0)=0$, the energies for which the free equation has no sequentially subordinate solution at infinity are exactly $(0,\infty)$. Here subordinacy compares square-integral norms on $(0,x)$ at the same energy, with lower limit of the ratio zero. The operator has purely absolutely continuous spectrum $[0,\infty)$, with no eigenvalues and no singular continuous component.
+For the equation $-u^{\prime\prime}=Eu$ on $(0,\infty)$ the real energies admitting no sequentially subordinate solution at infinity are exactly the positive energies. A nonzero solution $u$ is sequentially subordinate if some linearly independent solution $v$ at the same energy satisfies $\liminf_{x\to\infty}\|u\|_{L^2(0,x)}/\|v\|_{L^2(0,x)}=0$.
 
 ## Depends on
 
@@ -10,8 +10,6 @@ For $H_0=-d^2/dx^2$ in $L^2(0,\infty)$ with $u(0)=0$, the energies for which the
 
 ## Proof depends on
 
-- [Essential closure of energies without a subordinate solution](essential-closure-of-energies-without-a-subordinate-solution.md): the essential closure of the positive axis includes zero. For positive energy, integrating the squared norm of a nonzero sine–cosine combination gives a positive linear term in the interval length plus a bounded term; no ratio of independent solutions tends to zero along a subsequence.
-- [Selected subordinate directions carry the singular measure](selected-subordinate-directions-carry-the-singular-measure.md): outside the positive axis, nonnegativity of the Dirichlet Laplacian leaves only zero as a possible singular spectral point. A continuous measure has no mass there. A zero-energy Dirichlet solution is a multiple of the coordinate function and is not square integrable unless zero.
 - [Variation of constants on a compact interval](../../variation-of-constants-on-a-compact-interval.md): the free fundamental pairs are sine and cosine at positive energy, the constant and the coordinate at zero, and growing and decaying exponentials at negative energy. They span by initial-value uniqueness on compact intervals. The constant at zero and decaying exponential below zero are subordinate solutions of the equation, not necessarily Dirichlet eigenfunctions.
 
 ## Sources
