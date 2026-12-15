@@ -14,6 +14,8 @@ Groups given by presentations: the presented group and its universal property, s
 - [There are uncountably many two-generated groups](uncountably-many-two-generated-groups.md)
 - [Uncountably many finitely generated groups are not finitely presented](uncountably-many-finitely-generated-groups-are-not-finitely-presented.md)
 - [Coxeter matrix, Coxeter group and Coxeter system](coxeter-system.md)
+- [Sign homomorphism of a Coxeter group](coxeter-sign-homomorphism.md)
+- [Geometric representation of a Coxeter group](coxeter-geometric-representation.md)
 - [Generators of a Coxeter group are distinct involutions and their products have the prescribed orders](orders-of-generators-in-a-coxeter-group.md)
 - [Todd–Coxeter coset enumeration](todd-coxeter-coset-enumeration.md)
 
