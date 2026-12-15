@@ -6,24 +6,26 @@ reduced normal crossing divisor on $X$ and $(\mathcal{E}, \nabla)$ an
 free coherent sheaf $\mathcal{E}$, with residues $\operatorname{Res}_{D_j}(\nabla)$, endomorphisms of
 $\mathcal{E}|_{D_j}$, and twists $\nabla^B$ on $\mathcal{E}(B)$ for divisors $B = \sum_j \mu_j D_j$.
 
-1. **Lemma.** If $\operatorname{Res}_{D_1}(\nabla)$ is an isomorphism of $\mathcal{E}|_{D_1}$, the
-   inclusion of complexes
+1. **Lemma.** Suppose $\operatorname{Res}_{D_1}(\nabla)$ is an automorphism of $\mathcal{E}|_{D_1}$.
+   Then the logarithmic de Rham complex of $(\mathcal{E}(-D_1), \nabla^{-D_1})$ sits inside that of
+   $(\mathcal{E}, \nabla)$, and this inclusion
 
     $$(\Omega^\bullet_X(\log D) \otimes \mathcal{E}(-D_1), \nabla^{-D_1}_\bullet) \to
     (\Omega^\bullet_X(\log D) \otimes \mathcal{E}, \nabla_\bullet)$$
 
-    is a quasi-isomorphism.
-2. Say that $(\mathcal{E}, \nabla)$ satisfies **condition $(*)$** if for every $j$ and every integer
-   $\mu \ge 1$ the map $\operatorname{Res}_{D_j}(\nabla) - \mu \cdot \mathrm{id}$ is an isomorphism
-   of $\mathcal{E}|_{D_j}$, and **condition $(!)$** if for every $j$ and every integer $\nu \ge 0$
-   the map $\operatorname{Res}_{D_j}(\nabla) + \nu \cdot \mathrm{id}$ is an isomorphism of
-   $\mathcal{E}|_{D_j}$.
-3. If $(\mathcal{E}, \nabla)$ satisfies $(*)$ and $B = \sum_j \mu_j D_j \ge 0$, the natural map
-   $(\Omega^\bullet_X(\log D) \otimes \mathcal{E}, \nabla_\bullet) \to (\Omega^\bullet_X(\log D)
-   \otimes \mathcal{E}(B), \nabla^B_\bullet)$ is a quasi-isomorphism.
-4. If $(\mathcal{E}, \nabla)$ satisfies $(!)$ and $B = -\sum_j \mu_j D_j \le 0$, the natural map
+    induces isomorphisms on all cohomology sheaves.
+2. **Condition $(*)$** on $(\mathcal{E}, \nabla)$ asks that $\operatorname{Res}_{D_j}(\nabla) - \mu
+   \cdot \mathrm{id}$ be an automorphism of $\mathcal{E}|_{D_j}$ for all $j$ and all integers $\mu
+   \ge 1$; **condition $(!)$** asks the same of $\operatorname{Res}_{D_j}(\nabla) + \nu \cdot
+   \mathrm{id}$ for all $j$ and all integers $\nu \ge 0$.
+3. Under $(*)$, for every effective divisor $B = \sum_j \mu_j D_j$, the map of logarithmic de Rham
+   complexes $(\Omega^\bullet_X(\log D) \otimes \mathcal{E}, \nabla_\bullet) \to
+   (\Omega^\bullet_X(\log D) \otimes \mathcal{E}(B), \nabla^B_\bullet)$ coming from $\mathcal{E}
+   \subseteq \mathcal{E}(B)$ induces isomorphisms on all cohomology sheaves.
+4. Under $(!)$, for every divisor $B = -\sum_j \mu_j D_j$ with all $\mu_j \ge 0$, the map
    $(\Omega^\bullet_X(\log D) \otimes \mathcal{E}(B), \nabla^B_\bullet) \to (\Omega^\bullet_X(\log
-   D) \otimes \mathcal{E}, \nabla_\bullet)$ is a quasi-isomorphism.
+   D) \otimes \mathcal{E}, \nabla_\bullet)$ coming from $\mathcal{E}(B) \subseteq \mathcal{E}$
+   induces isomorphisms on all cohomology sheaves.
 
 ## Depends on
 

@@ -1,14 +1,14 @@
 # Vanishing of higher direct images of the structure sheaf under proper birational morphisms
 
-This node is still to be broken down. Let $g \colon Z' \to Z$ be a proper birational morphism of
-nonsingular varieties over an algebraically closed field of characteristic zero. Then
+This node is still to be broken down. Let $g \colon Z' \to Z$ be proper and birational, where $Z$
+and $Z'$ are nonsingular varieties over an algebraically closed field of characteristic zero. Then
 
 $$R^a g_* \mathcal{O}_{Z'} = 0 \qquad \text{for every } a > 0.$$
 
-Esnault and Viehweg use this vanishing as known in their proof that quotient singularities are
-rational (pp. 50–51), applied to a proper birational morphism between two nonsingular varieties
-over a local Galois cover. A good expansion has pages for a proof of it in characteristic zero from
-a source that proves it.
+Esnault and Viehweg take this vanishing as known in their proof that quotient singularities are
+rational (pp. 50–51), where it is applied to a proper birational morphism between two nonsingular
+varieties over a local Galois cover. A good expansion has pages for a proof of it in characteristic
+zero from a source that proves it.
 
 ## Depends on
 

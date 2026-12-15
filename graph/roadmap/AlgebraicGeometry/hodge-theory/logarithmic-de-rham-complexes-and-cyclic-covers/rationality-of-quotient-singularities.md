@@ -1,10 +1,10 @@
 # Quotient singularities are rational
 
-Let $Y$ be a normal variety over an algebraically closed field $k$ of characteristic zero with at
-most quotient singularities: every point of $Y$ has a neighbourhood of the form $Z / G$ with $Z$
-nonsingular and $G$ a finite group acting on $Z$. Then $Y$ has rational singularities: there is a
+Let $Y$ be a normal variety over an algebraically closed field $k$ of characteristic zero whose
+singularities are quotient singularities: $Y$ is covered by open sets of the form $Z / G$, with $Z$
+nonsingular and $G$ a finite group acting on $Z$. Then the singularities of $Y$ are rational: some
 desingularization $\delta \colon Y' \to Y$, a proper birational morphism from a nonsingular variety
-$Y'$, with
+$Y'$, satisfies
 
 $$R^a \delta_* \mathcal{O}_{Y'} = 0 \qquad \text{for every } a > 0.$$
 

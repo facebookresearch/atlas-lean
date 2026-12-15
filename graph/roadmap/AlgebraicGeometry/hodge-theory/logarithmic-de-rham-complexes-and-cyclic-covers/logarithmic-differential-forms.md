@@ -1,30 +1,33 @@
 # Logarithmic differential forms along a normal crossing divisor
 
-Let $X$ be a nonsingular variety of dimension $n$ over an algebraically closed field $k$, let $D =
-\sum_{j=1}^r D_j$ be a reduced normal crossing divisor on $X$, with nonsingular components $D_j$
-meeting transversally, and let $\tau \colon U = X \setminus D \to X$ be the inclusion. Write
-$\Omega^a_X(*D) = \varinjlim_\nu \Omega^a_X(\nu D) = \tau_* \Omega^a_U$ for the sheaf of algebraic
-$a$-forms with poles along $D$; with the exterior derivative $d$ it is a complex.
+Fix a nonsingular variety $X$ of dimension $n$ over an algebraically closed field $k$ and a reduced
+normal crossing divisor $D = \sum_{j=1}^r D_j$ on $X$, so that the components $D_j$ are nonsingular
+and cross transversally. With $\tau \colon U = X \setminus D \to X$ the open inclusion, the
+algebraic $a$-forms allowed to have poles of any order along $D$ make up the sheaf
+$\Omega^a_X(*D) = \varinjlim_\nu \Omega^a_X(\nu D) = \tau_* \Omega^a_U$, and these sheaves form a
+complex under $d$.
 
-The sheaf $\Omega^a_X(\log D)$ of **$a$-forms with logarithmic poles along $D$** is the subsheaf of
-$\Omega^a_X(*D)$ whose sections over an open set $V \subseteq X$ are the $\alpha \in \Gamma(V,
-\Omega^a_X(*D))$ such that both $\alpha$ and $d\alpha$ have at most simple poles along $D$. Then:
+Inside $\Omega^a_X(*D)$, the sheaf $\Omega^a_X(\log D)$ of **logarithmic $a$-forms along $D$**
+consists of the local sections $\alpha$ for which neither $\alpha$ nor $d\alpha$ has a pole of order
+greater than one along $D$. Then:
 
-1. $(\Omega^\bullet_X(\log D), d)$ is a subcomplex of $(\Omega^\bullet_X(*D), d)$, and
-   $\Omega^a_X(\log D) = \bigwedge^a \Omega^1_X(\log D)$.
-2. $\Omega^a_X(\log D)$ is locally free. More precisely, let $p \in X$ lie on $D_1, \dots, D_s$ and
-   on no other component, and choose local parameters $f_1, \dots, f_n$ at $p$ such that $D_j$ is
-   defined by $f_j = 0$ for $j \le s$. Put $\delta_j = df_j / f_j$ for $j \le s$ and $\delta_j =
-   df_j$ for $j > s$, and $\delta_I = \delta_{j_1} \wedge \dots \wedge \delta_{j_a}$ for $I = \{j_1
-   < \dots < j_a\} \subseteq \{1, \dots, n\}$. Then the $\delta_I$ with $|I| = a$ form a basis of
-   $\Omega^a_X(\log D)$ near $p$.
-3. In this local frame, the **residue map** $\Omega^1_X(\log D) \to \bigoplus_j \mathcal{O}_{D_j}$
-   sends $\sum_j a_j \delta_j$ to $(a_j|_{D_j})_{j \le s}$; the map $\beta_1 \colon \Omega^a_X(\log D)
-   \to \Omega^{a-1}_{D_1}(\log (D - D_1)|_{D_1})$ sends $\varphi_1 + \varphi_2 \wedge df_1/f_1$, with
-   $\varphi_1$ in the span of the $\delta_I$ with $1 \notin I$ and $\varphi_2 = \sum_{1 \in I} a_I
-   \delta_{I \setminus \{1\}}$, to $\sum_{1 \in I} a_I \delta_{I \setminus \{1\}}|_{D_1}$; and
-   $\gamma_1 \colon \Omega^a_X(\log (D - D_1)) \to \Omega^a_{D_1}(\log (D - D_1)|_{D_1})$ is the
-   restriction of forms. These give three exact sequences:
+1. $d$ maps $\Omega^a_X(\log D)$ into $\Omega^{a+1}_X(\log D)$, so that $(\Omega^\bullet_X(\log D),
+   d)$ is a subcomplex of $(\Omega^\bullet_X(*D), d)$, and $\Omega^a_X(\log D)$ is the $a$-th
+   exterior power of $\Omega^1_X(\log D)$.
+2. Each $\Omega^a_X(\log D)$ is a locally free sheaf, with explicit local bases. Near a point $p$
+   lying on $D_1, \dots, D_s$ and on no other component, pick local parameters $f_1, \dots, f_n$ at
+   $p$ with $f_j = 0$ an equation of $D_j$ for $j \le s$; set $\delta_j = df_j / f_j$ when $j \le s$
+   and $\delta_j = df_j$ when $j > s$, and $\delta_I = \delta_{j_1} \wedge \dots \wedge
+   \delta_{j_a}$ for a subset $I = \{j_1 < \dots < j_a\}$ of $\{1, \dots, n\}$. The forms
+   $\delta_I$ with $I$ of size $a$ are then a basis of $\Omega^a_X(\log D)$ around $p$.
+3. These bases give three maps. The residue map $\Omega^1_X(\log D) \to \bigoplus_j
+   \mathcal{O}_{D_j}$ takes $\sum_j a_j \delta_j$ to the restrictions $(a_j|_{D_j})_{j \le s}$. The
+   map $\beta_1 \colon \Omega^a_X(\log D) \to \Omega^{a-1}_{D_1}(\log (D - D_1)|_{D_1})$ writes a
+   form as $\varphi_1 + \varphi_2 \wedge df_1/f_1$, where $\varphi_1$ is a combination of the
+   $\delta_I$ with $1 \notin I$ and $\varphi_2 = \sum_{1 \in I} a_I \delta_{I \setminus \{1\}}$, and
+   sends it to $\sum_{1 \in I} a_I \delta_{I \setminus \{1\}}|_{D_1}$. The map $\gamma_1 \colon
+   \Omega^a_X(\log (D - D_1)) \to \Omega^a_{D_1}(\log (D - D_1)|_{D_1})$ restricts forms to $D_1$.
+   They fit into three short exact sequences:
 
     $$0 \to \Omega^1_X \to \Omega^1_X(\log D) \to \bigoplus_{j=1}^r \mathcal{O}_{D_j} \to 0,$$
 
@@ -35,7 +38,7 @@ $\Omega^a_X(*D)$ whose sections over an open set $V \subseteq X$ are the $\alpha
     \Omega^a_{D_1}(\log (D - D_1)|_{D_1}) \to 0.$$
 
 For a normal crossing divisor $D = \sum_j \alpha_j D_j$ with multiplicities, $\Omega^a_X(\log D)$
-means $\Omega^a_X(\log D_{\mathrm{red}})$.
+stands for $\Omega^a_X(\log D_{\mathrm{red}})$.
 
 The analytic counterpart over a complex manifold, with its comparison to the cohomology of $U$, is
 the [logarithmic de Rham complex and Poincaré residue](../mixed-hodge-structures-and-degenerations/logarithmic-de-rham-complex-and-residue.md).
