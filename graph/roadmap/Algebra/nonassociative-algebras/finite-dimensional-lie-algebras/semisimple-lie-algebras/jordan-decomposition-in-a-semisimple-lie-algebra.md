@@ -14,10 +14,7 @@ Let $k$ be an algebraically closed field of characteristic $0$ and $\mathfrak g$
 ## Proof depends on
 
 - [The adjoint map identifies a semisimple Lie algebra with its derivations](derivations-of-a-semisimple-lie-algebra-are-inner.md)
-
-## Expansion
-
-Attach the additive Jordan decomposition of an endomorphism and the commutation property of both its parts (Milne, Chapter I, Proposition 1.22 and proof, pp. 20–21).
+- [Additive Jordan decomposition of an endomorphism over a perfect field](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/additive-jordan-decomposition-of-an-endomorphism.md)
 
 ## Sources
 

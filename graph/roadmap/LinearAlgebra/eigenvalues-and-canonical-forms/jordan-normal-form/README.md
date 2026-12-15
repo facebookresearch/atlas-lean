@@ -16,3 +16,4 @@ Not every matrix is diagonalizable, but over an algebraically closed field every
 - [Jordan chain basis for a nilpotent endomorphism](exists-jordan-basis-of-is-nilpotent.md): the nilpotent case
 - [Matrix of an endomorphism on a Jordan chain](to-matrix-eq-jordan-block.md): the matrix of an endomorphism on one chain is a Jordan block
 - [Matrix of an endomorphism on a basis of Jordan chains](to-matrix-eq-block-diagonal-jordan-block.md): on several chains, a block-diagonal matrix
+- [Additive Jordan decomposition of an endomorphism over a perfect field](additive-jordan-decomposition-of-an-endomorphism.md)
