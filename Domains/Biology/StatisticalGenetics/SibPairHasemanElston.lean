@@ -14,20 +14,22 @@ public import Domains.Biology.StatisticalGenetics.GREML
 public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 public import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
 import Mathlib.Probability.StrongLaw
-import MathlibExt.Probability.BrownianQuadraticVariation
+import MathlibExt.Probability.BrownianQuadraticVariationMoments
+import MathlibExt.Probability.FiniteProbability
 
 /-!
 # Sib-pair Haseman–Elston heritability from realized genome-wide IBD
 
 Visscher et al. (2006) estimate the narrow-sense heritability of a trait from `n` full-sib
 pairs by regressing the squared phenotype differences on the realized genome-wide proportions
-of alleles that the pairs share identical by descent. `sib_pair_haseman_elston` proves their
-statements: the least-squares slope and its mean `-2 a`, the heritability estimate and its mean,
-the working variances and Wald noncentrality, the exact conditional slope variance under joint
-normality with a relative error bound for the working approximation, the single-locus
-specialization and the QTL equivalence, the variance of genome-wide sharing under Haldane's
-model, the convergence of the empirical sharing variance, and the cancellation of a shared
-family shift.
+of alleles that the pairs share identical by descent. `sib_pair_haseman_elston` proves the
+least-squares slope and its mean `-2 a`, the heritability estimate and its mean, the working
+variances and Wald noncentrality, the single-locus specialization and the QTL equivalence, the
+variance of genome-wide sharing under Haldane's model, and the cancellation of a shared family
+shift, which Visscher et al. state or use. It also proves results derived here: the exact
+conditional slope variance under joint normality with a relative error bound for the working
+approximation, the variance of the linearized estimate, and the convergence of the empirical
+sharing variance.
 
 The declarations keep the namespace `WantedExt.Biology.SibPairHasemanElstonWanted` of the
 wanted statement that this module proves, so their full names, and the pages that link them,
@@ -107,31 +109,11 @@ open scoped NNReal ENNReal
 
 /-! ### Sums over the sampled pairs -/
 
-private theorem sum_centered {n : ℕ} (x : Fin n → ℝ) : ∑ i, centered x i = 0 := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  · simp only [centered, sampleMean, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
-      Fintype.card_fin, nsmul_eq_mul]
-    field_simp
-    ring
-
-private theorem sum_centered_mul {n : ℕ} (x y : Fin n → ℝ) :
-    ∑ i, centered x i * y i = ∑ i, centered x i * centered y i := by
-  have h : ∀ i, centered x i * centered y i = centered x i * y i - sampleMean y * centered x i := by
-    intro i; simp only [centered]; ring
-  simp_rw [h, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_centered, mul_zero, sub_zero]
-
 private theorem sum_centered_sq_eq {n : ℕ} (x : Fin n → ℝ) :
     ∑ i, centered x i ^ 2 = n * sharingVariance x := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   · simp only [sharingVariance]
-    field_simp
-
-private theorem sum_mul_eq_sampleMean {n : ℕ} (d : Fin n → ℝ) : ∑ i, d i = n * sampleMean d := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp
-  · simp only [sampleMean]
     field_simp
 
 /-- A sum over the pairs `i < j` of `Fin (n + 1)` of a function that vanishes off the row `0`
@@ -164,39 +146,34 @@ private theorem slopeEstimate_eq {n : ℕ} (x d : Fin n → ℝ) :
       (fun i j hi => by simp [hrow i j hi])]
   simp [regressionMatrix]
 
+/-! ### The least-squares line of `MathlibExt.Probability.FiniteProbability` -/
+
+private theorem fpSampleMean_eq {n : ℕ} (x : Fin n → ℝ) :
+    MathlibExt.Probability.FiniteProbability.sampleMean x = sampleMean x := by
+  rw [MathlibExt.Probability.FiniteProbability.sampleMean_eq_sum_div, Fintype.card_fin,
+    sampleMean]
+
+private theorem sxy_self_eq_sum_centered_sq {n : ℕ} (x : Fin n → ℝ) :
+    MathlibExt.Probability.FiniteProbability.sxy x x = ∑ i, centered x i ^ 2 := by
+  rw [MathlibExt.Probability.FiniteProbability.sxy_self_eq]
+  simp only [centered, fpSampleMean_eq]
+
+private theorem slopeEstimate_eq_olsSlope {n : ℕ} (x d : Fin n → ℝ) :
+    slopeEstimate x d = MathlibExt.Probability.FiniteProbability.olsSlope x d := by
+  rw [slopeEstimate_eq, MathlibExt.Probability.FiniteProbability.olsSlope,
+    MathlibExt.Probability.FiniteProbability.sxy_eq_sum_sub_mul, sxy_self_eq_sum_centered_sq]
+  simp only [centered, fpSampleMean_eq]
+
 /-- The least-squares fit with an intercept: the centered slope and the intercept
 `d̄ - b x̄` minimize the residual sum of squares. -/
-private theorem ols_le {n : ℕ} (x d : Fin n → ℝ) (hS : ∑ i, centered x i ^ 2 ≠ 0) (α β : ℝ) :
+private theorem ols_le {n : ℕ} (x d : Fin n → ℝ) (α β : ℝ) :
     (∑ i, (d i - (sampleMean d - slopeEstimate x d * sampleMean x) -
         slopeEstimate x d * x i) ^ 2) ≤ ∑ i, (d i - α - β * x i) ^ 2 := by
-  set b := slopeEstimate x d
-  set r : Fin n → ℝ := fun i => d i - (sampleMean d - b * sampleMean x) - b * x i
-  set K := sampleMean d - α - β * sampleMean x
-  have hdecomp : ∀ i, d i - α - β * x i = r i + (K + (b - β) * centered x i) := by
-    intro i; simp only [r, K, centered]; ring
-  have hr : ∀ i, r i = centered d i - b * centered x i := by
-    intro i; simp only [r, centered]; ring
-  have hsum_r : ∑ i, r i = 0 := by
-    simp_rw [hr, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_centered, mul_zero, sub_zero]
-  have hsum_rc : ∑ i, r i * centered x i = 0 := by
-    have hb : b * ∑ i, centered x i ^ 2 = ∑ i, centered x i * d i := by
-      simp only [b, slopeEstimate_eq]; field_simp
-    simp_rw [hr, sub_mul, Finset.sum_sub_distrib]
-    rw [show ∑ i, b * centered x i * centered x i = b * ∑ i, centered x i ^ 2 by
-      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring, hb,
-      show ∑ i, centered d i * centered x i = ∑ i, centered x i * centered d i by
-        refine Finset.sum_congr rfl fun i _ => by ring, ← sum_centered_mul, sub_self]
-  have hcross : ∑ i, r i * (K + (b - β) * centered x i) = 0 := by
-    have : ∀ i, r i * (K + (b - β) * centered x i) =
-        K * r i + (b - β) * (r i * centered x i) := by intro i; ring
-    simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum, hsum_r, hsum_rc, mul_zero,
-      add_zero]
-  simp_rw [hdecomp]
-  have : ∀ i, (r i + (K + (b - β) * centered x i)) ^ 2 =
-      r i ^ 2 + 2 * (r i * (K + (b - β) * centered x i)) + (K + (b - β) * centered x i) ^ 2 := by
-    intro i; ring
-  simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum, hcross, mul_zero, add_zero]
-  exact le_add_of_nonneg_right (Finset.sum_nonneg fun i _ => sq_nonneg _)
+  have h := MathlibExt.Probability.FiniteProbability.rssLine_ols_le x d α β
+  simp only [MathlibExt.Probability.FiniteProbability.rssLine,
+    MathlibExt.Probability.FiniteProbability.olsIntercept, fpSampleMean_eq,
+    ← slopeEstimate_eq_olsSlope] at h
+  convert h using 2 <;> ring
 
 /-! ### Moments of squared Gaussian differences -/
 
@@ -208,25 +185,6 @@ private theorem memLp_sq_of_memLp_four {Γ : Type*} [MeasurableSpace Γ] {ν : M
   simp only [Real.norm_eq_abs]
   rw [← pow_mul, (by norm_num : (4 : ℕ) = 2 * 2), Even.pow_abs ⟨2, by norm_num⟩]
 
-/-- The variance of the square of a centered real Gaussian of variance `v` is `2 v²`. -/
-private theorem variance_sq_gaussianReal (v : ℝ≥0) :
-    Var[fun z : ℝ => z ^ 2; gaussianReal 0 v] = 2 * (v : ℝ) ^ 2 := by
-  have hid4 : MemLp (fun z : ℝ => z) 4 (gaussianReal 0 v) :=
-    memLp_id_gaussianReal' 4 (by norm_num)
-  have hsq : MemLp (fun z : ℝ => z ^ 2) 2 (gaussianReal 0 v) := memLp_sq_of_memLp_four hid4
-  have h2 : ∫ z, z ^ 2 ∂gaussianReal 0 v = v := by
-    have h := variance_eq_sub (memLp_id_gaussianReal' (μ := 0) (v := v) 2 (by norm_num))
-    rw [variance_id_gaussianReal] at h
-    simp only [id, Pi.pow_apply] at h
-    have h0 : ∫ z, z ∂gaussianReal 0 v = 0 := integral_id_gaussianReal
-    rw [h0] at h
-    linarith
-  rw [variance_eq_sub hsq]
-  simp only [Pi.pow_apply]
-  simp_rw [← pow_mul]
-  norm_num [integral_pow_four_gaussianReal, h2]
-  ring
-
 /-- A real Gaussian random variable `D` with mean zero satisfies `Var[D²] = 2 Var[D]²`. -/
 private theorem variance_sq_of_hasGaussianLaw {Γ : Type*} [MeasurableSpace Γ] {ν : Measure Γ}
     {D : Γ → ℝ} (hD : HasGaussianLaw D ν) (h0 : ν[D] = 0) :
@@ -236,7 +194,7 @@ private theorem variance_sq_of_hasGaussianLaw {Γ : Type*} [MeasurableSpace Γ] 
   have hmeas : AEMeasurable D ν := hD.aemeasurable
   have : Var[fun ω => D ω ^ 2; ν] = Var[fun z : ℝ => z ^ 2; ν.map D] := by
     rw [variance_map (by fun_prop) hmeas]; rfl
-  rw [this, hmap, variance_sq_gaussianReal, Real.coe_toNNReal _ (variance_nonneg _ _)]
+  rw [this, hmap, variance_fun_sq_gaussianReal, Real.coe_toNNReal _ (variance_nonneg _ _)]
 
 /-- The mean of a squared difference of two square-integrable variables with equal means. -/
 private theorem integral_sq_sub {Γ : Type*} [MeasurableSpace Γ] {ν : Measure Γ}
@@ -358,7 +316,7 @@ private theorem normalDifferenceSquareVariance_eq {p t : ℝ} (hp : 0 < p) (ht :
     normalDifferenceSquareVariance p t = 8 * p ^ 2 * (1 - t) ^ 2 := by
   unfold normalDifferenceSquareVariance
   have h : 0 ≤ 2 * p * (1 - t) := (mul_pos (mul_pos two_pos hp) (by linarith)).le
-  rw [variance_sq_gaussianReal, Real.coe_toNNReal _ h]
+  rw [variance_fun_sq_gaussianReal, Real.coe_toNNReal _ h]
   ring
 
 private theorem workingSlopeVariance_eq {n : ℕ} {p t : ℝ} (hp : 0 < p) (ht : t < 1) (w : ℝ) :
@@ -402,17 +360,15 @@ private theorem integral_squaredDifferences_slope {Γ : Type*} [MeasurableSpace 
     rw [h, (hVariance i).1, (hVariance i).2, hAdditive i]
     ring
   refine ⟨hEd, ?_⟩
-  have hcx : ∑ i, centered x i * x i = ∑ i, centered x i ^ 2 := by
-    rw [sum_centered_mul]; exact Finset.sum_congr rfl fun i _ => by ring
-  simp_rw [slopeEstimate_eq_sum]
-  rw [integral_finsetSum _ fun i _ => (hdint i).const_mul _]
-  simp_rw [integral_const_mul, hEd]
-  have : ∀ i, centered x i / (∑ j, centered x j ^ 2) * (2 * p * (1 - t) + a - 2 * a * x i) =
-      (2 * p * (1 - t) + a) / (∑ j, centered x j ^ 2) * centered x i -
-        2 * a / (∑ j, centered x j ^ 2) * (centered x i * x i) := fun i => by ring
-  simp_rw [this, Finset.sum_sub_distrib, ← Finset.mul_sum, sum_centered, hcx]
-  field_simp
-  ring
+  have hx : MathlibExt.Probability.FiniteProbability.sxy x x ≠ 0 := by
+    rw [sxy_self_eq_sum_centered_sq]; exact hS.ne'
+  simp_rw [slopeEstimate_eq_olsSlope]
+  rw [MathlibExt.Probability.FiniteProbability.integral_olsSlope x hdint]
+  have hE : (fun i => ν[fun ω => squaredDifferences (fun i => Y i ω) i]) =
+      fun i => 2 * p * (1 - t) + a + -2 * a * x i := by
+    funext i; rw [hEd i]; ring
+  rw [hE]
+  exact MathlibExt.Probability.FiniteProbability.olsSlope_affine hx (2 * p * (1 - t) + a) (-2 * a)
 
 /-! ### Variances under joint normality -/
 
@@ -646,8 +602,6 @@ private theorem qtl_equivalence {n : ℕ} (hn : 0 < n) {p a t : ℝ} (hp : 0 < p
       rw [h, mul_pow, Real.sq_sqrt (by positivity)]
       ring
 
--- LEMMAS_HERE
-
 end Proof
 
 /-- **Sib-pair Haseman–Elston heritability from realized genome-wide IBD.**
@@ -771,13 +725,14 @@ public theorem sib_pair_haseman_elston
   obtain ⟨hEd, hEb⟩ := integral_squaredDifferences_slope x Y p a t hMem hMeans hVariance
     hAdditive hS
   have h1t : 0 < 1 - t := by linarith
-  refine ⟨fun ω => ⟨slopeEstimate_eq x (d ω), fun α β => ols_le x (d ω) hS.ne' α β⟩, hEd, hEb,
+  obtain ⟨hlocus, -, -, ⟨-, hgenome, -, -⟩, -⟩ := M.variance_ibd_sharing hl
+  refine ⟨fun ω => ⟨slopeEstimate_eq x (d ω), fun α β => ols_le x (d ω) α β⟩, hEd, hEb,
     fun ω pHat => rfl, ?_, hB, hH, ?_,
     fun hG hInd => gaussian_variances hn x hx01 Y p a t hp ha ht hMem hMeans hVariance
       hAdditive hDesign hG hInd,
-    fun k z hz => ((M.variance_ibd_sharing hl).1 k z hz).2.1, ?_,
+    fun k z hz => by obtain ⟨-, hvar, -⟩ := hlocus k z hz; exact hvar, ?_,
     fun vPop hv q2 hq2 => qtl_equivalence hn hp ha ht vPop hv q2 hq2, ?_,
-    (M.variance_ibd_sharing hl).2.2.2.1.2.1,
+    hgenome,
     fun X hX hlawX => tendstoInMeasure_genomeIBD M hl X hX hlawX, ?_⟩
   · -- the mean of the heritability estimate
     have hh : h = fun ω => -(1 / (2 * p)) * b ω := by
