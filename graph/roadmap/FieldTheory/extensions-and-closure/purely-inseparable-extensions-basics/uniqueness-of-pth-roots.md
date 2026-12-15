@@ -7,14 +7,9 @@ Let $F$ be a [field](../../../Algebra/rings-and-fields/field.md) of [characteris
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Characteristic of a field](../algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 
-## Proof depends on
-
-- The identity $(\alpha - \beta)^p = \alpha^p - \beta^p$ in characteristic $p$, and $x^p = 0$ implying $x = 0$ in a field (Stacks Project, Fields, proof of the lemma labelled `lemma-nr-roots-unchanged`).
-
-
 ## Expansion
 
-Prove that $(\alpha - \beta)^p = \alpha^p - \beta^p$ in characteristic $p$.
+- Prove that $(\alpha - \beta)^p = \alpha^p - \beta^p$ in characteristic $p$.
 
 ## Sources
 
