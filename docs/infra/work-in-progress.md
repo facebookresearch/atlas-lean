@@ -28,7 +28,7 @@ hold GitHub metadata only, never titles, bodies or comments:
  "checks_failed": ["build"], "checks_pending": false, "conflict": false, "labels": ["awaiting-author"],
  "stage": "awaiting-author", "since": "2026-12-14T23:33:00Z", "waiting_on": ["neelsomani"],
  "review": {"claimed_by": "akiezun", "verdict": "changes_requested", "at": "0dc6f382…"},
- "lapsed": false}
+ "lapsed": false, "author_acted": "2026-12-14T20:30:00Z", "takeover": false}
 ```
 
 A run recomputes every stage from the rows alone, so they keep what that needs:
@@ -39,9 +39,20 @@ verdict, verdict and its commit), `checks_pending`, `conflict` and the stage
 claims. GitHub's API gives no push time, so `pushed` is the head commit's
 committer date, no earlier than the creation and no later than the last
 update. A pull request opened before the cutover may carry `legacy` claims.
-The header also gives `built_at`, `cursor`, `pending` and `legacy_open`; rows
-also keep `verified_at`, when they were last read; a merged row
+The header also gives `built_at`, `cursor`, `pending`, `legacy_open` and
+`stats`; rows also keep `verified_at`, when they were last read; a merged row
 keeps `pr`, `author`, `created`, `merged` and `claims`.
+
+`author_acted` is when the author last pushed, commented or replied to a
+review, never earlier than the list can prove from the last 20 comments and
+reviews it reads. `takeover` is true for an `awaiting-author` pull request
+whose author has been silent for 7 days: anyone may take it over by saying so
+on it, and the picker offers it before reviews and new work
+([Picking a task](../contributing/picking-work.md#picking-a-task)). `stats`
+counts the open pull requests per stage (`count`), gives their median age in
+that stage in hours, from `since` as of `indexed_through`
+(`median_age_hours`, `null` for an empty stage), and counts the takeovers
+(`takeover`); the picker reads them to decide between reviews and new work.
 
 ## Claiming a review
 

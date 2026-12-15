@@ -213,8 +213,85 @@ class Mine(Picker):
             self.assertIn(why, err)
         del self.answers["viewer"]
         code, report, err = self.pick(env={"GH_TOKEN": "t0ken"})
-        self.assertIn("review-first: the account could not be read", err)
+        self.assertIn("reviews: the account could not be read", err)
         self.assertNotIn("no awaiting-review", err)
+
+
+class Order(Picker):
+    """Takeovers before reviews, and reviews or new work from the list's stats."""
+
+    @staticmethod
+    def left(number, **fields):
+        """A pull request whose author has been silent for 10 days on a change request: a takeover."""
+        fields.setdefault("verdicts", [("akiezun", "CHANGES_REQUESTED", ago(days=9), f"{number:040x}")])
+        fields.setdefault("created", ago(days=10))
+        return pr(number, author="gone", **fields)
+
+    def setUp(self):
+        super().setUp()
+        self.answers["viewer"] = ("me", "WRITE", "repo")
+        self.answers["search"] = {"total_count": 0, "incomplete_results": False, "items": []}
+
+    def test_takeovers_come_after_what_waits_on_you_and_before_reviews(self):
+        self.write(progress_json(self.left(10), self.left(11, created=ago(days=12)), pr(4, author="other"),
+                                 pr(5, author="other")))
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual(report["allocation"], {"next_type": "takeover", "reason": "author_silent"})
+        self.assertEqual([(row["phase"], row["number"], row["author"]) for row in report["next"]],
+                         [("takeover", 11, "gone"), ("takeover", 10, "gone")])  # longest silent first
+        self.write(progress_json(self.left(10), pr(1, author="me", verdicts=[
+            ("akiezun", "CHANGES_REQUESTED", ago(hours=1), f"{1:040x}")])))
+        self.assertEqual(self.pick(env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"], "mine")
+        # Assigned work skips them; --type author does not.
+        self.write(progress_json(self.left(10)))
+        self.assertEqual(self.pick("--type", "proof", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
+                         "formalization")
+        self.assertEqual(self.pick("--type", "author", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
+                         "takeover")
+
+    def test_takeovers_skip_what_you_reviewed_need_your_login_and_follow_domain(self):
+        reviewed = [("me", "CHANGES_REQUESTED", ago(days=9), f"{12:040x}")]
+        self.write(progress_json(self.left(10), self.left(12, verdicts=reviewed),
+                                 self.left(13, body=f"Tasks: {T4}")))
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual([row["number"] for row in report["next"]], [10, 13])
+        code, report, _ = self.pick("--domain", "Combinatorics", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual([row["number"] for row in report["next"]], [13])
+        os.environ.pop("GH_TOKEN")
+        code, report, err = self.pick()  # no token, no --login: no way to skip what you reviewed
+        self.assertEqual(report["allocation"]["next_type"], "graph")
+        self.assertIn("nor takeovers", err)
+        self.assertEqual(self.pick("--login", "me")[1]["allocation"]["next_type"], "takeover")
+
+    def test_reviews_or_new_work_from_the_stats(self):
+        cases = [  # (pull requests, decision, reason)
+            ([pr(4, author="other"), pr(1, draft=True), pr(2, draft=True)], "new_work", "backlog_small"),
+            ([pr(4, author="other", created=ago(hours=30)), pr(1, draft=True)], "review", "backlog_old"),
+            ([pr(4, author="other"), pr(5, author="other"), pr(1, draft=True)], "review", "backlog_large")]
+        for prs, decision, reason in cases:
+            with self.subTest(reason=reason):
+                self.write(progress_json(*prs))
+                code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+                backlog = report["allocation"]["review_backlog"]
+                self.assertEqual((backlog["decision"], backlog["reason"]), (decision, reason))
+                self.assertEqual(report["allocation"]["next_type"], "review" if decision == "review" else "graph")
+                self.assertEqual((backlog["age_threshold_hours"], backlog["ratio"]),
+                                 (next_task.REVIEW_AGE, next_task.REVIEW_RATIO))
+        self.assertEqual((backlog["awaiting_review"], backlog["in_work"]), (2, 1))
+        # A list written before the stats keeps reviews first.
+        self.write({k: v for k, v in progress_json(pr(4, author="other"), pr(1, draft=True)).items() if k != "stats"})
+        self.assertEqual(self.pick(env={"GH_TOKEN": "t0ken"})[1]["allocation"]["reason"], "no_stats")
+
+    def test_a_stale_list_offers_no_takeover_but_still_reviews(self):
+        old = NOW - timedelta(hours=7)
+        self.write(progress_json(self.left(10), pr(4, author="other"), now=old))
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual((code, report["allocation"]["next_type"]), (0, "review"))
+        self.answers["viewer"] = ("me", "READ", "repo")
+        code, report, err = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual((code, report), (1, None))
+        self.assertEqual(self.pick("--allow-stale", env={"GH_TOKEN": "t0ken"})[1]["allocation"]["next_type"],
+                         "takeover")
 
 
 class Search(Picker):

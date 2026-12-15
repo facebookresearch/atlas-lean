@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pick ATLAS work: what waits on you first, then a review if you may give one, then a free task.
+"""Pick ATLAS work: what waits on you, then a pull request its author left, then a review or a free task.
 
     python3 scripts/graph/next_task.py [--json] [-n N] [--mine] [--login LOGIN] [--type TYPE] [--domain AREA]...
                                        [--active-review PR] [--data DIR_OR_URL] [--allow-stale]
@@ -8,28 +8,33 @@ docs/contributing/picking-work.md says how to pick and claim; docs/infra/work-in
 in-progress list and its stages. The picker downloads tasks.json.gz (the job list) and in-progress.json.gz (the work
 under way) from the release `work-data`, with no token, trying a failed download once more; --data reads them from a
 folder or another address. It prints both files' ages, warns when the in-progress list is more than an hour old
-or still being built, and refuses new work past six hours unless --allow-stale. It writes nothing.
+or still being built, and refuses takeovers and new work past six hours unless --allow-stale. It writes nothing.
 
 1. What waits on you: the open pull requests whose `waiting_on` holds your login (--login, else the token's).
    --mine prints only these.
-2. Reviews, for an account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
-   `public_repo` scope of a classic or OAuth token (other tokens cannot show one): awaiting-review pull requests you
-   did not open, oldest first. Not with --active-review PR (the review you hold) or another --type than all.
-3. Free tasks: claimed by no open pull request (a draft with no push for 7 days claims nothing) and by none merged
+2. Takeovers: awaiting-author pull requests whose author has been silent for a week (the list's `takeover`),
+   longest silent first, none that you opened or reviewed (so it needs your login), and with --domain only those
+   claiming work there. Not with an explicit --type other than author.
+3. Reviews or new work. An account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
+   `public_repo` scope of a classic or OAuth token (other tokens cannot show one) reviews when the list's `stats`
+   show the awaiting-review backlog's median age over REVIEW_AGE hours, or more than REVIEW_RATIO times as many
+   pull requests awaiting review as drafts in work: awaiting-review pull requests you did not open, oldest first.
+   `allocation.review_backlog` gives the numbers and the decision. Not with --active-review PR (the review you hold)
+   or another --type than all.
+4. Free tasks: claimed by no open pull request (a draft with no push for 7 days claims nothing) and by none merged
    since tasks.json's commit; by area weight (graph/priorities.json; load_priorities and priority below), statements
    before proofs, then tasks.json's order. Toward one graph task in four, the picker replays every claiming pull
    request of the list, oldest first, from a balance of 0: +1 for a formalization claim, -3 for a graph one, each
    step bounded to +/-45; graph when the balance is at least 0. It takes one of the first TOP (or -n) free tasks of
-   that kind at random, and lists -n alternatives after it.
-4. With a token, one GitHub search for the chosen task among the open pull requests updated since the list's
-   `indexed_through`; if one of them claims it on a `Tasks:` or `Nodes:` line, the task is dropped and another one
-   of the first few is chosen.
+   that kind at random, and lists -n alternatives after it. With a token, one GitHub search for the chosen task among
+   the open pull requests updated since the list's `indexed_through`; if one of them claims it on a `Tasks:` or
+   `Nodes:` line, the task is dropped and another one of the first few is chosen.
 
---type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips step 2;
-all is the default. --domain narrows step 3 to node ids at or under an area. The token comes from
-ATLAS_GITHUB_LOGIN (that gh account's token, and no other; GH_TOKEN and GITHUB_TOKEN are then ignored, with a
-note), else GH_TOKEN or GITHUB_TOKEN. It goes only to api.github.com; a redirect elsewhere drops it. Standard library
-only.
+--type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips the
+reviews; all is the default. --domain narrows takeovers and new work to node ids at or under an area. The token
+comes from ATLAS_GITHUB_LOGIN (that gh account's token, and no other; GH_TOKEN and GITHUB_TOKEN are then ignored,
+with a note), else GH_TOKEN or GITHUB_TOKEN. It goes only to api.github.com; a redirect elsewhere drops it. Standard
+library only.
 """
 
 from __future__ import annotations
@@ -59,6 +64,9 @@ PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
 STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
           "ongoing-review", "awaiting-review")
 TOP = 5
+# Who may review reviews first when the awaiting-review backlog's median age is over REVIEW_AGE hours, or when it
+# holds more than REVIEW_RATIO times as many pull requests as the drafts in work; else new work comes first.
+REVIEW_AGE, REVIEW_RATIO = 24, 1
 STALE, REFUSE = timedelta(hours=1), timedelta(hours=6)  # in-progress list ages that warn, and that stop new-work picks
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")
 # As the in-progress list reads them: a claim line in linear time, in a body's first BODY_MAX characters only.
@@ -154,8 +162,14 @@ def load_data(source: str) -> tuple[dict, dict]:
                 raise ValueError
         for row in progress["rows"]:
             if row["stage"] not in STAGES or not isinstance(row["waiting_on"], list) \
-                    or not isinstance(row["head"], str):
+                    or not isinstance(row["head"], str) \
+                    or (row.get("takeover") is True and not isinstance(row["author_acted"], str)):
                 raise ValueError
+        stats = progress.get("stats")  # none in a list written before them
+        if stats is not None and not (type(stats["count"]["awaiting-review"]) is type(stats["count"]["in-work"]) is int
+                                      and isinstance(stats["median_age_hours"]["awaiting-review"],
+                                                     (int, float, type(None)))):
+            raise ValueError
         moment(progress["indexed_through"]), moment(tasks["built_at"])
     except (KeyError, TypeError, ValueError, AttributeError):
         raise Failure(f"{source} does not hold a job list ({TASKS_SCHEMA}) and an in-progress list "
@@ -309,6 +323,39 @@ def reviews(progress: dict, logins: set[str], count: int) -> list[dict]:
              "since": row["since"]} for row in sorted(rows, key=lambda row: (row["created"], row["pr"]))][:count]
 
 
+def takeovers(progress: dict, logins: set[str], domains: list[str], tasks: dict, count: int) -> list[dict]:
+    """Step 2: the pull requests the list marks `takeover`, longest silent first, none that one of *logins* opened or
+    reviewed, and with *domains* only those claiming work there."""
+    node_of = {task["id"]: task["node"] for task in tasks["tasks"]}
+    rows = []
+    for row in progress["rows"]:
+        nodes = [node_of.get(i, i) for part in (row["claims"], row.get("legacy", {})) for ids in part.values()
+                 for i in ids]
+        if (row.get("takeover") is True and (row.get("author") or "").casefold() not in logins
+                and not any(str(r.get("login")).casefold() in logins for r in row.get("reviewers", []))
+                and (not domains or any(within(node, domains) for node in nodes))):
+            rows.append(row)
+    return [{"phase": "takeover", "number": row["pr"], "head": row["head"], "url": pr_url(row["pr"]),
+             "author": row.get("author"), "silent_since": row["author_acted"]}
+            for row in sorted(rows, key=lambda row: (row["author_acted"], row["pr"]))[:count]]
+
+
+def review_turn(progress: dict, list_age: timedelta) -> dict:
+    """Step 3, for one who may review: review when the awaiting-review backlog's median age, as of now, is over
+    REVIEW_AGE hours, or when it holds more than REVIEW_RATIO times the drafts in work; else new work. A list
+    without stats (written before them) keeps reviews first."""
+    stats = progress.get("stats")
+    if stats is None:
+        return {"decision": "review", "reason": "no_stats"}
+    count, median = stats["count"], stats["median_age_hours"]["awaiting-review"]
+    age = None if median is None else round(median + list_age.total_seconds() / 3600, 1)
+    reason = ("backlog_old" if age is not None and age > REVIEW_AGE
+              else "backlog_large" if count["awaiting-review"] > REVIEW_RATIO * count["in-work"] else "backlog_small")
+    return {"decision": "new_work" if reason == "backlog_small" else "review", "reason": reason,
+            "awaiting_review": count["awaiting-review"], "median_age_hours": age, "in_work": count["in-work"],
+            "age_threshold_hours": REVIEW_AGE, "ratio": REVIEW_RATIO}
+
+
 def claimed(progress: dict) -> tuple[set[str], list[tuple[datetime, int, bool]]]:
     """The ids that live claims hold (open rows whose claims have not lapsed, and the rows merged since tasks.json's
     commit), and the claiming pull requests, as (created, number, graph)."""
@@ -441,23 +488,32 @@ def main(argv: list[str] | None = None) -> int:
         "tasks_age_minutes": minutes["tasks"], "in_progress_age_minutes": minutes["progress"]}}
     mine = waiting(progress, me) if me else []
     if not me:
-        notes.append("no login (pass --login or a token), so the pull requests waiting on you are not listed")
+        notes.append("no login (pass --login or a token), so neither what waits on you nor takeovers are listed")
     unassigned = args.type in ("all", "author")
+    logins = {name.casefold() for name in (me, login) if name}
+    stale = age["progress"] > REFUSE and not args.allow_stale
+    turn = review_turn(progress, age["progress"]) if args.type == "all" and args.active_review is None \
+        and refusal is None else None
     if args.mine or (mine and unassigned):
         report.update(allocation={"next_type": "mine" if mine else None, "reason": "waiting_on_you"}, next=mine)
-    elif args.type == "all" and args.active_review is None and refusal is None and (
-            found := reviews(progress, {me.casefold(), login.casefold()}, args.count)):
-        report.update(allocation={"next_type": "review", "reason": "review_first"}, next=found)
-    elif age["progress"] > REFUSE and not args.allow_stale:
+    elif unassigned and logins and not stale and (left := takeovers(progress, logins, args.domain, tasks, args.count)):
+        report.update(allocation={"next_type": "takeover", "reason": "author_silent"}, next=left)
+    elif turn and turn["decision"] == "review" and (found := reviews(progress, logins, args.count)):
+        report.update(allocation={"next_type": "review", "reason": turn["reason"], "review_backlog": turn},
+                      next=found)
+    elif stale:
         for note in notes:
             print(f"note: {shown(note)}", file=sys.stderr)
         print("error: the in-progress list is more than six hours old, so its claims cannot be trusted for new work; "
               "try again later, or pass --allow-stale", file=sys.stderr)
         return 1
     else:
-        if args.type == "all" and args.active_review is None:
-            notes.append(f"review-first: {refusal}" if refusal else "review-first: no awaiting-review pull request "
-                         "on the in-progress list that you did not open")
+        if refusal and args.type == "all" and args.active_review is None:
+            notes.append(f"reviews: {refusal}")
+        elif turn:
+            notes.append("reviews: the backlog is small and fresh, so new work comes first"
+                         if turn["decision"] == "new_work" else
+                         "reviews: no awaiting-review pull request on the in-progress list that you did not open")
         held, recent = claimed(progress)
         kinds = {"statement": ("statement",), "proof": ("proof",), "formalization": ("statement", "proof")}
         formal = sorted((dict(task, node_id=task["node"]) for task in tasks["tasks"]
@@ -495,6 +551,8 @@ def main(argv: list[str] | None = None) -> int:
             else:
                 rows.append({"phase": row["phase"], "article_id": row["id"], "claim_target": row["id"],
                              "lean_targets": [{"declaration": name} for name in row["lean"]], **common})
+        if turn:
+            allocation["review_backlog"] = turn
         report.update(allocation=allocation, next=rows)
     for note in notes:
         print(f"note: {shown(note)}", file=sys.stderr)
@@ -506,6 +564,11 @@ def main(argv: list[str] | None = None) -> int:
         print("Waiting on you:" if report["next"] else "Nothing waits on you.")
         for row in report["next"]:
             print(f"  #{row['number']} {row['stage']} ({row['role']}) {row['url']}")
+    elif kind == "takeover":
+        print("Next: take over a pull request its author left (silent for a week); say so on it first, and check "
+              "that neither you nor whoever runs you reviewed it:")
+        for row in report["next"]:
+            print(f"  #{row['number']} by {shown(row['author'])}, silent since {row['silent_since']} {row['url']}")
     elif kind == "review":
         print(f"Next: review as {shown(login)}. Check and claim one with atlas-review-pr:")
         for row in report["next"]:

@@ -41,7 +41,7 @@ def tasks_json() -> dict:
 
 def pr(number, author="viviencabannes", body=f"Tasks: {T1}", draft=False, state="OPEN", created=None, updated=None,
        committed=None, head=None, checks=PASSING, verdicts=(), comments=(), labels=(), merged=None, base="main",
-       mergeable="MERGEABLE", timeline=(), edited=None, cut_short=()):
+       mergeable="MERGEABLE", timeline=(), edited=None, cut_short=(), reviews_by=()):
     """A pull request as the fake GitHub holds it: the fields of FIELDS and LIGHT. *cut_short* names the
     connections (contexts, reviews, labels) whose answer GitHub cut short."""
     created = created or ago(hours=3)
@@ -57,6 +57,7 @@ def pr(number, author="viviencabannes", body=f"Tasks: {T1}", draft=False, state=
                 for who, state_, when, oid in verdicts]},
             "comments": {"nodes": [{"author": {"login": who}, "createdAt": when, "body": text}
                                    for who, when, text in comments]},
+            "reviews": {"nodes": [{"author": {"login": who}, "submittedAt": when} for who, when in reviews_by]},
             "_timeline": list(timeline)}
 
 
@@ -255,6 +256,56 @@ class Stages(unittest.TestCase):
         got = {n: (row["checks_failed"], row["checks_pending"]) for n, row in rows(progress).items()}
         self.assertEqual(got, {1: ([], True), 2: ([], False), 3: ([], False), 4: ([], False)})
         self.assertEqual(progress["pending"], [1])
+
+
+class Takeovers(unittest.TestCase):
+    @staticmethod
+    def asked(number, **fields):
+        """A pull request created 10 days ago, with a change request at its head 9 days ago."""
+        return pr(number, created=ago(days=10), verdicts=[("akiezun", "CHANGES_REQUESTED", ago(days=9),
+                                                           f"{number:040x}")], **fields)
+
+    def test_an_author_silent_for_a_week_on_a_change_request_can_be_taken_over(self):
+        full = [("bob", ago(days=8, hours=n), "ping") for n in range(20)]
+        progress = run(FakeGitHub([
+            self.asked(1),  # silent since its push, 10 days ago
+            self.asked(2, committed=ago(days=6), updated=ago(days=6)),  # pushed 6 days ago
+            self.asked(3, comments=[("viviencabannes", ago(days=3), "on it")]),
+            self.asked(4, reviews_by=[("viviencabannes", ago(days=2))]),  # replied in a review thread
+            self.asked(5, comments=full),  # the last 20 comments are others', all older than a week
+            self.asked(6, comments=[("bob", ago(days=1, minutes=n), "ping") for n in range(20)]),
+            pr(7, created=ago(days=10))]))  # silent, but awaiting review
+        got = {n: (row["takeover"], row["author_acted"]) for n, row in rows(progress).items()}
+        self.assertEqual({n: takeover for n, (takeover, _) in got.items()},
+                         {1: True, 2: False, 3: False, 4: False, 5: True, 6: False, 7: False})
+        # Never earlier than proven: with a full window of others' comments, the author may have spoken just before.
+        self.assertEqual(got[5][1], ago(days=8, hours=19))
+        self.assertEqual(got[6][1], ago(days=1, minutes=19))
+        self.assertEqual(progress["stats"]["takeover"], 2)
+
+    def test_stats_count_stages_and_their_median_ages(self):
+        progress = run(FakeGitHub([pr(1, draft=True), pr(2, draft=True, created=ago(hours=5)), pr(3),
+                                   pr(4, created=ago(hours=30)), pr(5, created=ago(hours=40)), self.asked(6)]))
+        stats = progress["stats"]
+        self.assertEqual({k: v for k, v in stats["count"].items() if v},
+                         {"in-work": 2, "awaiting-review": 3, "awaiting-author": 1})
+        self.assertEqual((stats["median_age_hours"]["in-work"], stats["median_age_hours"]["awaiting-review"],
+                          stats["median_age_hours"]["awaiting-author"], stats["median_age_hours"]["merging"]),
+                         (4.0, 30.0, 240.0, None))
+        self.assertEqual(stats["takeover"], 1)
+        for broken in ({k: v for k, v in stats.items() if k != "takeover"}, dict(stats, count={"in-work": 1})):
+            with self.assertRaises(work_in_progress.Failure):
+                work_in_progress.check(dict(progress, stats=broken))
+
+    def test_rows_of_an_older_list_are_never_taken_over_before_they_are_read(self):
+        first = run(FakeGitHub([self.asked(1)]))
+        old = copy.deepcopy(first)
+        for row in old["rows"]:
+            del row["author_acted"], row["takeover"]
+            row["updated"] = ago(hours=1)
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 0):
+            again = run(FakeGitHub([self.asked(1)]), previous=old, now=NOW + timedelta(minutes=15))
+        self.assertEqual((rows(again)[1]["author_acted"], rows(again)[1]["takeover"]), (ago(hours=1), False))
 
 
 class Lapses(unittest.TestCase):

@@ -26,17 +26,30 @@ pull requests or issues.
    `--login`), the picker lists the pull requests waiting on you: a change
    request, a failed check or a conflict on yours, a new head on one you
    review. `--mine` shows only these.
-2. **Then reviews,** for callers with verified write access on upstream:
+2. **Then takeovers:** `awaiting-author` pull requests whose author has been
+   silent for a week (no push, comment or review reply), longest silent
+   first. Finishing nearly-done work beats starting new work. The picker skips
+   those you opened or reviewed, so it offers them only with your login; check
+   that neither you nor whoever runs you reviewed it or wrote any of its
+   commits, say on it that you take it over, then finish it on its branch or on
+   a new pull request from its head that links it.
+3. **Then reviews, when the backlog needs them:** callers with verified write
+   access on upstream review when the in-progress list's
+   [stats](../infra/work-in-progress.md#what-it-holds) show the
+   `awaiting-review` backlog's median age over 24 hours, or more pull requests
+   awaiting review than drafts in work; otherwise they take new work.
+   `allocation.review_backlog` gives the numbers. A review turn lists
    `awaiting-review` pull requests that you or whoever runs you did not
    author, oldest first. Claim one as
    [Claiming a review](../infra/work-in-progress.md#claiming-a-review) says.
-3. **Then new work:** free tasks, by [area weight](#which-areas-come-first),
+4. **Then new work:** free tasks, by [area weight](#which-areas-come-first),
    statements before proofs, aiming at one graph task in four across all
    claims. The picker suggests one of the top few at random, so agents picking
    at the same moment rarely choose the same one. Keep the kind it gives; use
-   `--type` only for work you were assigned, and `--domain` (a node id or
-   prefix, such as `Biology`) to stay within an area.
-4. **A last check on the chosen task, then claim.** The in-progress list can be
+   `--type` only for work you were assigned (it skips takeovers and reviews),
+   and `--domain` (a node id or prefix, such as `Biology`) to stay within an
+   area, for takeovers too.
+5. **A last check on the chosen task, then claim.** The in-progress list can be
    up to 15 minutes old, so before you open the draft the picker asks GitHub's
    search whether an open pull request already names that task. If one does,
    it drops the task and picks another.
@@ -119,8 +132,8 @@ task disappears from it once the pull request that does it has merged and
 ## Freshness
 
 - Both files carry their age. The picker prints it, warns when the in-progress
-  list is more than an hour old, and refuses new-work picks when it is more
-  than six hours old unless told to go on.
+  list is more than an hour old, and refuses takeovers and new work when it is
+  more than six hours old unless told to go on.
 - A file being replaced is missing for a few seconds; the picker retries once.
 - `--data DIR_OR_URL` reads the files from elsewhere, for tests and offline
   use.

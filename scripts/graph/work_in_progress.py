@@ -26,7 +26,10 @@ first line is `Review claim`. An author not onboarded (not named in .github/CODE
 ids per pull request, the first in the body. A verdict review is an approval or a change request. An approval counts
 when it is at the head and comes from a login CODEOWNERS names, other than the author's. The required checks are
 REQUIRED_CHECKS (docs/infra/checks.md). `pushed` is the head commit's committer date, no earlier than the pull
-request's creation and no later than its last update: GitHub's API gives no push time.
+request's creation and no later than its last update: GitHub's API gives no push time. An awaiting-author pull
+request whose author has neither pushed nor commented nor reviewed for AUTHOR_LAPSE can be taken over
+(`takeover`). The header's `stats` count the open pull requests per stage, give their median age in that stage as
+of `indexed_through`, and count the takeovers.
 
 Pull requests created before LEGACY_CUTOVER also keep the claims today's picker gave them, from --legacy (by
 default the release asset legacy-claims.json): that picker's `--type author --json` report, which work-data.yml
@@ -45,6 +48,7 @@ import gzip
 import json
 import os
 import re
+import statistics
 import sys
 import time
 import urllib.error
@@ -71,6 +75,8 @@ PASSED = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 SKIPPED_ON_PRS = {"build", "check the graph", "repository integrity", "source-diagnostics"}
 INFRA = {"CANCELLED", "STARTUP_FAILURE", "STALE"}
 DRAFT_LAPSE = timedelta(days=7)
+AUTHOR_LAPSE = timedelta(days=7)  # an awaiting-author pull request whose author is silent this long can be taken over
+WINDOW = 20  # the comments and reviews FIELDS reads, the last ones
 REVIEW_LAPSE = timedelta(hours=24)
 OVERLAP = timedelta(minutes=10)
 FROZEN_MAX = timedelta(hours=12)  # a cut.json older than this freezes nothing: its route has stopped
@@ -98,7 +104,8 @@ commits(last: 1) { nodes { commit { committedDate statusCheckRollup { contexts(f
   __typename ... on CheckRun { name conclusion } ... on StatusContext { context state } } } } } } }
 latestOpinionatedReviews(first: 100) { pageInfo { hasNextPage } nodes { author { login } state submittedAt
   commit { oid } } }
-comments(last: 20) { nodes { author { login } createdAt body } }"""
+comments(last: 20) { nodes { author { login } createdAt body } }
+reviews(last: 20) { nodes { author { login } submittedAt } }"""
 LIGHT = """number state updatedAt mergedAt baseRefName lastEditedAt labels(first: 100) { nodes { name } }
 timelineItems(since: $since, first: 20) { totalCount nodes { __typename
   ... on LabeledEvent { actor { login } } ... on UnlabeledEvent { actor { login } } } }"""
@@ -278,6 +285,18 @@ def reviewers_of(node: dict, author: str | None, previous: list[dict]) -> list[d
     return sorted(found.values(), key=lambda entry: (entry["claimed"], entry["login"]))
 
 
+def author_acted(node: dict, author: str | None, pushed: datetime) -> datetime:
+    """When the author last acted, never earlier than the answer proves: their push, or their last comment or review
+    among the last WINDOW; when those are all others', the author's may be just before the oldest of them."""
+    acted = pushed
+    for part, key in ((node["comments"], "createdAt"), (node["reviews"], "submittedAt")):
+        seen = [(moment(item[key]), login(item.get("author"))) for item in part["nodes"] if item.get(key)]
+        acted = max([acted] + [when for when, name in seen if name == author])
+        if len(part["nodes"]) >= WINDOW and seen:
+            acted = max(acted, min(when for when, _ in seen))
+    return acted
+
+
 def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None, now: datetime) -> dict:
     """The facts a row keeps about an open pull request, before its stage."""
     _, task_ids, node_ids = tasks
@@ -297,7 +316,7 @@ def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None,
     return {"pr": node["number"], "author": author, "draft": node["isDraft"] is True,
             "base": node["baseRefName"] if node.get("baseRefName") == "main" else "other",
             "head": head, "created": stamp(created), "updated": stamp(updated),
-            "pushed": stamp(pushed),
+            "pushed": stamp(pushed), "author_acted": stamp(author_acted(node, author, pushed)),
             "claims": claims_of(node.get("body"), task_ids, node_ids, cap),
             "reviewers": reviewers_of(node, author, (previous or {}).get("reviewers", [])),
             "checks_failed": failed, "checks_pending": pending, "conflict": node.get("mergeable") == "CONFLICTING",
@@ -376,9 +395,9 @@ def over_cap(rows: list[dict], onboarded: set[str], now: datetime) -> dict[int, 
 
 def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], now: datetime,
              excluded: set[str] = frozenset()) -> dict:
-    """The row with its stage, the logins whose move it is, its review holder and whether its claims lapsed:
-    the first stage of docs/infra/work-in-progress.md that applies. The claims of *excluded* do not count; a row
-    read from a cut-short answer is never ready-to-merge."""
+    """The row with its stage, the logins whose move it is, its review holder, whether its claims lapsed and whether
+    it can be taken over: the first stage of docs/infra/work-in-progress.md that applies. The claims of *excluded* do
+    not count; a row read from a cut-short answer is never ready-to-merge."""
     head, author = row["head"], row["author"]
     pushed = moment(row["pushed"])
     live = [r for r in live_claims(row, now) if r["login"] not in excluded]
@@ -404,7 +423,19 @@ def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], 
     review = ({"claimed_by": holder["login"], "verdict": holder["verdict"], "at": holder["at"]}
               if holder else None)
     return dict(row, stage=stage, waiting_on=[name for name in waiting if name], review=review,
-                lapsed=row["draft"] and now - pushed >= DRAFT_LAPSE)
+                lapsed=row["draft"] and now - pushed >= DRAFT_LAPSE,
+                takeover=stage == "awaiting-author" and now - moment(row["author_acted"]) >= AUTHOR_LAPSE)
+
+
+def stats(rows: list[dict], now: datetime) -> dict:
+    """Per stage, how many open pull requests and their median age in hours from `since`, as of *now*; and how many
+    an author left (`takeover`)."""
+    ages = {stage: [(now - moment(row["since"])).total_seconds() / 3600 for row in rows if row["stage"] == stage]
+            for stage in STAGES}
+    return {"count": {stage: len(ages[stage]) for stage in STAGES},
+            "median_age_hours": {stage: round(statistics.median(ages[stage]), 1) if ages[stage] else None
+                                 for stage in STAGES},
+            "takeover": sum(row["takeover"] for row in rows)}
 
 
 def graphql(token: str, query: str, variables: dict) -> dict:
@@ -551,8 +582,9 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     for node in details(api, wanted):
         take(node)
     cut = load_cut(cut_json, now)
-    for row in rows.values():
-        row.setdefault("truncated", False)  # rows of a list written before the flag, read again within a day
+    for row in rows.values():  # rows of a list written before these fields, read again within a day
+        row.setdefault("truncated", False)
+        row.setdefault("author_acted", row["updated"])  # never earlier than the author's last action
     excluded = over_cap(list(rows.values()), onboarded, now)
     out = []
     for number in sorted(rows):
@@ -567,7 +599,8 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             if extra[:room]:
                 row["legacy"] = {k: [i for kk, i in extra[:room] if kk == k] for k in ("tasks", "nodes")}
         done = classify({k: v for k, v in row.items() if k not in ("stage", "since", "waiting_on", "review",
-                                                                    "lapsed")}, cut, onboarded, set(rows), now,
+                                                                    "lapsed", "takeover")}, cut, onboarded,
+                        set(rows), now,
                         excluded.get(number, set()))
         prior = before.get(number)
         if prior and prior.get("stage") == done["stage"]:
@@ -581,7 +614,7 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             "built_at": stamp(datetime.now(timezone.utc)), "cursor": cursor,
             "legacy_open": sum(moment(row["created"]) < LEGACY_CUTOVER for row in out),
             "pending": [row["pr"] for row in out if row["checks_pending"] and not row["draft"]],
-            "rows": out, "merged": kept}
+            "stats": stats(out, now), "rows": out, "merged": kept}
 
 
 def label_plan(progress: dict, previous: object) -> list[dict]:
@@ -631,20 +664,26 @@ def check(progress: object, tasks: object | None = None) -> dict:
         return (empty and name is None) or (isinstance(name, str) and LOGIN.fullmatch(name) is not None)
     row_keys = {"pr", "author", "draft", "base", "head", "created", "updated", "pushed", "claims", "reviewers",
                 "checks_failed", "checks_pending", "conflict", "labels", "stage", "since", "waiting_on", "review",
-                "lapsed", "verified_at", "truncated"}
+                "lapsed", "verified_at", "truncated", "author_acted", "takeover"}
     try:
         good = (isinstance(progress, dict) and progress["schema"] == SCHEMA and ok_time(progress["indexed_through"])
                 and ok_time(progress["built_at"]) and OID.fullmatch(progress["tasks_commit"])
                 and type(progress["legacy_open"]) is int and all(type(n) is int for n in progress["pending"])
                 and (progress["cursor"] is None or CURSOR.fullmatch(progress["cursor"]))
                 and set(progress) == {"schema", "indexed_through", "tasks_commit", "built_at", "cursor",
-                                      "legacy_open", "pending", "rows", "merged"})
+                                      "legacy_open", "pending", "stats", "rows", "merged"}
+                and set(progress["stats"]) == {"count", "median_age_hours", "takeover"}
+                and set(progress["stats"]["count"]) == set(progress["stats"]["median_age_hours"]) == set(STAGES)
+                and all(type(n) is int and n >= 0 for n in progress["stats"]["count"].values())
+                and all(age is None or (isinstance(age, (int, float)) and not isinstance(age, bool))
+                        for age in progress["stats"]["median_age_hours"].values())
+                and type(progress["stats"]["takeover"]) is int)
         for row in progress["rows"]:
             good = good and (set(row) - {"legacy"} == row_keys and type(row["pr"]) is int and row["pr"] > 0
                              and ok_login(row["author"], True) and type(row["draft"]) is bool
                              and row["base"] in ("main", "other") and OID.fullmatch(row["head"])
                              and all(ok_time(row[k]) for k in ("created", "updated", "pushed", "since",
-                                                               "verified_at"))
+                                                               "verified_at", "author_acted"))
                              and ok_claims(row["claims"]) and ok_claims(row.get("legacy", {"tasks": [], "nodes": []}))
                              and all(set(r) == {"login", "claimed", "acted", "verdict", "at"} and ok_login(r["login"])
                                      and ok_time(r["claimed"]) and ok_time(r["acted"])
@@ -657,7 +696,7 @@ def check(progress: object, tasks: object | None = None) -> dict:
                              and row["stage"] in STAGES and all(ok_login(name) for name in row["waiting_on"])
                              and (row["review"] is None or (set(row["review"]) == {"claimed_by", "verdict", "at"}
                                                             and ok_login(row["review"]["claimed_by"])))
-                             and type(row["lapsed"]) is bool)
+                             and type(row["lapsed"]) is bool and type(row["takeover"]) is bool)
         for row in progress["merged"]:
             good = good and (set(row) - {"legacy"} == {"pr", "author", "created", "merged", "claims"}
                              and type(row["pr"]) is int and ok_login(row["author"], True)
