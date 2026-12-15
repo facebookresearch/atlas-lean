@@ -32,17 +32,19 @@ For a loss in the class `IsSmoothTailLoss` (positive, increasing, tending to `0`
 `β`-smooth, with a derivative that has a tight exponential tail) and linearly separable data,
 gradient descent with a constant step `η` such that `η β L < 2` diverges in norm and converges in
 direction to the max-margin direction: Theorem 3 of Soudry, Hoffer, Nacson, Gunasekar and Srebro,
-*The Implicit Bias of Gradient Descent on Separable Data* (JMLR 2018, arXiv:1710.10345).
+*The Implicit Bias of Gradient Descent on Separable Data* (JMLR 2018).
 
 ## Main statements
 
 * `exists_norm_smul_gdGenFrom_sub_le_log_log`: `(a γ) • w t = log t • u₀ + O(log log t)`.
 * `eventually_ne_zero_and_tendsto_normalize_gdGenFrom`: `w t ≠ 0` from some step on,
   `‖w t‖ → ∞`, and `w t / ‖w t‖ → u₀`.
-* `exists_norm_normalize_gdGenFrom_sub_le_log_log`: `‖w t / ‖w t‖ - u₀‖ = O(log log t / log t)`.
+* `exists_norm_normalize_gdGenFrom_sub_le_log_log`: `‖w t / ‖w t‖ - u₀‖ = O(log log t / log t)`
+  (Theorem 5 of the source).
 * `exists_norm_smul_gdGenFrom_sub_le_of_pos_dual` and
   `exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual`: when every support vector has positive
-  dual weight, the remainder is bounded and `‖w t / ‖w t‖ - u₀‖ = O(1 / log t)`.
+  dual weight, the remainder is bounded (Theorem 3 of the source) and
+  `‖w t / ‖w t‖ - u₀‖ = O(1 / log t)` (Theorem 5).
 
 ## Proof outline
 
@@ -51,6 +53,11 @@ goes to the tail of the loss. A dual certificate of the max-margin problem, toge
 direction for its degenerate support vectors, gives a shifted remainder
 `r t = w t - (log t / (a γ)) u₀ - w̃ - (2 log log t / a) v` whose squared norm grows by a summable
 amount at each step, so `‖r t‖` is bounded and the claims follow.
+
+## References
+
+* [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of Gradient
+  Descent on Separable Data*][soudry2018implicit]
 -/
 
 open Filter Topology
@@ -1711,14 +1718,30 @@ section
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 variable {n : ℕ} [NeZero n]
 
-/-- **The iterates grow like `log t` in the max-margin direction.** Let `φ` be a loss in the
-class `IsSmoothTailLoss φ φ' β c a μp μm up um`, `z` separable data, and `L` a bound with
-`(1/n) ∑ i, ⟪v, z i⟫ ^ 2 ≤ L ‖v‖ ^ 2` for all `v`. For gradient descent from any `w₀` with a step
-`η > 0` such that `η β L < 2`, and `u₀` the max-margin direction, there is `D` with
-`‖(a · margin z u₀) • w t - log t • u₀‖ ≤ D (1 + log (log t))` for every `t ≥ 3`.
+/-- **The iterates grow like $\log t$ in the max-margin direction.** Let $V$ be a finite-dimensional
+real inner product space and $z_1, \dots, z_n \in V$ with $n \ge 1$. Let
+$\varphi, \varphi' : \mathbb{R} \to \mathbb{R}$ and
+$\beta, c, a, \mu_+, \mu_-, u_+, u_- \in \mathbb{R}$ be such that $\varphi$ is positive and
+differentiable with derivative $\varphi' > 0$, $\varphi(s) \to 0$ as $s \to -\infty$,
+$\varphi(s + \delta) \le \varphi(s) + \varphi'(s)\,\delta + \tfrac{\beta}{2}\,\delta^2$ for all
+$s, \delta$, for every $S$ some $m > 0$ has $\varphi'(s) \ge m$ for all $s \ge S$, and
+$u \mapsto \varphi'(-u)$ has a tight exponential tail with constants $c, a, \mu_+, \mu_-, u_+, u_-$.
+Let $L$ be such that $\frac{1}{n} \sum_i \langle v, z_i \rangle^2 \le L \|v\|^2$ for every
+$v \in V$, let $w_0 \in V$ and $\eta > 0$ with $\eta \beta L < 2$, and let $w(0) = w_0$ and
+$w(t+1) = w(t) - \eta\, \frac{1}{n} \sum_i \varphi'\bigl(\langle w(t), z_i \rangle\bigr)\, z_i$. Let
+$\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$, and let $u_0$ be a max-margin direction:
+$\|u_0\| = 1$ and $\gamma(u) \le \gamma(u_0)$ for every $u$ with $\|u\| \le 1$. Suppose the data are
+linearly separable: some $u \in V$ has $\langle u, z_i \rangle < 0$ for every $i$. Then there is $D$
+such that
+$$\bigl\| a\,\gamma(u_0)\, w(t) - (\log t)\, u_0 \bigr\| \le D\,\bigl(1 + \log \log t\bigr)$$
+for every integer $t \ge 3$.
 
-Soudry et al. (2018), Theorem 3 and Lemma 5 (the residual is `O(log log t)` in general); the
-statement here, in the variable `s = -u`, is derived here. -/
+The source's samples $(x_i, y_i)$ correspond to $z_i = -y_i x_i$ and its loss $\ell$ to
+$\ell(u) = \varphi(-u)$; the loss here is averaged over the samples rather than summed, and the step
+condition $\eta \beta L < 2$ stands in for the source's $\eta < 2 \beta^{-1} \sigma_{\max}^{-2}(X)$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Theorem 3)][soudry2018implicit]. -/
 theorem exists_norm_smul_gdGenFrom_sub_le_log_log [FiniteDimensional ℝ V] (z : Fin n → V)
     {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ} (h : IsSmoothTailLoss φ φ' β c a μp μm up um)
     (hsep : Separable z) {L : ℝ} (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2)
@@ -1777,18 +1800,30 @@ private theorem tendsto_one_add_log_div :
   simp only
   rw [add_div, one_div]
 
-/-- **Implicit bias of gradient descent on separable data.** Let `φ` be a loss in the class
-`IsSmoothTailLoss φ φ' β c a μp μm up um` (positive, increasing, tending to `0` at `-∞`,
-`β`-smooth, with a derivative bounded below by a positive constant on each `[S, ∞)` and with a
-tight exponential tail), `z` separable data, and `L` a bound with
-`(1/n) ∑ i, ⟪v, z i⟫ ^ 2 ≤ L ‖v‖ ^ 2` for all `v`. For gradient descent
-`w (t + 1) = w t - η ∇ (genLoss φ z) (w t)` from any `w₀` with a step `η > 0` such that
-`η β L < 2`, and `u₀` the max-margin direction: `w t ≠ 0` from some step on, `‖w t‖ → ∞`, and
-`w t / ‖w t‖ → u₀`.
+/-- **Implicit bias of gradient descent on separable data.** Let $V$ be a finite-dimensional real
+inner product space and $z_1, \dots, z_n \in V$ with $n \ge 1$. Let
+$\varphi, \varphi' : \mathbb{R} \to \mathbb{R}$ and
+$\beta, c, a, \mu_+, \mu_-, u_+, u_- \in \mathbb{R}$ be such that $\varphi$ is positive and
+differentiable with derivative $\varphi' > 0$, $\varphi(s) \to 0$ as $s \to -\infty$,
+$\varphi(s + \delta) \le \varphi(s) + \varphi'(s)\,\delta + \tfrac{\beta}{2}\,\delta^2$ for all
+$s, \delta$, for every $S$ some $m > 0$ has $\varphi'(s) \ge m$ for all $s \ge S$, and
+$u \mapsto \varphi'(-u)$ has a tight exponential tail with constants $c, a, \mu_+, \mu_-, u_+, u_-$.
+Let $L$ be such that $\frac{1}{n} \sum_i \langle v, z_i \rangle^2 \le L \|v\|^2$ for every
+$v \in V$, let $w_0 \in V$ and $\eta > 0$ with $\eta \beta L < 2$, and let $w(0) = w_0$ and
+$w(t+1) = w(t) - \eta\, \frac{1}{n} \sum_i \varphi'\bigl(\langle w(t), z_i \rangle\bigr)\, z_i$. Let
+$\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$, and let $u_0$ be a max-margin direction:
+$\|u_0\| = 1$ and $\gamma(u) \le \gamma(u_0)$ for every $u$ with $\|u\| \le 1$. Suppose the data are
+linearly separable: some $u \in V$ has $\langle u, z_i \rangle < 0$ for every $i$. Then $w(t) \ne 0$
+for every large enough $t$, $\|w(t)\| \to \infty$, and $w(t) / \|w(t)\| \to u_0$ as $t \to \infty$.
+Here $w / \|w\|$ is read as $0$ when $w = 0$.
 
-Soudry et al. (2018), Theorem 3, for the per-sample vectors `z i = -y i • x i`, in the variable
-`s = -u`, with the loss averaged over the samples; the step condition `η β L < 2` stands in for
-the source's `η < 2 β⁻¹ σ_max⁻²(X)`. -/
+The source's samples $(x_i, y_i)$ correspond to $z_i = -y_i x_i$ and its loss $\ell$ to
+$\ell(u) = \varphi(-u)$; the loss here is averaged over the samples rather than summed, and the step
+condition $\eta \beta L < 2$ stands in for the source's $\eta < 2 \beta^{-1} \sigma_{\max}^{-2}(X)$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Theorem 3; Lemma 1 for the divergence of the
+norm)][soudry2018implicit]. -/
 theorem eventually_ne_zero_and_tendsto_normalize_gdGenFrom [FiniteDimensional ℝ V]
     (z : Fin n → V) {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ}
     (h : IsSmoothTailLoss φ φ' β c a μp μm up um) (hsep : Separable z) {L : ℝ}
@@ -1870,24 +1905,67 @@ theorem eventually_ne_zero_and_tendsto_normalize_gdGenFrom [FiniteDimensional �
     · field_simp
 
 
-/-- **Bounded remainder when every support vector has positive dual weight.** Under the
-hypotheses of `exists_norm_smul_gdGenFrom_sub_le_log_log`, let `α` be dual weights of the
-max-margin direction `u₀`: `α i ≥ 0`, `u₀ = -∑ i, α i • z i`, `α i = 0` off the support vectors,
-and `α i > 0` on every support vector. Then there is `D` with
-`‖(a · margin z u₀) • w t - log t • u₀‖ ≤ D` for every `t ≥ 1`.
+/-- Dual weights of a unit vector force separability: if `‖u₀‖ = 1`, `α ≥ 0`,
+`u₀ = -∑ α i • z i` and complementary slackness holds, then `u₀` separates the data. -/
+private theorem separable_of_dual_weights {z : Fin n → V} {u₀ : V} (hu : ‖u₀‖ = 1)
+    {α : Fin n → ℝ} (hα : ∀ i, 0 ≤ α i) (hrep : u₀ = -∑ i, α i • z i)
+    (hsl : ∀ i, α i * (-⟪u₀, z i⟫ - margin z u₀) = 0) : Separable z := by
+  have hin : ⟪u₀, u₀⟫ = ∑ i, α i * (-⟪u₀, z i⟫) := by
+    rw [show ⟪u₀, u₀⟫ = ⟪u₀, -∑ i, α i • z i⟫ by rw [← hrep],
+      inner_neg_right, inner_sum, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [real_inner_smul_right]
+    ring
+  have h1 : (1 : ℝ) = margin z u₀ * ∑ i, α i := by
+    have hn : ⟪u₀, u₀⟫ = 1 := by rw [real_inner_self_eq_norm_sq, hu]; norm_num
+    rw [← hn, hin, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    linear_combination hsl i
+  have hS : 0 ≤ ∑ i, α i := Finset.sum_nonneg fun i _ => hα i
+  have hγ : 0 < margin z u₀ := by
+    by_contra hle
+    push Not at hle
+    nlinarith
+  exact ⟨u₀, fun i => by linarith [margin_le z u₀ i]⟩
 
-Soudry et al. (2018), Theorem 3, under the source's condition that the support vectors have
-positive dual weights (which the source shows holds for almost every dataset); the statement
-in the variable `s = -u` is derived here. -/
+/-- **Bounded remainder when every support vector has positive dual weight.** Let $V$ be a
+finite-dimensional real inner product space and $z_1, \dots, z_n \in V$ with $n \ge 1$. Let
+$\varphi, \varphi' : \mathbb{R} \to \mathbb{R}$ and
+$\beta, c, a, \mu_+, \mu_-, u_+, u_- \in \mathbb{R}$ be such that $\varphi$ is positive and
+differentiable with derivative $\varphi' > 0$, $\varphi(s) \to 0$ as $s \to -\infty$,
+$\varphi(s + \delta) \le \varphi(s) + \varphi'(s)\,\delta + \tfrac{\beta}{2}\,\delta^2$ for all
+$s, \delta$, for every $S$ some $m > 0$ has $\varphi'(s) \ge m$ for all $s \ge S$, and
+$u \mapsto \varphi'(-u)$ has a tight exponential tail with constants $c, a, \mu_+, \mu_-, u_+, u_-$.
+Let $L$ be such that $\frac{1}{n} \sum_i \langle v, z_i \rangle^2 \le L \|v\|^2$ for every
+$v \in V$, let $w_0 \in V$ and $\eta > 0$ with $\eta \beta L < 2$, and let $w(0) = w_0$ and
+$w(t+1) = w(t) - \eta\, \frac{1}{n} \sum_i \varphi'\bigl(\langle w(t), z_i \rangle\bigr)\, z_i$. Let
+$\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$, and let $u_0$ be a max-margin direction:
+$\|u_0\| = 1$ and $\gamma(u) \le \gamma(u_0)$ for every $u$ with $\|u\| \le 1$. Let
+$\alpha_1, \dots, \alpha_n \ge 0$ with $u_0 = -\sum_i \alpha_i z_i$, with
+$\alpha_i \bigl(-\langle u_0, z_i \rangle - \gamma(u_0)\bigr) = 0$ for every $i$, and with
+$\alpha_i > 0$ for every $i$ such that $-\langle u_0, z_i \rangle = \gamma(u_0)$. Then there is $D$
+such that
+$$\bigl\| a\,\gamma(u_0)\, w(t) - (\log t)\, u_0 \bigr\| \le D$$
+for every integer $t \ge 1$.
+
+The source's samples $(x_i, y_i)$ correspond to $z_i = -y_i x_i$ and its loss $\ell$ to
+$\ell(u) = \varphi(-u)$; the loss here is averaged over the samples rather than summed, and the step
+condition $\eta \beta L < 2$ stands in for the source's $\eta < 2 \beta^{-1} \sigma_{\max}^{-2}(X)$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Theorem 3)][soudry2018implicit], where the residual is bounded
+for almost every dataset; positive dual weights on the support vectors are the condition behind
+that. -/
 theorem exists_norm_smul_gdGenFrom_sub_le_of_pos_dual [FiniteDimensional ℝ V] (z : Fin n → V)
     {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ} (h : IsSmoothTailLoss φ φ' β c a μp μm up um)
-    (hsep : Separable z) {L : ℝ} (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2)
+    {L : ℝ} (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2)
     (w₀ : V) {η : ℝ} (hη : 0 < η) (hηβ : η * β * L < 2) {u₀ : V} (hu₀ : IsMaxMarginDir z u₀)
     {α : Fin n → ℝ} (hα : ∀ i, 0 ≤ α i) (hrep : u₀ = -∑ i, α i • z i)
     (hsl : ∀ i, α i * (-⟪u₀, z i⟫ - margin z u₀) = 0)
     (hpos : ∀ i, IsSupportVector z u₀ i → 0 < α i) :
     ∃ D : ℝ, ∀ t : ℕ, 1 ≤ t →
       ‖(a * margin z u₀) • gdGenFrom φ' z η w₀ t - Real.log (t : ℝ) • u₀‖ ≤ D := by
+  have hsep := separable_of_dual_weights hu₀.1 hα hrep hsl
   obtain ⟨T, C, _, hC⟩ := exists_rem_bound z h hsep hL w₀ hη hηβ hu₀ hα hrep hsl (v := 0)
     (fun i _ => inner_zero_left _) (fun i hi h0 => absurd h0 (hpos i hi).ne')
   obtain ⟨D, hD⟩ := exists_bound_of_eventually
@@ -1942,12 +2020,30 @@ private theorem norm_normalize_sub_le {w u₀ : V} (hu : ‖u₀‖ = 1) {k s e 
         exact add_le_add hnx hxu
     _ = 2 * e / s := by ring
 
-/-- **Rate of directional convergence, every separable dataset.** Under the hypotheses of
-`eventually_ne_zero_and_tendsto_normalize_gdGenFrom`, there is `C` with
-`‖w t / ‖w t‖ - u₀‖ ≤ C (1 + log (log t)) / log t` for all large `t`.
+/-- **Rate of directional convergence on every separable dataset.** Let $V$ be a finite-dimensional
+real inner product space and $z_1, \dots, z_n \in V$ with $n \ge 1$. Let
+$\varphi, \varphi' : \mathbb{R} \to \mathbb{R}$ and
+$\beta, c, a, \mu_+, \mu_-, u_+, u_- \in \mathbb{R}$ be such that $\varphi$ is positive and
+differentiable with derivative $\varphi' > 0$, $\varphi(s) \to 0$ as $s \to -\infty$,
+$\varphi(s + \delta) \le \varphi(s) + \varphi'(s)\,\delta + \tfrac{\beta}{2}\,\delta^2$ for all
+$s, \delta$, for every $S$ some $m > 0$ has $\varphi'(s) \ge m$ for all $s \ge S$, and
+$u \mapsto \varphi'(-u)$ has a tight exponential tail with constants $c, a, \mu_+, \mu_-, u_+, u_-$.
+Let $L$ be such that $\frac{1}{n} \sum_i \langle v, z_i \rangle^2 \le L \|v\|^2$ for every
+$v \in V$, let $w_0 \in V$ and $\eta > 0$ with $\eta \beta L < 2$, and let $w(0) = w_0$ and
+$w(t+1) = w(t) - \eta\, \frac{1}{n} \sum_i \varphi'\bigl(\langle w(t), z_i \rangle\bigr)\, z_i$. Let
+$\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$, and let $u_0$ be a max-margin direction:
+$\|u_0\| = 1$ and $\gamma(u) \le \gamma(u_0)$ for every $u$ with $\|u\| \le 1$. Suppose the data are
+linearly separable: some $u \in V$ has $\langle u, z_i \rangle < 0$ for every $i$. Then there is $C$
+such that
+$$\left\| \frac{w(t)}{\|w(t)\|} - u_0 \right\| \le C\, \frac{1 + \log \log t}{\log t}$$
+for every large enough integer $t$. Here $w / \|w\|$ is read as $0$ when $w = 0$.
 
-Derived here from `exists_norm_smul_gdGenFrom_sub_le_log_log`; Soudry et al. (2018) give the rate
-`O(1 / log t)` only under the condition of `exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual`. -/
+The source's samples $(x_i, y_i)$ correspond to $z_i = -y_i x_i$ and its loss $\ell$ to
+$\ell(u) = \varphi(-u)$; the loss here is averaged over the samples rather than summed, and the step
+condition $\eta \beta L < 2$ stands in for the source's $\eta < 2 \beta^{-1} \sigma_{\max}^{-2}(X)$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Theorem 5, Equation (8))][soudry2018implicit]. -/
 theorem exists_norm_normalize_gdGenFrom_sub_le_log_log [FiniteDimensional ℝ V] (z : Fin n → V)
     {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ} (h : IsSmoothTailLoss φ φ' β c a μp μm up um)
     (hsep : Separable z) {L : ℝ} (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2)
@@ -1973,16 +2069,37 @@ theorem exists_norm_normalize_gdGenFrom_sub_le_log_log [FiniteDimensional ℝ V]
   rw [mul_assoc]
   exact this
 
-/-- **Rate `O(1 / log t)` when every support vector has positive dual weight.** Under the
-hypotheses of `exists_norm_smul_gdGenFrom_sub_le_of_pos_dual`, there is `C` with
-`‖w t / ‖w t‖ - u₀‖ ≤ C / log t` for all large `t`.
+/-- **Rate $O(1 / \log t)$ when every support vector has positive dual weight.** Let $V$ be a
+finite-dimensional real inner product space and $z_1, \dots, z_n \in V$ with $n \ge 1$. Let
+$\varphi, \varphi' : \mathbb{R} \to \mathbb{R}$ and
+$\beta, c, a, \mu_+, \mu_-, u_+, u_- \in \mathbb{R}$ be such that $\varphi$ is positive and
+differentiable with derivative $\varphi' > 0$, $\varphi(s) \to 0$ as $s \to -\infty$,
+$\varphi(s + \delta) \le \varphi(s) + \varphi'(s)\,\delta + \tfrac{\beta}{2}\,\delta^2$ for all
+$s, \delta$, for every $S$ some $m > 0$ has $\varphi'(s) \ge m$ for all $s \ge S$, and
+$u \mapsto \varphi'(-u)$ has a tight exponential tail with constants $c, a, \mu_+, \mu_-, u_+, u_-$.
+Let $L$ be such that $\frac{1}{n} \sum_i \langle v, z_i \rangle^2 \le L \|v\|^2$ for every
+$v \in V$, let $w_0 \in V$ and $\eta > 0$ with $\eta \beta L < 2$, and let $w(0) = w_0$ and
+$w(t+1) = w(t) - \eta\, \frac{1}{n} \sum_i \varphi'\bigl(\langle w(t), z_i \rangle\bigr)\, z_i$. Let
+$\gamma(u) = \min_i \bigl(-\langle u, z_i \rangle\bigr)$, and let $u_0$ be a max-margin direction:
+$\|u_0\| = 1$ and $\gamma(u) \le \gamma(u_0)$ for every $u$ with $\|u\| \le 1$. Let
+$\alpha_1, \dots, \alpha_n \ge 0$ with $u_0 = -\sum_i \alpha_i z_i$, with
+$\alpha_i \bigl(-\langle u_0, z_i \rangle - \gamma(u_0)\bigr) = 0$ for every $i$, and with
+$\alpha_i > 0$ for every $i$ such that $-\langle u_0, z_i \rangle = \gamma(u_0)$. Then there is $C$
+such that
+$$\left\| \frac{w(t)}{\|w(t)\|} - u_0 \right\| \le \frac{C}{\log t}$$
+for every large enough integer $t$. Here $w / \|w\|$ is read as $0$ when $w = 0$.
 
-Soudry et al. (2018), Theorem 3 (the `O(1 / log t)` convergence in direction), under the
-source's condition that the support vectors have positive dual weights; derived here from the
-bounded remainder. -/
+The source's samples $(x_i, y_i)$ correspond to $z_i = -y_i x_i$ and its loss $\ell$ to
+$\ell(u) = \varphi(-u)$; the loss here is averaged over the samples rather than summed, and the step
+condition $\eta \beta L < 2$ stands in for the source's $\eta < 2 \beta^{-1} \sigma_{\max}^{-2}(X)$.
+
+Source: [D. Soudry, E. Hoffer, M. S. Nacson, S. Gunasekar and N. Srebro, *The Implicit Bias of
+Gradient Descent on Separable Data* (Theorem 5)][soudry2018implicit], which gives the rate
+$O(1 / \log t)$ for almost every dataset; here it is proved under the dual-weight condition above.
+-/
 theorem exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual [FiniteDimensional ℝ V]
     (z : Fin n → V) {φ φ' : ℝ → ℝ} {β c a μp μm up um : ℝ}
-    (h : IsSmoothTailLoss φ φ' β c a μp μm up um) (hsep : Separable z) {L : ℝ}
+    (h : IsSmoothTailLoss φ φ' β c a μp μm up um) {L : ℝ}
     (hL : ∀ v : V, (n : ℝ)⁻¹ * ∑ i, ⟪v, z i⟫ ^ 2 ≤ L * ‖v‖ ^ 2) (w₀ : V) {η : ℝ} (hη : 0 < η)
     (hηβ : η * β * L < 2) {u₀ : V} (hu₀ : IsMaxMarginDir z u₀) {α : Fin n → ℝ}
     (hα : ∀ i, 0 ≤ α i) (hrep : u₀ = -∑ i, α i • z i)
@@ -1990,7 +2107,8 @@ theorem exists_norm_normalize_gdGenFrom_sub_le_of_pos_dual [FiniteDimensional �
     (hpos : ∀ i, IsSupportVector z u₀ i → 0 < α i) :
     ∃ C : ℝ, ∀ᶠ t : ℕ in atTop,
       ‖‖gdGenFrom φ' z η w₀ t‖⁻¹ • gdGenFrom φ' z η w₀ t - u₀‖ ≤ C / Real.log (t : ℝ) := by
-  obtain ⟨D, hD⟩ := exists_norm_smul_gdGenFrom_sub_le_of_pos_dual z h hsep hL w₀ hη hηβ hu₀
+  have hsep := separable_of_dual_weights hu₀.1 hα hrep hsl
+  obtain ⟨D, hD⟩ := exists_norm_smul_gdGenFrom_sub_le_of_pos_dual z h hL w₀ hη hηβ hu₀
     hα hrep hsl hpos
   obtain ⟨_, ha, _, _, _, _, _, _⟩ := h.tail
   obtain ⟨v₁, hv1, hvpos⟩ := exists_pos_margin z hsep
