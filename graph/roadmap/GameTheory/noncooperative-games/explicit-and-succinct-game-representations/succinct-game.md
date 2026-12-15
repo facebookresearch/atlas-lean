@@ -6,7 +6,7 @@ The page assumes that membership in $I$ is decidable in polynomial time, that is
 
 ## Remarks
 
-Papadimitriou and Roughgarden write: "A *succinct game* $G = (I, T, U)$ is defined, like all computational problems, in terms of a set of efficiently recognizable inputs $I$, and two polynomial algorithms $T$ and $U$. For each $z \in I$, $T(z)$ returns a *type*, that is, an integer $n \ge 2$ (the number of players) and an $n$-tuple of integers $(t_1, \ldots, t_n)$, each at least 2 (the cardinalities of the strategy sets)." and "Given any $n$-tuple of positive integers $s = (s_1, \ldots, s_n)$, with $s_p \le t_p$ for all $p \le n$, $U(z, p, s)$ returns an integer standing for the utility $u^p(s)$. The resulting game is denoted $G(z)$." (§2, p. 14:7). Of a finite game they write: "The *utility* or *payoff* function of player $p$ is a function $u^p$ mapping $\mathcal{S}$ to the integers." (§2, p. 14:6). The page adds the assumptions that "efficiently recognizable" means decidable in polynomial time and that "polynomial algorithms" compute polynomial-time computable functions with respect to canonical bitstring encodings.
+Papadimitriou and Roughgarden build the game from two polynomial algorithms $T$ and $U$ on a set $I$ of efficiently recognizable inputs, with integer utilities (§2, pp. 14:6–14:7). The page adds the assumptions that efficiently recognizable means decidable in polynomial time and that the polynomial algorithms compute polynomial-time computable functions with respect to canonical bitstring encodings.
 
 ## Depends on
 

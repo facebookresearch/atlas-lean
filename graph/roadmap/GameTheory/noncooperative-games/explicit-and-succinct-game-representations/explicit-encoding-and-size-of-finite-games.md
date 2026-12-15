@@ -13,7 +13,7 @@ because the algorithm must read the distribution.
 
 This node states a precise definition, but no settled source read states its first clause in this form. Jiang and Leyton-Brown (§2, p. 7 of the authors' copy) assume nonnegative integer utilities, each encodable in at most $\log_2 u$ bits for the largest utility $u$, measure an instance of a game representation by the amount of data needed to specify it, and give the normal form, a table of $n \prod_p |S_p|$ utilities, size $\Theta(n \prod_p |S_p|)$; Papadimitriou and Roughgarden (§2, p. 14:6) take integer utilities. Neither writes rational payoffs in binary or defines the size as the total bit length.
 
-A good expansion cites a settled source that defines the size of the explicit form as its total bit length, with rational payoffs written in binary, and then retires the node into [Size of an explicit game](../size.md), whose Lean declaration fixes such a convention. The assumptions of polynomial type and the polynomial expectation property have their own pages, which follow Papadimitriou and Roughgarden's definitions.
+A good expansion cites a settled source that defines the size of the explicit form as its total bit length, with rational payoffs written in binary, and then retires the node into [Size of an explicit game](../size.md), whose Lean declaration fixes such a convention. The two assumptions, the polynomial expectation property and polynomial type, have their own pages, which follow Papadimitriou and Roughgarden's definitions.
 
 ## Depends on
 
