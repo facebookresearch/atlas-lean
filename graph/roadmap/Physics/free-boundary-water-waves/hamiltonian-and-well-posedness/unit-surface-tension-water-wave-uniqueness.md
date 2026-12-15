@@ -2,7 +2,7 @@
 
 Fix $d\ge 1$, $g>0$, and $s>2+d/2$, and set the surface-tension coefficient to one. Let $T>0$. Here $H^r(\mathbb{R}^d)$ is the [Sobolev space of order $r$](../../../Analysis/function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md), and $C^0([0,T];X)$ denotes continuous functions from $[0,T]$ to a space $X$. Use the [water-wave Cauchy problem with unit surface tension](unit-surface-tension-water-wave-cauchy-problem.md) and the [domain condition $\mathbf{H_t}$](surface-strip-separation-condition.md).
 
-**Lemma.** Let
+Let
 
 $$
 (\eta_j,\psi_j)\in C^0\bigl([0,T];H^{s+1/2}(\mathbb{R}^d)\times H^s(\mathbb{R}^d)\bigr),\qquad j\in\{1,2\},
@@ -25,12 +25,6 @@ $$
 - [Water-wave Cauchy problem with unit surface tension](unit-surface-tension-water-wave-cauchy-problem.md)
 
 ## Proof depends on
-
-- Alazard–Burq–Zuily, in the version read: arXiv:0906.4406v1, Section 6, proof of Lemma 6.4 and the difference estimate for two solutions
-
-## Expansion
-
-Complete the difference estimate and every proof dependency used in the proof of Lemma 6.4.
 
 ## Sources
 
