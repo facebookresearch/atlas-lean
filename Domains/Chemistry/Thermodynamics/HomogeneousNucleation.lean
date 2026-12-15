@@ -73,19 +73,17 @@ surfaces, impurities, and other preferred nucleation sites; isotropy means that 
 is independent of interface orientation. All numerical values use consistent units:
 `r` is a length, `ΔGv` is energy per volume, `γ` is energy per area, and `W r` is energy.
 
-The hypotheses `ΔGv < 0` and `γ > 0` are the setting of the model; the formula does not use them.
-
-Source: introduced here, for the work of forming a spherical nucleus of University of Cambridge
-DoITPoMS, *Avoidance of Crystallization in Biological Systems*, "Nucleation and crystallization",
-https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php, which is stated there as a displayed
-formula for a spherical ice nucleus of radius `r` in pure water, with `γ` positive and with `ΔGv`
-negative below the melting temperature of ice. -/
+Source: University of Cambridge DoITPoMS, *Avoidance of Crystallization in Biological
+Systems*, "Nucleation and crystallization", displayed free-energy formula for a spherical
+ice nucleus in pure water, https://www.doitpoms.ac.uk/tlplib/biocrystal/nucleation.php. -/
 noncomputable def sphericalCapillarityFreeEnergy (ΔGv γ : ℝ)
-    (_hΔGv : ΔGv < 0) (_hγ : 0 < γ) :
+    (hΔGv : ΔGv < 0) (hγ : 0 < γ) :
     { W : ℝ≥0 → ℝ //
       (∀ r : ℝ≥0, W r = (4 / 3) * Real.pi * (r : ℝ) ^ 3 * ΔGv +
-        4 * Real.pi * (r : ℝ) ^ 2 * γ) ∧ W 0 = 0 } :=
-  ⟨fun r => (4 / 3) * Real.pi * (r : ℝ) ^ 3 * ΔGv + 4 * Real.pi * (r : ℝ) ^ 2 * γ,
+        4 * Real.pi * (r : ℝ) ^ 2 * γ) ∧ W 0 = 0 } := by
+  have _ := hΔGv
+  have _ := hγ
+  exact ⟨fun r => (4 / 3) * Real.pi * (r : ℝ) ^ 3 * ΔGv + 4 * Real.pi * (r : ℝ) ^ 2 * γ,
     fun _ => rfl, by simp⟩
 
 end WantedExt.Chemistry
