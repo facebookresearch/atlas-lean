@@ -9,8 +9,8 @@ $$
 ## Depends on
 
 - [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Sum of element orders](sum-of-element-orders.md)
-- [Normalization by the square of the group order](square-normalized-sum.md)
+- [Sum of element orders of a finite group](sum-of-element-orders.md)
+- [Normalization of an order sum by the square of the group order](square-normalized-sum.md)
 
 ## Proof depends on
 
