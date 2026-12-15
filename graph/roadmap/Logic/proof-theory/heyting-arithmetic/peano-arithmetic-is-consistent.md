@@ -4,7 +4,7 @@
 
 ## Remarks
 
-Sørensen and Urzyczyn state "PA is consistent." and prove it as "Immediate from Corollaries 11.4.3 and 11.5.3." (Corollary 11.5.4, p. 178). The notes' PA has the signature $+$, $\cdot$, $0$, $1$, with the remark "Another typical choice is to take a unary function symbol s for the successor function, instead of 1." (Section 11.1, p. 169), and includes the equality axioms (Section 11.2, p. 170); the page reads it as the theory of [Peano arithmetic](../../first-order-logic/peano-arithmetic-and-robinson-s-q/patheory.md) and consistency as the unprovability of $\bot$ defined on [Consistency of Peano arithmetic](../g-del-s-incompleteness-theorems/paconsistent.md).
+Sørensen and Urzyczyn derive the consistency of PA directly from their Corollaries 11.4.3 and 11.5.3 (Corollary 11.5.4 and its proof, p. 178). The notes' PA has the signature $+$, $\cdot$, $0$, $1$, with a footnote saying that a unary function symbol for the successor function in place of $1$ is another common choice (Section 11.1, p. 169), and includes the equality axioms (Section 11.2, p. 170); the page reads it as the theory of [Peano arithmetic](../../first-order-logic/peano-arithmetic-and-robinson-s-q/patheory.md) and consistency as the unprovability of $\bot$ defined on [Consistency of Peano arithmetic](../g-del-s-incompleteness-theorems/paconsistent.md).
 
 ## Depends on
 
