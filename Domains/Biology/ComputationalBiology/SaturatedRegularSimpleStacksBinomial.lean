@@ -730,12 +730,6 @@ private theorem count_none (f : Forest) : f.cells.count none = f.dots := by
   | dot f ih => simp [cells, dots, ih, Nat.add_comm]
   | arc i f _ ih => simp [cells, dots, ih]
 
-private theorem length_cells (f : Forest) : f.cells.length = f.children.length + f.dots := by
-  induction f with
-  | nil => rfl
-  | dot f ih => simp [cells, children, dots] at ih ⊢; omega
-  | arc i f _ ih => simp [cells, children, dots] at ih ⊢; omega
-
 private theorem length_zero {f : Forest} (h : f.length = 0) : f = .nil := by
   cases f <;> simp only [length] at h <;> first | rfl | omega
 
@@ -970,9 +964,6 @@ private def dotSum (w : Word) : ℕ := (w.map VertexCode.dots).sum
 
 private theorem degreeSum_append (w v : Word) : degreeSum (w ++ v) = degreeSum w + degreeSum v := by
   simp [degreeSum]
-
-private theorem dotSum_append (w v : Word) : dotSum (w ++ v) = dotSum w + dotSum v := by
-  simp [dotSum]
 
 private theorem word_statistics (f : Forest) :
     f.word.length = f.arcs + 1 ∧ degreeSum f.word = f.arcs ∧
