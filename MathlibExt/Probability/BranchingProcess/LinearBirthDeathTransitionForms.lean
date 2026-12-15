@@ -158,18 +158,16 @@ end Series
 variable (b d t : ℝ)
 
 /-- **Bailey's closed form of the transition probabilities.** For real numbers $b$, $d$ and $t$,
-write $\alpha$ and $\beta$ for the values of `extinctionProb` and `geomRatio` at $b$, $d$ and $t$
-(for $b, d, t \ge 0$, Kendall's extinction probability and geometric ratio):
-$\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and $\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ if
-$b \ne d$, and $\alpha = \beta = bt/(1 + bt)$ if $b = d$, where a zero denominator
-($be^{(b-d)t} = d$, or $1 + bt = 0$, which needs $b < 0$ or $t < 0$) gives $\alpha = \beta = 0$ by
-the convention $x / 0 = 0$. For integers $n \ge 1$ and $m \ge 0$, let $p(n \to m, t)$ be the value
-of `transitionProb` at $b$, $d$, $t$, $n$ and $m$: the value at $m$ of the $n$-fold convolution of
-the sequence $p_0 = \alpha$, $p_k = (1 - \alpha)(1 - \beta)\beta^{k-1}$ for $k \ge 1$. For
-$b, d, t \ge 0$ this sequence is Kendall's law from one individual, and $p(n \to m, t)$ is the
-transition probability from $n$ to $m$ individuals in time $t$ of the linear birth–death process
-with per-capita birth rate $b$ and death rate $d$, as the branching property gives it. Bailey's
-form is
+write $\alpha$ and $\beta$ for Kendall's extinction probability and geometric ratio, extended to all
+real $b$, $d$ and $t$: $\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and
+$\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ if $b \ne d$, and $\alpha = \beta = bt/(1 + bt)$ if
+$b = d$, where a zero denominator ($be^{(b-d)t} = d$, or $1 + bt = 0$, which needs $b < 0$ or
+$t < 0$) gives $\alpha = \beta = 0$ by the convention $x / 0 = 0$. For integers $n \ge 1$ and
+$m \ge 0$, let $p(n \to m, t)$ be the value at $m$ of the $n$-fold convolution of the sequence
+$p_0 = \alpha$, $p_k = (1 - \alpha)(1 - \beta)\beta^{k-1}$ for $k \ge 1$. For $b, d, t \ge 0$ this
+sequence is Kendall's law from one individual, and $p(n \to m, t)$ is the transition probability
+from $n$ to $m$ individuals in time $t$ of the linear birth–death process with per-capita birth rate
+$b$ and death rate $d$, as the branching property gives it. Bailey's form is
 
 $$p(n \to m, t) = \sum_{j=0}^{\min(m,n)} \binom{n}{j}\binom{n+m-j-1}{n-1}
 \alpha^{n-j}\beta^{m-j}(1-\alpha-\beta)^j .$$
@@ -207,18 +205,17 @@ theorem transitionProb_eq_sum_choose_mul_choose {n : ℕ} (hn : 1 ≤ n) (m : �
     simp
 
 /-- **Transition probabilities by surviving families.** For real numbers $b$, $d$ and $t$, write
-$\alpha$ and $\beta$ for the values of `extinctionProb` and `geomRatio` at $b$, $d$ and $t$ (for
-$b, d, t \ge 0$, Kendall's extinction probability and geometric ratio):
-$\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and $\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ if
-$b \ne d$, and $\alpha = \beta = bt/(1 + bt)$ if $b = d$, where a zero denominator
-($be^{(b-d)t} = d$, or $1 + bt = 0$, which needs $b < 0$ or $t < 0$) gives $\alpha = \beta = 0$ by
-the convention $x / 0 = 0$. For integers $n \ge 0$ and $m \ge 1$, let $p(n \to m, t)$ be the value
-of `transitionProb` at $b$, $d$, $t$, $n$ and $m$: the value at $m$ of the $n$-fold convolution of
-the sequence $p_0 = \alpha$, $p_k = (1 - \alpha)(1 - \beta)\beta^{k-1}$ for $k \ge 1$, the
-$0$-fold convolution being $1$ at $0$ and $0$ elsewhere. For $b, d, t \ge 0$ this sequence is
-Kendall's law from one individual, and $p(n \to m, t)$ is the transition probability from $n$ to
-$m$ individuals in time $t$ of the linear birth–death process with per-capita birth rate $b$ and
-death rate $d$, as the branching property gives it. The form by surviving families is
+$\alpha$ and $\beta$ for Kendall's extinction probability and geometric ratio, extended to all real
+$b$, $d$ and $t$: $\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and
+$\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ if $b \ne d$, and $\alpha = \beta = bt/(1 + bt)$ if
+$b = d$, where a zero denominator ($be^{(b-d)t} = d$, or $1 + bt = 0$, which needs $b < 0$ or
+$t < 0$) gives $\alpha = \beta = 0$ by the convention $x / 0 = 0$. For integers $n \ge 0$ and
+$m \ge 1$, let $p(n \to m, t)$ be the value at $m$ of the $n$-fold convolution of the sequence
+$p_0 = \alpha$, $p_k = (1 - \alpha)(1 - \beta)\beta^{k-1}$ for $k \ge 1$, the $0$-fold convolution
+being $1$ at $0$ and $0$ elsewhere. For $b, d, t \ge 0$ this sequence is Kendall's law from one
+individual, and $p(n \to m, t)$ is the transition probability from $n$ to $m$ individuals in time
+$t$ of the linear birth–death process with per-capita birth rate $b$ and death rate $d$, as the
+branching property gives it. The form by surviving families is
 
 $$p(n \to m, t) = \sum_{j=1}^{\min(n,m)} \binom{m-1}{j-1}\binom{n}{j}
 \alpha^{n-j}\beta^{m-j}(1-\alpha)^j(1-\beta)^j .$$
@@ -281,12 +278,11 @@ theorem transitionProb_eq_sum_choose_mul_survivors (n : ℕ) {m : ℕ} (hm : 1 �
 $E = e^{(b-d)t}$, $A = d(E - 1)/(bE - d)$ and $B = b(E - 1)/(bE - d)$ (for $b, d, t \ge 0$,
 Kendall's extinction probability and geometric ratio; when $bE = d$, which needs $b < 0$ or $t < 0$,
 both are $0$ by the convention $x / 0 = 0$). For integers $n, m \ge 1$, let $p(n \to m, t)$ be the
-value of `transitionProb` at $b$, $d$, $t$, $n$ and $m$: the value at $m$ of the $n$-fold
-convolution of the sequence $p_0 = A$, $p_k = (1 - A)(1 - B)B^{k-1}$ for $k \ge 1$. For
-$b, d, t \ge 0$ this sequence is Kendall's law from one individual, and $p(n \to m, t)$ is the
-transition probability from $n$ to $m$ individuals in time $t$ of the linear birth–death process
-with per-capita birth rate $b$ and death rate $d$, as the branching property gives it. Both forms
-hold:
+value at $m$ of the $n$-fold convolution of the sequence $p_0 = A$, $p_k = (1 - A)(1 - B)B^{k-1}$
+for $k \ge 1$. For $b, d, t \ge 0$ this sequence is Kendall's law from one individual, and
+$p(n \to m, t)$ is the transition probability from $n$ to $m$ individuals in time $t$ of the linear
+birth–death process with per-capita birth rate $b$ and death rate $d$, as the branching property
+gives it. Both forms hold:
 
 $$p(n \to m, t) = \sum_{j=0}^{\min(m,n)} \binom{n}{j}\binom{n+m-j-1}{n-1}A^{n-j}B^{m-j}
 (1-A-B)^j ,$$
@@ -325,12 +321,12 @@ theorem transitionProb_eq_of_ne (hbd : b ≠ d) {n m : ℕ} (hn : 1 ≤ n) (hm :
   exact ⟨h1, h2⟩
 
 /-- **Kendall's geometric ratio is $b/d$ times the extinction probability.** For real numbers $b$
-and $t$ and $d \ne 0$, the values $\beta$ and $\alpha$ of `geomRatio` and `extinctionProb` at $b$,
-$d$ and $t$ (for $b, d, t \ge 0$, Kendall's geometric ratio and extinction probability) satisfy
-$\beta = (b/d)\,\alpha$. Here $\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and
-$\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ for $b \ne d$, and $\alpha = \beta = bt/(1 + bt)$
-and $b/d = 1$ for $b = d$, where a zero denominator ($be^{(b-d)t} = d$, or $1 + bt = 0$, which
-needs $b < 0$ or $t < 0$) gives $\alpha = \beta = 0$ by the convention $x / 0 = 0$.
+and $t$ and $d \ne 0$, Kendall's geometric ratio $\beta$ and extinction probability $\alpha$,
+extended to all real $b$, $d$ and $t$, satisfy $\beta = (b/d)\,\alpha$. Here
+$\beta = b(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ and $\alpha = d(e^{(b-d)t} - 1)/(be^{(b-d)t} - d)$ for
+$b \ne d$, and $\alpha = \beta = bt/(1 + bt)$ and $b/d = 1$ for $b = d$, where a zero denominator
+($be^{(b-d)t} = d$, or $1 + bt = 0$, which needs $b < 0$ or $t < 0$) gives $\alpha = \beta = 0$ by
+the convention $x / 0 = 0$.
 
 Source: S. Tavaré, "The linear birth‒death process: an inferential retrospective", Adv. Appl.
 Probab. 50A (2018), 253–269, https://doi.org/10.1017/apr.2018.84, Section 2, after Eq. (3)
