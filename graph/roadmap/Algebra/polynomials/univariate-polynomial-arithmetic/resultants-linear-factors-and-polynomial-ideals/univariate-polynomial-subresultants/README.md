@@ -23,4 +23,4 @@ The resultant gives one scalar. Higher orders keep polynomial information from p
 ## Sources
 
 - W. S. Brown and J. F. Traub, [*On Euclid’s Algorithm and the Theory of Subresultants*](https://iiif.library.cmu.edu/file/Traub_box00027_fld00059_bdl0001_doc0001/Traub_box00027_fld00059_bdl0001_doc0001.pdf), *Journal of the ACM* 18 (October 1971), 505–514, §§3, 5, pp. 506–511.
-- Carlos D’Andrea, Hoon Hong, Teresa Krick and Agnes Szanto, [*An Elementary Proof of Sylvester’s Double Sums for Subresultants*](https://arxiv.org/pdf/math/0604418v2), arXiv:math/0604418v2 (14 September 2006), §2, p. 2, (1) and the following column operation.
+- Carlos D’Andrea, Hoon Hong, Teresa Krick and Agnes Szanto, [*An Elementary Proof of Sylvester’s Double Sums for Subresultants*](https://arxiv.org/pdf/math/0604418v2), *J. Symbolic Comput.* **42** (2007), 290–297, DOI `10.1016/j.jsc.2006.09.003`. Locators in arXiv:math/0604418v2: §2, p. 2, (1) and the following column operation.

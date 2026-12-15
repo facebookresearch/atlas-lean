@@ -1,6 +1,6 @@
 # Coefficient minors and the degree bound for a subresultant
 
-Let $R$ be a commutative ring with identity and let $f,g\in R[X]$ be nonzero, of degrees $m,n$. Use an order $d$ in the range of the subresultant determinant. For $0\le k\le d$, retain its coefficient columns. Replace the entry $h$ in the last column of each shifted row by the coefficient of $X^k$ in $h$, obtaining a matrix $M_k$ over $R$. Then
+Let $R$ be a commutative ring with identity and let $f,g\in R[X]$ be nonzero, of degrees $m,n$. Use a proper order $0\le d<\min(m,n)$. For $0\le k\le d$, retain its coefficient columns. Replace the entry $h$ in the last column of each shifted row by the coefficient of $X^k$ in $h$, obtaining a matrix $M_k$ over $R$. Then
 
 $$
 S_d(f,g)=\sum_{k=0}^{d}(\det M_k)X^k.
@@ -26,5 +26,5 @@ The column argument in §2, p. 2, needs the rules for adding a multiple of anoth
 
 ## Sources
 
-- Carlos D’Andrea, Hoon Hong, Teresa Krick and Agnes Szanto, [*An Elementary Proof of Sylvester’s Double Sums for Subresultants*](https://arxiv.org/pdf/math/0604418v2), arXiv:math/0604418v2 (14 September 2006), §2, p. 2, formula (1) and the column replacement immediately below it.
+- Carlos D’Andrea, Hoon Hong, Teresa Krick and Agnes Szanto, [*An Elementary Proof of Sylvester’s Double Sums for Subresultants*](https://arxiv.org/pdf/math/0604418v2), *J. Symbolic Comput.* **42** (2007), 290–297, DOI `10.1016/j.jsc.2006.09.003`. Locators in arXiv:math/0604418v2: §2, p. 2, formula (1) and the column replacement immediately below it.
 - W. S. Brown and J. F. Traub, [*On Euclid’s Algorithm and the Theory of Subresultants*](https://iiif.library.cmu.edu/file/Traub_box00027_fld00059_bdl0001_doc0001/Traub_box00027_fld00059_bdl0001_doc0001.pdf), *Journal of the ACM* 18 (October 1971), 505–514, §5, pp. 507–508, equations (4), (6) and the discussion of the repeated rows, for the coefficient-minor formula at proper orders.
