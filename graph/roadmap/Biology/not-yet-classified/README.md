@@ -3,6 +3,7 @@
 Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 - [Maximum likelihood from a finite hidden Markov sequence](hidden-markov-mleconsistency/README.md)
+- [Identifiability](identifiability/README.md)
 - [Introgression Block](introgression-block/README.md)
 - [Canonical Arc Diagram Returns](canonical-arc-diagram-returns/README.md)
 - [Colon Cancer Fokker Planck Variation](colon-cancer-fokker-planck-variation/README.md)
@@ -15,7 +16,10 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Haplotyping Max Sum](haplotyping-max-sum/README.md)
 - [Jarzynski Equality](jarzynski-equality/README.md)
 - [Kinetic Proofreading](kinetic-proofreading/README.md)
+- [KStep Rescue](kstep-rescue/README.md)
 - [Logistic Piecewise Constant](logistic-piecewise-constant/README.md)
+- [Model](model/README.md)
+- [Multinomial Fine Mapping](multinomial-fine-mapping/README.md)
 - [Multiple Consensus Trees](multiple-consensus-trees/README.md)
 - [Non Crossover Rate](non-crossover-rate/README.md)
 - [Nonlocal Fdr Binomial Estimator](nonlocal-fdr-binomial-estimator/README.md)
@@ -33,6 +37,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Two State Unfolding Model](two-state-unfolding-model/README.md)
 - [Unrooted Cherry Distribution](unrooted-cherry-distribution/README.md)
 - [Vertex Side State Automaton](vertex-side-state-automaton/README.md)
+- [Weekly Bang Bang Vaccination](weekly-bang-bang-vaccination/README.md)
 - [Worm Like Chain](worm-like-chain/README.md)
 - [Finite-horizon moment recursions for reproductive output](finite-horizon-moment-recursions.md)
 - [Moment recursions in a variable environment](variable-environment-moment-recursions.md)
