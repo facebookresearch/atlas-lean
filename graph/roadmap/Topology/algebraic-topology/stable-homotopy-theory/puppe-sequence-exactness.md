@@ -12,12 +12,13 @@ $$
 \langle A,K\rangle\leftarrow\langle X,K\rangle\leftarrow\langle X/A,K\rangle\leftarrow\langle\Sigma A,K\rangle\leftarrow\langle\Sigma X,K\rangle\leftarrow\cdots
 $$
 
-with maps defined by composition with the maps above. The sets are groups starting with $\langle\Sigma A,K\rangle$, and abelian groups from $\langle\Sigma^2A,K\rangle$ onward, with homomorphisms between them. This sequence is exact.
+with maps defined by composition with the maps above. The sets are groups starting with $\langle\Sigma A,K\rangle$, and [abelian groups](../../../GroupTheory/group-basics/abelian-group.md) from $\langle\Sigma^2A,K\rangle$ onward, with homomorphisms between them. This sequence is exact.
 
 ## Depends on
 
 - [Based Space](based-space.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
+- [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 
 ## Proof depends on
 
