@@ -8,7 +8,7 @@ The page assumes that $Q_{X^n}(x^n) > 0$, that the alphabet $\mathcal{X}$ is fin
 
 ## Remarks
 
-The source's claims beyond the statement above. Polyanskiy and Wu's book, Section 13.1, p. 246 of the copy read: "For example, $[3/4, 7/8) \mapsto 110$, $[3/4, 13/16) \mapsto 1100$."
+The source's claims beyond the statement above. Polyanskiy and Wu's book, Section 13.1, p. 246 of the copy read, gives two examples of the binary word that encodes a dyadic interval: the word $110$ for $[3/4, 7/8)$ and the word $1100$ for $[3/4, 13/16)$.
 
 ## Depends on
 
