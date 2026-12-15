@@ -14,5 +14,5 @@ Statement prerequisites:
 
 ## Sources
 
-- O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge University Press, 2008, Exercise 10.9.
+- O. Goldreich, "Computational Complexity: A Conceptual Perspective", Cambridge University Press, 2008.
 - O. Goldreich, "Introduction to Property Testing", Cambridge University Press, 2017.
