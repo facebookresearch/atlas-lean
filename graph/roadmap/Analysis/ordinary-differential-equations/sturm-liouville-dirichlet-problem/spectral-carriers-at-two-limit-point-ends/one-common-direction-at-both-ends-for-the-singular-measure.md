@@ -1,6 +1,6 @@
 # One common direction at both ends for the singular measure
 
-On $I=(a,b)$ consider $\tau u=r^{-1}(-(pu')'+qu)$ with real locally integrable $1/p,q,r$ and $p,r>0$ almost everywhere. Take both endpoints limit point, so the self-adjoint realization $A$ in $L^2(I,r\,dx)$ requires no endpoint conditions. Fix $c\in I$ and use solutions with $u$ and $pu'$ locally absolutely continuous. For $e=a$ or $b$, compare solutions at real energy $E$ by their $L^2(r\,dx)$ norms between $c$ and $x$ as $x\to e$ from within $I$. A nonzero solution is sequentially subordinate at $e$ if the lower limit of its norm divided by the norm of some linearly independent solution at the same energy is zero. Let $\mu$ be the trace measure of the two-component spectral representation based at $c$; thus the matrix measure is $R\,d\mu$ with $R\ge0$ and $\operatorname{tr}R=1$ almost everywhere for $\mu$. For $0\le\alpha<\pi$ let $s_\alpha(E,\cdot)$ solve $\tau s=Es$ with $(s(c),(ps')(c))=(\sin\alpha,\cos\alpha)$. Write $S_{e,\alpha}$ for the energies where this solution is sequentially subordinate at $e$. The singular part $\mu_{\rm s}$ is carried by
+On $I=(a,b)$ consider $\tau u=r^{-1}(-(pu')'+qu)$ with real locally integrable $1/p,q,r$ and $p,r>0$ almost everywhere. Take both endpoints limit point, so the self-adjoint realization $A$ in $L^2(I,r\,dx)$ requires no endpoint conditions. Fix $c\in I$ and use solutions with $u$ and $pu'$ locally absolutely continuous. For $e=a$ or $b$, compare solutions at real energy $E$ by their $L^2(r\,dx)$ norms between $c$ and $x$ as $x\to e$ from within $I$. A nonzero solution is sequentially subordinate at $e$ if the lower limit of its norm divided by the norm of some linearly independent solution at the same energy is zero. Let $\mu$ be the trace measure of the two-component spectral representation based at $c$; thus the matrix measure is $R\,d\mu$ with $R\ge0$ and $\operatorname{tr}R=1$ almost everywhere for $\mu$. For $0\le\alpha<\pi$ let $s_\alpha(E,\cdot)$ solve $\tau s=Es$ with $(s(c),(ps')(c))=(\sin\alpha,\cos\alpha)$. Write $S_{e,\alpha}$ for the energies where this solution is sequentially subordinate at $e$. The singular part $\mu_{\rm s}$ relative to Lebesgue measure is carried by
 
 $$S=\bigcup_{0\le\alpha<\pi}\bigl(S_{a,\alpha}\cap S_{b,\alpha}\bigr),\qquad \mu_{\rm s}(\mathbb R\setminus S)=0.$$
 
@@ -8,6 +8,7 @@ The angle may depend on the energy, but must select the **same** initial-data li
 
 ## Depends on
 
+- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Densely defined Hilbert operators and their adjoints](../../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
