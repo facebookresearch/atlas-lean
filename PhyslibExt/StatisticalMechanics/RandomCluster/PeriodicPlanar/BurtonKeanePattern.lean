@@ -66,6 +66,7 @@ noncomputable def PeriodicGraph.incidentEdgeFinset
   letI : P.graph.LocallyFinite := P.locallyFinite
   exact K.biUnion fun x => (P.graph.neighborFinset x).image fun y => s(x, y)
 
+omit [Countable V] in
 lemma PeriodicGraph.mem_incidentEdgeFinset_mk
     (P : PeriodicGraph V) (K : Finset V) (x y : V) :
     s(x, y) ∈ P.incidentEdgeFinset K ↔
@@ -100,6 +101,7 @@ def PeriodicGraph.exteriorOpenGraph (P : PeriodicGraph V)
   symm := ⟨by rintro x y ⟨h, hx, hy⟩; exact ⟨h.symm, hy, hx⟩⟩
   loopless := ⟨fun _ h => (P.openSubgraph omega).irrefl h.1⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.exteriorOpenGraph_le (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) (K : Finset V) :
     P.exteriorOpenGraph omega K ≤ P.openSubgraph omega := fun _ _ h => h.1

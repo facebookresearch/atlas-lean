@@ -108,11 +108,13 @@ noncomputable def PeriodicGraph.shiftBufferedEquiv
   left_inv x := Subtype.ext (P.shift_neg_shift z x.1)
   right_inv x := Subtype.ext (P.shift_shift_neg z x.1)
 
+omit [Countable V] in
 @[simp] lemma PeriodicGraph.shiftBufferedEquiv_val
     (P : PeriodicGraph V) (z : Site 2) (n : Nat)
     (x : P.BufferedVertex n) :
     (P.shiftBufferedEquiv z n x : V) = P.shift z x.1 := rfl
 
+omit [Countable V] in
 lemma PeriodicGraph.shiftBufferedEquiv_adj
     (P : PeriodicGraph V) (z : Site 2) (n : Nat)
     (x y : P.BufferedVertex n) :
@@ -121,6 +123,7 @@ lemma PeriodicGraph.shiftBufferedEquiv_adj
         (P.shiftBufferedEquiv z n x) (P.shiftBufferedEquiv z n y) := by
   exact (P.shift_adj z x.1 y.1).symm
 
+omit [Countable V] in
 lemma PeriodicGraph.shift_orbitBox_subset_orbitBox
     (P : PeriodicGraph V) (z : Site 2) (n : Nat) :
     P.shift z '' (P.orbitBox n : Set V) ⊆
@@ -139,6 +142,7 @@ lemma PeriodicGraph.shift_orbitBox_subset_orbitBox
         Nat.add_le_add (hw i) (flc_vrad_le z i)
   · exact P.shift_add w z u
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitBox_subset_shift_orbitBox
     (P : PeriodicGraph V) (z : Site 2) {a n : Nat}
     (h : a + flc_vrad z ≤ n) :
@@ -156,6 +160,7 @@ lemma PeriodicGraph.orbitBox_subset_shift_orbitBox
     ext i
     simp
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedRadius_add_le
     (P : PeriodicGraph V) (n c : Nat) :
     P.bufferedRadius n + c ≤ P.bufferedRadius (n + c) := by
@@ -253,6 +258,7 @@ lemma PeriodicGraph.centered_eq_shifted_free_multiMass
   refine Finset.sum_congr rfl fun omega _ => ?_
   rw [med_reCfgIso_preimage (P.shiftBufferedEquiv z n) t]
 
+omit [Countable V] in
 /-- Let `V` have decidable equality, and let `0 < p < 1` and `1 ≤ q`. Let `s ⊆ s'` be finite
 vertex sets carrying graphs `Gin` and `Gout` with decidable adjacency, such that two vertices of `s`
 are adjacent in `Gin` exactly when they are adjacent in `Gout`. Let `t` be a finite set of unordered
@@ -401,6 +407,7 @@ lemma PeriodicGraph.centered_shift_le_shiftedFreeMultiMass
 
 /-! ## C. Limits of all-open probabilities -/
 
+omit [Countable V] [DecidableEq V] in
 lemma isClopen_fmu_multiOpen (T : Finset (Sym2 V)) :
     IsClopen (fmu_multiOpen T) := by
   have heq : fmu_multiOpen T = cylinder T
@@ -423,6 +430,7 @@ noncomputable def PeriodicGraph.bufferedEdgeLift
     Finset (Sym2 (P.BufferedVertex N)) :=
   T.attach.image fun e => (hT e.1 e.2).choose
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedEdgeLift_image
     (P : PeriodicGraph V) (N : Nat) (T : Finset (Sym2 V))
     (hT : ∀ e ∈ T, e ∈ Set.range (P.edgeIncl (P.bufferedRadius N))) :
@@ -552,6 +560,7 @@ lemma PeriodicGraph.freeBufferedInfiniteVolume_multiOpen_shift
   exact (ENNReal.toReal_eq_toReal_iff'
     (measure_ne_top _ _) (measure_ne_top _ _)).mp hreal
 
+omit [Countable V] in
 lemma PeriodicGraph.configTranslate_preimage_fmu_multiOpen
     (P : PeriodicGraph V) (z : Site 2) (T : Finset (Sym2 V)) :
     P.configTranslate z ⁻¹' fmu_multiOpen T =

@@ -67,6 +67,7 @@ def PeriodicGraph.openSubgraphAmbientHom (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) : P.openSubgraph omega →g P.graph :=
   SimpleGraph.Hom.ofLE fun _ _ h => h.1
 
+omit [Countable V] in
 @[simp] lemma PeriodicGraph.openSubgraphAmbientHom_apply
     (P : PeriodicGraph V) (omega : ConfigSpace (Sym2 V)) (v : V) :
     P.openSubgraphAmbientHom omega v = v := rfl
@@ -84,11 +85,13 @@ def PeriodicPlaneEmbedding.openRectToOpenSubgraphHom
     change P.graph.Adj x.1 y.1 ∧ omega s(x.1, y.1) = true
     exact ⟨SimpleGraph.induce_adj.mp hxy.1, hxy.2⟩
 
+omit [Countable V] in
 @[simp] lemma PeriodicPlaneEmbedding.openRectToOpenSubgraphHom_apply
     (E : PeriodicPlaneEmbedding P) (a b c d : ℝ)
     (omega : ConfigSpace (Sym2 V)) (v : E.RectVertex a b c d) :
     E.openRectToOpenSubgraphHom a b c d omega v = v.1 := rfl
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.map_openRectToOpenSubgraphHom_ambient
     (E : PeriodicPlaneEmbedding P) (a b c d : ℝ)
     (omega : ConfigSpace (Sym2 V))
@@ -101,6 +104,7 @@ lemma PeriodicPlaneEmbedding.map_openRectToOpenSubgraphHom_ambient
   rw [SimpleGraph.Walk.map_map]
   congr 1
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.openSub_rectRestrict_eq_induce_gluing
     (E : PeriodicPlaneEmbedding P) (a b c d : ℝ)
     (omega : ConfigSpace (Sym2 V)) :
@@ -113,6 +117,7 @@ lemma PeriodicPlaneEmbedding.openSub_rectRestrict_eq_induce_gluing
 
 /-! ## B. Intersecting walk arcs -/
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.exists_common_support_of_walkArc_intersection
     (E : PeriodicPlaneEmbedding P) {x y z w : V}
     (p : P.graph.Walk x y) (q : P.graph.Walk z w)
@@ -175,6 +180,7 @@ private lemma mem_range_symm_trans_trans {X : Type*} [TopologicalSpace X] {s u v
     z ∈ Set.range α ∨ z ∈ Set.range γ ∨ z ∈ Set.range β := by
   simpa only [Path.trans_range, Path.symm_range, Set.mem_union] using hz
 
+omit [Countable V] in
 /-- A vertex visited by an open walk of the rectangle `E.rectVertices a b c d`, viewed as a walk
 in the open subgraph of the whole graph, lies in that rectangle. -/
 private lemma PeriodicPlaneEmbedding.mem_rectVertices_of_mem_support_map_openRect

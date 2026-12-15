@@ -72,6 +72,7 @@ def PeriodicGraph.bufferedSetBoundaryEvent
     exists y : P.BufferedVertex n, P.bufferedBoundary n y ∧
       (FK.openSub (P.bufferedGraph n) eta).Reachable x y}
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedSetBoundaryEvent_isIncreasing
     (P : PeriodicGraph V) (S : Set V) (n : Nat) :
     IsIncreasing (P.bufferedSetBoundaryEvent S n) := by
@@ -83,11 +84,13 @@ lemma PeriodicGraph.bufferedSetBoundaryEvent_isIncreasing
   refine ⟨huv.1, Bool.eq_true_of_true_le ?_⟩
   simpa [huv.2] using hle s(u, v)
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedSetBoundaryCylinder_isClopen
     (P : PeriodicGraph V) (S : Set V) (n : Nat) :
     IsClopen (P.bufferedCylinder n (P.bufferedSetBoundaryEvent S n)) :=
   P.bufferedCylinder_isClopen n _
 
+omit [Countable V] in
 lemma PeriodicGraph.bufferedSetBoundaryCylinder_antitone_from
     (P : PeriodicGraph V) (S : Set V) (N : Nat)
     (hS : S ⊆ (P.orbitBox (P.bufferedRadius N) : Set V)) :
@@ -112,6 +115,7 @@ lemma PeriodicGraph.bufferedSetBoundaryCylinder_antitone_from
       hxsmall hyout hfull
   exact ⟨⟨x.1, hxsmall⟩, hxS, z, hzbd, hxz⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.iInter_bufferedSetBoundaryCylinder
     (P : PeriodicGraph V) (S : Set V) (hSfinite : S.Finite)
     (N : Nat) (hS : S ⊆ (P.orbitBox (P.bufferedRadius N) : Set V)) :
@@ -305,6 +309,7 @@ lemma PeriodicGraph.finiteWitnessBoundaryApprox_antitone_from
     P.bufferedSetBoundaryCylinder_antitone_from ({x} : Set V) N hxsub
       hkl hboundary⟩
 
+omit [Countable V] in
 lemma PeriodicGraph.iInter_finiteWitnessBoundaryApprox
     (P : PeriodicGraph V) (S : Finset V)
     (Q : V -> Set (ConfigSpace (Sym2 V))) (N : Nat)
@@ -467,6 +472,7 @@ def PeriodicPlaneEmbedding.rectTargetConnectionEvent
   E.rectRestrict a b c d ⁻¹'
     E.finiteRectTargetConnection a b c d x T
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.finiteRectTargetConnection_isIncreasing
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (a b c d : Real) (x : V) (T : Set V) :
@@ -493,6 +499,7 @@ lemma PeriodicPlaneEmbedding.rectTargetConnectionEvent_isIncreasing
   exact E.finiteRectTargetConnection_isIncreasing a b c d x T
     (E.rectRestrict_mono a b c d hle) homega
 
+omit [Countable V] in
 lemma PeriodicPlaneEmbedding.mem_rectTargetConnectionEvent_iff
     {P : PeriodicGraph V} (E : PeriodicPlaneEmbedding P)
     (a b c d : Real) (x : V) (T : Set V)
