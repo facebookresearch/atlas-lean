@@ -32,10 +32,10 @@ example : HasExponentialOrder fun t => exp (2 * t) :=
 
 /-- A global bound `|f x| ≤ M exp (c |x|)` gives exponential order. -/
 example {f : ℝ → ℝ} (hf : MathlibExt.Analysis.HasExpGrowth f) : HasExponentialOrder f := by
-  obtain ⟨M, c, hM, -, hb⟩ := hf
-  refine ⟨c, M + 1, 0, by linarith, le_rfl, fun t ht => ?_⟩
-  have h := hb t
-  rw [abs_of_pos ht] at h
+  obtain ⟨A, c, hA, -, hb⟩ := hf.affine_bound 0 1
+  refine ⟨c, A + 1, 0, by linarith, le_rfl, fun t ht => ?_⟩
+  have h := hb 0 (-1) t (by simp) (by simp)
+  rw [show (0 : ℝ) - -1 * t = t by ring, abs_of_pos ht] at h
   nlinarith [exp_pos (c * t)]
 
 /-- Values on an initial interval do not matter: a function that agrees with a function of

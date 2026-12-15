@@ -14,8 +14,9 @@ public import Mathlib.Analysis.SpecialFunctions.Exp
 # Exponential order at positive infinity
 
 A real function is of exponential order when it is eventually bounded by a constant multiple of
-an exponential `M * exp (c * t)`, the growth condition under which the one-sided Laplace transform
-exists.
+an exponential `M * exp (c * t)`. This is the standard growth hypothesis for the existence of the
+one-sided Laplace transform; existence also needs regularity, such as local integrability on
+`[0, ∞)`.
 
 ## References
 
