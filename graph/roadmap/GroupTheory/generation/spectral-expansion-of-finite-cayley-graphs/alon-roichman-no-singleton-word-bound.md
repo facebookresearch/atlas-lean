@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-Prove that, for a reduced word $W$ with no singleton letter, the probability that $W$ evaluates to $1_G$ is at most $2^{\ell(W)}(\ell(W)/(2k))^{\ell(W)/2}$ (Alon–Roichman, Section 2.1, equation (4)).
+- Prove that, for a reduced word $W$ with no singleton letter, the probability that $W$ evaluates to $1_G$ is at most $2^{\ell(W)}(\ell(W)/(2k))^{\ell(W)/2}$ (Alon and Roichman, 1994, Section 2.1, equation (4)).
 
 ## Sources
 

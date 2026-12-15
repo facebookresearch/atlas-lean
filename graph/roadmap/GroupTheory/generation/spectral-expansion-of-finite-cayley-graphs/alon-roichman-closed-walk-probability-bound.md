@@ -45,9 +45,8 @@ $$
 
 ## Expansion
 
-Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements.
-
-Define the random walk on a finite multigraph.
+- Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements (used without definition in Alon and Roichman, 1994, Section 2.1).
+- Define the random walk on a finite multigraph (used without definition in Alon and Roichman, 1994, Section 2.1).
 
 ## Sources
 
