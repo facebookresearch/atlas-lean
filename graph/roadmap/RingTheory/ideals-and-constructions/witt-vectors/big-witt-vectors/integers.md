@@ -18,10 +18,6 @@ Let $S$ be a divisor-closed set of positive integers, let $A$ be a commutative r
 
 The proof still needs passage from a truncation set to the inverse limit over its finite divisor-closed subsets.
 
-## Related results
-
-- [The big Witt ring determined by its ghost polynomials](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
-
 ## Sources
 
-- Lars Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1 (2010), §1, Lemma 1.9 and its proof, p. 9.
+- Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, Lemma 1.9 and its proof, p. 11.

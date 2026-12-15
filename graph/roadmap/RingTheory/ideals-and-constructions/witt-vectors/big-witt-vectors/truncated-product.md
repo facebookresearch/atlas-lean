@@ -8,6 +8,7 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 
 ## Depends on
 
+- [Units of the power series ring](../../../formal-power-series/units-order-and-completion/unit-criterion.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Big Witt addition as multiplication of formal power series](euler-product.md)
@@ -26,10 +27,6 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 
 The missing local prerequisite for the quotient argument is the definition of a big Witt ring on a truncation set.
 
-## Related results
-
-- [The big Witt ring determined by its ghost polynomials](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
-
 ## Sources
 
-- Lars Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1 (2010), §1, Addendum 1.15 with its proof, p. 13.
+- Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, Addendum 1.16 and proof, p. 15.
