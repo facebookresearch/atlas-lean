@@ -11,7 +11,7 @@ Thus the least constant $C$ in the weak $L^1$ bound $|\{|f|>\lambda\}|\le C/\lam
 
 ## Depends on
 
-- [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): use Lebesgue volume on $\mathbb R^n$; $\omega_n$ denotes the volume of the open unit ball, not its surface area.
+- [Volume of the unit ball](../../../Analysis/partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md): the normalization is the volume of a ball for the Euclidean norm.
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): the strict threshold gives an open ball with its center removed for the chosen representative.
 - [Lebesgue integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md): the unit-ball integral is the nonnegative extended integral, which can equal $+\infty$.
 - [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
