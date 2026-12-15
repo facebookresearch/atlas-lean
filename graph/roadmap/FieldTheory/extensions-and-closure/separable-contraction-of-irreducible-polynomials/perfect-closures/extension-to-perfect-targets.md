@@ -10,7 +10,7 @@ The inverse correspondence sends $v$ to $v\circ\iota$. Thus the extension is uni
 
 ## Related results
 
-- [Maps into a perfect field extend uniquely across a purely inseparable extension](https://github.com/facebookresearch/atlas-lean/blob/d29070791b14256d379fbbebeb4f049b7d76d3c1/graph/roadmap/FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/extension-to-perfect-targets.md)
+- [Maps into a perfect field extend uniquely across a purely inseparable extension](../../purely-inseparable-extensions-basics/extension-to-perfect-targets.md)
 
 ## Sources
 
