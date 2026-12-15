@@ -26,7 +26,7 @@ t&\sqrt{1-t^2}
 \end{bmatrix}
 $$
 
-satisfy
+satisfy, for the [joint spectral radius](joint-spectral-radius-of-a-finite-matrix-family.md) $\rho$ of a pair,
 
 $$
 \rho(A_1(t_k),A_2(t_k))<1,
@@ -34,23 +34,15 @@ $$
 \rho(A_1(u_k),A_2(u_k))>1.
 $$
 
-Here $\rho$ denotes the joint spectral radius of the indicated pair.
-
 ## Depends on
 
 - [Joint spectral radius of a finite matrix family](joint-spectral-radius-of-a-finite-matrix-family.md)
 
-## Proof depends on
-
-Ahmadi and Jungers cite this result to Kozyakin [25] in §2, proof of Theorem 3, pp. 8–9:
-
-> “have JSR less than one for $t=\sin\frac{2\pi}{2k+1}$ (for $k\in \mathbb{N}$ large enough), and JSR more than one for $t=\sin\frac{2\pi}{2k}$ (for $k\in \mathbb{N}$ large enough).”
-
 ## Expansion
 
-- Decompose Kozyakin's proof of the stability and instability along the family (V. S. Kozyakin, Automation and Remote Control 51(6) (1990), 754–759) into separately stated, sourced prerequisites.
+Prove that $\rho(A_1(t_k),A_2(t_k))<1$ and $\rho(A_1(u_k),A_2(u_k))>1$ for all sufficiently large $k$ (Kozyakin, 1990).
 
 ## Sources
 
-- A. A. Ahmadi and R. M. Jungers, *Lower bounds on complexity of Lyapunov functions for switched linear systems*, Nonlinear Analysis: Hybrid Systems 21 (2016), 118–129, [published article](https://doi.org/10.1016/j.nahs.2016.01.003). Locators refer to the [open version, arXiv:1504.03761v1](https://arxiv.org/pdf/1504.03761v1), §2, Theorem 3 and its proof, pp. 8–9 (the result is attributed there to Kozyakin).
-- V. S. Kozyakin, *Algebraic unsolvability of problem of absolute stability of desynchronized systems*, Automation and Remote Control 51(6) (1990), 754–759: the original result, cited by Ahmadi and Jungers as their reference [25].
+- A. A. Ahmadi and R. M. Jungers, *Lower bounds on complexity of Lyapunov functions for switched linear systems*, Nonlinear Analysis: Hybrid Systems 21 (2016), 118–129, [published article](https://doi.org/10.1016/j.nahs.2016.01.003). Locators refer to the [open version, arXiv:1504.03761v1](https://arxiv.org/pdf/1504.03761v1), §2, Theorem 3 and its proof, pp. 8–9.
+- V. S. Kozyakin, *Algebraic unsolvability of problem of absolute stability of desynchronized systems*, Automation and Remote Control 51(6) (1990), 754–759.

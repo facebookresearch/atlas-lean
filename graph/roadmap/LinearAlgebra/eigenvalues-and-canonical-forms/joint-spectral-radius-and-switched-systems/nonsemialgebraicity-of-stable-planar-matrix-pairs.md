@@ -19,11 +19,12 @@ is not semialgebraic. Here $\rho(A,B)$ is the joint spectral radius of the pair.
 - [Is Semialgebraic preimage](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-projection/is-semialgebraic-preimage.md)
 - [Has Semialgebraic Projections](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-sets/has-semialgebraic-projections.md)
 - [Is Semialgebraic Map](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-maps/is-semialgebraic-map.md)
-- Finiteness of the number of connected components of a semialgebraic subset of the real line and the semialgebraicity of Kozyakin's curve (see Expansion).
 
 ## Expansion
 
-A proof needs the finiteness of the number of connected components of a semialgebraic subset of the real line, and the semialgebraicity of the map $t\mapsto(A_1(t),A_2(t))$ through Kozyakin's family on its domain, so that the stable parameters form a semialgebraic subset of the line. Ahmadi and Jungers use these facts in §2, proof of Theorem 3, pp. 8–9, but do not state them.
+Prove that a semialgebraic subset of $\mathbb R$ has finitely many connected components.
+
+Prove that $t\mapsto(A_1(t),A_2(t))$ is semialgebraic on its domain.
 
 ## Sources
 
