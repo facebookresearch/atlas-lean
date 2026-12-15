@@ -21,7 +21,7 @@ $\operatorname{Spec} \mathcal{O}$, so it suffices to prove it over a local field
 
 ## Expansion
 
-- Prove that for $K$ a local field with perfect residue field and $\widehat{\mathcal{O}}^{\mathrm{nr}}$ the completion of a maximal unramified extension of $\mathcal{O}$, the different of the extension to Néron models of $u_K \otimes_K \operatorname{Frac}(\widehat{\mathcal{O}}^{\mathrm{nr}})$ is $\mathcal{D}_u \widehat{\mathcal{O}}^{\mathrm{nr}}$ (stated without proof in Raynaud, *Hauteurs et isogénies*, §2.2, p. 208).
+- Prove that for $K$ a local field with perfect residue field and $\widehat{\mathcal{O}}^{\mathrm{nr}}$ the completion of a maximal unramified extension of $\mathcal{O}$, the different of the extension to Néron models of $u_K \otimes_K \operatorname{Frac}(\widehat{\mathcal{O}}^{\mathrm{nr}})$ is $\mathcal{D}_u \widehat{\mathcal{O}}^{\mathrm{nr}}$ (used without proof in Raynaud, *Hauteurs et isogénies*, §2.2, p. 208).
 
 ## Depends on
 
