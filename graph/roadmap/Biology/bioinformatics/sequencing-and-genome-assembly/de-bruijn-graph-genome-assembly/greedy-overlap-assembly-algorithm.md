@@ -23,4 +23,4 @@ None.
 ## Sources
 
 - A. S. Motahari, G. Bresler and D. N. C. Tse, *Information theory of DNA shotgun sequencing*, IEEE Transactions on Information Theory 59 (2013), 6273–6289. <https://doi.org/10.1109/TIT.2013.2270273>
-- Open copy: arXiv:1203.6233, Section 2, “I.i.d. DNA Model,” Section 2.3, “Coverage-limited regime,” “Greedy Algorithm” and noiseless overlap-score definition. <https://arxiv.org/abs/1203.6233>
+- Open copy: arXiv:1203.6233, Section 2.3. <https://arxiv.org/abs/1203.6233>

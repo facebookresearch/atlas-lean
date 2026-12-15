@@ -20,17 +20,16 @@ $$
 
 - [I.i.d. circular shotgun sampling model](iid-circular-shotgun-sampling-model.md)
 - [Rényi entropy of order two](../../walks-and-path-covers-in-assembly-graphs/safe-walks-in-metagenomic-assembly/renyi-two.md)
-- [Interleaved pair of maximal repeats](../bidirected-de-bruijn-graph-construction/is-interleaved-repeat-pair.md)
 
 ## Proof depends on
 
-- Arratia, Martin, Reinert and Waterman (1996), Theorem 7, cited in arXiv:1203.6233 Section 2.2 (the source gives a heuristic argument rather than a proof).
+None.
 
 ## Expansion
 
-- Proof from Arratia, Martin, Reinert and Waterman, *Poisson process approximation for sequence repeats, and sequencing by hybridization*, J. Comput. Biol. 3 (1996), 425–463, Theorem 7 (cited by Motahari, Bresler and Tse in Section 2.2).
+- Prove that for $0<\bar L<2/H_2(p)$, an i.i.d. circular DNA sequence of length $G$ contains a pair of interleaved repeats of length $L=\bar L\log G$ with probability $1-o(1)$ as $G\to\infty$ (stated without proof in Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 2.2, citing Arratia, Martin, Reinert and Waterman 1996, *J. Comput. Biol.* 3, 425–463, Theorem 7).
 
 ## Sources
 
 - A. S. Motahari, G. Bresler and D. N. C. Tse, *Information theory of DNA shotgun sequencing*, IEEE Transactions on Information Theory 59 (2013), 6273–6289. <https://doi.org/10.1109/TIT.2013.2270273>
-- Open copy: arXiv:1203.6233, Section 2, “I.i.d. DNA Model,” Section 2.2, “Repeat-limited regime,” Arratia et al. interleaved-repeat lemma and Figure 4. <https://arxiv.org/abs/1203.6233>
+- Open copy: arXiv:1203.6233, Section 2.2, Lemma 2 and Figure 4. <https://arxiv.org/abs/1203.6233>

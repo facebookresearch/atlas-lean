@@ -20,13 +20,14 @@ $$
 
 ## Proof depends on
 
-- The Markov DNA analysis for Theorem 6 in arXiv:1203.6233, “Markov DNA Model.”
+None.
 
 ## Expansion
 
-- Proof dependencies of Theorem 6 (Markov DNA Model analysis in arXiv:1203.6233) and the zero-entropy case $H_2(Q)=0$.
+- Prove that if $\bar L < 2/H_2(Q)$, a stationary ergodic order-one Markov DNA sequence of length $G$ contains a pair of interleaved repeats of length $L = \bar L\log G$ with probability $1 - o(1)$ as $G \to \infty$ (Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 3.2 and Appendix B.1, Lemma 7, p. 21).
+- Prove that the greedy overlap-assembly algorithm achieves minimum normalized coverage depth $c_{\min}(\bar L) = 1$ whenever $\bar L > 2/H_2(Q)$ under a stationary ergodic order-one Markov DNA source (Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 3.2 and Appendix B.2, Lemma 8, p. 21).
 
 ## Sources
 
 - A. S. Motahari, G. Bresler and D. N. C. Tse, *Information theory of DNA shotgun sequencing*, IEEE Transactions on Information Theory 59 (2013), 6273–6289. <https://doi.org/10.1109/TIT.2013.2270273>
-- Open copy: arXiv:1203.6233, “Markov DNA Model,” “Formulation and Result,” Theorem 6. <https://arxiv.org/abs/1203.6233>
+- Open copy: arXiv:1203.6233, Section 3.1, Theorem 6. <https://arxiv.org/abs/1203.6233>

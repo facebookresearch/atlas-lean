@@ -16,17 +16,13 @@ $$
 
 ## Proof depends on
 
-- Lander and Waterman (1988), coupon-collector-style coverage argument cited in arXiv:1203.6233 Section 2.3 (the source gives an intuitive spacing justification rather than a proof).
+None.
 
 ## Expansion
 
-- Proof of the coupon-collector coverage asymptotics from Lander and Waterman, *Genomic mapping by fingerprinting random clones: a mathematical analysis*, Genomics 2 (1988), 231–239 (cited in arXiv:1203.6233 Section 2.3, Lemma 3).
-
-## Related pages
-
-- [Lander–Waterman limit for the uncovered fraction](../../coverage-error-and-sampling-models-of-sequencing/lander-waterman-coverage-model/tendsto-normalized-count-uncovered.md), which concerns the probability that one selected base remains uncovered.
+- Prove that in the circular shotgun sampling model, $N_{\mathrm{cov}}(\varepsilon,G,L)/(G/\bar L)\to 1$ as $L,G\to\infty$ with $L/\log G=\bar L>0$ for every $\varepsilon\in(0,1)$ (stated without proof in Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 2.3, Lemma 3, citing Lander and Waterman 1988, *Genomics* 2, 231–239).
 
 ## Sources
 
 - A. S. Motahari, G. Bresler and D. N. C. Tse, *Information theory of DNA shotgun sequencing*, IEEE Transactions on Information Theory 59 (2013), 6273–6289. <https://doi.org/10.1109/TIT.2013.2270273>
-- Open copy: arXiv:1203.6233, Section 2, “I.i.d. DNA Model,” Section 2.3, “Coverage-limited regime,” Lemma 3. <https://arxiv.org/abs/1203.6233>
+- Open copy: arXiv:1203.6233, Section 2.3, Lemma 3. <https://arxiv.org/abs/1203.6233>

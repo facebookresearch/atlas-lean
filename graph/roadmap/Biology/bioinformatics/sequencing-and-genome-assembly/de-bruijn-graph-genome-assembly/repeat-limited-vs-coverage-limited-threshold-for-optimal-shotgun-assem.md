@@ -14,20 +14,14 @@ Model a circular DNA sequence of length $G$ with i.i.d. letters of distribution 
 - [Interleaved repeats below the shotgun read-length threshold](interleaved-repeats-below-shotgun-threshold.md)
 - [A sequence with an interleaved pair of maximal repeats has a confusable partner](../bidirected-de-bruijn-graph-construction/exists-confusable-of-interleaved.md)
 - [Below the critical read length an interleaved pair makes two sequences equally likely](../bidirected-de-bruijn-graph-construction/exists-read-likelihood-eq-of-interleaved.md)
-- The posterior-probability lower bound in arXiv:1203.6233 Section 2.2, “Proof of Theorem 1, Part 1.”
 - [Complete-coverage read-count asymptotics](complete-coverage-read-count-asymptotics.md)
-- The coverage lower bound in arXiv:1203.6233 Section 2.3, “Coverage-limited regime.”
 - [Greedy overlap-assembly algorithm](greedy-overlap-assembly-algorithm.md)
-- The identical-substring estimate identified as Lemma 12 and the greedy-success analysis in arXiv:1203.6233 Section 2.3 and Appendix A.
+- [Repeat-limited versus coverage-limited threshold for Markov shotgun assembly](markov-shotgun-assembly-threshold.md)
 
 ## Expansion
 
-1. Extending disjoint length-$L$ interleaved repeats in [Interleaved repeats below the shotgun read-length threshold](interleaved-repeats-below-shotgun-threshold.md) to maximal interleaved repeats so [the confusable-partner](../bidirected-de-bruijn-graph-construction/exists-confusable-of-interleaved.md) and [equal-likelihood](../bidirected-de-bruijn-graph-construction/exists-read-likelihood-eq-of-interleaved.md) lemmas apply directly.
-2. The proof of the identical-substring lemma identified as Lemma 12.
-3. The proof of success of the greedy algorithm in Section 2.3 and Appendix A (including how its final linear contig yields the circular estimate $\hat s$).
-4. The degenerate zero-entropy case $H_2(p)=0$ (and $H_2(Q)=0$ in the [Markov threshold theorem](markov-shotgun-assembly-threshold.md)).
+- Prove that for any two distinct length-$\ell$ substrings $X, Y$ of an i.i.d. circular DNA sequence with Rényi entropy $H_2(p)$, $\Pr(X = Y) = e^{-\ell H_2(p)}$ if $X$ and $Y$ have no physical overlap and $\Pr(X = Y) \le e^{-\ell H_2(p)/2}$ if they overlap physically (Motahari, Bresler and Tse 2013, arXiv:1203.6233, Appendix A, Lemma 12, p. 29).
 
 ## Sources
 
 - A. S. Motahari, G. Bresler and D. N. C. Tse, Information theory of DNA shotgun sequencing, IEEE Trans. Inform. Theory 59 (2013), 6273–6289; arXiv:1203.6233, Section 2.1, Lemma 3, Theorems 1 and 6. <https://arxiv.org/abs/1203.6233>
-- Open copy: arXiv:1203.6233, Section 2, “I.i.d. DNA Model,” Section 2.1, “Formulation and Result,” Theorem 1. <https://arxiv.org/abs/1203.6233>
