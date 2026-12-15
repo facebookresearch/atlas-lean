@@ -4,7 +4,7 @@ Let $A$ be a real $m \times n$ matrix and $b \in \mathbb{R}^m$ with $b \ge 0$, i
 
 ## Remarks
 
-The source states, of the outcomes of the simplex method on the auxiliary program: "$w' < 0$ at optimality. This means that the original LP $(P)$ is infeasible. Indeed, if $x$ is feasible in $(P)$ then $(x, x^a = 0)$ is feasible in $(Q)$ with value $w' = 0$." (§2.5, p. LP-15).
+The source's claims beyond the statement above. Of the outcomes of the simplex method on the auxiliary program, the source states: "$w' < 0$ at optimality. This means that the original LP $(P)$ is infeasible. Indeed, if $x$ is feasible in $(P)$ then $(x, x^a = 0)$ is feasible in $(Q)$ with value $w' = 0$." (§2.5, p. LP-15).
 
 ## Depends on
 
