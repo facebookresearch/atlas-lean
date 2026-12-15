@@ -38,6 +38,10 @@ There exist an affine scheme $U$ of finite type over $S$, an element $x \in F(U)
 - [Local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Noetherian ring](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Artin's Axioms, Lemma ([Tag 07XY](https://stacks.math.columbia.edu/tag/07XY)), Section ([Tag 07XZ](https://stacks.math.columbia.edu/tag/07XZ)), and the functor application in the proof of Proposition 98.17.1 ([Tag 07Y1](https://stacks.math.columbia.edu/tag/07Y1)).

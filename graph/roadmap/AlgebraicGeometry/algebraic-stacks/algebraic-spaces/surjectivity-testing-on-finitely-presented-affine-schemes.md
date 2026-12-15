@@ -23,6 +23,10 @@ is surjective. Then $f$ is surjective.
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Criteria for Representability, Lemma ([Tag 07WI](https://stacks.math.columbia.edu/tag/07WI)), Artin's Axioms, Section ([Tag 07XZ](https://stacks.math.columbia.edu/tag/07XZ)), and the surjectivity application in the proof of Proposition 98.17.1 ([Tag 07Y1](https://stacks.math.columbia.edu/tag/07Y1)).

@@ -36,6 +36,10 @@ Then $F$ is an algebraic space.
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Bootstrap, Lemma ([Tag 07WF](https://stacks.math.columbia.edu/tag/07WF)), and Topologies, Remark ([Tag 03FF](https://stacks.math.columbia.edu/tag/03FF)).

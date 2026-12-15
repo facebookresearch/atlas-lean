@@ -13,7 +13,7 @@ For every [closed](../../../Topology/topological-spaces/open-and-closed-sets/clo
 ## Expansion
 
 - Define finite-type points of a scheme (Morphisms, Definition 02J1).
-- Define locally closed subsets of a topological space (Topology, Tag 0B12).
+- Define locally closed subsets of a [topological space](../../../Topology/topological-spaces/topological-space.md) (Topology, Tag 0B12).
 - Define reduced schemes (Schemes, Definition 01J0).
 - Define immersions of schemes (Schemes, Definition 01IO).
 - Define morphisms of schemes locally of finite type (Morphisms, Definition 01T1).
@@ -25,6 +25,10 @@ For every [closed](../../../Topology/topological-spaces/open-and-closed-sets/clo
 ## Depends on
 
 - [Closed set](../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
