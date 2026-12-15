@@ -13,14 +13,15 @@ public import MathlibExt.Algebra.Homology.HomotopyCategory.MapFunctorComposition
 public import MathlibExt.CategoryTheory.Abelian.Projective.SuppliedResolutionCoefficientCoherence
 
 /-!
-# Composition of actual supplied-resolution coefficient comparisons
+# Composition of supplied resolution comparisons
 
-Successive coefficient transport uses the actual mapped original
-resolution, its original native comparison with the supplied intermediate
-family, and the actual comparison with the supplied final family. Native
-complex-composition coherence and augmented lift homotopies prove that
-this path equals direct composite transport. The whole functor square
-uses the existing native associators and retains all original maps.
+Choose projective resolution families $P_X\to X$, $Q_Y\to Y$, and $T_Z\to Z$. For additive exact
+coefficient functors $F,G$ preserving projectives, the comparisons $\chi_{F,X}:F(P_X)\to
+Q_{F(X)}$ and $\chi_{G,F(X)}:G(Q_{F(X)})\to T_{GF(X)}$ give the same homotopy-class map as
+direct transport: $\chi_{G,F(X)}\,G(\chi_{F,X})=\chi_{GF,X}\mu_{F,G,P_X}$. The pointwise
+equality is the equality of the corresponding natural transformations.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -38,7 +39,16 @@ variable (F : C ⥤ D) (G : D ⥤ E) [F.Additive] [G.Additive]
 variable [F.PreservesProjectiveObjects] [G.PreservesProjectiveObjects]
 variable [F.PreservesHomology] [G.PreservesHomology]
 
-/-- Actual augmented native maps prove the pointwise coefficient-composition square. -/
+/-- Let $P_X\to X$, $Q_Y\to Y$ and $S_Z\to Z$ be supplied projective-resolution families in abelian
+categories, and let $F:\mathcal C\to\mathcal D$, $G:\mathcal D\to\mathcal E$ be additive
+functors preserving homology and projectives. In the homotopy category write
+$\chi_{F,X}:\overline F(P_X)\cong Q_{F(X)}$ and $\chi_{G,Y}:\overline G(Q_Y)\cong S_{G(Y)}$ for
+their augmentation comparisons. If $\mu_{F,G,P_X}:\overline G\,\overline
+F(P_X)\cong\overline{GF}(P_X)$ is coefficient-composition comparison, then
+$\chi_{G,F(X)}\overline G(\chi_{F,X})=\chi_{GF,X}\mu_{F,G,P_X}$.
+
+Source: derived here.
+-/
 theorem suppliedCoefficientComparison_comp_app
     (P : ∀ X : C, ProjectiveResolution X) (Q : ∀ Y : D, ProjectiveResolution Y)
     (S : ∀ Z : E, ProjectiveResolution Z) (X : C) :
@@ -69,7 +79,16 @@ theorem suppliedCoefficientComparison_comp_app
     Functor.mapProjectiveResolutionHom_hom, liftHom_hom,
     Functor.mapProjectiveResolutionCompHom, Functor.mapProjectiveResolutionCompIso] using h
 
-/-- Supplied-family coefficient comparisons compose as a whole native functor square. -/
+/-- Let $P_X\to X$, $Q_Y\to Y$ and $S_Z\to Z$ be supplied projective-resolution families in abelian
+categories, and let $F:\mathcal C\to\mathcal D$, $G:\mathcal D\to\mathcal E$ be additive
+functors preserving homology and projectives. In the homotopy category write
+$\chi_{F,X}:\overline F(P_X)\cong Q_{F(X)}$ and $\chi_{G,Y}:\overline G(Q_Y)\cong S_{G(Y)}$ for
+their augmentation comparisons. The pointwise comparisons form natural transformations on $X$.
+With $\mu_{F,G}:\overline G\,\overline F\cong\overline{GF}$, their composition law is
+$\chi_G\,\overline G(\chi_F)=\chi_{GF}\mu_{F,G}$, with the functor associators included.
+
+Source: derived here.
+-/
 theorem suppliedCoefficientComparison_comp
     (P : ∀ X : C, ProjectiveResolution X) (Q : ∀ Y : D, ProjectiveResolution Y)
     (S : ∀ Z : E, ProjectiveResolution Z) :

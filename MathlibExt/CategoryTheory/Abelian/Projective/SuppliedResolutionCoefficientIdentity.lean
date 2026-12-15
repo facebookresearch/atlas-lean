@@ -13,13 +13,14 @@ public import MathlibExt.Algebra.Homology.HomotopyCategory.MapFunctorComposition
 public import MathlibExt.CategoryTheory.Abelian.Projective.SuppliedResolutionCoefficientCoherence
 
 /-!
-# Identity coefficient transport of actual supplied projective models
+# Identity coefficient comparisons of supplied resolutions
 
-The native identity transport on homotopy categories reads the native
-identity comparison of the original complex. Its original augmentation
-and native lift homotopy identify the supplied coefficient comparison
-with the original comparison between the two supplied families. The
-whole identity square uses only native unitors and existing model maps.
+For supplied projective resolution families $P$ and $Q$, let $c_{P,Q}$ be their identity-base
+comparison in the homotopy category. Identity coefficient transport retains this comparison:
+$\chi_{\mathrm{Id},X}=c_{P,Q,X}\iota_{P_X}$, where $\iota$ is the identity comparison on
+homotopy classes. The equality is natural in $X$ and retains the identity unitors.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -32,7 +33,14 @@ namespace CategoryTheory.ProjectiveResolution
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- Actual native augmented maps prove the pointwise identity coefficient square. -/
+/-- Let $P_X\to X$ and $Q_X\to X$ be supplied projective-resolution families in an abelian category.
+In its homotopy category let $c_{P,Q,X}:P_X\cong Q_X$ be augmentation comparison,
+$\iota_{P_X}:\overline{\mathrm{Id}}(P_X)\cong P_X$ identity coefficient comparison, and
+$\chi_{\mathrm{Id},X}:\overline{\mathrm{Id}}(P_X)\cong Q_X$ the supplied coefficient comparison.
+These maps satisfy $\chi_{\mathrm{Id},X}=c_{P,Q,X}\iota_{P_X}$.
+
+Source: derived here.
+-/
 theorem suppliedCoefficientComparison_id_app (P Q : ∀ X : C, ProjectiveResolution X) (X : C) :
     (suppliedCoefficientComparison (𝟭 C) P Q).hom.app X =
       (Functor.mapHomotopyCategoryIdIso (.down ℕ)).hom.app ((suppliedModels P).obj X) ≫
@@ -46,7 +54,15 @@ theorem suppliedCoefficientComparison_id_app (P Q : ∀ X : C, ProjectiveResolut
     (liftHomotopy (𝟙 X) _ _
       (liftHom (𝟙 X) ((𝟭 C).mapProjectiveResolution (P X)) (Q X)).hom_comp_π φ.hom_comp_π)
 
-/-- Identity coefficient comparison uses the original family comparison and native unitors. -/
+/-- Let $P_X\to X$ and $Q_X\to X$ be supplied projective-resolution families in an abelian category.
+In its homotopy category let $c_{P,Q,X}:P_X\cong Q_X$ be augmentation comparison,
+$\iota_{P_X}:\overline{\mathrm{Id}}(P_X)\cong P_X$ identity coefficient comparison, and
+$\chi_{\mathrm{Id},X}:\overline{\mathrm{Id}}(P_X)\cong Q_X$ the supplied coefficient comparison.
+As natural transformations in $X$, they satisfy $\chi_{\mathrm{Id}}=c_{P,Q}\iota_P$, with the
+functor unitors included.
+
+Source: derived here.
+-/
 theorem suppliedCoefficientComparison_id (P Q : ∀ X : C, ProjectiveResolution X) :
     (suppliedCoefficientComparison (𝟭 C) P Q).hom ≫ (Functor.leftUnitor (suppliedModels Q)).hom =
       whiskerLeft (suppliedModels P) (Functor.mapHomotopyCategoryIdIso (.down ℕ)).hom ≫

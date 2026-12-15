@@ -12,14 +12,15 @@ public import MathlibExt.Algebra.Homology.PreservesHomologyComposition
 public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionComparison
 
 /-!
-# Native composition of mapped original projective resolutions
+# Composition of coefficient transport on resolutions
 
-The native complex-composition isomorphism compares successive
-coefficient transport with transport by the composite functor. Native
-singleton comparison proves preservation of the original augmentation.
-The resulting augmented morphisms and their inverses are the original
-native complex maps, and actual resolution morphisms satisfy the native
-coefficient-composition square. No model isomorphism is supplied.
+Let $F$ and $G$ be additive exact functors between abelian categories which preserve projective
+objects. For a projective resolution $P_\bullet\to X$, the comparison
+$\mu_P:G(F(P))\cong(GF)(P)$ retains the whole augmentation: $\pi_{(GF)(P)}\mu_P=\pi_{G(F(P))}$.
+The forward and inverse maps are augmented resolution comparisons, natural in all resolution
+maps. Their homotopy classes agree with identity-base comparison maps.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -38,13 +39,25 @@ variable [F.PreservesProjectiveObjects] [G.PreservesProjectiveObjects]
 variable [F.PreservesHomology] [G.PreservesHomology]
 variable {X Y : C} (P : ProjectiveResolution X) (Q : ProjectiveResolution Y)
 
-/-- The existing native complex comparison of the actual successively mapped original resolution. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. It compares
+successive and composite transport of the augmented resolution.
+
+Source: derived here.
+-/
 def mapProjectiveResolutionCompIso :
     (G.mapProjectiveResolution (F.mapProjectiveResolution P)).complex ≅
       ((F ⋙ G).mapProjectiveResolution P).complex :=
   (Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) (.down ℕ)).app P.complex
 
-/-- Native singleton coherence retains the entire original augmentation under composition. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. If $\pi$ denotes
+each resolution augmentation, the comparison satisfies $\pi_{(GF)(P)}\mu_P=\pi_{G(F(P))}$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolutionCompIso_hom_π :
     (mapProjectiveResolutionCompIso F G P).hom ≫ ((F ⋙ G).mapProjectiveResolution P).π =
@@ -63,7 +76,14 @@ theorem mapProjectiveResolutionCompIso_hom_π :
   simp only [Functor.comp_map, Category.assoc,
     (e.app ((ChainComplex.single₀ C).obj X)).hom_inv_id_assoc]
 
-/-- The inverse native comparison retains the same original augmentation. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. If $\pi$ denotes
+each resolution augmentation, the inverse comparison satisfies
+$\pi_{G(F(P))}\mu_P^{-1}=\pi_{(GF)(P)}$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolutionCompIso_inv_π :
     (mapProjectiveResolutionCompIso F G P).inv ≫
@@ -73,7 +93,13 @@ theorem mapProjectiveResolutionCompIso_inv_π :
   rw [← Category.assoc, Iso.hom_inv_id, Category.id_comp,
     mapProjectiveResolutionCompIso_hom_π]
 
-/-- The actual native composition comparison is an augmented original resolution morphism. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. The forward map
+$\mu_P$ is an augmented resolution comparison over $1_{GF(X)}$.
+
+Source: derived here.
+-/
 def mapProjectiveResolutionCompHom :
     ProjectiveResolution.Hom (G.mapProjectiveResolution (F.mapProjectiveResolution P))
       ((F ⋙ G).mapProjectiveResolution P) (𝟙 (G.obj (F.obj X))) where
@@ -83,7 +109,13 @@ def mapProjectiveResolutionCompHom :
     simpa only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero,
       Category.comp_id] using h
 
-/-- The inverse native composition comparison is an augmented original resolution morphism. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. The inverse map
+$\mu_P^{-1}$ is an augmented resolution comparison over $1_{GF(X)}$.
+
+Source: derived here.
+-/
 def mapProjectiveResolutionCompInvHom :
     ProjectiveResolution.Hom ((F ⋙ G).mapProjectiveResolution P)
       (G.mapProjectiveResolution (F.mapProjectiveResolution P)) (𝟙 (G.obj (F.obj X))) where
@@ -93,19 +125,38 @@ def mapProjectiveResolutionCompInvHom :
     simpa only [HomologicalComplex.comp_f, ChainComplex.single₀_map_f_zero,
       Category.comp_id] using h
 
-/-- The original complex maps give their actual forward-inverse identity. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. The forward and
+inverse comparison maps satisfy $\mu_P^{-1}\mu_P=1_{G(F(P))}$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolutionCompHom_comp_inv :
     (mapProjectiveResolutionCompHom F G P).hom ≫ (mapProjectiveResolutionCompInvHom F G P).hom =
       𝟙 (G.mapProjectiveResolution (F.mapProjectiveResolution P)).complex :=
   (mapProjectiveResolutionCompIso F G P).hom_inv_id
 
-/-- The original complex maps give the actual inverse-forward identity. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. The inverse and
+forward comparison maps satisfy $\mu_P\mu_P^{-1}=1_{(GF)(P)}$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolutionCompInvHom_comp_hom :
     (mapProjectiveResolutionCompInvHom F G P).hom ≫ (mapProjectiveResolutionCompHom F G P).hom =
       𝟙 ((F ⋙ G).mapProjectiveResolution P).complex :=
   (mapProjectiveResolutionCompIso F G P).inv_hom_id
 
-/-- Native complex naturality is the actual augmented coefficient-composition square. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. For a projective
+resolution $Q_\bullet\to Y$ and an augmented map $u:P\to Q$, the comparisons satisfy
+$\mu_{F,G,Q}G(F(u))=(GF)(u)\mu_{F,G,P}$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolutionCompHom_naturality {f : X ⟶ Y}
     (φ : ProjectiveResolution.Hom P Q f) :
@@ -116,7 +167,13 @@ theorem mapProjectiveResolutionCompHom_naturality {f : X ⟶ Y}
   simpa only [mapProjectiveResolutionCompHom, mapProjectiveResolutionCompIso,
     Functor.mapProjectiveResolutionHom_hom, Functor.comp_map] using e.hom.naturality φ.hom
 
-/-- The native composition comparison has the homotopy class of the native identity lift. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. The class of $\mu_P$
+is the identity-base comparison between the projective resolutions $G(F(P))$ and $(GF)(P)$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolutionCompHom_quotient :
     (HomotopyCategory.quotient E _).map (mapProjectiveResolutionCompHom F G P).hom =
       (HomotopyCategory.quotient E _).map

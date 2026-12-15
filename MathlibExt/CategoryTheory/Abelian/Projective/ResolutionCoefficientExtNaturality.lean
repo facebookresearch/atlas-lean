@@ -13,13 +13,16 @@ public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionChainMapExt
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 
 /-!
-# Native Ext squares of actual mapped-resolution coefficient transformations
+# Natural coefficient transformations on Ext
 
-The augmented original coefficient map gives the native source action on
-Ext. Native exact-functor naturality identifies it with coefficient
-postcomposition of the original transported Ext class. Source maps and
-higher products retain their original native order. No Ext comparison
-or desired coefficient square is supplied.
+Let $F,G:\mathcal C\to\mathcal D$ be additive exact functors between abelian categories which
+preserve projective objects, and let $\tau:F\Rightarrow G$. For a projective resolution
+$P_\bullet\to X$, the induced chain map $\tau_P:F(P)\to G(P)$ is compatible with the
+augmentation. For $\alpha\in\operatorname{Ext}_{\mathcal C}^n(X,Y)$, its action is
+$(\tau_X)^*(G_*\alpha)=(\tau_Y)_*(F_*\alpha)$. This equation is compatible with coefficient
+morphisms and Yoneda products.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -40,7 +43,14 @@ variable [PreservesFiniteLimits F] [PreservesFiniteColimits F]
 variable [PreservesFiniteLimits G] [PreservesFiniteColimits G]
 variable {X Y Z : C} (P : ProjectiveResolution X)
 
-/-- The actual native coefficient cochain map earns the original Ext naturality square. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive exact functors preserving projectives between abelian categories. Write $H_*$ for the
+Ext map induced by a coefficient functor $H$. For additive exact functors preserving projectives
+and $\tau:F\Rightarrow G$, the induced resolution map acts by
+$(\tau_X)^*(G_*\alpha)=(\tau_Y)_*(F_*\alpha)$ on every $\alpha\in\operatorname{Ext}^n(X,Y)$.
+
+Source: derived here.
+-/
 theorem coefficientNatTrans_chainExtAction (τ : F ⟶ G) (n : ℕ) (α : Ext.{w} X Y n) :
     chainExtAction (F.mapProjectiveResolution P) (G.mapProjectiveResolution P)
         (NatTrans.mapProjectiveResolution P τ).hom (G.obj Y) n (α.mapExactFunctor G) =
@@ -48,7 +58,14 @@ theorem coefficientNatTrans_chainExtAction (τ : F ⟶ G) (n : ℕ) (α : Ext.{w
   rw [chainExtAction_of_hom]
   exact (Ext.mapExactFunctor_comp_mk₀_natTransApp α τ).symm
 
-/-- The actual coefficient square retains a further original coefficient morphism. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive exact functors preserving projectives between abelian categories. Write $H_*$ for the
+Ext map induced by a coefficient functor $H$. For $\alpha\in\operatorname{Ext}^n(X,Y)$ and
+$f:Y\to Z$, the equality after target transport is
+$(\tau_X)^*G_*(f_*\alpha)=(\tau_Z)_*F_*(f_*\alpha)$.
+
+Source: derived here.
+-/
 theorem coefficientNatTrans_chainExtAction_coefficient (τ : F ⟶ G) (n : ℕ)
     (α : Ext.{w} X Y n) (f : Y ⟶ Z) :
     chainExtAction (F.mapProjectiveResolution P) (G.mapProjectiveResolution P)
@@ -58,7 +75,14 @@ theorem coefficientNatTrans_chainExtAction_coefficient (τ : F ⟶ G) (n : ℕ)
         (Ext.mk₀ (τ.app Z)) (add_zero n) := by
   rw [coefficientNatTrans_chainExtAction, Ext.mapExactFunctor_comp, Ext.mapExactFunctor_mk₀]
 
-/-- The actual coefficient transformation retains every original higher Yoneda product. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive exact functors preserving projectives between abelian categories. Write $H_*$ for the
+Ext map induced by a coefficient functor $H$. For $\alpha\in\operatorname{Ext}^p(X,Y)$ and
+$\beta\in\operatorname{Ext}^q(Y,Z)$, the resolution map induced by $\tau$ acts by
+$(\tau_X)^*G_*(\beta\circ\alpha)=(\tau_Z)_*F_*(\beta\circ\alpha)$.
+
+Source: derived here.
+-/
 theorem coefficientNatTrans_chainExtAction_product (τ : F ⟶ G)
     (p q t : ℕ) (h : p + q = t) (α : Ext.{w} X Y p) (β : Ext.{w} Y Z q) :
     chainExtAction (F.mapProjectiveResolution P) (G.mapProjectiveResolution P)
@@ -68,7 +92,13 @@ theorem coefficientNatTrans_chainExtAction_product (τ : F ⟶ G)
         (Ext.mk₀ (τ.app Z)) (add_zero t) := by
   rw [coefficientNatTrans_chainExtAction, Ext.mapExactFunctor_comp]
 
-/-- Native degree zero is the actual original source/coefficient naturality square. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive exact functors preserving projectives between abelian categories. Write $H_*$ for the
+Ext map induced by a coefficient functor $H$. For an object map $f:X\to Y$, the degree-zero
+coefficient action sends $G(f)$ to $\tau_YF(f)=G(f)\tau_X$.
+
+Source: derived here.
+-/
 theorem coefficientNatTrans_chainExtAction_mk₀ (τ : F ⟶ G) (f : X ⟶ Y) :
     chainExtAction (F.mapProjectiveResolution P) (G.mapProjectiveResolution P)
         (NatTrans.mapProjectiveResolution P τ).hom (G.obj Y) 0 (Ext.mk₀ (G.map f)) =
@@ -76,7 +106,13 @@ theorem coefficientNatTrans_chainExtAction_mk₀ (τ : F ⟶ G) (f : X ⟶ Y) :
   have h := coefficientNatTrans_chainExtAction P τ 0 (Ext.mk₀ f)
   simpa only [Ext.mapExactFunctor_mk₀, Ext.mk₀_comp_mk₀] using h
 
-/-- Any actual original augmented map gives the same native coefficient Ext square. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive exact functors preserving projectives between abelian categories. Write $H_*$ for the
+Ext map induced by a coefficient functor $H$. Every augmented comparison $F(P)\to G(P)$ over
+$\tau_X$ induces the same Ext map $(\tau_X)^*(G_*\alpha)=(\tau_Y)_*(F_*\alpha)$.
+
+Source: derived here.
+-/
 theorem coefficientNatTrans_chainExtAction_of_hom (τ : F ⟶ G)
     (φ : ProjectiveResolution.Hom (F.mapProjectiveResolution P)
       (G.mapProjectiveResolution P) (τ.app X)) (n : ℕ) (α : Ext.{w} X Y n) :

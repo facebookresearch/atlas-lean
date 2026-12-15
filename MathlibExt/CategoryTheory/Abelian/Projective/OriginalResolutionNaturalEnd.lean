@@ -15,15 +15,16 @@ public import Mathlib.Algebra.Homology.Linear
 public import Mathlib.CategoryTheory.Linear.FunctorCategory
 
 /-!
-# Natural coefficient endomorphisms of an original projective resolution
+# Natural endomorphisms on projective resolutions
 
-Native identity transport places an actual natural endomorphism of the
-identity functor on the original projective resolution. It retains the
-original augmented base and every original term component. These maps
-compose strictly because they are native coefficient maps, and form a
-ring map from the native natural endomorphisms to the native cochain
-endomorphisms. Native endomorphism multiplication keeps its reverse
-composition convention. Every original cochain map intertwines the action.
+Let $P_\bullet\to X$ be a projective resolution in an abelian category $\mathcal C$. A natural
+endomorphism $\rho$ of $\mathrm{Id}_{\mathcal C}$ acts on the resolution by the chain map with
+component $\rho_{P_n}$. This gives a ring homomorphism
+$\Theta_P:\operatorname{End}(\mathrm{Id}_{\mathcal C})\to\operatorname{End}(P_\bullet)$, where
+both endomorphism rings use $uv=u\circ v$. The action respects the augmentation, is natural in
+chain maps, and retains powers. Its image commutes with every chain endomorphism of $P_\bullet$.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -37,19 +38,35 @@ namespace CategoryTheory.ProjectiveResolution
 variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {X Y : C} (P : ProjectiveResolution X) (Q : ProjectiveResolution Y)
 
-/-- The native identity comparisons put the actual coefficient map on the original resolution. -/
+/-- For a projective resolution $P_\bullet\to X$ and $\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$, the
+chain map $\Theta_P(\rho)$ has component $\rho_{P_n}$ and augmented base $\rho_X$.
+
+Source: derived here.
+-/
 def originalEndHom (τ : 𝟭 C ⟶ 𝟭 C) : ProjectiveResolution.Hom P P (τ.app X) :=
   Hom.cast ((Functor.mapProjectiveResolutionIdInvHom P).comp
     ((NatTrans.mapProjectiveResolution P τ).comp (Functor.mapProjectiveResolutionIdHom P)))
     (by simp only [Category.id_comp, Category.comp_id])
 
-/-- Every actual original term map is the original natural coefficient component. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. The coefficient chain map has component $(\Theta_P(\rho))_n=\rho_{P_n}$
+in every degree.
+
+Source: derived here.
+-/
 @[simp] theorem originalEndHom_f (τ : 𝟭 C ⟶ 𝟭 C) (n : ℕ) :
     (originalEndHom P τ).hom.f n = τ.app (P.complex.X n) := by
   change (𝟙 (P.complex.X n)) ≫ τ.app (P.complex.X n) ≫ 𝟙 (P.complex.X n) = _
   rw [Category.id_comp, Category.comp_id]
 
-/-- Native identity coefficient transport gives the actual augmented identity map. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. The identity natural transformation induces the augmented identity map:
+$\Theta_P(1)=1_P$.
+
+Source: derived here.
+-/
 theorem originalEndHom_id : originalEndHom P (𝟙 (𝟭 C)) = Hom.id P := by
   apply Hom.ext
   apply HomologicalComplex.hom_ext
@@ -60,7 +77,14 @@ theorem originalEndHom_id : originalEndHom P (𝟙 (𝟭 C)) = Hom.id P := by
     (originalEndHom P (𝟙 (𝟭 C))).hom = 𝟙 P.complex := by
   simpa only [Hom.id_hom] using congrArg (fun φ => φ.hom) (originalEndHom_id P)
 
-/-- The actual natural coefficient maps compose on the original resolution without lift choices. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For another natural endomorphism $\sigma$, coefficient composition is
+retained as augmented chain-map composition:
+$\Theta_P(\sigma\circ\rho)=\Theta_P(\sigma)\circ\Theta_P(\rho)$.
+
+Source: derived here.
+-/
 theorem originalEndHom_comp (τ σ : 𝟭 C ⟶ 𝟭 C) :
     originalEndHom P (τ ≫ σ) = (originalEndHom P τ).comp (originalEndHom P σ) := by
   apply Hom.ext
@@ -72,7 +96,13 @@ theorem originalEndHom_comp_hom (τ σ : 𝟭 C ⟶ 𝟭 C) :
     (originalEndHom P (τ ≫ σ)).hom = (originalEndHom P τ).hom ≫ (originalEndHom P σ).hom := by
   simpa only [Hom.comp_hom] using congrArg (fun φ => φ.hom) (originalEndHom_comp P τ σ)
 
-/-- Coefficient addition retains the actual original cochain addition. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For another natural endomorphism $\sigma$, the chain maps satisfy
+$\Theta_P(\rho+\sigma)=\Theta_P(\rho)+\Theta_P(\sigma)$.
+
+Source: derived here.
+-/
 theorem originalEndHom_add_hom (τ σ : 𝟭 C ⟶ 𝟭 C) :
     (originalEndHom P (τ + σ)).hom = (originalEndHom P τ).hom + (originalEndHom P σ).hom := by
   apply HomologicalComplex.hom_ext
@@ -84,7 +114,13 @@ theorem originalEndHom_add_hom (τ σ : 𝟭 C ⟶ 𝟭 C) :
   intro n
   simp only [originalEndHom_f, HomologicalComplex.zero_f]
 
-/-- The actual original coefficient map retains the given category's scalar multiplication. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. In an $A$-linear abelian category, $\Theta_P(a\rho)=a\Theta_P(\rho)$ for
+every scalar $a\in A$.
+
+Source: derived here.
+-/
 theorem originalEndHom_smul_hom (R : Type w) [Semiring R] [Linear R C]
     (r : R) (τ : 𝟭 C ⟶ 𝟭 C) :
     (originalEndHom P (r • τ)).hom = r • (originalEndHom P τ).hom := by
@@ -92,7 +128,13 @@ theorem originalEndHom_smul_hom (R : Type w) [Semiring R] [Linear R C]
   intro n
   simp only [originalEndHom_f, HomologicalComplex.smul_f_apply]
 
-/-- Every actual original cochain map intertwines the native natural coefficient action. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For a projective resolution $Q_\bullet\to Y$ and any chain map $u:P\to
+Q$, naturality gives $u\Theta_P(\rho)=\Theta_Q(\rho)u$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem originalEndHom_naturality (τ : 𝟭 C ⟶ 𝟭 C) (u : P.complex ⟶ Q.complex) :
     (originalEndHom P τ).hom ≫ u = u ≫ (originalEndHom Q τ).hom := by
@@ -101,13 +143,26 @@ theorem originalEndHom_naturality (τ : 𝟭 C ⟶ 𝟭 C) (u : P.complex ⟶ Q.
   simpa only [HomologicalComplex.comp_f, originalEndHom_f, Functor.id_map] using
     (τ.naturality (u.f n)).symm
 
-/-- Actual natural coefficients commute on the original resolution by their native naturality. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For another natural endomorphism $\sigma$, the coefficient maps commute:
+$\Theta_P(\rho)\Theta_P(\sigma)=\Theta_P(\sigma)\Theta_P(\rho)$.
+
+Source: derived here.
+-/
 theorem originalEndHom_comm (τ σ : 𝟭 C ⟶ 𝟭 C) :
     (originalEndHom P τ).hom ≫ (originalEndHom P σ).hom =
       (originalEndHom P σ).hom ≫ (originalEndHom P τ).hom :=
   originalEndHom_naturality P P τ (originalEndHom P σ).hom
 
-/-- Natural coefficients give a ring map of native endomorphisms in their native order. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. The assignment $\rho\mapsto\Theta_P(\rho)$ is a ring homomorphism from
+$\operatorname{End}(\mathrm{Id}_{\mathcal C})$ to $\operatorname{End}(P_\bullet)$, with
+$uv=u\circ v$.
+
+Source: derived here.
+-/
 def originalEndMap : End (𝟭 C) →+* End P.complex where
   toFun τ := End.of (originalEndHom P τ.asHom).hom
   map_one' := by
@@ -139,12 +194,24 @@ def originalEndMap : End (𝟭 C) →+* End P.complex where
 @[simp] theorem originalEndMap_asHom (τ : End (𝟭 C)) :
     (originalEndMap P τ).asHom = (originalEndHom P τ.asHom).hom := rfl
 
-/-- Native ring-map powers are the actual powers of the original cochain coefficient map. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. The coefficient ring homomorphism preserves every natural power:
+$\Theta_P(\rho^k)=\Theta_P(\rho)^k$.
+
+Source: derived here.
+-/
 theorem originalEndMap_pow (τ : End (𝟭 C)) (k : ℕ) :
     (originalEndMap P (τ ^ k)).asHom = ((originalEndMap P τ) ^ k).asHom :=
   congrArg End.asHom ((originalEndMap P).map_pow τ k)
 
-/-- Every original term of a cochain power reads the same native evaluated coefficient power. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. The degree-$n$ component of the $k$th chain-map power is
+$(\Theta_P(\rho)^k)_n=(\rho_{P_n})^k$.
+
+Source: derived here.
+-/
 theorem originalEndMap_pow_f (τ : End (𝟭 C)) (k n : ℕ) :
     (((originalEndMap P τ) ^ k).asHom).f n =
       ((((evaluation C C).obj (P.complex.X n)).mapEnd (X := 𝟭 C) τ) ^ k).asHom := by
@@ -157,14 +224,24 @@ theorem originalEndMap_pow_f (τ : End (𝟭 C)) (k n : ℕ) :
       congrArg End.asHom
         ((((evaluation C C).obj (P.complex.X n)).mapEnd (X := 𝟭 C)).map_pow τ k)
 
-/-- The coefficient ring image commutes with every actual original cochain endomorphism. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For every chain endomorphism $u$ of $P$, the coefficient action
+satisfies $\Theta_P(\rho)u=u\Theta_P(\rho)$.
+
+Source: derived here.
+-/
 theorem originalEndMap_mul_comm (τ : End (𝟭 C)) (u : End P.complex) :
     originalEndMap P τ * u = u * originalEndMap P τ := by
   apply End.ext
   simpa only [End.mul_asHom, originalEndMap_asHom] using
     (originalEndHom_naturality P P τ.asHom u.asHom).symm
 
-/-- Native natural endomorphisms of the identity commute before choosing any resolution. -/
+/-- Natural endomorphisms of the identity functor in an abelian category commute under composition:
+$\rho\sigma=\sigma\rho$.
+
+Source: derived here.
+-/
 theorem naturalEnd_mul_comm (τ σ : End (𝟭 C)) : τ * σ = σ * τ := by
   apply End.ext
   ext X

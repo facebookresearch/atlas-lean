@@ -12,14 +12,15 @@ public import Mathlib.Algebra.Homology.HomotopyCategory
 public import Mathlib.CategoryTheory.Preadditive.AdditiveFunctor
 
 /-!
-# Native complex and homotopy maps as functors of additive coefficients
+# Additive coefficients and homotopy categories
 
-The native category of additive functors supplies the coefficient
-objects and morphisms. Existing native complex and homotopy maps give
-functors out of that category, with native identity and composition laws.
-The existing quotient factors are natural in the additive coefficient
-functor itself. All original complex shapes and category universes are
-retained.
+Let $\mathcal C$ and $\mathcal D$ be preadditive categories and fix a complex shape $\omega$. An
+additive functor $F$ induces a functor $F_*$ on complexes and a functor $\overline F$ on their
+homotopy classes. These assignments are functorial in natural transformations. If $q_{\mathcal
+C}$ and $q_{\mathcal D}$ are the quotient functors, the comparison $\overline F q_{\mathcal
+C}\cong q_{\mathcal D}F_*$ is natural in $F$.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -34,7 +35,13 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {D : Type u'} [Category.{v'} D] [Preadditive D]
 variable {ι : Type w} (c : ComplexShape ι)
 
-/-- Existing native complex maps are functorial in the native additive coefficient category. -/
+/-- Let $\mathcal C,\mathcal D$ be preadditive categories and fix a complex shape $\omega$. Write
+$F_*$ for componentwise application of an additive functor $F:\mathcal C\to\mathcal D$. The
+assignment $F\mapsto F_*$ is functorial on additive coefficient functors and their natural
+transformations.
+
+Source: derived here.
+-/
 def homologicalComplexFunctor : (C ⥤+ D) ⥤
     (HomologicalComplex C c ⥤ HomologicalComplex D c) where
   obj F := F.obj.mapHomologicalComplex c
@@ -46,7 +53,13 @@ def homologicalComplexFunctor : (C ⥤+ D) ⥤
     rw [(AdditiveFunctor.forget C D).map_comp]
     exact NatTrans.mapHomologicalComplex_comp c _ _
 
-/-- Existing native homotopy maps are functorial in the same additive coefficient category. -/
+/-- For preadditive categories $\mathcal C,\mathcal D$ and a fixed complex shape, write $\overline
+F$ for the homotopy-category functor induced by an additive $F:\mathcal C\to\mathcal D$. The
+assignment $F\mapsto\overline F$ is functorial on additive coefficient functors and their
+natural transformations.
+
+Source: derived here.
+-/
 def homotopyCategoryFunctor : (C ⥤+ D) ⥤
     (HomotopyCategory C c ⥤ HomotopyCategory D c) where
   obj F := F.obj.mapHomotopyCategory c
@@ -64,20 +77,36 @@ def homotopyCategoryFunctor : (C ⥤+ D) ⥤
 @[simp] theorem homotopyCategoryFunctor_obj (F : C ⥤+ D) :
     (homotopyCategoryFunctor c).obj F = F.obj.mapHomotopyCategory c := rfl
 
-/-- Each coefficient morphism is the actual native original complex coefficient map. -/
+/-- Let $F,G:\mathcal C\to\mathcal D$ be additive functors between preadditive categories and
+$\tau:F\Rightarrow G$. On every complex $K$, the induced coefficient map $\tau_K:F(K)\to G(K)$
+has degree-$n$ component $\tau_{K_n}$.
+
+Source: derived here.
+-/
 theorem homologicalComplexFunctor_map_app {F G : C ⥤+ D} (τ : F ⟶ G)
     (K : HomologicalComplex C c) :
     ((homologicalComplexFunctor c).map τ).app K =
       (((AdditiveFunctor.forget C D).map τ).mapHomologicalComplex c).app K := rfl
 
-/-- On every original complex, the homotopy coefficient map retains the native complex map. -/
+/-- Let $\tau:F\Rightarrow G$ be a transformation of additive functors between preadditive
+categories. If $q$ denotes passage to homotopy classes, the induced transformation on the class
+of a complex $K$ is $q(\tau_K)$, where $(\tau_K)_n=\tau_{K_n}$.
+
+Source: derived here.
+-/
 theorem homotopyCategoryFunctor_map_original {F G : C ⥤+ D} (τ : F ⟶ G)
     (K : HomologicalComplex C c) :
     ((homotopyCategoryFunctor c).map τ).app ((HomotopyCategory.quotient C c).obj K) =
       (HomotopyCategory.quotient D c).map
         ((((AdditiveFunctor.forget C D).map τ).mapHomologicalComplex c).app K) := rfl
 
-/-- The native quotient factors are natural across all additive coefficient functors. -/
+/-- For an additive functor $F:\mathcal C\to\mathcal D$ between preadditive categories, let $F_*$ be
+componentwise complex transport, $\overline F$ its homotopy-category functor, and $q_{\mathcal
+C},q_{\mathcal D}$ the quotient functors. The comparisons $\overline Fq_{\mathcal C}\cong
+q_{\mathcal D}F_*$ are natural as $F$ varies.
+
+Source: derived here.
+-/
 def quotientFactors :
     homotopyCategoryFunctor c ⋙
         ((Functor.whiskeringLeft (HomologicalComplex C c) (HomotopyCategory C c)

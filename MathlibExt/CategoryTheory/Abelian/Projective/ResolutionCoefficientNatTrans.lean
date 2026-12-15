@@ -12,14 +12,15 @@ public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionComparison
 public import Mathlib.CategoryTheory.Preadditive.FunctorCategory
 
 /-!
-# Actual coefficient natural transformations of mapped projective resolutions
+# Coefficient maps of projective resolutions
 
-The native complex map of a coefficient natural transformation preserves
-the original augmentation by native singleton naturality. It therefore
-gives an augmented morphism of the actually mapped original resolutions,
-with the original coefficient component as its base. Native complex
-identity, composition and naturality prove the corresponding augmented
-map laws. No model comparison, lift choice or square is supplied.
+Let $P_\bullet\to X$ be a projective resolution in an abelian category. For additive exact
+functors $F,G$ preserving projectives and a natural transformation $\tau:F\Rightarrow G$,
+applying $\tau$ to each term gives a chain map $\tau_P:F(P)\to G(P)$. It satisfies
+$\pi_{G(P)}\tau_P=S(\tau_X)\pi_{F(P)}$, where $S$ places an object in degree zero. These maps
+retain identity, composition, addition, and naturality in resolution maps.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -38,7 +39,14 @@ variable [H.PreservesProjectiveObjects]
 variable [F.PreservesHomology] [G.PreservesHomology] [H.PreservesHomology]
 variable {X Y : C} (P : ProjectiveResolution X) (Q : ProjectiveResolution Y)
 
-/-- Native singleton naturality retains the original whole augmentation. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive functors preserving homology and projectives between abelian categories. Write
+$\tau_P:F(P)\to G(P)$ for its componentwise chain map. For the chain map $\tau_P:F(P)\to G(P)$,
+the augmentations satisfy $\pi_{G(P)}\tau_P=S(\tau_X)\pi_{F(P)}$, where $S$ places an object in
+degree zero.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolution_π (τ : F ⟶ G) :
     (τ.mapHomologicalComplex (.down ℕ)).app P.complex ≫ (G.mapProjectiveResolution P).π =
@@ -53,7 +61,13 @@ theorem mapProjectiveResolution_π (τ : F ⟶ G) :
     HomologicalComplex.natTransMapHomologicalComplex_app_single_obj τ (.down ℕ) 0 X]
   simp only [Category.assoc, (χG.app X).inv_hom_id, Category.comp_id]
 
-/-- The actual native complex map gives an augmented coefficient map of the original resolution. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive functors preserving homology and projectives between abelian categories. Write
+$\tau_P:F(P)\to G(P)$ for its componentwise chain map. This is an augmented resolution map over
+$\tau_X:F(X)\to G(X)$.
+
+Source: derived here.
+-/
 def mapProjectiveResolution (τ : F ⟶ G) :
     ProjectiveResolution.Hom (F.mapProjectiveResolution P) (G.mapProjectiveResolution P)
       (τ.app X) where
@@ -66,11 +80,22 @@ def mapProjectiveResolution (τ : F ⟶ G) :
     (mapProjectiveResolution P τ).hom =
       (τ.mapHomologicalComplex (.down ℕ)).app P.complex := rfl
 
-/-- Every actual term map is the original coefficient component on the original term. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive functors preserving homology and projectives between abelian categories. Write
+$\tau_P:F(P)\to G(P)$ for its componentwise chain map. The induced coefficient map has component
+$(\tau_P)_n=\tau_{P_n}$ for every degree $n$.
+
+Source: derived here.
+-/
 @[simp] theorem mapProjectiveResolution_f (τ : F ⟶ G) (n : ℕ) :
     (mapProjectiveResolution P τ).hom.f n = τ.app (P.complex.X n) := rfl
 
-/-- The original coefficient identity gives the native augmented resolution identity. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F$ an additive functor preserving homology
+and projectives between abelian categories. The identity natural transformation of $F$ induces
+the augmented identity map of $F(P)$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolution_id :
     mapProjectiveResolution P (𝟙 F) =
       ProjectiveResolution.Hom.id (F.mapProjectiveResolution P) := by
@@ -79,7 +104,13 @@ theorem mapProjectiveResolution_id :
   simpa only [NatTrans.id_app] using congrArg (fun τ => τ.app P.complex)
     (NatTrans.mapHomologicalComplex_id (.down ℕ) F)
 
-/-- Actual coefficient composition is the composition of the two augmented original maps. -/
+/-- Let $P_\bullet\to X$ be a projective resolution, and let $F,G,H$ be additive functors preserving
+homology and projectives between abelian categories. For $\tau:F\Rightarrow G$ and
+$\sigma:G\Rightarrow H$, componentwise chain transport satisfies
+$(\sigma\circ\tau)_P=\sigma_P\tau_P$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolution_comp (τ : F ⟶ G) (σ : G ⟶ H) :
     mapProjectiveResolution P (τ ≫ σ) =
       (mapProjectiveResolution P τ).comp (mapProjectiveResolution P σ) := by
@@ -90,7 +121,14 @@ theorem mapProjectiveResolution_comp (τ : F ⟶ G) (σ : G ⟶ H) :
   simpa only [NatTrans.comp_app] using congrArg (fun τ => τ.app P.complex)
     (NatTrans.mapHomologicalComplex_comp (.down ℕ) τ σ)
 
-/-- Actual augmented maps have the coefficient/source square with its native base equality. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive functors preserving homology and projectives between abelian categories. Write
+$\tau_P:F(P)\to G(P)$ for its componentwise chain map. For an augmented resolution map $u:P\to
+Q$ over $f:X\to Y$, the augmented coefficient maps satisfy $\tau_QF(u)=G(u)\tau_P$, with base
+equality $\tau_YF(f)=G(f)\tau_X$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolution_naturality (τ : F ⟶ G) {f : X ⟶ Y}
     (φ : ProjectiveResolution.Hom P Q f) :
     ((F.mapProjectiveResolutionHom φ).comp (mapProjectiveResolution Q τ)).cast
@@ -101,7 +139,14 @@ theorem mapProjectiveResolution_naturality (τ : F ⟶ G) {f : X ⟶ Y}
     Functor.mapProjectiveResolutionHom_hom, mapProjectiveResolution_hom] using
       (τ.mapHomologicalComplex (.down ℕ)).naturality φ.hom
 
-/-- The source/coefficient square uses the actual original complex maps. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive functors preserving homology and projectives between abelian categories. Write
+$\tau_P:F(P)\to G(P)$ for its componentwise chain map. For an augmented map $u:P\to Q$ between
+projective resolutions $P\to X$ and $Q\to Y$, the coefficient chain maps satisfy
+$\tau_QF(u)=G(u)\tau_P$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolution_hom_naturality (τ : F ⟶ G) {f : X ⟶ Y}
     (φ : ProjectiveResolution.Hom P Q f) :
@@ -110,7 +155,13 @@ theorem mapProjectiveResolution_hom_naturality (τ : F ⟶ G) {f : X ⟶ Y}
   simpa only [ProjectiveResolution.Hom.cast_hom, ProjectiveResolution.Hom.comp_hom] using
     congrArg (fun ψ => ψ.hom) (mapProjectiveResolution_naturality P Q τ φ)
 
-/-- The actual cochain map of a sum retains coefficient addition term by term. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\tau:F\Rightarrow G$ a transformation of
+additive functors preserving homology and projectives between abelian categories. Write
+$\tau_P:F(P)\to G(P)$ for its componentwise chain map. For another transformation
+$\sigma:F\Rightarrow G$, the sum acts by $(\tau+\sigma)_P=\tau_P+\sigma_P$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolution_add_hom (τ σ : F ⟶ G) :
     (mapProjectiveResolution P (τ + σ)).hom =
       (mapProjectiveResolution P τ).hom + (mapProjectiveResolution P σ).hom := by
@@ -118,7 +169,12 @@ theorem mapProjectiveResolution_add_hom (τ σ : F ⟶ G) :
   intro n
   rfl
 
-/-- The actual zero coefficient transformation gives the original zero complex map. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ additive functors preserving homology
+and projectives between abelian categories. The zero transformation $F\Rightarrow G$ induces the
+zero chain map $F(P)\to G(P)$.
+
+Source: derived here.
+-/
 @[simp] theorem mapProjectiveResolution_zero_hom :
     (mapProjectiveResolution P (0 : F ⟶ G)).hom = 0 := by
   apply HomologicalComplex.hom_ext

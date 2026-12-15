@@ -11,13 +11,15 @@ module
 public import Mathlib.Algebra.Homology.HomotopyCategory
 
 /-!
-# Original complex maps of native homotopy-functor coherence
+# Identity and composition on homotopy categories
 
-The native composition comparison reads the actual native complex
-comparison on every original complex. The native identity comparison is
-induced from the existing identity comparison on complexes through the
-native quotient factors. Its components retain the same original complex
-maps. No alternative functor on the homotopy category is constructed.
+For additive functors between preadditive categories, passage to homotopy classes retains the
+identity and composition comparisons on complexes. For every complex $K$, the comparison
+$\overline G\,\overline F(qK)\cong\overline{GF}(qK)$ is the homotopy class of the corresponding
+complex comparison. The identity comparison and its inverse are likewise the classes of the
+identity comparisons on complexes.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -33,7 +35,13 @@ variable {D : Type u'} [Category.{v'} D] [Preadditive D]
 variable {E : Type u''} [Category.{v''} E] [Preadditive E]
 variable {ι : Type w} (c : ComplexShape ι)
 
-/-- The native composition comparison retains the actual original complex comparison. -/
+/-- Let $F:\mathcal C\to\mathcal D$ and $G:\mathcal D\to\mathcal E$ be additive functors between
+preadditive categories, and let $q$ denote passage to homotopy classes. On the class of a
+complex $K$, the comparison $\overline G\,\overline F\cong\overline{GF}$ is $q(\mu_K)$, where
+$\mu_K:G(F(K))\cong(GF)(K)$ is componentwise complex comparison.
+
+Source: derived here.
+-/
 theorem mapHomotopyCategoryCompIso_original_hom (F : C ⥤ D) (G : D ⥤ E)
     [F.Additive] [G.Additive] (K : HomologicalComplex C c) :
     (Functor.mapHomotopyCategoryCompIso (Iso.refl (F ⋙ G)) c).hom.app
@@ -41,7 +49,12 @@ theorem mapHomotopyCategoryCompIso_original_hom (F : C ⥤ D) (G : D ⥤ E)
       (HomotopyCategory.quotient E c).map
         ((Functor.mapHomologicalComplexCompIso (Iso.refl (F ⋙ G)) c).hom.app K) := rfl
 
-/-- The existing native identity comparison descends through the actual native quotient factors. -/
+/-- For a preadditive category $\mathcal C$ and a fixed complex shape, let $\overline{\mathrm{Id}}$
+be the homotopy-category functor induced by the identity coefficient functor. It has an identity
+comparison $\iota:\overline{\mathrm{Id}}\cong\mathrm{Id}$.
+
+Source: derived here.
+-/
 def mapHomotopyCategoryIdIso : (𝟭 C).mapHomotopyCategory c ≅ 𝟭 (HomotopyCategory C c) :=
   CategoryTheory.Quotient.natIsoLift _
     ((𝟭 C).mapHomotopyCategoryFactors c ≪≫
@@ -50,7 +63,13 @@ def mapHomotopyCategoryIdIso : (𝟭 C).mapHomotopyCategory c ≅ 𝟭 (Homotopy
       Functor.leftUnitor (HomotopyCategory.quotient C c) ≪≫
       (Functor.rightUnitor (HomotopyCategory.quotient C c)).symm)
 
-/-- The induced identity comparison reads the original native complex identity comparison. -/
+/-- For a complex $K$ in a preadditive category, let $q$ denote passage to homotopy classes and
+$\eta_K:\mathrm{Id}_*(K)\cong K$ componentwise identity comparison. The induced
+homotopy-category identity comparison $\iota:\overline{\mathrm{Id}}\cong\mathrm{Id}$ satisfies
+$\iota_{qK}=q(\eta_K)$.
+
+Source: derived here.
+-/
 theorem mapHomotopyCategoryIdIso_original_hom (K : HomologicalComplex C c) :
     (mapHomotopyCategoryIdIso c).hom.app ((HomotopyCategory.quotient C c).obj K) =
       (HomotopyCategory.quotient C c).map
@@ -60,7 +79,13 @@ theorem mapHomotopyCategoryIdIso_original_hom (K : HomologicalComplex C c) :
     Functor.mapHomotopyCategoryFactors_hom_app, Functor.isoWhiskerRight, whiskerRight,
     Functor.leftUnitor, Functor.rightUnitor, Category.id_comp, Category.comp_id]
 
-/-- The original inverse identity map is also retained by the same quotient comparison. -/
+/-- For a complex $K$ in a preadditive category, let $q$ denote passage to homotopy classes,
+$\eta_K:\mathrm{Id}_*(K)\cong K$ complex identity comparison, and
+$\iota:\overline{\mathrm{Id}}\cong\mathrm{Id}$ its homotopy-category comparison. Their inverses
+satisfy $\iota_{qK}^{-1}=q(\eta_K^{-1})$.
+
+Source: derived here.
+-/
 theorem mapHomotopyCategoryIdIso_original_inv (K : HomologicalComplex C c) :
     (mapHomotopyCategoryIdIso c).inv.app ((HomotopyCategory.quotient C c).obj K) =
       (HomotopyCategory.quotient C c).map

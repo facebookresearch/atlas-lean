@@ -12,13 +12,15 @@ public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionCoefficient
 public import MathlibExt.CategoryTheory.Abelian.Projective.SuppliedResolutionCoefficientCoherence
 
 /-!
-# Actual coefficient naturality of original supplied projective models
+# Naturality of supplied resolution coefficient comparisons
 
-The original coefficient component and the native augmented comparison
-maps give two actual maps from the mapped original model to the supplied
-target model. Their common original augmented base earns a native lift
-homotopy. The resulting pointwise square is the whole native natural
-transformation square for the original supplied families.
+Choose projective resolution families $P_X\to X$ and $Q_Y\to Y$. For additive exact functors
+$F,G$ preserving projectives and $\tau:F\Rightarrow G$, the homotopy-class comparisons satisfy
+$Q(\tau_X)\chi_{F,X}=\chi_{G,X}\overline\tau_{P_X}$. Both sides have augmented base $\tau_X$.
+Their pointwise equality is the whole natural transformation equality for the supplied
+resolution families.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -35,7 +37,15 @@ variable {F G : C ⥤ D} [F.Additive] [G.Additive]
 variable [F.PreservesProjectiveObjects] [G.PreservesProjectiveObjects]
 variable [F.PreservesHomology] [G.PreservesHomology]
 
-/-- The two actual augmented coefficient maps earn the original pointwise model square. -/
+/-- Let $P_X\to X$ and $Q_Y\to Y$ be supplied projective-resolution families in abelian categories,
+and let $\tau:F\Rightarrow G$ be a transformation of additive functors preserving homology and
+projectives. Write $\widehat Q$ for the functor on homotopy classes supplied by $Q$,
+$\chi_{F,X}:\overline F(P_X)\cong Q_{F(X)}$ for augmentation comparison, and
+$\overline\tau_{P_X}$ for the induced homotopy-class map. The coefficient square is $\widehat
+Q(\tau_X)\chi_{F,X}=\chi_{G,X}\overline\tau_{P_X}$.
+
+Source: derived here.
+-/
 theorem suppliedCoefficientComparison_natTrans_app
     (P : ∀ X : C, ProjectiveResolution X) (Q : ∀ Y : D, ProjectiveResolution Y)
     (τ : F ⟶ G) (X : C) :
@@ -60,7 +70,15 @@ theorem suppliedCoefficientComparison_natTrans_app
   simpa only [φ, ψ, Hom.cast_hom, Hom.comp_hom, liftHom_hom,
     NatTrans.mapProjectiveResolution_hom] using h
 
-/-- The pointwise augmented maps give the whole original supplied-family coefficient square. -/
+/-- Let $P_X\to X$ and $Q_Y\to Y$ be supplied projective-resolution families in abelian categories,
+and let $\tau:F\Rightarrow G$ be a transformation of additive functors preserving homology and
+projectives. Write $\widehat Q$ for the functor on homotopy classes supplied by $Q$,
+$\chi_{F,X}:\overline F(P_X)\cong Q_{F(X)}$ for augmentation comparison, and
+$\overline\tau_{P_X}$ for the induced homotopy-class map. On the full object family, this gives
+the natural transformation square $\widehat Q(\tau)\chi_F=\chi_G\overline\tau_P$.
+
+Source: derived here.
+-/
 theorem suppliedCoefficientComparison_natTrans
     (P : ∀ X : C, ProjectiveResolution X) (Q : ∀ Y : D, ProjectiveResolution Y)
     (τ : F ⟶ G) :

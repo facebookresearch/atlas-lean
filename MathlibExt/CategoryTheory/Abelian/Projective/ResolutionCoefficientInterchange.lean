@@ -13,14 +13,16 @@ public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionFunctorComp
 public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionFunctorIdentity
 
 /-!
-# Native coefficient interchange for original mapped resolutions
+# Interchange of coefficient transformations
 
-Horizontal coefficient transport is the actual composite of the native
-mapped augmented coefficient maps. Native naturality proves the other
-interchange order equal. The native complex-composition comparison
-intertwines this map with the original horizontal natural transformation,
-and the native identity comparison has the original coefficient square.
-No model comparison or interchange equality is supplied.
+For $\alpha:F\Rightarrow F'$ and $\beta:G\Rightarrow G'$, the chain map between successively
+mapped projective resolutions is obtained first from $\beta_{F(P)}$ and then from
+$G'(\alpha_P)$. Naturality identifies this with the other order. The component is
+$\theta_X=G'(\alpha_X)\circ\beta_{F(X)}$, and the composition comparison
+$\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ satisfies $\theta_P\mu_{F,G,P}=\mu_{F',G',P}h_P$. Its inverse
+and the identity comparisons retain the corresponding squares.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -39,12 +41,24 @@ variable [F.PreservesProjectiveObjects] [G.PreservesProjectiveObjects]
 variable [F.PreservesHomology] [G.PreservesHomology]
 variable {X : C} (P : ProjectiveResolution X)
 
-/-- The actual native coefficient-composition comparison has identity original term maps. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. The degree-$n$
+component of $\mu_{F,G,P}:G(F(P))\to(GF)(P)$ is $1_{GF(P_n)}$.
+
+Source: derived here.
+-/
 @[simp] theorem mapProjectiveResolutionCompIso_hom_f (n : ℕ) :
     (mapProjectiveResolutionCompIso F G P).hom.f n =
       𝟙 (G.obj (F.obj (P.complex.X n))) := rfl
 
-/-- The actual inverse native composition comparison has the same identity term maps. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $F,G$ successive additive functors
+preserving homology and projectives between abelian categories. Write
+$\mu_P=\mu_{F,G,P}:G(F(P))\cong(GF)(P)$ for complex-composition comparison. The inverse
+comparison has component $(\mu_{F,G,P}^{-1})_n=1_{GF(P_n)}$.
+
+Source: derived here.
+-/
 @[simp] theorem mapProjectiveResolutionCompIso_inv_f (n : ℕ) :
     (mapProjectiveResolutionCompIso F G P).inv.f n =
       𝟙 (G.obj (F.obj (P.complex.X n))) := rfl
@@ -64,7 +78,16 @@ variable [F.PreservesHomology] [F'.PreservesHomology]
 variable [G.PreservesHomology] [G'.PreservesHomology]
 variable {X : C} (P : ProjectiveResolution X)
 
-/-- The native horizontal coefficient order gives an actual augmented original resolution map. -/
+/-- Let $\mathcal C,\mathcal D,\mathcal E$ be abelian categories. Let $F,F^{\prime}:\mathcal
+C\to\mathcal D$ and $G,G^{\prime}:\mathcal D\to\mathcal E$ be additive exact functors preserving
+projectives, with transformations $\alpha:F\Rightarrow F^{\prime}$ and $\beta:G\Rightarrow
+G^{\prime}$. Put $\theta_X=G^{\prime}(\alpha_X)\beta_{F(X)}$. Fix a projective resolution
+$P_\bullet\to X$; transformations on $P$ are applied componentwise. The horizontal resolution
+map is $h_P=G'(\alpha_P)\beta_{F(P)}$ and has augmented base
+$\theta_X=G'(\alpha_X)\beta_{F(X)}$.
+
+Source: derived here.
+-/
 def mapProjectiveResolutionHorizontal (α : F ⟶ F') (β : G ⟶ G') :
     ProjectiveResolution.Hom (G.mapProjectiveResolution (F.mapProjectiveResolution P))
       (G'.mapProjectiveResolution (F'.mapProjectiveResolution P)) ((α ◫ β).app X) :=
@@ -73,13 +96,29 @@ def mapProjectiveResolutionHorizontal (α : F ⟶ F') (β : G ⟶ G') :
       (G'.mapProjectiveResolutionHom (mapProjectiveResolution P α)))
     (hcomp_app α β X).symm
 
-/-- The horizontal map keeps the native outer coefficient before the mapped inner coefficient. -/
+/-- Let $\mathcal C,\mathcal D,\mathcal E$ be abelian categories. Let $F,F^{\prime}:\mathcal
+C\to\mathcal D$ and $G,G^{\prime}:\mathcal D\to\mathcal E$ be additive exact functors preserving
+projectives, with transformations $\alpha:F\Rightarrow F^{\prime}$ and $\beta:G\Rightarrow
+G^{\prime}$. Put $\theta_X=G^{\prime}(\alpha_X)\beta_{F(X)}$. Fix a projective resolution
+$P_\bullet\to X$; transformations on $P$ are applied componentwise. The horizontal chain map is
+$h_P=G^{\prime}(\alpha_P)\beta_{F(P)}$: the outer coefficient acts first.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolutionHorizontal_hom (α : F ⟶ F') (β : G ⟶ G') :
     (mapProjectiveResolutionHorizontal P α β).hom =
       (mapProjectiveResolution (F.mapProjectiveResolution P) β).hom ≫
         (G'.mapProjectiveResolutionHom (mapProjectiveResolution P α)).hom := rfl
 
-/-- Actual augmented coefficient naturality proves interchange with the other composition order. -/
+/-- Let $\mathcal C,\mathcal D,\mathcal E$ be abelian categories. Let $F,F^{\prime}:\mathcal
+C\to\mathcal D$ and $G,G^{\prime}:\mathcal D\to\mathcal E$ be additive exact functors preserving
+projectives, with transformations $\alpha:F\Rightarrow F^{\prime}$ and $\beta:G\Rightarrow
+G^{\prime}$. Put $\theta_X=G^{\prime}(\alpha_X)\beta_{F(X)}$. Fix a projective resolution
+$P_\bullet\to X$; transformations on $P$ are applied componentwise. Coefficient naturality gives
+$G'(\alpha_P)\beta_{F(P)}=\beta_{F'(P)}G(\alpha_P)$.
+
+Source: derived here.
+-/
 theorem mapProjectiveResolution_interchange (α : F ⟶ F') (β : G ⟶ G') :
     (G.mapProjectiveResolutionHom (mapProjectiveResolution P α)).hom ≫
         (mapProjectiveResolution (F'.mapProjectiveResolution P) β).hom =
@@ -87,7 +126,16 @@ theorem mapProjectiveResolution_interchange (α : F ⟶ F') (β : G ⟶ G') :
   mapProjectiveResolution_hom_naturality (F.mapProjectiveResolution P)
     (F'.mapProjectiveResolution P) β (mapProjectiveResolution P α)
 
-/-- Native complex composition intertwines the original horizontal coefficient transformation. -/
+/-- Let $\mathcal C,\mathcal D,\mathcal E$ be abelian categories. Let $F,F^{\prime}:\mathcal
+C\to\mathcal D$ and $G,G^{\prime}:\mathcal D\to\mathcal E$ be additive exact functors preserving
+projectives, with transformations $\alpha:F\Rightarrow F^{\prime}$ and $\beta:G\Rightarrow
+G^{\prime}$. Put $\theta_X=G^{\prime}(\alpha_X)\beta_{F(X)}$. Fix a projective resolution
+$P_\bullet\to X$; transformations on $P$ are applied componentwise. With
+$h_P=G^{\prime}(\alpha_P)\beta_{F(P)}$ and $\mu_{F,G,P}:G(F(P))\cong(GF)(P)$, horizontal
+transport satisfies $\theta_P\mu_{F,G,P}=\mu_{F',G',P}h_P$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolutionHorizontal_compIso (α : F ⟶ F') (β : G ⟶ G') :
     (F.mapProjectiveResolutionCompIso G P).hom ≫ (mapProjectiveResolution P (α ◫ β)).hom =
@@ -99,7 +147,16 @@ theorem mapProjectiveResolutionHorizontal_compIso (α : F ⟶ F') (β : G ⟶ G'
     (β.app (F.obj (P.complex.X n)) ≫ G'.map (α.app (P.complex.X n))) ≫ 𝟙 _
   rw [Category.id_comp, Category.comp_id, hcomp_app]
 
-/-- The inverse native composition comparison retains the same original horizontal map. -/
+/-- Let $\mathcal C,\mathcal D,\mathcal E$ be abelian categories. Let $F,F^{\prime}:\mathcal
+C\to\mathcal D$ and $G,G^{\prime}:\mathcal D\to\mathcal E$ be additive exact functors preserving
+projectives, with transformations $\alpha:F\Rightarrow F^{\prime}$ and $\beta:G\Rightarrow
+G^{\prime}$. Put $\theta_X=G^{\prime}(\alpha_X)\beta_{F(X)}$. Fix a projective resolution
+$P_\bullet\to X$; transformations on $P$ are applied componentwise. With
+$h_P=G^{\prime}(\alpha_P)\beta_{F(P)}$ and $\mu_{F,G,P}:G(F(P))\cong(GF)(P)$, the inverse
+comparison satisfies $h_P\mu_{F,G,P}^{-1}=\mu_{F',G',P}^{-1}\theta_P$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolutionHorizontal_compIso_inv (α : F ⟶ F') (β : G ⟶ G') :
     (F.mapProjectiveResolutionCompIso G P).inv ≫
@@ -125,7 +182,13 @@ theorem mapProjectiveResolutionHorizontal_compIso_inv (α : F ⟶ F') (β : G �
           ((mapProjectiveResolution P (α ◫ β)).hom ≫
             (F'.mapProjectiveResolutionCompIso G' P).inv) := Category.assoc _ _ _
 
-/-- The original native identity comparison has the actual coefficient naturality square. -/
+/-- Let $P_\bullet\to X$ be a projective resolution and $\alpha:F\Rightarrow F^{\prime}$ a
+transformation of additive functors preserving homology and projectives between abelian
+categories. For identity comparison $\eta_P:\mathrm{Id}_*(P)\cong P$, one has
+$\alpha_PF(\eta_P)=F^{\prime}(\eta_P)\alpha_{\mathrm{Id}_*(P)}$.
+
+Source: derived here.
+-/
 @[reassoc]
 theorem mapProjectiveResolution_identityComparison (α : F ⟶ F') :
     (F.mapProjectiveResolutionHom (Functor.mapProjectiveResolutionIdHom P)).hom ≫

@@ -13,12 +13,14 @@ public import Mathlib.CategoryTheory.Limits.Preserves.Basic
 public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-!
-# Composition of native homology-preserving functors
+# Composition of kernel and cokernel preservation
 
-The native parallel-pair diagram comparison identifies the actually
-mapped kernel and cokernel diagrams with the original mapped arrow and
-zero. Native composition of preservation then proves preservation of
-homology without extra finite-exactness or additive hypotheses.
+Let $\mathcal C$, $\mathcal D$, and $\mathcal E$ be categories with zero morphisms. If
+$F:\mathcal C\to\mathcal D$ and $G:\mathcal D\to\mathcal E$ preserve zero morphisms, kernels,
+and cokernels, then $GF$ preserves kernels and cokernels. The mapped parallel pair for $f$ and
+$0$ is isomorphic to the parallel pair for $F(f)$ and $0$.
+
+Source: derived here.
 -/
 
 @[expose] public section
@@ -33,7 +35,12 @@ variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C]
 variable {D : Type u'} [Category.{v'} D] [HasZeroMorphisms D]
 variable {E : Type u''} [Category.{v''} E] [HasZeroMorphisms E]
 
-/-- Native kernel and cokernel preservation composes through the actual mapped zero diagram. -/
+/-- Let $F:\mathcal C\to\mathcal D$ and $G:\mathcal D\to\mathcal E$ be functors between categories
+with zero morphisms. If both preserve zero morphisms, kernels and cokernels, then their
+composite $GF$ preserves kernels and cokernels.
+
+Source: derived here.
+-/
 instance preservesHomology_comp (F : C ⥤ D) (G : D ⥤ E)
     [F.PreservesZeroMorphisms] [G.PreservesZeroMorphisms]
     [F.PreservesHomology] [G.PreservesHomology] : (F ⋙ G).PreservesHomology where

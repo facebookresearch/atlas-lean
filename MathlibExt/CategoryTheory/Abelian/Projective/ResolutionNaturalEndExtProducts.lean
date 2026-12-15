@@ -13,14 +13,15 @@ public import MathlibExt.CategoryTheory.Abelian.Projective.ResolutionChainMapExt
 public import Mathlib.Algebra.Homology.DerivedCategory.Ext.Map
 
 /-!
-# Native graded Ext products of original natural coefficient maps
+# Natural endomorphisms and Yoneda products
 
-Native exact-functor naturality for the identity functor identifies the
-original source and target actions of every natural coefficient. The
-actual original resolution map has this native action. The action is
-balanced across higher Yoneda products, and native cochain ring powers
-retain the same evaluated source and target coefficient powers.
-The statements reuse native Ext precomposition and native endomorphism powers.
+In an abelian category, a natural endomorphism $\rho$ of the identity functor has equal source
+and target actions on Ext: $(\rho_X)^*\alpha=(\rho_Y)_*\alpha$ for
+$\alpha\in\operatorname{Ext}^n(X,Y)$. Consequently, its action can move between the factors of a
+higher Yoneda product. On a projective resolution, the chain powers $\Theta_P(\rho)^k$ act by
+the evaluated powers $\rho_X^k$ on the source and $\rho_Y^k$ on the target.
+
+Source: derived here.
 -/
 
 @[expose] public noncomputable section
@@ -34,20 +35,37 @@ namespace CategoryTheory.ProjectiveResolution
 variable {C : Type u} [Category.{v} C] [Abelian C] [HasExt.{w} C]
 variable {X Y Z : C} (P : ProjectiveResolution X) (Q : ProjectiveResolution Y)
 
-/-- Native identity-functor naturality identifies the original source and target Ext actions. -/
+/-- For $\rho:\mathrm{Id}_{\mathcal C}\Rightarrow\mathrm{Id}_{\mathcal C}$ and
+$\alpha\in\operatorname{Ext}^n(X,Y)$, source and target actions agree:
+$(\rho_X)^*\alpha=(\rho_Y)_*\alpha$.
+
+Source: derived here.
+-/
 theorem naturalEnd_ext_comm (τ : 𝟭 C ⟶ 𝟭 C) (n : ℕ) (α : Ext.{w} X Y n) :
     (Ext.mk₀ (τ.app X)).comp α (zero_add n) =
       α.comp (Ext.mk₀ (τ.app Y)) (add_zero n) := by
   simpa only [Ext.id_mapExactFunctor] using
     (Ext.mapExactFunctor_comp_mk₀_natTransApp α τ).symm
 
-/-- The actual original natural-coefficient cochain map gives the native source action. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For every $Y$ and $n$, its action on $\operatorname{Ext}^n(X,Y)$ is
+source precomposition $(\rho_X)^*$.
+
+Source: derived here.
+-/
 theorem originalEndHom_chainExtAction (τ : 𝟭 C ⟶ 𝟭 C) (n : ℕ) (α : Ext.{w} X Y n) :
     chainExtAction P P (originalEndHom P τ).hom Y n α =
       (Ext.mk₀ (τ.app X)).comp α (zero_add n) :=
   chainExtAction_of_hom P P (originalEndHom P τ) n α
 
-/-- The same actual original cochain map gives the native target coefficient action. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For every $Y$ and $n$, its action on $\operatorname{Ext}^n(X,Y)$ is
+target postcomposition $(\rho_Y)_*$.
+
+Source: derived here.
+-/
 theorem originalEndHom_chainExtAction_coefficient (τ : 𝟭 C ⟶ 𝟭 C)
     (n : ℕ) (α : Ext.{w} X Y n) :
     chainExtAction P P (originalEndHom P τ).hom Y n α =
@@ -55,7 +73,14 @@ theorem originalEndHom_chainExtAction_coefficient (τ : 𝟭 C ⟶ 𝟭 C)
   rw [originalEndHom_chainExtAction]
   exact naturalEnd_ext_comm τ n α
 
-/-- The actual natural coefficient acts compatibly on either factor of a higher native product. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For $\alpha\in\operatorname{Ext}^p(X,Y)$ and
+$\beta\in\operatorname{Ext}^q(Y,Z)$, the action of $\Theta_P(\rho)$ on $\beta\circ\alpha$ equals
+$((\rho_Y)^*\beta)\circ\alpha$.
+
+Source: derived here.
+-/
 theorem originalEndHom_chainExtAction_product (τ : 𝟭 C ⟶ 𝟭 C)
     (p q t : ℕ) (h : p + q = t) (α : Ext.{w} X Y p) (β : Ext.{w} Y Z q) :
     chainExtAction P P (originalEndHom P τ).hom Z t (α.comp β h) =
@@ -64,7 +89,13 @@ theorem originalEndHom_chainExtAction_product (τ : 𝟭 C ⟶ 𝟭 C)
     originalEndHom_chainExtAction]
   exact Ext.comp_assoc_of_second_deg_zero _ _ _ h
 
-/-- Native natural coefficients balance the actual higher Yoneda product. -/
+/-- Let $\rho:\mathrm{Id}_{\mathcal C}\Rightarrow\mathrm{Id}_{\mathcal C}$ be a natural endomorphism
+in an abelian category. For $\alpha\in\operatorname{Ext}^p(X,Y)$ and
+$\beta\in\operatorname{Ext}^q(Y,Z)$, the Yoneda product is balanced:
+$(\rho_X)^*(\beta\circ\alpha)=((\rho_Y)^*\beta)\circ\alpha$.
+
+Source: derived here.
+-/
 theorem naturalEnd_ext_product (τ : 𝟭 C ⟶ 𝟭 C)
     (p q t : ℕ) (h : p + q = t) (α : Ext.{w} X Y p) (β : Ext.{w} Y Z q) :
     (Ext.mk₀ (τ.app X)).comp (α.comp β h) (zero_add t) =
@@ -78,7 +109,13 @@ theorem naturalEnd_ext_product (τ : 𝟭 C ⟶ 𝟭 C)
     _ = α.comp ((Ext.mk₀ (τ.app Y)).comp β (zero_add q)) h :=
       Ext.comp_assoc_of_second_deg_zero _ _ _ h
 
-/-- Actual cochain powers give the evaluated original native coefficient powers on the source. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For every natural $k,n$ and object $Y$, the chain-map power
+$\Theta_P(\rho)^k$ acts on $\operatorname{Ext}^n(X,Y)$ by $(\rho_X^k)^*$.
+
+Source: derived here.
+-/
 theorem originalEndMap_pow_chainExtAction (τ : End (𝟭 C)) (k n : ℕ)
     (α : Ext.{w} X Y n) :
     chainExtAction P P (((originalEndMap P τ) ^ k).asHom) Y n α =
@@ -95,7 +132,13 @@ theorem originalEndMap_pow_chainExtAction (τ : End (𝟭 C)) (k n : ℕ)
       congrArg (fun e : End X => (Ext.mk₀ e.asHom).comp α (zero_add n))
         ((((evaluation C C).obj X).mapEnd (X := 𝟭 C)).map_pow τ k)
 
-/-- The same actual cochain powers give the evaluated native coefficient powers on the target. -/
+/-- Let $P_\bullet\to X$ be a projective resolution in an abelian category and
+$\rho:\mathrm{Id}\Rightarrow\mathrm{Id}$. Write $\Theta_P(\rho)$ for the chain map with
+component $\rho_{P_n}$. For every natural $k,n$ and object $Y$, the chain-map power
+$\Theta_P(\rho)^k$ acts on $\operatorname{Ext}^n(X,Y)$ by $(\rho_Y^k)_*$.
+
+Source: derived here.
+-/
 theorem originalEndMap_pow_chainExtAction_coefficient (τ : End (𝟭 C)) (k n : ℕ)
     (α : Ext.{w} X Y n) :
     chainExtAction P P (((originalEndMap P τ) ^ k).asHom) Y n α =
