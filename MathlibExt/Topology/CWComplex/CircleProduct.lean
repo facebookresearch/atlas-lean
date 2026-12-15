@@ -408,11 +408,10 @@ theorem isQuotientMap_sigmaClosedBall :
       exact ⟨hxs, w, hw, rfl⟩
 
 /-- **The product topology on `S¹ × X` is tested on top cells.** For a Hausdorff space $X$
-with a classical CW structure on all of $X$, a subset of $S^1\times X$ is closed when, for each
-cell $e$ of $X$, it meets the image of the characteristic map of $e^1\times e$ on the closed
-disk in a closed set.
+with a classical CW structure on all of $X$, a subset of $S^1\times X$ is closed when it meets
+each $S^1\times\bar e$ in a closed set, where $\bar e$ runs over the closed cells of $X$.
 
-Derived here, from the compactness of the circle. -/
+Source: derived here, from the compactness of the circle. -/
 theorem isClosed_of_forall_top (A : Set (TopCat.sphere.{u} 1 × X))
     (hA : ∀ (k : ℕ) (c : cell (univ : Set X) k),
       IsClosed (A ∩ circleProdTopMap k c '' closedBall 0 1)) : IsClosed A := by
