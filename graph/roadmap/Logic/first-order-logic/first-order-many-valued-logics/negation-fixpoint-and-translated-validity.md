@@ -10,7 +10,7 @@ where $\mathcal{C} \models \psi$ means that $\psi$ takes the value $1$ in every 
 
 ## Remarks
 
-The source states: "2. Let $\mathcal{B}$ be a *complete* NM-chain without negation fixpoint: call $\mathcal{B}^f$ its version with negation fixpoint $f$. It holds that $\mathcal{B} \models \varphi^*$ iff $\mathcal{B}^f \models \varphi^*$." (Theorem 15, p. 18). The page spells out $\mathcal{B}^f$ as above, and states the result for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
+The source's claims beyond the statement above. The source states the equivalence as part 2 of its Theorem 15, where it calls $\mathcal{B}^f$ the version of $\mathcal{B}$ with negation fixpoint $f$ and does not describe it further (p. 18). The page spells out $\mathcal{B}^f$ as above, and states the result for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
 
 ## Depends on
 

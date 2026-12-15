@@ -10,9 +10,7 @@ Then $f$ is the negation fixpoint of $\mathcal{A}_{\mathrm{NM}}$, $B$ is its set
 
 ## Remarks
 
-The source's Definition 1 opens "Let $\mathcal{A}$ be a Gödel chain. We can construct an NM-chain $\mathcal{A}_{\mathrm{NM}}$ in the following way:" (p. 7) and gives the universe, the order and the strong negation; the page takes the operations to be those that Section 2.2 gives for every NM-chain (p. 5).
-
-The source's claims beyond the statement above. "An immediate consequence of Definition 1 is that $\langle A, \leq_{\mathcal{A}} \rangle$ is order isomorphic to $\langle B \cup \{f\}, \leq_{\mathcal{A}_{\mathrm{NM}}} \rangle$." (Remark 2, p. 7). "It is an exercise to check that if $\mathcal{A} = G_\uparrow$, then $\mathcal{A}_{\mathrm{NM}} = NM_\infty$, and if $\mathcal{A} = G_\downarrow$, then $\mathcal{A}_{\mathrm{NM}} = NM'_\infty$." (Remark 2, p. 7). Completeness passes between $\mathcal{A}$ and $\mathcal{A}_{\mathrm{NM}}$ by [A Gödel chain is complete if and only if its connected rotation is](connected-rotation-preserves-completeness.md).
+The source's claims beyond the statement above. The source notes that Definition 1 makes $\langle A, \leq_{\mathcal{A}} \rangle$ order isomorphic to $\langle B \cup \{f\}, \leq_{\mathcal{A}_{\mathrm{NM}}} \rangle$, and leaves as an exercise that the construction turns $G_\uparrow$ into $NM_\infty$ and $G_\downarrow$ into $NM'_\infty$ (Remark 2, p. 7). Completeness passes between $\mathcal{A}$ and $\mathcal{A}_{\mathrm{NM}}$ by [A Gödel chain is complete if and only if its connected rotation is](connected-rotation-preserves-completeness.md). The source's Definition 1 gives the universe, the order and the strong negation of $\mathcal{A}_{\mathrm{NM}}$ (p. 7); the page takes the operations to be those that Section 2.2 gives for every NM-chain (p. 5).
 
 ## Depends on
 

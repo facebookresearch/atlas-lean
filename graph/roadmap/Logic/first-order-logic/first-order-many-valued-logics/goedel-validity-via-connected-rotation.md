@@ -12,7 +12,7 @@ The page assumes that $\mathcal{A}$ is a [complete lattice](../../../Order/latti
 
 ## Remarks
 
-The source states: "**Corollary 5.** Let $\varphi$ be a formula, $\mathcal{A}$ be a Gödel chain. We have that $\mathcal{A} \models \varphi$ iff $\mathcal{A}_{\mathrm{NM}} \models \varphi^*$." (p. 19), with the proof "An easy consequence of Theorems 15 and 16." (p. 20), and notes that "if $\mathbf{A}$ is a standard algebra or has a lattice-reduct that is a complete lattice, then each $\mathbf{A}$-model is safe" (p. 9). The page adds the assumption that $\mathcal{A}$ is complete, and states the result for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
+The source's claims beyond the statement above. The source states the equivalence as its Corollary 5 for every Gödel chain (p. 19) and derives it from its Theorems 15 and 16 (p. 20). It notes that every $\mathbf{A}$-model is safe when $\mathbf{A}$ is a standard algebra or its lattice reduct is a complete lattice (Section 2.3, p. 9). The page adds the assumption that $\mathcal{A}$ is complete, and states the result for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
 
 ## Depends on
 
