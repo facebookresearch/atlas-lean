@@ -154,18 +154,20 @@ private lemma map_range_zeroSC :
     simp only [key]
     convert rfl
 
+-- In Lean, the coinduced representation is `Rep.coind H.subtype B`, and the identifications of
+-- `Ĥ⁰` with the invariants modulo the image of the norm map are `TateCohomology.zeroBridge`.
 variable (H) in
-/-- **Shapiro's lemma for Tate cohomology in degree `0`.** Let `k` be a commutative ring, `G` a
-finite group, `H` a subgroup and `B` a `k`-linear representation of `H`. This is an isomorphism
-`Ĥ⁰(G, Coind_H^G B) ≅ Ĥ⁰(H, B)` of `k`-modules between Mathlib's Tate cohomology groups, where
-`Coind_H^G B` is `Rep.coind H.subtype B`. Under the identifications `TateCohomology.zeroBridge` of
-`Ĥ⁰` with the invariants modulo the image of the norm map, it is induced by evaluating a
-`G`-invariant function `f : Coind_H^G B` at `1`.
+/-- **Shapiro's lemma for Tate cohomology in degree zero.** Let $k$ be a commutative ring, $G$ a
+finite group, $H$ a subgroup of $G$ and $B$ a $k$-linear representation of $H$. This is an
+isomorphism $\hat{H}^0(G, \operatorname{Coind}_H^G B) \cong \hat{H}^0(H, B)$ of $k$-modules between
+Tate cohomology groups, where $\operatorname{Coind}_H^G B$ is the representation of $G$ coinduced
+from $B$. Under the identifications of $\hat{H}^0$ with the invariants modulo the image of the norm
+map, it is induced by evaluating a $G$-invariant function $f \in \operatorname{Coind}_H^G B$ at $1$.
 
 Source: J. Neukirch, A. Schmidt, K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
 edition, version 2.3 (May 2020), Chapter I, §6, the Remark after Proposition (1.6.4), p. 63, which
-states Shapiro's isomorphism in every degree `n ∈ ℤ` for finite `G`; the description in degree `0`
-through invariants and norms is derived here. -/
+states Shapiro's isomorphism in every degree $n \in \mathbb{Z}$ for finite $G$; the description in
+degree $0$ through invariants and norms is derived here. -/
 noncomputable def coindIsoZero :
     tateCohomology (coind H.subtype B) 0 ≅ tateCohomology B 0 :=
   zeroBridge (coind H.subtype B) ≪≫ (zeroSC _).moduleCatHomologyIso ≪≫

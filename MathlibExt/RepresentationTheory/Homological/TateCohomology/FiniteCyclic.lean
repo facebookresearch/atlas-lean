@@ -25,16 +25,26 @@ section Group
 
 variable {R G : Type u} [CommRing R] [Group G] [Fintype G] (A : Rep R G)
 
-/-- The short complex `A ⟶ A ⟶ (G → A)` of `R`-modules made of the norm map `a ↦ ∑ g, g • a` of
-a representation `A` of a finite group `G` and the zeroth differential `groupCohomology.d₀₁ A` of
-its inhomogeneous cochains. Its homology is the Tate cohomology `Ĥ⁰(G, A)` (`zeroBridge`). -/
+-- In Lean, the norm map is `A.norm` and the differential is `groupCohomology.d₀₁ A`; `zeroBridge`
+-- identifies the homology with the Tate cohomology.
+/-- **The norm short complex in degree zero.** Let $R$ be a commutative ring, $G$ a finite group
+and $A$ a representation of $G$ over $R$. This is the short complex
+$A \to A \to \operatorname{Map}(G, A)$ of $R$-modules formed by the norm map
+$a \mapsto \sum_{g \in G} g a$ and the differential from degree $0$ to degree $1$ of the
+inhomogeneous cochains of $A$. Its homology is the Tate cohomology $\hat{H}^0(G, A)$. -/
 noncomputable abbrev zeroSC : ShortComplex (ModuleCat R) :=
   ShortComplex.mk A.norm.asHom.toModuleCatHom
     (groupCohomology.d₀₁ A) (Rep.norm_comp_d_eq_zero A)
 
-/-- The short complex of the Tate complex of `A` in degrees `-1, 0, 1` is isomorphic to `zeroSC A`,
-through the identifications `groupHomology.chainsIso₀`, `groupCohomology.cochainsIso₀` and
-`groupCohomology.cochainsIso₁` of chains and cochains of low degree. -/
+-- In Lean, the norm short complex is `zeroSC A`, and the identifications are
+-- `groupHomology.chainsIso₀`, `groupCohomology.cochainsIso₀` and `groupCohomology.cochainsIso₁`.
+/-- **The Tate complex around degree zero.** Let $R$ be a commutative ring, $G$ a finite group and
+$A$ a representation of $G$ over $R$. The short complex formed by the terms of degrees $-1$, $0$
+and $1$ of the Tate complex of $A$ is isomorphic to the norm short complex
+$A \to A \to \operatorname{Map}(G, A)$ in degree zero, formed by the norm map and the differential
+from degree $0$ to degree $1$ of the inhomogeneous cochains, through the identifications of the
+inhomogeneous chains of degree $0$ with $A$ and of the inhomogeneous cochains of degrees $0$ and $1$
+with $A$ and $\operatorname{Map}(G, A)$. -/
 noncomputable def zeroNormIso :
     (tateComplex A).sc' (-1) 0 1 ≅ zeroSC A :=
   ShortComplex.isoMk (groupHomology.chainsIso₀ A)
@@ -45,9 +55,12 @@ noncomputable def zeroNormIso :
       rw [Rep.tateNorm, Category.assoc, Category.assoc, Iso.inv_hom_id, Category.comp_id])
     (groupCohomology.comp_d₀₁_eq A)
 
-/-- The Tate cohomology `Ĥ⁰(G, A)` of a representation `A` of a finite group `G` is the homology of
-the short complex `zeroSC A`, made of the norm map and the zeroth differential of the inhomogeneous
-cochains. -/
+-- In Lean, the short complex is `zeroSC A`.
+/-- **Tate cohomology in degree zero as a homology.** Let $R$ be a commutative ring, $G$ a finite
+group and $A$ a representation of $G$ over $R$. The Tate cohomology $\hat{H}^0(G, A)$ is isomorphic
+to the homology of the short complex $A \to A \to \operatorname{Map}(G, A)$ formed by the norm map
+$a \mapsto \sum_{g \in G} g a$ and the differential from degree $0$ to degree $1$ of the
+inhomogeneous cochains of $A$. -/
 noncomputable def zeroBridge :
     tateCohomology A 0 ≅ (zeroSC A).homology :=
   ((tateComplex A).homologyIsoSc' (-1) 0 1 (by simp) (by simp)).trans
