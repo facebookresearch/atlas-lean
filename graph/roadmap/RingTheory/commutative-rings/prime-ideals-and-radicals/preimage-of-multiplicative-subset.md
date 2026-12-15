@@ -12,13 +12,12 @@ Let $R$ and $R'$ be [commutative rings with identity](../../../Algebra/rings-and
 
 - [Multiplicative subset of a ring](multiplicative-subset.md)
 - [Bijective function](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md)
-- Altman and Kleiman, (1.1), p. 1: a ring homomorphism preserves sums, products, and 1.
 
 ## Expansion
 
-Define unital ring homomorphisms.
+- Define unital ring homomorphisms (Altman and Kleiman, (1.1)).
 
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, Lemma (2.7), p. 8.
-- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, (1.1), p. 1, for ring homomorphisms.
+- Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, (1.1), p. 1.

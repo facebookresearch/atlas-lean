@@ -20,6 +20,10 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 
 - Mathlib proves the first implication for homomorphisms of semirings: [Ideal.IsPrime.comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L137 "Ideal.IsPrime.comap").
 
+## Expansion
+
+- Define unital ring homomorphisms (Altman and Kleiman, (1.1)).
+
 ## Sources
 
 - Allen Altman and Steven Kleiman, *A Term of Commutative Algebra*, Worldwide Center of Mathematics, version of September 1, 2013, https://web.mit.edu/18.705/www/13Ed.pdf, Proposition (2.8), p. 8.
