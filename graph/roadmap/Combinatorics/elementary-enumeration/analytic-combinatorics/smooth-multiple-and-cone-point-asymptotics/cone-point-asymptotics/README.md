@@ -17,6 +17,7 @@ Hyperbolicity at real directions and logarithmic boundary fibres, followed by lo
 - [Downhill condition on nonzero localized directions](non-obstruction-for-a-localized-cone.md)
 - [A positively homogeneous downhill vector field](homogeneous-downhill-vector-field.md)
 - [Homogeneous expansion of an inverse power on a cone](inverse-power-homogeneous-expansion.md)
-- [Radial remainder estimate on a projective graph](radial-error-on-a-projective-graph.md)
+- [Polar factorization of a homogeneous projective graph](polar-factorization-of-a-homogeneous-projective-graph.md)
+- [Uniform radial decay on a homogeneous projective graph](uniform-radial-decay-on-a-homogeneous-projective-graph.md)
 - [Scaling degree of a conical Fourier term](degree-of-a-conical-fourier-term.md)
 - [Local coefficient integrals given a contour deformation](local-coefficient-integrals-given-a-deformation.md)
