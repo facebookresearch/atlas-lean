@@ -25,11 +25,8 @@ source calls straightforward from Definition 4.1). The last two facts have no pa
 
 - [Bergman fan of a matroid](bergman-fan.md), for the fact that $\Sigma_M$ is a subfan of the
   normal fan of a polytope (Proposition 3.3)
-
-## Background
-
-- [Strictly submodular function](is-strictly-submodular.md): the functions whose restrictions the
-  source relates to ample classes on $\Sigma_M$ (Section 4.2, p. 15).
+- [Strictly submodular function](is-strictly-submodular.md), for the functions whose restrictions
+  the source relates to ample classes on $\Sigma_M$ (Section 4.2, p. 15)
 
 ## Sources
 

@@ -29,12 +29,6 @@ induction on the rank and on order filters through matroidal flips that proves T
 - [Graded piece $A^q(M)_\mathbb{R}$ of the Chow ring](graded-piece.md), for the graded pieces
 - [Degree map of a matroid of rank $r + 1$](is-degree-map.md), for $\deg$
 
-## Background
-
-- [Hard Lefschetz theorem for matroids](hard-lefschetz.md) and
-  [Hodge–Riemann relations for matroids](hodge-riemann.md): the source's Theorem 1.4, for the
-  classes $\ell(c)$ of strictly submodular functions $c$ (pp. 4 and 54).
-
 ## Sources
 
 - K. Adiprasito, J. Huh and E. Katz, *Hodge theory for combinatorial geometries*, Ann. of Math. 188
