@@ -330,7 +330,7 @@ linear predictor as the multinomial model.
 Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
 fine-mapping increases accuracy and identifies previously unreported associations in immune-mediated
 diseases* (Supplementary Note 3, §3.1, p. 11)][asimit2019mfm] (the component logistic probability
-`φ`). -/
+`θ`). -/
 noncomputable def conditionalDiseaseProbability {Disease Variant Sample : Type*}
     (C : Configuration Disease Variant) (intercept : Disease → ℝ)
     (effect : Disease → Variant → ℝ) (genotype : Sample → Variant → ℝ)
@@ -341,8 +341,8 @@ noncomputable def conditionalDiseaseProbability {Disease Variant Sample : Type*}
 /-- Conditioning the multinomial model on control or disease `d` gives the corresponding binary
 logistic probability with the same coefficient vector.
 
-Derived here from the source's definitions of the multinomial probability `θ` and component logistic
-probability `φ`. The separate Begg–Gray statement about fitted estimates from two fits is not
+Derived here from the source's definitions of the multinomial probability `φ` and component logistic
+probability `θ`. The separate Begg–Gray statement about fitted estimates from two fits is not
 formalized.
 
 Source: [J. L. Asimit, D. B. Rainbow, M. D. Fortune et al., *Stochastic search and joint
