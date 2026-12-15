@@ -12,6 +12,7 @@ The pairing is the ordinary Euclidean dot product. The measure constructed from 
 
 ## Depends on
 
+- [Variation measure from unit tests on open sets](variation-from-unit-tests-on-open-sets.md): the variation measure of the functional.
 - [Compact-by-compact bounds on vector tests](compact-by-compact-bounds-on-vector-tests.md)
 - [Regular measure](../radon-measures/regular.md)
 - [Almost everywhere](../../measures-and-countable-additivity/measures/ae.md)
