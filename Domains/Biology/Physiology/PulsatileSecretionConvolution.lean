@@ -24,7 +24,11 @@ that hormone came from one instantaneous secretion event at time `0`. The secret
 first sample is a measure `ν` on the times `z ≤ 0`, which leaves the concentration
 `∫ E(t - z) dν(z)` at time `t`.
 
-The declarations keep the namespace of the wanted statement they implement.
+The declarations keep the namespace of the wanted statement they implement. The construction of
+`convolutionModel` does not use its positivity hypotheses `hS₀`, `hH` and `hSD`, which record the
+source's parameter domains: the secretion formula is a continuous function of time for all real
+values of `S₀`, `H` and `secretionSD`. The definition keeps them as the wanted statement has
+them, and the unused-variables linter is off for that one declaration.
 
 ## Main definitions and results
 
@@ -67,6 +71,7 @@ private theorem exists_continuous_eq_of_elimination {E : ℝ → ℝ}
   · exact ⟨fun s => (1 - f₂) * Real.exp (-Real.log 2 * s / HL₁) +
       f₂ * Real.exp (-Real.log 2 * s / HL₂), by fun_prop, by simp, hE⟩
 
+set_option linter.unusedVariables false in
 /-- The convolution model of pulsatile hormone secretion: construct secretion `S` and
 serum concentration `C` (the first and second returned functions) for nonnegative times.
 Secretion is a positive basal rate plus finitely many Gaussian bursts with positive heights
@@ -81,9 +86,7 @@ for one-compartment elimination; for two compartments it assumes that all initia
 came from one instantaneous secretion event at time zero, with component amounts
 `(1 - f₂) * C₀` and `f₂ * C₀`. Interval integrability records the ordinary finite-interval
 integrability of these continuous formulas. Finiteness and the stated parameter domains
-are the model conditions adopted here. The positivity hypotheses `_hS₀`, `_hH` and `_hSD` are
-not needed for the construction: the secretion formula is a continuous function of time for all
-real values of `S₀`, `H` and `secretionSD`.
+are the model conditions adopted here.
 
 Deconvolution estimates burst times, heights and elimination parameters from sampled
 concentrations; no uniqueness or identifiability claim is made.
@@ -96,8 +99,8 @@ Accepted manuscript, Methods, "A. Review of the deconvolution method", equations
 event-height description, basal-rate positivity, Gaussian approximation and initial-term
 remark: https://pmc.ncbi.nlm.nih.gov/articles/PMC2557553/. -/
 noncomputable def convolutionModel (K : ℕ) (S₀ secretionSD C₀ : ℝ)
-    (PP H : Fin K → ℝ) (_hS₀ : 0 < S₀) (_hH : ∀ k, 0 < H k)
-    (_hSD : 0 < secretionSD) (E : ℝ → ℝ)
+    (PP H : Fin K → ℝ) (hS₀ : 0 < S₀) (hH : ∀ k, 0 < H k)
+    (hSD : 0 < secretionSD) (E : ℝ → ℝ)
     (hE :
       (∃ HL : ℝ, 0 < HL ∧
         ∀ s : ℝ, 0 ≤ s → E s = Real.exp (-Real.log 2 * s / HL)) ∨
