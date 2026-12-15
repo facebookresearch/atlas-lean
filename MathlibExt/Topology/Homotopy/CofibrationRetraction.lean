@@ -22,6 +22,8 @@ point is continuity of the map obtained by gluing the initial map to the prescri
 * A. Hatcher, *Algebraic Topology*, the author's online edition
   (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0, p. 14,
   and Proposition A.18, pp. 533–534. Page numbers here are those of that edition.
+  Hatcher (p. 533) attributes the argument for the general converse to A. Strøm,
+  *Note on cofibrations II*, Math. Scand. 22 (1968), 130–142 (not read; unverified).
 -/
 
 @[expose] public section
@@ -151,7 +153,9 @@ $[0,1]\times X$ over $A\subseteq X$ is a retract of the cylinder, then $(X,A)$ h
 extension property. No closedness or separation hypothesis is required.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Proposition A.18, pp. 533–534. -/
+online edition, Proposition A.18, pp. 533–534.
+Hatcher (p. 533) attributes the argument for the general converse to A. Strøm,
+*Note on cofibrations II*, Math. Scand. 22 (1968), 130–142 (not read; unverified). -/
 theorem of_cylinder_retraction (r : C(I × X, A.cylinderBase))
     (hr : Function.LeftInverse r Subtype.val) : A.HasHomotopyExtensionProperty.{u, v} := by
   classical
@@ -172,7 +176,9 @@ Homotopy extension for $(X,A)$ is equivalent to the existence of a continuous ma
 $r\colon [0,1]\times X\to B$ satisfying $r(b)=b$ for every $b\in B$.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Proposition A.18, pp. 533–534; Chapter 0, p. 14. -/
+online edition, Proposition A.18, pp. 533–534; Chapter 0, p. 14.
+Hatcher (p. 533) attributes the argument for the general converse to A. Strøm,
+*Note on cofibrations II*, Math. Scand. 22 (1968), 130–142 (not read; unverified). -/
 theorem iff_cylinder_retraction : A.HasHomotopyExtensionProperty.{u, u} ↔
     ∃ r : C(I × X, A.cylinderBase), Function.LeftInverse r Subtype.val :=
   ⟨exists_cylinder_retraction, fun ⟨r, hr⟩ ↦ of_cylinder_retraction r hr⟩
