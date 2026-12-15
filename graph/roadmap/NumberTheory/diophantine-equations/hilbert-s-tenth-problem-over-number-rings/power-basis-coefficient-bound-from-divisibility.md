@@ -32,4 +32,5 @@ None.
 
 ## Sources
 
-- Bjorn Poonen, *Using elliptic curves of rank one towards the undecidability of Hilbert's tenth problem over rings of algebraic integers*, in *Algorithmic Number Theory* (ANTS-V), Lecture Notes in Computer Science 2369, Springer, 2002, pp. 33–42, https://doi.org/10.1007/3-540-45455-1_4. Section 2.2, Lemma 2; also arXiv:math/0204001v1, the same subsection.
+- Bjorn Poonen, *Using elliptic curves of rank one towards the undecidability of Hilbert's tenth problem over rings of algebraic integers*, in *Algorithmic Number Theory* (ANTS-V), Lecture Notes in Computer Science 2369, Springer, 2002, pp. 33–42, https://doi.org/10.1007/3-540-45455-1_4. Section 2.2, Lemma 4; also arXiv:math/0204001v1, the same subsection.
+- Alexandra Shlapentokh, *Hilbert's tenth problem over number fields, a survey*, in *Hilbert's tenth problem: relations with arithmetic and algebraic geometry* (Ghent, 1999), American Mathematical Society, Providence, RI, 2000, pp. 107–137. Section 1.2.

@@ -33,14 +33,14 @@ $$
 
 ## Expansion
 
-- Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
-- Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
-- Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
 - Prove that $\mathcal O_K\setminus\{0\}$ is Diophantine over $\mathcal O_K$ (used without proof in Poonen, Section 2, Preliminaries on diophantine sets over $\mathcal O_K$, citing Denef–Lipshitz, Proposition 1(c)).
 - Prove that for a nonidentity point $P\in rE(K)$, every prime-ideal exponent in the denominator of $x(P)$ over $\mathcal O_F$ is even (used without proof in Poonen, Section 2, proof of Lemma 12).
 - Prove that the denominator ideal of $u\in F^\times$ over $\mathcal O_K$ is the extension of its denominator ideal over $\mathcal O_F$ (used without proof in Poonen, Section 2, Preliminaries on diophantine sets over $\mathcal O_K$).
 - Define the square-root ideal $J^{1/2}$ of a nonzero integral ideal $J$ having only even prime-ideal exponents by halving those exponents (Poonen, Section 2, proof of Lemma 12).
-- Prove that for every nonzero integral ideal $J$ of $\mathcal O_F$ having only even prime-ideal exponents, $(J\mathcal O_K)^{1/2}=J^{1/2}\mathcal O_K$ (Poonen, Section 2, proof of Lemma 12).
+- Prove that for every nonzero integral ideal $J$ of $\mathcal O_F$ having only even prime-ideal exponents, $(J\mathcal O_K)^{1/2}=J^{1/2}\mathcal O_K$ (stated without proof in Poonen, Section 2, proof of Lemma 12).
 - Prove that $\{(x(P),y(P)):P\in rE(K)\setminus\{O\}\}\subseteq K^2$ is Diophantine over $\mathcal O_K$, with membership in $rE(K)$ expressed by the existence of $Q\in E(K)$ with $P=rQ$ (used without proof in Poonen, Section 2, proof of Lemma 12).
 
 ## Sources

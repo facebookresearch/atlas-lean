@@ -28,9 +28,9 @@ None.
 
 ## Expansion
 
-- Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
-- Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
-- Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
 - Prove that $\hat h(P_1)>0$ for a generator $P_1$ of $rE(K)$ (used without proof in Poonen, Section 2, proof of Lemma 8, citing Silverman, Chapter VIII, Section 9).
 - Prove that for a generator $P_1$ of $rE(K)$, there is a constant $C$ independent of $m$ such that $|h(x(mP_1))-m^2\hat h(P_1)|\le C$ for all $m\in\mathbb Z\setminus\{0\}$ (used without proof in Poonen, Section 2, proof of Lemma 8, citing Silverman, Chapter VIII, Section 9).
 - Prove that for a smooth projective geometrically integral curve $X/K$ of genus at least one, a place $v$ of $K$, a nonconstant rational function $\phi$ on $X$, and any sequence of distinct points $P_j\in X(K)$, the values $u_j=\phi(P_j)$ are finite and nonzero with $h(u_j)>0$ for all sufficiently large $j$ and satisfy $\lim_{j\to\infty}\log\|u_j\|_v/h(u_j)=0$ (used without proof in Poonen, Section 2, Proposition 7, citing Serre, Section 7.4).

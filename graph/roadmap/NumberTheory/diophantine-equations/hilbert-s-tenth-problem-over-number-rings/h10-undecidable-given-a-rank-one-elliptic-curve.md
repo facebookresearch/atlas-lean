@@ -42,7 +42,8 @@ Conventions: the rank of $E$ over $K$ is that of its base change; elements of $\
 
 ## Expansion
 
-- Prove that $\mathbb{Z}$ has a Diophantine definition over $\mathcal{O}_F$ when $F$ is totally real, a quadratic extension of a totally real number field, or has exactly one pair of complex conjugate nonreal embeddings (stated without proof in Poonen, Section 2, list preceding Theorem 2.1, citing Denef, Denef and Lipshitz, Pheidas, and Shlapentokh).
+- Prove that $\mathbb{Z}$ has a Diophantine definition over $\mathcal{O}_F$ when $F$ is totally real, a quadratic extension of a totally real number field, or has exactly one pair of complex conjugate nonreal embeddings (stated without proof in Poonen, Section 2, list preceding Theorem 1, citing Denef, Denef and Lipshitz, Pheidas, and Shlapentokh).
+- Prove that if $\mathbb{Z}$ has a Diophantine definition over $\mathcal{O}_F$ and $\mathcal{O}_F$ has one over $\mathcal{O}_K$, then Hilbert's tenth problem over $\mathcal{O}_K$ is undecidable (stated without proof in Poonen, Section 2, proof of Corollary 2).
 
 ## Sources
 

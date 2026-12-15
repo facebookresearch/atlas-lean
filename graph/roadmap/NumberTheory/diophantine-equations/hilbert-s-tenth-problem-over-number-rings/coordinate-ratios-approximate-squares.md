@@ -25,9 +25,9 @@ $$
 
 ## Expansion
 
-- Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
-- Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
-- Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
+- Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (stated without proof in Poonen, Section 2, paragraph following Lemma 6).
 - Define $E_1(K_{\mathfrak p})$ as the kernel of reduction from $E_0(K_{\mathfrak p})$ to the smooth points of the reduced cubic (Poonen, Section 2, Lemma 6).
 - Prove that for the integral Weierstrass model above, its [formal group](../../../AlgebraicGeometry/not-yet-classified/formal-group/formal-group.md) $\mathcal F$ with [parameter $z=-x/y$](../../../AlgebraicGeometry/not-yet-classified/formal-group-law/formal-w.md) gives an isomorphism $\mathcal F(\mathfrak p\mathcal O_{\mathfrak p})\simeq E_1(K_{\mathfrak p})$, sending $0$ to $O$ and a nonzero parameter to $(x(z),y(z))$ (used without proof in Poonen, Section 2, proof of Lemma 9, citing Silverman, Chapter IV).
 - Prove that the coordinate Laurent series have coefficients in $\mathcal O_K$ and leading terms $x(z)=z^{-2}+\cdots$ and $y(z)=-z^{-3}+\cdots$ (used without proof in Poonen, Section 2, proof of Lemma 9, citing Silverman, Chapter IV).
