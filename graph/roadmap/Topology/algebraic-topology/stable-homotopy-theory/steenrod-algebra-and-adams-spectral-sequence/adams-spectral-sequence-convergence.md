@@ -21,8 +21,10 @@ In particular, $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F
 
 ## Expansion
 
-- Prove that for a finite spectrum $X$ and a bounded-below spectrum $Y$ whose homotopy groups are finitely generated in every degree, the mod-$p$ Adams spectral sequence converges strongly to $[X, Y^\wedge_p]_{t-s}$ (stated without proof in Ravenel, Section 2.1; J. F. Adams, Commentarii Mathematici Helvetici 32 (1958), Theorem 2.2).
-- Prove that $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F}_2) = 0$ whenever $s < t < U(s)$, with $U$ as in the statement (stated without proof in Ravenel, Section 3.4, Theorem 3.4.5(a), p. 88).
+- Prove that for $t - s > 0$ the connecting homomorphism of the short exact sequence $0 \to \mathbb{F}_2 \to \mathcal{A}_{2*} \,\square_{\mathcal{A}_2(0)_*} \mathbb{F}_2 \to M \to 0$ gives $\operatorname{Ext}_{\mathcal{A}_2}^{s-1,t}(\mathbb{F}_2, M) \cong \operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F}_2)$ (Ravenel, Section 3.4, (3.4.7) and (3.4.8)).
+- Prove that $\operatorname{Ext}_{\mathcal{A}_2(1)}(\mathbb{F}_2, \mathcal{A}_2(0)_*)$ is generated over $\operatorname{Ext}_{\mathcal{A}_2(1)}(\mathbb{F}_2, \mathbb{F}_2)$ by $1$ and $h_{20}$, where $\mathcal{A}_2(0) = \Lambda(\mathrm{Sq}^1)$ and $\mathcal{A}_2(1) = \langle \mathrm{Sq}^1, \mathrm{Sq}^2 \rangle$ (Ravenel, Theorem 3.1.27(a)).
+- Prove that, for the cokernel $M$ of $\mathbb{F}_2 \to \mathcal{A}_{2*} \,\square_{\mathcal{A}_2(0)_*} \mathbb{F}_2$, $\operatorname{Ext}_{\mathcal{A}_2(1)}^{s,t}(\mathbb{F}_2, M)$ vanishes above a line of slope $1/2$ (stated without proof in Ravenel, Section 3.4, proof of Theorem 3.4.5).
+- Prove that a vanishing line for $\mathcal{A}_2(1)$-cohomology of a connective comodule free over $\mathcal{A}_2(0)_*$, such as the cokernel $M$ of $\mathbb{F}_2 \to \mathcal{A}_{2*} \,\square_{\mathcal{A}_2(0)_*} \mathbb{F}_2$, gives an isomorphism with $\mathcal{A}_2$-cohomology below a parallel line (Ravenel, Lemma 3.4.9).
 
 ## Depends on
 
