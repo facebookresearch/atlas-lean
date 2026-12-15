@@ -10,6 +10,10 @@ is an isomorphism. This applies both to the single prime over $\mathfrak p$ when
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
@@ -20,19 +24,12 @@ is an isomorphism. This applies both to the single prime over $\mathfrak p$ when
 
 ## Proof depends on
 
+- [First isomorphism theorem for commutative rings](../../../commutative-rings/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
 - [Projection kernels of the amalgamated duplication](the-two-projections-and-their-kernels.md)
 - [One or two primes over a prime of the base ring](the-primes-over-a-base-prime.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 
-## Expansion
-
-The proof identifies the quotient by each inverse-image prime with $R/\mathfrak p$ before passing to residue fields (D’Anna–Fontana, Remark 3.4, p. 10, and proof of Theorem 3.6(b),(c), p. 12).
-
-## Related results
-
-- [First isomorphism theorem for commutative rings](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/first-isomorphism-theorem-for-rings.md)
-
 ## Sources
 
-- M. D’Anna and M. Fontana, [*An amalgamated duplication of a ring along an ideal: the basic properties*](https://arxiv.org/pdf/math/0605602v1), arXiv:math/0605602v1, Theorem 3.6(b),(c), pp. 11–12, and the quotient identifications in its proof on p. 12.
+- M. D’Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the basic properties*, *Journal of Algebra and Its Applications* **6** (2007), no. 3, 443–459, DOI `10.1142/S0219498807002326`. Locators below refer to the [authors’ arXiv:math/0605602v2](https://arxiv.org/pdf/math/0605602v2): Theorem 3.5(1,b),(1,c), p. 11; the quotient identifications in (2,a),(2,b) and the proof, pp. 11–12.

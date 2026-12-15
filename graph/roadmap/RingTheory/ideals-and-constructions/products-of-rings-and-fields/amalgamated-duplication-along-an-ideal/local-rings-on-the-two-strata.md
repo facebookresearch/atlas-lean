@@ -7,6 +7,9 @@ Let $D=R\bowtie I$ for a commutative ring $R$ with identity and a nonzero proper
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Amalgamated duplication of a ring along an ideal](the-amalgamated-duplication.md)
@@ -16,6 +19,7 @@ Let $D=R\bowtie I$ for a commutative ring $R$ with identity and a nonzero proper
 
 ## Proof depends on
 
+- [Going up for integral ring maps](../../../integral-extensions/krull-cohen-seidenberg-theory/going-up.md)
 - [The pullback subring of two ring homomorphisms](../../../local-rings/local-rings-and-residue-fields/subring-of-compatible-pairs.md)
 - [Projection kernels of the amalgamated duplication](the-two-projections-and-their-kernels.md)
 - [The integral embeddings on either side of the duplication](the-two-integral-embeddings.md)
@@ -25,12 +29,8 @@ Let $D=R\bowtie I$ for a commutative ring $R$ with identity and a nonzero proper
 
 ## Expansion
 
-The case on the closed locus uses localization of the defining pullback, localization of its quotient ring, and going up to identify the resulting local ring (D’Anna–Fontana, proof of Theorem 3.9(c), pp. 14–15).
-
-## Related results
-
-- [Going up for integral ring maps](https://github.com/facebookresearch/atlas-lean/blob/a128260e9f1199514a1ca5128e81b18d946569ab/graph/roadmap/RingTheory/integral-extensions/krull-cohen-seidenberg-theory/going-up.md)
+The remaining proof input is that localization preserves the defining pullback of the two quotient maps (D’Anna–Fontana, proof of Theorem 3.8(c), arXiv v2, pp. 14–15).
 
 ## Sources
 
-- M. D’Anna and M. Fontana, [*An amalgamated duplication of a ring along an ideal: the basic properties*](https://arxiv.org/pdf/math/0605602v1), arXiv:math/0605602v1, Theorem 3.9(a),(c), pp. 13–14, and the localization argument on pp. 14–15.
+- M. D’Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the basic properties*, *Journal of Algebra and Its Applications* **6** (2007), no. 3, 443–459, DOI `10.1142/S0219498807002326`. Locators below refer to the [authors’ arXiv:math/0605602v2](https://arxiv.org/pdf/math/0605602v2): Theorem 3.8(a),(c), pp. 13–14, and proof, pp. 14–15.

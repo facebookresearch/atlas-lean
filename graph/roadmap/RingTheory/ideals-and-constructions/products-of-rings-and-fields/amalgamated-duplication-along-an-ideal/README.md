@@ -20,10 +20,9 @@
 - [Localizing the duplication at primes above a base prime](local-rings-on-the-two-strata.md)
 - [Amalgamated duplication preserves Krull dimension](dimension-of-the-duplication.md)
 
-The term $ij$ in difference coordinates distinguishes duplication from the square-zero idealization: the natural multiplications on $R\oplus I$ agree when $I^2=0$ (D’Anna–Fontana, [Remark 2.3(c), p. 4](https://arxiv.org/pdf/math/0605602v1)). For $R=k[x,y]$ over a field and $I=(x)$, the duplication consists of pairs of polynomials that agree at $x=0$. A presentation is $k[x,y,z]/(zx-z^2)$; see the same source, Example 3.12(b), p. 16.
+The term $ij$ in difference coordinates distinguishes duplication from the square-zero idealization: the natural multiplications on $R\oplus I$ agree when $I^2=0$ (M. D’Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the basic properties*, *Journal of Algebra and Its Applications* **6** (2007), no. 3, 443–459, DOI `10.1142/S0219498807002326`; [arXiv v2, Remark 2.3(c), pp. 3–4](https://arxiv.org/pdf/math/0605602v2)). For $R=k[x,y]$ over a field and $I=(x)$, the duplication consists of pairs of polynomials that agree at $x=0$. A presentation is $k[x,y,z]/(zx-z^2)$; see the same source, Example 3.11(b), arXiv v2, p. 16.
 
 ## Related results
 
 - [Milnor squares of ideals with zero intersection](../../injective-quotient-mk-prod-and-exists-of.md)
-- [Prime left ideals in a product of two semirings](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/prime-ideals-of-a-product.md)
-- [Lying over for injective integral ring maps](https://github.com/facebookresearch/atlas-lean/blob/a128260e9f1199514a1ca5128e81b18d946569ab/graph/roadmap/RingTheory/integral-extensions/krull-cohen-seidenberg-theory/lying-over.md)
+- [Lying over for injective integral ring maps](../../../integral-extensions/krull-cohen-seidenberg-theory/lying-over.md)
