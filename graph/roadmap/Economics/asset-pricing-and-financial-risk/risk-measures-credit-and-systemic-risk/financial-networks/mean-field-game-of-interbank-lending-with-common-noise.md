@@ -18,6 +18,7 @@ subject to $dX_t$ $= [a (m_t - X_t) + \alpha_t] \, dt$ $+ \sigma (\rho \, dW^0_t
 ## Depends on
 
 - [Interbank lending game and the systemic event](interbank-lending-game-and-the-systemic-event.md): the costs and dynamics.
+- [Mean-field game of interbank lending and systemic risk](interbank-lending-closed-loop-nash-equilibrium.md): the finite-$N$ equilibria.
 - [Interbank lending closed-loop Nash equilibrium](interbank-lending-closed-loop-nash-equilibrium.md)
 
 ## Proof depends on
