@@ -30,8 +30,6 @@ The [Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-sp
 - [The Adams–Novikov spectral sequence](adams-novikov-spectral-sequence.md)
 - [$E_*$-Adams resolution](e-star-adams-resolution.md)
 - [The $E_2$-term of the Adams spectral sequence](adams-spectral-sequence-e2-term.md)
-- [The canonical $E_*$-Adams resolution](canonical-e-star-adams-resolution.md)
-- [$E$-completion of a connective spectrum](e-completion-adams.md)
 - [Examples: the Moore spectrum and elliptic height](chromatic-examples.md)
 
 - [Chromatic descent, Lubin–Tate realization, and telescopes](chromatic-descent-and-telescopes/README.md)
