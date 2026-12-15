@@ -35,17 +35,12 @@ The hypothesis permits $q=1$ and zero weights.
 
 ## Expansion
 
-Define the entanglement of formation $E_F(\omega)$ of a bipartite density operator $\omega$ by $E_F(\omega)=\inf_{\{p_i,|\psi_i\rangle\}_{i=1}^{q}} \sum_{i=1}^{q}p_i S\!\left(\operatorname{Tr}_B|\psi_i\rangle\langle\psi_i|\right)$, where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$, with $\operatorname{Tr}_B$ the [partial trace](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) over the second subsystem and $S$ the [von Neumann entropy](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md) of the reduced density operator, with logarithms to base $2$ (Hayden–Horodecki–Terhal, Section 1).
-
-Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$ (Hayden–Horodecki–Terhal, Section 2).
-
-Define the Bures distance $D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)}$ with $F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}}$ for density operators $\omega,\tau$ on the same Hilbert space, where $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
-
-Prove that the strongly typical set of an i.i.d. index sequence has probability tending to 1 and at most $2^{n(H+\delta)}$ elements (used without proof in Hayden–Horodecki–Terhal, Section 2, proof of Lemma 2, citing Cover and Thomas).
-
-Prove that square-root fidelity is jointly concave (used without proof in Hayden–Horodecki–Terhal, Section 2, proof of Lemma 2, citing Uhlmann).
-
-Prove that the Bures distance satisfies the triangle inequality (used without proof in Hayden–Horodecki–Terhal, Section 2, proof of Lemma 2).
+- Define the entanglement of formation $E_F(\omega)$ of a bipartite density operator $\omega$ by $E_F(\omega)=\inf_{\{p_i,|\psi_i\rangle\}_{i=1}^{q}} \sum_{i=1}^{q}p_i S\!\left(\operatorname{Tr}_B|\psi_i\rangle\langle\psi_i|\right)$, where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$, with $\operatorname{Tr}_B$ the [partial trace](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) over the second subsystem and $S$ the [von Neumann entropy](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md) of the reduced density operator, with logarithms to base $2$ (Hayden, Horodecki and Terhal, 2001, Section 1).
+- Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$ (Hayden, Horodecki and Terhal, 2001, Section 2).
+- Define the Bures distance $D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)}$ with $F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}}$ for density operators $\omega,\tau$ on the same Hilbert space, where $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md) (Hayden, Horodecki and Terhal, 2001, Section 1).
+- Prove that the strongly typical set of an i.i.d. index sequence has probability tending to 1 and at most $2^{n(H+\delta)}$ elements (used without proof in Hayden, Horodecki and Terhal, 2001, Section 2, proof of Lemma 2, citing Cover and Thomas).
+- Prove that square-root fidelity is jointly concave (used without proof in Hayden, Horodecki and Terhal, 2001, Section 2, proof of Lemma 2, citing Uhlmann).
+- Prove that the Bures distance satisfies the triangle inequality (used without proof in Hayden, Horodecki and Terhal, 2001, Section 2, proof of Lemma 2).
 
 ## Sources
 
