@@ -346,6 +346,57 @@ lemma weighted_outer_inner_hcov_phaseEnvelope
     simpa [theta] using
       weighted_outer_inner_hcov_geom d n hn J hJ q beta hq hbeta)
 
+/-- For positive couplings `J`, a surjective phase map `phase` into a finite nonempty phase type
+`P`, `PhaseCovariant J phase phaseJ`, `n ≥ 1`, `q ≥ 1`, and `β > 0`, this gives the
+phase-envelope lower bound on the sum of the edge covariances of the inner-crossing indicator on
+the wired box of radius `2n`, nonnegativity of each edge covariance, and the Russo-type formula
+for the `β`-derivative of the indicator's active-boundary mean. -/
+private lemma weighted_outer_inner_russo_phaseEnvelope
+    (d n : Nat) (hn : 1 <= n)
+    {P : Type*} [Fintype P] [Nonempty P]
+    (J : Sym2 (Site d) -> Real) (hJ : forall e, 0 < J e)
+    (phase : Site d -> P) (phaseJ : P -> Sym2 (Site d) -> Real)
+    (hsurj : Function.Surjective phase)
+    (hcovPhase : PhaseCovariant J phase phaseJ)
+    (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
+    let G := boxGraph d (2 * n)
+    let C := wiredBoxBoundaryGraph d (2 * n)
+    let Jbox := boxCoupling J (2 * n)
+    let f := innerCrossInd d n
+    (weightedLocalizedTheta d n J q beta *
+        (1 - weightedLocalizedTheta d n J q beta) /
+          (8 * weightedPhaseEnvelopeSig d n phaseJ q beta / (n : Real)) <=
+      ∑ e, activeBCCov G C (betaParams Jbox beta) q f (Lindeberg.coord e)) ∧
+    (forall e : G.edgeSet,
+      0 <= activeBCCov G C (betaParams Jbox beta) q f (Lindeberg.coord e)) ∧
+    deriv (fun b => activeBCMean G C (betaParams Jbox b) q f) beta =
+      ∑ e : G.edgeSet, (Jbox e.1 / (1 - Real.exp (-(beta * Jbox e.1)))) *
+        activeBCCov G C (betaParams Jbox beta) q f (Lindeberg.coord e) := by
+  classical
+  intro G C Jbox f
+  let mu := activeBCProb G C (betaParams Jbox beta) q
+  have hJbox : forall e, 0 < Jbox e :=
+    fun e => hJ (Sym2.map Subtype.val e)
+  have hq0 : 0 < q := zero_lt_one.trans_le hq
+  have hpos : forall omega, 0 < mu omega :=
+    activeBCProb_pos G C (betaParams_pos hJbox hbeta)
+      (betaParams_lt_one Jbox beta) hq0
+  have hmu1 : ∑ omega, mu omega = 1 :=
+    activeBCProb_sum_eq_one G C (betaParams_pos hJbox hbeta)
+      (betaParams_lt_one Jbox beta) hq0
+  have hFKG : FKGLatticeCondition mu :=
+    activeBCProb_FKGLatticeCondition G C (betaParams_pos hJbox hbeta)
+      (betaParams_lt_one Jbox beta) hq
+  have hf : Monotone f := innerCrossInd_monotone d n
+  refine ⟨?_, fun e => ?_, ?_⟩
+  · simpa [G, C, Jbox, mu, f, cov_activeBC_eq] using
+      weighted_outer_inner_hcov_phaseEnvelope d n hn J hJ phase phaseJ
+        hsurj hcovPhase q beta hq hbeta
+  · rw [← cov_activeBC_eq]
+    exact cov_coord_nonneg hpos hmu1 hFKG hf e
+  · simpa [betaParams] using
+      (hasDerivAt_activeBCMean_beta_sum G C hJbox hbeta hq0 f).deriv
+
 lemma weighted_outer_inner_differential_phaseEnvelope
     (d n : Nat) (hd : 1 <= d) (hn : 1 <= n)
     {P : Type*} [Fintype P] [Nonempty P]
@@ -368,53 +419,20 @@ lemma weighted_outer_inner_differential_phaseEnvelope
   let G := boxGraph d (2 * n)
   let C := wiredBoxBoundaryGraph d (2 * n)
   let Jbox := boxCoupling J (2 * n)
-  let mu := activeBCProb G C (betaParams Jbox beta) q
   let f := innerCrossInd d n
-  have hJbox : forall e, 0 < Jbox e :=
-    fun e => hJ (Sym2.map Subtype.val e)
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hcov : weightedLocalizedTheta d n J q beta *
-        (1 - weightedLocalizedTheta d n J q beta) /
-          (8 * weightedPhaseEnvelopeSig d n phaseJ q beta / (n : Real)) <=
-      ∑ e, activeBCCov G C (betaParams Jbox beta) q f
-        (Lindeberg.coord e) := by
-    simpa [G, C, Jbox, mu, f, cov_activeBC_eq] using
-      weighted_outer_inner_hcov_phaseEnvelope d n hn J hJ phase phaseJ
-        hsurj hcovPhase q beta hq hbeta
-  have hpos : forall omega, 0 < mu omega :=
-    activeBCProb_pos G C (betaParams_pos hJbox hbeta)
-      (betaParams_lt_one Jbox beta) hq0
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    activeBCProb_sum_eq_one G C (betaParams_pos hJbox hbeta)
-      (betaParams_lt_one Jbox beta) hq0
-  have hFKG : FKGLatticeCondition mu :=
-    activeBCProb_FKGLatticeCondition G C (betaParams_pos hJbox hbeta)
-      (betaParams_lt_one Jbox beta) hq
-  have hf : Monotone f := innerCrossInd_monotone d n
-  have hcov0 : forall e : G.edgeSet,
-      0 <= activeBCCov G C (betaParams Jbox beta) q f
-        (Lindeberg.coord e) := by
-    intro e
-    rw [← cov_activeBC_eq]
-    exact cov_coord_nonneg hpos hmu1 hFKG hf e
-  have hderiv := hasDerivAt_activeBCMean_beta_sum G C hJbox hbeta hq0 f
-  have hderivEq :
-      deriv (fun b => activeBCMean G C (betaParams Jbox b) q f) beta =
-        ∑ e : G.edgeSet, (Jbox e.1 /
-          (1 - Real.exp (-(beta * Jbox e.1)))) *
-            activeBCCov G C (betaParams Jbox beta) q f
-              (Lindeberg.coord e) := by
-    simpa [betaParams] using hderiv.deriv
+  obtain ⟨hcov, hcov0, hderivEq⟩ :=
+    weighted_outer_inner_russo_phaseEnvelope d n hn J hJ phase phaseJ
+      hsurj hcovPhase q beta hq hbeta
   obtain ⟨cR, hcR, hRusso⟩ :=
     rp_differential_lower_weighted_beta
       (fun e : G.edgeSet => Jbox e.1)
       (fun e => activeBCCov G C (betaParams Jbox beta) q f
         (Lindeberg.coord e)) beta
       (deriv (fun b => activeBCMean G C (betaParams Jbox b) q f) beta)
-      (fun e => hJbox e.1) hbeta hcov0 hderivEq
+      (fun e => hJ (Sym2.map Subtype.val e.1)) hbeta hcov0 hderivEq
   refine ⟨cR, hcR, ?_⟩
   have hmain := (mul_le_mul_of_nonneg_left hcov hcR.le).trans hRusso
-  simpa [G, C, Jbox, mu, f] using hmain
+  simpa [G, C, Jbox, f] using hmain
 
 lemma weighted_outer_inner_differential_phaseEnvelope_uniform
     (d n : Nat) (hn : 1 <= n)
@@ -437,44 +455,13 @@ lemma weighted_outer_inner_differential_phaseEnvelope_uniform
   let G := boxGraph d (2 * n)
   let C := wiredBoxBoundaryGraph d (2 * n)
   let Jbox := boxCoupling J (2 * n)
-  let mu := activeBCProb G C (betaParams Jbox beta) q
   let f := innerCrossInd d n
   have hJbox : forall e, 0 < Jbox e := fun e =>
     hJmin.trans_le (hJlo (Sym2.map Subtype.val e))
-  have hq0 : 0 < q := zero_lt_one.trans_le hq
-  have hcov : weightedLocalizedTheta d n J q beta *
-        (1 - weightedLocalizedTheta d n J q beta) /
-          (8 * weightedPhaseEnvelopeSig d n phaseJ q beta / (n : Real)) <=
-      ∑ e, activeBCCov G C (betaParams Jbox beta) q f
-        (Lindeberg.coord e) := by
-    simpa [G, C, Jbox, mu, f, cov_activeBC_eq] using
-      weighted_outer_inner_hcov_phaseEnvelope d n hn J
-        (fun e => hJmin.trans_le (hJlo e)) phase phaseJ
-        hsurj hcovPhase q beta hq hbeta
-  have hpos : forall omega, 0 < mu omega :=
-    activeBCProb_pos G C (betaParams_pos hJbox hbeta)
-      (betaParams_lt_one Jbox beta) hq0
-  have hmu1 : ∑ omega, mu omega = 1 :=
-    activeBCProb_sum_eq_one G C (betaParams_pos hJbox hbeta)
-      (betaParams_lt_one Jbox beta) hq0
-  have hFKG : FKGLatticeCondition mu :=
-    activeBCProb_FKGLatticeCondition G C (betaParams_pos hJbox hbeta)
-      (betaParams_lt_one Jbox beta) hq
-  have hf : Monotone f := innerCrossInd_monotone d n
-  have hcov0 : forall e : G.edgeSet,
-      0 <= activeBCCov G C (betaParams Jbox beta) q f
-        (Lindeberg.coord e) := by
-    intro e
-    rw [← cov_activeBC_eq]
-    exact cov_coord_nonneg hpos hmu1 hFKG hf e
-  have hderiv := hasDerivAt_activeBCMean_beta_sum G C hJbox hbeta hq0 f
-  have hderivEq :
-      deriv (fun b => activeBCMean G C (betaParams Jbox b) q f) beta =
-        ∑ e : G.edgeSet, (Jbox e.1 /
-          (1 - Real.exp (-(beta * Jbox e.1)))) *
-            activeBCCov G C (betaParams Jbox beta) q f
-              (Lindeberg.coord e) := by
-    simpa [betaParams] using hderiv.deriv
+  obtain ⟨hcov, hcov0, hderivEq⟩ :=
+    weighted_outer_inner_russo_phaseEnvelope d n hn J
+      (fun e => hJmin.trans_le (hJlo e)) phase phaseJ
+      hsurj hcovPhase q beta hq hbeta
   have hpref : forall e : G.edgeSet,
       Jmin <= Jbox e.1 / (1 - Real.exp (-(beta * Jbox e.1))) := by
     intro e
@@ -496,7 +483,7 @@ lemma weighted_outer_inner_differential_phaseEnvelope_uniform
     rw [hderivEq]
     exact rp_prefactor_extraction _ _ Jmin hpref hcov0
   have hmain := (mul_le_mul_of_nonneg_left hcov hJmin.le).trans hRusso
-  simpa [G, C, Jbox, mu, f] using hmain
+  simpa [G, C, Jbox, f] using hmain
 
 end FKSharpnessWeightedLocalized
 end OSSS

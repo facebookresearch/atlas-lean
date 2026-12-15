@@ -1,0 +1,15 @@
+name = "fix"
+version = "0.1.0"
+defaultTargets = ["Fix"]
+
+[leanOptions]
+pp.explicit = true
+
+[[require]]
+name = "batteries"
+git = "https://github.com/leanprover-community/batteries"
+rev = "66e469188fe07963e5cf666c7d4433f45b8131c5"
+
+[[lean_lib]]
+name = "Fix"
+globs = ["Fix.+"]
