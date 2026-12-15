@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Fourier.Inversion
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 public import Mathlib.Analysis.Complex.OperatorNorm
+import MathlibExt.Analysis.PDE.GaussianSmoothing
 
 open MeasureTheory Complex Real FourierTransform VectorFourier Laplacian
 open scoped RealInnerProductSpace
@@ -24,12 +25,11 @@ On a finite-dimensional real inner product space `V`, consider the stationary Or
 
 `∇ · ((x - y) u + δ ∇u) = dim V · u + Du(x)(x - y) + δ Δu = 0`,
 
-where `Δ` is Mathlib's Laplacian `InnerProductSpace.laplacian`. `eq_zero_of_ou_real` shows that a
-`C²` solution such that `u`, `Du` and `D²u` decay like `(1 + ‖x‖)^(-(dim V + 2))` and `∫ u = 0`
-vanishes identically. So two such solutions with the same mass coincide. The Fourier transform of a
-solution satisfies a first-order equation along rays, which forces
-`𝓕u(ξ) = 𝓕u(0) · exp(-2π²δ‖ξ‖² - 2πi⟪ξ, y⟫)`, and `𝓕u(0) = ∫ u`. Schwartz functions satisfy the
-decay hypothesis.
+with Mathlib's Laplacian `Δ`. `eq_zero_of_ou_real` shows that a `C²` solution such that `u`, `Du`
+and `D²u` decay like `(1 + ‖x‖)^(-(dim V + 2))` and `∫ u = 0` vanishes identically. So two such
+solutions with the same mass coincide. The Fourier transform of a solution satisfies a first-order
+equation along rays, which forces `𝓕u(ξ) = 𝓕u(0) · exp(-2π²δ‖ξ‖² - 2πi⟪ξ, y⟫)`, and `𝓕u(0) = ∫ u`.
+Schwartz functions satisfy the decay hypothesis.
 -/
 
 @[expose] public section
@@ -464,19 +464,6 @@ private theorem eq_zero_of_ou_real_basis {u : V → ℝ} {δ : ℝ} (y : V) (hu 
   have := congrFun hzero x
   simpa [hU] using this
 
-omit [MeasurableSpace V] [BorelSpace V] in
-private lemma laplacian_eq_sum_fderiv_fderiv {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
-    {u : V → ℝ} (hu : ContDiff ℝ 2 u) (x : V) :
-    Δ u x = ∑ i, fderiv ℝ (fun z => fderiv ℝ u z (b i)) x (b i) := by
-  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis u b]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have hfd : Differentiable ℝ (fderiv ℝ u) :=
-    (hu.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
-  have h := (ContinuousLinearMap.apply ℝ ℝ (b i)).hasFDerivAt.comp x (hfd x).hasFDerivAt
-  rw [show (fun z => fderiv ℝ u z (b i)) =
-    (ContinuousLinearMap.apply ℝ ℝ (b i)) ∘ fderiv ℝ u from rfl, h.fderiv, iteratedFDeriv_two_apply]
-  rfl
-
 /-- **Uniqueness for the stationary Ornstein–Uhlenbeck equation.** Let `y : V` and `δ : ℝ`. If
 `u : V → ℝ` is `C²`, if `u`, `Du` and `D²u` decay like `(1 + ‖x‖)^(-(dim V + 2))`, if `u` solves
 `dim V · u + Du(x)(x - y) + δ Δu = 0` (the divergence form `∇ · ((x - y) u + δ ∇u) = 0`)
@@ -488,7 +475,7 @@ theorem eq_zero_of_ou_real {u : V → ℝ} {δ : ℝ} (y : V) (hu : ContDiff ℝ
     (heq : ∀ x, (Module.finrank ℝ V : ℝ) * u x + fderiv ℝ u x (x - y) + δ * Δ u x = 0)
     (hint : ∫ x, u x = 0) : u = 0 := by
   refine eq_zero_of_ou_real_basis (stdOrthonormalBasis ℝ V) (δ := δ) y hu hdec (fun x => ?_) hint
-  rw [Fintype.card_fin, ← laplacian_eq_sum_fderiv_fderiv _ hu x]
+  rw [Fintype.card_fin, ← MathlibExt.Analysis.PDE.GaussianSmoothing.laplacian_eq_sum_fderiv _ hu x]
   exact heq x
 
 end MathlibExt.Analysis.Fourier.OrnsteinUhlenbeck
