@@ -1,6 +1,6 @@
 # Height factors for bounded separated half-strip modes
 
-Consider $0<x<L$, $y>0$, with $L>0$, and the homogeneous side conditions $(\alpha_0 u_x-\alpha u)(0,y)=0$ and $(\beta_0u_x+\beta u)(L,y)=0$. The two coefficient pairs are real and neither pair is zero. Let $X$ be a nonzero real transverse eigenfunction: $-X''=\lambda X$ on $(0,L)$ with these same endpoint conditions on $X,X'$. For a separated harmonic mode $u(x,y)=X(x)Y(y)$ that stays bounded on the half-strip, the height factor is
+Consider $0<x<L$, $y>0$, with $L>0$, and the homogeneous side conditions $(\alpha_0 u_x-\alpha u)(0,y)=0$ and $(\beta_0u_x+\beta u)(L,y)=0$. The two coefficient pairs are real and neither pair is zero. Let $X$ be a nonzero real transverse eigenfunction: $-X''=\lambda X$ on $(0,L)$ with these same endpoint conditions on $X,X'$. Assume $\lambda\ge0$. For a separated harmonic mode $u(x,y)=X(x)Y(y)$ that stays bounded on the half-strip, the height factor is
 
 $$Y(y)=A e^{-\sqrt{\lambda}\,y}\quad(\lambda>0),\qquad Y(y)=A\quad(\lambda=0).$$
 
