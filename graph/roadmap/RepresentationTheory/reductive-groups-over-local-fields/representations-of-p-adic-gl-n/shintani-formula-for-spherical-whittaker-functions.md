@@ -21,21 +21,19 @@ $\mathrm{GL}_n(F)$ with [Satake parameters](../representations-of-p-adic-reducti
 
 ## Expansion
 
-A good expansion has statement pages for Shintani's formula and for the Cauchy identity in this form, each citing the
-sources below with locators. Cogdell derives the formula from the action of the Hecke operators $\Phi_i$ on
-$W^\circ(\varpi^J)$, a recursion (Proposition 7.3) solved by the characters $\chi_J$, and the identity from the
-decomposition of symmetric powers of a tensor product.
+- Prove that the formula for an additive character $\psi$ with $\psi(\varpi^{-1})\ne1$ implies it for every additive character trivial on $\mathcal O$ and nontrivial on $\varpi^{-1}\mathcal O$ (not covered in Cogdell, *Lectures on L-functions, converse theorems, and functoriality for GL(n)*, Lecture 7).
+- Prove the formula when $F$ has positive characteristic (not covered in Cogdell, *Lectures on L-functions, converse theorems, and functoriality for GL(n)*, Lecture 7).
 
 ## Depends on
 
-- [Whittaker models and the Gelfand–Kazhdan theorems for GLₙ](whittaker-models-for-gl-n.md), for Whittaker models
-- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the Satake
-  parameters
+- [Whittaker models and the Gelfand–Kazhdan theorems for GLₙ](whittaker-models-for-gl-n.md)
+- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md)
 
 ## Proof depends on
 
-- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for the Hecke
-  eigenvalues in terms of the Satake parameters
+- [Shintani's formula for a normalized spherical Whittaker function](normalized-spherical-whittaker-formula.md)
+- [Cauchy character identity in unequal rank](cauchy-character-identity.md)
+- [Trace generating series for symmetric powers](symmetric-power-trace-generating-series.md)
 
 ## Sources
 
