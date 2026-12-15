@@ -8,6 +8,7 @@ Here $(u\otimes v)(b\otimes x)=ub\otimes vx$. The displayed quotient is viewed a
 
 ## Depends on
 
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
@@ -19,11 +20,11 @@ None; this is a definition.
 
 ## Expansion
 
-The remaining inputs are the tensor-product module over the two copies of the algebra, powers of the multiplication kernel, and the submodule obtained by their action.
+The remaining inputs are powers of the multiplication kernel, and the submodule obtained by their action.
 
 ## Related results
 
-- [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Sources
 

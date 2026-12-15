@@ -18,7 +18,7 @@ The remaining prerequisite is restriction of the two module structures along the
 
 ## Related results
 
-- [Linear maps out of an extension of scalars](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
+- [Linear maps out of an extension of scalars](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/extension-of-scalars.md)
 
 ## Sources
 

@@ -8,6 +8,7 @@ The right-hand side says that each element of the ideal power annihilates $D$.
 
 ## Depends on
 
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Subring containing the identity](../../../../Algebra/rings-and-fields/subring-with-identity.md)
 - [Module over a semiring](../../../../Algebra/modules/module.md)
@@ -26,9 +27,9 @@ The argument needs the generating differences in the diagonal ideal and their ac
 
 ## Related results
 
-- [The universal property of the tensor product of modules](https://github.com/facebookresearch/atlas-lean/blob/439746485007683c674b388df748a751d5bb6704/graph/roadmap/LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+- [The universal property of the tensor product of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Sources
 
-- H. Brenner, J. Jeffries and L. Núñez-Betancourt, [*Quantifying singularities with differential operators*](https://arxiv.org/pdf/1810.04476v1), arXiv:1810.04476v1, Definition 2.2, p. 6, and Lemma 2.7 with the action preceding it, p. 7.
+- H. Brenner, J. Jeffries and L. Núñez-Betancourt, [*Quantifying singularities with differential operators*](https://arxiv.org/pdf/1810.04476v4), *Advances in Mathematics* **358** (2019), 106843; the action preceding Lemma 2.8 and Lemma 2.8 in arXiv:1810.04476v4.
 - A. Grothendieck, [*Éléments de géométrie algébrique IV, quatrième partie*](https://www.numdam.org/item/PMIHES_1967__32__5_0.pdf), Publications Mathématiques de l’IHÉS 32 (1967), proof of Proposition 16.8.8, pp. 42–43, for the affine calculation with products of diagonal differences.
