@@ -142,7 +142,8 @@ lemma tensorHom_mono_of_allProjective
     inferInstanceAs (Mono ((tensorLeft K₂).map g))
   have h : HomologicalComplex.tensorHom f (𝟙 L₁) ≫
       HomologicalComplex.tensorHom (𝟙 K₂) g = HomologicalComplex.tensorHom f g := by
-    rw [HomologicalComplex.tensorHom_comp_tensorHom]
+    change (f ⊗ₘ (𝟙 L₁)) ≫ ((𝟙 K₂) ⊗ₘ g) = f ⊗ₘ g
+    rw [MonoidalCategory.tensorHom_comp_tensorHom]
     simp only [Category.comp_id, Category.id_comp]
   rw [← h]
   exact mono_comp _ _

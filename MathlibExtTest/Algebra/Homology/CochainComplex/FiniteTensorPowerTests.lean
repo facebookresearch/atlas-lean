@@ -29,9 +29,10 @@ map and differential. Multiplication by two on each factor acts by four, and its
 commuting square with the differential has a nonzero coordinate eight.
 -/
 
-private noncomputable section
+noncomputable section
 
 open CategoryTheory CategoryTheory.Limits MonoidalCategory
+open ZeroObject
 
 namespace MathlibExtTest.FiniteTensorPower
 
@@ -119,7 +120,9 @@ private lemma tensor_ι_d (p q n : ℤ) (h : p + q = n) :
   rw [HomologicalComplex.mapBifunctor.d₁_eq K K (curriedTensor C)
       (ComplexShape.up ℤ) (show (ComplexShape.up ℤ).Rel p (p + 1) from rfl)
       q (n + 1)
-      (by simpa only [add_right_comm] using congrArg (fun z : ℤ => z + 1) h),
+      (by
+        change (p + 1) + q = n + 1
+        simpa only [add_right_comm] using congrArg (fun z : ℤ => z + 1) h),
     HomologicalComplex.mapBifunctor.d₂_eq K K (curriedTensor C)
       (ComplexShape.up ℤ) p (show (ComplexShape.up ℤ).Rel q (q + 1) from rfl)
       (n + 1) (by change p + (q + 1) = n + 1; rw [← add_assoc, h])]
@@ -294,10 +297,10 @@ private lemma power_d_then_map_eight :
     simpa only [ModuleCat.comp_apply] using h.symm
   exact hc.trans power_map_then_d_eight
 
-example : (K.d 0 1).hom (1 : ℤ) = 2 := by
-  norm_num [K, differential]
+example : (K.d 0 1).hom (1 : ℤ) = (2 : ℤ) := by
+  norm_num [K, differential, term]
 
-example : (times 2).f 0 (1 : ℤ) = 2 := by norm_num [times]
+example : (times 2).f 0 (1 : ℤ) = (2 : ℤ) := by norm_num [times, K, term]
 
 example : K.X (-1) = 0 ∧ K.X 2 = 0 := by norm_num [K, term]
 
