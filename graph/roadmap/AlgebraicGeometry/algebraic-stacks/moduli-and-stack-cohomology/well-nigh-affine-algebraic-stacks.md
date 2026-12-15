@@ -2,6 +2,14 @@
 
 An algebraic stack $\mathcal{X}$ is **well-nigh affine** if there exist an affine scheme $U$ and a surjective, flat, finite, finitely presented morphism $U \to \mathcal{X}$.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define flat morphism of algebraic stacks (Stacks Project, Tag 06FM).

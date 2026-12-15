@@ -1,13 +1,18 @@
 # Affine categorical moduli spaces of well-nigh affine stacks
 
-Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algebraic-stacks.md). There exist an affine scheme $M$ and a morphism $f \colon \mathcal{X} \to M$ which is a [uniform categorical moduli space](categorical-and-coarse-moduli-spaces.md) in the category of affine schemes, meaning that for every flat morphism of affine schemes $M' \to M$, the morphism $M' \times_M \mathcal{X} \to M'$ is universal for morphisms from $M' \times_M \mathcal{X}$ to affine schemes. Moreover, $f$ is separated, quasi-compact, and a universal homeomorphism, meaning that for every morphism of algebraic stacks $\mathcal{Z} \to M$, the base-changed map $|\mathcal{Z} \times_M \mathcal{X}| \to |\mathcal{Z}|$ on underlying topological spaces is a homeomorphism.
+Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algebraic-stacks.md). There exist an affine scheme $M$ and a morphism $f \colon \mathcal{X} \to M$ which is a [uniform categorical moduli space](categorical-and-coarse-moduli-spaces.md) in the category of affine schemes, meaning that for every flat morphism of affine schemes $M' \to M$, the morphism $M' \times_M \mathcal{X} \to M'$ is universal for morphisms from $M' \times_M \mathcal{X}$ to affine schemes. Moreover, $f$ is separated, quasi-compact, and a universal homeomorphism, meaning that for every morphism of algebraic stacks $\mathcal{Z} \to M$, the base-changed map $|\mathcal{Z} \times_M \mathcal{X}| \to |\mathcal{Z}|$ on underlying [topological spaces](../../../Topology/topological-spaces/topological-space.md) is a [homeomorphism](../../../Topology/topological-spaces/homeomorphism.md).
 
 ## Depends on
 
 - [Well-nigh affine algebraic stacks](well-nigh-affine-algebraic-stacks.md)
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
 - [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
+- [Homeomorphism](../../../Topology/topological-spaces/homeomorphism.md)
 
+## Proof depends on
+
+None.
 
 ## Sources
 

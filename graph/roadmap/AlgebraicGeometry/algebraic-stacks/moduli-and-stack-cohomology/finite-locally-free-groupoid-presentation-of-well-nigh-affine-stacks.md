@@ -13,6 +13,10 @@ If these conditions hold, $\mathcal{X}$ is quasi-compact, quasi-Deligne–Mumfor
 - [Quotient stack of a groupoid in algebraic spaces and its 2-coequalizer property](../fibered-categories-and-stacks/quotient-stack-of-a-groupoid-and-two-coequalizer.md)
 
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Section 106.13, Lemma ([Tag 0DUM](https://stacks.math.columbia.edu/tag/0DUM)).
