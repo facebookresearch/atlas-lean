@@ -54,6 +54,8 @@ Paulin’s E.72 gives a nonempty, convex, $g$-invariant set of minimisers for ea
 ## Expansion
 
 - Prove that on a complete simply connected Riemannian manifold with [sectional curvature bounded above](../../../differential-geometry/differentiable-manifolds/riemannian-geometry/curvature-of-riemannian-manifolds/sectional-curvature-le.md) by $\kappa < 0$, the angle sum of every nondegenerate geodesic quadrilateral is strictly less than $2\pi$ (Paulin, *Groupes et géométries*, 2026–27, Exercise E.72, solution (3), p. 375).
+- Prove that if $X$ is a proper complete CAT(0) space and $g$ is a parabolic isometry of $X$, then $g$ fixes at least one ideal point $p \in \partial_\infty X$ (Fujiwara, Shioya, and Yamagata 2004, arXiv:math/0308274, Section 3.1, Proposition 3.1, pp. 869–870).
+- Prove that there exists a parabolic isometry of a proper complete CAT(0) space fixing more than one ideal point in $\partial_\infty X$ (Fujiwara, Shioya, and Yamagata 2004, arXiv:math/0308274, Section 3.1, example after Proposition 3.1, p. 870).
 
 ## Related topics
 
