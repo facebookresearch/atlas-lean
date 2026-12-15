@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-- Define Turing machines and their accepting computations (Sapir, appendix to arXiv:1104.1476v1, §14).
+- Define multi-tape Turing machines and their accepting computations (Sapir, appendix to arXiv:1104.1476v1, §14).
 
 ## Sources
 
