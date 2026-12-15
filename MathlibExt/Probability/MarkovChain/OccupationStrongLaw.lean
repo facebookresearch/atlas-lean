@@ -130,7 +130,7 @@ vector $\pi$. For any initial distribution, on one event of probability one, the
 $0\le k<n$ at which $X_k=y$ tends to $\pi(y)$ for every state $y$, and for every real function $f$
 on the state space, $n^{-1}\sum_{k=0}^{n-1} f(X_k)$ tends to $\sum_y\pi(y)f(y)$.
 
-Sources:
+Sources, credited for the statement:
 - R. Durrett, *Probability: Theory and Examples*, 5th ed.,
   [Theorem 5.5.11, p. 306](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=314), for the reciprocal mean
   return time, and [Theorem 5.6.1, pp. 310–311](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=318), for the
@@ -138,7 +138,12 @@ Sources:
 - D. A. Levin and Y. Peres, with E. L. Wilmer, *Markov Chains and Mixing Times*, 2nd ed.,
   [Appendix C, Theorem C.1, pp. 390–391](https://pages.uoregon.edu/dlevin/MARKOV/mcmt2e.pdf#page=406), for any initial
   distribution and each fixed real observable. The common-event formulation for all observables
-  is not stated there. -/
+  is not stated there.
+
+The proof route is derived here: the centred next-state indicators are bounded martingale
+differences, the square-integrable martingale series and Kronecker's lemma make their averages
+vanish, and uniqueness of the stationary vector identifies every limit point of the empirical law.
+-/
 theorem IsFiniteMarkovChain.occupation_strong_law (hX : IsFiniteMarkovChain X P ℱ μ)
     (hirr : P.IsIrreducible) (π : StochasticMatrix.Distribution M) (hπ : P.IsStationary π) :
     ∀ᵐ ω ∂μ, (∀ y, Tendsto (fun n : ℕ ↦
