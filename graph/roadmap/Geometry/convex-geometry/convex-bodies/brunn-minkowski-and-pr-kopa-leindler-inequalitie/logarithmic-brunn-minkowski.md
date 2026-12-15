@@ -11,7 +11,7 @@ The case $n = 2$ is a theorem of Böröczky, Lutwak, Yang and Zhang.
 
 ## Related topics
 
-- [Statement](../lpbrunn-minkowski-conjecture/statement.md): the $L_p$ family, whose case $p = 0$ is this conjecture.
+- [Statement](lp-brunn-minkowski/statement.md): the $L_p$ family, whose case $p = 0$ is this conjecture.
 
 ## Sources
 
