@@ -14,6 +14,15 @@ public import MathlibExt.Probability.Diffusion.FokkerPlanckGradient
 
 /-!
 # Exact first-order equations in the plane
+
+An equation specified by two real coefficient functions on an open set in the plane is exact
+when one potential has those coefficients as its coordinate partial derivatives throughout
+that set. The predicate uses the Fréchet derivative in the two coordinate directions.
+
+## References
+
+- [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers* (§1.8, pp. 63–64;
+  §1.8.1, Example 1.8.4, pp. 66–67)][lebl2026diffyqs].
 -/
 
 namespace MathlibExt.Analysis.ODE
