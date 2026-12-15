@@ -16,7 +16,7 @@ Here $K,A,b$ are common bounds and the power uses the principal logarithm of $1-
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Claim 3 in the proof of Cauchy's integral formula: $h \equiv 0$, so the formula holds](../../../../../Analysis/complex-analysis/cauchy-theory/the-general-cauchy-theorem-and-integral-formula/curve-integral-dslope-eq-zero-and-cauchy.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
-- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/local-transfer-contour-bound.md)
+- [Local contour bounds for Delta transfer](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/local-contour-bound-for-delta-transfer.md)
 - [Uniform comparison of complex powers with real powers in a Delta domain](../../singularity-analysis/transfer-theorems/transfer-in-delta-domains/uniform-complex-power-comparison.md)
 
 ## Sources
