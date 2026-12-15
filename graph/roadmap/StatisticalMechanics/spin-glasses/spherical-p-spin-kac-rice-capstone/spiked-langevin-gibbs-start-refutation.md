@@ -1,6 +1,6 @@
 # Stretched-exponential hitting times from the Gibbs start below the threshold (k − 2)/2
 
-For $k > 2$, $\beta < \infty$ and $\lambda = N^\alpha$ with $\alpha < (k-2)/2$, Langevin dynamics for the spiked spherical Hamiltonian started from the pure-noise Gibbs measure on the upper hemisphere needs stretched-exponential time to reach correlation $2N^{-1/2 + \varepsilon}$.
+For $k > 2$, $\beta < \infty$ and $\lambda = N^\alpha$ with $\alpha < (k-2)/2$, Langevin dynamics for the spiked spherical Hamiltonian started from the pure-noise Gibbs measure on the upper hemisphere needs stretched-exponential time to reach correlation $2N^{-1/2 + \varepsilon}$, except with stretched-exponentially small probability, $\mathbb P$-almost surely.
 
 **Theorem (Ben Arous–Gheissari–Jagannath, Theorem 2.10).** In the setting of [Langevin dynamics for a spiked isotropic spin-glass Hamiltonian on the sphere](spiked-spherical-langevin-dynamics.md), fix $\xi$, $\beta \in (0, \infty)$ and an integer $k > 2$, and let $\lambda_N = N^\alpha$. Let $\pi_{0,\beta}$ be the probability measure on $\mathcal S^N$ with $d\pi_{0,\beta}(x) \propto \exp(-\beta H_0(x))\, dx$, let $\pi^+_{0,\beta} = \pi_{0,\beta}(\,\cdot \mid x_1 > 0)$, and for $\varepsilon > 0$ let $\tau_\varepsilon = \inf\{t > 0 : m_N(X_t) \ge \varepsilon\}$. If $\alpha < (k-2)/2$, there is a $c > 0$ such that for every sufficiently small $\varepsilon > 0$,
 
