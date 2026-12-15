@@ -4,7 +4,7 @@ Let $\mathcal{A}$ be an NM-chain with universe $A$ and strong negation $n$, as o
 
 ## Remarks
 
-The source states: "**Theorem 15.** Let $\varphi$ be a formula and $\mathcal{A}$ be an NM-chain. 1. $\mathcal{A} \models \varphi^*$ iff $\|\varphi^*\|^{\mathcal{A}}_{\mathbf{M}^+,v}$, for every safe $\mathcal{A}$-model $\mathbf{M}$ and evaluation $v$." (p. 18), with the proof "Immediate from Lemma 3." (p. 18). The printed condition has no "$= 1$"; the page reads it with "$= 1$". The page states it for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
+The source's claims beyond the statement above. The source states the equivalence as part 1 of its Theorem 15 and proves it as an immediate consequence of its Lemma 3 (p. 18). Its printed condition gives the value $\|\varphi^*\|^{\mathcal{A}}_{\mathbf{M}^+,v}$ without the equation $= 1$; the page reads it with $= 1$. The page states it for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
 
 ## Depends on
 

@@ -12,7 +12,7 @@ For a Gödel chain $\mathcal{A}$, first-order formulas, $\mathcal{A}$-models, sa
 
 ## Remarks
 
-The source's claims beyond the statement above. "In particular it is easy to check (see [Pre03]) that every finite G-chain of cardinality $n$ is isomorphic to $G_n$." (Section 2.2, p. 5).
+The source's claims beyond the statement above. The source observes, citing N. Preining's 2003 thesis, that every finite Gödel chain with $n$ elements is isomorphic to $G_n$ (Section 2.2, p. 5).
 
 ## Depends on
 

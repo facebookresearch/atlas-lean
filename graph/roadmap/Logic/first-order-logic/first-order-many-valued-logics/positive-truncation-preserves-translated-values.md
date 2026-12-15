@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source states: "**Lemma 3.** Let $\varphi$, $\mathcal{A}$, $\mathbf{M} = \langle M, \langle m_c \rangle_{c \in \mathbf{C}}, \langle r_P \rangle_{P \in \mathbf{P}} \rangle$ be a formula, an NM-chain (call $\mathcal{A}^+$ the set of its positive elements) and a safe $\mathcal{A}$-model. Construct an $\mathcal{A}$-model $\mathbf{M}^+ = \langle M, \langle m_c \rangle_{c \in \mathbf{C}}, \langle r'_P \rangle_{P \in \mathbf{P}} \rangle$ such that, for every evaluation $v$ and atomic formula $\psi$ $\|\psi\|^{\mathcal{A}}_{\mathbf{M}^+,v} = \|\psi\|^{\mathcal{A}}_{\mathbf{M},v}$ if $\|\psi\|^{\mathcal{A}}_{\mathbf{M},v} \in \mathcal{A}^+$, $0$ otherwise. Then $\|\varphi^*\|^{\mathcal{A}}_{\mathbf{M},v} = \|\varphi^*\|^{\mathcal{A}}_{\mathbf{M}^+,v}$, for every $v$." (p. 18). The page states it for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
+The source's claims beyond the statement above. The source states the result as its Lemma 3, for every formula (p. 18). The page states it for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
 
 ## Depends on
 

@@ -10,7 +10,7 @@ where $\|\psi\|^{\mathcal{C}}_{\mathbf{N},v}$ is the truth value of $\psi$ in a 
 
 ## Remarks
 
-The source states: "**Theorem 16.** Let $\varphi$ be a formula, and $\mathcal{A}$ be a Gödel chain. Consider a safe $\mathcal{A}$-model $\mathbf{M} = \langle M, \langle m_c \rangle_{c \in \mathbf{C}}, \langle r_P \rangle_{P \in \mathbf{P}} \rangle$: construct an $\mathcal{A}_{\mathrm{NM}}$-model $\mathbf{M}' = \langle M, \langle m_c \rangle_{c \in \mathbf{C}}, \langle r'_P \rangle_{P \in \mathbf{P}} \rangle$ such that, for every evaluation $v$ and *atomic* formula $\psi$ $\|\psi\|^{\mathcal{A}}_{\mathbf{M},v} = \|\psi\|^{\mathcal{A}_{\mathrm{NM}}}_{\mathbf{M}',v}$. Then for every evaluation $v$ we have $\|\varphi\|^{\mathcal{A}}_{\mathbf{M},v} = \|\varphi^*\|^{\mathcal{A}_{\mathrm{NM}}}_{\mathbf{M}',v}$." (p. 19). The page adds the identification of $A$ with $B \cup \{0\}$, which the source leaves implicit, and states the result for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
+The source's claims beyond the statement above. The source states the result as its Theorem 16, for every formula (p. 19). The page adds the identification of $A$ with $B \cup \{0\}$, which the source leaves implicit, and states the result for the formulas without $\exists$, for which the source's Definition 2 defines $\varphi^*$.
 
 ## Depends on
 

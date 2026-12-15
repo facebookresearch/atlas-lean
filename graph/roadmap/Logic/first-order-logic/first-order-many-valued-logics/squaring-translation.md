@@ -12,7 +12,7 @@ The connectives $\neg$, $\vee$, $\leftrightarrow$ and $\top$ are abbreviations, 
 
 ## Remarks
 
-The source's Definition 2 reads: "Let $\varphi$ be a formula. We define $\varphi^*$, inductively, as follows:" (p. 18), followed by the clauses above for atomic formulas, $\bot$, $\wedge$, $\&$, $\to$ and $\forall$ and no clause for $\exists$, while its first-order language has both quantifiers: "we have the “classical” quantifiers $\forall, \exists$" (Section 2.3, p. 7). The page therefore defines $\varphi^*$ only for formulas without $\exists$. The source writes $\varphi^2$ without defining it; the page reads $\theta^2$ as $\theta \,\&\, \theta$.
+The source's claims beyond the statement above. The source's Definition 2 defines $\varphi^*$ by induction for every formula, with the clauses above for atomic formulas, $\bot$, $\wedge$, $\&$, $\to$ and $\forall$ and no clause for $\exists$ (p. 18), although its first-order language has both classical quantifiers $\forall$ and $\exists$ (Section 2.3, p. 7). The page therefore defines $\varphi^*$ only for formulas without $\exists$. The source writes $\varphi^2$ without defining it; the page reads $\theta^2$ as $\theta \,\&\, \theta$.
 
 ## Depends on
 

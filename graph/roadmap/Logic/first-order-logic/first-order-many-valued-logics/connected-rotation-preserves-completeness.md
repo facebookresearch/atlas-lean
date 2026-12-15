@@ -4,7 +4,7 @@ Let $\mathcal{A}$ be a [Gödel chain](goedel-chains.md) and $\mathcal{A}_{\mathr
 
 ## Remarks
 
-The source states: "An immediate consequence of Definition 1 is that $\langle A, \leq_{\mathcal{A}} \rangle$ is order isomorphic to $\langle B \cup \{f\}, \leq_{\mathcal{A}_{\mathrm{NM}}} \rangle$. From this fact it is easy to check that $\mathcal{A}$ is complete if and only if $\mathcal{A}_{\mathrm{NM}}$ is." (Remark 2, p. 7).
+The source's claims beyond the statement above. The source derives the equivalence, as an easy check, from the order isomorphism between $\langle A, \leq_{\mathcal{A}} \rangle$ and $\langle B \cup \{f\}, \leq_{\mathcal{A}_{\mathrm{NM}}} \rangle$, which it obtains at once from Definition 1 (Remark 2, p. 7).
 
 ## Depends on
 
