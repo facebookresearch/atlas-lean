@@ -140,7 +140,8 @@ theorem mul_pow_mul_one_sub_le {G N k L : ℕ} (W : Fin k → Finset (Fin G))
     positivity
   -- `B G^N ≤ A²`
   have hBA : B * (G : ℝ) ^ N ≤ A ^ 2 := by
-    have hk : (k : ℝ) * ((k : ℝ) - 1) ≤ (k : ℝ) ^ 2 := by nlinarith [(Nat.cast_nonneg k : (0:ℝ) ≤ k)]
+    have hk : (k : ℝ) * ((k : ℝ) - 1) ≤ (k : ℝ) ^ 2 := by
+      nlinarith [(Nat.cast_nonneg k : (0:ℝ) ≤ k)]
     have hbase : ((G : ℝ) - 2 * L) * G ≤ ((G : ℝ) - L) ^ 2 := by nlinarith
     have hbaseN : (((G : ℝ) - 2 * L) * G) ^ N ≤ (((G : ℝ) - L) ^ 2) ^ N :=
       pow_le_pow_left₀ (by have : (0:ℝ) ≤ G := Nat.cast_nonneg G; positivity) hbase N

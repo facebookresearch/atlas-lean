@@ -123,14 +123,20 @@ theorem card_filter_exists_common_sublist_le [Fintype α] [Nonempty α]
     intro IJ _
     simp only [E]
     split_ifs with h
-    · apply card_filter_forall_eq_le
-      · intro k k' hkk
+    · have hψ : Function.Injective fun k : Fin t => (⟨q + IJ.2.orderEmbOfFin h.2 k, by
+          have := (IJ.2.orderEmbOfFin h.2 k).isLt; omega⟩ : Fin n) := by
+        intro k k' hkk
         simp only [Fin.mk.injEq, Nat.add_left_cancel_iff] at hkk
         exact (IJ.2.orderEmbOfFin h.2).injective (Fin.ext hkk)
-      · intro k k' hkk
+      have hdisj : ∀ k k' : Fin t, (⟨p + IJ.1.orderEmbOfFin h.1 k, by
+          have := (IJ.1.orderEmbOfFin h.1 k).isLt; omega⟩ : Fin n) ≠
+          ⟨q + IJ.2.orderEmbOfFin h.2 k', by
+            have := (IJ.2.orderEmbOfFin h.2 k').isLt; omega⟩ := by
+        intro k k' hkk
         simp only [Fin.mk.injEq] at hkk
         have := (IJ.1.orderEmbOfFin h.1 k).isLt
         omega
+      convert card_filter_forall_eq_le (α := α) _ _ hψ hdisj
     · simp
   have hsub : (univ.filter fun x : Fin n → α => ∃ w : List α, w.length = t ∧
         w.Sublist ((List.ofFn x).extract p (p + ℓ)) ∧
