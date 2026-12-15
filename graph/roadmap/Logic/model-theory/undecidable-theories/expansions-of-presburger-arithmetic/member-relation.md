@@ -14,9 +14,13 @@ where $X|_d$ denotes the best approximate of $X$ up to $d$. Define $\mathrm{Memb
 
 - [Best approximates via sine](best-approximate.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Define the relation $\mathbf{Best}$ (Definition 3.9).
+- Define the relation $\mathbf{Best}$ on $\mathbb{N} \times \mathbb{N} \times \mathbb{N}^2 \times \mathbb{N}$ (Blanchard and Hieronymi, Definition 3.9).
 
 ## Sources
 

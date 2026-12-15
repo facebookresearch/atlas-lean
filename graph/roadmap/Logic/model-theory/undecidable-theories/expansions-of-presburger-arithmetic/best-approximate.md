@@ -8,7 +8,7 @@ If no number in $\mathbb{N}_{\le d}$ has sine value less than $\sin X$, then $X|
 
 None.
 
-## Expansion
+## Proof depends on
 
 None.
 

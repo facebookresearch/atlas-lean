@@ -27,7 +27,9 @@ Without sine the truth of such sentences is decidable, since [Presburger arithme
 ## Expansion
 
 - Prove that if $\mathcal{N}$ is a first-order expansion of $(\mathbb{N}, <, +)$ by a $6$-ary predicate $P$ such that for every finite $S \subseteq \mathbb{N}^2$ there is $\mathbf{X} \in \mathbb{N}^4$ with $(s, t) \in S \iff (\mathbf{X}, s, t) \in P$ for all $(s, t) \in \mathbb{N}^2$, then the truth in $\mathcal{N}$ of $\exists^{50}\forall^3$-sentences containing at most $242$ appearances of $P$ is undecidable (used without proof in Blanchard and Hieronymi, Fact 3.1, citing Hieronymi, Nguyen and Pak, Presburger arithmetic with algebraic scalar multiplications, proof of Theorem 7.1).
+- Prove that every $\sin$-PA formula with quantifiers over $\mathbb{N}$ is equivalent to a $\sin$-PA formula with quantifiers over $\mathbb{Z}$ with the same quantifier blocks and block sizes (stated without proof in Blanchard and Hieronymi, Section 3).
 
 ## Sources
 
 - E. Blanchard and P. Hieronymi, "Decidability bounds for Presburger arithmetic extended by sine", *Annals of Pure and Applied Logic* 175(10), 2024, article 103487, doi:[10.1016/j.apal.2024.103487](https://doi.org/10.1016/j.apal.2024.103487); read as arXiv:2204.00099v2 ([arXiv](https://arxiv.org/abs/2204.00099v2)), whose numbering is used: Theorems A and B of the introduction, Section 3 with Fact 3.1, derived from Hieronymi, Nguyen and Pak, and Proposition 5.1 in the conclusion.
+- P. Hieronymi, D. Nguyen and I. Pak, "Presburger arithmetic with algebraic scalar multiplications", *Logical Methods in Computer Science* 17(3), 2021, proof of Theorem 7.1.
