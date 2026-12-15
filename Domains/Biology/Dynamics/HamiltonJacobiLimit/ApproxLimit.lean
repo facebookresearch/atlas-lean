@@ -171,6 +171,68 @@ theorem key_sub (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A Y 
   simp only [mul_zero, add_zero, zero_add] at this
   exact this
 
+theorem integrable_exp_mul {G : ℝ → ℝ} (hG0 : ∀ y, 0 ≤ G y) (hGc : Continuous G)
+    (hmom : ∀ a : ℝ, 0 ≤ a → Integrable fun h => G h * Real.exp (a * |h|)) (q : ℝ) :
+    Integrable fun h => G h * Real.exp (h * q) := by
+  refine (hmom |q| (abs_nonneg q)).mono' (by fun_prop) (Eventually.of_forall fun h => ?_)
+  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hG0 h) (Real.exp_pos _).le)]
+  refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 ?_) (hG0 h)
+  calc h * q ≤ |h * q| := le_abs_self _
+    _ = |q| * |h| := by rw [abs_mul, mul_comm]
+
+/-- **The approximate subsolution inequality.** -/
+theorem approx_sub (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A Y θ N₀ CR)
+    (hmom : ∀ a : ℝ, 0 ≤ a → Integrable fun h => G h * Real.exp (a * |h|))
+    {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) {z : ℝ × ℝ} {r : ℝ} (hr : 0 < r)
+    (hball : closedBall z r ⊆ {z : ℝ × ℝ | z.1 ∈ Ioo 0 T}) {zs : ℕ → ℝ × ℝ}
+    (hzs : Tendsto zs atTop (𝓝 z))
+    (hev : ∀ᶠ j in atTop, zs j ∈ ball z r ∧ ∀ y ∈ closedBall z r,
+      ApproxStep.surf (m j) (A j) y - ψ y ≤ ApproxStep.surf (m j) (A j) (zs j) - ψ (zs j)) :
+    fderiv ℝ ψ z (1, 0) ≤ b (z.2 : Trait) - d (z.2 : Trait) +
+      p (z.2 : Trait) * ∫ h, G h * Real.exp (h * fderiv ℝ ψ z (0, 1)) := by
+  set q := fderiv ℝ ψ z (0, 1)
+  set I := ∫ h, G h * Real.exp (h * q)
+  have hI := integrable_exp_mul H.hG0 H.hGc hmom q
+  have hp0 := H.hp (z.2 : Trait)
+  have hpbar : 0 ≤ pbar := (H.hp 0).trans (H.hpb 0)
+  -- For each window: let the tolerance go to zero.
+  have hR : ∀ R, R₀ + 1 ≤ R → fderiv ℝ ψ z (1, 0) ≤ b (z.2 : Trait) - d (z.2 : Trait) +
+      p (z.2 : Trait) * I + pbar * (2 * Real.exp L' * ∫ y, TailSum.tailF G L' R y) := by
+    intro R hR
+    set J := ∫ y in (-(R + 1))..(R + 1), G y * Real.exp (q * y)
+    have hJI : J ≤ I := by
+      have hle : -(R + 1) ≤ R + 1 := by linarith [H.hR₀]
+      simp only [J]
+      rw [intervalIntegral.integral_of_le hle]
+      have : ∫ y in Ioc (-(R + 1)) (R + 1), G y * Real.exp (q * y) =
+          ∫ y in Ioc (-(R + 1)) (R + 1), G y * Real.exp (y * q) := by
+        congr 1; funext y; rw [mul_comm q y]
+      rw [this]
+      exact setIntegral_le_integral hI (Eventually.of_forall fun y =>
+        mul_nonneg (H.hG0 y) (Real.exp_pos _).le)
+    have hlim : Tendsto (fun ε₂ : ℝ => (b (z.2 : Trait) - d (z.2 : Trait)) +
+        Real.exp (ε₂ * R) * (p (z.2 : Trait) * J) +
+        pbar * (2 * Real.exp L' * ∫ y, TailSum.tailF G L' R y)) (𝓝[>] 0)
+        (𝓝 ((b (z.2 : Trait) - d (z.2 : Trait)) + Real.exp (0 * R) * (p (z.2 : Trait) * J) +
+          pbar * (2 * Real.exp L' * ∫ y, TailSum.tailF G L' R y))) := by
+      refine Tendsto.mono_left ?_ nhdsWithin_le_nhds
+      exact ((continuous_const.add ((Real.continuous_exp.comp (continuous_id.mul
+        continuous_const)).mul continuous_const)).add continuous_const).tendsto 0
+    have hle := ge_of_tendsto hlim (eventually_nhdsWithin_of_forall fun ε₂ hε₂ =>
+      key_sub H hψ hr hball hzs hev hR hε₂)
+    rw [zero_mul, Real.exp_zero, one_mul] at hle
+    have := mul_le_mul_of_nonneg_left hJI hp0
+    linarith
+  -- Let the window grow.
+  have htail := TailSum.tendsto_integral_tailF H.hG0 H.hint
+  have hlim : Tendsto (fun R : ℝ => b (z.2 : Trait) - d (z.2 : Trait) + p (z.2 : Trait) * I +
+      pbar * (2 * Real.exp L' * ∫ y, TailSum.tailF G L' R y)) atTop
+      (𝓝 (b (z.2 : Trait) - d (z.2 : Trait) + p (z.2 : Trait) * I +
+        pbar * (2 * Real.exp L' * 0))) :=
+    tendsto_const_nhds.add ((htail.const_mul _).const_mul _)
+  have := ge_of_tendsto hlim ((eventually_ge_atTop (R₀ + 1)).mono fun R hR' => hR R hR')
+  simpa using this
+
 end Seq
 
 end ApproxLimit
