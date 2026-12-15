@@ -1448,6 +1448,23 @@ private theorem expanded_majority (R : Verifier) (x w : List Bool) (m s : ℕ)
   rw [hr]
   simp [votes, Function.comp_def]
 
+/-- On coins `r`, the `true` outcomes of the `12 * s` amplified trials outnumber the `false` ones
+iff more than `6 * s` of the reversed trials `test` accept, and they do not iff at least `6 * s`
+of the reversed trials reject. -/
+private theorem accept_iff_votes (R : Verifier) (x w : List Bool) (m s : ℕ)
+    (r : Fin ((12 * s) * m) → Bool) :
+    let test := fun u : Fin m → Bool => R (x, w, (List.ofFn u).reverse)
+    let rs := splitCoins (12 * s) m r
+    let outcomes := results R x w m (12 * s) (List.ofFn r)
+    (outcomes.count false < outcomes.count true ↔ 6 * s < votes test rs) ∧
+      (¬ outcomes.count false < outcomes.count true ↔ 6 * s ≤ votes (fun u => !test u) rs) := by
+  intro test rs outcomes
+  have hm : outcomes.count false < outcomes.count true ↔
+      votes (fun u => !test u) rs < votes test rs := expanded_majority R x w m s r
+  have hv := votes_complement (12 * s) test rs
+  rw [hm]
+  omega
+
 private theorem amplified_complete (R : Verifier) (x w : List Bool) (m q : ℕ)
     (h : 2 * 2 ^ m ≤ 3 * {u : Fin m → Bool | R (x, w, List.ofFn u) = true}.ncard) :
     2 * 2 ^ ((12 * (q + 3)) * m) ≤
@@ -1460,9 +1477,7 @@ private theorem amplified_complete (R : Verifier) (x w : List Bool) (m q : ℕ)
   let G : Set (Fin ((12 * s) * m) → Bool) := {r |
     let a := results R x w m (12 * s) (List.ofFn r)
     a.count false < a.count true}
-  have hA : 2 * 2 ^ m ≤ 3 * A.ncard := by
-    change 2 * 2 ^ m ≤ 3 * {u : Fin m → Bool | R (x, w, (List.ofFn u).reverse) = true}.ncard
-    rwa [reverse_trials]
+  have hA : 2 * 2 ^ m ≤ 3 * A.ncard := by rwa [← reverse_trials] at h
   have hsum : A.ncard + Aᶜ.ncard = 2 ^ m := by simpa using A.ncard_add_ncard_compl
   have hn : 3 * {u | !test u = true}.ncard ≤ 2 ^ m := by
     have he : {u | !test u = true} = Aᶜ := by ext u; simp [A]
@@ -1471,17 +1486,7 @@ private theorem amplified_complete (R : Verifier) (x w : List Bool) (m q : ℕ)
   have he : Gᶜ = {r : Fin ((12 * s) * m) → Bool |
       6 * s ≤ votes (fun u => !test u) (splitCoins (12 * s) m r)} := by
     ext r
-    have hm := expanded_majority R x w m s r
-    have hv := votes_complement (12 * s) test (splitCoins (12 * s) m r)
-    change (results R x w m (12 * s) (List.ofFn r)).count false <
-      (results R x w m (12 * s) (List.ofFn r)).count true ↔
-      votes (fun u => !test u) (splitCoins (12 * s) m r) <
-        votes test (splitCoins (12 * s) m r) at hm
-    change (¬ (results R x w m (12 * s) (List.ofFn r)).count false <
-      (results R x w m (12 * s) (List.ofFn r)).count true) ↔
-      6 * s ≤ votes (fun u => !test u) (splitCoins (12 * s) m r)
-    rw [hm]
-    omega
+    exact (accept_iff_votes R x w m s r).2
   have ht := flat_tail (m := m) (s := s) (fun u => !test u) hn
   rw [← he] at ht
   have hpow : 3 ≤ 2 ^ s :=
@@ -1499,17 +1504,10 @@ private theorem amplified_sound (R : Verifier) (x w : List Bool) (m q : ℕ)
         a.count false < a.count true}.ncard ≤ 2 ^ ((12 * (q + 3)) * m) := by
   let s := q + 3
   let test := fun u : Fin m → Bool => R (x, w, (List.ofFn u).reverse)
-  have ht : 3 * {u | test u = true}.ncard ≤ 2 ^ m := by
-    change 3 * {u : Fin m → Bool | R (x, w, (List.ofFn u).reverse) = true}.ncard ≤ 2 ^ m
-    rwa [reverse_trials]
+  have ht : 3 * {u | test u = true}.ncard ≤ 2 ^ m := by rwa [← reverse_trials] at h
   refine (Nat.mul_le_mul_left (2 ^ s) (Set.ncard_le_ncard ?_)).trans (flat_tail test ht)
   intro r hr
-  have hm := (expanded_majority R x w m s r).mp hr
-  have hv := votes_complement (12 * s) test (splitCoins (12 * s) m r)
-  change 6 * s ≤ votes test (splitCoins (12 * s) m r)
-  change votes (fun u => !test u) (splitCoins (12 * s) m r) <
-    votes test (splitCoins (12 * s) m r) at hm
-  omega
+  exact ((accept_iff_votes R x w m s r).1.mp hr).le
 
 private theorem union_sound {Ω : Type} [Finite Ω] (q N : ℕ) (A : List Bool → Set Ω)
     (h : ∀ w, w.length ≤ q → 2 ^ (q + 3) * (A w).ncard ≤ N) :

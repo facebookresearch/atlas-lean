@@ -14,5 +14,5 @@ Construct the finite edge set, prove intersection and that all $q+1$ labels at e
 
 ## Sources
 
-- [Comparator statement: `OAI.Balanced.main_result`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BalancedRyser.lean#L39-L41)
+- [Claimed statement: `OAI.Balanced.main_result`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/BalancedRyser.lean#L39-L41)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/162.md)

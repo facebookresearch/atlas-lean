@@ -16,6 +16,6 @@ Bridge the existing graph colouring and minor APIs to finite-list colourability 
 
 ## Sources
 
-- [Comparator statement: `OAI.LinearListHadwiger.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ListHadwiger.lean#L30-L32)
+- [Claimed statement: `OAI.LinearListHadwiger.main_theorem`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ListHadwiger.lean#L30-L32)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/157.md)
 - [Proof of the reduction and the prerequisite interfaces](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/ListHadwiger/Main.lean)

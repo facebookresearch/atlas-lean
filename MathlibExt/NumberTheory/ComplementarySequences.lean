@@ -423,6 +423,27 @@ public theorem nthNonValue_eq_interleave (f : ℕ → ℕ) (hf1 : 1 ≤ f 1)
     omega
   · apply nthNonValue_of_gap hg gzero <;> rw [gpos _ (by omega)] <;> omega
 
+/-- **Integer bounds for the rounded square root.** For a natural number $m \ge 1$, the nearest
+integer $s = \lfloor \sqrt{m} + 1/2 \rfloor$ to $\sqrt{m}$ satisfies $s^2 < m + s$ and
+$m < s^2 + s + 1$, that is, $s(s - 1) < m \le s(s + 1)$. -/
+private theorem round_sqrt_bounds {m : ℕ} (hm : 1 ≤ m) :
+    ⌊Real.sqrt m + 1 / 2⌋₊ ^ 2 < m + ⌊Real.sqrt m + 1 / 2⌋₊ ∧
+      m < ⌊Real.sqrt m + 1 / 2⌋₊ ^ 2 + ⌊Real.sqrt m + 1 / 2⌋₊ + 1 := by
+  set s := ⌊Real.sqrt m + 1 / 2⌋₊
+  have hmReal : (1 : ℝ) ≤ m := by exact_mod_cast hm
+  have hsqrt : 1 ≤ Real.sqrt m := (Real.le_sqrt' one_pos).mpr (by simpa using hmReal)
+  have hs : (1 : ℝ) ≤ s := by exact_mod_cast Nat.le_floor (by push_cast; linarith)
+  have hfloor : (s : ℝ) ≤ Real.sqrt m + 1 / 2 := Nat.floor_le (by positivity)
+  have hfloorSucc : Real.sqrt m + 1 / 2 < (s : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hlo : ((s : ℝ) - 1 / 2) ^ 2 ≤ m :=
+    (Real.le_sqrt (by linarith) (by positivity)).mp (by linarith)
+  have hhi : (m : ℝ) < ((s : ℝ) + 1 / 2) ^ 2 :=
+    (Real.sqrt_lt' (by positivity)).mp (by linarith)
+  -- The quarter terms give strict bounds between integers.
+  constructor
+  · exact_mod_cast (show (s : ℝ) ^ 2 < m + s by nlinarith only [hlo])
+  · exact_mod_cast (show (m : ℝ) < (s : ℝ) ^ 2 + s + 1 by nlinarith only [hhi])
+
 /-- **Formula for the $n$-th non-triangular number.** For every integer $n \ge 1$, the $n$-th
 smallest positive integer that is not a triangular number $j(j+1)/2$ with $j \ge 1$ is
 $n + \lfloor \sqrt{2n} + 1/2 \rfloor$.
@@ -431,22 +452,11 @@ Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025
 Article A95, Corollary 3. -/
 public theorem nthNonValue_triangular_eq_round (n : ℕ) (hn : 1 ≤ n) :
     nthNonValue (fun j => j * (j + 1) / 2) n = n + ⌊Real.sqrt (2 * n) + 1 / 2⌋₊ := by
+  -- Rounding gives s(s - 1) < 2n ≤ s(s + 1).
+  obtain ⟨hlo, hhi⟩ := round_sqrt_bounds (m := 2 * n) (by omega)
+  push_cast at hlo hhi
   set s := ⌊Real.sqrt (2 * n) + 1 / 2⌋₊
-  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsqrt1 : 1 ≤ Real.sqrt (2 * n) := (Real.le_sqrt' one_pos).mpr (by linarith)
-  have hs1 : (1 : ℝ) ≤ s := by exact_mod_cast Nat.le_floor (by push_cast; linarith)
-  have hfl : (s : ℝ) ≤ Real.sqrt (2 * n) + 1 / 2 := Nat.floor_le (by linarith)
-  have hfu : Real.sqrt (2 * n) + 1 / 2 < s + 1 := Nat.lt_floor_add_one _
-  -- Rounding gives (s - 1/2)² ≤ 2n < (s + 1/2)², so s(s - 1) < 2n ≤ s(s + 1).
-  have hlo : ((s : ℝ) - 1 / 2) ^ 2 ≤ 2 * n :=
-    (Real.le_sqrt (by linarith) (by linarith)).mp (by linarith)
-  have hhi : (2 * n : ℝ) < ((s : ℝ) + 1 / 2) ^ 2 := (Real.sqrt_lt' (by linarith)).mp (by linarith)
-  have hlo' : s * s < 2 * n + s := by
-    have : ((s * s : ℕ) : ℝ) < 2 * n + s := by push_cast; nlinarith
-    exact_mod_cast this
-  have hhi' : 2 * n < s * s + s + 1 := by
-    have : ((2 * n : ℕ) : ℝ) < s * s + s + 1 := by push_cast; nlinarith
-    exact_mod_cast this
+  rw [sq] at hlo hhi
   -- Hence n + s lies strictly between the s-th and (s + 1)-st triangular numbers.
   have hmono : StrictMono (fun j : ℕ => j * (j + 1) / 2) := by
     apply strictMono_nat_of_lt_succ
@@ -467,27 +477,10 @@ Source: Chai Wah Wu, *Algorithms for Complementary Sequences*, INTEGERS 25 (2025
 Article A95, Corollary 3. -/
 public theorem nthNonValue_sq_eq_round (n : ℕ) (hn : 1 ≤ n) :
     nthNonValue (fun j => j ^ 2) n = n + ⌊Real.sqrt n + 1 / 2⌋₊ := by
-  let j := ⌊Real.sqrt n + 1 / 2⌋₊
-  have hnReal : (1 : ℝ) ≤ n := by exact_mod_cast hn
-  have hsqrt : 1 ≤ Real.sqrt n := (Real.le_sqrt' one_pos).mpr (by simpa using hnReal)
-  have hj : 1 ≤ j := Nat.le_floor (by push_cast; linarith)
-  have hjReal : (1 : ℝ) ≤ j := by exact_mod_cast hj
-  have hfloor : (j : ℝ) ≤ Real.sqrt n + 1 / 2 := Nat.floor_le (by positivity)
-  have hfloorSucc : Real.sqrt n + 1 / 2 < (j : ℝ) + 1 := Nat.lt_floor_add_one _
-  have hlo : ((j : ℝ) - 1 / 2) ^ 2 ≤ (n : ℝ) :=
-    (Real.le_sqrt (by linarith) (by positivity)).mp (by linarith)
-  have hhi : (n : ℝ) < ((j : ℝ) + 1 / 2) ^ 2 :=
-    (Real.sqrt_lt' (by positivity)).mp (by linarith)
-  -- The quarter terms give strict bounds between integers, hence j² - j < n ≤ j² + j.
-  have hleft : j ^ 2 < n + j := by
-    exact_mod_cast (show (j : ℝ) ^ 2 < (n : ℝ) + j by nlinarith only [hlo])
-  have hright : n < j ^ 2 + j + 1 := by
-    exact_mod_cast (show (n : ℝ) < (j : ℝ) ^ 2 + j + 1 by nlinarith only [hhi])
-  have hmono : StrictMono (fun k : ℕ => k ^ 2) := by
-    intro a b hab
-    exact Nat.pow_lt_pow_left hab (by decide)
-  refine nthNonValue_of_gap hmono (by simp) hleft ?_
-  change n + j < (j + 1) ^ 2
+  -- Rounding gives j² - j < n ≤ j² + j.
+  obtain ⟨hleft, hright⟩ := round_sqrt_bounds hn
+  set j := ⌊Real.sqrt n + 1 / 2⌋₊
+  refine nthNonValue_of_gap (Nat.pow_left_strictMono two_ne_zero) (by simp) hleft ?_
   rw [show (j + 1) ^ 2 = j ^ 2 + 2 * j + 1 by ring]
   omega
 
