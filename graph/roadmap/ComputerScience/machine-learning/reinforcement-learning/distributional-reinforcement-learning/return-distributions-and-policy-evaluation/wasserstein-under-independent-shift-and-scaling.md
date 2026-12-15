@@ -15,12 +15,12 @@ $W_p(\mathrm{Law}(R + \gamma U), \mathrm{Law}(R + \gamma V)) \le |\gamma| \, W_p
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Bellemare, Dabney and Munos take "$\gamma \in [0, 1]$ is the discount factor" (Section 2, p. 2) and
-state: "Consider a scalar $a$ and a random variable $A$ independent of $U, V$. The metric $d_p$ has the following
-properties: $d_p(aU, aV) \le |a| d_p(U, V)$ (P1) $d_p(A + U, A + V) \le d_p(U, V)$ (P2)" (Section 3.2, p. 3). With
-"Let $\mathcal{Z}$ denote the space of value distributions with bounded moments." (p. 3), their proof of Lemma 3
-continues: "$d_p(\mathcal{T}^\pi Z_1(x, a), \mathcal{T}^\pi Z_2(x, a)) = d_p(R(x, a) + \gamma P^\pi Z_1(x, a),
-R(x, a) + \gamma P^\pi Z_2(x, a)) \le \gamma d_p(P^\pi Z_1(x, a), P^\pi Z_2(x, a))$" (Appendix B, p. 12).
+**The source's claims beyond the statement above.** Bellemare, Dabney and Munos take $\gamma \in [0, 1]$ as the discount factor (Section 2, p. 2) and
+note that, for a scalar $a$ and a random variable $A$ independent of $U, V$, the metric $d_p$ satisfies
+$d_p(aU, aV) \le |a| d_p(U, V)$ (P1) and $d_p(A + U, A + V) \le d_p(U, V)$ (P2) (Section 3.2, p. 3). With $\mathcal{Z}$
+the space of value distributions whose moments are bounded (p. 3), their proof of Lemma 3 goes on with
+$d_p(\mathcal{T}^\pi Z_1(x, a), \mathcal{T}^\pi Z_2(x, a)) = d_p(R(x, a) + \gamma P^\pi Z_1(x, a),
+R(x, a) + \gamma P^\pi Z_2(x, a)) \le \gamma d_p(P^\pi Z_1(x, a), P^\pi Z_2(x, a))$ (Appendix B, p. 12).
 Gerstenberg, Neininger and Spiegel (Section 1.2, p. 5; Remark 3, p. 8).
 
 *How the page extends the sources.* The statement takes all Borel probability measures on $\mathbb{R}$, with no

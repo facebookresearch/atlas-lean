@@ -6,7 +6,7 @@ $$\bar d_\infty(\Pi_\tau P^\pi Z, \Pi_\tau P^\pi Y) \le \bar d_\infty(Z, Y).$$
 
 ## Remarks
 
-*The source.* Dabney, Rowland, Bellemare and Munos, Lemma 3 (supporting results of the appendix, p. 2901). Their operator is that of Bellemare, Dabney and Munos, "$\mathcal{T}^\pi Z(x, a) :\overset{D}{=} R(x, a) + \gamma P^\pi Z(x, a)$. (5)" (p. 451).
+*The source.* Dabney, Rowland, Bellemare and Munos, Lemma 3 (supporting results of the appendix, p. 2901). Their operator is that of Bellemare, Dabney and Munos, $\mathcal{T}^\pi Z(x, a) :\overset{D}{=} R(x, a) + \gamma P^\pi Z(x, a)$, their (5) (p. 451).
 
 ## Depends on
 
