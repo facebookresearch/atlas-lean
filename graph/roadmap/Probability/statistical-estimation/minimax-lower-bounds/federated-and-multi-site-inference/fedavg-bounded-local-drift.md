@@ -17,7 +17,16 @@ $$
 - [Federated Averaging (FedAvg / Local SGD) protocol](fedavg-local-sgd-algorithm.md)
 - [Local-update drift of FedAvg](fedavg-local-update-drift.md)
 
+## Proof depends on
+
+None.
+
+## Expansion
+
+- Prove the relaxed triangle inequality $\|u + v\|^2 \le (1 + \alpha)\|u\|^2 + (1 + \alpha^{-1})\|v\|^2$ for all $u, v \in \mathbb{R}^d$ and $\alpha > 0$ (Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.2, proof of Lemma 8).
+- Prove the one-step client-drift recursion $\frac{1}{N}\sum_{i=1}^N \mathbb{E}\|y_{i,k}^r - x^{r-1}\|^2 \le \bigl(1 + \frac{1}{K-1}\bigr)\frac{1}{N}\sum_{i=1}^N \mathbb{E}\|y_{i,k-1}^r - x^{r-1}\|^2 + 6 K \eta_l^2 (B^2 \beta \mathbb{E}[f(x^{r-1}) - f(x^\star)] + G^2) + \eta_l^2 \sigma^2$ under $\eta_l \le (8 \beta K B)^{-1}$ (Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.2, proof of Lemma 8).
+
 ## Sources
 
 - S. P. Karimireddy, S. Kale, M. Mohri, S. Reddi, S. Stich, and A. T. Suresh, *SCAFFOLD: Stochastic Controlled Averaging for Federated Learning*, Proceedings of the 37th International Conference on Machine Learning, PMLR 119 (2020), 5132–5143.
-- Open version with appendices: arXiv:1910.06378, <https://arxiv.org/abs/1910.06378>. Appendix D.2, Lemma 8 (bounded drift; misprint: display prints $(\mathbb E[f(x^{r-1})]) - f(x^\star)$ where the proof uses $\mathbb E[f(x^{r-1})] - f(x^\star)$).
+- Open version with appendices: arXiv:1910.06378, <https://arxiv.org/abs/1910.06378>. Appendix D.2, Lemma 8.
