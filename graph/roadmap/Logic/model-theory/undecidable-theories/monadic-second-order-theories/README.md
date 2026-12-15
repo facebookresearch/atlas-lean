@@ -14,4 +14,7 @@ Monadic second-order theories of orders, trees and the natural numbers, alone or
 - [Monadic second-order logic with the ultimately periodic quantifier](mso-with-the-ultimately-periodic-quantifier.md)
 - [The MSO+U theory of the natural numbers with order is undecidable](the-mso-u-theory-of-the-natural-numbers-with.md)
 - [WMSO of the naturals with a non-regular cardinality relation is undecidable](wmso-of-naturals-with-a-cardinality-relation.md)
+- [Equicardinality defines addition and multiplication in WMSO of the naturals](equicardinality-defines-addition-and-multiplication-in-wmso-of-the-naturals.md)
+- [A non-definable unary cardinality relation defines equicardinality](non-definable-unary-cardinality-relations-define-equicardinality.md)
+- [A non-definable cardinality relation defines a non-definable unary one](non-definable-cardinality-relations-define-a-non-definable-unary-one.md)
 - [MSO finite satisfiability on graph classes of unbounded tree-width is undecidable](mso-on-graph-classes-of-unbounded-tree-width.md)
