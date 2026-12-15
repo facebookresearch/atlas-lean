@@ -1,6 +1,6 @@
 # Averaged decoupling quantity for the moment curve
 
-Use $n$, $K$, $M_n$, $I_i$, $g$, $\delta$, and $D_t$ as in [Multiscale decoupling quantity for separated moment-curve intervals](moment-curve-multiscale-decoupling-quantity.md). Let $1\le p<\infty$ and $q\le s\le r$, and let $B^r\subset\mathbb R^n$ be a ball of radius $\delta^{-r}$. Given a finite, nonempty, finitely overlapping cover $\mathcal B_s(B^r)$ of $B^r$ by balls $B^s$ of radius $\delta^{-s}$, at scales where each $D_2(q,B^s,g)$ is defined, define
+Use $n$, $K$, $M_n$, $I_i$, $g$, $\delta$, and the [multiscale quantity $D_t$](moment-curve-multiscale-decoupling-quantity.md). Let $1\le p<\infty$ and $q\le s\le r$, and let $B^r\subset\mathbb R^n$ be a ball of radius $\delta^{-r}$. Given a finite, nonempty, finitely overlapping cover $\mathcal B_s(B^r)$ of $B^r$ by balls $B^s$ of radius $\delta^{-s}$, at scales where each $D_2(q,B^s,g)$ is defined, define
 
 $$
 A_p(q,B^r,s,g)
@@ -19,13 +19,9 @@ Here $|\mathcal B_s(B^r)|$ denotes the number of balls in the cover. The notatio
 - [Extension operator for the moment curve](moment-curve-extension-operator.md)
 - [Multiscale decoupling quantity for separated moment-curve intervals](moment-curve-multiscale-decoupling-quantity.md)
 
-## Proof depends on
-
-None.
-
 ## Expansion
 
-Specify the cover conventions used in the iteration, including the convention for $s=r$. The identity $A_p(q,B^r,r)=D_2(q,B^r)$ is a separate result and requires that convention. Resolve the interval-scale convention named on the $D_t$ page.
+- Define the finitely overlapping cover $\mathcal B_s(B^r)$ of $B^r$ by balls of radius $\delta^{-s}$, including the case $s=r$ (BDG, Section 8, before Theorem 8.3).
 
 ## Sources
 

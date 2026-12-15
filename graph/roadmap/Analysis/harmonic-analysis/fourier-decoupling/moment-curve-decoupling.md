@@ -31,22 +31,13 @@ where $\Delta$ ranges over the partition of $[0, 1]$ into intervals of length $\
 - [Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid](bourgain-demeter-paraboloid-decoupling.md)
 - [Bennett–Carbery–Tao multilinear Fourier restriction theorem](../oscillatory-integrals-and-restriction/bennett-carbery-tao-multilinear-restriction.md)
 - [Transversal hypersurfaces and the multilinear extension operator](../oscillatory-integrals-and-restriction/transversal-multilinear-restriction-setup.md)
-- Section 6, Theorem 6.1, Proposition 6.2, and Theorems 6.5 and 6.6.
-- Section 7, Theorem 7.4, including its multilinear constant.
-- Section 9, Theorem 9.1, closing the induction.
 
 ## Expansion
 
 Decompose the Bourgain–Demeter–Guth proof into: (1) affine rescaling invariance of $\gamma_k$ on subintervals of $[0, 1]$, (2) multilinear Kakeya and Brascamp–Lieb inequalities for transversal $k$-tuples of arcs of $\gamma_k$, (3) induction on dimension $k$ handling narrow tuples via lower-degree moment curves, and (4) multiscale ball inflation closing at $p = k(k+1)$.
-Proof steps:
 
-- State the full [Brascamp–Lieb](../../../Combinatorics/extremal-set-theory/loomis-whitney-and-brascamp-lieb-inequalities/README.md) finiteness criterion of Section 6, Theorem 6.1, including the definitions of the subspaces $V_j$ and maps $\pi_j$. State Proposition 6.2 with its coefficient and plate-family conventions.
-- State the moment-curve multilinear inequalities and ball-inflation input of Section 6, Theorems 6.5 and 6.6, and every cited result used in their proofs. The separated family used in Sections 7 and 8 has $M_n=n!$ intervals.
-- Complete the proof dependencies of Lemma 7.3 and Lemmas 8.1 and 8.2, including the cited rescaling proof, weighted-to-local comparison, Fourier-support orthogonality, and mollification transfer. Resolve the interval conventions and the general-radius scale comparison in Lemma 8.2.
-- Define the multilinear constant $V_{p,n}(\delta,K)$ and state Section 7, Theorem 7.4, with its scale-range convention and the proof input compared there to Theorem 8.1 of [BD6].
-- Complete the interval and cover conventions for $D_t$ and $A_p$, state the ball-inflation and remaining iteration steps needed by Theorem 8.3, and state its precise range of $p<n(n+1)$.
-- State Section 9, Theorem 9.1, and the steps that close the lower-dimensional induction and reach the critical exponent $p=n(n+1)$.
-
+- Define the multilinear decoupling constant $V_{p,n}(\delta,K)$ for non-adjacent intervals $I_1,\ldots,I_{M_n}$ of length $1/K$ (BDG, Section 7, before Theorem 7.4).
+- Prove that for each $K$ there are $\epsilon_p(K)$ with $\lim_{K\to\infty}\epsilon_p(K)=0$ and $C_{K,p}$ such that $V_{p,n}(\delta)\le C_{K,p}\delta^{-\epsilon_p(K)}\sup_{\delta\lesssim\delta'<1}V_{p,n}(\delta',K)$ for $0<\delta\le1$ (BDG, Section 7, Theorem 7.4).
 
 ## Sources
 

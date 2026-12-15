@@ -1,6 +1,6 @@
 # Lower-dimensional decoupling for moment-curve arcs
 
-Let $n$ and $k$ be integers with $3\le k\le n$, let $2\le p<\infty$, let $I=[t_0,t_0+\sigma]\subseteq[0,1]$ with $\sigma>0$, and let $g\in L^1([0,1])$ be complex valued. Let $B\subset\mathbb R^n$ be a ball of radius $R>0$ satisfying $\sigma^{-(k-1)}\lesssim R$. At scales for which the interval sums and $V_{p,k-1}(\sigma)$ are defined, one has
+Let $n$ and $k$ be integers with $3\le k\le n$, let $2\le p<\infty$, let $I=[t_0,t_0+\sigma]\subseteq[0,1]$ with $\sigma>0$, and let $g\in L^1([0,1])$ be complex valued. Here $E^{(n)}$ is the [extension operator](moment-curve-extension-operator.md), $L^p_\sharp(w_B)$ its [normalized weighted norm](moment-curve-extension-operator.md), and $V_{p,k-1}$ the [decoupling constant](moment-curve-extension-decoupling-constant.md) in dimension $k-1$. Let $B\subset\mathbb R^n$ be a ball of radius $R>0$ satisfying $\sigma^{-(k-1)}\lesssim R$. At scales for which the interval sums and $V_{p,k-1}(\sigma)$ are defined, one has
 
 $$
 \|E_I^{(n)}g\|_{L^p_\sharp(w_B)}
@@ -19,15 +19,10 @@ The sum is over an equal-length partition of $I$, requiring $\sigma R^{1/(k-1)}$
 - [Moment-curve extension decoupling constant](moment-curve-extension-decoupling-constant.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
-## Proof depends on
-
-- Lower-dimensional decoupling used in the proof of Lemma 8.2.
-- The reduction to $R\sim\sigma^{-(k-1)}$ and bounded-distortion change of variables in that proof.
-- The standard mollification arguments cited there from the works designated [BD3] or [BD4] by the source.
-
 ## Expansion
 
-State the cited mollification input and the lower-dimensional transfer result. Specify the interval convention at incompatible scales and the scale comparison needed for the general-radius reduction: the lemma displays $V_{p,k-1}(\sigma)$, whereas the displayed estimate in its $k=n=3$ proof uses $V_{p,2}(R^{-1/2})$.
+- Prove that the inequality for balls of radius $R\sim\sigma^{-(k-1)}$ implies it for every $R\gtrsim\sigma^{-(k-1)}$ (BDG, proof of Lemma 8.2).
+- Prove that after the change of variables $s=t-t_0$ the arc $\{\gamma_k(s):s\in[0,\sigma]\}$ lies within an $O(R^{-1})$-neighborhood of the moment curve of degree $k-1$, and that decoupling on balls of radius $R$ transfers from that curve to the arc (BDG, proof of Lemma 8.2).
 
 ## Sources
 
