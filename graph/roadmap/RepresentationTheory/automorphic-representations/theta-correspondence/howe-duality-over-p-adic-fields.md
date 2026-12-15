@@ -75,8 +75,10 @@ construction of the Weil representation applies.
 - M. Harris, S. S. Kudla and W. J. Sweet, "Theta dichotomy for unitary groups", J. Amer. Math. Soc. 9
   (1996), 941–1004, <https://doi.org/10.1090/S0894-0347-96-00198-1>: introduction, (0.4) (the Howe
   duality principle for unitary pairs).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   states specialized results (matrix Weil data, the isotypic-kernel characterization, finite length and
   uniqueness of the irreducible quotient when it is non-zero) as `GlobalTheory.Published.HoweDualityUnitary` and, for the split case
   with positive ranks, `GlobalTheory.Published.MinguezThetaGL`.
