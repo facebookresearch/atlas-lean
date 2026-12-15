@@ -184,8 +184,10 @@ DEFAULTS = {"object": {"type": "lean", "uri": "../.."}}
 # The repository an annotation's Lean link names when the page credits a Mathlib declaration (Autoform's links format).
 MATHLIB = "https://github.com/leanprover-community/mathlib4"
 STATE = wiki.ROOT / "scripts" / "wiki-sync.json"
-# The site's build configuration, whose Markdown extensions a folder page is rendered with to check an edit.
-SITE = wiki.ROOT / "website" / "mkdocs.yml"
+# The site's Markdown extensions, which a folder page is rendered with to check an edit: the graph's own copy of
+# website/mkdocs.yml's list (see that file).
+SITE_PATH = "scripts/graph/site_markdown.yml"
+SITE = wiki.ROOT / SITE_PATH
 LEAN_SECTIONS = ("Depends on", "Proof depends on")
 FRONTMATTER = re.compile(r"\A---\n(.*?)\n---\n\n?", re.S)
 SECTION = re.compile(r"(?m)^## (.+)$")
@@ -4040,28 +4042,26 @@ def copied(readme: Path, part: str, entry: str) -> bool:
 
 def read_by_sync(path: str) -> bool:
     """Whether a run reads the file at *path*, from the repository's root: the Lean (see lean_source), the wiki, the
-    taxonomy, the card move ledger and its fragments, the baseline, and the site configuration, theme and hooks its
-    renderer reads."""
-    return bool(lean_source(path) or path.startswith((*(f"{name}/" for name in graph_folder.NAMES), "website/theme/",
-                                                      "website/hooks/", *GRAPH_FOLDERS))
-                or path in GRAPH_FILES or path == "website/mkdocs.yml")
+    taxonomy, the card move ledger and its fragments, the baseline, and the Markdown extensions its renderer reads
+    (SITE)."""
+    return bool(lean_source(path) or path.startswith((*(f"{name}/" for name in graph_folder.NAMES), *GRAPH_FOLDERS))
+                or path in GRAPH_FILES or path == SITE_PATH)
 
 
 def links_in_wiki(changed: list[str] = ()) -> list[str]:
     """The links the sync could read or write through, by their path in the repository, as the working tree has
     them: among the wiki's files (all of graph/: pages, links files, sources and the rest), at the baseline, the
-    taxonomy, the card move ledger, its folder of fragments and every entry of it, and the site configuration, in the
-    theme, the hooks and the Lean libraries the pages are generated from (see wiki.LIBRARIES), or the folders they are
-    reached through; and the files of *changed*, the changes' own, that a run reads (see read_by_sync). A read through
-    one could lead anywhere, and a write leave the repository."""
+    taxonomy, the card move ledger, its folder of fragments and every entry of it, the Markdown extensions (SITE), and
+    in the Lean libraries the pages are generated from (see wiki.LIBRARIES), or the folders they are reached through;
+    and the files of *changed*, the changes' own, that a run reads (see read_by_sync). A read through one could lead
+    anywhere, and a write leave the repository."""
     libraries = [wiki.ROOT / library for library in wiki.LIBRARIES]
     fragments = wiki.ROOT / "scripts" / "card-moves.d"
-    theme, hooks = wiki.ROOT / "website" / "theme", wiki.ROOT / "website" / "hooks"
     inputs = (wiki.VAULT, wiki.ROADMAP, LINKS, STATE.parent, STATE, wiki.TAXONOMY,
-              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE, theme, hooks,
+              wiki.ROOT / "scripts" / "card-moves.jsonl", fragments, SITE,
               *libraries, *(wiki.ROOT / path for path in changed if read_by_sync(path)))
     found = [path for path in inputs if path.is_symlink() or path.exists() and os.path.realpath(path) != str(path)]
-    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, theme, hooks, *libraries)
+    pending = [(folder, folder in libraries) for folder in (wiki.VAULT, fragments, *libraries)
                if folder.is_dir() and folder not in found]
     while pending:
         folder, library = pending.pop()

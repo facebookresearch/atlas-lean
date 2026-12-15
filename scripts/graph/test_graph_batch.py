@@ -1986,10 +1986,9 @@ class Batches(unittest.TestCase):
         self.root = Path(tempfile.mkdtemp()).resolve()
         self.addCleanup(shutil.rmtree, self.root, True)
         for name in ("graph/graph_batch.py", "graph/sync_wiki.py", "graph/card_moves.py", "graph/generate_wiki.py",
-                     "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py", "website/check_blueprint_site.py",
-                     "landing/merged_list.py"):
+                     "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py", "graph/page_markup.py",
+                     "graph/site_markdown.yml", "landing/merged_list.py"):
             self.write(f"scripts/{name}", (SCRIPTS.parent / name).read_text())
-        self.write("website/mkdocs.yml", (ROOT / "website" / "mkdocs.yml").read_text())
         self.write(".gitignore", "__pycache__/\n")
         self.write("scripts/taxonomy.json", self.taxonomy_text(TAXONOMY))
         for path, text in LEAN.items():
@@ -6804,7 +6803,7 @@ class Batches(unittest.TestCase):
         # when run at its new path. Imported with only scripts/ on sys.path, as the lanes' tools import them, each is
         # the moved module itself, with every name the batch tool's callers use.
         for name in ("graph_batch", "card_moves", "merged_list", "sync_wiki", "generate_wiki",
-                     "extract_v2_lean_dependencies", "check_blueprint_site"):
+                     "extract_v2_lean_dependencies"):
             self.write(f"scripts/{name}.py", (SCRIPTS.parent / f"{name}.py").read_text())
         self.write("scripts/card-moves.jsonl", "")
         self.commit("the shims")
@@ -7248,6 +7247,41 @@ class Batches(unittest.TestCase):
                                  head], cwd=self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
         return None if result.stdout.strip() == "None" else result.stdout.strip()
+class PageMarkupCopy(unittest.TestCase):
+    """page_markup, which math_findings reads a page with, is the graph's own copy of what the site's check,
+    scripts/website/check_blueprint_site.py, reads of a built page: while that check exists, each definition is its
+    own there, word for word, and the batch tool imports no code of the site."""
+
+    NAMES = ("VERBATIM", "DELIMITER", "ESCAPED", "LITERAL_DOLLAR", "DOLLAR_REFERENCES", "VOID", "BLOCK", "BOUNDARY",
+             "PageParser")
+
+    @staticmethod
+    def definitions(source: str) -> dict[str, str]:
+        """The top-level assignments and classes of *source*, by name: each one's source text."""
+        import ast
+
+        found = {}
+        for node in ast.parse(source).body:
+            if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+                found[node.targets[0].id] = ast.get_source_segment(source, node)
+            elif isinstance(node, ast.ClassDef):
+                found[node.name] = ast.get_source_segment(source, node)
+        return found
+
+    def test_the_copy_holds_the_site_checks_definitions(self) -> None:
+        copy = self.definitions((SCRIPTS / "page_markup.py").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(copy), sorted(self.NAMES))
+        site_check = ROOT / "scripts" / "website" / "check_blueprint_site.py"
+        if site_check.is_file():  # until the old site is retired, which takes its check with it
+            site = self.definitions(site_check.read_text(encoding="utf-8"))
+            for name in self.NAMES:
+                with self.subTest(name=name):
+                    self.assertEqual(copy[name], site[name])
+
+    def test_the_batch_tool_reads_pages_with_the_copy(self) -> None:
+        self.assertEqual(Path(batch.page_markup.__file__).resolve(), SCRIPTS / "page_markup.py")
+        self.assertNotIn("check_blueprint_site", vars(batch))
+        self.assertEqual(batch.math_findings("Here $ G$ is a group.\n"), ([], ["Here $ G$ is a group."]))
 
 
 if __name__ == "__main__":
