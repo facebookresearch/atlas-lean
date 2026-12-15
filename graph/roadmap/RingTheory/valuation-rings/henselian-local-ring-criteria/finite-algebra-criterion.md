@@ -25,6 +25,8 @@ Let $R$ be a commutative local ring. It is Henselian if and only if each commuta
 ## Expansion
 
 The argument in Stacks 10.153.3 uses splitting after an étale neighborhood and the rank-one factor of the quotient by a monic polynomial corresponding to a simple residue root.
+- [Finite algebras over Henselian local rings](finite-algebras-over-henselian-local-rings.md)
+- [Henselianity from finite algebra decompositions](henselianity-from-finite-algebra-decompositions.md)
 
 ## Sources
 
