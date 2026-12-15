@@ -16,7 +16,7 @@ Break into, following §7 of the source: (1) the definition of an $\varepsilon$-
 
 ## Remarks
 
-The source's claims beyond the statement above. "We conjecture that this is also the case when $H_0$ is added back, so that $\alpha_c(\infty)$ is sharp for uniform at random initialization." (§1). "Motivated by the fact that in the limit as $\beta \to 0$, $\pi^+_{0,\beta}$ approximates the volume measure on $\mathcal S^N \cap \{x_1 > 0\}$, we believe that a similar refutation result also holds for initialization from the volume measure whenever $\alpha < \alpha_c(\infty)$; this would make the thresholds $\alpha_c(\infty)$ and $k_c(\infty)$ sharp for initialization from the volume measure." (§2.4).
+The source's claims beyond the statement above. "For the refutation problem, the threshold $\alpha_c(\infty)$ also has a natural (heuristic) interpretation: if $\alpha<\alpha_c(\infty)$, then Langevin dynamics started uniformly at random would take exponential time to solve the recovery problem when given a pure signal, i.e., $H_0(x)=0$. We conjecture that this is also the case when $H_0$ is added back, so that $\alpha_c(\infty)$ is sharp for uniform at random initialization." (§1). "Motivated by the fact that in the limit as $\beta \to 0$, $\pi^+_{0,\beta}$ approximates the volume measure on $\mathcal S^N \cap \{x_1 > 0\}$, we believe that a similar refutation result also holds for initialization from the volume measure whenever $\alpha < \alpha_c(\infty)$; this would make the thresholds $\alpha_c(\infty)$ and $k_c(\infty)$ sharp for initialization from the volume measure." (§2.4).
 
 ## Sources
 
