@@ -14,6 +14,8 @@ Let $g_\varepsilon,g\in L^1_{\mathrm{loc}}(M\,dv\,dx)$. The family $g_\varepsilo
     \frac12\int_{\mathbb R^3}\langle g(x,\cdot)^2\rangle\,dx.
     $$
 
+Here $\langle f\rangle=\int_{\mathbb R^3}f\,M\,dv$.
+
 ## Depends on
 
 - [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md): relative entropy about $M$ and the fluctuation normalization

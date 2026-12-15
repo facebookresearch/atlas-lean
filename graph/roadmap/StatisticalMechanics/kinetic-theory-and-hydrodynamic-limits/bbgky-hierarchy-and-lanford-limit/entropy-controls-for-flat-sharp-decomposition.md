@@ -21,7 +21,11 @@ $$
 Moreover,
 
 $$
-\varepsilon|{}^\flat g_\varepsilon|\le\frac12.
+\varepsilon|{}^\flat g_\varepsilon|\le\frac12,
+\qquad
+1-\gamma(G_\varepsilon)\le4\varepsilon^2|{}^\sharp g_\varepsilon|,
+\qquad
+\bigl(1-\gamma(G_\varepsilon)\bigr)G_\varepsilon\le5\varepsilon^2|{}^\sharp g_\varepsilon|.
 $$
 
 For every compact $E\subset\mathbb R_+$,

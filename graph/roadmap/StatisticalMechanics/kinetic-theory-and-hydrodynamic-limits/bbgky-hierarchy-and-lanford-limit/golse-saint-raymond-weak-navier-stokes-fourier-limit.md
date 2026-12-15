@@ -2,7 +2,7 @@
 
 Under the incompressible Navier–Stokes scaling, macroscopic moments of renormalized Boltzmann solutions relative to a global Maxwellian are weakly compact, and every limit point is a weak solution of the incompressible Navier–Stokes–Fourier system.
 
-Assume the collision hypotheses (H1)–(H2), nonnegative initial data, and
+Assume the collision hypotheses (H1)–(H2), almost-everywhere nonnegative measurable initial data, and
 
 $$
 H(F_\varepsilon^{\mathrm{in}}\mid M)\le C^{\mathrm{in}}\varepsilon^2.
@@ -26,7 +26,7 @@ $$
 \quad\text{in }L^2(\mathbb R^3).
 $$
 
-Let $F_\varepsilon$ be corresponding renormalized solutions relative to $M$ that satisfy the relative-entropy inequality (1.21). Then
+Let $F_\varepsilon$ be corresponding renormalized solutions relative to $M$ that satisfy the relative-entropy inequality. Then
 
 $$
 \left(
@@ -46,16 +46,18 @@ $$
 
 ## Depends on
 
-- [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md): the kinetic solution notion
+- [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md): the kinetic solution notion and the relative-entropy inequality
 - [Navier–Stokes–Fourier weak and Leray solutions](navier-stokes-fourier-weak-and-leray-solutions.md): the limiting weak-solution notion
 - [Leray projection on $\mathbb R^3$](leray-projection-on-r3.md): $\mathbb P$ in the initial-data assumption
 - [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md): (H1)–(H2), $\nu$, and $\kappa$
 
 ## Proof depends on
 
+- [Entropy controls for the flat-sharp decomposition](entropy-controls-for-flat-sharp-decomposition.md): Propositions 2.1–2.2
 - [Compactness and infinitesimal-Maxwellian estimates for the bounded-kernel limit](bgl-compactness-and-infinitesimal-maxwellian-limit.md): weak kinetic compactness and identification of the limit
 - [Vanishing conservation defects of the flat fluctuation](vanishing-conservation-defects-of-flat-fluctuation.md): limiting momentum and energy balances
 - [Diffusive flux limit for flat Boltzmann fluctuations](diffusive-flux-limit-for-flat-boltzmann-fluctuations.md): viscous and thermal fluxes
+- [Strong compactness of projected velocity and Boussinesq temperature](strong-compactness-of-projected-velocity-and-boussinesq-temperature.md): Lemma 5.6 and the bounds (5.35)
 - [Projected convection-flux limit for flat Boltzmann fluctuations](projected-convection-flux-limit-for-flat-boltzmann-fluctuations.md): nonlinear convection fluxes
 
 ## Sources

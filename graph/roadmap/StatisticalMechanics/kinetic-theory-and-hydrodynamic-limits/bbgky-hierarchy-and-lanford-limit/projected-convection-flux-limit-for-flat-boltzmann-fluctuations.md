@@ -2,7 +2,19 @@
 
 The quadratic kinetic fluxes converge, after the Leray projection and acoustic cancellation, to the nonlinear convection terms of the incompressible Navier–Stokes–Fourier system.
 
-Use the renormalized-solution family, collision assumptions, entropy bound, cutoff $\gamma\in\widetilde\Upsilon$, and subsequence of the weak limit theorem. If $u$ and $\theta$ are the fields of the subsequential infinitesimal-Maxwellian limit, then
+Assume (H1)–(H2), and let $F_\varepsilon$ be renormalized solutions relative to $M$ that satisfy the relative-entropy inequality, with initial data satisfying $H(F_\varepsilon^{\mathrm{in}}\mid M)\le C^{\mathrm{in}}\varepsilon^2$ for all $\varepsilon>0$; write $G_\varepsilon=F_\varepsilon/M=1+\varepsilon g_\varepsilon$.
+
+Fix $\gamma\in\widetilde\Upsilon$ and a sequence $\varepsilon_n\to0$ along which ${}^\flat g_{\varepsilon_n}\to g$ weakly-$*$ in $L^\infty_t(L^2(M\,dv\,dx))$ and $\gamma(G_{\varepsilon_n})q_{\varepsilon_n}\to q$ weakly in $L^1_{\mathrm{loc}}(dt\,dx;L^1((1+|v|^2)\,d\mu))$, with $q_\varepsilon$ as on the compactness node; by that node,
+
+$$
+g=\rho+u\cdot v+\theta\frac{|v|^2-3}{2},
+\qquad
+\nabla_x\cdot u=0,
+\qquad
+\rho+\theta=0.
+$$
+
+All limits below are along $\varepsilon_n$. Then
 
 $$
 \mathbb P\nabla_x\cdot
@@ -24,14 +36,18 @@ in distributions on $\mathbb R_+^*\times\mathbb R^3$.
 
 ## Depends on
 
+- [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md): the solution family and the relative-entropy inequality
 - [Flat-sharp decomposition of Boltzmann fluctuations](flat-sharp-decomposition-of-fluctuations.md): ${}^\flat g_\varepsilon$
 - [Vanishing conservation defects of the flat fluctuation](vanishing-conservation-defects-of-flat-fluctuation.md): the cutoff class $\widetilde\Upsilon$
 - [Leray projection on $\mathbb R^3$](leray-projection-on-r3.md): $\mathbb P$ in the statement
-- [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md): $\mathcal Q$, $A$, $B$, and the identity $\mathcal Q(g,g)=\frac12\mathcal L(g^2)$ on $\ker\mathcal L$
-- [Strong compactness of projected velocity and Boussinesq temperature](strong-compactness-of-projected-velocity-and-boussinesq-temperature.md): strong compactness of the non-acoustic components
+- [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md): (H1)–(H2), $d\mu$, $\mathcal Q$, $A$, and $B$
+- [Compactness and infinitesimal-Maxwellian estimates for the bounded-kernel limit](bgl-compactness-and-infinitesimal-maxwellian-limit.md): $q_\varepsilon$, the subsequence, and the limit fields $u,\theta$
 
 ## Proof depends on
 
+- [Entropy controls for the flat-sharp decomposition](entropy-controls-for-flat-sharp-decomposition.md): Propositions 2.1–2.2
+- [Strong compactness of projected velocity and Boussinesq temperature](strong-compactness-of-projected-velocity-and-boussinesq-temperature.md): Lemma 5.6, used in Corollary 5.7
+- [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md): the identity (1.43)
 - [Compactness and infinitesimal-Maxwellian estimates for the bounded-kernel limit](bgl-compactness-and-infinitesimal-maxwellian-limit.md): relaxation to the local infinitesimal Maxwellian, quadratic flux identification, and Lions–Masmoudi acoustic cancellation
 
 ## Sources

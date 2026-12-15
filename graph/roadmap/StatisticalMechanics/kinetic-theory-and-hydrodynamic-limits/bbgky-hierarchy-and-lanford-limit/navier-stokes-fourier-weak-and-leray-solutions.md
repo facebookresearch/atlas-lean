@@ -24,7 +24,16 @@ $$
 u\in C(\mathbb R_+;w\text{-}H)\cap L^2(\mathbb R_+;V)
 $$
 
-is a weak Navier–Stokes solution, tested against compactly supported divergence-free vector fields, and $\theta$ solves the displayed drift-diffusion equation distributionally with initial value $\theta^{\mathrm{in}}$. A Leray solution also satisfies, for every $t>0$,
+satisfies
+
+$$
+\int_0^\infty\!\!\int_{\mathbb R^3}
+ \bigl(u\cdot\partial_t\chi+u^{\otimes2}:\nabla_x\chi\bigr)\,dx\,dt
+ +\int_{\mathbb R^3}u^{\mathrm{in}}\cdot\chi(0,\cdot)\,dx
+ =\nu\int_0^\infty\!\!\int_{\mathbb R^3}\nabla_xu:\nabla_x\chi\,dx\,dt
+$$
+
+for every divergence-free $\chi\in C_c^\infty(\mathbb R_+\times\mathbb R^3;\mathbb R^3)$, and $\theta$ solves the displayed drift-diffusion equation distributionally with initial value $\theta^{\mathrm{in}}$. A Leray solution also satisfies, for every $t>0$,
 
 $$
 \frac12\int_{\mathbb R^3}\left(|u(t)|^2+\frac52\theta(t)^2\right)dx

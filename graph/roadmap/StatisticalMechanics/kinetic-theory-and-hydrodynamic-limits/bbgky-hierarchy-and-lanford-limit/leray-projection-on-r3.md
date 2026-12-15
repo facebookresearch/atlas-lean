@@ -6,14 +6,7 @@ $$
 H=\{u\in L^2(\mathbb R^3;\mathbb R^3):\nabla_x\cdot u=0\}.
 $$
 
-Equivalently, on $L^2$ its Fourier multiplier is
-
-$$
-\widehat{\mathbb Pu}(\xi)
- =\left(I-\frac{\xi\otimes\xi}{|\xi|^2}\right)\widehat u(\xi)
-$$
-
-for almost every $\xi\ne0$; the value at $\xi=0$ is immaterial. In particular, $\mathbb P(\nabla_xp)=0$ for $p\in H^1(\mathbb R^3)$.
+In particular, $\mathbb P(\nabla_xp)=0$ for $p\in H^1(\mathbb R^3)$. The operator $\mathbb P$ so defined coincides with a classical pseudo-differential operator of order $0$ on $\mathbb R^3$, and therefore extends naturally to tempered distributions on $\mathbb R^3$; the limit pages use this extension.
 
 ## Depends on
 
@@ -21,4 +14,4 @@ for almost every $\xi\ne0$; the value at $\xi=0$ is immaterial. In particular, $
 
 ## Sources
 
-- F. Golse and L. Saint-Raymond, "The Navier–Stokes limit of the Boltzmann equation for bounded collision kernels", *Inventiones Mathematicae* 155 (2004), 81–161, §1.4.2, [author-hosted PDF](https://www.cmls.polytechnique.fr/perso/golse/Articles/FGSaintRaymond2004.pdf), [doi:10.1007/s00222-003-0316-5](https://doi.org/10.1007/s00222-003-0316-5).
+- F. Golse and L. Saint-Raymond, "The Navier–Stokes limit of the Boltzmann equation for bounded collision kernels", *Inventiones Mathematicae* 155 (2004), 81–161, §1.4.2, p. 94, [author-hosted PDF](https://www.cmls.polytechnique.fr/perso/golse/Articles/FGSaintRaymond2004.pdf), [doi:10.1007/s00222-003-0316-5](https://doi.org/10.1007/s00222-003-0316-5).

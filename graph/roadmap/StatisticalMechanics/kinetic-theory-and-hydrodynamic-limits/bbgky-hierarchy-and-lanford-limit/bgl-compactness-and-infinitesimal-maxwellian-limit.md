@@ -2,7 +2,13 @@
 
 The bounded-kernel hydrodynamic limit combines compactness of renormalized Boltzmann fluctuations with nonlinear tail estimates, velocity averaging, relaxation to local infinitesimal Maxwellians, and acoustic cancellation.
 
-For a family $F_\varepsilon$ in the setting of the weak limit theorem, set
+Assume (H1)–(H2), and let $F_\varepsilon$ be renormalized solutions relative to $M$ that satisfy the relative-entropy inequality, with
+
+$$
+\sup_{\varepsilon>0}\frac1{\varepsilon^2}H(F_\varepsilon^{\mathrm{in}}\mid M)<\infty.
+$$
+
+Set
 
 $$
 G_\varepsilon=\frac{F_\varepsilon}{M},
@@ -12,7 +18,7 @@ g_\varepsilon=\frac{F_\varepsilon-M}{\varepsilon M},
 q_\varepsilon=\frac{G_\varepsilon'G_{\varepsilon1}'-G_\varepsilon G_{\varepsilon1}}{\varepsilon^2}.
 $$
 
-The Bardos–Golse–Levermore compactness theorem recorded as Theorem 11.1 gives weak compactness of $g_\varepsilon$ and of $\gamma(G_\varepsilon)q_\varepsilon$. Every limit of $g_\varepsilon$ has the local infinitesimal-Maxwellian form
+The Bardos–Golse–Levermore compactness theorem recorded as Theorem 11.1 gives, for each $\gamma\in\Upsilon$, relative compactness of $g_\varepsilon$ in weak $L^1_{\mathrm{loc}}(dt\,dx;L^1((1+|v|^2)M\,dv))$ and of $\gamma(G_\varepsilon)q_\varepsilon$ in weak $L^1_{\mathrm{loc}}(dt\,dx;L^1((1+|v|^2)\,d\mu))$. Every limit of $g_\varepsilon$ has the local infinitesimal-Maxwellian form
 
 $$
 g=\rho+u\cdot v+\theta\frac{|v|^2-3}{2},
@@ -22,14 +28,14 @@ g=\rho+u\cdot v+\theta\frac{|v|^2-3}{2},
 \rho+\theta=0.
 $$
 
-For simultaneous limits $g$ and $q$ along a subsequence, $q$ satisfies
+For simultaneous limits $g$ and $q$ along a subsequence,
 
 $$
 \iint\!\phi(v)q\,d\mu
  =\frac14\iint\!(\phi+\phi_1-\phi'-\phi_1')q\,d\mu
 $$
 
-for every admissible $\phi$, and
+for every $\phi\equiv\phi(v)$ for which both integrals converge absolutely, and
 
 $$
 v\cdot\nabla_xg
@@ -52,9 +58,9 @@ The theorem was proved by Bardos–Golse–Levermore for the torus; Golse–Sain
 
 ## Depends on
 
-- [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md): the kinetic solution family
-- [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md): the collision setting and infinitesimal-Maxwellian nullspace
-- [Flat-sharp decomposition of Boltzmann fluctuations](flat-sharp-decomposition-of-fluctuations.md): the truncations used in the nonlinear estimates
+- [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md): the kinetic solution family and the relative-entropy inequality
+- [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md): (H1)–(H2), $d\mu$, and the infinitesimal-Maxwellian nullspace
+- [Flat-sharp decomposition of Boltzmann fluctuations](flat-sharp-decomposition-of-fluctuations.md): $\Upsilon$ and the truncations used in the nonlinear estimates
 
 ## Expansion
 
