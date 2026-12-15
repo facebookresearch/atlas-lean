@@ -16,4 +16,4 @@ The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan an
 
 ## Sources
 
-- R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 3.2, Definition 1 (p. 5); Appendix B, Definition 2, Lemma 3 and its proof (pp. 10–11).
+- R. Munos, T. Stepleton, A. Harutyunyan, M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 3.2, Definition 1 (p. 5); Appendix B, Definition 2, Lemma 3 and its proof (pp. 10–11) (not read; unverified).
