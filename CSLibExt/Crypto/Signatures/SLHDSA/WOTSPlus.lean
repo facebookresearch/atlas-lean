@@ -235,9 +235,10 @@ public key reconstructed from the signature and $M$ (continuing each chain $i$ f
 signature block to its end, $w - 1$, and compressing the ends with $\mathbf{T}_{\mathrm{len}}$
 under the WOTS public-key address) equals $\mathit{pk}$.
 
-Source: [National Institute of Standards and Technology, *Stateless Hash-Based Digital
-Signature Standard* (FIPS 205, §5.3, p. 21)][nist2024fips205], where verification succeeds
-when the computed public-key value is the correct one. -/
+Source: introduced here, for the verification that [National Institute of Standards and
+Technology, *Stateless Hash-Based Digital Signature Standard* (FIPS 205, §5.3,
+p. 21)][nist2024fips205] describes, where verification succeeds when the computed public-key
+value is the correct one. -/
 def verify (lgw : Nat) (pk : Vector UInt8 n) (sig : Vector (Vector UInt8 n) (len n lgw))
     (M pkSeed : Vector UInt8 n) (layer : BitVec l) (tree : BitVec t) (keyPair : BitVec 32) :
     Bool :=
