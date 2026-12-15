@@ -1,8 +1,8 @@
 # Linearized first-order RG and the stability of the Gaussian fixed point
 
-At the Gaussian fixed point $t^* = u^* = 0$, the first-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian linearize to an upper-triangular matrix with eigenvalues $y_t = 2$ and $y_u = 4 - d$: the fixed point has one positive eigenvalue for $d > 4$ and two for $d < 4$.
+At the Gaussian fixed point $t^* = u^* = 0$, the first-order momentum-shell recursion relations of the Landau–Ginzburg Hamiltonian linearize to an upper-triangular matrix with eigenvalues $y_t = 2$ and $y_u = 4 - d$: exactly one eigenvalue is positive for $d > 4$, and both are for $d < 4$.
 
-Let $d \ge 1$ and $n \ge 1$ be integers, let $\Lambda > 0$, $K > 0$, and $K_d = S_d / (2\pi)^d$, where $S_d$ is the area of the unit sphere in $\mathbb R^d$. The [first-order momentum-shell recursion relations](first-order-momentum-shell-recursion-relations.md) of the $n$-component Landau–Ginzburg Hamiltonian, in differential form with $b = e^{\ell}$, are
+Let $d \ge 1$ and $n \ge 1$ be integers, let $\Lambda > 0$, $K > 0$, and $K_d = S_d / (2\pi)^d$, with $S_d = 2\pi^{d/2} / \Gamma(d/2)$. The [first-order momentum-shell recursion relations](first-order-momentum-shell-recursion-relations.md) of the $n$-component Landau–Ginzburg Hamiltonian, in differential form with $b = e^{\ell}$, are
 
 $$
 \frac{dt}{d\ell} = 2 t + \frac{4 u (n + 2) K_d \Lambda^d}{t + K \Lambda^2}, \qquad \frac{du}{d\ell} = (4 - d)\, u.

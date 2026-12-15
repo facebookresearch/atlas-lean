@@ -8,7 +8,7 @@ $$
 \beta H[\vec m] = \int d^d x \left[\frac t2\, \vec m^2 + \frac K2\, (\nabla \vec m)^2 + \frac L2\, (\nabla^2 \vec m)^2 + \cdots - \vec h \cdot \vec m\right].
 $$
 
-In terms of the Fourier modes $\vec m(\mathbf q) = \int d^d x\, e^{i \mathbf q \cdot \mathbf x}\, \vec m(\mathbf x)$, with the Brillouin zone approximated by the ball $|\mathbf q| \le \Lambda$, the partition function is
+Write $\vec m(\mathbf q) = \int d^d x\, e^{i \mathbf q \cdot \mathbf x}\, \vec m(\mathbf x)$ for the field's Fourier transform. With the Brillouin zone approximated by the ball $|\mathbf q| \le \Lambda$, the partition function is
 
 $$
 Z = \int \mathcal D \vec m(\mathbf q)\, \exp\left[-\int_0^{\Lambda} \frac{d^d q}{(2\pi)^d}\, \frac{t + K q^2 + L q^4 + \cdots}{2}\, |\vec m(\mathbf q)|^2 + \vec h \cdot \vec m(\mathbf 0)\right],
