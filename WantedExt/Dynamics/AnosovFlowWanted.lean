@@ -134,8 +134,8 @@ an Anosov splitting `TM = E₀ ⊕ E_s ⊕ E_u`: continuous subbundles with `E�
 
 Source: [S. Dyatlov and M. Zworski, *Dynamical zeta functions for Anosov flows via microlocal
 analysis* (Section 2.1, (2.1))][dyatlov2016dynamical]. The source does not state that `X`
-vanishes nowhere, that `E_s` and `E_u` are nonzero, or that `C ≥ 1`; with `dim E_s ≥ 1` and
-`dim E_u ≥ 1`, the dimension `n ≥ 3` holds automatically. -/
+vanishes nowhere, that `E_s` and `E_u` are nonzero, or that `C ≥ 1`; on a nonempty `M`,
+`dim E_s ≥ 1` and `dim E_u ≥ 1` already force `n ≥ 3`. -/
 def IsAnosovFlow (g : ContMDiffRiemannianMetric I ∞ E (fun x : M ↦ TangentSpace I x))
     (X : (x : M) → TangentSpace I x) (φ : ℝ → M → M) : Prop :=
   CompactSpace M ∧ BoundarylessManifold I M ∧ 3 ≤ Module.finrank ℝ E ∧
