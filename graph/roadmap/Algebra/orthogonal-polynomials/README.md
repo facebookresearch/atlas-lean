@@ -2,6 +2,7 @@
 
 Classical and combinatorial families of polynomials, their recurrences and generating functions, and orthogonality via Favard's theorem, J-fractions and Riordan arrays.
 
+- [Arithmetic of diagonal Laguerre polynomials](diagonal-laguerre-polynomials/README.md)
 - [Bessel polynomials](bessel-polynomials/README.md)
 - [Catalan-type polynomials](catalan-type-polynomials/README.md)
 - [Charlier polynomials](charlier-polynomials/README.md)
