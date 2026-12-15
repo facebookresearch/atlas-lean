@@ -149,7 +149,7 @@ theorem nonempty_hom_ofEndpoints {S T : ShortComplex C}
     (P₃ := InjectiveResolution.opProjRight J₁)
     (P₁' := InjectiveResolution.opProjLeft I₃)
     (P₃' := InjectiveResolution.opProjRight I₁)
-    (H := Q) (H' := P) (sH := sQ) (sH' := sP)
+    (H := Q) (H' := P)
     (φ := ShortComplex.opMap α) (u := wO) (w := uO)
   let H := InjectiveResolution.horseshoe (hS := hS) (I₁ := I₁) (I₃ := I₃)
   let K := InjectiveResolution.horseshoe (hS := hT) (I₁ := J₁) (I₃ := J₃)

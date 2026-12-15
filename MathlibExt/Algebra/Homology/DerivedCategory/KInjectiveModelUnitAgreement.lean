@@ -46,18 +46,22 @@ private theorem unitIsIsoAtActualKInjective (I : CochainComplex C ℤ) [I.IsKInj
   let M : HomotopyCategory.KInjectiveResolution.Model C :=
     ⟨(HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I,
       CochainComplex.IsKInjective.rightOrthogonal I⟩
-  exact (HomotopyCategory.KInjectiveResolution.derives C F).
-    isIso_of_isRightDerivedFunctor η M
+  exact (HomotopyCategory.KInjectiveResolution.derives C F)
+    .isIso_of_isRightDerivedFunctor η M
 
 /-- Instantiate the total-right-derived functor using the
 K-injective factory. This does not define a new derivation engine. -/
 def nativeRightDerivedFromKInjectives : D ⥤ H := by
-  letI := pointwiseFromActualFactory F
+  letI : F.HasPointwiseRightDerivedFunctor
+      (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) := by
+    exact pointwiseFromActualFactory F
   exact F.totalRightDerived L (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
 
 /-- The canonical unit is the left-Kan-extension unit. -/
 def nativeRightDerivedFromKInjectivesUnit : F ⟶ L ⋙ nativeRightDerivedFromKInjectives F L := by
-  letI := pointwiseFromActualFactory F
+  letI : F.HasPointwiseRightDerivedFunctor
+      (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) := by
+    exact pointwiseFromActualFactory F
   exact F.totalRightDerivedUnit L (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
 
 theorem nativeRightDerivedFromKInjectives_isRightDerivedFunctor :
@@ -73,7 +77,10 @@ private def localizedModelIso {A I : CochainComplex C ℤ} (u : A ⟶ I) [QuasiI
       L.obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I) :=
   Localization.isoOfHom L (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
     ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map u)
-    (by rw [HomotopyCategory.quotient_map_mem_quasiIso_iff]; infer_instance)
+    (by
+      rw [HomotopyCategory.quotient_map_mem_quasiIso_iff]
+      change QuasiIso u
+      infer_instance)
 
 /-- The model comparison is obtained from the localized augmentation
 and the right-derived unit at its K-injective target. -/
@@ -81,10 +88,18 @@ def rightDerivedKInjectiveModelIso {A I : CochainComplex C ℤ}
     (u : A ⟶ I) [QuasiIso u] [I.IsKInjective] :
     F.obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I) ≅
       RF.obj (L.obj ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj A)) := by
-  letI := pointwiseFromActualFactory F
-  letI := unitIsIsoAtActualKInjective F L RF η I
+  letI : F.HasPointwiseRightDerivedFunctor
+      (HomotopyCategory.quasiIso C (ComplexShape.up ℤ)) := by
+    exact pointwiseFromActualFactory F
+  letI : IsIso (η.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I)) := by
+    exact unitIsIsoAtActualKInjective F L RF η I
   exact asIso (η.app ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).obj I)) ≪≫
-    (RF.mapIso (localizedModelIso L u)).symm
+    (RF.mapIso (Localization.isoOfHom L
+      (HomotopyCategory.quasiIso C (ComplexShape.up ℤ))
+      ((HomotopyCategory.quotient C (ComplexShape.up ℤ)).map u) (by
+        rw [HomotopyCategory.quotient_map_mem_quasiIso_iff]
+        change QuasiIso u
+        infer_instance))).symm
 
 @[reassoc]
 theorem rightDerivedKInjectiveModelIso_localized_unit
