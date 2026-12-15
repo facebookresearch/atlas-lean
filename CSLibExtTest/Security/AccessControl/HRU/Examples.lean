@@ -140,50 +140,15 @@ theorem exists_yields_iff (op : PrimOp R N) (Q : Configuration R N) :
     | destroyObject => exact ⟨h.1, h.2.1⟩
   · intro h
     cases op with
-    | enter r s o =>
-      refine ⟨{ Q with
-        matrix := fun s₁ o₁ => if (s₁, o₁) = (s, o) then insert r (Q.matrix s o) else Q.matrix s₁ o₁
-        mem_of_mem_matrix := fun {s₁ o₁ r₁} hr => ?_ }, h.1, h.2, rfl, rfl, by simp, ?_⟩
-      · split_ifs at hr with hso
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hso
-          exact h
-        · exact Q.mem_of_mem_matrix hr
-      · intro s₁ o₁ hso
-        simp only [hso, ite_false]
-    | delete r s o =>
-      refine ⟨{ Q with
-        matrix := fun s₁ o₁ => if (s₁, o₁) = (s, o) then Q.matrix s o \ {r} else Q.matrix s₁ o₁
-        mem_of_mem_matrix := fun {s₁ o₁ r₁} hr => ?_ }, h.1, h.2, rfl, rfl, by simp, ?_⟩
-      · split_ifs at hr with hso
-        · obtain ⟨rfl, rfl⟩ := Prod.mk.inj hso
-          exact h
-        · exact Q.mem_of_mem_matrix hr
-      · intro s₁ o₁ hso
-        simp only [hso, ite_false]
-    | createSubject s =>
-      have hsS : s ∉ Q.subjects := fun hs => h (Q.subjects_subset_objects hs)
-      refine ⟨⟨insert s Q.subjects, insert s Q.objects, Q.objects_finite.insert s,
-        Set.insert_subset_insert Q.subjects_subset_objects, Q.matrix, fun hr => ?_⟩,
-        h, rfl, rfl, fun _ _ _ _ => rfl, fun o₁ _ => matrix_eq_empty Q (.inl hsS),
-        fun s₁ _ => matrix_eq_empty Q (.inr h)⟩
-      exact ⟨Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).1,
-        Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).2⟩
+    | enter r _ _ => exact PrimOp.exists_yields_enter r Q h.1 h.2
+    | delete r _ _ => exact PrimOp.exists_yields_delete r Q h.1 h.2
+    | createSubject _ => exact PrimOp.exists_yields_createSubject Q h
     | createObject o =>
       refine ⟨⟨Q.subjects, insert o Q.objects, Q.objects_finite.insert o,
         Q.subjects_subset_objects.trans (Set.subset_insert _ _), Q.matrix, fun hr => ?_⟩,
         h, rfl, rfl, fun _ _ _ _ => rfl, fun s₁ _ => matrix_eq_empty Q (.inr h)⟩
       exact ⟨(Q.mem_of_mem_matrix hr).1, Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).2⟩
-    | destroySubject s =>
-      refine ⟨⟨Q.subjects \ {s}, Q.objects \ {s}, Q.objects_finite.sdiff,
-        Set.sdiff_subset_sdiff_left Q.subjects_subset_objects,
-        fun s₁ o₁ => if s₁ = s ∨ o₁ = s then ∅ else Q.matrix s₁ o₁, fun {s₁ o₁ r₁} hr => ?_⟩,
-        h, rfl, rfl, fun s₁ hs₁ o₁ ho₁ => ?_⟩
-      · split_ifs at hr with hso
-        · exact absurd hr (Set.notMem_empty _)
-        · rw [not_or] at hso
-          exact ⟨⟨(Q.mem_of_mem_matrix hr).1, hso.1⟩, ⟨(Q.mem_of_mem_matrix hr).2, hso.2⟩⟩
-      · simp only [Set.mem_sdiff, Set.mem_singleton_iff] at hs₁ ho₁
-        simp only [hs₁.2, ho₁.2, or_self, ite_false]
+    | destroySubject _ => exact PrimOp.exists_yields_destroySubject Q h
     | destroyObject o =>
       refine ⟨⟨Q.subjects, Q.objects \ {o}, Q.objects_finite.sdiff,
         fun x hx => ⟨Q.subjects_subset_objects hx, fun hxo => h.2 (hxo ▸ hx)⟩,
