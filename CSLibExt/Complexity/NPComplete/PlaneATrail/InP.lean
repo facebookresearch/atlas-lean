@@ -28,7 +28,7 @@ The proof follows the source's reduction to a minimum spanning tree.
   or the black corners of a face 2-colouring), and the state's transition system to the
   permutation `ρ` of the darts whose orbits are its closed trails; a state gives an A-trail
   exactly when `ρ` has two orbits, which happens exactly when the vertices taking the in-state
-  form a spanning tree of the Tait graph of the black faces
+  form a spanning tree of the Tait graph on the black corner cycles
   (`Map.Colouring.cycleQuotientCount_ρ_eq_two_iff_isSpanningTree`).
 * `PlaneATrail/Optimum.lean` writes the turning cost of a state as the sum of the out-costs plus
   the weights `costIn - costOut` of the in-vertices, and proves with the matroid exchange

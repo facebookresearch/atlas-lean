@@ -17,9 +17,9 @@ public import MathlibExt.Combinatorics.SetoidSpanningTree
 For a face two-colouring `K` of a connected plane four-regular map, the black darts at a vertex
 `v` are `K.blackLow v` and its opposite dart. Taking the corners (the orbits of `ψ`) as the base
 partition and the black opposite pair at `v` as the edge of `v`, the black classes are the black
-faces and the edges are those of the Tait graph on the black faces. A state `S` has a single closed
-curve exactly when `S` is a spanning tree in the sense of
-`MetaMathlibExt.SetoidSpanningTree.IsSpanningTree`.
+corner cycles (the images under `α` of the white faces), and the edges are those of the Tait
+graph on them. A state `S` has a single closed curve exactly when `S` is a spanning tree in the
+sense of `MetaMathlibExt.SetoidSpanningTree.IsSpanningTree`.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), proof of Theorem 3
@@ -88,7 +88,7 @@ theorem c_eq [Finite V] (S : Finset V) :
     ← K.clsW_gen_TB S]
   rfl
 
-/- **The black faces are connected through all black pairs.** -/
+/- **The black corner cycles are connected through all black pairs.** -/
 theorem gen_TB_univ_of_black (hC : M.Connected) {u v : V × ZMod 4}
     (hu : K.col u = true) (hv : K.col v = true) : Map.gen M.ψ (K.TB Finset.univ) u v := by
   have hinvH := K.invariant_gen M.ψ K.col_ψ lowDarts

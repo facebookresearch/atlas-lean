@@ -11,6 +11,7 @@ module
 public import Mathlib.GroupTheory.Perm.Cycle.Factors
 public import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 public import Mathlib.Data.Fintype.Quotient
+import Mathlib.Dynamics.PeriodicPts.Lemmas
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -496,12 +497,6 @@ theorem length_filter_orbitMin (π : Perm α) (e : α → ℕ) (he : Function.In
 
 /-! ### The size of an orbit -/
 
-omit [DecidableEq α] [Fintype α] in
-theorem mem_periodicPts [Finite α] (π : Perm α) (x : α) : x ∈ Function.periodicPts π :=
-  Function.mk_mem_periodicPts (orderOf_pos π) (by
-    change (π ^ orderOf π) x = x
-    rw [pow_orderOf_eq_one, Perm.one_apply])
-
 /- **Orbit size and minimal period.** For a permutation $\pi$ of a finite type and a point $x$,
 the orbit of $x$ under $\pi$ has exactly as many points as the minimal period of $x$ under $\pi$.
 
@@ -517,7 +512,7 @@ theorem card_sameCycle_eq_minimalPeriod (π : Perm α) (x : α) :
     · intro h
       obtain ⟨k, rfl⟩ := h.exists_nat_pow_eq
       refine ⟨k % Function.minimalPeriod π x, Nat.mod_lt _
-        (Function.minimalPeriod_pos_of_mem_periodicPts (mem_periodicPts π x)), ?_⟩
+        (Function.minimalPeriod_pos_of_mem_periodicPts (π.injective.mem_periodicPts x)), ?_⟩
       change π^[k % Function.minimalPeriod π x] x = π^[k] x
       exact Function.iterate_mod_minimalPeriod_eq
     · rintro ⟨j, -, rfl⟩

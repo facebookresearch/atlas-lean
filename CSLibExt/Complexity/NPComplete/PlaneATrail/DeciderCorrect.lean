@@ -381,7 +381,7 @@ theorem colN_iff (hle : i.1.1 ≤ i.2.length) (hn : 0 < i.1.1) (e : Fin i.1.1 ×
 noncomputable def colouring (hle : i.1.1 ≤ i.2.length) (hn : 0 < i.1.1) (hC : hi.toMap.Connected)
     (hP : hi.toMap.IsPlane) : hi.toMap.Colouring := by
   refine ⟨fun d => i.colN (toN d), fun d => ?_, fun d => ?_⟩ <;>
-  · obtain ⟨col0, hα, hrot, hH⟩ := hi.toMap.exists_faceColouring hC hP (⟨0, hn⟩, 0)
+  · obtain ⟨col0, hα, hrot, hH⟩ := hi.toMap.exists_faceColouring hC hP
     have key : ∀ e, i.colN (toN e) = decide (col0 (⟨0, hn⟩, 0) = col0 e) := by
       intro e
       rw [Bool.eq_iff_iff, i.colN_iff hi hle hn, decide_eq_true_eq, hH]
