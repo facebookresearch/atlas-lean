@@ -66,6 +66,8 @@ The theorem and the definitions keep the full names they had in the module
 
 ## Main results
 
+* `mgf_moments_timeModulatedHawkes_of_bounded`: the moment generating function and first two
+  moments for bounded `μ` and `ν`, without `R₀ < ∞`.
 * `mgf_moments_timeModulatedHawkes`: **Moment generating function and first two moments of a
   time-modulated Hawkes epidemic**.
 
@@ -93,9 +95,10 @@ The proof has four steps.
   generating function, its bound, the functional equation and the moment equations. Fubini's
   theorem over the mark turns `ν` into `ν̄` in them.
 
-The proof uses neither the assumption `R₀ < ∞` (`_hR0`) nor the measurability of the marks
-(`_hmarkmeas`): on the finite horizon the bounds `K₁` and `K₂` alone bound the cluster sizes,
-and `hmix` already gives the law of a case's offspring data.
+The proof needs neither the assumption `R₀ < ∞` nor the measurability of the marks: on the
+finite horizon the bounds `K₁` and `K₂` alone bound the cluster sizes, and `hmix` already gives
+the law of a case's offspring data. `mgf_moments_timeModulatedHawkes_of_bounded` is the theorem
+without them, and `mgf_moments_timeModulatedHawkes` keeps them as `_hR0` and `_hmarkmeas`.
 
 ## References
 
@@ -1924,33 +1927,33 @@ private theorem integral_bind_pair {E : Type*} [NormedAddCommGroup E] [NormedSpa
 
 end ClusterData
 
-/-- **Moment generating function and first two moments of a time-modulated Hawkes epidemic.**
-Immigrants arrive as an inhomogeneous Poisson process of intensity `σ` on `[0, τ)`; each immigrant's
-arrival time and cluster size form an i.i.d. pair with the mixture law over cluster sizes,
-independent of the Poisson immigrant count, and each case at time `t` with mark `m` produces
-`Poisson(λ(t, m))` offspring whose `(birth time, cluster size)` pairs are i.i.d. with the mixture
-law over cluster sizes. Then there is `θc > 0` such that for all complex `z` with `Re z < θc`, the
-moment generating function of the case count satisfies
-`E e^{zN(τ)} = exp(∫₀^τ (G(t, z) - 1) σ(t) dt)`, uniformly bounded over `Re z < θc`, where `G(t, z)`
-solves `G(t, z) = e^z E exp(∫_t^τ (G(v, z) - 1) μ(v) ν(v - t, M₁) dv)`. Moreover
+/-- **Moment generating function and first two moments of a time-modulated Hawkes epidemic with
+bounded rates.** Let `τ > 0`. Let the immigration intensity `σ` be measurable and nonnegative with
+`∫₀^τ σ < ∞`, the mobility factor `μ` measurable, nonnegative and bounded (`K₂ = sup μ < ∞`), and
+the kernel `ν(u, m)` jointly measurable, nonnegative and bounded (`K₁ = sup ν < ∞`), with marks of
+law `Q`. On a probability space `P`, let the immigrant count `K` be measurable with law
+`Poisson(∫₀^τ σ)`, let the arrival time and cluster size `(T i, S i)` of the `i`-th immigrant be
+measurable with law `immigrantPairLaw σ P F τ`, and let `K` and these pairs be independent. Let the
+cluster sizes `F` and the offspring data `Z t` be measurable; for `t ∈ [0, τ]`, let the mark and the
+offspring data of a case at time `t` have the mixture over `Q` of the laws
+`offspringJointLaw μ ν P F τ t m` (`hmix`), and let one plus the cluster sizes of its offspring
+have the law of `F t` (`hrec`). Then there is `θc > 0` such that for all complex `z` with
+`Re z < θc`, the moment generating function of the case count satisfies
+`E e^{zN(τ)} = exp(∫₀^τ (G(t, z) - 1) σ(t) dt)`, uniformly bounded over `Re z < θc`, where
+`G(t, z)` solves
+`G(t, z) = e^z E exp(∫_t^τ (G(v, z) - 1) μ(v) ν(v - t, M₁) dv)`. Moreover
 `E N(τ) = ∫₀^τ E₁ σ` and `E N(τ)² = ∫₀^τ E₂ σ + (∫₀^τ E₁ σ)²`, where `E₁(t) = 1 + ∫_t^τ E₁ μ ν̄` and
 `E₂(t) = 1 + ∫_t^τ E₂ μ ν̄ + 2 ∫_t^τ E₁ μ ν̄ + E (∫_t^τ E₁(v) μ(v) ν(v - t, M₁) dv)²`, and the last
-term reduces to `(∫_t^τ E₁ μ ν̄)²` when the kernel does not depend on the mark. Eq. (15) of the
-source writes the last term as `(∫_t^τ E₁ μ ν̄)²`, which holds when
-`∫_t^τ E₁(v) μ(v) ν(v - t, m) dv` does not depend on `m` (for instance for a mark-independent
-kernel) and otherwise misses the variance over `M₁`; the expectation over `M₁` is the general form.
-
-The proof uses neither `_hR0` nor `_hmarkmeas`: on the finite horizon the bounds `K₁` and `K₂`
-alone make the cluster sizes exponentially integrable, so `R₀ < ∞` is not needed, and `hmix`
-already gives the law of a case's offspring data without the measurability of the mark.
-`_hR0` is the source's assumption `R₀ < ∞` and `_hmarkmeas` a measurability condition of the
-model; both are kept so that the statement keeps all the hypotheses of the model.
+term reduces to `(∫_t^τ E₁ μ ν̄)²` when the kernel does not depend on the mark. Neither
+`R₀ = ∫₀^∞ ν̄ < ∞` nor the measurability of the marks is assumed: on the finite horizon the bounds
+`K₁` and `K₂` alone make the cluster sizes exponentially integrable.
 
 Source: Michele Garetto, Emilio Leonardi and Giovanni Luca Torrisi, "A
 time-modulated Hawkes process to model the spread of COVID-19 and the impact
 of countermeasures", arXiv:2101.00405 (2021), Section 2 and Theorems 4.1-4.2,
-https://doi.org/10.48550/arXiv.2101.00405. -/
-theorem mgf_moments_timeModulatedHawkes {M : Type} {Ω : Type*}
+https://doi.org/10.48550/arXiv.2101.00405, which assume `R₀ < ∞` (assumption (1)); the result
+without that assumption, and without measurable marks, is derived here. -/
+theorem mgf_moments_timeModulatedHawkes_of_bounded {M : Type} {Ω : Type*}
     [MeasurableSpace M] [MeasurableSpace Ω] (Q : Measure M)
     [IsProbabilityMeasure Q] (P : Measure Ω) [IsProbabilityMeasure P]
     (σ μ : ℝ → ℝ) (ν : ℝ → M → ℝ) (τ : ℝ) (K : Ω → ℕ) (T : ℕ → Ω → ℝ)
@@ -1963,14 +1966,12 @@ theorem mgf_moments_timeModulatedHawkes {M : Type} {Ω : Type*}
     (hK2 : (⨆ t, ENNReal.ofReal (μ t)) < ⊤)
     (hνmeas : Measurable (Function.uncurry ν)) (hνnn : ∀ u m, 0 ≤ ν u m)
     (hK1 : (⨆ u, ⨆ m, ENNReal.ofReal (ν u m)) < ⊤)
-    (_hR0 : ∫⁻ t in Set.Ioi 0, ENNReal.ofReal (meanKernel ν Q t) ∂volume < ⊤)
     (hKmeas : Measurable K)
     (hKlaw : HasLaw K (poissonMeasure (immigrationMean σ τ)) P)
     (hSTmeas : ∀ i, Measurable (fun ω => (T i ω, S i ω)))
     (hSTlaw : ∀ i, HasLaw (fun ω => (T i ω, S i ω))
       (immigrantPairLaw σ P F τ) P)
     (hFmeas : Measurable (Function.uncurry F))
-    (_hmarkmeas : ∀ t, Measurable (mark t))
     (hZmeas : ∀ t, Measurable (Z t))
     (hindep : iIndepFun
       (β := fun a : Option ℕ =>
@@ -2174,4 +2175,100 @@ theorem mgf_moments_timeModulatedHawkes {M : Type} {Ω : Type*}
   · -- the mark-independent reduction
     intro ν₀ hν₀ t _
     simp only [hν₀, meanKernel, integral_const, probReal_univ, one_smul]
+
+/-- **Moment generating function and first two moments of a time-modulated Hawkes epidemic.**
+Immigrants arrive as an inhomogeneous Poisson process of intensity `σ` on `[0, τ)`; each immigrant's
+arrival time and cluster size form an i.i.d. pair with the mixture law over cluster sizes,
+independent of the Poisson immigrant count, and each case at time `t` with mark `m` produces
+`Poisson(λ(t, m))` offspring whose `(birth time, cluster size)` pairs are i.i.d. with the mixture
+law over cluster sizes. Then there is `θc > 0` such that for all complex `z` with `Re z < θc`, the
+moment generating function of the case count satisfies
+`E e^{zN(τ)} = exp(∫₀^τ (G(t, z) - 1) σ(t) dt)`, uniformly bounded over `Re z < θc`, where `G(t, z)`
+solves `G(t, z) = e^z E exp(∫_t^τ (G(v, z) - 1) μ(v) ν(v - t, M₁) dv)`. Moreover
+`E N(τ) = ∫₀^τ E₁ σ` and `E N(τ)² = ∫₀^τ E₂ σ + (∫₀^τ E₁ σ)²`, where `E₁(t) = 1 + ∫_t^τ E₁ μ ν̄` and
+`E₂(t) = 1 + ∫_t^τ E₂ μ ν̄ + 2 ∫_t^τ E₁ μ ν̄ + E (∫_t^τ E₁(v) μ(v) ν(v - t, M₁) dv)²`, and the last
+term reduces to `(∫_t^τ E₁ μ ν̄)²` when the kernel does not depend on the mark. Eq. (15) of the
+source writes the last term as `(∫_t^τ E₁ μ ν̄)²`, which holds when
+`∫_t^τ E₁(v) μ(v) ν(v - t, m) dv` does not depend on `m` (for instance for a mark-independent
+kernel) and otherwise misses the variance over `M₁`; the expectation over `M₁` is the general form.
+
+`mgf_moments_timeModulatedHawkes_of_bounded` proves the same conclusion without `_hR0` and
+`_hmarkmeas`, which are kept here as the source's assumption `R₀ < ∞` and a measurability
+condition of the model.
+
+Source: Michele Garetto, Emilio Leonardi and Giovanni Luca Torrisi, "A
+time-modulated Hawkes process to model the spread of COVID-19 and the impact
+of countermeasures", arXiv:2101.00405 (2021), Section 2 and Theorems 4.1-4.2,
+https://doi.org/10.48550/arXiv.2101.00405. -/
+theorem mgf_moments_timeModulatedHawkes {M : Type} {Ω : Type*}
+    [MeasurableSpace M] [MeasurableSpace Ω] (Q : Measure M)
+    [IsProbabilityMeasure Q] (P : Measure Ω) [IsProbabilityMeasure P]
+    (σ μ : ℝ → ℝ) (ν : ℝ → M → ℝ) (τ : ℝ) (K : Ω → ℕ) (T : ℕ → Ω → ℝ)
+    (S : ℕ → Ω → ℕ) (F : ℝ → Ω → ℕ) (mark : ℝ → Ω → M)
+    (Z : ℝ → Ω → (ℕ × (ℕ → (ℝ × ℕ))))
+    (hτ : 0 < τ)
+    (hσmeas : Measurable σ) (hσnn : ∀ t, 0 ≤ σ t)
+    (hσint : ∫⁻ t in Set.Ico 0 τ, ENNReal.ofReal (σ t) ∂volume < ⊤)
+    (hμmeas : Measurable μ) (hμnn : ∀ t, 0 ≤ μ t)
+    (hK2 : (⨆ t, ENNReal.ofReal (μ t)) < ⊤)
+    (hνmeas : Measurable (Function.uncurry ν)) (hνnn : ∀ u m, 0 ≤ ν u m)
+    (hK1 : (⨆ u, ⨆ m, ENNReal.ofReal (ν u m)) < ⊤)
+    (_hR0 : ∫⁻ t in Set.Ioi 0, ENNReal.ofReal (meanKernel ν Q t) ∂volume < ⊤)
+    (hKmeas : Measurable K)
+    (hKlaw : HasLaw K (poissonMeasure (immigrationMean σ τ)) P)
+    (hSTmeas : ∀ i, Measurable (fun ω => (T i ω, S i ω)))
+    (hSTlaw : ∀ i, HasLaw (fun ω => (T i ω, S i ω))
+      (immigrantPairLaw σ P F τ) P)
+    (hFmeas : Measurable (Function.uncurry F))
+    (_hmarkmeas : ∀ t, Measurable (mark t))
+    (hZmeas : ∀ t, Measurable (Z t))
+    (hindep : iIndepFun
+      (β := fun a : Option ℕ =>
+        match a with
+        | none => ℕ
+        | some _ => ℝ × ℕ)
+      (m := fun x =>
+        match x with
+        | none => inferInstance
+        | some _ => inferInstance)
+      (fun a ω =>
+        match a with
+        | none => K ω
+        | some i => (T i ω, S i ω)) P)
+    (hmix : ∀ t ∈ Set.Icc 0 τ, ∀ g : (M × ℕ × (ℕ → (ℝ × ℕ))) → ℝ≥0, Measurable g →
+      ∫⁻ ω, g (mark t ω, (Z t ω).1, (Z t ω).2) ∂P =
+        ∫⁻ m, ∫⁻ w, g (m, w.1, w.2) ∂(offspringJointLaw μ ν P F τ t m) ∂Q)
+    (hrec : ∀ t ∈ Set.Icc 0 τ,
+      HasLaw (fun ω => 1 + ∑ j ∈ Finset.range (Z t ω).1, ((Z t ω).2 j).2)
+        (clusterLaw P F t) P) :
+    (∃ θc : ℝ, 0 < θc ∧
+      (∀ z : ℂ, z.re < θc →
+        ∫ ω, Complex.exp (z * (totalCases K S ω : ℂ)) ∂P =
+          Complex.exp (∫ t in Set.Ico 0 τ,
+            (clusterMGF P F t z - 1) * (σ t : ℂ) ∂volume)) ∧
+      ((⨆ (z : { z : ℂ // z.re < θc }),
+        ENNReal.ofReal ‖∫ ω, Complex.exp ((z : ℂ) * (totalCases K S ω : ℂ)) ∂P‖) < ⊤) ∧
+      (∀ t ∈ Set.Icc 0 τ, ∀ z : ℂ, z.re < θc →
+        clusterMGF P F t z = Complex.exp z *
+          ∫ m, Complex.exp (∫ v in Set.Ioc t τ,
+            (clusterMGF P F v z - 1) * (μ v * ν (v - t) m : ℂ) ∂volume) ∂Q)) ∧
+    (∫ ω, (totalCases K S ω : ℝ) ∂P =
+      ∫ t in Set.Ico 0 τ, clusterMean P F t * σ t ∂volume) ∧
+    (∫ ω, (totalCases K S ω : ℝ) ^ 2 ∂P =
+      ∫ t in Set.Ico 0 τ, clusterSecondMoment P F t * σ t ∂volume +
+        (∫ t in Set.Ico 0 τ, clusterMean P F t * σ t ∂volume) ^ 2) ∧
+    (∀ t ∈ Set.Icc 0 τ, clusterMean P F t = 1 +
+      ∫ v in Set.Ioc t τ, clusterMean P F v * μ v * meanKernel ν Q (v - t) ∂volume) ∧
+    (∀ t ∈ Set.Icc 0 τ, clusterSecondMoment P F t = 1 +
+      ∫ v in Set.Ioc t τ,
+        clusterSecondMoment P F v * μ v * meanKernel ν Q (v - t) ∂volume +
+      2 * ∫ v in Set.Ioc t τ,
+        clusterMean P F v * μ v * meanKernel ν Q (v - t) ∂volume +
+      ∫ m, (∫ v in Set.Ioc t τ, clusterMean P F v * μ v * ν (v - t) m ∂volume) ^ 2 ∂Q) ∧
+    (∀ ν₀ : ℝ → ℝ, (∀ u m, ν u m = ν₀ u) → ∀ t ∈ Set.Icc 0 τ,
+      ∫ m, (∫ v in Set.Ioc t τ, clusterMean P F v * μ v * ν (v - t) m ∂volume) ^ 2 ∂Q =
+        (∫ v in Set.Ioc t τ,
+          clusterMean P F v * μ v * meanKernel ν Q (v - t) ∂volume) ^ 2) :=
+  mgf_moments_timeModulatedHawkes_of_bounded Q P σ μ ν τ K T S F mark Z hτ hσmeas hσnn hσint
+    hμmeas hμnn hK2 hνmeas hνnn hK1 hKmeas hKlaw hSTmeas hSTlaw hFmeas hZmeas hindep hmix hrec
 end WantedExt.Biology.Epidemiology.TimeModulatedHawkesWanted
