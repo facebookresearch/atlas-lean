@@ -8,6 +8,10 @@ Two objects $I,J\in\mathcal I$ are *opposite* if $F(I)\cap F(J)=\varnothing$. An
 
 - [Antipodally labeled icosahedra](antipodally-labeled-icosahedra.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303; §1.3.

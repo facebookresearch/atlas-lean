@@ -9,6 +9,14 @@ An *admissible triangle division* is an unordered pair $\{C_0,C_1\}$ of disjoint
 
 The two sets are the two colors. Write $\mathcal C$ for the set of admissible triangle divisions.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303; §1.2.
