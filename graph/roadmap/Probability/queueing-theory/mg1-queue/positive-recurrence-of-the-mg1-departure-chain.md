@@ -15,7 +15,7 @@ $$
 ## Proof depends on
 
 - [Poisson arrivals during an independent service time](poisson-arrivals-during-an-independent-service-time.md)
-- [Foster's criterion for positive recurrence](../../markov-chains/foster-lyapunov-criteria/foster-s-criterion-for-positive-recurrence.md)
+- [Foster's criterion for positive recurrence](../../markov-chains/foster-lyapunov-criteria/foster-drift-criterion-for-positive-recurrence.md)
 - [Moments from generating functions and Laplace–Stieltjes transforms](moments-from-generating-functions-and-laplace-stieltjes-transforms.md)
 
 ## Expansion
