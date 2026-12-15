@@ -18,7 +18,7 @@ Fix a [spectrum](../stable-homotopy-theory/spectra.md) $E$ and a spectrum $X$ fo
 
 ## Proof depends on
 
-- None.
+None.
 
 ## Expansion
 

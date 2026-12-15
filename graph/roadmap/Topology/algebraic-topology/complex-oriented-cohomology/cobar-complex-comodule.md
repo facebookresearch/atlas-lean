@@ -8,11 +8,11 @@ for $\gamma_0\in\Gamma$, $\gamma_1,\dots,\gamma_s\in\bar\Gamma$ and $m\in M$. Fo
 
 ## Depends on
 
-- None.
+None.
 
 ## Proof depends on
 
-- None.
+None.
 
 ## Expansion
 
