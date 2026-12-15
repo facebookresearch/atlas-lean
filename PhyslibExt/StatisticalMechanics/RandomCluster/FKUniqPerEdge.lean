@@ -88,7 +88,7 @@ lemma fpe2_fkProb_toggle_invariant {p q : ℝ} {e : Sym2 V} (he : e ∉ G.edgeFi
   unfold fkProb
   rw [fpe2_fkWeight_toggle_invariant G he ω]
 
-lemma fpe2_wiredFkWeight_toggle_invariant (bdry : V → Prop) [DecidablePred bdry]
+lemma fpe2_wiredFkWeight_toggle_invariant (bdry : V → Prop)
     {p q : ℝ} {e : Sym2 V} (he : e ∉ G.edgeFinset) (ω : ConfigSpace (Sym2 V)) :
     wiredFkWeight G bdry p q (setOpen e ω) = wiredFkWeight G bdry p q (setClosed e ω) := by
   unfold wiredFkWeight
