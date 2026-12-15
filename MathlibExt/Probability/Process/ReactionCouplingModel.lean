@@ -7,9 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.Process.IntegratedIntensityClock
 public import MathlibExt.Probability.Process.PoissonProcess
-public import Mathlib.Topology.Order.Cadlag
+public import MathlibExt.Probability.Process.ReactionPathJ1
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
@@ -20,37 +20,7 @@ namespace WantedExt.Biology.LocalCommonReactionPathWanted
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal ENNReal BigOperators Topology
 
-/-- Càdlàg paths in `ℝ^d` on the nonnegative half-line. -/
-structure ReactionPath (d : ℕ) where
-  /-- The path as a function of time. -/
-  toFun : ℝ≥0 → Fin d → ℝ
-  /-- Right continuity and existence of left limits. -/
-  cadlag : IsCadlag toFun
-
-instance (d : ℕ) : CoeFun (ReactionPath d) (fun _ => ℝ≥0 → Fin d → ℝ) :=
-  ⟨ReactionPath.toFun⟩
-
-/-- The standard sequential criterion for infinite-horizon J1 convergence: on every
-positive compact horizon where the limit is continuous, increasing time changes converge
-uniformly to the identity and the time-changed paths converge uniformly to the limit.
-See Billingsley, *Convergence of Probability Measures*, second edition, §§12 and 16. -/
-def J1Converges (d : ℕ) (u : ℕ → ReactionPath d) (x : ReactionPath d) : Prop :=
-  ∀ T : ℝ≥0, 0 < T → ContinuousAt x.toFun T →
-    ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop,
-      ∃ γ : Icc (0 : ℝ≥0) T ≃o Icc (0 : ℝ≥0) T,
-        (∀ t, |((γ t : ℝ≥0) : ℝ) - ((t : ℝ≥0) : ℝ)| < ε) ∧
-        (∀ t, dist (u n (γ t)) (x t) < ε)
-
-/-- The J1 topology specified by its sequentially open sets. The usual Skorokhod
-topology is metrizable, so its open sets are determined by the sequential criterion
-`J1Converges`. A single time change acts on all spatial coordinates of a vector path. -/
-instance (d : ℕ) : TopologicalSpace (ReactionPath d) :=
-  TopologicalSpace.generateFrom {U | ∀ u x, J1Converges d u x → x ∈ U →
-    ∀ᶠ n in atTop, u n ∈ U}
-
-instance (d : ℕ) : MeasurableSpace (ReactionPath d) := borel _
-
-instance (d : ℕ) : BorelSpace (ReactionPath d) := ⟨rfl⟩
+/-! # Random time-change models for two reaction couplings -/
 
 /-- A partition starts at zero, is strictly increasing, and covers the entire half-line. -/
 def IsPartition (s : ℕ → ℝ≥0) : Prop :=
@@ -59,12 +29,6 @@ def IsPartition (s : ℕ → ℝ≥0) : Prop :=
 /-- The supremum of all partition interval lengths, allowing an infinite mesh. -/
 noncomputable def partitionMesh (s : ℕ → ℝ≥0) : ℝ≥0∞ :=
   ⨆ m, ((s (m + 1) - s m : ℝ≥0) : ℝ≥0∞)
-
-/-- Integrated nonnegative intensity between two physical times $s$ and $t$, the integral of
-the intensity over $(s, t]$. The value is $0$ when $t \le s$, and also when the intensity is not
-integrable on $(s, t]$. -/
-noncomputable def intensityClock (a : ℝ≥0 → ℝ≥0) (s t : ℝ≥0) : ℝ≥0 :=
-  (∫ v in Ioc (s : ℝ) (t : ℝ), (a v.toNNReal : ℝ)).toNNReal
 
 /-- Finite integrated intensities on every bounded interval, almost surely: each integrated
 intensity is a finite Lebesgue integral. Remark: for the Poisson time-change representation this
@@ -163,43 +127,5 @@ def IsLocalCRPCoupling {Ω : Type*} [MeasurableSpace Ω] (d R : ℕ) (P : Measur
         (Y (k, m) (intensityClock (fun v => rate k (X ω v)) (s m) t) ω : ℝ) * ζ k j ∧
       Z ω t j = Z ω (s m) j + ∑ k,
         (Y (k, m) (intensityClock (fun v => rate' k (Z ω v)) (s m) t) ω : ℝ) * ζ k j)
-
-/-- Local common-reaction-path couplings converge weakly to the split coupling as the
-partition mesh tends to zero, in the product J1 Skorokhod topology on
-`D_{ℝ^d}[0,∞) × D_{ℝ^d}[0,∞)`. This is convergence of the joint laws of whole paths,
-tested against every bounded continuous real function on that product.
-
-The source assumes a nonempty finite reaction family, non-explosive càdlàg processes,
-and measurable nonnegative rates.
-Here non-explosion is expressed by finite integrated reaction clocks; the path-valued
-random variables are Borel measurable. The two components share an integer-valued initial
-state, with common law `μ₀` across the couplings, independent of their Poisson drivers.
-Reaction vectors are integer valued and rates are defined measurably on `ℝ^d`, as in the
-source's Theorem 4.9, so the equations describe the network on `ℤ^d`. No dependence between
-the two probability spaces is imposed.
-
-David F. Anderson and Masanori Koyama, "An asymptotic relationship between coupling methods
-for stochastically modeled population processes", arXiv:1403.3127 (2014), Sections 3–4,
-Theorem 4.8 (the split rates are the corresponding instance of Theorem 4.9),
-https://doi.org/10.48550/arXiv.1403.3127. -/
-public theorem_wanted localCRP_tendsto_splitCoupling
-    {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
-    (d R : ℕ) (hR : 0 < R) (P : Measure Ω) (P' : Measure Ω')
-    [IsProbabilityMeasure P] [IsProbabilityMeasure P']
-    (μ₀ : Measure (Fin d → ℤ)) (x₀ : Ω → Fin d → ℤ) (x₀' : Ω' → Fin d → ℤ)
-    (hx₀ : HasLaw x₀ μ₀ P) (hx₀' : HasLaw x₀' μ₀ P')
-    (ζ : Fin R → Fin d → ℤ) (rate rate' : Fin R → (Fin d → ℝ) → ℝ≥0)
-    (hrate : ∀ k, Measurable (rate k)) (hrate' : ∀ k, Measurable (rate' k))
-    (s : ℕ → ℕ → ℝ≥0) (hs : ∀ n, IsPartition (s n))
-    (hmesh : Tendsto (fun n => partitionMesh (s n)) atTop (𝓝 0))
-    (Xsc Zsc : Ω → ReactionPath d) (Xcrp Zcrp : ℕ → Ω' → ReactionPath d)
-    (Ysc : Fin 3 × Fin R → ℝ≥0 → Ω → ℕ)
-    (Ycrp : ℕ → Fin R × ℕ → ℝ≥0 → Ω' → ℕ)
-    (hsc : IsSplitCoupling d R P x₀ ζ rate rate' Xsc Zsc Ysc)
-    (hcrp : ∀ n, IsLocalCRPCoupling d R P' x₀' ζ rate rate' (s n) (Xcrp n) (Zcrp n) (Ycrp n)) :
-    ∀ f : ReactionPath d × ReactionPath d → ℝ,
-      Continuous f → (∃ C : ℝ, ∀ p, |f p| ≤ C) →
-      Tendsto (fun n => ∫ ω, f (Xcrp n ω, Zcrp n ω) ∂P') atTop
-        (𝓝 (∫ ω, f (Xsc ω, Zsc ω) ∂P))
 
 end WantedExt.Biology.LocalCommonReactionPathWanted
