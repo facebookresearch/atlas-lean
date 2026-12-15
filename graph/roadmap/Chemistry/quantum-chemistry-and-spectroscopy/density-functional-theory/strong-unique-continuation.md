@@ -22,6 +22,10 @@ If $\Psi$ vanishes on a set of positive Lebesgue measure, or [vanishes to infini
 
 - [Vanishing to infinite order](vanishing-to-infinite-order.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that for every $\xi>0$ there are constants $\kappa_{\xi,n}$ and $\tau_0\ge1$ such that for every $s\in[0,1]$, every $\tau\ge\tau_0$ and every $u\in C^\infty_c(B_1\setminus\{0\};\mathbb C)$,

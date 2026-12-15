@@ -3,8 +3,22 @@
 Let $n\ge1$ be an integer, let $\Psi\in L^2_{\mathrm{loc}}(\mathbb R^n)$, and let $x_0\in\mathbb R^n$. The function $\Psi$ **vanishes to infinite order** at $x_0$ if, for every $k\ge1$, there is a constant $c_k$ such that
 
 $$
-\int_{|x-x_0|<\varepsilon}|\Psi(x)|^2\,dx<c_k\varepsilon^k.
+\int_{|x-x_0|<\varepsilon}|\Psi(x)|^2\,dx<c_k\varepsilon^k
 $$
+
+for every $\varepsilon$ with $0<\varepsilon<1$.
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
+## Expansion
+
+- Define the space $L^2_{\mathrm{loc}}(\mathbb R^n)$ of locally square-integrable functions (Garrigue, arXiv:1804.07564v7, §1.1).
 
 ## Sources
 
