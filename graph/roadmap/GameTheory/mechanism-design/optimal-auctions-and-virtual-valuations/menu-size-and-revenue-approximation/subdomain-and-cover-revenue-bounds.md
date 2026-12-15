@@ -38,6 +38,10 @@ The sets in the cover may overlap. The quantifiers include $n=0$, when $\mathbb{
 - [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md)
 - [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Moshe Babaioff, Yannai A. Gonczarowski and Noam Nisan, "The menu-size complexity of revenue approximation", Games and Economic Behavior 134 (2022), 281–307, doi:10.1016/j.geb.2021.03.001, §2.3, Sublemma 2.2.1(1)–(2) and its proof, including the footnotes defining weighted revenues on sets of probability zero; also arXiv:1604.06580v4, §2.3. <https://arxiv.org/abs/1604.06580v4>

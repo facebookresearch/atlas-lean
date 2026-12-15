@@ -54,7 +54,6 @@ The hypotheses include $R=0$ and allow $H=0$ when $R=0$.
 
 ## Expansion
 
-- Prove conclusions 1–3 in the case $R=H=0$.
 - Prove the product bound $\mathrm{Rev}(F\times G)\le2(\mathrm{Rev}(F)+\mathrm{Rev}(G))$ for independent blocks of items of arbitrary sizes (Theorem 2.1).
 
 ## Depends on
