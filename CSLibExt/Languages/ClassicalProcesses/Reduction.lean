@@ -316,10 +316,8 @@ theorem mapKeys_insert {f : PiCalculus.Name → PiCalculus.Name}
 
 /-- Key mapping sends disjoint union to disjoint union. -/
 theorem mapKeys_union {f : PiCalculus.Name → PiCalculus.Name}
-    (hf : Function.Injective f) {Γ Δ : Context Atom}
-    (hdisj : Finmap.Disjoint Γ Δ) :
+    (hf : Function.Injective f) {Γ Δ : Context Atom} :
     (Γ ∪ Δ).mapKeys f hf = Γ.mapKeys f hf ∪ Δ.mapKeys f hf := by
-  have _ := hdisj
   apply Finmap.ext_lookup
   intro y
   by_cases hy : ∃ x, f x = y
@@ -428,12 +426,10 @@ theorem insert_insert_comm {Γ : Context Atom}
 
 /-- A fresh key of a disjoint union can be inserted on either side. -/
 theorem insert_union_comm {Γ Δ : Context Atom}
-    (hdisj : Finmap.Disjoint Γ Δ) {k : PiCalculus.Name}
-    {v : Logic.CLL.Proposition Atom} (hkΔ : k ∉ Δ) :
-    (Γ.insert k v) ∪ Δ = (Γ ∪ Δ).insert k v := by
-  have _ := hdisj
-  have _ := hkΔ
-  exact Finmap.insert_union.symm
+    {k : PiCalculus.Name}
+    {v : Logic.CLL.Proposition Atom} :
+    (Γ.insert k v) ∪ Δ = (Γ ∪ Δ).insert k v :=
+  Finmap.insert_union.symm
 
 /-- The typing judgment is invariant under shifting de Bruijn variables
 at or above any cutoff. -/
@@ -526,7 +522,7 @@ private theorem eq_union_of_mapKeys {f : PiCalculus.Name → PiCalculus.Name}
   have hd₀ : Finmap.Disjoint A₀ B₀ := by
     intro x hxA hxB
     exact hd (f x) ((mem_mapKeys hf).mpr ⟨x, hxA, rfl⟩) ((mem_mapKeys hf).mpr ⟨x, hxB, rfl⟩)
-  refine ⟨A₀, B₀, mapKeys_injective hf (by simp only; rw [h, mapKeys_union hf hd₀]), hd₀,
+  refine ⟨A₀, B₀, mapKeys_injective hf (by simp only; rw [h, mapKeys_union hf]), hd₀,
     rfl, rfl⟩
 
 /-- Typing reflects injective renaming: a renamed process typed in a
@@ -677,9 +673,9 @@ inductive Cong : Proc Atom → Proc Atom → Prop where
           (r.liftAt 1)))
 
 /-- Lifting a context distributes over a disjoint union. -/
-private theorem lift_union {A B : Context Atom} (h : Finmap.Disjoint A B) :
+private theorem lift_union {A B : Context Atom} :
     (A ∪ B).lift = A.lift ∪ B.lift :=
-  mapKeys_union _ h
+  mapKeys_union _
 
 /-- Lifting a context distributes over insertion. -/
 private theorem lift_insert {Γ : Context Atom} {k : PiCalculus.Name}
@@ -754,7 +750,7 @@ private theorem split_cut_context {G X Y : Context Atom} {b : Logic.CLL.Proposit
   refine ⟨X₀, Y₀, rfl, rfl, ?_, hd₀⟩
   apply mapKeys_injective (liftName_injective 0)
   change G.lift = (X₀ ∪ Y₀).lift
-  rw [lift_union hd₀]
+  rw [lift_union]
   have hc' := hc
   rw [union_insert_right hx0] at hc'
   exact (insert_cancel (var_zero_not_mem_lift G)
@@ -1244,7 +1240,7 @@ private theorem HasType.weaken_absorbs {C : Context Atom} {p : Proc Atom} (h : H
     · have hp' := ihp habs (k := PiCalculus.liftName 0 k) (v := v)
         (liftName_not_mem_lift_insert hk.1)
       rw [insert_insert_comm (Ne.symm (liftName_zero_ne_var_zero k)), ← lift_insert] at hp'
-      rw [← insert_union_comm hd hk.2]
+      rw [← insert_union_comm]
       exact HasType.cut hp' hq (disjoint_insert_fresh hk.2 hd)
     · have hq' := ihq habs (k := PiCalculus.liftName 0 k) (v := v)
         (liftName_not_mem_lift_insert hk.2)
@@ -1262,7 +1258,7 @@ private theorem HasType.weaken_absorbs {C : Context Atom} {p : Proc Atom} (h : H
     · have hp' := ihp habs (k := PiCalculus.liftName 0 k) (v := v)
         (liftName_not_mem_lift_insert hkΓ)
       rw [insert_insert_comm (Ne.symm (liftName_zero_ne_var_zero k)), ← lift_insert] at hp'
-      rw [← insert_union_comm hd hkΔ]
+      rw [← insert_union_comm]
       exact HasType.tensor hp' hq (disjoint_insert_fresh hkΔ hd)
         (by rw [Finmap.mem_insert, not_or]; exact ⟨Ne.symm hkx, hxΓ⟩) hxΔ
     · have hq' := ihq habs (k := k) (v := v)
@@ -1503,7 +1499,7 @@ private theorem HasType.assoc_fwd {Γ : Context Atom} {a b : Logic.CLL.Propositi
     (Finmap.disjoint_union_right _ _ _).mpr ⟨hPQ, hGR.1⟩
   rw [Finmap.union_assoc]
   refine HasType.cut hp' ?_ hPQR
-  rw [lift_union hGR.2, ← insert_union_comm (disjoint_lift hGR.2) (var_zero_not_mem_lift R)]
+  rw [lift_union, ← insert_union_comm]
   exact hin
 
 /-- Cut associativity, right-nested to left-nested, preserves typing when
@@ -1576,7 +1572,7 @@ private theorem HasType.assoc_bwd {Γ : Context Atom} {a b : Logic.CLL.Propositi
     · exact var_zero_not_mem_lift P₀ hk
     · exact disjoint_lift hPD.2 k hk hkX
   have hin := HasType.cut hp₁ hq₁ hPX
-  rw [union_insert_right (var_zero_not_mem_lift P₀), ← lift_union hPD.2] at hin
+  rw [union_insert_right (var_zero_not_mem_lift P₀), ← lift_union] at hin
   have hPXY : Finmap.Disjoint (P₀ ∪ X₀) Y₀ :=
     (Finmap.disjoint_union_left _ _ _).mpr ⟨hPD.1, Finmap.Disjoint.symm _ _ hYX⟩
   rw [Finmap.union_comm_of_disjoint hYX, ← Finmap.union_assoc]
@@ -1800,7 +1796,7 @@ private theorem HasType.subst_of_cut_link {G R : Context Atom}
       rfl)
   subst hG'
   have hw : w ∉ R := fun hw => hd w (Finmap.mem_insert.mpr (Or.inl rfl)) hw
-  rw [insert_union_comm (Finmap.disjoint_empty R) hw, Finmap.empty_union]
+  rw [insert_union_comm, Finmap.empty_union]
   exact HasType.subst hr hw
 
 /-- Preservation for the axiom cut. -/
@@ -1843,7 +1839,7 @@ private theorem HasType.step_tensorParr {Γ : Context Atom}
     hXY _ (mem_lift.mpr ⟨x, hx, rfl⟩) (mem_lift.mpr ⟨x, hy, rfl⟩)
   have hG₀ : G = X₀ ∪ Y₀ := mapKeys_injective (liftName_injective 0) (by
     change G.lift = (X₀ ∪ Y₀).lift
-    rw [lift_union hXY₀]
+    rw [lift_union]
     exact hG)
   subst hG₀
   obtain ⟨Z, a'', b'', he', hr', hz⟩ := hr.input_inv
@@ -1863,7 +1859,7 @@ private theorem HasType.step_tensorParr {Γ : Context Atom}
     · exact var_zero_not_mem_lift X₀ hk
     · exact disjoint_lift hd.1 k hk hkR
   have hin := HasType.cut hp hr₂ hXR
-  rw [union_insert_right (var_zero_not_mem_lift X₀), ← lift_union hd.1] at hin
+  rw [union_insert_right (var_zero_not_mem_lift X₀), ← lift_union] at hin
   have hdisj : Finmap.Disjoint Y₀ (X₀ ∪ R) :=
     (Finmap.disjoint_union_right _ _ _).mpr ⟨Finmap.Disjoint.symm _ _ hXY₀, hd.2⟩
   rw [Finmap.union_comm_of_disjoint hXY₀, Finmap.union_assoc]
@@ -2057,14 +2053,14 @@ private theorem HasType.step_commTensorLeft {Γ : Context Atom}
     rw [mapKeys_insert, ← lift_lift] at hl1
     exact hl1
   have hin := HasType.cut hp' hr' (disjoint_insert_var_zero_lift hdR'.2)
-  rw [insert_union_comm (disjoint_lift hdR'.2) (var_zero_not_mem_lift R),
-    ← lift_union hdR'.2] at hin
+  rw [insert_union_comm,
+    ← lift_union] at hin
   have hdisj : Finmap.Disjoint (X₀ ∪ R) Y₀ :=
     (Finmap.disjoint_union_left _ _ _).mpr
       ⟨Finmap.Disjoint.symm _ _ hYX, Finmap.Disjoint.symm _ _ hdR'.1⟩
   have hout := HasType.tensor hin hq' hdisj
     (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁.2, hxR⟩) hxG₁.1
-  rw [insert_union_comm hdR hxR, Finmap.union_comm_of_disjoint hYX, Finmap.union_assoc,
+  rw [insert_union_comm, Finmap.union_comm_of_disjoint hYX, Finmap.union_assoc,
     Finmap.union_comm_of_disjoint hdR'.1, ← Finmap.union_assoc]
   exact hout
 
@@ -2139,12 +2135,12 @@ private theorem HasType.step_commTensorRight {Γ : Context Atom}
     rw [lift_insert, insert_insert_comm (liftName_zero_ne_var_zero x)]
     exact hq
   have hin := HasType.cut hq' hr (disjoint_insert_of hxR hdR'.2)
-  rw [insert_union_comm hdR'.2 hxR] at hin
+  rw [insert_union_comm] at hin
   have hdisj : Finmap.Disjoint X₀ (Y₀ ∪ R) :=
     (Finmap.disjoint_union_right _ _ _).mpr ⟨hXY₀, hdR'.1⟩
   have hout := HasType.tensor hp' hin hdisj hxG₁.1
     (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁.2, hxR⟩)
-  rw [insert_union_comm hdR hxR, Finmap.union_assoc]
+  rw [insert_union_comm, Finmap.union_assoc]
   exact hout
 
 /-- A typed cut against an output on another channel always takes a
@@ -2237,9 +2233,9 @@ private theorem HasType.step_commParr {Γ : Context Atom}
       ((G₁.lift.insert (PiCalculus.Name.var 0) a).insert (PiCalculus.liftName 0 x) b) R.lift :=
     disjoint_insert_of hxRl (disjoint_insert_var_zero_lift hdR)
   have hin := HasType.cut hp' hq' hdl
-  rw [insert_union_comm (disjoint_insert_var_zero_lift hdR) hxRl,
-    insert_union_comm (disjoint_lift hdR) (var_zero_not_mem_lift R), ← lift_union hdR] at hin
-  rw [insert_union_comm hdR hxR]
+  rw [insert_union_comm,
+    insert_union_comm, ← lift_union] at hin
+  rw [insert_union_comm]
   exact HasType.parr hin (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁, hxR⟩)
 
 /-- Preservation for the left selection commuting conversion. -/
@@ -2255,8 +2251,8 @@ private theorem HasType.step_commSelectLeft {Γ : Context Atom}
     rw [lift_insert, insert_insert_comm (liftName_zero_ne_var_zero x)]
     exact hp
   have hin := HasType.cut hp' hr (disjoint_insert_of hxR hdR)
-  rw [insert_union_comm hdR hxR] at hin
-  rw [insert_union_comm hdR hxR]
+  rw [insert_union_comm] at hin
+  rw [insert_union_comm]
   exact HasType.oplusLeft hin (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁, hxR⟩)
 
 /-- Preservation for the right selection commuting conversion. -/
@@ -2272,8 +2268,8 @@ private theorem HasType.step_commSelectRight {Γ : Context Atom}
     rw [lift_insert, insert_insert_comm (liftName_zero_ne_var_zero x)]
     exact hp
   have hin := HasType.cut hp' hr (disjoint_insert_of hxR hdR)
-  rw [insert_union_comm hdR hxR] at hin
-  rw [insert_union_comm hdR hxR]
+  rw [insert_union_comm] at hin
+  rw [insert_union_comm]
   exact HasType.oplusRight hin (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁, hxR⟩)
 
 /-- Preservation for the choice commuting conversion. -/
@@ -2293,8 +2289,8 @@ private theorem HasType.step_commChoice {Γ : Context Atom}
     exact hq
   have hinp := HasType.cut hp' hr (disjoint_insert_of hxR hdR)
   have hinq := HasType.cut hq' hr (disjoint_insert_of hxR hdR)
-  rw [insert_union_comm hdR hxR] at hinp hinq
-  rw [insert_union_comm hdR hxR]
+  rw [insert_union_comm] at hinp hinq
+  rw [insert_union_comm]
   exact HasType.with hinp hinq (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁, hxR⟩)
 
 /-- Preservation for the `⊥` commuting conversion. -/
@@ -2307,7 +2303,7 @@ private theorem HasType.step_commBot {Γ : Context Atom}
   obtain ⟨G₁, rfl, hxG₁, rfl⟩ := peel_cut_context hx he
   obtain ⟨hxR, hdR⟩ := disjoint_insert_left hd
   have hin := HasType.cut hp hr hdR
-  rw [insert_union_comm hdR hxR]
+  rw [insert_union_comm]
   exact HasType.bot hin (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁, hxR⟩)
 
 /-- Preservation for the `⊤` commuting conversion. -/
@@ -2319,7 +2315,7 @@ private theorem HasType.step_commTop {Γ : Context Atom}
   obtain ⟨X, he, hx⟩ := hl.emptyChoice_inv
   obtain ⟨G₁, rfl, hxG₁, -⟩ := peel_cut_context hx he
   obtain ⟨hxR, hdR⟩ := disjoint_insert_left hd
-  rw [insert_union_comm hdR hxR]
+  rw [insert_union_comm]
   exact HasType.top (by rw [Finmap.mem_union, not_or]; exact ⟨hxG₁, hxR⟩)
 
 /-- Type preservation for one-step reduction (Wadler, Theorem 1). -/
