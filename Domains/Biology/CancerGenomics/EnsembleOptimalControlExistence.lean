@@ -83,7 +83,7 @@ private theorem abs_box_le {R : ℝ} (hR : 0 ≤ R) (x : Fin n → ℝ) (i : Fin
 private theorem box_eq_self {R : ℝ} {x : Fin n → ℝ} (hx : ∀ i, |x i| ≤ R) : box R x = x := by
   funext i
   obtain ⟨h1, h2⟩ := abs_le.mp (hx i)
-  show max (-R) (min (x i) R) = x i
+  change max (-R) (min (x i) R) = x i
   rw [min_eq_left h2, max_eq_right h1]
 
 private theorem norm_box_sub_le (R : ℝ) (x y : Fin n → ℝ) :
@@ -92,7 +92,7 @@ private theorem norm_box_sub_le (R : ℝ) (x y : Fin n → ℝ) :
   rw [Pi.sub_apply, Real.norm_eq_abs]
   calc |box R x i - box R y i|
       = |max (min (x i) R) (-R) - max (min (y i) R) (-R)| := by
-        show |max (-R) (min (x i) R) - max (-R) (min (y i) R)| = _
+        change |max (-R) (min (x i) R) - max (-R) (min (y i) R)| = _
         rw [max_comm (-R), max_comm (-R)]
     _ ≤ |min (x i) R - min (y i) R| := abs_max_sub_max_le_abs _ _ _
     _ ≤ max |x i - y i| |R - R| := abs_min_sub_min_le_max _ _ _ _
@@ -179,7 +179,7 @@ private theorem exists_picard_solution {G : (Fin n → ℝ) → ℝ → Fin n �
     induction m with
     | zero => exact continuous_const
     | succ m ih =>
-      show Continuous fun t => x₀ + ∫ s in (0 : ℝ)..t, G (picard G d x₀ m s) (d s)
+      change Continuous fun t => x₀ + ∫ s in (0 : ℝ)..t, G (picard G d x₀ m s) (d s)
       exact continuous_const.add (intervalIntegral.continuous_primitive (hii _ ih) 0)
   -- The factorial estimate for successive iterates.
   have hstep : ∀ m : ℕ, ∀ t : ℝ, 0 ≤ t → ‖picard G d x₀ (m + 1) t - picard G d x₀ m t‖ ≤
@@ -189,11 +189,11 @@ private theorem exists_picard_solution {G : (Fin n → ℝ) → ℝ → Fin n �
     | zero =>
       intro t ht
       rw [picard_succ, picard_zero, add_sub_cancel_left]
-      calc ‖∫ s in (0 : ℝ)..t, G (picard G d x₀ 0 s) (d s)‖ ≤ M * |t - 0| :=
-            intervalIntegral.norm_integral_le_of_norm_le_const fun s _ => hGb _ _ (hd' s)
-        _ = M * L ^ 0 * t ^ (0 + 1) / ((0 + 1).factorial : ℝ) := by
-            rw [sub_zero, abs_of_nonneg ht]
-            simp
+      refine (intervalIntegral.norm_integral_le_of_norm_le_const (a := 0) (b := t) (C := M)
+        (f := fun s => G (picard G d x₀ 0 s) (d s)) fun s _ => hGb _ _ (hd' s)).trans
+        (le_of_eq ?_)
+      rw [sub_zero, abs_of_nonneg ht]
+      simp
     | succ m ih =>
       intro t ht
       have h : picard G d x₀ (m + 1 + 1) t - picard G d x₀ (m + 1) t =
@@ -219,6 +219,8 @@ private theorem exists_picard_solution {G : (Fin n → ℝ) → ℝ → Fin n �
         _ = M * L ^ (m + 1) * t ^ (m + 1 + 1) / ((m + 1 + 1).factorial : ℝ) := by
             rw [intervalIntegral.integral_const_mul, integral_pow, hfac,
               zero_pow (by omega : m + 1 + 1 ≠ 0), sub_zero]
+            have h2 : ((m + 1 + 1 : ℕ) : ℝ) ≠ 0 := by positivity
+            field_simp
             push_cast
             ring
   -- A summable majorant on `[0, T]`.
@@ -239,7 +241,7 @@ private theorem exists_picard_solution {G : (Fin n → ℝ) → ℝ → Fin n �
       _ ≤ M * L ^ m * T ^ (m + 1) / (m.factorial : ℝ) := by
           gcongr
       _ = b m := by
-          show _ = M * T * ((L * T) ^ m / (m.factorial : ℝ))
+          change _ = M * T * ((L * T) ^ m / (m.factorial : ℝ))
           ring
   obtain ⟨v, hv⟩ : ∃ v : ℝ → Fin n → ℝ,
       ∀ t ∈ Icc 0 T, Tendsto (fun m => picard G d x₀ m t) atTop (𝓝 (v t)) := by
@@ -277,7 +279,7 @@ private theorem isClosed_stateSet (p : Params n) : IsClosed (stateSet p) := by
     simp [stateSet]
   rw [h]
   exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
-    (isClosed_le (continuous_finset_sum _ fun i _ => continuous_apply i) continuous_const)
+    (isClosed_le (continuous_finsetSum _ fun i _ => continuous_apply i) continuous_const)
 
 private theorem abs_le_of_mem_stateSet {p : Params n} {x : Fin n → ℝ} (hx : x ∈ stateSet p) :
     ∀ i, |x i| ≤ p.K := fun i => by
@@ -333,7 +335,8 @@ private theorem exists_isSolution {Dmax T : ℝ} (hDmax : 0 ≤ Dmax) (hT : 0 �
   obtain ⟨L, M, hL, -, hLip, hBd⟩ := exists_lipschitz_bound Dmax p (p.K + 1)
   obtain ⟨d, hdm, hd', hdD⟩ := exists_measurable_dose hDmax hD
   have hGc : Continuous fun q : (Fin n → ℝ) × ℝ => field Dmax p (box (p.K + 1) q.1) q.2 :=
-    (contDiff_field Dmax p).continuous.comp
+    Continuous.comp (g := fun q : (Fin n → ℝ) × ℝ => field Dmax p q.1 q.2)
+      (f := fun q : (Fin n → ℝ) × ℝ => (box (p.K + 1) q.1, q.2)) (contDiff_field Dmax p).continuous
       (((continuous_box (p.K + 1)).comp continuous_fst).prodMk continuous_snd)
   have hGl : ∀ x y : Fin n → ℝ, ∀ c ∈ Icc 0 Dmax,
       ‖field Dmax p (box (p.K + 1) x) c - field Dmax p (box (p.K + 1) y) c‖ ≤ L * ‖x - y‖ :=
@@ -347,7 +350,9 @@ private theorem exists_isSolution {Dmax T : ℝ} (hDmax : 0 ≤ Dmax) (hT : 0 �
       u t = initialState p + ∫ s in (0 : ℝ)..t, field Dmax p (box (p.K + 1) (u s)) (d s) := hu
   have hgi : IntegrableOn (fun s => field Dmax p (box (p.K + 1) (u s)) (d s)) (Icc 0 T) :=
     Integrable.mono' (integrable_const M)
-      (hGc.comp_aestronglyMeasurable (hum.prodMk hdm.aestronglyMeasurable))
+      (Continuous.comp_aestronglyMeasurable
+        (g := fun q : (Fin n → ℝ) × ℝ => field Dmax p (box (p.K + 1) q.1) q.2)
+        (f := fun s => (u s, d s)) hGc (hum.prodMk hdm.aestronglyMeasurable))
       (Eventually.of_forall fun s => hGb _ _ (hd' s))
   have hcu : ContinuousOn u (Icc 0 T) := by
     have hc := intervalIntegral.continuousOn_primitive_interval (μ := volume) (a := 0) (b := T)
@@ -379,14 +384,14 @@ private theorem exists_isSolution {Dmax T : ℝ} (hDmax : 0 ≤ Dmax) (hT : 0 �
     rw [hbox s hs', hs (hsub hs')]
   -- The first-exit argument.
   have hU : IsOpen {x : Fin n → ℝ | ∀ i, |x i| < p.K + 1} := by
-    simp only [setOf_forall]
+    simp only [ofPred_forall]
     exact isOpen_iInter_of_finite fun i =>
       isOpen_lt (continuous_abs.comp (continuous_apply i)) continuous_const
   have hinU : ∀ x ∈ stateSet p, ∀ i, |x i| < p.K + 1 := fun x hx i =>
     (abs_le_of_mem_stateSet hx i).trans_lt (by linarith)
   set S : Set ℝ := ⋂ r ∈ Icc 0 T, {t | r < t → u r ∈ stateSet p} with hS
   have hSmem : ∀ t, t ∈ S ↔ ∀ r ∈ Icc 0 T, r < t → u r ∈ stateSet p := fun t => by
-    simp only [hS, mem_iInter₂, mem_setOf_eq]
+    simp only [hS, mem_iInter₂, mem_ofPred_eq]
   have hleft : ∀ t ∈ Icc 0 T, t ∈ S → u t ∈ stateSet p := by
     intro t ht htS
     rcases ht.1.eq_or_lt with h0 | h0
@@ -438,7 +443,7 @@ private theorem exists_isSolution {Dmax T : ℝ} (hDmax : 0 ≤ Dmax) (hT : 0 �
       exact isClosed_univ
     · have he : {t : ℝ | r < t → u r ∈ stateSet p} = Iic r := by
         ext t
-        simp only [mem_setOf_eq, mem_Iic]
+        simp only [mem_ofPred_eq, mem_Iic]
         exact ⟨fun h' => not_lt.1 fun hrt => h (h' hrt), fun h' hrt => absurd hrt (not_lt.2 h')⟩
       rw [he]
       exact isClosed_Iic
@@ -516,7 +521,9 @@ private theorem tendsto_of_isSolution {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 
   have hDI : ∀ᵐ s, s ∈ Icc 0 T → D s ∈ Icc 0 Dmax := (ae_restrict_iff' measurableSet_Icc).1 hD.2
   -- The control field along `Y`, component by component.
   have hψc : ∀ i, ContinuousOn (fun s => controlField Dmax p (Y s) i) (Icc 0 T) := fun i =>
-    ((continuous_apply i).comp (continuous_controlField Dmax p)).comp_continuousOn hYc
+    Continuous.comp_continuousOn (g := fun x : Fin n → ℝ => controlField Dmax p x i)
+      (Continuous.comp (g := fun y : Fin n → ℝ => y i) (f := controlField Dmax p)
+        (continuous_apply i) (continuous_controlField Dmax p)) hYc
   have hψb : ∀ i, ∀ s ∈ Icc 0 T, |controlField Dmax p (Y s) i| ≤ M₁ := fun i s hs =>
     (norm_le_pi_norm (controlField Dmax p (Y s)) i).trans (hcf _ (hYs s hs))
   -- Integrability of the field along a curve in the box.
@@ -524,8 +531,12 @@ private theorem tendsto_of_isSolution {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 
       (∀ s ∈ Icc 0 T, ∀ i, |Z s i| ≤ p.K) → E ∈ admissibleDoses T Dmax → ∀ i,
       IntegrableOn (fun s => field Dmax p (Z s) (E s) i) (Icc 0 T) := by
     intro Z E hZ hZb hE i
+    have hc : Continuous fun q : (Fin n → ℝ) × ℝ => field Dmax p q.1 q.2 i :=
+      Continuous.comp (g := fun y : Fin n → ℝ => y i)
+        (f := fun q : (Fin n → ℝ) × ℝ => field Dmax p q.1 q.2)
+        (continuous_apply i) (contDiff_field Dmax p).continuous
     refine Integrable.mono' (integrable_const M)
-      (((continuous_apply i).comp (contDiff_field Dmax p).continuous).comp_aestronglyMeasurable
+      (Continuous.comp_aestronglyMeasurable (f := fun s => (Z s, E s)) hc
         ((hZ.aestronglyMeasurable measurableSet_Icc).prodMk hE.1.aestronglyMeasurable)) ?_
     filter_upwards [hE.2, ae_restrict_mem measurableSet_Icc] with s hs hsI
     exact (norm_le_pi_norm (field Dmax p (Z s) (E s)) i).trans (hBd _ (hZb s hsI) _ hs)
@@ -580,7 +591,7 @@ private theorem tendsto_of_isSolution {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 
           ext s
           by_cases hs : s ∈ Icc 0 t
           · rw [hψ, indicator_of_mem hs, indicator_of_mem hs]
-          · rw [hψ, Set.indicator_apply, if_neg hs, Set.indicator_apply, if_neg hs, mul_zero]
+          · simp only [hψ, Set.indicator_apply, hs, ite_false, mul_zero]
         rw [he, setIntegral_indicator measurableSet_Icc,
           inter_eq_right.2 (Icc_subset_Icc le_rfl ht.2), integral_Icc_eq_integral_Ioc,
           ← intervalIntegral.integral_of_le ht.1]
@@ -655,7 +666,7 @@ private theorem tendsto_of_isSolution {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 
   have hg := MathlibExt.Analysis.ODE.le_mul_exp_of_le_add_integral (u := fun s => ‖X k s - Y s‖)
     (a := ε / 2 / Real.exp (L * T)) hL ((hXc k).sub hYc).norm.integrableOn_Icc
     (fun s _ => norm_nonneg _)
-    (fun s hs => (hkey k s hs).trans (add_le_add_right ((le_abs_self _).trans (hk s hs)) _)) t ht
+    (fun s hs => (hkey k s hs).trans (add_le_add ((le_abs_self _).trans (hk s hs)) le_rfl)) t ht
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)]
   calc ‖X k t - Y t‖ ≤ ε / 2 / Real.exp (L * T) * Real.exp (L * t) := hg
     _ ≤ ε / 2 / Real.exp (L * T) * Real.exp (L * T) := by
@@ -671,7 +682,7 @@ private theorem exists_weakL2Tendsto {T Dmax : ℝ} (hDmax : 0 ≤ Dmax) {Ds : �
     (hDs : ∀ k, Ds k ∈ admissibleDoses T Dmax) :
     ∃ φ : ℕ → ℕ, StrictMono φ ∧ ∃ D ∈ admissibleDoses T Dmax,
       WeakL2Tendsto T (fun k => Ds (φ k)) D := by
-  haveI : Fact ((2 : ENNReal) ≠ ⊤) := ⟨ENNReal.two_ne_top⟩
+  have : Fact ((2 : ENNReal) ≠ ⊤) := ⟨by simp⟩
   let v : ℕ → Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) T)) := fun k => (hDs k).1.toLp (Ds k)
   have hv : ∀ k, v k =ᵐ[volume.restrict (Icc 0 T)] Ds k := fun k => (hDs k).1.coeFn_toLp
   obtain ⟨B, hvB⟩ : ∃ B : ℝ, ∀ k, ‖v k‖ ≤ B :=
@@ -685,10 +696,11 @@ private theorem exists_weakL2Tendsto {T Dmax : ℝ} (hDmax : 0 ≤ Dmax) {Ds : �
       Metric.closedBall (0 : StrongDual ℝ (Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) T)))) B := by
     intro k
     rw [mem_preimage, mem_closedBall_zero_iff]
-    show ‖WeakDual.toStrongDual (StrongDual.toWeakDual (InnerProductSpace.toDual ℝ _ (v k)))‖ ≤ B
+    change ‖WeakDual.toStrongDual (StrongDual.toWeakDual (InnerProductSpace.toDual ℝ _ (v k)))‖ ≤ B
     rw [StrongDual.toStrongDual_toWeakDual, LinearIsometryEquiv.norm_map]
     exact hvB k
-  obtain ⟨x', -, φ, hφ, hlim⟩ := WeakDual.isSeqCompact_closedBall
+  obtain ⟨x', -, φ, hφ, hlim⟩ := WeakDual.isSeqCompact_closedBall ℝ
+    (Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) T)))
     (0 : StrongDual ℝ (Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) T)))) B hw
   set D : Lp ℝ 2 (volume.restrict (Icc (0 : ℝ) T)) :=
     (InnerProductSpace.toDual ℝ _).symm (WeakDual.toStrongDual x') with hD
@@ -735,7 +747,7 @@ private theorem exists_weakL2Tendsto {T Dmax : ℝ} (hDmax : 0 ≤ Dmax) {Ds : �
       simp only [heq] at h
       exact h
     have hle : ∀ a, {a | D a < 0}.indicator D a ≤ 0 := fun a => by
-      simp only [Set.indicator_apply, mem_setOf_eq]
+      simp only [Set.indicator_apply, mem_ofPred_eq]
       split_ifs with h
       exacts [h.le, le_rfl]
     have h0 : ∫ a in Icc 0 T, -{a | D a < 0}.indicator D a = 0 := by
@@ -746,7 +758,7 @@ private theorem exists_weakL2Tendsto {T Dmax : ℝ} (hDmax : 0 ≤ Dmax) {Ds : �
       (hDi.indicator hS).neg).1 h0
     filter_upwards [hae] with a ha
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hi : {a | D a < 0}.indicator D a = D a := indicator_of_mem hlt _
     have ha' : -{a | D a < 0}.indicator D a = 0 := ha
     rw [hi, neg_eq_zero] at ha'
@@ -776,7 +788,7 @@ private theorem exists_weakL2Tendsto {T Dmax : ℝ} (hDmax : 0 ≤ Dmax) {Ds : �
       simp only [heq1, heq2] at h
       exact h
     have hge : ∀ a, 0 ≤ {a | Dmax < D a}.indicator (fun a => D a - Dmax) a := fun a => by
-      simp only [Set.indicator_apply, mem_setOf_eq]
+      simp only [Set.indicator_apply, mem_ofPred_eq]
       split_ifs with h
       exacts [by linarith, le_rfl]
     have hsplit : ∀ a, {a | Dmax < D a}.indicator (fun a => D a - Dmax) a =
@@ -796,7 +808,7 @@ private theorem exists_weakL2Tendsto {T Dmax : ℝ} (hDmax : 0 ≤ Dmax) {Ds : �
     have hae := (integral_eq_zero_iff_of_nonneg hge hgi).1 h0
     filter_upwards [hae] with a ha
     by_contra hlt
-    push_neg at hlt
+    push Not at hlt
     have hi : {a | Dmax < D a}.indicator (fun a => D a - Dmax) a = D a - Dmax :=
       indicator_of_mem hlt _
     have ha' : {a | Dmax < D a}.indicator (fun a => D a - Dmax) a = 0 := ha
@@ -832,7 +844,7 @@ theorem exists_isMinOn_ensembleCost_of_isAdmissible {Θ : Type*} [MeasurableSpac
     fun θ => by
       obtain ⟨-, -, hdT, hA, hAI, -, -, hK, -⟩ := hadm θ
       exact ⟨hKmin.trans_le hK.1, hdT, hA, hAI, initialState_mem_stateSet (hadm θ), hK.2⟩
-  have htc : Continuous (total (n := n)) := continuous_finset_sum _ fun i _ => continuous_apply i
+  have htc : Continuous (total (n := n)) := continuous_finsetSum _ fun i _ => continuous_apply i
   obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
     (hℓ.continuousOn (s := Icc 0 Kmax))
   -- The inner cost of a dose at a parameter.
@@ -860,7 +872,7 @@ theorem exists_isMinOn_ensembleCost_of_isAdmissible {Θ : Type*} [MeasurableSpac
       (μ : Measure Θ)
   swap
   · -- A dose whose inner cost is not integrable has cost `0`, the least possible value.
-    push_neg at hint
+    push Not at hint
     obtain ⟨D, hD, hD'⟩ := hint
     refine ⟨D, hD, isMinOn_iff.2 fun D' _ => ?_⟩
     rw [hJ D, integral_undef hD']
@@ -895,7 +907,7 @@ theorem exists_isMinOn_ensembleCost_of_isAdmissible {Θ : Type*} [MeasurableSpac
       (X := fun k => trajectory Dmax (P θ) T (Ds (φ k))) (fun k => (hXk k).1)
       (fun k t ht => abs_le_of_mem_stateSet ((hXk k).2 t ht)) hY.1
       (fun t ht => abs_le_of_mem_stateSet (hY.2 t ht))
-    have hsub : Ι (0 : ℝ) T ⊆ Icc 0 T := by
+    have hsub : Set.uIoc (0 : ℝ) T ⊆ Icc 0 T := by
       rw [uIoc_of_le hT.le]
       exact Ioc_subset_Icc_self
     refine intervalIntegral.tendsto_integral_filter_of_dominated_convergence (fun _ => C)
