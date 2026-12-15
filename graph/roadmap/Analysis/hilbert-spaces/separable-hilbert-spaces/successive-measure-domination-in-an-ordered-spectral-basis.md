@@ -2,7 +2,7 @@
 
 Let $A$ be self-adjoint on a separable complex Hilbert space $H$, with spectral projections $P_A(E)$ and scalar measures $\mu_v(E)=\langle v,P_A(E)v\rangle$ on Borel sets $E\subseteq\mathbb R$. Write $H_v$ for the closed linear span of $f(A)v$ over all bounded Borel functions $f$.
 
-There is an ordered spectral basis: a finite or countably infinite family of unit vectors $(v_j)$ (empty if $H=\{0\}$) with mutually orthogonal cyclic subspaces $H_{v_j}$ whose Hilbert sum is $H$, such that at each index $j$,
+There is an ordered spectral basis: a sequence of unit vectors indexed either by $j=1,\ldots,N$ for some $N\ge0$ or by all positive integers, with the empty sequence when $H=\{0\}$ with mutually orthogonal cyclic subspaces $H_{v_j}$ whose Hilbert sum is $H$, such that at each index $j$,
 
 $$w\in\left(\bigoplus_{i<j} H_{v_i}\right)^\perp\quad\Longrightarrow\quad \mu_w\ll\mu_{v_j}.$$
 
@@ -10,6 +10,10 @@ In particular $\mu_{v_{j+1}}\ll\mu_{v_j}$ whenever a next vector is present. Dom
 
 ## Depends on
 
+- [Orthogonal complement in a Hilbert space](../hilbert-projection-theorem/orthogonal-complement.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
 - [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the self-adjoint operator need not be bounded.
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the separability assumption is on the ambient Hilbert space.
 - [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md): use the real spectral projections of the given operator.
@@ -27,4 +31,4 @@ Attach reduction of the orthogonal remainder by the spectral projections (Lemma 
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=130), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.3, maximal spectral vector and Lemma 3.15, pp. 117–118; ordered spectral basis, Theorem 3.16 and its immediately following absolute-continuity observation, p. 118. For the meaning of a spectral basis see Lemma 3.4, (3.39)–(3.41), p. 106. The existence result is stated by analogy with that construction; there is no separate detailed proof on p. 118.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=130), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.3, maximal spectral vector and Lemma 3.15, pp. 117–118; ordered spectral basis, Theorem 3.16 and its immediately following absolute-continuity observation, p. 118. For the meaning of a spectral basis see Lemma 3.4, (3.39)–(3.41), p. 106. The existence result is stated by analogy with that construction; there is no separate detailed proof on p. 118. The Hilbert space convention used here is specified in §1.2, p. 48.
