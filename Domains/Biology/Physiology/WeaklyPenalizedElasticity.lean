@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Topology.Algebra.Module.ClosedSubmodule
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
@@ -33,6 +32,12 @@ The elasticity tensor field is only constrained on `Ω`, where the problem lives
 
 The existence and uniqueness of the continuous solution is a Lax–Milgram argument, as for the
 abstract weak problem of `MathlibExt.Analysis.PDE.WeakSolutions.existsUnique_weakSolution`.
+
+The main theorem was stated as a `theorem_wanted` in
+`WantedExt/Biology/WeaklyPenalizedElasticityWanted.lean`; this module proves it and keeps its
+name, so its page stays linked. The Hilbert space behind the proof is
+`MathlibExt.Analysis.PDE.SobolevH10`, and the variational solutions come from
+`MathlibExt.Analysis.InnerProductSpace.CeaLemma`.
 -/
 
 @[expose] public section
@@ -1524,8 +1529,450 @@ theorem exists_unique_discreteSolution (hΩ : IsOpen Ω)
     rw [show liftRaw hΩ hu'mem = (U : DispH hΩ) from congrArg Subtype.val hUU']
   exact ((rawOf_liftRaw hΩ hu'mem i).symm.trans (by rw [hlift])).trans (hurawU i)
 
+theorem rawOf_sub (hΩ : IsOpen Ω) (V W : DispH hΩ) :
+    AEEqOn Ω (rawOf hΩ (V - W)) (rawOf hΩ V - rawOf hΩ W) := by
+  intro i
+  have hmap : H10.value hΩ (DispH.ofLp hΩ (V - W) i) =
+      H10.value hΩ (DispH.ofLp hΩ V i) - H10.value hΩ (DispH.ofLp hΩ W i) := by
+    rw [show DispH.ofLp hΩ (V - W) i = DispH.ofLp hΩ V i - DispH.ofLp hΩ W i from rfl]
+    exact map_sub _ _ _
+  have hval : rawOf hΩ (V - W) i = ⇑(H10.value hΩ (DispH.ofLp hΩ (V - W) i)) := rfl
+  rw [hval, hmap]
+  filter_upwards [Lp.coeFn_sub (H10.value hΩ (DispH.ofLp hΩ V i))
+    (H10.value hΩ (DispH.ofLp hΩ W i))] with x hx
+  rw [hx]
+  rfl
+
+/-- The `[H¹(Ω)]ᵈ` distance between two displacement fields, read in the Hilbert space. -/
+theorem h1Norm_sub_eq (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+    (hw : w ∈ displacementSpace Ω) :
+    h1Norm Ω (v - w) = ‖liftRaw hΩ hv - liftRaw hΩ hw‖ := by
+  rw [← h1Norm_rawOf hΩ (liftRaw hΩ hv - liftRaw hΩ hw)]
+  refine h1Norm_congr hΩ (displacementSpace_sub hΩ hv hw) (rawOf_mem hΩ _) ?_
+  intro i
+  refine Filter.EventuallyEq.symm ((rawOf_sub hΩ (liftRaw hΩ hv) (liftRaw hΩ hw) i).trans ?_)
+  filter_upwards [rawOf_liftRaw hΩ hv i, rawOf_liftRaw hΩ hw i] with x hx hy
+  simp only [Pi.sub_apply, hx, hy]
+
+/-- An orthogonal projection does not increase the norm. -/
+theorem norm_projCLM_apply_le (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : ScalarL2 Ω) :
+    ‖projCLM S g‖ ≤ ‖g‖ := by
+  have hmem : projCLM S g ∈ S.toSubmodule := S.toSubmodule.starProjection_apply_mem g
+  have hzero : ⟪g - projCLM S g, projCLM S g⟫ = 0 :=
+    S.toSubmodule.starProjection_inner_eq_zero g _ hmem
+  have hsplit : ⟪projCLM S g, g⟫ = ‖projCLM S g‖ ^ 2 := by
+    have hcomm := real_inner_comm (g - projCLM S g) (projCLM S g)
+    rw [hzero, inner_sub_right] at hcomm
+    have hself : ⟪projCLM S g, projCLM S g⟫ = ‖projCLM S g‖ ^ 2 := real_inner_self_eq_norm_sq _
+    linarith [hcomm, hself]
+  have hcs : ⟪projCLM S g, g⟫ ≤ ‖projCLM S g‖ * ‖g‖ := real_inner_le_norm _ _
+  rw [hsplit] at hcs
+  rcases eq_or_lt_of_le (norm_nonneg (projCLM S g)) with hzero' | hpos
+  · rw [← hzero']
+    exact norm_nonneg g
+  · nlinarith [hcs, hpos]
+
+/-- The divergence of a divergence-free field vanishes in `L²(Ω)`. -/
+theorem divCLM_eq_zero_of_divFree (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
+    (hv : v ∈ divFreeSpace Ω) : divCLM hΩ (liftRaw hΩ hv.1) = 0 := by
+  refine Lp.ext ?_
+  have hdiv : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+      weakPartial Ω i (rawOf hΩ (liftRaw hΩ hv.1) i) x = weakPartial Ω i (v i) x := by
+    rw [ae_all_iff]
+    exact fun i => weakPartial_congr hΩ (rawOf_mem hΩ _ i) (hv.1 i) (rawOf_liftRaw hΩ hv.1 i) i
+  have hzero := hv.2
+  have hco := Lp.coeFn_zero ℝ 2 (volume.restrict Ω)
+  filter_upwards [coeFn_divCLM hΩ (liftRaw hΩ hv.1), hdiv, hzero, hco] with x hx hy hz hw
+  rw [hx, hw]
+  simp only [weakDiv] at hz ⊢
+  rw [Finset.sum_congr rfl fun i _ => hy i]
+  exact hz
+
+/-- The variational form of the weakly penalized problem, for a solution given as a field. -/
+theorem weaklyPenalizedSolution_variational (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {k : ℝ} {f : Fin d → E d → ℝ} (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω))
+    {u : Fin d → E d → ℝ} (hu : IsWeaklyPenalizedSolution Ω 𝔼 k f u) :
+    ∀ W : DispH hΩ, penalizedForm hΩ 𝔼 k (liftRaw hΩ hu.1) W = loadCLM hΩ hf W := by
+  have hsol : IsWeaklyPenalizedSolution Ω 𝔼 k f (rawOf hΩ (liftRaw hΩ hu.1)) :=
+    isWeaklyPenalizedSolution_congr hΩ (rawOf_mem hΩ _)
+      (fun i => (rawOf_liftRaw hΩ hu.1 i).symm) hu
+  intro W
+  have := (isWeaklyPenalizedSolution_iff hΩ hα h𝔼symm hcoer hcont hf (liftRaw hΩ hu.1)).mp hsol W
+  rwa [penalizedCLM_apply] at this
+
+/-- The variational form of the discrete problem, for a solution given as a field. -/
+theorem discreteSolution_variational (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {k : ℝ} {f : Fin d → E d → ℝ}
+    (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω))
+    {Vh : Submodule ℝ (Fin d → E d → ℝ)}
+    (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω)
+    (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {u : Fin d → E d → ℝ}
+    (hu : IsDiscreteSolution Ω 𝔼 k f Vh S u) :
+    ∀ W ∈ discreteSpace hΩ Vh hVh,
+      discreteForm hΩ 𝔼 k S (liftRaw hΩ (hVh hu.1)) W = loadCLM hΩ hf W := by
+  intro W hW
+  obtain ⟨w, hwVh, hwraw⟩ := rawOf_mem_of_mem_discreteSpace hΩ hVh hW
+  have hwmem : w ∈ displacementSpace Ω := hVh hwVh
+  have humem : u ∈ displacementSpace Ω := hVh hu.1
+  have hdiv : ∀ {a b : Fin d → E d → ℝ}, a ∈ displacementSpace Ω → b ∈ displacementSpace Ω →
+      AEEqOn Ω a b → ∀ᵐ x ∂(volume.restrict Ω), weakDiv Ω a x = weakDiv Ω b x := by
+    intro a b ha hb hab
+    have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+        weakPartial Ω i (a i) x = weakPartial Ω i (b i) x := by
+      rw [ae_all_iff]
+      exact fun i => weakPartial_congr hΩ (ha i) (hb i) (hab i) i
+    filter_upwards [hd] with x hx
+    simp only [weakDiv]
+    exact Finset.sum_congr rfl fun i _ => hx i
+  rw [discreteForm_eq, loadCLM_apply]
+  have h1 : elasticForm Ω 𝔼 (rawOf hΩ (liftRaw hΩ humem)) (rawOf hΩ W) =
+      elasticForm Ω 𝔼 u w :=
+    elasticForm_congr hΩ (rawOf_mem hΩ _) humem (rawOf_mem hΩ _) hwmem
+      (rawOf_liftRaw hΩ humem) hwraw
+  have hUmem : MemLp (weakDiv Ω (rawOf hΩ (liftRaw hΩ humem))) 2 (volume.restrict Ω) :=
+    (Lp.memLp (divCLM hΩ (liftRaw hΩ humem))).ae_eq (coeFn_divCLM hΩ _)
+  have hdiveq := hdiv (rawOf_mem hΩ _) humem (rawOf_liftRaw hΩ humem)
+  have h2 : (∫ x in Ω, k * l2Proj S (weakDiv Ω (rawOf hΩ (liftRaw hΩ humem))) x *
+        weakDiv Ω (rawOf hΩ W) x) =
+      ∫ x in Ω, k * l2Proj S (weakDiv Ω u) x * weakDiv Ω w x := by
+    refine integral_congr_ae ?_
+    have hdw := hdiv (rawOf_mem hΩ W) hwmem hwraw
+    filter_upwards [hdw] with x hy
+    rw [l2Proj_congr S hdiveq hUmem, hy]
+  have h3 : loadForm Ω f (rawOf hΩ W) = loadForm Ω f w := loadForm_congr f hwraw
+  rw [h1, h2, h3]
+  exact hu.2 w hwVh
+
+/-- The `L²(Ω)` norm of a function, read as the norm of its class. -/
+theorem l2Norm_eq_norm {g : E d → ℝ} {G : ScalarL2 Ω} (hg : g =ᵐ[volume.restrict Ω] ⇑G) :
+    l2Norm Ω g = ‖G‖ := by
+  rw [l2Norm, Lp.norm_def]
+  congr 1
+  exact eLpNorm_congr_ae hg
+
+/-- The divergence of a field, as the class of the statement's `weakDiv`. -/
+theorem coeFn_divCLM_liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) :
+    weakDiv Ω v =ᵐ[volume.restrict Ω] ⇑(divCLM hΩ (liftRaw hΩ hv)) := by
+  have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+      weakPartial Ω i (v i) x = weakPartial Ω i (rawOf hΩ (liftRaw hΩ hv) i) x := by
+    rw [ae_all_iff]
+    exact fun i =>
+      weakPartial_congr hΩ (hv i) (rawOf_mem hΩ _ i) (rawOf_liftRaw hΩ hv i).symm i
+  filter_upwards [hd, coeFn_divCLM hΩ (liftRaw hΩ hv)] with x hx hy
+  rw [hy]
+  simp only [weakDiv]
+  exact Finset.sum_congr rfl fun i _ => hx i
+
+/-- The arithmetic of the error estimate, over plain real numbers: the triangle inequality, the
+coercivity bound on the error and the bound on the trial function combine into the stated
+constant. -/
+theorem error_arith {α γ D C err e q a1 a2 a3 kk : ℝ} (hα : 0 < α) (hγ : 0 < γ)
+    (hD : 0 ≤ D) (hCdef : C = 1 + γ / α + D / α + D ^ 2 / α) (hkk : 0 < kk)
+    (ha1 : 0 ≤ a1) (ha2 : 0 ≤ a2) (ha3 : 0 ≤ a3)
+    (htri : err ≤ q + e) (he : e ≤ γ / α * q + D / α * a1 + D ^ 2 / α * a3)
+    (hqle : q ≤ a2 + 1 / kk * a3) :
+    err ≤ C * (a1 + a2 + (1 / kk + 1) * a3) := by
+  have hγα : 0 < γ / α := by positivity
+  have hDα : 0 ≤ D / α := by positivity
+  have hD2α : 0 ≤ D ^ 2 / α := by positivity
+  have hkinv : 0 < 1 / kk := by positivity
+  have c1 : D / α ≤ C := by rw [hCdef]; nlinarith
+  have c2 : 1 + γ / α ≤ C := by rw [hCdef]; nlinarith
+  have c3 : D ^ 2 / α ≤ C := by rw [hCdef]; nlinarith
+  have hstep : err ≤ (1 + γ / α) * (a2 + 1 / kk * a3) + D / α * a1 + D ^ 2 / α * a3 := by
+    have hq : (1 + γ / α) * q ≤ (1 + γ / α) * (a2 + 1 / kk * a3) :=
+      mul_le_mul_of_nonneg_left hqle (by positivity)
+    nlinarith
+  have t1 : D / α * a1 ≤ C * a1 := mul_le_mul_of_nonneg_right c1 ha1
+  have t2 : (1 + γ / α) * a2 ≤ C * a2 := mul_le_mul_of_nonneg_right c2 ha2
+  have t3 : (1 + γ / α) * (1 / kk * a3) ≤ C * (1 / kk * a3) :=
+    mul_le_mul_of_nonneg_right c2 (by positivity)
+  have t4 : D ^ 2 / α * a3 ≤ C * a3 := mul_le_mul_of_nonneg_right c3 ha3
+  nlinarith
+
+set_option maxHeartbeats 1000000 in
+-- The proof carries the whole estimate in one place: two variational equations, the coercivity
+-- of the discrete form, a Cauchy-Schwarz bound on the penalty mismatch and the final
+-- arithmetic, each over the deep product space, so elaboration needs more than the default.
+/-- **Céa-type error estimate for the weakly penalized problem.** The constant depends only on
+the coercivity and continuity constants, the penalty, and the norm of the divergence operator,
+so it does not depend on the discretization. -/
+theorem weaklyPenalized_error_bound (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α) (hαγ : α ≤ γ)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {k : ℝ} (hk : 0 < k) {f : Fin d → E d → ℝ}
+    (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω))
+    (Vfun : ℝ → Submodule ℝ (Fin d → E d → ℝ))
+    (hVfun : ∀ h, 0 < h → (Vfun h : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω)
+    (Sfun : ℝ → ClosedSubmodule ℝ (ScalarL2 Ω))
+    {uk : Fin d → E d → ℝ} (hukSol : IsWeaklyPenalizedSolution Ω 𝔼 k f uk)
+    {ustar : Fin d → E d → ℝ} (hustar : ustar ∈ divFreeSpace Ω)
+    {uperp : Fin d → E d → ℝ}
+    (huperp : uperp ∈ h1OrthogonalIn Ω (displacementSpace Ω) (divFreeSpace Ω))
+    (hdecomp : AEEqOn Ω uk (ustar + (1 / k) • uperp)) :
+    ∃ C > (0 : ℝ), ∀ h, 0 < h → ∀ uh, IsDiscreteSolution Ω 𝔼 k f (Vfun h) (Sfun h) uh →
+      ∀ y ∈ discreteDivFreeSpace Ω (Vfun h) (Sfun h),
+      ∀ z ∈ h1OrthogonalIn Ω (Vfun h) (discreteDivFreeSpace Ω (Vfun h) (Sfun h)),
+        h1Norm Ω (uk - uh) ≤ C * (l2Norm Ω (l2Proj (Sfun h) (weakDiv Ω uperp) -
+          weakDiv Ω uperp) + h1Norm Ω (ustar - y) + (1 / k + 1) * h1Norm Ω (uperp - z)) := by
+  classical
+  set D := ‖divCLM hΩ‖ with hD
+  have hDnn : 0 ≤ D := norm_nonneg _
+  set C := (1 + γ / α) + D / α + D ^ 2 / α with hC
+  have hγ : 0 < γ := lt_of_lt_of_le hα hαγ
+  have hCpos : 0 < C := by positivity
+  refine ⟨C, hCpos, fun h hh uh hdisc y hy z hz => ?_⟩
+  -- the elastic form, as a continuous bilinear map
+  set A := penalizedCLM hΩ hα h𝔼symm hcoer hcont 0 with hA
+  have hAapply : ∀ V W : DispH hΩ, A V W = elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) := by
+    intro V W
+    rw [hA, penalizedCLM_apply, penalizedForm, zero_mul, add_zero]
+  have hAbound : ∀ V W : DispH hΩ, |A V W| ≤ γ * ‖V‖ * ‖W‖ := by
+    intro V W
+    rw [hAapply]
+    have hb := abs_elasticForm_le hΩ hcont (rawOf_mem hΩ V) (rawOf_mem hΩ W)
+    rwa [h1Norm_rawOf, h1Norm_rawOf] at hb
+  -- the lifted data
+  have hukmem : uk ∈ displacementSpace Ω := hukSol.1
+  have huhmem : uh ∈ displacementSpace Ω := hVfun h hh hdisc.1
+  have hymem : y ∈ displacementSpace Ω := hVfun h hh hy.1
+  have hzmem : z ∈ displacementSpace Ω := hVfun h hh hz.1
+  set Uk := liftRaw hΩ hukmem with hUk
+  set Us := liftRaw hΩ hustar.1 with hUs
+  set Up := liftRaw hΩ huperp.1 with hUp
+  set Uh := liftRaw hΩ huhmem with hUh
+  set Y := liftRaw hΩ hymem with hY
+  set Z := liftRaw hΩ hzmem with hZ
+  set Wh := discreteSpace hΩ (Vfun h) (hVfun h hh) with hWh
+  -- the discrete trial function and the error
+  set Vp := Y + (1 / k) • Z with hVp
+  have hYmem : Y ∈ Wh := (mem_discreteSpace_iff hΩ _ _ _).mpr ⟨y, hy.1, rawOf_liftRaw hΩ hymem⟩
+  have hZmem : Z ∈ Wh := (mem_discreteSpace_iff hΩ _ _ _).mpr ⟨z, hz.1, rawOf_liftRaw hΩ hzmem⟩
+  have hVpmem : Vp ∈ Wh := Wh.add_mem hYmem (Wh.smul_mem _ hZmem)
+  have hUhmem : Uh ∈ Wh :=
+    (mem_discreteSpace_iff hΩ _ _ _).mpr ⟨uh, hdisc.1, rawOf_liftRaw hΩ huhmem⟩
+  set Eh := Uh - Vp with hEh
+  have hEhmem : Eh ∈ Wh := Wh.sub_mem hUhmem hVpmem
+  -- the two variational equations
+  set Bd := discreteCLM hΩ hα h𝔼symm hcoer hcont k (Sfun h) with hBd
+  have hdiscEq : ∀ W ∈ Wh, Bd Uh W = loadCLM hΩ hf W := by
+    intro W hW
+    rw [hBd, discreteCLM_apply]
+    exact discreteSolution_variational hΩ hf (hVfun h hh) (Sfun h) hdisc W hW
+  have hcontEq : ∀ W : DispH hΩ,
+      A Uk W + k * ⟪divCLM hΩ Uk, divCLM hΩ W⟫ = loadCLM hΩ hf W := by
+    intro W
+    have := weaklyPenalizedSolution_variational hΩ hα h𝔼symm hcoer hcont hf hukSol W
+    rw [penalizedForm] at this
+    rw [hAapply]
+    exact this
+  -- the divergence of the solution and of the discrete trial function
+  have hdivUs : divCLM hΩ Us = 0 := divCLM_eq_zero_of_divFree hΩ hustar
+  have hUkeq : Uk = Us + (1 / k) • Up := by
+    refine rawOf_injective hΩ ?_
+    intro i
+    refine (rawOf_liftRaw hΩ hukmem i).trans ?_
+    have hsum := rawOf_add hΩ Us ((1 / k) • Up) i
+    have hsmul := rawOf_smul hΩ (1 / k) Up i
+    refine Filter.EventuallyEq.symm (hsum.trans ?_)
+    filter_upwards [hdecomp i, rawOf_liftRaw hΩ hustar.1 i, rawOf_liftRaw hΩ huperp.1 i, hsmul]
+      with x hx hy' hz' hw
+    simp only [Pi.add_apply, hw, Pi.smul_apply, smul_eq_mul]
+    rw [show rawOf hΩ Us i x = ustar i x from hy',
+      show rawOf hΩ Up i x = uperp i x from hz', hx]
+    simp [Pi.add_apply, Pi.smul_apply]
+  have hdivUk : divCLM hΩ Uk = (1 / k) • divCLM hΩ Up := by
+    rw [hUkeq, map_add, map_smul, hdivUs, zero_add]
+  have hPY : projCLM (Sfun h) (divCLM hΩ Y) = 0 := by
+    have hdiveq : weakDiv Ω (rawOf hΩ Y) =ᵐ[volume.restrict Ω] weakDiv Ω y := by
+      have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+          weakPartial Ω i (rawOf hΩ Y i) x = weakPartial Ω i (y i) x := by
+        rw [ae_all_iff]
+        exact fun i => weakPartial_congr hΩ (rawOf_mem hΩ Y i) (hymem i)
+          (rawOf_liftRaw hΩ hymem i) i
+      filter_upwards [hd] with x hx
+      simp only [weakDiv]
+      exact Finset.sum_congr rfl fun i _ => hx i
+    have hUmem : MemLp (weakDiv Ω (rawOf hΩ Y)) 2 (volume.restrict Ω) :=
+      (Lp.memLp (divCLM hΩ Y)).ae_eq (coeFn_divCLM hΩ Y)
+    have hzero : l2Proj (Sfun h) (weakDiv Ω (rawOf hΩ Y)) =ᵐ[volume.restrict Ω] 0 := by
+      rw [l2Proj_congr (Sfun h) hdiveq hUmem]
+      exact hy.2
+    have hae : ⇑(projCLM (Sfun h) (divCLM hΩ Y)) =ᵐ[volume.restrict Ω] 0 :=
+      (l2Proj_weakDiv hΩ (Sfun h) Y).symm.trans hzero
+    exact Lp.ext (hae.trans (Lp.coeFn_zero ℝ 2 (volume.restrict Ω)).symm)
+  -- the error equation
+  have hkey : Bd Eh Eh = A (Uk - Vp) Eh +
+      ⟪divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Z), divCLM hΩ Eh⟫ := by
+    have hsplit : Bd Eh Eh = Bd Uh Eh - Bd Vp Eh := by
+      have hmap : Bd Eh = Bd Uh - Bd Vp := by
+        rw [hEh, map_sub]
+      rw [hmap]
+      exact sub_apply (Bd Uh) (Bd Vp) Eh
+    have hBdVp : Bd Vp Eh =
+        A Vp Eh + k * ⟪projCLM (Sfun h) (divCLM hΩ Vp), divCLM hΩ Eh⟫ := by
+      rw [hBd, discreteCLM_apply, discreteForm, hAapply]
+    have hPVp : projCLM (Sfun h) (divCLM hΩ Vp) = (1 / k) • projCLM (Sfun h) (divCLM hΩ Z) := by
+      rw [hVp, map_add, map_add, map_smul, map_smul, hPY, zero_add]
+    have hAsub : A (Uk - Vp) Eh = A Uk Eh - A Vp Eh := by
+      have hmap : A (Uk - Vp) = A Uk - A Vp := by
+        rw [map_sub]
+      rw [hmap]
+      exact sub_apply (A Uk) (A Vp) Eh
+    rw [hsplit, hdiscEq Eh hEhmem, ← hcontEq Eh, hBdVp, hdivUk, hPVp, hAsub]
+    rw [real_inner_smul_left, real_inner_smul_left, inner_sub_left]
+    field_simp
+    ring
+  -- the bound on the error
+  have hcoercive := isCoercive_discreteCLM hΩ hα h𝔼symm hcoer hcont hk (Sfun h)
+  obtain ⟨α', hα', hco'⟩ := hcoercive
+  have hEhbound : α * ‖Eh‖ * ‖Eh‖ ≤ Bd Eh Eh := by
+    have hc := isCoercive_discreteCLM hΩ hα h𝔼symm hcoer hcont hk (Sfun h)
+    obtain ⟨α'', hα'', hco''⟩ := hc
+    have hdiag : α * ‖Eh‖ * ‖Eh‖ ≤ Bd Eh Eh := by
+      have hCo : α * ‖Eh‖ * ‖Eh‖ ≤ (discreteCLM hΩ hα h𝔼symm hcoer hcont k (Sfun h)) Eh Eh := by
+        have hexp := discreteCLM_apply hΩ hα h𝔼symm hcoer hcont k (Sfun h) Eh Eh
+        rw [hexp, discreteForm]
+        have helastic : α * ‖Eh‖ * ‖Eh‖ ≤ elasticForm Ω 𝔼 (rawOf hΩ Eh) (rawOf hΩ Eh) := by
+          have hcc := hcoer (rawOf hΩ Eh) (rawOf_mem hΩ Eh)
+          rw [h1Norm_rawOf] at hcc
+          calc α * ‖Eh‖ * ‖Eh‖ = α * ‖Eh‖ ^ 2 := by ring
+            _ ≤ _ := hcc
+        have hpen : 0 ≤ k * ⟪projCLM (Sfun h) (divCLM hΩ Eh), divCLM hΩ Eh⟫ := by
+          have hnn := inner_projCLM_self_nonneg (Sfun h) (divCLM hΩ Eh)
+          positivity
+        linarith
+      rwa [hBd]
+    exact hdiag
+  have hrhs : Bd Eh Eh ≤ (γ * ‖Uk - Vp‖ + D * (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ +
+      D * ‖Up - Z‖)) * ‖Eh‖ := by
+    have h1 : A (Uk - Vp) Eh ≤ γ * ‖Uk - Vp‖ * ‖Eh‖ :=
+      le_of_abs_le (hAbound (Uk - Vp) Eh)
+    have h2 : ⟪divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Z), divCLM hΩ Eh⟫ ≤
+        (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + D * ‖Up - Z‖) * (D * ‖Eh‖) := by
+      have hcs : ⟪divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Z), divCLM hΩ Eh⟫ ≤
+          ‖divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Z)‖ * ‖divCLM hΩ Eh‖ := real_inner_le_norm _ _
+      have hsplit : divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Z) =
+          (divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Up)) +
+            projCLM (Sfun h) (divCLM hΩ Up - divCLM hΩ Z) := by
+        rw [map_sub]
+        abel
+      have hnorm1 : ‖divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Z)‖ ≤
+          ‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + D * ‖Up - Z‖ := by
+        rw [hsplit]
+        refine (norm_add_le _ _).trans ?_
+        have hfirst : ‖divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Up)‖ =
+            ‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ :=
+          norm_sub_rev _ _
+        have hsecond : ‖projCLM (Sfun h) (divCLM hΩ Up - divCLM hΩ Z)‖ ≤ D * ‖Up - Z‖ := by
+          refine (norm_projCLM_apply_le (Sfun h) _).trans ?_
+          rw [← map_sub]
+          exact (divCLM hΩ).le_opNorm (Up - Z)
+        rw [hfirst]
+        linarith
+      have hnorm2 : ‖divCLM hΩ Eh‖ ≤ D * ‖Eh‖ := (divCLM hΩ).le_opNorm Eh
+      refine hcs.trans ?_
+      exact mul_le_mul hnorm1 hnorm2 (norm_nonneg _)
+        (by positivity)
+    rw [hkey]
+    calc A (Uk - Vp) Eh + ⟪divCLM hΩ Up - projCLM (Sfun h) (divCLM hΩ Z), divCLM hΩ Eh⟫
+        ≤ γ * ‖Uk - Vp‖ * ‖Eh‖ +
+          (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + D * ‖Up - Z‖) * (D * ‖Eh‖) :=
+            add_le_add h1 h2
+      _ = (γ * ‖Uk - Vp‖ +
+            D * (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + D * ‖Up - Z‖)) * ‖Eh‖ := by
+          ring
+  -- divide by the norm of the error
+  have hEhnorm : α * ‖Eh‖ ≤ γ * ‖Uk - Vp‖ +
+      D * (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + D * ‖Up - Z‖) := by
+    rcases eq_or_lt_of_le (norm_nonneg Eh) with hzero | hpos
+    · rw [← hzero, mul_zero]
+      have h1 : 0 ≤ ‖Uk - Vp‖ := norm_nonneg _
+      have h2 : 0 ≤ ‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ := norm_nonneg _
+      have h3 : 0 ≤ ‖Up - Z‖ := norm_nonneg _
+      positivity
+    · have hle := hEhbound.trans hrhs
+      exact le_of_mul_le_mul_right (by linarith [hle]) hpos
+  -- translate to the quantities of the statement
+  have hUkVp : ‖Uk - Vp‖ ≤ ‖Us - Y‖ + (1 / k) * ‖Up - Z‖ := by
+    have hsplit : Uk - Vp = (Us - Y) + (1 / k) • (Up - Z) := by
+      rw [hUkeq, hVp, smul_sub]
+      abel
+    rw [hsplit]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_smul, Real.norm_eq_abs, abs_of_pos (by positivity : (0 : ℝ) < 1 / k)]
+  have htri : ‖Uk - Uh‖ ≤ ‖Uk - Vp‖ + ‖Eh‖ := by
+    have hrw : Uk - Uh = (Uk - Vp) - Eh := by
+      rw [hEh]
+      abel
+    rw [hrw]
+    exact norm_sub_le _ _
+  have hPterm : 0 ≤ ‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ := norm_nonneg _
+  have ha2 : 0 ≤ ‖Us - Y‖ := norm_nonneg _
+  have ha3 : 0 ≤ ‖Up - Z‖ := norm_nonneg _
+  have hkinv : 0 < 1 / k := by positivity
+  have hbound : ‖Uk - Uh‖ ≤ C * (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + ‖Us - Y‖ +
+      (1 / k + 1) * ‖Up - Z‖) := by
+    have hEhdiv : ‖Eh‖ ≤ (γ * ‖Uk - Vp‖ +
+        D * (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + D * ‖Up - Z‖)) / α :=
+      (le_div_iff₀' hα).mpr (by linarith [hEhnorm])
+    have hUkVpnn : 0 ≤ ‖Uk - Vp‖ := norm_nonneg _
+    rw [hC]
+    have hγα : γ / α * ‖Uk - Vp‖ ≤ γ / α * (‖Us - Y‖ + (1 / k) * ‖Up - Z‖) := by
+      have : 0 ≤ γ / α := by positivity
+      exact mul_le_mul_of_nonneg_left hUkVp this
+    have hone : ‖Uk - Vp‖ ≤ ‖Us - Y‖ + (1 / k) * ‖Up - Z‖ := hUkVp
+    have hDα : 0 ≤ D / α := by positivity
+    have hD2α : 0 ≤ D ^ 2 / α := by positivity
+    have hexpand : (γ * ‖Uk - Vp‖ +
+        D * (‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ + D * ‖Up - Z‖)) / α =
+        γ / α * ‖Uk - Vp‖ + D / α * ‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ +
+          D ^ 2 / α * ‖Up - Z‖ := by
+      field_simp
+      ring
+    rw [hexpand] at hEhdiv
+    exact error_arith hα hγ hDnn hC hk hPterm ha2 ha3 htri hEhdiv hUkVp
+  have hl2 : l2Norm Ω (l2Proj (Sfun h) (weakDiv Ω uperp) - weakDiv Ω uperp) =
+      ‖projCLM (Sfun h) (divCLM hΩ Up) - divCLM hΩ Up‖ := by
+    refine l2Norm_eq_norm ?_
+    have hdivae : weakDiv Ω uperp =ᵐ[volume.restrict Ω] ⇑(divCLM hΩ Up) :=
+      coeFn_divCLM_liftRaw hΩ huperp.1
+    have hdiveq : weakDiv Ω uperp =ᵐ[volume.restrict Ω] weakDiv Ω (rawOf hΩ Up) := by
+      have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+          weakPartial Ω i (uperp i) x = weakPartial Ω i (rawOf hΩ Up i) x := by
+        rw [ae_all_iff]
+        exact fun i => weakPartial_congr hΩ (huperp.1 i) (rawOf_mem hΩ Up i)
+          (rawOf_liftRaw hΩ huperp.1 i).symm i
+      filter_upwards [hd] with x hx
+      simp only [weakDiv]
+      exact Finset.sum_congr rfl fun i _ => hx i
+    have hmem : MemLp (weakDiv Ω uperp) 2 (volume.restrict Ω) :=
+      (Lp.memLp (divCLM hΩ Up)).ae_eq hdivae.symm
+    have hproj : l2Proj (Sfun h) (weakDiv Ω uperp) =ᵐ[volume.restrict Ω]
+        ⇑(projCLM (Sfun h) (divCLM hΩ Up)) := by
+      rw [l2Proj_congr (Sfun h) hdiveq hmem]
+      exact l2Proj_weakDiv hΩ (Sfun h) Up
+    filter_upwards [hproj, hdivae, Lp.coeFn_sub (projCLM (Sfun h) (divCLM hΩ Up)) (divCLM hΩ Up)]
+      with x hx hy hw
+    simp only [Pi.sub_apply, hx, hy, hw]
+  rw [h1Norm_sub_eq hΩ hukmem huhmem, h1Norm_sub_eq hΩ hustar.1 hymem,
+    h1Norm_sub_eq hΩ huperp.1 hzmem, hl2]
+  exact hbound
+
 end Bridge
 
+-- The pointwise positivity of the tensor is part of the statement as the source gives it; this
+-- proof rests on the coercivity hypothesis instead, so the linter sees it unused.
+set_option linter.unusedVariables false in
 /-- **Error estimate for the weakly penalized elasticity problem.** Let `Ω ⊆ ℝᵈ` be a bounded
 Lipschitz domain, `X₀ = [H¹₀(Ω)]ᵈ` with the `[H¹(Ω)]ᵈ` norm `‖·‖₁`, and `𝔼` an elasticity tensor
 with the major symmetry `𝔼ᵢⱼₖₗ = 𝔼ₖₗᵢⱼ` and positive on nonzero symmetric matrices on `Ω`,
@@ -1551,7 +1998,7 @@ unique solvability by the Lax–Milgram lemma, decomposition (B.3), discrete pro
 Lemma 1, estimate (B.8) for `k = k_h`, and Corollary 2, (B.21). The Lipschitz regularity of `Ω`,
 `X₀ = [H¹₀(Ω)]ᵈ`, the `[H¹(Ω)]ᵈ` inner product for the orthogonal complements, the closedness of
 `Sʰ` and the finite dimension of `X₀ʰ` make the source's setting precise. -/
-theorem_wanted weaklyPenalized_error_estimate {d : ℕ} {Ω : Set (E d)}
+theorem weaklyPenalized_error_estimate {d : ℕ} {Ω : Set (E d)}
     (hΩ : IsBoundedLipschitzDomain Ω)
     (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
@@ -1577,6 +2024,13 @@ theorem_wanted weaklyPenalized_error_estimate {d : ℕ} {Ω : Set (E d)}
       ∀ y ∈ discreteDivFreeSpace Ω (V h) (S h),
       ∀ z ∈ h1OrthogonalIn Ω (V h) (discreteDivFreeSpace Ω (V h) (S h)),
         h1Norm Ω (uk - uh) ≤ C * (l2Norm Ω (l2Proj (S h) (weakDiv Ω uperp) - weakDiv Ω uperp) +
-          h1Norm Ω (ustar - y) + (1 / k + 1) * h1Norm Ω (uperp - z))
+          h1Norm Ω (ustar - y) + (1 / k + 1) * h1Norm Ω (uperp - z)) := by
+  have hopen : IsOpen Ω := hΩ.1
+  refine ⟨exists_unique_weaklyPenalizedSolution hopen hα h𝔼symm hcoer hcont hk hf,
+    fun h hh => ?_, fun uk hukSol ustar hustar uperp huperp hdecomp => ?_⟩
+  · have : FiniteDimensional ℝ (V h) := hVfin h hh
+    exact exists_unique_discreteSolution hopen hα h𝔼symm hcoer hcont hk hf (V h) (hV h hh) (S h)
+  · exact weaklyPenalized_error_bound hopen hα hαγ h𝔼symm hcoer hcont hk hf V hV S hukSol
+      hustar huperp hdecomp
 
 end WantedExt.Biology.WeaklyPenalizedElasticityWanted
