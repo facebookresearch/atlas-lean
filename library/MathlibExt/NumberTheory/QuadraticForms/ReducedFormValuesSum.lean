@@ -147,8 +147,8 @@ $$\sum_{n \ge 1} \sum_{m \in \mathbb{Z}} \bigl(x - q(m, n)\bigr)_+ \le
 where `x_+ = max x 0`. Here `n ≥ 1` is written `k + 1` for `k : ℕ`.
 
 Source: recomputed; Oesterlé states the inequality and refers to the announced article [Oe] for it:
-J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312) and §3.3, Exemples 1) (p. 316). -/
+[J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3 (p. 312) and §3.3,
+Exemples 1) (p. 316))][oesterle1985nombres]. -/
 theorem tsum_tsum_max_sub_reducedForm_le {a b c : ℤ} (ha : 0 < a) (hba : |b| ≤ a) (hac : a ≤ c)
     {x : ℝ} (hx : 0 ≤ x) :
     ∑' k : ℕ, ∑' m : ℤ,
