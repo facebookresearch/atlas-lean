@@ -55,6 +55,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-! ## A. The measure for parameters in `[0, 1)` -/
 
+omit [DecidableEq V] in
 lemma edgeProductW_nonneg_of_nonneg
     (G : SimpleGraph V) [DecidableRel G.Adj]
     {pf : Sym2 V -> Real} (hpf : forall e, 0 <= pf e)
@@ -119,6 +120,7 @@ lemma bcProbW_sum_eq_one_of_nonneg
 
 /-! ## B. Holley's condition and monotonicity -/
 
+omit [DecidableEq V] in
 lemma edgeProductW_cross_params_of_nonneg
     (G : SimpleGraph V) [DecidableRel G.Adj]
     {pf1 pf2 : Sym2 V -> Real}
