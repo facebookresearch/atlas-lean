@@ -30,7 +30,6 @@ $(\mathcal{A}, \mathcal{F})$ on $\mathbb{Z}^d$, whether $A$ has a winning strate
 ## Proof depends on
 
 - [Emptiness of a subshift of finite type reduces to the domino game](emptiness-reduces-to-the-domino-game.md)
-- [Whether the first player can win the domino game within $T$ moves is decidable](winning-within-t-moves-is-decidable.md)
 - [Emptiness of subshifts of finite type is $\Sigma^0_1$-complete in dimension at least 2](../emptiness-of-sfts-is-sigma01-complete.md)
 - [Σ₁ is the class of recursively enumerable predicates](../../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 - [Decidability transfers along mapping reductions](../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
@@ -38,13 +37,18 @@ $(\mathcal{A}, \mathcal{F})$ on $\mathbb{Z}^d$, whether $A$ has a winning strate
 - [Tychonoff's theorem](../../../../Topology/compactness/tychonoff-theorem.md)
 - [Finite topological spaces are compact](../../../../Topology/compactness/finite-topological-space-compact.md)
 
-## Proof
+## Informally uses
 
-The source argues case by case.
+- [Whether the first player can win the domino game within $T$ moves is decidable](winning-within-t-moves-is-decidable.md)
 
-- If $f_A(s) = 0$, then $A$ occurs at most once in $s$, so $A$ can win only within a bounded number of moves, which is
-  decidable by the method of the [bounded-time theorem](winning-within-t-moves-is-decidable.md) (Proposition 4 of the
-  source).
+## Expansion
+
+This page is still to expand: the source argues case by case, and each case rests on a construction that has no page
+yet.
+
+- If $f_A(s) = 0$, then $A$ occurs at most once in $s$, so $A$ can win only within a bounded number of moves; the
+  source's Proposition 4 decides this for every turn order of the form $wB^\omega$, by the method of the
+  [bounded-time theorem](winning-within-t-moves-is-decidable.md).
 - If $f_A(s) > 1/2$, then $AA$ occurs in $s$ with bounded gaps, and $A$ builds, cell by cell, isolated copies of a
   pattern of $\mathcal{F}$ that $B$ cannot all disturb; so $A$ wins exactly when $\mathcal{F}$ is nonempty, which is decidable.
 - If $1/3 < f_A(s) \le 1/2$, the [reduction for alternating play](emptiness-reduces-to-the-domino-game.md) still works.
@@ -56,13 +60,18 @@ The source argues case by case.
   direction $(1, 0, \dots, 0)$, itself included, assign to it; $B$ can play the majority of these cells around every
   cell, and $A$ wins by compactness when the subshift is empty.
 - Turn orders with a single occurrence of $AA$, and those with $0 < f_A(s) \le 1/3$ and a single occurrence of $ABA$, use
-  larger neighbourhoods; for the first of these the source gives only a proof sketch, and in both it checks local
-  strategies by computer enumeration.
+  larger neighbourhoods; for the first of these the version of the source read gives only a proof sketch, and in both
+  it checks local strategies by computer enumeration.
 
 For $d \ge 2$, $\mathrm{DP}(\mathbb{Z}^d)$ is not decidable, by its
-[$\Sigma^0_1$-completeness](../emptiness-of-sfts-is-sigma01-complete.md) and the undecidability of halting, so neither is
-$\mathrm{nadgame}_s(\mathbb{Z}^d)$.
+[$\Sigma^0_1$-completeness](../emptiness-of-sfts-is-sigma01-complete.md), where $\Sigma^0_1$ is the class $\Sigma_1$ of the
+linked computability pages, and the undecidability of halting, so neither is $\mathrm{nadgame}_s(\mathbb{Z}^d)$.
+
+A good expansion gives each construction a page of its own: the source's Proposition 4 for turn orders $wB^\omega$; the
+strategy by which $A$ builds isolated copies of a forbidden pattern when $f_A(s) > 1/2$; the reduction for
+$1/3 < f_A(s) \le 1/2$; its variant with letters in $\mathcal{A}^9 \cup \{\blacksquare\}$ for $0 < f_A(s) \le 1/3$; and the
+two cases with a single occurrence of $AA$ or of $ABA$, the first of which needs a settled source for its proof.
 
 ## Sources
 
-- B. Hellouin de Menibus and R. Pallen, "Two-player domino games", in *Twenty Years of Theoretical and Practical Synergies (CiE 2024)*, Lecture Notes in Computer Science 14773, pp. 139–152, Springer, 2024, doi:[10.1007/978-3-031-64309-5_12](https://doi.org/10.1007/978-3-031-64309-5_12); read in arXiv:2310.19759v2: Theorem 3 and its proof case by case, with Proposition 4, in Section 5 (Non-alternating play), with the numbering of that version.
+- B. Hellouin de Menibus and R. Pallen, "Two-player domino games", in *Twenty Years of Theoretical and Practical Synergies (CiE 2024)*, Lecture Notes in Computer Science 14773, pp. 139–152, Springer, 2024, doi:[10.1007/978-3-031-64309-5_12](https://doi.org/10.1007/978-3-031-64309-5_12); read in arXiv:2310.19759v2: Theorem 3 and its proof case by case, with Proposition 4, in Section 5 (Non-alternating play), with the numbering of that version; that version gives the case of a single occurrence of $AA$ as a proof sketch.

@@ -34,8 +34,8 @@ wins it.
 
 A *strategy* for a player assigns a legal move to each position in which that player is to move. The player
 *applies* it in a play if each of their moves is the one it assigns, and it is a *winning strategy* if the player wins
-every play in which they apply it. As the source notes, a player has a winning strategy exactly when the game is
-winning for that player.
+every play in which they apply it. That a player has a winning strategy exactly when the game is winning for that
+player is [a lemma of its own](winning-strategies-and-winning-positions.md).
 
 The *domino game problem* on $E$, $\mathrm{dgame}(E)$, asks, given an SFT presentation $(\mathcal{A}, \mathcal{F})$ on
 $\mathbb{Z}^d$, whether $A$ has a winning strategy in $\Gamma(\mathcal{A}, \mathcal{F}, E)$.

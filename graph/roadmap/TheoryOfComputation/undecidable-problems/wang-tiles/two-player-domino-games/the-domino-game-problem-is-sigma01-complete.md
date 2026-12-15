@@ -6,13 +6,11 @@ $\mathbb{Z}^d$, given the alphabet and the forbidden patterns, is $\Sigma^0_1$-c
 **Theorem.** Let $d \ge 2$, and code SFT presentations $(\mathcal{A}, \mathcal{F})$ on $\mathbb{Z}^d$ by natural numbers in a
 standard computable way. The [domino game problem](the-two-player-domino-game.md) $\mathrm{dgame}(\mathbb{Z}^d)$, which asks
 whether $A$ has a winning strategy in $\Gamma(\mathcal{A}, \mathcal{F}, \mathbb{Z}^d)$, is $\Sigma^0_1$-complete under many-one
-reductions: it is in [$\Sigma_1$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md), and every predicate $P$
-on $\mathbb{N}$ in $\Sigma_1$
+reductions, where $\Sigma^0_1$ is the class [$\Sigma_1$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md) of
+the linked page: it is in $\Sigma_1$, and every predicate $P$ on $\mathbb{N}$ in $\Sigma_1$
 [many-one reduces](../../../computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md) to it, by a
 computable $f$ with $P(x)$ if and only if $f(x) \in \mathrm{dgame}(\mathbb{Z}^d)$. In particular $\mathrm{dgame}(\mathbb{Z}^d)$ is
 not [decidable](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md).
-
-For $d = 1$ the source leaves the question open, and conjectures that $\mathrm{dgame}(\mathbb{Z})$ is decidable.
 
 ## Depends on
 
@@ -41,6 +39,11 @@ reduction. The halting predicate is recursively enumerable, hence in $\Sigma_1$,
 $\mathrm{dgame}(\mathbb{Z}^d)$; a decision procedure for $\mathrm{dgame}(\mathbb{Z}^d)$ would then decide halting, which is
 impossible.
 
+## Remarks
+
+The source's claims beyond the statement above. Section 6 (Remarks and open questions), under "Complexity for
+$d = 1$": "Conjecture 2. The Domino game problem is decidable on $\mathbb{Z}$."
+
 ## Sources
 
-- B. Hellouin de Menibus and R. Pallen, "Two-player domino games", in *Twenty Years of Theoretical and Practical Synergies (CiE 2024)*, Lecture Notes in Computer Science 14773, pp. 139–152, Springer, 2024, doi:[10.1007/978-3-031-64309-5_12](https://doi.org/10.1007/978-3-031-64309-5_12); read in arXiv:2310.19759v2: Theorem 1 of Section 3 (Complexity of the Domino game problem), proved by Propositions 1 (membership) and 2 (hardness), Section 2.2 for the classes and reductions, and Conjecture 2 in Section 6 for $d = 1$, with the numbering of that version.
+- B. Hellouin de Menibus and R. Pallen, "Two-player domino games", in *Twenty Years of Theoretical and Practical Synergies (CiE 2024)*, Lecture Notes in Computer Science 14773, pp. 139–152, Springer, 2024, doi:[10.1007/978-3-031-64309-5_12](https://doi.org/10.1007/978-3-031-64309-5_12); read in arXiv:2310.19759v2: Theorem 1 of Section 3 (Complexity of the Domino game problem), proved by Propositions 1 (membership) and 2 (hardness), Section 2.2 for the classes and reductions, and Conjecture 2 in Section 6, with the numbering of that version.

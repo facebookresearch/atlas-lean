@@ -6,28 +6,49 @@ boxes $\{-n, \dots, n\}^d$: $B$ wins on $\mathbb{Z}^d$ exactly when $B$ wins on 
 **Lemma.** Let $d > 0$, let $(\mathcal{A}, \mathcal{F})$ be an SFT presentation on $\mathbb{Z}^d$, and let
 $\Lambda_n = \{-n, \dots, n\}^d$. Then $B$ wins the [domino game](the-two-player-domino-game.md)
 $\Gamma(\mathcal{A}, \mathcal{F}, \mathbb{Z}^d)$ if and only if $B$ wins $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$ for every $n \ge 1$.
-Equivalently, $A$ has a winning strategy in $\Gamma(\mathcal{A}, \mathcal{F}, \mathbb{Z}^d)$ if and only if $A$ has a winning
-strategy in $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$ for some $n \ge 1$.
+Equivalently, since a player has a [winning strategy](winning-strategies-and-winning-positions.md) exactly when the game
+is winning for that player, $A$ has a winning strategy in $\Gamma(\mathcal{A}, \mathcal{F}, \mathbb{Z}^d)$ if and only if $A$ has
+a winning strategy in $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$ for some $n \ge 1$.
 
 ## Depends on
 
 - [The two-player domino game](the-two-player-domino-game.md)
+- [A player has a winning strategy in the domino game exactly when the game is winning for that player](winning-strategies-and-winning-positions.md)
 
 ## Proof depends on
 
-None.
+- [A player has a winning strategy in the domino game exactly when the game is winning for that player](winning-strategies-and-winning-positions.md)
 
 ## Proof
 
-If $B$ has a winning strategy on $\mathbb{Z}^d$, then $B$ wins on $\Lambda_n$ by applying it and passing whenever it names
-a cell outside $\Lambda_n$. Conversely, if $B$ wins each finite game $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$, then $B$ has a
-strategy $S_n$ there that keeps every position winning for $B$ once it is. Since the set of moves
-$\mathbb{Z}^d \times \mathcal{A}$ is not compact, add the pass as a point at infinity, and let $B$ apply a limit strategy
-$S_\infty$ of the $S_n$: on each pattern $p$, $S_\infty(p) = (i, a)$ only if $S_n(p) = (i, a)$ for infinitely many $n$, and
-$S_\infty(p)$ is a pass only if $S_n(p)$ is a pass for infinitely many $n$ or the moves $S_n(p)$ are arbitrarily far from
-$0$. In a finite beginning of a play in which $B$ applies $S_\infty$, $A$ has played only in some box $\Lambda_n$; each
-move of $B$ agrees with some $S_k$, $k \ge n$, once moves outside $\Lambda_n$ are read as passes, so every position
-reached is winning for $B$ in $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$ and none is final.
+The argument uses winning positions only. The positions winning for $A$ in $\Gamma(\mathcal{A}, \mathcal{F}, E)$ are built in
+stages indexed by ordinals: stage $0$ holds the final positions, and a position enters at the first stage at which its
+defining condition holds of the earlier stages. Two facts follow by induction on the stage.
+
+1. *A win of $A$ inside a box survives anything placed outside it.* If $(p, \rho)$ is winning for $A$ in
+   $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$, then for every $E \supseteq \Lambda_n$ (a larger box, or $\mathbb{Z}^d$) and
+   every pattern $q$ with support in $E \setminus \Lambda_n$, the position $(p \cup q, \rho)$ is winning for $A$ in
+   $\Gamma(\mathcal{A}, \mathcal{F}, E)$. A final position stays final, since its forbidden pattern stays in place; a
+   move of $A$ inside $\Lambda_n$ stays legal; a move of $B$ inside $\Lambda_n$ leads to a position covered by the
+   induction; and a move of $B$ outside $\Lambda_n$ adds a tile to $q$ while leaving the box position that a pass would
+   leave, which is winning for $A$ at an earlier stage.
+2. *A win of $A$ on $\mathbb{Z}^d$ is a win on some box.* If $(p, \rho)$ is winning for $A$ in
+   $\Gamma(\mathcal{A}, \mathcal{F}, \mathbb{Z}^d)$, then it is winning for $A$ in $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$ for
+   some $n$ with $\Lambda_n$ containing the support of $p$. For a final position any such $n$ works, and for a position of
+   $A$ the box of the position its winning move leads to works. For a position $(p, B)$, the pass leads to $(p, A)$,
+   which by induction is winning for $A$ in some $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_{n_0})$; only finitely many moves of
+   $B$ use a cell of $\Lambda_{n_0}$, and by induction each leads to a position winning for $A$ in some box
+   $\Lambda_{n_m}$. Let $n$ be the largest of $n_0$ and the $n_m$. In $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$, a move of $B$
+   inside $\Lambda_{n_0}$ leads to a position that fact 1, with $q$ empty, makes winning for $A$ there, and the pass and
+   every move of $B$ outside $\Lambda_{n_0}$ lead to positions that fact 1, applied to $(p, A)$ in $\Lambda_{n_0}$, makes
+   winning for $A$ there. So $(p, B)$ is winning for $A$ in $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$.
+
+If $A$ wins on $\mathbb{Z}^d$, fact 2 at the starting position gives a box on which $A$ wins; if $A$ wins on a box
+$\Lambda_n$, fact 1 with $q$ empty and $E = \mathbb{Z}^d$ gives that $A$ wins on $\mathbb{Z}^d$. Since $B$ wins exactly when
+$A$ does not, this is the lemma; the equivalent form for strategies follows from the
+[equivalence of strategies and winning positions](winning-strategies-and-winning-positions.md). The source proves the
+converse direction through a limit of strongly winning strategies on the boxes; the induction on stages above replaces
+that limit.
 
 ## Sources
 

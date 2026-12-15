@@ -13,8 +13,8 @@ $$
 \mathrm{DP}(\mathbb{Z}^d) = \{ (\mathcal{A}, \mathcal{F}) : X_{\mathcal{F}} = \emptyset \},
 $$
 
-is $\Sigma^0_1$-complete under many-one reductions: it is in
-[$\Sigma_1$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md), and every predicate $P$ on $\mathbb{N}$ in
+is $\Sigma^0_1$-complete under many-one reductions, where $\Sigma^0_1$ is the class
+[$\Sigma_1$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md) of the linked page: it is in $\Sigma_1$, and every predicate $P$ on $\mathbb{N}$ in
 $\Sigma_1$ [many-one reduces](../../computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 to it, by a computable $f$ with $P(x)$ if and only if $f(x) \in \mathrm{DP}(\mathbb{Z}^d)$.
 
