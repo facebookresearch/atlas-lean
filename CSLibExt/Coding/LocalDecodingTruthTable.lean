@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Complexity.BooleanFunctions.Certificate
 public import CSLibExt.Complexity.BooleanFunctions.OSSS
 public import Mathlib.InformationTheory.Hamming
 
@@ -42,15 +43,6 @@ def trace (w : J → Bool) : DecisionTree J → List J
   | .leaf _ => []
   | .node i yes no => i :: (if w i then trace w yes else trace w no)
 
-/-- **Query depth.** The largest number of queries on any root-to-leaf branch of $T$.
-
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §24.4, Lemma 24.4.6, pp. 473–474 (query budget). -/
-def depth : DecisionTree J → ℕ
-  | .leaf _ => 0
-  | .node _ yes no => max (depth yes) (depth no) + 1
-
 /-- **Costed simulation.** Given a procedure $A$ returning an answer bit and a natural-number
 cost at each coordinate, traverse $T$ using those computed bits. Return the output bit and the
 sum of the costs of the calls plus one step for each node and the final leaf visited.
@@ -81,15 +73,15 @@ repeated calls and visited nodes, is proved here.
 theorem simulate_spec (A : J → Bool × ℕ) (T : DecisionTree J) :
     let w := fun i ↦ (A i).1
     let L := trace w T
-    (simulate A T).1 = T.eval w ∧ L.length ≤ depth T ∧
+    (simulate A T).1 = T.eval w ∧ L.length ≤ T.depth ∧
       (simulate A T).2 = 1 + L.length + (L.map fun i ↦ (A i).2).sum := by
   induction T with
-  | leaf b => simp [simulate, DecisionTree.eval, trace, depth]
+  | leaf b => simp [simulate, DecisionTree.eval, trace, DecisionTree.depth]
   | node i yes no hy hn =>
     dsimp only at hy hn ⊢
     cases h : (A i).1 <;>
-      simp only [simulate, DecisionTree.eval, trace, depth, h, Bool.false_eq_true, ↓reduceIte,
-        List.length_cons, List.map_cons, List.sum_cons] <;>
+      simp only [simulate, DecisionTree.eval, trace, DecisionTree.depth, h, Bool.false_eq_true,
+        ↓reduceIte, List.length_cons, List.map_cons, List.sum_cons] <;>
       exact ⟨by tauto, by omega, by omega⟩
 
 private lemma sum_cost_le (A : J → Bool × ℕ) {K : ℕ} (h : ∀ i, (A i).2 ≤ K) (L : List J) :
@@ -115,7 +107,7 @@ decoder and at most one tenth error in the encoded truth table, the source obtai
 least two thirds on each input. Here a finite seed count and the bound 1+q(K+1) are proved for
 the supplied cost model. -/
 theorem worst_input_recovery [Fintype J] [Fintype R] (E : (I → Bool) → J → Bool)
-    (T : I → R → DecisionTree J) {q K : ℕ} (hq : ∀ i r, depth (T i r) ≤ q)
+    (T : I → R → DecisionTree J) {q K : ℕ} (hq : ∀ i r, (T i r).depth ≤ q)
     (hlocal : ∀ f w, 10 * hammingDist w (E f) ≤ Fintype.card J → ∀ i,
       2 * Fintype.card R ≤ 3 * #{r | (T i r).eval w = f i})
     (f : I → Bool) (A : J → Bool × ℕ) (hA : ∀ j, (A j).2 ≤ K)
