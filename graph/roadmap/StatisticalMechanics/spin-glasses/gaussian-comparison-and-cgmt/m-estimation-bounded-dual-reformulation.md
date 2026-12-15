@@ -22,6 +22,11 @@ is equivalent to $\min_{w\in\mathcal S_w}J_n(w)$ with probability approaching on
 
 None.
 
+## Expansion
+
+- Prove that an optimal point $(w_*, v_*, u_*)$ of the min-max problem with $u$ unconstrained satisfies $u_* \in \frac{1}{\sqrt n}\,\partial\mathcal L(v_*)$ and $v_* = z - \sqrt n A w_*$ (Thrampoulidis, Abbasi and Hassibi, proof of Lemma A.2).
+- Prove that the spectral norm of the Gaussian matrix $A$ is bounded by a constant with probability approaching one as $n \to \infty$ (used without proof in Thrampoulidis, Abbasi and Hassibi, proof of Lemma A.2, citing Vershynin).
+
 ## Sources
 
 - C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Identifying the (PO), Lemma A.2. (arXiv:1601.06233v1)
