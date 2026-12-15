@@ -17,4 +17,4 @@ None.
 
 ## Sources
 
-- W. Kirsch, *An invitation to random Schrödinger operators*, in M. Disertori et al., *Random Schrödinger operators*, Panoramas et Synthèses 25, Société Mathématique de France, Paris, 2008, pp. 1–119, §3.1, definition of the kinetic energy operator. [Open copy, arXiv:0709.3707v1](https://arxiv.org/pdf/0709.3707v1).
+- W. Kirsch, *An invitation to random Schrödinger operators*, in M. Disertori et al., *Random Schrödinger operators*, Panoramas et Synthèses 25, Société Mathématique de France, Paris, 2008, pp. 1–119, §3.1. [Open copy, arXiv:0709.3707v1](https://arxiv.org/pdf/0709.3707v1).
