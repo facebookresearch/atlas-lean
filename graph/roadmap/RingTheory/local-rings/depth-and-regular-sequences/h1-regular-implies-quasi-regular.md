@@ -24,8 +24,6 @@ then $f_1, \ldots, f_r$ is $M$-quasi-regular.
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Family Complex](../../../CategoryTheory/homological-algebra/resolutions-and-derived-functors/koszul-complexes-of-finite-families/family-complex.md)
 
-## Proof depends on
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 15.31 (Koszul regular sequences), Tag 062I, <https://stacks.math.columbia.edu/tag/062I>.
