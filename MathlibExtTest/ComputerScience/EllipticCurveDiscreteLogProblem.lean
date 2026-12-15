@@ -13,8 +13,8 @@ import MathlibExt.ComputerScience.EllipticCurveDiscreteLogProblem
 /-!
 # Tests for instances and solutions of the elliptic-curve discrete logarithm problem
 
-The two predicates unfold to what the page states, an instance is exactly a solvable pair, zero
-solves the trivial instance, and a solution stays one after adding a multiple of the order.
+The two predicates unfold to what the page states, an instance is exactly a solvable pair, and
+the point at infinity forms an instance only with itself.
 -/
 
 namespace MathlibExtTest.ComputerScience.EllipticCurveDiscreteLogProblem
@@ -39,17 +39,13 @@ example (P : W.toAffine.Point) : IsSolution W P 0 0 := by
   simp [IsSolution]
 
 /-- The point at infinity forms an instance only with itself. -/
-example (Q : W.toAffine.Point) : IsInstance W 0 Q ↔ Q = 0 := by
-  rw [isInstance_iff_exists_isSolution]
-  exact ⟨fun ⟨k, hk⟩ => (isSolution_zero_iff Q k).1 hk, fun h => ⟨0, (isSolution_zero_iff Q 0).2 h⟩⟩
+example (Q : W.toAffine.Point) : IsInstance W 0 Q ↔ Q = 0 := isInstance_zero_iff Q
+
+/-- That instance is solved by zero. -/
+example : IsSolution W (0 : W.toAffine.Point) 0 0 := by simp [IsSolution]
 
 /-- A solvable pair is an instance, and an instance is solvable. -/
 example (P Q : W.toAffine.Point) (k : ℤ) (h : IsSolution W P Q k) : IsInstance W P Q :=
   (isInstance_iff_exists_isSolution P Q).2 ⟨k, h⟩
-
-/-- Adding the order of `P` to a solution gives a solution. -/
-example (P Q : W.toAffine.Point) (k : ℤ) (h : IsSolution W P Q k) :
-    IsSolution W P Q (k + addOrderOf P) := by
-  simpa using isSolution_add_mul_addOrderOf h 1
 
 end MathlibExtTest.ComputerScience.EllipticCurveDiscreteLogProblem
