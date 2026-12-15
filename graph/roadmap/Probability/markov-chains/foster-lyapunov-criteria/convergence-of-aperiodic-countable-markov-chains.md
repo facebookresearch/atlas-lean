@@ -19,6 +19,10 @@ In particular $P^n(x,y)\to\pi(y)$ for each $x,y$. The conclusion concerns laws a
 - [Positive recurrence and stationary probability on a countable state space](stationary-probability-and-positive-recurrence.md): use recurrence of the irreducible product chain with stationary probability $\pi\otimes\pi$.
 - [Strong Markov property at an almost surely finite stopping time](../markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md): apply it to the meeting time of the two coordinates of the product chain.
 
+## Expansion
+
+State two inputs of the cited proof that have no page yet. Lemma 5.6.5 (Durrett, p. 313): if a state $x$ has period one, then $P^m(x,x)>0$ for all large $m$, which rests on a fact about sets of positive integers closed under addition with greatest common divisor one; it makes the product chain irreducible and is the only place the proof uses aperiodicity. The hitting step (p. 314): the irreducible recurrent product chain started from $\delta_x\otimes\pi$ reaches the pair $(x,x)$ almost surely, which is Theorem 5.3.2 (p. 282): if $x$ is recurrent and $\rho_{xy}>0$, then $y$ is recurrent and $\rho_{yx}=1$. Recurrence of the product chain itself follows from the stationary-probability page listed above.
+
 ## Sources
 
 - R. Durrett, [*Probability: Theory and Examples*](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf), 5th ed., Cambridge University Press (2019), §5.6, Lemmas 5.6.4–5.6.5 and Theorem 5.6.6, pp. 312–314, including the total-variation conclusion at the end of the proof.

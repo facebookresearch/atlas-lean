@@ -12,6 +12,10 @@ The following are equivalent: $E_x[\tau_x^+]<\infty$ for some $x$; $E_x[\tau_x^+
 
 - [Strong Markov property at an almost surely finite stopping time](../markov-and-strong-markov-properties/strong-markov-chain-ae-finite.md)
 
+## Expansion
+
+State three intermediate results of the cited proofs, each with its source page. Theorem 5.5.7 (Durrett, p. 302): for a recurrent state $x$ and $T=\inf\{n\ge1:X_n=x\}$, the excursion measure $\mu_x(y)=\sum_{n\ge0}P_x(X_n=y,\,T>n)$ is a stationary measure. Theorem 5.5.9 (p. 304): an irreducible recurrent chain has a stationary measure that is unique up to constant multiples. Theorem 5.5.10 (p. 305): if a stationary distribution $\pi$ exists, every state $y$ with $\pi(y)>0$ is recurrent; its proof (pp. 305–306) uses Theorem 5.3.1 (p. 282).
+
 ## Sources
 
 - R. Durrett, [*Probability: Theory and Examples*](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf), 5th ed., Cambridge University Press (2019), §5.5, Theorems 5.5.11–5.5.12, pp. 306–307, for the return-time formula and equivalence; Theorem 5.5.15, p. 308, for uniqueness.
