@@ -9,7 +9,7 @@ Let $m$ and $n$ be positive integers, $K$ a [field](../../../../Algebra/rings-an
 ## Expansion
 
 - Define bitableaux, standard bitableaux, two-line arrays and the map $\mathrm{KRS}$ from standard bitableaux to monomials of $K[X]$ (Bruns–Conca, §§1 and 4).
-- Prove that $\mathrm{KRS}$ is injective and surjective (Bruns–Conca, Theorem 4.4).
+- Prove that inserting the bottom row of a two-line array entry by entry, while placing each top-row entry in the position its insertion adds, inverts $\mathrm{KRS}$ (asserted in Bruns–Conca, §4, before Theorem 4.4).
 
 ## Sources
 
