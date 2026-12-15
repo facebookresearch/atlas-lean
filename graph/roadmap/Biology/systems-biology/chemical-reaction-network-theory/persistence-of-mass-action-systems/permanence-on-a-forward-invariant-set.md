@@ -10,6 +10,14 @@ $$
 
 If $D\cap\mathbb R_{>0}^d$ is empty, the requirement on trajectories is vacuous.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define forward invariant sets and forward trajectories of a dynamical system on $\mathbb R_{\geq0}^d$ (§2.3).

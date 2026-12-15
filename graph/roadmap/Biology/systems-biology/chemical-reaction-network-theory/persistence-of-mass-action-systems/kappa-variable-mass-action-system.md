@@ -20,6 +20,10 @@ Here $\kappa_{P\to P'}$ is the coordinate of $\kappa$ indexed by the reaction $P
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, SIAM J. Appl. Math. 73 (2013), 305–329, DOI [10.1137/100812355](https://doi.org/10.1137/100812355); arXiv copy <https://arxiv.org/abs/1010.3050>, Section 2.2, Definition 2.6 and equation (2.1), PDF p. 4.
