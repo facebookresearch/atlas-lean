@@ -9,14 +9,19 @@ $\mathcal{O}_{Y,y} \to \mathcal{O}_{X,x}$ is flat and the fibre $X_y \to \operat
 
 ## Depends on
 
-- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md)
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
+- [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for
+  étaleness
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md), for flatness
 
 ## Proof depends on
 
+- [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md),
+  the Noetherian case of the openness of the flat locus
+- [Étaleness of a flat algebra at a prime](../../../RingTheory/algebras-and-differentials/the-tale-locus/is-etale-at-iff-map-eq-of-flat.md), on a flat
+  neighbourhood of $x$
 - [Openness of the flat locus of a finitely presented module](openness-of-the-flat-locus-finite-presentation.md)
-- [Openness of the flat locus](../../../RingTheory/not-yet-classified/is-open-set-of-flat-localization-at-prim.md)
-- [Étaleness of a flat algebra at a prime](../../../RingTheory/algebras-and-differentials/the-tale-locus/is-etale-at-iff-map-eq-of-flat.md)
+
+Its other inputs are listed under Expansion.
 
 ## Sources
 
