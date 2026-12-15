@@ -57,7 +57,7 @@ $\sigma_\varepsilon^2 + \tau b^2$, and the confidence interval) and the conditio
   estimator after it.
 - Y. Zhang and J. Bradic, "High-dimensional semi-supervised learning: in search of optimal
   inference of the mean", Biometrika 109(2) (2022), 387–403, doi:10.1093/biomet/asab042
-  (not read).
+  (not read; unverified).
 -/
 
 @[expose] public section
