@@ -17,19 +17,15 @@ $$
 \leq C\delta^{-\alpha}\prod_{j=1}^d\left(\delta^{d/q}\#\mathbb T_j\right).
 $$
 
-The norm uses Lebesgue measure. For $q=\infty$, $q/d=\infty$ and $d/q=0$. Empty families are allowed, with an empty sum equal to zero.
+The norm is the [$L^{q/d}$ norm](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md) for Lebesgue measure. For $q=\infty$, $q/d=\infty$ and $d/q=0$. Empty families are allowed, with an empty sum equal to zero.
 
 ## Depends on
 
 None.
 
-## Proof depends on
-
-None: the inequality above defines $K^*$ and asserts no estimate.
-
 ## Expansion
 
-Quantify the fixed direction neighborhoods, which the source leaves as sufficiently small. Keep the endpoint global estimate in this definition distinct from the local endpoint statement in Theorem 1.15.
+- Define the neighborhoods of $e_1,\ldots,e_d$ in $\mathbb S^{d-1}$ that contain the long-side directions of the tubes in $\mathbb T_1,\ldots,\mathbb T_d$ (Bennett–Carbery–Tao, Section 1).
 
 ## Sources
 

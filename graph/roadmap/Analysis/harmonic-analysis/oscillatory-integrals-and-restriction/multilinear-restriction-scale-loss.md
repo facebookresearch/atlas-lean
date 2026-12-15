@@ -1,6 +1,6 @@
 # Multilinear restriction estimates with scale loss
 
-Fix $d\geq2$ and the parametrized [transversal multilinear restriction setup](transversal-multilinear-restriction-setup.md): parameter domains $U_j$, hypersurface parametrizations $\Sigma_j:U_j\to\mathbb R^d$, and [Fourier extension operators](fourier-extension-operator-hypersurface.md) $E_j$, for $1\leq j\leq d$. Let $A,\nu>0$. For $x\in U_j$ let $Y_j(x)=\bigwedge_{k=1}^{d-1}\partial\Sigma_j(x)/\partial x_k$, viewed by duality as a vector in $\mathbb R^d$. Assume the spanning condition $\det(Y_1(x^{(1)}),\ldots,Y_d(x^{(d)}))\geq\nu$ for all $x^{(1)}\in U_1,\ldots,x^{(d)}\in U_d$, and the smoothness condition $\|\Sigma_j\|_{C^2(U_j)}\leq A$ for $1\leq j\leq d$.
+Fix $d\geq2$ and the parametrized [transversal multilinear restriction setup](transversal-multilinear-restriction-setup.md): compact neighborhoods $U_j$ of the origin in $\mathbb R^{d-1}$, smooth hypersurface parametrizations $\Sigma_j:U_j\to\mathbb R^d$, and [Fourier extension operators](fourier-extension-operator-hypersurface.md) $E_j$, for $1\leq j\leq d$. Let $A,\nu>0$. For $x\in U_j$ let $Y_j(x)=\bigwedge_{k=1}^{d-1}\partial\Sigma_j(x)/\partial x_k$, viewed by duality as a vector in $\mathbb R^d$. Assume the spanning condition $\det(Y_1(x^{(1)}),\ldots,Y_d(x^{(d)}))\geq\nu$ for all $x^{(1)}\in U_1,\ldots,x^{(d)}\in U_d$, and the smoothness condition $\|\Sigma_j\|_{C^2(U_j)}\leq A$ for $1\leq j\leq d$.
 
 Let $p,p'\in[1,\infty]$ satisfy $1/p+1/p'=1$, with $1/\infty=0$. Let $\alpha\geq0$ and $2d/(d-1)\leq q\leq\infty$ satisfy $p'\leq(d-1)q/d$. The notation
 
@@ -21,14 +21,6 @@ Here $B(0,R)$ is the Euclidean ball centered at zero with radius $R$; the parame
 
 - [Transversal hypersurfaces and the multilinear extension operator](transversal-multilinear-restriction-setup.md)
 - [Fourier extension operator for a smooth hypersurface](fourier-extension-operator-hypersurface.md)
-
-## Proof depends on
-
-None: this page introduces the notation of the source, Section 2, opening paragraphs.
-
-## Expansion
-
-State the source's Section 1 convention that each $U_j$ is a compact neighbourhood of the origin in $\mathbb R^{d-1}$ and $\Sigma_j$ a smooth parametrisation on it.
 
 ## Sources
 

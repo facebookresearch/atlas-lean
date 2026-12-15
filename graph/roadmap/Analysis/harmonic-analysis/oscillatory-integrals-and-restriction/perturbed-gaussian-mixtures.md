@@ -22,10 +22,6 @@ where $\langle\cdot,\cdot\rangle$ is the Euclidean inner product. The definition
 
 - [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md)
 
-## Proof depends on
-
-None: this page defines the quantities in the source's Section 4 proposition.
-
 ## Sources
 
 - J. Bennett, A. Carbery and T. Tao, *On the multilinear restriction and Kakeya conjectures*, Acta Math. **196** (2006), 261–302, Section 4, operator-norm convention and definition of $f_j$ in the proposition on approximate monotonicity. [DOI: 10.1007/s11511-006-0006-4](https://doi.org/10.1007/s11511-006-0006-4).

@@ -25,15 +25,10 @@ The implication covers $\alpha=0$, $\varepsilon=0$, and $q=\infty$.
 - [Multilinear restriction estimates with scale loss](multilinear-restriction-scale-loss.md)
 - [Multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md)
 
-## Proof depends on
-
-- The source's Section 2 uncertainty lemma, which reformulates $R^*(2\times\cdots\times2\to q;\alpha)$ through Fourier transforms of functions supported near $\Sigma_j(U_j)$; see Expansion.
-- The source's Section 2 density argument giving the finite-measure convolution version of $K^*$.
-- The source's Section 2 proof of Proposition 2.1.
-
 ## Expansion
 
-State the Section 2 uncertainty lemma, fixing its Fourier-transform normalization and the radius of the $O(R^{-1})$ support neighbourhood from a source. State the finite-measure convolution estimate and the density equivalence used in Section 2. State the localization and orthogonality steps in the proof of Proposition 2.1. The source introduces its mechanism as a multilinear version of Bourgain's bootstrapping argument and cites a bilinear treatment; prove any proof step delegated to those references. The separate Rademacher-function implication discussed in Section 2 is not this proposition and is not asserted here.
+- Prove that $R^*(2\times\cdots\times2\to q;\alpha)$ holds if and only if $\|\prod_{j=1}^d\widehat{f_j}\|_{L^{q/d}(B(0,R))}\le CR^{\alpha-d/2}\prod_{j=1}^d\|f_j\|_2$ for all $R\ge1$ and all $f_j$ supported in $\Sigma_j(U_j)+O(R^{-1})$ (Bennett–Carbery–Tao, Section 2, the uncertainty lemma, stated with a reference to Tao, Vargas and Vega, Proposition 4.3).
+- Prove that $K^*(1\times\cdots\times1\to q;\varepsilon)$ is equivalent to the same estimate for finite measures convolved with the characteristic functions of tubes (Bennett–Carbery–Tao, Section 2, stated without proof as following from density arguments).
 
 ## Sources
 

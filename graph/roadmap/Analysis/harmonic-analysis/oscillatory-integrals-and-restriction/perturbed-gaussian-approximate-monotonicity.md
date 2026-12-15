@@ -28,14 +28,6 @@ The integrals use Lebesgue measure. Zero measures and empty $\Omega_j$ are permi
 
 - [Perturbed Gaussian mixtures](perturbed-gaussian-mixtures.md)
 
-## Proof depends on
-
-- The source's Section 4 proof of the approximate monotonicity proposition.
-
-## Expansion
-
-State the proof steps of the Section 4 proposition and audit its proof for cited dependencies. Section 4 describes its result as a perturbed version of the Section 3 unperturbed monotonicity proposition; if that proposition is used in the proof, state it.
-
 ## Sources
 
 - J. Bennett, A. Carbery and T. Tao, *On the multilinear restriction and Kakeya conjectures*, Acta Math. **196** (2006), 261–302, Section 4, proposition on approximate monotonicity, strict positive-definite gap hypothesis and $O(\varepsilon)$ convention. [DOI: 10.1007/s11511-006-0006-4](https://doi.org/10.1007/s11511-006-0006-4).

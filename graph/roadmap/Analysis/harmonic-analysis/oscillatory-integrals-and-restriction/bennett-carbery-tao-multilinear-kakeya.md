@@ -1,12 +1,12 @@
 # Near-optimal multilinear Kakeya inequality
 
-Let $d\geq2$, let $0<\delta\leq1$, and let $\mathbb T_1,\ldots,\mathbb T_d$ be finite transversal families of $\delta$-tubes with the directional condition and notation in [multilinear Kakeya estimates with scale loss](multilinear-kakeya-scale-loss.md).
+Let $d\geq2$, let $0<\delta\leq1$, and let $\mathbb T_1,\ldots,\mathbb T_d$ be finite [transversal](multilinear-kakeya-scale-loss.md) families of [$\delta$-tubes](multilinear-kakeya-scale-loss.md).
 
 For each $d/(d-1)<q\leq\infty$, there exists $C>0$, independent of $\delta$ and the families, such that
 
 $$
 \left\|\prod_{j=1}^d\left(\sum_{T\in\mathbb T_j}\chi_T\right)\right\|_{L^{q/d}(\mathbb R^d)}
-\leq C\prod_{j=1}^d\left(\delta^{d/q}\#\mathbb T_j\right).
+\leq C\prod_{j=1}^d\left(\delta^{d/q}\#\mathbb T_j\right),
 $$
 
 Furthermore, for each $\varepsilon>0$, there exists $C>0$, similarly independent of $\delta$ and the families, such that
@@ -17,7 +17,7 @@ $$
 \prod_{j=1}^d\left(\delta^{d-1}\#\mathbb T_j\right).
 $$
 
-Here $B(0,1)$ is the Euclidean unit ball and both norms use Lebesgue measure. At $q=\infty$, $q/d=\infty$ and $d/q=0$. The statements include empty tube families, with empty sums equal to zero.
+Here $B(0,1)$ is the Euclidean unit ball and both norms are [$L^p$ norms](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md) for Lebesgue measure. At $q=\infty$, $q/d=\infty$ and $d/q=0$. The statements include empty tube families, with empty sums equal to zero.
 
 ## Depends on
 
@@ -27,12 +27,10 @@ Here $B(0,1)$ is the Euclidean unit ball and both norms use Lebesgue measure. At
 
 - [Approximate monotonicity of perturbed Gaussian mixtures](perturbed-gaussian-approximate-monotonicity.md)
 - [Determinant bound for perturbed Gaussian mixtures](perturbed-gaussian-determinant-bound.md)
-- [Loomis–Whitney and Brascamp–Lieb inequalities](../../../Combinatorics/extremal-set-theory/loomis-whitney-and-brascamp-lieb-inequalities/README.md)
-- The source's Section 4 specialization from perturbed Gaussian mixtures to transversal tube families.
 
 ## Expansion
 
-Quantify the direction neighborhoods. State the Section 4 specialization and the steps proving both conclusions of Theorem 1.15, including the endpoint loss. Section 2 also identifies the local endpoint conclusion with the global $K^*$ formulation; state the steps supporting that identification before using it in restriction bootstrapping.
+- Prove that the local endpoint estimate on $B(0,1)$ with loss $\delta^{-\varepsilon}$ for every $\varepsilon>0$ is equivalent to $K^*(1\times\cdots\times1\to\frac{d}{d-1};\varepsilon)$ for every $\varepsilon>0$ (Bennett–Carbery–Tao, Section 2, stated without proof).
 
 ## Sources
 
