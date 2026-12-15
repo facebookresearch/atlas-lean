@@ -10,165 +10,164 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Crypto.PPML.ReplicatedSharing
-public import CSLibExt.Crypto.SymmetricKey.MultiKeyPRF
+public import CSLibExt.Crypto.SymmetricKey.PRF
 
 /-!
-# Key setup and pseudorandomness for replicated zero sharing
+# Single-party security of replicated zero sharing
 
-This module states the remaining keyed-realization clauses of replicated three-party zero
-sharing. A one-time setup samples three independent keys and starts a counter. Each invocation
-uses `prfZeroSharing` at the current counter and advances it. For security, outputs are viewed in
-the finite type of triples summing to zero. A distinguisher against this zero-sharing oracle is
-simulated with three independently keyed function oracles; multi-key PRF security then makes the
-real oracle indistinguishable from a uniformly random function into the zero-sharing type.
+In the keyed realization of replicated zero sharing, party `i` knows the keys `kᵢ` and `kᵢ₋₁`.
+The remaining key `kᵢ₊₁` is independent. This module gives the corrupt party its two keys and a
+zero-sharing oracle. In the real game the oracle uses three keyed functions. In the hybrid game,
+the function under the unknown key is replaced by a uniformly random function. Thus the corrupt
+party's own entry is unchanged, while the other two entries are uniform subject to the sum being
+zero. A reduction simulates either game with one query to the unknown-key oracle per zero-sharing
+query.
 
 ## Main definitions
 
-* `PRFZeroSharingState`: the three keys and current counter.
-* `prfZeroSharingSetup`: independent uniform keys with a fixed initial counter.
-* `PRFZeroSharingState.keyView`: the two keys held by one party after setup.
-* `prfZeroSharingStep`: one zero-sharing output followed by a counter update.
 * `ZeroSharing`: triples whose entries sum to zero.
-* `prfZeroSharingFunction`: the keyed zero-sharing oracle.
-* `zeroSharingReduction`: simulation using three independently keyed function oracles.
+* `singlePartyZeroSharingAt`: a zero sharing from two known function values and one unknown value.
+* `singlePartyZeroSharingReal`: the game with three independently uniform PRF keys.
+* `singlePartyZeroSharingHybrid`: the game with the unknown-key function replaced by a random one.
+* `singlePartyZeroSharingAdvantage`: the distinguishing advantage between those games.
+* `singlePartyZeroSharingReduction`: their single-key PRF reduction.
 
 ## Main statement
 
-* `prfZeroSharing_pseudorandom`: multi-key PRF security implies pseudorandomness of the
-  zero-sharing oracle for every admissible class closed under the simulation.
+* `prfZeroSharing_singleParty_pseudorandom`: single-key PRF security makes the two games
+  indistinguishable for every admissible view family whose reduction is admissible.
 
 ## References
 
-* [S. Wagh et al., *Falcon: Honest-Majority Maliciously Secure Framework for Private Deep
-  Learning* (§3.2, p. 193; Figure 6, p. 207)][wagh2021falcon].
+* [D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
+  Computation* (§7.1.2, p. 130)][evans2018pragmatic].
 -/
 
 @[expose] public section
 
 namespace Cslib.Crypto.PPML.ReplicatedSharing
 
-open Cslib.Crypto.Framework (OracleComp)
-open Cslib.Crypto.PRF (PRFSecure multiKey)
+open Cslib.Crypto.Framework (AsymptoticallySecure OracleComp)
+open Cslib.Crypto.PRF (PRFSecure)
 open Cslib.Probability.PMF (uniformOfFintype)
 open Finset
 
-variable {K C R β : Type*}
-
-/-- **State of the keyed zero-sharing generator.** The state consists of one key `keys i` chosen
-by each of the three parties and a counter. After party `i` sends `keys i` to party `i + 1`, party
-`i` holds `keys i` and `keys (i - 1)`, as recorded by `PRFZeroSharingState.keyView`.
-
-Source: introduced here for the one-time setup of
-[S. Wagh et al., *Falcon* (Figure 6, p. 207)][wagh2021falcon]. -/
-structure PRFZeroSharingState (K C : Type*) where
-  /-- The independently sampled key of each party. -/
-  keys : Fin 3 → K
-  /-- The current counter value. -/
-  counter : C
-
-/-- **The keys held by one party.** After the setup transmission, party `i` holds its own key
-`keys i` and the key `keys (i - 1)` received from party `i - 1`.
-
-Source: introduced here for the setup of
-[S. Wagh et al., *Falcon* (Figure 6, p. 207)][wagh2021falcon]. -/
-def PRFZeroSharingState.keyView (state : PRFZeroSharingState K C) (i : Fin 3) : K × K :=
-  (state.keys i, state.keys (i - 1))
-
-/-- **One-time setup for keyed zero sharing.** For a finite nonempty key type, sample the three
-parties' keys independently and uniformly and pair them with the fixed initial counter. The
-resulting holdings are given by `PRFZeroSharingState.keyView`.
-
-Source: [S. Wagh et al., *Falcon* (Figure 6, p. 207)][wagh2021falcon]. -/
-noncomputable def prfZeroSharingSetup [Fintype K] [Nonempty K] (initial : C) :
-    PMF (PRFZeroSharingState K C) :=
-  (uniformOfFintype (Fin 3 → K)).map fun keys => ⟨keys, initial⟩
-
-/-- **One keyed zero-sharing invocation and counter update.** Apply the existing
-`prfZeroSharing` construction to the three setup keys at the current counter, return its three
-values, preserve the keys, and replace the counter by `next counter`. Taking `C = ℕ` and
-`next = Nat.succ` is the source's `cnt++` operation.
-
-Source: [S. Wagh et al., *Falcon* (§3.2, p. 193; Figure 6, p. 207)][wagh2021falcon]. -/
-def prfZeroSharingStep [AddCommGroup R] (F : K → C → R) (next : C → C)
-    (state : PRFZeroSharingState K C) : (Fin 3 → R) × PRFZeroSharingState K C :=
-  (prfZeroSharing F state.keys state.counter, {state with counter := next state.counter})
+variable {K C R S β : Type*}
 
 /-- **The type of three-party zero sharings.** A zero sharing over an additive commutative group
 is a triple whose entries sum to zero. -/
 def ZeroSharing (R : Type*) [AddCommGroup R] :=
   {α : Fin 3 → R // ∑ i, α i = 0}
 
-/-- Finite output groups give a finite type of zero sharings. -/
-noncomputable instance [Fintype R] [DecidableEq R] [AddCommGroup R] : Fintype (ZeroSharing R) := by
-  unfold ZeroSharing
-  infer_instance
+/-- **A zero sharing from one unknown function value.** Fix a party `party` that knows the two keys
+represented by `known = (k_party, k_(party-1))`. At a counter value, let `unknown` be the function
+value under the remaining key `k_(party+1)`. Form the three keyed-function values in their cyclic
+positions and return their successive differences. The entry held by `party` depends only on its
+two known keys; the other two entries depend on `unknown` and are constrained to make the sum zero.
+-/
+def singlePartyZeroSharingAt [AddCommGroup R] (F : K → C → R) (party : Fin 3)
+    (known : K × K) (unknown : R) (counter : C) : ZeroSharing R :=
+  let values : Fin 3 → R := fun i =>
+    if i = party then F known.1 counter else if i = party - 1 then F known.2 counter else unknown
+  have hzero : ∑ i, (values i - values (i - 1)) = 0 := by
+    rw [Fin.sum_univ_three]
+    change (values 0 - values 2) + (values 1 - values 0) + (values 2 - values 1) = 0
+    abel
+  ⟨fun i => values i - values (i - 1), hzero⟩
 
-/-- The all-zero triple makes the zero-sharing type nonempty. -/
-instance [AddCommGroup R] : Nonempty (ZeroSharing R) :=
-  ⟨⟨0, by simp⟩⟩
+/-- **Real view of one corrupt party.** Sample the three setup keys and the distinguisher's coins
+independently and uniformly. Give party `party` its setup keys `(k_party, k_(party-1))` and answer
+its oracle queries with `prfZeroSharing F keys`. The distinguisher is given the whole zero sharing,
+which is at least as much information as the one entry the protocol gives the corrupt party.
 
-/-- **The keyed zero-sharing oracle.** A vector of three keys and a counter value are sent to the
-existing `prfZeroSharing` construction. Its sum-to-zero theorem packages the result as a
-`ZeroSharing`.
+Source's version: Evans, Kolesnikov and Rosulek state that this PRF-generated sharing is random
+from the perspective of one corrupt party; they do not formalize the experiment.
 
-Source's version: Wagh et al. use three pairwise-shared keys and a counter, with outputs modulo
-`L = 2^ℓ`.
+Source: [D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
+Computation* (§7.1.2, p. 130)][evans2018pragmatic]. -/
+noncomputable def singlePartyZeroSharingReal [Fintype K] [Nonempty K] [Fintype S] [Nonempty S]
+    [AddCommGroup R] (F : K → C → R) (party : Fin 3)
+    (D : S → K × K → OracleComp C (ZeroSharing R) Bool) : PMF Bool :=
+  (uniformOfFintype ((Fin 3 → K) × S)).map fun ω =>
+    (D ω.2 (ω.1 party, ω.1 (party - 1))).run fun counter =>
+      ⟨prfZeroSharing F ω.1 counter, (prfZeroSharing_spec F).1 ω.1 counter⟩
 
-Source: [S. Wagh et al., *Falcon* (§3.2, p. 193; Figure 6, p. 207)][wagh2021falcon]. -/
-def prfZeroSharingFunction [AddCommGroup R] (F : K → C → R) :
-    (Fin 3 → K) → C → ZeroSharing R :=
-  fun keys counter =>
-    ⟨prfZeroSharing F keys counter, (prfZeroSharing_spec F).1 keys counter⟩
+/-- **Hybrid view of one corrupt party.** Sample the two keys held by `party`, a uniformly random
+function from counters to outputs for the remaining key, and the distinguisher's coins,
+independently and uniformly. Keep the known-key function values as in the real game and use the
+random function as the unknown value in `singlePartyZeroSharingAt`.
 
-/-- **Simulating a zero-sharing oracle with three function oracles.** Replace each query `counter`
-for a zero sharing by three queries `(0, counter)`, `(1, counter)`, `(2, counter)`. If their
-answers are `v₀`, `v₁`, `v₂`, return the zero sharing whose entry `i` is `vᵢ - vᵢ₋₁`, then
-continue the original adaptive computation. -/
-def zeroSharingReduction [AddCommGroup R] :
-    OracleComp C (ZeroSharing R) β → OracleComp (Fin 3 × C) R β
+For each fresh counter, the corrupt party's own entry is exactly the one determined by its known
+keys, while the other two entries are uniform subject to the sum being zero. A repeated counter
+receives the same value from the sampled function. This is the explicit idealization of the
+source's statement; the source does not define this game.
+
+Source: [D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
+Computation* (§7.1.2, p. 130)][evans2018pragmatic]. -/
+noncomputable def singlePartyZeroSharingHybrid [Fintype K] [Nonempty K] [Fintype C]
+    [DecidableEq C] [Fintype R] [AddCommGroup R] [Fintype S] [Nonempty S]
+    (F : K → C → R) (party : Fin 3)
+    (D : S → K × K → OracleComp C (ZeroSharing R) Bool) : PMF Bool :=
+  (uniformOfFintype ((K × K) × ((C → R) × S))).map fun ω =>
+    (D ω.2.2 ω.1).run fun counter =>
+      singlePartyZeroSharingAt F party ω.1 (ω.2.1 counter) counter
+
+/-- **Single-party zero-sharing advantage.** The absolute difference between the probabilities
+that a distinguisher outputs `true` in `singlePartyZeroSharingReal` and
+`singlePartyZeroSharingHybrid`. -/
+noncomputable def singlePartyZeroSharingAdvantage [Fintype K] [Nonempty K] [Fintype C]
+    [DecidableEq C] [Fintype R] [AddCommGroup R] [Fintype S] [Nonempty S]
+    (F : K → C → R) (party : Fin 3)
+    (D : S → K × K → OracleComp C (ZeroSharing R) Bool) : ℝ :=
+  |(singlePartyZeroSharingReal F party D true).toReal -
+    (singlePartyZeroSharingHybrid F party D true).toReal|
+
+/-- **Reduction from a corrupt party to the unknown-key oracle.** Given the two keys known to
+`party`, translate each zero-sharing query into one query to the oracle representing the function
+under the remaining key. Combine that answer with the two locally computed known-key values using
+`singlePartyZeroSharingAt`, then continue the original adaptive computation. -/
+def singlePartyZeroSharingReduction [AddCommGroup R] (F : K → C → R) (party : Fin 3)
+    (known : K × K) : OracleComp C (ZeroSharing R) β → OracleComp C R β
   | .pure b => .pure b
   | .liftBind counter k =>
-      .liftBind (0, counter) fun v0 =>
-        .liftBind (1, counter) fun v1 =>
-          .liftBind (2, counter) fun v2 =>
-            let values : Fin 3 → R := fun i => if i = 0 then v0 else if i = 1 then v1 else v2
-            have hzero : ∑ i, (values i - values (i - 1)) = 0 := by
-              rw [Fin.sum_univ_three]
-              change (values 0 - values 2) + (values 1 - values 0) +
-                (values 2 - values 1) = 0
-              abel
-            zeroSharingReduction (k ⟨fun i => values i - values (i - 1), hzero⟩)
+      .liftBind counter fun unknown =>
+        singlePartyZeroSharingReduction F party known
+          (k (singlePartyZeroSharingAt F party known unknown counter))
 
-/-- **Pseudorandomness of the keyed zero sharing.** At every security parameter, let `F` be a
-keyed function with finite key, counter and output types. Three independent uniform keys form the
-key of `prfZeroSharingFunction`; its random world is a uniformly random function from counters to
-`ZeroSharing`, so every fresh counter receives an independent uniform zero sharing and repeated
-counters receive the same one.
+/-- **Pseudorandomness from the perspective of one corrupt party.** For every security parameter,
+fix any corrupt party. Give its distinguisher the two independently uniform setup keys held by that
+party and oracle access to the full zero sharing. Compare the real game, in which the remaining
+key is also uniform and all three values come from `F`, with the hybrid game, in which the function
+under that remaining key is uniformly random.
 
-Let `AdmissibleZero` be the intended class of zero-sharing distinguishers and
-`AdmissibleMulti` a class of distinguishers against three independently keyed copies of `F`.
-Assume the zero-sharing class is closed under `zeroSharingReduction`, and assume those three
-copies are jointly PRF-secure. Then the keyed zero-sharing oracle is PRF-secure relative to
-`AdmissibleZero`. Ordinary PRF security supplies the joint hypothesis through
-`Cslib.Crypto.PRF.multiKey_prf_of_prf` when its admissibility conditions hold.
+Let `AdmissibleView` be the intended class of such single-party distinguisher families and
+`AdmissiblePRF` a class of single-key PRF distinguisher families whose coins include the two known
+keys. Assume `singlePartyZeroSharingReduction` maps every admissible view family into
+`AdmissiblePRF`. If `F` is PRF-secure relative to `AdmissiblePRF`, then the single-party advantage
+is negligible relative to `AdmissibleView`.
 
-Source's version: Wagh et al. use a PRF in §3.2 and "any seeded PNRG" in Figure 6 to generate the
-correlated randomness. The source does not state or prove this reduction to multi-key PRF
-security; that reduction is the wanted conclusion here.
+Source's version: Evans, Kolesnikov and Rosulek state that the PRF-generated zero sharing is random
+from the perspective of a single corrupt party and attribute the construction to Araki et al.
+(2016). The source does not define these games or prove this reduction; the explicit computational
+claim below is the wanted conclusion.
 
-Source: [S. Wagh et al., *Falcon* (§3.2, p. 193; Figure 6, p. 207)][wagh2021falcon]. -/
-public theorem_wanted prfZeroSharing_pseudorandom
+Source: [D. Evans, V. Kolesnikov and M. Rosulek, *A Pragmatic Introduction to Secure Multi-Party
+Computation* (§7.1.2, p. 130)][evans2018pragmatic]. -/
+public theorem_wanted prfZeroSharing_singleParty_pseudorandom
     {K C R S : ℕ → Type*}
     [∀ n, Fintype (K n)] [∀ n, Nonempty (K n)]
     [∀ n, Fintype (C n)] [∀ n, DecidableEq (C n)]
-    [∀ n, Fintype (R n)] [∀ n, DecidableEq (R n)] [∀ n, AddCommGroup (R n)]
+    [∀ n, Fintype (R n)] [∀ n, AddCommGroup (R n)]
     [∀ n, Fintype (S n)] [∀ n, Nonempty (S n)]
-    (F : (n : ℕ) → K n → C n → R n)
-    (AdmissibleMulti : ((n : ℕ) → S n → OracleComp (Fin 3 × C n) (R n) Bool) → Prop)
-    (AdmissibleZero : ((n : ℕ) → S n → OracleComp (C n) (ZeroSharing (R n)) Bool) → Prop)
-    (_hReduction : ∀ D, AdmissibleZero D →
-      AdmissibleMulti fun n s => zeroSharingReduction (D n s))
-    (_hKeys : PRFSecure (fun n => multiKey (F n) 3) AdmissibleMulti) :
-    PRFSecure (fun n => prfZeroSharingFunction (F n)) AdmissibleZero
+    (party : ℕ → Fin 3) (F : (n : ℕ) → K n → C n → R n)
+    (AdmissiblePRF :
+      ((n : ℕ) → ((K n × K n) × S n) → OracleComp (C n) (R n) Bool) → Prop)
+    (AdmissibleView :
+      ((n : ℕ) → S n → K n × K n → OracleComp (C n) (ZeroSharing (R n)) Bool) → Prop)
+    (hReduction : ∀ D, AdmissibleView D → AdmissiblePRF fun n state =>
+      singlePartyZeroSharingReduction (F n) (party n) state.1 (D n state.2 state.1))
+    (hPRF : PRFSecure F AdmissiblePRF) :
+    AsymptoticallySecure
+      (fun n D => singlePartyZeroSharingAdvantage (F n) (party n) D) AdmissibleView
 
 end Cslib.Crypto.PPML.ReplicatedSharing

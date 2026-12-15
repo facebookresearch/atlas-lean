@@ -61,6 +61,16 @@ private theorem prfZeroSharing_example :
       ∑ i, prfZeroSharing toyKeyed ![1, 2, 3] 5 i = 0 := by
   decide
 
+-- The setup key view of party `0` is `(k₀, k₂)`. One step returns the keyed zero sharing at the
+-- current counter, preserves every key, and advances the counter with the supplied successor.
+private theorem prfZeroSharingState_example :
+    let state : PRFZeroSharingState (Fin 4) ℕ := ⟨![1, 2, 3], 5⟩
+    state.keyView 0 = (1, 3) ∧
+      (prfZeroSharingStep toyKeyed Nat.succ state).1 = ![6, 0, 2] ∧
+      (prfZeroSharingStep toyKeyed Nat.succ state).2.keys = state.keys ∧
+      (prfZeroSharingStep toyKeyed Nat.succ state).2.counter = 6 := by
+  decide
+
 -- Modulo `2`, four of the eight triples sum to `1`, and the sharing of `1` is uniform on them.
 private theorem shareDist_mod_two :
     shareDist (1 : ZMod 2) ![1, 0, 0] = 4⁻¹ ∧ shareDist (1 : ZMod 2) ![1, 1, 1] = 4⁻¹ ∧
