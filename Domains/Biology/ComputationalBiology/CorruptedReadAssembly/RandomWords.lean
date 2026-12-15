@@ -105,7 +105,7 @@ theorem get_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ : ℕ} (hpl : p + �
 -- Two disjoint windows of length `ℓ` share a sublist of length `t` for at most
 -- `C(ℓ, t)² |α|^{n - t}` words.
 open scoped Classical in
-theorem card_filter_exists_common_sublist_le [Fintype α] [DecidableEq α] [Nonempty α]
+theorem card_filter_exists_common_sublist_le [Fintype α] [Nonempty α]
     {n ℓ t p q : ℕ} (hpq : p + ℓ ≤ q) (hq : q + ℓ ≤ n) :
     (univ.filter fun x : Fin n → α => ∃ w : List α, w.length = t ∧
         w.Sublist ((List.ofFn x).extract p (p + ℓ)) ∧
