@@ -31,8 +31,9 @@ state for every choice of positive rate constants.
 Two consequences of this theorem are stated in Lean: for every choice of positive rate
 constants, each positive stoichiometric compatibility class contains at most one positive steady
 state, and for a weakly reversible network exactly one. The first, `eq_of_pos_steadyState`, is
-proved in `Domains.Biology.Biophysics.DeficiencyOneTheorem`, together with the definitions
-`IsTerminalComplex` and `OneTerminalClassPerLinkageClass` used here; the second is stated below.
+proved in `Domains.Biology.Biophysics.DeficiencyOneTheorem`, which also defines
+`IsTerminalComplex` and `OneTerminalClassPerLinkageClass` (used here); the second is stated
+below.
 The step from one positive steady state to one in every class is not stated here.
 
 The linear-algebra part of the proof (hypothesis (ii) holds exactly when the subspaces `𝒮_θ` are
