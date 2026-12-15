@@ -24,7 +24,7 @@ and for every Q-function $Q$ the iterates $Q_k = (\mathcal{R}^{\pi,\mu}_\lambda)
 
 ## Remarks
 
-The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare write of the operator with $c_s = \lambda$: "Defining $\varepsilon := \max_x \|\pi(\cdot|x) - \mu(\cdot|x)\|_1$ the level of “off-policyness”, the authors prove that the operator defined by (3) with $c_s = \lambda$ is a contraction mapping around $Q^\pi$ for $\lambda < \frac{1-\gamma}{\gamma\varepsilon}$, and around $Q^*$ for the worst case of $\lambda < \frac{1-\gamma}{2\gamma}$." (Section 2, p. 3; see [The Q*(λ) operator contracts around the optimal action value for small λ](q-star-lambda-contraction.md)).
+The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare measure how far the behaviour is from the target by $\varepsilon = \max_x \|\pi(\cdot \mid x) - \mu(\cdot \mid x)\|_1$ and credit Harutyunyan et al. with two results for the return-based operator with the trace $c_s = \lambda$: it contracts around $Q^\pi$ when $\lambda < \frac{1-\gamma}{\gamma\varepsilon}$, and around $Q^*$, in the worst case, when $\lambda < \frac{1-\gamma}{2\gamma}$ (Section 2, p. 3; see [The Q*(λ) operator contracts around the optimal action value for small λ](q-star-lambda-contraction.md)).
 
 ## Depends on
 
@@ -41,4 +41,4 @@ The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan an
 ## Sources
 
 - A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy Corrections*, Algorithmic Learning Theory (ALT 2016), Lecture Notes in Computer Science 9925, Springer, 2016, pp. 305–320, doi:10.1007/978-3-319-46379-7_21. Numbers from arXiv:1602.04951v2, <https://arxiv.org/abs/1602.04951v2>: Section 5.1, Lemma 1 (p. 7) and its proof (pp. 7–8), whose last display, on p. 8, is the one-step inequality above. The lemma is stated there for $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$, a condition that needs $\lambda\gamma > 0$, hence the hypotheses $\gamma > 0$ and $\lambda > 0$ here.
-- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 2, the paragraph "Off-policy $Q^\pi(\lambda)$ and $Q^*(\lambda)$" (p. 3).
+- R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 2, the paragraph on off-policy $Q^\pi(\lambda)$ and $Q^*(\lambda)$ (p. 3).
