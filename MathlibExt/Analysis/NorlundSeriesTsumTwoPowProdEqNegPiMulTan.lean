@@ -48,12 +48,15 @@ namespace MetaMathlibExt
 private noncomputable def coeff (a w : ℂ) (n : ℕ) : ℂ :=
   (∏ j ∈ range n, (a + j)) / (∏ j ∈ range n, (w + j))
 
+/-- A complex number with positive real part stays nonzero after adding a natural number. -/
+private lemma add_natCast_ne_zero {w : ℂ} (hw : 0 < w.re) (j : ℕ) : w + j ≠ 0 := by
+  apply Complex.ne_zero_of_re_pos
+  simp only [Complex.add_re, Complex.natCast_re]
+  exact add_pos_of_pos_of_nonneg hw (Nat.cast_nonneg j)
+
 private lemma den_ne {w : ℂ} (hw : 0 < w.re) (n : ℕ) :
-    (∏ j ∈ range n, (w + j)) ≠ 0 := by
-  refine prod_ne_zero_iff.mpr fun j _ h ↦ ?_
-  have he := congrArg Complex.re h
-  simp only [Complex.add_re, Complex.natCast_re, Complex.zero_re] at he
-  linarith [Nat.cast_nonneg (α := ℝ) j]
+    (∏ j ∈ range n, (w + j)) ≠ 0 :=
+  prod_ne_zero_iff.mpr fun j _ ↦ add_natCast_ne_zero hw j
 
 private lemma coeff_bound {a w : ℂ} (ha : ∀ m : ℕ, a ≠ -m) (hw : 0 < w.re) :
     ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ‖coeff a w (n + 1)‖ ≤ C * (n : ℝ) ^ (a.re - w.re) := by
@@ -118,10 +121,7 @@ private lemma column {w : ℂ} (hw : 0 < w.re) (n : ℕ) :
     dsimp [f]
     simp only [Nat.cast_succ]
     rw [prod_range_succ]
-    have hlast : w + k + (n + 1 : ℕ) ≠ 0 := by
-      have hh := den_ne hx (n + 2)
-      rw [prod_range_succ] at hh
-      exact (mul_ne_zero_iff.mp hh).2
+    have hlast := add_natCast_ne_zero hx (n + 1)
     have hp := den_ne hx (n + 1)
     have hp' := den_ne hx' (n + 1)
     simp only [Nat.cast_succ, add_assoc] at h hp hp' hlast ⊢
@@ -181,10 +181,7 @@ private lemma row_sum {a w : ℂ} (ha : ∀ m : ℕ, a ≠ -m) (hw : 0 < w.re)
   have hstep (n : ℕ) : term a w n =
       coeff a w (n + 1) / (w - a) - coeff a w (n + 2) / (w - a) := by
     simp only [coeff, term, prod_range_succ _ (n + 1)]
-    have hlast : w + (n + 1 : ℕ) ≠ 0 := by
-      have h := den_ne hw (n + 2)
-      rw [prod_range_succ] at h
-      exact (mul_ne_zero_iff.mp h).2
+    have hlast := add_natCast_ne_zero hw (n + 1)
     field_simp [hwa, den_ne hw (n + 1), hlast]
     ring
   apply hs.hasSum_iff_tendsto_nat.mpr
@@ -252,11 +249,8 @@ private lemma expansion {a w : ℂ} (ha : ∀ m : ℕ, a ≠ -m)
   simp_rw [(column_sum a hw _).tsum_eq, (hrow _).tsum_eq] at h
   rw [← h]
   have hu : 0 < (w - a).re := by simp; linarith
-  have hp (s : ℂ) (hpos : 0 < s.re) (m : ℕ) : s ≠ -m := by
-    intro he
-    have hh := congrArg Complex.re he
-    simp only [Complex.neg_re, Complex.natCast_re] at hh
-    linarith [Nat.cast_nonneg (α := ℝ) m]
+  have hp (s : ℂ) (hpos : 0 < s.re) (m : ℕ) : s ≠ -m :=
+    fun he ↦ add_natCast_ne_zero hpos m (eq_neg_iff_add_eq_zero.mp he)
   have hd := (Complex.hasSum_digamma_series (w + 1) (by simp; linarith)).sub
     (Complex.hasSum_digamma_series (w - a + 1) (by simp; linarith))
   rw [Complex.digamma_apply_add_one _ (hp w hw),
@@ -315,15 +309,10 @@ public theorem tsum_two_pow_prod_eq_neg_pi_mul_tan {z : ℂ} (hz₁ : -1 / 2 < z
       coeff a w (n + 1) / ((n : ℂ) + 1) := by
     have hfactor (j : ℕ) : (a + j) / (w + j) =
         2 * ((2 * z - j) / (2 * z - (2 * j + 1))) := by
-      have hwj : w + j ≠ 0 := by
-        intro he
-        have hh := congrArg Complex.re he
-        simp at hh
-        linarith [Nat.cast_nonneg (α := ℝ) j]
       have he : 2 * z - (2 * (j : ℂ) + 1) = -2 * (w + j) := by dsimp [w]; ring
       rw [he]
       dsimp [a]
-      field_simp [hwj]
+      field_simp [add_natCast_ne_zero hw j]
       ring
     rw [coeff, ← prod_div_distrib]
     simp_rw [hfactor]
