@@ -57,8 +57,8 @@ with `b₀_n` those of `Σ_q a(q)^{-s}`. Then `Σ_{kl = n} z_k e_l` are the coef
 `φ`: the square of `Σ_q (a(q)^{-s} ζ(2s) + Σ_{(m, m') ∈ ℤ × ℕ*} q(m, m')^{-s}) = ζ_K(s)` (his
 (1.3.1)) less the terms `a(q)^{-s} a(q')^{-s} ζ(2s)²` with `a(q) a(q') < U`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.4 (pp. 316–317). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.4
+(pp. 316–317))][oesterle1985nombres]. -/
 theorem norm_convolution_tail_le_convolution_squared_sub_deleted (U : ℝ) {ψ g : ℕ → ℂ}
     {z b b₀ : ℕ → ℝ} (hb₀ : ∀ n ≠ 0, 0 ≤ b₀ n) (hb₀b : ∀ n ≠ 0, b₀ n ≤ b n)
     (hψ : ∀ n ≠ 0, ‖ψ n‖ ≤ z n) (hg : ∀ n ≠ 0, ‖g n‖ ≤ (b ⍟ b) n) (n : ℕ) :

@@ -77,9 +77,8 @@ products `p^ℓ p'^{ℓ'}` with `ℓ + ℓ' ≤ m'` there, and item 4 is used in
 number of prime divisors of `d` (recomputed: for `h = 4`, `T ≤ 3`; for `h ≠ 4` and `m = 1`,
 `h ≤ 3` and `T ≤ 2`; for `m ≥ 2`, `2^{T-1} ≤ h ≤ 2m² + 2m < 2^{2m}`).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, the choice of `U` and the proof of
-Lemme 1 (p. 318). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, the choice of
+`U` and the proof of Lemme 1 (p. 318))][oesterle1985nombres]. -/
 theorem oesterleM_spec (h : ℕ) :
     1 ≤ oesterleM h ∧
       h < 2 * ⌊oesterleM h⌋₊ ^ 2 + 2 * ⌊oesterleM h⌋₊ + 1 ∧

@@ -133,9 +133,8 @@ and `m = 3/2` when `h = 4`), `V = (d/4)^{1/h}` and `P(d)` the set of primes divi
 the largest one. Then `1 ≤ ∑_{q ∈ Q_d^{réd}} a(q)^{-1} ≤ α₁ ∏_{p ∈ P(d)} (1 + 1/p)` with
 `α₁ = (1 + h/U)(1 + V^{-1})/(1 - V^{-1})` (Oesterlé's (3.5.1)).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.1) and `α₁` (p. 318), with §1.3,
-(1.3.2) (p. 312); the proof is recomputed. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, (3.5.1) and
+`α₁` (p. 318), with §1.3, (1.3.2) (p. 312))][oesterle1985nombres]; the proof is recomputed. -/
 theorem sum_inv_reducedForms_first_le {d : ℕ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-(d : ℤ)))
     (hd : 4 < d) :

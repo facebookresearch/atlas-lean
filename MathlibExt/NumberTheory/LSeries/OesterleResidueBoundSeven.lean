@@ -65,9 +65,8 @@ most `x^{1/2} L² (L + 8)²/96`.
 Here the integral is Mathlib's `mellinInv σ (fun s => s ^ 2 * ((s - 1/2) ^ 5)⁻¹) x⁻¹` (Mathlib's
 inverse Mellin transform is taken against `x^{-s}`), and `≤` is the order of `ComplexOrder`.
 
-Source: recomputed; Oesterlé states (3.4.7) "en utilisant le théorème des résidus",
-J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki exposé
-631, Astérisque 121–122 (1985), 309–323, §3.4, (3.4.7) (p. 317). -/
+Source: recomputed; Oesterlé obtains (3.4.7) by the residue theorem in [J. Oesterlé, *Nombres de
+classes des corps quadratiques imaginaires* (§3.4, (3.4.7) (p. 317))][oesterle1985nombres]. -/
 theorem mellinInv_sq_mul_inv_sub_half_pow_five {σ : ℝ} (hσ : 1 / 2 < σ) {x : ℝ} (hx : 0 < x) :
     mellinInv σ (fun s => s ^ 2 * ((s - 1 / 2) ^ 5)⁻¹) x⁻¹ =
         ((if 1 ≤ x then √x * (Real.log x ^ 2 / 2 + Real.log x ^ 3 / 6 + Real.log x ^ 4 / 96)

@@ -88,8 +88,8 @@ For every real `U` and `Re s > 3/2`, let `G(U, s) = ∏_{p < U} G_p(s)`, with th
 primes. Then `G(s) − G(U, s)` (Oesterlé's `G(U*, s)`) is the Dirichlet series of `g_n` over the
 positive integers `n` having a prime divisor `p ≥ U`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.1, `G(U, s)` and `G(U*, s)` (p. 314). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.1, `G(U, s)`
+and `G(U*, s)` (p. 314))][oesterle1985nombres]. -/
 theorem lSeries_sub_partialEuler_eq_lSeries_nonSmooth {g α β α' β' : ℕ → ℂ}
     (hg : ∀ s : ℂ, 3 / 2 < s.re → LSeriesSummable g s)
     (hprod : ∀ s : ℂ, 3 / 2 < s.re →

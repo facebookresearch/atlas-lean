@@ -223,9 +223,8 @@ prime `p₀ ≥ V` outside `P` has real logarithmic derivative at least
 `-4 p₀^{-1/2} log p₀ / (1 - p₀^{-1}) ≥ -α₃`, the function being decreasing for `p₀ ≥ e²`
 (recomputed; the hypothesis `V ≥ e²` is not printed in the source).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, (3.5.3) (p. 318), with `P(d)` restricted
-to the primes below `U`. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, (3.5.3)
+(p. 318))][oesterle1985nombres], with `P(d)` restricted to the primes below `U`. -/
 theorem re_logDeriv_partialEuler_one_ge
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     {P : Finset ℕ} {U V : ℝ} (hV : Real.exp 2 ≤ V) (hshape : LocalShapeBelow α β α' β' P U V) :
