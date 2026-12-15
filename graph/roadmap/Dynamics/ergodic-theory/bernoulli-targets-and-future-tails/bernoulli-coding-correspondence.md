@@ -46,6 +46,10 @@ for $g\in G$ and $x\in X$.
 - [Stabilizer of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101; [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), §3, Lemma 3.3 and its proof, arXiv PDF pp. 10–11; §2, arXiv PDF p. 8; Definition 3.2, arXiv PDF p. 10.

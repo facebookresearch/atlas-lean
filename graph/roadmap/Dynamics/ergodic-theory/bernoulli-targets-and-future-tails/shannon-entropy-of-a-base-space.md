@@ -18,6 +18,10 @@ $$
 
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
+## Proof depends on
+
+None.
+
 ## Related results
 
 - [Entropy of a finite partition](../kolmogorov-sinai-entropy/partition-entropy.md)

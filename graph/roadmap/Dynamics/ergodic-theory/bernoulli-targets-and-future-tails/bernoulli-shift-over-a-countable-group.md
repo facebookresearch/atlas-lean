@@ -14,6 +14,10 @@ for $g,t\in G$ and $x\in L^G$. Here $L^G$ is the space of functions from $G$ to 
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Action of a monoid or a group on a set](../../../GroupTheory/permutation-groups/group-actions/group-action.md)
 
+## Proof depends on
+
+None.
+
 ## Related results
 
 - [The two-sided left shift](../mixing/two-sided-shift.md)
