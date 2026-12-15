@@ -10,6 +10,7 @@ The same division ring is obtained from $A$ by inverting the nonzero elements of
 
 ## Depends on
 
+- [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Subfield](../../../rings-and-fields/subfield.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
