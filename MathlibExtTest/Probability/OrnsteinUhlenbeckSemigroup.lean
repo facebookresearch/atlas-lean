@@ -46,7 +46,8 @@ example {θ σ : ℝ} (hθ : 0 < θ) (hσ : σ ≠ 0) (z : ℝ) {h : ℝ} (hh : 
       ∫ r in (0 : ℝ)..h, ouSemigroup θ σ (ouGen θ σ (fun _ => 1) (fun _ => 0)) r z :=
   ouSemigroup_sub_eq_integral (f := id) hθ hσ (fun x => hasDerivAt_id x)
     (fun _ => hasDerivAt_const _ _) continuous_const (C := 1) (K := 1) zero_le_one
-    (fun x => by simpa using abs_le_exp_abs x)
+    (fun x => by
+      simpa using (le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp |x|))
     (fun x => by simp)
     (fun x => by simp only [abs_zero, one_mul]; positivity) z hh
 

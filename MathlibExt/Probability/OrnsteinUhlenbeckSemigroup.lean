@@ -23,7 +23,7 @@ import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
 
 For the Ornstein–Uhlenbeck process `dX = -θ X dt + σ dW` started at `0`
 (`ProbabilityTheory.IsOrnsteinUhlenbeckFromZero θ σ X P`), this file defines the Gaussian
-transition operator, proves Kolmogorov's backward identity for it, and proves the Markov property
+transition operator, proves Dynkin's formula for it, and proves the Markov property
 of the process in integrated form.
 
 ## Main definitions
@@ -51,12 +51,7 @@ open scoped NNReal ENNReal
 namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 -- integrability of exponential-growth functions along an affine map under N(0,1)
-lemma exp_mul_abs_le_add (c x : ℝ) : exp (c * |x|) ≤ exp (c * x) + exp (-c * x) := by
-  rcases le_total 0 x with hx | hx
-  · rw [abs_of_nonneg hx]; linarith [exp_pos (-c * x)]
-  · rw [abs_of_nonpos hx, show c * -x = -c * x by ring]; linarith [exp_pos (c * x)]
-
-lemma integrable_of_le_exp {g : ℝ → ℝ} (hg : Continuous g) {C K : ℝ} (hK : 0 ≤ K)
+private lemma integrable_of_le_exp {g : ℝ → ℝ} (hg : Continuous g) {C K : ℝ} (hK : 0 ≤ K)
     (hb : ∀ x, |g x| ≤ C * exp (K * |x|)) (a b : ℝ) :
     Integrable (fun n => g (a + b * n)) (gaussianReal 0 1) := by
   refine ((integrable_exp_mul_abs (integrable_exp_mul_gaussianReal (K * |b|))
@@ -150,7 +145,8 @@ namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 variable {θ σ : ℝ}
 
-lemma abs_le_of_le_exp {g : ℝ → ℝ} {C K : ℝ} (hK : 0 ≤ K) (hb : ∀ x, |g x| ≤ C * exp (K * |x|))
+private lemma abs_le_of_le_exp {g : ℝ → ℝ} {C K : ℝ} (hK : 0 ≤ K)
+    (hb : ∀ x, |g x| ≤ C * exp (K * |x|))
     {a b B z n : ℝ} (ha : |a| ≤ 1) (hbB : |b| ≤ B) :
     |g (a * z + b * n)| ≤ C * exp (K * |z|) * exp (K * B * |n|) := by
   have hC : 0 ≤ C := le_trans (abs_nonneg _) ((hb 0).trans (by simp))
@@ -191,9 +187,6 @@ variable {θ σ : ℝ}
 
 Source: derived here. -/
 noncomputable def ouGen (θ σ : ℝ) (f' f'' : ℝ → ℝ) (x : ℝ) : ℝ := -θ * x * f' x + σ ^ 2 / 2 * f'' x
-
-lemma abs_le_exp_abs (x : ℝ) : |x| ≤ exp |x| := by
-  have := add_one_le_exp |x|; linarith
 
 lemma hasDerivAt_ouSemigroup (hθ : 0 < θ) (hσ : σ ≠ 0) {f f' f'' : ℝ → ℝ}
     (hf : ∀ x, HasDerivAt f (f' x) x) (hf' : ∀ x, HasDerivAt f' (f'' x) x)
@@ -248,7 +241,8 @@ lemma hasDerivAt_ouSemigroup (hθ : 0 < θ) (hσ : σ ≠ 0) {f f' f'' : ℝ →
       have h1n : 1 ≤ exp |n| := one_le_exp (abs_nonneg n)
       have hB' : 0 ≤ B' := by positivity
       have h3 : |a' ρ| * |z| ≤ θ * |z| := mul_le_mul_of_nonneg_right ha' (abs_nonneg z)
-      have h4 : |b' ρ| * |n| ≤ B' * exp |n| := mul_le_mul hbd' (abs_le_exp_abs n) (abs_nonneg n) hB'
+      have h4 : |b' ρ| * |n| ≤ B' * exp |n| := mul_le_mul hbd'
+        ((le_add_of_nonneg_right zero_le_one).trans (add_one_le_exp |n|)) (abs_nonneg n) hB'
       have h5 : θ * |z| ≤ θ * |z| * exp |n| :=
         le_mul_of_one_le_right (mul_nonneg hθ.le (abs_nonneg z)) h1n
       nlinarith
@@ -333,7 +327,7 @@ lemma abs_ouGen_le (hθ : 0 < θ) {f' f'' : ℝ → ℝ} {C K : ℝ}
   have hC : 0 ≤ C := le_trans (abs_nonneg _) ((hb' 0).trans (by simp))
   have he : exp ((K + 1) * |x|) = exp (K * |x|) * exp |x| := by rw [← exp_add]; ring_nf
   have h1 : 1 ≤ exp |x| := one_le_exp (abs_nonneg x)
-  have h2 := abs_le_exp_abs x
+  have h2 : |x| ≤ exp |x| := (le_add_of_nonneg_right zero_le_one).trans (add_one_le_exp |x|)
   unfold ouGen
   refine (abs_add_le _ _).trans ?_
   rw [abs_mul, abs_mul, abs_mul, abs_neg, abs_of_pos hθ, he,
@@ -344,7 +338,7 @@ lemma abs_ouGen_le (hθ : 0 < θ) {f' f'' : ℝ → ℝ} {C K : ℝ}
   nlinarith [mul_le_mul e1 h2 (abs_nonneg x) hex, mul_le_mul e2 h1 zero_le_one hex,
     mul_nonneg hθ.le (mul_nonneg hex (exp_pos |x|).le)]
 
-/-- **Kolmogorov's backward identity for the Ornstein–Uhlenbeck semigroup.** Let `0 < θ`,
+/-- **Dynkin's formula for the Ornstein–Uhlenbeck semigroup.** Let `0 < θ`,
 `σ ≠ 0`, and let `f` have derivative `f'` and `f'` have derivative `f''` at every point, with `f''`
 continuous and `|f x|, |f' x|, |f'' x| ≤ C e^{K|x|}` for all `x`, for some `C` and `0 ≤ K`. Then
 for `0 ≤ h` and every `z`,
@@ -370,12 +364,17 @@ theorem ouSemigroup_sub_eq_integral (hθ : 0 < θ) (hσ : σ ≠ 0) {f f' f'' : 
 
 end ProbabilityTheory.OrnsteinUhlenbeck
 
-namespace ProbabilityTheory.OrnsteinUhlenbeck
+namespace ProbabilityTheory.IsGaussianProcess
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
 
--- The increment `X t - c X s` is independent of the path up to `s` when the covariances factor;
--- the argument is that of `IsGaussianProcess.condExp_natural_eq_of_covariance`.
+/-- **Independence of an increment of a Gaussian process from its past.** Let `X` be a real
+Gaussian process indexed by `ℝ≥0` under `P`, let `s, t : ℝ≥0` and `c : ℝ`, and suppose that
+`cov[X u, X t] = c · cov[X u, X s]` for every `u ≤ s`. Then the increment `X t - c X s` is
+independent of the path `(X u)_{u ≤ s}`.
+
+Source: derived here, by the argument of
+`ProbabilityTheory.IsGaussianProcess.condExp_natural_eq_of_covariance`. -/
 theorem indepFun_sub_path {X : ℝ≥0 → Ω → ℝ} (hX : IsGaussianProcess X P) {s t : ℝ≥0} (c : ℝ)
     (hc : ∀ u ≤ s, cov[X u, X t; P] = c * cov[X u, X s; P]) :
     IndepFun (fun ω => X t ω - c * X s ω) (fun ω (u : Set.Iic s) => X u ω) P := by
@@ -412,7 +411,7 @@ theorem indepFun_sub_path {X : ℝ≥0 → Ω → ℝ} (hX : IsGaussianProcess X
       ring
   exact hindpath.comp (measurable_pi_apply ()) measurable_id
 
-end ProbabilityTheory.OrnsteinUhlenbeck
+end ProbabilityTheory.IsGaussianProcess
 
 namespace ProbabilityTheory.OrnsteinUhlenbeck
 
@@ -516,7 +515,7 @@ namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ}
 
-lemma integrable_exp_abs_add (μ : ℝ) (v : ℝ≥0) (C K a : ℝ) :
+private lemma integrable_exp_abs_add (μ : ℝ) (v : ℝ≥0) (C K a : ℝ) :
     Integrable (fun x : ℝ => C * exp (K * |a + x|)) (gaussianReal μ v) := by
   rcases le_total 0 K with hK | hK
   · refine ((integrable_exp_mul_abs (integrable_exp_mul_gaussianReal K)
@@ -555,7 +554,7 @@ theorem _root_.ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.setIntegral_eq_ouSe
   set R : Ω → ℝ := fun ω => X t ω - c * X s ω
   have hYm : Measurable Y := measurable_pi_iff.2 fun u => (hm (u : ℝ≥0)).measurable
   have hRm : Measurable R := (hm t).measurable.sub ((hm s).measurable.const_mul c)
-  have hind : IndepFun Y R P := (indepFun_sub_path hX.isGaussianProcess c (fun u hu => by
+  have hind : IndepFun Y R P := (hX.isGaussianProcess.indepFun_sub_path c (fun u hu => by
       rw [hX.covariance_eval, hX.covariance_eval]
       exact ouCovariance_factor (NNReal.coe_le_coe.2 hu) hst')).symm
   have hRlaw := hasLaw_increment hX hst

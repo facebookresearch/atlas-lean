@@ -55,7 +55,9 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ} {
         ∫ r in (0 : ℝ)..t, -θ * ouPath θ x₀ X r ω) (Filtration.natural X hm) P := by
   have h := hX.martingale_dynkin hσ hm hcont x₀ (f := id) (fun x => hasDerivAt_id x)
     (fun _ => hasDerivAt_const _ _) continuous_const (C := 1) (K := 1) zero_le_one
-    (fun x => by simpa using abs_le_exp_abs x) (fun x => by simp)
+    (fun x => by
+      simpa using (le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp |x|))
+    (fun x => by simp)
     (fun x => by simp only [abs_zero, one_mul]; positivity)
   simpa [ouGen] using h
 

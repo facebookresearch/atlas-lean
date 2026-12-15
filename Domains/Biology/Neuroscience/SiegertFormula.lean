@@ -289,7 +289,8 @@ theorem integral_firingTime (P : Measure Ω) [_hP : IsProbabilityMeasure P]
   have hlin : ∀ A B z : ℝ, 0 ≤ A → 0 ≤ B → A + B * |z| ≤ (A + B) * exp (1 * |z|) := by
     intro A B z hA hB
     have h1 : 1 ≤ exp (1 * |z|) := one_le_exp (by positivity)
-    have h2 : |z| ≤ exp (1 * |z|) := by rw [one_mul]; exact OrnsteinUhlenbeck.abs_le_exp_abs z
+    have h2 : |z| ≤ exp (1 * |z|) := by
+      rw [one_mul]; exact (le_add_of_nonneg_right zero_le_one).trans (Real.add_one_le_exp |z|)
     nlinarith
   set C := τ * √π * M * (|y| + 1) / σ + τ * √π * M / σ +
     τ * √π * (2 * M / σ + 2 / √π) / σ ^ 2 + 1

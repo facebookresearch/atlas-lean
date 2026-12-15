@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.OrnsteinUhlenbeckSemigroup
+import all MathlibExt.Probability.OrnsteinUhlenbeckSemigroup
 public import Mathlib.Probability.Martingale.Basic
 import Mathlib.Probability.Moments.Basic
 
@@ -23,8 +24,8 @@ and `f`, `f'`, `f''` of at most exponential growth,
 (`ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.martingale_dynkin`).
 
 The proof combines the Markov property
-(`ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.setIntegral_eq_ouSemigroup`) with Kolmogorov's
-backward identity (`ProbabilityTheory.OrnsteinUhlenbeck.ouSemigroup_sub_eq_integral`), using
+(`ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.setIntegral_eq_ouSemigroup`) with Dynkin's formula
+for the semigroup (`ProbabilityTheory.OrnsteinUhlenbeck.ouSemigroup_sub_eq_integral`), using
 Fubini's theorem for the time integral.
 -/
 
@@ -67,7 +68,9 @@ lemma integral_exp_abs_le (hθ : 0 < θ) {X : ℝ≥0 → Ω → ℝ} (hX : IsOr
         calc exp (k * |a + x|) ≤ exp (k * |a|) * exp (k * |x|) := by
               rw [← exp_add]; exact exp_le_exp.2 (by nlinarith [abs_add_le a x])
           _ ≤ exp (k * |a|) * (exp (k * x) + exp (-k * x)) :=
-              mul_le_mul_of_nonneg_left (exp_mul_abs_le_add k x) (exp_pos _).le
+              mul_le_mul_of_nonneg_left (by
+                simpa [abs_mul, abs_of_nonneg hk, neg_mul] using Real.exp_abs_le (k * x))
+                (exp_pos _).le
     _ = exp (k * |a|) * (exp (v * k ^ 2 / 2) + exp (v * k ^ 2 / 2)) := by
         rw [integral_const_mul, integral_add (integrable_exp_mul_gaussianReal k)
           (integrable_exp_mul_gaussianReal (-k)), hm1, hm2]
