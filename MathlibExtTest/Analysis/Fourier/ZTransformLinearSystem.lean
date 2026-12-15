@@ -39,9 +39,9 @@ example :
     (0 : Matrix (Fin 1) (Fin 1) ℂ) ![1] (fun _ => 0) pulse (fun k => (2 : ℂ) • pulse k)
     (by simp [pulse]) (fun k => by simp [pulse]) (fun k => by simp [Matrix.smul_mulVec])
     (MA := ‖(1 : Matrix (Fin 1) (Fin 1) ℂ)‖) (Mu := 0) (rA := 0) (ru := 0)
-    (norm_nonneg _) le_rfl le_rfl le_rfl
+    le_rfl le_rfl
     (fun k => by rcases k with _ | k <;> simp)
-    (fun k => by simp) (z := 1) one_ne_zero (by simp)
+    (fun k => by simp) (z := 1) (by simp)
   obtain ⟨-, -, ⟨hX, hY⟩, -⟩ := h
   simp only [one_smul, sub_zero, inv_one, Matrix.one_mulVec, Matrix.zero_mulVec,
     add_zero] at hX hY
@@ -57,13 +57,12 @@ example {N k p : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) (B : Matrix (Fin N) (Fin 
     (C : Matrix (Fin p) (Fin N) ℂ) (D : Matrix (Fin p) (Fin k) ℂ) (u : ℕ → Fin k → ℂ)
     (x : ℕ → Fin N → ℂ) (y : ℕ → Fin p → ℂ) (hx0 : x 0 = 0)
     (hx : ∀ n, x (n + 1) = A *ᵥ x n + B *ᵥ u n) (hy : ∀ n, y n = C *ᵥ x n + D *ᵥ u n)
-    {MA Mu rA ru : ℝ} (hMA : 0 ≤ MA) (hMu : 0 ≤ Mu) (hrA : 0 ≤ rA) (hru : 0 ≤ ru)
+    {MA Mu rA ru : ℝ} (hrA : 0 ≤ rA) (hru : 0 ≤ ru)
     (hA : ∀ n : ℕ, ‖A ^ n‖ ≤ MA * rA ^ n) (hu : ∀ n, ‖u n‖ ≤ Mu * ru ^ n) {z : ℂ}
-    (hz0 : z ≠ 0) (hz : max rA ru < ‖z‖) :
+    (hz : max rA ru < ‖z‖) :
     (fun l => zTransformOneSided (fun n => y n l) z) =
       (C * (z • (1 : Matrix (Fin N) (Fin N) ℂ) - A)⁻¹ * B + D) *ᵥ
         fun j => zTransformOneSided (fun n => u n j) z :=
-  (zTransformOneSided_linearSystem A B C D 0 u x y hx0 hx hy hMA hMu hrA hru hA hu hz0
-    hz).2.2.2 rfl
+  (zTransformOneSided_linearSystem A B C D 0 u x y hx0 hx hy hrA hru hA hu hz).2.2.2 rfl
 
 end MathlibExtTest.Analysis.Fourier.ZTransformLinearSystem

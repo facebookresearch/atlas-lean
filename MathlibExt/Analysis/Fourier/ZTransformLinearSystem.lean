@@ -118,8 +118,8 @@ $y(k) = C\,x(k) + D\,u(k)$ for every $k \ge 0$. For a sequence $v$ indexed by $k
 $V(z) = \sum_{k \ge 0} v(k) z^{-k}$ for its one-sided z-transform, taken componentwise; it
 converges absolutely when every component series does. Vectors carry the supremum norm
 $\|v\| = \max_i |v_i|$, and matrices the operator norm it induces, the largest absolute row sum.
-Suppose that $M_A, M_u, r_A, r_u \ge 0$ satisfy $\|A^k\| \le M_A r_A^k$ and
-$\|u(k)\| \le M_u r_u^k$ for every $k \ge 0$, and let $z \in \mathbb{C}$ with $z \ne 0$ and
+Suppose that $M_A, M_u \in \mathbb{R}$ and $r_A, r_u \ge 0$ satisfy $\|A^k\| \le M_A r_A^k$
+and $\|u(k)\| \le M_u r_u^k$ for every $k \ge 0$, and let $z \in \mathbb{C}$ with
 $|z| > \max(r_A, r_u)$, and let $I$ be the $N \times N$ identity matrix. Then:
 
 1. the series $U(z)$, $X(z)$ and $Y(z)$ converge absolutely;
@@ -135,9 +135,9 @@ the transform of a sequence shifted in time. -/
 public theorem zTransformOneSided_linearSystem (A : Matrix n n ℂ) (B : Matrix n m ℂ)
     (C : Matrix p n ℂ) (D : Matrix p m ℂ) (x₀ : n → ℂ) (u : ℕ → m → ℂ) (x : ℕ → n → ℂ)
     (y : ℕ → p → ℂ) (hx0 : x 0 = x₀) (hx : ∀ k, x (k + 1) = A *ᵥ x k + B *ᵥ u k)
-    (hy : ∀ k, y k = C *ᵥ x k + D *ᵥ u k) {MA Mu rA ru : ℝ} (hMA : 0 ≤ MA) (hMu : 0 ≤ Mu)
-    (hrA : 0 ≤ rA) (hru : 0 ≤ ru) (hA : ∀ k : ℕ, ‖A ^ k‖ ≤ MA * rA ^ k)
-    (hu : ∀ k, ‖u k‖ ≤ Mu * ru ^ k) {z : ℂ} (hz0 : z ≠ 0) (hz : max rA ru < ‖z‖) :
+    (hy : ∀ k, y k = C *ᵥ x k + D *ᵥ u k) {MA Mu rA ru : ℝ} (hrA : 0 ≤ rA) (hru : 0 ≤ ru)
+    (hA : ∀ k : ℕ, ‖A ^ k‖ ≤ MA * rA ^ k) (hu : ∀ k, ‖u k‖ ≤ Mu * ru ^ k) {z : ℂ}
+    (hz : max rA ru < ‖z‖) :
     ((∀ j, z ∈ oneSidedRoc fun k => u k j) ∧ (∀ i, z ∈ oneSidedRoc fun k => x k i) ∧
       ∀ l, z ∈ oneSidedRoc fun k => y k l) ∧
     (IsUnit (z • (1 : Matrix n n ℂ) - A) ∧
@@ -152,12 +152,15 @@ public theorem zTransformOneSided_linearSystem (A : Matrix n n ℂ) (B : Matrix 
       (C * (z • (1 : Matrix n n ℂ) - A)⁻¹ * B + D) *ᵥ
         fun j => zTransformOneSided (fun k => u k j) z) := by
   have := Fintype.ofFinite p
+  have hMA : 0 ≤ MA := by simpa using (norm_nonneg _).trans (hA 0)
+  have hMu : 0 ≤ Mu := by simpa using (norm_nonneg _).trans (hu 0)
   set U := fun j => zTransformOneSided (fun k => u k j) z with hUdef
   set X := fun i => zTransformOneSided (fun k => x k i) z with hXdef
   set Y := fun l => zTransformOneSided (fun k => y k l) z with hYdef
   set ρ := max rA ru with hρdef
   have hρ0 : 0 ≤ ρ := le_max_of_le_left hrA
   have hzpos : 0 < ‖z‖ := hρ0.trans_lt hz
+  have hz0 : z ≠ 0 := norm_pos_iff.mp hzpos
   set q := ρ / ‖z‖ with hqdef
   have hq0 : 0 ≤ q := div_nonneg hρ0 hzpos.le
   have hq1 : q < 1 := (div_lt_one hzpos).2 hz
