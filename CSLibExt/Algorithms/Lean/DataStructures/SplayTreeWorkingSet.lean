@@ -267,11 +267,6 @@ private theorem sum_range_inv_sq_le_two (N : ℕ) :
   rw [e, Finset.sum_map] at h
   simpa [one_div] using h
 
-omit [LinearOrder α] in
-private theorem mem_node {x k : α} {l r : BinaryTree α} :
-    x ∈ BinaryTree.node k l r ↔ x ∈ l ∨ x = k ∨ x ∈ r :=
-  Iff.rfl
-
 -- Lowering the weights of the keys of a tree lowers its weight.
 omit [LinearOrder α] in
 private theorem weight_mono {w w' : α → ℝ} :
