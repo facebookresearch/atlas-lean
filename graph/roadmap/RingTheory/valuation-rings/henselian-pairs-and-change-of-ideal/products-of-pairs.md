@@ -22,7 +22,7 @@ For the forward direction one needs the integral coordinate projections. For the
 
 ## Related results
 
-- [Simple roots and coprime factorizations as tests for Henselianity](https://github.com/facebookresearch/atlas-lean/blob/7d261e516b10536593081f929b9b5e7c861cba2c/graph/roadmap/RingTheory/valuation-rings/henselian-local-ring-criteria/polynomial-lifting-criteria.md)
+- [Simple roots and coprime factorizations as tests for Henselianity](../henselian-local-ring-criteria/polynomial-lifting-criteria.md)
 
 ## Sources
 

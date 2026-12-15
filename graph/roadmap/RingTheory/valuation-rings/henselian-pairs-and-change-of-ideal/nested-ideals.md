@@ -11,6 +11,7 @@ Let $A$ be a commutative ring with identity and $I\subseteq J$ ideals of $A$. Wr
 
 ## Proof depends on
 
+- [Third isomorphism theorem for commutative rings](../../commutative-rings/operations-on-ideals/third-isomorphism-theorem-for-rings.md)
 - [Testing a Henselian pair on idempotents in integral algebras](integral-algebra-idempotent-test.md)
 - [A Henselian pair ascends along an integral ring map](integral-extension.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../../integral-extensions/integral-extension.md)
@@ -22,8 +23,7 @@ The two successive reductions in an integral test algebra must be identified wit
 
 ## Related results
 
-- [Third isomorphism theorem for commutative rings](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/third-isomorphism-theorem-for-rings.md)
-- [Extension and contraction of ideals along a ring homomorphism](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Sources
 
