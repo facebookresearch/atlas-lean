@@ -22,14 +22,17 @@ When $k$ is algebraically closed, every local wild $k$-algebra and every wild $k
 - [Computable subfields](../../../Algebra/polynomials/difference-equations-in-sequences/computable-subfields.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
+- [Controlled representation embedding](controlled-representation-embedding.md)
+- [Finitely controlled wild algebra](finitely-controlled-wild-algebra.md)
 
 ## Proof depends on
 
-None.
+- [Finitely controlled embeddings are reversed by interpretation functors](finitely-controlled-embeddings-are-reversed-by-interpretation-functors.md)
 
 ## Expansion
 
-The proof shows that finitely controlled representation embeddings can be reversed by interpretation functors: such an embedding of $S$-modules into $R$-modules yields an interpretation of the category of $S$-modules in a definable subcategory of $R$-modules, so each sentence $\sigma$ about $S$-modules translates effectively into a sentence $\sigma'$ about $R$-modules with an $R$-module satisfying $\sigma'$ exactly when some $S$-module satisfies $\sigma$. Taking for $S$ the finite-dimensional path algebra on two vertices used in the proof of Corollary 4.7 of the source, whose theory of modules is undecidable (the source cites Prest's book, Section 17.3), there is a finitely controlled representation embedding of its modules into $R$-modules, and decidability of the theory of $R$-modules would decide which sentences hold in some $S$-module. A good expansion links the undecidability of the theory of modules over that algebra, proved by encoding the word problem for groups (Prest's book, Section 17.3), and the reversal of finitely controlled representation embeddings by interpretation functors.
+- Prove that the theory of modules over the path algebra $S$ on two vertices with three arrows is undecidable (used without proof in arXiv:1411.3221v2, proof of Corollary 4.7, citing Prest's book Section 17.3).
+- Prove that there is a finitely controlled representation embedding of $S$-modules into $R$-modules (proof of Corollary 4.7).
 
 ## Sources
 
