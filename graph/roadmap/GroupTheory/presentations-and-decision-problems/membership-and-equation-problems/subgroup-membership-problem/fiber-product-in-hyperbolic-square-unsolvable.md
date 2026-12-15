@@ -22,6 +22,7 @@ Conventions: membership refers to the fixed subgroup $P$ of the fixed group $\Ga
 
 - [The 1-2-3 Theorem](one-two-three-theorem.md)
 - [A centralizer criterion for an unsolvable conjugacy problem](centralizer-criterion-unsolvable-conjugacy.md)
+- [Centralizers of infinite-order elements in word-hyperbolic groups are virtually cyclic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md)
 
 ## Expansion
 
@@ -32,11 +33,11 @@ Conventions: membership refers to the fixed subgroup $P$ of the fixed group $\Ga
 - Define piecewise hyperbolic $2$-complexes (used without definition in Baumslag–Bridson–Miller–Short, Theorem 3.1 and the paragraph after it, p. 466).
 - Define right-angled hyperbolic pentagons (used without definition in Baumslag–Bridson–Miller–Short, Theorem 3.1 and the paragraph after it, p. 466).
 - Define biautomatic groups (used without definition in Baumslag–Bridson–Miller–Short, remark after Theorem B, p. 458).
-- Prove that there is a finitely presented group $Q$ with a finite $2$-dimensional [Eilenberg–MacLane space](../../../../Topology/algebraic-topology/homotopy-theory/is-eilenberg-maclane-space.md) $K(Q,1)$ and unsolvable [word problem](../../word-problem-for-groups/word-problem-solvable.md) (cited from Collins and Miller in the proof of Theorem A′, p. 467).
+- Prove that there is a finitely presented group $Q$ with a finite $2$-dimensional [Eilenberg–MacLane space](../../../../Topology/algebraic-topology/homotopy-theory/is-eilenberg-maclane-space.md) $K(Q,1)$ and unsolvable [word problem](../../word-problem-for-groups/word-problem-solvable.md) (used without proof in Baumslag–Bridson–Miller–Short, proof of Theorem A′, p. 467, citing Collins and Miller).
 - Prove that there is an algorithm associating to every finite presentation of a group $Q$ a compact, negatively curved, piecewise hyperbolic $2$-complex $K$ with a single vertex $x_0$, whose $2$-cells are right-angled hyperbolic pentagons, and a short exact sequence $1 \to N \to \pi_1(K,x_0) \to Q \to 1$ in which $N$ has a finite generating set $a$ of cardinality at least $2$, each $1$-cell of $K$ is the unique [closed geodesic](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-closed-geodesic.md) in its homotopy class, and each element of $a$ is represented by a $1$-cell of $K$ (Theorem 3.1(1)–(7), p. 466, cited from Wise and from Bridson–Haefliger).
-- Prove that the fundamental group of a compact non-positively curved space is torsion-free (cited from Bridson–Haefliger after Theorem 3.1, p. 466).
+- Prove that the fundamental group of a compact non-positively curved space is torsion-free (used without proof in Baumslag–Bridson–Miller–Short, after Theorem 3.1, p. 466, citing Bridson–Haefliger).
 - Prove that the fundamental group of a compact strictly negatively curved $2$-complex is [word-hyperbolic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) (used without proof after Theorem 3.1, p. 466).
-- Prove that in a torsion-free word-hyperbolic group the centralizer of every nontrivial element is cyclic (used without proof after Theorem 3.1, p. 466).
+- Prove that a torsion-free group containing an infinite cyclic subgroup of finite index is infinite cyclic (used without proof in Baumslag–Bridson–Miller–Short, after Theorem 3.1, p. 466).
 
 ## Sources
 
