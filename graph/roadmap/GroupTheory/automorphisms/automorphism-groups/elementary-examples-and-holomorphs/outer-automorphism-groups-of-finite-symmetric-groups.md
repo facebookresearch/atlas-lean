@@ -24,5 +24,5 @@ Two proof inputs remain to be attached: an automorphism preserving transposition
 ## Sources
 
 - J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01 (2025), Definition 3.3 and Example 3.4(a), p. 44, for completeness and its exceptions; Summary 3.5(a), p. 45, for the cyclic group of order two.
-- Lorenz Halbeisen, [*Group Theory*](https://people.math.ethz.ch/~halorenz/4students/gtln/lecnotes.pdf), ETH Zürich, 2 November 2016 version, §7, Lemma 7.17 and proof of Theorem 7.18, pp. 35–36, for the transposition argument when $n\ge 3$, $n\ne 6$; p. 37 records the index in degree six.
+- Lorenz Halbeisen, [*Group Theory*](https://people.math.ethz.ch/~halorenz/4students/gtln/lecnotes.pdf), ETH Zürich, §7, Lemma 7.17 and proof of Theorem 7.18, pp. 35–36, for the transposition argument when $n\ge 3$, $n\ne 6$; p. 37 records the index in degree six.
 - Jon McCammond, [*The Exceptional Symmetry*](https://arxiv.org/pdf/1412.1855v1), arXiv:1412.1855v1 (2014), theorem on p. 1; §1, Lemmas 1–2, pp. 2–3, and §2, pp. 3–5, for a supplementary proof.

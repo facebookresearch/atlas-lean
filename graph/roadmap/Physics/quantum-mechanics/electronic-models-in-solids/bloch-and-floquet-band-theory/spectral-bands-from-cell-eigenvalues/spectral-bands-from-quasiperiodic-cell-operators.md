@@ -11,7 +11,7 @@ The union need not be disjoint. Discreteness concerns each fixed cell operator, 
 - [Densely defined Hilbert operators and their adjoints](../../../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev class `W^{k,p}(U)`](../../../../../Analysis/function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
-- [Lattice spanned by a basis matrix](../../../../../Geometry/euclidean-geometry/isometries-and-symmetry/crystallographic-restriction-point-groups-and-el/basis-lattice.md)
+- [Lattice spanned by a basis matrix](../../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/point-groups-and-crystal-tensors/lattice-symmetries/basis-lattice.md)
 - [Dual lattice](../../../../../ComputerScience/cryptography/public-key/lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/dual-lattice.md): the linked convention pairs into $\mathbb Z$; the reciprocal lattice for the phase $e^{ik\cdot a}$ is $2\pi$ times that lattice.
 - [Exponential characters are continuous](../../../../../Analysis/harmonic-analysis/fourier-series/exp-char-continuous.md): put the frequency parameter in the linked character equal to $k/(2\pi)$ for angular quasimomentum.
 
