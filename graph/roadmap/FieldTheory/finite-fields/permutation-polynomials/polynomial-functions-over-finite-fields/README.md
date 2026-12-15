@@ -4,23 +4,22 @@ Whether a univariate polynomial permutes a finite field is a question about its 
 
 ## Reduced polynomials and point indicators
 
-- [Polynomials reduced in each variable](reduced-polynomials.md)
-- [The point-indicator polynomial on a finite grid](point-polynomial.md)
-- [An indicator polynomial takes value one at its chosen point](at-the-chosen-point.md)
-- [An indicator polynomial vanishes at the other field points](away-from-the-chosen-point.md)
-- [Individual degree bounds for a point-indicator polynomial](indicator-degrees.md)
+- [Polynomials reduced in each variable](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L156 "MvPolynomial.R")
+- [The point-indicator polynomial on a finite grid](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L62 "MvPolynomial.indicator")
+- [An indicator polynomial takes value one at its chosen point](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L69 "MvPolynomial.eval_indicator_apply_eq_one")
+- [An indicator polynomial vanishes at the other field points](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L105 "MvPolynomial.eval_indicator_apply_eq_zero")
+- [Individual degree bounds for a point-indicator polynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L75 "MvPolynomial.degrees_indicator")
 
 ## Representing value tables
 
-- [Dimension of the reduced polynomial space over a finite field](dimension.md)
+- [Dimension of the reduced polynomial space over a finite field](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L206 "MvPolynomial.finrank_R")
 - [Low-degree extensions with individual degree |H| - 1](../../../../InformationTheory/error-correcting-codes/reed-muller-codes-and-local-decoding/low-degree-extension-individual-degree.md)
-- [A reduced polynomial vanishing on the whole field grid is zero](vanishing-test.md)
+- [A reduced polynomial vanishing on the whole field grid is zero](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/FieldTheory/Finite/Polynomial.lean#L220 "MvPolynomial.eq_zero_of_eval_eq_zero")
 
 ## Related articles
 
 - [Permutation polynomial over a finite field](../is-permutation-polynomial.md)
-- [Lagrange interpolation over a field](https://github.com/facebookresearch/atlas-lean/blob/2927f7ac04e896c75318a8f8ec0f34e4b10d1f75/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/lagrange-interpolation-over-a-field.md)
-- [Every element of a field with $q$ elements satisfies $a^q = a$](https://github.com/facebookresearch/atlas-lean/blob/c18cb45396115c525de76feb810243cbc235d8e4/graph/roadmap/FieldTheory/finite-fields/structure-of-finite-fields/every-element-is-a-root-of-x-pow-q-sub-x.md)
+- [Every element of a field with $q$ elements satisfies $a^q = a$](../../structure-of-finite-fields/every-element-is-a-root-of-x-pow-q-sub-x.md)
 
 ## Sources
 
