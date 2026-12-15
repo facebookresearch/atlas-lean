@@ -24,10 +24,6 @@ separating local stochastic variance, partial-participation client-sampling vari
 - [Federated Averaging (FedAvg / Local SGD) protocol](fedavg-local-sgd-algorithm.md)
 - [Detailed strongly convex convergence of FedAvg under partial participation](fedavg-strongly-convex-detailed-convergence.md)
 
-## Expansion
-
-Complete the source-stated output definition and the step-size and weighting choices in Appendix D.2, Theorem V. Resolve the open requirements of its strongly convex rate page and the intermediate one-round progress and bounded-drift pages. Record the source steps yielding the communication-round complexity, including the horizon restriction, the dependence hidden by $\widetilde{\mathcal O}$, and any externally cited proof result. The general convex and non-convex cases have their own expansion requirements on their respective pages.
-
 ## Sources
 
 - S. P. Karimireddy, S. Kale, M. Mohri, S. Reddi, S. Stich, and A. T. Suresh, *SCAFFOLD: Stochastic controlled averaging for federated learning*, Proceedings of the 37th International Conference on Machine Learning (ICML 2020), PMLR 119 (2020), 5132–5143, [PMLR](https://proceedings.mlr.press/v119/karimireddy20a.html), Section 3.1, Theorem I.
