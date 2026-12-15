@@ -35,10 +35,11 @@ variable {C : Type u} [Category.{v} C] [HasShift C ℤ]
 /-- The actual middle isomorphism cancels in native shifted composition. -/
 theorem comp_cancel_middle (r : X ⟶ P) (q : Q ⟶ Y) [IsIso q]
     (x : ShiftedHom P Q a) (y : ShiftedHom Q Z b) (h : b + a = c) :
-    (r ≫ x ≫ q⟦a⟧').comp (inv q ≫ y) h = r ≫ x.comp y h := by
-  let r₀ := ShiftedHom.mk₀ 0 rfl r
-  let q₀ := ShiftedHom.mk₀ 0 rfl q
-  let q₁ := ShiftedHom.mk₀ 0 rfl (inv q)
+    ShiftedHom.comp (X := X) (Y := Y) (Z := Z) (a := a) (b := b) (c := c)
+      (r ≫ x ≫ q⟦a⟧') (inv q ≫ y) h = r ≫ x.comp y h := by
+  let r₀ : ShiftedHom X P 0 := ShiftedHom.mk₀ 0 rfl r
+  let q₀ : ShiftedHom Q Y 0 := ShiftedHom.mk₀ 0 rfl q
+  let q₁ : ShiftedHom Y Q 0 := ShiftedHom.mk₀ 0 rfl (inv q)
   have hx : r ≫ x ≫ q⟦a⟧' = r₀.comp (x.comp q₀ (zero_add a)) (add_zero a) := by
     simp only [r₀, q₀, ShiftedHom.mk₀_comp, ShiftedHom.comp_mk₀, Category.assoc]
   have hy : inv q ≫ y = q₁.comp y (add_zero b) := by

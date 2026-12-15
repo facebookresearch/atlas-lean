@@ -87,13 +87,17 @@ theorem cohomologyPrecomp_identity (φ : Hom P P (𝟙 X)) :
   intro x
   obtain ⟨e, rfl⟩ := P.extEquivCohomologyClass.surjective x
   rw [extEquivCohomologyClass_precomp φ, Ext.mk₀_id_comp]
+  rfl
 
 /-- Every actual compatible identity comparison is bijective on native cohomology classes. -/
 theorem cohomologyPrecomp_identity_bijective (Q : ProjectiveResolution X) (φ : Hom P Q (𝟙 X)) :
     Function.Bijective (CohomologyClass.precompMap φ.hom' :
       CohomologyClass Q.cochainComplex ((CochainComplex.singleFunctor C 0).obj Y) n →
         CohomologyClass P.cochainComplex ((CochainComplex.singleFunctor C 0).obj Y) n) := by
-  have he : (CohomologyClass.precompMap φ.hom' : _ → _) =
+  have he :
+      (CohomologyClass.precompMap φ.hom' :
+        CohomologyClass Q.cochainComplex ((CochainComplex.singleFunctor C 0).obj Y) n →
+          CohomologyClass P.cochainComplex ((CochainComplex.singleFunctor C 0).obj Y) n) =
       P.extEquivCohomologyClass ∘ Q.extEquivCohomologyClass.symm := by
     funext x
     obtain ⟨e, rfl⟩ := Q.extEquivCohomologyClass.surjective x
