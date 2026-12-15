@@ -199,10 +199,9 @@ primes contribute a constant, and `√2^{#P} ≤ √(2h)`. The bound `#P(d) ≤ 
 (`card_primeFactors_sub_one_le_padicValNat_gaussClassNumber`), and `m ≤ √(h/2) + 1` is the
 minimality of `m` (recomputed; the source states the estimates without proof).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.5, `λ₀` and `c₇(λ)` (p. 319, "Compte tenu du
-fait que le cardinal de `P(d)` est majoré par la valuation 2-adique de `h`, on vérifie aisément
-que…").
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, `λ₀` and
+`c₇(λ)`, p. 319)][oesterle1985nombres], where the source deduces these estimates from the bound
+of the cardinality of `P(d)` by the 2-adic valuation of `h`.
 -/
 theorem exists_closingPrimes_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ d : ℕ,
     ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant (-(d : ℤ)) →
