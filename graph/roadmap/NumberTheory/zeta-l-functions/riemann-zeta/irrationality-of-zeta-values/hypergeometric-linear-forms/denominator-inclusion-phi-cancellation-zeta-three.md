@@ -14,13 +14,13 @@ $$
 R_j(t) = \frac{(b_j-a_j-1)!}{(t+a_j)(t+a_j+1)\cdots(t+b_j-1)},
 $$
 
-where empty products are $1$. Put $R(t) = R_1(t)R_2(t)R_3(t)R_4(t)$. $R(t) = O(t^{-2})$ as $t\to\infty$, with double zeros at integers $t$ satisfying $-\min(a_1,a_2,a_3,a_4) < t \le -\max(b_1,b_2)$. With $t_0 = 1-\max(b_1,b_2)$ the series $\sum_{t=t_0}^\infty R'(t)$ over integers $t$ converges absolutely, where $R'$ is the derivative with respect to $t$, and
+where empty products are $1$. Put $R(t) = R_1(t)R_2(t)R_3(t)R_4(t)$, so that $R(t) = O(t^{-2})$ as $t\to\infty$. With $t_0 = 1-\max(b_1,b_2)$ the series $\sum_{t=t_0}^\infty R'(t)$ over integers $t$ converges absolutely, where $R'$ is the derivative with respect to $t$, and
 
 $$
 G(\mathbf{a},\mathbf{b}) = -(-1)^{b_1+b_2}\sum_{t=t_0}^\infty R'(t)
 $$
 
-is well defined, with the same value for any integer $s$ with $1-\min(a_1,a_2,a_3,a_4) \le s \le 1-\max(b_1,b_2)$ taken as the lower limit. For those directions, $n$, $\mathbf{c}$, $\mathbf{a}$ and $\mathbf{b}$, put $H(\mathbf{c}n) = G(\mathbf{a},\mathbf{b})$.
+is well defined. For those directions, $n$, $\mathbf{c}$, $\mathbf{a}$ and $\mathbf{b}$, put $H(\mathbf{c}n) = G(\mathbf{a},\mathbf{b})$.
 
 Put
 
