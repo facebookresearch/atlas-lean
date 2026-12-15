@@ -1099,6 +1099,431 @@ theorem exists_unique_weaklyPenalizedSolution (hΩ : IsOpen Ω)
   rw [← heqU]
   exact (hrawU' i).symm
 
+theorem rawOf_zero (hΩ : IsOpen Ω) : AEEqOn Ω (rawOf hΩ (0 : DispH hΩ)) 0 := by
+  intro i
+  have hval : rawOf hΩ (0 : DispH hΩ) i = ⇑(H10.value hΩ (0 : H10 hΩ)) := rfl
+  rw [hval, map_zero]
+  simpa using Lp.coeFn_zero ℝ 2 (volume.restrict Ω)
+
+/-- A point of `[H¹₀(Ω)]ᵈ` is determined by its displacement field, up to equality almost
+everywhere on `Ω`: the weak gradient is determined by the function. -/
+theorem rawOf_injective (hΩ : IsOpen Ω) {V W : DispH hΩ}
+    (h : AEEqOn Ω (rawOf hΩ V) (rawOf hΩ W)) : V = W := by
+  have hcomp : ∀ i, DispH.ofLp hΩ V i = DispH.ofLp hΩ W i := by
+    intro i
+    have hvalue : H10.value hΩ (DispH.ofLp hΩ V i) = H10.value hΩ (DispH.ofLp hΩ W i) :=
+      Lp.ext (h i)
+    have hgradAE : ∀ j, ⇑(H10.grad hΩ (DispH.ofLp hΩ V i) j) =ᵐ[volume.restrict Ω]
+        ⇑(H10.grad hΩ (DispH.ofLp hΩ W i) j) := by
+      intro j
+      refine ((weakPartial_ofH10 hΩ (DispH.ofLp hΩ V) i j).symm.trans ?_)
+      refine (weakPartial_congr hΩ (rawOf_mem hΩ V i) (rawOf_mem hΩ W i) (h i) j).trans ?_
+      exact weakPartial_ofH10 hΩ (DispH.ofLp hΩ W) i j
+    have hgradEq : H10.grad hΩ (DispH.ofLp hΩ V i) = H10.grad hΩ (DispH.ofLp hΩ W i) := by
+      ext j
+      exact hgradAE j
+    have hpair : ((DispH.ofLp hΩ V i : H10 hΩ) : H10Graph Ω) =
+        ((DispH.ofLp hΩ W i : H10 hΩ) : H10Graph Ω) := by
+      apply (WithLp.prodContinuousLinearEquiv 2 ℝ (ScalarL2 Ω) (GradientL2 Ω)).injective
+      exact Prod.ext hvalue hgradEq
+    exact Subtype.ext hpair
+  have : DispH.ofLp hΩ V = DispH.ofLp hΩ W := funext hcomp
+  calc V = DispH.toLp hΩ (DispH.ofLp hΩ V) := (DispH.toLp_ofLp hΩ V).symm
+    _ = DispH.toLp hΩ (DispH.ofLp hΩ W) := by rw [this]
+    _ = W := DispH.toLp_ofLp hΩ W
+
+/-- The point of `[H¹₀(Ω)]ᵈ` of a displacement field, chosen once for each field. -/
+noncomputable def liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+    DispH hΩ :=
+  DispH.toLp hΩ (exists_ofH10 hΩ hv).choose
+
+theorem rawOf_liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+    AEEqOn Ω (rawOf hΩ (liftRaw hΩ hv)) v :=
+  (exists_ofH10 hΩ hv).choose_spec.1
+
+/-- The lift of a subspace of displacement fields to a linear map into `[H¹₀(Ω)]ᵈ`. -/
+noncomputable def liftLinear (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+    (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) : Vh →ₗ[ℝ] DispH hΩ where
+  toFun v := liftRaw hΩ (hVh v.2)
+  map_add' v w := by
+    refine rawOf_injective hΩ ?_
+    intro i
+    refine (rawOf_liftRaw hΩ (hVh (v + w).2) i).trans ?_
+    have hsum := rawOf_add hΩ (liftRaw hΩ (hVh v.2)) (liftRaw hΩ (hVh w.2)) i
+    refine Filter.EventuallyEq.symm (hsum.trans ?_)
+    filter_upwards [rawOf_liftRaw hΩ (hVh v.2) i, rawOf_liftRaw hΩ (hVh w.2) i] with x hx hy
+    simp only [Pi.add_apply, hx, hy]
+    rfl
+  map_smul' c v := by
+    refine rawOf_injective hΩ ?_
+    intro i
+    refine (rawOf_liftRaw hΩ (hVh (c • v).2) i).trans ?_
+    have hsmul := rawOf_smul hΩ c (liftRaw hΩ (hVh v.2)) i
+    refine Filter.EventuallyEq.symm (hsmul.trans ?_)
+    filter_upwards [rawOf_liftRaw hΩ (hVh v.2) i] with x hx
+    simp only [Pi.smul_apply, smul_eq_mul, hx]
+    rfl
+
+/-- The image in `[H¹₀(Ω)]ᵈ` of a space of displacement fields. -/
+noncomputable def discreteSpace (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+    (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) : Submodule ℝ (DispH hΩ) :=
+  LinearMap.range (liftLinear hΩ Vh hVh)
+
+theorem mem_discreteSpace_iff (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+    (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) (V : DispH hΩ) :
+    V ∈ discreteSpace hΩ Vh hVh ↔ ∃ v ∈ Vh, AEEqOn Ω (rawOf hΩ V) v := by
+  constructor
+  · rintro ⟨⟨v, hv⟩, rfl⟩
+    exact ⟨v, hv, rawOf_liftRaw hΩ (hVh hv)⟩
+  · rintro ⟨v, hv, hV⟩
+    refine ⟨⟨v, hv⟩, ?_⟩
+    refine (rawOf_injective hΩ ?_).symm
+    intro i
+    exact (hV i).trans (rawOf_liftRaw hΩ (hVh hv) i).symm
+
+instance finiteDimensional_discreteSpace (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+    (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) [FiniteDimensional ℝ Vh] :
+    FiniteDimensional ℝ (discreteSpace hΩ Vh hVh) :=
+  inferInstanceAs (FiniteDimensional ℝ (LinearMap.range (liftLinear hΩ Vh hVh)))
+
+theorem rawOf_mem_of_mem_discreteSpace (hΩ : IsOpen Ω) {Vh : Submodule ℝ (Fin d → E d → ℝ)}
+    (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) {V : DispH hΩ}
+    (hV : V ∈ discreteSpace hΩ Vh hVh) : ∃ v ∈ Vh, AEEqOn Ω (rawOf hΩ V) v :=
+  (mem_discreteSpace_iff hΩ Vh hVh V).mp hV
+
+/-- The `L²(Ω)`-orthogonal projection onto a closed subspace, as a continuous linear map. -/
+noncomputable def projCLM (S : ClosedSubmodule ℝ (ScalarL2 Ω)) : ScalarL2 Ω →L[ℝ] ScalarL2 Ω :=
+  S.toSubmodule.starProjection
+
+theorem inner_projCLM_self_nonneg (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : ScalarL2 Ω) :
+    0 ≤ ⟪projCLM S g, g⟫ := by
+  have hmem : projCLM S g ∈ S.toSubmodule := S.toSubmodule.starProjection_apply_mem g
+  have hzero : ⟪g - projCLM S g, projCLM S g⟫ = 0 :=
+    S.toSubmodule.starProjection_inner_eq_zero g _ hmem
+  have hsplit : ⟪projCLM S g, g⟫ = ⟪projCLM S g, projCLM S g⟫ := by
+    have := real_inner_comm (g - projCLM S g) (projCLM S g)
+    rw [hzero] at this
+    rw [inner_sub_right] at this
+    linarith [this]
+  rw [hsplit]
+  exact real_inner_self_nonneg
+
+/-- The projection of an `L²(Ω)` function, read through its class. -/
+theorem l2Proj_toLp (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g : E d → ℝ}
+    (hg : MemLp g 2 (volume.restrict Ω)) : l2Proj S g = ⇑(projCLM S (hg.toLp g)) := by
+  classical
+  rw [l2Proj]
+  congr 2
+  split
+  case isTrue h => rfl
+  case isFalse h => exact absurd hg h
+
+/-- The projection sees a function only through its class on `Ω`. -/
+theorem l2Proj_congr (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g g' : E d → ℝ}
+    (hgg' : g =ᵐ[volume.restrict Ω] g') (hg : MemLp g 2 (volume.restrict Ω)) :
+    l2Proj S g = l2Proj S g' := by
+  have hg' : MemLp g' 2 (volume.restrict Ω) := hg.ae_eq hgg'
+  have htoLp : hg.toLp g = hg'.toLp g' :=
+    Lp.ext (hg.coeFn_toLp.trans (hgg'.trans hg'.coeFn_toLp.symm))
+  rw [l2Proj_toLp S hg, l2Proj_toLp S hg', htoLp]
+
+/-- The projection of the weak divergence, as the statement writes it, agrees almost everywhere
+with the projection of the divergence class. -/
+theorem l2Proj_weakDiv (hΩ : IsOpen Ω) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V : DispH hΩ) :
+    l2Proj S (weakDiv Ω (rawOf hΩ V)) =ᵐ[volume.restrict Ω] ⇑(projCLM S (divCLM hΩ V)) := by
+  have hmem : MemLp (weakDiv Ω (rawOf hΩ V)) 2 (volume.restrict Ω) :=
+    (Lp.memLp (divCLM hΩ V)).ae_eq (coeFn_divCLM hΩ V)
+  rw [l2Proj_toLp S hmem]
+  have heq : hmem.toLp (weakDiv Ω (rawOf hΩ V)) = divCLM hΩ V :=
+    Lp.ext (hmem.coeFn_toLp.trans (coeFn_divCLM hΩ V).symm)
+  rw [heq]
+
+/-- The discrete bilinear form: the elastic form with the projected penalty term. -/
+noncomputable def discreteForm (hΩ : IsOpen Ω)
+    (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
+    (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) : ℝ :=
+  elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) + k * ⟪projCLM S (divCLM hΩ V), divCLM hΩ W⟫
+
+theorem discreteForm_add_left (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (k : ℝ) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (U V W : DispH hΩ) :
+    discreteForm hΩ 𝔼 k S (U + V) W = discreteForm hΩ 𝔼 k S U W + discreteForm hΩ 𝔼 k S V W := by
+  have helastic : elasticForm Ω 𝔼 (rawOf hΩ (U + V)) (rawOf hΩ W) =
+      elasticForm Ω 𝔼 (rawOf hΩ U) (rawOf hΩ W) + elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) := by
+    rw [elasticForm_congr hΩ (rawOf_mem hΩ (U + V))
+      (displacementSpace_add hΩ (rawOf_mem hΩ U) (rawOf_mem hΩ V)) (rawOf_mem hΩ W)
+      (rawOf_mem hΩ W) (rawOf_add hΩ U V) (fun i => Filter.EventuallyEq.rfl)]
+    exact elasticForm_add_left hΩ hα h𝔼symm hcoer (rawOf_mem hΩ U) (rawOf_mem hΩ V)
+      (rawOf_mem hΩ W)
+  simp only [discreteForm, helastic, map_add, inner_add_left]
+  ring
+
+theorem discreteForm_smul_left (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} (k c : ℝ)
+    (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
+    discreteForm hΩ 𝔼 k S (c • V) W = c * discreteForm hΩ 𝔼 k S V W := by
+  have helastic : elasticForm Ω 𝔼 (rawOf hΩ (c • V)) (rawOf hΩ W) =
+      c * elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) := by
+    rw [elasticForm_congr hΩ (rawOf_mem hΩ (c • V))
+      (displacementSpace_smul hΩ c (rawOf_mem hΩ V)) (rawOf_mem hΩ W) (rawOf_mem hΩ W)
+      (rawOf_smul hΩ c V) (fun i => Filter.EventuallyEq.rfl)]
+    exact elasticForm_smul_left hΩ c (rawOf_mem hΩ V)
+  simp only [discreteForm, helastic, map_smul, real_inner_smul_left]
+  ring
+
+theorem discreteForm_add_right (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (k : ℝ) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (U V W : DispH hΩ) :
+    discreteForm hΩ 𝔼 k S U (V + W) = discreteForm hΩ 𝔼 k S U V + discreteForm hΩ 𝔼 k S U W := by
+  have helastic : elasticForm Ω 𝔼 (rawOf hΩ U) (rawOf hΩ (V + W)) =
+      elasticForm Ω 𝔼 (rawOf hΩ U) (rawOf hΩ V) + elasticForm Ω 𝔼 (rawOf hΩ U) (rawOf hΩ W) := by
+    rw [elasticForm_congr hΩ (rawOf_mem hΩ U) (rawOf_mem hΩ U) (rawOf_mem hΩ (V + W))
+      (displacementSpace_add hΩ (rawOf_mem hΩ V) (rawOf_mem hΩ W))
+      (fun i => Filter.EventuallyEq.rfl) (rawOf_add hΩ V W)]
+    exact elasticForm_add_right hΩ hα h𝔼symm hcoer (rawOf_mem hΩ U) (rawOf_mem hΩ V)
+      (rawOf_mem hΩ W)
+  simp only [discreteForm, helastic, map_add, inner_add_right]
+  ring
+
+theorem discreteForm_smul_right (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (k c : ℝ)
+    (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
+    discreteForm hΩ 𝔼 k S V (c • W) = c * discreteForm hΩ 𝔼 k S V W := by
+  have helastic : elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ (c • W)) =
+      c * elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) := by
+    rw [elasticForm_congr hΩ (rawOf_mem hΩ V) (rawOf_mem hΩ V) (rawOf_mem hΩ (c • W))
+      (displacementSpace_smul hΩ c (rawOf_mem hΩ W)) (fun i => Filter.EventuallyEq.rfl)
+      (rawOf_smul hΩ c W)]
+    exact elasticForm_smul_right hΩ h𝔼symm c (rawOf_mem hΩ W)
+  simp only [discreteForm, helastic, map_smul, real_inner_smul_right]
+  ring
+
+theorem abs_discreteForm_le (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {γ : ℝ}
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    (k : ℝ) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
+    |discreteForm hΩ 𝔼 k S V W| ≤
+      (γ + |k| * (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2)) * ‖V‖ * ‖W‖ := by
+  have h1 : |elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W)| ≤ γ * ‖V‖ * ‖W‖ := by
+    have hb := abs_elasticForm_le hΩ hcont (rawOf_mem hΩ V) (rawOf_mem hΩ W)
+    rwa [h1Norm_rawOf, h1Norm_rawOf] at hb
+  have h2 : |k * ⟪projCLM S (divCLM hΩ V), divCLM hΩ W⟫| ≤
+      |k| * (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := by
+    rw [abs_mul]
+    have hinner : |⟪projCLM S (divCLM hΩ V), divCLM hΩ W⟫| ≤
+        ‖projCLM S (divCLM hΩ V)‖ * ‖divCLM hΩ W‖ := abs_real_inner_le_norm _ _
+    have hP : ‖projCLM S (divCLM hΩ V)‖ ≤ ‖projCLM S‖ * (‖divCLM hΩ‖ * ‖V‖) :=
+      (projCLM S).le_opNorm_of_le ((divCLM hΩ).le_opNorm V)
+    have hW : ‖divCLM hΩ W‖ ≤ ‖divCLM hΩ‖ * ‖W‖ := (divCLM hΩ).le_opNorm W
+    have hbound : ‖projCLM S (divCLM hΩ V)‖ * ‖divCLM hΩ W‖ ≤
+        (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := by
+      calc ‖projCLM S (divCLM hΩ V)‖ * ‖divCLM hΩ W‖
+          ≤ (‖projCLM S‖ * (‖divCLM hΩ‖ * ‖V‖)) * (‖divCLM hΩ‖ * ‖W‖) :=
+            mul_le_mul hP hW (norm_nonneg _)
+              (mul_nonneg (norm_nonneg _) (mul_nonneg (norm_nonneg _) (norm_nonneg _)))
+        _ = (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := by ring
+    calc |k| * |⟪projCLM S (divCLM hΩ V), divCLM hΩ W⟫|
+        ≤ |k| * ((‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖) :=
+          mul_le_mul_of_nonneg_left (hinner.trans hbound) (abs_nonneg k)
+      _ = |k| * (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := by ring
+  calc |discreteForm hΩ 𝔼 k S V W|
+      ≤ |elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W)| +
+        |k * ⟪projCLM S (divCLM hΩ V), divCLM hΩ W⟫| := abs_add_le _ _
+    _ ≤ γ * ‖V‖ * ‖W‖ + |k| * (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := add_le_add h1 h2
+    _ = (γ + |k| * (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2)) * ‖V‖ * ‖W‖ := by ring
+
+/-- The discrete form as a continuous bilinear map. -/
+noncomputable def discreteCLM (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    (k : ℝ) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) : DispH hΩ →L[ℝ] DispH hΩ →L[ℝ] ℝ :=
+  LinearMap.mkContinuous₂
+    (LinearMap.mk₂ ℝ (discreteForm hΩ 𝔼 k S)
+      (fun U V W => discreteForm_add_left hΩ hα h𝔼symm hcoer k S U V W)
+      (fun c V W => discreteForm_smul_left hΩ k c S V W)
+      (fun U V W => discreteForm_add_right hΩ hα h𝔼symm hcoer k S U V W)
+      (fun c V W => discreteForm_smul_right hΩ h𝔼symm k c S V W))
+    (γ + |k| * (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2))
+    (fun V W => abs_discreteForm_le hΩ hcont k S V W)
+
+@[simp]
+theorem discreteCLM_apply (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    (k : ℝ) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
+    discreteCLM hΩ hα h𝔼symm hcoer hcont k S V W = discreteForm hΩ 𝔼 k S V W := rfl
+
+/-- The discrete form is coercive: the projection makes its penalty term nonnegative. -/
+theorem isCoercive_discreteCLM (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {k : ℝ} (hk : 0 < k) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) :
+    IsCoercive (discreteCLM hΩ hα h𝔼symm hcoer hcont k S) := by
+  refine ⟨α, hα, fun V => ?_⟩
+  have helastic : α * ‖V‖ * ‖V‖ ≤ elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ V) := by
+    have hc := hcoer (rawOf hΩ V) (rawOf_mem hΩ V)
+    rw [h1Norm_rawOf] at hc
+    calc α * ‖V‖ * ‖V‖ = α * ‖V‖ ^ 2 := by ring
+      _ ≤ _ := hc
+  have hpen : 0 ≤ k * ⟪projCLM S (divCLM hΩ V), divCLM hΩ V⟫ := by
+    have hnn := inner_projCLM_self_nonneg S (divCLM hΩ V)
+    positivity
+  have happ := discreteCLM_apply hΩ hα h𝔼symm hcoer hcont k S V V
+  rw [happ, discreteForm]
+  linarith
+
+/-- The discrete form, written with the integral the problem uses. -/
+theorem discreteForm_eq (hΩ : IsOpen Ω) (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
+    (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
+    discreteForm hΩ 𝔼 k S V W = elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) +
+      ∫ x in Ω, k * l2Proj S (weakDiv Ω (rawOf hΩ V)) x * weakDiv Ω (rawOf hΩ W) x := by
+  rw [discreteForm]
+  congr 1
+  rw [pairing_eq_integral (l2Proj_weakDiv hΩ S V).symm (coeFn_divCLM hΩ W), ←
+    integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
+  ring
+
+/-- **Existence and uniqueness for the discrete problem** on a finite-dimensional subspace of
+displacement fields. Uniqueness is up to equality almost everywhere on `Ω`. -/
+theorem exists_unique_discreteSolution (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {k : ℝ} (hk : 0 < k) {f : Fin d → E d → ℝ}
+    (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω))
+    (Vh : Submodule ℝ (Fin d → E d → ℝ))
+    (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) [FiniteDimensional ℝ Vh]
+    (S : ClosedSubmodule ℝ (ScalarL2 Ω)) :
+    ∃ u, IsDiscreteSolution Ω 𝔼 k f Vh S u ∧
+      ∀ u', IsDiscreteSolution Ω 𝔼 k f Vh S u' → AEEqOn Ω u' u := by
+  classical
+  set Wh := discreteSpace hΩ Vh hVh with hWh
+  set B := discreteCLM hΩ hα h𝔼symm hcoer hcont k S with hB
+  have hcoercive : IsCoercive B := isCoercive_discreteCLM hΩ hα h𝔼symm hcoer hcont hk S
+  have hrestrict :
+      IsCoercive (MathlibExt.Analysis.InnerProductSpace.CeaLemma.restrictBilin B Wh) :=
+    MathlibExt.Analysis.InnerProductSpace.CeaLemma.isCoercive_restrictBilin hcoercive
+  obtain ⟨U, hU⟩ :=
+    MathlibExt.Analysis.InnerProductSpace.CeaLemma.exists_variationalSolution hrestrict
+      ((loadCLM hΩ hf).comp Wh.subtypeL)
+  -- the variational equation, read on `DispH`
+  have hUeq : ∀ W : DispH hΩ, W ∈ Wh →
+      discreteForm hΩ 𝔼 k S (U : DispH hΩ) W = loadCLM hΩ hf W := by
+    intro W hWmem
+    have := hU ⟨W, hWmem⟩
+    rwa [MathlibExt.Analysis.InnerProductSpace.CeaLemma.restrictBilin_apply] at this
+  obtain ⟨u, huVh, hurawU⟩ := rawOf_mem_of_mem_discreteSpace hΩ hVh U.2
+  have humem : u ∈ displacementSpace Ω := hVh huVh
+  -- the equation transfers to every element of `Vh`
+  have hsol : IsDiscreteSolution Ω 𝔼 k f Vh S u := by
+    refine ⟨huVh, fun w hw => ?_⟩
+    have hwmem : w ∈ displacementSpace Ω := hVh hw
+    have hWmem : liftRaw hΩ hwmem ∈ Wh :=
+      (mem_discreteSpace_iff hΩ Vh hVh _).mpr ⟨w, hw, rawOf_liftRaw hΩ hwmem⟩
+    have heq := hUeq (liftRaw hΩ hwmem) hWmem
+    rw [discreteForm_eq, loadCLM_apply] at heq
+    have h1 : elasticForm Ω 𝔼 (rawOf hΩ (U : DispH hΩ)) (rawOf hΩ (liftRaw hΩ hwmem)) =
+        elasticForm Ω 𝔼 u w :=
+      elasticForm_congr hΩ (rawOf_mem hΩ _) humem (rawOf_mem hΩ _) hwmem hurawU
+        (rawOf_liftRaw hΩ hwmem)
+    have hdiv : ∀ {a b : Fin d → E d → ℝ}, a ∈ displacementSpace Ω → b ∈ displacementSpace Ω →
+        AEEqOn Ω a b → ∀ᵐ x ∂(volume.restrict Ω), weakDiv Ω a x = weakDiv Ω b x := by
+      intro a b ha hb hab
+      have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+          weakPartial Ω i (a i) x = weakPartial Ω i (b i) x := by
+        rw [ae_all_iff]
+        exact fun i => weakPartial_congr hΩ (ha i) (hb i) (hab i) i
+      filter_upwards [hd] with x hx
+      simp only [weakDiv]
+      exact Finset.sum_congr rfl fun i _ => hx i
+    have h2 : (∫ x in Ω, k * l2Proj S (weakDiv Ω (rawOf hΩ (U : DispH hΩ))) x *
+          weakDiv Ω (rawOf hΩ (liftRaw hΩ hwmem)) x) =
+        ∫ x in Ω, k * l2Proj S (weakDiv Ω u) x * weakDiv Ω w x := by
+      refine integral_congr_ae ?_
+      have hPU : l2Proj S (weakDiv Ω (rawOf hΩ (U : DispH hΩ))) =ᵐ[volume.restrict Ω]
+          l2Proj S (weakDiv Ω u) := by
+        have hUmem : MemLp (weakDiv Ω (rawOf hΩ (U : DispH hΩ))) 2 (volume.restrict Ω) :=
+          (Lp.memLp (divCLM hΩ (U : DispH hΩ))).ae_eq (coeFn_divCLM hΩ _)
+        have hdiveq : weakDiv Ω (rawOf hΩ (U : DispH hΩ)) =ᵐ[volume.restrict Ω] weakDiv Ω u :=
+          hdiv (rawOf_mem hΩ _) humem hurawU
+        rw [l2Proj_congr S hdiveq hUmem]
+      have hdw := hdiv (rawOf_mem hΩ (liftRaw hΩ hwmem)) hwmem (rawOf_liftRaw hΩ hwmem)
+      filter_upwards [hPU, hdw] with x hx hy
+      rw [hx, hy]
+    have h3 : loadForm Ω f (rawOf hΩ (liftRaw hΩ hwmem)) = loadForm Ω f w :=
+      loadForm_congr f (rawOf_liftRaw hΩ hwmem)
+    rw [h1, h2, h3] at heq
+    exact heq
+  refine ⟨u, hsol, ?_⟩
+  rintro u' ⟨hu'Vh, hu'eq⟩
+  have hu'mem : u' ∈ displacementSpace Ω := hVh hu'Vh
+  have hU'mem : liftRaw hΩ hu'mem ∈ Wh :=
+    (mem_discreteSpace_iff hΩ Vh hVh _).mpr ⟨u', hu'Vh, rawOf_liftRaw hΩ hu'mem⟩
+  -- the lift of `u'` solves the same variational problem
+  have hU'var : ∀ W : Wh,
+      MathlibExt.Analysis.InnerProductSpace.CeaLemma.restrictBilin B Wh
+        ⟨liftRaw hΩ hu'mem, hU'mem⟩ W = ((loadCLM hΩ hf).comp Wh.subtypeL) W := by
+    intro W
+    obtain ⟨w, hwVh, hwraw⟩ := rawOf_mem_of_mem_discreteSpace hΩ hVh W.2
+    have hwmem : w ∈ displacementSpace Ω := hVh hwVh
+    rw [MathlibExt.Analysis.InnerProductSpace.CeaLemma.restrictBilin_apply]
+    have hform := hu'eq w hwVh
+    rw [hB, discreteCLM_apply, discreteForm_eq, ContinuousLinearMap.comp_apply, loadCLM_apply]
+    have hdiv : ∀ {a b : Fin d → E d → ℝ}, a ∈ displacementSpace Ω → b ∈ displacementSpace Ω →
+        AEEqOn Ω a b → ∀ᵐ x ∂(volume.restrict Ω), weakDiv Ω a x = weakDiv Ω b x := by
+      intro a b ha hb hab
+      have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+          weakPartial Ω i (a i) x = weakPartial Ω i (b i) x := by
+        rw [ae_all_iff]
+        exact fun i => weakPartial_congr hΩ (ha i) (hb i) (hab i) i
+      filter_upwards [hd] with x hx
+      simp only [weakDiv]
+      exact Finset.sum_congr rfl fun i _ => hx i
+    have h1 : elasticForm Ω 𝔼 (rawOf hΩ (liftRaw hΩ hu'mem)) (rawOf hΩ (W : DispH hΩ)) =
+        elasticForm Ω 𝔼 u' w :=
+      elasticForm_congr hΩ (rawOf_mem hΩ _) hu'mem (rawOf_mem hΩ _) hwmem
+        (rawOf_liftRaw hΩ hu'mem) hwraw
+    have hPU : l2Proj S (weakDiv Ω (rawOf hΩ (liftRaw hΩ hu'mem))) =ᵐ[volume.restrict Ω]
+        l2Proj S (weakDiv Ω u') := by
+      have hUmem : MemLp (weakDiv Ω (rawOf hΩ (liftRaw hΩ hu'mem))) 2 (volume.restrict Ω) :=
+        (Lp.memLp (divCLM hΩ (liftRaw hΩ hu'mem))).ae_eq (coeFn_divCLM hΩ _)
+      have hdiveq := hdiv (rawOf_mem hΩ _) hu'mem (rawOf_liftRaw hΩ hu'mem)
+      rw [l2Proj_congr S hdiveq hUmem]
+    have h2 : (∫ x in Ω, k * l2Proj S (weakDiv Ω (rawOf hΩ (liftRaw hΩ hu'mem))) x *
+          weakDiv Ω (rawOf hΩ (W : DispH hΩ)) x) =
+        ∫ x in Ω, k * l2Proj S (weakDiv Ω u') x * weakDiv Ω w x := by
+      refine integral_congr_ae ?_
+      have hdw := hdiv (rawOf_mem hΩ (W : DispH hΩ)) hwmem hwraw
+      filter_upwards [hPU, hdw] with x hx hy
+      rw [hx, hy]
+    have h3 : loadForm Ω f (rawOf hΩ (Wh.subtypeL W)) = loadForm Ω f w := loadForm_congr f hwraw
+    rw [h1, h2, h3]
+    exact hform
+  have hUU' : (⟨liftRaw hΩ hu'mem, hU'mem⟩ : Wh) = U :=
+    MathlibExt.Analysis.InnerProductSpace.CeaLemma.eq_of_forall_bilin hrestrict hU'var hU
+  intro i
+  have hlift : rawOf hΩ (liftRaw hΩ hu'mem) = rawOf hΩ (U : DispH hΩ) := by
+    rw [show liftRaw hΩ hu'mem = (U : DispH hΩ) from congrArg Subtype.val hUU']
+  exact ((rawOf_liftRaw hΩ hu'mem i).symm.trans (by rw [hlift])).trans (hurawU i)
+
 end Bridge
 
 /-- **Error estimate for the weakly penalized elasticity problem.** Let `Ω ⊆ ℝᵈ` be a bounded
