@@ -15,8 +15,9 @@ It is undecidable whether a system of communicating finite-state machines with p
 
 ## Expansion
 
-- For a [FIFO automaton](message-reception-problem-for-fifo-automata-is-undecidable.md) $\mathcal{A}$ and a message $m$ in its alphabet, let $\mathcal{S}''_{\mathcal{A},m}$ be the three-peer system constructed in Sections 3.2–3.4. Prove that $\mathcal{S}''_{\mathcal{A},m}$ is not [language synchronizable](synchronizability-of-communicating-machines.md) if and only if some trace of $\mathcal{A}$ contains $?m$ (Finkel–Lozes, Lemma 3.11).
-- For a FIFO automaton $\mathcal{A}$ that is good for reduction and a message $m$ in its alphabet, prove that the three-peer system $\mathcal{S}''_{\mathcal{A},m}$ constructed in Sections 3.2–3.4 is not [synchronizable](synchronizability-of-communicating-machines.md) if and only if some trace of $\mathcal{A}$ contains $?m$ (Finkel–Lozes, Lemma 3.13).
+- Define, for a FIFO automaton $\mathcal{A}$ and a message $m$ in its alphabet, the three-peer communicating system $\mathcal{S}''_{\mathcal{A},m}$ (Finkel–Lozes, Sections 3.2–3.4).
+- For a FIFO automaton $\mathcal{A}$ and a message $m$ in its alphabet, prove that $\mathcal{S}''_{\mathcal{A},m}$ is not [language synchronizable](synchronizability-of-communicating-machines.md) if and only if some trace of $\mathcal{A}$ contains $?m$ (Finkel–Lozes, Lemma 3.11).
+- For a FIFO automaton $\mathcal{A}$ whose only stable trace is the empty trace and a message $m$ in its alphabet, prove that $\mathcal{S}''_{\mathcal{A},m}$ is not [synchronizable](synchronizability-of-communicating-machines.md) if and only if some trace of $\mathcal{A}$ contains $?m$ (Finkel–Lozes, Lemma 3.13).
 
 ## Sources
 
