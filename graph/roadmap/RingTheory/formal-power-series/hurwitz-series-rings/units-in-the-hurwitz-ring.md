@@ -20,4 +20,4 @@ The inverse in the binomial product uses the coefficient recursion with initial 
 
 ## Sources
 
-- S. Barbero, U. Cerruti and N. Murru, [*Some combinatorial properties of the Hurwitz series ring*](https://arxiv.org/pdf/1710.05665v1), arXiv:1710.05665v1, §1, Proposition 1 and the recurrence immediately following it, p. 2.
+- S. Barbero, U. Cerruti and N. Murru, [*Some combinatorial properties of the Hurwitz series ring*](https://arxiv.org/pdf/1710.05665v1), *Ricerche di Matematica* **67** (2018), 491–507, DOI `10.1007/s11587-017-0336-x`. Locators in arXiv:1710.05665v1: §1, Proposition 1 and the recurrence immediately following it, p. 2.

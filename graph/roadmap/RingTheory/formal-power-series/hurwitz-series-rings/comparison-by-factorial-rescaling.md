@@ -26,5 +26,5 @@ The comparison uses the ordinary Cauchy product, invertible factorials, and form
 
 ## Sources
 
-- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), arXiv:1103.0170v1, §1, the factorial-rescaling isomorphism at the top of p. 2, for a ring containing the rationals.
-- G. Ng, [*Taylor Morphisms*](https://arxiv.org/pdf/2308.11731v1), arXiv:2308.11731v1, Example 4.4 and the remark following it, pp. 7–8, for the differential-ring isomorphism over a rational algebra, here in one variable.
+- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), *Banach Center Publications* **94** (2011), 205–213, DOI `10.4064/bc94-0-13`, §1, the factorial-rescaling isomorphism on p. 206, for a ring containing the rationals.
+- G. Ng, [*Taylor Morphisms*](https://arxiv.org/pdf/2308.11731v3), *Journal of Algebra* **701** (2026), 219–255, DOI `10.1016/j.jalgebra.2026.04.028`. Locators in arXiv:2308.11731v3: Example 4.4 and the remark following it, pp. 7–8, for the differential-ring isomorphism over a rational algebra, here in one variable.

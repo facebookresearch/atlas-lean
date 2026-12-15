@@ -28,8 +28,8 @@ Here $(h_i)_j$ is the $j$th entry of $h_i$.
 
 ## Expansion
 
-The proof builds the sequence from its initial segment by recursion on the coefficient index, then checks the equation at each index (Keigher–Srinivasan, proof of Proposition 2.2, pp. 3–4).
+The proof builds the sequence from its initial segment by recursion on the coefficient index, then checks the equation at each index (Keigher–Srinivasan, proof of Proposition 2.2, pp. 207–208).
 
 ## Sources
 
-- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), arXiv:1103.0170v1, §2, Proposition 2.2 and proof, pp. 3–4, equations (1)–(2).
+- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), *Banach Center Publications* **94** (2011), 205–213, DOI `10.4064/bc94-0-13`, §2, Proposition 2.2 and its proof, pp. 207–208.

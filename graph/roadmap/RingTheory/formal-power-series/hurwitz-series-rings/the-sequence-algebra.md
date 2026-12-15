@@ -18,5 +18,5 @@ The remaining construction packages coordinatewise addition and the binomial pro
 
 ## Sources
 
-- S. Barbero, U. Cerruti and N. Murru, [*Some combinatorial properties of the Hurwitz series ring*](https://arxiv.org/pdf/1710.05665v1), arXiv:1710.05665v1, §1, Remark 1 on p. 1 and the structure map at the top of p. 2.
-- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), arXiv:2208.07697v1, §2, p. 3, equation (1) and the description of the zero and identity.
+- S. Barbero, U. Cerruti and N. Murru, [*Some combinatorial properties of the Hurwitz series ring*](https://arxiv.org/pdf/1710.05665v1), *Ricerche di Matematica* **67** (2018), 491–507, DOI `10.1007/s11587-017-0336-x`. Locators in arXiv:1710.05665v1: §1, Remark 1 on p. 1 and the structure map at the top of p. 2.
+- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), *Colloquium Mathematicum* **178** (2025), no. 2, 131–155, DOI `10.4064/cm9423-2-2025`. Locators in arXiv:2208.07697v1: §2, p. 3, equation (1) and the description of the zero and identity.

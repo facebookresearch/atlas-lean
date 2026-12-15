@@ -24,5 +24,5 @@ The coefficient proof must collect the two shifted finite sums in the Leibniz id
 
 ## Sources
 
-- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), arXiv:2208.07697v1, §2, p. 3, immediately after equation (1), for the differential algebra over $k$.
-- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), arXiv:1103.0170v1, §1, p. 2, for the ordinary shift derivation.
+- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), *Colloquium Mathematicum* **178** (2025), no. 2, 131–155, DOI `10.4064/cm9423-2-2025`. Locators in arXiv:2208.07697v1: §2, p. 3, immediately after equation (1), for the differential algebra over $k$.
+- W. F. Keigher and V. R. Srinivasan, [*Linear Differential Equations and Hurwitz Series*](https://arxiv.org/pdf/1103.0170v1), *Banach Center Publications* **94** (2011), 205–213, DOI `10.4064/bc94-0-13`, §1, p. 206, for the ordinary shift derivation.
