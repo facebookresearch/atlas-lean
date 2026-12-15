@@ -12,6 +12,7 @@ General lattice Gibbs specifications and DLR equations, Dobrushin's interdepende
 - [Lattice isoperimetric bound for finite sets](lattice-isoperimetric-bound-for-finite-sets.md)
 - [Pirogov–Sinai contour partition function as a polymer model](pirogov-sinai-contour-polymer-representation.md)
 - [External-contour probabilities are bounded by products of contour weights](external-contour-probability-bound.md)
+- [General Pirogov–Sinai theorem on low-temperature phase coexistence](general-pirogov-sinai-phase-coexistence-theorem.md)
 - [Blume–Capel model, ground-state energies, and Peierls constant](blume-capel-model-ground-state-energies-and-peierls-constant.md)
 - [Exponentially stable contour weights give a convergent pressure](tau-stable-contour-weights-give-a-convergent-pressure.md)
 - [Truncated Blume–Capel contour weights and pressures](truncated-blume-capel-contour-weights-and-pressures.md)
@@ -25,7 +26,7 @@ General lattice Gibbs specifications and DLR equations, Dobrushin's interdepende
 
 For a finite-spin, finite-range system with $r$ periodic ground states, Pirogov–Sinai theory studies perturbations that lift the ground-state degeneracy and organizes the resulting stable phases and coexistence manifolds. Pirogov and Sinai's original 1975–1976 construction used a fixed-point argument. Zahradník introduced the truncated-pressure method that became the modern route.
 
-Friedli and Velenik develop the ground-state, Peierls, and contour machinery in general form. Their stable-weight theorem is stated for translation-invariant subfamilies of the Blume–Capel contour types, and they carry out the detailed pressure diagram and Gibbs-measure construction for that model. The pages above preserve that scope. They do not present the model-specific calculation as a proof of the general $r$-phase completeness theorem; §7.6.1 of the chapter refers the general completeness result to Zahradník.
+Friedli and Velenik develop the ground-state, Peierls, and contour machinery in general form. The general $r$-phase coexistence theorem above follows the original Pirogov–Sinai construction and Zahradník's alternate construction. Friedli and Velenik's stable-weight theorem is stated for translation-invariant subfamilies of the Blume–Capel contour types, and they carry out the detailed pressure diagram and Gibbs-measure construction for that model. Those model-specific pages are a worked example, not a proof of the general theorem.
 
 ## Sources
 
