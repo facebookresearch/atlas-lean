@@ -30,8 +30,10 @@ None.
 2. Define formal completion along a closed subset (EGA I, 10.8).
 3. Define coherent modules on formal schemes (EGA I, chapter I, §10).
 4. Define closed formal subschemes (EGA I, 10.14.2).
-5. Prove the full faithfulness assertion for completion in Corollaire (5.1.3)
-   (EGA III, §5.1).
+5. Prove that for coherent $\mathcal O_X$-modules $\mathcal F$ and $\mathcal G$ whose supports
+   meet in a set proper over $Y$, completion
+   $\operatorname{Hom}_{\mathcal O_X}(\mathcal F, \mathcal G) \to \operatorname{Hom}_{\mathcal O_{\hat X}}(\hat{\mathcal F}, \hat{\mathcal G})$
+   is bijective (EGA III, Corollaire (5.1.3), p. 149).
 6. Prove that completion is an equivalence between coherent modules on $X$
    with support proper over $Y$ and coherent modules on $\hat X$ with support
    proper over $\hat Y$ (EGA III, Théorème (5.1.4) and Corollaire (5.1.6)).

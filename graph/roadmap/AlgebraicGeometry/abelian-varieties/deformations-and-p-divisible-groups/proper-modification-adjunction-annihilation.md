@@ -32,7 +32,7 @@ None.
 
 ## Expansion
 
-- Prove that completion is fully faithful on coherent modules with support proper over the base (EGA III, Corollaire (5.1.3), p. 149).
+- Prove that for coherent $\mathcal O_X$-modules $\mathcal F$ and $\mathcal G$ whose supports meet in a set proper over the base, completion $\operatorname{Hom}_{\mathcal O_X}(\mathcal F, \mathcal G) \to \operatorname{Hom}_{\mathcal O_{\hat X}}(\hat{\mathcal F}, \hat{\mathcal G})$ is bijective (EGA III, Corollaire (5.1.3), p. 149).
 
 ## Sources
 

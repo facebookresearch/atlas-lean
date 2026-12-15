@@ -58,7 +58,7 @@ None.
 
 ## Proof depends on
 
-- [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md)
+None.
 
 ## Expansion
 
@@ -66,8 +66,12 @@ None.
 2. Define formal completion along a closed subset (EGA I, 10.8).
 3. Define coherent modules on formal schemes and their completion (EGA I,
    10.8.4 and 10.8.8).
-4. Prove the affine comparison assertion of Corollaire (4.1.7) (EGA III, §4.1,
-   pp. 125–128).
+4. Prove that when $Y = \operatorname{Spec} A$ with $A$ noetherian and $\mathcal J$ is the ideal sheaf of an ideal $\mathfrak I$ of $A$, the canonical maps
+   $(H^n(X, \mathcal F))^{\wedge} \to \varprojlim_k H^n(X, \mathcal F_k)$ and
+   $H^n(\hat X, \hat{\mathcal F}) \to \varprojlim_k H^n(X, \mathcal F_k)$ are isomorphisms, the
+   first completion being for the $\mathfrak I$-preadic topology (EGA III, Corollaire (4.1.7), p. 125).
+5. Prove that $R^n f_*\mathcal F$ is a coherent $\mathcal O_Y$-module for $f$ proper and
+   $\mathcal F$ coherent (EGA III, Théorème (3.2.1)).
 
 ## Sources
 
