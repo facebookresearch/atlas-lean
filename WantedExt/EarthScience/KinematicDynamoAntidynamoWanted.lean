@@ -46,77 +46,84 @@ namespace WantedExt.EarthScience.KinematicDynamoAntidynamoWanted
 
 noncomputable section
 
-/-- Points and vectors of Euclidean space `ℝ³`, as coordinate triples `Fin 3 → ℝ`. -/
+/-- **Euclidean space.** Points and vectors of $\mathbb{R}^3$, represented as coordinate triples
+$(x_0, x_1, x_2)$ of real numbers. -/
 abbrev R3 : Type := Fin 3 → ℝ
 
-/-- Euclidean squared length `|x|² = x₀² + x₁² + x₂²`. -/
+/-- **Euclidean squared length.** $|x|^2 = x_0^2 + x_1^2 + x_2^2$. -/
 def normSq (x : R3) : ℝ := ∑ i : Fin 3, x i ^ 2
 
-/-- Euclidean length `|x| = √(x₀² + x₁² + x₂²)`. -/
+/-- **Euclidean length.** $|x| = \sqrt{x_0^2 + x_1^2 + x_2^2}$. -/
 def eNorm (x : R3) : ℝ := Real.sqrt (normSq x)
 
-/-- Euclidean dot product `u · v = u₀ v₀ + u₁ v₁ + u₂ v₂`. -/
+/-- **Euclidean dot product.** $u \cdot v = u_0 v_0 + u_1 v_1 + u_2 v_2$. -/
 def dot (u v : R3) : ℝ := ∑ i : Fin 3, u i * v i
 
-/-- Cross product
-`u × v = (u₁ v₂ - u₂ v₁, u₂ v₀ - u₀ v₂, u₀ v₁ - u₁ v₀)`. -/
+/-- **Cross product.**
+$u \times v = (u_1 v_2 - u_2 v_1, u_2 v_0 - u_0 v_2, u_0 v_1 - u_1 v_0)$. -/
 def cross (u v : R3) : R3 :=
   ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
-/-- Partial derivative `∂ⱼ f(x) = Df(x) eⱼ` along the `j`-th coordinate vector `eⱼ`
-(componentwise for vector-valued `f`). -/
+/-- **Partial derivative.** $\partial_j f(x) = Df(x)\, e_j$ along the $j$-th coordinate vector
+$e_j$ (componentwise for vector-valued $f$). -/
 def pd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : R3 → E) (j : Fin 3) (x : R3) : E :=
   fderiv ℝ f x (Pi.single j (1 : ℝ))
 
-/-- Gradient `∇f(x) = (∂₀ f(x), ∂₁ f(x), ∂₂ f(x))` of a scalar field. -/
+/-- **Gradient.** $\nabla f(x) = (\partial_0 f(x), \partial_1 f(x), \partial_2 f(x))$ of a scalar
+field. -/
 def grad (f : R3 → ℝ) (x : R3) : R3 := fun j => pd f j x
 
-/-- Divergence `∇ · F(x) = ∂₀ F₀ + ∂₁ F₁ + ∂₂ F₂`. -/
+/-- **Divergence.** $\nabla \cdot F(x) = \partial_0 F_0 + \partial_1 F_1 + \partial_2 F_2$. -/
 def div (F : R3 → R3) (x : R3) : ℝ := ∑ i : Fin 3, pd F i x i
 
-/-- Curl `∇ × F = (∂₁ F₂ - ∂₂ F₁, ∂₂ F₀ - ∂₀ F₂, ∂₀ F₁ - ∂₁ F₀)`. -/
+/-- **Curl.** $\nabla \times F = (G_0, G_1, G_2)$ with $G_0 = \partial_1 F_2 - \partial_2 F_1$,
+$G_1 = \partial_2 F_0 - \partial_0 F_2$ and $G_2 = \partial_0 F_1 - \partial_1 F_0$. -/
 def curl (F : R3 → R3) (x : R3) : R3 :=
   ![pd F 1 x 2 - pd F 2 x 1, pd F 2 x 0 - pd F 0 x 2, pd F 0 x 1 - pd F 1 x 0]
 
-/-- Laplacian `∇² F(x) = ∑ⱼ ∂ⱼ ∂ⱼ F(x)`, of a scalar field or (componentwise) of a vector
-field. -/
+/-- **Laplacian.** $\nabla^2 F(x) = \sum_j \partial_j \partial_j F(x)$, of a scalar field or
+(componentwise) of a vector field. -/
 def lap {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (F : R3 → E) (x : R3) : E :=
   ∑ j : Fin 3, pd (fun y => pd F j y) j x
 
-/-- Open Euclidean ball `V = {x : |x| < a}`. -/
+/-- **Open Euclidean ball.** $V = \{x : |x| < a\}$. -/
 def ballE (a : ℝ) : Set R3 := {x | normSq x < a ^ 2}
 
-/-- Closed Euclidean ball `V̄ = {x : |x| ≤ a}`. -/
+/-- **Closed Euclidean ball.** $\bar{V} = \{x : |x| \le a\}$. -/
 def closedBallE (a : ℝ) : Set R3 := {x | normSq x ≤ a ^ 2}
 
-/-- Open exterior `V̂ = {x : |x| > a}`. -/
+/-- **Open exterior.** $\hat{V} = \{x : |x| > a\}$. -/
 def extE (a : ℝ) : Set R3 := {x | a ^ 2 < normSq x}
 
-/-- Closed exterior `closure V̂ = {x : |x| ≥ a}`. -/
+/-- **Closed exterior.** $\overline{\hat{V}} = \{x : |x| \ge a\}$. -/
 def extClosedE (a : ℝ) : Set R3 := {x | a ^ 2 ≤ normSq x}
 
-/-- Flux `∫_D B(ψ q) · (∂₁ψ(q) × ∂₂ψ(q)) dq` of `b` through the oriented surface patch
-parametrized by `ψ : ℝ × ℝ → ℝ³` over the parameter region `D`. -/
+/-- **Flux through a surface patch.**
+$\int_D b(\psi(q)) \cdot (\partial_1 \psi(q) \times \partial_2 \psi(q))\, dq$, the flux of $b$
+through the oriented surface patch parametrized by $\psi : \mathbb{R}^2 \to \mathbb{R}^3$ over
+the parameter region $D$. -/
 def patchFlux (b : R3 → R3) (ψ : ℝ × ℝ → R3) (D : Set (ℝ × ℝ)) : ℝ :=
   ∫ q in D, dot (b (ψ q)) (cross (fderiv ℝ ψ q (1, 0)) (fderiv ℝ ψ q (0, 1)))
 
 /-- **Alfvén's frozen-in magnetic flux theorem.**
-Let `Ω ⊆ ℝ³` be open, `T > 0`, and `u` a `C^1` velocity field on `Ω × [0, T]` with flow
-map `X(a, t)`: `∂_t X = u(X, t)`, `X(a, 0) = a`. The flow is given on an open set `Ω₀`
-with `K ⊆ Ω₀ ⊆ Ω` (this exists for every compact `K` whose trajectories stay in `Ω`, by the
-continuity of the flow, so it only fixes where `X` is evaluated). Let `B` be `C^1` on
-`Ω × [0, T]` with `∂_t B = ∇ × (u × B)` and `∇ · B = 0`. Then:
-1. For every compact oriented `C^1` surface patch `S₀ = φ(D) ⊆ K` (a piecewise `C^1`
-   surface is a finite union of such patches, and flux is additive), the flux of `B(·, t)`
-   through the material surface `S(t) = X(S₀, t)` equals its flux at `t = 0` for all
-   `0 ≤ t ≤ T`, i.e. `d/dt ∫_{S(t)} B · dS = 0`.
-2. (Cauchy solution) If `ρ > 0` is a `C^1` density with `∂_t ρ + ∇ · (ρ u) = 0`, then
-   `B_i(X(a,t),t)/ρ(X(a,t),t) = F_{ij}(a,t) B_j(a,0)/ρ(a,0)` for all `a ∈ K`, where
-   `F_{ij} = ∂X_i/∂a_j`; in particular the flow carries every field line of `B(·, 0)` in `K`
-   onto a field line of `B(·, t)`: if `γ' = B(γ, 0)` then
-   `(X(γ, t))' = (ρ(γ, 0)/ρ(X(γ, t), t)) B(X(γ, t), t)`.
+Let $\Omega \subseteq \mathbb{R}^3$ be open, $T > 0$, and $u$ a $C^1$ velocity field on
+$\Omega \times [0, T]$ with flow map $X(a, t)$: $\partial_t X = u(X, t)$, $X(a, 0) = a$. The flow
+is given on an open set $\Omega_0$ with $K \subseteq \Omega_0 \subseteq \Omega$ (this exists for
+every compact $K$ whose trajectories stay in $\Omega$, by the continuity of the flow, so it only
+fixes where $X$ is evaluated). Let $B$ be $C^1$ on $\Omega \times [0, T]$ with
+$\partial_t B = \nabla \times (u \times B)$ and $\nabla \cdot B = 0$. Then:
+1. For every compact oriented $C^1$ surface patch $S_0 = \varphi(D) \subseteq K$ (a piecewise
+   $C^1$ surface is a finite union of such patches, and flux is additive), the flux of
+   $B(\cdot, t)$ through the material surface $S(t) = X(S_0, t)$ equals its flux at $t = 0$ for
+   all $0 \le t \le T$, i.e. $\frac{d}{dt} \int_{S(t)} B \cdot dS = 0$.
+2. (Cauchy solution) If $\rho > 0$ is a $C^1$ density with
+   $\partial_t \rho + \nabla \cdot (\rho u) = 0$, then
+   $B_i(X(a,t),t)/\rho(X(a,t),t) = F_{ij}(a,t)\, B_j(a,0)/\rho(a,0)$ for all $a \in K$, where
+   $F_{ij} = \partial X_i / \partial a_j$; in particular the flow carries every field line of
+   $B(\cdot, 0)$ in $K$ onto a field line of $B(\cdot, t)$: if $\gamma' = B(\gamma, 0)$ then
+   $(X(\gamma, t))' = (\rho(\gamma, 0)/\rho(X(\gamma, t), t))\, B(X(\gamma, t), t)$.
 
 Sources: H. Alfvén, *Existence of electromagnetic-hydrodynamic waves*, Nature 150 (1942);
 H. K. Moffatt, *Magnetic Field Generation in Electrically Conducting Fluids*, Cambridge
@@ -151,10 +158,10 @@ public theorem_wanted alfven_frozen_in_magnetic_flux
         HasDerivAt (fun r => X t (γ r))
           ((ρ 0 (γ s) / ρ t (X t (γ s))) • B t (X t (γ s))) s))
 
-/-- Admissible magnetic field for a conducting ball `|x| < a` in an insulating exterior:
-`b` is `C^∞` on `|x| ≤ a` and on `|x| ≥ a`, continuous on `ℝ³` (so continuous across
-`|x| = a`), `∇ · b = 0` in `|x| < a` and in `|x| > a`, `∇ × b = 0` in `|x| > a`, and
-`|b(x)| = O(|x|⁻³)` as `|x| → ∞`. -/
+/-- **Admissible magnetic field.** A field $b$ admissible for a conducting ball $|x| < a$ in an
+insulating exterior: $b$ is $C^\infty$ on $|x| \le a$ and on $|x| \ge a$, continuous on
+$\mathbb{R}^3$ (so continuous across $|x| = a$), $\nabla \cdot b = 0$ in $|x| < a$ and in
+$|x| > a$, $\nabla \times b = 0$ in $|x| > a$, and $|b(x)| = O(|x|^{-3})$ as $|x| \to \infty$. -/
 def IsAdmissibleField (a : ℝ) (b : R3 → R3) : Prop :=
   (∀ k : ℕ, ContDiffOn ℝ k b (closedBallE a)) ∧
   (∀ k : ℕ, ContDiffOn ℝ k b (extClosedE a)) ∧
@@ -163,54 +170,60 @@ def IsAdmissibleField (a : ℝ) (b : R3 → R3) : Prop :=
   (∀ x ∈ extE a, curl b x = 0) ∧
   (∃ C R : ℝ, ∀ x, R ≤ eNorm x → eNorm (b x) ≤ C / eNorm x ^ 3)
 
-/-- The spherical kinematic induction problem of Cowling's theorem, without any symmetry
-assumption: `a > 0`, constant diffusivity `η > 0`; `u` is `C^∞` on `V̄ × [0, ∞)`, with `u`
-and `∇u` bounded uniformly in `t`, `∇ · u = 0` in `V` and `u · n = 0` on `|x| = a`; `B`
-is `C^∞` jointly in `(t, x)` on `[0, ∞) × V̄` and on `[0, ∞) × closure V̂`, admissible at
-every time, and satisfies `∂_t B = ∇ × (u × B) + η ∇² B` in `V`. -/
+/-- **Spherical kinematic induction problem.** The setting of Cowling's theorem, without any
+symmetry assumption: $a > 0$, constant diffusivity $\eta > 0$; $u$ is $C^\infty$ on
+$\bar{V} \times [0, \infty)$, with $u$ and $\nabla u$ bounded uniformly in $t$,
+$\nabla \cdot u = 0$ in $V$ and $u \cdot n = 0$ on $|x| = a$; $B$ is $C^\infty$ jointly in
+$(t, x)$ on $[0, \infty) \times \bar{V}$ and on $[0, \infty) \times \overline{\hat{V}}$,
+admissible at every time, and satisfies
+$\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$ in $V$. -/
 structure CowlingInductionProblem (a η : ℝ) (u B : ℝ → R3 → R3) : Prop where
-  /-- The conducting ball has positive radius. -/
+  /-- **Positive radius.** The conducting ball has positive radius $a > 0$. -/
   ha : 0 < a
-  /-- The magnetic diffusivity is positive. -/
+  /-- **Positive diffusivity.** The magnetic diffusivity is positive, $\eta > 0$. -/
   hη : 0 < η
-  /-- The velocity is smooth on `[0, ∞) × V̄`. -/
+  /-- **Smooth velocity.** The velocity $u$ is smooth on $[0, \infty) \times \bar{V}$. -/
   u_smooth : ∀ k : ℕ,
     ContDiffOn ℝ k (fun p : ℝ × R3 => u p.1 p.2) (Ici 0 ×ˢ closedBallE a)
-  /-- `u` and its first spatial derivatives are bounded uniformly in time. -/
+  /-- **Bounded velocity.** $u$ and its first spatial derivatives are bounded uniformly in
+  time. -/
   u_bdd : ∃ M : ℝ, ∀ t ≥ (0 : ℝ), ∀ x ∈ ballE a,
     eNorm (u t x) ≤ M ∧ ∀ j : Fin 3, eNorm (pd (u t) j x) ≤ M
-  /-- Incompressibility `∇ · u = 0` in `V`. -/
+  /-- **Incompressibility.** $\nabla \cdot u = 0$ in $V$. -/
   u_div : ∀ t ≥ (0 : ℝ), ∀ x ∈ ballE a, div (u t) x = 0
-  /-- Impermeability `u · n = 0` on `|x| = a`. -/
+  /-- **Impermeability.** $u \cdot n = 0$ on $|x| = a$. -/
   u_tangent : ∀ t ≥ (0 : ℝ), ∀ x, normSq x = a ^ 2 → dot (u t x) x = 0
-  /-- `B` is jointly smooth on `[0, ∞) × V̄`. -/
+  /-- **Smooth field inside.** $B$ is jointly smooth on $[0, \infty) \times \bar{V}$. -/
   B_smooth_in : ∀ k : ℕ,
     ContDiffOn ℝ k (fun p : ℝ × R3 => B p.1 p.2) (Ici 0 ×ˢ closedBallE a)
-  /-- `B` is jointly smooth on `[0, ∞) × closure V̂`. -/
+  /-- **Smooth field outside.** $B$ is jointly smooth on
+  $[0, \infty) \times \overline{\hat{V}}$. -/
   B_smooth_out : ∀ k : ℕ,
     ContDiffOn ℝ k (fun p : ℝ × R3 => B p.1 p.2) (Ici 0 ×ˢ extClosedE a)
-  /-- At every time, `B` is admissible (insulating exterior, decay `O(|x|⁻³)`). -/
+  /-- **Admissibility.** At every time, $B$ is admissible (insulating exterior, decay
+  $O(|x|^{-3})$). -/
   B_admissible : ∀ t ≥ (0 : ℝ), IsAdmissibleField a (B t)
-  /-- The induction equation `∂_t B = ∇ × (u × B) + η ∇² B` holds in `V`. -/
+  /-- **Induction equation.** $\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$
+  holds in $V$. -/
   induction : ∀ t > (0 : ℝ), ∀ x ∈ ballE a,
     deriv (fun s => B s x) t = curl (fun y => cross (u t y) (B t y)) x + η • lap (B t) x
 
-/-- Rotation by angle `α` about the `z`-axis:
-`R_α x = (cos α x₀ - sin α x₁, sin α x₀ + cos α x₁, x₂)`. -/
+/-- **Rotation about the vertical axis.** Rotation by angle $\alpha$ about the $z$-axis:
+$R_\alpha x = (x_0 \cos\alpha - x_1 \sin\alpha, x_0 \sin\alpha + x_1 \cos\alpha, x_2)$. -/
 def rotZ (α : ℝ) (x : R3) : R3 :=
   ![Real.cos α * x 0 - Real.sin α * x 1, Real.sin α * x 0 + Real.cos α * x 1, x 2]
 
-/-- A vector field `F` is axisymmetric on a rotation-invariant set `S` (its cylindrical
-components `F_s, F_φ, F_z` do not depend on `φ`) iff `F(R_α x) = R_α F(x)` for all
-`x ∈ S` and all angles `α`. -/
+/-- **Axisymmetric vector field.** A vector field $F$ is axisymmetric on a rotation-invariant
+set $S$ (its cylindrical components $F_s, F_\varphi, F_z$ do not depend on $\varphi$) iff
+$F(R_\alpha x) = R_\alpha F(x)$ for all $x \in S$ and all angles $\alpha$. -/
 def IsAxisymmetricOn (S : Set R3) (F : R3 → R3) : Prop :=
   ∀ (α : ℝ) (x : R3), x ∈ S → F (rotZ α x) = rotZ α (F x)
 
 /-- **Cowling's axisymmetric anti-dynamo theorem.**
-In the spherical induction problem (`CowlingInductionProblem`), if `u(·, t)` is axisymmetric
-on `V̄` and `B(·, t)` is axisymmetric on `ℝ³` for every `t ≥ 0`, then
-`∫_{ℝ³} |B(x, t)|² d³x → 0` as `t → ∞`. In particular, when `u` is steady, the only steady
-axisymmetric solution is `B ≡ 0` (Cowling's original form).
+In the spherical kinematic induction problem, if $u(\cdot, t)$ is axisymmetric on $\bar{V}$ and
+$B(\cdot, t)$ is axisymmetric on $\mathbb{R}^3$ for every $t \ge 0$, then
+$\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as $t \to \infty$. In particular, when $u$ is
+steady, the only steady axisymmetric solution is $B \equiv 0$ (Cowling's original form).
 
 Sources: T. G. Cowling, *The magnetic field of sunspots*, Monthly Notices of the Royal
 Astronomical Society 94 (1933); G. Backus and S. Chandrasekhar, *On Cowling's theorem on
@@ -225,11 +238,13 @@ public theorem_wanted cowling_axisymmetric_antidynamo_theorem
     ((∀ t ≥ (0 : ℝ), u t = u 0) → (∀ t ≥ (0 : ℝ), B t = B 0) → B 0 = 0)
 
 /-- **Zel'dovich's planar anti-dynamo theorem.**
-Let `η > 0`. Let `u = (u_x, u_y, 0)` be smooth on `[0, ∞) × ℝ³` (depending on all of
-`x, y, z, t`) with `∇ · u = 0`, and with `u` and its first spatial derivatives bounded. Let
-`B` be a smooth solution of `∂_t B = ∇ × (u × B) + η ∇² B`, `∇ · B = 0`, with `B(·, 0)`
-smooth and compactly supported, and `B(·, t)`, `∇B(·, t)` square integrable for every
-`t ≥ 0`. Then `∫_{ℝ³} |B(x, t)|² d³x → 0` as `t → ∞`.
+Let $\eta > 0$. Let $u = (u_x, u_y, 0)$ be smooth on $[0, \infty) \times \mathbb{R}^3$ (depending
+on all of $x, y, z, t$) with $\nabla \cdot u = 0$, and with $u$ and its first spatial derivatives
+bounded. Let $B$ be a smooth solution of
+$\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$, $\nabla \cdot B = 0$, with
+$B(\cdot, 0)$ smooth and compactly supported, and $B(\cdot, t)$, $\nabla B(\cdot, t)$ square
+integrable for every $t \ge 0$. Then $\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as
+$t \to \infty$.
 
 Sources: Ya. B. Zel'dovich, *The magnetic field in the two-dimensional motion of a
 conducting turbulent liquid*, Zhurnal Eksperimental'noi i Teoreticheskoi Fiziki (1956),
@@ -252,11 +267,11 @@ public theorem_wanted zeldovich_planar_antidynamo_theorem
     Tendsto (fun t => ∫ x, normSq (B t x)) atTop (nhds 0)
 
 /-- **Elsasser–Bullard–Gellman toroidal-velocity anti-dynamo theorem.**
-In the spherical induction problem (`CowlingInductionProblem`; the same induction problem as
-in Cowling's theorem), suppose the velocity is purely toroidal, `x · u ≡ 0` on `V̄`. Then
-the radial scalar `P = x · B` satisfies the passive scalar equation
-`∂_t P + u · ∇P = η ∇² P` in `V`, `P` is harmonic in `V̂`, and
-`∫_{ℝ³} |B(x, t)|² d³x → 0` as `t → ∞`.
+In the spherical kinematic induction problem (the same induction problem as in Cowling's
+theorem), suppose the velocity is purely toroidal, $x \cdot u \equiv 0$ on $\bar{V}$. Then the
+radial scalar $P = x \cdot B$ satisfies the passive scalar equation
+$\partial_t P + u \cdot \nabla P = \eta \nabla^2 P$ in $V$, $P$ is harmonic in $\hat{V}$, and
+$\int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x \to 0$ as $t \to \infty$.
 
 Sources: W. M. Elsasser, *Induction effects in terrestrial magnetism. Part I. Theory*,
 Physical Review 69 (1946); E. Bullard and H. Gellman, *Homogeneous dynamos and terrestrial
@@ -271,27 +286,27 @@ public theorem_wanted elsasser_bullard_toroidal_antidynamo
     (∀ t ≥ (0 : ℝ), ∀ x ∈ extE a, lap (fun y => dot y (B t y)) x = 0) ∧
     Tendsto (fun t => ∫ x, normSq (B t x)) atTop (nhds 0)
 
-/-- Strain-rate tensor applied to a vector:
-`(S v)_i = ∑_j S_{ij} v_j` with `S_{ij} = (∂_i u_j + ∂_j u_i) / 2`. -/
+/-- **Strain-rate tensor applied to a vector.**
+$(S v)_i = \sum_j S_{ij} v_j$ with $S_{ij} = (\partial_i u_j + \partial_j u_i)/2$. -/
 def strainApply (F : R3 → R3) (x v : R3) : R3 :=
   fun i => ∑ j : Fin 3, (1 / 2 : ℝ) * (pd F i x j + pd F j x i) * v j
 
-/-- Magnetic energy `E(t) = (1/2) ∫_{ℝ³} |B(x, t)|² d³x`. -/
+/-- **Magnetic energy.** $E(t) = \frac{1}{2} \int_{\mathbb{R}^3} |B(x, t)|^2 \, d^3x$. -/
 def magneticEnergy (B : ℝ → R3 → R3) (t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ∫ x, normSq (B t x)
 
 /-- **Backus's magnetic Reynolds number lower-bound theorem.**
-In the spherical induction problem (`CowlingInductionProblem`, no symmetry), let `U` bound
-`|u|` and let `e` bound the largest strain eigenvalue `λ_max(S)` (`v · S v ≤ e |v|²`) on
-`V × [0, ∞)`; the statement for every such upper bound is equivalent to the statement for
-the suprema `U = sup |u|`, `e = sup λ_max(S)`. With `R_m = a U / η`,
-`R_{m,strain} = a² e / η`, and `E(t) = (1/2) ∫ |B|²`:
+In the spherical kinematic induction problem (no symmetry), let $U$ bound $|u|$ and let $e$
+bound the largest strain eigenvalue $\lambda_{\max}(S)$ ($v \cdot S v \le e |v|^2$) on
+$V \times [0, \infty)$; the statement for every such upper bound is equivalent to the statement
+for the suprema $U = \sup |u|$, $e = \sup \lambda_{\max}(S)$. With $R_m = a U / \eta$,
+$R_{m,\mathrm{strain}} = a^2 e / \eta$, and $E(t) = \frac{1}{2} \int |B|^2$:
 1. (variational inequality) every admissible field satisfies
-   `∫_V |∇ × B|² ≥ (π² / a²) ∫_{ℝ³} |B|²`;
-2. (strain bound) `E(t) ≤ E(0) exp(-(2η/a²)(π² - R_{m,strain}) t)`;
-3. (speed bound) if `R_m ≤ π`, `E(t) ≤ E(0) exp(-(2πη/a²)(π - R_m) t)`;
-4. hence a solution whose energy does not decay to zero requires `R_m ≥ π` and
-   `R_{m,strain} ≥ π²`.
+   $\int_V |\nabla \times B|^2 \ge (\pi^2 / a^2) \int_{\mathbb{R}^3} |B|^2$;
+2. (strain bound) $E(t) \le E(0) \exp(-(2\eta/a^2)(\pi^2 - R_{m,\mathrm{strain}}) t)$;
+3. (speed bound) if $R_m \le \pi$, $E(t) \le E(0) \exp(-(2\pi\eta/a^2)(\pi - R_m) t)$;
+4. hence a solution whose energy does not decay to zero requires $R_m \ge \pi$ and
+   $R_{m,\mathrm{strain}} \ge \pi^2$.
 
 Sources: G. Backus, *A class of self-sustaining dissipative spherical dynamos*, Annals of
 Physics 4 (1958); S. Childress, *Théorie magnétohydrodynamique de l'effet dynamo*, Cours
@@ -314,17 +329,20 @@ public theorem_wanted backus_magnetic_reynolds_lower_bound
     (¬ Tendsto (magneticEnergy B) atTop (nhds 0) →
       Real.pi ≤ a * U / η ∧ Real.pi ^ 2 ≤ a ^ 2 * e / η)
 
-/-- Cylindrical radius `s = √(x₀² + x₁²)`. -/
+/-- **Cylindrical radius.** $s = \sqrt{x_0^2 + x_1^2}$. -/
 def cylR (x : R3) : ℝ := Real.sqrt (x 0 ^ 2 + x 1 ^ 2)
 
-/-- Ponomarenko's helical rigid-body velocity inside the cylinder, `(u_s, u_φ, u_z) =
-(0, Ω s, W)`, in Cartesian components `u = (-Ω x₁, Ω x₀, W)`. -/
+/-- **Ponomarenko screw velocity.** Helical rigid-body velocity inside the cylinder,
+$(u_s, u_\varphi, u_z) = (0, \Omega s, W)$, in Cartesian components
+$u = (-\Omega x_1, \Omega x_0, W)$. -/
 def screwVelocity (Ω W : ℝ) (x : R3) : R3 := ![-(Ω * x 1), Ω * x 0, W]
 
-/-- Normal mode `B = Re[b̂(s) e^{i(mφ + kz) + pt}]` with `m = 1`: cylindrical components
-`B_c = Re[b̂_c(s) ((x₀ + i x₁)/s) e^{i k x₂ + p t}]` for `c = s, φ, z` (indices `0, 1, 2`),
-using `e^{iφ} = (x₀ + i x₁)/s`, converted to Cartesian components
-`B₀ = B_s x₀/s - B_φ x₁/s`, `B₁ = B_s x₁/s + B_φ x₀/s`, `B₂ = B_z` (for `s > 0`). -/
+/-- **Ponomarenko normal mode.**
+The mode $B = \mathrm{Re}[\hat{b}(s)\, e^{i(m\varphi + kz) + pt}]$ with $m = 1$: cylindrical
+components $B_c = \mathrm{Re}[\hat{b}_c(s)\, ((x_0 + i x_1)/s)\, e^{i k x_2 + p t}]$ for
+$c = s, \varphi, z$ (indices $0, 1, 2$), using $e^{i\varphi} = (x_0 + i x_1)/s$, converted to
+Cartesian components $B_0 = B_s x_0/s - B_\varphi x_1/s$, $B_1 = B_s x_1/s + B_\varphi x_0/s$,
+$B_2 = B_z$ (for $s > 0$). -/
 def ponomarenkoMode (bhat : ℝ → Fin 3 → ℂ) (k : ℝ) (p : ℂ) (t : ℝ) (x : R3) : R3 :=
   let s := cylR x
   let ph : ℂ := ((x 0 : ℂ) + (x 1 : ℂ) * Complex.I) / (s : ℂ) *
@@ -334,20 +352,22 @@ def ponomarenkoMode (bhat : ℝ → Fin 3 → ℂ) (k : ℝ) (p : ℂ) (t : ℝ)
   let Bz := (bhat s 2 * ph).re
   ![Bs * (x 0 / s) - Bφ * (x 1 / s), Bs * (x 1 / s) + Bφ * (x 0 / s), Bz]
 
-/-- Tangential components `(v_φ, v_z) = ((-x₁ v₀ + x₀ v₁)/s, v₂)` of a vector `v` at a
-point `x` of a cylinder `s = cylR x > 0`. -/
+/-- **Tangential cylinder components.** The components
+$(v_\varphi, v_z) = ((-x_1 v_0 + x_0 v_1)/s, v_2)$ of a vector $v$ at a point $x$ of a cylinder,
+where $s = \sqrt{x_0^2 + x_1^2} > 0$ is the cylindrical radius. -/
 def cylTangential (x v : R3) : ℝ × ℝ := ((-(x 1 * v 0) + x 0 * v 1) / cylR x, v 2)
 
 /-- **Ponomarenko's kinematic screw-dynamo theorem.**
-Let `a, η > 0`. All of space is a conductor of diffusivity `η`; the steady velocity is
-`(0, Ω s, W)` for `s < a` and `0` for `s > a`, with `Ω ≠ 0`, `W ≠ 0`, and
-`R_m = a √(a² Ω² + W²) / η`. For every fixed ratio `ζ = W / (a Ω)` there is a finite
-threshold `R_m*` such that for every `R_m > R_m*` there exist `k ≠ 0` and, with `m = 1`, a
-growth rate `p ∈ ℂ` with `Re p > 0` and a nonzero normal mode
-`B = Re[b̂(s) e^{i(φ + kz) + pt}]` which satisfies `∂_t B = ∇ × (u × B) + η ∇² B` and
-`∇ · B = 0` in `s < a` and in `s > a`, is regular on the axis (the inner field `B_in`
-extends smoothly across `s = 0`), decays as `s → ∞` (`b̂(s) → 0`), and has `B` and the
-tangential electric field `E = η ∇ × B - u × B` continuous across `s = a`.
+Let $a, \eta > 0$. All of space is a conductor of diffusivity $\eta$; the steady velocity is
+$(0, \Omega s, W)$ for $s < a$ and $0$ for $s > a$, with $\Omega \ne 0$, $W \ne 0$, and
+$R_m = a \sqrt{a^2 \Omega^2 + W^2} / \eta$. For every fixed ratio $\zeta = W / (a \Omega)$ there
+is a finite threshold $R_m^{\ast}$ such that for every $R_m > R_m^{\ast}$ there exist $k \ne 0$
+and, with $m = 1$, a growth rate $p \in \mathbb{C}$ with $\mathrm{Re}\, p > 0$ and a nonzero
+normal mode $B = \mathrm{Re}[\hat{b}(s)\, e^{i(\varphi + kz) + pt}]$ which satisfies
+$\partial_t B = \nabla \times (u \times B) + \eta \nabla^2 B$ and $\nabla \cdot B = 0$ in
+$s < a$ and in $s > a$, is regular on the axis (the inner field $B_{\mathrm{in}}$ extends
+smoothly across $s = 0$), decays as $s \to \infty$ ($\hat{b}(s) \to 0$), and has $B$ and the
+tangential electric field $E = \eta \nabla \times B - u \times B$ continuous across $s = a$.
 
 Sources: Yu. B. Ponomarenko, *Theory of the hydromagnetic generator*, Journal of Applied
 Mechanics and Technical Physics (1973); H. K. Moffatt and E. Dormy, *Self-Exciting Fluid

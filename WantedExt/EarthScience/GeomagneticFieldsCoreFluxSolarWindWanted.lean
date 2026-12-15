@@ -43,96 +43,104 @@ namespace WantedExt.EarthScience.GeomagneticFieldsCoreFluxSolarWindWanted
 
 noncomputable section
 
-/-- Points and vectors of Euclidean space `ℝ³`, as coordinate triples `Fin 3 → ℝ`. -/
+/-- **Euclidean space.** Points and vectors of $\mathbb{R}^3$, represented as coordinate triples
+$(x_0, x_1, x_2)$ of real numbers. -/
 abbrev R3 : Type := Fin 3 → ℝ
 
-/-- Euclidean squared length `|x|² = x₀² + x₁² + x₂²`. -/
+/-- **Euclidean squared length.** $|x|^2 = x_0^2 + x_1^2 + x_2^2$. -/
 def normSq (x : R3) : ℝ := ∑ i : Fin 3, x i ^ 2
 
-/-- Euclidean length `|x| = √(x₀² + x₁² + x₂²)`. -/
+/-- **Euclidean length.** $|x| = \sqrt{x_0^2 + x_1^2 + x_2^2}$. -/
 def eNorm (x : R3) : ℝ := Real.sqrt (normSq x)
 
-/-- Euclidean dot product `u · v = u₀ v₀ + u₁ v₁ + u₂ v₂`. -/
+/-- **Euclidean dot product.** $u \cdot v = u_0 v_0 + u_1 v_1 + u_2 v_2$. -/
 def dot (u v : R3) : ℝ := ∑ i : Fin 3, u i * v i
 
-/-- Cross product `u × v = (u₁ v₂ - u₂ v₁, u₂ v₀ - u₀ v₂, u₀ v₁ - u₁ v₀)`. -/
+/-- **Cross product.**
+$u \times v = (u_1 v_2 - u_2 v_1, u_2 v_0 - u_0 v_2, u_0 v_1 - u_1 v_0)$. -/
 def cross (u v : R3) : R3 :=
   ![u 1 * v 2 - u 2 * v 1, u 2 * v 0 - u 0 * v 2, u 0 * v 1 - u 1 * v 0]
 
-/-- Partial derivative `∂ⱼ f(x) = Df(x) eⱼ` along the `j`-th coordinate vector `eⱼ`
-(componentwise for vector-valued `f`). -/
+/-- **Partial derivative.** $\partial_j f(x) = Df(x)\, e_j$ along the $j$-th coordinate vector
+$e_j$ (componentwise for vector-valued $f$). -/
 def pd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (f : R3 → E) (j : Fin 3) (x : R3) : E :=
   fderiv ℝ f x (Pi.single j (1 : ℝ))
 
-/-- Gradient `∇f(x) = (∂₀ f(x), ∂₁ f(x), ∂₂ f(x))`. -/
+/-- **Gradient.** $\nabla f(x) = (\partial_0 f(x), \partial_1 f(x), \partial_2 f(x))$. -/
 def grad (f : R3 → ℝ) (x : R3) : R3 := fun j => pd f j x
 
-/-- Divergence `∇ · F(x) = ∂₀ F₀ + ∂₁ F₁ + ∂₂ F₂`. -/
+/-- **Divergence.** $\nabla \cdot F(x) = \partial_0 F_0 + \partial_1 F_1 + \partial_2 F_2$. -/
 def div (F : R3 → R3) (x : R3) : ℝ := ∑ i : Fin 3, pd F i x i
 
-/-- Curl `∇ × F = (∂₁ F₂ - ∂₂ F₁, ∂₂ F₀ - ∂₀ F₂, ∂₀ F₁ - ∂₁ F₀)`. -/
+/-- **Curl.** $\nabla \times F = (G_0, G_1, G_2)$ with $G_0 = \partial_1 F_2 - \partial_2 F_1$,
+$G_1 = \partial_2 F_0 - \partial_0 F_2$ and $G_2 = \partial_0 F_1 - \partial_1 F_0$. -/
 def curl (F : R3 → R3) (x : R3) : R3 :=
   ![pd F 1 x 2 - pd F 2 x 1, pd F 2 x 0 - pd F 0 x 2, pd F 0 x 1 - pd F 1 x 0]
 
-/-- Laplacian `∇² f(x) = ∑ⱼ ∂ⱼ ∂ⱼ f(x)` of a scalar field. -/
+/-- **Laplacian.** $\nabla^2 f(x) = \sum_j \partial_j \partial_j f(x)$ of a scalar field. -/
 def lap (f : R3 → ℝ) (x : R3) : ℝ := ∑ j : Fin 3, pd (fun y => pd f j y) j x
 
-/-- Open Euclidean ball `{x : |x| < a}`. -/
+/-- **Open Euclidean ball.** $\{x : |x| < a\}$. -/
 def ballE (a : ℝ) : Set R3 := {x | normSq x < a ^ 2}
 
-/-- Closed Euclidean ball `{x : |x| ≤ a}`. -/
+/-- **Closed Euclidean ball.** $\{x : |x| \le a\}$. -/
 def closedBallE (a : ℝ) : Set R3 := {x | normSq x ≤ a ^ 2}
 
-/-- Open exterior `{x : |x| > a}`. -/
+/-- **Open exterior.** $\{x : |x| > a\}$. -/
 def extE (a : ℝ) : Set R3 := {x | a ^ 2 < normSq x}
 
-/-- Closed exterior `{x : |x| ≥ a}`. -/
+/-- **Closed exterior.** $\{x : |x| \ge a\}$. -/
 def extClosedE (a : ℝ) : Set R3 := {x | a ^ 2 ≤ normSq x}
 
-/-- Sphere `S_a = {x : |x| = a}`. -/
+/-- **Sphere.** $S_a = \{x : |x| = a\}$. -/
 def sphereE (a : ℝ) : Set R3 := {x | normSq x = a ^ 2}
 
-/-- Spherical point `(r sin θ cos φ, r sin θ sin φ, r cos θ)`. -/
+/-- **Spherical point.** $(r \sin\theta \cos\varphi, r \sin\theta \sin\varphi, r \cos\theta)$. -/
 def sphPoint (r θ φ : ℝ) : R3 :=
   ![r * Real.sin θ * Real.cos φ, r * Real.sin θ * Real.sin φ, r * Real.cos θ]
 
-/-- Surface integral `∫_{S_r} f dS = ∫_0^π ∫_0^{2π} f(x(r, θ, φ)) r² sin θ dφ dθ`. -/
+/-- **Surface integral over a sphere.**
+$\int_{S_r} f \, dS = \int_0^\pi \int_0^{2\pi} f\, r^2 \sin\theta \, d\varphi \, d\theta$, with $f$
+evaluated at the spherical point $x(r, \theta, \varphi)$. -/
 def sphereIntegral (r : ℝ) (f : R3 → ℝ) : ℝ :=
   ∫ θ in (0 : ℝ)..Real.pi, ∫ φ in (0 : ℝ)..(2 * Real.pi),
     f (sphPoint r θ φ) * (r ^ 2 * Real.sin θ)
 
 /-! ### Mie–Elsasser decomposition -/
 
-/-- Spherical shell `{r₁ < |x| < r₂}` for `r₁ > 0`, or the ball `{|x| < r₂}` (origin
-included) for `r₁ = 0`; `r₂ = ⊤` encodes `r₂ = ∞`. -/
+/-- **Spherical shell.** The shell $\{r_1 < |x| < r_2\}$ for $r_1 > 0$, or the ball
+$\{|x| < r_2\}$ (origin included) for $r_1 = 0$; the value $r_2 = \top$ encodes
+$r_2 = \infty$. -/
 def shellE (r₁ : ℝ) (r₂ : WithTop ℝ) : Set R3 :=
   {x | (r₁ = 0 ∨ r₁ < eNorm x) ∧ ((eNorm x : ℝ) : WithTop ℝ) < r₂}
 
-/-- Euler (radial) derivative `D f(x) = x · ∇f(x) = r ∂_r f`. -/
+/-- **Euler radial derivative.** $D f(x) = x \cdot \nabla f(x) = r \partial_r f$. -/
 def eulerOp (f : R3 → ℝ) (x : R3) : ℝ := dot x (grad f x)
 
-/-- Angular Laplacian `ℒ² f = -r² ∇_H² f`, through the identity `r² ∇² = D² + D - ℒ²` with
-`D = r ∂_r`: `ℒ² f = D(D f) + D f - |x|² ∇² f`; its eigenvalues on spherical harmonics of
-degree `l` are `l (l + 1)`. -/
+/-- **Angular Laplacian.** $\mathcal{L}^2 f = -r^2 \nabla_H^2 f$, through the identity
+$r^2 \nabla^2 = D^2 + D - \mathcal{L}^2$ with $D = r \partial_r$:
+$\mathcal{L}^2 f = D(D f) + D f - |x|^2 \nabla^2 f$; its eigenvalues on spherical harmonics of
+degree $l$ are $l (l + 1)$. -/
 def angularLaplacian (f : R3 → ℝ) (x : R3) : ℝ :=
   eulerOp (eulerOp f) x + eulerOp f x - normSq x * lap f x
 
-/-- Poloidal field `∇ × ∇ × (P x)`. -/
+/-- **Poloidal field.** $\nabla \times \nabla \times (P x)$. -/
 def poloidal (P : R3 → ℝ) (x : R3) : R3 := curl (fun y => curl (fun z => P z • z) y) x
 
-/-- Toroidal field `∇ × (T x)`. -/
+/-- **Toroidal field.** $\nabla \times (T x)$. -/
 def toroidal (T : R3 → ℝ) (x : R3) : R3 := curl (fun y => T y • y) x
 
 /-- **Mie–Elsasser poloidal–toroidal decomposition on spherical shells.**
-Let `0 ≤ r₁ < r₂ ≤ ∞` and `V` the shell `r₁ < |x| < r₂` (the ball `|x| < r₂`, origin
-included, if `r₁ = 0`). Let `B ∈ C^∞(V; ℝ³)` with `∇ · B = 0` and, if `r₁ > 0`, zero flux
-`∫_{S_r} B · r̂ dS = 0` through every sphere `r₁ < r < r₂`. Then there are
-`P, T ∈ C^∞(V)` with `B = ∇ × ∇ × (P x) + ∇ × (T x)` and `∫_{S_r} P = ∫_{S_r} T = 0` for each
-`r`; they satisfy `ℒ² P = x · B` and `ℒ² T = x · (∇ × B)`; under the zero-mean
-normalization they are unique, and without it they are unique up to adding functions of
-`r` alone; the toroidal part is tangent to the spheres and the poloidal part carries all of
-`x · B`.
+Let $0 \le r_1 < r_2 \le \infty$ and $V$ the shell $r_1 < |x| < r_2$ (the ball $|x| < r_2$,
+origin included, if $r_1 = 0$). Let $B \in C^\infty(V; \mathbb{R}^3)$ with $\nabla \cdot B = 0$
+and, if $r_1 > 0$, zero flux $\int_{S_r} B \cdot \hat{r} \, dS = 0$ through every sphere
+$r_1 < r < r_2$. Then there are $P, T \in C^\infty(V)$ with
+$B = \nabla \times \nabla \times (P x) + \nabla \times (T x)$ and
+$\int_{S_r} P = \int_{S_r} T = 0$ for each $r$; they satisfy $\mathcal{L}^2 P = x \cdot B$ and
+$\mathcal{L}^2 T = x \cdot (\nabla \times B)$; under the zero-mean normalization they are
+unique, and without it they are unique up to adding functions of $r$ alone; the toroidal part
+is tangent to the spheres and the poloidal part carries all of $x \cdot B$.
 
 Sources: G. Mie, *Beiträge zur Optik trüber Medien, speziell kolloidaler Metallösungen*,
 Annalen der Physik 25 (1908); W. M. Elsasser, *Induction effects in terrestrial magnetism.
@@ -170,57 +178,63 @@ public theorem_wanted mie_elsasser_poloidal_toroidal_decomposition
 
 /-! ### Backus's scalar-intensity non-uniqueness -/
 
-/-- `U` is an internal-source potential outside the sphere `|x| = a` with no monopole: `U`
-is `C^∞` and harmonic in `|x| > a`, `U = O(|x|⁻²)` as `|x| → ∞`, and its gradient is
-continuous on `|x| ≥ a`. -/
+/-- **Internal-source potential.** $U$ is an internal-source potential outside the sphere
+$|x| = a$ with no monopole: $U$ is $C^\infty$ and harmonic in $|x| > a$, $U = O(|x|^{-2})$ as
+$|x| \to \infty$, and its gradient is continuous on $|x| \ge a$. -/
 def IsInternalPotential (a : ℝ) (U : R3 → ℝ) : Prop :=
   (∀ n : ℕ, ContDiffOn ℝ n U (extE a)) ∧
   (∀ x ∈ extE a, lap U x = 0) ∧
   (∃ C R : ℝ, ∀ x, R ≤ eNorm x → |U x| ≤ C / eNorm x ^ 2) ∧
   ContinuousOn (grad U) (extClosedE a)
 
-/-- Membership in `ℋ`: `B = -∇U` on `|x| ≥ a` for an internal-source potential `U`. -/
+/-- **Internal field space.** Membership in $\mathcal{H}$: $B = -\nabla U$ on $|x| \ge a$ for
+an internal-source potential $U$. -/
 def InInternalFieldSpace (a : ℝ) (B : R3 → R3) : Prop :=
   ∃ U : R3 → ℝ, IsInternalPotential a U ∧ ∀ x ∈ extClosedE a, B x = -grad U x
 
-/-- Legendre polynomial by Rodrigues' formula `P_n(x) = (2ⁿ n!)⁻¹ dⁿ/dxⁿ (x² - 1)ⁿ`. -/
+/-- **Legendre polynomial.** Rodrigues' formula
+$P_n(x) = (2^n n!)^{-1} \frac{d^n}{dx^n} (x^2 - 1)^n$. -/
 def legendreP (n : ℕ) (x : ℝ) : ℝ :=
   (1 / (2 ^ n * (Nat.factorial n : ℝ))) * (deriv^[n] (fun y : ℝ => (y ^ 2 - 1) ^ n)) x
 
-/-- Unnormalized associated Legendre function `P_n^1(x) = (1 - x²)^{1/2} P_n'(x)`. -/
+/-- **Associated Legendre function of order one.** The unnormalized function
+$P_n^1(x) = (1 - x^2)^{1/2} P_n'(x)$. -/
 def assocLegendre1 (n : ℕ) (x : ℝ) : ℝ := Real.sqrt (1 - x ^ 2) * deriv (legendreP n) x
 
-/-- Backus coefficients indexed by `k` with odd degree `n = 2k + 1`: `c₁ = 1` and
-`c_{n+2} = -n (n + 2)(2n + 5) / (3 (n + 3)² (2n + 1)) c_n`. -/
+/-- **Backus coefficients.** Indexed by $k$ with odd degree $n = 2k + 1$: $c_1 = 1$ and
+$c_{n+2} = -\frac{n (n + 2)(2n + 5)}{3 (n + 3)^2 (2n + 1)} c_n$. -/
 def backusCoeff : ℕ → ℝ
   | 0 => 1
   | k + 1 =>
     -(((2 * k + 1 : ℝ)) * ((2 * k + 1 : ℝ) + 2) * (2 * (2 * k + 1 : ℝ) + 5)) /
       (3 * ((2 * k + 1 : ℝ) + 3) ^ 2 * (2 * (2 * k + 1 : ℝ) + 1)) * backusCoeff k
 
-/-- Axial dipole potential `U_M = a (a/r)² cos θ = a (a/r)² x₂ / r`. -/
+/-- **Axial dipole potential.** $U_M = a (a/r)^2 \cos\theta = a (a/r)^2 x_2 / r$. -/
 def axialDipolePotential (a : ℝ) (x : R3) : ℝ := a * (a / eNorm x) ^ 2 * (x 2 / eNorm x)
 
-/-- `k`-th term `c_n (a/r)^{n+1} P_n^1(cos θ) cos φ`, `n = 2k + 1`, of Backus's series, with
-`cos θ = x₂ / r` and `cos φ = x₀ / √(x₀² + x₁²)`. -/
+/-- **Backus series term.** The $k$-th term $c_n (a/r)^{n+1} P_n^1(\cos\theta) \cos\varphi$,
+$n = 2k + 1$, of Backus's series, with $\cos\theta = x_2 / r$ and
+$\cos\varphi = x_0 / \sqrt{x_0^2 + x_1^2}$. -/
 def backusTerm (a : ℝ) (k : ℕ) (x : R3) : ℝ :=
   backusCoeff k * (a / eNorm x) ^ (2 * k + 2) * assocLegendre1 (2 * k + 1) (x 2 / eNorm x) *
     (x 0 / Real.sqrt (x 0 ^ 2 + x 1 ^ 2))
 
-/-- Backus's companion potential `U_N = a ∑_{n odd} c_n (a/r)^{n+1} P_n^1(cos θ) cos φ`. -/
+/-- **Backus companion potential.**
+$U_N = a \sum_{n \text{ odd}} c_n (a/r)^{n+1} P_n^1(\cos\theta) \cos\varphi$. -/
 def backusCompanionPotential (a : ℝ) (x : R3) : ℝ := a * ∑' k : ℕ, backusTerm a k x
 
 /-- **Backus's non-uniqueness theorem for geomagnetic scalar intensity.**
-Let `a > 0`, `S = {|x| = a}`, and `ℋ` the fields `B = -∇U` of internal sources with no
-monopole (`U` harmonic in `|x| > a`, `U = O(|x|⁻²)`, `B` continuous on `|x| ≥ a`). Then:
-1. There are `B, B' ∈ ℋ` with `B' ≠ B`, `B' ≠ -B`, but `|B| = |B'|` on `S`.
-2. If `M, N ∈ ℋ` are nonzero with `M · N = 0` on `S`, then `B = M + N`, `B' = M - N` is such
-   a pair (by `|M ± N|² = |M|² + |N|² ± 2 M · N`).
-3. For the axial dipole `U_M = a (a/r)² cos θ`, the series
-   `U_N = a ∑_{n odd} c_n (a/r)^{n+1} P_n^1(cos θ) cos φ` with `c₁ = 1`,
-   `c_{n+2} = -n(n+2)(2n+5)/(3(n+3)²(2n+1)) c_n` has `|c_{n+2}/c_n| → 1/3`, converges for
-   `r > a/√3`, is real-analytic on `|x| ≥ a`, and gives a nonzero `N = -∇U_N ∈ ℋ` with
-   `M · N = 0` on `S`.
+Let $a > 0$, $S = \{|x| = a\}$, and $\mathcal{H}$ the fields $B = -\nabla U$ of internal sources
+with no monopole ($U$ harmonic in $|x| > a$, $U = O(|x|^{-2})$, $B$ continuous on $|x| \ge a$).
+Then:
+1. There are $B, B' \in \mathcal{H}$ with $B' \ne B$, $B' \ne -B$, but $|B| = |B'|$ on $S$.
+2. If $M, N \in \mathcal{H}$ are nonzero with $M \cdot N = 0$ on $S$, then $B = M + N$,
+   $B' = M - N$ is such a pair (by $|M \pm N|^2 = |M|^2 + |N|^2 \pm 2 M \cdot N$).
+3. For the axial dipole $U_M = a (a/r)^2 \cos\theta$, the series
+   $U_N = a \sum_{n \text{ odd}} c_n (a/r)^{n+1} P_n^1(\cos\theta) \cos\varphi$ with $c_1 = 1$,
+   $c_{n+2} = -\frac{n(n+2)(2n+5)}{3(n+3)^2(2n+1)} c_n$ has $|c_{n+2}/c_n| \to 1/3$, converges
+   for $r > a/\sqrt{3}$, is real-analytic on $|x| \ge a$, and gives a nonzero
+   $N = -\nabla U_N \in \mathcal{H}$ with $M \cdot N = 0$ on $S$.
 
 Sources: G. E. Backus, *Non-uniqueness of the external geomagnetic field determined by
 surface intensity measurements*, Journal of Geophysical Research 75 (1970); G. Backus,
@@ -249,33 +263,37 @@ public theorem_wanted backus_scalar_intensity_nonuniqueness (a : ℝ) (ha : 0 < 
 
 /-! ### Roberts–Scott–Backus null-flux theorem -/
 
-/-- Radial projection `y ↦ (c / |y|) y` onto the sphere `|x| = c`. -/
+/-- **Radial projection.** $y \mapsto (c / |y|)\, y$ onto the sphere $|x| = c$. -/
 def radialProj (c : ℝ) (y : R3) : R3 := (c / eNorm y) • y
 
-/-- Surface divergence `∇_H · F` on `|x| = c` of a tangent field `F`, computed as the
-divergence of its `0`-homogeneous radial extension `y ↦ F(c y / |y|)`. -/
+/-- **Surface divergence.** $\nabla_H \cdot F$ on $|x| = c$ of a tangent field $F$, computed
+as the divergence of its $0$-homogeneous radial extension $y \mapsto F(c y / |y|)$. -/
 def surfaceDiv (c : ℝ) (F : R3 → R3) (x : R3) : ℝ := div (fun y => F (radialProj c y)) x
 
-/-- Surface gradient `∇_H f` on `|x| = c`, the gradient of the radial extension of `f`. -/
+/-- **Surface gradient.** $\nabla_H f$ on $|x| = c$, the gradient of the radial extension of
+$f$. -/
 def surfaceGrad (c : ℝ) (f : R3 → ℝ) (x : R3) : R3 := grad (fun y => f (radialProj c y)) x
 
-/-- Boundary of `A` relative to the surface `S`: `closure A ∩ closure (S \ A)`. -/
+/-- **Relative boundary.** The boundary of $A$ relative to the surface $S$:
+$\overline{A} \cap \overline{S \setminus A}$. -/
 def relFrontier (S A : Set R3) : Set R3 := closure A ∩ closure (S \ A)
 
-/-- Radial field `B_r = B · x / c` on the core–mantle boundary `|x| = c`. -/
+/-- **Radial field.** $B_r = B \cdot x / c$ on the core–mantle boundary $|x| = c$. -/
 def radialField (c : ℝ) (B : ℝ → R3 → R3) (t : ℝ) (x : R3) : ℝ := dot (B t x) x / c
 
 /-- **Roberts–Scott–Backus frozen-flux null-flux theorem.**
-The core `|x| < c` is a perfectly conducting fluid with smooth velocity `u`, `u · r̂ = 0`
-on `S = {|x| = c}`; the mantle is an insulator, and `B` is smooth up to `S` from inside,
-satisfies `∂_t B = ∇ × (u × B)` in the core, and has `B_r` continuous across `S` (so `B_r`
-below is the core-side value). Let `Y` be the flow of `u_H = u|_S` on `S`. Then:
-1. `∂_t B_r + ∇_H · (u_H B_r) = 0` on `S`;
-2. for a closed region `S₀ ⊆ S` bounded by a curve on which `B_r = 0` and `∇_H B_r ≠ 0`,
-   `S(t) = Y(S₀, t)` is again bounded by a null-flux curve and `∫_{S(t)} B_r dS` is constant;
-3. if every zero of `B_r` on `S` is regular at all times, the flow carries the null-flux
+The core $|x| < c$ is a perfectly conducting fluid with smooth velocity $u$,
+$u \cdot \hat{r} = 0$ on $S = \{|x| = c\}$; the mantle is an insulator, and $B$ is smooth up to
+$S$ from inside, satisfies $\partial_t B = \nabla \times (u \times B)$ in the core, and has
+$B_r$ continuous across $S$ (so $B_r$ below is the core-side value). Let $Y$ be the flow of
+$u_H = u|_S$ on $S$. Then:
+1. $\partial_t B_r + \nabla_H \cdot (u_H B_r) = 0$ on $S$;
+2. for a closed region $S_0 \subseteq S$ bounded by a curve on which $B_r = 0$ and
+   $\nabla_H B_r \ne 0$, $S(t) = Y(S_0, t)$ is again bounded by a null-flux curve and
+   $\int_{S(t)} B_r \, dS$ is constant;
+3. if every zero of $B_r$ on $S$ is regular at all times, the flow carries the null-flux
    curves onto the null-flux curves (so their number and topology are invariant) and the
-   total unsigned flux `∫_S |B_r| dS` is constant.
+   total unsigned flux $\int_S |B_r| \, dS$ is constant.
 
 Sources: P. H. Roberts and S. Scott, *On analysis of the secular variation. 1. A
 hydromagnetic constraint: theory*, Journal of Geomagnetism and Geoelectricity 17 (1965);
@@ -311,29 +329,32 @@ public theorem_wanted roberts_scott_backus_null_flux_theorem
 
 /-! ### Parker's transonic solar wind -/
 
-/-- Parker integral `H(r, v) = v²/c² - ln(v²/c²) - 4 ln(r/r_c) - 4 r_c/r`. -/
+/-- **Parker integral.**
+$H(r, v) = v^2/c^2 - \ln(v^2/c^2) - 4 \ln(r/r_c) - 4 r_c/r$. -/
 def parkerH (c rc r v : ℝ) : ℝ :=
   v ^ 2 / c ^ 2 - Real.log (v ^ 2 / c ^ 2) - 4 * Real.log (r / rc) - 4 * rc / r
 
-/-- Smooth positive solution on `r > r₀` of the isothermal wind velocity equation
-`(v - c²/v) v' = 2c²/r - GM/r²`. -/
+/-- **Isothermal wind solution.** A smooth positive solution on $r > r_0$ of the isothermal
+wind velocity equation $(v - c^2/v)\, v' = 2c^2/r - GM/r^2$. -/
 def IsWindSolution (G M c r₀ : ℝ) (v : ℝ → ℝ) : Prop :=
   (∀ r > r₀, 0 < v r) ∧ (∀ n : ℕ, ContDiffOn ℝ n v (Ioi r₀)) ∧
   ∀ r > r₀, (v r - c ^ 2 / v r) * deriv v r = 2 * c ^ 2 / r - G * M / r ^ 2
 
 /-- **Parker's transonic solar-wind critical-point theorem.**
-Let `G, M, c > 0`, `p = c² ρ`, and consider smooth steady flows `v, ρ > 0` on `r > r₀ > 0`
-with `(ρ v r²)' = 0` and `ρ v v' = -c² ρ' - GM ρ/r²`; let `r_c = GM/(2c²) > r₀`. Then:
-1. `(v - c²/v) v' = 2c²/r - GM/r²`, and its smooth positive solutions are exactly the curves
-   on which `H(r, v)` is constant;
-2. the only singular point in `r, v > 0` is `(r_c, c)`, where `H = -3`; the level set
-   `H = -3` consists of two smooth curves (graphs over `r > 0`) crossing transversally
+Let $G, M, c > 0$, $p = c^2 \rho$, and consider smooth steady flows $v, \rho > 0$ on
+$r > r_0 > 0$ with $(\rho v r^2)' = 0$ and $\rho v v' = -c^2 \rho' - GM \rho/r^2$; let
+$r_c = GM/(2c^2) > r_0$. Then:
+1. $(v - c^2/v)\, v' = 2c^2/r - GM/r^2$, and its smooth positive solutions are exactly the
+   curves on which $H(r, v)$ is constant;
+2. the only singular point in $r, v > 0$ is $(r_c, c)$, where $H = -3$; the level set
+   $H = -3$ consists of two smooth curves (graphs over $r > 0$) crossing transversally
    there, one accelerating everywhere;
-3. exactly one solution is subsonic on `(r₀, r_c)`, smooth through `r_c` and supersonic on
-   `r > r_c`; it lies on `H = -3`, has `v' > 0`, `v ~ 2c √(ln(r/r_c))`, and `ρ, p → 0`;
-   every other smooth solution on `(r₀, ∞)` is everywhere subsonic, everywhere supersonic,
-   or the decelerating branch of `H = -3` (double-valued solution curves are not functions
-   of `r` and do not arise); everywhere-subsonic breezes have `p → L > 0`.
+3. exactly one solution is subsonic on $(r_0, r_c)$, smooth through $r_c$ and supersonic on
+   $r > r_c$; it lies on $H = -3$, has $v' > 0$, $v \sim 2c \sqrt{\ln(r/r_c)}$, and
+   $\rho, p \to 0$; every other smooth solution on $(r_0, \infty)$ is everywhere subsonic,
+   everywhere supersonic, or the decelerating branch of $H = -3$ (double-valued solution
+   curves are not functions of $r$ and do not arise); everywhere-subsonic breezes have
+   $p \to L > 0$.
 
 Sources: E. N. Parker, *Dynamics of the interplanetary gas and magnetic fields*,
 Astrophysical Journal 128 (1958); E. N. Parker, *Interplanetary Dynamical Processes*,
