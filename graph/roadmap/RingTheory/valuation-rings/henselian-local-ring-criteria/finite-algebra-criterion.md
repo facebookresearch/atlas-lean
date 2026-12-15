@@ -12,8 +12,6 @@ Let $R$ be a commutative local ring. It is Henselian if and only if each commuta
 
 ## Proof depends on
 
-- [Finite algebras over Henselian local rings](finite-algebras-over-henselian-local-rings.md)
-- [Henselianity from finite algebra decompositions](henselianity-from-finite-algebra-decompositions.md)
 - [Sections of étale algebras over Henselian local rings](../henselian-rings-and-hensel-s-lemma/exists-alg-hom-lift-of-etale.md)
 - [Étale neighborhoods splitting quasi-finite algebras](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/exists-etale-is-idempotent-elem-finite-a.md)
 - [Uniqueness of a lift of a simple root over a local ring](uniqueness-of-a-simple-root-lift.md)
@@ -23,6 +21,8 @@ Let $R$ be a commutative local ring. It is Henselian if and only if each commuta
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
 - [Product decompositions and idempotents](../../ideals-and-constructions/products-of-rings-and-fields/ring-product-iff-nontrivial-idempotent.md)
+- [Finite algebras over Henselian local rings](finite-algebras-over-henselian-local-rings.md)
+- [Henselianity from finite algebra decompositions](henselianity-from-finite-algebra-decompositions.md)
 
 ## Sources
 

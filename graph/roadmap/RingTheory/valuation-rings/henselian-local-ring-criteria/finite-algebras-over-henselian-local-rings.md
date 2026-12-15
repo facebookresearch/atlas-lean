@@ -14,6 +14,7 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 
 - [Sections of étale algebras over Henselian local rings](../henselian-rings-and-hensel-s-lemma/exists-alg-hom-lift-of-etale.md)
 - [Étale neighborhoods splitting quasi-finite algebras](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/exists-etale-is-idempotent-elem-finite-a.md)
+- [Ideal of a ring](../../commutative-rings/ideal.md)
 
 ## Expansion
 
