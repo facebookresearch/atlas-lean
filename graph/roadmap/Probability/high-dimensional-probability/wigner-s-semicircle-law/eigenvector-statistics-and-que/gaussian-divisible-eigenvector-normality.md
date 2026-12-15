@@ -35,4 +35,4 @@ Unlike the statement for a general generalized Wigner matrix, the index set $I$ 
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); read in the preprint [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301), whose numbering the locators below use: Section 4, Theorem 4.3 and Corollary 4.4 with its proof, and the sentence opening Section 4 on the Hermitian case.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); read in the preprint [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301), whose numbering the locators below use: Section 4, Theorem 4.3 and Corollary 4.4 with its proof, the sentence opening Section 4 on the Hermitian case, and Section 5, the proof of Theorem 1.2, where the corollary's additive flow $H_0 + \sqrt{t}\,U$ is carried "by simple rescaling" to the Ornstein–Uhlenbeck form used here.
