@@ -10,8 +10,12 @@ Let $R$ be a [ring](../../../Algebra/rings-and-fields/commutative-ring-with-iden
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 - [Projective dimension of an object](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md)
 - [Global dimension of a ring](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md)
-- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
