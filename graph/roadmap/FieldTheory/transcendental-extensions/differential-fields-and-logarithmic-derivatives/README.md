@@ -4,12 +4,9 @@ In a differential field the derivation is part of the algebraic data. Dividing t
 
 ## Logarithmic differentiation
 
+- [A chosen derivation on a commutative ring](differential-on-a-commutative-ring.md)
 - [The algebraic logarithmic derivative](logarithmic-derivative.md)
 - [Logarithmic derivatives turn products into sums](products.md)
-- [The logarithmic derivative of a quotient](quotients.md)
-- [The logarithmic derivative of a natural power](natural-powers.md)
-- [Vanishing logarithmic derivative detects constants](constants.md)
-- [Logarithmic differentiation commutes with a differential field embedding](field-maps.md)
 
 ## Extending a derivation
 
@@ -20,7 +17,7 @@ In a differential field the derivation is part of the algebraic data. Dividing t
 
 - [Differential field and elementary differential extension](../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/differential-field-and-elementary-extension.md)
 - [Liouville's structure theorem for elementary antiderivatives](../../../Combinatorics/riordan-arrays-transforms/ore-algebras-and-symbolic-integration/liouville-theorem-elementary-antiderivatives.md)
-- [The differential of a polynomial in one variable](https://github.com/facebookresearch/atlas-lean/blob/ddeba541226a45f7d174f612cafc17d9352b99b5/graph/roadmap/RingTheory/algebras-and-differentials/k-hler-differentials/differential-of-a-univariate-polynomial.md)
+- [The differential of a polynomial in one variable](../../../RingTheory/algebras-and-differentials/k-hler-differentials/differential-of-a-univariate-polynomial.md)
 
 ## Sources
 

@@ -20,6 +20,7 @@ An element $f \in F$ has an **elementary antiderivative** over $(F, D)$ if there
 
 ## Depends on
 
+- [The algebraic logarithmic derivative](../../../FieldTheory/transcendental-extensions/differential-fields-and-logarithmic-derivatives/logarithmic-derivative.md)
 None.
 
 ## Proof depends on
