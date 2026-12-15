@@ -21,11 +21,6 @@ The integral uses Lebesgue measure. The weights remain strictly positive.
 ## Proof depends on
 
 - [Approximate monotonicity of perturbed Gaussian mixtures](perturbed-gaussian-approximate-monotonicity.md)
-- The source's Section 4 proof of the corollary, including the determinant factor.
-
-## Expansion
-
-State the proof steps establishing the determinant factor and the total-mass bound in the Section 4 corollary.
 
 ## Sources
 
