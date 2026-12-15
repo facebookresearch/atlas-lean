@@ -529,7 +529,7 @@ private theorem mix_second_left {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (
     change j.val + 1 < i.val + 1
     exact Nat.add_lt_add_right hj 1
 private theorem mix_second_right {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r) → ℕ}
-    (hu : IsStirlingPermutation l u) (hv : IsStirlingPermutation r v) (i : Fin (2 * r)) :
+    (hv : IsStirlingPermutation r v) (i : Fin (2 * r)) :
     (∃ j < rightPos l r i, mixWord u v j = mixWord u v (rightPos l r i)) ↔
       ∃ j < i, v j = v i := by
   constructor
@@ -601,7 +601,7 @@ private theorem mix_lucky {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r)
       simp only [rightPos, closePos, Fin.val_mk] at hh
       omega
     · rw [mix_right, mix_right]
-      apply hdv i j ((mix_second_right hu hv i).mp ha) ((mix_second_right hu hv j).mp hb)
+      apply hdv i j ((mix_second_right hv i).mp ha) ((mix_second_right hv j).mp hb)
       have hh := Fin.lt_def.mp hab
       simp only [rightPos, Fin.val_mk] at hh
       exact Fin.lt_def.mpr (by omega)
@@ -639,7 +639,7 @@ private theorem mix_steps {l r : ℕ} {u : Fin (2 * l) → ℕ} {v : Fin (2 * r)
       Fin.ext (by simp [rightPos, j]; omega)
     rw [he]
     have hstep : steps (mixWord u v) (rightPos l r j) = steps v j := by
-      simp only [steps, mix_second_right hu hv]
+      simp only [steps, mix_second_right hv]
     rw [hstep]
     simp [List.getElem_cons, h₀, List.getElem_append, List.length_ofFn,
       show ¬i - 1 < 2 * l by omega, show i - 1 - 2 * l ≠ 0 by omega, j,
