@@ -375,6 +375,7 @@ theorem measure_exists_ge (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y,
   rw [hmono.measure_iUnion]
   exact iSup_le hbound
 
+omit [Countable S] [MeasurableSingletonClass S] in
 /-- Along the chain, while the states stay in `U`, the martingale transform is the observable's
 increment minus the clock-weighted drifts. -/
 theorem mart_eq (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ) (q : S → ℝ)
