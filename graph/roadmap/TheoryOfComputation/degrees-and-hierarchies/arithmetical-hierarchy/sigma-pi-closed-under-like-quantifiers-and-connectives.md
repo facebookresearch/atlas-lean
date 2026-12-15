@@ -16,6 +16,8 @@ Let $\langle x, y \rangle$ be the pairing bijection $\mathbb{N}^2 \to \mathbb{N}
 - [The pairing function is computable](computable-pair.md)
 - [The first projection of the pairing function is computable](computable-unpair-fst.md)
 - [The second projection of the pairing function is computable](computable-unpair-snd.md)
+- [Computable predicates are closed under conjunction](../../computability/decidable-and-recognizable-predicates/and.md): the case $n = 0$ of part 2, and the base of the induction for higher $n$.
+- [Computable predicates are closed under disjunction](../../computability/decidable-and-recognizable-predicates/or.md): likewise for disjunction.
 
 ## Sources
 

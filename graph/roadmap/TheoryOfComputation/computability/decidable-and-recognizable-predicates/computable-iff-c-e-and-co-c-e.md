@@ -4,7 +4,7 @@ Let $\alpha$ be a type with a primitive recursive encoding into $\mathbb{N}$. A 
 
 ## Remarks
 
-The source's claims beyond the statement above. Miller proves the implication from c.e. and co-c.e. to computable as: "Input $x$. Effectively list $A$ and $\overline{A}$ simultaneously until $x$ shows up." (proof of Proposition 7.5).
+The source's claims beyond the statement above. Miller proves the implication from c.e. and co-c.e. to computable as: "Input $x$. Effectively list $A$ and $\overline{A}$ simultaneously until $x$ shows up." (proof of Proposition 7.5, p. 21), where $A \subseteq \mathbb{N}$ is the set of the proposition and $\overline{A}$ its complement: the case $\alpha = \mathbb{N}$, $p = (\cdot \in A)$.
 
 The same equivalence for multi-stack machines is [Post's theorem for multi-stack machines](tm2-decidable-iff-tm2-recognizable-and-t.md).
 
