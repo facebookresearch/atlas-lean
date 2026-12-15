@@ -493,7 +493,7 @@ theorem expect_beta_four (hn : 4 ≤ n) (x z u v y : Fin n → ℝ)
 
 open MeasureTheory ProbabilityTheory
 
-private theorem integral_uniform {α : Type*} [Fintype α] [Nonempty α] [MeasurableSpace α]
+private theorem integral_uniform {α : Type*} [Fintype α] [MeasurableSpace α]
     [MeasurableSingletonClass α] (f : α → ℝ) :
     (∫ i, f i ∂uniformOn Set.univ) = 𝔼 i, f i := by
   rw [integral_fintype (Integrable.of_finite), Fintype.expect_eq_sum_div_card]
