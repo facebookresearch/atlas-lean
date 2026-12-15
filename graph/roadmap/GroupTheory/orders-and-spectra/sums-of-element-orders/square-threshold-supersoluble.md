@@ -29,8 +29,6 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 - [The non-supersoluble subgroups of the symmetric group of degree four](degree-four-subgroups-not-supersoluble.md)
 - [The square-normalized element-order sum of the symmetric group of degree four](square-normalized-sum-symmetric-four.md)
 
-## Expansion
-
 ## Sources
 
 - M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340](https://arxiv.org/abs/1904.03340), Theorem 1.1(d).

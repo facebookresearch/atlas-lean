@@ -9,8 +9,6 @@ Let $S_4$ be the [symmetric group](../../automorphisms/automorphism-groups/symme
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
-## Proof depends on
-
 ## Expansion
 
 Prove that $A_4$ is not supersoluble (Theorem 1.1(d), §2).
@@ -21,5 +19,5 @@ Prove that every subgroup of $S_4$ other than $A_4$ and $S_4$ is supersoluble (T
 
 ## Sources
 
-- M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, **Israel Journal of Mathematics 238 (2020), no. 2, 629–637**, [doi:10.1007/s11856-020-2033-9](https://doi.org/10.1007/s11856-020-2033-9), Theorem 1.1(d), proof in Section 2.
+- M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, Israel Journal of Mathematics 238 (2020), no. 2, 629–637, [doi:10.1007/s11856-020-2033-9](https://doi.org/10.1007/s11856-020-2033-9), Theorem 1.1(d), proof in Section 2.
 - Open copy: M. Tărnăuceanu, *Detecting structural properties of finite groups by the sum of element orders*, [arXiv:1904.03340v1](https://arxiv.org/abs/1904.03340v1), Theorem 1.1(d), proof in Section 2.
