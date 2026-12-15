@@ -16,6 +16,10 @@ where $1$ is the unit section of $\mathcal O_B$.
 - [Berkovich $k$-analytic space](../../../nonarchimedean-geometry/berkovich-spaces/berkovich-analytic-space.md)
 - [Admissible formal model and Raynaud generic fiber](../../../nonarchimedean-geometry/skeletons-and-semistable-models/admissible-formal-model-and-generic-fiber.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Define strictly $K_v$-analytic Berkovich spaces (used without definition in Yuan, §5.3).

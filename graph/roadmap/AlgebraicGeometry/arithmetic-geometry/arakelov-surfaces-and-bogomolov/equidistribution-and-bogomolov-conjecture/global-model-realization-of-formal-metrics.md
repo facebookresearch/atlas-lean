@@ -1,6 +1,6 @@
 # Global-model realization of formal metrics
 
-Let $K$ be a number field with ring of integers $O_K$, let $v$ be a non-archimedean place of $K$, let $K_v$ be its completion, and let $X$ be a projective variety over $K$. Write $X_v^{\mathrm{an}}$ for the [Berkovich analytification](../../../nonarchimedean-geometry/berkovich-spaces/berkovich-analytification-of-schemes.md) of $X_{K_v}$. Every formal metric on the trivial line bundle $\mathcal O_{X_v^{\mathrm{an}}}$ is induced by a global projective $O_K$-model $(\mathcal X,\mathcal M)$ of $(X,\mathcal O_X)$, meaning that $\mathcal X$ is an integral scheme projective and flat over $O_K$ with generic fibre $X$, and $\mathcal M$ is a [line bundle](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md) on $\mathcal X$ whose restriction to $X$ is isomorphic to $\mathcal O_X$. Consequently, every [model function](model-functions.md) on $X_v^{\mathrm{an}}$ is induced by a global projective $O_K$-model.
+Let $K$ be a number field with [ring of integers](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md) $O_K$, let $v$ be a non-archimedean place of $K$, let $K_v$ be its completion, and let $X$ be a projective variety over $K$. Write $X_v^{\mathrm{an}}$ for the [Berkovich analytification](../../../nonarchimedean-geometry/berkovich-spaces/berkovich-analytification-of-schemes.md) of $X_{K_v}$. Every formal metric on the trivial line bundle $\mathcal O_{X_v^{\mathrm{an}}}$ is induced by a global projective $O_K$-model $(\mathcal X,\mathcal M)$ of $(X,\mathcal O_X)$, meaning that $\mathcal X$ is an integral scheme projective and flat over $O_K$ with generic fibre $X$, and $\mathcal M$ is a [line bundle](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md) on $\mathcal X$ whose restriction to $X$ is isomorphic to $\mathcal O_X$. Consequently, every [model function](model-functions.md) on $X_v^{\mathrm{an}}$ is induced by a global projective $O_K$-model.
 
 ## Depends on
 
@@ -8,6 +8,11 @@ Let $K$ be a number field with ring of integers $O_K$, let $v$ be a non-archimed
 - [Model functions on a compact strictly analytic Berkovich space](model-functions.md)
 - [Line Bundle](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/line-bundle.md)
 - [Admissible formal model and Raynaud generic fiber](../../../nonarchimedean-geometry/skeletons-and-semistable-models/admissible-formal-model-and-generic-fiber.md)
+- [Integral closure of ℤ in a field and the ring of integers of a number field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

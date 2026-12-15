@@ -9,6 +9,10 @@ Let $K$ be a number field, let $v$ be a non-archimedean place of $K$, and let $K
 - [Berkovich $k$-analytic space](../../../nonarchimedean-geometry/berkovich-spaces/berkovich-analytic-space.md)
 - [Model functions on a compact strictly analytic Berkovich space](model-functions.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Define strictly $K_v$-analytic Berkovich spaces (used without definition in Yuan, §5.3).
