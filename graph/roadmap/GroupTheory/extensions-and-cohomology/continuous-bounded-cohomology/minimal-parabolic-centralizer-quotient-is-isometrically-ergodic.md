@@ -1,6 +1,6 @@
 # Isometric ergodicity of a minimal parabolic quotient
 
-Let $G$ be a connected semisimple [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), let $P$ be a minimal parabolic [subgroup](../../group-basics/subgroup.md) of $G$, and let $A$ be a maximal split torus in $P$. Write $A'=Z_G(A)$ for the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $A$ in $G$. The $P$-space $P/A'$, with the left translation action and the Lebesgue measure class, is [isometrically ergodic](double-ergodicity-and-strong-boundaries.md).
+Let $G$ be a [connected](../../../Topology/general-topology/connectedness/connected-space.md) semisimple [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-groups/lie-group.md), let $P$ be a minimal parabolic [subgroup](../../group-basics/subgroup.md) of $G$, and let $A$ be a maximal split torus in $P$. Write $A'=Z_G(A)$ for the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $A$ in $G$. The $P$-space $P/A'$, with the left translation action and the Lebesgue measure class, is [isometrically ergodic](double-ergodicity-and-strong-boundaries.md).
 
 ## Depends on
 
@@ -8,6 +8,7 @@ Let $G$ be a connected semisimple [Lie group](../../../Geometry/differential-geo
 - [Subgroup](../../group-basics/subgroup.md)
 - [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
 - [Isometric ergodicity, Bader-Furman boundary pairs, and strong boundaries](double-ergodicity-and-strong-boundaries.md)
+- [Connected space](../../../Topology/general-topology/connectedness/connected-space.md)
 
 ## Proof depends on
 
