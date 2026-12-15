@@ -61,7 +61,7 @@ theorem card_conjugateSubgroups (H : Subgroup G) :
   Nat.card_congr H.normalizerCosetsEquivConjugates.symm
 
 /-- In a finite group, the number of conjugates of a subgroup divides the order of the group. -/
-theorem card_conjugateSubgroups_dvd_card [Finite G] (H : Subgroup G) :
+theorem card_conjugateSubgroups_dvd_card (H : Subgroup G) :
     Nat.card H.conjugateSubgroups ∣ Nat.card G := by
   rw [card_conjugateSubgroups]
   exact (normalizer (H : Set G)).index_dvd_card
