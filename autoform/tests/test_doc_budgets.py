@@ -23,7 +23,8 @@ BUDGETS = {
     "autoform_cli/reference/search.md": 173,
     "autoform_cli/reference/site.md": 114,
     "autoform_cli/reference/skeleton-and-review.md": 191,
-    "autoform_cli/reference/validation-and-audit.md": 246,  # #193's credit rule; #485's list of captioned commands.
+    # 252 (was 246): G7c documents the G7 gate checks.
+    "autoform_cli/reference/validation-and-audit.md": 252,  # #193's credit rule; #485's list of captioned commands.
     # Queue and review jobs, what they trust and refuse, the hand-in table; how the agent and the checks are
     # confined and what that does not promise, what a change may not touch, which heads are built, where it
     # refuses to start (macOS, root, no sandbox), which runs are never resumed, the mount check and linked
