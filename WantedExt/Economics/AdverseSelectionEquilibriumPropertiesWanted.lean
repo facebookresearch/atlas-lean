@@ -45,7 +45,10 @@ $c(x, \theta) \ge 0$; $U$ is continuous in $(x, p, \theta)$ and $c$ in $(x, \the
 a constant such that for all $p \le p'$ in the image of $c$, all $x, x' \in X$ and all
 $\theta \in \Theta$, if $U(x, p, \theta) \le U(x', p', \theta)$ then $p' - p \le L\, d(x, x')$.
 Let $(p^\ast, \alpha^\ast)$ be an equilibrium of $E$, as perfect competition with adverse
-selection defines it. Then:
+selection defines it: a pair of a measurable price vector $p^\ast : X \to \mathbb{R}$ and an
+allocation $\alpha^\ast$, a finite measure on $\Theta \times X$ whose marginal on $\Theta$ is $\mu$,
+such that some sequence of perturbations converging to $E$ has weak equilibria converging to
+$(p^\ast, \alpha^\ast)$. Then:
 
 1. $(p^\ast, \alpha^\ast)$ is a weak equilibrium of $E$, with every contract available and
    utilities compared in the extended real numbers: $p^\ast$ is measurable, the marginal of
@@ -64,15 +67,15 @@ selection defines it. Then:
    distance, every function $f : \mathbb{R}^k \to \mathbb{R}$ with $f(e(x)) = p^\ast(x)$ for all
    $x \in X$ is differentiable within $e(X)$ at Lebesgue-almost every point of $e(X)$.
 
-The source states that $p^\ast$ is $L$-Lipschitz, and that it is Lebesgue almost everywhere
-differentiable when $X$ is a subset of Euclidean space, under its bound on marginal rates of
-substitution for prices in the image of $c$ only; for these two conclusions the declaration
-assumes the bound for all prices from $0$ to the largest cost.
-
 Source: [E. M. Azevedo and D. Gottlieb, *Perfect competition in markets with adverse
 selection* (Section 4.1, Proposition 1, with its proof in the Appendix, Lemmas 3, 4 and
 5)][azevedo2016perfect], the authors' accepted version of August 31, 2016, whose numbering this
-follows; the article was published in *Econometrica* 85(1) (2017), 67–105. -/
+follows; the article was published in *Econometrica* 85(1) (2017), 67–105. The source states the
+Lipschitz bound and the almost everywhere differentiability under its bound on marginal rates of
+substitution for prices in the image of $c$ only. Its proofs of continuity and of item 1 use the
+Lipschitz bound of its Lemma 2 on the prices of perturbations, which needs the bound for all
+prices from $0$ to the largest cost; the source does not prove continuity or item 1 under the
+bound for prices in the image of $c$ only. -/
 public theorem_wanted properties_of_mem_equilibrium (Θ X : Type*)
     [MetricSpace Θ] [CompactSpace Θ] [SeparableSpace Θ]
     [MeasurableSpace Θ] [BorelSpace Θ]
