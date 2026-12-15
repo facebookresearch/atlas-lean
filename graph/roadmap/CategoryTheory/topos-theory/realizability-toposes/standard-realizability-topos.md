@@ -41,8 +41,9 @@ None.
 
 ## Expansion
 
-- Construct the exact completion of assemblies and relate this presentation to the tripos-to-topos construction; separate the proof that it satisfies the elementary topos axioms from the description of its objects.
-- State as separate results the identification of the projectives of $\mathbf{RT}(A)$ with partitioned assemblies and the resulting equivalence $\mathrm{EC}(\mathbf{Ass}(A)) \simeq \mathbf{PAsm}(A)_{\mathrm{ex}}$, both with the axiom of choice as a hypothesis.
+- Define regular category (Longley, Definition 1.2.9).
+- Define exact functor (Longley, Section 1.2.2, the paragraph after Proposition 1.2.12).
+- Prove that $\mathbf{RT}(A)$ is an elementary topos (used without proof in Longley, the paragraph after Definition 1.3.7, citing Freyd and Scedrov, *Categories, Allegories*, §2.4).
 
 ## Sources
 
