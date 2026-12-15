@@ -13,17 +13,6 @@ for all $t \ge 0$.
 ## Depends on
 
 - [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
-- [Vorticity](../vorticity.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
-- [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-- [Odd-symmetric half-disk Biot–Savart law](kiselev-sverak-half-disk-biot-savart-law.md)
-- [Near-boundary velocity asymptotics for odd-symmetric disk Euler flows](kiselev-sverak-near-boundary-velocity-key-lemma.md)
-- [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
-- [Kiselev–Šverák region below the diagonal](kiselev-sverak-region-below-the-diagonal.md)
-- [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
-- [Boundary squeezing and double-exponential decay](kiselev-sverak-boundary-squeezing-inequality.md)
-- [Normalized double-exponential vorticity gradient lower bound](kiselev-sverak-normalized-vorticity-gradient-lower-bound.md)
 
 ## Proof depends on
 
@@ -34,10 +23,6 @@ for all $t \ge 0$.
 - [Vorticity trapping between moving vertical boundaries](kiselev-sverak-trapped-vorticity-region.md)
 - [Boundary squeezing and double-exponential decay](kiselev-sverak-boundary-squeezing-inequality.md)
 - [Normalized double-exponential vorticity gradient lower bound](kiselev-sverak-normalized-vorticity-gradient-lower-bound.md)
-
-## Expansion
-
-Complete the Section 3 scaling, local elliptic or direct estimate, Green-function expansion, and tail estimates for the near-boundary velocity asymptotics. Establish odd-symmetry and sign preservation, the half-disk kernel conventions and singular cases, and the vorticity-distribution and radial-arrangement steps for the logarithmic integral bound. In Section 4, justify the strict-slice velocity extrema and their regularity, the compatible smooth initial-data construction, and the moving-boundary trapping argument. Prove the integral comparisons, Gronwall estimate, global positivity and ordering of the moving bounds, boundary-characteristic comparison, and final gradient-norm comparison. Relate the closed disk centered at $(0,1)$ in Sections 3–4 to the open disk centered at the origin in the statement, and make the vorticity-amplitude and time rescaling explicit.
 
 ## Sources
 

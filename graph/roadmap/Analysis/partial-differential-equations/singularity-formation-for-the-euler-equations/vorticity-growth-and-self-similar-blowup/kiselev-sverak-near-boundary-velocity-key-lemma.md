@@ -1,6 +1,6 @@
 # Near-boundary velocity asymptotics for odd-symmetric disk Euler flows
 
-**Lemma.** Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). For $x=(x_1,x_2)\in D^+$ define
+Fix an odd-symmetric disk Euler solution in the [disk setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md). For $x=(x_1,x_2)\in D^+$ define
 
 $$
 Q(x_1,x_2)=D^+\cap\{y:y_1\ge x_1,\ y_2\ge x_2\},\qquad
@@ -36,21 +36,12 @@ on their stated domains.
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
-- [Odd-symmetric half-disk Biot–Savart law](kiselev-sverak-half-disk-biot-savart-law.md)
-- [Vorticity](../vorticity.md)
-- [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
-- [Biot–Savart law recovering velocity from vorticity](../../../../Physics/fluid-mechanics/rotational-fluid-motion/biot-savart-velocity-from-vorticity.md)
 
 ## Proof depends on
 
 - [Odd-symmetric half-disk Biot–Savart law](kiselev-sverak-half-disk-biot-savart-law.md)
 - [Dirichlet Green's function from a harmonic correction](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md)
 - [Green's function and Poisson kernel of a ball](../../../potential-theory/green-s-identities-and-green-s-functions/green-and-poisson-kernels-of-a-ball.md)
-- Kiselev–Šverák, Section 3, proof of Lemma 3.1: scaling to $D_R=RD$, local elliptic or direct estimate, logarithmic Green-function expansion, and tail estimates.
-
-## Expansion
-
-Expand the Section 3 scaling argument with the horizontal coordinate normalized to $x_1=1$; the estimate over the local ball by elliptic regularity or direct calculation; the Green-function expansion outside that ball using the inversion identities; and the integrals of the remainder and tail terms. Establish uniform convergence and integrability of the remainder and nonlocal kernels on the stated near-origin sectors. State and prove any externally cited elliptic result used by the proof.
 
 ## Sources
 
