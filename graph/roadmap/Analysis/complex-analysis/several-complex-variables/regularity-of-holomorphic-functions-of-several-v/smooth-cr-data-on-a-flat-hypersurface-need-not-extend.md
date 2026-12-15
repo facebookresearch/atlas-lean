@@ -10,7 +10,7 @@ Here CR means annihilation by every tangential antiholomorphic vector. At each p
 
 ## Depends on
 
-- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/is-local-defining-function.md): the defining equation is the real-linear function $\operatorname{Im}z_2=0$, with nonzero differential.
+- [Local defining function](../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/curvature-of-regular-level-sets/is-local-defining-function.md): the defining equation is the real-linear function $\operatorname{Im}z_2=0$, with nonzero differential.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smoothness here is smoothness in the real coordinates $(\operatorname{Re}z_1,\operatorname{Im}z_1,t)$ of the hyperplane.
 - [Bar Deriv Along](../wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md): the barred derivative in the first coordinate is $\tfrac12(\partial_{x_1}+i\partial_{y_1})$. It annihilates $g$ since $g$ depends only on $t$.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the proposed extension must be complex differentiable at every point of an ambient open neighborhood, not merely tangentially differentiable on the hypersurface.
