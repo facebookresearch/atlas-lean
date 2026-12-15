@@ -44,7 +44,7 @@ $$
 
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): Nishimori identity on the GLM posterior
 - [Barbier–Macris adaptive interpolation scheme](barbier-macris-adaptive-interpolation-scheme.md): Barbier–Macris adaptive interpolation framework
-- [Replica-symmetric mutual information formula for rank-one matrix estimation](rank-one-matrix-estimation-replica-formula.md): one-layer rank-one matrix estimation prototype of adaptive interpolation
+- [Replica-symmetric mutual-information limit for rank-one matrix estimation](rank-one-matrix-estimation-mutual-information-limit.md): one-layer rank-one matrix estimation prototype of the replica-symmetric limit
 
 ## Proof depends on
 
