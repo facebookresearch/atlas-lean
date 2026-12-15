@@ -28,8 +28,8 @@ relaxation gives at the top level, and the simulation of Resolution by degree.
 
 * `exists_refutation_iff_isEmpty_pseudoExpectation`: a degree-`d` refutation exists exactly
   when the degree-`d` relaxation is infeasible.
-* `pseudoExpectation_eq_integerHull`: at level `n + deg(H)` every feasible point of the
-  relaxation is an average over Boolean solutions.
+* `exists_boolean_average_of_card_add_le`: from level `n + deg(H)` on, every feasible point of
+  the relaxation is an average over Boolean solutions.
 * `exists_refutation_degree_le_width_add_two`: a Resolution refutation of width `w` gives a
   Sherali–Adams refutation of degree at most `w + 2`.
 
@@ -43,10 +43,11 @@ All three are stated, not proved.
   inequalities `E[J_{S,T} · p_i] ≥ 0` the relaxation imposes. "Infeasible" is then
   `IsEmpty (PseudoExpectation H d)`, and the first statement is the duality the page records
   as soundness and completeness.
-* "Level `n + deg(P)` equals the integer hull" is stated in the same presentation: at that
-  level a feasible point is an average of the evaluations at Boolean solutions of the
-  hypotheses, with weights summing to one, which says that the relaxation has closed up to the
-  convex hull of the integral points and no further.
+* "Level `n + deg(P)` equals the integer hull" is stated in the same presentation, as the
+  inclusion that carries its content: from that level on, a feasible point is an average of the
+  evaluations at Boolean solutions of the hypotheses, with weights summing to one. The reverse
+  inclusion, that such an average is feasible at every level, is soundness and is not stated
+  here.
 * The clause `⋁_{i∈S} x_i ∨ ⋁_{j∈T} ¬x_j` becomes `∑_{i∈S} x_i + ∑_{j∈T} (1 - x_j) - 1 ≥ 0`,
   the encoding the page fixes. Clauses here are lists of literals, as in
   `Cslib.Logic.LegacyPL.CNFClause`, so a repeated literal contributes a repeated summand; that
@@ -54,6 +55,8 @@ All three are stated, not proved.
 * The Resolution notions are the existing ones: `IsResolutionRefutation` and
   `derivationWidth` of `CSLibExt.Logics.Propositional.CNF.ResolutionWidth`, whose derivations
   admit weakening.
+* No size bound accompanies the degree bound: written out, a junta on `k` negative literals
+  has `2^k` monomials.
 * The page's third fact, on Sherali–Adams with twin variables, is not stated here. It is about
   a different proof system, with a variable `x̄ⱼ` for each `xⱼ`, the axiom `xⱼ + x̄ⱼ - 1 = 0`
   and juntas built from both kinds, in which a junta is a single monomial. That system does
@@ -86,8 +89,9 @@ premise `p` of `H`, of the unit, or of either sign of a Boolean axiom, with
 `|S| + |T| + deg(p) ≤ d`.
 
 Source: N. Fleming, P. Kothari and T. Pitassi, *Semialgebraic proofs and efficient algorithm
-design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), Definition 2.27 in the numbering of
-ECCC TR19-106 rev. 3. -/
+design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), Definition 2.15, p. 26, in the
+numbering of ECCC TR19-106 rev. 3, whose Theorem 2.17, p. 26, identifies these functionals with
+the feasible points of the relaxation `SA_d(P)` of Definition 2.10, pp. 22–23. -/
 structure PseudoExpectation (H : Set (MvPolynomial σ ℝ)) (d : ℕ) where
   /-- The functional, as a linear map on polynomials. -/
   toFun : MvPolynomial σ ℝ →ₗ[ℝ] ℝ
@@ -100,12 +104,16 @@ structure PseudoExpectation (H : Set (MvPolynomial σ ℝ)) (d : ℕ) where
 the inequality `∑_{i∈S} xᵢ + ∑_{j∈T} (1 - xⱼ) - 1 ≥ 0`, one summand per literal occurrence.
 
 Source: N. Fleming, P. Kothari and T. Pitassi, *Semialgebraic proofs and efficient algorithm
-design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), the encoding used for Lemma 2.33 in
-the numbering of ECCC TR19-106 rev. 3. -/
+design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), §2.2.3.1, p. 39, in the numbering of
+ECCC TR19-106 rev. 3, which gives this standard translation. -/
 noncomputable def clausePolynomial (C : LegacyPL.CNFClause) : MvPolynomial ℕ ℝ :=
   (C.map fun l ↦ if l.2 then X l.1 else 1 - X l.1).sum - 1
 
-/-- **A CNF formula as Sherali–Adams hypotheses.** One inequality per clause. -/
+/-- **A CNF formula as Sherali–Adams hypotheses.** One inequality per clause.
+
+Source: N. Fleming, P. Kothari and T. Pitassi, *Semialgebraic proofs and efficient algorithm
+design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), §2.2.3.1, p. 39, in the numbering of
+ECCC TR19-106 rev. 3. -/
 noncomputable def cnfHypotheses (φ : LegacyPL.CNF) : Set (MvPolynomial ℕ ℝ) :=
   clausePolynomial '' {C | C ∈ φ}
 
@@ -115,8 +123,9 @@ hypotheses over finitely many variables, there is a Sherali–Adams refutation o
 normalized linear functional is nonnegative on every admissible term of degree at most `d`.
 
 Source: N. Fleming, P. Kothari and T. Pitassi, *Semialgebraic proofs and efficient algorithm
-design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), Definition 2.27 and Corollary 2.26
-in the numbering of ECCC TR19-106 rev. 3. -/
+design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), Theorem 2.34, p. 44, in the numbering
+of ECCC TR19-106 rev. 3, with derivations and refutations as in its Definitions 2.27 and 2.30,
+p. 38. -/
 public theorem_wanted exists_refutation_iff_isEmpty_pseudoExpectation
     [Fintype σ] [DecidableEq σ] (H : Finset (MvPolynomial σ ℝ)) (d : ℕ) :
     (∃ ts : List (SheraliAdams.Term σ),
@@ -124,17 +133,20 @@ public theorem_wanted exists_refutation_iff_isEmpty_pseudoExpectation
         SheraliAdams.degree ts ≤ d) ↔
       IsEmpty (PseudoExpectation (H : Set (MvPolynomial σ ℝ)) d)
 
-/-- **The top level of the hierarchy is the integer hull.** At level `n + deg(H)`, with `n` the
-number of variables, every feasible point of the Sherali–Adams relaxation is an average of the
-evaluations at Boolean solutions of the hypotheses: there are nonnegative weights summing to
-one, carried by the Boolean points satisfying every hypothesis, whose average reproduces the
-functional on every polynomial of degree at most that level. The relaxation at that level is
-therefore the convex hull of the integral points, and no larger.
+/-- **At the top level every feasible point is an average over Boolean solutions.** From level
+`n + deg(H)` on, with `n` the number of variables, every feasible point of the Sherali–Adams
+relaxation is an average of the evaluations at Boolean solutions of the hypotheses: there are
+nonnegative weights summing to one, carried by the Boolean points satisfying every hypothesis,
+whose average reproduces the functional on every polynomial of degree at most that level. This
+is the inclusion of the relaxation in the convex hull of the integral points; the other
+inclusion is soundness and is not stated here.
 
 Source: N. Fleming, P. Kothari and T. Pitassi, *Semialgebraic proofs and efficient algorithm
-design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), Definition 2.27 and the remark that
-level `n + deg(P)` is the integer hull, in the numbering of ECCC TR19-106 rev. 3. -/
-public theorem_wanted pseudoExpectation_eq_integerHull
+design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), Corollary 2.26, p. 37, in the
+numbering of ECCC TR19-106 rev. 3, which states `SA_{n+deg(P)}(P) = hull_{0,1}(P)` and whose
+proof writes every point of the relaxation at that level as a convex combination of its
+`{0,1}`-solutions. -/
+public theorem_wanted exists_boolean_average_of_card_add_le
     [Fintype σ] [DecidableEq σ] (H : Finset (MvPolynomial σ ℝ)) (d : ℕ)
     (hd : Fintype.card σ + (H.sup fun p ↦ p.totalDegree) ≤ d)
     (E : PseudoExpectation (H : Set (MvPolynomial σ ℝ)) d) :
@@ -148,8 +160,7 @@ public theorem_wanted pseudoExpectation_eq_integerHull
 /-- **Sherali–Adams simulates Resolution in degree.** If an unsatisfiable CNF formula has a
 Resolution refutation of width `w`, then its clauses, read as the inequalities
 `∑_{i∈S} xᵢ + ∑_{j∈T} (1 - xⱼ) - 1 ≥ 0`, have a Sherali–Adams refutation of degree at most
-`w + 2`. No bound on the size of that refutation is claimed: written out, a junta on `k`
-negative literals has `2^k` monomials.
+`w + 2`. No bound on the size of that refutation is claimed.
 
 Source: N. Fleming, P. Kothari and T. Pitassi, *Semialgebraic proofs and efficient algorithm
 design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), the degree bound of Lemma 2.33 and
