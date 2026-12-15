@@ -13,13 +13,6 @@ decomposition tree towards a side whose intersection with $B$ has cut-rank at mo
 [submodularity of cut-rank](../cut-rank-inter-add-cut-rank-union-le.md) a node of degree three
 towards which every edge points, and cuts the tree there to obtain a branching of $B$.
 
-## Remarks
-
-- The proof of Lemma 5.3 (p. 20) applies this lemma to a graph $G \setminus v$ of which it knows only
-  that, as a proper pivot-minor, it has rank-width at most $k$; the proof of Theorem 5.4 (p. 21)
-  likewise speaks of rank-width $k$ for such a graph. The printed proof of this lemma (p. 18) starts
-  from a rank-decomposition of $G$ of width $k$.
-
 ## Depends on
 
 - [Rank-width at most $k$](../has-rank-width-at-most.md)

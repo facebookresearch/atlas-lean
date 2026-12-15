@@ -18,8 +18,7 @@ $G \wedge vw$, which changes neither the cut-ranks
 ([local complementation preserves the cut-rank function](../cut-rank-local-complement.md),
 Proposition 2.6, p. 8) nor the rank-width
 ([locally equivalent graphs have the same rank-width](../has-rank-width-at-most-iff.md),
-Corollary 2.7, p. 8). The source applies the branching lemma to $G \setminus v$, of which it knows
-only that it has rank-width at most $k$ (p. 20).
+Corollary 2.7, p. 8).
 
 ## Depends on
 
