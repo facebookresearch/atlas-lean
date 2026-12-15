@@ -16,14 +16,12 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Kaplansky's theorem on projective modules over local rings](../../modules/kaplansky-projective-local-free.md)
 
-- The monic polynomial quotient, simple-root residue factor, rank-one module, and structural algebra isomorphism steps (Lemma 10.153.3, Tag 04GG, proof of (10) to (1)).
-
 ## Expansion
 
-- Finite freeness of the quotient of a polynomial ring by a monic polynomial, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
-- Identification of the residue factor corresponding to a simple root in the decomposition into local rings, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
-- The rank-one conclusion from the one-dimensional residue factor, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
-- The structural algebra map being an isomorphism for that rank-one factor, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
+- Prove that the quotient of a polynomial ring by a monic polynomial is finite free, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
+- Identify the residue factor corresponding to a simple root in the decomposition into local rings, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
+- Deduce rank one from the one-dimensional residue factor, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
+- Prove that the structural algebra map is an isomorphism for that rank-one factor, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
 
 ## Sources
 

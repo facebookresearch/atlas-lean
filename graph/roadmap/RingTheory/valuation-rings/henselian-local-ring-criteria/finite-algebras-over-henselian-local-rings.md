@@ -15,13 +15,11 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 - [Sections of étale algebras over Henselian local rings](../henselian-rings-and-hensel-s-lemma/exists-alg-hom-lift-of-etale.md)
 - [Étale neighborhoods splitting quasi-finite algebras](../../algebras-and-differentials/etale-unramified-and-quasi-finite-algebras/exists-etale-is-idempotent-elem-finite-a.md)
 
-- Base change along the retraction, vanishing of the residual factor, and locality of the finite factors (Lemma 10.153.3, Tag 04GG, proof of (8) to (10)).
-
 ## Expansion
 
-- Finiteness and the conditions on primes above the maximal ideal for the factors after base change along the retraction, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
-- Vanishing of the finite residual factor that is not quasi-finite at any prime above the maximal ideal, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
-- Locality of a finite algebra with exactly one prime above the maximal ideal, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
+- Prove the finiteness of the factors after base change along the retraction and the conditions on their primes above the maximal ideal, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
+- Prove that the finite residual factor, which is not quasi-finite at any prime above the maximal ideal, vanishes, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
+- Prove that a finite algebra with exactly one prime above the maximal ideal is local, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
 
 ## Sources
 
