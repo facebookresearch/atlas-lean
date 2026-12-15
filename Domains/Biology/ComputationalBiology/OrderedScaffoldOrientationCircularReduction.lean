@@ -92,7 +92,7 @@ theorem isNonConflictingRealization_map_iff (A : Fin k → AssemblyPoint S)
   by simp only [IsNonConflictingRealization, IsRealization, realizations_map,
     orientedConflict_map_iff]
 
-theorem findSome?_map_option {α β γ : Type*} (g : α → Option β) (h : β → γ) :
+private theorem findSome?_map_option {α β γ : Type*} (g : α → Option β) (h : β → γ) :
     ∀ l : List α, l.findSome? (fun a => (g a).map h) = (l.findSome? g).map h
   | [] => rfl
   | a :: l => by
@@ -228,14 +228,7 @@ theorem decodePoint_isSome {y : ℕ × ℕ × ℕ × ℕ} (h : y.1 < y.2.1) (ha 
   rw [dite_eq_left h]
   interval_cases a <;> interval_cases b <;> simp [decodeOrientation]
 
-theorem filterMap_eq_map_of {α β : Type} {f : α → Option β} {g : α → β} :
-    ∀ {l : List α}, (∀ a ∈ l, f a = some (g a)) → l.filterMap f = l.map g
-  | [], _ => rfl
-  | a :: l, h => by
-    rw [List.filterMap_cons, h a List.mem_cons_self, List.map_cons,
-      filterMap_eq_map_of fun a' ha' => h a' (List.mem_cons_of_mem a ha')]
-
-theorem mapM_eq_some_filterMap {α β : Type} (f : α → Option β) :
+private theorem mapM_eq_some_filterMap {α β : Type} (f : α → Option β) :
     ∀ l : List α, (∀ a ∈ l, (f a).isSome) → l.mapM f = some (l.filterMap f)
   | [], _ => by simp
   | a :: l, h => by
@@ -277,8 +270,8 @@ theorem genomeCodes_filterMap_eq (n : ℕ) :
         [⟨0, n + 2, none, none, by omega⟩] := by
   unfold genomeCodes
   rw [List.filterMap_append, List.filterMap_map,
-    filterMap_eq_map_of
-      (g := fun i => (⟨i, i + 1, none, none, Nat.lt_succ_self i⟩ : AssemblyPoint ℕ))
+    (List.filterMap_eq_map_iff_forall_eq_some
+      (g := fun i => (⟨i, i + 1, none, none, Nat.lt_succ_self i⟩ : AssemblyPoint ℕ))).2
       (fun i _ => by simp [decodePoint, decodeOrientation])]
   simp [decodePoint, decodeOrientation]
 
@@ -405,13 +398,13 @@ theorem sum_vertexCodes (σ : ℕ → Bool) (n : ℕ) :
     congr 1
     cases h0 : σ 0 <;> cases h1 : σ (n + 1) <;> simp [codeVal, LitOK, h0, h1]
 
-theorem sum_flatMap_nat {α β : Type} (l : List α) (g : α → List β) (f : β → ℕ) :
+private theorem sum_flatMap_nat {α β : Type} (l : List α) (g : α → List β) (f : β → ℕ) :
     ((l.flatMap g).map f).sum = (l.map fun a => ((g a).map f).sum).sum := by
   induction l with
   | nil => rfl
   | cons a l ih => simp [List.flatMap_cons, ih]
 
-theorem sum_map_const_nat {α : Type} (l : List α) (c : ℕ) :
+private theorem sum_map_const_nat {α : Type} (l : List α) (c : ℕ) :
     (l.map fun _ => c).sum = c * l.length := by
   rw [List.map_const', List.sum_replicate_nat, Nat.mul_comm]
 
@@ -445,7 +438,7 @@ theorem mem_edges_of_adj {n : ℕ} {bits : List Bool} {u v : Fin n}
 def InnerEdge {n : ℕ} (s : Finset (Fin n)) (e : ℕ × ℕ) : Bool :=
   decide ((∃ u ∈ s, (u : ℕ) = e.1) ∧ ∃ v ∈ s, (v : ℕ) = e.2)
 
-theorem length_filter_lt {α : Type} {p q : α → Bool} (l : List α)
+private theorem length_filter_lt {α : Type} {p q : α → Bool} (l : List α)
     (hpq : ∀ a ∈ l, p a = true → q a = true) {a : α} (ha : a ∈ l) (hpa : p a = false)
     (hqa : q a = true) : (l.filter p).length < (l.filter q).length := by
   have hsplit := List.length_eq_length_filter_add (l := l.filter q) p
