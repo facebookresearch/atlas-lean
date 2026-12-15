@@ -18,21 +18,17 @@ None.
 
 ## Proof depends on
 
-None.
+- [Four-probe resistances of a half-plane with four boundary contacts](van-der-pauw-half-plane.md)
+- [Four-probe resistance is a conformal invariant](four-probe-resistance-is-conformally-invariant.md)
 
-## Expansion
+## Proof outline
 
-The classical proof has two steps, each a page of its own:
+Two steps. For the upper half-plane with contacts at real points $a < b < c < d$, the boundary point-source potential gives both resistances in closed form, and the relation reduces to the identity $(c - b)(d - a) + (b - a)(d - c) = (c - a)(d - b)$, which holds for all real $a, b, c, d$. For a general $\Omega$, the Riemann mapping theorem supplies a conformal bijection onto the half-plane carrying the contacts to real points in the same cyclic order, and each four-probe resistance is a conformal invariant, so the half-plane value is the value for $\Omega$.
 
-1. **The half-plane case.** For the upper half-plane with contacts at real points $a < b < c < d$, the potential of a boundary point source of current $I$ is $-\frac{IR_s}{\pi}\ln|z - a| + \text{const}$, which gives
-$R_A = \frac{R_s}{\pi}\ln\frac{(c - a)(d - b)}{(c - b)(d - a)}$ and $R_B = \frac{R_s}{\pi}\ln\frac{(c - a)(d - b)}{(b - a)(d - c)}$.
-The relation then reduces to the polynomial identity $(c - b)(d - a) + (b - a)(d - c) = (c - a)(d - b)$.
-2. **Conformal invariance.** By the Riemann mapping theorem and boundary correspondence for domains with piecewise smooth boundary, a conformal bijection maps $\Omega$ onto the half-plane carrying the contacts to real points in the same cyclic order; the Neumann problem with point sources, and hence each four-probe resistance, is invariant under conformal maps in two dimensions.
-
-Further prerequisites: existence and uniqueness of the Neumann problem with boundary point sources, the definition of four-probe resistance as a potential difference, and positivity of $R_A$ and $R_B$ from the maximum principle.
+What the two pages above leave to the ambient theory: existence and uniqueness, up to a constant, of the Neumann problem with boundary point sources, and positivity of $R_A$ and $R_B$, which also follows from the maximum principle.
 
 ## Sources
 
+- L. J. van der Pauw, *A method of measuring specific resistivity and Hall effect of discs of arbitrary shape*, Philips Research Reports 13, 1–9 (1958).
 - University of California, Berkeley, Physics 111B Advanced Experimentation Laboratory, *Van Der Pauw Theorem* (Hall Effect in Semiconductor), [lab page](https://experimentationlab.berkeley.edu/appendices/SHE-Van-Der-Pauw-Theorem/).
 - K. R. Szymański, C. J. Walczyk and J. L. Cieśliński, *Determination of topological properties of thin samples by the van der Pauw method*, arXiv preprint (2019), [arXiv:1905.09775v1](https://arxiv.org/abs/1905.09775v1), Eq. (2) and its statement for simply connected domains.
-- L. J. van der Pauw, *A method of measuring specific resistivity and Hall effect of discs of arbitrary shape*, Philips Research Reports 13, 1–9 (1958).

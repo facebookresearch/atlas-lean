@@ -14,7 +14,7 @@ $$
 2. $R_s \le \dfrac{\pi(R_A + R_B)}{2\ln 2}$, with equality if and only if $R_A = R_B$; in the symmetric case $R_s = \pi R_A/\ln 2$.
 3. $R_s \ge \dfrac{\pi\min(R_A, R_B)}{\ln 2}$, again with equality if and only if $R_A = R_B$.
 
-Units: $R_A$, $R_B$ and $R_s$ are all in ohms (the sheet resistance is $\rho/d$ for resistivity $\rho$ and thickness $d$), so each exponent is dimensionless. The equation determines $R_s$ from two measurements whatever the sample's shape; whether a sample obeys it is the content of the [van der Pauw theorem](van-der-pauw-theorem.md).
+Units: $R_A$, $R_B$ and $R_s$ are all in ohms (the sheet resistance is $\rho/d$ for resistivity $\rho$ and thickness $d$), so each exponent is dimensionless. The equation determines $R_s$ from two measurements whatever the sample's shape; whether a sample obeys it is the content of the [van der Pauw theorem](van-der-pauw-relation.md).
 
 ## Expansion
 
