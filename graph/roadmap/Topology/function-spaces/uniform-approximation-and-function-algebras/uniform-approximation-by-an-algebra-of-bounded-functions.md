@@ -14,10 +14,12 @@ Let $K$ be a set and let $\mathcal F$ be an [algebra](algebra-of-functions.md) o
 
 ## Related results
 
-- [Uniform closure of a function algebra](uniform-closure.md): the compact metric, continuous-function case of (a) and (b).
+- [Uniform closure of a function algebra](uniform-closure.md): the compact metric, continuous-function case of 1 and 2.
+
+## Expansion
+
+Prove 1, 2 and 3.
 
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=211), version 1.10 (November 5, 2026), §9.2, Exercise 9.2.1(a–c), p. 211.
-
-Prove 1, 2 and 3.
