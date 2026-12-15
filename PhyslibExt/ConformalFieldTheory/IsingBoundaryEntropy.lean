@@ -8,11 +8,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Data.Matrix.Notation
+public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.Tactic.FinCases
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Linarith
 
 /-!
 # Ising Cardy boundary coefficients and boundary entropy
