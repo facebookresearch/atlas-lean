@@ -157,7 +157,7 @@ whose maximal ideal the maximal ideal of `R` maps (`R'` dominates `R`), and whic
 of finite type over `R`.
 
 This is the Stacks project, Lemma 10.119.1 (Tag 00P8), which, for a local Noetherian domain `R`
-with fraction field `K` that is not a field, gives a local Noetherian ring `R'` of dimension one
+that is not a field, with fraction field `K`, gives a local Noetherian ring `R'` of dimension one
 with `R ⊂ R' ⊂ K` that dominates `R` and is essentially of finite type over `R`. -/
 theorem exists_subalgebra_dominating_krullDimLE_one (hR : ¬ IsField R) :
     ∃ (S : Subalgebra R K) (_ : IsLocalRing S), IsNoetherianRing S ∧ Ring.KrullDimLE 1 S ∧
@@ -304,7 +304,7 @@ finitely generated, by `IntermediateField.fg_top_iff`). Then there is a valuatio
 contains the image of `R`, and the image of the maximal ideal of `R` consists of nonunits of `V`.
 
 This is the Stacks project, Lemma 10.119.13 (Tag 00PH), which, for a Noetherian local domain `R`
-with fraction field `K` that is not a field, gives every finitely generated field extension `L/K`
+that is not a field, with fraction field `K`, gives every finitely generated field extension `L/K`
 a discrete valuation ring with fraction field `L` dominating `R`. -/
 theorem exists_isDiscreteValuationRing_dominating_of_essFiniteType (hR : ¬ IsField R)
     {L : Type*} [Field L] [Algebra R L] [Algebra K L] [IsScalarTower R K L]
