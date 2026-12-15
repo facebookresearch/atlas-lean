@@ -35,9 +35,20 @@ of Brennan's conjecture is the assertion that there is an absolute constant $C$ 
 $I_f(-2, r) \le C / (1 - r)$ for every $f \in \mathcal S$ and every $0 \le r < 1$.
 
 Source: [D. Bertilsson, On Brennan's conjecture in conformal mapping][bertilsson1999brennan],
-Abstract, (1), and Section 1.2, (1.23). Bertilsson's integral omits the factor
-$1/(2\pi)$. -/
+Abstract, (1); Section 1.2, (1.21) with $p = 2$, p. 8, and its Koebe-comparison form (1.23),
+p. 9. Bertilsson's integral omits the factor $1/(2\pi)$. -/
 def uniformConjecture : Prop :=
   ∃ C : ℝ, ∀ (S : ClassS) (r : ℝ), 0 ≤ r → r < 1 → integralMean S.f (-2) r ≤ C / (1 - r)
+
+/-- **The uniform form of Brennan's conjecture holds.** There is an absolute constant $C$ such
+that every injective holomorphic map $f$ of the open unit disk with $f(0) = 0$ and $f'(0) = 1$
+satisfies
+$\frac{1}{2\pi} \int_{-\pi}^{\pi} |f'(re^{i\theta})|^{-2} \, d\theta \le C / (1 - r)$ for every
+$0 \le r < 1$.
+
+Source: [D. Bertilsson, On Brennan's conjecture in conformal mapping][bertilsson1999brennan],
+Abstract, (1), and Section 1.2, (1.21) with $p = 2$, p. 8. The source poses it as a conjecture
+and does not prove it. -/
+theorem_wanted uniformConjecture_holds : uniformConjecture
 
 end MathlibExt.Analysis.UniformBrennanConjectureWanted

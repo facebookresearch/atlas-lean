@@ -32,8 +32,8 @@ where $f'$ is the complex derivative and the real power $x^t$ of $x \ge 0$ is Ma
 `Real.rpow`.
 
 Source: [D. Bertilsson, On Brennan's conjecture in conformal mapping][bertilsson1999brennan],
-Section 1.1, (1.5), which integrates $|f'(z)|^t$ over the circle $|z| = r$ in the angular measure,
-without the factor $1/(2\pi)$. -/
+Section 1.1, (1.5), p. 2, which integrates $|f'(z)|^t$ over the circle $|z| = r$ in the angular
+measure, without the factor $1/(2\pi)$. -/
 noncomputable def integralMean (f : ℂ → ℂ) (t r : ℝ) : ℝ :=
   (2 * Real.pi)⁻¹ *
     ∫ θ in (-Real.pi)..Real.pi, ‖deriv f (r * Complex.exp (θ * Complex.I))‖ ^ t
