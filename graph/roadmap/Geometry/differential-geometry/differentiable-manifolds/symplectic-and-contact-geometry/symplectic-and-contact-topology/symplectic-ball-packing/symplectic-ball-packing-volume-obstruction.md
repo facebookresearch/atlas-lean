@@ -2,7 +2,7 @@
 
 Fix integers $n\ge3$ and $k\ge1$, and positive real numbers $R,r_1,\ldots,r_k$. In $\mathbb C^n$ use the standard symplectic form $\omega_{\mathrm{std}}$ and the closed capacity balls $B^{2n}(r)$.
 
-Suppose there is a [symplectic packing](symplectic-packing-of-closed-balls.md): smooth topological embeddings on open neighborhoods of the source balls preserve $\omega_{\mathrm{std}}$ throughout those neighborhoods, and their closed-ball images are pairwise disjoint and contained in $\operatorname{int}B^{2n}(R)$. Then
+Suppose there is a [symplectic packing](symplectic-packing-of-closed-balls.md) of $B^{2n}(r_1),\ldots,B^{2n}(r_k)$ into $\operatorname{int}B^{2n}(R)$. Then
 
 $$
 \sum_{i=1}^{k}r_i^n\le R^n.
@@ -25,7 +25,7 @@ The hypotheses exclude empty packings and zero capacities; when $k=1$, pairwise 
 
 Prove that a symplectic embedding preserves the Liouville volume form $\omega_{\mathrm{std}}^n/n!$ (Siegel and Yao, arXiv:2312.13224v1, Section 1.1).
 
-Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$.
+Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$ (Siegel and Yao, arXiv:2312.13224v1, Section 1.1).
 
 ## Sources
 

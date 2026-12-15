@@ -32,4 +32,4 @@ Prove that a packing of $B^{2n}(R_1)$ and $B^{2n}(R_2)$ into $\operatorname{int}
 ## Sources
 
 - K. Siegel and Y. Yao, "On symplectic packing problems in higher dimensions", *Math. Ann.* 392 (2025), 5361–5392, <https://doi.org/10.1007/s00208-025-03221-7>. Authors' version: arXiv:2312.13224v1, <https://arxiv.org/abs/2312.13224>. Locators: arXiv:2312.13224v1, Theorem 1.1 and Section 7, proof review and its footnote.
-- M. Gromov, "Pseudo holomorphic curves in symplectic manifolds", *Invent. Math.* 82 (1985), 307–347, <https://doi.org/10.1007/BF01388806>. The two-ball theorem is recalled in Siegel and Yao, arXiv:2312.13224v1, Theorem 1.1, with a proof review in Section 7.
+- M. Gromov, "Pseudo holomorphic curves in symplectic manifolds", *Invent. Math.* 82 (1985), 307–347, <https://doi.org/10.1007/BF01388806>.
