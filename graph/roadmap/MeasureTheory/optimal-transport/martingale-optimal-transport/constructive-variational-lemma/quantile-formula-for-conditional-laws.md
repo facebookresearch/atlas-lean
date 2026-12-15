@@ -1,6 +1,6 @@
 # Quantile formula for conditional laws
 
-Let $\pi$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be the cumulative distribution function of $\mu$, and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md). Fix a [quantile lift](quantile-lift-of-a-transport-plan.md) $\tilde\pi$ and a disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Write $\lambda$ for Lebesgue measure on $[0,1]$.
+Let $\pi$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be the cumulative [distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md) of $\mu$, and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md). Fix a [quantile lift](quantile-lift-of-a-transport-plan.md) $\tilde\pi$ and a disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Write $\lambda$ for Lebesgue measure on $[0,1]$.
 
 Define the family $(\pi_x)_{x\in\mathbb R}$ by
 
@@ -21,6 +21,11 @@ The measure-valued integral in the atomic case is evaluated on a Borel set $B\su
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [Quantile lift of a transport plan](quantile-lift-of-a-transport-plan.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

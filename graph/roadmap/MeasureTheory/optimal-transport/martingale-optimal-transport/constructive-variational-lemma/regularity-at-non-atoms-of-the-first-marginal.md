@@ -1,6 +1,6 @@
 # Regularity at non-atoms of the first marginal
 
-Let $\pi$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be its cumulative distribution function, and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md). Fix a [quantile lift](quantile-lift-of-a-transport-plan.md) $\tilde\pi$ and its disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Fix a full-Lebesgue-measure set $R\subseteq(0,1)$ given by [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md), let $D$ be the [exceptional set of quantile parameters](exceptional-parameters-of-the-quantile-function.md), and put $S=G_\mu(R\setminus D)$. Let $(\pi_t)_{t\in\mathbb R}$ be the family of measures given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md).
+Let $\pi$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be its cumulative [distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md), and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md). Fix a [quantile lift](quantile-lift-of-a-transport-plan.md) $\tilde\pi$ and its disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Fix a full-Lebesgue-measure set $R\subseteq(0,1)$ given by [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md), let $D$ be the [exceptional set of quantile parameters](exceptional-parameters-of-the-quantile-function.md), and put $S=G_\mu(R\setminus D)$. Let $(\pi_t)_{t\in\mathbb R}$ be the family of measures given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md).
 
 Let $x\in S$ satisfy $\mu(\{x\})=0$. Then for every rational semiopen interval $B$ and every sequence $N_n=[x-\varepsilon_n,x+\varepsilon_n]$ with $\varepsilon_n>0$ and $\varepsilon_n\downarrow0$,
 
@@ -16,6 +16,7 @@ $$
 - [Quantile formula for conditional laws](quantile-formula-for-conditional-laws.md)
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 
 ## Proof depends on
 

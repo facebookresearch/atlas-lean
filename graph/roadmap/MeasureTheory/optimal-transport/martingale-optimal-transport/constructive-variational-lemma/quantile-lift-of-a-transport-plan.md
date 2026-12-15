@@ -11,6 +11,10 @@ Fix a disintegration $(\tilde\pi_s)_{s\in[0,1]}$ of this lifted measure with res
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the disintegration of a probability measure on $[0,1]\times\mathbb R$ with respect to its first marginal (Beiglböck–Juillet, Section 1.2).

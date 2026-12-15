@@ -18,6 +18,10 @@ $$
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>: Appendix B.1, the interior regular points preceding Lemma B.1 and the construction before Lemma B.2.

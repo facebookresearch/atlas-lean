@@ -1,6 +1,6 @@
 # Continuity of the quantile function off its exceptional parameters
 
-Let $\mu$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R$, let $F_\mu$ be its cumulative distribution function, let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md), and let $D$ be its [exceptional set of quantile parameters](exceptional-parameters-of-the-quantile-function.md).
+Let $\mu$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R$, let $F_\mu$ be its cumulative [distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md), let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md), and let $D$ be its [exceptional set of quantile parameters](exceptional-parameters-of-the-quantile-function.md).
 
 The set $D$ is countable, and $G_\mu$ is continuous on $[0,1]\setminus D$.
 
@@ -9,6 +9,7 @@ The set $D$ is countable, and $G_\mu$ is continuous on $[0,1]\setminus D$.
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [Exceptional parameters of the quantile function](exceptional-parameters-of-the-quantile-function.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Distribution function](../../../../Probability/convergence-of-measures/helly-s-selection-theorem/is-distribution-function.md)
 
 ## Proof depends on
 
