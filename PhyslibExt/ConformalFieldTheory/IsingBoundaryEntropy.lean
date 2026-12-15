@@ -35,12 +35,17 @@ Boundary entropy is the logarithm of the vacuum coefficient of the prescribed Ca
 - `sMatrix` : the explicit three-primary Ising modular matrix
 - `cardyCoefficient` : normalized boundary coefficients
 - `closedAnnulus` and `openAnnulus` : finite closed- and open-channel expressions
-- `boundaryG` and `boundaryEntropy` : vacuum coefficients and their logarithms
+- `closedAnnulus_eq_openAnnulus` : exact finite Cardy consistency for all character values
+- `verlinde_formula` : the explicit nonnegative integer fusion table from the finite S sum
+- `boundaryG_fixedPlus`, `boundaryG_fixedMinus`, `boundaryG_free` : derived vacuum g factors
+- `boundaryEntropy_gap` : the free/fixed entropy gap `log 2 / 2`
 
 ## iii. Table of contents
 
 - A. Ising modular and boundary data
 - B. Finite annulus expressions and entropy
+- C. Modular and Cardy consistency
+- D. Vacuum g factors and entropy
 
 ## iv. References
 
@@ -128,5 +133,154 @@ noncomputable def boundaryG (a : BoundaryCondition) : ℝ := cardyCoefficient a 
 Source: [J. Cardy, *Boundary Conformal Field Theory*
 ((51), p.14)][cardy2004boundary-v2]. -/
 noncomputable def boundaryEntropy (a : BoundaryCondition) : ℝ := Real.log (boundaryG a)
+
+/-! ## C. Modular and Cardy consistency -/
+
+lemma sMatrix_symm (a b : Primary) : sMatrix a b = sMatrix b a := by
+  fin_cases a <;> fin_cases b <;> rfl
+
+lemma sMatrix_vacuum_pos (i : Primary) : 0 < sMatrix 0 i := by
+  fin_cases i <;> norm_num [sMatrix]
+
+/-- The prescribed real Ising S matrix squares to the identity.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((42), p.13)][cardy2004boundary-v2]. -/
+theorem sMatrix_involution (a b : Primary) :
+    (∑ i, sMatrix a i * sMatrix i b) = if a = b then 1 else 0 := by
+  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hn : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by norm_num))
+  fin_cases a <;> fin_cases b <;> norm_num [sMatrix, Fin.sum_univ_three] <;>
+    field_simp [hn] <;> nlinarith
+
+/-- The finite Verlinde sum of the prescribed Ising matrix gives the explicit integer fusion
+multiplicities, including spin × spin = identity + energy.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((41)–(48), pp.12–13)][cardy2004boundary-v2]. -/
+theorem verlinde_formula (a b k : Primary) :
+    (∑ i, sMatrix a i * sMatrix b i * sMatrix k i / sMatrix 0 i) =
+      (fusionMultiplicity a b k : ℝ) := by
+  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hn : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by norm_num))
+  fin_cases a <;> fin_cases b <;> fin_cases k <;>
+    norm_num [sMatrix, fusionMultiplicity, Fin.sum_univ_three] <;>
+    field_simp [hn] <;> nlinarith
+
+lemma cardyCoefficient_mul (a b : BoundaryCondition) (i : Primary) :
+    cardyCoefficient a i * cardyCoefficient b i =
+      sMatrix (boundaryLabel a) i * sMatrix (boundaryLabel b) i / sMatrix 0 i := by
+  unfold cardyCoefficient
+  rw [div_mul_div_comm, Real.mul_self_sqrt (le_of_lt (sMatrix_vacuum_pos i))]
+
+/-- Cardy's normalized coefficients satisfy the finite annulus multiplicity condition.
+The conclusion checks the actual square-root normalization against the integer fusion table.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((37)–(48), pp.12–13)][cardy2004boundary-v2]. -/
+theorem cardy_consistency (a b : BoundaryCondition) (k : Primary) :
+    (∑ i, cardyCoefficient a i * cardyCoefficient b i * sMatrix i k) =
+      (fusionMultiplicity (boundaryLabel a) (boundaryLabel b) k : ℝ) := by
+  simp_rw [cardyCoefficient_mul]
+  calc
+    _ = ∑ i, sMatrix (boundaryLabel a) i * sMatrix (boundaryLabel b) i *
+        sMatrix k i / sMatrix 0 i := by
+      apply Finset.sum_congr rfl
+      intro i _
+      rw [sMatrix_symm i k]
+      ring
+    _ = _ := verlinde_formula _ _ _
+
+/-- The finite closed-channel and open-channel annulus expressions agree for all real
+character values. This is an algebraic identity for the prescribed data, not a trace construction.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((37)–(48), pp.12–13)][cardy2004boundary-v2]. -/
+theorem closedAnnulus_eq_openAnnulus (a b : BoundaryCondition) (χ : Primary → ℝ) :
+    closedAnnulus a b χ = openAnnulus a b χ := by
+  unfold closedAnnulus openAnnulus
+  calc
+    _ = ∑ k, (∑ i, cardyCoefficient a i * cardyCoefficient b i * sMatrix i k) * χ k := by
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      apply Finset.sum_congr rfl
+      intro k _
+      rw [Finset.sum_mul]
+      apply Finset.sum_congr rfl
+      intro i _
+      ring
+    _ = _ := by simp_rw [cardy_consistency]
+
+/-! ## D. Vacuum g factors and entropy -/
+
+/-- The fixed positive boundary has vacuum g factor `1 / sqrt 2`.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((43), (50)–(51), pp.13–14)][cardy2004boundary-v2];
+[A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+(§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
+theorem boundaryG_fixedPlus : boundaryG .fixedPlus = 1 / Real.sqrt 2 := by
+  have hs : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  have hn : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by norm_num))
+  norm_num [boundaryG, cardyCoefficient, boundaryLabel, sMatrix, Real.sqrt_div]
+  field_simp [hn]
+  nlinarith
+
+/-- The fixed negative boundary has the same vacuum g factor as the fixed positive boundary.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((44), (50)–(51), pp.13–14)][cardy2004boundary-v2]. -/
+theorem boundaryG_fixedMinus : boundaryG .fixedMinus = 1 / Real.sqrt 2 := by
+  exact boundaryG_fixedPlus
+
+/-- The free boundary has vacuum g factor one.
+
+Source: [J. Cardy, *Boundary Conformal Field Theory*
+((45), (50)–(51), pp.13–14)][cardy2004boundary-v2];
+[A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+(§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
+theorem boundaryG_free : boundaryG .free = 1 := by
+  have hn : Real.sqrt 2 ≠ 0 := ne_of_gt (Real.sqrt_pos.2 (by norm_num))
+  norm_num [boundaryG, cardyCoefficient, boundaryLabel, sMatrix, Real.sqrt_div, hn]
+
+lemma boundaryG_pos (a : BoundaryCondition) : 0 < boundaryG a := by
+  cases a <;> simp only [boundaryG_fixedPlus, boundaryG_fixedMinus, boundaryG_free] <;>
+    positivity
+
+/-- The fixed positive boundary entropy is `-log 2 / 2`.
+
+Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+(§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
+theorem boundaryEntropy_fixedPlus : boundaryEntropy .fixedPlus = -Real.log 2 / 2 := by
+  rw [boundaryEntropy, boundaryG_fixedPlus]
+  rw [one_div, Real.log_inv, Real.log_sqrt (by norm_num : 0 ≤ (2 : ℝ))]
+  ring
+
+/-- The fixed negative boundary has the same entropy as the fixed positive boundary.
+
+Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+(§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
+theorem boundaryEntropy_fixedMinus : boundaryEntropy .fixedMinus = -Real.log 2 / 2 := by
+  rw [boundaryEntropy, boundaryG_fixedMinus, one_div, Real.log_inv,
+    Real.log_sqrt (by norm_num : 0 ≤ (2 : ℝ))]
+  ring
+
+/-- The free boundary entropy is zero.
+
+Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+(§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
+theorem boundaryEntropy_free : boundaryEntropy .free = 0 := by
+  simp [boundaryEntropy, boundaryG_free]
+
+/-- The free boundary exceeds either fixed boundary in entropy by `log 2 / 2`.
+This compares the prescribed Cardy vacuum coefficients, without constructing an RG flow.
+
+Source: [A. Konechny, *Ising model with a boundary magnetic field - an example of a boundary flow*
+(§4.3, (52), p.13)][konechny2004isingboundary-v1]. -/
+theorem boundaryEntropy_gap :
+    boundaryEntropy .free - boundaryEntropy .fixedPlus = Real.log 2 / 2 ∧
+    boundaryEntropy .free - boundaryEntropy .fixedMinus = Real.log 2 / 2 := by
+  rw [boundaryEntropy_free, boundaryEntropy_fixedPlus, boundaryEntropy_fixedMinus]
+  constructor <;> ring
 
 end ConformalFieldTheory.IsingBoundary
