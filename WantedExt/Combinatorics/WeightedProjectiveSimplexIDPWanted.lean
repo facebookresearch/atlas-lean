@@ -31,6 +31,7 @@ public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilb
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexThreeSupportCases
 
 /-!
 # The integer decomposition property and weighted projective space simplices (statements)
@@ -48,9 +49,11 @@ simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `almostIDP_exactly_two_height_two` in
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`,
 `almostIDP_hStar_factorization` in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization`, and
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization`,
 `weightedSimplex_hStar_formula` in
-`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula`.
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula`, and
+`first_seven_three_supported_families_are_idp` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexThreeSupportCases`.
 IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
 the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
 -/
@@ -188,21 +191,6 @@ public theorem_wanted three_supported_classification (r x : Fin 3 → ℕ)
       (∃ c : Fin 7, r = threeSupportFamily c.val 0 0 x) ∨
       (∃ k s : ℕ, 1 ≤ k ∧ 1 ≤ s ∧ x 2 = s * k * x 1 + s - k + 1 ∧
         r = threeSupportFamily 7 k s x)
-
-/-- **Cases (i)–(vii) of the three-support family give IDP reflexive simplices.** Let
-$x = (x_1, x_2, x_3)$ be positive integers, and let $r = (r_1, r_2, r_3)$ be the support triple
-of any one of the first seven cases, (i)–(vii), of the three-support family with parameters $x$.
-Let $q = (r_1^{x_1}, r_2^{x_2}, r_3^{x_3})$ be the list in which each $r_i$ is repeated $x_i$
-times. Then the weighted simplex $\Delta_{(1,q)}$, the convex hull of the standard basis vectors
-and $-q$, is reflexive and has the integer decomposition property.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 9. -/
-public theorem_wanted first_seven_three_supported_families_are_idp (x : Fin 3 → ℕ)
-    (hxpos : ∀ i, 1 ≤ x i) (c : Fin 7) :
-    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x)) ∧
-    HasIDP (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x))
 
 /-! ## Reflexive stabilizations and Theorems 10--13 -/
 
