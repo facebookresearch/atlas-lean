@@ -42,7 +42,11 @@ $$
 \tilde I(\mu, J) = \frac{1}{2} \sum_{(y, z) \in E} \Psi\big(J(y, z),\, J^\mu(y, z);\, a^\mu(y, z)\big), \qquad \Psi(u, \bar u; a) = u \Big( \operatorname{arcsinh} \frac{u}{a} - \operatorname{arcsinh} \frac{\bar u}{a} \Big) - \Big( \sqrt{a^2 + u^2} - \sqrt{a^2 + \bar u^2} \Big)
 $$
 
-for $a > 0$. The source derives the theorem by contraction from the joint principle for the empirical measure and flow, through the map from a flow $Q$ to its current $Q(y, z) - Q(z, y)$. It notes that for finite $V$, (A1) and (A2) hold automatically and (A3) implies (A4), the existence and uniqueness of an invariant probability measure. Gingrich, Horowitz, Perunov and England (Phys. Rev. Lett. 116 (2016), 120601, Eqs. (9)–(10)) use this level-2.5 rate function for finite chains with $r(z, y) > 0$ whenever $r(y, z) > 0$, written as a sum over unordered edges $y < z$ and citing this source among others.
+for $a > 0$.
+
+## Remarks
+
+The source's claims beyond the statement above. In §4 (p. 2791; p. 7 of arXiv:1408.5477v1) it says: "We observe that if V is finite then (A1) and (A2) are automatically satisfied, while (A3) implies (A4)."
 
 ## Depends on
 
@@ -59,4 +63,4 @@ for $a > 0$. The source derives the theorem by contraction from the joint princi
 
 ## Sources
 
-- L. Bertini, A. Faggionato and D. Gabrielli, "Flows, currents, and cycles for Markov chains: large deviation asymptotics", *Stochastic Processes and their Applications* 125 (2015), 2786–2819, §2, §4 (p. 2791) and §6, Theorem 6.1 with (6.3)–(6.5), pp. 2796–2797, [doi:10.1016/j.spa.2015.02.001](https://doi.org/10.1016/j.spa.2015.02.001).
+- L. Bertini, A. Faggionato and D. Gabrielli, "Flows, currents, and cycles for Markov chains: large deviation asymptotics", *Stochastic Processes and their Applications* 125 (2015), 2786–2819, §2, §4 (p. 2791) and §6, Theorem 6.1 with (6.3)–(6.5), pp. 2796–2797; the same numbering in [arXiv:1408.5477v1](https://arxiv.org/abs/1408.5477v1), [doi:10.1016/j.spa.2015.02.001](https://doi.org/10.1016/j.spa.2015.02.001).
