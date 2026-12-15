@@ -27,15 +27,17 @@ A signed Gaussian vacuum calculation with explicit complex derivative contractio
 
 We use the chiral normalization `⟨χ(z)χ(w)⟩ = 1/(z-w)` and `T = -(1/2) :χ∂χ:`.
 The two insertion types distinguish the field and its derivative. A signed Gaussian
-vacuum on finite insertion words will supply the fermionic Wick signs. The target is the
+vacuum on finite insertion words supplies the fermionic Wick signs. We prove the
 simultaneous point-splitting limit `⟨T(z)T(w)⟩ = 1/(4(z-w)⁴)` at distinct points.
 This is a formal linear vacuum model; a Hilbert representation and the full operator OPE
-are separate constructions.
+are separate constructions. Kernels are totalized at coincident points; the physical domain
+uses separated insertions, with the Wick-cancelled continuous extension used in the limit.
 
 ## ii. Key results
 
-The development will check the actual complex derivatives of the kernel, the cancellation
-of internal stress pairings, and the simultaneous coincidence limit.
+- `hasDerivAt_fermionContraction_mixed`: the actual mixed complex kernel derivative.
+- `vacuum_stress_mul_stress`: the two signed cross pairings after normal ordering.
+- `majoranaStressCorrelator_limit`: the simultaneous point-splitting limit at distinct points.
 
 ## iii. Table of contents
 
@@ -78,5 +80,162 @@ noncomputable def insertionContraction : Insertion → Insertion → ℂ
   | .field z, .derivative w => ((z - w) ^ 2)⁻¹
   | .derivative z, .field w => -((z - w) ^ 2)⁻¹
   | .derivative z, .derivative w => -2 / (z - w) ^ 3
+
+/-- The left kernel derivative is the contraction with `∂χ(z)`. -/
+lemma hasDerivAt_fermionContraction_left {z w : ℂ} (hzw : z ≠ w) :
+    HasDerivAt (fun ζ => fermionContraction ζ w)
+      (insertionContraction (.derivative z) (.field w)) z := by
+  simpa [fermionContraction, insertionContraction] using
+    ((hasDerivAt_id z).sub_const w).inv (sub_ne_zero.mpr hzw)
+
+/-- The right kernel derivative is the contraction with `∂χ(w)`. -/
+lemma hasDerivAt_fermionContraction_right {z w : ℂ} (hzw : z ≠ w) :
+    HasDerivAt (fermionContraction z)
+      (insertionContraction (.field z) (.derivative w)) w := by
+  simpa [fermionContraction, insertionContraction] using
+    ((hasDerivAt_const w z).sub (hasDerivAt_id w)).inv (sub_ne_zero.mpr hzw)
+
+private lemma hasDerivAt_inverse_square_left {z w : ℂ} (hzw : z ≠ w) :
+    HasDerivAt (fun ζ : ℂ => ((ζ - w) ^ 2)⁻¹)
+      (insertionContraction (.derivative z) (.derivative w)) z := by
+  have hn := sub_ne_zero.mpr hzw
+  have h := (((hasDerivAt_id z).sub_const w).pow 2).inv (pow_ne_zero 2 hn)
+  refine h.congr_deriv ?_
+  dsimp [insertionContraction]
+  field_simp [hn]
+  ring
+
+/-- The mixed contraction is the actual left derivative of the right kernel derivative. -/
+lemma hasDerivAt_fermionContraction_mixed {z w : ℂ} (hzw : z ≠ w) :
+    HasDerivAt (fun ζ => deriv (fermionContraction ζ) w)
+      (insertionContraction (.derivative z) (.derivative w)) z := by
+  have hclosed : IsClosed ({w} : Set ℂ) := isClosed_singleton
+  have hopen : IsOpen {ζ : ℂ | ζ ≠ w} := by simpa using hclosed.isOpen_compl
+  have heq : (fun ζ => deriv (fermionContraction ζ) w) =ᶠ[𝓝 z]
+      fun ζ => ((ζ - w) ^ 2)⁻¹ := by
+    filter_upwards [hopen.mem_nhds hzw] with ζ hζ
+    exact (hasDerivAt_fermionContraction_right hζ).deriv
+  exact (hasDerivAt_inverse_square_left hzw).congr_of_eventuallyEq heq
+
+/-! ## B. Signed Gaussian moments and point splitting -/
+
+/-- Centered fermionic Gaussian moments with the first-insertion signed pairing recurrence. -/
+noncomputable def moment (G : Insertion → Insertion → ℂ) : List Insertion → ℂ
+  | [] => 1
+  | a :: as => ((as.zipIdx).map fun p =>
+      (-1 : ℂ) ^ p.2 * G a p.1 * moment G (as.eraseIdx p.2)).sum
+termination_by as => as.length
+decreasing_by
+  exact lt_of_le_of_lt (List.length_eraseIdx_le ..) (Nat.lt_succ_self _)
+
+@[simp] lemma moment_nil (G : Insertion → Insertion → ℂ) : moment G [] = 1 := by
+  rw [moment]
+
+@[simp] lemma moment_one (G : Insertion → Insertion → ℂ) (a : Insertion) :
+    moment G [a] = 0 := by
+  simp [moment]
+
+@[simp] lemma moment_two (G : Insertion → Insertion → ℂ) (a b : Insertion) :
+    moment G [a, b] = G a b := by
+  simp [moment]
+
+/-- Four ordered fermionic insertions have the signed three-pairing Wick expansion. -/
+lemma moment_four (G : Insertion → Insertion → ℂ) (a b c d : Insertion) :
+    moment G [a, b, c, d] = G a b * G c d - G a c * G b d + G a d * G b c := by
+  simp [moment]
+  ring
+
+/-- Finite linear combinations of ordered field/derivative insertion words. -/
+abbrev WordAlgebra := MonoidAlgebra ℂ (FreeMonoid Insertion)
+
+/-- The linear signed Gaussian vacuum functional on insertion words. -/
+noncomputable def vacuum (G : Insertion → Insertion → ℂ) : WordAlgebra →ₗ[ℂ] ℂ :=
+  (Finsupp.linearCombination ℂ fun w : FreeMonoid Insertion => moment G w.toList).comp
+    (MonoidAlgebra.coeffLinearEquiv ℂ).toLinearMap
+
+/-- The basis word represented by an ordered list of insertions. -/
+noncomputable def word (as : List Insertion) : WordAlgebra :=
+  MonoidAlgebra.single (FreeMonoid.ofList as) 1
+
+@[simp] lemma vacuum_word (G : Insertion → Insertion → ℂ) (as : List Insertion) :
+    vacuum G (word as) = moment G as := by
+  simp [vacuum, word, Finsupp.linearCombination_single]
+
+@[simp] lemma word_nil : word [] = (1 : WordAlgebra) := rfl
+
+lemma word_mul (as bs : List Insertion) : word as * word bs = word (as ++ bs) := by
+  simp [word, MonoidAlgebra.single_mul_single]
+
+@[simp] lemma vacuum_one (G : Insertion → Insertion → ℂ) : vacuum G 1 = 1 := by
+  rw [← word_nil, vacuum_word, moment_nil]
+
+/-- The normal-ordered bilocal stress insertion `T = -(1/2) :χ∂χ:`. -/
+noncomputable def stress (G : Insertion → Insertion → ℂ) (z₁ z₂ : ℂ) : WordAlgebra :=
+  (-1 / 2 : ℂ) • (word [.field z₁, .derivative z₂] -
+    G (.field z₁) (.derivative z₂) • 1)
+
+lemma vacuum_stress (G : Insertion → Insertion → ℂ) (z₁ z₂ : ℂ) :
+    vacuum G (stress G z₁ z₂) = 0 := by
+  simp [stress]
+
+/-- Normal ordering cancels the internal pairing, leaving the two signed cross pairings. -/
+theorem vacuum_stress_mul_stress (G : Insertion → Insertion → ℂ) (z₁ z₂ w₁ w₂ : ℂ) :
+    vacuum G (stress G z₁ z₂ * stress G w₁ w₂) = (1 / 4 : ℂ) *
+      (-G (.field z₁) (.field w₁) * G (.derivative z₂) (.derivative w₂) +
+        G (.field z₁) (.derivative w₂) * G (.derivative z₂) (.field w₁)) := by
+  simp only [stress, sub_mul, mul_sub, Algebra.mul_smul_comm,
+    Algebra.smul_mul_assoc, mul_one, one_mul, map_smul, map_sub, word_mul,
+    vacuum_word, List.cons_append, List.nil_append, moment_four, moment_two, vacuum_one,
+    smul_eq_mul]
+  ring
+
+/-! ## C. The Majorana stress coincidence limit -/
+
+/-- The vacuum correlator with two independent complex splitting parameters. -/
+noncomputable def splitStressCorrelator (z w : ℂ) (ε : ℂ × ℂ) : ℂ :=
+  vacuum insertionContraction
+    (stress insertionContraction (z + ε.1) z * stress insertionContraction (w + ε.2) w)
+
+/-- The Wick-cancelled coincidence value has the Majorana `c/2 = 1/4` normalization. -/
+lemma splitStressCorrelator_zero (z w : ℂ) :
+    splitStressCorrelator z w (0, 0) = (1 / 4 : ℂ) / (z - w) ^ 4 := by
+  rw [splitStressCorrelator, vacuum_stress_mul_stress]
+  simp only [add_zero, insertionContraction, fermionContraction, div_eq_mul_inv, ← inv_pow]
+  ring
+
+/-- The cross contractions are continuous at vanishing splits when the centers differ. -/
+lemma continuousAt_splitStressCorrelator {z w : ℂ} (hzw : z ≠ w) :
+    ContinuousAt (splitStressCorrelator z w) (0, 0) := by
+  have hn := sub_ne_zero.mpr hzw
+  have h₀ : ContinuousAt (fun ε : ℂ × ℂ => fermionContraction (z + ε.1) (w + ε.2))
+      (0, 0) := by
+    exact ((continuousAt_const.add continuousAt_fst).sub
+      (continuousAt_const.add continuousAt_snd)).inv₀ (by simpa using hn)
+  have h₁ : ContinuousAt (fun ε : ℂ × ℂ => ((z + ε.1 - w) ^ 2)⁻¹) (0, 0) := by
+    exact ((continuousAt_const.add continuousAt_fst).sub continuousAt_const).pow 2 |>.inv₀
+      (by simpa using pow_ne_zero 2 hn)
+  have h₂ : ContinuousAt (fun ε : ℂ × ℂ => -((z - (w + ε.2)) ^ 2)⁻¹) (0, 0) := by
+    exact (((continuousAt_const.sub (continuousAt_const.add continuousAt_snd)).pow 2).inv₀
+      (by simpa using pow_ne_zero 2 hn)).neg
+  have hc : ContinuousAt (fun _ : ℂ × ℂ => (-2 : ℂ) / (z - w) ^ 3) (0, 0) :=
+    continuousAt_const
+  have heq : splitStressCorrelator z w = fun ε => (1 / 4 : ℂ) *
+      (-fermionContraction (z + ε.1) (w + ε.2) * ((-2 : ℂ) / (z - w) ^ 3) +
+        ((z + ε.1 - w) ^ 2)⁻¹ * (-((z - (w + ε.2)) ^ 2)⁻¹)) := by
+    funext ε
+    exact vacuum_stress_mul_stress _ _ _ _ _
+  rw [heq]
+  exact (continuousAt_const : ContinuousAt (fun _ : ℂ × ℂ => (1 / 4 : ℂ)) (0, 0)).mul
+    ((h₀.neg.mul hc).add (h₁.mul h₂))
+
+/-- **The Majorana stress vacuum correlator.** The simultaneous point-splitting limit at
+distinct centers has coefficient `1/4 = c/2`, with `c = 1/2`.
+
+Source: [P. Ginsparg, *Applied Conformal Field Theory*
+(§3.1, (3.1), p. 27; §3.2, p. 30)][ginsparg1988appliedcft]. -/
+theorem majoranaStressCorrelator_limit {z w : ℂ} (hzw : z ≠ w) :
+    Tendsto (splitStressCorrelator z w) (𝓝 (0, 0))
+      (𝓝 ((1 / 4 : ℂ) / (z - w) ^ 4)) := by
+  simpa only [splitStressCorrelator_zero] using (continuousAt_splitStressCorrelator hzw).tendsto
 
 end ConformalFieldTheory.Majorana

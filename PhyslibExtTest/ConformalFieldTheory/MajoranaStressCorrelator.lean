@@ -14,5 +14,37 @@ import Mathlib.Tactic.NormNum
 
 open ConformalFieldTheory.Majorana
 
-example : fermionContraction 2 0 = (1 / 2 : ℂ) := by
-  norm_num [fermionContraction]
+-- Four separated insertions detect the minus sign of the crossing pairing.
+example : moment insertionContraction [.field 0, .field 1, .field 2, .field 3] =
+    (13 / 12 : ℂ) := by
+  rw [moment_four]
+  norm_num [insertionContraction, fermionContraction]
+
+-- The first derivatives have opposite signs in the two insertion coordinates.
+example : deriv (fun z => fermionContraction z 0) 2 = (-1 / 4 : ℂ) := by
+  have h := (hasDerivAt_fermionContraction_left (z := 2) (w := 0) (by norm_num)).deriv
+  norm_num [insertionContraction] at h
+  exact h
+
+example : deriv (fermionContraction 2) 0 = (1 / 4 : ℂ) := by
+  have h := (hasDerivAt_fermionContraction_right (z := 2) (w := 0) (by norm_num)).deriv
+  norm_num [insertionContraction] at h
+  exact h
+
+-- The mixed derivative fixes the factor of two in the double contraction.
+example : deriv (fun z => deriv (fermionContraction z) 0) 2 = (-1 / 4 : ℂ) := by
+  have h := (hasDerivAt_fermionContraction_mixed (z := 2) (w := 0) (by norm_num)).deriv
+  norm_num [insertionContraction] at h
+  exact h
+
+-- At separation two the positive TT coefficient is 1/64.
+example : splitStressCorrelator 2 0 (0, 0) = (1 / 64 : ℂ) := by
+  rw [splitStressCorrelator_zero]
+  norm_num
+
+#print axioms ConformalFieldTheory.Majorana.hasDerivAt_fermionContraction_left
+#print axioms ConformalFieldTheory.Majorana.hasDerivAt_fermionContraction_right
+#print axioms ConformalFieldTheory.Majorana.hasDerivAt_fermionContraction_mixed
+#print axioms ConformalFieldTheory.Majorana.moment_four
+#print axioms ConformalFieldTheory.Majorana.vacuum_stress_mul_stress
+#print axioms ConformalFieldTheory.Majorana.majoranaStressCorrelator_limit
