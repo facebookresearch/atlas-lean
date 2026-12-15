@@ -20,10 +20,10 @@ open scoped NNReal
 
 namespace ProbabilityTheory
 
-/-- **Whether a clock reaches its first threshold.** Let $c$ be a continuous nondecreasing
-nonnegative clock on $[0,T]$. If $c(t)=a t$ whenever $c(s)$ is below $b$ for every $0\leq s<t$,
-then $c(T)$ reaches $b$ exactly when the constant-rate clock $aT$ does. The clock's rate after
-it reaches $b$ may change.
+/-- **Whether a clock reaches its first threshold.** Let $T,a,b\geq 0$ and let $c$ be a
+continuous nondecreasing nonnegative clock on $[0,T]$. If $c(t)=at$ whenever $t\in[0,T]$
+and $c(s)<b$ for every $0\leq s<t$, then $c(T)\geq b$ exactly when $aT\geq b$. The clock's
+rate after it reaches $b$ may change.
 
 Source: derived here by considering the first time the continuous clock reaches the threshold. -/
 theorem clock_threshold_iff_mul {c : ℝ≥0 → ℝ≥0} {T a b : ℝ≥0}

@@ -183,6 +183,7 @@ theorem hasLaw_indepFun_paddedReactionDrivers {ι Ω : Type*} [MeasurableSpace �
   have hR : Measurable (fun p : ((Fin d → ℤ) × (Iic T → ReactionReadings ι d)) ×
       (ι → ℝ≥0 → ℕ) ↦ (restrictReactionHistory hs p.1, p.2)) :=
     ((measurable_restrictReactionHistory hs).comp measurable_fst).prodMk measurable_snd
-  exact ⟨(hh.comp measurable_snd).hasLaw hleft.1, (hh.comp hR).indepFun_prodMk_right hleft.2⟩
+  exact ⟨(hh.comp measurable_snd).hasLaw hleft.1,
+    indepFun_of_identDistrib_pair hleft.2 (hh.comp hR)⟩
 
 end ProbabilityTheory.ReactionTimeChange

@@ -26,8 +26,10 @@ open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory
 
-/-- **Jointly measurable càdlàg path evaluation.** Evaluation at a variable nonnegative time
-is measurable for the product of the path Borel σ-algebra and the time Borel σ-algebra.
+/-- **Jointly measurable càdlàg path evaluation.** Give the space of $\mathbb R^d$-valued
+càdlàg paths on $[0,\infty)$ the J1 Borel σ-algebra and the time half-line its usual Borel
+σ-algebra. The evaluation map $(x,t)\mapsto x(t)$ into $\mathbb R^d$ with its Borel σ-algebra
+is measurable for the product σ-algebra.
 
 Source: derived here by approaching the evaluation time from the right on dyadic grids. -/
 theorem measurable_reactionPath_eval_time {d : ℕ} :

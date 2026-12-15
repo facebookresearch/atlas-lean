@@ -40,10 +40,12 @@ theorem poissonMeasure_real_ge_two_le_sq (r : ℝ≥0) :
     (show 0 ≤ 1 + (r : ℝ) by positivity)
   nlinarith only [h, hbound]
 
-/-- **Several Poisson events across a finite family.** In each interval $j$, suppose the
-collection of counts is independent Poisson with means summing to $m_j$. The probability of
-two or more events in at least one interval of a finite collection is at most $\sum_j m_j^2$.
-No independence is needed between intervals.
+/-- **Several Poisson events across a finite family.** Let $J$ and $I$ be finite index sets.
+On a common probability space, for each $j\in J$, suppose the family $(X_{ji})_i$ is mutually
+independent, with $X_{ji}$ Poisson of mean $r_{ji}$. The probability that
+$\sum_{i\in I}X_{ji}\geq 2$ for at least one $j\in J$ is at most
+$\sum_{j\in J}\bigl(\sum_{i\in I}r_{ji}\bigr)^2$. No independence is needed between
+different $j$.
 
 Source: derived here by Poisson superposition and the union bound. -/
 theorem measureReal_iUnion_sum_ge_two_le {Ω ι J : Type*} [MeasurableSpace Ω]

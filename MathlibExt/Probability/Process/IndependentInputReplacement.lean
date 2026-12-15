@@ -36,25 +36,4 @@ theorem IndepFun.identDistrib_replace_input {Ω H V E : Type*} [MeasurableSpace 
   have h := (h₁.hasLaw_prod hl hv₁).identDistrib (h₂.hasLaw_prod hl hv₂)
   exact h.comp (measurable_fst.prodMk hF)
 
-/-- **Independence is preserved by a joint law.**
-On probability spaces with measures $P$ and $Q$, respectively, let $(X,Y)$ and $(X',Y')$
-take values in the product of two measurable spaces. Suppose the two pairs are almost surely
-measurable and have the same joint law there. If $X$ and $Y$ are independent under $P$, then
-$X'$ and $Y'$ are independent under $Q$.
-
-Source: derived here from the joint product law and the two marginal laws. -/
-theorem IdentDistrib.indepFun_prodMk_right {Ω Ω' E F : Type*}
-    [MeasurableSpace Ω] [MeasurableSpace Ω'] [MeasurableSpace E] [MeasurableSpace F]
-    {P : Measure Ω} {Q : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
-    {x : Ω → E} {y : Ω → F} {x' : Ω' → E} {y' : Ω' → F}
-    (h : IdentDistrib (fun ω ↦ (x ω, y ω)) (fun ω ↦ (x' ω, y' ω)) P Q)
-    (hI : IndepFun x y P) : IndepFun x' y' Q := by
-  have hx : HasLaw x (P.map x) P :=
-    hasLaw_map (measurable_fst.comp_aemeasurable h.aemeasurable_fst)
-  have hy : HasLaw y (P.map y) P :=
-    hasLaw_map (measurable_snd.comp_aemeasurable h.aemeasurable_fst)
-  have hx' : HasLaw x' (P.map x) Q := (h.comp measurable_fst).hasLaw hx
-  have hy' : HasLaw y' (P.map y) Q := (h.comp measurable_snd).hasLaw hy
-  exact (indepFun_iff_hasLaw_prodMk_prod hx' hy').mpr (h.hasLaw (hI.hasLaw_prod hx hy))
-
 end ProbabilityTheory

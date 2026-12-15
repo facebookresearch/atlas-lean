@@ -63,9 +63,10 @@ private lemma dense_continuity_times {E : Type*} [PseudoMetricSpace E]
   obtain ⟨δ, hδ, hball⟩ := Metric.isOpen_iff.mp hU.1 x hxU
   exact ⟨δ, hδ, fun y hy ↦ (hU.2 y (hball hy) x hxU).trans hn⟩
 
-/-- **Hitting an open set on an open time interval is open in the J1 topology.** A path has an
-open neighbourhood of paths that enter the same open subset of the state space during the same
-open interval of times. The time of entry is allowed to move within that interval.
+/-- **Hitting an open set on an open time interval is open in the J1 topology.** Let
+$U\subseteq\mathbb R^d$ be open and $s,t\geq 0$. In the space of $\mathbb R^d$-valued càdlàg
+paths on $[0,\infty)$, the set of paths $x$ with $x(u)\in U$ for some $u\in(s,t)$ is open in
+the J1 topology. The entry time may differ from path to path.
 
 Source: derived here from the sequential J1 criterion. -/
 theorem isOpen_hits_open {d : ℕ} {s t : ℝ≥0} {U : Set (Fin d → ℝ)} (hU : IsOpen U) :

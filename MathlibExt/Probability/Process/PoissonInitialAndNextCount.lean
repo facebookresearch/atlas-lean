@@ -40,10 +40,11 @@ theorem IsPoissonProcess.hasLaw_initial_and_next_count {Ω : Type*} [MeasurableS
     hN.hasIndepIncrements.indepFun_sub_sub (r := 0) zero_le hst
   exact IndepFun.hasLaw_prod h₁ h₂ (hind.congr he.symm .rfl)
 
-/-- **Common and excess counts over a fixed interval.** Sample two rates $a,b$ from the same
-unit-rate Poisson clock over an interval of length $\Delta$. The count shared by the two rates
-and the additional count at the larger rate have independent Poisson laws of means
-$\min(a,b)\Delta$ and $(\max(a,b)-\min(a,b))\Delta$ respectively.
+/-- **Common and excess counts over a fixed interval.** Let $N$ be a unit-rate Poisson process
+and let $a,b,\Delta\geq 0$. Then $N(\min(a,b)\Delta)$ and
+$N(\max(a,b)\Delta)-N(\min(a,b)\Delta)$ are independent Poisson counts of means
+$\min(a,b)\Delta$ and $(\max(a,b)-\min(a,b))\Delta$, respectively. Count subtraction
+is truncated at zero.
 
 Source: derived here by cutting the shared clock at $\min(a,b)\Delta$. -/
 theorem IsPoissonProcess.hasLaw_common_and_excess_count {Ω : Type*} [MeasurableSpace Ω]
