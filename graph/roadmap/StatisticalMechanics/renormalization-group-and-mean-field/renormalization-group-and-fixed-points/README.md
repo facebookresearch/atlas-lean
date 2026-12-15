@@ -6,7 +6,7 @@ Kadanoff block-spin maps, linearized RG scaling dimensions and universality, Dys
 - [Linearized RG operator, scaling dimensions, and Widom scaling](linearized-rg-and-scaling-dimensions.md)
 - [Dyson's hierarchical spin model and exact block-spin recursion](dyson-hierarchical-spin-model.md)
 - [Main integral equation of hierarchical models and thermodynamically stable solutions](hierarchical-main-integral-equation-and-thermodynamic-stability.md)
-- [Gaussian solution of the hierarchical equation and the spectrum of its linearization](hierarchical-gaussian-fixed-point-and-its-spectrum.md)
+- [Gaussian solution of the main integral equation of hierarchical models](hierarchical-gaussian-solution.md)
 - [Bleher–Sinai critical point with a Gaussian limit for asymptotically hierarchical models](bleher-sinai-gaussian-critical-point.md)
 - [Bleher–Sinai non-Gaussian solutions of the hierarchical equation](bleher-sinai-non-gaussian-hierarchical-fixed-points.md)
 - [Bleher–Sinai and Collet–Eckmann hierarchical RG fixed-point theorem](bleher-sinai-hierarchical-rg-fixed-point-theorem.md)
