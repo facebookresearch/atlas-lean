@@ -58,6 +58,11 @@ leading term.
   divisor $Y$
 - [Zhang's arithmetic ampleness theorem](../../arithmetic-ampleness-theorem.md), for generators of
   small norm on $Y$
+- [Standard results of coherent cohomology on projective varieties](../../../birational-geometry/standard-results-of-coherent-cohomology.md),
+  items 2 and 3, for the classical Hilbert–Samuel formula on a vertical $Y$: by Serre vanishing,
+  $\dim_{\mathbb{F}_p} \Gamma(Y, N\mathcal{L} + \mathcal{M}')$ is the Euler characteristic for large
+  $N$, a polynomial whose coefficient of $N^{n-1}$ is $c_1(\mathcal{L}|_Y)^{n-1} / (n - 1)!$; the
+  twist by $\mathcal{M}'$ changes only lower-order terms
 
 ## Sources
 

@@ -29,12 +29,6 @@ of $\lVert \cdot \rVert_q$ lies in $c^{-1}(N + j)^n$ times that of $\lVert \cdot
 \rVert_{\mathrm{sub}}$ and $\chi_q(\Gamma) - \chi_{\mathrm{sub}}(\Gamma) \le (\operatorname{rank}
 \Gamma) \log(c^{-1}(N + j)^n)$, which is $O(N^{n-2} \log(N + j))$.
 
-## Remarks
-
-Yuan proves this as the last step of the
-[comparison along a prime divisor](euler-characteristic-along-a-prime-divisor-of-a-small-section.md),
-in its setting.
-
 ## Depends on
 
 - [Arithmetic varieties and hermitian vector bundles](../../arithmetic-variety.md), for arithmetic
@@ -49,5 +43,5 @@ in its setting.
 
 - X. Yuan, "Big line bundles over arithmetic varieties", Invent. Math. 173 (2008), 603–649,
   arXiv:math/0612424 (version 2), <https://arxiv.org/abs/math/0612424v2>: the setting of the proof
-  of Lemma 2.15, p. 28, and Lemma 2.16 with its proof, p. 29. The arXiv version was read; it was not
-  compared with the published text.
+  of Lemma 2.15, p. 28, and Lemma 2.16 with its proof, p. 29, which Yuan gives as the last part of
+  that proof. The arXiv version was read; it was not compared with the published text.

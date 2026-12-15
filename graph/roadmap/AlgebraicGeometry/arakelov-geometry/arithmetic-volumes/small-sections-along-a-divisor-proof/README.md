@@ -11,12 +11,12 @@ characteristics are then exchanged at a cost of lower order. Moriwaki's estimate
 norms by $L^2$ norms on open sets and on submanifolds, and give an effective distortion estimate.
 
 - [Sup and $L^2$ arithmetic Euler characteristics agree to lower order](sup-and-l2-euler-characteristics-agree-to-lower-order.md)
-- [Asymptotics of distortion functions](asymptotics-of-distortion-functions.md)
 - [Distortion bound for a twisted difference of positive line bundles](distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md)
 - [Euler characteristic comparison along a small section](euler-characteristic-comparison-along-a-small-section.md)
 - [Quotient and subspace Euler characteristics along a horizontal divisor](quotient-and-subspace-euler-characteristics-along-a-horizontal-divisor.md)
 - [Euler characteristic along a prime divisor of a small section](euler-characteristic-along-a-prime-divisor-of-a-small-section.md)
 - [Euler characteristic difference and the mixed intersection](euler-characteristic-difference-and-the-mixed-intersection.md)
+- [Local Gromov inequality](local-gromov-inequality.md)
 - [$L^2$ norms under restriction to a submanifold](l2-norms-under-restriction-to-a-submanifold.md)
 - [$L^2$ norms controlled on an open set](l2-norms-controlled-on-an-open-set.md)
 - [Effective distortion estimate for a difference of positive line bundles](effective-distortion-estimate-for-a-difference-of-positive-line-bundles.md)
@@ -30,5 +30,5 @@ norms by $L^2$ norms on open sets and on submanifolds, and give an effective dis
   version was read; it was not compared with the published text.
 - A. Moriwaki, "Continuity of volumes on arithmetic varieties", J. Algebraic Geom. 18 (2009),
   407–457, arXiv:math/0612269 (version 2), <https://arxiv.org/abs/math/0612269v2>: §1,
-  Corollary 1.1.3, Lemma 1.1.4, Theorem 1.2.1 and Corollary 1.2.2, pp. 8–12. The arXiv version was
-  read; it was not compared with the published text.
+  Lemma 1.1.1, pp. 5–7; Corollary 1.1.3, Lemma 1.1.4, Theorem 1.2.1 and Corollary 1.2.2, pp. 8–12.
+  The arXiv version was read; it was not compared with the published text.
