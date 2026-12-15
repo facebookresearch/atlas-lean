@@ -7,6 +7,7 @@ Suppose the original atlas makes $M$ a $C^n$ manifold for $I$. For an open parti
 ## Idea
 
 The criterion tests both directions on the open sets where the partial homeomorphism and its inverse are charts.
+On a $C^n$ manifold, each preferred chart belongs to the maximal atlas, so the forward part of the criterion gives its $C^n$ regularity on its domain.
 
 ## Statements
 

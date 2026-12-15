@@ -5,6 +5,7 @@ Let $E$ and $F$ be normed vector spaces over a nontrivially normed field $k$, wi
 ## Idea
 
 With identity coordinates, both tests take place on the original subset of the vector space.
+Taking $S=E$ gives the global equivalence: a map between normed spaces is $C^n$ in identity charts exactly when it is $C^n$ in the usual Fréchet sense.
 
 ## Statements
 
