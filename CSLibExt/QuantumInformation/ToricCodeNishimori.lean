@@ -35,9 +35,9 @@ open scoped BigOperators
 
 namespace Cslib.CodingTheory.ToricCode
 
-/-- The other face incident to an edge, besides the face based at its starting vertex. For a
-horizontal edge move one step down, and for a vertical edge move one step left, modulo the side
-length.
+/-- **Other face incident to a torus edge.** Besides the face based at the starting vertex,
+the other incident face lies one step down for a horizontal edge and one step left for a
+vertical edge, with coordinates taken modulo the side length.
 
 Source: derived here. -/
 @[expose] public def otherFace {L : ℕ} (e : Edge L) : ZMod L × ZMod L :=
@@ -58,7 +58,8 @@ private lemma faces_ne {L : ℕ} (hL : 2 ≤ L) (e : Edge L) : e.1 ≠ otherFace
   · intro h
     exact one_ne_zero (sub_eq_self.mp (congrArg Prod.fst h).symm)
 
-/-- For a binary plaquette assignment, add the boundary masks of its selected plaquettes
+/-- **Plaquette stabilizer mask.** For a binary plaquette assignment, add the masks of its
+selected plaquette boundaries
 modulo two. At an edge, the sum counts just selected faces incident to that edge.
 
 Source: derived here from the plaquette generators in
@@ -67,7 +68,7 @@ Source: derived here from the plaquette generators in
 @[expose] public def zBoundary {L : ℕ} [NeZero L] (s : (ZMod L × ZMod L) → ZMod 2) :
     Edge L → ZMod 2 := fun e => ∑ f : ZMod L × ZMod L, if e ∈ plaquette f.1 f.2 then s f else 0
 
-/-- The boundary is the binary sum of the existing face-check rows, with a row selected exactly
+/-- The boundary is the binary sum of the face-check rows, with a row selected exactly
 when the corresponding plaquette bit is one.
 
 Source: derived here. -/
@@ -150,7 +151,8 @@ public theorem zBoundary_eq_iff {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     · rfl
     · exact zBoundary_flip hL s
 
-/-- The phase-error coset of $E$ is the finite set of its shifts by products of face checks.
+/-- **Phase-error coset.** The coset of $E$ is the finite set of its shifts by products of face
+checks.
 The image is a set of distinct masks, not a sum over stabilizer presentations.
 
 Source: [E. Dennis et al., *Topological quantum memory*
@@ -187,8 +189,9 @@ private lemma sum_coset_presentations {L : ℕ} [NeZero L] (hL : 2 ≤ L) (E : E
         exact one_ne_zero (add_eq_left.mp h0.symm)
       rw [hpair, sum_insert (by simpa only [mem_singleton] using hne), sum_singleton, two_mul]
 
-/-- Under independent phase flips of probability $p$ per edge, the probability of a particular
-error mask is the product of the Bernoulli factors $p$ on flipped edges and $1-p$ otherwise.
+/-- **Independent phase-error probability.** For independent phase flips with probability $p$
+per edge, the probability of an error mask is the product of the Bernoulli factors $p$ on flipped
+edges and $1-p$ otherwise.
 
 Source: [E. Dennis et al., *Topological quantum memory* (§IV.D, equation (12))]
 [dennis2002topological]. -/
@@ -210,15 +213,15 @@ public theorem phaseErrorProbability_eq_powers {L : ℕ} [NeZero L] (p : ℝ) (E
   congr 2
   omega
 
-/-- The probability of a logical phase-error coset is the sum of the independent-error
-probabilities over its distinct masks.
+/-- **Phase-error coset probability.** The probability of a logical phase-error coset is the
+sum of the independent-error probabilities over its distinct masks.
 
 Source: [E. Dennis et al., *Topological quantum memory* (§IV.C, numerator in equation (10))]
 [dennis2002topological]. -/
 @[expose] public noncomputable def logicalZCosetProbability {L : ℕ} [NeZero L] (p : ℝ)
     (E : Edge L → ZMod 2) : ℝ := ∑ W ∈ logicalZCoset E, phaseErrorProbability p W
 
-/-- The sign of a binary bit: zero corresponds to $+1$ and one to $-1$.
+/-- **Binary bit sign.** Zero corresponds to $+1$ and one to $-1$.
 
 Source: [E. Dennis et al., *Topological quantum memory* (§IV.D, equations (16) and (24))]
 [dennis2002topological]. -/
@@ -228,9 +231,13 @@ private lemma bitSign_add (a b : ZMod 2) : bitSign (a + b) = bitSign a * bitSign
   rcases bit_cases a with rfl | rfl <;> rcases bit_cases b with rfl | rfl <;>
     simp [bitSign, CharTwo.add_self_eq_zero]
 
-/-- The random-bond Ising partition function on the dual square torus. Sum over all binary face
-assignments interpreted as spins $±1$; the exponent pairs adjacent faces with sign `η e` on
-bond `e`. Each primal edge supplies one bond, including parallel bonds at side length two.
+/-- **Random-bond Ising partition function on the dual torus.** For nonzero side length $L$,
+a coupling $K$, and real bond weights $\eta_e$, this is
+$\sum_s\exp\bigl(K\sum_e\eta_e s_{f(e)}s_{g(e)}\bigr)$: the outer sum runs over all assignments
+of spins $\pm1$ to the $L^2$ faces (bit $0$ as $+1$, bit $1$ as $-1$), the inner one over all
+edges, and $f(e)$ and $g(e)$ are the face based at the starting vertex of $e$ and the other
+face incident to $e$. Each primal edge supplies one bond, so parallel bonds at side length
+two count separately.
 
 Source: [E. Dennis et al., *Topological quantum memory* (§IV.D, equations (20) and (23)–(25))]
 [dennis2002topological]. -/
@@ -291,7 +298,7 @@ private lemma phaseErrorProbability_add_boundary {L : ℕ} [NeZero L] (hL : 2 �
 /-- **Exact toric-code coset weight on the Nishimori line.** Let $L\ge2$, $0<p<1/2$, and
 $e^{-2K}=p/(1-p)$. The probability of the coset of a phase-error mask $E$ equals
 $\tfrac12[p(1-p)]^{L^2} Z(K,\eta)$, where $\eta_e=(-1)^{E_e}$ and $Z$ sums the Ising weights of
-all dual-plaquette spin configurations. The factor one half counts each global spin-flip pair
+all spin configurations on the faces. The factor one half counts each global spin-flip pair
 once.
 
 Source: [E. Dennis et al., *Topological quantum memory* (§IV.D, equations (12)–(25))]
@@ -309,11 +316,10 @@ public theorem logicalZCosetProbability_eq_rbimPartition {L : ℕ} [NeZero L] (h
       2 * logicalZCosetProbability p E := hs
   linarith
 
-/-- **Finite likelihood ratios.** For two phase-error masks on the same toric lattice, under
-independent phase-flip noise on the Nishimori line, the ratio of their coset probabilities is
-the ratio of the corresponding Ising partition functions. Taking the second mask to be the first
-shifted by a logical loop gives the finite domain-wall comparison; no limiting phase claim is
-needed.
+/-- **Finite likelihood ratios.** Let $L\ge2$, $0<p<1/2$, and $e^{-2K}=p/(1-p)$. Under
+independent phase flips of rate $p$, the ratio of the coset probabilities of two masks on the
+same toric lattice is the ratio of their Ising partition functions. Taking the second mask to
+be the first shifted by a logical loop gives the finite domain-wall comparison.
 
 Source: [E. Dennis et al., *Topological quantum memory* (§IV.E)]
 [dennis2002topological]. -/
@@ -328,12 +334,12 @@ public theorem logicalZCosetProbability_ratio_eq {L : ℕ} [NeZero L] (hL : 2 �
   apply mul_div_mul_left
   exact ne_of_gt (mul_pos (by norm_num) (pow_pos (mul_pos hp.1 (sub_pos.mpr hp')) _))
 
-/-- **Finite maximum-likelihood ordering.** Two candidate cosets are ordered by probability in
-exactly the same way as their corresponding Ising partition functions, with the noise rate and
-temperature held fixed on the Nishimori line. In particular this applies to candidate cosets for
-a common measured syndrome.
+/-- **Finite maximum-likelihood ordering.** Let $L\ge2$, $0<p<1/2$, and $e^{-2K}=p/(1-p)$.
+Under independent phase flips of rate $p$, two cosets are ordered by probability in exactly the
+same way as their Ising partition functions. In particular, this applies to candidate cosets
+for a common measured syndrome.
 
-Source: [E. Dennis et al., *Topological quantum memory* (§IV.E–G)]
+Source: [E. Dennis et al., *Topological quantum memory* (§IV.E, p. 4472; §IV.G, p. 4475)]
 [dennis2002topological]. -/
 public theorem logicalZCosetProbability_le_iff {L : ℕ} [NeZero L] (hL : 2 ≤ L)
     {p K : ℝ} (hp : 0 < p ∧ p < 1 / 2) (hN : Real.exp (-2 * K) = p / (1 - p))
@@ -352,10 +358,11 @@ private lemma rbimPartition_pos {L : ℕ} [NeZero L] (K : ℝ) (η : Edge L → 
   unfold rbimPartition
   exact sum_pos (fun _ _ => Real.exp_pos _) univ_nonempty
 
-/-- **Finite domain-wall free-energy difference.** At the matched noise rate and temperature,
-write $Z_E$ and $Z_F$ for the two partition functions. The ratio of the coset probability of
-$F$ to that of $E$ is $\exp(-\Delta F)$ with $\Delta F = \log Z_E - \log Z_F$. In particular,
-$F$ may be obtained from $E$ by a logical loop. This comparison is at fixed lattice size.
+/-- **Finite domain-wall free-energy difference.** Let $L\ge2$, $0<p<1/2$, and
+$e^{-2K}=p/(1-p)$. Under independent phase flips of rate $p$, write $Z_E$ and $Z_F$ for the
+partition functions of two error masks. The ratio of the coset probability of $F$ to that of
+$E$ is $\exp(-\Delta F)$ with $\Delta F = \log Z_E - \log Z_F$. In particular, $F$ may be
+obtained from $E$ by a logical loop. This comparison is at fixed lattice size.
 
 Source: [E. Dennis et al., *Topological quantum memory* (§IV.E, equations (34)–(36))]
 [dennis2002topological]. -/
