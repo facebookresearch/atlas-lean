@@ -1,6 +1,6 @@
 # Aizenman–Wehr uniqueness of random-field Ising Gibbs states in d ≤ 2
 
-In one and two dimensions, the nearest-neighbor Ising model in an i.i.d. random field of any nonzero strength has, for almost every realization of the field, a unique Gibbs state at every positive temperature and uniform field.
+In one and two dimensions, the nearest-neighbor Ising model in an i.i.d. random field of any nonzero strength has, at each positive temperature and uniform field, a unique Gibbs state for almost every realization of the field.
 
 Let $d \in \{1, 2\}$, $\beta > 0$, $J > 0$ and $\epsilon > 0$, and let $h = (h_x)_{x \in \mathbb{Z}^d}$ be i.i.d. real random variables with
 
@@ -20,7 +20,7 @@ For a uniform field $B \in \mathbb{R}$, the *random-field Ising model at $(\beta
 ## Proof depends on
 
 - [Aizenman–Wehr rounding of the random-field Ising magnetization in d ≤ 2](aizenman-wehr-rounding-of-the-rfim-magnetization.md): the differentiability of the free energy, and the restriction of the volume-averaged magnetization of every Gibbs state to its one-sided derivatives
-- [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md): the bracketing of every Gibbs state between $\mu^-$ and $\mu^+$, and uniqueness when their mean magnetization difference vanishes
+- [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md): the bracketing of every Gibbs state between $\mu^-$ and $\mu^+$, and uniqueness when their mean magnetization difference vanishes; the passage from volume averages of $\mu^+(\sigma_x) - \mu^-(\sigma_x)$ to $\mathbb E[\mu^+(\sigma_0) - \mu^-(\sigma_0)]$ uses the translation covariance $\mu^\pm_{\beta, B + \epsilon\, T_x h}(\sigma_0) = \mu^\pm_{\beta, B + \epsilon h}(\sigma_x)$ of the extremal states and the source's (3.9)
 
 ## Remarks
 
