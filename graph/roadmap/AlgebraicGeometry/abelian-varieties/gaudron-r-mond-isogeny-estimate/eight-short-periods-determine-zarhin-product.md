@@ -17,9 +17,10 @@ Let $A$ be a $k$-simple [abelian variety](../abelian-schemes/abelian-scheme.md) 
 
 ## Expansion
 
-- Define number field (used in Gaudron and Rémond 2014, §8, Lemme 8.3, pp. 2093–2094).
-- Define $k$-simplicity of an abelian variety over $k$ (used in Gaudron and Rémond 2014, §8, Lemme 8.3, pp. 2093–2094).
-- Prove that $k$-simplicity of $A$ with all endomorphisms defined over $k$ implies $A_{\sigma_0}$ is simple over $\mathbb{C}$ and that every abelian subvariety of $A_{\sigma_0}^8$ has dimension in $\{0, g, \dots, 8g\}$.
+- Define a number field as a finite field extension of $\mathbb{Q}$ (used without definition in Gaudron and Rémond 2014, §8, Lemme 8.3, pp. 2093–2094).
+- Define a $k$-simple abelian variety over $k$ as a nonzero abelian variety over $k$ having no nonzero proper abelian subvariety defined over $k$ (used without definition in Gaudron and Rémond 2014, §8, Lemme 8.3, pp. 2093–2094).
+- Prove that if $A$ is $k$-simple and all its endomorphisms are defined over $k$, then $A_{\sigma_0}$ is simple over $\mathbb{C}$ (Gaudron and Rémond 2014, §8, proof of Lemme 8.3, p. 2093).
+- Prove that every abelian subvariety of $A_{\sigma_0}^8$ for a simple complex abelian variety $A_{\sigma_0}$ of dimension $g$ has dimension in $\{0, g, \dots, 8g\}$ (Gaudron and Rémond 2014, §8, proof of Lemme 8.3, p. 2093).
 
 ## Sources
 

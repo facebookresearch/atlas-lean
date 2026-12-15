@@ -20,8 +20,8 @@ None.
 
 - Define the dimension $h^0(A, \mathcal{L})$ of the space of global sections of an invertible sheaf $\mathcal{L}$ on a complex abelian variety $A$ (used without definition in Gaudron and Rémond 2014, Proposition 3.5 and Corollaire 3.6, p. 2072).
 - Prove Banaszczyk's transference bound $1 \le \lambda(\Omega_A^\ast) \Lambda(\Omega_A) \le 2g$ for the polar lattice $\Omega_A^\ast = \{x \in t_A : \forall \omega \in \Omega_A,\ E(ix, \omega) \in \mathbb{Z}\}$ with respect to the Riemann form $E$ (Banaszczyk 1993, Theorem 2.1).
-- Establish the identification $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$ (Birkenhake–Lange 2004, p. 37).
-- Prove that the exponent $e(\mathcal{L})$ of $\operatorname{Ker} \phi_{\mathcal{L}}$ divides $h^0(A, \mathcal{L})$.
+- Prove that $i\Omega_A^\ast / \Omega_A \cong \operatorname{Ker} \phi_{\mathcal{L}}$ (Birkenhake and Lange 2004, p. 37).
+- Prove that the exponent $e(\mathcal{L})$ of $\operatorname{Ker} \phi_{\mathcal{L}}$ divides $h^0(A, \mathcal{L})$ (Gaudron and Rémond 2014, §3, proof of Corollaire 3.6, p. 2072).
 
 ## Sources
 
