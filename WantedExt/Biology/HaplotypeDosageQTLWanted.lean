@@ -363,24 +363,29 @@ IBD relationship matrices; the QTL and GCA-null priors and response laws; and QT
 `DIC(null) - DIC(QTL)` against the stratified-permutation cutoff.
 
 The exact full tetraploid enumerations are included separately from the supplied state supports in
-`d`: a biparental F1 has every four-haplotype multiset with two copies from each of two distinct
-parents, exactly `100` states, while a selfed S1 has every four-haplotype multiset from one parent's
-four labelled haplotypes, exactly `35` states. These counts are not asserted for `d.states` or for
-support-restricted posterior state sets.
+`d`. Each parent contributes a two-multiset of its four labelled homologs, allowing repeated homolog
+labels (double reduction): the `10` possible gametes, including the four repeated-homolog gametes,
+give `10 * 10 = 100` states for a biparental F1 with distinct parents. A selfed S1 uses every
+four-multiset of one parent's four labelled homologs, giving `35` states. These counts are not
+asserted for `d.states` or for support-restricted posterior state sets. The F1 field's value when
+the two parent arguments coincide is not an F1 enumeration, and no count is asserted for it.
 
 The dosage, predictor, relationship, prior, response, score, cutoff and selection fields are exactly
 the helpers already defined in this module. Thus the additive and digenic effects have the supplied
 BayesC marginals and zero-sum constraints, and polygenic effects use the chromosome-excluded IBD
-relationships. The source instead gives the BayesC mixing probabilities and variances their own
-priors, uses an additive-only scan alternative, averages every chromosome containing no QTL for
-polygenic relationships, and permutes phenotypes within each F1 population. This formulation fixes
-the hyperparameters, permits digenic dominance and its polygenic effect in the QTL fit, leaves out
-only the scanned locus's chromosome, and permutes genotype posteriors while fixing responses and the
-observation design. It packages the model definitions and does not restate `model_identities`.
+relationships. The source gives beta priors to the BayesC mixing probabilities and
+inverse-chi-squared priors to their slab variances; it also gives the residual, additive-polygenic
+and GCA variances inverse-chi-squared priors. It uses an additive-only scan alternative, averages
+relationship matrices over the chromosomes containing no QTL, and permutes phenotypes within each
+F1 population. This formulation fixes all hyperparameters and variances, pools the relationship loci
+on chromosomes other than the scanned locus, adds digenic dominance effects in the QTL fit, and
+carries additive and dominance polygenic effects in both fits. It permutes genotype posteriors while
+fixing responses and the observation design. It packages the model definitions and does not restate
+`model_identities`.
 
 Source: [R. R. Amadeu, P. R. Muñoz, C. Zheng and J. B. Endelman, *QTL mapping in outbred
-tetraploid (and diploid) diallel populations* (Materials and methods, Eqs. (1)–(9) and "Model
-selection")][amadeu2021qtl]. -/
+tetraploid (and diploid) diallel populations* (Materials and methods, "QTL model", Eqs. (1)–(9),
+"Bayesian implementation", "Polygenic effects" and "Model selection")][amadeu2021qtl]. -/
 public def_wanted haplotypeDosageQTLModel (d : Diallel) (P : InheritancePosterior d)
     (b : BayesianSpecification d) (y : Observation d → ℝ) (level : ℝ)
     (hlevel : level ∈ Set.Ioo (0 : ℝ) 1) :
