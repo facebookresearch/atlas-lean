@@ -13,6 +13,7 @@ None.
 ## Expansion
 
 - Prove that every Turing machine can be effectively replaced by one that accepts the same words and, upon reaching an accepting configuration, stays in that configuration forever (used without proof in Klin and Łełyk, proof of Theorem 9.1).
+- Prove that the orbit-finite conjunctions over atoms in $\varphi_M$ have finite presentations by set-builder expressions, so that $\varphi_M$ is computable from $M$ (Klin and Łełyk, Section 3).
 
 ## Sources
 
