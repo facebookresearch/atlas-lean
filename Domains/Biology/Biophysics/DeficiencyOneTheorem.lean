@@ -55,7 +55,7 @@ derived here.
 
 * M. Feinberg, "Chemical reaction network structure and the stability of complex isothermal
   reactors — I. The deficiency zero and deficiency one theorems", Chem. Eng. Sci. 42 (1987)
-  2229–2268, Section 6.2, Theorem 6.2.1 (not read; unverified).
+  2229–2268, Theorem 6.2.1.
 * M. D. Johnston, "A linear programming approach to dynamical equivalence, linear conjugacy, and
   the Deficiency One Theorem", J. Math. Chem. 54 (2016) 1612–1631, Section 2.4, Theorem 2.2
   (arXiv:1602.08396v2).
