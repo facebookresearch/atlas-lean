@@ -2,10 +2,6 @@
 
 Let $(X, \mathcal{B})$ be a measurable space, $T : X \to X$ a measurable map, and $\mu$ and $\nu$ probability measures on $(X, \mathcal{B})$ that $T$ preserves, that is, $\mu(T^{-1}A) = \mu(A)$ and $\nu(T^{-1}A) = \nu(A)$ for every $A \in \mathcal{B}$. Suppose that $T$ is ergodic for both: every $A \in \mathcal{B}$ with $T^{-1}A = A$ (an [invariant set](../../birkhoff-ergodic-theorem/is-invariant-set.md)) has $\mu(A) \in \{0, 1\}$ and $\nu(A) \in \{0, 1\}$. If $\mu \ne \nu$, then $\mu$ and $\nu$ are mutually singular: there is a set $S \in \mathcal{B}$ with $\mu(S) = 1$ and $\nu(S) = 0$.
 
-## Remarks
-
-The source states: "Soit $(X, \mathcal{B}, \varphi)$ un système dynamique mesurable. Soient $\mu$ et $\nu$ deux mesures de probabilité invariantes pour $(X, \mathcal{B}, \varphi)$. […] Montrer que si $\mu$ et $\nu$ sont ergodiques, alors elles sont égales ou étrangères." (Paulin, E.14, p. 67), with the definition "Deux mesures $\mu'$ et $\nu'$ sur un espace mesurable $(X', \mathcal{B}')$ sont étrangères (on dit « mutually singular » en anglais) s’il existe un ensemble mesurable de mesure pleine pour l’une et de mesure nulle pour l’autre." (footnote 83, p. 67). Dajani and Dirksin state: "Theorem 2.1.2 Suppose $\mu_1$ and $\mu_2$ are probability measures on $(X, \mathcal{F})$, and $T : X \to X$ is measurable and measure preserving with respect to $\mu_1$ and $\mu_2$. Then, […] (ii) if $T$ is ergodic with respect to $\mu_1$ and $\mu_2$, then either $\mu_1 = \mu_2$ or $\mu_1$ and $\mu_2$ are singular with respect to each other." (p. 39).
-
 ## Depends on
 
 - [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)

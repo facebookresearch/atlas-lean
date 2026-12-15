@@ -4,10 +4,6 @@ Let $(X, \mathcal{F}, \mu)$ be a probability space and $T : X \to X$ a measurabl
 
 Then $T$ is ergodic if and only if every $B \in \mathcal{F}$ with $\mu(T^{-1}B \,\triangle\, B) = 0$ has $\mu(B) = 0$ or $\mu(B) = 1$.
 
-## Remarks
-
-The source defines: "The map $T$ is said to be ergodic if for every measurable set $A$ satisfying $T^{-1}A = A$, we have $\mu(A) = 0$ or $1$." (Definition 1.6.1, p. 20), and states: "Theorem 1.6.1 Let $(X, \mathcal{F}, \mu)$ be a probability space and $T : X \to X$ measure preserving. The following are equivalent: (i) $T$ is ergodic. (ii) If $B \in \mathcal{F}$ with $\mu(T^{-1}B \Delta B) = 0$, then $\mu(B) = 0$ or $1$. […]" (p. 20).
-
 ## Depends on
 
 - [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)

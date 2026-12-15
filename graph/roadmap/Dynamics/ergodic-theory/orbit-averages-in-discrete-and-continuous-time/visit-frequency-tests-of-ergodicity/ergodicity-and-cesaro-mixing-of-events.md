@@ -11,10 +11,6 @@ Let $(X, \mathcal{B}, \mu)$ be a probability space and $T : X \to X$ a measurabl
 
     $$\lim_{n \to \infty} \frac{1}{n} \sum_{k=0}^{n-1} \mu(T^{-k}A \cap A) = \mu(A)^2.$$
 
-## Remarks
-
-The source states: "Exercice E.13. Soient $(X, \mathcal{B}, \mu, \varphi)$ un système dynamique probabilisé à temps discret. Montrer que les assertions suivantes sont équivalentes. (1) Le système dynamique $(X, \mathcal{B}, \mu, \varphi)$ est ergodique. […] (4) Pour tout $A \in \mathcal{B}$, nous avons $\lim_{n \to +\infty} \frac{1}{n} \sum_{k=0}^{n-1} \mu(\varphi^{-k}(A) \cap A) = \mu(A)^2$. (5) (Propriété de mélange en moyenne de Césaro) Pour tous les $A, B \in \mathcal{B}$, nous avons $\lim_{n \to +\infty} \frac{1}{n} \sum_{k=0}^{n-1} \mu(\varphi^{-k}(A) \cap B) = \mu(A)\mu(B)$." (Paulin, p. 66). Dajani and Dirksin state: "Corollary 2.1.1 Let $(X, \mathcal{F}, \mu)$ be a probability space, and $T : X \to X$ a measure preserving transformation. Then, $T$ is ergodic if and only if for all $A, B \in \mathcal{F}$, one has $\lim_{n \to \infty} \frac{1}{n} \sum_{i=0}^{n-1} \mu(T^{-i}A \cap B) = \mu(A)\mu(B)$." (p. 36).
-
 ## Depends on
 
 - [Invariant set of a map](../../birkhoff-ergodic-theorem/is-invariant-set.md)
