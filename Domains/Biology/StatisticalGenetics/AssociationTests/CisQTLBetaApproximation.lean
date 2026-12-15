@@ -24,6 +24,7 @@ import Mathlib.Probability.CDF
 `WantedExt.Biology.CisQTLBetaApproximationWanted.adaptivePValue` describe permutation sampling.
 `WantedExt.Biology.CisQTLBetaApproximationWanted.betaLogLikelihood` and
 `WantedExt.Biology.CisQTLBetaApproximationWanted.betaAdjustedPValue` describe the beta adjustment.
+The strict-count section gives direct and adaptive procedures that do not count ties.
 
 ## Main results
 
@@ -32,6 +33,8 @@ import Mathlib.Probability.CDF
   law of independent uniforms, likelihood identities for positive shapes and interior
   observations with a supplied maximizer, small adjusted values, and the beta probability
   integral transform.
+* `WantedExt.Biology.CisQTLBetaApproximationWanted.strictPermutationPValue_spec`: the direct floor
+  and the least-prefix adaptive stopping rule when only strictly smaller minima count.
 
 ## References
 
@@ -553,8 +556,9 @@ Source: introduced here to formalize the direct cis-QTL counting procedure. -/
 noncomputable def strictDirectPValue (p : ℕ → ℝ) (pn : ℝ) (R : ℕ) : ℝ :=
   ((strictExtremeCount p pn R : ℝ) + 1) / ((R : ℝ) + 1)
 
-/-- **Adaptive stopping with strict counts.** Stop at the least prefix whose strict count
-reaches the target `B` or whose length is the budget `M`. A tie does not advance the count.
+/-- **Adaptive stopping with strict counts.** Stop at the least prefix in which the number of
+minima strictly below `pn` reaches the target `B` or whose length is the budget `M`.
+A tie does not advance the count.
 If either `B` or `M` is zero, the stop is at the empty prefix.
 
 Source: introduced here to formalize the adaptive cis-QTL stopping procedure. -/
@@ -576,11 +580,14 @@ private theorem strictExtremeCount_succ (p : ℕ → ℝ) (pn : ℝ) (n : ℕ) :
   simp only [strictExtremeCount, Finset.card_filter, Fin.sum_univ_castSucc]
   rfl
 
-/-- **Direct floor and least-prefix rule for strict cis-QTL permutation counts.** For arbitrary
-permutation minima, observed minimum, fixed draw count `R`, adaptive target `B` and budget `M`,
-the direct value is at least `1 / (R + 1)`. At the adaptive stop `t`, neither budget nor target is
-exceeded, and one is attained. Every earlier prefix is strictly below both thresholds. Thus the
-adaptive value at `t` is `(r_t + 1) / (t + 1)`. No null-validity or no-ties claim is made.
+/-- **Direct floor and least-prefix rule for strict cis-QTL permutation counts.** Let `p` be any
+sequence of permutation minima and `pn` an observed minimum, and for each `s` let `r_s` be the
+number of the first `s` minima strictly below `pn`, so that a tie is not counted. For any draw
+count `R`, the direct value `(r_R + 1) / (R + 1)` is at least `1 / (R + 1)`. For a target `B` and
+a budget `M`, let `t` be the least `s` with `B ≤ r_s` or `s = M`. Then `t ≤ M` and `r_t ≤ B`,
+either `t = M` or `r_t = B`, every `s < t` has `s < M` and `r_s < B`, and the adaptive value
+`(min(r_t, B) + 1) / (min(t, M) + 1)` equals `(r_t + 1) / (t + 1)`. No null-validity or no-ties
+claim is made.
 
 Source: derived here from the strict-count definitions. -/
 public theorem strictPermutationPValue_spec (p : ℕ → ℝ) (pn : ℝ) (R B M : ℕ) :
