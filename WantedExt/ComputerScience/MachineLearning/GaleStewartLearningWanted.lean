@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Cslib.MachineLearning.PACLearning.VersionSpace
+public import MathlibExt.SetTheory.Determinacy.GaleStewart
 
 /-!
 # The learning game is a Gale–Stewart game (wanted statement)
@@ -42,7 +43,10 @@ index), which is the sequence of functions `f_t`, `g_t` of Appendix A.1 with the
 the length of the list. `play` is the play they induce. Its first `n` rounds are the sample
 `fun i : Fin n => play A L i` that `learnerWins` reads, so the payoff sets above apply to it
 unchanged: `P_L` wins when `play A L ∈ learnerWins H` and `P_A` wins when
-`play A L ∈ adversaryWins H`. `play_eq` states the recursion that defines `play`.
+`play A L ∈ adversaryWins H`. `play_eq` states the recursion that defines `play`, with the
+completed rounds `MathlibExt.SetTheory.Determinacy.history (play A L) n` of the same-alphabet
+model of `MathlibExt.SetTheory.Determinacy`, whose alternation is by the parity of the round; the
+typed turns of the learning game are stated here directly.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of
 Universal Learning*, STOC (2021), arXiv:2011.04483, Section 3.2 and Appendix A.1.
@@ -116,17 +120,19 @@ decreasing_by exact i.isLt
 
 /-- **Each round of the induced play is causal.** In round `n`, counted from `0`, the induced play
 `play A L` has `P_A` choose the point `A h` and then `P_L` choose the label `L h (A h)`, where
-`h = List.ofFn fun i : Fin n => play A L i` is the list of the completed rounds, oldest first. This
-is the recursion that defines `play`, stated as a theorem because a definition by well-founded
-recursion does not unfold by `rfl`.
+`h = MathlibExt.SetTheory.Determinacy.history (play A L) n = List.ofFn fun i : Fin n => play A L i`
+is the list of the completed rounds, oldest first. This is the recursion that defines `play`,
+stated as a theorem because a definition by well-founded recursion does not unfold by `rfl`.
 
 Source: O. Bousquet, S. Hanneke, S. Moran, R. van Handel and A. Yehudayoff, *A Theory of
 Universal Learning*, STOC (2021), arXiv:2011.04483, Section 3.2 and Appendix A.1. -/
 theorem play_eq {X : Type*} (A : AdversaryStrategy X) (L : LearnerStrategy X) (n : ℕ) :
     play A L n =
-      (A (List.ofFn fun i : Fin n => play A L i),
-        L (List.ofFn fun i : Fin n => play A L i) (A (List.ofFn fun i : Fin n => play A L i))) := by
+      (A (MathlibExt.SetTheory.Determinacy.history (play A L) n),
+        L (MathlibExt.SetTheory.Determinacy.history (play A L) n)
+          (A (MathlibExt.SetTheory.Determinacy.history (play A L) n))) := by
   rw [play]
+  rfl
 
 /-- **The learning game is a Gale–Stewart game.** For every concept class `H ⊆ {0,1}^X`, the
 winning set `learnerWins H` of `P_L` in the learning game `𝔊` is finitely decidable: once the
