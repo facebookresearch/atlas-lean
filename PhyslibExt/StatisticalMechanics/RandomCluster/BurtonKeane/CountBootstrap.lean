@@ -77,7 +77,7 @@ lemma bc85_prob_zero_of_count_forest (μ : Measure (ConfigSpace (Sym2 (Site d)))
     (bc73_const_boundary_vol_tendsto d hd L)
 
 lemma bc85_exclude_infinite_N (μ : Measure (ConfigSpace (Sym2 (Site d))))
-    [IsProbabilityMeasure μ] (L : ℕ)
+    (L : ℕ)
     (h0 : μ {ω | bc61_IsCoarseTrifurcation ω L 0} = 0)
     (hexist : bc61_CoarseTrifExistence μ L) :
     μ {ω | numInfiniteClusters d ω = ⊤} = 0 := by
