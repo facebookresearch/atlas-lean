@@ -34,13 +34,13 @@ $\ell$-group is a [topological group](../../../Topology/topological-groups/topol
 
 ## Depends on
 
-- [Topological group](../../../Topology/topological-groups/topological-group.md)
+- [Topological group](../../../Topology/topological-groups/topological-group.md), for $\ell$-groups
 - [ℓ-space](l-space.md)
 - [ℓ-sheaf](l-sheaf.md)
 
 ## Proof depends on
 
-None.
+Its proof is that of the sources below, as the Expansion describes.
 
 ## Sources
 
