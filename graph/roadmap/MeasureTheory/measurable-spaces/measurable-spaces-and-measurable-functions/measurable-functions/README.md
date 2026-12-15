@@ -20,6 +20,7 @@ $X \colon \Omega \to \mathbb{R}$ is a measurable map, and its law is the image o
 
 - [Measurable function](measurable.md)
 - [Pointwise limits of measurable functions are measurable](measurable-of-tendsto-metrizable.md): pointwise limits of sequences, with values in a metrizable space with its Borel σ-algebra, such as $[-\infty, \infty]$ or $\mathbb{C}$.
+- [Strongly measurable and measurable functions into a second-countable space](strongly-measurable-iff-measurable.md): for values in a second-countable pseudometrizable space such as $\mathbb{C}$, measurability is the same as strong measurability, the condition that Bochner integrals and $L^p$ spaces ask for.
 - [Suprema of sequences of measurable functions are measurable](i-sup.md): countable suprema, with values in an ordered space such as $[0, \infty]$ or $[-\infty, \infty]$.
 - [Infima of sequences of measurable functions are measurable](i-inf.md): countable infima, likewise.
 - [Measurability of a constant indicator](constant-indicator.md): its two values detect whether a set is measurable.
