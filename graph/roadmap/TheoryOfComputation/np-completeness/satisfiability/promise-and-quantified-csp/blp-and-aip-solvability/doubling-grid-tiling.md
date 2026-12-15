@@ -1,6 +1,6 @@
 # Undecidability for the grid with doubling relations, as a statement
 
-The super-grid $\Gamma^+$ has universe $\{1,2,\ldots\}^3$ and a unary relation marking $(1,1,1)$. For each of the three coordinates it has two directed binary relations: one increments that coordinate by one and the other doubles it, leaving the other coordinates fixed. This is the statement that no algorithm decides, for finite structures $\mathbb T$ of this signature, whether $\Gamma^+\to\mathbb T$. This is a result of Larrauri (arXiv:2504.04639).
+The super-grid $\Gamma^+$ has universe $\{1,2,\ldots\}^3$ and a unary relation marking $(1,1,1)$. For each of the three coordinates it has two directed binary relations: one increments that coordinate by one and the other doubles it, leaving the other coordinates fixed. This is the statement that no algorithm decides, for finite structures $\mathbb T$ of this signature, whether $\Gamma^+\to\mathbb T$. This is a result of Larrauri (arXiv:2504.04639) (not read; unverified).
 
 ## Depends on
 

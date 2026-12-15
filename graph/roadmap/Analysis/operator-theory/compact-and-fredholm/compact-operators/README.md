@@ -3,6 +3,7 @@
 - [Compact operators](map-lcompletion.md)
 - [Completeness in the Schatten norm](completeness-in-the-schatten-norm.md)
 - [Compact Map LCompletion Linear](compact-map-lcompletion-linear.md)
+- [A Hilbert–Schmidt test for the resolvent change of a self-adjoint operator sum](trace-class-resolvent-change-for-an-operator-sum.md)
 - [Compact Map LCompletion Linear tmul](compact-map-lcompletion-linear-tmul.md)
 - [Map LCompletion rank One](map-lcompletion-rank-one.md)
 - [Norm map LCompletion rank One](norm-map-lcompletion-rank-one.md)
