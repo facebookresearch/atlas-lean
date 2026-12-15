@@ -239,7 +239,7 @@ Theorem 1.1, p. 1, for the form of the bound, with an unspecified constant and f
 increasing family. The constant $12/\ln 2$ and the passage from the integral estimate of
 B. Park and J. Vondrák, *A simple proof of the non-uniform Kahn–Kalai conjecture*,
 [arXiv:2306.12576v1](https://arxiv.org/pdf/2306.12576v1), §2.3, pp. 5–6 ($L = 6$), to $q_f$ are
-derived here (`threshold_le_of_integral_bound`). -/
+derived here, through the reduction from the integral bound proved in this module. -/
 theorem p_c_le_K_mul_q_f_mul_log {X : Type*} [Fintype X] (𝓕 : Set (Set X)) (h𝓕 : IsUpperSet 𝓕)
     (hl : 2 ≤ l 𝓕) : (p_c 𝓕 : ℝ) ≤ K * q_f 𝓕 * Real.log (l 𝓕) :=
   threshold_le_of_integral_bound
@@ -252,7 +252,7 @@ for every finite set $X$ and every increasing family $\mathcal F$ of subsets of 
 inclusion-minimal member has size $\ell(\mathcal F)\ge 2$,
 $$p_c(\mathcal F) \le C\,q_f(\mathcal F)\ln\ell(\mathcal F),$$
 where $p_c$ is the threshold, $q_f$ the fractional expectation-threshold and $\ln$ the natural
-logarithm. One such constant is $K = 12/\ln 2$ (`p_c_le_K_mul_q_f_mul_log`).
+logarithm. One such constant is $K = 12/\ln 2$, as proved in this module.
 
 Source: K. Frankston, J. Kahn, B. Narayanan and J. Park, *Thresholds versus fractional
 expectation-thresholds*, [arXiv:1910.13433v2](https://arxiv.org/pdf/1910.13433v2), §1, Theorem 1.1,
