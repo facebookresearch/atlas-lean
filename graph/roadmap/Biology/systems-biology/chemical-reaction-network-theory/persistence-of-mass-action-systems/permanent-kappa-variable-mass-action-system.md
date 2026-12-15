@@ -1,6 +1,6 @@
 # Permanent $\kappa$-variable mass-action system
 
-A [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md) is permanent if it is [permanent on](permanence-on-a-forward-invariant-set.md) every [stoichiometric compatibility class](stoichiometric-compatibility-class.md) $\Sigma$ of its reaction network.
+A [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md) is permanent if it is [permanent on](permanence-on-a-forward-invariant-set.md) every [stoichiometric compatibility class](stoichiometric-compatibility-class.md) $\Sigma$ of its reaction network. A class without a positive initial condition has no trajectories subject to the permanence requirement.
 
 ## Depends on
 

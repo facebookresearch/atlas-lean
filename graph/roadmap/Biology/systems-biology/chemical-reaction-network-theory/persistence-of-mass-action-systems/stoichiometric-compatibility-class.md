@@ -6,6 +6,8 @@ $$
 \Sigma(c^0)=(c^0+S)\cap\mathbb R_{\geq0}^d.
 $$
 
+The defining expression includes classes with no point in $\mathbb R_{>0}^d$ and the case $S=\{0\}$.
+
 ## Depends on
 
 - [Chemical reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md)
