@@ -16,7 +16,7 @@ that is, $G$ satisfies condition (C2) of Oesterlé's form of Goldfeld's criterio
 In particular, for $p \mid D$ (so $p \nmid N$ and $\chi(p) = 0$), $G_p(s) = 1 + a_p p^{-s} + p^{1 - 2s}$.
 
 By the [Euler product](weight-two-newform-euler-product-and-sign.md) of $L(f, s)$ and the definition of the
-[twist](../quadratic-twist-of-newform.md) $f \otimes \chi$, whose coefficients are $a_n \chi(n)$ when $D$ is prime to $N$,
+[twist](../quadratic-twists-of-newforms/sign-of-a-quadratic-twist-of-conductor-prime-to-the-level.md) $f \otimes \chi$, whose coefficients are $a_n \chi(n)$ when $D$ is prime to $N$,
 $L(f \otimes \chi, s)$ has the factor $(1 - \chi(p) a_p p^{-s} + \chi(p)^2 p^{1 - 2s})^{-1}$ at $p \nmid N$ and
 $(1 - \chi(p) a_p p^{-s})^{-1}$ at $p \mid N$; the coefficients $a_n \lambda(n)$ of $L(f \otimes \lambda, s)$ are
 multiplicative with the same recursion, so its factors are those of $L(f, s)$ with $a_p$ replaced by
@@ -26,12 +26,12 @@ with $|a_p| \le 2\sqrt p$, so that $\gamma_p$ and $\gamma'_p$ are complex conjug
 ## Depends on
 
 - [Kronecker symbol](../../../congruences/power-residues-reciprocity/kronecker-symbol-and-quadratic-characters/kronecker-sym.md), for $\chi$
-- [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for $f \otimes \chi$
+- [The twist of a weight-two newform by a quadratic character](../quadratic-twists-of-newforms/twist-of-a-newform-by-a-quadratic-character.md), for $f \otimes \chi$
 
 ## Proof depends on
 
 - [Euler product, Hecke eigenvalues and Fricke sign of a weight-two newform](weight-two-newform-euler-product-and-sign.md), for the Euler product (2.1.1), $|a_p| \le 2\sqrt p$ and $a_p \in \{0, 1, -1\}$ at $p \mid N$
-- [Twists of weight-two newforms by quadratic characters](../quadratic-twist-of-newform.md), for the coefficients $a_n \chi(n)$ of $f \otimes \chi$
+- [Level, coefficients and sign of a quadratic twist of conductor prime to the level](../quadratic-twists-of-newforms/sign-of-a-quadratic-twist-of-conductor-prime-to-the-level.md), for the coefficients $a_n \chi(n)$ of $f \otimes \chi$
 - [Local polynomial factorizations for Goldfeld's condition (C2)](../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/goldfeld-euler-factor-shape.md), for the factorizations of the two local quotients with parameters of absolute value at most $\sqrt p$
 
 ## Sources
