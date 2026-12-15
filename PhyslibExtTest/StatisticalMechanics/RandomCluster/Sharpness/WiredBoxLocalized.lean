@@ -38,7 +38,7 @@ example (ω : ConfigSpace (boxGraph 2 (2 * 1)).edgeSet) :
 
 -- The centered crossing profile is `1` at radius `0`, and its partial sums are positive.
 example : wiredOuterInnerTheta 2 2 1 0 = 1 ∧ 0 < wiredOuterInnerSig 2 3 2 1 :=
-  ⟨wiredOuterInnerTheta_zero 2 2 1 (by norm_num) one_pos,
+  ⟨wiredOuterInnerTheta_zero 2 2 1,
     wiredOuterInnerSig_pos 2 3 (by norm_num) 2 1 (by norm_num) one_pos⟩
 
 -- The OSSS denominator of the doubled box is positive.

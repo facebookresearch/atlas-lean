@@ -256,7 +256,7 @@ lemma wiredOuterInnerConn_zero
   exact Lindeberg.mean_const mu hsum 1
 
 lemma wiredOuterInnerTheta_zero
-    (d : Nat) (q beta : Real) (_hq : 1 <= q) (_hbeta : 0 < beta) :
+    (d : Nat) (q beta : Real) :
     wiredOuterInnerTheta d q beta 0 = 1 := by
   simp [wiredOuterInnerTheta]
 
@@ -280,7 +280,7 @@ lemma wiredOuterInner_sup_le_two_sig_of_comparison
     (wiredOuterInnerConn_antitone d n q beta hq hbeta x)
     (wiredOuterInnerTheta_nonneg d q beta hq hbeta) n
     (by rw [wiredOuterInnerConn_zero d n q beta hq hbeta x,
-      wiredOuterInnerTheta_zero d q beta hq hbeta])
+      wiredOuterInnerTheta_zero d q beta])
     (hcomp x hx)
 
 lemma wiredOuterInner_sup_le_two_sig_of_strict_comparison
@@ -301,10 +301,10 @@ lemma wiredOuterInner_sup_le_two_sig_of_strict_comparison
     (wiredOuterInnerConn_antitone d n q beta hq hbeta x)
     (wiredOuterInnerTheta_nonneg d q beta hq hbeta) n
     (by rw [wiredOuterInnerConn_zero d n q beta hq hbeta x,
-      wiredOuterInnerTheta_zero d q beta hq hbeta])
+      wiredOuterInnerTheta_zero d q beta])
     (hcomp x hx)
     (fun k hk => by
-      rw [wiredOuterInnerTheta_zero d q beta hq hbeta]
+      rw [wiredOuterInnerTheta_zero d q beta]
       exact wiredOuterInnerConn_le_one d n q beta hq hbeta x k)
 
 /-- If the maximum over the sites `x` of the box of radius `n` of
@@ -381,7 +381,7 @@ lemma wiredOuterInnerSig_pos
     (d n : Nat) (hn : 1 <= n) (q beta : Real)
     (hq : 1 <= q) (hbeta : 0 < beta) :
     0 < wiredOuterInnerSig d n q beta := by
-  have hzero := wiredOuterInnerTheta_zero d q beta hq hbeta
+  have hzero := wiredOuterInnerTheta_zero d q beta
   have hsum : wiredOuterInnerTheta d q beta 0 <=
       ∑ k ∈ Finset.range n, wiredOuterInnerTheta d q beta k := by
     apply Finset.single_le_sum
