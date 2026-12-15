@@ -109,10 +109,12 @@ $\nu$ has no atom. Their quantiles then converge to the quantile of $\nu$ at Leb
 every level in $[0,1]$.
 
 Source: Durrett, *Probability: Theory and Examples*, 5th ed., §3.2, proof of Theorem 3.2.8,
-[pp. 118–119](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=126). -/
+[pp. 118–119](https://services.math.duke.edu/~rtd/PTE/PTE5_011119.pdf#page=126). The
+probability-measure hypothesis on `ν n` is kept for source faithfulness and is not used in the
+proof. -/
 theorem _root_.ProbabilityTheory.ae_tendsto_cdfQuantile
     (ν : ℕ → Measure ℝ) (ν₀ : Measure ℝ)
-    [∀ n, IsProbabilityMeasure (ν n)] [IsProbabilityMeasure ν₀]
+    [_hν : ∀ n, IsProbabilityMeasure (ν n)] [IsProbabilityMeasure ν₀]
     (hconv : ∀ t : ℝ, ν₀ {t} = 0 →
       Filter.Tendsto (fun n => ProbabilityTheory.cdf (ν n) t) Filter.atTop
         (nhds (ProbabilityTheory.cdf ν₀ t))) :

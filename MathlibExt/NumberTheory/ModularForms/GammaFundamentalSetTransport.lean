@@ -14,7 +14,7 @@ public import MathlibExt.NumberTheory.ModularForms.CuspTiles
 /-!
 # Moving integrals between fundamental sets of conjugate subgroups
 
-For a finite-index subgroup `Γ` of `SL(2, ℤ)` containing `-1`, the fundamental set
+For a subgroup `Γ` of `SL(2, ℤ)` containing `-1`, the fundamental set
 `gammaFundamentalSet Γ` is a fundamental domain, for the hyperbolic measure, of the quotient of `Γ`
 by the elements acting trivially on `ℍ`
 (`GammaFundamentalSet.isFundamentalDomain_gammaFundamentalSet`). If `α ∈ GL(2, ℝ)` conjugates `Γ₂`
@@ -143,7 +143,7 @@ theorem aedisjoint_smul_gammaFundamentalSet {Γ : Subgroup SL(2, ℤ)}
   rw [AEDisjoint, hset, measure_smul]
   exact ModularGroup.aedisjoint_smul_fd h1 h2
 
-theorem isFundamentalDomain_gammaFundamentalSet {Γ : Subgroup SL(2, ℤ)} [Γ.FiniteIndex]
+theorem isFundamentalDomain_gammaFundamentalSet {Γ : Subgroup SL(2, ℤ)}
     (hΓ : (-1 : SL(2, ℤ)) ∈ Γ) : IsFundamentalDomain (Eff Γ) (gammaFundamentalSet Γ) :=
   isFundamentalDomain_eff (measurableSet_gammaFundamentalSet Γ).nullMeasurableSet
     (exists_smul_mem_gammaFundamentalSet Γ) fun _ hγ hne =>
@@ -162,9 +162,10 @@ the integral of a `Γ₁`-invariant function over the fundamental set of `Γ₁`
 `φ (α • ·)` over the fundamental set of `Γ₂`.
 
 Here `φ : ℍ → E` takes values in a real normed space `E`, and both sides are Bochner integrals for
-the hyperbolic volume on `ℍ`. -/
+the hyperbolic volume on `ℍ`. The finite-index hypotheses are kept for statement compatibility and
+are not used in the proof. -/
 theorem setIntegral_gammaFundamentalSet_comp_smul {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] {Γ₁ Γ₂ : Subgroup SL(2, ℤ)} [Γ₁.FiniteIndex] [Γ₂.FiniteIndex]
+    [NormedSpace ℝ E] {Γ₁ Γ₂ : Subgroup SL(2, ℤ)} [_hΓ₁ : Γ₁.FiniteIndex] [_hΓ₂ : Γ₂.FiniteIndex]
     (h₁ : (-1 : SL(2, ℤ)) ∈ Γ₁) (h₂ : (-1 : SL(2, ℤ)) ∈ Γ₂) (α : GL (Fin 2) ℝ)
     (hα : ∀ γ ∈ Γ₂, ∃ δ ∈ Γ₁,
       α * Matrix.SpecialLinearGroup.mapGL ℝ γ = Matrix.SpecialLinearGroup.mapGL ℝ δ * α)
