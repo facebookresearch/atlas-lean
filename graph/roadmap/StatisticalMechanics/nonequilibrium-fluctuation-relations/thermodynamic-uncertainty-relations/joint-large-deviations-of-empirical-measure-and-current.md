@@ -36,7 +36,7 @@ $$
 
 Moreover $\tilde I(\mu, J) = 0$ exactly at $(\mu, J) = (\pi, J^\pi)$, where $\pi$ is the unique invariant probability measure.
 
-When $r(z, y) > 0$ whenever $r(y, z) > 0$, so that $E_s = E$, the source rewrites the rate function as
+When $r(z, y) > 0$ whenever $r(y, z) > 0$, so that $E_s = E$, and moreover $\mu > 0$ everywhere, so that $a^\mu > 0$ on every edge, the source's (6.5) rewrites the rate function as
 
 $$
 \tilde I(\mu, J) = \frac{1}{2} \sum_{(y, z) \in E} \Psi\big(J(y, z),\, J^\mu(y, z);\, a^\mu(y, z)\big), \qquad \Psi(u, \bar u; a) = u \Big( \operatorname{arcsinh} \frac{u}{a} - \operatorname{arcsinh} \frac{\bar u}{a} \Big) - \Big( \sqrt{a^2 + u^2} - \sqrt{a^2 + \bar u^2} \Big)
@@ -54,7 +54,8 @@ for $a > 0$. The source derives the theorem by contraction from the joint princi
 ## Proof depends on
 
 - [Joint large deviations of the empirical measure and flow of a Markov chain](joint-large-deviations-of-empirical-measure-and-flow.md): the principle that is contracted
-- [Contraction principle](../../../Probability/large-deviations/contraction-principle/satisfies-ldp-map.md): through the continuous map from flows to currents
+- [Contraction principle](../../../Probability/large-deviations/contraction-principle/satisfies-ldp-map.md): through the continuous map from flows to currents (the linked page states it for sequences; the source applies it over real times)
+- Proposition 4.1 of the source (p. 2791): under (A1)–(A3), Condition C($\sigma$) implies (A4), which the flow principle assumes
 
 ## Sources
 
