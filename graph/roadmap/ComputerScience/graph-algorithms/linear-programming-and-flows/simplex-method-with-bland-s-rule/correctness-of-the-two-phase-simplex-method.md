@@ -19,7 +19,7 @@ Then neither phase cycles, that is, no basis occurs twice in either phase; each 
 
 ## Remarks
 
-The source's claims beyond the statement above. Of degenerate programs, the source states: "a subsequence of bases might repeat implying the nontermination of the method. This phenomenon is called cycling." (§2.4, p. LP-12); of the pivoting rules: "There are two rules that avoid cycling: the lexicographic rule and Bland's rule" and "**Theorem 2.2.** The simplex method with Bland's anticycling pivoting rule terminates after a finite number of iterations." (§2.4.2, p. LP-14); and of Phase I: "Consider a linear program in standard form with $b \ge 0$ (this latter restriction is without loss of generality since we may multiply some constraints by -1)." and "We now use the simplex method as described in the previous section. There are three possible outcomes." (§2.5, p. LP-15).
+The source's claims beyond the statement above. The source calls the repetition of a sequence of bases on a degenerate program *cycling*, which would keep the method from terminating (§2.4, p. LP-12). It names two pivoting rules that avoid cycling, the lexicographic rule and Bland's rule, and its Theorem 2.2 says that the simplex method with Bland's rule terminates after finitely many iterations (§2.4.2, p. LP-14). For Phase I it assumes $b \ge 0$, which loses no generality since constraints may be multiplied by $-1$, and it distinguishes three outcomes of the simplex method on the auxiliary program (§2.5, p. LP-15).
 
 ## Depends on
 

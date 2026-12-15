@@ -10,7 +10,7 @@ where $I$ is the $m \times m$ identity matrix. On its feasible solutions the obj
 
 ## Remarks
 
-The source's claims beyond the statement above. "Consider a linear program in standard form with $b \ge 0$ (this latter restriction is without loss of generality since we may multiply some constraints by -1)." and, after adding "some artificial variables $\{x^a_i : i = 1, \ldots, m\}$" and minimizing $w = \sum_{i=1}^m x^a_i$ subject to $Ax + Ix^a = b$, $x \ge 0$, $x^a \ge 0$: "Changing the min $w$ by max $w' = -w$ and expressing the objective function in terms of the initial variables, we obtain: Max $w' = -e^T b + (e^T A)x$ […] where $e$ is a vector of 1's. We have artificially created a bfs, namely $x = 0$ and $x^a = b$." (§2.5, p. LP-15).
+The source's claims beyond the statement above. The source notes that the restriction $b \ge 0$ loses no generality, since constraints may be multiplied by $-1$. It first writes the auxiliary program as the minimization of $w = \sum_{i=1}^m x^a_i$ and then maximizes $w' = -w$, calling $x = 0$, $x^a = b$ an artificially created basic feasible solution (§2.5, p. LP-15).
 
 ## Depends on
 
