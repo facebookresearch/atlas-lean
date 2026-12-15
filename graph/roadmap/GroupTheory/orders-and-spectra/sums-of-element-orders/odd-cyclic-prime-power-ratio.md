@@ -13,6 +13,10 @@ with equality if and only if $p=3$ and $n=1$.
 - [Sum of element orders of a finite group](sum-of-element-orders.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that $|P|/\psi(C_{|P|})\leq3/7$ for every odd prime $p$, integer $n\geq1$ and cyclic group $P$ of order $p^n$, with equality if and only if $p=3$ and $n=1$ (stated without proof in Tărnăuceanu, Lemma 2.3).

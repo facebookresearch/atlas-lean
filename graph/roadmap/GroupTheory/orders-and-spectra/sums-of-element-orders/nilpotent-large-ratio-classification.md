@@ -32,22 +32,22 @@ Here $C_m$ is the cyclic group of order $m$.
 - [Sharp noncyclic bound in terms of the least prime divisor](least-prime-noncyclic-bound.md)
 - [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
 - [Prime-power formula for the cyclic order sum](cyclic-prime-power-formula.md)
+- [Generalized quaternion group](../../finite-p-groups/is-generalized-quaternion.md)
+- [Subgroup](../../group-basics/subgroup.md)
 
 ## Expansion
 
 Define a $2$-group (used without definition in Tărnăuceanu, proof of Lemma 2.2).
 
-Define a maximal subgroup of a group (used without definition in Tărnăuceanu, proof of Lemma 2.2).
+Define a maximal [subgroup](../../group-basics/subgroup.md) of a group (used without definition in Tărnăuceanu, proof of Lemma 2.2).
 
 Define the modular $2$-groups $M(2^n)$ for integers $n\geq4$ by their presentations (Tărnăuceanu, proof of Lemma 2.2).
-
-Define the generalized quaternion groups $Q_{2^n}$ of order $2^n$ for integers $n\geq3$ by their presentations (Tărnăuceanu, proof of Lemma 2.2).
 
 Define the semidihedral groups $S_{2^n}$ of order $2^n$ for integers $n\geq4$ by their presentations (Tărnăuceanu, proof of Lemma 2.2).
 
 Prove that every finite nilpotent group is isomorphic to the [direct product](../../group-basics/products-and-standard-examples/direct-product-of-groups.md) of its [Sylow subgroups](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) (used without proof in Tărnăuceanu, proof of Lemma 2.2).
 
-Prove that a noncyclic $2$-group of order $2^n$ with a cyclic maximal subgroup is isomorphic to $C_2\times C_{2^{n-1}}$ with $n\geq2$, $M(2^n)$ with $n\geq4$, the [dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md) $D_{2^n}$ of order $2^n$ with $n\geq3$, $Q_{2^n}$ with $n\geq3$ or $S_{2^n}$ with $n\geq4$ (Tărnăuceanu, proof of Lemma 2.2, citing Suzuki, *Group Theory* II, Theorem 4.1).
+Prove that a noncyclic $2$-group of order $2^n$ with a cyclic maximal subgroup is isomorphic to $C_2\times C_{2^{n-1}}$ with $n\geq2$, $M(2^n)$ with $n\geq4$, the [dihedral group](../../group-basics/products-and-standard-examples/dihedral-group.md) $D_{2^n}$ of order $2^n$ with $n\geq3$, the [generalized quaternion group](../../finite-p-groups/is-generalized-quaternion.md) $Q_{2^n}$ with $n\geq3$ or $S_{2^n}$ with $n\geq4$ (Tărnăuceanu, proof of Lemma 2.2, citing Suzuki, *Group Theory* II, Theorem 4.1).
 
 ## Sources
 
