@@ -12,6 +12,8 @@ The *comb* subshift of finite type $\Omega_c$ is the set of maps $\eta : L \to T
 
 **Proposition (Bartholdi and Salo).** The map $\eta^\circ$ belongs to $\Omega_c$ and $\eta^\circ_1 = \mathtt a$. There is a single finite simulator $\mathcal S$ such that, for every $\eta \in \Omega_c$ with $\eta_1 = \mathtt a$, the simulated graph $\mathcal L_\eta \rtimes \mathcal S$ contains a subgraph isomorphic to the plane as a labelled graph, and $\mathcal L_{\eta^\circ} \rtimes \mathcal S$ is isomorphic to the plane as a labelled graph.
 
+The source takes both Cayley graphs with their reversal, and its simulator is unoriented. The form stated here, for the graphs taken without reversal, follows by pulling the source's simulator back along the map from the path subdivision of the plane's labelling graph without reversal to the one with reversal, which merges the vertices for opposite edges.
+
 ## Depends on
 
 - [Simulations of labelled graphs](simulations-of-labelled-graphs.md)
