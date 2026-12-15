@@ -17,8 +17,8 @@ universe u v w x
 
 namespace WantedExt.RepresentationTheory.InertiaGroup
 
-/-- Given an action `a` of `G` on `N` by automorphisms and a representation `ρ` of `N`,
-the twist of `ρ` by `g : G` is the representation in which `n : N` acts as `ρ (a g n)`. -/
+-- Given an action `a` of `G` on `N` by automorphisms and a representation `ρ` of `N`,
+-- the twist of `ρ` by `g : G` is the representation in which `n : N` acts as `ρ (a g n)`.
 def twist {k : Type u} {G : Type v} {N : Type w} {W : Type x} [Field k] [Group G]
     [Group N] [AddCommGroup W] [Module k W] (a : G →* MulAut N) (ρ : Representation k N W)
     (g : G) : Representation k N W :=
@@ -31,15 +31,15 @@ theorem twist_apply {k : Type u} {G : Type v} {N : Type w} {W : Type x} [Field k
     twist a ρ g n w = ρ (a g n) w :=
   rfl
 
-/-- For a representation of a normal subgroup, its twist by `g` uses conjugation by `g` as
-the automorphism of the subgroup. -/
+-- For a representation of a normal subgroup, its twist by `g` uses conjugation by `g` as
+-- the automorphism of the subgroup.
 abbrev normalTwist {k : Type u} {G : Type v} {W : Type x} [Field k] [Group G]
     (N : Subgroup G) [N.Normal] [AddCommGroup W] [Module k W] (ρ : Representation k N W)
     (g : G) : Representation k N W :=
   twist (MulAut.conjNormal (G := G) (H := N)) ρ g
 
-/-- In the normal-subgroup specialization, twisting sends `n` to `g * n * g⁻¹` before applying
-the original representation. -/
+-- In the normal-subgroup specialization, twisting sends `n` to `g * n * g⁻¹` before applying
+-- the original representation.
 @[simp]
 theorem normalTwist_apply {k : Type u} {G : Type v} {W : Type x} [Field k] [Group G]
     (N : Subgroup G) [N.Normal] [AddCommGroup W] [Module k W] (ρ : Representation k N W)
