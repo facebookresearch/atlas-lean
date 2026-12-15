@@ -56,16 +56,11 @@ lemma exp_mul_abs_le_add (c x : ℝ) : exp (c * |x|) ≤ exp (c * x) + exp (-c *
   · rw [abs_of_nonneg hx]; linarith [exp_pos (-c * x)]
   · rw [abs_of_nonpos hx, show c * -x = -c * x by ring]; linarith [exp_pos (c * x)]
 
-lemma integrable_exp_mul_abs (c : ℝ) :
-    Integrable (fun n : ℝ => exp (c * |n|)) (gaussianReal 0 1) :=
-  ((integrable_exp_mul_gaussianReal c).add (integrable_exp_mul_gaussianReal (-c))).mono'
-    (by fun_prop) (Eventually.of_forall fun n => by
-      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact exp_mul_abs_le_add c n)
-
 lemma integrable_of_le_exp {g : ℝ → ℝ} (hg : Continuous g) {C K : ℝ} (hK : 0 ≤ K)
     (hb : ∀ x, |g x| ≤ C * exp (K * |x|)) (a b : ℝ) :
     Integrable (fun n => g (a + b * n)) (gaussianReal 0 1) := by
-  refine ((integrable_exp_mul_abs (K * |b|)).const_mul (C * exp (K * |a|))).mono'
+  refine ((integrable_exp_mul_abs (integrable_exp_mul_gaussianReal (K * |b|))
+    (integrable_exp_mul_gaussianReal (-(K * |b|)))).const_mul (C * exp (K * |a|))).mono'
     (by fun_prop) (Eventually.of_forall fun n => ?_)
   rw [Real.norm_eq_abs]
   refine (hb _).trans ?_
@@ -174,7 +169,8 @@ lemma continuousOn_ouSemigroup (hθ : 0 < θ) {g : ℝ → ℝ} (hg : Continuous
     ContinuousOn (fun h => ouSemigroup θ σ g h z) (Ici 0) := by
   refine continuousOn_of_dominated (bound := fun n => C * exp (K * |z|) *
     exp (K * √(σ ^ 2 / (2 * θ)) * |n|)) (fun h _ => by unfold ouStd; fun_prop) (fun h hh => ?_)
-    ((integrable_exp_mul_abs _).const_mul _) (Eventually.of_forall fun n => ?_)
+    ((integrable_exp_mul_abs (integrable_exp_mul_gaussianReal _)
+      (integrable_exp_mul_gaussianReal (-_))).const_mul _) (Eventually.of_forall fun n => ?_)
   · refine Eventually.of_forall fun n => ?_
     rw [Real.norm_eq_abs]
     refine abs_le_of_le_exp hK hb ?_ ?_
@@ -275,7 +271,8 @@ lemma hasDerivAt_ouSemigroup (hθ : 0 < θ) (hσ : σ ≠ 0) {f f' f'' : ℝ →
     ((hf'c.comp (continuous_const.add (continuous_const.mul continuous_id))).mul
       (continuous_const.add (continuous_const.mul continuous_id))).aestronglyMeasurable
     (Eventually.of_forall fun n ρ hρ => hbound n ρ hρ)
-    ((integrable_exp_mul_abs _).const_mul _)
+    ((integrable_exp_mul_abs (integrable_exp_mul_gaussianReal _)
+      (integrable_exp_mul_gaussianReal (-_))).const_mul _)
     (Eventually.of_forall fun n ρ hρ => hdiff n ρ hρ)
   refine key.2.congr_deriv ?_
   symm
@@ -421,12 +418,6 @@ namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ}
 
-lemma integrable_exp_mul_abs_gaussianReal (μ : ℝ) (v : ℝ≥0) (c : ℝ) :
-    Integrable (fun n : ℝ => exp (c * |n|)) (gaussianReal μ v) :=
-  ((integrable_exp_mul_gaussianReal c).add (integrable_exp_mul_gaussianReal (-c))).mono'
-    (by fun_prop) (Eventually.of_forall fun n => by
-      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact exp_mul_abs_le_add c n)
-
 -- The integral of a function of an independent pair, as an iterated integral.
 private lemma integral_comp_of_indepFun {β : Type*} [MeasurableSpace β] [IsProbabilityMeasure P]
     {Y : Ω → β} {R : Ω → ℝ} (hY : Measurable Y) (hR : Measurable R) (hind : IndepFun Y R P)
@@ -528,7 +519,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ}
 lemma integrable_exp_abs_add (μ : ℝ) (v : ℝ≥0) (C K a : ℝ) :
     Integrable (fun x : ℝ => C * exp (K * |a + x|)) (gaussianReal μ v) := by
   rcases le_total 0 K with hK | hK
-  · refine ((integrable_exp_mul_abs_gaussianReal μ v K).const_mul (|C| * exp (K * |a|))).mono'
+  · refine ((integrable_exp_mul_abs (integrable_exp_mul_gaussianReal K)
+      (integrable_exp_mul_gaussianReal (-K))).const_mul (|C| * exp (K * |a|))).mono'
       (by fun_prop) (Eventually.of_forall fun x => ?_)
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos (exp_pos _), mul_assoc, ← exp_add]
     refine mul_le_mul_of_nonneg_left (exp_le_exp.2 ?_) (abs_nonneg C)
@@ -584,7 +576,9 @@ theorem _root_.ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.setIntegral_eq_ouSe
       rw [integrable_map_measure (by fun_prop) hYm.aemeasurable]
       exact (hX.hasLaw_eval s).integrable_comp (integrable_exp_abs_add _ _ C K _)
     have h2 : Integrable (fun r : ℝ => exp (K * |r|)) (P.map R) := by
-      rw [hRmap]; exact integrable_exp_mul_abs_gaussianReal _ _ K
+      rw [hRmap]
+      exact integrable_exp_mul_abs (integrable_exp_mul_gaussianReal K)
+        (integrable_exp_mul_gaussianReal (-K))
     refine (h1.mul_prod h2).mono' hΦm.aestronglyMeasurable (Eventually.of_forall fun p => ?_)
     rw [Real.norm_eq_abs, abs_mul]
     have hi : |A'.indicator (1 : (Set.Iic s → ℝ) → ℝ) p.1| ≤ 1 := by

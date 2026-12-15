@@ -194,7 +194,9 @@ lemma abs_ouSemigroup_le (hθ : 0 < θ) {g : ℝ → ℝ} (hg : Continuous g) {C
   unfold ouSemigroup
   rw [← integral_const_mul]
   refine (abs_integral_le_integral_abs).trans (integral_mono
-    (integrable_of_le_exp hg hK hb _ _).abs ((integrable_exp_mul_abs _).const_mul _) fun n => ?_)
+    (integrable_of_le_exp hg hK hb _ _).abs ((integrable_exp_mul_abs
+      (integrable_exp_mul_gaussianReal _) (integrable_exp_mul_gaussianReal (-_))).const_mul _)
+      fun n => ?_)
   refine abs_le_of_le_exp hK hb ?_ ?_
   · rw [abs_of_pos (exp_pos _)]; exact exp_le_one_iff.2 (by nlinarith)
   · rw [abs_of_nonneg (ouStd_nonneg _ _ _)]; exact ouStd_le hθ h
