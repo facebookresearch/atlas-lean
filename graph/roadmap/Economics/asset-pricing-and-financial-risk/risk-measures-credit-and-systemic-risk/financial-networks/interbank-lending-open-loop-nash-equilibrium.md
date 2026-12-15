@@ -19,11 +19,10 @@ An open-loop Nash equilibrium is a family of adapted control processes $\alpha^i
 ## Proof depends on
 
 - [Riccati equations of the interbank lending game have explicit solutions](riccati-equations-of-the-interbank-lending-game-have-unique-solutions.md): $\varphi$ exists on $[0, T]$, with an explicit formula.
-- The proof uses the prerequisites listed under Expansion.
 
 ## Expansion
 
-- Verification for linear-quadratic stochastic differential games: the stochastic maximum principle with an affine adjoint ansatz gives an open-loop Nash equilibrium.
+- Prove the verification step for linear-quadratic stochastic differential games: the stochastic maximum principle with an affine adjoint ansatz gives an open-loop Nash equilibrium (used without proof in Carmona–Fouque–Sun, Section 3.1).
 
 ## Sources
 
