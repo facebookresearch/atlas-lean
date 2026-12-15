@@ -5,7 +5,7 @@ For ordinary integrality, see [The elements integral over a commutative ring for
 
 - [Almost integral elements and a common denominator for their powers](almost-integral-element.md)
 - [Complete integral closure in a commutative algebra](complete-integral-closure.md)
-- [Clearing one denominator for an integral element clears all its powers](integrality-and-one-denominator.md)
+- [An integral element cleared by one regular denominator is almost integral](integrality-and-one-denominator.md)
 - [Over a Noetherian ring almost integrality implies integrality when regular denominators stay regular](noetherian-converse-with-regular-images.md)
 - [Complete and ordinary integral closure coincide in the fraction field of a Noetherian domain](complete-and-ordinary-closure-in-a-noetherian-domain.md)
 - [Completely integrally closed domain](completely-integrally-closed-domain.md)
