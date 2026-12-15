@@ -301,8 +301,8 @@ private theorem map_markerModel {Ω : Type*} [MeasurableSpace Ω] {P : Measure �
   simp only [toBlocks_fromBlocks₁₁, toBlocks_fromBlocks₁₂, toBlocks_fromBlocks₂₁,
     toBlocks_fromBlocks₂₂, Matrix.mul_zero, Matrix.zero_mul, add_zero, hK]
 
-/-- **The kernel and the marker forms of the dominance GBLUP model give the same law** (Ramstein
-et al. 2020). Let the genotype means $g$ of $n$ individuals follow the dominance GBLUP model under
+/-- **The kernel and the marker forms of the dominance GBLUP model give the same law.** Let the
+genotype means $g$ of $n$ individuals follow the dominance GBLUP model under
 a probability measure $P$ (`IsDGBLUPModel`) with one additive and one dominance bin, variance
 components $\sigma_u^2, \sigma_w^2, \sigma_\varepsilon^2$, fixed covariates $Q$ with fixed effects
 $\delta$, and minor-allele counts $X$ at $m$ markers with heterozygosity indicators $Z$
