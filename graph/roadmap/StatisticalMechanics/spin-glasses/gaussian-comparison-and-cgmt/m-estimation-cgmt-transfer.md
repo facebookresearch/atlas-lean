@@ -21,21 +21,19 @@ $$
 
 ## Depends on
 
-- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): primary minimizer and auxiliary costs.
-- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): $\alpha_*$.
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): Gaussian comparison setting.
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
 
 ## Proof depends on
 
-- [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md): bounded-to-unbounded reduction.
-- [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md): admissible dual bound.
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): the CGMT and its asymptotic form (Theorem 7.1 and Corollary 7.1).
-- Appendix A, The CGMT for M-estimators, proof of Lemma A.3.
+- [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md)
+- [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md)
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md)
 
 ## Expansion
 
-Supply the proof of Lemma A.3 and its application of Theorem 7.1 and Corollary 7.1. Supply the restricted-cost convention when $\mathcal S_w\setminus\mathcal S$ is empty. Establish the two cost bounds and their strict deterministic separation using scalarization and convergence results.
+- Define the restricted auxiliary cost $\phi_{\mathcal S^c}$ when $\mathcal S_w\setminus\mathcal S$ is empty (Thrampoulidis–Abbasi–Hassibi, Appendix A, The CGMT for M-estimators).
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, The CGMT for M-estimators, Lemma A.3; source Theorem 7.1 and Corollary 7.1. Numbering follows the arXiv copy 1601.06233, v1.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, The CGMT for M-estimators, Lemma A.3; source Theorem 7.1 and Corollary 7.1. (arXiv:1601.06233v1)

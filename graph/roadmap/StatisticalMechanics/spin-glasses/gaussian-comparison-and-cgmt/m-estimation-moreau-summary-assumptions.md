@@ -17,14 +17,7 @@ $$
 
 where $g\sim\mathcal N(0,I_m)$ and $h\sim\mathcal N(0,I_n)$, with $I_m,I_n$ the identity matrices. The convergence is in probability over $z\sim p_z$, $x_0\sim p_{x_0}$, $g$, and $h$, where $p_z,p_{x_0}$ are the noise and signal laws.
 
-For $b\in\mathbb R^m$, define the [subdifferential of the convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md) $\mathcal L$ at $b$ by
-
-$$
-\partial\mathcal L(b)
-:=\{s\in\mathbb R^m:
-\mathcal L(a)\ge\mathcal L(b)+s^T(a-b)
-\text{ for every }a\in\mathbb R^m\}.
-$$
+For $b\in\mathbb R^m$, write $\partial\mathcal L(b)$ for the [subdifferential of the convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md) $\mathcal L$ at $b$.
 
 The bounded-noise-or-bounded-subgradient condition requires at least one of the following: there is a constant $C>0$ for which $\|z\|_2/\sqrt m\le C$ with probability approaching one, or
 
@@ -72,19 +65,10 @@ $$
 
 (d) If $L_0=+\infty$, then $\lim_{\tau\to+\infty}L(c,\tau)/\tau=0$ for every $c\in\mathbb R$.
 
-For a sequence of random variables $\{\mathcal X^{(n)}\}_{n\in\mathbb N}$, define $\mathcal X^{(n)}\xrightarrow{\mathbb P}+\infty$ to mean that $\lim_{n\to\infty}\mathbb P(\mathcal X^{(n)}>M)=1$ for every $M>0$.
-
 ## Depends on
 
-- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): Gaussian comparison setting.
-- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md): $\partial\mathcal L$.
-
-## Proof depends on
-
-None; this page records defining conditions.
-
-## Expansion
+- [Subdifferential of a convex function](../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Section 2.1, Notation; Section 3, Master Theorem and Assumptions 1 and 2; Appendix A, Scalarization, vector Moreau-envelope definition. Numbering follows the arXiv copy 1601.06233, v1.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Section 2.1, Notation; Section 3, Master Theorem and Assumptions 1 and 2; Appendix A, Scalarization, vector Moreau-envelope definition. (arXiv:1601.06233v1)

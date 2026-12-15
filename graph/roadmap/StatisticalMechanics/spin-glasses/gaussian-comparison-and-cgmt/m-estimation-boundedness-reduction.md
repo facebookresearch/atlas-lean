@@ -12,17 +12,9 @@ $$
 
 ## Depends on
 
-- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): $J_n$ and the bounded and unbounded primary minimizations.
-- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): minimizing radius $\alpha_*$.
-
-## Proof depends on
-
-- Appendix A, Boundedness of the Error, proof of Lemma A.1.
-
-## Expansion
-
-Supply the proof of Lemma A.1.
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Boundedness of the Error, Lemma A.1. Numbering follows the arXiv copy 1601.06233, v1.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Boundedness of the Error, Lemma A.1. (arXiv:1601.06233v1)

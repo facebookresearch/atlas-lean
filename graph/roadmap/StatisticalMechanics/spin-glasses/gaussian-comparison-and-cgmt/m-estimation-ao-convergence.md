@@ -38,19 +38,18 @@ $$
 
 ## Depends on
 
-- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): summary-functional convergence and regularity conditions.
-- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): $g,h,z,x_0$ and auxiliary setting.
-- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): $\mathcal R_n$, $\phi$, $\mathcal D$, deterministic costs, and minimizing radius.
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
 
 ## Proof depends on
 
-- Proof of the auxiliary-optimization convergence properties.
-- Supporting results for the auxiliary-optimization convergence properties and the summary-functional assumptions.
+- [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md)
 
 ## Expansion
 
-Supply the random-objective convention at $\beta=0$. Supply the proofs of the pointwise convergence, convexity, concavity, random cost bounds, and strict deterministic separation. Supply the extended-real and empty-set cost conventions. Supply the CGMT transfer argument using the displayed inequalities.
+- Define the random scalar objective $\mathcal R_n$ at $\beta=0$ (Thrampoulidis–Abbasi–Hassibi, Appendix A, Scalarization).
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Lemma A.5 (a) and (b)(i)–(iii); Appendix A, Convergence properties of the (AO), proof of Lemma A.5; Appendix B, steps supporting Lemma A.5 and the summary-functional assumptions. Numbering follows the arXiv copy 1601.06233, v1.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Lemma A.5 (a) and (b)(i)–(iii); Appendix A, Convergence properties of the (AO), proof of Lemma A.5; Appendix B, steps supporting Lemma A.5 and the summary-functional assumptions. (arXiv:1601.06233v1)

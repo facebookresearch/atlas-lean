@@ -23,11 +23,7 @@ $$
 
 Here $v$ and $u$ are the residual and equality-constraint dual variables.
 
-For $s\in\mathbb R^n$, define the [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md) of $f$ by
-
-$$
-f^*(s):=\sup_{x\in\mathbb R^n}\{s^Tx-f(x)\}.
-$$
+Write $f^*$ for the [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md) of $f$.
 
 With the standard Gaussian vectors $g\in\mathbb R^m,h\in\mathbb R^n$ of the [primary and auxiliary Gaussian comparison setting](gaussian-bilinear-primary-and-auxiliary-optimization.md), the vector auxiliary optimization is
 
@@ -42,18 +38,14 @@ Denote this auxiliary optimal cost by $\phi(g,h)$, suppressing $z,x_0$ from the 
 
 ## Depends on
 
-- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): model and convex loss and regularizer.
-- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): Gaussian primary and auxiliary formulations.
-- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md): $f^*$.
-
-## Proof depends on
-
-None; this page defines optimization problems.
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
+- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md)
+- [Fenchel conjugate](../../../Analysis/convex-analysis-and-variations/fenchel-moreau-theorem/fenchel-conj.md)
 
 ## Expansion
 
-Supply the residual-variable scaling in the Lagrange-dual reformulation, reconciling the equality-constrained expression $\mathcal L(\sqrt n v)$ with $v=z-\sqrt nAw$ and the displayed dual terms $\mathcal L(v)$ and $-u^Tv$. Supply the extended-real conventions for $f^*$ and the optimization costs. Supply the convention for a restricted problem with an empty feasible set.
+- Define the optimal cost of a restricted auxiliary problem with an empty feasible set (Thrampoulidis–Abbasi–Hassibi, Appendix A, The CGMT for M-estimators).
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Section 2.1, Notation; Appendix A, Preliminaries and The CGMT for M-estimators: Boundedness of the Error, Identifying the (PO), and The (AO). Numbering follows the arXiv copy 1601.06233, v1.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Section 2.1, Notation; Appendix A, Preliminaries and The CGMT for M-estimators: Boundedness of the Error, Identifying the (PO), and The (AO). (arXiv:1601.06233v1)

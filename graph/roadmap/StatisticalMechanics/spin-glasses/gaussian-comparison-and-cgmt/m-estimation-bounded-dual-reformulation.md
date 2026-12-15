@@ -14,18 +14,10 @@ is equivalent to $\min_{w\in\mathcal S_w}J_n(w)$ with probability approaching on
 
 ## Depends on
 
-- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): bounded-noise-or-bounded-subgradient condition.
-- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): bounded primary and bounded dual problems.
-- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): $\alpha_*$.
-
-## Proof depends on
-
-- Appendix A, Identifying the (PO), Lagrange-dual reformulation and proof of Lemma A.2.
-
-## Expansion
-
-Supply the proof of Lemma A.2, including the dual-variable bound under Assumption 1(b), and the meaning of the equivalence of the two optimizations. Resolve the residual scaling in the preceding equality-constrained formulation as identified on the normalized comparison-problems page.
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Identifying the (PO), Lemma A.2. Numbering follows the arXiv copy 1601.06233, v1.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Appendix A, Identifying the (PO), Lemma A.2. (arXiv:1601.06233v1)

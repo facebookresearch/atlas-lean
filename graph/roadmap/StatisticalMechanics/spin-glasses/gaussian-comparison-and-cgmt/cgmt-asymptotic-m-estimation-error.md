@@ -34,30 +34,25 @@ $$
 
 ## Depends on
 
-- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): model, envelopes, summary functionals, and their convergence, subgradient and regularity conditions.
-- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): normalized error and specialized primary and auxiliary problems.
-- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md): deterministic objective, minimizing radius, and boundary branches.
-- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): Gaussian primary and auxiliary formulations.
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): minimizer concentration transfer.
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
+- [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
+- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md)
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md)
 
 ## Proof depends on
 
-- [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md): Appendix A, Lemma A.1.
-- [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md): Appendix A, Lemma A.2 and Assumption 1(b).
-- [CGMT transfer for the regularized M-estimation error](m-estimation-cgmt-transfer.md): Appendix A, Lemma A.3.
-- [Scalarization of the M-estimation auxiliary optimization](m-estimation-ao-scalarization.md): Appendix A, Lemma A.4.
-- [Convergence properties of the M-estimation auxiliary optimization](m-estimation-ao-convergence.md): Appendix A, Lemma A.5.
-- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): the primary and auxiliary comparison pair.
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): Theorem 7.1 and Corollary 7.1.
-- Appendix A, Putting all the Pieces Together, proof of the Master Theorem; the other proofs in Appendix A and Appendix B.
+- [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md)
+- [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md)
+- [CGMT transfer for the regularized M-estimation error](m-estimation-cgmt-transfer.md)
+- [Scalarization of the M-estimation auxiliary optimization](m-estimation-ao-scalarization.md)
+- [Convergence properties of the M-estimation auxiliary optimization](m-estimation-ao-convergence.md)
+- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md)
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md)
 
 ## Expansion
 
-Follow Appendix A's four stages. First supply the normalized primary problem and its boundedness reduction (Lemma A.1), together with the bounded dual reformulation under Assumption 1(b) (Lemma A.2). Second supply the CGMT transfer criterion for M-estimators (Lemma A.3), using the linked primary and auxiliary Gaussian optimization and CGMT pages. Third supply the scalarization of the vector auxiliary problem, equality of optimal costs, convexity–concavity, and interchange of infimum and supremum (Lemma A.4). Fourth supply the pointwise convergence and one-sided cost bounds with strict deterministic separation (Lemma A.5).
-
-For the assembly in Putting all the Pieces Together, combine Lemma A.4's cost identification and Lemma A.5's unrestricted upper bound, restricted lower bound, and strict deterministic gap, followed by Lemma A.3's concentration transfer and Lemma A.1's bounded-to-unbounded reduction. Supply the proofs of these lemmas (the rest of Appendix A and Appendix B). Lemma numbers follow the arXiv copy 1601.06233, v1.
-
-Supply the scalar auxiliary objective's $\beta=0$ convention, the resolution of its $\alpha=0$ regularizer sign, and the extended-real and empty-set conventions. Resolve the residual scaling in the dual reformulation. Supply the source hypotheses and proof of the separable expectation specialization in the statement.
+- Prove that for separable $\mathcal L(v)=\sum_{i=1}^m\ell(v_i)$ and $f(x)=\sum_{j=1}^n\tilde f(x_j)$ with empirical distributions converging to $P_Z$ and $P_X$, $L(c,\tau)=\mathbb E[e_\ell(cG+Z;\tau)-\ell(Z)]$ and $F(c,\tau)=\mathbb E[e_{\tilde f}(cH+X_0;\tau)-\tilde f(X_0)]$ (Thrampoulidis–Abbasi–Hassibi, Section III).
 
 ## Sources
 

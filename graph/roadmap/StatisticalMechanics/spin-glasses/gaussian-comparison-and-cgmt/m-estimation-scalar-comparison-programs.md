@@ -10,7 +10,7 @@ $$
 -\begin{cases}
 \displaystyle\frac{\alpha\tau_h}{2}+\frac{\beta^2\alpha}{2\tau_h}\frac{\|h\|_2^2}{n}
 -\frac\lambda n e_f\left(\frac{\beta\alpha}{\tau_h}h+x_0;\frac{\alpha\lambda}{\tau_h}\right),&\alpha>0,\\
-\displaystyle\frac\lambda n f(x_0),&\alpha=0.
+\displaystyle-\frac\lambda n f(x_0),&\alpha=0.
 \end{cases}\right\}.
 $$
 
@@ -70,17 +70,13 @@ When the minimizing radius for $\mathcal A=[0,\infty)$ is unique and finite, den
 
 ## Depends on
 
-- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md): $e_{\mathcal L},e_f,L,F,L_0$ and $\delta$.
-- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md): scalarization's vector problem and bounds.
-
-## Proof depends on
-
-None; this page records the scalar optimization definitions.
+- [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
+- [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
 
 ## Expansion
 
-Supply the endpoint definition of $e_{\mathcal L}(\alpha g+z;\tau_g/\beta)$ at $\beta=0$ for the random scalar objectives. Supply a reconciliation of the displayed subtraction of $\lambda f(x_0)/n$ at $\alpha=0$ with the vector auxiliary objective's positive regularizer term. Supply the extended-real and empty-set conventions, including the $L_0=+\infty$, $\beta=0$ case.
+- Define the scalar objectives at $\beta=0$, including the case $L_0=+\infty$ (Thrampoulidis–Abbasi–Hassibi, Appendix A, Scalarization).
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Section 3, Master Theorem; Appendix A, Scalarization, Convergence analysis, and Lemma A.5, deterministic comparison program. Numbering follows the arXiv copy 1601.06233, v1.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Section 3, Master Theorem; Appendix A, Scalarization, Convergence analysis, and Lemma A.5, deterministic comparison program (arXiv:1601.06233v1); misprint: the source prints $+\frac{\lambda}{n}f(x_0)$ in the subtracted $\alpha=0$ branch, which contradicts the $\alpha\to0^+$ limit of the $\alpha>0$ branch.
