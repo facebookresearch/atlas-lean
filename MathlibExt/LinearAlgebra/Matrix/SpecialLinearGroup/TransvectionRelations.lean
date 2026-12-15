@@ -50,8 +50,11 @@ private theorem coe_transvection_mul_transvection_of_ne {i j k l : ι} (hij : i 
   simp only [coe_mul, transvection_coe, add_mul, mul_add, one_mul, mul_one,
     single_mul_single_of_ne _ _ _ _ hjk, add_zero, add_assoc]
 
-/-- Transvections in one column commute: `E_ik(x) E_jk(y) = E_jk(y) E_ik(x)` when `i ≠ k` and
-`j ≠ k`. -/
+/-- **Transvections in one column commute.** Let $R$ be a commutative ring, $\iota$ a finite index
+set, and for distinct $a, b \in \iota$ and $c \in R$ let $E_{ab}(c) = 1 + c\, e_{ab}$ be the
+elementary transvection in $\mathrm{SL}_\iota(R)$, where $e_{ab}$ is the matrix unit. If
+$i, j, k \in \iota$ with $i \ne k$ and $j \ne k$, then $E_{ik}(x) E_{jk}(y) = E_{jk}(y) E_{ik}(x)$
+for all $x, y \in R$; the case $i = j$ is included. -/
 theorem transvection_mul_transvection_comm_of_col (hik : i ≠ k) (hjk : j ≠ k) (x y : R) :
     transvection hik x * transvection hjk y = transvection hjk y * transvection hik x := by
   apply Subtype.ext
@@ -59,11 +62,19 @@ theorem transvection_mul_transvection_comm_of_col (hik : i ≠ k) (hjk : j ≠ k
     coe_transvection_mul_transvection_of_ne hjk hik hik.symm]
   abel
 
-/-- The product `E_ik(v.1) E_jk(v.2)` of two transvections in column `k`. -/
+/-- **Product of two transvections in one column.** Let $R$ be a commutative ring, $\iota$ a finite
+index set, and for distinct $a, b \in \iota$ and $c \in R$ let $E_{ab}(c) = 1 + c\, e_{ab}$ be
+the elementary transvection in $\mathrm{SL}_\iota(R)$, where $e_{ab}$ is the matrix unit. For
+$i, j, k \in \iota$ with $i \ne k$ and $j \ne k$, the map $R^2 \to \mathrm{SL}_\iota(R)$,
+$(x, y) \mapsto E_{ik}(x) E_{jk}(y)$; the case $i = j$ is included. -/
 def columnTransvection (hik : i ≠ k) (hjk : j ≠ k) (v : R × R) : SpecialLinearGroup ι R :=
   transvection hik v.1 * transvection hjk v.2
 
-/-- `columnTransvection hik hjk` turns sums into products. -/
+/-- **The product of two transvections in one column is additive.** Let $R$ be a commutative ring,
+$\iota$ a finite index set, and for distinct $a, b \in \iota$ and $c \in R$ let
+$E_{ab}(c) = 1 + c\, e_{ab}$ be the elementary transvection in $\mathrm{SL}_\iota(R)$, where
+$e_{ab}$ is the matrix unit. For $i, j, k \in \iota$ with $i \ne k$ and $j \ne k$, write
+$P(x, y) = E_{ik}(x) E_{jk}(y)$. Then $P(v + w) = P(v) P(w)$ for all $v, w \in R^2$. -/
 theorem columnTransvection_add (hik : i ≠ k) (hjk : j ≠ k) (v w : R × R) :
     columnTransvection hik hjk (v + w) =
       columnTransvection hik hjk v * columnTransvection hik hjk w := by
@@ -80,8 +91,12 @@ theorem columnTransvection_snd (hik : i ≠ k) (hjk : j ≠ k) (y : R) :
     columnTransvection hik hjk (0, y) = transvection hjk y := by
   simp [columnTransvection, transvection_coeff_zero]
 
-/-- `E_ij(c)` acts on column `k` by `(x, y) ↦ (x + c y, y)`:
-`E_ij(c) E_ik(x) E_jk(y) = E_ik(x + c y) E_jk(y) E_ij(c)`. -/
+/-- **Conjugating a column by a transvection between its rows.** Let $R$ be a commutative ring,
+$\iota$ a finite index set, and for distinct $a, b \in \iota$ and $c \in R$ let
+$E_{ab}(c) = 1 + c\, e_{ab}$ be the elementary transvection in $\mathrm{SL}_\iota(R)$, where
+$e_{ab}$ is the matrix unit. For pairwise distinct $i, j, k \in \iota$ and all $c, x, y \in R$,
+
+$$E_{ij}(c)\, E_{ik}(x) E_{jk}(y) = E_{ik}(x + c y) E_{jk}(y)\, E_{ij}(c).$$ -/
 theorem transvection_mul_columnTransvection (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (c : R)
     (v : R × R) :
     transvection hij c * columnTransvection hik hjk v =
@@ -93,8 +108,12 @@ theorem transvection_mul_columnTransvection (hij : i ≠ j) (hik : i ≠ k) (hjk
     single_add]
   abel
 
-/-- `E_ji(c)` acts on column `k` by `(x, y) ↦ (x, y + c x)`:
-`E_ji(c) E_ik(x) E_jk(y) = E_ik(x) E_jk(y + c x) E_ji(c)`. -/
+/-- **Conjugating a column by the opposite transvection between its rows.** Let $R$ be a commutative
+ring, $\iota$ a finite index set, and for distinct $a, b \in \iota$ and $c \in R$ let
+$E_{ab}(c) = 1 + c\, e_{ab}$ be the elementary transvection in $\mathrm{SL}_\iota(R)$, where
+$e_{ab}$ is the matrix unit. For pairwise distinct $i, j, k \in \iota$ and all $c, x, y \in R$,
+
+$$E_{ji}(c)\, E_{ik}(x) E_{jk}(y) = E_{ik}(x) E_{jk}(y + c x)\, E_{ji}(c).$$ -/
 theorem transvection_mul_columnTransvection_swap (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
     (c : R) (v : R × R) :
     transvection hij.symm c * columnTransvection hik hjk v =
@@ -105,8 +124,15 @@ theorem transvection_mul_columnTransvection_swap (hij : i ≠ j) (hik : i ≠ k)
     single_mul_single_of_ne _ _ _ _ hjk.symm, add_zero, single_add]
   abel
 
-/-- **Commutator relation.** For pairwise distinct `i, j, k`,
-`E_ij(a) E_jk(b) E_ij(-a) E_jk(-b) = E_ik(a b)`. -/
+/-- **Commutator relation for elementary transvections.** Let $R$ be a commutative ring, $\iota$ a
+finite index set, and for distinct $a, b \in \iota$ and $c \in R$ let
+$E_{ab}(c) = 1 + c\, e_{ab}$ be the elementary transvection in $\mathrm{SL}_\iota(R)$, where
+$e_{ab}$ is the matrix unit. For pairwise distinct $i, j, k \in \iota$ and all $a, b \in R$,
+
+$$E_{ij}(a)\, E_{jk}(b)\, E_{ij}(-a)\, E_{jk}(-b) = E_{ik}(a b).$$
+
+Source: one of the relations defining the Steinberg group in §5 of J. Milnor, *Introduction to
+algebraic K-theory*, Ann. of Math. Stud. 72, Princeton University Press (1971). -/
 theorem transvection_commutator (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) (a b : R) :
     transvection hij a * transvection hjk b * transvection hij (-a) * transvection hjk (-b) =
       transvection hik (a * b) := by
@@ -117,8 +143,10 @@ theorem transvection_commutator (hij : i ≠ j) (hjk : j ≠ k) (hik : i ≠ k) 
     neg_mul, mul_neg, ← single_neg]
   abel
 
-/-- If `ι` has two distinct indices, the special linear group has at least `|R|` elements: the
-transvections `E_ij(c)` are pairwise distinct. -/
+/-- **A special linear group with two indices has at least as many elements as its ring.** Let $R$
+be a finite commutative ring and $\iota$ a finite index set with two distinct elements. Then
+$\lvert R \rvert \le \lvert \mathrm{SL}_\iota(R) \rvert$, where $\mathrm{SL}_\iota(R)$ is the group
+of $\iota \times \iota$ matrices over $R$ of determinant $1$. -/
 theorem card_le_card_specialLinearGroup [Fintype R] [DecidableEq R] (hij : i ≠ j) :
     Fintype.card R ≤ Fintype.card (SpecialLinearGroup ι R) := by
   refine Fintype.card_le_of_injective (fun c => transvection hij c) fun c d h => ?_

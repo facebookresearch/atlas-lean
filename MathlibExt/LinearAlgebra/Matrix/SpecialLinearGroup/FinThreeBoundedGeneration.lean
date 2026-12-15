@@ -58,8 +58,11 @@ private theorem diagPairList_prod {p q : Fin 3} (hpq : p ≠ q) {a : F} (ha : a 
   rw [Matrix.GeneralLinearGroup.diagonal_pair_eq_transvection_mul hpq ha]
   simp [diagPairList, TransvectionStruct.toMatrix, Matrix.mul_assoc]
 
-/-- **Bounded generation of `SL₃(F)`.** Every element of `SL₃(F)`, `F` a field, is the product of
-a list of at most `17` elementary transvections. -/
+/-- **Bounded generation of $\mathrm{SL}_3$ over a field.** Let $F$ be a field. Every
+$g \in \mathrm{SL}_3(F)$ is a product $g = \tau_1 \tau_2 \cdots \tau_m$ with $m \le 17$, where each
+$\tau_l$ is an elementary transvection $1 + c\, e_{ab}$ with $a \ne b$ in $\{0, 1, 2\}$,
+$c \in F$ (possibly $0$) and $e_{ab}$ the matrix unit; the empty product, $m = 0$, is the
+identity. -/
 theorem exists_list_transvectionStruct_prod_eq_fin_three (g : SpecialLinearGroup (Fin 3) F) :
     ∃ L : List (TransvectionStruct (Fin 3) F), L.length ≤ 17 ∧
       g = (L.map TransvectionStruct.toSpecialLinearGroup).prod := by

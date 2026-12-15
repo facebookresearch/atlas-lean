@@ -43,8 +43,10 @@ open Finset ComplexConjugate
 
 variable {p : ℕ}
 
-/-- The pairing `planeDot ξ v = ξ.1 * v.1 + ξ.2 * v.2` of the plane `ZMod p × ZMod p` with
-itself. -/
+/-- **Dot product on the plane over $\mathbb{Z}/p\mathbb{Z}$.** For $p \in \mathbb{N}$, the map
+$(\mathbb{Z}/p\mathbb{Z})^2 \times (\mathbb{Z}/p\mathbb{Z})^2 \to \mathbb{Z}/p\mathbb{Z}$,
+$(\xi, v) \mapsto \xi \cdot v = \xi_1 v_1 + \xi_2 v_2$; for $p = 0$, $\mathbb{Z}/0\mathbb{Z}$ is
+$\mathbb{Z}$. -/
 def planeDot (ξ v : ZMod p × ZMod p) : ZMod p :=
   ξ.1 * v.1 + ξ.2 * v.2
 
@@ -60,8 +62,11 @@ theorem planeDot_sub (ξ v w : ZMod p × ZMod p) :
 
 variable [NeZero p]
 
-/-- Orthogonality on the plane: `∑ ξ, stdAddChar (planeDot ξ c)` is `p²` if `c = 0` and `0`
-otherwise. -/
+/-- **Orthogonality of the characters of the plane.** Let $p$ be a positive integer and
+$e_p(a) = \exp(2 \pi i a / p)$ for $a \in \mathbb{Z}/p\mathbb{Z}$. For every
+$c \in (\mathbb{Z}/p\mathbb{Z})^2$,
+$\sum_{\xi \in (\mathbb{Z}/p\mathbb{Z})^2} e_p(\xi \cdot c)$ equals $p^2$ if $c = 0$ and $0$
+otherwise, where $\xi \cdot c = \xi_1 c_1 + \xi_2 c_2$. -/
 theorem sum_stdAddChar_planeDot (c : ZMod p × ZMod p) :
     ∑ ξ : ZMod p × ZMod p, ZMod.stdAddChar (planeDot ξ c) = if c = 0 then (p : ℂ) ^ 2 else 0 := by
   have h := MetaMathlibExt.sum_stdAddChar_dot (N := p) ![c.1, c.2]
@@ -78,9 +83,15 @@ theorem sum_stdAddChar_planeDot (c : ZMod p × ZMod p) :
 
 variable {G : Type*} [Group G]
 
-/-- The `ξ`-component of `F` along `φ`:
-$F_\xi(g) = p^{-2} \sum_v \overline{\chi_\xi(v)}\, F(\varphi(v) g)$, with
-`χ_ξ v = stdAddChar (planeDot ξ v)`. -/
+/-- **Fourier component along a map of the plane.** Let $p$ be a positive integer,
+$e_p(a) = \exp(2 \pi i a / p)$ for $a \in \mathbb{Z}/p\mathbb{Z}$, $G$ a group,
+$\varphi : (\mathbb{Z}/p\mathbb{Z})^2 \to G$ a map, $\xi \in (\mathbb{Z}/p\mathbb{Z})^2$ and
+$F : G \to \mathbb{C}$. The $\xi$-component of $F$ along $\varphi$ is the function
+$F_\xi : G \to \mathbb{C}$ given by
+
+$$F_\xi(g) = p^{-2} \sum_{v \in (\mathbb{Z}/p\mathbb{Z})^2} e_p(-\xi \cdot v)\, F(\varphi(v)\, g),$$
+
+where $\xi \cdot v = \xi_1 v_1 + \xi_2 v_2$. -/
 noncomputable def planeComponent (φ : ZMod p × ZMod p → G) (ξ : ZMod p × ZMod p) (F : G → ℂ) :
     G → ℂ :=
   fun g => ((p : ℂ) ^ 2)⁻¹ * ∑ v, ZMod.stdAddChar (-planeDot ξ v) * F (φ v * g)
@@ -90,7 +101,14 @@ theorem planeComponent_sub (φ : ZMod p × ZMod p → G) (ξ : ZMod p × ZMod p)
   funext g
   simp [planeComponent, mul_sub, Finset.sum_sub_distrib]
 
-/-- Translating by `φ w` multiplies the `ξ`-component by `stdAddChar (planeDot ξ w)`. -/
+/-- **Fourier components of a translate along an additive map.** Let $p$ be a positive integer,
+$e_p(a) = \exp(2 \pi i a / p)$ for $a \in \mathbb{Z}/p\mathbb{Z}$, $G$ a group and
+$\varphi : (\mathbb{Z}/p\mathbb{Z})^2 \to G$ with $\varphi(v + w) = \varphi(v) \varphi(w)$ for all
+$v, w$. For $F : G \to \mathbb{C}$ and $\xi$ in the plane, let $F_\xi$ be the $\xi$-component
+$F_\xi(g) = p^{-2} \sum_{v} e_p(-\xi \cdot v)\, F(\varphi(v)\, g)$, where
+$\xi \cdot v = \xi_1 v_1 + \xi_2 v_2$. Then for all $\xi, w \in (\mathbb{Z}/p\mathbb{Z})^2$, the
+$\xi$-component of the left translate $g \mapsto F(\varphi(w)\, g)$ is
+$e_p(\xi \cdot w)\, F_\xi$. -/
 theorem planeComponent_leftTranslate_of_add (φ : ZMod p × ZMod p → G)
     (hφ : ∀ v w, φ (v + w) = φ v * φ w) (ξ w : ZMod p × ZMod p) (F : G → ℂ) :
     planeComponent φ ξ (leftTranslate (φ w) F) =
@@ -109,9 +127,16 @@ theorem planeComponent_leftTranslate_of_add (φ : ZMod p × ZMod p → G)
   rw [this, ← Finset.mul_sum]
   ring
 
-/-- If `t * φ v = φ (A v) * t` and `planeDot ξ' (A v) = planeDot ξ v` for all `v`, then
-translating by `t` maps the `ξ'`-component to the `ξ`-component:
-`planeComponent φ ξ (leftTranslate t F) = leftTranslate t (planeComponent φ ξ' F)`. -/
+/-- **Fourier components of a translate by a conjugating element.** Let $p$ be a positive integer,
+$e_p(a) = \exp(2 \pi i a / p)$ for $a \in \mathbb{Z}/p\mathbb{Z}$, $G$ a group,
+$\varphi : (\mathbb{Z}/p\mathbb{Z})^2 \to G$ a map, and for $F : G \to \mathbb{C}$ and $\xi$ in
+the plane let $F_\xi$ be the $\xi$-component
+$F_\xi(g) = p^{-2} \sum_{v} e_p(-\xi \cdot v)\, F(\varphi(v)\, g)$, where
+$\xi \cdot v = \xi_1 v_1 + \xi_2 v_2$. Let $t \in G$, $A$ a bijection of
+$(\mathbb{Z}/p\mathbb{Z})^2$ with $t\, \varphi(v) = \varphi(A v)\, t$ for all $v$, and $\xi, \xi'$
+points of the plane with $\xi' \cdot A v = \xi \cdot v$ for all $v$. Then for every
+$F : G \to \mathbb{C}$, the $\xi$-component of the left translate $g \mapsto F(t g)$ is the left
+translate $g \mapsto F_{\xi'}(t g)$ of the $\xi'$-component of $F$. -/
 theorem planeComponent_leftTranslate_of_conj (φ : ZMod p × ZMod p → G) (t : G)
     (A : ZMod p × ZMod p ≃ ZMod p × ZMod p) (ht : ∀ v, t * φ v = φ (A v) * t)
     (ξ ξ' : ZMod p × ZMod p) (hdot : ∀ v, planeDot ξ' (A v) = planeDot ξ v) (F : G → ℂ) :
@@ -153,7 +178,15 @@ private theorem sum_sq_norm_fourier (u : ZMod p × ZMod p → ℂ) :
 
 variable [Fintype G]
 
-/-- **Plancherel.** `∑ ξ, ‖planeComponent φ ξ F‖² = ‖F‖²` for the `L²` norms on `G`. -/
+/-- **Plancherel formula along a map of the plane.** Let $p$ be a positive integer,
+$e_p(a) = \exp(2 \pi i a / p)$ for $a \in \mathbb{Z}/p\mathbb{Z}$, $G$ a finite group,
+$\varphi : (\mathbb{Z}/p\mathbb{Z})^2 \to G$ any map and $F : G \to \mathbb{C}$. For $\xi$ in the
+plane let $F_\xi(g) = p^{-2} \sum_{v} e_p(-\xi \cdot v)\, F(\varphi(v)\, g)$, where
+$\xi \cdot v = \xi_1 v_1 + \xi_2 v_2$. Then
+
+$$\sum_{\xi \in (\mathbb{Z}/p\mathbb{Z})^2} \Vert F_\xi \Vert_2^2 = \Vert F \Vert_2^2,$$
+
+where $\lVert H \rVert_2^2 = \sum_{g \in G} \lvert H(g) \rvert^2$. -/
 theorem sum_sq_norm_toLp_planeComponent (φ : ZMod p × ZMod p → G) (F : G → ℂ) :
     ∑ ξ, ‖WithLp.toLp 2 (planeComponent φ ξ F)‖ ^ 2 = ‖WithLp.toLp 2 F‖ ^ 2 := by
   have hp : (p : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne p)
