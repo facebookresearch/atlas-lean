@@ -16,13 +16,14 @@ Applying 2 or 3 to each basic artificial index in turn ends with a basis $B'$ ma
 
 ## Remarks
 
-The source states, of the outcomes of the simplex method on the auxiliary program: "$w'$ is reduced to zero but some artificial variables remain in the basis. These artificial variables must be at zero level since, for this solution, $-w' = \sum_{i=1}^m x^a_i = 0$. Suppose that the $i$th variable ofthe basis is artificial. We may pivot on any nonzero (not necessarily positive) element $\bar a_{ij}$ of row $i$ corresponding to a non-artificial variable $x_j$. Since $\bar b_i = 0$, no change in the solution or in $w'$ will result. […] By repeating this for all artificial variables in the basis, we obtain a basis consisting only of original variables." and "We might be unsuccessful in driving one artificial variable out the basis if $\bar a_{ij} = 0$ for $j = 1, \ldots, n$. However, this means that we have arrived at a zero row in the original matrix by performing elementary row operations, implying that the constraint is redundant. We can delete this constraint and continue in phase II with a basis of lower dimension." (§2.5, outcome 3, p. LP-16), and, of a final basis of original variables: "we simply delete the columns corresponding to the artificial variables" (outcome 1, p. LP-15).
+The source's claims beyond the statement above. Of the outcomes of the simplex method on the auxiliary program, the source states: "$w'$ is reduced to zero but some artificial variables remain in the basis. These artificial variables must be at zero level since, for this solution, $-w' = \sum_{i=1}^m x^a_i = 0$. Suppose that the $i$th variable ofthe basis is artificial. We may pivot on any nonzero (not necessarily positive) element $\bar a_{ij}$ of row $i$ corresponding to a non-artificial variable $x_j$. Since $\bar b_i = 0$, no change in the solution or in $w'$ will result. […] By repeating this for all artificial variables in the basis, we obtain a basis consisting only of original variables." and "We might be unsuccessful in driving one artificial variable out the basis if $\bar a_{ij} = 0$ for $j = 1, \ldots, n$. However, this means that we have arrived at a zero row in the original matrix by performing elementary row operations, implying that the constraint is redundant. We can delete this constraint and continue in phase II with a basis of lower dimension." (§2.5, outcome 3, p. LP-16), and, of a final basis of original variables: "we simply delete the columns corresponding to the artificial variables" (outcome 1, p. LP-15).
 
 ## Depends on
 
 - [Phase I auxiliary program](phase-i-auxiliary-program.md)
 - [Simplex dictionary, reduced costs, and pivot step](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/simplex-dictionary-and-reduced-costs.md)
 - [Is Feasible Basis](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/is-feasible-basis.md)
+- [Elementary row operations and pivots preserve the solutions of a linear system](pivot-preserves-the-solutions-of-a-linear-system.md)
 
 ## Proof depends on
 
