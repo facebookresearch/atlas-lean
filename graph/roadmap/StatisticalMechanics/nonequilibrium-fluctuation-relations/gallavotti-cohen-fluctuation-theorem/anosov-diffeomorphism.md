@@ -24,7 +24,7 @@ $$
 \|D_x(f^{-n})w\|\le C\theta^{-n}\|w\|.
 $$
 
-Here $f^n$ and $f^{-n}$ are the iterates of $f$ and its inverse, respectively, and $f^0$ is the identity.
+Here $f^n$ and $f^{-n}$ are the iterates of $f$ and its inverse, respectively, and $f^0$ is the identity. The vector quantifiers include the zero vector, and the time quantifier includes $n=0$.
 
 ## Depends on
 

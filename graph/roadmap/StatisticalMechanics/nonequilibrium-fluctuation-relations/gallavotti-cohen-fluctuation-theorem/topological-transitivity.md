@@ -8,7 +8,7 @@ $$
 \overline{\{f^t(x):t\in\mathcal T\}}^{\,B}=B.
 $$
 
-The bar denotes closure in $B$.
+The bar denotes closure in $B$. The defining condition requires $x\in B$, including when $B=\varnothing$; in that case the existential condition is false.
 
 ## Depends on
 
