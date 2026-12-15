@@ -14,14 +14,11 @@ The poles are outside $K$, so $f$ is holomorphic on a neighborhood of $K$. There
 
 ## Proof depends on
 
+- [Polynomial approximation on a compact set with connected complement](../../complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/rational-approximation-with-prescribed-poles/polynomial-approximation-with-connected-complement.md): applies on the compact square with connected complement.
 - [Meromorphic Order At eval div](../../complex-analysis/cauchy-theory/meromorphic-functions-on-the-riemann-sphere/meromorphic-order-at-eval-div.md): the two denominator roots are simple and the numerator never vanishes. Neither pole belongs to $K$.
 - [Identity theorem for holomorphic maps](../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/holomorphic-identity-on-connected-comple.md): if a Taylor disc contained a pole, multiplying its holomorphic sum by $(z-1.1)(z+1.1)$ would give $1$ near the center and hence throughout the disc, which is impossible at the pole.
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md): take a sufficiently small closed disc around the center that misses both poles. There the Taylor sum agrees locally with $f$, which starts the identity-theorem argument.
 - [Tail of a geometric series](../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md) and [A dominated series of holomorphic functions is holomorphic](../../complex-analysis/cauchy-theory/holomorphic-sum-of-dominated-series.md): if the Taylor series converged at distance $s$ from its center, its terms there would be bounded. On each smaller disc of radius $r<s$ the Taylor terms are then bounded by a constant times $(r/s)^n$, so their sum is holomorphic there.
-
-## Expansion
-
-Attach polynomial approximation for a compact planar set with connected spherical complement (the $S=\{\infty\}$ case of Lebl, Theorem 9.2.3, p. 212), applied to the closed square.
 
 ## Related topics
 
@@ -30,4 +27,4 @@ Attach polynomial approximation for a compact planar set with connected spherica
 
 ## Sources
 
-- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=208), v1.10 (November 5, 2026), §9.1, paragraph **after** Example 9.1.1, printed p. 208, for the function, the failure of a single Taylor expansion to cover the square, and the announced existence of polynomial approximants. The comparison of corner and pole distances in the description is an independent verification of the disc obstruction. Uniform polynomial approximation follows from [§9.2, Theorem 9.2.3, p. 212](https://www.jirka.org/ca/ca.pdf#page=212), taking the pole set to be the point at infinity. An explicit formula for approximants is posed as an exercise in [Exercise 9.1.1, p. 209](https://www.jirka.org/ca/ca.pdf#page=209); none is asserted here. For divergence outside the radius see [§2.3, Proposition 2.3.2, p. 42](https://www.jirka.org/ca/ca.pdf#page=42).
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=208), v1.10 (November 5, 2026), §9.1, second paragraph after Example 9.1.1, printed p. 208, for the function, the failure of a single Taylor expansion to cover the square, and the announced existence of polynomial approximants.
