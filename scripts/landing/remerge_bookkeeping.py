@@ -45,10 +45,10 @@ worktree as data, each in a child with a scrubbed environment: no token, credent
 setting, a PATH with no folder of the worktree, an empty home, and a Git that reads no user or system configuration and
 reaches no network. No Git command on the worktree, its own or a child's, runs a hook, filter, Git LFS or submodule. A
 head that changes any file it runs (the modules of main's scripts/ it uses, found by reading their imports, and
-website/mkdocs.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check files out
-(.gitattributes at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the merge's
-cannot differ, and a child refuses any import that would load a file of the worktree. With the files resolved it runs,
-so: main's card_moves.py check and taxonomy tests, and the installed `autoform check graph`, each skipped when it
+scripts/graph/site_markdown.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check
+files out (.gitattributes at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the
+merge's cannot differ, and a child refuses any import that would load a file of the worktree. With the files resolved it
+runs, so: main's card_moves.py check and taxonomy tests, and the installed `autoform check graph`, each skipped when it
 cannot run here. It does not run `scripts/check.sh`, which runs the checkout's own scripts and tests: CI runs it on the
 pushed head. --proof writes the mechanical proof as JSON: the merge's tree compared with Git's own merge of the head and
 main, identical outside the resolved files, every one of them a bookkeeping file, and for each resolved file the rows of
@@ -120,10 +120,10 @@ SCRATCH_IDENTITY = {"GIT_AUTHOR_NAME": "remerge-bookkeeping", "GIT_AUTHOR_EMAIL"
 EXIT_RESOLVED, EXIT_ERROR, EXIT_REFUSED, EXIT_CLEAN, EXIT_CHECKS = 0, 1, 2, 3, 4
 OUTPUT_TAIL = 40  # lines of a check's output kept in the report
 # The code this script runs on the merge, always main's (see Sandbox): these entry points of main's scripts/, every
-# module of main's scripts/ they import, found by reading their sources, and the site configuration, whose Markdown
-# extensions the sync and Autoform load by name.
+# module of main's scripts/ they import, found by reading their sources, and the sync's list of the site's Markdown
+# extensions, which it loads by name.
 PINNED_ENTRIES = ("sync_wiki", "card_moves", "test_blueprint_taxonomy")
-SITE_CONFIG = "website/mkdocs.yml"
+SITE_CONFIG = "scripts/graph/site_markdown.yml"
 # What a child's environment keeps of this one (see child_env), and the Git settings it overrides.
 ENV_KEPT = ("PATH", "LANG", "LANGUAGE", "TZ", "TMPDIR")
 # The Git settings of every Git command that checks out, reads or stages the worktree, this script's or a child's: no
@@ -138,7 +138,7 @@ FILTER_KEYS = ("process", "smudge", "clean")
 # Files that tell Git how to check the tree out, at any depth for attributes: a head that changes one is refused, as one
 # that changes code this script runs (see git_settings).
 GIT_SETTINGS_ROOT = (".lfsconfig", ".gitmodules")
-GRAPH_CHECK_EXCLUDES = ("v1",)  # what CI's `check the graph` leaves out of its checkout
+GRAPH_CHECK_EXCLUDES = ("v1", "autoform")  # what CI's `check the graph` leaves out of its checkout
 
 
 class Refusal(Exception):
@@ -1073,8 +1073,9 @@ def checks(sandbox: Sandbox, skip: bool) -> list[dict]:
     pinned = f"main's pinned scripts at {main[:12]}:"
     autoform = autoform_command(sandbox.env()["PATH"])
     no_autoform = "" if autoform else "Autoform is not installed here (docs/infra/website.md installs it)"
-    # CI checks the graph on a checkout without the archived v1/, whose declarations would otherwise read as second
-    # definitions; it is moved aside for this check alone.
+    # CI checks the graph on a checkout without autoform/, whose Lean files are AutoformBot's test fixtures and probe
+    # templates, and without the archived v1/, whose declarations would otherwise read as second definitions; they are
+    # moved aside for this check alone.
     aside = worktree.parent / "aside"
     aside.mkdir(exist_ok=True)
     moved = [name for name in GRAPH_CHECK_EXCLUDES if (worktree / name).is_dir()]

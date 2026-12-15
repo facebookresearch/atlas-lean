@@ -53,6 +53,10 @@ PER_MERGE_GROUP = ("github.ref", "github.sha", "github.run_id",
 # The runner of ci.yml's required jobs: the standard runner, for merge groups
 # as for pull requests, pushes and manual runs.
 MERGE_GROUP_RUNNER = "ubuntu-24.04"
+# main's push / dispatch builds use the 16-core runner since #52810; merge groups
+# and PRs stay on ubuntu-24.04. The build job's runs-on, exactly as ci.yml gives it.
+BUILD_RUNNER = ("${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') "
+                "&& github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}")
 
 
 def block(lines: list[str], key: str, indent: int) -> list[str] | None:
@@ -115,7 +119,8 @@ class MergeQueueChecks(unittest.TestCase):
         for job in ("preflight", "graph", "build"):
             with self.subTest(job=job):
                 self.assertIn(check_name(job, ci[job]), REQUIRED)
-                self.assertEqual(value(ci[job], "runs-on", 4), MERGE_GROUP_RUNNER)
+                runner = BUILD_RUNNER if job == "build" else MERGE_GROUP_RUNNER
+                self.assertEqual(value(ci[job], "runs-on", 4), runner)
 
     def test_the_graph_job_runs_the_graph_check(self):
         # On the graph's folder of the commit checked out, graph/ or blueprint/ (scripts/graph/graph_folder.py).
