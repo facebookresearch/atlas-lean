@@ -863,7 +863,7 @@ end Genie
 
 /-! ### The bound for a general measurement graph -/
 
-instance {α : Type*} [Countable α] : Countable (SampleList α) :=
+private instance {α : Type*} [Countable α] : Countable (SampleList α) :=
   Function.Injective.countable (f := SampleList.toList) (fun a b h => by
     cases a; cases b; simp_all)
 
