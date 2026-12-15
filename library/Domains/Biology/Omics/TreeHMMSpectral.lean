@@ -50,7 +50,8 @@ The results proved here are the exact population identities behind Algorithm 1.
   for the whitened tensor `G = M₃(W, W, W)`, and `θᵢ = G(vᵢ, vᵢ, vᵢ) (Wᵀ)⁻¹ vᵢ`.
 
 The finite-sample statements (Theorems 1 and 2) are in
-`WantedExt.Biology.TreeHMMSpectralWanted`.
+`WantedExt.Biology.TreeHMMSpectralWanted`; Theorem 2 is proved in
+`Domains.Biology.Omics.TreeHMMSpectralAccuracy`.
 -/
 
 @[expose] public section
