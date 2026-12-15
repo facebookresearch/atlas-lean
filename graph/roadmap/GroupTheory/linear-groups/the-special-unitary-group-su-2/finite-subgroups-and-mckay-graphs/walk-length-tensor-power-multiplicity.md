@@ -1,6 +1,6 @@
 # Walk lengths and tensor-power multiplicities in a McKay graph
 
-Let $G$ be a finite [group](../../../group-basics/group.md), $V$ a finite-dimensional complex representation of $G$, and $U,W$ [irreducible complex representations](../../../../RepresentationTheory/lie-and-topological-representations/groups-with-one-irreducible-representation-in-ea/is-irreducible-rep.md) of $G$. Let $L$ be an integer with $L\ge 0$. In the [McKay graph](mckay-graph.md) of $(G,V)$, vertices are isomorphism classes of irreducible complex representations. A **directed walk of length $L$** is a sequence of $L$ arrows, each ending at the initial vertex of the next; vertices and arrows may repeat. A walk of length zero has no arrows and has the same initial and final vertex. Write $V^{\otimes L}$ for the $L$-fold tensor power, with $V^{\otimes 0}$ the trivial one-dimensional representation. The group acts on all tensor factors. Write $[X:W]$ for the [multiplicity](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md) of $W$ in a finite-dimensional complex representation $X$ of $G$.
+Let $G$ be a finite [group](../../../group-basics/group.md), $V$ a finite-dimensional complex representation of $G$, and $U,W$ [irreducible complex representations](../../../../Algebra/modules/simple-module.md) of $G$. Let $L$ be an integer with $L\ge 0$. In the [McKay graph](mckay-graph.md) of $(G,V)$, vertices are isomorphism classes of irreducible complex representations. A **directed walk of length $L$** is a sequence of $L$ arrows, each ending at the initial vertex of the next; vertices and arrows may repeat. A walk of length zero has no arrows and has the same initial and final vertex. Write $V^{\otimes L}$ for the $L$-fold tensor power, with $V^{\otimes 0}$ the trivial one-dimensional representation. The group acts on all tensor factors. Write $[X:W]$ for the [multiplicity](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md) of $W$ in a finite-dimensional complex representation $X$ of $G$.
 
 There is a directed walk of length $L$ from the vertex represented by $U$ to the vertex represented by $W$ if and only if
 
@@ -12,7 +12,7 @@ $$
 
 - [Group](../../../group-basics/group.md)
 - [McKay graph of a finite-group representation](mckay-graph.md)
-- [Irreducible representations into $\mathrm{GL}_n(\mathbb{C})$](../../../../RepresentationTheory/lie-and-topological-representations/groups-with-one-irreducible-representation-in-ea/is-irreducible-rep.md)
+- [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
 - [Multiplicity equals the dimension of the intertwining space](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md)
 
 ## Proof depends on

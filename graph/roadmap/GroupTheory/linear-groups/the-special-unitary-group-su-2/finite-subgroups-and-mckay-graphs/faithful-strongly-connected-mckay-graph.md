@@ -14,11 +14,12 @@ If $V$ is faithful, the [McKay graph](mckay-graph.md) of $(G,V)$ is strongly con
 - [Walk lengths and tensor-power multiplicities in a McKay graph](walk-length-tensor-power-multiplicity.md)
 - [The inner product of two characters is the dimension of the intertwiners](../../../characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/character-inner-product-is-the-dimension-of-intertwiners.md)
 - [Multiplicity equals the dimension of the intertwining space](../../../../RepresentationTheory/finite-group-representations/schur-s-lemma-and-multiplicities/multiplicity-eq-finrank-intertwining-map.md)
+- [Class function](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/is-class-fun.md)
 
 ## Expansion
 
-- Define finite-dimensional complex representation of a finite group (used in Browne 2021, §2).
-- Prove that for a faithful finite-dimensional complex representation $V$ of a finite group $G$, the class function $\delta_1$ equal to $1$ at $1\in G$ and $0$ elsewhere satisfies $\delta_1=\sum_l\mu_l\chi_V^l$ for finitely many $\mu_l\in\mathbb C$ and nonnegative integers $l$ (Burnside, XV.IV, cited in Browne 2021, §3, proof of Proposition 3.3).
+- Define finite-dimensional complex representation of a finite group (used without definition in Browne 2021, §2).
+- Prove that for a faithful finite-dimensional complex representation $V$ of a finite group $G$, the [class function](../../../characters-of-finite-groups/burnside-s-p-a-q-b-theorem/is-class-fun.md) $\delta_1$ equal to $1$ at $1\in G$ and $0$ elsewhere satisfies $\delta_1=\sum_l\mu_l\chi_V^l$ for finitely many $\mu_l\in\mathbb C$ and nonnegative integers $l$ (Burnside, XV.IV, cited in Browne 2021, §3, proof of Proposition 3.3).
 
 ## Sources
 
