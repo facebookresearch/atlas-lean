@@ -88,7 +88,8 @@ example : HasLaplace (fun t : ℝ ↦ (t : ℂ)) (2 : ℂ) (1 / 4) := by
     have hj₀ : j = 0 := by omega
     simp [hj₀, rampDerivatives]
   have hode (t : ℝ) (_ht : 0 ≤ t) :
-      (∑ j ∈ Finset.range (L.val.natDegree + 1), (L.val.coeff j : ℂ) * rampDerivatives j t) = 1 := by
+      (∑ j ∈ Finset.range (L.val.natDegree + 1),
+        (L.val.coeff j : ℂ) * rampDerivatives j t) = 1 := by
     simp [hd, L, Finset.sum_range_succ, rampDerivatives]
   have hbound (j : ℕ) (_hj : j ≤ L.val.natDegree) (t : ℝ) (ht : 0 ≤ t) :
       ‖rampDerivatives j t‖ ≤ 1 * Real.exp (1 * t) := by

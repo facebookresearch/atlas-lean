@@ -37,9 +37,7 @@ variable (L : ScalarConstantCoefficientODE)
 /-- **Transfer function of a scalar constant-coefficient ODE.** For a positive-order
 real differential polynomial $P$ with zero initial data, the transfer function is $1/P(s)$
 on the complex domain $P(s) \ne 0$. This domain is separate from absolute convergence of
-the Laplace transforms of any particular input and output. Where their transformed equation
-$P(s)Y(s)=G(s)$ holds, the output is $H(s)G(s)$, and the ratio $Y(s)/G(s)$ represents
-$H(s)$ only when $G(s) \ne 0$ as well.
+the Laplace transforms of any particular input and output.
 
 Source: [J. Lebl, *Notes on Diffy Qs* (§6.2.4, before Example 6.2.3)][lebl2026diffyqs]. -/
 @[expose] noncomputable def transferFunction
