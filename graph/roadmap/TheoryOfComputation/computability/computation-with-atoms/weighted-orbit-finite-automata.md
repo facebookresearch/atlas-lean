@@ -13,7 +13,7 @@ At length zero the transition product is one. The weighted register presentation
 ## Depends on
 
 - [Nominal automata and residual nominal automata](../../undecidable-problems/automata-over-data-and-structures/nominal-automata/nominal-automata-and-residual-nominal-automata.md)
-- [Weighted automata over a semiring](../../regular-languages/automata-and-expressions/weighted-automata-and-rational-series/weighted-automata-over-a-semiring.md)
+- [Weighted automata over a semiring](../../automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/weighted-automata-over-a-semiring.md)
 
 ## Proof depends on
 

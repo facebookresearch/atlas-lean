@@ -22,7 +22,7 @@ example {x : ℕ → ℂ} (hb : Bornology.IsBounded (range x)) :
   exact ⟨a, φ, hφ, h⟩
 
 -- Two different subsequential limits force uncountably many for a bounded complex sequence
--- whose jumps vanish. The closed bounding set need not be connected.
+-- whose jumps vanish.
 example {x : ℕ → ℂ} (hb : Bornology.IsBounded (range x))
     (hs : Tendsto (fun n ↦ dist (x (n + 1)) (x n)) atTop (𝓝 0)) {a b : ℂ}
     (ha : MapClusterPt a atTop x) (hb' : MapClusterPt b atTop x) (hab : a ≠ b) :
