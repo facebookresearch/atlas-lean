@@ -16,7 +16,7 @@ Let $(R,\mathfrak m)$ be a [regular](../../../local-rings/regular-local-rings/re
 
 ## Expansion
 
-- Prove Kunz's theorem: the Frobenius map of a regular ring of prime characteristic is flat (cited in §2, standing notation, arXiv p. 3).
+- Prove that the Frobenius map of a regular ring of prime characteristic is flat (cited in §2, standing notation, arXiv p. 3).
 - Prove that if the Frobenius map of $R$ is finite and flat then $R$ is a [finitely generated](../../../modules/finitely-generated-module.md) projective module over $R^p$ (§2, standing notation, arXiv p. 3).
 - Prove that if $R$ has a finite basis $v_1,\ldots,v_N$ over $R^p$, then the products $v_{i_0}v_{i_1}^{p}\cdots v_{i_{e-1}}^{p^{e-1}}$ with $1\le i_0,\ldots,i_{e-1}\le N$ form a basis of $R$ over $R^{p^e}$ (used in Blickle–Mustață–Smith, proof of Lemma 2.7(2), arXiv p. 6).
 - Define flat ring maps (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
