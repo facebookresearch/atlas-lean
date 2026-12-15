@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Grid
 /-!
 # Chaining nearest-neighbour bounds around the grid
 
-Draft. If a vector on the periodic grid moves by at most `D` between neighbours in both
+If a vector on the periodic grid moves by at most `D` between neighbours in both
 directions, it moves by at most `D |rep (trait ℓ)| / δ` across any offset `ℓ`.
 -/
 
@@ -68,7 +68,7 @@ theorem abs_rep_trait (ℓ : Fin (m : ℕ)) :
     rw [hr, Int.cast_one, abs_of_neg (by linarith), min_eq_right (by linarith)]
     ring
 
-/-- **Chaining.** -/
+-- **Chaining.**
 theorem sub_le (v : Fin (m : ℕ) → ℝ) {D : ℝ} (hf : ∀ j, v (j + 1) - v j ≤ D)
     (hb : ∀ j, v (j - 1) - v j ≤ D) (j ℓ : Fin (m : ℕ)) :
     v (j + ℓ) - v j ≤ D * (|Grid.rep (trait m ℓ)| / spacing m) := by

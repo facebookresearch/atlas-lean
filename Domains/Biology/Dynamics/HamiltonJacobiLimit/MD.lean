@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Riemann
 /-!
 # The model data
 
-Draft. The model hypotheses provide bounds, positive lower bounds and Lipschitz constants for the
+The model hypotheses provide bounds, positive lower bounds and Lipschitz constants for the
 coefficients, monotone tails and a uniform bound on the Riemann sums of the kernel.
 -/
 
@@ -26,7 +26,7 @@ open scoped NNReal
 
 namespace MD
 
-/-- The model data. -/
+-- The model data.
 structure Data (b d p : Trait → ℝ) (G : ℝ → ℝ) where
   bbar : ℝ
   dbar : ℝ

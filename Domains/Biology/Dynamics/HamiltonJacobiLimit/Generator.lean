@@ -14,7 +14,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Integrals
 /-!
 # The generator of an event-driven jump chain
 
-Draft. For the jump law of event rates and successors, the holding rate times the mean of
+For the jump law of event rates and successors, the holding rate times the mean of
 `g(ξ y)` under the step law is the generator sum `∑ e, rate e y * g (succ e y)`.
 -/
 
@@ -38,14 +38,14 @@ theorem map_eval_stepMeasure (P : S → PMF S) (y : S) :
   rw [h1, ← Measure.map_map (measurable_pi_apply y) measurable_fst, JumpHold.stepMeasure,
     Measure.map_fst_prod, measure_univ, one_smul, Measure.infinitePi_map_eval]
 
-/-- The mean of `g` at the next state. -/
+-- The mean of `g` at the next state.
 theorem integral_eval_stepMeasure (P : S → PMF S) (y : S) (g : S → ℝ) :
     ∫ e, g (e.1 y) ∂JumpHold.stepMeasure P = ∫ z, g z ∂(P y).toMeasure := by
   rw [← map_eval_stepMeasure P y]
   exact (integral_map ((measurable_pi_apply y).comp measurable_fst).aemeasurable
     (measurable_of_countable g).aestronglyMeasurable).symm
 
-/-- **The generator identity.** -/
+-- **The generator identity.**
 theorem holdRate_mul_integral (rate : E → S → ℝ) (succ : E → S → S)
     (h_nn : ∀ e x, 0 ≤ rate e x) (y : S) (g : S → ℝ) :
     EventJumpHold.holdRate rate y *
@@ -78,7 +78,7 @@ theorem holdRate_mul_integral (rate : E → S → ℝ) (succ : E → S → S)
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, ← htot]
     ring
 
-/-- The holding rate times the drift is the generator applied to `f`. -/
+-- The holding rate times the drift is the generator applied to `f`.
 theorem holdRate_mul_drift (rate : E → S → ℝ) (succ : E → S → S)
     (h_nn : ∀ e x, 0 ≤ rate e x) (f : S → ℝ) {κ : ℝ} (hκ : 0 ≤ κ) (y : S)
     (hjump : ∀ e, |f (succ e y) - f y| ≤ κ) :
@@ -91,7 +91,7 @@ theorem holdRate_mul_drift (rate : E → S → ℝ) (succ : E → S → S)
     mul_zero, add_zero, sub_zero]
   exact Finset.sum_congr rfl fun e _ => by rw [Compensated.clamp_of_abs_le (hjump e)]
 
-/-- The holding rate times the mean squared clamped jump is the carré du champ. -/
+-- The holding rate times the mean squared clamped jump is the carré du champ.
 theorem holdRate_mul_integral_clamp_sq (rate : E → S → ℝ) (succ : E → S → S)
     (h_nn : ∀ e x, 0 ≤ rate e x) (f : S → ℝ) {κ : ℝ} (hκ : 0 ≤ κ) (y : S)
     (hjump : ∀ e, |f (succ e y) - f y| ≤ κ) :
@@ -104,7 +104,7 @@ theorem holdRate_mul_integral_clamp_sq (rate : E → S → ℝ) (succ : E → S 
     ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, mul_zero, add_zero, sub_zero]
   exact Finset.sum_congr rfl fun e _ => by rw [Compensated.clamp_of_abs_le (hjump e)]
 
-/-- **Variance bound for the compensated test.** -/
+-- **Variance bound for the compensated test.**
 theorem holdRate_mul_integral_test_sq_le (rate : E → S → ℝ) (succ : E → S → S)
     (h_nn : ∀ e x, 0 ≤ rate e x) (f : S → ℝ) {κ : ℝ} (hκ : 0 ≤ κ) (U : Set S) (y : S)
     (hjump : ∀ e, |f (succ e y) - f y| ≤ κ) :

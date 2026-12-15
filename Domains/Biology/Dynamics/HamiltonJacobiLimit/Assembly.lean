@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Uniqueness
 /-!
 # From pathwise control to existence and convergence
 
-Draft. `PathwiseControl` collects the probabilistic input: events of probability tending to `1`
+`PathwiseControl` collects the probabilistic input: events of probability tending to `1`
 on which the interpolated exponents are bounded, Lipschitz in space, Lipschitz in time up to
 vanishing errors, close to the initial value at time `0`, and whose uniform limit points along
 the events are viscosity solutions. From it, by compactness and uniqueness, a Lipschitz
@@ -31,7 +31,7 @@ open scoped NNReal ENNReal BoundedContinuousFunction
 
 namespace Assembly
 
-/-- The pathwise estimates on good events: the probabilistic input of the proof. -/
+-- The pathwise estimates on good events: the probabilistic input of the proof.
 def PathwiseControl {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (T : ℝ)
     (b d p : Trait → ℝ) (G : ℝ → ℝ) (β₀ : C(Trait, ℝ)) (B : ℕ → Ω → ℝ → C(Trait, ℝ)) :
     Prop :=
@@ -50,7 +50,7 @@ def PathwiseControl {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) (T : ℝ)
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {T : ℝ} {b d p : Trait → ℝ}
   {G : ℝ → ℝ} {β₀ : C(Trait, ℝ)} {B : ℕ → Ω → ℝ → C(Trait, ℝ)}
 
-/-- Two separate Lipschitz bounds give a joint one. -/
+-- Two separate Lipschitz bounds give a joint one.
 theorem lipschitz_of_sep {L : ℝ} (hL : 0 ≤ L) (g : Icc (0 : ℝ) T × Trait → ℝ)
     (hx : ∀ t : Icc (0 : ℝ) T, ∀ x y : Trait, |g (t, x) - g (t, y)| ≤ L * dist x y)
     (ht : ∀ s t : Icc (0 : ℝ) T, ∀ x : Trait, |g (t, x) - g (s, x)| ≤ L * dist t s) :
@@ -65,7 +65,7 @@ theorem lipschitz_of_sep {L : ℝ} (hL : 0 ≤ L) (g : Icc (0 : ℝ) T × Trait 
   rw [abs_le]
   constructor <;> nlinarith [mul_le_mul_of_nonneg_left hzw1 hL, mul_le_mul_of_nonneg_left hzw2 hL]
 
-/-- **A limit point of good paths is a limit solution.** -/
+-- **A limit point of good paths is a limit solution.**
 theorem exists_limit (hT : 0 < T) (hPC : PathwiseControl P T b d p G β₀ B)
     {Gd : ℕ → Set Ω} {L M : ℝ} {r : ℕ → ℝ} (hL : 0 ≤ L) (hr : Tendsto r atTop (𝓝 0))
     (hM : ∀ k, ∀ ω ∈ Gd k, ∀ t ∈ Icc (0 : ℝ) T, ∀ x, |B k ω t x| ≤ M)
@@ -117,7 +117,7 @@ theorem exists_limit (hT : 0 < T) (hPC : PathwiseControl P T b d p G β₀ B)
   · exact ⟨_, lipschitz_of_sep hL g hgx hgt⟩
   · exact hid (ψ ∘ χ) (hψ.comp hχ) (ω ∘ χ) (fun j => hω (χ j)) f hfconv
 
-/-- **Existence of the limit solution.** -/
+-- **Existence of the limit solution.**
 theorem exists_isLimitSolution (hT : 0 < T) [IsProbabilityMeasure P]
     (hPC : PathwiseControl P T b d p G β₀ B) :
     ∃ β : C(Icc (0 : ℝ) T, C(Trait, ℝ)), IsLimitSolution T hT b d p G β₀ β := by
@@ -134,7 +134,7 @@ theorem exists_isLimitSolution (hT : 0 < T) [IsProbabilityMeasure P]
     hL hr hM hLx hLt h0 hid (fun j => k₀ + j) (fun a b hab => by simpa using hab) ω hω
   exact ⟨f, hf⟩
 
-/-- **Uniform convergence on the good events.** -/
+-- **Uniform convergence on the good events.**
 theorem eventually_uniform (hT : 0 < T) (hPC : PathwiseControl P T b d p G β₀ B)
     (hcoeff : (∃ L : ℝ≥0, LipschitzWith L b) ∧
       (∃ L : ℝ≥0, LipschitzWith L d) ∧ (∃ L : ℝ≥0, LipschitzWith L p))
@@ -164,7 +164,7 @@ theorem eventually_uniform (hT : 0 < T) (hPC : PathwiseControl P T b d p G β₀
   have := hx (χ j)
   linarith
 
-/-- **Convergence in probability for the path distance.** -/
+-- **Convergence in probability for the path distance.**
 theorem tendsto_measure_pathEDist (hT : 0 < T) (hPC : PathwiseControl P T b d p G β₀ B)
     (hcoeff : (∃ L : ℝ≥0, LipschitzWith L b) ∧
       (∃ L : ℝ≥0, LipschitzWith L d) ∧ (∃ L : ℝ≥0, LipschitzWith L p))

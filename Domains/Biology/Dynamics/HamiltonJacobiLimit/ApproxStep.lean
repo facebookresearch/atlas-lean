@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.ApproxHelp
 /-!
 # The approximate subsolution inequality at one maximizer
 
-Draft. At a maximizer `z_j` of `U - ψ` over a closed ball, with room for the window and a Taylor
+At a maximizer `z_j` of `U - ψ` over a closed ball, with room for the window and a Taylor
 tolerance `ε₂` for `ψ_x`, the time derivative `ψ_t(z_j)` is at most an explicit bound in terms of
 Riemann sums, tails and error terms.
 -/
@@ -32,7 +32,7 @@ theorem dist_coe_le' (x y : ℝ) : dist (x : Trait) (y : Trait) ≤ |x - y| := b
   simpa [Real.norm_eq_abs] using
     QuotientAddGroup.norm_mk_le_norm (S := AddSubgroup.zmultiples (1 : ℝ)) (m := x - y)
 
-/-- The interpolated compensator surface. -/
+-- The interpolated compensator surface.
 noncomputable def surf (m : ℕ+) (A : Fin (m : ℕ) → ℝ → ℝ) (z : ℝ × ℝ) : ℝ :=
   interpolate m (fun i => A i z.1) (z.2 : Trait)
 
@@ -48,7 +48,7 @@ theorem dist_pt_le' {t u y₀ : ℝ} {z : ℝ × ℝ} :
 
 set_option maxHeartbeats 1000000 in
 -- The one-step bound assembles many inequalities; the default heartbeat budget is too small.
-/-- **One-step approximate subsolution inequality.** -/
+-- **One-step approximate subsolution inequality.**
 theorem step_sub {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar Lp Lbd N₀ L' CR R₀ R Dg θ : ℝ} (hbb : ∀ x, b x ≤ bbar)
@@ -234,7 +234,7 @@ theorem step_sub {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ
 
 set_option maxHeartbeats 1000000 in
 -- The one-step bound assembles many inequalities; the default heartbeat budget is too small.
-/-- **One-step approximate supersolution inequality.** -/
+-- **One-step approximate supersolution inequality.**
 theorem step_super {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar Lp Lbd N₀ L' CR R Dg θ : ℝ} (hbb : ∀ x, b x ≤ bbar)

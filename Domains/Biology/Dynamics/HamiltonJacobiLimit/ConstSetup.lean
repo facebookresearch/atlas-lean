@@ -14,7 +14,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Package
 /-!
 # The constants and the eventual fixed-`K` setup
 
-Draft. With the bound `M`, the Lipschitz constant `L'`, the closeness scale `θ = δ K^{-e}` and the
+With the bound `M`, the Lipschitz constant `L'`, the closeness scale `θ = δ K^{-e}` and the
 clock threshold `y = (M + 2 + a₂⁺/4) log K`, the fixed-`K` hypotheses `Package.Setup` hold for all
 large `k` (`K = k + 2`).
 -/
@@ -29,20 +29,20 @@ namespace ConstSetup
 
 variable {b d p : Trait → ℝ} {G : ℝ → ℝ}
 
-/-- The bound on the exponents. -/
+-- The bound on the exponents.
 noncomputable def Mc (D : MD.Data b d p G) (T Bnorm : ℝ) : ℝ :=
   (Bnorm + 1) + ((D.bbar + 2 * D.pbar * D.W) * 2 + 2 * D.dbar) * T + 1
 
-/-- The Lipschitz constant. -/
+-- The Lipschitz constant.
 noncomputable def Lc (D : MD.Data b d p G) (A T Bnorm a₁ : ℝ) : ℝ :=
   A + D.Lp / D.pmin * |Bnorm + 1 - a₁| +
     (D.Lbd + D.Lp / D.pmin * D.bbar + D.Lp / D.pmin * D.pbar * Real.exp 1 * D.W + 1) * T + 3
 
-/-- The closeness scale. -/
+-- The closeness scale.
 noncomputable def θc (m : ℕ → ℕ+) (a₁ a₂ : ℝ) (k : ℕ) : ℝ :=
   spacing (m k) * KK k ^ (-te a₁ a₂)
 
-/-- The clock threshold. -/
+-- The clock threshold.
 noncomputable def yc (D : MD.Data b d p G) (T Bnorm a₂ : ℝ) (k : ℕ) : ℝ :=
   (Mc D T Bnorm + 2 + a2p a₂ / 4) * Real.log (KK k)
 
@@ -67,7 +67,7 @@ theorem Lc_nonneg (D : MD.Data b d p G) {A T Bnorm a₁ : ℝ} (hA : 0 ≤ A) (h
   have := D.hLp; have := D.hLbd; have := D.hpmin
   unfold Lc; positivity
 
-/-- **The fixed-`K` hypotheses hold eventually.** -/
+-- **The fixed-`K` hypotheses hold eventually.**
 theorem eventually_setup (D : MD.Data b d p G) {m : ℕ → ℕ+} {a₁ a₂ A T Bnorm CR : ℝ}
     (ha1 : 0 < a₁) (ha : a₂ < a₁)
     (hs : Tendsto (fun k => KK k ^ (-a₂ / 4) / spacing (m k)) atTop (𝓝 0))

@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Pathwise
 /-!
 # The pathwise package on the complement of the bad event
 
-Draft. For fixed `K`, with the model constants and margin inequalities bundled in `Setup`, a
+For fixed `K`, with the model constants and margin inequalities bundled in `Setup`, a
 good initial population and a noise outside the bad event (with the almost-sure step properties)
 give a good path up to the horizon, closeness of log counts to the compensators, and the
 compensator bounds.
@@ -31,7 +31,7 @@ namespace Package
 
 variable {m : ℕ+}
 
-/-- The fixed-`K` hypotheses. -/
+-- The fixed-`K` hypotheses.
 structure Setup (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (bbar dbar pbar pmin Lp Lbd a a₁ M L' θ CR Bmax Ainit t y : ℝ) : Prop where
   hK : 1 < K
@@ -66,7 +66,7 @@ structure Setup (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
   hyκ : y * (2 / (K : ℝ) ^ a) ≤ Real.log K * θ / 2
   ht : 0 ≤ t
 
-/-- The initial conditions. -/
+-- The initial conditions.
 structure Init (K : ℕ) (m : ℕ+) (a a₁ M L' Bmax Ainit : ℝ) (x : Population m) : Prop where
   hxg : Good.GoodState K m a M L' x
   hxa : ∀ i, a₁ ≤ exponent K (x i)
@@ -74,7 +74,7 @@ structure Init (K : ℕ) (m : ℕ+) (a a₁ M L' Bmax Ainit : ℝ) (x : Populati
   hxf : ∀ i, (exponent K (x (i + 1)) - exponent K (x i)) / spacing m ≤ Ainit
   hxb : ∀ i, (exponent K (x (i - 1)) - exponent K (x i)) / spacing m ≤ Ainit
 
-/-- The almost-sure noise properties. -/
+-- The almost-sure noise properties.
 structure NoiseOK (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (x : Population m)
     (η : Noise m) : Prop where
   hsupp : ∀ j y, (η j).1 y ∈ (jumpKernel K m b d p G y).support
@@ -85,7 +85,7 @@ structure NoiseOK (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
 variable {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → ℝ}
   {bbar dbar pbar pmin Lp Lbd a a₁ M L' θ CR Bmax Ainit t y : ℝ}
 
-/-- **The path stays good outside the bad event.** -/
+-- **The path stays good outside the bad event.**
 theorem good_path (S : Setup K m b d p G bbar dbar pbar pmin Lp Lbd a a₁ M L' θ CR Bmax Ainit t y)
     {x : Population m} (I : Init K m a a₁ M L' Bmax Ainit x) {η : Noise m}
     (hN : NoiseOK K m b d p G x η) (hnb : η ∉ GoodEvent.bad K m b d p G a M L' t θ y x) :

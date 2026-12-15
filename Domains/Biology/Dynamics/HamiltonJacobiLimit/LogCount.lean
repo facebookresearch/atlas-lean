@@ -14,7 +14,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Grid
 /-!
 # Log-count increments of the birth–death–mutation model
 
-Draft. Each event changes one count by `±1`, so from a count `n i ≥ 2` the logarithm moves by at
+Each event changes one count by `±1`, so from a count `n i ≥ 2` the logarithm moves by at
 most `2 / n i`; the generator of `log (n i)` splits into the births, deaths and incoming
 mutations at `i`.
 -/
@@ -30,7 +30,7 @@ namespace LogCount
 
 variable {m : ℕ+}
 
-/-- The vertex an event changes. -/
+-- The vertex an event changes.
 def tgt : Event m → Fin (m : ℕ)
   | .inl i => i
   | .inr (.inl i) => i
@@ -75,8 +75,8 @@ theorem abs_log_pred_sub_le {k : ℕ} (hk : 2 ≤ k) :
   have : (2 : ℝ) ≤ k := by exact_mod_cast hk
   nlinarith
 
-/-- **Log increments.** From a population whose `i`-th count is at least `2`, every event moves
-`log (n i)` by at most `2 / n i`. -/
+-- **Log increments.** From a population whose `i`-th count is at least `2`, every event moves
+-- `log (n i)` by at most `2 / n i`.
 theorem abs_log_successor_sub_le (e : Event m) {n : Population m} {i : Fin (m : ℕ)}
     (hn : 2 ≤ n i) :
     |Real.log (successor m e n i) - Real.log (n i)| ≤ 2 / n i := by
@@ -88,14 +88,14 @@ theorem abs_log_successor_sub_le (e : Event m) {n : Population m} {i : Fin (m : 
   · rw [successor_apply_of_ne e n hi, sub_self, abs_zero]
     positivity
 
-/-- The total rate of the events that change the `i`-th count. -/
+-- The total rate of the events that change the `i`-th count.
 noncomputable def inflow (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
     (i : Fin (m : ℕ)) : ℝ :=
   eventRate K m b d p G (.inl i) n + eventRate K m b d p G (.inr (.inl i)) n +
     ∑ j, eventRate K m b d p G (.inr (.inr (j, i))) n
 
-/-- A weight that vanishes off the events changing the `i`-th count and is at most `B` on them
-sums against the rates to at most `B` times the inflow. -/
+-- A weight that vanishes off the events changing the `i`-th count and is at most `B` on them
+-- sums against the rates to at most `B` times the inflow.
 theorem sum_rate_mul_le (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
     (i : Fin (m : ℕ)) (φ : Event m → ℝ) {B : ℝ} (hφ0 : ∀ e, tgt e ≠ i → φ e = 0)
     (hφB : ∀ e, φ e ≤ B) :
@@ -122,7 +122,7 @@ theorem sum_rate_mul_le (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n :
       rw [mul_comm B]; exact mul_le_mul_of_nonneg_left (hφB _) (hr _)
   linarith
 
-/-- **Inflow bound on Lipschitz states.** -/
+-- **Inflow bound on Lipschitz states.**
 theorem inflow_le (K : ℕ) (b d p : Trait → ℝ) {G : ℝ → ℝ} (hG0 : ∀ y, 0 ≤ G y)
     {pbar L CR : ℝ} (hp : ∀ x, |p x| ≤ pbar) (hlogK : 0 ≤ Real.log K)
     (hR : ∀ s : Finset ℤ, ∑ ℓ ∈ s, spacing m * Real.log K *
@@ -181,8 +181,8 @@ theorem inflow_le (K : ℕ) (b d p : Trait → ℝ) {G : ℝ → ℝ} (hG0 : ∀
           ring_nf
   linarith
 
-/-- A weight vanishing off the events changing the `i`-th count sums against the rates over
-the births, deaths and incoming mutations at `i`. -/
+-- A weight vanishing off the events changing the `i`-th count sums against the rates over
+-- the births, deaths and incoming mutations at `i`.
 theorem sum_rate_mul_eq (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
     (i : Fin (m : ℕ)) (φ : Event m → ℝ) (hφ0 : ∀ e, tgt e ≠ i → φ e = 0) :
     ∑ e, eventRate K m b d p G e n * φ e =
@@ -198,12 +198,12 @@ theorem sum_rate_mul_eq (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n :
     (fun y _ hy => by rw [hφ0 _ (by simpa [tgt] using hy), mul_zero]) (by simp)]
   ring
 
-/-- The generator applied to the log of the `i`-th count. -/
+-- The generator applied to the log of the `i`-th count.
 noncomputable def Lf (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
     (i : Fin (m : ℕ)) : ℝ :=
   ∑ e, eventRate K m b d p G e n * (Real.log (successor m e n i) - Real.log (n i))
 
-/-- The mutation sum `∑_j p_j h G(·) n_j / n_i`. -/
+-- The mutation sum `∑_j p_j h G(·) n_j / n_i`.
 noncomputable def mutSum (K : ℕ) (m : ℕ+) (p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
     (i : Fin (m : ℕ)) : ℝ :=
   ∑ j, p (trait m j) * spacing m * Real.log K *
@@ -230,8 +230,8 @@ theorem log_one_sub_bounds {u : ℝ} (hu : 0 < u) (hu2 : u ≤ 1 / 2) :
     linarith
   · have := Real.log_le_sub_one_of_pos (show 0 < 1 - u by linarith); linarith
 
-/-- **The log-count generator is close to its continuum form.** With nonnegative coefficients
-and `n i ≥ 2`, `|Lf_i - (b_i - d_i + S_i)| ≤ (b_i + 2 d_i + S_i) / n_i`. -/
+-- **The log-count generator is close to its continuum form.** With nonnegative coefficients
+-- and `n i ≥ 2`, `|Lf_i - (b_i - d_i + S_i)| ≤ (b_i + 2 d_i + S_i) / n_i`.
 theorem abs_Lf_sub_le (K : ℕ) {b d p : Trait → ℝ} {G : ℝ → ℝ} (hb : ∀ x, 0 ≤ b x)
     (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y) (hK : 1 ≤ K)
     (n : Population m) (i : Fin (m : ℕ)) (hn : 2 ≤ n i) :
@@ -317,7 +317,7 @@ theorem div_eq_exp_exponent {K : ℕ} (hK : 1 < K) {a b : ℕ} (ha : a ≠ 0) (h
   rw [mul_sub, mul_div_cancel₀ _ hlog, mul_div_cancel₀ _ hlog, Real.exp_sub,
     Real.exp_log ha', Real.exp_log hb']
 
-/-- The mutation sum as a translation-invariant weighted sum over offsets. -/
+-- The mutation sum as a translation-invariant weighted sum over offsets.
 theorem mutSum_eq {K : ℕ} (hK : 1 < K) (p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
     (hn : ∀ j, n j ≠ 0) (i : Fin (m : ℕ)) :
     mutSum K m p G n i = ∑ ℓ, spacing m * Real.log K *

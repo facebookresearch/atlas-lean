@@ -14,7 +14,7 @@ public import Mathlib.Probability.Distributions.Exponential
 /-!
 # Almost-sure properties of the noise
 
-Draft. Almost surely under the input law, the steps follow the support of the jump kernel, the
+Almost surely under the input law, the steps follow the support of the jump kernel, the
 clocks are nonnegative with the first one positive, and the jump times from every population tend
 to infinity. On this event the path starts at its initial population.
 -/
@@ -31,7 +31,7 @@ namespace NoiseGood
 
 variable {m : ℕ+}
 
-/-- The good noise set. -/
+-- The good noise set.
 def NG (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) : Set (Noise m) :=
   {η | (∀ j y, (η j).1 y ∈ (jumpKernel K m b d p G y).support) ∧ (∀ j, 0 ≤ (η j).2) ∧
     (∀ x : Population m, Tendsto

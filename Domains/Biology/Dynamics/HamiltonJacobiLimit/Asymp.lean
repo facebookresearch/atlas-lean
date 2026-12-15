@@ -13,7 +13,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Asymptotics in the scaling parameter `K = k + 2`
 
-Draft. Elementary limits used to choose the parameters of the proof.
+Elementary limits used to choose the parameters of the proof.
 -/
 
 @[expose] public section
@@ -24,7 +24,7 @@ open Set Filter Topology
 
 namespace Asymp
 
-/-- The scaling parameter as a real number. -/
+-- The scaling parameter as a real number.
 noncomputable abbrev KK (k : ℕ) : ℝ := ((k + 2 : ℕ) : ℝ)
 
 theorem KK_pos (k : ℕ) : 0 < KK k := by unfold KK; positivity

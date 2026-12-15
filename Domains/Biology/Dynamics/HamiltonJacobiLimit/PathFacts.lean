@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Package
 /-!
 # Facts along a good path in rescaled time
 
-Draft. On a path that stays good up to the horizon `T log K`, with log counts close to their
+On a path that stays good up to the horizon `T log K`, with log counts close to their
 truncated compensators, the rescaled compensators `Â` are continuous, have one-sided derivatives
 given by the log-count generator at the current (right) and previous (left) states, and are
 `θ`-close to the exponents of both states.
@@ -30,13 +30,13 @@ namespace PathFacts
 
 variable {m : ℕ+}
 
-/-- The rescaled truncated compensator of the log count at trait `i`. -/
+-- The rescaled truncated compensator of the log count at trait `i`.
 noncomputable def Ahat (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (a : ℝ)
     (x : Population m) (η : Noise m) (N : ℕ) (i : Fin (m : ℕ)) (u : ℝ) : ℝ :=
   exponent K (x i) + CompTime.compN (EventJumpHold.holdRate (eventRate K m b d p G))
     (Close.logDrift K m b d p G a i) x η N (u * Real.log K) / Real.log K
 
-/-- The state just before rescaled time `u`. -/
+-- The state just before rescaled time `u`.
 noncomputable def Yl (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (x : Population m)
     (η : Noise m) (N : ℕ) (u : ℝ) : Population m := by
   classical
@@ -64,7 +64,7 @@ section Facts
 variable {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → ℝ} {a M L' θ T : ℝ} {x : Population m}
   {η : Noise m} {N : ℕ}
 
-/-- The hypotheses delivered by `Package.good_path`, at horizon `T log K`. -/
+-- The hypotheses delivered by `Package.good_path`, at horizon `T log K`.
 structure GoodPath (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (a M L' θ T : ℝ)
     (x : Population m) (η : Noise m) (N : ℕ) : Prop where
   hK : 1 < K

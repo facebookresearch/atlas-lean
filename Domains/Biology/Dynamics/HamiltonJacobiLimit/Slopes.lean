@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.GradEstimate
 /-!
 # Slopes of the compensators at maximizing indices
 
-Draft. Bounds on the log-count generator `Lf` at a state whose log-scale exponents are within
+Bounds on the log-count generator `Lf` at a state whose log-scale exponents are within
 `θ` of a vector `Â`, at an index maximizing `Â` (upper bound) or maximizing the gradient
 functional `g` (gradient bound).
 -/
@@ -28,7 +28,7 @@ namespace Slopes
 
 variable {m : ℕ+}
 
-/-- The offset weights `w ℓ = δ c G(rep(trait ℓ) c)`. -/
+-- The offset weights `w ℓ = δ c G(rep(trait ℓ) c)`.
 noncomputable def wt (K : ℕ) (m : ℕ+) (G : ℝ → ℝ) (ℓ : Fin (m : ℕ)) : ℝ :=
   spacing m * Real.log K * G (Grid.rep (trait m ℓ) * Real.log K)
 
@@ -37,7 +37,7 @@ theorem wt_nonneg {K : ℕ} (hK : 1 ≤ K) {G : ℝ → ℝ} (hG0 : ∀ y, 0 ≤
   mul_nonneg (mul_nonneg (by unfold spacing; positivity)
     (Real.log_nonneg (by exact_mod_cast hK))) (hG0 _)
 
-/-- **Upper slope at a maximizer of `Â`.** -/
+-- **Upper slope at a maximizer of `Â`.**
 theorem Lf_le_of_isMax {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar θ : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
@@ -95,7 +95,7 @@ theorem Lf_le_of_isMax {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ �
     _ ≤ (bbar + E) * (1 + u) + 2 * dbar * u := by linarith
     _ = (bbar + E) * (1 + 1 / n i) + 2 * dbar / n i := by simp only [u]; ring
 
-/-- **Lower slope.** -/
+-- **Lower slope.**
 theorem Lf_ge {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
@@ -120,7 +120,7 @@ theorem dist_trait_add (j s : Fin (m : ℕ)) :
     dist (trait m (j + s)) (trait m j) = |Grid.rep (trait m s)| := by
   rw [Grid.dist_eq_abs_rep, Grid.trait_add, add_sub_cancel_left]
 
-/-- The mutation sum is at most `p̄ C_R` on a Lipschitz state. -/
+-- The mutation sum is at most `p̄ C_R` on a Lipschitz state.
 theorem mutSum_le {K : ℕ} (hK : 1 < K) {p : Trait → ℝ} {G : ℝ → ℝ} (hp : ∀ x, 0 ≤ p x)
     (hG0 : ∀ y, 0 ≤ G y) {pbar L' CR : ℝ} (hpb : ∀ x, p x ≤ pbar) (n : Population m)
     (hn0 : ∀ j, n j ≠ 0)
@@ -153,7 +153,7 @@ theorem mutSum_le {K : ℕ} (hK : 1 < K) {p : Trait → ℝ} {G : ℝ → ℝ} (
         (Finset.mul_sum _ _ _).symm
     _ ≤ pbar * CR := mul_le_mul_of_nonneg_left hR hpbar
 
-/-- **Gradient slope at a maximizer of `g`.** -/
+-- **Gradient slope at a maximizer of `g`.**
 theorem grad_slope_le {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar pmin Lp Lbd θ L' CR N₀ : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)

@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Params
 /-!
 # The bad-event bounds tend to zero
 
-Draft. With `θ = δ K^{-e}` and `y = (M + 2 + a₂⁺/4) log K`, the two terms bounding the probability
+With `θ = δ K^{-e}` and `y = (M + 2 + a₂⁺/4) log K`, the two terms bounding the probability
 of the bad event tend to zero.
 -/
 
@@ -26,7 +26,7 @@ namespace BadRate
 
 variable {a₁ a₂ : ℝ} {δ : ℕ → ℝ}
 
-/-- **The martingale term.** -/
+-- **The martingale term.**
 theorem tendsto_term1 (h : a₂ < a₁) (h1 : 0 < a₁) (hδ : ∀ k, 0 < δ k)
     (hs : Tendsto (fun k => KK k ^ (-a₂ / 4) / δ k) atTop (𝓝 0)) (C₁ c₀ T : ℝ) :
     Tendsto (fun k => (1 / δ k) * (4 * ((C₁ / KK k ^ ta a₁ a₂) *
@@ -73,7 +73,7 @@ theorem tendsto_term1 (h : a₂ < a₁) (h1 : 0 < a₁) (hδ : ∀ k, 0 < δ k)
   field_simp
   ring
 
-/-- **The clock term.** -/
+-- **The clock term.**
 theorem tendsto_term2 {M C c₀ T : ℝ} (hM : 0 ≤ M) (hC : 0 ≤ C) (hc₀ : 0 < c₀) (hT : 0 ≤ T)
     (hδ : ∀ k, 0 < δ k) (hs : Tendsto (fun k => KK k ^ (-a₂ / 4) / δ k) atTop (𝓝 0)) :
     Tendsto (fun k => Real.exp (-((M + 2 + a2p a₂ / 4) * Real.log (KK k))) *

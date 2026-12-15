@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Grid
 /-!
 # Model constants
 
-Draft. Continuous functions on the trait circle are bounded and positive ones are bounded below
+Continuous functions on the trait circle are bounded and positive ones are bounded below
 by a positive constant; the weighted mutation sums over the grid are Riemann sums over integers.
 -/
 
@@ -36,7 +36,7 @@ theorem exists_pos_le (f : Trait → ℝ) (hf : Continuous f) (hpos : ∀ x, 0 <
 
 variable {m : ℕ+}
 
-/-- **Grid sums are integer Riemann sums.** -/
+-- **Grid sums are integer Riemann sums.**
 theorem wt_sum_le {K : ℕ} (hK : 1 < K) {G : ℝ → ℝ} {L C : ℝ}
     (hRin : ∀ s : Finset ℤ, ∑ ℓ ∈ s, spacing m * Real.log K *
       (G (spacing m * Real.log K * ℓ) * Real.exp (L * |spacing m * Real.log K * ℓ|)) ≤ C) :

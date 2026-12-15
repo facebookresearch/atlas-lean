@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.ApproxStep
 /-!
 # The approximate inequalities in the limit
 
-Draft. Along a sequence of compensator surfaces with the one-step bounds, every limit of
+Along a sequence of compensator surfaces with the one-step bounds, every limit of
 maximizers (minimizers) of `surf - ψ` satisfies the sub- (super-) solution inequality
 `ψ_t ≤ b - d + p ∫ G(h) e^{h ψ_x}` (resp. `≥`).
 -/
@@ -25,7 +25,7 @@ open Set Filter Topology Metric MeasureTheory
 
 namespace ApproxLimit
 
-/-- `δ_j → 0` from `h_j → 0` and `c_j → ∞`. -/
+-- `δ_j → 0` from `h_j → 0` and `c_j → ∞`.
 theorem tendsto_spacing {m : ℕ → ℕ+} {K : ℕ → ℕ}
     (hh : Tendsto (fun j => spacing (m j) * Real.log (K j)) atTop (𝓝 0))
     (hc : Tendsto (fun j => Real.log (K j)) atTop atTop) :
@@ -36,7 +36,7 @@ theorem tendsto_spacing {m : ℕ → ℕ+} {K : ℕ → ℕ}
   have : 0 < spacing (m j) := by unfold spacing; positivity
   nlinarith
 
-/-- The error term `Eb_j → 0`. -/
+-- The error term `Eb_j → 0`.
 theorem tendsto_Eb {N₀ CR : ℕ → ℝ} {C₀ pbar CRb : ℝ} (hC₀ : 0 ≤ C₀) (hpbar : 0 ≤ pbar)
     (hCR0 : ∀ j, 0 ≤ CR j) (hCRb : ∀ j, CR j ≤ CRb) (hN0 : ∀ j, 0 < N₀ j)
     (hN : Tendsto N₀ atTop atTop) :
@@ -54,7 +54,7 @@ variable {T : ℝ} {b d p : Trait → ℝ} {G : ℝ → ℝ}
   {K : ℕ → ℕ} {m : ℕ → ℕ+} {A : ∀ j, Fin (m j) → ℝ → ℝ} {Y : ∀ j, ℝ → Population (m j)}
   {θ N₀ CR : ℕ → ℝ}
 
-/-- The common hypotheses on the sequence of compensator surfaces. -/
+-- The common hypotheses on the sequence of compensator surfaces.
 structure Hyp (T : ℝ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (bbar dbar pbar Lp Lbd L' R₀ Dg CRb : ℝ)
     (K : ℕ → ℕ) (m : ℕ → ℕ+) (A : ∀ j, Fin (m j) → ℝ → ℝ) (Y : ∀ j, ℝ → Population (m j))
     (θ N₀ CR : ℕ → ℝ) : Prop where
@@ -94,7 +94,7 @@ structure Hyp (T : ℝ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (bbar dbar pba
   hc : Tendsto (fun j => Real.log (K j)) atTop atTop
   hN : Tendsto N₀ atTop atTop
 
-/-- **The subsolution bound for fixed window and tolerance.** -/
+-- **The subsolution bound for fixed window and tolerance.**
 theorem key_sub (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A Y θ N₀ CR)
     {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) {z : ℝ × ℝ} {r : ℝ} (hr : 0 < r)
     (hball : closedBall z r ⊆ {z : ℝ × ℝ | z.1 ∈ Ioo 0 T}) {zs : ℕ → ℝ × ℝ}
@@ -180,7 +180,7 @@ theorem integrable_exp_mul {G : ℝ → ℝ} (hG0 : ∀ y, 0 ≤ G y) (hGc : Con
   calc h * q ≤ |h * q| := le_abs_self _
     _ = |q| * |h| := by rw [abs_mul, mul_comm]
 
-/-- **The approximate subsolution inequality.** -/
+-- **The approximate subsolution inequality.**
 theorem approx_sub (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A Y θ N₀ CR)
     (hmom : ∀ a : ℝ, 0 ≤ a → Integrable fun h => G h * Real.exp (a * |h|))
     {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) {z : ℝ × ℝ} {r : ℝ} (hr : 0 < r)
@@ -233,7 +233,7 @@ theorem approx_sub (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A
   have := ge_of_tendsto hlim ((eventually_ge_atTop (R₀ + 1)).mono fun R hR' => hR R hR')
   simpa using this
 
-/-- **The supersolution bound for fixed window and tolerance.** -/
+-- **The supersolution bound for fixed window and tolerance.**
 theorem key_super (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A Y θ N₀ CR)
     {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) {z : ℝ × ℝ} {r : ℝ} (hr : 0 < r)
     (hball : closedBall z r ⊆ {z : ℝ × ℝ | z.1 ∈ Ioo 0 T}) {zs : ℕ → ℝ × ℝ}
@@ -303,7 +303,7 @@ theorem key_super (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A 
   simp only [mul_zero, add_zero, sub_zero, neg_zero, zero_sub] at this
   exact this
 
-/-- **The approximate supersolution inequality.** -/
+-- **The approximate supersolution inequality.**
 theorem approx_super (H : Hyp T b d p G bbar dbar pbar Lp Lbd L' R₀ Dg CRb K m A Y θ N₀ CR)
     (hmom : ∀ a : ℝ, 0 ≤ a → Integrable fun h => G h * Real.exp (a * |h|))
     {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) {z : ℝ × ℝ} {r : ℝ} (hr : 0 < r)

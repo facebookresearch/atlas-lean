@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.StochasticCRNNonExplosion
 /-!
 # Non-explosion of the birth–death–mutation population chain
 
-Draft. Every event rate is the positive part of a constant times the count at the event's
+Every event rate is the positive part of a constant times the count at the event's
 source vertex, so the total rate is at most a constant times the total population, an event
 changes the total population by at most one, and the Foster–Lyapunov criterion
 `JumpHold.ae_tendsto_jumpTime_atTop` with `V = 1 + total population` gives non-explosion from
@@ -33,13 +33,13 @@ namespace Nonexplosion
 
 variable {m : ℕ+}
 
-/-- The source vertex of an event: the parent of a birth, a death or a mutant birth. -/
+-- The source vertex of an event: the parent of a birth, a death or a mutant birth.
 def src : Event m → Fin (m : ℕ)
   | .inl i => i
   | .inr (.inl i) => i
   | .inr (.inr ij) => ij.1
 
-/-- The per-individual rate of an event, before the positive part. -/
+-- The per-individual rate of an event, before the positive part.
 noncomputable def coeff (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) : Event m → ℝ
   | .inl i => b (trait m i)
   | .inr (.inl i) => d (trait m i)
@@ -57,7 +57,7 @@ theorem eventRate_eq (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (e : Ev
   · simp only [eventRate, src, coeff]
     ring_nf
 
-/-- The total population. -/
+-- The total population.
 def total (n : Population m) : ℕ := ∑ i, n i
 
 theorem eventRate_le (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (e : Event m)
@@ -74,7 +74,7 @@ theorem eventRate_le (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (e : Ev
         mul_le_mul_of_nonneg_right hsrc (abs_nonneg _)
     _ = _ := mul_comm _ _
 
-/-- The sum of the absolute per-individual event rates. -/
+-- The sum of the absolute per-individual event rates.
 noncomputable def rateBound (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) : ℝ :=
   ∑ e : Event m, |coeff K m b d p G e|
 
@@ -116,7 +116,7 @@ theorem total_successor_le (e : Event m) (n : Population m) :
   · exact total_update_le n i _ (by omega)
   · exact total_update_le n ij.2 _ le_rfl
 
-/-- The Lyapunov function `1 + total population`. -/
+-- The Lyapunov function `1 + total population`.
 def lyap (n : Population m) : ℝ≥0 := ((1 + total n : ℕ) : ℝ≥0)
 
 theorem mem_support_jumpKernel (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) {n y : Population m}
@@ -170,9 +170,9 @@ theorem drift (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Populatio
   have ht : (0 : ℝ) ≤ (total n : ℝ) := by positivity
   nlinarith
 
-/-- **Non-explosion from every initial population.** For fixed `K` and `m`, almost surely
-under the input law, the jump times of the chain started at every population tend to
-infinity. -/
+-- **Non-explosion from every initial population.** For fixed `K` and `m`, almost surely
+-- under the input law, the jump times of the chain started at every population tend to
+-- infinity.
 theorem ae_tendsto_jumpTime (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) :
     ∀ᵐ η ∂JumpHold.inputMeasure (jumpKernel K m b d p G), ∀ x : Population m,
       Tendsto (JumpHold.jumpTime (EventJumpHold.holdRate (eventRate K m b d p G)) x η)
@@ -196,10 +196,10 @@ theorem ae_tendsto_jumpTime (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : �
   have := rateBound_nonneg (m := m) K b d p G
   nlinarith
 
-/-- **Non-explosion of the driven chains.** If each noise `ξ k` has the input law of the
-`k`-th chain, then for every `k`, almost surely the jump times of the chain started at the
-(possibly random) initial population `n₀ k ω` tend to infinity. No independence is needed:
-non-explosion holds almost surely from every initial population at once. -/
+-- **Non-explosion of the driven chains.** If each noise `ξ k` has the input law of the
+-- `k`-th chain, then for every `k`, almost surely the jump times of the chain started at the
+-- (possibly random) initial population `n₀ k ω` tend to infinity. No independence is needed:
+-- non-explosion holds almost surely from every initial population at once.
 theorem ae_tendsto_jumpTime_of_hasLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (n₀ : (k : ℕ) → Ω → Population (m k)) (ξ : (k : ℕ) → Ω → Noise (m k))

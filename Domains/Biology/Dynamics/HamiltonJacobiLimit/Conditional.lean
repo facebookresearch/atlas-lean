@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Measurability
 /-!
 # The main theorem from the pathwise control
 
-Draft. The conclusion of the Hamilton–Jacobi limit theorem, derived from `PathwiseControl` on
+The conclusion of the Hamilton–Jacobi limit theorem, derived from `PathwiseControl` on
 every horizon `T > 0` together with the model hypotheses used for non-explosion, càdlàg paths,
 uniqueness and measurability.
 -/

@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Asymp
 /-!
 # The truncation exponent, the closeness scale and their limits
 
-Draft. From the size/mesh exponents `a₂ < a₁` we choose the truncation exponent
+From the size/mesh exponents `a₂ < a₁` we choose the truncation exponent
 `a = (a₂⁺ + a₁) / 2` and the closeness exponent `e = (a - 3 a₂⁺ / 4) / 4`, with closeness scale
 `θ = δ K^{-e}`, and record the limits these choices satisfy.
 -/
@@ -25,13 +25,13 @@ open Set Filter Topology Asymp
 
 namespace Params
 
-/-- The positive part of `a₂`. -/
+-- The positive part of `a₂`.
 noncomputable def a2p (a₂ : ℝ) : ℝ := max a₂ 0
 
-/-- The truncation exponent. -/
+-- The truncation exponent.
 noncomputable def ta (a₁ a₂ : ℝ) : ℝ := (a2p a₂ + a₁) / 2
 
-/-- The closeness exponent. -/
+-- The closeness exponent.
 noncomputable def te (a₁ a₂ : ℝ) : ℝ := (ta a₁ a₂ - 3 * a2p a₂ / 4) / 4
 
 variable {a₁ a₂ : ℝ}
@@ -82,7 +82,7 @@ theorem inv_δ_eq (k : ℕ) : 1 / δ k = KK k ^ (-a₂ / 4) / δ k * KK k ^ (a�
   rw [div_mul_eq_mul_div, ← Real.rpow_add hK, show -a₂ / 4 + a₂ / 4 = 0 by ring,
     Real.rpow_zero]
 
-/-- `c θ → 0`. -/
+-- `c θ → 0`.
 theorem tendsto_cθ {e : ℝ} (he : 0 < e)
     (hδc : Tendsto (fun k => δ k * Real.log (KK k)) atTop (𝓝 0)) :
     Tendsto (fun k => Real.log (KK k) * (δ k * KK k ^ (-e))) atTop (𝓝 0) := by
@@ -91,7 +91,7 @@ theorem tendsto_cθ {e : ℝ} (he : 0 < e)
   refine this.congr' (Eventually.of_forall fun k => ?_)
   ring
 
-/-- `1 / (δ K^a) → 0`. -/
+-- `1 / (δ K^a) → 0`.
 theorem tendsto_inv_δ_rpow {a : ℝ} (ha : a₂ / 4 - a < 0) (hδ : ∀ k, 0 < δ k)
     (hs : Tendsto (fun k => KK k ^ (-a₂ / 4) / δ k) atTop (𝓝 0)) :
     Tendsto (fun k => 1 / (δ k * KK k ^ a)) atTop (𝓝 0) := by
@@ -106,7 +106,7 @@ theorem tendsto_inv_δ_rpow {a : ℝ} (ha : a₂ / 4 - a < 0) (hδ : ∀ k, 0 < 
   simp only
   rw [neg_neg, Real.rpow_sub hK, div_mul_div_comm, h3]
 
-/-- `K^{a - e} δ → ∞`. -/
+-- `K^{a - e} δ → ∞`.
 theorem tendsto_rpow_mul_δ {a e : ℝ} (hg : 0 < a - e - a₂ / 4) (hδ : ∀ k, 0 < δ k)
     (hs : Tendsto (fun k => KK k ^ (-a₂ / 4) / δ k) atTop (𝓝 0)) :
     Tendsto (fun k => KK k ^ (a - e) * δ k) atTop atTop := by
@@ -122,7 +122,7 @@ theorem tendsto_rpow_mul_δ {a e : ℝ} (hg : 0 < a - e - a₂ / 4) (hδ : ∀ k
   rw [this]
   exact mul_le_mul_of_nonneg_left hk.le (Real.rpow_pos_of_pos hK _).le
 
-/-- Eventually `1 / δ ≤ K^{a₂⁺ / 4}`. -/
+-- Eventually `1 / δ ≤ K^{a₂⁺ / 4}`.
 theorem inv_δ_le (hδ : ∀ k, 0 < δ k)
     (hs : Tendsto (fun k => KK k ^ (-a₂ / 4) / δ k) atTop (𝓝 0)) :
     ∀ᶠ k in atTop, 1 / δ k ≤ KK k ^ (a2p a₂ / 4) := by

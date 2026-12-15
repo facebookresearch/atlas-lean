@@ -17,7 +17,7 @@ public import Mathlib.Topology.Order.Compact
 /-!
 # Stability of viscosity inequalities under uniform approximation
 
-Draft. If continuous functions `U j` converge to `u` uniformly on closed balls of an open set
+If continuous functions `U j` converge to `u` uniformly on closed balls of an open set
 `Ω`, and every limit of maximizers of `U j - ψ` over a closed ball satisfies
 `ψ_t ≤ H(z, ψ_x)` at the limit point, then `u` is a viscosity subsolution of
 `D_t - H(z, D_x) = 0`; likewise for supersolutions with minimizers.
@@ -32,7 +32,7 @@ open MathlibExt.Analysis.ViscositySolution
 
 namespace Stability
 
-/-- The quartic penalty `(z.1 - w.1)^4 + (z.2 - w.2)^4`. -/
+-- The quartic penalty `(z.1 - w.1)^4 + (z.2 - w.2)^4`.
 def quart (w z : ℝ × ℝ) : ℝ := (z.1 - w.1) ^ 4 + (z.2 - w.2) ^ 4
 
 theorem contDiff_quart (w : ℝ × ℝ) : ContDiff ℝ 1 (quart w) := by
@@ -52,7 +52,7 @@ theorem hasFDerivAt_quart (w : ℝ × ℝ) : HasFDerivAt (quart w) (0 : (ℝ × 
   rw [sub_self, sub_self, h0, zero_smul, zero_smul, add_zero] at this
   exact this
 
-/-- A small quartic penalty forces closeness in the sup distance. -/
+-- A small quartic penalty forces closeness in the sup distance.
 theorem dist_lt_of_quart_lt {w z : ℝ × ℝ} {ε : ℝ} (hε : 0 < ε) (h : quart w z < ε ^ 4) :
     dist z w < ε := by
   rw [Prod.dist_eq, max_lt_iff, Real.dist_eq, Real.dist_eq]
@@ -76,7 +76,7 @@ theorem exists_closedBall_of_isLocalMaxOn {u : ℝ × ℝ → ℝ} {Ω : Set (�
   refine ⟨ε / 2, by positivity, fun y hy => (hball y ?_).2, fun y hy => (hball y ?_).1⟩ <;>
     exact lt_of_le_of_lt (mem_closedBall.1 hy) (by linarith)
 
-/-- **Stability of the subsolution inequality.** -/
+-- **Stability of the subsolution inequality.**
 theorem sub_of_approx {u : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     (hu : ContinuousOn u Ω) (U : ℕ → ℝ × ℝ → ℝ) (hUc : ∀ j, ContinuousOn (U j) Ω)
     (hconv : ∀ z r, closedBall z r ⊆ Ω → ∀ ε > 0, ∀ᶠ j in atTop,
@@ -135,7 +135,7 @@ theorem exists_closedBall_of_isLocalMinOn {u : ℝ × ℝ → ℝ} {Ω : Set (�
   refine ⟨ε / 2, by positivity, fun y hy => (hball y ?_).2, fun y hy => (hball y ?_).1⟩ <;>
     exact lt_of_le_of_lt (mem_closedBall.1 hy) (by linarith)
 
-/-- **Stability of the supersolution inequality.** -/
+-- **Stability of the supersolution inequality.**
 theorem super_of_approx {u : ℝ × ℝ → ℝ} {Ω : Set (ℝ × ℝ)} (hΩ : IsOpen Ω)
     (hu : ContinuousOn u Ω) (U : ℕ → ℝ × ℝ → ℝ) (hUc : ∀ j, ContinuousOn (U j) Ω)
     (hconv : ∀ z r, closedBall z r ⊆ Ω → ∀ ε > 0, ∀ᶠ j in atTop,

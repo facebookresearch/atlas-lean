@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Chain
 /-!
 # Good states
 
-Draft. The set of populations kept by the pathwise argument: counts at least `2`, log-scale
+The set of populations kept by the pathwise argument: counts at least `2`, log-scale
 exponents in `[a, M]`, and exponents `L'`-Lipschitz along grid offsets. A population whose
 exponents are within `θ` of a vector with the deterministic bounds is good.
 -/
@@ -28,7 +28,7 @@ namespace Good
 
 variable {m : ℕ+}
 
-/-- The good populations. -/
+-- The good populations.
 def GoodState (K : ℕ) (m : ℕ+) (a M L' : ℝ) (n : Population m) : Prop :=
   (∀ j, 2 ≤ n j) ∧ (∀ j, a ≤ exponent K (n j)) ∧ (∀ j, exponent K (n j) ≤ M) ∧
     ∀ j ℓ, exponent K (n (j + ℓ)) - exponent K (n j) ≤ L' * |Grid.rep (trait m ℓ)|
@@ -49,7 +49,7 @@ theorem two_le_of_le_exponent {K n : ℕ} (hK : 1 < K) {a : ℝ} (ha : 0 < a)
   have := rpow_le_of_le_exponent hK hn h
   exact_mod_cast h2.trans this
 
-/-- **Closeness to bounded compensators gives a good state.** -/
+-- **Closeness to bounded compensators gives a good state.**
 theorem goodState_of_close {K : ℕ} (hK : 1 < K) {a a₁ M Bup Dg L' θ : ℝ} (ha : 0 < a)
     (h2 : (2 : ℝ) ≤ (K : ℝ) ^ a) (haθ : a ≤ a₁ - θ) (hMθ : Bup + θ ≤ M)
     (hL : Dg + 2 * θ / spacing m ≤ L') (v : Fin (m : ℕ) → ℝ) (hlow : ∀ j, a₁ ≤ v j)

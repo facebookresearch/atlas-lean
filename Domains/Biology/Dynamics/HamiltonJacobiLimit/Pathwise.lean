@@ -14,7 +14,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Chain
 /-!
 # The pathwise argument: the path stays good
 
-Draft. Helpers on the truncated compensator at jump times and in rescaled time, and the
+Helpers on the truncated compensator at jump times and in rescaled time, and the
 induction over jumps showing that, when the observed log counts stay close to their
 compensators, every state visited before the horizon is good.
 -/
@@ -56,7 +56,7 @@ theorem compN_zero {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
   rw [min_eq_left (JumpHold.jumpTime_nonneg hq hE x _),
     min_eq_left (JumpHold.jumpTime_nonneg hq hE x _), sub_self, mul_zero]
 
-/-- The truncated compensator at a jump time is the clock-weighted sum of drifts. -/
+-- The truncated compensator at a jump time is the clock-weighted sum of drifts.
 theorem compN_jumpTime {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {k N : ℕ} (hkN : k ≤ N) :
     CompTime.compN q D x ω N (JumpHold.jumpTime q x ω k) =
@@ -75,7 +75,7 @@ theorem compN_jumpTime {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x 
   unfold JumpHold.holdingTime
   field_simp [(hq (ctmcJumpChain x ω j)).ne']
 
-/-- Rescaled time: `t ↦ F (t c) / c` has right derivative `F'(t c)`. -/
+-- Rescaled time: `t ↦ F (t c) / c` has right derivative `F'(t c)`.
 theorem hasDerivWithinAt_rescale {F : ℝ → ℝ} {v c t : ℝ} (hc : 0 < c)
     (hF : HasDerivWithinAt F v (Ici (t * c)) (t * c)) :
     HasDerivWithinAt (fun u => F (u * c) / c) v (Ici t) t := by
@@ -95,8 +95,8 @@ section Main
 
 variable {m : ℕ+}
 
-/-- **The path stays good.** If the observed log counts stay within `c θ` of their truncated
-compensators while the path is good, every state visited before the horizon is good. -/
+-- **The path stays good.** If the observed log counts stay within `c θ` of their truncated
+-- compensators while the path is good, every state visited before the horizon is good.
 theorem stays_good {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar pmin Lp Lbd a a₁ M L' θ CR Bmax Ainit t : ℝ}
@@ -281,7 +281,7 @@ theorem stays_good {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → �
       · rw [le_antisymm hj h]; exact step k hgood hT
   exact fun k hk => hall k hk k le_rfl
 
-/-- **Compensator bounds at all times**, once every state before the horizon is good. -/
+-- **Compensator bounds at all times**, once every state before the horizon is good.
 theorem bounds_of_good {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar pmin Lp Lbd a a₁ M L' θ CR Bmax Ainit t : ℝ}

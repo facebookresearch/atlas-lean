@@ -13,7 +13,7 @@ public import Mathlib.Analysis.Normed.Group.AddCircle
 /-!
 # Grid offsets on the circle
 
-Draft. The centred representative of the offset between two grid traits is an integer multiple
+The centred representative of the offset between two grid traits is an integer multiple
 of the spacing, its absolute value is their distance, and distinct targets give distinct
 multiples; sums over the grid become sums over a finite set of integers.
 -/
@@ -26,7 +26,7 @@ open Set
 
 namespace Grid
 
-/-- The centred representative in `[-1/2, 1/2)`. -/
+-- The centred representative in `[-1/2, 1/2)`.
 noncomputable def rep (x : Trait) : ℝ := ((AddCircle.equivIco (1 : ℝ) (-(1 / 2 : ℝ))) x).val
 
 theorem coe_rep (x : Trait) : ((rep x : ℝ) : Trait) = x := by
@@ -75,8 +75,8 @@ theorem exists_int_rep (m : ℕ+) (i j : Fin (m : ℕ)) :
   field_simp at hn ⊢
   linarith
 
-/-- Sums over the grid of a function of the centred offset are sums over a finite set of
-integer multiples of the spacing. -/
+-- Sums over the grid of a function of the centred offset are sums over a finite set of
+-- integer multiples of the spacing.
 theorem exists_sum_eq (m : ℕ+) (i : Fin (m : ℕ)) (F : ℝ → ℝ) :
     ∃ s : Finset ℤ, ∑ j, F (rep (trait m j - trait m i)) = ∑ ℓ ∈ s, F (ℓ * spacing m) := by
   classical

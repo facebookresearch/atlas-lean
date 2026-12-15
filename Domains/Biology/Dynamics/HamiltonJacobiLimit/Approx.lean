@@ -14,7 +14,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Stability
 /-!
 # The approximate test-function inequalities
 
-Draft. At a maximum (minimum) of `interpolate A - ψ(t, ·)` in space, the vertex values of `A`
+At a maximum (minimum) of `interpolate A - ψ(t, ·)` in space, the vertex values of `A`
 across an offset compare with the increments of `ψ`; combined with the left time derivative of
 the compensators and the window/tail bounds on the mutation sums, this gives the approximate
 sub- and supersolution inequalities at limits of maximizers (minimizers).
@@ -40,7 +40,7 @@ theorem coe_vertex_add (l : ℤ) (ℓ : Fin (m : ℕ)) :
     (((l : ℝ) * spacing m + Grid.rep (trait m ℓ) : ℝ) : Trait) = trait m (idx m l + ℓ) := by
   rw [Grid.trait_add, Interp2.trait_idx, AddCircle.coe_add, Grid.coe_rep]
 
-/-- **Vertex comparison at a spatial maximum.** -/
+-- **Vertex comparison at a spatial maximum.**
 theorem vertex_le {A : Fin (m : ℕ) → ℝ} {φ : ℝ → ℝ} {y₀ ρ q ε Dg c : ℝ} (hc : 0 < c)
     (hmax : ∀ y, |y - y₀| ≤ ρ → interpolate m A (y : Trait) - φ y ≤
       interpolate m A (y₀ : Trait) - φ y₀)
@@ -146,7 +146,7 @@ theorem interpolate_neg (A : Fin (m : ℕ) → ℝ) (x : Trait) :
     interpolate m (fun i => -A i) x = -interpolate m A x := by
   unfold interpolate; ring
 
-/-- **Vertex comparison at a spatial minimum.** -/
+-- **Vertex comparison at a spatial minimum.**
 theorem vertex_ge {A : Fin (m : ℕ) → ℝ} {φ : ℝ → ℝ} {y₀ ρ q ε Dg c : ℝ} (hc : 0 < c)
     (hmin : ∀ y, |y - y₀| ≤ ρ → interpolate m A (y₀ : Trait) - φ y₀ ≤
       interpolate m A (y : Trait) - φ y)

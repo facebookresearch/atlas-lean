@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Approx
 /-!
 # One-state bounds on the log-count generator by Riemann sums
 
-Draft. Under a vertex comparison with slope `q` on a window `|y| ≤ R`, the log-count generator at
+Under a vertex comparison with slope `q` on a window `|y| ≤ R`, the log-count generator at
 a vertex is at most `b - d + e^{2 c θ + η} P⁺ RS(R + 1) + p̄ · 2 e^{L'} ∫ tail + Eb`, and at least
 `b - d + e^{-2 c θ - η} P⁻ RS(R) - Eb`, where `RS` are Riemann sums of `G e^{q ·}`.
 -/
@@ -27,11 +27,11 @@ namespace ApproxBounds
 
 variable {m : ℕ+}
 
-/-- The Riemann sum of `G e^{q ·}` over the window `[-R, R)` at step `h`. -/
+-- The Riemann sum of `G e^{q ·}` over the window `[-R, R)` at step `h`.
 noncomputable def RS (G : ℝ → ℝ) (q h R : ℝ) : ℝ :=
   ∑ ℓ' ∈ RiemannConv.window h R, h * (G (h * ℓ') * Real.exp (q * (h * ℓ')))
 
-/-- **Upper one-state bound.** -/
+-- **Upper one-state bound.**
 theorem Lf_le {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar N₀ L' CR R₀ R q η θ P : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
@@ -79,7 +79,7 @@ theorem Lf_le {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
   unfold RS
   linarith
 
-/-- **Lower one-state bound.** -/
+-- **Lower one-state bound.**
 theorem Lf_ge {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar N₀ L' CR R q η θ P : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
@@ -121,7 +121,7 @@ theorem Lf_ge {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
   unfold RS
   linarith
 
-/-- **Riemann sums converge.** -/
+-- **Riemann sums converge.**
 theorem tendsto_RS {G : ℝ → ℝ} (hGc : Continuous G) (q : ℝ) {R : ℝ} (hR : 0 ≤ R)
     {h : ℕ → ℝ} (hpos : ∀ j, 0 < h j) (hh : Tendsto h atTop (𝓝 0)) :
     Tendsto (fun j => RS G q (h j) R) atTop

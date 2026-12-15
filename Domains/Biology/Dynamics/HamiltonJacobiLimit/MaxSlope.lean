@@ -13,7 +13,7 @@ public import Mathlib.Order.Filter.Finite
 /-!
 # Growth of a finite maximum from the slopes at maximizing indices
 
-Draft. If finitely many continuous functions have right derivatives, and at every time the right
+If finitely many continuous functions have right derivatives, and at every time the right
 derivative of every maximizing function is at most `C`, then the maximum grows at rate at most
 `C`.
 -/
@@ -28,7 +28,7 @@ namespace MaxSlope
 
 variable {ι : Type*} [Fintype ι] [Nonempty ι]
 
-/-- The maximum of a finite family. -/
+-- The maximum of a finite family.
 noncomputable def fmax (f : ι → ℝ → ℝ) (t : ℝ) : ℝ :=
   Finset.univ.sup' Finset.univ_nonempty fun i => f i t
 
@@ -46,7 +46,7 @@ theorem continuousOn_fmax {f : ι → ℝ → ℝ} {s : Set ℝ} (hf : ∀ i, Co
   rw [this]
   exact ContinuousOn.finset_sup' Finset.univ_nonempty fun i _ => hf i
 
-/-- **The maximum grows at most at the largest slope among maximizers.** -/
+-- **The maximum grows at most at the largest slope among maximizers.**
 theorem fmax_le {f s : ι → ℝ → ℝ} {a b C : ℝ} (hf : ∀ i, ContinuousOn (f i) (Icc a b))
     (hderiv : ∀ i, ∀ t ∈ Ico a b, HasDerivWithinAt (f i) (s i t) (Ici t) t)
     (hC : ∀ t ∈ Ico a b, ∀ i, f i t = fmax f t → s i t ≤ C) :

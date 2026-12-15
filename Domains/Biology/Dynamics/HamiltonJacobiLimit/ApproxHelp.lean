@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.ApproxBounds
 /-!
 # Calculus helpers for the approximate inequalities
 
-Draft. One-sided maxima give signs of left derivatives; a `C¹` function on the plane has
+One-sided maxima give signs of left derivatives; a `C¹` function on the plane has
 partial derivatives along the axes, and is affine in the second variable up to `ε |Δ|` where its
 second partial derivative is within `ε` of a constant.
 -/
@@ -25,7 +25,7 @@ open Set Filter Topology Metric
 
 namespace ApproxHelp
 
-/-- A left maximum has a nonnegative left derivative. -/
+-- A left maximum has a nonnegative left derivative.
 theorem left_deriv_nonneg {g : ℝ → ℝ} {g' t τ : ℝ} (hτ : 0 < τ)
     (hd : HasDerivWithinAt g g' (Iic t) t) (hmax : ∀ u ∈ Icc (t - τ) t, g u ≤ g t) :
     0 ≤ g' := by
@@ -38,21 +38,21 @@ theorem left_deriv_nonneg {g : ℝ → ℝ} {g' t τ : ℝ} (hτ : 0 < τ)
   rw [slope_def_field]
   exact div_nonneg_of_nonpos (by linarith) (by linarith [hu.2])
 
-/-- The partial derivative in the first variable. -/
+-- The partial derivative in the first variable.
 theorem hasDerivAt_fst {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) (t y : ℝ) :
     HasDerivAt (fun s => ψ (s, y)) (fderiv ℝ ψ (t, y) (1, 0)) t := by
   have h1 : HasDerivAt (fun s : ℝ => (s, y)) ((1 : ℝ), (0 : ℝ)) t :=
     (hasDerivAt_id t).prodMk (hasDerivAt_const t y)
   exact ((hψ.differentiable one_ne_zero) (t, y)).hasFDerivAt.comp_hasDerivAt t h1
 
-/-- The partial derivative in the second variable. -/
+-- The partial derivative in the second variable.
 theorem hasDerivAt_snd {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) (t y : ℝ) :
     HasDerivAt (fun s => ψ (t, s)) (fderiv ℝ ψ (t, y) (0, 1)) y := by
   have h1 : HasDerivAt (fun s : ℝ => (t, s)) ((0 : ℝ), (1 : ℝ)) y :=
     (hasDerivAt_const y t).prodMk (hasDerivAt_id y)
   exact ((hψ.differentiable one_ne_zero) (t, y)).hasFDerivAt.comp_hasDerivAt y h1
 
-/-- **Taylor in the second variable.** -/
+-- **Taylor in the second variable.**
 theorem abs_sub_sub_le {ψ : ℝ × ℝ → ℝ} (hψ : ContDiff ℝ 1 ψ) {z : ℝ × ℝ} {ρ q ε : ℝ}
     (hε : ∀ ξ ∈ ball z ρ, |fderiv ℝ ψ ξ (0, 1) - q| ≤ ε) {t y₁ y₂ : ℝ}
     (h1 : (t, y₁) ∈ ball z ρ) (h2 : (t, y₂) ∈ ball z ρ) :

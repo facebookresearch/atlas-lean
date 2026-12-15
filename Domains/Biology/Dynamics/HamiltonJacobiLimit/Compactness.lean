@@ -16,7 +16,7 @@ public import Mathlib.Topology.Instances.AddCircle.Real
 /-!
 # Compactness of asymptotically equicontinuous paths
 
-Draft. A sequence of functions on `[0, T] × ℝ/ℤ`, uniformly bounded, `L`-Lipschitz in space
+A sequence of functions on `[0, T] × ℝ/ℤ`, uniformly bounded, `L`-Lipschitz in space
 and `L`-Lipschitz in time up to errors `r j → 0`, has a subsequence converging uniformly to a
 continuous function that is bounded by the same bound and `L`-Lipschitz in each variable. The
 proof replaces each function by its sup-convolution in time, which is within `r j` and
@@ -34,7 +34,7 @@ namespace Compactness
 
 variable {T : ℝ}
 
-/-- The sup-convolution in time `g(t, x) = sup_s (F(s, x) - L |t - s|)`. -/
+-- The sup-convolution in time `g(t, x) = sup_s (F(s, x) - L |t - s|)`.
 noncomputable def envelope (L : ℝ) (F : Icc (0 : ℝ) T × Trait → ℝ) (z : Icc (0 : ℝ) T × Trait) :
     ℝ :=
   ⨆ s : Icc (0 : ℝ) T, (F (s, z.2) - L * dist z.1 s)
@@ -116,7 +116,7 @@ theorem envelope_lipschitz (hL : 0 ≤ L) (hb : ∀ z, |F z| ≤ M)
   rw [abs_le]
   constructor <;> nlinarith [mul_le_mul_of_nonneg_left hzw1 hL, mul_le_mul_of_nonneg_left hzw2 hL]
 
-/-- **Compactness of asymptotically equicontinuous sequences.** -/
+-- **Compactness of asymptotically equicontinuous sequences.**
 theorem exists_subseq_tendsto (hT : 0 ≤ T) (F : ℕ → Icc (0 : ℝ) T × Trait → ℝ) (hL : 0 ≤ L)
     (r : ℕ → ℝ) (hr : Tendsto r atTop (𝓝 0))
     (hb : ∀ j z, |F j z| ≤ M)

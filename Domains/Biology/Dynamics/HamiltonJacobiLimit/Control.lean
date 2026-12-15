@@ -19,7 +19,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Rate
 /-!
 # The pathwise control
 
-Draft. Under the hypotheses of the main theorem, for every horizon `T > 0` the interpolated
+Under the hypotheses of the main theorem, for every horizon `T > 0` the interpolated
 exponents satisfy `Assembly.PathwiseControl`: on events of probability tending to one they are
 bounded, Lipschitz in the trait, have a time modulus, start near `β₀`, and every uniform limit along
 such events is a viscosity solution.
@@ -39,7 +39,7 @@ namespace Control
 theorem log_cast (k : ℕ) : Real.log ((k : ℝ) + 2) = Real.log (KK k) := by
   unfold KK; push_cast; rfl
 
-/-- **The pathwise control.** -/
+-- **The pathwise control.**
 theorem pathwiseControl
     (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)

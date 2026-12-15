@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Nonexplosion
 /-!
 # Càdlàg paths of the interpolated exponents
 
-Draft. A non-explosive jump–hold path with positive rates and nonnegative clocks is
+A non-explosive jump–hold path with positive rates and nonnegative clocks is
 piecewise constant on the intervals between jump times, so its restriction to `[0, T]`,
 run at a positive speed, is càdlàg into the (discrete) state space; the interpolated exponents
 are a function of the state, hence càdlàg too.
@@ -28,8 +28,8 @@ open MathlibExt.Probability.Process
 
 namespace CadlagPath
 
-/-- A function on `[0, T]` into a space that is locally constant to the right of every point
-and eventually constant to the left of every point is càdlàg. -/
+-- A function on `[0, T]` into a space that is locally constant to the right of every point
+-- and eventually constant to the left of every point is càdlàg.
 theorem isCadlag_of_locallyConstant {T : ℝ} {D : Type*} [TopologicalSpace D]
     (h : Icc (0 : ℝ) T → D)
     (hright : ∀ a : Icc (0 : ℝ) T, ∃ δ > 0, ∀ t : Icc (0 : ℝ) T,
@@ -64,7 +64,7 @@ theorem jumpTime_mono (hq : ∀ x, 0 < q x) {x : S} {η : ℕ → (S → S) × �
     simp only [JumpHold.jumpTime, Finset.sum_range_succ]
     exact le_add_of_nonneg_right (div_nonneg (hE n) (hq _).le)
 
-/-- Every time `s ≥ 0` of a non-explosive chain lies in a holding interval. -/
+-- Every time `s ≥ 0` of a non-explosive chain lies in a holding interval.
 theorem exists_mem_hold {x : S} {η : ℕ → (S → S) × ℝ}
     (hT : Tendsto (JumpHold.jumpTime q x η) atTop atTop)
     {s : ℝ} (hs : 0 ≤ s) :
@@ -83,7 +83,7 @@ theorem exists_mem_hold {x : S} {η : ℕ → (S → S) × ℝ}
   · rw [h] at hjP; linarith
   · exact Nat.findGreatest_is_greatest (Nat.lt_succ_self j) (Nat.succ_le_of_lt h) hcon
 
-/-- Every time `s > 0` of a non-explosive chain has a last jump time strictly before it. -/
+-- Every time `s > 0` of a non-explosive chain has a last jump time strictly before it.
 theorem exists_mem_hold_left {x : S} {η : ℕ → (S → S) × ℝ}
     (hT : Tendsto (JumpHold.jumpTime q x η) atTop atTop)
     {s : ℝ} (hs : 0 < s) :
@@ -102,7 +102,7 @@ theorem exists_mem_hold_left {x : S} {η : ℕ → (S → S) × ℝ}
   · rw [h] at hjP; linarith
   · exact Nat.findGreatest_is_greatest (Nat.lt_succ_self j) (Nat.succ_le_of_lt h) hcon
 
-/-- **A non-explosive jump–hold path is càdlàg.** -/
+-- **A non-explosive jump–hold path is càdlàg.**
 theorem isCadlag_path [TopologicalSpace S] (hq : ∀ x, 0 < q x) {x : S}
     {η : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (η j).2)
     (hT : Tendsto (JumpHold.jumpTime q x η) atTop atTop) {c T : ℝ} (hc : 0 < c) :
@@ -142,8 +142,8 @@ theorem isCadlag_path [TopologicalSpace S] (hq : ∀ x, 0 < q x) {x : S}
       rw [JumpHold.path_eq_ctmcJumpChain hq hE ht1 ht2,
         JumpHold.path_eq_ctmcJumpChain hq hE le_rfl hk0]
 
-/-- A function on `[0, T]` that factors through a càdlàg map into a discrete space is
-càdlàg. -/
+-- A function on `[0, T]` that factors through a càdlàg map into a discrete space is
+-- càdlàg.
 theorem isCadlag_of_factor {T : ℝ} {D Y : Type*} [TopologicalSpace D] [DiscreteTopology D]
     [TopologicalSpace Y] (f : Icc (0 : ℝ) T → Y) (h : Icc (0 : ℝ) T → D) (hh : IsCadlag h)
     (hfac : ∀ s t, h s = h t → f s = f t) : IsCadlag f := by
@@ -171,7 +171,7 @@ open MathlibExt.Probability.Process
 
 namespace CadlagPath
 
-/-- **The interpolated exponents have càdlàg paths.** -/
+-- **The interpolated exponents have càdlàg paths.**
 theorem ae_isCadlag_interpolated {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
     (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (n₀ : (k : ℕ) → Ω → Population (m k)) (ξ : (k : ℕ) → Ω → Noise (m k))

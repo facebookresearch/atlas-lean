@@ -14,7 +14,7 @@ public import Mathlib.Topology.ContinuousMap.SecondCountableSpace
 /-!
 # Measurability of the path-distance events
 
-Draft. The path at a fixed time is a measurable function of the initial population and the
+The path at a fixed time is a measurable function of the initial population and the
 steps; the uniform distance of the interpolated exponents to a fixed continuous function at a
 fixed time is a function of the path, hence almost everywhere measurable; by right continuity
 the supremum over times is a countable supremum; and by separability of the time changes the
@@ -35,7 +35,7 @@ namespace Measurability
 
 variable {S : Type*} [MeasurableSpace S] [Countable S] [MeasurableSingletonClass S]
 
-/-- **The path at a fixed time is a measurable function of the steps.** -/
+-- **The path at a fixed time is a measurable function of the steps.**
 theorem measurable_path (q : S → ℝ) (x : S) (s : ℝ) :
     Measurable fun η : ℕ → (S → S) × ℝ => JumpHold.path q x η s := by
   classical
@@ -90,7 +90,7 @@ theorem measurable_path_prod (q : S → ℝ) (s : ℝ) :
     Measurable fun p : S × (ℕ → (S → S) × ℝ) => JumpHold.path q p.1 p.2 s :=
   measurable_from_prod_countable_right fun x => measurable_path q x s
 
-/-- **The supremum of a right-continuous function on `[0, T]` is a countable supremum.** -/
+-- **The supremum of a right-continuous function on `[0, T]` is a countable supremum.**
 theorem iSup_eq_biSup_of_rightContinuous {T : ℝ} (hT : 0 ≤ T) (f : Icc (0 : ℝ) T → ℝ≥0∞)
     (hf : ∀ a, ContinuousWithinAt f (Ioi a) a) :
     ⨆ t, f t = ⨆ t ∈ (range fun q : ℚ => projIcc 0 T hT q) ∪ {⟨T, hT, le_rfl⟩}, f t := by
@@ -120,8 +120,8 @@ theorem iSup_eq_biSup_of_rightContinuous {T : ℝ} (hT : 0 ≤ T) (f : Icc (0 : 
       exact le_iSup₂ (f := fun t (_ : t ∈ D) => f t) s hsD
     exact closure_minimal h2 isClosed_Iic h1
 
-/-- **The infimum over time changes in `pathEDist` is a countable infimum**, over a countable
-family of time changes that does not depend on the paths. -/
+-- **The infimum over time changes in `pathEDist` is a countable infimum**, over a countable
+-- family of time changes that does not depend on the paths.
 theorem exists_countable_timeChanges (T : ℝ) :
     ∃ Dφ : Set (Icc (0 : ℝ) T ≃o Icc (0 : ℝ) T), Dφ.Countable ∧
       ∀ (f : Icc (0 : ℝ) T → C(Trait, ℝ)) (β : C(Icc (0 : ℝ) T, C(Trait, ℝ))),
@@ -174,7 +174,7 @@ section Model
 
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 
-/-- The uniform distance at a fixed time to a fixed function is almost everywhere measurable. -/
+-- The uniform distance at a fixed time to a fixed function is almost everywhere measurable.
 theorem aemeasurable_edist_at (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (n₀ : (k : ℕ) → Ω → Population (m k)) (ξ : (k : ℕ) → Ω → Noise (m k))
     (B : ℕ → Ω → ℝ → C(Trait, ℝ)) (hn₀ : ∀ k, Measurable (n₀ k))
@@ -206,8 +206,8 @@ theorem aemeasurable_edist_at (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : �
   rw [heq]
   exact (measurable_of_countable Ψ).comp_aemeasurable hpath
 
-/-- The supremum over `[0, T]` of the uniform distance to a continuous path is almost everywhere
-measurable. -/
+-- The supremum over `[0, T]` of the uniform distance to a continuous path is almost everywhere
+-- measurable.
 theorem aemeasurable_sup (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (n₀ : (k : ℕ) → Ω → Population (m k)) (ξ : (k : ℕ) → Ω → Noise (m k))
     (B : ℕ → Ω → ℝ → C(Trait, ℝ)) (hn₀ : ∀ k, Measurable (n₀ k))
@@ -232,7 +232,7 @@ theorem aemeasurable_sup (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : ℝ →
   rw [iSup_eq_biSup_of_rightContinuous hT _ (fun a =>
     (hω.isRightContinuous a).edist h.continuous.continuousWithinAt), iSup_subtype']
 
-/-- **The path-distance events are null measurable.** -/
+-- **The path-distance events are null measurable.**
 theorem nullMeasurableSet_pathEDist (m : ℕ → ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (n₀ : (k : ℕ) → Ω → Population (m k)) (ξ : (k : ℕ) → Ω → Noise (m k))
     (B : ℕ → Ω → ℝ → C(Trait, ℝ)) (hn₀ : ∀ k, Measurable (n₀ k))

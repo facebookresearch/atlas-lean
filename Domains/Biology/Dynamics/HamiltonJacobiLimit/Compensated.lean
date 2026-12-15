@@ -15,7 +15,7 @@ public import MathlibExt.Probability.Distributions.ExponentialMoments
 /-!
 # The compensated increments of an observable of the jump–hold chain
 
-Draft. For an observable `f` whose jumps from the states of a set `U` are at most `κ`, the
+For an observable `f` whose jumps from the states of a set `U` are at most `κ`, the
 increment test `φ(y, e) = 1_U(y) (clamp(f(e.1 y) - f y) - e.2 D(y))`, with `D(y)` the mean
 clamped jump, is centered under the step law, dominated by `κ (1 + |e.2|)`, and almost surely
 equal along the chain to `f(Y (j+1)) - f(Y j) - E j D(Y j)`.
@@ -33,7 +33,7 @@ namespace Compensated
 
 variable {S : Type*} [MeasurableSpace S] [Countable S] [MeasurableSingletonClass S]
 
-/-- Clamping to `[-κ, κ]`. -/
+-- Clamping to `[-κ, κ]`.
 def clamp (κ a : ℝ) : ℝ := max (-κ) (min a κ)
 
 theorem abs_clamp_le {κ : ℝ} (hκ : 0 ≤ κ) (a : ℝ) : |clamp κ a| ≤ κ := by
@@ -47,11 +47,11 @@ theorem clamp_of_abs_le {κ a : ℝ} (h : |a| ≤ κ) : clamp κ a = a := by
 
 variable (P : S → PMF S) (f : S → ℝ) (κ : ℝ) (U : Set S)
 
-/-- The mean clamped jump of `f` from `y`. -/
+-- The mean clamped jump of `f` from `y`.
 noncomputable def drift (y : S) : ℝ :=
   ∫ e, clamp κ (f (e.1 y) - f y) ∂JumpHold.stepMeasure P
 
-/-- The compensated increment test. -/
+-- The compensated increment test.
 noncomputable def test (y : S) (e : (S → S) × ℝ) : ℝ :=
   U.indicator (fun y => clamp κ (f (e.1 y) - f y) - e.2 * drift P f κ y) y
 
@@ -145,8 +145,8 @@ theorem integral_test (hκ : 0 ≤ κ) (y : S) :
     simp [drift]
   · simp [indicator_of_notMem hy]
 
-/-- The second moment of the test is controlled by the second moment of the clamped jump and the
-drift. -/
+-- The second moment of the test is controlled by the second moment of the clamped jump and the
+-- drift.
 theorem integral_test_sq_le (hκ : 0 ≤ κ) (y : S) :
     ∫ e, (test P f κ U y e) ^ 2 ∂JumpHold.stepMeasure P ≤
       2 * ∫ e, (clamp κ (f (e.1 y) - f y)) ^ 2 ∂JumpHold.stepMeasure P +
@@ -185,7 +185,7 @@ theorem integral_test_sq_le (hκ : 0 ≤ κ) (y : S) :
     simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, integral_zero]
     positivity
 
-/-- The states have been in `U` up to step `j`. -/
+-- The states have been in `U` up to step `j`.
 def inU (x : S) (U : Set S) (j : ℕ) : Set (ℕ → (S → S) × ℝ) :=
   {ω | ∀ i ≤ j, ctmcJumpChain x ω i ∈ U}
 
@@ -198,7 +198,7 @@ theorem measurableSet_inU (x : S) (U : Set S) (j : ℕ) :
   exact StepFiltration.measurable_jumpChain_past x
     (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) ((Set.to_countable U).measurableSet)
 
-/-- The alive events: in `U` up to step `j`, and the `j`-th jump before `t`. -/
+-- The alive events: in `U` up to step `j`, and the `j`-th jump before `t`.
 def alive (q : S → ℝ) (x : S) (U : Set S) (t : ℝ) (j : ℕ) : Set (ℕ → (S → S) × ℝ) :=
   inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t}
 
@@ -207,7 +207,7 @@ theorem measurableSet_alive (q : S → ℝ) (x : S) (U : Set S) (t : ℝ) (j : �
   (measurableSet_inU x U j).inter
     (measurableSet_le (TimeBound.measurable_jumpTime_past q x j) measurable_const)
 
-/-- **Doob bound for the compensated increments.** -/
+-- **Doob bound for the compensated increments.**
 theorem integral_sup_sq_le (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y, 0 < q y)
     (hq1 : ∀ y ∈ U, 1 ≤ q y) {G₀ : ℝ} (hG₀ : 0 ≤ G₀)
     (hG : ∀ y ∈ U, q y * ∫ e, (test P f κ U y e) ^ 2 ∂JumpHold.stepMeasure P ≤ G₀)
@@ -274,7 +274,7 @@ theorem integral_sup_sq_le (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y
     _ ≤ 4 * (G₀ * (t + 1)) := by linarith [hocc]
 
 omit [Countable S] [MeasurableSingletonClass S] in
-/-- The truncated clock mean `c₀ = ∫ min(E⁺, 1)` is positive. -/
+-- The truncated clock mean `c₀ = ∫ min(E⁺, 1)` is positive.
 theorem clockMean_pos : 0 < ∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P := by
   have := isProbabilityMeasure_expMeasure (r := 1) one_pos
   have hmap := map_snd_stepMeasure (P := P)
@@ -302,7 +302,7 @@ theorem clockMean_pos : 0 < ∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P :
   rw [inv_one] at hmean
   linarith
 
-/-- **Maximal inequality in probability for the compensated increments.** -/
+-- **Maximal inequality in probability for the compensated increments.**
 theorem measure_exists_ge (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y, 0 < q y)
     (hq1 : ∀ y ∈ U, 1 ≤ q y) {G₀ : ℝ} (hG₀ : 0 ≤ G₀)
     (hG : ∀ y ∈ U, q y * ∫ e, (test P f κ U y e) ^ 2 ∂JumpHold.stepMeasure P ≤ G₀)
@@ -376,8 +376,8 @@ theorem measure_exists_ge (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y,
   exact iSup_le hbound
 
 omit [Countable S] [MeasurableSingletonClass S] in
-/-- Along the chain, while the states stay in `U`, the martingale transform is the observable's
-increment minus the clock-weighted drifts. -/
+-- Along the chain, while the states stay in `U`, the martingale transform is the observable's
+-- increment minus the clock-weighted drifts.
 theorem mart_eq (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ) (q : S → ℝ)
     (hq0 : ∀ y, 0 < q y) (x : S) (t : ℝ) {ω : ℕ → (S → S) × ℝ}
     (hsupp : ∀ j y, (ω j).1 y ∈ (P y).support) (hE : ∀ j, 0 ≤ (ω j).2) {k : ℕ}
@@ -403,8 +403,8 @@ theorem mart_eq (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ
     ring
 
 omit [Countable S] [MeasurableSingletonClass S] in
-/-- At a jump index whose predecessors were alive, the martingale transform is the observable's
-increment minus the clock-weighted drifts. -/
+-- At a jump index whose predecessors were alive, the martingale transform is the observable's
+-- increment minus the clock-weighted drifts.
 theorem mart_eq_of_lt (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ) (q : S → ℝ)
     (x : S) (t : ℝ) {ω : ℕ → (S → S) × ℝ} (hsupp : ∀ j y, (ω j).1 y ∈ (P y).support) {k : ℕ}
     (hk : ∀ j < k, ω ∈ alive q x U t j) :

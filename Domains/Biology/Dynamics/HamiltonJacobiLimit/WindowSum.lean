@@ -14,7 +14,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Chain
 /-!
 # Windowed offset sums as Riemann sums
 
-Draft. Windowed sums over grid offsets of `w ℓ a ℓ e^{q y_ℓ}` compare with Riemann sums
+Windowed sums over grid offsets of `w ℓ a ℓ e^{q y_ℓ}` compare with Riemann sums
 `∑ h G(h ℓ') e^{q h ℓ'}` over integer windows: from above for amplitudes at most `A⁺`, and from
 below for amplitudes at least `A⁻` when the window fits in the grid.
 -/
@@ -29,7 +29,7 @@ namespace WindowSum
 
 variable {m : ℕ+}
 
-/-- **Upper comparison.** -/
+-- **Upper comparison.**
 theorem le_riemann {K : ℕ} (hK : 1 < K) {G : ℝ → ℝ} (hG0 : ∀ y, 0 ≤ G y) {R q A : ℝ}
     (hA : 0 ≤ A) (a : Fin (m : ℕ) → ℝ)
     (haA : ∀ ℓ, |MutSplit.ycoord K m ℓ| ≤ R → a ℓ ≤ A) :
@@ -106,7 +106,7 @@ theorem rep_coe_of_mem {x : ℝ} (hx : x ∈ Ico (-(1 / 2 : ℝ)) (1 / 2)) :
   · constructor <;> norm_num at hm ⊢ <;> linarith [hm.1, hm.2]
   · constructor <;> norm_num at hx ⊢ <;> linarith [hx.1, hx.2]
 
-/-- The grid offset of an integer. -/
+-- The grid offset of an integer.
 def ofInt (m : ℕ+) (ℓ' : ℤ) : Fin (m : ℕ) := ((ℓ' % (m : ℤ)).toNat : Fin (m : ℕ))
 
 theorem trait_ofInt (ℓ' : ℤ) : trait m (ofInt m ℓ') = ((ℓ' * spacing m : ℝ) : Trait) := by
@@ -129,7 +129,7 @@ theorem trait_ofInt (ℓ' : ℤ) : trait m (ofInt m ℓ') = ((ℓ' * spacing m :
     rw [← zsmul_one, AddCircle.coe_zsmul, AddCircle.coe_period, smul_zero]
   rw [this, sub_zero]
 
-/-- **Lower comparison.** -/
+-- **Lower comparison.**
 theorem ge_riemann {K : ℕ} (hK : 1 < K) {G : ℝ → ℝ} (hG0 : ∀ y, 0 ≤ G y) {R q A : ℝ}
     (a : Fin (m : ℕ) → ℝ) (ha0 : ∀ ℓ, 0 ≤ a ℓ)
     (haA : ∀ ℓ, |MutSplit.ycoord K m ℓ| ≤ R → A ≤ a ℓ)

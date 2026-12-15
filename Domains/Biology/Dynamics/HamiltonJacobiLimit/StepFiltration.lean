@@ -15,7 +15,7 @@ public import Mathlib.Probability.ConditionalExpectation
 /-!
 # The step filtration of a jump chain driven by i.i.d. steps
 
-Draft. On the space of step sequences with an i.i.d. law, the past σ-algebras
+On the space of step sequences with an i.i.d. law, the past σ-algebras
 `ℱ n = σ(ω₀, …, ω_{n-1})` form a filtration; the jump chain `Y n` is `ℱ n`-measurable, and the
 step `ω n` is independent of `ℱ n`, so for an `ℱ n`-measurable set `A` and a bounded test
 `φ`, `E[1_A φ(Y n, ω n)] = E[1_A ∫ φ(Y n, e) dν(e)]`.
@@ -32,7 +32,7 @@ namespace StepFiltration
 
 variable {S : Type*} [MeasurableSpace S]
 
-/-- The σ-algebra of the first `n` steps. -/
+-- The σ-algebra of the first `n` steps.
 abbrev past (S : Type*) [MeasurableSpace S] (n : ℕ) : MeasurableSpace (ℕ → (S → S) × ℝ) :=
   ⨆ k ∈ Iio n, MeasurableSpace.comap (fun ω : ℕ → (S → S) × ℝ => ω k) inferInstance
 
@@ -44,7 +44,7 @@ theorem past_mono {a b : ℕ} (hab : a ≤ b) : past S a ≤ past S b :=
 theorem past_le (n : ℕ) : past S n ≤ MeasurableSpace.pi :=
   iSup₂_le fun k _ => (measurable_pi_apply k).comap_le
 
-/-- The step filtration. -/
+-- The step filtration.
 def filtration (S : Type*) [MeasurableSpace S] :
     Filtration ℕ (MeasurableSpace.pi : MeasurableSpace (ℕ → (S → S) × ℝ)) where
   seq := past S
@@ -60,7 +60,7 @@ theorem measurable_step_past {k n : ℕ} (hk : k < n) :
 
 variable [Countable S] [MeasurableSingletonClass S]
 
-/-- The jump chain at step `m ≤ n` is measurable for the first `n` steps. -/
+-- The jump chain at step `m ≤ n` is measurable for the first `n` steps.
 theorem measurable_jumpChain_past (x : S) {m n : ℕ} (hm : m ≤ n) :
     Measurable[past S n] fun ω => ctmcJumpChain x ω m := by
   induction m with
@@ -73,8 +73,8 @@ theorem measurable_jumpChain_past (x : S) {m n : ℕ} (hm : m ≤ n) :
 variable (ν : Measure ((S → S) × ℝ)) [IsProbabilityMeasure ν]
 
 omit [Countable S] [MeasurableSingletonClass S] in
-/-- A function of the `n`-th step has, on a set of the first `n` steps, its mean times the
-measure of the set. -/
+-- A function of the `n`-th step has, on a set of the first `n` steps, its mean times the
+-- measure of the set.
 theorem setIntegral_step_eq (n : ℕ) {B : Set (ℕ → (S → S) × ℝ)} (hB : MeasurableSet[past S n] B)
     {g : (S → S) × ℝ → ℝ} (hg : Measurable g) (hgi : Integrable g ν) :
     ∫ ω in B, g (ω n) ∂(Measure.infinitePi fun _ : ℕ => ν) =
@@ -101,9 +101,9 @@ theorem setIntegral_step_eq (n : ℕ) {B : Set (ℕ → (S → S) × ℝ)} (hB :
   congr 1
   rw [← integral_map (measurable_pi_apply n).aemeasurable hg.aestronglyMeasurable, hmap]
 
-/-- **Freezing the past.** For a set `A` and a state `Z` determined by the first `n` steps, and a
-test `φ` dominated by an integrable function of the step,
-`∫_A φ(Z, ω n) = ∫_A ∫ φ(Z, e) dν(e)`. -/
+-- **Freezing the past.** For a set `A` and a state `Z` determined by the first `n` steps, and a
+-- test `φ` dominated by an integrable function of the step,
+-- `∫_A φ(Z, ω n) = ∫_A ∫ φ(Z, e) dν(e)`.
 theorem setIntegral_step_state (n : ℕ) {A : Set (ℕ → (S → S) × ℝ)}
     (hA : MeasurableSet[past S n] A) {Z : (ℕ → (S → S) × ℝ) → S} (hZ : Measurable[past S n] Z)
     {φ : S → (S → S) × ℝ → ℝ} (hφ : ∀ y, Measurable (φ y)) {w : (S → S) × ℝ → ℝ}

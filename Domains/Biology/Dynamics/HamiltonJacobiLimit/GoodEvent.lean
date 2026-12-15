@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.ModelVar
 /-!
 # Probability of the bad event from a fixed initial population
 
-Draft. From a fixed initial population, the probability that some log-count martingale reaches
+From a fixed initial population, the probability that some log-count martingale reaches
 `c θ / 2`, or that some alive jump has a clock above `y`, is at most
 `m · 4 G₀ (t + 1) / (c₀ (c θ / 2)²) + e^{-y} Q (t + 1) / c₀`.
 -/
@@ -29,14 +29,14 @@ namespace GoodEvent
 
 variable {m : ℕ+} {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → ℝ} {a M L' : ℝ}
 
-/-- The bad event from the initial population `x`. -/
+-- The bad event from the initial population `x`.
 def bad (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (a M L' t θ y : ℝ)
     (x : Population m) : Set (Noise m) :=
   {ω | (∃ i j, Real.log K * θ / 2 ≤ |Close.logMart K m b d p G a M L' t x i j ω|) ∨
     ∃ j, ω ∈ Compensated.alive (EventJumpHold.holdRate (eventRate K m b d p G)) x
       (Close.U K m a M L') t j ∧ y < (ω j).2}
 
-/-- **The bad event is unlikely.** -/
+-- **The bad event is unlikely.**
 theorem measure_bad_le (hK : 1 < K) (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x)
     (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y) {bbar dbar pbar CRin bmin t θ y : ℝ}
     (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar) (hpb : ∀ x, p x ≤ pbar)

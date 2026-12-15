@@ -14,7 +14,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 /-!
 # Convergence of Riemann sums of a continuous function
 
-Draft. For a continuous `F` and `R > 0`, the sums `∑ h F(h ℓ)` over the integers `ℓ` with
+For a continuous `F` and `R > 0`, the sums `∑ h F(h ℓ)` over the integers `ℓ` with
 `h ℓ ∈ [-R, R)` converge to `∫_{-R}^{R} F` as `h → 0⁺`.
 -/
 
@@ -26,7 +26,7 @@ open MeasureTheory Set Filter Topology
 
 namespace RiemannConv
 
-/-- The integers `ℓ` with `h ℓ ∈ [-R, R)`. -/
+-- The integers `ℓ` with `h ℓ ∈ [-R, R)`.
 noncomputable def window (h R : ℝ) : Finset ℤ := Finset.Ico ⌈-R / h⌉ ⌈R / h⌉
 
 theorem mem_window {h R : ℝ} (hh : 0 < h) {ℓ : ℤ} :
@@ -34,7 +34,7 @@ theorem mem_window {h R : ℝ} (hh : 0 < h) {ℓ : ℤ} :
   rw [window, Finset.mem_Ico, Int.ceil_le, Int.lt_ceil, div_le_iff₀ hh, lt_div_iff₀ hh]
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith [mul_comm h (ℓ : ℝ)]
 
-/-- The cells of the window cover `[-R + h, R - h]` and lie in `[-R, R + h]`. -/
+-- The cells of the window cover `[-R + h, R - h]` and lie in `[-R, R + h]`.
 theorem cell_subset {h R : ℝ} (hh : 0 < h) {ℓ : ℤ} (hℓ : ℓ ∈ window h R) :
     Ico (h * ℓ) (h * ℓ + h) ⊆ Icc (-R) (R + h) := by
   rw [mem_window hh] at hℓ
@@ -80,7 +80,7 @@ theorem sum_cells_eq {F : ℝ → ℝ} (hF : Continuous F) (h : ℝ) (a b : ℤ)
     exact intervalIntegral.integral_add_adjacent_intervals (hF.intervalIntegrable _ _)
       (hF.intervalIntegrable _ _)
 
-/-- **Riemann sums of a continuous function.** -/
+-- **Riemann sums of a continuous function.**
 theorem abs_sum_sub_integral_le {F : ℝ → ℝ} (hFc : Continuous F) {h R ε C : ℝ} (hh : 0 < h)
     (hR : 0 ≤ R)
     (hF : ∀ y y', y ∈ Icc (-R) (R + h) → y' ∈ Icc (-R) (R + h) → |y - y'| ≤ h →

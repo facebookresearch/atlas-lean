@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Close
 /-!
 # Variance and rate bounds on good states
 
-Draft. On a population whose `i`-th count is at least `N₀`, the carré du champ of `log (n i)`
+On a population whose `i`-th count is at least `N₀`, the carré du champ of `log (n i)`
 is at most `4 inflow / n_i²`, the generator at most `2 inflow / n_i` in absolute value, and the
 holding rate lies between `n_i b_i` and `1 + ∑_i inflow_i`.
 -/
@@ -28,7 +28,7 @@ namespace ModelVar
 
 variable {m : ℕ+} {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → ℝ}
 
-/-- The carré du champ of `log (n i)`. -/
+-- The carré du champ of `log (n i)`.
 noncomputable def Gam (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
     (i : Fin (m : ℕ)) : ℝ :=
   ∑ e, eventRate K m b d p G e n * (Real.log (successor m e n i) - Real.log (n i)) ^ 2
@@ -136,7 +136,7 @@ theorem inflow_le_good (hK : 1 < K) (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d
   have hni : (0 : ℝ) ≤ n i := Nat.cast_nonneg _
   nlinarith [mul_le_mul_of_nonneg_left hb1 hni, mul_le_mul_of_nonneg_left hd1 hni]
 
-/-- **Variance bound for the log-count test on good states.** -/
+-- **Variance bound for the log-count test on good states.**
 theorem test_var_le (hK : 1 < K) (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x)
     (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y) {bbar dbar pbar CRin bmin : ℝ}
     (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar) (hpb : ∀ x, p x ≤ pbar)
@@ -209,7 +209,7 @@ theorem test_var_le (hK : 1 < K) (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x)
       _ = 8 * C / (K : ℝ) ^ a := by ring
   linarith
 
-/-- **Rate bound on good states.** -/
+-- **Rate bound on good states.**
 theorem holdRate_le_good (hK : 1 < K) (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x)
     (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y) {bbar dbar pbar CRin : ℝ}
     (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar) (hpb : ∀ x, p x ≤ pbar)

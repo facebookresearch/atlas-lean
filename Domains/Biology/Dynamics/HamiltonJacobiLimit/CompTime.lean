@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Cadlag
 /-!
 # The compensator in continuous time
 
-Draft. The compensator `∫_0^s q(X u) D(X u) du` of an observable along the jump–hold path, as
+The compensator `∫_0^s q(X u) D(X u) du` of an observable along the jump–hold path, as
 a finite sum over the holding intervals, and the bound
 `|f(X s) - f(x) - comp(s)| ≤ |M k| + E k |D(Y k)|` for `T k ≤ s < T (k + 1)` while the path is
 alive.
@@ -31,7 +31,7 @@ namespace CompTime
 
 variable {S : Type*}
 
-/-- The compensator up to time `s`: `∑_j q(Y j) D(Y j) |[T j, T (j+1)) ∩ [0, s]|`. -/
+-- The compensator up to time `s`: `∑_j q(Y j) D(Y j) |[T j, T (j+1)) ∩ [0, s]|`.
 noncomputable def comp (q D : S → ℝ) (x : S) (ω : ℕ → (S → S) × ℝ) (s : ℝ) : ℝ :=
   open scoped Classical in
   if h : ∃ N, s < JumpHold.jumpTime q x ω N then
@@ -44,7 +44,7 @@ theorem jumpTime_succ (q : S → ℝ) (x : S) (ω : ℕ → (S → S) × ℝ) (j
       JumpHold.jumpTime q x ω j + JumpHold.holdingTime q x ω j := by
   simp [JumpHold.jumpTime, Finset.sum_range_succ]
 
-/-- The compensator on a holding interval. -/
+-- The compensator on a holding interval.
 theorem comp_eq {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {s : ℝ} {k : ℕ}
     (hk1 : JumpHold.jumpTime q x ω k ≤ s) (hk2 : s < JumpHold.jumpTime q x ω (k + 1)) :
@@ -67,7 +67,7 @@ theorem comp_eq {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     field_simp [(hq (ctmcJumpChain x ω j)).ne']
   · ring
 
-/-- The compensator truncated at `N` jumps; it equals `comp` before the `N`-th jump. -/
+-- The compensator truncated at `N` jumps; it equals `comp` before the `N`-th jump.
 noncomputable def compN (q D : S → ℝ) (x : S) (ω : ℕ → (S → S) × ℝ) (N : ℕ) (s : ℝ) : ℝ :=
   ∑ j ∈ Finset.range N, q (ctmcJumpChain x ω j) * D (ctmcJumpChain x ω j) *
     (min s (JumpHold.jumpTime q x ω (j + 1)) - min s (JumpHold.jumpTime q x ω j))
@@ -76,7 +76,7 @@ theorem continuous_compN (q D : S → ℝ) (x : S) (ω : ℕ → (S → S) × �
     Continuous (compN q D x ω N) := by
   unfold compN; fun_prop
 
-/-- On a holding interval before the `N`-th jump, the truncated compensator is the compensator. -/
+-- On a holding interval before the `N`-th jump, the truncated compensator is the compensator.
 theorem compN_eq {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {s : ℝ} {k N : ℕ} (hkN : k < N)
     (hk1 : JumpHold.jumpTime q x ω k ≤ s) (hk2 : s < JumpHold.jumpTime q x ω (k + 1)) :
@@ -97,7 +97,7 @@ theorem compN_eq {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     rw [min_eq_left (hk2.le.trans (hmono hkj)), min_eq_left (hk2.le.trans (hmono (hkj.trans
       (Nat.le_succ j)))), sub_self, mul_zero]
 
-/-- On a closed holding interval before the `N`-th jump, the truncated compensator is affine. -/
+-- On a closed holding interval before the `N`-th jump, the truncated compensator is affine.
 theorem compN_eq_Icc {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {s : ℝ} {k N : ℕ} (hkN : k < N)
     (hk1 : JumpHold.jumpTime q x ω k ≤ s) (hk2 : s ≤ JumpHold.jumpTime q x ω (k + 1)) :
@@ -128,7 +128,7 @@ theorem compN_eq_Icc {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : 
     rw [min_eq_left (hk2.trans (hmono hkj)), min_eq_left (hk2.trans (hmono (hkj.trans
       (Nat.le_succ j)))), sub_self, mul_zero]
 
-/-- The left derivative of the truncated compensator on a holding interval. -/
+-- The left derivative of the truncated compensator on a holding interval.
 theorem hasDerivWithinAt_compN_left {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {s : ℝ} {k N : ℕ} (hkN : k < N)
     (hk1 : JumpHold.jumpTime q x ω k < s) (hk2 : s ≤ JumpHold.jumpTime q x ω (k + 1)) :
@@ -145,7 +145,7 @@ theorem hasDerivWithinAt_compN_left {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S
     compN_eq_Icc hq D x hE hkN hk1.le hk2]
   ring
 
-/-- The right derivative of the truncated compensator on a holding interval. -/
+-- The right derivative of the truncated compensator on a holding interval.
 theorem hasDerivWithinAt_compN {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → ℝ) (x : S)
     {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) {s : ℝ} {k N : ℕ} (hkN : k < N)
     (hk1 : JumpHold.jumpTime q x ω k ≤ s) (hk2 : s < JumpHold.jumpTime q x ω (k + 1)) :
@@ -164,8 +164,8 @@ theorem hasDerivWithinAt_compN {q : S → ℝ} (hq : ∀ y, 0 < q y) (D : S → 
 
 variable [MeasurableSpace S]
 
-/-- **The continuous-time compensated observable is controlled by the martingale and the clock
-of the current holding interval.** -/
+-- **The continuous-time compensated observable is controlled by the martingale and the clock
+-- of the current holding interval.**
 theorem abs_sub_comp_le {P : S → PMF S} {f : S → ℝ} {κ : ℝ} {U : Set S}
     (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ) {q : S → ℝ} (hq0 : ∀ y, 0 < q y)
     (x : S) (t : ℝ) {ω : ℕ → (S → S) × ℝ} (hsupp : ∀ j y, (ω j).1 y ∈ (P y).support)
@@ -212,8 +212,8 @@ theorem measureReal_clock_gt (P : S → PMF S) {y : ℝ} (hy : 0 ≤ y) :
   rw [hc, measureReal_compl (measurableSet_le measurable_snd measurable_const), probReal_univ, h]
   ring_nf
 
-/-- **Few long clocks.** With rates at most `Q` on `U`, the probability that some jump before
-`t` while in `U` has clock above `y` is at most `e^{-y} Q (t + 1) / c₀`. -/
+-- **Few long clocks.** With rates at most `Q` on `U`, the probability that some jump before
+-- `t` while in `U` has clock above `y` is at most `e^{-y} Q (t + 1) / c₀`.
 theorem measure_exists_clock_gt (P : S → PMF S) {q : S → ℝ} (hq0 : ∀ y, 0 < q y) (x : S)
     {U : Set S} (hq1 : ∀ y ∈ U, 1 ≤ q y) {Q : ℝ} (hQ0 : 0 ≤ Q) (hQ : ∀ y ∈ U, q y ≤ Q) {t : ℝ}
     (ht : 0 ≤ t)

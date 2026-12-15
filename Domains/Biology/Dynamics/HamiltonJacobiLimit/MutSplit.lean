@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Slopes
 /-!
 # Splitting the mutation sum into a window and a tail
 
-Draft. When the compensator differences across offsets in a window `|y| ≤ R` are controlled by a
+When the compensator differences across offsets in a window `|y| ≤ R` are controlled by a
 linear function `q y` up to `η₀`, the mutation sum is at most `e^{2 c θ + η₀}` times the windowed
 sum of `w p e^{q y}`, plus `p̄` times the tail sum of `w e^{L' |y|}`; and at least
 `e^{-2 c θ - η₀}` times the windowed sum when the reverse comparison holds.
@@ -28,7 +28,7 @@ namespace MutSplit
 
 variable {m : ℕ+}
 
-/-- The offset coordinate `y = rep (trait ℓ) · log K`. -/
+-- The offset coordinate `y = rep (trait ℓ) · log K`.
 noncomputable def ycoord (K : ℕ) (m : ℕ+) (ℓ : Fin (m : ℕ)) : ℝ :=
   Grid.rep (trait m ℓ) * Real.log K
 

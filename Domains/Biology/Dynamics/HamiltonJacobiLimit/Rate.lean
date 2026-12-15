@@ -14,7 +14,7 @@ public import Mathlib.Topology.Instances.ENNReal.Lemmas
 /-!
 # Rates for convergence in probability
 
-Draft. If `g k → 0` in probability, there are deterministic levels `r k → 0` such that the
+If `g k → 0` in probability, there are deterministic levels `r k → 0` such that the
 probability that `g k` exceeds `r k` tends to `0`.
 -/
 

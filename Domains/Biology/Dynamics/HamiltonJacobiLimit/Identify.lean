@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.ApproxLimit
 /-!
 # Identification of limits as viscosity solutions
 
-Draft. Uniform limits on closed balls of compensator surfaces satisfying `ApproxLimit.Hyp` are
+Uniform limits on closed balls of compensator surfaces satisfying `ApproxLimit.Hyp` are
 viscosity solutions of the Hamilton–Jacobi equation on the open time strip.
 -/
 
@@ -65,7 +65,7 @@ theorem continuous_surf (A : Fin (m : ℕ) → ℝ → ℝ) (hA : ∀ i, Continu
         |ApproxStep.surf m A (t₀, y) - ApproxStep.surf m A (t₀, y₀)| := abs_sub_le _ _ _
     _ < ε := by linarith
 
-/-- **Identification.** -/
+-- **Identification.**
 theorem isViscositySolution_of_hyp {T : ℝ} {b d p : Trait → ℝ} {G : ℝ → ℝ}
     {bbar dbar pbar Lp Lbd L' R₀ Dg CRb : ℝ}
     {K : ℕ → ℕ} {m : ℕ → ℕ+} {A : ∀ j, Fin (m j) → ℝ → ℝ} {Y : ∀ j, ℝ → Population (m j)}

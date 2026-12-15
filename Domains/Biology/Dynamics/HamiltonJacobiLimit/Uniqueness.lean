@@ -13,7 +13,7 @@ public import MathlibExt.Analysis.ViscositySolution.PeriodicTimeComparison
 /-!
 # Uniqueness of the limit solution
 
-Draft. Two Lipschitz viscosity solutions with the same initial value coincide, by the comparison
+Two Lipschitz viscosity solutions with the same initial value coincide, by the comparison
 principle `MathlibExt.Analysis.ViscositySolution.le_of_periodic_timeOp` applied in both
 directions to their periodic lifts.
 -/
@@ -33,7 +33,7 @@ theorem dist_coe_le (x y : ℝ) : dist (x : Trait) (y : Trait) ≤ |x - y| := by
   simpa [Real.norm_eq_abs] using
     QuotientAddGroup.norm_mk_le_norm (S := AddSubgroup.zmultiples (1 : ℝ)) (m := x - y)
 
-/-- The Hamiltonian in the `(x, q)` form of `timeOp`. -/
+-- The Hamiltonian in the `(x, q)` form of `timeOp`.
 noncomputable def ham (b d p : Trait → ℝ) (G : ℝ → ℝ) (x q : ℝ) : ℝ :=
   b (x : Trait) - d (x : Trait) + p (x : Trait) * ∫ h : ℝ, G h * Real.exp (h * q)
 
@@ -147,7 +147,7 @@ theorem le_of_isLimitSolution {T : ℝ} (hT : 0 < T) (b d p : Trait → ℝ) (G 
   simp only [liftPath, h0, ↓reduceDIte]
   rw [hγ.1, hβ.1]
 
-/-- **Uniqueness of the Lipschitz viscosity solution with given initial value.** -/
+-- **Uniqueness of the Lipschitz viscosity solution with given initial value.**
 theorem isLimitSolution_unique {T : ℝ} (hT : 0 < T) (b d p : Trait → ℝ) (G : ℝ → ℝ)
     (hcoeff : (∃ L : ℝ≥0, LipschitzWith L b) ∧
       (∃ L : ℝ≥0, LipschitzWith L d) ∧ (∃ L : ℝ≥0, LipschitzWith L p))

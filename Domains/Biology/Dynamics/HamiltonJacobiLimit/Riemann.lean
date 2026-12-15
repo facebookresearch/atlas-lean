@@ -16,7 +16,7 @@ public import Mathlib.Order.Interval.Set.Monotone
 /-!
 # Riemann sums of a kernel with monotone tails
 
-Draft. For a continuous kernel `G ≥ 0` that is monotone on `(-∞, -R]` and antitone on `[R, ∞)`
+For a continuous kernel `G ≥ 0` that is monotone on `(-∞, -R]` and antitone on `[R, ∞)`
 with `∫ G(y) e^{L|y|} dy < ∞`, the Riemann sums `∑_{ℓ ∈ s} h G(h ℓ) e^{L |h ℓ|}` over finite sets
 of integers are bounded uniformly in the step `0 < h ≤ 1`.
 -/
@@ -29,8 +29,8 @@ open MeasureTheory Set
 
 namespace Riemann
 
-/-- Integrals over disjoint cells of a nonnegative integrable function add up to at most its
-integral. -/
+-- Integrals over disjoint cells of a nonnegative integrable function add up to at most its
+-- integral.
 theorem sum_cell_integral_le {F : ℝ → ℝ} (hF0 : ∀ y, 0 ≤ F y) (hF : Integrable F)
     {h : ℝ} (hh : 0 < h) (a : ℝ) (s : Finset ℤ) :
     ∑ ℓ ∈ s, ∫ y in Ico (h * ℓ + a) (h * ℓ + a + h), F y ≤ ∫ y, F y := by
@@ -53,7 +53,7 @@ theorem sum_cell_integral_le {F : ℝ → ℝ} (hF0 : ∀ y, 0 ≤ F y) (hF : In
 theorem volume_real_Ico {a b : ℝ} (hab : a ≤ b) : volume.real (Ico a b) = b - a := by
   rw [measureReal_def, Real.volume_Ico, ENNReal.toReal_ofReal (sub_nonneg.2 hab)]
 
-/-- A right-tail term is dominated by the integral over the cell to its left. -/
+-- A right-tail term is dominated by the integral over the cell to its left.
 theorem right_term_le {G : ℝ → ℝ} {R L h a : ℝ} (hL : 0 ≤ L) (hh : 0 < h) (hR : 0 ≤ R)
     (hG : AntitoneOn G (Ici R)) (hG0 : ∀ y, 0 ≤ G y)
     (hint : Integrable fun y => G y * Real.exp (L * |y|)) (ha : R ≤ a - h) :
@@ -81,7 +81,7 @@ theorem right_term_le {G : ℝ → ℝ} {R L h a : ℝ} (hL : 0 ≤ L) (hh : 0 <
   exact setIntegral_mono_on (integrableOn_const (by simp)) (hint.const_mul _).integrableOn
     measurableSet_Ico hcell
 
-/-- A left-tail term is dominated by the integral over the cell to its right. -/
+-- A left-tail term is dominated by the integral over the cell to its right.
 theorem left_term_le {G : ℝ → ℝ} {R L h a : ℝ} (hL : 0 ≤ L) (hh : 0 < h) (hR : 0 ≤ R)
     (hG : MonotoneOn G (Iic (-R))) (hG0 : ∀ y, 0 ≤ G y)
     (hint : Integrable fun y => G y * Real.exp (L * |y|)) (ha : a + h ≤ -R) :
@@ -109,7 +109,7 @@ theorem left_term_le {G : ℝ → ℝ} {R L h a : ℝ} (hL : 0 ≤ L) (hh : 0 < 
   exact setIntegral_mono_on (integrableOn_const (by simp)) (hint.const_mul _).integrableOn
     measurableSet_Ico hcell
 
-/-- **Uniform bound on the Riemann sums.** -/
+-- **Uniform bound on the Riemann sums.**
 theorem exists_sum_le {G : ℝ → ℝ} (hGc : Continuous G) (hG0 : ∀ y, 0 ≤ G y) {R L : ℝ}
     (hR : 0 ≤ R) (hL : 0 ≤ L) (hGr : AntitoneOn G (Ici R)) (hGl : MonotoneOn G (Iic (-R)))
     (hint : Integrable fun y => G y * Real.exp (L * |y|)) :

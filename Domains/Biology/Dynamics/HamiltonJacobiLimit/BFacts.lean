@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Interp2
 /-!
 # Bounds on the interpolated exponents along a good path
 
-Draft. Along a good path the interpolated exponents are bounded, Lipschitz in the trait, have a
+Along a good path the interpolated exponents are bounded, Lipschitz in the trait, have a
 time modulus `C |t - s| + 2θ`, and start within `θ` of the interpolated initial exponents.
 -/
 
@@ -30,7 +30,7 @@ namespace BFacts
 variable {m : ℕ+} {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → ℝ} {a M L' θ T : ℝ}
   {x : Population m} {η : Noise m} {N : ℕ}
 
-/-- The exponents along the path at rescaled time `u`. -/
+-- The exponents along the path at rescaled time `u`.
 noncomputable def β (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (x : Population m)
     (η : Noise m) (u : ℝ) : Fin (m : ℕ) → ℝ :=
   fun i => exponent K (populationPath K m b d p G x η (u * Real.log K) i)
@@ -63,7 +63,7 @@ theorem lip (P : PathFacts.GoodPath K m b d p G a M L' θ T x η N) (hL' : 0 ≤
   simp only [β]
   constructor <;> linarith
 
-/-- `|Lf| ≤ 2 (b̄ + d̄ + p̄ C)` on good states. -/
+-- `|Lf| ≤ 2 (b̄ + d̄ + p̄ C)` on good states.
 theorem abs_Lf_le_good (hK : 1 < K) (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x)
     (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y) {bbar dbar pbar CRin : ℝ} (hbb : ∀ x, b x ≤ bbar)
     (hdb : ∀ x, d x ≤ dbar) (hpb : ∀ x, p x ≤ pbar)

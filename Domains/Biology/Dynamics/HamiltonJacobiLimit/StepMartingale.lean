@@ -13,7 +13,7 @@ public import MathlibExt.Probability.DoobLpInequality
 /-!
 # Martingale transforms along i.i.d. steps
 
-Draft. For a centered test `φ(y, e)` of the state and the step, an alive set and a state that
+For a centered test `φ(y, e)` of the state and the step, an alive set and a state that
 are determined by the past, the sums `M n = ∑_{j < n} 1_{alive j} φ(Z j, ω j)` form a martingale
 for the step filtration, whose second moment is the sum of the conditional variances, and Doob's
 inequality bounds its running maximum.
@@ -33,7 +33,7 @@ open StepFiltration
 variable {S : Type*} [MeasurableSpace S] [Countable S] [MeasurableSingletonClass S]
   (ν : Measure ((S → S) × ℝ)) [IsProbabilityMeasure ν]
 
-/-- The martingale transform. -/
+-- The martingale transform.
 noncomputable def mart (alive : ℕ → Set (ℕ → (S → S) × ℝ)) (Z : ℕ → (ℕ → (S → S) × ℝ) → S)
     (φ : S → (S → S) × ℝ → ℝ) (n : ℕ) (ω : ℕ → (S → S) × ℝ) : ℝ :=
   ∑ j ∈ Finset.range n, (alive j).indicator (fun ω => φ (Z j ω) (ω j)) ω
@@ -84,7 +84,7 @@ theorem memLp_mart (halive : ∀ j, MeasurableSet[past S j] (alive j))
   unfold mart
   exact memLp_finsetSum _ fun j _ => memLp_term ν halive hZ hφ hw hbd j
 
-/-- **The martingale transform is a martingale.** -/
+-- **The martingale transform is a martingale.**
 theorem martingale_mart (halive : ∀ j, MeasurableSet[past S j] (alive j))
     (hZ : ∀ j, Measurable[past S j] (Z j)) (hφ : ∀ y, Measurable (φ y))
     (hw : MemLp w 2 ν) (hbd : ∀ y e, |φ y e| ≤ w e) (hmean : ∀ y, ∫ e, φ y e ∂ν = 0) :
@@ -108,7 +108,7 @@ theorem martingale_mart (halive : ∀ j, MeasurableSet[past S j] (alive j))
       simp [hmean]
     rw [hzero, add_zero]
 
-/-- **Second moment of the martingale transform**: the sum of the conditional variances. -/
+-- **Second moment of the martingale transform**: the sum of the conditional variances.
 theorem integral_sq_mart (halive : ∀ j, MeasurableSet[past S j] (alive j))
     (hZ : ∀ j, Measurable[past S j] (Z j)) (hφ : ∀ y, Measurable (φ y))
     (hw : MemLp w 2 ν) (hbd : ∀ y e, |φ y e| ≤ w e) (hmean : ∀ y, ∫ e, φ y e ∂ν = 0) (n : ℕ) :
@@ -142,7 +142,7 @@ theorem integral_sq_mart (halive : ∀ j, MeasurableSet[past S j] (alive j))
       nlinarith [abs_nonneg (φ y e), sq_abs (φ y e)])
   simpa using this
 
-/-- **Doob's inequality for the martingale transform.** -/
+-- **Doob's inequality for the martingale transform.**
 theorem integral_sup_sq_mart_le (halive : ∀ j, MeasurableSet[past S j] (alive j))
     (hZ : ∀ j, Measurable[past S j] (Z j)) (hφ : ∀ y, Measurable (φ y))
     (hw : MemLp w 2 ν) (hbd : ∀ y e, |φ y e| ≤ w e) (hmean : ∀ y, ∫ e, φ y e ∂ν = 0) (n : ℕ) :

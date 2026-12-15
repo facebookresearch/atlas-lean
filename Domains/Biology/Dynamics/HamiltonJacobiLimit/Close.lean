@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Pathwise
 /-!
 # Closeness on the good event
 
-Draft. On the event where every log-count martingale stays below `c θ / 2` and every clock of
+On the event where every log-count martingale stays below `c θ / 2` and every clock of
 an alive jump is at most `y`, with `y κ ≤ c θ / 2`, the log counts stay within `c θ` of their
 compensators, as the pathwise argument requires.
 -/
@@ -39,7 +39,7 @@ theorem mem_support_jumpKernel {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → �
     obtain ⟨e, -, rfl⟩ := hz
     exact Or.inr ⟨e, rfl⟩
 
-/-- The log-count jumps from a good state are at most `2 / K^a`. -/
+-- The log-count jumps from a good state are at most `2 / K^a`.
 theorem abs_log_le {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ} {a M L' : ℝ}
     {y z : Population m} (hy : Good.GoodState K m a M L' y)
     (hz : z ∈ (jumpKernel K m b d p G y).support) (i : Fin (m : ℕ)) :
@@ -55,10 +55,10 @@ section Event
 
 variable {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → ℝ} {a M L' : ℝ}
 
-/-- The good set. -/
+-- The good set.
 def U (K : ℕ) (m : ℕ+) (a M L' : ℝ) : Set (Population m) := {n | Good.GoodState K m a M L' n}
 
-/-- The log-count martingale of vertex `i`. -/
+-- The log-count martingale of vertex `i`.
 noncomputable def logMart (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (a M L' t : ℝ)
     (x : Population m) (i : Fin (m : ℕ)) : ℕ → Noise m → ℝ :=
   StepMartingale.mart (Compensated.alive (EventJumpHold.holdRate (eventRate K m b d p G)) x
@@ -66,7 +66,7 @@ noncomputable def logMart (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ 
     (Compensated.test (jumpKernel K m b d p G) (fun n => Real.log (n i)) (2 / (K : ℝ) ^ a)
       (U K m a M L'))
 
-/-- The log-count drift of vertex `i`. -/
+-- The log-count drift of vertex `i`.
 noncomputable def logDrift (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (a : ℝ)
     (i : Fin (m : ℕ)) : Population m → ℝ :=
   Compensated.drift (jumpKernel K m b d p G) (fun n => Real.log (n i)) (2 / (K : ℝ) ^ a)
@@ -76,7 +76,7 @@ theorem hκU (hK : 1 < K) (i : Fin (m : ℕ)) :
       |Real.log (z i) - Real.log (y i)| ≤ 2 / (K : ℝ) ^ a :=
   fun _ hy _ hz => abs_log_le hK hy hz i
 
-/-- **Closeness at jump times.** -/
+-- **Closeness at jump times.**
 theorem close2 (hK : 1 < K) {θ t : ℝ} (x : Population m) {ω : Noise m}
     (hsupp : ∀ j y, (ω j).1 y ∈ (jumpKernel K m b d p G y).support) (hE : ∀ j, 0 ≤ (ω j).2)
     (hmart : ∀ i j, |logMart K m b d p G a M L' t x i j ω| ≤ Real.log K * θ / 2) (hθ : 0 ≤ θ)
@@ -107,7 +107,7 @@ theorem close2 (hK : 1 < K) {θ t : ℝ} (x : Population m) {ω : Noise m}
     ∑ j ∈ Finset.range k, (ω j).2 * Compensated.drift (jumpKernel K m b d p G)
       (fun n => Real.log (n i)) (2 / (K : ℝ) ^ a) (ctmcJumpChain x ω j))]
 
-/-- **Closeness on holding intervals.** -/
+-- **Closeness on holding intervals.**
 theorem close1 (hK : 1 < K) {θ t y : ℝ} (x : Population m) {ω : Noise m}
     (hsupp : ∀ j y, (ω j).1 y ∈ (jumpKernel K m b d p G y).support) (hE : ∀ j, 0 ≤ (ω j).2)
     (hmart : ∀ i j, |logMart K m b d p G a M L' t x i j ω| ≤ Real.log K * θ / 2)
@@ -140,7 +140,7 @@ theorem close1 (hK : 1 < K) {θ t y : ℝ} (x : Population m) {ω : Noise m}
   unfold logDrift
   linarith
 
-/-- On good states, the holding rate times the log-count drift is the generator. -/
+-- On good states, the holding rate times the log-count drift is the generator.
 theorem hqD (hK : 1 < K) (i : Fin (m : ℕ)) (y : Population m)
     (hy : Good.GoodState K m a M L' y) :
     EventJumpHold.holdRate (eventRate K m b d p G) y * logDrift K m b d p G a i y =

@@ -16,7 +16,7 @@ public import Mathlib.Data.ZMod.Defs
 /-!
 # The discrete gradient estimate at a maximizing index
 
-Draft. The algebraic core of the gradient bound (CMMT, proof of Proposition 3.7). For the
+The algebraic core of the gradient bound (CMMT, proof of Proposition 3.7). For the
 mutation sums `S j = ∑_ℓ w ℓ p (j + ℓ) e^{c (β (j + ℓ) - β j)}` and an index `i` maximizing
 `g j = (A (j + s) - A j) / δ + λ A (j + s)` with `λ = L_p / p_min` and `|β - A| ≤ θ`,
 `(S (i + s) - S i) / δ + λ S (i + s)` is at most `λ p̄ e ∑ w` plus terms carrying `θ`.
@@ -44,7 +44,7 @@ theorem exp_sub_exp_le (X Y : ℝ) : Real.exp X - Real.exp Y ≤ Real.exp X * (X
 
 variable {m : ℕ} [NeZero m]
 
-/-- **The gradient estimate at a maximizing index.** -/
+-- **The gradient estimate at a maximizing index.**
 theorem slope_le (w p β A : Fin m → ℝ) (hw : ∀ ℓ, 0 ≤ w ℓ) {pmin pbar Lp c δ θ : ℝ}
     (hpmin : 0 < pmin) (hp : ∀ j, pmin ≤ p j ∧ p j ≤ pbar) (hLp : 0 ≤ Lp) (s : Fin m)
     (hps : ∀ j, p (j + s) ≤ p j + Lp * δ) (hc : 0 ≤ c) (hδ : 0 < δ)

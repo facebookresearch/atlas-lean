@@ -14,7 +14,7 @@ public import Mathlib.Analysis.Normed.Group.AddCircle
 /-!
 # Periodic linear interpolation
 
-Draft. Bounds for `interpolate`: it is a convex combination of two vertex values, so it is
+Bounds for `interpolate`: it is a convex combination of two vertex values, so it is
 bounded by the largest absolute vertex value and is `1`-Lipschitz in the vertex values for the
 maximum norm.
 -/
@@ -29,7 +29,7 @@ namespace Interpolation
 
 variable {m : ℕ+}
 
-/-- The interpolation weight at a point lies in `[0, 1)`. -/
+-- The interpolation weight at a point lies in `[0, 1)`.
 theorem weight_mem {r : ℝ} (hr : 0 ≤ r) : 0 ≤ r - Nat.floor r ∧ r - Nat.floor r < 1 :=
   ⟨sub_nonneg.mpr (Nat.floor_le hr), by linarith [Nat.lt_floor_add_one r]⟩
 
@@ -41,7 +41,7 @@ theorem convex_bound {s a c M : ℝ} (h0 : 0 ≤ s) (h1 : s ≤ 1) (ha : |a| ≤
 theorem rep_nonneg (x : Trait) : 0 ≤ ((AddCircle.equivIco (1 : ℝ) 0) x).val * (m : ℝ) :=
   mul_nonneg ((AddCircle.equivIco (1 : ℝ) 0) x).2.1 (Nat.cast_nonneg _)
 
-/-- **The interpolation is bounded by the vertex values.** -/
+-- **The interpolation is bounded by the vertex values.**
 theorem abs_interpolate_le (v : Fin (m : ℕ) → ℝ) {M : ℝ} (hv : ∀ i, |v i| ≤ M) (x : Trait) :
     |interpolate m v x| ≤ M := by
   have hw := weight_mem (rep_nonneg (m := m) x)
@@ -49,30 +49,30 @@ theorem abs_interpolate_le (v : Fin (m : ℕ) → ℝ) {M : ℝ} (hv : ∀ i, |v
   dsimp only
   exact convex_bound hw.1 hw.2.le (hv _) (hv _)
 
-/-- **The interpolation is linear in the vertex values.** -/
+-- **The interpolation is linear in the vertex values.**
 theorem interpolate_sub (v w : Fin (m : ℕ) → ℝ) (x : Trait) :
     interpolate m v x - interpolate m w x = interpolate m (v - w) x := by
   simp only [interpolate, Pi.sub_apply]
   ring
 
-/-- **The interpolation is `1`-Lipschitz in the vertex values.** -/
+-- **The interpolation is `1`-Lipschitz in the vertex values.**
 theorem abs_interpolate_sub_le (v w : Fin (m : ℕ) → ℝ) {M : ℝ} (hvw : ∀ i, |v i - w i| ≤ M)
     (x : Trait) : |interpolate m v x - interpolate m w x| ≤ M := by
   rw [interpolate_sub]
   exact abs_interpolate_le _ (fun i => by simpa using hvw i) x
 
-/-- The vertex of an integer index, modulo `m`. -/
+-- The vertex of an integer index, modulo `m`.
 def idx (m : ℕ+) (l : ℤ) : Fin (m : ℕ) :=
   ⟨(l % (m : ℤ)).toNat, by
     have h1 := Int.emod_nonneg l (by exact_mod_cast m.ne_zero : (m : ℤ) ≠ 0)
     have h2 := Int.emod_lt_of_pos l (by exact_mod_cast m.pos : (0 : ℤ) < m)
     omega⟩
 
-/-- The interpolation on the cell `[l/m, (l+1)/m]`, as an affine function of a real lift. -/
+-- The interpolation on the cell `[l/m, (l+1)/m]`, as an affine function of a real lift.
 noncomputable def affine (v : Fin (m : ℕ) → ℝ) (l : ℤ) (y : ℝ) : ℝ :=
   (1 - (y * m - l)) * v (idx m l) + (y * m - l) * v (idx m (l + 1))
 
-/-- The interpolation along the real line. -/
+-- The interpolation along the real line.
 noncomputable def lift (v : Fin (m : ℕ) → ℝ) (y : ℝ) : ℝ := affine v ⌊y * m⌋ y
 
 theorem idx_natCast_mod (j : ℕ) : idx m j = ⟨j % m, Nat.mod_lt _ m.pos⟩ := by
@@ -80,7 +80,7 @@ theorem idx_natCast_mod (j : ℕ) : idx m j = ⟨j % m, Nat.mod_lt _ m.pos⟩ :=
   simp only [idx, Fin.val_mk]
   omega
 
-/-- The interpolation on the circle is the interpolation along the line. -/
+-- The interpolation on the circle is the interpolation along the line.
 theorem interpolate_coe (v : Fin (m : ℕ) → ℝ) (y : ℝ) :
     interpolate m v (y : Trait) = lift v y := by
   have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
@@ -177,7 +177,7 @@ theorem lift_neg (v : Fin (m : ℕ) → ℝ) (y : ℝ) : lift (-v) y = -lift v y
   simp only [Pi.neg_apply]
   ring
 
-/-- One-sided bound: the line interpolation grows at most at rate `L`. -/
+-- One-sided bound: the line interpolation grows at most at rate `L`.
 theorem lift_le (v : Fin (m : ℕ) → ℝ) {L : ℝ}
     (hv : ∀ l : ℤ, v (idx m (l + 1)) - v (idx m l) ≤ L / m) {a b : ℝ} (hab : a ≤ b) :
     lift v b ≤ lift v a + L * (b - a) := by
@@ -213,7 +213,7 @@ theorem lift_le (v : Fin (m : ℕ) → ℝ) {L : ℝ}
       linarith)
   exact key ⟨hab, le_rfl⟩
 
-/-- **Lipschitz bound for the line interpolation.** -/
+-- **Lipschitz bound for the line interpolation.**
 theorem abs_lift_sub_le (v : Fin (m : ℕ) → ℝ) {L : ℝ}
     (hv : ∀ l : ℤ, |v (idx m (l + 1)) - v (idx m l)| ≤ L / m) (y y' : ℝ) :
     |lift v y - lift v y'| ≤ L * |y - y'| := by
@@ -242,7 +242,7 @@ theorem dist_coe_le_abs_sub_add (y y' : ℝ) (n : ℤ) :
   simpa [Real.norm_eq_abs] using
     QuotientAddGroup.norm_mk_le_norm (S := AddSubgroup.zmultiples (1 : ℝ)) (m := y - y' - n)
 
-/-- Nearest lifts realize the circle distance. -/
+-- Nearest lifts realize the circle distance.
 theorem exists_lift_dist (y y' : ℝ) :
     ∃ n : ℤ, |y - (y' + n)| = dist (y : Trait) (y' : Trait) := by
   refine ⟨round (y - y'), ?_⟩
@@ -251,7 +251,7 @@ theorem exists_lift_dist (y y' : ℝ) :
   simp only [inv_one, one_mul, mul_one]
   ring
 
-/-- **Circle-Lipschitz bound for the interpolation.** -/
+-- **Circle-Lipschitz bound for the interpolation.**
 theorem abs_interpolate_sub_le_dist (v : Fin (m : ℕ) → ℝ) {L : ℝ}
     (hv : ∀ l : ℤ, |v (idx m (l + 1)) - v (idx m l)| ≤ L / m) (x x' : Trait) :
     |interpolate m v x - interpolate m v x'| ≤ L * dist x x' := by
@@ -267,7 +267,7 @@ theorem abs_interpolate_sub_le_dist (v : Fin (m : ℕ) → ℝ) {L : ℝ}
   rw [interpolate_coe, e, ← hn]
   exact abs_lift_sub_le v hv y (y' + n)
 
-/-- Adjacent vertices are at circle distance at most `1/m`. -/
+-- Adjacent vertices are at circle distance at most `1/m`.
 theorem dist_trait_idx_succ_le (l : ℤ) :
     dist (trait m (idx m (l + 1))) (trait m (idx m l)) ≤ 1 / m := by
   have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
@@ -292,7 +292,7 @@ theorem dist_trait_idx_succ_le (l : ℤ) :
   refine (dist_coe_le_abs_sub_add _ _ (-n)).trans ?_
   rw [key, abs_of_pos (by positivity)]
 
-/-- A discretely circle-Lipschitz vector satisfies the cell bound. -/
+-- A discretely circle-Lipschitz vector satisfies the cell bound.
 theorem cell_bound (v : Fin (m : ℕ) → ℝ) {L : ℝ} (hL : 0 ≤ L)
     (hv : ∀ i j, |v i - v j| ≤ L * dist (trait m i) (trait m j)) (l : ℤ) :
     |v (idx m (l + 1)) - v (idx m l)| ≤ L / m :=

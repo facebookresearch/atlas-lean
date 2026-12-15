@@ -12,7 +12,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.PathFacts
 /-!
 # Per-sample consequences outside the bad event
 
-Draft. For one sample with a good initial population and a noise outside the bad event, the path is
+For one sample with a good initial population and a noise outside the bad event, the path is
 good up to the rescaled horizon `T`, and the rescaled compensators have discrete gradients bounded
 by `δ Dg`, Lipschitz time increments, and the right initial values.
 -/
@@ -30,7 +30,7 @@ namespace Omega
 variable {m : ℕ+} {K : ℕ} {b d p : Trait → ℝ} {G : ℝ → ℝ}
   {bbar dbar pbar pmin Lp Lbd a a₁ M L' θ CR Bmax Ainit T y : ℝ}
 
-/-- The gradient constant of `bounds_of_good` at horizon `T log K`. -/
+-- The gradient constant of `bounds_of_good` at horizon `T log K`.
 noncomputable def Dg (K : ℕ) (m : ℕ+) (G : ℝ → ℝ) (bbar dbar pbar pmin Lp Lbd a a₁ θ CR Bmax Ainit
     T : ℝ) : ℝ :=
   Ainit + Lp / pmin * (Bmax - a₁) +

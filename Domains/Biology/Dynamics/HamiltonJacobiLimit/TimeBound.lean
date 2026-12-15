@@ -13,7 +13,7 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.JumpHold
 /-!
 # Occupation times of the jump–hold chain
 
-Draft. With rates at least `1`, the expected sum over jumps before time `t` of `g(Y j) / q(Y j)`
+With rates at least `1`, the expected sum over jumps before time `t` of `g(Y j) / q(Y j)`
 is at most `(t + 1) sup g / c₀`, where `c₀ = ∫ min(E, 1)`: each term is, in conditional mean, at
 most `g(Y j) min(H j, 1) / c₀`, and these truncated holding times of the jumps before `t`
 add up to at most `t + 1`. No memorylessness is used.
@@ -42,7 +42,7 @@ theorem measurable_jumpTime_past (q : S → ℝ) (x : S) (j : ℕ) :
     (measurable_jumpChain_past x hk'.le))
 
 omit [MeasurableSpace S] [Countable S] [MeasurableSingletonClass S] in
-/-- The truncated holding times of the jumps before `t` add up to at most `t + 1`. -/
+-- The truncated holding times of the jumps before `t` add up to at most `t + 1`.
 theorem sum_min_holding_le (q : S → ℝ) (hq : ∀ y, 0 < q y) (x : S)
     {ω : ℕ → (S → S) × ℝ} (hE : ∀ j, 0 ≤ (ω j).2) (t : ℝ) (ht : 0 ≤ t) (n : ℕ) :
     ∑ j ∈ Finset.range n, {ω' : ℕ → (S → S) × ℝ | JumpHold.jumpTime q x ω' j ≤ t}.indicator
@@ -79,8 +79,8 @@ theorem sum_min_holding_le (q : S → ℝ) (hq : ∀ y, 0 < q y) (x : S)
         exact ih.trans (min_le_min_right _ (hmono (Nat.le_succ n)))
   exact (key n).trans (min_le_right _ _)
 
-/-- **Occupation bound.** With rates at least `1`, nonnegative clocks and `0 ≤ g ≤ G₀`,
-`c₀ ∑_{j < n} E[1_{alive j, T j ≤ t} g(Y j) / q(Y j)] ≤ G₀ (t + 1)`, `c₀ = ∫ min(E⁺, 1) dν`. -/
+-- **Occupation bound.** With rates at least `1`, nonnegative clocks and `0 ≤ g ≤ G₀`,
+-- `c₀ ∑_{j < n} E[1_{alive j, T j ≤ t} g(Y j) / q(Y j)] ≤ G₀ (t + 1)`, `c₀ = ∫ min(E⁺, 1) dν`.
 theorem occupation_le (ν : Measure ((S → S) × ℝ)) [IsProbabilityMeasure ν]
     (hν : ∀ᵐ e ∂ν, 0 ≤ e.2) (q : S → ℝ) (hq0 : ∀ y, 0 < q y) (x : S)
     {alive : ℕ → Set (ℕ → (S → S) × ℝ)} (halive : ∀ j, MeasurableSet[past S j] (alive j))

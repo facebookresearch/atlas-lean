@@ -13,7 +13,7 @@ public import Mathlib.Probability.HasLaw
 /-!
 # Uniform bounds transfer through an independent countable initial state
 
-Draft. If `ξ` has law `μ`, is independent of a measurable countable-valued `n₀`, and `μ (S x) ≤ ε`
+If `ξ` has law `μ`, is independent of a measurable countable-valued `n₀`, and `μ (S x) ≤ ε`
 for every `x`, then `P {ξ ∈ S n₀} ≤ ε`. The sets `S x` need not be measurable.
 -/
 

@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Basic
 /-!
 # Comparison for time-dependent Hamilton–Jacobi equations with periodic space variable
 
-Draft: the comparison principle for `∂ₜu = H(x, ∂ₓu)` on the strip `(0, T) × ℝ`, for
+The comparison principle for `∂ₜu = H(x, ∂ₓu)` on the strip `(0, T) × ℝ`, for
 sub- and supersolutions that are continuous on `[0, T] × ℝ`, `1`-periodic in space, with the
 subsolution Lipschitz in space, under a Lipschitz condition of `H` in `x` uniform on bounded
 gradients.
@@ -37,7 +37,7 @@ def timeOp (H : ℝ → ℝ → ℝ) : ℝ × ℝ → ℝ → ((ℝ × ℝ) →L
 
 namespace PeriodicTimeComparison
 
-/-- The tangent-parabola majorant of the penalty `η / (A - s)` near `s = 0`. -/
+-- The tangent-parabola majorant of the penalty `η / (A - s)` near `s = 0`.
 theorem penalty_le (η A s : ℝ) (hη : 0 ≤ η) (hA : 0 < A) (hs : |s| ≤ A / 2) :
     η / (A - s) ≤ η / A + η / A ^ 2 * s + 2 * η / A ^ 3 * s ^ 2 := by
   have hAs : A / 2 ≤ A - s := by linarith [le_abs_self s]
@@ -55,7 +55,7 @@ theorem penalty_le (η A s : ℝ) (hη : 0 ≤ η) (hA : 0 < A) (hs : |s| ≤ A 
     nlinarith [sq_nonneg s, mul_nonneg hη (sq_nonneg s)]
   linarith
 
-/-- The quadratic test functions of the doubling argument. -/
+-- The quadratic test functions of the doubling argument.
 def testFn (c e y₀ s₀ α K t₁ : ℝ) (z : ℝ × ℝ) : ℝ :=
   c + e * ((z.2 - y₀) ^ 2 + (z.1 - s₀) ^ 2) + α * (z.1 - t₁) + K * (z.1 - t₁) ^ 2
 
@@ -92,11 +92,11 @@ theorem fderiv_testFn_snd (c e y₀ s₀ α K t₁ : ℝ) (p : ℝ × ℝ) :
   rw [(hasFDerivAt_testFn c e y₀ s₀ α K t₁ p).fderiv]
   simp
 
-/-- The doubled functional of the comparison argument. -/
+-- The doubled functional of the comparison argument.
 noncomputable def doubled (u v : ℝ × ℝ → ℝ) (ε η T₁ : ℝ) (z w : ℝ × ℝ) : ℝ :=
   u z - v w - ((z.2 - w.2) ^ 2 + (z.1 - w.1) ^ 2) / (2 * ε) - η / (T₁ - z.1) - η / (T₁ - w.1)
 
-/-- **The two viscosity tests at an interior maximum of the doubled functional.** -/
+-- **The two viscosity tests at an interior maximum of the doubled functional.**
 theorem core {T T₁ ε η : ℝ} (H : ℝ → ℝ → ℝ) {u v : ℝ × ℝ → ℝ} (hT₁ : T₁ ≤ T)
     (hε : 0 < ε) (hη : 0 ≤ η)
     (hsub : IsViscositySubsolution (timeOp H) {z | z.1 ∈ Ioo 0 T} u)
@@ -181,13 +181,13 @@ theorem core {T T₁ ε η : ℝ} (H : ℝ → ℝ → ℝ) {u v : ℝ × ℝ �
   rw [hq2] at hsupw
   nlinarith [hsubz, hsupw]
 
-/-- Integer shifts in space of a `1`-periodic function of `(t, x)`. -/
+-- Integer shifts in space of a `1`-periodic function of `(t, x)`.
 theorem shift_int {f : ℝ × ℝ → ℝ} (hf : ∀ t x, f (t, x + 1) = f (t, x)) (t x : ℝ) (n : ℤ) :
     f (t, x + n) = f (t, x) := by
   have hper : Function.Periodic (fun y => f (t, y)) 1 := fun y => hf t y
   simpa using hper.int_mul n x
 
-/-- A function continuous on `[0, T] × ℝ` and `1`-periodic in space is bounded there. -/
+-- A function continuous on `[0, T] × ℝ` and `1`-periodic in space is bounded there.
 theorem exists_bound {T : ℝ} {f : ℝ × ℝ → ℝ} (hf : ContinuousOn f (Icc 0 T ×ˢ univ))
     (hper : ∀ t x, f (t, x + 1) = f (t, x)) :
     ∃ M : ℝ, 0 ≤ M ∧ ∀ z : ℝ × ℝ, z.1 ∈ Icc 0 T → |f z| ≤ M := by
@@ -204,8 +204,8 @@ theorem exists_bound {T : ℝ} {f : ℝ × ℝ → ℝ} (hf : ContinuousOn f (Ic
   calc |f z| = |f (z.1, Int.fract z.2)| := by rw [← h]
     _ ≤ max C 0 := this.trans (le_max_left _ _)
 
-/-- A function continuous on `[0, T] × ℝ` and `1`-periodic in space is uniformly continuous
-there. -/
+-- A function continuous on `[0, T] × ℝ` and `1`-periodic in space is uniformly continuous
+-- there.
 theorem uniform {T : ℝ} {f : ℝ × ℝ → ℝ} (hf : ContinuousOn f (Icc 0 T ×ˢ univ))
     (hper : ∀ t x, f (t, x + 1) = f (t, x)) {γ : ℝ} (hγ : 0 < γ) :
     ∃ θ : ℝ, 0 < θ ∧ ∀ z w : ℝ × ℝ, z.1 ∈ Icc 0 T → w.1 ∈ Icc 0 T →
@@ -278,7 +278,7 @@ theorem doubled_level {T ε η c₀ Mu Mv : ℝ} {u v : ℝ × ℝ → ℝ}
       rw [sq_abs] at this
       nlinarith
 
-/-- The compact window of the maximization. -/
+-- The compact window of the maximization.
 def window (T ρ r : ℝ) : Set ((ℝ × ℝ) × (ℝ × ℝ)) :=
   (Icc 0 (T - ρ) ×ˢ Icc 0 1) ×ˢ (Icc 0 (T - ρ) ×ˢ Icc (-r) (1 + r))
 
@@ -309,7 +309,7 @@ theorem floor_shift (x : ℝ) : 0 ≤ x + ((-⌊x⌋ : ℤ) : ℝ) ∧ x + ((-�
   push_cast
   exact ⟨by linarith [Int.floor_le x], by linarith [Int.lt_floor_add_one x]⟩
 
-/-- **A global maximizer of a periodic doubled functional.** -/
+-- **A global maximizer of a periodic doubled functional.**
 theorem exists_global_max {T ρ r c₀ : ℝ} (Φ : ℝ × ℝ → ℝ × ℝ → ℝ) (hr : 0 ≤ r)
     (hcont : ContinuousOn (fun p : (ℝ × ℝ) × (ℝ × ℝ) => Φ p.1 p.2) (window T ρ r))
     (hper : ∀ z w : ℝ × ℝ, ∀ n : ℤ, Φ (z.1, z.2 + n) (w.1, w.2 + n) = Φ z w)
@@ -344,7 +344,7 @@ theorem exists_global_max {T ρ r c₀ : ℝ} (Φ : ℝ × ℝ → ℝ × ℝ �
     exact hpmax hmem
   · exact (lt_of_not_ge hc).le.trans hge
 
-/-- **The spatial gap at a maximizer is of order `ε`.** -/
+-- **The spatial gap at a maximizer is of order `ε`.**
 theorem gap_le {T ε η L : ℝ} {u v : ℝ × ℝ → ℝ} (hε : 0 < ε)
     (hL : ∀ t ∈ Icc 0 T, ∀ x y : ℝ, u (t, x) - u (t, y) ≤ L * |x - y|) (hL0 : 0 ≤ L)
     {th xh sh yh : ℝ} (hth : th ∈ Ico 0 T)
@@ -366,7 +366,7 @@ end PeriodicTimeComparison
 set_option maxHeartbeats 1600000 in
 -- The single contradiction argument elaborates many real-arithmetic side goals.
 open PeriodicTimeComparison in
-/-- The half-open strip `[0, T)` of the comparison. -/
+-- The half-open strip `[0, T)` of the comparison.
 theorem le_of_periodic_timeOp_Ico {T : ℝ} (H : ℝ → ℝ → ℝ)
     (hH : ∀ R : ℝ, ∃ C : ℝ, ∀ x y q : ℝ, |q| ≤ R → H x q - H y q ≤ C * |x - y|)
     {u v : ℝ × ℝ → ℝ} (hu : ContinuousOn u (Icc 0 T ×ˢ univ))
@@ -494,7 +494,14 @@ theorem le_of_periodic_timeOp_Ico {T : ℝ} (H : ℝ → ℝ → ℝ)
   linarith
 
 open PeriodicTimeComparison in
-/-- **Comparison for `∂ₜu = H(x, ∂ₓu)` with periodic space variable.** -/
+/-- **Comparison for `∂ₜu = H(x, ∂ₓu)` with periodic space variable.** Let `H : ℝ → ℝ → ℝ`
+satisfy, for every `R`, a bound `H x q - H y q ≤ C * |x - y|` for all `x, y` and `|q| ≤ R`. Let
+`u` be a viscosity subsolution and `v` a viscosity supersolution of `∂ₜw - H(x, ∂ₓw) = 0`
+(the operator `timeOp H`) on the strip `{z | z.1 ∈ (0, T)}` of `ℝ × ℝ` (time, space), both
+continuous on `[0, T] × ℝ` and `1`-periodic in space, with `u` Lipschitz in space uniformly for
+`t ∈ [0, T]`. If `u (0, x) ≤ v (0, x)` for all `x`, then `u ≤ v` on `[0, T] × ℝ`.
+
+Source: derived here, by the doubling-of-variables argument for viscosity solutions. -/
 theorem le_of_periodic_timeOp {T : ℝ} (H : ℝ → ℝ → ℝ)
     (hH : ∀ R : ℝ, ∃ C : ℝ, ∀ x y q : ℝ, |q| ≤ R → H x q - H y q ≤ C * |x - y|)
     {u v : ℝ × ℝ → ℝ} (hu : ContinuousOn u (Icc 0 T ×ˢ univ))

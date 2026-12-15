@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Grid
 /-!
 # Interpolation at vertices and on cells
 
-Draft. The interpolation takes the vertex values at the vertices, and on the cell of a real lift
+The interpolation takes the vertex values at the vertices, and on the cell of a real lift
 `y` it is the convex combination of the two neighbouring vertex values with weight
 `y m - ⌊y m⌋`.
 -/
@@ -70,7 +70,7 @@ theorem idx_add_one (l : ℤ) : idx m (l + 1) = idx m l + 1 := by
   · have hm1 : (m : ℕ) = 1 := le_antisymm h m.pos
     simp [hm1]
 
-/-- At a vertex, the interpolation is the vertex value. -/
+-- At a vertex, the interpolation is the vertex value.
 theorem interpolate_trait (v : Fin (m : ℕ) → ℝ) (i : Fin (m : ℕ)) :
     interpolate m v (trait m i) = v i := by
   have hm : (0 : ℝ) < m := by exact_mod_cast m.pos

@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.Compensated
 /-!
 # Helpers for the pathwise control
 
-Draft. Exponent bounds from size bounds, the clock mean as a constant, and good initial states
+Exponent bounds from size bounds, the clock mean as a constant, and good initial states
 from size, discrete-Lipschitz and upper bounds.
 -/
 
@@ -37,7 +37,7 @@ theorem le_exponent_of_rpow_le {K n : ℕ} (hK : 1 < K) {a : ℝ} (h : (K : ℝ)
   have := Real.log_le_log hpos h
   rwa [Real.log_rpow hK0] at this
 
-/-- The clock mean `E[min (E, 1)]` for `E ~ Exp(1)`. -/
+-- The clock mean `E[min (E, 1)]` for `E ~ Exp(1)`.
 noncomputable def c₀ : ℝ := ∫ x, min (max x 0) 1 ∂expMeasure 1
 
 theorem clockMean_eq {S : Type*} [MeasurableSpace S] [Countable S] [MeasurableSingletonClass S]
@@ -50,7 +50,7 @@ theorem c₀_pos : 0 < c₀ := by
   have h := Compensated.clockMean_pos (P := fun _ : Unit => PMF.pure ())
   rwa [clockMean_eq] at h
 
-/-- **Good initial states.** -/
+-- **Good initial states.**
 theorem init_of {K : ℕ} (hK : 1 < K) {a a₁ M L' Bmax A : ℝ} {x : Population m}
     (h2 : (2 : ℝ) ≤ (K : ℝ) ^ a) (haa : a ≤ a₁) (hBM : Bmax ≤ M) (hAL : A ≤ L') (hA : 0 ≤ A)
     (hsize : ∀ i, (K : ℝ) ^ a₁ ≤ x i)

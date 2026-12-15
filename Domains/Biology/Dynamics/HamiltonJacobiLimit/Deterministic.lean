@@ -13,7 +13,7 @@ public import Domains.Biology.Dynamics.HamiltonJacobiLimit.MaxSlope
 /-!
 # Deterministic bounds on the compensators
 
-Draft. Continuous compensators `Â i` whose right derivatives are the log-count generator at a
+Continuous compensators `Â i` whose right derivatives are the log-count generator at a
 state `Z t` within `θ` of `Â` are nondecreasing, have a maximum growing at a bounded rate, and
 have a gradient functional growing at a bounded rate (CMMT, Proposition 3.4, Lemma 3.6 and
 Proposition 3.7, pathwise).
@@ -29,7 +29,7 @@ namespace Deterministic
 
 variable {m : ℕ+}
 
-/-- **(a) Monotonicity.** -/
+-- **(a) Monotonicity.**
 theorem le_of_slope_nonneg {f : ℝ → ℝ} {s : ℝ → ℝ} {τ : ℝ} (hf : ContinuousOn f (Icc 0 τ))
     (hd : ∀ t ∈ Ico 0 τ, HasDerivWithinAt f (s t) (Ici t) t) (hs : ∀ t ∈ Ico 0 τ, 0 ≤ s t) :
     ∀ t ∈ Icc 0 τ, f 0 ≤ f t := by
@@ -40,7 +40,7 @@ theorem le_of_slope_nonneg {f : ℝ → ℝ} {s : ℝ → ℝ} {τ : ℝ} (hf : 
   simp only [MaxSlope.fmax, Finset.univ_unique, Finset.sup'_singleton, zero_mul, add_zero] at h
   linarith
 
-/-- **(b) Growth of the maximum.** -/
+-- **(b) Growth of the maximum.**
 theorem fmax_le_of_isMax {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar θ N₀ τ : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
@@ -69,12 +69,12 @@ theorem fmax_le_of_isMax {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ
     positivity
   nlinarith [mul_le_mul_of_nonneg_left h1 hE]
 
-/-- The gradient functional `g j = (Â (j + s) - Â j) / δ + λ Â (j + s)`. -/
+-- The gradient functional `g j = (Â (j + s) - Â j) / δ + λ Â (j + s)`.
 noncomputable def gfun (m : ℕ+) (lam : ℝ) (s : Fin (m : ℕ)) (Â : Fin (m : ℕ) → ℝ → ℝ)
     (j : Fin (m : ℕ)) (t : ℝ) : ℝ :=
   (Â (j + s) t - Â j t) / spacing m + lam * Â (j + s) t
 
-/-- **(c) Growth of the gradient functional.** -/
+-- **(c) Growth of the gradient functional.**
 theorem fmax_gfun_le {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
     (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
     {bbar dbar pbar pmin Lp Lbd θ L' CR N₀ τ : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
@@ -108,7 +108,7 @@ theorem fmax_gfun_le {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ →
     exact Slopes.grad_slope_le hK hb hd hp hG0 hbb hdb hpb hpmin hpm hLp hLbd hpLip hbdLip
       (Z t) (hZ2 t ht) hN0 (hZN t ht) (hZL t ht) hR (fun j => Â j t) (hθ t ht) s hs i hmax
 
-/-- From the growth of the gradient functional to a bound on the gradient of `Â`. -/
+-- From the growth of the gradient functional to a bound on the gradient of `Â`.
 theorem grad_le_of_gfun {lam C₂ Ainit Bmax a₁ t : ℝ} (hlam : 0 ≤ lam) (s : Fin (m : ℕ))
     (Â : Fin (m : ℕ) → ℝ → ℝ)
     (hg : MaxSlope.fmax (gfun m lam s Â) t ≤ MaxSlope.fmax (gfun m lam s Â) 0 + C₂ * (t - 0))
