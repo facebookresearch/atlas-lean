@@ -12,6 +12,8 @@ For any $A\subseteq\mathbb R^n$, $\operatorname{cap}_p(A)$ is the infimum of $\i
 
 ## Depends on
 
+- [Lebesgue integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Euclidean space $\mathbb{R}^n$](../../../function-spaces/sobolev-embedding-theorem/e.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Almost everywhere](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
@@ -29,7 +31,7 @@ Outside a common exceptional open set $G$ of arbitrarily small capacity, the res
 
 ## Expansion
 
-Attach finite subadditivity of the ambient inhomogeneous Sobolev capacity (Theorem 4.4(3), pp. 94–95) for the common exceptional set and the union of the two order-exception sets in the equality case.
+Attach finite subadditivity of the ambient inhomogeneous Sobolev capacity (Theorem 4.4(3), pp. 94–95), together with Remark 4.26, p. 108, on removing a Lebesgue-null subset of an open set, for the common exceptional set and the union of the two order-exception sets in the equality case.
 
 ## Sources
 
