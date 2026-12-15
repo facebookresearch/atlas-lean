@@ -26,7 +26,7 @@ Let $N \ge 1$, $\epsilon = 4 - d > 0$ small, and let $(r^*, u^*)$ be the [Wilson
 
 ## Remarks
 
-The source's claims beyond the statement above. Kardar (Lecture 11, p. 67): “These eigenvalues characterize the universality classes of rotational symmetry breaking in d < 4.” Tong (§3.5.1, p. 92), for $N = 1$: “To compute the other critical exponents, we need to evaluate the anomalous dimension η. As we mentioned briefly above, this is related to the diagram […] and turns out to be η = ϵ²/6, which is higher order in the expansion.”
+The source's claims beyond the statement above. Kardar (Lecture 11, p. 67): “These eigenvalues characterize the universality classes of rotational symmetry breaking in d < 4.”
 
 ## Depends on
 
@@ -41,4 +41,4 @@ The source's claims beyond the statement above. Kardar (Lecture 11, p. 67): “T
 ## Sources
 
 - M. Kardar, *Statistical Mechanics II: Statistical Physics of Fields*, MIT OpenCourseWare 8.334, Spring 2014, [Lecture 11](https://ocw.mit.edu/courses/8-334-statistical-mechanics-ii-statistical-physics-of-fields-spring-2014/resources/mit8_334s14_lec11/), §IV.G, eqs. (IV.56)–(IV.60) (linearization, eigenvalues and $\nu$) and eqs. (IV.62) and (IV.64) ($y_h$ and $\gamma$).
-- D. Tong, [*Statistical Field Theory*](https://davidtong.org/pdfs/teaching/statistical-field-theory/sft.pdf), University of Cambridge lecture notes, Michaelmas Term 2017, §3.5.1, pp. 90–92 ($N = 1$), and §4.2.2, pp. 110–111 (the $O(N)$ model, eq. (4.7) and $\gamma$).
+- D. Tong, [*Statistical Field Theory*](https://davidtong.org/pdfs/teaching/statistical-field-theory/sft.pdf), University of Cambridge lecture notes, Michaelmas Term 2017, §3.5.1, pp. 90–91 ($N = 1$), and §4.2.2, pp. 110–111 (the $O(N)$ model, eq. (4.7) and $\gamma$).

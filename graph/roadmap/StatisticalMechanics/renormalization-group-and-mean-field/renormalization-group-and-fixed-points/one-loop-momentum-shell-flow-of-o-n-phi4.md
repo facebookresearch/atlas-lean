@@ -19,6 +19,7 @@ As in the [shell contractions](one-loop-shell-contractions-of-the-o-n-quartic-ve
 ## Depends on
 
 - [Momentum-shell RG and Gaussian fixed-point scaling dimensions for phi^4 theory](momentum-shell-rg-and-gaussian-fixed-point.md): the action, the shell average and the rescaling.
+- [One-loop shell contractions of the $O(N)$ quartic vertex](one-loop-shell-contractions-of-the-o-n-quartic-vertex.md): the contractions kept in each step.
 
 ## Proof depends on
 
