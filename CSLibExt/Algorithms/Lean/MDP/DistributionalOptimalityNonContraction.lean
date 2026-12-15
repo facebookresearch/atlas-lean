@@ -24,6 +24,7 @@ Bellemare, Dabney and Munos's two-state example is a non-expansion in the maxima
 
 * `TerminalMDP S A`: a finite MDP with terminal actions, whose kernel draws a reward together
   with a next state or the end of the episode.
+* `TerminalMDP.IsTerminal`: a state–action pair after which the episode ends.
 * `TerminalMDP.rewardMeasure`: the reward measure of one outcome.
 * `TerminalMDP.bellmanOne`: the undiscounted distributional Bellman operator of a stochastic
   policy.
@@ -71,7 +72,6 @@ $\mathbb{R} \times (\mathcal{X} \cup \{\dagger\})$ the product of it with the Bo
 $\mathbb{R}$. An MDP with terminal actions assigns to each state–action pair $(x, a)$ a probability
 measure $\mathsf{q}(\cdot \mid x, a)$ on $\mathbb{R} \times (\mathcal{X} \cup \{\dagger\})$: a
 reward together with either a next state or the outcome $\dagger$, which ends the episode. The
-pair $(x, a)$ is terminal when $\mathsf{q}(\mathbb{R} \times \{\dagger\} \mid x, a) = 1$. The
 model takes $\mathcal{X}$ and $\mathcal{A}$ finite and nonempty; here the definition needs none of
 this, and each result states what it uses.
 
@@ -103,6 +103,17 @@ Source: introduced here; the page writes $\mathsf{q}(dr \times \{x'\} \mid x, a)
 noncomputable def rewardMeasure (M : TerminalMDP S A) (x : S) (a : A) (o : S ⊕ Unit) :
     Measure ℝ :=
   ((M.law x a : Measure (ℝ × (S ⊕ Unit))).restrict (Set.univ ×ˢ {o})).map Prod.fst
+
+/-- **Terminal state–action pair.** Let $\mathsf{q}$ be an MDP with terminal actions. A
+state–action pair $(x, a)$ is terminal when
+$\mathsf{q}(\mathbb{R} \times \{\dagger\} \mid x, a) = 1$: the episode ends after it with
+probability one.
+
+Source: introduced here; [M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective
+on Reinforcement Learning* (§3.4, the paragraph after Proposition 1,
+p. 5)][bellemare2017distributional] calls both actions of its example at $x_2$ terminal. -/
+def IsTerminal (M : TerminalMDP S A) (x : S) (a : A) : Prop :=
+  (M.law x a : Measure (ℝ × (S ⊕ Unit))) (Set.univ ×ˢ {Sum.inr ()}) = 1
 
 instance (M : TerminalMDP S A) (x : S) (a : A) (o : S ⊕ Unit) :
     IsFiniteMeasure (M.rewardMeasure x a o) := by
@@ -333,6 +344,17 @@ Learning* (Figure 2, p. 5)][bellemare2017distributional], its row $Z$. -/
 noncomputable def perturbedReturns (ε : ℝ) : ReturnDistribution (Fin 2) (Fin 2) :=
   fun x a => if x = 1 ∧ a = 0 then diracProba 0 else if x = 1 then twoPointLaw (-ε)
     else twoPointLaw ε
+
+-- Both actions at `x₂` are terminal.
+theorem twoStateExample_isTerminal (ε : ℝ) (a : Fin 2) : (twoStateExample ε).IsTerminal 1 a := by
+  unfold IsTerminal
+  rw [← rewardMeasure_apply _ _ _ _ MeasurableSet.univ]
+  fin_cases a
+  · rw [rewardMeasure_of_law_eq_dirac (r := 0) (o₀ := Sum.inr ()) (by simp [twoStateExample])]
+    simp
+  · rw [rewardMeasure_of_law_eq_map (ν := twoPointLaw ε) (o₀ := Sum.inr ())
+      (by simp [twoStateExample])]
+    simp
 
 private theorem example_bellman_one_zero (ε : ℝ) (π : StochasticPolicy (Fin 2) (Fin 2))
     (η : ReturnDistribution (Fin 2) (Fin 2)) :

@@ -14,8 +14,8 @@ import CSLibExt.Algorithms.Lean.MDP.DistributionalOptimalityNonContraction
 
 A greedy selection rule exists (a deterministic greedy policy for every return-distribution
 function), so the theorem's hypotheses are satisfiable; at `ε = 1/4` its distances are `1/2` and
-`1`. A one-state MDP whose only action ends the episode with reward `3` checks the operator and
-its formula on Borel sets.
+`1`. The example's pairs at `x₂` are terminal and those at `x₁` are not. A one-state MDP whose
+only action ends the episode with reward `3` checks the operator and its formula on Borel sets.
 -/
 
 set_option autoImplicit false
@@ -66,6 +66,17 @@ example (ε : ℝ) (a : Fin 2) (x' : Fin 2) :
   · rw [rewardMeasure_of_law_eq_map (ν := twoPointLaw ε) (o₀ := Sum.inr ())
       (by simp [twoStateExample])]
     simp
+
+-- The pairs at `x₁` are not terminal: their single transition leads to `x₂`.
+example (ε : ℝ) (a : Fin 2) : ¬ (twoStateExample ε).IsTerminal 0 a := by
+  unfold IsTerminal
+  rw [← rewardMeasure_apply _ _ _ _ MeasurableSet.univ,
+    rewardMeasure_of_law_eq_dirac (r := 0) (o₀ := Sum.inl 1) (by simp [twoStateExample])]
+  simp
+
+-- Both pairs at `x₂` are terminal.
+example (ε : ℝ) : (twoStateExample ε).IsTerminal 1 0 ∧ (twoStateExample ε).IsTerminal 1 1 :=
+  ⟨twoStateExample_isTerminal ε 0, twoStateExample_isTerminal ε 1⟩
 
 /-- A one-state MDP whose only action ends the episode with reward `3`. -/
 private noncomputable def endsWithThree : TerminalMDP Unit Unit where
