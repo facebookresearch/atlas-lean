@@ -21,13 +21,9 @@ then at least one of the following holds:
 - [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 - [Solvable group](../../soluble-finite-groups/solvable-group.md)
 
-## Proof depends on
-
-- Herzog–Longobardi–Maj, Proposition 2.5.
-
 ## Expansion
 
-Prove that if $[G:\langle x\rangle]<2p$ then $G$ has a normal cyclic Sylow $p$-subgroup or $G$ is solvable with $\langle x\rangle$ maximal of index $p$ or $p+1$ (Herzog–Longobardi–Maj, Proposition 2.5).
+Prove that if $[G:\langle x\rangle]<2p$ then $G$ has a normal cyclic Sylow $p$-subgroup or $G$ is solvable with $\langle x\rangle$ maximal of index $p$ or $p+1$ (Herzog, Longobardi and Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, 2018, Proposition 2.5).
 
 Define maximal subgroups of a group.
 
@@ -35,3 +31,4 @@ Define maximal subgroups of a group.
 
 - M. Baniasad Azad and B. Khosravi, *On two conjectures about the sum of element orders*, Canadian Mathematical Bulletin 65 (2022), no. 1, 30–38, [doi:10.4153/S0008439521000047](https://doi.org/10.4153/S0008439521000047), Section 1, Lemma 1.5.
 - Open copy: [arXiv:1905.00815v1](https://arxiv.org/abs/1905.00815v1), Section 1, Lemma 1.5.
+- M. Herzog, P. Longobardi and M. Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, Journal of Pure and Applied Algebra 222 (2018), no. 7, 1628–1642, [doi:10.1016/j.jpaa.2017.07.015](https://doi.org/10.1016/j.jpaa.2017.07.015), Proposition 2.5.
