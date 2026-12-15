@@ -32,7 +32,10 @@ and unit weights:
   every hypothesis of `ae_scaledIterate`, which applies to them;
 * the box radius on a concrete running maximum (a step without exit, a jump to the grid value),
   eqs. (13) and (14) on it, adaptation of the coin model's iterates, and admissible box
-  parameters for `β = 1 / 2`, `D = 1`.
+  parameters for `β = 1 / 2`, `D = 1`;
+* `anyMap_scaledIterate`: the adapted form `ae_scaledIterate_of_stronglyAdapted` applies to the
+  iterates of every map with the growth bound (9), measurable or not, and
+  `ae_uniform_tail_scaledNoise_of_stronglyAdapted` to a process that follows no update rule.
 
 The models on `Unit` take their step sizes `1 / (t + 1)` and measurability from the shared facts
 `harmonicStep_mem`, `harmonicStep_tendsto`, `harmonicStep_sq_le` and `stronglyMeasurable_unit`.
@@ -1226,6 +1229,46 @@ example : StronglyAdapted coinFiltration coinIterate := by
 example : ∃ G₀ ε : ℝ, 0 < G₀ ∧ 0 < ε ∧ (1 + ε) * (1 / 2 * G₀ + 1) ≤ G₀ := by
   exact exists_boxParams (by norm_num) (by norm_num)
 
+/-! ### The adapted forms -/
+
+/-- **The adapted scaled-iterate lemma needs no measurable map.** On the one-point space every
+process is adapted, so `ae_scaledIterate_of_stronglyAdapted` applies to the iterates of every map
+`F` with the growth bound (9), measurable or not, here with the harmonic steps, no noise and no
+delays. `ae_scaledIterate` would also ask for `Measurable F`. -/
+theorem anyMap_scaledIterate (F : (Unit → ℝ) → Unit → ℝ) (x : ℕ → Unit → Unit → ℝ)
+    {β D G₀ ε : ℝ} (hx : IsAsyncIteration F harmonicStep (fun _ _ _ => 0) (fun _ _ t _ => t) x)
+    (hβ : 0 ≤ β)
+    (hF : ∀ y, weightedMaxNorm unitWeight (F y) ≤ β * weightedMaxNorm unitWeight y + D)
+    (hG₀ : 0 < G₀) (hε : 0 < ε) (hpar : (1 + ε) * (β * G₀ + D) ≤ G₀) :
+    ∀ᵐ ω ∂(Measure.dirac ()), ∃ T, ∀ t₀ ≥ T,
+      runMax unitWeight (fun s => x s ω) t₀ ≤ boxProcess unitWeight G₀ ε x t₀ ω →
+        ∀ n, boxProcess unitWeight G₀ ε x (t₀ + n) ω = boxProcess unitWeight G₀ ε x t₀ ω ∧
+          ∀ i, |x (t₀ + n) ω i| ≤
+            unitWeight i * ((1 + ε) * boxProcess unitWeight G₀ ε x t₀ ω) :=
+  ae_scaledIterate_of_stronglyAdapted (ℱ := unitFiltration) (A := 0) (B := 0) (C := 2) hx
+    (fun _ _ _ _ => le_rfl) (fun _ => stronglyMeasurable_unit _)
+    (fun _ _ => stronglyMeasurable_unit _) (fun _ _ => stronglyMeasurable_unit _)
+    (fun _ _ => sa_t_centered_zero fun _ => by simp)
+    (Filter.Eventually.of_forall fun _ _ _ => harmonicStep_mem _ _ _)
+    (Filter.Eventually.of_forall fun _ _ => harmonicStep_tendsto _ _)
+    (Filter.Eventually.of_forall fun _ _ _ => harmonicStep_sq_le _ _ _)
+    (fun _ => by simp [unitWeight]) hβ hF hG₀ hε hpar
+
+/-- **The adapted uniform tail bound needs no update rule.** On the one-point space
+`ae_uniform_tail_scaledNoise_of_stronglyAdapted` applies to every process `x`, which follows no
+update rule, here with the harmonic steps, no noise and `G₀ = ε = 1`. -/
+example (x : ℕ → Unit → Unit → ℝ) :
+    ∀ᵐ ω ∂(Measure.dirac ()), ∀ δ > 0, ∃ T, ∀ i, ∀ t₀ ≥ T, ∀ n,
+      |restart (harmonicStep i) (scaledNoise unitWeight (boxProcess unitWeight 1 1 x)
+        (fun _ _ _ => (0 : ℝ)) i) t₀ n ω| ≤ δ :=
+  ae_uniform_tail_scaledNoise_of_stronglyAdapted (ℱ := unitFiltration) (A := 0) (B := 0)
+    (C := 2) (fun _ => stronglyMeasurable_unit _) (fun _ _ => stronglyMeasurable_unit _)
+    (fun _ _ => stronglyMeasurable_unit _) (fun _ _ => sa_t_centered_zero fun _ => by simp)
+    (Filter.Eventually.of_forall fun _ _ _ => harmonicStep_mem _ _ _)
+    (Filter.Eventually.of_forall fun _ _ => harmonicStep_tendsto _ _)
+    (Filter.Eventually.of_forall fun _ _ _ => harmonicStep_sq_le _ _ _)
+    (fun _ => by simp [unitWeight]) one_pos one_pos
+
 #print axioms IsAsyncIteration.stronglyAdapted
 #print axioms abs_apply_le_of_growth
 #print axioms exists_boxParams
@@ -1237,6 +1280,11 @@ example : ∃ G₀ ε : ℝ, 0 < G₀ ∧ 0 < ε ∧ (1 + ε) * (1 / 2 * G₀ + 
 #print axioms isCenteredNoise_scaledNoise
 #print axioms ae_uniform_tail_scaledNoise
 #print axioms ae_scaledIterate
+#print axioms weightedMaxNorm_eq_norm_div
+#print axioms runMax_one_eq_norm
+#print axioms ae_uniform_tail_scaledNoise_of_stronglyAdapted
+#print axioms ae_scaledIterate_of_stronglyAdapted
+#print axioms anyMap_scaledIterate
 #print axioms box_invariant_needs_param
 #print axioms box_invariant_needs_step_le_one
 #print axioms scaled_needs_growth

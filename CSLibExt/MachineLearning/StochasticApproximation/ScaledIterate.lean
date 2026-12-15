@@ -26,6 +26,13 @@ The noise hypotheses use `IsCenteredNoise` with the envelope `A + B * M₁(t) ^ 
 the unit-weight running maximum (Assumption 2(e)); the iteration map is assumed Borel measurable,
 which gives the measurability of `M` and `G` that the source calls easily seen.
 
+`ae_uniform_tail_scaledNoise_of_stronglyAdapted` and `ae_scaledIterate_of_stronglyAdapted` assume
+instead that the iterates are adapted, which is all that this measurability needs: they need no
+Borel map, measurable initial state or measurable read times, and the first needs no update rule.
+`ae_uniform_tail_scaledNoise` and `ae_scaledIterate` follow from them through
+`IsAsyncIteration.stronglyAdapted`. `weightedMaxNorm_eq_norm_div` and `runMax_one_eq_norm` write
+the weighted maximum norm and the unit-weight running maximum as maximum norms.
+
 ## References
 
 * J. N. Tsitsiklis, *Asynchronous stochastic approximation and Q-learning*, Machine Learning 16
@@ -243,6 +250,37 @@ theorem runMax_le (v : ι → ℝ) (x : ℕ → ι → ℝ) {t : ℕ} {r : ℝ}
     have h1 := ih (fun s hs => h s (le_trans hs (Nat.le_succ t)))
     have h2 := h (t + 1) le_rfl
     exact max_le h1 h2
+
+/-- **The weighted maximum norm as a maximum norm.** For finitely many coordinates and positive
+weights $v_i$, the weighted maximum norm $\max_i |y_i| / v_i$ of a real vector $y$ equals the
+maximum norm $\max_i |y_i / v_i|$ of the rescaled vector $(y_i / v_i)_i$; with no coordinates both
+are $0$. The source reduces positive weights to unit weights by rescaling the coordinates; this
+identity is that reduction for the norm.
+
+Source: [J. N. Tsitsiklis, *Asynchronous stochastic approximation and Q-learning*
+(eq. (6), p. 189, and Section 4, p. 190)][tsitsiklis1994asynchronous]. -/
+theorem weightedMaxNorm_eq_norm_div [Fintype ι] {v : ι → ℝ} (hv : ∀ i, 0 < v i) (y : ι → ℝ) :
+    weightedMaxNorm v y = ‖fun i => y i / v i‖ := by
+  rw [← weightedMaxNorm_one_eq_norm]
+  refine iSup_congr fun i => ?_
+  rw [abs_div, abs_of_pos (hv i), div_one]
+
+/-- **The unit-weight running maximum as a maximum norm.** For finitely many coordinates, real
+vectors $y(0), y(1), \dots$ and a time $t$, the running maximum with unit weights,
+$\max_{s \le t} \max_i |y_i(s)|$, equals the maximum norm of the family $(y(s))_{s \le t}$, the
+largest $|y_i(s)|$ over all times $s \le t$ and all coordinates $i$; with no coordinates both are
+$0$. -/
+theorem runMax_one_eq_norm [Fintype ι] (y : ℕ → ι → ℝ) (t : ℕ) :
+    runMax (fun _ => 1) y t = ‖fun s : Fin (t + 1) => y s‖ := by
+  refine le_antisymm (runMax_le _ _ fun s hs => ?_) ?_
+  · rw [weightedMaxNorm_one_eq_norm]
+    exact norm_le_pi_norm (fun s : Fin (t + 1) => y s) ⟨s, Nat.lt_succ_of_le hs⟩
+  · have h0 : 0 ≤ runMax (fun _ => 1) y t :=
+      (weightedMaxNorm_nonneg (fun _ => one_pos) _).trans
+        (weightedMaxNorm_le_runMax _ _ (Nat.zero_le t))
+    refine (pi_norm_le_iff_of_nonneg h0).mpr fun s => ?_
+    rw [← weightedMaxNorm_one_eq_norm]
+    exact weightedMaxNorm_le_runMax _ _ s.is_le
 
 end RunMax
 
@@ -707,14 +745,41 @@ variable {m0 : MeasurableSpace Ω} {μ : Measure Ω} [IsProbabilityMeasure μ] {
   [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι → ℕ → Ω → ℝ} {τ : ι → ι → ℕ → Ω → ℕ}
   {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {β D A B C G₀ ε : ℝ}
 
-/-- **Uniform tail bound for restarted averages of the rescaled noise** (Lemma 2 with eq. (15)):
-for positive weights, `G₀ > 0` and `ε > 0`, almost surely, for every `δ > 0`, every rescaled
-restarted noise stays within `δ` after one common late time. -/
-theorem ae_uniform_tail_scaledNoise
-    (hx : IsAsyncIteration F α w τ x) (hτ_le : ∀ i j t ω, τ i j t ω ≤ t)
-    (hx0 : StronglyMeasurable[ℱ 0] (x 0)) (hw_meas : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t))
-    (hα_adapted : ∀ i, StronglyAdapted ℱ (α i)) (hτ_meas : ∀ i j t, Measurable[ℱ t] (τ i j t))
-    (hF_meas : Measurable F)
+/-- **Uniform tail bound for the rescaled noise of adapted iterates.** Let
+$(\mathcal F_t)_{t \in \mathbb N}$ be a filtration on a probability space and let finitely many
+coordinates $i$ carry positive weights $v_i$. Let $x(t)$ be random real vectors, adapted (each
+$x(t)$ is $\mathcal F_t$-measurable), let the random real steps $\alpha_i(t)$ be adapted, and let
+the random real noise terms $w_i(t)$ be $\mathcal F_{t+1}$-measurable. For real constants $A$ and
+$B$, suppose that, given $\mathcal F_t$, the positive and negative parts of $w_i(t)$ have equal
+conditional expectations and $w_i(t)^2$ has conditional expectation at most
+$\max(A + B M_1(t)^2, 0)$, where $M_1(t) = \max_{s \le t} \max_j |x_j(s)|$; these are conditional
+expectations of $[0, \infty]$-valued functions, so no integrability is assumed. For a real
+constant $C$, suppose that almost surely, for every $i$, $\alpha_i(t) \in [0, 1]$ for every $t$,
+$\sum_t \alpha_i(t) = \infty$, and $\sum_{t < n} \alpha_i(t)^2 \le C$ for every $n$.
+
+For $G_0 > 0$ and $\varepsilon > 0$, let $G(t)$ be the box radius of the running weighted maximum
+$M(t) = \max_{s \le t} \max_j |x_j(s)| / v_j$: $G(0) = \max(M(0), G_0)$, and $G(t + 1)$ is
+$G(t)$ if $M(t + 1) \le (1 + \varepsilon) G(t)$ and otherwise the least
+$G_0 (1 + \varepsilon)^k$ with $k \in \mathbb N$ that is at least $M(t + 1)$. For each time
+$t_0$, let $\tilde W_i(t; t_0)$, for $t \ge t_0$, be the average of the rescaled noise restarted
+at $t_0$: $\tilde W_i(t_0; t_0) = 0$ and
+$\tilde W_i(t + 1; t_0) = (1 - \alpha_i(t)) \tilde W_i(t; t_0) + \alpha_i(t) w_i(t) / (v_i G(t))$.
+Then almost surely, for every $\delta > 0$, some time $T$ gives $|\tilde W_i(t; t_0)| \le \delta$
+for every coordinate $i$ and all times $T \le t_0 \le t$.
+
+This is the source's Lemma 2 in the form that its eq. (15) uses (both p. 192). The source proves
+it for the iterates of its asynchronous algorithm under its Assumptions 2 and 3, with unit
+weights, to which it reduces positive weights (Section 4, p. 190), with particular $G_0$ and
+$\varepsilon$ and with the noise rescaled by $G(t)$ (p. 191), and it states without proof that
+$M(t)$ and $G(t)$ are $\mathcal F_t$-measurable (p. 191). Here $x$ is any adapted process, with no
+update rule, and the weights, $G_0$ and $\varepsilon$ are arbitrary; these extensions are derived
+here.
+
+Source: [J. N. Tsitsiklis, *Asynchronous stochastic approximation and Q-learning*
+(Section 4, pp. 190–192: eqs. (12)–(15) and Lemma 2)][tsitsiklis1994asynchronous]. -/
+theorem ae_uniform_tail_scaledNoise_of_stronglyAdapted (hx_adapted : StronglyAdapted ℱ x)
+    (hw_meas : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t))
+    (hα_adapted : ∀ i, StronglyAdapted ℱ (α i))
     (hw : ∀ i t, IsCenteredNoise (ℱ t) μ (w i t)
       fun ω => A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2)
     (hα01 : ∀ᵐ ω ∂μ, ∀ i t, α i t ω ∈ Set.Icc (0 : ℝ) 1)
@@ -723,12 +788,10 @@ theorem ae_uniform_tail_scaledNoise
     (hv : ∀ i, 0 < v i) (hG₀ : 0 < G₀) (hε : 0 < ε) :
     ∀ᵐ ω ∂μ, ∀ δ > 0, ∃ T, ∀ i, ∀ t₀ ≥ T, ∀ n,
       |restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| ≤ δ := by
-  have hx' : StronglyAdapted ℱ x :=
-    IsAsyncIteration.stronglyAdapted hx hF_meas hx0 hα_adapted hw_meas hτ_meas hτ_le
   have hG : StronglyAdapted ℱ (boxProcess v G₀ ε x) :=
-    stronglyAdapted_boxProcess hx' v hG₀ hε
+    stronglyAdapted_boxProcess hx_adapted v hG₀ hε
   have hR : StronglyAdapted ℱ (fun t ω => runMax (fun _ => 1) (fun s => x s ω) t) :=
-    stronglyAdapted_runMax hx' (fun _ => 1)
+    stronglyAdapted_runMax hx_adapted (fun _ => 1)
   have hB_adapted : ∀ i, StronglyAdapted ℱ (fun t ω =>
       (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
         (v i * boxProcess v G₀ ε x t ω) ^ 2) := by
@@ -744,7 +807,7 @@ theorem ae_uniform_tail_scaledNoise
   have hw' : ∀ i t, IsCenteredNoise (ℱ t) μ (scaledNoise v (boxProcess v G₀ ε x) w i t)
       (fun ω => (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
         (v i * boxProcess v G₀ ε x t ω) ^ 2) :=
-    fun i t => isCenteredNoise_scaledNoise hx' hw_meas hw hv hG₀ hε i t
+    fun i t => isCenteredNoise_scaledNoise hx_adapted hw_meas hw hv hG₀ hε i t
   have hB_bdd : ∀ᵐ ω ∂μ, ∀ i, BddAbove (Set.range fun t =>
       (A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2) /
         (v i * boxProcess v G₀ ε x t ω) ^ 2) :=
@@ -760,6 +823,88 @@ theorem ae_uniform_tail_scaledNoise
     (W := fun i => restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) 0)
     hα_adapted hB_adapted hw_meas' hw' hα01 hα_div hα_sq hB_bdd hW
   filter_upwards [hmain] with ω h using h.2
+
+/-- **Uniform tail bound for restarted averages of the rescaled noise** (Lemma 2 with eq. (15)):
+for positive weights, `G₀ > 0` and `ε > 0`, almost surely, for every `δ > 0`, every rescaled
+restarted noise stays within `δ` after one common late time. -/
+theorem ae_uniform_tail_scaledNoise
+    (hx : IsAsyncIteration F α w τ x) (hτ_le : ∀ i j t ω, τ i j t ω ≤ t)
+    (hx0 : StronglyMeasurable[ℱ 0] (x 0)) (hw_meas : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t))
+    (hα_adapted : ∀ i, StronglyAdapted ℱ (α i)) (hτ_meas : ∀ i j t, Measurable[ℱ t] (τ i j t))
+    (hF_meas : Measurable F)
+    (hw : ∀ i t, IsCenteredNoise (ℱ t) μ (w i t)
+      fun ω => A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2)
+    (hα01 : ∀ᵐ ω ∂μ, ∀ i t, α i t ω ∈ Set.Icc (0 : ℝ) 1)
+    (hα_div : ∀ᵐ ω ∂μ, ∀ i, Tendsto (fun n => ∑ t ∈ Finset.range n, α i t ω) atTop atTop)
+    (hα_sq : ∀ᵐ ω ∂μ, ∀ i n, ∑ t ∈ Finset.range n, α i t ω ^ 2 ≤ C)
+    (hv : ∀ i, 0 < v i) (hG₀ : 0 < G₀) (hε : 0 < ε) :
+    ∀ᵐ ω ∂μ, ∀ δ > 0, ∃ T, ∀ i, ∀ t₀ ≥ T, ∀ n,
+      |restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| ≤ δ :=
+  ae_uniform_tail_scaledNoise_of_stronglyAdapted
+    (hx.stronglyAdapted hF_meas hx0 hα_adapted hw_meas hτ_meas hτ_le) hw_meas hα_adapted hw hα01
+    hα_div hα_sq hv hG₀ hε
+
+/-- **Scaled-iterate lemma for adapted iterates.** Let $(\mathcal F_t)_{t \in \mathbb N}$ be a
+filtration on a probability space, let finitely many coordinates $i$ carry positive weights
+$v_i$, and write $\|y\|_v = \max_j |y_j| / v_j$. Let $F$ map real vectors to real vectors, and
+let random real iterates $x(t)$, steps $\alpha_i(t)$ and noise terms $w_i(t)$, and read times
+$\tau^i_j(t) \le t$ in $\mathbb N$, satisfy on every path
+$x_i(t + 1) = x_i(t) + \alpha_i(t) (F_i(x^i(t)) - x_i(t) + w_i(t))$, where
+$x^i(t) = (x_j(\tau^i_j(t)))_j$. Suppose that the iterates and the steps are adapted (each $x(t)$
+and $\alpha_i(t)$ is $\mathcal F_t$-measurable) and each $w_i(t)$ is $\mathcal F_{t+1}$-measurable;
+that, for real constants $A$ and $B$ and given $\mathcal F_t$, the positive and negative parts of
+$w_i(t)$ have equal conditional expectations and $w_i(t)^2$ has conditional expectation at most
+$\max(A + B M_1(t)^2, 0)$, where $M_1(t) = \max_{s \le t} \max_j |x_j(s)|$ (conditional
+expectations of $[0, \infty]$-valued functions, so no integrability is assumed); that, for a real
+constant $C$, almost surely, for every $i$, $\alpha_i(t) \in [0, 1]$ for every $t$,
+$\sum_t \alpha_i(t) = \infty$, and $\sum_{t < n} \alpha_i(t)^2 \le C$ for every $n$; and that
+$\|F(y)\|_v \le \beta \|y\|_v + D$ for every vector $y$, for real constants $\beta \ge 0$ and $D$.
+
+Let $G_0 > 0$ and $\varepsilon > 0$ satisfy $(1 + \varepsilon)(\beta G_0 + D) \le G_0$, and let
+$G(t)$ be the box radius of the running weighted maximum $M(t) = \max_{s \le t} \|x(s)\|_v$:
+$G(0) = \max(M(0), G_0)$, and $G(t + 1)$ is $G(t)$ if $M(t + 1) \le (1 + \varepsilon) G(t)$ and
+otherwise the least $G_0 (1 + \varepsilon)^k$ with $k \in \mathbb N$ that is at least
+$M(t + 1)$. Then almost surely some time $T$ has this property: for every $t_0 \ge T$ with
+$M(t_0) \le G(t_0)$ and every $t \ge t_0$, $G(t) = G(t_0)$ and
+$|x_i(t)| \le v_i (1 + \varepsilon) G(t_0)$ for every coordinate $i$. The statement does not
+assert that such a $t_0$ exists.
+
+This is the core of the source's proof of Theorem 1: Lemma 2 with eq. (15) and Lemma 3
+(p. 192). The source proves them with unit weights, to which it reduces positive weights
+(Section 4, p. 190), for $G_0$ and $\varepsilon$ with $\beta G_0 + D \le \gamma G_0$ and
+$\gamma (1 + \varepsilon) = 1$ for some $\gamma \in [0, 1)$, which imply the condition above
+(p. 191), and it states Lemma 3 for unbounded iterates, which its proof does not use. It states
+without proof that $M(t)$ and $G(t)$ are $\mathcal F_t$-measurable (p. 191); here that comes from
+the adapted iterates, so neither $F$ nor the read times need be measurable. The general weights
+and parameters and this form of the hypotheses are derived here.
+
+Source: [J. N. Tsitsiklis, *Asynchronous stochastic approximation and Q-learning*
+(Section 4, pp. 190–192: eqs. (10)–(15) and Lemmas 2 and 3)][tsitsiklis1994asynchronous]. -/
+theorem ae_scaledIterate_of_stronglyAdapted
+    (hx : IsAsyncIteration F α w τ x) (hτ_le : ∀ i j t ω, τ i j t ω ≤ t)
+    (hx_adapted : StronglyAdapted ℱ x) (hw_meas : ∀ i t, StronglyMeasurable[ℱ (t + 1)] (w i t))
+    (hα_adapted : ∀ i, StronglyAdapted ℱ (α i))
+    (hw : ∀ i t, IsCenteredNoise (ℱ t) μ (w i t)
+      fun ω => A + B * runMax (fun _ => 1) (fun s => x s ω) t ^ 2)
+    (hα01 : ∀ᵐ ω ∂μ, ∀ i t, α i t ω ∈ Set.Icc (0 : ℝ) 1)
+    (hα_div : ∀ᵐ ω ∂μ, ∀ i, Tendsto (fun n => ∑ t ∈ Finset.range n, α i t ω) atTop atTop)
+    (hα_sq : ∀ᵐ ω ∂μ, ∀ i n, ∑ t ∈ Finset.range n, α i t ω ^ 2 ≤ C)
+    (hv : ∀ i, 0 < v i) (hβ : 0 ≤ β)
+    (hF : ∀ y, weightedMaxNorm v (F y) ≤ β * weightedMaxNorm v y + D)
+    (hG₀ : 0 < G₀) (hε : 0 < ε) (hpar : (1 + ε) * (β * G₀ + D) ≤ G₀) :
+    ∀ᵐ ω ∂μ, ∃ T, ∀ t₀ ≥ T, runMax v (fun s => x s ω) t₀ ≤ boxProcess v G₀ ε x t₀ ω →
+      ∀ n, boxProcess v G₀ ε x (t₀ + n) ω = boxProcess v G₀ ε x t₀ ω ∧
+        ∀ i, |x (t₀ + n) ω i| ≤ v i * ((1 + ε) * boxProcess v G₀ ε x t₀ ω) := by
+  have htail := ae_uniform_tail_scaledNoise_of_stronglyAdapted hx_adapted hw_meas hα_adapted hw
+    hα01 hα_div hα_sq hv hG₀ hε
+  filter_upwards [htail, hα01] with ω hω_tail hω_α
+  obtain ⟨T, hT⟩ := hω_tail ε hε
+  refine ⟨T, fun t₀ ht₀ hM n => ?_⟩
+  have hW : ∀ i n, |restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| ≤ ε :=
+    fun i n => hT i t₀ ht₀ n
+  obtain ⟨heq, hcoord⟩ := box_invariant hx hτ_le hv hβ hF hG₀ hε hpar hω_α hM hW n
+  have hg : 0 < boxProcess v G₀ ε x t₀ ω := boxRadius_pos hG₀ hε _ _
+  exact ⟨heq, fun i => abs_le_of_box_invariant hv hg (hW i n) (hcoord i)⟩
 
 /-- **Scaled-iterate lemma** (proof of Theorem 1: Lemma 2, eq. (15) and Lemma 3).
 
@@ -784,17 +929,10 @@ theorem ae_scaledIterate
     (hG₀ : 0 < G₀) (hε : 0 < ε) (hpar : (1 + ε) * (β * G₀ + D) ≤ G₀) :
     ∀ᵐ ω ∂μ, ∃ T, ∀ t₀ ≥ T, runMax v (fun s => x s ω) t₀ ≤ boxProcess v G₀ ε x t₀ ω →
       ∀ n, boxProcess v G₀ ε x (t₀ + n) ω = boxProcess v G₀ ε x t₀ ω ∧
-        ∀ i, |x (t₀ + n) ω i| ≤ v i * ((1 + ε) * boxProcess v G₀ ε x t₀ ω) := by
-  have htail := ae_uniform_tail_scaledNoise hx hτ_le hx0 hw_meas hα_adapted hτ_meas
-    hF_meas hw hα01 hα_div hα_sq hv hG₀ hε
-  filter_upwards [htail, hα01] with ω hω_tail hω_α
-  obtain ⟨T, hT⟩ := hω_tail ε hε
-  refine ⟨T, fun t₀ ht₀ hM n => ?_⟩
-  have hW : ∀ i n, |restart (α i) (scaledNoise v (boxProcess v G₀ ε x) w i) t₀ n ω| ≤ ε :=
-    fun i n => hT i t₀ ht₀ n
-  obtain ⟨heq, hcoord⟩ := box_invariant hx hτ_le hv hβ hF hG₀ hε hpar hω_α hM hW n
-  have hg : 0 < boxProcess v G₀ ε x t₀ ω := boxRadius_pos hG₀ hε _ _
-  exact ⟨heq, fun i => abs_le_of_box_invariant hv hg (hW i n) (hcoord i)⟩
+        ∀ i, |x (t₀ + n) ω i| ≤ v i * ((1 + ε) * boxProcess v G₀ ε x t₀ ω) :=
+  ae_scaledIterate_of_stronglyAdapted hx hτ_le
+    (hx.stronglyAdapted hF_meas hx0 hα_adapted hw_meas hτ_meas hτ_le) hw_meas hα_adapted hw hα01
+    hα_div hα_sq hv hβ hF hG₀ hε hpar
 
 end Main
 
