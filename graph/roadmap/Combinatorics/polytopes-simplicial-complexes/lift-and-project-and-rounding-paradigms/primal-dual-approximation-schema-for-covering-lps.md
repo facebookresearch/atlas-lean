@@ -19,31 +19,23 @@ $$
 Then
 
 $$
-c^\top x \le \alpha \beta \, b^\top y \le \alpha \beta \, \mathrm{OPT}_{\mathrm{LP}} \le \alpha \beta \, \mathrm{OPT}_{\mathrm{IP}}.
+c^\top x \le \alpha \beta \, b^\top y \le \alpha \beta \, \mathrm{OPT}_{\mathrm{LP}} \le \alpha \beta \, \mathrm{OPT}_{\mathrm{IP}},
 $$
 
-Notice that the bound holds without ever solving the linear program: raising dual variables greedily until primal constraints become tight ($\alpha = 1$) gives immediate $\beta$-approximations for vertex cover ($\beta = 2$) and set cover ($\beta = f$, maximum element frequency), while averaged dual complementary slackness $\sum_i y_i (A x)_i \le \beta \sum_i y_i b_i$ extends the same inequality chain to Goemans–Williamson constrained forests.
+where $\mathrm{OPT}_{\mathrm{LP}}$ and $\mathrm{OPT}_{\mathrm{IP}}$ are the infima of $c^\top z$ over the vectors $z\in\mathbb R^n_{\ge0}$, respectively $z\in\mathbb Z^n_{\ge0}$, with $Az\ge b$. The dimensions $m$ and $n$ may be zero.
 
-## Proof idea
+## Expansion
 
-Using $x \ge 0$, $y \ge 0$, and the two relaxed complementary slackness bounds directly yields
+Statement prerequisites:
 
-$$
-c^\top x = \sum_{j : x_j > 0} c_j x_j \le \alpha \sum_{j=1}^n (A^\top y)_j x_j = \alpha \sum_{i : y_i > 0} y_i (A x)_i \le \alpha \beta \sum_{i=1}^m y_i b_i = \alpha \beta \, b^\top y.
-$$
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
 
-Weak linear programming duality gives $b^\top y \le \mathrm{OPT}_{\mathrm{LP}}$ and $\mathrm{OPT}_{\mathrm{LP}} \le \mathrm{OPT}_{\mathrm{IP}}$, completing the proof.
+Proof prerequisites:
 
-## Depends on
-
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
-
-## Proof depends on
-
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
 
 ## Sources
 
 - M. X. Goemans and D. P. Williamson, "A general approximation technique for constrained forest problems", *SIAM Journal on Computing* 24(2) (1995), 296–317, <https://doi.org/10.1137/S0097539793242618>
 - V. V. Vazirani, *Approximation Algorithms*, Springer, 2001, Ch. 15 (§15.1), <https://doi.org/10.1007/978-3-662-04565-7>
-- D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge University Press, 2011, §7.1, pp. 166–170, <https://doi.org/10.1017/CBO9780511921735>
+- D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms*, Cambridge University Press, 2011, §7.1, pp. 161–164, <https://doi.org/10.1017/CBO9780511921735>

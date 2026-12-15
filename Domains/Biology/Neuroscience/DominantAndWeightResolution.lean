@@ -208,13 +208,13 @@ shows the LTU with weights `n − 1, 1, …, 1` and threshold `n`, and the SLTU 
 dendrites receive `X₂, …, Xₙ` and `X₁`, each with weight `1`, and whose threshold is `2`.
 
 Source: R. D. Cazé, M. Stimberg, *Neurons with dendrites can perform linearly separable computations
-with low resolution synaptic weights*, F1000Research 9 (2020) 1174 (version 3, the version read):
+with low resolution synaptic weights*, F1000Research 9 (2020) 1174 (version 3):
 Methods, Definitions 2–5; Results, "Implementation of computations with three input variables" and
 Table 2, for `n = 3`, which list the D-AND among the positive threshold functions and, with the
 D-OR, among "the remaining classes" that "require heterogeneous synaptic weights"; Results,
 "Implementing the D-AND for an arbitrary number of input variables", equation (5), Figure 3 and
-Proposition 1. Part 1 for $n \ge 4$, part 3 when the smallest weight exceeds $1$, and parts 5 and 7
-are derived here. -/
+Proposition 1 (not read; unverified). Part 1 for $n \ge 4$, part 3 when the smallest weight
+exceeds $1$, and parts 5 and 7 are derived here. -/
 theorem dominantAnd_weight_ratio {n : ℕ} (hn : 3 ≤ n) (i₀ : Fin n) :
     Monotone (dominantAnd i₀) ∧
     (∃ (w : Fin n → ℝ) (Θ : ℝ), ltu w Θ = dominantAnd i₀) ∧
