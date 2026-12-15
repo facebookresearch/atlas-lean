@@ -30,6 +30,8 @@ limit of compact subgroups.
 ## Expansion
 
 - Prove that for $G, P, M, U, Q, N, V, \theta, \psi$ as in [Functors attached to an orbit](decomposable-subgroups-and-orbit-functors.md) and every $Q$-orbit $Z$ on $X = P\backslash G$, the [subquotient functor $F_Z$](filtration-by-invariant-open-sets.md) is isomorphic to the [functor $\Phi_Z$ attached to $Z$](decomposable-subgroups-and-orbit-functors.md) (Bernstein–Zelevinsky 1977, §§5.5–5.17, pp. 461–467).
+- Prove that the induction functors $I_{U,\theta}$ and $i_{U,\theta}$ are exact (used without proof in Bernstein–Zelevinsky 1977, §1.9, Proposition (a), p. 445, citing Bernstein–Zelevinsky 1976, Chapter I).
+- Prove that the localization $r_{U,\theta}$ is left adjoint to $I_{U,\theta}$: for every smooth representation $\rho$ of $M$ and $\pi$ of $G$ there is a natural isomorphism $\operatorname{Hom}(r_{U,\theta}(\pi), \rho) \cong \operatorname{Hom}(\pi, I_{U,\theta}(\rho))$ (used without proof in Bernstein–Zelevinsky 1977, §1.9, Proposition (b), p. 445, citing Bernstein–Zelevinsky 1976, Chapter I).
 
 ## Depends on
 
