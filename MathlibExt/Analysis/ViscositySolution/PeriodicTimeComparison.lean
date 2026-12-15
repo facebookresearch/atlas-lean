@@ -32,7 +32,8 @@ open Set Filter Topology
 
 /-- **The time-dependent Hamilton–Jacobi operator.** The operator
 `D ↦ D (1, 0) - H z.2 (D (0, 1))` of the time-dependent equation `∂ₜu - H(x, ∂ₓu) = 0` on
-`ℝ × ℝ` (time, space), at the point `z = (t, x)`; it does not depend on the value `u z`.
+`ℝ × ℝ` (time, space), at the point `z = (t, x)`; its second argument, the value of the
+unknown at `z`, is not used.
 
 Source: derived here. -/
 def timeOp (H : ℝ → ℝ → ℝ) : ℝ × ℝ → ℝ → ((ℝ × ℝ) →L[ℝ] ℝ) → ℝ :=
