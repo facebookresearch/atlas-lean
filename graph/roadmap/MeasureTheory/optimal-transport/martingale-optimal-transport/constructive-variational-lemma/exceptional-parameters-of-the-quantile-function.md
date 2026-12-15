@@ -1,6 +1,6 @@
 # Exceptional parameters of the quantile function
 
-Let $\mu$ be a probability measure on $\mathbb R$, let $F_\mu$ be its cumulative distribution function, and let $G_\mu$ be its quantile function on $[0,1]$. Values of $G_\mu$ at the boundary of $[0,1]$ may be infinite, as in Section 1.2 of the source.
+Let $\mu$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R$, let $F_\mu$ be its cumulative distribution function, and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md) on $[0,1]$. Values of $G_\mu$ at the boundary of $[0,1]$ may be infinite.
 
 Define the exceptional set of quantile parameters by
 
@@ -13,11 +13,7 @@ Here $F_\mu^{-1}(\{s\})=\{t\in\mathbb R:F_\mu(t)=s\}$, and a nontrivial interval
 ## Depends on
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
-- [The quantile function as a generalized inverse of the cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md)
-
-## Proof depends on
-
-None: this page gives the definition in Appendix B.1.
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Sources
 

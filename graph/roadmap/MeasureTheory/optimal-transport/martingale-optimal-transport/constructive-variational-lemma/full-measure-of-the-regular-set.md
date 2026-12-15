@@ -1,6 +1,6 @@
 # Full measure of the regular set
 
-Let $\pi$ be a probability measure on $\mathbb R^2$ with first marginal $\mu$, let $G_\mu$ be the quantile function of $\mu$, and let $D$ be its exceptional set of quantile parameters. Fix a quantile lift $\tilde\pi$ and its disintegration. Fix a full-Lebesgue-measure set $R\subseteq(0,1)$ given by Lemma B.1 for that disintegration, and put $S=G_\mu(R\setminus D)$.
+Let $\pi$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^2$ with first marginal $\mu$, let $G_\mu$ be the [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md) of $\mu$, and let $D$ be its [exceptional set of quantile parameters](exceptional-parameters-of-the-quantile-function.md). Fix a [quantile lift](quantile-lift-of-a-transport-plan.md) $\tilde\pi$ and its disintegration. Fix a full-Lebesgue-measure set $R\subseteq(0,1)$ given by [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md) for that disintegration, and put $S=G_\mu(R\setminus D)$.
 
 Then
 
@@ -13,27 +13,19 @@ $$
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
 - [Exceptional parameters of the quantile function](exceptional-parameters-of-the-quantile-function.md)
 - [Quantile lift of a transport plan](quantile-lift-of-a-transport-plan.md)
-- [Regular set from a quantile lift](regular-set-from-a-quantile-lift.md)
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
-- [Quantile representation and exceptional parameters](quantile-representation-and-exceptional-parameters.md)
+- [Continuity of the quantile function off its exceptional parameters](quantile-representation-and-exceptional-parameters.md)
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
 - [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
-- The source's assertion, in the construction before Lemma B.2, that $S$ has full measure.
+- [Regular set from a quantile lift](regular-set-from-a-quantile-lift.md)
 
 ## Expansion
 
-The source asserts that $S$ has full measure without proof. A proof needs: $\lambda(R\setminus D)=1$, since $\lambda(R)=1$ and $D$ is countable; the measurability of $S=G_\mu(R\setminus D)$; and $\mu(S)=\lambda(G_\mu^{-1}(S))\geq\lambda(R\setminus D)$, by the pushforward $\mu=(G_\mu)_\#\lambda_{[0,1]}$.
-
-## Remarks
-
-The source's claims beyond the statement above.
-
-> Note that $S$ … may depend on the disintegration of $\tilde\pi$.
-
-— Beiglböck and Juillet, Appendix B.1, the construction before Lemma B.2.
+- Prove that $\mu(S)=1$ (Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
 
 ## Sources
 

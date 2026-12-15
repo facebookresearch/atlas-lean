@@ -1,8 +1,8 @@
 # Quantile formula for conditional laws
 
-Let $\pi$ be a probability measure on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be the cumulative distribution function of $\mu$, and let $G_\mu$ be its quantile function. Fix a quantile lift $\tilde\pi$ and a disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Write $\lambda$ for Lebesgue measure on $[0,1]$.
+Let $\pi$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^2$ with first marginal $\mu$, let $F_\mu$ be the cumulative distribution function of $\mu$, and let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md). Fix a [quantile lift](quantile-lift-of-a-transport-plan.md) $\tilde\pi$ and a disintegration $(\tilde\pi_s)_{s\in[0,1]}$. Write $\lambda$ for Lebesgue measure on $[0,1]$.
 
-Define the family $(\pi_x)_{x\in\mathbb R}$ by equation (B.4):
+Define the family $(\pi_x)_{x\in\mathbb R}$ by
 
 $$
 \pi_x=
@@ -19,13 +19,8 @@ The measure-valued integral in the atomic case is evaluated on a Borel set $B\su
 ## Depends on
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
-- [The quantile function as a generalized inverse of the cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md)
 - [Quantile lift of a transport plan](quantile-lift-of-a-transport-plan.md)
-- [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
-
-## Proof depends on
-
-None; this is a definition.
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Sources
 

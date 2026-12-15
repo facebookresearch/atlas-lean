@@ -1,28 +1,26 @@
-# Quantile representation and exceptional parameters
+# Continuity of the quantile function off its exceptional parameters
 
-Let $\mu$ be a probability measure on $\mathbb R$, let $F_\mu$ be its cumulative distribution function, let $G_\mu$ be its quantile function, and let $D$ be its exceptional set of quantile parameters. Write $\lambda_{[0,1]}$ for Lebesgue measure restricted to $[0,1]$.
-
-The quantile representation is
-
-$$
-\mu=(G_\mu)_\#\lambda_{[0,1]}.
-$$
+Let $\mu$ be a [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R$, let $F_\mu$ be its cumulative distribution function, let $G_\mu$ be its [quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md), and let $D$ be its [exceptional set of quantile parameters](exceptional-parameters-of-the-quantile-function.md).
 
 The set $D$ is countable, and $G_\mu$ is continuous on $[0,1]\setminus D$.
 
 ## Depends on
 
 - [Quantile function of a real measure](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile.md)
-- [The quantile function as a generalized inverse of the cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md)
-- [Measurability of the quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/measurable-cdf-quantile.md)
 - [Exceptional parameters of the quantile function](exceptional-parameters-of-the-quantile-function.md)
-- [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
 - [Monotonicity of the quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-mono-on.md)
 - [Inverse transform sampling](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/inverse-transform-sampling/map-cdf-quantile-restrict-icc.md)
-- Appendix B.1, the construction before Lemma B.2: $G_\mu$ is increasing on $[0,1]$, hence continuous off the countable set $D$.
+- [The quantile function as a generalized inverse of the cdf](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/cdf-quantile-le-iff.md)
+- [Measurability of the quantile function](../../../../Probability/distributions/distribution-functions/quantile-function-and-inverse-transform-sampling/quantile-function/measurable-cdf-quantile.md)
+
+## Expansion
+
+- Prove that $D$ is countable (Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
+- Prove that $G_\mu$ is continuous on $[0,1]\setminus D$ (Beiglböck–Juillet, Appendix B.1, construction before Lemma B.2).
 
 ## Sources
 

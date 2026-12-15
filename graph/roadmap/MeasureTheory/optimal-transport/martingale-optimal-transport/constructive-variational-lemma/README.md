@@ -10,7 +10,7 @@ A Lebesgue density argument shows that around a regular point the nearby conditi
 
 - [A constructive variational lemma for continuous costs](constructive-variational-lemma-for-continuous-costs.md)
 - [Exceptional parameters of the quantile function](exceptional-parameters-of-the-quantile-function.md)
-- [Quantile representation and exceptional parameters](quantile-representation-and-exceptional-parameters.md)
+- [Continuity of the quantile function off its exceptional parameters](quantile-representation-and-exceptional-parameters.md)
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
 - [Quantile lift of a transport plan](quantile-lift-of-a-transport-plan.md)
 - [Regular set from a quantile lift](regular-set-from-a-quantile-lift.md)
