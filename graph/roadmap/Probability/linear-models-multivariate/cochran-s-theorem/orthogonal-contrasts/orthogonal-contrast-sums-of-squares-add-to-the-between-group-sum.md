@@ -8,7 +8,7 @@ the [between-group sum of squares](../analysis-of-variance/sum-sq-between.md). F
 
 ## Remarks
 
-The source's claims beyond the statement above. "In a one-factor ANOVA, the maximum sum of squares for a contrast is the between groups sum of squares." (App. A.8, p. 579).
+The source's claims beyond the statement above. In a one-factor analysis of variance, the sum of squares of a contrast can be as large as, but no larger than, the sum of squares between groups (App. A.8, p. 579).
 
 ## Depends on
 
@@ -28,4 +28,4 @@ The source's claims beyond the statement above. "In a one-factor ANOVA, the maxi
 
 ## Sources
 
-- Gary W. Oehlert, [*A First Course in Design and Analysis of Experiments*](https://users.stat.umn.edu/~gary/book/fcdae.pdf#page=92), W. H. Freeman, 2000, §4.3, p. 72 (the statement, with Example 4.2, pp. 72–73), and App. A.7, pp. 578–579 (the proof: $M \cap 1^\perp = C(t^{(1)}) \oplus \dots \oplus C(t^{(r-1)})$, so that the sums of squares add); read in the author's 2010 PDF, whose page numbers are used.
+- Gary W. Oehlert, [*A First Course in Design and Analysis of Experiments*](https://users.stat.umn.edu/~gary/book/fcdae.pdf#page=92), W. H. Freeman, 2000, §4.3, p. 72 (the statement, with Example 4.2, pp. 72–73), and App. A.7, pp. 578–579 (the proof: $M \cap 1^\perp = C(t^{(1)}) \oplus \dots \oplus C(t^{(r-1)})$, hence the sums of squares add); read in the author's 2010 PDF, whose page numbers are used.
