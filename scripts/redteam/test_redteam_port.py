@@ -266,6 +266,25 @@ class RedteamPortTest(unittest.TestCase):
         self.run_command("claim", "release", path)
         self.assertEqual(self.git("for-each-ref", "--format=%(refname)", "refs/atlas-redteam-claims/"), "")
 
+    def test_claims_refuse_public_atlas_remote(self):
+        path = "MathlibExt/A.lean"
+        public = "https://github.com/facebookresearch/atlas-lean.git"
+        self.env["GIT_ALLOW_PROTOCOL"] = "file"
+        self.git("remote", "add", "origin", public)
+        # Command-line Git config reaches the separate claims Git directory too.
+        self.env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0=f"url.{public}.pushInsteadOf",
+                        GIT_CONFIG_VALUE_0="https://example.invalid/claims")
+        for remote in ("https://github.com/facebookresearch/atlas-lean", public + "/",
+                       "git@github.com:FacebookResearch/Atlas-Lean.git",
+                       "ssh://git@github.com:22/facebookresearch/atlas-lean/",
+                       "origin", "https://example.invalid/claims"):
+            with self.subTest(remote=remote):
+                result = self.run_command("--remote", remote, "claim", "acquire", path, code=1)
+                self.assertIn("not the public ATLAS repository", result.stderr)
+        self.assertEqual(self.git("for-each-ref", "refs/atlas-redteam-claims/"), "")
+        self.run_command("--remote", str(self.repo / ".git"), "claim", "acquire", path)
+        self.assertTrue(self.git("rev-parse", "--verify", "refs/atlas-redteam-claims/redteam/" + path))
+
     def gh_fixture(self, data=None, pages=None, rest=None):
         bin_dir = Path(self.tmp.name) / "bin"
         bin_dir.mkdir(exist_ok=True)
