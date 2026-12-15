@@ -8,14 +8,14 @@ In the symmetric group $S_6$, let $T$ be the class of transpositions and $U$ the
 - [Outer automorphism group](../../inner-automorphisms-and-characteristic-subgroups/outer-automorphism-group.md), for outer automorphisms
 - [Transpositions](../../../../AlgebraicGeometry/algebraic-curves/moduli-of-curves/hurwitz-and-topological-recursion/jucys-murphy-elements-and-specht-modules/transpositions.md)
 - [Full cycle type of a permutation of a finite set, fixed points included](../../../permutation-groups/symmetric-groups/permutation-cycle-type.md), for the two cycle types
-- [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md), for the two conjugacy classes
 
 ## Proof depends on
 
-- [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
-- [Normal subgroups of the symmetric group of degree at least five](../../../permutation-groups/symmetric-groups/normal-subgroups-of-symmetric-group.md)
-- [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md)
-- [The alternating group of a finite set with at least two elements has index two in the symmetric group](../../../permutation-groups/symmetric-groups/order-of-alternating-group.md)
+- [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md), to distinguish the two conjugacy classes
+- [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md), for the permutation representation on six objects
+- [Normal subgroups of the symmetric group of degree at least five](../../../permutation-groups/symmetric-groups/normal-subgroups-of-symmetric-group.md), to determine the kernel of that representation
+- [First isomorphism theorem for groups](../../../group-basics/first-isomorphism-groups.md), to identify the image with the quotient by the kernel
+- [The alternating group of a finite set with at least two elements has index two in the symmetric group](../../../permutation-groups/symmetric-groups/order-of-alternating-group.md), to rule out $A_6$ as the kernel when the image has more than two elements
 - [The action on opposite icosahedral pairs gives an outer automorphism](outer-automorphism-from-icosahedral-pairs.md)
 - [Transposition images in the six-object actions](transposition-images-in-the-six-object-actions.md)
 
