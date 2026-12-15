@@ -2,7 +2,7 @@
 
 Let $G=\mathbf G(F)$, where $\mathbf G$ is a connected reductive group over a non-archimedean local field $F$. Fix a [minimal parabolic subgroup](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md) $P_\emptyset$, with simple roots $\Delta$ and split torus $A_\emptyset$. Let $(\pi,V)$ be an [admissible representation](smooth-representations-of-p-adic-groups.md) and $(\widetilde\pi,\widetilde V)$ its smooth contragredient, with pairing $\langle\, ,\,\rangle$. Fix $v\in V$ and $\widetilde v\in\widetilde V$.
 
-For each subset $\Theta\subseteq\Delta$, write $P_\Theta=M_\Theta N_\Theta$, let $N_\Theta^{-}$ be the unipotent radical of the opposite parabolic subgroup with Levi subgroup $M_\Theta$, and let $u_\Theta\in V_{N_\Theta}$ and $\widetilde u_\Theta\in\widetilde V_{N_\Theta^{-}}$ be the [Jacquet images](parabolic-induction-and-jacquet-functors.md) of $v$ and $\widetilde v$. For $0<\epsilon\leq1$, set
+For each subset $\Theta\subseteq\Delta$, write $P_\Theta=M_\Theta N_\Theta$, let $N_\Theta^{-}$ be the unipotent radical of the opposite parabolic [subgroup](../../../GroupTheory/group-basics/subgroup.md) with Levi subgroup $M_\Theta$, and let $u_\Theta\in V_{N_\Theta}$ and $\widetilde u_\Theta\in\widetilde V_{N_\Theta^{-}}$ be the [Jacquet images](parabolic-induction-and-jacquet-functors.md) of $v$ and $\widetilde v$. For $0<\epsilon\leq1$, set
 
 $$
 {}^\Theta A_\emptyset^{-}(\epsilon)

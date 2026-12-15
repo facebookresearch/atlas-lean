@@ -30,7 +30,7 @@ supported matrix coefficients, the
 
 - Prove that an admissible representation is cuspidal exactly when its matrix coefficients are compactly supported modulo $Z_G$ (Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, Theorem 5.3.1).
 - Prove that an admissible representation with unitary central character is tempered exactly when the central exponents of its Jacquet modules satisfy the non-strict inequalities on the cones $A_\Theta^{-}$ (not covered in Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, §4.4).
-- Prove that every irreducible admissible representation of $G$ is the unique irreducible quotient of the representation parabolically induced from $\sigma\otimes\nu$, for a parabolic [subgroup](../../../GroupTheory/group-basics/subgroup.md) $P=MN$, an irreducible tempered representation $\sigma$ of $M$ and an unramified character $\nu$ of $M$ in the positive chamber, and that $(P,\sigma,\nu)$ is unique up to conjugacy (stated without proof in Wedhorn, *The local Langlands correspondence for GL(n) over p-adic fields*, arXiv:math/0011210v2, (2.3.9), citing Silberger and Borel–Wallach).
+- Prove that every irreducible admissible representation of $G$ is the unique irreducible [quotient](../../../Algebra/modules/quotient-module.md) of the representation parabolically induced from $\sigma\otimes\nu$, for a parabolic [subgroup](../../../GroupTheory/group-basics/subgroup.md) $P=MN$, an irreducible tempered representation $\sigma$ of $M$ and an unramified character $\nu$ of $M$ in the positive chamber, and that $(P,\sigma,\nu)$ is unique up to conjugacy (stated without proof in Wedhorn, *The local Langlands correspondence for GL(n) over p-adic fields*, arXiv:math/0011210v2, (2.3.9), citing Silberger and Borel–Wallach).
 
 ## Depends on
 
@@ -38,6 +38,7 @@ supported matrix coefficients, the
 - [Parabolic induction and Jacquet functors](parabolic-induction-and-jacquet-functors.md)
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for Iwahori factorizations and the cones $A^-_\Theta$
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md)
+- [Quotient module](../../../Algebra/modules/quotient-module.md)
 
 ## Proof depends on
 
