@@ -11,13 +11,13 @@ By Theorem 1.1 of the source, there exists a finitely presented group $G$ with u
 - [Solvable word problem](word-problem-solvable.md)
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Dehn function of a group presentation](../../free-groups/automorphisms-of-free-groups/dehn-functions-of-automorphism-groups-of-free-gr/dehn-function.md)
 - [Almost quadratic function](almost-quadratic-function.md)
 
 ## Proof depends on
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [A non-recursive language with infinitely many good numbers](sparse-recognizer-good-numbers.md)
+- [Immunity of almost quadratic lengths](immune-almost-quadratic-lengths.md)
 
 ## Expansion
 
