@@ -69,9 +69,11 @@ public theorem half_integral_unit_return {d : ℤ} (u : (QuadraticAlgebra ℤ d 
     _ ↔ (f u)^n = 1 := by rw [map_zpow]
     _ ↔ _ := by rw [← orderOf_dvd_iff_zpow_eq_one,ho]; rfl
 
-/-- **Cubes of the half-integral units at five and thirteen.** In the integral basis
-$(1,\omega)$ of the two quadratic orders, the fundamental units $\omega$ at $m=5$ and
-$1+\omega$ at $m=13$ have cubes $1+2\omega$ and $13+10\omega$, respectively.
+/-- **Cubes of $\omega$ at $m=5$ and of $1+\omega$ at $m=13$.** In the basis $(1,\omega)$ of
+`QuadraticAlgebra ℤ 1 1` ($\omega^2=\omega+1$, $m=5$) and `QuadraticAlgebra ℤ 3 1`
+($\omega^2=\omega+3$, $m=13$), $\omega^3=1+2\omega$ and $(1+\omega)^3=13+10\omega$; with
+$\omega=(1+\sqrt m)/2$ these read $((1+\sqrt5)/2)^3=2+\sqrt5$ and
+$((3+\sqrt{13})/2)^3=18+5\sqrt{13}$.
 
 Source: R. B. Ash, [*A Course in Algebraic Number Theory*, Chapter 6](https://faculty.math.illinois.edu/~r-ash/Ant/AntChapter6.pdf),
 §6.3, Problem 5, p. 7 and [solution](https://faculty.math.illinois.edu/~r-ash/Ant/AntSolutions.pdf), p. 8. -/
