@@ -42,6 +42,7 @@ variable {I : Type w} [AddMonoid I] [DecidableEq I]
   [(curriedTensor V).Additive] [∀ X : V, ((curriedTensor V).obj X).Additive]
   {c : ComplexShape I} [c.TensorSigns]
 
+omit [HasZeroObject V] in
 private theorem first_differential_zero {K L : HomologicalComplex V c}
     [HasTensor K L] (hK : ZeroDifferential K) (p q n : I) :
     mapBifunctor.d₁ K L (curriedTensor V) c p q n = 0 := by
@@ -50,6 +51,7 @@ private theorem first_differential_zero {K L : HomologicalComplex V c}
       hK p (c.next p), Functor.map_zero, zero_app, zero_comp, smul_zero]
   · exact mapBifunctor.d₁_eq_zero K L (curriedTensor V) c p q n hp
 
+omit [HasZeroObject V] in
 private theorem second_differential_zero {K L : HomologicalComplex V c}
     [HasTensor K L] (hL : ZeroDifferential L) (p q n : I) :
     mapBifunctor.d₂ K L (curriedTensor V) c p q n = 0 := by
