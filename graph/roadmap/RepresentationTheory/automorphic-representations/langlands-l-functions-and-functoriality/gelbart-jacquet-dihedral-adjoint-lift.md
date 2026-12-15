@@ -21,6 +21,7 @@ whose local components $A_v$ are [local adjoint lifts](gelbart-jacquet-local-adj
 - [Local adjoint lift and its defining factors](gelbart-jacquet-local-adjoint-lift.md)
 - [Dihedral automorphic induction from quadratic extensions to GL₂](hecke-dihedral-automorphic-induction-gl2.md)
 - [Godement–Jacquet global L-function and functional equation for GLₙ](godement-jacquet-global-l-function-and-functional-equation.md)
+- [Automorphic Langlands L-function](automorphic-langlands-l-function.md)
 
 ## Expansion
 
