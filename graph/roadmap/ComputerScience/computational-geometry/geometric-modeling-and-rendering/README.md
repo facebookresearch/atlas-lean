@@ -1,7 +1,7 @@
 # Geometric modeling and rendering
 
 - [Edge-function test for points in a triangle](edge-functions-bresenham-s-algorithm-and.md)
-- [Unit quaternions represent rotations](unit-quaternions-represent-rotations.md)
+- [Unit quaternions represent rotations](unit-quaternion-conjugation-is-onto-so-3.md)
 - [The rendering equation as a fixed-point equation](the-rendering-equation-as-a-fixed-point-equation.md)
 - [Unbiasedness of the Russian-roulette path estimator](unbiasedness-of-the-russian-roulette-path.md)
 - [Endpoint interpolation and convex-hull property of Bézier curves](bezier-curves-and-the-bernstein-basis.md)
