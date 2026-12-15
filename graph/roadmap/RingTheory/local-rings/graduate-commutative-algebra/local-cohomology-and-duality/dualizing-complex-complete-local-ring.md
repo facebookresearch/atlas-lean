@@ -2,10 +2,6 @@
 
 Let $A$ be a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) complete [local ring](../../local-rings-and-residue-fields/local-ring.md). Then $A$ has a [dualizing complex](dualizing-complex.md).
 
-## Remarks
-
-The source's claims beyond the statement above. "fields" (Section 47.22, Lemma 47.22.4(1)). "$\mathbf{Z}$" (Section 47.22, Lemma 47.22.4(3)). "Dedekind domains" (Section 47.22, Lemma 47.22.4(4)). "any ring which is obtained from one of the rings above by taking an algebra essentially of finite type, or by taking an ideal-adic completion, or by taking a henselization, or by taking a strict henselization." (Section 47.22, Lemma 47.22.4(5)).
-
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
