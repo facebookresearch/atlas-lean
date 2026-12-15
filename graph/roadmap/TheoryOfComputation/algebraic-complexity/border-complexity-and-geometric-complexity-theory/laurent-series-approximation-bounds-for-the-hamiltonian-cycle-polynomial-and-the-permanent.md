@@ -10,8 +10,10 @@ There is one real $c>0$ such that for every natural characteristic $p$ there is 
 
 ## Proof depends on
 
-- [Approximating circuits transfer between fields of the same characteristic](approximating-circuits-transfer-between-fields-of-the-same-characteristic.md)
+- [Approximating circuits for integer polynomials descend to an algebraically closed field of the same characteristic](approximating-circuits-transfer-between-fields-of-the-same-characteristic.md)
 - [Approximate lower bounds for the Hamiltonian cycle polynomial and the permanent over a fixed field](approximate-lower-bounds-for-the-hamiltonian-cycle-polynomial-and-the-permanent-over-a-fixed-field.md)
+- [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [A positive characteristic of an integral domain is prime](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-of-an-integral-domain.md)
 
 ## Sources
 
