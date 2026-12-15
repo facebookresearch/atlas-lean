@@ -21,11 +21,15 @@ Validity here is with respect to the standard interpretation over $\mathbb{N}$, 
 
 ## Proof depends on
 
-None.
+- [Model checking for $\mathrm{SL}_{\mathbb{N}}$ is decidable](model-checking-for-sl-n-is-decidable.md)
 
 ## Expansion
 
-Hardness: a translation $A \mapsto A^{\square\circ}$ maps each $\Pi^0_1$ sentence of Peano arithmetic to an $\mathrm{SL}_{\mathbb{N}}$ formula that is valid exactly when $A$ is true in the standard model; addition and multiplication are not available, so the translated formula refers to an operation table for addition, multiplication and inequality kept in the heap, guarded by a table heap condition. Truth of $\Pi^0_1$ sentences of arithmetic is $\Pi^0_1$-complete. The paper also gives a second undecidability proof from Trakhtenbrot's theorem on validity in all finite structures. Membership: model checking, deciding $\sigma, h \models A$ for a given assignment and finite heap, is decidable (Proposition 7.8), so validity, a universal statement over all assignments and heaps, is in $\Pi^0_1$. A good expansion links pages for the $\Pi^0_1$-completeness of truth of $\Pi^0_1$ sentences of arithmetic, for the correctness of the translation $A \mapsto A^{\square\circ}$, and for the decidability of model checking (Proposition 7.8 of the source).
+- Prove that every $\Pi^0_1$ set of natural numbers many-one reduces to the set of $\Pi^0_1$ sentences of Peano arithmetic true in the standard model (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
+- Prove that a $\Pi^0_1$ formula $A$ of Peano arithmetic is valid in the standard model if and only if its translation $A^{\square\circ}$, defined in Definitions 4.4 and 5.2, is valid in the standard interpretation of $\mathrm{SL}_{\mathbb{N}}$ (Ito and Tatsuta, 2026, Theorem 5.4).
+- Prove that the translation $A \mapsto A^{\square\circ}$ is computable (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
+- Prove that finite variable assignments $\sigma$ and finite heaps $h$ can be coded by natural numbers so that $\sigma,h\models A$ is a decidable predicate of the codes (used without proof in Ito and Tatsuta, 2026, proof of Proposition 7.9, citing Shoenfield, Mathematical Logic, Chapter 6).
+- Prove that the halting problem, whose complement is defined by a $\Pi^0_1$ formula using Kleene's primitive recursive $T$-predicate, is undecidable (used without proof in Ito and Tatsuta, 2026, proof of Corollary 5.5, citing Shoenfield, Mathematical Logic).
 
 ## Sources
 
