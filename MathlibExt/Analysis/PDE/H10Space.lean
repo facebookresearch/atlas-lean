@@ -58,23 +58,42 @@ open MathlibExt.Analysis.PDE.EllipticRegularityWanted
 
 variable {n : ℕ} {U : Set (E n)}
 
-/-- The `L²(U)` classes of scalar functions. -/
+/-- **Square-integrable functions on `U`.** The `L²(U)` classes of scalar functions, which are
+the values of a Sobolev function and of each of its weak partial derivatives.
+
+Source: notation introduced here for Mathlib's `Lp` space over the restricted measure. -/
 noncomputable abbrev ScalarL2 (U : Set (E n)) := Lp ℝ 2 (volume.restrict U)
 
-/-- The `L²(U)` classes of gradients, with the Euclidean norm on the `n` components. -/
+/-- **Square-integrable gradients on `U`.** The `n` weak partial derivatives of a Sobolev
+function, each an `L²(U)` class, with the Euclidean norm on the components.
+
+Source: notation introduced here for Mathlib's `PiLp` over `ScalarL2`. -/
 noncomputable abbrev GradientL2 (U : Set (E n)) := PiLp 2 fun _ : Fin n => ScalarL2 U
 
-/-- The graph space `L²(U) × (L²(U))ⁿ` of a function and its weak gradient, normed so that
-`‖(u, Du)‖² = ‖u‖² + ‖Du‖²`, the square of the Sobolev norm of `H¹(U)`. -/
+/-- **The graph space of a function and its weak gradient.** The pairs
+`(u, Du) ∈ L²(U) × (L²(U))ⁿ`, normed so that `‖(u, Du)‖² = ‖u‖² + ‖Du‖²`, which is the square of
+the Sobolev norm of `H¹(U)`.
+
+Source: the `W^{k,p}(Ω)` norm of [J. K. Hunter, *Notes on PDE* (Chapter 3, Definition 3.23,
+p. 58)][hunter2014pde] at `k = 1`, `p = 2`; encoding a function with its weak gradient as a pair
+is introduced here. -/
 noncomputable abbrev H10Graph (U : Set (E n)) := WithLp 2 (ScalarL2 U × GradientL2 U)
 
-/-- The test functions `C_c^∞(U)`, as Mathlib's bundled test functions on the open set `U`. -/
+/-- **The test functions `C_c^∞(U)`**, as Mathlib's bundled test functions on the open set `U`:
+the smooth functions with compact support contained in `U`, against which weak derivatives are
+tested.
+
+Source: the test functions of [J. K. Hunter, *Notes on PDE* (Chapter 3, Definition 3.1,
+p. 47)][hunter2014pde]. -/
 abbrev Tests (hU : IsOpen U) := 𝓓((⟨U, hU⟩ : TopologicalSpace.Opens (E n)), ℝ)
 
 theorem test_memLp (hU : IsOpen U) (φ : Tests hU) : MemLp φ 2 (volume.restrict U) :=
   φ.continuous.memLp_of_hasCompactSupport φ.hasCompactSupport
 
-/-- Differentiation of a test function along the `i`th coordinate. -/
+/-- **Differentiation of a test function** along the `i`th coordinate, which again gives a test
+function.
+
+Source: introduced here, as Mathlib's `TestFunction.lineDerivCLM` along a coordinate vector. -/
 noncomputable def testPartial (hU : IsOpen U) (i : Fin n) : Tests hU →L[ℝ] Tests hU :=
   TestFunction.lineDerivCLM ℝ (EuclideanSpace.single i 1)
 
@@ -85,13 +104,20 @@ theorem testPartial_apply (hU : IsOpen U) (φ : Tests hU) (i : Fin n) :
     (φ.contDiff.differentiable (by simp)).differentiableAt.lineDeriv_eq_fderiv
       (v := EuclideanSpace.single i 1) (x := x)
 
-/-- A test function as an element of `L²(U)`. -/
+/-- **A test function as an element of `L²(U)`**, linearly in the test function.
+
+Source: introduced here. A test function is square integrable on `U` because it is continuous
+with compact support. -/
 noncomputable def testL2 (hU : IsOpen U) : Tests hU →ₗ[ℝ] ScalarL2 U where
   toFun φ := (test_memLp hU φ).toLp φ
   map_add' φ ψ := MemLp.toLp_add (test_memLp hU φ) (test_memLp hU ψ)
   map_smul' c φ := MemLp.toLp_const_smul c (test_memLp hU φ)
 
-/-- The graph `(φ, ∇φ)` of a test function. -/
+/-- **The graph `(φ, ∇φ)` of a test function**, as a point of the graph space, linearly in the
+test function. The closure of the range of this map is `H¹₀(U)`.
+
+Source: introduced here, for the description of `H¹₀(U)` as the closure of `C_c^∞(U)` in
+[J. K. Hunter, *Notes on PDE* (Chapter 3, §3.6, p. 59)][hunter2014pde]. -/
 noncomputable def testGraph (hU : IsOpen U) : Tests hU →ₗ[ℝ] H10Graph U where
   toFun φ := WithLp.toLp 2 (testL2 hU φ, WithLp.toLp 2 fun i => testL2 hU (testPartial hU i φ))
   map_add' φ ψ := by
@@ -110,7 +136,10 @@ noncomputable def testGraph (hU : IsOpen U) : Tests hU →ₗ[ℝ] H10Graph U wh
 theorem testL2_ae (hU : IsOpen U) (φ : Tests hU) : ⇑(testL2 hU φ) =ᵐ[volume.restrict U] φ :=
   (test_memLp hU φ).coeFn_toLp
 
-/-- The `L²(U)` inner product of two classes, read as an integral of representatives. -/
+/-- **The `L²(U)` inner product as an integral.** The inner product of two classes is the
+integral over `U` of the product of any representatives.
+
+Source: derived here, from Mathlib's `MeasureTheory.L2.inner_def`. -/
 theorem pairing_eq_integral {a b : ScalarL2 U} {f g : E n → ℝ}
     (hf : ⇑a =ᵐ[volume.restrict U] f) (hg : ⇑b =ᵐ[volume.restrict U] g) :
     ⟪a, b⟫ = ∫ x in U, f x * g x := by
@@ -124,7 +153,12 @@ theorem testPartial_zero_outside (hU : IsOpen U) (φ : Tests hU) (i : Fin n) {x 
   rw [← congrFun (testPartial_apply hU φ i)]
   exact image_eq_zero_of_notMem_tsupport fun h => hx ((testPartial hU i φ).tsupport_subset h)
 
-/-- The classical partial derivative of a test function is its weak partial derivative. -/
+/-- **A test function's classical derivative is its weak derivative.** For a test function the
+pointwise partial derivative satisfies the defining identity of the weak partial derivative on
+`U`.
+
+Source: [J. K. Hunter, *Notes on PDE* (Chapter 3, p. 48)][hunter2014pde]: "the weak derivative
+of a continuously differentiable function agrees with the pointwise derivative". -/
 theorem test_isWeakPartialDerivOn (hU : IsOpen U) (φ : Tests hU) (i : Fin n) :
     IsWeakPartialDerivOn U i φ (partialDeriv i φ) := by
   intro ψ hψ
@@ -153,7 +187,10 @@ theorem test_isWeakPartialDerivOn (hU : IsOpen U) (φ : Tests hU) (i : Fin n) :
     (fun x _ => (hψ.1.differentiable (by simp)) x)
 
 /-- **Weak derivatives are unique almost everywhere.** Two `L²(U)` weak `i`th partial derivatives
-of the same function agree almost everywhere on `U`. -/
+of the same function agree almost everywhere on `U`.
+
+Source: [J. K. Hunter, *Notes on PDE* (Chapter 3, p. 48)][hunter2014pde]: "the weak derivative
+of a function, if it exists, is unique up to pointwise almost everywhere equivalence". -/
 theorem weakPartialDeriv_ae_eq (hU : IsOpen U) {u g g' : E n → ℝ} {i : Fin n}
     (hg : MemLp g 2 (volume.restrict U)) (hg' : MemLp g' 2 (volume.restrict U))
     (hw : IsWeakPartialDerivOn U i u g) (hw' : IsWeakPartialDerivOn U i u g') :
@@ -176,7 +213,10 @@ theorem weakPartialDeriv_ae_eq (hU : IsOpen U) {u g g' : E n → ℝ} {i : Fin n
   filter_upwards [hz] with x hx hxU
   exact sub_eq_zero.mp (hx hxU)
 
-/-- A weak partial derivative sees a function only through its class on `U`. -/
+/-- **A weak derivative depends only on the function's class.** A weak `i`th partial derivative
+of a function is one of every function equal to it almost everywhere on `U`.
+
+Source: derived here, from the definition of the weak partial derivative. -/
 theorem isWeakPartialDerivOn_congr {u u' g : E n → ℝ} {i : Fin n}
     (huu' : u =ᵐ[volume.restrict U] u') (hw : IsWeakPartialDerivOn U i u g) :
     IsWeakPartialDerivOn U i u' g := by
@@ -192,7 +232,8 @@ theorem isWeakPartialDerivOn_congr {u u' g : E n → ℝ} {i : Fin n}
 graphs `(φ, ∇φ)` of the test functions `C_c^∞(U)`. A point is a function together with its weak
 gradient, both as `L²(U)` classes.
 
-Source: [J. K. Hunter, *Notes on PDE* (Chapter 3, §3.6)][hunter2014pde]. -/
+Source: [J. K. Hunter, *Notes on PDE* (Chapter 3, §3.6, p. 59)][hunter2014pde]: "Instead, its
+closure is the space of functions `W₀^{k,p}(Ω)` that 'vanish on the boundary `∂Ω`.'" -/
 noncomputable def H10 (hU : IsOpen U) : Submodule ℝ (H10Graph U) :=
   (testGraph hU).range.topologicalClosure
 
@@ -200,20 +241,30 @@ instance instCompleteSpace (hU : IsOpen U) : CompleteSpace (H10 hU) := by
   unfold H10
   infer_instance
 
-/-- The function of a point of `H¹₀(U)`, as an `L²(U)` class. -/
+/-- **The function of a point of `H¹₀(U)`**, the first component of its graph, as an `L²(U)`
+class and continuously linear in the point.
+
+Source: introduced here. -/
 noncomputable def H10.value (hU : IsOpen U) : H10 hU →L[ℝ] ScalarL2 U :=
   (WithLp.fstL 2 ℝ _ _).comp (H10 hU).subtypeL
 
-/-- The weak gradient of a point of `H¹₀(U)`, as `L²(U)` classes. -/
+/-- **The weak gradient of a point of `H¹₀(U)`**, the second component of its graph, as `L²(U)`
+classes and continuously linear in the point.
+
+Source: introduced here. -/
 noncomputable def H10.grad (hU : IsOpen U) : H10 hU →L[ℝ] GradientL2 U :=
   (WithLp.sndL 2 ℝ _ _).comp (H10 hU).subtypeL
 
-/-- The graph of a test function lies in `H¹₀(U)`. -/
+/-- **Test functions lie in `H¹₀(U)`.** The graph of a test function is a point of `H¹₀(U)`.
+
+Source: derived here, since `H¹₀(U)` is defined as the closure of those graphs. -/
 theorem H10.testGraph_mem (hU : IsOpen U) (φ : Tests hU) : testGraph hU φ ∈ H10 hU :=
   (testGraph hU).range.le_topologicalClosure ⟨φ, rfl⟩
 
-/-- Two continuous functions on the graph space that agree on the graphs of test functions agree
-on all of `H¹₀(U)`. -/
+/-- **Test functions determine `H¹₀(U)`.** Two continuous real functions on the graph space that
+agree on the graphs of test functions agree at every point of `H¹₀(U)`.
+
+Source: derived here, from the density of the test-function graphs in `H¹₀(U)`. -/
 theorem H10.eq_of_eq_on_tests (hU : IsOpen U) {a b : H10Graph U → ℝ} (ha : Continuous a)
     (hb : Continuous b) (h : ∀ φ : Tests hU, a (testGraph hU φ) = b (testGraph hU φ))
     (u : H10 hU) : a u = b u := by
@@ -224,7 +275,11 @@ theorem H10.eq_of_eq_on_tests (hU : IsOpen U) {a b : H10Graph U → ℝ} (ha : C
     rwa [← SetLike.mem_coe, Submodule.topologicalClosure_coe] at hmem
   exact closure_minimal (by rintro _ ⟨φ, rfl⟩; exact h φ) (isClosed_eq ha hb) hu
 
-/-- The second component of a point of `H¹₀(U)` is a weak partial derivative of the first. -/
+/-- **A point's gradient is a weak gradient of its function.** The `i`th component of the second
+part of a point of `H¹₀(U)` is a weak `i`th partial derivative on `U` of its first part.
+
+Source: derived here, by passing the integration-by-parts identity for test functions to the
+limit. -/
 theorem H10.isWeakPartialDerivOn_grad (hU : IsOpen U) (u : H10 hU) (i : Fin n) :
     IsWeakPartialDerivOn U i (H10.value hU u) (H10.grad hU u i) := by
   intro φ hφ
@@ -246,8 +301,11 @@ theorem H10.isWeakPartialDerivOn_grad (hU : IsOpen U) (u : H10 hU) (i : Fin n) :
       (EventuallyEq.of_eq (testPartial_apply hU χ i))) hψ]
   exact test_isWeakPartialDerivOn hU χ i φ hφ
 
-/-- Convergence of test-function graphs, in terms of the `L²(U)` convergence of the functions and
-of their partial derivatives. -/
+/-- **Convergence of test-function graphs**, componentwise: the graphs converge to the graph of
+`u` with gradient `Du` exactly when the test functions converge to `u` in `L²(U)` and their
+partial derivatives converge to the components of `Du`.
+
+Source: derived here, from the product norm of the graph space. -/
 theorem H10.tendsto_graph_iff (hU : IsOpen U) (φ : ℕ → Tests hU) {u : E n → ℝ}
     (hu : MemLp u 2 (volume.restrict U)) {Du : Fin n → E n → ℝ}
     (hDu : ∀ i, MemLp (Du i) 2 (volume.restrict U)) :
@@ -273,7 +331,12 @@ theorem H10.tendsto_graph_iff (hU : IsOpen U) (φ : ℕ → Tests hU) {u : E n �
       ((hvalue.mpr hv).prodMk_nhds ((PiLp.continuous_toLp 2 _).continuousAt.tendsto.comp
         (tendsto_pi_nhds.mpr fun i => (hgrad i).mpr (hd i))))
 
-/-- The function of a point of `H¹₀(U)` belongs to `H¹₀(U)` in the sense of `MemH10On`. -/
+/-- **A point's function belongs to `H¹₀(U)`.** The first component of a point of `H¹₀(U)`
+satisfies `MemH10On`: it lies in `L²(U)`, has weak partial derivatives there, and is a limit of
+test functions in the Sobolev norm.
+
+Source: derived here, matching this space with the `H¹₀(U)` of [J. K. Hunter, *Notes on PDE*
+(Chapter 3, §3.6, p. 59)][hunter2014pde]. -/
 theorem H10.memH10On_value (hU : IsOpen U) (u : H10 hU) : MemH10On U (H10.value hU u) := by
   obtain ⟨a, ha, hlim⟩ := mem_closure_iff_seq_limit.mp (by
     have hmem : (u : H10Graph U) ∈
@@ -294,8 +357,11 @@ theorem H10.memH10On_value (hU : IsOpen U) (u : H10 hU) : MemH10On U (H10.value 
     fun k => ⇑(φ k), fun k => ⟨(φ k).contDiff, (φ k).hasCompactSupport, (φ k).tsupport_subset⟩,
     hv, hd⟩
 
-/-- Every function of `H¹₀(U)` is the function of a point of the Hilbert space, up to equality
-almost everywhere on `U`, and that point's gradient is a weak gradient of it. -/
+/-- **Every `H¹₀(U)` function comes from a point.** A function satisfying `MemH10On` is the first
+component of a point of `H¹₀(U)`, up to equality almost everywhere on `U`, and that point's
+gradient is a weak gradient of it.
+
+Source: derived here, the converse of `H10.memH10On_value`. -/
 theorem H10.exists_of_memH10On (hU : IsOpen U) {u : E n → ℝ} (hu : MemH10On U u) :
     ∃ v : H10 hU, ⇑(H10.value hU v) =ᵐ[volume.restrict U] u ∧
       ∀ i, IsWeakPartialDerivOn U i u (H10.grad hU v i) := by
