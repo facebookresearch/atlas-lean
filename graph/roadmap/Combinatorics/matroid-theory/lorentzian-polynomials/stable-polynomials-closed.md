@@ -12,8 +12,9 @@ Euclidean topology on coefficients.
 
 ## Sources
 
-- As cited in P. Brändén and J. Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020),
-  821–891, Section 2 (p. 7), where it is derived from Hurwitz's theorem,
-  https://arxiv.org/abs/1902.03719 (read in arXiv:1902.03719v8); referred there to D. Wagner,
-  *Multivariate stable polynomials: theory and applications*, Bull. Amer. Math. Soc. (N.S.) 48
-  (2011), 53–84, Section 2.
+- As cited in P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, Section 2
+  (p. 7), where it is derived from Hurwitz's theorem, https://arxiv.org/abs/1902.03719
+  (published in Ann. of Math. 192 (2020), 821–891; locators follow arXiv:1902.03719v8 and were
+  not confirmed against the published text); referred there to D. Wagner, *Multivariate stable
+  polynomials: theory and applications*, Bull. Amer. Math. Soc. (N.S.) 48 (2011), 53–84,
+  Section 2.
