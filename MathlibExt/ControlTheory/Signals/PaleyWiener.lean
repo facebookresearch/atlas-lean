@@ -303,7 +303,8 @@ private theorem integral_window_eq_integral_band {B : ℝ} {E : ℝ → ℂ} {g 
     setIntegral_eq_integral_of_ae_compl_eq_zero (ae_compl_Ioc_eq_zero hF le_rfl le_rfl)]
 
 /-- Sample-coefficient identity: for `0 < B`, `0 < T` with `2 * B * T ≤ 1`,
-and a profile `g` integrable on the band `[-B, B]`, the `n`-th Fourier
+and any profile `g : ℝ → ℂ` (no integrability is needed: both sides are `T` times
+the same integral over the band), the `n`-th Fourier
 coefficient of the zero extension of `g` over one period `1 / T` (window
 `[-1 / (2 * T), 1 / (2 * T)]`) is `T` times the representative at the
 sample `-n * T`:

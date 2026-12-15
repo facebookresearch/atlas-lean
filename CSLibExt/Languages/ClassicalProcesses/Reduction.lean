@@ -314,7 +314,7 @@ theorem mapKeys_insert {f : PiCalculus.Name → PiCalculus.Name}
     rw [lookup_mapKeys_of_forall_ne hf _ hy, Finmap.lookup_insert_of_ne _ (fun h => hy k h.symm),
       lookup_mapKeys_of_forall_ne hf _ hy]
 
-/-- Key mapping sends disjoint union to disjoint union. -/
+/-- Key mapping by an injective renaming distributes over union. -/
 theorem mapKeys_union {f : PiCalculus.Name → PiCalculus.Name}
     (hf : Function.Injective f) {Γ Δ : Context Atom} :
     (Γ ∪ Δ).mapKeys f hf = Γ.mapKeys f hf ∪ Δ.mapKeys f hf := by
@@ -424,7 +424,7 @@ theorem insert_insert_comm {Γ : Context Atom}
     (Γ.insert k₁ v₁).insert k₂ v₂ = (Γ.insert k₂ v₂).insert k₁ v₁ :=
   Finmap.insert_insert_of_ne _ h12
 
-/-- A fresh key of a disjoint union can be inserted on either side. -/
+/-- Inserting a key into the left part of a union is inserting it into the union. -/
 theorem insert_union_comm {Γ Δ : Context Atom}
     {k : PiCalculus.Name}
     {v : Logic.CLL.Proposition Atom} :
@@ -672,7 +672,7 @@ inductive Cong : Proc Atom → Proc Atom → Prop where
         (.cut a p (.cut b (q.rename (PiCalculus.swapNameAt 0))
           (r.liftAt 1)))
 
-/-- Lifting a context distributes over a disjoint union. -/
+/-- Lifting a context distributes over union. -/
 private theorem lift_union {A B : Context Atom} :
     (A ∪ B).lift = A.lift ∪ B.lift :=
   mapKeys_union _

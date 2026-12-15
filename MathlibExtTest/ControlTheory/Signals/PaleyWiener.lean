@@ -106,8 +106,8 @@ example : PW.bandExt 1 (fun _ => (3 : ℂ)) 2 = 0 := by
 example :
     fourierCoeffOn (show (-(1 / (2 * (1 : ℝ))) : ℝ) < 1 / (2 * (1 : ℝ)) by norm_num)
         (PW.bandExt (1 / 2) (fun _ => (1 : ℂ))) 0 = 1 := by
-  have h := PW.fourierCoeff_eq_sample (B := 1 / 2) (T := 1) (g := fun _ => (1 : ℂ)) (by norm_num) (by norm_num)
-    (by norm_num) 0
+  have h := PW.fourierCoeff_eq_sample (B := 1 / 2) (T := 1) (g := fun _ => (1 : ℂ))
+    (by norm_num) (by norm_num) (by norm_num) 0
   rw [h]
   norm_num [PW.rep, intervalIntegral.integral_const]
 
@@ -117,8 +117,8 @@ example :
     fourierCoeffOn (show (-(1 / (2 * (1 : ℝ))) : ℝ) < 1 / (2 * (1 : ℝ)) by norm_num)
         (PW.bandExt (1 / 2) (fun ν => (ν : ℂ))) 1
       = (1 : ℂ) * PW.rep (1 / 2) (fun ν => (ν : ℂ)) (-1) := by
-  simpa using PW.fourierCoeff_eq_sample (B := 1 / 2) (T := 1) (g := fun ν => (ν : ℂ)) (by norm_num) (by norm_num)
-    (by norm_num) 1
+  simpa using PW.fourierCoeff_eq_sample (B := 1 / 2) (T := 1) (g := fun ν => (ν : ℂ))
+    (by norm_num) (by norm_num) (by norm_num) 1
 
 -- Changing a profile off the band changes neither the zero extension nor the
 -- representative samples.
