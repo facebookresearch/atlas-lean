@@ -13,7 +13,7 @@
 - [Laplace transform of a derivative](laplace-transform-of-a-derivative.md)
 - [The one-sided Laplace transform as a damped Fourier transform](one-sided-laplace-transform-as-a-damped-fourier-transform.md)
 
-- [Bhaskar–Song sign change points and their count](bhaskar-song-sign-change-points-and-count.md)
+- [Sign change points and their count](bhaskar-song-sign-change-points-and-count.md)
 - [Strict positivity of a Laplace transform](strict-positivity-of-a-laplace-transform.md)
 - [Sign-variation bound for Laplace transforms](sign-variation-bound-for-laplace-transforms.md)
 

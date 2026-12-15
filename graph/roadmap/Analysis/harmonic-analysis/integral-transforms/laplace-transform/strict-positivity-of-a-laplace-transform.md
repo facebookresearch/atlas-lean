@@ -6,7 +6,7 @@ $$
 |f(t)|\le M e^{ct}\quad\text{for every }t\ge 0.
 $$
 
-Then the absolutely convergent one-sided Laplace transform
+Then the [one-sided Laplace transform](laplace.md)
 
 $$
 G(x)=\int_0^\infty f(t)e^{-tx}\,dt
@@ -22,7 +22,6 @@ satisfies $G(x)>0$ for every real $x>c$.
 ## Proof depends on
 
 - [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md)
-- The positive-interval step in the base case of Bhaskar and Song's proof of Theorem 4.
 
 ## Sources
 
