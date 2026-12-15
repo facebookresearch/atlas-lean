@@ -100,8 +100,8 @@ clonal mutation has allele state `j` is
   the attainment theorems assume a nonempty feasible set.
 * On the time simplex `sᵀ t ≥ 1`, so the quotient `A t / (sᵀ t)` never divides by zero.
 * The binomial read model uses a success probability per mutation and allele state; the source's
-  Eq. (3) is the case where that probability is the allele state `a_j` itself
-  (`alleleStateLogLikelihood`).
+  Eq. (3) takes it to be the mutation's purity-adjusted allele frequency in that state, which at
+  purity `1` is the allele state `a_j` itself (`alleleStateLogLikelihood`).
 * The source fits `q` by expectation maximization, absorbs noise in the estimated `q` by slack
   variables on the equality constraints and bootstraps the mutations for confidence intervals.
   `IsAlleleStateEstimate` states the estimate as a maximizer over the allele-state
@@ -1373,12 +1373,13 @@ def slack (q : ι → ℝ) (t : Fin (K + 1) → ℝ) : ι → ℝ :=
 /-- An **optimum of the slack-relaxed linear program** `max tₖ` with slack cost `pen`: a timing
 `t` on the time simplex maximizing `tₖ - pen ((A - q sᵀ) t)`. Each equality constraint of
 `(A - q sᵀ) t = 0` gets a slack variable, the corresponding entry of `(A - q sᵀ) t`, and the cost
-`pen` of the slack vector is subtracted from the objective; `t ≥ 0` and `1 ⬝ t = 1` are kept. The
-source's cost is `slackCost 100`, `100` per unit of slack, which `IsEstimatedBound` uses; this
-definition admits any cost. Taking each slack variable to be the whole residual of its
-constraint, free in sign, is a choice made here: the source does not say whether its slack
-variables are signed, and a real-valued `pen` cannot forbid residuals of one sign, as one-sided
-slack variables would.
+`pen` of the slack vector is subtracted from the objective; `t ≥ 0` and `1 ⬝ t = 1` are kept.
+Reading the source's "each capacity constraint" as the rows of `(A - q sᵀ) t = 0`, with `1 ⬝ t = 1`
+kept exact, is a reading made here. The source's cost is `slackCost 100`, `100` per unit of slack,
+which `IsEstimatedBound` uses; this definition admits any cost. Taking each slack variable to be the
+whole residual of its constraint, free in sign, is a choice made here: the source does not say
+whether its slack variables are signed, and a real-valued `pen` cannot forbid residuals of one sign,
+as one-sided slack variables would.
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
 bounds of SCNA timing", p. 12 (the slack variables after the linear program),
@@ -1417,16 +1418,18 @@ def bootstrapReplicates {α : Type*} {M : ℕ} (x : Fin M → α) (T : (Fin M �
 
 /-- A **bootstrap confidence interval of the estimated bound over histories**: `I` is the
 interval that the rule `ci` assigns to the bootstrap replicates of a statistic `T` that returns,
-for every data set, an estimated bound over histories (`IsEstimatedBound`, at the source's slack
-cost). Each resampled mutation keeps its purity-adjusted allele frequencies, depth and mutant
-read count. The source fixes neither the interval rule nor its level, so `ci` is a parameter.
+for every resample `x ∘ ω` of the data, an estimated bound over histories (`IsEstimatedBound`,
+at the source's slack cost). Each resampled mutation keeps its purity-adjusted allele
+frequencies, depth and mutant read count. The source fixes neither the interval rule nor its
+level, so `ci` is a parameter.
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
 bounds of SCNA timing", p. 12 (the last sentence), https://doi.org/10.1038/s41467-024-46414-5. -/
 def IsBootstrapInterval (Nt Nb r K : ℕ) (k : Fin (K + 1)) (ci : Multiset ℝ → Set ℝ) {M : ℕ}
     (x : Fin M → (Fin (Nt - Nb) → ℝ) × ℕ × ℕ) (I : Set ℝ) : Prop :=
   ∃ T : (Fin M → (Fin (Nt - Nb) → ℝ) × ℕ × ℕ) → ℝ,
-    (∀ y, IsEstimatedBound Nt Nb r K k y (T y)) ∧ I = ci (bootstrapReplicates x T)
+    (∀ ω : Fin M → Fin M, IsEstimatedBound Nt Nb r K k (x ∘ ω) (T (x ∘ ω))) ∧
+      I = ci (bootstrapReplicates x T)
 
 end Estimation
 

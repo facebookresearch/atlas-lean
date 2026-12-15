@@ -25,9 +25,10 @@ mutant, which is `30/53` (the unconditioned mixture probability is `5/12`); the 
 source; the allele-state law of a randomly acquired mutation for `3:1`; the bound over both
 histories of `5:1`; the slack-relaxed program without a cost on the slack, and its unique
 optimum `(1/3, 2/3)` for `3:1` at the source's cost of `100` per unit; the number of bootstrap
-replicates; and the allele-state estimate for one mutation in a `2:0` region at purity `1`,
+replicates; the allele-state estimate for one mutation in a `2:0` region at purity `1`,
 which is `(1, 0)` and not the distribution `(0, 1)` that the log-likelihood with
-`Real.log 0 = 0` would favour.
+`Real.log 0 = 0` would favour; and the bootstrap interval for that mutation, whose single
+replicate is the estimated bound `1`.
 -/
 
 public section
@@ -384,7 +385,8 @@ theorem detectedPmf_20 (q : Fin 2 → ℝ) :
   norm_num [detectedPmf, readPmf, detectionProb, binomPmf, Fin.sum_univ_succ, Nat.choose]
   ring_nf
 
-example : IsAlleleStateEstimate 2 0 (fun _ => alleleState 2 0) ![10] ![5] ![1, 0] := by
+theorem isAlleleStateEstimate_20 :
+    IsAlleleStateEstimate 2 0 (fun _ => alleleState 2 0) ![10] ![5] ![1, 0] := by
   refine ⟨⟨fun j => by fin_cases j <;> norm_num, by simp [Fin.sum_univ_two]⟩,
     fun q' hq0 hq => ?_⟩
   simp only [Fin.prod_univ_one, Matrix.cons_val_fin_one, detectedPmf_20]
@@ -408,5 +410,41 @@ example : alleleStateLogLikelihood 2 0 ![0, 1] ![10] ![5] = 0 ∧
   simp only [alleleStateLogLikelihood, detectionLogLikelihood_eq, Fin.sum_univ_one,
     Matrix.cons_val_fin_one, detectedPmf_20]
   norm_num
+
+/-- For `2:0` and `q = (1, 0)`, the residual `(A - q sᵀ) t` at a timing `t` on the simplex is
+`(-t₀, t₀)`, so its cost at `100` per unit of slack is `200 t₀`. -/
+theorem slackCost_gain20 {t : Fin 2 → ℝ} (ht : t ∈ timeSimplex 1) :
+    slackCost 100 (gain20.slack ![1, 0] t) = 200 * t 0 := by
+  have h0 : gain20.slack ![1, 0] t 0 = -t 0 := by
+    norm_num [slack, mulVec, dotProduct, Fin.sum_univ_succ, toMatrix, gain20, stageCopies,
+      vecMulVec]
+  have h1 : gain20.slack ![1, 0] t 1 = t 0 := by
+    norm_num [slack, mulVec, dotProduct, Fin.sum_univ_succ, toMatrix, gain20, stageCopies,
+      vecMulVec]
+  rw [slackCost, Fin.sum_univ_two, h0, h1, abs_neg, abs_of_nonneg (ht.1 0)]
+  ring
+
+/-- **A bootstrap interval for one mutation in a `2:0` region at purity `1`**, with `5` mutant
+reads out of `10`. Every resample is the data itself, whose estimate is `q = (1, 0)`. At the
+source's slack cost the slack of `2:0` costs `200 t₀`, so the unique optimum of `max t₁` is
+`(0, 1)`, and the estimated bound on the stage fraction after the gain is `1`. The bootstrap
+replicates are the single value `1`, so the interval is the one the rule assigns to `{1}`. -/
+example (ci : Multiset ℝ → Set ℝ) :
+    IsBootstrapInterval 2 0 1 1 1 ci ![(alleleState 2 0, 10, 5)] (ci {1}) := by
+  have hmem : (![0, 1] : Fin 2 → ℝ) ∈ timeSimplex 1 :=
+    ⟨fun k => by fin_cases k <;> norm_num, by simp [Fin.sum_univ_succ]⟩
+  refine ⟨fun _ => 1, fun ω => ⟨![1, 0], ?_, fun _ => ![0, 1], ?_, ?_⟩, ?_⟩
+  · convert isAlleleStateEstimate_20 using 1 <;> funext i <;> fin_cases i <;> simp
+  · intro H hH
+    rw [historyMatrices_20, Set.mem_singleton_iff] at hH
+    subst hH
+    refine ⟨hmem, fun u hu => ?_⟩
+    rw [slackCost_gain20 hu, slackCost_gain20 hmem]
+    have hsum : u 0 + u 1 = 1 := by simpa [Fin.sum_univ_two] using hu.2
+    norm_num
+    linarith [hu.1 0]
+  · rw [historyMatrices_20, Set.image_singleton]
+    simp
+  · congr 1
 
 end DomainsTest.Biology.CancerGenomics.CopyNumberGainTiming
