@@ -6,14 +6,14 @@
 
 The classification uses the algebra structure, not just the underlying vector space. For the trace-pairing and embedding-count tests, see [Trace form criterion for étale algebras](../tale-algebras-and-the-trace-form/trace-form-nondegenerate-iff-etale.md) and [Counting algebra homomorphisms from an étale algebra](../algebra-homomorphisms-into-an-algebraically-clos/nat-card-alg-hom-eq-finrank-of-is-alg-cl.md).
 
-- [Formal étaleness by unique lifting through square-zero ideals](formal-etaleness-by-unique-lifting.md)
+- [Formal étaleness by unique lifting through square-zero ideals](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L83 "Algebra.FormallyEtale.iff_comp_bijective")
 - [Étale algebra over a commutative ring](etale-algebra.md)
-- [Formal étaleness of a finite product is tested on its factors](factorwise-formal-etaleness.md)
-- [Étaleness is preserved by extension of scalars](etaleness-after-base-change.md)
-- [Separable algebraic extensions are formally étale](separable-algebraic-extensions-formally-etale.md)
-- [Over a field formal unramifiedness detects formal étaleness in essentially finite type](formal-unramifiedness-over-a-field.md)
-- [An essentially finite-type formally unramified algebra over a field is reduced](reducedness-of-formally-unramified-algebras.md)
-- [Étale algebras over a field are finite products of finite separable fields](etale-algebras-as-products-of-separable-fields.md)
+- [Formal étaleness of a finite product is tested on its factors](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Pi.lean#L29 "Algebra.FormallyEtale.pi_iff")
+- [Étaleness is preserved by extension of scalars](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Basic.lean#L238 "Algebra.Etale.baseChange")
+- [Separable algebraic extensions are formally étale](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Field.lean#L97 "Algebra.FormallyEtale.of_isSeparable")
+- [Over a field formal unramifiedness detects formal étaleness in essentially finite type](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Field.lean#L184 "Algebra.FormallyEtale.iff_formallyUnramified_of_field")
+- [An essentially finite-type formally unramified algebra over a field is reduced](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Unramified/Field.lean#L121 "Algebra.FormallyUnramified.isReduced_of_field")
+- [Étale algebras over a field are finite products of finite separable fields](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Etale/Field.lean#L270 "Algebra.Etale.iff_exists_algEquiv_prod")
 
 ## Further constructions and criteria
 
