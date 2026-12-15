@@ -9,7 +9,7 @@ The two faithfulness assumptions concern different actions.
 ## Related results
 
 - [Faithful action with the prescribed fixed base](fixed-base-action.md)
-- [The fixed subring of a group action](https://github.com/facebookresearch/atlas-lean/blob/8a08c837ac28a88b42495d51418435fef368aec6/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/fixed-subring.md)
+- [The fixed subring of a group action](../invariants-of-finite-groups/fixed-subring.md)
 
 ## Sources
 
