@@ -163,8 +163,8 @@ Resolution refutation of width `w`, then its clauses, read as the inequalities
 `w + 2`. No bound on the size of that refutation is claimed.
 
 Source: N. Fleming, P. Kothari and T. Pitassi, *Semialgebraic proofs and efficient algorithm
-design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), the degree bound of Lemma 2.33 and
-its proof, in the numbering of ECCC TR19-106 rev. 3. -/
+design*, Found. Trends Theor. Comput. Sci. 14(1–2) (2019), the degree bound of Lemma 2.33,
+p. 42, and its proof, pp. 42–43, in the numbering of ECCC TR19-106 rev. 3. -/
 public theorem_wanted exists_refutation_degree_le_width_add_two
     (φ : LegacyPL.CNF) (π : List LegacyPL.CNFClause)
     (hπ : LegacyPL.CNF.IsResolutionRefutation φ π) :
