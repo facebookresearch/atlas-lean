@@ -70,6 +70,10 @@
 - [Difference isometry](ito-integral-isometry-sub.md)
 
 - [Elementary stochastic integral against a continuous square-integrable martingale and its isometry](elementary-stochastic-integral-against-a-continu.md)
+- [Angle bracket process of a square-integrable martingale](angle-bracket-process.md)
+- [The elementary stochastic integral against a continuous martingale is a continuous martingale](martingale-property-of-the-elementary-integral.md)
+- [Conditional second moments of the increments of a martingale with an angle bracket process](conditional-second-moments-of-increments.md)
+- [Itô isometry for elementary integrands against a martingale with an angle bracket process](ito-isometry-against-a-martingale.md)
 - [Extension of the stochastic integral against a continuous square-integrable martingale to $L^2(d\langle M\rangle\otimes d\mathbb P)$](l2-d-m-x-dp-extension-of-the-stochastic-integral.md)
 - [Localized Itô integral and integrals up to stopping times](localized-ito-integral-and-integrals-up-to-stopp.md)
 - [Stochastic integral against a continuous local martingale](stochastic-integral-against-continuous-local-mar.md)
