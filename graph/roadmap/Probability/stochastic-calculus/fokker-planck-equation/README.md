@@ -20,7 +20,7 @@
 - [Rotational drifts share the Gibbs stationary density](divergence-flux-rotational-gibbs.md)
 - [An explicit rotational drift with nonzero flux](exists-rotational-flux-ne-zero.md)
 - [Differentiation under the integral sign](integral-has-deriv-at.md)
-- [The forward equation as an equation for measures](forward-equation-as-a-measure-equation.md)
+- [Forward equation for measures](forward-equation-for-measures/README.md)
 - [Probability current and boundary mass](probability-current-and-boundary-mass.md)
 
 ## Related topics
