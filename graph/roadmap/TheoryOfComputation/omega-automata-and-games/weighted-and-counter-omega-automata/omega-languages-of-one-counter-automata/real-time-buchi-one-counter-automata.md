@@ -11,7 +11,7 @@ A *Büchi $k$-counter automaton* is $(K,\Sigma,\Delta,q_0,F)$ with $F\subseteq K
 ## Depends on
 
 - [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Pushdown automaton](../../../context-free-languages/grammars-and-pushdown-automata/pushdown-automata/pda.md)
+- [Pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
 
 ## Proof depends on
 

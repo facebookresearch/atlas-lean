@@ -70,23 +70,13 @@ def quotientPullbackAction (q : Y ⟶ Z)
     (h : γ[G,Y] ≫ q = CartesianMonoidalCategory.snd G Y ≫ q)
     {S : ComplexScheme} (c : S ⟶ Z) :
     quotientActionPullback (G := G) q c ⟶ quotientPullback q c :=
-  Over.homMk (pullback.lift
-    (pullback.fst ((CartesianMonoidalCategory.snd G Y).left ≫ q.left) c.left ≫ γ[G,Y].left)
-    (pullback.snd _ _) (by
-      have hh := congrArg Over.Hom.left h
-      rw [Over.comp_left, Over.comp_left] at hh
-      rw [Category.assoc, hh, ← Category.assoc]
-      exact pullback.condition
-        (f := (CartesianMonoidalCategory.snd G Y).left ≫ q.left) (g := c.left)))
-    (by simp only [quotientActionPullback, quotientPullback, Over.mk_hom, pullback.lift_snd])
+  (Over.pullback c.left).map (Over.homMk γ[G,Y].left (congrArg Over.Hom.left h) :
+    Over.mk ((CartesianMonoidalCategory.snd G Y).left ≫ q.left) ⟶ Over.mk q.left)
 
 def quotientPullbackFrameProjection (q : Y ⟶ Z) {S : ComplexScheme} (c : S ⟶ Z) :
     quotientActionPullback (G := G) q c ⟶ quotientPullback q c :=
-  Over.homMk (pullback.lift
-    (pullback.fst ((CartesianMonoidalCategory.snd G Y).left ≫ q.left) c.left ≫
-      (CartesianMonoidalCategory.snd G Y).left)
-    (pullback.snd _ _) (by rw [Category.assoc]; exact pullback.condition))
-    (by simp only [quotientActionPullback, quotientPullback, Over.mk_hom, pullback.lift_snd])
+  (Over.pullback c.left).map (Over.homMk (CartesianMonoidalCategory.snd G Y).left rfl :
+    Over.mk ((CartesianMonoidalCategory.snd G Y).left ≫ q.left) ⟶ Over.mk q.left)
 
 def quotientPullbackProjection (q : Y ⟶ Z) {S : ComplexScheme} (c : S ⟶ Z) :
     quotientPullback q c ⟶ Over.mk (𝟙 S.left) :=
@@ -197,10 +187,8 @@ def baseObject (Y : ComplexScheme) (p : Y ⟶ parameterLine) (S : ComplexScheme)
 def baseMap {Y Z : ComplexScheme} (p : Y ⟶ parameterLine) (q : Z ⟶ parameterLine)
     (f : Y ⟶ Z) (hf : f ≫ q = p) (S : ComplexScheme) (c : S ⟶ parameterLine) :
     baseObject Y p S c ⟶ baseObject Z q S c :=
-  Over.homMk (pullback.lift (pullback.fst p.left c.left ≫ f.left)
-    (pullback.snd p.left c.left) (by
-      rw [Category.assoc, ← Over.comp_left, hf]
-      exact pullback.condition)) (by simp only [baseObject, Over.mk_hom, pullback.lift_snd])
+  (Over.pullback c.left).map
+    (Over.homMk f.left (congrArg Over.Hom.left hf) : Over.mk p.left ⟶ Over.mk q.left)
 
 def frameBaseObject (R : HodgeRepresentation X x n P V d H D Q T F RP AP)
     (S : ComplexScheme) (c : S ⟶ parameterLine) : Over S.left :=
@@ -210,28 +198,17 @@ def frameBaseObject (R : HodgeRepresentation X x n P V d H D Q T F RP AP)
 def baseFrameAction (R : HodgeRepresentation X x n P V d H D Q T F RP AP)
     (S : ComplexScheme) (c : S ⟶ parameterLine) :
     frameBaseObject X x n P V d H D Q T F RP AP R S c ⟶ baseObject R.scheme R.parameter S c :=
-  Over.homMk (pullback.lift
-    (pullback.fst (frameProjectionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left) c.left ≫
-      frameActionMap X x n P V d H D Q T F RP AP R)
-    (pullback.snd (frameProjectionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left) c.left) (by
-      have h := congrArg Over.Hom.left R.frame_parameter
-      rw [Over.comp_left, Over.comp_left] at h
-      change frameActionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left =
-        frameProjectionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left at h
-      rw [Category.assoc, h, ← Category.assoc]
-      exact pullback.condition
-        (f := frameProjectionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left)
-        (g := c.left)))
-      (by simp only [frameBaseObject, baseObject, Over.mk_hom, pullback.lift_snd])
+  (Over.pullback c.left).map (Over.homMk (frameActionMap X x n P V d H D Q T F RP AP R)
+    (congrArg Over.Hom.left R.frame_parameter) :
+    Over.mk (frameProjectionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left) ⟶
+      Over.mk R.parameter.left)
 
 def baseFrameProjection (R : HodgeRepresentation X x n P V d H D Q T F RP AP)
     (S : ComplexScheme) (c : S ⟶ parameterLine) :
     frameBaseObject X x n P V d H D Q T F RP AP R S c ⟶ baseObject R.scheme R.parameter S c :=
-  Over.homMk (pullback.lift
-    (pullback.fst (frameProjectionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left) c.left ≫
-      frameProjectionMap X x n P V d H D Q T F RP AP R)
-    (pullback.snd _ _) (by rw [Category.assoc]; exact pullback.condition))
-      (by simp only [frameBaseObject, baseObject, Over.mk_hom, pullback.lift_snd])
+  (Over.pullback c.left).map (Over.homMk (frameProjectionMap X x n P V d H D Q T F RP AP R) rfl :
+    Over.mk (frameProjectionMap X x n P V d H D Q T F RP AP R ≫ R.parameter.left) ⟶
+      Over.mk R.parameter.left)
 
 structure HodgeQuotient (R : HodgeRepresentation X x n P V d H D Q T F RP AP) where
   scheme : ComplexScheme
