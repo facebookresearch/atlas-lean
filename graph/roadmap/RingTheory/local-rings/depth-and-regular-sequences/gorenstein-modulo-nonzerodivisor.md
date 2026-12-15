@@ -9,13 +9,6 @@ be a nonzerodivisor. Set $B = A/(f)$. Then $A$ is a
 
 - [Gorenstein local ring](gorenstein-local-ring.md)
 
-## Proof depends on
-
-- Passage to a quotient by a nonzerodivisor: Stacks, Tag 0A7T.
-- Characterization by eventual vanishing of residue-field Ext: Stacks, Tag 0BJI.
-- Derived Hom as a right adjoint to restriction: Stacks, Tag 0A70.
-- The derived Hom computation for an effective Cartier quotient: Stacks, Tag 0BZH.
-
 ## Expansion
 
 Prove the forward implication from Stacks, Tag 0A7T. Prove the converse from

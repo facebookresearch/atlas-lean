@@ -12,12 +12,6 @@ $B/\mathfrak m_A B$ are [Gorenstein local rings](gorenstein-local-ring.md).
 
 ## Proof depends on
 
-- Finite injective dimension of local Gorenstein rings, used in Stacks, Lemma 47.21.9.
-- Characterization by eventual vanishing of residue-field Ext: Stacks, Tag 0BJI.
-- Base change for Ext: Stacks, Tag 087R.
-- Derived Hom as a right adjoint to restriction: Stacks, Tag 0A70.
-- Faithful flatness of a flat local homomorphism, used in Stacks, Lemma 47.21.9.
-- Residue-field Ext concentration, also giving the closed-fibre conclusion: Stacks, Tags 0AX1 and 0AWS.
 - [A Gorenstein local ring is Cohen–Macaulay](gorenstein-cohen-macaulay.md) (Stacks, Tag 0DW8).
 
 ## Expansion
