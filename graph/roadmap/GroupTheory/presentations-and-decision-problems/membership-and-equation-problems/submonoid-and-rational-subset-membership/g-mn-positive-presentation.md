@@ -1,6 +1,6 @@
 # A positive presentation of G_{m,n}
 
-For integers $m,n\geq 1$, the [group](../../../group-basics/group.md) [$G_{m,n}$](groups-g-mn.md) has the presentation
+For integers $m,n\geq 1$, the [group](../../../group-basics/group.md) [$G_{m,n}$](groups-g-mn.md) has the [presentation](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 
 $$
 G_{m,n}\cong\mathrm{Gp}\langle a,b\mid (ba^n)^m(a^n b)^m=1\rangle.
@@ -10,10 +10,11 @@ $$
 
 - [Group](../../../group-basics/group.md)
 - [The groups G_{m,n}](groups-g-mn.md)
+- [Group given by generators and relations](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 
 ## Proof depends on
 
-None.
+- [Tietze equivalence of finite presentations](../../../free-groups/subgroups-of-free-groups/schreier-bases-and-subgroup-presentations/tietze-equivalence-of-finite-presentations.md)
 
 ## Sources
 

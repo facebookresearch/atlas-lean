@@ -1,12 +1,12 @@
 # The right-angled Artin group A(P_4) embeds in G_{m,n}
 
-Let $m,n\geq 2$ be integers. Let $P_4$ be the path with four vertices, and let its right-angled [Artin group](../../braid-and-artin/artin-groups/artin-group.md) be
+Let $m,n\geq 2$ be integers. Let $P_4$ be the path with four vertices, and let its right-angled [Artin group](../../braid-and-artin/artin-groups/artin-group.md) be given by the [presentation](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 
 $$
 A(P_4)=\mathrm{Gp}\langle A,B,C,D\mid AB=BA,\ BC=CB,\ CD=DC\rangle.
 $$
 
-There exists an injective homomorphism $i$ from $A(P_4)$ into the [group](../../../group-basics/group.md) [$G_{m,n}$](groups-g-mn.md) given on generators by
+There exists an injective [homomorphism](../../../semigroups-and-monoids/group-homomorphism.md) $i$ from $A(P_4)$ into the [group](../../../group-basics/group.md) [$G_{m,n}$](groups-g-mn.md) given on generators by
 
 $$
 i(A)=yx^my^{-1},\qquad
@@ -20,6 +20,8 @@ $$
 - [Group](../../../group-basics/group.md)
 - [The groups G_{m,n}](groups-g-mn.md)
 - [Artin group](../../braid-and-artin/artin-groups/artin-group.md)
+- [Group given by generators and relations](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../semigroups-and-monoids/group-homomorphism.md)
 
 ## Proof depends on
 

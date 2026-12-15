@@ -1,6 +1,6 @@
 # The groups G_{m,n}
 
-For positive integers $m,n$, define the [group](../../../group-basics/group.md)
+For positive integers $m,n$, define the [group](../../../group-basics/group.md) given by the [presentation](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 
 $$
 G_{m,n}=\mathrm{Gp}\langle x,y\mid x^m y^n=y^n x^{-m}\rangle.
@@ -9,6 +9,7 @@ $$
 ## Depends on
 
 - [Group](../../../group-basics/group.md)
+- [Group given by generators and relations](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
 
 ## Proof depends on
 
