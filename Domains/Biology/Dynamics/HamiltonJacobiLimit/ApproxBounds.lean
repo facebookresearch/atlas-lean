@@ -121,6 +121,49 @@ theorem Lf_ge {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
   unfold RS
   linarith
 
+/-- **Riemann sums converge.** -/
+theorem tendsto_RS {G : ℝ → ℝ} (hGc : Continuous G) (q : ℝ) {R : ℝ} (hR : 0 ≤ R)
+    {h : ℕ → ℝ} (hpos : ∀ j, 0 < h j) (hh : Tendsto h atTop (𝓝 0)) :
+    Tendsto (fun j => RS G q (h j) R) atTop
+      (𝓝 (∫ y in (-R)..R, G y * Real.exp (q * y))) := by
+  set F : ℝ → ℝ := fun y => G y * Real.exp (q * y)
+  have hFc : Continuous F := hGc.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))
+  have hK : IsCompact (Icc (-R) (R + 1)) := isCompact_Icc
+  have huc := hK.uniformContinuousOn_of_continuous hFc.continuousOn
+  obtain ⟨C, hC⟩ := hK.exists_bound_of_continuousOn hFc.continuousOn
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  set ε' := ε / (4 * (2 * R + 2))
+  have hε' : 0 < ε' := by positivity
+  obtain ⟨η, hη, hηF⟩ := Metric.uniformContinuousOn_iff.1 huc ε' hε'
+  have hC0 : 0 ≤ C := (norm_nonneg _).trans (hC (-R) ⟨le_rfl, by linarith⟩)
+  obtain ⟨N, hN⟩ := Metric.tendsto_atTop.1 hh (min (min η 1) (ε / (4 * (C + 1)))) (by positivity)
+  refine ⟨N, fun j hj => ?_⟩
+  have hjN := hN j hj
+  rw [Real.dist_eq, sub_zero, abs_of_pos (hpos j)] at hjN
+  have h1 : h j < η := lt_of_lt_of_le hjN ((min_le_left _ _).trans (min_le_left _ _))
+  have h2 : h j < 1 := lt_of_lt_of_le hjN ((min_le_left _ _).trans (min_le_right _ _))
+  have h3 : h j < ε / (4 * (C + 1)) := lt_of_lt_of_le hjN (min_le_right _ _)
+  have hb := RiemannConv.abs_sum_sub_integral_le hFc (hpos j) hR (ε := ε') (C := C)
+    (fun y y' hy hy' hyy => by
+      have := hηF y ⟨hy.1, by linarith [hy.2]⟩ y' ⟨hy'.1, by linarith [hy'.2]⟩
+        (by rw [Real.dist_eq]; linarith)
+      rw [Real.dist_eq] at this; exact this.le)
+    (fun y hy => by
+      have := hC y ⟨hy.1, by linarith [hy.2]⟩; rwa [Real.norm_eq_abs] at this)
+  rw [Real.dist_eq]
+  unfold RS
+  refine lt_of_le_of_lt hb ?_
+  have e1 : (2 * R + h j) * ε' ≤ ε / 4 := by
+    have : (2 * R + h j) ≤ 2 * R + 2 := by linarith
+    calc (2 * R + h j) * ε' ≤ (2 * R + 2) * ε' := mul_le_mul_of_nonneg_right this hε'.le
+      _ = ε / 4 := by simp only [ε']; field_simp
+  have e2 : 2 * h j * C ≤ ε / 2 := by
+    have : h j * (C + 1) < ε / 4 := by
+      rw [lt_div_iff₀ (by positivity)] at h3; nlinarith
+    nlinarith [(hpos j).le]
+  linarith
+
 end ApproxBounds
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
