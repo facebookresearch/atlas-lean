@@ -1,6 +1,6 @@
 # Intensity of the default time under partial information
 
-Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress time $\tau_\alpha$, default time $\tau$, market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$ and probability measure $Q$. Fix $A$ given by the [continuous-compensator theorem](continuous-compensator-of-the-default-indicator.md). Put $\bar g_t=\sup\{s\le t:Y_s=0\}$, and write $\bar g_{t-}$ for its left limit.
+Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress time $\tau_\alpha$, default time $\tau$, market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$ and [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $Q$. Fix $A$ given by the [continuous-compensator theorem](continuous-compensator-of-the-default-indicator.md). Put $\bar g_t=\sup\{s\le t:Y_s=0\}$, and write $\bar g_{t-}$ for its left limit.
 
 The [stopping time](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $\tau$ has a $(\mathcal G_t)$-intensity $\lambda$ with $\lambda_t=0$ for $0\le t\le\tau_\alpha$ and for $t>\tau$, and
 
@@ -21,6 +21,7 @@ $$
 - [Default time under partial information](default-time-under-partial-information.md)
 - [Continuous compensator of the default indicator](continuous-compensator-of-the-default-indicator.md)
 - [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 

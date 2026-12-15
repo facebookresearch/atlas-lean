@@ -1,6 +1,6 @@
 # Classification of the default and distress times
 
-Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress parameter $\alpha$, distress time $\tau_\alpha$, default time $\tau$, market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$ and probability measure $Q$. Set
+Consider the [default time under partial information](default-time-under-partial-information.md), with reflected process $Y$, distress parameter $\alpha$, distress time $\tau_\alpha$, default time $\tau$, market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$ and [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $Q$. Set
 $$
 M_t=E_Q[(2/\sqrt{\pi})Y_t\mid\mathcal G_t],
 \qquad t\ge0,
@@ -19,6 +19,7 @@ $$
 - [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 - [Multidimensional Brownian motion](../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
 - [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 

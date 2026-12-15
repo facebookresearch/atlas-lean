@@ -1,6 +1,6 @@
 # Continuous compensator of the default indicator
 
-Consider the [default time under partial information](default-time-under-partial-information.md), with market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$, default time $\tau$ and probability measure $Q$. For $t\ge0$, put
+Consider the [default time under partial information](default-time-under-partial-information.md), with market [filtration](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md) $(\mathcal G_t)$, default time $\tau$ and [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) $Q$. For $t\ge0$, put
 $$
 N_t=\mathbf1_{\{t\ge\tau\}}.
 $$
@@ -13,6 +13,7 @@ The process $N$ has a continuous, increasing, $(\mathcal G_t)$-predictable compe
 - [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 - [Martingales, submartingales and supermartingales](../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 - [Totally inaccessible stopping time](totally-inaccessible-stopping-time.md)
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 

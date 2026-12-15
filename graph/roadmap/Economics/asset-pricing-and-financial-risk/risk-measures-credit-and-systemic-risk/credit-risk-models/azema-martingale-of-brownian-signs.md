@@ -33,8 +33,7 @@ None.
 ## Expansion
 
 - Define the quadratic variation $\lbrack M,M\rbrack$ of a square-integrable martingale $M$ (used without definition in Émery, section “Structure equations”).
-- Prove that $M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)}$ for every $t\ge0$ (Émery, the paragraph on the martingale obtained by Azéma).
-- Prove that $d\lbrack M,M\rbrack_t=dt-M_{t-}\,dM_t$ (Émery, section “Structure equations”).
+- Prove that $M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)}$ for every $t\ge0$ (used without proof in Émery, “The Azéma martingales”, pp. 79–80, citing Azéma and Azéma–Yor).
 
 ## Sources
 
