@@ -28,7 +28,7 @@ For instance, for $\zeta = 1.2$ the bound holds with $c_\zeta = 10$.
 - [Empirical Bernstein bound for bounded variables](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/empirical-bernstein-bound-for-bounded-variables.md)
 
 The source proves the bound from its Theorem 3, which bounds the expected sampling times of the suboptimal arms through
-its Theorem 2 and the uniform deviation bound (9) of its Theorem 1, the empirical Bernstein bound (Theorem 3 and its proof,
+its Theorem 2, its Lemma 1 and the uniform deviation bound (9) of its Theorem 1, the empirical Bernstein bound (Theorem 3 and its proof,
 pp. 11–13, and the proof of Theorem 4, p. 13).
 
 ## Sources

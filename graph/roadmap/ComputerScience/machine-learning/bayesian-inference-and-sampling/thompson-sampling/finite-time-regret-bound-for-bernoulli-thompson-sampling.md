@@ -29,10 +29,12 @@ $$
 ## Proof depends on
 
 - [Regret decomposition for stochastic bandits](../../reinforcement-learning/multi-armed-bandits/regret-decomposition-for-stochastic-bandits.md)
+- [Azuma's inequality](../../../../Probability/concentration-inequalities/azuma-s-inequality/azuma-inequality.md)
 
 The source derives the bound from the expression (1) of the regret through the expected numbers of draws and from its
 Theorem 2, a bound on the expected number of draws of each suboptimal arm, proved with its Proposition 1 (Eq. (1), p. 1;
-Theorem 2 and Proposition 1, p. 4).
+Theorem 2 and Proposition 1, p. 4). The proof relates the Beta posteriors to binomial distributions (the
+"Beta-Binomial trick", p. 3) and applies Hoeffding's inequality to a bounded martingale difference sequence (p. 6).
 
 ## Sources
 
