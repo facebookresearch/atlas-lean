@@ -14,8 +14,10 @@ The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets
 
 ## Proof depends on
 
-- [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
+- [The least ideal defining a Frobenius root](least-root.md)
 - [Frobenius roots preserve inclusion and sums](inclusion-and-sums.md)
+- [Generators and iteration of Frobenius powers](generators-and-iteration.md)
+- [Comparison between a bracket power and its Frobenius root](bracket-root-comparison.md)
 
 ## Expansion
 
