@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.BrownianMotion.Basic
 public import Mathlib.Probability.Independence.Basic
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
@@ -182,62 +181,6 @@ def OccupationConverges {n : ℕ} {Ω : Type*} [MeasurableSpace Ω]
 def logRate {n : ℕ} {Ω : Type*} (X : ℝ≥0 → State n → Ω → State n)
     (x : State n) (ω : Ω) (k : ℕ) (t : ℝ≥0) : ℝ :=
   (t : ℝ)⁻¹ * Real.log (coordinate (X t x ω) k)
-
-/-- **Persistence and extinction thresholds for stochastic Lotka–Volterra food chains.**
-Positive final invasion rate gives time-average persistence and positive equilibrium
-means; positive-definite environmental covariance additionally gives strong persistence
-and the stationary means. A positive invasion rate followed by a nonpositive one gives
-persistence of the truncated chain and extinction of higher predators in averaged mean.
-For two species, the two stated invasion regimes determine almost-sure weak limits of
-occupation measures and logarithmic extinction rates.
-
-The source's Gard–Hallam threshold inequalities are expressed using invasion rates:
-`invasion a Γ j` has the same sign as `tildeκ(j)` and the last coordinate of the
-`j`-species equilibrium. Thus both strict and non-strict threshold conditions are
-unchanged. The prey-only stationary law is embedded in the full state space on `face n 1`.
-`IsFoodChain` supplies the standard measurable, continuous global solution class with
-finite-time first moments. Independent Brownian coordinate processes specify a standard
-vector Brownian motion, and `covariance Γ = Γ.transpose * Γ` specifies its environmental
-covariance. The logarithmic integral equations are equivalent to the displayed Itô SDE
-on positive coordinates. No predator self-limitation term is present.
-
-Alexandru Hening and Dang H. Nguyen, "Stochastic Lotka–Volterra food chains",
-Journal of Mathematical Biology 77 (2018), 135–163,
-https://doi.org/10.1007/s00285-017-1192-8;
-arXiv:1703.04809 (2017), Section 1, Theorems 1.1–1.2, Definitions 1.1–1.5,
-Remarks 1.3–1.5; Section 3, Lemmas 3.2–3.6; Section 4, Lemma 4.1 and Remark 4.1,
-https://doi.org/10.48550/arXiv.1703.04809. -/
-public theorem_wanted persistence_extinction {n : ℕ} (hn : 1 ≤ n)
-    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
-    (a : Coefficients n) (ha : a.Positive) (Γ : Matrix (Fin n) (Fin n) ℝ)
-    (B : Fin n → ℝ≥0 → Ω → ℝ) (hB : ∀ k, IsBrownianReal (B k) P)
-    (hBindep : iIndepFun (fun k ω => fun t => B k t ω) P)
-    (X : ℝ≥0 → State n → Ω → State n) (hX : IsFoodChain P a Γ B X) :
-    (0 < invasion a Γ n →
-      (∀ x ∈ openOrthant n, TimeAveragePersistent P X x n) ∧
-      (∀ x ∈ openOrthant n, ∀ k : Fin n,
-        0 < equilibrium a Γ n k.val ∧
-        Tendsto (averagedMean P X x k.val) atTop (𝓝 (equilibrium a Γ n k.val))) ∧
-      ((covariance Γ).PosDef → ∃ π : Measure (State n), StrongPersistence P X π ∧
-        ∀ k : Fin n, Integrable (fun y => y k) π ∧
-          (∫ y, y k ∂π) = equilibrium a Γ n k.val)) ∧
-    (∀ j : ℕ, 1 ≤ j → j < n → 0 < invasion a Γ j → invasion a Γ (j + 1) ≤ 0 →
-      (∀ x ∈ openOrthant n, TimeAveragePersistent P X x j) ∧
-      ∀ x ∈ openOrthant n,
-        (∀ k : Fin n, k.val < j → 0 < equilibrium a Γ j k.val ∧
-          Tendsto (averagedMean P X x k.val) atTop (𝓝 (equilibrium a Γ j k.val))) ∧
-        (∀ k : Fin n, j ≤ k.val → Tendsto (averagedMean P X x k.val) atTop (𝓝 0))) ∧
-    (n = 2 →
-      (invasion a Γ 1 ≤ 0 → ∀ x ∈ openOrthant n, ∀ᵐ ω ∂P,
-        OccupationConverges X x ω (Measure.dirac (0 : State n)) ∧
-        Tendsto (logRate X x ω 0) atTop (𝓝 (preyGrowth a Γ)) ∧
-        Tendsto (logRate X x ω 1) atTop (𝓝 (-predatorDeath a Γ 1))) ∧
-      (0 < invasion a Γ 1 → invasion a Γ 2 < 0 →
-        ∃ π : Measure (State n), InvariantOnFace P X 1 π ∧
-          (∀ ν, InvariantOnFace P X 1 ν → ν = π) ∧
-          ∀ x ∈ openOrthant n, ∀ᵐ ω ∂P,
-            OccupationConverges X x ω π ∧
-            Tendsto (logRate X x ω 1) atTop (𝓝 (invasion a Γ 2))))
 
 end WantedExt.Biology.StochasticFoodChainWanted
 
