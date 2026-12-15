@@ -264,6 +264,15 @@ private theorem isBlockEquilibrium_blockEquilibrium (hs : 0 < s) (hc : 0 ≤ c) 
     field_simp
     ring
 
+/-- If two sequences `P` and `Q` both make the right side of the block-frequency equation vanish
+at some `y ≥ 1`, with `s > 0` and `c ≥ 0`, and agree at every `y < j ≤ L`, then they agree at `y`. -/
+private theorem eq_of_blockRate_eq_zero (hs : 0 < s) (hc : 0 ≤ c) {m : ℝ} {P Q : ℕ → ℝ} {y : ℕ}
+    (hy1 : 1 ≤ y) (hP : blockRate L s c m P y = 0) (hQ : blockRate L s c m Q y = 0)
+    (h : ∀ j ∈ Ioc y L, P j = Q j) : P y = Q y := by
+  unfold blockRate at hP hQ
+  rw [sum_congr rfl h] at hP
+  exact mul_left_cancel₀ (lossRate_pos hs hc hy1).ne' (by linear_combination hQ - hP)
+
 /-- **The equilibrium is unique and explicit.** Let $L \in \mathbb{N}$ be the number of loci of a
 block, let $s$, $c$ and $m$ be real numbers, the selective effect per deleterious allele, the
 recombination rate between adjacent loci and the migration rate, with $s > 0$ and $c \ge 0$, and let
@@ -282,48 +291,18 @@ iyaa025, read in the version on PubMed Central (PMC8045713) gives the equilibriu
 theorem isBlockEquilibrium_iff_eq (hs : 0 < s) (hc : 0 ≤ c) {m : ℝ} {P : ℕ → ℝ} :
     IsBlockEquilibrium L s c m P ↔ ∀ y ∈ Icc 1 L, P y = blockEquilibrium L s c m y := by
   have hE := isBlockEquilibrium_blockEquilibrium (L := L) hs hc m
+  have hsub : ∀ y ∈ Icc 1 L, Ioc y L ⊆ Icc 1 L := fun y hy =>
+    Ioc_subset_Icc_self.trans (Icc_subset_Icc_left (mem_Icc.mp hy).1)
   constructor
-  · intro hP
-    have key : ∀ d y : ℕ, y + d = L → 1 ≤ y →
-        ∀ y' ∈ Icc y L, P y' = blockEquilibrium L s c m y' := by
-      intro d
-      induction d with
-      | zero =>
-        intro y hy hy1 y' hy'
-        obtain rfl : y' = L := by have := mem_Icc.mp hy'; omega
-        have hmem : y' ∈ Icc 1 y' := mem_Icc.mpr ⟨by omega, le_rfl⟩
-        have h1 := hP y' hmem
-        have h2 := hE y' hmem
-        unfold blockRate at h1 h2
-        rw [ite_eq_left rfl, Ioc_self, sum_empty, mul_zero, add_zero] at h1 h2
-        have ha := lossRate_pos hs hc (show 1 ≤ y' by omega)
-        exact mul_left_cancel₀ ha.ne' (by linear_combination h2 - h1)
-      | succ d ih =>
-        intro y hy hy1 y' hy'
-        have hyL : y < L := by omega
-        have hrest := ih (y + 1) (by omega) (by omega)
-        rcases (mem_Icc.mp hy').1.eq_or_lt with h | h
-        · subst h
-          have hmem : y ∈ Icc 1 L := mem_Icc.mpr ⟨hy1, hyL.le⟩
-          have h1 := hP y hmem
-          have h2 := hE y hmem
-          unfold blockRate at h1 h2
-          rw [ite_eq_right hyL.ne, add_zero] at h1 h2
-          have hsum : ∑ j ∈ Ioc y L, P j = ∑ j ∈ Ioc y L, blockEquilibrium L s c m j :=
-            sum_congr rfl fun j hj => hrest j (by rwa [Icc_add_one_left_eq_Ioc])
-          rw [hsum] at h1
-          have ha := lossRate_pos hs hc hy1
-          exact mul_left_cancel₀ ha.ne' (by linear_combination h2 - h1)
-        · exact hrest y' (mem_Icc.mpr ⟨h, (mem_Icc.mp hy').2⟩)
-    intro y hy
-    obtain ⟨hy1, hyL⟩ := mem_Icc.mp hy
-    exact key (L - y) y (by omega) hy1 y (mem_Icc.mpr ⟨le_rfl, hyL⟩)
+  · intro hP y hy
+    induction hd : L - y using Nat.strong_induction_on generalizing y with
+    | _ d ih =>
+      exact eq_of_blockRate_eq_zero hs hc (mem_Icc.mp hy).1 (hP y hy) (hE y hy) fun j hj =>
+        ih (L - j) (by have := mem_Ioc.mp hj; omega) j (hsub y hy hj) rfl
   · intro h y hy
-    have hy1 := (mem_Icc.mp hy).1
     have : blockRate L s c m P y = blockRate L s c m (blockEquilibrium L s c m) y := by
       unfold blockRate
-      rw [h y hy, sum_congr rfl fun j hj => h j (mem_Icc.mpr ⟨by
-        have := (mem_Ioc.mp hj).1; omega, (mem_Ioc.mp hj).2⟩)]
+      rw [h y hy, sum_congr rfl fun j hj => h j (hsub y hy hj)]
     rw [this]
     exact hE y hy
 
