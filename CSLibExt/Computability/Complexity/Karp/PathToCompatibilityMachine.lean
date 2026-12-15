@@ -49,10 +49,12 @@ open Turing Function MetaMathlibExt MetaMathlibExt.TM2Program MetaMathlibExt.TM2
 /-- **Doubling a bit string.** Each bit `c` is replaced by the two bits `true, c`. -/
 def dbl (l : List Bool) : List Bool := l.flatMap fun c => [true, c]
 
-/-- **Doubling a cons.** -/
+/-- **Doubling a cons.** For a bit `c` and a list of bits `l`, the doubling of `c :: l` is
+`true :: c :: dbl l`. -/
 theorem dbl_cons (c : Bool) (l : List Bool) : dbl (c :: l) = true :: c :: dbl l := rfl
 
-/-- **Doubling a concatenation.** -/
+/-- **Doubling a concatenation.** For lists of bits `l` and `l'`, the doubling of `l ++ l'` is the
+doubling of `l` followed by the doubling of `l'`. -/
 theorem dbl_append (l l' : List Bool) : dbl (l ++ l') = dbl l ++ dbl l' := by
   simp [dbl, List.flatMap_append]
 
@@ -73,7 +75,8 @@ def lsBlk : List Bool := [true, true, true, false, true, false]
 def qPart (n : ℕ) : List Bool :=
   (List.range n).flatMap fun j => delimit (Computability.encodeNat j)
 
-/-- **The query part of a successor.** -/
+/-- **The query part of a successor.** For every `n`, `qPart (n + 1)` is `qPart n` followed by the
+self-delimiting frame of the binary representation of `n`. -/
 theorem qPart_succ (n : ℕ) :
     qPart (n + 1) = qPart n ++ delimit (Computability.encodeNat n) := by
   simp [qPart, List.range_succ, List.flatMap_append]
@@ -86,7 +89,9 @@ the doubling of `F`, `false`, `n` copies of `lsBlk`, `false` and the query part.
 def compatOut (n : ℕ) (F : List Bool) : List Bool :=
   delimit (Computability.encodeNat n) ++ (dbl F ++ false :: (rep lsBlk n ++ false :: qPart n))
 
-/-- **Encoding of a list.** -/
+/-- **Encoding of a list.** For a type `α` with a bitstring encoding and a list `l` over `α`, the
+canonical encoding of `l` is the concatenation, in order, of the self-delimiting frames of the
+encodings of its entries. -/
 theorem bitEncode_list {α : Type} [BitstringEncoding α] (l : List α) :
     bitEncode l = l.flatMap fun a => delimit (bitEncode a) := by
   induction l with
@@ -95,14 +100,13 @@ theorem bitEncode_list {α : Type} [BitstringEncoding α] (l : List α) :
     have h : bitEncode (a :: l) = delimit (bitEncode a) ++ bitEncode l := rfl
     rw [h, ih, List.flatMap_cons]
 
-/-- **The binary representation of zero is empty.** -/
+/-- **The binary representation of zero is empty.** `Computability.encodeNat 0` is the empty
+list. -/
 theorem encodeNat_zero : Computability.encodeNat 0 = [] := by
-  first
-  | rfl
-  | decide
-  | simp [Computability.encodeNat, Computability.encodeNum]
+  rfl
 
-/-- **Encoding of the labels.** -/
+/-- **Encoding of the labels.** For every `n`, the canonical encoding of the list of `n` copies of
+the label `[0]` is `n` copies of `[true, false, false]`. -/
 theorem bitEncode_replicate_zero (n : ℕ) :
     bitEncode (List.replicate n ([0] : List ℕ)) = rep [true, false, false] n := by
   induction n with
@@ -117,21 +121,25 @@ theorem bitEncode_replicate_zero (n : ℕ) :
     rw [h, ih, rep_succ, h0]
     rfl
 
-/-- **Doubling repeats.** -/
+/-- **Doubling repeats.** For a list of bits `ys` and every `n`, the doubling of `n` copies of `ys`
+is `n` copies of the doubling of `ys`. -/
 theorem dbl_rep (ys : List Bool) (n : ℕ) : dbl (rep ys n) = rep (dbl ys) n := by
   induction n with
   | zero => rfl
   | succ n ih => rw [rep_succ, rep_succ, dbl_append, ih]
 
-/-- **The canonical encoding of the compatibility instance of a PATH graph.** -/
+/-- **The canonical encoding of the compatibility instance of a PATH graph.** For a vertex count
+`n` and an arc list `E`, the canonical encoding of `pathToCompatibility n E` is
+`compatOut n (frames E)`. -/
 theorem bitEncode_pathToCompatibility (n : ℕ) (es : List (ℕ × ℕ)) :
     bitEncode (pathToCompatibility n es) = compatOut n (frames es) := by
-  show delimit (bitEncode n) ++ (delimit (bitEncode es) ++
+  change delimit (bitEncode n) ++ (delimit (bitEncode es) ++
     (delimit (bitEncode (List.replicate n ([0] : List ℕ))) ++ bitEncode (List.range n))) = _
   rw [BinaryNatEncoding.bitEncode_nat, bitEncode_replicate_zero, delimit_eq_dbl (bitEncode es),
     delimit_eq_dbl (rep _ n), dbl_rep, bitEncode_list (List.range n), bitEncode_list es]
   simp only [compatOut, frames, qPart, BinaryNatEncoding.bitEncode_nat, List.append_assoc,
-    List.singleton_append] <;> rfl
+    List.singleton_append]
+  rfl
 
 /-- **Length of the arc frames.** Each arc `(u, w)` takes `u + w + 2` edge bits and at most four
 times as many frame bits. -/
@@ -148,7 +156,7 @@ theorem frames_length_le (es : List (ℕ × ℕ)) :
       simp [edgeBits, List.flatMap_cons, List.append_assoc]
     have h3 : bitEncode e =
         delimit (Computability.encodeNat e.1) ++ Computability.encodeNat e.2 := by
-      show delimit (bitEncode e.1) ++ bitEncode e.2 = _
+      change delimit (bitEncode e.1) ++ bitEncode e.2 = _
       rw [BinaryNatEncoding.bitEncode_nat, BinaryNatEncoding.bitEncode_nat]
     rw [h1, h2, List.length_append, length_delimit, h3]
     simp only [List.length_append, length_delimit, List.length_cons, List.length_replicate]
@@ -164,7 +172,9 @@ unary-to-binary conversion runs. -/
 inductive K | X | O | N | N1 | N2 | N3 | Tq | U | V | Dp | Z | W | un (k : EmitSS.K)
   deriving DecidableEq
 
-/-- **The stacks of the converter, listed.** -/
+/-- **The stacks of the converter, listed.** The converter has finitely many stacks: its own
+stacks `X`, `O`, `N`, `N1`, `N2`, `N3`, `Tq`, `U`, `V`, `Dp`, `Z` and `W`, and the copies `un k`
+of the fifteen stacks `k` of the SUBSET-SUM emitter. -/
 instance K.instFintype : Fintype K where
   elems := ⟨↑[K.X, .O, .N, .N1, .N2, .N3, .Tq, .U, .V, .Dp, .Z, .W, .un .X, .un .O, .un .A,
     .un .H, .un .N, .un .M, .un .C, .un .S1, .un .S2, .un .Y, .un .Z, .un .T, .un .L, .un .R,
@@ -191,7 +201,11 @@ inductive Lab
   | lsf | lsB | esf | mvZ | mvN | binN (l : UnaryNat.Lab) | nm1 | nm2 | bad | done
   deriving DecidableEq
 
-/-- **Enumeration of the labels of the converter.** -/
+/-- **Enumeration of the labels of the converter.** The equivalence between the labels of the
+converter and `Fin 24 ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab` that numbers
+the 24 labels without an argument and sends `binV l`, `binU l`, `binQ l` and `binN l` to the label
+`l` of the unary-to-binary conversion in the first, second, third and fourth copy of
+`UnaryNat.Lab`. -/
 def labEquiv : Lab ≃ Fin 24 ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab where
   toFun
     | .rdS => .inl 0
@@ -259,29 +273,38 @@ def labEquiv : Lab ≃ Fin 24 ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab ⊕ UnaryNat.Lab
       decide
     all_goals rfl
 
-/-- **The labels of the converter, enumerated.** -/
+/-- **The labels of the converter, enumerated.** The converter has finitely many labels, through
+the enumeration `labEquiv`. -/
 instance Lab.instFintype : Fintype Lab := Fintype.ofEquiv _ labEquiv.symm
 
 /-- **Embedding of the unary-to-binary conversion.** Each stack `k` of the SUBSET-SUM emitter
 goes to its copy `un k`. -/
 def unEmb : SEmb EmitSS.Γ Γ := ⟨K.un, fun _ _ h => K.un.inj h, fun _ => Equiv.refl _⟩
 
-/-- **Labels of the conversion of the second end.** -/
+/-- **Labels of the conversion of the second end.** The label map that sends the halting label
+`done` of the unary-to-binary conversion to `mvU` and every other label `l` of the conversion to
+its copy `binV l`. -/
 def binVLabel : UnaryNat.Lab → Lab
   | .done => .mvU
   | l => .binV l
 
-/-- **Labels of the conversion of the first end.** -/
+/-- **Labels of the conversion of the first end.** The label map that sends the halting label
+`done` of the unary-to-binary conversion to `frm` and every other label `l` of the conversion to
+its copy `binU l`. -/
 def binULabel : UnaryNat.Lab → Lab
   | .done => .frm
   | l => .binU l
 
-/-- **Labels of the conversion of a query symbol.** -/
+/-- **Labels of the conversion of a query symbol.** The label map that sends the halting label
+`done` of the unary-to-binary conversion to `qm1` and every other label `l` of the conversion to
+its copy `binQ l`. -/
 def binQLabel : UnaryNat.Lab → Lab
   | .done => .qm1
   | l => .binQ l
 
-/-- **Labels of the conversion of the vertex count.** -/
+/-- **Labels of the conversion of the vertex count.** The label map that sends the halting label
+`done` of the unary-to-binary conversion to `nm1` and every other label `l` of the conversion to
+its copy `binN l`. -/
 def binNLabel : UnaryNat.Lab → Lab
   | .done => .nm1
   | l => .binN l
@@ -333,25 +356,33 @@ def prog : Lab → TM2.Stmt Γ Lab Bool
   | .bad => emitR .O [false, false, false] .done
   | .done => .halt
 
-/-- **Start label of the converter.** -/
+/-- **Start label of the converter.** The converter starts at the label `rdS`. -/
 def start : Lab := .rdS
 
-/-- **The conversion of the second end is embedded.** -/
+/-- **The conversion of the second end is embedded.** The unary-to-binary conversion without a
+frame on its output (`UnaryNat.prog false`) embeds in the converter along the stack embedding
+`unEmb` into the copies `un k` and the label map `binVLabel`. -/
 theorem embeds_binV : Embeds unEmb binVLabel (UnaryNat.prog false) prog := by
   intro l
   cases l <;> first | exact Or.inl rfl | exact Or.inr rfl
 
-/-- **The conversion of the first end is embedded.** -/
+/-- **The conversion of the first end is embedded.** The unary-to-binary conversion with framed
+output (`UnaryNat.prog true`) embeds in the converter along the stack embedding `unEmb` into the
+copies `un k` and the label map `binULabel`. -/
 theorem embeds_binU : Embeds unEmb binULabel (UnaryNat.prog true) prog := by
   intro l
   cases l <;> first | exact Or.inl rfl | exact Or.inr rfl
 
-/-- **The conversion of a query symbol is embedded.** -/
+/-- **The conversion of a query symbol is embedded.** The unary-to-binary conversion with framed
+output (`UnaryNat.prog true`) embeds in the converter along the stack embedding `unEmb` into the
+copies `un k` and the label map `binQLabel`. -/
 theorem embeds_binQ : Embeds unEmb binQLabel (UnaryNat.prog true) prog := by
   intro l
   cases l <;> first | exact Or.inl rfl | exact Or.inr rfl
 
-/-- **The conversion of the vertex count is embedded.** -/
+/-- **The conversion of the vertex count is embedded.** The unary-to-binary conversion with
+framed output (`UnaryNat.prog true`) embeds in the converter along the stack embedding `unEmb`
+into the copies `un k` and the label map `binNLabel`. -/
 theorem embeds_binN : Embeds unEmb binNLabel (UnaryNat.prog true) prog := by
   intro l
   cases l <;> first | exact Or.inl rfl | exact Or.inr rfl
@@ -422,7 +453,12 @@ theorem read_run (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
         refine ⟨v', S', Run.head h1 hrun, hX', ?_, hframe S' hfr⟩
         rw [hc', hS1, Function.update_self, push_append_cnt, cnt_succ]
 
-/-- **Reading a terminated unary number.** -/
+/-- **Reading a terminated unary number.** Let `c` be a stack other than `X`, `a` a symbol of
+`c`, and `self`, `next` labels with `prog self = rdStmt c a self next`. If stack `X` holds, top
+first, the bit symbols of `u` copies of `true`, then `false`, then a list of bits `r`, then for
+every Boolean state `v`, `u + 1` steps lead from label `self` with state `v` and stacks `St` to
+label `next` with some state and stacks in which `X` holds the bit symbols of `r`, `c` holds `u`
+copies of `a` (`cnt a u`) on top of its old contents, and every other stack is unchanged. -/
 theorem read_some (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
     (hprog : prog self = rdStmt c a self next) (u : ℕ) (r : List Bool) (v : Bool)
     (St : ∀ k, List (Γ k)) (hX : St .X = (List.replicate u true ++ false :: r).map Sym.bit) :
@@ -431,7 +467,11 @@ theorem read_some (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
   have h := read_run c self next a hcX hprog _ v St hX
   rwa [(readUnaryLength_eq_some_iff _ u r).mpr rfl] at h
 
-/-- **Reading an unterminated unary number.** -/
+/-- **Reading an unterminated unary number.** Let `c` be a stack other than `X`, `a` a symbol of
+`c`, and `self`, `next` labels with `prog self = rdStmt c a self next`. If stack `X` holds the bit
+symbols of a list of bits `r` on which `readUnaryLength` fails, then for every Boolean state `v`,
+`r.length + 1` steps lead from label `self` with state `v` and stacks `St` to label `bad` with
+some state and stacks in which every stack other than `X` and `c` is unchanged. -/
 theorem read_none (c : K) (self next : Lab) (a : Γ c) (hcX : c ≠ .X)
     (hprog : prog self = rdStmt c a self next) (r : List Bool)
     (hr : readUnaryLength r = none) (v : Bool) (St : ∀ k, List (Γ k))
@@ -468,7 +508,11 @@ theorem pair_some (u w : ℕ) (r : List Bool) (v : Bool) (St : ∀ k, List (Γ k
   intro j hjX hjU hjV
   rw [hfr2 j hjX hjV, hfr1 j hjX hjU]
 
-/-- **An arc cut off by the end of the input.** -/
+/-- **An arc cut off by the end of the input.** Let `r` be a list of bits on which
+`readUnaryLength` fails, or returns some number and a rest on which `readUnaryLength` fails. If
+stack `X` holds the bit symbols of `r`, then for every Boolean state `v`, `r.length + 1` steps lead
+from label `rdU` with state `v` and stacks `St` to label `bad` with some state and stacks in which
+every stack other than `X`, `U` and `V` is unchanged. -/
 theorem pair_none (r : List Bool)
     (h : readUnaryLength r = none ∨
       ∃ u r', readUnaryLength r = some (u, r') ∧ readUnaryLength r' = none)
@@ -805,7 +849,7 @@ theorem edge_run (u w : ℕ) (r : List Bool) (v : Bool) (St : ∀ k, List (Γ k)
       hfr₁ .Z (by decide) (by decide) (by decide)]
   have hpbit : delimit (Computability.encodeNat u) ++ (Computability.encodeNat w ++ []) =
       bitEncode (u, w) := by
-    show _ = delimit (bitEncode u) ++ bitEncode w
+    change _ = delimit (bitEncode u) ++ bitEncode w
     rw [BinaryNatEncoding.bitEncode_nat, BinaryNatEncoding.bitEncode_nat, List.append_nil]
   have hu := EmitSS.encodeNat_length_le u
   have hw := EmitSS.encodeNat_length_le w
@@ -926,7 +970,9 @@ theorem edges_bad (r : List Bool) (h : decodeEs r = none) :
     ∃ v' S', RunLe prog (720 * r.length + 3) ⟨some .ed, v, St⟩ ⟨some .bad, v', S'⟩ ∧
       S' .O = St .O := fun v St hX hc => bad_aux r.length r le_rfl h v St hX hc
 
-/-- **Writing the empty instance.** -/
+/-- **Writing the empty instance.** For a Boolean state `v` and stack contents `St`, one step
+leads from label `bad` with state `v` and stacks `St` to label `done` with state `v` and the stacks
+`St` in which `[false, false, false]` is prepended to `O`. -/
 theorem bad_run (v : Bool) (St : ∀ k, List (Γ k)) :
     Run prog 1 ⟨some .bad, v, St⟩
       ⟨some .done, v, update St .O ([false, false, false] ++ St .O)⟩ :=

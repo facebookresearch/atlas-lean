@@ -48,7 +48,8 @@ def convPath (x : List Bool) : List Bool :=
   | some (_, _, n, es) => bitEncode (pathToCompatibility n es)
   | none => [false, false, false]
 
-/-- **The map on PATH encodings.** -/
+/-- **The map on PATH encodings.** For all `s`, `t`, `n` and every arc list `E`, `convPath` sends
+the PATH encoding of `(s, t, n, E)` to the canonical encoding of `pathToCompatibility n E`. -/
 theorem convPath_encodeP (s t n : ℕ) (es : List (ℕ × ℕ)) :
     convPath (Path.encodeP s t n es) = bitEncode (pathToCompatibility n es) := by
   simp [convPath]

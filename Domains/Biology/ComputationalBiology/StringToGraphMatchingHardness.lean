@@ -53,25 +53,40 @@ theorem unitCompatibilityDec_bitEncode_pathToCompatibility (n : ℕ) (es : List 
     rfl
   have hσ : ∀ v : Fin n, (instanceLabel (pathToCompatibility n es) v).length = 1 := by
     intro v
-    simp [instanceLabel, pathToCompatibility, List.getD_eq_getElem?_getD, List.getElem?_replicate,
-      v.isLt]
-  have hs : (List.range n).Nodup := List.nodup_range
+    simp [instanceLabel, pathToCompatibility, List.getD_eq_getElem?_getD, v.isLt]
+  have hσ' : ∀ v : Fin (pathToCompatibility n es).1,
+      (instanceLabel (pathToCompatibility n es) v).length = 1 := hσ
+  have hs : (pathToCompatibility n es).2.2.2.Nodup := List.nodup_range
+  have key := hasCompatiblePath_iff_exists_nodup_of_length_one
+    (G := instanceGraph (pathToCompatibility n es)) hσ' hs
   unfold IsCompatibleInstance WellFormedInstance
-  rw [hasCompatiblePath_iff_exists_nodup_of_length_one hσ hs]
-  simp only [pathToCompatibility, List.length_replicate, List.length_range, true_and, hunit]
-  refine and_congr_right fun _ => ⟨?_, ?_⟩
-  · rintro ⟨p, hpath, hnd, hlen⟩
-    refine ⟨p.map Fin.val, hnd.map Fin.val_injective, by simpa using hlen, ?_, ?_⟩
+  constructor
+  · rintro ⟨-, ⟨-, hwf⟩, hcp⟩
+    obtain ⟨p, hpath, hnd, hlen⟩ := key.1 hcp
+    refine ⟨hwf, p.map Fin.val, List.Nodup.map Fin.val_injective hnd, ?_, ?_, ?_⟩
+    · rw [List.length_map, hlen]
+      simp [pathToCompatibility]
     · intro v hv
       obtain ⟨a, -, rfl⟩ := List.mem_map.1 hv
       exact a.isLt
     · rw [List.isChain_map]
-      exact List.IsChain.imp (fun a b h => ⟨h, a.isLt, b.isLt⟩) hpath
-  · rintro ⟨q, hnd, hlen, hlt, hc⟩
-    lift q to List (Fin n) using hlt with p
-    refine ⟨p, ?_, hnd.of_map _, by simpa using hlen⟩
-    rw [List.isChain_map] at hc
-    exact List.IsChain.imp (fun a b h => h.1) hc
+      exact List.IsChain.imp (fun a b h => And.intro h (And.intro a.isLt b.isLt))
+        (hpath : List.IsChain (instanceGraph (pathToCompatibility n es)).Adj p)
+  · rintro ⟨hwf, q, hnd, hlen, hlt, hc⟩
+    refine ⟨hunit, ⟨?_, hwf⟩, key.2 ?_⟩
+    · simp [pathToCompatibility]
+    · obtain ⟨p, rfl⟩ : ∃ p : List (Fin (pathToCompatibility n es).1), p.map Fin.val = q :=
+        ⟨q.attach.map fun x : {v // v ∈ q} =>
+          (⟨x.1, hlt x.1 x.2⟩ : Fin (pathToCompatibility n es).1), by
+          rw [List.map_map]
+          exact List.attach_map_subtype_val q⟩
+      rw [List.isChain_map] at hc
+      rw [List.length_map] at hlen
+      refine ⟨p, ?_, List.Nodup.of_map Fin.val hnd, ?_⟩
+      · exact (List.IsChain.imp (fun _ _ h => And.left h) hc :
+          List.IsChain (instanceGraph (pathToCompatibility n es)).Adj p)
+      · rw [hlen]
+        simp [pathToCompatibility]
 
 /-- **The reduction preserves the answer.** For every bit string `x`, SAT accepts `x` exactly
 when compatibility with labels of length one accepts `convPath (reduceHam x)`. -/
@@ -86,7 +101,7 @@ theorem satDec_eq_unitCompatibilityDec_convPath (x : List Bool) :
       unitCompatibilityDec_bitEncode_pathToCompatibility, ← exists_isHamPath_iff_cnfSat,
       exists_isHamPath_toHam_iff]
     refine ⟨fun h => ⟨fun e he => ?_, h⟩, fun h => h.2⟩
-    obtain ⟨h1, h2⟩ := hamEdges_bound φ e he
+    obtain ⟨h1, h2⟩ := EmitHam.hamEdges_bound φ e he
     exact ⟨by omega, by omega⟩
   next h =>
     rw [DenseSAT.ToBinary.satDec_of_decodeCNF_eq_none h, noHam, convPath_encodeP,

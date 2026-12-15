@@ -41,7 +41,7 @@ example (x : List Bool) :
 
 /-- The wanted statement, under its full name. -/
 example : Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec unitCompatibilityDec :=
-  WantedExt.Biology.ComputationalBiology.StringToGraphMatchingWanted.
-    polyManyOneRed_satDec_unitCompatibilityDec
+  open WantedExt.Biology.ComputationalBiology.StringToGraphMatchingWanted in
+  polyManyOneRed_satDec_unitCompatibilityDec
 
 end DomainsTest.Biology.ComputationalBiology.StringToGraphMatchingHardness
