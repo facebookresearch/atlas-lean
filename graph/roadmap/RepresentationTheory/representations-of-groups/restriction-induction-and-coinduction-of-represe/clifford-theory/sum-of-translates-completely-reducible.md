@@ -16,6 +16,10 @@ Let $F$ be a [field](../../../../Algebra/rings-and-fields/field.md), $G$ a [grou
 - [Semisimplicity and the sum of all simple submodules](semisimple-iff-sum-of-simple-submodules.md)
 - [A translate is isomorphic to the twisted module](translate-isomorphic-to-twist.md)
 
+## Expansion
+
+- Define the group algebra $FG$ of an arbitrary group $G$ over a field $F$, and $FG$-modules.
+
 ## Sources
 
 - Fernando Szechtman, [*Clifford theory for infinite dimensional modules*](https://arxiv.org/pdf/1504.07319v3), [Communications in Algebra 45 (2017), 943–953](https://doi.org/10.1080/00927872.2016.1172604), author’s version arXiv:1504.07319v3, §3, Theorem 3.2(a) and proof (p. 5 of the arXiv version).

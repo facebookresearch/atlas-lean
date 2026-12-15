@@ -16,7 +16,8 @@ Let $F$ be a [field](../../../../Algebra/rings-and-fields/field.md), $N$ a [norm
 
 ## Expansion
 
-Prove that $w \mapsto g^{-1}w$ is an $FN$-isomorphism $W^g \to g^{-1}W$ (Szechtman, proof of Theorem 3.2(c), where it is used as a fact).
+- Define the group algebra $FG$ of an arbitrary group $G$ over a field $F$, and $FG$-modules.
+- Prove that $w \mapsto g^{-1}w$ is an $FN$-isomorphism $W^g \to g^{-1}W$ (Szechtman, proof of Theorem 3.2(c)).
 
 ## Sources
 
