@@ -2,7 +2,7 @@
 
 In the topologically trivial regime, the global maximizer has deterministic limiting energy and deterministic alignment with the external-field direction.
 
-Use the external-field mixed spherical Hamiltonian $H_N^h$ on the unit sphere, with deterministic direction $\mathbf{u}_N$, and assume
+Use the external-field mixed spherical Hamiltonian $H_N^h$ on the unit sphere and deterministic direction $\mathbf{u}_N$ from [Exact finite-dimensional Kac–Rice formula with an external field](external-field-finite-dimensional-kac-rice-formula.md). Thus $\xi(t)=\sum_{p\ge2}a_pt^p$ has nonnegative coefficients, radius of convergence greater than $1$, and at least one positive coefficient; write $\xi'=\xi'(1)$ and $\xi''=\xi''(1)$, so $\xi''\ge\xi'>0$. Assume
 
 $$
 h^2>\xi''-\xi'.

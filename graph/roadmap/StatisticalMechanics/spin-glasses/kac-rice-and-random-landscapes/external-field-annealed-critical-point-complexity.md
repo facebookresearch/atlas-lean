@@ -37,4 +37,4 @@ At $h=h_c$ the rate is $0$.
 
 ## Sources
 
-- D. Belius, J. Černý, S. Nakajima, and M. A. Schmidt, "Triviality of the Geometry of Mixed $p$-Spin Spherical Hamiltonians with External Field", *Journal of Statistical Physics* 186 (2022), article 12, Theorem 1.2(ii) and equations (4.33)–(4.34), [doi:10.1007/s10955-021-02855-6](https://doi.org/10.1007/s10955-021-02855-6).
+- D. Belius, J. Černý, S. Nakajima, and M. A. Schmidt, "Triviality of the Geometry of Mixed $p$-Spin Spherical Hamiltonians with External Field", *Journal of Statistical Physics* 186 (2022), article 12, Theorem 1.2(ii), equation (1.12); proof via equation (4.33) and Proposition 4.2(ii)–(iv), [doi:10.1007/s10955-021-02855-6](https://doi.org/10.1007/s10955-021-02855-6).

@@ -32,40 +32,40 @@ $$
 
 1. If $h^2>\xi''-\xi'$, the unique maximizers are $\pm(x_*,\gamma_*)$, where
 
-$$
-\gamma_*:=\frac{h}{\sqrt{\xi'+h^2}},
-\qquad
-x_*:=\frac{\xi'+\xi''}{\sqrt{\xi'+h^2}},
-\qquad
-\eta_*:=\frac{\xi'+\xi''+h^2}{\sqrt{2\xi''(\xi'+h^2)}}>\sqrt{2},
-$$
+    $$
+    \gamma_*:=\frac{h}{\sqrt{\xi'+h^2}},
+    \qquad
+    x_*:=\frac{\xi'+\xi''}{\sqrt{\xi'+h^2}},
+    \qquad
+    \eta_*:=\frac{\xi'+\xi''+h^2}{\sqrt{2\xi''(\xi'+h^2)}}>\sqrt{2},
+    $$
 
-and
+    and
 
-$$
-F(x_*,\gamma_*)
-=\frac{h^2}{2\xi'}-\frac12\log\frac{\xi''}{\xi'}.
-$$
+    $$
+    F(x_*,\gamma_*)
+    =\frac{h^2}{2\xi'}-\frac12\log\frac{\xi''}{\xi'}.
+    $$
 
 2. If $a<1$ and $h_c\sqrt{a}<h\le h_c$, the unique maximizers are $\pm(x_0,\gamma_0)$, where
 
-$$
-\gamma_0:=\frac1h\sqrt{\frac{\xi''h^2-\xi'(\xi''-\xi')}{\xi''}},
-\qquad
-x_0:=\frac{h\gamma_0(\xi'+\xi'')}{\xi''-\xi'},
-$$
+    $$
+    \gamma_0:=\frac1h\sqrt{\frac{\xi''h^2-\xi'(\xi''-\xi')}{\xi''}},
+    \qquad
+    x_0:=\frac{h\gamma_0(\xi'+\xi'')}{\xi''-\xi'},
+    $$
 
-$$
-\eta_0:=\frac{h\gamma_0\sqrt{2\xi''}}{\xi''-\xi'},
-\qquad
-H:=\frac{\xi''h^2}{\xi'(\xi''-\xi')},
-$$
+    $$
+    \eta_0:=\frac{h\gamma_0\sqrt{2\xi''}}{\xi''-\xi'},
+    \qquad
+    H:=\frac{\xi''h^2}{\xi'(\xi''-\xi')},
+    $$
 
-and
+    and
 
-$$
-F(x_0,\gamma_0)=\frac12(H-1-\log H).
-$$
+    $$
+    F(x_0,\gamma_0)=\frac12(H-1-\log H).
+    $$
 
 3. If $a<1$ and $0\le h\le h_c\sqrt{a}$, then $(0,0)$ is the unique maximizer and $F(0,0)=0$.
 
