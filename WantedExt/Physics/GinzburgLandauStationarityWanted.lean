@@ -32,13 +32,13 @@ The second equation has the applied field inside the curl: it reads `∇×B = μ
 domain, is not used.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-(Eqs. (29)–(32), pp. 5–6, and p. 2 after Eq. (5))][leggett2008ginzburglandau].  The source states
+(Eqs. (29)–(32), pp. 5–6, and p. 2 before Eq. (5))][leggett2008ginzburglandau].  The source states
 the first equation in general, `αΨ + β|Ψ|²Ψ - γ(∇ - 2ieA/ħ)²Ψ = 0` (Eq. (29)), which with
 `γ = ħ²/2m` (p. 1) is the first equation here.  It states the second as Maxwell's equation
 `∇²A = μ₀ j` in the gauge `div A = 0` (Eq. (30), with `j` as in Eq. (31)); the sign printed there
-is that of `-∇×∇×A`, since `∇×∇×A = -∇²A` in that gauge.  The sentence on p. 2 after Eq. (5)
-writes `j = ∇×H`, with a right-hand side that prints a single curl, `μ₀⁻¹ (∇×A)`; it is read here
-as `∇×B = μ₀ j` for `Bₐ = 0`.  For a closed system it states the first boundary
+is that of `-∇×∇×A`, since `∇×∇×A = -∇²A` in that gauge.  The sentence on p. 2 introducing
+Eq. (5) writes `j = ∇×H`, with a right-hand side that prints a single curl, `μ₀⁻¹ (∇×A)`; it is
+read here as `∇×B = μ₀ j` for `Bₐ = 0`.  For a closed system it states the first boundary
 condition as `n · (iħ∇ - 2eA)Ψ = 0` (Eq. (32), p. 6), printed with `+iħ`, the opposite sign to the
 covariant derivative of its Eqs. (4) and (5) and to the one here.  The source does not state the
 second boundary condition, the applied field `Bₐ` (in particular inside the curl), or the converse

@@ -171,7 +171,7 @@ potential, the function `t ↦ 𝒢[ψ + t φ, A + t a]` has derivative `0` at `
 is required to exist, so that this is the vanishing of the first variation.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-(p. 2 after Eq. (5), and p. 5 before Eq. (29))][leggett2008ginzburglandau], which obtains the
+(p. 2 before Eq. (5), and p. 5 before Eq. (29))][leggett2008ginzburglandau], which obtains the
 equations by differentiating the free energy functionally with respect to `Ψ` and `A`.  The source
 does not define stationarity; varying over every smooth `(φ, a)` on all of space, not only over
 those vanishing on the boundary, is this declaration's reading of the natural boundary
@@ -483,8 +483,8 @@ parameter `c` of density `‖c‖² = -α/β`, with zero vector potential and ze
 energy density is `-B_c² / (2μ₀)` at every point.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-(Eq. (33), p. 6)][leggett2008ginzburglandau], for the energy `-α²/(2β)` of the uniform state
-relative to the normal state; that this equals `-B_c²/(2μ₀)` is derived here. -/
+(p. 6, the line after Eq. (33))][leggett2008ginzburglandau], for the energy `-α²/(2β)` of the
+uniform state relative to the normal state; that this equals `-B_c²/(2μ₀)` is derived here. -/
 public theorem freeEnergyDensity_uniform (P : Parameters) (c : ℂ)
     (hc : ‖c‖ ^ 2 = condensateDensity P) (x : Space) :
     freeEnergyDensity P 0 (fun _ => c) 0 x = -(criticalField P) ^ 2 / (2 * P.mu0) := by
