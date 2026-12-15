@@ -72,7 +72,7 @@ structure Sample (Individual : Type u) (Marker : Type v) [Fintype Individual]
 applies, and `pValue_mem` records only the numeric p-value range. This interface does not assert
 calibration or specify a testing procedure.
 
-Derived here as a typed input interface for the association tests and p-values in
+Source: derived here as a typed input interface for the association tests and p-values in
 [Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
 Genome-Wide Association Studies* (Steps 2–3, p. 17)][liu2016farmcpu]. -/
 structure CoefficientTest where
@@ -188,7 +188,7 @@ structure FixedEffectScan (sample : Sample Individual Marker) (pseudoQTNs : Fins
 /-- The own-coefficient p-value for an eligible tested marker. A pseudo QTN has no self-fit and
 returns `none`; an eligible marker also returns `none` if its fit or coefficient test is missing.
 
-Derived here from the eligible Step 2 fits and the Step 3 unavailable-self-test case in
+Source: derived here from the eligible Step 2 fits and the Step 3 unavailable-self-test case in
 [Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
 Genome-Wide Association Studies* (Steps 2–3, p. 17)][liu2016farmcpu]. -/
 def FixedEffectScan.markerPValue {sample : Sample Individual Marker}
@@ -217,8 +217,9 @@ def FixedEffectScan.pseudoQTNPValueAt {sample : Sample Individual Marker}
 supplied marker-specific fits. Repeated values are collapsed, which does not change their
 minimum.
 
-Derived here as the finite candidate collection for [Liu et al., *Iterative Usage of Fixed and
-Random Effect Models for Powerful and Efficient Genome-Wide Association Studies* (Step 3,
+Source: derived here as the finite candidate collection for
+[Liu et al., *Iterative Usage of Fixed and Random Effect Models for Powerful and Efficient
+Genome-Wide Association Studies* (Step 3,
 p. 17)][liu2016farmcpu]. -/
 noncomputable def FixedEffectScan.substitutionCandidates {sample : Sample Individual Marker}
     {pseudoQTNs : Finset Marker} (scan : FixedEffectScan sample pseudoQTNs)
@@ -242,7 +243,7 @@ noncomputable def FixedEffectScan.substitutedPValue {sample : Sample Individual 
 
 /-- A pseudo QTN has no own tested-marker p-value because its self-fit is ineligible.
 
-Derived here from `FixedEffectScan.markerPValue`. -/
+Source: derived here from `FixedEffectScan.markerPValue`. -/
 @[simp] theorem FixedEffectScan.markerPValue_eq_none_of_mem {sample : Sample Individual Marker}
     {pseudoQTNs : Finset Marker} (scan : FixedEffectScan sample pseudoQTNs)
     {tested : Marker} (h : tested ∈ pseudoQTNs) : scan.markerPValue tested = none := by
@@ -250,7 +251,7 @@ Derived here from `FixedEffectScan.markerPValue`. -/
 
 /-- Fits whose tested marker is a pseudo QTN do not contribute a substitution candidate.
 
-Derived here from `FixedEffectScan.pseudoQTNPValueAt`. -/
+Source: derived here from `FixedEffectScan.pseudoQTNPValueAt`. -/
 @[simp] theorem FixedEffectScan.pseudoQTNPValueAt_eq_none_of_mem
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs)
@@ -261,7 +262,7 @@ Derived here from `FixedEffectScan.pseudoQTNPValueAt`. -/
 /-- A value is a substitution candidate exactly when it is supplied for `q` in some eligible
 marker-specific fit.
 
-Derived here from `FixedEffectScan.substitutionCandidates`. -/
+Source: derived here from `FixedEffectScan.substitutionCandidates`. -/
 @[simp] theorem FixedEffectScan.mem_substitutionCandidates_iff
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs) (p : ℝ) :
@@ -272,7 +273,7 @@ Derived here from `FixedEffectScan.substitutionCandidates`. -/
 
 /-- Substitution returns `none` exactly when its finite candidate set is empty.
 
-Derived here from `FixedEffectScan.substitutedPValue`. -/
+Source: derived here from `FixedEffectScan.substitutedPValue`. -/
 @[simp] theorem FixedEffectScan.substitutedPValue_eq_none_iff
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs) :
@@ -283,7 +284,7 @@ Derived here from `FixedEffectScan.substitutedPValue`. -/
 /-- Substitution returns `p` exactly when `p` is an available candidate no larger than every other
 candidate. This characterizes deterministic ties without selecting a fit.
 
-Derived here from `FixedEffectScan.substitutedPValue` and the finite-set minimum API. -/
+Source: derived here from `FixedEffectScan.substitutedPValue` and the finite-set minimum API. -/
 theorem FixedEffectScan.substitutedPValue_eq_some_iff
     {sample : Sample Individual Marker} {pseudoQTNs : Finset Marker}
     (scan : FixedEffectScan sample pseudoQTNs) (q : Marker) (hq : q ∈ pseudoQTNs) (p : ℝ) :
