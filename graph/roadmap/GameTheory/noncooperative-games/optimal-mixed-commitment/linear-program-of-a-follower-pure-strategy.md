@@ -14,7 +14,7 @@ Its feasible points are the mixed strategies $x \in \Delta(M)$ to which $j$ is a
 
 ## Remarks
 
-The page follows the display of Letchford, Conitzer and Munagala, whose constraints are "$(\forall a'_f)\ \sum_{a_l} \sigma(a_l) u_f(a_l, a_f) \ge \sum_{a_l} \sigma(a_l) u_f(a_l, a'_f)$", "$\sum_{a_l} \sigma(a_l) = 1$" and "$(\forall a_l)\ \sigma(a_l) \ge 0$" (§2.2, p. 4 of the copy read). The display of Conitzer and Sandholm has only the constraints "for all $t' \in T$, $\sum_{s \in S} p_s u_f(s, t) \ge \sum_{s \in S} p_s u_f(s, t')$" and "$\sum_{s \in S} p_s = 1$", with no constraint $p_s \ge 0$, while their text says of it: "For every pure follower strategy $t$, we compute a mixed strategy for the leader such that 1) playing $t$ is a best response for the follower, and 2) under this constraint, the mixed strategy maximizes the leader's utility." (proof of Theorem 2, §2.3, p. 85).
+The source's claims beyond the statement above. The page follows the program displayed by Letchford, Conitzer and Munagala, which has the best-response constraints, the constraint that the probabilities sum to $1$ and the constraints that they are nonnegative (§2.2, p. 4 of the copy read). The program displayed by Conitzer and Sandholm has the best-response constraints and the constraint $\sum_{s \in S} p_s = 1$ but no constraint $p_s \ge 0$, while their text describes it as computing, for each pure follower strategy $t$, a mixed strategy of the leader to which $t$ is a best response of the follower and which, under that constraint, maximizes the leader's utility (proof of Theorem 2, §2.3, p. 85).
 
 ## Depends on
 

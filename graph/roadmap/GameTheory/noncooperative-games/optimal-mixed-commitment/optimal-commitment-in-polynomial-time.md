@@ -4,7 +4,7 @@ The page assumes that the game is given as an [explicit bimatrix game with ratio
 
 ## Remarks
 
-The page adds the assumptions on the input, on its size and on the output. Conitzer and Sandholm's payoffs are real, "a utility function $u_i : S_1 \times S_2 \times \ldots \times S_n \to \mathbb{R}$" (§2.1, p. 83), and of the input they write: "For general normal-form games, each player's utility for each of the outcomes has to be explicitly represented in the input, so that the input size is itself $\Omega(\#\mathit{players} \cdot \#\mathit{outcomes})$." (§2.2, p. 85). Their Theorem 2 reads: "In 2-player normal-form games, an optimal mixed strategy to commit to can be found in polynomial time using linear programming." (§2.3, p. 85). Letchford, Conitzer and Munagala write: "For a normal-form game, the optimal mixed leader strategy can be computed in polynomial time, as follows" (§2.2, p. 4 of the copy read).
+The source's claims beyond the statement above. Conitzer and Sandholm take utilities to be real-valued (§2.1, p. 83), and remark that in a general normal-form game the input must list every player's utility for every outcome, so that its size is $\Omega(\#\mathit{players} \cdot \#\mathit{outcomes})$ (§2.2, p. 85). Their Theorem 2 (§2.3, p. 85) and Letchford, Conitzer and Munagala (§2.2, p. 4 of the copy read) state the polynomial-time result without fixing the input, its size or the output; the page adds these assumptions.
 
 ## Expansion
 
