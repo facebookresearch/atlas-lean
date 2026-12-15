@@ -1,4 +1,4 @@
-# Top Plus
+# Regular expressions and their languages
 
 - [Top-level unions](top-plus.md)
 - [Concatenation of top-plus expressions](exists-top-plus-mul.md)
