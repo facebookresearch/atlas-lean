@@ -1,6 +1,6 @@
 # Spectral expansion of the cycle
 
-Let $d\ge3$ be an integer and let $C_d$ be the cycle on $d$ vertices. Then $C_d$ is a $(d,2,8/d^2)$-[spectral expander](spectral-expanders-and-expander-families.md) (Lemma 21).
+Let $d\ge3$ be an integer and let $C_d$ be the cycle on $d$ vertices. Then $C_d$ is a $(d,2,8/d^2)$-[spectral expander](spectral-expanders-and-expander-families.md).
 
 ## Depends on
 
