@@ -234,7 +234,7 @@ lemma hrHD_route_step
   exact absurd (le_antisymm hle bot_le) (ne_of_gt hpos)
 
 lemma hrHD_route_of_routing
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hrt : ∀ n : ℕ, hrHD_DisjointRouting d n) :
     ∀ n : ℕ, 0 < μ (threeMeetBox d n) →
