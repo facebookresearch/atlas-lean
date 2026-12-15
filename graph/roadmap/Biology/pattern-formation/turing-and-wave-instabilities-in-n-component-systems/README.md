@@ -8,7 +8,7 @@ Conditions on the principal minors of the Jacobian, and on the diffusion rates, 
 - [Has Unstable Nonreal Pair](has-unstable-nonreal-pair.md)
 - [Has Wave Instability](has-wave-instability.md)
 - [Wave neutral modes and their crossing need three components](wave-neutral-mode-and-crossing-need-three-components.md)
-- [Wave instability needs at least three components](wave-instability-needs-three-components.md)
+- [Wave neutral modes need at least three components](wave-instability-needs-three-components.md)
 - [Mean-field survival model of zebrafish stripes](mean-field-survival-model-of-zebrafish-stripes/README.md)
 - [Cellular Potts, Turing identification and tissue waves](cellular-potts-and-turing-waves/README.md)
 - [Weakly nonlinear Turing pattern selection and domain geometry](weakly-nonlinear-turing-pattern-selection/README.md)
