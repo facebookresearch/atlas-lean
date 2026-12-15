@@ -163,7 +163,7 @@ two of the points to coincide. The lines' first coordinates are distinct
 because any two lines of the cycle share a point. -/
 private theorem noSix {p₀ p₁ p₂ l₀ l₁ l₂ : K × K × K}
     (hp01 : p₀ ≠ p₁)
-    (hl01 : l₀ ≠ l₁) (hl12 : l₁ ≠ l₂) (hl20 : l₂ ≠ l₀)
+    (hl01 : l₀ ≠ l₁) (hl20 : l₂ ≠ l₀)
     (h00 : adj p₀ l₀) (h10 : adj p₁ l₀) (h11 : adj p₁ l₁)
     (h21 : adj p₂ l₁) (h22 : adj p₂ l₂) (h02 : adj p₀ l₂) :
     False := by
@@ -194,10 +194,6 @@ private theorem noSix {p₀ p₁ p₂ l₀ l₁ l₂ : K × K × K}
     intro hbb
     apply hl01
     exact lineEqOfAdj h10 h11 hbb
-  have hb12 : b₁ ≠ b₂ := by
-    intro hbb
-    apply hl12
-    exact lineEqOfAdj h21 h22 hbb
   have hb20 : b₂ ≠ b₀ := by
     intro hbb
     apply hl20
@@ -301,7 +297,7 @@ private theorem blowNoSixData {p₀ p₁ p₂ l₀ l₁ l₂ : K × K × K} {t�
     · by_cases h20 : l₂ = l₀
       · exact noFour hp12 (fun h => h12 h.symm)
           (by rw [h20]; exact h10) h22 h21 h11
-      · exact noSix hp01 (fun h => h01 h) (fun h => h12 h) (fun h => h20 h)
+      · exact noSix hp01 (fun h => h01 h) (fun h => h20 h)
           h00 h10 h11 h21 h22 h02
 
 private theorem sumCases {A B : Type*} (x : A ⊕ B) :
