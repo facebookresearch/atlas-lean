@@ -8,16 +8,9 @@ Fix integers $d \ge 2$ and $N \ge 1$ and a sphere diameter $\varepsilon>0$. For 
 - [Hard-sphere motion with elastic reflection](hard-sphere-motion-with-elastic-reflection.md)
 - [Pathological hard-sphere trajectories](pathological-hard-sphere-trajectories.md)
 
-## Proof depends on
-
-- GSRT, Section 4.1 (“The $N$-particle flow”), Lemma 4.1.1: the short-time measure estimate for initial states for which one particle collides with two others.
-- GSRT, proof of Proposition 4.1.1: removal of grazing collisions, stability of the velocity ball, invariance of measure by the flow, iteration over time intervals, intersection of exceptional sets, and a countable union over increasing time and phase-space bounds.
-
 ## Expansion
 
-Establish preservation of Lebesgue measure by the hard-sphere flow, including reflections at the boundary, as invoked in the proof by “Since  the measure is invariant by the flow”. Relate this boundary-flow step to [Liouville's theorem for Hamiltonian flows](../../../Physics/classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md).
-
-Prove the geometric measure estimate in Lemma 4.1.1; its proof gives an inclusion in a set with two pairwise distances in a thin shell and concludes “and the lemma follows directly.” Justify the null-set removal of grazing collisions and the stability of the velocity ball used in the iteration.
+- Prove that the hard-sphere flow preserves Lebesgue measure on $\mathcal D_N^\varepsilon$ (Gallagher, Saint-Raymond and Texier, Section 4.1, proof of Proposition 4.1.1, asserted without proof).
 
 ## Sources
 

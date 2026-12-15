@@ -34,15 +34,7 @@ $$
 
 ## Proof depends on
 
-- [Almost-everywhere absence of pathological hard-sphere trajectories](almost-everywhere-nonpathological-hard-sphere-motion.md): the null set of initial states leading to pathological trajectories
 - [Elastic Boltzmann collision operator](../../../Physics/thermodynamics-and-heat-transfer/boltzmann-equation-and-the-h-theorem/elastic-boltzmann-collision-operator.md): involution and unit Jacobian of elastic velocity reflection
-- GSRT, equation (4.2.2): the definition of the $s$-particle marginal
-
-## Expansion
-
-Establish the time reversibility asserted for $\Psi_N^t$.
-
-Specify the state space of $\Psi_N^t$ at collision times.
 
 ## Sources
 
