@@ -15,7 +15,6 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Component-count limits for supercritical compositions](supercritical-component-normal-limit.md)
 - [Normal convergence for a marked positive rational system](positive-rational-system-normal-limit.md)
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
-- [Uniform coefficient transfer with logarithmic multipliers](uniform-logarithmic-multiplier-transfer.md)
 - [Normal convergence from a varying singular exponent](varying-exponent-normal-limit.md)
 - [Component counts in labelled logarithmic sets are asymptotically normal](labelled-logarithmic-set-component-normal-limit.md)
 - [Normal convergence from a moving algebraic singularity](moving-algebraic-normal-limit.md)
