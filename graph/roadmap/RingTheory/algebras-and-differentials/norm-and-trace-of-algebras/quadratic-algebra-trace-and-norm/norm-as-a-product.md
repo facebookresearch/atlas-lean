@@ -1,6 +1,6 @@
 # The norm is the product of the two conjugates
 
-Let $R$ be a commutative ring with identity, let $a,b\in R$, and write $S=R\oplus R\omega$ for the $R$-algebra with $\omega^2=a+b\omega$. For $z=x+y\omega$, let $N(z)=x^2+bxy-ay^2$ in $R$ and let $\bar z$ be its conjugate in $S$. Writing $\iota:R\to S$ for the scalar inclusion, one has
+Let $R$ be a commutative ring with identity, let $a,b\in R$, and write $S=R\oplus R\omega$ for the $R$-algebra with $\omega^2=a+b\omega$. For $z=x+y\omega$, let $N(z)=x^2+bxy-ay^2$ in $R$ and let $\bar z=(x+by)-y\omega$ be its conjugate in $S$. Writing $\iota:R\to S$ for the scalar inclusion, one has
 
 $$
 \iota(N(z))=z\bar z.
