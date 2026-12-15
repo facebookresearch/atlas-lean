@@ -23,7 +23,7 @@ The original equation also has the solution $y(x)=0$.
 ## Proof depends on
 
 - [Integrating factors depending on one coordinate](one-coordinate-integrating-factors.md): the factor depends on $y$ alone.
-- [Derivative of the logarithm of absolute value on each half-line](derivative-of-log-abs-on-half-lines.md): the potential uses $A(y)=\log|y|$ with $A'(y)=1/y$ on $y>0$ and $y<0$.
+- [Derivative of the logarithm of absolute value on each half-line](derivative-of-log-abs-on-half-lines.md)
 
 ## Sources
 
