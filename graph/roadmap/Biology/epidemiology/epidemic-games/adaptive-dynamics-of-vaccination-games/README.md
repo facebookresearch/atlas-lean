@@ -6,4 +6,3 @@ Adaptive (gradient) dynamics of vaccination probabilities in the individual-payo
 - [Payoff in the Bauch–Earn vaccination game](payoff.md)
 - [Adaptive dynamics of the vaccination game](adaptive-field.md)
 - [Infection-risk function of the vaccination game](is-risk-function.md)
-- [Equilibria and saddle-node bifurcations of vaccination adaptive dynamics](equilibria-and-saddle-node-bifurcations.md)
