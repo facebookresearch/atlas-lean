@@ -37,6 +37,18 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasCountableProducts C]
 
 attribute [local instance] CategoryTheory.Abelian.hasFiniteBiproducts
 
+local instance sequentialLimOneFunctor_preservesFiniteShape :
+    PreservesBiproductsOfShape J (sequentialLimOneFunctor (C := C)) where
+  preserves {f} :=
+    { preserves := fun hb => by
+        letI : Fintype J := Fintype.ofFinite J
+        exact ⟨CategoryTheory.Limits.isBilimitOfTotal _ (by
+          simp_rw [(sequentialLimOneFunctor (C := C)).mapBicone_π,
+            (sequentialLimOneFunctor (C := C)).mapBicone_ι,
+            ← (sequentialLimOneFunctor (C := C)).map_comp]
+          erw [← (sequentialLimOneFunctor (C := C)).map_sum,
+            ← (sequentialLimOneFunctor (C := C)).map_id, IsBilimit.total hb])⟩ }
+
 /-- The native finite-biproduct Iso retains every original Roos quotient projection. -/
 @[reassoc]
 theorem sequentialLimOne_biproduct_π (j : J) :

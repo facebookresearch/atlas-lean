@@ -108,7 +108,10 @@ theorem productComparison_id (A : ℕᵒᵖ ⥤ C) :
     productComparison (𝟭 C) A = 𝟙 (sequentialProduct A) := by
   apply Pi.hom_ext
   intro m
-  simpa only [Category.id_comp] using productComparison_π (𝟭 C) A m
+  change productComparison (𝟭 C) A ≫ Pi.π (fun n : ℕ => A.obj (op n)) m =
+    𝟙 (sequentialProduct A) ≫ Pi.π (fun n : ℕ => A.obj (op n)) m
+  erw [Category.id_comp]
+  exact productComparison_π (𝟭 C) A m
 
 section Composition
 
