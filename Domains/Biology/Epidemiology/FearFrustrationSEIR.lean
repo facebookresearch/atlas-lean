@@ -377,29 +377,9 @@ private lemma den_pos {κ M q ω E : ℝ} (hκ : 0 < κ) (hM : 0 < M) (hω : 0 �
 
 /-! ### Global solutions in the nonnegative quadrant -/
 
-/-- The nonnegative part `x⁺` of a state, coordinatewise. -/
-private def nonnegPart (x : Fin 2 → ℝ) : Fin 2 → ℝ := fun i => max (x i) 0
-
-private lemma norm_nonnegPart_sub_le (x y : Fin 2 → ℝ) :
-    ‖nonnegPart x - nonnegPart y‖ ≤ ‖x - y‖ := by
-  refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => ?_
-  rw [Pi.sub_apply, Real.norm_eq_abs]
-  exact (abs_max_sub_max_le_abs _ _ _).trans (by
-    have := norm_le_pi_norm (x - y) i
-    rwa [Pi.sub_apply, Real.norm_eq_abs] at this)
-
-private lemma norm_nonnegPart_le (x : Fin 2 → ℝ) : ‖nonnegPart x‖ ≤ ‖x‖ := by
-  have h := norm_nonnegPart_sub_le x 0
-  have h0 : nonnegPart 0 = 0 := by ext i; simp [nonnegPart]
-  simpa [h0] using h
-
-private lemma nonnegPart_nonneg (x : Fin 2 → ℝ) (i : Fin 2) : 0 ≤ nonnegPart x i :=
-  le_max_right _ _
-
-private lemma nonnegPart_eq {x : Fin 2 → ℝ} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) : nonnegPart x = x := by
-  ext i; fin_cases i
-  · exact max_eq_left h0
-  · exact max_eq_left h1
+/-- A state with nonnegative coordinates is its own positive part `x⁺`. -/
+private lemma posPart_eq_of_nonneg {x : Fin 2 → ℝ} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) : x⁺ = x :=
+  posPart_eq_self.2 fun i => by fin_cases i; exacts [h0, h1]
 
 /-- Linear growth of the field on the nonnegative quadrant. -/
 private lemma norm_field_le {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < κ) (hγ : 0 < γ)
@@ -429,31 +409,27 @@ private lemma exists_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < 
     ∃ x : ℝ → Fin 2 → ℝ, x 0 = x₀ ∧ ∀ t, 0 ≤ t →
       HasDerivAt x (field β κ γ M q ω (x t)) t ∧ 0 ≤ x t 0 ∧ 0 ≤ x t 1 := by
   set F := field β κ γ M q ω with hF
-  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun z => F (nonnegPart z) with hG
-  have hCD : ∀ z : Fin 2 → ℝ, ContDiffAt ℝ 1 F (nonnegPart z) := fun z =>
-    contDiffAt_field hq (den_pos hκ hM hω (nonnegPart_nonneg z 0)).ne'
-  have hGc : Continuous G := by
-    refine continuous_iff_continuousAt.2 fun z => ?_
-    have hp : Continuous nonnegPart :=
-      continuous_pi fun i => (continuous_apply i).max continuous_const
-    exact (hCD z).continuousAt.comp hp.continuousAt
+  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun z => F z⁺ with hG
+  have hp : Continuous (posPart : (Fin 2 → ℝ) → Fin 2 → ℝ) := continuous_posPart
+  have hCD : ∀ z : Fin 2 → ℝ, ContDiffAt ℝ 1 F z⁺ := fun z =>
+    contDiffAt_field hq (den_pos hκ hM hω (posPart_nonneg z 0)).ne'
+  have hGc : Continuous G :=
+    continuous_iff_continuousAt.2 fun z => (hCD z).continuousAt.comp hp.continuousAt
   have hGlip : ∀ p ∈ (Set.univ : Set (ℝ × (Fin 2 → ℝ))), ∃ C : NNReal, ∃ s ∈ 𝓝 p,
       ∀ t : ℝ, ∀ x y : Fin 2 → ℝ, (t, x) ∈ s ∩ Set.univ → (t, y) ∈ s ∩ Set.univ →
         dist ((fun q : ℝ × (Fin 2 → ℝ) => G q.2) (t, x))
           ((fun q : ℝ × (Fin 2 → ℝ) => G q.2) (t, y)) ≤ C * dist x y := by
     rintro ⟨t₀, z⟩ -
     obtain ⟨K, W, hW, hlip⟩ := (hCD z).exists_lipschitzOnWith
-    have hp : Continuous nonnegPart :=
-      continuous_pi fun i => (continuous_apply i).max continuous_const
-    refine ⟨K, Set.univ ×ˢ (nonnegPart ⁻¹' W),
+    refine ⟨K, Set.univ ×ˢ (posPart ⁻¹' W),
       prod_mem_nhds univ_mem (hp.continuousAt.preimage_mem_nhds hW), fun t x y hx hy => ?_⟩
-    have hxW : nonnegPart x ∈ W := hx.1.2
-    have hyW : nonnegPart y ∈ W := hy.1.2
-    calc dist (G x) (G y) ≤ K * dist (nonnegPart x) (nonnegPart y) :=
+    have hxW : x⁺ ∈ W := hx.1.2
+    have hyW : y⁺ ∈ W := hy.1.2
+    calc dist (G x) (G y) ≤ K * dist x⁺ y⁺ :=
           hlip.dist_le_mul _ hxW _ hyW
       _ ≤ K * dist x y := by
         rw [dist_eq_norm, dist_eq_norm]
-        exact mul_le_mul_of_nonneg_left (norm_nonnegPart_sub_le x y) K.2
+        exact mul_le_mul_of_nonneg_left (norm_sup_sub_sup_le_norm x y 0) K.2
   obtain ⟨I, x, hx0, hIo, h0I, hIconn, hsol, hexit⟩ :=
     MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact
       Set.univ (fun q => G q.2) 0 x₀ isOpen_univ (mem_univ _)
@@ -469,20 +445,21 @@ private lemma exists_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < 
       (by rw [hx0]; exact h0) (fun s _ hs => ?_) t (right_mem_Icc.2 ht0),
       MathlibExt.Analysis.ODE.nonneg_of_derivative_nonneg_below_zero (hd 1)
       (by rw [hx0]; exact h1) (fun s _ hs => ?_) t (right_mem_Icc.2 ht0)⟩
-    · have hp0 : nonnegPart (x s) 0 = 0 := max_eq_right hs
+    · have hp0 : (x s)⁺ 0 = 0 := posPart_eq_zero.2 hs
       simp only [hG, hF]
       rw [field_apply_zero, hp0, hill_zero κ M q ω (by linarith)]
-      have := nonnegPart_nonneg (x s) 1
+      have : 0 ≤ (x s)⁺ 1 := posPart_nonneg (x s) 1
       nlinarith
-    · have hp1 : nonnegPart (x s) 1 = 0 := max_eq_right hs
+    · have hp1 : (x s)⁺ 1 = 0 := posPart_eq_zero.2 hs
       simp only [hG, hF]
       rw [field_apply_one, hp1]
-      have := nonnegPart_nonneg (x s) 0
+      have : 0 ≤ (x s)⁺ 0 := posPart_nonneg (x s) 0
       nlinarith
   -- `I` contains `[0, ∞)`
   have hL : ∀ z : Fin 2 → ℝ, ‖G z‖ ≤ (β + κ + γ) * ‖z‖ := fun z =>
-    (norm_field_le hβ hκ hγ hM hω (nonnegPart_nonneg z 0) (nonnegPart_nonneg z 1)).trans
-      (mul_le_mul_of_nonneg_left (norm_nonnegPart_le z) (by positivity))
+    (norm_field_le hβ hκ hγ hM hω (posPart_nonneg z 0) (posPart_nonneg z 1)).trans
+      (mul_le_mul_of_nonneg_left (by simpa [posPart_def] using norm_sup_sub_sup_le_norm z 0 0)
+        (by positivity))
   have hglob : ∀ t, 0 ≤ t → t ∈ I := by
     intro b hb
     by_contra hbI
@@ -519,7 +496,7 @@ private lemma exists_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < 
   obtain ⟨hn0, hn1⟩ := hnn t (hglob t ht) ht
   refine ⟨?_, hn0, hn1⟩
   have := hder t (hglob t ht)
-  rwa [show G (x t) = F (x t) by simp only [hG, nonnegPart_eq hn0 hn1]] at this
+  rwa [show G (x t) = F (x t) by simp only [hG, posPart_eq_of_nonneg hn0 hn1]] at this
 
 /-- Uniqueness: a solution segment in the quadrant agrees with a global solution in the quadrant
 from the same initial state. -/
@@ -782,26 +759,6 @@ private lemma eventually_monotone {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ 
   · exact h0
   · exact h1
 
-/-- A function with derivative at least `1` on `[T, ∞)` and `f T ≥ 0` satisfies `t - T ≤ f t`. -/
-private lemma sub_le_of_one_le_deriv {f f' : ℝ → ℝ} {T : ℝ}
-    (hf : ∀ t, T ≤ t → HasDerivAt f (f' t) t) (h1 : ∀ t, T ≤ t → 1 ≤ f' t) (h0 : 0 ≤ f T) :
-    ∀ t, T ≤ t → t - T ≤ f t := by
-  have hg : ∀ t, T ≤ t → HasDerivAt (fun s => f s - s) (f' t - 1) t := fun t ht =>
-    (hf t ht).sub (hasDerivAt_id' t)
-  have hmono : MonotoneOn (fun t => f t - t) (Ici T) := by
-    refine monotoneOn_of_deriv_nonneg (convex_Ici T)
-      (fun t ht => (hg t ht).continuousAt.continuousWithinAt)
-      (fun t ht => ?_) (fun t ht => ?_)
-    · rw [interior_Ici] at ht
-      exact (hg t (le_of_lt ht)).differentiableAt.differentiableWithinAt
-    · rw [interior_Ici] at ht
-      rw [(hg t (le_of_lt ht)).deriv]
-      linarith [h1 t (le_of_lt ht)]
-  intro t ht
-  have := hmono (le_refl T : T ∈ Ici T) ht ht
-  simp only at this
-  linarith
-
 /-- A function monotone or antitone on `[t₀, ∞)` tends to `∞` or is bounded above there. -/
 private lemma tendsto_or_bdd {f : ℝ → ℝ} {t₀ : ℝ}
     (h : MonotoneOn f (Ici t₀) ∨ AntitoneOn f (Ici t₀)) :
@@ -878,10 +835,18 @@ private lemma diverge {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < κ) (h
       rw [div_le_iff₀ hb0] at h1
       rw [field_apply_zero]
       nlinarith [(hy t ht0).2.2]
-    have hlin := sub_le_of_one_le_deriv (f := fun t => y t 0)
-      (fun t ht => hasDerivAt_pi.1 (hy t (ht₀.trans ((le_max_right _ _).trans ht))).1 0) hd1
-      (hy T₁ (ht₀.trans (le_max_right _ _))).2.1
-    have := hlin (T₁ + |B| + 1) (by linarith [abs_nonneg B])
+    have hder : ∀ t, T₁ ≤ t → HasDerivAt (fun t => y t 0) (field β κ γ M q ω (y t) 0) t :=
+      fun t ht => hasDerivAt_pi.1 (hy t (ht₀.trans ((le_max_right _ _).trans ht))).1 0
+    have hint : ∀ t ∈ interior (Ici T₁), T₁ ≤ t := fun t ht =>
+      (mem_Ioi.1 (interior_Ici.subset ht)).le
+    have hlin := (convex_Ici T₁).mul_sub_le_image_sub_of_le_deriv (C := 1)
+      (fun t ht => (hder t ht).continuousAt.continuousWithinAt)
+      (fun t ht => (hder t (hint t ht)).differentiableAt.differentiableWithinAt)
+      (fun t ht => by rw [(hder t (hint t ht)).deriv]; exact hd1 t (hint t ht))
+      T₁ (mem_Ici.2 le_rfl) (T₁ + |B| + 1) (by rw [mem_Ici]; linarith [abs_nonneg B])
+      (by linarith [abs_nonneg B])
+    simp only [one_mul] at hlin
+    have := (hy T₁ (ht₀.trans (le_max_right _ _))).2.1
     have := hB (T₁ + |B| + 1) (by linarith [abs_nonneg B, le_max_right T t₀])
     linarith [le_abs_self B]
   have hB' : ∀ B, (∀ t, t₀ ≤ t → y t 1 ≤ B) → ¬ Tendsto (fun t => y t 0) atTop atTop := by
@@ -895,10 +860,18 @@ private lemma diverge {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < κ) (h
       rw [div_le_iff₀ hκ] at h1
       rw [field_apply_one]
       nlinarith
-    have hlin := sub_le_of_one_le_deriv (f := fun t => y t 1)
-      (fun t ht => hasDerivAt_pi.1 (hy t (ht₀.trans ((le_max_right _ _).trans ht))).1 1) hd1
-      (hy T₁ (ht₀.trans (le_max_right _ _))).2.2
-    have := hlin (T₁ + |B| + 1) (by linarith [abs_nonneg B])
+    have hder : ∀ t, T₁ ≤ t → HasDerivAt (fun t => y t 1) (field β κ γ M q ω (y t) 1) t :=
+      fun t ht => hasDerivAt_pi.1 (hy t (ht₀.trans ((le_max_right _ _).trans ht))).1 1
+    have hint : ∀ t ∈ interior (Ici T₁), T₁ ≤ t := fun t ht =>
+      (mem_Ioi.1 (interior_Ici.subset ht)).le
+    have hlin := (convex_Ici T₁).mul_sub_le_image_sub_of_le_deriv (C := 1)
+      (fun t ht => (hder t ht).continuousAt.continuousWithinAt)
+      (fun t ht => (hder t (hint t ht)).differentiableAt.differentiableWithinAt)
+      (fun t ht => by rw [(hder t (hint t ht)).deriv]; exact hd1 t (hint t ht))
+      T₁ (mem_Ici.2 le_rfl) (T₁ + |B| + 1) (by rw [mem_Ici]; linarith [abs_nonneg B])
+      (by linarith [abs_nonneg B])
+    simp only [one_mul] at hlin
+    have := (hy T₁ (ht₀.trans (le_max_right _ _))).2.2
     have := hB (T₁ + |B| + 1) (by linarith [abs_nonneg B, le_max_right T t₀])
     linarith [le_abs_self B]
   have hC : ∀ B₀ B₁, (∀ t, t₀ ≤ t → y t 0 ≤ B₀) → (∀ t, t₀ ≤ t → y t 1 ≤ B₁) → False := by
