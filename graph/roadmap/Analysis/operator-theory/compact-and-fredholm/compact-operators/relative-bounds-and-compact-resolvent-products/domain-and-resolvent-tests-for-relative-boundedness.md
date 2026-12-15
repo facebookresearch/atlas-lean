@@ -1,6 +1,6 @@
 # Domain and resolvent tests for relative boundedness
 
-Let $A$ be a densely defined closed operator on a separable complex Hilbert space $H$ with nonempty resolvent set $\rho(A)$, and let $B$ be closable (the closure of its graph is an operator graph). For $z\in\rho(A)$ put $R_A(z)=(A-zI)^{-1}$, the bounded inverse from $H$ into $D(A)$. The following are equivalent:
+Let $A$ be a closed operator on a separable complex Hilbert space $H$ with nonempty resolvent set $\rho(A)$, and let $B$ be closable (the closure of its graph is an operator graph). For $z\in\rho(A)$ put $R_A(z)=(A-zI)^{-1}$, the bounded inverse from $H$ into $D(A)$. The following are equivalent:
 
 1. $B$ is bounded relative to $A$.
 2. $D(A)\subseteq D(B)$.
@@ -21,7 +21,7 @@ When these hold, the third condition holds at every $z\in\rho(A)$ and the relati
 
 ## Expansion
 
-Attach the first resolvent identity (2.84), p. 85, for the possibly unbounded reference operator in the last step of Lemma 6.2.
+Attach the closed graph theorem for the everywhere-defined composite with the resolvent (Teschl, Theorem 2.9, p. 75) and the first resolvent identity (2.84), p. 85, for the possibly unbounded reference operator in the last step of Lemma 6.2.
 
 ## Sources
 
