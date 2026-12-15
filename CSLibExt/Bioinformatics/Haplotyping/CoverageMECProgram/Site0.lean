@@ -39,32 +39,29 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
       s'.regs 8 = 0 ∧ Frame s s' site0Regs := by
   have hd2 : d < 2 ^ d := Nat.lt_two_pow_self
   have hinit := exec_eval W rd (seqs [.lit 8 0, .input 10 .depth 0 0])
-    (loopFree_seqs _ (by simp [Stmt.LoopFree])) s
+    (of_decide_eq_true rfl) s
   set s₁ := (seqs [.lit 8 0, .input 10 .depth 0 0]).eval W rd s with hs₁
   have hk₁ : (seqs [.lit 8 0, .input 10 .depth 0 0]).steps W rd s = 2 := by
     simp [seqs, Stmt.steps]
   have hreg₁ : ∀ r, s₁.regs r = if r = 10 then d else if r = 8 then 0 else s.regs r := by
     intro r
-    simp only [hs₁, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h0, hd, Nat.zero_mod,
-      Nat.mod_eq_of_lt (show d < W by omega)]
-    split_ifs <;> simp_all
+    simp (disch := omega) [seqs, Stmt.eval, writeWord_apply,
+      Nat.mod_eq_of_lt, *]
   have hm₁ : s₁.mem = s.mem := by simp [hs₁, seqs, Stmt.eval]
   obtain ⟨s₂, k₂, hp2, hk₂, hm₂, h12, hf₂⟩ := exec_pow2 W rd 12 10 (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) s₁ (by rw [hreg₁]; simp [h0])
-    (by rw [hreg₁]; simp [h1]) (by rw [hreg₁]; simp [h2]) (by rw [hreg₁]; simp; omega)
+    (by decide) (by decide) (by decide) s₁ (by rw [hreg₁]; simp [h0])
+    (by rw [hreg₁]; simp [h1]) (by rw [hreg₁]; simp [h2]) (by rw [hreg₁, ite_eq_left rfl]; omega)
   have e₂ : ∀ r, r ∉ [12, 59] → s₂.regs r = s₁.regs r := hf₂
-  rw [hreg₁] at h12
-  simp only [ite_true] at h12
+  rw [hreg₁, ite_eq_left rfl] at h12
   have hinit₃ := exec_eval W rd (seqs [.lit 14 0, movR 15 12])
-    (loopFree_seqs _ (by simp [Stmt.LoopFree])) s₂
+    (of_decide_eq_true rfl) s₂
   set s₃ := (seqs [.lit 14 0, movR 15 12]).eval W rd s₂ with hs₃
   have hk₃ : (seqs [.lit 14 0, movR 15 12]).steps W rd s₂ = 2 := by simp [seqs, Stmt.steps]
   have s2_0 : s₂.regs 0 = 0 := by rw [e₂ 0 (by decide), hreg₁]; simp [h0]
   have hreg₃ : ∀ r, s₃.regs r = if r = 15 then 2 ^ d else if r = 14 then 0 else s₂.regs r := by
     intro r
-    simp only [hs₃, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, s2_0, h12, Nat.zero_mod,
-      Nat.add_zero, Nat.mod_eq_of_lt (show 2 ^ d < W by omega)]
-    split_ifs <;> simp_all
+    simp (disch := omega) [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      Nat.mod_eq_of_lt, *]
   have hm₃ : s₃.mem = s.mem := by simp [hs₃, seqs, Stmt.eval, hm₂, hm₁]
   -- the registers that stay fixed through the loop
   have g3 : ∀ r, r ∉ [8, 10, 12, 14, 15, 59] → s₃.regs r = s.regs r := by
@@ -89,22 +86,22 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
       set sb := site0Tail.eval W rd sa with hsb
       refine ⟨sb, ka + 4, Exec.seq hca ((show site0Tail.steps W rd sa = 4 by
           simp [site0Tail, seqs, Stmt.steps]) ▸ exec_eval W rd site0Tail
-            (loopFree_seqs _ (by simp [Stmt.LoopFree])) sa), by omega, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
-      · simp [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
-          ea 14 (by decide), h14, ea 1 (by decide), gst 1 (by decide) (by decide), h1,
-          Nat.mod_eq_of_lt (show k + 1 < W by omega)]
+            (of_decide_eq_true rfl) sa), by omega, ⟨?_, ?_, ?_, ?_, ?_⟩, ?_⟩
+      · simp (disch := omega) [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, ea 14 (by decide), h14, ea 1 (by decide),
+          gst 1 (by decide) (by decide), h1]
       · intro a
-        simp only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
-          ea 7 (by decide), gst 7 (by decide) (by decide), h7, ea 14 (by decide), h14, r26,
-          Nat.mod_eq_of_lt (show B + k < W by omega), Nat.mod_eq_of_lt hcc, hma, hmk]
-        simp only [show (30 : ℕ) ≠ 14 by decide, show (30 : ℕ) ≠ 15 by decide, ite_false, ite_true]
+        have hBk : B + k < W := by omega
+        simp (disch := omega) only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply,
+          Arithmetic.eval, Nat.mod_eq_of_lt, Nat.reduceEqDiff, ↓reduceIte, ea 7 (by decide),
+          gst 7 (by decide) (by decide), h7, ea 14 (by decide), h14, r26, hma, hmk]
         by_cases ha' : a = B + k
         · subst ha'
           rw [ite_eq_left rfl, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left]
         · rw [ite_eq_right ha']
           by_cases hb : B ≤ a ∧ a < B + k
           · rw [ite_eq_left hb, ite_eq_left ⟨hb.1, by omega⟩]
-          · rw [ite_eq_right hb, ite_eq_right (by omega)]
+          · rw [ite_eq_right hb, ite_eq_right (show ¬(B ≤ a ∧ a < B + (k + 1)) by omega)]
       · simp [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, ea 8 (by decide), h8]
       · simp [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, ea 10 (by decide), h10]
       · intro r hr
@@ -113,11 +110,9 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
         simp only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, ite_eq_right hr'.1,
           ite_eq_right hr'.2.1, ite_eq_right hr'.2.2]
         rw [ea r (fun h => hr (by simp [h])), hst r hr]
-      · simp only [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
-          ea 15 (by decide), hc, ea 1 (by decide), gst 1 (by decide) (by decide), h1]
-        simp only [show (15 : ℕ) ≠ 14 by decide, ite_false, ite_true]
-        rw [Nat.mod_eq_of_lt (by omega)]
-        omega)
+      · simp (disch := omega) [hsb, site0Tail, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, Nat.sub_sub, ea 15 (by decide), hc, ea 1 (by decide),
+          gst 1 (by decide) (by decide), h1])
     (s := s₃) ⟨by rw [hreg₃]; simp, fun a => by rw [hm₃]; split_ifs <;> first | rfl | omega,
       by rw [hreg₃]; simp [e₂ 8 (by decide), hreg₁],
       by rw [hreg₃]; simp [e₂ 10 (by decide), hreg₁], Frame.refl _ _⟩
@@ -126,14 +121,13 @@ theorem exec_site0 (s : State) (B d : ℕ) (hd : rd .depth 0 0 = d)
   refine ⟨s₄, 2 + (k₂ + (2 + k₄)), Exec.seq (hk₁ ▸ hinit) (Exec.seq hp2 (Exec.seq
     (hk₃ ▸ hinit₃) hl)), ?_, hm₄, h8₄, ?_⟩
   · have : 2 ^ d * (15 * d + 21 + 2) = 2 ^ d * (15 * d + 23) := by ring
-    rw [hreg₁] at hk₂
-    simp only [ite_true] at hk₂
+    rw [hreg₁, ite_eq_left rfl] at hk₂
     omega
   · intro r hr
-    have h1' : r ∉ colCostRegs ++ [14, 15, 30] := fun h => hr (by
-      simp only [site0Regs, List.mem_append] at h ⊢; simp at h; tauto)
-    have h2' : r ∉ [8, 10, 12, 14, 15, 59] := fun h => hr (by
-      simp only [site0Regs, List.mem_append]; simp at h; simp; omega)
+    simp only [site0Regs, colCostRegs, countsRegs, List.cons_append, List.nil_append,
+      List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
+    have h1' : r ∉ colCostRegs ++ [14, 15, 30] := by simp [colCostRegs, countsRegs, hr]
+    have h2' : r ∉ [8, 10, 12, 14, 15, 59] := by simp [hr]
     rw [hf₄ r h1', g3 r h2']
 
 end Cslib.Bioinformatics.Haplotyping.CoverageMEC.Program

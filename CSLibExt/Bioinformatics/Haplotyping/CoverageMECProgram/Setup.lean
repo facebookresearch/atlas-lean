@@ -39,16 +39,15 @@ theorem exec_maxDepth (s : State) (N tmax : ℕ) (h0 : s.regs 0 = 0) (h1 : s.reg
     ∃ s' k, Exec W rd maxDepth s s' k ∧ k ≤ 9 * N + 4 ∧ s'.mem = s.mem ∧
       s'.regs 5 = maxDep rd N ∧ Frame s s' [5, 8, 9, 10, 25] := by
   have hinit := exec_eval W rd (seqs [.lit 5 0, .lit 8 0, movR 9 4])
-    (loopFree_seqs _ (by simp [Stmt.LoopFree])) s
+    (of_decide_eq_true rfl) s
   set s₁ := (seqs [.lit 5 0, .lit 8 0, movR 9 4]).eval W rd s with hs₁
   have hk₁ : (seqs [.lit 5 0, .lit 8 0, movR 9 4]).steps W rd s = 3 := by
     simp [seqs, Stmt.steps]
   have hreg : ∀ r, s₁.regs r = if r = 9 then N else if r = 8 then 0 else if r = 5 then 0
       else s.regs r := by
     intro r
-    simp only [hs₁, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h0, h4, Nat.zero_mod,
-      Nat.add_zero, Nat.mod_eq_of_lt (show N < W by omega)]
-    split_ifs <;> simp_all
+    simp (disch := omega) [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      Nat.mod_eq_of_lt, *]
   have hm₁ : s₁.mem = s.mem := by simp [hs₁, seqs, Stmt.eval]
   obtain ⟨s₂, k₂, hl, hk₂, hI⟩ := exec_loop_count W rd (c := 9) (b := maxDepthBody)
     (fun j st => st.mem = s.mem ∧ st.regs 8 = j ∧ st.regs 5 = maxDep rd j ∧
@@ -63,29 +62,13 @@ theorem exec_maxDepth (s : State) (N tmax : ℕ) (h0 : s.regs 0 = 0) (h1 : s.reg
       have m9 : (N - j - 1) % W = N - (j + 1) := by rw [Nat.mod_eq_of_lt (by omega)]; omega
       have h1W : 1 < W := by omega
       refine ⟨maxDepthBody.eval W rd st, maxDepthBody.steps W rd st,
-        exec_eval W rd _ (loopFree_seqs _ (by simp [Stmt.LoopFree])) st, ?_, ?_, ?_⟩
-      · by_cases hle : rd .depth j 0 ≤ maxDep rd j <;>
-          simp [maxDepthBody, seqs, Stmt.steps, Stmt.eval, writeWord_apply, Arithmetic.eval, h8,
-            h5, st0, md, hle, Nat.mod_eq_of_lt h1W]
-      · refine ⟨by simp [maxDepthBody, seqs, Stmt.eval, hm], ?_, ?_, ?_⟩
-        · by_cases hle : rd .depth j 0 ≤ maxDep rd j <;>
-            simp [maxDepthBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h8, h5, st0,
-              st1, md, hle, Nat.mod_eq_of_lt h1W, m8]
-        · rw [maxDep_succ]
-          by_cases hle : rd .depth j 0 ≤ maxDep rd j
-          · simp [maxDepthBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h8, h5, st0,
-              md, hle, Nat.mod_eq_of_lt h1W]
-          · simp [maxDepthBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h8, h5, st0,
-              md, hle, Nat.mod_eq_of_lt h1W]
-            omega
-        · intro r hr
-          simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
-          rw [← hf r (by simp [hr])]
-          by_cases hle : rd .depth j 0 ≤ maxDep rd j <;>
-            simp [maxDepthBody, seqs, Stmt.eval, writeWord_apply, hr, hle]
-      · by_cases hle : rd .depth j 0 ≤ maxDep rd j <;>
-          simp [maxDepthBody, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h8, h5, st0,
-            st1, md, hle, Nat.mod_eq_of_lt h1W, hc, m9])
+        exec_eval W rd _ (of_decide_eq_true rfl) st, ?_, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+      all_goals try (intro r hr; simp only [List.mem_cons, List.not_mem_nil, or_false,
+        not_or] at hr; rw [← hf r (by simp [hr])])
+      all_goals try rw [maxDep_succ]
+      all_goals by_cases hle : rd .depth j 0 ≤ maxDep rd j <;>
+        simp (disch := omega) [maxDepthBody, seqs, Stmt.steps, Stmt.eval, writeWord_apply,
+          Arithmetic.eval, Nat.mod_eq_of_lt, *])
     (s := s₁) ⟨hm₁, by rw [hreg]; simp, by rw [hreg]; simp [maxDep],
       fun r hr => by
         simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
@@ -132,7 +115,7 @@ theorem exec_setup (m n t : ℕ) (hrc : ∀ j k, rd .rowCount j k = m)
   have hT : 1 ≤ 2 ^ t := Nat.one_le_two_pow
   have htT : t < 2 ^ t := Nat.lt_two_pow_self
   set s0 : State := ⟨fun _ => 0, fun _ => 0⟩
-  have hhead := exec_eval W rd setupHead (loopFree_seqs _ (by simp [Stmt.LoopFree])) s0
+  have hhead := exec_eval W rd setupHead (of_decide_eq_true rfl) s0
   set s₁ := setupHead.eval W rd s0 with hs₁
   have hk₁ : setupHead.steps W rd s0 = 7 := by simp [setupHead, seqs, Stmt.steps]
   have hreg₁ : ∀ r, s₁.regs r = if r = 7 then 1 + m + (n + n) else if r = 31 then n + n
@@ -141,16 +124,16 @@ theorem exec_setup (m n t : ℕ) (hrc : ∀ j k, rd .rowCount j k = m)
     intro r
     simp only [hs₁, setupHead, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, s0, hrc, hsc]
     split_ifs <;> first | rfl | (simp_all; done) | (rw [Nat.mod_eq_of_lt (by omega)]) |
-      (simp only [Nat.mod_eq_of_lt (show 1 < W by omega), Nat.mod_eq_of_lt (show 2 < W by omega),
+      (simp only [Nat.mod_eq_of_lt (show 1 < W by omega),
         Nat.mod_eq_of_lt (show m < W by omega), Nat.mod_eq_of_lt (show n < W by omega),
         Nat.mod_eq_of_lt (show 1 + m < W by omega), Nat.mod_eq_of_lt (show n + n < W by omega),
-        Nat.mod_eq_of_lt (show 1 + m + (n + n) < W by omega)] <;> simp_all)
+        Nat.mod_eq_of_lt (show 1 + m + (n + n) < W by omega)])
   have hm₁ : s₁.mem = fun _ => 0 := by simp [hs₁, setupHead, seqs, Stmt.eval, s0]
   obtain ⟨s₂, k₂, hmd, hk₂, hm₂, h5₂, hf₂⟩ := exec_maxDepth W rd s₁ n t
     (by rw [hreg₁]; simp) (by rw [hreg₁]; simp) (by rw [hreg₁]; simp) hdep (by omega) (by omega)
   have e₂ : ∀ r, r ∉ [5, 8, 9, 10, 25] → s₂.regs r = s₁.regs r := hf₂
   obtain ⟨s₃, k₃, hpw, hk₃, hm₃, h6₃, hf₃⟩ := exec_pow2 W rd 6 5 (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) s₂
+    (by decide) (by decide) (by decide) s₂
     (by rw [e₂ 0 (by decide), hreg₁]; simp) (by rw [e₂ 1 (by decide), hreg₁]; simp)
     (by rw [e₂ 2 (by decide), hreg₁]; simp) (by rw [h5₂, hmax]; omega)
   have e₃ : ∀ r, r ∉ [6, 59] → s₃.regs r = s₂.regs r := hf₃
@@ -160,10 +143,10 @@ theorem exec_setup (m n t : ℕ) (hrc : ∀ j k, rd .rowCount j k = m)
     rw [e₃ r (by rcases hr with h | h | h | h | h <;> simp [h]),
       e₂ r (by rcases hr with h | h | h | h | h <;> simp [h])]
   have s3_5 : s₃.regs 5 = t := by rw [e₃ 5 (by decide), h5₂, hmax]
-  have s3_6 : s₃.regs 6 = 2 ^ t := by rw [h6₃, s3_5]
+  have s3_6 : s₃.regs 6 = 2 ^ t := by rw [h6₃, h5₂, hmax]
   have s3_4 : s₃.regs 4 = n := by rw [r3 4 (by simp), hreg₁]; simp
   have s3_7 : s₃.regs 7 = 1 + m + (n + n) := by rw [r3 7 (by simp), hreg₁]; simp
-  have hbases := exec_eval W rd setupBases (loopFree_seqs _ (by simp [Stmt.LoopFree])) s₃
+  have hbases := exec_eval W rd setupBases (of_decide_eq_true rfl) s₃
   set s₄ := setupBases.eval W rd s₃ with hs₄
   have hk₄ : setupBases.steps W rd s₃ = 6 := by simp [setupBases, seqs, Stmt.steps]
   have hmul : n * 2 ^ t < W := by omega
@@ -176,16 +159,8 @@ theorem exec_setup (m n t : ℕ) (hrc : ∀ j k, rd .rowCount j k = m)
     have r1 : s₃.regs 1 = 1 := by rw [r3 1 (by simp), hreg₁]; simp
     have r2 : s₃.regs 2 = 2 := by rw [r3 2 (by simp), hreg₁]; simp
     have r3' : s₃.regs 3 = m := by rw [r3 3 (by simp), hreg₁]; simp
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    simp only [hs₄, setupBases, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, r0, r1, r2,
-      r3', s3_4, s3_5, s3_6, s3_7] <;>
-    simp <;>
-    (try rw [Nat.mod_eq_of_lt hmul]) <;>
-    (try rw [Nat.mod_eq_of_lt (by omega)]) <;>
-    (try rw [Nat.mod_eq_of_lt (by omega)]) <;>
-    (try rw [Nat.mod_eq_of_lt (by omega)]) <;>
-    (try rw [Nat.mod_eq_of_lt (by omega)]) <;>
-    (try rw [Nat.mod_eq_of_lt (by omega)]) <;>
-    omega
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    all_goals simp (disch := omega) [hs₄, setupBases, seqs, Stmt.eval, writeWord_apply,
+      Arithmetic.eval, Nat.mod_eq_of_lt, r0, r1, r2, r3', s3_4, s3_5, s3_6, s3_7]
 
 end Cslib.Bioinformatics.Haplotyping.CoverageMEC.Program

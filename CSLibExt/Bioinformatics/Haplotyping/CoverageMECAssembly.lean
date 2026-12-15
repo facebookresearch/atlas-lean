@@ -72,7 +72,7 @@ theorem maskCost_succ (h : IndexedCoverage M rows) {i j : Fin n} (hij : j.val = 
 theorem projKey_eq_restrKey_iff (h : IndexedCoverage M rows) {i j : Fin n} {P P' : ℕ} :
     projKey rows i j P' = restrKey rows i j P ↔
       maskSet (rows i) P' ∩ coveringRows M j = maskSet (rows j) P ∩ coveringRows M i := by
-  rw [projKey, restrKey, setMask_eq_iff (h.nodup j), h.toFinset_eq, h.toFinset_eq]
+  rw [projKey, restrKey, setMask_eq_iff, h.toFinset_eq, h.toFinset_eq]
   have hs : maskSet (rows j) P ⊆ coveringRows M j := h.maskSet_subset' j P
   constructor
   · intro e
@@ -96,7 +96,7 @@ theorem exists_maskCost_eq_marginal (h : IndexedCoverage M rows) {i j : Fin n} (
     (Q := maskSet (rows j) P ∩ coveringRows M i) Finset.inter_subset_right
     (Finset.inter_subset_left.trans (h.maskSet_subset' j P)))
   have hms : maskSet (rows i) (setMask (rows i) P') = P' := by
-    rw [maskSet_setMask (h.nodup i), h.toFinset_eq, Finset.inter_eq_left.mpr hP'i]
+    rw [maskSet_setMask, h.toFinset_eq, Finset.inter_eq_left.mpr hP'i]
   refine ⟨setMask (rows i) P', setMask_lt _ _, ?_, ?_⟩
   · rw [projKey_eq_restrKey_iff h, hms]
     exact hP'j
@@ -106,7 +106,7 @@ theorem exists_maskCost_eq_marginal (h : IndexedCoverage M rows) {i j : Fin n} (
 /-! ### Consistent masks along the sites -/
 
 -- Masks at all sites that agree on the rows adjacent sites share.
-def Consistent (Q : Fin n → ℕ) : Prop :=
+def Consistent (rows : Fin n → List (Fin m)) (Q : Fin n → ℕ) : Prop :=
   ∀ i j : Fin n, j.val = i.val + 1 → projKey rows i j (Q i) = restrKey rows i j (Q j)
 
 theorem Consistent.mem_iff (h : IndexedCoverage M rows) {Q : Fin n → ℕ}

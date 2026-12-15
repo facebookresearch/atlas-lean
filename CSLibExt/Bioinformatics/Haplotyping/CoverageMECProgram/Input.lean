@@ -45,15 +45,15 @@ theorem input_row_lt (j k : ℕ) (hm : 0 < m) : inputValue M rows .row j k < m :
   split_ifs with hj
   · cases h : (rows ⟨j, hj⟩)[k]? with
     | none => simpa [h] using hm
-    | some r => simp [h]
+    | some r => simp
   · exact hm
 
 theorem input_row_le (j k : ℕ) : inputValue M rows .row j k ≤ m := by
   unfold inputValue
   split_ifs with hj
   · cases h : (rows ⟨j, hj⟩)[k]? with
-    | none => simp [h]
-    | some r => simpa [h] using r.isLt.le
+    | none => simp
+    | some r => simp
   · exact Nat.zero_le _
 
 theorem input_allele_le (j k : ℕ) : inputValue M rows .allele j k ≤ 2 := by
@@ -106,7 +106,8 @@ theorem sum_slots_eq_card_compl {α : Type*} [DecidableEq α] {l : List α} (hl 
     (fun r hr => ⟨l.idxOf r, List.idxOf_lt_length_iff.mpr ((hmem r).mp hr).1⟩)
     (fun s hs => ?_) (fun r hr => ?_) (fun s hs => ?_) (fun r hr => ?_) (fun s hs => rfl)
   · rw [Finset.mem_filter] at hs
-    exact (hmem _).mpr ⟨List.getElem_mem s.isLt, by rw [hl.idxOf_getElem s s.isLt]; exact hs.2⟩
+    exact (hmem _).mpr ⟨List.getElem_mem s.isLt, by
+      rw [Fin.getElem_fin, hl.idxOf_getElem s s.isLt]; exact hs.2⟩
   · rw [Finset.mem_filter]
     exact ⟨Finset.mem_univ _, ((hmem r).mp hr).2⟩
   · exact Fin.ext (hl.idxOf_getElem s s.isLt)
@@ -114,7 +115,7 @@ theorem sum_slots_eq_card_compl {α : Type*} [DecidableEq α] {l : List α} (hl 
 
 variable {M rows}
 
-theorem cnt_eq_card (h : IndexedCoverage M rows) {i : ℕ} (hi : i < n) (P : ℕ) (b : Bool) (v : ℕ)
+theorem cnt_eq_card {i : ℕ} (hi : i < n) (P : ℕ) (b : Bool) (v : ℕ)
     (p : Fin m → Prop) [DecidablePred p]
     (hp : ∀ k (hk : k < (rows ⟨i, hi⟩).length),
       inputValue M rows .allele i k = v ↔ p (rows ⟨i, hi⟩)[k]) :
@@ -123,38 +124,41 @@ theorem cnt_eq_card (h : IndexedCoverage M rows) {i : ℕ} (hi : i < n) (P : ℕ
         if P.testBit s = b ∧ p (rows ⟨i, hi⟩)[s] then 1 else 0 := by
   rw [cnt, Finset.sum_range]
   refine Finset.sum_congr rfl fun s _ => ?_
-  rw [hp s s.isLt]
-  rfl
+  exact if_congr (and_congr Iff.rfl (hp s s.isLt)) rfl rfl
 
 theorem cnt_true_one (h : IndexedCoverage M rows) {i : ℕ} (hi : i < n) (P : ℕ) :
     cnt (inputValue M rows) i P true 1 (rows ⟨i, hi⟩).length =
       ((maskSet (rows ⟨i, hi⟩) P).filter fun r => M r ⟨i, hi⟩ = some false).card := by
-  rw [cnt_eq_card h hi P true 1 (fun r => M r ⟨i, hi⟩ = some false)
-    (fun k hk => input_allele_eq_one M rows hi hk)]
-  exact sum_slots_eq_card (h.nodup ⟨i, hi⟩) P _
+  have e := cnt_eq_card hi P true 1 (fun r : Fin m => M r ⟨i, hi⟩ = some false)
+    (fun k hk => input_allele_eq_one M rows hi hk)
+  rw [e]
+  exact sum_slots_eq_card (h.nodup ⟨i, hi⟩) P (fun r => M r ⟨i, hi⟩ = some false)
 
 theorem cnt_true_two (h : IndexedCoverage M rows) {i : ℕ} (hi : i < n) (P : ℕ) :
     cnt (inputValue M rows) i P true 2 (rows ⟨i, hi⟩).length =
       ((maskSet (rows ⟨i, hi⟩) P).filter fun r => M r ⟨i, hi⟩ = some true).card := by
-  rw [cnt_eq_card h hi P true 2 (fun r => M r ⟨i, hi⟩ = some true)
-    (fun k hk => input_allele_eq_two M rows hi hk)]
-  exact sum_slots_eq_card (h.nodup ⟨i, hi⟩) P _
+  have e := cnt_eq_card hi P true 2 (fun r : Fin m => M r ⟨i, hi⟩ = some true)
+    (fun k hk => input_allele_eq_two M rows hi hk)
+  rw [e]
+  exact sum_slots_eq_card (h.nodup ⟨i, hi⟩) P (fun r => M r ⟨i, hi⟩ = some true)
 
 theorem cnt_false_one (h : IndexedCoverage M rows) {i : ℕ} (hi : i < n) (P : ℕ) :
     cnt (inputValue M rows) i P false 1 (rows ⟨i, hi⟩).length =
       ((coveringRows M ⟨i, hi⟩ \ maskSet (rows ⟨i, hi⟩) P).filter
         fun r => M r ⟨i, hi⟩ = some false).card := by
-  rw [cnt_eq_card h hi P false 1 (fun r => M r ⟨i, hi⟩ = some false)
-    (fun k hk => input_allele_eq_one M rows hi hk), ← h.toFinset_eq]
-  exact sum_slots_eq_card_compl (h.nodup ⟨i, hi⟩) P _
+  have e := cnt_eq_card hi P false 1 (fun r : Fin m => M r ⟨i, hi⟩ = some false)
+    (fun k hk => input_allele_eq_one M rows hi hk)
+  rw [e, ← h.toFinset_eq]
+  exact sum_slots_eq_card_compl (h.nodup ⟨i, hi⟩) P (fun r => M r ⟨i, hi⟩ = some false)
 
 theorem cnt_false_two (h : IndexedCoverage M rows) {i : ℕ} (hi : i < n) (P : ℕ) :
     cnt (inputValue M rows) i P false 2 (rows ⟨i, hi⟩).length =
       ((coveringRows M ⟨i, hi⟩ \ maskSet (rows ⟨i, hi⟩) P).filter
         fun r => M r ⟨i, hi⟩ = some true).card := by
-  rw [cnt_eq_card h hi P false 2 (fun r => M r ⟨i, hi⟩ = some true)
-    (fun k hk => input_allele_eq_two M rows hi hk), ← h.toFinset_eq]
-  exact sum_slots_eq_card_compl (h.nodup ⟨i, hi⟩) P _
+  have e := cnt_eq_card hi P false 2 (fun r : Fin m => M r ⟨i, hi⟩ = some true)
+    (fun k hk => input_allele_eq_two M rows hi hk)
+  rw [e, ← h.toFinset_eq]
+  exact sum_slots_eq_card_compl (h.nodup ⟨i, hi⟩) P (fun r => M r ⟨i, hi⟩ = some true)
 
 -- The column cost computed from the four allele counts.
 theorem columnCost_eq_cnt (h : IndexedCoverage M rows) {i : ℕ} (hi : i < n) (P : ℕ) :

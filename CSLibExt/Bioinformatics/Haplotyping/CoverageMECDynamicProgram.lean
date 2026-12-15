@@ -76,11 +76,11 @@ theorem wordOK_of_wordBits (m n t : ℕ) (htm : t ≤ m) :
       _ = 4 * (a * b) := by ring
   have hWK : 64 * K ≤ 2 ^ wordBits m n t 1024 := by
     rw [hW]
-    have h8 : (2 : ℕ) ^ 8 ≤ 2 ^ 1024 := Nat.pow_le_pow_right (by norm_num) (by norm_num)
+    have h8 : ∀ e, 8 ≤ e → (2 : ℕ) ^ 8 ≤ 2 ^ e := fun e he => Nat.pow_le_pow_right (by norm_num) he
     calc 64 * K = 64 * (T * ((m + 1) * (n + 1))) := rfl
       _ ≤ 64 * (T * (4 * (a * b))) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hab)
       _ = T * a * b * 2 ^ 8 := by ring
-      _ ≤ T * a * b * 2 ^ 1024 := Nat.mul_le_mul_left _ h8
+      _ ≤ T * a * b * 2 ^ 1024 := Nat.mul_le_mul_left _ (h8 1024 (by norm_num))
   have hmn : (m + 1) * (n + 1) ≤ K := Nat.le_mul_of_pos_left _ hT1
   have hm1 : m + 1 ≤ (m + 1) * (n + 1) := Nat.le_mul_of_pos_right _ (by omega)
   have hn1 : n + 1 ≤ (m + 1) * (n + 1) := Nat.le_mul_of_pos_left _ (by omega)
@@ -93,17 +93,17 @@ theorem wordOK_of_wordBits (m n t : ℕ) (htm : t ≤ m) :
     calc t * T + T = (t + 1) * T := by ring
       _ ≤ ((m + 1) * (n + 1)) * T := Nat.mul_le_mul_right _ (by omega)
       _ = K := by rw [hK, Nat.mul_comm]
-  exact ⟨by omega, by omega, by omega⟩
+  refine ⟨?_, ?_, ?_⟩ <;> (try rw [← hT]) <;> omega
 
 theorem dpInv_one (h : IndexedCoverage M rows) (hn : 1 ≤ n) (mem : ℕ → ℕ) (B BB T : ℕ)
     (hmem : ∀ P < 2 ^ (rows ⟨0, by omega⟩).length,
       mem (B + P) = cc (inputValue M rows) 0 P (rows ⟨0, by omega⟩).length) :
     DPInv M rows mem B BB T 1 := by
   intro j hj P hP
-  have hj0 : j = ⟨0, by omega⟩ := Fin.ext (by simp; omega)
-  subst hj0
-  refine ⟨?_, fun j' hj' => absurd hj' (by simp only [Fin.val_mk]; omega)⟩
-  show mem (B + 0 * T + P) = _
+  obtain ⟨jv, hjlt⟩ := j
+  obtain rfl : jv = 0 := by simp at hj; omega
+  refine ⟨?_, fun j' hj' => absurd hj' (by simp only; omega)⟩
+  change mem (B + 0 * T + P) = _
   rw [Nat.zero_mul, Nat.add_zero, hmem P hP, maskCost_first h rfl,
     columnCost_eq_cnt h (by omega) P]
   rfl
@@ -128,9 +128,10 @@ theorem main_bound (n t d0 k₀ k₁ k₂ k₃ : ℕ) (hd0 : d0 ≤ t)
       _ = 23 * G := by rw [hG]; ring
   have hsb : siteBound t + 4 ≤ 130 * G := by
     unfold siteBound
-    have e1 : T * (38 * t + 71) ≤ 71 * G := by
-      calc T * (38 * t + 71) ≤ T * (71 * (t + 1)) := Nat.mul_le_mul_left _ (by omega)
-        _ = 71 * G := by rw [hG]; ring
+    rw [← hT]
+    have e1 : T * (39 * t + 69) ≤ 69 * G := by
+      calc T * (39 * t + 69) ≤ T * (69 * (t + 1)) := Nat.mul_le_mul_left _ (by omega)
+        _ = 69 * G := by rw [hG]; ring
     have e2 : t * t ≤ G := by
       calc t * t ≤ T * (t + 1) := Nat.mul_le_mul htT.le (by omega)
         _ = G := rfl
@@ -140,6 +141,7 @@ theorem main_bound (n t d0 k₀ k₁ k₂ k₃ : ℕ) (hd0 : d0 ≤ t)
       _ = 130 * (n * G) := by ring
   have hfin : finishBound n t ≤ 31 * G + 30 * (n * G) := by
     unfold finishBound backBound
+    rw [← hT]
     have e : n * (24 * t + 28 + 2) ≤ 30 * (n * G) := by
       calc n * (24 * t + 28 + 2) ≤ n * (30 * G) := Nat.mul_le_mul_left _ (by omega)
         _ = 30 * (n * G) := by ring
@@ -149,7 +151,8 @@ theorem main_bound (n t d0 k₀ k₁ k₂ k₃ : ℕ) (hd0 : d0 ≤ t)
 
 theorem exec_main_pos (h : IndexedCoverage M rows) (hn : 1 ≤ n) (W : ℕ)
     (hW : WordOK W m n (coverage M)) :
-    ∃ s' k (Q : Fin n → ℕ), Exec W (inputValue M rows) main ⟨fun _ => 0, fun _ => 0⟩ s' k ∧
+    ∃ (s' : State) (k : ℕ) (Q : Fin n → ℕ),
+      Exec W (inputValue M rows) main ⟨fun _ => 0, fun _ => 0⟩ s' k ∧
       k + 1 ≤ 300 * ((n + 1) * 2 ^ coverage M * (coverage M + 1)) ∧ Chain M rows Q ∧
       BackInv M rows s'.mem s'.mem Q 0 ∧
       s'.mem 0 = maskCost M rows ⟨n - 1, by omega⟩ (Q ⟨n - 1, by omega⟩) ∧
@@ -161,6 +164,9 @@ theorem exec_main_pos (h : IndexedCoverage M rows) (hn : 1 ≤ n) (W : ℕ)
   set t := coverage M with ht
   set T := 2 ^ t with hT
   set B := 1 + m + (n + n) with hB
+  have eT : n * 2 ^ t = n * T := rfl
+  have eT' : (2 : ℕ) ^ t = T := rfl
+  have et : coverage M = t := rfl
   obtain ⟨s₁, k₁, hex₁, hk₁, hm₁, hg₁⟩ := exec_setup W rd m n t (input_rowCount M rows)
     (input_siteCount M rows) (depth_le_coverage h) (maxDep_eq h) (by omega)
   have hc : s₁.regs 4 ≠ 0 := by rw [hg₁.r4]; omega
@@ -173,7 +179,9 @@ theorem exec_main_pos (h : IndexedCoverage M rows) (hn : 1 ≤ n) (W : ℕ)
     (by omega)
   have hg₂ : Globals s₂ m n t := hg₁.of_frame hf₂ (by decide)
   have hdp₂ : DPInv M rows s₂.mem B (B + n * T) T 1 := dpInv_one h hn s₂.mem B (B + n * T) T
-    (fun P hP => by rw [hm₂, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left])
+    (fun P hP => by
+      have hP' : P < 2 ^ d0 := hP
+      rw [hm₂, ite_eq_left ⟨by omega, by omega⟩, Nat.add_sub_cancel_left])
   obtain ⟨s₃, k₃, hex₃, hk₃, hdp₃, -, hg₃⟩ := exec_sites h W s₂ hn hg₂ hdp₂ hW
   obtain ⟨s₄, k₄, Q, hex₄, hk₄, hch, hinv, h0, hmin⟩ := exec_finish h W s₃ hn hg₃ hdp₃ hW
   exact ⟨s₄, k₁ + (k₂ + (k₃ + k₄) + 2), Q,
@@ -213,13 +221,13 @@ theorem outputs_of_chain (h : IndexedCoverage M rows) (hn : 1 ≤ n) {Q : Fin n 
       exact ⟨hr, by simpa using (hgr r j (Nat.zero_le _) hr).mpr hm⟩
   have hh1 : ∀ j : Fin n, h₁ j = majority M j (maskSet (rows j) (Q j)) := by
     intro j
-    show (s.memory (1 + m + (if true = true then n else 0) + j.val) != 0) = _
+    change (s.memory (1 + m + (if true = true then n else 0) + j.val) != 0) = _
     rw [ite_eq_left rfl]
     exact (hhap j (Nat.zero_le _)).2
   have hh0 : ∀ j : Fin n,
       h₀ j = majority M j (coveringRows M j \ maskSet (rows j) (Q j)) := by
     intro j
-    show (s.memory (1 + m + (if false = true then n else 0) + j.val) != 0) = _
+    change (s.memory (1 + m + (if false = true then n else 0) + j.val) != 0) = _
     rw [ite_eq_right (by decide), Nat.add_zero]
     exact (hhap j (Nat.zero_le _)).1
   have hpre : ∀ (k : ℕ) (j : Fin n), j.val = k →
@@ -248,7 +256,7 @@ theorem outputs_of_chain (h : IndexedCoverage M rows) (hn : 1 ≤ n) {Q : Fin n 
   have hlow : ∀ P ⊆ coveringRows M last, maskCost M rows last (Q last) ≤ mecPrefix M last P := by
     intro P hP
     have hms : maskSet (rows last) (setMask (rows last) P) = P := by
-      rw [maskSet_setMask (h.nodup last), h.toFinset_eq, Finset.inter_eq_left.mpr hP]
+      rw [maskSet_setMask, h.toFinset_eq, Finset.inter_eq_left.mpr hP]
     calc maskCost M rows last (Q last) ≤ maskCost M rows last (setMask (rows last) P) :=
           hmin _ (setMask_lt _ _)
       _ = mecPrefix M last P := by rw [maskCost, hms]
@@ -348,7 +356,7 @@ theorem coverage_mec :
     refine ⟨k₁ + (0 + 1) + 1, ?_⟩
     intro s g h₀ h₁
     have hs : s = ⟨Program.main.size, s₁.regs, s₁.mem, true⟩ := hrun
-    have hmem0 : s.memory 0 = 0 := by rw [hs]; show s₁.mem 0 = 0; rw [hm₁]
+    have hmem0 : s.memory 0 = 0 := by rw [hs]; change s₁.mem 0 = 0; rw [hm₁]
     refine ⟨by rw [hs], ?_, fun hn _ => absurd hn (lt_irrefl 0), ?_, ?_,
       fun i => i.elim0, fun i => i.elim0⟩
     · rw [ht0] at hk₁ ⊢
@@ -361,9 +369,12 @@ theorem coverage_mec :
       exact Nat.zero_le _
   · obtain ⟨s', k, Q, hex, hk, hch, hinv, h0, hmin⟩ := Program.exec_main_pos h hnpos _ hW
     have hrun := run_compile_halt (2 ^ wordBits m n (coverage M) 1024) (inputValue M rows) hex
+    have hrun' : run (2 ^ wordBits m n (coverage M) 1024) Program.program (inputValue M rows)
+        (k + 1) = ⟨Program.main.size, s'.regs, s'.mem, true⟩ := hrun
     refine ⟨k + 1, ?_⟩
+    rw [hrun']
     intro s g h₀ h₁
-    have hs : s = ⟨Program.main.size, s'.regs, s'.mem, true⟩ := hrun
+    have hs : s = ⟨Program.main.size, s'.regs, s'.mem, true⟩ := rfl
     obtain ⟨o1, o2, o3, o4⟩ := Program.outputs_of_chain h hnpos hch
       ⟨Program.main.size, s'.regs, s'.mem, true⟩ hinv h0 hmin
     have e1 : 1024 * (n + 1) * 2 ^ coverage M * (coverage M + 1) =
@@ -378,13 +389,9 @@ theorem coverage_mec :
               Nat.mul_le_mul (Nat.mul_le_mul_right _ (by omega)) (by omega)
           _ = 4 * (n * 2 ^ coverage M * coverage M) := by ring
       omega
-    · rw [hs]
-      exact o1
-    · rw [hs]
-      exact o2
-    · rw [hs]
-      exact o3
-    · rw [hs]
-      exact o4
+    · exact o1
+    · exact o2
+    · exact o3
+    · exact o4
 
 end WantedExt.Biology.CoverageMECWanted

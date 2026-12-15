@@ -51,7 +51,7 @@ theorem maskSet_subset (l : List α) (P : ℕ) : maskSet l P ⊆ l.toFinset :=
 theorem sum_two_pow_lt (S : Finset ℕ) {k : ℕ} (hS : ∀ s ∈ S, s < k) :
     ∑ s ∈ S, 2 ^ s < 2 ^ k :=
   lt_of_le_of_lt (Finset.sum_le_sum_of_subset (fun s hs => Finset.mem_range.mpr (hS s hs)))
-    (Nat.geomSum_lt le_rfl fun i hi => Finset.mem_range.mp hi)
+    (Nat.geomSum_lt le_rfl fun _ hi => Finset.mem_range.mp hi)
 
 theorem testBit_sum_two_pow (S : Finset ℕ) (k : ℕ) :
     (∑ s ∈ S, 2 ^ s).testBit k = decide (k ∈ S) := by
@@ -83,9 +83,9 @@ theorem testBit_setMask (l : List α) (S : Finset α) (k : ℕ) :
   exact ⟨fun h => h.2, fun ⟨h, hk⟩ => ⟨h, h, hk⟩⟩
 
 theorem setMask_lt (l : List α) (S : Finset α) : setMask l S < 2 ^ l.length :=
-  sum_two_pow_lt _ fun s hs => Finset.mem_range.mp (Finset.mem_filter.mp hs).1
+  sum_two_pow_lt _ fun _ hs => Finset.mem_range.mp (Finset.mem_filter.mp hs).1
 
-theorem maskSet_setMask {l : List α} (hl : l.Nodup) (S : Finset α) :
+theorem maskSet_setMask {l : List α} (S : Finset α) :
     maskSet l (setMask l S) = S ∩ l.toFinset := by
   ext r
   rw [mem_maskSet, testBit_setMask, Finset.mem_inter, List.mem_toFinset]
@@ -129,11 +129,11 @@ theorem setMask_inter_toFinset (l : List α) (S : Finset α) :
   · rintro ⟨hs, h, hS⟩
     exact ⟨hs, h, hS, List.getElem_mem h⟩
 
-theorem setMask_eq_iff {l : List α} (hl : l.Nodup) {S S' : Finset α} :
+theorem setMask_eq_iff {l : List α} {S S' : Finset α} :
     setMask l S = setMask l S' ↔ S ∩ l.toFinset = S' ∩ l.toFinset := by
   constructor
   · intro h
-    rw [← maskSet_setMask hl S, ← maskSet_setMask hl S', h]
+    rw [← maskSet_setMask S, ← maskSet_setMask S', h]
   · intro h
     rw [← setMask_inter_toFinset l S, h, setMask_inter_toFinset]
 
@@ -152,7 +152,8 @@ theorem sum_slots_eq_card {l : List α} (hl : l.Nodup) (P : ℕ) (p : α → Pro
     (fun r hr => ⟨l.idxOf r, List.idxOf_lt_length_iff.mpr (mem_maskSet.mp hr).1⟩)
     (fun s hs => ?_) (fun r hr => ?_) (fun s hs => ?_) (fun r hr => ?_) (fun s hs => rfl)
   · rw [Finset.mem_filter] at hs
-    exact mem_maskSet.mpr ⟨List.getElem_mem s.isLt, by rw [hl.idxOf_getElem s s.isLt]; exact hs.2⟩
+    exact mem_maskSet.mpr ⟨List.getElem_mem s.isLt, by
+      rw [Fin.getElem_fin, hl.idxOf_getElem s s.isLt]; exact hs.2⟩
   · rw [Finset.mem_filter]
     exact ⟨Finset.mem_univ _, (mem_maskSet.mp hr).2⟩
   · exact Fin.ext (hl.idxOf_getElem s s.isLt)

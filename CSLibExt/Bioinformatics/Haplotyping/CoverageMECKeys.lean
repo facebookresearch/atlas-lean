@@ -70,7 +70,7 @@ theorem sum_sharedBit {l l' : List α} (hl : l.Nodup) (P : ℕ) :
     rw [List.getElem?_eq_getElem hs] at hsh
     by_contra hn
     simp [hn] at hsh
-  · rintro ⟨hs, -, hY⟩
+  · rintro ⟨hs, _, hY⟩
     rw [Finset.mem_inter, mem_maskSet, List.mem_toFinset, hl.idxOf_getElem s hs] at hY
     refine ⟨hs, hY.1.2, ?_⟩
     unfold sharedBit
@@ -90,12 +90,12 @@ theorem sum_slotPow {l' l : List α} (hl' : l'.Nodup) (hl : l.Nodup) (P : ℕ) :
     rw [Finset.sum_filter]
     refine Finset.sum_congr rfl fun s hs => ?_
     have hs' : s < l'.length := Finset.mem_range.mp hs
-    simp only [slotPow, g, List.getElem?_eq_getElem hs', exists_prop, hs', true_and]
+    simp only [slotPow, g, List.getElem?_eq_getElem hs', hs']
     by_cases hb : P.testBit s = true <;> by_cases hm : l'[s] ∈ l <;> simp [hb, hm]
   rw [hA, setMask]
   refine Finset.sum_bij'
-    (fun s hs => l.idxOf l'[s]'(Finset.mem_range.mp (Finset.mem_filter.mp hs).1))
-    (fun s'' hs'' => l'.idxOf l[s'']'(Finset.mem_range.mp (Finset.mem_filter.mp hs'').1))
+    (fun s hs => l.idxOf (l'[s]'(Finset.mem_range.mp (Finset.mem_filter.mp hs).1)))
+    (fun s'' hs'' => l'.idxOf (l[s'']'(Finset.mem_range.mp (Finset.mem_filter.mp hs'').1)))
     (fun s hs => ?_) (fun s'' hs'' => ?_) (fun s hs => ?_) (fun s'' hs'' => ?_)
     (fun s hs => ?_)
   · obtain ⟨hs1, hb, h, hm⟩ := Finset.mem_filter.mp hs

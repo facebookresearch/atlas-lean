@@ -45,16 +45,15 @@ theorem exec_groups (h : IndexedCoverage M rows) (W : ℕ) (s : State) (i : Fin 
   set rd := inputValue M rows with hrd
   set d := (rows i).length with hd
   have hinit := exec_eval W rd (seqs [movR 18 14, .lit 16 0, movR 17 10])
-    (loopFree_seqs _ (by simp [Stmt.LoopFree])) s
+    (of_decide_eq_true rfl) s
   set s₁ := (seqs [movR 18 14, .lit 16 0, movR 17 10]).eval W rd s with hs₁
   have hk₁ : (seqs [movR 18 14, .lit 16 0, movR 17 10]).steps W rd s = 3 := by
     simp [seqs, Stmt.steps]
   have hreg : ∀ r, s₁.regs r = if r = 17 then d else if r = 16 then 0 else if r = 18 then P
       else s.regs r := by
     intro r
-    simp only [hs₁, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h0, h10, h14,
-      Nat.zero_mod, Nat.add_zero, Nat.mod_eq_of_lt hPW, Nat.mod_eq_of_lt (show d < W by omega)]
-    split_ifs <;> simp_all
+    simp (disch := omega) [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      Nat.mod_eq_of_lt, *]
   have hm₁ : s₁.mem = s.mem := by simp [hs₁, seqs, Stmt.eval]
   obtain ⟨s₂, k₂, hl, hk₂, hI⟩ := exec_loop_count W rd (c := 17)
     (b := seqs [.input 32 .row 8 16, modR 19 18 2, divR 18 18 2, addR 30 1 32,
@@ -73,40 +72,38 @@ theorem exec_groups (h : IndexedCoverage M rows) (W : ℕ) (s : State) (i : Fin 
         rw [Nat.testBit_eq_decide_div_mod_eq]
         rcases Nat.mod_two_eq_zero_or_one (P / 2 ^ k) with hb | hb <;> simp [hb]
       have hdivlt : P / 2 ^ (k + 1) < W := lt_of_le_of_lt (Nat.div_le_self _ _) hPW
-      refine ⟨_, _, exec_eval W rd _ (loopFree_seqs _ (by simp [Stmt.LoopFree])) st,
+      refine ⟨_, _, exec_eval W rd _ (of_decide_eq_true rfl) st,
         by simp [seqs, Stmt.steps], ⟨?_, ?_, ⟨?_, ?_⟩, ?_⟩, ?_⟩
-      · simp [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h16, st1,
-          Nat.mod_eq_of_lt (show k + 1 < W by omega)]
-      · simp [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h18, st2, hdiv,
-          Nat.mod_eq_of_lt hdivlt]
+      · simp (disch := omega) [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, h16, st1]
+      · simp (disch := omega) [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, h18, st2, hdiv]
       · intro r'
-        simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h16, h18, st1, st2, st8,
-          hrow, Nat.mod_eq_of_lt (show r.val < W by omega),
-          Nat.mod_eq_of_lt (show 1 + r.val < W by omega), hbit, ite_true]
-        rw [List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some, List.mem_append,
-          List.mem_singleton]
+        have hbW : (if P.testBit k then 1 else 0) < W := by split_ifs <;> omega
+        have hrW : r.val < W := by omega
+        have h1rW : 1 + r.val < W := by omega
+        simp (disch := omega) only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, Nat.reduceEqDiff, ↓reduceIte, h16, h18, st1, st2, st8, hrow, hbit]
+        simp only [List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some,
+          List.mem_append, List.mem_singleton]
         by_cases hrr : r' = r
         · subst hrr
           rw [ite_eq_left rfl, ite_eq_left (Or.inr rfl), (h.nodup i).idxOf_getElem k hk]
-          split_ifs <;> simp
         · have hne : 1 + r'.val ≠ 1 + r.val := fun e => hrr (Fin.ext (by omega))
           rw [ite_eq_right hne, hgr r']
-          simp only [hrr, or_false]
+          simp only [show ¬r' = (rows i)[k] from hrr, or_false]
       · intro a ha
-        simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, h16, st1, st8, hrow,
-          Nat.mod_eq_of_lt (show r.val < W by omega),
-          Nat.mod_eq_of_lt (show 1 + r.val < W by omega), ite_true]
+        have hrW : r.val < W := by omega
+        have h1rW : 1 + r.val < W := by omega
+        simp (disch := omega) only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, Nat.reduceEqDiff, ↓reduceIte, h16, st1, st8, hrow]
         rw [ite_eq_right (by omega), hout a ha]
       · intro r' hr'
         simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr'
         rw [← hfr r' (by simp [hr'])]
         simp [seqs, Stmt.eval, writeWord_apply, hr']
-      · simp only [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hc, st1]
-        simp only [show (17 : ℕ) ≠ 16 by decide, show (17 : ℕ) ≠ 30 by decide,
-          show (17 : ℕ) ≠ 18 by decide, show (17 : ℕ) ≠ 19 by decide,
-          show (17 : ℕ) ≠ 32 by decide, ite_false, ite_true]
-        rw [Nat.mod_eq_of_lt (by omega)]
-        omega)
+      · simp (disch := omega) [seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, Nat.sub_sub, hc, st1])
     (s := s₁) ⟨by rw [hreg]; simp, by rw [hreg]; simp,
       ⟨fun r => by rw [hm₁]; simp, fun a _ => by rw [hm₁]⟩,
       fun r hr => by

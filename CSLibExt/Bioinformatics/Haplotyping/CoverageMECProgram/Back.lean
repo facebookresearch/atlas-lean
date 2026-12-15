@@ -45,6 +45,28 @@ variable {M rows}
 theorem bne_ite_le (a b : ℕ) : ((if a ≤ b then 1 else 0) != 0) = decide (a ≤ b) := by
   by_cases h : a ≤ b <;> simp [h]
 
+theorem backHap_spec (W : ℕ) (rd : InputField → ℕ → ℕ → ℕ) (s : State) (I k F1 T1 F0 T0 : ℕ)
+    (q1 : s.regs 1 = 1) (q3 : s.regs 3 = m) (q4 : s.regs 4 = n) (q8 : s.regs 8 = I)
+    (q9 : s.regs 9 = n - k) (q21 : s.regs 21 = F1) (q22 : s.regs 22 = T1)
+    (q23 : s.regs 23 = F0) (q24 : s.regs 24 = T0) (hX : 1 + m + I + n < W) :
+    (backHap.eval W rd s).mem = (fun a => if a = 1 + m + I + n then (if F1 ≤ T1 then 1 else 0)
+        else if a = 1 + m + I then (if F0 ≤ T0 then 1 else 0) else s.mem a) ∧
+      (backHap.eval W rd s).regs 25 = (if n - k ≤ 1 then 1 else 0) ∧
+      (∀ r, r ∉ [25, 30, 57, 58] → (backHap.eval W rd s).regs r = s.regs r) ∧
+      backHap.steps W rd s = 8 := by
+  have h1W : 1 < W := by omega
+  have hv : ∀ (c : Prop) [Decidable c], (if c then 1 else 0 : ℕ) % W = if c then 1 else 0 :=
+    fun c _ => by split_ifs <;> simp [Nat.mod_eq_of_lt h1W]
+  refine ⟨?_, ?_, ?_, by simp [backHap, seqs, Stmt.steps]⟩
+  · funext a
+    simp (disch := omega) [backHap, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      Nat.mod_eq_of_lt, hv, q1, q3, q4, q8, q21, q22, q23, q24]
+  · simp (disch := omega) [backHap, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      Nat.mod_eq_of_lt, hv, q1, q9]
+  · intro r hr
+    simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
+    simp [backHap, seqs, Stmt.eval, writeWord_apply, hr]
+
 theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp : ℕ → ℕ)
     (Q : Fin n → ℕ) (k : ℕ) (hk : k < n) (hg : Globals st m n (coverage M))
     (h8 : st.regs 8 = n - 1 - k) (h9 : st.regs 9 = n - k)
@@ -78,9 +100,9 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
   set s₁ := (Stmt.input 10 .depth 8 0).eval W rd st with hs₁
   have hex₁ := exec_eval W rd (.input 10 .depth 8 0) trivial st
   have r10 : s₁.regs 10 = d := by
-    simp [hs₁, Stmt.eval, writeWord_apply, h8, hg.r0, input_depth M rows hIn,
-      Nat.mod_eq_of_lt (show d < W by omega)]
-    rfl
+    have hdep : rd .depth I 0 = d := input_depth M rows hIn 0
+    have hdW : d < W := by omega
+    simp (disch := omega) [hs₁, Stmt.eval, writeWord_apply, h8, hg.r0, hdep, Nat.mod_eq_of_lt]
   have e₁ : ∀ r, r ≠ 10 → s₁.regs r = st.regs r := by
     intro r hr
     simp [hs₁, Stmt.eval, writeWord_apply, hr]
@@ -115,44 +137,17 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
   set T1 := cnt rd I P true 2 d
   set F0 := cnt rd I P false 1 d
   set T0 := cnt rd I P false 2 d
-  set v57 := if F0 ≤ T0 then 1 else 0 with hv57
-  set v58 := if F1 ≤ T1 then 1 else 0 with hv58
-  have hv57W : v57 % W = v57 := Nat.mod_eq_of_lt (by simp only [hv57]; split_ifs <;> omega)
-  have hv58W : v58 % W = v58 := Nat.mod_eq_of_lt (by simp only [hv58]; split_ifs <;> omega)
-  set X := 1 + m + I with hX
   have s8 : s₃.regs 8 = I := by rw [g₃ 8 (by decide), h8]
   have s9 : s₃.regs 9 = n - k := by rw [g₃ 9 (by decide), h9]
   have s14 : s₃.regs 14 = P := by rw [g₃ 14 (by decide), h14]
   -- the tail
   set sT := backTail.eval W rd s₃ with hsT
-  have hexT := exec_eval W rd backTail (by simp [backTail, backHap, backPtr, seqs,
-    Stmt.LoopFree]) s₃
-  have m1 : (1 + m) % W = 1 + m := Nat.mod_eq_of_lt (by omega)
-  have mX : (1 + m + I) % W = 1 + m + I := Nat.mod_eq_of_lt (by omega)
-  have mXn : (1 + m + I + n) % W = 1 + m + I + n := Nat.mod_eq_of_lt (by omega)
+  have hexT := exec_eval W rd backTail (of_decide_eq_true rfl) s₃
   have m9 : (n - k - 1) % W = n - (k + 1) := by rw [Nat.mod_eq_of_lt (by omega)]; omega
-  have hpart : ∀ s : State, s.regs 1 = 1 → s.regs 3 = m → s.regs 4 = n → s.regs 8 = I →
-      s.regs 9 = n - k → s.regs 21 = F1 → s.regs 22 = T1 → s.regs 23 = F0 →
-      s.regs 24 = T0 →
-      (backHap.eval W rd s).mem = (fun a => if a = 1 + m + I + n then v58
-        else if a = 1 + m + I then v57 else s.mem a) ∧
-      (backHap.eval W rd s).regs 25 = (if n - k ≤ 1 then 1 else 0) ∧
-      (∀ r, r ∉ [25, 30, 57, 58] → (backHap.eval W rd s).regs r = s.regs r) ∧
-      backHap.steps W rd s = 8 := by
-    intro s q1 q3 q4 q8 q9 q21 q22 q23 q24
-    refine ⟨?_, ?_, ?_, by simp [backHap, seqs, Stmt.steps]⟩
-    · funext a
-      simp only [backHap, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, q1, q3, q4, q8, q21,
-        q22, q23, q24, m1, mX, mXn, hv57W, hv58W]
-      simp
-    · simp only [backHap, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, q1, q9]
-      simp only [ite_true]
-      rw [Nat.mod_eq_of_lt (by split_ifs <;> omega)]
-    · intro r hr
-      simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
-      simp [backHap, seqs, Stmt.eval, writeWord_apply, hr]
-  obtain ⟨hHm, hH25, hHf, hHs⟩ := hpart s₃ hg₃.r1 hg₃.r3 hg₃.r4 s8 s9
-    (by rw [r21]) (by rw [r22]) (by rw [r23]) (by rw [r24])
+  obtain ⟨hHm, hH25, hHf, hHs⟩ := backHap_spec W rd s₃ I k F1 T1 F0 T0 hg₃.r1 hg₃.r3 hg₃.r4 s8
+    s9 (by rw [r21]) (by rw [r22]) (by rw [r23]) (by rw [r24]) (by omega)
+  set v57 := if F0 ≤ T0 then 1 else 0 with hv57
+  set v58 := if F1 ≤ T1 then 1 else 0 with hv58
   set sH := backHap.eval W rd s₃ with hsH
   have hTeq : sT = (subR 9 9 1).eval W rd ((Stmt.ite 25 .skip backPtr).eval W rd sH) := rfl
   have hmem2 : ∀ a, m < a → s₂.mem a = st.mem a := fun a ha => hgr₂.2 a (Or.inr ha)
@@ -175,6 +170,7 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
       simp [Stmt.eval, h25, backPtr, seqs, writeWord_apply, hH1]
   have hT9 : sT.regs 9 = n - (k + 1) := by
     rw [hTeq]
+    generalize (Stmt.ite 25 .skip backPtr).eval W rd sH = Y at hite9 hite1
     simp only [Stmt.eval, writeWord_apply, Arithmetic.eval, ite_true, hite9, hite1]
     exact m9
   have hTf : ∀ r, r ∉ [8, 9, 14, 25, 30, 45, 57, 58] → sT.regs r = s₃.regs r := by
@@ -207,16 +203,21 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
         have : 2 ^ (rows ⟨n - 1 - (k + 1), by omega⟩).length ≤ T :=
           Nat.pow_le_pow_right (by norm_num) this
         omega
-      refine ⟨?_, fun _ => ?_⟩ <;>
-        simp only [Stmt.eval, h25, ite_true, backPtr, seqs, writeWord_apply, Arithmetic.eval, hH6,
-          hH8, hH14, hH41, hH1, Nat.mod_eq_of_lt (show I * T < W by omega),
-          Nat.mod_eq_of_lt (show 1 + m + (n + n) + n * T + I * T < W by omega),
-          Nat.mod_eq_of_lt hadr, hval, Nat.mod_eq_of_lt hQW] <;> simp
-      rw [Nat.mod_eq_of_lt (by omega)]
-      omega
+      have hY : (Stmt.ite 25 .skip backPtr).eval W rd sH = backPtr.eval W rd sH := by
+        simp [Stmt.eval, h25]
+      rw [hY]
+      have hIT' : I * T < W := by omega
+      have hbase : 1 + m + (n + n) + n * T + I * T < W := by omega
+      refine ⟨?_, fun _ => ?_⟩
+      · simp (disch := omega) [backPtr, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, hH6, hH8, hH14, hH41, hH1]
+        omega
+      · simp (disch := omega) [backPtr, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+          Nat.mod_eq_of_lt, hH6, hH8, hH14, hH41, hH1, hval]
     · have h25 : sH.regs 25 ≠ 0 := by rw [hH25, ite_eq_left (by omega)]; simp
       refine ⟨?_, fun hk' => absurd hk' hk1⟩
-      simp only [Stmt.eval, h25, ite_false, writeWord_apply, ite_eq_right (show (8 : ℕ) ≠ 9 by decide)]
+      simp only [Stmt.eval, h25, ite_false, writeWord_apply,
+        ite_eq_right (show (8 : ℕ) ≠ 9 by decide)]
       rw [hHf 8 (by decide), s8]
       omega
   refine ⟨sT, 1 + (k₂ + (k₃ + backTail.steps W rd s₃)),
@@ -256,17 +257,26 @@ theorem exec_backBody (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp
     intro j hj
     have hmaj := majority_eq_cnt h hIn P
     by_cases hjI : j.val = I
-    · have hjj : j = j0 := Fin.ext hjI
+    · have e57 : sT.mem (1 + m + I) = v57 := by
+        rw [hTmem, hHm]
+        simp only
+        rw [ite_eq_right (show ¬(1 + m + I = 1 + m + I + n) by omega), ite_true]
+      have e58 : sT.mem (1 + m + n + I) = v58 := by
+        rw [hTmem, hHm]
+        simp only
+        rw [ite_eq_left (show 1 + m + n + I = 1 + m + I + n by omega)]
+      have hjj : j = j0 := Fin.ext hjI
       subst hjj
-      rw [hTmem, hHm]
-      simp only [j0]
+      change (sT.mem (1 + m + I) != 0) = _ ∧ (sT.mem (1 + m + n + I) != 0) = _
+      rw [e57, e58]
       refine ⟨?_, ?_⟩
-      · rw [ite_eq_right (by omega), ite_eq_left (by omega), hv57, bne_ite_le, hmaj.2]
-      · rw [ite_eq_left (by omega), hv58, bne_ite_le, hmaj.1]
+      · rw [hv57, bne_ite_le, hmaj.2]
+      · rw [hv58, bne_ite_le, hmaj.1]
     · have hold := hinvh j (by omega)
       rw [hTmem, hHm]
       simp only
-      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega), hm₃,
+      rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega),
+        ite_eq_right (by omega), hm₃,
         hmem2 _ (by omega), hmem2 _ (by omega)]
       exact hold
 
@@ -291,7 +301,9 @@ theorem exec_back (h : IndexedCoverage M rows) (W : ℕ) (st : State) (memdp : �
       obtain ⟨s', a, hex, ha, hinv', hg', r8, r9, r14⟩ := exec_backBody h W s memdp Q k hk sg s8
         s9 (s14 hk) hQ hcons hback sinv hW
       exact ⟨s', a, hex, ha, ⟨r8, r14, hg', hinv'⟩, r9⟩)
-    (s := st) ⟨by rw [h8]; omega, fun _ => by rw [h14], hg, by rw [Nat.sub_zero]; exact hinv⟩
+    (s := st) ⟨by rw [h8]; omega,
+      fun _ => by rw [h14]; exact congrArg Q (Fin.ext (Nat.sub_zero _).symm),
+      hg, by rw [Nat.sub_zero]; exact hinv⟩
     h9
   obtain ⟨-, -, -, hinv'⟩ := hI
   rw [Nat.sub_self] at hinv'

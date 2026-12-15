@@ -184,7 +184,8 @@ theorem restriction_decide {i : Fin n} {P : Finset (Fin m)} (hP : P ⊆ covering
 theorem mecPrefix_first {i : Fin n} (hi : i.val = 0) {P : Finset (Fin m)}
     (hP : P ⊆ coveringRows M i) : mecPrefix M i P = columnCost M i P := by
   apply le_antisymm
-  · have hmem : prefixCost M i (fun r => decide (r ∈ P)) (fun _ => majority M i (coveringRows M i \ P))
+  · have hmem : prefixCost M i (fun r => decide (r ∈ P)) (fun _ => majority M i (coveringRows M i
+    \ P))
         (fun _ => majority M i P) ∈ {c | ∃ g h₀ h₁, restriction g (coveringRows M i) = P ∧
           prefixCost M i g h₀ h₁ = c} :=
       ⟨_, _, _, restriction_decide M hP, rfl⟩

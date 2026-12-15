@@ -60,8 +60,8 @@ theorem chain_of_dpInv (mem : ℕ → ℕ) (B BB T P : ℕ) (hn : 1 ≤ n)
     induction k with
     | zero =>
       intro j hj
-      have : j = ⟨n - 1, by omega⟩ := Fin.ext (by simp; omega)
-      subst this
+      have hj' : j = ⟨n - 1, by omega⟩ := Fin.ext (by simp; omega)
+      rw [hj']
       exact hP
     | succ k ih =>
       intro j hj
@@ -89,7 +89,7 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
     (hdp : DPInv M rows st.mem (1 + m + (n + n)) (1 + m + (n + n) + n * 2 ^ coverage M)
       (2 ^ coverage M) n)
     (hW : WordOK W m n (coverage M)) :
-    ∃ st' k (Q : Fin n → ℕ), Exec W (inputValue M rows) finish st st' k ∧
+    ∃ (st' : State) (k : ℕ) (Q : Fin n → ℕ), Exec W (inputValue M rows) finish st st' k ∧
       k ≤ finishBound n (coverage M) ∧ Chain M rows Q ∧
       BackInv M rows st'.mem st'.mem Q 0 ∧
       st'.mem 0 = maskCost M rows ⟨n - 1, by omega⟩ (Q ⟨n - 1, by omega⟩) ∧
@@ -113,18 +113,22 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
   -- step 1
   set s₁ := (seqs [subR 8 4 1, mulR 45 8 6, .input 10 .depth 8 0]).eval W rd st with hs₁
   have hex₁ := exec_eval W rd (seqs [subR 8 4 1, mulR 45 8 6, .input 10 .depth 8 0])
-    (loopFree_seqs _ (by simp [Stmt.LoopFree])) st
+    (of_decide_eq_true rfl) st
   have hk₁ : (seqs [subR 8 4 1, mulR 45 8 6, .input 10 .depth 8 0]).steps W rd st = 3 := by
     simp [seqs, Stmt.steps]
   have hreg₁ : ∀ r, s₁.regs r = if r = 10 then d else if r = 45 then (n - 1) * T
       else if r = 8 then n - 1 else st.regs r := by
     intro r
-    simp only [hs₁, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hg.r4, hg.r1, hg.r6,
-      hg.r0, Nat.mod_eq_of_lt (show n - 1 < W by omega),
-      Nat.mod_eq_of_lt (show (n - 1) * T < W by omega)]
-    rw [input_depth M rows (show n - 1 < n by omega)]
-    simp only [Nat.mod_eq_of_lt (show d < W by omega)]
-    split_ifs <;> simp_all
+    have hdep : rd .depth (n - 1) 0 = d := input_depth M rows (show n - 1 < n by omega) 0
+    have h4 : st.regs 4 = n := hg.r4
+    have h1 : st.regs 1 = 1 := hg.r1
+    have h6 : st.regs 6 = T := hg.r6
+    have h0 : st.regs 0 = 0 := hg.r0
+    have hn1 : n - 1 < W := by omega
+    have hn1T : (n - 1) * T < W := by omega
+    have hdW : d < W := by omega
+    simp (disch := omega) [hs₁, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      Nat.mod_eq_of_lt, h4, h1, h6, h0, hdep]
   have hm₁ : s₁.mem = st.mem := by simp [hs₁, seqs, Stmt.eval]
   have hg₁ : Globals s₁ m n t := hg.of_frame (L := [8, 10, 45]) (fun r hr => by
     simp only [List.mem_cons, List.not_mem_nil, or_false, not_or] at hr
@@ -132,8 +136,8 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
     simp [hr]) (by decide)
   -- step 2
   obtain ⟨s₂, k₂, hex₂, hk₂, hm₂, r12, hf₂⟩ := exec_pow2 W rd 12 10 (by decide) (by decide)
-    (by decide) (by decide) (by decide) (by decide) s₁ hg₁.r0 hg₁.r1 hg₁.r2
-    (by rw [hreg₁]; simp; omega)
+    (by decide) (by decide) (by decide) s₁ hg₁.r0 hg₁.r1 hg₁.r2
+    (by rw [hreg₁, ite_eq_left rfl]; omega)
   have e₂ : ∀ r, r ∉ [12, 59] → s₂.regs r = s₁.regs r := hf₂
   have s1_10 : s₁.regs 10 = d := by rw [hreg₁]; simp
   rw [s1_10] at r12 hk₂
@@ -142,27 +146,29 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
   set s₃ := (seqs [addR 30 7 45, .load 42 30, .lit 43 0, .lit 14 0, movR 15 12]).eval W rd s₂
     with hs₃
   have hex₃ := exec_eval W rd (seqs [addR 30 7 45, .load 42 30, .lit 43 0, .lit 14 0,
-    movR 15 12]) (loopFree_seqs _ (by simp [Stmt.LoopFree])) s₂
+    movR 15 12]) (of_decide_eq_true rfl) s₂
   have hk₃ : (seqs [addR 30 7 45, .load 42 30, .lit 43 0, .lit 14 0, movR 15 12]).steps W rd s₂
       = 5 := by simp [seqs, Stmt.steps]
   have s2_45 : s₂.regs 45 = (n - 1) * T := by rw [e₂ 45 (by decide), hreg₁]; simp
   have hV : ∀ P < 2 ^ d, st.mem (B + (n - 1) * T + P) = maskCost M rows last P :=
     fun P hP => (hdp last (by simp [last]; omega) P hP).1
   have hVW : ∀ P < 2 ^ d, maskCost M rows last P < W := fun P _ => by
-    have := maskCost_le h last P
+    have : maskCost M rows last P ≤ n * t := maskCost_le h last P
     omega
   have hV0 : st.mem (B + (n - 1) * T) = maskCost M rows last 0 := by
-    have := hV 0 Nat.two_pow_pos
+    have := hV 0 (Nat.two_pow_pos d)
     rwa [Nat.add_zero] at this
   have hreg₃ : ∀ r, s₃.regs r = if r = 15 then 2 ^ d else if r = 14 then 0 else if r = 43 then 0
       else if r = 42 then maskCost M rows last 0 else if r = 30 then B + (n - 1) * T
       else s₂.regs r := by
     intro r
-    simp only [hs₃, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hg₂.r7, s2_45, hg₂.r0, r12,
-      Nat.mod_eq_of_lt (show B + (n - 1) * T < W by omega), hm₂, hm₁, hV0,
-      Nat.mod_eq_of_lt (hVW 0 Nat.two_pow_pos), Nat.zero_mod, Nat.add_zero,
-      Nat.mod_eq_of_lt (show 2 ^ d < W by omega)]
-    split_ifs <;> simp_all
+    have h7' : s₂.regs 7 = B := hg₂.r7
+    have h0' : s₂.regs 0 = 0 := hg₂.r0
+    have hc0 := hVW 0 (Nat.two_pow_pos d)
+    have hBn : B + (n - 1) * T < W := by omega
+    have hdW : 2 ^ d < W := by omega
+    simp (disch := omega) [hs₃, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval,
+      Nat.mod_eq_of_lt, h7', h0', s2_45, r12, hm₂, hm₁, hV0]
   have hm₃ : s₃.mem = st.mem := by simp [hs₃, seqs, Stmt.eval, hm₂, hm₁]
   have g₃ : ∀ r, r ∉ [14, 15, 30, 42, 43] → s₃.regs r = s₂.regs r := by
     intro r hr
@@ -182,7 +188,7 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
   -- step 5: the cost and the start of the backtracking
   set s₅ := (seqs [.store 0 42, movR 14 43, movR 9 4]).eval W rd s₄ with hs₅
   have hex₅ := exec_eval W rd (seqs [.store 0 42, movR 14 43, movR 9 4])
-    (loopFree_seqs _ (by simp [Stmt.LoopFree])) s₄
+    (of_decide_eq_true rfl) s₄
   have hk₅ : (seqs [.store 0 42, movR 14 43, movR 9 4]).steps W rd s₄ = 3 := by
     simp [seqs, Stmt.steps]
   have hcostW : maskCost M rows last Ps < W := hVW Ps r43
@@ -191,8 +197,9 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
     simp only [hs₅, seqs, Stmt.eval, writeWord_apply, hg₄.r0, r42, Nat.mod_eq_of_lt hcostW, hm₄,
       hm₃]
   have r14 : s₅.regs 14 = Ps := by
-    simp [hs₅, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hg₄.r0,
-      Nat.mod_eq_of_lt (show Ps < W by omega)]
+    have hPsW : s₄.regs 43 < W := by omega
+    simp (disch := omega) [hs₅, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hg₄.r0,
+      Nat.mod_eq_of_lt, hPs]
   have r9 : s₅.regs 9 = n := by
     simp [hs₅, seqs, Stmt.eval, writeWord_apply, Arithmetic.eval, hg₄.r0, hg₄.r4,
       Nat.mod_eq_of_lt (show n < W by omega)]
@@ -218,6 +225,7 @@ theorem exec_finish (h : IndexedCoverage M rows) (W : ℕ) (st : State) (hn : 1 
     Exec.seq (hk₁ ▸ hex₁) (Exec.seq hex₂ (Exec.seq (hk₃ ▸ hex₃) (Exec.seq hex₄
       (Exec.seq (hk₅ ▸ hex₅) hex₆)))), ?_, hchain, ?_, ?_, ?_⟩
   · unfold finishBound
+    rw [← ht] at hk₆
     have : 2 ^ d * 11 ≤ 11 * T := by omega
     omega
   · obtain ⟨h0, hg', hh⟩ := hinv₆
