@@ -19,7 +19,7 @@ Recall that $\pi$ is **dihedral** (monomial) if there exists a nontrivial quadra
 
 - Define a global adjoint lift $A(\pi)$ of $\pi$ as an irreducible admissible representation $\bigotimes'_v A_v$ of $\mathrm{GL}_3(\mathbb A_K)$ for which $A_v$ is a [local adjoint lift](gelbart-jacquet-local-adjoint-lift.md) of $\pi_v$ at every place $v$ (Gelbart and Jacquet, 1978, §3.6)
 - Prove that a local adjoint lift of an irreducible admissible representation $\rho$ of $\mathrm{GL}_2(F)$ is also a local adjoint lift of $\rho\otimes\nu$ for every local field $F$ and quasicharacter $\nu$ of $F^\times$ (stated without proof in Gelbart and Jacquet, 1978, §3.1)
-- Prove that every cuspidal automorphic representation of $\mathrm{GL}_2(\mathbb A_K)$ admits an idele class quasicharacter twist that is unitary (not covered in Gelbart and Jacquet, 1978, Theorem 9.3)
+- Prove that every [cuspidal automorphic representation](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md) of $\mathrm{GL}_2(\mathbb A_K)$ admits an idele class quasicharacter twist that is unitary (not covered in Gelbart and Jacquet, 1978, Theorem 9.3)
 - Prove that twisting a global adjoint lift $A(\pi)$ by the central quasicharacter $\omega_\pi$ of $\pi$ gives the local symmetric-square lift at every place (not covered in Gelbart and Jacquet, 1978, §3.1)
 - Prove that a nontrivial idele class character $\eta$ satisfying $\pi\otimes\eta\cong\pi$ satisfies $\eta^2=1$ (stated without proof in Gelbart and Jacquet, 1978, §3.7)
 - Prove that two local adjoint lifts of the same irreducible admissible representation of $\mathrm{GL}_2(F)$ are equivalent when $F=\mathbb R$ or $F=\mathbb C$ (stated without proof in Gelbart and Jacquet, 1978, Proposition 3.2)
