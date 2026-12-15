@@ -387,7 +387,7 @@ private lemma bucket_comparisons_measurable (n : ℕ) (i : ℕ) :
     at hcomp
   simpa only [hlist] using hcomp
 
-private lemma actual_time_filter_eq {n : ℕ} (_hn : 0 < n) (ω : Fin n → ℝ)
+private lemma actual_time_filter_eq {n : ℕ} (ω : Fin n → ℝ)
     (hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1) :
     (bucketSort (Array.ofFn ω) hx).time = 5 * n +
       ∑ i : Fin n, (TimeM.insertionSort
@@ -442,7 +442,7 @@ private lemma actual_time_measurable (n : ℕ) :
           else 0) := by
       funext ω
       by_cases hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1
-      · simp only [dite_eq_left hx, ite_eq_left hx, actual_time_filter_eq hn ω hx]
+      · simp only [dite_eq_left hx, ite_eq_left hx, actual_time_filter_eq ω hx]
       · simp only [dite_eq_right hx, ite_eq_right hx]
     rw [hfun]
     exact Measurable.ite (input_valid_measurable n) hc measurable_const
@@ -485,7 +485,7 @@ private lemma actual_time_valid_bounds {n : ℕ} (hn : 0 < n) (ω : Fin n → �
     simpa only [List.length_reverse, ← List.countP_eq_length_filter, Array.toList_ofFn] using
       insertion_comparisons_twice
         ((List.ofFn ω).filter (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val))).reverse
-  rw [actual_time_filter_eq hn ω hx]
+  rw [actual_time_filter_eq ω hx]
   push_cast
   constructor
   · exact le_add_of_nonneg_right (Finset.sum_nonneg (fun i _ => Nat.cast_nonneg _))
