@@ -77,7 +77,7 @@ theorem regularTensorUnitHom_mk (x : rightRegular.{u, v} R) (n : N) :
           (ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N))
           g x)
     _ = _ := by
-      simpa only [AddCommGrpCat.id_apply] using
+      simpa only [g, AddCommGrpCat.id_apply] using
         (ChainComplex.homGroupModule_smul_apply R N (coefficientGroup R N)
           x.down g n)
 

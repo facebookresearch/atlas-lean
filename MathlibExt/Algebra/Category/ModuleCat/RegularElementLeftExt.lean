@@ -166,7 +166,7 @@ instance leftExtTransport_isIso (a : R) : IsIso (leftExtTransport.{u, v} R M a) 
   let E := (extFunctorObj (leftQuotient.{u, v} R a) 1).mapIso
     ((leftOppositeEquivalence.{u, v} R).counitIso.app M)
   change IsIso (b ≫ E.hom)
-  infer_instance
+  exact (asIso b ≪≫ E).isIso_hom
 
 /-- The transport retains the actual positive original left connecting class. -/
 theorem leftExtTransport_class (a : R) (ha : IsRightRegular a) (m : M) :
