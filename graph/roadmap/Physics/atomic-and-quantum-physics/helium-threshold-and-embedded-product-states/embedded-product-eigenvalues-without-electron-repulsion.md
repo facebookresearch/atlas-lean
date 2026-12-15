@@ -1,6 +1,6 @@
 # Embedded product eigenvalues without electron repulsion
 
-Fix the nucleus at the origin, and let $x_1,x_2\in\mathbb R^3$ be the electron coordinates. Use the full spatial Hilbert space $L^2(\mathbb R^6;\mathbb C)$ and the operator domain $H^2(\mathbb R^6;\mathbb C)$. In the normalization with kinetic term $-\Delta$ per electron, write
+Fix the nucleus at the origin, and let $x_1,x_2\in\mathbb R^3$ be the electron coordinates. Use the self-adjoint realization on the full spatial Hilbert space $L^2(\mathbb R^6;\mathbb C)$ and the operator domain $H^2(\mathbb R^6;\mathbb C)$. In the normalization with kinetic term $-\Delta$ per electron, write
 
 $$H_\eta=-\Delta_{x_1}-\Delta_{x_2}-\frac{\gamma}{|x_1|}-\frac{\gamma}{|x_2|}+\frac{\eta}{|x_1-x_2|},\qquad \gamma>0,\quad\eta\ge0.$$
 
@@ -12,6 +12,7 @@ Products of one-electron bound states with these principal indices give the eige
 
 ## Depends on
 
+- [Spectrum and eigenvalues of a closed operator](../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): take order two and exponent two, applied componentwise to real and imaginary parts.
 - [Densely defined Hilbert operators and their adjoints](../../../Analysis/operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
@@ -24,7 +25,7 @@ Products of one-electron bound states with these principal indices give the eige
 
 ## Expansion
 
-Attach the one-electron Coulomb eigenfunctions and levels of Theorem 10.10, (10.64)–(10.65), p. 268. The energy-level formula alone is not an existence theorem for the required eigenvectors.
+Attach the one-electron Coulomb eigenfunctions and levels of Theorem 10.10, (10.64)–(10.65), p. 268. The energy-level formula alone is not an existence theorem for the required eigenvectors. Self-adjointness on the stated domain uses Theorem 11.1, (11.8), p. 277.
 
 ## Sources
 
