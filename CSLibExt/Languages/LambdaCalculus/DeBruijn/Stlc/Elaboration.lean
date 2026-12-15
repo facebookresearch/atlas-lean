@@ -355,53 +355,8 @@ term $r$ in context $\Gamma$ succeeds with type $A$ (and some intrinsically type
 in $\Gamma$), then $r$ has type $A$ in $\Gamma$ under the declarative typing judgment. -/
 theorem elaborate_sound [DecidableEq Base] {raw : RawTm Base} {t : Tm Γ A}
     (h : elaborate Γ raw = some ⟨A, t⟩) : HasType Γ raw A := by
-  induction raw generalizing Γ A with
-  | var n =>
-      simp only [elaborate] at h
-      cases hv : lookupVar Γ n with
-      | none => simp [hv] at h
-      | some result =>
-          obtain ⟨B, x⟩ := result
-          have hs : (some ⟨B, Tm.var x⟩ : Option (Checked Base Γ)) =
-              some ⟨A, t⟩ := by simpa [hv] using h
-          have hBA := congrArg Sigma.fst (Option.some.inj hs)
-          change B = A at hBA
-          subst A
-          exact .var hv
-  | lam B body ih =>
-      simp only [elaborate] at h
-      cases hb : elaborate (B :: Γ) body with
-      | none => simp [hb] at h
-      | some result =>
-          obtain ⟨C, body'⟩ := result
-          have hs : (some ⟨B ⇒ C, Tm.lam body'⟩ : Option (Checked Base Γ)) =
-              some ⟨A, t⟩ := by simpa [hb] using h
-          have hty := congrArg Sigma.fst (Option.some.inj hs)
-          change (B ⇒ C) = A at hty
-          subst A
-          exact .lam (ih hb)
-  | app f a ihf iha =>
-      simp only [elaborate] at h
-      cases hf : elaborate Γ f with
-      | none => simp [hf] at h
-      | some result =>
-          obtain ⟨F, f'⟩ := result
-          cases F with
-          | base b => simp [hf] at h
-          | arr B C =>
-              cases ha : elaborate Γ a with
-              | none => simp [hf, ha] at h
-              | some result =>
-                  obtain ⟨B', a'⟩ := result
-                  by_cases heq : B' = B
-                  · subst B'
-                    have hs : (some ⟨C, Tm.app f' a'⟩ : Option (Checked Base Γ)) =
-                        some ⟨A, t⟩ := by simpa [hf, ha] using h
-                    have hty := congrArg Sigma.fst (Option.some.inj hs)
-                    change C = A at hty
-                    subst A
-                    exact .app (ihf hf) (iha ha)
-                  · simp [hf, ha, heq] at h
+  obtain rfl := elaborate_faithful h
+  exact HasType.erase t
 
 /-- **Declarative typing agrees with elaboration.** Assume equality of base types is decidable.
 For every context $\Gamma$, raw term $t$ and type $A$, the declarative typing judgment
@@ -482,13 +437,13 @@ normal form of $t$ computed by normalization by evaluation. -/
     normalizeRaw (Base := Base) Γ t.erase = some ⟨A, (normalizeTm t).erase⟩ := by
   simp [normalizeRaw]
 
-/-- **Raw normalization reports the inferred type.** Let the base types have decidable
-equality, let $\Gamma$ be a context of simple types and let $r$ be a raw term. If normalizing
-$r$ in $\Gamma$ succeeds and returns a type $A$ together with a raw term, then type inference
-for $r$ in $\Gamma$ returns $A$. -/
-theorem normalizeRaw_type [DecidableEq Base] {raw normalized : RawTm Base}
+/-- **Inversion of successful raw normalization.** Assume equality of base types is decidable.
+If raw normalization of a raw term $r$ in context $\Gamma$ succeeds with a type $A$ and a raw
+term $r'$, then elaborating $r$ in $\Gamma$ succeeds with $A$ and some intrinsically typed term
+$t$ of type $A$ in $\Gamma$, and $r'$ is the erasure of the normal form of $t$. -/
+private theorem normalizeRaw_eq_some [DecidableEq Base] {raw normalized : RawTm Base}
     (h : normalizeRaw Γ raw = some ⟨A, normalized⟩) :
-    infer Γ raw = some A := by
+    ∃ t : Tm Γ A, elaborate Γ raw = some ⟨A, t⟩ ∧ normalized = (normalizeTm t).erase := by
   unfold normalizeRaw at h
   cases he : elaborate Γ raw with
   | none => simp [he] at h
@@ -496,7 +451,17 @@ theorem normalizeRaw_type [DecidableEq Base] {raw normalized : RawTm Base}
       obtain ⟨B, t⟩ := result
       simp [he] at h
       rcases h with ⟨rfl, rfl⟩
-      simp [infer, he]
+      exact ⟨t, rfl, rfl⟩
+
+/-- **Raw normalization reports the inferred type.** Let the base types have decidable
+equality, let $\Gamma$ be a context of simple types and let $r$ be a raw term. If normalizing
+$r$ in $\Gamma$ succeeds and returns a type $A$ together with a raw term, then type inference
+for $r$ in $\Gamma$ returns $A$. -/
+theorem normalizeRaw_type [DecidableEq Base] {raw normalized : RawTm Base}
+    (h : normalizeRaw Γ raw = some ⟨A, normalized⟩) :
+    infer Γ raw = some A := by
+  obtain ⟨t, he, -⟩ := normalizeRaw_eq_some h
+  simp [infer, he]
 
 /-- **Raw normalization produces well-typed terms.** Assume equality of base types is
 decidable. For every context $\Gamma$ and raw term $t$, if raw normalization of $t$ in $\Gamma$
@@ -505,14 +470,8 @@ $\Gamma \vdash t' : A$ holds. -/
 theorem normalizeRaw_hasType [DecidableEq Base] {raw normalized : RawTm Base}
     (h : normalizeRaw Γ raw = some ⟨A, normalized⟩) :
     HasType Γ normalized A := by
-  unfold normalizeRaw at h
-  cases he : elaborate Γ raw with
-  | none => simp [he] at h
-  | some result =>
-      obtain ⟨B, t⟩ := result
-      simp [he] at h
-      rcases h with ⟨rfl, rfl⟩
-      exact HasType.erase (normalizeTm t)
+  obtain ⟨t, -, rfl⟩ := normalizeRaw_eq_some h
+  exact HasType.erase (normalizeTm t)
 
 /-- **Raw normalization is idempotent.** Assume equality of base types is decidable. For every
 context $\Gamma$ and raw term $t$, if raw normalization of $t$ in $\Gamma$ succeeds with a type
@@ -522,13 +481,7 @@ theorem normalizeRaw_idempotent [DecidableEq Base]
     {raw normalized : RawTm Base}
     (h : normalizeRaw Γ raw = some ⟨A, normalized⟩) :
     normalizeRaw Γ normalized = some ⟨A, normalized⟩ := by
-  unfold normalizeRaw at h
-  cases he : elaborate Γ raw with
-  | none => simp [he] at h
-  | some result =>
-      obtain ⟨B, t⟩ := result
-      simp [he] at h
-      rcases h with ⟨rfl, rfl⟩
-      simp [normalizeRaw]
+  obtain ⟨t, -, rfl⟩ := normalizeRaw_eq_some h
+  simp [normalizeRaw]
 
 end Cslib.Languages.LambdaCalculus.Stlc

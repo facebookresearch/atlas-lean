@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/HypercubeHexagonFreeErdosProblem666Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "96fec864e88e4266802d009e383dfc22485aebd10c9add34b4f78fd6f23e3306", "rationale": "Move the density statement and its proved refutation to HypercubeExtremal and publicly re-export them through the existing import. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "acf7e5e54463e57e766a38ceaa7964e544352ab76c55e26f8dd4353f63065697"}
-  ]
-}

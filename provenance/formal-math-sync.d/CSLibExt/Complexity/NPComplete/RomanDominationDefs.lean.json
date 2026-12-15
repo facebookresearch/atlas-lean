@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/RomanDominationDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa06e29af3184f12c974baa20273d91d7d34e633ab69246584a89870613ac451", "rationale": "Moved `RomanDominationInstance`, `Graph`, `WellFormed`, `RomanDominationFeasible`, `romanDominationDec` from WantedExt/Complexity/NPComplete/RomanDominationWanted.lean, preserving their names and definitions."}
-  ]
-}

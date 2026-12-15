@@ -221,9 +221,9 @@ private lemma nilpotent_order_le (N : Subgroup G) [Group.IsNilpotent N] : Nat.ca
   rw [card_lifts] at hbound
   omega
 
-/-- **The class number can exceed the order of every nilpotent subgroup.** There is a finite group
-$G$ such that the number $k(G)$ of conjugacy classes of $G$ is greater than $|N|$ for every
-nilpotent subgroup $N$ of $G$.
+/-- **Negation of the Liebeck–Pyber nilpotent subgroup bound on the class number, as a statement.**
+There is a finite group $G$ such that the number $k(G)$ of conjugacy classes of $G$ is greater than
+$|N|$ for every nilpotent subgroup $N$ of $G$.
 
 Source: E. I. Khukhro and V. D. Mazurov (eds.),
 Unsolved Problems in Group Theory: The Kourovka Notebook, 21st issue, arXiv:1401.0300v49 (2026),

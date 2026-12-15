@@ -18,11 +18,15 @@ namespace RandomReshuffling
 
 open scoped ENNReal
 
+-- An index below an epoch boundary `t ≤ T` is an epoch index below `T`.
+theorem orderPrefix_lt (T : ℕ) (t : Fin (T + 1)) (j : Fin t.val) : j.val < T :=
+  Nat.lt_of_lt_of_le j.isLt (Nat.lt_succ_iff.mp t.isLt)
+
 /-- **Order prefix.** For an order history `ω` of `T` epochs and an epoch boundary `t ≤ T`, the
 orders `ω 0, …, ω (t - 1)` of the epochs before `t`; for `t = 0` it is the empty history. -/
 def orderPrefix (n T : ℕ) (ω : Fin T → Equiv.Perm (Fin n)) (t : Fin (T + 1)) :
     Fin t.val → Equiv.Perm (Fin n) :=
-  fun j => ω ⟨j.val, by omega⟩
+  fun j => ω ⟨j.val, orderPrefix_lt T t j⟩
 
 /-- **Conditional law of the next reshuffling order.** Let `n ≥ 1`, let `f k : ℝ^d → ℝ` be
 differentiable for each label `k : Fin n` (label `k + 1` in one-based notation), and fix a step

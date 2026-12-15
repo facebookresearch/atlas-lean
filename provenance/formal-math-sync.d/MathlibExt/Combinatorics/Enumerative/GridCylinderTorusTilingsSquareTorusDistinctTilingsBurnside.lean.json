@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/GridCylinderTorusTilingsSquareTorusDistinctTilingsBurnside.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bad62f8cf316cc719ab93db420428df4fee6c76409df68dc536727d001d0b21e", "rationale": "Moved `squareCellAction` from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean when `squareTorus_distinctTilings_burnside` was proved, preserving their names, definitions and statements. Also: Corrected the source citation of the square cell action to Definition 2 (p. 6) of the cited article and noted that the article writes the action on the right."}
-  ]
-}

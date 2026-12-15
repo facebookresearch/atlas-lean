@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ComplementedInfiniteAbelianSubgroupsKourovka5Problem62Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d19eedbc5913b6a43071b8d2e0e2096f490c2b2d62132b56c38dfe49759ab93f", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 4c71918f9 (Share IsLocallyFinite via GroupClassesShared; use IsMulTorsionFree). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "740ab7d7451c6717c1324d42063135652e9a27019dbb584a9376fe4d3e93ed25"}
-  ]
-}

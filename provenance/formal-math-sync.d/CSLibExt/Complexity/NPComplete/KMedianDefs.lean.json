@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/KMedianDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1ad0ec2707bd1dd48f91e48fd1de3a3c6507872f3112291cd7433cb7dbd4f05e", "rationale": "Moved `KMedianInstance`, `WellFormed`, `KMedianFeasible`, `kMedianDec` from WantedExt/Complexity/NPComplete/KMedianWanted.lean, preserving their names and definitions. Also: Include the problem representation and encoding in the production module documentation."}
-  ]
-}

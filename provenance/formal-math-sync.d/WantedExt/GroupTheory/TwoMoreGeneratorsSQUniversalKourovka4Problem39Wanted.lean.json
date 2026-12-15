@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TwoMoreGeneratorsSQUniversalKourovka4Problem39Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1a0a7dab1566f8d6a39aa39f2d311f9a2452baf8ce9c4e7660374a177f0bb49e", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e2e65bf4f7ea0637879312479f77c4bba2e3999f4ad9e5bfc61661cdd5aa1e84"}
-  ]
-}

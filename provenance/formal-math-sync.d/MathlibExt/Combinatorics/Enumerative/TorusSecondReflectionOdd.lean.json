@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/TorusSecondReflectionOdd.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb4565b06315bf36100ae8f9344016b817187abda6cd76c665e2bcfe11e43fab", "rationale": "Move the two odd second-reflection statements and docstrings from the wanted module and prove Kagey and Keehn’s Theorems 36 (odd second reflection) and 38 (Equation (41)) using transposition of shifted fixed tilings and the proved first-reflection count."}
-  ]
-}

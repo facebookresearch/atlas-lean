@@ -23,6 +23,7 @@ public import MathlibExt.Combinatorics.Words.AntitoneRelativePosition
 public import MathlibExt.Combinatorics.Words.BalancedPrefixPositions
 public import MathlibExt.Combinatorics.Words.BoundedRunPositions
 public import MathlibExt.Combinatorics.Words.ClonedWordPositions
+public import MathlibExt.Combinatorics.Words.EquilibriousDeletion
 public import MathlibExt.Combinatorics.Words.EquilibriousWord
 public import MathlibExt.Combinatorics.Words.FibonacciIccanobiF
 public import MathlibExt.Combinatorics.Words.GoldenEigenvector
@@ -31,12 +32,14 @@ public import MathlibExt.Combinatorics.Words.MetallicEigenvector
 public import MathlibExt.Combinatorics.Words.MonotoneRelativePosition
 public import MathlibExt.Combinatorics.Words.PeriodicRelativePosition
 public import MathlibExt.Combinatorics.Words.PisaEigenvector
+public import MathlibExt.Combinatorics.Words.PisaPositionReconstruction
 public import MathlibExt.Combinatorics.Words.PisaRelativePosition
 public import MathlibExt.Combinatorics.Words.RelativePositionBinaryWords
 public import MathlibExt.Combinatorics.Words.RelativePositionFrequency
 public import MathlibExt.Combinatorics.Words.RelativePositionIncrements
 public import MathlibExt.Combinatorics.Words.RelativePositionInjective
 public import MathlibExt.Combinatorics.Words.RelativePositionRuns
+public import MathlibExt.Combinatorics.Words.ReversedFibonacciLimits
 public import MathlibExt.Combinatorics.Words.FibonacciSwitch
 public import MathlibExt.Combinatorics.Words.SubstitutionImageFrequency
 public import MathlibExt.Combinatorics.Words.FibonacciLetterPositions
@@ -49,6 +52,7 @@ public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositi
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffIsomorphicIffFibonacci
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacciReflect
 public import MathlibExt.Combinatorics.RelativePositionBinaryWordsRelativePositionEventuallyEqLinear
+public import MathlibExt.Combinatorics.RelativePositionBinaryWordsLetterPositionDiffCodingsIffFibonacci
 
 /-!
 # Relative position in binary words (Coons–Ramsey–Strungaru)
@@ -75,22 +79,6 @@ The Fibonacci word `f = abaab⋯` is `fun i => !fibInf i` (`fibInf` encodes `a` 
 namespace MetaMathlibExt
 
 @[expose] public section
-
-/-- **Prepending an equilibrious word is undone by deletion.** Let $u$ be a finite word in the
-letters $a$ and $b$ of length $2k$. Then $u$ is equilibrious, that is, $a$ and $b$ occur equally
-often in $u$, if and only if $D^k(uw) = w$ for every infinite binary word $w$ in which both
-letters occur infinitely often, where $D$ deletes the first $b$ and the first $a$ of a word.
-
-Here $a$ and $b$ play the roles of the letters $0$ and $1$ in the definition of equilibrious
-words.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Lemma 21
-(`jis-2025-25.1.5-lem-21`). -/
-public theorem_wanted isEquilibriousWord_iff_deletion_iterate_prepend (u : List Bool) {k : ℕ}
-    (hu : u.length = 2 * k) :
-    IsEquilibriousWord (u.map fun x => if x then 0 else 1) ↔
-      ∀ w, BothLettersInfinite w → deletion^[k] (u ++ₛ w) = w
 
 open Filter Topology in
 /-- **The frequency of $b$ from the growth of the relative position.** Let $w$ be an infinite
@@ -140,90 +128,6 @@ public theorem_wanted relativePosition_letterPosition_mean_values {w : ℕ → B
           Tendsto Q atTop (𝓝 (((2 - x + Real.sqrt (4 + x ^ 2)) / 2 : ℝ) : EReal))) ∧
       (Tendsto R atTop (𝓝 ⊤) → Tendsto P atTop (𝓝 ⊤) ∧ Tendsto Q atTop (𝓝 1)) ∧
       (Tendsto R atTop (𝓝 ⊥) → Tendsto P atTop (𝓝 1) ∧ Tendsto Q atTop (𝓝 ⊤))
-
-/-- **Gap codings single out the Fibonacci word among words starting with $a$.** Let
-$w = \ell_0 \ell_1 \ell_2 \cdots$ be an infinite binary word over the letters $a$ and $b$ in which
-both letters occur infinitely often and $\ell_0 = a$. For a letter $\alpha$ let $p_\alpha(n)$ be
-the position (counting from $0$) of the $n$-th occurrence of $\alpha$ in $w$ and
-$\Delta p_\alpha(n) = p_\alpha(n+1) - p_\alpha(n)$. Call $\Delta p_a$ and $\Delta p_b$ codings of
-$w$ if there are maps $\sigma_a, \sigma_b$ from $\{a, b\}$ to the natural numbers with
-$\Delta p_a(n) = \sigma_a(\ell_{n-1})$ and $\Delta p_b(n) = \sigma_b(\ell_{n-1})$ for all
-$n \ge 1$, and injective codings if moreover $\sigma_a$ and $\sigma_b$ are injective. Let
-$f = abaab\cdots$ be the infinite Fibonacci word written with $a$ for $0$ and $b$ for $1$. Then
-$\Delta p_a$ and $\Delta p_b$ are codings of $w$ if and only if $w = f$ or $w = (ab)^\omega$, and
-they are injective codings of $w$ if and only if $w = f$.
-
-The second part drops the paper's word "aperiodic": for $(ab)^\omega$ the sequences $\Delta p_a$
-and $\Delta p_b$ are constant, so they are not injective codings, and the characterization holds
-for every such $w$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 46
-(`jis-2025-25.1.5-thm-46`). -/
-public theorem_wanted letterPosition_diff_codings_iff_fibonacci {w : ℕ → Bool}
-    (hw : BothLettersInfinite w) (h₀ : w 0 = true) :
-    ((∃ σa σb : Bool → ℕ, ∀ n, 1 ≤ n →
-        letterPosition w true (n + 1) - letterPosition w true n = σa (w (n - 1)) ∧
-          letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) ↔
-        w = (fun i => !fibInf i) ∨ w = fun i => decide (i % 2 = 0)) ∧
-      ((∃ σa σb : Bool → ℕ, Function.Injective σa ∧ Function.Injective σb ∧
-        ∀ n, 1 ≤ n →
-        letterPosition w true (n + 1) - letterPosition w true n = σa (w (n - 1)) ∧
-          letterPosition w false (n + 1) - letterPosition w false n = σb (w (n - 1))) ↔
-        w = (fun i => !fibInf i))
-
-/-- **The iccanobiF iterates approximate $abf$ and $baf$.** Let $f = abaab\cdots$ be the
-Fibonacci word, the infinite Fibonacci word with each $0$ written as $a$ and each $1$ as $b$,
-and let $\varrho_F'$ be the iccanobiF substitution $a \mapsto ba$, $b \mapsto a$, extended to
-finite words by concatenation. For every $n \ge 0$, the word $(\varrho_F')^{2n}(a)$ is a prefix
-of the infinite word $abf$ and $(\varrho_F')^{2n}(b)$ is a prefix of $baf$, and for every $N$
-there is an $n$ such that $(\varrho_F')^{2n}(a)$ and $(\varrho_F')^{2n}(b)$ both have length at
-least $N$. Moreover, the relative position functions of $abf$ and $baf$ satisfy
-$r_{abf}(1) = 1$, $r_{baf}(1) = -1$ and $r_{abf}(n) = r_{baf}(n) = n - 1$ for every $n \ge 2$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 53
-(`jis-2025-25.1.5-thm-53`). -/
-public theorem_wanted iccanobiF_fixed_points :
-    let f := (fun i => !fibInf i)
-    let it := fun (n : ℕ) (x : Bool) => (fun u : List Bool => u.flatMap fun x => if x then [false,
-        true] else [true])^[2 * n] [x]
-    (∀ n i, i < (it n true).length → (it n true).getD i false = ([true, false] ++ₛ f) i) ∧
-      (∀ n i, i < (it n false).length → (it n false).getD i false = ([false, true] ++ₛ f) i) ∧
-      (∀ N, ∃ n, N ≤ (it n true).length ∧ N ≤ (it n false).length) ∧
-      relativePosition ([true, false] ++ₛ f) 1 = 1 ∧
-      relativePosition ([false, true] ++ₛ f) 1 = -1 ∧
-      ∀ n, 2 ≤ n → relativePosition ([true, false] ++ₛ f) n = n - 1 ∧
-        relativePosition ([false, true] ++ₛ f) n = n - 1
-
-
-/-- **Position identities for the extended Pisa substitution.** Let $k \ge 1$, $l \ge 0$ and
-$m \ge 1$ be natural numbers, let $\sigma$ be the substitution $a \mapsto a^k b a^l$,
-$b \mapsto a^m$, and let $w$ be a one-sided fixed point of $\sigma$ (so $\sigma(w) = w$) that
-begins with $a$. For an infinite word $v$ over $\{a, b\}$ and $n \ge 1$, let $p_a(n)$ and
-$p_b(n)$ be the positions (counted from $0$) of the $n$-th $a$ and the $n$-th $b$ in $v$, and let
-$r(n) = p_b(n) - p_a(n)$. Then for $v = w$ and every $n \ge 1$,
-$$p_b(n) = m\,p_a(n) + (k + l + 1 - m)n + m - l - 1$$
-and
-$$r(n) = (m - 1)p_a(n) + (k + l + 1 - m)n + m - l - 1.$$
-Moreover, every infinite word $v$ over $\{a, b\}$ in which both letters occur infinitely often
-and whose functions $r$ and $p_a$ satisfy the second identity for all $n \ge 1$ equals $w$.
-
-Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in
-Binary Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5, Theorem 57
-(`jis-2025-25.1.5-thm-57`). -/
-public theorem_wanted pisa_letterPosition_identity (k l m : ℕ) (hk : 1 ≤ k) (hm : 1 ≤ m)
-    {w : ℕ → Bool} (hfix : IsSubstitutionImage (fun x : Bool => if x then List.replicate k true ++
-        [false] ++ List.replicate l true else List.replicate m true) w w)
-    (h₀ : w 0 = true) :
-    (∀ n, 1 ≤ n → (letterPosition w false n : ℤ) =
-        m * letterPosition w true n + (k + l + 1 - m : ℤ) * n + m - l - 1) ∧
-      (∀ n, 1 ≤ n → relativePosition w n =
-        (m - 1 : ℤ) * letterPosition w true n + (k + l + 1 - m : ℤ) * n + m - l - 1) ∧
-      ∀ w' : ℕ → Bool, BothLettersInfinite w' →
-        (∀ n, 1 ≤ n → relativePosition w' n =
-          (m - 1 : ℤ) * letterPosition w' true n + (k + l + 1 - m : ℤ) * n + m - l - 1) →
-        w' = w
 
 open Filter Topology in
 /-- **Relative position asymptotic to $n$ and the golden ratio.** Let $\varrho$ be a substitution

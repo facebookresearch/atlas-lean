@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/QuasiNilpotentMaximalSubgroupsKourovka2Problem3Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1b9ae40d972bfd64fe661db1e5ed3dfd0e64a36bdab931a0c0fa12a039f75d51", "rationale": "Re-export the unchanged definitions and the proved refutation of Kourovka Notebook Problem 2.3 from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "15d2583fd3e5670135289a11552fa14b1919a0e042721cba1358a395340f84f8"}
-  ]
-}

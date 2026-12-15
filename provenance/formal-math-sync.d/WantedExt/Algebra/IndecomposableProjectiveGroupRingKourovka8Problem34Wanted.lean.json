@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/IndecomposableProjectiveGroupRingKourovka8Problem34Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc0e56d9210af40a87223b9f9bf2a898d411c977715d3e4477a5c11761bf8d54", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "58fb6fd2d1fb4fa6a52dd6e8e3f22d28b5288bad352c4226636fe77f1e8cebfc"}
-  ]
-}

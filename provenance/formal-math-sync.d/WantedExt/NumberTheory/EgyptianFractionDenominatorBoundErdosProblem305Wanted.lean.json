@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/EgyptianFractionDenominatorBoundErdosProblem305Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "576f90a614615f8543c3c17ac4c24ad56fd4ece78f30e950a8a46ac8f5b408f7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "8ad588315cb01c269e82041c6a89f409d14517b6669c1884f994c16dc3523f02"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Convex/LinearProgrammingDuality.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1c0b0c8e705d0965bb6f6679d74b4f3899a9afb5f633957763c1efa30879c8c2", "rationale": "Export real matrix Farkas alternatives and finite-cone closedness; add boundary tests for the public interface. Also: Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "93403a149338a86f390d634ab67903ba0b03bcb1522140654129141cce80441d"}
-  ]
-}

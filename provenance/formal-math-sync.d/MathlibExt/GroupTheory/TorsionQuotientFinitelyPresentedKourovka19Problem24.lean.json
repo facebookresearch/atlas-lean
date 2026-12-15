@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/TorsionQuotientFinitelyPresentedKourovka19Problem24.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ebd1e405928666887a1dc7d54137ae5df0187aa880dbd89d911d9f3dadca0b8b", "rationale": "Moved from WantedExt/GroupTheory/TorsionQuotientFinitelyPresentedKourovka19Problem24Wanted.lean when the wanted statement was proved; same names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

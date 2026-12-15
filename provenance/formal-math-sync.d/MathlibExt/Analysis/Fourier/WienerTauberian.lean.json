@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Fourier/WienerTauberian.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f8a376898aead466bb67518bf60cc8e7ff2ac97e0fe542ecf7a0aa0d17ffd3c4", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "e7cc0af33ca79cbc6b8a2bd92f69b6c7b51b03fba7969a1a05f353b55c9ff210"}
-  ]
-}

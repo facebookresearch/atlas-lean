@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/Calculus/TaylorCoefficientCompositionWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7fac98539b661e7bb25d844d3cffe7aae94bc786aac9af16ec4fdd6a3d1a0982", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #992). Also: Move the proved `taylorCoeff_comp_eq_sum_partitions` to MathlibExt/Analysis/Calculus/TaylorCoefficientComposition.lean and re-export it here. Also: Move the proved `tsum_strictDecreasing_prod_inv_odd_sq_eq` to MathlibExt/NumberTheory/MultipleZeta/OddSquareStrictSums.lean and re-export it here. Also: Retire `tsum_weaklyDecreasing_prod_inv_odd_sq_eq` and re-export its proof through the existing public import. Also: Move the proved `starValue_replicate_two_eq` to MathlibExt/Analysis/Calculus/TaylorCoefficientCompositionStarValueReplicateTwoEq.lean and re-export it here.", "upstream_sha256": "2ddf09cea531000c0ab4bf6423ce80ec60285253efec8e44938e12ca9fd6afa1"}
-  ]
-}

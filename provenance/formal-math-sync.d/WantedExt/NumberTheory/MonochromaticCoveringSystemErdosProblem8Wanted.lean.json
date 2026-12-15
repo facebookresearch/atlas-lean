@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/MonochromaticCoveringSystemErdosProblem8Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "78ce50a6104a517f1707e26143412c46df3d8746733828922a4bc0cb27ed3128", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f306973e5ac4e4720a6b9159966b2c92e38bdfce6b0c67d6759dc24406960046"}
-  ]
-}

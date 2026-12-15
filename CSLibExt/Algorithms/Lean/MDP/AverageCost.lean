@@ -238,8 +238,11 @@ theorem average_cost_verification {M : MDP S A ℝ} (hM : M.Stochastic) {g : ℝ
             atTop (𝓝 g) := by
   set B := ∑ s, |h s|
   set C := ∑ s, ∑ a, |M.reward s a|
-  have hB (s : S) : |h s| ≤ B :=
-    Finset.single_le_sum (fun s _ => abs_nonneg (h s)) (Finset.mem_univ s)
+  -- `h` at the initial state and its expectation after `N` steps differ by at most `2 B`.
+  have hB (π : HistoryPolicy (fun _ : S => (Set.univ : Set A))) (s₀ : S) (N : ℕ) :
+      |h s₀ - stateMean M hM π s₀ h N| ≤ 2 * B := by
+    have := Finset.single_le_sum (fun s _ => abs_nonneg (h s)) (Finset.mem_univ s₀)
+    linarith [abs_sub (h s₀) (stateMean M hM π s₀ h N), abs_stateMean_le M hM π s₀ h N]
   have hC : 0 ≤ C := Finset.sum_nonneg fun s _ => Finset.sum_nonneg fun a _ => abs_nonneg _
   have hpos {N : ℕ} (hN : 1 ≤ N) : (0 : ℝ) < N := by exact_mod_cast hN
   -- The averages are bounded above by `C`.
@@ -256,31 +259,25 @@ theorem average_cost_verification {M : MDP S A ℝ} (hM : M.Stochastic) {g : ℝ
       (hN : 1 ≤ N) :
       g - 2 * B / N ≤ (∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t) / N := by
     have key := mul_add_le_sum M hM π s₀ hgh N
-    have h₀ := abs_le.1 (hB s₀)
-    have hN' := abs_le.1 (abs_stateMean_le M hM π s₀ h N)
     rw [le_div_iff₀ (hpos hN), sub_mul, div_mul_cancel₀ _ (hpos hN).ne']
-    linarith
+    linarith [abs_le.1 (hB π s₀ N)]
   have ht : Tendsto (fun N : ℕ => 2 * B / N) atTop (𝓝 0) :=
     tendsto_const_div_atTop_nhds_zero_nat _
   refine ⟨fun π s₀ => ?_, fun σ hσ π hπ s₀ => ?_⟩
   · refine le_of_forall_sub_le fun ε hε => le_liminf_of_le (hcobdd π s₀) ?_
     filter_upwards [eventually_ge_atTop 1, (tendsto_order.1 ht).2 ε hε] with N hN hε'
     linarith [hlower π s₀ hN]
-  · -- After `N ≥ 1` steps the average is within `2 B / N` of `g`.
-    have hclose {N : ℕ} (hN : 1 ≤ N) :
-        g - 2 * B / N ≤ (∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t) / N ∧
-          (∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t) / N ≤ g + 2 * B / N := by
+  · -- After `N ≥ 1` steps the average is at most `g + 2 B / N`.
+    have hupper {N : ℕ} (hN : 1 ≤ N) :
+        (∑ t ∈ Finset.range N, π.expectedReward M hM s₀ t) / N ≤ g + 2 * B / N := by
       have key := mul_add_eq_sum M hM π s₀ hσ hπ N
-      have h₀ := abs_le.1 (hB s₀)
-      have hN' := abs_le.1 (abs_stateMean_le M hM π s₀ h N)
-      rw [le_div_iff₀ (hpos hN), div_le_iff₀ (hpos hN), sub_mul, add_mul,
-        div_mul_cancel₀ _ (hpos hN).ne']
-      constructor <;> linarith
+      rw [div_le_iff₀ (hpos hN), add_mul, div_mul_cancel₀ _ (hpos hN).ne']
+      linarith [abs_le.1 (hB π s₀ N)]
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' (by simpa using tendsto_const_nhds.sub ht)
       (by simpa using tendsto_const_nhds.add ht) ?_ ?_
     · filter_upwards [eventually_ge_atTop 1] with N hN
-      exact (hclose hN).1
+      exact hlower π s₀ hN
     · filter_upwards [eventually_ge_atTop 1] with N hN
-      exact (hclose hN).2
+      exact hupper hN
 
 end Cslib.Algorithms.Lean.MarkovDecision

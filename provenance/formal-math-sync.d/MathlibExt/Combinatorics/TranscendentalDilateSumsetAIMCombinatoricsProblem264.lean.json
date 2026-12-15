@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/TranscendentalDilateSumsetAIMCombinatoricsProblem264.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b6041985194b87133276782575a28419e0139404ec76b1a347b8581982f363b", "rationale": "Moved from WantedExt/Combinatorics/TranscendentalDilateSumsetAIMCombinatoricsProblem264Wanted.lean when the wanted statement was proved; same declaration names and statements. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)"}
-  ]
-}

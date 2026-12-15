@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/TripleFactorizationSolubleKourovka6Problem37Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7080b96cb04ed54783cd18730e6f1ae291f69d63543e4d96b2b58f9e933d4bfd", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "de2355284b4e280ab1835eba33226e236cc1c1c8cb42fded9fd2e26f9ee595e2"}
-  ]
-}

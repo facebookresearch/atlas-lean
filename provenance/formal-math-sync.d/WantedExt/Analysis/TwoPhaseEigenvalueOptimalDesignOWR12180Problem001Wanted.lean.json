@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Analysis/TwoPhaseEigenvalueOptimalDesignOWR12180Problem001Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e9c74674264fe0e01694a9dce46d7d83822f2c89203edf3d8de07ad8541a2b88", "rationale": "ATLAS-side docstring edit not in formal-math: the module note and the resolution docstring cite Oberwolfach Reports 9 (2012) by issue and report number, no. 4 (Report 57/2012), instead of no. 57, and the firstEigenvalue docstring describes the raw real Rayleigh infimum (0 for an empty family, for instance for the empty set) and names the hypotheses under which it is the first Dirichlet eigenvalue. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "17223eb994f0b27276b554f31bfb2051d73e299e13eff6e3f713379a495a70bc"}
-  ]
-}
