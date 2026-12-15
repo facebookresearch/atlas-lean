@@ -8,7 +8,7 @@ For each vertex $v$ keep $O(\log n)$ independent $L_0$-sampler sketches of $a_v$
 
 ## Depends on
 
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../semi-streaming-matching-and-vertex-cover/part-02/semi-streaming-graph-model.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../semi-streaming-matching-and-vertex-cover/part-01/semi-streaming-graph-model.md)
 - [Turnstile streams, support size and linear sketches of a frequency vector](turnstile-streams-and-support-size.md)
 - [Spanning forest of an input graph](../../../../graph-algorithms/spanning-trees-flows-matchings/kruskal-s-algorithm/is-spanning-forest.md)
 

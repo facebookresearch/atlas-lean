@@ -1,10 +1,5 @@
 # Semi-Streaming Matching and Vertex Cover (part 2 of 2)
 
-- [Stream Model](stream-model.md)
-- [Correctness](correctness.md)
-- [Failure Bound](failure-bound.md)
-- [Succeeds With High Probability](succeeds-with-high-probability.md)
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)
 - [Dense bipartite Ruzsa-Szemerédi graphs from Behrend's progression-free sets](ruzsa-szemeredi-graphs-from-behrend-sets.md)
 - [Approximate maximum matching and vertex cover in a graph stream](approximate-matching-in-graph-streams.md)
 - [Single-pass greedy maximal matching is a 1/2-approximate matching and 2-approximate vertex cover](single-pass-greedy-maximal-matching.md)

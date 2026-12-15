@@ -9,7 +9,7 @@ If the radius exceeded $2r^*_k$, the $k$ chosen centers and the farthest remaini
 ## Depends on
 
 - [The k-center objective](k-center-objective.md)
-- [Approximation algorithms and approximation ratios](../../lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Sources
 

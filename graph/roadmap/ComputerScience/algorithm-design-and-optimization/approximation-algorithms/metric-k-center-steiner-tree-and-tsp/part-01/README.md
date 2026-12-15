@@ -18,3 +18,5 @@
 - [Optimum](optimum.md)
 - [Optimum eq](optimum-eq.md)
 - [Optimum le radius](optimum-le-radius.md)
+- [Exists optimal centers](exists-optimal-centers.md)
+- [Optimum le iff](optimum-le-iff.md)

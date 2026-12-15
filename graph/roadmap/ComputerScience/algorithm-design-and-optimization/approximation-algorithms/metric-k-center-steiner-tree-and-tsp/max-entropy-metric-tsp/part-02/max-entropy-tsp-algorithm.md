@@ -13,8 +13,8 @@ This is a variant of the algorithm of Oveis Gharan, Saberi and Singh for graphic
 
 - [Subtour elimination LP of a metric TSP instance](../part-01/subtour-elimination-lp.md)
 - [Spanning tree polytope of a connected graph](../part-01/spanning-tree-polytope.md)
-- [Maximum-entropy and lambda-uniform distributions over spanning trees](max-entropy-spanning-tree-distribution.md)
-- [T-joins and the T-join dominant polyhedron](t-join-dominant.md)
+- [Maximum-entropy and lambda-uniform distributions over spanning trees](../part-01/max-entropy-spanning-tree-distribution.md)
+- [T-joins and the T-join dominant polyhedron](../part-01/t-join-dominant.md)
 
 ## Sources
 

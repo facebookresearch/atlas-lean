@@ -1,11 +1,5 @@
 # Semidefinite Rounding for MAX-2SAT and MAX-DICUT (part 2 of 2)
 
-- [Clause Score](clause-score-2.md)
-- [Satisfied Weight](satisfied-weight-2.md)
-- [Maximum Satisfied Weight](maximum-satisfied-weight.md)
-- [Sign Assignment](sign-assignment.md)
-- [Sdp Objective](sdp-objective-3.md)
-- [Vector Objective](vector-objective-3.md)
 - [Relaxation Values](relaxation-values-2.md)
 - [Relaxation Value](relaxation-value-2.md)
 - [Epsilon Optimal](epsilon-optimal-2.md)

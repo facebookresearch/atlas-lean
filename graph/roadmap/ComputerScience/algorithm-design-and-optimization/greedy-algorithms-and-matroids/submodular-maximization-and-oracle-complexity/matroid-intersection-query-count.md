@@ -9,7 +9,7 @@ Sharper count in the common rank (derived; the cited sources do not state it): l
 ## Depends on
 
 - [Value and independence oracle models](value-and-independence-oracle-models.md)
-- [Matroid intersection by augmenting paths](../matroid-greedy-algorithm/matroid-intersection-by-augmenting-paths.md)
+- [Matroid intersection by augmenting paths](../matroid-intersection-by-augmenting-paths.md)
 
 ## Sources
 

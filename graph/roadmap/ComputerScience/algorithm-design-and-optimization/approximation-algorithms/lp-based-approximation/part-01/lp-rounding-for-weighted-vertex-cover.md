@@ -8,7 +8,7 @@ Separately, there is an optimal solution with every coordinate in $\{0,1/2,1\}$.
 
 ## Background
 
-- [Deterministic minimization guarantees](../part-03/is-min-approximation.md)
+- [Deterministic minimization guarantees](../../approximation-guarantees/is-min-approximation.md)
 
 ## Expansion
 

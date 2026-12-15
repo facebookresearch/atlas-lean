@@ -16,3 +16,7 @@
 - [Chi Square Ratio measure le exp](chi-square-ratio-measure-le-exp.md)
 - [Chi Square Ratio measure ge exp](chi-square-ratio-measure-ge-exp.md)
 - [Chi Square Ratio measure le one sub](chi-square-ratio-measure-le-one-sub.md)
+- [Chi Square Ratio measure ge one add](chi-square-ratio-measure-ge-one-add.md)
+- [Linearity for the random cut weight](integral-cut-weight.md)
+- [Expected cut weight of pairwise independent fair bits](integral-cut-weight-of-pairwise.md)
+- [Expected cut weight of independent fair bits](integral-cut-weight-of-i-indep-fun.md)

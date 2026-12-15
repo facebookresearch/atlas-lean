@@ -16,7 +16,7 @@ $$
 
 ## Depends on
 
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/semi-streaming-matching-and-vertex-cover/part-02/semi-streaming-graph-model.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/sketching-streaming-and-sublinear-algorithms/semi-streaming-matching-and-vertex-cover/part-01/semi-streaming-graph-model.md)
 - [Randomized streaming algorithm with $s$ bits of memory](../../../ComputerScience/algorithmic-models-and-classical-problems/streaming-sketching-and-sublinear-algorithms/frequency-moments-of-data-streams/streaming-algorithm.md)
 
 ## Proof depends on

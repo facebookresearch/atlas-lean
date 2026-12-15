@@ -8,7 +8,7 @@ Brooks' theorem guarantees existence. The algorithm samples small palettes as in
 
 ## Depends on
 
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../semi-streaming-matching-and-vertex-cover/part-02/semi-streaming-graph-model.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../semi-streaming-matching-and-vertex-cover/part-01/semi-streaming-graph-model.md)
 
 ## Proof depends on
 

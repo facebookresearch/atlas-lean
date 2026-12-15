@@ -18,3 +18,5 @@
 - [Run](run.md)
 - [Cost](cost.md)
 - [Frequency](frequency.md)
+- [Dual Value](dual-value.md)
+- [Fractional Cover](fractional-cover.md)

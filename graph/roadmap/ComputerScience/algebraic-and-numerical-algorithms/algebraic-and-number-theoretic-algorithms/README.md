@@ -4,6 +4,7 @@ Fast integer, polynomial and matrix multiplication (Karatsuba, FFT/NTT, Strassen
 
 - [The AKS Primality Test on the Word RAM](aks-primality-on-the-word-ram/README.md)
 - [Communication lower bounds](communication-lower-bounds/README.md)
+- [Eratosthenes Sieve](eratosthenes-sieve/README.md)
 - [Fast Fourier transform](fast-fourier-transform/README.md)
 - [Horner's method](horner-s-method/README.md)
 - [Karatsuba algorithm](karatsuba-algorithm/README.md)

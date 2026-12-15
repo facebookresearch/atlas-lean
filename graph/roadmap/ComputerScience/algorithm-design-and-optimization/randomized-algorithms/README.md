@@ -1,6 +1,6 @@
 # Randomized algorithms and probabilistic analysis
 
-Probabilistic analysis of algorithms, balls-into-bins, shuffling, Karger minimum cut, Freivalds, algebraic matching, planted clique, property testing and Moser–Tardos.
+Algorithms whose identity is their use of randomness or whose analysis averages over random inputs: expected running time under input distributions, balls into bins, Fisher-Yates shuffling, the hiring problem, Karger's minimum cut, Freivalds' matrix-product check, Monte Carlo estimation, and randomized property testing; streaming and sketching go to Algorithmic models and classical problems.
 
 - [Average-case running time](average-case-running-time/README.md)
 - [Balls into bins](balls-into-bins/README.md)
@@ -11,6 +11,7 @@ Probabilistic analysis of algorithms, balls-into-bins, shuffling, Karger minimum
 - [Monte Carlo estimation and variance reduction](monte-carlo-estimation/README.md)
 - [Probabilistic analysis tools](probabilistic-analysis-tools/README.md)
 - [Property Testing of Graphs and Boolean Functions](property-testing-of-graphs-and-boolean-functions/README.md)
+- [Hash counting over F2](hash-count-identity.md)
 - [Property Testing of Graphs and Boolean Functions](property-testing-of-graphs-and-functions/README.md)
 - [Sampling from Fair Coins and Stability of Oracle Programs](sampling-from-fair-coins-and-oracle-stability/README.md)
 - [Algebraic Perfect-Matching Tests](algebraic-perfect-matching-tests/README.md)

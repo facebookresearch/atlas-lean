@@ -11,7 +11,7 @@ When $v$ is processed, only its already processed neighbors, those with larger $
 ## Depends on
 
 - [The (deg + 1)-list-coloring problem (D1LC)](degree-plus-one-list-coloring.md)
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../semi-streaming-matching-and-vertex-cover/part-02/semi-streaming-graph-model.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../semi-streaming-matching-and-vertex-cover/part-01/semi-streaming-graph-model.md)
 - [The massively parallel computation model](../../../../parallel-algorithms/massively-parallel-computation-graph-algorithms/massively-parallel-computation-model.md)
 
 ## Proof depends on

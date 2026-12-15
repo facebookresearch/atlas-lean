@@ -8,7 +8,7 @@ By the weighted matrix-tree theorem $g_{\mu_\lambda}(z)$ is proportional to $\de
 
 ## Depends on
 
-- [Maximum-entropy and lambda-uniform distributions over spanning trees](max-entropy-spanning-tree-distribution.md)
+- [Maximum-entropy and lambda-uniform distributions over spanning trees](../part-01/max-entropy-spanning-tree-distribution.md)
 - [Strongly Rayleigh probability measures on subsets of a ground set](../part-01/strongly-rayleigh-measure.md)
 - [The set of Lorentzian polynomials](../../../../../../Combinatorics/matroid-theory/lorentzian-polynomials/l.md)
 

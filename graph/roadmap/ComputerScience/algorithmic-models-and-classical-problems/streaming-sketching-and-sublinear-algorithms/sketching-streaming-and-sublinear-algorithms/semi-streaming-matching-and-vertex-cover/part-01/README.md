@@ -15,3 +15,8 @@
 - [Random Order Failure](random-order-failure.md)
 - [Algorithm Family](algorithm-family.md)
 - [Has Semi Streaming Space](has-semi-streaming-space.md)
+- [Stream Model](stream-model.md)
+- [Correctness](correctness.md)
+- [Failure Bound](failure-bound.md)
+- [Succeeds With High Probability](succeeds-with-high-probability.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)

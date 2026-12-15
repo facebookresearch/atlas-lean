@@ -15,7 +15,7 @@ Walk backwards from the job finishing last: at every slot either all machines ar
 ## Depends on
 
 - [Greedy schedules with precedence constraints](greedy-precedence-schedules.md)
-- [Approximation algorithms and approximation ratios](../../algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../algorithm-design-and-optimization/approximation-algorithms/approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

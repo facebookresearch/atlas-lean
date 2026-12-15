@@ -1,7 +1,5 @@
 # Metric k-Center, Steiner Tree and TSP Approximation (part 2 of 2)
 
-- [Exists optimal centers](exists-optimal-centers.md)
-- [Optimum le iff](optimum-le-iff.md)
 - [Optimum antitone](optimum-antitone.md)
 - [Optimum lt top](optimum-lt-top.md)
 - [Has Pseudometric Laws](has-pseudometric-laws.md)
@@ -13,7 +11,7 @@
 - [Graph Cost](graph-cost.md)
 - [Complete Edge Weight](complete-edge-weight.md)
 - [Is Minimum Steiner Tree](is-minimum-steiner-tree.md)
-- [Deterministic metric k-median approximation within arbitrary positive slack of 1 + 2/e, as a statement](deterministic-metric-k-median-approximation.md)
-- [Exact-budget metric k-median recovery from distinct proxies](exact-budget-k-median-proxy-recovery.md)
-- [Conditional infimum of deterministic metric k-median factors](metric-k-median-approximation-infimum.md)
 - [Randomized metric k-median approximation below two](randomized-metric-k-median-below-two.md)
+- [Exact-budget metric k-median recovery from distinct proxies](exact-budget-k-median-proxy-recovery.md)
+- [Deterministic metric k-median approximation within arbitrary positive slack of 1 + 2/e, as a statement](deterministic-metric-k-median-approximation.md)
+- [Conditional infimum of deterministic metric k-median factors](metric-k-median-approximation-infimum.md)

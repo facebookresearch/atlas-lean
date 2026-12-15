@@ -36,5 +36,5 @@
 - [Srpt Schedule valid](srpt-schedule-valid.md)
 - [Srpt Schedule completes](srpt-schedule-completes.md)
 - [Total Flow Time srpt Schedule le](total-flow-time-srpt-schedule-le.md)
-- [The earliest-due-date rule minimizes maximum lateness](earliest-due-date-rule.md)
 - [Smith's rule minimizes total weighted completion time](smith-s-rule-for-weighted-completion-time.md)
+- [The earliest-due-date rule minimizes maximum lateness](earliest-due-date-rule.md)

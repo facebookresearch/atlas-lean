@@ -27,7 +27,7 @@ The later paper keeps the structure of the approximation analysis but replaces i
 - [Max-entropy spanning tree distributions are lambda-uniform and approximately computable](max-entropy-lambda-uniform-computable.md)
 - [Near-minimum cuts, atoms and polygon representations of a Held-Karp point](near-min-cuts-polygon.md)
 - [Polygons of near-minimum cuts crossed on one side (Karlin-Klein-Oveis Gharan)](one-sided-polygon-structure.md)
-- [T-joins and the T-join dominant polyhedron](t-join-dominant.md)
+- [T-joins and the T-join dominant polyhedron](../part-01/t-join-dominant.md)
 
 ## Sources
 

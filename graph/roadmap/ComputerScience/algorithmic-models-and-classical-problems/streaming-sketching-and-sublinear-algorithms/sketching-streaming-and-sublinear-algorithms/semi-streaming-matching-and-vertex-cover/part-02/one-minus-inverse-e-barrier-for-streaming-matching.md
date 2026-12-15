@@ -11,7 +11,7 @@ The proof shows a more refined communication bound: if the edges are split among
 ## Depends on
 
 - [Approximate maximum matching and vertex cover in a graph stream](approximate-matching-in-graph-streams.md)
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../part-01/semi-streaming-graph-model.md)
 
 ## Proof depends on
 

@@ -15,3 +15,8 @@
 - [Step](step.md)
 - [Increment Prob](increment-prob.md)
 - [Step](step-2.md)
+- [Step increment](step-increment.md)
+- [Law](law.md)
+- [Value](value.md)
+- [Integral value step](integral-value-step.md)
+- [Integral sq step](integral-sq-step.md)

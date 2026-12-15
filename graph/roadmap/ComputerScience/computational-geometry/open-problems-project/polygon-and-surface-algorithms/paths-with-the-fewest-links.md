@@ -7,7 +7,7 @@
 ## Depends on
 
 - [Simple polygons](../../polygons-and-triangulations/simple-polygons.md)
-- [Approximation algorithms and approximation ratios](../../../algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../../algorithm-design-and-optimization/approximation-algorithms/approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

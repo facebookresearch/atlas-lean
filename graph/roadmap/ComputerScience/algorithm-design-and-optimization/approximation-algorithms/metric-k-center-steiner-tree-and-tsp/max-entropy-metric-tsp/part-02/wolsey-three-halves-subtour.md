@@ -18,11 +18,11 @@ For (i), $x(E(S))=\tfrac12(2|S|-x(\delta(S))) \le |S|-1$ for every proper nonemp
 
 - [Spanning tree polytope of a connected graph](../part-01/spanning-tree-polytope.md)
 - [Subtour elimination LP of a metric TSP instance](../part-01/subtour-elimination-lp.md)
-- [T-joins and the T-join dominant polyhedron](t-join-dominant.md)
+- [T-joins and the T-join dominant polyhedron](../part-01/t-join-dominant.md)
 
 ## Proof depends on
 
-- [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](edmonds-johnson-t-join-dominant.md)
+- [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](../part-01/edmonds-johnson-t-join-dominant.md)
 - [Characterization of Eulerian indexed walks](../../../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/is-eulerian-iff.md)
 - [APPROX-TSP-TOUR on a given minimum spanning tree costs at most twice any tour](../../../double-tree-approximation-for-metric-tsp/approx-tsptour-two-approx.md)
 - [Handshake lemma for edge-indexed multigraphs](../../../../../../GraphTheory/paths-cycles-connectivity/eulerian-circuits/even-sum-degree.md)

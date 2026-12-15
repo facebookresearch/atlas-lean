@@ -15,7 +15,7 @@ Run Bernstein's algorithm, which builds in the first $o(1)$ fraction of the stre
 ## Depends on
 
 - [Approximate maximum matching and vertex cover in a graph stream](approximate-matching-in-graph-streams.md)
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../part-01/semi-streaming-graph-model.md)
 - [Edge-degree constrained subgraphs (EDCS)](../../../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edge-degree-constrained-subgraph.md)
 - [An EDCS contains an almost 3/2-approximate maximum matching](../../../../../graph-algorithms/spanning-trees-flows-matchings/almost-linear-flows-cuts-and-dynamic-matching/dynamic-matching-against-adaptive-adversaries/edcs-three-halves-approximation.md)
 

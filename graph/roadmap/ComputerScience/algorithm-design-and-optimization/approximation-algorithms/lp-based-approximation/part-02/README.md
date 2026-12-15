@@ -1,7 +1,5 @@
 # Lp based approximation (part 2 of 3)
 
-- [Dual Value](dual-value.md)
-- [Fractional Cover](fractional-cover.md)
 - [Relaxation Value](relaxation-value.md)
 - [Optimum](optimum.md)
 - [Incidence Edges](incidence-edges.md)
@@ -18,3 +16,7 @@
 - [Max Pass](max-pass.md)
 - [Threshold Scan](threshold-scan.md)
 - [Rounding Step](rounding-step.md)
+- [Rounding Step time](rounding-step-time.md)
+- [Rounding Step ret](rounding-step-ret.md)
+- [Relaxation Program](relaxation-program.md)
+- [Covering Constraints](covering-constraints.md)

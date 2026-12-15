@@ -12,7 +12,7 @@ Let $X_1 = \{x \notin I : I + x \in \mathcal I_1\}$ and $X_2 = \{x \notin I : I 
 
 **Theorem.**
 1. Each augmentation yields a common independent set of size $|I| + 1$.
-2. At termination, $|I| = r_1(U) + r_2(S \setminus U)$. Since every common independent set $J$ has $|J| \le r_1(U) + r_2(S \setminus U)$, as in [Edmonds' min-max formula](../../../../Combinatorics/matroid-theory/matroid-intersection-theorem/edmonds-matroid-intersection.md), $I$ is a maximum common independent set.
+2. At termination, $|I| = r_1(U) + r_2(S \setminus U)$. Since every common independent set $J$ has $|J| \le r_1(U) + r_2(S \setminus U)$, as in [Edmonds' min-max formula](../../../Combinatorics/matroid-theory/matroid-intersection-theorem/edmonds-matroid-intersection.md), $I$ is a maximum common independent set.
 3. With $r = \max(r_1(S), r_2(S))$ and $n = |S|$, the algorithm uses $O(r^2 n)$ oracle calls. Always choosing shortest augmenting paths reduces this to $O(r^{1.5} n)$ (Cunningham).
 
 **Proof.**
@@ -22,11 +22,11 @@ Let $X_1 = \{x \notin I : I + x \in \mathcal I_1\}$ and $X_2 = \{x \notin I : I 
 
 ## Proof depends on
 
-- [Edmonds' matroid intersection theorem](../../../../Combinatorics/matroid-theory/matroid-intersection-theorem/edmonds-matroid-intersection.md)
+- [Edmonds' matroid intersection theorem](../../../Combinatorics/matroid-theory/matroid-intersection-theorem/edmonds-matroid-intersection.md)
 
 ## Background
 
-- [Matroid greedy algorithm](README.md)
+- [Matroid greedy algorithm](matroid-greedy-algorithm/README.md)
 
 ## Sources
 

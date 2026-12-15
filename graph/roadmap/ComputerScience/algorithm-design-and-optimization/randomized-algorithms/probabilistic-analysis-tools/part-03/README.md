@@ -1,13 +1,5 @@
 # Probabilistic analysis tools (part 3 of 3)
 
-- [Lower tail for independent fair runs](measure-real-fair-runs-forall-cut-weight.md)
-- [All Miss le exp](all-miss-le-exp.md)
-- [Majority failure le](majority-failure-le.md)
-- [Timeout one Sided](timeout-one-sided.md)
-- [Timeout error mul le](timeout-error-mul-le.md)
-- [Timeout error le inv](timeout-error-le-inv.md)
-- [Truncate at budget](truncate-at-budget.md)
-- [Timeout at floor](timeout-at-floor.md)
 - [Las Vegas to monte Carlo](las-vegas-to-monte-carlo.md)
 - [Retry Prefix mass](retry-prefix-mass.md)
 - [Retry eventually](retry-eventually.md)

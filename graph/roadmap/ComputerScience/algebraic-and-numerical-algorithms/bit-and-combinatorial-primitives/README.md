@@ -9,6 +9,5 @@ Bit-vector and digit encodings, binary polynomial arithmetic, cyclic tuple coord
 - [Cyclic Coordinates](cyclic-coordinates/README.md)
 - [Cyclic Tuple Coordinates](cyclic-tuple-coordinates/README.md)
 - [Digits](digits/README.md)
-- [Eratosthenes Sieve](eratosthenes-sieve/README.md)
 - [Fixed-width binary encodings](fixed-width-binary-encodings/README.md)
 - [Periodic Mod](periodic-mod/README.md)

@@ -14,7 +14,7 @@ $$
 
 ## Depends on
 
-- [Spanning tree polytope of a connected graph](../part-01/spanning-tree-polytope.md)
+- [Spanning tree polytope of a connected graph](spanning-tree-polytope.md)
 
 ## Proof depends on
 

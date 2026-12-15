@@ -9,7 +9,7 @@ CAP reduces to cactus augmentation (CacAP). Following Basavaraju et al., a CacAP
 ## Depends on
 
 - [Weighted connectivity augmentation problem (WCAP)](connectivity-augmentation.md)
-- [Approximation algorithms and approximation ratios](../../lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 - [Cactus representations of all minimum cuts](../../../../../GraphTheory/paths-cycles-connectivity/cactus-representation-and-sparse-certificates/cactus-representation-of-minimum-cuts.md)
 
 ## Proof depends on

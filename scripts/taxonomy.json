@@ -454,13 +454,13 @@
      {"slug": "sorting-networks", "title": "Sorting networks", "description": "Comparator networks that sort: the bubble network, Batcher's bitonic and odd–even merge networks, depth bounds, and the zero-one and permutation principles."}
     ]},
     {"slug": "algorithm-design-and-optimization", "title": "Algorithm design and optimization", "description": "Core algorithmic paradigms and combinatorial optimization: dynamic programming, greedy algorithms and matroids, randomized algorithms, approximation algorithms, and linear, integer and combinatorial optimization.", "msc": ["68W20", "68W25", "68W40", "90C27", "90C39"], "subfields": [
-     {"slug": "dynamic-programming", "title": "Dynamic programming", "description": "Tabulated recurrences, knapsack variants, subset sum, rod cutting, matrix-chain multiplication, optimal BSTs, LCS/LIS, quadrangle inequality speedup and treewidth DP."},
-     {"slug": "greedy-algorithms-and-matroids", "title": "Greedy algorithms and matroids", "description": "Greedy exchange arguments, matroids and matroid intersection, interval and single-machine scheduling, offline caching and submodular maximization."},
-     {"slug": "randomized-algorithms", "title": "Randomized algorithms and probabilistic analysis", "description": "Probabilistic analysis of algorithms, balls-into-bins, shuffling, Karger minimum cut, Freivalds, algebraic matching, planted clique, property testing and Moser–Tardos."},
-     {"slug": "approximation-algorithms", "title": "Approximation algorithms", "description": "LP and SDP rounding, primal-dual methods, vertex cover, set cover, metric TSP/Steiner/k-center, MAX-CUT, MAX-SAT, scheduling and extended formulations."},
+     {"slug": "dynamic-programming", "title": "Dynamic programming", "description": "Optimization problems solved by tabulated recurrences: knapsack variants, subset sum, rod cutting, matrix-chain ordering, optimal binary search trees, longest common and longest increasing subsequences (including patience sorting) and maximum subarray (Kadane and divide-and-conquer); string edit distance goes to String algorithms."},
+     {"slug": "greedy-algorithms-and-matroids", "title": "Greedy algorithms and matroids", "description": "Greedy choice and exchange arguments: the matroid greedy algorithm and its characterization of matroids, graphic matroids, interval scheduling and furthest-in-future offline caching."},
+     {"slug": "randomized-algorithms", "title": "Randomized algorithms and probabilistic analysis", "description": "Algorithms whose identity is their use of randomness or whose analysis averages over random inputs: expected running time under input distributions, balls into bins, Fisher-Yates shuffling, the hiring problem, Karger's minimum cut, Freivalds' matrix-product check, Monte Carlo estimation, and randomized property testing; streaming and sketching go to Algorithmic models and classical problems."},
+     {"slug": "approximation-algorithms", "title": "Approximation algorithms", "description": "Polynomial-time algorithms with proved approximation ratios for NP-hard optimization: vertex cover, set cover, metric TSP, list scheduling, maximum coverage, MAX-CUT by semidefinite programming and random-hyperplane rounding, MAX-SAT by randomized rounding, and the primal–dual method for constrained forest problems."},
      {"slug": "linear-integer-and-combinatorial-optimization", "title": "Linear, integer and combinatorial optimization", "description": "Simplex dictionaries and pivot rules, smoothed analysis of simplex, zero-sum LP games and orbit-finite linear programming."}
     ]},
-    {"slug": "algorithmic-models-and-classical-problems", "title": "Algorithmic models and classical problems", "description": "Comparison and integer sorting, selection and sorting networks, string matching and text indexing, online algorithms, streaming and sketching, and parallel and memory-hierarchy algorithms.", "msc": ["68P10", "68W10", "68W27", "68W32"], "subfields": [
+    {"slug": "algorithmic-models-and-classical-problems", "title": "Algorithmic models and classical problems", "description": "Streaming, sketching, locality-sensitive hashing and sublinear-time algorithms; sorting, searching, string, online, parallel and memory-hierarchy algorithms remain in their current fields for follow-up PRs.", "msc": ["68W20"], "subfields": [
      {"slug": "streaming-sketching-and-sublinear-algorithms", "title": "Streaming, sketching and sublinear algorithms", "description": "Frequency moments, heavy hitters (Misra–Gries), distinct elements, Count-Min, MinHash, locality-sensitive hashing, approximate near neighbors, Johnson–Lindenstrauss and semi-streaming."}
     ]},
     {"slug": "online-algorithms", "title": "Online algorithms", "description": "Algorithms that act on a request sequence without knowing the future, and competitive-ratio upper and lower bounds: paging, list update, ski rental, online bipartite matching.", "msc": ["68W27"], "subfields": []},
@@ -3005,7 +3005,7 @@
   "CSLibExt/Algorithms/Concurrency/SafeBakery": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Bakery algorithm"},
   "CSLibExt/Algorithms/Concurrency/SafeBakeryCorrectness": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Shared-memory objects"},
   "CSLibExt/Algorithms/Lean/AStar/Consistent": {"to": "ComputerScience/heuristic-search-and-planning", "title": "A* search algorithm"},
-  "CSLibExt/Algorithms/Lean/Approximation/ApproximationGuarantee": {"to": "ComputerScience/algorithm-design-and-optimization/approximation-algorithms", "title": "Lp based approximation"},
+  "CSLibExt/Algorithms/Lean/Approximation/ApproximationGuarantee": {"to": "ComputerScience/algorithm-design-and-optimization/approximation-algorithms", "title": "Approximation guarantees"},
   "CSLibExt/Algorithms/Lean/Approximation/ExtensionComplexity": {"to": "ComputerScience/algorithm-design-and-optimization/approximation-algorithms", "title": "Extended Formulations and Extension Complexity"},
   "CSLibExt/Algorithms/Lean/Approximation/GreedySetPacking": {"to": "GameTheory/mechanism-design", "title": "Combinatorial Auctions"},
   "CSLibExt/Algorithms/Lean/Approximation/GreedySetPackingSingletons": {"to": "GameTheory/mechanism-design", "title": "Combinatorial Auctions"},
@@ -3417,8 +3417,8 @@
   "CSLibExt/Algorithms/Lean/Greedy/KMerger": {"to": "ComputerScience/memory-hierarchy-algorithms", "title": "Cache-oblivious algorithms"},
   "CSLibExt/Algorithms/Lean/Greedy/MatroidGreedy": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Matroid greedy algorithm"},
   "CSLibExt/Algorithms/Lean/Greedy/MatroidGreedyNonneg": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Matroid greedy algorithm"},
-  "CSLibExt/Algorithms/Lean/Greedy/MatroidIntersection/Augmentation": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Matroid greedy algorithm"},
-  "CSLibExt/Algorithms/Lean/Greedy/MatroidIntersection/Termination": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Matroid greedy algorithm"},
+  "CSLibExt/Algorithms/Lean/Greedy/MatroidIntersection/Augmentation": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Matroid intersection by augmenting paths"},
+  "CSLibExt/Algorithms/Lean/Greedy/MatroidIntersection/Termination": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Matroid intersection by augmenting paths"},
   "CSLibExt/Algorithms/Lean/Greedy/OfflineCaching": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Furthest-in-future caching"},
   "CSLibExt/Algorithms/Lean/Greedy/Submodularity": {"to": "ComputerScience/algorithm-design-and-optimization/greedy-algorithms-and-matroids", "title": "Submodular Maximization and Oracle Complexity"},
   "CSLibExt/Algorithms/Lean/InformationTheory/SegmentationEntropy": {"to": "InformationTheory/entropy-and-mutual-information", "title": "Boundary algorithms for segmentation entropy"},
@@ -3509,7 +3509,7 @@
   "CSLibExt/Algorithms/Lean/MechanismDesign/GeneralizedWelfare/SerialRead": {"to": "GameTheory/mechanism-design", "title": "Finite mechanism synthesis"},
   "CSLibExt/Algorithms/Lean/NumberTheory/AKSOrder": {"to": "ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms", "title": "AKS Primality on the Word RAM"},
   "CSLibExt/Algorithms/Lean/NumberTheory/BarrettReduction": {"to": "ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms", "title": "Word-size modular arithmetic and NTT"},
-  "CSLibExt/Algorithms/Lean/NumberTheory/EratosthenesSieve": {"to": "ComputerScience/algebraic-and-numerical-algorithms/bit-and-combinatorial-primitives", "title": "Eratosthenes Sieve"},
+  "CSLibExt/Algorithms/Lean/NumberTheory/EratosthenesSieve": {"to": "ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms", "title": "Eratosthenes Sieve"},
   "CSLibExt/Algorithms/Lean/NumberTheory/LazyCooleyTukeyButterfly": {"to": "ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms", "title": "Word-size modular arithmetic and NTT"},
   "CSLibExt/Algorithms/Lean/NumberTheory/LazyGentlemanSandeButterfly": {"to": "ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms", "title": "Word-size modular arithmetic and NTT"},
   "CSLibExt/Algorithms/Lean/NumberTheory/MillerRabin": {"to": "ComputerScience/algebraic-and-numerical-algorithms/algebraic-and-number-theoretic-algorithms", "title": "Miller–Rabin primality test"},
@@ -18885,7 +18885,7 @@
   "MathlibExt/Combinatorics/ZeroSumFixedLengthTwoResiduesErdosProblem541": {"to": "Combinatorics/additive-combinatorics/zero-sum-subset-sums", "title": "Graham's zero-sum conjecture"},
   "MathlibExt/Complexity/DecisionTreeCounting": {"to": "ComputerScience/sorting-and-searching", "title": "Lower bound for comparison sorting"},
   "MathlibExt/Complexity/Forrelation": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Forrelation and BQP versus PH"},
-  "MathlibExt/Complexity/HashCounting": {"to": "ComputerScience/algorithm-design-and-optimization/randomized-algorithms", "title": "Balls into bins"},
+  "MathlibExt/Complexity/HashCounting": {"to": "ComputerScience/algorithm-design-and-optimization/randomized-algorithms", "title": "Hash counting over F2"},
   "MathlibExt/Complexity/HomomorphismTest": {"to": "ComputerScience/algorithm-design-and-optimization/randomized-algorithms", "title": "Property testing of graphs and functions"},
   "MathlibExt/Complexity/LinearityTest": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The BLR linearity test over `ZMod 2`"},
   "MathlibExt/Complexity/MatrixMultiplicativeWeights": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Interactive proofs"},

@@ -10,8 +10,8 @@ with probability at least $2/3$ (or with high probability, when so stated), wher
 
 ## Depends on
 
-- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](semi-streaming-graph-model.md)
-- [Approximation algorithms and approximation ratios](../../../../../algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Semi-streaming graph model with insertion-only, dynamic and random-order edge streams](../part-01/semi-streaming-graph-model.md)
+- [Approximation algorithms and approximation ratios](../../../../../algorithm-design-and-optimization/approximation-algorithms/approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 - [The augmenting-path maximum matching](../../../../../graph-algorithms/spanning-trees-flows-matchings/maximum-bipartite-matching/max-matching.md)
 
 ## Sources

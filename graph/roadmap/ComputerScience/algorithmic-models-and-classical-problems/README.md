@@ -1,5 +1,5 @@
 # Algorithmic models and classical problems
 
-Comparison and integer sorting, selection and sorting networks, string matching and text indexing, online algorithms, streaming and sketching, and parallel and memory-hierarchy algorithms.
+Streaming, sketching, locality-sensitive hashing and sublinear-time algorithms; sorting, searching, string, online, parallel and memory-hierarchy algorithms remain in their current fields for follow-up PRs.
 
 - [Streaming, sketching and sublinear algorithms](streaming-sketching-and-sublinear-algorithms/README.md)

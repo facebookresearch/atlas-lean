@@ -9,7 +9,7 @@ Pair consecutive bins; each pair has total size above $C$. Hence $C\lfloor m/2 \
 ## Depends on
 
 - [Next Fit and First Fit](next-fit-and-first-fit.md)
-- [Approximation algorithms and approximation ratios](../../algorithm-design-and-optimization/approximation-algorithms/lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../algorithm-design-and-optimization/approximation-algorithms/approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Sources
 

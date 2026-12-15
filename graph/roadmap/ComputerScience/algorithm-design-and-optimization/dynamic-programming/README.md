@@ -1,6 +1,6 @@
 # Dynamic programming
 
-Tabulated recurrences, knapsack variants, subset sum, rod cutting, matrix-chain multiplication, optimal BSTs, LCS/LIS, quadrangle inequality speedup and treewidth DP.
+Optimization problems solved by tabulated recurrences: knapsack variants, subset sum, rod cutting, matrix-chain ordering, optimal binary search trees, longest common and longest increasing subsequences (including patience sorting) and maximum subarray (Kadane and divide-and-conquer); string edit distance goes to String algorithms.
 
 - [Longest common subsequence](longest-common-subsequence/README.md)
 - [Longest increasing subsequence](longest-increasing-subsequence/README.md)
@@ -24,4 +24,3 @@ Tabulated recurrences, knapsack variants, subset sum, rod cutting, matrix-chain 
 - [Policy iteration](../../heuristic-search-and-planning/policy-iteration/README.md): the other classical method for Bellman's equation, alternating policy evaluation and greedy improvement.
 - [Stochastic shortest path problems](../../heuristic-search-and-planning/stochastic-shortest-path-problems/README.md): undiscounted dynamic programming with a termination state, which contains deterministic shortest paths.
 - [Optimality of stationary policies](../../heuristic-search-and-planning/optimality-of-stationary-policies/README.md): the finite-horizon DP algorithm for Markov decision processes, whose backward recursion gives the best $N$-stage value of a Markov policy.
-- [Dynamic programming principles](dynamic-programming-principles/README.md)

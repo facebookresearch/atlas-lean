@@ -15,7 +15,7 @@ By diminishing returns, $f(O) - f(G_i) \le k\,(f(G_{i+1}) - f(G_i))$, so the gap
 ## Depends on
 
 - [Submodular set function](../../approximation-algorithms/maximum-n-times-coverage/is-submodular.md)
-- [Approximation algorithms and approximation ratios](../../approximation-algorithms/lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-algorithms/approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

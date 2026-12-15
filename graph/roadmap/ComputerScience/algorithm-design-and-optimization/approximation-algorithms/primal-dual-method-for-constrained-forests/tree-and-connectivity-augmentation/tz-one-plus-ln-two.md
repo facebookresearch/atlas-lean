@@ -9,7 +9,7 @@ An optimal solution need not consist of non-overlapping up-links, so the algorit
 ## Depends on
 
 - [Weighted tree augmentation problem (WTAP)](weighted-tree-augmentation.md)
-- [Approximation algorithms and approximation ratios](../../lp-based-approximation/part-03/approximation-algorithms-and-approximation-ratios.md)
+- [Approximation algorithms and approximation ratios](../../approximation-guarantees/approximation-algorithms-and-approximation-ratios.md)
 
 ## Proof depends on
 

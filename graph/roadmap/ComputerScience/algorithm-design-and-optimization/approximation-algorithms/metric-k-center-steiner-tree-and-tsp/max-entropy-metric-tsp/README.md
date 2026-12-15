@@ -19,12 +19,12 @@
 - [Simple Graph As Multigraph](part-01/simple-graph-as-multigraph.md)
 - [Is Parity Correction](part-01/is-parity-correction.md)
 - [Every `T`-join lies in the `T`-join dominant](part-01/t-join-mem-dominant.md)
+- [T-joins and the T-join dominant polyhedron](part-01/t-join-dominant.md)
+- [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](part-01/edmonds-johnson-t-join-dominant.md)
+- [Maximum-entropy and lambda-uniform distributions over spanning trees](part-01/max-entropy-spanning-tree-distribution.md)
 
 ## [Part 2 of 2](part-02/README.md)
 
-- [T-joins and the T-join dominant polyhedron](part-02/t-join-dominant.md)
-- [Edmonds-Johnson theorem: a minimum T-join costs the minimum of the T-join dominant](part-02/edmonds-johnson-t-join-dominant.md)
-- [Maximum-entropy and lambda-uniform distributions over spanning trees](part-02/max-entropy-spanning-tree-distribution.md)
 - [Negative dependence and Poisson-binomial counts under strongly Rayleigh measures](part-02/strongly-rayleigh-negative-dependence.md)
 - [Near-minimum cuts, atoms and polygon representations of a Held-Karp point](part-02/near-min-cuts-polygon.md)
 - [Wolsey's bound: tree plus minimum T-join costs at most 3/2 of the subtour LP](part-02/wolsey-three-halves-subtour.md)
