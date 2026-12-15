@@ -148,6 +148,31 @@ variable {A V O D : Type*} [Fintype A] [DecidableEq A] [LinearOrder V] [Finite O
 
 /-! ### Terminal results -/
 
+omit [LinearOrder V] in
+/-- **A covered tuple lies in the join of projections.** Let `r` be a relation over the input
+schema, `l` a list of schemes whose union is all of `A`, and `ν` a valuation mapping every
+free tuple of `rows` into `r`. If every `X ∈ l` has a tuple of `rows` agreeing with `u` on
+`X`, then `valuate ν u` lies in `joinProjections l r`. -/
+private lemma valuate_mem_joinProjections [DecidableEq D] {r : Finset (Tuple A D)}
+    (hr : IsOver Finset.univ r) {l : List (Finset A)} (hSU : schemaUnion l = Finset.univ)
+    {ν : V → D} {rows : Finset (A → V)} (hν : ∀ w ∈ rows, valuate ν w ∈ r) {u : A → V}
+    (hcov : ∀ X ∈ l, ∃ w ∈ rows, ∀ b ∈ X, w b = u b) :
+    valuate ν u ∈ joinProjections l r := by
+  rw [mem_joinProjections hr l (fun S _ => Finset.subset_univ _)]
+  refine ⟨?_, ?_⟩
+  · rw [hSU]
+    intro b
+    simp [TableauQuery.valuate]
+  · intro X hX
+    obtain ⟨w, hw, hag⟩ := hcov X hX
+    have heq : (valuate ν u).restrict X = (valuate ν w).restrict X := by
+      funext b
+      by_cases hb : b ∈ X
+      · simp [Tuple.restrict_apply, hb, TableauQuery.valuate, hag b hb]
+      · simp [Tuple.restrict_apply, hb]
+    rw [heq]
+    exact Finset.mem_image_of_mem _ (hν w hw)
+
 /-- **Terminal means satisfied.** If every join dependency of `J` is over the input schema
 (`j.IsOver Finset.univ`), a tableau query is terminal for `F` and `J` exactly when its rows
 satisfy `F` and `J`. -/
@@ -175,9 +200,9 @@ theorem isTerminal_iff_satisfies (hJ : ∀ j ∈ J, j.IsOver Finset.univ)
     · intro j hj
       have hSU : schemaUnion j.schemes = Finset.univ := hJ j hj
       ext t
-      rw [mem_joinProjections hIm j.schemes (fun S _ => Finset.subset_univ _)]
       constructor
-      · rintro ⟨ht, hall⟩
+      · rw [mem_joinProjections hIm j.schemes (fun S _ => Finset.subset_univ _)]
+        rintro ⟨ht, hall⟩
         rw [hSU] at ht
         have htb : ∀ b, ∃ x, t b = some x :=
           fun b => Option.isSome_iff_exists.mp ((ht b).2 (Finset.mem_univ b))
@@ -205,15 +230,8 @@ theorem isTerminal_iff_satisfies (hJ : ∀ j ∈ J, j.IsOver Finset.univ)
           simpa [TableauQuery.valuate] using hbb
       · intro htmem
         obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp htmem
-        refine ⟨?_, ?_⟩
-        · rw [hSU]
-          intro b
-          simp [TableauQuery.valuate]
-        · intro X hX
-          have hmem : TableauQuery.valuate id w ∈
-              q.rows.image (TableauQuery.valuate id) :=
-            Finset.mem_image_of_mem _ hw
-          exact Finset.mem_image_of_mem _ hmem
+        exact valuate_mem_joinProjections hIm hSU (ν := id) (rows := q.rows)
+          (fun v hv => Finset.mem_image_of_mem _ hv) (fun _ _ => ⟨w, hw, fun _ _ => rfl⟩)
   · rintro ⟨hF', hJ'⟩ q' hstep
     cases hstep with
     | @fd f a u v hf ha hu hv hag hne =>
@@ -225,25 +243,8 @@ theorem isTerminal_iff_satisfies (hJ : ∀ j ∈ J, j.IsOver Finset.univ)
           q.rows.image (TableauQuery.valuate id) := hJ' j hj
       have hmem : TableauQuery.valuate id u ∈
           joinProjections j.schemes (q.rows.image (TableauQuery.valuate id)) := by
-        rw [mem_joinProjections hIm j.schemes (fun S _ => Finset.subset_univ _)]
-        refine ⟨?_, ?_⟩
-        · have hSU : schemaUnion j.schemes = Finset.univ := hJ j hj
-          rw [hSU]
-          intro b
-          simp [TableauQuery.valuate]
-        · intro X hX
-          obtain ⟨w, hw, hag⟩ := hcov X hX
-          have heq : (TableauQuery.valuate id u).restrict X =
-              (TableauQuery.valuate id w).restrict X := by
-            funext b
-            by_cases hb : b ∈ X
-            · simp [Tuple.restrict_apply, hb, TableauQuery.valuate, hag b hb]
-            · simp [Tuple.restrict_apply, hb]
-          rw [heq]
-          have hmem' : TableauQuery.valuate id w ∈
-              q.rows.image (TableauQuery.valuate id) :=
-            Finset.mem_image_of_mem _ hw
-          exact Finset.mem_image_of_mem _ hmem'
+        exact valuate_mem_joinProjections hIm (hJ j hj)
+          (fun w hw => Finset.mem_image_of_mem _ hw) hcov
       rw [hJd] at hmem
       obtain ⟨w, hw, hwu⟩ := Finset.mem_image.mp hmem
       have heq : w = u := hinj hwu
@@ -472,8 +473,7 @@ theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V O}
       have hJd : joinProjections j.schemes r = r := hJr j hj
       have hmem : valuate ν u ∈ r := by
         rw [← hJd]
-        rw [mem_joinProjections hr j.schemes (fun S _ => Finset.subset_univ _)]
-        refine ⟨?_, ?_⟩
+        refine valuate_mem_joinProjections hr ?_ hν hcov
         · obtain ⟨t, ht⟩ : r.Nonempty := by
             by_cases hl : j.schemes = []
             · rw [hl] at hJd
@@ -491,23 +491,9 @@ theorem ChaseStep.answers_eq [DecidableEq D] {q q' : TableauQuery A V O}
             have hOver := isOver_joinProjections hr j.schemes (fun S _ => Finset.subset_univ _)
             rw [hJd] at hOver
             exact hOver t ht
-          have hSU : schemaUnion j.schemes = Finset.univ := by
-            ext b
-            simp only [Finset.mem_univ, iff_true]
-            exact ((htS b).mp ((htU b).mpr (Finset.mem_univ b)))
-          rw [hSU]
-          intro b
-          simp [TableauQuery.valuate]
-        · intro X hX
-          obtain ⟨w, hw, hag⟩ := hcov X hX
-          have hw' : valuate ν w ∈ r := hν w hw
-          have heq : (valuate ν u).restrict X = (valuate ν w).restrict X := by
-            funext b
-            by_cases hb : b ∈ X
-            · simp [Tuple.restrict_apply, hb, TableauQuery.valuate, hag b hb]
-            · simp [Tuple.restrict_apply, hb]
-          rw [heq]
-          exact Finset.mem_image_of_mem _ hw'
+          ext b
+          simp only [Finset.mem_univ, iff_true]
+          exact ((htS b).mp ((htU b).mpr (Finset.mem_univ b)))
       refine ⟨ν, ?_, rfl⟩
       intro w hw
       have hw' : w ∈ insert u q.rows := hw
