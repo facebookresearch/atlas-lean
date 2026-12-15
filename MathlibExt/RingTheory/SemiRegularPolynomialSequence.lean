@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import MathlibExt.RingTheory.ProjectiveHilbertGrowth
 public import MathlibExt.Algebra.MvPolynomial.Multilinearize
 public import Mathlib.Algebra.Field.ZMod
@@ -18,6 +17,28 @@ public import Mathlib.Data.Nat.Find
 # Semi-regular polynomial sequences
 
 Degree of regularity and the field and characteristic-two definitions of semi-regularity.
+
+## Main definitions
+
+* `degreeOfRegularity`: the least degree in which the Hilbert function of an Artinian graded
+  quotient of a polynomial ring over a field vanishes.
+* `semiRegularPolynomialSequence`: the semi-regularity predicates for a sequence over a field and
+  for a sequence in the characteristic-two quotient `BooleanTopDegreeQuotient`, with their
+  characterizations on homogeneous systems of positive degrees with Artinian final quotient.
+
+## Implementation notes
+
+Each predicate holds when the defining condition holds for every homogeneous ideal equal to the
+ideal of the sequence (for the characteristic-two predicate, to the preimage of that ideal in the
+polynomial ring) and for every witness that its Hilbert function eventually vanishes. A homogeneous
+ideal is determined by its underlying ideal, and the witness is a proof, so on the systems that the
+characterizations cover, the predicate is the condition at the one ideal they name.
+
+## References
+
+* [M. Bardet, J.-C. Faugère, B. Salvy and B.-Y. Yang, *Asymptotic Behaviour of the Degree of
+  Regularity of Semi-Regular Polynomial Systems* (§2.3, Definitions 4 and 5, p. 6, and §2.4,
+  Definitions 8 and 9, pp. 7–8)][bardet2005asymptotic]
 -/
 
 @[expose] public noncomputable section
@@ -68,6 +89,9 @@ Bardet–Faugère–Salvy–Spaenlehauer. Its variables square to zero, which di
 abbrev BooleanTopDegreeQuotient (n : ℕ) :=
   MvPolynomial (Fin n) (ZMod 2) ⧸ (booleanTopDegreeIdeal n).toIdeal
 
+-- The statement keeps the wanted declaration's binder names, including hypotheses that only the
+-- characterizations' callers supply and the statement does not mention.
+set_option linter.unusedVariables false in
 /-- **Semi-regular polynomial sequences over a field and over the characteristic-two quotient.**
 Provide the two predicates, characterized on overdetermined homogeneous systems of positive
 degrees with Artinian final quotient. Nonzero generators make the prescribed homogeneous
@@ -87,7 +111,7 @@ correcteurs et à la cryptographie* (2004), Chapter 3; Bardet, Faugère, Salvy a
 MEGA 2005, Section 2; Bardet, Faugère, Salvy and Spaenlehauer, *On the complexity of solving
 quadratic Boolean systems*, Journal of Complexity 29(1) (2013), Definition 5,
 https://doi.org/10.1016/j.jco.2012.07.001. -/
-public def_wanted semiRegularPolynomialSequence (k : Type*) [Field k] (n m : ℕ)
+def semiRegularPolynomialSequence (k : Type*) [Field k] (n m : ℕ)
     (hn : 1 ≤ n) (hm : n < m) :
     {predicates :
       ((Fin m → MvPolynomial (Fin n) k) → (Fin m → ℕ) → Prop) ×
@@ -118,6 +142,32 @@ public def_wanted semiRegularPolynomialSequence (k : Type*) [Field k] (n m : ℕ
             g ∈ quotientPiece (k := ZMod 2) (n := n) (booleanTopDegreeIdeal n) e →
               e + d i < degreeOfRegularity (k := ZMod 2) (n := n) J hArtinian →
                 g * f i ∈ prefixIdeal f i →
-                  g ∈ prefixIdeal f i ⊔ Ideal.span {f i})}
+                  g ∈ prefixIdeal f i ⊔ Ideal.span {f i})} :=
+  have _ := hn
+  have _ := hm
+  ⟨(fun f d => ∀ (I : HomogeneousIdeal (homogeneousSubmodule (Fin n) k))
+        (_hI : I.toIdeal = Ideal.span (Set.range f))
+        (hArtinian : ∃ N : ℕ, ∀ e : ℕ, N ≤ e → hilbertFunction I e = 0),
+        ∀ (i : Fin m) (e : ℕ) (g : MvPolynomial (Fin n) k),
+          g.IsHomogeneous e → e + d i < degreeOfRegularity (k := k) (n := n) I hArtinian →
+            g * f i ∈ prefixIdeal f i → g ∈ prefixIdeal f i,
+    fun f d => ∀ (J : HomogeneousIdeal (homogeneousSubmodule (Fin n) (ZMod 2)))
+        (_hJ : J.toIdeal = Ideal.comap
+          (Ideal.Quotient.mk (booleanTopDegreeIdeal n).toIdeal)
+          (Ideal.span (Set.range f)))
+        (hArtinian : ∃ N : ℕ, ∀ e : ℕ, N ≤ e → hilbertFunction J e = 0),
+        ∀ (i : Fin m) (e : ℕ) (g : BooleanTopDegreeQuotient n),
+          g ∈ quotientPiece (k := ZMod 2) (n := n) (booleanTopDegreeIdeal n) e →
+            e + d i < degreeOfRegularity (k := ZMod 2) (n := n) J hArtinian →
+              g * f i ∈ prefixIdeal f i →
+                g ∈ prefixIdeal f i ⊔ Ideal.span {f i}),
+    fun _ _ I hI _ _ _ hArtinian =>
+      ⟨fun h => h I hI hArtinian, fun h I' hI' _ => by
+        obtain rfl : I' = I := HomogeneousIdeal.ext (hI'.trans hI.symm)
+        exact h⟩,
+    fun _ _ J hJ _ _ _ hArtinian =>
+      ⟨fun h => h J hJ hArtinian, fun h J' hJ' _ => by
+        obtain rfl : J' = J := HomogeneousIdeal.ext (hJ'.trans hJ.symm)
+        exact h⟩⟩
 
 end MathlibExt.RingTheory.SemiRegularPolynomialSequence
