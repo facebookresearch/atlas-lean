@@ -17,14 +17,11 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 - [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md)
 - [Alon–Roichman closed-walk probability bound](alon-roichman-closed-walk-probability-bound.md)
 - [Alon–Roichman logarithmic moment bound](alon-roichman-logarithmic-moment-bound.md)
-- The choice of $b,c$ for a fixed $\delta$, at the end of Alon–Roichman, Section 2.1.
 
 ## Expansion
 
-- Resolve [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md), the Fact whose proof Alon–Roichman cites as [BS] or [Lu], Section 4.5.
-- Resolve the first-occurrence exposure estimate and the group-assignment sampling convention in the linked probability bounds.
-- Identify the relationship between the statement's independent uniform generators and symmetric multigraph and the source's set of random elements and unordered-edge Cayley graph of degree $|S\cup S^{-1}|\le 2|S|$. Specify the multigraph's loop and multiplicity conventions. The source passages do not establish an identification of these models.
-- Supply the rounding and finite-order argument needed for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$. Section 2.1 omits floor and ceiling signs when not crucial and concludes with an asymptotic moment choice. Preserve Theorem 1's strict inequality in any statement of the source's result; the displayed inequality above retains this page's multigraph formulation.
+- Prove that the statement's model, independent uniform generators and the symmetric Cayley multigraph they span, satisfies the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements and the Cayley graph with unordered edges.
+- Prove the statement for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$.
 
 ## Sources
 

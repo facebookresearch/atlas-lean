@@ -17,8 +17,6 @@ $$
 - [Finite Cayley graphs are vertex-transitive](../finite-cayley-and-schreier-graphs/cayley-graph-vertex-transitivity.md)
 - [Group](../../group-basics/group.md)
 
-## Proof depends on
-
 ## Expansion
 
 Prove that, after exposing all assignments except that of a generator $\tau$ occurring exactly once, the conditional probability of $g x(\tau)h=1_G$ is at most $1/(n-2m)$ for the known elements $g,h\in G$.
