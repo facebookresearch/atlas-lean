@@ -3,6 +3,10 @@
 Undecidability of Hilbert's tenth problem with few unknowns and bounded degree over the integers, the natural numbers and the Gaussian integers, of Diophantine sentences with restricted quantifier prefixes over the integers, the natural numbers and the positive integers, of Diophantine equations with unknowns restricted to squares or polygonal numbers, and of Diophantine problems over arithmetic structures on the positive integers.
 
 - [The Diophantine problem over the positive integers with addition and x·2^y is undecidable](diophantine-problem-over-addition-and-x-2-y.md)
+- [Every integer is a difference of two squares or two generalized octagonal numbers, up to a factor of two](integers-as-differences-of-squares-and-octagonal-numbers.md)
+- [Positive odd integers as sums of two squares and twice a square, and the octagonal analogue](positive-odd-integers-as-sums-of-squares-and-octagonal-numbers.md)
+- [Integers as differences and natural numbers as three-term sums of triangular and pentagonal numbers](integers-and-naturals-as-sums-of-triangular-and-pentagonal-numbers.md)
+- [Recursively enumerable sets represented with unknowns ranging over squares and polygonal numbers](r-e-sets-represented-over-squares-and-polygonal-numbers.md)
 - [Diophantine equations with unknowns restricted to squares or polygonal numbers are undecidable with seventeen or eighteen unknowns](diophantine-equations-over-squares-and-polygonal-numbers.md)
 - [Diophantine sentences over the positive integers with prefix ∃∃∀∃ are undecidable](exists-exists-forall-exists-over-n-undecidable.md)
 - [Twelve mixed quantifier prefixes over integer Diophantine equations are undecidable](mixed-quantifier-prefixes-over-z-undecidable.md)

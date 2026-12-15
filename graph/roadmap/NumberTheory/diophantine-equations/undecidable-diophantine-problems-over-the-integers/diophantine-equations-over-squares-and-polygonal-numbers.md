@@ -24,10 +24,13 @@ Conventions: equivalently, for squares, there is no algorithm deciding whether $
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Recursively enumerable sets represented with unknowns ranging over squares and polygonal numbers](r-e-sets-represented-over-squares-and-polygonal-numbers.md)
 
 ## Expansion
 
-Sun proves that every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ has a representation with unknowns from these sets: there is a polynomial $P_4(z_0, z_1, \dots, z_{17})$ with integer coefficients such that, for every $a \in \mathbb{N}$, $a \in \mathcal{A}$ exactly when $P_4(a, z_1, \dots, z_{17}) = 0$ for some $z_1, \dots, z_{17} \in \square$, and similar polynomials $P_3$, $P_5$, $P_8$ in $18$ unknowns for $\mathrm{Tri}$, $\mathrm{Pen}$ and $\mathrm{Octa}$. The proof modifies the proof of Sun's representation theorem in nine integer unknowns so that the unknowns appear through squares, and uses identities such as $8 T_z + 1 = (2z + 1)^2$, $3 p_8(z) + 1 = (3z - 1)^2$ and $24 p_5(z) + 1 = (6z - 1)^2$ to pass between squares and polygonal numbers, together with representations of integers such as $2^{\delta}(x^2 - y^2)$ with $\delta \in \{0, 1\}$. Taking $\mathcal{A}$ recursively enumerable but not recursive gives the undecidability. A good expansion links pages for Sun's representation of recursively enumerable sets with nine integer unknowns, which the proof of Theorem 1.6 modifies and for Lemma 6.1.
+Prove that there is a recursively enumerable subset of $\mathbb{N}$ that is not recursive (Corollary 1.7).
+
+Prove that if any of $\exists^{17}$ over $\square$, $\exists^{18}$ over $\mathrm{Tri}$, $\exists^{18}$ over $\mathrm{Pen}$ and $\exists^{18}$ over $\mathrm{Octa}$ is decidable, then every recursively enumerable subset of $\mathbb{N}$ is recursive (Corollary 1.7).
 
 ## Sources
 
