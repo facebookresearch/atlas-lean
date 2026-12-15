@@ -36,6 +36,8 @@ strategy and the others'.
 ## Main definitions
 
 * `AggregativeGame`: an aggregative game, with the source's standing assumptions.
+* `AggregativeGame.HasStrictlyIncreasingInner`: the source's specialization in which every inner
+  function `h_i` is strictly increasing.
 * `AggregativeGame.IsEquilibrium` and `AggregativeGame.IsEquilibriumAggregate`: equilibria and
   equilibrium aggregates.
 * `AggregativeGame.reducedBestReply`: best replies as a function of the others' aggregate.
@@ -115,6 +117,18 @@ structure AggregativeGame (ι : Type*) [Fintype ι] [DecidableEq ι] (N M : ℕ)
     (fun p : (ι → Fin N → ℝ) × (Fin M → ℝ) =>
       reducedPayoff i x (H (∑ j, h j (Function.update p.1 i x j))) p.2)
     (Set.univ.pi S ×ˢ T)
+
+/-- **Strictly increasing inner functions of an aggregative game.** An aggregative game has
+strictly increasing inner functions when each `h_i : ℝ^N → ℝ` in its additively separable
+aggregator `g(s) = H(∑ i, h_i(s_i))` is strictly increasing in the componentwise order. Together
+with `AggregativeGame.strictMono_H`, this is the source's strict-increase condition on `H` and all
+`h_i`.
+
+Source: [D. Acemoglu and M. K. Jensen, *Aggregate comparative statics* (§2, Definition 1,
+p. 29)][acemoglu2013aggregate]. -/
+def AggregativeGame.HasStrictlyIncreasingInner {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {N M : ℕ} (G : AggregativeGame ι N M) : Prop :=
+  ∀ i, StrictMono (G.h i)
 
 namespace AggregativeGame
 

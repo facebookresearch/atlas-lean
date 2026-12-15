@@ -64,6 +64,14 @@ noncomputable def duopoly (P : Fin 2 → (Fin 1 → ℝ) → ℝ → (Fin 1 → 
 noncomputable def cournot : AggregativeGame (Fin 2) 1 1 :=
   duopoly (fun _ x Q t => x 0 * (1 - Q) - t 0 * x 0) fun _ => by fun_prop
 
+-- The duopoly's inner functions `h_i(q_i) = q_i` are strictly increasing.
+theorem cournot_hasStrictlyIncreasingInner : cournot.HasStrictlyIncreasingInner := by
+  intro i x y hxy
+  change x 0 < y 0
+  refine lt_of_le_of_ne (hxy.le 0) fun h => hxy.ne ?_
+  funext k
+  rw [Subsingleton.elim k 0, h]
+
 -- The duopoly with `Π_i(q_i, Q, t) = q_i Q`.
 noncomputable def complements : AggregativeGame (Fin 2) 1 1 :=
   duopoly (fun _ x Q _ => x 0 * Q) fun _ => by fun_prop
