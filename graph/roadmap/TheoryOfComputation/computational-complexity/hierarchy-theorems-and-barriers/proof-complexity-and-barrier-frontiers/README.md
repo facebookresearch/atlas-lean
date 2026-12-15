@@ -12,6 +12,8 @@ the barriers here concern methods for separating complexity classes.
 - [Grigoriev's Sum-of-Squares degree lower bound for Boolean Knapsack](grigoriev-knapsack-sos-degree-lower-bound.md)
 - [Krajíček–Pudlák criterion for optimal and $p$-optimal proof systems](krajicek-pudlak-optimal-proof-systems.md)
 - [Sum-of-Squares hypercontractivity certification and Khot–Vishnoi refutation](barak-et-al-sos-hypercontractivity-and-sse.md)
+- [Level-r pseudo-expectation functional](level-r-pseudo-expectation-functional.md)
+- [Level-r Sum-of-Squares relaxation](level-r-sos-relaxation.md)
 - [Alternating oracle machines, relativized polynomial hierarchy, and weak oracle machines](alternating-oracle-machines-and-relativized-ph.md)
 - [Every relativized $\Sigma_i^{p,A}$ language is accepted by a $\Sigma_{i+2}^{p,A}$ weak oracle machine](weak-oracle-machine-simulation-of-relativized-sigma-i.md)
 - [Small-depth circuit simulation of a weak alternating oracle machine](weak-oracle-machine-to-small-depth-circuit.md)
