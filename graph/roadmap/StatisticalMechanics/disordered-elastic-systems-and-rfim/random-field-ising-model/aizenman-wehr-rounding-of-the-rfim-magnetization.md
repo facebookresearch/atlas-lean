@@ -35,7 +35,7 @@ be its partition function in $\Lambda_L$ with free boundary condition.
 ## Proof depends on
 
 - [FKG monotonicity and extremal plus/minus states of the RFIM](rfim-fkg-monotonicity-and-plus-minus-states.md): the extremal states $\mu^\pm$, whose magnetization difference is the derivative of the fluctuating free-energy difference
-- [Aizenman–Wehr free-energy fluctuation lower bound](aizenman-wehr-free-energy-fluctuation-bound.md): the surface bound and the bulk Gaussian lower bound, for the field laws it covers, whose conflict in $d \le 2$ forces item 3
+- [Aizenman–Wehr free-energy fluctuation lower bound](aizenman-wehr-free-energy-fluctuation-bound.md): the surface bound and the bulk Gaussian lower bound, whose conflict in $d \le 2$ forces item 3 for the field laws the lemma covers (continuous or symmetric); for the other laws allowed above, item 3 rests on the variance bound $\gamma_\nu$ of item (4) of the Expansion
 
 ## Expansion
 
