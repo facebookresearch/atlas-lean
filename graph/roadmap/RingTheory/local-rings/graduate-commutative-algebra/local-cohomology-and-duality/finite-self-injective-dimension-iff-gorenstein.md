@@ -11,11 +11,11 @@ Under these equivalent conditions, $A[0]$ is a
 
 ## Expansion
 
-- Add the derived category of a ring and derived Hom, as used in Stacks Tag 0HB2.
-- State and prove the finite-dimensionality conclusion of the universal-catenarity lemma cited in the proof of Stacks Tag 0HB2.
-- State and prove the Gorenstein conclusion from the dualizing complex $A[0]$ cited in the proof of Stacks Tag 0HB2.
-- State and prove the injective-amplitude criterion and the localization of Ext groups from More on Algebra cited in the proof of Stacks Tag 0HB2.
-- State and prove the lemma on cohomological degrees cited in the proof of Stacks Tag 0HB2.
+- Define derived Hom over a ring.
+- Prove that a Noetherian ring with a dualizing complex has finite dimension (Stacks, Tag 0A80).
+- Prove that a Noetherian ring for which $A[0]$ is a dualizing complex is Gorenstein (Stacks, Tag 0DW9).
+- Prove the Ext criterion for injective amplitude (Stacks, Tag 0A5T) and that Ext groups commute with localization (Stacks, Tag 0A6A).
+- Prove the degree bounds for $\operatorname{Ext}^i_A(M, \omega_A^\bullet)$ over a Noetherian local ring with normalized dualizing complex (Stacks, Tag 0A7U).
 
 ## Depends on
 
@@ -29,11 +29,11 @@ Under these equivalent conditions, $A[0]$ is a
 ## Proof depends on
 
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
-- Stacks, the universal-catenarity lemma cited in the proof of Tag 0HB2.
-- Stacks, the Gorenstein lemma cited in the proof of Tag 0HB2.
-- Stacks, More on Algebra, the injective-amplitude lemma cited in the proof of Tag 0HB2.
-- Stacks, More on Algebra, the base-change lemma for derived Hom used for localization of Ext groups in the proof of Tag 0HB2.
-- Stacks, the lemma on cohomological degrees cited in the proof of Tag 0HB2.
+- Rings with a dualizing complex are universally catenary of finite dimension (Stacks, Tag 0A80).
+- Gorenstein rings and invertible dualizing complexes (Stacks, Tag 0DW9).
+- Injective amplitude via Ext (Stacks, Tag 0A5T).
+- Base change for derived Hom (Stacks, Tag 0A6A).
+- Degree bounds for Ext into a normalized dualizing complex (Stacks, Tag 0A7U).
 
 ## Sources
 

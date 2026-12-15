@@ -9,11 +9,12 @@ $\omega_A^\bullet \otimes_A^{\mathbf L} L$.
 
 ## Expansion
 
-- Add the derived category of a ring, derived Hom and the derived tensor product, as used in Stacks Tag 0A7F.
-- Add invertible objects of the derived category (Stacks Tag 0B8H).
-- State and prove the duality lemma and the lemma on equivalences coming from invertible objects cited in the proof of Stacks Tag 0A7F.
-- State and prove the finite Tor dimension of the invertible object used in the proof of Stacks Tag 0A7F.
-- State and prove the technical internal-Hom evaluation isomorphism from More on Algebra cited in the proof of Stacks Tag 0A7F.
+- Define derived Hom and the derived tensor product over a ring.
+- Define invertible objects of the derived category (Stacks, Tag 0B8H).
+- Prove that $K \mapsto R\operatorname{Hom}_A(K, \omega_A^\bullet)$ is an anti-equivalence of $D_{Coh}(A)$ (Stacks, Tag 0A7C).
+- Prove that an $A$-linear self-equivalence $F$ of $D^b_{Coh}(A)$ sends $A$ to an invertible object (Stacks, Tag 0A7E).
+- Prove that an invertible object of $D(A)$ has finite Tor dimension, as the proof of Stacks Tag 0A7F uses.
+- Prove the evaluation isomorphism $R\operatorname{Hom}(L, M) \otimes^{\mathbf L} K \to R\operatorname{Hom}(R\operatorname{Hom}(K, L), M)$ under its hypotheses (Stacks, Tag 0A69).
 
 ## Depends on
 
@@ -23,10 +24,9 @@ $\omega_A^\bullet \otimes_A^{\mathbf L} L$.
 
 ## Proof depends on
 
-- Stacks, the duality lemma cited in the proof of Tag 0A7F.
-- Stacks, the lemma on equivalences coming from invertible objects cited in the proof of Tag 0A7F.
-- Stacks, finite Tor dimension of the invertible object used in the proof of Tag 0A7F.
-- Stacks, More on Algebra, the technical internal-Hom evaluation lemma cited in the proof of Tag 0A7F.
+- Duality on $D_{Coh}(A)$ (Stacks, Tag 0A7C).
+- Equivalences of $D^b_{Coh}(A)$ come from invertible objects (Stacks, Tag 0A7E).
+- The evaluation isomorphism for derived Hom (Stacks, Tag 0A69).
 
 ## Sources
 

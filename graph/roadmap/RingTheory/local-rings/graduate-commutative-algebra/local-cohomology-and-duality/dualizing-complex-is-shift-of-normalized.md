@@ -9,9 +9,9 @@ $K \cong \omega_A^\bullet[n]$ in the [derived category](../../../../CategoryTheo
 
 ## Expansion
 
-- Add the derived category of a ring, its shifts and derived Hom, as used in Stacks Tags 0A7L and 0A7M.
-- Add invertible objects of the derived category (Stacks Tag 0B8H).
-- State and prove that derived Hom from the residue field into a dualizing complex is a shift of the residue field (Stacks Tag 0A7L), including the dualizing-quotient lemma cited in its proof.
+- Define derived Hom over a ring.
+- Define invertible objects of the derived category (Stacks, Tag 0B8H).
+- Prove that $R\operatorname{Hom}_A(\kappa, \omega_A^\bullet) \cong \kappa[n]$ for some $n$ (Stacks, Tag 0A7L), using that $R\operatorname{Hom}(B, \omega_A^\bullet)$ is dualizing for a quotient $B$ of $A$ (Stacks, Tag 0A7I).
 - Prove the local-ring consequence of Stacks Tag 0FNT that an invertible object of $D(A)$ is isomorphic to a shift of $A[0]$.
 
 ## Depends on

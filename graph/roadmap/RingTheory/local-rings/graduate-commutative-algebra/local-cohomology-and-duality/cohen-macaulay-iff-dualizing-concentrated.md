@@ -15,8 +15,7 @@ The following are equivalent:
 
 ## Expansion
 
-- Add the derived category of a ring and its shifts, as used in Stacks Tag 0AWS.
-- State and prove the lemma on Cohen–Macaulay modules over local rings cited in the proof of Stacks Tag 0AWS.
+- Prove the description of the cohomology of $R\operatorname{Hom}_A(M, \omega_A^\bullet)$ for a Cohen–Macaulay module $M$ over a Noetherian local ring with normalized dualizing complex (Stacks, Tag 0B5A), from which Tag 0AWS follows.
 
 ## Depends on
 
@@ -30,8 +29,9 @@ The following are equivalent:
 
 ## Proof depends on
 
-- Stacks, Section 47.20 (Cohen-Macaulay rings), the lemma on Cohen–Macaulay modules over local rings cited in the proof of Tag 0AWS.
+- Cohen–Macaulay modules over a Noetherian local ring with normalized dualizing complex (Stacks, Tag 0B5A).
 
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 47.20 (Cohen-Macaulay rings), Lemma 47.20.2, <https://stacks.math.columbia.edu/tag/0AWS>.
+- The Stacks Project, version a04446e (28 July 2026), Section 47.16 (Dualizing complexes over local rings), Tag 0B5A, <https://stacks.math.columbia.edu/tag/0B5A>.
