@@ -15,9 +15,3 @@ Criteria under which no species of a mass-action system tends to zero: endotacti
 - [Siphon Persistence](siphon-persistence/README.md)
 - [Strongly Endotactic Permanence](strongly-endotactic-permanence/README.md)
 - [Low Dimensional Persistence](low-dimensional-persistence/README.md)
-
-The source conjectures the same conclusion for any number of species (Section 1, arXiv PDF p. 2: "We conjecture that endotactic $\kappa$-variable mass action systems are permanent for any number of species."); see the [extended permanence conjecture](../../reaction-network-structure/extended-permanence-conjecture.md).
-
-## Sources
-
-G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, SIAM J. Appl. Math. 73 (2013), 305–329, DOI [10.1137/100812355](https://doi.org/10.1137/100812355). Locators refer to the [arXiv copy](https://arxiv.org/abs/1010.3050).

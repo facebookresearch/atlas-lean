@@ -18,30 +18,14 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 - [Is essential](strongly-endotactic-permanence/is-essential.md)
 - [In support](strongly-endotactic-permanence/in-support.md)
 - [Dominant source-monomial directional estimate](dominant-source-monomial-directional-estimate.md)
-- The source's Section 5 construction, conditions (P1)–(P5) and (P*), and the nested covering family in equation (5.1).
-- The source's Theorem 6.4 proof: forward invariance of the polygon hulls, the polygon-level function $\Phi$, and the asserted uniform positive directional estimate on the compact region used in its contradiction argument.
-- The subgradient definition, strict continuity, generalized mean value theorem and chain rule cited in that proof as Definitions 8.3 and 9.1 and Theorems 10.48 and 10.6 of R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Grundlehren der mathematischen Wissenschaften 317, Springer, 1998.
 
 ## Expansion
 
-Notation used below and in the remarks: $\mathcal P(\alpha)$ denotes the polygon boundary constructed in the source's Section 5, $\operatorname{conv}(\mathcal P(\alpha))$ its convex hull, and $\alpha_0>0$ the parameter bound used there; the forward trajectory starting at concentration $c(0)$ is denoted by $T(c(0))$.
-
-1. State the Section 5 polygon construction as a precise definition and put its existence, convexity, continuity, decreasing hulls and covering property in separate results. Resolve the source's incompatible specifications: its initial vertex is $A_1=(\alpha,\alpha^{s_{.5}})$ with $s_{.5}<0$, whereas it later asserts $\lim_{\alpha\to0}A_i=(0,0)$ for its vertices $A_i$. Specify the cases where the source-comparison sets in (P5) are empty; the source gives no empty-minimum or empty-maximum convention.
-2. State forward invariance and eventual entry into $\operatorname{conv}(\mathcal P(\alpha_0))$ as separate results after the polygon construction has precise hypotheses. Theorem 6.4's proof uses a modification of Lemma 6.1 to assert a uniform positive estimate; that modification is not stated as a separate result in the source. Identify its precise compact-region hypotheses rather than asserting positivity on every compact subset of the positive quadrant.
-3. Identify and source the nonsmooth-analysis prerequisites cited in Theorem 6.4's proof from R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Grundlehren der mathematischen Wissenschaften 317, Springer, 1998 (Definitions 8.3 and 9.1, Theorems 10.48 and 10.6). Give the polygon-level function and the hypotheses for those prerequisites separate statements.
-
-## Remarks
-
-The source's claims beyond the statement above.
-
-> Finally, let us remark that $P(\alpha)$ varies continuously with $\alpha$ and $conv({\cal P}(\alpha))$ is decreasing in $\alpha\in(0,\alpha_0)$ and is a cover of $\mathbb R_{>0}^2:$
-
-— Section 5, immediately before equation (5.1), arXiv PDF pp. 10–13.
-
-> We will show that the trajectory $T(c(0))$ eventually ends up in $conv({\cal P}(\alpha_0)).$
-
-— Section 6.2, proof of Theorem 6.4, arXiv PDF pp. 17–18.
-
+1. Define the polygon boundary $\mathcal P(\alpha)$ of the source's Section 5, for $\alpha$ in the source's interval $(0,\alpha_0)$, by its conditions (P1)–(P5) and (P*).
+2. Prove that $\mathcal P(\alpha)$ exists and is the boundary of a convex polygon, that it varies continuously with $\alpha$, and that the convex hulls $\operatorname{conv}(\mathcal P(\alpha))$ decrease in $\alpha$ and cover $\mathbb R^2_{>0}$ (Section 5, equation (5.1)).
+3. Prove the uniform positive directional estimate on a compact region of $\mathbb R^2_{>0}$ that the proof of Theorem 6.4 obtains by modifying the [dominant source-monomial directional estimate](dominant-source-monomial-directional-estimate.md) (Section 6.2).
+4. Prove that $\operatorname{conv}(\mathcal P(\alpha_0))$ is forward invariant and that every trajectory with positive initial condition eventually enters it (Section 6.2, proof of Theorem 6.4).
+5. Define the subgradient and strict continuity, and prove the generalized mean value theorem and the chain rule used in the proof of Theorem 6.4: R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Grundlehren der mathematischen Wissenschaften 317, Springer, 1998, Definitions 8.3 and 9.1 and Theorems 10.48 and 10.6.
 ## Sources
 
 - G. Craciun, F. Nazarov and C. Pantea, Persistence and permanence of mass-action and power-law dynamical systems, SIAM J. Appl. Math. 73 (2013), 305–329, Theorem 6.4. <https://arxiv.org/abs/1010.3050>
