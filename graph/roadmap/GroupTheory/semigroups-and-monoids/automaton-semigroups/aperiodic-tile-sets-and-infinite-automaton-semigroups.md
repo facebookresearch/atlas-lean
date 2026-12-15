@@ -1,6 +1,6 @@
 # Aperiodic tile sets and infinite automaton semigroups
 
-Let $\mathcal W$ be a [Wang tile set](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) that is $SW$-deterministic and admits no valid plane tiling invariant under a nonzero translation of $\mathbb Z^2$. Let $\mathcal T=\mathcal T(\mathcal W)=(Q,\Sigma,\delta)$ be its associated [automaton](automaton-semigroups.md), and let $\mathscr S(\mathcal T)$ be its generated semigroup. For $\xi\in\Sigma^\omega$, let $Q^{\ast}\circ\xi$ be the set of images of $\xi$ under all products of states for which they are defined.
+Let $\mathcal W$ be a [Wang tile set](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) that is [$SW$-deterministic](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-4-way-deterministic-tile.md) and admits no valid plane tiling invariant under a nonzero translation of $\mathbb Z^2$. Let $\mathcal T=\mathcal T(\mathcal W)=(Q,\Sigma,\delta)$ be its associated [automaton](automaton-semigroups.md), and let $\mathscr S(\mathcal T)$ be its generated semigroup. For $\xi\in\Sigma^\omega$, let $Q^{\ast}\circ\xi$ be the set of images of $\xi$ under all products of states for which they are defined.
 
 The following are equivalent:
 
@@ -12,6 +12,7 @@ The following are equivalent:
 
 - [Wang tiles and valid tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
 - [Automaton semigroups and monoids](automaton-semigroups.md)
+- [The tiling problem for 4-way deterministic tile sets is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-4-way-deterministic-tile.md)
 
 ## Proof depends on
 
@@ -21,9 +22,8 @@ The following are equivalent:
 
 ## Expansion
 
-- Define $CD$-determinism of a Wang tile set for $(C,D)\in\{(S,W),(S,E),(N,W),(N,E)\}$: each tile is determined by its colors on the $C$ and $D$ sides (D'Angeli, Rodaro and Wächter, §4, paragraph preceding Lemma 4.5).
 - Define $\mathcal T(\mathcal W)$ with state set and alphabet equal to the finite color set of $\mathcal W$ and transition $t_W\xrightarrow{t_S/t_N}t_E$ for each tile $t\in\mathcal W$ (D'Angeli, Rodaro and Wächter, §4, construction preceding Lemma 4.5).
-- Prove that $\mathcal W$ is $SW$-deterministic if and only if $\mathcal T(\mathcal W)$ is [deterministic](automaton-semigroups.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
+- Prove that $\mathcal W$ is $SW$-deterministic if and only if $\mathcal T(\mathcal W)$ is [deterministic](../synchronous-transducer-state-actions/deterministic.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
 
 ## Sources
 

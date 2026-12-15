@@ -27,11 +27,8 @@ This strengthens [the undecidability of finiteness for automaton semigroups](fin
 
 ## Expansion
 
-- Define $CD$-determinism of a Wang tile set for $(C,D)\in\{(S,W),(S,E),(N,W),(N,E)\}$: each tile is determined by its colors on the $C$ and $D$ sides (D'Angeli, Rodaro and Wächter, §4, paragraph preceding Lemma 4.5).
-- Define $\mathcal T(\mathcal W)$ for a Wang tile set $\mathcal W$, with state set and alphabet equal to its finite color set and transition $t_W\xrightarrow{t_S/t_N}t_E$ for each tile $t\in\mathcal W$ (D'Angeli, Rodaro and Wächter, §4, construction preceding Lemma 4.5).
-- Prove that $\mathcal W$ is $SW$-deterministic if and only if $\mathcal T(\mathcal W)$ is [deterministic](automaton-semigroups.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
-- Prove that $\mathcal W$ is $SE$-deterministic if and only if $\mathcal T(\mathcal W)$ is [reversible](automaton-semigroups.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
-- Prove that $\mathcal W$ is $NW$-deterministic if and only if $\mathcal T(\mathcal W)$ is [inverse-deterministic](automaton-semigroups.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
+- Prove that $\mathcal W$ is $SE$-deterministic if and only if $\mathcal T(\mathcal W)$ is [reversible](../synchronous-transducer-state-actions/reversible.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
+- Prove that $\mathcal W$ is $NW$-deterministic if and only if $\mathcal T(\mathcal W)$ is [inverse-deterministic](../synchronous-transducer-state-actions/inverse-deterministic.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
 - Prove that $\mathcal W$ is $NE$-deterministic if and only if $\mathcal T(\mathcal W)$ is [inverse-reversible](automaton-semigroups.md) (stated without proof in D'Angeli, Rodaro and Wächter, §4, Lemma 4.5).
 
 ## Sources
