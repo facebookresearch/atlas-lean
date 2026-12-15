@@ -12,9 +12,8 @@ The proof is one induction on $A$. For $A$ compact and convex in a chart $\mathb
 ## Expansion
 
 - Define section of a covering space (Hatcher, Section 3.3, p. 235).
-- Prove that a compact subset of a topological $n$-manifold is a finite union of compact sets each contained in an open subset homeomorphic to $\mathbb{R}^n$ (Hatcher, Section 3.3, pp. 237-238).
-- Prove that for a compact convex set $A \subseteq \mathbb{R}^n$ and a point $x \in A$, the homomorphism $H_i(\mathbb{R}^n, \mathbb{R}^n - A; R) \to H_i(\mathbb{R}^n, \mathbb{R}^n - \{x\}; R)$ induced by inclusion is an isomorphism for every $i$ (Hatcher, Section 3.3, pp. 237-238).
-- Prove that the union of the images of the finitely many singular simplices of a singular chain in a topological space is compact (Hatcher, Section 3.3, pp. 237-238).
+- Prove that a compact subset of a topological $n$-manifold is a finite union of compact sets each contained in an open subset homeomorphic to $\mathbb{R}^n$ (used without proof in Hatcher, Section 3.3, proof of Lemma 3.27, pp. 237-238).
+- Prove that the union of the images of the finitely many singular simplices of a singular chain in a topological space is compact (used without proof in Hatcher, Section 3.3, proof of Lemma 3.27, pp. 237-238).
 
 ## Depends on
 
