@@ -26,8 +26,8 @@ are joined unless they lie in opposite cliques at an excluded ordered pair. The 
 to all other vertices.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 9, Claim 9.2, pp. 106–108, Figure 9.1. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The within-side relation is defined here. -/
 def localLink {n} (M : Finset (Fin n × Fin n)) :
     Option (Bool × Fin n) → Option (Bool × Fin n) → Prop
   | none, _ | _, none => True
@@ -42,8 +42,8 @@ pairs in that party's input set. Between the two copies put the matching of corr
 vertices, including the two hubs.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 9, Claim 9.2, pp. 106–108, Figure 9.1. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The graph is defined here. -/
 def diameterGadget {n} (X Y : Finset (Fin n × Fin n)) :
     SimpleGraph (Bool × Option (Bool × Fin n)) where
   Adj u v := u ≠ v ∧ if u.1 = v.1 then localLink (if u.1 then Y else X) u.2 v.2 else u.2 = v.2
@@ -58,8 +58,8 @@ four-clique, two-hub graph encoding two subsets of $[n]^2$ has diameter two if t
 disjoint, and three if they intersect. Diameter is measured by shortest-path lengths.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 9, Claim 9.2, pp. 106–108, Figure 9.1. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+The diameter dichotomy is proved here. -/
 theorem diameter_decides_disjointness {n : ℕ} (hn : 0 < n) (X Y : Finset (Fin n × Fin n)) :
     (diameterGadget X Y).ediam = if Disjoint X Y then 2 else 3 := by
   classical

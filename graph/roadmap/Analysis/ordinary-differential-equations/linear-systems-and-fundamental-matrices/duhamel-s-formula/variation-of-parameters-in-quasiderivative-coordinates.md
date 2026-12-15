@@ -8,7 +8,7 @@ $$A(x)=\alpha+\int_c^x u_2(t)g(t)r(t)\,dt,\qquad B(x)=\beta-\int_c^x u_1(t)g(t)r
 
 $$f=u_1 A+u_2B,\qquad f^{[1]}=u_1^{[1]} A+u_2^{[1]}B.$$
 
-If the two initial columns $(u_j(c),u_j^{[1]}(c))$ are $(1,0)$ and $(0,1)$ respectively, then $(\alpha,\beta)=(f(c),f^{[1]}(c))$. Wronskian one alone does not give this last identification.
+If the two initial columns $(u_j(c),u_j^{[1]}(c))$ are $(1,0)$ and $(0,1)$ respectively, then $(\alpha,\beta)=(f(c),f^{[1]}(c))$.
 
 ## Depends on
 
@@ -18,7 +18,7 @@ If the two initial columns $(u_j(c),u_j^{[1]}(c))$ are $(1,0)$ and $(0,1)$ respe
 ## Proof depends on
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): for an existing solution invert the two columns: $A=f u_2^{[1]}-f^{[1]}u_2$ and $B=u_1 f^{[1]}-u_1^{[1]} f$. Their almost-everywhere derivatives are $u_2rg$ and $-u_1rg$. Apply the interval theorem to real and imaginary parts to recover the primitives.
-- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): in the converse verification the terms $u_1A'+u_2B'$ cancel. In the derivative of the quasiderivative the remaining cross term is $(u_1^{[1]}u_2-u_2^{[1]}u_1)rg=-rg$. Hence $(f^{[1]})'=(q-zr)f-rg$, the forced equation. Products here are locally absolutely continuous and are differentiated where their factors have derivatives.
+- [Product rule for partial derivatives](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): on intervals use the one-dimensional real product rule on the real and imaginary components of each complex product, almost everywhere.
 
 ## Expansion
 
