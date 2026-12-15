@@ -18,7 +18,7 @@ Prove that finite-dimensional polynomial representations of $\mathrm{GL}_n(\math
 
 Prove that Okada's $V_\lambda$, whose character is $S_\lambda=\pi(s_\lambda)$, is isomorphic to $L_\lambda(V)$ (Okada, §2.2).
 
-Define $\bigwedge^0 V$, the exterior power of degree zero, which the statement includes.
+Define $\bigwedge^0 V$, the exterior power of degree zero.
 
 ## Depends on
 

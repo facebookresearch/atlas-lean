@@ -1,6 +1,6 @@
 # The defining representation is algebraic
 
-For every integer $n\ge 1$, the [standard representation](../../../GroupTheory/linear-groups/general-linear-groups/std-rep.md) $V=\mathbb C^n$ of $\mathrm{GL}_n(\mathbb C)$ is [algebraic](../schur-weyl-duality/algebraic-representation.md).
+For every integer $n\ge 1$, the [standard representation](../../../GroupTheory/linear-groups/general-linear-groups/std-rep.md) $V=\mathbb C^n$ of $\mathrm{GL}_n(\mathbb C)$ is [algebraic](../schur-weyl-duality/algebraic-representation.md) in the sense of Etingof et al., Definition 4.65.
 
 ## Depends on
 
