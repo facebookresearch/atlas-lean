@@ -1,3 +1,6 @@
 # Spaces of affine maps
 
-The Mathlib modules describe affine maps between real convex spaces, which preserve convex combinations, the convex space they form under pointwise convex combinations and, when the target is a real vector space, the vector space they form under pointwise addition and scalar multiplication.
+The pages here describe two structures on spaces of maps that preserve finite convex combinations: convex combinations of the maps themselves, and module operations when their values lie in a module.
+
+- [Convex combinations of affine maps](convex-combinations-of-affine-maps/README.md)
+- [Modules of affine maps](modules-of-affine-maps/README.md)
