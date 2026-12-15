@@ -21,6 +21,11 @@ submodular, as the source's log-determinant (D-optimal) objective is, and one fo
 that is only monotone, as its trace (A-optimal) objective is, in general not submodular, where
 the guarantee degrades through greedy submodularity ratios.
 
+Two conditions the source carries are left out of `KnapsackSelection`, because neither the
+source's proof of Theorem 5.7 nor the argument it cites for Theorem 5.4 uses them: that the
+evaluated approximation vanishes on the empty selection, and that every candidate costs at
+most the budget, a candidate costing more never being added.
+
 ## Main definitions
 
 * `KnapsackSelection`: the data of the recast problem, with the approximately evaluated
@@ -48,13 +53,15 @@ namespace WantedExt.Biology.Epidemiology.MeasurementSelectionGreedyWanted
 
 open Finset
 
-/-- The data of the source's Problem (P): a finite ground set of candidate measurements, a
-positive cost for each, a budget, the objective to maximize, and the approximation of the
-objective that the algorithm actually evaluates, within `error / 2` of it everywhere.
+/-- **Budgeted measurement selection as a knapsack problem.** The data of the recast budgeted
+measurement-selection problem: a finite ground set of candidate measurements, a positive cost
+for each, a budget, the objective to maximize, and the approximation of the objective that the
+algorithm actually evaluates, within `error / 2` of it everywhere.
 
-The source also takes the evaluated approximation to vanish on the empty selection, and takes
-every candidate to cost at most the budget; neither proof uses the first, and a candidate
-costing more than the budget is never added, so neither is required here. -/
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Section 5.2.3, p. 15, which recasts the
+problem as its Problem (P) with the costs of its (38) and the set function of its (39) or (42),
+and p. 16, which bounds the evaluated approximation's error by half of `error`. -/
 structure KnapsackSelection (M : Type*) [Fintype M] [DecidableEq M] where
   /-- The cost of each candidate measurement. -/
   cost : M → ℝ
@@ -79,22 +86,40 @@ namespace KnapsackSelection
 
 variable {M : Type*} [Fintype M] [DecidableEq M] (P : KnapsackSelection M)
 
-/-- The cost of a selection is the sum of its measurements' costs. -/
+/-- **The cost of a measurement selection.** The cost of a selection of candidate measurements
+is the sum of its measurements' costs.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Section 5.2.3, p. 15, the cost `c(Y)`
+of its Problem (P). -/
 def setCost (Y : Finset M) : ℝ := ∑ y ∈ Y, P.cost y
 
-/-- A selection is feasible when it stays within the budget. -/
+/-- **A measurement selection within the budget.** A selection of candidate measurements is
+feasible when its cost stays within the budget.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Section 5.2.3, p. 15, the knapsack
+constraint of its Problem (P). -/
 def Feasible (Y : Finset M) : Prop := P.setCost Y ≤ P.budget
 
-/-- An optimal selection is a feasible one of greatest objective value. -/
+/-- **An optimal measurement selection.** A selection of candidate measurements is optimal when
+it is feasible and no feasible selection has a greater objective value.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Section 5.2.3, p. 15, the optimal
+solutions of its Problem (P), which its two guarantees compare their output with. -/
 def IsOptimal (Y : Finset M) : Prop :=
   P.Feasible Y ∧ ∀ Z, P.Feasible Z → P.objective Z ≤ P.objective Y
 
-/-- The loop of the source's Algorithm 2, written on the order in which it removes candidates.
-`GreedySteps order acc chain` says that, with the candidates of `order` still to consider and
-`acc` the selection built so far, the loop takes the candidates in that order — each of maximal
-objective gain per unit cost among those still to consider, as evaluated by `approx` — adding
-one to the selection exactly when it fits in the budget, and that `chain` lists the selections
-held before each step and after the last. -/
+/-- **The loop of the greedy measurement-selection algorithm.** Written on the order in which
+the loop removes candidates: `GreedySteps order acc chain` says that, with the candidates of
+`order` still to consider and `acc` the selection built so far, the loop takes the candidates
+in that order — each of maximal evaluated gain per unit cost among those still to consider —
+adding one to the selection exactly when it fits in the budget, and that `chain` lists the
+selections held before each step and after the last.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Algorithm 2, p. 17, lines 4 to 9. -/
 def GreedySteps : List M → Finset M → List (Finset M) → Prop
   | [], acc, chain => chain = [acc]
   | y :: ys, acc, chain =>
@@ -105,11 +130,15 @@ def GreedySteps : List M → Finset M → List (Finset M) → Prop
         GreedySteps ys
           (if P.setCost (insert y acc) ≤ P.budget then insert y acc else acc) rest
 
-/-- A run of the source's Algorithm 2: it takes a candidate `best` of greatest evaluated value
-on its own, runs the loop over every candidate once from the empty selection, building the
-chain `chain` of partial selections, and returns whichever of `{best}` and the loop's selection
-has the greater evaluated value, either one when they are equal, as the algorithm's closing
-argmax leaves open. -/
+/-- **A run of the greedy measurement-selection algorithm.** The algorithm takes a candidate
+`best` of greatest evaluated value on its own, runs its loop over every candidate once from the
+empty selection, building the chain `chain` of partial selections, and returns whichever of
+`{best}` and the loop's selection has the greater evaluated value, either one when they are
+equal, as its closing argmax leaves open.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Algorithm 2, p. 17, lines 3 and 10 with
+the loop above. -/
 def IsGreedyRun (best : M) (chain : List (Finset M)) (output : Finset M) : Prop :=
   ∃ (order : List M) (final : Finset M),
     order.Nodup ∧ (∀ y, y ∈ order) ∧
@@ -118,28 +147,46 @@ def IsGreedyRun (best : M) (chain : List (Finset M)) (output : Finset M) : Prop 
     (output = {best} ∨ output = final) ∧
     P.approx {best} ≤ P.approx output ∧ P.approx final ≤ P.approx output
 
-/-- A lower bound on the type-1 greedy submodularity ratio of the source's Definition 5.5: a
-`γ` for which, at every selection of the run's chain, the gains of the single measurements of a
-set `A` sum to at least `γ` times the gain of `A` taken at once. The source defines the ratio
-as the greatest such `γ`, and says a lower bound on it suffices for the guarantee. -/
+/-- **A lower bound on the type-1 greedy submodularity ratio.** A `γ` for which, at every
+selection of a run's chain, the gains of the single measurements of a set `A` sum to at least
+`γ` times the gain of `A` taken at once.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Definition 5.5, p. 17, which defines
+the ratio as the greatest such `γ`; the source says a lower bound on it suffices for its
+guarantee. -/
 def IsType1Ratio (chain : List (Finset M)) (γ : ℝ) : Prop :=
   ∀ A : Finset M, ∀ Y ∈ chain,
     γ * (P.objective (A ∪ Y) - P.objective Y) ≤
       ∑ y ∈ A \ Y, (P.objective (insert y Y) - P.objective Y)
 
-/-- A lower bound on the type-2 greedy submodularity ratio of the source's Definition 5.5: a
-`γ` for which the value of the run's best single measurement is at least `γ` times the gain of
-any measurement that the budget stops the run from adding at a selection of its chain. The
-source defines the ratio as the greatest such `γ`, and says a lower bound on it suffices for
-the guarantee; when the run's budget stops no measurement, every `γ` is such a bound. -/
+/-- **A lower bound on the type-2 greedy submodularity ratio.** A `γ` for which the value of a
+run's best single measurement is at least `γ` times the gain of any measurement that the budget
+stops the run from adding at a selection of its chain. When the run's budget stops no
+measurement, every `γ` is such a bound.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Definition 5.5, p. 17, which defines
+the ratio as the greatest such `γ`; the source says a lower bound on it suffices for its
+guarantee. -/
 def IsType2Ratio (chain : List (Finset M)) (best : M) (γ : ℝ) : Prop :=
   ∀ Y ∈ chain, ∀ y, y ∉ Y → P.budget < P.cost y + P.setCost Y →
     γ * (P.objective (insert y Y) - P.objective Y) ≤ P.objective {best} - P.objective ∅
 
-/-- The least cost of a candidate measurement. -/
+/-- **The least cost of a candidate measurement.** The smallest of the costs of the problem's
+candidate measurements.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), the `c_min` of its Theorem 5.4,
+p. 16. -/
 def minCost [Nonempty M] : ℝ := univ.inf' univ_nonempty P.cost
 
-/-- The greatest cost of a candidate measurement. -/
+/-- **The greatest cost of a candidate measurement.** The largest of the costs of the problem's
+candidate measurements.
+
+Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), the `c_max` of its Theorem 5.7,
+p. 18. -/
 def maxCost [Nonempty M] : ℝ := univ.sup' univ_nonempty P.cost
 
 end KnapsackSelection
@@ -156,13 +203,13 @@ $$f(\mathcal Y^g) \ \ge\ \tfrac12 (1 - e^{-1}) f(\mathcal Y^\star)
 
 where $\mathcal Y^\star$ is an optimal selection, $B$ the budget, $c_{\min}$ the least cost of a
 candidate measurement, and $\varepsilon$ the evaluation error of the approximation the run uses.
-The source's own objective of this kind is the log-determinant criterion
-$f_{Pd}(\mathcal Y) = \ln\det(F_p + H(\mathcal Y)) - \ln\det F_p$ of its (42), which it argues
-is monotone nondecreasing and submodular.
+The source's own objective of this kind is the log-determinant criterion of its (42),
+$f_{Pd}(\mathcal Y) = \ln\det(F_p + H(\mathcal Y)) - \ln\det F_p$, which it argues is monotone
+nondecreasing and submodular.
 
 Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
-Using Limited Measurements*, arXiv:2105.04750v1 (2021), Theorem 5.4, stated there for that
-objective. The source does not prove it: it says the bound follows by the arguments for
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Theorem 5.4, p. 16, stated there for
+that objective. The source does not prove it: it says the bound follows by the arguments for
 Theorem 1 of Krause and Guestrin's note on budgeted submodular maximization, and omits the
 details. -/
 public theorem_wanted greedy_submodular_bound
@@ -185,13 +232,14 @@ $$f(\mathcal Y^g) \ \ge\ \frac{\min\{\gamma_2, 1\}}{2}(1 - e^{-\gamma_1})
 where $\mathcal Y^\star$ is an optimal selection, $B$ the budget, $c_{\min}$ and $c_{\max}$ the
 least and greatest costs of a candidate measurement, and $\varepsilon$ the evaluation error of
 the approximation the run uses. The source's own objective of this kind is the trace criterion
+of its (39), in the closed form of its (41)
 $f_{Pa}(\mathcal Y) = \operatorname{tr}(F_p^{-1})
-- \operatorname{tr}((F_p + H(\mathcal Y))^{-1})$ of its (39), which it argues is monotone
-nondecreasing and shows is in general not submodular.
+- \operatorname{tr}((F_p + H(\mathcal Y))^{-1})$, which it argues is monotone nondecreasing and
+says is in general not submodular.
 
 Source: L. Ye, P. E. Paré and S. Sundaram, *Parameter Estimation in Epidemic Spread Networks
-Using Limited Measurements*, arXiv:2105.04750v1 (2021), Theorem 5.7, stated and proved there
-for that objective and for the ratios themselves, which the source says lower bounds may
+Using Limited Measurements*, arXiv:2105.04750v1 (2021), Theorem 5.7, p. 18, stated and proved
+there for that objective and for the ratios themselves, which the source says lower bounds may
 replace. -/
 public theorem_wanted greedy_ratio_bound
     (P : KnapsackSelection M) (best : M) (chain : List (Finset M)) (output optimal : Finset M)
