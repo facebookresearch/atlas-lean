@@ -14,9 +14,8 @@ public import MathlibExt.Probability.Independence.ProductBlocks
 # Tests for events on disjoint blocks of coordinates
 
 Three independent coordinates with values in `Bool`: an event about coordinate `0` and an event
-about coordinate `1` are independent, and the first two coordinates are both `true` with the
-product of the two masses. For pairwise independent events (`c = 1`), the second-moment bound
-reads `P (fewer than K₀ occur) ≤ μ / (μ - K₀)²`.
+about coordinate `1` are independent. For pairwise independent events (`c = 1`), the
+second-moment bound reads `P (fewer than K₀ occur) ≤ μ / (μ - K₀)²`.
 -/
 
 @[expose] public section
@@ -33,12 +32,6 @@ example (μ : Fin 3 → Measure Bool) [∀ i, IsProbabilityMeasure (μ i)] :
     (fun w w' h hw => by simpa [← h 0 (Finset.mem_singleton_self 0)] using hw)
     (fun w w' h hw => by simpa [← h 1 (Finset.mem_singleton_self 1)] using hw)
 
-/-- The first two coordinates are both `true` with probability `μ 0 {true} * μ 1 {true}`. -/
-example (μ : Fin 3 → Measure Bool) [∀ i, IsProbabilityMeasure (μ i)] :
-    Measure.pi μ {w | ∀ e ∈ ({0, 1} : Finset (Fin 3)), w e = true} =
-      μ 0 {true} * μ 1 {true} := by
-  rw [Measure.pi_setOf_forall_mem_eq, Finset.prod_pair (by decide)]
-
 open Classical in
 /-- For pairwise independent events (`c = 1`), fewer than `K₀ < μ` of them occur with
 probability at most `μ / (μ - K₀)²`. -/
@@ -48,7 +41,7 @@ example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure
     (K₀ : ℕ) (hμ : (K₀ : ℝ) < ∑ i ∈ S, P.real (F i)) :
     P.real {ω | (S.filter (fun i => ω ∈ F i)).card < K₀} ≤
       (∑ i ∈ S, P.real (F i)) / ((∑ i ∈ S, P.real (F i)) - K₀) ^ 2 := by
-  have h := measureReal_card_filter_lt_le P S F hF zero_le_one
+  have h := measureReal_card_filter_lt_le P S F (fun i _ => hF i) zero_le_one
     (fun i hi j hj hij => by rw [hpair i hi j hj hij, one_mul]) K₀ hμ
   simpa using h
 

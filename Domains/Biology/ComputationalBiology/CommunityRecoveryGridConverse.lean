@@ -389,8 +389,8 @@ private theorem ofReal_pow_mul_pow_le {θ : unitInterval} (hθ : (θ : ℝ) ≤ 
     _ = ENNReal.ofReal (1 - θ) ^ (A + t) * ENNReal.ofReal θ ^ A := by
         rw [pow_add]; ring
 
-/-- **A single flip is at least as likely when the samples at the vertex disagree at least as
-often as they agree.** -/
+/-- **For `θ ≤ 1/2`, a single flip is at least as likely when the samples at the vertex disagree
+at least as often as they agree.** -/
 private theorem pairwiseLaw_singleton_le_flipAt (G : SimpleGraph V) [DecidableRel G.Adj] (lam : ℝ≥0)
     {θ : unitInterval} (hθ : (θ : ℝ) ≤ 1 / 2) (X : V → Bool) (ω : G.edgeSet → SampleList Bool)
     (i : V)
@@ -662,8 +662,10 @@ omit [DecidableEq E] in
 private theorem pi_noSamples (lam : ℝ≥0) (θ : unitInterval) (s : Finset E) :
     (Measure.pi fun _ : E => countPairLaw lam θ).real (noSamples s) =
       Real.exp (-(lam : ℝ) * s.card) := by
-  rw [measureReal_def, noSamples, Measure.pi_setOf_forall_mem_eq, Finset.prod_const,
-    countPairLaw_zero,
+  have h : (Measure.pi fun _ : E => countPairLaw lam θ) (noSamples s) =
+      ∏ e ∈ s, countPairLaw lam θ {(0, 0)} :=
+    Measure.pi_pi_finset (fun _ : E => countPairLaw lam θ) (fun _ => {(0, 0)}) s
+  rw [measureReal_def, h, Finset.prod_const, countPairLaw_zero,
     ← ENNReal.ofReal_pow (Real.exp_pos _).le, ENNReal.toReal_ofReal (by positivity),
     ← Real.exp_nat_mul]
   ring_nf
@@ -787,7 +789,7 @@ private theorem pi_card_genie_lt_le (lam : ℝ≥0) (θ : unitInterval) (S : Fin
       _ = Real.exp lam * (a * Real.exp (-(lam : ℝ) * (Int p).card) *
             (b * Real.exp (-(lam : ℝ) * (Int q).card))) := by ring
   convert measureReal_card_filter_lt_le Q S (fun p => disagreeMore (Ext p) ∩ noSamples (Int p))
-    (fun p => hmeas _) (Real.exp_pos _).le hFF K₀ hμ
+    (fun p _ => hmeas _) (Real.exp_pos _).le hFF K₀ hμ
 
 omit [DecidableEq E] in
 /-- **Lower bound for the external event.** Under the product of the laws
@@ -1583,9 +1585,6 @@ private theorem exp_sub_one_le_two_mul {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) :
   have h := Real.abs_exp_sub_one_le (x := x) (by rw [abs_of_nonneg h0]; exact h1)
   rw [abs_of_nonneg h0] at h
   exact (le_abs_self _).trans h
-
-private theorem rpow_le_rpow_of_exponent_le' {x y z : ℝ} (hx : 1 ≤ x) (h : y ≤ z) : x ^ y ≤ x ^ z :=
-  Real.rpow_le_rpow_of_exponent_le hx h
 
 private theorem one_sub_le_factor {ε : ℝ} (hε : 0 < ε) (hε2 : ε ≤ 1 / 2) :
     1 - ε ≤ (1 - ε / 2) * (1 - ε / 32) ^ 2 := by
