@@ -4,7 +4,7 @@ Let $M$ and $N$ be commutative unique factorization monoids with zero, and work 
 
 $$v_p(m)=v_{d(p)}(n),$$
 
-where $v_a(b)$ denotes the extended multiplicity of $a$ in $b$, measured by the powers of $a$ that divide $b$. The divisor on the right is the image of the specified factor on the left.
+where $v_a(b)$ denotes the extended multiplicity of $a$ in $b$, the supremum in $\mathbb N\cup\{\infty\}$ of all $j\ge0$ with $a^j\mid b$ (infinite if every power divides). The divisor on the right is the image of the specified factor on the left.
 
 ## Sources
 
