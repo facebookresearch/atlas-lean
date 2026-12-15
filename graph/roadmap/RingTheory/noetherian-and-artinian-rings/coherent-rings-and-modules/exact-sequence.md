@@ -25,7 +25,7 @@ Let $0\to L\to M\to N\to0$ be a short exact sequence of modules over a commutati
 
 ## Expansion
 
-Attach the finite generation of the kernel of a surjection from a finitely generated module onto a finitely presented module, used in the proof (Tag 0519, part (5)).
+Prove that the kernel of a surjection from a finitely generated module onto a finitely presented module is finitely generated (Stacks, Tag 0519 (5)).
 
 ## Related results
 

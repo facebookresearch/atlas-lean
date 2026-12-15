@@ -1,6 +1,6 @@
 # Extensions of finitely generated modules
 
-Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), and let $0\to L\to M\to N\to0$ be a short [exact sequence](../../../Algebra/modules/exact-sequence-groups.md) of [modules](../../../Algebra/modules/module.md) over $R$, with the homomorphisms [linear maps](../../../Algebra/modules/linear-map.md). If $L$ and $N$ are [finitely generated](../finitely-generated-module.md) over $R$, then $M$ is finitely generated over $R$. This includes the cases where $L$, $M$ or $N$ is the zero module.
+Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), and let $0\to L\to M\to N\to0$ be a short [exact sequence](../../../Algebra/modules/exact-sequence-groups.md) of [modules](../../../Algebra/modules/module.md) over $R$, with the homomorphisms [linear maps](../../../Algebra/modules/linear-map.md). If $L$ and $N$ are [finitely generated](../finitely-generated-module.md) over $R$, then $M$ is finitely generated over $R$.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Restricted short exact sequence on a submodule of the middle term
 
-Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), and let $0\to L\to M\to N\to0$ be a short [exact sequence](../../../Algebra/modules/exact-sequence-groups.md) of [modules](../../../Algebra/modules/module.md) over $R$, with $i: L\to M$ and $p: M\to N$ [linear maps](../../../Algebra/modules/linear-map.md). Let $M'$ be a [submodule](../../../Algebra/modules/submodule.md) of $M$, and write $i^{-1}(M')$ for the inverse image of $M'$ in $L$ and $p(M')$ for the image of $M'$ in $N$. Then the restrictions form a short exact sequence $0\to i^{-1}(M')\to M'\to p(M')\to0$. This includes the cases where $M'$ is the zero submodule and where $L$, $M$ or $N$ is zero.
+Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), and let $0\to L\to M\to N\to0$ be a short [exact sequence](../../../Algebra/modules/exact-sequence-groups.md) of [modules](../../../Algebra/modules/module.md) over $R$, with $i: L\to M$ and $p: M\to N$ [linear maps](../../../Algebra/modules/linear-map.md). Let $M'$ be a [submodule](../../../Algebra/modules/submodule.md) of $M$, and write $i^{-1}(M')$ for the inverse image of $M'$ in $L$ and $p(M')$ for the image of $M'$ in $N$. Then the restrictions form a short exact sequence $0\to i^{-1}(M')\to M'\to p(M')\to0$.
 
 ## Depends on
 
