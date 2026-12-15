@@ -95,6 +95,64 @@ theorem Lf_le_of_isMax {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ �
     _ ≤ (bbar + E) * (1 + u) + 2 * dbar * u := by linarith
     _ = (bbar + E) * (1 + 1 / n i) + 2 * dbar / n i := by simp only [u]; ring
 
+/-- **Lower slope.** -/
+theorem Lf_ge {K : ℕ} (hK : 1 < K) {b d p : Trait → ℝ} {G : ℝ → ℝ}
+    (hb : ∀ x, 0 ≤ b x) (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y)
+    {bbar dbar : ℝ} (hbb : ∀ x, b x ≤ bbar) (hdb : ∀ x, d x ≤ dbar)
+    (n : Population m) (hn : ∀ j, 2 ≤ n j) (i : Fin (m : ℕ)) :
+    b (trait m i) - d (trait m i) - (bbar + 2 * dbar) / n i ≤ LogCount.Lf K m b d p G n i := by
+  have hn0 : ∀ j, n j ≠ 0 := fun j => by have := hn j; omega
+  have hni : (1 : ℝ) ≤ n i := by exact_mod_cast (show 1 ≤ n i by have := hn i; omega)
+  have hS0 : 0 ≤ LogCount.mutSum K m p G n i := by
+    rw [LogCount.mutSum_eq hK p G n hn0 i]
+    exact Finset.sum_nonneg fun ℓ _ => mul_nonneg (mul_nonneg (wt_nonneg (m := m) hK.le hG0 ℓ)
+      (hp _)) (Real.exp_pos _).le
+  have habs := LogCount.abs_Lf_sub_le K hb hd hp hG0 hK.le n i (hn i)
+  have hlo := (abs_le.1 habs).1
+  have h1 : LogCount.mutSum K m p G n i / n i ≤ LogCount.mutSum K m p G n i :=
+    div_le_self hS0 hni
+  have h2 : (b (trait m i) + 2 * d (trait m i)) / n i ≤ (bbar + 2 * dbar) / n i :=
+    div_le_div_of_nonneg_right (by linarith [hbb (trait m i), hdb (trait m i)]) (by linarith)
+  rw [add_div] at hlo
+  linarith
+
+theorem dist_trait_add (j s : Fin (m : ℕ)) :
+    dist (trait m (j + s)) (trait m j) = |Grid.rep (trait m s)| := by
+  rw [Grid.dist_eq_abs_rep, Grid.trait_add, add_sub_cancel_left]
+
+/-- The mutation sum is at most `p̄ C_R` on a Lipschitz state. -/
+theorem mutSum_le {K : ℕ} (hK : 1 < K) {p : Trait → ℝ} {G : ℝ → ℝ} (hp : ∀ x, 0 ≤ p x)
+    (hG0 : ∀ y, 0 ≤ G y) {pbar L' CR : ℝ} (hpb : ∀ x, p x ≤ pbar) (n : Population m)
+    (hn0 : ∀ j, n j ≠ 0)
+    (hLip : ∀ j ℓ, exponent K (n (j + ℓ)) - exponent K (n j) ≤ L' * |Grid.rep (trait m ℓ)|)
+    (hR : ∑ ℓ, wt K m G ℓ * Real.exp (Real.log K * (L' * |Grid.rep (trait m ℓ)|)) ≤ CR)
+    (j : Fin (m : ℕ)) :
+    LogCount.mutSum K m p G n j ≤ pbar * CR := by
+  have hlogK : 0 < Real.log K := Real.log_pos (by exact_mod_cast hK)
+  have hpbar : 0 ≤ pbar := (hp 0).trans (hpb 0)
+  rw [LogCount.mutSum_eq hK p G n hn0 j]
+  calc ∑ ℓ, spacing m * Real.log K * G (Grid.rep (trait m ℓ) * Real.log K) * p (trait m (j + ℓ)) *
+        Real.exp (Real.log K * (exponent K (n (j + ℓ)) - exponent K (n j)))
+      ≤ ∑ ℓ, pbar * (wt K m G ℓ * Real.exp (Real.log K * (L' * |Grid.rep (trait m ℓ)|))) := by
+        refine Finset.sum_le_sum fun ℓ _ => ?_
+        have hw := wt_nonneg (m := m) hK.le hG0 ℓ
+        have he : Real.exp (Real.log K * (exponent K (n (j + ℓ)) - exponent K (n j))) ≤
+            Real.exp (Real.log K * (L' * |Grid.rep (trait m ℓ)|)) :=
+          Real.exp_le_exp.2 (mul_le_mul_of_nonneg_left (hLip j ℓ) hlogK.le)
+        calc spacing m * Real.log K * G (Grid.rep (trait m ℓ) * Real.log K) *
+              p (trait m (j + ℓ)) *
+              Real.exp (Real.log K * (exponent K (n (j + ℓ)) - exponent K (n j)))
+            = wt K m G ℓ * p (trait m (j + ℓ)) *
+              Real.exp (Real.log K * (exponent K (n (j + ℓ)) - exponent K (n j))) := by
+              unfold wt; ring
+          _ ≤ wt K m G ℓ * pbar * Real.exp (Real.log K * (L' * |Grid.rep (trait m ℓ)|)) :=
+              mul_le_mul (mul_le_mul_of_nonneg_left (hpb _) hw) he (Real.exp_pos _).le
+                (mul_nonneg hw hpbar)
+          _ = _ := by ring
+    _ = pbar * ∑ ℓ, wt K m G ℓ * Real.exp (Real.log K * (L' * |Grid.rep (trait m ℓ)|)) :=
+        (Finset.mul_sum _ _ _).symm
+    _ ≤ pbar * CR := mul_le_mul_of_nonneg_left hR hpbar
+
 end Slopes
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
