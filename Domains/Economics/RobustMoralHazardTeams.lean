@@ -38,13 +38,9 @@ their suprema.
 
 ## Implementation notes
 
-* The declarations keep the full names they had as wanted statements in
+* The declarations keep the full names, statements, binder names and docstrings they had in
   `WantedExt/Economics/RobustMoralHazardTeamsWanted.lean`, which this module replaces;
   `AlignsAgentsInterests` is now defined.
-* No declaration here uses the nonemptiness of the set of agents, so `[Nonempty I]` is dropped,
-  except from `AlignsAgentsInterests`, which keeps its statement.
-* The guarantees take the infimum over the technologies whose action sets lie in the universe
-  of the known technology's, so that they carry no universe parameter of their own.
 * `StdSimplex` carries Mathlib's topology, in which a simplex over a finite set is compact. The
   set of equilibria is closed, being cut out by the weak inequalities of `IsMixedNash` between
   expected payoffs, which are continuous in the profile
@@ -85,14 +81,16 @@ structure TeamContract (I Y : Type*) where
   pay_nonneg : ∀ y i, 0 ≤ pay y i
 
 /-- A contract is budget balanced when payments exhaust the output value at every output. -/
-def BudgetBalanced {I Y : Type*} [Fintype I] [Fintype Y] (out : TeamOutputs Y)
+def BudgetBalanced {I Y : Type*} [Fintype I] [Nonempty I] [Fintype Y] (out : TeamOutputs Y)
     (w : TeamContract I Y) : Prop :=
+  have _ := ‹Nonempty I›
   ∀ y, ∑ i, w.pay y i = out.value y
 
 /-- Expected payment to agent `i` under output distribution `F`:
 `∑ y, F.weights y * w.pay y i`. -/
-def expectedPay {I Y : Type*} [Fintype Y] (w : TeamContract I Y) (i : I)
+def expectedPay {I Y : Type*} [Nonempty I] [Fintype Y] (w : TeamContract I Y) (i : I)
     (F : Convexity.StdSimplex ℝ Y) : ℝ :=
+  have _ := ‹Nonempty I›
   ∑ y, F.weights y * w.pay y i
 
 /-- A team technology: finite action sets, nonnegative effort costs depending only on each
@@ -119,19 +117,20 @@ structure KnownTechnology (I Y : Type*) [Fintype Y] (acts0 : I → Type*)
 attribute [nolint defsWithUnderscore] KnownTechnology.zero_acts
 
 /-- Agent `i`'s payoff at action profile `a`: expected payment minus own effort cost. -/
-def agentPayoff {I Y : Type*} [Fintype Y] {acts : I → Type*}
+def agentPayoff {I Y : Type*} [Nonempty I] [Fintype Y] {acts : I → Type*}
     [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)] (w : TeamContract I Y)
     (tech : TeamTechnology I Y acts) (i : I) (a : ∀ i, acts i) : ℝ :=
   expectedPay w i (tech.dist a) - tech.cost i (a i)
 
 /-- The principal's payoff at output `y`: value minus total payments. -/
-def principalPayoff {I Y : Type*} [Fintype I] [Fintype Y] (out : TeamOutputs Y)
+def principalPayoff {I Y : Type*} [Fintype I] [Nonempty I] [Fintype Y] (out : TeamOutputs Y)
     (w : TeamContract I Y) (y : Y) : ℝ :=
+  have _ := ‹Nonempty I›
   out.value y - ∑ i, w.pay y i
 
 /-- The game induced by a contract under a technology: every agent's payoff at every
 action profile. -/
-def inducedPayoffs {I Y : Type*} [Fintype Y] {acts : I → Type*}
+def inducedPayoffs {I Y : Type*} [Nonempty I] [Fintype Y] {acts : I → Type*}
     [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)] (w : TeamContract I Y)
     (tech : TeamTechnology I Y acts) : I → (∀ i, acts i) → ℝ :=
   fun i a => agentPayoff w tech i a
@@ -141,48 +140,49 @@ every agent `i` and every mixed strategy `τ`, agent `i`'s expected payoff (expe
 minus own cost) under `Function.update σ i τ` is at most that under `σ`
 (`IsMixedNash (inducedPayoffs w tech) σ`): every agent's expected payoff weakly exceeds its
 payoff after every unilateral mixed-strategy deviation. -/
-def nashEquilibria {I Y : Type*} [Fintype I] [DecidableEq I] [Fintype Y]
+def nashEquilibria {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype Y]
     {acts : I → Type*} [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)]
     (w : TeamContract I Y) (tech : TeamTechnology I Y acts) :
     Set (∀ i, Convexity.StdSimplex ℝ (acts i)) :=
   {σ | MathlibExt.GameTheory.MixedNashExistence.IsMixedNash (inducedPayoffs w tech) σ}
 
 /-- Probability of pure profile `a` when agents mix independently. -/
-def profileProb {I : Type*} [Fintype I] {acts : I → Type*}
+def profileProb {I : Type*} [Fintype I] [Nonempty I] {acts : I → Type*}
     (σ : ∀ i, Convexity.StdSimplex ℝ (acts i)) (a : ∀ i, acts i) : ℝ :=
+  have _ := ‹Nonempty I›
   ∏ i, (σ i).weights (a i)
 
 /-- The output distribution induced by mixed profile `σ`, mixing over action profiles:
 `mixtureWeights tech σ y = ∑ a, (∏ i, (σ i).weights (a i)) * (tech.dist a).weights y`,
 the weight of output `y` when agents mix independently. -/
-def mixtureWeights {I Y : Type*} [Fintype I] [DecidableEq I] [Fintype Y]
+def mixtureWeights {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype Y]
     {acts : I → Type*} [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)]
     (tech : TeamTechnology I Y acts) (σ : ∀ i, Convexity.StdSimplex ℝ (acts i))
     (y : Y) : ℝ :=
   ∑ a, profileProb σ a * (tech.dist a).weights y
 
 /-- Total surplus at mixed profile `σ`: expected value minus expected total effort cost. -/
-def surplusObjective {I Y : Type*} [Fintype I] [DecidableEq I] [Fintype Y]
+def surplusObjective {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype Y]
     {acts : I → Type*} [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)]
     (out : TeamOutputs Y) (tech : TeamTechnology I Y acts)
     (σ : ∀ i, Convexity.StdSimplex ℝ (acts i)) : ℝ :=
   ∑ y, mixtureWeights tech σ y * (out.value y - ∑ a, profileProb σ a * ∑ i, tech.cost i (a i))
 
 /-- Principal's profit at mixed profile `σ`: expected value minus expected total payments. -/
-def profitObjective {I Y : Type*} [Fintype I] [DecidableEq I] [Fintype Y]
+def profitObjective {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype Y]
     {acts : I → Type*} [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)]
     (out : TeamOutputs Y) (w : TeamContract I Y) (tech : TeamTechnology I Y acts)
     (σ : ∀ i, Convexity.StdSimplex ℝ (acts i)) : ℝ :=
   ∑ y, mixtureWeights tech σ y * principalPayoff out w y
 
 /-- Maximal equilibrium surplus: supremum of surplus over mixed Nash equilibria. -/
-noncomputable def surplusValue {I Y : Type*} [Fintype I] [DecidableEq I]
+noncomputable def surplusValue {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
     [Fintype Y] {acts : I → Type*} [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)]
     (out : TeamOutputs Y) (w : TeamContract I Y) (tech : TeamTechnology I Y acts) : ℝ :=
   sSup (surplusObjective out tech '' nashEquilibria w tech)
 
 /-- Maximal equilibrium profit: supremum of profit over mixed Nash equilibria. -/
-noncomputable def profitValue {I Y : Type*} [Fintype I] [DecidableEq I]
+noncomputable def profitValue {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
     [Fintype Y] {acts : I → Type*} [∀ i, Fintype (acts i)] [∀ i, Nonempty (acts i)]
     (out : TeamOutputs Y) (w : TeamContract I Y) (tech : TeamTechnology I Y acts) : ℝ :=
   sSup (profitObjective out w tech '' nashEquilibria w tech)
@@ -208,11 +208,11 @@ structure TechnologyExtension (I Y : Type*) [Fintype Y] {acts0 : I → Type*}
 /-- Surplus guarantee: the infimum, over all finite technology extensions of the known
 technology, of the supremum of surplus (`surplusValue`) over that extension's mixed Nash
 equilibria. -/
-noncomputable def surplusGuarantee {I Y : Type*} [Fintype I] [DecidableEq I]
-    [Fintype Y] {acts0 : I → Type u} [∀ i, Fintype (acts0 i)] [∀ i, Nonempty (acts0 i)]
+noncomputable def surplusGuarantee {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    [Fintype Y] {acts0 : I → Type*} [∀ i, Fintype (acts0 i)] [∀ i, Nonempty (acts0 i)]
     (out : TeamOutputs Y) (w : TeamContract I Y)
     (known : KnownTechnology I Y acts0) : ℝ :=
-  sInf {s : ℝ | ∃ (acts : I → Type u) (fin : ∀ i, Fintype (acts i))
+  sInf {s : ℝ | ∃ (acts : I → Type*) (fin : ∀ i, Fintype (acts i))
     (ne : ∀ i, Nonempty (acts i))
     (ext : @TechnologyExtension I Y inferInstance acts0 inferInstance inferInstance known
       acts fin ne),
@@ -221,11 +221,11 @@ noncomputable def surplusGuarantee {I Y : Type*} [Fintype I] [DecidableEq I]
 /-- Profit guarantee: the infimum, over all finite technology extensions of the known
 technology, of the supremum of profit (`profitValue`) over that extension's mixed Nash
 equilibria. -/
-noncomputable def profitGuarantee {I Y : Type*} [Fintype I] [DecidableEq I]
-    [Fintype Y] {acts0 : I → Type u} [∀ i, Fintype (acts0 i)] [∀ i, Nonempty (acts0 i)]
+noncomputable def profitGuarantee {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I]
+    [Fintype Y] {acts0 : I → Type*} [∀ i, Fintype (acts0 i)] [∀ i, Nonempty (acts0 i)]
     (out : TeamOutputs Y) (w : TeamContract I Y)
     (known : KnownTechnology I Y acts0) : ℝ :=
-  sInf {s : ℝ | ∃ (acts : I → Type u) (fin : ∀ i, Fintype (acts i))
+  sInf {s : ℝ | ∃ (acts : I → Type*) (fin : ∀ i, Fintype (acts i))
     (ne : ∀ i, Nonempty (acts i))
     (ext : @TechnologyExtension I Y inferInstance acts0 inferInstance inferInstance known
       acts fin ne),
@@ -234,14 +234,15 @@ noncomputable def profitGuarantee {I Y : Type*} [Fintype I] [DecidableEq I]
 /-- A contract aligns the agents' interests when, whenever some agent strictly prefers an output
 distribution `F` to an output distribution `G`, every agent weakly prefers `F`
 to `G` (T. Dai and J. Toikka, *Robust incentives for teams*, Econometrica 90(4) (2022),
-Definition 3.1, https://doi.org/10.3982/ecta16280). The outputs `_out` ground `Y` as the
-model's finite output set. The predicate does not use `_out`, the finiteness of `I` or its
-nonemptiness, which the statement keeps from the wanted declaration. -/
-def AlignsAgentsInterests (I Y : Type*) [_hIfin : Fintype I] [_hIne : Nonempty I] [Fintype Y]
-    (_out : TeamOutputs Y) :
+Definition 3.1, https://doi.org/10.3982/ecta16280). The outputs `out` ground `Y` as the
+model's finite output set. -/
+def AlignsAgentsInterests (I Y : Type*) [Fintype I] [Nonempty I] [Fintype Y]
+    (out : TeamOutputs Y) :
     { P : TeamContract I Y → Prop //
       ∀ w, P w ↔ ∀ (i j : I) (F G : Convexity.StdSimplex ℝ Y),
         expectedPay w i F > expectedPay w i G → expectedPay w j F ≥ expectedPay w j G } :=
+  have _ := ‹Fintype I›
+  have _ := out
   ⟨fun w => ∀ (i j : I) (F G : Convexity.StdSimplex ℝ Y),
       expectedPay w i F > expectedPay w i G → expectedPay w j F ≥ expectedPay w j G,
     fun _ => Iff.rfl⟩
@@ -250,7 +251,7 @@ section Existence
 
 open Convexity MathlibExt.GameTheory.MixedNashExistence
 
-variable {I Y : Type*} [Fintype I] [DecidableEq I] [Fintype Y] {acts : I → Type*}
+variable {I Y : Type*} [Fintype I] [DecidableEq I] [Nonempty I] [Fintype Y] {acts : I → Type*}
   [∀ i, Fintype (acts i)]
 
 omit [DecidableEq I] [∀ i, Fintype (acts i)] in
@@ -348,7 +349,8 @@ noncomputable def robustMoralHazardInTeams {I Y : Type*} [Fintype I] [DecidableE
     [∀ i, Nonempty (acts0 i)] (out : TeamOutputs Y) (known : KnownTechnology I Y acts0)
     (w : TeamContract I Y) :
     {P : (ℝ × ℝ) × (Prop × Prop) //
-      P.1.1 = surplusGuarantee out w known ∧ P.1.2 = profitGuarantee out w known ∧
+      P.1.1 = surplusGuarantee.{_, _, u, u} out w known ∧
+      P.1.2 = profitGuarantee.{_, _, u, u} out w known ∧
       (P.2.1 ↔ BudgetBalanced out w) ∧ (P.2.1 ↔ ∀ y, ∑ i, w.pay y i = out.value y) ∧
       (P.2.2 ↔ (AlignsAgentsInterests I Y out).1 w) ∧
       (P.2.2 ↔ ∀ (i j : I) (F G : StdSimplex ℝ Y),
@@ -362,7 +364,7 @@ noncomputable def robustMoralHazardInTeams {I Y : Type*} [Fintype I] [DecidableE
         (∃ σ ∈ nashEquilibria w tech, profitValue out w tech = profitObjective out w tech σ ∧
           ∀ τ ∈ nashEquilibria w tech,
             profitObjective out w tech τ ≤ profitObjective out w tech σ)} :=
-  ⟨((surplusGuarantee out w known, profitGuarantee out w known),
+  ⟨((surplusGuarantee.{_, _, u, u} out w known, profitGuarantee.{_, _, u, u} out w known),
       (BudgetBalanced out w, (AlignsAgentsInterests I Y out).1 w)),
     rfl, rfl, Iff.rfl, Iff.rfl, Iff.rfl, (AlignsAgentsInterests I Y out).2 w,
     fun _ _ _ tech => ⟨nashEquilibria_nonempty w tech, (isClosed_nashEquilibria w tech).isCompact,
