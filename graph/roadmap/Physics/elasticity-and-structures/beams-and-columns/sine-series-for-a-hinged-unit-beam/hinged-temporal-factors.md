@@ -16,7 +16,11 @@ $$T_n(t)=\cos(n^2\pi^2a^2t).$$
 ## Proof depends on
 
 - [Spatial eigenvalues and eigenfunctions of a hinged unit beam](hinged-spatial-eigenpairs.md): the eigenvalues $\lambda_n=n^4\pi^4$ give the temporal equations.
-- Lebl §5.2, p. 283: the general solution $T(t)=A\sin(n^2\pi^2a^2t)+B\cos(n^2\pi^2a^2t)$, with $T'(0)=0$ giving $A=0$ and $T(0)=1$ giving $B=1$.
+- [Global existence and uniqueness for homogeneous linear ODEs](../../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+
+## Expansion
+
+- Prove that every solution of $T''+\omega^2T=0$ with $\omega>0$ has the form $A\sin\omega t+B\cos\omega t$ (Lebl, §2.2).
 
 ## Sources
 
