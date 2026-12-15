@@ -12,3 +12,4 @@
 | [atlas-manage-machine](atlas-manage-machine/SKILL.md) | Running the agents on one machine of a fleet |
 | [atlas-fleet-overhead-budgets](atlas-fleet-overhead-budgets/SKILL.md) | Adding or changing a gate, rule, check or review step, or a fleet metric crossing a tripwire: the overhead budgets |
 | [atlas-harness-retrospective](atlas-harness-retrospective/SKILL.md) | The six-hourly review of fleet overhead, or a budget tripwire firing: finding and shipping fixes |
+| [atlas-pr-stage-labels](atlas-pr-stage-labels/SKILL.md) | Reading or checking a pull request's stage label, or restarting the labeler |
