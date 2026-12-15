@@ -149,4 +149,74 @@ example : (fun i : Fin 2 => if i = 0 then 1 else 0) ∉ bestResponsePolytope two
   have h := (mem_bestResponsePolytope_iff.mp hx).2 0
   norm_num [Fin.sum_univ_two, twoByOneB] at h
 
+-- Test section: completely labelled pairs and equilibria in the `2 × 1` game above, whose payoffs
+-- are positive.
+
+private lemma twoByOneA_pos (i : Fin 2) (j : Fin 1) : 0 < twoByOneA i j := by
+  fin_cases i <;> norm_num [twoByOneA]
+
+private lemma twoByOneB_pos (i : Fin 2) (j : Fin 1) : 0 < twoByOneB i j := by
+  fin_cases i <;> norm_num [twoByOneB]
+
+-- Row `0` against the only column is an equilibrium, with payoffs `u = 3` and `v = 2`.
+private lemma twoByOne_isBimatrixNash :
+    IsBimatrixNash twoByOneA twoByOneB (StdSimplex.single 0) (StdSimplex.single 0) := by
+  rw [isBimatrixNash_iff]
+  refine ⟨fun i hi => ?_, fun j _ => ?_⟩
+  · have hi0 : i = 0 := by
+      by_contra h
+      simp [StdSimplex.weights_single, Ne.symm h] at hi
+    subst hi0
+    simp only [bestResponses₁, Finset.mem_filter, Finset.mem_univ, true_and]
+    intro i'
+    fin_cases i' <;> norm_num [twoByOneA, StdSimplex.weights_single]
+  · simp only [bestResponses₂, Finset.mem_filter, Finset.mem_univ, true_and]
+    intro j'
+    rw [Subsingleton.elim j' j]
+
+-- Rescaling that equilibrium by the payoffs gives the completely labelled pair `((1/2, 0), 1/3)`
+-- checked by hand above.
+private lemma twoByOne_isCompletelyLabelled :
+    IsCompletelyLabelled twoByOneA twoByOneB halfFirst (fun _ => 1 / 3) := by
+  have h := ((isCompletelyLabelled_correspondence _ _ twoByOneA_pos twoByOneB_pos).2.1 _ _
+    twoByOne_isBimatrixNash).1
+  have hu : bilinPayoff twoByOneA (StdSimplex.single 0) (StdSimplex.single 0) = 3 := by
+    simp [bilinPayoff, Finsupp.single_apply, twoByOneA]
+  have hv : bilinPayoff twoByOneB (StdSimplex.single 0) (StdSimplex.single 0) = 2 := by
+    simp [bilinPayoff, Finsupp.single_apply, twoByOneB]
+  convert h using 2 <;> rename_i k <;> fin_cases k <;>
+    simp [halfFirst, hu, hv, StdSimplex.weights_single]
+
+-- Normalising that pair gives back the pure equilibrium.
+example : ∃ (x' : StdSimplex ℝ (Fin 2)) (y' : StdSimplex ℝ (Fin 1)),
+    x' = StdSimplex.single 0 ∧ IsBimatrixNash twoByOneA twoByOneB x' y' := by
+  obtain ⟨x', y', hx', -, hN⟩ := (isCompletelyLabelled_correspondence _ _ twoByOneA_pos
+    twoByOneB_pos).1 halfFirst _ twoByOne_isCompletelyLabelled
+    fun h => by simpa using congrFun (congrArg Prod.snd h) 0
+  refine ⟨x', y', StdSimplex.ext (Finsupp.ext fun i => ?_), hN⟩
+  rw [hx']
+  fin_cases i <;> norm_num [halfFirst, Fin.sum_univ_two, StdSimplex.weights_single]
+
+-- The game is nondegenerate, and the vector `(1/2, 0)` of the pair is a vertex of `P`.
+private lemma twoByOne_isNondegenerate : IsNondegenerate twoByOneA twoByOneB := by
+  refine ⟨fun x => ?_, fun y => ?_⟩
+  · calc (bestResponses₂ twoByOneB x).card ≤ Fintype.card (Fin 1) := Finset.card_le_univ _
+      _ = 1 := Fintype.card_fin 1
+      _ ≤ x.weights.support.card := Finset.card_pos.2 x.support_weights_nonempty
+  · have hsub : bestResponses₁ twoByOneA y ⊆ {0} := by
+      intro i hi
+      simp only [bestResponses₁, Finset.mem_filter, Finset.mem_univ, true_and, Fin.sum_univ_one,
+        StdSimplex.weights_apply_eq_one, mul_one] at hi
+      have := hi 0
+      fin_cases i
+      · simp
+      · norm_num [twoByOneA] at this
+    calc (bestResponses₁ twoByOneA y).card ≤ ({0} : Finset (Fin 2)).card := Finset.card_le_card hsub
+      _ = 1 := Finset.card_singleton 0
+      _ ≤ y.weights.support.card := Finset.card_pos.2 y.support_weights_nonempty
+
+example : halfFirst ∈ (bestResponsePolytope twoByOneB).extremePoints ℝ :=
+  ((isCompletelyLabelled_correspondence _ _ twoByOneA_pos twoByOneB_pos).2.2
+    twoByOne_isNondegenerate _ _ twoByOne_isCompletelyLabelled).1
+
 end MathlibExtTest.GameTheory.LemkeHowson

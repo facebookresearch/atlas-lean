@@ -14,6 +14,7 @@ public import Mathlib.Data.Fintype.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.List.Chain
 public import Mathlib.Order.Filter.Extr
+public import MathlibExt.InformationTheory.BlockShuffleHammingSpectrum
 
 @[expose] public section
 
@@ -72,7 +73,7 @@ def jointStages {α : Type} [DecidableEq α] (base : Finset α) :
   | p :: ps => (stages base p).biUnion fun a => (jointStages base ps).image (a ∪ ·)
 
 def distance {α : Type} [DecidableEq α] (s t : Finset α) : ℕ :=
-  (s \ t).card + (t \ s).card
+  MathlibExt.InformationTheory.BlockShuffleHammingSpectrum.mismatch s t
 
 /-- The minimum, over all joint stages `s` of `lines` from `base`, of `|t \ s| + |s \ t|` (the
 number of nodes in exactly one of `t` and `s`): the distance from the tree `t` to its projection
@@ -94,7 +95,7 @@ def IsPrincipal {α : Type} [DecidableEq α] {n : ℕ} (S : SupportTree α)
 def Sequential {α : Type} [DecidableEq α] {n : ℕ} (S : SupportTree α)
     (T : Fin n → Finset α) (base : Finset α) (previous : List (List α)) : Prop :=
   ∀ j : Fin previous.length,
-    IsPrincipal S T base (previous.take j.val) previous[j]
+    IsPrincipal S T base (previous.take j.val) (previous.get j)
 
 def componentWeight {α : Type} [DecidableEq α] {n : ℕ}
     (T : Fin n → Finset α) (previous : List (List α)) (v : α) : ℕ :=
