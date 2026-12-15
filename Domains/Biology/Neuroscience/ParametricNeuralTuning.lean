@@ -117,6 +117,7 @@ noncomputable def cosineTuning (N : ℕ) (r₀ r₁ : ℝ) (θ : Fin N → ℝ)
     (s : Real.Angle) (i : Fin N) : ℝ :=
   r₀ + r₁ * (s - (θ i : Real.Angle)).cos
 
+set_option linter.unusedVariables false in
 /-- **Parametric neural tuning curves and population encoding model.**
 The model records above specify `N ≥ 1` positive `C¹` tuning curves on an open subset of
 `ℝᴰ`, `D ≥ 1`, or on the circle, an exposure `T > 0`, and a conditional probability law
@@ -151,9 +152,6 @@ public def parametric_neural_tuning_models
       m.response = gaussianResponse} ×
     {m : CirclePopulationTuningModel N T (cosineTuning N r₀ r₁ θ) //
       m.response = cosineResponse} :=
-  have _ := hσ
-  have _ := hr₀
-  have _ := hθ
   (⟨{ dimension_pos := hD
       population_pos := hN
       domain_open := hΘ
