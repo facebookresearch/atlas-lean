@@ -24,7 +24,7 @@ The condition $c - a - b \notin \mathbb{Z}$ keeps $\Gamma(c - a - b)$, $\Gamma(a
 
 ## Proof depends on
 
-- The proof the first source refers to for (15.8.4): F. W. J. Olver, *Asymptotics and Special Functions*, Academic Press, 1974 (reprinted A K Peters, 1997), Chapter 5, §10 (not yet a page here)
+- The proof the first source refers to for (15.8.4): F. W. J. Olver, *Asymptotics and Special Functions*, A K Peters, 1997 (a reprint, with corrections, of the Academic Press edition of 1974), Chapter 5, §10 (not yet a page here)
 
 ## Sources
 
