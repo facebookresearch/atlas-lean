@@ -10,7 +10,7 @@ Write $[n,a]$ for the resulting class. This is the direct-limit construction; it
 
 ## Related results
 
-- [The purely inseparable elements form an intermediate field](https://github.com/facebookresearch/atlas-lean/blob/d29070791b14256d379fbbebeb4f049b7d76d3c1/graph/roadmap/FieldTheory/extensions-and-closure/purely-inseparable-extensions-basics/relative-pure-closure.md)
+- [The purely inseparable elements form an intermediate field](../../purely-inseparable-extensions-basics/relative-pure-closure.md)
 
 ## Sources
 

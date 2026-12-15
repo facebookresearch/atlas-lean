@@ -8,10 +8,6 @@ $$
 
 Here the single common stage $m+n$ suffices; no extra iteration is needed. The ring need not be a domain.
 
-## Related results
-
-- [Injectivity of Frobenius iterates in a reduced ring](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/reduced-rings.md)
-
 ## Sources
 
 - A. Bertapelle and C. D. González-Avilés, [*On the perfection of schemes*](https://arxiv.org/pdf/1611.02060v1), arXiv:1611.02060v1 (7 November 2016), §4, (4.7), p. 12, for the stages, and Example 4.24, p. 16, for their root interpretation over a domain. The pinned equality test applies to every reduced base ring, including ones with zero divisors.
