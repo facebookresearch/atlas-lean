@@ -1,12 +1,13 @@
 # Primitive subgroups containing a 3-cycle contain the alternating group
 
-Let $n\ge 1$ and let $G$ be a subgroup of the [symmetric group](../../../automorphisms/automorphism-groups/symmetric-group.md) $S_n$ whose action on $\{1,\ldots,n\}$ is [primitive](primitive-action.md). If $G$ contains a 3-cycle, then $G$ contains the [alternating group](../../symmetric-groups/alternating-group.md) $A_n$.
+Let $n\ge 1$ and let $G$ be a [subgroup](../../../group-basics/subgroup.md) of the [symmetric group](../../../automorphisms/automorphism-groups/symmetric-group.md) $S_n$ whose action on $\{1,\ldots,n\}$ is [primitive](primitive-action.md). If $G$ contains a 3-cycle, then $G$ contains the [alternating group](../../symmetric-groups/alternating-group.md) $A_n$.
 
 ## Depends on
 
 - [Primitive and imprimitive actions](primitive-action.md)
 - [Symmetric group: the group of permutations of a set](../../../automorphisms/automorphism-groups/symmetric-group.md)
 - [Alternating group on a finite set](../../symmetric-groups/alternating-group.md)
+- [Subgroup](../../../group-basics/subgroup.md)
 
 ## Proof depends on
 
