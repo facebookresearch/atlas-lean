@@ -100,7 +100,13 @@ def twistBracket (V W : Twist) : Twist :=
   Sum.elim ((V ∘ Sum.inl) ⨯₃ (W ∘ Sum.inl))
     ((V ∘ Sum.inl) ⨯₃ (W ∘ Sum.inr) + (V ∘ Sum.inr) ⨯₃ (W ∘ Sum.inl))
 
-/-- The twist hat maps the Lie bracket of twists to the commutator of their matrices.
+/-- **The twist bracket is the matrix commutator.** For a twist $\mathcal V=(\omega,v)$ with
+$\omega,v\in\mathbb R^3$, let $[\mathcal V]=\begin{bmatrix}[\omega]&v\\0&0\end{bmatrix}$ be its
+real $4\times4$ matrix, where $[x]$ is the skew-symmetric $3\times3$ matrix with
+$[x]y=x\times y$. For twists $\mathcal V_1=(\omega_1,v_1)$ and $\mathcal V_2=(\omega_2,v_2)$,
+the matrix of the twist $(\omega_1\times\omega_2,\ \omega_1\times v_2+v_1\times\omega_2)$ is the
+commutator $[\mathcal V_1][\mathcal V_2]-[\mathcal V_2][\mathcal V_1]$.
+
 Source: Murray, Li and Sastry, *A Mathematical Introduction to Robotic Manipulation*,
 Appendix A, pp. 416–417, for the commutator; Lynch and Park, *Modern Robotics*, §8.2.2,
 p. 289, the calculation before Definition 8.3, for the coordinate identity. -/
@@ -137,7 +143,14 @@ def se3 : LieSubalgebra ℝ Mat₄ where
     rintro A B ⟨V, rfl⟩ ⟨W, rfl⟩
     exact ⟨twistBracket V W, twistHat_bracket V W⟩
 
-/-- The underlying set of `se3` is exactly the set of velocity matrices made by the twist hat. -/
+/-- **Membership in se(3).** Let $\mathfrak{se}(3)$ be the image of the real-linear map that
+sends a twist $(\omega,v)$, with $\omega,v\in\mathbb R^3$, to the real $4\times4$ matrix
+$\begin{bmatrix}[\omega]&v\\0&0\end{bmatrix}$, where $[\omega]$ is the skew-symmetric $3\times3$
+matrix with $[\omega]y=\omega\times y$. A real $4\times4$ matrix $A$ lies in $\mathfrak{se}(3)$
+if and only if $A=\begin{bmatrix}[\omega]&v\\0&0\end{bmatrix}$ for some $\omega,v\in\mathbb R^3$.
+
+Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
+Cambridge University Press, 2017, §3.3.2, (3.71). -/
 lemma mem_se3_iff (A : Mat₄) : A ∈ se3 ↔
     ∃ ω v : Vec₃, A = fromBlocks (crossProductMatrix ω) (replicateCol Unit v) 0 0 := by
   change (∃ V, twistHat V = A) ↔ _
@@ -175,8 +188,13 @@ def twistHatEquiv : Twist ≃ₗ[ℝ] se3 where
 /-- The vee map is the inverse linear bijection from `se3` to angular-first twists. -/
 def twistVee : se3 ≃ₗ[ℝ] Twist := twistHatEquiv.symm
 
-/-- The dimension of `se3` is six. Source: Murray, Li and Sastry,
-*A Mathematical Introduction to Robotic Manipulation*, Appendix A, §3.1, p. 417. -/
+/-- **The dimension of se(3).** The real vector space $\mathfrak{se}(3)$ of the real $4\times4$
+matrices $\begin{bmatrix}[\omega]&v\\0&0\end{bmatrix}$ with $\omega,v\in\mathbb R^3$, where
+$[\omega]$ is the skew-symmetric $3\times3$ matrix with $[\omega]y=\omega\times y$, has
+dimension $6$.
+
+Source: R. M. Murray, Z. Li and S. S. Sastry, *A Mathematical Introduction to Robotic
+Manipulation*, CRC Press, 1994, Appendix A, §3.1, p. 417. -/
 lemma finrank_se3 : Module.finrank ℝ se3 = 6 := by
   rw [← twistHatEquiv.finrank_eq]
   simp [Twist]
@@ -187,7 +205,13 @@ def adMatrix (V : Twist) : Matrix (Fin 3 ⊕ Fin 3) (Fin 3 ⊕ Fin 3) ℝ :=
   fromBlocks (crossProductMatrix (V ∘ Sum.inl)) 0
     (crossProductMatrix (V ∘ Sum.inr)) (crossProductMatrix (V ∘ Sum.inl))
 
-/-- The adjoint-algebra matrix acts on a twist by taking the Lie bracket with it.
+/-- **The adjoint matrix gives the twist bracket.** For twists $\mathcal V_1=(\omega_1,v_1)$ and
+$\mathcal V_2=(\omega_2,v_2)$ with $\omega_1,v_1,\omega_2,v_2\in\mathbb R^3$, let
+$[\mathrm{ad}_{\mathcal V_1}]=\begin{bmatrix}[\omega_1]&0\\ {[v_1]}&[\omega_1]\end{bmatrix}$ be
+the real $6\times6$ block matrix, where $[x]$ is the skew-symmetric $3\times3$ matrix with
+$[x]y=x\times y$. Then $[\mathrm{ad}_{\mathcal V_1}]\mathcal V_2$ is the twist
+$(\omega_1\times\omega_2,\ \omega_1\times v_2+v_1\times\omega_2)$.
+
 Source: Lynch and Park, *Modern Robotics*, §8.2.2, Definition 8.3, (8.37), and the
 vector calculation on p. 289. -/
 lemma adMatrix_mulVec (V W : Twist) : adMatrix V *ᵥ W = twistBracket V W := by
@@ -260,8 +284,16 @@ private lemma rigidBodyOrientationCurve_at_time (M : RigidBodyMotion 3) (t : Tim
     rigidBodyOrientationCurve M (toRealCLE t) = (M.orientation t).1 := by
   simp [rigidBodyOrientationCurve]
 
-/-- The angular coordinates of the space twist agree with Physlib's spatial angular velocity
-on the differentiable orientation curve of a rigid body. -/
+/-- **The angular part of the space twist.** Let a rigid body move in $\mathbb R^3$ with
+orientation $R(t)\in\mathrm{SO}(3)$ at time $t$, let $p$ be a curve in $\mathbb R^3$, and let
+the space twist of $(R,p)$ at $t$ be $\bigl(\Omega^\vee,\ \dot p-\Omega p\bigr)$ with
+$\Omega=\dot RR^\top$, all evaluated at $t$, where $A^\vee=(A_{32},A_{13},A_{21})$ for a
+$3\times3$ matrix $A$. At every time $t_0$ at which $R$ is differentiable, the first three
+coordinates of the space twist are the body's spatial angular velocity
+$\bigl(\dot R(t_0)R(t_0)^\top\bigr)^\vee$.
+
+Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
+Cambridge University Press, 2017, §3.2.2, (3.37), and §3.3.2, (3.74). -/
 lemma spaceTwist_inl_eq_angularVelocity (M : RigidBodyMotion 3) (p : ℝ → Vec₃) (t : Time)
     (hR : DifferentiableAt ℝ (fun τ => (M.orientation (toRealCLE.symm τ)).1) (toRealCLE t)) :
     spaceTwist (fun τ => (M.orientation (toRealCLE.symm τ)).1) p (toRealCLE t) ∘ Sum.inl =
@@ -272,8 +304,16 @@ lemma spaceTwist_inl_eq_angularVelocity (M : RigidBodyMotion 3) (p : ℝ → Vec
   simp only [Function.comp_apply, spaceTwist, Sum.elim_inl, RigidBodyMotion.angularVelocity_eq,
     RigidBodyMotion.angularVelocityTensor_eq, hd, rigidBodyOrientationCurve_at_time]
 
-/-- The angular coordinates of the body twist agree with Physlib's body angular velocity
-on the differentiable orientation curve of a rigid body. -/
+/-- **The angular part of the body twist.** Let a rigid body move in $\mathbb R^3$ with
+orientation $R(t)\in\mathrm{SO}(3)$ at time $t$, let $p$ be a curve in $\mathbb R^3$, and let
+the body twist of $(R,p)$ at $t$ be $\bigl(\Omega^\vee,\ R^\top\dot p\bigr)$ with
+$\Omega=R^\top\dot R$, all evaluated at $t$, where $A^\vee=(A_{32},A_{13},A_{21})$ for a
+$3\times3$ matrix $A$. At every time $t_0$ at which $R$ is differentiable, the first three
+coordinates of the body twist are the body's angular velocity in body coordinates,
+$\bigl(R(t_0)^\top\dot R(t_0)\bigr)^\vee$.
+
+Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
+Cambridge University Press, 2017, §3.2.2, (3.38), and §3.3.2, (3.70)–(3.71). -/
 lemma bodyTwist_inl_eq_bodyAngularVelocity (M : RigidBodyMotion 3) (p : ℝ → Vec₃) (t : Time)
     (hR : DifferentiableAt ℝ (fun τ => (M.orientation (toRealCLE.symm τ)).1) (toRealCLE t)) :
     bodyTwist (fun τ => (M.orientation (toRealCLE.symm τ)).1) p (toRealCLE t) ∘ Sum.inl =
@@ -307,8 +347,18 @@ private lemma deriv_motion (hU : IsOpen U) (hR : ContDiffOn ℝ 1 R U)
     (hR.differentiableOn_one.differentiableAt (hU.mem_nhds ht)).hasDerivAt
     (hp.differentiableOn_one.differentiableAt (hU.mem_nhds ht)).hasDerivAt).deriv
 
-/-- On the open time domain of a `C¹` rigid motion, the space twist hat is `T' * T⁻¹` and
-has the stated spatial angular and linear blocks. Source: Lynch and Park, §3.3.2, (3.72). -/
+/-- **The space twist of a rigid motion.** Let $U\subseteq\mathbb R$ be open, and let
+$R:\mathbb R\to\mathbb R^{3\times3}$ and $p:\mathbb R\to\mathbb R^3$ be continuously
+differentiable on $U$ with $R(s)\in\mathrm{SO}(3)$ for all $s\in U$. For $t\in U$ let
+$T=\begin{bmatrix}R&p\\0&1\end{bmatrix}$ and $\Omega=\dot RR^\top$, all evaluated at $t$, and
+let the space twist be $\mathcal V_s=(\Omega^\vee,\ \dot p-\Omega p)$, where
+$A^\vee=(A_{32},A_{13},A_{21})$ for a $3\times3$ matrix $A$. Then its matrix
+$[\mathcal V_s]=\begin{bmatrix}[\Omega^\vee]&\dot p-\Omega p\\0&0\end{bmatrix}$ equals
+$\begin{bmatrix}\Omega&\dot p-\Omega p\\0&0\end{bmatrix}$ and also $\dot T\,T^{-1}$, where $[x]$
+is the skew-symmetric $3\times3$ matrix with $[x]y=x\times y$.
+
+Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
+Cambridge University Press, 2017, §3.3.2, (3.72) and (3.74). -/
 lemma spaceTwist_spec (hU : IsOpen U) (hR : ContDiffOn ℝ 1 R U)
     (hp : ContDiffOn ℝ 1 p U) (hSO : ∀ s ∈ U, R s ∈ Rot₃) (ht : t ∈ U) :
     twistHat (spaceTwist R p t) =
@@ -329,8 +379,18 @@ lemma spaceTwist_spec (hU : IsOpen U) (hR : ContDiffOn ℝ 1 R U)
   simp [velocityMatrix, homogeneousMatrix_eq_blocks, fromBlocks_multiply, ← replicateCol_mulVec,
     ← replicateCol_add, mulVec_neg, mulVec_mulVec, sub_eq_add_neg, add_comm]
 
-/-- On the open time domain of a `C¹` rigid motion, the body twist hat is `T⁻¹ * T'` and
-has the stated body angular and linear blocks. Source: Lynch and Park, §3.3.2, (3.69)–(3.71). -/
+/-- **The body twist of a rigid motion.** Let $U\subseteq\mathbb R$ be open, and let
+$R:\mathbb R\to\mathbb R^{3\times3}$ and $p:\mathbb R\to\mathbb R^3$ be continuously
+differentiable on $U$ with $R(s)\in\mathrm{SO}(3)$ for all $s\in U$. For $t\in U$ let
+$T=\begin{bmatrix}R&p\\0&1\end{bmatrix}$ and $\Omega=R^\top\dot R$, all evaluated at $t$, and
+let the body twist be $\mathcal V_b=(\Omega^\vee,\ R^\top\dot p)$, where
+$A^\vee=(A_{32},A_{13},A_{21})$ for a $3\times3$ matrix $A$. Then its matrix
+$[\mathcal V_b]=\begin{bmatrix}[\Omega^\vee]&R^\top\dot p\\0&0\end{bmatrix}$ equals
+$\begin{bmatrix}\Omega&R^\top\dot p\\0&0\end{bmatrix}$ and also $T^{-1}\dot T$, where $[x]$ is
+the skew-symmetric $3\times3$ matrix with $[x]y=x\times y$.
+
+Source: K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*,
+Cambridge University Press, 2017, §3.3.2, (3.69)–(3.71). -/
 lemma bodyTwist_spec (hU : IsOpen U) (hR : ContDiffOn ℝ 1 R U)
     (hp : ContDiffOn ℝ 1 p U) (hSO : ∀ s ∈ U, R s ∈ Rot₃) (ht : t ∈ U) :
     twistHat (bodyTwist R p t) =
