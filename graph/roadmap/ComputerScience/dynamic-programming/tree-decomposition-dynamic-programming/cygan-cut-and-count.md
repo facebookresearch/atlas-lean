@@ -27,4 +27,4 @@ Formalize the Cut & Count framework: (1) assign uniformly random integer weights
 
 ## Sources
 
-- M. Cygan, J. Nederlof, M. Pilipczuk, M. Pilipczuk, J. M. M. van Rooij, and J. O. Wojtaszczyk, "Solving connectivity problems parameterized by treewidth in single exponential time", *ACM Transactions on Algorithms* 18(2) (2022), Article 17 (conference version: *FOCS 2011*, 150–159).
+- M. Cygan, J. Nederlof, M. Pilipczuk, M. Pilipczuk, J. M. M. van Rooij, and J. O. Wojtaszczyk, "Solving connectivity problems parameterized by treewidth in single exponential time", *ACM Transactions on Algorithms* 18(2) (2022), Article 17 (conference version: *FOCS 2011*, 150–159, Theorem 1.1 and Table I).
