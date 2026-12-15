@@ -12,7 +12,7 @@ $$
  \begin{pmatrix}0&1\\-1&0\end{pmatrix}
 $$
 
-and eigenvalues $i$ and $-i$. Its nonconstant trajectories are circles centered at the origin. For the nonlinear oscillator, however, the origin is an **unstable spiral source**: near it, nonstationary trajectories wind outward in forward time rather than closing around it. This is a local classification, not a description of trajectories far from the origin.
+and eigenvalues $i$ and $-i$. The nonconstant linearized trajectories are circles about the origin. The nonlinear equilibrium is an unstable spiral source: nonstationary trajectories near it spiral with strictly increasing distance in forward time. In particular, some $\varepsilon>0$ works for every $\delta>0$: an initial point within $\delta$ of zero gives a trajectory that subsequently leaves the $\varepsilon$-neighborhood.
 
 ## Depends on
 
@@ -27,8 +27,8 @@ and eigenvalues $i$ and $-i$. Its nonconstant trajectories are circles centered 
 
 ## Expansion
 
-Attach a local argument for the outward spiraling in Example 8.2.3; the imaginary eigenvalues at the equilibrium do not establish the nonlinear conclusion.
+Attach the radial monotonicity argument for the nonlinear system, posed as an exercise in Exercise 8.2.5, p. 363.
 
 ## Sources
 
-- Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, edition 6, version 6.12 (December 11, 2026), [§8.2.3, Example 8.2.3, p. 360](https://www.jirka.org/diffyqs/diffyqs.pdf#page=360) (system and Jacobian); [Figure 8.5 and its caption, p. 361](https://www.jirka.org/diffyqs/diffyqs.pdf#page=361) (nonlinear spiral source).
+- Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, edition 6, version 6.12 (December 11, 2026), [§8.2.3, Example 8.2.3, p. 360](https://www.jirka.org/diffyqs/diffyqs.pdf#page=360) (system and Jacobian); [Figure 8.5 and its caption, p. 361](https://www.jirka.org/diffyqs/diffyqs.pdf#page=361) (nonlinear spiral source). See §8.2, p. 357, for instability; Exercise 8.2.5, p. 363, for increasing distance; and §8.4, p. 375, for the linear circles.

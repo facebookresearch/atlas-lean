@@ -7,7 +7,7 @@ Let $\Sigma$ be a finite alphabet and $x_1, \dots, x_n$ string variables. An ato
 For classes of relations $\mathcal{C}$ and $\mathcal{S}$, two relations $I, E \in \mathcal{C}$ over the same tuple of variables are *$\mathcal{S}$-separable* if some $S \in \mathcal{S}$ has $I \subseteq S$ and $S \cap E = \emptyset$.
 
 - An $n$-ary relation is *regular* (REG) here if it is a finite union of products $L_1 \times \dots \times L_n$ of regular languages.
-- An $n$-ary relation is *$n$-PTL* if it is a finite Boolean combination of sets $(\Sigma^*)^n v_1 (\Sigma^*)^n \cdots v_k (\Sigma^*)^n$ with $v_1, \dots, v_k \in (\Sigma \cup \{\varepsilon\})^n$ and componentwise concatenation; each such set is the product, over the coordinates, of the piece languages of the component words of $v_1 \cdots v_k$, so for $n = 1$ these are the [piecewise testable languages](../../regular-languages/syntactic-monoids/varieties-and-algebraic-characterizations/piecewise-testable-languages.md).
+- An $n$-ary relation is *$n$-PTL* if it is a finite Boolean combination of sets $(\Sigma^*)^n v_1 (\Sigma^*)^n \cdots v_k (\Sigma^*)^n$ with $v_1, \dots, v_k \in (\Sigma \cup \{\varepsilon\})^n$ and componentwise concatenation; each such set is the product, over the coordinates, of the piece languages of the component words of $v_1 \cdots v_k$, so for $n = 1$ these are the [piecewise testable languages](../../automata-and-formal-languages/automaton-minimization-and-algebraic-theory/varieties-and-algebraic-characterizations/piecewise-testable-languages.md).
 
 Then:
 
@@ -18,8 +18,8 @@ If $L(\Psi) \subseteq S$ and $S \cap L(\Psi') = \emptyset$, then $\Psi \wedge \P
 
 ## Depends on
 
-- [Rational relations and transducers](../../regular-languages/automata-and-expressions/rational-relations-and-transductions/rational-relations-and-transducers.md)
-- [Piecewise testable languages](../../regular-languages/syntactic-monoids/varieties-and-algebraic-characterizations/piecewise-testable-languages.md)
+- [Rational relations and transducers](../../automata-and-formal-languages/regular-languages-and-finite-automata/rational-relations-and-transductions/part-01/rational-relations-and-transducers.md)
+- [Piecewise testable languages](../../automata-and-formal-languages/automaton-minimization-and-algebraic-theory/varieties-and-algebraic-characterizations/piecewise-testable-languages.md)
 
 ## Proof depends on
 
