@@ -25,19 +25,7 @@ then $G$ has a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [norma
 
 Define a $2$-group.
 
-Define the normalizer $N_G(Q)$ of a subgroup $Q$ of $G$.
-
-Define the element order $o(x)$ for $x\in G$.
-
-Define the subgroup index $[G:A]$ for a subgroup $A$ of $G$.
-
-Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$.
-
-Prove that if $G$ is a finite noncyclic group with largest prime divisor $p$ and $\rho(G)>13/21$, then some $x\in G$ satisfies $o(x)>\frac{26}{21(p+1)}|G|$.
-
-Prove that if $G$ is a finite group of order $2^a3^b$ with $a,b\geq1$, $A$ is a cyclic subgroup of index $3$, $Q$ is a Sylow $2$-subgroup contained in $A$, $N_G(Q)=A$, and $o(y)\leq|G|/3$ for every $y\in G\setminus A$, then $\rho(G)\leq\frac{(2^{2a+1}+1)(3^{2b-1}+1)+2^{2a+3}3^{2b-1}}{(2^{2a+1}+1)(3^{2b+1}+1)}$.
-
-Prove that $\frac{(2^{2a+1}+1)(3^{2b-1}+1)+2^{2a+3}3^{2b-1}}{(2^{2a+1}+1)(3^{2b+1}+1)}<\frac{13}{21}$ for all integers $a,b\geq1$.
+Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$ (Tărnăuceanu, Section 1, inequality (1)).
 
 ## Sources
 

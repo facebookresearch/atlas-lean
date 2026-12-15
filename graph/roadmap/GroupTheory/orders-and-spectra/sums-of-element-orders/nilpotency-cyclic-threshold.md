@@ -13,6 +13,11 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 - [Comparison of an order sum with the cyclic group](cyclic-comparison-ratio.md)
 - [Nilpotent group](../../commutators-and-engel-conditions/nilpotent-group.md)
 - [Sum of element orders of a finite group](sum-of-element-orders.md)
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
+- [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
+- [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
+- [Quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md)
+- [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 
 ## Proof depends on
 
@@ -33,10 +38,6 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 
 Define a $p$-group for a prime $p$.
 
-Define a normal subgroup of a group.
-
-Define a Sylow $p$-subgroup of a finite group for a prime $p$.
-
 Define the semidirect product $P\rtimes H$ of groups $P$ and $H$.
 
 Define the centralizer $C_H(P)$ of $P$ in $H$.
@@ -47,15 +48,7 @@ Define a maximal subgroup of a group.
 
 Define $S_3$ as the symmetric group on three letters.
 
-Define $C_n$ as the cyclic group of order $n$ for every integer $n\geq1$.
-
-Define $Q_8$ as the quaternion group of order $8$.
-
-Define the direct product $A\times B$ of groups $A$ and $B$.
-
 Prove that if $G=P\rtimes H$, where $P$ is a cyclic $p$-group, $|H|>1$ and $\gcd(p,|H|)=1$, then $\psi(G)=|P|\psi(H)+(\psi(P)-|P|)\psi(C_H(P))$.
-
-Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$.
 
 Prove that a finite group with a cyclic normal Sylow $2$-subgroup has a normal $2$-complement.
 

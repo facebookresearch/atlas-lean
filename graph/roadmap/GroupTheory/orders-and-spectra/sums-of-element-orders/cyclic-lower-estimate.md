@@ -11,12 +11,9 @@ $$
 - [Sum of element orders of a finite group](sum-of-element-orders.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
-## Proof depends on
-
-
 ## Expansion
 
-Prove that $\psi(C_n)\geq\frac{q}{p+1}n^2$ for every integer $n>1$ with least prime divisor $q$ and largest prime divisor $p$.
+Prove that $\psi(C_n)\geq\frac{q}{p+1}n^2$ for every integer $n>1$ with least prime divisor $q$ and largest prime divisor $p$ (Tărnăuceanu, Lemma 1.4(3)).
 
 ## Sources
 

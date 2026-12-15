@@ -12,7 +12,7 @@ then at least one of the following holds:
 - $G\cong$ [$Q_8$](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md) $\times C_m$ for some odd integer $m\geq1$.
 - $G\cong (C_2\times C_2)\times C_m$ for some odd integer $m\geq1$.
 
-Here $Q_8$ is the [quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md) of order $8$, and $C_m$ is the [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $m$.
+Here $C_m$ is the cyclic group of order $m$.
 
 ## Depends on
 
@@ -22,6 +22,7 @@ Here $Q_8$ is the [quaternion group](../../extensions-and-cohomology/semidirect-
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md)
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
+- [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 
 ## Proof depends on
 
@@ -45,37 +46,9 @@ Define the generalized quaternion groups $Q_{2^n}$ of order $2^n$ for integers $
 
 Define the semidihedral groups $S_{2^n}$ of order $2^n$ for integers $n\geq4$.
 
-Define the direct product $A\times B$ of groups $A$ and $B$.
+Prove that every finite nilpotent group is isomorphic to the [direct product](../../group-basics/products-and-standard-examples/direct-product-of-groups.md) of its [Sylow subgroups](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md) (Tărnăuceanu, proof of Lemma 2.2).
 
-Define a Sylow $p$-subgroup of a finite group for a prime $p$.
-
-Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$.
-
-Prove that every finite nilpotent group is isomorphic to the direct product of its Sylow subgroups.
-
-Prove that if $G$ is a finite noncyclic nilpotent group with $\rho(G)>13/21$, then $G\cong G_1\times C_m$ for a noncyclic $2$-group $G_1$ and an odd integer $m\geq1$.
-
-Prove that every finite noncyclic $2$-group $G_1$ with $\rho(G_1)>13/21$ has a cyclic maximal subgroup.
-
-Prove that a noncyclic $2$-group of order $2^n$ with a cyclic maximal subgroup is isomorphic to $C_2\times C_{2^{n-1}}$ with $n\geq2$, $M(2^n)$ with $n\geq4$, $D_{2^n}$ with $n\geq3$, $Q_{2^n}$ with $n\geq3$ or $S_{2^n}$ with $n\geq4$.
-
-Prove that $\rho(C_2\times C_{2^{n-1}})=\frac{2^{2n}+5}{2^{2n+1}+1}$ for every integer $n\geq2$.
-
-Prove that $\frac{2^{2n}+5}{2^{2n+1}+1}>13/21$ if and only if $n=2$ for integers $n\geq2$.
-
-Prove that $\rho(M(2^n))<13/21$ for every integer $n\geq4$.
-
-Prove that $\rho(D_{2^n})=\frac{2^{2n-1}+3\cdot2^n+1}{2^{2n+1}+1}$ for every integer $n\geq3$.
-
-Prove that $\frac{2^{2n-1}+3\cdot2^n+1}{2^{2n+1}+1}<13/21$ for every integer $n\geq3$.
-
-Prove that $\rho(Q_{2^n})=\frac{2^{2n-1}+3\cdot2^{n+1}+1}{2^{2n+1}+1}$ for every integer $n\geq3$.
-
-Prove that $\frac{2^{2n-1}+3\cdot2^{n+1}+1}{2^{2n+1}+1}>13/21$ if and only if $n=3$ for integers $n\geq3$.
-
-Prove that $\rho(S_{2^n})=\frac{2^{2n-1}+9\cdot2^{n-1}+1}{2^{2n+1}+1}$ for every integer $n\geq4$.
-
-Prove that $\frac{2^{2n-1}+9\cdot2^{n-1}+1}{2^{2n+1}+1}<13/21$ for every integer $n\geq4$.
+Prove that a noncyclic $2$-group of order $2^n$ with a cyclic maximal subgroup is isomorphic to $C_2\times C_{2^{n-1}}$ with $n\geq2$, $M(2^n)$ with $n\geq4$, $D_{2^n}$ with $n\geq3$, $Q_{2^n}$ with $n\geq3$ or $S_{2^n}$ with $n\geq4$ (Tărnăuceanu, proof of Lemma 2.2, citing Theorem 4.1 of [11], II).
 
 ## Sources
 
