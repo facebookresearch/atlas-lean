@@ -60,54 +60,87 @@ example {Θ 𝓧 : Type*} [MeasurableSpace 𝓧] (E : StatisticalExperiment Θ �
   · norm_num at h
   · rw [Measure.toSignedMeasure_apply_measurable hs, measureReal_def, h, ENNReal.toReal_zero]
 
-/-- Point masses at every real number. -/
-private noncomputable def diracFamily : StatisticalExperiment ℝ ℝ where
+/-- The point masses at all points of `𝓧`, indexed by the points. -/
+private noncomputable def diracOn (𝓧 : Type*) [MeasurableSpace 𝓧] [Nonempty 𝓧] :
+    StatisticalExperiment 𝓧 𝓧 where
   law x := ⟨Measure.dirac x, inferInstance⟩
-  nonempty := ⟨0⟩
+  nonempty := inferInstance
 
--- No σ-finite measure dominates the point masses at all real numbers.
-example : ¬ diracFamily.IsDominated := by
+/-- On a space with measurable points and uncountably many of them, no σ-finite measure
+dominates the point masses at all points, as it charges at most countably many disjoint sets.
+Counting measure dominates them, so the σ-finiteness in `IsDominated` matters; and each single
+point mass dominates itself, so the quantifier over every parameter matters too. -/
+private theorem not_isDominated_diracOn {𝓧 : Type*} [MeasurableSpace 𝓧]
+    [MeasurableSingletonClass 𝓧] [Nonempty 𝓧] (h : ¬ (Set.univ : Set 𝓧).Countable) :
+    ¬ (diracOn 𝓧).IsDominated := by
   rintro ⟨μ, hμ, hac⟩
   have := hμ
-  have hpos : ∀ x : ℝ, 0 < μ {x} := fun x => by
-    refine pos_iff_ne_zero.mpr fun h0 => ?_
+  have hpos : ∀ x : 𝓧, 0 < μ {x} := by
+    intro x
+    rw [pos_iff_ne_zero]
+    intro h0
     have h1 := hac x h0
-    simp [diracFamily] at h1
-  have hc := Measure.countable_meas_pos_of_disjoint_iUnion (μ := μ)
-    (fun x : ℝ => measurableSet_singleton x)
-    (fun x y hxy => Set.disjoint_singleton.mpr hxy)
-  exact Cardinal.not_countable_real (by simpa [hpos] using hc)
+    simp [diracOn] at h1
+  have hc : Set.Countable {x : 𝓧 | 0 < μ {x}} :=
+    Measure.countable_meas_pos_of_disjoint_iUnion (fun x => measurableSet_singleton x)
+      (fun x y hxy => Set.disjoint_singleton.mpr hxy)
+  apply h
+  convert hc using 1
+  exact (Set.eq_univ_of_forall hpos).symm
 
--- The point mass at `false` is not in the L-space of the point mass at `true`.
-example : (Measure.dirac false).toSignedMeasure ∉ pointExperiment.lSpace := by
+example : ¬ (diracOn ℝ).IsDominated := not_isDominated_diracOn Cardinal.not_countable_real
+
+/-- The point masses at the even numbers, indexed by their halves. -/
+private noncomputable def evens : StatisticalExperiment ℕ ℕ where
+  law n := ⟨Measure.dirac (2 * n), inferInstance⟩
+  nonempty := ⟨0⟩
+
+-- The L-space is not every signed measure: no law charges the odd number `1`.
+example : (Measure.dirac 1 : Measure ℕ).toSignedMeasure ∉ evens.lSpace := by
   rintro ⟨θ, c, -, -, hac⟩
-  have hs : MeasurableSet ({false} : Set Bool) := measurableSet_singleton _
+  have hs : MeasurableSet ({1} : Set ℕ) := measurableSet_singleton _
   have h0 : (Measure.sum fun j => (c j : ℝ≥0∞) •
-      ((pointExperiment.law (θ j) : Measure Bool))).toENNRealVectorMeasure {false} = 0 := by
-    rw [Measure.toENNRealVectorMeasure_apply_measurable hs, Measure.sum_apply _ hs]
-    simp [pointExperiment]
+      ((evens.law (θ j) : Measure ℕ))).toENNRealVectorMeasure {1} = 0 := by
+    rw [Measure.toENNRealVectorMeasure_apply_measurable hs, Measure.sum_apply _ hs,
+      tsum_eq_zero_iff]
+    intro j
+    have hj : 2 * θ j ≠ 1 := by omega
+    simp [evens, Measure.dirac_apply' _ hs, hj]
   have h := hac h0
   rw [Measure.toSignedMeasure_apply_measurable hs] at h
   simp at h
 
-/-- Two laws, the point masses at `true` and at `false`. -/
-private noncomputable def twoPoint : StatisticalExperiment Bool Bool where
-  law b := ⟨Measure.dirac b, inferInstance⟩
-  nonempty := ⟨true⟩
-
--- A signed measure charging both points needs a combination of both laws.
-example : (Measure.dirac true + Measure.dirac false : Measure Bool).toSignedMeasure ∈
-    twoPoint.lSpace := by
-  refine ⟨fun j => decide (j = 0), fun j => (1 : ℝ≥0) / 2 / 2 ^ j, fun _ => by positivity,
-    tsum_weights, VectorMeasure.AbsolutelyContinuous.mk fun s hs h0 => ?_⟩
-  rw [Measure.toENNRealVectorMeasure_apply_measurable hs, Measure.sum_apply _ hs,
-    tsum_eq_zero_iff] at h0
-  have ht : true ∉ s := by simpa [twoPoint, Measure.dirac_apply' _ hs] using h0 0
-  have hf : false ∉ s := by simpa [twoPoint, Measure.dirac_apply' _ hs] using h0 1
-  have hs0 : s = ∅ := by
-    ext b
-    cases b <;> simp [ht, hf]
-  subst hs0
-  simp
+-- The L-space is not the set of signed measures that one law dominates: `δ₀ + δ₂` lies in it,
+-- through a combination of the laws `δ₀` and `δ₂`, but no single law `δ_{2n}` dominates it.
+example : (Measure.dirac 0 + Measure.dirac 2 : Measure ℕ).toSignedMeasure ∈ evens.lSpace ∧
+    ∀ n, ¬ (Measure.dirac 0 + Measure.dirac 2 : Measure ℕ).toSignedMeasure ≪ᵥ
+      (evens.law n : Measure ℕ).toENNRealVectorMeasure := by
+  refine ⟨⟨fun j => if j = 0 then 0 else 1, fun j => (1 : ℝ≥0) / 2 / 2 ^ j,
+    fun _ => by positivity, tsum_weights,
+    VectorMeasure.AbsolutelyContinuous.mk fun s hs h0 => ?_⟩, fun n hn => ?_⟩
+  · rw [Measure.toENNRealVectorMeasure_apply_measurable hs, Measure.sum_apply _ hs,
+      tsum_eq_zero_iff] at h0
+    have h0s : (0 : ℕ) ∉ s := by simpa [evens, Measure.dirac_apply' _ hs] using h0 0
+    have h2s : (2 : ℕ) ∉ s := by simpa [evens, Measure.dirac_apply' _ hs] using h0 1
+    rw [Measure.toSignedMeasure_apply_measurable hs, measureReal_def, add_apply,
+      Measure.dirac_apply' _ hs, Measure.dirac_apply' _ hs, Set.indicator_of_notMem h0s,
+      Set.indicator_of_notMem h2s]
+    simp
+  · have key : ∀ m : ℕ, m ≠ 2 * n →
+        (Measure.dirac 0 + Measure.dirac 2 : Measure ℕ) {m} ≠ 0 → False := by
+      intro m hm hpos
+      have hs : MeasurableSet ({m} : Set ℕ) := measurableSet_singleton m
+      have h0 : (evens.law n : Measure ℕ).toENNRealVectorMeasure {m} = 0 := by
+        rw [Measure.toENNRealVectorMeasure_apply_measurable hs]
+        simp [evens, Measure.dirac_apply' _ hs, Ne.symm hm]
+      have h := hn h0
+      rw [Measure.toSignedMeasure_apply_measurable hs, measureReal_def,
+        ENNReal.toReal_eq_zero_iff] at h
+      rcases h with h | h
+      · exact hpos h
+      · exact measure_ne_top _ _ h
+    rcases Nat.eq_zero_or_pos n with rfl | hn0
+    · exact key 2 (by norm_num) (by simp)
+    · exact key 0 (by omega) (by simp)
 
 end MathlibExtTest.Probability.Statistics.StatisticalExperiment
