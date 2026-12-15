@@ -4,7 +4,7 @@ Let $(\mathcal{S},\mathcal{A},H,\mathbb{P},r)$ be a linear MDP of dimension $d\g
 
 ## Idea
 
-Uniform concentration for data-dependent value targets follows from a cover of the LSVI-UCB value-function class once those targets have the required absolute bound. On that event, the ridge estimate differs from every fixed policy's action value by a propagated next-stage value error and one confidence-radius residual. Backward induction makes the estimates optimistic. The regret then satisfies a recursive value-gap bound; Azuma–Hoeffding controls its martingale terms and the elliptical potential lemma controls the bonuses. The algorithm's one-sided cap does not supply the lower bound needed for the absolute-value estimate, so the main theorem remains marked for further expansion.
+Uniform concentration for data-dependent value targets follows from a cover of the LSVI-UCB value-function class once those targets have the required absolute bound. On that event, the ridge estimate differs from every fixed policy's action value by a propagated next-stage value error and one confidence-radius residual. Backward induction makes the estimates optimistic. The regret then satisfies a recursive value-gap bound; Azuma–Hoeffding controls its martingale terms and the elliptical potential lemma controls the bonuses. The algorithm's one-sided cap does not supply the lower bound needed for the absolute-value estimate. A complete expansion must add a settling source or checked proof for that absolute estimate.
 
 ## Statements
 

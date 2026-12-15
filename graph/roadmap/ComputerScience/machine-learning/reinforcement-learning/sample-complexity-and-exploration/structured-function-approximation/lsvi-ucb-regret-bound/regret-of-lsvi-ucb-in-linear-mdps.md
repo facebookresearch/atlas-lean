@@ -57,7 +57,7 @@ The theorem is printed by Jin et al. under the total-mass normalization alone. I
 
 ## Expansion
 
-The uniform self-normalized bound and the value-class cover can be applied to the data-dependent targets only after establishing the absolute estimate $|V^k_{h+1}(x)|\le H$. The algorithm's upper cap gives $V^k_{h+1}(x)\le H$ but does not supply the lower bound. No cited page or settling source here provides that missing step, so the common event of Lemma B.3 has not yet been obtained from the listed prerequisites and this theorem remains marked for further expansion.
+The uniform self-normalized bound and the value-class cover can be applied to the data-dependent targets only after establishing the absolute estimate $|V^k_{h+1}(x)|\le H$. The algorithm's upper cap gives $V^k_{h+1}(x)\le H$ but does not supply the lower bound. No cited page or settling source here provides that missing step. A complete expansion must add a settling source or checked proof before deriving the common event of Lemma B.3 from the listed prerequisites.
 
 Conditional on that absolute estimate and the common event, the ridge-error decomposition and backward induction give optimism. For the algorithm's estimates, put $V^k_h(x)=\max_{a\in\mathcal{A}}Q^k_h(x,a)$ and $\phi^k_h=\phi(x^k_h,a^k_h)$, and write $\Lambda^k_h$ for its Gram matrix. Also write $\mathbb{P}_hf(x,a)=\int f(x')\,\mathbb{P}_h(dx'\mid x,a)$ and, along episode $k$, put
 

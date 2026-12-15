@@ -4,7 +4,7 @@ Let $(\mathcal{S},\mathcal{A},H,\mathbb{P},r)$ be a [linear MDP](../linear-mdp.m
 
 For a function $f:\mathcal{S}\to\mathbb{R}$, write $\mathbb{P}_hf(x,a)=\int f(x')\,\mathbb{P}_h(dx'\mid x,a)$. For [LSVI-UCB](../lsvi-ucb.md), put $V^k_h(x)=\max_{a\in\mathcal{A}}Q^k_h(x,a)$. Write $Q^\star_h$ for the optimal action value and $V^\star_h(x)=\max_{a\in\mathcal{A}}Q^\star_h(x,a)$.
 
-There are absolute constants $C,c_\beta>0$ with the following property. Run LSVI-UCB for $K$ episodes with $T=KH$, $\lambda=1$, $\iota=\log(2dT/p)$ and $\beta=c_\beta dH\sqrt\iota$. Write $\Lambda^k_h$ for its Gram matrix and $\phi^\tau_h=\phi(x^\tau_h,a^\tau_h)$. Let $\mathcal{E}$ be the event that, for every $(k,h)\in[K]\times[H]$,
+Let $C>0$ and $c_\beta>0$ be the same absolute constants fixed on the [ridge-regression error decomposition](lsvi-ucb-ridge-regression-error-decomposition.md): $C$ is the event constant of Lemma B.3 of the cited source, and $c_\beta$ is chosen for it as in Lemma B.4. Run LSVI-UCB for $K$ episodes with $T=KH$, $\lambda=1$, $\iota=\log(2dT/p)$ and $\beta=c_\beta dH\sqrt\iota$. Write $\Lambda^k_h$ for its Gram matrix and $\phi^\tau_h=\phi(x^\tau_h,a^\tau_h)$. Let $\mathcal{E}$ be the event that, for every $(k,h)\in[K]\times[H]$,
 
 $$
 \left\lVert\sum_{\tau=1}^{k-1}\phi^\tau_h
@@ -26,9 +26,6 @@ for every $(x,a,h,k)\in\mathcal{S}\times\mathcal{A}\times[H]\times[K]$.
 
 - [Linear MDP](../linear-mdp.md)
 - [LSVI-UCB](../lsvi-ucb.md)
-
-## Proof depends on
-
 - [LSVI-UCB ridge-regression error decomposition](lsvi-ucb-ridge-regression-error-decomposition.md)
 
 ## Expansion

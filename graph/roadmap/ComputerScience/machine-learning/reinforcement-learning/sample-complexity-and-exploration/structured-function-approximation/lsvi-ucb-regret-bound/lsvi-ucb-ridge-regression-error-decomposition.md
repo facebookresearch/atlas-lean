@@ -4,7 +4,7 @@ Let $(\mathcal{S},\mathcal{A},H,\mathbb{P},r)$ be a [linear MDP](../linear-mdp.m
 
 For a function $f:\mathcal{S}\to\mathbb{R}$, write $\mathbb{P}_hf(x,a)=\int f(x')\,\mathbb{P}_h(dx'\mid x,a)$. For a measurable policy $\pi$, its values satisfy $Q^\pi_h=r_h+\mathbb{P}_hV^\pi_{h+1}$, $V^\pi_h(x)=Q^\pi_h(x,\pi(x,h))$, and $V^\pi_{H+1}=0$. For [LSVI-UCB](../lsvi-ucb.md), put $V^k_h(x)=\max_{a\in\mathcal{A}}Q^k_h(x,a)$, and write $\Lambda^k_h$ and $w^k_h$ for its Gram matrix and ridge vector and $\phi^\tau_h=\phi(x^\tau_h,a^\tau_h)$.
 
-There are absolute constants $C,c_\beta>0$ with the following property. Run LSVI-UCB for $K$ episodes with $T=KH$, $\lambda=1$, $\iota=\log(2dT/p)$ and $\beta=c_\beta dH\sqrt\iota$. Let $\mathcal{E}$ be the event that, simultaneously for all $(k,h)\in[K]\times[H]$,
+Let $C>0$ be the absolute constant in the event of Lemma B.3 of the cited source; it is independent of $c_\beta$. There is an absolute constant $c_\beta>0$, depending only on $C$, with the following property. Run LSVI-UCB for $K$ episodes with $T=KH$, $\lambda=1$, $\iota=\log(2dT/p)$ and $\beta=c_\beta dH\sqrt\iota$. Let $\mathcal{E}$ be the event that, simultaneously for all $(k,h)\in[K]\times[H]$,
 
 $$
 \left\lVert\sum_{\tau=1}^{k-1}\phi^\tau_h
@@ -43,7 +43,7 @@ The conclusion is conditional on the common event; it is not an unconditional re
 
 Subtract the coefficient $w^\pi_h$ of the policy's linear action value from the ridge normal equations. The difference splits into regularization bias, the centred next-value sum controlled by $\mathcal{E}$, and a transition-expectation term. Linearity of the transition kernel turns the last term into $\mathbb{P}_h(V^k_{h+1}-V^\pi_{h+1})$ plus another regularization remainder.
 
-Bounding that remainder by integrated normalization requires the pointwise absolute estimate $|V^k_{h+1}(x)|\le H$ for every state $x$. The algorithm's upper cap gives only $V^k_{h+1}(x)\le H$, and no cited page or settling source here supplies the lower bound. This unresolved proof prerequisite keeps the page marked for further expansion.
+Bounding that remainder by integrated normalization requires the pointwise absolute estimate $|V^k_{h+1}(x)|\le H$ for every state $x$. The algorithm's upper cap gives only $V^k_{h+1}(x)\le H$, and no cited page or settling source here supplies the lower bound. A complete expansion must add a settling source or checked proof for that lower bound.
 
 ## Sources
 
