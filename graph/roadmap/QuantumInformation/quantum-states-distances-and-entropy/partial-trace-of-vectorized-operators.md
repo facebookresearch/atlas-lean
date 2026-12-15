@@ -1,6 +1,6 @@
 # Partial trace of vectorized operators
 
-Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by $\Sigma$ and $\Gamma$, and let $A,B\in\mathrm{L}(Y,X)$ be linear operators from $Y$ to $X$. Let $\operatorname{vec}:\mathrm{L}(Y,X)\to X\otimes Y$ be the operator-vector correspondence in the standard bases, let $*$ denote the [adjoint](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md), and let $\operatorname{Tr}_Y$ denote the partial trace over the second tensor factor. Then
+Let $X=\mathbb{C}^{\Sigma}$ and $Y=\mathbb{C}^{\Gamma}$ be complex Euclidean spaces with standard bases indexed by $\Sigma$ and $\Gamma$, and let $A,B\in\mathrm{L}(Y,X)$ be linear operators from $Y$ to $X$. Let $\operatorname{vec}:\mathrm{L}(Y,X)\to X\otimes Y$ be the [operator-vector correspondence](operator-vector-correspondence.md) in the standard bases, let $*$ denote the [adjoint](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md), and let $\operatorname{Tr}_Y$ denote the [partial trace](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right.md) over the second tensor factor. Then
 
 $$
 \operatorname{Tr}_Y\bigl(\operatorname{vec}(A)\operatorname{vec}(B)^*\bigr)=AB^*.
@@ -8,7 +8,7 @@ $$
 
 ## Expansion
 
-Proof inputs: the rank-one case of the operator-vector correspondence (Watrous, equation (1.129)); with it, the identity follows by linearity in $A$ and $B$ from the [right partial trace of a rank-one matrix](../../LinearAlgebra/linear-maps-and-duality/partial-trace/partial-trace-right-vec-mul-vec-star.md).
+- Prove that $\operatorname{vec}(uv^{\mathsf T})=u\otimes v$ for $u\in X$ and $v\in Y$ (Watrous, equation (1.129)).
 
 ## Depends on
 

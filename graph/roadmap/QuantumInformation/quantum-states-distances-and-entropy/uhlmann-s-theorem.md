@@ -8,7 +8,8 @@ $$F(\rho, \sigma) = \max\{ |\langle u, v\rangle| : v \in \mathcal{X} \otimes \ma
 
 ## Expansion
 
-Proof inputs (Watrous, Theorem 3.22, equation (3.146)): the action of a unitary on the second tensor factor under vectorization, the correspondence between vector and operator inner products, and the conversion of an operator inner product to the unitary trace-norm variational expression.
+- Prove that, for the [operator-vector correspondence](operator-vector-correspondence.md) $\operatorname{vec}:\mathrm{L}(\mathcal Y,\mathcal X)\to\mathcal X\otimes\mathcal Y$, $(\mathbb 1_{\mathcal X}\otimes U)\operatorname{vec}(A)=\operatorname{vec}(AU^{\mathsf T})$ for $A\in\mathrm{L}(\mathcal Y,\mathcal X)$ and a [unitary operator](../quantum-foundations/unitary-evolution-and-elementary-gates.md) $U$ on $\mathcal Y$ (Watrous, equation (1.132)).
+- Prove that $\langle\operatorname{vec}(A),\operatorname{vec}(B)\rangle=\operatorname{Tr}(A^*B)$ for $A,B\in\mathrm{L}(\mathcal Y,\mathcal X)$ (Watrous, equation (1.131)).
 
 ## Depends on
 
@@ -21,9 +22,8 @@ Proof inputs (Watrous, Theorem 3.22, equation (3.146)): the action of a unitary 
 - [Operator-vector basis correspondence](operator-vector-basis-correspondence.md)
 - [Partial trace of vectorized operators](partial-trace-of-vectorized-operators.md)
 - [Fidelity of operator products](fidelity-of-operator-products.md)
-- [Trace norm and trace distance](density-matrices-and-fidelity/trace-norm-and-trace-distance.md): the unitary variational formula
-- [Purification and unitary equivalence of purifications](../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md): existence and unitary equivalence of purifications
-- Watrous, Theorem 3.22, equation (3.146): the operator-vector overlap identities named in Expansion.
+- [Trace norm and trace distance](density-matrices-and-fidelity/trace-norm-and-trace-distance.md)
+- [Purification and unitary equivalence of purifications](../quantum-foundations/purification-and-unitary-equivalence-of-purifications.md)
 
 ## Sources
 
