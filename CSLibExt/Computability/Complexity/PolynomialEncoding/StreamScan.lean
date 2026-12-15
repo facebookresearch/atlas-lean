@@ -132,14 +132,14 @@ theorem polyEncoded {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
   exact h
 
 /-- Read the first delimited field, then copy the suffix. Each output can be enabled separately. -/
-private def splitStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
+@[expose] def splitStep (left right : Bool) : Option Bool → Bool → Option Bool × List Bool
   | none, b => (none, if right then [b] else [])
   | some false, b => (if b then some true else none, [])
   | some true, b => (some false, if left then [b] else [])
 
 /-- Extract the payload of the first frame, the suffix after it, or both, as selected by
 `left` and `right`. -/
-def field (left right : Bool) := scan (splitStep left right) (fun _ => []) (some false)
+@[expose] def field (left right : Bool) := scan (splitStep left right) (fun _ => []) (some false)
 
 /-- Extracting fields from a raw bit string takes polynomial time. -/
 theorem polyField (left right : Bool) : IsPolyTime (field left right) :=

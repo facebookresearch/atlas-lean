@@ -16,6 +16,7 @@ public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Machines.Turing.MultiTape.Basic
 public import CSLibExt.Complexity.Parameterized.PermutationConsensusBlockMedian
 public import CSLibExt.Computability.Complexity.PolyAdviceKernels
+public import CSLibExt.Complexity.Parameterized.PermutationConsensusKernel
 
 /-!
 # Complexity of median and closest permutations
@@ -68,30 +69,10 @@ public theorem_wanted tripleMap_reduces :
 public theorem_wanted sat_to_shortBlockClosest :
     PolyManyOneRed Cslib.CookLevin.satDec (language (.moves .shortBlock) .closest none)
 
-/-- A polynomial decision kernel maps the input in polynomial time to a valid instance
-of the same problem with the same yes/no answer. Both its entire binary size and its
-new numerical budget are polynomial in the original budget. A nondecoding word has
-parameter zero. The map has no access to a solution or to an oracle for the optimum. -/
-def HasPolynomialKernel (m : Metric) (o : Objective) : Prop :=
-  ∃ (K : List Bool → Instance) (p : Polynomial ℕ), IsPolyTime K ∧ ∀ w,
-    let d := ((bitDecode (α := Instance) w).map Prod.snd).getD 0
-    let out := K w
-    wellFormed out.1 = true ∧ language m o none w = accepts m o none out ∧
-      (bitEncode out).length ≤ p.eval d ∧ out.2 ≤ p.eval d
-
 /-- Polynomial decision kernels for all five MEDIAN metrics, with no bound on the
 number of input permutations except that imposed by the actual encoding. The source states
 this for its four move metrics and its own breakpoint distance; for `.breakpoint`, whose
 count differs from the source's, it is stated here without a source. -/
 public theorem_wanted median_polynomialKernel (m : Metric) : HasPolynomialKernel m .median
-
-/-- For each of the five CLOSEST decisions, a polynomial kernel for the radius implies
-`NP ⊆ coNP/poly`. This is not an unconditional impossibility result, and does not rule
-out the fixed-parameter algorithms. The source states this for its four move metrics and its
-own breakpoint distance; for `.breakpoint`, whose count differs from the source's, it is stated
-here without a source. -/
-public theorem_wanted closest_kernel_implies_advice (m : Metric) :
-    HasPolynomialKernel m .closest →
-      NP ⊆ WantedExt.Biology.ComputationalBiology.KFlowDecompositionWanted.coNPPoly
 
 end Cslib.Complexity.PermutationConsensus
