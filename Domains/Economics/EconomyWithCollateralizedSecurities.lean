@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Quasiconvex
 public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.LinearAlgebra.Matrix.DotProduct
@@ -99,6 +98,14 @@ def isCollateralEquilibrium {S L I J : ℕ}
     ∀ i, ∀ b ∈ collateralBudgetSet F A c (e i) p q,
       u i b.consumption ≤ u i (a i).consumption
 
+-- The docstring of `economy_with_collateralized_securities` describes these declarations.
+attribute [nolint docBlame] CommodityBundle CommodityPrices SecurityPrices CollateralPlan
+  CollateralPlan.consumption CollateralPlan.purchases CollateralPlan.sales CollateralEconomyData
+  CollateralEconomyData.durability CollateralEconomyData.endowment CollateralEconomyData.utility
+  CollateralEconomyData.promise CollateralEconomyData.collateral CollateralEconomyData.budgets
+  CollateralEconomyData.equilibria isPerishable securityDelivery portfolioDelivery
+  requiredCollateral survivingGoods collateralBudgetSet isCollateralEquilibrium
+
 /-- **Economy with collateralized securities.** With `S ≥ 1` future states, `L ≥ 1`
 commodities and `I ≥ 1` consumers, durability maps `F`, endowments `e`, utilities `u`, promises
 `A` and collateral requirements `c` satisfying the conditions below determine the economy `E`:
@@ -127,7 +134,7 @@ assertion.
 Source: J. Geanakoplos and W. R. Zame, "Collateral equilibrium, I: a basic framework",
 Economic Theory 56 (2014), 443–492, Section 2, especially Section 2.7,
 https://doi.org/10.1007/s00199-013-0797-4. -/
-def_wanted economy_with_collateralized_securities (S L I J : ℕ)
+def economy_with_collateralized_securities (S L I J : ℕ)
     (hS : 1 ≤ S) (hL : 1 ≤ L) (hI : 1 ≤ I)
     (F : Fin S → (Fin L → ℝ) →ₗ[ℝ] (Fin L → ℝ))
     (e : Fin I → CommodityBundle S L)
@@ -154,6 +161,32 @@ def_wanted economy_with_collateralized_securities (S L I J : ℕ)
       E.promise = A ∧ E.collateral = c ∧
       (∀ e₀ p q, E.budgets e₀ p q = collateralBudgetSet F A c e₀ p q) ∧
       (∀ p q a, (p, q, a) ∈ E.equilibria ↔
-        isCollateralEquilibrium F e u A c p q a)}
+        isCollateralEquilibrium F e u A c p q a)} :=
+  ⟨{ durability := F
+     endowment := e
+     utility := u
+     promise := A
+     collateral := c
+     budgets := collateralBudgetSet F A c
+     equilibria := {x | isCollateralEquilibrium F e u A c x.1 x.2.1 x.2.2} },
+   by
+     have _ := hS
+     have _ := hL
+     have _ := hI
+     have _ := hFcont
+     have _ := hFpos
+     have _ := hAcont
+     have _ := hAnn
+     have _ := hcn
+     have _ := he
+     have _ := hagg
+     have _ := hucont
+     have _ := huqc
+     have _ := humono
+     have _ := hustrict
+     exact ⟨rfl, rfl, rfl, rfl, rfl, fun _ _ _ => rfl, fun _ _ _ => Iff.rfl⟩⟩
+
+-- The definition keeps its established name.
+attribute [nolint defsWithUnderscore] economy_with_collateralized_securities
 
 end WantedExt.Economics
