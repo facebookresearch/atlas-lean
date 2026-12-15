@@ -17,7 +17,7 @@ $$
 {\mathbb E[\operatorname{Crt}_N(u)^2]}=1.
 $$
 
-The proof uses Subag's calculation
+The proof uses Subag's identity (8.3), with $\mathfrak S$ as defined in [Subag's local first-moment asymptotic](subag-local-first-moment-asymptotic.md):
 
 $$
 \Theta_p'(u)=-(\mathfrak S(u)+u)>0
@@ -34,6 +34,7 @@ $$
 
 ## Proof depends on
 
+- [Subag's local first-moment asymptotic](subag-local-first-moment-asymptotic.md): the definition of $\mathfrak S$
 - [Subag's strict off-zero-overlap second-moment gap](subag-off-zero-overlap-second-moment-gap.md): reduction to near-zero overlaps
 - [Subag's exponential second-moment matching](subag-exponential-second-moment-matching.md): exclusion of lower energy windows on the exponential scale
 

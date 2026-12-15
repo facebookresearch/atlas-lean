@@ -38,7 +38,7 @@ $$
 
 ## Depends on
 
-- [Subag's refined two-point Kac–Rice determinant formula](subag-two-point-kac-rice.md): the overlap-resolved second factorial moment
+- [Subag's refined two-point Kac–Rice determinant formula](subag-two-point-kac-rice.md): the expected overlap-restricted ordered-pair count
 - [Subag's conditional correlated Hessian-pair law](subag-correlated-hessian-pair.md): the correlated shifted-GOE determinants
 - [Auffinger–Ben Arous–Černý annealed complexity of spherical p-spin glasses](../auffinger-ben-arous-cerny-annealed-complexity.md): $\Theta_p$, $E_0(p)$, and $E_\infty(p)$
 - [Semicircle logarithmic potential and GOE extreme-eigenvalue rate function](../goe-determinant-representation-and-semicircle-potential.md): the rescaled semicircle logarithmic potential

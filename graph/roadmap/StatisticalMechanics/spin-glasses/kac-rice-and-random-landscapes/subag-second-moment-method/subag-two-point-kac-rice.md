@@ -1,6 +1,6 @@
 # Subag's refined two-point Kac–Rice determinant formula
 
-The second factorial moment of the number of critical points of a pure spherical $p$-spin Hamiltonian is an explicit one-dimensional integral over the overlap, with integrand given by the product of two correlated conditional-Hessian determinants.
+The expected number of ordered pairs of critical points of a pure spherical $p$-spin Hamiltonian whose overlap lies in a prescribed set is an explicit one-dimensional integral over the overlap, with integrand given by the product of two correlated conditional-Hessian determinants.
 
 Let $p\ge3$. For finite unions $B\subset\mathbb R$ and $I\subset(-1,1)$ of non-degenerate open intervals, use the pair counter $[\operatorname{Crt}_N(B,I)]_2$ from the two-point Kac–Rice page. For $r\in(-1,1)$, let
 

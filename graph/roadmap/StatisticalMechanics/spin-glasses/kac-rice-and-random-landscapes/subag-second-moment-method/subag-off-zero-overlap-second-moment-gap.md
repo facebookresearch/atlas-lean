@@ -19,13 +19,12 @@ $$
 ## Depends on
 
 - [Pure spherical p-spin Hamiltonian and critical-point counters](../pure-spherical-p-spin-hamiltonian.md): $\operatorname{Crt}_N(u)$
-- [Two-point Kac–Rice on a fixed-overlap manifold](subag-two-point-kac-rice-on-overlap-manifold.md): $[\operatorname{Crt}_N(B,I)]_2$
 - [Auffinger–Ben Arous–Černý annealed complexity of spherical p-spin glasses](../auffinger-ben-arous-cerny-annealed-complexity.md): $E_0(p)$, $E_\infty(p)$, and $\Theta_p$
 - [Subag's exponential second-moment matching](subag-exponential-second-moment-matching.md): the full second-moment rate $2\Theta_p(u)$
 - [Subag's pair-complexity exponential-rate upper bound](subag-pair-complexity-rate-upper-bound.md): the off-zero pair-rate estimate
 - [Equal-energy reduction for Subag's pair-complexity rate](subag-equal-energy-pair-rate-reduction.md): reduction of the rate supremum to equal energies
 - [Subag's unique overlap maximizers for the pair-complexity rate](subag-off-zero-overlap-gap.md): the uniform strict gap away from $r=0$
-- [Negligibility of coincident and antipodal critical-point pairs](subag-antipodal-pair-negligibility.md): equality of the full and open-overlap exponential rates
+- [Negligibility of coincident and antipodal critical-point pairs](subag-antipodal-pair-negligibility.md): the pair-counter definition for every $I\subseteq[-1,1]$ and equality of the full and open-overlap exponential rates
 
 ## Proof depends on
 
