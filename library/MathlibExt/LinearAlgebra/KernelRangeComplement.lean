@@ -28,7 +28,7 @@ and their intersection consists only of zero.
 Source: posed as an exercise in S. Axler, *Linear Algebra Done Right*, 4th ed., Springer, 2024,
 [§5D, Exercise 4, p. 172](https://linear.axler.net/LADR4e.pdf#page=186), for real or complex
 vector spaces. The extension to division rings is derived here. -/
-theorem ker_range_isCompl_tfae {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
+theorem isCompl_ker_range_tfae {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] (T : V →ₗ[K] V) :
     List.TFAE [IsCompl (ker T) (range T), ker T ⊔ range T = ⊤, ker T ⊓ range T = ⊥] := by
   have hdim := T.finrank_range_add_finrank_ker
