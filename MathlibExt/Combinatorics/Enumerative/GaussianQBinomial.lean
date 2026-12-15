@@ -363,9 +363,8 @@ private lemma sigmaPos_fix_of_block (n : ℕ) (T : Finset (Fin n)) (a b : Fin n)
     sigmaPos_isnot n T b (by rw [bstart_eq_of_block_eq n b a hblk]; exact h)⟩
 
 private lemma old_sub_new (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
-    (hps : psb n w = true) (hT : T ⊆ ascSet n w) :
+    (hT : T ⊆ ascSet n w) :
     invSet n w ⊆ newSet n T w := by
-  have hall := of_decide_eq_true hps
   intro p hp
   simp only [invSet, newSet, mem_filter, mem_univ, true_and] at hp ⊢
   obtain ⟨hlt, hgt⟩ := hp
@@ -466,7 +465,7 @@ private lemma new_eq_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
   apply Finset.Subset.antisymm
   · exact new_sub_union n T w hT
   · apply Finset.union_subset
-    · exact old_sub_new n T w hps hT
+    · exact old_sub_new n T w hT
     · exact extra_sub_new n T w hT
 
 private lemma weight_key (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)

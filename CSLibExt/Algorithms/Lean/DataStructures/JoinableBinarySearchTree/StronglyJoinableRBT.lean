@@ -442,6 +442,7 @@ public theorem sbaliR_inv (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Co
 public theorem set_sR (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     set_tree (sR l a r) = set_tree l ∪ {a} ∪ set_tree r := rfl
 
+omit [LinearOrder α] in
 public theorem set_sB (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     set_tree (sB l a r) = set_tree l ∪ {a} ∪ set_tree r := rfl
 
@@ -449,12 +450,15 @@ public theorem set_sB (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color 
 public theorem sbh_sR (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     sbh (sR l a r) = sbh l := rfl
 
+omit [LinearOrder α] in
 public theorem sbh_sB (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     sbh (sB l a r) = sbh l + 1 := rfl
 
+omit [LinearOrder α] in
 public theorem scol_sR (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     scol (sR l a r) = .Red := rfl
 
+omit [LinearOrder α] in
 public theorem scol_sB (l : Tree α (Color × ℕ)) (a : α) (r : Tree α (Color × ℕ)) :
     scol (sB l a r) = .Black := rfl
 
@@ -465,15 +469,18 @@ public theorem sinvc_sB {l r : Tree α (Color × ℕ)} {a : α} (hl : sinvc l) (
   intro h
   simp at h
 
+omit [LinearOrder α] in
 public theorem sinvh_sB {l r : Tree α (Color × ℕ)} {a : α} (hl : sinvh l) (hr : sinvh r)
     (hb : sbh l = sbh r) : sinvh (sB l a r) :=
   ⟨hb, rfl, hl, hr⟩
 
+omit [LinearOrder α] in
 public theorem sinvc_sR {l r : Tree α (Color × ℕ)} {a : α}
     (hc : scol l = .Black ∧ scol r = .Black) (hl : sinvc l) (hr : sinvc r) :
     sinvc (sR l a r) :=
   ⟨fun _ => hc, hl, hr⟩
 
+omit [LinearOrder α] in
 public theorem sinvh_sR {l r : Tree α (Color × ℕ)} {a : α} (hl : sinvh l) (hr : sinvh r)
     (hb : sbh l = sbh r) : sinvh (sR l a r) :=
   ⟨hb, rfl, hl, hr⟩
