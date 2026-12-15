@@ -99,7 +99,10 @@ variable (m : BudykoSellersModel)
 `EarthScience.global_mean_solar_input_eq`. -/
 noncomputable def meanSolarInput : ℝ := m.solarConstant / 4
 
-/-- The global mean solar input is positive. Derived here from `S > 0`. -/
+/-- **The global mean solar input is positive.** In the zero-dimensional Budyko–Sellers model, the
+global mean solar input $Q = S/4$ is positive, since the solar constant $S$ is.
+
+Source: derived here. -/
 lemma meanSolarInput_pos : 0 < m.meanSolarInput := div_pos m.solarConstant_pos (by norm_num)
 
 /-- The net radiative flux: absorbed shortwave input minus the linear outgoing longwave flux.
@@ -107,8 +110,12 @@ Source: Budyko (1969), Eqs. (1)–(2), with cloudiness fixed in the outgoing law
 noncomputable def netFlux (t : ℝ) : ℝ :=
   m.meanSolarInput * (1 - m.albedo t) - (m.outgoingIntercept + m.outgoingSlope * t)
 
-/-- The model's mean solar input is the intercepted power divided by the planet's area, for a
-nonzero radius `R`. This uses `EarthScience.global_mean_solar_input_eq`. -/
+/-- **Mean solar input as intercepted power over area.** In the zero-dimensional Budyko–Sellers
+model with solar constant $S$, the global mean solar input satisfies
+$Q = S/4 = (S \cdot \pi R^2)/(4 \pi R^2)$ for every real $R \ne 0$: the power intercepted by a disc
+of radius $R$, divided by the area of a sphere of radius $R$.
+
+Source: derived here, from the global mean solar input $S/4$. -/
 lemma meanSolarInput_eq_intercepted_div_area {R : ℝ} (hR : R ≠ 0) :
     m.meanSolarInput = (m.solarConstant * (Real.pi * R ^ 2)) / (4 * Real.pi * R ^ 2) :=
   (global_mean_solar_input_eq hR).symm
@@ -124,11 +131,14 @@ def IsEquilibrium (t : ℝ) : Prop := m.netFlux t = 0
 
 /-! ## B. Radiative feedback slope -/
 
-/-- At an equilibrium `Tstar` where the albedo is differentiable, the net feedback slope is
-`-Q * α'(Tstar) - B`. The albedo contribution is nonnegative, and the longwave contribution is
-strictly negative. Derived here from the flux formula and the nonincreasing albedo. The
-hypothesis `_heq` retains the page's equilibrium scope: the calculation also holds at every
-other point of differentiability. This does not assert that the net slope has either sign. -/
+/-- **Feedback slope at an equilibrium.** In the zero-dimensional Budyko–Sellers model with net flux
+$F(T) = Q(1 - \alpha(T)) - (A + BT)$, let $T^*$ be an equilibrium, $F(T^*) = 0$, at which the albedo
+$\alpha$ is differentiable. Then $F'(T^*) = -Q\,\alpha'(T^*) - B$, where the albedo contribution
+$-Q\,\alpha'(T^*)$ is nonnegative and the longwave contribution $-B$ is negative. The sign of
+$F'(T^*)$ itself is not asserted, and the computation holds at every point where $\alpha$ is
+differentiable.
+
+Source: derived here, from the flux formula and the nonincreasing albedo. -/
 lemma equilibrium_feedback {Tstar : ℝ} (_heq : m.IsEquilibrium Tstar)
     (hα : DifferentiableAt ℝ m.albedo Tstar) :
     HasDerivAt m.netFlux (-m.meanSolarInput * deriv m.albedo Tstar - m.outgoingSlope) Tstar ∧
