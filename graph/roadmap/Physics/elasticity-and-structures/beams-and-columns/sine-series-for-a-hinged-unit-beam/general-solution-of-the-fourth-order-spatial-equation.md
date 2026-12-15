@@ -20,7 +20,7 @@ for some real constants $A$, $B$, $C$ and $D$.
 
 ## Expansion
 
-Prove that $e^{\omega x}$, $e^{-\omega x}$, $\sin(\omega x)$ and $\cos(\omega x)$ each solve $X^{(4)}=\omega^4X$, that a solution is determined by its value and first three derivatives at one point, and that these four functions can match any such data.
+Prove that every four times differentiable solution of $X^{(4)}=\omega^4X$ on $(0,1)$ has this form (Lebl, §5.2, p. 283, which states the general solution without proof).
 
 ## Sources
 
