@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.LinearAlgebra.Matrix.PolarClassicalQuinticConvergence
 public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialFixedPoints
+public import MathlibExt.LinearAlgebra.Matrix.PolarPolynomialWorstCase
 public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.Analysis.Matrix.Normed
 public import MathlibExt.LinearAlgebra.Matrix.Factorizations.Polar
@@ -52,23 +53,6 @@ public theorem_wanted polarNewtonSchulz_normalized (G : Matrix (Fin m) (Fin n) �
     let X : Matrix (Fin m) (Fin n) ℝ := ‖G‖⁻¹ • G
     (∀ i, s i / ‖G‖ ∈ Ioc 0 1) ∧ X.polarFactor = G.polarFactor ∧
       Tendsto (fun k : ℕ => (polarNewtonSchulz^[k]) X) atTop (𝓝 G.polarFactor)
-
-open scoped Matrix.Norms.L2Operator in
-/-- Let $m,n\ge 1$ be integers and $0<l\le u$. Among real $m\times n$ matrices whose full
-list of $\min(m,n)$ singular values lies in $[l,u]$, the largest spectral-norm distance
-between the canonical polar factor and the odd action $p(X)=Xq(X^{\mathsf T}X)$ is
-$\max_{x\in[l,u]}|1-xq(x^2)|$, and both maxima are attained. See *The Polar Express*,
-arXiv:2505.16932v5, equations (3)–(6) and Appendix E, for the worst-case reduction. A
-rectangular diagonal matrix with every singular value equal to a scalar maximizer attains the
-matrix maximum. -/
-public theorem_wanted oddPolarPolynomialEval_worst_case (q : Polynomial ℝ)
-    (hm : 0 < m) (hn : 0 < n) {l u : ℝ} (hl : 0 < l) (hlu : l ≤ u) :
-    let admissible : Set (Matrix (Fin m) (Fin n) ℝ) := {X |
-      ∃ (U : Matrix (Fin m) (Fin (min m n)) ℝ) (V : Matrix (Fin n) (Fin (min m n)) ℝ)
-        (s : Fin (min m n) → ℝ), Uᵀ * U = 1 ∧ Vᵀ * V = 1 ∧
-        X = U * diagonal s * Vᵀ ∧ ∀ i, s i ∈ Icc l u}
-    ∃ e : ℝ, IsGreatest ((fun X => ‖X.polarFactor - oddPolarPolynomialEval q X‖) '' admissible) e ∧
-      IsGreatest ((fun x => |1 - oddPolarScalarEval q x|) '' Icc l u) e
 
 open scoped Matrix.Norms.L2Operator in
 /-- On a positive-rank compact SVD, the spectral error after finitely many odd steps is the
