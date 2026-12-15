@@ -10,7 +10,7 @@ so that $p_i$ is the total payment of node $i$, and node $i$ pays $a_{ij} p_i$ t
 
 ## Remarks
 
-The source's claims beyond the statement above. Glasserman and Young state the model for nonnegative data and bounded shocks: “$\bar p_{ij} \ge 0$ represents the payment due from node $i$ to node $j$ at the end of the current period and $\bar p_{ii} = 0$ for every $i$”, “$c_i \ge 0$ represents the total payments due from nonfinancial entities to node $i$” and “$b_i \ge 0$ represents the total payments due from node $i$ to nonfinancial entities” (Section 5, p. 794), and “A shock realization will be represented by an $n$-vector $x = (x_1, x_2, \dots, x_n)$ where $0 \le x_i \le c_i$ for $1 \le i \le n$” (Section 5, p. 795).
+The source's claims beyond the statement above. Glasserman and Young state the model for nonnegative data and bounded shocks. In their Section 5 (p. 794), $\bar p_{ij} \ge 0$ is the amount node $i$ has to pay node $j$ when the period closes, with $\bar p_{ii} = 0$; $c_i \ge 0$ is what the nonfinancial sector owes node $i$; and $b_i \ge 0$ is what node $i$ owes the nonfinancial sector. A shock is a vector $x$ with $0 \le x_i \le c_i$ for each node $i$ (Section 5, p. 795).
 
 ## Depends on
 
