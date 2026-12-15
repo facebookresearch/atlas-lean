@@ -132,7 +132,7 @@ No semantic preservation premise is hidden in this relation. -/
 inductive Collect (src : Heap) (mark : Nat) : Heap → Ptr → Heap → Ptr → Prop where
   | atom (h s) : Collect src mark h (.atom s) h (.atom s)
   | old (h a) : a < mark → Collect src mark h (.cell a) h (.cell a)
-  | copy {h h₁ h₂ : Heap} {a n : Nat} {p q p' q' : Ptr} :
+  | copy {h h₁ h₂ : Heap} {a : Nat} {p q p' q' : Ptr} {n : Nat} :
       mark ≤ a → src a = some (p, q) →
       Collect src mark h p h₁ p' → Collect src mark h₁ q h₂ q' →
       h₂ n = none → mark ≤ n →
