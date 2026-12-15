@@ -46,6 +46,8 @@ private def zeroComplex (M : C) : CochainComplex C ℤ where
   shape _ _ _ := rfl
   d_comp_d' _ _ _ _ _ := by simp
 
+attribute [local reducible] zeroComplex
+
 section Rescaling
 
 private def K : ChainComplex C ℕ where
@@ -65,33 +67,35 @@ private def K : ChainComplex C ℕ where
       rw [if_neg hk, comp_zero]
     · simp [h]
 
+attribute [local reducible] K
+
 private def signs (n : ℕ) : ℤˣ := (-1) ^ n
 
-example : ((rescale ℤ K signs).d 1 0).hom (2 : ℤ) = -6 := by
+example : ((rescale ℤ K signs).d 1 0).hom (2 : ℤ) = (-6 : ℤ) := by
   rw [rescale_d]
   norm_num [signs, K, nsmul_eq_mul]
 
-example : ((rescaleIso ℤ K signs).hom.f 0).hom (2 : ℤ) = 2 := by
+example : ((rescaleIso ℤ K signs).hom.f 0).hom (2 : ℤ) = (2 : ℤ) := by
   simp [rescaleIso_hom_f, signs]
 
-example : ((rescaleIso ℤ K signs).hom.f 1).hom (2 : ℤ) = -2 := by
+example : ((rescaleIso ℤ K signs).hom.f 1).hom (2 : ℤ) = (-2 : ℤ) := by
   simp [rescaleIso_hom_f, signs]
 
 example : ((rescaleIso ℤ K signs).inv.f 1).hom
-    (((rescaleIso ℤ K signs).hom.f 1).hom (2 : ℤ)) = 2 := by
+    (((rescaleIso ℤ K signs).hom.f 1).hom (2 : ℤ)) = (2 : ℤ) := by
   simp [rescaleIso_hom_f, rescaleIso_inv_f, signs]
 
-example : ((negateDifferentials K).d 1 0).hom (2 : ℤ) = -6 := by
+example : ((negateDifferentials K).d 1 0).hom (2 : ℤ) = (-6 : ℤ) := by
   norm_num [negateDifferentials_d, K, nsmul_eq_mul]
 
-example : ((ChainComplex.negationIso K).hom.f 1).hom (2 : ℤ) = -2 := by
+example : ((ChainComplex.negationIso K).hom.f 1).hom (2 : ℤ) = (-2 : ℤ) := by
   simp [ChainComplex.negationIso_hom_f, ChainComplex.degreeSign]
 
-example : ((ChainComplex.negationIso K).hom.f 0).hom (2 : ℤ) = 2 := by
+example : ((ChainComplex.negationIso K).hom.f 0).hom (2 : ℤ) = (2 : ℤ) := by
   simp [ChainComplex.negationIso_hom_f, ChainComplex.degreeSign]
 
 example : ((ChainComplex.negationIso K).inv.f 1).hom
-    (((ChainComplex.negationIso K).hom.f 1).hom (2 : ℤ)) = 2 := by
+    (((ChainComplex.negationIso K).hom.f 1).hom (2 : ℤ)) = (2 : ℤ) := by
   simp [ChainComplex.negationIso_hom_f, ChainComplex.negationIso_inv_f,
     ChainComplex.degreeSign]
 
@@ -123,7 +127,7 @@ private lemma reader_boundary : coboundaries P P 0 ≤ cocycleReader.ker := by
   have hd : δ m 0 b = 0 := by
     apply Cochain.ext
     intro p q hpq
-    simp [δ, P, zeroComplex]
+    simp [δ, P, zeroComplex, Cochain.zero_v]
   have hz : (z : Cochain P P 0) = 0 := hb.symm.trans hd
   change ((z : Cochain P P 0).v 0 0 rfl).hom (1, 0) = 0
   rw [hz]
@@ -222,9 +226,9 @@ private abbrev reconstruction : Cochain R R 0 :=
 private lemma reconstruction_eq : reconstruction = Cochain.ofHom twice :=
   cokernelKernelAddEquiv_symm_reconstruct twice twice 0 tau
 
-example : (reconstruction.v 0 0 rfl).hom (1 : ZMod 4) = 2 := by
+example : (reconstruction.v 0 0 rfl).hom (1 : ZMod 4) = (2 : ZMod 4) := by
   rw [reconstruction_eq]
-  rfl
+  norm_num [twice, Cochain.ofHom, nsmul_eq_mul]
 
 example : reconstruction ≠ 0 := by
   intro h
@@ -248,11 +252,11 @@ example : ((cokernelKernelHomComplexIso twice twice).inv.f 0) tau = factor :=
   cokernelKernelHomComplexIso_inv_f_apply twice twice 0 tau
 
 example : ((((cokernelKernelHomComplexIso twice twice).hom.f 0) factor :
-    annihilator twice twice 0).val.v 0 0 rfl).hom (1 : ZMod 4) = 2 := by
+    annihilator twice twice 0).val.v 0 0 rfl).hom (1 : ZMod 4) = (2 : ZMod 4) := by
   rw [cokernelKernelHomComplexIso_hom_f_apply]
   change (reconstruction.v 0 0 rfl).hom (1 : ZMod 4) = 2
   rw [reconstruction_eq]
-  rfl
+  norm_num [twice, Cochain.ofHom, nsmul_eq_mul]
 
 end ReducedReconstruction
 
@@ -265,19 +269,19 @@ private def pieces (j : Fin 2) : Cochain (family j) ZK (-1) :=
   Cochain.mk (fun _ _ _ => coefficient j • 𝟙 Z)
 private abbrev descent := coproductDesc family (-1) pieces
 
-example : ((Sigma.ι family 0).f 0 ≫ descent.v 0 (-1) rfl).hom (2 : ℤ) = 6 := by
+example : ((Sigma.ι family 0).f 0 ≫ descent.v 0 (-1) rfl).hom (2 : ℤ) = (6 : ℤ) := by
   rw [coproductDesc_ι_v]
-  rfl
+  norm_num [pieces, coefficient, nsmul_eq_mul]
 
-example : ((Sigma.ι family 1).f 0 ≫ descent.v 0 (-1) rfl).hom (2 : ℤ) = 10 := by
+example : ((Sigma.ι family 1).f 0 ≫ descent.v 0 (-1) rfl).hom (2 : ℤ) = (10 : ℤ) := by
   rw [coproductDesc_ι_v]
-  rfl
+  norm_num [pieces, coefficient, nsmul_eq_mul]
 
 example : descent ≠ 0 := by
   intro h
-  have hd : ((Sigma.ι family 0).f 0 ≫ descent.v 0 (-1) rfl).hom (2 : ℤ) = 6 := by
+  have hd : ((Sigma.ι family 0).f 0 ≫ descent.v 0 (-1) rfl).hom (2 : ℤ) = (6 : ℤ) := by
     rw [coproductDesc_ι_v]
-    rfl
+    norm_num [pieces, coefficient, nsmul_eq_mul]
   rw [h] at hd
   simp only [Cochain.zero_v, comp_zero, ModuleCat.hom_zero, LinearMap.zero_apply] at hd
   norm_num at hd

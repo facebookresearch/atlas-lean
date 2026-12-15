@@ -68,6 +68,8 @@ private def K : ChainComplex C ℕ where
       exact comp_zero
     · simp [h]
 
+attribute [local reducible] K
+
 private lemma outgoing_zero : K.d 1 0 = 0 := rfl
 private lemma incoming_three : K.d 2 1 = three := rfl
 private abbrev T := K.restriction kernelTailEmbedding
@@ -105,23 +107,23 @@ private abbrev tailClassMap (L : ChainComplex D ℕ) :
 
 private lemma comparison_classMap (L : ChainComplex D ℕ) (h : L.d 1 0 = 0) :
     tailClassMap L ≫ (positiveRestrictionHomologyIso L h 0).hom = oneClassMap L h := by
-  let θ := positiveTailShortComplexMap L h 0
   let P := L.restriction kernelTailEmbedding
+  let θ : P.sc 0 ⟶ L.sc 1 := positiveTailShortComplexMap L h 0
+  have hτ : θ.τ₂ = 𝟙 (L.X 1) := positiveTailShortComplexMap_τ₂ L h 0
   have hc : zeroLift P ≫ ShortComplex.cyclesMap θ = oneLift L h := by
     apply (cancel_mono (L.iCycles 1)).1
-    calc
-      _ = zeroLift P ≫ (P.iCycles 0 ≫ θ.τ₂) := by
-        rw [Category.assoc, ShortComplex.cyclesMap_i]
-      _ = 𝟙 (L.X 1) := by
-        rw [positiveTailShortComplexMap_τ₂, ← Category.assoc, zeroLift_i,
-          Category.id_comp]
-      _ = oneLift L h ≫ L.iCycles 1 := (oneLift_i L h).symm
+    change (zeroLift P ≫ ShortComplex.cyclesMap θ) ≫ (L.sc 1).iCycles =
+      oneLift L h ≫ (L.sc 1).iCycles
+    rw [Category.assoc, ShortComplex.cyclesMap_i]
+    change zeroLift P ≫ (P.iCycles 0 ≫ θ.τ₂) = oneLift L h ≫ L.iCycles 1
+    rw [← Category.assoc, zeroLift_i, Category.id_comp, hτ, oneLift_i]
   have he : (positiveRestrictionHomologyIso L h 0).hom = ShortComplex.homologyMap θ :=
     positiveTailHomologyIso_hom_eq L h 0
   have hp : tailClassMap L ≫ ShortComplex.homologyMap θ = oneClassMap L h := by
     change (zeroLift P ≫ (P.sc 0).homologyπ) ≫ ShortComplex.homologyMap θ =
       oneLift L h ≫ (L.sc 1).homologyπ
     rw [Category.assoc, ShortComplex.homologyπ_naturality, ← Category.assoc, hc]
+    all_goals rfl
   exact (congrArg (fun f : P.homology 0 ⟶ L.homology 1 => tailClassMap L ≫ f) he).trans hp
 
 private lemma incoming_classMap_zero (L : ChainComplex D ℕ) (h : L.d 1 0 = 0) :
@@ -138,9 +140,10 @@ end NativeClassMaps
 
 private lemma reduction_boundary :
     (K.sc 1).toCycles ≫ (K.iCycles 1 ≫ reduction) = 0 := by
-  change (K.sc 1).toCycles ≫ ((K.sc 1).iCycles ≫ reduction) = 0
+  let r : (K.sc 1).X₂ ⟶ M := reduction
+  change (K.sc 1).toCycles ≫ ((K.sc 1).iCycles ≫ r) = 0
   rw [← Category.assoc, ShortComplex.toCycles_i]
-  change K.d ((ComplexShape.down ℕ).prev 1) 1 ≫ reduction = 0
+  change K.d ((ComplexShape.down ℕ).prev 1) 1 ≫ r = 0
   rw [(ComplexShape.down ℕ).prev_eq' (show (ComplexShape.down ℕ).Rel 2 1 from rfl),
     incoming_three]
   exact three_reduction_zero
@@ -149,8 +152,9 @@ private abbrev decoder : K.homology 1 ⟶ M :=
   (K.sc 1).descHomology (K.iCycles 1 ≫ reduction) reduction_boundary
 
 private lemma oneClassMap_decoder : oneClassMap K outgoing_zero ≫ decoder = reduction := by
+  let r : K.X 1 ⟶ M := reduction
   change (oneLift K outgoing_zero ≫ (K.sc 1).homologyπ) ≫
-    (K.sc 1).descHomology _ _ = reduction
+    (K.sc 1).descHomology (K.iCycles 1 ≫ r) _ = r
   rw [Category.assoc, ShortComplex.π_descHomology, ← Category.assoc, oneLift_i,
     Category.id_comp]
 
@@ -210,23 +214,26 @@ private lemma mapped_oneClassMap :
   have hc : oneLift FK mapped_outgoing_zero ≫ ((K.sc 1).mapCyclesIso F).hom =
       F.map (oneLift K outgoing_zero) := by
     apply (cancel_mono (F.map (K.iCycles 1))).1
-    calc
-      _ = oneLift FK mapped_outgoing_zero ≫ FK.iCycles 1 := by
-        rw [Category.assoc, ShortComplex.mapCyclesIso_hom_iCycles]
-      _ = 𝟙 (F.obj Z) := oneLift_i FK mapped_outgoing_zero
-      _ = F.map (𝟙 Z) := (F.map_id Z).symm
-      _ = F.map (oneLift K outgoing_zero ≫ K.iCycles 1) :=
-        congrArg F.map (oneLift_i K outgoing_zero).symm
-      _ = F.map (oneLift K outgoing_zero) ≫ F.map (K.iCycles 1) := F.map_comp _ _
+    change (oneLift FK mapped_outgoing_zero ≫ ((K.sc 1).mapCyclesIso F).hom) ≫
+        F.map ((K.sc 1).iCycles) =
+      F.map (oneLift K outgoing_zero) ≫ F.map ((K.sc 1).iCycles)
+    rw [Category.assoc, ShortComplex.mapCyclesIso_hom_iCycles]
+    change oneLift FK mapped_outgoing_zero ≫ FK.iCycles 1 =
+      F.map (oneLift K outgoing_zero) ≫ F.map (K.iCycles 1)
+    rw [oneLift_i, ← F.map_comp, oneLift_i, F.map_id]
+    all_goals rfl
   change (oneLift FK mapped_outgoing_zero ≫ ((K.sc 1).map F).homologyπ) ≫
       ((K.sc 1).mapHomologyIso F).hom = F.map (oneLift K outgoing_zero ≫ K.homologyπ 1)
   rw [Category.assoc, mapHomologyIso_π, ← Category.assoc, hc, ← F.map_comp]
+  all_goals rfl
 
 private abbrev α₀ := HomologicalComplex.homologyMap ((positiveTailMapFunctorIso F).app K).hom 0
 private abbrev γ₀ := ((F.mapHomologicalComplexHomologyIso (ComplexShape.down ℕ) 0).app T).hom
-private abbrev leftPath := α₀ ≫ γ₀ ≫ F.map comparison.hom
-private abbrev rightPath := mappedComparison.hom ≫ γ₁
-private abbrev forgottenDecoder := F.map decoder
+private abbrev leftPath : FT.homology 0 ⟶ F.obj (K.homology 1) :=
+  α₀ ≫ γ₀ ≫ F.map comparison.hom
+private abbrev rightPath : FT.homology 0 ⟶ F.obj (K.homology 1) :=
+  mappedComparison.hom ≫ γ₁
+private abbrev forgottenDecoder : F.obj (K.homology 1) ⟶ F.obj M := F.map decoder
 
 private lemma rightPath_decoder : tailClassMap FK ≫ rightPath ≫ forgottenDecoder =
     F.map reduction := by
@@ -255,13 +262,15 @@ private lemma forgotten_left_decode :
   change forgottenDecoder.hom (leftPath.hom forgottenTailClass) = ((1 : ℤ) : ZMod 3) at h
   exact h
 
-example : ((positiveTailExplicitShortComplexMap K outgoing_zero 0).τ₂).hom (1 : ℤ) = 1 := rfl
+example : ((positiveTailExplicitShortComplexMap K outgoing_zero 0).τ₂).hom (1 : ℤ) =
+    (1 : ℤ) := rfl
 
 example : ((positiveTailExplicitShortComplexMap K outgoing_zero 0).τ₃).hom (1 : ℤ) = 0 := rfl
 
-example : ((positiveTailExplicitShortComplexMap K outgoing_zero 1).τ₃).hom (1 : ℤ) = 1 := rfl
+example : ((positiveTailExplicitShortComplexMap K outgoing_zero 1).τ₃).hom (1 : ℤ) =
+    (1 : ℤ) := rfl
 
-example : rowMap.τ₁.hom (2 : ℤ) = 2 := by
+example : rowMap.τ₁.hom (2 : ℤ) = (2 : ℤ) := by
   rw [positiveTailShortComplexMap_τ₁]
   rfl
 
@@ -282,9 +291,10 @@ example : comparison.hom.hom (tailClass 1) ≠ 0 := by
   rw [h, map_zero] at hd
   exact (by decide : (0 : ZMod 3) ≠ 1) hd
 
-example : forgottenDecoder.hom (leftPath.hom forgottenTailClass) = 1 := forgotten_left_decode
+example : forgottenDecoder.hom (leftPath.hom forgottenTailClass) = (1 : ZMod 3) :=
+  forgotten_left_decode
 
-example : forgottenDecoder.hom (rightPath.hom forgottenTailClass) = 1 := by
+example : forgottenDecoder.hom (rightPath.hom forgottenTailClass) = (1 : ZMod 3) := by
   have h := ConcreteCategory.congr_hom rightPath_decoder (1 : ℤ)
   change forgottenDecoder.hom (rightPath.hom forgottenTailClass) = ((1 : ℤ) : ZMod 3) at h
   exact h
