@@ -7,6 +7,10 @@ For every computable $f:\mathbb{N}\to\mathbb{N}$ with $f(n)\ge n$ for every $n$,
 - [The padded halting problem](padded-halting-problem.md)
 - [m-complete for the recursively enumerable sets](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Define computable functions $\mathbb N\to\mathbb N$ (used without definition in the remark after Definition 17).
