@@ -10,3 +10,4 @@ Working on a separable complex Hilbert space, these pages define the generator o
 - [Lower bound for a symmetric Hilbert-space operator](lower-bound-of-a-symmetric-operator.md)
 - [Trotter product formula for unitary groups](trotter-product-for-unitary-groups.md)
 - [Trotter product formula for lower-semibounded operators](trotter-product-for-lower-semibounded-operators.md)
+- [Detecting resolvent commutation by unitary evolution](detecting-resolvent-commutation-by-unitary-evolution.md)
