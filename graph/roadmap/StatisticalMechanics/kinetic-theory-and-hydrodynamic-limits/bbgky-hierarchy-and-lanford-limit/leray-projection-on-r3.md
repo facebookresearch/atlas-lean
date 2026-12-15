@@ -6,7 +6,13 @@ $$
 H=\{u\in L^2(\mathbb R^3;\mathbb R^3):\nabla_x\cdot u=0\}.
 $$
 
-In particular, $\mathbb P(\nabla_xp)=0$ for $p\in H^1(\mathbb R^3)$. The operator $\mathbb P$ so defined coincides with a classical pseudo-differential operator of order $0$ on $\mathbb R^3$, and therefore extends naturally to tempered distributions on $\mathbb R^3$; the limit pages use this extension.
+In particular, $\mathbb P(\nabla_xp)=0$ for $p\in H^1(\mathbb R^3)$. Equivalently, after assigning any value to the multiplier at the single point $\xi=0$,
+
+$$
+\widehat{\mathbb Pu}(\xi)=\left(I-\frac{\xi\otimes\xi}{|\xi|^2}\right)\hat u(\xi).
+$$
+
+This formula also defines $\mathbb P$ on every tempered field whose Fourier transform is represented by a locally integrable function. This includes $L^1+L^2$ fields and their distributional derivatives, which are the only extensions used on the limit pages.
 
 ## Depends on
 
