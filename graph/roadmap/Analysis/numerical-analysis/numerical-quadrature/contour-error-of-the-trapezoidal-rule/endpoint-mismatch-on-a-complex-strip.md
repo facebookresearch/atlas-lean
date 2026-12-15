@@ -1,6 +1,6 @@
 # Endpoint mismatch on a complex strip
 
-Let $a > 0$ and let $F$ be holomorphic on $S_a = \{z \in \mathbb{C} : |\operatorname{Im} z| < a\}$. Define the endpoint-mismatch function $g : (-a,a) \to \mathbb{C}$ by
+Let $a > 0$ and let $F$ be [holomorphic](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md) on $S_a = \{z \in \mathbb{C} : |\operatorname{Im} z| < a\}$. Define the endpoint-mismatch function $g : (-a,a) \to \mathbb{C}$ by
 
 $$
 g(y) = F(1+iy)-F(iy), \qquad -a<y<a,
