@@ -36,8 +36,9 @@ The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan an
 
 - [The action value is the unique fixed point of the Q-function Bellman operator](q-function-bellman-operator-fixed-point.md)
 - [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
+- [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
 ## Sources
 
-- A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy Corrections*, Algorithmic Learning Theory (ALT 2016), Lecture Notes in Computer Science 9925, Springer, 2016, pp. 305–320, doi:10.1007/978-3-319-46379-7_21. Numbers from arXiv:1602.04951v2, <https://arxiv.org/abs/1602.04951v2>: Section 5.1, Lemma 1 and its proof (p. 7), whose last display is the one-step inequality above. The lemma is stated there for $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$, a condition that needs $\lambda\gamma > 0$, hence the hypotheses $\gamma > 0$ and $\lambda > 0$ here.
+- A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy Corrections*, Algorithmic Learning Theory (ALT 2016), Lecture Notes in Computer Science 9925, Springer, 2016, pp. 305–320, doi:10.1007/978-3-319-46379-7_21. Numbers from arXiv:1602.04951v2, <https://arxiv.org/abs/1602.04951v2>: Section 5.1, Lemma 1 (p. 7) and its proof (pp. 7–8), whose last display, on p. 8, is the one-step inequality above. The lemma is stated there for $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$, a condition that needs $\lambda\gamma > 0$, hence the hypotheses $\gamma > 0$ and $\lambda > 0$ here.
 - R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2, <https://arxiv.org/abs/1606.02647v2>: Section 2, the paragraph "Off-policy $Q^\pi(\lambda)$ and $Q^*(\lambda)$" (p. 3).

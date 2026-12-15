@@ -14,7 +14,7 @@ $$
 \mathcal{R}^{\pi,\mu}_\lambda Q = Q + (I - \lambda\gamma P^\mu)^{-1}\bigl[\mathcal{T}^\pi Q - Q\bigr],
 $$
 
-where $I$ is the identity on Q-functions and $(I - \lambda\gamma P^\mu)^{-1}$ is the inverse of $I - \lambda\gamma P^\mu$, which exists because $P^\mu$ is a stochastic matrix and $0 \le \lambda\gamma < 1$.
+where $I$ is the identity on Q-functions and $(I - \lambda\gamma P^\mu)^{-1}$ is the inverse of $I - \lambda\gamma P^\mu$, which exists because $\lambda\gamma P^\mu$ has nonnegative entries and row sums $\lambda\gamma < 1$, $P^\mu$ being a stochastic matrix ([Neumann series](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)).
 
 ## Remarks
 
@@ -25,6 +25,7 @@ The source's claims beyond the statement above. Harutyunyan, Bellemare, Stepleto
 - [Q-function Bellman operator of a stochastic policy](q-function-bellman-operator.md)
 - [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
 - [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
 ## Proof depends on
 

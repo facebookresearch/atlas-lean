@@ -34,6 +34,7 @@ and if $\gamma > 0$ and $\lambda < \frac{1-\gamma}{2\gamma}$, then for every Q-f
 - [The optimal action value is the unique fixed point of the Q-function optimality operator](optimal-action-value-fixed-point.md)
 - [Action values are $\gamma$-Lipschitz in the value estimate](../../../../heuristic-search-and-planning/value-iteration/abs-q-value-sub-le.md)
 - [Two forms of the state–action transition operator of a stochastic policy](../state-action-kernel-mul-vec-apply.md)
+- [Neumann series for the Leontief inverse when row sums are below one](../../../../../Economics/general-equilibrium/leontief-input-output-model/has-sum-pow-of-row-sum-lt-one.md)
 
 ## Sources
 
