@@ -29,8 +29,9 @@ one, and `compatibilityDec Bool` the compatible instances over the binary alphab
 
 * `unitCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_unitCompatibilityDec` (Theorem 1):
   compatibility with labels of length one is in NP, and SAT reduces to it in polynomial time.
-* `binaryCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_binaryCompatibilityDec`
-  (Theorem 2): the same over a binary alphabet.
+* `polyManyOneRed_satDec_binaryCompatibilityDec` (Theorem 2): SAT reduces to binary
+  compatibility in polynomial time. The NP-membership theorem `binaryCompatibilityDec_mem_NP`
+  is proved in `Domains.Biology.ComputationalBiology.StringToGraphMatchingBinaryCompatibility`.
 * `np_subset_p_of_unitRestrictedMatchingAlgorithm` and
   `np_subset_p_of_binaryRestrictedMatchingAlgorithm` (Theorem 3): a polynomial-time algorithm
   that returns a restricted approximate matching whenever one exists, on the instances with
@@ -79,16 +80,6 @@ matching", arXiv:2001.01961 (2020), Section 3.1, Lemma 1 and
 Theorem 1 (by reduction from h-Path). -/
 public theorem_wanted polyManyOneRed_satDec_unitCompatibilityDec :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec unitCompatibilityDec
-
-/-- **Binary compatibility is in NP** (Theorem 2, membership). The decision problem
-`compatibilityDec Bool`, which accepts the bitstrings that decode to a well-formed encoded
-instance over the binary alphabet `Bool` with a path compatible with its query, belongs to
-`Cslib.Complexity.NP`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.2, Theorem 2. -/
-public theorem_wanted binaryCompatibilityDec_mem_NP :
-    compatibilityDec Bool ∈ Cslib.Complexity.NP
 
 /-- **SAT reduces to binary compatibility** (Theorem 2, hardness). There is a polynomial-time
 many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from SAT (`Cslib.CookLevin.satDec`) to
