@@ -205,6 +205,9 @@ private theorem indepFun_sub_mulVec_add {X Y : Ω → ι → ℝ}
 
 end Gaussian
 
+-- The statement's `∀` binders `hGram`, `hIntegrable` and `hCorrectedIntegrable` keep the wanted
+-- statement's names, which the statement itself never refers to.
+set_option linter.unusedVariables false in
 /-- In a regression across finitely many species, the true design, predictor measurement error,
 residual and response measurement error are independent centred Gaussian random quantities with
 arbitrary covariance matrices. The observed GLS estimator `β̂` has conditional mean `K β` given
@@ -220,10 +223,6 @@ response and observed-design covariances, and an almost surely nonsingular obser
 matrix. Integrability of the naive estimator, and of the corrected estimator for the refinement,
 is explicit because the inverses are random and Bochner conditional expectation requires it.
 No diagonal covariance or independence between species or between predictors is assumed.
-The proof uses neither the positivity of the numbers of species and predictors, nor that $V_t$
-and $V_e$ are the covariance matrices of the residual and of the response measurement error, nor
-that these two are independent, nor that $V$ is nonsingular; the statement keeps them as part of
-the model.
 
 Sources: T. F. Hansen and K. Bartoszek, "Interpreting the evolutionary regression: the interplay
 between observational and biological errors in phylogenetic comparative studies", Systematic
@@ -232,7 +231,7 @@ K. Bartoszek, "Multivariate Aspects of Phylogenetic Comparative Methods", Sectio
 eqs. (3.1)–(3.2),
 https://doi.org/10.48550/arXiv.2412.09325. -/
 public theorem reliabilityMatrix_conditionalMean {Ω : Type*} [MeasurableSpace Ω]
-    (n p : ℕ) (_hn : 0 < n) (_hp : 0 < p)
+    (n p : ℕ) (hn : 0 < n) (hp : 0 < p)
     (μ : Measure Ω) [IsProbabilityMeasure μ] (β : Fin p → ℝ)
     (D_t U : Ω → Matrix (Fin n) (Fin p) ℝ) (r_t e_y : Ω → Fin n → ℝ)
     (V_t V_e : Matrix (Fin n) (Fin n) ℝ)
@@ -249,12 +248,12 @@ public theorem reliabilityMatrix_conditionalMean {Ω : Type*} [MeasurableSpace �
       (fun ω => Matrix.vec (D_t ω)) = V_d)
     (hCovU : crossCovariance μ (fun ω => Matrix.vec (U ω))
       (fun ω => Matrix.vec (U ω)) = V_u)
-    (_hCovr : crossCovariance μ r_t r_t = V_t)
-    (_hCove : crossCovariance μ e_y e_y = V_e)
+    (hCovr : crossCovariance μ r_t r_t = V_t)
+    (hCove : crossCovariance μ e_y e_y = V_e)
     (hDesignError : IndepFun D_t U μ)
-    (_hResponseErrors : IndepFun r_t e_y μ)
+    (hResponseErrors : IndepFun r_t e_y μ)
     (hDesignResponse : IndepFun (fun ω => (D_t ω, U ω)) (fun ω => (r_t ω, e_y ω)) μ)
-    (_hV : IsUnit (V_t + V_e).det) (hVo : IsUnit (V_d + V_u).det) :
+    (hV : IsUnit (V_t + V_e).det) (hVo : IsUnit (V_d + V_u).det) :
     let Y_t := fun ω => D_t ω *ᵥ β + r_t ω
     let Y_o := fun ω => Y_t ω + e_y ω
     let D_o := fun ω => D_t ω + U ω
@@ -266,11 +265,17 @@ public theorem reliabilityMatrix_conditionalMean {Ω : Type*} [MeasurableSpace �
       1 - A ω * Matrix.of (fun i j => ((V_u * V_o⁻¹) *ᵥ Matrix.vec (D_o ω)) (j, i))
     let corrected := fun ω => (K ω)⁻¹ *ᵥ β_hat ω
     let mD := MeasurableSpace.comap D_o inferInstance
-    ∀ (_hGram : ∀ᵐ ω ∂μ, IsUnit ((D_o ω)ᵀ * V⁻¹ * D_o ω).det)
-      (_hIntegrable : Integrable β_hat μ),
+    ∀ (hGram : ∀ᵐ ω ∂μ, IsUnit ((D_o ω)ᵀ * V⁻¹ * D_o ω).det)
+      (hIntegrable : Integrable β_hat μ),
       (condExp mD μ β_hat =ᵐ[μ] fun ω => K ω *ᵥ β) ∧
-      (∀ (_hCorrectedIntegrable : Integrable corrected μ),
+      (∀ (hCorrectedIntegrable : Integrable corrected μ),
         ∀ᵐ ω ∂μ, IsUnit (K ω).det → condExp mD μ corrected ω = β) := by
+  have _ := hn
+  have _ := hp
+  have _ := hCovr
+  have _ := hCove
+  have _ := hResponseErrors
+  have _ := hV
   intro Y_t Y_o D_o V V_o A β_hat K corrected
   dsimp only
   intro hGram hIntegrable
