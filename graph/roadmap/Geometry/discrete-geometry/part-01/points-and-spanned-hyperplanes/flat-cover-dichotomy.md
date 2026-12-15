@@ -8,7 +8,7 @@ relative to $d$, satisfies at least one of the following:
   $\beta n$ points of $S$, and $\sum_{i=1}^k\dim F_i<d$.
 - At least $c n^d$ distinct hyperplanes are spanned by $S$.
 
-Source: Thao Do, *Extending Erdős–Beck's theorem to higher dimensions*,
+Source: Thao Do, *Extending Erdős–Beck's theorem to higher dimensions*, Computational Geometry 90 (2020), article 101625, doi:10.1016/j.comgeo.2020.101625; locators as in arXiv:1607.00048v4:
 [Theorem 1.6 and the discussion following Remark 1.7, p. 3](https://arxiv.org/pdf/1607.00048v4#page=3).
 
 ## Depends on
