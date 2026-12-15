@@ -1,26 +1,25 @@
 # Monic normalization of a polynomial
 
-Monic normalization changes coefficients without dividing by the leading coefficient. Over a commutative ring $R$, if $z\in R$ is a root of $p\in R[X]$, then $\operatorname{lc}(p)z$ is a root of its normalization. Over a possibly noncommutative semiring the construction still makes sense; the evaluation and root-transfer statements below specify when this interpretation applies. The construction acts on a chosen polynomial, not on the integral closure of a ring or on a preferred denominator of an element.
+Let $R$ be a unital semiring, not necessarily commutative. Write $X$ for the central indeterminate of $R[X]$. Define the **integral normalization** $N(p)$ of $p\in R[X]$ as follows. Set $N(0)=0$. For $p\ne0$ let $d=\deg p$, let $a_i$ be its coefficient at $X^i$, and put $c=a_d$. Then
 
-## The construction and its coefficients
+$$ N(p)=X^d+\sum_{0\le i<d} a_i\,c^{d-1-i}X^i. $$
+
+The power of $c$ multiplies $a_i$ on its right. When $d=0$, the sum has no terms.
+
+## Idea
+
+Normalizing the coefficients produces a monic polynomial from a nonzero polynomial without dividing by its leading coefficient. Multiplication by that coefficient connects the construction with rescaling roots.
+
+## Statements
 
 - [Monic normalization by the leading coefficient](coefficient-construction.md)
 - [Integral normalization preserves the degree](degree.md)
 - [Integral normalization of a nonzero polynomial is monic](monicity.md)
 - [Normalization introduces no new coefficient positions](support.md)
-
-## Scaling, evaluation and change of coefficients
-
 - [Multiplying the normalization by its original leading coefficient](relation-to-root-scaling.md)
 - [Evaluating the normalized polynomial at a scaled argument](evaluation.md)
 - [Transferring a root to the normalized polynomial](transferring-a-root.md)
 - [Monic normalization under a coefficient map](coefficient-maps.md)
-
-## Related results
-
-- [Scaling a polynomial through its coefficients](https://github.com/facebookresearch/atlas-lean/blob/42d3a83a03ea5ab76f2c75c201d9e9361fb96505/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/coefficient-transformation.md)
-- [Evaluating a scaled polynomial at a scaled argument](https://github.com/facebookresearch/atlas-lean/blob/42d3a83a03ea5ab76f2c75c201d9e9361fb96505/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/scaling-the-roots-of-a-polynomial/evaluation.md)
-- [Multiplication by a nonzero scalar makes an algebraic element integral](https://github.com/facebookresearch/atlas-lean/blob/dd254c0d3607bb3cfe60f85d9a602c6a5ae8920f/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/integral-multiple-of-an-algebraic-element.md)
 
 ## Sources
 
