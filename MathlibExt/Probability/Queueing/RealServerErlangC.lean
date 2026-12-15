@@ -128,11 +128,12 @@ to $(1+\beta\Phi(\beta)/\varphi(\beta))^{-1}$, using the standard normal CDF and
 Sources:
 - A. J. E. M. Janssen, J. S. H. van Leeuwaarden and B. Zwart, *Refining Square Root Staffing by
   Expanding Erlang C*, [§2, (2.1), (2.5), and Theorem 3](https://nuhagphp.univie.ac.at/janssen/data/p166.pdf#page=3),
-  for the continuation to real staffing and the square-root staffing limit. Strict decrease here
-  concerns the server parameter at fixed load.
+  for the continuation to real staffing and the square-root staffing limit.
 - I. Adan and J. Resing, *Queueing Systems* (2015),
   [§5.1, (5.1), p. 44](https://www.win.tue.nl/~iadan/queueing.pdf#page=44),
-  for the integer-server delay probability. -/
+  for the integer-server delay probability.
+- Strict decrease in $s$ at fixed $a$ is derived here: the integrand increases strictly in $s$
+  for $t>0$. -/
 theorem erlangC_real_server_formula :
     let C := fun s a : ℝ ↦ (∫ x in Ioi (0 : ℝ), a * x * (1 + x) ^ (s - 1) * exp (-(a * x)))⁻¹
     (∀ (a : ℝ), 0 < a → ∀ n : ℕ, a < n →
