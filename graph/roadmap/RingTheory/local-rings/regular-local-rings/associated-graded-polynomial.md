@@ -28,6 +28,7 @@ polynomial of degree less than $d - 1$, contradicting the
 
 - [Regular local ring](regular-local-ring.md)
 - [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
+- [Polynomial ring graded by total degree](graded-polynomial-ring.md)
 
 ## Proof depends on
 

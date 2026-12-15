@@ -2,6 +2,7 @@
 
 - [Regular local ring](regular-local-ring.md)
 - [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
+- [Polynomial ring graded by total degree](graded-polynomial-ring.md)
 - [Degree drop for a nonzero graded ideal quotient](nonzero-graded-quotient-hilbert-polynomial.md)
 - [The associated graded ring of a regular local ring is a polynomial ring](associated-graded-polynomial.md)
 - [Localizations of a regular local ring are regular](localization-regular.md)
