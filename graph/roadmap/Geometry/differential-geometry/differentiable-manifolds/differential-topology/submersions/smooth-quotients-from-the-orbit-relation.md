@@ -1,9 +1,9 @@
 # Godement’s criterion for a smooth quotient by an equivalence relation
 
-Let $V$ be a smooth manifold of dimension $n$, let $R\subseteq V\times V$ be an equivalence relation on $V$, and fix an integer $k$ with $0\le k\le n$. Write $V/R$ for the set of equivalence classes and $q:V\to V/R$ for the map sending each point to its class. Give $V/R$ the quotient topology induced by $q$. The following are equivalent:
+Let $V$ be a Hausdorff, second-countable smooth manifold of dimension $n$, let $R\subseteq V\times V$ be an equivalence relation on $V$, and fix an integer $k$ with $0\le k\le n$. Write $V/R$ for the set of equivalence classes and $q:V\to V/R$ for the map sending each point to its class. Give $V/R$ the quotient topology induced by $q$. In condition 1 the quotient manifold $V/R$ need not be Hausdorff. The following are equivalent:
 
 1. There is a smooth manifold structure of dimension $n-k$ on $V/R$ for which $q$ is a submersion.
-2. The relation $R$ is a proper smooth submanifold of $V\times V$ of dimension $n+k$, and the first projection $R\to V$, sending $(x,y)$ to $x$, is a submersion.
+2. The relation $R$ is an embedded smooth submanifold of $V\times V$ of dimension $n+k$, and the first projection $R\to V$, sending $(x,y)$ to $x$, is a submersion.
 
 ## Remarks
 
