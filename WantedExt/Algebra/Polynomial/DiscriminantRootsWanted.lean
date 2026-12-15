@@ -42,6 +42,10 @@ the roots belongs to the embedded copy of `R` in `B`.
 The roots are indexed and therefore counted with multiplicity; no separability or distinctness
 hypothesis is imposed. For zero or one root the product is empty and both sides are `1`.
 
+The source defines the discriminant as this product of root differences and shows that it lies
+in `R`. The source does not prove that this element of `R` is `Polynomial.discr`, which Mathlib
+defines through a modified Sylvester matrix of `P` and its derivative.
+
 Source: [J. S. Milne, *Fields and Galois Theory* (Theorem 5.36 and the application after
 Remark 5.37(b), p. 79)][milne2022fields]. -/
 public theorem_wanted map_discr_eq_rootDifferenceSquareProduct {R B : Type*} [CommRing R]
