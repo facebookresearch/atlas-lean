@@ -17,14 +17,13 @@ Thus the tensor product law for the first Chern class of complex cobordism is th
 - [Homotopy groups of a spectrum](../stable-homotopy-theory/stable-homotopy-groups.md)
 - [Complex orientation](complex-orientation.md)
 - [Chern classes in a complex oriented theory](chern-classes.md)
-- [Graded polynomiality of the Lazard ring](graded-polynomiality-of-the-lazard-ring/README.md)
 
 ## Proof depends on
 
 - [Generalized homology of complex cobordism](generalized-homology-of-complex-cobordism.md)
 - [Comparison of complex cobordism orientations](comparison-of-complex-cobordism-orientations.md)
 - [Complex cobordism formal group law under coordinate change](complex-cobordism-formal-group-law-under-coordinate-change.md)
-- [Graded polynomiality of the Lazard ring](graded-polynomiality-of-the-lazard-ring/README.md)
+- [Graded Polynomiality](graded-polynomiality-of-the-lazard-ring/graded-polynomiality.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md), for comparing the two orientations in ordinary homology of $MU$.
 - [Thom isomorphism for complex bundles](thom-isomorphism.md), for the homology calculation.
 
