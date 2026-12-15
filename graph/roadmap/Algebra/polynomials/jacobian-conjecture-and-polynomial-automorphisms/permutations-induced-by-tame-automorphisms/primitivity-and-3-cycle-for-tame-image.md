@@ -1,6 +1,6 @@
 # The restricted tame image is primitive and contains a 3-cycle
 
-Let $k$ be a [finite field](../../../../FieldTheory/finite-fields/finite-field-existence.md) and let $n\ge 2$. Let $G$ be the [subgroup](../../../../GroupTheory/group-basics/subgroup.md) defined in [Restricted generators give the same permutations as the tame group](tame-image-from-restricted-generators.md), and write $E(G)$ for its image under evaluation as there. Then the action of $E(G)$ on $k^n$ is [primitive](../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/primitive-action.md), and $E(G)$ contains a 3-cycle as [permutations](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) of $k^n$.
+Let $k$ be a [finite field](../../../../FieldTheory/finite-fields/finite-field-existence.md) and let $n\ge 2$. Let $G$ be the [subgroup](../../../../GroupTheory/group-basics/subgroup.md) defined in [Restricted generators give the same permutations as the tame group](tame-image-from-restricted-generators.md), and write $E(G)$ for its image under evaluation as there. Then the action of $E(G)$ on $k^n$ is [primitive](../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/primitive-action.md), and $E(G)$ contains a [3-cycle](../../../../GroupTheory/permutation-groups/symmetric-groups/cycles-and-transpositions/three-cycle.md) as [permutations](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) of $k^n$.
 
 ## Depends on
 
@@ -9,6 +9,7 @@ Let $k$ be a [finite field](../../../../FieldTheory/finite-fields/finite-field-e
 - [Primitive and imprimitive actions](../../../../GroupTheory/permutation-groups/finite-permutation-groups/wreath-products-primitive-actions/primitive-action.md)
 - [Symmetric group: the group of permutations of a set](../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
+- [3-cycle](../../../../GroupTheory/permutation-groups/symmetric-groups/cycles-and-transpositions/three-cycle.md)
 
 ## Proof depends on
 
