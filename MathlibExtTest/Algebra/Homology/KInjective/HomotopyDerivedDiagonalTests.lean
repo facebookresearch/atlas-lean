@@ -19,6 +19,7 @@ import MathlibExt.Algebra.Homology.ZeroDifferentialHomology
 import MathlibExtTest.Algebra.Homology.KInjective.UnboundedIntegerComplex
 import Mathlib.Algebra.Homology.HomotopyCategory.ShiftSequence
 import Mathlib.Algebra.Homology.HomotopyCategory.Pretriangulated
+public import Mathlib.CategoryTheory.Category.Basic
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -159,11 +160,13 @@ private theorem factory_model_map :
       ((CochainComplex.kInjectiveResolutionFunctor C).map diagonalMap) := by
   symm
   apply HomotopyCategory.KInjectiveResolution.lift_unique C f
+  change q ≫ (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
+      ((CochainComplex.kInjectiveResolutionFunctor C).map diagonalMap) = f ≫ q
   have h := congrArg
     (fun a : K ⟶ (CochainComplex.kInjectiveResolutionFunctor C).obj K =>
       (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map a)
     ((CochainComplex.kInjectiveResolutionInclusion C).naturality diagonalMap)
-  simpa only [Functor.map_comp, factory_comparison] using h.symm
+  simpa only [Functor.map_comp, Functor.id_map, ← factory_comparison] using h.symm
 
 private abbrev RF : DerivedCategory C ⥤ HC :=
   HomotopyCategory.KInjectiveResolution.totalRightDerived C (𝟭 HC)
@@ -262,7 +265,8 @@ private theorem packaged_transport_values (n : ℤ) :
           ((H n).map packagedArrow.w.left (rawHomotopyClass n))) = (2, 6) := by
   have hcomm : f ≫ packagedArrow.w.left =
       packagedArrow.w.left ≫ packagedArrow.X₁.hom.hom := by
-    simpa only [packaged_right, packaged_left] using packagedArrow.w.w.symm
+    rw [packaged_left, packaged_model_arrow]
+    exact resolution_square
   exact ⟨transported_class_value packagedArrow.w.left packagedArrow.hw.1 n,
     transported_diagonal_value packagedArrow.w.left packagedArrow.hw.1
       packagedArrow.X₁.hom.hom hcomm n⟩
@@ -356,8 +360,10 @@ example :
     (coordinatesOfQI q q_mem 0).hom.hom ((H 0).map q (rawHomotopyClass 0)) = (1, 2) ∧
     (coordinatesOfQI q q_mem 0).hom.hom
       ((H 0).map modelMap.hom ((H 0).map q (rawHomotopyClass 0))) = (2, 6) :=
-  by simpa only [packaged_left, packaged_model_arrow]
-    using packaged_transport_values 0
+  by
+    constructor
+    · simpa only [rawPoint] using transported_class_value q q_mem 0
+    · exact transported_diagonal_value q q_mem modelMap.hom resolution_square 0
 
 example :
     (coordinatesOfQI (α.app X) (derived_unit_mem X) 0).hom.hom (derivedClass 0) = (1, 2) ∧
@@ -408,8 +414,9 @@ example : modelMap.hom = (HomotopyCategory.quotient C (ComplexShape.up ℤ)).map
 
 example (g : model.obj ⟶ model.obj)
     (hg : packagedArrow.w.left ≫ g = f ≫ packagedArrow.w.right) : g = modelMap.hom :=
-  HomotopyCategory.KInjectiveResolution.lift_unique C f g
-    (by simpa only [packaged_left, packaged_right] using hg)
+  HomotopyCategory.KInjectiveResolution.lift_unique C f g (by
+    change q ≫ g = f ≫ q
+    simpa only [packaged_left, packaged_right] using hg)
 
 example : (HomotopyCategory.KInjectiveResolution.toDerived C).map modelMap ≠ 0 :=
   localized_modelMap_nonzero
