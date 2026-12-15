@@ -1,6 +1,6 @@
 # Henselianity from finite algebra decompositions
 
-Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md). Suppose that every commutative $R$-algebra $B$ that is [finitely generated as an $R$-module](../../modules/finitely-generated-module.md) is isomorphic to a product of local rings indexed by a [finite set](../../../SetTheory/finite-sets/finite-set.md), with the empty product allowed for $B=0$. Then $R$ is a [Henselian local ring](henselian-local-ring.md).
+Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md). Suppose that every commutative $R$-algebra $B$ that is [finitely generated as an $R$-module](../../modules/finitely-generated-module.md) is isomorphic to a product of local rings indexed by a [finite set](../../../SetTheory/finite-sets/finite-set.md). Then $R$ is a [Henselian local ring](henselian-local-ring.md).
 
 ## Depends on
 
@@ -19,8 +19,6 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 ## Expansion
 
 - Prove that the quotient of a polynomial ring by a monic polynomial is finite free, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
-- Identify the residue factor corresponding to a simple root in the decomposition into local rings, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
-- Deduce rank one from the one-dimensional residue factor, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
 - Prove that the structural algebra map is an isomorphism for that rank-one factor, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
 
 ## Sources
