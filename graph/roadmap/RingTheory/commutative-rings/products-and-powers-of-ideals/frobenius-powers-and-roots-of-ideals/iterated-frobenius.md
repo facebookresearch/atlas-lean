@@ -12,9 +12,14 @@ For a positive integer $e$, $F^e$ denotes the $e$-fold iterate of $F$: $F^e(x)=x
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Define the characteristic of a commutative ring and rings of prime characteristic $p$ (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
+- Define the characteristic of a commutative ring (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
+- Define rings of prime characteristic $p$ (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
 
 ## Sources
 
