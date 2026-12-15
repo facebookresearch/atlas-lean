@@ -10,13 +10,15 @@ If the extension is integral, $M$ is the conductor $(R:S)=\{r\in R:rS\subseteq R
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Minimal extension of commutative rings](minimal.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 - [Conductor ideal of a subalgebra](../../dedekind-domains/conductor-ideal/conductor-ideal.md)
 - [Integral algebra over a commutative ring: every element is a root of a monic polynomial](../integral-extension.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../commutative-rings/maximal-ideal-field.md)
 
 ## Sources
 
-- R. Kumar and A. Gaur, [*On minimal ring extensions*](https://arxiv.org/pdf/2005.07217v1), arXiv:2005.07217v1, §1, p. 2, paragraph introducing the crucial maximal ideal (including minimality after localization).
-- G. Picavet and M. Picavet-L’Hermitte, [*Quasi-Prüfer extensions of rings*](https://arxiv.org/pdf/1610.10023v1), arXiv:1610.10023v1, §1, p. 3, crucial ideal and its identification with the conductor in the integral case.
+- Atul Gaur and Rahul Kumar, [*On minimal ring extensions*](https://arxiv.org/pdf/2005.07217v1), *Palestine Journal of Mathematics* **12** (2023), Special Issue III, 73–78. Locators in arXiv:2005.07217v1: §1, p. 2, paragraph introducing the crucial maximal ideal (including minimality after localization).
+- G. Picavet and M. Picavet-L’Hermitte, [*Quasi-Prüfer extensions of rings*](https://arxiv.org/pdf/1610.10023v1), in *Rings, Polynomials, and Modules* (2017), 307–336, DOI `10.1007/978-3-319-65874-2_16`. Locators in arXiv:1610.10023v1: §1, p. 3, crucial ideal and its identification with the conductor in the integral case.

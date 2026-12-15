@@ -11,6 +11,7 @@ $(r,u)(s,v)=(rs,rv+su)$ and the structure map is $r\mapsto(r,0)$.
 
 ## Depends on
 
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Minimal extension of commutative rings](minimal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
@@ -23,4 +24,4 @@ $(r,u)(s,v)=(rs,rv+su)$ and the structure map is $r\mapsto(r,0)$.
 
 ## Sources
 
-- R. Kumar and A. Gaur, [*On minimal ring extensions*](https://arxiv.org/pdf/2005.07217v1), arXiv:2005.07217v1, Theorem 2.1, p. 3, and the idealization convention in §1, p. 2.
+- Atul Gaur and Rahul Kumar, [*On minimal ring extensions*](https://arxiv.org/pdf/2005.07217v1), *Palestine Journal of Mathematics* **12** (2023), Special Issue III, 73–78. Locators in arXiv:2005.07217v1: Theorem 2.1, p. 3, and the idealization convention in §1, p. 2.

@@ -18,6 +18,7 @@ constants in $k[T]/(T^2)$.
 
 ## Depends on
 
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Minimal extension of commutative rings](minimal.md)
 - [Conductor ideal of a subalgebra](../../dedekind-domains/conductor-ideal/conductor-ideal.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
@@ -33,4 +34,4 @@ constants in $k[T]/(T^2)$.
 
 ## Sources
 
-- G. Picavet and M. Picavet-L’Hermitte, [*Étale extensions with finitely many subextensions*](https://arxiv.org/pdf/1509.03868v1), arXiv:1509.03868v1, §2.3, Theorem 2.7 and the quotient identifications immediately following it, p. 7.
+- G. Picavet and M. Picavet-L’Hermitte, [*Étale extensions with finitely many subextensions*](https://arxiv.org/pdf/1509.03868v1), *Bollettino dell’Unione Matematica Italiana* **10** (2017), no. 4, 549–573, DOI `10.1007/s40574-016-0088-7`. Locators in arXiv:1509.03868v1: §2.3, Theorem 2.7 and the quotient identifications immediately following it, p. 7.

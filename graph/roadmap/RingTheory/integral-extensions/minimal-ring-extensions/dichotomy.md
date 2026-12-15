@@ -22,5 +22,5 @@ commutative ring which agree on $R$ must agree on $S$.
 
 ## Sources
 
-- G. Picavet and M. Picavet-L’Hermitte, [*Quasi-Prüfer extensions of rings*](https://arxiv.org/pdf/1610.10023v1), arXiv:1610.10023v1, §1, p. 3, first paragraph and Scholium A; for the monogenic assertion see the cited §2.3 below.
-- G. Picavet and M. Picavet-L’Hermitte, [*Étale extensions with finitely many subextensions*](https://arxiv.org/pdf/1509.03868v1), arXiv:1509.03868v1, §2.3, p. 7, paragraph preceding Theorem 2.7; pp. 1–2 fix the meaning of epimorphism.
+- G. Picavet and M. Picavet-L’Hermitte, [*Quasi-Prüfer extensions of rings*](https://arxiv.org/pdf/1610.10023v1), in *Rings, Polynomials, and Modules* (2017), 307–336, DOI `10.1007/978-3-319-65874-2_16`. Locators in arXiv:1610.10023v1: §1, p. 3, first paragraph and Scholium A; for the monogenic assertion see the cited §2.3 below.
+- G. Picavet and M. Picavet-L’Hermitte, [*Étale extensions with finitely many subextensions*](https://arxiv.org/pdf/1509.03868v1), *Bollettino dell’Unione Matematica Italiana* **10** (2017), no. 4, 549–573, DOI `10.1007/s40574-016-0088-7`. Locators in arXiv:1509.03868v1: §2.3, p. 7, paragraph preceding Theorem 2.7; pp. 1–2 fix the meaning of epimorphism.
