@@ -21,12 +21,8 @@ The perturbative existence results for small $\epsilon > 0$, for the fast pulse 
 
 ## Expansion
 
-1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem and the intermediate value theorem.
-2. Deduce Theorem 1.2 from Lemma 2.2 by joining the stable and unstable trajectories at the zero of $\Upsilon$ and proving nonconstancy, real analyticity, and exponential decay at both infinities.
-3. Recover the hypotheses on $a$ and $\gamma$ in Hastings (1976) and prove the separate small-$\epsilon$ fast-pulse existence result by shooting.
-4. Recover the hypotheses on $a$ and $\gamma$ in Carpenter (1977) and prove the separate small-$\epsilon$ fast-pulse existence result by geometric singular perturbation theory.
-5. Recover the hypotheses on $a$ and $\gamma$ in Flores (1991) and prove the separate small-$\epsilon$ slow-pulse existence result.
-6. Establish the [stability of the fast pulse](jones-stability-of-the-fitzhugh-nagumo-travelling-pulse.md).
+1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem on $\mathcal{M}_c$, the intermediate value theorem on $c \mapsto Q(\mathcal{N}_c(g_c), p_1)$, and the identity $\mathcal{N}_c(g_c) - g_c = Q(\mathcal{N}_c(g_c), p_1)p_1$ for fixed points of $\mathcal{N}'_c$.
+2. Deduce Theorem 1.2 from Lemma 2.2 by joining the local unstable and backward-prolonged stable trajectories at the zero of $\Upsilon$ and verifying nonconstancy, real analyticity, and exponential decay as $y \to \pm\infty$.
 
 ## Sources
 
