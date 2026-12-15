@@ -14,10 +14,9 @@ For each positive integer $k$ there exists an integer $N$ such that, for every $
 
 ## Proof depends on
 
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): fix $k$ and put $R=\pi k$. On $|z|\le R$, the $n$th summand is bounded in modulus by $a_n=R^{2n}/(2n)!$. Since $a_{n+1}/a_n=R^2/((2n+2)(2n+1))\to0$, the majorants are summable. The M-test gives uniform convergence there, and the complex cosine series identifies the limit as $\cos z$.
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the boundary circle is closed and bounded in the plane, hence compact.
-- [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): the zeros of complex cosine are precisely $z=(j+\tfrac12)\pi$, $j\in\mathbb Z$. At any such zero, $\sin^2 z=1$, so $\cos'(z)=-\sin z\ne0$ and the zero has order one. No such point satisfies $|z|=\pi k$. The circle is nonempty, hence the continuous function $|\cos z|$ has a strictly positive minimum $\delta$ on it.
-- [Rouché's theorem on a disc](rouche-closed-ball.md): use $f(z)=\cos z$ and $g(z)=P_d(z)-\cos z$, both analytic on the closed disc. Eventually $|g|<\delta\le|f|$ on the circle, so $f$ and $f+g=P_d$ have equal zero counts in the open disc, with multiplicity. Exactly $j=-k,\ldots,k-1$ lie in the required index range $|j+\tfrac12|<k$; these are $2k$ simple zeros of the limit function.
+- [Zeros of the complex cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/zeros-of-the-complex-cosine.md): the open disc contains the simple zeros indexed by $-k,\dots,k-1$ and its boundary contains none.
+- [Hurwitz’s theorem on zeros in a disc](../normal-families/hurwitz-zero-count.md): compares the cosine Taylor polynomials with cosine on the disc of radius $\pi k$.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): absolute bounds on every closed disc give uniform convergence on compact sets.
 
 ## Sources
 

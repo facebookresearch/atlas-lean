@@ -18,7 +18,7 @@ $$
 
 ## Expansion
 
-The proof starts with binary grammar generation for recursively enumerable languages without the empty word, then proves a correspondence between rewriting from a single symbol and derivability in the extension built from the grammar. A complete expansion needs prerequisites for binary grammars in the source's form (productions of the forms $w\Rightarrow v_1v_2$ and $v_1v_2\Rightarrow w$), their generation theorem and the rewrite-to-sequent correspondence in §3, pp. 7–10. The [generation theorem for unrestricted grammars](../../../../TheoryOfComputation/context-sensitive-languages/chomsky-hierarchy/unrestricted-grammars-generate-exactly-the.md) covers the broader class of grammars.
+The proof starts with binary grammar generation for recursively enumerable languages without the empty word, then proves a correspondence between rewriting from a single symbol and derivability in the extension built from the grammar. A complete expansion needs prerequisites for binary grammars in the source's form (productions of the forms $w\Rightarrow v_1v_2$ and $v_1v_2\Rightarrow w$), their generation theorem and the rewrite-to-sequent correspondence in §3, pp. 7–10. The [generation theorem for unrestricted grammars](../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/chomsky-hierarchy/unrestricted-grammars-generate-exactly-the.md) covers the broader class of grammars.
 
 ## Sources
 
