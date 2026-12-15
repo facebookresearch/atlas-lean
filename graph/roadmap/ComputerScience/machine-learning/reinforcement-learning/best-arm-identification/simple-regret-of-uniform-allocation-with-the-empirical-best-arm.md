@@ -1,11 +1,10 @@
 # Simple regret of uniform allocation with the empirical best arm
 
 Let $K \ge 2$ arms have reward distributions over $[0, 1]$, as for the [simple regret](simple-regret-of-a-forecaster.md),
-with gaps $\Delta_i$. Consider the forecaster whose allocation strategy is the uniform allocation, which plays all arms one
-after the other (the [cyclic exploration policy](uniform-policy.md)), and whose recommendation at round $n \ge K$ is that of
-the empirical best arm at round $K \lfloor n/K \rfloor$: among the arms, an arm with the largest empirical mean of its first
-$\lfloor n/K \rfloor$ rewards, the rewards it received in the rounds up to $K \lfloor n/K \rfloor$, with ties broken in some
-way. Then its simple regret satisfies
+with gaps $\Delta_i$. Consider the forecaster that pulls the arms in turn, cyclically (the
+[cyclic exploration policy](uniform-policy.md)), and at each round $n \ge K$ recommends an arm whose first
+$\lfloor n/K \rfloor$ rewards, those it received up to round $K \lfloor n/K \rfloor$, have the largest mean, under any rule
+for ties. Then its simple regret satisfies
 
 $$
 \mathbb{E} r_n \le \sum_{i : \Delta_i > 0} \Delta_i\, e^{-\Delta_i^2 \lfloor n/K \rfloor} \qquad \text{for all } n \ge K,

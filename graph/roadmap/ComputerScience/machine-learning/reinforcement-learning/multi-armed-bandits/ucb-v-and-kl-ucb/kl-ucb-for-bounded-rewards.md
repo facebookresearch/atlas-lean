@@ -6,7 +6,7 @@ $$
 d_{\mathrm{BER}}(\mu, \mu') = \mu \log \frac{\mu}{\mu'} + (1 - \mu) \log \frac{1 - \mu}{1 - \mu'}
 $$
 
-be the Kullback–Leibler divergence between Bernoulli distributions, the
+be the Bernoulli Kullback–Leibler divergence, the
 [binary relative entropy](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/binary-relative-entropy-2.md), extended by continuity to $[0, 1]^2$ with values in $[0, +\infty]$. After
 round $t$, let $N_a(t)$ be the number of times arm $a$ is pulled in the rounds $1, \dots, t$ and, when $N_a(t) \ge 1$,
 $\hat\mu_a(t) = \frac{1}{N_a(t)} \sum_{s=1}^t Y_s \mathbb{1}\{A_s = a\}$ the empirical mean of its rewards, where $A_s$ is
