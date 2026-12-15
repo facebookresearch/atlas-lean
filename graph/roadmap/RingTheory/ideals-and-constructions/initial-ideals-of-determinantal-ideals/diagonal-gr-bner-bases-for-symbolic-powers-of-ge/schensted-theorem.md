@@ -4,19 +4,10 @@ Let $k\ge 1$ and $r=r_1,\dots,r_k$ be a sequence of integers, and let $\mathrm{I
 
 The length of the first row of $\mathrm{Ins}(r)$ is the length of the longest increasing subsequence of $r$. An increasing subsequence of length $t$ is written $r_{i_1}<\cdots<r_{i_t}$ with $i_1<\cdots<i_t$. The empty set $U=\emptyset$ gives the empty subsequence of length $0$.
 
-## Depends on
-
-(none)
-
-## Proof depends on
-
-(none)
-
 ## Expansion
 
-- Define: The insertion tableau $\mathrm{Ins}(r)$ as the standard tableau determined by the iterated insertions of the $r_i$ (Bruns and Conca, §4).
-- Define: An increasing subsequence of $r$ and the longest such, where a subsequence $v(U,r)=r_{i_1},\dots,r_{i_t}$ for $U=\{i_1,\dots,i_t\}\subseteq\{1,\dots,k\}$ has length $t=|U|$, and increasing means $r_{i_1}<\cdots<r_{i_t}$ (Bruns and Conca, §4, Theorem 4.8; §5, proof of Theorem 5.3).
-- Prove: The length of the first row of $\mathrm{Ins}(r)$ is the length of the longest increasing subsequence of $r$ (Bruns and Conca, §4, Theorem 4.8).
+- Define the insertion tableau $\mathrm{Ins}(r)$ as the standard tableau determined by the iterated insertions of the $r_i$ (Bruns and Conca, §4).
+- Prove that the length of the first row of $\mathrm{Ins}(r)$ is the length of the longest increasing subsequence of $r$ (Bruns and Conca, §4, Theorem 4.8).
 
 ## Sources
 

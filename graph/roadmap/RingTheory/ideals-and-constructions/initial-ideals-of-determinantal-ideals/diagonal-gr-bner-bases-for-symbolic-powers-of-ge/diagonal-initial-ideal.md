@@ -24,7 +24,7 @@ $$\operatorname{in}(I_t)=\bigl(\,X_{i_1j_1}\cdots X_{i_tj_t}:i_1<\cdots<i_t,\ j_
 
 ## Expansion
 
-- Prove: Let $I$ be an ideal of $K[X]$ which has a $K$-basis, say $B$, of standard bitableaux, and let $S$ be a subset of $I$. Assume that for all $\Sigma\in B$ there exists $s\in S$ such that $\operatorname{in}(s)\mid\mathrm{KRS}(\Sigma)$. Then $S$ is a Gröbner basis of $I$ and $\operatorname{in}(I)=\mathrm{KRS}(I)$ (Bruns and Conca, §5, Lemma 5.2(a)).
+- Prove that if $I$ is an ideal of $K[X]$ with a $K$-basis $B$ of standard bitableaux, $S$ is a subset of $I$, and for all $\Sigma\in B$ there exists $s\in S$ such that $\operatorname{in}(s)\mid\mathrm{KRS}(\Sigma)$, then $S$ is a Gröbner basis of $I$ and $\operatorname{in}(I)=\mathrm{KRS}(I)$ (Bruns and Conca, §5, Lemma 5.2(a)).
 
 ## Related results
 

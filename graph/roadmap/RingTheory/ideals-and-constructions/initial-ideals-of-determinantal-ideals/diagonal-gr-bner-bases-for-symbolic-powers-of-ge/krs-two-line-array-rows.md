@@ -13,8 +13,10 @@ be the two-line array produced from $\Sigma_k=\Sigma$ by applying the Knuth–Ro
 
 ## Expansion
 
-- Define standard bitableaux, the Knuth–Robinson–Schensted deletion step on a standard bitableau, its pivot position, and the two-line array $\mathrm{KRS}(\Sigma)$ (Bruns and Conca, §4, Definition 4.2).
-- Prove that the deletion step chooses $\ell_{i+1}\ge\ell_i$ (Bruns and Conca, §4).
+- Define standard bitableaux (Bruns and Conca, §4).
+- Define the Knuth–Robinson–Schensted deletion step on a standard bitableau (Bruns and Conca, §4).
+- Define the pivot position of a deletion step (Bruns and Conca, §4).
+- Define the two-line array $\mathrm{KRS}(\Sigma)$ (Bruns and Conca, §4, Definition 4.2).
 - Prove that if $\ell_i=\ell_{i+1}$, then the pivot position of the $(i+1)$th deletion step lies left of or above the pivot position of the $i$th deletion step (Bruns and Conca, §4).
 - Prove that if the pivot position of the $(i+1)$th deletion step lies left of or above the pivot position of the $i$th deletion step, then the element pushed out by the $(i+1)$th step is not larger than the element pushed out by the $i$th step (Bruns and Conca, §4).
 
