@@ -1,6 +1,6 @@
 # Characterizations of K-projective complexes
 
-Let $\mathcal A$ be an abelian category, let $K(\mathcal A)$ be the homotopy category of [cochain complexes](../complexes-and-homology/cochain-complex.md) in $\mathcal A$, and let $D(\mathcal A)$ be the [derived category of $\mathcal A$](derived-category.md). Write $Q:K(\mathcal A)\to D(\mathcal A)$ for the localization functor. For every complex $A^\bullet$ in $\mathcal A$, the following conditions are equivalent.
+Let $\mathcal A$ be an abelian category, let $K(\mathcal A)$ be the homotopy category of [cochain complexes](../complexes-and-homology/cochain-complex.md) in $\mathcal A$, and let $D(\mathcal A)$ be the [derived category of $\mathcal A$](derived-category.md). Write $Q:K(\mathcal A)\to D(\mathcal A)$ for the localization [functor](../../categories-and-functors/functor.md). For every complex $A^\bullet$ in $\mathcal A$, the following conditions are equivalent.
 
 1. $A^\bullet$ is K-projective.
 2. For every complex $S^\bullet$ in $\mathcal A$, the natural homomorphism $\operatorname{Hom}_{K(\mathcal A)}(A^\bullet,S^\bullet)\to\operatorname{Hom}_{D(\mathcal A)}(Q(A^\bullet),Q(S^\bullet))$ is an isomorphism.
@@ -11,6 +11,7 @@ Let $\mathcal A$ be an abelian category, let $K(\mathcal A)$ be the homotopy cat
 
 - [Cochain complexes](../complexes-and-homology/cochain-complex.md)
 - [The derived category of an abelian category](derived-category.md)
+- [Functor](../../categories-and-functors/functor.md)
 
 ## Proof depends on
 

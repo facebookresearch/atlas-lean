@@ -1,10 +1,11 @@
 # K-injective resolutions of sheaf complexes
 
-Let $X$ be a topological space and let $\mathcal O$ be a sheaf of rings on $X$. For every [cochain complex](../complexes-and-homology/cochain-complex.md) $A^\bullet$ of sheaves of left $\mathcal O$-modules on $X$, there exist a K-injective complex $I^\bullet$ of sheaves of left $\mathcal O$-modules on $X$ and a quasi-isomorphism $i:A^\bullet\to I^\bullet$.
+Let $X$ be a [topological space](../../../Topology/topological-spaces/topological-space.md) and let $\mathcal O$ be a sheaf of rings on $X$. For every [cochain complex](../complexes-and-homology/cochain-complex.md) $A^\bullet$ of sheaves of left $\mathcal O$-modules on $X$, there exist a K-injective complex $I^\bullet$ of sheaves of left $\mathcal O$-modules on $X$ and a quasi-isomorphism $i:A^\bullet\to I^\bullet$.
 
 ## Depends on
 
 - [Cochain complexes](../complexes-and-homology/cochain-complex.md)
+- [Topological space](../../../Topology/topological-spaces/topological-space.md)
 
 ## Proof depends on
 
