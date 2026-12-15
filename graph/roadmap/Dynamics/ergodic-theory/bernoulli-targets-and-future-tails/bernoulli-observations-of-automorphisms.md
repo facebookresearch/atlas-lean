@@ -6,13 +6,13 @@ If $T$ is an ergodic automorphism of a standard probability space modulo null se
 
 ## Expansion
 
-- Prove that for a probability-preserving transformation $T$ of $(X,\mu)$, a law $p=(p_a)_{a\in A}$ on a nonempty finite alphabet $A$ and a measurable $f:X\to A$, the map $x\mapsto(f(T^jx))_{j\geq0}$ pushes $\mu$ to $p^{\mathbb N}$ if and only if $\mu\{x:f(T^{j_i}x)=a_i\text{ for }i\leq r\}=\prod_{i\leq r}p_{a_i}$ for all distinct $j_1,\ldots,j_r\geq0$ and $a_1,\ldots,a_r\in A$, and that every factor map onto the one-sided shift with law $p^{\mathbb N}$ agrees almost everywhere with the map built from its time-zero coordinate.
-- Prove that for an automorphism $T$ modulo null sets and a label $f$ whose one-sided map has law $p^{\mathbb N}$, the map $x\mapsto(f(T^jx))_{j\in\mathbb Z}$ is a factor map onto the two-sided shift with law $p^{\mathbb Z}$, and that it is the unique such factor map, almost everywhere, with time-zero coordinate $f$.
-- Prove that an ergodic automorphism with positive Kolmogorov–Sinai entropy is [aperiodic](../rokhlin-lemma/is-aperiodic.md).
+- Prove that for a probability-preserving transformation $T$ of $(X,\mu)$, a law $p=(p_a)_{a\in A}$ on a nonempty finite alphabet $A$ and a [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f:X\to A$, the map $x\mapsto(f(T^jx))_{j\geq0}$ pushes $\mu$ to $p^{\mathbb N}$ if and only if $\mu\{x:f(T^{j_i}x)=a_i\text{ for }i\leq r\}=\prod_{i\leq r}p_{a_i}$ for all distinct $j_1,\ldots,j_r\geq0$ and $a_1,\ldots,a_r\in A$, and that every factor map onto the one-sided shift with law $p^{\mathbb N}$ agrees [almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md) with the map built from its time-zero coordinate (not covered in Seward or in Paulin's notes).
+- Prove that for an automorphism $T$ modulo null sets and a label $f$ whose one-sided map has law $p^{\mathbb N}$, the map $x\mapsto(f(T^jx))_{j\in\mathbb Z}$ is a factor map onto the two-sided shift with law $p^{\mathbb Z}$, and that it is the unique such factor map, almost everywhere, with time-zero coordinate $f$ (not covered in Seward or in Paulin's notes).
+- Prove that an ergodic automorphism with positive Kolmogorov–Sinai entropy is aperiodic (not covered in Seward or in Paulin's notes).
 - Define the Rokhlin entropy of a probability-measure-preserving action of a countable group (Seward, Introduction).
 - Prove that the Rokhlin entropy of an aperiodic ergodic automorphism equals its Kolmogorov–Sinai entropy (Seward, Introduction, citing Alpeev and Seward, Corollary 7.2).
-- Prove that an ergodic automorphism with zero Kolmogorov–Sinai entropy has a bilateral Bernoulli factor of law $p$ exactly when $p$ is a point mass.
-- Prove that adjoining to the bilateral fair-coin shift a uniform phase bit that flips at every step gives an ergodic system of the same entropy that factors onto the fair-coin shift and is not isomorphic to it.
+- Prove that an ergodic automorphism with zero Kolmogorov–Sinai entropy has a bilateral Bernoulli factor of law $p$ exactly when $p$ is a point mass (not covered in Seward or in Paulin's notes).
+- Prove that adjoining to the bilateral fair-coin shift a uniform phase bit that flips at every step gives an ergodic system of the same entropy that factors onto the fair-coin shift and is not isomorphic to it (not covered in Seward or in Paulin's notes).
 
 ## Depends on
 
@@ -29,10 +29,9 @@ If $T$ is an ergodic automorphism of a standard probability space modulo null se
 - [Mixing](../mixing/is-mixing.md) and [ergodicity of its positive powers](../mixing/ergodic-iterate.md)
 - [Bernoulli coding correspondence](bernoulli-coding-correspondence.md)
 - [Bernoulli partitions with prescribed distribution](bernoulli-partitions-with-prescribed-distribution.md)
-- [Aperiodic transformation](../rokhlin-lemma/is-aperiodic.md)
 
 ## Sources
 
 - B. Seward, [*Positive entropy actions of countable groups factor onto Bernoulli shifts*](https://arxiv.org/pdf/1804.05269v3), 2019 preprint, pp. 1, 3–4 (classical statement, entropy comparison, Theorem 1.1), §2, p. 6 (standard spaces), §3, Lemma 3.3, pp. 10–11 (coding), and §9, Theorem 9.1 and its proof, pp. 31–35, especially Claims 5–6 for equality. The independent-partition step uses this theorem, not the computation of the entropy of a shift.
-- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101; [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), Introduction, arXiv PDF p. 1; §3, Lemma 3.3, arXiv PDF p. 10; §9, Theorem 9.1 and its proof, arXiv PDF pp. 31–35.
 - F. Paulin, [M2 course on ergodic theory and dynamical systems](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_TheoErgSysDynM2.pdf), 2026–27, §5.2, Proposition 5.3(8) and formula (63), pp. 129–132; Theorem 5.6, pp. 132–133; E.36(1) and its solution, pp. 139, 141. The notes state the factor theorem without proof. The bilateral conclusion here uses an invertible source; the [future-tail obstruction](invertible-observations-and-the-future-tail.md) explains why it cannot hold as printed for all endomorphisms.
+- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101; [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), Introduction, arXiv PDF p. 1; §3, Lemma 3.3, arXiv PDF p. 10; §9, Theorem 9.1 and its proof, arXiv PDF pp. 31–35.

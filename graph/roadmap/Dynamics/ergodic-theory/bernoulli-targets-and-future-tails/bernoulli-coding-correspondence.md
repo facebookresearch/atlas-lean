@@ -10,7 +10,7 @@ be the disintegration of $\mu$ with respect to the stabilizer map.
 
 Let $G\curvearrowright(Y,\nu)$ be a factor via $f:X\to Y$. Set $\nu_\Gamma=f_*(\mu_\Gamma)$ and $\mathcal F=f^{-1}(\mathcal B(Y))$, where $\mathcal B(Y)$ is the [Borel $\sigma$-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md) of $Y$.
 
-Fix a non-trivial, possibly uncountable probability space $(L,\lambda)$, and let $\beta$ be its partition into points. Use the left-action convention of the [Bernoulli shift](bernoulli-shift-over-a-countable-group.md).
+Fix a non-trivial, possibly uncountable probability space $(L,\lambda)$, and let $\beta$ be its [partition](../../../SetTheory/sets-functions-relations/set-partition.md) into points. Use the left-action convention of the [Bernoulli shift](bernoulli-shift-over-a-countable-group.md).
 
 The following classes of objects are in one-to-one correspondence:
 
@@ -34,7 +34,7 @@ for $g\in G$ and $x\in X$.
 ## Expansion
 
 - Define probability-measure-preserving actions of a countable group, aperiodic actions and factors of such actions (Seward, §2).
-- Define the stabilizer type of a probability-measure-preserving action and the measures $\lambda^{\Gamma\backslash G}$ on $L^G$ (Seward, §3).
+- Define the [stabilizer](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) type of a probability-measure-preserving action and the measures $\lambda^{\Gamma\backslash G}$ on $L^G$ (Seward, §3).
 - Define a partition that is $G$-Bernoulli over a $G$-invariant sub-$\sigma$-algebra (Seward, Definition 3.2).
 
 ## Depends on
@@ -45,6 +45,7 @@ for $g\in G$ and $x\in X$.
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Stabilizer of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../SetTheory/sets-functions-relations/set-partition.md)
 
 ## Proof depends on
 

@@ -14,8 +14,8 @@ then $G\curvearrowright(X,\mu)$ factors onto the [Bernoulli shift](bernoulli-shi
 
 - Define free actions, ergodic probability-measure-preserving actions and factors of such actions (Seward, §2).
 - Define the Rokhlin entropy $h_G(X,\mu)$ of an ergodic probability-measure-preserving action (Seward, Introduction).
-- Prove that a free probability-measure-preserving action of a countably infinite group is aperiodic and that its stabilizer type is the point mass at the trivial [subgroup](../../../GroupTheory/group-basics/subgroup.md).
-- Prove that the factor exists for a base $(L,\lambda)$ that is not countably supported, given that it exists for every countably supported base whose Shannon entropy is at most $h_G(X,\mu)$.
+- Prove that a free probability-measure-preserving action of a countably infinite group is aperiodic and that its [stabilizer](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) type is the point mass at the trivial [subgroup](../../../GroupTheory/group-basics/subgroup.md) (not covered in Seward).
+- Prove that the factor exists for a base $(L,\lambda)$ that is not countably supported, given that it exists for every countably supported base whose Shannon entropy is at most $h_G(X,\mu)$ (Seward, proof of Theorem 9.3).
 
 ## Depends on
 
