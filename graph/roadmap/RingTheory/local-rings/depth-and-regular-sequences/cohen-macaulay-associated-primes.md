@@ -17,6 +17,7 @@ where the dimensions are [Krull dimension](../krull-dimension/krull-dimension.md
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Support of a module](../../modules/module-support.md)
+- [Depth of a module over a local ring](local-depth.md)
 
 ## Proof depends on
 
@@ -24,7 +25,8 @@ where the dimensions are [Krull dimension](../krull-dimension/krull-dimension.md
 
 ## Expansion
 
-- Prove that $\operatorname{depth}(M) \le \dim(R/\mathfrak p)$ for every associated prime $\mathfrak p$ of a finite module $M$ over a Noetherian local ring $R$ (cited in the proof of Lemma 10.103.7).
+- Define the associated primes $\operatorname{Ass}(M)$ of a module.
+- Prove that the [depth](local-depth.md) of $M$ satisfies $\operatorname{depth}(M) \le \dim(R/\mathfrak p)$ for every associated prime $\mathfrak p$ of a finite module $M$ over a Noetherian local ring $R$ (cited in the proof of Lemma 10.103.7).
 - Prove that every associated prime of a module lies in its support (cited in the proof of Lemma 10.103.7).
 
 ## Sources
