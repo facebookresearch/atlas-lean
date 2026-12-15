@@ -51,21 +51,22 @@ def integerProductTailTower : ℕᵒᵖ ⥤ C where
 
 local notation "T" => integerProductTailTower A p
 local notation "P" => sequentialProduct T
-local notation "cut" N => p + (N : ℤ)
-local notation "π" N => Pi.π (fun N : ℕ => T.obj (op N)) N
-local notation "μ" N s => integerProductTailCoordinate A (cut N) s
-local notation "z" N s => π N ≫ μ N s
+local notation:max "cut" N:max => p + (N : ℤ)
+local notation:max "π" N:max =>
+  Pi.π (fun N : ℕ => Functor.obj (integerProductTailTower A p) (op N)) N
+local notation:max "μ" N:max s:max => integerProductTailCoordinate A (cut N) s
+local notation:max "z" N:max s:max => (π N) ≫ (μ N s)
 local notation "D" => sequentialDifference T
 
 /-- The finite ORIGINAL factor sums construct each inverse row in its chosen product. -/
-def integerProductTailRoosInverseRow (N : ℕ) : P ⟶ T.obj (op N) :=
+def integerProductTailRoosInverseRow (N : ℕ) : P ⟶ (T).obj (op N) :=
   Pi.lift (fun m => ∑ l ∈ Finset.range (m + 1), z (N + l) (cut N + (m : ℤ)))
 
 /-- The ORIGINAL product of these constructed rows is the actual Roos inverse. -/
 def integerProductTailRoosInverse : P ⟶ P :=
   Pi.lift (integerProductTailRoosInverseRow A p)
 
-local notation "U" N => integerProductTailRoosInverseRow A p N
+local notation:max "U" N:max => integerProductTailRoosInverseRow A p N
 local notation "I" => integerProductTailRoosInverse A p
 
 /-- Each constructed row retains its ORIGINAL finite-factor sum. -/
@@ -185,6 +186,9 @@ theorem integerProductTailRoosInverse_cutoff_naturality (q : ℤ) (hpq : p ≤ q
         sequentialProductMap (integerProductTailTowerMap A p q hpq) =
       sequentialProductMap (integerProductTailTowerMap A p q hpq) ≫ I := by
   apply (cancel_mono (integerProductTailDifferenceIso A p).hom).1
+  change (integerProductTailRoosInverse A q ≫
+      sequentialProductMap (integerProductTailTowerMap A p q hpq)) ≫ sequentialDifference T =
+    (sequentialProductMap (integerProductTailTowerMap A p q hpq) ≫ I) ≫ sequentialDifference T
   rw [Category.assoc, sequentialDifference_naturality, ← Category.assoc,
     integerProductTailRoosInverse_difference, Category.id_comp, Category.assoc,
     integerProductTailRoosInverse_difference, Category.comp_id]
@@ -205,6 +209,10 @@ theorem integerProductTailRoosInverse_coefficient_naturality :
       sequentialProductMap (integerProductTailTowerCoefficientMap p α) ≫
         integerProductTailRoosInverse B p := by
   apply (cancel_mono (integerProductTailDifferenceIso B p).hom).1
+  change (I ≫ sequentialProductMap (integerProductTailTowerCoefficientMap p α)) ≫
+      sequentialDifference (integerProductTailTower B p) =
+    (sequentialProductMap (integerProductTailTowerCoefficientMap p α) ≫
+      integerProductTailRoosInverse B p) ≫ sequentialDifference (integerProductTailTower B p)
   rw [Category.assoc, sequentialDifference_naturality, ← Category.assoc,
     integerProductTailRoosInverse_difference, Category.id_comp, Category.assoc,
     integerProductTailRoosInverse_difference, Category.comp_id]

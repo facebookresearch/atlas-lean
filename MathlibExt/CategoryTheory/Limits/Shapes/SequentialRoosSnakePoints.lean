@@ -51,7 +51,7 @@ instance sequentialLimOneFunctor_preservesZeroMorphisms :
       sequentialLimOneπ A ≫ (0 : sequentialLimOne A ⟶ sequentialLimOne B)
     rw [sequentialLimOneπ_comp_map, CategoryTheory.Limits.comp_zero]
     change sequentialProductFunctor.map (0 : A ⟶ B) ≫ sequentialLimOneπ B = 0
-    rw [Functor.map_zero, CategoryTheory.Limits.zero_comp]
+    erw [Functor.map_zero, CategoryTheory.Limits.zero_comp]
 
 /-- The actual chosen-limit row of the original tower sequence. -/
 abbrev sequentialLimitRow (S : ShortComplex (ℕᵒᵖ ⥤ C)) : ShortComplex C :=

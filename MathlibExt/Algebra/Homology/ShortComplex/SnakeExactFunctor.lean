@@ -110,11 +110,7 @@ theorem mapExact_δ (S : SnakeInput C) : H.map S.δ = (mapExact H S).δ := by
     (H.map (pullback.fst S.L₁.g S.v₀₁.τ₃)) (H.map S.φ₁) h₂ h₁
   change H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ (mapExact H S).δ =
     H.map S.φ₁ ≫ H.map S.v₂₃.τ₁ at hδ
-  calc
-    H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ H.map S.δ =
-        H.map (pullback.snd S.L₁.g S.v₀₁.τ₃ ≫ S.δ) := (H.map_comp _ _).symm
-    _ = H.map (S.φ₁ ≫ S.v₂₃.τ₁) := congrArg H.map S.snd_δ
-    _ = H.map S.φ₁ ≫ H.map S.v₂₃.τ₁ := H.map_comp _ _
-    _ = H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ (mapExact H S).δ := hδ.symm
+  exact ((H.map_comp (pullback.snd S.L₁.g S.v₀₁.τ₃) S.δ).symm.trans
+    (congrArg H.map S.snd_δ)).trans ((H.map_comp S.φ₁ S.v₂₃.τ₁).trans hδ.symm)
 
 end CategoryTheory.ShortComplex.SnakeInput

@@ -52,7 +52,8 @@ def closedKernelCone : Cone (tower F p n) where
         simp only [Functor.const_obj_map, Category.id_comp]
         apply (cancel_mono (ι F p j.unop n)).1
         simp only [tower, Category.assoc, map_ι, lift_ι, inclusion_self,
-          HomologicalComplex.id_f, Category.comp_id, Category.id_comp] }
+          HomologicalComplex.id_f, Category.comp_id, Category.id_comp]
+        exact Category.id_comp _ }
 
 /-- Each leg of the closed-kernel cone retains the original kernel inclusion. -/
 @[reassoc (attr := simp)]

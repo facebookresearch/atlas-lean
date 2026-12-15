@@ -39,7 +39,7 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasCountableProducts C]
     {S : ℕᵒᵖ ⥤ C} {B : C} (h : S ⟶ (Functor.const ℕᵒᵖ).obj B)
     {P : C} (z : P ⟶ sequentialProduct S)
 
-local notation "CB" => (Functor.const ℕᵒᵖ).obj B
+local notation "CB" => Functor.obj (Functor.const ℕᵒᵖ) B
 
 /-- Negative finite sums solve the actual row-read defect in the constant product. -/
 def sequentialConstantRowPrimitive : P ⟶ sequentialProduct CB :=
@@ -75,7 +75,7 @@ theorem sequentialConstantRowAugmentedMap_difference :
   · simp only [sequentialConstantRowAugmentedMap, ← Category.assoc,
       biprod.inl_desc, biprod.inl_fst, Category.id_comp]
   · simp only [sequentialConstantRowAugmentedMap, ← Category.assoc,
-      biprod.inr_desc, kernel.condition, biprod.inr_fst, Category.zero_comp]
+      biprod.inr_desc, kernel.condition, biprod.inr_fst, CategoryTheory.Limits.zero_comp]
 
 /-- This native cokernel records the actual source-product lifting obstruction for the row. -/
 def sequentialConstantRowObstruction : P ⟶ cokernel (sequentialConstantRowAugmentedMap h) :=
@@ -100,8 +100,8 @@ theorem sequentialConstantRowLift_comp
     (hz : sequentialConstantRowObstruction h z = 0) :
     sequentialConstantRowLift h z hz ≫ sequentialConstantRowAugmentedMap h =
       sequentialConstantRowPrimitive h z :=
-  (ShortComplex.cokernelSequence_exact (sequentialConstantRowAugmentedMap h)).
-    liftFromProjective_comp _ _
+  (ShortComplex.cokernelSequence_exact (sequentialConstantRowAugmentedMap h)).liftFromProjective_comp
+    _ _
 
 /-- Retain the original source-product component of the actual projective preimage. -/
 def sequentialConstantRowCorrection

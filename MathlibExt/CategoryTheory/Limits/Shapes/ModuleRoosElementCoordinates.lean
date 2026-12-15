@@ -32,7 +32,7 @@ namespace CategoryTheory.Limits
 variable {R : Type u} [Ring R] (A : ℕᵒᵖ ⥤ ModuleCat.{v} R)
 
 /-- The actual original product projections detect element equality. -/
-theorem moduleRoos_eq_of_coordinates {a b : sequentialProduct A}
+theorem moduleRoos_eq_of_coordinates {a b : sequentialProduct (C := ModuleCat.{v} R) A}
     (h : ∀ m : ℕ, (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a =
       (Pi.π (fun m : ℕ => A.obj (op m)) m).hom b) : a = b := by
   apply (ModuleCat.mono_iff_injective
@@ -41,7 +41,7 @@ theorem moduleRoos_eq_of_coordinates {a b : sequentialProduct A}
   simpa only [moduleRoos_product_coordinate] using h m
 
 /-- The chosen categorical difference reads as the original identity-minus-shift equation. -/
-theorem moduleRoos_difference_coordinate (a : sequentialProduct A) (m : ℕ) :
+theorem moduleRoos_difference_coordinate (a : sequentialProduct (C := ModuleCat.{v} R) A) (m : ℕ) :
     (Pi.π (fun m : ℕ => A.obj (op m)) m).hom ((sequentialDifference A).hom a) =
       (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a -
         (A.map (homOfLE (Nat.le_succ m)).op).hom
@@ -54,7 +54,7 @@ theorem moduleRoos_difference_coordinate (a : sequentialProduct A) (m : ℕ) :
 
 /-- Every original tower map keeps its actual carrier-coordinate action. -/
 theorem moduleRoos_productMap_coordinate {B : ℕᵒᵖ ⥤ ModuleCat.{v} R}
-    (α : A ⟶ B) (a : sequentialProduct A) (m : ℕ) :
+    (α : A ⟶ B) (a : sequentialProduct (C := ModuleCat.{v} R) A) (m : ℕ) :
     (Pi.π (fun m : ℕ => B.obj (op m)) m).hom ((sequentialProductMap α).hom a) =
       (α.app (op m)).hom ((Pi.π (fun m : ℕ => A.obj (op m)) m).hom a) := by
   have h := congrArg

@@ -134,15 +134,11 @@ theorem sequentialSuccessorMerge_unique {W : C} (a : W ⟶ A.obj (op 0))
   cases n with
   | zero => simpa only [sequentialHeadProjection, sequentialSuccessorMerge_head] using hhead
   | succ n =>
-      calc
-        m ≫ Pi.π (fun k : ℕ => A.obj (op k)) (n + 1) =
-            (m ≫ sequentialSuccessorDrop A) ≫
-              Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n := by
-          rw [Category.assoc, sequentialSuccessorDrop_π]
-          rfl
-        _ = b ≫ Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n := by rw [hdrop]
-        _ = sequentialSuccessorMerge A a b ≫ Pi.π (fun k : ℕ => A.obj (op k)) (n + 1) :=
-          (sequentialSuccessorMerge_π A a b n).symm
+      have h := congrArg
+        (fun f : W ⟶ sequentialProduct (sequentialSuccessorTower A) =>
+          f ≫ Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n) hdrop
+      erw [Category.assoc, sequentialSuccessorDrop_π] at h
+      exact h.trans (sequentialSuccessorMerge_π A a b n).symm
 
 /-- The original product is limiting over its first object and successor product. -/
 def sequentialSuccessorSplitFan :
@@ -252,6 +248,7 @@ theorem sequentialSuccessorDrop_difference :
   have hstep := sequentialSuccessorDrop_π_assoc A (n + 1)
     (A.map ((homOfLE (Nat.le_succ (n + 1))).op))
   simp only [Category.assoc, hdrop, hA, hS, Preadditive.comp_sub, hstep]
+  erw [hA, hstep]
 
 /-- The Roos difference is the identity on the actual first-coordinate inclusion. -/
 theorem sequentialHeadInclusion_difference :
@@ -306,6 +303,7 @@ theorem sequentialSuccessorSection_difference :
         (A.map ((homOfLE (Nat.le_succ (n + 1))).op))
       simp only [Preadditive.add_comp, Category.assoc, hA, Preadditive.comp_sub,
         hsection, hhead, hstep, comp_zero, add_zero, hS]
+      erw [hS]
 
 /-- The original coefficient maps commute with dropping the first coordinate. -/
 theorem sequentialSuccessorDrop_naturality {B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) :
@@ -318,6 +316,7 @@ theorem sequentialSuccessorDrop_naturality {B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) 
   have hmapS := sequentialProductMap_π (sequentialSuccessorMap α) n
   have hdrop := sequentialSuccessorDrop_π_assoc A n (α.app (op (n + 1)))
   simp only [Category.assoc, hB, hmap, hmapS, sequentialSuccessorMap_app, hdrop]
+  erw [hmap, hdrop]
 
 end Difference
 
