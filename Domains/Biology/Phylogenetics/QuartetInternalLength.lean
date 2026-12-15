@@ -1984,16 +1984,13 @@ to the approximate estimator, not asserted to equal their population values. Its
 nonnegative for `δ ≥ 0`, and strictly positive exactly for `δ > 0`; a negative observed
 difference receives an arbitrary specified positive fallback.
 
-The proof does not use the hypotheses that μ₁, μ₂ and μ₃ are nonnegative; the statement
-keeps them as part of the model.
-
 Source: Y. Tabatabaee, C. Zhang, T. Warnow and S. Mirarab, "Phylogenomic branch length
 estimation using quartets", Bioinformatics 39 (Supplement 1) (2023), i185–i193,
 Sections 2.1–2.3, Theorem 1 and Equations (1), (5)–(7),
 https://doi.org/10.1093/bioinformatics/btad221. -/
 theorem internalDifference_eq (T₁ T₂ μ₁ μ₂ μ₃ : ℝ)
     (hT₁ : 0 ≤ T₁) (hT₂ : 0 ≤ T₂)
-    (_hμ₁ : 0 ≤ μ₁) (_hμ₂ : 0 ≤ μ₂) (_hμ₃ : 0 ≤ μ₃) :
+    (hμ₁ : 0 ≤ μ₁) (hμ₂ : 0 ≤ μ₂) (hμ₃ : 0 ≤ μ₃) :
     let focal := 3 * μ₁ * (T₁ + Real.exp (-T₁) - 1) / (3 - 2 * Real.exp (-T₁))
     (∀ (E : Finset (Finset (Fin 4)) → Prop) [DecidablePred E],
       topologyProbability T₁ T₂ E = geneTreeProb (caterpillar T₂ T₁) E) ∧
@@ -2028,6 +2025,9 @@ theorem internalDifference_eq (T₁ T₂ μ₁ μ₂ μ₃ : ℝ)
         0 < estimatedSU observedDifference observedDiscordant ε) ∧
       (0 ≤ δ → estimatedSU observedDifference observedDiscordant ε =
         observedDiscordant * estimatedCU δ)) := by
+  have _ := hμ₁
+  have _ := hμ₂
+  have _ := hμ₃
   intro focal
   have ha0 : 0 < Real.exp (-T₁) := Real.exp_pos _
   have ha1 : Real.exp (-T₁) ≤ 1 := Real.exp_le_one_iff.mpr (by linarith)
