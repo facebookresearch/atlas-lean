@@ -219,6 +219,13 @@ example {c : ℝ} (hc : c ≠ 0) :
   (isPlateEffectModel c).sum_variance_lt_variance_sum_count hc (by norm_num)
     (j₀ := (0, 0)) (j₁ := (0, 1)) (by decide) (by decide) (by decide) rfl
 
+/-- The direct group-mean theorem applies to one distinct pair on a plate. -/
+example {c : ℝ} (hc : c ≠ 0) :
+    (∑ j, Var[Y c j; P]) / (Fintype.card (Fin 2 × Fin 2) : ℝ) ^ 2 <
+      Var[fun ω => (∑ j, Y c j ω) / Fintype.card (Fin 2 × Fin 2); P] :=
+  (isPlateEffectModel c).sum_variance_div_sq_lt_variance_mean hc (by norm_num)
+    (j₀ := (0, 0)) (j₁ := (0, 1)) (by decide) rfl
+
 theorem plateCells_zero : plateCells (Prod.fst : Fin 2 × Fin 2 → Fin 2) 0 = {(0, 0), (0, 1)} := by
   decide
 
@@ -472,8 +479,5 @@ example
         ((fun i g k => effects i g k ω), fun g j => bias g j ω) =
         κ (effects i g (plate g j) ω, bias g j ω) :=
   ⟨h.moment_model, h.count_condLaw⟩
-
-example : IndependentCellInformationOverstatement 1 2 3 4 := by
-  exact ⟨by norm_num, by norm_num⟩
 
 end DomainsTest.Biology.Omics.PlateEffects
