@@ -1,10 +1,11 @@
 # Existence of $\pi_*$-universal pairs
 
-Fix a functor $h$ as in [$n$-universal and $\pi_*$-universal pairs](universal-pairs.md). Given any pair $(Z, z)$ with $Z$ a connected CW complex and $z \in h(Z)$, there exists a [$\pi_*$-universal pair](universal-pairs.md) $(K, u)$ with $Z$ a subcomplex of $K$ and $u|_Z = z$, where $u|_Z$ is the [restriction](universal-pairs.md) of $u$ to $Z$.
+Fix a [functor](../../../CategoryTheory/categories-and-functors/functor.md) $h$ as in [$n$-universal and $\pi_*$-universal pairs](universal-pairs.md). Given any pair $(Z, z)$ with $Z$ a connected CW complex and $z \in h(Z)$, there exists a [$\pi_*$-universal pair](universal-pairs.md) $(K, u)$ with $Z$ a subcomplex of $K$ and $u|_Z = z$, where $u|_Z$ is the [restriction](universal-pairs.md) of $u$ to $Z$.
 
 ## Depends on
 
 - [$n$-universal and $\pi_*$-universal pairs](universal-pairs.md)
+- [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
 
 ## Proof depends on
 

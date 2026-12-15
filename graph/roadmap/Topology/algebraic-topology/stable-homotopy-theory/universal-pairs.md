@@ -1,6 +1,6 @@
 # $n$-universal and $\pi_*$-universal pairs
 
-Let $h$ be a contravariant functor from the category of connected basepointed CW complexes and basepoint-preserving maps to the category of pointed sets, satisfying the following three conditions.
+Let $h$ be a contravariant [functor](../../../CategoryTheory/categories-and-functors/functor.md) from the category of connected basepointed [CW complexes](../homotopy-theory/cw-complex.md) and basepoint-preserving maps to the category of pointed sets, satisfying the following three conditions.
 
 - Homotopy: if $f \simeq g \colon X \to Y$ in the basepointed sense, then $f^* = g^* \colon h(Y) \to h(X)$.
 - Wedge: for a wedge sum $X = \bigvee_\alpha X_\alpha$ with inclusions $i_\alpha \colon X_\alpha \hookrightarrow X$, the product map $\prod_\alpha i_\alpha^* \colon h(X) \to \prod_\alpha h(X_\alpha)$ is a bijection.
@@ -11,6 +11,8 @@ Write $\langle X, K \rangle$ for the set of basepointed homotopy classes of base
 ## Depends on
 
 - [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../homotopy-theory/higher-homotopy-groups/homotopy-group.md)
+- [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
+- [CW complexes](../homotopy-theory/cw-complex.md)
 
 ## Proof depends on
 

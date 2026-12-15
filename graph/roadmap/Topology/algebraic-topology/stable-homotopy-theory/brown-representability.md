@@ -1,7 +1,7 @@
 # Brown representability for reduced cohomology theories
 
 Let $\widetilde h^*$ be a reduced generalized cohomology theory on
-based CW complexes satisfying the wedge axiom for arbitrary wedges.
+based [CW complexes](../homotopy-theory/cw-complex.md) satisfying the wedge axiom for arbitrary wedges.
 It has a representing sequential $\Omega$-spectrum of spaces $E_m$. For each
 integer $q$ and $m\geq \max(0,-q)$, there are natural isomorphisms
 
@@ -28,6 +28,7 @@ maps of an $\Omega$-spectrum representing the graded theory.
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
 - [Sequential spectra of based spaces](sequential-spectra.md)
 - [Sequential and symmetric models of spectra](sequential-spectrum-comparison.md)
+- [CW complexes](../homotopy-theory/cw-complex.md)
 
 ## Proof depends on
 
