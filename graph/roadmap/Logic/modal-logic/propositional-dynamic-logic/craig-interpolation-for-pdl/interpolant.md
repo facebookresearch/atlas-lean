@@ -1,10 +1,10 @@
 # Interpolants of valid PDL implications
 
-Let $\varphi$ and $\psi$ be [PDL formulas](../propositional-dynamic-logic-pdl/formula.md) such that $\varphi \to \psi$ is *valid*: it is [true](../propositional-dynamic-logic-pdl/sat.md) at every world of every [PDL model](../propositional-dynamic-logic-pdl/model.md). An *interpolant* for $\varphi \to \psi$ is a PDL formula $\theta$ whose [vocabulary](vocabulary.md) satisfies $\operatorname{voc}(\theta) \subseteq \operatorname{voc}(\varphi) \cap \operatorname{voc}(\psi)$ and such that $\varphi \to \theta$ and $\theta \to \psi$ are both valid.
+Consider [PDL formulas](../propositional-dynamic-logic-pdl/formula.md) $\varphi$ and $\psi$ for which $\varphi \to \psi$ is *valid*: it is [true](../propositional-dynamic-logic-pdl/sat.md) at every world of every [PDL model](../propositional-dynamic-logic-pdl/model.md). An *interpolant* for $\varphi \to \psi$ is a PDL formula $\theta$ whose [vocabulary](vocabulary.md) satisfies $\operatorname{voc}(\theta) \subseteq \operatorname{voc}(\varphi) \cap \operatorname{voc}(\psi)$ and such that $\varphi \to \theta$ and $\theta \to \psi$ are both valid.
 
 ## Remarks
 
-The source defines validity as follows: "We say $\varphi$ is semantically valid (written $\models \varphi$), if for all pointed models $(M, v)$, we have that $M, v \Vdash \varphi$." (Definition 2.14, p. 23:10). Its definition of interpolants reads: "Let $\varphi$ and $\psi$ be PDL formulas such that $\models \varphi \to \psi$. An interpolant for $\varphi \to \psi$ is a formula $\theta$ such that $\operatorname{voc}(\theta) \subseteq \operatorname{voc}(\varphi) \cap \operatorname{voc}(\psi)$, $\models \varphi \to \theta$, and $\models \theta \to \psi$ hold." (Definition 7.2, p. 23:59). Its formulas are built from $\bot$, atoms, $\neg$, $\wedge$ and boxes: "Other connectives $\vee$, $\to$ and $\leftrightarrow$ are defined as usual in terms of $\neg$ and $\wedge$." (Definition 2.1, p. 23:6). The page adds the reading of the source's formulas as those of the linked PDL syntax, in which $\to$ is primitive.
+The source's claims beyond the statement above. The source's formulas take $\bot$, atoms, $\neg$, $\wedge$ and boxes as primitives, and it defines $\vee$, $\to$ and $\leftrightarrow$ from $\neg$ and $\wedge$ in the usual way (Definition 2.1, p. 23:6). The page adds the reading of the source's formulas as those of the linked PDL syntax, in which $\to$ is primitive.
 
 ## Depends on
 

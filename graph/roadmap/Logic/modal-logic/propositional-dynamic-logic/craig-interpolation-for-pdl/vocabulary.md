@@ -2,10 +2,6 @@
 
 The *vocabulary* $\operatorname{voc}(\xi)$ of a [PDL formula](../propositional-dynamic-logic-pdl/formula.md) or [PDL program](../propositional-dynamic-logic-pdl/program.md) $\xi$ is the set of the atoms and the atomic programs that occur in $\xi$, at any depth, inside tests included; the constant $\bot$ is in no vocabulary. The vocabulary of a finite set $\Gamma$ of PDL formulas is the union $\operatorname{voc}(\Gamma) = \bigcup_{\varphi \in \Gamma} \operatorname{voc}(\varphi)$, which is empty when $\Gamma$ is empty.
 
-## Remarks
-
-The source's definition reads: "The vocabulary $\operatorname{voc}(\xi)$ of $\xi$ is defined as the set of atomic formulas and atomic programs occurring in $\xi$." (Definition 7.1, p. 23:59). Its proof of the vocabulary condition recalls it as: "Recall that $\operatorname{voc}(\Gamma)$ is the set of atomic programs and proposition letters occurring in formulas in the sequent $\Gamma$" (Section 10.1, p. 23:81).
-
 ## Depends on
 
 - [PDL formulas](../propositional-dynamic-logic-pdl/formula.md)
