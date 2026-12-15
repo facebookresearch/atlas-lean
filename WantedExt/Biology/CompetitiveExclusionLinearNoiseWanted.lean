@@ -99,18 +99,70 @@ $c \ne 0$ satisfy $\sum_i c_i b_{ij} = 0$ for every resource $j$, and suppose
 $K = \left|\sum_i c_i (\alpha_i + \sigma_{ii}/2)\right| > 0$. For each initial
 population $x_0$ with positive entries, let $X(x_0)$ be a global positive solution of
 equation (4.3) with $g_i \equiv 1$ in logarithmic integral form, with continuous
-adapted paths and locally integrable drift. Replace $c$ by $-c$ if needed so that
-$\sum_i c_i (\alpha_i + \sigma_{ii}/2) = K$, and let $S$ be the sum of its positive
-coordinates. Then $S > 0$, $K / S > 0$, and for each such $x_0$, almost surely
-$\limsup_{t \to \infty} \ln(\min_i X_i(t)) / t \le -K / S$, an extended-real limsup
-that may equal $-\infty$. No fixed extinct species is selected. This statement
+adapted paths and locally integrable drift. Then for each such $x_0$, almost surely
+$\limsup_{t \to \infty} \ln(\min_i X_i(t)) / t < 0$, an extended-real limsup.
+No fixed extinct species is selected. This statement
 concerns those solutions and does not assert their existence or uniqueness.
 
 Source: A. Hening and D. H. Nguyen, "The competitive exclusion principle in stochastic
 environments", Journal of Mathematical Biology 80 (2020), 1323–1351,
 https://doi.org/10.1007/s00285-019-01464-y; arXiv:1810.00954v2, Definition 3.1,
-equation (4.3), Theorem 4.1, and Appendix A, Theorem A.1. -/
+equation (4.3), Theorem 4.1, and Appendix A, Theorem A.1 (the conclusion as Theorem A.1 states
+it). -/
 public theorem_wanted competitive_exclusion_linear_noise
+    (n m : ℕ) [NeZero n] [NeZero m] (hmore : m < n)
+    {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (𝓕 : Filtration ℝ≥0 mΩ) (Γ σ : Matrix (Fin n) (Fin n) ℝ)
+    (hcovariance : Γ.transpose * Γ = σ) (B : ℝ≥0 → Ω → Fin n → ℝ)
+    (hBrownian : ∀ i, IsBrownianReal (fun t ω => B t ω i) P)
+    (hindependent : iIndepFun (fun i ω => fun t => B t ω i) P)
+    (hadapted : Adapted 𝓕 B)
+    (hincrements : ∀ s t : ℝ≥0, s ≤ t →
+      Indep (MeasurableSpace.comap (fun ω => B t ω - B s ω) inferInstance) (𝓕 s) P)
+    (α : Fin n → ℝ) (b : Matrix (Fin n) (Fin m) ℝ)
+    (hb : ∀ i j, 0 ≤ b i j) (hrows : ∀ i, 0 < ∑ j, b i j)
+    (Rbar : Fin m → ℝ) (F R : Fin m → (Fin n → ℝ) → ℝ)
+    (hresources : ∀ j x, R j x = Rbar j - F j x)
+    (hFnonneg : ∀ j x, x ∈ nonnegativePopulation n → 0 ≤ F j x)
+    (hFzero : ∀ j, F j 0 = 0)
+    (hFunbounded : ∀ j (A : ℝ), ∃ x, x ∈ nonnegativePopulation n ∧ A < F j x)
+    (hexhaustion : ∀ j, Tendsto (R j) (populationAtInfinity n) atBot)
+    (rmin rmax : ℝ) (hrmin : 0 < rmin)
+    (hcomparable : ∀ j,
+      (rmin : EReal) ≤ Filter.liminf
+        (fun x => ((|R j x| / |R 0 x| : ℝ) : EReal)) (populationAtInfinity n) ∧
+      Filter.liminf (fun x => ((|R j x| / |R 0 x| : ℝ) : EReal))
+        (populationAtInfinity n) ≤ (rmax : EReal))
+    (c : Fin n → ℝ) (hc : c ≠ 0) (hnull : ∀ j, ∑ i, c i * b i j = 0)
+    (hK : 0 < |correctedDrift n α σ c|)
+    (X : (Fin n → ℝ) → ℝ≥0 → Ω → Fin n → ℝ)
+    (hsolution : ∀ x₀, (∀ i, 0 < x₀ i) →
+      IsLinearNoiseSolution n m P 𝓕 Γ σ B α b R x₀ (X x₀)) :
+    ∀ x₀ : Fin n → ℝ, (∀ i, 0 < x₀ i) → ∀ᵐ ω ∂P,
+      Filter.limsup
+        (fun t : ℝ≥0 => ((Real.log (minimumDensity n (X x₀ t ω)) / (t : ℝ) : ℝ) : EReal))
+        atTop < 0
+
+/-- **Exponential rate of competitive exclusion under linear environmental white noise.** Under
+the hypotheses of `competitive_exclusion_linear_noise`, let $K$ be the absolute value of the
+corrected drift $\sum_i c_i (\alpha_i + \sigma_{ii}/2)$ of the direction $c$. Replace $c$ by
+$-c$ if needed so that $\sum_i c_i (\alpha_i + \sigma_{ii}/2) = K$, and let $S$ be the sum of
+its positive coordinates. Then $S > 0$, $K / S > 0$, and for each initial population $x_0$
+with positive entries, almost surely
+$\limsup_{t \to \infty} \ln(\min_i X_i(t)) / t \le -K / S$, an extended-real limsup that may
+equal $-\infty$. No fixed extinct species is selected. This statement concerns the given
+solutions and does not assert their existence or uniqueness.
+
+The source does not state this rate. Its proof of Theorem 4.1 shows that, almost surely,
+$\frac1t \sum_i c_i \ln x_i(t) \to -\sum_i c_i (\alpha_i + \sigma_{ii}/2)$ and
+$\limsup_{t \to \infty} \ln \|x(t)\| / t \le 0$, and concludes only that the limsup of
+$\ln \min_i x_i(t) / t$ is negative; the rate $K / S$ is derived from those two limits.
+
+Source: A. Hening and D. H. Nguyen, "The competitive exclusion principle in stochastic
+environments", Journal of Mathematical Biology 80 (2020), 1323–1351,
+https://doi.org/10.1007/s00285-019-01464-y; arXiv:1810.00954v2, equation (4.3) and Appendix A,
+Theorem A.1 and the proof of Theorem 4.1. -/
+public theorem_wanted competitive_exclusion_linear_noise_rate
     (n m : ℕ) [NeZero n] [NeZero m] (hmore : m < n)
     {Ω : Type*} [mΩ : MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (𝓕 : Filtration ℝ≥0 mΩ) (Γ σ : Matrix (Fin n) (Fin n) ℝ)

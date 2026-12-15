@@ -1,34 +1,41 @@
 # Competitive exclusion persists under linear environmental white noise
 
-Let $n$ species with densities $x_i$ compete for $m$ abiotic resources $R_j(x) = \bar R_j - F_j(x)$, where each $F_j \ge 0$ is unbounded with $F_j(0) = 0$, so that the resources eventually get exhausted. Per-capita growth rates are linear in the resources and the environment fluctuates by white noise:
+When more species than resources compete and the environmental noise is linear, the smallest population decays exponentially, as in the deterministic competitive exclusion principle.
 
-$$dx_i(t) = x_i(t)\Big(-\alpha_i + \sum_{j=1}^m b_{ij} R_j(x(t))\Big)dt + x_i(t) g_i(x(t))\, dE_i(t), \qquad i = 1, \dots, n,$$
+**Model.** Let $m \ge 1$ resources and $n > m$ species be given, with real death rates $\alpha_i$. On a probability space with a filtration, let $B_1, \dots, B_n$ be independent standard real Brownian motions, adapted to the filtration, whose vector increments $B(t) - B(s)$, $s \le t$, are independent of the past at time $s$. Let $\Gamma^{\top}\Gamma = \Sigma = (\sigma_{ij})$, and let $E = \Gamma^{\top} B$ be the [environment](environment.md). The resources are $R_j = \bar R_j - F_j$, where each $F_j$:
+- is nonnegative on [nonnegative populations](nonnegative-population.md);
+- satisfies $F_j(0) = 0$;
+- is unbounded above on nonnegative populations.
 
-where $-\alpha_i \le 0$ is the rate of death in the absence of any resource, $E(t) = \Gamma^T B(t)$ for a standard Brownian motion $B$ in $\mathbb{R}^n$ and $\Gamma^T\Gamma = \Sigma = (\sigma_{ij})$.
+The resources are exhausted, $R_j(x) \to -\infty$ as $\|x\| \to \infty$ [within nonnegative populations](population-at-infinity.md), and comparable: for some reals $r_{\min} > 0$ and $r_{\max}$, every resource $j$ satisfies $r_{\min} \le \liminf |R_j(x)|/|R_1(x)| \le r_{\max}$ along the same limit, an extended-real $\liminf$. Let $b_{ij} \ge 0$ with $\sum_j b_{ij} > 0$ for every species $i$.
 
-**Definition** (the source's Definition 3.1). *At least one species goes extinct* means: there is $\alpha > 0$ such that for every $x(0) \in (0, \infty)^n$, almost surely
+A [solution](is-linear-noise-solution.md) from $x_0 \in (0, \infty)^n$ of the competition equations with linear noise,
 
-$$\limsup_{t \to \infty} \frac{\ln \min_i x_i(t)}{t} \le -\alpha.$$
+$$dx_i(t) = x_i(t)\Big(-\alpha_i + \sum_{j=1}^m b_{ij} R_j(x(t))\Big)dt + x_i(t)\, dE_i(t), \qquad i = 1, \dots, n,$$
 
-**Theorem.** Suppose $n > m$, the noise is linear ($g_i \equiv 1$ for all $i$), $b_{ij} \ge 0$ with $\sum_j b_{ij} > 0$ for every $i$, each $R_j$ satisfies $\lim_{\|x\| \to \infty} R_j(x) = -\infty$, and
+is taken in logarithmic integral form. It is an adapted process $X$ that, almost surely, has the following properties:
+- its paths are continuous;
+- $X(0) = x_0$ and $X_i(t) > 0$ for all $t \ge 0$;
+- its drift is locally integrable;
+- it satisfies
 
-$$0 < r_m \le \liminf_{\|x\| \to \infty} \frac{|R_j(x)|}{|R_1(x)|} \le r_M < \infty, \qquad j = 1, \dots, m.$$
+$$\ln X_i(t) = \ln x_{0,i} + \int_0^t \Big(-\alpha_i + \sum_j b_{ij} R_j(X(s)) - \frac{\sigma_{ii}}{2}\Big) ds + E_i(t) - E_i(0).$$
 
-Let $c = (c_1, \dots, c_n)$ be a nontrivial solution of $\sum_{i=1}^n c_i b_{ij} = 0$ for $j = 1, \dots, m$ (one exists because $n > m$), and assume
+**Theorem** (Hening and Nguyen's Theorem 4.1, as their Theorem A.1 states it). Let $c \ne 0$ satisfy $\sum_{i=1}^n c_i b_{ij} = 0$ for $j = 1, \dots, m$, and suppose that the [corrected drift](corrected-drift.md) of $c$ does not vanish:
 
-$$\sum_{i=1}^n c_i \Big(\alpha_i + \frac{\sigma_{ii}}{2}\Big) \ne 0.$$
+$$\Big|\sum_{i=1}^n c_i \Big(\alpha_i + \frac{\sigma_{ii}}{2}\Big)\Big| > 0.$$
 
-Then for every $x(0) \in (0, \infty)^n$, almost surely
+For each $x_0 \in (0, \infty)^n$, let $X(x_0)$ be a solution from $x_0$. Then for every $x_0 \in (0, \infty)^n$, almost surely
 
-$$\limsup_{t \to \infty} \frac{\ln \min_i x_i(t)}{t} < 0.$$
+$$\limsup_{t \to \infty} \frac{\ln \min_i X_i(t)}{t} < 0,$$
+
+an extended-real $\limsup$, where $\min_i$ is the [minimum density](minimum-density.md). No fixed extinct species is selected. The statement concerns these solutions and asserts neither their existence nor their uniqueness.
 
 ## Remarks
 
-The source's claims beyond the statement above. Hening and Nguyen's Theorem 4.1 reads: "Suppose $n$ species compete with each other according to (4.3), the number of species is greater than the number of resources $n > m$, the resources depend on the species densities according to (2.2) so that they eventually get exhausted and the random temporal environmental variation is linear, i.e. $g_i(x) = 1$ for all $x \in [0,\infty)^n$ and all $i = 1, \dots, n$. Then for any initial species densities $x(0) \in (0,\infty)^n$ with probability one at least one species will go extinct." (Theorem 4.1.)
+The source's claims beyond the statement above.
 
-## Expansion
-
-(The source's Example 4.1, in our words, not a quote.) Linear noise can still change which species wins. For two species on one resource $R = \bar R - a_1x_1 - a_2x_2$ with $a_j, b_i > 0$, $\mu_i = -\alpha_i + b_i \bar R$, $\beta_{ij} = b_i a_j$ and $\Sigma = \operatorname{diag}(\sigma_1^2, \sigma_2^2)$, $\mu_i > \sigma_i^2/2$, species 1 wins and species 2 goes extinct almost surely when $\frac{\mu_1}{b_1}\big(1 - \frac{\sigma_1^2}{2\mu_1}\big) > \frac{\mu_2}{b_2}\big(1 - \frac{\sigma_2^2}{2\mu_2}\big)$, and the reverse holds when the inequality is reversed; noise can thus overturn the deterministic winner $\mu_1/b_1 > \mu_2/b_2$.
+- Hening and Nguyen's Theorem 4.1 reads: "Suppose $n$ species compete with each other according to (4.3), the number of species is greater than the number of resources $n > m$, the resources depend on the species densities according to (2.2) so that they eventually get exhausted and the random temporal environmental variation is linear, i.e. $g_i(x) = 1$ for all $x \in [0,\infty)^n$ and all $i = 1, \dots, n$. Then for any initial species densities $x(0) \in (0,\infty)^n$ with probability one at least one species will go extinct." (Theorem 4.1.)
 
 ## Sources
 
