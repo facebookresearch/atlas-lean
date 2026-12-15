@@ -9,11 +9,14 @@ Let $M$ be a finite-dimensional, Hausdorff, second-countable smooth real manifol
 
 - $D^2=0$.
 
-This map is exterior differentiation. Locality is a conclusion: if two global forms agree near a point, their images under $D$ agree at that point. Requiring $D^2f=0$ only for functions already suffices for the same characterisation. Exterior differentiation respects restriction to an open set and pullback by a smooth map.
+This map is exterior differentiation. Locality is a conclusion: if two global forms agree near a point, their images under $D$ agree at that point. Requiring $D^2f=0$ only for functions already suffices for the same characterisation. Exterior differentiation respects restriction to an open set.
 
 ## Depends on
 
 - [Smooth forms on the whole manifold](global-forms.md)
+- [Exterior Derivative](exterior-derivative.md)
+- [D](d.md)
+- [Wedge](../../../LinearAlgebra/multilinear-algebra/exterior-products-of-alternating-maps/wedge.md)
 
 ## Proof depends on
 
@@ -24,5 +27,5 @@ This map is exterior differentiation. Locality is a conclusion: if two global fo
 ## Sources
 
 - Claudio Gorodski, [*Notes on Smooth Manifolds*](https://www.ime.usp.br/~gorodski/teaching/mat5799-2015/gorodski-smooth-manifolds-2013.pdf#page=51), preliminary version 1 (December 2013), §2.3, Theorem 2.3.1 and proof, pp. 47–49. This characterisation is for global forms and includes locality.
-- Eckhard Meinrenken, [*Differentiable Manifolds*](https://www.math.utoronto.ca/~mein/teaching/LectureNotes/Man.pdf#page=28), University of Toronto lecture notes (Fall 2001), §4.4, Theorem 4.11, pp. 28–29 (the test on functions and square zero on all forms); §4.5, Theorem 4.12, pp. 29–30 (pullback).
+- Eckhard Meinrenken, [*Differentiable Manifolds*](https://www.math.utoronto.ca/~mein/teaching/LectureNotes/Man.pdf#page=28), University of Toronto lecture notes (Fall 2001), §4.3, p. 28 (the pointwise wedge product), and §4.4, Theorem 4.11, pp. 28–29 (the test on functions and square zero on all forms).
 - F. Paulin, *Géométrie différentielle élémentaire*, ENS M1, preliminary 2006–07 course, §6.1, Theorem 6.5, p. 222, its remark and Lemmas 6.6–6.7, pp. 222–225 (not read; unverified).
