@@ -828,7 +828,7 @@ averaged ensemble cost `𝒥` (`ensembleCost`) has a minimiser on the admissible
 `C²` penalty; the proof uses neither the continuity of the family nor the topology of `Θ`, and of
 the penalty only its continuity. This form without those hypotheses is derived here. Here `𝒥` is
 a Bochner integral in `θ`, which is `0` when the inner cost of a dose is not integrable in `θ`
-(for instance when `P` is not measurable); such a dose is then a minimiser, since `𝒥 ≥ 0`.
+(which can happen when `P` is not measurable); such a dose is then a minimiser, since `𝒥 ≥ 0`.
 
 Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
 for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Theorem 2.2 (first part),
