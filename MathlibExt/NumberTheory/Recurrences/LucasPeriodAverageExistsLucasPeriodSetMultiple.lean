@@ -200,20 +200,12 @@ private theorem smooth_support (n B : ℕ) (hB : 3 ≤ B)
     ∀ p : ℕ, p.Prime → p ∣ smoothMultiple n B → p ≤ B := by
   have hprod (s : Finset ℕ) (hs : s ⊆ Nat.primesBelow (B + 1)) :
       ∀ p : ℕ, p.Prime → p ∣ ∏ q ∈ s, primeCofactor q → p ≤ B := by
-    induction s using Finset.induction_on with
-    | empty =>
-      intro p hp hd
-      simp only [prod_empty] at hd
-      exact False.elim (hp.not_dvd_one hd)
-    | @insert q s hqs ih =>
-      intro p hp hd
-      rw [prod_insert hqs] at hd
-      rcases hp.dvd_mul.mp hd with hd | hd
-      · have hq := Nat.mem_primesBelow.mp (hs (mem_insert_self q s))
-        have hle := cofactor_support q p hq.2 hp hd
-        have hqB := hq.1
-        omega
-      · exact ih (fun _ ht => hs (mem_insert_of_mem ht)) p hp hd
+    intro p hp hd
+    obtain ⟨q, hqs, hdq⟩ := (Prime.dvd_finsetProd_iff hp.prime _).mp hd
+    have hq := Nat.mem_primesBelow.mp (hs hqs)
+    have hle := cofactor_support q p hq.2 hp hdq
+    have hqB := hq.1
+    omega
   intro p hp hd
   rcases hp.dvd_mul.mp hd with hd | hd
   · exact hn p hp hd
