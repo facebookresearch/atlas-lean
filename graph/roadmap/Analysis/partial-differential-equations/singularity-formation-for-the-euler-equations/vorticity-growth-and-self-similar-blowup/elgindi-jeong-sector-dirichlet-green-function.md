@@ -1,6 +1,6 @@
 # Elgindi–Jeong sector Dirichlet Green functions
 
-**Lemma (Green's function formulas).** Fix $0<\beta<1/2$. With the Laplacian convention $\Delta\Psi=f$, the [Dirichlet Green's function](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md) on $\Omega_\beta$ is
+**Lemma (Green's function formulas).** Fix $0<\beta<1/2$. With the Laplacian convention $\Delta\Psi=f$, the [Dirichlet Green's function](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md) on the [sector](elgindi-jeong-sector.md) $\Omega_\beta$ is
 
 $$
 G_\beta(z,w)
@@ -30,22 +30,14 @@ G_\beta^R(z,w)
 \right),
 $$
 
-for distinct $z,w$ in the truncated sector. Here $z,w$ are complex coordinates, and powers and conjugation use the linked conventions.
+for distinct $z,w$ in the truncated sector, where $z,w\in\mathbb C$ and the powers $z^{1/\beta}$ and the bar are as in the [Elgindi–Jeong complex-power convention](elgindi-jeong-complex-power-convention.md).
 
 ## Depends on
 
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
-
-## Proof depends on
-
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
-
-## Expansion
-
-Establish the Dirichlet Green-function properties of the displayed kernels.
+- [Elgindi–Jeong sector](elgindi-jeong-sector.md)
+- [Elgindi–Jeong complex-power convention](elgindi-jeong-complex-power-convention.md)
+- [Dirichlet Green's function from a harmonic correction](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md)
 
 ## Sources
 
-- T. M. Elgindi and I.-J. Jeong, *Finite-time singularity formation for strong solutions to the Boussinesq system*, Ann. PDE 6 (2020), Article 5, [DOI:10.1007/s40818-020-00080-0](https://doi.org/10.1007/s40818-020-00080-0) (author copy: [arXiv:1708.02724v5](https://arxiv.org/abs/1708.02724v5), Section 3.1, Green's function lemma).
-
-The source prints $R^2$ in this factor on $\Omega_\beta\cap\{r<R\}$; $R^{2/\beta}$ is the value for that domain.
+- T. M. Elgindi and I.-J. Jeong, *Finite-time singularity formation for strong solutions to the Boussinesq system*, Ann. PDE 6 (2020), Article 5, [DOI:10.1007/s40818-020-00080-0](https://doi.org/10.1007/s40818-020-00080-0) (author copy: [arXiv:1708.02724v5](https://arxiv.org/abs/1708.02724v5), Section 3.1, Green's function lemma; the source prints $R^2$ in the second factor of $G_\beta^R$, where $R^{2/\beta}$ is the value for $\Omega_\beta\cap\{r<R\}$).

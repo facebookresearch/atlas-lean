@@ -1,6 +1,6 @@
 # Elgindi–Jeong Hölder product rule
 
-**Lemma (Product rule).** Let $D$ be a subset of the plane, and fix $0<\alpha\le1$. Let $f\in C^\alpha(\overline D)$ (see [Hölder continuity](../holder.md)) satisfy $f(0)=0$, and let $h\in\mathring C^\alpha(\overline D)$. Then
+**Lemma (Product rule).** Let $D$ be a subset of the plane, and fix $0<\alpha\le1$. Let $f\in C^\alpha(\overline D)$ be [Hölder continuous](../holder.md) of exponent $\alpha$ with $f(0)=0$, and let $h\in\mathring C^\alpha(\overline D)$. Then
 
 $$
 \|fh\|_{C^\alpha(\overline D)}
@@ -25,17 +25,12 @@ where $C_*^\alpha$ is the Hölder seminorm of the [scale-invariant Hölder space
 
 ## Depends on
 
+- [Hölder continuity](../holder.md)
 - [Elgindi–Jeong scale-invariant Hölder spaces](elgindi-jeong-scale-invariant-holder-spaces.md)
 
 ## Proof depends on
 
 - [Elgindi–Jeong scale-invariant Hölder spaces](elgindi-jeong-scale-invariant-holder-spaces.md)
-- Section 2, Product rule proof: the $L^\infty$ product estimate.
-- Section 2, Product rule proof: the displayed difference-quotient decomposition and the control of $f(x')/|x'|^\alpha$ using $f(0)=0$.
-
-## Expansion
-
-Resolve the closure-value convention in the scale-invariant Hölder definition. Isolate the radial-power increment bound used in the source's difference-quotient estimate, and the treatment of pairs containing the origin in that decomposition.
 
 ## Sources
 

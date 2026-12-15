@@ -1,6 +1,6 @@
 # Elgindi–Jeong sector Poisson existence and uniqueness
 
-**Lemma (Existence and uniqueness for the Poisson problem).** Fix $0<\beta<1/2$. For every bounded function $f$ on $\Omega_\beta$ there exists exactly one solution $\Psi$ of
+**Lemma (Existence and uniqueness for the Poisson problem).** Fix $0<\beta<1/2$. For every bounded function $f$ on the [sector](elgindi-jeong-sector.md) $\Omega_\beta$ there exists exactly one solution $\Psi$ of
 
 $$
 \begin{cases}
@@ -20,21 +20,12 @@ for some finite constant $C$ independent of $x$.
 
 ## Depends on
 
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
+- [Elgindi–Jeong sector](elgindi-jeong-sector.md)
 - [Elgindi–Jeong sector Dirichlet Green functions](elgindi-jeong-sector-dirichlet-green-function.md)
 
 ## Proof depends on
 
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
 - [Elgindi–Jeong sector Dirichlet Green functions](elgindi-jeong-sector-dirichlet-green-function.md)
-- Section 3.1, Poisson lemma proof: the limiting Green integral over $\Omega_\beta\cap\{|w|<R\}$, kernel decay, and $1/\beta>2$.
-- Section 3.1, Poisson lemma proof: differentiation of the Green integral and the rescaled gradient integral giving at-most-quadratic growth.
-- Section 3.1, Poisson lemma proof: the boundary representation of a harmonic difference on truncated sectors using $G_\beta^R$.
-- Section 3.1, Poisson lemma proof: decay of the differentiated boundary kernel and the limit as $R\to\infty$.
-
-## Expansion
-
-Establish the harmonic boundary representation, and the local $W^{2,p}$ regularity required by the statement. Resolve the displayed absolute-value estimate for the unbounded kernel in the existence proof. Retain uniqueness in the stated logarithmic growth class.
 
 ## Sources
 

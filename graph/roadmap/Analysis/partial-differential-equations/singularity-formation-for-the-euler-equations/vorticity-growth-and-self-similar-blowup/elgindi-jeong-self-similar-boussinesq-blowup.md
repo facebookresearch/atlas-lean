@@ -24,15 +24,11 @@ $$
 ## Proof depends on
 
 - [Two-dimensional Boussinesq and three-dimensional axisymmetric Euler analogy](two-dimensional-boussinesq-axisymmetric-euler-analogy.md)
-- [Elgindi–Jeong sector and complex-power conventions](elgindi-jeong-sector-and-complex-power-conventions.md)
+- [Elgindi–Jeong sector](elgindi-jeong-sector.md)
 - [Elgindi–Jeong scale-invariant Hölder spaces](elgindi-jeong-scale-invariant-holder-spaces.md)
 - [Elgindi–Jeong Hölder product rule](elgindi-jeong-holder-product-rule.md)
 - [Elgindi–Jeong sector Dirichlet Green functions](elgindi-jeong-sector-dirichlet-green-function.md)
 - [Elgindi–Jeong sector Poisson existence and uniqueness](elgindi-jeong-sector-poisson-existence-uniqueness.md)
-
-## Expansion
-
-Expand: (1) Hölder and critical-space elliptic regularity estimates for the Dirichlet Laplacian on the sector $\Omega_\gamma$, including the connection between this symmetric sector and the source's $\Omega_\beta$ setting; (2) local well-posedness of the 2D Boussinesq system in $X \subset W^{1,\infty}(\Omega_\gamma)$ and global well-posedness of 2D Euler ($\rho \equiv 0$) in $X$; (3) reduction of scale-invariant (homogeneous degree-zero vorticity) solutions to a 1D angular PDE system on $[-\arctan(1/\gamma), \arctan(1/\gamma)]$; (4) positivity, monotonicity, and finite-time blow-up for the 1D angular system; and (5) radial cutoff localization producing finite-energy solutions that retain finite-time blow-up at the corner.
 
 ## Sources
 

@@ -49,10 +49,6 @@ None.
 
 None.
 
-## Expansion
-
-Resolve the convention for values on $\overline D$: Section 2 assumes regularity only on $D\setminus\{0\}$, but takes suprema over $\overline D$. The definition does not specify the origin value or the boundary extension used in these expressions.
-
 ## Sources
 
 - T. M. Elgindi and I.-J. Jeong, *Finite-time singularity formation for strong solutions to the Boussinesq system*, Ann. PDE 6 (2020), Article 5, [DOI:10.1007/s40818-020-00080-0](https://doi.org/10.1007/s40818-020-00080-0) (author copy: [arXiv:1708.02724v5](https://arxiv.org/abs/1708.02724v5), Section 2, definition of the scale-invariant Hölder spaces).
