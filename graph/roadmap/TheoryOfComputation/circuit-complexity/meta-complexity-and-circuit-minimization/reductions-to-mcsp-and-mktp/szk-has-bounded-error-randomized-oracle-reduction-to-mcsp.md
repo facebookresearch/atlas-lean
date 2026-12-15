@@ -23,10 +23,10 @@ Precisely, for every promise problem $(Y,N)\in\mathsf{SZK}$ there is a probabili
 
 ## Proof outline
 
-By completeness and $\mathsf{NISZK}_h=\mathsf{SZK}$, it suffices to solve $\mathrm{PIID}$ with an MCSP oracle. On an instance $(n,D_0,D_1)$, repeat the following trial polynomially many times: choose uniform $x$ and inverter coins $s$, set $z=D_0(x)$, run the MCSP-oracle inverter for $D_1$ on $z$, and count a success when the resulting $y$ satisfies $D_1(y)=z$. Accept when at least $\log n$ trials succeed.
+By completeness and $\mathsf{NISZK}_h=\mathsf{SZK}$, it suffices to solve $\mathrm{PIID}$ with an MCSP oracle, on instances with $m\ge n^\delta$. There the circuits have size at most $n^k$, polynomial in their input length $m$, so $f(D_1,x)=D_1(x)$ is computable in time polynomial in $|x|=m$, and the inverter for KT-random oracles applies to it, with an MCSP oracle, with success probability at least $1/q(m)\ge1/q(n^k)$ on $D_1(x)$ for uniform $x$, since $m\le n^k$. On an instance $(n,D_0,D_1)$, repeat the following trial polynomially many times: choose uniform $x$ and inverter coins $s$, set $z=D_0(x)$, run the MCSP-oracle inverter for $D_1$ on $z$, and count a success when the resulting $y$ satisfies $D_1(y)=z$. Accept when at least $\log n$ trials succeed.
 
 On a no-instance, each trial succeeds with probability below $2^{-n}$. On a yes-instance, the output distributions of $D_0$ and $D_1$ are within $2^{-n}$, so the inverter's inverse-polynomial success probability on $D_1(x)$ changes by at most $2^{-n}$ when its target is instead $D_0(x)$. Taking sufficiently many independent trials and applying Chernoff bounds gives error at most $1/3$ in both cases.
 
 ## Sources
 
-- E. Allender and B. Das, "Zero Knowledge and Circuit Minimization", *Information and Computation* 256:2–8, 2017, https://doi.org/10.1016/j.ic.2017.04.004; read in the accepted manuscript, Rutgers University, https://doi.org/10.7282/T38K7CJT, numbering and page numbers of that version: Section 4, Theorem 4 and its proof, pp. 6–7.
+- E. Allender and B. Das, "Zero Knowledge and Circuit Minimization", *Information and Computation* 256:2–8, 2017, https://doi.org/10.1016/j.ic.2017.04.004; read in the accepted manuscript, the first author's copy dated 27 April 2017, https://people.cs.rutgers.edu/~allender/papers/szk.mcsp.pdf (Rutgers University repository record https://doi.org/10.7282/T38K7CJT), numbering and page numbers of that version: Section 4, Theorem 4 and its proof, pp. 6–7.
