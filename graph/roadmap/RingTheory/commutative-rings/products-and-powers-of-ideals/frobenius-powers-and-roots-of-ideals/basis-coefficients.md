@@ -15,6 +15,7 @@ Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th p
 - [Module over a semiring](../../../../Algebra/modules/module.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Faithfully flat module](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
 
 ## Proof depends on
 
@@ -27,9 +28,8 @@ Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th p
 
 ## Expansion
 
-- Prove that the Frobenius map of $R$ is faithfully flat.
-- Prove that, when the Frobenius map of $R$ is faithfully flat, for every [ideal](../../ideal.md) $J$ of $R$, every $u\in R$ and every integer $e\geq1$, $u^{p^e}\in J^{[p^e]}$ if and only if $u\in J$.
-- Prove that the resulting ideal does not depend on the chosen basis or generating family.
+- Prove that the Frobenius map of $R$ is [faithfully flat](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md) (used in Blickle–Mustață–Smith, proof of Proposition 2.5, arXiv pp. 5–6).
+- Prove that, when the Frobenius map of $R$ is faithfully flat, for every [ideal](../../ideal.md) $J$ of $R$, every $u\in R$ and every integer $e\geq1$, $u^{p^e}\in J^{[p^e]}$ if and only if $u\in J$ (used in Blickle–Mustață–Smith, proof of Proposition 2.5, arXiv pp. 5–6).
 
 ## Related results
 
