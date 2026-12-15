@@ -74,5 +74,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Borda independence with preference strengths](part-02/borda-comparison-of-rank-gaps-eq.md)
 - [Light traffic makes every equilibrium efficient for delays of a common degree](part-02/exists-light-traffic-efficiency.md)
 - [Strict competition on independent mixtures is affine zero-sum structure](part-02/affine-of-mixed-order.md)
-- [Strategy-proofness and monotonicity](part-02/strategy-proof-iff-monotonicity.md)
 - [Cancellation of a ranking cycle for positional scoring](part-02/positional-scoring-cancel-cycle.md)

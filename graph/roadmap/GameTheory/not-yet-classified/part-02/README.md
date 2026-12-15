@@ -70,5 +70,4 @@
 - [Borda independence with preference strengths](borda-comparison-of-rank-gaps-eq.md)
 - [Light traffic makes every equilibrium efficient for delays of a common degree](exists-light-traffic-efficiency.md)
 - [Strict competition on independent mixtures is affine zero-sum structure](affine-of-mixed-order.md)
-- [Strategy-proofness and monotonicity](strategy-proof-iff-monotonicity.md)
 - [Cancellation of a ranking cycle for positional scoring](positional-scoring-cancel-cycle.md)
