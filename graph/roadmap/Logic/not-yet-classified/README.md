@@ -1,6 +1,6 @@
-# Not yet classified
+# Unsorted yet
 
-Topics added since this subject's fields were last revised.
+Topics added since this subject's fields were last revised, listed here until an editor places them.
 
 ## [Part 3 of 3](part-03/README.md)
 
@@ -10,3 +10,4 @@ Topics added since this subject's fields were last revised.
 - [Unification](part-03/unification/README.md)
 - [Zermelo](part-03/zermelo/README.md)
 - [Soundness of Farkas certificates](part-03/farkas-infeasible.md)
+- [Termination of strict propositional tableau expansion](part-03/strict-tableau-expansions-finite.md)

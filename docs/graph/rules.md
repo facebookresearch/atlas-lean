@@ -8,9 +8,9 @@ Reviewers hold graph PRs to them
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)).
 
 They extend AutoformBot's
-[blueprint format](https://github.com/facebookresearch/autoform-bot/blob/e456566816fbfa85d1c0fbad04b1ba1957201713/autoform_cli/reference/blueprint-format.md)
-only where ATLAS needs it; for anything the format lacks, open an AutoformBot
-issue. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
+[blueprint format](../../autoform/autoform_cli/reference/blueprint-format.md)
+only where ATLAS needs it; for anything the format lacks, change the format in
+`autoform/`. [Graph PRs](../contributing/working.md#graph-prs) says how to open one,
 [Maintaining the graph](maintaining.md) is for maintainers, and
 [The website](../infra/website.md) says how the website is built.
 
@@ -169,8 +169,9 @@ where the page uses it.
 
 - **A page sits where `scripts/taxonomy.json` places it:** subject, field, any
   depth of subfields, then topic folders. A subject with fields holds only
-  field folders, and `not-yet-classified/` holds modules the taxonomy has not
-  placed. A card may group pages inside a topic ([Cards](#cards)).
+  field folders, and `not-yet-classified/`, titled "Unsorted yet", holds
+  modules the taxonomy has not placed. A card may group pages inside a topic
+  ([Cards](#cards)).
 - **Every page and subfolder is listed on its folder page** (`README.md`). The
   lists are the website's navigation: an unlisted planned page or subfolder
   does not appear.
@@ -184,8 +185,8 @@ where the page uses it.
 
 ## Library navigation
 
-The root page's `Domains`, `CSLibExt` and `PhyslibExt` entries link the
-hand-written `## Library navigation` section at the end of
+The root page's "Lean libraries" section links, for `Domains`, `CSLibExt` and
+`PhyslibExt`, the hand-written `## Library navigation` section at the end of
 `graph/coverage/README.md`. It is code-library navigation, not a
 mathematical region: classify an entry by its source module, and label planned
 destinations apart from implemented ones. The rest of that file is generated:
@@ -231,8 +232,14 @@ The required `check the graph` job runs `autoform check graph`, which fails
 on cycles, dangling targets and missing declarations. CI does not run
 `autoform audit graph --lean-root .`; reviewers check what it reports
 ([Wiki and graph PRs](../contributing/reviewing.md#wiki-and-graph-prs)). The
-`build the wiki` job publishes the task list as `tasks.json`
-([Picking a task](../contributing/picking-work.md#picking-a-task)).
+task lists of a build of `main` are committed as the work snapshot under
+`work/`, JSON Lines whose header names the commit they come from; the picker
+reads them from the checkout
+([Computing the lists](../contributing/picking-work.md#computing-the-lists)).
+The `build the wiki` job also publishes copies, `tasks.json` and
+`graph-tasks.json`, which the picker reads only in a checkout without a work
+snapshot or when `--tasks` and `--graph-tasks` name them
+([Published copies](../contributing/picking-work.md#published-copies)).
 
 ## Procedures
 
