@@ -9,6 +9,7 @@ Undecidability of deciding whether a polynomial equation has a solution in the r
 - [Hilbert's tenth problem is undecidable over rings of integers of totally real fields, possibly of infinite degree, with a finite extension carrying an elliptic curve of positive rank whose group of points is finitely generated](h10-over-infinite-totally-real-fields.md)
 - [Hilbert's tenth problem is undecidable over the ring of integers of Q(ζ3, ∛p) for five sixths of primes](h10-over-q-zeta3-cube-root-p.md)
 - [Hilbert's tenth problem is undecidable over the ring of integers of Q(∛p, √−q) for primes in explicit Chebotarev sets](h10-over-q-cube-root-p-sqrt-minus-q.md)
+- [Lambda-invariant criterion for Hilbert's tenth problem over anticyclotomic layers](lambda-invariant-criterion-anticyclotomic-h10.md)
 - [Hilbert's tenth problem is undecidable over the rings of integers of the anticyclotomic Z3-tower of Q(√−5)](h10-over-anticyclotomic-tower-of-q-sqrt-minus-5.md)
 - [Hilbert's tenth problem is undecidable over both subrings of the rationals given by a complementary pair of prime sets](h10-over-complementary-subrings-of-q.md)
 - [Hilbert's tenth problem is undecidable over large rings of S-integers in totally real fields and their quadratic extensions](h10-over-large-s-integer-rings-of-number-fields.md)

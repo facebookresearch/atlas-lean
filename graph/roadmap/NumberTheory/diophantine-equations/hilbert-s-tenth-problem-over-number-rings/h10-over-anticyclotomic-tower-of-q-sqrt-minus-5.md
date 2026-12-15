@@ -23,10 +23,12 @@ Conventions: the fields $K_n$ for $n > 0$ are totally imaginary, not abelian ove
 - [An elliptic curve that keeps its positive rank makes a ring of integers Diophantine in a larger one](rank-preserving-elliptic-curve-gives-diophantine.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Lambda-invariant criterion for Hilbert's tenth problem over anticyclotomic layers](lambda-invariant-criterion-anticyclotomic-h10.md)
 
 ## Expansion
 
-Since $K$ is imaginary quadratic, $\mathbb{Z}$ is Diophantine over $\mathcal{O}_K$ by Denef's work. By Shlapentokh's criterion it then suffices to find an elliptic curve $E$ over $K$ with $\operatorname{rank} E(K_n) = \operatorname{rank} E(K) > 0$ for all $n$. The source shows that this holds, for $p$ split in $K$, when $E$ has good ordinary reduction at the two primes above $p$, $\operatorname{rank} E(K) > 0$, the $p$-primary Selmer group of $E$ over the anticyclotomic $\mathbb{Z}_p$-extension is a cofinitely generated $\mathbb{Z}_p$-module, and its Iwasawa $\lambda$-invariant equals $\operatorname{rank} E(K)$. To produce such a curve of positive rank it uses the Iwasawa theory of congruences of Greenberg and Vatsal: a curve $E_2$ of positive rank that is $p$-congruent to a curve $E_1$ of rank $0$ with finite Selmer group inherits a controlled Selmer group over the tower. For $K = \mathbb{Q}(\sqrt{-5})$ and $p = 3$, the conditions are verified using the curve $56b1$ as the rank-zero partner. A good expansion links Denef's theorem that $\mathbb{Z}$ is Diophantine over the ring of integers of an imaginary quadratic field, the general Theorem 1.4 of the source, and the Iwasawa theory of congruences of Greenberg and Vatsal that it uses.
+- Prove that for an imaginary quadratic field $K$ and an odd prime $p$ split in $K$, the conditions on the pair of $p$-congruent elliptic curves $E_1$ and $E_2$ in Theorem 1.4 imply a negative answer to Hilbert's tenth problem over $\mathcal{O}_{K_n}$ for every $n \ge 0$ (Ray and Weston, Section 4).
+- Prove that the curves $56b1$ and $392c1$ over $\mathbb{Q}(\sqrt{-5})$ with $p = 3$ satisfy the conditions of Theorem 1.4 (verified by computer in Ray and Weston, Section 5).
 
 ## Sources
 
