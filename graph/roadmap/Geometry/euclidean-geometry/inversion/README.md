@@ -1,5 +1,9 @@
 # Inversion in spheres
 
-Inversion in spheres, which exchanges near and far points on each ray and spheres through its centre with hyperplanes.
+The articles examine inversion in a sphere, its action on spheres and hyperplanes, and its applications to circle chains and Möbius transformations.
 
-- [Inversion in spheres and Moebius transformations](inversion-in-spheres-and-moebius-transformations/README.md)
+- [Inversion in a sphere](inversion-in-a-sphere/README.md)
+- [Differentiating inversion in a sphere](differentiating-inversion-in-a-sphere/README.md)
+- [Inversion of spheres and hyperplanes](inversion-of-spheres-and-hyperplanes/README.md)
+- [Inversion and chains of circles](inversion-and-circle-chains/README.md)
+- [Inversion in spheres and Möbius transformations](inversion-in-spheres-and-moebius-transformations/README.md)

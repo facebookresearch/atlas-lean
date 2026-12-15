@@ -55,7 +55,7 @@ resolution: M. Gromov, Groups of polynomial growth and expanding maps, Publ. Mat
 manifolds, J. Differential Geom. 2 (1968), 421-446, Kourovka Archive, Problem 7.4: Yes, it is
 (Gromov; Wolf); Gromov, Main theorem (p. 53): polynomial growth implies a nilpotent subgroup of
 finite index; Wolf, Theorem 3.2: growth degree of a virtually nilpotent group,
-https://arxiv.org/abs/1401.0300v49.
+https://arxiv.org/abs/1401.0300v49 (not read; unverified).
 -/
 public theorem_wanted quadraticGrowthVirtuallyAbelian_holds : quadraticGrowthVirtuallyAbelian
 
