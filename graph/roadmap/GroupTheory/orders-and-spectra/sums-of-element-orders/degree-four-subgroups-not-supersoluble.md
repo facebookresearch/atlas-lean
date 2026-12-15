@@ -9,6 +9,10 @@ Let $S_4$ be the [symmetric group](../../automorphisms/automorphism-groups/symme
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that $A_4$ is not supersoluble (Theorem 1.1(d), §2).

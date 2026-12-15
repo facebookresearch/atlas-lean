@@ -10,6 +10,10 @@ Let $G$ be a [group](../../group-basics/group.md) and let $C\trianglelefteq G$ b
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that a group with a cyclic normal subgroup and a supersoluble quotient is supersoluble (Theorem 1.1(d), §2).

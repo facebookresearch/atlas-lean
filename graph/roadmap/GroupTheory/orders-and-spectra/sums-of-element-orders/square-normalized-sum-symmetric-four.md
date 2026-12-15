@@ -12,6 +12,10 @@ $$
 - [Sum of element orders of a finite group](sum-of-element-orders.md)
 - [Normalization of an order sum by the square of the group order](square-normalized-sum.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that the [sum of element orders](sum-of-element-orders.md) satisfies $\psi(S_4)=67$ (Theorem 1.1(d), §2).

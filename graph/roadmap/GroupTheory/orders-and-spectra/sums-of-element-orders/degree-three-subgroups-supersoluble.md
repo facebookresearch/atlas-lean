@@ -8,6 +8,10 @@ Let $S_3$ be the [symmetric group](../../automorphisms/automorphism-groups/symme
 - [Supersoluble groups via cyclic normal series](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that every subgroup of $S_3$ is supersoluble (Theorem 1.1(d), §2).
