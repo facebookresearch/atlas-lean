@@ -20,6 +20,10 @@ $$
 - [Complex-to-species rate matrix of the n-site phosphorylation system](n-site-phosphorylation-sigma-matrix.md)
 - [Reduced matrices for the n-site phosphorylation system](n-site-phosphorylation-reduced-matrices.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Pérez Millán, A. Dickenstein, A. Shiu and C. Conradi, Chemical reaction systems with toric steady states, Bull. Math. Biol. 74 (2012), 1027–1065, Section 4.2, definitions of $D$ and $D_{\ell(j)}$. <https://doi.org/10.1007/s11538-011-9685-x>
