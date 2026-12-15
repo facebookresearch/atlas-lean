@@ -54,11 +54,12 @@ Deligne, for $k = 1$ to Deligne and Serre (P. Deligne and J.-P. Serre, *Formes m
 poids 1*, Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530), and for $k \le 0$ there are no
 nonzero cusp forms.
 
-Source: Fred Diamond and Jerry Shurman, *A First Course in Modular Forms*, Graduate Texts in
-Mathematics 228, Springer (2005),
-[Theorem 9.6.5, p. 393](https://doi.org/10.1007/978-0-387-27226-9), with normalized eigenforms as
-in Definition 5.8.1 and Galois representations, unramifiedness and absolute Frobenius elements as
-in Section 9.3 (Definitions 9.3.2 and 9.3.3). -/
+Diamond and Shurman's normalized eigenforms are those of Definition 5.8.1, and their Galois
+representations, unramifiedness and absolute Frobenius elements those of Section 9.3
+(Definitions 9.3.2 and 9.3.3).
+
+Source: [F. Diamond and J. Shurman, *A First Course in Modular Forms* (Theorem 9.6.5,
+p. 393)][diamond2005first]. -/
 public theorem_wanted exists_galoisRep_charpoly_frob
     (N : ℕ) [NeZero N] (k : ℤ) (χ : DirichletCharacter ℂ N) (f : CuspForm (Gamma1 N) k)
     (hf : IsEigenformWith χ f) (K : IntermediateField ℚ ℂ)

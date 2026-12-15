@@ -42,8 +42,8 @@ and proves
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, Remarque 6.2, p. 521.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Remarque 6.2,
+  p. 521)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -218,9 +218,8 @@ variable {N} {K : Type*} [Field K]
 `a ∈ (ℤ/N)ˣ` is the class with `σ ζ = ζ ^ a` for every `N`-th root of unity `ζ` of `ℚ̄`: `ψ`
 composed with `Gal(ℚ̄/ℚ) → Gal(ℚ(ζ_N)/ℚ) ≅ (ℤ/N)ˣ`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
-(4) 7 (1974), 507–530, Remarque 6.2, p. 521, for the representations of degree `1` of an
-Eisenstein series. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Remarque 6.2,
+p. 521)][deligne1974formes], for the representations of degree `1` of an Eisenstein series. -/
 noncomputable def galoisChar (ψ : DirichletCharacter K N) : (Qbar ≃ₐ[ℚ] Qbar) →* Kˣ :=
   ψ.toUnitHom.comp (κ[N])
 
@@ -366,9 +365,9 @@ cyclotomic character. Then `ρ = ψ̃ ⊕ ψ̃' χ_ℓ^(k-1) : Gal(ℚ̄/ℚ) �
   arithmetic Frobenius element at `p` acts as `x ↦ x ^ p` in a residue field above `p`; lifting
   that action to the roots of unity in `ℚ̄` is not part of this statement.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup.
-(4) 7 (1974), 507–530, Remarque 6.2, p. 521, for the representation of an Eisenstein series as a
-direct sum of two representations of degree `1`. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Remarque 6.2,
+p. 521)][deligne1974formes], for the representation of an Eisenstein series as a direct sum of
+two representations of degree `1`. -/
 theorem sumRep_spec [TopologicalSpace E] [IsTopologicalRing E] (ψ ψ' : DirichletCharacter K N)
     (ι : K →+* E) (ℓ : ℕ) [Fact ℓ.Prime] (j : ℤ_[ℓ] →+* E) (hj : Continuous j) (k : ℕ) :
     Continuous (sumRep ψ ψ' ι ℓ j k) ∧

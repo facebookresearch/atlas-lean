@@ -80,8 +80,8 @@ field, given with its embedding `σ : K → ℂ`, let `λ` be a finite place of 
 field of the completion `Ô_λ` of the valuation ring of `λ` (`v.adicCompletionIntegers K`). Then
 there is a field embedding `ι : K_λ → ℂ` whose restriction to `K` is the inclusion `σ`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526. The proof here bounds `#K_λ ≤ 𝔠` and embeds `K_λ` into `ℂ` over
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.6,
+p. 526)][deligne1974formes]. The proof here bounds `#K_λ ≤ 𝔠` and embeds `K_λ` into `ℂ` over
 `K` through transcendence bases (`exists_ringHom_complex_comp_algebraMap_eq`). -/
 theorem NumberField.exists_ringHom_adicCompletion_complex (K : Type u) [Field K] [NumberField K]
     (v : HeightOneSpectrum (𝓞 K)) (σ : K →+* ℂ) :

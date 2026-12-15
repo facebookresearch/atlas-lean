@@ -70,12 +70,14 @@ and the determinant are asserted for every such $\sigma$ and $\mathfrak{p}$. Irr
 no line of $\mathbb{C}^2$ is stable under every $\rho(\sigma)$, and $f$ is a cusp form when some
 `CuspForm (Gamma1 N) 1` has the same underlying function.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, [Théorème 4.1 and (4.1.1), pp. 513–514](https://doi.org/10.24033/asens.1277),
-with modular forms and cusp forms as in §1.2 (p. 508), forms of type $(k, \varepsilon)$ as in §1.5
-(p. 509), the operators $T_p$ as in (1.6.1) (p. 509), and linear representations, unramifiedness
-and the Frobenius substitution as in §3.1 and Remarque 3.3 (pp. 512–513); the footnote to §3.1
-(p. 513) fixes Artin's convention for the Frobenius substitution. -/
+Deligne and Serre's modular forms and cusp forms are those of §1.2 (p. 508), their forms of type
+$(k, \varepsilon)$ those of §1.5 (p. 509) and their operators $T_p$ those of (1.6.1) (p. 509);
+linear representations, unramifiedness and the Frobenius substitution are as in §3.1 and
+Remarque 3.3 (pp. 512–513), and the footnote to §3.1 (p. 513) fixes Artin's convention for the
+Frobenius substitution.
+
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Théorème 4.1 and (4.1.1),
+pp. 513–514)][deligne1974formes]. -/
 public theorem_wanted exists_galoisRep_trace_det_frob_of_weight_one
     (N : ℕ) [NeZero N] (ε : DirichletCharacter ℂ N) (hε : ε (-1) = -1)
     (f : ModularForm (Gamma1 N) 1) (hf : f ≠ 0)

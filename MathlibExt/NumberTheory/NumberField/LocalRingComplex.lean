@@ -147,9 +147,9 @@ valuation ring of `K` at `v` (the localization of `𝓞 K` at `v`) satisfies:
 
 This is the ring `𝒪` of Deligne–Serre's Théorème 6.7 at a place `λ` of a number field.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §6.6, p. 521 (`𝒪` a discrete valuation ring with finite residue field
-contained in `ℂ`). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§6.6,
+p. 521)][deligne1974formes] (`𝒪` a discrete valuation ring with finite residue field contained
+in `ℂ`). -/
 theorem localRing_properties :
     IsDiscreteValuationRing (localRing σK v) ∧ Finite (IsLocalRing.ResidueField (localRing σK v)) ∧
       (∀ x : 𝓞 K, σK x ∈ localRing σK v) ∧

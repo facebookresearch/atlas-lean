@@ -62,8 +62,8 @@ This is the density argument of Deligne–Serre's Proposition 5.5, applied there
 `b_σ(p) = |σ(a_p)|²` for the embeddings `σ` of the field of the eigenvalues, measured against
 `∑_p p^{-s} = log (1/(s-1)) + O(1)` (`prime_sums_near_one`).
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Proposition 5.5 and its proof, pp. 519–520. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Proposition 5.5 and its
+proof, pp. 519–520)][deligne1974formes]. -/
 theorem upperDensityLE_of_meanSquare {ι : Type*} [Fintype ι] (N : ℕ) (b : ι → ℕ → ℝ)
     (hb : ∀ j p, 0 ≤ b j p)
     (hsum : ∀ j, ∀ s : ℝ, 1 < s →
