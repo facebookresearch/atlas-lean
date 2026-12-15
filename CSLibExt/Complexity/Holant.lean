@@ -8,6 +8,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Algebra.Order.ToIntervalMod
+public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
 public import Mathlib.Basic.Complex.Basic
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Data.Fintype.Pi
@@ -30,9 +32,10 @@ count perfect matchings is the target statement
 
 * A signature grid allows several edges between two vertices and edges with both ends at one
   vertex, as in the multigraphs of Young's §2; every edge has exactly two ends.
-* A planar matchgate is an edge-weighted simple graph. That its external nodes lie on the outer
-  face is expressed as planarity, in the sense of `SimpleGraph.IsPlanar`, of the graph with one
-  new vertex adjacent exactly to the external nodes (`withApex`).
+* A planar matchgate is an edge-weighted simple graph with a crossing-free straight-line drawing,
+  in the sense of `SimpleGraph.IsPlanar`, of the graph with one new vertex adjacent exactly to the
+  external nodes (`withApex`), in which the external nodes lie in counterclockwise order around
+  the new vertex (`IsOrderedApexDrawing`).
 
 Source: B. Young, “The Converse of the Real Orthogonal Holant Theorem”, TheoretiCS 5 (2026),
 Article 15, https://doi.org/10.46298/theoretics.26.15, §2.1, pp. 5–6; H. Guo and P. Lu, “On the
@@ -156,21 +159,50 @@ def withApex {V : Type*} (G : SimpleGraph V) (X : Set V) : SimpleGraph (Option V
     | none, some w => w ∈ X
     | _, _ => False
 
-/-- **Planar matchgate.**
-A planar matchgate with `k` external nodes is a simple graph `graph` on `V` with complex edge
-weights `weight` and an injective list `external` of `k` external nodes lying on the outer face,
-stated as planarity of `withApex graph (Set.range external)`.
-
-Expressing the outer-face condition as planarity of `withApex` is this module's: for a finite
-graph, the external nodes lie on the outer face of some plane embedding exactly when the apex
-extension is planar (straight-line planarity by Fáry's theorem), a standard fact the source does
-not state. Cai and Lu also order the external nodes counterclockwise on the external face; that
-order is not encoded.
+/-- **Counterclockwise order around a point.**
+The points `p 0, …, p (k - 1)` of the plane lie in counterclockwise order around the point `c`
+when, for some angle `θ`, the arguments of the vectors `p i - c`, taken in `[θ, θ + 2π)`, strictly
+increase with `i`.
 
 Source: J.-Y. Cai and P. Lu, “Holographic algorithms: from art to science”, Journal of Computer
 and System Sciences 77(1):41–61 (2011), https://doi.org/10.1016/j.jcss.2010.06.005, §2, p. 43
-(a matchgate `(G, X)` on a weighted planar graph, with the external nodes on the external
-face). -/
+(external nodes ordered counterclockwise); expressing the order through arguments around a point
+is this module's. -/
+def IsCCWAround (c : ℝ × ℝ) {k : ℕ} (p : Fin k → ℝ × ℝ) : Prop :=
+  ∃ θ : ℝ, StrictMono fun i =>
+    toIcoMod Real.two_pi_pos θ (Complex.arg ⟨(p i).1 - c.1, (p i).2 - c.2⟩)
+
+/-- **Ordered apex drawing.**
+A map `f` from the vertices of `withApex G (Set.range e)` to the plane is an ordered apex drawing
+when it is injective, any two different edges of the apex extension, drawn as closed segments,
+meet only in common ends, and the nodes `e 0, …, e (k - 1)` lie in counterclockwise order around
+the new vertex.
+
+Source: J.-Y. Cai and P. Lu, “Holographic algorithms: from art to science”, Journal of Computer
+and System Sciences 77(1):41–61 (2011), https://doi.org/10.1016/j.jcss.2010.06.005, §2, p. 43
+(a planar matchgate whose external nodes lie on the external face, ordered counterclockwise);
+expressing that condition by this drawing is this module's. -/
+def IsOrderedApexDrawing {V : Type*} (G : SimpleGraph V) {k : ℕ} (e : Fin k → V)
+    (f : Option V → ℝ × ℝ) : Prop :=
+  Function.Injective f ∧
+    (∀ ⦃v w x y⦄, (withApex G (Set.range e)).Adj v w → (withApex G (Set.range e)).Adj x y →
+      ({v, w} : Set (Option V)) ≠ {x, y} →
+      SimpleGraph.Segment (f v) (f w) ∩ SimpleGraph.Segment (f x) (f y) ⊆
+        ({f v, f w} : Set (ℝ × ℝ)) ∩ {f x, f y}) ∧
+    IsCCWAround (f none) fun i => f (some (e i))
+
+/-- **Planar matchgate.**
+A planar matchgate with `k` external nodes is a simple graph `graph` on `V` with complex edge
+weights `weight` and an injective list `external` of `k` external nodes, such that the apex
+extension `withApex graph (Set.range external)` has an ordered apex drawing: a crossing-free
+straight-line drawing in which `external 0, …, external (k - 1)` lie in counterclockwise order
+around the new vertex.
+
+Source: J.-Y. Cai and P. Lu, “Holographic algorithms: from art to science”, Journal of Computer
+and System Sciences 77(1):41–61 (2011), https://doi.org/10.1016/j.jcss.2010.06.005, §2, p. 43
+(a matchgate `(G, X)` on a weighted planar graph, with the external nodes on the external face,
+ordered counterclockwise); expressing the external face and the order through the apex extension
+is this module's. -/
 structure PlanarMatchgate (V : Type*) [Finite V] (k : ℕ) where
   /-- The underlying graph. -/
   graph : SimpleGraph V
@@ -180,8 +212,9 @@ structure PlanarMatchgate (V : Type*) [Finite V] (k : ℕ) where
   external : Fin k → V
   /-- The external nodes are distinct. -/
   external_injective : Function.Injective external
-  /-- The graph is planar with the external nodes on the outer face. -/
-  planar : (withApex graph (Set.range external)).IsPlanar
+  /-- The apex extension has a crossing-free straight-line drawing with the external nodes in
+  counterclockwise order around the new vertex. -/
+  planar : ∃ f : Option V → ℝ × ℝ, IsOrderedApexDrawing graph external f
 
 namespace PlanarMatchgate
 
