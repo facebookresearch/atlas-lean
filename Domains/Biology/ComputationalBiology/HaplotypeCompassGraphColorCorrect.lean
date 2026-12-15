@@ -12,8 +12,9 @@ public import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphColoring
 
 /-! # Correctness of the graph-to-MWER map on every word
 
-The existing canonical graph decoder rejects malformed words and every invalid endpoint,
-including loop endpoints. Valid loops are dropped by both simple-graph interpretations.
+The existing canonical graph decoder rejects malformed words. The graph-to-MWER map separately
+validates every endpoint, including loop endpoints. Valid loops are dropped by both
+simple-graph interpretations.
 -/
 
 @[expose] public section

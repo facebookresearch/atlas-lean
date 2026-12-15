@@ -26,7 +26,7 @@ shared tracts*, Bioinformatics 29 (2013), i352–i360,
 PMCID PMC3694639, Section 3.1: Theorem 1 (MWVR is NP-hard), Theorem 2 (MWER is NP-hard) and
 membership of both problems in NP.
 
-An SNP–fragment matrix is encoded as in `MinimumErrorCorrectionWanted`: the number `m` of SNPs,
+An SNP–fragment matrix is encoded as in `SNPFragmentEncoding`: the number `m` of SNPs,
 the rows (fragments) with entries `0`, `1` and `2` for `-`, and a bound `K`. The matrix
 `matrixOf i` reads entry `0` as `some false`, `1` as `some true` and every other value as `none`.
 
@@ -77,15 +77,6 @@ polynomial time.
 Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
 shared tracts, Bioinformatics 29 (2013), i352–i360, Section 3.1 (membership in NP). -/
 public theorem_wanted mwer_mem_NP : mwerDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to MWER.** The reduction is polynomial-time and preserves the decision on every
-bitstring.
-
-Source: D. Aguiar and S. Istrail, Haplotype assembly in polyploid genomes and identical by descent
-shared tracts, Bioinformatics 29 (2013), i352–i360, Section 3.1, Theorem 2 (reduction from
-removing the fewest edges of a graph to make it bipartite). -/
-public theorem_wanted satDec_polyManyOneRed_mwer :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec mwerDec
 
 /-- **MWVR belongs to NP.** A yes-instance has a polynomially bounded certificate checkable in
 polynomial time.

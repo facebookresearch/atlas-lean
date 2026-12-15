@@ -232,8 +232,10 @@ def pushOffset (s : Side) : ℕ → TM2.Stmt Γ Lab Bool → TM2.Stmt Γ Lab Boo
   | 0, q => q
   | n + 1, q => .push s.key (fun _ => s.unit) (pushOffset s n q)
 
-/-- The finite printing program. Its full input/output correctness and polynomial-time
-proof remain separate obligations; the component runs are proved in `EmitterRuns`.
+/-- The finite printing program. Its valid physical graph-word execution and exact canonical
+output are proved in `HaplotypeCompassGraphEmitterValidRuns`. The globally bounded SAT
+composition and its real host cleanup are proved in `HaplotypeCompassGraphSatTime` and
+`HaplotypeCompassGraphEmitterHost`; no arbitrary-graph polynomial-time claim is needed there.
 Numbers in the input are unary. All counters live on stacks, never in control labels. -/
 def prog : Lab → TM2.Stmt Γ Lab Bool
   | .readN => readBit (go .done)
