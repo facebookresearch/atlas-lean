@@ -12,6 +12,8 @@ None.
 
 ## Expansion
 
+- Define the quaternion conjugation $b \mapsto \bar b$ on $N$ (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.6, p. 207).
+- Define the Hermitian forms on $N \oplus N$ over the quaternions (used without definition in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.6, p. 207).
 - Prove that for integers $a, c > 0$ and a quaternion $b$ with integer coefficients, the real part $B$ of the Hermitian form on $N \oplus N$ with matrix $\begin{pmatrix} a & b \\ \bar b & c \end{pmatrix}$ satisfies $\det B = (ac - b \bar b)^4$ (stated without proof in Moret-Bailly, *Pinceaux de variétés abéliennes*, IX, 1.6, p. 207).
 
 ## Sources

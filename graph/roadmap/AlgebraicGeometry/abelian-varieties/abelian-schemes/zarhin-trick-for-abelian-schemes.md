@@ -44,8 +44,6 @@ polarization, a bridge for which no source has yet been identified.
 
 - [Descent of a polarization of a tensor product to a product with the dual](descent-to-a-polarization-of-a-product-with-the-dual.md)
 - [A unimodular quaternionic form divisible by a given integer](unimodular-quaternionic-form-divisible-by-an-integer.md)
-- [Dual abelian scheme](dual-abelian-scheme.md)
-- [Lagrange's four-square theorem](../../../NumberTheory/quadratic-forms-sums-of-squares/sums-of-squares/lagrange-four-square-theorem.md)
 
 ## Sources
 
