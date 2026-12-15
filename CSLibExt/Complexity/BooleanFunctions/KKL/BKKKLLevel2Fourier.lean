@@ -76,7 +76,7 @@ theorem fs_degree_to_undegree {u u' : ℝ} (hu1 : u < 1) (hlt : u' < u) (m : ℕ
   rw [le_div_iff₀ hdpos]
   nlinarith [hlever, pow_nonneg hx m]
 
-theorem bkt2f_targetWeight_levelGe2 [Nonempty ι] {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
+theorem bkt2f_targetWeight_levelGe2 {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     (φ : ConfigSpace ι → Bool) {u' : ℝ} (hu'0 : 0 < u') (hu'1 : u' < 1)
     (hcap : 1 - u' ≤ 4 * p * (1 - p)) (k : ℕ) :
     ∑ S ∈ univ.filter (fun S : Finset ι => 2 ≤ S.card ∧ S.card ≤ k), (1 - u') ^ S.card
