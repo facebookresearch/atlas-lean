@@ -9,6 +9,8 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -45,8 +47,8 @@ convergence theorem remain separate developments.
 
 ## iv. References
 
-- [E. Ardonne, *CFT-course fall 2008, exercise set 6*, problems 2–3,
-  pp. 1–2][ardonne2008cftset6].
+- [E. Ardonne, *CFT-course fall 2008, exercise set 6*
+  (problems 2–3, pp. 1–2)][ardonne2008cftset6].
 - [P. Di Francesco, P. Mathieu and D. Sénéchal, *Conformal Field Theory*][difrancesco1997cft].
 
 Scope comparison credits Fedor K. Popov and Leonardo Rastelli's LeanVOA project.
@@ -98,16 +100,19 @@ lemma spinBlock_pos {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1) (hx : x ∈ Set.Ioo 
 
 /-! ## B. Derivatives and the BPZ equation -/
 
+/-- Closed form of the first derivative on the physical open interval. -/
 private noncomputable def firstDerivative (σ x : ℝ) : ℝ :=
   -σ / (8 * Real.sqrt (1 - x) * spinBlock σ x)
 
+/-- Closed form of the second derivative on the physical open interval. -/
 private noncomputable def secondDerivative (σ x : ℝ) : ℝ :=
   -σ / (16 * Real.sqrt (1 - x) ^ 3 * spinBlock σ x) -
     σ ^ 2 / (64 * Real.sqrt (1 - x) ^ 2 * spinBlock σ x ^ 3)
 
 private lemma hasDerivAt_sqrt_one_sub {x : ℝ} (hx : x < 1) :
     HasDerivAt (fun y : ℝ => Real.sqrt (1 - y)) (-1 / (2 * Real.sqrt (1 - x))) x := by
-  simpa using ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)).sqrt (by linarith)
+  simpa using ((hasDerivAt_const x (1 : ℝ)).sub (hasDerivAt_id x)).sqrt
+    (by change 1 - x ≠ 0; linarith)
 
 lemma hasDerivAt_spinBlock {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1) (hx : x ∈ Set.Ioo 0 1) :
     HasDerivAt (spinBlock σ) (-σ / (8 * Real.sqrt (1 - x) * spinBlock σ x)) x := by
@@ -162,7 +167,9 @@ private lemma bpz_expression (σ x u b : ℝ) (hu : u ≠ 0) (hb : b ≠ 0)
 
 /-- **The reduced Ising BPZ equation.** Both sign branches at `h = 1/16` solve the
 second-order differential equation, with actual first and second derivatives.
-Source: [E. Ardonne, *CFT-course fall 2008, exercise set 6*, problem 3][ardonne2008cftset6]. -/
+
+Source: [E. Ardonne, *CFT-course fall 2008, exercise set 6*
+(problem 3, pp. 1–2)][ardonne2008cftset6]. -/
 theorem spinBlock_bpz {σ x : ℝ} (hσ : σ = 1 ∨ σ = -1) (hx : x ∈ Set.Ioo 0 1) :
     bpzOperator (spinBlock σ) x = 0 := by
   have hu₀ := (Real.sqrt_pos.2 (show 0 < 1 - x by linarith [hx.2])).ne'
@@ -191,13 +198,16 @@ lemma blockPlus_sq {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
 
 lemma blockMinus_sq {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
     blockMinus x ^ 2 = (1 - Real.sqrt (1 - x)) / 2 := by
-  simpa [blockMinus] using spinBlock_sq (σ := -1) (Or.inr rfl) hx
+  simpa only [blockMinus, neg_one_mul, ← sub_eq_add_neg] using
+    spinBlock_sq (σ := -1) (Or.inr rfl) hx
 
 lemma blockMinus_le_blockPlus {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
     blockMinus x ≤ blockPlus x := by
   have hp := blockPlus_sq hx
   have hm := blockMinus_sq hx
-  nlinarith [spinBlock_nonneg 1 x, spinBlock_nonneg (-1) x, Real.sqrt_nonneg (1 - x)]
+  have hp₀ : 0 ≤ blockPlus x := spinBlock_nonneg 1 x
+  have hm₀ : 0 ≤ blockMinus x := spinBlock_nonneg (-1) x
+  exact (sq_le_sq₀ hm₀ hp₀).mp (by nlinarith [Real.sqrt_nonneg (1 - x)])
 
 lemma two_mul_blockPlus_mul_blockMinus {x : ℝ} (hx : x ∈ Set.Icc 0 1) :
     2 * blockPlus x * blockMinus x = Real.sqrt x := by
@@ -267,10 +277,12 @@ noncomputable def blockWronskian (x : ℝ) : ℝ :=
 theorem blockWronskian_eq {x : ℝ} (hx : x ∈ Set.Ioo 0 1) :
     blockWronskian x = 1 / (4 * Real.sqrt x * Real.sqrt (1 - x)) := by
   have hp := (hasDerivAt_spinBlock (σ := 1) (Or.inl rfl) hx).deriv
-  have hm := (hasDerivAt_spinBlock (σ := -1) (Or.inr rfl) hx).deriv
+  have hm : deriv blockMinus x = 1 / (8 * Real.sqrt (1 - x) * blockMinus x) := by
+    change deriv (spinBlock (-1)) x =
+      1 / (8 * Real.sqrt (1 - x) * spinBlock (-1) x)
+    simpa only [neg_neg] using
+      (hasDerivAt_spinBlock (σ := -1) (Or.inr rfl) hx).deriv
   change deriv blockPlus x = -1 / (8 * Real.sqrt (1 - x) * blockPlus x) at hp
-  norm_num at hm
-  change deriv blockMinus x = 1 / (8 * Real.sqrt (1 - x) * blockMinus x) at hm
   have hu₀ := (Real.sqrt_pos.2 (show 0 < 1 - x by linarith [hx.2])).ne'
   have hp₀ := (spinBlock_pos (σ := 1) (Or.inl rfl) hx).ne'
   have hm₀ := (spinBlock_pos (σ := -1) (Or.inr rfl) hx).ne'
