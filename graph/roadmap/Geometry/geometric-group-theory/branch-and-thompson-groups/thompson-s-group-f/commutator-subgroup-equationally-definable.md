@@ -1,10 +1,9 @@
 # The commutator subgroup of Thompson's group F is equationally definable
 
-Let $F$ be [Thompson's group](thompson-f.md). Its [commutator subgroup](../../../../GroupTheory/commutators-and-engel-conditions/commutator-subgroup.md) $[F,F]$ is [equationally definable](equationally-definable-subsets.md) in $F$.
+Let $F$ be Thompson's group, $F=\langle x_0,x_1\mid [x_0x_1^{-1},x_0^{-1}x_1x_0]=[x_0x_1^{-1},x_0^{-2}x_1x_0^2]=1\rangle$, where $[a,b]=aba^{-1}b^{-1}$. Its [commutator subgroup](../../../../GroupTheory/commutators-and-engel-conditions/commutator-subgroup.md) $[F,F]$ is [equationally definable](equationally-definable-subsets.md) in $F$.
 
 ## Depends on
 
-- [Thompson's group F by its standard presentation](thompson-f.md)
 - [Commutator subgroup of a group](../../../../GroupTheory/commutators-and-engel-conditions/commutator-subgroup.md)
 - [Equationally definable subsets of a group](equationally-definable-subsets.md)
 

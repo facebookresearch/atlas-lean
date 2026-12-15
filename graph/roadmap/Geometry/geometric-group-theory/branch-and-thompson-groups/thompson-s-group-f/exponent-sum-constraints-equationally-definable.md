@@ -1,6 +1,6 @@
 # Exponent-sum constraints in Thompson's group F are equationally definable
 
-Let $F$ be [Thompson's group](thompson-f.md), with its standard generators $x_0,x_1$. For $i\in\{0,1\}$ and $g\in F$, write $\mathrm{expsum}_{x_i}(g)\in\mathbb Z$ for the exponent sum of $x_i$ in a word in $x_0,x_1$ representing $g$.
+Let $F$ be Thompson's group, $F=\langle x_0,x_1\mid [x_0x_1^{-1},x_0^{-1}x_1x_0]=[x_0x_1^{-1},x_0^{-2}x_1x_0^2]=1\rangle$, where $[a,b]=aba^{-1}b^{-1}$, with its standard generators $x_0,x_1$. For $i\in\{0,1\}$ and $g\in F$, write $\mathrm{expsum}_{x_i}(g)\in\mathbb Z$ for the exponent sum of $x_i$ in a word in $x_0,x_1$ representing $g$.
 
 The following sets are [equationally definable](equationally-definable-subsets.md) in $F$:
 
@@ -12,7 +12,6 @@ The following sets are [equationally definable](equationally-definable-subsets.m
 
 ## Depends on
 
-- [Thompson's group F by its standard presentation](thompson-f.md)
 - [Equationally definable subsets of a group](equationally-definable-subsets.md)
 
 ## Proof depends on
