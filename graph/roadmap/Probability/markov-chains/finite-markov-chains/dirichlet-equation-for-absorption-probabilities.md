@@ -23,9 +23,12 @@ for $B=\varnothing$ or $B=A$, $h$ is respectively constant zero or one.
 ## Proof depends on
 
 - [Markov property of the path law](../markov-and-strong-markov-properties/markov-property-full.md)
-- [Geometric tail of the absorption time](geometric-tail-of-the-absorption-time.md)
-- [Discrete Dynkin martingale](../markov-and-strong-markov-properties/martingale-dynkin.md)
-- [Optional stopping at bounded stopping times](../../martingales/optional-stopping-theorem/expected-stopped-value-eq.md)
+
+## Informally uses
+
+- [Geometric tail of the absorption time](geometric-tail-of-the-absorption-time.md): the direct uniqueness argument below lets $n\to\infty$ in $\mathbb P_x(T>n)$.
+- [Discrete Dynkin martingale](../markov-and-strong-markov-properties/martingale-dynkin.md): in that argument, $d(X_n)$ is a martingale.
+- [Optional stopping at bounded stopping times](../../martingales/optional-stopping-theorem/expected-stopped-value-eq.md): in that argument, the martingale is stopped at $n\wedge T$.
 
 ## Proof
 
