@@ -80,7 +80,8 @@ Source: [P. Deligne, *Théorie de Hodge, II* (Theorem 1.2.10 and Lemma 1.2.11, p
 Theorem 2.3.5 and its rational variant (2.3.8), pp. 30–31)][deligne1971hodge].
 
 Source: [B. Bakker, Y. Brunebarbe, B. Klingler and J. Tsimerman, *Definability of mixed period
-maps* (Lemma 3.4, for the precise lower-index rectangle and functoriality)][bakker2023mixed]. -/
+maps* (Lemma 3.4, manuscript p. 5, for the lower-index rectangle and
+functoriality)][bakker2023mixed]. -/
 public theorem_wanted deligne_strictness :
     (∃ I : (A : RationalMHS) → ℤ × ℤ → Submodule ℂ A.cmp.complexSpace,
       (∀ A, IsDeligneBigrading A (I A)) ∧

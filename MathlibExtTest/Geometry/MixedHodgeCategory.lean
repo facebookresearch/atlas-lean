@@ -91,6 +91,50 @@ private def pureOneOne : MixedHodgeStructure C where
 
 private def P : RationalMHS := ⟨V, C, pureOneOne C⟩
 
+private theorem subquotient_has_nonzero {K X : Type} [Field K] [AddCommGroup X] [Module K X]
+    {U D : Submodule K X} (hU : U = ⊤) (hD : D = ⊥) (x : X) (hx : x ≠ 0) :
+    ∃ y : U ⧸ D.comap U.subtype, y ≠ 0 := by
+  have hxU : x ∈ U := hU ▸ Submodule.mem_top
+  refine ⟨Submodule.Quotient.mk ⟨x, hxU⟩, fun h ↦ hx ?_⟩
+  have hd : x ∈ D := (Submodule.Quotient.mk_eq_zero (D.comap U.subtype)).mp h
+  exact (Submodule.mem_bot K).mp (hD ▸ hd)
+
+private theorem subquotient_eq_zero {K X : Type} [Field K] [AddCommGroup X] [Module K X]
+    {U D : Submodule K X} (h : U ≤ D) (y : U ⧸ D.comap U.subtype) : y = 0 := by
+  obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective (D.comap U.subtype) y
+  exact (Submodule.Quotient.mk_eq_zero (D.comap U.subtype)).mpr (h v.property)
+
+-- At the Hodge jump, `F¹` is the whole space and `F²` is zero.
+example (x : C.complexSpace) (hx : x ≠ 0) :
+    ∃ y : (RationalMHS.grHodge 1).obj (P C), y ≠ 0 := by
+  let U : Submodule ℂ C.complexSpace := (P C).hodge.F 1
+  let D : Submodule ℂ C.complexSpace := (P C).hodge.F 2
+  change ∃ y : U ⧸ D.comap U.subtype, y ≠ 0
+  exact subquotient_has_nonzero rfl rfl x hx
+
+-- Below the jump, `F⁰` and `F¹` coincide.
+example (y : (RationalMHS.grHodge 0).obj (P C)) : y = 0 := by
+  let U : Submodule ℂ C.complexSpace := (P C).hodge.F 0
+  let D : Submodule ℂ C.complexSpace := (P C).hodge.F 1
+  let z : U ⧸ D.comap U.subtype := y
+  change z = 0
+  exact subquotient_eq_zero (show U ≤ D from le_rfl) z
+
+-- At the weight jump, `W₂` is the whole space and `W₁` is zero.
+example (x : V) (hx : x ≠ 0) : ∃ y : (RationalMHS.grWeight 2).obj (P C), y ≠ 0 := by
+  let U : Submodule ℚ V := (P C).hodge.W 2
+  let D : Submodule ℚ V := (P C).hodge.W 1
+  change ∃ y : U ⧸ D.comap U.subtype, y ≠ 0
+  exact subquotient_has_nonzero rfl rfl x hx
+
+-- Above the jump, `W₃` and `W₂` coincide.
+example (y : (RationalMHS.grWeight 3).obj (P C)) : y = 0 := by
+  let U : Submodule ℚ V := (P C).hodge.W 3
+  let D : Submodule ℚ V := (P C).hodge.W 2
+  let z : U ⧸ D.comap U.subtype := y
+  change z = 0
+  exact subquotient_eq_zero (show U ≤ D from le_rfl) z
+
 -- The bidegree `(p,m)=(1,2)` contains the `(1,1)` component.
 -- Reversing `p` and `m`, or taking `Wₘ` instead of `Wₘ₋₁` in the denominator, kills it.
 example (x : C.complexSpace) (hx : x ≠ 0) :
