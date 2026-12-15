@@ -147,8 +147,9 @@ noncomputable def Vw (ε q p c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
 
 /-- **Environmental-intake coupling block.**
 
-The coupling from `(E, I, Z)` to `(T*, V)` has the single nonzero entry `-η'(0) / ε` in the
-`V` row and `Z` column; the factor `1 / ε` carries the fast time scale.
+The coupling from `(E, I, Z)` to `(T*, V)` has only one entry that can be nonzero:
+`-η'(0) / ε` (Lean's `deriv η 0`), in the `V` row and `Z` column; the factor `1 / ε` carries
+the fast time scale.
 
 Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
 (Eq. (3))][wang2022multiscale]. -/
@@ -325,34 +326,20 @@ private theorem lt_qssPositiveRoot_of_qssPoly_neg (c κ d K y V : ℝ) (hc : 0 <
 
 private theorem qssRoot_strictMonoOn (η : ℝ → ℝ) (c κ d K : ℝ)
     (hc : 0 < c) (hκ : 0 < κ) (hd : 0 < d)
-    (hη0 : η 0 = 0) (hηpos : ∀ Z : ℝ, 0 < Z → 0 < η Z)
-    (hη_smooth : ContDiff ℝ 2 η)
-    (hη'_nonneg : ∀ Z : ℝ, 0 ≤ Z → 0 ≤ deriv η Z)
-    (hη'_pos : ∀ Z : ℝ, 0 < Z → 0 < deriv η Z)
-    (hη_diff0 : DifferentiableAt ℝ η 0) :
+    (hηpos : ∀ Z : ℝ, 0 < Z → 0 < η Z)
+    (hη'_pos : ∀ Z : ℝ, 0 < Z → 0 < deriv η Z) :
     StrictMonoOn (fun Z => qssPositiveRoot c κ d K (η Z)) (Set.Ioi (0 : ℝ)) := by
-  have hηcont : ContinuousOn η (Set.Ici (0 : ℝ)) := by
+  have hηcont : ContinuousOn η (Set.Ioi (0 : ℝ)) := by
     intro x hx
-    rcases eq_or_lt_of_le hx with rfl | hx
-    · exact hη_diff0.continuousAt.continuousWithinAt
-    · exact (differentiableAt_of_deriv_ne_zero (hη'_pos x hx).ne').continuousAt.continuousWithinAt
-  have hηmono : MonotoneOn η (Set.Ici (0 : ℝ)) :=
-    monotoneOn_of_deriv_nonneg (convex_Ici 0) hηcont
-      (hη_smooth.differentiable (by norm_num)).differentiableOn (by
-        intro x hx
-        exact hη'_nonneg x (le_of_lt (by simpa only [interior_Ici, Set.mem_Ioi] using hx)))
-  have hηnonneg : ∀ Z : ℝ, 0 ≤ Z → 0 ≤ η Z := by
-    intro Z hZ
-    rw [← hη0]
-    exact hηmono (by simp) hZ hZ
-  have hηstrict : StrictMonoOn η (Set.Ici (0 : ℝ)) :=
-    strictMonoOn_of_deriv_pos (convex_Ici 0) hηcont (by
+    exact (differentiableAt_of_deriv_ne_zero (hη'_pos x hx).ne').continuousAt.continuousWithinAt
+  have hηstrict : StrictMonoOn η (Set.Ioi (0 : ℝ)) :=
+    strictMonoOn_of_deriv_pos (convex_Ioi 0) hηcont (by
       intro x hx
-      exact hη'_pos x (by simpa only [interior_Ici, Set.mem_Ioi] using hx))
+      exact hη'_pos x (by simpa only [interior_Ioi, Set.mem_Ioi] using hx))
   intro x hx z hz hxz
-  have hηxz : η x < η z := hηstrict hx.le hz.le hxz
+  have hηxz : η x < η z := hηstrict hx hz hxz
   have hfxpos := qss_positiveRoot_pos c κ d K (η x) hc hκ hd (hηpos x hx)
-  have hroot := qssPoly_positiveRoot c κ d K (η x) hc hκ hd (hηnonneg x hx.le)
+  have hroot := qssPoly_positiveRoot c κ d K (η x) hc hκ hd (hηpos x hx).le
   have hQneg : qssPoly c κ d K (η z) (qssPositiveRoot c κ d K (η x)) < 0 := by
     rw [show qssPoly c κ d K (η z) (qssPositiveRoot c κ d K (η x)) =
       qssPoly c κ d K (η x) (qssPositiveRoot c κ d K (η x)) -
@@ -367,31 +354,23 @@ private theorem qssRoot_strictMonoOn (η : ℝ → ℝ) (c κ d K : ℝ)
 
 private theorem qssRoot_strictConcaveOn (η : ℝ → ℝ) (c κ d K : ℝ)
     (hc : 0 < c) (hκ : 0 < κ) (hd : 0 < d) (hK : 0 < K)
-    (hη0 : η 0 = 0) (hηpos : ∀ Z : ℝ, 0 < Z → 0 < η Z)
+    (hηpos : ∀ Z : ℝ, 0 < Z → 0 < η Z)
     (hη_smooth : ContDiff ℝ 2 η)
-    (hη'_nonneg : ∀ Z : ℝ, 0 ≤ Z → 0 ≤ deriv η Z)
     (hη''_nonpos : ∀ Z : ℝ, 0 ≤ Z → deriv (deriv η) Z ≤ 0)
-    (hη'_pos : ∀ Z : ℝ, 0 < Z → 0 < deriv η Z)
-    (hη_diff0 : DifferentiableAt ℝ η 0) :
+    (hη'_pos : ∀ Z : ℝ, 0 < Z → 0 < deriv η Z) :
     StrictConcaveOn ℝ (Set.Ioi (0 : ℝ))
       (fun Z => qssPositiveRoot c κ d K (η Z)) := by
   let f : ℝ → ℝ := fun Z => qssPositiveRoot c κ d K (η Z)
   change StrictConcaveOn ℝ (Set.Ioi (0 : ℝ)) f
   have hfmono : StrictMonoOn f (Set.Ioi (0 : ℝ)) := by
-    simpa only [f] using qssRoot_strictMonoOn η c κ d K hc hκ hd hη0 hηpos hη_smooth
-      hη'_nonneg hη'_pos hη_diff0
-  have hηcont : ContinuousOn η (Set.Ici (0 : ℝ)) := by
-    intro x hx
-    rcases eq_or_lt_of_le hx with rfl | hx
-    · exact hη_diff0.continuousAt.continuousWithinAt
-    · exact (differentiableAt_of_deriv_ne_zero (hη'_pos x hx).ne').continuousAt.continuousWithinAt
-  have hηconc : ConcaveOn ℝ (Set.Ici (0 : ℝ)) η := by
-    apply concaveOn_of_deriv2_nonpos (convex_Ici 0) hηcont
+    simpa only [f] using qssRoot_strictMonoOn η c κ d K hc hκ hd hηpos hη'_pos
+  have hηconc : ConcaveOn ℝ (Set.Ioi (0 : ℝ)) η := by
+    apply concaveOn_of_deriv2_nonpos (convex_Ioi 0) hη_smooth.continuous.continuousOn
       (hη_smooth.differentiable (by norm_num)).differentiableOn
       hη_smooth.differentiable_deriv_two.differentiableOn
     intro z hz
     change deriv (deriv η) z ≤ 0
-    exact hη''_nonpos z (le_of_lt (by simpa only [interior_Ici, Set.mem_Ioi] using hz))
+    exact hη''_nonpos z (le_of_lt (by simpa only [interior_Ioi, Set.mem_Ioi] using hz))
   refine ⟨convex_Ioi 0, ?_⟩
   intro x hx y hy hxy a b ha hb hab
   have hzt : 0 < a * x + b * y := by
@@ -435,7 +414,7 @@ private theorem qssRoot_strictConcaveOn (η : ℝ → ℝ) (c κ d K : ℝ)
     nlinarith [hrely]
   have hηcombo : yt ≤ η (a * x + b * y) := by
     dsimp [yt]
-    simpa only [smul_eq_mul] using hηconc.2 hx.le hy.le ha.le hb.le hab
+    simpa only [smul_eq_mul] using hηconc.2 hx hy ha.le hb.le hab
   have hweighted : Xx * Xy * qssPoly c κ d K yt Vt =
       -K * κ * d * a * b * (Vx - Vy) ^ 2 := by
     dsimp [yt, Vt]
@@ -671,10 +650,10 @@ theorem multiscale_R0
     (hβE : 0 < βE 0 0) (hβI : 0 < βI 0 0) (hβZ : 0 < βZ 0)
     (hη0 : η 0 = 0) (hηpos : ∀ Z : ℝ, 0 < Z → 0 < η Z)
     (hη_smooth : ContDiff ℝ 2 η)
-    (hη'_nonneg : ∀ Z : ℝ, 0 ≤ Z → 0 ≤ deriv η Z)
+    (_hη'_nonneg : ∀ Z : ℝ, 0 ≤ Z → 0 ≤ deriv η Z)
     (hη''_nonpos : ∀ Z : ℝ, 0 ≤ Z → deriv (deriv η) Z ≤ 0)
     (hη'_pos : ∀ Z : ℝ, 0 < Z → 0 < deriv η Z)
-    (hη_diff0 : DifferentiableAt ℝ η 0) :
+    (_hη_diff0 : DifferentiableAt ℝ η 0) :
     modelField βE βI βZ η Λ μ α ω γ ξE ξI δ b κ d q p c ε (dfe Λ μ b d) = 0
       ∧ R0 (Fb βE βI βZ Λ μ) (Vb α μ ω γ ξE ξI δ)
           = R0E βE Λ μ α + R0I βI Λ μ α ω γ + R0Z βZ Λ μ α ω γ ξE ξI δ
@@ -697,11 +676,10 @@ theorem multiscale_R0
   let f : ℝ → ℝ := fun Z => qssPositiveRoot c κ d K (η Z)
   have hK : 0 < K := by dsimp [K]; positivity
   have hfmono : StrictMonoOn f (Set.Ioi (0 : ℝ)) := by
-    simpa only [f] using qssRoot_strictMonoOn η c κ d K hc hκ hd hη0 hηpos hη_smooth
-      hη'_nonneg hη'_pos hη_diff0
+    simpa only [f] using qssRoot_strictMonoOn η c κ d K hc hκ hd hηpos hη'_pos
   have hfconc : StrictConcaveOn ℝ (Set.Ioi (0 : ℝ)) f := by
-    simpa only [f] using qssRoot_strictConcaveOn η c κ d K hc hκ hd hK hη0 hηpos
-      hη_smooth hη'_nonneg hη''_nonpos hη'_pos hη_diff0
+    simpa only [f] using qssRoot_strictConcaveOn η c κ d K hc hκ hd hK hηpos hη_smooth
+      hη''_nonpos hη'_pos
   refine ⟨?_, between_formula βE βI βZ Λ μ α ω γ ξE ξI δ hΛ hμ hα hω hγ hξE
     hξI hδ hβE hβI hβZ, within_formula ε κ b d q p c hε hκ hb hd hq hp hc,
     full_formula βE βI βZ η Λ μ α ω γ ξE ξI δ b κ d q p c ε hμ hα hω hγ hδ
