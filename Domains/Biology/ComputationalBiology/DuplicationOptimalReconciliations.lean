@@ -144,9 +144,9 @@ variable {G S : Type*} [Fintype G] [Fintype S] {TG : RootedBinTree G} {TS : Root
 /-- **The LCA reconciliation is the least reconciliation.** Let $G$ and $S$ be rooted binary trees
 (a gene tree and a species tree), and let $\mathrm{lab}$ label the leaves of $G$ with vertices of
 $S$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in $S$. A reconciliation
-(`IsReconciliation`) is a map $f$ from the vertices of $G$ to those of $S$ that sends each leaf to
+is a map $f$ from the vertices of $G$ to those of $S$ that sends each leaf to
 its label and has $f(v) \le f(w)$ whenever $w$ is $v$ or an ancestor of $v$. Let $M$ be the LCA
-reconciliation (`IsLCAReconciliation`): it sends each leaf to its label and each internal vertex
+reconciliation: it sends each leaf to its label and each internal vertex
 to the least common ancestor-or-self of the images of its children. Then:
 
 1. $M$ is a reconciliation;
@@ -198,7 +198,7 @@ private theorem isDup_of_lt {f : G → S} (hf : IsReconciliation TG TS lab f) {u
 tree and a species tree), let $f$ map the vertices of $G$ to those of $S$, and let $u$ be a vertex
 of $G$ with two distinct children $u_1, u_2$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$
 in $S$, and $a < b$ when $a \le b$ and $a \ne b$. The vertex $u$ is a duplication under $f$
-(`IsDup`) when $f(u)$ is the image of a child of $u$, or the paths from $f(u)$ down to the images
+when $f(u)$ is the image of a child of $u$, or the paths from $f(u)$ down to the images
 of its two children share an edge. Then $u$ is a duplication under $f$ if and only if
 $f(u) \in \{f(u_1), f(u_2)\}$ or some vertex $s$ of $S$ satisfies $f(u_1) \le s$, $f(u_2) \le s$
 and $s < f(u)$.
@@ -245,11 +245,11 @@ private theorem isDup_of_ne_lca {M f : G → S} (hM : IsLCAReconciliation TG TS 
 /-- **A vertex that is not a duplication is mapped as by the LCA reconciliation.** Let $G$ and $S$
 be rooted binary trees (a gene tree and a species tree), and let $\mathrm{lab}$ label the leaves of
 $G$ with vertices of $S$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in $S$. A
-reconciliation (`IsReconciliation`) is a map $f$ from the vertices of $G$ to those of $S$ that
+reconciliation is a map $f$ from the vertices of $G$ to those of $S$ that
 sends each leaf to its label and has $f(v) \le f(w)$ whenever $w$ is $v$ or an ancestor of $v$. A
-vertex $u$ of $G$ is a duplication under $f$ (`IsDup`) when $u$ is internal and $f(u)$ is the
+vertex $u$ of $G$ is a duplication under $f$ when $u$ is internal and $f(u)$ is the
 image of a child of $u$, or the paths from $f(u)$ down to the images of its two children share an
-edge. Let $M$ be the LCA reconciliation (`IsLCAReconciliation`), which sends each leaf to its label
+edge. Let $M$ be the LCA reconciliation, which sends each leaf to its label
 and each internal vertex to the least common ancestor-or-self of the images of its children, and
 let $f$ be a reconciliation. If a vertex $u$ of $G$ is not a duplication under $f$, then:
 
@@ -299,12 +299,12 @@ private theorem isDup_mono {f' f : G → S} (hf' : IsReconciliation TG TS lab f'
 /-- **Duplications only grow as a reconciliation moves up.** Let $G$ and $S$ be rooted binary trees
 (a gene tree and a species tree), and let $\mathrm{lab}$ label the leaves of $G$ with vertices of
 $S$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in $S$. A reconciliation
-(`IsReconciliation`) is a map $g$ from the vertices of $G$ to those of $S$ that sends each leaf to
+is a map $g$ from the vertices of $G$ to those of $S$ that sends each leaf to
 its label and has $g(v) \le g(w)$ whenever $w$ is $v$ or an ancestor of $v$. A vertex $u$ of $G$
-is a duplication under $g$ (`IsDup`) when $u$ is internal and $g(u)$ is the image of a child of
+is a duplication under $g$ when $u$ is internal and $g(u)$ is the image of a child of
 $u$, or the paths from $g(u)$ down to the images of its two children share an edge. Let
-$\delta_g(u) \in \{0, 1\}$ be $1$ exactly when $u$ is a duplication under $g$ (`dupIndicator`),
-and $\mathrm{gd}(g) = \sum_u \delta_g(u)$ the duplication cost (`gd`). Let $f'$ and $f$ be
+$\delta_g(u) \in \{0, 1\}$ be $1$ exactly when $u$ is a duplication under $g$,
+and $\mathrm{gd}(g) = \sum_u \delta_g(u)$ the duplication cost. Let $f'$ and $f$ be
 reconciliations with $f'(v) \le f(v)$ for every vertex $v$ of $G$. Then:
 
 1. $\delta_{f'}(u) \le \delta_f(u)$ at every vertex $u$ of $G$;
@@ -353,7 +353,7 @@ open Classical in
 /-- **The maximal duplication-optimal reconciliation (for the LCA reconciliation $M$).** Let $G$
 and $S$ be rooted binary trees (a gene tree and a species tree), let $M$ map the vertices of $G$ to
 those of $S$, and write $a \le b$ when $b$ is $a$ or an ancestor of $a$ (in either tree) and $a < b$
-when $a \le b$ and $a \ne b$. A vertex $u$ of $G$ is a duplication under $M$ (`IsDup`) when $u$ is
+when $a \le b$ and $a \ne b$. A vertex $u$ of $G$ is a duplication under $M$ when $u$ is
 internal and $M(u)$ is the image of a child of $u$, or the paths from $M(u)$ down to the images of
 its two children share an edge. The map $M^*$ sends a vertex $u$ of $G$:
 
@@ -476,11 +476,11 @@ private theorem mStar_spec_parent {M : G → S} (hM : IsLCAReconciliation TG TS 
 /-- **The recursion of the maximal duplication-optimal reconciliation.** Let $G$ and $S$ be rooted
 binary trees (a gene tree and a species tree), and let $\mathrm{lab}$ label the leaves of $G$ with
 vertices of $S$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in $S$, and $a < b$ when
-$a \le b$ and $a \ne b$. A vertex $u$ of $G$ is a duplication under a map $f$ (`IsDup`) when $u$ is
+$a \le b$ and $a \ne b$. A vertex $u$ of $G$ is a duplication under a map $f$ when $u$ is
 internal and $f(u)$ is the image of a child of $u$, or the paths from $f(u)$ down to the images of
-its two children share an edge. Let $M$ be the LCA reconciliation (`IsLCAReconciliation`), which
+its two children share an edge. Let $M$ be the LCA reconciliation, which
 sends each leaf to its label and each internal vertex to the least common ancestor-or-self of the
-images of its children. The map $M^*$ (`mStar`) built from $M$ agrees with $M$ at every vertex that
+images of its children. The map $M^*$ built from $M$ agrees with $M$ at every vertex that
 is not a duplication under $M$, and sends a duplication $u$ of $M$ to the greatest vertex $s$ of $S$
 with $M(u) \le s$ and $s < M(w)$ for every proper ancestor $w$ of $u$ in $G$ that is not a
 duplication under $M$, when one exists, and to $M(u)$ otherwise. Then:
@@ -569,17 +569,17 @@ private theorem isDup_mStar_iff {M : G → S} (hM : IsLCAReconciliation TG TS la
 /-- **The maximal duplication-optimal reconciliation has the duplications of the LCA one.** Let $G$
 and $S$ be rooted binary trees (a gene tree and a species tree), and let $\mathrm{lab}$ label the
 leaves of $G$ with vertices of $S$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$ in $S$,
-and $a < b$ when $a \le b$ and $a \ne b$. A reconciliation (`IsReconciliation`) is a map $f$ from
+and $a < b$ when $a \le b$ and $a \ne b$. A reconciliation is a map $f$ from
 the vertices of $G$ to those of $S$ that sends each leaf to its label and has $f(v) \le f(w)$
 whenever $w$ is $v$ or an ancestor of $v$. A vertex $u$ of $G$ is a duplication under a map $f$
-(`IsDup`) when $u$ is internal and $f(u)$ is the image of a child of $u$, or the paths from $f(u)$
-down to the images of its two children share an edge. Let $M$ be the LCA reconciliation
-(`IsLCAReconciliation`), which sends each leaf to its label and each internal vertex to the least
-common ancestor-or-self of the images of its children. The map $M^*$ (`mStar`) built from $M$ agrees
+when $u$ is internal and $f(u)$ is the image of a child of $u$, or the paths from $f(u)$
+down to the images of its two children share an edge. Let $M$ be the LCA reconciliation,
+which sends each leaf to its label and each internal vertex to the least
+common ancestor-or-self of the images of its children. The map $M^*$ built from $M$ agrees
 with $M$ at every vertex that is not a duplication under $M$, and sends a duplication $u$ of $M$ to
 the greatest vertex $s$ of $S$ with $M(u) \le s$ and $s < M(w)$ for every proper ancestor $w$ of $u$
 in $G$ that is not a duplication under $M$, when one exists, and to $M(u)$ otherwise. Let
-$\mathrm{gd}(f)$ be the number of duplications under $f$ (`gd`). Then:
+$\mathrm{gd}(f)$ be the number of duplications under $f$. Then:
 
 1. $M^*$ is a reconciliation;
 2. $M(u) \le M^*(u)$ at every vertex $u$ of $G$;
@@ -604,18 +604,18 @@ theorem isReconciliation_mStar {M : G → S} (hM : IsLCAReconciliation TG TS lab
 /-- **The duplication-optimal reconciliations lie between the LCA and the maximal reconciliation.**
 Let $G$ and $S$ be rooted binary trees (a gene tree and a species tree), and let $\mathrm{lab}$
 label the leaves of $G$ with vertices of $S$. Write $a \le b$ when $b$ is $a$ or an ancestor of $a$
-in $S$, and $a < b$ when $a \le b$ and $a \ne b$. A reconciliation (`IsReconciliation`) is a map $f$
+in $S$, and $a < b$ when $a \le b$ and $a \ne b$. A reconciliation is a map $f$
 from the vertices of $G$ to those of $S$ that sends each leaf to its label and has $f(v) \le f(w)$
 whenever $w$ is $v$ or an ancestor of $v$. A vertex $u$ of $G$ is a duplication under a map $f$
-(`IsDup`) when $u$ is internal and $f(u)$ is the image of a child of $u$, or the paths from $f(u)$
-down to the images of its two children share an edge. Let $M$ be the LCA reconciliation
-(`IsLCAReconciliation`), which sends each leaf to its label and each internal vertex to the least
-common ancestor-or-self of the images of its children. The map $M^*$ (`mStar`) built from $M$ agrees
+when $u$ is internal and $f(u)$ is the image of a child of $u$, or the paths from $f(u)$
+down to the images of its two children share an edge. Let $M$ be the LCA reconciliation,
+which sends each leaf to its label and each internal vertex to the least
+common ancestor-or-self of the images of its children. The map $M^*$ built from $M$ agrees
 with $M$ at every vertex that is not a duplication under $M$, and sends a duplication $u$ of $M$ to
 the greatest vertex $s$ of $S$ with $M(u) \le s$ and $s < M(w)$ for every proper ancestor $w$ of $u$
 in $G$ that is not a duplication under $M$, when one exists, and to $M(u)$ otherwise. Call a
 reconciliation $f$ duplication-optimal when $\mathrm{gd}(f) \le \mathrm{gd}(g)$ for every
-reconciliation $g$, where $\mathrm{gd}$ is the number of duplications (`gd`), and write
+reconciliation $g$, where $\mathrm{gd}$ is the number of duplications, and write
 $f \preceq g$ when $f(u) \le g(u)$ at every vertex $u$ of $G$. Then:
 
 1. a reconciliation $f$ is duplication-optimal if and only if $M \preceq f$ and $f \preceq M^*$;
