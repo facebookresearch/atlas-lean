@@ -1,6 +1,6 @@
 # Anosov diffeomorphism of a compact connected manifold
 
-Let $M$ be a compact connected manifold with a Riemannian metric, and let $f:M\to M$ be a $C^{1+\alpha}$ diffeomorphism, meaning that its first derivative is Hölder continuous with exponent $\alpha>0$. Write $T_xM$ for the tangent space at $x$, $TM$ for the tangent bundle, $D_xf$ for the derivative, and $\|\cdot\|$ for the norm given by the metric.
+Let $M$ be a [compact](../../../Topology/topological-spaces/compact-space.md) connected manifold with a Riemannian metric, and let $f:M\to M$ be a $C^{1+\alpha}$ diffeomorphism, meaning that its first derivative is Hölder continuous with exponent $\alpha>0$. Write $T_xM$ for the tangent space at $x$, $TM$ for the tangent bundle, $D_xf$ for the derivative, and $\|\cdot\|$ for the norm given by the metric.
 
 The diffeomorphism $f$ is **Anosov** if there are continuous subbundles $E^s,E^u$ of $TM$ and constants $C>0$ and $\theta>1$ with the following properties.
 
@@ -24,15 +24,15 @@ $$
 \|D_x(f^{-n})w\|\le C\theta^{-n}\|w\|.
 $$
 
-Here $f^n$ and $f^{-n}$ are the iterates of $f$ and its inverse, respectively, and $f^0$ is the identity. The vector quantifiers include the zero vector, and the time quantifier includes $n=0$.
+Here $f^n$ and $f^{-n}$ are the iterates of $f$ and its inverse, respectively, and $f^0$ is the identity.
 
 ## Depends on
 
-None.
+- [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
-## Proof depends on
+## Expansion
 
-None.
+- Define smooth manifolds with a Riemannian metric, $C^{1+\alpha}$ diffeomorphisms and flows, tangent spaces, the tangent bundle and its continuous subbundles (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
 
 ## Sources
 
