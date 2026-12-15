@@ -22,3 +22,4 @@ This chapter develops the mod-$p$ Steenrod algebra $\mathcal{A}_p$, Milnor's dua
 - [First stable homotopy group of spheres and Hopf map](first-stable-stem-hopf-map.md)
 - [Second stable homotopy group of spheres](second-stable-stem-eta-squared.md)
 - [Third stable homotopy group of spheres and quaternionic Hopf map](third-stable-stem-quaternionic-hopf.md)
+- [E2-term and differentials of the mod-$p$ Adams spectral sequence for homotopy groups](adams-e2-term-homotopy-groups.md)
