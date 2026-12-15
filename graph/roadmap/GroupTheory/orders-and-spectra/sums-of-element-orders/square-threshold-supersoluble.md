@@ -28,15 +28,8 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 - [Subgroups of the symmetric group of degree three are supersoluble](degree-three-subgroups-supersoluble.md)
 - [The non-supersoluble subgroups of the symmetric group of degree four](degree-four-subgroups-not-supersoluble.md)
 - [The square-normalized element-order sum of the symmetric group of degree four](square-normalized-sum-symmetric-four.md)
-- Source step: induction on $|G|$ in the proof of Theorem 1.1(d), Section 2.
-- Source step: the choice $C=\langle x\rangle$ for $[G:\langle x\rangle]\in\{1,2\}$, and the choice $C=\operatorname{Core}_G(\langle x\rangle)$ for index $3$ or $4$ when this core is nontrivial (Theorem 1.1(d), proof in Section 2).
-- Source step: use the normal quotient bound to apply induction to $G/C$, then use cyclic-by-supersoluble closure (Theorem 1.1(d), proof in Section 2).
-- Source step: the core-free cases $\operatorname{Core}_G(\langle x\rangle)=1$ give embeddings in $S_3$ or $S_4$ through the coset action (Theorem 1.1(d), proof in Section 2).
-- Source step: the comparison $\sigma(S_4)=67/576<\sigma(A_4)=31/144<\sigma(G)$ in the core-free index-four case (Theorem 1.1(d), proof in Section 2).
 
 ## Expansion
-
-Supply proofs of the linked cyclic-index assertion, cyclic-by-supersoluble closure, supersolubility of every subgroup of $S_3$, classification of the non-supersoluble subgroups of $S_4$, and calculation of $\sigma(S_4)$. The induction on $|G|$ and its initial cases are source steps; its nontrivial cyclic normal subgroup reduction uses the linked normal quotient bound, followed by cyclic-by-supersoluble closure. The core-free cases use the linked coset-action results. This proof does not require Lucchini's bound.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # The square-normalized element-order sum of the symmetric group of degree four
 
-Let $S_4$ be the symmetric group on $\{1,2,3,4\}$. Its square-normalized element-order sum is
+Let $S_4$ be the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) on $\{1,2,3,4\}$. Its [square-normalized element-order sum](square-normalized-sum.md) is
 
 $$
 \sigma(S_4)=\frac{67}{576}.
@@ -14,11 +14,11 @@ $$
 
 ## Proof depends on
 
-- Source step: the displayed value for the symmetric group of degree four in the proof of Theorem 1.1(d), Section 2.
-
 ## Expansion
 
-Supply the missing calculation of the element-order sum of $S_4$ and its normalization by $|S_4|^2$.
+Prove that the [sum of element orders](sum-of-element-orders.md) satisfies $\psi(S_4)=67$ (Theorem 1.1(d), §2).
+
+Prove that $\sigma(S_4)=67/576$ (Theorem 1.1(d), §2).
 
 ## Sources
 

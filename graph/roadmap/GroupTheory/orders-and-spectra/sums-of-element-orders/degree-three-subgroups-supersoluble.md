@@ -1,6 +1,6 @@
 # Subgroups of the symmetric group of degree three are supersoluble
 
-Let $S_3$ be the symmetric group on $\{1,2,3\}$. Every [subgroup](../../group-basics/subgroup.md) $H\leq S_3$ is supersoluble.
+Let $S_3$ be the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) on $\{1,2,3\}$. Every [subgroup](../../group-basics/subgroup.md) $H\leq S_3$ is [supersoluble](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md).
 
 ## Depends on
 
@@ -10,11 +10,9 @@ Let $S_3$ be the symmetric group on $\{1,2,3\}$. Every [subgroup](../../group-ba
 
 ## Proof depends on
 
-- Source step: supersolubility in the core-free index-three case of the proof of Theorem 1.1(d), Section 2.
-
 ## Expansion
 
-Supply the missing subgroup argument showing that every subgroup of $S_3$ is supersoluble.
+Prove that every subgroup of $S_3$ is supersoluble (Theorem 1.1(d), §2).
 
 ## Sources
 

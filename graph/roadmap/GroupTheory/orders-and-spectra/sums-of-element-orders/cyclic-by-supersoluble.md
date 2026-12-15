@@ -1,6 +1,6 @@
 # Cyclic-by-supersoluble groups are supersoluble
 
-Let $G$ be a group and let $C\trianglelefteq G$ be a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [normal subgroup](../../group-basics/normal-subgroup.md). If the [quotient group](../../group-basics/quotient-group.md) $G/C$ is supersoluble, then $G$ is supersoluble.
+Let $G$ be a group and let $C\trianglelefteq G$ be a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [normal subgroup](../../group-basics/normal-subgroup.md). If the [quotient group](../../group-basics/quotient-group.md) $G/C$ is [supersoluble](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md), then $G$ is supersoluble.
 
 ## Depends on
 
@@ -11,11 +11,9 @@ Let $G$ be a group and let $C\trianglelefteq G$ be a [cyclic](../../group-basics
 
 ## Proof depends on
 
-- Source step: cyclic-by-supersoluble closure in the proof of Theorem 1.1(d), Section 2.
-
 ## Expansion
 
-Supply the missing proof that a cyclic normal subgroup and a supersoluble quotient imply supersolubility of the group.
+Prove that a group with a cyclic normal subgroup and a supersoluble quotient is supersoluble (Theorem 1.1(d), §2).
 
 ## Sources
 
