@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import WantedExt.Analysis.SokhotskiPlemeljWanted
+import MathlibExt.Analysis.Distribution.SokhotskiPlemelj
 
-/-! Check the complete theorem through its original import path. -/
+/-! Check the complete theorem through the proved library. -/
 
 open Filter MeasureTheory Set
 open scoped FourierTransform Real Topology

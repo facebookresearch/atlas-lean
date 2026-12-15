@@ -29,8 +29,10 @@ namespace MathlibExt.Analysis.Distribution
 
 open Complex
 
-/-- The Cauchy kernel with its pole below the real axis is represented by an
-exponentially damped inverse Fourier integral on the positive half-line. -/
+/-- **Damped Fourier integral of $1/(x + i\varepsilon)$.** For real $x$ and $\varepsilon > 0$,
+$1/(x + i\varepsilon) = -2\pi i \int_0^\infty e^{-2\pi\varepsilon w}\, e^{2\pi i x w}\, dw$.
+
+Derived here. -/
 public theorem inv_add_mul_I_eq_integral_Ioi (x ε : ℝ) (hε : 0 < ε) :
     1 / ((x : ℂ) + ε * I) =
       (-(2 * (Real.pi : ℂ) * I)) *
@@ -63,8 +65,10 @@ public theorem inv_add_mul_I_eq_integral_Ioi (x ε : ℝ) (hε : 0 < ε) :
   dsimp [a]
   field_simp
 
-/-- The Cauchy kernel with its pole above the real axis is represented by an
-exponentially damped inverse Fourier integral on the negative half-line. -/
+/-- **Damped Fourier integral of $1/(x - i\varepsilon)$.** For real $x$ and $\varepsilon > 0$,
+$1/(x - i\varepsilon) = 2\pi i \int_{-\infty}^0 e^{2\pi\varepsilon w}\, e^{2\pi i x w}\, dw$.
+
+Derived here. -/
 public theorem inv_sub_mul_I_eq_integral_Iio (x ε : ℝ) (hε : 0 < ε) :
     1 / ((x : ℂ) - ε * I) =
       (2 * (Real.pi : ℂ) * I) *
@@ -150,8 +154,13 @@ private theorem pairing_eq_setIntegral (a : ℝ) {s : Set ℝ} (hs : MeasurableS
 
 open PlemeljLimitTemperedDistributionWanted
 
-/-- The Fourier transform of the regularized positive Cauchy kernel, tested on a
-Schwartz function, is an exponentially damped density on the positive half-line. -/
+/-- **Fourier transform of $1/(x + i\varepsilon)$.** For $\varepsilon > 0$ and every
+complex-valued Schwartz function $\psi$ on $\mathbb R$,
+$\int_{\mathbb R} \hat\psi(x)/(x + i\varepsilon)\, dx$ equals
+$-2\pi i \int_0^\infty e^{-2\pi\varepsilon w}\, \psi(w)\, dw$, where
+$\hat\psi(x) = \int_{\mathbb R} e^{-2\pi i x w}\, \psi(w)\, dw$ is Mathlib's Fourier transform.
+
+Derived here. -/
 public theorem uPlusEps_fourier_apply (ε : ℝ) (hε : 0 < ε) (ψ : SchwartzMap ℝ ℂ) :
     uPlusEps ε (𝓕 ψ) = -(2 * (Real.pi : ℂ) * I) *
       ∫ w : ℝ in Ioi 0, (Real.exp (-2 * Real.pi * ε * w) : ℂ) * ψ w := by
@@ -163,8 +172,13 @@ public theorem uPlusEps_fourier_apply (ε : ℝ) (hε : 0 < ε) (ψ : SchwartzMa
   · intro x
     simpa only [one_div] using inv_add_mul_I_eq_integral_Ioi x ε hε
 
-/-- The Fourier transform of the regularized negative Cauchy kernel, tested on a
-Schwartz function, is an exponentially damped density on the negative half-line. -/
+/-- **Fourier transform of $1/(x - i\varepsilon)$.** For $\varepsilon > 0$ and every
+complex-valued Schwartz function $\psi$ on $\mathbb R$,
+$\int_{\mathbb R} \hat\psi(x)/(x - i\varepsilon)\, dx$ equals
+$2\pi i \int_{-\infty}^0 e^{2\pi\varepsilon w}\, \psi(w)\, dw$, where
+$\hat\psi(x) = \int_{\mathbb R} e^{-2\pi i x w}\, \psi(w)\, dw$ is Mathlib's Fourier transform.
+
+Derived here. -/
 public theorem uMinusEps_fourier_apply (ε : ℝ) (hε : 0 < ε) (ψ : SchwartzMap ℝ ℂ) :
     uMinusEps ε (𝓕 ψ) = (2 * (Real.pi : ℂ) * I) *
       ∫ w : ℝ in Iio 0, (Real.exp (2 * Real.pi * ε * w) : ℂ) * ψ w := by
@@ -176,8 +190,18 @@ public theorem uMinusEps_fourier_apply (ε : ℝ) (hε : 0 < ε) (ψ : SchwartzM
   · intro x
     simpa only [one_div] using inv_sub_mul_I_eq_integral_Iio x ε hε
 
-/-- Both regularized Cauchy kernels exist as tempered distributions with the
-specified Fourier pairings. -/
+/-- **The regularized Cauchy kernels as tempered distributions.** For $\varepsilon > 0$ there are
+tempered distributions $u_+^\varepsilon$ and $u_-^\varepsilon$ on $\mathbb R$ such that
+$\langle u_\pm^\varepsilon, \varphi\rangle = \int_{\mathbb R} \varphi(x)/(x \pm i\varepsilon)\, dx$
+for every complex-valued Schwartz function $\varphi$, and, for every Schwartz function $\psi$,
+$\langle \widehat{u_+^\varepsilon}, \psi\rangle$ equals
+$-2\pi i \int_0^\infty e^{-2\pi\varepsilon w}\, \psi(w)\, dw$ and
+$\langle \widehat{u_-^\varepsilon}, \psi\rangle$ equals
+$2\pi i \int_{-\infty}^0 e^{2\pi\varepsilon w}\, \psi(w)\, dw$. Here the Fourier transform of a
+tempered distribution $u$ is $\langle \hat u, \psi\rangle = \langle u, \hat\psi\rangle$, with
+Mathlib's $\hat\psi(x) = \int_{\mathbb R} e^{-2\pi i x w}\, \psi(w)\, dw$.
+
+Derived here. -/
 public theorem exists_cauchyKernels_fourier (ε : ℝ) (hε : 0 < ε) :
     ∃ uPlusε uMinusε : TemperedDistribution ℝ ℂ,
       (∀ φ : SchwartzMap ℝ ℂ, uPlusε φ = uPlusEps ε φ) ∧
@@ -216,8 +240,15 @@ private theorem tendsto_setDamping (a : ℝ) {s : Set ℝ} (hs : MeasurableSet s
     have ht := hc.continuousAt (x := (0 : ℝ))
     simpa using ht.tendsto.mono_left (nhdsWithin_le_nhds (s := Ioi (0 : ℝ)))
 
-/-- The right-hand limit of the positive Cauchy kernels has Fourier density
-$-2\pi i$ on the positive half-line and vanishes on the negative half-line. -/
+/-- **Fourier transform of the positive boundary value.** Let $u$ be the tempered
+distribution obtained as $\varepsilon\to0^+$ from the kernels $1/(x+i\varepsilon)$, with
+convergence tested against every complex Schwartz function on $\mathbb R$.
+Then $\langle\hat u,\psi\rangle=-2\pi i\int_0^\infty\psi(w)\,dw$ for every such $\psi$.
+For a complex-valued Schwartz function $\psi$ on $\mathbb R$, the Fourier transform
+of a tempered distribution acts by $\langle\hat u,\psi\rangle=\langle u,\hat\psi\rangle$,
+where $\hat\psi$ uses the kernel $e^{-2\pi i xw}$.
+
+Derived here. -/
 public theorem uPlus_fourier_apply {u : TemperedDistribution ℝ ℂ}
     (hu : ∀ φ : SchwartzMap ℝ ℂ,
       Tendsto (fun ε : ℝ => uPlusEps ε φ) (𝓝[>] 0) (𝓝 (u φ))) (ψ : SchwartzMap ℝ ℂ) :
@@ -229,8 +260,15 @@ public theorem uPlus_fourier_apply {u : TemperedDistribution ℝ ℂ}
   filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with ε hε
   exact (uPlusEps_fourier_apply ε (mem_Ioi.mp hε) ψ).symm
 
-/-- The right-hand limit of the negative Cauchy kernels has Fourier density
-$2\pi i$ on the negative half-line and vanishes on the positive half-line. -/
+/-- **Fourier transform of the negative boundary value.** Let $u$ be the tempered
+distribution obtained as $\varepsilon\to0^+$ from the kernels $1/(x-i\varepsilon)$, with
+convergence tested against every complex Schwartz function on $\mathbb R$.
+Then $\langle\hat u,\psi\rangle=2\pi i\int_{-\infty}^0\psi(w)\,dw$ for every such $\psi$.
+For a complex-valued Schwartz function $\psi$ on $\mathbb R$, the Fourier transform
+of a tempered distribution acts by $\langle\hat u,\psi\rangle=\langle u,\hat\psi\rangle$,
+where $\hat\psi$ uses the kernel $e^{-2\pi i xw}$.
+
+Derived here. -/
 public theorem uMinus_fourier_apply {u : TemperedDistribution ℝ ℂ}
     (hu : ∀ φ : SchwartzMap ℝ ℂ,
       Tendsto (fun ε : ℝ => uMinusEps ε φ) (𝓝[>] 0) (𝓝 (u φ))) (ψ : SchwartzMap ℝ ℂ) :
@@ -242,7 +280,12 @@ public theorem uMinus_fourier_apply {u : TemperedDistribution ℝ ℂ}
   filter_upwards [self_mem_nhdsWithin (a := (0 : ℝ)) (s := Ioi 0)] with ε hε
   exact (uMinusEps_fourier_apply ε (mem_Ioi.mp hε) ψ).symm
 
-/-- The jump of the two Cauchy boundary values is $-2\pi i\,\delta_0$. -/
+/-- **Jump of the Cauchy boundary values.** Let $u$ and $v$ be the tempered-distribution
+limits of $1/(x+i\varepsilon)$ and $1/(x-i\varepsilon)$, respectively, as $\varepsilon\to0^+$
+against every complex Schwartz function on $\mathbb R$. Then $u-v=-2\pi i\,\delta_0$,
+with $\delta_0$ the Dirac distribution at zero.
+
+Derived here. -/
 public theorem cauchyBoundary_sub_eq_delta {u v : TemperedDistribution ℝ ℂ}
     (hu : ∀ φ : SchwartzMap ℝ ℂ,
       Tendsto (fun ε : ℝ => uPlusEps ε φ) (𝓝[>] 0) (𝓝 (u φ)))
@@ -281,8 +324,16 @@ private theorem integral_sign_mul (ψ : SchwartzMap ℝ ℂ) :
         (ψ.integrable.indicator measurableSet_Iio), integral_indicator measurableSet_Ioi,
         integral_indicator measurableSet_Iio]
 
-/-- The symmetric mean of the Cauchy boundary values has Fourier density
-$-i\pi\operatorname{sgn}(w)$. -/
+/-- **Fourier transform of the mean of the Cauchy boundary values.** Let $u$ and $v$
+be the tempered-distribution limits of $1/(x+i\varepsilon)$ and $1/(x-i\varepsilon)$,
+respectively, as $\varepsilon\to0^+$ against every complex Schwartz function on $\mathbb R$.
+Then $\langle\widehat{(u+v)/2},\psi\rangle
+=-i\pi\int_{\mathbb R}\operatorname{sgn}(w)\,\psi(w)\,dw$ for every such $\psi$.
+For a complex-valued Schwartz function $\psi$ on $\mathbb R$, the Fourier transform
+of a tempered distribution acts by $\langle\hat u,\psi\rangle=\langle u,\hat\psi\rangle$,
+where $\hat\psi$ uses the kernel $e^{-2\pi i xw}$.
+
+Derived here. -/
 public theorem cauchyBoundary_mean_fourier_apply {u v : TemperedDistribution ℝ ℂ}
     (hu : ∀ φ : SchwartzMap ℝ ℂ,
       Tendsto (fun ε : ℝ => uPlusEps ε φ) (𝓝[>] 0) (𝓝 (u φ)))
@@ -335,8 +386,14 @@ private theorem dsupport_const_mul_setIntegral {s : Set ℝ} (hs : IsOpen s)
     rw [integral_complex_ofReal]
     exact_mod_cast hpos.ne'
 
-/-- The Fourier transform of the positive boundary value is supported on the
-closed positive half-line, including zero. -/
+/-- **Support of the Fourier transform of $1/(x + i0)$.** Let $u$ be a tempered distribution on
+$\mathbb R$ such that, for every complex-valued Schwartz function $\varphi$,
+$\langle u, \varphi\rangle$ is the limit as $\varepsilon \to 0^+$ of
+$\int_{\mathbb R} \varphi(x)/(x + i\varepsilon)\, dx$.
+Then the support of its Fourier transform $\hat u$, given by
+$\langle \hat u, \psi\rangle = \langle u, \hat\psi\rangle$, is exactly $[0, \infty)$.
+
+Derived here. -/
 public theorem uPlus_fourier_dsupport {u : TemperedDistribution ℝ ℂ}
     (hu : ∀ φ : SchwartzMap ℝ ℂ,
       Tendsto (fun ε : ℝ => uPlusEps ε φ) (𝓝[>] 0) (𝓝 (u φ))) :
@@ -345,8 +402,14 @@ public theorem uPlus_fourier_dsupport {u : TemperedDistribution ℝ ℂ}
   rw [dsupport_const_mul_setIntegral isOpen_Ioi, closure_Ioi]
   simp [Real.pi_ne_zero]
 
-/-- The Fourier transform of the negative boundary value is supported on the
-closed negative half-line, including zero. -/
+/-- **Support of the Fourier transform of $1/(x - i0)$.** Let $u$ be a tempered distribution on
+$\mathbb R$ such that, for every complex-valued Schwartz function $\varphi$,
+$\langle u, \varphi\rangle$ is the limit as $\varepsilon \to 0^+$ of
+$\int_{\mathbb R} \varphi(x)/(x - i\varepsilon)\, dx$.
+Then the support of its Fourier transform $\hat u$, given by
+$\langle \hat u, \psi\rangle = \langle u, \hat\psi\rangle$, is exactly $(-\infty, 0]$.
+
+Derived here. -/
 public theorem uMinus_fourier_dsupport {u : TemperedDistribution ℝ ℂ}
     (hu : ∀ φ : SchwartzMap ℝ ℂ,
       Tendsto (fun ε : ℝ => uMinusEps ε φ) (𝓝[>] 0) (𝓝 (u φ))) :
