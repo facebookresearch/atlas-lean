@@ -33,13 +33,14 @@ By contrast, over deterministic one-counter automata, model checking these logic
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [Purification for LTL with registers](purification-for-ltl-with-registers.md)
+- [Polynomial-time many-one reduction](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
 
 ## Expansion
 
 - Define first-order logic with data equality, $\mathrm{FO}^\Sigma(\sim,<,+1)$, over data words (Demri, Lazić and Sangnier, §2.3).
 - Define the finitary and infinitary model-checking problems of one-counter automata against first-order logic with data equality, with their restrictions to $n$ variables and to pure sentences (Demri, Lazić and Sangnier, §2.3).
 - Define weakly deterministic one-counter automata (Demri, Lazić and Sangnier, §4, before Theorem 21).
-- Define PSPACE-completeness under polynomial-time many-one reductions (used without definition in Demri, Lazić and Sangnier, Theorem 14).
+- Define PSPACE-completeness under [polynomial-time many-one reductions](../../../TheoryOfComputation/np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md) (used without definition in Demri, Lazić and Sangnier, Theorem 14).
 - Define the finitary satisfiability problem for LTL with registers (Demri, Lazić and Sangnier, §2.2).
 - Prove that finitary satisfiability of LTL with registers restricted to one register is decidable (used without proof in Demri, Lazić and Sangnier, Theorem 1, citing Demri and Lazić, Theorem 5.2).
 

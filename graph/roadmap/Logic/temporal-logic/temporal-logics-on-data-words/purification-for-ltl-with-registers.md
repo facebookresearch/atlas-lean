@@ -10,6 +10,10 @@ Given a [one-counter automaton](one-counter-automaton.md) $\mathcal A=(Q,q_I,\de
 - [Model checking one-counter automata against LTL with registers](model-checking-one-counter-automata-against-ltl-with-registers.md)
 - [Log-space computable functions](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space-computable.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Demri, R. Lazić and A. Sangnier, "Model checking memoryful linear-time logics over one-counter automata", *Theoretical Computer Science* 411(22–24), pp. 2298–2316, 2010, doi:[10.1016/j.tcs.2010.02.021](https://doi.org/10.1016/j.tcs.2010.02.021); read in arXiv:0810.5517v2 ([arXiv](https://arxiv.org/abs/0810.5517v2)), whose numbering is used: Lemma 5 (purification).

@@ -1,6 +1,6 @@
 # Model checking one-counter automata against LTL with registers
 
-Given a [one-counter automaton](one-counter-automaton.md) $\mathcal A=(Q,q_I,\delta,F)$, finite and infinite accepting runs of $\mathcal A$ can be viewed as finite and infinite data words over the alphabet $Q$. For a run $\rho$, the equivalence relation $\sim^\rho$ is defined by $i\sim^\rho j$ if and only if the counter value at position $i$ of $\rho$ equals the counter value at position $j$ of $\rho$.
+Given a [one-counter automaton](one-counter-automaton.md) $\mathcal A=(Q,q_I,\delta,F)$, finite and infinite accepting runs of $\mathcal A$ can be viewed as finite and infinite data words over the alphabet $Q$. For a run $\rho$, the [equivalence relation](../../../Order/ordered-sets/equivalence-relation.md) $\sim^\rho$ is defined by $i\sim^\rho j$ if and only if the counter value at position $i$ of $\rho$ equals the counter value at position $j$ of $\rho$.
 
 The finitary and infinitary existential model-checking problems over one-counter automata for LTL with registers, written $\mathrm{MC}(\mathrm{LTL})^{\ast}$ and $\mathrm{MC}(\mathrm{LTL})^\omega$, take as input a one-counter automaton $\mathcal A=(Q,q_I,\delta,F)$ and a sentence $\varphi$ in [LTL with registers](ltl-with-registers.md) over the alphabet $Q$; the question is whether there is a finite, respectively infinite, accepting run $\rho$ of $\mathcal A$ such that $\rho,0\models\varphi$. When the answer is yes, we write $\mathcal A\models^{\ast}\varphi$, respectively $\mathcal A\models^\omega\varphi$.
 
@@ -10,6 +10,11 @@ We write $\mathrm{MC}(\mathrm{LTL})^\alpha_n$ for the restriction of $\mathrm{MC
 
 - [One-counter automata](one-counter-automaton.md)
 - [LTL with registers](ltl-with-registers.md)
+- [Equivalence relation](../../../Order/ordered-sets/equivalence-relation.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 

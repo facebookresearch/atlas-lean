@@ -10,9 +10,17 @@ where $a\in\Sigma$ and $r$ ranges over the positive integers. Here $\mathsf X$ i
 
 An occurrence of ${\uparrow_r}$ within the scope of some freeze quantifier ${\downarrow_r}$ is bound by it; otherwise it is free. A sentence is a formula with no free occurrence of any ${\uparrow_r}$. Given a natural number $n>0$, we write $\mathrm{LTL}^{\downarrow,\Sigma}_n$ for the restriction of $\mathrm{LTL}^{\downarrow,\Sigma}$ to registers in $\{1,\dots,n\}$.
 
-Models are data words. A data word $w$ over $\Sigma$ is a non-empty finite or infinite word over $\Sigma$ together with an equivalence relation $\sim^w$ on its indices. We write $|w|$ for the length of $w$ and $w(i)$ for its letters, where $0\le i<|w|$.
+Models are data words. A data word $w$ over $\Sigma$ is a non-empty finite or infinite word over $\Sigma$ together with an [equivalence relation](../../../Order/ordered-sets/equivalence-relation.md) $\sim^w$ on its indices. We write $|w|$ for the length of $w$ and $w(i)$ for its letters, where $0\le i<|w|$.
 
 A register valuation $v$ for $w$ is a finite partial map from the positive integers to the indices of $w$. Whenever $v(r)$ is undefined, the formula ${\uparrow_r}$ is interpreted as false. For $0\le i<|w|$, the satisfaction relation is defined by the following clauses, with the usual semantics for negation and conjunction: $w,i\models_v a$ holds if and only if $w(i)=a$; $w,i\models_v{\uparrow_r}$ holds if and only if $r$ is in the domain of $v$ and $v(r)\sim^w i$; $w,i\models_v\mathsf X\varphi$ holds if and only if $i+1<|w|$ and $w,i+1\models_v\varphi$ holds; $w,i\models_v\varphi_1\mathrel{\mathsf U}\varphi_2$ holds if and only if for some $j$ with $i\le j<|w|$, $w,j\models_v\varphi_2$ holds and for all $j'$ with $i\le j'<j$, $w,j'\models_v\varphi_1$ holds; $w,i\models_v{\downarrow_r}\varphi$ holds if and only if $w,i\models_{v[r\mapsto i]}\varphi$ holds, where $v[r\mapsto i]$ is the register valuation equal to $v$ except that $r$ maps to $i$. The subscript $v$ is omitted when sentences are involved. Standard abbreviations are used for the remaining temporal operators, including always and eventually, and for disjunction, implication, truth and falsity ($\vee$, $\Rightarrow$, $\top$, $\perp$).
+
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
