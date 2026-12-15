@@ -30,14 +30,13 @@ recognizable.
 
 ## Expansion
 
-The proof reduces emptiness of linear bounded automata. A configuration with tape $a_0 \cdots a_n$ (end markers included),
-state $q$ and head on $a_i$ is encoded as $w_C = \# a_0 \cdots a_{i-1} q a_i \cdots a_n \#$; all configurations of a run have
-encodings of the same length. Because of this, the relation of pairs
-$(w_{C'_1} \cdots w_{C'_m},\ w_{C_0} w_{C_1} \cdots w_{C_m})$ in which each $C'_{i+1}$ is a successor of $C_i$, $C_0$ is initial and
-$C_m$ is final, is regular: the two components stay a constant delay apart. A pair of this relation with its first component, the
-shorter one, a suffix of the second forces $C'_i = C_i$ for every $i$, so the intersection with $\preceq_{\mathrm{suff}}$ is nonempty exactly
-when the automaton has an accepting computation. Inserting blocks of $\#$ symbols makes the subword relation behave like the
-suffix relation, and a uniform binary coding of the letters gives the result over a two-letter alphabet.
+- Prove that checking whether the language accepted by a given [linear bounded automaton](../../../context-sensitive-and-chomsky-hierarchy/linear-bounded-automata/linear-bounded-automaton.md) is nonempty is undecidable (stated without proof in Barceló, Figueira, and Libkin 2013, arXiv:1304.4150v2, Section 5, proof of Theorem 5.1, p. 13).
+- Prove that for a linear bounded automaton $A$ with configuration encoding $w_C = \$ a_0 \dots a_{i-1} q a_i \dots a_n \$$, the immediate-successor relation $R_{\mathrm{imm}}^A = \{(w_C, w_{C'}) : C' \text{ is an immediate successor of } C\}$ is a regular relation (used without proof in Barceló, Figueira, and Libkin 2013, arXiv:1304.4150v2, Section 5, proof of Theorem 5.1, p. 13, citing Benedikt, Libkin, Schwentick, and Segoufin 2003, Blumensath and Grädel 2000, and Bruyère, Hansel, Michaux, and Villemaire 1994).
+- Prove that for a linear bounded automaton $A$, the equal-length iterated successor relation $R_A = \{(w_{C_0} w_{C_1} \cdots w_{C_m}, w_{C_1'} \cdots w_{C_m'}) : |w_{C_0}| = \cdots = |w_{C_m}| = |w_{C_1'}| = \cdots = |w_{C_m'}|,\ C_{i+1}' \text{ is an immediate successor of } C_i \text{ for } i < m,\ C_0 \text{ initial},\ C_m \text{ final}\}$ is regular and effectively constructible from $A$ (Barceló, Figueira, and Libkin 2013, arXiv:1304.4150v2, Section 5, proof of Theorem 5.1, p. 13).
+- Prove that the padded relation $R_A^{\mathrm{sub}} = \{(w_{C_0} \$ w_{C_1} \cdots w_{C_m} \$\$,\ \$\$ w_{C_1'} \cdots w_{C_m'} \$\$) : (w_{C_0} w_{C_1} \cdots w_{C_m}, w_{C_1'} \cdots w_{C_m'}) \in R_A\}$ is a regular relation effectively constructible from $A$ (Barceló, Figueira, and Libkin 2013, arXiv:1304.4150v2, Section 5, proof of Theorem 5.1, p. 14).
+- Prove that for a fixed-length binary coding $h \colon \Sigma^* \to \{0, 1\}^*$ mapping every letter of $\Sigma$ to a distinct word of length $d = \lceil \log_2 |\Sigma| \rceil$, the image $(h \times h)(R)$ of any binary regular relation $R \subseteq \Sigma^* \times \Sigma^*$ is a binary regular relation over $\{0, 1\}$ (stated without proof in Barceló, Figueira, and Libkin 2013, arXiv:1304.4150v2, Section 5, proof of Theorem 5.1, p. 14).
+- Prove that for a fixed-length binary coding $h \colon \Sigma^* \to \{0, 1\}^*$ of block length $d$, one has $u \preceq_{\mathrm{suff}} v$ if and only if $h(u) \preceq_{\mathrm{suff}} h(v)$ for all $u, v \in \Sigma^*$ (stated without proof in Barceló, Figueira, and Libkin 2013, arXiv:1304.4150v2, Section 5, proof of Theorem 5.1, p. 14).
+- Prove that for words $u, v \in \Sigma^*$ in the $\$\$\$$-padded encoding language of $R_A^{\mathrm{sub}}$ and a fixed-length binary coding $h \colon \Sigma^* \to \{0, 1\}^*$ of block length $d$, one has $u \preceq v$ if and only if $h(u)$ occurs as a subword of $h(v)$ at a position divisible by $d$ (stated without proof in Barceló, Figueira, and Libkin 2013, arXiv:1304.4150v2, Section 5, proof of Theorem 5.1, p. 14).
 
 ## Sources
 
