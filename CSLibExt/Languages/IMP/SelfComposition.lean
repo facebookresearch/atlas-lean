@@ -68,9 +68,11 @@ variable {State : Type*}
 /-- **$k$-product of a system.** Let $S$ be a set of infinite traces over a type of states
 $\Sigma$, and let $k \in \mathbb{N}$. The $k$-product $S^k$ is the set of infinite traces over
 $\Sigma^k$, the maps $\{0, \dots, k - 1\} \to \Sigma$, whose $k$ components, read position by
-position, are traces of $S$. For $k = 2$ it is the parallel self-composition $S \times S$, with
-$\Sigma^2$ read as pairs. For $k = 0$, $\Sigma^0$ has one element, and $S^0$ consists of the one
-trace over it, whatever $S$ is.
+position, are traces of $S$. For $k = 0$, $\Sigma^0$ has one element, and $S^0$ consists of the
+one trace over it, whatever $S$ is.
+
+Source claims: Clarkson and Schneider note that "Self-composition $S \times S$ is equivalent to
+2-product $S^2$" (§4, p. 1170).
 
 Source: [M. R. Clarkson and F. B. Schneider, *Hyperproperties*
 (§4, p. 1170)][clarkson2010hyperproperties]. -/
@@ -205,10 +207,10 @@ Part 2 concerns pairs of terminating runs only.
 
 Source: [M. R. Clarkson and F. B. Schneider, *Hyperproperties* (§4, pp. 1169–1171;
 Theorem 2, p. 1171; Appendix D, pp. 1197–1198)][clarkson2010hyperproperties], where a system is
-a non-empty set of infinite traces (§2, p. 1160). The displayed formula of Theorem 2 chooses
-$\hat K$ after $S$; part 1 is the form in which $\hat K$ depends only on $K$, which the text
-before the theorem announces and the proof in Appendix D constructs. Part 2 is derived here for
-IMP from the sequential self-composition of §4. -/
+modeled by a non-empty set of infinite traces (§2, p. 1160). The displayed formula of Theorem 2
+chooses $\hat K$ after $S$; part 1 is the form in which $\hat K$ depends only on $K$, which the
+text before the theorem announces and the proof in Appendix D constructs. Part 2 is derived here
+for IMP from the sequential self-composition of §4. -/
 theorem selfComposition_reduces_twoSafety :
     (∀ {α : Type*} (k : ℕ) (K : Set (ωLanguage α)), Temporal.IsKSafety k K →
       ∃ Khat : ωLanguage (Fin k → α), Khat.IsSafety ∧
