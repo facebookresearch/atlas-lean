@@ -73,8 +73,8 @@ theorem coeff_mono {c : ℚ} {e a m r n' K' : ℕ} (he : e ≤ n') (ha : a ≤ K
     (A N : (ℚ⟦X⟧)⟦X⟧) :
     coeff n' (coeff K' (mono c e a m r A N)) =
       c * coeff (n' - e) (coeff (K' - a) (A ^ m * N ^ r)) := by
-  rw [mono, mul_assoc, coeff_C_mul, coeff_X_pow_mul', ite_of_pos ha, mul_comm (C c),
-    mul_assoc, coeff_X_pow_mul', ite_of_pos he, coeff_C_mul]
+  rw [mono, mul_assoc, coeff_C_mul, coeff_X_pow_mul', ite_eq_left ha, mul_comm (C c),
+    mul_assoc, coeff_X_pow_mul', ite_eq_left he, coeff_C_mul]
 
 /-- The vertex binomial of a monomial as an `intChoose`. -/
 theorem third_eq {n k e a t i : ℕ} (hi : (i : ℤ) = 4 - e + 2 * a) (he : e ≤ n + 4)
@@ -84,10 +84,10 @@ theorem third_eq {n k e a t i : ℕ} (hi : (i : ℤ) = 4 - e + 2 * a) (he : e �
       (intChoose t ((n : ℤ) - 2 * k - 2 - t + i) : ℚ) := by
   rw [intChoose]
   by_cases h : 2 * (k + 1 - a) + t ≤ n + 4 - e
-  · rw [ite_of_pos h, ite_of_pos (by omega)]
+  · rw [ite_eq_left h, ite_eq_left (by omega)]
     congr 2
     omega
-  · rw [ite_of_neg h, ite_of_neg (by omega), Nat.cast_zero]
+  · rw [ite_eq_right h, ite_eq_right (by omega), Nat.cast_zero]
 
 variable {N A : (ℚ⟦X⟧)⟦X⟧}
 
@@ -181,7 +181,7 @@ theorem coeff_stackE_eq_extendedFormula {S : (ℚ⟦X⟧)⟦X⟧} (hN : N = 1 + 
   refine Finset.sum_congr rfl fun t ht => ?_
   rw [Finset.mem_range] at ht
   by_cases htr : 1 ≤ t ∧ t ≤ k + 1
-  · rw [ite_of_pos htr]
+  · rw [ite_eq_left htr]
     have w1 := weight_one hk htr.1 htr.2
     have w2 := weight_two hk htr.1 htr.2
     have w3 := weight_three hk htr.1 htr.2
@@ -192,7 +192,7 @@ theorem coeff_stackE_eq_extendedFormula {S : (ℚ⟦X⟧)⟦X⟧} (hN : N = 1 + 
         (intChoose t ((n : ℤ) - 2 * k - 2 - t + 2) : ℚ) * w2 +
         (intChoose t ((n : ℤ) - 2 * k - 2 - t + 3) : ℚ) * w3 +
         (intChoose t ((n : ℤ) - 2 * k - 2 - t + 4) : ℚ) * w4
-  · rw [ite_of_neg htr]
+  · rw [ite_eq_right htr]
     rcases Nat.eq_zero_or_pos t with h0 | h0
     · subst h0
       simp only [termCoeff_zero]

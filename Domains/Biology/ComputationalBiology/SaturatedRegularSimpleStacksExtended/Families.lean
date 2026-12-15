@@ -89,7 +89,7 @@ theorem famA4_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
   refine ⟨hsub, hbase.2.1, fun v => ?_, hbase.2.2.2, fun u v hu hv huv => ?_,
     fun hda v hv => ?_, fun hdb v hv => ?_, fun _ _ => hspan⟩
   · by_cases hv : v = a ∨ v + 1 = b
-    · rw [capE, ite_of_pos hv]
+    · rw [capE, ite_eq_left hv]
       rcases hv with rfl | hv
       · rw [degree_insert_self hnotmem (_root_.Or.inl rfl), hdeg0 v (_root_.Or.inl (by omega))]
         omega
@@ -97,7 +97,7 @@ theorem famA4_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
           degree_insert_self hnotmem (_root_.Or.inr rfl),
           hdeg0 (b - 1) (_root_.Or.inr le_rfl)]
         omega
-    · rw [capE, ite_of_neg hv, degree_insert_other (by simp only; omega)]
+    · rw [capE, ite_eq_right hv, degree_insert_other (by simp only; omega)]
       exact simple_iff_degree_le_one.mp hN.1.2.2.1 v
   · exact not_vis_of_span hspan (by omega) u hu
   · -- no vertex is visible from the left
@@ -164,7 +164,7 @@ theorem famA4_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
       · rw [show v = b - 1 by omega]
         omega
     · have := hdeg v
-      rw [capE, ite_of_neg hv] at this
+      rw [capE, ite_eq_right hv] at this
       exact this
   have hbase : Base a b D := ⟨hsub, hnc, hsimple, hint⟩
   rw [hinsert] at hbase

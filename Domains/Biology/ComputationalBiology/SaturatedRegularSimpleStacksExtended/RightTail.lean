@@ -50,7 +50,7 @@ theorem simple_of_degree_le_one_at_last {b : ℕ} {E : Finset (ℕ × ℕ)}
   · rw [show v = b - 1 by omega]
     exact h
   · have := hdeg v
-    rw [capR, ite_of_neg hv] at this
+    rw [capR, ite_eq_right hv] at this
     exact this
 
 /-- In a stack whose last vertex has capacity `2`, a visible vertex is visible from the
@@ -219,7 +219,7 @@ theorem rtail_of_degree_two {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} 
   have hcapone : ∀ v, v + 1 < b → degree E v ≤ 1 := by
     intro v hv
     have := hdeg v
-    rw [capR, ite_of_neg (by omega)] at this
+    rw [capR, ite_eq_right (by omega)] at this
     exact this
   have hdegr : ∀ p ∈ E, p ≠ (r, b - 1) → ¬ (p.1 = r ∨ p.2 = r) := by
     intro p hp hne
@@ -266,7 +266,7 @@ theorem rtail_of_degree_two {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} 
       omega
   have hisS : IsS c r E₁ := by
     refine ⟨piece_base h₁ Finset.subset_union_left hnc hdeg hint le_rfl (by omega) hfree₁
-      hcross₁ (fun v h1 h2 => by rw [capR, ite_of_neg (by omega)]), fun u v hu hv huv => ?_⟩
+      hcross₁ (fun v h1 h2 => by rw [capR, ite_eq_right (by omega)]), fun u v hu hv huv => ?_⟩
     have hvu : Vis c b (E₁ ∪ E₂) u := by
       refine ⟨hu.1, by have := hu.2.1; omega, hfree₁ u hu.1 hu.2.1 hu.2.2.1, ?_⟩
       rintro ⟨p, hp, h3, h4⟩
@@ -347,7 +347,7 @@ theorem rtail_of_degree_two {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} 
   refine ⟨s, E₃, E₄, by omega, by omega, h₃, h₄, hE₂eq, ?_, ?_⟩
   · -- the region between the two arcs is a saturated stack
     refine piece_isS h₃ (fun p hp => hE₂'mem p ((hmem₃ p).mp hp).1) hnc hdeg hint (by omega)
-      (by omega) ?_ ?_ (fun v h1 h2 => by rw [capR, ite_of_neg (by omega)]) ?_
+      (by omega) ?_ ?_ (fun v h1 h2 => by rw [capR, ite_eq_right (by omega)]) ?_
     · intro v hv1 hv2 hf p hp
       rcases hsplit p hp with hp' | hp' | hp' | hp'
       · have := hb₁ p hp'
@@ -396,7 +396,7 @@ theorem rtail_of_degree_two {c b : ℕ} (hcb : c < b) {E : Finset (ℕ × ℕ)} 
     have hb₄' : ∀ p ∈ E₄', s + 1 ≤ p.1 ∧ p.1 + 2 ≤ p.2 ∧ p.2 < b - 1 :=
       fun p hp => mem_box.mp (hE₄'sub hp)
     refine piece_isS hE₄'sub hE₄'mem hnc hdeg hint (by omega) (by omega) ?_ ?_
-      (fun v h1 h2 => by rw [capR, ite_of_neg (by omega)]) ?_
+      (fun v h1 h2 => by rw [capR, ite_eq_right (by omega)]) ?_
     · intro v hv1 hv2 hf p hp
       rcases hsplit p hp with hp' | hp' | hp' | hp'
       · have := hb₁ p hp'
@@ -582,7 +582,7 @@ theorem rsatC_of_shape_three {c b : ℕ} {E : Finset (ℕ × ℕ)}
       by_cases hv : v + 1 = b
       · have hv1 : v = b - 1 := by omega
         subst hv1
-        rw [capR, ite_of_pos hv]
+        rw [capR, ite_eq_left hv]
         have hdY : degree (E₃ ∪ E₄) (b - 1) ≤ 1 := by
           rw [degree_union h₃ h₄]
           have e3 : degree E₃ (b - 1) = 0 := by
@@ -600,7 +600,7 @@ theorem rsatC_of_shape_three {c b : ℕ} {E : Finset (ℕ × ℕ)}
         rw [degree_insert_self hnot (_root_.Or.inr rfl)]
         simp only
         omega
-      · rw [capR, ite_of_neg hv]
+      · rw [capR, ite_eq_right hv]
         by_cases hvr : v = r
         · have hdY : degree (E₃ ∪ E₄) v = 0 := by
             rw [degree_eq_zero_iff]
@@ -680,7 +680,7 @@ theorem rsatC_iff {c b : ℕ} (hcb : c < b) (E : Finset (ℕ × ℕ)) : RSatC c 
     · exact _root_.Or.inr (_root_.Or.inl (rtail_of_degree_one hcb h (by omega)))
     · have hle : degree E (b - 1) ≤ 2 := by
         have := h.2.2.1 (b - 1)
-        rw [capR, ite_of_pos (by omega)] at this
+        rw [capR, ite_eq_left (by omega)] at this
         exact this
       exact _root_.Or.inr (_root_.Or.inr (rtail_of_degree_two hcb h (by omega)))
   · rintro (h | h | h)
@@ -737,7 +737,7 @@ theorem famA2_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
         have := hb₁ p hp
         constructor <;> omega
     by_cases hv : v = a ∨ v + 1 = b
-    · rw [ite_of_pos hv]
+    · rw [ite_eq_left hv]
       rcases hv with rfl | hv
       · rw [degree_insert_self hnotY (_root_.Or.inl rfl)]
         have hz2 : degree D₂ v = 0 := by
@@ -762,7 +762,7 @@ theorem famA2_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
           constructor <;> omega
         simp only
         omega
-    · rw [ite_of_neg hv, degree_insert_other (by simp only; omega)]
+    · rw [ite_eq_right hv, degree_insert_other (by simp only; omega)]
       rcases ezero with hz | hz <;> omega
   · -- the left terminal has two arcs, so this case is vacuous
     exfalso
@@ -823,7 +823,7 @@ theorem famA2_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
   have hcapone : ∀ v, a < v → v + 1 < b → degree D v ≤ 1 := by
     intro v h1 h2
     have := hdeg v
-    rw [capE, ite_of_neg (by omega)] at this
+    rw [capE, ite_eq_right (by omega)] at this
     exact this
   -- every arc other than the two at the left terminal avoids `a` and `b - 1`
   have hother : ∀ r ∈ D, r ≠ (a, p) → r ≠ (a, b - 1) → a < r.1 ∧ r.2 < b - 1 := by
@@ -900,7 +900,7 @@ theorem famA2_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
       exact mem_box.mpr ⟨by omega, by omega, by omega⟩
     refine ⟨E, by omega, hEsub, (Finset.insert_erase hpD₁).symm, ?_⟩
     refine piece_isS hEsub (fun r hr => hmemD r (Finset.mem_of_mem_erase hr)) hnc hdeg hint
-      (by omega) (by omega) ?_ ?_ (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+      (by omega) (by omega) ?_ ?_ (fun v h1 h2 => by rw [capE, ite_eq_right (by omega)]) ?_
     · intro v hv1 hv2 hf r hr
       by_cases hrp : r = (a, p)
       · subst hrp
@@ -939,7 +939,7 @@ theorem famA2_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
       exact ⟨this.1, this.2.2⟩
     have hbase : Base (p + 1) (b - 1) D₂ := by
       refine piece_base h₂ hmemD₂ hnc hdeg hint (by omega) (by omega) ?_ ?_
-        (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)])
+        (fun v h1 h2 => by rw [capE, ite_eq_right (by omega)])
       · intro v hv1 hv2 hf r hr
         by_cases hrp : r = (a, p)
         · subst hrp

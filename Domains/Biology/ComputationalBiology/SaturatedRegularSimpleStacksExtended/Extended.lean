@@ -123,13 +123,13 @@ theorem simple_iff_degree_le_one {D : Finset (ℕ × ℕ)} :
 theorem degree_insert_self {D : Finset (ℕ × ℕ)} {p : ℕ × ℕ} {v : ℕ} (hp : p ∉ D)
     (h : p.1 = v ∨ p.2 = v) : degree (insert p D) v = degree D v + 1 := by
   classical
-  rw [degree, degree, Finset.filter_insert, ite_of_pos h, Finset.card_insert_of_notMem
+  rw [degree, degree, Finset.filter_insert, ite_eq_left h, Finset.card_insert_of_notMem
     (fun hm => hp (Finset.mem_filter.mp hm).1)]
 
 theorem degree_insert_other {D : Finset (ℕ × ℕ)} {p : ℕ × ℕ} {v : ℕ}
     (h : ¬ (p.1 = v ∨ p.2 = v)) : degree (insert p D) v = degree D v := by
   classical
-  rw [degree, degree, Finset.filter_insert, ite_of_neg h]
+  rw [degree, degree, Finset.filter_insert, ite_eq_right h]
 
 theorem degree_le_of_subset {D E : Finset (ℕ × ℕ)} (h : D ⊆ E) (v : ℕ) :
     degree D v ≤ degree E v := by
@@ -278,8 +278,8 @@ theorem capE_reflect {a b v : ℕ} (hv : v < b) (hav : a ≤ v) :
     capE a b (a + b - 1 - v) = capE a b v := by
   unfold capE
   by_cases h : v = a ∨ v + 1 = b
-  · rw [ite_of_pos (show a + b - 1 - v = a ∨ a + b - 1 - v + 1 = b by omega), ite_of_pos h]
-  · rw [ite_of_neg (show ¬(a + b - 1 - v = a ∨ a + b - 1 - v + 1 = b) by omega), ite_of_neg h]
+  · rw [ite_eq_left (show a + b - 1 - v = a ∨ a + b - 1 - v + 1 = b by omega), ite_eq_left h]
+  · rw [ite_eq_right (show ¬(a + b - 1 - v = a ∨ a + b - 1 - v + 1 = b) by omega), ite_eq_right h]
 
 theorem crosses_reflect {a b : ℕ} {D : Finset (ℕ × ℕ)} (hD : D ⊆ box a b) {u v : ℕ}
     (_hu : a ≤ u) (hv : v < b) :

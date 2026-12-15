@@ -133,14 +133,14 @@ theorem termCoeff_mul_eq {k α m r t : ℕ} (hα : α ≤ k) (hr : r ≤ α) (ht
     · subst hm
       simp
     by_cases hmt : m ≤ t
-    · rw [ite_of_pos hmt]
+    · rw [ite_eq_left hmt]
       have := choose_mul_descFactorial_second (k := k) (α := α) (r := r) hm hmt (by omega) hα
       have hq : ((((k + 1 - α + t + r - 1) + (t - m)).choose (k + 1 - α + t + r - 1) : ℕ) : ℚ) *
           ((2 * t + k).descFactorial (α + m - r) : ℚ) =
           ((2 * t + k).choose (t - 1) : ℚ) * ((t - 1).descFactorial (m - 1) : ℚ) *
             ((t + k + 1).descFactorial (α + 1 - r) : ℚ) := by exact_mod_cast this
       linear_combination (m : ℚ) * hq
-    · rw [ite_of_neg hmt, Nat.descFactorial_eq_zero_iff_lt.mpr (show t - 1 < m - 1 by omega)]
+    · rw [ite_eq_right hmt, Nat.descFactorial_eq_zero_iff_lt.mpr (show t - 1 < m - 1 by omega)]
       simp
   have h3 : (r : ℚ) * (if m + 1 ≤ t then
         ((((k + 1 - α + t + r) + (t - m - 1)).choose (k + 1 - α + t + r) : ℕ) : ℚ) else 0) *
@@ -148,14 +148,14 @@ theorem termCoeff_mul_eq {k α m r t : ℕ} (hα : α ≤ k) (hr : r ≤ α) (ht
       ((2 * t + k).choose (t - 1) : ℚ) * ((r : ℚ) * ((t - 1).descFactorial m : ℚ) *
         ((t + k + 1).descFactorial (α - r) : ℚ)) := by
     by_cases hmt : m + 1 ≤ t
-    · rw [ite_of_pos hmt]
+    · rw [ite_eq_left hmt]
       have := choose_mul_descFactorial_third (k := k) (α := α) (m := m) (r := r) hmt hr hα
       have hq : ((((k + 1 - α + t + r) + (t - m - 1)).choose (k + 1 - α + t + r) : ℕ) : ℚ) *
           ((2 * t + k).descFactorial (α + m - r) : ℚ) =
           ((2 * t + k).choose (t - 1) : ℚ) * ((t - 1).descFactorial m : ℚ) *
             ((t + k + 1).descFactorial (α - r) : ℚ) := by exact_mod_cast this
       linear_combination (r : ℚ) * hq
-    · rw [ite_of_neg hmt, Nat.descFactorial_eq_zero_iff_lt.mpr (show t - 1 < m by omega)]
+    · rw [ite_eq_right hmt, Nat.descFactorial_eq_zero_iff_lt.mpr (show t - 1 < m by omega)]
       simp
   rw [termCoeff]
   linear_combination

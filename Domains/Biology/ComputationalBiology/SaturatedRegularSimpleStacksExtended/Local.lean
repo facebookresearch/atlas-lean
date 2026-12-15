@@ -78,11 +78,11 @@ theorem capE_pos (a b v : ℕ) : 0 < capE a b v := by
 
 theorem capE_left (a b : ℕ) : capE a b a = 2 := by
   unfold capE
-  rw [ite_of_pos (_root_.Or.inl rfl)]
+  rw [ite_eq_left (_root_.Or.inl rfl)]
 
 theorem capE_right {a b : ℕ} (hb : 1 ≤ b) : capE a b (b - 1) = 2 := by
   unfold capE
-  rw [ite_of_pos (_root_.Or.inr (by omega))]
+  rw [ite_eq_left (_root_.Or.inr (by omega))]
 
 /-- **Saturation is the local condition.** -/
 theorem esatC_iff_local {a b : ℕ} (hab : a + 3 ≤ b) (D : Finset (ℕ × ℕ)) :

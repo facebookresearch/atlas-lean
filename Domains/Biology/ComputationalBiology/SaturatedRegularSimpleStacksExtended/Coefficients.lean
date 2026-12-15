@@ -8,8 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.RingTheory.PowerSeries.LagrangeInversion
-public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksExtended.Basic
+public import MathlibExt.RingTheory.PowerSeries.LagrangeBurmannCoefficient
+public import Mathlib.RingTheory.PowerSeries.Substitution
 public import Mathlib.RingTheory.PowerSeries.WellKnown
 public import Mathlib.Algebra.Polynomial.Coeff
 import Mathlib.Algebra.BigOperators.Intervals
@@ -23,7 +23,7 @@ import Mathlib.Tactic.LinearCombination
 Let `R = ℚ⟦z⟧`. For power series `N, A : R⟦y⟧` with $N = 1 + AN$ and
 $A = y z^2 (AN + s N^2)$, where $s = z + z^2$, the series `A` is the solution of
 $A = y\,\Phi(A)$ for $\Phi(u) = z^2\bigl(u/(1-u) + s/(1-u)^2\bigr)$, and $N = 1/(1-A)$. Lagrange
-inversion (`PowerSeries.LagrangeInversion.coeff_subst_mul_eq`) gives, for $K \ge 1$,
+inversion (`fps_lagrange_burmann_coeff'`) gives, for $K \ge 1$,
 
 $$K\,[z^n y^K]\,A^m N^r = \sum_{t=0}^{K} \binom{K}{t}\Bigl(m\binom{K+2t+r-m-1}{t-m}
 + r\binom{K+2t+r-m-1}{t-m-1}\Bigr)\binom{t}{n-2K-t}.$$
@@ -189,8 +189,8 @@ theorem coeff_derivative_mul_kernel_pow {K : ℕ} (hK : 1 ≤ K) (m r : ℕ) :
       if m + 1 ≤ t then ((((K + t + r) + (t - m - 1)).choose (K + t + r) : ℕ) : ℚ⟦X⟧)
         else 0 := by
     by_cases h : m + 1 ≤ t
-    · rw [ite_of_pos (by omega), ite_of_pos h, show K - 1 - (m + (K - t)) = t - m - 1 by omega]
-    · rw [ite_of_neg (by omega), ite_of_neg h]
+    · rw [ite_eq_left (by omega), ite_eq_left h, show K - 1 - (m + (K - t)) = t - m - 1 by omega]
+    · rw [ite_eq_right (by omega), ite_eq_right h]
   rw [h2]
   by_cases hm : m = 0
   · subst hm
@@ -201,8 +201,8 @@ theorem coeff_derivative_mul_kernel_pow {K : ℕ} (hK : 1 ≤ K) (m r : ℕ) :
         if m ≤ t then ((((K + t + r - 1) + (t - m)).choose (K + t + r - 1) : ℕ) : ℚ⟦X⟧)
           else 0 := by
       by_cases h : m ≤ t
-      · rw [ite_of_pos (by omega), ite_of_pos h, show K - 1 - (m - 1 + (K - t)) = t - m by omega]
-      · rw [ite_of_neg (by omega), ite_of_neg h]
+      · rw [ite_eq_left (by omega), ite_eq_left h, show K - 1 - (m - 1 + (K - t)) = t - m by omega]
+      · rw [ite_eq_right (by omega), ite_eq_right h]
     rw [h1]
     ring
 
@@ -243,7 +243,7 @@ theorem coeff_coeff_pow_mul_pow (hN : N = 1 + A * N)
   have hs := HasSubst.of_constantCoeff_zero' hA0
   have hsub : A ^ m * N ^ r = subst A ((X : (ℚ⟦X⟧)⟦X⟧) ^ m * geom ^ r) := by
     rw [subst_mul hs, subst_pow hs, subst_pow hs, subst_X hs, subst_geom_eq hN hA0]
-  have hL := LagrangeInversion.coeff_subst_mul_eq hA0 hA' ((X : (ℚ⟦X⟧)⟦X⟧) ^ m * geom ^ r) hK
+  have hL := fps_lagrange_burmann_coeff' A kernel ((X : (ℚ⟦X⟧)⟦X⟧) ^ m * geom ^ r) hA' K (by omega)
   rw [coeff_derivative_mul_kernel_pow hK, ← hsub] at hL
   have hKq : (K : ℚ) ≠ 0 := by exact_mod_cast (show K ≠ 0 by omega)
   have hc : coeff K (A ^ m * N ^ r) = C (1 / (K : ℚ)) * ((K : ℚ⟦X⟧) * coeff K (A ^ m * N ^ r)) := by

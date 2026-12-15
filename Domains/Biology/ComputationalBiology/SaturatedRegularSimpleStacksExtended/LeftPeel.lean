@@ -165,7 +165,7 @@ theorem esatC_of_leftTwo_rtail {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
         constructor <;> omega
     have e2 : degree D₂ v ≤ capR b v := hdeg₂ v
     by_cases hv : v = a ∨ v + 1 = b
-    · rw [ite_of_pos hv]
+    · rw [ite_eq_left hv]
       rcases hv with rfl | hv
       · have hz2 : degree D₂ v = 0 := by
           rw [degree_eq_zero_iff]
@@ -178,12 +178,12 @@ theorem esatC_of_leftTwo_rtail {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
           intro p hp
           have := hb₁ p hp
           constructor <;> omega
-        rw [capR, ite_of_pos hv] at e2
+        rw [capR, ite_eq_left hv] at e2
         omega
     · push Not at hv
       have hcapr : capR b v = 1 := by
-        rw [capR, ite_of_neg hv.2]
-      rw [ite_of_neg (by push Not; exact hv)]
+        rw [capR, ite_eq_right hv.2]
+      rw [ite_eq_right (by push Not; exact hv)]
       rw [hcapr] at e2
       have e1 : degree D₁ v ≤ 1 := by
         rcases Nat.lt_or_ge a v with hlt | hge
@@ -244,7 +244,7 @@ theorem leftTwo_rtail_of_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
   have hcapone : ∀ v, a < v → v + 1 < b → degree D v ≤ 1 := by
     intro v h1 h2
     have := hdeg v
-    rw [capE, ite_of_neg (by omega)] at this
+    rw [capE, ite_eq_right (by omega)] at this
     exact this
   -- every arc lies in one of the five parts
   have hclass : ∀ r ∈ D, r = (a, p) ∨ r = (a, q) ∨ (a + 1 ≤ r.1 ∧ r.2 < p) ∨
@@ -353,7 +353,7 @@ theorem leftTwo_rtail_of_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
         · omega
       refine ⟨Z, by omega, hZsub, (Finset.insert_erase hpY₁).symm, ?_⟩
       refine piece_isS hZsub (fun r hr => (hZmem r hr).1) hnc hdeg hint (by omega) (by omega)
-        ?_ ?_ (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+        ?_ ?_ (fun v h1 h2 => by rw [capE, ite_eq_right (by omega)]) ?_
       · intro v hv1 hv2 hf r hr
         rcases hclass r hr with rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
         · constructor <;> (simp only; omega)
@@ -408,7 +408,7 @@ theorem leftTwo_rtail_of_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
         intro r hr
         exact (hYmem r ((hmemY₂ r).mp hr).1).1
       refine piece_isS g₂ hY₂mem hnc hdeg hint (by omega) (by omega) ?_ ?_
-        (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+        (fun v h1 h2 => by rw [capE, ite_eq_right (by omega)]) ?_
       · intro v hv1 hv2 hf r hr
         rcases hclass r hr with rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
         · constructor <;> (simp only; omega)
@@ -451,11 +451,11 @@ theorem leftTwo_rtail_of_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ 
       have hle : degree D₂ v ≤ degree (D₁ ∪ D₂) v :=
         degree_le_of_subset (fun r hr => hmemD' r hr) v
       by_cases hv : v + 1 = b
-      · rw [capR, ite_of_pos hv]
+      · rw [capR, ite_eq_left hv]
         have := hdeg v
-        rw [capE, ite_of_pos (_root_.Or.inr hv)] at this
+        rw [capE, ite_eq_left (_root_.Or.inr hv)] at this
         omega
-      · rw [capR, ite_of_neg hv]
+      · rw [capR, ite_eq_right hv]
         by_cases hva : a < v ∧ v < b
         · have := hcapone v hva.1 (by omega)
           omega
@@ -600,7 +600,7 @@ theorem famA5_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
         constructor <;> omega
     rw [capE]
     by_cases hv : v = a ∨ v + 1 = b
-    · rw [ite_of_pos hv]
+    · rw [ite_eq_left hv]
       rcases hv with rfl | hv
       · rw [degree_insert_self hnotY (_root_.Or.inl rfl), hdegY, hdegR]
         simp only
@@ -630,7 +630,7 @@ theorem famA5_esatC {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h
           have := hb₂ r hr
           constructor <;> omega
         omega
-    · rw [ite_of_neg hv, degree_insert_other (by simp only; omega), hdegY, hdegR]
+    · rw [ite_eq_right hv, degree_insert_other (by simp only; omega), hdegY, hdegR]
       rcases z12 with h | h <;> rcases z13 with h' | h' <;> rcases z23 with h'' | h'' <;> omega
   · -- the left terminal has two arcs
     exfalso
@@ -673,7 +673,7 @@ theorem famA5_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
   have hcapone : ∀ v, a < v → v + 1 < b → degree D v ≤ 1 := by
     intro v h1 h2
     have := hdeg v
-    rw [capE, ite_of_neg (by omega)] at this
+    rw [capE, ite_eq_right (by omega)] at this
     exact this
   have hps : p < s := by
     rcases Nat.lt_or_ge p s with h | h
@@ -786,7 +786,7 @@ theorem famA5_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
       · omega
     refine ⟨Z, by omega, hZsub, (Finset.insert_erase hpE₁).symm, ?_⟩
     refine piece_isS hZsub (fun t ht => (hZmem t ht).1) hnc hdeg hint (by omega) (by omega)
-      ?_ ?_ (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+      ?_ ?_ (fun v h1 h2 => by rw [capE, ite_eq_right (by omega)]) ?_
     · intro v hv1 hv2 hf t ht
       rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
       · constructor <;> (simp only; omega)
@@ -868,7 +868,7 @@ theorem famA5_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
     refine ⟨s, E₂, E₃, by omega, by omega, k₂, k₃, hReq, ?_, ?_⟩
     · -- the middle interval
       refine piece_isS k₂ hmemE₂D hnc hdeg hint (by omega) (by omega) ?_ ?_
-        (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+        (fun v h1 h2 => by rw [capE, ite_eq_right (by omega)]) ?_
       · intro v hv1 hv2 hf t ht
         rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
         · constructor <;> (simp only; omega)
@@ -927,7 +927,7 @@ theorem famA5_of {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : 
         · exact mem_box.mpr ⟨h1, by omega, h2⟩
       refine ⟨W, by omega, hWsub, (Finset.insert_erase hsE₃).symm, ?_⟩
       refine piece_isS hWsub (fun t ht => (hWmem t ht).1) hnc hdeg hint (by omega) (by omega)
-        ?_ ?_ (fun v h1 h2 => by rw [capE, ite_of_neg (by omega)]) ?_
+        ?_ ?_ (fun v h1 h2 => by rw [capE, ite_eq_right (by omega)]) ?_
       · intro v hv1 hv2 hf t ht
         rcases hclass t ht with rfl | rfl | rfl | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩
         · constructor <;> (simp only; omega)

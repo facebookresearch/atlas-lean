@@ -36,7 +36,7 @@ theorem rtail_degrees {c b : ℕ} {E : Finset (ℕ × ℕ)} (hcb : c < b) (h : R
   have hR : RSatC c b E := (rsatC_iff hcb E).mpr h
   refine ⟨hR.1, ?_⟩
   have := hR.2.2.1 (b - 1)
-  rw [capR, ite_of_pos (by omega)] at this
+  rw [capR, ite_eq_left (by omega)] at this
   omega
 
 /-- **Type $A_1$.** -/

@@ -118,7 +118,7 @@ theorem coeff_coeff_one (k L : ℕ) :
   rw [coeff_one]
   split_ifs with h1 h2
   · rw [h2, coeff_zero_eq_constantCoeff, map_one]
-  · rw [coeff_one, ite_of_neg h2]
+  · rw [coeff_one, ite_eq_right h2]
   · rw [map_zero]
 
 open Classical in
@@ -136,19 +136,19 @@ theorem gf_wrap {P : Cls} (hP : ShiftInv P) (hE : P 0 0 ∅) :
   rw [coeff_X_mul, coeff_gf, cnt_wrap hP, coeff_C_mul, coeff_zz_pow_mul, map_sub, map_sub,
     coeff_gf, coeff_coeff_one]
   rcases Nat.lt_or_ge L 2 with hL | hL
-  · rw [ite_of_neg (by omega), ite_of_neg (by omega)]
+  · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
     simp
-  rw [ite_of_pos hL]
+  rw [ite_eq_left hL]
   rcases Nat.lt_or_ge L 3 with hL3 | hL3
   · have hL2 : L - 2 = 0 := by omega
-    rw [ite_of_neg (by omega), hL2, cnt_zero_zero, ite_of_pos rfl]
+    rw [ite_eq_right (by omega), hL2, cnt_zero_zero, ite_eq_left rfl]
     by_cases hk : k = 0
     · subst hk
-      rw [ite_of_pos ⟨rfl, hE⟩, ite_of_pos rfl]
+      rw [ite_eq_left ⟨rfl, hE⟩, ite_eq_left rfl]
       simp
-    · rw [ite_of_neg (by simp [hk]), ite_of_neg hk]
+    · rw [ite_eq_right (by simp [hk]), ite_eq_right hk]
       simp
-  · rw [ite_of_pos hL3, ite_of_neg (show ¬ L - 2 = 0 by omega)]
+  · rw [ite_eq_left hL3, ite_eq_right (show ¬ L - 2 = 0 by omega)]
     simp
 
 /-- **Generating function of a class wrapped with a shared left end.** -/

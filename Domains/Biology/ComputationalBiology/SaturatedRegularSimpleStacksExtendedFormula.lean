@@ -68,10 +68,10 @@ theorem isExtended_iff {n : ℕ} (D : Finset (ℕ × ℕ)) :
     · have := hdeg v (Finset.mem_Icc.mpr ⟨hv.1, hv.2⟩)
       unfold capE
       by_cases hv2 : v = 1 ∨ v + 1 = n + 1
-      · rw [ite_of_pos hv2]
-        rwa [ite_of_pos (by omega)] at this
-      · rw [ite_of_neg hv2]
-        rwa [ite_of_neg (by omega)] at this
+      · rw [ite_eq_left hv2]
+        rwa [ite_eq_left (by omega)] at this
+      · rw [ite_eq_right hv2]
+        rwa [ite_eq_right (by omega)] at this
     · have hz : degree D v = 0 := by
         rw [degree_eq_zero_iff]
         intro p hp
@@ -87,10 +87,10 @@ theorem isExtended_iff {n : ℕ} (D : Finset (ℕ × ℕ)) :
       have := hdeg v
       unfold capE at this
       by_cases hv2 : v = 1 ∨ v = n
-      · rw [ite_of_pos hv2]
-        rwa [ite_of_pos (by omega)] at this
-      · rw [ite_of_neg hv2]
-        rwa [ite_of_neg (by omega)] at this
+      · rw [ite_eq_left hv2]
+        rwa [ite_eq_left (by omega)] at this
+      · rw [ite_eq_right hv2]
+        rwa [ite_eq_right (by omega)] at this
 
 /-- **Saturation of the base module is saturation of the class.** -/
 theorem isSaturated_iff {n : ℕ} {D : Finset (ℕ × ℕ)} (_hD : D ⊆ box 1 (n + 1)) :

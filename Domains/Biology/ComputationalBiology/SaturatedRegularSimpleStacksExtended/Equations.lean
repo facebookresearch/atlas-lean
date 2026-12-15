@@ -58,13 +58,13 @@ theorem gf_of_point {P : Cls} {m : ℕ} (hP : ∀ L D, (P 0 L D ↔ L = m ∧ D 
   rw [coeff_gf, hcnt, coeff_C]
   by_cases hk : k = 0
   · subst hk
-    rw [ite_of_pos rfl, zz, coeff_X_pow]
+    rw [ite_eq_left rfl, zz, coeff_X_pow]
     by_cases hL : L = m
-    · rw [ite_of_pos ⟨hL, rfl⟩, ite_of_pos hL]
+    · rw [ite_eq_left ⟨hL, rfl⟩, ite_eq_left hL]
       norm_num
-    · rw [ite_of_neg (by simp [hL]), ite_of_neg hL]
+    · rw [ite_eq_right (by simp [hL]), ite_eq_right hL]
       norm_num
-  · rw [ite_of_neg (by simp [hk]), ite_of_neg hk]
+  · rw [ite_eq_right (by simp [hk]), ite_eq_right hk]
     simp
 
 theorem gf_emp : gf Emp = 1 := by
