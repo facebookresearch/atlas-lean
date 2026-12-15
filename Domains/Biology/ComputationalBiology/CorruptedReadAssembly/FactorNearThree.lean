@@ -314,4 +314,156 @@ theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty �
       _ ≤ δ / 4 + δ / 4 := by rw [add_div]; linarith
   linarith
 
+open Filter Topology
+
+-- **Factor near 3.** For an alphabet of at least two letters, `C > 3`, a small `ε`, `L̄ ≥ 2 / ε`,
+-- `δ ∈ (0, 1)` and `2 N_cov / ε ≤ N n` for all large `n`, the factor-near-3 decoder is an
+-- approximate reconstruction algorithm with approximation factor `C`.
+theorem isApproxReconstruction_nearThree [Fintype α] [DecidableEq α] [Nonempty α]
+    (hk : 2 ≤ Fintype.card α) {C ε Lbar δ : ℝ} (hC : 3 < C) (hε : 0 < ε)
+    (hε1 : ε ≤ 1 / 2 ^ 20) (hεη : 135453 * ε ≤ (C - 3) / (2 * (C + 3))) (hL : 2 / ε ≤ Lbar)
+    (hδ : 0 < δ) (hδ1 : δ < 1) {N : ℕ → ℕ}
+    (hN : ∀ᶠ n in atTop, 2 * (coverageNumber n (readLength Lbar n) δ : ℝ) / ε ≤ N n) :
+    IsApproxReconstruction α (readLength Lbar) N ε C δ
+      (fun n => sharpDecoder ε (readLength Lbar n) n) := by
+  have hLbar : 0 < Lbar := lt_of_lt_of_le (by positivity) hL
+  have hεLbar : 1 < ε * Lbar := by
+    rw [div_le_iff₀ hε] at hL
+    linarith
+  have hη0 : 0 < (C - 3) / (2 * (C + 3)) := div_pos (by linarith) (by linarith)
+  obtain ⟨E₀, hE₀⟩ := pow_unbounded_of_one_lt (4 / δ) (one_lt_two : (1 : ℝ) < 2)
+  set c : ℝ := min (1 / 14) (min ((C - 3) / 2 * ε / 6) ((1 - δ) ^ 2 / (16 * δ))) with hc
+  have hc0 : 0 < c := by
+    have : 0 < (1 - δ) ^ 2 / (16 * δ) := by
+      have : 0 < 1 - δ := by linarith
+      positivity
+    have : 0 < (C - 3) / 2 * ε / 6 := by
+      have : 0 < C - 3 := by linarith
+      positivity
+    simp only [hc, lt_min_iff]
+    exact ⟨by norm_num, by assumption, by assumption⟩
+  have ev1 : ∀ᶠ n in atTop, (2 ^ 19 + 97414 / ((C - 3) / (2 * (C + 3))) + (E₀ + 1) / ε : ℝ) ≤
+      readLength Lbar n :=
+    (tendsto_readLength_atTop hLbar).eventually_ge_atTop _
+  have ev2 : ∀ᶠ n in atTop, (readLength Lbar n : ℝ) ^ 2 / n ≤ c :=
+    (tendsto_readLength_sq_div hLbar).eventually (ge_mem_nhds hc0)
+  filter_upwards [ev1, ev2, eventually_ge_atTop 1, hN] with n h1 h2 hn1 hNn
+  have hlog := log_le_floor_add_two (n := n) hε (by linarith) hεLbar
+  set L := readLength Lbar n with hLdef
+  have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
+  have hE0 : (0 : ℝ) ≤ E₀ := Nat.cast_nonneg _
+  have hq : (0 : ℝ) ≤ 97414 / ((C - 3) / (2 * (C + 3))) := by positivity
+  have hq' : (0 : ℝ) ≤ (E₀ + 1) / ε := by positivity
+  have hLbig : (2 : ℝ) ^ 19 ≤ L := by linarith
+  have hLR1 : (1 : ℝ) ≤ L := by linarith [show (1 : ℝ) ≤ 2 ^ 19 by norm_num]
+  have hL1 : 1 ≤ L := by exact_mod_cast hLR1
+  have hLη : 97414 ≤ (C - 3) / (2 * (C + 3)) * L := by
+    have : 97414 / ((C - 3) / (2 * (C + 3))) ≤ L := by linarith
+    rw [div_le_iff₀ hη0] at this
+    linarith
+  have hLL : (L : ℝ) ≤ (L : ℝ) ^ 2 := by nlinarith
+  have hLn : (L : ℝ) / n ≤ c := le_trans (div_le_div_of_nonneg_right hLL hn0.le) h2
+  have hLn' : (L : ℝ) ≤ c * n := by rwa [div_le_iff₀ hn0] at hLn
+  have hc1 : c ≤ 1 / 14 := min_le_left _ _
+  have hc2 : c ≤ (C - 3) / 2 * ε / 6 := (min_le_right _ _).trans (min_le_left _ _)
+  have hc3 : c ≤ (1 - δ) ^ 2 / (16 * δ) := (min_le_right _ _).trans (min_le_right _ _)
+  have h14R : 14 * (L : ℝ) ≤ n := by nlinarith
+  have h14 : 14 * L ≤ n := by exact_mod_cast h14R
+  have h7 : 7 * L ≤ n := by omega
+  have h3 : 3 * (L : ℝ) ≤ (C - 3) / 2 * ε * n := by
+    have : (L : ℝ) ≤ (C - 3) / 2 * ε / 6 * n := le_trans hLn'
+      (mul_le_mul_of_nonneg_right hc2 hn0.le)
+    nlinarith
+  have hcovN : ⌊1 / ε⌋₊ * coverageNumber n L δ ≤ N n := by
+    have hfl : (⌊1 / ε⌋₊ : ℝ) ≤ 1 / ε := Nat.floor_le (by positivity)
+    have : ((⌊1 / ε⌋₊ * coverageNumber n L δ : ℕ) : ℝ) ≤ N n := by
+      push_cast
+      calc (⌊1 / ε⌋₊ : ℝ) * coverageNumber n L δ ≤ 1 / ε * coverageNumber n L δ :=
+            mul_le_mul_of_nonneg_right hfl (Nat.cast_nonneg _)
+        _ ≤ 2 * (coverageNumber n L δ : ℝ) / ε := by
+            rw [div_mul_eq_mul_div, one_mul]
+            exact div_le_div_of_nonneg_right (by linarith [(Nat.cast_nonneg
+              (coverageNumber n L δ) : (0 : ℝ) ≤ _)]) hε.le
+        _ ≤ N n := hNn
+    exact_mod_cast this
+  have heE : E₀ ≤ ⌊ε * L⌋₊ := by
+    apply Nat.le_floor
+    have : (E₀ + 1) / ε ≤ L := by linarith
+    rw [div_le_iff₀ hε] at this
+    linarith
+  have hdiv : (512 * ⌊ε * L⌋₊ + 368) / 16 = 32 * ⌊ε * L⌋₊ + 23 := by omega
+  refine one_sub_le_prob_succeeds_sharp hk hε hε1 hC hεη hδ hδ1 hL1 h7 hLbig hLη h3 hcovN
+    ?_ (fail_term2_le hδ hδ1 hn1 h14 h2 hc3) (fail_term3_le hδ hn1 hlog heE hE₀ (by omega))
+  rw [hdiv]
+  have h4 : 2 / (δ / 2) = 4 / δ := by field_simp; norm_num
+  have := fail_term1_le (δ := δ / 2) (by positivity) hn1 hlog heE (by rw [h4]; exact hE₀)
+  linarith
+
+universe u
+
+-- **Part (2) of the approximate reconstruction theorem**, with `C̄ = 2`, `C' = 2` and
+-- `ε₀ = min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`.
+theorem approximateReconstruction_nearThree :
+    ∃ Cbar : ℕ → ℝ, ∀ C : ℝ, 3 < C → ∃ ε₀ C' : ℕ → ℝ,
+      ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α],
+      0 < ε₀ (Fintype.card α) ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ (Fintype.card α) →
+      ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε ≤ Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
+      (∀ᶠ n in atTop,
+        C' (Fintype.card α) * (coverageNumber n (readLength Lbar n) δ : ℝ) / ε ≤ N n) →
+      ∃ A, IsApproxReconstruction α (readLength Lbar) N ε C δ A := by
+  refine ⟨fun _ => 2, fun C hC =>
+    ⟨fun _ => min (1 / 2 ^ 20) ((C - 3) / (270906 * (C + 3))), fun _ => 2, ?_⟩⟩
+  intro α _ _ _
+  refine ⟨lt_min (by norm_num) (div_pos (by linarith) (by linarith)), ?_⟩
+  intro ε hε hε0 Lbar hL δ hδ N hN
+  by_cases hδ1 : 1 ≤ δ
+  · refine ⟨fun _ _ => [], Eventually.of_forall fun n => ?_⟩
+    have : 0 ≤ prob {ω : Outcome α n (readLength Lbar n) (N n) |
+        Succeeds ε C (fun _ => []) ω} := by
+      unfold prob
+      positivity
+    linarith
+  rw [not_le] at hδ1
+  by_cases hk : 2 ≤ Fintype.card α
+  · have hε1 : ε ≤ 1 / 2 ^ 20 := (lt_of_lt_of_le hε0 (min_le_left _ _)).le
+    have hε2 : ε ≤ (C - 3) / (270906 * (C + 3)) := (lt_of_lt_of_le hε0 (min_le_right _ _)).le
+    have hεη : 135453 * ε ≤ (C - 3) / (2 * (C + 3)) := by
+      have hC3 : (0 : ℝ) < C + 3 := by linarith
+      rw [le_div_iff₀ (by positivity)] at hε2
+      rw [le_div_iff₀ (by positivity)]
+      linarith
+    exact ⟨_, isApproxReconstruction_nearThree hk hC hε hε1 hεη hL hδ hδ1 hN⟩
+  · have hsub : Subsingleton α := Fintype.card_le_one_iff_subsingleton.mp (by omega)
+    obtain ⟨a⟩ := ‹Nonempty α›
+    refine ⟨fun n _ => List.replicate n a, Eventually.of_forall fun n => ?_⟩
+    have hS : {ω : Outcome α n (readLength Lbar n) (N n) |
+        Succeeds ε C (fun _ => List.replicate n a) ω} = Set.univ := by
+      refine Set.eq_univ_of_forall fun ω R _ => ?_
+      have h1 : ω.1 = fun _ => a := funext fun _ => Subsingleton.elim _ _
+      have h2 : sequenceOf ω = List.replicate n a := by
+        simp [sequenceOf, h1, List.ofFn_const]
+      show ((editDistance (sequenceOf ω) (List.replicate n a)).ret.distance : ℝ) ≤ C * ε * n
+      rw [h2, editDistance_self]
+      push_cast
+      have : (0 : ℝ) ≤ C := by linarith
+      positivity
+    rw [hS, prob, Nat.card_univ, Nat.card_eq_fintype_card,
+      div_self (Nat.cast_ne_zero.2 Fintype.card_ne_zero)]
+    linarith
+
+-- **The approximate reconstruction theorem**, both parts.
+theorem approximateReconstruction_both :
+    (∃ C Cbar : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α], ∀ ε : ℝ,
+      0 < ε → ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε < Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
+      (∀ᶠ n in atTop, (coverageNumber n (readLength Lbar n) δ : ℝ) / ε < N n) →
+      ∃ A, IsApproxReconstruction α (readLength Lbar) N ε (C (Fintype.card α)) δ A) ∧
+    (∃ Cbar : ℕ → ℝ, ∀ C : ℝ, 3 < C → ∃ ε₀ C' : ℕ → ℝ,
+      ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α],
+      0 < ε₀ (Fintype.card α) ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ (Fintype.card α) →
+      ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε ≤ Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
+      (∀ᶠ n in atTop,
+        C' (Fintype.card α) * (coverageNumber n (readLength Lbar n) δ : ℝ) / ε ≤ N n) →
+      ∃ A, IsApproxReconstruction α (readLength Lbar) N ε C δ A) :=
+  ⟨approximateReconstruction_constantFactor, approximateReconstruction_nearThree⟩
+
 end Domains.Biology.ComputationalBiology.CorruptedReadAssembly
