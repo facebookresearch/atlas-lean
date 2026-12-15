@@ -124,13 +124,13 @@ the Bravais lattice `triangularLattice a₁ a₂` if and only if their basis lab
 three basis labels are exactly the three translation classes, not merely three names for possibly
 coincident sites.
 
-Source: derived here from the three basis indices and shortest Bravais vectors of [Bergman, Wu and
-Balents, *Band touching from real-space topology in frustrated hopping models* (Fig. 1 and §II.A,
-pp. 2–3)][bergman2008band], and the displayed unit cell of [Yamada et al., *First-principles design
-of a half-filled flat band of the kagome lattice in two-dimensional metal-organic frameworks*
-(Fig. 1, pp. 1–2)][yamada2016kagome]. Neither source proves the integer-coordinate bijection,
-and neither source proves the translation-class equivalence; both are stated here as a wanted
-target. -/
+Source: neither cited source proves either the integer-coordinate bijection or the translation-class
+criterion. The three basis indices and shortest Bravais vectors come from [Bergman, Wu and Balents,
+*Band touching from real-space topology in frustrated hopping models* (Fig. 1 and §II.A,
+pp. 2–3)][bergman2008band], and the displayed unit cell comes from [Yamada et al.,
+*First-principles design of a half-filled flat band of the kagome lattice in two-dimensional
+metal-organic frameworks* (Fig. 1, pp. 1–2)][yamada2016kagome]. Both classification claims are
+stated here only as a wanted target. -/
 public theorem_wanted kagome_threeSite_unitCell {ℓ : ℝ} (hℓ : 0 < ℓ)
     {a₁ a₂ : EuclideanSpace ℝ (Fin 2)} (ha₁ : ‖a₁‖ = 2 * ℓ) (ha₂ : ‖a₂‖ = 2 * ℓ)
     (hangle : InnerProductGeometry.angle a₁ a₂ = 2 * Real.pi / 3) :
