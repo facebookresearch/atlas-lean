@@ -43,5 +43,5 @@ Put $P_0=1$ and $P_k=\prod_{j=1}^k(1-g_j)$. Then $\varphi_k=P_{k-1}-P_k$ and $\s
 
 ## Related topics
 
-- [Existence of smooth partitions of unity](../partition-of-unity-existence.md)
+- [Existence of smooth partitions of unity](partition-of-unity-existence.md)
 - [Smooth partitions of unity subordinate to a finite open cover](../../../../Analysis/distributions/test-function-partition-of-unity.md)
