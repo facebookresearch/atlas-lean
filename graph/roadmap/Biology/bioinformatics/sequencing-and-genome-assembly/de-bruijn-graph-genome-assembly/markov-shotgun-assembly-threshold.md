@@ -25,7 +25,8 @@ None.
 ## Expansion
 
 - Prove that if $\bar L < 2/H_2(Q)$, a stationary ergodic order-one Markov DNA sequence of length $G$ contains a pair of interleaved repeats of length $L = \bar L\log G$ with probability $1 - o(1)$ as $G \to \infty$ (Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 3.2 and Appendix B.1, Lemma 7, p. 21).
-- Prove that the greedy overlap-assembly algorithm achieves minimum normalized coverage depth $c_{\min}(\bar L) = 1$ whenever $\bar L > 2/H_2(Q)$ under a stationary ergodic order-one Markov DNA source (Motahari, Bresler and Tse 2013, arXiv:1203.6233, Section 3.2 and Appendix B.2, Lemma 8, p. 21).
+- Prove that for a stationary ergodic order-one Markov DNA source with transition matrix $Q$ and $H_2(Q) > 0$, the expected number of length-$L$ repeats with $\bar{L} = L / \log G > 2 / H_2(Q)$ is $O(G^{2 - \bar{L} H_2(Q)} \log G) \to 0$ as $G \to \infty$ (Motahari, Bresler, and Tse 2013, arXiv:1203.6233, Appendix B.2).
+- Prove that when no length-$L$ repeats occur and every position of the circular genome is covered by at least one read, the greedy overlap-assembly algorithm reconstructs the circular sequence uniquely (Motahari, Bresler, and Tse 2013, arXiv:1203.6233, Section 3 and Appendix B.2).
 
 ## Sources
 

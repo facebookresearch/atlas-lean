@@ -1,8 +1,8 @@
 # I.i.d. circular shotgun sampling model
 
-Let $G$ and $L$ be positive integers, let $N$ be a nonnegative integer, and let $p=(p_1,p_2,p_3,p_4)$ be a probability distribution on $\{A,C,G,T\}$.
+Let $G$ and $L$ be positive integers, let $N$ be a nonnegative integer, and let $p=(p_1,p_2,p_3,p_4)$ be a [probability distribution](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\{A,C,G,T\}$.
 
-A DNA sequence $s=s_1\cdots s_G$ has independent letters with distribution $p$. Its indices are circular: $s_i=s_j$ whenever $i\equiv j\pmod G$.
+A DNA sequence $s=s_1\cdots s_G$ has [independent](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md) letters with distribution $p$. Its indices are circular: $s_i=s_j$ whenever $i\equiv j\pmod G$.
 
 A noiseless read is a length-$L$ substring. The $N$ reads are
 
@@ -14,7 +14,8 @@ where each starting location $t_i$ is uniform on $\{1,\ldots,G\}$ and starting l
 
 ## Depends on
 
-None.
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Independence of σ-fields, random variables and events](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

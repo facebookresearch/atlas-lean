@@ -6,7 +6,7 @@ $$
 q_{ij}=\Pr(S_k=i\mid S_{k-1}=j),
 $$
 
-started from a [stationary distribution](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md) $\pi$ of the row-stochastic transpose $Q^\mathsf{T}$, so $\sum_{j=1}^{4} q_{ij}\pi_j = \pi_i$ for every $i\in\{1,2,3,4\}$.
+started from a [stationary distribution](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md) $\pi$ of the [row-stochastic](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md) transpose $Q^\mathsf{T}$, so $\sum_{j=1}^{4} q_{ij}\pi_j = \pi_i$ for every $i\in\{1,2,3,4\}$.
 
 Define the matrix of squared entries by
 
@@ -30,6 +30,7 @@ $$
 
 ## Depends on
 
+- [Stochastic matrix](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
 - [Order-d Markov chain of letters](../../motifs-and-regulatory-genomics/pattern-counts-under-markov-sources/is-order-markov-chain.md)
 - [Stationary distribution](../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/is-stationary.md)
 - [Ergodic finite Markov chain](../../../../Probability/markov-chains/convergence-theorem-for-finite-markov-chains/is-ergodic.md)
