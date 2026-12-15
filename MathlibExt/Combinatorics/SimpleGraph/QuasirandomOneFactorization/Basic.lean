@@ -57,9 +57,10 @@ section Bridge
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **The simple graph of a finite graph.** For a finite set $G$ of vertex sets, `ofFinsetGraph G`
-is the simple graph on $V$ in which $u$ and $v$ are adjacent iff $u \ne v$ and
-$\{u, v\} \in G$. -/
+/-- **The simple graph of a finite set of vertex sets.** Let $V$ be a type and let $G$ be a
+finite set of finite subsets of $V$. The simple graph of $G$ is the simple graph on $V$ in which
+two vertices $u$ and $v$ are adjacent if and only if $u \ne v$ and $\{u, v\} \in G$. Elements of
+$G$ that do not have exactly two elements contribute no edges. -/
 def ofFinsetGraph (G : Finset (Finset V)) : _root_.SimpleGraph V where
   Adj u v := u ≠ v ∧ ({u, v} : Finset V) ∈ G
   symm := ⟨fun u v h => ⟨h.1.symm, by rw [Finset.pair_comm]; exact h.2⟩⟩
@@ -68,15 +69,15 @@ def ofFinsetGraph (G : Finset (Finset V)) : _root_.SimpleGraph V where
 instance (G : Finset (Finset V)) : DecidableRel (ofFinsetGraph G).Adj :=
   fun u v => inferInstanceAs (Decidable (u ≠ v ∧ ({u, v} : Finset V) ∈ G))
 
-/-- **Adjacency in the simple graph of a finite graph.** $u \sim v$ iff $u \ne v$ and
-$\{u, v\} \in G$. -/
-theorem ofFinsetGraph_adj {G : Finset (Finset V)} {u v : V} :
+-- **Adjacency in the simple graph of a finite graph.** $u \sim v$ iff $u \ne v$ and
+-- $\{u, v\} \in G$.
+private theorem ofFinsetGraph_adj {G : Finset (Finset V)} {u v : V} :
     (ofFinsetGraph G).Adj u v ↔ u ≠ v ∧ ({u, v} : Finset V) ∈ G :=
   Iff.rfl
 
-/-- **A two-element set through a given vertex.** If $|e| = 2$ and $z \in e$, then
-$e = \{z, w\}$ for some $w \ne z$. -/
-theorem exists_eq_pair_of_mem {e : Finset V} (he : e.card = 2) {z : V} (hz : z ∈ e) :
+-- **A two-element set through a given vertex.** If $|e| = 2$ and $z \in e$, then
+-- $e = \{z, w\}$ for some $w \ne z$.
+private theorem exists_eq_pair_of_mem {e : Finset V} (he : e.card = 2) {z : V} (hz : z ∈ e) :
     ∃ w, w ≠ z ∧ e = {z, w} := by
   obtain ⟨x, y, hxy, rfl⟩ := Finset.card_eq_two.mp he
   rcases Finset.mem_insert.mp hz with rfl | h
@@ -85,8 +86,8 @@ theorem exists_eq_pair_of_mem {e : Finset V} (he : e.card = 2) {z : V} (hz : z �
     subst h
     exact ⟨x, hxy, Finset.pair_comm _ _⟩
 
-/-- **Degrees transfer.** If every element of $G$ has two elements, the degree of $v$ in
-`ofFinsetGraph G` is the number of elements of $G$ containing $v$. -/
+-- **Degrees transfer.** If every element of $G$ has two elements, the degree of $v$ in
+-- `ofFinsetGraph G` is the number of elements of $G$ containing $v$.
 theorem degree_ofFinsetGraph [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
     (v : V) : (ofFinsetGraph G).degree v = LinearHypergraph.degree G v := by
   unfold LinearHypergraph.degree
@@ -110,9 +111,9 @@ theorem degree_ofFinsetGraph [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈
     rw [_root_.SimpleGraph.mem_neighborFinset, ofFinsetGraph_adj]
     exact ⟨hwv.symm, he.1⟩
 
-/-- **Edge counts transfer.** For disjoint $S, T$, $e_G(S, T)$ is the number of pairs
-$(s, t) \in S \times T$ adjacent in `ofFinsetGraph G`. -/
-theorem eBetween_eq_card_adj {G : Finset (Finset V)} {S T : Finset V} (hST : Disjoint S T) :
+-- **Edge counts transfer.** For disjoint $S, T$, $e_G(S, T)$ is the number of pairs
+-- $(s, t) \in S \times T$ adjacent in `ofFinsetGraph G`.
+private theorem eBetween_eq_card_adj {G : Finset (Finset V)} {S T : Finset V} (hST : Disjoint S T) :
     LinearHypergraph.eBetween G S T =
       ((S ×ˢ T).filter fun q => (ofFinsetGraph G).Adj q.1 q.2).card := by
   unfold LinearHypergraph.eBetween
@@ -123,9 +124,9 @@ theorem eBetween_eq_card_adj {G : Finset (Finset V)} {S T : Finset V} (hST : Dis
   rw [ofFinsetGraph_adj]
   exact ⟨fun h => ⟨hne, h⟩, fun h => h.2⟩
 
-/-- **Lower regularity transfers.** If $G$ is lower $(p, \varepsilon)$-regular on the whole
-vertex set and $S, T$ are disjoint with $|S|, |T| \ge \varepsilon |V|$, then at least
-$(p - \varepsilon)|S||T|$ pairs of $S \times T$ are adjacent in `ofFinsetGraph G`. -/
+-- **Lower regularity transfers.** If $G$ is lower $(p, \varepsilon)$-regular on the whole
+-- vertex set and $S, T$ are disjoint with $|S|, |T| \ge \varepsilon |V|$, then at least
+-- $(p - \varepsilon)|S||T|$ pairs of $S \times T$ are adjacent in `ofFinsetGraph G`.
 theorem le_card_adj_of_isLowerRegGraphOn [Fintype V] {G : Finset (Finset V)} {p ε : ℝ}
     (h : LinearHypergraph.IsLowerRegGraphOn Finset.univ G p ε) {S T : Finset V}
     (hST : Disjoint S T) (hS : ε * Fintype.card V ≤ S.card) (hT : ε * Fintype.card V ≤ T.card) :
@@ -135,9 +136,9 @@ theorem le_card_adj_of_isLowerRegGraphOn [Fintype V] {G : Finset (Finset V)} {p 
     (by rwa [Finset.card_univ]) (by rwa [Finset.card_univ])
   rwa [eBetween_eq_card_adj hST] at key
 
-/-- **Edge colourings transfer.** If every element of $G$ has two elements, $k > 0$, and $c$ is
-a proper colouring of the unordered pairs of `ofFinsetGraph G` with colours in
-$\{0, \dots, k-1\}$, then $G$ is $k$-edge-colourable. -/
+-- **Edge colourings transfer.** If every element of $G$ has two elements, $k > 0$, and $c$ is
+-- a proper colouring of the unordered pairs of `ofFinsetGraph G` with colours in
+-- $\{0, \dots, k-1\}$, then $G$ is $k$-edge-colourable.
 theorem edgeColorable_of_isProperSym2Coloring {G : Finset (Finset V)}
     (hG : ∀ e ∈ G, e.card = 2) {k : ℕ} (hk : 0 < k) {c : Sym2 V → Fin k}
     (hc : IsProperSym2Coloring (ofFinsetGraph G) c) : LinearHypergraph.EdgeColorable G k := by
@@ -175,38 +176,41 @@ section Matchings
 
 variable {V : Type*}
 
-/-- **Matching given by a partner map.** `IsMatchingMap G f` says that $f : V \to V$ is an
-involution ($f(f(v)) = v$ for all $v$) and $v$ is adjacent to $f(v)$ whenever $f(v) \ne v$.
-The edges $\{v, f(v)\}$ with $f(v) \ne v$ form a matching of $G$; the fixed points of $f$ are
-the unmatched vertices. -/
+/-- **Matching given by a partner map.** Let $G$ be a simple graph on a vertex set $V$. A map
+$f : V \to V$ is the partner map of a matching of $G$ when $f(f(v)) = v$ for every vertex $v$ and
+$v$ is adjacent to $f(v)$ in $G$ for every vertex $v$ with $f(v) \ne v$. The edges $\{v, f(v)\}$
+with $f(v) \ne v$ then form a matching of $G$, and the fixed points of $f$ are the unmatched
+vertices. -/
 structure IsMatchingMap (G : _root_.SimpleGraph V) (f : V → V) : Prop where
   invol : ∀ v, f (f v) = v
   adj : ∀ v, f v ≠ v → G.Adj v (f v)
 
-/-- **Edge-disjoint matchings.** A family $(f_i)_{i \in \iota}$ of partner maps is pairwise
-edge-disjoint when $f_i(v) \ne f_j(v)$ for all $i \ne j$ and all $v$ with $f_i(v) \ne v$. -/
+/-- **Pairwise edge-disjoint partner maps.** Let $V$ be a type and let $(f_i)_{i \in \iota}$ be a
+family of maps $f_i : V \to V$. The family is pairwise edge-disjoint when $f_i(v) \ne f_j(v)$ for
+all indices $i \ne j$ and all $v \in V$ with $f_i(v) \ne v$. -/
 def PairwiseEdgeDisjoint {ι : Type*} (f : ι → V → V) : Prop :=
   ∀ i j, i ≠ j → ∀ v, f i v ≠ v → f i v ≠ f j v
 
 variable {G : _root_.SimpleGraph V} {f : V → V}
 
-/-- A partner map is injective. -/
+-- A partner map is injective.
 theorem IsMatchingMap.injective (hf : IsMatchingMap G f) : Function.Injective f :=
   Function.LeftInverse.injective hf.invol
 
-/-- For a partner map, $f(v) = w$ iff $f(w) = v$. -/
+-- For a partner map, $f(v) = w$ iff $f(w) = v$.
 theorem IsMatchingMap.eq_comm (hf : IsMatchingMap G f) {v w : V} : f v = w ↔ f w = v :=
   ⟨fun h => by rw [← h, hf.invol], fun h => by rw [← h, hf.invol]⟩
 
-/-- A partner map fixes $v$ iff it fixes $f(v)$. -/
+-- A partner map that moves $v$ also moves $f(v)$.
 theorem IsMatchingMap.apply_ne_self (hf : IsMatchingMap G f) {v : V} (h : f v ≠ v) :
     f (f v) ≠ f v := by
   rw [hf.invol]
   exact Ne.symm h
 
-/-- **Colour class as a partner map.** For a colouring $c$ of unordered pairs and a colour $i$,
-`colorClassMap H c i v` is a neighbour $w$ of $v$ in $H$ with $c(\{v, w\}) = i$ if one exists,
-and $v$ otherwise. -/
+/-- **Colour class as a partner map.** Let $H$ be a simple graph on a vertex set $V$, let $c$
+assign a colour in $K$ to every unordered pair of vertices, and let $i \in K$. The colour-$i$
+partner map of $c$ sends a vertex $v$ to a neighbour $w$ of $v$ in $H$ with $c(\{v, w\}) = i$ if
+such a neighbour exists (an arbitrary one if there are several), and to $v$ itself otherwise. -/
 noncomputable def colorClassMap {K : Type*} (H : _root_.SimpleGraph V) (c : Sym2 V → K) (i : K)
     (v : V) : V :=
   open Classical in
@@ -214,8 +218,8 @@ noncomputable def colorClassMap {K : Type*} (H : _root_.SimpleGraph V) (c : Sym2
 
 variable {K : Type*} {H : _root_.SimpleGraph V} {c : Sym2 V → K}
 
-/-- In a proper colouring, the partner of $v$ in colour $i$ is the neighbour $w$ with
-$c(\{v, w\}) = i$. -/
+-- In a proper colouring, the partner of $v$ in colour $i$ is the neighbour $w$ with
+-- $c(\{v, w\}) = i$.
 theorem colorClassMap_eq_of_adj (hc : IsProperSym2Coloring H c) {i : K} {v w : V}
     (h : H.Adj v w) (hi : c s(v, w) = i) : colorClassMap H c i v = w := by
   unfold colorClassMap
@@ -224,7 +228,7 @@ theorem colorClassMap_eq_of_adj (hc : IsProperSym2Coloring H c) {i : K} {v w : V
     exact hc hex.choose_spec.1 h hne (hex.choose_spec.2.trans hi.symm)
   · exact absurd ⟨w, h, hi⟩ hex
 
-/-- A matched vertex is adjacent to its partner, and the edge has colour $i$. -/
+-- A matched vertex is adjacent to its partner, and the edge has colour $i$.
 theorem colorClassMap_spec {i : K} {v : V} (h : colorClassMap H c i v ≠ v) :
     H.Adj v (colorClassMap H c i v) ∧ c s(v, colorClassMap H c i v) = i := by
   unfold colorClassMap at h ⊢
@@ -232,8 +236,8 @@ theorem colorClassMap_spec {i : K} {v : V} (h : colorClassMap H c i v ≠ v) :
   · exact hex.choose_spec
   · exact absurd rfl h
 
-/-- A vertex at which colour $i$ is missing is unmatched. -/
-theorem colorClassMap_eq_self {i : K} {v : V} (h : ∀ w, H.Adj v w → c s(v, w) ≠ i) :
+-- A vertex at which colour $i$ is missing is unmatched.
+private theorem colorClassMap_eq_self {i : K} {v : V} (h : ∀ w, H.Adj v w → c s(v, w) ≠ i) :
     colorClassMap H c i v = v := by
   unfold colorClassMap
   split_ifs with hex
@@ -241,8 +245,12 @@ theorem colorClassMap_eq_self {i : K} {v : V} (h : ∀ w, H.Adj v w → c s(v, w
     exact absurd hci (h _ hadj)
   · rfl
 
-/-- **Colour classes are matchings.** For a proper colouring $c$ of $H$ and any colour $i$,
-`colorClassMap H c i` is a partner map of $H$. -/
+/-- **Colour classes are matchings.** Let $H$ be a simple graph on a vertex set $V$ and let $c$
+assign a colour in $K$ to every unordered pair of vertices so that $c$ is a proper colouring of
+$H$: $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $H$. For a
+colour $i$, let $f_i$ send each vertex $v$ to a neighbour $w$ with $c(\{v, w\}) = i$ if there is
+one, and to $v$ otherwise. Then $f_i$ is the partner map of a matching of $H$: $f_i(f_i(v)) = v$
+for every $v$, and $v$ is adjacent to $f_i(v)$ whenever $f_i(v) \ne v$. -/
 theorem isMatchingMap_colorClassMap (hc : IsProperSym2Coloring H c) (i : K) :
     IsMatchingMap H (colorClassMap H c i) := by
   refine ⟨fun v => ?_, fun v hv => (colorClassMap_spec hv).1⟩
@@ -259,12 +267,22 @@ section Assembly
 
 variable {V : Type*} [Fintype V]
 
-/-- **The last step of Shan's proof.** Let $G$ be a $d$-regular graph with $d > 0$, let
-$A \subseteq V$, and let $(P_j)_{j \in \kappa}$ be pairwise edge-disjoint perfect matchings of
-$G$ (partner maps without fixed points) with $|\kappa| \le d$, such that every edge of $G$ with
-both ends in $A$ or both ends outside $A$ lies in some $P_j$. Then $G$ has a proper edge colouring
-with $d$ colours. The edges outside the matchings form a $(d - |\kappa|)$-regular bipartite
-graph with parts $A$ and $V \setminus A$, coloured by Kőnig's theorem. -/
+/-- **The last step of Shan's proof.** Let $G$ be a simple graph on a finite vertex set $V$ in
+which every vertex has degree $d$, where $d > 0$, and let $A \subseteq V$. Let $\kappa$ be a
+finite index set with $|\kappa| \le d$ and let $(P_j)_{j \in \kappa}$ be maps $P_j : V \to V$ that
+are pairwise edge-disjoint perfect matchings of $G$: for all $j$ and $v$, $P_j(P_j(v)) = v$,
+$P_j(v) \ne v$ and $v$ is adjacent to $P_j(v)$, and $P_i(v) \ne P_j(v)$ whenever $i \ne j$.
+Suppose that for every edge $uw$ of $G$ with $u, w \in A$ or $u, w \notin A$ there is a $j$ with
+$P_j(u) = w$. Then $G$ has a proper edge colouring with $d$ colours: a map $c$ from the unordered
+pairs of vertices to $\{0, \dots, d-1\}$ with $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$
+are both neighbours of $x$.
+
+The proof colours the edges outside the matchings, which form a $(d - |\kappa|)$-regular
+bipartite graph with parts $A$ and $V \setminus A$, by Kőnig's theorem.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, proof of Theorem 3.3.
+-/
 theorem exists_isProperSym2Coloring_of_perfectMatchings
     {G : _root_.SimpleGraph V} [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d)
     (hreg : ∀ v, G.degree v = d) (A : Finset V) {κ : Type*} [Fintype κ]

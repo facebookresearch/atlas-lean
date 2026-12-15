@@ -27,7 +27,6 @@ probability less than one yields an outcome that avoids all of them.
 
 ## Main results
 
-* `card_filter_eq_sum_coordVar`: the count is a sum of coordinate indicators.
 * `measureReal_abs_card_filter_sub_ge_le`: Hoeffding's inequality for the count.
 * `exists_forall_notMem_of_sum_lt_one`: the union bound, as the existence of a good outcome.
 
@@ -46,19 +45,19 @@ open scoped unitInterval NNReal
 
 variable {α β : Type*} [Fintype α]
 
-/-- A coordinate indicator takes values in `[0, 1]`. -/
-theorem coordVar_mem_Icc (a : α) (ω : α → Bool) : coordVar a ω ∈ Set.Icc (0 : ℝ) 1 := by
+-- A coordinate indicator takes values in `[0, 1]`.
+private theorem coordVar_mem_Icc (a : α) (ω : α → Bool) : coordVar a ω ∈ Set.Icc (0 : ℝ) 1 := by
   unfold coordVar
   cases ω a <;> simp
 
-/-- A coordinate indicator is measurable. -/
-theorem measurable_coordVar (a : α) : Measurable (coordVar (α := α) a) :=
+-- A coordinate indicator is measurable.
+private theorem measurable_coordVar (a : α) : Measurable (coordVar (α := α) a) :=
   (Measurable.of_discrete (f := fun b : Bool => if b = true then (1 : ℝ) else 0)).comp
     (measurable_pi_apply a)
 
-/-- **The count is a sum of indicators.** For `B : Finset β` and `f : β → α`,
-$|\{b \in B : \omega(f(b))\}| = \sum_{b \in B} \mathbf 1[\omega(f(b))]$. -/
-theorem card_filter_eq_sum_coordVar (B : Finset β) (f : β → α) (ω : α → Bool) :
+-- **The count is a sum of indicators.** For `B : Finset β` and `f : β → α`,
+-- $|\{b \in B : \omega(f(b))\}| = \sum_{b \in B} \mathbf 1[\omega(f(b))]$.
+private theorem card_filter_eq_sum_coordVar (B : Finset β) (f : β → α) (ω : α → Bool) :
     ((B.filter fun b => ω (f b) = true).card : ℝ) = ∑ b ∈ B, coordVar (f b) ω := by
   rw [Finset.card_filter, Nat.cast_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
@@ -108,9 +107,14 @@ private theorem card_filter_sub_eq_sum [DecidableEq α] (p : α → I) (B : Fins
   congr 1
   exact Finset.sum_congr rfl fun b _ => (integral_coordVar p (f b)).symm
 
-/-- **Hoeffding's inequality, upper tail, for a random count.** If `f` is injective on `B`, then
-under `randomSubsetLaw p` the probability that $|\{b \in B : f(b) \in R\}| - \sum_{b \in B}
-p(f(b)) \ge t$ is at most $\exp(-2t^2/m)$, for all $t \ge 0$ and $m \ge |B|$ with $m > 0$. -/
+/-- **Hoeffding's inequality, upper tail, for a random count.** Let $\alpha$ be a finite set, let
+$p : \alpha \to [0, 1]$, and let $R \subseteq \alpha$ be the random subset that contains each
+$a \in \alpha$ independently with probability $p(a)$. Let $B$ be a finite subset of a set $\beta$,
+let $f : \beta \to \alpha$ be injective on $B$, and let $m, t$ be real numbers with $|B| \le m$,
+$m > 0$ and $t \ge 0$. Then
+
+$$\Pr\Bigl[|\{b \in B : f(b) \in R\}| - \sum_{b \in B} p(f(b)) \ge t\Bigr] \le
+\exp(-2t^2/m).$$ -/
 theorem measureReal_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f : β → α)
     (hf : Set.InjOn f B) {m t : ℝ} (hm : (B.card : ℝ) ≤ m) (hm0 : 0 < m) (ht : 0 ≤ t) :
     (randomSubsetLaw p).real
@@ -134,9 +138,14 @@ theorem measureReal_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f : β
   rw [Finset.card_image_of_injOn hf]
   exact hm
 
-/-- **Hoeffding's inequality, lower tail, for a random count.** If `f` is injective on `B`, then
-under `randomSubsetLaw p` the probability that $\sum_{b \in B} p(f(b)) - |\{b \in B : f(b) \in
-R\}| \ge t$ is at most $\exp(-2t^2/m)$, for all $t \ge 0$ and $m \ge |B|$ with $m > 0$. -/
+/-- **Hoeffding's inequality, lower tail, for a random count.** Let $\alpha$ be a finite set, let
+$p : \alpha \to [0, 1]$, and let $R \subseteq \alpha$ be the random subset that contains each
+$a \in \alpha$ independently with probability $p(a)$. Let $B$ be a finite subset of a set $\beta$,
+let $f : \beta \to \alpha$ be injective on $B$, and let $m, t$ be real numbers with $|B| \le m$,
+$m > 0$ and $t \ge 0$. Then
+
+$$\Pr\Bigl[\sum_{b \in B} p(f(b)) - |\{b \in B : f(b) \in R\}| \ge t\Bigr] \le
+\exp(-2t^2/m).$$ -/
 theorem measureReal_sub_card_filter_ge_le (p : α → I) (B : Finset β) (f : β → α)
     (hf : Set.InjOn f B) {m t : ℝ} (hm : (B.card : ℝ) ≤ m) (hm0 : 0 < m) (ht : 0 ≤ t) :
     (randomSubsetLaw p).real
@@ -162,10 +171,16 @@ theorem measureReal_sub_card_filter_ge_le (p : α → I) (B : Finset β) (f : β
   rw [Finset.card_image_of_injOn hf]
   exact hm
 
-/-- **Hoeffding's inequality for a random count.** If `f` is injective on `B`, then under
-`randomSubsetLaw p` the probability that $\bigl||\{b \in B : f(b) \in R\}| - \sum_{b \in B}
-p(f(b))\bigr| \ge t$ is at most $2\exp(-2t^2/m)$, for all $t \ge 0$ and $m \ge |B|$ with
-$m > 0$ (W. Hoeffding, J. Amer. Statist. Assoc. 58 (1963), Theorem 1). -/
+/-- **Hoeffding's inequality for a random count.** Let $\alpha$ be a finite set, let
+$p : \alpha \to [0, 1]$, and let $R \subseteq \alpha$ be the random subset that contains each
+$a \in \alpha$ independently with probability $p(a)$. Let $B$ be a finite subset of a set $\beta$,
+let $f : \beta \to \alpha$ be injective on $B$, and let $m, t$ be real numbers with $|B| \le m$,
+$m > 0$ and $t \ge 0$. Then
+
+$$\Pr\Bigl[\Bigl||\{b \in B : f(b) \in R\}| - \sum_{b \in B} p(f(b))\Bigr| \ge t\Bigr] \le
+2\exp(-2t^2/m)$$
+
+(W. Hoeffding, J. Amer. Statist. Assoc. 58 (1963), Theorem 1). -/
 theorem measureReal_abs_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f : β → α)
     (hf : Set.InjOn f B) {m t : ℝ} (hm : (B.card : ℝ) ≤ m) (hm0 : 0 < m) (ht : 0 ≤ t) :
     (randomSubsetLaw p).real
@@ -186,8 +201,10 @@ theorem measureReal_abs_card_filter_sub_ge_le (p : α → I) (B : Finset β) (f 
         (measureReal_sub_card_filter_ge_le p B f hf hm hm0 ht)
     _ = _ := by ring
 
-/-- **Union bound.** If finitely many events have total probability less than one, some outcome
-lies in none of them. -/
+/-- **Union bound.** Let $\mu$ be a probability measure on a measurable space $\Omega$, let $s$ be
+a finite index set, and let $A_i \subseteq \Omega$ for $i \in s$ be sets, measurable or not (a
+non-measurable set has its outer measure). If $\sum_{i \in s} \mu(A_i) < 1$, then some
+$\omega \in \Omega$ lies in no $A_i$ with $i \in s$. -/
 theorem exists_forall_notMem_of_sum_lt_one {Ω ι : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (s : Finset ι) (A : ι → Set Ω)
     (h : ∑ i ∈ s, μ.real (A i) < 1) : ∃ ω, ∀ i ∈ s, ω ∉ A i := by

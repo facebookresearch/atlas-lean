@@ -50,10 +50,10 @@ import MathlibExt.Combinatorics.LinearHypergraph.WantedBridge
 
 namespace MathlibExt.Combinatorics.ErdosFaberLovaszConjectureWanted
 /-!
-# Main Statement from A proof of the Erdős–Faber–Lovász conjecture
+# Main statement of *A proof of the Erdős–Faber–Lovász conjecture*
 
-We formalise and prove the main result from D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, and
-D. Osthus, `A proof of the Erdős–Faber–Lovász conjecture`, Annals of Math, 198 (2) 2023.
+We formalise and prove the main result of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and
+D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618.
 
 The proof follows the paper. It is assembled in
 `MathlibExt.Combinatorics.LinearHypergraph.Assembly` (Section 11 of the paper) from the results of

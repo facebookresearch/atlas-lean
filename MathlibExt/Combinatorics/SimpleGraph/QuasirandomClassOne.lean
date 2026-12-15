@@ -36,8 +36,7 @@ matchings.
 
 ## Main results
 
-* `degree_eq_card_filter_pair`, `sum_degree_eq_two_mul_card`: degrees in a graph.
-* `exists_matchings`: the regularising matchings.
+* `sum_degree_eq_two_mul_card`: the handshake lemma.
 * `edgeColorable_of_matchings`: one new colour per matching.
 * `edgeColorable_of_shan`: the colouring with explicit constants.
 * `ErdosFaberLovasz.thm_9_5`: Theorem 9.5, from Shan's Theorem 3.3.
@@ -53,9 +52,9 @@ variable {V : Type*} [DecidableEq V]
 
 /-! ### Degrees in graphs -/
 
-/-- **Degree as a number of neighbours.** In a graph $G$ (every edge has two vertices),
-$d_G(v) = |\{u : \{v, u\} \in G\}|$. -/
-theorem degree_eq_card_filter_pair [Fintype V] {G : Finset (Finset V)}
+-- **Degree as a number of neighbours.** In a graph $G$ (every edge has two vertices),
+-- $d_G(v) = |\{u : \{v, u\} \in G\}|$.
+private theorem degree_eq_card_filter_pair [Fintype V] {G : Finset (Finset V)}
     (hG : ∀ e ∈ G, e.card = 2) (v : V) :
     degree G v = (univ.filter fun u => ({v, u} : Finset V) ∈ G).card := by
   symm
@@ -82,8 +81,8 @@ theorem degree_eq_card_filter_pair [Fintype V] {G : Finset (Finset V)}
     · exact ⟨y, mem_filter.2 ⟨mem_univ _, by rw [h]; exact he1⟩, by rw [h]⟩
     · exact ⟨x, mem_filter.2 ⟨mem_univ _, by rw [h, pair_comm]; exact he1⟩, by rw [h, pair_comm]⟩
 
-/-- **Degrees are less than the order.** In a graph $G$ on the vertex type `V`,
-$d_G(v) + 1 \le |V|$. -/
+-- **Degrees are less than the order.** In a graph $G$ on the vertex type `V`,
+-- $d_G(v) + 1 \le |V|$.
 theorem degree_add_one_le_card [Fintype V] {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2)
     (v : V) : degree G v + 1 ≤ Fintype.card V := by
   rw [degree_eq_card_filter_pair hG]
@@ -99,7 +98,9 @@ theorem degree_add_one_le_card [Fintype V] {G : Finset (Finset V)} (hG : ∀ e �
   have h2 : 0 < Fintype.card V := Fintype.card_pos_iff.2 ⟨v⟩
   omega
 
-/-- **Handshake lemma.** In a graph $G$, $\sum_v d_G(v) = 2 |G|$. -/
+/-- **Handshake lemma.** Let $G$ be a graph on a finite set $V$, that is, a set of two-element
+subsets of $V$, and let $d_G(v)$ be the number of edges of $G$ containing $v$. Then
+$\sum_{v \in V} d_G(v) = 2 |G|$. -/
 theorem sum_degree_eq_two_mul_card [Fintype V] {G : Finset (Finset V)}
     (hG : ∀ e ∈ G, e.card = 2) : ∑ v, degree G v = 2 * G.card := by
   simp only [degree, card_filter]
@@ -108,8 +109,8 @@ theorem sum_degree_eq_two_mul_card [Fintype V] {G : Finset (Finset V)}
         rw [← card_filter, filter_mem_eq_inter, univ_inter, hG e he]
     _ = 2 * G.card := by rw [sum_const, smul_eq_mul, mul_comm]
 
-/-- **Degree in a union.** $d_{\bigcup_{i \in s} F_i}(v) \le \sum_{i \in s} d_{F_i}(v)$. -/
-theorem degree_biUnion_le {ι : Type*} (s : Finset ι)
+-- **Degree in a union.** $d_{\bigcup_{i \in s} F_i}(v) \le \sum_{i \in s} d_{F_i}(v)$.
+private theorem degree_biUnion_le {ι : Type*} (s : Finset ι)
     (F : ι → Finset (Finset V)) (v : V) :
     degree (s.biUnion F) v ≤ ∑ i ∈ s, degree (F i) v := by
   classical
@@ -117,18 +118,18 @@ theorem degree_biUnion_le {ι : Type*} (s : Finset ι)
   rw [filter_biUnion]
   exact card_biUnion_le
 
-/-- **Degree in a disjoint union.** If the $F_i$, $i \in s$, are pairwise disjoint, then
-$d_{\bigcup_{i \in s} F_i}(v) = \sum_{i \in s} d_{F_i}(v)$. -/
-theorem degree_biUnion_eq {ι : Type*} (s : Finset ι)
+-- **Degree in a disjoint union.** If the $F_i$, $i \in s$, are pairwise disjoint, then
+-- $d_{\bigcup_{i \in s} F_i}(v) = \sum_{i \in s} d_{F_i}(v)$.
+private theorem degree_biUnion_eq {ι : Type*} (s : Finset ι)
     (F : ι → Finset (Finset V)) (h : (s : Set ι).PairwiseDisjoint F) (v : V) :
     degree (s.biUnion F) v = ∑ i ∈ s, degree (F i) v := by
   classical
   unfold degree
   rw [filter_biUnion, card_biUnion (h.mono fun i => filter_subset _ _)]
 
-/-- **Degree in a difference.** If $B \subseteq G$, then $d_{G \setminus B}(v) + d_B(v) =
-d_G(v)$. -/
-theorem degree_sdiff_add {G B : Finset (Finset V)} (hB : B ⊆ G) (v : V) :
+-- **Degree in a difference.** If $B \subseteq G$, then $d_{G \setminus B}(v) + d_B(v) =
+-- d_G(v)$.
+private theorem degree_sdiff_add {G B : Finset (Finset V)} (hB : B ⊆ G) (v : V) :
     degree (G \ B) v + degree B v = degree G v := by
   unfold degree
   have : (G \ B).filter (fun e => v ∈ e) = G.filter (fun e => v ∈ e) \ B.filter fun e => v ∈ e := by
@@ -143,9 +144,9 @@ theorem degree_sdiff_add {G B : Finset (Finset V)} (hB : B ⊆ G) (v : V) :
       exact ⟨Finset.mem_sdiff.2 ⟨h.1.1, fun hB => h.2 ⟨hB, h.1.2⟩⟩, h.1.2⟩
   rw [this, card_sdiff_add_card_eq_card (filter_subset_filter _ hB)]
 
-/-- **Removing edges of small degree.** If $d_B(v) \le j$ for every $v$, then
-$e_G(S, T) \le e_{G \setminus B}(S, T) + j |S|$. -/
-theorem eBetween_le_sdiff_add (B G : Finset (Finset V)) (S T : Finset V) (j : ℕ)
+-- **Removing edges of small degree.** If $d_B(v) \le j$ for every $v$, then
+-- $e_G(S, T) \le e_{G \setminus B}(S, T) + j |S|$.
+private theorem eBetween_le_sdiff_add (B G : Finset (Finset V)) (S T : Finset V) (j : ℕ)
     (hB : ∀ v, degree B v ≤ j) : eBetween G S T ≤ eBetween (G \ B) S T + S.card * j := by
   refine (eBetween_le_add (fun e he => ?_) S T).trans
     (Nat.add_le_add_left (eBetween_le_card_mul hB S T) _)
@@ -155,13 +156,14 @@ theorem eBetween_le_sdiff_add (B G : Finset (Finset V)) (S T : Finset V) (j : �
 
 /-! ### Regularising matchings -/
 
-/-- **Regularising matchings.** Let $G$ be a graph and $U_0, \dots, U_{k-1}$ vertex sets with
-$|V \setminus U_j|$ even. Suppose that for every $j < k$ and every $B \subseteq G$ with
-$d_B \le j$, every vertex outside $U_j$ has at least $\delta \ge 3t$ neighbours outside $U_j$ in
-$G \setminus B$, and any two disjoint vertex sets of size at least $t$ avoiding $U_j$ are joined
-by an edge of $G \setminus B$. Then there are pairwise disjoint $F_0, \dots, F_{k-1} \subseteq G$
-with $d_{F_j}(v) = 0$ for $v \in U_j$ and $d_{F_j}(v) = 1$ for $v \notin U_j$. -/
-theorem exists_matchings [Fintype V] (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2)
+-- **Regularising matchings.** Let $G$ be a graph and $U_0, \dots, U_{k-1}$ vertex sets with
+-- $|V \setminus U_j|$ even. Suppose that for every $j < k$ and every $B \subseteq G$ with
+-- $d_B \le j$, every vertex outside $U_j$ has at least $\delta \ge 3t$ neighbours outside $U_j$
+-- in $G \setminus B$, and any two disjoint vertex sets of size at least $t$ avoiding $U_j$ are
+-- joined by an edge of $G \setminus B$. Then there are pairwise disjoint
+-- $F_0, \dots, F_{k-1} \subseteq G$ with $d_{F_j}(v) = 0$ for $v \in U_j$ and $d_{F_j}(v) = 1$
+-- for $v \notin U_j$.
+private theorem exists_matchings [Fintype V] (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2)
     (k : ℕ) (U : ℕ → Finset V) (t δ : ℝ) (hδ : 3 * t ≤ δ)
     (heven : ∀ j < k, Even (U j)ᶜ.card)
     (hdeg : ∀ j < k, ∀ B ⊆ G, (∀ v, degree B v ≤ j) → ∀ v ∉ U j,
@@ -218,9 +220,14 @@ theorem exists_matchings [Fintype V] (G : Finset (Finset V)) (hG : ∀ e ∈ G, 
 
 /-! ### The colouring -/
 
-/-- **Colouring matchings separately.** If $d_{F_j}(v) \le 1$ for all $j < k$ and $v$, and
-$G \setminus \bigcup_{j < k} F_j$ is $d$-edge-colourable, then $G$ is $(d + k)$-edge-colourable:
-the edges of $F_j$ not coloured otherwise get colour $d + j$ for the least such $j$. -/
+/-- **Colouring matchings separately.** Let $G$ and $F_0, \dots, F_{k-1}$ be finite hypergraphs
+on a set $V$ (finite sets of finite subsets of $V$), and let $d, k \in \mathbb{N}$. Suppose that
+each $F_j$, $j < k$, is a matching: $d_{F_j}(v) \le 1$ for every $v \in V$, where $d_F(v)$ is the
+number of edges of $F$ containing $v$. If $G \setminus \bigcup_{j < k} F_j$ is
+$d$-edge-colourable, then $G$ is $(d + k)$-edge-colourable. Here a hypergraph is
+$m$-edge-colourable when its edges can be coloured with colours $0, \dots, m - 1$ so that any two
+distinct edges sharing a vertex get different colours. In the colouring constructed, an edge of
+$G$ lying in some $F_j$, $j < k$, gets colour $d + j$ for the least such $j$. -/
 theorem edgeColorable_of_matchings (G : Finset (Finset V)) (k d : ℕ)
     (F : ℕ → Finset (Finset V)) (hF : ∀ j < k, ∀ v, degree (F j) v ≤ 1)
     (hcol : EdgeColorable (G \ (range k).biUnion F) d) : EdgeColorable G (d + k) := by
@@ -272,12 +279,16 @@ set_option maxHeartbeats 1600000 in
 -- One long proof: many real-arithmetic steps over a large local context.
 /-- **Theorem 9.5 with explicit constants, from Shan's theorem.** Let $0 < p < 1$,
 $0 < \eta < p/8$, $\gamma = p^2 \eta^2 / 200$, $0 < \varepsilon < p \eta / 48$ and
-$0 < \nu < \gamma^2$, and let `V` have $n$ elements, $n$ even, $\gamma n \ge 2$ and
-$p n \ge 8$. Suppose every $d$-regular lower $(p, \eta)$-regular graph on `V` with
-$2 \le d \le n - 2$ and $d \ge p n / 4$ is $d$-edge-colourable (Shan's Theorem 3.3 at
-$\alpha = p/4$). Let $G$ be a lower $(p, \varepsilon)$-regular graph on `V` with maximum degree
-$\Delta$, $\Delta - d_G(v) \le \nu n$ for all $v$, and $\Delta - d_G(w) \le \sum_{v \ne w}
-(\Delta - d_G(v))$ for a vertex $w$ of minimum degree. Then $G$ is $\Delta$-edge-colourable. -/
+$0 < \nu < \gamma^2$, and let $V$ be a finite set with $n$ elements, $n$ even, $\gamma n \ge 2$
+and $p n \ge 8$. A graph on $V$ is a set of two-element subsets of $V$; it is lower
+$(\rho, \xi)$-regular if $e(S, T) \ge (\rho - \xi)|S||T|$ for all disjoint $S, T \subseteq V$
+with $|S|, |T| \ge \xi n$, where $e(S, T)$ counts its edges between $S$ and $T$. Suppose every
+$d$-regular lower $(p, \eta)$-regular graph on $V$ with $2 \le d \le n - 2$ and $d \ge p n / 4$
+is $d$-edge-colourable (Shan's Theorem 3.3 at $\alpha = p/4$). Let $G$ be a lower
+$(p, \varepsilon)$-regular graph on $V$ with maximum degree $\Delta$, such that
+$\Delta - d_G(v) \le \nu n$ for all $v$, and
+$\Delta - d_G(w) \le \sum_{v \ne w} (\Delta - d_G(v))$ for some vertex $w$ of minimum degree.
+Then $G$ is $\Delta$-edge-colourable, that is $\chi'(G) = \Delta$. -/
 theorem edgeColorable_of_shan [Fintype V] (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2)
     {p η ε ν γ : ℝ} (hp0 : 0 < p) (hp1 : p < 1) (hη0 : 0 < η) (hηp : η < p / 8)
     (hε0 : 0 < ε) (hεpη : ε < p * η / 48) (hν0 : 0 < ν) (hγ : γ = p ^ 2 * η ^ 2 / 200)
@@ -565,12 +576,22 @@ namespace ErdosFaberLovasz
 
 /-- **Theorem 9.5 (Glock–Kühn–Osthus), from Shan's Theorem 3.3.** Assume the graph case of
 Theorem 3.3 of S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B
-157 (2022). For $0 < 1/n_0 \ll \nu, \varepsilon \ll p < 1$ and $n \ge n_0$: let $G$ be a lower
-$(p, \varepsilon)$-regular graph on $n$ vertices with $\Delta(G) - \delta(G) \le \nu n$, and
-$\mathrm{def}(v) = \Delta(G) - d_G(v)$. If $n$ is even and $\mathrm{def}(w) \le \sum_{v \ne w}
-\mathrm{def}(v)$ for some vertex $w$ of minimum degree, then $\chi'(G) = \Delta(G)$ (Kang,
-Kelly, Kühn, Methuku and Osthus, Theorem 9.5; S. Glock, D. Kühn and D. Osthus, J. Combin. Theory
-Ser. B 118 (2016), Theorem 1.6 and the remark below it). -/
+157 (2022), as stated on the page *One-factorizations of regular lower-regular graphs*. Then for
+every $0 < p < 1$ there are $\nu_0, \varepsilon_0 > 0$ such that for all $0 < \nu < \nu_0$ and
+$0 < \varepsilon < \varepsilon_0$ there is $n_0$ with the following property for every
+$n \ge n_0$, that is, for $0 < 1/n_0 \ll \nu, \varepsilon \ll p < 1$. Let $V$ be a finite set
+with $n$ elements and $G$ a graph on $V$ (a set of two-element subsets of $V$) that is lower
+$(p, \varepsilon)$-regular: $e_G(S, T) \ge (p - \varepsilon)|S||T|$ for all disjoint
+$S, T \subseteq V$ with $|S|, |T| \ge \varepsilon n$, where $e_G(S, T)$ is the number of edges
+of $G$ between $S$ and $T$. Let $\Delta = \Delta(G)$ be its maximum degree and
+$\mathrm{def}(v) = \Delta - d_G(v)$, and suppose $\mathrm{def}(v) \le \nu n$ for every $v$, that
+is $\Delta(G) - \delta(G) \le \nu n$. If $n$ is even and
+$\mathrm{def}(w) \le \sum_{v \ne w} \mathrm{def}(v)$ for some vertex $w$ of minimum degree, then
+$G$ is $\Delta$-edge-colourable, that is $\chi'(G) = \Delta(G)$ (D. Y. Kang, T. Kelly, D. Kühn,
+A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198
+(2023), Theorem 9.5; S. Glock, D. Kühn and D. Osthus, J. Combin. Theory Ser. B 118 (2016),
+Theorem 1.6 and the remark below it). The theorem is derived here from Shan's theorem, which is
+taken as a hypothesis. -/
 theorem thm_9_5 (hS : ShanThm33Statement) : Thm95Statement := by
   intro p hp
   have hα : p / 4 ∈ Set.Ioc (0 : ℝ) p := ⟨by linarith [hp.1], by linarith [hp.1]⟩

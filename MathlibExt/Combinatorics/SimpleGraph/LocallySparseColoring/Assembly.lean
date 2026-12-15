@@ -40,12 +40,18 @@ open MathlibExt.Probability.Combinatorics.LovaszLocalLemma (lovasz_local_lemma_s
 
 namespace MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 
-/-- **Local lemma on the uniform product space.** Let `A i`, `i ∈ ι`, be events on the uniform
-product space `V → α`, where `A i` depends only on the coordinates in `B i`. If every `A i` has
-probability at most `p` and, for every `i`, at most `d` indices `j ≠ i` have `B j` meeting
-`B i`, and `e p (d + 1) ≤ 1`, then some `x` lies in no `A i` (the symmetric Lovász local lemma,
-N. Alon and J. H. Spencer, *The Probabilistic Method*, Corollary 5.1.2, with the dependency
-graph of overlapping coordinate sets). -/
+/-- **Local lemma on the uniform product space.** Let $V$, $\alpha$ and $I$ be finite sets with
+$\alpha$ nonempty. For each $i \in I$ let $B_i \subseteq V$ and let $A_i$ be a set of maps
+$x : V \to \alpha$ such that whether $x \in A_i$ depends only on the restriction of $x$ to $B_i$.
+Let $p \ge 0$ be real and $d \in \mathbb{N}$. Suppose that $\mathbb{P}[x \in A_i] \le p$ for
+every $i$ when $x$ is a uniformly random map $V \to \alpha$, that for every $i$ at most $d$
+indices $j \ne i$ have $B_i \cap B_j \ne \emptyset$, and that $e \, p \, (d + 1) \le 1$. Then
+some map $x : V \to \alpha$ lies in no $A_i$.
+
+This is the symmetric Lovász local lemma applied with the dependency graph in which $i$ and $j$
+are adjacent when $B_i$ and $B_j$ meet.
+
+Source: N. Alon and J. H. Spencer, *The Probabilistic Method*, Corollary 5.1.2. -/
 theorem exists_forall_notMem_of_dependsOn {V α ι : Type*} [Fintype V] [DecidableEq V]
     [Fintype α] [Nonempty α] [Fintype ι] [DecidableEq ι] (A : ι → Set (V → α))
     (B : ι → Finset V) (hA : ∀ i (x y : V → α), (∀ z ∈ B i, x z = y z) → (x ∈ A i ↔ y ∈ A i))
@@ -119,8 +125,9 @@ theorem exists_forall_notMem_of_dependsOn {V α ι : Type*} [Fintype V] [Decidab
 
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-/-- **Vertices within distance two.** The vertices `y` with a neighbour `w` of `v` such that
-`y = w` or `y` is adjacent to `w`. -/
+/-- **Vertices within distance two.** For a vertex $v$ of a finite simple graph $G$, the set of
+vertices $y$ such that some neighbour $w$ of $v$ has $y = w$ or $y$ adjacent to $w$. It contains
+$v$ exactly when $v$ has a neighbour. -/
 def ball2 (v : V) : Finset V :=
   (G.neighborFinset v).biUnion fun w => insert w (G.neighborFinset w)
 
@@ -172,9 +179,9 @@ theorem card_ball2_le {Δ : ℕ} (hΔ : G.maxDegree ≤ Δ) (v : V) :
     _ = G.degree v * (Δ + 1) := by rw [sum_const, smul_eq_mul, G.card_neighborFinset_eq_degree]
     _ ≤ Δ * (Δ + 1) := Nat.mul_le_mul_right _ (hdeg v)
 
-/-- At most `Δ² (Δ + 1)²` vertices `u ≠ v` have a vertex within distance two of both `u`
-and `v`. -/
-theorem card_filter_not_disjoint_ball2_le {Δ : ℕ} (hΔ : G.maxDegree ≤ Δ) (v : V) :
+-- At most `Δ² (Δ + 1)²` vertices `u ≠ v` have a vertex within distance two of both `u`
+-- and `v`.
+private theorem card_filter_not_disjoint_ball2_le {Δ : ℕ} (hΔ : G.maxDegree ≤ Δ) (v : V) :
     (univ.filter fun u => u ≠ v ∧ ¬Disjoint (ball2 G v) (ball2 G u)).card ≤
       Δ ^ 2 * (Δ + 1) ^ 2 := by
   have hdeg : ∀ w, G.degree w ≤ Δ := fun w => (G.degree_le_maxDegree w).trans hΔ
@@ -211,15 +218,22 @@ theorem card_filter_not_disjoint_ball2_le {Δ : ℕ} (hΔ : G.maxDegree ≤ Δ) 
     _ ≤ Δ * (Δ + 1) * ((Δ + 1) * Δ) := Nat.mul_le_mul_right _ (card_ball2_le hΔ v)
     _ = Δ ^ 2 * (Δ + 1) ^ 2 := by ring
 
-/-- **The naive colouring procedure with explicit parameters.** Let `G` have maximum degree at
-most `Δ`, let `k, m ≥ 1` with `Δ ≤ m k`, and let every vertex `v` of degree at least `k` have at
-least `L` ordered non-adjacent pairs of neighbours. Put `q = 1 / (m k)` and let `t > 0`,
-`τ ∈ ℕ` satisfy
-`Δ + t + τ < k + L k (q² - Δ q³) / 2 + 1` and
-`e · (exp(-t² / (2 (Δ + 1))) + (k Δ³ q³)^τ / τ!) · (Δ² (Δ + 1)² + 1) ≤ 1`.
-Then `G` is `k`-colourable (Molloy–Reed, *Graph Colouring and the Probabilistic Method*, 2002,
-Chapter 10: one round of random colouring with activation probability `1 / m`, kept on
-vertices without conflicts, then greedy completion). -/
+/-- **The naive colouring procedure with explicit parameters.** Let $G$ be a finite simple graph
+of maximum degree at most $\Delta$, let $k, m \ge 1$ and $\tau$ be natural numbers with
+$\Delta \le m k$, and let $L$ and $t > 0$ be reals. Suppose that every vertex $v$ of degree at
+least $k$ has at least $L$ ordered pairs of distinct non-adjacent neighbours. Put
+$q = 1 / (m k)$ and suppose that
+$$\Delta + t + \tau < k + \frac{L k (q^2 - \Delta q^3)}{2} + 1$$
+and
+$$e \left(e^{-t^2 / (2 (\Delta + 1))} + \frac{(k \Delta^3 q^3)^{\tau}}{\tau!}\right)
+\left(\Delta^2 (\Delta + 1)^2 + 1\right) \le 1.$$
+Then $G$ has a proper colouring with $k$ colours.
+
+The proof is one round of the naive colouring procedure: random colouring with activation
+probability $1 / m$, colours kept on vertices without conflicts, then greedy completion.
+
+Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, 2002,
+Chapter 10. -/
 theorem colorable_of_params {Δ k m τ : ℕ} {L t : ℝ} (hk : 0 < k) (hm : 0 < m)
     (hΔ : G.maxDegree ≤ Δ) (hNΔ : (Δ : ℝ) ≤ ((m * k : ℕ) : ℝ))
     (hNE : ∀ v, k ≤ G.degree v → L ≤ (nonAdjPairs G v).card) (ht : 0 < t)

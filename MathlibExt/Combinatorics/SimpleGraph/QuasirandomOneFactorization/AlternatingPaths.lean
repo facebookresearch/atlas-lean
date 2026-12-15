@@ -59,23 +59,31 @@ section Counts
 variable [Fintype V] [DecidableEq V] [Fintype ι] (G : _root_.SimpleGraph V) [DecidableRel G.Adj]
   (A : Finset V)
 
-/-- **Uncoloured inner degree.** The number of neighbours $w$ of $v$ on the same side of $A$ as
-$v$ (that is, $v \in A \iff w \in A$) such that $f_i(v) \ne w$ for every colour $i$. -/
+/-- **Uncoloured inner degree.** Let $G$ be a simple graph on a finite vertex set $V$, let
+$A \subseteq V$, and let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by a
+finite set $\iota$ (the colour classes, given by partner maps). The uncoloured inner degree of a
+vertex $v$ is the number of neighbours $w$ of $v$ in $G$ on the same side of $A$ as $v$ ($v \in A$
+if and only if $w \in A$) such that $f_i(v) \ne w$ for every $i \in \iota$. -/
 def freeDeg (f : ι → V → V) (v : V) : ℕ :=
   (univ.filter fun w => G.Adj v w ∧ (v ∈ A ↔ w ∈ A) ∧ ∀ i, f i v ≠ w).card
 
-/-- **Coloured cross degree.** The number of neighbours $w$ of $v$ on the other side of $A$ such
-that $f_i(v) = w$ for some colour $i$. -/
+/-- **Coloured cross degree.** Let $G$ be a simple graph on a finite vertex set $V$, let
+$A \subseteq V$, and let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by a
+finite set $\iota$. The coloured cross degree of a vertex $v$ is the number of neighbours $w$ of
+$v$ in $G$ on the other side of $A$ (exactly one of $v$ and $w$ lies in $A$) such that
+$f_i(v) = w$ for some $i \in \iota$. -/
 def crossColDeg (f : ι → V → V) (v : V) : ℕ :=
   (univ.filter fun w => G.Adj v w ∧ ¬ (v ∈ A ↔ w ∈ A) ∧ ∃ i, f i v = w).card
 
 end Counts
 
-/-- **Missing colours.** The number of colours $i$ with $f_i(v) = v$. -/
+/-- **Missing colours.** Let $(f_i)_{i \in \iota}$ be a family of maps $f_i : V \to V$ indexed by
+a finite set $\iota$. The number of colours missing at a vertex $v$ is the number of indices
+$i \in \iota$ with $f_i(v) = v$. -/
 def missDeg [Fintype ι] [DecidableEq V] (f : ι → V → V) (v : V) : ℕ :=
   (univ.filter fun i => f i v = v).card
 
-/-- **Leaving vertices.** The number of $w \in O$ with $g(w) \notin O$. -/
+-- **Leaving vertices.** The number of $w \in O$ with $g(w) \notin O$.
 def crossCount [DecidableEq V] (g : V → V) (O : Finset V) : ℕ :=
   (O.filter fun w => g w ∉ O).card
 
@@ -1114,21 +1122,34 @@ private theorem step {M T U0 U1 Q L δ : ℕ} (hT : 0 < T) (hQ : U0 ≤ T * Q)
       omega
   · omega
 
-/-- **Step 2 of Shan's proof** (S. Shan, *Chromatic index of dense quasirandom graphs*,
-J. Combin. Theory Ser. B 157 (2022), proof of Theorem 3.3, graph case). Let $A \subseteq V$ and
-let $(f^0_i)_{i \in \iota}$ be pairwise edge-disjoint matchings (partner maps) of $G$ such that
-$f^0_i(v)$ lies on the same side of $A$ as $v$, every edge of $G$ inside $A$ or inside
-$V \setminus A$ is $\{u, f^0_i(u)\}$ for some $i$, and every colour leaves equally many
-vertices of $A$ and of $V \setminus A$ unmatched.
-Let $M, T, U_0, U_1, Q, L, \delta$ be natural numbers such that every
-vertex misses at most $M$ colours, $\sum_v (\text{missing colours at } v) \le U_0$, every colour
-leaves at most $U_1$ vertices unmatched, $0 < T$, $U_0 \le TQ$, every vertex has at least
-$\delta$ neighbours on the other side, $M + T + 3U_1 + 2Q + L \le \delta$, and any $S \subseteq A$
-and $S' \subseteq V \setminus A$ with $|S|, |S'| \ge L$ span more than $(M + T)|S|$ edges. Then
-there are pairwise edge-disjoint perfect matchings $(f_i)_{i \in \iota}$ of $G$ such that every
-vertex has at most $T$ uncoloured edges inside its side and at most $M + T$ coloured edges to the
-other side, and the uncoloured inner degrees add up to the same number, at most $U_0$, over $A$
-and over $V \setminus A$. -/
+/-- **Step 2 of Shan's proof: alternating paths.** Let $G$ be a simple graph on a finite vertex
+set $V$, let $A \subseteq V$, write $B = V \setminus A$, and let $\iota$ be a finite set of
+colours. A partner map of a matching of $G$ is a map $g : V \to V$ with $g(g(v)) = v$ for all $v$
+and $v$ adjacent to $g(v)$ whenever $g(v) \ne v$; a family $(g_i)_{i \in \iota}$ of maps is
+pairwise edge-disjoint when $g_i(v) \ne g_j(v)$ for all $i \ne j$ and all $v$ with
+$g_i(v) \ne v$. For such a family write $m(v)$ for the number of $i$ with $g_i(v) = v$, $u(v)$
+for the number of neighbours $w$ of $v$ on the same side as $v$ with $g_i(v) \ne w$ for all $i$,
+and $x(v)$ for the number of neighbours $w$ of $v$ on the other side with $g_i(v) = w$ for some
+$i$.
+
+Let $(f^0_i)_{i \in \iota}$ be a pairwise edge-disjoint family of partner maps of matchings of $G$
+such that $f^0_i(v) \in A$ if and only if $v \in A$, for every edge $uw$ of $G$ with both ends in
+$A$ or both in $B$ there is an $i$ with $f^0_i(u) = w$, and for every $i$ the maps $f^0_i$ fix
+equally many vertices of $A$ and of $B$. Let $M, T, U_0, U_1, Q, L, \delta$ be natural numbers
+such that, for $f^0$, $m(v) \le M$ for every $v$, $\sum_{v \in V} m(v) \le U_0$, and every
+$f^0_i$ has at most $U_1$ fixed points; further $0 < T$, $U_0 \le TQ$, every vertex has at least
+$\delta$ neighbours on the other side, $M + T + 3U_1 + 2Q + L \le \delta$, and for all
+$S \subseteq A$ and $S' \subseteq B$ with $|S| \ge L$ and $|S'| \ge L$ more than $(M + T)|S|$
+pairs $(s, s') \in S \times S'$ have $s$ adjacent to $s'$.
+
+Then there is a pairwise edge-disjoint family $(f_i)_{i \in \iota}$ of partner maps of matchings
+of $G$ without fixed points (perfect matchings) such that, for this family, $u(v) \le T$ and
+$x(v) \le M + T$ for every $v$, and
+$\sum_{v \in A} u(v) = \sum_{v \in B} u(v) \le U_0$.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, proof of Theorem 3.3 (Step 2), for graphs.
+-/
 theorem exists_perfect_matchings_of_alternating_paths {f₀ : ι → V → V}
     (h0m : ∀ i, IsMatchingMap G (f₀ i)) (h0d : PairwiseEdgeDisjoint f₀)
     (h0in : ∀ i v, (f₀ i v ∈ A ↔ v ∈ A))

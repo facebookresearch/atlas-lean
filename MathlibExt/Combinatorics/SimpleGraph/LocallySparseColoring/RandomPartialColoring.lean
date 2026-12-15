@@ -48,33 +48,42 @@ namespace MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
   {k N : ℕ}
 
-/-- **Kept colours.** Under the states `x : V → Fin N`, the vertex `w` keeps the colour `x w`
-when `x w < k` and no neighbour of `w` picked the same state; otherwise `w` is uncoloured. -/
+/-- **Kept colours.** Let $G$ be a finite simple graph on $V$, let $k, N \in \mathbb{N}$, and
+let every vertex $w$ pick a state $x(w) \in \{0, \dots, N - 1\}$. The vertex $w$ keeps the
+colour $x(w)$ when $x(w) < k$ and no neighbour of $w$ picked the same state; otherwise $w$ is
+uncoloured. This gives a partial colouring of $G$ with $k$ colours. -/
 def retained (k : ℕ) (x : V → Fin N) (w : V) : Option (Fin k) :=
   if h : (x w : ℕ) < k ∧ ∀ u ∈ G.neighborFinset w, x u ≠ x w then some ⟨x w, h.1⟩ else none
 
-/-- **Non-adjacent pairs of neighbours.** The ordered pairs `(w₁, w₂)` of distinct,
-non-adjacent neighbours of `v`. -/
+/-- **Non-adjacent pairs of neighbours.** For a vertex $v$ of a finite simple graph $G$, the set
+of ordered pairs $(w_1, w_2)$ of distinct neighbours of $v$ that are not adjacent to each
+other. -/
 def nonAdjPairs (v : V) : Finset (V × V) :=
   (G.neighborFinset v ×ˢ G.neighborFinset v).filter fun p => p.1 ≠ p.2 ∧ ¬G.Adj p.1 p.2
 
-/-- **Witness triples.** The triples `((w₁, w₂), u)` with `(w₁, w₂)` a non-adjacent pair of
-neighbours of `v` and `u` a neighbour of `w₁` other than `w₂`. -/
+/-- **Witness triples.** For a vertex $v$ of a finite simple graph $G$, the set of triples
+$(w_1, w_2, u)$ such that $(w_1, w_2)$ is an ordered pair of distinct non-adjacent neighbours of
+$v$ and $u$ is a neighbour of $w_1$ other than $w_2$; $u = v$ is allowed. -/
 def witnessTriples (v : V) : Finset ((V × V) × V) :=
   (nonAdjPairs G v ×ˢ univ).filter fun q => G.Adj q.1.1 q.2 ∧ q.2 ≠ q.1.2
 
 variable (hkN : k ≤ N)
 
-/-- **Colours on exactly two non-adjacent neighbours.** The colours `c < k` for which some
-non-adjacent pair `(w₁, w₂)` of neighbours of `v` picked `c` and no other neighbour of `v`
-did. -/
+/-- **Colours on exactly two non-adjacent neighbours.** Let $G$ be a finite simple graph, $v$ a
+vertex, $k \le N$, and let every vertex $w$ have a state $x(w) \in \{0, \dots, N - 1\}$. The set
+of colours $c \in \{0, \dots, k - 1\}$ such that some ordered pair $(w_1, w_2)$ of distinct
+non-adjacent neighbours of $v$ has $x(w_1) = x(w_2) = c$ and no other neighbour $y$ of $v$ has
+$x(y) = c$. -/
 def twiceColors (v : V) (x : V → Fin N) : Finset (Fin k) :=
   univ.filter fun c => ∃ p ∈ nonAdjPairs G v, x p.1 = Fin.castLE hkN c ∧
     x p.2 = Fin.castLE hkN c ∧ ∀ y ∈ G.neighborFinset v, y ≠ p.1 → y ≠ p.2 →
       x y ≠ Fin.castLE hkN c
 
-/-- **Spoiled colours.** The colours `c < k` for which all three vertices of some witness
-triple of `v` picked `c`. -/
+/-- **Spoiled colours.** Let $G$ be a finite simple graph, $v$ a vertex, $k \le N$, and let
+every vertex $w$ have a state $x(w) \in \{0, \dots, N - 1\}$. The set of colours
+$c \in \{0, \dots, k - 1\}$ such that $x(w_1) = x(w_2) = x(u) = c$ for some witness triple
+$(w_1, w_2, u)$ of $v$: an ordered pair $(w_1, w_2)$ of distinct non-adjacent neighbours of $v$
+and a neighbour $u$ of $w_1$ other than $w_2$. -/
 def spoiledColors (v : V) (x : V → Fin N) : Finset (Fin k) :=
   univ.filter fun c => ∃ q ∈ witnessTriples G v, x q.1.1 = Fin.castLE hkN c ∧
     x q.1.2 = Fin.castLE hkN c ∧ x q.2 = Fin.castLE hkN c
@@ -117,7 +126,7 @@ theorem card_witnessTriples_le (v : V) {Δ : ℕ} (hΔ : G.maxDegree ≤ Δ) :
 
 variable (G)
 
-/-- The kept colours form a partial proper colouring. -/
+-- The kept colours form a partial proper colouring.
 theorem isPartialColoring_retained (x : V → Fin N) : IsPartialColoring G (retained G k x) := by
   intro u w huw c hu hw
   unfold retained at hu hw
@@ -132,9 +141,15 @@ theorem isPartialColoring_retained (x : V → Fin N) : IsPartialColoring G (reta
   · rw [dite_eq_right h1] at hu
     simp at hu
 
-/-- **Colours saved around `v`.** A colour on exactly two non-adjacent neighbours of `v` that is
-not spoiled is kept on both of them, so it is a repeated colour of the kept colouring:
-`|twiceColors| ≤ |repeatedColors| + |spoiledColors|`. -/
+/-- **Colours saved around a vertex.** Let $G$ be a finite simple graph, $v$ a vertex,
+$k \le N$, and let every vertex $w$ have a state $x(w) \in \{0, \dots, N - 1\}$; the vertex $w$
+keeps the colour $x(w)$ when $x(w) < k$ and no neighbour of $w$ has state $x(w)$. Let $T(v)$ be
+the set of colours $c < k$ such that some ordered pair $(w_1, w_2)$ of distinct non-adjacent
+neighbours of $v$ has $x(w_1) = x(w_2) = c$ and no other neighbour of $v$ has state $c$; let
+$D(v)$ be the set of colours $c < k$ with $x(w_1) = x(w_2) = x(u) = c$ for some such pair
+$(w_1, w_2)$ and some neighbour $u \ne w_2$ of $w_1$; and let $R(v)$ be the set of colours kept
+on at least two neighbours of $v$. Then
+$$|T(v)| \le |R(v)| + |D(v)|.$$ -/
 theorem card_twiceColors_le (v : V) (x : V → Fin N) :
     (twiceColors G hkN v x).card ≤
       (repeatedColors G (retained G k x) v).card + (spoiledColors G hkN v x).card := by
@@ -176,8 +191,14 @@ theorem card_twiceColors_le (v : V) (x : V → Fin N) :
   calc 2 = ({p.1, p.2} : Finset V).card := (card_pair hp'.2.2.1).symm
     _ ≤ _ := card_le_card hsub
 
-/-- **Disjoint witness triples are unlikely.** Under uniform states `x : V → Fin N`,
-`P(|spoiledColors v| ≥ τ) · τ! ≤ (k · |witnessTriples v| / N³)^τ`. -/
+/-- **Disjoint witness triples are unlikely.** Let $G$ be a finite simple graph, $v$ a vertex,
+$1 \le N$, $k \le N$ and $\tau \in \mathbb{N}$, and let every vertex pick a state in
+$\{0, \dots, N - 1\}$ independently and uniformly at random. Let $W(v)$ be the number of
+witness triples $(w_1, w_2, u)$ of $v$: $(w_1, w_2)$ an ordered pair of distinct non-adjacent
+neighbours of $v$ and $u$ a neighbour of $w_1$ other than $w_2$. Let $D(v)$ be the set of colours
+$c < k$ such that all three vertices of some witness triple of $v$ have state $c$. Then
+$$\mathbb{P}\big[|D(v)| \ge \tau\big] \cdot \tau! \le \left(\frac{k \, W(v)}{N^3}\right)^{\tau}.$$
+-/
 theorem uprob_card_spoiledColors_ge_le [NeZero N] (v : V) (τ : ℕ) :
     uprob (fun x : V → Fin N => τ ≤ (spoiledColors G hkN v x).card) * τ.factorial ≤
       (k * (witnessTriples G v).card * ((N : ℝ)⁻¹) ^ 3) ^ τ := by
@@ -329,9 +350,13 @@ private theorem sum_indicator_le (v : V) (x : V → Fin N) :
   have := (hcard.trans (Nat.mul_le_mul_left 2 (card_le_card himg)))
   exact_mod_cast this
 
-/-- **Mean of the colours on exactly two non-adjacent neighbours.** Under uniform states
-`x : V → Fin N` with `k ≤ N`, the mean of `|twiceColors v|` is at least
-`|nonAdjPairs v| · k · (N⁻² - deg v · N⁻³) / 2`. -/
+/-- **Mean of the colours on exactly two non-adjacent neighbours.** Let $G$ be a finite simple
+graph, $v$ a vertex of degree $d(v)$, and $1 \le N$, $k \le N$; let every vertex pick a state in
+$\{0, \dots, N - 1\}$ independently and uniformly at random. Let $P(v)$ be the number of ordered
+pairs of distinct non-adjacent neighbours of $v$, and $T(v)$ the set of colours $c < k$ such that
+some such pair $(w_1, w_2)$ has both states equal to $c$ and no other neighbour of $v$ has
+state $c$. Then
+$$\frac{P(v) \, k \, (N^{-2} - d(v) N^{-3})}{2} \le \mathbb{E}\,|T(v)|.$$ -/
 theorem uexp_card_twiceColors_ge [NeZero N] (v : V) :
     (nonAdjPairs G v).card * k * (((N : ℝ)⁻¹) ^ 2 - G.degree v * ((N : ℝ)⁻¹) ^ 3) / 2 ≤
       uexp fun x : V → Fin N => ((twiceColors G hkN v x).card : ℝ) := by
@@ -403,10 +428,16 @@ theorem uexp_card_twiceColors_ge [NeZero N] (v : V) :
   simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hsum
   linarith
 
-/-- **Lower tail of the colours on exactly two non-adjacent neighbours.** Under uniform states
-`x : V → Fin N`, changing one state changes `|twiceColors v|` by at most `2`, and only states
-of neighbours of `v` matter, so by McDiarmid's inequality
-`P(|twiceColors v| ≤ E|twiceColors v| - t) ≤ exp(-t² / (2 (deg v + 1)))` for `t > 0`. -/
+/-- **Lower tail of the colours on exactly two non-adjacent neighbours.** Let $G$ be a finite
+simple graph, $v$ a vertex of degree $d(v)$, and $1 \le N$, $k \le N$; let every vertex $w$ pick
+a state $x(w) \in \{0, \dots, N - 1\}$ independently and uniformly at random. Let $T(v)$ be the
+set of colours $c < k$ such that some ordered pair $(w_1, w_2)$ of distinct non-adjacent
+neighbours of $v$ has $x(w_1) = x(w_2) = c$ and no other neighbour of $v$ has state $c$. Then
+for every real $t > 0$,
+$$\mathbb{P}\big[|T(v)| \le \mathbb{E}\,|T(v)| - t\big] \le
+\exp\Big(-\frac{t^2}{2 (d(v) + 1)}\Big).$$
+Derived here from McDiarmid's inequality: changing one state changes $|T(v)|$ by at most $2$,
+and only the states of neighbours of $v$ matter. -/
 theorem uprob_card_twiceColors_le [NeZero N] (v : V) {t : ℝ} (ht : 0 < t) :
     uprob (fun x : V → Fin N => ((twiceColors G hkN v x).card : ℝ) ≤
       (uexp fun x : V → Fin N => ((twiceColors G hkN v x).card : ℝ)) - t) ≤

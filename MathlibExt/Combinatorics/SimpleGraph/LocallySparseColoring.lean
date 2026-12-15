@@ -51,8 +51,8 @@ namespace MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
-/-- The ordered non-adjacent pairs of distinct neighbours of `v` and twice the number of edges
-of the graph induced on the neighbourhood of `v` add up to `d (d - 1)`, `d = deg v`. -/
+-- The ordered non-adjacent pairs of distinct neighbours of `v` and twice the number of edges
+-- of the graph induced on the neighbourhood of `v` add up to `d (d - 1)`, `d = deg v`.
 theorem card_nonAdjPairs_add_two_mul_card_edgeFinset (v : V) :
     (nonAdjPairs G v).card + 2 * (G.induce (G.neighborSet v)).edgeFinset.card =
       G.degree v * (G.degree v - 1) := by
@@ -282,13 +282,19 @@ private theorem lll_bound {X ζ m k : ℝ} {τ : ℕ} (hX3 : 3 ≤ X) (hζ : 0 <
     _ = 30 * X ^ 4 * Real.exp (-(γ * X)) := by ring
     _ ≤ 1 := hfin
 
-/-- **Colouring locally sparse graphs** (Molloy–Reed, *Graph Colouring and the Probabilistic
-Method*, Springer, 2002, Theorem 10.5, with the weaker constant `ζ³ / 10⁹` in place of
-`ζ / e⁶`; Theorem 6.4 of Kang–Kelly–Kühn–Methuku–Osthus, *A proof of the Erdős–Faber–Lovász
-conjecture*, Ann. of Math. 198 (2023)). For every `0 < ζ ≤ 1` and every large enough `Δ`: if
-`G` is a finite graph of maximum degree at most `Δ` and, for every vertex `v`, the graph induced
-on the neighbourhood of `v` has at most `(1 - ζ) C(Δ, 2)` edges, then
-`χ(G) ≤ ⌊(1 - ζ³ / 10⁹) Δ⌋`. -/
+/-- **Colouring locally sparse graphs.** For every real $\zeta$ with $0 < \zeta \le 1$ there is
+$\Delta_0$ such that the following holds for every natural number $\Delta \ge \Delta_0$. Let $G$
+be a simple graph on a finite vertex set with maximum degree at most $\Delta$, and suppose that
+for every vertex $v$ the subgraph of $G$ induced on the neighbourhood of $v$ has at most
+$(1 - \zeta) \binom{\Delta}{2}$ edges. Then
+$$\chi(G) \le \left\lfloor \left(1 - \frac{\zeta^3}{10^9}\right) \Delta \right\rfloor.$$
+
+This is Theorem 10.5 of Molloy and Reed with the weaker constant $\zeta^3 / 10^9$ in place of
+$\zeta / e^6$; Kang, Kelly, Kühn, Methuku and Osthus use it as their Theorem 6.4.
+
+Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, Springer, 2002,
+Theorem 10.5; D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 6.4. -/
 theorem chromaticNumber_le_of_locallySparse :
     ∀ ζ : ℝ, 0 < ζ → ζ ≤ 1 → ∀ᶠ Δ in atTop, ∀ (W : Type*) [Fintype W] [DecidableEq W]
       (G : SimpleGraph W) [DecidableRel G.Adj], G.maxDegree ≤ Δ →

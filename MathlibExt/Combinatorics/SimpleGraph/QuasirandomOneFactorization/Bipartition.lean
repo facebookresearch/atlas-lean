@@ -53,11 +53,18 @@ open scoped unitInterval
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- **Balanced bipartition with small degree discrepancy** (a variant of S. Shan, *Chromatic index
-of dense quasirandom graphs*, J. Combin. Theory Ser. B 157 (2022), Lemma 3.2). Let $G$ be a graph
-on a vertex set of even size $N$ and let $\theta > 0$ with $\theta^4 N > 128$. Then there is a set
-$A$ of vertices with $2|A| = N$ such that every vertex $v$ satisfies
-$\bigl|\,|N(v) \cap A| - |N(v) \setminus A|\,\bigr| < \theta N$. -/
+/-- **Balanced bipartition with small degree discrepancy.** Let $G$ be a simple graph on a finite
+vertex set $V$ of even size $N$, and let $\theta > 0$ be a real number with $\theta^4 N > 128$.
+Then there is a set $A \subseteq V$ with $2|A| = N$ such that every vertex $v$ satisfies
+$\bigl|\,|N(v) \cap A| - |N(v) \setminus A|\,\bigr| < \theta N$, where $N(v)$ is the set of
+neighbours of $v$ in $G$.
+
+This is a variant of Shan's Lemma 3.2: Shan bounds the discrepancy by $n^{2/3} - 1$ for $N = 2n$
+and also prescribes pairs of vertices to be split.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, Lemma 3.2 (variant).
+-/
 theorem exists_balanced_bipartition (G : _root_.SimpleGraph V) [DecidableRel G.Adj]
     (hN : Even (Fintype.card V)) {θ : ℝ} (hθ : 0 < θ)
     (hlarge : 128 < θ ^ 4 * Fintype.card V) :

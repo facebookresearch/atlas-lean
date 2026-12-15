@@ -60,20 +60,21 @@ section Bipartite
 
 variable {α β : Type*} (r : α → β → Prop) [∀ a b, Decidable (r a b)]
 
-/-- **Edges between two finite sets.** The number of pairs $(a, b) \in S \times T$ with
-$r(a, b)$ is $\sum_{a \in S} |\{b \in T : r(a, b)\}|$. -/
-theorem card_interedges_eq_sum (S : Finset α) (T : Finset β) :
+-- **Edges between two finite sets.** The number of pairs $(a, b) \in S \times T$ with
+-- $r(a, b)$ is $\sum_{a \in S} |\{b \in T : r(a, b)\}|$.
+private theorem card_interedges_eq_sum (S : Finset α) (T : Finset β) :
     (Rel.interedges r S T).card = ∑ a ∈ S, (T.filter (r a)).card := by
   unfold Rel.interedges
   rw [Finset.card_filter, Finset.sum_product]
   refine Finset.sum_congr rfl fun a _ => ?_
   rw [Finset.card_filter]
 
-/-- **Hall's condition gives a matching of a relation between finite sets.** Let
-$r \subseteq \alpha \times \beta$ and let $A, B$ be finite sets. If every $S \subseteq A$
-satisfies $|S| \le |\{b \in B : \exists a \in S,\ r(a, b)\}|$, then there is an injective map
-$f : A \to B$ with $r(a, f(a))$ for every $a \in A$. This restates Hall's marriage theorem,
-Mathlib's `Finset.all_card_le_biUnion_card_iff_exists_injective`, for a relation.
+/-- **Hall's condition gives a matching of a relation between finite sets.** Let $\alpha$ and
+$\beta$ be types, let $r \subseteq \alpha \times \beta$ be a relation, and let $A \subseteq \alpha$
+and $B \subseteq \beta$ be finite sets. If every $S \subseteq A$ satisfies
+$|S| \le |\{b \in B : \exists a \in S,\ r(a, b)\}|$, then there is an injective map
+$f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$. This restates Mathlib's
+form of Hall's marriage theorem for a relation between two finite sets.
 
 Source: P. Hall, *On representatives of subsets*, J. London Math. Soc. 10 (1935), 26–30. -/
 theorem exists_injective_of_card_le_card_biUnion [DecidableEq β] (A : Finset α) (B : Finset β)
@@ -96,11 +97,13 @@ theorem exists_injective_of_card_le_card_biUnion [DecidableEq β] (A : Finset α
       exact Finset.mem_biUnion.2 ⟨y, hy, hbx⟩)
   exact ⟨f, hf, fun a => Finset.mem_filter.1 (hfm a)⟩
 
-/-- **Matchings from a minimum-degree sum** (Observation 9.1 of Kang–Kelly–Kühn–Methuku–Osthus).
-Let $G$ be a bipartite graph with parts $A, B$, where every $a \in A$ has at least $\delta_A$
-neighbours in $B$ and every $b \in B$ has at least $\delta_B$ neighbours in $A$. If
-$|A| \le |B|$ and $\delta_A + \delta_B \ge |A|$, then $G$ has a matching covering $A$: an
-injective map $f : A \to B$ with $r(a, f(a))$ for every $a \in A$.
+/-- **Matchings from a minimum-degree sum** (Observation 9.1 of Kang–Kelly–Kühn–Methuku–Osthus). Let
+$A \subseteq \alpha$ and $B \subseteq \beta$ be finite sets and $r \subseteq \alpha \times \beta$ a
+relation, viewed as the bipartite graph $G$ with parts $A, B$ and an edge $ab$ whenever $r(a, b)$.
+Let $\delta_A, \delta_B$ be natural numbers such that every $a \in A$ has at least $\delta_A$
+neighbours in $B$ and every $b \in B$ has at least $\delta_B$ neighbours in $A$. If $|A| \le |B|$
+and $|A| \le \delta_A + \delta_B$, then $G$ has a matching covering $A$: an injective map
+$f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$.
 
 Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
 Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Observation 9.1. -/
@@ -135,10 +138,14 @@ theorem exists_injective_of_le_add_minDegree (A : Finset α) (B : Finset β) (δ
       _ ≤ B.card := hcard
       _ ≤ _ := Finset.card_le_card hBsub
 
-/-- **Matchings from upper edge density.** Let $G$ be a bipartite graph with parts $A, B$ in which
-every $a \in A$ has at least $D$ neighbours in $B$. Suppose that every $S \subseteq A$ and
-$T \subseteq B$ with $|S|, |T| \ge t$ span at most $\lambda |S| |T|$ edges, where $t \le D$,
-$\lambda \ge 0$ and $\lambda |A| < D$. Then $G$ has a matching covering $A$.
+/-- **Matchings from upper edge density.** Let $A \subseteq \alpha$ and $B \subseteq \beta$ be
+finite sets and $r \subseteq \alpha \times \beta$ a relation, viewed as the bipartite graph $G$
+with parts $A, B$ and an edge $ab$ whenever $r(a, b)$. Let $D, t, \lambda$ be real numbers with
+$t \le D$, $\lambda \ge 0$ and $\lambda |A| < D$. Suppose every $a \in A$ has at least $D$
+neighbours in $B$, and all $S \subseteq A$ and $T \subseteq B$ with $|S|, |T| \ge t$ satisfy
+$e_G(S, T) \le \lambda |S| |T|$, where $e_G(S, T)$ is the number of pairs
+$(a, b) \in S \times T$ with $r(a, b)$. Then $G$ has a matching covering $A$: an injective map
+$f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$.
 
 This is the counting step of Observation 7.8 of Kang–Kelly–Kühn–Methuku–Osthus, with the
 thresholds made explicit. -/
@@ -191,11 +198,15 @@ theorem exists_injective_of_upperDensity (A : Finset α) (B : Finset β) (D t la
   linarith
 
 /-- **Matchings in upper-regular bipartite graphs** (Observation 7.8 of
-Kang–Kelly–Kühn–Methuku–Osthus). Let $0 \le \xi < \rho$ and let $G$ be a bipartite graph with
-parts $A, B$ and $v(G) = |A| + |B| \le \rho |A| / \xi$, that is $\xi (|A| + |B|) \le \rho |A|$.
-Suppose $G$ is upper $(\rho, \xi)$-regular between its parts: all $S \subseteq A$ and
-$T \subseteq B$ with $|S|, |T| \ge \xi\, v(G)$ satisfy $e_G(S, T) \le (\rho + \xi)|S||T|$. If every
-$a \in A$ has degree at least $2 \rho |A|$, then $G$ has a matching covering $A$.
+Kang–Kelly–Kühn–Methuku–Osthus). Let $\rho, \xi$ be real numbers with $0 \le \xi < \rho$. Let
+$A \subseteq \alpha$ and $B \subseteq \beta$ be finite sets and $r \subseteq \alpha \times \beta$
+a relation, viewed as the bipartite graph $G$ with parts $A, B$ and an edge $ab$ whenever
+$r(a, b)$; write $v(G) = |A| + |B|$ and suppose $\xi\, v(G) \le \rho |A|$. Suppose $G$ is upper
+$(\rho, \xi)$-regular between its parts: all $S \subseteq A$ and $T \subseteq B$ with
+$|S|, |T| \ge \xi\, v(G)$ satisfy $e_G(S, T) \le (\rho + \xi)|S||T|$, where $e_G(S, T)$ is the
+number of pairs $(a, b) \in S \times T$ with $r(a, b)$. If every $a \in A$ has at least
+$2 \rho |A|$ neighbours in $B$, then $G$ has a matching covering $A$: an injective map
+$f : A \to \beta$ with $f(a) \in B$ and $r(a, f(a))$ for every $a \in A$.
 
 The paper assumes $0 < \xi \ll \rho \le 1$ and upper regularity for all disjoint pairs of vertex
 sets; the hypotheses here are weaker.
@@ -224,10 +235,10 @@ end Bipartite
 
 section Tutte
 
-/-- **Parity in Tutte's condition.** In a finite graph with an even number of vertices, if
-deleting a vertex set $u$ leaves more than $|u|$ odd components, then it leaves at least
-$|u| + 2$ odd components: the number of odd components of $G - u$ has the parity of
-$|V| - |u|$.
+/-- **Parity in Tutte's condition.** Let $G$ be a simple graph on a finite vertex set $V$ with
+$|V|$ even, and let $u \subseteq V$. If $G - u$ has more than $|u|$ odd components (components
+with an odd number of vertices), then it has at least $|u| + 2$ odd components. The proof uses
+that the number of odd components of $G - u$ has the parity of $|V| - |u|$.
 
 Source: W. T. Tutte, *The factorization of linear graphs*, J. London Math. Soc. 22 (1947),
 107–111. -/
@@ -241,10 +252,10 @@ theorem ncard_add_two_le_of_isTutteViolator {V : Type*} [Finite V] {G : SimpleGr
   rw [Int.ModEq] at hmod
   omega
 
-/-- **Tutte's theorem with parity.** A finite graph with an even number of vertices and no
-perfect matching has a vertex set $u$ such that $G - u$ has at least $|u| + 2$ odd components.
-This restates Tutte's theorem, Mathlib's `SimpleGraph.exists_isTutteViolator`, with the parity
-count of `ncard_add_two_le_of_isTutteViolator`.
+/-- **Tutte's theorem with parity.** Let $G$ be a simple graph on a finite vertex set $V$ with
+$|V|$ even. If $G$ has no perfect matching, then there is a vertex set $u \subseteq V$ such that
+$G - u$ has at least $|u| + 2$ odd components (components with an odd number of vertices). This
+combines Mathlib's form of Tutte's theorem with the parity of the number of odd components.
 
 Source: W. T. Tutte, *The factorization of linear graphs*, J. London Math. Soc. 22 (1947),
 107–111. -/
@@ -562,16 +573,17 @@ private lemma not_tutte_obstruction (ρ ξ : ℝ) (hξ0 : 0 < ξ) (hξ : 12 * ξ
     nlinarith
 
 /-- **Perfect matchings in upper-regular graphs** (Observation 7.9 of
-Kang–Kelly–Kühn–Methuku–Osthus). Let $G$ be a graph on $m$ vertices, $m$ even, and let
-$0 < \xi$ with $12 \xi \le \rho$ and $64 \le \rho^2 m$. Suppose $G$ is upper $(\rho, \xi)$-regular,
-that is $e_G(S, T) \le (\rho + \xi)|S||T|$ for all disjoint vertex sets $S, T$ with
-$|S|, |T| \ge \xi m$, and every vertex has degree at least $3 \rho m / 4$. Then $G$ has a perfect
-matching.
+Kang–Kelly–Kühn–Methuku–Osthus). Let $G$ be a simple graph on a finite vertex set of size $m$, $m$
+even, and let $\rho, \xi$ be real numbers with $0 < \xi$, $12 \xi \le \rho$ and $64 \le \rho^2 m$.
+Suppose $G$ is upper $(\rho, \xi)$-regular, that is $e_G(S, T) \le (\rho + \xi)|S||T|$ for all
+disjoint vertex sets $S, T$ with $|S|, |T| \ge \xi m$, where $e_G(S, T)$ is the number of pairs
+$(s, t) \in S \times T$ with $st$ an edge, and every vertex has degree at least $3 \rho m / 4$. Then
+$G$ has a perfect matching.
 
 The paper's hierarchy $0 < 1/m \ll \xi \ll \rho \le 1$ is made explicit as $12 \xi \le \rho$ and
 $64 \le \rho^2 m$; the hypothesis $\rho \le 1$ is not needed. The proof applies Tutte's theorem:
-a Tutte violator $S$ leaves at least $|S| + 2$ odd components; if their small members cover at
-least $\xi m$ vertices, these vertices send too many edges to $S$, and otherwise a component with
+otherwise some vertex set $S$ leaves at least $|S| + 2$ odd components; if their small members cover
+at least $\xi m$ vertices, these vertices send too many edges to $S$, and otherwise a component with
 at most $m / 2$ vertices has a maximum cut that is too dense.
 
 Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the

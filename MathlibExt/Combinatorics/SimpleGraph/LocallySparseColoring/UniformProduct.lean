@@ -49,13 +49,17 @@ namespace MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 
 variable {V α : Type*} [Fintype V] [DecidableEq V] [Fintype α]
 
-/-- **Uniform mean.** The mean `|α|^{-|V|} ∑_x f x` of `f : (V → α) → ℝ` when `x` is a uniformly
-random map `V → α`. -/
+/-- **Uniform mean.** Let $V$ and $\alpha$ be finite sets and $f$ a real function on the maps
+$x : V \to \alpha$. The mean of $f$ when $x$ is a uniformly random map $V \to \alpha$ is
+$$\mathbb{E}[f] = \frac{1}{|\alpha|^{|V|}} \sum_{x : V \to \alpha} f(x).$$
+When there are no such maps ($\alpha$ empty and $V$ nonempty), $\mathbb{E}[f] = 0$. -/
 noncomputable def uexp (f : (V → α) → ℝ) : ℝ :=
   (∑ x, f x) / Fintype.card (V → α)
 
-/-- **Uniform probability.** The probability `|{x : P x}| / |α|^{|V|}` of an event `P` when `x`
-is a uniformly random map `V → α`. -/
+/-- **Uniform probability.** Let $V$ and $\alpha$ be finite sets and $P$ a property of the maps
+$x : V \to \alpha$. The probability of $P$ when $x$ is a uniformly random map $V \to \alpha$ is
+$$\mathbb{P}[P] = \frac{|\{x : V \to \alpha : P(x)\}|}{|\alpha|^{|V|}}.$$
+When there are no such maps ($\alpha$ empty and $V$ nonempty), $\mathbb{P}[P] = 0$. -/
 noncomputable def uprob (P : (V → α) → Prop) [DecidablePred P] : ℝ :=
   ((univ.filter P).card : ℝ) / Fintype.card (V → α)
 
@@ -121,7 +125,7 @@ theorem uexp_mono {f g : (V → α) → ℝ} (h : ∀ x, f x ≤ g x) : uexp f �
 theorem card_fun_pos [Nonempty α] : (0 : ℝ) < Fintype.card (V → α) := by
   exact_mod_cast Fintype.card_pos
 
-/-- Functions of two disjoint sets of coordinates are independent (summed form). -/
+-- Functions of two disjoint sets of coordinates are independent (summed form).
 theorem sum_mul_mul_card_of_dependsOn [Nonempty α] {f g : (V → α) → ℝ} {S T : Set V}
     (hf : DependsOn f S) (hg : DependsOn g T) (hST : Disjoint S T) :
     (∑ x, f x * g x) * Fintype.card (V → α) = (∑ x, f x) * ∑ x, g x := by
@@ -153,9 +157,11 @@ theorem sum_mul_mul_card_of_dependsOn [Nonempty α] {f g : (V → α) → ℝ} {
   refine sum_congr rfl fun a _ => sum_congr rfl fun b _ => ?_
   ring
 
-/-- **Independence of disjoint coordinates.** If `f` depends only on the coordinates in `S`, `g`
-only on those in `T`, and `S ∩ T = ∅`, then under the uniform distribution on `V → α`,
-`E[f g] = E[f] E[g]`. -/
+/-- **Independence of disjoint coordinates.** Let $V$ and $\alpha$ be finite sets with
+$\alpha$ nonempty, and let $S, T \subseteq V$ be disjoint. Let $f$ and $g$ be real functions on the
+maps $x : V \to \alpha$ such that $f(x)$ depends only on the restriction of $x$ to $S$ and $g(x)$
+only on the restriction of $x$ to $T$. Then, for a uniformly random map $x : V \to \alpha$,
+$$\mathbb{E}[f g] = \mathbb{E}[f] \, \mathbb{E}[g].$$ -/
 theorem uexp_mul_of_dependsOn [Nonempty α] {f g : (V → α) → ℝ} {S T : Set V}
     (hf : DependsOn f S) (hg : DependsOn g T) (hST : Disjoint S T) :
     uexp (fun x => f x * g x) = uexp f * uexp g := by
@@ -168,9 +174,13 @@ theorem uexp_mul_of_dependsOn [Nonempty α] {f g : (V → α) → ℝ} {S T : Se
 theorem uexp_const_one [Nonempty α] : uexp (fun _ : V → α => (1 : ℝ)) = 1 := by
   simp [uexp]
 
-/-- **Independence of pairwise disjoint coordinate sets.** If each `f j`, `j ∈ s`, depends only
-on the coordinates in `S j` and the sets `S j` are pairwise disjoint, then under the uniform
-distribution on `V → α`, `E[∏_{j ∈ s} f j] = ∏_{j ∈ s} E[f j]`. -/
+/-- **Independence of pairwise disjoint coordinate sets.** Let $V$ and $\alpha$ be finite sets
+with $\alpha$ nonempty and let $s$ be a finite set of indices. For each $j \in s$ let
+$S_j \subseteq V$ and let $f_j$ be a real function on the maps $x : V \to \alpha$ such that
+$f_j(x)$ depends only on the restriction of $x$ to $S_j$. If the sets $S_j$, $j \in s$, are
+pairwise disjoint, then for a uniformly random map $x : V \to \alpha$,
+$$\mathbb{E}\Big[\prod_{j \in s} f_j\Big] = \prod_{j \in s} \mathbb{E}[f_j].$$
+For $s = \emptyset$ both sides equal $1$. -/
 theorem uexp_prod_of_dependsOn [Nonempty α] {ι : Type*} (s : Finset ι)
     (f : ι → (V → α) → ℝ) (S : ι → Set V) (hf : ∀ j ∈ s, DependsOn (f j) (S j))
     (hS : (s : Set ι).PairwiseDisjoint S) :
@@ -193,8 +203,9 @@ theorem uexp_prod_of_dependsOn [Nonempty α] {ι : Type*} (s : Finset ι)
       intro j hj
       exact hS (by simp) (by simp [hj]) (by rintro rfl; exact ha hj)
 
-/-- Under the uniform distribution on `V → α`, a coordinate takes a given value with
-probability `1 / |α|`. -/
+/-- **A coordinate takes a given value.** Let $V$ and $\alpha$ be finite sets, $i \in V$ and
+$a \in \alpha$. For a uniformly random map $x : V \to \alpha$,
+$$\mathbb{P}[x(i) = a] = \frac{1}{|\alpha|}.$$ -/
 theorem uprob_coord_eq [DecidableEq α] (i : V) (a : α) :
     uprob (fun x : V → α => x i = a) = (Fintype.card α : ℝ)⁻¹ := by
   classical
@@ -222,8 +233,10 @@ theorem uprob_coord_eq [DecidableEq α] (i : V) (a : α) :
     exact_mod_cast card_pos.mpr ⟨fun _ => a, by simp⟩
   field_simp
 
-/-- Under the uniform distribution on `V → α`, the coordinates in `s` take prescribed values
-with probability `|α|^{-|s|}`. -/
+/-- **Prescribed values on a set of coordinates.** Let $V$ and $\alpha$ be finite sets with
+$\alpha$ nonempty, let $s \subseteq V$ and let $a : V \to \alpha$. For a uniformly random map
+$x : V \to \alpha$,
+$$\mathbb{P}[x(i) = a(i) \text{ for all } i \in s] = |\alpha|^{-|s|}.$$ -/
 theorem uprob_forall_eq [Nonempty α] [DecidableEq α] (s : Finset V) (a : V → α) :
     uprob (fun x : V → α => ∀ i ∈ s, x i = a i) = ((Fintype.card α : ℝ)⁻¹) ^ s.card := by
   have h := uexp_prod_of_dependsOn s (fun i (x : V → α) => if x i = a i then (1 : ℝ) else 0)
@@ -241,12 +254,13 @@ theorem uprob_forall_eq [Nonempty α] [DecidableEq α] (s : Finset V) (a : V →
   refine prod_congr rfl fun i _ => ?_
   rw [← uprob_coord_eq i (a i), uprob_eq_uexp]
 
-/-- **Disjoint witnesses.** Let `E w`, `w ∈ W`, be events, each depending only on the
-coordinates in `S w`. If an event `P` forces `τ` distinct witnesses `w₁, …, w_τ ∈ W` with
-pairwise disjoint supports `S wⱼ` that all occur, then under the uniform distribution on
-`V → α`, `P(P) · τ! ≤ (∑_{w ∈ W} P(E w))^τ`: every occurring tuple of `τ` witnesses with
-disjoint supports has the product probability, and each event `P` is counted by the `τ!`
-orderings of its witnesses. -/
+/-- **Disjoint witnesses.** Let $V$ and $\alpha$ be finite sets with $\alpha$ nonempty and let
+$W$ be a finite set of indices. For each $w \in W$ let $S_w \subseteq V$ and let $E_w$ be an
+event on the maps $x : V \to \alpha$ that depends only on the restriction of $x$ to $S_w$. Let
+$\tau \in \mathbb{N}$ and let $P$ be an event such that for every $x \in P$ there are $\tau$
+distinct indices $w_1, \dots, w_\tau \in W$ with $S_{w_1}, \dots, S_{w_\tau}$ pairwise disjoint
+and $x \in E_{w_j}$ for every $j$. Then, for a uniformly random map $x : V \to \alpha$,
+$$\mathbb{P}[P] \cdot \tau! \le \Big(\sum_{w \in W} \mathbb{P}[E_w]\Big)^{\tau}.$$ -/
 theorem uprob_mul_factorial_le_of_disjoint_witnesses [Nonempty α] {ι : Type*} (W : Finset ι)
     (S : ι → Set V) (E : ι → (V → α) → Prop) [∀ w, DecidablePred (E w)]
     (hE : ∀ w ∈ W, DependsOn (E w) (S w)) (τ : ℕ) (P : (V → α) → Prop) [DecidablePred P]
@@ -315,10 +329,17 @@ theorem uprob_mul_factorial_le_of_disjoint_witnesses [Nonempty α] {ι : Type*} 
         rw [← prod_univ_sum (fun _ : Fin τ => W) (fun _ w => uprob (E w)), prod_const,
           card_univ, Fintype.card_fin]
 
-/-- **McDiarmid's lower tail on the uniform product space.** If changing the coordinate `i`
-changes `f : (V → α) → ℝ` by at most `c i`, then under the uniform distribution on `V → α`,
-`P(f ≤ E f - t) ≤ exp(-2 t² / ∑_i c i²)` for every `t > 0` (C. McDiarmid, *On the method of
-bounded differences*, 1989; a corollary of `mcdiarmid_product_general`).
+/-- **McDiarmid's lower tail on the uniform product space.** Let $V$ and $\alpha$ be finite
+sets with $\alpha$ nonempty, let $f$ be a real function on the maps $x : V \to \alpha$, and let
+$c_i \ge 0$ for $i \in V$ be such that $|f(x) - f(y)| \le c_i$ whenever $x$ and $y$ agree
+outside $i$. Then for every real $t > 0$ and a uniformly random map $x : V \to \alpha$,
+$$\mathbb{P}\big[f(x) \le \mathbb{E}[f] - t\big] \le
+\exp\Big(-\frac{2 t^2}{\sum_{i \in V} c_i^2}\Big),$$
+where the right side is $1$ when every $c_i = 0$ (division by $0$ gives $0$).
+
+Derived here as a corollary of the bounded-differences inequality on finite product spaces.
+
+Source: C. McDiarmid, *On the method of bounded differences*, 1989.
 -/
 theorem uprob_le_uexp_sub_le [Nonempty α] (f : (V → α) → ℝ) (c : V → ℝ) (hc : ∀ i, 0 ≤ c i)
     (hbd : ∀ i (x y : V → α), (∀ j, j ≠ i → x j = y j) → |f x - f y| ≤ c i) {t : ℝ}

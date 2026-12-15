@@ -60,9 +60,9 @@ variable [Fintype V] [DecidableEq V] {K : Type*} [DecidableEq K] {H : _root_.Sim
   [DecidableRel H.Adj]
   {c : Sym2 V → K}
 
-/-- In a proper colouring, the colour-$l$ degree of $v$ is $0$ if $v$ is unmatched in colour $l$
-and $1$ otherwise. -/
-theorem colorDegree_eq_ite (hc : IsProperSym2Coloring H c) (l : K) (v : V) :
+-- In a proper colouring, the colour-$l$ degree of $v$ is $0$ if $v$ is unmatched in colour $l$
+-- and $1$ otherwise.
+private theorem colorDegree_eq_ite (hc : IsProperSym2Coloring H c) (l : K) (v : V) :
     colorDegree H c l v = if colorClassMap H c l v = v then 0 else 1 := by
   unfold colorDegree
   split_ifs with h
@@ -81,7 +81,7 @@ theorem colorDegree_eq_ite (hc : IsProperSym2Coloring H c) (l : K) (v : V) :
     · rintro rfl
       exact colorClassMap_spec h
 
-/-- The vertices of $S$ matched in colour $l$ are counted by the colour-$l$ degrees. -/
+-- The vertices of $S$ matched in colour $l$ are counted by the colour-$l$ degrees.
 theorem card_filter_colorClassMap_ne (hc : IsProperSym2Coloring H c) (l : K) (S : Finset V) :
     (S.filter fun v => ¬ colorClassMap H c l v = v).card = ∑ v ∈ S, colorDegree H c l v := by
   rw [card_filter]
@@ -90,7 +90,7 @@ theorem card_filter_colorClassMap_ne (hc : IsProperSym2Coloring H c) (l : K) (S 
   split_ifs <;> rfl
 
 omit [DecidableEq K] in
-/-- The colours matched at $v$ are counted by the degree of $v$. -/
+-- The colours matched at $v$ are counted by the degree of $v$.
 theorem card_filter_colorClassMap_ne_univ [Fintype K] (hc : IsProperSym2Coloring H c) (v : V) :
     (univ.filter fun l => ¬ colorClassMap H c l v = v).card = H.degree v := by
   classical
@@ -101,13 +101,13 @@ theorem card_filter_colorClassMap_ne_univ [Fintype K] (hc : IsProperSym2Coloring
 
 end ColorClasses
 
-/-- A matching of a subgraph is a matching of the graph. -/
+-- A matching of a subgraph is a matching of the graph.
 theorem IsMatchingMap.mono {G H : _root_.SimpleGraph V} {f : V → V} (hf : IsMatchingMap H f)
     (hle : H ≤ G) : IsMatchingMap G f :=
   ⟨hf.invol, fun v hv => hle (hf.adj v hv)⟩
 
-/-- **Colour classes are edge-disjoint.** -/
-theorem pairwiseEdgeDisjoint_colorClassMap {K : Type*} {H : _root_.SimpleGraph V}
+-- **Colour classes are edge-disjoint.**
+private theorem pairwiseEdgeDisjoint_colorClassMap {K : Type*} {H : _root_.SimpleGraph V}
     {c : Sym2 V → K} :
     PairwiseEdgeDisjoint (colorClassMap H c) := by
   intro j j' hjj' v hv heq
@@ -123,14 +123,22 @@ section Hall
 
 variable {G : _root_.SimpleGraph V} [DecidableRel G.Adj]
 
-/-- **Perfect matchings between dense sets** (S. Shan, *Chromatic index of dense quasirandom
-graphs*, J. Combin. Theory Ser. B 157 (2022), Lemma 2.4, graph case). Let $X, Y$ be finite sets
-of vertices with $|X| = |Y|$ and let $P$ be a relation of allowed pairs. Suppose every $x \in X$
-has at least $\delta_0$ allowed partners in $Y$, every $y \in Y$ has at least $\delta_0$ allowed
-partners in $X$ and at most $\gamma$ neighbours $x \in X$ with $(x, y)$ not allowed, and any
-$S \subseteq X$, $S' \subseteq Y$ with $|S|, |S'| > \delta_0$ span more than $\gamma |S'|$ edges.
-Then there is an injective map $h : X \to V$ with $h(x) \in Y$ and $(x, h(x))$ allowed for every
-$x \in X$. -/
+/-- **Perfect matchings between dense sets.** Let $G$ be a simple graph on a vertex set $V$, let
+$X, Y \subseteq V$ be finite sets with $|X| = |Y|$, let $P$ be a binary relation on $V$ (the
+allowed pairs), and let $\gamma, \delta_0$ be natural numbers. Suppose that
+
+- every $x \in X$ has at least $\delta_0$ elements $y \in Y$ with $P(x, y)$;
+- every $y \in Y$ has at least $\delta_0$ elements $x \in X$ with $P(x, y)$, and at most
+  $\gamma$ elements $x \in X$ adjacent to $y$ with $P(x, y)$ false;
+- for all $S \subseteq X$ and $S' \subseteq Y$ with $|S| > \delta_0$ and $|S'| > \delta_0$, more
+  than $\gamma |S'|$ pairs $(s, s') \in S \times S'$ have $s$ adjacent to $s'$.
+
+Then there is an injective map $h : X \to V$ with $h(x) \in Y$ and $P(x, h(x))$ for every
+$x \in X$.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, Lemma 2.4, graph case.
+-/
 theorem exists_injective_of_dense (X Y : Finset V) (hXY : X.card = Y.card) (P : V → V → Prop)
     [DecidableRel P] {γ δ0 : ℕ}
     (hdegX : ∀ x ∈ X, δ0 ≤ (Y.filter fun y => P x y).card)
@@ -201,11 +209,15 @@ section Extension
 
 variable {G : _root_.SimpleGraph V}
 
-/-- **Completing a matching.** Let $g$ be a matching of $G$ whose unmatched vertices are exactly
-those of two disjoint sets $X, Y$ with $|X| = |Y|$, and let $h : X \to V$ be injective with
-$h(x) \in Y$ and $P(x, h(x))$, where $P$ implies adjacency. Then there is a perfect matching $F$
-of $G$ that agrees with $g$ on the matched vertices, with $F(x) \in Y$ and $P(x, F(x))$ for
-$x \in X$, and $F(y) \in X$ and $P(F(y), y)$ for $y \in Y$. -/
+/-- **Completing a matching.** Let $G$ be a simple graph on a vertex set $V$ and let
+$g : V \to V$ be the partner map of a matching of $G$: $g(g(v)) = v$ for every $v$, and $v$ is
+adjacent to $g(v)$ whenever $g(v) \ne v$. Let $X, Y \subseteq V$ be disjoint finite sets with
+$|X| = |Y|$ such that $g(v) = v$ if and only if $v \in X \cup Y$. Let $P$ be a binary relation
+on $V$ such that $P(x, y)$ implies that $x$ is adjacent to $y$, and let $h : X \to V$ be
+injective with $h(x) \in Y$ and $P(x, h(x))$ for every $x \in X$. Then there is a partner map
+$F$ of a matching of $G$ with $F(v) \ne v$ for every $v$ (a perfect matching) such that
+$F(v) = g(v)$ whenever $g(v) \ne v$, $F(x) \in Y$ and $P(x, F(x))$ for every $x \in X$, and
+$F(y) \in X$ and $P(F(y), y)$ for every $y \in Y$. -/
 theorem exists_perfect_extension {g : V → V} (hg : IsMatchingMap G g) (X Y : Finset V)
     (hdisj : Disjoint X Y) (hfix : ∀ v, g v = v ↔ v ∈ X ∨ v ∈ Y) (hXY : X.card = Y.card)
     (P : V → V → Prop) (hPadj : ∀ x y, P x y → G.Adj x y)
@@ -317,16 +329,30 @@ private theorem card_forbidden_le {κ : Type*} [Fintype κ] (f : κ → V → V)
   refine (card_union_le _ _).trans (add_le_add le_rfl ?_)
   exact card_image_le.trans (by rw [card_univ, Fintype.card_fin])
 
-/-- **Step 3 of Shan's proof** (S. Shan, *Chromatic index of dense quasirandom graphs*,
-J. Combin. Theory Ser. B 157 (2022), proof of Theorem 3.3, graph case). Let $|A| = |V \setminus A|$
-and let $(f_i)_{i \in \kappa}$ be matchings of $G$ such that every vertex has fewer than
-$\ell > 0$ uncoloured edges inside its side, the uncoloured inner degrees have the same sum $D$
-over $A$ and over $V \setminus A$, and $2(\lfloor \lfloor D/2 \rfloor / \ell \rfloor + 1) \le s$.
-Suppose every vertex has at most $\gamma - \ell$ coloured edges to the other side and at least
-$\delta_0 + \gamma + s$ neighbours on the other side, and any $S \subseteq A$,
-$S' \subseteq V \setminus A$ with $|S|, |S'| > \delta_0$ span more than $\gamma |S'|$ edges. Then
-there are $\ell$ pairwise edge-disjoint perfect matchings $F_0, \dots, F_{\ell-1}$ of $G$ that use
-no edge $\{v, f_i(v)\}$ and cover every uncoloured edge inside a side. -/
+/-- **Step 3 of Shan's proof: completing new colour classes.** Let $G$ be a simple graph on a
+finite vertex set $V$ and let $A \subseteq V$ with $|A| = |V \setminus A|$. Let $\kappa$ be a
+finite set and let $(f_i)_{i \in \kappa}$ be partner maps of matchings of $G$: $f_i(f_i(v)) = v$
+for every $v$, and $v$ is adjacent to $f_i(v)$ whenever $f_i(v) \ne v$. For a vertex $v$ let
+$u(v)$ be the number of neighbours $w$ of $v$ on the same side of $A$ as $v$ with $f_i(v) \ne w$
+for every $i$, and $x(v)$ the number of neighbours $w$ of $v$ on the other side with $f_i(v) = w$
+for some $i$. Let $\ell, \gamma, \delta_0, s$ be natural numbers with $\ell > 0$ such that
+
+- $u(v) < \ell$ and $x(v) + \ell \le \gamma$ for every vertex $v$;
+- $D = \sum_{v \in A} u(v)$ equals $\sum_{v \in V \setminus A} u(v)$, and
+  $2(\lfloor \lfloor D/2 \rfloor / \ell \rfloor + 1) \le s$;
+- every vertex has at least $\delta_0 + \gamma + s$ neighbours on the other side of $A$;
+- for all $S \subseteq A$ and $S' \subseteq V \setminus A$ with $|S| > \delta_0$ and
+  $|S'| > \delta_0$, more than $\gamma |S'|$ pairs $(y, z) \in S \times S'$ have $y$ adjacent
+  to $z$.
+
+Then there are partner maps $F_0, \dots, F_{\ell-1}$ of matchings of $G$ without fixed points
+(perfect matchings) that are pairwise edge-disjoint ($F_j(v) \ne F_{j'}(v)$ for $j \ne j'$),
+satisfy $f_i(v) \ne F_j(v)$ for all $i$, $j$ and $v$, and such that every edge $vw$ of $G$ with
+$v, w$ on the same side of $A$ and $f_i(v) \ne w$ for every $i$ has $F_j(v) = w$ for some $j$.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, proof of Theorem 3.3 (Step 3), for graphs.
+-/
 theorem exists_completion_matchings (hA : A.card = Aᶜ.card) {κ : Type*} [Fintype κ]
     (f : κ → V → V) (hf : ∀ i, IsMatchingMap G (f i))
     {ℓ : ℕ} (hℓ0 : 0 < ℓ) (hℓ : ∀ v, freeDeg G A f v < ℓ)
@@ -600,20 +626,34 @@ section Assembly
 
 variable [Fintype V] [DecidableEq V] {G : _root_.SimpleGraph V} [DecidableRel G.Adj]
 
-/-- **Shan's proof with explicit parameters** (S. Shan, *Chromatic index of dense quasirandom
-graphs*, J. Combin. Theory Ser. B 157 (2022), proof of Theorem 3.3, graph case). Let $G$ be a
-$d$-regular graph with $d > 0$ and let $A$ be half of the vertices, $|A| = |V \setminus A|$, such
-that the numbers $d_{\mathrm{in}}(v)$ and $d_{\mathrm{out}}(v)$ of neighbours of $v$ on its own
-side and on the other side differ by at most $D_0$. Let $T, Q, U_1, L, \delta_0, s$ be natural
-numbers with $0 < T$, $N(D_0 + 1) \le TQ$ ($N = |V|$), $4 \le U_1$,
-$2|A|(D_0 + 1) \le \lfloor (d - D_0)/2 \rfloor (U_1 - 4)$,
-$D_0 + 1 + T + 3U_1 + 2Q + L \le \lfloor (d - D_0)/2 \rfloor$,
-$2(\lfloor \lfloor N(D_0+1)/2 \rfloor / (T+1) \rfloor + 1) \le s$,
-$\delta_0 + (D_0 + 2T + 2) + s \le \lfloor (d - D_0)/2 \rfloor$ and
-$\lfloor (d + D_0)/2 \rfloor + T + 2 \le d$. Suppose that any $S \subseteq A$,
-$S' \subseteq V \setminus A$ with $|S|, |S'| \ge L$ span more than $(D_0 + 1 + T)|S|$ edges, and
-any with $|S|, |S'| > \delta_0$ span more than $(D_0 + 2T + 2)|S'|$ edges. Then $G$ has a proper
-edge colouring with $d$ colours. -/
+/-- **Shan's proof with explicit parameters.** Let $G$ be a simple graph on a finite vertex set
+$V$ with $N = |V|$, in which every vertex has degree $d$, where $d > 0$. Let $A \subseteq V$ with
+$|A| = |V \setminus A|$, and let $D_0, T, Q, U_1, L, \delta_0, s$ be natural numbers. For a vertex
+$v$ let $d_{\mathrm{in}}(v)$ and $d_{\mathrm{out}}(v)$ be the numbers of neighbours of $v$ on the
+same side of $A$ as $v$ and on the other side. In the conditions below $d - D_0$ is truncated
+subtraction ($0$ if $D_0 > d$) and $\lfloor \cdot \rfloor$ is the floor of a quotient of natural
+numbers. Suppose that
+
+- $d_{\mathrm{in}}(v) \le d_{\mathrm{out}}(v) + D_0$ and
+  $d_{\mathrm{out}}(v) \le d_{\mathrm{in}}(v) + D_0$ for every vertex $v$;
+- $0 < T$, $N(D_0 + 1) \le TQ$, $4 \le U_1$ and
+  $2|A|(D_0 + 1) \le \lfloor (d - D_0)/2 \rfloor (U_1 - 4)$;
+- $D_0 + 1 + T + 3U_1 + 2Q + L \le \lfloor (d - D_0)/2 \rfloor$;
+- $2(\lfloor \lfloor N(D_0+1)/2 \rfloor / (T+1) \rfloor + 1) \le s$ and
+  $\delta_0 + (D_0 + 2T + 2) + s \le \lfloor (d - D_0)/2 \rfloor$;
+- $\lfloor (d + D_0)/2 \rfloor + T + 2 \le d$;
+- for all $S \subseteq A$ and $S' \subseteq V \setminus A$, writing $e(S, S')$ for the number of
+  pairs $(x, y) \in S \times S'$ with $x$ adjacent to $y$: if $|S| \ge L$ and $|S'| \ge L$ then
+  $e(S, S') > (D_0 + 1 + T)|S|$, and if $|S| > \delta_0$ and $|S'| > \delta_0$ then
+  $e(S, S') > (D_0 + 2T + 2)|S'|$.
+
+Then $G$ has a proper edge colouring with $d$ colours: a map $c$ from the unordered pairs of
+vertices to $\{0, \dots, d-1\}$ with $c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both
+neighbours of $x$.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, proof of Theorem 3.3, for graphs.
+-/
 theorem exists_isProperSym2Coloring_of_parameters {d : ℕ} (hd : 0 < d)
     (hreg : ∀ v, G.degree v = d) (A : Finset V) (hA : A.card = Aᶜ.card)
     {D0 T Q U1 L δ0 s : ℕ}

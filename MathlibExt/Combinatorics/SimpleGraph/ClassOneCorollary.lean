@@ -57,17 +57,17 @@ variable {V : Type*} [DecidableEq V]
 
 /-! ### Counting edges between two sets -/
 
-/-- **Monotonicity of $e_G(S, T)$.** If $G \subseteq H$, $S' \subseteq S$ and $T' \subseteq T$,
-then $e_G(S', T') \le e_H(S, T)$. -/
-theorem eBetween_mono {G H : Finset (Finset V)} {S S' T T' : Finset V} (hGH : G ⊆ H)
+-- **Monotonicity of $e_G(S, T)$.** If $G \subseteq H$, $S' \subseteq S$ and $T' \subseteq T$,
+-- then $e_G(S', T') \le e_H(S, T)$.
+private theorem eBetween_mono {G H : Finset (Finset V)} {S S' T T' : Finset V} (hGH : G ⊆ H)
     (hS : S' ⊆ S) (hT : T' ⊆ T) : eBetween G S' T' ≤ eBetween H S T := by
   unfold eBetween
   refine card_le_card fun p hp => ?_
   rw [mem_filter, mem_product] at hp ⊢
   exact ⟨⟨hS hp.1.1, hT hp.1.2⟩, hGH hp.2⟩
 
-/-- **Splitting $e_A(S, T)$.** If every element of $A$ lies in $B$ or in $C$, then
-$e_A(S, T) \le e_B(S, T) + e_C(S, T)$. -/
+-- **Splitting $e_A(S, T)$.** If every element of $A$ lies in $B$ or in $C$, then
+-- $e_A(S, T) \le e_B(S, T) + e_C(S, T)$.
 theorem eBetween_le_add {A B C : Finset (Finset V)} (h : ∀ e ∈ A, e ∈ B ∨ e ∈ C)
     (S T : Finset V) : eBetween A S T ≤ eBetween B S T + eBetween C S T := by
   unfold eBetween
@@ -76,8 +76,10 @@ theorem eBetween_le_add {A B C : Finset (Finset V)} (h : ∀ e ∈ A, e ∈ B �
   rw [mem_union, mem_filter, mem_filter]
   exact (h _ hp.2).imp (fun h => ⟨hp.1, h⟩) fun h => ⟨hp.1, h⟩
 
-/-- **Edges between two sets and degrees.** For every $G$, $S$ and $T$,
-$e_G(S, T) \le \sum_{s \in S} d_G(s)$. -/
+/-- **Edges between two sets and degrees.** Let $G$ be a finite family of finite subsets of a set
+$V$ and let $S, T \subseteq V$ be finite. Then $e_G(S, T) \le \sum_{s \in S} d_G(s)$, where
+$e_G(S, T)$ is the number of pairs $(s, t) \in S \times T$ with $\{s, t\} \in G$ and $d_G(s)$ is the
+number of members of $G$ containing $s$. -/
 theorem eBetween_le_sum_degree (G : Finset (Finset V)) (S T : Finset V) :
     eBetween G S T ≤ ∑ s ∈ S, degree G s := by
   unfold eBetween
@@ -109,8 +111,11 @@ theorem eBetween_le_sum_degree (G : Finset (Finset V)) (S T : Finset V) :
       · exact h'.symm
     · exact h
 
-/-- **Edges between two sets and maximum degree.** If $d_G(v) \le \Delta$ for every vertex $v$,
-then $e_G(S, T) \le |S| \Delta$. -/
+/-- **Edges between two sets and maximum degree.** Let $G$ be a finite family of finite subsets of a
+set $V$, let $\Delta$ be a natural number with $d_G(v) \le \Delta$ for every $v \in V$, where
+$d_G(v)$ is the number of members of $G$ containing $v$, and let $S, T \subseteq V$ be finite. Then
+$e_G(S, T) \le |S| \Delta$, where $e_G(S, T)$ is the number of pairs $(s, t) \in S \times T$ with
+$\{s, t\} \in G$. -/
 theorem eBetween_le_card_mul {G : Finset (Finset V)} {Δ : ℕ} (hΔ : ∀ v, degree G v ≤ Δ)
     (S T : Finset V) : eBetween G S T ≤ S.card * Δ := by
   simpa [smul_eq_mul] using
@@ -118,8 +123,8 @@ theorem eBetween_le_card_mul {G : Finset (Finset V)} {Δ : ℕ} (hΔ : ∀ v, de
 
 /-! ### Lower regularity -/
 
-/-- **Monotonicity of lower regularity.** If the graph $G$ is lower $(\rho, \xi)$-regular on $X$,
-$\rho' \le \rho$ and $\xi \le \xi'$, then $G$ is lower $(\rho', \xi')$-regular on $X$. -/
+-- **Monotonicity of lower regularity.** If the graph $G$ is lower $(\rho, \xi)$-regular on $X$,
+-- $\rho' \le \rho$ and $\xi \le \xi'$, then $G$ is lower $(\rho', \xi')$-regular on $X$.
 theorem IsLowerRegGraphOn.mono {X : Finset V} {G : Finset (Finset V)} {ρ ξ ρ' ξ' : ℝ}
     (h : IsLowerRegGraphOn X G ρ ξ) (hρ : ρ' ≤ ρ) (hξ : ξ ≤ ξ') :
     IsLowerRegGraphOn X G ρ' ξ' := by
@@ -131,10 +136,14 @@ theorem IsLowerRegGraphOn.mono {X : Finset V} {G : Finset (Finset V)} {ρ ξ ρ'
     mul_nonneg (by linarith) (by positivity)
   nlinarith
 
-/-- **Observation 9.4.1 (deleting a sparse set of edges).** Let $\xi, \alpha \ge 0$. If $R$ is
-lower $(\rho, \xi, G)$-regular and every vertex lies on at most $\alpha n$ edges of
-$R \setminus R'$, then $R'$ is lower $(\rho, \xi + \alpha^{1/2}, G)$-regular (Kang, Kelly, Kühn,
-Methuku and Osthus, Observation 9.4). -/
+/-- **Observation 9.4.1 (deleting a sparse set of edges).** Let $V$ be a finite set of $n$ vertices,
+let $G, R, R'$ be finite families of finite subsets of $V$, and let $\rho, \xi, \alpha$ be real
+numbers with $\xi, \alpha \ge 0$. Write $e_G(S, T)$ for the number of pairs $(s, t) \in S \times T$
+with $\{s, t\} \in G$, and call $R$ lower $(\rho, \xi, G)$-regular if
+$e_{G \cap R}(S, T) \ge \rho\, e_G(S, T) - \xi |S||T|$ for all disjoint $S, T \subseteq V$ with
+$|S|, |T| \ge \xi n$. If $R$ is lower $(\rho, \xi, G)$-regular and every vertex lies in at most
+$\alpha n$ members of $R \setminus R'$, then $R'$ is lower $(\rho, \xi + \alpha^{1/2}, G)$-regular
+(Kang, Kelly, Kühn, Methuku and Osthus, Observation 9.4). -/
 theorem IsLowerReg.of_degree_sdiff_le [Fintype V] {G R R' : Finset (Finset V)} {ρ ξ α : ℝ}
     (hR : IsLowerReg R G ρ ξ) (hξ : 0 ≤ ξ) (hα : 0 ≤ α)
     (hdeg : ∀ v, (degree (R \ R') v : ℝ) ≤ α * Fintype.card V) :
@@ -168,10 +177,14 @@ theorem IsLowerReg.of_degree_sdiff_le [Fintype V] {G R R' : Finset (Finset V)} {
       _ ≤ r * T.card := mul_le_mul_of_nonneg_left hrT hr0
   nlinarith
 
-/-- **Observation 9.4.2 (adding a few vertices).** Let $0 \le \alpha < 1$ and $\xi, \rho \ge 0$.
-If the graph $G$ is lower $(\rho, \xi)$-regular on the vertex set $X$, $G \subseteq H$ and
+/-- **Observation 9.4.2 (adding a few vertices).** Let $V$ be a finite set of $n$ vertices, let
+$X \subseteq V$, let $G, H$ be finite families of finite subsets of $V$, and let $\alpha, \xi, \rho$
+be real numbers with $0 \le \alpha < 1$ and $\xi, \rho \ge 0$. Write $e_G(S, T)$ for the number of
+pairs $(s, t) \in S \times T$ with $\{s, t\} \in G$, and call $G$ lower $(\rho, \xi)$-regular on
+$Y \subseteq V$ if $e_G(S, T) \ge (\rho - \xi)|S||T|$ for all disjoint $S, T \subseteq Y$ with
+$|S|, |T| \ge \xi |Y|$. If $G$ is lower $(\rho, \xi)$-regular on $X$, $G \subseteq H$ and
 $n \le (1 + \alpha\xi)|X|$, then $H$ is lower $(\rho(1 - \alpha)^2, \xi/(1 - \alpha))$-regular on
-all $n$ vertices (Kang, Kelly, Kühn, Methuku and Osthus, Observation 9.4). -/
+$V$ (Kang, Kelly, Kühn, Methuku and Osthus, Observation 9.4). -/
 theorem IsLowerRegGraphOn.univ_of_subset [Fintype V] {X : Finset V} {G H : Finset (Finset V)}
     {ρ ξ α : ℝ} (hG : IsLowerRegGraphOn X G ρ ξ) (hGH : G ⊆ H) (hα0 : 0 ≤ α) (hα1 : α < 1)
     (hξ : 0 ≤ ξ) (hρ : 0 ≤ ρ) (hcard : (Fintype.card V : ℝ) ≤ (1 + α * ξ) * X.card) :
@@ -237,10 +250,14 @@ theorem IsLowerRegGraphOn.univ_of_subset [Fintype V] {X : Finset V} {G H : Finse
       mul_nonneg (by linarith [mul_le_mul_of_nonneg_left hsq hξ]) hst0
     linarith
 
-/-- **Lower regularity after adding a vertex.** Let the graph $G$ be lower $(\rho, \xi)$-regular
-on all $n$ vertices of `V`, with $\xi \le \rho$ and $\xi n \ge 2$. If $G'$ is a graph on
-`Option V` (the vertices of `V` and one new vertex) that contains the image of every edge of $G$,
-then $G'$ is lower $(\rho/2, 2\xi)$-regular on all its vertices. -/
+/-- **Lower regularity after adding a vertex.** Let $V$ be a finite set of $n$ vertices, let
+$V^+ = V \cup \{\ast\}$ with a new vertex $\ast$, let $G$ be a finite family of finite subsets of
+$V$ and $G'$ a finite family of finite subsets of $V^+$, and let $\rho, \xi$ be real numbers with
+$\xi \le \rho$ and $\xi n \ge 2$. Write $e_G(S, T)$ for the number of pairs $(s, t) \in S \times T$
+with $\{s, t\} \in G$, and call $G$ lower $(\rho, \xi)$-regular on $V$ if
+$e_G(S, T) \ge (\rho - \xi)|S||T|$ for all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \xi n$. If
+$G$ is lower $(\rho, \xi)$-regular on $V$ and every member of $G$ is a member of $G'$, then $G'$ is
+lower $(\rho/2, 2\xi)$-regular on $V^+$. -/
 theorem IsLowerRegGraphOn.option [Fintype V] {G : Finset (Finset V)}
     {G' : Finset (Finset (Option V))} {ρ ξ : ℝ} (hG : IsLowerRegGraphOn univ G ρ ξ)
     (hsub : ∀ e ∈ G, e.map Function.Embedding.some ∈ G') (hξρ : ξ ≤ ρ)
@@ -309,9 +326,13 @@ theorem IsLowerRegGraphOn.option [Fintype V] {G : Finset (Finset V)}
     mul_nonneg (by linarith) (by positivity)
   nlinarith
 
-/-- **Lower regular graphs have linear maximum degree.** Let the graph $G$ be lower
-$(\rho, \xi)$-regular on all $n$ vertices of `V`, with $d_G(v) \le \Delta$ for every $v$. If
-$0 < m$, $2m \le n$ and $\xi n \le m$, then $(\rho - \xi) m \le \Delta$. -/
+/-- **Lower regular graphs have linear maximum degree.** Let $V$ be a finite set of $n$ vertices,
+let $G$ be a finite family of finite subsets of $V$, let $\rho, \xi$ be real numbers, and let
+$\Delta, m$ be natural numbers. Write $e_G(S, T)$ for the number of pairs $(s, t) \in S \times T$
+with $\{s, t\} \in G$ and $d_G(v)$ for the number of members of $G$ containing $v$, and suppose
+$e_G(S, T) \ge (\rho - \xi)|S||T|$ for all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \xi n$
+($G$ is lower $(\rho, \xi)$-regular on $V$). If $d_G(v) \le \Delta$ for every $v$, $0 < m$,
+$2m \le n$ and $\xi n \le m$, then $(\rho - \xi) m \le \Delta$. -/
 theorem IsLowerRegGraphOn.mul_le_of_degree_le [Fintype V] {G : Finset (Finset V)} {ρ ξ : ℝ}
     {Δ m : ℕ} (hG : IsLowerRegGraphOn univ G ρ ξ) (hΔ : ∀ v, degree G v ≤ Δ) (hm : 0 < m)
     (h2m : 2 * m ≤ Fintype.card V) (hξm : ξ * Fintype.card V ≤ m) : (ρ - ξ) * m ≤ Δ := by
@@ -417,23 +438,48 @@ private lemma card_filter_le_sum_sub (G : Finset (Finset V)) (Δ : ℕ) (s : Fin
 
 namespace ErdosFaberLovasz
 
-/-- **Observation 9.4 (robustness of lower regularity).** Let $\alpha, \xi, \rho \in (0, 1)$.
-(9.4.1) If $R \subseteq E(G)$ is lower $(\rho, \xi, G)$-regular and $R' \subseteq R$ with
-$\Delta(R - R') \le \alpha v(G)$, then $R'$ is lower $(\rho, \xi + \alpha^{1/2}, G)$-regular.
-(9.4.2) If the graph $G$ on the vertex set $X$ is lower $(\rho, \xi)$-regular and $G \subseteq
-H$ with $v(H) \le (1 + \alpha\xi) v(G)$, then $H$ is lower
-$(\rho(1 - \alpha)^2, \xi/(1 - \alpha))$-regular (Kang, Kelly, Kühn, Methuku and Osthus,
-Observation 9.4). -/
+/-- **Observation 9.4 (robustness of lower regularity).** Let $\alpha, \xi, \rho \in (0, 1)$ and
+let $V$ be a finite set of $n$ vertices. For finite families $G, R$ of finite subsets of $V$,
+write $d_R(v)$ for the number of members of $R$ containing $v$ and $e_G(S, T)$ for the number of
+pairs $(s, t) \in S \times T$ with $\{s, t\} \in G$. Call $R$ lower $(\rho, \xi, G)$-regular if
+$e_{G \cap R}(S, T) \ge \rho\, e_G(S, T) - \xi |S||T|$ for all disjoint $S, T \subseteq V$ with
+$|S|, |T| \ge \xi n$, and call $G$ lower $(\rho, \xi)$-regular on $X \subseteq V$ if
+$e_G(S, T) \ge (\rho - \xi)|S||T|$ for all disjoint $S, T \subseteq X$ with
+$|S|, |T| \ge \xi |X|$. Then:
+(9.4.1) if $R' \subseteq R \subseteq G$, $R$ is lower $(\rho, \xi, G)$-regular and
+$d_{R \setminus R'}(v) \le \alpha n$ for every vertex $v$, then $R'$ is lower
+$(\rho, \xi + \alpha^{1/2}, G)$-regular;
+(9.4.2) if $X \subseteq V$, every member of $G$ is a subset of $X$, $G \subseteq H$, every member
+of $H$ has two elements, $G$ is lower $(\rho, \xi)$-regular on $X$ and $n \le (1 + \alpha\xi)|X|$,
+then $H$ is lower $(\rho(1 - \alpha)^2, \xi/(1 - \alpha))$-regular on $V$
+(Kang, Kelly, Kühn, Methuku and Osthus, Observation 9.4). -/
 theorem obs_9_4 : Obs94Statement := by
   intro α hα ξ hξ ρ hρ V _ _
   exact ⟨fun G R R' _ hR _ hdeg => hR.of_degree_sdiff_le hξ.1.le hα.1.le hdeg,
     fun X G H _ hGH _ hG hcard => hG.univ_of_subset hGH hα.1.le hα.2 hξ.1.le hρ.1.le hcard⟩
 
-/-- **Corollary 9.6, from Theorem 9.5.** Assume Theorem 9.5 (S. Glock, D. Kühn and D. Osthus).
-For $0 < 1/n_0 \ll \eta, \varepsilon \ll p < 1$ and $n \ge n_0$: if $G$ is a lower
-$(p, \varepsilon)$-regular graph on $n$ vertices with $\Delta(G) - \delta(G) \le \eta n$ and at
-least $\Delta(G)$ vertices of degree less than $\Delta(G)$, then $\chi'(G) = \Delta(G)$ (Kang,
-Kelly, Kühn, Methuku and Osthus, Corollary 9.6). -/
+/-- **Corollary 9.6, from Theorem 9.5.** A graph $G$ on a finite set $V$ of $n$ vertices is a
+set of two-element subsets of $V$; $d_G(v)$ is the number of edges containing $v$, and $e_G(S, T)$
+the number of pairs $(s, t) \in S \times T$ with $\{s, t\} \in G$. The graph $G$ is lower
+$(p, \varepsilon)$-regular if $e_G(S, T) \ge (p - \varepsilon)|S||T|$ for all disjoint
+$S, T \subseteq V$ with $|S|, |T| \ge \varepsilon n$, and $\Delta$-edge-colourable if some map from
+edges to $\{0, \dots, \Delta - 1\}$ gives distinct colours to distinct edges that share a vertex.
+
+Assume Theorem 9.5 (S. Glock, D. Kühn and D. Osthus) in the following form: for every
+$p \in (0, 1)$ there are $\nu_0, \varepsilon_0 > 0$ such that for all $\nu \in (0, \nu_0)$ and
+$\varepsilon \in (0, \varepsilon_0)$ there is $n_0$ such that for every $n \ge n_0$ with $n$ even,
+every lower $(p, \varepsilon)$-regular graph $G$ on $n$ vertices is $\Delta$-edge-colourable
+whenever $\Delta$ is a natural number with $d_G(v) \le \Delta$ for every $v$, with equality for
+some $v$, $\Delta - d_G(v) \le \nu n$ for every $v$, and some vertex $w$ of minimum degree
+satisfies $\Delta - d_G(w) \le \sum_{v \ne w} (\Delta - d_G(v))$.
+
+Then for every $p \in (0, 1)$ there are $\eta_0, \varepsilon_0 > 0$ such that for all
+$\eta \in (0, \eta_0)$ and $\varepsilon \in (0, \varepsilon_0)$ there is $n_0$ such that for every
+$n \ge n_0$, every lower $(p, \varepsilon)$-regular graph $G$ on $n$ vertices is
+$\Delta$-edge-colourable whenever $\Delta$ is a natural number with $d_G(v) \le \Delta$ for every
+$v$, with equality for some $v$, $\Delta - d_G(v) \le \eta n$ for every $v$, and at least
+$\Delta$ vertices have degree less than $\Delta$ (Kang, Kelly, Kühn, Methuku and Osthus,
+Corollary 9.6). -/
 theorem cor_9_6 (h95 : Thm95Statement) : Cor96Statement := by
   intro p hp
   have hp2 : p / 2 ∈ Set.Ioo (0 : ℝ) 1 := ⟨by linarith [hp.1], by linarith [hp.2]⟩

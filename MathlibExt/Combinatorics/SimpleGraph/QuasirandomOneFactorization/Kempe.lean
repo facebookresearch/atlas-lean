@@ -68,18 +68,24 @@ section Counts
 variable [Fintype V] {K : Type*} [DecidableEq K] (H : _root_.SimpleGraph V) [DecidableRel H.Adj]
   (c : Sym2 V → K)
 
-/-- **Colour degree.** `colorDegree H c l v` is the number of neighbours $w$ of $v$ in $H$ with
+/-- **Colour degree.** Let $H$ be a simple graph on a finite vertex set $V$ and let $c$ assign a
+colour in $K$ to every unordered pair of vertices. For a colour $l \in K$ and a vertex $v$, the
+colour-$l$ degree $d_l(v)$ is the number of neighbours $w$ of $v$ in $H$ with
 $c(\{v, w\}) = l$. -/
 def colorDegree (l : K) (v : V) : ℕ :=
   (univ.filter fun w => H.Adj v w ∧ c s(v, w) = l).card
 
-/-- **Colour class size.** `colorCount H c l` is the number of edges $e$ of $H$ with
-$c(e) = l$. -/
+/-- **Colour class size.** Let $H$ be a simple graph on a finite vertex set $V$ and let $c$
+assign a colour in $K$ to every unordered pair of vertices. For a colour $l \in K$, the number
+$e_l$ of edges of colour $l$ is the number of edges $e$ of $H$ with $c(e) = l$. -/
 def colorCount (l : K) : ℕ :=
   (H.edgeFinset.filter fun e => c e = l).card
 
-/-- **Handshake for one colour.** $\sum_v d_l(v) = 2 e_l$, where $d_l(v)$ is the colour degree
-and $e_l$ the number of edges of colour $l$. -/
+/-- **Handshake lemma for one colour.** Let $H$ be a simple graph on a finite vertex set $V$,
+let $c$ assign a colour in $K$ to every unordered pair of vertices, and let $l \in K$. Write
+$d_l(v)$ for the number of neighbours $w$ of $v$ in $H$ with $c(\{v, w\}) = l$, and $e_l$ for the
+number of edges of $H$ of colour $l$. Then $\sum_{v \in V} d_l(v) = 2 e_l$. The colouring need
+not be proper. -/
 theorem sum_colorDegree (l : K) : ∑ v, colorDegree H c l v = 2 * colorCount H c l := by
   classical
   let Hl : _root_.SimpleGraph V :=
@@ -105,8 +111,8 @@ theorem sum_colorDegree (l : K) : ∑ v, colorDegree H c l v = 2 * colorCount H 
   rw [← h2, ← Hl.sum_degrees_eq_twice_card_edges]
   exact Finset.sum_congr rfl (fun v _ => (h1 v).symm)
 
-/-- In a proper colouring every colour degree is at most one. -/
-theorem colorDegree_le_one (hc : IsProperSym2Coloring H c) (l : K) (v : V) :
+-- In a proper colouring every colour degree is at most one.
+private theorem colorDegree_le_one (hc : IsProperSym2Coloring H c) (l : K) (v : V) :
     colorDegree H c l v ≤ 1 := by
   unfold colorDegree
   refine Finset.card_le_one.mpr fun a ha b hb => ?_
@@ -114,11 +120,11 @@ theorem colorDegree_le_one (hc : IsProperSym2Coloring H c) (l : K) (v : V) :
   by_contra hne
   exact hc ha.2.1 hb.2.1 hne (ha.2.2.trans hb.2.2.symm)
 
-/-- **Colour classes partition the edges.** $\sum_l e_l = |E(H)|$. -/
-theorem sum_colorCount [Fintype K] : ∑ l, colorCount H c l = H.edgeFinset.card :=
+-- **Colour classes partition the edges.** $\sum_l e_l = |E(H)|$.
+private theorem sum_colorCount [Fintype K] : ∑ l, colorCount H c l = H.edgeFinset.card :=
   (Finset.card_eq_sum_card_fiberwise (fun e _ => mem_univ (c e))).symm
 
-/-- **Colour degrees add up to the degree.** $\sum_l d_l(v) = d_H(v)$. -/
+-- **Colour degrees add up to the degree.** $\sum_l d_l(v) = d_H(v)$.
 theorem sum_colorDegree_eq_degree [Fintype K] (v : V) :
     ∑ l, colorDegree H c l v = H.degree v := by
   rw [← _root_.SimpleGraph.card_neighborFinset_eq_degree,
@@ -137,13 +143,13 @@ section KempeGraph
 
 variable {K : Type*} {H : _root_.SimpleGraph V} {c : Sym2 V → K}
 
-/-- **Kempe graph.** The subgraph of $H$ formed by the edges of colour $i$ or $j$. -/
+-- **Kempe graph.** The subgraph of $H$ formed by the edges of colour $i$ or $j$.
 def kempeGraph (H : _root_.SimpleGraph V) (c : Sym2 V → K) (i j : K) : _root_.SimpleGraph V where
   Adj u w := H.Adj u w ∧ (c s(u, w) = i ∨ c s(u, w) = j)
   symm := ⟨fun u w h => ⟨h.1.symm, by rw [Sym2.eq_swap]; exact h.2⟩⟩
   loopless := ⟨fun u h => H.loopless.irrefl u h.1⟩
 
-/-- Adjacency in the Kempe graph. -/
+-- Adjacency in the Kempe graph.
 theorem kempeGraph_adj {i j : K} {u w : V} :
     (kempeGraph H c i j).Adj u w ↔ H.Adj u w ∧ (c s(u, w) = i ∨ c s(u, w) = j) :=
   Iff.rfl
@@ -158,7 +164,7 @@ instance (H : _root_.SimpleGraph V) [DecidableRel H.Adj] (c : Sym2 V → K) (i j
     DecidableRel (kempeGraph H c i j).Adj :=
   fun u w => inferInstanceAs (Decidable (H.Adj u w ∧ (c s(u, w) = i ∨ c s(u, w) = j)))
 
-/-- **Kempe swap.** Swap the colours $i$ and $j$ on the pairs with both ends in $S$. -/
+-- **Kempe swap.** Swap the colours $i$ and $j$ on the pairs with both ends in $S$.
 noncomputable def kempeSwap (c : Sym2 V → K) (i j : K) (S : Set V) : Sym2 V → K :=
   open Classical in
   fun e => if ∀ x ∈ e, x ∈ S then Equiv.swap i j (c e) else c e
@@ -317,10 +323,15 @@ private theorem card_le_two_of_forall_reachable_of_degree_le_one [Fintype V]
   · rw [Finset.not_nonempty_iff_eq_empty.mp hA, Finset.card_empty]
     exact Nat.zero_le 2
 
-/-- **A Kempe change.** If $c$ is a proper colouring of $H$ and colour $i$ has more
-edges than colour $j$, then swapping $i$ and $j$ on a component of the subgraph of edges coloured
-$i$ or $j$ gives a proper colouring $c'$ with one edge fewer of colour $i$, one edge more of colour
-$j$, and the same number of edges of every other colour. -/
+/-- **A Kempe change.** Let $H$ be a simple graph on a finite vertex set and let $c$ assign a
+colour in $K$ to every unordered pair of vertices so that $c$ is a proper colouring of $H$:
+$c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $H$. For a colour
+$l$ let $e_l$ be the number of edges of $H$ of colour $l$ under $c$. If $e_j < e_i$ for colours
+$i, j \in K$, then there is a proper colouring $c'$ of $H$ by $K$, in the same sense, such that
+the numbers $e'_l$ of edges of colour $l$ under $c'$ satisfy $e'_i + 1 = e_i$, $e'_j = e_j + 1$
+and $e'_l = e_l$ for every colour $l$ other than $i$ and $j$.
+
+The proof swaps $i$ and $j$ on a component of the subgraph of edges coloured $i$ or $j$. -/
 theorem exists_kempe_step [Fintype V] [DecidableRel H.Adj] (hc : IsProperSym2Coloring H c)
     {i j : K} (hlt : colorCount H c j < colorCount H c i) :
     ∃ c' : Sym2 V → K, IsProperSym2Coloring H c' ∧ colorCount H c' i + 1 = colorCount H c i ∧
@@ -435,37 +446,44 @@ theorem exists_kempe_step [Fintype V] [DecidableRel H.Adj] (hc : IsProperSym2Col
     rw [Equiv.swap_apply_of_ne_of_ne hli hlj] at hl'
     omega
 
-/-- **Equalized class sizes.** $\lfloor e / k \rfloor + 1$ for the first $e \bmod k$ colours and
-$\lfloor e / k \rfloor$ for the others. -/
+-- **Equalized class sizes.** $\lfloor e / k \rfloor + 1$ for the first $e \bmod k$ colours and
+-- $\lfloor e / k \rfloor$ for the others.
 def eqSize (e k : ℕ) (l : Fin k) : ℕ :=
   e / k + if (l : ℕ) < e % k then 1 else 0
 
-/-- The equalized class sizes add up to $e$ when $k > 0$. -/
-theorem sum_eqSize (e : ℕ) {k : ℕ} (hk : 0 < k) : ∑ l : Fin k, eqSize e k l = e := by
+-- The equalized class sizes add up to $e$ when $k > 0$.
+private theorem sum_eqSize (e : ℕ) {k : ℕ} (hk : 0 < k) : ∑ l : Fin k, eqSize e k l = e := by
   unfold eqSize
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul,
     Finset.sum_boole, Fin.card_filter_val_lt, Nat.cast_id,
     min_eq_right (Nat.mod_lt e hk).le]
   exact Nat.div_add_mod e k
 
-/-- Equalized class sizes are at least $\lfloor e/k \rfloor$. -/
-theorem div_le_eqSize (e k : ℕ) (l : Fin k) : e / k ≤ eqSize e k l :=
+-- Equalized class sizes are at least $\lfloor e/k \rfloor$.
+private theorem div_le_eqSize (e k : ℕ) (l : Fin k) : e / k ≤ eqSize e k l :=
   Nat.le_add_right _ _
 
-/-- Equalized class sizes are at most $\lfloor e/k \rfloor + 1$. -/
-theorem eqSize_le_div_add_one (e k : ℕ) (l : Fin k) : eqSize e k l ≤ e / k + 1 := by
+-- Equalized class sizes are at most $\lfloor e/k \rfloor + 1$.
+private theorem eqSize_le_div_add_one (e k : ℕ) (l : Fin k) : eqSize e k l ≤ e / k + 1 := by
   unfold eqSize
   split_ifs <;> omega
 
-/-- Equalized class sizes differ by at most one. -/
+-- Equalized class sizes differ by at most one.
 theorem eqSize_le_eqSize_add_one (e k : ℕ) (l m : Fin k) : eqSize e k l ≤ eqSize e k m + 1 := by
   unfold eqSize
   split_ifs <;> omega
 
-/-- **Prescribed class sizes (McDiarmid).** If $c$ is a proper colouring of $H$ with colours in a
-finite type $K$, and $s : K \to \mathbb N$ has $\sum_l s(l) = |E(H)|$ and
-$s(l) \le s(m) + 1$ for all $l, m$, then some proper colouring $c'$ of $H$ with colours in $K$ has
-exactly $s(l)$ edges of colour $l$ for every $l$. -/
+/-- **Prescribed class sizes (McDiarmid).** Let $H$ be a simple graph on a finite vertex set with
+edge set $E(H)$, let $K$ be a finite set of colours, and let $c$ assign a colour in $K$ to every
+unordered pair of vertices so that $c$ is a proper colouring of $H$:
+$c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $H$. Let
+$s : K \to \mathbb N$ satisfy $\sum_{l \in K} s(l) = |E(H)|$ and $s(l) \le s(m) + 1$ for all
+$l, m \in K$. Then $H$ has a proper colouring $c'$ by $K$, in the same sense, with exactly $s(l)$
+edges $e$ of $H$ satisfying $c'(e) = l$, for every $l \in K$.
+
+Source: C. McDiarmid, *The solution of a timetabling problem*, J. Inst. Math. Appl. 9 (1972),
+23–34.
+-/
 theorem exists_isProperSym2Coloring_colorCount_eq [Fintype V] [DecidableRel H.Adj] [Fintype K]
     (hc : IsProperSym2Coloring H c)
     (s : K → ℕ) (hs : ∑ l, s l = H.edgeFinset.card) (hs1 : ∀ l m, s l ≤ s m + 1) :
@@ -535,7 +553,7 @@ section Sides
 
 variable [Fintype V] [DecidableEq V]
 
-/-- **The edges inside a set.** `sideGraph I A` has the edges of $I$ with both ends in $A$. -/
+-- **The edges inside a set.** `sideGraph I A` has the edges of $I$ with both ends in $A$.
 def sideGraph (I : _root_.SimpleGraph V) (A : Finset V) : _root_.SimpleGraph V where
   Adj u w := I.Adj u w ∧ u ∈ A ∧ w ∈ A
   symm := ⟨fun _ _ h => ⟨h.1.symm, h.2.2, h.2.1⟩⟩
@@ -603,13 +621,18 @@ private theorem sum_colorDegree_sideGraph (hside : ∀ u w, I.Adj u w → (u ∈
     simp only [mem_filter, mem_univ, true_and]
     exact ⟨fun h => absurd h.1.2.1 hv, fun h => absurd h (Finset.notMem_empty w)⟩
 
-/-- **Balanced colourings of graphs with two equal sides.** Let $I$ be a graph with no edge
-between $A$ and its complement, with $\sum_{v \in A} d_I(v) = \sum_{v \notin A} d_I(v)$, and with
-maximum degree less than $k$. Then $I$ has a proper colouring of pairs with colours in
-$\{0, \dots, k-1\}$ such that for every colour $l$ the colour-$l$ degrees add up to the same
-number over $A$ and over its complement, and that number lies between
-$2 \lfloor \lfloor D / 2 \rfloor / k \rfloor$ and
-$2 (\lfloor \lfloor D / 2 \rfloor / k \rfloor + 1)$ with $D = \sum_{v \in A} d_I(v)$. -/
+/-- **Balanced colourings of graphs with two equal sides.** Let $I$ be a simple graph on a finite
+vertex set $V$ and let $A \subseteq V$ be such that every edge of $I$ has both ends in $A$ or
+both ends in $V \setminus A$. Suppose that
+$D = \sum_{v \in A} d_I(v)$ equals $\sum_{v \in V \setminus A} d_I(v)$, and let $k$ be a natural
+number larger than the maximum degree of $I$. Then there is a map $c$ from the unordered pairs of
+vertices to $\{0, \dots, k-1\}$ that is a proper colouring of $I$
+($c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$ in $I$) such that
+the following holds for every colour $l$. Writing $d_l(v)$ for the number of neighbours $w$ of $v$
+in $I$ with $c(\{v, w\}) = l$ and $\sigma_l = \sum_{v \in A} d_l(v)$, we have
+$\sigma_l = \sum_{v \in V \setminus A} d_l(v)$ and
+$2 \lfloor \lfloor D / 2 \rfloor / k \rfloor \le \sigma_l \le
+2 (\lfloor \lfloor D / 2 \rfloor / k \rfloor + 1)$. -/
 theorem exists_balanced_isProperSym2Coloring (hside : ∀ u w, I.Adj u w → (u ∈ A ↔ w ∈ A))
     {k : ℕ} (hk : I.maxDegree < k)
     (hedge : ∑ v ∈ A, I.degree v = ∑ v ∈ Aᶜ, I.degree v) :

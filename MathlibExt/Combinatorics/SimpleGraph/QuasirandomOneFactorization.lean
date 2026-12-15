@@ -110,13 +110,20 @@ private theorem lt_card_of_lowerRegular {G : _root_.SimpleGraph V} [DecidableRel
       _ ≤ _ := hlo
   exact_mod_cast this
 
-/-- **One-factorizations of regular lower-regular graphs, explicit constants** (S. Shan,
-*Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157 (2022),
-Theorem 3.3, graph case). Let $0 < \alpha \le 1$, $\alpha \le p$,
-$0 < \eta \le \alpha^4 / 100000$ and $\varepsilon \le \eta$. Let $G$ be a $d$-regular graph
-on $N$ vertices with $N$ even, $N \ge 100000 / \alpha^4 + 128 / \eta^4$ and $d \ge \alpha N$,
-such that $e_G(S, T) \ge (p - \varepsilon)|S||T|$ for all disjoint $S, T$ with
-$|S|, |T| \ge \varepsilon N$. Then $G$ has a proper edge colouring with $d$ colours. -/
+/-- **One-factorizations of regular lower-regular graphs, explicit constants.** Let
+$p, \alpha, \eta, \varepsilon$ be real numbers with $0 < \alpha \le 1$, $\alpha \le p$,
+$0 < \eta \le \alpha^4 / 100000$ and $\varepsilon \le \eta$. Let $G$ be a simple graph on a
+finite vertex set $V$ with $N = |V|$ even and $N \ge 100000 / \alpha^4 + 128 / \eta^4$, in which
+every vertex has degree $d$, where $d \ge \alpha N$. Suppose that
+$e_G(S, T) \ge (p - \varepsilon)|S||T|$ for all disjoint $S, T \subseteq V$ with
+$|S| \ge \varepsilon N$ and $|T| \ge \varepsilon N$, where $e_G(S, T)$ is the number of pairs
+$(s, t) \in S \times T$ with $s$ adjacent to $t$. Then $G$ has a proper edge colouring with $d$
+colours: a map $c$ from the unordered pairs of vertices to $\{0, \dots, d-1\}$ with
+$c(\{x, y\}) \ne c(\{x, z\})$ whenever $y \ne z$ are both neighbours of $x$.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, Theorem 3.3, graph case.
+-/
 theorem exists_isProperSym2Coloring_of_lowerRegular {G : _root_.SimpleGraph V}
     [DecidableRel G.Adj] {p α η ε : ℝ} (hα : 0 < α) (hα1 : α ≤ 1) (hαp : α ≤ p) (hη : 0 < η)
     (hηα : η ≤ α ^ 4 / 100000) (hεη : ε ≤ η) (hN : Even (Fintype.card V))
@@ -348,10 +355,23 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 open Filter Topology Finset MathlibExt.Combinatorics.QuasirandomOneFactorization
 
-/-- **One-factorizations of regular lower-regular graphs** (S. Shan, *Chromatic index of dense
-quasirandom graphs*, J. Combin. Theory Ser. B 157 (2022), Theorem 3.3, graph case): the statement
-`ShanThm33Statement` holds. For $0 < \alpha \le p < 1$ it suffices that
-$\eta < \alpha^4 / 100000$ and $N \ge 100000/\alpha^4 + 128/\eta^4$. -/
+/-- **One-factorizations of regular lower-regular graphs.** For every real $p$ with
+$0 < p < 1$ and every real $\alpha$ with $0 < \alpha \le p$, the following holds for every
+sufficiently small real $\eta > 0$: for every real $\varepsilon$ with $0 < \varepsilon \le \eta$
+there is an $N_0$ such that for every $N \ge N_0$ the following holds. Let $V$ be a finite set with
+$|V| = N$ and $N$ even, and let $G$ be a graph on $V$, given as a finite set of two-element
+subsets of $V$, that is lower $(p, \varepsilon)$-regular: for all disjoint $S, T \subseteq V$ with
+$|S| \ge \varepsilon N$ and $|T| \ge \varepsilon N$, at least $(p - \varepsilon)|S||T|$ pairs
+$(s, t) \in S \times T$ satisfy $\{s, t\} \in G$. If every vertex lies in exactly $d$ edges of
+$G$, where $d$ is a natural number with $2 \le d$, $d + 2 \le N$ and $\alpha N \le d$, then $G$
+is $d$-edge-colourable: there is a map $c$ from the edges of $G$ to $\{0, \dots, d-1\}$ with
+$c(e) \ne c(f)$ for all distinct edges $e, f$ that share a vertex.
+
+The proof takes $\eta < \alpha^4 / 100000$ and $N_0 = 100000/\alpha^4 + 128/\eta^4$.
+
+Source: S. Shan, *Chromatic index of dense quasirandom graphs*, J. Combin. Theory Ser. B 157
+(2022), 429–450, Theorem 3.3, graph case.
+-/
 theorem shan_thm_3_3 : ShanThm33Statement := by
   intro p hp α hα
   have hα0 : 0 < α := hα.1

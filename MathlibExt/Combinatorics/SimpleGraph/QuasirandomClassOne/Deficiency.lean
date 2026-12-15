@@ -33,9 +33,6 @@ $\Delta(G) - d_G(v)$ of a graph $G$.
 ## Main results
 
 * `exists_pairs_of_even_sum`: Hakimi's theorem.
-* `exists_greedy_coloring_of_pairs`: greedy colouring of pairs with bounded colour classes.
-* `card_pairUnion`, `card_filter_mem_pairUnion`: the sets have even size, and $v$ lies in
-  exactly as many of them as pairs contain $v$.
 * `exists_sets_of_even_sum`: even sets realising a deficiency sequence.
 -/
 
@@ -47,20 +44,25 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Number of pairs at a vertex.** For sequences $a, b$ of vertices, the number of indices
-$i < h$ with $a_i = v$ or $b_i = v$. -/
+/-- **Number of pairs at a vertex.** For sequences $(a_i)_{i \in \mathbb{N}}$ and
+$(b_i)_{i \in \mathbb{N}}$ of elements of a set $V$, a number $h \in \mathbb{N}$ and $v \in V$,
+the number of indices $i < h$ with $a_i = v$ or $b_i = v$, that is, the number of the pairs
+$(a_i, b_i)$, $i < h$, that contain $v$. -/
 def pairCount (a b : ℕ → V) (h : ℕ) (v : V) : ℕ :=
   ((range h).filter fun i => a i = v ∨ b i = v).card
 
-/-- **Union of a colour class of pairs.**
-$\bigcup \{\{a_i, b_i\} : i < h,\ \mathrm{col}(i) = j\}$. -/
+-- **Union of a colour class of pairs.**
+-- $\bigcup \{\{a_i, b_i\} : i < h,\ \mathrm{col}(i) = j\}$.
 def pairUnion (a b : ℕ → V) (col : ℕ → ℕ) (h j : ℕ) : Finset V :=
   ((range h).filter fun i => col i = j).biUnion fun i => {a i, b i}
 
-/-- **Hakimi's theorem.** Let $f : V \to \mathbb{N}$ have even sum with $2 f(v) \le \sum_u f(u)$
-for every $v$. Then there are $h$ pairs $(a_i, b_i)$, $i < h$, with $2h = \sum_u f(u)$ and
-$a_i \ne b_i$, such that every vertex $v$ lies in exactly $f(v)$ of them (S. L. Hakimi, J.
-Franklin Inst. 279 (1965)). -/
+/-- **Hakimi's theorem.** Let $V$ be a finite nonempty set and $f : V \to \mathbb{N}$ a function
+with $\sum_{u \in V} f(u)$ even and $2 f(v) \le \sum_{u \in V} f(u)$ for every $v \in V$. Then
+there are $h \in \mathbb{N}$ with $2h = \sum_{u \in V} f(u)$ and pairs $(a_i, b_i)$, $i < h$,
+of elements of $V$ with $a_i \ne b_i$, such that every $v \in V$ lies in exactly $f(v)$ of the
+pairs: $f(v)$ is the number of $i < h$ with $a_i = v$ or $b_i = v$. In other words, $f$ is the
+degree sequence of a loopless multigraph on $V$ with $h$ edges (S. L. Hakimi, *On the degrees of
+the vertices of a directed graph*, J. Franklin Inst. 279 (1965)). -/
 theorem exists_pairs_of_even_sum [Fintype V] [Nonempty V] (f : V → ℕ)
     (heven : Even (∑ v, f v)) (hmax : ∀ v, 2 * f v ≤ ∑ v, f v) :
     ∃ (h : ℕ) (a b : ℕ → V), 2 * h = ∑ v, f v ∧ (∀ i < h, a i ≠ b i) ∧
@@ -172,11 +174,11 @@ theorem exists_pairs_of_even_sum [Fintype V] [Nonempty V] (f : V → ℕ)
         simp only [hg, hv', ↓reduceIte]
       omega
 
-/-- **Greedy colouring of pairs.** Let $(a_i, b_i)$, $i < h$, be pairs such that every vertex
-lies in at most $M$ of them, and let $K \ge 2M$ and $C$ satisfy $h \le (K + 2 - 2M) C$. Then
-there is a colouring $\mathrm{col}$ of the pairs with colours $< K$ such that pairs of the same
-colour are vertex-disjoint and every colour is used on at most $C$ pairs. -/
-theorem exists_greedy_coloring_of_pairs (h M C K : ℕ) (a b : ℕ → V)
+-- **Greedy colouring of pairs.** Let $(a_i, b_i)$, $i < h$, be pairs such that every vertex
+-- lies in at most $M$ of them, and let $K \ge 2M$ and $C$ satisfy $h \le (K + 2 - 2M) C$. Then
+-- there is a colouring $\mathrm{col}$ of the pairs with colours $< K$ such that pairs of the same
+-- colour are vertex-disjoint and every colour is used on at most $C$ pairs.
+private theorem exists_greedy_coloring_of_pairs (h M C K : ℕ) (a b : ℕ → V)
     (hcnt : ∀ v, pairCount a b h v ≤ M) (hK : h ≤ (K + 2 - 2 * M) * C) (hMK : 2 * M ≤ K) :
     ∃ col : ℕ → ℕ, (∀ i < h, col i < K) ∧
       (∀ i < h, ∀ i' < h, i ≠ i' → col i = col i' →
@@ -295,10 +297,10 @@ theorem exists_greedy_coloring_of_pairs (h M C K : ℕ) (a b : ℕ → V)
     · rw [hcongr]
       exact h3 j
 
-/-- **Size of a colour class.** If $a_i \ne b_i$ and pairs of the same colour are
-vertex-disjoint, the union of the pairs of colour $j$ has exactly twice as many vertices as there
-are pairs of colour $j$. -/
-theorem card_pairUnion {a b : ℕ → V} {col : ℕ → ℕ} {h : ℕ} (hab : ∀ i < h, a i ≠ b i)
+-- **Size of a colour class.** If $a_i \ne b_i$ and pairs of the same colour are
+-- vertex-disjoint, the union of the pairs of colour $j$ has exactly twice as many vertices as
+-- there are pairs of colour $j$.
+private theorem card_pairUnion {a b : ℕ → V} {col : ℕ → ℕ} {h : ℕ} (hab : ∀ i < h, a i ≠ b i)
     (hdisj : ∀ i < h, ∀ i' < h, i ≠ i' → col i = col i' →
       a i ≠ a i' ∧ a i ≠ b i' ∧ b i ≠ a i' ∧ b i ≠ b i') (j : ℕ) :
     (pairUnion a b col h j).card = 2 * ((range h).filter fun i => col i = j).card := by
@@ -319,10 +321,10 @@ theorem card_pairUnion {a b : ℕ → V} {col : ℕ → ℕ} {h : ℕ} (hab : �
   rw [pairUnion, card_biUnion hpd, sum_congr rfl fun i hi =>
     card_pair (hab i (mem_range.1 (mem_filter.1 hi).1)), sum_const, smul_eq_mul, mul_comm]
 
-/-- **Multiplicity of a vertex.** If all colours are below $K \le k$ and pairs of the same colour
-are vertex-disjoint, then $v$ lies in the unions of exactly as many colours $j < k$ as there are
-pairs containing $v$. -/
-theorem card_filter_mem_pairUnion {a b : ℕ → V} {col : ℕ → ℕ} {h K k : ℕ}
+-- **Multiplicity of a vertex.** If all colours are below $K \le k$ and pairs of the same
+-- colour are vertex-disjoint, then $v$ lies in the unions of exactly as many colours $j < k$ as
+-- there are pairs containing $v$.
+private theorem card_filter_mem_pairUnion {a b : ℕ → V} {col : ℕ → ℕ} {h K k : ℕ}
     (hK : ∀ i < h, col i < K) (hKk : K ≤ k)
     (hdisj : ∀ i < h, ∀ i' < h, i ≠ i' → col i = col i' →
       a i ≠ a i' ∧ a i ≠ b i' ∧ b i ≠ a i' ∧ b i ≠ b i') (v : V) :
@@ -354,10 +356,13 @@ theorem card_filter_mem_pairUnion {a b : ℕ → V} {col : ℕ → ℕ} {h K k :
     · exact Or.inl h'.symm
     · exact Or.inr h'.symm
 
-/-- **Even sets realising a deficiency sequence.** Let $f : V \to \mathbb{N}$ have even sum with
-$f(v) \le M$ and $2 f(v) \le \sum_u f(u)$ for every $v$, and let $C > 0$. Then there are
-$k \ge 1$ with $2Ck \le 2C(2M + 1) + \sum_u f(u)$ and vertex sets $U_j$ of even size at most
-$2C$ such that every vertex $v$ lies in exactly $f(v)$ of the sets $U_0, \dots, U_{k-1}$. -/
+/-- **Even sets realising a deficiency sequence.** Let $V$ be a finite nonempty set, let
+$M, C \in \mathbb{N}$ with $C > 0$, and let $f : V \to \mathbb{N}$ be a function with
+$\sum_{u \in V} f(u)$ even and, for every $v \in V$, $f(v) \le M$ and
+$2 f(v) \le \sum_{u \in V} f(u)$. Then there are $k \in \mathbb{N}$ with $k \ge 1$ and
+$2Ck \le 2C(2M + 1) + \sum_{u \in V} f(u)$, and subsets $U_j \subseteq V$ for $j \in \mathbb{N}$,
+each of even size at most $2C$, such that every $v \in V$ lies in exactly $f(v)$ of the sets
+$U_0, \dots, U_{k-1}$. -/
 theorem exists_sets_of_even_sum [Fintype V] [Nonempty V] (f : V → ℕ) (M C : ℕ) (hC : 0 < C)
     (hfM : ∀ v, f v ≤ M) (heven : Even (∑ v, f v)) (hmax : ∀ v, 2 * f v ≤ ∑ v, f v) :
     ∃ (k : ℕ) (U : ℕ → Finset V), 1 ≤ k ∧ k * (2 * C) ≤ (2 * M + 1) * (2 * C) + ∑ v, f v ∧

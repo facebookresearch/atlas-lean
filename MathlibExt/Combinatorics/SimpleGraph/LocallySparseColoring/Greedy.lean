@@ -47,23 +47,28 @@ namespace MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 variable {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
   {k : ℕ}
 
-/-- **Partial proper colouring.** A map `φ : V → Option (Fin k)` is a partial proper colouring
-of `G` when no two adjacent vertices `u, v` satisfy `φ u = φ v = some c`; vertices with
-`φ v = none` are uncoloured. -/
+/-- **Partial proper colouring.** Let $G$ be a finite simple graph on $V$ and $k \in \mathbb{N}$.
+A partial colouring of $G$ with $k$ colours is a map $\varphi$ that assigns to each vertex $v$
+either a colour $\varphi(v) \in \{0, \dots, k - 1\}$ or nothing, in which case $v$ is
+uncoloured. It is proper when no two adjacent vertices receive the same colour; uncoloured
+vertices impose no constraint. -/
 def IsPartialColoring (φ : V → Option (Fin k)) : Prop :=
   ∀ u v, G.Adj u v → ∀ c, φ u = some c → φ v ≠ some c
 
-/-- **Coloured neighbours.** The neighbours `u` of `v` with `φ u ≠ none`. -/
+/-- **Coloured neighbours.** For a partial colouring $\varphi$ of a finite simple graph $G$ with
+$k$ colours and a vertex $v$, the set of neighbours of $v$ that $\varphi$ colours. -/
 def coloredNbrs (φ : V → Option (Fin k)) (v : V) : Finset V :=
   (G.neighborFinset v).filter fun u => (φ u).isSome
 
-/-- **Colours on a neighbourhood.** The set of colours `c` with `φ u = some c` for some
-neighbour `u` of `v`. -/
+/-- **Colours on a neighbourhood.** For a partial colouring $\varphi$ of a finite simple graph
+$G$ with $k$ colours and a vertex $v$, the set of colours $c$ with $\varphi(u) = c$ for some
+neighbour $u$ of $v$. -/
 def nbrColors (φ : V → Option (Fin k)) (v : V) : Finset (Fin k) :=
   (G.neighborFinset v).biUnion fun u => (φ u).toFinset
 
-/-- **Repeated colours on a neighbourhood.** The colours `c` with `φ u = some c` for at least
-two neighbours `u` of `v`. -/
+/-- **Repeated colours on a neighbourhood.** For a partial colouring $\varphi$ of a finite
+simple graph $G$ with $k$ colours and a vertex $v$, the set of colours
+$c \in \{0, \dots, k - 1\}$ with $\varphi(u) = c$ for at least two neighbours $u$ of $v$. -/
 def repeatedColors (φ : V → Option (Fin k)) (v : V) : Finset (Fin k) :=
   univ.filter fun c => 2 ≤ ((G.neighborFinset v).filter fun u => φ u = some c).card
 
@@ -77,9 +82,9 @@ theorem coloredNbrs_subset (φ : V → Option (Fin k)) (v : V) :
     coloredNbrs G φ v ⊆ G.neighborFinset v :=
   filter_subset _ _
 
-/-- The coloured neighbours of `v` are partitioned by their colours: their number is at least
-the number of colours used plus the number of colours used twice. -/
-theorem card_repeatedColors_add_card_nbrColors_le (φ : V → Option (Fin k)) (v : V) :
+-- The coloured neighbours of `v` are partitioned by their colours: their number is at least
+-- the number of colours used plus the number of colours used twice.
+private theorem card_repeatedColors_add_card_nbrColors_le (φ : V → Option (Fin k)) (v : V) :
     (repeatedColors G φ v).card + (nbrColors G φ v).card ≤ (coloredNbrs G φ v).card := by
   classical
   set F : Fin k → Finset V := fun c => (G.neighborFinset v).filter fun u => φ u = some c
@@ -157,10 +162,16 @@ private theorem update_count_le [DecidableEq V] {φ : V → Option (Fin k)} {v :
       filter_congr fun u hu => by rw [hn u hu]
     rw [h1, h2, add_comm]
 
-/-- **Greedy completion of a partial colouring.** Let `φ` be a partial proper colouring of a
-finite graph `G` with colours in `Fin k`. If every uncoloured vertex `v` satisfies
-`deg v + |nbrColors v| < k + |coloredNbrs v|`, then `G` is `k`-colourable (Molloy–Reed,
-*Graph Colouring and the Probabilistic Method*, 2002, Chapter 10, the final greedy step). -/
+/-- **Greedy completion of a partial colouring.** Let $G$ be a finite simple graph,
+$k \in \mathbb{N}$, and $\varphi$ a partial proper colouring of $G$ with $k$ colours. For a
+vertex $v$ write $d(v)$ for its degree, $C(v)$ for the set of neighbours of $v$ that $\varphi$
+colours, and $\varphi(C(v))$ for the set of colours that $\varphi$ uses on $C(v)$. If every
+uncoloured vertex $v$ satisfies
+$$d(v) + |\varphi(C(v))| < k + |C(v)|,$$
+then $G$ has a proper colouring with $k$ colours.
+
+Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, 2002, Chapter 10
+(the final greedy step). -/
 theorem colorable_of_partialColoring (φ : V → Option (Fin k)) (hφ : IsPartialColoring G φ)
     (hsave : ∀ v, φ v = none →
       G.degree v + (nbrColors G φ v).card < k + (coloredNbrs G φ v).card) :
@@ -227,11 +238,14 @@ theorem colorable_of_partialColoring (φ : V → Option (Fin k)) (hφ : IsPartia
         rw [Option.eq_some_of_isSome (Option.ne_none_iff_isSome.mp (hnone w))]
         exact congrArg some heq.symm)
 
-/-- **Greedy completion from repeated colours.** Let `φ` be a partial proper colouring of a
-finite graph `G` with colours in `Fin k`. If every uncoloured vertex `v` has
-`deg v < k + r(v)`, where `r(v)` is the number of colours that `φ` uses on at least two
-neighbours of `v`, then `G` is `k`-colourable (Molloy–Reed, *Graph Colouring and the
-Probabilistic Method*, 2002, Chapter 10). -/
+/-- **Greedy completion from repeated colours.** Let $G$ be a finite simple graph,
+$k \in \mathbb{N}$, and $\varphi$ a partial proper colouring of $G$ with $k$ colours. For a
+vertex $v$ write $d(v)$ for its degree and $r(v)$ for the number of colours that $\varphi$ uses
+on at least two neighbours of $v$. If every uncoloured vertex $v$ satisfies $d(v) < k + r(v)$,
+then $G$ has a proper colouring with $k$ colours.
+
+Source: M. Molloy and B. Reed, *Graph Colouring and the Probabilistic Method*, 2002,
+Chapter 10. -/
 theorem colorable_of_repeatedColors (φ : V → Option (Fin k)) (hφ : IsPartialColoring G φ)
     (hsave : ∀ v, φ v = none → G.degree v < k + (repeatedColors G φ v).card) :
     G.Colorable k := by

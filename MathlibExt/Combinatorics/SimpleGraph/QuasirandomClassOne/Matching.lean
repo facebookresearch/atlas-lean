@@ -40,11 +40,11 @@ section Obstruction
 
 variable {α : Type*} [Fintype α] (Γ : SimpleGraph α) [DecidableRel Γ.Adj]
 
-/-- **No Tutte obstruction in a joined graph.** Let every vertex have degree at least
-$\delta \ge 3t$, and let any two disjoint vertex sets of size at least $t$ be joined by an edge.
-Then there is no vertex set $S$ together with $|S| + 2$ pairwise disjoint nonempty vertex sets
-avoiding $S$ that are closed under adjacency outside $S$. -/
-theorem not_tutte_obstruction_of_joined (t δ : ℝ) (hδ : 3 * t ≤ δ)
+-- **No Tutte obstruction in a joined graph.** Let every vertex have degree at least
+-- $\delta \ge 3t$, and let any two disjoint vertex sets of size at least $t$ be joined by an edge.
+-- Then there is no vertex set $S$ together with $|S| + 2$ pairwise disjoint nonempty vertex sets
+-- avoiding $S$ that are closed under adjacency outside $S$.
+private theorem not_tutte_obstruction_of_joined (t δ : ℝ) (hδ : 3 * t ≤ δ)
     (hdeg : ∀ v, δ ≤ Γ.degree v)
     (hjoin : ∀ X Y : Finset α, Disjoint X Y → t ≤ X.card → t ≤ Y.card →
       ∃ x ∈ X, ∃ y ∈ Y, Γ.Adj x y)
@@ -120,10 +120,12 @@ theorem not_tutte_obstruction_of_joined (t δ : ℝ) (hδ : 3 * t ≤ δ)
     · rw [singleton_biUnion]
       exact big j hj
 
-/-- **Perfect matchings in joined graphs.** Let $G$ be a finite graph of even order in which
-every vertex has degree at least $\delta \ge 3t$ and any two disjoint vertex sets of size at
-least $t$ are joined by an edge. Then $G$ has a perfect matching. The proof applies Tutte's
-theorem (W. T. Tutte, *The factorization of linear graphs*, J. London Math. Soc. 22 (1947)). -/
+/-- **Perfect matchings in joined graphs.** Let $t, \delta$ be real numbers with $3t \le \delta$
+and let $G$ be a simple graph on a finite vertex set $V$ with $|V|$ even. Suppose that
+$d_G(v) \ge \delta$ for every vertex $v$, and that any two disjoint vertex sets $X, Y$ with
+$|X|, |Y| \ge t$ are joined by an edge: some $x \in X$ is adjacent to some $y \in Y$. Then $G$
+has a perfect matching. The proof applies Tutte's theorem (W. T. Tutte, *The factorization of
+linear graphs*, J. London Math. Soc. 22 (1947)). -/
 theorem exists_isPerfectMatching_of_joined (t δ : ℝ) (hδ : 3 * t ≤ δ)
     (heven : Even (Fintype.card α)) (hdeg : ∀ v, δ ≤ Γ.degree v)
     (hjoin : ∀ X Y : Finset α, Disjoint X Y → t ≤ X.card → t ≤ Y.card →
@@ -186,12 +188,14 @@ end Obstruction
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- **Perfect matchings avoiding a vertex set.** Let $H$ be a graph (a set of two-element vertex
-sets) and $U$ a vertex set with $|V \setminus U|$ even. Suppose every vertex $v \notin U$ has at
-least $\delta \ge 3t$ neighbours outside $U$, and any two disjoint vertex sets of size at least
-$t$ avoiding $U$ are joined by an edge of $H$. Then there is $N \subseteq H$ with
-$d_N(v) = 0$ for $v \in U$ and $d_N(v) = 1$ for $v \notin U$: a perfect matching of
-$H - U$. -/
+/-- **Perfect matchings avoiding a vertex set.** Let $V$ be a finite set, $H$ a graph on $V$ (a
+set of two-element subsets of $V$), $U \subseteq V$ with $|V \setminus U|$ even, and $t, \delta$
+real numbers with $3t \le \delta$. Suppose every vertex $v \notin U$ has at least $\delta$
+neighbours outside $U$, that is $|\{u \in V \setminus U : \{v, u\} \in H\}| \ge \delta$, and any
+two disjoint sets $X, Y \subseteq V \setminus U$ with $|X|, |Y| \ge t$ are joined by an edge:
+$\{x, y\} \in H$ for some $x \in X$ and $y \in Y$. Then there is $N \subseteq H$ with
+$d_N(v) = 0$ for $v \in U$ and $d_N(v) = 1$ for $v \notin U$, where $d_N(v)$ is the number of
+edges of $N$ containing $v$: a perfect matching of $H - U$. -/
 theorem exists_matching_avoiding (H : Finset (Finset V)) (hH : ∀ e ∈ H, e.card = 2)
     (U : Finset V) (heven : Even Uᶜ.card) (t δ : ℝ) (hδ : 3 * t ≤ δ)
     (hdeg : ∀ v ∉ U, δ ≤ ((Uᶜ.filter fun u => ({v, u} : Finset V) ∈ H).card : ℝ))

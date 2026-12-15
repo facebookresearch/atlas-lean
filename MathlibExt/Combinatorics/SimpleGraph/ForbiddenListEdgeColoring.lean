@@ -72,17 +72,20 @@ private lemma card_filter_mem_le {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.ca
 variable [Fintype V]
 
 /-- **Edge colourings avoiding forbidden lists** (Lemma 9.2 of Kang–Kelly–Kühn–Methuku–Osthus).
-Let $G$ be a graph on $n$ vertices (a finite set of two-element vertex sets), let $C$ be a set of
-colours with $|C| \ge 7 \delta n$, and for every vertex $w$ let $C_w$ be a set of colours such that
-(i) $d_G(w) \le |C| - |C_w|$ for every $w$;
+Let $\delta$ be a real number, let $V$ be a finite set of $n$ vertices, and let $G$ be a graph on
+$V$, given as a set of two-element subsets of $V$; $d_G(w)$ is the number of edges containing $w$.
+Let $K$ be a nonempty set of colours, let $C \subseteq K$ be a finite set with
+$|C| \ge 7 \delta n$, and for every vertex $w$ let $C_w \subseteq K$ be a finite set, such that
+(i) $d_G(w) + |C_w| \le |C|$ for every vertex $w$;
 (ii) some vertex set $U$ with $|U| \le \delta n$ meets every edge of $G$;
-(iii) $|C_w| \le \delta n$ for every $w$;
-(iv) $|\{w : c \in C_w\}| \le \delta n$ for every colour $c$.
-Then $G$ has a proper edge colouring $\varphi$ with $\varphi(uv) \in C \setminus (C_u \cup C_v)$
-for every edge $uv$.
+(iii) $|C_w| \le \delta n$ for every vertex $w$;
+(iv) $|\{w \in V : c \in C_w\}| \le \delta n$ for every colour $c \in K$.
+Then there is a map $\varphi$ from the subsets of $V$ to $K$ that is a proper edge colouring of
+$G$ (distinct edges sharing a vertex get distinct colours) with
+$\varphi(uv) \in C \setminus (C_u \cup C_v)$ for every edge $uv$.
 
-The paper also assumes $\delta \in (0, 1)$ and $C_w \subseteq C$; neither is needed. The colour type
-is assumed nonempty, because the colouring is a total map on vertex sets.
+The paper also assumes $\delta \in (0, 1)$ and $C_w \subseteq C$; neither is needed. The set $K$
+of colours is assumed nonempty, because the colouring is a total map on vertex sets.
 
 Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of the
 Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 9.2. -/

@@ -30,18 +30,21 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 open Filter Finset Topology
 
 /-- **One-factorizations of regular lower-regular graphs** (S. Shan, *Chromatic index of dense
-quasirandom graphs*, J. Combin. Theory Ser. B 157 (2022), Theorem 3.3, graph case). Let
-$0 < 1/N_0 \ll \varepsilon \le \eta \ll \alpha \le p < 1$ and let $G$ be a $d$-regular graph on
-$N \ge N_0$ vertices, $N$ even, that is lower $(p, \varepsilon)$-regular: $e_G(S, T) \ge
-(p - \varepsilon)|S||T|$ for all disjoint $S, T$ with $|S|, |T| \ge \varepsilon N$. If
-$2 \le d \le N - 2$ and $d = \delta(G) \ge \alpha N$, then $G$ is $1$-factorizable, that is
-$\chi'(G) = d$.
+quasirandom graphs*, J. Combin. Theory Ser. B 157 (2022), Theorem 3.3, graph case). For all
+$0 < \alpha \le p < 1$, for all sufficiently small $\eta > 0$, for all
+$0 < \varepsilon \le \eta$ and for all sufficiently large $N$ the following holds. Let $V$ be a
+finite set with $|V| = N$, $N$ even, and let $G$ be a graph on $V$ (a set of two-element subsets
+of $V$) that is lower $(p, \varepsilon)$-regular: $e_G(S, T) \ge (p - \varepsilon)|S||T|$ for
+all disjoint $S, T \subseteq V$ with $|S|, |T| \ge \varepsilon N$, where $e_G(S, T)$ is the
+number of edges of $G$ between $S$ and $T$. If $G$ is $d$-regular with $2 \le d \le N - 2$ and
+$d \ge \alpha N$, then $G$ has a proper edge colouring with $d$ colours, so $G$ is
+$1$-factorizable and $\chi'(G) = d$.
 
-The hierarchy is explicit: for all $0 < \alpha \le p < 1$, for all sufficiently small
-$\eta > 0$, for all $0 < \varepsilon \le \eta$, the conclusion holds for all sufficiently large
-$N$. Shan states the theorem for regular lower $(p, \varepsilon)$-regular star-multigraphs on
-$2n$ vertices with multi-centre $x$, $2 \le |N_G(x)| \le 2n - 2$, $e_G(x, v) \le \eta n$ for all
-$v$, and $\delta(G) \ge 2 \alpha n$. A graph is a star-multigraph in which every vertex is a
+In the notation of the source the hierarchy is
+$0 < 1/N_0 \ll \varepsilon \le \eta \ll \alpha \le p < 1$ with $N \ge N_0$. Shan states the
+theorem for regular lower $(p, \varepsilon)$-regular star-multigraphs on $2n$ vertices with
+multi-centre $x$, $2 \le |N_G(x)| \le 2n - 2$, $e_G(x, v) \le \eta n$ for all $v$, and
+$\delta(G) \ge 2 \alpha n$. A graph is a star-multigraph in which every vertex is a
 multi-centre; for it $|N_G(x)| = d$, and $e_G(x, v) \le 1 \le \eta n$ holds once $n \ge 1/\eta$,
 so that hypothesis is dropped here. -/
 def ShanThm33Statement : Prop :=

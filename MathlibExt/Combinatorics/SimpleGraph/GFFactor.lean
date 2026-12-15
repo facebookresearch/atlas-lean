@@ -51,9 +51,9 @@ namespace MathlibExt.Combinatorics.LinearHypergraph
 
 variable {V : Type*} [DecidableEq V]
 
-/-- Adding a new edge $e$ to $F$ raises the degree of each vertex of $e$ by one and leaves the
-other degrees unchanged. -/
-theorem degree_insert {F : Finset (Finset V)} {e : Finset V} (he : e ∉ F) (v : V) :
+-- Adding a new edge $e$ to $F$ raises the degree of each vertex of $e$ by one and leaves the
+-- other degrees unchanged.
+private theorem degree_insert {F : Finset (Finset V)} {e : Finset V} (he : e ∉ F) (v : V) :
     degree (insert e F) v = degree F v + if v ∈ e then 1 else 0 := by
   unfold degree
   rw [Finset.filter_insert]
@@ -61,9 +61,9 @@ theorem degree_insert {F : Finset (Finset V)} {e : Finset V} (he : e ∉ F) (v :
   · rw [Finset.card_insert_of_notMem (fun h' => he (Finset.mem_filter.1 h').1)]
   · simp
 
-/-- Removing an edge $e$ of $F$ lowers the degree of each vertex of $e$ by one and leaves the
-other degrees unchanged. -/
-theorem degree_erase_add {F : Finset (Finset V)} {e : Finset V} (he : e ∈ F) (v : V) :
+-- Removing an edge $e$ of $F$ lowers the degree of each vertex of $e$ by one and leaves the
+-- other degrees unchanged.
+private theorem degree_erase_add {F : Finset (Finset V)} {e : Finset V} (he : e ∈ F) (v : V) :
     degree (F.erase e) v + (if v ∈ e then 1 else 0) = degree F v := by
   unfold degree
   rw [Finset.filter_erase]
@@ -76,7 +76,7 @@ theorem degree_erase_add {F : Finset (Finset V)} {e : Finset V} (he : e ∈ F) (
       (fun h' => h (Finset.mem_filter.1 h').2)]
     simp
 
-/-- A two-element set containing $x$ is $\{x, y\}$ for some $y \ne x$. -/
+-- A two-element set containing $x$ is $\{x, y\}$ for some $y \ne x$.
 theorem exists_eq_pair_of_card_eq_two {e : Finset V} (he : e.card = 2) {x : V} (hx : x ∈ e) :
     ∃ y, y ≠ x ∧ e = {x, y} := by
   obtain ⟨a, b, hab, rfl⟩ := Finset.card_eq_two.1 he
@@ -86,16 +86,16 @@ theorem exists_eq_pair_of_card_eq_two {e : Finset V} (he : e.card = 2) {x : V} (
     subst hx
     exact ⟨a, hab, Finset.pair_comm _ _⟩
 
-/-- In a graph whose edges have two vertices, an edge $\{u, x\}$ has $u \ne x$. -/
+-- In a graph whose edges have two vertices, an edge $\{u, x\}$ has $u \ne x$.
 theorem ne_of_pair_mem {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {u x : V}
     (h : ({u, x} : Finset V) ∈ G) : u ≠ x := by
   rintro rfl
   have := hG _ h
   simp at this
 
-/-- In a graph whose edges have two vertices, a set $A$ of vertices $x$ with $\{u, x\} \in G$ has
-$|A| \le d_G(u)$. -/
-theorem card_le_degree {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {u : V}
+-- In a graph whose edges have two vertices, a set $A$ of vertices $x$ with $\{u, x\} \in G$ has
+-- $|A| \le d_G(u)$.
+private theorem card_le_degree {G : Finset (Finset V)} (hG : ∀ e ∈ G, e.card = 2) {u : V}
     {A : Finset V} (hA : ∀ x ∈ A, ({u, x} : Finset V) ∈ G) : A.card ≤ degree G u := by
   refine Finset.card_le_card_of_injOn (fun x => ({u, x} : Finset V)) (fun x hx => ?_)
     (fun x hx y _ hxy => ?_)
@@ -148,12 +148,16 @@ section Fintype
 
 variable [Fintype V]
 
-/-- **Factors with a window of one under a local weight condition.** Let $G$ be a finite graph
-(every edge has two vertices) and $f : V \to \mathbb{N}$. Suppose that for every vertex $u$ and
-every set $A$ of vertices $x$ with $\{u, x\} \in G$ and $d_G(u) + 2 \le |A| + f(u)$,
-$$\sum_{b \notin A \cup \{u\}} f(b) < \sum_{x \in A} f(x).$$
-Then $G$ has a subgraph $F$ with $f(v) - 1 \le d_F(v) \le f(v)$ for every vertex $v$, that is,
-an $(f - 1, f)$-factor.
+/-- **Factors with a window of one under a local weight condition.** Let $V$ be a finite set, let
+$G$ be a graph on $V$, given as a set of two-element subsets of $V$, and let
+$f : V \to \mathbb{N}$. For a set $H$ of subsets of $V$, write $d_H(v)$ for the number of members
+of $H$ containing $v$. Suppose that for every vertex $u$ and every set $A \subseteq V$ such that
+$\{u, x\} \in G$ for all $x \in A$ and $d_G(u) + 2 \le |A| + f(u)$,
+
+$$\sum_{b \in V \setminus (A \cup \{u\})} f(b) < \sum_{x \in A} f(x).$$
+
+Then $G$ has a subgraph $F \subseteq G$ with $d_F(v) \le f(v) \le d_F(v) + 1$ for every vertex
+$v$, that is, an $(f - 1, f)$-factor.
 
 The proof takes a largest $F \subseteq G$ with $d_F \le f$. A vertex $u$ with
 $d_F(u) \le f(u) - 2$ would make every non-$F$ neighbour $x$ of $u$ saturated, with all its
@@ -283,13 +287,16 @@ end Fintype
 
 /-- **Factors with a window of one in dense graphs** (the case of Lovász's $(g,f)$-factor
 theorem with $g = f - 1$ used in Claim 1 of the proof of Lemma 10.4 of Kang–Kelly–Kühn–Methuku–
-Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023)). Let $G$ be a
-finite graph (every edge has two vertices) all of whose edges lie in a vertex set $W$ with
-$|W| \le n$. Let $0 < \rho \le 1/45$, suppose $d_G(w) \ge (1 - 3\rho) n$ for every $w \in W$, and
-let $f : V \to \mathbb{N}$ satisfy $\rho n / 4 \le f(w) \le 2 \rho n$ for every $w \in W$. Then
-$G$ has a subgraph $F$ with $f(w) - 1 \le d_F(w) \le f(w)$ for every $w \in W$.
+Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023)). Let $V$ be a
+finite set, let $n$ be a natural number, and let $G$ be a graph on $V$, given as a set of
+two-element subsets of $V$, all of whose edges lie in a set $W \subseteq V$ with $|W| \le n$.
+Write $d_H(v)$ for the number of members of $H$ containing $v$. Let $\rho$ be a real number with
+$0 < \rho \le 1/45$, suppose $d_G(w) \ge (1 - 3\rho) n$ for every $w \in W$, and let
+$f : V \to \mathbb{N}$ satisfy $\rho n / 4 \le f(w) \le 2 \rho n$ for every $w \in W$. Then $G$
+has a subgraph $F \subseteq G$ with $d_F(w) \le f(w) \le d_F(w) + 1$ for every $w \in W$.
 
-This is proved directly from `exists_factor_of_forall_sum_lt`, not from Lovász's theorem. -/
+This is derived here from the local weight condition for factors with a window of one, not from
+Lovász's theorem. -/
 theorem exists_factor_of_minDegree [Finite V] {n : ℕ} {ρ : ℝ} (hρ : 0 < ρ) (hρ' : ρ ≤ 1 / 45)
     (G : Finset (Finset V)) (hG : ∀ e ∈ G, e.card = 2) (W : Finset V)
     (hGW : ∀ e ∈ G, e ⊆ W) (hWn : W.card ≤ n)
