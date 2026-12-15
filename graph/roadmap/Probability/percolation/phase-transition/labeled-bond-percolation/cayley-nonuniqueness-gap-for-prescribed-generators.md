@@ -16,7 +16,7 @@ The named solution combines the critical boundedness step with the general thres
 
 ## Expansion
 
-Keep the strict first threshold comparison and the weak second one. Track one event for the full closed interval in the common-label probability space, and a different assertion in the Bernoulli law for each fixed parameter in the open interval. This page does not assert the stronger norm identity from below.
+Keep the strict first threshold comparison and the weak second one. Track one event for the full closed interval in the common-label probability space, and a different assertion in the Bernoulli law for each fixed parameter in the open interval. Use the trichotomy for the number of infinite clusters in the transitive Bernoulli law to extend the fixed-parameter nonuniqueness claim to the whole open interval, without changing the separate coupled-interval claim. This page does not assert the stronger [norm identity from below](cayley-critical-norm-limit-from-below.md).
 
 ## Sources
 
