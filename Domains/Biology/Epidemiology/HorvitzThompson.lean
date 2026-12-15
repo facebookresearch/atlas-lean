@@ -74,19 +74,11 @@ private theorem coordinate_unbiased {n : ℕ} (f : (Fin n → Bool) → ℝ)
   simp only [Fintype.sum_prod_type_right, Fintype.sum_bool]
   apply Finset.sum_congr rfl
   intro v _
-  have ht : Function.update (e.symm (false, v)) i true = e.symm (true, v) := by
+  have hup (b b' : Bool) : Function.update (e.symm (b, v)) i b' = e.symm (b', v) := by
     apply e.injective
     ext j
     · simp [e]
     · simp [e, j.property]
-  have hf : Function.update (e.symm (true, v)) i false = e.symm (false, v) := by
-    apply e.injective
-    ext j
-    · simp [e]
-    · simp [e, j.property]
-  have hs (b : Bool) : Function.update (e.symm (b, v)) i b = e.symm (b, v) := by
-    apply Function.update_eq_self_iff.mpr
-    simp [e]
   let q : ℝ := ∏ j ∈ Finset.univ.erase i,
     if e.symm (false, v) j then π j else 1 - π j
   have hm (b : Bool) : bernoulliWeight π (e.symm (b, v)) =
@@ -99,10 +91,20 @@ private theorem coordinate_unbiased {n : ℕ} (f : (Fin n → Bool) → ℝ)
     intro j hj
     have hji := (Finset.mem_erase.mp hj).1
     simp [e, hji]
-  rw [ht, hf, hs false, hs true, hm false, hm true]
+  rw [hup false true, hup true false, hup false false, hup true true, hm false, hm true]
   simp [e]
   field_simp [ne_of_gt hπ.1, ne_of_gt (sub_pos.mpr hπ.2)]
   ring
+
+/-- Expectation commutes with a population average: if the design expectation of each `g i`
+is `c i`, then the design expectation of `(∑ i, g i w) / n` is `(∑ i, c i) / n`. -/
+private theorem designExpectation_sum_div {n : ℕ} {mass : (Fin n → Bool) → ℝ}
+    {g : Fin n → (Fin n → Bool) → ℝ} {c : Fin n → ℝ}
+    (h : ∀ i, designExpectation mass (g i) = c i) :
+    designExpectation mass (fun w => (∑ i, g i w) / (n : ℝ)) = (∑ i, c i) / (n : ℝ) := by
+  unfold designExpectation at h ⊢
+  simp_rw [← mul_div_assoc, Finset.mul_sum, ← h]
+  rw [← Finset.sum_div, Finset.sum_comm]
 
 /-- For a finite nonempty population and independent Bernoulli treatments with deterministic
 probabilities strictly between zero and one, the Horvitz–Thompson estimators of the average
@@ -130,20 +132,13 @@ public theorem horvitzThompsonADE_AIE_unbiased
       averageIndirectEffect Y (bernoulliWeight π)
     := by
   classical
+  have _ := hn
   constructor
-  · unfold designExpectation horvitzThompsonADE averageDirectEffect
-    simp_rw [← mul_div_assoc, Finset.mul_sum]
-    rw [← Finset.sum_div, Finset.sum_comm]
-    apply (div_left_inj₀ (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hn))).2
-    apply Finset.sum_congr rfl
-    intro i _
-    exact coordinate_unbiased (Y i) π i (hπ i)
-  · unfold designExpectation horvitzThompsonAIE averageIndirectEffect
-    simp_rw [← mul_div_assoc, Finset.mul_sum]
-    rw [← Finset.sum_div, Finset.sum_comm]
-    apply (div_left_inj₀ (Nat.cast_ne_zero.mpr (Nat.ne_of_gt hn))).2
-    apply Finset.sum_congr rfl
-    intro i _
+  · unfold horvitzThompsonADE averageDirectEffect
+    exact designExpectation_sum_div fun i => coordinate_unbiased (Y i) π i (hπ i)
+  · unfold horvitzThompsonAIE averageIndirectEffect
+    refine designExpectation_sum_div fun i => ?_
+    simp only [designExpectation, Finset.mul_sum]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl
     intro j _
@@ -152,6 +147,6 @@ public theorem horvitzThompsonADE_AIE_unbiased
       simp only [↓reduceIte]
       exact coordinate_unbiased (Y j) π i (hπ i)
     | false =>
-      simp [designExpectation, he, hE i j]
+      simp [he, hE i j]
 
 end WantedExt.Biology.HorvitzThompsonWanted
