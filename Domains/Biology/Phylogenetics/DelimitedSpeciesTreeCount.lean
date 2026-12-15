@@ -62,11 +62,6 @@ rooted binary tree whose leaves are labelled bijectively by those blocks. -/
 def DelimitedSpeciesTree {α : Type*} [DecidableEq α] (X : Finset α) : Type _ :=
   Σ P : Finpartition X, RootedBinaryTree P.parts
 
-private theorem parts_disjoint {α : Type*} [DecidableEq α] {X : Finset α}
-    (P : Finpartition X) {u v : Finset α} (hu : u ∈ P.parts) (hv : v ∈ P.parts)
-    (huv : u ≠ v) : Disjoint u v :=
-  P.disjoint.disjoint_of_ne hu hv huv
-
 private theorem part_erase_ne_empty {α : Type*} [DecidableEq α] {Y : Finset α} {a : α}
     (P : Finpartition (insert a Y)) (hmem : {a} ∉ P.parts) :
     (P.part a).erase a ≠ ∅ := by
