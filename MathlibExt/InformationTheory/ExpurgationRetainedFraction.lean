@@ -22,14 +22,14 @@ their original encoder and a decoder into the retained set, with error at most $
 each retained message. For the original code, if every message has error at most $\epsilon$,
 then its average error is also at most $\epsilon$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §19.1, Theorem 19.4, pp. 374–375, in its per-code expurgation form.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
-
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press, online Version 7.2 of March 28, 2005, ch. 10, p. 167, Fig. 10.5 and the
-accompanying expurgation argument, for retention of half the messages.
-<https://www.inference.org.uk/itprnn/book.pdf> -/
+University Press (2003); online version 7.2, ch. 10, p. 167, Fig. 10.5.
+Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
+Learning*, author edition of August 16, 2024, §19.1, Theorem 19.4 and its proof, pp. 374–375,
+bounds the per-message errors by discarding those exceeding the threshold, retaining at least
+a fraction $\tau$ from the given average-error bound. The explicit subcode and decoder
+formulation, including zero error, and its proof here are this formalization’s own.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem channel_expurgation {X Y : Type*} {M : ℕ} (hM : 0 < M)
     (W : X → PMF Y) (E : Fin M → X) (g : Y → Fin M) {τ ε : ℝ} (hτ : τ ∈ Set.Ioo 0 1)
     (hε : 0 ≤ ε) :

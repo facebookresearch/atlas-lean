@@ -24,10 +24,12 @@ open Real Set
 entropy $H_q(p)=p\log_q(q-1)-p\log_q p-(1-p)\log_q(1-p)$, with $0\log_q 0=0$,
 is a continuous strictly increasing bijection from $[0,1-1/q]$ onto $[0,1]$.
 
-Source: Guruswami, Rudra and Sudan, *Essential Coding Theory* (authors' online version dated
-January 9, 2026), Definition 3.3.1 (states the definition of $H_q$ for integer $q\ge 2$ and
-$0\le p\le 1$) and §3.3.2 (states that $H_q$ maps $[0,1-1/q]$ bijectively onto $[0,1]$); the
-source does not state that $H_q$ is continuous or strictly increasing on $[0,1-1/q]$. -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §3.3, Definition 3.3.1, p. 61, and §3.3.2, p. 67. The book defines
+the base-$q$ entropy for integer $q≥2$ and states bijectivity of its restriction from
+$[0,1-1/q]$ to $[0,1]$. Here the bijection is proved together with continuity and strict
+increase of the forward map on that closed interval. -/
 theorem qaryEntropy_div_log_bijOn {q : ℕ} (hq : 2 ≤ q) :
     let H := fun p ↦ qaryEntropy q p / log q
     let I := Icc 0 (1 - 1 / (q : ℝ))
@@ -54,7 +56,11 @@ theorem qaryEntropy_div_log_bijOn {q : ℕ} (hq : 2 ≤ q) :
 
 /-- **Inverse $q$-ary entropy.** For an integer $q\ge 2$, this is the inverse of the base-$q$
 entropy restricted to $[0,1-1/q]$: it sends each $y\in[0,1]$ to the unique $p$ in that interval
-with $H_q(p)=y$. See Guruswami, Rudra and Sudan, *Essential Coding Theory*, §3.3.2. -/
+with $H_q(p)=y$. Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §3.3.2, p. 67. The book defines the inverse by selecting the
+preimage in $[0,1-1/q]$ of a value in $[0,1]$; here that inverse is packaged as an equivalence
+of the two intervals for each integer $q≥2$. -/
 noncomputable def qaryEntropyInv {q : ℕ} (hq : 2 ≤ q) :
     Icc (0 : ℝ) 1 ≃ Icc 0 (1 - 1 / (q : ℝ)) :=
   (Set.BijOn.equiv _ (qaryEntropy_div_log_bijOn hq).2.2).symm
