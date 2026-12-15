@@ -18,10 +18,6 @@ $$
 
 is [representable by algebraic spaces](../../artin-and-deligne-mumford-stacks/representable-diagonal-characterizations-for-stacks.md).
 
-## Expansion
-
-Prove the statement using Lemma [Tag 045G](https://stacks.math.columbia.edu/tag/045G) and Proposition [Tag 08K9](https://stacks.math.columbia.edu/tag/08K9).
-
 ## Depends on
 
 - [Algebraic space as an fppf sheaf with étale presentation](../../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)

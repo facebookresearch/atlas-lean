@@ -12,13 +12,15 @@ be the projection [functor](../../../../CategoryTheory/categories-and-functors/f
 
 Assume that $S$ is locally Noetherian and that $f$ is separated. Let $A$ be an $S$-algebra that is a complete local Noetherian ring, with maximal ideal $\mathfrak{m}$ and residue field $k=A/\mathfrak{m}$ of finite type over $S$.
 
-**Lemma.** For every such $A$, the functor from objects of $\mathcal{X}$ over $\operatorname{Spec}(A)$ to [formal objects](../../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md) over $A$ that restricts an object to its truncations $\operatorname{Spec}(A/\mathfrak{m}^n)$ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md).
+**Lemma.** For every such $A$, the functor from objects of $\mathcal{X}$ over $\operatorname{Spec}(A)$ to formal objects over $A$ that restricts an object to its truncations $\operatorname{Spec}(A/\mathfrak{m}^n)$ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md).
 
 ## Expansion
 
 - Define a locally Noetherian scheme (Properties, Definition 01OV).
-- Define formal objects of $\mathcal{X}$ over $A$ and the functor from objects over $\operatorname{Spec}(A)$ to formal objects (Artin's Axioms, Section 07X5, Equation 07X6).
-- Prove the statement using Artin's Axioms, Lemma [Tag 07X8](https://stacks.math.columbia.edu/tag/07X8), and More on Morphisms of Spaces, Theorem [Tag 08BE](https://stacks.math.columbia.edu/tag/08BE), Remark [Tag 08BF](https://stacks.math.columbia.edu/tag/08BF), and Lemma [Tag 08VP](https://stacks.math.columbia.edu/tag/08VP).
+- Define formal objects of $\mathcal{X}$ over $A$ and the functor from objects over $\operatorname{Spec}(A)$ to formal objects (Artin's Axioms, Section 07X3 and Equation 07X6).
+- Prove that for an algebraic stack over a locally Noetherian scheme $S$ this functor is an equivalence for every such $A$ (Artin's Axioms, Lemma 07X8).
+- Prove Grothendieck's existence theorem for algebraic spaces: for $X$ separated and of finite type over a Noetherian ring $A$ complete with respect to an ideal $I$, coherent $\mathcal{O}_X$-modules with support proper over $A$ are equivalent to compatible systems of such modules on the $X\times_{\operatorname{Spec}(A)}\operatorname{Spec}(A/I^n)$ (More on Morphisms of Spaces, Theorem 08BE, in the setting of Remark 08BF).
+- Prove that for $X$ locally of finite presentation over a Noetherian ring $A$ and a coherent $\mathcal{O}_X$-module whose pullbacks to $X\times_{\operatorname{Spec}(A)}\operatorname{Spec}(A/I^n)$ are flat over $A/I^n$ for all $n$, the open locus where the module is flat over $\operatorname{Spec}(A)$ contains the inverse image of $V(I)$ (More on Morphisms of Spaces, Lemma 08VP).
 
 ## Depends on
 
@@ -26,7 +28,6 @@ Assume that $S$ is locally Noetherian and that $f$ is separated. Let $A$ be an $
 - [Characterization of categories fibered in groupoids](../../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
 - [Quasi-coherent sheaves on algebraic stacks and lisse-étale equivalence](../quasi-coherent-sheaves-on-algebraic-stacks.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Artin's criterion for algebraicity of stacks](../../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md)
 - [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
 
 ## Sources

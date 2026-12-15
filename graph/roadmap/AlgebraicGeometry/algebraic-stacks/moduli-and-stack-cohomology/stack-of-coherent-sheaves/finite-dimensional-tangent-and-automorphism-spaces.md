@@ -12,7 +12,7 @@ be the projection [functor](../../../../CategoryTheory/categories-and-functors/f
 
 Assume that $S$ is locally Noetherian and that $B\to S$ is locally of finite presentation. Let $k$ be a finite type field over $S$, and let $x_0=(\operatorname{Spec}(k),g_0,\mathcal{G}_0)$ be an object of $\mathcal{X}$ over $k$. Write $\mathcal{F}_{\mathcal{X},k,x_0}$ for the predeformation category of $\mathcal{X}$ at $x_0$.
 
-**Lemma.** Its [tangent and infinitesimal automorphism spaces](../../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md)
+**Lemma.** Its tangent and infinitesimal automorphism spaces
 
 $$
 T\mathcal{F}_{\mathcal{X},k,x_0}\qquad\text{and}\qquad\operatorname{Inf}(\mathcal{F}_{\mathcal{X},k,x_0})
@@ -23,8 +23,14 @@ are finite-dimensional $k$-vector spaces.
 ## Expansion
 
 - Define a locally Noetherian scheme (Properties, Definition 01OV).
-- Define fields of finite type over $S$ (Artin's Axioms, Section 07T2) and the predeformation category $\mathcal{F}_{\mathcal{X},k,x_0}$ with its tangent space and infinitesimal automorphisms (Artin's Axioms, Section 07WY, and Formal Deformation Theory, Definitions 06IG and 06JF).
-- Prove the statement using the source proof of Lemma [Tag 08W8](https://stacks.math.columbia.edu/tag/08W8).
+- Define fields of finite type over $S$ and the predeformation category $\mathcal{F}_{\mathcal{X},k,x_0}$ with its tangent space and infinitesimal automorphisms (Artin's Axioms, Sections 07T2 and 07WY, and Formal Deformation Theory, Definitions 06IG and 06JQ).
+- Prove that if a category fibred in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$ satisfies the Rim–Schlessinger condition, each of its predeformation categories is a deformation category (Artin's Axioms, Lemma 07WU).
+- Prove that $(T,g,\mathcal{F})\mapsto(T,g)$ is a $1$-morphism from $\mathcal{C}oh_{X/B}$ to the stack in sets of $B$, and that its $2$-fibre product with the morphism induced by any $B'\to B$ is $\mathcal{C}oh_{X'/B'}$ for $X'=X\times_B B'$ (Quot, Remark 08LP).
+- Prove that for $1$-morphisms $\mathcal{X}\to\mathcal{Y}\leftarrow\mathcal{Z}$ of categories fibred in groupoids satisfying the Rim–Schlessinger condition, the infinitesimal automorphism spaces and tangent spaces of $\mathcal{X}$, $\mathcal{Y}$, $\mathcal{Z}$ and $\mathcal{X}\times_{\mathcal{Y}}\mathcal{Z}$ at compatible objects over a field of finite type fit in a six-term exact sequence (Artin's Axioms, Lemma 07X2).
+- Prove that an algebraic stack with a smooth surjective morphism from a scheme locally of finite type over $S$ has finite-dimensional tangent spaces and infinitesimal automorphism spaces (Artin's Axioms, Lemma 07X1).
+- Prove that for a cartesian square of algebraic spaces over a first order thickening $T\to T'$ and an $\mathcal{O}_{X'}$-module $\mathcal{F}'$ flat over $T'$, $\mathcal{F}'$ is quasi-coherent of finite presentation if and only if its pullback to $X$ is (Quot, Lemma 08W7).
+- Prove that a flat lift of a module along a first order thickening exists exactly when an obstruction class in $\mathrm{Ext}^2$ vanishes, that the lifts then form a principal homogeneous space under $\mathrm{Ext}^1$, and that the automorphisms of a lift restricting to the identity form $\mathrm{Ext}^0$ (Deformation Theory, Lemma 08VW).
+- Prove that for a proper algebraic space $X$ over a Noetherian ring $A$, $L$ in $D^+_{\mathit{Coh}}(\mathcal{O}_X)$ and $K$ in $D^-_{\mathit{Coh}}(\mathcal{O}_X)$, the $A$-modules $\mathrm{Ext}^n_{\mathcal{O}_X}(K,L)$ are finite (Derived Categories of Spaces, Lemma 0D0T).
 
 ## Depends on
 
@@ -32,7 +38,10 @@ are finite-dimensional $k$-vector spaces.
 - [Characterization of categories fibered in groupoids](../../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
 - [Quasi-coherent sheaves on algebraic stacks and lisse-étale equivalence](../quasi-coherent-sheaves-on-algebraic-stacks.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Artin's criterion for algebraicity of stacks](../../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md)
+
+## Proof depends on
+
+- [Rim–Schlessinger pushout equivalence for the coherent-sheaf category](rim-schlessinger-pushout-equivalence.md)
 
 ## Sources
 

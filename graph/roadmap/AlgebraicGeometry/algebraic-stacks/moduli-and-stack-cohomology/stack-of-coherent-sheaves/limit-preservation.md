@@ -12,7 +12,7 @@ be the projection [functor](../../../../CategoryTheory/categories-and-functors/f
 
 Assume that $B\to S$ is locally of finite presentation.
 
-**Lemma.** The functor $p$ is [limit preserving](../../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md): for a filtered limit $T=\lim_i T_i$ of affine schemes over $S$, the canonical functor
+**Lemma.** The functor $p$ is limit preserving: for a filtered limit $T=\lim_i T_i$ of affine schemes over $S$, the canonical functor
 
 $$
 \operatorname{colim}_i\mathcal{X}_{T_i}\longrightarrow\mathcal{X}_T
@@ -22,7 +22,10 @@ is an [equivalence](../../../../CategoryTheory/categories-and-functors/equivalen
 
 ## Expansion
 
-Prove the statement using Limits of Spaces, Remark [Tag 05N0](https://stacks.math.columbia.edu/tag/05N0) and Lemmas [Tag 07V7](https://stacks.math.columbia.edu/tag/07V7), [Tag 08K0](https://stacks.math.columbia.edu/tag/08K0), [Tag 08K2](https://stacks.math.columbia.edu/tag/08K2).
+- Prove that an algebraic space $X$ over $S$ is locally of finite presentation over $S$ if and only if it is limit preserving as a functor $(\mathrm{Sch}/S)^{\mathrm{opp}}\to\mathrm{Set}$ (Limits of Spaces, Remark 05N0).
+- Prove that the category of $\mathcal{O}_X$-modules of finite presentation on a limit $X=\lim_i X_i$ of algebraic spaces, as in Limits of Spaces, Lemma 07V7, is the colimit of the categories of $\mathcal{O}_{X_i}$-modules of finite presentation (Limits of Spaces, Lemma 07V7).
+- Prove that, for a morphism locally of finite presentation, flatness over the limit of the pullback of a module of finite presentation descends to some stage of the limit (Limits of Spaces, Lemma 08K0).
+- Prove that, for a morphism locally of finite type, properness over the limit of the scheme theoretic support of the pullback of a finite type module descends to some stage of the limit (Limits of Spaces, Lemma 08K2).
 
 ## Depends on
 
@@ -30,7 +33,6 @@ Prove the statement using Limits of Spaces, Remark [Tag 05N0](https://stacks.mat
 - [Characterization of categories fibered in groupoids](../../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
 - [Quasi-coherent sheaves on algebraic stacks and lisse-étale equivalence](../quasi-coherent-sheaves-on-algebraic-stacks.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
-- [Artin's criterion for algebraicity of stacks](../../artin-and-deligne-mumford-stacks/artins-criterion-for-algebraicity-of-stacks.md)
 - [Equivalence of categories](../../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
 
 ## Sources

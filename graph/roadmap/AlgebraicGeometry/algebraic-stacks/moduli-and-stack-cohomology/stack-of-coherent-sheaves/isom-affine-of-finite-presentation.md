@@ -6,7 +6,9 @@ Let $f\colon X\to B$ be a morphism of [algebraic spaces](../../algebraic-spaces/
 
 ## Expansion
 
-Prove Proposition [Tag 08K9](https://stacks.math.columbia.edu/tag/08K9).
+- Prove that if $f$ is of finite presentation and $\mathcal{G}$ is a finitely presented $\mathcal{O}_X$-module, flat over $B$, with support proper over $B$, then the functor $\mathit{Hom}(\mathcal{F},\mathcal{G})$ is an algebraic space affine over $B$, of finite presentation over $B$ when $\mathcal{F}$ is of finite presentation (Quot, Proposition 08K6).
+- Prove that a section of a separated morphism of algebraic spaces is a closed immersion (Morphisms of Spaces, Lemma 03KP).
+- Prove that a morphism $X\to Y$ of algebraic spaces over $Z$, with $X$ locally of finite presentation and $Y$ locally of finite type over $Z$, is locally of finite presentation (Morphisms of Spaces, Lemma 05WT).
 
 ## Depends on
 
