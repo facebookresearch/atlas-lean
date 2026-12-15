@@ -26,6 +26,21 @@ assuming it, and expose where derived-limit obstructions vanish.
 The complete unbounded branch uses derived inverse systems; finite-diagonal convergence
 retains its separate route.
 
+### Native infinity and the same total target
+
+Organize the native infinity construction around the actual finite-page cycle
+subobjects and boundary subobjects in the original starting page. Their decreasing
+intersection and increasing union give the genuine infinity quotient. Finite-start
+restart and coordinate changes compare that quotient through the original projections;
+finite-page comparison retains its actual page-map hypotheses.
+
+A further convergence comparison identifies this quotient with the graded pieces of
+homology of the same filtered total complex. Keep the finite-window cycle images and
+their representative-lifting kernels explicit. Prove any derived-limit vanishing used
+by the lift; a page identification or a completed total alone does not supply it.
+For an exact additive target functor, state separately its preservation of the countable
+cycle and boundary diagrams used in the infinity construction.
+
 ## Depends on
 
 - [Filtered complexes](filtered-complexes.md)

@@ -60,6 +60,19 @@ abutment identification require their own filtration and convergence
 hypotheses. For specified lifting problems, derive how the obstruction and
 lifting spaces transform under the actual coefficient actions.
 
+### Periodic classes and original boundary readers
+
+Use actual projective-resolution lifts and augmentations to compute higher Yoneda
+composition, including periodic module examples. Track the original representative,
+its degree and the order of composition through the cohomology-to-Ext comparison.
+Nonzero classes and coefficient maps that kill them give concrete controls on the reader.
+
+For Postnikov and low-degree exact sequences, retain the native connecting morphism
+and the two endpoint cohomology maps. Develop the ordinary right-derived coefficient
+square with independent degree indices, then relate it to the specified model reader.
+These maps form a computation criterion only after the required exactness and
+acyclicity statements are established.
+
 ## Depends on
 
 - [The derived category](../homotopy-and-derived-categories/derived-category.md)

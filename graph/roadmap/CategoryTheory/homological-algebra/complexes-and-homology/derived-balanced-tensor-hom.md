@@ -17,6 +17,18 @@ Show when replacing one tensor input suffices. Treat commutative monoidal tensor
 classical Künneth statements as consequences with their required flatness and convergence
 conditions.
 
+### Original tensor and coefficient diagrams
+
+Compare tensor and Hom constructions through specified model maps with independent
+cochain and derived degrees. Retain the balanced module actions and the original signed
+total differential. Identity, composition and source/target coefficient naturality are
+laws of those canonical maps, including noninvertible coefficient transformations.
+
+Separate exact finite-total transport from the interchange of a tensor or coefficient
+functor with an infinite product total. The latter retains its own product, support or
+model-computation assumptions. Nonflat module examples test which ordinary maps survive
+and which stronger comparison hypotheses must be earned.
+
 ## Depends on
 
 - [The derived category](../homotopy-and-derived-categories/derived-category.md)

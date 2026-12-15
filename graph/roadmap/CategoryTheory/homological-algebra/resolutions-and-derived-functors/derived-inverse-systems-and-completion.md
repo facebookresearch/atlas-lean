@@ -45,6 +45,20 @@ Construct natural comparisons under coefficient and indexing functors. Relate co
 maps to actual compatible sections and state when homology commutes with a limit; ordinary
 limit existence does not establish exactness.
 
+### Finite-window image and kernel towers
+
+For a filtered complex and fixed degree, retain its original finite-window homology maps
+to the first filtration grade. Form their actual image objects and the kernels of the
+maps onto those images. Apply the native limit and right-derived-limit sequence to this
+short exact sequence of inverse systems under its stated existence and product hypotheses.
+The connecting map records the obstruction to choosing compatible representatives.
+
+Compare the literal total-cohomology reader with those same finite-window projections.
+A useful lifting criterion proves that its connecting obstruction vanishes on the
+relevant classes. The kernel tower used by this criterion must be identified; a degree-tail
+tower or the pre-coefficient augmentation cokernels cannot silently replace it. Exact
+countable products and a Milnor comparison retain their respective assumptions.
+
 ## Depends on
 
 - [The derived category](../homotopy-and-derived-categories/derived-category.md)

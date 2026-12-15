@@ -18,6 +18,20 @@ limit preservation stated separately from exactness. The exact and bounded compa
 provide their own starting points. The unbounded extension also uses
 [unbounded resolution models](unbounded-resolution-methods.md).
 
+### Canonical reader and coefficient squares
+
+Use the original resolution, cochain or Postnikov reader in each source/target comparison.
+A source functor that is exact need not preserve injectives: construct its canonical
+comparison map under the original hypotheses, and earn any isomorphism from the applicable
+acyclicity or model-computation criterion. Identity and successive composition refer to
+those same maps.
+
+Coordinate translation and finite-start restriction form a separate native comparison
+square. Develop its zero, repeated-translation, inverse-reader and arbitrary-Hom laws.
+Exact target-functor transport through an infinity construction also retains the actual
+countable limit and colimit preservation conditions. Noninvertible coefficient maps
+remain morphisms in these squares.
+
 ## Depends on
 
 - [The derived category](derived-category.md)

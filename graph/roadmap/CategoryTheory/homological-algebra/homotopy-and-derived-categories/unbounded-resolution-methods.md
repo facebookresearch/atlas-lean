@@ -33,6 +33,20 @@ functors. For composition comparisons, state the acyclicity or model-preservatio
 conditions needed to compute a composite by successive derivation. Begin with module
 categories, then distinguish which arguments extend to other abelian categories.
 
+### Original-resolution and Cartan–Eilenberg comparisons
+
+Keep a specified injective, projective or Cartan–Eilenberg resolution in the computation
+statement. Compare through its original augmentation and chain maps; identify the row
+homology resolutions and the same signed totalization when a bicomplex is used.
+A quasi-isomorphism to a chosen replacement does not make the original terms injective,
+and an objectwise resolution does not establish an unbounded K-property.
+
+Develop coefficient naturality of the original model readers before comparing their
+cohomology. For unrestricted integer-indexed Cartan–Eilenberg totals, separate the
+original-category augmentation comparison, the mapped page identification and the
+compatible cycle-image lifting needed for convergence. Each has its own hypotheses
+and original maps.
+
 ## Depends on
 
 - [The derived category](derived-category.md)
