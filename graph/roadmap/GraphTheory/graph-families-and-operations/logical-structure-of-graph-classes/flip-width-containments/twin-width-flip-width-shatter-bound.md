@@ -17,11 +17,11 @@ $$
 
 - [Size of the flipper partition](twin-width-flipper-partition-size.md)
 - [Preservation of the runner's red-ball invariant](twin-width-runner-red-ball-invariant.md)
-- Appendix G.1, initialization at the one-part partition and the final comparison of the partition-size bound with $\pi_G(d^{O(r)})$.
 
 ## Expansion
 
-1. Prove the final comparison of the partition-size estimate with the shatter function, including graphs whose shatter function is constant.
+1. Prove that $2(d+3)d^{2r}+\pi_G\bigl(2(d+3)d^{2r-1}\bigr)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is not constant (Appendix G.1).
+2. Prove that $\mathrm{fw}_r(G)\le\pi_G\bigl(d^{Cr}\bigr)$ when $\pi_G$ is constant (not covered in Appendix G.1).
 
 ## Sources
 

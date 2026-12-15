@@ -24,8 +24,8 @@ The flipper follows an uncontraction sequence of red degree at most $d$. After t
 
 ## Expansion
 
-1. Reconcile the statement's empty-graph quantifier with the nonempty-graph definition of [twin-width](twin-width.md).
-2. Justify the original small-parameter formulation at $r=0$ and $d\le 1$, including the meaning of $d^{O(r)}$ there.
+1. Prove that $\mathrm{fw}_r(G)\le k(r,d)$ when $r=0$ or $d\le 1$ (arXiv:2302.00352v3, Theorem 7.1).
+2. Define the twin-width of the empty graph.
 
 ## Sources
 

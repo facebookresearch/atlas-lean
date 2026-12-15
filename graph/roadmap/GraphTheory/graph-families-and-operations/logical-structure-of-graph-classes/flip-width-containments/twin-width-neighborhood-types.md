@@ -23,8 +23,6 @@ $$
 |\mathcal R|\le\pi_G\bigl(2(d+3)d^{2r-1}\bigr).
 $$
 
-Every $P\in\mathcal R$ is homogeneous toward every $Q\in B_{2r-1}^i(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges.
-
 ## Depends on
 
 - [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
@@ -34,8 +32,12 @@ Every $P\in\mathcal R$ is homogeneous toward every $Q\in B_{2r-1}^i(\mathcal F)$
 
 ## Proof depends on
 
-- Appendix G.1, the red-ball cardinality estimate and the choice of one representative from each part.
-- Appendix G.1, homogeneity between a part outside the radius-$2r$ red ball and a part inside the radius-$(2r-1)$ red ball.
+None.
+
+## Expansion
+
+1. Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
+2. Prove that $|B^i_{2r-1}(\mathcal F)|\le 2(d+3)d^{2r-1}$ (Appendix G.1).
 
 ## Sources
 

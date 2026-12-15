@@ -19,11 +19,7 @@ $$
 
 ## Proof depends on
 
-- Appendix G.1, the construction of the family from the two split children, the part containing the chosen vertex, and the old split part's red neighbors.
-
-## Expansion
-
-1. Prove that $|\mathcal F|\le d+3$ and that $\bigcup B_r^{i-1}(v)\subseteq\bigcup B_r^i(\mathcal F)$.
+None.
 
 ## Sources
 

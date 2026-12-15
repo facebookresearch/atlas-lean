@@ -20,12 +20,6 @@ B_r^{G_i}(c_i)
 \bigcup_{P\in B_r^i(c_i)}P.
 $$
 
-If $\mathcal P_i$ is the singleton partition, this gives
-
-$$
-B_r^{G_i}(c_i)=\lbrace c_i\rbrace.
-$$
-
 ## Depends on
 
 - [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
@@ -39,12 +33,12 @@ $$
 
 - [Red balls across one split](twin-width-red-balls-across-split.md)
 - [Neighborhood types around red balls](twin-width-neighborhood-types.md)
-- Appendix G.1, induction on graph distance from the runner's position.
-- Appendix G.1, absence of red edges at the singleton partition.
 
 ## Expansion
 
-1. Prove the cross-partition inclusion and the endpoint and same-part cases of the invariant induction.
+1. Define the red balls $B^j_s(x)$ and $B^j_s(\mathcal H)$ of an uncontraction sequence and the family $\mathcal F$ of [red balls across one split](twin-width-red-balls-across-split.md) (Appendix G.1).
+2. Define the partition $\mathcal R$ of $R$ into classes of equal neighbourhood in $W$ (Appendix G.1).
+3. Prove that every $P\in\mathcal R$ is homogeneous toward every $Q\in B^i_{2r-1}(\mathcal F)$: all pairs in $P\times Q$ are edges of $G$, or all are nonedges (Appendix G.1).
 
 ## Sources
 
