@@ -1,13 +1,13 @@
 # Limit superior and limit inferior of a bounded real sequence
 
-Let $(x_n)_{n\ge1}$ be a bounded real sequence. For each positive integer $n$, define
+Let $(x_n)_{n\ge1}$ be a [bounded](bounded.md) [real sequence](real-sequence.md). For each positive integer $n$, define $a_n$ as the [supremum](../../../Order/ordered-sets/supremum.md) and $b_n$ as the infimum of $\{x_k : k\ge n\}$,
 
 $$
 a_n \coloneqq \sup\{x_k : k\ge n\}, \qquad
 b_n \coloneqq \inf\{x_k : k\ge n\},
 $$
 
-where $k$ ranges over the positive integers. If the respective limits exist, define the limit superior and limit inferior by
+where $k$ ranges over the positive integers. If the respective [limits](limit.md) exist, define the limit superior and limit inferior by
 
 $$
 \limsup_{n\to\infty}x_n \coloneqq \lim_{n\to\infty}a_n, \qquad
@@ -18,10 +18,8 @@ $$
 
 - [Real sequences](real-sequence.md)
 - [Bounded real sequences](bounded.md)
-- [Tails of a real sequence](tail.md)
+- [Least upper bound of a subset](../../../Order/ordered-sets/supremum.md)
 - [Convergence to a real limit](limit.md)
-- [Existence of suprema in the real line](../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-supremum-existence.md)
-- [Existence of infima in the real line](../../../SetTheory/number-systems/order-completeness-of-the-real-line/real-infimum-existence.md)
 
 ## Sources
 

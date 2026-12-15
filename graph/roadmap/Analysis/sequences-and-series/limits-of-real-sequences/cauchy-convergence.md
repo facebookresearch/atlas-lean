@@ -7,7 +7,6 @@ A real sequence $(x_n)_{n\ge1}$ has a limit in $\mathbb R$ if and only if the se
 - [Real sequences](real-sequence.md)
 - [Convergence to a real limit](limit.md)
 - [The Cauchy condition for real sequences](cauchy.md)
-- [Limit superior and limit inferior of a bounded real sequence](limsup-liminf.md)
 
 ## Proof depends on
 
@@ -17,14 +16,6 @@ A real sequence $(x_n)_{n\ge1}$ has a limit in $\mathbb R$ if and only if the se
 - [Existence of the limit superior and limit inferior](limsup-liminf-existence.md)
 - [Subsequences attaining the limit superior and limit inferior](limsup-liminf-subsequences.md)
 - [Convergence criterion using the limit superior and limit inferior](limsup-liminf-convergence.md)
-- Convergence implies the Cauchy condition by the triangle-inequality estimate (Lebl, §2.4, Theorem 2.4.5, proof, p. 85).
-- Equality of the limit inferior and limit superior of a Cauchy sequence by the $\varepsilon/3$ estimate (Lebl, §2.4, Theorem 2.4.5, proof, p. 85).
-
-## Expansion
-
-Prove that every convergent real sequence satisfies the Cauchy condition.
-
-Prove that if $(x_n)_{n\ge1}$ is Cauchy, then $\liminf_{n\to\infty}x_n=\limsup_{n\to\infty}x_n$.
 
 ## Sources
 
