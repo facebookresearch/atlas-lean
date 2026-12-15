@@ -6,6 +6,10 @@ Let $A \le \mathbb{R}$ be a [subring](../../../../Algebra/rings-and-fields/subri
 
 - [Subring](../../../../Algebra/rings-and-fields/subring.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that every subring $A\le\mathbb R$ with $A\neq\mathbb Z$ contains a countable subring that is dense in $\mathbb R$ (Monod, Proof of Theorem 1, stated without proof).

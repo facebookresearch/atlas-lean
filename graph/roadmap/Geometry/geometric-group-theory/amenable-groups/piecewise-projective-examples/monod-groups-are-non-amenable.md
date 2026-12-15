@@ -4,6 +4,7 @@ For every [subring](../../../../Algebra/rings-and-fields/subring.md) $A \le \mat
 
 ## Depends on
 
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [Monod's groups of piecewise projective homeomorphisms](monod-piecewise-projective-homeomorphism-groups.md)
 - [Left-invariant mean on a group](../left-invariant-mean.md)
 
@@ -21,7 +22,7 @@ For every [subring](../../../../Algebra/rings-and-fields/subring.md) $A \le \mat
 
 ## Expansion
 
-- Prove that for a countable dense subgroup $\Gamma$ of $\mathrm{PSL}_2(\mathbb R)$, the equivalence relation on $\mathrm{PSL}_2(\mathbb R)$ induced by the multiplication action of $\Gamma$ is not amenable (Monod, Proof of Theorem 1, citing Carrière and Ghys, Théorème 3).
+- Prove that for a countable dense [subgroup](../../../../GroupTheory/group-basics/subgroup.md) $\Gamma$ of $\mathrm{PSL}_2(\mathbb R)$, the equivalence relation on $\mathrm{PSL}_2(\mathbb R)$ induced by the multiplication action of $\Gamma$ is not amenable (Monod, Proof of Theorem 1, citing Carrière and Ghys, Théorème 3).
 - Prove that amenability of a measurable action is preserved under extensions (Monod, Proof of Theorem 1, citing Zimmer and Adams, Elliott and Giordano).
 - Prove that a non-trivial element of $\mathrm{PSL}_2(\mathbb R)$ has at most two fixed points on the real projective line (Monod, Proof of Theorem 1, stated without proof).
 

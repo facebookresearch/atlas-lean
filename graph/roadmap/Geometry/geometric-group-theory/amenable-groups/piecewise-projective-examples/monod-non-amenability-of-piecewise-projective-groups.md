@@ -6,6 +6,7 @@ For every subring $A \le \mathbb{R}$ with $A \neq \mathbb{Z}$, Monod's group $H(
 
 ## Depends on
 
+- [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [Monod's groups of piecewise projective homeomorphisms](monod-piecewise-projective-homeomorphism-groups.md)
 - [Left-invariant mean on a group](../left-invariant-mean.md)
 - [Free group](../../../../GroupTheory/free-groups/free-group.md)

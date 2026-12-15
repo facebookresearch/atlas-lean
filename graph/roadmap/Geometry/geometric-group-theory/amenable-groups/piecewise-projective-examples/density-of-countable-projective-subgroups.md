@@ -6,6 +6,10 @@ Let $A \le \mathbb{R}$ be a countable [subring](../../../../Algebra/rings-and-fi
 
 - [Projective action of SL₂(A) on the real projective line](projective-map.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that $\mathrm{PSL}_2(A)$ is countable and dense in $\mathrm{PSL}_2(\mathbb R)$ when $A$ is a countable subring dense in $\mathbb R$ (Monod, Proof of Theorem 1, stated without proof).
