@@ -1,6 +1,6 @@
 # Local energy flux for the biharmonic wave equation
 
-Let $u(x,t)$ be a smooth real solution of $u_{tt}+\Delta_x^2u=0$ on an open region in $\mathbb R^2\times\mathbb R$, in the normalized vibrating-plate model. Here $\Delta_x^2=\Delta_x\Delta_x$. Write $u_j=\partial_{x_j}u$, $u_{jk}=\partial_{x_k}\partial_{x_j}u$, and let the spatial indices range over $1,2$. Define
+Let $u(x,t)$ be a smooth real solution of $u_{tt}+\Delta_x^2u=0$ on an open region in $\mathbb R^n\times\mathbb R$ for $n\ge1$. Here $\Delta_x^2=\Delta_x\Delta_x$. Write $u_j=\partial_{x_j}u$, $u_{jk}=\partial_{x_k}\partial_{x_j}u$, and let the spatial indices range from $1$ to $n$. Define
 
 $$e=\tfrac12\left(u_t^2+\sum_{i,j}u_{ij}^2\right),\qquad J_k=u_t\,\partial_{x_k}\Delta_xu-\sum_j u_{jk}\,\partial_{x_j}u_t.$$
 
