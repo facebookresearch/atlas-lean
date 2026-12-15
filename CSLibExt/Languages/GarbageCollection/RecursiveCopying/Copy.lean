@@ -23,8 +23,11 @@ namespace Cslib.GarbageCollection.RecursiveCopying
 
 /-- The resulting heap, first unused destination address and returned pointer. -/
 structure CopyResult where
+  /-- Destination heap after the copying run. -/
   heap : Heap
+  /-- First unused destination address. -/
   next : Nat
+  /-- Returned atom or copied cell pointer. -/
   root : Ptr
 
 /-- Executable, fuel-bounded recursive copying into a fresh destination region.
