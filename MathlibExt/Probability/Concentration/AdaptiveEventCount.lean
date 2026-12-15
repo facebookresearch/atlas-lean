@@ -202,8 +202,8 @@ private lemma chernoff (K : (i : Fin n) → (Fin i → α) → PMF α)
       rw [avg_mul, show (n : ℝ) * s ^ 2 / 8 - b = -b + n * s ^ 2 / 8 by ring, ee_add]; gcongr
 
 /-- **One-sided Hoeffding tails for adaptive event counts.** Let $N$ count successes in $n$
-steps and fix $p_i\in[0,1]$. If the step-$i$ success probability is at most $p_i$ on every history
-of positive probability, then $\Pr(N\ge\sum_i p_i+\varepsilon)\le e^{-2\varepsilon^2/n}$ for
+steps and fix real numbers $p_i$. If the step-$i$ success probability is at most $p_i$ on every
+history of positive probability, then $\Pr(N\ge\sum_i p_i+\varepsilon)\le e^{-2\varepsilon^2/n}$ for
 $\varepsilon\ge0$. If it is at least $p_i$, then $\Pr(N\le\sum_i p_i-\varepsilon)$ has the
 same upper bound. At horizon zero the bound is read as one.
 
@@ -212,15 +212,15 @@ Source: Bartlett and Reeves, *Concentration Inequalities: Hoeffding and McDiarmi
 for the bounded-range exponential estimate and iteration over histories; the event-count
 form with one-sided bounds on conditional probabilities is derived here. -/
 public theorem tail_bounds (K : (i : Fin n) → (Fin i → α) → PMF α)
-    (E : (i : Fin n) → (Fin i → α) → Set α) (p : Fin n → Set.Icc (0 : ℝ) 1)
+    (E : (i : Fin n) → (Fin i → α) → Set α) (p : Fin n → ℝ)
     {ε : ℝ} (hε : 0 ≤ ε) :
     let P := historyLaw K n le_rfl
     let N := successCount E n le_rfl
-    let m := ∑ i, (p i : ℝ)
+    let m := ∑ i, p i
     let Q := fun (i : Fin n) (h : Fin i → α) ↦ ((K i h).toOuterMeasure (E i h)).toReal
     ((∀ (i : Fin n) h, historyLaw K i i.isLt.le h ≠ 0 → Q i h ≤ p i) →
       P.toOuterMeasure {h | m + ε ≤ N h} ≤ ENNReal.ofReal (exp (-2 * ε ^ 2 / n))) ∧
-    ((∀ (i : Fin n) h, historyLaw K i i.isLt.le h ≠ 0 → (p i : ℝ) ≤ Q i h) →
+    ((∀ (i : Fin n) h, historyLaw K i i.isLt.le h ≠ 0 → p i ≤ Q i h) →
       P.toOuterMeasure {h | (N h : ℝ) ≤ m - ε} ≤ ENNReal.ofReal (exp (-2 * ε ^ 2 / n))) := by
   intro P N m Q
   by_cases hn : n = 0
