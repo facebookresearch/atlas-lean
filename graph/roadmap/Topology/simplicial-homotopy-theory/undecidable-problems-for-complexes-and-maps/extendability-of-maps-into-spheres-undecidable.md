@@ -15,14 +15,14 @@ Conventions: as in the source, a $2l$-complex is a complex of dimension at most 
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Polyhedral subdivisions](../../algebraic-topology/homotopy-theory/adapting-families-of-maps-to-open-covers/subdivision.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The mapping cylinder deformation retracts onto the target](../../algebraic-topology/homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
+- [Extendability of maps into $(k-1)$-connected targets is undecidable when the source has dimension $2k$](extension-problem-for-2k-dimensional-sources-undecidable.md)
 
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-
-## Expansion
-
-For a map $\varphi : S^{2l-1} \to S^l$ or into a wedge of spheres, the Hopf–Whitehead invariants turn homotopy classes into integers, and composition with maps of degree $x_j$ on the wedge summands acts on these invariants by integer quadratic forms in the $x_j$. Skopenkov uses this to show that, for even $l$, solvability of a system of equations $\sum_{i<j} a^{i,j}_q x_i x_j = b_q$ $(1 \le q \le m)$ in integers is equivalent to the existence of a PL map $V^l_s \to Y_l$ with a prescribed homotopy class after composition with an explicit map $V^{2l-1}_m \to V^l_s$; for odd $l$ an analogous skew-symmetric system is used. This equivalence is Proposition 1.7 of the source. Such systems of quadratic equations are undecidable (Lemma 1.4, deduced from the negative solution of Hilbert's tenth problem by Čadek, Krčál, Matoušek, Vokřínek and Wagner). A mapping-cylinder construction (Proposition 1.8(a)) converts the existence of such a map into extendability of a simplicial map, which is Theorem 1.2, and Proposition 1.8(b) converts that into extendability of an identity map, which gives the theorem. A good expansion links Lemma 1.4, the Hopf–Whitehead computations (Theorems 1.5 and 1.6) and Propositions 1.7 and 1.8.
+- [Extendability from a fixed wedge into a sphere or a wedge of two spheres is undecidable](extendability-from-wedges-into-spheres-undecidable.md)
+- [Extension is equivalent to retractability after attaching a mapping cylinder](mapping-cylinder-retractability-equivalence.md)
 
 ## Sources
 
