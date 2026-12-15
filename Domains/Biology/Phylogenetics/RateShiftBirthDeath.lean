@@ -20,13 +20,8 @@ uniform noise attached to the vertices of a binary-heap enumeration (`Noise`, `n
 by a depth-truncated recursion (`truncatedSample`) whose limit is the sampled genealogy
 (`sampledGenealogy`). `E` is the probability that a lineage leaves no sampled descendant.
 
-The definitions keep the names they had in the module of wanted statements that uses them.
-
-## References
-
-* [D. L. Rabosky, J. S. Mitchell and J. Chang, *Is BAMM flawed? Theoretical and practical concerns
-  in the analysis of multi-rate diversification models* (section "Likelihoods of Rate-Shift
-  Models", equations (1)–(2))](https://doi.org/10.1093/sysbio/syx037), Systematic Biology (2017).
+The definitions keep the names they had in the module of wanted statements that uses them. The
+statements built on them cite their sources.
 -/
 
 @[expose] public section
