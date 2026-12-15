@@ -16,7 +16,7 @@ The page assumes that the domain of $\mathfrak M$ is nonempty.
 
 ## Remarks
 
-The source states: "The infinite grid $\mathbb N \times \mathbb N$ can be represented by a $\tau$-structure $\mathfrak G := (\mathbb N \times \mathbb N, H^{\mathfrak G}, V^{\mathfrak G})$, where $H^{\mathfrak G} := \{((i, j), (i + 1, j)) \mid i, j \in \mathbb N\}$ and $V^{\mathfrak G} := \{((i, j), (i, j + 1)) \mid i, j \in \mathbb N\}$." (proof of Proposition C.1, Appendix C, p. 290) and "It is straightforward to show that if $\mathfrak M$ is a $\tau$-model such that $\mathfrak M \models \Gamma$, then there exists a homomorphism $h : \mathfrak G \to \mathfrak M$." (p. 291), where $\tau = \{H, V\}$. It does not say that models have nonempty domains; the page adds that assumption.
+The source (proof of Proposition C.1, Appendix C, pp. 290–291) does not say that models have nonempty domains; the page adds that assumption.
 
 ## Depends on
 
