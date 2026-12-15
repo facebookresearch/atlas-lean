@@ -164,18 +164,19 @@ public theorem mem_iff_bounded_tests (μ ν : Measure ℝ) [IsProbabilityMeasure
   exact and_congr (paired_iff ⟨μ, inferInstance⟩ ⟨ν, inferInstance⟩ π) Iff.rfl
 
 /-- **Sufficiently integrable martingale transport costs.** A Borel cost $c$ satisfies the
-sufficient integrability condition for marginals $\mu,\nu$ when there are integrable functions
-$a,b$ such that $c(x,y) \ge a(x)+b(y)$ everywhere.
+sufficient integrability condition for marginals $\mu,\nu$ when there are functions $a,b$ with
+$a$ integrable for $\mu$ and $b$ integrable for $\nu$ such that $c(x,y) \ge a(x)+b(y)$ everywhere.
 
 Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
-martingale constraints* (§1.1, p. 1 of arXiv v2)][beiglboeck2016martingale]. -/
+martingale constraints* (§1.1, pp. 1–2 of arXiv v2)][beiglboeck2016martingale]. -/
 public def IsAdmissibleMartingaleCost (μ ν : Measure ℝ) (c : ℝ × ℝ → ℝ) : Prop :=
   Measurable c ∧ ∃ a b : ℝ → ℝ, Integrable a μ ∧ Integrable b ν ∧
     ∀ p : ℝ × ℝ, a p.1 + b p.2 ≤ c p
 
-/-- **Extended-real cost of a martingale transport plan.** The cost of a measure $\pi$ is the
-canonical signed extended integral
-$\int c\,d\pi = \int c^+\,d\pi - \int c^-\,d\pi$ in `EReal`. For a cost satisfying
+/-- **Extended-real cost of a martingale transport plan.** The cost of a measure $\pi$ is
+$\int c^+\,d\pi - \int c^-\,d\pi$, computed in `EReal`: this is the extended integral
+$\int c\,d\pi$ when at least one of the two parts is finite, and it is $-\infty$ when both are
+$+\infty$, by the convention $\top - \top = \bot$ (`EReal.sub_top`). For a cost satisfying
 `IsAdmissibleMartingaleCost` and a coupling of the named marginals, the negative part is finite,
 so this value lies in $(-\infty,+\infty]$; see `martingaleTransportCost_ne_bot`.
 
@@ -188,19 +189,26 @@ public noncomputable def martingaleTransportCost (c : ℝ × ℝ → ℝ)
   (↑(∫⁻ p, ENNReal.ofReal (c p) ∂π) : EReal) -
     (↑(∫⁻ p, ENNReal.ofReal (-c p) ∂π) : EReal)
 
-/-- **The zero cost integrates to zero.**
+/-- **The zero cost integrates to zero.** For every measure $\pi$ on
+$\mathbb R \times \mathbb R$, the extended-real cost
+$\int c^+\,d\pi - \int c^-\,d\pi$ of the zero cost function $c = 0$ is $0$.
 
-Derived here from the extended-real cost convention. -/
+Source: derived here. -/
 @[simp]
 public theorem martingaleTransportCost_zero (π : Measure (ℝ × ℝ)) :
     martingaleTransportCost (fun _ => 0) π = 0 := by
   simp [martingaleTransportCost]
 
-/-- **The sufficient integrability condition makes every coupling cost well defined.** For a
-coupling $\pi$ and a cost bounded below by a sum of marginal-integrable functions, the negative
-part of the cost is finite. Hence `martingaleTransportCost c π` is never $-\infty$.
+/-- **The sufficient integrability condition makes every coupling cost well defined.** Let
+$\mu,\nu$ be measures on $\mathbb R$, let $c$ be a Borel cost with
+$c(x,y) \ge a(x)+b(y)$ for some $a$ integrable for $\mu$ and $b$ integrable for $\nu$, and let
+$\pi$ be a coupling of $\mu$ and $\nu$ (a probability measure on
+$\mathbb R \times \mathbb R$ with marginals $\mu$ and $\nu$). Then the extended-real cost
+$\int c^+\,d\pi - \int c^-\,d\pi$ is not $-\infty$; equivalently
+$\int c^-\,d\pi < \infty$.
 
-Derived here from the sufficient integrability condition and the two marginal identities. -/
+Source: derived here from the sufficient integrability condition and the two marginal
+identities. -/
 public theorem martingaleTransportCost_ne_bot {μ ν : Measure ℝ}
     {c : ℝ × ℝ → ℝ} (hc : IsAdmissibleMartingaleCost μ ν c)
     {π : Measure (ℝ × ℝ)} (hπ : π ∈ Couplings μ ν) :
@@ -230,6 +238,9 @@ public theorem martingaleTransportCost_ne_bot {μ ν : Measure ℝ}
 finite first moments and an admissible cost, $C_M(\mu,\nu)$ is the infimum of the extended-real
 cost over `martingaleTransportPlans μ ν hμ hν`. If there is no martingale coupling, the infimum
 of the empty family is $+\infty$.
+
+The admissibility hypothesis is the source's standing assumption, under which every plan's cost
+lies in $(-\infty,+\infty]$ (`martingaleTransportCost_ne_bot`); the infimum itself does not use it.
 
 Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
 martingale constraints* (§1.1, equation (2), p. 2 of arXiv v2)][beiglboeck2016martingale]. -/
@@ -261,7 +272,8 @@ is recorded explicitly so that their Bochner integrals do not use Mathlib's zero
 nonintegrable function.
 
 Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
-martingale constraints* (§1.4, Definition 1.10, p. 8 of arXiv v2)][beiglboeck2016martingale]. -/
+martingale constraints* (§1.4, Definition 1.10, p. 8 of arXiv v2)][beiglboeck2016martingale],
+which takes $\alpha$ and $\alpha'$ to be measures; their finiteness is added here. -/
 public noncomputable def IsMartingaleCompetitor (α α' : Measure (ℝ × ℝ)) : Prop :=
   α univ ≠ ∞ ∧ α' univ ≠ ∞ ∧
     Integrable Prod.snd α ∧ Integrable Prod.snd α' ∧
@@ -275,8 +287,12 @@ public noncomputable def IsMartingaleCompetitor (α α' : Measure (ℝ × ℝ)) 
           (∫ y, y ∂(κ x)) = ∫ y, y ∂(κ' x)
 
 /-- **Every finite measure with a finite second-coordinate first moment competes with itself.**
+For every finite measure $\alpha$ on $\mathbb R \times \mathbb R$ with
+$\int |y|\,d\alpha(x,y) < \infty$, $\alpha$ is a competitor of itself: its regular conditional
+distributions of the second coordinate given the first have, almost everywhere, a finite first
+moment and the same barycenter on both sides.
 
-Derived here by using the canonical regular conditional distribution twice. -/
+Source: derived here. -/
 public theorem isMartingaleCompetitor_refl (α : Measure (ℝ × ℝ))
     [IsFiniteMeasure α] (hα : Integrable Prod.snd α) : IsMartingaleCompetitor α α := by
   let κ := condDistrib Prod.snd Prod.fst α
