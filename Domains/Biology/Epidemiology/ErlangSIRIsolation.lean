@@ -1403,7 +1403,6 @@ private theorem IsAdmissible.cost_nonneg {n : ℕ} {β γ u_max A ε : ℝ} {x�
   exact add_nonneg (mul_nonneg hA (ht htI).1)
     (mul_nonneg (mul_nonneg hβ (hb t htI).2.1) (hε.le.trans (hb t htI).2.2))
 
-set_option linter.unusedVariables false in
 /-- **Existence of an optimal isolation control for the Erlang SIR model.**
 For a positive number of stages, positive transmission and recovery rates, nonnegative
 isolation cost, `0 < ε < 1`, positive initial susceptibles, and ordered nonnegative cumulative
@@ -1411,16 +1410,16 @@ infectious populations with `Yₙ(0) > ε`, an admissible isolation control atta
 against every admissible competitor, using each control's own trajectory and first extinction
 time. The nonnegative finite bound `u_max` makes the control interval nonempty and includes
 `u_max = 0`. The `L¹` formulation uses almost-everywhere bounds and integral trajectories;
-finite attained extinction and integrability are explicit in `IsAdmissible`.
+finite attained extinction and integrability are explicit in `IsAdmissible`. The hypothesis
+`_hε_lt_one : ε < 1` keeps the source's normalization; the proof does not use it.
 
 Source: L. Bolzoni, R. Della Marca and M. Groppi, "On the optimal control of SIR model with
 Erlang-distributed infectious period: isolation strategies", Journal of Mathematical Biology
 83 (2021), article 36, equations (1)–(8) and Theorem 1,
 https://doi.org/10.1007/s00285-021-01668-1. -/
-@[nolint unusedArguments] -- `hε_lt_one` keeps the source's `ε < 1`; the proof does not need it.
 public theorem exists_optimal_isolation (n : ℕ) (β γ u_max A ε : ℝ) (x₀ : State n)
     (hn : 1 ≤ n) (hβ : 0 < β) (hγ : 0 < γ) (hu_max : 0 ≤ u_max) (hA : 0 ≤ A)
-    (hε_pos : 0 < ε) (hε_lt_one : ε < 1) (hS₀ : 0 < x₀ 0)
+    (hε_pos : 0 < ε) (_hε_lt_one : ε < 1) (hS₀ : 0 < x₀ 0)
     (hY₀_nonneg : ∀ i : Fin n, 0 ≤ x₀ i.succ)
     (hY₀_ordered : Monotone (fun i : Fin n => x₀ i.succ))
     (hYₙ : ε < x₀ (Fin.last n)) :
