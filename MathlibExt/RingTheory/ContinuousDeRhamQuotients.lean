@@ -74,12 +74,12 @@ def differential : ∀ n : ℕ, TgtA A B Q.omega n →ₗ[A] TgtA A B Q.omega (n
   Classical.choose (exists_unique_quotient_deRhamDifferential (sourceDeRham A B)
     Q.quotient Q.surjective Q.generation)
 
-omit [IsTopologicalRing A] [IsTopologicalRing B] in
+omit [TopologicalSpace A] [IsTopologicalRing A] [IsTopologicalRing B] in
 theorem differential_commutes : (sourceDeRham A B).Commutes Q.quotient Q.differential :=
   (Classical.choose_spec (exists_unique_quotient_deRhamDifferential (sourceDeRham A B)
     Q.quotient Q.surjective Q.generation)).1
 
-omit [IsTopologicalRing A] [IsTopologicalRing B] in
+omit [TopologicalSpace A] [IsTopologicalRing A] [IsTopologicalRing B] in
 theorem differential_square (n : ℕ) :
     (Q.differential (n + 1)).comp (Q.differential n) = 0 :=
   (Classical.choose_spec (exists_unique_quotient_deRhamDifferential (sourceDeRham A B)
