@@ -17,7 +17,14 @@ Recall that $\pi$ is **dihedral** (monomial) if there exists a nontrivial quadra
 
 ## Expansion
 
-Break into: (1) local symmetric-square lifting at every archimedean and non-archimedean place $v$ and matching of local $L$- and $\varepsilon$-factors with Shimura / Rankin–Selberg twists; (2) analytic continuation, boundedness in vertical strips, and functional equation of the twisted symmetric-square $L$-functions $L(s, \pi, \mathrm{Sym}^2 \otimes \chi)$ via factoring $L(s, \pi \times \tilde{\pi} \otimes \chi)$ into $L(s, \chi)$ and $L(s, \mathrm{Ad}(\pi) \otimes \chi)$; (3) pole analysis characterizing dihedral $\pi$ by a pole of $L(s, \mathrm{Ad}(\pi) \otimes \eta)$ at $s = 1$; and (4) application of the $\mathrm{GL}_3$ Jacquet–Piatetski-Shapiro–Shalika converse theorem.
+- [Local adjoint lift and its defining factors](gelbart-jacquet-local-adjoint-lift.md)
+- [Meromorphic continuation and functional equation of twisted adjoint L-functions](gelbart-jacquet-twisted-adjoint-functional-equation.md)
+- [Cuspidal adjoint lift in the absence of nontrivial self-twists](gelbart-jacquet-nondihedral-cuspidal-adjoint-lift.md)
+- [Automorphic noncuspidal adjoint lift in the quadratic self-twist case](gelbart-jacquet-dihedral-adjoint-lift.md)
+- Prove that twisting a global adjoint lift $A(\pi)$ by $\omega_\pi$ gives the local symmetric-square lift at every place (not covered in Gelbart and Jacquet, 1978, §3.1)
+- Prove that every cuspidal automorphic representation of $\mathrm{GL}_2(\mathbb{A}_K)$ admits an idele class quasicharacter twist that is unitary (not covered in Gelbart and Jacquet, 1978, Theorem 9.3)
+- Prove that $L(s,A(\pi)\otimes\eta)$ has a pole at $s=1$ for a nontrivial quadratic character $\eta$ satisfying $\pi\otimes\eta\cong\pi$ (not covered in Gelbart and Jacquet, 1978, Remark 9.9)
+- Prove that an automorphic representation with the specified local symmetric-square lifts is unique up to equivalence (not covered in Gelbart and Jacquet, 1978, Theorem 9.3)
 
 ## Depends on
 
@@ -31,7 +38,12 @@ Break into: (1) local symmetric-square lifting at every archimedean and non-arch
 - [Rankin–Selberg L-functions for GLₙ × GLₘ](../automorphic-representations-of-gl-n/rankin-selberg-l-functions-for-gl-n.md), for the analytic properties and pole analysis of the symmetric-square $L$-function
 - [Strong multiplicity one for GLₙ](../automorphic-representations-of-gl-n/strong-multiplicity-one-for-gl-n.md), for uniqueness of the lift $\mathrm{Sym}^2(\pi)$ on $\mathrm{GL}_3(\mathbb{A}_K)$
 
+- [Local adjoint lift and its defining factors](gelbart-jacquet-local-adjoint-lift.md)
+- [Meromorphic continuation and functional equation of twisted adjoint L-functions](gelbart-jacquet-twisted-adjoint-functional-equation.md)
+- [Cuspidal adjoint lift in the absence of nontrivial self-twists](gelbart-jacquet-nondihedral-cuspidal-adjoint-lift.md)
+- [Automorphic noncuspidal adjoint lift in the quadratic self-twist case](gelbart-jacquet-dihedral-adjoint-lift.md)
+
 ## Sources
 
-- S. Gelbart and H. Jacquet, "A relation between automorphic representations of GL(2) and GL(3)", Ann. Sci. École Norm. Sup. (4) 11 (1978), 471–542, Theorem 9.3, pp. 534–541 ([Numdam](https://www.numdam.org/item/ASENS_1978_4_11_4_471_0/)).
+- S. Gelbart and H. Jacquet, "A relation between automorphic representations of GL(2) and GL(3)", Ann. Sci. École Norm. Sup. (4) 11 (1978), 471–542, Theorem 9.3, pp. 534–541 (`https://www.numdam.org/item/ASENS_1978_4_11_4_471_0/`).
 - J. W. Cogdell, "Lectures on L-functions, converse theorems, and functoriality for GLₙ", Fields Institute Monographs 20, AMS, 2004, Lecture 11 (Functoriality) ([AMS](https://bookstore.ams.org/fim-20)).
