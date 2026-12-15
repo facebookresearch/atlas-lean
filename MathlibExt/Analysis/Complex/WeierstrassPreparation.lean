@@ -950,7 +950,7 @@ private theorem wprep_eq_mul_circleIntegral_of_moments_eq_zero
 
 /-- Choice of radii and setup facts. -/
 private theorem wprep_setup
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} (hf : AnalyticAt ℂ f (0 : E × ℂ))
     {d : ℕ} {g : ℂ → ℂ} (hg : AnalyticAt ℂ g (0 : ℂ))
     (h_order : ∀ᶠ w in 𝓝 (0 : ℂ), f ((0 : E), w) = w ^ d * g w) :
@@ -1039,7 +1039,7 @@ private theorem wprep_monic_ne_zero_eventually
 
 /-- Analyticity of the moment map. -/
 private theorem wprep_analyticAt_moment
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r)) :
     AnalyticAt ℂ (fun x : E × (Fin d → ℂ) => fun m : Fin d =>
@@ -1074,7 +1074,7 @@ private theorem wprep_analyticAt_moment
 
 /-- Analyticity of the quotient integral. -/
 private theorem wprep_analyticAt_quotient
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r)) :
     AnalyticAt ℂ (fun y : (E × (Fin d → ℂ)) × ℂ =>
@@ -1115,7 +1115,7 @@ private theorem wprep_analyticAt_quotient
 
 /-- Analyticity of the linearized moment map along a line. -/
 private theorem wprep_analyticAt_moment_line
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {r ρ : ℝ} (hρ : 0 < ρ) (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r))
     (α : Fin d → ℂ) :
@@ -1153,7 +1153,7 @@ private theorem wprep_analyticAt_moment_line
 
 /-- Base values of the moments vanish. -/
 private theorem wprep_moment_base_zero
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
     (hfg : ∀ ζ ∈ Metric.closedBall (0 : ℂ) ρ, f ((0 : E), ζ) = ζ ^ d * g ζ) :
@@ -1178,7 +1178,7 @@ private theorem wprep_moment_base_zero
 
 /-- Base value of the quotient integral. -/
 private theorem wprep_quotient_base
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
     (hfg : ∀ ζ ∈ Metric.closedBall (0 : ℂ) ρ, f ((0 : E), ζ) = ζ ^ d * g ζ) :
@@ -1205,7 +1205,7 @@ private theorem wprep_quotient_base
 
 /-- Each central slice of `f` is differentiable on the closed disc. -/
 private theorem wprep_slice_differentiableOn
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {r ρ : ℝ} (hρr : ρ < r)
     (hfball : AnalyticOnNhd ℂ f (Metric.ball (0 : E × ℂ) r)) :
     DifferentiableOn ℂ (fun ζ : ℂ => f ((0 : E), ζ))
@@ -1258,7 +1258,7 @@ private theorem wprep_moment_pointwise
 
 /-- Value of the linearized map at `t = 0`. -/
 private theorem wprep_moment_line_value_zero
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {f : E × ℂ → ℂ} {d : ℕ} {ρ : ℝ} (hρ : 0 < ρ)
     {g : ℂ → ℂ} (hg : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) ρ))
     (hfg : ∀ ζ ∈ Metric.closedBall (0 : ℂ) ρ, f ((0 : E), ζ) = ζ ^ d * g ζ)
