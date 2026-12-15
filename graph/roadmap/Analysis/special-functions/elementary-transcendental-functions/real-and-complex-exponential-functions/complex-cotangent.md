@@ -10,7 +10,7 @@ where division by zero gives zero: wherever $\sin z=0$, $\cot z=0$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Gardner, §3.34, p. 5, notes that the cotangent is not an entire function, being singular at each zero of the sine. Beck, Marchesi, Pixton and Sabalka, Definition 3.4.4, p. 49:
+The source's claims beyond the statement above. Beck, Marchesi, Pixton and Sabalka, Definition 3.4.4, p. 49:
 
 $$
 \cot z := \frac{\cos z}{\sin z} = i\,\frac{\exp(2iz)+1}{\exp(2iz)-1}
