@@ -10,6 +10,7 @@ Thus the hard-sphere Boltzmann hierarchy propagates tensorization on its short-t
 
 ## Depends on
 
+- [Boltzmann–Grad scaling limit and propagation of chaos](boltzmann-grad-scaling-and-molecular-chaos.md): hard-sphere Boltzmann equation
 - [Hard-sphere Boltzmann hierarchy](hard-sphere-boltzmann-hierarchy.md): hierarchy equation
 - [Short-time solutions of the filtered BBGKY and Boltzmann hierarchies](short-time-bbgky-and-boltzmann-hierarchy-solutions.md): unique mild hierarchy solution
 

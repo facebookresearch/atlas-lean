@@ -1,6 +1,12 @@
 # Lanford's tensorized hard-sphere Boltzmann–Grad limit
 
-Let $d\ge2$ and let $f_0\ge0$ be a continuous probability density on $\mathbb R_x^d\times\mathbb R_v^d$ satisfying $\|f_0e^{\beta_0|v|^2/2}\|_\infty<\infty$ for some $\beta_0>0$. Under $N\varepsilon^{d-1}=1$, initialize the $N$ hard spheres with the conditioned product
+Let $d\ge2$ and let $f_0\ge0$ be a continuous probability density on $\mathbb R_x^d\times\mathbb R_v^d$ satisfying $\|f_0e^{\beta_0|v|^2/2}\|_\infty<\infty$ for some $\beta_0>0$. Under $N\varepsilon^{d-1}=1$, set
+
+$$
+\mathcal Z_N=\int_{\mathcal D_N^\varepsilon}\prod_{i=1}^N f_0(x_i,v_i)\,dZ_N
+$$
+
+and initialize the $N$ hard spheres with the conditioned product
 
 $$
 f_{0,N}(Z_N)=\mathcal Z_N^{-1}\mathbf1_{\mathcal D_N^\varepsilon}(Z_N)
@@ -11,10 +17,15 @@ There are $T>0$ and a solution $f(t)$ of the hard-sphere Boltzmann equation with
 
 ## Depends on
 
-- [Conditioned products give admissible Boltzmann data](conditioned-products-give-admissible-boltzmann-data.md): microscopic initial data
+- [Hard-sphere N-particle flow and s-particle marginals](hard-sphere-dynamics-and-marginals.md): Liouville marginals
+- [Boltzmann–Grad scaling limit and propagation of chaos](boltzmann-grad-scaling-and-molecular-chaos.md): scaling and hard-sphere Boltzmann equation
+- [Observable convergence outside collision diagonals](observable-convergence-outside-collision-diagonals.md): convergence notion
+
+## Proof depends on
+
+- [Conditioned products give admissible Boltzmann data](conditioned-products-give-admissible-boltzmann-data.md): admissible chaotic initial marginals
 - [Convergence of the hard-sphere BBGKY hierarchy to the Boltzmann hierarchy](hard-sphere-bbgky-to-boltzmann-hierarchy-convergence.md): hierarchy convergence and the Lipschitz rate
 - [Short-time tensorization of the hard-sphere Boltzmann hierarchy](short-time-tensorization-of-hard-sphere-boltzmann-hierarchy.md): identification of the hierarchy limit
-- [Observable convergence outside collision diagonals](observable-convergence-outside-collision-diagonals.md): convergence notion
 
 ## Sources
 

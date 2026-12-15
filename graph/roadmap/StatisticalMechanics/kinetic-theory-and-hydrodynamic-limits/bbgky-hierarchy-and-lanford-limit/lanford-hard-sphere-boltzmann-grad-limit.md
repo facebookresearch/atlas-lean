@@ -21,7 +21,7 @@ The sources' claims beyond the statement above.
 
 - Gallagher–Saint-Raymond–Texier, Theorem 4, states: “Consider the system of $N$ hard spheres of diameter $\varepsilon$, initially distributed according to $f_0$ and “independent”, governed by the system (1.0.1)-(1.0.2). Then, in the Boltzmann-Grad limit $N\to\infty$, $N\varepsilon^{d-1}=1$, its distribution function converges to the solution to the Boltzmann equation (2.1.1) with the cross-section $b(w,\omega):=(\omega\cdot w)_+$ and with initial data $f_0$, in the sense of observables.”
 - Immediately after Theorem 8, Gallagher–Saint-Raymond–Texier state: “Solutions to the Boltzmann hierarchy issued from tensorized initial data are themselves tensorized.”
-- Denlinger, Theorem 12.1(iii), states: “if $f_\infty^{(s)}(0)=f_0^{\otimes s}$ $\forall s\in\mathbb N$ for some Lipschitz-continuous probability density $f_0(x,v)$, and likewise $\{(f_N^{(s)}(0))_{1\le s\le N}\}_{N\in\mathbb N}$ is nonuniformly $f_0$-chaotic (see Section 2), then $f_\infty^{(s)}(t)=f_t^{\otimes s}$ $\forall s\in\mathbb N$ for $t\in[0,T_L]$ where $f_t$ solves Boltzmann’s equation, and $\{(f_N^{(s)}(t))_{1\le s\le N}\}_{N\in\mathbb N}$ is nonuniformly $f_t$-chaotic for $t\in[0,T_L]$.”
+- Denlinger, Theorem 12.1(iii), states: “if $f_\infty^{(s)}(0)=f_0^{\otimes s}$ $\forall s\in\mathbb N$ for some Lipschitz-continuous probability density $f_0(x,v)$, and likewise $\{\{f_N^{(s)}(0)\}_{1\le s\le N}\}_{N\in\mathbb N}$ is nonuniformly $f_0$-chaotic (see Section 2), then $f_\infty^{(s)}(t)=f_t^{\otimes s}$ $\forall s\in\mathbb N$ for $t\in[0,T_L]$ where $f_t$ solves Boltzmann’s equation, and $\{\{f_N^{(s)}(t)\}_{1\le s\le N}\}_{N\in\mathbb N}$ is nonuniformly $f_t$-chaotic for $t\in[0,T_L]$.”
 
 ## Depends on
 
