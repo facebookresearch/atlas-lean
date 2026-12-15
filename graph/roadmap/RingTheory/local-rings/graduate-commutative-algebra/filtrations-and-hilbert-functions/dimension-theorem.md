@@ -37,7 +37,6 @@ degree of the Hilbert–Samuel polynomial by at least one at each step.
 
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
 - [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md)
-- [Dividing a Noetherian local ring by one element lowers its dimension by at most one](../../krull-dimension/dimension-of-quotient-by-one-element.md)
 - [Degrees of Hilbert–Samuel polynomials in a short exact sequence](hilbert-samuel-degrees-short-exact-sequence.md)
 
 ## Expansion
