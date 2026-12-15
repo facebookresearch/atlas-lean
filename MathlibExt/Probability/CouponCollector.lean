@@ -176,7 +176,7 @@ Levin and Peres, with Wilmer, *Markov Chains and Mixing Times*, 2nd ed.,
 The restriction $c>0$ is the parameter range of the proposition. -/
 public theorem prob_collectionTime_gt_ceil [NeZero n]
     (hX : ∀ i, MeasurePreserving (X i) μ (uniformOn Set.univ)) (hi : iIndepFun X μ)
-    (c : ℝ) :
+    (c : ℝ) (_hc : 0 < c) :
     μ.real {ω | (⌈n * Real.log n + c * n⌉₊ : ℕ∞) < collectionTime X ω} ≤ Real.exp (-c) := by
   let t := ⌈n * Real.log n + c * n⌉₊
   have hn : (0 : ℝ) < n := Nat.cast_pos.mpr (NeZero.pos n)

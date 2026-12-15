@@ -30,11 +30,10 @@ private lemma collision {X : Type*} [Fintype X] [DecidableEq X] (N : ℕ) (hn : 
 
 /-- **One-shot Slepian–Wolf compression.** Let $p$ be the law of side information $Y$ on a
 finite alphabet, and let the finite source $X$ have conditional probabilities $W(y,x)$ given
-$Y=y$. For $k\ge0$ bits and slack $\tau>0$ there are an encoder depending only on $X$ and a
+$Y=y$. For $k\ge0$ bits and every real slack $\tau$ there are an encoder depending only on $X$ and a
 decoder observing its message and $Y$ whose probability of reconstruction error is at most
 $\Pr[W(Y,X)\le 2^{\tau-k}]+2^{-\tau}$. Allowing the encoder to see $Y$ as well cannot
 increase the minimum error. A failure report counts as a reconstruction error.
-The slack range follows the textbook; the proof does not require positivity.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §11.5, Theorem 11.13, pp. 223–224, for finite source and side-information
