@@ -40,9 +40,15 @@ example {f : V → ℝ} (hf : Continuous f) (x : V) :
   norm_num at h
   exact h
 
--- The Taylor bounds apply to constants, with every remainder zero.
-example {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (c s : ℝ) (hs : 0 ≤ s) (x : V) :
-    |heat s (fun _ => c) x - c| ≤ 0 / 2 * s :=
-  (BddSmooth.const c).abs_heat_sub_le (b := b) (fun z => by simp [lapB]) hs x
+-- The Laplacian of a constant vanishes, computed in any orthonormal basis.
+example {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) (c : ℝ) (z : V) :
+    Laplacian.laplacian (fun _ : V => c) z = 0 := by
+  rw [laplacian_eq_sum_fderiv b contDiff_const z]
+  simp
+
+-- The first Taylor bound applies to constants, with remainder zero.
+example (c s : ℝ) (hs : 0 ≤ s) (x : V) : |heat s (fun _ => c) x - c| ≤ 0 / 2 * s :=
+  (BddSmooth.const c).abs_heat_sub_le (fun z => by
+    rw [laplacian_eq_sum_fderiv (stdOrthonormalBasis ℝ V) contDiff_const z]; simp) hs x
 
 end MathlibExtTest.Analysis.PDE.GaussianSmoothing

@@ -18,16 +18,17 @@ public import Mathlib.Analysis.InnerProductSpace.Calculus
 public import Mathlib.Probability.Distributions.Gaussian.Fernique
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import MathlibExt.Analysis.PDE.HeatKernel
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
 
-open MeasureTheory Complex Real ProbabilityTheory
+open MeasureTheory Complex Real ProbabilityTheory Laplacian
 open scoped RealInnerProductSpace
 
 /-!
 # Gaussian smoothing on a finite-dimensional inner product space
 
 On a finite-dimensional real inner product space `V`, `heat s f x = 𝔼 f (x + √s W)`, where `W` is a
-standard Gaussian vector (`ProbabilityTheory.stdGaussian V`, identity covariance). So `heat s`
-averages against the centred Gaussian of covariance `s · I`, and `heat 0` is the identity.
+standard Gaussian vector (`ProbabilityTheory.stdGaussian V`, identity covariance). So for `s ≥ 0`,
+`heat s` averages against the centred Gaussian of covariance `s · I`, and `heat 0` is the identity.
 
 **Covariance convention.** The heat kernel `MathlibExt.Analysis.PDE.HeatKernel.heatKernel V t`
 (generator `Δ`) has covariance `2t · I`, so `heat (2 * t) f x = ∫ heatKernel V t z * f (x - z) dz`
@@ -38,17 +39,17 @@ for `t > 0` (`integral_heatKernel_mul_sub`).
 * `heat_heat`: the semigroup law `heat s (heat s' f) = heat (s + s') f` for `s, s' ≥ 0` and bounded
   continuous `f`. It rests on the measure identity `a W + b W' ∼ √(a² + b²) W` for independent
   standard Gaussian vectors, proved with characteristic functions.
-* `integral_heat_affine`: `𝔼 heat s f (p + l W) = heat (l² + s) f p`.
-* For `BddSmooth f` (smooth, with every iterated derivative bounded) and the Laplacian `lapB b f`
-  written in an orthonormal basis `b`, uniformly in `x` and `s ≥ 0`:
+* `integral_heat_affine`: `𝔼 heat s f (p + l W) = heat (l² + s) f p` for `s ≥ 0`.
+* `laplacian_eq_sum_fderiv`: Mathlib's Laplacian `Δ` of a `C²` function as the sum of iterated
+  directional derivatives along an orthonormal basis.
+* For `BddSmooth f` (smooth, with every iterated derivative bounded), uniformly in `x` and `s ≥ 0`:
   `BddSmooth.abs_heat_sub_le`, `BddSmooth.abs_heat_sub_sub_le` and
   `BddSmooth.abs_heat_sub_sub_sub_le` bound the Taylor remainders of `heat s f x` in `s` by
-  `K/2 · s`, `K/4 · s²` and `K/8 · s³`, where `K` bounds the first, second or third power of the
-  Laplacian of `f`. `BddSmooth.abs_heat_sub_heat_variance_le` and
-  `BddSmooth.abs_heat_sub_heat_sub_le` compare two variances, and
-  `BddSmooth.hasDerivAt_heat_mehler` differentiates along `θ ↦ heat (δ (1 - θ²)) f (y + θ v)`.
-  The heat equation `∂ₛ heat s f = ½ heat s (Δ f)` for `s > 0` comes from Gaussian integration by
-  parts.
+  `K/2 · s`, `K/4 · s²` and `K/8 · s³`, where `K` bounds `Δ f`, `Δ (Δ f)` or `Δ (Δ (Δ f))`.
+  `BddSmooth.abs_heat_sub_heat_variance_le` and `BddSmooth.abs_heat_sub_heat_sub_le` compare two
+  variances, and `BddSmooth.hasDerivAt_heat_mehler` differentiates along
+  `θ ↦ heat (δ (1 - θ²)) f (y + θ v)`. The heat equation `∂ₛ heat s f = ½ heat s (Δ f)` for
+  `s > 0` comes from Gaussian integration by parts.
 -/
 
 @[expose] public section
@@ -106,7 +107,6 @@ private lemma integrable_gaussKernel {s : ℝ} (hs : 0 < s) : Integrable (gaussK
   congr 2
   field_simp
 
-
 /-- The Gaussian measure of variance `s`, as a density measure. -/
 private noncomputable def gaussMeasure (s : ℝ) : Measure V :=
   volume.withDensity fun z => ENNReal.ofReal (gaussKernel s z)
@@ -157,7 +157,11 @@ private lemma stdGaussian_map_neg : (stdGaussian V).map (fun w => -w) = stdGauss
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-/-- Gaussian smoothing at variance `s`: `heat s f x = 𝔼 f(x + √s W)`, `W` standard Gaussian. -/
+/-- **Gaussian smoothing.** For `s : ℝ`, `f : V → E` and `x : V`,
+`heat s f x = ∫ f (x + √s • w) ∂(stdGaussian V)(w)`, the expectation of `f (x + √s W)` for a
+standard Gaussian vector `W`. For `s ≥ 0` this averages `f` against the Gaussian of mean `x` and
+covariance `s · I`; since `√s = 0` for `s ≤ 0`, there it gives `f x` when `E` is complete.
+Source: derived here. -/
 noncomputable def heat (s : ℝ) (f : V → E) (x : V) : E :=
   ∫ w, f (x + Real.sqrt s • w) ∂stdGaussian V
 
@@ -185,7 +189,6 @@ private lemma integral_gaussKernel_mul_sub {s : ℝ} (hs : 0 < s) {f : V → ℝ
   rw [← this]
   simp [sub_eq_add_neg]
 
-
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 private lemma gaussKernel_eq_heatKernel (s : ℝ) :
     (gaussKernel s : V → ℝ) = HeatKernel.heatKernel V (s / 2) := by
@@ -193,19 +196,19 @@ private lemma gaussKernel_eq_heatKernel (s : ℝ) :
   simp only [gaussKernel, HeatKernel.heatKernel]
   rw [show 4 * π * (s / 2) = 2 * π * s by ring, show 4 * (s / 2) = 2 * s by ring]
 
-/-- **Smoothing against the heat kernel.** The heat kernel `heatKernel V t` of
-`MathlibExt.Analysis.PDE.HeatKernel` (generator `Δ`) is the centred Gaussian density of covariance
-`2t · I`, so for `t > 0` and continuous `g` integrating against it is the expectation
-`𝔼 g(√(2t) W)` over a standard Gaussian vector `W`. -/
+/-- **Integration against the heat kernel is a Gaussian expectation.** For `t > 0` and continuous
+`g : V → ℝ`, `∫ heatKernel V t z * g z dz = 𝔼 g (√(2t) W)` for a standard Gaussian vector `W`: the
+heat kernel of `MathlibExt.Analysis.PDE.HeatKernel` (generator `Δ`) is the centred Gaussian density
+of covariance `2t · I`. Source: derived here. -/
 lemma integral_heatKernel_mul {t : ℝ} (ht : 0 < t) {g : V → ℝ} (hg : Continuous g) :
     ∫ z, HeatKernel.heatKernel V t z * g z = ∫ w, g (Real.sqrt (2 * t) • w) ∂stdGaussian V := by
   rw [show HeatKernel.heatKernel V t = gaussKernel (2 * t) by
     rw [gaussKernel_eq_heatKernel]; congr 1; ring]
   exact integral_gaussKernel_mul (by positivity) hg
 
-/-- **Convolution with the heat kernel is Gaussian smoothing:**
-`∫ heatKernel V t z * f (x - z) dz = heat (2 * t) f x` for `t > 0` and continuous `f`, since the
-heat kernel at time `t` has covariance `2t · I`. -/
+/-- **Convolution with the heat kernel is Gaussian smoothing.** For `t > 0`, continuous
+`f : V → ℝ` and `x : V`, `∫ heatKernel V t z * f (x - z) dz = heat (2 * t) f x`: the heat kernel
+at time `t` has covariance `2t · I`. Source: derived here. -/
 lemma integral_heatKernel_mul_sub {t : ℝ} (ht : 0 < t) {f : V → ℝ} (hf : Continuous f) (x : V) :
     ∫ z, HeatKernel.heatKernel V t z * f (x - z) = heat (2 * t) f x := by
   rw [show HeatKernel.heatKernel V t = gaussKernel (2 * t) by
@@ -271,7 +274,8 @@ private lemma fderiv_heat_apply {f : V → ℝ} {C₀ C : ℝ} (hfc : Continuous
   · rfl
   · exact integrable_heat_integrand hdc hb s x
 
-/-- Continuity of Gaussian smoothing in the variance and the point. -/
+/-- **Joint continuity of Gaussian smoothing.** For continuous `f : V → E` with `‖f z‖ ≤ C` for
+every `z`, the map `(s, x) ↦ heat s f x` is continuous on `ℝ × V`. Source: derived here. -/
 lemma continuous_heat {f : V → E} {C : ℝ} (hfc : Continuous f) (hf : ∀ z, ‖f z‖ ≤ C) :
     Continuous fun p : ℝ × V => heat p.1 f p.2 := by
   unfold heat
@@ -280,7 +284,6 @@ lemma continuous_heat {f : V → E} {C : ℝ} (hfc : Continuous f) (hf : ∀ z, 
   · exact fun p => ae_of_all _ fun w => hf _
   · refine ae_of_all _ fun w => ?_
     fun_prop
-
 
 private lemma stdGaussian_eq_gaussMeasure_one : stdGaussian V = gaussMeasure 1 := by
   rw [gaussMeasure_eq_map one_pos]
@@ -356,7 +359,6 @@ private lemma integral_inner_mul_stdGaussian {h : V → ℝ} {C₀ C₁ : ℝ} (
   ext w
   rw [hG]
   ring
-
 
 /-- **Heat equation for Gaussian smoothing**: `∂ₛ heat s f = ½ heat s (Δ f)` for `s > 0`,
 with the Laplacian written in an orthonormal basis `b`. -/
@@ -472,7 +474,6 @@ private lemma hasDerivAt_heat_variance {ι : Type*} [Fintype ι] (b : Orthonorma
   rw [← hval]
   exact hmain.2
 
-
 /-- Sum of independent centred Gaussians: `aW + bW' ∼ √(a² + b²) W`. -/
 private lemma conv_map_smul_stdGaussian (a b : ℝ) :
     ((stdGaussian V).map (fun w => a • w)) ∗ ((stdGaussian V).map (fun w => b • w)) =
@@ -506,7 +507,9 @@ private lemma integral_integral_stdGaussian {g : V → E} {C : ℝ} (hgc : Conti
       (fun x => ae_of_all _ fun v => hg _) (integrable_const C)
       (ae_of_all _ fun v => by fun_prop)
 
-/-- **Semigroup property** of Gaussian smoothing. -/
+/-- **Semigroup law of Gaussian smoothing.** For continuous `f : V → E` with `‖f z‖ ≤ C` for every
+`z`, and `s, s' ≥ 0`, `heat s (heat s' f) x = heat (s + s') f x` for every `x`.
+Source: derived here. -/
 lemma heat_heat {f : V → E} {C : ℝ} (hfc : Continuous f) (hf : ∀ z, ‖f z‖ ≤ C) {s s' : ℝ}
     (hs : 0 ≤ s) (hs' : 0 ≤ s') (x : V) :
     heat s (heat s' f) x = heat (s + s') f x := by
@@ -515,22 +518,20 @@ lemma heat_heat {f : V → E} {C : ℝ} (hfc : Continuous f) (hf : ∀ z, ‖f z
   rw [Real.sq_sqrt hs, Real.sq_sqrt hs'] at h
   simp only [heat, ← h, add_assoc]
 
-
 section BddSmooth
 
 open scoped ContDiff
 
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
 
-/-- Smooth with every derivative bounded. -/
+/-- **Bounded smooth functions.** `BddSmooth f` says that `f : W → ℝ` is `C^∞` and that each
+iterated derivative `iteratedFDeriv ℝ k f` is bounded on `W`. Source: derived here. -/
 def BddSmooth (f : W → ℝ) : Prop :=
   ContDiff ℝ ∞ f ∧ ∀ k : ℕ, ∃ C, ∀ x, ‖iteratedFDeriv ℝ k f x‖ ≤ C
 
 namespace BddSmooth
 
 variable {f g : W → ℝ}
-
-lemma contDiff (hf : BddSmooth f) : ContDiff ℝ ∞ f := hf.1
 
 lemma continuous (hf : BddSmooth f) : Continuous f := hf.1.continuous
 
@@ -548,7 +549,7 @@ lemma fderiv_bound (hf : BddSmooth f) : ∃ C, ∀ x, ‖fderiv ℝ f x‖ ≤ C
   obtain ⟨C, hC⟩ := hf.2 1
   exact ⟨C, fun x => by simpa [norm_iteratedFDeriv_one] using hC x⟩
 
-/-- Directional derivatives of bounded-smooth functions are bounded-smooth. -/
+-- Directional derivatives of bounded smooth functions are bounded smooth.
 lemma dir (hf : BddSmooth f) (v : W) : BddSmooth fun z => fderiv ℝ f z v := by
   have hfd : ContDiff ℝ ∞ (fderiv ℝ f) := (contDiff_infty_iff_fderiv.1 hf.1).2
   have hcomp : (fun z => fderiv ℝ f z v) = (ContinuousLinearMap.apply ℝ ℝ v) ∘ fderiv ℝ f := rfl
@@ -632,14 +633,14 @@ section Laplacian
 
 variable {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
 
-/-- The Laplacian written in the orthonormal basis `b`. -/
-noncomputable def lapB (f : V → ℝ) (z : V) : ℝ :=
+-- The Laplacian written in the orthonormal basis `b`.
+private noncomputable def lapB (f : V → ℝ) (z : V) : ℝ :=
   ∑ i, fderiv ℝ (fun z => fderiv ℝ f z (b i)) z (b i)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-lemma BddSmooth.lap {f : V → ℝ} (hf : BddSmooth f) : BddSmooth (lapB b f) := by
+private lemma BddSmooth.lapB_closed {f : V → ℝ} (hf : BddSmooth f) : BddSmooth (lapB b f) := by
   classical
-  unfold MathlibExt.Analysis.PDE.GaussianSmoothing.lapB
+  unfold lapB
   have : ∀ t : Finset ι,
       BddSmooth fun z => ∑ i ∈ t, fderiv ℝ (fun z => fderiv ℝ f z (b i)) z (b i) := by
     intro t
@@ -671,7 +672,7 @@ private lemma BddSmooth.continuous_heat_variance {f : V → ℝ} (hf : BddSmooth
   exact (continuous_heat hf.continuous hC₀).comp (continuous_id.prodMk continuous_const)
 
 /-- First-order Gaussian-smoothing bound. -/
-lemma BddSmooth.abs_heat_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+private lemma BddSmooth.abs_heat_sub_le' {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
     (hK : ∀ z, |lapB b f z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : V) :
     |heat s f x - f x| ≤ K / 2 * s := by
   have h := abs_sub_le_of_deriv_bound (g := fun σ => heat σ f x)
@@ -686,7 +687,7 @@ lemma BddSmooth.abs_heat_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
     linarith
 
 /-- Second-order Gaussian-smoothing bound. -/
-lemma BddSmooth.abs_heat_sub_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+private lemma BddSmooth.abs_heat_sub_sub_le' {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
     (hK : ∀ z, |lapB b (lapB b f) z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : V) :
     |heat s f x - f x - s / 2 * lapB b f x| ≤ K / 4 * s ^ 2 := by
   have h := abs_sub_le_of_deriv_bound (g := fun σ => heat σ f x - f x - σ / 2 * lapB b f x)
@@ -700,13 +701,13 @@ lemma BddSmooth.abs_heat_sub_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
   · have h1 := ((hf.hasDerivAt_heat (b := b) hσ x).sub_const (f x)).sub
       ((hasDerivAt_id σ).div_const 2 |>.mul_const (lapB b f x))
     exact h1.congr_deriv (by simp; ring)
-  · have h2 := (hf.lap b).abs_heat_sub_le hK hσ.le x
+  · have h2 := (hf.lapB_closed b).abs_heat_sub_le' hK hσ.le x
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     have hK0 : 0 ≤ K := (abs_nonneg _).trans (hK x)
     nlinarith
 
 /-- Third-order Gaussian-smoothing bound. -/
-lemma BddSmooth.abs_heat_sub_sub_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+private lemma BddSmooth.abs_heat_sub_sub_sub_le' {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
     (hK : ∀ z, |lapB b (lapB b (lapB b f)) z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : V) :
     |heat s f x - f x - s / 2 * lapB b f x - s ^ 2 / 8 * lapB b (lapB b f) x| ≤ K / 8 * s ^ 3 := by
   have h := abs_sub_le_of_deriv_bound
@@ -725,12 +726,11 @@ lemma BddSmooth.abs_heat_sub_sub_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : 
       ((hasDerivAt_id σ).div_const 2 |>.mul_const (lapB b f x))).sub
       (((hasDerivAt_pow 2 σ).div_const 8).mul_const (lapB b (lapB b f) x))
     exact h1.congr_deriv (by simp; ring)
-  · have h2 := (hf.lap b).abs_heat_sub_sub_le hK hσ.le x
+  · have h2 := (hf.lapB_closed b).abs_heat_sub_sub_le' hK hσ.le x
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     have hK0 : 0 ≤ K := (abs_nonneg _).trans (hK x)
     have : σ ^ 2 ≤ s ^ 2 := by gcongr
     nlinarith
-
 
 /-- Stein's identity along a scaled Gaussian: `𝔼 Df(z + √s W)(W) = √s 𝔼 Δf(z + √s W)`. -/
 private lemma BddSmooth.integral_fderiv_self {f : V → ℝ} (hf : BddSmooth f) (s : ℝ) (z : V) :
@@ -802,7 +802,7 @@ private lemma BddSmooth.integral_fderiv_self {f : V → ℝ} (hf : BddSmooth f) 
       (ae_of_all _ fun w => ((fderiv ℝ _ _).le_opNorm (b i)).trans
         (by rw [b.orthonormal.1 i, mul_one]; exact hC₂ _))
 
-/-- Spatial derivative of Gaussian smoothing, for bounded-smooth data. -/
+-- The spatial derivative of Gaussian smoothing, for bounded smooth data.
 lemma BddSmooth.hasFDerivAt_heat {f : V → ℝ} (hf : BddSmooth f) (s : ℝ) (x : V) :
     HasFDerivAt (heat s f) (heat s (fderiv ℝ f) x) x := by
   obtain ⟨C₀, hC₀⟩ := hf.bound
@@ -817,7 +817,7 @@ private lemma BddSmooth.fderiv_heat_apply {f : V → ℝ} (hf : BddSmooth f) (s 
   exact MathlibExt.Analysis.PDE.GaussianSmoothing.fderiv_heat_apply hf.continuous hC₀
     hf.differentiable hf.continuous_fderiv hC₁ s x v
 
-/-- Gaussian smoothing is Lipschitz with the bound of the derivative. -/
+-- Gaussian smoothing is Lipschitz with the bound of the derivative.
 lemma BddSmooth.abs_heat_sub_heat_le {f : V → ℝ} (hf : BddSmooth f) {C : ℝ}
     (hC : ∀ z, ‖fderiv ℝ f z‖ ≤ C) (s : ℝ) (a c : V) :
     |heat s f a - heat s f c| ≤ C * ‖a - c‖ := by
@@ -830,7 +830,7 @@ lemma BddSmooth.abs_heat_sub_heat_le {f : V → ℝ} (hf : BddSmooth f) {C : ℝ
   simpa [Real.norm_eq_abs] using this
 
 /-- Dependence of Gaussian smoothing on the variance. -/
-lemma BddSmooth.abs_heat_sub_heat_variance_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+private lemma BddSmooth.abs_heat_sub_heat_variance_le' {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
     (hK : ∀ z, |lapB b f z| ≤ K) {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (z : V) :
     |heat a f z - heat c f z| ≤ K / 2 * |a - c| := by
   wlog hac : c ≤ a generalizing a c
@@ -849,9 +849,8 @@ lemma BddSmooth.abs_heat_sub_heat_variance_le {f : V → ℝ} (hf : BddSmooth f)
     rw [Real.norm_eq_abs] at this
     linarith
 
-
 /-- **Derivative along the Mehler curve** `θ ↦ heat (δ(1-θ²)) f (y + θ v)` for `0 < θ < 1`. -/
-lemma BddSmooth.hasDerivAt_heat_mehler {f : V → ℝ} (hf : BddSmooth f) {δ : ℝ} (hδ : 0 < δ)
+private lemma BddSmooth.hasDerivAt_heat_mehler' {f : V → ℝ} (hf : BddSmooth f) {δ : ℝ} (hδ : 0 < δ)
     (y v : V) {θ₀ : ℝ} (h0 : 0 < θ₀) (h1 : θ₀ < 1) :
     HasDerivAt (fun θ => heat (δ * (1 - θ ^ 2)) f (y + θ • v))
       (heat (δ * (1 - θ₀ ^ 2)) (fun z => fderiv ℝ f z v) (y + θ₀ • v) -
@@ -954,7 +953,7 @@ lemma BddSmooth.hasDerivAt_heat_mehler {f : V → ℝ} (hf : BddSmooth f) {δ : 
 
 /-- First-order variance increment with a second-order remainder: for `0 ≤ c ≤ a`,
 `|heat a f - heat c f - (a - c)/2 Δf| ≤ K/4 · a · (a - c)` when `|Δ²f| ≤ K`. -/
-lemma BddSmooth.abs_heat_sub_heat_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+private lemma BddSmooth.abs_heat_sub_heat_sub_le' {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
     (hK : ∀ z, |lapB b (lapB b f) z| ≤ K) {a c : ℝ} (hc : 0 ≤ c) (hca : c ≤ a) (z : V) :
     |heat a f z - heat c f z - (a - c) / 2 * lapB b f z| ≤ K / 4 * a * (a - c) := by
   have h := abs_sub_le_of_deriv_bound (g := fun σ => heat (c + σ) f z - σ / 2 * lapB b f z)
@@ -969,13 +968,120 @@ lemma BddSmooth.abs_heat_sub_heat_sub_le {f : V → ℝ} (hf : BddSmooth f) {K :
       ((hasDerivAt_id σ).const_add c)).sub ((hasDerivAt_id σ).div_const 2 |>.mul_const
         (lapB b f z))
     exact h1.congr_deriv (by simp; ring)
-  · have h2 := (hf.lap b).abs_heat_sub_le hK (by linarith : 0 ≤ c + σ) z
+  · have h2 := (hf.lapB_closed b).abs_heat_sub_le' hK (by linarith : 0 ≤ c + σ) z
     rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
     have hK0 : 0 ≤ K := (abs_nonneg _).trans (hK z)
     have : c + σ ≤ a := by linarith
     nlinarith
 
 end Laplacian
+
+section MathlibLaplacian
+
+/-! ### Statements with Mathlib's Laplacian `Δ` -/
+
+omit [MeasurableSpace V] [BorelSpace V] in
+private lemma laplacian_eq_lapB {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V) {f : V → ℝ}
+    (hf : ContDiff ℝ 2 f) : Δ f = lapB b f := by
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f b]
+  ext x
+  unfold lapB
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hfd : Differentiable ℝ (fderiv ℝ f) :=
+    (hf.fderiv_right (m := 1) (by norm_num)).differentiable (by norm_num)
+  have h := (ContinuousLinearMap.apply ℝ ℝ (b i)).hasFDerivAt.comp x (hfd x).hasFDerivAt
+  rw [show (fun z => fderiv ℝ f z (b i)) =
+    (ContinuousLinearMap.apply ℝ ℝ (b i)) ∘ fderiv ℝ f from rfl, h.fderiv, iteratedFDeriv_two_apply]
+  rfl
+
+omit [MeasurableSpace V] [BorelSpace V] in
+/-- **The Laplacian in an orthonormal basis.** Let `b` be an orthonormal basis of the
+finite-dimensional real inner product space `V` and let `f : V → ℝ` be `C²`. Then for every `x`,
+`Δ f x = ∑ᵢ ∂_{bᵢ} (∂_{bᵢ} f) x`, the sum over the basis of the iterated directional derivatives
+`fderiv ℝ (fun z => fderiv ℝ f z (b i)) x (b i)`. Source: derived here. -/
+theorem laplacian_eq_sum_fderiv {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ V)
+    {f : V → ℝ} (hf : ContDiff ℝ 2 f) (x : V) :
+    Δ f x = ∑ i, fderiv ℝ (fun z => fderiv ℝ f z (b i)) x (b i) :=
+  congrFun (laplacian_eq_lapB b hf) x
+
+omit [MeasurableSpace V] [BorelSpace V] in
+private lemma BddSmooth.laplacian_eq {f : V → ℝ} (hf : BddSmooth f) :
+    Δ f = lapB (stdOrthonormalBasis ℝ V) f :=
+  laplacian_eq_lapB _ (contDiff_infty.1 hf.1 2)
+
+omit [MeasurableSpace V] [BorelSpace V] in
+-- The Laplacian of a bounded smooth function is bounded smooth.
+lemma BddSmooth.laplacian {f : V → ℝ} (hf : BddSmooth f) : BddSmooth (Δ f) := by
+  rw [hf.laplacian_eq]
+  exact hf.lapB_closed _
+
+/-- **First-order Taylor bound for Gaussian smoothing.** Let `f : V → ℝ` be smooth with every
+iterated derivative bounded (`BddSmooth f`), and let `|Δ f z| ≤ K` for every `z`. Then for every
+`s ≥ 0` and every `x`, `|heat s f x - f x| ≤ K / 2 · s`. Source: derived here. -/
+lemma BddSmooth.abs_heat_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |Δ f z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : V) :
+    |heat s f x - f x| ≤ K / 2 * s := by
+  rw [hf.laplacian_eq] at hK
+  exact hf.abs_heat_sub_le' hK hs x
+
+/-- **Second-order Taylor bound for Gaussian smoothing.** Let `f : V → ℝ` be smooth with every
+iterated derivative bounded (`BddSmooth f`), and let `|Δ (Δ f) z| ≤ K` for every `z`. Then for
+every `s ≥ 0` and every `x`, `|heat s f x - f x - s / 2 · Δ f x| ≤ K / 4 · s²`.
+Source: derived here. -/
+lemma BddSmooth.abs_heat_sub_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |Δ (Δ f) z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : V) :
+    |heat s f x - f x - s / 2 * Δ f x| ≤ K / 4 * s ^ 2 := by
+  rw [hf.laplacian_eq, (hf.lapB_closed (stdOrthonormalBasis ℝ V)).laplacian_eq] at hK
+  rw [hf.laplacian_eq]
+  exact hf.abs_heat_sub_sub_le' hK hs x
+
+/-- **Third-order Taylor bound for Gaussian smoothing.** Let `f : V → ℝ` be smooth with every
+iterated derivative bounded (`BddSmooth f`), and let `|Δ (Δ (Δ f)) z| ≤ K` for every `z`. Then
+for every `s ≥ 0` and every `x`,
+`|heat s f x - f x - s / 2 · Δ f x - s² / 8 · Δ (Δ f) x| ≤ K / 8 · s³`. Source: derived here. -/
+lemma BddSmooth.abs_heat_sub_sub_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |Δ (Δ (Δ f)) z| ≤ K) {s : ℝ} (hs : 0 ≤ s) (x : V) :
+    |heat s f x - f x - s / 2 * Δ f x - s ^ 2 / 8 * Δ (Δ f) x| ≤ K / 8 * s ^ 3 := by
+  have h1 := hf.lapB_closed (stdOrthonormalBasis ℝ V)
+  rw [hf.laplacian_eq, h1.laplacian_eq,
+    (h1.lapB_closed (stdOrthonormalBasis ℝ V)).laplacian_eq] at hK
+  rw [hf.laplacian_eq, h1.laplacian_eq]
+  exact hf.abs_heat_sub_sub_sub_le' hK hs x
+
+/-- **Gaussian smoothing is Lipschitz in the variance.** Let `f : V → ℝ` be smooth with every
+iterated derivative bounded (`BddSmooth f`), and let `|Δ f z| ≤ K` for every `z`. Then for all
+`a, c ≥ 0` and every `z`, `|heat a f z - heat c f z| ≤ K / 2 · |a - c|`. Source: derived here. -/
+lemma BddSmooth.abs_heat_sub_heat_variance_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |Δ f z| ≤ K) {a c : ℝ} (ha : 0 ≤ a) (hc : 0 ≤ c) (z : V) :
+    |heat a f z - heat c f z| ≤ K / 2 * |a - c| := by
+  rw [hf.laplacian_eq] at hK
+  exact hf.abs_heat_sub_heat_variance_le' hK ha hc z
+
+/-- **Derivative of Gaussian smoothing along the Mehler curve.** Let `f : V → ℝ` be smooth with
+every iterated derivative bounded (`BddSmooth f`), `δ > 0`, `y, v : V` and `0 < θ₀ < 1`. Then
+`θ ↦ heat (δ (1 - θ²)) f (y + θ v)` has derivative
+`heat (δ (1 - θ₀²)) (∂ᵥ f) (y + θ₀ v) - δ θ₀ · heat (δ (1 - θ₀²)) (Δ f) (y + θ₀ v)` at `θ₀`, where
+`∂ᵥ f z = fderiv ℝ f z v`. Source: derived here. -/
+lemma BddSmooth.hasDerivAt_heat_mehler {f : V → ℝ} (hf : BddSmooth f) {δ : ℝ} (hδ : 0 < δ)
+    (y v : V) {θ₀ : ℝ} (h0 : 0 < θ₀) (h1 : θ₀ < 1) :
+    HasDerivAt (fun θ => heat (δ * (1 - θ ^ 2)) f (y + θ • v))
+      (heat (δ * (1 - θ₀ ^ 2)) (fun z => fderiv ℝ f z v) (y + θ₀ • v) -
+        δ * θ₀ * heat (δ * (1 - θ₀ ^ 2)) (Δ f) (y + θ₀ • v)) θ₀ := by
+  rw [hf.laplacian_eq]
+  exact hf.hasDerivAt_heat_mehler' hδ y v h0 h1
+
+/-- **First-order variance increment of Gaussian smoothing.** Let `f : V → ℝ` be smooth with every
+iterated derivative bounded (`BddSmooth f`), and let `|Δ (Δ f) z| ≤ K` for every `z`. Then for
+`0 ≤ c ≤ a` and every `z`, `|heat a f z - heat c f z - (a - c) / 2 · Δ f z| ≤ K / 4 · a (a - c)`.
+Source: derived here. -/
+lemma BddSmooth.abs_heat_sub_heat_sub_le {f : V → ℝ} (hf : BddSmooth f) {K : ℝ}
+    (hK : ∀ z, |Δ (Δ f) z| ≤ K) {a c : ℝ} (hc : 0 ≤ c) (hca : c ≤ a) (z : V) :
+    |heat a f z - heat c f z - (a - c) / 2 * Δ f z| ≤ K / 4 * a * (a - c) := by
+  rw [hf.laplacian_eq, (hf.lapB_closed (stdOrthonormalBasis ℝ V)).laplacian_eq] at hK
+  rw [hf.laplacian_eq]
+  exact hf.abs_heat_sub_heat_sub_le' hK hc hca z
+
+end MathlibLaplacian
 
 section Second
 
@@ -992,8 +1098,10 @@ lemma BddSmooth.fderiv2_bound {f : V → ℝ} (hf : BddSmooth f) :
   have := hC z
   rwa [← norm_iteratedFDeriv_fderiv (n := 1), norm_iteratedFDeriv_one] at this
 
-/-- Gaussian averages of a smoothed function along a scaled Gaussian: `𝔼 heat s f (p + λW) =
-heat (λ² + s) f p`. -/
+/-- **Gaussian average of a smoothed function along a scaled Gaussian.** For continuous
+`f : V → E` with `‖f z‖ ≤ C` for every `z`, `s ≥ 0`, `p : V` and `l : ℝ`,
+`𝔼 heat s f (p + l W) = heat (l² + s) f p` for a standard Gaussian vector `W`.
+Source: derived here. -/
 lemma integral_heat_affine {f : V → E} {C : ℝ} (hfc : Continuous f) (hf : ∀ z, ‖f z‖ ≤ C)
     {s : ℝ} (hs : 0 ≤ s) (p : V) (l : ℝ) :
     ∫ w, heat s f (p + l • w) ∂stdGaussian V = heat (l ^ 2 + s) f p := by

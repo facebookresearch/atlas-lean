@@ -70,7 +70,6 @@ private lemma fderiv_fourier_apply {U : V → ℂ} (hU : Integrable U)
   rw [innerSL_apply_apply]
   ring
 
-
 include b in
 /-- Fourier transform of `x ↦ fderiv U x x`. -/
 private lemma fourier_fderiv_self {U : V → ℂ} (hU : Integrable U)
@@ -155,7 +154,6 @@ private lemma fourier_fderiv_self {U : V → ℂ} (hU : Integrable U)
     rw [map_smul, real_inner_comm, Complex.real_smul]
   rw [hξ]
   ring
-
 
 private lemma fourier_add' {f g : V → ℂ} (hf : Integrable f) (hg : Integrable g) (ξ : V) :
     𝓕 (fun x => f x + g x) ξ = 𝓕 f ξ + 𝓕 g ξ := by
@@ -341,9 +339,9 @@ private theorem eq_zero_of_ou {U : V → ℂ} {δ : ℝ} (y : V) (hU : Integrabl
   ext x
   simp [Real.fourierInv_eq]
 
-
-/-- **Integrability from polynomial decay.** If `(1 + ‖x‖)^(dim V + 2) ‖g x‖ ≤ C` for every `x`,
-then `g` and `x ↦ ‖x‖ ‖g x‖` are integrable. -/
+/-- **Integrability from polynomial decay.** If `g : V → F` is almost everywhere strongly
+measurable and `(1 + ‖x‖)^(dim V + 2) ‖g x‖ ≤ C` for every `x`, then `g` and `x ↦ ‖x‖ ‖g x‖` are
+integrable. Source: derived here. -/
 lemma integrable_of_poly_decay {F : Type*} [NormedAddCommGroup F] {g : V → F}
     (hg : AEStronglyMeasurable g) {C : ℝ}
     (h : ∀ x, (1 + ‖x‖) ^ (Module.finrank ℝ V + 2) * ‖g x‖ ≤ C) :
@@ -375,7 +373,8 @@ lemma integrable_of_poly_decay {F : Type*} [NormedAddCommGroup F] {g : V → F}
 /-- **Uniqueness for the stationary Ornstein–Uhlenbeck equation.** Let `b` be an orthonormal basis
 of `V`, `y : V` and `δ : ℝ`. If `u : V → ℝ` is `C²`, if `u`, `Du` and `D²u` decay like
 `(1 + ‖x‖)^(-(dim V + 2))`, if `u` solves `dim V · u + Du(x)(x - y) + δ ∑ᵢ ∂_{bᵢ} ∂_{bᵢ} u = 0`
-(the divergence form `∇ · ((x - y) u + δ ∇u) = 0`) everywhere, and if `∫ u = 0`, then `u = 0`. -/
+(the divergence form `∇ · ((x - y) u + δ ∇u) = 0`) everywhere, and if `∫ u = 0`, then `u = 0`.
+Source: derived here. -/
 theorem eq_zero_of_ou_real {u : V → ℝ} {δ : ℝ} (y : V) (hu : ContDiff ℝ 2 u) {C : ℝ}
     (hdec : ∀ x, (1 + ‖x‖) ^ (Module.finrank ℝ V + 2) *
       (‖u x‖ + ‖fderiv ℝ u x‖ + ‖fderiv ℝ (fderiv ℝ u) x‖) ≤ C)
