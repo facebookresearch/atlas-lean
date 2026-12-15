@@ -32,8 +32,8 @@ import Mathlib.Order.Interval.Finset.Defs
 
 * W. Stein, *Modular Forms, a Computational Approach*, GSM 79, AMS, 2007: §8.3.1, Lemma 8.7,
   p. 129.
-* G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-  Japan 25 (1973), 523–544: §1, p. 525.
+* [G. Shimura, *On the factors of the jacobian variety of a modular function field* (§1,
+  p. 525)][shimura1973factors].
 -/
 
 @[expose] public section
@@ -168,10 +168,10 @@ $T_4$ contains no such $\beta$).
 
 Source: W. Stein, *Modular Forms, a Computational Approach*, Graduate Studies in Mathematics 79,
 American Mathematical Society, 2007, §8.3.1, Lemma 8.7 and its proof, p. 129,
-and G. Shimura, *On the factors of the jacobian variety of a modular function field*, J. Math. Soc.
-Japan 25 (1973), 523–544, §1, p. 525, the sum defining $T_q$ "over all distinct
-$\Gamma \beta \Gamma$ with $\det(\beta) = q$, $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q
-\end{pmatrix} \pmod N$". -/
+and [G. Shimura, *On the factors of the jacobian variety of a modular function field* (§1,
+p. 525)][shimura1973factors], the sum defining $T_q$, taken over the distinct double cosets
+$\Gamma \beta \Gamma$ with $\det(\beta) = q$ and $\beta \equiv \begin{pmatrix} 1 & 0 \\ 0 & q
+\end{pmatrix} \pmod N$. -/
 theorem finite_setOf_doubleCoset_heckeT (N : ℕ) [NeZero N] {Γ : Subgroup (SL(2, ℤ))}
     (hΓ : Gamma1 N ≤ Γ) {q : ℕ} (hq : q ≠ 0) :
     {D : Set (Matrix (Fin 2) (Fin 2) ℤ) | ∃ β : Matrix (Fin 2) (Fin 2) ℤ, β.det = q ∧
