@@ -17,7 +17,7 @@ import MathlibExt.Probability.MarkovChain.BirthDeathBalance
 /-!
 # Erlang's loss formula
 
-For `c ≥ 1` circuits, arrival rate `λ ≥ 0` and per-circuit service rate `μ > 0`, the
+For `c` circuits (`c = 0` included), arrival rate `λ ≥ 0` and per-circuit service rate `μ > 0`, the
 normalized solution of the adjacent birth–death balance equations has weights
 `(λ / μ)^n / n!` on states `0` through `c`. No condition `λ / μ < 1` is needed.
 The mass at `c` is the Erlang loss formula; stationarity and loss as seen by an
@@ -37,7 +37,8 @@ open scoped BigOperators
 
 namespace ProbabilityTheory
 
-/-- **Erlang's loss formula.** Let `c ≥ 1`, `λ ≥ 0`, `μ > 0`, and `ρ = λ / μ`.
+/-- **Erlang's loss formula.** Let `c : ℕ` (`c = 0`, a single state, included), `λ ≥ 0`, `μ > 0`,
+and `ρ = λ / μ`.
 The birth rate is `λ` below capacity and zero at `c` (a blocked arrival does not change the
 state), and the death rate at positive state `n` is `n * μ`. A real vector `π` on
 `{0, …, c}` is nonnegative, sums to one and satisfies `λ * π n = (n + 1) * μ * π (n + 1)`
