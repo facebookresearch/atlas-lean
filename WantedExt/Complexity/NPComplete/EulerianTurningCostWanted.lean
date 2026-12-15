@@ -32,10 +32,12 @@ on bitstrings decoded with the canonical `MetaMathlibExt.BitstringEncoding`:
   consecutive edges occur, and are consecutive, in the rotation at their common vertex?
 
 Recorded statements: membership of `eulerianTurningCostDec` in NP; polynomial-time many-one
-reductions from SAT (`Cslib.CookLevin.satDec`) to the first three problems, which give their
-NP-hardness through `Cslib.Complexity.NPHard.of_polyManyOneRed`; and membership of
-`planeATrailTurningCostDec` in P. The source reduces from 3-SAT; a reduction from SAT follows by
-composing with the reduction from SAT to 3SAT.
+reductions from SAT (`Cslib.CookLevin.satDec`) to `eulerianTurningCostDec` and
+`zeroOneEulerianTurningCostMaxDegreeEightDec`, which give their NP-hardness through
+`Cslib.Complexity.NPHard.of_polyManyOneRed`; and membership of `planeATrailTurningCostDec` in
+P. The reduction from SAT to `zeroOneEulerianTurningCostDec` is proved in
+`CSLibExt.Complexity.NPComplete.EulerianTurningCostHardness`. The source reduces from 3-SAT; a
+reduction from SAT follows by composing with the reduction from SAT to 3SAT.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Proposition 1,
@@ -64,16 +66,6 @@ complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Pro
 Theorem 1 and Corollary 1 (Section 3). -/
 public theorem_wanted satDec_polyManyOneRed_eulerianTurningCostDec :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec eulerianTurningCostDec
-
-/-- **SAT reduces to ZERO-COST EULERIAN CIRCUIT WITH 0/1 TURNING COSTS.** There is a
-polynomial-time many-one reduction from SAT to `zeroOneEulerianTurningCostDec` that preserves
-the answer on every bitstring.
-
-Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
-complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Proposition 1 and
-Theorem 1 (Section 3). -/
-public theorem_wanted satDec_polyManyOneRed_zeroOneEulerianTurningCostDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec zeroOneEulerianTurningCostDec
 
 /-- **SAT reduces to the zero-cost problem on maximum degree eight.** There is a
 polynomial-time many-one reduction from SAT to `zeroOneEulerianTurningCostMaxDegreeEightDec`,
