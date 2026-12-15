@@ -12,7 +12,17 @@ public import Mathlib.MeasureTheory.Function.Holder
 public import MathlibExt.Analysis.PDE.CylinderSobolev
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 
-/-! # Zero-boundary Sobolev spaces and their dual -/
+/-!
+# Zero-boundary Sobolev spaces and their dual
+
+For an open set `U ⊆ ℝⁿ`, this file defines `W^{k,p}_0(U)` by approximation with compactly
+supported smooth test functions. It realizes the space as a subtype of `L^p(U)` with the sum
+Sobolev norm, so elements are identified almost everywhere on `U`.
+
+At order one and `1 < p < ∞`, the continuous real dual is `W^{-1,p'}(U)`. We give its
+operator norm as a supremum over the unit ball and obtain the action of `L^{p'}(U)` by
+restricting the Hölder pairing.
+-/
 
 @[expose] public section
 
@@ -31,14 +41,15 @@ variable {n : ℕ}
 representative `u` belongs to the closure of `C_c^∞(U)` in `W^{k,p}(U)` when it belongs to
 `W^{k,p}(U)` and for every `ε > 0` there is a test function `φ` with
 `‖u - φ‖_{W^{k,p}(U)} < ε`. The distance uses `sobolevNorm`, the sum of the `L^p` norms of
-the weak derivatives of orders at most `k`. The order and exponent bounds restrict the
+the weak derivatives of orders at most `k`. Evans takes the closure in his equivalent
+Sobolev norm, which gives the same set. The order and exponent bounds restrict the
 parameters to those of the definition and are not needed in the membership formula.
 
 Source: [L. C. Evans, *Partial Differential Equations* (§5.2.2, p. 259)][evans2010pde];
 [H. Brezis, *Functional Analysis, Sobolev Spaces and Partial Differential Equations*
 (§9.4, pp. 287–291)][brezis2011functional]. -/
 def MemSobolevZeroOn (k : ℕ) (p : ℝ≥0∞) (U : TopologicalSpace.Opens (E n))
-    (_hk : 1 ≤ k) (_hp : 1 ≤ p) (_hp' : p < ⊤) (u : E n → ℝ) : Prop :=
+    (_hk : 1 ≤ k) (_hp : 1 ≤ p) (_hfin : p < ⊤) (u : E n → ℝ) : Prop :=
   MemSobolevOn k p U u ∧ ∀ ε : ℝ≥0∞, 0 < ε →
     ∃ φ, IsTestFunctionOn U φ ∧ sobolevNorm k p U (u - φ) < ε
 
@@ -186,14 +197,14 @@ private theorem test_smul {U : Set (E n)} {φ : E n → ℝ} (hφ : IsTestFuncti
   exact ⟨hφ.1.const_smul c, hφ.2.1.of_isClosed_subset isClosed_closure hs, hs.trans hφ.2.2⟩
 
 private theorem memZero_congr {k : ℕ} {p : ℝ≥0∞} {U : TopologicalSpace.Opens (E n)}
-    {hk : 1 ≤ k} {hp : 1 ≤ p} {hf : p < ⊤} {u v : E n → ℝ}
+    {hk : 1 ≤ k} {hp : 1 ≤ p} {hfin : p < ⊤} {u v : E n → ℝ}
     (h : u =ᵐ[volume.restrict U] v) :
-    MemSobolevZeroOn k p U hk hp hf u ↔ MemSobolevZeroOn k p U hk hp hf v := by
+    MemSobolevZeroOn k p U hk hp hfin u ↔ MemSobolevZeroOn k p U hk hp hfin v := by
   unfold MemSobolevZeroOn
   simp only [memSobolevOn_iff_of_aeEq h, sobolevNorm_congr (h.sub ae_eq_rfl)]
 
 private theorem memZero_zero {k : ℕ} {p : ℝ≥0∞} {U : TopologicalSpace.Opens (E n)}
-    (hk : 1 ≤ k) (hp : 1 ≤ p) (hf : p < ⊤) : MemSobolevZeroOn k p U hk hp hf 0 := by
+    (hk : 1 ≤ k) (hp : 1 ≤ p) (hfin : p < ⊤) : MemSobolevZeroOn k p U hk hp hfin 0 := by
   change MemSobolevOn k p (U : Set (E n)) (0 : E n → ℝ) ∧ _
   refine ⟨memSobolevOn_zero k p (U : Set (E n)), ?_⟩
   intro ε hε
@@ -206,9 +217,9 @@ private theorem memZero_zero {k : ℕ} {p : ℝ≥0∞} {U : TopologicalSpace.Op
   rwa [sub_zero, sobolevNorm_zero]
 
 private theorem memZero_add {k : ℕ} {p : ℝ≥0∞} {U : TopologicalSpace.Opens (E n)}
-    {hk : 1 ≤ k} {hp : 1 ≤ p} {hf : p < ⊤} {u v : E n → ℝ}
-    (hu : MemSobolevZeroOn k p U hk hp hf u) (hv : MemSobolevZeroOn k p U hk hp hf v) :
-    MemSobolevZeroOn k p U hk hp hf (u + v) := by
+    {hk : 1 ≤ k} {hp : 1 ≤ p} {hfin : p < ⊤} {u v : E n → ℝ}
+    (hu : MemSobolevZeroOn k p U hk hp hfin u) (hv : MemSobolevZeroOn k p U hk hp hfin v) :
+    MemSobolevZeroOn k p U hk hp hfin (u + v) := by
   refine ⟨⟨hu.1.1.add hv.1.1,
     (sobolevNorm_add_le U.isOpen hp hu.1 hv.1).trans_lt (ENNReal.add_lt_top.2 ⟨hu.1.2, hv.1.2⟩)⟩,
     fun ε hε => ?_⟩
@@ -225,11 +236,11 @@ private theorem memZero_add {k : ℕ} {p : ℝ≥0∞} {U : TopologicalSpace.Ope
     ((ENNReal.add_lt_add huφ hvψ).trans_eq (ENNReal.add_halves ε))
 
 private theorem memZero_smul {k : ℕ} {p : ℝ≥0∞} {U : TopologicalSpace.Opens (E n)}
-    {hk : 1 ≤ k} {hp : 1 ≤ p} {hf : p < ⊤} {u : E n → ℝ}
-    (hu : MemSobolevZeroOn k p U hk hp hf u) (c : ℝ) :
-    MemSobolevZeroOn k p U hk hp hf (c • u) := by
+    {hk : 1 ≤ k} {hp : 1 ≤ p} {hfin : p < ⊤} {u : E n → ℝ}
+    (hu : MemSobolevZeroOn k p U hk hp hfin u) (c : ℝ) :
+    MemSobolevZeroOn k p U hk hp hfin (c • u) := by
   by_cases hc : c = 0
-  · simpa [hc] using memZero_zero (U := U) hk hp hf
+  · simpa [hc] using memZero_zero (U := U) hk hp hfin
   refine ⟨⟨hu.1.1.const_smul c, ?_⟩, fun ε hε => ?_⟩
   · rw [sobolevNorm_smul U.isOpen hu.1]
     exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top hu.1.2
@@ -256,15 +267,16 @@ def sobolevZeroSubmodule (k : ℕ) (p : ℝ≥0∞) (U : TopologicalSpace.Opens 
   add_mem' {u v} hu hv := by
     change MemSobolevZeroOn k p U hk hp hfin ⇑(u + v)
     rw [memZero_congr (Lp.coeFn_add u v)]
-    exact memZero_add (hk := hk) (hp := hp) (hf := hfin) hu hv
+    exact memZero_add (hk := hk) (hp := hp) (hfin := hfin) hu hv
   smul_mem' c u hu := by
     change MemSobolevZeroOn k p U hk hp hfin ⇑(c • u)
     rw [memZero_congr (Lp.coeFn_smul c u)]
-    exact memZero_smul (hk := hk) (hp := hp) (hf := hfin) hu c
+    exact memZero_smul (hk := hk) (hp := hp) (hfin := hfin) hu c
 
 /-- **Zero-boundary Sobolev space `W^{k,p}_0(U)`.** For open `U ⊆ ℝⁿ`, `k ≥ 1` and
 `1 ≤ p < ∞`, the almost-everywhere equivalence classes in `L^p(U)` satisfying
 `MemSobolevZeroOn`: those in the closure of `C_c^∞(U)` with respect to the sum Sobolev norm.
+Evans uses an equivalent Sobolev norm for this closure, so the resulting space is the same.
 
 Source: [L. C. Evans, *Partial Differential Equations* (§5.2.2, p. 259)][evans2010pde];
 [H. Brezis, *Functional Analysis, Sobolev Spaces and Partial Differential Equations*
@@ -314,11 +326,12 @@ noncomputable instance instNormedAddCommGroup :
 
 /-- For open `U ⊆ ℝⁿ`, `k ≥ 1` and `1 ≤ p < ∞`, the norm on `W^{k,p}_0(U)` is the finite
 sum `sobolevNorm` of the `L^p(U)` norms of the weak derivatives of orders at most `k`,
-computed on a representative of the almost-everywhere equivalence class. The sum convention is
-that of `sobolevNorm`.
+computed on a representative of the almost-everywhere equivalence class. Evans uses the
+equivalent norm `(∑_{|α| ≤ k} ‖D^α u‖_{L^p(U)}^p)^{1/p}`.
 
-Source: [L. C. Evans, *Partial Differential Equations* (§5.2.2, p. 259)][evans2010pde]
-(for the inherited Sobolev norm). -/
+Source: [H. Brezis, *Functional Analysis, Sobolev Spaces and Partial Differential Equations*
+(§9.1, p. 271; p. 263 for order one)][brezis2011functional] (sum norm);
+[L. C. Evans, *Partial Differential Equations* (§5.2.2, p. 259)][evans2010pde] (equivalent norm). -/
 theorem norm_eq (u : SobolevZero k p U hk hp hfin) : ‖u‖ = (sobolevNorm k p U u.1).toReal := rfl
 
 noncomputable instance instNormedSpace : NormedSpace ℝ (SobolevZero k p U hk hp hfin) where
@@ -330,8 +343,10 @@ noncomputable instance instNormedSpace : NormedSpace ℝ (SobolevZero k p U hk h
 
 /-- The continuous inclusion `W^{k,p}_0(U) → L^p(U)` for open `U ⊆ ℝⁿ`, `k ≥ 1` and
 `1 ≤ p < ∞`, sending each element to the same almost-everywhere equivalence class.
+Continuity is derived here from the order-zero term of the Sobolev norm.
 
-Source: [L. C. Evans, *Partial Differential Equations* (§5.2.2, p. 259)][evans2010pde]. -/
+Source: [H. Brezis, *Functional Analysis, Sobolev Spaces and Partial Differential Equations*
+(§9.1, p. 271)][brezis2011functional] (the order-zero term in the sum norm). -/
 noncomputable def toLp [Fact (1 ≤ p)] :
     SobolevZero k p U hk hp hfin →L[ℝ] Lp ℝ p (volume.restrict (U : Set (E n))) := by
   let L : SobolevZero k p U hk hp hfin →ₗ[ℝ] Lp ℝ p (volume.restrict (U : Set (E n))) :=
@@ -360,7 +375,7 @@ abbrev SobolevDual (p : ℝ≥0∞) (U : TopologicalSpace.Opens (E n))
 `‖v‖_{W^{1,p}(U)} ≤ 1`. No absolute value is needed on this symmetric unit ball.
 
 Source: [H. Brezis, *Functional Analysis, Sobolev Spaces and Partial Differential Equations*
-(§9.4, pp. 287–291)][brezis2011functional]. -/
+(§1.1, eq. (5), p. 3)][brezis2011functional]. -/
 theorem sobolevDual_norm_eq_sSup {p : ℝ≥0∞} {U : TopologicalSpace.Opens (E n)}
     {hp : 1 < p} {hfin : p < ⊤} (F : SobolevDual p U hp hfin) :
     ‖F‖ = sSup {r | ∃ v, ‖v‖ ≤ 1 ∧ F v = r} := by
@@ -382,7 +397,8 @@ theorem sobolevDual_norm_eq_sSup {p : ℝ≥0∞} {U : TopologicalSpace.Opens (E
 
 /-- For open `U ⊆ ℝⁿ` and `1 < p < ∞`, each `g ∈ L^{p'}(U)` defines an element of
 `W^{-1,p'}(U)`, where `p' = p / (p - 1)`; the map restricts the Hölder pairing on
-`L^{p'}(U) × L^p(U)` to `W^{1,p}_0(U)` in the second variable.
+`L^{p'}(U) × L^p(U)` to `W^{1,p}_0(U)` in the second variable. Continuity of the resulting
+functional is derived here by composing the pairing with the continuous inclusion into `L^p(U)`.
 
 Source: [H. Brezis, *Functional Analysis, Sobolev Spaces and Partial Differential Equations*
 (§9.4, pp. 287–291)][brezis2011functional]. -/
