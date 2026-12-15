@@ -1,6 +1,6 @@
 # Larsen–Pink inductive step for symmetric subsets
 
-Let $M \ge 1$, let $k$ be an algebraically closed field, and let $\mathbf{G}$ be an algebraic group over $k$ of [complexity](has-algebraic-group-complexity.md) at most $M$. Let $A \subseteq \mathbf{G}(k)$ be a finite symmetric subset ($A=A^{-1}$). Let $V^-,V^+ \subseteq \mathbf{G}$ be [subvarieties](is-zariski-closed-in.md) of [complexity](has-variety-complexity.md) at most $M$, and write $d^-=\dim V^-$ and $d^+=\dim V^+$. Suppose that
+Let $M \ge 1$, let $k$ be an algebraically closed field, and let $\mathbf{G}$ be an algebraic group over $k$ of complexity at most $M$. Let $A \subseteq \mathbf{G}(k)$ be a finite symmetric subset ($A=A^{-1}$). Let $V^-,V^+ \subseteq \mathbf{G}$ be subvarieties of complexity at most $M$, and write $d^-=\dim V^-$ and $d^+=\dim V^+$. Suppose that
 
 $$
 0 < d^- \le d^+ < \dim \mathbf{G}.
@@ -37,9 +37,6 @@ Here $A^4$ is the four-fold [product set](../product-growth-in-special-linear-gr
 
 ## Depends on
 
-- [Has Algebraic Group Complexity](has-algebraic-group-complexity.md)
-- [Has Variety Complexity](has-variety-complexity.md)
-- [Is Zariski Closed In](is-zariski-closed-in.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Product set of a finite set](../product-growth-in-special-linear-groups-over-fin/aimcombinatorics0241-prod-set.md)
 
@@ -49,10 +46,14 @@ Here $A^4$ is the four-fold [product set](../product-growth-in-special-linear-gr
 
 ## Expansion
 
-- Define essential products and $O_M(1)$-generic points (Breuillard–Green–Tao 2011, Section 3).
-- Prove that the composition of two regular maps of complexity at most $M$ is a regular map of complexity $O_M(1)$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Composition]).
-- Prove that the image and the preimage of a variety of complexity at most $M$ under a regular map of complexity at most $M$ are constructible sets of complexity $O_M(1)$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Composition]).
-- Prove that for varieties $V, W$ of complexity at most $M$ and a subvariety $S$ of $V \times W$ of complexity at most $M$ with $\dim S < \dim V + \dim W$, for $O_M(1)$-generic $v \in V$ the fibre $\{w \in W : (v,w) \in S\}$ has complexity $O_M(1)$ and dimension $< \dim W$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Slicing lemma]).
+- Define varieties of complexity at most $M$: sets $V\setminus W\subseteq\mathbb P^n(k)$ where $V$ and $W$ are projective varieties of complexity at most $M$, that is, common zero sets in $\mathbb P^n(k)$ of $m$ homogeneous polynomials of degree at most $M$ with $0\le n,m\le M$ (Breuillard, Green and Tao, 2011, Section 3, definition of varieties).
+- Define constructible sets of complexity at most $M$: Boolean combinations of at most $M$ projective varieties of complexity at most $M$ (Breuillard, Green and Tao, 2011, Section 3, definition of varieties).
+- Define regular maps of complexity at most $M$: for varieties $V\subseteq\mathbb P^n(k)$ and $W\subseteq\mathbb P^m(k)$ of complexity at most $M$, maps $f:V\to W$ such that $V$ is covered by at most $M$ varieties $V_j$ of complexity at most $M$, each $f(V_j)$ lies in a standard affine chart of $\mathbb P^m(k)$, and on $V_j$ the map $f$ is $(P_{j,1}/Q_{j,1},\ldots,P_{j,m}/Q_{j,m})$ with homogeneous polynomials $P_{j,l},Q_{j,l}$ of equal degree at most $M$ and $Q_{j,l}$ nonvanishing on $V_j$ (Breuillard, Green and Tao, 2011, Section 3, definition of regular maps).
+- Define algebraic groups of complexity at most $M$: varieties of complexity at most $M$ that are groups whose multiplication and inversion are regular maps of complexity at most $M$ (Breuillard, Green and Tao, 2011, Section 3, definition of algebraic groups).
+- Define essential products and $O_M(1)$-generic points (Breuillard, Green and Tao, 2011, Section 3).
+- Prove that the composition of two regular maps of complexity at most $M$ is a regular map of complexity $O_M(1)$ (Breuillard, Green and Tao, 2011, Section 3, Lemma [Composition]).
+- Prove that the image and the preimage of a variety of complexity at most $M$ under a regular map of complexity at most $M$ are constructible sets of complexity $O_M(1)$ (Breuillard, Green and Tao, 2011, Section 3, Lemma [Composition]).
+- Prove that for varieties $V, W$ of complexity at most $M$ and a subvariety $S$ of $V \times W$ of complexity at most $M$ with $\dim S < \dim V + \dim W$, for $O_M(1)$-generic $v \in V$ the fibre $\{w \in W : (v,w) \in S\}$ has complexity $O_M(1)$ and dimension $< \dim W$ (Breuillard, Green and Tao, 2011, Section 3, Lemma [Slicing lemma]).
 
 ## Sources
 

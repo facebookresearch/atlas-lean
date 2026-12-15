@@ -1,6 +1,6 @@
 # Product-conjugation phenomenon for varieties
 
-Let $M \ge 1$, let $k$ be an algebraically closed field, and let $\mathbf{G}$ be an algebraic group over $k$ of [complexity](has-algebraic-group-complexity.md) at most $M$. Let $V,W \subseteq \mathbf{G}$ be [algebraic varieties](is-zariski-closed-in.md) of [complexity](has-variety-complexity.md) at most $M$ with
+Let $M \ge 1$, let $k$ be an algebraically closed field, and let $\mathbf{G}$ be an algebraic group over $k$ of complexity at most $M$. Let $V,W \subseteq \mathbf{G}$ be algebraic varieties of complexity at most $M$ with
 
 $$
 0 < \dim V,\dim W < \dim \mathbf{G}.
@@ -34,9 +34,6 @@ For the essential product $(V^a \cdot W)^{\mathrm{ess}}$ in alternative 2, the d
 
 ## Depends on
 
-- [Has Algebraic Group Complexity](has-algebraic-group-complexity.md)
-- [Has Variety Complexity](has-variety-complexity.md)
-- [Is Zariski Closed In](is-zariski-closed-in.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 
 ## Proof depends on
@@ -45,7 +42,9 @@ None.
 
 ## Expansion
 
-Prove that for varieties $V, W$ of complexity at most $M$ and a regular map $\phi: V \to W$ of complexity at most $M$ there are an $O_M(1)$-Zariski open subset $V' \subseteq V$ and a subvariety $W' \subseteq W$ of dimension at most $\dim V$ such that $\phi(V') \subseteq W'$ and, for every $w \in W'$, the set $\{v \in V' : \phi(v) = w\}$ is a constructible set of complexity $O_M(1)$ and dimension at most $\dim V - \dim W'$ (Breuillard–Green–Tao 2011, Section 3, dimension lemma).
+- Define varieties of complexity at most $M$: sets $V\setminus W\subseteq\mathbb P^n(k)$ where $V$ and $W$ are projective varieties of complexity at most $M$, that is, common zero sets in $\mathbb P^n(k)$ of $m$ homogeneous polynomials of degree at most $M$ with $0\le n,m\le M$ (Breuillard, Green and Tao, 2011, Section 3, definition of varieties).
+- Define algebraic groups of complexity at most $M$: varieties of complexity at most $M$ that are groups whose multiplication and inversion are regular maps of complexity at most $M$ (Breuillard, Green and Tao, 2011, Section 3, definition of algebraic groups).
+- Prove that for varieties $V, W$ of complexity at most $M$ and a regular map $\phi: V \to W$ of complexity at most $M$ there are an $O_M(1)$-Zariski open subset $V' \subseteq V$ and a subvariety $W' \subseteq W$ of dimension at most $\dim V$ such that $\phi(V') \subseteq W'$ and, for every $w \in W'$, the set $\{v \in V' : \phi(v) = w\}$ is a constructible set of complexity $O_M(1)$ and dimension at most $\dim V - \dim W'$ (Breuillard, Green and Tao, 2011, Section 3, dimension lemma).
 
 ## Sources
 
