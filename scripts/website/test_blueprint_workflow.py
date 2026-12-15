@@ -13,11 +13,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest import mock
 
 import yaml
 
-from scripts.graph import graph_folder, next_task
+from scripts.graph import graph_folder, work_tasks
 
 ROOT = Path(__file__).resolve().parents[2]
 # The card files, whose presence in the build's list and on disk the card job's own test checks
@@ -907,8 +906,8 @@ elif "/compare/" in path:
         self.assertIn("set -euo pipefail", script)
         self.assertIn('uv run --locked --project "$AUTOFORM" autoform work list "$GRAPH_DIR" --json', script)
         self.assertIn("cp build/tasks.json site-src/tasks.json", script)
-        # The format it accepts is the one next_task.py reads.
-        self.assertIn(f'.schema != "{next_task.SCHEMA}"', script)
+        # The format it accepts is the one work_tasks.py reads.
+        self.assertIn(f'.schema != "{work_tasks.LIST_SCHEMA}"', script)
         self.assertNotIn("continue-on-error", step)
         self.assertNotIn("if", step)
         names = [s.get("name") for s in self.steps]
@@ -956,17 +955,12 @@ elif "/compare/" in path:
             result = subprocess.run(["bash", "-c", script], cwd=root, text=True, capture_output=True, check=False)
             self.assertEqual(result.returncode, 0, result.stderr)
             published = json.loads((root / "site-src" / "graph-tasks.json").read_text())
-            self.assertEqual(published, {"schema": next_task.GRAPH_SCHEMA, "commit": "c" * 40,
+            self.assertEqual(published, {"schema": "atlas-graph-tasks/v1", "commit": "c" * 40,
                                          "commit_date": "2026-11-27", "nodes": [
                                              {"node_id": "Algebra/a", "title": "A",
                                               "page": "roadmap/Algebra/index.html#a"},
                                              {"node_id": "Algebra/c", "title": "C", "page": None},
                                              {"node_id": "Algebra/d", "title": "D", "page": None}]})
-            # next_task.py reads what the step writes.
-            with mock.patch.object(next_task, "request", lambda url: json.dumps(published).encode()):
-                self.assertEqual([item["node_id"] for item in next_task.load_graph({"commit": "c" * 40,
-                                                                                    "commit_date": "2026-11-27"})],
-                                 ["Algebra/a", "Algebra/c", "Algebra/d"])
             # A cross-pool overlap is rejected before replacing the last usable graph list.
             overlap = dict(nodes[2], status="not_ready", title="B")
             index.write_text(json.dumps({"schema": "autoform-dag-search/v1", "nodes": [overlap]}))
@@ -1022,7 +1016,7 @@ elif "/compare/" in path:
         return root, result, git("rev-parse", "--verify", "HEAD"), git("log", "-1", "--format=%cI", "HEAD", "--")
 
     def test_tasks_json_is_autoforms_list_with_the_commit(self):
-        work = {"schema": next_task.SCHEMA, "open_statements": False, "source_revision": "f" * 64,
+        work = {"schema": work_tasks.LIST_SCHEMA, "open_statements": False, "source_revision": "f" * 64,
                 "items": [{"article_id": "af_" + "0" * 24, "node_id": "Algebra/t", "phase": "proof", "ready": True,
                            "state": "can_prove", "lean_targets": [{"declaration": "Ext.t", "source_file": None}]}]}
         root, result, commit, date = self.run_task_step(json.dumps(work))
@@ -1035,7 +1029,7 @@ elif "/compare/" in path:
         self.assertEqual((root / "build" / "tasks.json").read_text(), (root / "site-src" / "tasks.json").read_text())
 
     def test_a_file_named_head_leaves_the_task_list_whole(self):
-        work = {"schema": next_task.SCHEMA, "open_statements": False, "source_revision": "f" * 64,
+        work = {"schema": work_tasks.LIST_SCHEMA, "open_statements": False, "source_revision": "f" * 64,
                 "items": [{"article_id": "af_" + "0" * 24, "node_id": "Algebra/t", "phase": "proof", "ready": True,
                            "state": "can_prove", "lean_targets": [{"declaration": "Ext.t", "source_file": None}]}]}
         root, result, commit, date = self.run_task_step(json.dumps(work), files={"HEAD": "x\n"})
@@ -1043,23 +1037,23 @@ elif "/compare/" in path:
         published = json.loads((root / "site-src" / "tasks.json").read_text())
         self.assertTrue(date)
         self.assertEqual((published["commit"], published["commit_date"]), (commit, date))
-        next_task.load_tasks(str(root / "site-src" / "tasks.json"))
+        work_tasks.load_list(str(root / "site-src" / "tasks.json"))
 
     def test_a_refused_or_unknown_task_list_fails_the_build(self):
         task = {"article_id": "af_" + "0" * 24, "node_id": "Algebra/t", "phase": "proof", "ready": True,
                 "state": "can_prove", "lean_targets": [{"declaration": "Ext.t", "source_file": None}]}
 
         def listing(*items: dict) -> str:
-            return json.dumps({"schema": next_task.SCHEMA, "items": list(items)})
+            return json.dumps({"schema": work_tasks.LIST_SCHEMA, "items": list(items)})
 
         def picked(output: str) -> bool:
-            # Whether next_task.py reads the list, as the step would publish it.
+            # Whether work_tasks.py reads the list, as the step would publish it.
             with tempfile.TemporaryDirectory() as folder:
                 path = Path(folder) / "tasks.json"
                 path.write_text(output)
                 try:
-                    next_task.load_tasks(str(path))
-                except next_task.Failure:
+                    work_tasks.load_list(str(path))
+                except work_tasks.Failure:
                     return False
                 return True
 
@@ -1082,7 +1076,7 @@ elif "/compare/" in path:
         # article id twice.
         for output, status in (("", 2), ("", 0), (good + "\n" + good, 0),
                                (json.dumps({"schema": "autoform-work/v3", "items": [task]}), 0),
-                               (json.dumps({"schema": next_task.SCHEMA}), 0), (listing(), 0),
+                               (json.dumps({"schema": work_tasks.LIST_SCHEMA}), 0), (listing(), 0),
                                *((listing(bad), 0) for bad in broken),
                                (listing(task, {**task, "node_id": "A/u"}), 0),
                                (listing(task, {**task, "article_id": "af_" + "1" * 24}), 0)):
