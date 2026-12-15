@@ -28,7 +28,7 @@ energy is ∑_{k:σ_k=true} ε_k − ½∑_k ε_k. Signed real coupling and fiel
 zero band energies and arbitrary real β are included; the physical spectral
 expansion uses N ≥ 2.
 
-## ii. Main results
+## ii. Key results
 
 * `spinThermalOperator_physicalStateProjector`: exponential action on physical states.
 * `spinThermalOperator_resolution`: the actual thermal-operator resolution.
@@ -80,8 +80,10 @@ The band is ε_k = 2√((h−J Re λ_k)²+J²(Im λ_k)²), with
 The matrices act on the original N-qubit computational space.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-((280)–(284), (287), pp. 66–67)][mbeng2024quantumIsing]. The physical configuration
-exponential equation is derived here, with odd lengths and zero/negative-axis charts included. -/
+((280)–(284), (287), pp. 66–67)][mbeng2024quantumIsing].
+The source uses even lengths, J > 0 and a nonsingular Bogoliubov chart. The physical
+configuration exponential equation, odd lengths, arbitrary real β,J,h and zero/negative-axis
+charts are derived here. -/
 theorem spinThermalOperator_physicalStateProjector (n : ℕ) (hn : 1 ≤ n) (β J h : ℝ)
     (odd : Bool) (config : ZMod (n + 1) → Bool) :
     spinThermalOperator n β J h * physicalStateProjector J h odd config =
@@ -114,8 +116,10 @@ E_q(σ) = ∑_{k:σ_k=true} ε_k − ½∑_k ε_k. The band energy is
 for q=0 and exp(2πi k/N) for q=1. Zero physical projections remain in the sums.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-((280)–(284), (287), pp. 66–67)][mbeng2024quantumIsing]. The physical configuration
-resolution, including arbitrary real J,h and odd lengths, is derived here. -/
+((280)–(284), (287), pp. 66–67)][mbeng2024quantumIsing].
+The source uses even lengths, J > 0 and a nonsingular Bogoliubov chart. The physical
+configuration resolution, odd lengths, arbitrary real β,J,h and zero/negative-axis charts are
+derived here. -/
 theorem spinThermalOperator_resolution (n : ℕ) (hn : 1 ≤ n) (β J h : ℝ) :
     spinThermalOperator n β J h =
       (∑ config : ZMod (n + 1) → Bool,
@@ -146,9 +150,10 @@ in either sector is 2^(N−1). Equal energies retain separate configurations.
 This is the actual matrix-exponential trace, prior to the explicit vacuum-parity product formula.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-((280)–(291), pp. 66–67)][mbeng2024quantumIsing]. The weighted configuration sum and the
-odd-length/signed-coupling extensions are derived here. The source's thermal BdG energy
-in (283)–(291) is half the band energy ε_k used here. -/
+((280)–(291), pp. 66–67)][mbeng2024quantumIsing].
+The source uses even lengths, J > 0 and a nonsingular Bogoliubov chart. The weighted
+configuration sum, odd lengths, arbitrary real β,J,h and zero/negative-axis charts are derived
+here. The source's thermal BdG energy in (283)–(291) is half the band energy ε_k used here. -/
 theorem spinPartitionFunction_configurations (n : ℕ) (hn : 1 ≤ n) (β J h : ℝ) :
     spinPartitionFunction n β J h =
       (∑ config : ZMod (n + 1) → Bool,

@@ -28,7 +28,7 @@ The proofs transport the original parity through the site, Fourier and
 Bogoliubov operators. Real coupling and field may have either sign, and zero
 band energies are included. The projected spin-Hamiltonian results use N ≥ 2.
 
-## ii. Main results
+## ii. Key results
 
 * `parity_bogoliubov`: the original spin parity anticommutes with each canonical fermion.
 * `physicalStateProjector_idempotent`, `physicalStateProjector_hermitian`: physical projections.
@@ -130,8 +130,9 @@ Here c̃_k = N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j and c_j = (a_j + i b_j
 The equality includes signed J,h, zero w_k and the negative-real-axis chart.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§2, (27)–(28), p. 10; §3, (62), p. 15)][mbeng2024quantumIsing]. The canonical-mode
-consequence on the original spin space and the singular charts are derived here. -/
+(§2, (27)–(28), p. 10; §3, (62), p. 15)][mbeng2024quantumIsing].
+The source uses even lengths, J > 0 and the nonsingular chart (56). Original-spin-space
+anticommutation, odd lengths, signed J,h and zero/negative-axis charts are derived here. -/
 theorem parity_bogoliubov (J h : ℝ) (odd : Bool) (k : ZMod N) :
     parity N * bogoliubovAnnihilation J h odd k =
       -(bogoliubovAnnihilation J h odd k * parity N) := by
@@ -223,8 +224,9 @@ Here σ ranges over ZMod N → Bool, E_q(σ) selects each canonical occupation a
 Q_q(σ) = P_q E_q(σ) on the original spin space; zero projections remain in the sum.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing]. This projected
-configuration resolution is derived here from the original spin-space matrices. -/
+(§2, (31)–(33), p. 11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The source uses even lengths, J > 0 and the nonsingular chart (56). This projected
+configuration resolution, including odd lengths, signed J,h and singular charts, is derived here. -/
 theorem physicalStateProjector_sum (J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, physicalStateProjector J h odd config) =
       parityProjector N odd := by
@@ -306,8 +308,9 @@ E_q(σ) = ∏_k (γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k) on the ori
 This statement does not yet identify which configurations have nonzero physical projection.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§2, (27)–(33), pp. 10–11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The physical
-configuration ranges and their dimensions are derived here. -/
+(§2, (27)–(33), pp. 10–11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The source uses even lengths, J > 0 and the nonsingular chart (56). The physical
+configuration ranks, odd lengths, signed J,h and zero/negative-axis charts are derived here. -/
 lemma physicalStateProjector_rank (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') = 0 ∨
       Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin') = 1 := by
@@ -368,8 +371,9 @@ E_q(σ) = ∏_k (γ_k†γ_k if σ_k=true, otherwise I−γ_k†γ_k). Each summ
 The explicit configuration-parity rule and exceptional-mode vacuum sign are separate results.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§2, pp. 10–11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration
-projection count is derived here from the original spin-space traces. -/
+(§2, pp. 10–11; §3, (62)–(64), p. 15)][mbeng2024quantumIsing].
+The source uses even lengths, J > 0 and the nonsingular chart (56). The original-spin
+configuration count, odd lengths, signed J,h and zero/negative-axis charts are derived here. -/
 lemma physicalStateProjector_total_rank (J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool,
       Module.finrank ℂ (LinearMap.range (physicalStateProjector J h odd config).toLin')) =
