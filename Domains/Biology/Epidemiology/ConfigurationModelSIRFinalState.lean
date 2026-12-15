@@ -332,16 +332,28 @@ private theorem not_bad_of_good (x₀ : Fin n → Fin 3) (J K : ℕ) (a c : ℝ)
     linarith
   · exact hbad hfree
 
-private theorem toReal_toOuterMeasure_dev_le {α : Type*} [Fintype α] (q : PMF α) (g : α → ℝ)
-    (g₀ : ℝ)
-    {a B : ℝ} (ha : 0 < a) (hB : expect q (fun s => (g s - g₀) ^ 2) ≤ B) :
+private theorem toReal_toOuterMeasure_dev_le {α : Type*} [Finite α] [MeasurableSpace α]
+    [MeasurableSingletonClass α] (q : PMF α) (g : α → ℝ) (g₀ : ℝ)
+    {a B : ℝ} (ha : 0 < a) (hB : PMF.expect q (fun s => (g s - g₀) ^ 2) ≤ B) :
     (q.toOuterMeasure {s | a ≤ |g s - g₀|}).toReal ≤ B / a ^ 2 :=
   (toOuterMeasure_le_expect_sq q (fun s => g s - g₀) ha).trans
     (div_le_div_of_nonneg_right hB (by positivity))
 
--- **The master inequality at a fixed size.** If the deterministic inequalities `hD1` and `hD2`
--- hold, the stopped chain ends badly with probability at most the sum of the Chebyshev bounds of
--- its martingale functions at deviation `a`.
+/-- **Bad final states of the stopped chain, at a fixed size.** Let `β > 0`, `ρ ≥ 0`, let `x₀`
+be initial vertex states, let `J, K ∈ ℕ`, `a > 0` and `c ∈ ℝ`. Write `X₀` for the number of
+half-edges, `π_k = survProd X₀ k J`, `n_S` for the number of susceptible vertices of `x₀`, `S_k`
+for the number of them of degree `k`, `R` for the number of half-edges at vertices `i` with
+`x₀ i = 2`, and `Σ = ∑_{i < J} 1 / survProd X₀ 1 i` (`sumInv`). Assume `2 K + 4 + 2 J ≤ X₀`,
+`X₀ - 2 J - ∑_{k ≤ K} k π_k (S_k - a) - π_1 (R - a) - π_1 ((ρ / β) Σ - a) < 1` and
+`n_S - c ≤ ∑_{k ≤ K} π_k (S_k - a)`. Then the probability that the stopped chain with
+`Fmin = X₀ - 2 J` (`stopFinal`), started from `(x₀, all half-edges)`, ends with fewer than
+`n_S - c` susceptible vertices or with a free half-edge at an infective vertex is at most
+`∑_{k ≤ K} (2 / π_k)² X₀ / (2 a²) + (2 / π_1)² X₀ / (2 a²) +
+(((2 + ρ / β) / π_1)² X₀ / 2 + ∑_v (d_v / π_1)²) / a²`, where the last sum runs over the vertices
+`v` with `x₀ v ≠ 2`.
+
+Source: derived here, from Chebyshev's inequality (`toOuterMeasure_le_expect_sq`) for the
+functions `suscRatio k`, `r0Ratio` and `zFun` at the end of the stopped chain. -/
 theorem stopFinal_bad_le (hβ : 0 < β) (hρ : 0 ≤ ρ) (x₀ : Fin n → Fin 3) (J K : ℕ) (a c : ℝ)
     (ha : 0 < a) (hJ : 2 * K + 4 + 2 * J ≤ Fintype.card (HalfEdge d))
     (hD1 : (Fintype.card (HalfEdge d) : ℝ) - 2 * J -
@@ -388,7 +400,8 @@ theorem stopFinal_bad_le (hβ : 0 < β) (hρ : 0 ≤ ρ) (x₀ : Fin n → Fin 3
     refine (MeasureTheory.measure_union_le _ _).trans (add_le_add ?_ le_rfl)
     refine (MeasureTheory.measure_union_le _ _).trans (add_le_add ?_ le_rfl)
     exact MeasureTheory.measure_biUnion_finset_le _ _
-  have hfin : ∀ S : Set (AnnState d), q.toOuterMeasure S ≠ ∞ := fun S => toOuterMeasure_ne_top q S
+  have hfin : ∀ S : Set (AnnState d), q.toOuterMeasure S ≠ ∞ := fun S =>
+    PMF.toOuterMeasure_ne_top q S
   have hreal : (q.toOuterMeasure Bad).toReal ≤
       ∑ k ∈ range (K + 1), (q.toOuterMeasure (Dk k)).toReal + (q.toOuterMeasure Dr).toReal +
         (q.toOuterMeasure Dz).toReal := by

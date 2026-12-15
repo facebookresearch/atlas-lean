@@ -25,3 +25,16 @@ example : (matchingsOn (Finset.univ : Finset (Fin 4))).card =
     3 * (matchingsOn (erase₂ (Finset.univ : Finset (Fin 4)) 0 1)).card := by
   rw [card_matchingsOn_eq_mul (Finset.mem_univ 0) (Finset.mem_univ 1) (by decide)]
   simp
+
+-- Revealing the partner of `0` in `{0, 1, 2, 3}`, with `g τ` the partner of `0`: the three perfect
+-- matchings pair `0` with `1`, `2` and `3`, and each side of the identity is `1 + 2 + 3 = 6`.
+example :
+    ∑ τ ∈ matchingsOn (Finset.univ : Finset (Fin 4)), ((τ 0 : Fin 4) : ℕ) = 6 ∧
+      ∑ h' ∈ (Finset.univ : Finset (Fin 4)).erase 0,
+        ∑ τ' ∈ matchingsOn (erase₂ (Finset.univ : Finset (Fin 4)) 0 h'),
+          (((τ' * Equiv.swap 0 h') 0 : Fin 4) : ℕ) = 6 ∧
+      ∑ τ ∈ matchingsOn (Finset.univ : Finset (Fin 4)), ((τ 0 : Fin 4) : ℕ) =
+        ∑ h' ∈ (Finset.univ : Finset (Fin 4)).erase 0,
+          ∑ τ' ∈ matchingsOn (erase₂ (Finset.univ : Finset (Fin 4)) 0 h'),
+            (((τ' * Equiv.swap 0 h') 0 : Fin 4) : ℕ) :=
+  ⟨by decide, by decide, sum_matchingsOn_eq (Finset.mem_univ 0) _⟩

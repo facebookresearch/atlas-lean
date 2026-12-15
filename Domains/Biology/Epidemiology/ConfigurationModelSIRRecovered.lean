@@ -50,7 +50,7 @@ private theorem expect_annKernel_sq_le' {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : A
     (hrec : ∀ v, s.1 v = 1 → |g (Function.update s.1 v 2, s.2) - g s| ≤ b v)
     (hfire : ∀ h ∈ s.2, s.1 h.1 = 1 → ∀ h' ∈ s.2.erase h,
       |g (infectAt s.1 h'.1, erase₂ s.2 h h') - g s| ≤ C) :
-    expect (annKernel hβ hρ s) (fun s' => (g s' - g s) ^ 2) ≤
+    PMF.expect (annKernel hβ hρ s) (fun s' => (g s' - g s) ^ 2) ≤
       (C ^ 2 * (β * freeInf s) + ∑ v ∈ univ.filter (fun v => s.1 v = 1), ρ * b v ^ 2) /
         totalRate (annRate β ρ) s := by
   have hWpos : 0 < totalRate (annRate β ρ) s :=
@@ -84,7 +84,7 @@ private theorem expect_annKernel_sq_le' {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : A
 variance. -/
 private theorem expect_annKernel_recPot {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : AnnState d}
     (hW : totalRate (annRate β ρ) s ≠ 0) (b : Fin n → ℝ) :
-    expect (annKernel hβ hρ s)
+    PMF.expect (annKernel hβ hρ s)
         (fun s' => ∑ v ∈ univ.filter (fun v => s'.1 v ≠ 2), b v ^ 2) =
       ∑ v ∈ univ.filter (fun v => s.1 v ≠ 2), b v ^ 2 -
         (∑ v ∈ univ.filter (fun v => s.1 v = 1), ρ * b v ^ 2) / totalRate (annRate β ρ) s := by
@@ -146,13 +146,13 @@ private theorem expect_stopFinal_sq_le' (hβ : 0 < β) (hρ : 0 ≤ ρ) {Fmin : 
     (P : AnnState d → Prop)
     (hP : ∀ s, P s → ∀ s' ∈ (stopKernel hβ.le hρ Fmin s).support, P s')
     (g : AnnState d → ℝ) (C : ℝ) (b : Fin n → ℝ)
-    (hmart : ∀ s, P s → ¬ IsStopped Fmin s → expect (annKernel hβ.le hρ s) g = g s)
+    (hmart : ∀ s, P s → ¬ IsStopped Fmin s → PMF.expect (annKernel hβ.le hρ s) g = g s)
     (hrec : ∀ s, P s → ¬ IsStopped Fmin s →
       ∀ v, s.1 v = 1 → |g (Function.update s.1 v 2, s.2) - g s| ≤ b v)
     (hfire : ∀ s, P s → ¬ IsStopped Fmin s → ∀ h ∈ s.2, s.1 h.1 = 1 → ∀ h' ∈ s.2.erase h,
       |g (infectAt s.1 h'.1, erase₂ s.2 h h') - g s| ≤ C)
     (s₀ : AnnState d) (hs₀ : P s₀) :
-    expect (stopFinal hβ.le hρ Fmin s₀) (fun s => (g s - g s₀) ^ 2) ≤
+    PMF.expect (stopFinal hβ.le hρ Fmin s₀) (fun s => (g s - g s₀) ^ 2) ≤
       C ^ 2 * s₀.2.card / 2 + ∑ v ∈ univ.filter (fun v => s₀.1 v ≠ 2), b v ^ 2 := by
   classical
   set c : AnnState d → ℝ := fun s => if IsStopped Fmin s then 0 else
@@ -163,30 +163,28 @@ private theorem expect_stopFinal_sq_le' (hβ : 0 < β) (hρ : 0 ≤ ρ) {Fmin : 
   have key := expect_sq_sub_add_le (stopKernel hβ.le hρ Fmin) P hP g c Ψ
     (fun s hs => by
       by_cases hst : IsStopped Fmin s
-      · simp [stopKernel, hst, expect_pure]
+      · simp [stopKernel, hst, PMF.expect_pure]
       · simp only [stopKernel, hst, ite_false]; exact hmart s hs hst)
     (fun s hs => by
       by_cases hst : IsStopped Fmin s
-      · simp [stopKernel, hst, expect_pure, c]
+      · simp [stopKernel, hst, PMF.expect_pure, c]
       · simp only [stopKernel, hst, ite_false, c]
         have hF : 2 ≤ s.2.card := by unfold IsStopped at hst; push Not at hst; omega
         exact expect_annKernel_sq_le' hF (totalRate_ne_zero_of_not_stopped hβ hρ hFmin hst) g C
           b (hrec s hs hst) (hfire s hs hst))
     (fun s hs => by
       by_cases hst : IsStopped Fmin s
-      · simp [stopKernel, hst, expect_pure, c, Ψ]
+      · simp [stopKernel, hst, PMF.expect_pure, c, Ψ]
       · simp only [stopKernel, hst, ite_false, c, Ψ]
         have hF : 2 ≤ s.2.card := by unfold IsStopped at hst; push Not at hst; omega
         have hW := totalRate_ne_zero_of_not_stopped hβ hρ hFmin hst
-        have h1 : expect (annKernel hβ.le hρ s) (fun s' => C ^ 2 * (s'.2.card : ℝ) / 2 +
+        have h1 : PMF.expect (annKernel hβ.le hρ s) (fun s' => C ^ 2 * (s'.2.card : ℝ) / 2 +
             ∑ v ∈ univ.filter (fun v => s'.1 v ≠ 2), b v ^ 2) =
-            C ^ 2 * expect (annKernel hβ.le hρ s) (fun s' => (s'.2.card : ℝ)) / 2 +
-              expect (annKernel hβ.le hρ s)
+            C ^ 2 * PMF.expect (annKernel hβ.le hρ s) (fun s' => (s'.2.card : ℝ)) / 2 +
+              PMF.expect (annKernel hβ.le hρ s)
                 (fun s' => ∑ v ∈ univ.filter (fun v => s'.1 v ≠ 2), b v ^ 2) := by
-          rw [expect_add]
-          congr 1
-          unfold MathlibExt.Probability.KernelMartingale.expect
-          rw [mul_sum, sum_div]
+          rw [PMF.expect_eq_sum, PMF.expect_eq_sum, PMF.expect_eq_sum, mul_sum, sum_div,
+            ← sum_add_distrib]
           exact sum_congr rfl fun s' _ => by ring
         rw [h1, expect_annKernel_card hF hW, expect_annKernel_recPot hW]
         have hWpos : 0 < totalRate (annRate β ρ) s :=
@@ -196,8 +194,8 @@ private theorem expect_stopFinal_sq_le' (hβ : 0 < β) (hρ : 0 ≤ ρ) {Fmin : 
         ring_nf
         exact le_rfl)
     s₀ hs₀ (annGrade s₀)
-  have hΨ : 0 ≤ expect (iterLaw (stopKernel hβ.le hρ Fmin) (annGrade s₀) s₀) Ψ :=
-    expect_nonneg _ fun s => by positivity
+  have hΨ : 0 ≤ PMF.expect (iterLaw (stopKernel hβ.le hρ Fmin) (annGrade s₀) s₀) Ψ :=
+    PMF.expect_nonneg fun s => by positivity
   have hΨ0 : Ψ s₀ = C ^ 2 * s₀.2.card / 2 + ∑ v ∈ univ.filter (fun v => s₀.1 v ≠ 2), b v ^ 2 :=
     rfl
   unfold stopFinal absorbLaw
@@ -205,7 +203,11 @@ private theorem expect_stopFinal_sq_le' (hβ : 0 < β) (hρ : 0 ≤ ρ) {Fmin : 
 
 /-! ### The invariant with the initial states -/
 
--- The annealed invariant together with: initially recovered vertices stay recovered.
+/-- **The invariant of the annealed chain with initial recoveries.** For initial vertex states
+`x₀`, an annealed state `(x, F)` satisfies it when it satisfies the invariant of the annealed chain
+(`AnnInv`) and `x i = 2` for every vertex `i` with `x₀ i = 2`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def AnnInvR (x₀ : Fin n → Fin 3) (s : AnnState d) : Prop :=
   AnnInv s ∧ ∀ i, x₀ i = 2 → s.1 i = 2
 
@@ -248,7 +250,10 @@ private theorem x₀_ne_two_of_infective {x₀ : Fin n → Fin 3} {s : AnnState 
 
 /-! ### Initially recovered free half-edges -/
 
--- The free half-edges of initially recovered vertices.
+/-- **Free half-edges of initially recovered vertices.** For initial vertex states `x₀` and an
+annealed state `(x, F)`, the number of half-edges in `F` whose vertex `i` has `x₀ i = 2`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def r0Count (x₀ : Fin n → Fin 3) (s : AnnState d) : ℕ := (s.2.filter fun h => x₀ h.1 = 2).card
 
 private theorem r0Count_fire {x₀ : Fin n → Fin 3} {s : AnnState d} (hs : AnnInvR x₀ s)
@@ -275,14 +280,18 @@ private theorem sum_partner_r0 {x₀ : Fin n → Fin 3} {s : AnnState d} (hs : A
   rw [← sum_filter, sum_const, nsmul_eq_mul, mul_one, r0Count, filter_erase,
     erase_eq_of_notMem hnot]
 
--- The initially recovered free half-edges divided by the survival product `π₁(j)`.
+/-- **Normalized count of free half-edges of initially recovered vertices.** For initial vertex
+states `x₀` and an annealed state `s`, the number `r0Count x₀ s` divided by `π_1(j)`
+(`survProd X₀ 1 j`), where `X₀` is the number of half-edges and `j = fires s`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def r0Ratio (x₀ : Fin n → Fin 3) (s : AnnState d) : ℝ :=
   r0Count x₀ s / survProd (Fintype.card (HalfEdge d)) 1 (fires s)
 
 private theorem expect_annKernel_r0Ratio {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {x₀ : Fin n → Fin 3}
     {s : AnnState d} (hs : AnnInvR x₀ s) (hF : 3 ≤ s.2.card)
     (hW : totalRate (annRate β ρ) s ≠ 0) :
-    expect (annKernel hβ hρ s) (r0Ratio x₀) = r0Ratio x₀ s := by
+    PMF.expect (annKernel hβ hρ s) (r0Ratio x₀) = r0Ratio x₀ s := by
   set X₀ := Fintype.card (HalfEdge d)
   set j := fires s
   have hX : (X₀ : ℝ) - 2 * j = s.2.card := fires_cast hs.1
@@ -394,7 +403,7 @@ private theorem unstopped_facts {x₀ : Fin n → Fin 3} {J m : ℕ}
 -- **The initially recovered free half-edges concentrate.**
 theorem expect_stopFinal_r0Ratio_sq_le (hβ : 0 < β) (hρ : 0 ≤ ρ) (x₀ : Fin n → Fin 3) (J : ℕ)
     (hJ : 4 + 2 * J ≤ Fintype.card (HalfEdge d)) (s₀ : AnnState d) (hs₀ : AnnInvR x₀ s₀) :
-    expect (stopFinal hβ.le hρ (Fintype.card (HalfEdge d) - 2 * J) s₀)
+    PMF.expect (stopFinal hβ.le hρ (Fintype.card (HalfEdge d) - 2 * J) s₀)
         (fun s => (r0Ratio x₀ s - r0Ratio x₀ s₀) ^ 2) ≤
       (2 / survProd (Fintype.card (HalfEdge d)) 1 J) ^ 2 * s₀.2.card / 2 := by
   have hJr : (1 : ℝ) + 1 < (Fintype.card (HalfEdge d) : ℝ) - 2 * J := by
@@ -412,7 +421,10 @@ theorem expect_stopFinal_r0Ratio_sq_le (hβ : 0 < β) (hρ : 0 ≤ ρ) (x₀ : F
 
 /-! ### Half-edges recovered since the start -/
 
--- The free half-edges of vertices recovered since the start.
+/-- **Free half-edges of newly recovered vertices.** For initial vertex states `x₀` and an annealed
+state `(x, F)`, the number of half-edges in `F` whose vertex `i` has `x i = 2` and `x₀ i ≠ 2`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def rnewCount (x₀ : Fin n → Fin 3) (s : AnnState d) : ℕ :=
   (s.2.filter fun h => s.1 h.1 = 2 ∧ x₀ h.1 ≠ 2).card
 
@@ -480,11 +492,18 @@ private theorem freeAt_le (s : AnnState d) (v : Fin n) : freeAt s v ≤ d v := b
   rw [← h]
   exact card_le_card fun g hg => by simp [(mem_filter.mp hg).2]
 
--- `∑_{i < j} 1 / π₁(i)`.
+/-- **Sum of inverse survival products.** For natural numbers `X₀` and `j`, the real number
+`∑_{i < j} 1 / π_1(i)`, where `π_1(i) = survProd X₀ 1 i`, with Lean's convention `1 / 0 = 0`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def sumInv (X₀ j : ℕ) : ℝ := ∑ i ∈ range j, 1 / survProd X₀ 1 i
 
--- The recovery martingale: the half-edges recovered since the start, divided by `π₁(j)`,
--- minus `(ρ / β) ∑_{i < j} 1 / π₁(i)`.
+/-- **Normalized and compensated count of newly recovered free half-edges.** For real numbers
+`β, ρ`, initial vertex states `x₀` and an annealed state `s`, the number
+`rnewCount x₀ s / π_1(j) - (ρ / β) ∑_{i < j} 1 / π_1(i)`, where `π_1 = survProd X₀ 1`, `X₀` is the
+number of half-edges and `j = fires s`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def zFun (β ρ : ℝ) (x₀ : Fin n → Fin 3) (s : AnnState d) : ℝ :=
   rnewCount x₀ s / survProd (Fintype.card (HalfEdge d)) 1 (fires s) -
     ρ / β * sumInv (Fintype.card (HalfEdge d)) (fires s)
@@ -492,7 +511,7 @@ noncomputable def zFun (β ρ : ℝ) (x₀ : Fin n → Fin 3) (s : AnnState d) :
 private theorem expect_annKernel_zFun (hβ : 0 < β) {hρ : 0 ≤ ρ} {x₀ : Fin n → Fin 3}
     {s : AnnState d} (hs : AnnInvR x₀ s) (hF : 3 ≤ s.2.card)
     (hW : totalRate (annRate β ρ) s ≠ 0) :
-    expect (annKernel hβ.le hρ s) (zFun β ρ x₀) = zFun β ρ x₀ s := by
+    PMF.expect (annKernel hβ.le hρ s) (zFun β ρ x₀) = zFun β ρ x₀ s := by
   set X₀ := Fintype.card (HalfEdge d)
   set j := fires s
   set π0 := survProd X₀ 1 j
@@ -637,7 +656,7 @@ private theorem abs_zFun_recover_le {x₀ : Fin n → Fin 3} {s : AnnState d} (h
 -- **The recovery martingale concentrates.**
 theorem expect_stopFinal_zFun_sq_le (hβ : 0 < β) (hρ : 0 ≤ ρ) (x₀ : Fin n → Fin 3) (J : ℕ)
     (hJ : 4 + 2 * J ≤ Fintype.card (HalfEdge d)) (s₀ : AnnState d) (hs₀ : AnnInvR x₀ s₀) :
-    expect (stopFinal hβ.le hρ (Fintype.card (HalfEdge d) - 2 * J) s₀)
+    PMF.expect (stopFinal hβ.le hρ (Fintype.card (HalfEdge d) - 2 * J) s₀)
         (fun s => (zFun β ρ x₀ s - zFun β ρ x₀ s₀) ^ 2) ≤
       ((2 + ρ / β) / survProd (Fintype.card (HalfEdge d)) 1 J) ^ 2 * s₀.2.card / 2 +
         ∑ v ∈ univ.filter (fun v => s₀.1 v ≠ 2),

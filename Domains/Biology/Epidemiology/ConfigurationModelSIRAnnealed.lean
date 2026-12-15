@@ -10,6 +10,7 @@ module
 
 public import Domains.Biology.Epidemiology.ConfigurationModelSIRReveal
 public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
+public import MathlibExt.Probability.ProbabilityMassFunction.DifferenceLemma
 
 /-!
 # The annealed SIR chain on the configuration model
@@ -41,21 +42,44 @@ open scoped ENNReal
 
 variable {n : ℕ} {d : Fin n → ℕ} {β ρ : ℝ}
 
--- States of the annealed chain: vertex states and free half-edges.
+/-- **States of the annealed chain.** For a degree sequence `d` on `n` vertices, a state of the
+annealed chain is a pair `(x, F)` of vertex states `x : Fin n → Fin 3` (`0` susceptible, `1`
+infective, `2` recovered) and a finite set `F` of half-edges, the free half-edges, which are not
+yet paired.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 abbrev AnnState (d : Fin n → ℕ) : Type := (Fin n → Fin 3) × Finset (HalfEdge d)
 
--- Events of the annealed chain: a half-edge fires and pairs with a given partner, or a vertex
--- recovers.
+/-- **Events of the annealed chain.** An event of the annealed chain is either a pair `(h, h')` of
+half-edges, read as "`h` fires and is paired with `h'`", or a vertex `j`, read as "`j` recovers".
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 abbrev AnnEvent (d : Fin n → ℕ) : Type := (HalfEdge d × HalfEdge d) ⊕ Fin n
 
--- The annealed rates: a free half-edge `h` at an infective vertex pairs with each other free
--- half-edge `h'` at rate `β / (|F| - 1)`; an infective vertex recovers at rate `ρ`.
+-- The discrete σ-algebra on annealed states, so that means under their laws are `PMF.expect`.
+scoped instance instMeasurableSpaceAnnState : MeasurableSpace (AnnState d) := ⊤
+
+scoped instance instMeasurableSingletonClassAnnState : MeasurableSingletonClass (AnnState d) :=
+  ⟨fun _ => MeasurableSpace.measurableSet_top⟩
+
+/-- **Rates of the annealed chain.** Let `β, ρ` be real numbers and `(x, F)` an annealed state.
+The event `(h, h')` has rate `β / (|F| - 1)` if `h ∈ F`, the vertex of `h` is infective and
+`h' ∈ F` with `h' ≠ h`, and rate `0` otherwise. The event "`j` recovers" has rate `ρ` if `x j = 1`
+and `0` otherwise. So, when `|F| ≥ 2`, each free half-edge at an infective vertex fires at total
+rate `β` and picks its partner uniformly among the other free half-edges.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def annRate (β ρ : ℝ) : AnnEvent d → AnnState d → ℝ
   | Sum.inl p, s => if p.1 ∈ s.2 ∧ s.1 p.1.1 = 1 ∧ p.2 ∈ s.2.erase p.1 then
       β / ((s.2.card : ℝ) - 1) else 0
   | Sum.inr j, s => if s.1 j = 1 then ρ else 0
 
--- The state after an annealed event.
+/-- **Successor states of the annealed chain.** From `(x, F)`, the event `(h, h')` leads to
+`(infectAt x i, F ∖ {h, h'})`, where `i` is the vertex of `h'` and `infectAt x i` is `x` with `i`
+made infective if it was susceptible; the event "`j` recovers" leads to `(x', F)`, where `x'` is
+`x` except that `x' j = 2`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def annSucc : AnnEvent d → AnnState d → AnnState d
   | Sum.inl p, s => (infectAt s.1 p.2.1, erase₂ s.2 p.1 p.2)
   | Sum.inr j, s => (Function.update s.1 j 2, s.2)
@@ -75,11 +99,19 @@ theorem annRate_nonneg (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (e : AnnEvent d) (s : A
     · exact le_rfl
   · simp only [annRate]; split_ifs <;> simp [hρ]
 
--- The jump kernel of the annealed chain.
+/-- **The annealed chain.** For `β, ρ ≥ 0`, the transition law of the annealed chain from a state
+`s`: if the total rate of the events at `s` (`annRate`) is nonzero, the next state is the
+successor (`annSucc`) of an event drawn with probability proportional to its rate; if it is zero,
+the chain stays at `s` (`jumpPMF`).
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def annKernel (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) : AnnState d → PMF (AnnState d) :=
   jumpPMF (annRate β ρ) annSucc (annRate_nonneg hβ hρ)
 
--- The grade `2 S + I + |F|` of an annealed state.
+/-- **Grade of an annealed state.** For an annealed state `(x, F)`, the number `2 S + I + |F|`,
+where `S` and `I` are the numbers of susceptible and infective vertices of `x`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def annGrade (s : AnnState d) : ℕ := sirPotential s.1 + s.2.card
 
 theorem annGrade_annSucc_lt {s : AnnState d} {e : AnnEvent d} (he : annRate β ρ e s ≠ 0) :
@@ -185,7 +217,10 @@ private noncomputable def extFinal (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (s : ExtSta
     PMF (Fin n → Fin 3) :=
   (absorbLaw (extKernel hβ hρ) extGrade s).map Prod.fst
 
--- The final vertex states of the annealed chain.
+/-- **Final vertex states of the annealed chain.** For `β, ρ ≥ 0` and an annealed state `s`, the
+law of the vertex states of the annealed chain after `annGrade s` steps from `s` (`absorbLaw`).
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def annFinal (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (s : AnnState d) : PMF (Fin n → Fin 3) :=
   (absorbLaw (annKernel hβ hρ) annGrade s).map Prod.fst
 
@@ -212,18 +247,6 @@ private theorem annFinal_eq_bind {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : AnnState
   simp only [annKernel, jumpPMF, dite_eq_right hW]
   rw [PMF.bind_map, PMF.map_bind]
   rfl
-
-theorem rate_ne_zero_of_mem_support_eventPMF {E S : Type*} [Fintype E] {rate : E → S → ℝ}
-    {h_nn : ∀ e x, 0 ≤ rate e x} {x : S} {h : totalRate rate x ≠ 0} {e : E}
-    (he : e ∈ (eventPMF rate h_nn x h).support) : rate e x ≠ 0 := by
-  intro h0
-  rw [PMF.mem_support_iff] at he
-  exact he (by simp [eventPMF, h0])
-
-theorem eventPMF_apply {E S : Type*} [Fintype E] {rate : E → S → ℝ}
-    {h_nn : ∀ e x, 0 ≤ rate e x} {x : S} {h : totalRate rate x ≠ 0} (e : E) :
-    eventPMF rate h_nn x h e = ENNReal.ofReal (rate e x / totalRate rate x) := by
-  simp [eventPMF]
 
 private theorem ofReal_div_card_sub_one {F : Finset (HalfEdge d)} (hF : (1 : ℝ) < F.card) (a W : ℝ)
     (ha : 0 ≤ a) (hW : 0 < W) :
@@ -390,10 +413,6 @@ private theorem ctmcInputMeasure_real_eq_absorbLaw (hQ : IsRateMatrix (sirRateMa
 
 end Wiring
 
-theorem toOuterMeasure_ne_top {α : Type*} (p : PMF α) (s : Set α) : p.toOuterMeasure s ≠ ∞ :=
-  ne_top_of_le_ne_top ENNReal.one_ne_top (le_trans (p.toOuterMeasure_mono (t := Set.univ)
-    (Set.subset_univ _)) (le_of_eq ((p.toOuterMeasure_apply_eq_one_iff _).mpr (Set.subset_univ _))))
-
 -- The perfect matchings of all half-edges are the matchings of `univ`.
 theorem mem_matchingsOn_univ (τ : Equiv.Perm (HalfEdge d)) :
     τ ∈ matchingsOn (univ : Finset (HalfEdge d)) ↔ ∀ h, τ h ≠ h ∧ τ (τ h) = h := by
@@ -402,10 +421,15 @@ theorem mem_matchingsOn_univ (τ : Equiv.Perm (HalfEdge d)) :
   · intro hτ h; exact ((hτ.1 h (mem_univ h)).2)
   · intro hτ; exact ⟨fun h _ => ⟨mem_univ _, hτ h⟩, fun h hh => absurd (mem_univ h) hh⟩
 
--- **The epidemic on the configuration multigraph is the annealed chain.** For the uniform
--- configuration multigraph (`simple = false`) with a perfect matching of the half-edges, the
--- probability that the final number of susceptibles has `G` is the probability that the final
--- vertex states of the annealed chain started from `(x₀, all half-edges)` have `G ∘ count 0`.
+/-- **The epidemic on the configuration multigraph as the annealed chain.** Let `d` be a degree
+sequence whose half-edges have a perfect matching, let `β, ρ ≥ 0`, let `x₀` be initial vertex
+states and let `G` be a property of natural numbers. Then the probability, on the configuration
+multigraph (`simple = false`), that the final number `S_∞` of susceptible vertices has `G`
+equals the probability that the final vertex states of the annealed chain started from
+`(x₀, all half-edges)` (`annFinal`) have a number of susceptible vertices with `G`. (`hQ` records
+that each epidemic rate matrix is a rate matrix.)
+
+Source: derived here, by revealing the matching one pair at a time as half-edges fire. -/
 theorem epidemicProb_false_eq_annFinal (hβ : 0 ≤ β) (hρ : 0 ≤ ρ)
     (hQ : ∀ σ : Matching d, IsRateMatrix (sirRateMatrix (mult σ) β ρ)) (x₀ : Fin n → Fin 3)
     (G : ℕ → Prop) (hne : (matchingsOn (univ : Finset (HalfEdge d))).Nonempty) :
@@ -435,7 +459,7 @@ theorem epidemicProb_false_eq_annFinal (hβ : 0 ≤ β) (hρ : 0 ≤ ρ)
       sum_subtype _ mem_matchingsOn_univ (fun _ => 1)]
   rw [hsum fun τ => (extFinal hβ hρ (x₀, univ, τ)).toOuterMeasure {y | G (count 0 y)}, hcard,
     ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, ENNReal.toReal_sum
-      fun σ _ => toOuterMeasure_ne_top _ _,
+      fun σ _ => PMF.toOuterMeasure_ne_top _ _,
     div_eq_inv_mul]
 
 end WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted

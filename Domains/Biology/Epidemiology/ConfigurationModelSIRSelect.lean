@@ -28,7 +28,10 @@ namespace WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted
 open Finset
 
 open scoped Classical in
--- The first number of firings `J` with `2 J + 3 ≤ X₀` and `π₁(J) ≤ θ` (or `0` if none).
+/-- **The stopping index.** For `X₀ ∈ ℕ` and `θ ∈ ℝ`, the least `J ∈ ℕ` with `2 J + 3 ≤ X₀` and
+`π_1(J) ≤ θ`, where `π_1(J) = survProd X₀ 1 J`, or `0` if there is no such `J`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def selJ (X₀ : ℕ) (θ : ℝ) : ℕ :=
   if h : ∃ J, 2 * J + 3 ≤ X₀ ∧ survProd X₀ 1 J ≤ θ then Nat.find h else 0
 
@@ -53,7 +56,11 @@ private theorem exists_selJ {X₀ : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ <
   have : survProd X₀ 1 J₀ ^ 2 ≤ θ ^ 2 := hsq.trans h2
   nlinarith [sq_nonneg (survProd X₀ 1 J₀ - θ)]
 
--- **The stopping index.**
+/-- **Bounds at the stopping index.** Let `X₀ ∈ ℕ` and `θ ∈ (0, 1)` with `θ² X₀ ≥ 5`, and write
+`J = selJ X₀ θ`, `π_1(J) = survProd X₀ 1 J` and `η = 1 / (θ² X₀ - 1)`. Then `2 J + 3 ≤ X₀`,
+`θ (1 - η) ≤ π_1(J) ≤ θ` and `θ² X₀ (1 - η)² ≤ X₀ - 2 J ≤ θ² X₀ (1 + 1 / (X₀ - 2 J - 2))`.
+
+Source: derived here. -/
 theorem selJ_spec {X₀ : ℕ} {θ : ℝ} (hθ0 : 0 < θ) (hθ1 : θ < 1) (hX : 5 ≤ θ ^ 2 * X₀) :
     2 * selJ X₀ θ + 3 ≤ X₀ ∧ survProd X₀ 1 (selJ X₀ θ) ≤ θ ∧
       θ * (1 - 1 / (θ ^ 2 * X₀ - 1)) ≤ survProd X₀ 1 (selJ X₀ θ) ∧

@@ -36,13 +36,13 @@ p. 26).
 
 ## References
 
-* S. Janson, *The probability that a random multigraph is simple*, arXiv:math/0609802v1:
-  Corollary 1.2, p. 3; the switching, Section 5, p. 11.
-* L. Lu and L. A. Székely, *A new asymptotic enumeration technique: the Lovász Local Lemma*,
-  arXiv:0905.3983v4: Theorem 3, p. 7; Section 5.2, Theorem 7, pp. 18–21; Section 5.3,
-  Theorem 9, p. 26.
-* Y. Zhao, *Probabilistic Methods in Combinatorics*, MIT 18.226 lecture notes, Fall 2022,
-  Section 6.5, pp. 93–94.
+* [S. Janson, *The probability that a random multigraph is simple* (Corollary 1.2, p. 3; the
+  switching, Section 5, p. 11)][janson2006multigraph]
+* [L. Lu and L. A. Székely, *A new asymptotic enumeration technique: the Lovász Local Lemma*
+  (Theorem 3, p. 7; Section 5.2, Theorem 7, pp. 18–21; Section 5.3, Theorem 9,
+  p. 26)][lu2014enumeration]
+* [Y. Zhao, *Probabilistic Methods in Combinatorics*, MIT 18.226 lecture notes, Fall 2022
+  (Section 6.5, pp. 93–94)][zhao2024probmethods]
 -/
 
 @[expose] public section
@@ -740,15 +740,15 @@ for every large $n$ for which the half-edges of $d_n$ have a perfect matching, a
 fraction $c$ of the perfect matchings of the half-edges give a simple multigraph: one with no
 loop and no two edges joining the same pair of vertices (`IsSimple`).
 
-Source: S. Janson, *The probability that a random multigraph is simple*, arXiv:math/0609802v1,
-Corollary 1.2(i), p. 3, which states that when the number of edges is $\Theta(n)$ the
+Source: [S. Janson, *The probability that a random multigraph is simple* (Corollary 1.2(i),
+p. 3)][janson2006multigraph], which states that when the number of edges is $\Theta(n)$ the
 probability that the configuration multigraph is simple stays away from $0$ if and only if
 $\sum_i d_i^2 = O(n)$; this is the "if" direction. The proof here is different from Janson's
 method of moments: it applies the lopsided local lemma to the loops and pairs of parallel edges,
-the route of L. Lu and L. A. Székely, *A new asymptotic enumeration technique: the Lovász Local
-Lemma*, arXiv:0905.3983v4, who take it for regular degrees (Section 5.2, Theorem 7, p. 18) and for
-degree sequences whose degrees are all at least $2$, with average at least $3$ and under growth
-conditions on the degrees (Section 5.3, Theorem 9, p. 26). -/
+the route of [L. Lu and L. A. Székely, *A new asymptotic enumeration technique: the Lovász Local
+Lemma* (Section 5.2, Theorem 7, p. 18; Section 5.3, Theorem 9, p. 26)][lu2014enumeration], who
+take it for regular degrees (Theorem 7) and for degree sequences whose degrees are all at least
+$2$, with average at least $3$ and under growth conditions on the degrees (Theorem 9). -/
 theorem eventually_card_simple_ge {d : (n : ℕ) → Fin n → ℕ} {μ : ℝ} (hμ : 0 < μ)
     (hX : Tendsto (fun n : ℕ => (Fintype.card (HalfEdge (d n)) : ℝ) / n) atTop (𝓝 μ))
     (hG1 : SquareSumBound d) :
@@ -870,8 +870,14 @@ private theorem sum_simple_div_le [Nonempty (Matching d)] (f : Matching d → �
     _ = (∑ σ : Matching d, f σ) / Fintype.card (Matching d) / c := by rw [div_div, mul_comm]
 
 open ProbabilityTheory Classical in
--- On the simple graph, the epidemic probability of an event is at most that on the multigraph
--- divided by a lower bound `c > 0` on the probability that the multigraph is simple.
+/-- **From the multigraph to the simple graph.** Let `d` be a degree sequence, `β, ρ` real numbers,
+`x₀` initial vertex states, `E` a property of epidemic paths and `c > 0`. If, whenever the
+half-edges of `d` have a perfect matching, at least the fraction `c` of the perfect matchings give
+a simple multigraph, then the probability of `E` on the uniform simple graph (`simple = true`) is
+at most its probability on the configuration multigraph (`simple = false`) divided by `c`. (`hQ`
+records that each epidemic rate matrix is a rate matrix.)
+
+Source: derived here. -/
 theorem epidemicProb_true_le {β ρ : ℝ}
     (hQ : ∀ σ : Matching d, IsRateMatrix (sirRateMatrix (mult σ) β ρ)) (x₀ : Fin n → Fin 3)
     (E : (NNReal → Fin n → Fin 3) → Prop) {c : ℝ} (hc : 0 < c)

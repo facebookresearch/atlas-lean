@@ -183,7 +183,7 @@ private theorem epidemicProb_false_le_bound {n : ℕ} {d : Fin n → ℕ} {β ρ
             (d v / survProd (Fintype.card (HalfEdge d)) 1 J) ^ 2) / a ^ 2 := by
   refine (epidemicProb_false_le hβ.le hρ hQ x₀ c).trans (le_trans ?_
     (stopFinal_bad_le hβ hρ x₀ J K a c ha hJ hD1 hD2))
-  exact ENNReal.toReal_mono (toOuterMeasure_ne_top _ _)
+  exact ENNReal.toReal_mono (PMF.toOuterMeasure_ne_top _ _)
     (annFinal_le_stopFinal hβ.le hρ _ _ _)
 
 private theorem div_sq_le_div_sq {c q π : ℝ} (hc : 0 ≤ c) (hq : 0 < q) (hqπ : q ≤ π) :
@@ -267,7 +267,18 @@ private theorem tendsto_inv_sub {A : ℕ → ℝ} (hA : Tendsto A atTop atTop) (
 
 /-! ### The assembly -/
 
--- The case `simple = false` (see the module docstring for the order of the choices).
+/-- **Small outbreaks below threshold on the configuration multigraph.** Assume the degree
+conditions (D1)–(D6) (`Conditions`), `β > 0`, `ρ ≥ 0` and `α_I = μ_I = 0`. If `R₀ ≤ 1` (`R₀` takes
+values in `[0, ∞]`), then for every `ε > 0` the probability, on the configuration multigraph
+(`simple = false`), that more than `ε n` of the initially susceptible vertices ever get infected
+(`n_S - S_∞ > ε n`) tends to `0`. Neither (G1) nor an initially infective vertex of nonzero degree
+is assumed. (`hQ` records that each epidemic rate matrix is a rate matrix.)
+
+Source: [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a
+random graph with given degrees* (Theorem 2.9(i), p. 8, and the remark after it,
+p. 9)][janson2014sir], who state Theorem 2.9 under (G1) and remark that it holds without (G1).
+The proof here is different: it runs the discrete jump chain of the epidemic, not their
+continuous-time martingales. -/
 theorem tendsto_epidemicProb_false_of_R0_le_one (d : (n : ℕ) → Fin n → ℕ)
     (x₀ : (n : ℕ) → Fin n → Fin 3) (p : ℕ → ℝ) (αS αR lam μ μS μR β ρ : ℝ)
     (hcond : Conditions d x₀ p αS 0 αR lam μ μS 0 μR ρ) (hβ : 0 < β) (hρ : 0 ≤ ρ)

@@ -45,24 +45,43 @@ variable {n : ℕ} {d : Fin n → ℕ} {β ρ : ℝ}
 
 /-! ### The extended chain -/
 
--- States of the extended chain: vertex states, free half-edges and their matching.
+/-- **States of the extended chain.** For a degree sequence `d` on `n` vertices, a state of the
+extended chain is a triple `(x, F, τ)` of vertex states `x : Fin n → Fin 3` (`0` susceptible, `1`
+infective, `2` recovered), a finite set `F` of half-edges, the free half-edges, and a permutation
+`τ` of the half-edges.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 abbrev ExtState (d : Fin n → ℕ) : Type :=
   (Fin n → Fin 3) × Finset (HalfEdge d) × Equiv.Perm (HalfEdge d)
 
--- Events of the extended chain: a half-edge fires, or a vertex recovers.
+/-- **Events of the extended chain.** An event of the extended chain is either a half-edge `h`,
+read as "`h` fires", or a vertex `j`, read as "`j` recovers".
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 abbrev ExtEvent (d : Fin n → ℕ) : Type := HalfEdge d ⊕ Fin n
 
--- The event rates: a free half-edge at an infective vertex fires at rate `β`; an infective
--- vertex recovers at rate `ρ`.
+/-- **Rates of the extended chain.** Let `β, ρ` be real numbers and `(x, F, τ)` an extended state.
+The event "`h` fires" has rate `β` if `h ∈ F` and the vertex of `h` is infective, and `0`
+otherwise; the event "`j` recovers" has rate `ρ` if `x j = 1`, and `0` otherwise.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def extRate (β ρ : ℝ) : ExtEvent d → ExtState d → ℝ
   | Sum.inl h, s => if h ∈ s.2.1 ∧ s.1 h.1 = 1 then β else 0
   | Sum.inr j, s => if s.1 j = 1 then ρ else 0
 
--- Infect vertex `i` if it is susceptible.
+/-- **Infecting a vertex.** For vertex states `x : Fin n → Fin 3` and a vertex `i`, the vertex
+states `x` with `i` made infective (state `1`) if `x i = 0`, and `x` itself otherwise.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def infectAt (x : Fin n → Fin 3) (i : Fin n) : Fin n → Fin 3 :=
   if x i = 0 then Function.update x i 1 else x
 
--- The state after an event.
+/-- **Successor states of the extended chain.** From `(x, F, τ)`, the event "`h` fires" leads to
+`(infectAt x i, F ∖ {h, τ h}, τ ∘ (h τh))`, where `i` is the vertex of `τ h` and `(h τh)` is the
+transposition of `h` and `τ h`; the event "`j` recovers" leads to `(x', F, τ)`, where `x'` is `x`
+except that `x' j = 2`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def extSucc : ExtEvent d → ExtState d → ExtState d
   | Sum.inl h, s => (infectAt s.1 (s.2.2 h).1, erase₂ s.2.1 h (s.2.2 h),
       s.2.2 * Equiv.swap h (s.2.2 h))
@@ -72,24 +91,20 @@ theorem extRate_nonneg (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (e : ExtEvent d) (s : E
     0 ≤ extRate β ρ e s := by
   cases e <;> simp only [extRate] <;> split_ifs <;> simp [hβ, hρ]
 
--- The jump kernel of the extended chain.
+/-- **The extended chain.** For `β, ρ ≥ 0`, the transition law of the extended chain from a state
+`s`: if the total rate of the events at `s` (`extRate`) is nonzero, the next state is the
+successor (`extSucc`) of an event drawn with probability proportional to its rate; if it is zero,
+the chain stays at `s` (`jumpPMF`).
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def extKernel (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) : ExtState d → PMF (ExtState d) :=
   jumpPMF (extRate β ρ) extSucc (extRate_nonneg hβ hρ)
 
--- The grade `2 S + I + |F|` of an extended state.
+/-- **Grade of an extended state.** For an extended state `(x, F, τ)`, the number `2 S + I + |F|`,
+where `S` and `I` are the numbers of susceptible and infective vertices of `x`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def extGrade (s : ExtState d) : ℕ := sirPotential s.1 + s.2.1.card
-
-/-! ### Support of a jump distribution -/
-
-theorem mem_support_jumpPMF {E S : Type*} [Fintype E] {rate : E → S → ℝ} {succ : E → S → S}
-    {h_nn : ∀ e x, 0 ≤ rate e x} {x : S} (h : totalRate rate x ≠ 0) {y : S}
-    (hy : y ∈ (jumpPMF rate succ h_nn x).support) : ∃ e, rate e x ≠ 0 ∧ succ e x = y := by
-  unfold jumpPMF at hy
-  rw [dite_eq_right h, PMF.mem_support_map_iff] at hy
-  obtain ⟨e, he, rfl⟩ := hy
-  refine ⟨e, fun h0 => ?_, rfl⟩
-  rw [PMF.mem_support_iff] at he
-  exact he (by simp [eventPMF, h0])
 
 /-! ### Potentials after one event -/
 
@@ -132,8 +147,11 @@ theorem extKernel_isGraded (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) :
 
 /-! ### The invariant -/
 
--- The invariant of the extended chain for the matching `σ`: every half-edge at a currently
--- susceptible vertex is free, and `τ` is a matching of the free half-edges agreeing with `σ`.
+/-- **The invariant of the extended chain.** For a perfect matching `σ` of the half-edges, an
+extended state `(x, F, τ)` satisfies it when every half-edge at a susceptible vertex is in `F`,
+`τ` is a perfect matching of `F` (`matchingsOn F`), and `τ h = σ h` for every `h ∈ F`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def ExtInv (σ : Matching d) (s : ExtState d) : Prop :=
   (∀ h : HalfEdge d, s.1 h.1 = 0 → h ∈ s.2.1) ∧ s.2.2 ∈ matchingsOn s.2.1 ∧
     ∀ h ∈ s.2.1, s.2.2 h = σ.1 h

@@ -161,10 +161,10 @@ be such that, for every `i` and every set `S` of indices that are neither `i` no
 `μᵢ ≤ xᵢ ∏_{j ~ i} (1 - xⱼ)` for all `i`, then the probability that no `Aᵢ` occurs is at least
 `∏ᵢ (1 - xᵢ)`.
 
-Source: Y. Zhao, *Probabilistic Methods in Combinatorics*, MIT 18.226 lecture notes, Fall 2022,
-Theorem 6.5.1, p. 93, which states the case `μᵢ = P(Aᵢ)`, with sets `N(i)` of indices that need
-not come from a graph; derived here: the form with any `μᵢ` and a graph, by the induction of
-`lovasz_local_lemma_general_finite`. -/
+Source: [Y. Zhao, *Probabilistic Methods in Combinatorics*, MIT 18.226 lecture notes, Fall 2022
+(Theorem 6.5.1, p. 93)][zhao2024probmethods], which states the case `μᵢ = P(Aᵢ)`, with sets
+`N(i)` of indices that need not come from a graph; derived here: the form with any `μᵢ` and a
+graph, by the induction of `lovasz_local_lemma_general_finite`. -/
 theorem lovasz_local_lemma_lopsided_finite {Ω I : Type*} [Fintype Ω] [Fintype I]
     [DecidableEq I] (pmf : Ω → ℝ) (hpmf_nonneg : ∀ ω, 0 ≤ pmf ω)
     (hpmf_sum : ∑ ω : Ω, pmf ω = 1) (A : I → Set Ω) (G : SimpleGraph I) [DecidableRel G.Adj]

@@ -74,7 +74,11 @@ theorem Conditions.tendsto_r0_div (h : Conditions d x₀ p αS αI αR lam μ μ
 
 /-! ### The largest degree that can recover is `o(n)` -/
 
--- The largest degree of an initially susceptible vertex.
+/-- **Largest degree of an initially susceptible vertex.** For a degree sequence `d` and initial
+vertex states `x₀`, the largest `d i` over the vertices `i` with `x₀ i = 0`, or `0` if there is
+none.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def maxSuscDegree {n : ℕ} (d : Fin n → ℕ) (x₀ : Fin n → Fin 3) : ℕ :=
   (univ.filter fun i => x₀ i = 0).sup d
 
@@ -176,7 +180,12 @@ private theorem Conditions.tendsto_maxSusc_div (h : Conditions d x₀ p αS αI 
     have : (maxSuscDegree (d n) (x₀ n) : ℝ) < K := by exact_mod_cast hKm
     linarith
 
--- The largest degree of a vertex that is not initially recovered.
+/-- **Largest degree of a vertex that is not initially recovered.** For a degree sequence `d` and
+initial vertex states `x₀`, the larger of the largest degree of an initially susceptible vertex
+(`maxSuscDegree`) and the largest degree of an initially infective vertex
+(`maxInfectiveDegree`); it is `0` if every vertex is initially recovered.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def maxDeg {n : ℕ} (d : Fin n → ℕ) (x₀ : Fin n → Fin 3) : ℕ :=
   max (maxSuscDegree d x₀) (maxInfectiveDegree d x₀)
 

@@ -18,8 +18,8 @@ Janson, Luczak and Windridge (2014), Section 4.1, Eqs. (4.1)–(4.3): under the 
 
 ## References
 
-* S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a random
-  graph with given degrees*, arXiv:1308.5493v3, Section 4.1, p. 17.
+* [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a random
+  graph with given degrees* (Section 4.1, p. 17)][janson2014sir]
 -/
 
 @[expose] public section
@@ -138,8 +138,8 @@ $h_I(\theta) = \mu \theta^2 - \alpha_S \sum_k k p_k \theta^k - \mu_R \theta
 $R_0 = \frac{\beta}{\rho + \beta} \frac{\alpha_S}{\mu} \sum_k (k - 1) k p_k \in [0, \infty]$ (`R0`).
 If $R_0 \le 1$, then $h_I(\theta) < 0$ for every $\theta \in (0, 1)$.
 
-Source: S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a
-random graph with given degrees*, arXiv:1308.5493v3, Section 4.1, Eqs. (4.1)–(4.3), p. 17. The
+Source: [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a
+random graph with given degrees* (Section 4.1, Eqs. (4.1)–(4.3), p. 17)][janson2014sir]. The
 proof here is different: it compares the terms of $h_I(\theta) / \theta$ with those of $R_0$
 instead of differentiating. -/
 theorem hI_neg_of_R0_le_one (h : Conditions d x₀ p αS αI αR lam μ μS 0 μR ρ) (hβ : 0 < β)

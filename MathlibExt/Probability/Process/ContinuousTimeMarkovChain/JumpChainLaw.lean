@@ -66,6 +66,39 @@ theorem ctmcJumpPath_succ (hQ : IsRateMatrix Q) (k : ℕ) (i : ι) :
       (hQ.ctmcJumpPMF i).bind fun j ↦ (ctmcJumpPath hQ k j).map (List.cons i) :=
   rfl
 
+/-- **Lists charged by the jump-prefix law.** Let `Q` be a rate matrix on a finite type `ι`, with
+jump matrix `Π` (`ctmcJumpMatrix Q`). If a list `l` has positive probability under the law of the
+first `k` jumps of the jump chain started at `i` (`ctmcJumpPath hQ k i`), then `l` has `k + 1`
+entries, its first entry is `i`, and `Π a b ≠ 0` for every two consecutive entries `a, b` of `l`.
+
+Source: derived here, by induction on `k` from the first-step decomposition `ctmcJumpPath_succ`. -/
+theorem chain'_of_ctmcJumpPath_ne_zero (hQ : IsRateMatrix Q) {k : ℕ} {i : ι} {l : List ι}
+    (h : ctmcJumpPath hQ k i l ≠ 0) :
+    l.length = k + 1 ∧ l.head? = some i ∧ l.IsChain fun a b => ctmcJumpMatrix Q a b ≠ 0 := by
+  induction k generalizing i l with
+  | zero =>
+    have hl : l = [i] := by
+      by_contra hne
+      exact h (by simp [ctmcJumpPath, PMF.pure_apply, hne])
+    subst hl
+    simp
+  | succ k ih =>
+    rw [← PMF.mem_support_iff, ctmcJumpPath_succ, PMF.mem_support_bind_iff] at h
+    obtain ⟨j, hj, hl⟩ := h
+    rw [PMF.mem_support_map_iff] at hl
+    obtain ⟨l', hl', rfl⟩ := hl
+    obtain ⟨hlen, hhead, hchain⟩ := ih ((PMF.mem_support_iff _ _).mp hl')
+    have hJ : ctmcJumpMatrix Q i j ≠ 0 := by
+      intro h0
+      apply (PMF.mem_support_iff _ _).mp hj
+      simp [IsRateMatrix.ctmcJumpPMF, h0]
+    refine ⟨by simp [hlen], by simp, ?_⟩
+    rcases l' with _ | ⟨a, l''⟩
+    · simp at hlen
+    · simp only [List.head?_cons, Option.some.injEq] at hhead
+      subst hhead
+      exact List.IsChain.cons_cons hJ hchain
+
 /-- The list `[Y 0, …, Y k]` of the first `k + 1` states of the jump chain started at `i` and
 driven by the steps `ω`. -/
 def ctmcJumpPrefix (i : ι) (ω : ℕ → (ι → ι) × ℝ) (k : ℕ) : List ι :=

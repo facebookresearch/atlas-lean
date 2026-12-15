@@ -51,7 +51,10 @@ theorem count_le (c : Fin 3) (x : Fin n → Fin 3) : count c x ≤ n := by
   unfold count
   exact (card_filter_le _ _).trans (by simp)
 
--- The potential `2 S + I`.
+/-- **The potential `2 S + I`.** For vertex states `x : Fin n → Fin 3`, the number `2 S + I`, where
+`S` and `I` are the numbers of vertices in state `0` (susceptible) and `1` (infective).
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def sirPotential (x : Fin n → Fin 3) : ℕ := 2 * count 0 x + count 1 x
 
 theorem sirPotential_le (x : Fin n → Fin 3) : sirPotential x ≤ 3 * n := by
@@ -247,35 +250,6 @@ private theorem finalSusceptible_ctmcPath_eq (K : ℕ) (hK : sirPotential x₀ �
 section Law
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Q : Matrix ι ι ℝ}
-
--- A list charged by the law `ctmcJumpPath hQ k i` of the first `k` jumps has `k + 1` entries,
--- starts at `i`, and each step is allowed by the jump matrix.
-theorem chain'_of_ctmcJumpPath_ne_zero (hQ : IsRateMatrix Q) {k : ℕ} {i : ι} {l : List ι}
-    (h : ctmcJumpPath hQ k i l ≠ 0) :
-    l.length = k + 1 ∧ l.head? = some i ∧ l.IsChain fun a b => ctmcJumpMatrix Q a b ≠ 0 := by
-  induction k generalizing i l with
-  | zero =>
-    have hl : l = [i] := by
-      by_contra hne
-      exact h (by simp [ctmcJumpPath, PMF.pure_apply, hne])
-    subst hl
-    simp
-  | succ k ih =>
-    rw [← PMF.mem_support_iff, ctmcJumpPath_succ, PMF.mem_support_bind_iff] at h
-    obtain ⟨j, hj, hl⟩ := h
-    rw [PMF.mem_support_map_iff] at hl
-    obtain ⟨l', hl', rfl⟩ := hl
-    obtain ⟨hlen, hhead, hchain⟩ := ih ((PMF.mem_support_iff _ _).mp hl')
-    have hJ : ctmcJumpMatrix Q i j ≠ 0 := by
-      intro h0
-      apply (PMF.mem_support_iff _ _).mp hj
-      simp [IsRateMatrix.ctmcJumpPMF, h0]
-    refine ⟨by simp [hlen], by simp, ?_⟩
-    rcases l' with _ | ⟨a, l''⟩
-    · simp at hlen
-    · simp only [List.head?_cons, Option.some.injEq] at hhead
-      subst hhead
-      exact List.IsChain.cons_cons hJ hchain
 
 variable [MeasurableSpace ι] [DiscreteMeasurableSpace ι]
 

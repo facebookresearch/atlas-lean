@@ -33,8 +33,11 @@ open Finset
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
--- The perfect matchings of `F`: permutations of `α` that are fixed-point-free involutions on
--- `F` and the identity off `F`.
+/-- **Perfect matchings of a finite set.** For a finite set `F` in a finite type `α`, the
+permutations `τ` of `α` such that, for every `a ∈ F`, `τ a ∈ F`, `τ a ≠ a` and `τ (τ a) = a`, and
+`τ a = a` for every `a ∉ F`: the perfect matchings of `F`, as permutations.
+
+Source: introduced here. -/
 def matchingsOn (F : Finset α) : Finset (Equiv.Perm α) :=
   univ.filter fun τ => (∀ a ∈ F, τ a ∈ F ∧ τ a ≠ a ∧ τ (τ a) = a) ∧ ∀ a ∉ F, τ a = a
 
@@ -42,7 +45,10 @@ theorem mem_matchingsOn {F : Finset α} {τ : Equiv.Perm α} :
     τ ∈ matchingsOn F ↔ (∀ a ∈ F, τ a ∈ F ∧ τ a ≠ a ∧ τ (τ a) = a) ∧ ∀ a ∉ F, τ a = a := by
   simp [matchingsOn]
 
--- `F` with the two points `h` and `h'` removed.
+/-- **A finite set with two points removed.** For a finite set `F` and points `h, h'`, the set
+`F ∖ {h, h'}`.
+
+Source: introduced here. -/
 abbrev erase₂ (F : Finset α) (h h' : α) : Finset α := (F.erase h).erase h'
 
 -- Removing a pair: if `τ` matches `F` and pairs `h` with `h'`, then `τ * swap h h'` matches
@@ -170,7 +176,11 @@ theorem sum_matchingsOn_eq {β : Type*} [AddCommMonoid β] {F : Finset α} {h : 
     obtain ⟨h1, h2, -⟩ := (mem_matchingsOn.mp hτ).1 h hh
     exact mem_erase.mpr ⟨h2, h1⟩
 
--- Counting the partners: `|Mat F| = (|F| - 1) |Mat (F ∖ {h, h'})|` for `h ≠ h'` in `F`.
+/-- **Counting perfect matchings by the partner of a point.** For a finite set `F` in a finite type
+and two distinct points `h, h' ∈ F`, the number of perfect matchings of `F` (`matchingsOn F`) is
+`|F| - 1` times the number of perfect matchings of `F ∖ {h, h'}`.
+
+Source: derived here, from `sum_matchingsOn_eq`. -/
 theorem card_matchingsOn_eq_mul {F : Finset α} {h h' : α} (hh : h ∈ F) (hh' : h' ∈ F)
     (hne : h' ≠ h) :
     (matchingsOn F).card = (F.card - 1) * (matchingsOn (erase₂ F h h')).card := by

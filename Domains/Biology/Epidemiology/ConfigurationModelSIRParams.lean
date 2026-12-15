@@ -28,7 +28,13 @@ namespace WantedExt.Biology.Epidemiology.ConfigurationModelSIRWanted
 
 open Finset Filter Topology
 
--- **The choice of `θ`, `K` and `δ`.**
+/-- **Choice of the parameters.** Let `αS > 0`, let `p : ℕ → ℝ` be nonnegative with
+`∑_k p_k = 1` and `∑_k k p_k` summable, let `F : ℝ → ℝ` satisfy `F(θ) < 0` for every
+`θ ∈ (0, 1)`, and let `ε > 0`. Then there are `θ ∈ (0, 1)`, `K ∈ ℕ` and `δ > 0` such that
+`αS - αS ∑_{k ≤ K} p_k θ^k + (K + 1) δ < ε` and
+`F(θ) + αS (∑_k k p_k θ^k - ∑_{k ≤ K} k p_k θ^k) + δ (∑_{k ≤ K} k + 2) < 0`.
+
+Source: derived here. -/
 theorem exists_params {p : ℕ → ℝ} {αS : ℝ} (hαS : 0 < αS) (hp : ∀ k, 0 ≤ p k)
     (hsum : HasSum p 1) (hmean : Summable fun k : ℕ => (k : ℝ) * p k) (F : ℝ → ℝ)
     (hF : ∀ θ, 0 < θ → θ < 1 → F θ < 0) {ε : ℝ} (hε : 0 < ε) :

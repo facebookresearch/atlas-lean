@@ -26,12 +26,21 @@ namespace MathlibExt.Probability.AbsorptionLaw
 
 variable {S : Type*}
 
--- The law of the state after `k` steps of the kernel `K` from `s`.
+/-- **Law after `k` steps.** For a Markov kernel `K : S → PMF S`, `k ∈ ℕ` and a state `s`, the
+law of the state after `k` steps of the Markov chain with transition law `K` started at `s`: the
+point mass at `s` for `k = 0`, and the law of the first step `K s` followed by `k - 1` further
+steps for `k ≥ 1`.
+
+Source: introduced here. -/
 noncomputable def iterLaw (K : S → PMF S) : ℕ → S → PMF S
   | 0, s => PMF.pure s
   | k + 1, s => (K s).bind (iterLaw K k)
 
--- `K` is graded by `m`: each state is absorbing or moves to states of smaller grade.
+/-- **Graded kernel.** A Markov kernel `K : S → PMF S` is graded by `m : S → ℕ` when every state
+`s` is either absorbing (`K s` is the point mass at `s`) or moves only to states of smaller grade:
+`m s' < m s` for every state `s'` charged by `K s`.
+
+Source: introduced here. -/
 def IsGraded (K : S → PMF S) (m : S → ℕ) : Prop :=
   ∀ s, K s = PMF.pure s ∨ ∀ s' ∈ (K s).support, m s' < m s
 
@@ -76,7 +85,11 @@ theorem iterLaw_eq_of_le {K : S → PMF S} {m : S → ℕ} (hK : IsGraded K m) {
   | base => rfl
   | succ k hk ih => rw [← iterLaw_succ_eq hK k s hk, ih]
 
--- The absorption law: the law after `m s` steps (equivalently, after any `k ≥ m s` steps).
+/-- **Absorption law.** For a Markov kernel `K : S → PMF S`, a grade `m : S → ℕ` and a state `s`,
+the law of the state after `m s` steps of `K` from `s` (`iterLaw K (m s) s`). When `K` is graded
+by `m`, this is also the law after any number `k ≥ m s` of steps (`iterLaw_eq_of_le`).
+
+Source: introduced here. -/
 noncomputable def absorbLaw (K : S → PMF S) (m : S → ℕ) (s : S) : PMF S := iterLaw K (m s) s
 
 theorem absorbLaw_of_pure {K : S → PMF S} {m : S → ℕ} {s : S} (h : K s = PMF.pure s) :

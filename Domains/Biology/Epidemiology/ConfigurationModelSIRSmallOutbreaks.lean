@@ -38,12 +38,11 @@ leaves the jump chain unchanged, and the proof here needs no time change.
 
 ## References
 
-* S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a random
-  graph with given degrees*, arXiv:1308.5493v3: Theorem 2.9, p. 8; Theorem 2.10, p. 9; the
-  epidemic with the edges revealed as it spreads, Section 2, p. 5; the time change, Section 3,
-  p. 13.
-* S. Janson, *The probability that a random multigraph is simple*, arXiv:math/0609802v1,
-  Corollary 1.2, p. 3.
+* [S. Janson, M. Luczak and P. Windridge, *Law of large numbers for the SIR epidemic on a random
+  graph with given degrees* (Theorem 2.9, p. 8; Theorem 2.10, p. 9; the epidemic with the edges
+  revealed as it spreads, Section 2, p. 5; the time change, Section 3, p. 13)][janson2014sir]
+* [S. Janson, *The probability that a random multigraph is simple* (Corollary 1.2,
+  p. 3)][janson2006multigraph]
 -/
 
 @[expose] public section

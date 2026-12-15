@@ -192,6 +192,42 @@ theorem obs_path_eq_obs_chain_of_le_of_lt {E S β : Type*} [Fintype E]
   exact congrArg f
     (JumpHold.path_eq_ctmcJumpChain (holdRate_pos rate h_nn) h_clock h_lo h_hi)
 
+
+/-- **Events charged by the event distribution have positive rate.** For nonnegative event rates
+and a state `x` whose total rate is nonzero, every event `e` with positive probability under the
+event distribution at `x` (`eventPMF`) has `rate e x ≠ 0`.
+
+Source: derived here: the event distribution gives `e` the mass `rate e x / λ(x)`. -/
+theorem rate_ne_zero_of_mem_support_eventPMF {E S : Type*} [Fintype E] {rate : E → S → ℝ}
+    {h_nn : ∀ e x, 0 ≤ rate e x} {x : S} {h : totalRate rate x ≠ 0} {e : E}
+    (he : e ∈ (eventPMF rate h_nn x h).support) : rate e x ≠ 0 := by
+  intro h0
+  rw [PMF.mem_support_iff] at he
+  exact he (by simp [eventPMF, h0])
+
+/-- **Masses of the event distribution.** For nonnegative event rates and a state `x` whose total
+rate `λ(x) = ∑ e, rate e x` is nonzero, the event distribution at `x` (`eventPMF`) gives each event
+`e` the mass `rate e x / λ(x)`, as an extended nonnegative real.
+
+Source: derived here, from the definition of `eventPMF`. -/
+theorem eventPMF_apply {E S : Type*} [Fintype E] {rate : E → S → ℝ}
+    {h_nn : ∀ e x, 0 ≤ rate e x} {x : S} {h : totalRate rate x ≠ 0} (e : E) :
+    eventPMF rate h_nn x h e = ENNReal.ofReal (rate e x / totalRate rate x) := by
+  simp [eventPMF]
+
+/-- **Support of the jump distribution.** For nonnegative event rates, successors `succ` and a
+state `x` whose total rate is nonzero, every state `y` with positive probability under the jump
+distribution at `x` (`jumpPMF`) is `succ e x` for some event `e` with `rate e x ≠ 0`.
+
+Source: derived here, from the definitions of `jumpPMF` and `eventPMF`. -/
+theorem mem_support_jumpPMF {E S : Type*} [Fintype E] {rate : E → S → ℝ} {succ : E → S → S}
+    {h_nn : ∀ e x, 0 ≤ rate e x} {x : S} (h : totalRate rate x ≠ 0) {y : S}
+    (hy : y ∈ (jumpPMF rate succ h_nn x).support) : ∃ e, rate e x ≠ 0 ∧ succ e x = y := by
+  unfold jumpPMF at hy
+  rw [dite_eq_right h, PMF.mem_support_map_iff] at hy
+  obtain ⟨e, he, rfl⟩ := hy
+  exact ⟨e, rate_ne_zero_of_mem_support_eventPMF he, rfl⟩
+
 end
 
 end MathlibExt.Probability.Process.EventJumpHold

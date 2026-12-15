@@ -41,11 +41,17 @@ theorem card_filter_halfEdge (P : Fin n → Prop) [DecidablePred P] :
   rw [card_sigma]
   simp
 
--- The number of susceptible vertices of degree `k`.
+/-- **Susceptible vertices of a given degree.** For `k ∈ ℕ` and an annealed state `(x, F)`, the
+number of vertices `i` with `x i = 0` and degree `d i = k`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def susc (k : ℕ) (s : AnnState d) : ℕ := (univ.filter fun i => s.1 i = 0 ∧ d i = k).card
 
--- The invariant of the annealed chain: every half-edge of a susceptible vertex is free, and an
--- even number of half-edges, at most all of them, are no longer free.
+/-- **The invariant of the annealed chain.** An annealed state `(x, F)` satisfies it when every
+half-edge at a susceptible vertex is in `F` and the number `X₀ - |F|` of half-edges that are no
+longer free is even, where `X₀` is the number of all half-edges.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def AnnInv (s : AnnState d) : Prop :=
   (∀ h : HalfEdge d, s.1 h.1 = 0 → h ∈ s.2) ∧ Even (Fintype.card (HalfEdge d) - s.2.card)
 
@@ -92,15 +98,17 @@ private theorem annInv_annSucc {s : AnnState d} (hs : AnnInv s) {e : AnnEvent d}
 
 theorem expect_annKernel {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : AnnState d}
     (hW : totalRate (annRate β ρ) s ≠ 0) (g : AnnState d → ℝ) :
-    expect (annKernel hβ hρ s) g =
+    PMF.expect (annKernel hβ hρ s) g =
       (∑ e, annRate β ρ e s * g (annSucc e s)) / totalRate (annRate β ρ) s := by
   classical
   have hWpos : 0 < totalRate (annRate β ρ) s :=
     lt_of_le_of_ne (sum_nonneg fun e _ => annRate_nonneg hβ hρ e s) (Ne.symm hW)
-  rw [annKernel, jumpPMF, dite_eq_right hW, expect_map,
-    MathlibExt.Probability.KernelMartingale.expect, sum_div]
+  let : MeasurableSpace (AnnEvent d) := ⊤
+  have : MeasurableSingletonClass (AnnEvent d) := ⟨fun _ => MeasurableSpace.measurableSet_top⟩
+  rw [annKernel, jumpPMF, dite_eq_right hW, PMF.expect_map, PMF.expect_eq_sum, sum_div]
   refine sum_congr rfl fun e _ => ?_
-  rw [eventPMF_apply, ENNReal.toReal_ofReal (div_nonneg (annRate_nonneg hβ hρ e s) hWpos.le)]
+  rw [eventPMF_apply, ENNReal.toReal_ofReal (div_nonneg (annRate_nonneg hβ hρ e s) hWpos.le),
+    Function.comp_apply]
   ring
 
 -- The sum over events splits into firings `(h, h')` and recoveries.
@@ -200,7 +208,11 @@ private theorem sum_partner_susc {s : AnnState d} (hs : AnnInv s) {h : HalfEdge 
 
 /-! ### The deterministic survival products -/
 
--- The survival product `∏_{i < j} (1 - k / (X₀ - 2 i - 1))`.
+/-- **Survival product.** For natural numbers `X₀`, `k` and `j`, the real number
+`π_k(j) = ∏_{i < j} (1 - k / (X₀ - 2 i - 1))`, with Lean's convention `k / 0 = 0` for a zero
+denominator.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def survProd (X₀ k j : ℕ) : ℝ :=
   ∏ i ∈ range j, (1 - (k : ℝ) / ((X₀ : ℝ) - 2 * i - 1))
 
@@ -217,7 +229,10 @@ theorem survProd_pos {X₀ k j : ℕ} (hj : (k : ℝ) + 1 < (X₀ : ℝ) - 2 * j
   rw [sub_pos, div_lt_one (by linarith)]
   exact hden
 
--- The number of firings so far.
+/-- **Number of firings.** For an annealed state `(x, F)`, the number `(X₀ - |F|) / 2`, rounded
+down, where `X₀` is the number of all half-edges.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def fires (s : AnnState d) : ℕ := (Fintype.card (HalfEdge d) - s.2.card) / 2
 
 theorem fires_cast {s : AnnState d} (hs : AnnInv s) :
@@ -242,7 +257,11 @@ theorem fires_fire {s : AnnState d} {h h' : HalfEdge d} (hh : h ∈ s.2)
   rw [h2, h1]
   omega
 
--- The number of susceptible vertices of degree `k` divided by the survival product.
+/-- **Normalized count of susceptible vertices of degree `k`.** For `k ∈ ℕ` and an annealed state
+`s`, the number of susceptible vertices of degree `k` (`susc k s`) divided by `π_k(j)`
+(`survProd X₀ k j`), where `X₀` is the number of half-edges and `j = fires s`.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def suscRatio (k : ℕ) (s : AnnState d) : ℝ :=
   susc k s / survProd (Fintype.card (HalfEdge d)) k (fires s)
 
@@ -252,7 +271,7 @@ annealed chain is its value. -/
 private theorem expect_annKernel_suscRatio {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : AnnState d}
     (hs : AnnInv s)
     (k : ℕ) (hF : k + 2 ≤ s.2.card) (hW : totalRate (annRate β ρ) s ≠ 0) :
-    expect (annKernel hβ hρ s) (suscRatio k) = suscRatio k s := by
+    PMF.expect (annKernel hβ hρ s) (suscRatio k) = suscRatio k s := by
   set X₀ := Fintype.card (HalfEdge d)
   set j := fires s
   have hX : (X₀ : ℝ) - 2 * j = s.2.card := fires_cast hs
@@ -318,7 +337,7 @@ theorem totalRate_ne_zero_of_not_stopped (hβ : 0 < β) (hρ : 0 ≤ ρ) {Fmin :
 -- The mean number of free half-edges after one step: each firing removes two.
 theorem expect_annKernel_card {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : AnnState d} (hF : 2 ≤ s.2.card)
     (hW : totalRate (annRate β ρ) s ≠ 0) :
-    expect (annKernel hβ hρ s) (fun s' => (s'.2.card : ℝ)) =
+    PMF.expect (annKernel hβ hρ s) (fun s' => (s'.2.card : ℝ)) =
       s.2.card - 2 * (β * freeInf s) / totalRate (annRate β ρ) s := by
   have hsum := sum_annRate_mul (β := β) (ρ := ρ) s (fun s' => (s'.2.card : ℝ))
   simp only at hsum
@@ -356,7 +375,7 @@ private theorem expect_annKernel_sq_le {hβ : 0 ≤ β} {hρ : 0 ≤ ρ} {s : An
     (hrec : ∀ v, s.1 v = 1 → g (Function.update s.1 v 2, s.2) = g s)
     (hfire : ∀ h ∈ s.2, s.1 h.1 = 1 → ∀ h' ∈ s.2.erase h,
       |g (infectAt s.1 h'.1, erase₂ s.2 h h') - g s| ≤ C) :
-    expect (annKernel hβ hρ s) (fun s' => (g s' - g s) ^ 2) ≤
+    PMF.expect (annKernel hβ hρ s) (fun s' => (g s' - g s) ^ 2) ≤
       C ^ 2 * (β * freeInf s) / totalRate (annRate β ρ) s := by
   have hWpos : 0 < totalRate (annRate β ρ) s :=
     lt_of_le_of_ne (sum_nonneg fun e _ => annRate_nonneg hβ hρ e s) (Ne.symm hW)
@@ -394,13 +413,13 @@ theorem expect_stopFinal_sq_le (hβ : 0 < β) (hρ : 0 ≤ ρ) {Fmin : ℕ} (hFm
     (P : AnnState d → Prop)
     (hP : ∀ s, P s → ∀ s' ∈ (stopKernel hβ.le hρ Fmin s).support, P s')
     (g : AnnState d → ℝ) (C : ℝ)
-    (hmart : ∀ s, P s → ¬ IsStopped Fmin s → expect (annKernel hβ.le hρ s) g = g s)
+    (hmart : ∀ s, P s → ¬ IsStopped Fmin s → PMF.expect (annKernel hβ.le hρ s) g = g s)
     (hrec : ∀ s, P s → ¬ IsStopped Fmin s →
       ∀ v, s.1 v = 1 → g (Function.update s.1 v 2, s.2) = g s)
     (hfire : ∀ s, P s → ¬ IsStopped Fmin s → ∀ h ∈ s.2, s.1 h.1 = 1 → ∀ h' ∈ s.2.erase h,
       |g (infectAt s.1 h'.1, erase₂ s.2 h h') - g s| ≤ C)
     (s₀ : AnnState d) (hs₀ : P s₀) :
-    expect (stopFinal hβ.le hρ Fmin s₀) (fun s => (g s - g s₀) ^ 2) ≤
+    PMF.expect (stopFinal hβ.le hρ Fmin s₀) (fun s => (g s - g s₀) ^ 2) ≤
       C ^ 2 * s₀.2.card / 2 := by
   classical
   set c : AnnState d → ℝ := fun s => if IsStopped Fmin s then 0 else
@@ -409,32 +428,31 @@ theorem expect_stopFinal_sq_le (hβ : 0 < β) (hρ : 0 ≤ ρ) {Fmin : ℕ} (hFm
   have key := expect_sq_sub_add_le (stopKernel hβ.le hρ Fmin) P hP g c Ψ
     (fun s hs => by
       by_cases hst : IsStopped Fmin s
-      · simp [stopKernel, hst, expect_pure]
+      · simp [stopKernel, hst, PMF.expect_pure]
       · simp only [stopKernel, hst, ite_false]; exact hmart s hs hst)
     (fun s hs => by
       by_cases hst : IsStopped Fmin s
-      · simp [stopKernel, hst, expect_pure, c]
+      · simp [stopKernel, hst, PMF.expect_pure, c]
       · simp only [stopKernel, hst, ite_false, c]
         have hF : 2 ≤ s.2.card := by unfold IsStopped at hst; push Not at hst; omega
         exact expect_annKernel_sq_le hF (totalRate_ne_zero_of_not_stopped hβ hρ hFmin hst) g C
           (hrec s hs hst) (hfire s hs hst))
     (fun s hs => by
       by_cases hst : IsStopped Fmin s
-      · simp [stopKernel, hst, expect_pure, c, Ψ]
+      · simp [stopKernel, hst, PMF.expect_pure, c, Ψ]
       · simp only [stopKernel, hst, ite_false, c, Ψ]
         have hF : 2 ≤ s.2.card := by unfold IsStopped at hst; push Not at hst; omega
         have hW := totalRate_ne_zero_of_not_stopped hβ hρ hFmin hst
-        have h1 : expect (annKernel hβ.le hρ s) (fun s' => C ^ 2 * (s'.2.card : ℝ) / 2) =
-            C ^ 2 * expect (annKernel hβ.le hρ s) (fun s' => (s'.2.card : ℝ)) / 2 := by
-          unfold MathlibExt.Probability.KernelMartingale.expect
-          rw [mul_sum, sum_div]
+        have h1 : PMF.expect (annKernel hβ.le hρ s) (fun s' => C ^ 2 * (s'.2.card : ℝ) / 2) =
+            C ^ 2 * PMF.expect (annKernel hβ.le hρ s) (fun s' => (s'.2.card : ℝ)) / 2 := by
+          rw [PMF.expect_eq_sum, PMF.expect_eq_sum, mul_sum, sum_div]
           exact sum_congr rfl fun s' _ => by ring
         rw [h1, expect_annKernel_card hF hW]
         ring_nf
         exact le_rfl)
     s₀ hs₀ (annGrade s₀)
-  have hΨ : 0 ≤ expect (iterLaw (stopKernel hβ.le hρ Fmin) (annGrade s₀) s₀) Ψ :=
-    expect_nonneg _ fun s => by positivity
+  have hΨ : 0 ≤ PMF.expect (iterLaw (stopKernel hβ.le hρ Fmin) (annGrade s₀) s₀) Ψ :=
+    PMF.expect_nonneg fun s => by positivity
   have hΨ0 : Ψ s₀ = C ^ 2 * s₀.2.card / 2 := rfl
   unfold stopFinal absorbLaw
   linarith
@@ -551,7 +569,7 @@ private theorem abs_suscRatio_fire_le {s : AnnState d} (hs : AnnInv s) (k J : �
 -- chain is at most `(2 / π_k(J))² X₀ / 2`.
 theorem expect_stopFinal_suscRatio_sq_le (hβ : 0 < β) (hρ : 0 ≤ ρ) (k J : ℕ)
     (hJ : 2 * k + 2 + 2 * J ≤ Fintype.card (HalfEdge d)) (s₀ : AnnState d) (hs₀ : AnnInv s₀) :
-    expect (stopFinal hβ.le hρ (Fintype.card (HalfEdge d) - 2 * J) s₀)
+    PMF.expect (stopFinal hβ.le hρ (Fintype.card (HalfEdge d) - 2 * J) s₀)
         (fun s => (suscRatio k s - suscRatio k s₀) ^ 2) ≤
       (2 / survProd (Fintype.card (HalfEdge d)) k J) ^ 2 * s₀.2.card / 2 := by
   set X₀ := Fintype.card (HalfEdge d)

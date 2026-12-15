@@ -82,6 +82,18 @@ theorem expect_const [Fintype α] (p : PMF α) (c : ℝ) :
       ENNReal.toReal_one]
   rw [expect_eq_sum, ← Finset.sum_mul, hsum, one_mul]
 
+/-- **Expectation under a point mass.** Let $\alpha$ be a finite type carrying a σ-algebra in which
+singletons are measurable and let $a \in \alpha$. For every $f : \alpha \to \mathbb{R}$, the
+expectation of $f$ under the point mass at $a$ is $f(a)$.
+
+Source: derived here: the point mass gives $a$ mass $1$ and every other point mass $0$. -/
+theorem expect_pure [Finite α] (a : α) (f : α → ℝ) : (PMF.pure a).expect f = f a := by
+  classical
+  have := Fintype.ofFinite α
+  rw [expect_eq_sum, Finset.sum_eq_single a (fun b _ hb => by simp [PMF.pure_apply, hb])
+    (by simp)]
+  simp [PMF.pure_apply]
+
 /-- **Expectation under the uniform distribution.** Let $\alpha$ be a nonempty finite type carrying
 a σ-algebra in which singletons are measurable. For every function $f : \alpha \to \mathbb{R}$,
 the expectation of $f$ under the uniform distribution on $\alpha$ equals the average

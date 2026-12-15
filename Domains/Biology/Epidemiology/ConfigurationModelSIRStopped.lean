@@ -32,17 +32,26 @@ open scoped ENNReal
 
 variable {n : ℕ} {d : Fin n → ℕ} {β ρ : ℝ}
 
--- The number of free half-edges at infective vertices.
+/-- **Free half-edges at infective vertices.** For an annealed state `(x, F)`, the number of
+half-edges in `F` whose vertex is infective.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def freeInf (s : AnnState d) : ℕ := (s.2.filter fun h => s.1 h.1 = 1).card
 
--- The stopping rule: no free half-edge at an infective vertex, or at most `Fmin` free
--- half-edges.
+/-- **The stopping rule.** For `Fmin ∈ ℕ`, an annealed state `(x, F)` is stopped when `|F| ≤ Fmin`
+or no half-edge in `F` lies at an infective vertex (`freeInf (x, F) = 0`).
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 def IsStopped (Fmin : ℕ) (s : AnnState d) : Prop := s.2.card ≤ Fmin ∨ freeInf s = 0
 
-instance (Fmin : ℕ) (s : AnnState d) : Decidable (IsStopped Fmin s) := by
+instance instDecidableIsStopped (Fmin : ℕ) (s : AnnState d) : Decidable (IsStopped Fmin s) := by
   unfold IsStopped; infer_instance
 
--- The annealed kernel stopped by `IsStopped Fmin`.
+/-- **The stopped annealed chain.** For `β, ρ ≥ 0` and `Fmin ∈ ℕ`, the transition law from an
+annealed state `s`: the point mass at `s` if `s` is stopped (`IsStopped Fmin s`), and the transition
+law of the annealed chain (`annKernel`) otherwise.
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def stopKernel (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (Fmin : ℕ) (s : AnnState d) :
     PMF (AnnState d) :=
   if IsStopped Fmin s then PMF.pure s else annKernel hβ hρ s
@@ -56,7 +65,11 @@ theorem stopKernel_isGraded (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (Fmin : ℕ) :
     · exact Or.inl (by simp [stopKernel, hs, h])
     · exact Or.inr fun s' hs' => h s' (by simpa [stopKernel, hs] using hs')
 
--- The final state of the stopped chain.
+/-- **Final state of the stopped chain.** For `β, ρ ≥ 0`, `Fmin ∈ ℕ` and an annealed state `s`,
+the law of the state of the stopped chain (`stopKernel`) after `annGrade s` steps from `s`
+(`absorbLaw`).
+
+Source: introduced here, for the proof of the small-outbreak theorem. -/
 noncomputable def stopFinal (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (Fmin : ℕ) (s : AnnState d) :
     PMF (AnnState d) :=
   absorbLaw (stopKernel hβ hρ Fmin) annGrade s
@@ -118,9 +131,13 @@ private theorem toOuterMeasure_le_one {α : Type*} (p : PMF α)
   le_trans (p.toOuterMeasure_mono (t := Set.univ) (Set.subset_univ _))
     (le_of_eq ((p.toOuterMeasure_apply_eq_one_iff _).mpr (Set.subset_univ _)))
 
--- **Comparison with the stopped chain.** The probability that the annealed chain ends with
--- fewer than `c` susceptibles is at most the probability that the stopped chain ends with fewer
--- than `c` susceptibles or with a free half-edge at an infective vertex.
+/-- **Comparison with the stopped chain.** Let `β, ρ ≥ 0`, `Fmin ∈ ℕ`, `c ∈ ℝ` and let `s` be an
+annealed state. The probability that the final vertex states of the annealed chain from `s`
+(`annFinal`) have fewer than `c` susceptible vertices is at most the probability that the final
+state of the stopped chain from `s` (`stopFinal`) has fewer than `c` susceptible vertices or a
+free half-edge at an infective vertex.
+
+Source: derived here. -/
 theorem annFinal_le_stopFinal (hβ : 0 ≤ β) (hρ : 0 ≤ ρ) (Fmin : ℕ) (c : ℝ) (s : AnnState d) :
     (annFinal hβ hρ s).toOuterMeasure {y | (count 0 y : ℝ) < c} ≤
       (stopFinal hβ hρ Fmin s).toOuterMeasure
