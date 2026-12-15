@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Working-set theorem for splay trees
 
 Splaying a binary search tree with $n$ keys successively at keys $x_0, \dots, x_{m-1}$ costs in
-total $O(n \log n + m + \sum_j \log t_j)$, where $t_j$ is the working-set number of the $j$-th
+total $O(n \log n + m + \sum_j \log k_j)$, where $k_j$ is the working-set number of the $j$-th
 access (`SplayTree.workingSetNumber`), with explicit constants.
 
 ## Main results
