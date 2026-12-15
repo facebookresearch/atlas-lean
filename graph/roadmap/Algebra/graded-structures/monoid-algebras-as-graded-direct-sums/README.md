@@ -1,28 +1,27 @@
 # Monoid algebras as graded direct sums
 
-The natural degree of a monoid-algebra term is its exponent. A degree map can group several exponents into the same component. Grouping coefficients is an additive construction; preserving the unit and sums of exponents is what lets the resulting degrees track products. The external direct sum below gives another description in which multiplication is convolution, not pointwise multiplication.
+Let $R$ be a commutative semiring with identity, let $M,D$ be monoids written additively, and let $f:M\to D$ preserve addition and zero. Assume equality in $D$ is decidable. In the monoid algebra $R[M]$, write $A_i$ for the submodule of finite sums supported on exponents $m$ with $f(m)=i$. The summation map
 
-## Which terms belong to a component?
+$$\bigoplus_{i\in D} A_i\longrightarrow R[M],\qquad (x_i)_i\longmapsto\sum_i x_i$$
 
-- [The component supported on one degree fiber](component-from-a-degree-fiber.md)
-- [The natural component is the image of a coefficient insertion](natural-component-at-one-exponent.md)
-- [Multiplication adds degrees in monoid order](multiplication-respects-degree.md)
+is bijective. In other words, each element has exactly one finitely supported family of homogeneous components with that sum. Finiteness concerns the family of nonzero components, not $M$, $D$, or the fibers of $f$.
 
-## The homogeneous decomposition
+## Idea
+
+Collecting terms with the same degree writes each finite sum as a sum of homogeneous pieces. The degree-map law makes multiplication compatible with this decomposition.
+
+Related reading: [Testing membership in a homogeneous ideal by degree](../../../RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md).
+
+## Statements
 
 - [The fiber components form an internal direct sum](internal-direct-sum.md)
-- [A single exponent contributes to just its labeled component](decomposing-one-term.md)
-- [The natural homogeneous projection selects one term](extracting-a-natural-component.md)
-
-## External coefficient coordinates
-
-- [Direct-sum coordinates preserve convolution](multiplication-in-external-coordinates.md)
-- [The coefficient-family equivalence as an algebra isomorphism](algebra-equivalence-in-coordinates.md)
-
-## Related graded constructions
-
-- [Testing membership in a homogeneous ideal by degree](https://github.com/facebookresearch/atlas-lean/blob/756084124bba2c6a555d837046908f321601849d/graph/roadmap/RingTheory/commutative-rings/homogeneous-ideals-and-their-radicals/componentwise-membership.md)
-- [Degree-one generators of the Rees algebra](https://github.com/facebookresearch/atlas-lean/blob/9e885141780c33ec7d8293980028f6a70223e872/graph/roadmap/RingTheory/ideals-and-constructions/affine-dilatations/rees-degree-one-generators.md)
+- [The component supported on one degree fiber](component-from-a-degree-fiber.md) — defines each summand by its support.
+- [The natural component is the image of a coefficient insertion](natural-component-at-one-exponent.md) — identifies an individual summand for the identity grading.
+- [Multiplication adds degrees in monoid order](multiplication-respects-degree.md) — checks that the components form a grading of the algebra.
+- [A single exponent contributes to just its labeled component](decomposing-one-term.md) — locates a basis term in its summand.
+- [The natural homogeneous projection selects one term](extracting-a-natural-component.md) — recovers a single coefficient in the natural grading.
+- [Direct-sum coordinates preserve convolution](multiplication-in-external-coordinates.md) — expresses multiplication after decomposition.
+- [The coefficient-family equivalence as an algebra isomorphism](algebra-equivalence-in-coordinates.md) — assembles the coordinate formulas into an equivalence.
 
 ## Sources
 
