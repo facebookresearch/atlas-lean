@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Logics.Modal.ALC
 public import Mathlib.Topology.UnitInterval
 public import Mathlib.Order.GaloisConnection.Defs
+public import MathlibExt.Order.ContinuousTNorm
 
 @[expose] public section
 
@@ -36,16 +37,6 @@ inductive IsALE (ConceptName : Type u) (Role : Type v) : ALC.Concept ConceptName
       IsALE ConceptName Role (.triangle r (fun _ => C))
   | universal (r : Role) {C} : IsALE ConceptName Role C →
       IsALE ConceptName Role (.nabla r (fun _ => C))
-
-/-- A continuous t-norm is a jointly continuous binary operation on the real interval [0,1] that is
-associative, commutative, monotone in both arguments, and has 1 as its unit. -/
-structure ContinuousTNorm where
-  tensor : unitInterval → unitInterval → unitInterval
-  associative : ∀ x y z, tensor (tensor x y) z = tensor x (tensor y z)
-  commutative : ∀ x y, tensor x y = tensor y x
-  monotone : ∀ x x' y y', x ≤ x' → y ≤ y' → tensor x y ≤ tensor x' y'
-  unit : ∀ x, tensor x 1 = x
-  continuous : Continuous (Function.uncurry tensor)
 
 /-- A rational truth degree between zero and one. -/
 abbrev Grade := {q : ℚ // 0 ≤ q ∧ q ≤ 1}
