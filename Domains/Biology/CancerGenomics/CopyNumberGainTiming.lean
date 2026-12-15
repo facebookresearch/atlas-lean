@@ -106,10 +106,12 @@ clonal mutation has allele state `j` is
   variables on the equality constraints and bootstraps the mutations for confidence intervals.
   `IsAlleleStateEstimate` states the estimate as a maximizer over the allele-state
   distributions of the detection-conditioned likelihood, whose logarithm is the log-likelihood
-  above; `HistoryMatrix.IsSlackOptimum` takes the cost of the slack
-  variables as a parameter; `IsEstimatedBound` combines them over the history matrices of a
-  state; `bootstrapReplicates` and `IsBootstrapInterval` take the interval rule as a parameter.
-  The algorithm's starting point and stopping rule are not modelled.
+  above, with each mutation's purity-adjusted read success probabilities as a parameter;
+  `slackCost 100` is the source's cost of `100` per unit of slack, and
+  `HistoryMatrix.IsSlackOptimum` takes any cost; `IsEstimatedBound` combines them, with the
+  source's cost, over the history matrices of a state; `bootstrapReplicates` and
+  `IsBootstrapInterval` take the interval rule as a parameter. The algorithm's starting point
+  and stopping rule are not modelled.
 
 Source: Z. Wang, Y. Xia, L. Mills, A. N. Nikolakopoulos, N. Maeser, S. M. Dehm, J. M. Sheltzer,
 R. Sun, *Evolving copy number gains promote tumor expansion and bolster mutational
@@ -1320,30 +1322,44 @@ end Likelihood
 The source estimates the allele-state distribution `q` from the read counts by expectation
 maximization of the detection-conditioned likelihood (Eq. (3)), absorbs the noise of the
 estimate by slack variables on the equality constraints of the linear programs, and bootstraps
-the mutations for confidence intervals. The source does not fix the algorithm's starting point
-or stopping rule, the form of the slack penalty, or the interval rule; the last two are explicit
-parameters below. -/
+the mutations for confidence intervals. Its slack variables cost `100` per unit (`slackCost`).
+The source does not fix the algorithm's starting point or stopping rule, does not print the map
+from tumour purity to the read success probabilities of the allele states, and fixes no interval
+rule; the last two are explicit parameters below. -/
 
 section Estimation
 
 /-- An **estimate of the allele-state distribution** from the read counts `mᵢ` out of `dᵢ` of `M`
 clonal mutations in a region `N_t : N_b`: a distribution `q` (`q ≥ 0`, `∑_j q_j = 1`) maximizing,
 over all distributions, the detection-conditioned likelihood
-`∏ᵢ (∑_j Pr(mᵢ | fᵢ = a_j) q_j) / (1 - ∑_j (1 - a_j)^{dᵢ} q_j)`, whose logarithm is Eq. (3)
-(`alleleStateLogLikelihood`). The likelihood, not its logarithm, is maximized: Lean's
-`Real.log 0 = 0` would score a distribution under which an observed read count has probability
-`0` above every genuine log-probability. The source computes the estimate by the
+`∏ᵢ (∑_j Binom(mᵢ; dᵢ, pᵢⱼ) q_j) / (1 - ∑_j (1 - pᵢⱼ)^{dᵢ} q_j)`, whose logarithm is Eq. (3)
+(`detectionLogLikelihood p q d m`). Here `pᵢⱼ = p i j` is the purity-adjusted allele frequency of
+mutation `i` in allele state `j`, the probability that one of its reads carries the mutant
+allele. The source adjusts the allele frequencies for tumour purity without printing the map from
+purity to `p`, so `p` is a parameter; in a sample of purity `1` it is the allele state,
+`p i = alleleState Nt Nb`, as in `alleleStateLogLikelihood`. The likelihood, not its logarithm, is
+maximized: Lean's `Real.log 0 = 0` would score a distribution under which an observed read count
+has probability `0` above every genuine log-probability. The source computes the estimate by the
 expectation-maximization algorithm, which aims at this maximum.
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Allele state
-distribution of SSNVs in an SCNA", Eq. (3), p. 12,
+distribution of SSNVs in an SCNA", Eq. (3) and the purity-adjusted allele frequency, p. 12,
 https://doi.org/10.1038/s41467-024-46414-5. -/
-def IsAlleleStateEstimate (Nt Nb : ℕ) {M : ℕ} (d m : Fin M → ℕ) (q : Fin (Nt - Nb) → ℝ) :
-    Prop :=
+def IsAlleleStateEstimate (Nt Nb : ℕ) {M : ℕ} (p : Fin M → Fin (Nt - Nb) → ℝ) (d m : Fin M → ℕ)
+    (q : Fin (Nt - Nb) → ℝ) : Prop :=
   ((∀ j, 0 ≤ q j) ∧ ∑ j, q j = 1) ∧
     ∀ q' : Fin (Nt - Nb) → ℝ, (∀ j, 0 ≤ q' j) → ∑ j, q' j = 1 →
-      ∏ i, detectedPmf (alleleState Nt Nb) q' (d i) (m i) ≤
-        ∏ i, detectedPmf (alleleState Nt Nb) q (d i) (m i)
+      ∏ i, detectedPmf (p i) q' (d i) (m i) ≤ ∏ i, detectedPmf (p i) q (d i) (m i)
+
+/-- The **slack cost** `c * ∑ⱼ |σⱼ|` of a slack vector `σ` at a cost of `c` per unit of slack. A
+slack variable free in sign is the difference of two nonnegative slack variables, each costing `c`
+per unit, and at an optimum one of the two is `0`, so a slack vector `σ` costs `c ∑ⱼ |σⱼ|`. The
+source's cost is `slackCost 100`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
+bounds of SCNA timing", p. 12 ("we add a slack variable on each capacity constraint, having a
+penalty cost of 100"), https://doi.org/10.1038/s41467-024-46414-5. -/
+def slackCost {ι : Type*} [Fintype ι] (c : ℝ) (σ : ι → ℝ) : ℝ := c * ∑ j, |σ j|
 
 namespace HistoryMatrix
 
@@ -1354,14 +1370,15 @@ timing `t`. -/
 def slack (q : ι → ℝ) (t : Fin (K + 1) → ℝ) : ι → ℝ :=
   (H.toMatrix - vecMulVec q H.stageCopies) *ᵥ t
 
-/-- An **optimum of the slack-relaxed linear program** `max tₖ`: a timing `t` on the time simplex
-maximizing `tₖ - pen ((A - q sᵀ) t)`. Each equality constraint of `(A - q sᵀ) t = 0` gets a slack
-variable, the corresponding entry of `(A - q sᵀ) t`, and the cost `pen` of the slack vector is
-subtracted from the objective; `t ≥ 0` and `1 ⬝ t = 1` are kept. The source gives the slack
-variables a penalty cost of `100` without stating the form of the cost, so `pen` is a
-parameter. Taking each slack variable to be the whole residual of its constraint, free in sign,
-is a choice made here: the source does not say whether its slack variables are signed, and a
-real-valued `pen` cannot forbid residuals of one sign, as one-sided slack variables would.
+/-- An **optimum of the slack-relaxed linear program** `max tₖ` with slack cost `pen`: a timing
+`t` on the time simplex maximizing `tₖ - pen ((A - q sᵀ) t)`. Each equality constraint of
+`(A - q sᵀ) t = 0` gets a slack variable, the corresponding entry of `(A - q sᵀ) t`, and the cost
+`pen` of the slack vector is subtracted from the objective; `t ≥ 0` and `1 ⬝ t = 1` are kept. The
+source's cost is `slackCost 100`, `100` per unit of slack, which `IsEstimatedBound` uses; this
+definition admits any cost. Taking each slack variable to be the whole residual of its
+constraint, free in sign, is a choice made here: the source does not say whether its slack
+variables are signed, and a real-valued `pen` cannot forbid residuals of one sign, as one-sided
+slack variables would.
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
 bounds of SCNA timing", p. 12 (the slack variables after the linear program),
@@ -1372,19 +1389,23 @@ def IsSlackOptimum (pen : (ι → ℝ) → ℝ) (q : ι → ℝ) (k : Fin (K + 1
 
 end HistoryMatrix
 
-/-- An **estimated bound over histories** for stage `k` from read data `y` (the depth `dᵢ` and
-the mutant read count `mᵢ` of each of the `M` mutations, as `y i = (dᵢ, mᵢ)`): for an estimate `q`
-of the allele-state distribution from `y` and an optimum `t H` of the slack-relaxed linear program
-`max tₖ` of each history matrix `H` of the state `N_t : N_b`, the largest stage fraction `t H k`
-over these history matrices.
+/-- An **estimated bound over histories** for stage `k` from read data `y` (for each of the `M`
+mutations, its purity-adjusted allele frequencies `pᵢ`, its depth `dᵢ` and its mutant read count
+`mᵢ`, as `y i = (pᵢ, dᵢ, mᵢ)`): for an estimate `q` of the allele-state distribution from `y`
+(`IsAlleleStateEstimate`) and an optimum `t H` of the slack-relaxed linear program `max tₖ` of
+each history matrix `H` of the state `N_t : N_b`, at the source's slack cost of `100` per unit
+(`slackCost 100`), the largest stage fraction `t H k` over these history matrices. The source uses
+this procedure for the states other than `3:1`, `2:0`, `4:1` and `3:0`; for those four it solves
+the timing directly from the invertible history matrix (`identifiedTiming`).
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
 bounds of SCNA timing", p. 12, https://doi.org/10.1038/s41467-024-46414-5. -/
-def IsEstimatedBound (Nt Nb r K : ℕ) (pen : (Fin (Nt - Nb) → ℝ) → ℝ) (k : Fin (K + 1))
-    {M : ℕ} (y : Fin M → ℕ × ℕ) (b : ℝ) : Prop :=
-  ∃ q, IsAlleleStateEstimate Nt Nb (fun i => (y i).1) (fun i => (y i).2) q ∧
+def IsEstimatedBound (Nt Nb r K : ℕ) (k : Fin (K + 1)) {M : ℕ}
+    (y : Fin M → (Fin (Nt - Nb) → ℝ) × ℕ × ℕ) (b : ℝ) : Prop :=
+  ∃ q, IsAlleleStateEstimate Nt Nb (fun i => (y i).1) (fun i => (y i).2.1) (fun i => (y i).2.2)
+      q ∧
     ∃ t : HistoryMatrix (Fin (Nt - Nb)) K → Fin (K + 1) → ℝ,
-      (∀ H ∈ historyMatrices Nt Nb r K, H.IsSlackOptimum pen q k (t H)) ∧
+      (∀ H ∈ historyMatrices Nt Nb r K, H.IsSlackOptimum (slackCost 100) q k (t H)) ∧
       IsGreatest ((fun H => t H k) '' historyMatrices Nt Nb r K) b
 
 /-- The **bootstrap replicates** of a statistic `T` of the data `x` of `M` mutations: the values
@@ -1396,15 +1417,16 @@ def bootstrapReplicates {α : Type*} {M : ℕ} (x : Fin M → α) (T : (Fin M �
 
 /-- A **bootstrap confidence interval of the estimated bound over histories**: `I` is the
 interval that the rule `ci` assigns to the bootstrap replicates of a statistic `T` that returns,
-for every data set, an estimated bound over histories. The source fixes neither the interval rule
-nor its level, so `ci` is a parameter.
+for every data set, an estimated bound over histories (`IsEstimatedBound`, at the source's slack
+cost). Each resampled mutation keeps its purity-adjusted allele frequencies, depth and mutant
+read count. The source fixes neither the interval rule nor its level, so `ci` is a parameter.
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
 bounds of SCNA timing", p. 12 (the last sentence), https://doi.org/10.1038/s41467-024-46414-5. -/
-def IsBootstrapInterval (Nt Nb r K : ℕ) (pen : (Fin (Nt - Nb) → ℝ) → ℝ) (k : Fin (K + 1))
-    (ci : Multiset ℝ → Set ℝ) {M : ℕ} (x : Fin M → ℕ × ℕ) (I : Set ℝ) : Prop :=
-  ∃ T : (Fin M → ℕ × ℕ) → ℝ, (∀ y, IsEstimatedBound Nt Nb r K pen k y (T y)) ∧
-    I = ci (bootstrapReplicates x T)
+def IsBootstrapInterval (Nt Nb r K : ℕ) (k : Fin (K + 1)) (ci : Multiset ℝ → Set ℝ) {M : ℕ}
+    (x : Fin M → (Fin (Nt - Nb) → ℝ) × ℕ × ℕ) (I : Set ℝ) : Prop :=
+  ∃ T : (Fin M → (Fin (Nt - Nb) → ℝ) × ℕ × ℕ) → ℝ,
+    (∀ y, IsEstimatedBound Nt Nb r K k y (T y)) ∧ I = ci (bootstrapReplicates x T)
 
 end Estimation
 

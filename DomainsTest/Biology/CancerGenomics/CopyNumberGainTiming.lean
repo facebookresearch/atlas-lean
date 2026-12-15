@@ -23,10 +23,11 @@ detection-conditioned likelihood of one mutation in a `3:1` region with three re
 mutant, which is `30/53` (the unconditioned mixture probability is `5/12`); the gain sequences of
 `4:0`, `4:2`, `5:0` and `5:2`, whose history matrices are those of Supplementary Fig. S28 of the
 source; the allele-state law of a randomly acquired mutation for `3:1`; the bound over both
-histories of `5:1`; the slack-relaxed program without a cost on the slack; the number of
-bootstrap replicates; and the allele-state estimate for one mutation in a `2:0` region, which is
-`(1, 0)` and not the distribution `(0, 1)` that the log-likelihood with `Real.log 0 = 0` would
-favour.
+histories of `5:1`; the slack-relaxed program without a cost on the slack, and its unique
+optimum `(1/3, 2/3)` for `3:1` at the source's cost of `100` per unit; the number of bootstrap
+replicates; and the allele-state estimate for one mutation in a `2:0` region at purity `1`,
+which is `(1, 0)` and not the distribution `(0, 1)` that the log-likelihood with
+`Real.log 0 = 0` would favour.
 -/
 
 public section
@@ -309,6 +310,57 @@ example (q : Fin 2 → ℝ) : gain31.IsSlackOptimum (fun _ => 0) q 1 ![0, 1] := 
   have := (timeSimplex_subset_pi hu 1 (Set.mem_univ _)).2
   simpa using this
 
+/-- For `3:1` and `q = (7/8, 1/8)`, the residual `(A - q sᵀ) t` at a timing `t` on the simplex is
+`(9/8 (t₁ - 2/3), -9/8 (t₁ - 2/3))`, so its cost at `100` per unit of slack is
+`225 |t₁ - 2/3|`. -/
+theorem slackCost_gain31 {t : Fin 2 → ℝ} (ht : t ∈ timeSimplex 1) :
+    slackCost 100 (gain31.slack ![7 / 8, 1 / 8] t) = 225 * |t 1 - 2 / 3| := by
+  have hsum : t 0 + t 1 = 1 := by simpa [Fin.sum_univ_two] using ht.2
+  have h0 : gain31.slack ![7 / 8, 1 / 8] t 0 = 9 / 8 * (t 1 - 2 / 3) := by
+    norm_num [slack, mulVec, dotProduct, Fin.sum_univ_succ, toMatrix, gain31, stageCopies,
+      vecMulVec]
+    linarith
+  have h1 : gain31.slack ![7 / 8, 1 / 8] t 1 = -(9 / 8 * (t 1 - 2 / 3)) := by
+    norm_num [slack, mulVec, dotProduct, Fin.sum_univ_succ, toMatrix, gain31, stageCopies,
+      vecMulVec]
+    linarith
+  rw [slackCost, Fin.sum_univ_two, h0, h1, abs_neg, abs_mul,
+    abs_of_pos (by norm_num : (0 : ℝ) < 9 / 8)]
+  ring
+
+/-- **At the source's slack cost, the slack-relaxed program of `3:1` recovers the exact timing.**
+For `q = (7/8, 1/8)`, the unique optimum of `max t₁` at `100` per unit of slack is `(1/3, 2/3)`,
+the timing that produces `q` (`stateFreq_31`): moving `t₁` by `ε` gains `ε` and costs `225 |ε|`. -/
+example (t : Fin 2 → ℝ) :
+    gain31.IsSlackOptimum (slackCost 100) ![7 / 8, 1 / 8] 1 t ↔ t = ![1 / 3, 2 / 3] := by
+  have hstar : (![1 / 3, 2 / 3] : Fin 2 → ℝ) ∈ timeSimplex 1 := mem_timeSimplex_31
+  constructor
+  · rintro ⟨ht, hmax⟩
+    have h := hmax _ hstar
+    rw [slackCost_gain31 hstar, slackCost_gain31 ht] at h
+    have hsum : t 0 + t 1 = 1 := by simpa [Fin.sum_univ_two] using ht.2
+    have h1 : t 1 = 2 / 3 := by
+      norm_num at h
+      rcases le_total (t 1) (2 / 3) with hle | hle
+      · rw [abs_of_nonpos (by linarith)] at h
+        linarith
+      · rw [abs_of_nonneg (by linarith)] at h
+        linarith
+    funext k
+    fin_cases k
+    · simp only [Fin.zero_eta, Fin.isValue, Matrix.cons_val_zero]
+      linarith
+    · simpa using h1
+  · rintro rfl
+    refine ⟨hstar, fun u hu => ?_⟩
+    rw [slackCost_gain31 hu, slackCost_gain31 hstar]
+    norm_num
+    rcases le_total (u 1) (2 / 3) with hle | hle
+    · rw [abs_of_nonpos (by linarith)]
+      linarith
+    · rw [abs_of_nonneg (by linarith)]
+      linarith
+
 /-- The bootstrap has `M ^ M` replicates. -/
 example {α : Type*} {M : ℕ} (x : Fin M → α) (T : (Fin M → α) → ℝ) :
     Multiset.card (bootstrapReplicates x T) = M ^ M := by
@@ -316,8 +368,9 @@ example {α : Type*} {M : ℕ} (x : Fin M → α) (T : (Fin M → α) → ℝ) :
 
 /-! ### The allele-state estimate
 
-For `2:0` (allele states `1/2` and `1`) and one mutation with `5` mutant reads out of `10`, the
-maximum-likelihood distribution is `(1, 0)`, with likelihood `252/1023 = 84/341`. The
+For `2:0` (allele states `1/2` and `1`) at purity `1`, where the read success probabilities are
+the allele states, and one mutation with `5` mutant reads out of `10`, the maximum-likelihood
+distribution is `(1, 0)`, with likelihood `252/1023 = 84/341`. The
 distribution `(0, 1)`, under which `5` mutant reads out of `10` have probability `0`, is no
 estimate, although Lean's `Real.log 0 = 0` gives it log-likelihood `0`, above `log (84/341)`. -/
 
@@ -331,7 +384,7 @@ theorem detectedPmf_20 (q : Fin 2 → ℝ) :
   norm_num [detectedPmf, readPmf, detectionProb, binomPmf, Fin.sum_univ_succ, Nat.choose]
   ring_nf
 
-example : IsAlleleStateEstimate 2 0 ![10] ![5] ![1, 0] := by
+example : IsAlleleStateEstimate 2 0 (fun _ => alleleState 2 0) ![10] ![5] ![1, 0] := by
   refine ⟨⟨fun j => by fin_cases j <;> norm_num, by simp [Fin.sum_univ_two]⟩,
     fun q' hq0 hq => ?_⟩
   simp only [Fin.prod_univ_one, Matrix.cons_val_fin_one, detectedPmf_20]
@@ -344,7 +397,7 @@ example : IsAlleleStateEstimate 2 0 ![10] ![5] ![1, 0] := by
   norm_num
   nlinarith
 
-example : ¬ IsAlleleStateEstimate 2 0 ![10] ![5] ![0, 1] := by
+example : ¬ IsAlleleStateEstimate 2 0 (fun _ => alleleState 2 0) ![10] ![5] ![0, 1] := by
   rintro ⟨-, h⟩
   have := h ![1, 0] (fun j => by fin_cases j <;> norm_num) (by simp [Fin.sum_univ_two])
   simp only [Fin.prod_univ_one, Matrix.cons_val_fin_one, detectedPmf_20] at this
