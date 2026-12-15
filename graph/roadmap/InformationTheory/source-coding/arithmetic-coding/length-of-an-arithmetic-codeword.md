@@ -10,10 +10,6 @@ $$
 
 The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
-## Remarks
-
-The lecture notes state the upper bound and add "(This is an exercise.)" (Section 9.1, p. 102). The book's display (13.2) (Section 13.1, p. 246 of the copy read) states both inequalities above, and its Exercise II.13(c) (p. 268 of the copy read) asks for a proof when $Q_{X^n}$ is the product of $n$ copies of a distribution on the alphabet. The page adds the assumptions that the alphabet is finite and that its ordering is a strict total order, as on [Cumulative probability of a block](cumulative-probability-of-a-block.md).
-
 ## Depends on
 
 - [Arithmetic code](arithmetic-code.md)

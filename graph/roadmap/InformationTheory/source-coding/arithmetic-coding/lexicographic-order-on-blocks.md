@@ -6,10 +6,6 @@ Let $\mathcal{X}$ be an alphabet with a [strict total order](../../../Order/orde
 
 The page assumes that the ordering of the alphabet is a strict total order.
 
-## Remarks
-
-The lecture notes order the alphabet by "some ordering on the alphabet of $\mathcal{X}$ (e.g. $\mathsf{a} < \mathsf{b} < \cdots < \mathsf{z}$)" (Section 9.1, p. 102), and the book uses the same words in Section 13.1 (p. 245 of the copy read). The page adds the assumption that the ordering is a strict total order.
-
 ## Depends on
 
 - [Strict total order](../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
