@@ -12,6 +12,7 @@ The conjugated operator has the transported channel domain. This change of measu
 
 ## Depends on
 
+- [Reducing spherical harmonic channels of a radial potential](reducing-spherical-harmonic-channels-of-a-radial-potential.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): use the order-two weak-derivative space at exponent two, applied componentwise to the real and imaginary parts.
 

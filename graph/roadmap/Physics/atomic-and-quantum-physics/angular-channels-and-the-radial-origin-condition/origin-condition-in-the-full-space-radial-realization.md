@@ -8,6 +8,8 @@ There is no additional endpoint condition at infinity, nor one at zero for $\ell
 
 ## Depends on
 
+- [Unitary removal of the three-dimensional radial weight](unitary-removal-of-the-three-dimensional-radial-weight.md)
+- [Reducing spherical harmonic channels of a radial potential](reducing-spherical-harmonic-channels-of-a-radial-potential.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md): use the order-two weak-derivative space at exponent two, applied componentwise to the real and imaginary parts.
@@ -15,7 +17,7 @@ There is no additional endpoint condition at infinity, nor one at zero for $\ell
 
 ## Proof depends on
 
-- [Unitary removal of the three-dimensional radial weight](unitary-removal-of-the-three-dimensional-radial-weight.md): in the free reduced equation at energy zero the two independent powers are $r^{\ell+1}$ and $r^{-\ell}$. They are both square integrable near zero only for $\ell=0$, and at infinity the growing one is never square integrable. In the exceptional channel the boundary vector $r$ has modified Wronskian $ru\prime-u$ with $u$, so its vanishing is exactly the displayed condition.
+- [Unitary removal of the three-dimensional radial weight](unitary-removal-of-the-three-dimensional-radial-weight.md): in the free reduced equation at energy zero the two independent powers are $r^{\ell+1}$ and $r^{-\ell}$. They are both square integrable near zero only for $\ell=0$, and at infinity the growing one is never square integrable. In the exceptional channel the boundary vector $r$ has modified Wronskian $ru'-u$ with $u$, so its vanishing is exactly the displayed condition.
 - [Sobolev embedding into continuous functions on bounded Lipschitz domains](../../../Analysis/numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-embedding-into-continuous-functions-on-lipschitz-domains.md): apply the local embedding with order two and exponent two on a ball in three dimensions. The continuous representative of the physical field is bounded near the origin: for the free zero-energy solutions in the $\ell=0$ channel, $u=r$ gives bounded $R=u/r$ whereas $u=1$ gives $R=1/r$.
 
 ## Expansion
