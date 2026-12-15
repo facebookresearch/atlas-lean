@@ -12,7 +12,7 @@ For $R_0 > R_1$ let $v_{R_0}$ be $v$ cut off at $R_0$, that is, $v_{R_0}(r) = v(
 
 **Theorem (Lieb–Yngvason, 2001).**
 
-1. (Comparison.) Let $v \ge \tilde v \ge 0$ be measurable functions of finite range, and let $R$ exceed both ranges. Then the minimizers $f_0$ and $\tilde f_0$ of the energy on the ball of radius $R$ satisfy $f_0(r) \le \tilde f_0(r)$ for all $0 < r < R$, and hence $a[v] \ge a[\tilde v] \ge 0$.
+1. (Comparison.) Let $w \ge \tilde w \ge 0$ be measurable functions of finite range, and let $R$ exceed both ranges. Then the minimizers $f_0$ and $\tilde f_0$ of the energy on the ball of radius $R$ for $w$ and $\tilde w$ satisfy $f_0(r) \le \tilde f_0(r)$ for all $0 < r < R$, and hence $a[w] \ge a[\tilde w] \ge 0$.
 2. (Cut-off.) The function $R_0 \mapsto a(R_0)$ is nondecreasing on $(R_1, \infty)$ and bounded above. Hence the limit
 
     $$
@@ -21,7 +21,7 @@ For $R_0 > R_1$ let $v_{R_0}$ be $v$ cut off at $R_0$, that is, $v_{R_0}(r) = v(
 
     exists and is finite.
 
-The source defines the scattering length of an infinite-range nonnegative potential as this limit $a$. The source prints the conclusion of part 1 as "$a > \tilde a \ge 0$", but the inequality is not strict when $v = \tilde v$. It proves the upper bound in part 2 from its inequalities (C.9) and (C.10), which bound the scattering length above by integrals of the potential, applied to the potential that is $+\infty$ for $r \le R_1$ and equal to $v$ for $r > R_1$, with a smooth radial trial function that is $0$ for $r < R_1$ and $1$ for $r > R_2$, for some $R_2 > R_1$. No source cited here identifies this limit with the Fournais–Solovej definition on the [Scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) page when $v$ has infinite range.
+The source defines the scattering length of an infinite-range nonnegative potential as this limit $a$. The source prints the conclusion of part 1 as "$a > \tilde a \ge 0$", but the inequality is not strict when $w = \tilde w$. It proves the upper bound in part 2 from its inequalities (C.9) and (C.10), which bound the scattering length above by integrals of the potential, modified for the potential that is $+\infty$ for $r \le R_1$ and equal to $v$ for $r > R_1$, with a smooth radial trial function that is $0$ for $r < R_1$ and $1$ for $r > R_2$, for some $R_2 > R_1$. No source cited here identifies this limit with the Fournais–Solovej definition on the [Scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) page when $v$ has infinite range.
 
 ## Depends on
 
@@ -29,7 +29,7 @@ The source defines the scattering length of an infinite-range nonnegative potent
 
 ## Proof depends on
 
-- [Variational characterization of the scattering length](variational-characterization-of-the-scattering-length.md): uniqueness and nonnegativity of the minimizer, used in the comparison
+- [Variational characterization of the scattering length](variational-characterization-of-the-scattering-length.md): uniqueness and nonnegativity of the minimizer and its equation, used in the comparison, and the minimum value $4\pi a/(1 - a/R)$, used for the upper bound
 
 ## Sources
 

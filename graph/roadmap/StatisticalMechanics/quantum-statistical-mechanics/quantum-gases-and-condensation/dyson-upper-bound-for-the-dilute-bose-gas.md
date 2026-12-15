@@ -2,7 +2,7 @@
 
 A variational bound: the ground-state energy per particle of $N$ bosons with a nonnegative pair potential in a periodic box is at most $4\pi \rho_1 a$, up to a relative error of order $a/b$.
 
-Work in units with $\hbar^2/(2m) = 1$. Let $v : [0, \infty) \to [0, \infty)$ be a measurable function with $\int_R^\infty v(r)\, r^2\, dr < \infty$ for some $R > 0$, and let $a$ be the [scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) of the radial potential $x \mapsto v(|x|)$ on $\mathbb{R}^3$. For an integer $N \ge 2$ and $L > 0$, let $\Lambda$ be the cube of side $L$ in $\mathbb{R}^3$, and let $E_0(N, L)$ be the ground-state energy, the bottom of the spectrum, of
+Work in units with $\hbar^2/(2m) = 1$. Let $v : [0, \infty) \to [0, \infty)$ be a measurable function with $\int_R^\infty v(r)\, r^2\, dr < \infty$ for some $R > 0$, and let $a$ be the scattering length of the radial potential $x \mapsto v(|x|)$ on $\mathbb{R}^3$: the [scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) when $v$ has finite range, and otherwise the limit $a = \lim_{R_0 \to \infty} a(R_0)$ of the scattering lengths of its cut-offs, as on [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md), which is how the source defines it (for finite range the two agree, since $a(R_0)$ is the scattering length of $v$ once $R_0$ exceeds the range). For an integer $N \ge 2$ and $L > 0$, let $\Lambda$ be the cube of side $L$ in $\mathbb{R}^3$, and let $E_0(N, L)$ be the ground-state energy, the bottom of the spectrum, of
 
 $$
 H_N = -\sum_{i=1}^{N} \Delta_{x_i} + \sum_{1 \le i < j \le N} v(|x_i - x_j|)
@@ -31,12 +31,13 @@ The source states both bounds with one constant, for all $b > a$ and all $Y < 1$
 ## Depends on
 
 - [Scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md): the scattering length $a$ of $v$
+- [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md): the scattering length $a$ when $v$ has infinite range
 - [Bose enhancement for symmetrized products](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md): the bosonic, permutation-symmetric wave functions
 
 ## Proof depends on
 
 - [Variational characterization of the scattering length](variational-characterization-of-the-scattering-length.md): the minimizer $f_0$ defines the factor $f$ of the trial function, and the bound $f_0 \ge (1 - a/r)/(1 - a/R)$ controls its norm
-- [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md): the scattering length of a potential of infinite range as the limit of those of its cut-offs
+- [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md): passing from potentials of finite range to the limit that defines $a$ when $v$ has infinite range
 
 ## Sources
 

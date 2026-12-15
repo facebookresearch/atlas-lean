@@ -2,7 +2,7 @@
 
 For a three-dimensional gas of bosons interacting through a nonnegative radial pair potential of scattering length $a > 0$, the ground-state energy per particle in the dilute limit $\rho a^3 \to 0$ is asymptotically $4\pi a \rho$.
 
-Work in units with $\hbar^2/(2m) = 1$. Let $v : [0, \infty) \to [0, \infty)$ be a measurable function with $\int_R^\infty v(r)\, r^2 \, dr < \infty$ for some $R > 0$ (for example, any such potential of finite range), and suppose that the [scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) $a$ of the radial potential $x \mapsto v(|x|)$ on $\mathbb{R}^3$ is positive. For an integer $N \ge 1$ and $L > 0$, let $\Lambda$ be the cube of side $L$ in $\mathbb{R}^3$, and let $E_0(N, L)$ be the ground-state energy, the bottom of the spectrum, of
+Work in units with $\hbar^2/(2m) = 1$. Let $v : [0, \infty) \to [0, \infty)$ be a measurable function with $\int_R^\infty v(r)\, r^2 \, dr < \infty$ for some $R > 0$ (for example, any such potential of finite range), let $a$ be the scattering length of the radial potential $x \mapsto v(|x|)$ on $\mathbb{R}^3$: the [scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) when $v$ has finite range, and otherwise the limit $a = \lim_{R_0 \to \infty} a(R_0)$ of the scattering lengths of its cut-offs, as on [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md), which is how the source defines it (for finite range the two agree, since $a(R_0)$ is the scattering length of $v$ once $R_0$ exceeds the range), and suppose that $a > 0$. For an integer $N \ge 1$ and $L > 0$, let $\Lambda$ be the cube of side $L$ in $\mathbb{R}^3$, and let $E_0(N, L)$ be the ground-state energy, the bottom of the spectrum, of
 
 $$
 H_N = -\sum_{i=1}^{N} \Delta_{x_i} + \sum_{1 \le i < j \le N} v(|x_i - x_j|)
@@ -27,6 +27,7 @@ The upper bound is Dyson's variational bound, $e_0(\rho) \le 4\pi\rho a(1 + O((\
 ## Depends on
 
 - [Scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md): the scattering length $a$ of $v$
+- [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md): the scattering length $a$ when $v$ has infinite range
 - [Bose enhancement for symmetrized products](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md): the bosonic, permutation-symmetric wave functions
 
 ## Proof depends on
