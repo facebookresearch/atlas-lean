@@ -22,7 +22,7 @@ Bellemare, Dabney and Munos's two-state example is a non-expansion in the maxima
 
 ## Main definitions
 
-* `TerminalMDP S A`: a finite MDP with terminal actions, whose kernel draws a reward together
+* `TerminalMDP S A`: an MDP with terminal actions, whose kernel draws a reward together
   with a next state or the end of the episode.
 * `TerminalMDP.IsTerminal`: a state–action pair after which the episode ends.
 * `TerminalMDP.rewardMeasure`: the reward measure of one outcome.
@@ -65,18 +65,18 @@ open scoped ENNReal NNReal MeasureTheory
 
 namespace Cslib.Algorithms.Lean.MarkovDecision
 
-/-- **Finite MDP with terminal actions.** Let $\mathcal{X}$ be a set of states carrying a
+/-- **MDP with terminal actions.** Let $\mathcal{X}$ be a set of states carrying a
 $\sigma$-algebra and $\mathcal{A}$ a set of actions, write $\dagger$ for the end of an episode, and
 give $\mathcal{X} \cup \{\dagger\}$ the $\sigma$-algebra of the disjoint union and
 $\mathbb{R} \times (\mathcal{X} \cup \{\dagger\})$ the product of it with the Borel sets of
 $\mathbb{R}$. An MDP with terminal actions assigns to each state–action pair $(x, a)$ a probability
 measure $\mathsf{q}(\cdot \mid x, a)$ on $\mathbb{R} \times (\mathcal{X} \cup \{\dagger\})$: a
-reward together with either a next state or the outcome $\dagger$, which ends the episode. The
-model takes $\mathcal{X}$ and $\mathcal{A}$ finite and nonempty; here the definition needs none of
-this, and each result states what it uses.
+reward together with either a next state or the outcome $\dagger$, which ends the episode.
 
 In Lean the outcome set $\mathcal{X} \cup \{\dagger\}$ is `S ⊕ Unit`, with $\dagger$ the outcome
-`Sum.inr ()` and a next state $x'$ the outcome `Sum.inl x'`.
+`Sum.inr ()` and a next state $x'$ the outcome `Sum.inl x'`. The model takes $\mathcal{X}$ and
+$\mathcal{A}$ finite and nonempty; the definition needs none of this, and each result states what
+it uses.
 
 Source: introduced here, for the undiscounted example of
 [M. G. Bellemare, W. Dabney and R. Munos, *A Distributional Perspective on Reinforcement Learning*
@@ -100,7 +100,8 @@ of $\mathbb{R}$: the restriction of $\mathsf{q}(\cdot \mid x, a)$ to $\mathbb{R}
 projected to the reward coordinate. It is a finite measure of total mass
 $\mathsf{q}(\mathbb{R} \times \{o\} \mid x, a)$.
 
-Source: introduced here; the page writes $\mathsf{q}(dr \times \{x'\} \mid x, a)$ for it. -/
+Source: introduced here; the undiscounted operator's formula writes
+$\mathsf{q}(dr \times \{x'\} \mid x, a)$ for it. -/
 noncomputable def rewardMeasure (M : TerminalMDP S A) (x : S) (a : A) (o : S ⊕ Unit) :
     Measure ℝ :=
   ((M.law x a : Measure (ℝ × (S ⊕ Unit))).restrict (Set.univ ×ˢ {o})).map Prod.fst
@@ -192,11 +193,12 @@ this is
 $$(\mathcal{T}^\pi_1 \eta)^{(x,a)}(B) = \mathsf{q}(B \times \{\dagger\} \mid x, a) +
 \sum_{(x', a') \in \mathcal{X} \times \mathcal{A}} \pi(a' \mid x') \int_{\mathbb{R}}
 (f_r)_\# \eta^{(x', a')}(B) \, \mathsf{q}(dr \times \{x'\} \mid x, a)$$
-(`bellmanOne_apply`), where $f_r(t) = r + t$ and $(f_r)_\#$ is the law of the shifted variable:
+where $f_r(t) = r + t$ and $(f_r)_\#$ is the law of the shifted variable:
 the return is the reward when the episode ends, and otherwise the reward plus a return drawn
 from $\eta$ at the next state and an action drawn from $\pi$ there.
 
-In Lean $\pi(a' \mid x')$ is `π.prob x' a'`, entered as a weight through `ENNReal.ofReal`.
+In Lean $\pi(a' \mid x')$ is `π.prob x' a'`, entered as a weight through `ENNReal.ofReal`, and
+`bellmanOne_apply` gives the formula on Borel sets.
 
 Source: introduced here, for the undiscounted model of [M. G. Bellemare, W. Dabney and R. Munos,
 *A Distributional Perspective on Reinforcement Learning* (§3.4, Proposition 1,
