@@ -26,6 +26,11 @@ separate condition, that the relations too have a finite generating set.
 - [Finite presentation of a module](finite-presentation.md)
 - [Testing finite presentation on a finite free cover](kernel-of-free-cover.md)
 - [Extensions of finitely presented modules](finite-presentation-extension.md)
+- [Extension of finite modules is finite](extension-of-finite-modules.md)
+- [Quotient of a finite module is finite](quotient-of-a-finite-module.md)
+- [Quotient of a finitely presented module by a finite submodule is finitely presented](finitely-presented-quotient.md)
+- [Kernel of a map from a finite module onto a finitely presented module is finite](finite-kernel-onto-finitely-presented.md)
+- [Extension of finitely presented modules is finitely presented](extension-of-finitely-presented-modules.md)
 
 ## Related results
 
