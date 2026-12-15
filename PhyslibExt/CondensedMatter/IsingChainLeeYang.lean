@@ -374,7 +374,8 @@ lemma zeroPhase_cos (N k : ℕ) [NeZero N] :
 
 Source: [A. Deger, F. Brange and C. Flindt, *Lee-Yang theory, high cumulants, and
 large-deviation statistics of the magnetization in the Ising model* (§II.C, (24),
-p. 4)][deger2020isingLeeYang]. -/
+p. 4)][deger2020isingLeeYang].
+The source assumes K > 0. The degenerate case K = 0 is derived here. -/
 theorem partition_zeroAngle (N : ℕ) [NeZero N] (K : ℝ) (hK : 0 ≤ K) (k : ℕ) :
     partition N K ((zeroAngle K N k : ℂ) * Complex.I) = 0 := by
   rw [partition_imaginary, reduced_trace_powers (radius K) (Real.exp (-2 * K))
@@ -382,12 +383,13 @@ theorem partition_zeroAngle (N : ℕ) [NeZero N] (K : ℝ) (hK : 0 ≤ K) (k : �
     zeroPhase_cos]
   simp
 
-/-- **The negative finite-chain Lee–Yang zero**, paired with the positive one by
-complex conjugation of the actual Gibbs sum.
+/-- **The negative finite-chain Lee–Yang zero** at h = −i θ_k for N > 0 and K ≥ 0,
+paired with the positive one by complex conjugation of the actual Gibbs sum.
 
 Source: [A. Deger, F. Brange and C. Flindt, *Lee-Yang theory, high cumulants, and
 large-deviation statistics of the magnetization in the Ising model* (§II.C, (24),
-p. 4)][deger2020isingLeeYang]. -/
+p. 4)][deger2020isingLeeYang].
+The source assumes K > 0. The degenerate case K = 0 is derived here. -/
 theorem partition_zeroAngle_neg (N : ℕ) [NeZero N] (K : ℝ) (hK : 0 ≤ K) (k : ℕ) :
     partition N K (-((zeroAngle K N k : ℂ) * Complex.I)) = 0 := by
   have hz := congrArg (starRingEnd ℂ) (partition_zeroAngle N K hK k)
@@ -402,7 +404,7 @@ lemma edge_eq_arccos_radius (K : ℝ) : edge K = Real.arccos (radius K) := by
   congr 2
   rw [← Real.exp_nat_mul]
   congr 1
-  ring
+  ring_nf
 
 /-- Every displayed zero lies beyond the positive Lee–Yang edge. -/
 lemma edge_le_zeroAngle (K : ℝ) (N k : ℕ) : edge K ≤ zeroAngle K N k := by
@@ -412,11 +414,14 @@ lemma edge_le_zeroAngle (K : ℝ) (N k : ℕ) : edge K ≤ zeroAngle K N k := by
     (radius_nonneg K)
 
 /-- **The leading finite-chain zero tends to the Lee–Yang edge** as the chain length
-increases through `n + 1`. Together with `partition_zeroAngle`, these are actual Gibbs zeros.
+increases through `n + 1`. For K ≥ 0, `partition_zeroAngle` identifies these as actual Gibbs zeros.
+For K < 0, the radius is clamped to zero and both angles and edge equal π/2.
 
 Source: [A. Deger, F. Brange and C. Flindt, *Lee-Yang theory, high cumulants, and
 large-deviation statistics of the magnetization in the Ising model* (§II.C, (24)–(25),
-p. 4)][deger2020isingLeeYang]. -/
+p. 4)][deger2020isingLeeYang].
+The source assumes K > 0. The cases K ≤ 0, including the clamped-radius limit,
+are derived here. -/
 theorem leading_zero_tendsto (K : ℝ) :
     Tendsto (fun n : ℕ => zeroAngle K (n + 1) 0) atTop (𝓝 (edge K)) := by
   have hphase : Tendsto (fun n : ℕ => zeroPhase (n + 1) 0) atTop (𝓝 0) := by
@@ -440,7 +445,10 @@ imaginary fields strictly between the two edges, for every `N > 0` and `K ≥ 0`
 
 Source: [A. Deger, F. Brange and C. Flindt, *Lee-Yang theory, high cumulants, and
 large-deviation statistics of the magnetization in the Ising model* (§II.C, (20),
-(24)–(25), p. 4)][deger2020isingLeeYang]. -/
+(24)–(25), p. 4)][deger2020isingLeeYang].
+The finite-volume zero-free interval is derived here from the eigenvalues (20)
+and zeros (24); the edge is (25). The source assumes K > 0, and the case K = 0
+is also derived here. -/
 theorem partition_ne_zero_of_lt_edge (N : ℕ) [NeZero N] (K θ : ℝ) (hK : 0 ≤ K)
     (hθ : |θ| < edge K) : partition N K ((θ : ℂ) * Complex.I) ≠ 0 := by
   have hcos : radius K < Real.cos θ := by
@@ -507,7 +515,9 @@ Together with `partition_zeroAngle`, this proves the claimed minimality.
 
 Source: [A. Deger, F. Brange and C. Flindt, *Lee-Yang theory, high cumulants, and
 large-deviation statistics of the magnetization in the Ising model* (§II.C, (20) and
-(24), p. 4)][deger2020isingLeeYang]. -/
+(24), p. 4)][deger2020isingLeeYang].
+First-zero minimality is derived here from (20) and (24). The source assumes
+K > 0, and the degenerate case K = 0 is also derived here. -/
 theorem partition_ne_zero_before_first_zero (N : ℕ) [NeZero N] (K θ : ℝ) (hK : 0 ≤ K)
     (hθ : |θ| < zeroAngle K N 0) : partition N K ((θ : ℂ) * Complex.I) ≠ 0 := by
   by_cases hk : K = 0

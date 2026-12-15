@@ -15,7 +15,7 @@ open Filter Topology
 open PhyslibExt.CondensedMatter.IsingChainLeeYang
 open WantedExt.Analysis.IsingChainTransferMatrixWanted
 
-namespace PhyslibExt.CondensedMatter.IsingChainLeeYangTests
+namespace PhyslibExtTest.CondensedMatter.IsingChainLeeYang
 
 -- The one-site self-bond changes the weight, but its zero remains at iπ/2.
 example (K : ℝ) (hK : 0 ≤ K) :
@@ -29,7 +29,7 @@ example (K : ℝ) :
   rw [partition_eq_trace]
   simp [pow_two, Matrix.trace, Matrix.mul_apply, transfer,
     StatMech.Ising.spin, Complex.ofReal_exp, ← Complex.exp_add]
-  ring
+  ring_nf
 
 -- At zero coupling every displayed zero coincides; no distinctness is assumed.
 example (N k : ℕ) : zeroAngle 0 N k = Real.pi / 2 := by
@@ -78,4 +78,4 @@ example (K : ℝ) (hK : 0 ≤ K) :
 #print axioms partition_ne_zero_before_first_zero
 #print axioms edge_tendsto_zero
 
-end PhyslibExt.CondensedMatter.IsingChainLeeYangTests
+end PhyslibExtTest.CondensedMatter.IsingChainLeeYang
