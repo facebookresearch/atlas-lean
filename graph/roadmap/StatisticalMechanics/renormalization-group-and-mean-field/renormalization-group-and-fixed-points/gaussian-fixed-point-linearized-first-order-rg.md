@@ -17,7 +17,7 @@ $$
     $$
 
 2. The matrix is upper triangular, so its eigenvalues are its diagonal entries, $y_t = 2$ and $y_u = 4 - d$: the same values as [power counting at the Gaussian fixed point](gaussian-fixed-point-power-counting.md) gives. The eigenvalue $y_t = 2$ belongs to the direction $\delta u = 0$.
-3. For $d > 4$ the Gaussian fixed point has only one unstable direction, the one of $y_t$; for $d < 4$ both eigenvalues are positive and it is unstable; for $d = 4$, $y_u = 0$.
+3. For $d > 4$ only $y_t$ is positive, so the Gaussian fixed point is unstable along the direction of $y_t$ alone; for $d < 4$ both eigenvalues are positive and it is unstable; for $d = 4$, $y_u = 0$.
 
 ## Depends on
 

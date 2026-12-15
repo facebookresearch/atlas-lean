@@ -22,7 +22,7 @@ where $q = |\mathbf q|$ and $\int d^d q / (2\pi)^d$ stands for $V^{-1} \sum_{\ma
 
 **Theorem.**
 
-1. The two sets of modes are decoupled, so integrating out $\vec \sigma$ gives, up to a constant factor,
+1. The quadratic Hamiltonian couples no mode of $\tilde{\vec m}$ to a mode of $\vec \sigma$, so integrating out $\vec \sigma$ gives, up to a constant factor,
 
     $$
     Z = e^{-V \delta f_b(t)} \int \mathcal D \tilde{\vec m}(\mathbf q)\, \exp\left[-\int_0^{\Lambda/b} \frac{d^d q}{(2\pi)^d}\, \frac{t + K q^2 + L q^4 + \cdots}{2}\, |\tilde{\vec m}(\mathbf q)|^2 + \vec h \cdot \tilde{\vec m}(\mathbf 0)\right],
