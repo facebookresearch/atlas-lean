@@ -34,21 +34,22 @@ $$
 
 ## Depends on
 
+- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md): Primary and Auxiliary bilinear Gaussian min-max formulations
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): Convex Gaussian Min-Max Theorem and minimizer concentration transfer
 - [Moreau summary assumptions for regularized M-estimation](m-estimation-moreau-summary-assumptions.md)
 - [Normalized comparison problems for regularized M-estimation](m-estimation-normalized-comparison-problems.md)
 - [Scalar comparison programs for regularized M-estimation](m-estimation-scalar-comparison-programs.md)
-- [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md)
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md)
 
 ## Proof depends on
 
+- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md): transfer of high-probability restriction to $\{\|w\|_2 \in (\alpha_* - \varepsilon, \alpha_* + \varepsilon)\}$ from AO to PO
+- [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): pointwise concentration of empirical Moreau envelopes around their deterministic limits $L, F$
 - [Boundedness reduction for the M-estimation error](m-estimation-boundedness-reduction.md)
 - [Bounded dual reformulation for regularized M-estimation](m-estimation-bounded-dual-reformulation.md)
 - [CGMT transfer for the regularized M-estimation error](m-estimation-cgmt-transfer.md)
 - [Scalarization of the M-estimation auxiliary optimization](m-estimation-ao-scalarization.md)
 - [Convergence properties of the M-estimation auxiliary optimization](m-estimation-ao-convergence.md)
 - [Primary and auxiliary Gaussian bilinear min-max problems](gaussian-bilinear-primary-and-auxiliary-optimization.md)
-- [Convex Gaussian Min-Max Theorem (CGMT)](convex-gaussian-min-max-theorem.md)
 
 ## Expansion
 
