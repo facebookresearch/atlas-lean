@@ -114,6 +114,21 @@ positive rate) `Set.ncard` returns `0`. -/
 noncomputable def count (T : ℕ → Ω → ℝ) (t : ℝ≥0) (ω : Ω) : ℕ :=
   {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.ncard
 
+/-- **Measurability of an arrival counting process.** If every interarrival coordinate `T i` is
+measurable, then the whole counting path `ω ↦ (t ↦ count T t ω)` is measurable for the coordinate
+σ-algebra on paths.
+
+Source: derived here from `MeasurableSpace.NCard`. -/
+theorem measurable_count {T : ℕ → Ω → ℝ} (hT : ∀ i, Measurable (T i)) :
+    Measurable fun ω t ↦ count T t ω := by
+  rw [measurable_pi_iff]
+  intro t
+  apply measurable_ncard.comp
+  apply Measurable.of_mem
+  intro n
+  exact measurableSet_setOfPred.mp
+    (measurableSet_le (Finset.measurable_sum _ fun i _ ↦ hT i) measurable_const)
+
 /-- The `(n + 1)`-th arrival time of i.i.d. rate-`r` exponential interarrivals has the Gamma
 (Erlang) law with shape `n + 1` and rate `r` (Karlin–Taylor 1975, §4.2). -/
 theorem hasLaw_arrivalTime {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
@@ -456,7 +471,11 @@ theorem ae_count_zero {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     exact not_le.mpr (hpos n)
   simp only [count, hempty, Set.ncard_empty]
 
-private theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
+/-- **Divergence of exponential arrival times.** For independent interarrivals with a common
+positive exponential rate, the successive arrival times tend to infinity almost surely.
+
+Source: derived here from the strong law of large numbers. -/
+theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     (hT : ∀ i, HasLaw (T i) (expMeasure r) P) (hind : iIndepFun T P) :
     ∀ᵐ ω ∂P, Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop := by
   have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
@@ -496,7 +515,11 @@ private theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (h
   · simpa [h] using h.le
   · simpa [h] using (hpos i).le
 
-private theorem finite_arrivals {T : ℕ → Ω → ℝ} {ω : Ω}
+/-- **Finitely many arrivals in a bounded interval.** If the arrival times tend to infinity, only
+finitely many positive-indexed arrivals occur by any fixed nonnegative time.
+
+Source: derived here from the definition of convergence to infinity. -/
+theorem finite_arrivals {T : ℕ → Ω → ℝ} {ω : Ω}
     (hω : Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop)
     (t : ℝ≥0) : {n : ℕ | arrivalTime T (n + 1) ω ≤ t}.Finite := by
   obtain ⟨m, hm⟩ := Filter.eventually_atTop.1 (hω.eventually_gt_atTop (t : ℝ))
@@ -1357,7 +1380,12 @@ private lemma countsAlong_ofFn {c : ℝ≥0 → ℕ} (hc : Monotone c) :
       rw [← h1']
       exact ih.2 h2
 
-private lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
+/-- **Arrival-count characterization.** With positive interarrivals and arrival times tending
+to infinity, exactly `K` arrivals occur by `t` if and only if the `K`-th arrival is at or before
+the time and the next arrival is after it.
+
+Source: derived here from the definitions of `arrivalTime` and `count`. -/
+theorem count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
     (htend : Filter.Tendsto (fun n ↦ arrivalTime T n ω) Filter.atTop Filter.atTop)
     (t : ℝ≥0) (K : ℕ) :
     count T t ω = K ↔ arrivalTime T K ω ≤ t ∧ (t : ℝ) < arrivalTime T (K + 1) ω := by
