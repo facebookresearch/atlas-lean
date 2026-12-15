@@ -16,18 +16,16 @@ $n \times n$ matrices for some $n$. Let $N$ be a unipotent algebraic group over 
 
 ## Expansion
 
-A good expansion has statement pages for the central series, for the exponential map and for the sections, each citing the
-source below with locators. The section is $s = \exp \circ \sigma \circ \exp^{-1}$ for a linear section $\sigma$ of
-$d\pi \colon \mathfrak{n} \to \mathfrak{n}''$: then $\pi \circ s = \exp \circ\, d\pi \circ \sigma \circ \exp^{-1} = \mathrm{id}$, since the
-exponential commutes with $\pi$.
+- Prove that a unipotent group variety over a field with a subnormal series whose quotients are isomorphic to $\mathbb{G}_a$ is isomorphic as a variety to affine space (stated without proof in Milne, *Algebraic Groups*, v2.00, 3.28, p. 61).
 
 ## Depends on
 
-- [Linear algebraic groups over local fields and their groups of rational points](../../RepresentationTheory/reductive-groups-over-local-fields/linear-algebraic-groups-over-local-fields.md), for linear algebraic groups over a field and their algebraic subgroups
+- [Linear algebraic groups over local fields and their groups of rational points](../../RepresentationTheory/reductive-groups-over-local-fields/linear-algebraic-groups-over-local-fields.md)
 
 ## Proof depends on
 
-Its proof is that of the sources below, as the Expansion describes.
+- [Central series of a unipotent group in characteristic zero](central-series-of-a-unipotent-group-in-characteristic-zero.md)
+- [Exponential map of a unipotent group in characteristic zero](exponential-map-of-a-unipotent-group-in-characteristic-zero.md)
 
 ## Sources
 
