@@ -25,6 +25,9 @@ are surjective.
 
 ## Proof depends on
 
+- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md), for the comparison with the mapping telescope.
+- [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md), for the kernel and cokernel of the difference map.
+- [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md), for the restriction isomorphism.
 - [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 - [Mittag–Leffler towers have vanishing first derived limit](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
@@ -32,7 +35,7 @@ are surjective.
 
 ## Expansion
 
-- Prove that $X/A$ is the CW complex given as the increasing union of the subcomplexes $X_i/A_i$ (with $X_+$ and $(X_i)_+$ when $A$ is empty), and deduce the node's sequence from the absolute Milnor sequence for $\widetilde E^*$ on $X/A$.
+- Prove that $X/A$ is the CW complex given as the increasing union of the subcomplexes $X_i/A_i$, with $X_+$ and $(X_i)_+$ when $A$ is empty (used without proof in Hatcher, §3.F, proof of Theorem 3F.8).
 
 ## Sources
 

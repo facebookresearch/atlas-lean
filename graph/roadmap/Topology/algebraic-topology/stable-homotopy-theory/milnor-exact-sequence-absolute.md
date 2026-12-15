@@ -17,11 +17,15 @@ Here $\lim_i$ and $\lim^1_i$ are the [limit and first derived limit](../../../Re
 - [CW complexes](../homotopy-theory/cw-complex.md)
 - [The first derived limit of a tower](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/first-derived-limit-of-a-tower.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define unreduced generalized cohomology theories on CW complexes (Hatcher, §3.F).
-- Prove that the mapping telescope of $X_0\subset X_1\subset\cdots$ deformation retracts onto $X$ (Hatcher cites it in the proof of Theorem 3F.8).
-- Prove the Mayer–Vietoris sequence for $h^*$ on a CW complex covered by two subcomplexes, as used for the even and odd cylinders (Hatcher cites it in the proof of Theorem 3F.8).
+- Prove that the mapping telescope of $X_0\subset X_1\subset\cdots$ deformation retracts onto $X$ (used without proof in Hatcher, §3.F, proof of Theorem 3F.8).
+- Prove the Mayer–Vietoris sequence for $h^*$ on a CW complex covered by two subcomplexes (used without proof in Hatcher, §3.F, proof of Theorem 3F.8).
 
 ## Sources
 
