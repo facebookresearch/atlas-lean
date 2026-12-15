@@ -2,6 +2,8 @@
 
 Let $F$ be a field with a derivation $D:F\to F$, an additive map with $D(xy)=xD(y)+yD(x)$. Its **logarithmic derivative** is the function
 
+The differential structure here is a [chosen derivation on the field](differential-on-a-commutative-ring.md).
+
 $$
 \ell_D:F\longrightarrow F,\qquad a\longmapsto D(a)/a.
 $$
