@@ -11,6 +11,8 @@ In the two minimality conditions, the zero prime is not a competitor.
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../prime-ideals-and-radicals/maximal-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Ideal of a ring](../../ideal.md)
@@ -19,6 +21,7 @@ In the two minimality conditions, the zero prime is not a competitor.
 
 ## Proof depends on
 
+- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [A single denominator generates the fraction field of a Goldman domain](one-denominator.md)
 - [Contraction of the pseudo-radical under an integral extension of domains](integral-contraction.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
@@ -27,12 +30,6 @@ In the two minimality conditions, the zero prime is not a competitor.
 ## Expansion
 
 The proof uses the quotient by $sX-1$, extension and contraction of polynomial ideals, and the passage from an algebraic generator to a nonzero multiple integral over the base.
-
-## Related results
-
-- [Prime ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
-- [Extension and contraction of ideals along a ring homomorphism](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Sources
 

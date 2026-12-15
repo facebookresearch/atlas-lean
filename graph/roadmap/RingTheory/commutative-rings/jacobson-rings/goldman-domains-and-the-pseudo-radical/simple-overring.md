@@ -4,6 +4,9 @@ Let $D$ be a commutative integral domain with fraction field $K$. If the Jacobso
 
 ## Depends on
 
+- [Jacobson radical of a commutative ring](../../prime-ideals-and-radicals/jacobson-radical.md)
+- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
+- [The canonical map into the field of fractions is injective](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
@@ -13,18 +16,14 @@ Let $D$ be a commutative integral domain with fraction field $K$. If the Jacobso
 
 ## Proof depends on
 
+- [Maximal ideal of a commutative ring](../../prime-ideals-and-radicals/maximal-ideal.md)
+- [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
 
 ## Expansion
 
 The proof needs extension of maximal ideals avoiding a denominator to the corresponding principal localization, and the fact that a nonzero ideal of an overring inside the fraction field meets the original domain nontrivially.
-
-## Related results
-
-- [Fraction classes of an integral domain form a field](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
-- [Maximal ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
-- [Extension and contraction of ideals along a ring homomorphism](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
 ## Sources
 

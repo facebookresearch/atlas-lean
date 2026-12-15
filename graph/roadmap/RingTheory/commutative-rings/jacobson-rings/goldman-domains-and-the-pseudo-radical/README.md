@@ -24,9 +24,9 @@ When does inverting one element of a domain yield its entire fraction field? The
 
 ## Related results
 
-For the distinct Jacobson-ring condition on all prime quotients, see [Jacobson ring](https://github.com/facebookresearch/atlas-lean/blob/684ac2d91c294988263e3f63b8856769a746c2bd/graph/roadmap/RingTheory/commutative-rings/jacobson-rings/jacobson-ring.md). For the existence of a witness in a non-Jacobson ring, see [Non-Jacobson rings have an isolated non-closed point](../exists-is-prime-not-is-maximal-is-field.md).
+For the distinct Jacobson-ring condition on all prime quotients, see [Jacobson ring](../jacobson-ring.md). For the existence of a witness in a non-Jacobson ring, see [Non-Jacobson rings have an isolated non-closed point](../exists-is-prime-not-is-maximal-is-field.md).
 
 ## Sources
 
 - Robert W. Gilmer, Jr., [*The pseudo-radical of a commutative ring*](https://msp.org/pjm/1966/19-2/pjm-v19-n2-p10-s.pdf), Pacific Journal of Mathematics **19**, no. 2 (1966), 275–284, §§3–4, pp. 277–283.
-- Dario Spirito, [*Isolated points of the Zariski space*](https://arxiv.org/pdf/2009.11141v1), arXiv:2009.11141v1 (2020), §4, p. 6.
+- Dario Spirito, [*Isolated points of the Zariski space*](https://nyjm.albany.edu/j/2022/28-32p.pdf), *New York Journal of Mathematics* **28** (2022), 800–823, §4, p. 806, immediately before Proposition 4.1, for the name of this class of domains and its characterization using one generator.
