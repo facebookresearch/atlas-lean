@@ -83,4 +83,32 @@ example : logDamages id 1 ![2, 3] 1 = 6 := by
   simp [logDamages]
   norm_num
 
+/-- A model with no forcing, whose damage exponent is the identity. -/
+noncomputable def M : Model 1 0 where
+  P := P
+  Γ := id
+  ζK := fun _ => 1
+  ζD := fun _ => ![0, 0]
+  μζD := fun _ => ![0, 0]
+  σζD := fun _ => 0
+  μZ := fun z => z
+  σZ := fun _ => 0
+
+/-- The state equation is the source's, not a free function: the `F` entry of the
+drift is emissions `E = e exp(r)`, which is what makes emissions costly in the
+Hamiltonian. -/
+example (x : State 0) (a : Action) :
+    M.mu x a (Fin.castAdd 0 3) = a.e * Real.exp (logReserves x) := rfl
+
+/-- The `log K` entry of the drift carries the capital adjustment term, so the
+investment ratio enters the value function through the state. -/
+example (x : State 0) (a : Action) :
+    M.mu x a (Fin.castAdd 0 0)
+      = 1 + (1 / 2 : ℝ) * Real.log (1 + 2 * a.i) - ‖(0 : EuclideanSpace ℝ (Fin 1))‖ ^ 2 / 2 :=
+  rfl
+
+/-- The `F` row of the diffusion matrix vanishes, since `dF = E dt` has no
+Brownian term. -/
+example (x : State 0) (l : Fin 1) : M.sigma x (Fin.castAdd 0 3) l = 0 := rfl
+
 end DomainsTest.Economics.StochasticClimateEconomy

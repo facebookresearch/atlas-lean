@@ -47,17 +47,23 @@ coefficients of the two state equations, and `IsHotelling` is the special case
 logarithm of damages and `flowUtility` the instantaneous contribution to social
 utility.
 
-`Model` collects the composite state equation: the state `x` of dimension `n ≥ 4`
-has `logCapital`, `logReserves`, `logDamages'` and `cumulativeEmissions` as its
-first four coordinates and the forcing process in the rest, the drift `μ_X(x, a)`
-depends on the action `a = (i, j, e)`, and the diffusion matrix `σ_X(x)` has
-`σ_X(x)' σ_X(x)` nonsingular. `Action.Admissible` is the constraint set
+`Model` carries the rest of the model's data: the damage exponent `Γ`, the
+forcing process with its drift and diffusion, the capital shifter `ζ_K` and the
+damage loading `ζ_D`, and the drift and diffusion of the process `ζ_D(Z)`. From
+these, `Model.mu` and `Model.sigma` build the composite state equation
+`dX = μ_X(X, A) dt + σ_X(X) dW` of the source, on a state that carries
+`logCapital`, `logReserves`, `logDamagesCoord` and `cumulativeEmissions` in its
+first four coordinates and the `forcing` in the rest; `Model.Nondegenerate` is
+the source's condition that `σ_X(x)' σ_X(x)` is nonsingular.
+`Action.Admissible` is the constraint set
 `{(i, j, e) : α - i - j > 0, 1 + φ₁ i > 0, j > 0, e > 0}`, which is the page's
 reading of the source's unspecified `𝒜`, matching the interior optimality
 conditions. `hamiltonian` is the expression maximized in the source's
 Hamilton–Jacobi–Bellman equation, with `hessian` for its second-order term, and
-`IsHJBSolution V` says that at every state the admissible maximum of the
-Hamiltonian is attained and equal to zero, which is that equation.
+`IsHJBSolution V` says that `V` is twice continuously differentiable, as that
+equation's second-order term presupposes, and that at every state the admissible
+maximum of the Hamiltonian is attained and equal to zero, which is the
+equation.
 
 The social cost of carbon, which the page names as the marginal rate of
 substitution between emissions and consumption, is not defined here: the source
@@ -166,8 +172,10 @@ noncomputable def flowUtility (C D E : ℝ) : ℝ :=
 end Params
 
 /-- **The damage exponent of the source's illustration.**
-`Γ(y) = γ₁ y + γ₂ y²/2` for `0 ≤ y < γ̄`, and
-`Γ(y) = γ₁ y + γ₂ y²/2 + γ₂⁺ (y - γ̄)²/2` for `y ≥ γ̄`, with `γ₂⁺ ≥ 0`. -/
+`Γ(y) = γ₁ y + γ₂ y²/2` below the threshold `γ̄`, and
+`Γ(y) = γ₁ y + γ₂ y²/2 + γ₂⁺ (y - γ̄)²/2` at and beyond it. The source writes this
+for `y ≥ 0` and `γ₂⁺ ≥ 0`; the definition takes every real `y`, `γ̄` and `γ₂⁺` by
+the same formula. -/
 noncomputable def damageExponent (γ₁ γ₂ γ₂plus γbar y : ℝ) : ℝ :=
   γ₁ * y + γ₂ * y ^ 2 / 2 + if y < γbar then 0 else γ₂plus * (y - γbar) ^ 2 / 2
 
@@ -195,40 +203,108 @@ adjustment term is defined. -/
 def Action.Admissible {m : ℕ} (P : Params m) (a : Action) : Prop :=
   0 < P.α - a.i - a.j ∧ 0 < 1 + P.φ₁ * a.i ∧ 0 < a.j ∧ 0 < a.e
 
-/-- **The composite state equation.** The state has dimension `n ≥ 4`, carrying
-`log K`, `log R`, `log D` and `F` in its first four coordinates and the forcing
-process `Z` in the rest; `μX x a` is its drift under the action `a` and `σX x`
-its diffusion matrix against the `m`-dimensional Brownian motion, with
-`σ_X(x)' σ_X(x)` nonsingular. -/
-structure Model (m n : ℕ) where
-  /-- The scalar parameters of the model. -/
-  P : Params m
-  /-- The state carries `log K`, `log R`, `log D` and `F` besides the forcing. -/
-  hn : 4 ≤ n
-  /-- The drift of the state, as a function of the state and the action. -/
-  μX : EuclideanSpace ℝ (Fin n) → Action → EuclideanSpace ℝ (Fin n)
-  /-- The diffusion matrix of the state. -/
-  σX : EuclideanSpace ℝ (Fin n) → Matrix (Fin n) (Fin m) ℝ
-  /-- `σ_X(x)' σ_X(x)` is nonsingular at every state. -/
-  hσX : ∀ x, ((σX x)ᵀ * σX x).det ≠ 0
-
-namespace Model
-
-variable {m n : ℕ} (M : Model m n)
+/-- **The state space.** The state carries `log K`, `log R`, `log D` and `F` in
+its first four coordinates and the forcing process in the remaining `dZ`. -/
+abbrev State (dZ : ℕ) := EuclideanSpace ℝ (Fin (4 + dZ))
 
 /-- The realized value `k` of `log K`, the first coordinate of the state. -/
-def logCapital (x : EuclideanSpace ℝ (Fin n)) : ℝ := x ⟨0, by have := M.hn; omega⟩
+def logCapital {dZ : ℕ} (x : State dZ) : ℝ := x (Fin.castAdd dZ 0)
 
 /-- The realized value `r` of `log R`, the second coordinate of the state. -/
-def logReserves (x : EuclideanSpace ℝ (Fin n)) : ℝ := x ⟨1, by have := M.hn; omega⟩
+def logReserves {dZ : ℕ} (x : State dZ) : ℝ := x (Fin.castAdd dZ 1)
 
 /-- The realized value `d` of `log D`, the third coordinate of the state. -/
-def logDamages' (x : EuclideanSpace ℝ (Fin n)) : ℝ := x ⟨2, by have := M.hn; omega⟩
+def logDamagesCoord {dZ : ℕ} (x : State dZ) : ℝ := x (Fin.castAdd dZ 2)
 
 /-- The realized value `f` of cumulative emissions `F`, the fourth coordinate of
 the state. -/
-def cumulativeEmissions (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
-  x ⟨3, by have := M.hn; omega⟩
+def cumulativeEmissions {dZ : ℕ} (x : State dZ) : ℝ := x (Fin.castAdd dZ 3)
+
+/-- The realized value `z` of the forcing process, the remaining coordinates. -/
+noncomputable def forcing {dZ : ℕ} (x : State dZ) : EuclideanSpace ℝ (Fin dZ) :=
+  (EuclideanSpace.equiv (Fin dZ) ℝ).symm fun q => x (Fin.natAdd 4 q)
+
+/-- **The data of the model.** Besides the scalar parameters: the damage
+exponent `Γ`; the forcing process `Z` of dimension `dZ`, with drift `μZ` and
+diffusion matrix `σZ`; the capital growth shifter `ζK` and the two-dimensional
+damage loading `ζD`, both functions of the forcing; and the drift `μζD` and
+diffusion `σζD` of the process `ζ_D(Z)`, so that
+`dζ_D(Z) = μζD(Z) dt + σζD(Z) dW`, which is the form the source's damage
+equation uses it in. -/
+structure Model (m dZ : ℕ) where
+  /-- The scalar parameters of the model. -/
+  P : Params m
+  /-- The damage exponent, written `Γ` by the source. -/
+  Γ : ℝ → ℝ
+  /-- The shifter of capital growth. -/
+  ζK : EuclideanSpace ℝ (Fin dZ) → ℝ
+  /-- The two-dimensional damage loading of the forcing. -/
+  ζD : EuclideanSpace ℝ (Fin dZ) → Fin 2 → ℝ
+  /-- The drift of the process `ζ_D(Z)`. -/
+  μζD : EuclideanSpace ℝ (Fin dZ) → Fin 2 → ℝ
+  /-- The diffusion of the process `ζ_D(Z)`. -/
+  σζD : EuclideanSpace ℝ (Fin dZ) → Matrix (Fin 2) (Fin m) ℝ
+  /-- The drift of the forcing process. -/
+  μZ : EuclideanSpace ℝ (Fin dZ) → EuclideanSpace ℝ (Fin dZ)
+  /-- The diffusion matrix of the forcing process. -/
+  σZ : EuclideanSpace ℝ (Fin dZ) → Matrix (Fin dZ) (Fin m) ℝ
+
+/-- **Emissions at a state and action.** `E = e R`, from `e = E/R` and
+`r = log R`. -/
+noncomputable def emissions {dZ : ℕ} (x : State dZ) (a : Action) : ℝ :=
+  a.e * Real.exp (logReserves x)
+
+/-- **Exploration investment relative to reserves.** `J/R = j exp(k - r)`, from
+`j = J/K`. -/
+noncomputable def explorationPerReserve {dZ : ℕ} (x : State dZ) (a : Action) : ℝ :=
+  a.j * Real.exp (logCapital x - logReserves x)
+
+namespace Model
+
+variable {m dZ : ℕ} (M : Model m dZ)
+
+/-- The `log K` entry of the drift, `ζ_K(z) + φ₀ log(1 + φ₁ i) - |σ_K|²/2`. -/
+noncomputable def logCapitalDrift (x : State dZ) (a : Action) : ℝ :=
+  M.ζK (forcing x) + M.P.φ₀ * Real.log (1 + M.P.φ₁ * a.i) - ‖M.P.σK‖ ^ 2 / 2
+
+/-- The `log R` entry of the drift, `-e + ψ₀ (J/R)^ψ₁ - |σ_R|²/2`. -/
+noncomputable def logReservesDrift (x : State dZ) (a : Action) : ℝ :=
+  -a.e + M.P.ψ₀ * explorationPerReserve x a ^ M.P.ψ₁ - ‖M.P.σR‖ ^ 2 / 2
+
+/-- The `log D` entry of the drift: the `dt` terms of
+`d log D = [∇Γ](βF)β E dt + dζ_D(Z)·(F, 1) + ζ_D(Z)·(E, 0) dt`. -/
+noncomputable def logDamagesDrift (x : State dZ) (a : Action) : ℝ :=
+  deriv M.Γ (M.P.β * cumulativeEmissions x) * M.P.β * emissions x a
+    + (M.μζD (forcing x) 0 * cumulativeEmissions x + M.μζD (forcing x) 1)
+    + M.ζD (forcing x) 0 * emissions x a
+
+/-- **The drift of the state.** Its first four entries are the drifts of
+`log K`, `log R`, `log D` and `F`, whose equation `dF = E dt` has drift `E`, and
+the rest is the drift `μ_Z(z)` of the forcing. -/
+noncomputable def mu (x : State dZ) (a : Action) : State dZ :=
+  (EuclideanSpace.equiv (Fin (4 + dZ)) ℝ).symm <|
+    Fin.addCases
+      (fun p : Fin 4 =>
+        ![M.logCapitalDrift x a, M.logReservesDrift x a, M.logDamagesDrift x a,
+          emissions x a] p)
+      (fun q : Fin dZ => M.μZ (forcing x) q)
+
+/-- **The diffusion matrix of the state.** Its rows are `σ_K'` for `log K`,
+`σ_R'` for `log R`, the `(F, 1)` combination of the rows of `σζD(z)` for
+`log D`, zero for `F`, since `dF = E dt` carries no Brownian term, and the rows
+of `σ_Z(z)` for the forcing. -/
+noncomputable def sigma (x : State dZ) : Matrix (Fin (4 + dZ)) (Fin m) ℝ :=
+  Matrix.of fun p l =>
+    Fin.addCases
+      (fun q : Fin 4 =>
+        ![M.P.σK l, M.P.σR l,
+          cumulativeEmissions x * M.σζD (forcing x) 0 l + M.σζD (forcing x) 1 l,
+          0] q)
+      (fun q : Fin dZ => M.σZ (forcing x) q l) p
+
+/-- **The source's nondegeneracy condition**, that `σ_X(x)' σ_X(x)` is a
+nonsingular `m × m` matrix at every state. -/
+def Nondegenerate : Prop := ∀ x : State dZ, ((M.sigma x)ᵀ * M.sigma x).det ≠ 0
 
 end Model
 
@@ -240,27 +316,27 @@ noncomputable def hessian {n : ℕ} (V : EuclideanSpace ℝ (Fin n) → ℝ)
     iteratedFDeriv ℝ 2 V x ![EuclideanSpace.single p 1, EuclideanSpace.single q 1]
 
 /-- **The expression maximized in the Hamilton–Jacobi–Bellman equation.** At the
-state `x` and action `a = (i, j, e)`, with `k`, `r` and `d` the realized values of
-`log K`, `log R` and `log D`,
+state `x` and action `a = (i, j, e)`, with `k`, `r` and `d` the realized values
+of `log K`, `log R` and `log D`,
 
 `-δ V(x) + δ(1 - κ)[log(α - i - j) + k - d] + δκ(log e + r)`
 `  + (∂V/∂x)(x) · μ_X(x, a) + ½ trace[σ_X(x)' (∂²V/∂x∂x')(x) σ_X(x)]`. -/
-noncomputable def hamiltonian {m n : ℕ} (M : Model m n)
-    (V : EuclideanSpace ℝ (Fin n) → ℝ) (x : EuclideanSpace ℝ (Fin n))
-    (a : Action) : ℝ :=
+noncomputable def hamiltonian {m dZ : ℕ} (M : Model m dZ) (V : State dZ → ℝ)
+    (x : State dZ) (a : Action) : ℝ :=
   -M.P.δ * V x
-    + M.P.δ * (1 - M.P.κ) * (Real.log (M.P.α - a.i - a.j) + M.logCapital x
-      - M.logDamages' x)
-    + M.P.δ * M.P.κ * (Real.log a.e + M.logReserves x)
-    + fderiv ℝ V x (M.μX x a)
-    + ((M.σX x)ᵀ * hessian V x * M.σX x).trace / 2
+    + M.P.δ * (1 - M.P.κ) * (Real.log (M.P.α - a.i - a.j) + logCapital x
+      - logDamagesCoord x)
+    + M.P.δ * M.P.κ * (Real.log a.e + logReserves x)
+    + fderiv ℝ V x (M.mu x a)
+    + ((M.sigma x)ᵀ * hessian V x * M.sigma x).trace / 2
 
 /-- **The Hamilton–Jacobi–Bellman equation of the planner's problem without
-ambiguity.** At every state the maximum of `hamiltonian` over the admissible
-actions is attained and equal to zero. -/
-def IsHJBSolution {m n : ℕ} (M : Model m n)
-    (V : EuclideanSpace ℝ (Fin n) → ℝ) : Prop :=
-  ∀ x, IsGreatest (Set.image (hamiltonian M V x) {a | a.Admissible M.P}) 0
+ambiguity.** The value function is twice continuously differentiable, as the
+equation's second-order term presupposes, and at every state the maximum of
+`hamiltonian` over the admissible actions is attained and equal to zero. -/
+def IsHJBSolution {m dZ : ℕ} (M : Model m dZ) (V : State dZ → ℝ) : Prop :=
+  ContDiff ℝ 2 V ∧
+    ∀ x, IsGreatest (Set.image (hamiltonian M V x) {a | a.Admissible M.P}) 0
 
 /-- Below the threshold the damage exponent is the quadratic `γ₁ y + γ₂ y²/2`. -/
 theorem damageExponent_of_lt {γ₁ γ₂ γ₂plus γbar y : ℝ} (hy : y < γbar) :
