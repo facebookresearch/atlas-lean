@@ -61,7 +61,9 @@ STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs
 TOP = 5
 STALE, REFUSE = timedelta(hours=1), timedelta(hours=6)  # in-progress list ages that warn, and that stop new-work picks
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")
-CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+# As the in-progress list reads them: a claim line in linear time, in a body's first BODY_MAX characters only.
+CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):([^\n]*)$", re.MULTILINE)
+BODY_MAX = 65536
 HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 # The feedback balance toward one graph task in four (step 3).
 FORMALIZATION_UNIT, GRAPH_UNIT, FEEDBACK_BOUND = 1, 3, 45
@@ -346,8 +348,9 @@ def claim_ids(body: object) -> set[str]:
     """The items of the `Tasks:` and `Nodes:` lines of a body, outside HTML comments, read as the in-progress list
     reads them."""
     found: set[str] = set()
-    text = HTML_COMMENT.sub("", body.replace("\r\n", "\n").replace("\r", "\n")) if isinstance(body, str) else ""
-    for kind, value in CLAIM_LINE.findall(text):
+    text = body[:BODY_MAX].replace("\r\n", "\n").replace("\r", "\n") if isinstance(body, str) else ""
+    for kind, value in CLAIM_LINE.findall(HTML_COMMENT.sub("", text)):
+        value = value.strip()
         if kind == "Tasks":
             found.update(item.strip("`") for item in re.split(r"[\s,]+", value))
         else:

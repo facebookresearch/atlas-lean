@@ -235,6 +235,14 @@ class Search(Picker):
         code, report, _ = self.pick("--type", "formalization", "-n", "1", env={"GH_TOKEN": "t0ken"})
         self.assertEqual((report["check"]["status"], report["next"][0]["claim_target"]), ("free", T1))
 
+    def test_search_results_are_read_in_linear_time(self):
+        for body in ("Tasks:x" + " " * 65000 + "y", "Nodes:" + "\t" * 70000 + "y", "<!--" * 20000):
+            start = next_task.time.monotonic()
+            next_task.claim_ids(body)
+            self.assertLess(next_task.time.monotonic() - start, 1.0)
+        self.assertEqual(next_task.claim_ids(" " * 65536 + f"\nTasks: {T1}") & {T1}, set())
+        self.assertIn(T1, next_task.claim_ids(f"Tasks:  {T1} \n"))
+
     def test_a_failed_search_still_picks_and_says_so(self):
         self.write(progress_json())
         self.answers["viewer"] = ("me", "READ", "repo")
