@@ -1,21 +1,9 @@
 name: Blueprint Pages
 
 # main is built every six hours and on manual runs, not on every push: merges land
-# faster than a build finishes. A PR builds the site only when it changes what
-# builds and checks it (this workflow, the scripts it runs and their tests, the
-# documents they read, the site configuration, AutoformBot (autoform/), the toolchain
-# pins), a path where the build writes or fetches its outputs, the wiki
-# (graph/, or blueprint/ before the move: both until the pull requests made
-# before it have drained), or one of the two ledgers its checks compare with
-# the PR's base
-# commit: only a PR's build checks the wiki's moves and card retirements since
-# that base against the move ledger, and fails on a Mathlib source link that
-# disagrees with its title. The `changes` job decides, and every other PR, such
-# as one that changes only Lean library files, scripts/taxonomy.json or
-# scripts/wiki-sync.json, skips the build and runs the build's unit tests
-# alone, in a few minutes (`tests`). A PR that changes only Lean library files
-# those tests do not read and documentation runs neither (`scope`,
-# scripts/ci_scope.py). main's scheduled build checks the whole wiki, its site and
+# faster than a build finishes. Pull requests do not run it; the steps below that
+# only a pull request's run took stay until this workflow goes with the website.
+# main's scheduled build checks the whole wiki, its site and
 # its cards as they stand; a failure there is fixed on main.
 # Anyone with write access can build and check a branch on demand with
 # `gh workflow run blueprint-pages.yml --ref <branch>`.
@@ -26,11 +14,6 @@ name: Blueprint Pages
 on:
   schedule:
     - cron: "17 3,9,15,21 * * *" # Every six hours in UTC, off the busy top of the hour.
-  # Every PR, with no `paths` filter: GitHub matches one against the first 300
-  # changed files only, so a PR with more changed files outside the list, Lean
-  # files say, would hide a listed file after them. The `changes` job reads the
-  # whole diff instead.
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -73,8 +56,8 @@ jobs:
           # everything beneath it. A line starting with `#` is a comment.
           BUILD_PATHS: |
             # What builds and checks the site, AutoformBot included. The wiki job's
-            # tests read every workflow: one checks that no other job is named
-            # `graph sync`.
+            # tests read every workflow: one checks every job that checks
+            # AutoformBot out.
             # The Mathlib layer job copies docs/graph/mathlib-layer.md into its
             # artifact.
             scripts/graph/generate_wiki.py

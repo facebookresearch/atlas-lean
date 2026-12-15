@@ -24,8 +24,9 @@ The disk may carry a finite-dimensional real norm, including the maximum norm on
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Chapter 0,
-  “Quotients”, p. 8; §2.2, Lemma 2.34(a), p. 137; §2.B, proof of Theorem 2B.3, p. 172.
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Chapter 0,
+  Example 0.3, p. 6, and “Quotients”, p. 8; §2.2, Lemma 2.34(a), p. 137; §2.B, proof of
+  Theorem 2B.3, p. 172.
   Page numbers here are those of that edition.
 -/
 
@@ -151,8 +152,9 @@ vector $p$ in $V$, the disk of $E$ with its boundary collapsed is homeomorphic t
 sphere of $V$, with the boundary class corresponding to $p$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, Chapter 0, “Quotients”, p. 8; §2.2, proof of Lemma 2.34(a), p. 137, for the
-standard disk and sphere. The homeomorphism here permits any norm on the disk and any pole. -/
+online edition, Chapter 0, Example 0.3, p. 6, and “Quotients”, p. 8; §2.2, proof of Lemma
+2.34(a), p. 137, for the standard disk and sphere. The homeomorphism here permits any norm on
+the disk and any pole. -/
 def diskBoundaryQuotientSphere (h : finrank ℝ V = finrank ℝ E + 1) (p : sphere (0 : V) 1) :
     Quotient (diskBoundarySetoid E) ≃ₜ sphere (0 : V) 1 := by
   have hp : ‖p.val‖ = 1 := mem_sphere_zero_iff_norm.mp p.property

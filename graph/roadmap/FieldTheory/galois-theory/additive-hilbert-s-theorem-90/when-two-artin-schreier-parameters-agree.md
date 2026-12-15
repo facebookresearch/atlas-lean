@@ -27,4 +27,4 @@ Equivalently, the nonzero classes of $a$ and $b$ span the same one-dimensional $
 
 ## Sources
 
-- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, §5, final paragraph following Example 5.16, p. 15, the parameter comparison for cyclic degree-$p$ extensions.
+- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), §5, final paragraph following Example 5.16, p. 15, the parameter comparison for cyclic degree-$p$ extensions.

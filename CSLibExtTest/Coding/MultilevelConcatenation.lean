@@ -85,9 +85,12 @@ linear encoder give a code of distance three. At levels zero and one, respective
 nonzero outer words have weights one and two, and the exact inner tail distances are one
 and two. Thus the smaller product is one, not the true distance three.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §10.5, Exercise 10.12(3), p. 198 (diagnostic for the bound). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §10.5, Exercise 10.12(3), p. 198. The exercise asks for equality
+whereas its hint targets a lower bound. This two-level binary test is constructed here: the
+minimum of the products of exact component distances is one, but the concatenated distance is
+three. -/
 public theorem strict_product_example :
     ∃ (outer : Fin 2 → ZMod 2 →ₗ[ZMod 2] (Fin 2 → ZMod 2))
       (inner : (Fin 2 → ZMod 2) →ₗ[ZMod 2] (Fin 3 → ZMod 2)), Function.Injective inner ∧
