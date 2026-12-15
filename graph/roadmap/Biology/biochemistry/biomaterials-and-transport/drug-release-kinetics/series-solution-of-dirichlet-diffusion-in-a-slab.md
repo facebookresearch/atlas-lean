@@ -20,8 +20,8 @@ $$
 
 ## Expansion
 
-1. Prove uniform convergence of the series and of its derivatives for $t \ge t_0 > 0$, and identify its sum with the solution by uniqueness of the weak solution.
+1. Prove that the series and its $x$- and $t$-derivatives converge uniformly on $[0,2\ell]\times[t_0,\infty)$ for every $t_0>0$ (Appendix A, Eqs. (A15)–(A18)).
 
 ## Sources
 
-- C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems", Pharmaceutics 11(3), 140 (2019), <https://doi.org/10.3390/pharmaceutics11030140>; open-access copy read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6471682/>: Section 2.5.1 Eqs. (16)–(17) and Appendix A, Eqs. (A1)–(A18); the exponent restores the diffusion coefficient from the dimensional diffusion equation Eq. (A2) and the time factor Eq. (A10) with eigenvalues Eq. (A14), as in Section 3.2.2 Eq. (39)
+- C. Mircioiu, V. Voicu, V. Anuta, A. Tudose, C. Celia, D. Paolino, M. Fresta, R. Sandulovici and I. Mircioiu, "Mathematical Modeling of Release Kinetics from Supramolecular Drug Delivery Systems", Pharmaceutics 11(3), 140 (2019), <https://doi.org/10.3390/pharmaceutics11030140>; open-access copy read at <https://pmc.ncbi.nlm.nih.gov/articles/PMC6471682/>: Section 2.5.1 Eqs. (16)–(17) and Appendix A, Eqs. (A1)–(A18)

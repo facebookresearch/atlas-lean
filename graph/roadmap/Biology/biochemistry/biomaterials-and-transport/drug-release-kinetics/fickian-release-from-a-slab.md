@@ -28,8 +28,7 @@ None.
 
 ## Expansion
 
-1. Prove the cumulative fraction $M_t/M_\infty$ by integrating the series solution over $x$ and using $\sum_{k\ge0}(2k+1)^{-2}=\pi^2/8$.
-2. Prove the short-time behaviour of $M_t/M_\infty$, with leading term proportional to $\sqrt{Dt}/\ell$ (by Poisson summation or the image solution).
+1. Prove that $\sum_{k\ge0}(2k+1)^{-2}=\pi^2/8$ (Section 3.2.2, Eq. (39)).
 
 ## Sources
 
