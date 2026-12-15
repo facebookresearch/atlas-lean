@@ -1,6 +1,6 @@
 # Projective dimension of the residue field is at most the dimension
 
-Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md) and a [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) with [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$. Suppose $\kappa$ has finite [projective dimension](projective-dimension.md) $n$ as an $R$-[module](../../../Algebra/modules/module.md). Then $\dim(R) \geq n$.
+Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md) and a [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md) with [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$. Suppose $\kappa$ has finite [projective dimension](projective-dimension.md) $n$ as an $R$-[module](../../../Algebra/modules/module.md). Then the [dimension](../../local-rings/krull-dimension/krull-dimension.md) satisfies $\dim(R) \geq n$.
 
 ## Depends on
 
@@ -9,6 +9,7 @@ Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ri
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Projective dimension of an object](projective-dimension.md)
+- [Krull dimension of a commutative semiring](../../local-rings/krull-dimension/krull-dimension.md)
 
 ## Proof depends on
 
@@ -17,7 +18,7 @@ Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ri
 ## Expansion
 
 - Prove that $\kappa$ has a resolution of length $n$ by finite free modules (Stacks Lemma 10.109.7, tag 0CXF) whose maps have image in $\mathfrak m$ times their targets (Stacks Lemma 10.102.2, tag 00MT).
-- Prove the exactness criterion for complexes of finite free modules (Stacks Proposition 10.102.9, tag 00N1), giving depth at least $n$ on the ideal of minors of the last map.
+- Prove the exactness criterion for complexes of finite free modules (Stacks Proposition 10.102.9, tag 00N1).
 
 ## Sources
 

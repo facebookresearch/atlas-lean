@@ -1,6 +1,6 @@
 # Finite free resolutions over a regular local ring
 
-Let $R$ be a [regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) of dimension $d$. Every [finite](../../modules/finitely-generated-module.md) $R$-module $M$ of [depth](../../local-rings/depth-and-regular-sequences/local-depth.md) $e$ has a finite free resolution
+Let $R$ be a [regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md) of [dimension](../../local-rings/krull-dimension/krull-dimension.md) $d$. Every [finite](../../modules/finitely-generated-module.md) $R$-module $M$ of [depth](../../local-rings/depth-and-regular-sequences/local-depth.md) $e$ has a finite free resolution
 
 $$0 \to F_{d-e} \to \ldots \to F_0 \to M \to 0$$
 
@@ -12,6 +12,7 @@ with each $F_i$ finite free. In particular $R$ has [global dimension](global-dim
 - [Global dimension of a ring](global-dimension.md)
 - [Finitely generated module](../../modules/finitely-generated-module.md)
 - [Depth of a module over a local ring](../../local-rings/depth-and-regular-sequences/local-depth.md)
+- [Krull dimension of a commutative semiring](../../local-rings/krull-dimension/krull-dimension.md)
 
 ## Expansion
 

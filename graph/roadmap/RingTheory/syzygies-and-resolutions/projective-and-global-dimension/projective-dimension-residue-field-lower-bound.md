@@ -20,7 +20,7 @@ Suppose $R$ is a [Noetherian ring](../../noetherian-and-artinian-rings/noetheria
 - Prove that a module of finite projective dimension $d$ over a Noetherian local ring has a resolution of length $d$ by finite free modules (Stacks Lemma 10.109.7, tag 0CXF).
 - Prove that trivial summands can be removed from a finite free resolution, so that every map has image in $\mathfrak m$ times its target (Stacks Lemma 10.102.2, tag 00MT).
 - Prove that a complex of free modules lifting the identity of $\kappa$ maps to any resolution of $\kappa$ (Stacks Lemma 10.71.4, tag 00LS).
-- Prove that elements of $\mathfrak m$ whose images form a basis of $\mathfrak m/\mathfrak m^2$ generate $\mathfrak m$ (Stacks Lemma 10.20.1 (8), tag 00DV), so that the Koszul complex on them has cokernel $\kappa$ in degree $0$.
+- Prove that elements of $\mathfrak m$ whose images form a basis of $\mathfrak m/\mathfrak m^2$ generate $\mathfrak m$ (Stacks Lemma 10.20.1 (8), tag 00DV).
 
 ## Sources
 
