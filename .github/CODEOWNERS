@@ -4,7 +4,8 @@
 # the wiki files that scripts/graph/sync_wiki.py declarations writes, a Lean pull
 # request's edits for the declarations it renames, moves, removes or restates,
 # and its fixes of their linked pages and folder-page items, and graph-sync
-# batches (CONTRIBUTING.md, Graph PRs).
+# batches (CONTRIBUTING.md, Graph PRs). It also covers the Lean source folders
+# (their section comes before the CI section).
 #
 # GitHub applies the last line that matches a path, so a directory comes
 # before the paths inside it, and the lines of a section share one list of
@@ -12,7 +13,7 @@
 #
 # Every other file under scripts/: a new script there, which a required check
 # may run or import, needs the CI owners. The lines below override this one.
-/scripts/                                         @akiezun @VivienCabannes @CharlesArnal
+/scripts/                                         @akiezun @VivienCabannes @CharlesArnal @Deicyde
 #
 # The ATLAS wiki, its tooling (the site and card scripts included) and the
 # graph data. The wiki's folder is blueprint/ until it moves to graph/; both are
@@ -44,6 +45,7 @@
 /scripts/website/test_blueprint_workflow.py       @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /scripts/graph/test_blueprint_taxonomy.py         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /website/                                         @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
+/web/                                             @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /docs/graph/rules.md                              @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /docs/graph/maintaining.md                        @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
 /docs/infra/website.md                            @akiezun @zibo-yang @VivienCabannes @Deicyde @neelsomani @toskua @CharlesArnal @rammalahmad
@@ -65,6 +67,18 @@
 /LICENSE                                          @akiezun @VivienCabannes @CharlesArnal
 /NOTICE                                           @akiezun @VivienCabannes @CharlesArnal
 #
+# The Lean sources: the library extensions, their tests, the domain
+# formalizations and the wanted statements.
+/MathlibExt/                                      @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/MathlibExtTest/                                  @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/CSLibExt/                                        @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/CSLibExtTest/                                    @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/PhyslibExt/                                      @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/PhyslibExtTest/                                  @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/Domains/                                         @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/DomainsTest/                                     @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+/WantedExt/                                       @akiezun @VivienCabannes @CharlesArnal @Deicyde @Anuj-meta @rmunos @Logan-Cole-Luna @neelsomani @toskua
+#
 # CI: .github/, the toolchain pins at the root (lake-manifest.json,
 # lakefile.toml and lean-toolchain, and lakefile.lean, which Lake would read
 # instead of lakefile.toml), every script that main's required checks run,
@@ -72,55 +86,55 @@
 # the guidance that steers agents and reviews, the worker's in .agents/worker/
 # included. This section comes last, so that its owners apply to any of its
 # paths that a line above also matches.
-/.github/                                         @akiezun @VivienCabannes @CharlesArnal
-/autoform/                                        @akiezun @VivienCabannes @CharlesArnal
-/lake-manifest.json                               @akiezun @VivienCabannes @CharlesArnal
-/lakefile.lean                                    @akiezun @VivienCabannes @CharlesArnal
-/lakefile.toml                                    @akiezun @VivienCabannes @CharlesArnal
-/lean-toolchain                                   @akiezun @VivienCabannes @CharlesArnal
-/AGENTS.md                                        @akiezun @VivienCabannes @CharlesArnal
-/CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal
-/CONTRIBUTING.md                                  @akiezun @VivienCabannes @CharlesArnal
-/docs/contributing/                               @akiezun @VivienCabannes @CharlesArnal
-/.agents/                                         @akiezun @VivienCabannes @CharlesArnal
-/.claude/                                         @akiezun @VivienCabannes @CharlesArnal
-/.codex/                                          @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/audit_compiled_modules.py         @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/audit_rebuilt_modules.py          @akiezun @VivienCabannes @CharlesArnal
-/scripts/bump/                                    @akiezun @VivienCabannes @CharlesArnal
-/scripts/graph/card_moves.py                      @akiezun @VivienCabannes @CharlesArnal
-/scripts/check.sh                                 @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_axioms.lean                 @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_axioms.sh                   @akiezun @VivienCabannes @CharlesArnal
-/scripts/check_copyright.py                       @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_declaration_collisions.lean @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_declaration_collisions.sh   @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_diagnostics.sh              @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_duplicate_defs.py           @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_health.sh                   @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_hypothesis_debt.py          @akiezun @VivienCabannes @CharlesArnal
-/scripts/check_lake_surface.py                    @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/check_public_references.py        @akiezun @VivienCabannes @CharlesArnal
-/scripts/ci_scope.py                              @akiezun @VivienCabannes @CharlesArnal
-/scripts/graph/graph_folder.py                    @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/list_v2_modules.sh                @akiezun @VivienCabannes @CharlesArnal
-/scripts/graph/next_task.py                       @akiezun @VivienCabannes @CharlesArnal
-/scripts/metrics/pipeline_health.py               @akiezun @VivienCabannes @CharlesArnal
-/scripts/metrics/pipeline_health_html.py          @akiezun @VivienCabannes @CharlesArnal
-/scripts/landing/                                 @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/source_diagnostics.py             @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_audit_parallel.py            @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_bump_cache_workflow.py       @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_ci_build_trims.py            @akiezun @VivienCabannes @CharlesArnal
-/scripts/test_ci_scope.py                         @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_compiled_audit_native.py     @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_declaration_collisions_native.py @akiezun @VivienCabannes @CharlesArnal
-/scripts/landing/test_merge_queue_checks.py       @akiezun @VivienCabannes @CharlesArnal
-/scripts/graph/test_graph_folder.py               @akiezun @VivienCabannes @CharlesArnal
-/scripts/graph/test_next_task.py                  @akiezun @VivienCabannes @CharlesArnal
-/scripts/metrics/test_pipeline_health.py          @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_public_reference_workflow.py @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_public_references.py         @akiezun @VivienCabannes @CharlesArnal
-/scripts/test_scripts.sh                          @akiezun @VivienCabannes @CharlesArnal
-/scripts/checks/test_week2_ci.py                  @akiezun @VivienCabannes @CharlesArnal
-/scripts/worker                                   @akiezun @VivienCabannes @CharlesArnal
+/.github/                                         @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/autoform/                                        @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/lake-manifest.json                               @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/lakefile.lean                                    @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/lakefile.toml                                    @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/lean-toolchain                                   @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/AGENTS.md                                        @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/CLAUDE.md                                        @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/CONTRIBUTING.md                                  @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/docs/contributing/                               @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/.agents/                                         @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/.claude/                                         @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/.codex/                                          @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/audit_compiled_modules.py         @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/audit_rebuilt_modules.py          @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/bump/                                    @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/graph/card_moves.py                      @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/check.sh                                 @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_axioms.lean                 @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_axioms.sh                   @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/check_copyright.py                       @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_declaration_collisions.lean @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_declaration_collisions.sh   @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_diagnostics.sh              @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_duplicate_defs.py           @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_health.sh                   @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_hypothesis_debt.py          @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/check_lake_surface.py                    @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/check_public_references.py        @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/ci_scope.py                              @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/graph/graph_folder.py                    @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/list_v2_modules.sh                @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/graph/next_task.py                       @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/metrics/pipeline_health.py               @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/metrics/pipeline_health_html.py          @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/landing/                                 @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/source_diagnostics.py             @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_audit_parallel.py            @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_bump_cache_workflow.py       @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_ci_build_trims.py            @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/test_ci_scope.py                         @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_compiled_audit_native.py     @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_declaration_collisions_native.py @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/landing/test_merge_queue_checks.py       @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/graph/test_graph_folder.py               @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/graph/test_next_task.py                  @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/metrics/test_pipeline_health.py          @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_public_reference_workflow.py @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_public_references.py         @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/test_scripts.sh                          @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/checks/test_week2_ci.py                  @akiezun @VivienCabannes @CharlesArnal @Deicyde
+/scripts/worker                                   @akiezun @VivienCabannes @CharlesArnal @Deicyde

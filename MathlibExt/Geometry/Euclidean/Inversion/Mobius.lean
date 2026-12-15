@@ -206,9 +206,11 @@ private noncomputable def extendedPlaneHomeomorph {a : E} (ha : ‖a‖ = 1) (t 
     OnePoint E ≃ₜ OnePoint E :=
   (planeReflectionHomeomorph ha t).onePointCongr
 
-/-- Inversion in the sphere of centre `a` and radius `r` (Mathlib's
-`EuclideanGeometry.inversion a r`), extended to `OnePoint E` by exchanging the centre `a` with the
-point at infinity; it is a permutation when `0 < r`. -/
+/-- On `OnePoint E`, this map exchanges `a` with the point at infinity and sends each other finite
+point `x` to `EuclideanGeometry.inversion a r x` (which is `a` when `r = 0`). For a nonzero real
+$r$, it is inversion in the sphere with centre $a$ and radius $\lvert r\rvert$.
+For `0 < r` it is an involution (`extendedInversion_involutive`), hence a permutation
+(`Function.Involutive.bijective`). -/
 noncomputable def extendedInversion (a : E) (r : ℝ) : OnePoint E → OnePoint E := by
   classical
   exact fun z => z.elim (↑a) (fun x => if x = a then ∞ else ↑(EuclideanGeometry.inversion a r x))
@@ -854,10 +856,10 @@ theorem planeReflection_eq_reflection {a : E} (ha : ‖a‖ = 1) (t : ℝ) (x : 
     real_inner_self_eq_norm_sq]
   module
 
-/-- **Inversion is conformal.** For `r ≠ 0`, Mathlib's inversion `EuclideanGeometry.inversion a r`
-in the sphere of centre `a` and radius `r` is conformal at every point `x ≠ a`; its derivative there
-is the positive multiple `(r / dist x a)²` of a reflection
-(`EuclideanGeometry.hasFDerivAt_inversion`). -/
+/-- **Inversion is conformal.**
+Let $a$ be a point in a real inner product space $E$ and let $r$ be a nonzero real number.
+Inversion in the sphere with centre $a$ and radius $\lvert r\rvert$ is conformal at each point
+$x \in E$ with $x \ne a$. -/
 theorem conformalAt_inversion {a x : E} {r : ℝ} (hr : r ≠ 0) (hx : x ≠ a) :
     ConformalAt (EuclideanGeometry.inversion a r) x :=
   ⟨_, EuclideanGeometry.hasFDerivAt_inversion hx, (r / dist x a) ^ 2,
