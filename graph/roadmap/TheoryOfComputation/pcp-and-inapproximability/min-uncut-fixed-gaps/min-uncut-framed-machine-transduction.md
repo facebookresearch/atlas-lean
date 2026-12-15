@@ -6,7 +6,7 @@ A map from pairs $(K, \varphi)$ to Min-UnCut instances is transduced by a finite
 
 **Transduction with fixed-$K$ bounds.** A map $R$ from pairs $(K, \varphi)$ to instances is *transduced with fixed-$K$ bounds* if there are
 
-- a finite-alphabet machine $M$ of the kind of [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md): finitely many stacks, every stack alphabet finite, and the alphabets of the designated input and output stacks in bijection with $\{0, 1\}$;
+- a finite-alphabet machine $M$ of the kind of [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md): finitely many stacks, every stack alphabet finite, and the alphabets of the designated input and output stacks in bijection with $\{0, 1\}$;
 - for each natural number $K$, polynomials $p_K$ and $q_K$ with natural coefficients,
 
 such that for every $K$ and every formula $\varphi$, started with the input code of $(K, \varphi)$ on its input stack and all other stacks empty, $M$ halts, in the exact sense of that page, with exactly the output code of $R(K, \varphi)$ on its output stack and all other stacks empty, after at most $p_K(\ell)$ steps, and the vertex count of $R(K, \varphi)$ plus the length of its output code is at most $q_K(\ell)$, where $\ell = |\operatorname{bits}(\varphi)|$ is the length of the framed code of the formula alone.
@@ -17,7 +17,7 @@ The number $K$ is part of the input, but it does not enter the length $\ell$ in 
 
 - [Three-slot CNF formulas and their framed binary code for Min-UnCut inputs](min-uncut-three-slot-cnf-and-framed-code.md)
 - [Min-UnCut instances on explicit simple graphs](min-uncut-explicit-simple-graph-instances.md)
-- [Finite-alphabet TM2 with binary input and output](../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Sources
 

@@ -26,7 +26,7 @@ This library's maintainers checked the cited formal development independently on
 
 ## Related topics
 
-- [The Max-Cut decision instance](../np-completeness/graph-coloring-and-partitioning/maximum-cut/max-cut-instance.md) uses a different graph representation and objective.
+- [The Max-Cut decision instance](../../np-completeness/graph-coloring-and-partitioning/maximum-cut/max-cut-instance.md) uses a different graph representation and objective.
 
 ## Sources
 

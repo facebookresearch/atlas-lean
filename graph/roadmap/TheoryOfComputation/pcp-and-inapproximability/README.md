@@ -11,11 +11,7 @@ The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, M
 - [The BLR linearity test over `ZMod 2`](the-blr-linearity-test-over-zmod-2/README.md)
 - [Gap reduction to independent sets in three-colourable graphs, as a statement](three-colourable-independent-set-gap.md)
 - [Arbitrary fixed gaps for directed feedback vertex set, as a statement](directed-feedback-vertex-set-arbitrary-gap.md)
-- [Arbitrary fixed gaps for Min-UnCut, as a statement](min-uncut-fixed-gap-reduction.md)
-- [Fixed-gap maps from three-slot CNF formulas to Min-UnCut instances](min-uncut-fixed-gap-reduction-maps.md)
-- [Finite-stack transduction of framed Min-UnCut inputs and outputs with fixed-$K$ bounds](min-uncut-framed-machine-transduction.md)
-- [Min-UnCut instances on explicit simple graphs](min-uncut-explicit-simple-graph-instances.md)
-- [Three-slot CNF formulas and their framed binary code for Min-UnCut inputs](min-uncut-three-slot-cnf-and-framed-code.md)
+- [Fixed gaps for Min-UnCut](min-uncut-fixed-gaps/README.md)
 - [Strict vertex cover density gaps from binary 3SAT, as a statement](vertex-cover-strict-density-gap.md)
 - [A vertex cover approximation below factor two yields a 3SAT decider, as a statement](vertex-cover-factor-below-two-decides-sat.md)
 
