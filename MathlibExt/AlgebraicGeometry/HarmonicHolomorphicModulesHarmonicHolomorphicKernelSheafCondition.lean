@@ -36,7 +36,7 @@ open scoped Manifold ContDiff
 
 private theorem holomorphicKernel_isSheafFor
     {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
+    [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
     {r : ℕ} (B : SmoothComplexBundle n M r)
     (h : HermitianMetric B) (A : SmoothConnection B)
     [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A]
