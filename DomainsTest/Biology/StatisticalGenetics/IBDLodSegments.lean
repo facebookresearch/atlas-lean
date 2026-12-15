@@ -15,19 +15,19 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests of reported intervals of IBD LOD scores
 
-Tests of `Domains.Biology.IBDLodSegments.IsReportedInterval` on scores of two and three
-markers. They cover the strict threshold, the expansion comparison (an expansion with a smaller,
-equal or larger sum), a reported interval that is not maximal under inclusion among the
-intervals above the threshold, an interval containing a marker with score `⊥`, and an expansion
-that contains such a marker.
+Tests of `Domains.Biology.StatisticalGenetics.IBDLodSegments.IsReportedInterval` on scores of two
+and three markers. They cover the strict threshold, the expansion comparison (an expansion with a
+smaller, equal or larger sum), a reported interval that is not maximal under inclusion among the
+intervals above the threshold, an interval containing a marker with score `⊥`, and an expansion that
+contains such a marker.
 
 Source: [B. L. Browning and S. R. Browning, *Detecting identity by descent and estimating
-genotype error rates in sequence data* (Methods, "IBD LOD Score")][browning2013ibdseq]
+genotype error rates in sequence data* (Material and Methods, "IBD LOD Score")][browning2013ibdseq]
 -/
 
-namespace DomainsTest.Biology.IBDLodSegments
+namespace DomainsTest.Biology.StatisticalGenetics.IBDLodSegments
 
-open Domains.Biology.IBDLodSegments
+open Domains.Biology.StatisticalGenetics.IBDLodSegments
 
 /-- Real scores seen as `WithBot ℝ`-valued scores. -/
 private def ofReal {n : ℕ} (r : Fin n → ℝ) : Fin n → WithBot ℝ := fun i => (r i : WithBot ℝ)
@@ -44,7 +44,8 @@ private theorem icc3₀₁ : Finset.Icc (0 : Fin 3) 1 = {0, 1} := by decide
 private theorem icc3₀₂ : Finset.Icc (0 : Fin 3) 2 = {0, 1, 2} := by decide
 
 example (lod : WantedExt.Biology.SingleMarkerIBDLodWanted.Score) {n : ℕ}
-    (p error : Fin n → PMF Bool) (g h : Fin n → WantedExt.Biology.SingleMarkerIBDLodWanted.AlleleCalls)
+    (p error : Fin n → PMF Bool)
+    (g h : Fin n → WantedExt.Biology.SingleMarkerIBDLodWanted.AlleleCalls)
     (i : Fin n) : markerScores lod p error g h i = lod (p i) (error i) (g i) (h i) := rfl
 
 /-- Scores `4, -1`: with threshold `2`, the whole interval is the only interval that is maximal
@@ -106,6 +107,26 @@ example : ¬ IsReportedInterval (ofReal ![2, 3, -9]) 1 0 0 ∧
     intro a' b' ha hb
     fin_cases a' <;> fin_cases b' <;> simp_all [icc3₀₁, icc3₀₂, Finset.sum_insert]
 
+/-- Any expansion counts, not only a one-marker extension: with scores `3, -1, 4` and threshold `2`,
+the last marker alone is not reported, because the whole interval has sum `6 > 4`, although
+extending it by one marker lowers its sum to `3`. The whole interval is reported. -/
+example : ¬ IsReportedInterval (ofReal ![3, -1, 4]) 2 2 2 ∧
+    IsReportedInterval (ofReal ![3, -1, 4]) 2 0 2 := by
+  constructor
+  · rw [reported_iff]
+    intro h
+    have := h.2.2 0 2 (by decide) le_rfl
+    norm_num [icc3₀₂, Finset.sum_insert] at this
+  · rw [reported_iff]
+    refine ⟨by decide, by norm_num [icc3₀₂, Finset.sum_insert], ?_⟩
+    intro a' b' ha hb
+    fin_cases a' <;> fin_cases b' <;> simp_all [icc3₀₂, Finset.sum_insert]
+
+/-- An interval with `b < a` is never reported, although its sum, `0`, can be above the
+threshold. -/
+example : ¬ IsReportedInterval (ofReal ![-1, -1]) (-1 / 2) 1 0 :=
+  fun h => absurd h.1 (by decide)
+
 /-- A reported interval can have a sub-interval with a larger sum: with scores `-1, 5` and
 threshold `2`, the whole interval has sum `4` and cannot be expanded, and the second marker alone
 (sum `5`) is reported too. -/
@@ -134,4 +155,4 @@ example :
   · intro a' b' ha hb
     fin_cases a' <;> fin_cases b' <;> simp_all [intervalScore, icc2, s]
 
-end DomainsTest.Biology.IBDLodSegments
+end DomainsTest.Biology.StatisticalGenetics.IBDLodSegments
