@@ -29,12 +29,10 @@ with their choice rules and optimality.
 
 ## Implementation notes
 
-* The declarations keep the full names and statements they had in the wanted module
-  `WantedExt/Economics/SellingExperimentsToPrivatelyInformedBuyerWanted.lean`, so that the page
-  stays linked; hence the namespace
-  `WantedExt.Economics.SellingExperimentsToPrivatelyInformedBuyer`. The docstring of
-  `sellingExperimentsToPrivatelyInformedBuyer` adds one sentence, saying that the construction
-  does not use $I \ne 0$, and its unused binder is named `_hI`.
+* The declarations keep the full names, statements, binder names and docstrings they had in the
+  wanted module `WantedExt/Economics/SellingExperimentsToPrivatelyInformedBuyerWanted.lean`, so
+  that the page stays linked; hence the namespace
+  `WantedExt.Economics.SellingExperimentsToPrivatelyInformedBuyer`.
 * The helper definitions have no pages of their own, so they carry `--` comments and
   `@[nolint docBlame]`.
 
@@ -255,8 +253,7 @@ independence of the signal from the buyer's information given the state. Outcome
 supported real probability distributions. Revenues use the extended nonnegative Lebesgue integral;
 the supremum over an empty set of choice rules is zero. No existence of a maximizing choice rule
 or optimal menu is asserted. Nonnegativity of the value is a consequence of its formula, rather
-than a defining condition of this model. The construction does not use $I \ne 0$, which the
-statement keeps from the page.
+than a defining condition of this model.
 
 Source: generalising D. Bergemann, A. Bonatti and A. Smolin, "The design and price of
 information", *American Economic Review* 108(1) (2018), 1–48, §§I, II.A (6), II.B (8)–(10)
@@ -264,7 +261,7 @@ and outcomes, https://doi.org/10.1257/aer.20161079, whose model assumes nonnegat
 $u_{ij} \ge 0$, at least as many actions as states ($I \le J$) and $u_{ii} > u_{ij}$ for all
 $j \ne i$ (§I, (1)). -/
 def sellingExperimentsToPrivatelyInformedBuyer
-    (I J : ℕ) [_hI : NeZero I] [NeZero J] (u : Fin I → Fin J → ℝ)
+    (I J : ℕ) [NeZero I] [NeZero J] (u : Fin I → Fin J → ℝ)
     (F : ProbabilityMeasure (Belief I)) :
     { d : SellingExperimentsData I J //
       d.fullyInformative = fullyInformative I ∧
@@ -279,6 +276,7 @@ def sellingExperimentsToPrivatelyInformedBuyer
       d.choiceRules = (fun M => {c | isChoiceRule u M c}) ∧
       d.menuRevenue = menuRevenue u F ∧
       d.optimalMenu = optimalMenu u F } :=
+  have _ := ‹NeZero I›
   ⟨⟨fullyInformative I, baseline u, value u, {m | isMechanism u m}, incentiveCompatible u,
       individuallyRational u, responsive, fun m => revenue F m.price, outcome,
       fun M => {c | isChoiceRule u M c}, menuRevenue u F, optimalMenu u F⟩,
