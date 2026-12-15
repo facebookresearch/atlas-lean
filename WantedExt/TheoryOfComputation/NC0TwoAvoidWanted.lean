@@ -20,8 +20,8 @@ output bit in order, the two input positions it reads and the truth table of a t
 function. Natural numbers use their binary bitstring encoding, and pairs and lists use the
 self-delimiting encodings of `MetaMathlibExt.BitstringEncoding`. Polynomial time is
 `MetaMathlibExt.ComplexityTheory.IsPolyTime`, a deterministic multi-stack Turing machine bound in
-the encoded input length. The algorithm is total; its specification constrains only well-formed
-instances with more outputs than inputs.
+the encoded input length. The algorithm is total; its specification constrains only instances
+with more outputs than inputs.
 
 Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
 Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, §1.1.2 and
@@ -68,19 +68,10 @@ Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, §
 The list format is chosen here. -/
 abbrev NC0TwoCircuit := ℕ × List NC0TwoGate
 
-/-- A circuit is well formed when every gate reads two input positions below its number `n` of
-input bits. A circuit with at least one gate is therefore well formed only when `n ≥ 1`; the format
-cannot express a circuit with no inputs and some outputs.
-
-Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
-Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, §1.1.2, p. 20:5.
-The list format is chosen here. -/
-def NC0TwoCircuit.WellFormed (C : NC0TwoCircuit) : Prop :=
-  ∀ g ∈ C.2, g.1.1 < C.1 ∧ g.1.2 < C.1
-
 /-- The output of a circuit on an input `x`, a list of input bits: the list of the values of its
 gates, in order, each read at the bits of `x` in its two input positions. A position beyond the
-end of `x` reads `false`.
+end of `x` reads `false`, so a gate that reads such a position depends on fewer input bits; in
+particular, a circuit with no input bits has constant gates.
 
 Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
 Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, §1.1.2, p. 20:5.
@@ -89,12 +80,10 @@ def NC0TwoCircuit.eval (C : NC0TwoCircuit) (x : List Bool) : List Bool :=
   C.2.map fun g => NC0TwoGate.value g (x.getD g.1.1 false) (x.getD g.1.2 false)
 
 /-- **Guruswami–Lyu–Wang: `NC⁰₂`-Avoid is solvable in polynomial time.** There is a deterministic
-polynomial-time algorithm `A` that, given a well-formed explicit `NC⁰₂` circuit
-`C : {0,1}ⁿ → {0,1}ᵐ` with `m > n`, outputs a string `A C` of `m` bits that is not in the range
-of `C`: no input of `n` bits is mapped to it. Polynomial time is `IsPolyTime` for the canonical
-bitstring encodings of circuits and of lists of bits. Nothing is required of the output on other
-inputs. A well-formed circuit with `m > n` has a gate, so `n ≥ 1`: the statement covers circuits
-with at least one input.
+polynomial-time algorithm `A` that, given an explicit `NC⁰₂` circuit `C : {0,1}ⁿ → {0,1}ᵐ`
+with `m > n`, outputs a string `A C` of `m` bits that is not in the range of `C`: no input of `n`
+bits is mapped to it. Polynomial time is `IsPolyTime` for the canonical bitstring encodings of
+circuits and of lists of bits. Nothing is required of the output on other inputs.
 
 Source: V. Guruswami, X. Lyu and X. Wang, "Range Avoidance for Low-Depth Circuits and
 Connections to Pseudorandomness", APPROX/RANDOM 2022, LIPIcs 245, Article 20, Theorem 3, p. 20:5;
@@ -102,7 +91,7 @@ the algorithm is deterministic, per the paragraph before Theorem 3. The explicit
 chosen here. -/
 public theorem_wanted nc0_two_avoid_in_poly_time :
     ∃ A : NC0TwoCircuit → List Bool, IsPolyTime A ∧
-      ∀ C : NC0TwoCircuit, NC0TwoCircuit.WellFormed C → C.1 < C.2.length →
+      ∀ C : NC0TwoCircuit, C.1 < C.2.length →
         (A C).length = C.2.length ∧
           ∀ x : List Bool, x.length = C.1 → NC0TwoCircuit.eval C x ≠ A C
 
