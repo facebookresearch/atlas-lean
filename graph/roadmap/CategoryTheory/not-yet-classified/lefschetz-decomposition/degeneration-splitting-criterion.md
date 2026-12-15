@@ -16,6 +16,8 @@ equivalent:
 
 - [Verdier's spectral sequence of a cohomological functor](verdier-spectral-sequence.md), for the
   spectral sequence in condition 1
+- [The derived category of an abelian category](../../homological-algebra/homotopy-and-derived-categories/derived-category.md),
+  for $D^b(\mathcal A)$, a full subcategory of the derived category
 
 ## Sources
 

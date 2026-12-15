@@ -13,6 +13,11 @@ $$\bigoplus_{k \ge 0} u^{k+i} : \bigoplus_{k \ge 0} {}_0H^{n-i-2k}(X) \to H^{n+i
 
 are isomorphisms.
 
+## Depends on
+
+- [The derived category of an abelian category](../../homological-algebra/homotopy-and-derived-categories/derived-category.md),
+  for $D^b(\mathcal A)$, a full subcategory of the derived category
+
 ## Sources
 
 - P. Deligne, *Théorème de Lefschetz et critères de dégénérescence de suites spectrales*,
