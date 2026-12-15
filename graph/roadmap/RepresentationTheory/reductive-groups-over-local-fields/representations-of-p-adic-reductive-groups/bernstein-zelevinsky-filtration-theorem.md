@@ -29,23 +29,20 @@ limit of compact subgroups.
 
 ## Expansion
 
-A good expansion has definition pages for the functors $i_{U,\theta}$, $I_{U,\theta}$ and $r_{U,\theta}$ with their exactness and
-adjunction, and a statement page for the theorem, with the functors $\Phi_Z$ written out as in Bernstein and Zelevinsky's
-§5.1, citing the source below with locators. The proof filters the induced space by the functions supported on the
-open sets $P(Z_1 \cup \dots \cup Z_i)$, an $\ell$-sheaf argument, and the exactness of $r_{V,\psi}$ makes the subquotients
-$F_{Z_i}$ of this filtration (§§5.3–5.4); the identification of each $F_Z$ with $\Phi_Z$ takes the rest of the section,
-§§5.5–5.17, through an explicit isomorphism given by an integral over $V \cap w(P) \backslash V$ and a reduction to free
-representations.
+- Prove that for $G, P, M, U, Q, N, V, \theta, \psi$ as in [Functors attached to an orbit](decomposable-subgroups-and-orbit-functors.md) and every $Q$-orbit $Z$ on $X = P\backslash G$, the [subquotient functor $F_Z$](filtration-by-invariant-open-sets.md) is isomorphic to the [functor $\Phi_Z$ attached to $Z$](decomposable-subgroups-and-orbit-functors.md) (Bernstein–Zelevinsky 1977, §§5.5–5.17, pp. 461–467).
 
 ## Depends on
 
-- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md), for $\ell$-groups and the
-  category $\mathrm{Alg}$ of smooth representations
+- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md)
+- [Induction with a character of a normalized subgroup](induction-with-character.md)
+- [Normalized compact induction with a character of a normalized subgroup](normalized-compact-induction-with-character.md)
+- [Twisted localization at a character of a normalized subgroup](twisted-localization-with-character.md)
+- [Functors attached to an orbit](decomposable-subgroups-and-orbit-functors.md)
 
 ## Proof depends on
 
-- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md), for the exact sequences of
-  Schwartz–Bruhat functions along the orbit filtration
+- [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md)
+- [Filtration of a localized compact induction by Q-invariant open sets](filtration-by-invariant-open-sets.md)
 
 ## Sources
 
