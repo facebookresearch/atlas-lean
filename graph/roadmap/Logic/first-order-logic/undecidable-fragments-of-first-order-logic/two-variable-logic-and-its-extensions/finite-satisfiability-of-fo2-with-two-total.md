@@ -17,10 +17,8 @@ By contrast, the source shows that finite satisfiability of $\mathrm{FO}^2(\leq_
 ## Proof depends on
 
 - [The Post correspondence problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-pcp.md)
-
-## Expansion
-
-Both clauses are proved by reductions from the Post correspondence problem over the alphabet $\{0, 1\}$. Finite structures with total preorders are viewed as finite sets of labeled points in the plane, each preorder comparing one coordinate. For an instance $(u_1, v_1), \dots, (u_k, v_k)$ a solution is encoded as a point set in which the letters of $u_{i_1} \cdots u_{i_m}$ and of $v_{i_1} \cdots v_{i_m}$ are matched position by position through the two preorders, and a two-variable sentence $\varphi_I$ checks locally that the encoding is consistent, so that $\varphi_I$ has a finite model iff the instance has a solution. For clause 2 one total preorder is simulated by two linear orders in the same scheme.
+- [Post correspondence reduces to finite satisfiability of FO² with two total preorders](post-correspondence-reduces-to-finite-satisfiability-of-fo2-with-two-total-preorders.md)
+- [Post correspondence reduces to finite satisfiability of FO² with two linear orders and a total preorder](post-correspondence-reduces-to-finite-satisfiability-of-fo2-with-two-linear-orders-and-a-total-preorder.md)
 
 ## Sources
 
