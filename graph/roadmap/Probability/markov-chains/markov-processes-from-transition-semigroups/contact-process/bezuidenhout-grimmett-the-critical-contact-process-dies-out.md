@@ -22,7 +22,7 @@ The theorem of Bezuidenhout and Grimmett (1990), as stated by Steif and Warfheim
 
 ## Related statements
 
-- [Critical extinction for the contact process in an evolving background](critical-extinction-in-an-evolving-background.md) concerns a different mathematical process and critical parameter $p_c$, rather than $\lambda_c$.
+- [Extinction at a positive critical background parameter](extinction-at-positive-critical-background-parameter.md) concerns a different mathematical process and critical parameter $p_c$, rather than $\lambda_c$.
 
 ## Sources
 
