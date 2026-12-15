@@ -223,7 +223,7 @@ private theorem frac_eq (y : ℝ) : frac y = (y - lo y) / (hi y - lo y) := by
   · rw [h, sub_self, div_zero]
   · rfl
 
-private theorem no_between {y s : ℝ} (_hy0 : 0 ≤ y) (_hy1 : y ≤ 1) (hs : s ∈ cantorSet)
+private theorem no_between {y s : ℝ} (hs : s ∈ cantorSet)
     (h1 : lo y < s) (h2 : s < hi y) : False := by
   rcases le_total s y with h | h
   · exact absurd (le_lo hs h) (not_le.mpr h1)
@@ -235,7 +235,7 @@ private theorem lo_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀) (hy1 : y₀ ≤ 1)
   refine le_antisymm ?_ (le_lo (lo_cantor hy0) hya.le)
   by_contra hc
   push Not at hc
-  exact no_between hy0 hy1 (lo_cantor hy0') hc (lt_of_le_of_lt (lo_le hy0') hyb)
+  exact no_between (lo_cantor hy0') hc (lt_of_le_of_lt (lo_le hy0') hyb)
 
 private theorem hi_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀) (hy1 : y₀ ≤ 1)
     (hya : lo y₀ < y) (hyb : y < hi y₀) : hi y = hi y₀ := by
@@ -243,7 +243,7 @@ private theorem hi_const {y₀ y : ℝ} (hy0 : 0 ≤ y₀) (hy1 : y₀ ≤ 1)
   refine le_antisymm (hi_le (hi_cantor hy1) hyb.le) ?_
   by_contra hc
   push Not at hc
-  exact no_between hy0 hy1 (hi_cantor hy1') (lt_of_lt_of_le hya (le_hi hy1')) hc
+  exact no_between (hi_cantor hy1') (lt_of_lt_of_le hya (le_hi hy1')) hc
 
 /-- Weighted gap term is small: either the gap is short (so `f` barely moves) or it is long
 (so the interpolation weight is tiny).  This is the heart of the continuity estimate. -/
@@ -251,7 +251,7 @@ private theorem gap_term (f : C(cantorSet, ℝ)) {a b u ε δ' : ℝ}
     (ha : a ∈ cantorSet) (hb : b ∈ cantorSet) (hab : a ≤ b)
     (hu0 : 0 ≤ u) (huab : u ≤ b - a) (hε : 0 < ε)
     (hunif : ∀ s ∈ cantorSet, ∀ t ∈ cantorSet, |s - t| < δ' → |Fext f s - Fext f t| < ε)
-    (hδ' : 0 < δ') (_hu_δ' : u < δ') (hu_reg : u < ε * δ' / (2 * (‖f‖ + 1))) :
+    (hδ' : 0 < δ') (hu_reg : u < ε * δ' / (2 * (‖f‖ + 1))) :
     (u / (b - a)) * |Fext f b - Fext f a| < ε := by
   have hMpos : (0:ℝ) < 2 * (‖f‖ + 1) := by positivity
   have hle : |Fext f b - Fext f a| ≤ 2 * (‖f‖ + 1) := by
@@ -339,11 +339,11 @@ private theorem gval_continuousOn (f : C(cantorSet, ℝ)) :
       have hne : hi y - lo y ≠ 0 := by linarith
       have hpos : y₀ ≤ lo y ∨ hi y ≤ y₀ := by
         by_contra hcon; push Not at hcon
-        exact no_between hy0' hy1' hy₀c hcon.1 hcon.2
+        exact no_between hy₀c hcon.1 hcon.2
       have hgap : ∀ u, 0 ≤ u → u ≤ hi y - lo y → u ≤ |y - y₀| →
           u / (hi y - lo y) * |Fext f (hi y) - Fext f (lo y)| < ε / 2 := fun u hu0 hub huy =>
         gap_term f (lo_cantor hy0') (hi_cantor hy1') hlt.le hu0 hub (by linarith) hunifδ' hδ'
-          (by linarith) (by linarith)
+          (by linarith)
       have htri := abs_convex_comb_sub_le (Fext f (lo y)) (Fext f (hi y)) (Fext f y₀) ht
       rw [gval_conv]
       rcases hpos with hcase | hcase

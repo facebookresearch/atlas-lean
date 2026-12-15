@@ -31,7 +31,7 @@ open MathlibExt.AlgebraicGeometry.HolomorphicCotangentModuleModels
 open scoped Manifold ContDiff Topology
 
 private theorem isSmooth_local {n : ℕ} {M : Type} [TopologicalSpace M]
-    [ChartedSpace (Coordinates n) M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
+    [ChartedSpace (Coordinates n) M]
     {U : Opens M} {p : ℕ} (α : RoughForm ℂ (Coordinates n) M U p)
     (h : ∀ x : U, ∃ (V : Opens M) (_ : x.val ∈ V) (i : V ⟶ U),
       IsSmooth ℂ (Coordinates n) M (fun y : V => α ⟨y.val, i.le y.property⟩)) :
