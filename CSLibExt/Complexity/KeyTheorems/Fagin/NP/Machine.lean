@@ -51,8 +51,8 @@ inductive K (D : ℕ)
   | V (i : Fin D)
   deriving DecidableEq
 
-/-- **Statements of the Fagin verifier.** Statements of a `TM2` machine whose stacks are `K D`,
-each over the alphabet `Bool`, with labels `L` and one Boolean of internal state. -/
+-- **Statements of the Fagin verifier.** Statements of a `TM2` machine whose stacks are `K D`, each
+-- over the alphabet `Bool`, with labels `L` and one Boolean of internal state.
 abbrev Stmt (D : ℕ) (L : Type) := TM2.Stmt (fun _ : K D => Bool) L Bool
 
 /-- **Stack contents of the Fagin verifier.** -/
@@ -86,28 +86,28 @@ theorem IsVar.ne_TT : s ≠ .TT := by rcases hs with rfl | ⟨i, rfl⟩ <;> simp
 
 end IsVar
 
-/-- Labels of an equation atom: the comparison loop and its two restoring transfers. -/
+-- Labels of an equation atom: the comparison loop and its two restoring transfers.
 inductive EqL | go | rA (o : Ordering) | rB (o : Ordering)
   deriving DecidableEq, Fintype
 
-/-- Labels of one Horner step: multiply the accumulator by $m$, add one digit, move back. -/
+-- Labels of one Horner step: multiply the accumulator by $m$, add one digit, move back.
 inductive HPh | head | body | l2 | rest | drain | cp1 | cp2 | mv
   deriving DecidableEq
 
-/-- `HPh` is finite. -/
+-- `HPh` is finite.
 instance HPh.instFintypeEnumFix : Fintype HPh where
   elems := ⟨↑[HPh.head, .body, .l2, .rest, .drain, .cp1, .cp2, .mv], by decide⟩
   complete := fun x => by cases x <;> decide
 
-/-- Labels of a table lookup: walk to the position, read the bit, restore the table. -/
+-- Labels of a table lookup: walk to the position, read the bit, restore the table.
 inductive LkL | walk | read | back (b : Bool)
   deriving DecidableEq, Fintype
 
-/-- Labels of a relation atom with at most $R$ digits. -/
+-- Labels of a relation atom with at most $R$ digits.
 inductive RelL (R : ℕ) | init | step (i : Fin R) (p : HPh) | look (l : LkL)
   deriving DecidableEq, Fintype
 
-/-- Labels of an existential quantifier loop. -/
+-- Labels of an existential quantifier loop.
 inductive ExL | chk | rA (o : Ordering) | rB (o : Ordering) | inc | dT | dF
   deriving DecidableEq, Fintype
 
@@ -121,7 +121,7 @@ def FL (R : ℕ) : FaginFO → Type
   | .or φ ψ => FL R φ ⊕ FL R ψ
   | .exists φ => ExL ⊕ FL R φ
 
-/-- The labels of the code of a formula are finite. -/
+-- The labels of the code of a formula are finite.
 @[instance_reducible] def FL.fintype (R : ℕ) : (ψ : FaginFO) → Fintype (FL R ψ)
   | .eq _ _ => inferInstanceAs (Fintype EqL)
   | .rel _ _ => inferInstanceAs (Fintype (RelL R))
@@ -132,7 +132,7 @@ def FL (R : ℕ) : FaginFO → Type
       inferInstanceAs (Fintype (FL R φ ⊕ FL R ψ))
   | .exists φ => letI := FL.fintype R φ; inferInstanceAs (Fintype (ExL ⊕ FL R φ))
 
-/-- The labels of the code of a formula have decidable equality. -/
+-- The labels of the code of a formula have decidable equality.
 @[instance_reducible] def FL.decEq (R : ℕ) : (ψ : FaginFO) → DecidableEq (FL R ψ)
   | .eq _ _ => inferInstanceAs (DecidableEq EqL)
   | .rel _ _ => inferInstanceAs (DecidableEq (RelL R))
@@ -212,10 +212,10 @@ def relProg (R : ℕ) (ι : RelL R → L) (Tl Fl : L) :
         (ι (stepEntry R ds.length (i.val + 1))) p
     | .look l => lookProg Sx (fun l => ι (.look l)) Tl Fl l
 
-/-- **Data of a relation atom.** For relation symbol $i$ applied to variables $a_1, \dots, a_r$
-at depth $\ell$: the edge relation ($i = 0$, $r = 2$) reads the table $T$ at the number with
-digits $a_1, a_2$ in base $m$; relation $i - 1 < k$ with $r \le A$ reads $W$ at its table position
-(`tablePos`); any other atom is false. -/
+-- **Data of a relation atom.** For relation symbol $i$ applied to variables $a_1, \dots, a_r$ at
+-- depth $\ell$: the edge relation ($i = 0$, $r = 2$) reads the table $T$ at the number with digits
+-- $a_1, a_2$ in base $m$; relation $i - 1 < k$ with $r \le A$ reads $W$ at its table position
+-- (`tablePos`); any other atom is false.
 def atomData (D A k ℓ i : ℕ) (args : List ℕ) : Option (K D × ℕ × List (K D)) :=
   if i = 0 then
     if args.length = 2 then some (.T, 0, args.map (vs D ℓ)) else none

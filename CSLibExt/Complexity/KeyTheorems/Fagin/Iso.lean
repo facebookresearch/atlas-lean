@@ -172,7 +172,7 @@ theorem lt_of_mem_free_conj_distinctPairs {m x : ℕ}
   omega
 
 /-- On the names $0, \dots, m-1$, `upds` reads the values of a list of length $m$. -/
-theorem upds_range {α : Type*} (ρ : ℕ → α) {m : ℕ} {v : List α} (hv : v.length = m) (i : ℕ)
+private theorem upds_range {α : Type*} (ρ : ℕ → α) {m : ℕ} {v : List α} (hv : v.length = m) (i : ℕ)
     (hi : i < m) : NFO.upds ρ (List.range m) v i = v[i]'(by omega) := by
   have h := NFO.upds_getElem ρ (xs := List.range m) List.nodup_range (v := v) (by simp [hv]) i
     (by simpa using hi)
@@ -180,7 +180,7 @@ theorem upds_range {α : Type*} (ρ : ℕ → α) {m : ℕ} {v : List α} (hv : 
 
 /-- The values given to the names $0, \dots, m-1$ are pairwise distinct iff the list of values
 has no duplicates. -/
-theorem distinct_upds_range_iff {α : Type*} (ρ : ℕ → α) {m : ℕ} {v : List α}
+private theorem distinct_upds_range_iff {α : Type*} (ρ : ℕ → α) {m : ℕ} {v : List α}
     (hv : v.length = m) :
     (∀ i < m, ∀ j < i, NFO.upds ρ (List.range m) v j ≠ NFO.upds ρ (List.range m) v i) ↔
       v.Nodup := by
@@ -292,7 +292,9 @@ private theorem eval_isoType_iff (G G' : FaginGraph) (extra : ℕ → List (Fin 
       rw [eval_cond_not]
       simpa [NFO.Eval, faginBase, key a ha, key b hb] using h a b (by omega) (by omega)
 
-/-- A graph satisfies the isomorphism type of $G$ iff it is isomorphic to $G$. -/
+/-- **The isomorphism type of a graph defines its isomorphism class.** A graph $G'$, with any
+interpretation of the extra relations and any assignment, satisfies the isomorphism-type sentence of
+a graph $G$ if and only if $G$ and $G'$ are isomorphic. -/
 theorem eval_isoType (G G' : FaginGraph) (extra : ℕ → List (Fin G'.1) → Prop) (ρ : ℕ → Fin G'.1) :
     NFO.Eval (faginBase G' extra) (isoType G) ρ ↔ faginIso G G' := by
   rw [eval_isoType_iff]

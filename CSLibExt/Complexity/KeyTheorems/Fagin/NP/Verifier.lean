@@ -116,7 +116,7 @@ theorem unaryPrefix_of_frontOut {x w t w' : List Bool} {m : ℕ}
 /-- **Running the verifier.** On an input $x$ and a certificate $w$, the verifier reaches its
 accepting label if `spec` holds and its rejecting label otherwise, within
 `frontPoly + bndP A k φ` evaluated at $|x| + |w|$ steps. -/
-theorem vrun (D A k : ℕ) (φ : FaginFO) (e : Bool) (hD : qdepth φ ≤ D) (hA : maxArity φ ≤ A)
+private theorem vrun (D A k : ℕ) (φ : FaginFO) (e : Bool) (hD : qdepth φ ≤ D) (hA : maxArity φ ≤ A)
     (x w : List Bool) :
     ∃ (v : Bool) (S' : Stk D), RunLe (vprog D A k φ e)
       ((frontPoly + bndP A k φ).eval (x.length + w.length))
@@ -170,9 +170,9 @@ theorem vrun (D A k : ℕ) (φ : FaginFO) (e : Bool) (hD : qdepth φ ≤ D) (hA 
         convert (h.trans hev).mono hb using 4
         simp
 
-/-- **The verifier is polynomial-time.** For every existential second-order sentence
-$(k, \varphi)$ and answer $e$ on the empty graph, `spec` is polynomial-time computable on the
-canonical pair encoding. -/
+/-- **The verifier is polynomial-time.** For every existential second-order sentence $(k, \varphi)$
+and boolean $e$ (the answer on the empty graph), the verifier's check of a pair $(x, w)$ of bit
+strings is polynomial-time computable with respect to the canonical encoding of pairs. -/
 theorem isPolyTime_spec (k : ℕ) (φ : FaginFO) (e : Bool) :
     ComplexityTheory.IsPolyTime
       (fun q : List Bool × List Bool => spec k φ e (maxArity φ) q.1 q.2) :=

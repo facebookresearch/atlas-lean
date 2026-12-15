@@ -35,7 +35,7 @@ namespace MetaMathlibExt.Complexity.KeyTheorems.Fagin
 /-- **First-order formulas with named variables.** Variables and relation symbols are natural
 numbers. Formulas are built from equations between variables, atomic formulas applying a relation
 symbol to a list of variables, negation, conjunction, disjunction, and existential quantification
-`ex x φ` binding the variable named `x`. -/
+$\exists x\, \varphi$ binding the variable named $x$. -/
 inductive NFO where
   | eq : ℕ → ℕ → NFO
   | rel : ℕ → List ℕ → NFO
@@ -88,12 +88,14 @@ def iff (φ ψ : NFO) : NFO := and (imp φ ψ) (imp ψ φ)
 /-- **Universal quantification** $\forall x\, \varphi$, as $\lnot \exists x\, \lnot \varphi$. -/
 def all (x : ℕ) (φ : NFO) : NFO := not (ex x (not φ))
 
-/-- **Conjunction of a list of formulas**, `tt` for the empty list. -/
+/-- **Conjunction of a list of formulas.** The conjunction $\varphi_1 \land (\varphi_2 \land \dots)$
+of a list of named formulas, the true sentence for the empty list. -/
 def conj : List NFO → NFO
   | [] => tt
   | φ :: l => and φ (conj l)
 
-/-- **Disjunction of a list of formulas**, `ff` for the empty list. -/
+/-- **Disjunction of a list of formulas.** The disjunction $\varphi_1 \lor (\varphi_2 \lor \dots)$
+of a list of named formulas, the false sentence for the empty list. -/
 def disj : List NFO → NFO
   | [] => ff
   | φ :: l => or φ (disj l)
@@ -108,20 +110,22 @@ def alls : List ℕ → NFO → NFO
   | [], φ => φ
   | x :: xs, φ => all x (alls xs φ)
 
-/-- **Updating an assignment along lists.** `upds ρ [x₁, …, xₘ] [a₁, …, aₘ]` sends `xᵢ` to `aᵢ`
-(a later name winning if names repeat) and agrees with `ρ` elsewhere; extra names or values are
-ignored. -/
+/-- **Updating an assignment along lists.** For an assignment $\rho$, names $x_1, \dots, x_m$ and
+values $a_1, \dots, a_m$, the assignment that sends $x_i$ to $a_i$ (a later name winning if names
+repeat) and agrees with $\rho$ elsewhere; names or values beyond the shorter list are ignored. -/
 def upds (ρ : ℕ → α) : List ℕ → List α → ℕ → α
   | x :: xs, a :: as => upds (Function.update ρ x a) xs as
   | _, _ => ρ
 
-/-- **De Bruijn index of a name.** In a context `ctx` of bound names (innermost first), a bound
-name is sent to the position of its innermost binder, and a free name `x` to `ctx.length + x`. -/
+-- **De Bruijn index of a name.** In a context `ctx` of bound names (innermost first), a bound name
+-- is sent to the position of its innermost binder, and a free name `x` to `ctx.length + x`.
 def varIdx (ctx : List ℕ) (x : ℕ) : ℕ :=
   if x ∈ ctx then ctx.idxOf x else ctx.length + x
 
-/-- **Compilation to de Bruijn formulas.** `toFO ctx φ` replaces each name by its de Bruijn index
-in the context `ctx` of bound names (innermost first). -/
+/-- **Compilation to de Bruijn formulas.** For a context of bound names (innermost first), the
+first-order formula with de Bruijn indices obtained by sending each bound name to the position of
+its innermost binder in the context, each free name $x$ to $x$ plus the length of the context, and
+each named binder to an existential quantifier. -/
 def toFO : List ℕ → NFO → FaginFO
   | ctx, eq a b => .eq (varIdx ctx a) (varIdx ctx b)
   | ctx, rel i xs => .rel i (xs.map (varIdx ctx))
@@ -215,7 +219,7 @@ theorem upds_of_not_mem (ρ : ℕ → α) (xs : List ℕ) (v : List α) {y : ℕ
       rw [upds_cons_cons, ih _ _ (fun h => hy (List.mem_cons_of_mem _ h)),
         Function.update_of_ne (fun h => hy (by rw [h]; exact List.mem_cons_self))]
 
-/-- On distinct names, `upds` sends the `i`-th name to the `i`-th value. -/
+-- On distinct names, `upds` sends the `i`-th name to the `i`-th value.
 theorem upds_getElem (ρ : ℕ → α) {xs : List ℕ} (hxs : xs.Nodup) {v : List α}
     (hv : v.length = xs.length) (i : ℕ) (hi : i < xs.length) :
     upds ρ xs v xs[i] = v[i] := by
@@ -232,7 +236,7 @@ theorem upds_getElem (ρ : ℕ → α) {xs : List ℕ} (hxs : xs.Nodup) {v : Lis
         simp only [List.getElem_cons_succ, upds_cons_cons]
         exact ih _ hxs.2 (by simpa using hv) i (by simpa using hi)
 
-/-- On distinct names, `upds` reads back the values. -/
+-- On distinct names, `upds` reads back the values.
 theorem map_upds (ρ : ℕ → α) {xs : List ℕ} (hxs : xs.Nodup) {v : List α}
     (hv : v.length = xs.length) : xs.map (upds ρ xs v) = v := by
   apply List.ext_getElem (by simp [hv])
@@ -330,7 +334,7 @@ theorem eval_equiv (e : α ≃ β) (φ : NFO) (ρ : ℕ → α) :
       exact h
 
 /-- The de Bruijn index of a name under one more binder. -/
-theorem varIdx_cons (x : ℕ) (ctx : List ℕ) (y : ℕ) :
+private theorem varIdx_cons (x : ℕ) (ctx : List ℕ) (y : ℕ) :
     varIdx (x :: ctx) y = if y = x then 0 else varIdx ctx y + 1 := by
   unfold varIdx
   by_cases hyx : y = x
@@ -341,8 +345,11 @@ theorem varIdx_cons (x : ℕ) (ctx : List ℕ) (y : ℕ) :
     · simp [hyx, hy]
       omega
 
-/-- **Compilation is correct.** If the de Bruijn assignment `ρ'` gives each name's index in `ctx`
-the value `ρ` gives the name, the compiled formula holds under `ρ'` iff `φ` holds under `ρ`. -/
+/-- **Compilation is correct.** Let $G$ be a graph, $S$ an interpretation of the relation symbols,
+$\varphi$ a named formula, a context of bound names, $\rho$ an assignment of named variables and
+$\rho'$ an assignment of de Bruijn indices that gives the index of each name in the context the
+value $\rho$ gives the name. Then the compiled formula holds under $\rho'$ if and only if $\varphi$
+holds under $\rho$. -/
 theorem faginEval_toFO (G : FaginGraph) (S : ℕ → List (Fin G.1) → Prop) (φ : NFO) :
     ∀ (ctx : List ℕ) (ρ' ρ : ℕ → Fin G.1), (∀ x, ρ' (varIdx ctx x) = ρ x) →
       (faginEval G ρ' S (toFO ctx φ) ↔ Eval S φ ρ) := by

@@ -137,7 +137,7 @@ theorem tval_singleton {n : ℕ} (a : Fin n) : tval n [a] = a.val := by simp [tv
 theorem tval_pair {n : ℕ} (a b : Fin n) : tval n [a, b] = a.val * n + b.val := by simp [tval]
 
 /-- The value of `a :: v` splits into its leading digit and the value of `v`. -/
-theorem tval_cons_eq_iff {n : ℕ} {a : Fin n} {v : List (Fin n)} {d t : ℕ}
+private theorem tval_cons_eq_iff {n : ℕ} {a : Fin n} {v : List (Fin n)} {d t : ℕ}
     (ht : t < n ^ v.length) :
     tval n (a :: v) = d * n ^ v.length + t ↔ a.val = d ∧ tval n v = t := by
   rw [tval_cons]
@@ -208,7 +208,8 @@ theorem tval_cons_eq_succ_iff {n : ℕ} {a b : Fin n} {v w : List (Fin n)}
     · rw [h1, h3, ← h2]; ring
 
 
-/-- **Strict total order axioms** for relation symbol `lt`: irreflexive, transitive and total. -/
+/-- **Strict total order axioms.** For a relation symbol $<$, the sentence saying that $<$ is
+irreflexive, transitive and total on the domain. -/
 def orderAx (lt : ℕ) : NFO :=
   and (all 0 (not (rel lt [0, 0])))
     (and (all 0 (all 1 (all 2 (imp (rel lt [0, 1]) (imp (rel lt [1, 2]) (rel lt [0, 2]))))))
@@ -228,11 +229,14 @@ section Std
 
 variable {n : ℕ} {S : ℕ → List (Fin n) → Prop} {lt : ℕ}
 
-/-- `x` is the least vertex. -/
+/-- **Least element.** For a relation symbol $<$, a variable $x$ and a variable $z$, the formula
+$\forall z\, \lnot (z < x)$. -/
 def isFirst (lt x fr : ℕ) : NFO := all fr (not (rel lt [fr, x]))
-/-- `x` is the greatest vertex. -/
+/-- **Greatest element.** For a relation symbol $<$, a variable $x$ and a variable $z$, the formula
+$\forall z\, \lnot (x < z)$. -/
 def isLast (lt x fr : ℕ) : NFO := all fr (not (rel lt [x, fr]))
-/-- `y` is the successor of `x`. -/
+/-- **Successor.** For a relation symbol $<$, variables $x$, $y$ and a variable $z$, the formula $x
+< y \land \forall z\, \lnot (x < z \land z < y)$. -/
 def succV (lt x y fr : ℕ) : NFO :=
   and (rel lt [x, y]) (all fr (not (and (rel lt [x, fr]) (rel lt [fr, y]))))
 
@@ -293,7 +297,7 @@ theorem free_succV (lt x y fr : ℕ) : (succV lt x y fr).free ⊆ {x, y} := by
   simp [succV, all, free] at hz ⊢
   omega
 
-/-- The vertex `x` is the `c`-th vertex in the order (counting from `0`). -/
+-- The vertex `x` is the `c`-th vertex in the order (counting from `0`).
 def isVal (lt : ℕ) : ℕ → ℕ → ℕ → NFO
   | 0, x, fr => isFirst lt x fr
   | c + 1, x, fr => ex fr (and (isVal lt c fr (fr + 1)) (succV lt fr x (fr + 1)))
@@ -326,60 +330,88 @@ theorem free_isVal (lt c x fr : ℕ) : (isVal lt c x fr).free ⊆ {x} := by
     · have := ih _ _ h; simp at this; omega
     · have := free_succV _ _ _ _ h; simp at this ⊢; omega
 
-/-- The number named by `xs` is `0`. -/
+/-- **Zero tuple.** For a relation symbol $<$, variables $x_1, \dots, x_m$ and a variable $z$, the
+conjunction over $i$ of $\forall z\, \lnot (z < x_i)$. Read in base $n$ with the most significant
+digit first, under the standard order of $\{0, \dots, n - 1\}$, it says that the tuple has value
+$0$. -/
 def tZero (lt : ℕ) (xs : List ℕ) (fr : ℕ) : NFO := conj (xs.map fun x => isFirst lt x fr)
-/-- The number named by `xs` is `n ^ m - 1`, every digit maximal. -/
+/-- **Maximal tuple.** For a relation symbol $<$, variables $x_1, \dots, x_m$ and a variable $z$,
+the conjunction over $i$ of $\forall z\, \lnot (x_i < z)$. Read in base $n$, under the standard
+order of $\{0, \dots, n - 1\}$, it says that the tuple has value $n^m - 1$. -/
 def tMax (lt : ℕ) (xs : List ℕ) (fr : ℕ) : NFO := conj (xs.map fun x => isLast lt x fr)
 
-/-- The number named by `ys` is one more than the number named by `xs` (same length). -/
+/-- **Successor of tuples.** For a relation symbol $<$, tuples of variables $\bar x$ and $\bar y$ of
+the same length and a base $f$ for its bound variables, a first-order formula which, under the
+standard order of $\{0, \dots, n - 1\}$ and for distinct variables below $f$, holds exactly when the
+base-$n$ value of $\bar y$ (most significant digit first) is the value of $\bar x$ plus one. -/
 def tSucc (lt : ℕ) (xs ys : List ℕ) (fr : ℕ) : NFO :=
   match xs, ys with
   | x :: xs, y :: ys => or (and (eq x y) (tSucc lt xs ys fr))
       (and (succV lt x y fr) (and (tMax lt xs fr) (tZero lt ys fr)))
   | _, _ => ff
 
-/-- The number named by `xs` is less than the number named by `ys` (same length). -/
+/-- **Comparison of tuples.** For a relation symbol $<$, tuples of variables $\bar x$ and $\bar y$
+of the same length and a base $f$ for its bound variables, a first-order formula which, under the
+standard order of $\{0, \dots, n - 1\}$, holds exactly when the base-$n$ value of $\bar x$ (most
+significant digit first) is less than the value of $\bar y$. -/
 def tLt (lt : ℕ) (xs ys : List ℕ) (fr : ℕ) : NFO :=
   match xs, ys with
   | x :: xs, y :: ys => or (rel lt [x, y]) (and (eq x y) (tLt lt xs ys fr))
   | _, _ => ff
 
-/-- `xs` and `ys` name the same list of vertices (componentwise equality). -/
+/-- **Equality of tuples.** For tuples of variables $(x_1, \dots, x_m)$ and $(y_1, \dots, y_m)$, the
+conjunction of the equations $x_i = y_i$. -/
 def tEqL (xs ys : List ℕ) : NFO :=
   match xs, ys with
   | x :: xs, y :: ys => and (eq x y) (tEqL xs ys)
   | [], [] => tt
   | _, _ => ff
 
-/-- The number named by `xs` is the constant `c` (used for `c < n`). -/
+/-- **Constant tuple.** For a relation symbol $<$, a natural number $c$, a nonempty tuple of
+variables $\bar x$ and a base $f$ for its bound variables, a first-order formula which, under the
+standard order of $\{0, \dots, n - 1\}$ with $c < n$ and for distinct variables below $f$, holds
+exactly when the base-$n$ value of $\bar x$ (most significant digit first) is $c$. -/
 def tConst (lt c : ℕ) (xs : List ℕ) (fr : ℕ) : NFO :=
   match xs with
   | [] => ff
   | [x] => isVal lt c x fr
   | x :: y :: rest => and (isFirst lt x fr) (tConst lt c (y :: rest) fr)
 
-/-- The number named by `xs` is `n ^ j`. -/
+/-- **Power tuple.** For a relation symbol $<$, a natural number $j$, a tuple of variables $\bar x$
+of length greater than $j$ and a base $f$ for its bound variables, a first-order formula which,
+under the standard order of $\{0, \dots, n - 1\}$ with $n \ge 2$ and for distinct variables below
+$f$, holds exactly when the base-$n$ value of $\bar x$ (most significant digit first) is $n^j$. -/
 def tPow (lt j : ℕ) (xs : List ℕ) (fr : ℕ) : NFO :=
   match xs with
   | [] => ff
   | x :: xs => if j = xs.length then and (isVal lt 1 x fr) (tZero lt xs fr)
       else and (isFirst lt x fr) (tPow lt j xs fr)
 
-/-- The number named by `xs` is the value of the vertex `x` (all digits but the last are `0`). -/
+/-- **A vertex as a tuple.** For a relation symbol $<$, a nonempty tuple of variables $\bar x$, a
+variable $y$ and a base $f$ for its bound variables, a first-order formula which, under the standard
+order of $\{0, \dots, n - 1\}$ and for distinct variables below $f$, holds exactly when the base-$n$
+value of $\bar x$ (most significant digit first) is the vertex $y$. -/
 def tEmb (lt : ℕ) (xs : List ℕ) (x fr : ℕ) : NFO :=
   match xs with
   | [] => ff
   | [z] => eq z x
   | z :: w :: rest => and (isFirst lt z fr) (tEmb lt (w :: rest) x fr)
 
-/-- The number named by `xs` is `x * n + y` for vertices `x`, `y`. -/
+/-- **Two vertices as a tuple.** For a relation symbol $<$, a tuple of variables $\bar x$ of length
+at least $2$, variables $y$, $z$ and a base $f$ for its bound variables, a first-order formula
+which, under the standard order of $\{0, \dots, n - 1\}$ and for distinct variables below $f$, holds
+exactly when the base-$n$ value of $\bar x$ (most significant digit first) is $y n + z$. -/
 def tEmb2 (lt : ℕ) (xs : List ℕ) (x y fr : ℕ) : NFO :=
   match xs with
   | [z, w] => and (eq z x) (eq w y)
   | z :: w :: u :: rest => and (isFirst lt z fr) (tEmb2 lt (w :: u :: rest) x y fr)
   | _ => ff
 
-/-- The number named by `ys` is the number named by `xs` plus the constant `c`. -/
+/-- **Adding a constant to a tuple.** For a relation symbol $<$, a natural number $c$, tuples of
+variables $\bar x$ and $\bar y$ of the same length and a base $f$ for its bound variables, a
+first-order formula which, under the standard order of $\{0, \dots, n - 1\}$ and for distinct
+variables below $f$, holds exactly when the base-$n$ value of $\bar y$ (most significant digit
+first) is the value of $\bar x$ plus $c$. -/
 def tAddConst (lt c : ℕ) (xs ys : List ℕ) (fr : ℕ) : NFO :=
   match c with
   | 0 => tEqL xs ys
@@ -387,7 +419,7 @@ def tAddConst (lt c : ℕ) (xs ys : List ℕ) (fr : ℕ) : NFO :=
       (and (tAddConst lt c xs (List.range' fr xs.length) (fr + xs.length))
         (tSucc lt (List.range' fr xs.length) ys (fr + xs.length)))
 
-/-- Hypotheses on the argument names of a tuple formula: distinct names below the fresh base. -/
+-- Hypotheses on the argument names of a tuple formula: distinct names below the fresh base.
 def Names (xs : List ℕ) (fr : ℕ) : Prop := xs.Nodup ∧ ∀ x ∈ xs, x < fr
 
 theorem eval_tZero' (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) {xs : List ℕ} {fr : ℕ}
@@ -765,7 +797,7 @@ theorem free_tAddConst (lt c : ℕ) (xs ys : List ℕ) (fr : ℕ) :
       · exact absurd h' hzs
       · exact Or.inr h'
 
-/-- The `k`-th block of `m` consecutive variable names, `k * m, …, k * m + m - 1`. -/
+-- The `k`-th block of `m` consecutive variable names, `k * m, …, k * m + m - 1`.
 def ablk (k m : ℕ) : List ℕ := List.range' (k * m) m
 
 theorem mem_ablk {k m x : ℕ} : x ∈ ablk k m ↔ k * m ≤ x ∧ x < k * m + m := by
@@ -798,9 +830,10 @@ theorem eval_exs_ablk {α : Type*} {S : ℕ → List α → Prop} (k m : ℕ) (�
       ∃ v : List α, ∃ _ : v.length = m, Eval S φ (upds ρ (ablk k m) v) := by
   simp [eval_exs]
 
-/-- **Axioms for addition on $m$-digit numbers**, for relation symbol `add` read on the
-concatenation of three $m$-digit lists: $a + 0 = a$, and $a + (b + 1) = c + 1$ exactly when
-$a + b = c$ (no value when $c + 1$ overflows). -/
+/-- **Axioms for addition on $m$-digit numbers.** For relation symbols $<$ and $+$, with $+$ read on
+the concatenation of three $m$-tuples $a, b, c$: the sentence saying that $a + 0 = c$ exactly when
+$c = a$, and that, when $b'$ is the successor of $b$, $a + b' = c'$ exactly when $a + b = c$ for
+some $c$ whose successor is $c'$. -/
 def addAx (lt add m : ℕ) : NFO :=
   and (alls (ablk 0 m) (alls (ablk 1 m) (alls (ablk 2 m)
       (imp (tZero lt (ablk 1 m) (5 * m))
@@ -848,9 +881,10 @@ theorem eval_addAx_iff (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (add m : �
     map_upds_blk_ne _ (by decide : (3 : ℕ) ≠ 4),
     map_upds_blk_ne _ (by decide : (4 : ℕ) ≠ 2)]
 
-/-- **The addition axioms pin down addition.** With `lt` the standard order, the axioms hold iff
-relation `add` holds of `a ++ b ++ c` (each of length `m`) exactly when
-`tval a + tval b = tval c`. -/
+/-- **The addition axioms pin down addition.** Let the relation symbol $<$ be the standard order of
+$\{0, \dots, n - 1\}$. The axioms for addition on $m$-digit numbers hold if and only if, for all
+lists $a, b, c$ of $m$ vertices, the addition symbol holds of their concatenation exactly when the
+base-$n$ values satisfy $a + b = c$. -/
 theorem eval_addAx (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (add m : ℕ) (ρ : ℕ → Fin n) :
     Eval S (addAx lt add m) ρ ↔ ∀ a b c : List (Fin n), a.length = m → b.length = m →
       c.length = m → (S add (a ++ b ++ c) ↔ tval n a + tval n b = tval n c) := by
@@ -896,9 +930,10 @@ theorem eval_addAx (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (add m : ℕ) 
         rw [H a b c ha hb hc] at hP
         omega
 
-/-- **Axioms for multiplication on $m$-digit numbers**, for relation symbol `mul` read on the
-concatenation of three $m$-digit lists, given addition `add`: $a \cdot 0 = 0$, and
-$a \cdot (b + 1) = c'$ exactly when $a \cdot b = c$ and $c + a = c'$ for some $c$. -/
+/-- **Axioms for multiplication on $m$-digit numbers.** For relation symbols $<$, $+$ and $\times$,
+with $\times$ and $+$ read on the concatenation of three $m$-tuples: the sentence saying that $a
+\times 0 = c$ exactly when $c$ is zero, and that, when $b'$ is the successor of $b$, $a \times b' =
+c'$ exactly when $a \times b = c$ and $c + a = c'$ for some $c$. -/
 def mulAx (lt add mul m : ℕ) : NFO :=
   and (alls (ablk 0 m) (alls (ablk 1 m) (alls (ablk 2 m)
       (imp (tZero lt (ablk 1 m) (5 * m))
@@ -936,7 +971,11 @@ theorem eval_mulAx_iff (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (add mul m
     map_upds_blk_ne _ (by decide : (3 : ℕ) ≠ 4),
     map_upds_blk_ne _ (by decide : (4 : ℕ) ≠ 2)]
 
-/-- **The multiplication axioms pin down multiplication**, once `add` is addition. -/
+/-- **The multiplication axioms pin down multiplication.** Let the relation symbol $<$ be the
+standard order of $\{0, \dots, n - 1\}$, and suppose the addition symbol holds of the concatenation
+of lists $a, b, c$ of $m$ vertices exactly when their base-$n$ values satisfy $a + b = c$. Then the
+axioms for multiplication on $m$-digit numbers hold if and only if the multiplication symbol holds
+of such a concatenation exactly when $a \cdot b = c$. -/
 theorem eval_mulAx (hlt : ∀ a b : Fin n, S lt [a, b] ↔ a < b) (add mul m : ℕ)
     (hadd : ∀ a b c : List (Fin n), a.length = m → b.length = m → c.length = m →
       (S add (a ++ b ++ c) ↔ tval n a + tval n b = tval n c)) (ρ : ℕ → Fin n) :
@@ -1043,7 +1082,7 @@ theorem testBit_one_iff (i : ℕ) : Nat.testBit 1 i = true ↔ i = 0 := by
   cases i <;> simp [Nat.testBit_succ]
 
 /-- Adding one to `N` clears the bits below its lowest zero bit `i0` and sets bit `i0`. -/
-theorem testBit_succ_of_low (N i0 : ℕ) (h0 : N.testBit i0 = false)
+private theorem testBit_succ_of_low (N i0 : ℕ) (h0 : N.testBit i0 = false)
     (h1 : ∀ i < i0, N.testBit i = true) (i : ℕ) :
     (N + 1).testBit i = true ↔ i = i0 ∨ (i0 < i ∧ N.testBit i = true) := by
   induction i0 generalizing N i with
@@ -1078,8 +1117,11 @@ theorem two_pow_le_of_testBit {N t : ℕ} (h : ∀ i < t, N.testBit i = true) : 
     rw [pow_succ]
     omega
 
-/-- **Axioms for binary counting**, for a binary relation symbol `cnt`: `cnt [v, i]` says that
-bit `i` of `v + 1` is set, where vertices are read as their positions in the order. -/
+/-- **Axioms for binary counting.** For relation symbols $<$ and $B$, the sentence saying that, with
+vertices read as their positions in the order, $B(v, i)$ holds for the least vertex $v$ exactly when
+$i$ is the least vertex, and that the row of $B$ at the successor of $v$ is the binary increment of
+the row at $v$. Its evaluation lemma shows that under the standard order $B(v, i)$ says that bit $i$
+of $v + 1$ is set. -/
 def cntAx (lt cnt : ℕ) : NFO :=
   and (all 0 (all 2 (imp (isFirst lt 0 4) (iff (rel cnt [0, 2]) (isFirst lt 2 4)))))
     (all 0 (all 1 (imp (succV lt 0 1 4) (ex 3 (and (not (rel cnt [0, 3]))

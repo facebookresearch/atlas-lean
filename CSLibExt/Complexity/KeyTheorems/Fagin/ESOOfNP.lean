@@ -44,7 +44,7 @@ theorem faginEncodings_bitEncode {K : Set FaginGraph} {G : FaginGraph}
 
 /-! ### Small graphs -/
 
-/-- All lists of booleans of length `k`. -/
+/-- **All bit lists of a given length.** The list of all lists of booleans of length $k$. -/
 def boolLists : ℕ → List (List Bool)
   | 0 => [[]]
   | k + 1 => (boolLists k).flatMap fun l => [false :: l, true :: l]
@@ -58,7 +58,9 @@ theorem mem_boolLists {k : ℕ} {l : List Bool} : l ∈ boolLists k ↔ l.length
     | cons b l => cases b <;> simp [boolLists, ih]
 
 open Classical in
-/-- The isomorphism types of the canonical graphs in `K` with fewer than `n₀` vertices. -/
+/-- **Isomorphism types of the small members.** For a class $K$ of graphs and a number $n_0$, the
+list of the isomorphism-type sentences of the graphs $(m, t) \in K$ with $m < n_0$ and $|t| = m^2$.
+-/
 noncomputable def smallSentences (K : Set FaginGraph) (n0 : ℕ) : List NFO :=
   (List.range n0).flatMap fun m =>
     ((boolLists (m * m)).filter fun t => decide ((m, t) ∈ K)).map fun t => isoType (m, t)
@@ -86,10 +88,14 @@ theorem eval_smallSentences {K : Set FaginGraph} (hK : faginIsoClosed K) (n0 : �
 
 /-! ### Relations describing an accepting tableau -/
 
-/-- **The relations of an accepting tableau.** Relation `j` (symbol `j + 1`) is the standard
-order, addition, multiplication or binary counting for `j + 1 ≤ 4`, the label/state code `u`
-for `j + 1 = 5 + u`, and the symbol code `c` on stack `s` for `j + 1 = 5 + A0 + s g + c`; it is
-empty beyond. -/
+/-- **The relations of an accepting tableau.** For tableau data $D$, a number $n$ of vertices and
+codes $\mathrm{lab}$, $\mathrm{cell}$, relation $j$ (relation symbol $j + 1$) on lists of vertices
+is: the standard order for $j = 0$; addition and multiplication of base-$n$ values on triples of
+$k_2$-tuples for $j = 1, 2$; for $j = 3$, the pairs $(v, i)$ such that bit $i$ of $v + 1$ is set;
+for $4 \le j < 4 + A_0$, the $k_1$-tuples of value $t$ with $\mathrm{lab}(t) = j - 4$; for $4 + A_0
+\le j < 4 + A_0 + K g$, writing $j - 4 - A_0 = s g + c$ with $c < g$, the concatenations of a
+$k_1$-tuple of value $t$ and a $k_2$-tuple of value $i$ with $\mathrm{cell}(t, s, i) = c$; and empty
+beyond. -/
 noncomputable def tabRels (D : Data) (n : ℕ) (lab : ℕ → ℕ) (cell : ℕ → ℕ → ℕ → ℕ) (j : ℕ)
     (l : List (Fin n)) : Prop :=
   if j = 0 then ∃ a b : Fin n, l = [a, b] ∧ a < b
@@ -189,7 +195,11 @@ section Large
 variable {K : Set FaginGraph} {p : Polynomial ℕ} {R : List Bool × List Bool → Bool}
   (V : TM2ComputableInPolyTime Verifier.pairEncode (fun b : Bool => [b]) R)
 
-/-- Bounds on `n` for the tableau sentence with exponents `k₁`, `k₂`. -/
+/-- **Size conditions for the tableau sentence.** For a verifier $V$ with window depth $d$, a
+certificate bound $p$, exponents $k_1$, $k_2$ and a number $n$ of vertices: $n \ge 2$, $k_1 \ge 1$,
+$k_2 \ge 3$, $d < n$, every coefficient of $p$ is below $n$, and, with $X = 2\,\mathrm{size}(n) + 1
++ 3n^2$, the running time of $V$ on inputs of length $X + 1 + p(X)$ is at most $n^{k_1} - 1$ and $X
++ 1 + p(X) + n^{k_1} d + 1 \le n^{k_2}$. -/
 structure Params (p : Polynomial ℕ) (k1 k2 n : ℕ) : Prop where
   two_le : 2 ≤ n
   k1_pos : 1 ≤ k1
@@ -268,7 +278,11 @@ theorem tableau_of_mem (hLR : ∀ x, faginEncodings K x = true ↔
   · rw [hcellS s hs c hc v w hv hw, hv0, hok.init_cell s hs _ (tval_lt hw)]
     exact eq_comm
 
-/-- **Graphs satisfying the tableau sentence are in `K`.** -/
+/-- **Graphs satisfying the tableau sentence are in the class.** Let $K$ be an isomorphism-closed
+class of graphs whose canonical encodings are accepted, with certificates of length at most
+$p(|x|)$, by the relation $R$ that the verifier $V$ computes. If a graph $G$ satisfies the size
+conditions for exponents $k_1$, $k_2$ and satisfies the tableau sentence of the tableau data of $V$
+for some interpretation of the extra relations, then $G \in K$. -/
 theorem mem_of_tableau (hK : faginIsoClosed K) (hLR : ∀ x, faginEncodings K x = true ↔
       ∃ w : List Bool, w.length ≤ p.eval x.length ∧ R (x, w) = true)
     {k1 k2 : ℕ} {G : FaginGraph} (hP : Params V p k1 k2 G.1)
