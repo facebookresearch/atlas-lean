@@ -293,7 +293,96 @@ theorem pathwiseControl
     rw [Real.dist_eq] at h2
     exact (h2.trans hr.le).trans (le_max_left _ _)
   · -- identification
-    sorry
+    intro ψ hψ ω hω f hf
+    have hfacts := fun j => hkey (ψ j) (ω j) (hω j)
+    choose hS hh1 hKb N hP hgrad using hfacts
+    have hapos : 0 < a := ta_pos ha ha1
+    have hψt := hψ.tendsto_atTop
+    have hcθk : Tendsto (fun k => Real.log (KK k) * θ k) atTop (𝓝 0) :=
+      tendsto_cθ (te_pos ha ha1) hδc'
+    have H : ApproxLimit.Hyp T b d p G D.bbar D.dbar D.pbar D.Lp D.Lbd L' D.R₀ L' CR
+        (fun j => ψ j + 2) (fun j => m (ψ j))
+        (fun j => PathFacts.Ahat (ψ j + 2) (m (ψ j)) b d p G a (n₀ (ψ j) (ω j))
+          (ξ (ψ j) (ω j)) (N j))
+        (fun j => PathFacts.Yl (ψ j + 2) (m (ψ j)) b d p G (n₀ (ψ j) (ω j)) (ξ (ψ j) (ω j)) (N j))
+        (fun j => θ (ψ j)) (fun j => KK (ψ j) ^ a) (fun _ => CR) :=
+      { hb := D.hb
+        hd := D.hd
+        hp := D.hp
+        hG0 := D.hG0
+        hGc := D.hGc
+        hbb := D.hbb
+        hdb := D.hdb
+        hpb := D.hpb
+        hLp := D.hLp
+        hLbd := D.hLbd
+        hpLip := D.hpLip
+        hbdLip := D.hbdLip
+        hR₀ := D.hR₀
+        hL' := hL'0
+        hGr := D.hGr
+        hGl := D.hGl
+        hint := D.hmom L' hL'0
+        hK := fun j => by omega
+        hN0 := fun j => Real.rpow_pos_of_pos (KK_pos _) _
+        hθ0 := fun j => (hS j).hθ.le
+        hCR := fun j => (hS j).hR
+        hCRb := fun j => le_rfl
+        hder := fun j t ht i => PathFacts.deriv_left (hP j) ⟨ht.1, ht.2.le⟩ i
+        hclose := fun j t ht i => PathFacts.Yl_close (hP j) ⟨ht.1, ht.2.le⟩ i
+        hgrad := fun j t ht i => by
+          refine (hgrad j t ⟨ht.1.le, ht.2.le⟩ i).trans ?_
+          refine mul_le_mul_of_nonneg_left ?_ (by unfold spacing; positivity)
+          have hL := (hS j).hL
+          have h2 : 0 ≤ 2 * θ (ψ j) / spacing (m (ψ j)) :=
+            div_nonneg (by have := (hS j).hθ; linarith) (by unfold spacing; positivity)
+          unfold Omega.Dg
+          linarith
+        hn2 := fun j t ht i => (PathFacts.Yl_good (hP j) ⟨ht.1, ht.2.le⟩).1 i
+        hnN := fun j t ht i => by
+          have hg := PathFacts.Yl_good (hP j) ⟨ht.1, ht.2.le⟩
+          exact Good.rpow_le_of_le_exponent (by omega) (by have := hg.1 i; omega) (hg.2.1 i)
+        hLip := fun j t ht i ℓ => (PathFacts.Yl_good (hP j) ⟨ht.1, ht.2.le⟩).2.2.2 i ℓ
+        hcθ := hcθk.comp hψt
+        hh := hδc'.comp hψt
+        hc := tendsto_log_KK.comp hψt
+        hN := (tendsto_rpow_KK hapos).comp hψt }
+    have hΩsub : {z : ℝ × ℝ | z.1 ∈ Ioo 0 T} ⊆ Icc 0 T ×ˢ univ := fun z hz =>
+      ⟨⟨hz.1.le, hz.2.le⟩, mem_univ _⟩
+    refine Identify.isViscositySolution_of_hyp H D.hmom
+      (fun j i => PathFacts.continuous_Ahat _ _ _ _ _ _ _ _ _ _)
+      ((Uniqueness.liftPath_continuousOn f).mono hΩsub) ?_
+    intro z r hball ε hε
+    have h1 := hf (ε / 2) (half_pos hε)
+    have h2 := (tendsto_order.1 (hθ0.comp hψt)).2 (ε / 2) (half_pos hε)
+    filter_upwards [h1, h2] with j hj1 hj2
+    have hj2' : θ (ψ j) < ε / 2 := hj2
+    intro w hw
+    have hw1 : w.1 ∈ Ioo 0 T := hball hw
+    have hlift : liftPath T f w = f ⟨w.1, hw1.1.le, hw1.2.le⟩ (w.2 : Trait) := by
+      have hmem : w.1 ∈ Icc (0 : ℝ) T := ⟨hw1.1.le, hw1.2.le⟩
+      unfold liftPath; simp only [hmem, ↓reduceDIte]
+    have hBf := hj1 ⟨w.1, hw1.1.le, hw1.2.le⟩ (w.2 : Trait)
+    rw [hB_eq] at hBf
+    have hsB : |ApproxStep.surf (m (ψ j)) (fun i => PathFacts.Ahat (ψ j + 2) (m (ψ j)) b d p G a
+        (n₀ (ψ j) (ω j)) (ξ (ψ j) (ω j)) (N j) i) w -
+        interpolate (m (ψ j)) (BFacts.β (ψ j + 2) (m (ψ j)) b d p G (n₀ (ψ j) (ω j))
+          (ξ (ψ j) (ω j)) w.1) (w.2 : Trait)| ≤ θ (ψ j) := by
+      unfold ApproxStep.surf
+      refine abs_interpolate_sub_le _ _ (fun i => ?_) _
+      have := PathFacts.close_at (hP j) ⟨hw1.1.le, hw1.2.le⟩ i
+      rw [abs_sub_comm]; exact this
+    rw [hlift]
+    calc |ApproxStep.surf (m (ψ j)) (fun i => PathFacts.Ahat (ψ j + 2) (m (ψ j)) b d p G a
+          (n₀ (ψ j) (ω j)) (ξ (ψ j) (ω j)) (N j) i) w - f ⟨w.1, hw1.1.le, hw1.2.le⟩ (w.2 : Trait)|
+        ≤ |ApproxStep.surf (m (ψ j)) (fun i => PathFacts.Ahat (ψ j + 2) (m (ψ j)) b d p G a
+            (n₀ (ψ j) (ω j)) (ξ (ψ j) (ω j)) (N j) i) w -
+            interpolate (m (ψ j)) (BFacts.β (ψ j + 2) (m (ψ j)) b d p G (n₀ (ψ j) (ω j))
+              (ξ (ψ j) (ω j)) w.1) (w.2 : Trait)| +
+          |interpolate (m (ψ j)) (BFacts.β (ψ j + 2) (m (ψ j)) b d p G (n₀ (ψ j) (ω j))
+              (ξ (ψ j) (ω j)) w.1) (w.2 : Trait) -
+            f ⟨w.1, hw1.1.le, hw1.2.le⟩ (w.2 : Trait)| := abs_sub_le _ _ _
+      _ < ε := by linarith
 
 end Control
 
