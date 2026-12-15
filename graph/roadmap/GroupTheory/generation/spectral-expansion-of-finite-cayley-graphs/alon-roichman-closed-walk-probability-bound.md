@@ -1,6 +1,6 @@
 # Alon–Roichman closed-walk probability bound
 
-Let $G$ be a finite group of order $n\ge 2$, and use the random Cayley graph and word assignment of the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md). Let $k\ge 1$ be the number of generators, and let $m\ge 1$ be an integer with $n>2m$. Let $P_{2m}$ be the probability, conditional on the graph, that a random walk of length $2m$ is closed.
+Let $G$ be a finite [group](../../group-basics/group.md) of order $n\ge 2$, and use the random Cayley graph and word assignment of the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md). Let $k\ge 1$ be the number of generators, and let $m\ge 1$ be an integer with $n>2m$. Let $P_{2m}$ be the probability, conditional on the graph, that a random walk of length $2m$ is closed.
 
 Put
 
@@ -8,7 +8,7 @@ $$
 L=2m\left(1-\frac{\ln\ln(2m)}{\ln(2m)}\right).
 $$
 
-Then, as $m/n\to 0$,
+Then, as $m/n\to 0$, the [expected value](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md) $E(P_{2m})$ over the random graph satisfies
 
 $$
 E(P_{2m})
@@ -22,26 +22,31 @@ E(P_{2m})
 O\left(\frac{m}{n^2}\right).
 $$
 
-Here $E$ is expectation over the random graph and $\ln$ is the natural logarithm.
-
 ## Depends on
 
 - [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md)
 - [Free group](../../free-groups/free-group.md)
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 - [Finite Cayley graphs are vertex-transitive](../finite-cayley-and-schreier-graphs/cayley-graph-vertex-transitivity.md)
-
-## Proof depends on
-
-- The equivalence of the dynamic word experiment with first choosing the graph and then a walk, in Section 2.1, construction (a)–(c).
-- The event-covering inequality $E(P_{2m})\le \Pr(A)+\Pr(B)+\Pr(C)$, Section 2.1, equation (2).
+- [Group](../../group-basics/group.md)
+- [Expected value of a random variable](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Alon–Roichman short reduced-word bound](alon-roichman-short-reduced-word-bound.md)
 - [Alon–Roichman bound for words without a singleton](alon-roichman-no-singleton-word-bound.md)
 - [Alon–Roichman singleton-assignment bound](alon-roichman-singleton-assignment-bound.md)
+- [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md)
+
+## Proof depends on
+
+- [Alon–Roichman short reduced-word bound](alon-roichman-short-reduced-word-bound.md)
+- [Alon–Roichman bound for words without a singleton](alon-roichman-no-singleton-word-bound.md)
+- [Alon–Roichman singleton-assignment bound](alon-roichman-singleton-assignment-bound.md)
+- [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md)
 
 ## Expansion
 
-Resolve the identity-sequence Fact cited as [BS] or [Lu], Section 4.5, through [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md). Resolve the exposure and sampling dependencies of the bounds for $B$ and $C$, and identify the graph model for the word-experiment equivalence. Preserve the source's omitted-rounding convention when relating integral $k$ to $c\log_2 n$.
+Define the Cayley multigraph of a finite group with respect to a list of elements.
+
+Define the random walk on a finite multigraph.
 
 ## Sources
 

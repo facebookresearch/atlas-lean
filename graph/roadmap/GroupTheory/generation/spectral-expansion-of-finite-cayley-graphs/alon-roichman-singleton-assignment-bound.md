@@ -1,21 +1,13 @@
 # Alon–Roichman singleton-assignment bound
 
-Let $G$ have order $n\ge 2$. Use the group-assignment step in the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md), with word length $2m$ for a positive integer $m$. Assume $n>2m$.
+Let the [group](../../group-basics/group.md) $G$ have order $n\ge 2$. Use the group-assignment step in the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md), with word length $2m$ for a positive integer $m$. Assume $n>2m$.
 
-Let $C$ be the event that the reduced word has length at least
+Let $C$ be the event that the [reduced word](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md) has length at least
 $L=2m(1-\ln\ln(2m)/\ln(2m))$, has a generator occurring exactly once, counting its formal inverse as the same generator, and evaluates to $1_G$ after assignment. Then
 
 $$
 \Pr(C)\le \frac{1}{n-2m}.
 $$
-
-Consequently, as $m/n\to 0$,
-
-$$
-\Pr(C)\le \frac{1}{n}+O\left(\frac{m}{n^2}\right).
-$$
-
-Here $\Pr$ includes the random word and the group assignments; $\ln$ is the natural logarithm.
 
 ## Depends on
 
@@ -23,14 +15,13 @@ Here $\Pr$ includes the random word and the group assignments; $\ln$ is the natu
 - [Free group](../../free-groups/free-group.md)
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 - [Finite Cayley graphs are vertex-transitive](../finite-cayley-and-schreier-graphs/cayley-graph-vertex-transitivity.md)
+- [Group](../../group-basics/group.md)
 
 ## Proof depends on
 
-- The exposure of all assignments except a generator occurring once, reducing the return event to $g x(\tau)h=1_G$ for known $g,h\in G$, in Section 2.1, immediately before equation (5).
-
 ## Expansion
 
-Resolve the sampling convention of the group-assignment step and record its singleton exposure bound. The denominator $n-2m$ is positive only when $n>2m$. The source's $O(m/n^2)$ notation supplies no exact finite-parameter constant.
+Prove that, after exposing all assignments except that of a generator $\tau$ occurring exactly once, the conditional probability of $g x(\tau)h=1_G$ is at most $1/(n-2m)$ for the known elements $g,h\in G$.
 
 ## Sources
 

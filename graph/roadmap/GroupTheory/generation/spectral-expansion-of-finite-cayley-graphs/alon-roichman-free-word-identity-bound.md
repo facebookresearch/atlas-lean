@@ -1,6 +1,6 @@
 # Identity probability for a random free word
 
-Let $d\ge 1$ be an integer and let $t$ be a nonnegative integer. Let $U$ be a uniformly random word of length $2t$ in the free monoid on $d$ generators and their formal inverses. An identity sequence is a word whose reduced form in $F_d$ is empty. Then
+Let $d\ge 1$ be an integer and let $t$ be a nonnegative integer. Let $U$ be a [uniformly random](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) word of length $2t$ in the free monoid on $d$ generators and their formal inverses. An identity sequence is a word whose [reduced form](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md) in the [free group](../../free-groups/free-group.md) $F_d$ is empty. Then
 
 $$
 \Pr(U\text{ is an identity sequence})\le \left(\frac{2}{d}\right)^t.
@@ -10,16 +10,13 @@ $$
 
 - [Free group](../../free-groups/free-group.md)
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
+- [Uniform distribution on a finite set](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md)
 
 ## Proof depends on
 
-- The proof of the identity-sequence Fact cited as [BS] or [Lu], Section 4.5, in Alon–Roichman, Section 2.1.
-
 ## Expansion
 
-Provide the proof of the Fact
-$\Pr(U\text{ is an identity sequence})\le (2/d)^t$.
-Alon–Roichman cite [BS] or [Lu], Section 4.5, for this proof.
+Prove that $\Pr(U\text{ is an identity sequence})\le (2/d)^t$.
 
 ## Sources
 
