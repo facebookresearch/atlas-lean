@@ -22,6 +22,10 @@ $$
 
 - Prove that for $\beta$-smooth non-convex functions $f_i$ with $f$ bounded below by $f^\star$, unbiased stochastic gradients of variance at most $\sigma^2$, $(G, B)$-bounded gradient dissimilarity, $\eta_g \ge 1$, and $R \ge 1$, there exist weights $\{w_r\}_{r=1}^{R+1}$ and local step size $\eta_l \le \frac{1}{(1+B^2)8\beta K\eta_g}$ such that $\mathbb E[\|\nabla f(\bar x^R)\|^2] \le \mathcal O\bigl(\frac{\beta V\sqrt{F}}{\sqrt{RKS}} + \frac{F^{2/3}(\beta G^2)^{1/3}}{(R+1)^{2/3}} + \frac{B^2\beta F}{R}\bigr)$ (asserted without proof in arXiv:1910.06378, Appendix D.2, opening remark).
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. P. Karimireddy, S. Kale, M. Mohri, S. Reddi, S. Stich, and A. T. Suresh, *SCAFFOLD: Stochastic Controlled Averaging for Federated Learning*, Proceedings of the 37th International Conference on Machine Learning, PMLR 119 (2020), 5132–5143. Theorem IV.

@@ -23,6 +23,10 @@ $$
 - [One-round progress of FedAvg under partial participation](fedavg-one-round-progress.md)
 - [Bounded local-update drift of FedAvg](fedavg-bounded-local-drift.md)
 
+## Expansion
+
+- Prove that for constants $B, C, D > 0$, $\mu > 0$, and $\hat{\eta} > 0$, evaluating $D e^{-\mu \tilde{\eta} R / 2} / (\tilde{\eta} R) + B \tilde{\eta} + C \tilde{\eta}^2$ at $\tilde{\eta} = \min\{\hat{\eta},\, \frac{2\log(\max(2, \mu^2 R D / B))}{\mu R}\}$ yields an upper bound of $D e^{-\mu \hat{\eta} R / 2} / (\hat{\eta} R) + \frac{4 B \log(\max(2, \mu^2 R D / B))}{\mu R} + \frac{4 C \log^2(\max(2, \mu^2 R D / B))}{\mu^2 R^2}$ (not covered in Karimireddy et al. 2020, arXiv:1910.06378, Appendix D.2, proof of Theorem V).
+
 ## Sources
 
 - S. P. Karimireddy, S. Kale, M. Mohri, S. Reddi, S. Stich, and A. T. Suresh, *SCAFFOLD: Stochastic Controlled Averaging for Federated Learning*, Proceedings of the 37th International Conference on Machine Learning, PMLR 119 (2020), 5132–5143. Theorem IV.
