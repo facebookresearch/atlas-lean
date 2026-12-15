@@ -1,44 +1,79 @@
 # The thirteen-twenty-firsts nilpotency criterion
 
-Let $G$ be a finite group. If
+Let $G$ be a finite group. If the [comparison ratio](cyclic-comparison-ratio.md) satisfies
 
 $$
 \rho(G)>\frac{13}{21},
 $$
 
-then $G$ is nilpotent (its upper central series reaches $G$). The strict inequality cannot be weakened: $\psi(S_3)=13$ and $\psi(C_6)=21$, but $S_3$ is not nilpotent.
+then $G$ is [nilpotent](../../commutators-and-engel-conditions/nilpotent-group.md). The strict inequality cannot be weakened: [$\psi(S_3)=13$](sum-of-element-orders.md) and $\psi(C_6)=21$, but $S_3$ is not nilpotent.
 
 ## Depends on
 
-- [Comparison with the cyclic group](cyclic-comparison-ratio.md)
+- [Comparison of an order sum with the cyclic group](cyclic-comparison-ratio.md)
 - [Nilpotent group](../../commutators-and-engel-conditions/nilpotent-group.md)
-- [Sum of element orders](sum-of-element-orders.md)
+- [Sum of element orders of a finite group](sum-of-element-orders.md)
 
 ## Proof depends on
 
 - [Cyclic prime-factorization formula](cyclic-factorization-formula.md)
-- [Normal cyclic Sylow bound](normal-cyclic-sylow-bound.md)
+- [Order-sum bound for a normal cyclic Sylow subgroup](normal-cyclic-sylow-bound.md)
 - [Sharp cyclic-comparison criterion for solvability](solvability-cyclic-threshold.md)
-- [Least-prime bound](least-prime-noncyclic-bound.md)
+- [Sharp noncyclic bound in terms of the least prime divisor](least-prime-noncyclic-bound.md)
 - [Hall subgroup existence in soluble groups](../../sylow-and-hall-subgroups/hall-subgroups/hall-subgroups-exist-in-soluble-groups.md)
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
 - [Cyclic prime-power formula](cyclic-prime-power-formula.md)
 - [Cyclic groups uniquely maximize the order sum](cyclic-maximality.md)
 - [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
-- Tărnăuceanu, Lemma 1.4(5): the semidirect-product order-sum formula, quoted from Herzog–Longobardi–Maj, Lemma 2.2(5).
 - [The order-to-order-sum bound for a nontrivial odd cyclic prime-power group](odd-cyclic-prime-power-ratio.md)
 - [A normal cyclic Sylow subgroup above the nilpotency threshold](large-ratio-normal-cyclic-sylow.md)
 - [Nilpotent groups above the thirteen-twenty-firsts ratio](nilpotent-large-ratio-classification.md)
-- Tărnăuceanu, Section 1, inequality (1).
-- Tărnăuceanu, proof of Theorem 1.1: induction through the normal Sylow quotient, the normal $2$-complement step, and the three centralizer/maximal-subgroup cases.
 
 ## Expansion
 
-Complete the largest-prime/Sylow reduction and its final index-three case in Lemma 2.1. Resolve the cyclic lower estimate of Lemma 1.4(3), cited to Herzog–Longobardi–Maj, proof of Lemma 2.9(2). State and prove the semidirect-product order-sum formula of Lemma 1.4(5): if $G=P\rtimes H$, where $P$ is a cyclic $p$-group, $|H|>1$ and $\gcd(p,|H|)=1$, then $\psi(G)=|P|\psi(H)+(\psi(P)-|P|)\psi(C_H(P))$; the source quotes it from their Lemma 2.2(5). Supply the proof of Lemma 2.3, including its equality case and the nontriviality convention for its cyclic prime-power group.
+Define a $p$-group for a prime $p$.
 
-Supply a proof of Section 1, inequality (1), $f(q)<1/(q-1)$ for a prime $q$, where $f(q)=(q^3-q+1)(q+1)/(q^5+1)$. Resolve the dependencies of the normal cyclic Sylow bound, least-prime bound, and solvability criterion. Complete Lemma 2.2 through the Sylow direct-product decomposition, the cyclic-maximal-subgroup reduction, Suzuki, *Group Theory*, II, Theorem 4.1, and the four nonabelian ratio calculations and comparisons printed without derivation.
+Define a normal subgroup of a group.
 
-Supply a result for the normal $2$-complement step in the $r=2$ case. The $r=p$ case uses the solvability criterion and Hall subgroup existence to obtain a $p$-complement. Complete the centralizer/maximal-subgroup bounds in the three complement cases in the proof of Theorem 1.1, including the closing estimates for the quaternion and $C_2\times C_2$ cases. The sharp endpoint is a separate classification in the source, not a prerequisite here.
+Define a Sylow $p$-subgroup of a finite group for a prime $p$.
+
+Define the semidirect product $P\rtimes H$ of groups $P$ and $H$.
+
+Define the centralizer $C_H(P)$ of $P$ in $H$.
+
+Define a $p$-complement in a finite group.
+
+Define a maximal subgroup of a group.
+
+Define $S_3$ as the symmetric group on three letters.
+
+Define $C_n$ as the cyclic group of order $n$ for every integer $n\geq1$.
+
+Define $Q_8$ as the quaternion group of order $8$.
+
+Define the direct product $A\times B$ of groups $A$ and $B$.
+
+Prove that if $G=P\rtimes H$, where $P$ is a cyclic $p$-group, $|H|>1$ and $\gcd(p,|H|)=1$, then $\psi(G)=|P|\psi(H)+(\psi(P)-|P|)\psi(C_H(P))$.
+
+Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$.
+
+Prove that a finite group with a cyclic normal Sylow $2$-subgroup has a normal $2$-complement.
+
+Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $|H|>1$, $\gcd(p,|H|)=1$ and $C_H(P)<H$, then $\psi(C_H(P))\leq\max\{\psi(M):M\text{ is a maximal subgroup of }H\}$.
+
+Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong Q_8\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\psi(C_H(P))/\psi(C_{|H|})\leq11/43$.
+
+Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong Q_8\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\rho(G)\leq125/301$.
+
+Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong(C_2\times C_2)\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\psi(C_H(P))/\psi(C_{|H|})\leq3/11$.
+
+Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong(C_2\times C_2)\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\rho(G)\leq3/7$.
+
+Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong C_{2^n}\times C_m$ with $n\geq1$ and $m\geq1$ odd and $C_H(P)<H$, then $\psi(C_H(P))/\psi(C_{|H|})\leq\frac{2^{2n-1}+1}{2^{2n+1}+1}$.
+
+Prove that $\frac{2^{2n-1}+1}{2^{2n+1}+1}\leq\frac13$ for every integer $n\geq1$.
+
+Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong C_{2^n}\times C_m$ with $n\geq1$ and $m\geq1$ odd and $C_H(P)<H$, then $\rho(G)\leq13/21$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # A normal cyclic Sylow subgroup above the nilpotency threshold
 
-Let $G$ be a finite group that is not a $2$-group, and let $p$ be the largest prime divisor of $|G|$. If
+Let $G$ be a finite group that is not a $2$-group, and let $p$ be the largest prime divisor of $|G|$. If the [comparison ratio](cyclic-comparison-ratio.md) satisfies
 
 $$
 \rho(G)>\frac{13}{21},
@@ -10,24 +10,34 @@ then $G$ has a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [norma
 
 ## Depends on
 
-- [Comparison with the cyclic group](cyclic-comparison-ratio.md)
-- [Normal cyclic Sylow subgroup inequality](normal-cyclic-sylow-bound.md)
+- [Comparison of an order sum with the cyclic group](cyclic-comparison-ratio.md)
+- [Order-sum bound for a normal cyclic Sylow subgroup](normal-cyclic-sylow-bound.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Sylow p-subgroup: a maximal p-subgroup](../../sylow-and-hall-subgroups/sylow-theorems/sylow-subgroup.md)
 
 ## Proof depends on
 
-- [Sharp bound using the least prime divisor](least-prime-noncyclic-bound.md)
+- [Sharp noncyclic bound in terms of the least prime divisor](least-prime-noncyclic-bound.md)
 - [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
-- Tărnăuceanu, Section 1, inequality (1).
-- Tărnăuceanu, proof of Lemma 2.1: the large-element estimate, cyclic-subgroup indices, Sylow normalizers, and the final index-three case.
 
 ## Expansion
 
-Resolve the cyclic lower estimate of Lemma 1.4(3) and the proof dependency of the least-prime noncyclic bound. Supply a proof of Section 1, inequality (1), $f(q)<1/(q-1)$ for a prime $q$, where $f(q)=(q^3-q+1)(q+1)/(q^5+1)$.
+Define a $2$-group.
 
-Complete the final index-three case in the proof of Lemma 2.1, where the normalizer of the Sylow $2$-subgroup is the cyclic subgroup and every element outside that cyclic subgroup has order at most $|G|/3$. Complete the closing computation for this case.
+Define the normalizer $N_G(Q)$ of a subgroup $Q$ of $G$.
+
+Define the element order $o(x)$ for $x\in G$.
+
+Define the subgroup index $[G:A]$ for a subgroup $A$ of $G$.
+
+Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$.
+
+Prove that if $G$ is a finite noncyclic group with largest prime divisor $p$ and $\rho(G)>13/21$, then some $x\in G$ satisfies $o(x)>\frac{26}{21(p+1)}|G|$.
+
+Prove that if $G$ is a finite group of order $2^a3^b$ with $a,b\geq1$, $A$ is a cyclic subgroup of index $3$, $Q$ is a Sylow $2$-subgroup contained in $A$, $N_G(Q)=A$, and $o(y)\leq|G|/3$ for every $y\in G\setminus A$, then $\rho(G)\leq\frac{(2^{2a+1}+1)(3^{2b-1}+1)+2^{2a+3}3^{2b-1}}{(2^{2a+1}+1)(3^{2b+1}+1)}$.
+
+Prove that $\frac{(2^{2a+1}+1)(3^{2b-1}+1)+2^{2a+3}3^{2b-1}}{(2^{2a+1}+1)(3^{2b+1}+1)}<\frac{13}{21}$ for all integers $a,b\geq1$.
 
 ## Sources
 

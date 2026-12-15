@@ -1,6 +1,6 @@
 # The order-to-order-sum bound for a nontrivial odd cyclic prime-power group
 
-Let $p$ be an odd prime, let $n\geq1$ be an integer, and let $P$ be a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $p^n$. Let $C_{|P|}$ be the cyclic group of order $|P|$. Then
+Let $p$ be an odd prime, let $n\geq1$ be an integer, and let $P$ be a [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $p^n$. Let $C_{|P|}$ be the cyclic group of order $|P|$. Then the [sum of element orders](sum-of-element-orders.md) satisfies
 
 $$
 \frac{|P|}{\psi(C_{|P|})}\leq\frac{3}{7},
@@ -10,16 +10,17 @@ with equality if and only if $p=3$ and $n=1$.
 
 ## Depends on
 
-- [Sum of element orders](sum-of-element-orders.md)
+- [Sum of element orders of a finite group](sum-of-element-orders.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 
-- Tărnăuceanu, Lemma 2.3: the inequality and its equality case are stated without proof.
 
 ## Expansion
 
-Supply the missing proof of the bound and of the equality characterization in Lemma 2.3. Resolve the exponent convention in that statement: the source does not explicitly require $n\geq1$, whereas the result above is restricted to nontrivial $P$.
+Prove that $|P|/\psi(C_{|P|})\leq3/7$ for every odd prime $p$, integer $n\geq1$ and cyclic group $P$ of order $p^n$.
+
+Prove that $|P|/\psi(C_{|P|})=3/7$ if and only if $p=3$ and $n=1$ for every odd prime $p$, integer $n\geq1$ and cyclic group $P$ of order $p^n$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # A lower estimate for the cyclic order sum
 
-Let $n>1$ be an integer, let $q$ and $p$ be its least and largest prime divisors, respectively, and let $C_n$ be the [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $n$. Then
+Let $n>1$ be an integer, let $q$ and $p$ be its least and largest prime divisors, respectively, and let $C_n$ be the [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $n$. Then the [sum of element orders](sum-of-element-orders.md) satisfies
 
 $$
 \psi(C_n)\geq\frac{q}{p+1}n^2.
@@ -8,16 +8,15 @@ $$
 
 ## Depends on
 
-- [Sum of element orders](sum-of-element-orders.md)
+- [Sum of element orders of a finite group](sum-of-element-orders.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 
-- Herzog–Longobardi–Maj, proof of Lemma 2.9(2), as cited in Tărnăuceanu, Lemma 1.4(3).
 
 ## Expansion
 
-Resolve the proof of Herzog–Longobardi–Maj, Lemma 2.9(2), cited by the source for this estimate.
+Prove that $\psi(C_n)\geq\frac{q}{p+1}n^2$ for every integer $n>1$ with least prime divisor $q$ and largest prime divisor $p$.
 
 ## Sources
 

@@ -1,6 +1,6 @@
 # Nilpotent groups above the thirteen-twenty-firsts ratio
 
-Let $G$ be a finite nilpotent group. If
+Let $G$ be a [finite nilpotent group](../../commutators-and-engel-conditions/nilpotent-group.md). If the [comparison ratio](cyclic-comparison-ratio.md) satisfies
 
 $$
 \rho(G)>\frac{13}{21},
@@ -9,14 +9,14 @@ $$
 then at least one of the following holds:
 
 - $G$ is [cyclic](../../group-basics/cyclic-groups/cyclic-group.md).
-- $G\cong Q_8\times C_m$ for some odd integer $m\geq1$.
+- $G\cong$ [$Q_8$](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md) $\times C_m$ for some odd integer $m\geq1$.
 - $G\cong (C_2\times C_2)\times C_m$ for some odd integer $m\geq1$.
 
 Here $Q_8$ is the [quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md) of order $8$, and $C_m$ is the [cyclic group](../../group-basics/cyclic-groups/cyclic-group.md) of order $m$.
 
 ## Depends on
 
-- [Comparison with the cyclic group](cyclic-comparison-ratio.md)
+- [Comparison of an order sum with the cyclic group](cyclic-comparison-ratio.md)
 - [Nilpotent group](../../commutators-and-engel-conditions/nilpotent-group.md)
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
@@ -27,19 +27,55 @@ Here $Q_8$ is the [quaternion group](../../extensions-and-cohomology/semidirect-
 
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
 - [Cyclic groups uniquely maximize the order sum](cyclic-maximality.md)
-- [Sharp bound using the least prime divisor](least-prime-noncyclic-bound.md)
+- [Sharp noncyclic bound in terms of the least prime divisor](least-prime-noncyclic-bound.md)
 - [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
 - [Cyclic prime-power formula](cyclic-prime-power-formula.md)
-- Tărnăuceanu, Section 1, inequality (1).
-- Tărnăuceanu, proof of Lemma 2.2: the Sylow direct-product decomposition and the reduction to a $2$-group with a cyclic maximal subgroup.
-- Suzuki, *Group Theory*, II, Theorem 4.1, as cited in the proof of Tărnăuceanu, Lemma 2.2.
-- Tărnăuceanu, proof of Lemma 2.2: the abelian case calculation and the four nonabelian order-sum ratio calculations.
 
 ## Expansion
 
-Resolve Lemma 1.4(3), the least-prime noncyclic bound, and the missing proof of Section 1, inequality (1), $f(q)<1/(q-1)$ for a prime $q$, where $f(q)=(q^3-q+1)(q+1)/(q^5+1)$.
+Define a $2$-group.
 
-Supply result pages for the Sylow direct-product decomposition and the cyclic-maximal-subgroup reduction used in the source's proof. Resolve Suzuki, *Group Theory*, II, Theorem 4.1, which the source cites for the classification of $2$-groups with a cyclic maximal subgroup. Supply the presentations of the four nonabelian types and proofs of their four printed order-sum ratio formulas and threshold comparisons in the proof of Lemma 2.2. The result above is an implication under the strict inequality.
+Define a maximal subgroup of a group.
+
+Define the modular $2$-groups $M(2^n)$ for integers $n\geq4$.
+
+Define the dihedral groups $D_{2^n}$ of order $2^n$ for integers $n\geq3$.
+
+Define the generalized quaternion groups $Q_{2^n}$ of order $2^n$ for integers $n\geq3$.
+
+Define the semidihedral groups $S_{2^n}$ of order $2^n$ for integers $n\geq4$.
+
+Define the direct product $A\times B$ of groups $A$ and $B$.
+
+Define a Sylow $p$-subgroup of a finite group for a prime $p$.
+
+Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$.
+
+Prove that every finite nilpotent group is isomorphic to the direct product of its Sylow subgroups.
+
+Prove that if $G$ is a finite noncyclic nilpotent group with $\rho(G)>13/21$, then $G\cong G_1\times C_m$ for a noncyclic $2$-group $G_1$ and an odd integer $m\geq1$.
+
+Prove that every finite noncyclic $2$-group $G_1$ with $\rho(G_1)>13/21$ has a cyclic maximal subgroup.
+
+Prove that a noncyclic $2$-group of order $2^n$ with a cyclic maximal subgroup is isomorphic to $C_2\times C_{2^{n-1}}$ with $n\geq2$, $M(2^n)$ with $n\geq4$, $D_{2^n}$ with $n\geq3$, $Q_{2^n}$ with $n\geq3$ or $S_{2^n}$ with $n\geq4$.
+
+Prove that $\rho(C_2\times C_{2^{n-1}})=\frac{2^{2n}+5}{2^{2n+1}+1}$ for every integer $n\geq2$.
+
+Prove that $\frac{2^{2n}+5}{2^{2n+1}+1}>13/21$ if and only if $n=2$ for integers $n\geq2$.
+
+Prove that $\rho(M(2^n))<13/21$ for every integer $n\geq4$.
+
+Prove that $\rho(D_{2^n})=\frac{2^{2n-1}+3\cdot2^n+1}{2^{2n+1}+1}$ for every integer $n\geq3$.
+
+Prove that $\frac{2^{2n-1}+3\cdot2^n+1}{2^{2n+1}+1}<13/21$ for every integer $n\geq3$.
+
+Prove that $\rho(Q_{2^n})=\frac{2^{2n-1}+3\cdot2^{n+1}+1}{2^{2n+1}+1}$ for every integer $n\geq3$.
+
+Prove that $\frac{2^{2n-1}+3\cdot2^{n+1}+1}{2^{2n+1}+1}>13/21$ if and only if $n=3$ for integers $n\geq3$.
+
+Prove that $\rho(S_{2^n})=\frac{2^{2n-1}+9\cdot2^{n-1}+1}{2^{2n+1}+1}$ for every integer $n\geq4$.
+
+Prove that $\frac{2^{2n-1}+9\cdot2^{n-1}+1}{2^{2n+1}+1}<13/21$ for every integer $n\geq4$.
 
 ## Sources
 
