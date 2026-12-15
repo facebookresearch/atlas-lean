@@ -15,7 +15,7 @@ None.
 
 ## Expansion
 
-Prove that $\Phi^\vee$ is a finite reduced root system in $V$ with $s_{\alpha^\vee}=s_\alpha$ for every $\alpha\in\Phi$ (used without proof in Benkart–Klivans–Reiner, §3.1, p. 9, citing Humphreys 1972, §§9–10).
+- Prove that $\Phi^\vee$ is a finite reduced root system in $V$ with $s_{\alpha^\vee}=s_\alpha$ for every $\alpha\in\Phi$ (used without proof in Benkart–Klivans–Reiner, §3.1, p. 9, citing Humphreys 1972, §§9–10).
 
 ## Sources
 

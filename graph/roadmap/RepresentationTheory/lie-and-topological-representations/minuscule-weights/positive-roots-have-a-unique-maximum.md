@@ -13,7 +13,7 @@ None.
 
 ## Expansion
 
-Prove that $\Phi^+$ has a unique maximum element in the root order (used without proof in Benkart–Klivans–Reiner, §3.3(b), p. 10, citing Humphreys 1972, §§9–10).
+- Prove that $\Phi^+$ has a unique maximum element in the root order (used without proof in Benkart–Klivans–Reiner, §3.3(b), p. 10, citing Humphreys 1972, §§9–10).
 
 ## Sources
 
