@@ -58,11 +58,11 @@ theorem differential_apply (r : TrivSqZeroExt k k) :
   · change ((TrivSqZeroExt.inr (1 : k) : TrivSqZeroExt k k) * r).fst = 0
     simp
   · change ((TrivSqZeroExt.inr (1 : k) : TrivSqZeroExt k k) * r).snd = r.fst
-    simp [MulOpposite.op_smul, smul_eq_mul]
+    simp [smul_eq_mul]
 
 /-- The first-coordinate quotient as a linear map to the residue module. -/
 def quotientAugmentation : regular k ⟶ residue k :=
-  ModuleCat.ofHom
+  ModuleCat.ofHom (X := regular k) (Y := residue k)
     { toFun := (TrivSqZeroExt.fstHom k k k).toRingHom
       map_add' := fun x y => map_add (TrivSqZeroExt.fstHom k k k).toRingHom x y
       map_smul' := fun x y => by
@@ -87,8 +87,9 @@ theorem differential_comp_differential : differential k ≫ differential k = 0 :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro r
-  change differential k (differential k r) = 0
-  simp
+  change differential k (differential k r) = (0 : TrivSqZeroExt k k)
+  rw [differential_apply k (differential k r), differential_apply k r,
+    TrivSqZeroExt.fst_inr, TrivSqZeroExt.inr_zero]
 
 @[reassoc (attr := simp)]
 theorem differential_comp_quotientAugmentation :
@@ -96,8 +97,9 @@ theorem differential_comp_quotientAugmentation :
   apply ModuleCat.hom_ext
   apply LinearMap.ext
   intro r
-  change quotientAugmentation k (differential k r) = 0
-  simp
+  change quotientAugmentation k (differential k r) = (0 : k)
+  rw [quotientAugmentation_apply k (differential k r), differential_apply k r,
+    TrivSqZeroExt.fst_inr]
 
 /-- A kernel vector `(0,b)` has the explicit preimage `(b,0)`. -/
 theorem differential_exact :
@@ -105,9 +107,11 @@ theorem differential_exact :
       (differential_comp_differential k)).Exact := by
   apply (ShortComplex.moduleCat_exact_iff _).2
   intro r hr
+  change differential k r = (0 : TrivSqZeroExt k k) at hr
   have hf : r.fst = 0 := by
     have h := congrArg TrivSqZeroExt.snd hr
-    simpa only [differential_apply, TrivSqZeroExt.snd_inr, TrivSqZeroExt.snd_zero] using h
+    rw [differential_apply k r] at h
+    simpa only [TrivSqZeroExt.snd_inr, TrivSqZeroExt.snd_zero] using h
   refine ⟨TrivSqZeroExt.inl r.snd, ?_⟩
   rw [differential_apply, TrivSqZeroExt.fst_inl]
   exact TrivSqZeroExt.ext hf.symm rfl
@@ -123,7 +127,10 @@ theorem quotientAugmentation_exact :
       (differential_comp_quotientAugmentation k)).Exact := by
   apply (ShortComplex.moduleCat_exact_iff _).2
   intro r hr
-  have hf : r.fst = 0 := by simpa only [quotientAugmentation_apply] using hr
+  change quotientAugmentation k r = (0 : k) at hr
+  have hf : r.fst = 0 := by
+    rw [quotientAugmentation_apply k r] at hr
+    exact hr
   refine ⟨TrivSqZeroExt.inl r.snd, ?_⟩
   rw [differential_apply, TrivSqZeroExt.fst_inl]
   exact TrivSqZeroExt.ext hf.symm rfl
@@ -137,8 +144,10 @@ def complex : ChainComplex (ModuleCat.{u} (TrivSqZeroExt k k)) ℕ :=
 theorem complex_X (n : ℕ) : (complex k).X n = regular k := rfl
 
 @[simp]
-theorem complex_d (n : ℕ) : (complex k).d (n + 1) n = differential k :=
-  ChainComplex.of_d _ _ _
+theorem complex_d (n : ℕ) : (complex k).d (n + 1) n = differential k := by
+  change ChainComplex.of.d (fun _ => regular k) (fun _ => differential k)
+    (n + 1) n = differential k
+  exact ChainComplex.of_d (fun _ => regular k) (fun _ => differential k) n
 
 @[simp]
 theorem complex_d_zero_zero : (complex k).d 0 0 = 0 :=
@@ -154,13 +163,14 @@ theorem complex_exactAt_succ (n : ℕ) : (complex k).ExactAt (n + 1) := by
   rw [HomologicalComplex.exactAt_iff' _ (n + 1 + 1) (n + 1) n (by simp) (by simp)]
   change (ShortComplex.mk ((complex k).d (n + 1 + 1) (n + 1))
     ((complex k).d (n + 1) n) _).Exact
-  simpa only [complex_d] using differential_exact k
+  simpa only [complex_X, complex_d] using differential_exact k
 
 /-- The quotient augmentation as a chain map to the residue concentrated in degree zero. -/
 def augmentation : complex k ⟶ (ChainComplex.single₀ _).obj (residue k) :=
-  (ChainComplex.toSingle₀Equiv _ _).symm
+  (ChainComplex.toSingle₀Equiv (complex k) (residue k)).symm
     ⟨quotientAugmentation k, by
-      simpa only [complex_d] using differential_comp_quotientAugmentation k⟩
+      change differential k ≫ quotientAugmentation k = 0
+      exact differential_comp_quotientAugmentation k⟩
 
 @[simp]
 theorem augmentation_f_zero : (augmentation k).f 0 = quotientAugmentation k := by
@@ -185,16 +195,25 @@ def projectiveResolution : ProjectiveResolution (residue k) where
             (ModuleCat.{u} (TrivSqZeroExt k k)) (ComplexShape.down ℕ) 1 0 0).map
               (augmentation k))
           (by change (complex k).d 0 0 = 0; exact complex_d_zero_zero k)
-          (by change ((ChainComplex.single₀ _).obj (residue k)).d 1 0 = 0; simp)
-          (by change ((ChainComplex.single₀ _).obj (residue k)).d 0 0 = 0; simp)).2
+          (by
+            change ((ChainComplex.single₀ _).obj (residue k)).d 1 0 = 0
+            exact HomologicalComplex.single_obj_d
+              (V := ModuleCat.{u} (TrivSqZeroExt k k)) (c := ComplexShape.down ℕ)
+              0 (residue k) 1 0)
+          (by
+            change ((ChainComplex.single₀ _).obj (residue k)).d 0 0 = 0
+            exact HomologicalComplex.single_obj_d
+              (V := ModuleCat.{u} (TrivSqZeroExt k k)) (c := ComplexShape.down ℕ)
+              0 (residue k) 0 0)).2
         constructor
         · change (ShortComplex.mk ((complex k).d 1 0) ((augmentation k).f 0) _).Exact
-          simpa only [complex_d, augmentation_f_zero] using quotientAugmentation_exact k
+          simpa only [complex_X, complex_d, augmentation_f_zero] using
+            quotientAugmentation_exact k
         · change Epi ((augmentation k).f 0)
           rw [augmentation_f_zero]
           infer_instance
     | succ n =>
-        apply (HomologicalComplex.quasiIsoAt_iff_exactAt' (augmentation k) (n + 1)
+        apply (_root_.quasiIsoAt_iff_exactAt' (augmentation k) (n + 1)
           (by apply ChainComplex.exactAt_succ_single_obj)).2
         exact complex_exactAt_succ k n⟩
 
