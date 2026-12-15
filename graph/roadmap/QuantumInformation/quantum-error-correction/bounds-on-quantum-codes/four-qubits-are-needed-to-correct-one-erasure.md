@@ -17,12 +17,8 @@ code state has it in all (their Theorem 1); every two-dimensional subspace of tw
 
 ## Expansion
 
-Proof steps:
-
-- the verification that the displayed four-qubit code corrects one erasure (Grassl, Beth and Pellizzari, Section III.B);
-- the three-qubit impossibility result (Section III.C, journal Theorem 3, arXiv Theorem 5);
-- the step that shortening a common one-qubit factor preserves erasure correction;
-- the cases of length zero and one in the lower bound.
+- Prove that if every unit vector of a code $C$ of $n$ qubits that corrects one erasure has the form $|\theta_0\rangle\otimes|\psi\rangle$ at a fixed position, then the vectors $|\psi\rangle$ span a code of $n-1$ qubits of the same dimension that corrects one erasure (Grassl, Beth and Pellizzari, Section III.C, Corollary 1).
+- Prove that for $n\in\{0,1\}$ no two-dimensional subspace of the $n$-qubit space corrects one erasure.
 
 ## Depends on
 
@@ -38,8 +34,6 @@ Proof steps:
 - [A one-qubit factor is common to all code states](one-qubit-factor-is-common-to-all-code-states.md)
 - [A two-qubit subspace has a product state in a basis](two-qubit-subspace-has-a-product-state-in-a-basis.md)
 - [No two-qubit code corrects one erasure](no-two-qubit-code-corrects-one-erasure.md)
-- Grassl, Beth and Pellizzari, Section III.B: the four-qubit code and detection of a bit flip in both bases.
-- Grassl, Beth and Pellizzari, Section III.C, journal Theorem 3 (arXiv Theorem 5): the three-qubit impossibility result and reduction to two qubits.
 
 ## Background
 
