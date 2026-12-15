@@ -270,8 +270,8 @@ Source: M. Kardar, *Statistical Mechanics II: Statistical Physics of Fields*, MI
 spin of the nearest-neighbour chain, with $b = 2$, eqs. (V.8)–(V.10) (p. 78); the renormalized
 bond, eqs. (V.13)–(V.17), whose additive constant at zero field, $e^{g'} = (4 \cosh 2K)^{1/2}$,
 follows from (V.16), and the recursion $K' = \tfrac12 \ln \cosh 2K$, eq. (V.18) (p. 79); and the
-fixed points $K^* = 0$, stable, and $K^* \to \infty$, unstable, with "any finite interaction
-renormalizes to zero" and the form $\tanh K' = (\tanh K)^2$ of the recursion (p. 80). The
+fixed points $K^* = 0$, stable, and $K^* \to \infty$, unstable, with every finite coupling driven
+to $0$, and the form $\tanh K' = (\tanh K)^2$ of the recursion (p. 80). The
 identity on periodic rings, the recursion of the free energy and the bounds $0 < R(K) < K$ are
 derived here. The page also cites D. R. Nelson and M. E. Fisher, "Soluble renormalization groups
 and scaling fields for low-dimensional Ising systems", *Annals of Physics* 91 (1975), 226–274,
