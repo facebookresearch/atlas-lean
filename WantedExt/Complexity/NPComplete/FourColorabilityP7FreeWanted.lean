@@ -20,11 +20,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
+public import CSLibExt.Complexity.NPComplete.FourColorabilityP7FreeDefs
 
 @[expose] public section
 
@@ -57,20 +53,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed GRAPH K-COLORABILITY instance with `K = 4`
-whose graph is `P_7`-free (has no induced path on 7 vertices). -/
-def WellFormed (i : GraphColoringInstance) : Prop :=
-  GraphColoring.WellFormed i ∧ i.2.2 = 4 ∧
-    ¬ (SimpleGraph.pathGraph 7).IsIndContained (Graph i)
-
-open Classical in
-/-- 4-COLORABILITY OF P7-FREE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def fourColorabilityP7FreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode (α := GraphColoringInstance) x with
-  | some i => decide (WellFormed i ∧ GraphColoring.GraphColoringFeasible i)
-  | none => false
 
 /-- **4-COLORABILITY OF P7-FREE GRAPHS belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
