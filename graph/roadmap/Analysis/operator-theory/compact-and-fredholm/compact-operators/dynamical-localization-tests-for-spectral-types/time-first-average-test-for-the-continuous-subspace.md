@@ -1,6 +1,6 @@
 # Time-first average test for the continuous subspace
 
-Let $A$ be self-adjoint on a complex Hilbert space $H$, $U(t)=e^{-itA}$, and $(K_n)$ a sequence of bounded operators on $H$. Suppose $K_n(A-iI)^{-1}$ is compact for each $n$ and $K_nv\to v$ in norm for every $v\in H$. Write $H_{\rm c}$ for the continuous spectral subspace, the orthogonal complement of the closed span of all eigenvectors. Then $\psi\in H_{\rm c}$ if and only if
+Let $A$ be self-adjoint on a separable complex Hilbert space $H$, $U(t)=e^{-itA}$, and $(K_n)$ a sequence of bounded operators on $H$. Suppose $K_n(A-iI)^{-1}$ is compact for each $n$ and $K_nv\to v$ in norm for every $v\in H$. Write $H_{\rm c}$ for the continuous spectral subspace, the orthogonal complement of the closed span of all eigenvectors. Then $\psi\in H_{\rm c}$ if and only if
 
 $$\lim_{n\to\infty}\lim_{T\to\infty}\frac1T\int_0^T\|K_nU(t)\psi\|\,dt=0.$$
 
@@ -8,6 +8,8 @@ The time average is of the norm, not a vector average; the time limit is taken b
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [The unitary exponential of a self-adjoint operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
@@ -25,4 +27,4 @@ Attach the continuous-subspace mean-square estimate (5.18), p. 152, with the loc
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, Theorem 5.8, first identity in (5.19), p. 152, and proof using (5.18) and (5.20), p. 153.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, Theorem 5.8, first identity in (5.19), p. 152, and proof using (5.18) and (5.20), p. 153. The separability convention is fixed in §1.2, p. 48.

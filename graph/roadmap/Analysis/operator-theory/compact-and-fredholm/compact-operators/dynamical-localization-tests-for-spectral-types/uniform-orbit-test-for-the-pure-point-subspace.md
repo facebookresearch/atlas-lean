@@ -1,6 +1,6 @@
 # Uniform orbit test for the pure point subspace
 
-Let $A$ be self-adjoint on a complex Hilbert space $H$, $U(t)=e^{-itA}$, and $(K_n)$ a sequence of bounded operators on $H$. Suppose $K_n(A-iI)^{-1}$ is compact for each $n$ and $K_nv\to v$ in norm for every $v\in H$. Then $\psi\in H$ belongs to the closed span of the eigenvectors of $A$ if and only if
+Let $A$ be self-adjoint on a separable complex Hilbert space $H$, $U(t)=e^{-itA}$, and $(K_n)$ a sequence of bounded operators on $H$. Suppose $K_n(A-iI)^{-1}$ is compact for each $n$ and $K_nv\to v$ in norm for every $v\in H$. Then $\psi\in H$ belongs to the closed span of the eigenvectors of $A$ if and only if
 
 $$\lim_{n\to\infty}\sup_{t\ge0}\|(I-K_n)U(t)\psi\|=0.$$
 
@@ -8,6 +8,8 @@ The supremum is over the full forward orbit, not just a bounded time interval. T
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md)
+- [The unitary exponential of a self-adjoint operator](../../../spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
 - [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
@@ -24,4 +26,4 @@ Attach the continuous-subspace mean-square estimate in the first half of (5.18),
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, Theorem 5.8, second identity in (5.19), p. 152; uniform eigenvector truncation (5.20) and converse, p. 153.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=164), 2nd ed., AMS Graduate Studies in Mathematics 157, §5.2, Theorem 5.8, second identity in (5.19), p. 152; uniform eigenvector truncation (5.20) and converse, p. 153. The separability convention is fixed in §1.2, p. 48.
