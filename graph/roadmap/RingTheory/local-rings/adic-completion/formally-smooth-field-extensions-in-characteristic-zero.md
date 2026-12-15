@@ -7,10 +7,13 @@ Every extension field $K$ of $k$ is formally smooth over $k$.
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 
+## Proof depends on
+
+- [Separable extension](../../../FieldTheory/extensions-and-closure/separable-extension.md)
+
 ## Expansion
 
 - Define formally smooth ring maps (Stacks, Tag 00TI).
-- Define separable field extensions (Stacks, Tag 030O).
 - Prove that every field extension of a field of characteristic zero is separable (Stacks, Tags 030Y and 030Z).
 - State and prove that separable field extensions are formally smooth (Stacks, Tag 0320, part (3)).
 

@@ -19,6 +19,10 @@ is formally smooth.
 - [Residue field of a local ring](../local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define formally smooth ring maps (Stacks, Tag 00TI).
