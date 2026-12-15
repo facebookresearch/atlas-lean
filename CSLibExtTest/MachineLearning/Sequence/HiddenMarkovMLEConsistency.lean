@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import Domains.Biology.ComputationalBiology.HiddenMarkovMLEConsistency
+import CSLibExt.MachineLearning.Sequence.HiddenMarkovMLEConsistency
 import CSLibExt.MachineLearning.Sequence.HiddenMarkovLaw
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.ProbabilityMassFunction.Constructions
@@ -21,7 +21,7 @@ biases. The true law is constructed as an independent product; the estimator pic
 of the two finite-sample likelihoods, including a specified tie rule.
 -/
 
-namespace DomainsTest.Biology.ComputationalBiology.HiddenMarkovMLEConsistency
+namespace CSLibExtTest.MachineLearning.Sequence.HiddenMarkovMLEConsistency
 
 open WantedExt.Biology.ComputationalBiology.HiddenMarkovMLEConsistencyWanted
 open Cslib.MachineLearning.Sequence.HiddenMarkov
@@ -151,4 +151,4 @@ example : ∀ᵐ x ∂Q, Tendsto (fun n => fit n x) atTop (𝓝 0) := by
     rw [likelihood_binary, likelihood_binary] at hn
     norm_num [b, alt] at hn
 
-end DomainsTest.Biology.ComputationalBiology.HiddenMarkovMLEConsistency
+end CSLibExtTest.MachineLearning.Sequence.HiddenMarkovMLEConsistency

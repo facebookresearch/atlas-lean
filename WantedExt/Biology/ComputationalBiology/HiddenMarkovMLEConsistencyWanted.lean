@@ -53,7 +53,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.MachineLearning.Sequence.HiddenMarkov
-public import Domains.Biology.ComputationalBiology.HiddenMarkovMLEConsistency
+public import CSLibExt.MachineLearning.Sequence.HiddenMarkovMLEConsistency
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
@@ -81,6 +81,5 @@ public theorem_wanted tendsto_infDist_equivClass {p r K : ℕ} (M : HMMFamily p 
     (θhat : ℕ → (ℕ → Fin K) → EuclideanSpace ℝ (Fin p)) (hθhat : M.IsMLE θhat) :
     ∀ᵐ ω ∂Q, Tendsto (fun n => Metric.infDist (θhat n ω) {θ ∈ M.Θ | M.Equiv θ θstar}) atTop
       (𝓝 0)
-
 
 end WantedExt.Biology.ComputationalBiology.HiddenMarkovMLEConsistencyWanted
