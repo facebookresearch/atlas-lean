@@ -13,9 +13,9 @@ $$
 M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)},
 \qquad t\ge0.
 $$
-Its quadratic variation $[M,M]$ satisfies the structure equation
+Its quadratic variation $\lbrack M,M\rbrack$ satisfies the structure equation
 $$
-d[M,M]_t=dt-M_{t-}\,dM_t,
+d\lbrack M,M\rbrack_t=dt-M_{t-}\,dM_t,
 $$
 where $M_{t-}$ denotes the left limit.
 
@@ -26,11 +26,15 @@ where $M_{t-}$ denotes the left limit.
 - [Martingales, submartingales and supermartingales](../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 - [Conditional expectation given a σ-field](../../../../Probability/foundations/conditional-expectation/conditional-expectation-given-a-sigma-field/conditional-expectation.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Define the quadratic variation $[M,M]$ of a square-integrable martingale $M$ (used without definition in Émery, section “Structure equations”).
+- Define the quadratic variation $\lbrack M,M\rbrack$ of a square-integrable martingale $M$ (used without definition in Émery, section “Structure equations”).
 - Prove that $M_t=\operatorname{sign}(Y_t)\sqrt{2(t-\bar g_t)}$ for every $t\ge0$ (Émery, the paragraph on the martingale obtained by Azéma).
-- Prove that $d[M,M]_t=dt-M_{t-}\,dM_t$ (Émery, section “Structure equations”).
+- Prove that $d\lbrack M,M\rbrack_t=dt-M_{t-}\,dM_t$ (Émery, section “Structure equations”).
 
 ## Sources
 

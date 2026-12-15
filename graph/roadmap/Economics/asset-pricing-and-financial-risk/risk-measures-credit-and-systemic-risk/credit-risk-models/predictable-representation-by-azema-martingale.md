@@ -13,6 +13,10 @@ $$
 - [Azéma martingale of Brownian signs](azema-martingale-of-brownian-signs.md)
 - [Martingales, submartingales and supermartingales](../../../../Probability/martingales/martingales-submartingales-and-supermartingales/martingale.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define a $(\mathcal G_t)$-predictable process (used without definition in Çetin, Jarrow, Protter and Yıldırım, Section 3).

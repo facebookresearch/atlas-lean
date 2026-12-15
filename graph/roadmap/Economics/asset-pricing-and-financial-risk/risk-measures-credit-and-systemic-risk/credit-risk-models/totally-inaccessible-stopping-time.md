@@ -11,6 +11,10 @@ $$
 
 - [Filtrations and stopping times](../../../../Probability/martingales/stopping-times-and-martingale-problems/filtrations-and-stopping-times.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define a predictable stopping time (used without definition in Meyer, exposé I, N6).
