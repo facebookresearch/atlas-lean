@@ -26,7 +26,7 @@ as ideals of $\widehat R$. Both products with $\widehat R$ denote extension of a
 
 ## Expansion
 
-- Prove that the completion $\widehat R$ of a regular $F$-finite local ring of prime characteristic is regular and $F$-finite (Example 2.1, arXiv p. 3).
+- Prove that the completion $\widehat R$ of a regular $F$-finite local ring of prime characteristic is regular and $F$-finite (Blickle–Mustață–Smith, Example 2.1, arXiv p. 3).
 
 ## Related results
 
