@@ -15,10 +15,7 @@ algebraic groups uses. Real points carry the topology induced by that of $\mathb
 
 ## Expansion
 
-A good expansion has statement pages for Whitney's theorem and for Matsumoto's theorem, each citing the
-sources below with locators. Borel and Tits prove the second (14.4) by reduction to reductive $G$, through
-a minimal parabolic $\mathbb{R}$-subgroup $P$ containing $S$, the connectedness of $(G/P)(\mathbb{R})$ (14.2) and the
-exact homotopy sequence.
+- Prove that for a nonsingular real algebraic variety $X$, the real analytic manifold $X(\mathbb{R})$ has dimension $\dim_x X$ at every $x\in X(\mathbb{R})$ (not covered in Borel and Tits, §14.1, p. 146).
 
 ## Depends on
 
@@ -26,7 +23,9 @@ exact homotopy sequence.
 
 ## Proof depends on
 
-Its proof is that of the sources below, as the Expansion describes.
+- [Finiteness of the path components of real algebraic varieties](real-algebraic-varieties-finite-path-components.md)
+- [Topological dimension of real algebraic varieties](real-algebraic-varieties-topological-dimension.md)
+- [Real analytic manifolds of nonsingular pure-dimensional real algebraic varieties](nonsingular-real-algebraic-varieties-analytic-manifolds.md)
 
 ## Sources
 
