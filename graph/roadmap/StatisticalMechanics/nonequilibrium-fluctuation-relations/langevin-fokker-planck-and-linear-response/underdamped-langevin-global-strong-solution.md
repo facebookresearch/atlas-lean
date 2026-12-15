@@ -1,6 +1,6 @@
 # Global strong solution for the underdamped Langevin SDE
 
-Let $d\geq 1$, let $M,\Gamma\in\mathbb{R}^{d\times d}$ be symmetric positive-definite matrices, and let $V:\mathbb{R}^d\to\mathbb{R}$ be continuously differentiable with globally Lipschitz gradient. On a complete filtered probability space satisfying the usual conditions, let $W$ be a standard $d$-dimensional Brownian motion and let $(Q_0,P_0)$ be square-integrable and $\mathcal{F}_0$-measurable. Then the underdamped Langevin equation
+Let $d\geq 1$, let $M,\Gamma\in\mathbb{R}^{d\times d}$ be symmetric positive-definite matrices, and let $V:\mathbb{R}^d\to\mathbb{R}$ be smooth with globally Lipschitz gradient. On a complete filtered probability space satisfying the usual conditions, let $W$ be a standard $d$-dimensional Brownian motion and let $(Q_0,P_0)$ be square-integrable and $\mathcal{F}_0$-measurable. Then the underdamped Langevin equation
 
 $$
 dQ_t=M^{-1}P_t\,dt,
