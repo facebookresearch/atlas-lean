@@ -27,4 +27,3 @@ Every [Gorenstein local ring](gorenstein-local-ring.md) is a
 
 - The Stacks Project, version a04446e (28 July 2026), Section 47.21 (Gorenstein rings), Definition 47.21.1 and Lemma 47.21.2, <https://stacks.math.columbia.edu/tag/0DW6>.
 - The Stacks Project, version a04446e (28 July 2026), Section 10.104 (Cohen-Macaulay rings), Definition 10.104.6, <https://stacks.math.columbia.edu/tag/00NC>.
-
