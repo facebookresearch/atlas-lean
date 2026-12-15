@@ -12,7 +12,7 @@ Then $\Psi$ is a bijection.
 
 ## Expansion
 
-Prove that $\Psi$ is bijective.
+Prove that $\Psi$ is bijective (Lebl, Exercise 1.4.5).
 
 ## Sources
 
