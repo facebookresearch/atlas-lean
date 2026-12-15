@@ -11,11 +11,12 @@ It is undecidable whether a system of communicating finite-state machines with p
 
 ## Proof depends on
 
-None.
+- [The message reception problem for FIFO automata is undecidable](message-reception-problem-for-fifo-automata-is-undecidable.md)
 
 ## Expansion
 
-The proof reduces the message reception problem for FIFO automata, finite automata that enqueue and dequeue on a single FIFO queue: given such an automaton $\mathcal{A}$ and a message $m$, is there a trace $\tau$ with $\tau \cdot ?m$ a trace of $\mathcal{A}$? This problem is undecidable (Lemma 3.3 of the source, proved from the undecidability of tiling problems in the style of Lewis and Papadimitriou). A FIFO automaton is simulated by a system of three peers whose communication is constrained enough that the system is (language) synchronizable iff $m$ is never received in $\mathcal{A}$. Three peers are needed by this proof: synchronizability forces commutations of sends and receives that prevent a synchronizable two-peer system from simulating a FIFO automaton, and synchronizability of two-peer systems is decidable. For oriented rings, synchronizability coincides with $1$-synchronizability and is decidable (Section 4). A good expansion links a page for the undecidability of the message reception problem for FIFO automata (Lemma 3.3 of the source).
+- For a [FIFO automaton](message-reception-problem-for-fifo-automata-is-undecidable.md) $\mathcal{A}$ and a message $m$ in its alphabet, let $\mathcal{S}''_{\mathcal{A},m}$ be the three-peer system constructed in Sections 3.2–3.4. Prove that $\mathcal{S}''_{\mathcal{A},m}$ is not [language synchronizable](synchronizability-of-communicating-machines.md) if and only if some trace of $\mathcal{A}$ contains $?m$ (Finkel–Lozes, Lemma 3.11).
+- For a FIFO automaton $\mathcal{A}$ that is good for reduction and a message $m$ in its alphabet, prove that the three-peer system $\mathcal{S}''_{\mathcal{A},m}$ constructed in Sections 3.2–3.4 is not [synchronizable](synchronizability-of-communicating-machines.md) if and only if some trace of $\mathcal{A}$ contains $?m$ (Finkel–Lozes, Lemma 3.13).
 
 ## Sources
 
