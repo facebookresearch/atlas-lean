@@ -13,6 +13,8 @@ then $f_1, \ldots, f_r$ is $M$-quasi-regular.
 
 ## Expansion
 
+- Define the tensor product $N \otimes_R M$ of $R$-modules.
+- Define the homology of a complex of $R$-modules (Stacks Tag 010V).
 - Define $M$-quasi-regular sequences (Stacks Tag 061P).
 - Prove that $M$-$H_1$-regularity of $f_1, \ldots, f_{r-1}, f$ and of $f_1, \ldots, f_{r-1}, g$ gives it for $f_1, \ldots, f_{r-1}, fg$ (Stacks Tag 062G).
 - Prove that $M$-$H_1$-regularity is preserved under flat base change (Stacks Tag 062H).
