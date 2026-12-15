@@ -662,7 +662,6 @@ private lemma aemeasurable_siteSeq (hX : IsBernoulliSiteModel X q P) :
 -- The first mutated base and the distances are independent with geometric laws.
 private lemma hasLaw_siteSeq (hX : IsBernoulliSiteModel X q P) (hq : q ≠ 0) :
     HasLaw (fun ω => siteSeq X ω) (Measure.infinitePi (siteLaw q)) P := by
-  have := hX.isProbabilityMeasure
   have := isProbabilityMeasure_siteLaw q
   refine ⟨hX.aemeasurable_siteSeq, measure_eq_of_prefix fun k v => ?_⟩
   have hpi : {y : ℕ → ℕ | ∀ i < k, y i = v i} = (↑(Finset.range k) : Set ℕ).pi fun i => {v i} := by
