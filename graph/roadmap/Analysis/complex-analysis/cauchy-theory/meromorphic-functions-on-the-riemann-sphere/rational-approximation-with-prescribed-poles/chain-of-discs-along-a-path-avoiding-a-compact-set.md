@@ -2,7 +2,6 @@
 
 Let $K\subset\mathbb C$ be [compact](../../../../../Topology/compactness/compact-subsets/compact-subset.md) and let $p,q\in\mathbb C\setminus K$ lie in the same [component](../../../../../Topology/general-topology/connectedness/connected-space.md) of $\widehat{\mathbb C}\setminus K$. Then there exist an integer $n\ge 1$, points $z_1,\dots,z_n\in\mathbb C$ with $z_1=p$ and $z_n=q$, and a real number $r>0$ such that $z_{j+1}$ lies in the open disc in $\mathbb C$ of radius $r$ about $z_j$ for each $j=1,\dots,n-1$, and the open disc in $\mathbb C$ of radius $2r$ about $z_j$ is disjoint from $K$ for each $j=1,\dots,n$.
 
-**Proof.** The component of $\widehat{\mathbb C}\setminus K$ is open and connected, hence path connected, so a path joins $p$ to $q$ avoiding $\infty$; the path is compact and stays a positive distance from $K$, so finitely many such discs cover it.
 
 ## Depends on
 
