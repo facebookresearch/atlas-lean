@@ -1,5 +1,6 @@
 # Density Matrices, Fidelity and Purification Alignment
 
+- [Density matrix](is-density-matrix.md)
 - [Density matrices, pure states and reduced states](density-matrices-and-reduced-states.md)
 - [Trace norm and trace distance](trace-norm-and-trace-distance.md)
 - [Fidelity of positive semidefinite matrices](root-fidelity.md)
