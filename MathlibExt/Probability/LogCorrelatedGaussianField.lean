@@ -62,8 +62,10 @@ Source: [N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum
 (§3.2, (3.1)–(3.3), pp. 77–78)][berestycki2024gff]. There `D` is a bounded domain and `g` is
 continuous on the closure `D̄ × D̄`; the covariance is the double integral `K(f₁, f₂)` (3.2); the
 field is indexed by the Hilbert-space completion of the test functions under `K`; and `K` is
-assumed strictly positive definite on test functions. The definition here asks for none of
-the last three: `g` need only be continuous on `D × D`, as on the planned page.
+assumed strictly positive definite on test functions. The definition keeps the bounded domain
+(without connectedness) and the covariance (3.2), written as an iterated integral, but not the
+rest: `g` need only be continuous on `D × D`, as on the planned page; the field is indexed by the
+test functions themselves; and `K` need not be strictly positive definite.
 
 Source: [R. Rhodes and V. Vargas, *Gaussian multiplicative chaos and applications: a review*
 (§2.3, (2.12), p. 13)][rhodes2013gmc]. There `D` is an open subset of `ℝ^d` and the kernel is
