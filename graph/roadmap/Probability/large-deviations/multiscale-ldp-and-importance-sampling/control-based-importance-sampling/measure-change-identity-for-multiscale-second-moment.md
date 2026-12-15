@@ -1,6 +1,6 @@
 # Measure-change identity for the multiscale second moment
 
-Fix $T > 0$, integers $d \ge 1$ and $m \ge 1$, $\varepsilon > 0$, $\delta > 0$, $t \in [0, T]$ and $x \in \mathbb{R}^d$. Consider the [locally periodic multiscale small-noise diffusion](../multiscale-and-interacting-particle-ldp/dupuis-spiliopoulos-multiscale-ldp.md) with coefficients $b$, $c$, $\sigma$ satisfying the conditions for a unique strong solution, driven by an $\mathbb{R}^m$-valued [Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) $W$, with $\sigma(x, y)$ a $d \times m$ matrix. Let $h : \mathbb{R}^d \to \mathbb{R}$ be bounded and continuous, and let $\bar{u} : [t, T] \times \mathbb{R}^d \times \mathbb{T}^d \to \mathbb{R}^m$ be uniformly bounded and measurable. Let $X^\varepsilon$ be the original process started from $x$ at time $t$, and let $\bar{X}^\varepsilon$ solve $\bar{X}^\varepsilon(t) = x$ and
+Fix $T > 0$, integers $d \ge 1$ and $m \ge 1$, $\varepsilon > 0$, $\delta > 0$, $t \in [0, T]$ and $x \in \mathbb{R}^d$. Consider the locally periodic multiscale small-noise diffusion with coefficients $b$, $c$, $\sigma$ satisfying the conditions for a unique strong solution, driven by an $\mathbb{R}^m$-valued [Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md) $W$, with $\sigma(x, y)$ a $d \times m$ matrix. Let $h : \mathbb{R}^d \to \mathbb{R}$ be bounded and continuous, and let $\bar{u} : [t, T] \times \mathbb{R}^d \times \mathbb{T}^d \to \mathbb{R}^m$ be uniformly bounded and measurable. Let $X^\varepsilon$ be the original process started from $x$ at time $t$, and let $\bar{X}^\varepsilon$ solve $\bar{X}^\varepsilon(t) = x$ and
 
 $$
 d\bar{X}^\varepsilon(s) = \left[\frac{\varepsilon}{\delta}b + c\right](\bar{X}^\varepsilon(s), \bar{X}^\varepsilon(s)/\delta) ds + \sigma(\bar{X}^\varepsilon(s), \bar{X}^\varepsilon(s)/\delta)\left[\sqrt{\varepsilon} dW(s) - \bar{u}(s, \bar{X}^\varepsilon(s), \bar{X}^\varepsilon(s)/\delta) ds\right]
@@ -21,12 +21,15 @@ $$
 ## Depends on
 
 - [Multidimensional Brownian motion](../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
-- [Performance guarantee and asymptotic optimality of subsolution importance sampling](asymptotic-optimality-of-subsolution-importance-sampling.md)
-- [Dupuis–Spiliopoulos large deviation principle for multiscale diffusions](../multiscale-and-interacting-particle-ldp/dupuis-spiliopoulos-multiscale-ldp.md)
 
 ## Proof depends on
 
 - [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md)
+
+## Expansion
+
+1. Define the locally periodic multiscale small-noise diffusion with coefficients $b$, $c$, $\sigma$ (Section 3.1).
+2. Define the importance sampling measure $\bar{\mathrm{P}}^\varepsilon$ induced by the control $\bar u$ (Section 2.1).
 
 ## Sources
 

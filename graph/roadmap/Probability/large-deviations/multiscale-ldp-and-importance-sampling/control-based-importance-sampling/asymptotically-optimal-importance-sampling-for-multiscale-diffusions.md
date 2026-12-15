@@ -32,8 +32,7 @@ and is **asymptotically optimal** (decay rate $2\rho_1$) whenever $\bar{U}(0, x_
 
 ## Expansion
 
-1. Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ that the source states without details for the cell-corrected control, deferring to Dupuis and Spiliopoulos (tightness and the relaxed-control limit in Regime 1, with the time-dependent drift and the extra running term).
-2. Prove the regular-set version of the performance bound, for terminal costs equal to $0$ on a regular set and $+\infty$ off it.
+1. Prove the limiting variational lower bound for $Q^\varepsilon(t, x; \bar{u})$ assumed in [Subsolution comparison for the multiscale variational limit](subsolution-comparison-for-multiscale-variational-limit.md), for the cell-corrected control $v^*$ (used without proof in Section 4, proof of Theorem 4.1).
 
 ## Sources
 
