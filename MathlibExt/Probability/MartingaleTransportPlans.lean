@@ -10,12 +10,14 @@ module
 
 public import MathlibExt.MeasureTheory.OptimalTransport.MongeKantorovich
 public import MathlibExt.Probability.RegularConditionalDistribution
+public import Mathlib.Data.EReal.Basic
 import Mathlib.Probability.Kernel.CompProdEqIff
 import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 
 /-! # Martingale transport plans on the real line -/
 
 open MeasureTheory ProbabilityTheory Filter Set
+open scoped ENNReal
 open MathlibExt.Analysis.OptimalTransportWanted.Analysis (Couplings mem_couplings_iff)
 open MathlibExt.MeasureTheory.OptimalTransport.KantorovichWanted (IsCoupling)
 
@@ -160,5 +162,133 @@ public theorem mem_iff_bounded_tests (μ ν : Measure ℝ) [IsProbabilityMeasure
       ∀ g : ℝ → ℝ, Measurable g → (∃ M : ℝ, ∀ x, |g x| ≤ M) →
         (∫ p, g p.1 * (p.2 - p.1) ∂π) = 0 := by
   exact and_congr (paired_iff ⟨μ, inferInstance⟩ ⟨ν, inferInstance⟩ π) Iff.rfl
+
+/-- **Sufficiently integrable martingale transport costs.** A Borel cost $c$ satisfies the
+sufficient integrability condition for marginals $\mu,\nu$ when there are integrable functions
+$a,b$ such that $c(x,y) \ge a(x)+b(y)$ everywhere.
+
+Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
+martingale constraints* (§1.1, p. 1 of arXiv v2)][beiglboeck2016martingale]. -/
+public def IsAdmissibleMartingaleCost (μ ν : Measure ℝ) (c : ℝ × ℝ → ℝ) : Prop :=
+  Measurable c ∧ ∃ a b : ℝ → ℝ, Integrable a μ ∧ Integrable b ν ∧
+    ∀ p : ℝ × ℝ, a p.1 + b p.2 ≤ c p
+
+/-- **Extended-real cost of a martingale transport plan.** The cost of a measure $\pi$ is the
+canonical signed extended integral
+$\int c\,d\pi = \int c^+\,d\pi - \int c^-\,d\pi$ in `EReal`. For a cost satisfying
+`IsAdmissibleMartingaleCost` and a coupling of the named marginals, the negative part is finite,
+so this value lies in $(-\infty,+\infty]`; see `martingaleTransportCost_ne_bot`.
+
+Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
+martingale constraints* (§1.1, pp. 1–2 of arXiv v2)][beiglboeck2016martingale].
+
+The positive-part-minus-negative-part `EReal` encoding is derived here. -/
+public noncomputable def martingaleTransportCost (c : ℝ × ℝ → ℝ)
+    (π : Measure (ℝ × ℝ)) : EReal :=
+  (↑(∫⁻ p, ENNReal.ofReal (c p) ∂π) : EReal) -
+    (↑(∫⁻ p, ENNReal.ofReal (-c p) ∂π) : EReal)
+
+/-- **The zero cost integrates to zero.**
+
+Derived here from the extended-real cost convention. -/
+@[simp]
+public theorem martingaleTransportCost_zero (π : Measure (ℝ × ℝ)) :
+    martingaleTransportCost (fun _ => 0) π = 0 := by
+  simp [martingaleTransportCost]
+
+/-- **The sufficient integrability condition makes every coupling cost well defined.** For a
+coupling $\pi$ and a cost bounded below by a sum of marginal-integrable functions, the negative
+part of the cost is finite. Hence `martingaleTransportCost c π` is never $-\infty$.
+
+Derived here from the sufficient integrability condition and the two marginal identities. -/
+public theorem martingaleTransportCost_ne_bot {μ ν : Measure ℝ}
+    {c : ℝ × ℝ → ℝ} (hc : IsAdmissibleMartingaleCost μ ν c)
+    {π : Measure (ℝ × ℝ)} (hπ : π ∈ Couplings μ ν) :
+    martingaleTransportCost c π ≠ ⊥ := by
+  rcases hc.2 with ⟨a, b, ha, hb, hab⟩
+  obtain ⟨_, hm, hn⟩ := hπ
+  change π.fst = μ at hm
+  change π.snd = ν at hn
+  have haπ : Integrable (fun p : ℝ × ℝ => a p.1) π :=
+    (hm ▸ ha : Integrable a π.fst).comp_measurable measurable_fst
+  have hbπ : Integrable (fun p : ℝ × ℝ => b p.2) π :=
+    (hn ▸ hb : Integrable b π.snd).comp_measurable measurable_snd
+  have hsum : Integrable (fun p : ℝ × ℝ => a p.1 + b p.2) π := haπ.add hbπ
+  have hneg : (∫⁻ p, ENNReal.ofReal (-c p) ∂π) ≠ ∞ := by
+    refine (lt_of_le_of_lt (lintegral_mono fun p => ?_) hsum.hasFiniteIntegral).ne
+    change ENNReal.ofReal (-c p) ≤ ‖a p.1 + b p.2‖ₑ
+    rw [← ofReal_norm]
+    apply ENNReal.ofReal_le_ofReal
+    exact (neg_le_neg (hab p)).trans (neg_le_abs _)
+  rw [martingaleTransportCost, sub_eq_add_neg, EReal.add_ne_bot_iff]
+  constructor
+  · exact EReal.coe_ennreal_ne_bot _
+  · intro h
+    exact hneg (EReal.coe_ennreal_eq_top_iff.mp (EReal.neg_eq_bot_iff.mp h))
+
+/-- **Value of the martingale optimal transport problem.** For real probability measures with
+finite first moments and an admissible cost, $C_M(\mu,\nu)$ is the infimum of the extended-real
+cost over `martingaleTransportPlans μ ν hμ hν`. If there is no martingale coupling, the infimum
+of the empty family is $+\infty$.
+
+Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
+martingale constraints* (§1.1, equation (2), p. 2 of arXiv v2)][beiglboeck2016martingale]. -/
+public noncomputable def martingaleOptimalTransportValue (μ ν : Measure ℝ)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun y : ℝ => y) ν)
+    (c : ℝ × ℝ → ℝ) (_hc : IsAdmissibleMartingaleCost μ ν c) : EReal :=
+  ⨅ π : {π // π ∈ (martingaleTransportPlans μ ν hμ hν).val},
+    martingaleTransportCost c π.1
+
+/-- **Optimal martingale transport plan.** A martingale transport plan is optimal when its
+extended-real cost attains `martingaleOptimalTransportValue`.
+
+Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
+martingale constraints* (§1.1, equation (2), p. 2 of arXiv v2)][beiglboeck2016martingale]. -/
+public noncomputable def IsOptimalMartingaleTransportPlan (μ ν : Measure ℝ)
+    [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
+    (hμ : Integrable (fun x : ℝ => x) μ) (hν : Integrable (fun y : ℝ => y) ν)
+    (c : ℝ × ℝ → ℝ) (hc : IsAdmissibleMartingaleCost μ ν c)
+    (π : Measure (ℝ × ℝ)) : Prop :=
+  π ∈ (martingaleTransportPlans μ ν hμ hν).val ∧
+    martingaleTransportCost c π = martingaleOptimalTransportValue μ ν hμ hν c hc
+
+/-- **Competitors for martingale transport.** A finite measure $\alpha'$ is a competitor of a
+finite measure $\alpha$ when both have a finite first moment in the second coordinate, their two
+marginals agree, and regular conditional distributions of the second coordinate given the first
+have the same barycenter almost everywhere. Integrability of both conditional identity functions
+is recorded explicitly so that their Bochner integrals do not use Mathlib's zero value for a
+nonintegrable function.
+
+Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
+martingale constraints* (§1.4, Definition 1.10, p. 8 of arXiv v2)][beiglboeck2016martingale]. -/
+public noncomputable def IsMartingaleCompetitor (α α' : Measure (ℝ × ℝ)) : Prop :=
+  α univ ≠ ∞ ∧ α' univ ≠ ∞ ∧
+    Integrable Prod.snd α ∧ Integrable Prod.snd α' ∧
+    α.fst = α'.fst ∧ α.snd = α'.snd ∧
+      ∃ κ κ' : Kernel ℝ ℝ,
+        IsRegularConditionalDistribution κ Prod.snd Prod.fst α ∧
+        IsRegularConditionalDistribution κ' Prod.snd Prod.fst α' ∧
+        ∀ᵐ x ∂α.fst,
+          Integrable (fun y : ℝ => y) (κ x) ∧
+          Integrable (fun y : ℝ => y) (κ' x) ∧
+          (∫ y, y ∂(κ x)) = ∫ y, y ∂(κ' x)
+
+/-- **Every finite measure with a finite second-coordinate first moment competes with itself.**
+
+Derived here by using the canonical regular conditional distribution twice. -/
+public theorem isMartingaleCompetitor_refl (α : Measure (ℝ × ℝ))
+    [IsFiniteMeasure α] (hα : Integrable Prod.snd α) : IsMartingaleCompetitor α α := by
+  let κ := condDistrib Prod.snd Prod.fst α
+  refine ⟨measure_ne_top α univ, measure_ne_top α univ, hα, hα, rfl, rfl, κ, κ,
+    condDistrib_isRegularConditionalDistribution measurable_fst measurable_snd,
+    condDistrib_isRegularConditionalDistribution measurable_fst measurable_snd, ?_⟩
+  have hjoint : Integrable Prod.snd (α.map (fun p => (p.1, p.2))) := by
+    change Integrable Prod.snd (α.map id)
+    rwa [Measure.map_id]
+  have hi := hjoint.condDistrib_ae_map (X := Prod.fst) (Y := Prod.snd)
+    measurable_fst.aemeasurable measurable_snd.aemeasurable
+  filter_upwards [hi] with x hx
+  exact ⟨hx, hx, rfl⟩
 
 end WantedExt.Probability.MartingaleTransportPlans
