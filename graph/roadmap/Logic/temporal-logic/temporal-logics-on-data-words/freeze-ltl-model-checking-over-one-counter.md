@@ -24,7 +24,6 @@ By contrast, over deterministic one-counter automata, model checking these logic
 - [LTL with registers](ltl-with-registers.md)
 - [Model checking one-counter automata against LTL with registers](model-checking-one-counter-automata-against-ltl-with-registers.md)
 - [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
-- [m-complete for the recursively enumerable sets](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md)
 - [Polynomial space for decision problems](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
 - [Polynomial-time many-one reducibility](../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/polytime-many-one.md)
 
