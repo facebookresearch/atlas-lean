@@ -1,6 +1,6 @@
 # Fair vaccine allocation minimizes the endemic-threshold eigenvalue in a two-group model
 
-**Setting.** Extend the [reinfection model with waning immunity and recurrent vaccination](endemic-threshold-and-mean-stationary-susceptibility.md) to $L$ groups with population fractions $p_\ell$, an irreducible symmetric contact matrix $\Gamma = (\gamma_{\ell\ell'})$ and group-specific inter-dose times $T_\ell$. With the same law of susceptibility curves $\sigma$ in all groups, the mean susceptibility of group $\ell$ at the disease-free equilibrium is $\Sigma_\ell = \mathbb{E}[\int_0^{T_\ell}\sigma(a)\,da]/\mathbb{E}[T_\ell]$, and an infective of group $\ell$ causes on average $R_0 m_{\ell\ell'}$ infections in group $\ell'$, with
+**Setting.** Extend the [reinfection model with waning immunity and recurrent vaccination](../../../../sir-seir-and-sis-models/sir-model-with-leaky-vaccine-reinfection/model.md) to $L$ groups with population fractions $p_\ell$, an irreducible symmetric contact matrix $\Gamma = (\gamma_{\ell\ell'})$ and group-specific inter-dose times $T_\ell$. With the same law of susceptibility curves $\sigma$ in all groups, the mean susceptibility of group $\ell$ at the disease-free equilibrium is $\Sigma_\ell = \mathbb{E}[\int_0^{T_\ell}\sigma(a)\,da]/\mathbb{E}[T_\ell]$, and an infective of group $\ell$ causes on average $R_0 m_{\ell\ell'}$ infections in group $\ell'$, with
 
 $$
 m_{\ell\ell'} = p_{\ell'}\,\gamma_{\ell\ell'}\,\Sigma_{\ell'} .
@@ -34,7 +34,8 @@ the analogue of the classical critical coverage $(1 - 1/R_0)/E$ with vaccine eff
 
 ## Depends on
 
-- [Endemic threshold of a reinfection model with waning immunity and recurrent vaccination](endemic-threshold-and-mean-stationary-susceptibility.md)
+- [The reinfection model with waning immunity and recurrent vaccination](../../../../sir-seir-and-sis-models/sir-model-with-leaky-vaccine-reinfection/model.md)
+- [The stationary mean susceptibility](../../../../sir-seir-and-sis-models/sir-model-with-leaky-vaccine-reinfection/stationary-susc.md), whose group-wise form is $\Sigma_\ell$
 - [Basic reproduction number of the next-generation matrix](../../../../reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/r0.md)
 
 ## Proof sketch
