@@ -49,8 +49,9 @@ finite-dimensional real inner product space, the volume `Φ_K (z)` of the polar 
 `K - z` is infinitely differentiable on the interior of `K`.
 
 Source: [M. Meyer and E. Werner, *The Santaló-regions of a convex body* (page 4, the proof of
-Proposition 1 (iii); arXiv version 1)][meyer1998santalo] asserts that this function is continuous
-on the interior with continuous partial derivatives of all orders; the graph page cites
+Proposition 1 (iii); arXiv version 1)][meyer1998santalo] asserts that `n` times this function
+(their `F`, by formula (1) on page 3) is continuous on the interior with continuous partial
+derivatives of all orders. Meyer and Werner do not prove it. The graph page cites
 [R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (§10.5, Theorem 10.5.7,
 pp. 545–547)][schneider2014convex], which was not read here. -/
 public theorem_wanted santaloFunction_contDiffOn {K : Set E} (hK : IsCompact K)
@@ -64,14 +65,14 @@ barycenter of the polar of the translate `K - z` is at the origin, that is `∫ 
 `(K - z)°`.
 
 Source: [M. Meyer and E. Werner, *The Santaló-regions of a convex body* (page 2; arXiv version
-1)][meyer1998santalo] states that, when the Santaló point is at the origin, the origin is the center
-of mass of the polar body; the graph page cites
-[R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (§10.5, Theorem 10.5.7,
-pp. 545–547)][schneider2014convex] and M. Meyer and A. Pajor, *On the Blaschke–Santaló inequality*,
-Arch. Math. 55 (1990), 82–93, Lemma 1, neither of which was read here. -/
+1)][meyer1998santalo] states the forward direction: when the Santaló point is at the origin, the
+origin is the center of mass of the polar body. Meyer and Werner do not state the converse, and
+they prove neither direction. The graph page cites [R. Schneider, *Convex Bodies: The
+Brunn–Minkowski Theory* (§10.5, Theorem 10.5.7, pp. 545–547)][schneider2014convex] and M. Meyer
+and A. Pajor, *On the Blaschke–Santaló inequality*, Arch. Math. 55 (1990), 82–93, Lemma 1, neither
+of which was read here. -/
 public theorem_wanted isSantaloPoint_iff_integral_polarSet_eq_zero {K : Set E}
-    (hK : IsCompact K) (hconv : Convex ℝ K) (hint : (interior K).Nonempty) {z : E}
-    (hz : z ∈ interior K) :
+    (hK : IsCompact K) (hconv : Convex ℝ K) {z : E} (hz : z ∈ interior K) :
     IsSantaloPoint K z ↔ ∫ y in polarSet ((fun x => x - z) '' K), y = 0
 
 end MathlibExt.Geometry.SantaloPointWanted

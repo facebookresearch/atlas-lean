@@ -15,6 +15,7 @@ open MeasureTheory Metric Set
 open scoped Pointwise
 open MetaMathlibExt (polarSet polarSet_closedUnitBall)
 open MathlibExt.Geometry.Convex MathlibExt.MeasureTheory
+open MathlibExt.Analysis.Convex.Straszewicz (suppFunc)
 
 namespace MathlibExtTest.Geometry.Convex.SantaloPoint
 
@@ -30,19 +31,31 @@ private theorem ball_interior : (interior (closedBall (0 : E2) 1)).Nonempty :=
 private theorem ball_symm : -closedBall (0 : E2) 1 = closedBall 0 1 := by
   ext x; simp
 
--- The support function of the closed unit ball is the norm.
-private theorem supportFunction_ball (y : E2) :
-    supportFunction (closedBall (0 : E2) 1) y = ‖y‖ := by
+-- The support function of the closed unit ball is the norm, in the direction `y`.
+private theorem suppFunc_ball (y : E2) :
+    suppFunc (closedBall (0 : E2) 1) (innerSL ℝ y) = ‖y‖ := by
+  have hbdd : BddAbove ((fun x => (innerSL ℝ y) x) '' closedBall (0 : E2) 1) :=
+    ((isCompact_closedBall (0 : E2) 1).image (innerSL ℝ y).continuous).bddAbove
   apply le_antisymm
-  · simpa using supportFunction_le_mul_norm ball_nonempty (R := 1) subset_rfl y
+  · refine csSup_le (ball_nonempty.image _) ?_
+    rintro _ ⟨x, hx, rfl⟩
+    have hx' : ‖x‖ ≤ 1 := by simpa using hx
+    change (innerSL ℝ y) x ≤ ‖y‖
+    rw [innerSL_apply_apply, real_inner_comm]
+    calc inner ℝ x y ≤ ‖x‖ * ‖y‖ := real_inner_le_norm x y
+      _ ≤ 1 * ‖y‖ := mul_le_mul_of_nonneg_right hx' (norm_nonneg y)
+      _ = ‖y‖ := one_mul _
   · by_cases hy : y = 0
     · subst hy
-      simp [supportFunction_zero (isCompact_closedBall (0 : E2) 1) ball_nonempty]
+      calc ‖(0 : E2)‖ = 0 := norm_zero
+        _ = (innerSL ℝ (0 : E2)) 0 := by simp
+        _ ≤ suppFunc (closedBall (0 : E2) 1) (innerSL ℝ (0 : E2)) := le_csSup hbdd ⟨0, by simp, rfl⟩
     · have hn : 0 < ‖y‖ := norm_pos_iff.mpr hy
       have hmem : ‖y‖⁻¹ • y ∈ closedBall (0 : E2) 1 := by
         rw [mem_closedBall_zero_iff, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ hn.ne']
-      have := inner_le_supportFunction (isCompact_closedBall (0 : E2) 1) hmem y
-      rw [real_inner_smul_left, real_inner_self_eq_norm_sq] at this
+      have : (innerSL ℝ y) (‖y‖⁻¹ • y) ≤ suppFunc (closedBall (0 : E2) 1) (innerSL ℝ y) :=
+        le_csSup hbdd ⟨‖y‖⁻¹ • y, hmem, rfl⟩
+      rw [innerSL_apply_apply, real_inner_smul_right, real_inner_self_eq_norm_sq] at this
       have e : ‖y‖⁻¹ * ‖y‖ ^ 2 = ‖y‖ := by field_simp
       simpa [e] using this
 
@@ -50,13 +63,27 @@ private theorem supportFunction_ball (y : E2) :
 example (y : E2) :
     y ∈ polarSet ((fun x => x - 0) '' closedBall (0 : E2) 1) ↔ ‖y‖ ≤ 1 := by
   rw [mem_polarSet_translate_iff (isCompact_closedBall (0 : E2) 1) ball_nonempty,
-    supportFunction_ball]
+    suppFunc_ball]
   simp
 
 -- At the center, `Φ_K` is the volume of the unit ball, as the unit ball is self-polar.
 example : santaloFunction (closedBall (0 : E2) 1) 0 = volume.real (closedBall (0 : E2) 1) := by
   unfold santaloFunction
   simp [polarSet_closedUnitBall]
+
+-- The translate is by `-z`, not `+z`: the ball of radius one about `z` has the same `Φ` at its
+-- center `z` as the unit ball at the origin, whatever `z` is.
+example (z : E2) :
+    santaloFunction (closedBall z 1) z = volume.real (closedBall (0 : E2) 1) := by
+  have h : (fun x : E2 => x - z) '' closedBall z 1 = closedBall 0 1 := by
+    ext y
+    constructor
+    · rintro ⟨x, hx, rfl⟩
+      simpa [mem_closedBall, dist_eq_norm] using hx
+    · intro hy
+      exact ⟨y + z, by simpa [mem_closedBall, dist_eq_norm] using hy, by simp⟩
+  unfold santaloFunction
+  rw [h, polarSet_closedUnitBall]
 
 -- `Φ_K` is positive at the center, as the polar there has positive volume.
 example : 0 < santaloFunction (closedBall (0 : E2) 1) 0 := by

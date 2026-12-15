@@ -8,12 +8,14 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.Analysis.Convex.Straszewicz
 public import MathlibExt.Analysis.InnerProductSpace.PolarSet
-public import MathlibExt.Geometry.Convex.SupportFunction
 public import MathlibExt.MeasureTheory.Integral.ExpNegHomogeneous
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+import Mathlib.Analysis.InnerProductSpace.Continuous
 import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.Analysis.LocallyConvex.Separation
+import Mathlib.Topology.Order.Compact
 
 /-!
 # The Santaló point of a convex body
@@ -40,13 +42,16 @@ minimum point, the Santaló point of `K`.
 
 ## Method
 
-With the support function `h_K`, the polar `(K - z)°` is the sublevel set `{h_K - ⟪z, ·⟫ ≤ 1}` of
-a positively homogeneous gauge, so `n! * Φ_K (z) = ∫ exp (⟪z, y⟫ - h_K y) dy`
-(`MathlibExt.MeasureTheory.lintegral_exp_neg_of_homogeneous`). The integrand is a strictly convex
-function of `z` for every `y` off a hyperplane, which gives the strict convexity; Fatou's lemma
-makes the integral lower semicontinuous in `z`, and it is infinite at a boundary point, where the
-polar contains a half-line's worth of disjoint balls. A lower semicontinuous function attains its
-minimum on the compact set `K`; the infinite boundary values put the minimum in the interior.
+With the support function `h_K = suppFunc K (innerSL ℝ ·)` of
+`MathlibExt.Analysis.Convex.Straszewicz.suppFunc`, the polar `(K - z)°` is the sublevel set
+`{h_K - ⟪z, ·⟫ ≤ 1}` of a positively homogeneous gauge, so
+`n! * Φ_K (z) = ∫ exp (⟪z, y⟫ - h_K y) dy`
+(`MathlibExt.MeasureTheory.lintegral_exp_neg_of_homogeneous`). For `z ≠ z'` the integrand is
+strictly convex along `[z, z']` for every `y` off the hyperplane `⟪z - z', y⟫ = 0`, which gives the
+strict convexity. Fatou's lemma makes the integral lower semicontinuous in `z`, and it is infinite
+at a boundary point, where the polar contains infinitely many disjoint balls of a fixed radius. A
+lower semicontinuous function attains its minimum on the compact set `K`; the infinite boundary
+values put the minimum in the interior.
 
 The smoothness of `Φ_K` and the characterization of the Santaló point by the barycenter of the
 polar are not proved here; they are stated in `WantedExt.Geometry.SantaloPointWanted`.
@@ -67,26 +72,138 @@ polar are not proved here; they are stated in `WantedExt.Geometry.SantaloPointWa
 open MeasureTheory Set Metric Module
 open MetaMathlibExt (polarSet)
 open MathlibExt.MeasureTheory
+open MathlibExt.Analysis.Convex.Straszewicz (suppFunc suppFunc_continuous)
 open scoped ENNReal Pointwise
 
 namespace MathlibExt.Geometry.Convex
+
+section Support
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
+
+-- Every point of a compact set is below its support function, in the direction `y`.
+private theorem inner_le_suppFunc (hK : IsCompact K) {x : E} (hx : x ∈ K) (y : E) :
+    inner ℝ x y ≤ suppFunc K (innerSL ℝ y) := by
+  have h := le_csSup ((hK.image (innerSL ℝ y).continuous).bddAbove) ⟨x, hx, rfl⟩
+  rw [innerSL_apply_apply, real_inner_comm] at h
+  exact h
+
+-- The support function of a nonempty set is the least upper bound of the inner products.
+private theorem suppFunc_le_of_inner_le (hne : K.Nonempty) {y : E} {c : ℝ}
+    (h : ∀ x ∈ K, inner ℝ x y ≤ c) : suppFunc K (innerSL ℝ y) ≤ c :=
+  csSup_le (hne.image _) (by
+    rintro _ ⟨x, hx, rfl⟩
+    change (innerSL ℝ y) x ≤ c
+    rw [innerSL_apply_apply, real_inner_comm]
+    exact h x hx)
+
+-- The support function is positively homogeneous.
+private theorem suppFunc_innerSL_smul (hK : IsCompact K) (hne : K.Nonempty) {t : ℝ} (ht : 0 < t)
+    (y : E) : suppFunc K (innerSL ℝ (t • y)) = t * suppFunc K (innerSL ℝ y) := by
+  apply le_antisymm
+  · refine suppFunc_le_of_inner_le hne fun x hx => ?_
+    rw [real_inner_smul_right]
+    exact mul_le_mul_of_nonneg_left (inner_le_suppFunc hK hx y) ht.le
+  · have h := suppFunc_le_of_inner_le hne (y := y) (c := t⁻¹ * suppFunc K (innerSL ℝ (t • y)))
+      fun x hx => by
+        have := inner_le_suppFunc hK hx (t • y)
+        rw [real_inner_smul_right] at this
+        rw [mul_comm, ← div_eq_mul_inv, le_div_iff₀ ht, mul_comm]
+        exact this
+    calc t * suppFunc K (innerSL ℝ y)
+        ≤ t * (t⁻¹ * suppFunc K (innerSL ℝ (t • y))) := mul_le_mul_of_nonneg_left h ht.le
+      _ = suppFunc K (innerSL ℝ (t • y)) := by field_simp
+
+-- The support function is subadditive.
+private theorem suppFunc_innerSL_add_le (hK : IsCompact K) (hne : K.Nonempty) (y₁ y₂ : E) :
+    suppFunc K (innerSL ℝ (y₁ + y₂)) ≤
+      suppFunc K (innerSL ℝ y₁) + suppFunc K (innerSL ℝ y₂) := by
+  refine suppFunc_le_of_inner_le hne fun x hx => ?_
+  rw [inner_add_right]
+  exact add_le_add (inner_le_suppFunc hK hx y₁) (inner_le_suppFunc hK hx y₂)
+
+-- The support function of a compact set is continuous in the direction.
+private theorem continuous_suppFunc_innerSL (hK : IsCompact K) :
+    Continuous fun y : E => suppFunc K (innerSL ℝ y) := by
+  rcases K.eq_empty_or_nonempty with rfl | hne
+  · simp only [suppFunc, Set.image_empty, Real.sSup_empty]
+    exact continuous_const
+  · exact (suppFunc_continuous hK hne).comp (innerSL ℝ : E →L[ℝ] StrongDual ℝ E).continuous
+
+-- The support function at the origin is zero.
+private theorem suppFunc_innerSL_zero (hK : IsCompact K) (hne : K.Nonempty) :
+    suppFunc K (innerSL ℝ (0 : E)) = 0 := by
+  have h := suppFunc_innerSL_smul hK hne (t := 2) two_pos (0 : E)
+  rw [smul_zero] at h
+  linarith
+
+-- A set inside the closed ball of radius `R` has support function at most `R * ‖y‖`.
+private theorem suppFunc_innerSL_le_mul_norm (hne : K.Nonempty) {R : ℝ}
+    (hR : K ⊆ closedBall 0 R) (y : E) : suppFunc K (innerSL ℝ y) ≤ R * ‖y‖ :=
+  suppFunc_le_of_inner_le hne fun x hx => by
+    have hx' : ‖x‖ ≤ R := by simpa using hR hx
+    calc inner ℝ x y ≤ ‖x‖ * ‖y‖ := real_inner_le_norm x y
+      _ ≤ R * ‖y‖ := mul_le_mul_of_nonneg_right hx' (norm_nonneg y)
+
+-- A set that contains the closed ball of radius `r` about `z` has `h_K y - ⟪z, y⟫ ≥ r * ‖y‖`.
+private theorem mul_norm_le_suppFunc_innerSL_sub (hK : IsCompact K) {z : E} {r : ℝ}
+    (hr : 0 ≤ r) (hball : closedBall z r ⊆ K) (y : E) :
+    r * ‖y‖ ≤ suppFunc K (innerSL ℝ y) - inner ℝ z y := by
+  by_cases hy : y = 0
+  · subst hy
+    simp only [norm_zero, mul_zero, inner_zero_right, sub_zero]
+    rw [suppFunc_innerSL_zero hK ⟨z, hball (mem_closedBall_self hr)⟩]
+  · have hn : 0 < ‖y‖ := norm_pos_iff.mpr hy
+    have hmem : z + (r / ‖y‖) • y ∈ closedBall z r := by
+      rw [mem_closedBall_iff_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs,
+        abs_of_nonneg (by positivity)]
+      field_simp
+      exact le_rfl
+    have := inner_le_suppFunc hK (hball hmem) y
+    rw [inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq] at this
+    have e : r / ‖y‖ * ‖y‖ ^ 2 = r * ‖y‖ := by field_simp
+    linarith
+
+/-- **The polar of a translate through the support function.** For a nonempty compact set `K` in
+a real inner product space and points `z` and `y`, the point `y` lies in the polar of the translate
+`K - z` when `h_K (y) - ⟪z, y⟫ ≤ 1`, and only then, where `h_K (y)` is the support function
+`suppFunc K` of `K` at the functional `⟪·, y⟫`.
+
+Source: derived here. -/
+theorem mem_polarSet_translate_iff (hK : IsCompact K) (hne : K.Nonempty) (z y : E) :
+    y ∈ polarSet ((fun x => x - z) '' K) ↔ suppFunc K (innerSL ℝ y) - inner ℝ z y ≤ 1 := by
+  constructor
+  · intro h
+    have : suppFunc K (innerSL ℝ y) ≤ 1 + inner ℝ z y :=
+      suppFunc_le_of_inner_le hne fun x hx => by
+        have := h (x - z) ⟨x, hx, rfl⟩
+        rw [inner_sub_left] at this
+        linarith
+    linarith
+  · rintro h _ ⟨x, hx, rfl⟩
+    have := inner_le_suppFunc hK hx y
+    rw [inner_sub_left]
+    linarith
+
+end Support
 
 section Gauge
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] {K : Set E}
 
 -- The gauge `h_K y - ⟪z, y⟫` of the polar of the translate `K - z`.
-private noncomputable def gaugeAt (K : Set E) (z y : E) : ℝ := supportFunction K y - inner ℝ z y
+private noncomputable def gaugeAt (K : Set E) (z y : E) : ℝ :=
+  suppFunc K (innerSL ℝ y) - inner ℝ z y
 
 private theorem gaugeAt_smul (hK : IsCompact K) (hne : K.Nonempty) (z : E) {t : ℝ} (ht : 0 < t)
     (y : E) : gaugeAt K z (t • y) = t * gaugeAt K z y := by
   unfold gaugeAt
-  rw [supportFunction_smul hK hne ht, real_inner_smul_right]; ring
+  rw [suppFunc_innerSL_smul hK hne ht, real_inner_smul_right]; ring
 
 private theorem gaugeAt_nonneg (hK : IsCompact K) {z : E} (hz : z ∈ K) (y : E) :
     0 ≤ gaugeAt K z y := by
   unfold gaugeAt
-  have := inner_le_supportFunction hK hz y
+  have := inner_le_suppFunc hK hz y
   linarith
 
 private theorem sublevel_gaugeAt (hK : IsCompact K) (hne : K.Nonempty) (z : E) :
@@ -97,12 +214,12 @@ private theorem sublevel_gaugeAt (hK : IsCompact K) (hne : K.Nonempty) (z : E) :
 
 private theorem gaugeAt_ge {z : E} {r : ℝ} (hK : IsCompact K) (hr : 0 ≤ r)
     (hball : closedBall z r ⊆ K) (y : E) : r * ‖y‖ ≤ gaugeAt K z y :=
-  mul_norm_le_supportFunction_sub hK hr hball y
+  mul_norm_le_suppFunc_innerSL_sub hK hr hball y
 
 private theorem gaugeAt_le {z : E} {R : ℝ} (hne : K.Nonempty) (hR : K ⊆ closedBall 0 R) (y : E) :
     gaugeAt K z y ≤ (R + ‖z‖) * ‖y‖ := by
   unfold gaugeAt
-  have h1 := supportFunction_le_mul_norm hne hR y
+  have h1 := suppFunc_innerSL_le_mul_norm hne hR y
   have h2 : -inner ℝ z y ≤ ‖z‖ * ‖y‖ := by
     have := abs_real_inner_le_norm z y
     linarith [neg_abs_le (inner ℝ z y)]
@@ -141,13 +258,13 @@ noncomputable def santaloFunction (K : Set E) (z : E) : ℝ :=
 omit [FiniteDimensional ℝ E] in
 private theorem measurable_gaugeAt (hK : IsCompact K) (z : E) : Measurable (gaugeAt K z) := by
   unfold gaugeAt
-  exact ((continuous_supportFunction hK).sub
+  exact ((continuous_suppFunc_innerSL hK).sub
     (by fun_prop : Continuous fun y : E => inner ℝ z y)).measurable
 
 -- The exponential integral `∫ exp (⟪z, y⟫ - h_K y) dy = n! * vol ((K - z)°)`.
-private theorem lintegral_exp_sub_supportFunction (hK : IsCompact K) (hne : K.Nonempty) {z : E}
+private theorem lintegral_exp_sub_suppFunc (hK : IsCompact K) (hne : K.Nonempty) {z : E}
     (hz : z ∈ K) :
-    ∫⁻ y, ENNReal.ofReal (Real.exp (inner ℝ z y - supportFunction K y)) =
+    ∫⁻ y, ENNReal.ofReal (Real.exp (inner ℝ z y - suppFunc K (innerSL ℝ y))) =
       (finrank ℝ E).factorial * volume (polarSet ((fun x => x - z) '' K)) := by
   have h := lintegral_exp_neg_of_homogeneous volume (measurable_gaugeAt hK z)
     (gaugeAt_nonneg hK hz) (fun t ht y => gaugeAt_smul hK hne z ht y)
@@ -181,20 +298,20 @@ private theorem measure_polar_pos (hK : IsCompact K) {z : E} (hz : z ∈ interio
 
 -- The integrand of the exponential integral.
 private noncomputable abbrev expIntegrand (K : Set E) (z y : E) : ℝ :=
-  Real.exp (inner ℝ z y - supportFunction K y)
+  Real.exp (inner ℝ z y - suppFunc K (innerSL ℝ y))
 
 omit [FiniteDimensional ℝ E] in
 private theorem measurable_expIntegrand (hK : IsCompact K) (z : E) :
     Measurable (expIntegrand K z) := by
   unfold expIntegrand
   exact (Real.continuous_exp.comp ((by fun_prop : Continuous fun y : E => inner ℝ z y).sub
-    (continuous_supportFunction hK))).measurable
+    (continuous_suppFunc_innerSL hK))).measurable
 
 private theorem integrable_expIntegrand (hK : IsCompact K) {z : E} (hz : z ∈ interior K) :
     Integrable (expIntegrand K z) := by
   have hne : K.Nonempty := ⟨z, interior_subset hz⟩
   refine ⟨(measurable_expIntegrand hK z).aestronglyMeasurable, ?_⟩
-  have h := lintegral_exp_sub_supportFunction hK hne (interior_subset hz)
+  have h := lintegral_exp_sub_suppFunc hK hne (interior_subset hz)
   unfold expIntegrand
   rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun y => (Real.exp_pos _).le), h]
   exact ENNReal.mul_lt_top (by simp) (measure_polar_lt_top hK hz)
@@ -207,7 +324,7 @@ private theorem santaloFunction_eq (hK : IsCompact K) {z : E} (hz : z ∈ interi
   unfold expIntegrand
   rw [integral_eq_lintegral_of_nonneg_ae (Filter.Eventually.of_forall fun y => (Real.exp_pos _).le)
     (measurable_expIntegrand hK z).aestronglyMeasurable]
-  rw [lintegral_exp_sub_supportFunction hK hne (interior_subset hz), santaloFunction,
+  rw [lintegral_exp_sub_suppFunc hK hne (interior_subset hz), santaloFunction,
     Measure.real, ENNReal.toReal_mul, ENNReal.toReal_natCast]
   field_simp
 
@@ -252,28 +369,30 @@ theorem strictConvexOn_santaloFunction (hK : IsCompact K) (hconv : Convex ℝ K)
   have hle : ∀ y, expIntegrand K (a • z + b • z') y ≤
       a * expIntegrand K z y + b * expIntegrand K z' y := by
     intro y
-    have e : inner ℝ (a • z + b • z') y - supportFunction K y =
-        a • (inner ℝ z y - supportFunction K y) + b • (inner ℝ z' y - supportFunction K y) := by
+    have e : inner ℝ (a • z + b • z') y - suppFunc K (innerSL ℝ y) =
+        a • (inner ℝ z y - suppFunc K (innerSL ℝ y)) +
+          b • (inner ℝ z' y - suppFunc K (innerSL ℝ y)) := by
       rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
       simp only [smul_eq_mul]
-      linear_combination (supportFunction K y) * hab
-    have := convexOn_exp.2 (Set.mem_univ (inner ℝ z y - supportFunction K y))
-      (Set.mem_univ (inner ℝ z' y - supportFunction K y)) ha.le hb.le hab
+      linear_combination (suppFunc K (innerSL ℝ y)) * hab
+    have := convexOn_exp.2 (Set.mem_univ (inner ℝ z y - suppFunc K (innerSL ℝ y)))
+      (Set.mem_univ (inner ℝ z' y - suppFunc K (innerSL ℝ y))) ha.le hb.le hab
     simp only [expIntegrand]
     rw [e]
     exact this
   have hlt : ∀ y, inner ℝ z y ≠ inner ℝ z' y → expIntegrand K (a • z + b • z') y <
       a * expIntegrand K z y + b * expIntegrand K z' y := by
     intro y hy
-    have e : inner ℝ (a • z + b • z') y - supportFunction K y =
-        a • (inner ℝ z y - supportFunction K y) + b • (inner ℝ z' y - supportFunction K y) := by
+    have e : inner ℝ (a • z + b • z') y - suppFunc K (innerSL ℝ y) =
+        a • (inner ℝ z y - suppFunc K (innerSL ℝ y)) +
+          b • (inner ℝ z' y - suppFunc K (innerSL ℝ y)) := by
       rw [inner_add_left, real_inner_smul_left, real_inner_smul_left]
       simp only [smul_eq_mul]
-      linear_combination (supportFunction K y) * hab
-    have hne' : inner ℝ z y - supportFunction K y ≠ inner ℝ z' y - supportFunction K y :=
+      linear_combination (suppFunc K (innerSL ℝ y)) * hab
+    have hne' : inner ℝ z y - suppFunc K (innerSL ℝ y) ≠ inner ℝ z' y - suppFunc K (innerSL ℝ y) :=
       fun h => hy (by linarith)
-    have := strictConvexOn_exp.2 (Set.mem_univ (inner ℝ z y - supportFunction K y))
-      (Set.mem_univ (inner ℝ z' y - supportFunction K y)) hne' ha hb hab
+    have := strictConvexOn_exp.2 (Set.mem_univ (inner ℝ z y - suppFunc K (innerSL ℝ y)))
+      (Set.mem_univ (inner ℝ z' y - suppFunc K (innerSL ℝ y))) hne' ha hb hab
     simp only [expIntegrand]
     rw [e]
     exact this
@@ -312,7 +431,7 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 private theorem gaugeAt_add_le (hK : IsCompact K) (hne : K.Nonempty) (z y₁ y₂ : E) :
     gaugeAt K z (y₁ + y₂) ≤ gaugeAt K z y₁ + gaugeAt K z y₂ := by
   unfold gaugeAt
-  have := supportFunction_add_le hK hne y₁ y₂
+  have := suppFunc_innerSL_add_le hK hne y₁ y₂
   rw [inner_add_right]
   linarith
 
@@ -350,12 +469,12 @@ private theorem measure_polar_frontier (hK : IsCompact K) (hconv : Convex ℝ K)
   have hne : K.Nonempty := ⟨w, hwK⟩
   have hgu : gaugeAt K w u = 0 := by
     refine le_antisymm ?_ (gaugeAt_nonneg hK hwK u)
-    have := supportFunction_le hne (y := u) (c := inner ℝ w u) fun x hx => hu x hx
+    have := suppFunc_le_of_inner_le hne (y := u) (c := inner ℝ w u) fun x hx => hu x hx
     unfold gaugeAt
     linarith
   have hg0 : gaugeAt K w 0 = 0 := by
     unfold gaugeAt
-    rw [supportFunction_zero hK hne]; simp
+    rw [suppFunc_innerSL_zero hK hne]; simp
   obtain ⟨R, hR⟩ := hK.isBounded.subset_closedBall (0 : E)
   set C : ℝ := max R 0 + ‖w‖ + 1 with hC
   have hCpos : 0 < C := by positivity
@@ -431,7 +550,7 @@ private theorem lowerSemicontinuous_expIntegral (hK : IsCompact K) :
 private theorem expIntegral_frontier (hK : IsCompact K) (hconv : Convex ℝ K)
     (hint : (interior K).Nonempty) {w : E} (hw : w ∈ frontier K) : expIntegral K w = ⊤ := by
   have hwK : w ∈ K := hK.isClosed.frontier_subset hw
-  have h := lintegral_exp_sub_supportFunction hK ⟨w, hwK⟩ hwK
+  have h := lintegral_exp_sub_suppFunc hK ⟨w, hwK⟩ hwK
   rw [measure_polar_frontier hK hconv hint hw, ENNReal.mul_top (by positivity)] at h
   exact h
 
@@ -442,7 +561,7 @@ private theorem santaloFunction_eq_toReal (hK : IsCompact K) {z : E} (hz : z ∈
   have hfac : ((finrank ℝ E).factorial : ℝ) ≠ 0 := by positivity
   have h : expIntegral K z = (finrank ℝ E).factorial *
       volume (polarSet ((fun x => x - z) '' K)) :=
-    lintegral_exp_sub_supportFunction hK hne (interior_subset hz)
+    lintegral_exp_sub_suppFunc hK hne (interior_subset hz)
   rw [h, santaloFunction, Measure.real, ENNReal.toReal_mul, ENNReal.toReal_natCast]
   field_simp
 
@@ -451,7 +570,7 @@ private theorem expIntegral_lt_top (hK : IsCompact K) {z : E} (hz : z ∈ interi
   have hne : K.Nonempty := ⟨z, interior_subset hz⟩
   have h : expIntegral K z = (finrank ℝ E).factorial *
       volume (polarSet ((fun x => x - z) '' K)) :=
-    lintegral_exp_sub_supportFunction hK hne (interior_subset hz)
+    lintegral_exp_sub_suppFunc hK hne (interior_subset hz)
   rw [h]
   exact ENNReal.mul_lt_top (by simp) (measure_polar_lt_top hK hz)
 
@@ -459,10 +578,10 @@ private theorem expIntegral_lt_top (hK : IsCompact K) {z : E} (hz : z ∈ interi
 a boundary point `w`, the volume of the polar of the translate `K - z` tends to `+∞` as `z`
 tends to `w` through the interior of `K`.
 
-Source: [R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (§10.5, Theorem 10.5.7,
-pp. 545–547)][schneider2014convex], as cited by the page, which was not read here, states this as
-part of the theorem; the proof here is derived here, from the lower semicontinuity of the
-exponential integral and its infinite value at `w`. -/
+Source: derived here, from the lower semicontinuity of the exponential integral and its infinite
+value at `w`. The graph page cites [R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory*
+(§10.5, Theorem 10.5.7, pp. 545–547)][schneider2014convex] for its whole statement; that book was
+not read here. -/
 theorem tendsto_santaloFunction_atTop (hK : IsCompact K) (hconv : Convex ℝ K)
     (hint : (interior K).Nonempty) {w : E} (hw : w ∈ frontier K) :
     Filter.Tendsto (santaloFunction K) (nhdsWithin w (interior K)) Filter.atTop := by
@@ -539,9 +658,12 @@ theorem IsSantaloPoint.unique (hK : IsCompact K) (hconv : Convex ℝ K) {s s' : 
 in a finite-dimensional real inner product space has exactly one Santaló point, the minimizer of
 `Φ_K` over its interior.
 
-Source: [R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (§10.5, Theorem 10.5.7,
-pp. 545–547)][schneider2014convex], as cited by the page, which was not read here, states the
-existence and uniqueness; the proof is derived here. -/
+Source: [M. Meyer and E. Werner, *The Santaló-regions of a convex body* (page 1, the
+introduction; arXiv version 1)][meyer1998santalo] states that there is a unique point `x₀` of the
+interior of `K` at which the product `|K| |K^{x₀}|` of volumes is minimal, the Santaló point; the
+proof here is derived here. The graph page cites [R. Schneider, *Convex Bodies: The
+Brunn–Minkowski Theory* (§10.5, Theorem 10.5.7, pp. 545–547)][schneider2014convex]; that book was
+not read here. -/
 theorem existsUnique_isSantaloPoint (hK : IsCompact K) (hconv : Convex ℝ K)
     (hint : (interior K).Nonempty) : ∃! s, IsSantaloPoint K s :=
   let ⟨s, hs⟩ := exists_isSantaloPoint hK hconv hint
@@ -595,10 +717,10 @@ private theorem neg_mem_interior (hsymm : -K = K) {z : E} (hz : z ∈ interior K
 `K` with nonempty interior in a finite-dimensional real inner product space satisfies `-K = K`,
 then the origin is its Santaló point.
 
-Source: [R. Schneider, *Convex Bodies: The Brunn–Minkowski Theory* (§10.5, Theorem 10.5.7,
-pp. 545–547)][schneider2014convex], as cited by the page, which was not read here, states that
-`s (K) = 0` when `K = -K`; the proof here is derived here, from the uniqueness of the Santaló point
-and the symmetry `Φ_K (-z) = Φ_K (z)`. -/
+Source: derived here, from the uniqueness of the Santaló point and the symmetry
+`Φ_K (-z) = Φ_K (z)`. The graph page cites [R. Schneider, *Convex Bodies: The Brunn–Minkowski
+Theory* (§10.5, Theorem 10.5.7, pp. 545–547)][schneider2014convex] for this clause; that book was
+not read here. -/
 theorem isSantaloPoint_zero_of_neg_eq (hK : IsCompact K) (hconv : Convex ℝ K)
     (hint : (interior K).Nonempty) (hsymm : -K = K) : IsSantaloPoint K 0 := by
   obtain ⟨s, hs⟩ := exists_isSantaloPoint hK hconv hint
