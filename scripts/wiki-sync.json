@@ -29489,7 +29489,7 @@
 "Cslib.Algorithms.Lean.MarkovDecision.combinationError": "3c658c6d4bb809e0",
 "Cslib.Algorithms.Lean.MarkovDecision.combinationError_eq_zero_iff": "1335d39169cf6adf",
 "Cslib.Algorithms.Lean.MarkovDecision.combinationParams": "8dcaa98c09813f51",
-"Cslib.Algorithms.Lean.MarkovDecision.combinedLaw": "a7933f4e8979e8c2",
+"Cslib.Algorithms.Lean.MarkovDecision.combinedLaw": "5003bfd2b3d0b4ea",
 "Cslib.Algorithms.Lean.MarkovDecision.continuous_policyBellman": "95b330593ee4d8ff",
 "Cslib.Algorithms.Lean.MarkovDecision.continuous_qBellman": "a55369b818505152",
 "Cslib.Algorithms.Lean.MarkovDecision.contractingWith_policyBellman_iterate": "c3c360e6933dfb36",

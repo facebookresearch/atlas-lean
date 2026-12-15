@@ -31,8 +31,11 @@ under all policies." (Section 2, p. 3). Their Definition 2.1 (p. 2) reads: "For 
 $\{M_1, \ldots, M_K\}$ and the feature map $\phi : \mathcal{S} \times \mathcal{A} \to \Delta_{d-1}$,
 we consider models parametrized by $W$ with the following transition and reward functions:"
 $P^W(\cdot \mid s, a) = \sum_{k=1}^K [W\phi(s, a)]_k P^k(\cdot \mid s, a)$ and
-$R^W(\cdot \mid s, a) = \sum_{k=1}^K [W\phi(s, a)]_k R^k(\cdot \mid s, a)$.
+$R^W(\cdot \mid s, a) = \sum_{k=1}^K [W\phi(s, a)]_k R^k(\cdot \mid s, a)$, and continues: "We
+will use $M(W)$ to denote such a model for any parameter $W \in \mathcal{W}$ with
+$\mathcal{W}_0 \equiv \{W \in [0, 1]^{K \times d} :
+\sum_{i=1}^K W_{ij} = 1 \text{ for all } j \in [d]\}$." (p. 2).
 
 ## Sources
 
-- A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1, Section 2 and Definition 2.1. The source takes $W \in \mathcal{W}_0$, so that the weights $W\phi(s, a)$ lie in the simplex, and base models whose transition and reward laws are probability distributions; here $W$ is any real matrix, a negative weight counting as $0$, and the $\nu^k$ are any measures.
+- A. Modi, N. Jiang, A. Tewari and S. Singh, *Sample Complexity of Reinforcement Learning using Linearly Combined Model Ensembles*, AISTATS 2020, PMLR 108:2010–2020; arXiv:1910.10597v1, Section 2 and Definition 2.1. The source writes $M(W)$ "for any parameter $W \in \mathcal{W}$ with $\mathcal{W}_0 \equiv \{\dots\}$" (p. 2), never defining $\mathcal{W}$, and takes base models whose transition and reward laws are probability distributions. The statement above forms $M(W)$ for $W \in \mathcal{W}_0$; here $W$ is any real matrix, a negative weight counting as $0$, and the $\nu^k$ are any measures.

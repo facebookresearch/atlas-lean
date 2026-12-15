@@ -2,7 +2,13 @@
 
 With $K$ base models combined through $d$-dimensional simplex features, an optimistic version-space algorithm returns, with probability at least $1-\delta$, a policy within $\varepsilon + (3\sqrt{dK}+2)H\theta$ of optimal after $\tilde O\big(\frac{d^3K^2H^2}{\varepsilon^2}\log\frac{dKH}{\delta}\big)$ trajectories, independent of $|\mathcal{S}|$ and $|\mathcal{A}|$; it assumes an optimistic planning oracle.
 
-**Setting.** The model class is the [linear combination of base models](linear-combination-of-base-models.md) $\{M(W) : W \in \mathcal{W}_0\}$ with approximation error $\theta$ for the true environment $M^\ast$, total rewards in $[0,1]$, horizon $H$ and initial distribution $P_1$; $v^\ast$ is the optimal value and $v^\pi = \mathbb{E}_{s\sim P_1}V^\pi_{M^\ast,1}(s)$.
+**Setting.** Episodic MDPs $(\mathcal{S}, \mathcal{A}, P, R, H, P_1)$ have a transition kernel $P : \mathcal{S}\times\mathcal{A} \to \Delta(\mathcal{S})$, a reward law $R : \mathcal{S}\times\mathcal{A} \to \Delta([0,1])$, horizon $H$, initial distribution $P_1$, and total reward $\sum_{h=1}^H r_h \in [0,1]$ almost surely under every policy. The learner is given base models $M_1, \dots, M_K$ sharing $\mathcal{S}, \mathcal{A}, H, P_1$ and differing in $(P^k, R^k)$, and a feature map $\phi : \mathcal{S} \times \mathcal{A} \to \Delta_{d-1}$, the probability simplex in $\mathbb{R}^d$. For $W$ in the [parameter set](../combination-params.md) $\mathcal{W}_0$, the model $M(W)$ has the laws $P^W(\cdot \mid s,a) = \sum_{k=1}^{K} [W\phi(s,a)]_k\, P^k(\cdot \mid s,a)$ and $R^W(\cdot \mid s,a) = \sum_{k=1}^{K} [W\phi(s,a)]_k\, R^k(\cdot \mid s,a)$, the [linear combinations of the base laws with feature-dependent weights](linear-combination-of-base-models.md), which are [probability laws](../is-probability-measure-combined-law.md); when $\mathcal{S}$ and $\mathcal{A}$ are measurable spaces, the base transition laws are Markov kernels and the coordinates of $\phi$ are measurable, the transition laws of $M(W)$ form a [Markov kernel](../exists-is-markov-kernel-combined-law.md). This page assumes that the total reward of each $M(W)$ lies in $[0,1]$ almost surely under every policy, which [does not follow from that of the base models](../exists-not-is-normalized-episodic-mdp-co.md). The *approximation error* of the model class $\{M(W) : W \in \mathcal{W}_0\}$ for the true environment $M^\ast = (P^\ast, R^\ast)$ is
+
+$$
+\theta = \min_{W \in \mathcal{W}_0} \sup_{(s,a)} \Big( \lVert P^\ast(\cdot\mid s,a) - P^W(\cdot\mid s,a) \rVert_1 + \lVert R^\ast(\cdot\mid s,a) - R^W(\cdot\mid s,a) \rVert_1 \Big),
+$$
+
+attained at $W^\ast$ ([approximation error of a linear combination of base models](../combination-error.md); for $K \ge 1$ the minimum [is attained](../exists-is-min-on-combination-objective.md)). $v^\ast$ is the optimal value and $v^\pi = \mathbb{E}_{s\sim P_1}V^\pi_{M^\ast,1}(s)$.
 
 **Algorithm.** Keep a version space $\mathcal{W}_t \subseteq \mathcal{W}_0$. In iteration $t$:
 
@@ -22,9 +28,10 @@ trajectories and returns a policy whose value is at least $v^\ast - \varepsilon 
 
 ## Depends on
 
-- [Linear combination of base models](linear-combination-of-base-models.md)
+- [Linear combination of base models with feature-dependent weights](linear-combination-of-base-models.md)
 - [Parameter set of a linear combination of base models](../combination-params.md)
 - [Laws of a linear combination of base models are probability measures](../is-probability-measure-combined-law.md)
+- [Laws of a linear combination of base kernels form a Markov kernel](../exists-is-markov-kernel-combined-law.md)
 - [Approximation error of a linear combination of base models](../combination-error.md)
 - [Episodic MDP with total reward in the unit interval](../is-normalized-episodic-mdp.md)
 
