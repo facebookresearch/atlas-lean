@@ -856,7 +856,11 @@ of `U` and `V` with the first `k` values of `S` minimize the same problem with `
 and their residual is `w(X) − ∑_{i<k} Sᵢ²`.
 
 Source: G. I. Allen, L. Grosenick and J. Taylor, *A generalized least-square matrix decomposition*
-(Section 2.3, Theorem 1 and Corollary 4), https://doi.org/10.1080/01621459.2013.852978. -/
+(Section 2.3, Theorem 1 and Corollary 4), https://doi.org/10.1080/01621459.2013.852978,
+construct the GMD solution from the singular value decomposition of the whitened matrix and show
+that its values are unique up to multiplicity. That the ordered prefixes of every minimizer are
+minimizers, for positive semidefinite `H` and repeated values included, and their residual formula
+are derived here. -/
 theorem IsGMDSolution.prefix (hs : IsGMDSolution H 1 X U S V) (hH : H.PosSemidef)
     (hS : Antitone S) {k : ℕ} (hk : k ≤ q) :
     IsGMDSolution H 1 X (U.submatrix id (Fin.castLE hk)) (fun i ↦ S (i.castLE hk))
