@@ -9,8 +9,8 @@ Let $(R,\mathfrak m)$ be a commutative local ring. If an $R$-module $M$ has fini
 
 ## Proof depends on
 
-- [Length of a module](module-length.md): if $a_1\cdots a_r x\ne0$ for $a_j\in\mathfrak m$, successive partial products generate a strictly descending chain of cyclic submodules inside $Rx$. Equality at a step would give $(1-ba_j)y=0$ for the preceding product $y$ and some $b\in R$; the coefficient is a unit because its residue is $1$. Nonzero powers of every order would therefore give chains of unbounded length.
+- [Length of a module](module-length.md): a module of finite length has a uniform bound on the lengths of strict chains of submodules.
 
 ## Sources
 
-- The Stacks Project, *Commutative Algebra*, [Lemma 10.52.4 (Tag 00IW)](https://stacks.math.columbia.edu/tag/00IW), statement and proof.
+- The Stacks Project, *Commutative Algebra*, [Lemma 10.52.4 (Tag 00IW)](https://stacks.math.columbia.edu/tag/00IW), revision `58aa52616ac4dd2abbe09658e4f090f126371076`, statement and proof.
