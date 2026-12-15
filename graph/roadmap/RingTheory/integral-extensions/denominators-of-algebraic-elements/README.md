@@ -1,19 +1,23 @@
 # Denominators of algebraic elements
 
-The denominators here are determined by which base-ring scalars make a given element integral. The construction makes sense even for an element not known to be algebraic; algebraicity enters the nonvanishing result. Over the integers there is a preferred nonnegative representative.
+Let $R$ be a commutative ring with identity in which every ideal is principal, and let $S$ be a commutative $R$-algebra with structure map $\iota:R\to S$. For $x\in S$, form the ideal of $R$
 
-## Denominators and clearing scalars
+$$I_x=\{r\in R : \iota(r)x\text{ is integral over }R\}.$$
+
+The **denominator** $d_R(x)$ is a chosen generator of $I_x$. Equivalently, the ideal used in the definition is the colon of the integral closure of $R$ in $S$, viewed as an $R$-submodule of $S$, by the singleton $\{x\}$. The definition does not assume that $x$ is algebraic or that $R$ is a domain.
+
+## Idea
+
+The possible clearing scalars form an ideal in the coefficient ring. A normalized generator lets divisibility test whether a proposed denominator clears the element.
+
+Related reading: [The elements integral over a commutative ring form a subalgebra](../algebraic-integers-ring.md).
+
+## Statements
 
 - [An algebra denominator as a generator of a scalar ideal](clearing-ideal-generator.md)
 - [A scalar clears an element exactly when its denominator divides the scalar](divisibility-test.md)
 - [An algebraic element has nonzero denominator](nonzero-for-algebraic-elements.md)
 - [The natural-number denominator in a commutative ring](natural-denominator.md)
-
-## Related articles
-
-- [The elements integral over a commutative ring form a subalgebra](../algebraic-integers-ring.md)
-- [Multiplication by a nonzero scalar makes an algebraic element integral](https://github.com/facebookresearch/atlas-lean/blob/dd254c0d3607bb3cfe60f85d9a602c6a5ae8920f/graph/roadmap/RingTheory/integral-extensions/integral-closure-and-integrally-closed-rings/integral-multiple-of-an-algebraic-element.md)
-- [Calculating colon ideals](https://github.com/facebookresearch/atlas-lean/blob/5cc786c2cc48044a212cc87facbf4d3a18242608/graph/roadmap/RingTheory/commutative-rings/colon-ideals-and-ideal-quotients/README.md)
 
 ## Sources
 
