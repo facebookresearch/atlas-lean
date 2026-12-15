@@ -1989,6 +1989,7 @@ def test_a_hook_refusal_stays_an_error_even_if_a_lock_came_and_went(
 def test_a_claim_is_taken_when_the_boards_hook_prints_a_byte_that_is_not_utf8(tmp_path: Path, board_repo: Path) -> None:
     # Before, reading the hook's words failed the acquire after its push went through.
     hook = board_repo / "hooks" / "pre-receive"
+    hook.parent.mkdir(parents=True, exist_ok=True)  # a git whose `init` copies no templates makes no hooks/
     hook.write_bytes(b"#!/bin/sh\ncat >/dev/null\nprintf 'caf\\377 accepted\\n' >&2\n")
     hook.chmod(0o755)
     board = _board(tmp_path, board_repo, "worker-a")

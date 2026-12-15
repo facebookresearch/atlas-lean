@@ -4,8 +4,8 @@ Computer science studies algorithms, programming-language structures, data abstr
 
 [Data structures](data-structures/README.md) is the largest field, with over a quarter of the articles. It develops
 each structure with its invariants and the cost of its operations:
-[search trees and skip lists](data-structures/search-trees/README.md) from binary search trees to AVL, red–black and B-trees,
-[heaps and priority queues](data-structures/heaps/README.md), hash tables, tries and union-find.
+[search trees and skip lists](data-structures/binary-search-trees-and-balanced-trees/README.md) from binary search trees to AVL, red–black and B-trees,
+[heaps and priority queues](data-structures/heaps-and-priority-queues/README.md), hash tables, tries and union-find.
 [Graph algorithms](graph-algorithms/README.md) come with their correctness and cost, from
 [shortest paths](graph-algorithms/shortest-paths/README.md) by Dijkstra's algorithm, Bellman–Ford and Floyd–Warshall
 to [spanning trees, flows and matchings](graph-algorithms/spanning-trees-flows-matchings/README.md) by the algorithms
