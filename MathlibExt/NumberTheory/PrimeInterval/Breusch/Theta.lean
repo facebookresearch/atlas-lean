@@ -19,6 +19,7 @@ public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Data.Finset.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Nat.Choose.Central
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.GCongr
 import Mathlib.Tactic.Linarith
@@ -179,20 +180,9 @@ lemma choose3_mul_choose2 (t : ℕ) :
 -- 4^t ≤ (2t+1) * C(2t,t).
 /-- **Four-power lower bound for the central binomial coefficient.** For every natural number
 $t$, $4^t \le (2t+1)\binom{2t}{t}$. -/
-lemma four_pow_le (t : ℕ) : 4^t ≤ (2*t+1) * Nat.choose (2*t) t := by
-  have hsum : (2:ℕ)^(2*t) = ∑ k ∈ Finset.range (2*t+1), Nat.choose (2*t) k :=
-    (Nat.sum_range_choose (2*t)).symm
-  have hle : ∑ k ∈ Finset.range (2*t+1), Nat.choose (2*t) k
-      ≤ ∑ k ∈ Finset.range (2*t+1), Nat.choose (2*t) t := by
-    apply Finset.sum_le_sum
-    intro k _
-    have := Nat.choose_le_middle k (2*t)
-    rwa [show 2*t/2 = t by omega] at this
-  have hcard : ∑ _k ∈ Finset.range (2*t+1), Nat.choose (2*t) t
-      = (2*t+1) * Nat.choose (2*t) t := by
-    rw [Finset.sum_const, Finset.card_range, smul_eq_mul, mul_comm]
-  have h4 : (4:ℕ)^t = 2^(2*t) := by rw [show (4:ℕ) = 2^2 by norm_num, ← pow_mul]
-  omega
+@[deprecated "Use `Nat.four_pow_le_two_mul_add_one_mul_central_binom`." (since := "2026-12-15")]
+lemma four_pow_le (t : ℕ) : 4^t ≤ (2*t+1) * Nat.choose (2*t) t :=
+  Nat.four_pow_le_two_mul_add_one_mul_central_binom t
 
 -- Key: 2*M(t) ≤ 432^t * (2t+1).
 /-- **Key estimate for the multinomial coefficient $M(t)$.** Let
@@ -219,7 +209,7 @@ lemma M34_key (t : ℕ) (ht : 1 ≤ t) : 2 * M34 t ≤ 432^t * (2*t+1) := by
     have e2 : (3:ℕ)^(3*t) = 27^t := by rw [show (27:ℕ) = 3^3 by norm_num, ← pow_mul]
     rw [e1, e2, ← mul_pow, ← mul_pow]
     congr 1
-  have h4 := four_pow_le t
+  have h4 := Nat.four_pow_le_two_mul_add_one_mul_central_binom t
   have hM := M34_eq_choose_mul t
   have hmain : 2 * M34 t * Nat.choose (2*t) t ≤ 432^t * (2*t+1) * Nat.choose (2*t) t := by
     calc 2 * M34 t * Nat.choose (2*t) t
@@ -608,17 +598,17 @@ lemma theta34_real {x : ℝ} (hx : 0 ≤ x) :
 
 /-- **Bounding a logarithm above by the exponential.** Let $a$ and $r$ be real numbers with
 $a > 0$. If $a < e^r$, then $\log a < r$, where $\log$ is the natural logarithm. -/
+@[deprecated "Use `Real.log_lt_iff_lt_exp`." (since := "2026-12-15")]
 lemma log_lt_of_exp_gt {a r : ℝ} (ha : 0 < a) (h : a < Real.exp r) :
-    Real.log a < r := by
-  have h2 := (Real.log_lt_log_iff ha (Real.exp_pos r)).mpr h
-  rwa [Real.log_exp] at h2
+    Real.log a < r :=
+  (Real.log_lt_iff_lt_exp ha).mpr h
 
 /-- **Logarithm lower bound from an exponential bound.** For real numbers $a > 0$ and $r$, if
 $e^r < a$ then $r < \log a$, where $\log$ is the natural logarithm. -/
+@[deprecated "Use `Real.lt_log_iff_exp_lt`." (since := "2026-12-15")]
 lemma log_gt_of_exp_lt {a r : ℝ} (ha : 0 < a) (h : Real.exp r < a) :
-    r < Real.log a := by
-  have h2 := (Real.log_lt_log_iff (Real.exp_pos r) ha).mpr h
-  rwa [Real.log_exp] at h2
+    r < Real.log a :=
+  (Real.lt_log_iff_exp_lt ha).mpr h
 
 -- If a^n < c^m with c < e, then a < e^{m/n}.
 /-- **Exponential lower bound from a power comparison.** Let $a$ and $c$ be nonnegative real
@@ -695,12 +685,12 @@ lemma log17_lt : Real.log 17 < (2.8333 : ℝ) := by
       Real.exp_one_gt_d9 (by norm_num) hcore
   have heq : ((28333 : ℝ) / 10000) = 2.8333 := by norm_num
   rw [heq] at h
-  exact log_lt_of_exp_gt (by norm_num) h
+  exact (Real.log_lt_iff_lt_exp (by norm_num)).mpr h
 
 /-- **Logarithm of 10.** The natural logarithm satisfies $\log 10 = \log 2 + \log 5$. -/
-lemma log10_eq : Real.log (10 : ℝ) = Real.log 2 + Real.log 5 := by
-  rw [show (10 : ℝ) = 2 * 5 by norm_num,
-    Real.log_mul (by norm_num) (by norm_num)]
+@[deprecated "Use `Real.log_ten_eq`." (since := "2026-12-15")]
+lemma log10_eq : Real.log (10 : ℝ) = Real.log 2 + Real.log 5 :=
+  Real.log_ten_eq
 
 /-- **Logarithm of 9.** The natural logarithm satisfies $\log 9 = 2 \log 3$. -/
 lemma log9_eq : Real.log (9 : ℝ) = 2 * Real.log 3 := by
@@ -726,7 +716,7 @@ $48\,(10 \log 10 - 9 \log 9) -
 \left(\frac{18900}{279} + \frac{18900}{657} + \frac{18900}{963}\right) \log \frac{34}{10} > 13$. -/
 theorem T03c_eqmain_margin : 48 * (10 * Real.log 10 - 9 * Real.log 9) -
     (18900 / 279 + 18900 / 657 + 18900 / 963 : ℝ) * Real.log (34 / 10) > 13 := by
-  rw [log10_eq, log9_eq, log34div10_eq, c9_eq]
+  rw [Real.log_ten_eq, log9_eq, log34div10_eq, c9_eq]
   have l2 := log2_gt
   have l5 := log5_gt
   have l3 := log3_lt
@@ -829,7 +819,7 @@ lemma log_le_sqrt06 (x : ℝ) (hx : (10 ^ 7 : ℝ) ≤ x) :
   have hlog10 : (2.3025 : ℝ) < Real.log 10 := by
     have h2 := log2_gt
     have h5 := log5_gt
-    have heq := log10_eq
+    have heq := Real.log_ten_eq
     linarith
   have hla7 : (2 : ℝ) < Real.log (10 ^ 7 : ℝ) := by
     rw [show (10 ^ 7 : ℝ) = (10 : ℝ)^7 by norm_num, Real.log_pow]
