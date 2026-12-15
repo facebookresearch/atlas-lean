@@ -67,8 +67,9 @@ the five-cycle has value $4/5$, but a feasible matrix for the semidefinite relax
 $(5+\sqrt5)/8>4/5$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §11.7, Example 11.73, p. 366, and Exercise 11.32, p. 379.
-The conclusion gives a feasible certificate, not an upper bound on the SDP optimum. -/
+May 2021 arXiv edition, §11.7, Example 11.73, p. 366, gives the cut optimum and the planar
+witness. Exercise 11.32, p. 379, asks for the SDP lower bound and gives its exact radical
+form. Feasibility and the strict gap are proved here, not optimality of the SDP certificate. -/
 theorem five_cycle_max_cut_gap :
     let w := fun i j : Fin 5 => if i+1 = j ∨ j+1 = i then (1 : ℝ) else 0
     IsGreatest (Set.range fun S : Finset (Fin 5) => cutWeight w S / 5) (4/5) ∧

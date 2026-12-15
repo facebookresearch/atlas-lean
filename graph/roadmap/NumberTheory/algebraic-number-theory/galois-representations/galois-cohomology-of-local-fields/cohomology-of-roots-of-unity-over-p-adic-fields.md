@@ -38,7 +38,9 @@ prime $\ell$ and $r \ge 1$, $H^2(k, \mu_{\ell^r}) \cong \mathbb{Z}/\ell^r\mathbb
 - J. S. Milne, *Arithmetic Duality Theorems*, 2nd ed., BookSurge, 2006,
   <https://www.jmilne.org/math/Books/ADTnot.pdf>: Chapter I, proof of Theorem 2.1 (the table of
   $H^r(G, \mu_n(K^s))$ for $r = 0, 1, 2, 3$).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   includes $H^2(G_k, \mu_{\ell^r}) \cong \mathbb{Z}/\ell^r\mathbb{Z}$ in
   `Formalism.GaloisCohomology.LocalTateDualityK`.
