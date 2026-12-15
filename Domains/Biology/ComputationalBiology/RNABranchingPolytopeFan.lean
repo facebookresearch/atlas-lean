@@ -1275,9 +1275,6 @@ private lemma exists_eq_smul_cross {u w d : ℝ × ℝ × ℝ} (hu : dot u d = 0
   · refine ⟨d.2.2 / c.2.2, Prod.ext ?_ (Prod.ext ?_ ?_)⟩ <;>
       simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul] <;> field_simp <;> linarith
 
-private lemma indep3_of_det' {u v w : ℝ × ℝ × ℝ} (h : det3 u v w ≠ 0) : Indep3 u v w :=
-  indep3_of_det h
-
 private lemma linearIndependent_three {u v w : ℝ × ℝ × ℝ} (h : det3 u v w ≠ 0) :
     LinearIndependent ℝ ![u, v, w] := by
   rw [Fintype.linearIndependent_iff]
