@@ -30,7 +30,6 @@ for all objects $K,L,M$ of $D(R)$. Here $K\otimes_R^{\mathbf L}L$ is the derived
 - Define Hom complexes of complexes of $R$-modules (Stacks Section 15.73).
 - Define K-injective complexes (Stacks, Tag 070H).
 - Prove that every object of $D(R)$ is represented by a K-injective complex (used in Stacks Section 15.73).
-- Prove that $R\operatorname{Hom}_R(L,M)$, computed as the Hom complex from a complex representing $L$ to a K-injective complex representing $M$, satisfies the formula above and that $H^n(R\operatorname{Hom}_R(L,M)) = \operatorname{Hom}_{D(R)}(L,M[n])$, independently of the choices (Stacks Section 15.73).
 
 ## Sources
 
