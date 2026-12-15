@@ -51,19 +51,11 @@ This node has no prerequisites.
   than $2^m \operatorname{covol}(M)$; the lower bound for the number of points of $M$ in the open
   unit ball is a further step
 
-## Expansion
-
-A good expansion has pages for:
-
-- the counting form of Minkowski's first theorem behind the last inequality, a lower bound for the
-  number of lattice points in the open unit ball (Yuan, Remark 2 after Definition 2.1 and
-  Proposition 2.6 (1));
-- Minkowski's second theorem on successive minima, which Zhang uses to compare the covolumes of
-  lattices of different ranks (Zhang, (1.7));
-- Mahler's inequality $V(K) V(K^*) \ge 4^n / (n!)^2$ for a convex symmetric body $K \subset
-  \mathbb{R}^n$ and its polar body $K^*$, and Gillet and Soulé's estimates for the numbers of
-  lattice points in $K$ and $K^*$, from which Moriwaki deduces items 1–5 (Moriwaki, proof of
-  Proposition 2.1, pp. 13–14).
+- [Counting form of Minkowski's first theorem](minkowski-counting-theorem.md)
+- [Minkowski's second theorem on successive minima](minkowski-second-theorem.md)
+- [Mahler's volume-product inequality](mahler-volume-product-inequality.md)
+- [Gillet–Soulé estimate for a body and its polar](gillet-soule-dual-lattice-point-estimate.md)
+- [Gillet–Soulé estimate under dilation](gillet-soule-dilation-estimate.md)
 
 ## Sources
 
