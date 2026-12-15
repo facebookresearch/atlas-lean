@@ -7,10 +7,27 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Basic.NNReal.Defs
+
+/-!
+# One-dimensional blood-flow model with viscous damping and a power-law tube law
+
+This module defines the data of the one-dimensional blood-flow model with viscous damping and
+a power-law tube law (`ModelData`) and constructs the model
+(`one_dimensional_blood_flow_model_with_viscous_damping`): its tube law, its conservative
+pressure `P(a) = P₀ a^γ` with `γ = β / 2 + 1`, the partial quotients `m² / A` and `m / A`
+(defined at positive area only), the vacuum predicate and the classical solution predicate.
+`one_lt_pressureExponent` states that the exponent `γ` exceeds `1`.
+
+## References
+
+* T. Li and K. Zhao, "Global existence and long-time behavior of entropy weak solutions to a
+  quasilinear hyperbolic blood flow model", Networks and Heterogeneous Media 6(4) (2011),
+  625–646, https://doi.org/10.3934/nhm.2011.6.625: the source that the docstring of
+  `one_dimensional_blood_flow_model_with_viscous_damping` credits.
+-/
 
 @[expose] public section
 
@@ -55,7 +72,7 @@ weak solutions to a quasilinear hyperbolic blood flow model", Networks and
 Heterogeneous Media 6(4) (2011), 625–646,
 https://doi.org/10.3934/nhm.2011.6.625, Section 1, pp. 626–627, systems (1) and
 (2), the tube law, pressure function (3), and definition of vacuum. -/
-def_wanted one_dimensional_blood_flow_model_with_viscous_damping
+noncomputable def one_dimensional_blood_flow_model_with_viscous_damping
     (ρ α μ Aᵣ G₀ β : ℝ)
     (hρ : 0 < ρ) (hα : 1 ≤ α) (hμ : 0 < μ)
     (hAᵣ : 0 < Aᵣ) (hG₀ : 0 < G₀) (hβ : 0 < β) :
@@ -83,6 +100,54 @@ def_wanted one_dimensional_blood_flow_model_with_viscous_damping
             HasDerivAt (fun y => model.conservativePressure (A y t)) pressure_x x ∧
             model.dampingQuotient (A x t) (m x t) = some v ∧
             a_t + m_x = 0 ∧
-            m_t + α * flux_x + pressure_x = -μ * v }
+            m_t + α * flux_x + pressure_x = -μ * v } :=
+  have _ := hρ
+  have _ := hα
+  have _ := hμ
+  have _ := hAᵣ
+  have _ := hG₀
+  have _ := hβ
+  let coefficient : ℝ := β * G₀ / ((β + 2) * ρ * Real.rpow Aᵣ (β / 2))
+  let exponent : ℝ := β / 2 + 1
+  let pressure : ℝ≥0 → ℝ := fun a => coefficient * Real.rpow (a : ℝ) exponent
+  let flux : ℝ≥0 → ℝ → Option ℝ := fun a q => if 0 < a then some (q ^ 2 / (a : ℝ)) else none
+  let damping : ℝ≥0 → ℝ → Option ℝ := fun a q => if 0 < a then some (q / (a : ℝ)) else none
+  ⟨{ pressureCoefficient := coefficient
+     pressureExponent := exponent
+     tubePressure := fun a => G₀ * (Real.rpow ((a : ℝ) / Aᵣ) (β / 2) - 1)
+     conservativePressure := pressure
+     momentumFlux := flux
+     dampingQuotient := damping
+     isVacuum := fun a => a = 0
+     isSolution := fun A m u =>
+      (∀ x t : ℝ, m x t = (A x t : ℝ) * u x t) ∧
+      ∀ x t : ℝ, 0 < A x t →
+        ∃ a_t m_x m_t flux_x pressure_x v : ℝ, ∃ f : ℝ → ℝ,
+          HasDerivAt (fun s => (A x s : ℝ)) a_t t ∧
+          HasDerivAt (fun y => m y t) m_x x ∧
+          HasDerivAt (fun s => m x s) m_t t ∧
+          (∀ᶠ y in nhds x, flux (A y t) (m y t) = some (f y)) ∧
+          HasDerivAt f flux_x x ∧
+          HasDerivAt (fun y => pressure (A y t)) pressure_x x ∧
+          damping (A x t) (m x t) = some v ∧
+          a_t + m_x = 0 ∧
+          m_t + α * flux_x + pressure_x = -μ * v },
+    rfl, rfl, fun _ => rfl, fun _ => rfl, fun _ _ => rfl, fun _ _ => rfl, fun _ => Iff.rfl,
+    fun _ _ _ => Iff.rfl⟩
+
+/-- **The pressure exponent exceeds one.** For `ρ > 0`, `α ≥ 1`, `μ > 0`, `Aᵣ > 0`, `G₀ > 0` and
+`β > 0`, the exponent `γ = β / 2 + 1` of the conservative pressure `P(a) = P₀ a^γ` of the
+one-dimensional blood-flow model with viscous damping and a power-law tube law satisfies
+`γ > 1`.
+
+Source: derived here from `β > 0`. -/
+theorem one_lt_pressureExponent (ρ α μ Aᵣ G₀ β : ℝ)
+    (hρ : 0 < ρ) (hα : 1 ≤ α) (hμ : 0 < μ)
+    (hAᵣ : 0 < Aᵣ) (hG₀ : 0 < G₀) (hβ : 0 < β) :
+    1 < (one_dimensional_blood_flow_model_with_viscous_damping ρ α μ Aᵣ G₀ β
+      hρ hα hμ hAᵣ hG₀ hβ).1.pressureExponent := by
+  rw [(one_dimensional_blood_flow_model_with_viscous_damping ρ α μ Aᵣ G₀ β
+    hρ hα hμ hAᵣ hG₀ hβ).2.2.1]
+  linarith
 
 end WantedExt.Biology.BloodFlowWanted
