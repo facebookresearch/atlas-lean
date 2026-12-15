@@ -1,6 +1,6 @@
 # Algorithmic residually finite Rips construction
 
-An algorithm takes a [finite presentation](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a [group](../../group-basics/group.md) $G$ and outputs a finite presentation of a [residually finite](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md), torsion-free, [hyperbolic group](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) $\Gamma$ such that there exists a short exact sequence
+An algorithm takes a [finite presentation](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a [group](../../group-basics/group.md) $G$ and outputs a finite presentation of a [residually finite](../profinite-groups-and-residual-finiteness/residually-finite-group.md), torsion-free, [hyperbolic group](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) $\Gamma$ such that there exists a short exact sequence
 
 $$
 1\to N\to\Gamma\to G\to1,
@@ -12,7 +12,7 @@ where $N$ is a $2$-generator group.
 
 - [Group](../../group-basics/group.md)
 - [Finitely presented group](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
-- [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
+- [Residually finite group](../profinite-groups-and-residual-finiteness/residually-finite-group.md)
 - [Word-hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
 
 ## Proof depends on

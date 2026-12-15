@@ -1,6 +1,6 @@
 # Profinite rank of a free product of copies of a group
 
-For a group $H$ let $\hat d(H)$ be the least cardinality of a subset of its [profinite completion](../profinite-rigidity/profinite-completion.md) $\widehat H$ that generates a dense subgroup. Let $G$ be a [group](../../group-basics/group.md) whose profinite completion satisfies $\widehat{G}\not\cong 1$. For a positive integer $n$, the [free product](../../free-groups/free-products/free-product.md) of $n$ copies of $G$ satisfies
+For a group $H$ let $\hat d(H)$ be the least cardinality of a subset of its profinite completion $\widehat H=\varprojlim H/N$, the inverse limit over the finite-index normal subgroups $N$ of $H$, that generates a dense subgroup. Let $G$ be a [group](../../group-basics/group.md) whose profinite completion satisfies $\widehat{G}\not\cong 1$. For a positive integer $n$, the [free product](../../free-groups/free-products/free-product.md) of $n$ copies of $G$ satisfies
 
 $$
 \hat d\left(\bigast_{i=1}^{n}G\right)\ge\frac{59}{60}n.
@@ -9,7 +9,6 @@ $$
 ## Depends on
 
 - [Group](../../group-basics/group.md)
-- [Profinite completion](../profinite-rigidity/profinite-completion.md)
 - [Free product of monoids and groups](../../free-groups/free-products/free-product.md)
 
 ## Proof depends on
