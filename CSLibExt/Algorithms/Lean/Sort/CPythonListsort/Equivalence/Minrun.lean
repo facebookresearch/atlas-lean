@@ -73,20 +73,23 @@ private theorem minrunExponentSpecLoop_le (fuel listSize exponent : Nat) :
 /-- In the selected 32-bit `BitVec` convention, a shift below the word width
 has its mathematical power-of-two value. -/
 private theorem one_shift32_toNat {exponent : Nat} (hexponent : exponent < 32) :
-    (((1 : BitVec 32) <<< exponent).toNat) = 2 ^ exponent := by
-  have hpow : 2 ^ exponent < 2 ^ 32 :=
-    Nat.pow_lt_pow_right (a := 2) (by omega) hexponent
-  have hone : (1 : BitVec 32).toNat = 1 := by decide
-  rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-  rw [hone, one_mul, Nat.mod_eq_of_lt hpow]
+    (((1 : BitVec 32) <<< exponent).toNat) = 2 ^ exponent :=
+  BitVec.toNat_twoPow_of_lt hexponent
 
 private theorem one_shift_toNat {exponent : Nat} (hexponent : exponent < 64) :
-    (((1 : PySSize) <<< exponent).toNat) = 2 ^ exponent := by
-  have hpow : 2 ^ exponent < 2 ^ 64 :=
-    Nat.pow_lt_pow_right (a := 2) (by omega) hexponent
-  have hone : (1 : PySSize).toNat = 1 := by decide
-  rw [BitVec.toNat_shiftLeft, Nat.shiftLeft_eq]
-  rw [hone, one_mul, Nat.mod_eq_of_lt hpow]
+    (((1 : PySSize) <<< exponent).toNat) = 2 ^ exponent :=
+  BitVec.toNat_twoPow_of_lt hexponent
+
+/-- For a shift below the word width `w`, the low-bit mask `(1 <<< e) - 1` has the
+value `2 ^ e - 1`. -/
+private theorem one_shiftLeft_sub_one_toNat {w e : Nat} (he : e < w) :
+    (((1 : BitVec w) <<< e) - 1).toNat = 2 ^ e - 1 := by
+  have hshift : ((1 : BitVec w) <<< e).toNat = 2 ^ e := BitVec.toNat_twoPow_of_lt he
+  have hone : (1 : BitVec w).toNat = 1 := BitVec.toNat_one (by omega)
+  have honeLe : (1 : BitVec w) ≤ (1 : BitVec w) <<< e := by
+    rw [BitVec.le_def, hshift, hone]
+    exact Nat.one_le_two_pow
+  rw [BitVec.toNat_sub_of_le honeLe, hshift, hone]
 
 /-- Below the selected 32-bit `int` width, the transcription mask agrees with
 the mathematical `Py_ssize_t` mask used by the quotient/remainder specification. -/
@@ -94,20 +97,10 @@ private theorem cIntMask_eq_fullMask {exponent : Nat}
     (hexponent : exponent < 32) :
     ((((1 : BitVec 32) <<< exponent) - 1).zeroExtend 64) =
       ((1 : PySSize) <<< exponent) - 1 := by
-  have hone32 : (1 : BitVec 32).toNat = 1 := by decide
-  have hone64 : (1 : PySSize).toNat = 1 := by decide
-  have honeLe32 : (1 : BitVec 32) ≤ (1 : BitVec 32) <<< exponent := by
-    rw [BitVec.le_def, one_shift32_toNat hexponent]
-    simpa using Nat.one_le_two_pow
-  have honeLe64 : (1 : PySSize) ≤ (1 : PySSize) <<< exponent := by
-    rw [BitVec.le_def, one_shift_toNat (by omega)]
-    simpa using Nat.one_le_two_pow
   apply BitVec.eq_of_toNat_eq
   rw [BitVec.toNat_setWidth_of_le (by omega),
-    BitVec.toNat_sub_of_le honeLe32,
-    BitVec.toNat_sub_of_le honeLe64,
-    one_shift32_toNat hexponent,
-    one_shift_toNat (by omega), hone32, hone64]
+    one_shiftLeft_sub_one_toNat (w := 32) hexponent,
+    one_shiftLeft_sub_one_toNat (w := 64) (by omega)]
 
 /--
 The transcribed initialization stores the mathematical exponent, starts with
@@ -140,17 +133,11 @@ theorem minrunInit_eq_spec
       (minrunInit listSize).mr_mask = ((1 : PySSize) <<< specified.1) - 1 ∧
       (minrunInit listSize).mr_current = 0 ∧
       (minrunInitTraced listSize).stopped = specified.2 := by
+  obtain ⟨hexponentEq, hcurrent, hstopped⟩ := minrunInit_exponent_eq_spec listSize hlistSize
+  refine ⟨hexponentEq, ?_, hcurrent, hstopped⟩
   simp only [minrunInit, minrunInitTraced]
   rw [minrunExponentLoop_eq_spec 64 listSize 0 hlistSize]
-  have hbound := minrunExponentSpecLoop_le 64 listSize.toNat 0
-  have hlt : (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 2 ^ 64 := by
-    norm_num at hbound ⊢
-    omega
-  constructor
-  · rw [BitVec.toNat_ofNat, Nat.mod_eq_of_lt hlt]
-  constructor
-  · exact cIntMask_eq_fullMask hexponent
-  simp
+  exact cIntMask_eq_fullMask hexponent
 
 /-- Mathematical quotient-and-remainder result of one adaptive-minrun step. -/
 structure MinrunNextSpec where
@@ -165,13 +152,8 @@ def minrunNextSpec (listlen current exponent : Nat) : MinrunNextSpec :=
     residual := total % 2 ^ exponent }
 
 private theorem mask_toNat {exponent : Nat} (hexponent : exponent < 32) :
-    ((((1 : PySSize) <<< exponent) - 1).toNat) = 2 ^ exponent - 1 := by
-  have honeToNat : (1 : PySSize).toNat = 1 := by decide
-  have hone : (1 : PySSize) ≤ (1 : PySSize) <<< exponent := by
-    rw [BitVec.le_def, one_shift_toNat (by omega)]
-    simpa using Nat.one_le_two_pow
-  rw [BitVec.toNat_sub_of_le hone, one_shift_toNat (by omega)]
-  rw [honeToNat]
+    ((((1 : PySSize) <<< exponent) - 1).toNat) = 2 ^ exponent - 1 :=
+  one_shiftLeft_sub_one_toNat (by omega)
 
 /-- The selected 32-bit transcription mask is always strictly smaller than the mathematical
 modulus selected by the exponent, even after the mask begins truncating. -/
