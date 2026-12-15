@@ -30,13 +30,7 @@ Compared with the deterministic ideal free distribution ($\alpha_i \propto \mu_i
 
 **The source's claims beyond the statement above.**
 
-For a single patch, Theorem 5.1 states: "The strategy $\alpha_i = 1$ and $\alpha_j = 0$ for $j \ne i$ is an ESS if and only if
-
-$$
-\mu_j - \frac{\sigma_{jj}}{2} < -\frac{\sigma_{jj}}{2} + \sigma_{ij} - \frac{\sigma_{ii}}{2} \qquad (5.2)
-$$
-
-for all $j \ne i$." As printed, the "only if" direction does not hold; the statement above does not include it. Its proof argues only that direction, with the strict inequality (Appendix D).
+As printed, the "only if" direction does not hold; the statement above does not include it. Its proof argues only that direction, with the strict inequality (Appendix D).
 
 ## Expansion
 
