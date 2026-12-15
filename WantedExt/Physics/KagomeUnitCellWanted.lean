@@ -52,7 +52,7 @@ namespace WantedExt.Physics
 integer coordinates are the coefficients of `a₁` and `a₂`, at indices `0` and `1` respectively.
 
 Source: derived here for the three basis indices of [Bergman, Wu and Balents, *Band touching from
-real-space topology in frustrated hopping models* (the paragraph after (3), p. 3)][bergman2008band].
+real-space topology in frustrated hopping models* (the paragraph after (3), p. 2)][bergman2008band].
 -/
 abbrev KagomeCell := (Fin 2 → ℤ) × Fin 3
 
@@ -128,8 +128,9 @@ Source: derived here from the three basis indices and shortest Bravais vectors o
 Balents, *Band touching from real-space topology in frustrated hopping models* (Fig. 1 and §II.A,
 pp. 2–3)][bergman2008band], and the displayed unit cell of [Yamada et al., *First-principles design
 of a half-filled flat band of the kagome lattice in two-dimensional metal-organic frameworks*
-(Fig. 1, pp. 1–2)][yamada2016kagome]. Neither source states this integer-coordinate bijection as a
-theorem. -/
+(Fig. 1, pp. 1–2)][yamada2016kagome]. Neither source proves the integer-coordinate bijection,
+and neither source proves the translation-class equivalence; both are stated here as a wanted
+target. -/
 public theorem_wanted kagome_threeSite_unitCell {ℓ : ℝ} (hℓ : 0 < ℓ)
     {a₁ a₂ : EuclideanSpace ℝ (Fin 2)} (ha₁ : ‖a₁‖ = 2 * ℓ) (ha₂ : ‖a₂‖ = 2 * ℓ)
     (hangle : InnerProductGeometry.angle a₁ a₂ = 2 * Real.pi / 3) :
