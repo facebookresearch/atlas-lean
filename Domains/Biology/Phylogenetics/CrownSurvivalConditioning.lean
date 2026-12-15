@@ -2459,6 +2459,9 @@ Regime law, rates, and background shift rate are fixed; rates are measurable and
 construction resolves almost surely at finite horizons. `B i a` is a nonnegative unit-terminal
 backward solution; multiplying by the younger boundary likelihood gives a branch's `D`. The
 normalization is required on valid histories with positive reference survival.
+The hypotheses `_hB`, `_hterminal` and `_hnonneg` are unused: the conditioned likelihood is defined
+as the quotient in the first conjunct, and no conjunct needs `B` to solve the backward equation, to
+equal `1` at its terminal age or to be nonnegative.
 
 Sources: D. L. Rabosky, J. S. Mitchell and J. Chang, "Is BAMM flawed? Theoretical and practical
 concerns in the analysis of multi-rate diversification models", Systematic Biology (2017),
@@ -2473,12 +2476,12 @@ Harvey, "The reconstructed evolutionary process", Philosophical Transactions of 
     (hfinite : ∀ i t, 0 ≤ t → ∀ᵐ u ∂noiseLaw ν,
       ∃ d g, truncatedSample birth death η 1 u d 0 i t = some g)
     (B : Regime → ℝ → ℝ → ℝ)
-    (hB : ∀ i a t, 0 ≤ a → a ≤ t →
+    (_hB : ∀ i a t, 0 ≤ a → a ≤ t →
       HasDerivWithinAt (B i a)
         (-((birth i : ℝ) + death i + η) * B i a t +
           2 * birth i * B i a t * E ν birth death η 1 i t) (Ici a) t)
-    (hterminal : ∀ i a, 0 ≤ a → B i a a = 1)
-    (hnonneg : ∀ i a t, 0 ≤ a → a ≤ t → 0 ≤ B i a t) :
+    (_hterminal : ∀ i a, 0 ≤ a → B i a a = 1)
+    (_hnonneg : ∀ i a t, 0 ≤ a → a ≤ t → 0 ≤ B i a t) :
     { Lc : CrownHistory Regime → ℝ //
       (∀ h, h.Valid → 0 < 1 - E ν birth death η 1 h.rootRegime h.crownAge →
         0 < survivalDivisor ν birth death η h ∧
@@ -2498,9 +2501,6 @@ Harvey, "The reconstructed evolutionary process", Philosophical Transactions of 
           forcedShiftSurvival ν birth death η i j t a * (1 - E ν birth death η 1 i t) ∧
         forcedShiftCrownSurvival ν birth death η i j t a <
           survivalDivisor ν birth death η (singleShiftHistory i j t a)) } := by
-  have _ := hB
-  have _ := hterminal
-  have _ := hnonneg
   refine ⟨fun h => h.likelihood birth B / (1 - E ν birth death η 1 h.rootRegime h.crownAge) ^ 2,
     fun h _ hpos => ⟨pow_pos hpos 2, rfl⟩, fun h₁ h₂ _ _ _ hroot hage => ?_,
     fun hη i j a t ha hat hb hd hpos => ?_⟩
