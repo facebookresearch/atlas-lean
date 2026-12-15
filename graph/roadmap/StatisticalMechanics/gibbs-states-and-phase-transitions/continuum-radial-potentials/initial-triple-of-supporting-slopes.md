@@ -35,7 +35,7 @@ If also $\tau\le p/100$, the three displayed groups are nonempty and their densi
 
 ## Proof depends on
 
-None.
+- [Stable four-particle-cluster potentials have canonical thermodynamics](stable-four-particle-cluster-potentials.md): stability, thermodynamic limits and partial-conjugate duality for the core pressures $q_t$
 
 ## Sources
 

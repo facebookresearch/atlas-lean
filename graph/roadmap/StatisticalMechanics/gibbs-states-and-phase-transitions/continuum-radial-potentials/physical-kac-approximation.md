@@ -13,7 +13,7 @@ where $\kappa_0$ is the kernel height. Let $(\sigma_j)$ be summable and nonnegat
 
 $$a+\sum_j\sigma_j\le M,$$
 
-write $\Phi=\psi_t-t\sum_j\sigma_j\kappa_{R_j}$ and, for $q\in\mathbb N$, put
+write $\Phi=\psi_t-t\sum_j\sigma_j\kappa_{R_j}$ and, for each integer $q\ge4$, put
 
 $$S_q=(q/4)^2,
 \qquad
