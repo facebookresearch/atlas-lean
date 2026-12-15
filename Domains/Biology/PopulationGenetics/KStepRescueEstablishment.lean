@@ -500,7 +500,7 @@ private lemma tendsto_avg_integral {φ : ℝ → ℝ} (hφ : Continuous φ) (x :
   simp [slope_def_field, div_eq_inv_mul]
 
 /-- The pathwise algebra behind the Feynman–Kac identity. -/
-private lemma pathwise_identity {x t : ℝ} (_hxt : x ≤ t) {a b g F : ℝ → ℝ}
+private lemma pathwise_identity {x t : ℝ} {a b g F : ℝ → ℝ}
     (ha : Continuous a) (hb : Continuous b) (hg : Continuous g) (hF : Continuous F)
     (gx gt ft : ℝ) (hgt : gt - gx = -∫ u in x..t, b u * g u) :
     gx * (∫ u in x..t, a u) + ft * (gt - gx) - ∫ u in x..t, g u * (a u - b u * F u) =
@@ -617,7 +617,7 @@ private lemma measurable_intAf (x t : ℝ) :
 include hr hr0 hrR hCf hCA
 
 omit hrR hCA in
-private lemma integrable_T1 (x t : ℝ) (_hxt : x ≤ t) :
+private lemma integrable_T1 (x t : ℝ) :
     Integrable (fun w => gR r Z x w * (f (pathAt Z w t) - f (pathAt Z w x))) P := by
   have hfm : Measurable fun w => f (pathAt Z w t) - f (pathAt Z w x) :=
     (hf.1.continuous.measurable.comp (measurable_pathAt hZ t)).sub
@@ -687,7 +687,7 @@ private lemma martingale_step (x t : ℝ) (hx : 0 ≤ x) (hxt : x ≤ t) {A : Se
     rw [← key, ← integral_indicator hAmeas]
     refine integral_congr_ae (ae_of_all _ fun w => ?_)
     simp only [indicator_mul_left]
-  have hint1 := integrable_T1 hZ hr hr0 hf hCf x t hxt
+  have hint1 := integrable_T1 hZ hr hr0 hf hCf x t
   have hint2 := integrable_U hZ hr hr0 hf hCA x t hxt
   have e : (fun w => gR r Z x w * ((f (pathAt Z w t) - f (pathAt Z w x)) -
       ∫ u in x..t, fellerGenerator m f (pathAt Z w u))) =
@@ -735,7 +735,7 @@ private lemma increment_identity (s x t : ℝ) (hs : 0 ≤ s) (hsx : s ≤ x) (h
   set T1 : Ω → ℝ := fun w => gR r Z x w * (f (pathAt Z w t) - f (pathAt Z w x)) with hT1
   set U : Ω → ℝ := fun w => gR r Z x w * ∫ u in x..t, fellerGenerator m f (pathAt Z w u) with hU
   set T2 : Ω → ℝ := fun w => (Phi m r f Z s t w - Phi m r f Z s x w) - T1 w with hT2
-  have iT1 : Integrable T1 P := integrable_T1 hZ hr hr0 hf hCf x t hxt
+  have iT1 : Integrable T1 P := integrable_T1 hZ hr hr0 hf hCf x t
   have iU : Integrable U P := integrable_U hZ hr hr0 hf hCA x t hxt
   have iPhi : Integrable (fun w => Phi m r f Z s t w - Phi m r f Z s x w) P :=
     (integrable_Phi hZ hr hr0 hrR hf hCf hCA s t).sub (integrable_Phi hZ hr hr0 hrR hf hCf hCA s x)
@@ -760,7 +760,7 @@ private lemma increment_identity (s x t : ℝ) (hs : 0 ≤ s) (hsx : s ≤ x) (h
       ((hc w).intervalIntegrable _ _)
   have hgsub := gR_sub hr hZ.continuous hx hxt w
   have hpa := continuous_pathAt hZ.continuous w
-  have key := pathwise_identity hxt (a := fun u => fellerGenerator m f (pathAt Z w u))
+  have key := pathwise_identity (a := fun u => fellerGenerator m f (pathAt Z w u))
     (b := fun u => r (pathAt Z w u)) (g := fun u => gR r Z u w) (F := fun u => f (pathAt Z w u))
     ((continuous_fellerGenerator hf m).comp hpa) (hr.comp hpa) (continuous_gR hr hZ.continuous w)
     (hf.1.continuous.comp hpa) (gR r Z x w) (gR r Z t w) (f (pathAt Z w t)) hgsub
@@ -1146,15 +1146,15 @@ section Part15
 variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
   {m x₀ : ℝ} {Z : ℝ≥0 → Ω → ℝ}
 
-/-- `y e^{-y} ≤ 1` for `y ≥ 0`. -/
-private lemma mul_exp_neg_le_one {y : ℝ} (_hy : 0 ≤ y) : y * Real.exp (-y) ≤ 1 := by
+/-- `y e^{-y} ≤ 1` for every real `y`. -/
+private lemma mul_exp_neg_le_one {y : ℝ} : y * Real.exp (-y) ≤ 1 := by
   have h : y ≤ Real.exp y := by linarith [Real.add_one_le_exp y]
   have h2 : y * Real.exp (-y) ≤ Real.exp y * Real.exp (-y) :=
     mul_le_mul_of_nonneg_right h (Real.exp_pos _).le
   rw [← Real.exp_add] at h2; simpa using h2
 
-private lemma x_mul_exp_le {θ x : ℝ} (hθ : 0 < θ) (hx : 0 ≤ x) : x * Real.exp (-θ * x) ≤ 1 / θ := by
-  have := mul_exp_neg_le_one (mul_nonneg hθ.le hx)
+private lemma x_mul_exp_le {θ x : ℝ} (hθ : 0 < θ) : x * Real.exp (-θ * x) ≤ 1 / θ := by
+  have := mul_exp_neg_le_one (y := θ * x)
   have h2 : θ * x * Real.exp (-(θ * x)) = θ * (x * Real.exp (-θ * x)) := by
     rw [neg_mul]; ring
   rw [h2] at this
@@ -1170,7 +1170,7 @@ private lemma expTest_gen_bound (m : ℝ) {θ : ℝ} (hθ : 0 < θ) {x : ℝ} (h
     |fellerGenerator m (expTest θ) x| ≤ |θ ^ 2 / 2 - m * θ| * (1 / θ) := by
   rw [fellerGenerator_expTest m hx, abs_mul, abs_mul, abs_of_nonneg hx,
     abs_of_pos (Real.exp_pos _)]
-  have := x_mul_exp_le hθ hx
+  have := x_mul_exp_le (x := x) hθ
   calc x * |θ ^ 2 / 2 - m * θ| * Real.exp (-θ * x)
       = |θ ^ 2 / 2 - m * θ| * (x * Real.exp (-θ * x)) := by ring
     _ ≤ |θ ^ 2 / 2 - m * θ| * (1 / θ) := mul_le_mul_of_nonneg_left this (abs_nonneg _)
@@ -1178,7 +1178,7 @@ private lemma expTest_gen_bound (m : ℝ) {θ : ℝ} (hθ : 0 < θ) {x : ℝ} (h
 private lemma expTest_x_bound {θ : ℝ} (hθ : 0 < θ) {x : ℝ} (hx : 0 ≤ x) :
     |x * expTest θ x| ≤ 1 / θ := by
   rw [expTest_of_nonneg θ hx, abs_of_nonneg (mul_nonneg hx (Real.exp_pos _).le)]
-  exact x_mul_exp_le hθ hx
+  exact x_mul_exp_le hθ
 
 end Part15
 
@@ -1245,7 +1245,7 @@ private lemma abs_Qexp_le {α β η c : ℝ} (hc : 0 < c) (hα : c ≤ α) (hβ 
   calc η * |∫ s in (0 : ℝ)..1, Real.exp (-(β + s * (α - β)) * η)|
       ≤ η * Real.exp (-c * η) := mul_le_mul_of_nonneg_left this hη
     _ ≤ 1 / c := by
-        have := x_mul_exp_le hc hη
+        have := x_mul_exp_le (x := η) hc
         exact this
 
 end Part16
@@ -1303,7 +1303,7 @@ private lemma abs_gcomb_le {Λ : ℝ} (hΛ : 0 ≤ Λ) {θ : ℝ} (hθ : 0 < θ)
   obtain ⟨hg0, hg1⟩ := gR_mem (Z := Z) (rLin_nonneg hΛ) u w
   have hp := pathAt_nonneg hZ w u
   rw [abs_mul, abs_mul, abs_of_pos hg0, abs_of_nonneg hp, abs_of_pos (Real.exp_pos _)]
-  have := x_mul_exp_le hθ hp
+  have := x_mul_exp_le (x := pathAt Z w u) hθ
   calc gR (rLin Λ) Z u w * pathAt Z w u * Real.exp (-θ * pathAt Z w u)
       = gR (rLin Λ) Z u w * (pathAt Z w u * Real.exp (-θ * pathAt Z w u)) := by ring
     _ ≤ 1 * (1 / θ) := mul_le_mul hg1 this (mul_nonneg hp (Real.exp_pos _).le) zero_le_one
@@ -2694,7 +2694,7 @@ variable (hZ : IsFellerProcess m x₀ P Z) {E : Ω → ℝ} (hE : P.map E = expM
 include hZ hE hind
 
 /-- The conditional probability computation: `P(E ≤ Λ U₁) = E[F(Λ U₁)]` with `F` the cdf of `E`. -/
-private theorem prob_E_le_U1 {Λ : ℝ} (_hΛ : 0 < Λ) :
+private theorem prob_E_le_U1 {Λ : ℝ} :
     P {w | E w ≤ Λ * U1 Z w} =
       ENNReal.ofReal (∫ w, cdf (expMeasure 1) (Λ * U1 Z w) ∂P) := by
   have hprob := isProbabilityMeasure_expMeasure (one_pos : (0 : ℝ) < 1)
@@ -2894,7 +2894,7 @@ private lemma rescue_part {Λ : ℝ} (hΛ : 0 ≤ Λ) :
         constructor
         · intro h'; exact absurd h'.1 hex
         · intro h'; exact absurd (by linarith : E w ≤ -Λ) hn
-    rw [measure_congr hae, prob_E_le_U1 hZ hE hind hpos, integral_cdf_U1 hZ hpos, ext_prob hZ]
+    rw [measure_congr hae, prob_E_le_U1 hZ hE hind, integral_cdf_U1 hZ hpos, ext_prob hZ]
     have ha : 0 ≤ Real.exp (-(m + |m|)) := (Real.exp_pos _).le
     rw [ENNReal.toReal_ofReal ha, ← ENNReal.ofReal_mul ha]
     congr 1
