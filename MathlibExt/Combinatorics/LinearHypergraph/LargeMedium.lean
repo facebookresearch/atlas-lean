@@ -253,8 +253,48 @@ private lemma thm61_at {V : Type} [Fintype V] [DecidableEq V] {H : Finset (Finse
     (fun H'' hsub hsz => exists_coloring_of_forall_sqrt_le_card_aux hn14 rfl (hH.mono hsub) hsz)
     fun H'' hsub r hr hrδ hsz => h65 r (hqa.trans hr.le) hrδ H'' (hH.mono hsub) hsz
 
-/-- **Theorem 6.1** (KKMOO 2023), from Corollary 6.5 in the form `Cor65ConstStatement c k`
-for some $0 < c \le 1$ and from Theorem 4.6′. -/
+/-- **Theorem 6.1 from Corollary 6.5 with constants $c$ and $k$.** Let $0 < c \le 1$ and
+$k \in \mathbb N$. Assume Corollary 6.5 in the following form: for every $\zeta \in (0, 1)$,
+every sufficiently small $\alpha > 0$ and all pairs $(n, r)$ of sufficiently large integers with
+$r \le (1 - \zeta)\sqrt n$, every linear hypergraph on $n$ vertices all of whose edges have
+between $r$ and $(1 + \alpha) r$ vertices has a proper edge colouring with
+$\lfloor (1 - c\zeta^k) n \rfloor$ colours. The paper's Corollary 6.5 is the case $c = 1/500$,
+$k = 1$.
+Assume also Theorem 4.6′ in the following form: for every $\alpha \in (0, 1)$, every integer
+$r \ge 2$ and every sufficiently large $n$, if $H$ is a linear hypergraph on $n$ vertices whose
+edges have at most $r$ vertices, $D \ge \sqrt n$ is an integer with $d_H(v) \le D$ for every
+vertex $v$, $C$ is a finite set of at least $(1 + \alpha) D$ colours, and every edge $e$ has a
+set $C(e) \subseteq C$ of at most $\alpha D/2$ forbidden colours, then $H$ has a proper edge
+colouring $\varphi$ with colours in $C$ and $\varphi(e) \notin C(e)$ for every edge $e$.
+
+Then Theorem 6.1 holds: for every sufficiently small $\gamma_2 > 0$, then every sufficiently
+small $\delta > 0$, then every sufficiently small $\sigma > 0$, then every sufficiently small
+$\gamma_1 > 0$, then all pairs $(r_1, \beta)$ with $r_1$ a sufficiently large integer and
+$\beta > 0$ sufficiently small, then every sufficiently large integer $r_0$, and then every
+sufficiently large $n$ (the paper's hierarchy $0 < 1/n_0 \ll 1/r_0 \ll 1/r_1, \beta \ll \gamma_1
+\ll \sigma \ll \delta \ll \gamma_2 \ll 1$), every linear hypergraph $H$ on $n$ vertices all of
+whose edges have more than $r_1$ vertices has a Type A colouring or a Type B colouring.
+
+Here a hypergraph is linear if any two distinct edges share at most one vertex, and an edge
+colouring is proper if distinct intersecting edges get distinct colours. Let
+$H_{\mathrm{huge}} = \{e \in H : |e| \ge \beta n/4\}$,
+$H_{\mathrm{med}} = \{e \in H : r_1 < |e| \le r_0\}$ and
+$H_{\mathrm{ex}} = \{e \in H : \bigl||e| - \sqrt n\bigr| \le \delta \sqrt n\}$; a colour covers
+the vertices of the edges of $H$ that have it, and
+$\mathrm{vol}(W) = \sum_{e \in W} \binom{|e|}{2} / \binom{n}{2}$. A Type A colouring is a proper
+edge colouring $\varphi$ of $H$ with colours in $\{0, \dots, n - 1\}$ that uses at most
+$(1 - \sigma) n$ colours on $H$ such that (i) no other edge of $H$ has the colour of a huge
+edge, and for some set $C_{\mathrm{med}}$ of at most $\gamma_1 n$ colours, (ii) every medium
+edge has a colour in $C_{\mathrm{med}}$ and every colour in $C_{\mathrm{med}}$ covers at most
+$\gamma_1 n$ vertices, and (iii) every colour outside $C_{\mathrm{med}}$ that no huge edge has
+covers at most $\beta n$ vertices. A Type B colouring is a proper edge colouring
+$\varphi$ of $H$ with colours in $\{0, \dots, n - 1\}$ such that
+$\mathrm{vol}(H_{\mathrm{ex}}) \ge 1 - \delta$ (a condition on $H$ alone), (i) the colour of
+every huge edge covers at most $\delta n$ vertices, and (ii) and (iii) hold for some set
+$C_{\mathrm{med}}$ of at most $\gamma_2 n$ colours.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 6.1. -/
 theorem thm_6_1_of_cor65 {c : ℝ} {k : ℕ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (h65 : Cor65ConstStatement c k) (h46 : Thm46wStatement) : Thm61Statement := by
   have h62 := lemma_6_2
@@ -405,8 +445,47 @@ theorem thm_6_1_of_cor65 {c : ℝ} {k : ℕ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (fun H'' hH'' hsz => hq3 V H'' hH'' hsz) (hn610 V rfl)
     fun r har hrδ H'' hH'' hsz => ha (Fintype.card V) r hna har V rfl hrδ H'' hH'' hsz
 
-/-- **Theorem 6.1** (KKMOO 2023), from Theorem 6.4 in the proved form
-`Thm64ConstStatement (1/10^9) 3` and from Theorem 4.6′. -/
+/-- **Theorem 6.1 (colouring large and medium edges).** Assume Theorem 6.4 of Molloy and Reed
+in the following weaker form: for every $\zeta \in (0, 1]$ and every sufficiently large integer
+$\Delta$, every finite simple graph $G$ with maximum degree at most $\Delta$ in which the
+neighbourhood of every vertex spans at most $(1 - \zeta)\binom{\Delta}{2}$ edges has a proper
+vertex colouring with $\lfloor (1 - 10^{-9}\zeta^3)\Delta \rfloor$ colours. (The paper's
+Theorem 6.4 gives $(1 - \zeta/e^6)\Delta$ colours.)
+Assume also Theorem 4.6′ in the following form: for every $\alpha \in (0, 1)$, every integer
+$r \ge 2$ and every sufficiently large $n$, if $H$ is a linear hypergraph on $n$ vertices whose
+edges have at most $r$ vertices, $D \ge \sqrt n$ is an integer with $d_H(v) \le D$ for every
+vertex $v$, $C$ is a finite set of at least $(1 + \alpha) D$ colours, and every edge $e$ has a
+set $C(e) \subseteq C$ of at most $\alpha D/2$ forbidden colours, then $H$ has a proper edge
+colouring $\varphi$ with colours in $C$ and $\varphi(e) \notin C(e)$ for every edge $e$.
+
+Then Theorem 6.1 holds: for every sufficiently small $\gamma_2 > 0$, then every sufficiently
+small $\delta > 0$, then every sufficiently small $\sigma > 0$, then every sufficiently small
+$\gamma_1 > 0$, then all pairs $(r_1, \beta)$ with $r_1$ a sufficiently large integer and
+$\beta > 0$ sufficiently small, then every sufficiently large integer $r_0$, and then every
+sufficiently large $n$ (the paper's hierarchy $0 < 1/n_0 \ll 1/r_0 \ll 1/r_1, \beta \ll \gamma_1
+\ll \sigma \ll \delta \ll \gamma_2 \ll 1$), every linear hypergraph $H$ on $n$ vertices all of
+whose edges have more than $r_1$ vertices has a Type A colouring or a Type B colouring.
+
+Here a hypergraph is linear if any two distinct edges share at most one vertex, and an edge
+colouring is proper if distinct intersecting edges get distinct colours. Let
+$H_{\mathrm{huge}} = \{e \in H : |e| \ge \beta n/4\}$,
+$H_{\mathrm{med}} = \{e \in H : r_1 < |e| \le r_0\}$ and
+$H_{\mathrm{ex}} = \{e \in H : \bigl||e| - \sqrt n\bigr| \le \delta \sqrt n\}$; a colour covers
+the vertices of the edges of $H$ that have it, and
+$\mathrm{vol}(W) = \sum_{e \in W} \binom{|e|}{2} / \binom{n}{2}$. A Type A colouring is a proper
+edge colouring $\varphi$ of $H$ with colours in $\{0, \dots, n - 1\}$ that uses at most
+$(1 - \sigma) n$ colours on $H$ such that (i) no other edge of $H$ has the colour of a huge
+edge, and for some set $C_{\mathrm{med}}$ of at most $\gamma_1 n$ colours, (ii) every medium
+edge has a colour in $C_{\mathrm{med}}$ and every colour in $C_{\mathrm{med}}$ covers at most
+$\gamma_1 n$ vertices, and (iii) every colour outside $C_{\mathrm{med}}$ that no huge edge has
+covers at most $\beta n$ vertices. A Type B colouring is a proper edge colouring
+$\varphi$ of $H$ with colours in $\{0, \dots, n - 1\}$ such that
+$\mathrm{vol}(H_{\mathrm{ex}}) \ge 1 - \delta$ (a condition on $H$ alone), (i) the colour of
+every huge edge covers at most $\delta n$ vertices, and (ii) and (iii) hold for some set
+$C_{\mathrm{med}}$ of at most $\gamma_2 n$ colours.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 6.1. -/
 theorem thm_6_1 (h64 : Thm64ConstStatement (1 / 10 ^ 9) 3) (h46 : Thm46wStatement) :
     Thm61Statement :=
   thm_6_1_of_cor65 (by norm_num) (by norm_num) (cor_6_5_const (by norm_num) (by norm_num) h64) h46

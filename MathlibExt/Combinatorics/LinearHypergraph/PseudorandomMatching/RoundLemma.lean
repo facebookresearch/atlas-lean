@@ -39,15 +39,32 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 variable {V : Type} [Fintype V] [DecidableEq V] {H : Finset (Finset V)} {r : ℕ}
   {ε D lam C : ℝ}
 
-/-- **One round of the nibble.** Let `C` be a constant for which the Kim–Vu bound holds, `H` an
-`r`-uniform linear hypergraph with `r ≥ 2` and all degrees at most `D ≥ 1`, `0 < ε ≤ 1/2`, and
-`λ > 1` with $1024 r^2 \lambda^2 / \varepsilon^2 \le \sqrt D$. Let `F` be a family of vertex sets
-with $1024 r^2 \lambda^2 / \varepsilon^2 \le \sqrt{\Phi(S)/D}$ for every `S ∈ F`, and suppose
-$(2 |V| + 3 |F|) \cdot C \exp(-\lambda + \log |\mathrm{Coin}(H)|) < 1$. Then some outcome of the
-coins of a round with edge probability $p = \varepsilon / D$ satisfies:
-every degree after the round is at most $D ((1 - p)^{(r-1)(D-1)} + r^2 \varepsilon^2)$; every
-`S ∈ F` has at least $\varepsilon (\Phi(S)/D)(1 - (r+2)\varepsilon)$ vertices covered by the round
-matching; every `S ∈ F` keeps weight at least $\Phi(S)(1 - p - r\varepsilon - \varepsilon^2)$. -/
+/-- **One round of the nibble.** Let $C$ be a constant for which the Kim–Vu bound holds (the Kim–Vu
+inequality for polynomials of degree at most $2$ in independent coins, with constant $C$). Let
+$r \ge 2$ be an integer and $H$ an $r$-uniform linear hypergraph (every edge has exactly $r$
+vertices, and two distinct edges share at most one vertex) on a finite vertex set $V$. Let $D \ge 1$
+with $d_H(v) \le D$ for every vertex $v$, where $d_H(v)$ is the number of edges containing $v$, let
+$0 < \varepsilon \le 1/2$ and let $\lambda > 1$ with $1024 r^2 \lambda^2 / \varepsilon^2 \le \sqrt
+D$. For $S \subseteq V$ write $\Phi_H(S) = \sum_{e \in H} |S \cap e|$. Let $\mathcal F$ be a finite
+family of subsets of $V$ with $1024 r^2 \lambda^2 / \varepsilon^2 \le \sqrt{\Phi_H(S)/D}$ for every
+$S \in \mathcal F$, and suppose that $(2|V| + 3|\mathcal F|)\, C \exp\bigl(-\lambda + \log(|H| +
+|V|)\bigr) < 1$.
+
+Then some outcome of the coins of a round (one coin for each edge and one equalising coin for each
+vertex, each showing true or false) has the following properties, where $M$ is its round matching
+(the selected edges that meet no other selected edge and no fired vertex) and $H'$ is the set of its
+surviving edges (the edges of $H$ that meet no selected edge and no fired vertex):
+
+* $d_{H'}(v) \le D \bigl((1 - \varepsilon/D)^{(r-1)(D-1)} + r^2 \varepsilon^2\bigr)$ for every
+  vertex $v$, the power being a real power;
+* $\sum_{e \in M} |S \cap e| \ge \varepsilon (\Phi_H(S)/D) (1 - (r + 2)\varepsilon)$ for every
+  $S \in \mathcal F$; as $M$ is a matching, the left side is the number of vertices of $S$ covered
+  by $M$;
+* $\Phi_{H'}(S) \ge \Phi_H(S) (1 - \varepsilon/D - r \varepsilon - \varepsilon^2)$ for every
+  $S \in \mathcal F$.
+
+This lemma is the step of the direct Rödl nibble used here to prove Corollary 4.3 of Kang, Kelly,
+Kühn, Methuku and Osthus; it is derived here and not stated in the paper. -/
 theorem round_lemma (hC : KimVuBound C) (hH : IsLinear H) (hr2 : 2 ≤ r)
     (hr : ∀ e ∈ H, e.card = r) (hε : 0 < ε) (hε1 : ε ≤ 1 / 2) (hD1 : 1 ≤ D)
     (hD : ∀ v, (degree H v : ℝ) ≤ D) (hlam : 1 < lam)

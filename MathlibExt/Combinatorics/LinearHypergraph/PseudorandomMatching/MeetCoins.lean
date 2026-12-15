@@ -38,8 +38,9 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 /-! ### Elementary inequalities -/
 
-/-- **Weierstrass product inequality.** For numbers $q_c \in [0, 1]$,
-$1 - \sum_{c \in A} q_c \le \prod_{c \in A} (1 - q_c)$. -/
+/-- **Weierstrass product inequality.** For a finite index set $A$ and real numbers $q_c \in [0, 1]$
+($c \in A$),
+$$1 - \sum_{c \in A} q_c \le \prod_{c \in A} (1 - q_c).$$ -/
 theorem one_sub_sum_le_prod {ι : Type*} (A : Finset ι) (q : ι → ℝ)
     (hq : ∀ c ∈ A, 0 ≤ q c ∧ q c ≤ 1) : 1 - ∑ c ∈ A, q c ≤ ∏ c ∈ A, (1 - q c) := by
   classical
@@ -52,8 +53,8 @@ theorem one_sub_sum_le_prod {ι : Type*} (A : Finset ι) (q : ι → ℝ)
     have hs : 0 ≤ ∑ c ∈ A, q c := sum_nonneg fun c hc => (hq c (mem_insert_of_mem hc)).1
     nlinarith [mul_le_mul_of_nonneg_left hA (by linarith : 0 ≤ 1 - q a)]
 
-/-- **Sum over ordered pairs of distinct elements.** For $q \ge 0$,
-$\sum_{(c, c') \in A^2,\, c \ne c'} q_c q_{c'} \le \bigl(\sum_{c \in A} q_c\bigr)^2$. -/
+-- **Sum over ordered pairs of distinct elements.** For $q \ge 0$, $\sum_{(c, c') \in A^2,\, c \ne
+-- c'} q_c q_{c'} \le \bigl(\sum_{c \in A} q_c\bigr)^2$.
 theorem sum_offDiag_le_sq {ι : Type*} (A : Finset ι) (q : ι → ℝ)
     (hq : ∀ c ∈ A, 0 ≤ q c) : ∑ x ∈ A.offDiag, q x.1 * q x.2 ≤ (∑ c ∈ A, q c) ^ 2 := by
   calc ∑ x ∈ A.offDiag, q x.1 * q x.2 ≤ ∑ x ∈ A ×ˢ A, q x.1 * q x.2 :=
@@ -64,7 +65,7 @@ theorem sum_offDiag_le_sq {ι : Type*} (A : Finset ι) (q : ι → ℝ)
 
 /-- **Equalising-coin probability, upper bound.** For $0 \le p < 1$ and $x \ge 0$,
 $1 - (1 - p)^x \le p (x + 1)$. -/
-theorem eqProb_le {p x : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hx : 0 ≤ x) :
+private theorem eqProb_le {p x : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hx : 0 ≤ x) :
     eqProb p x ≤ p * (x + 1) := by
   unfold eqProb
   rcases le_total x 1 with hx1 | hx1
@@ -79,7 +80,7 @@ theorem eqProb_le {p x : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hx : 0 ≤ x) :
 
 variable {V : Type*} [DecidableEq V] {H : Finset (Finset V)}
 
-/-- In a linear hypergraph, at most one edge contains two given distinct vertices. -/
+-- In a linear hypergraph, at most one edge contains two given distinct vertices.
 theorem card_filter_mem_mem_le_one (hH : IsLinear H) {u v : V} (huv : u ≠ v) :
     (H.filter fun e => v ∈ e ∧ u ∈ e).card ≤ 1 := by
   refine card_le_one.2 fun e he e' he' => ?_
@@ -99,7 +100,7 @@ theorem card_filter_mem_mem_le_one (hH : IsLinear H) {u v : V} (huv : u ≠ v) :
 /-- **Edges meeting part of an edge of a linear hypergraph.** For an edge `e` of a linear
 hypergraph `H` and `s ⊆ e`, the number of edges $f \ne e$ of `H` meeting `s` is
 $\sum_{u \in s} (d_H(u) - 1)$. -/
-theorem card_filter_ne_inter_nonempty_of_subset (hH : IsLinear H) {e s : Finset V}
+private theorem card_filter_ne_inter_nonempty_of_subset (hH : IsLinear H) {e s : Finset V}
     (he : e ∈ H) (hs : s ⊆ e) :
     (H.filter fun f => f ≠ e ∧ (f ∩ s).Nonempty).card = ∑ u ∈ s, (degree H u - 1) := by
   have hdisj : (s : Set V).PairwiseDisjoint fun u => (H.filter fun f => u ∈ f).erase e := by
@@ -132,8 +133,8 @@ theorem card_filter_ne_inter_nonempty_of_subset (hH : IsLinear H) {e s : Finset 
   exact sum_congr rfl fun u hu => by
     rw [card_erase_of_mem (mem_filter.2 ⟨he, hs hu⟩), degree]
 
-/-- **Edges through a vertex meeting another edge.** In a linear hypergraph, the edges
-`e ∋ v` with `e ≠ f` and $f \cap (e \setminus \{v\}) \ne \emptyset$ number at most `|f|`. -/
+-- **Edges through a vertex meeting another edge.** In a linear hypergraph, the edges `e ∋ v` with
+-- `e ≠ f` and $f \cap (e \setminus \{v\}) \ne \emptyset$ number at most `|f|`.
 theorem card_filter_meet_erase_le (hH : IsLinear H) (f : Finset V) (v : V) :
     (H.filter fun e => v ∈ e ∧ f ≠ e ∧ (f ∩ e.erase v).Nonempty).card ≤ f.card := by
   calc (H.filter fun e => v ∈ e ∧ f ≠ e ∧ (f ∩ e.erase v).Nonempty).card
@@ -153,14 +154,14 @@ theorem card_filter_meet_erase_le (hH : IsLinear H) (f : Finset V) (v : V) :
 
 /-! ### Coins meeting part of an edge -/
 
-/-- **Coins meeting part of an edge.** For an edge `e` and a vertex set `s`, the coins of the
-edges `f ≠ e` of `H` that meet `s`, and the equalising coins of the vertices of `s`. -/
+-- **Coins meeting part of an edge.** For an edge `e` and a vertex set `s`, the coins of the edges
+-- `f ≠ e` of `H` that meet `s`, and the equalising coins of the vertices of `s`.
 def meetCoins (H : Finset (Finset V)) (e s : Finset V) : Finset (Coin H) :=
   ((H.attach.filter fun f => f.1 ≠ e ∧ (f.1 ∩ s).Nonempty).map Function.Embedding.inl) ∪
     s.map Function.Embedding.inr
 
-/-- **Coins hitting a vertex set.** The coins of the edges of `H` that meet `e`, and the
-equalising coins of the vertices of `e`; for an edge `e ∈ H` this includes the coin of `e`. -/
+-- **Coins hitting a vertex set.** The coins of the edges of `H` that meet `e`, and the equalising
+-- coins of the vertices of `e`; for an edge `e ∈ H` this includes the coin of `e`.
 def hitCoinsOf (H : Finset (Finset V)) (e : Finset V) : Finset (Coin H) :=
   ((H.attach.filter fun f => (f.1 ∩ e).Nonempty).map Function.Embedding.inl) ∪
     e.map Function.Embedding.inr
@@ -231,7 +232,7 @@ theorem disjoint_inl_inr_map {A : Finset {e // e ∈ H}} {B : Finset V} :
 degrees at most `D`, an edge `e`, `s ⊆ e` and $0 \le p \le 1$,
 $\sum_{c \in \mathrm{meetCoins}(e, s)} P(c) = \sum_{u \in s} \bigl(p (d_H(u) - 1)
 + \mathrm{eqProb}(p, D - d_H(u))\bigr)$. -/
-theorem sum_meetCoins_prob (hH : IsLinear H) {e s : Finset V} (he : e ∈ H) (hs : s ⊆ e)
+private theorem sum_meetCoins_prob (hH : IsLinear H) {e s : Finset V} (he : e ∈ H) (hs : s ⊆ e)
     {p D : ℝ} (hp : p ∈ Set.Icc (0 : ℝ) 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) :
     ∑ c ∈ meetCoins H e s, (coinProb H p D c : ℝ) =
       ∑ u ∈ s, (p * ((degree H u : ℝ) - 1) + eqProb p (D - degree H u)) := by
@@ -245,9 +246,8 @@ theorem sum_meetCoins_prob (hH : IsLinear H) {e s : Finset V} (he : e ∈ H) (hs
   rw [Nat.cast_sub (one_le_degree he (hs hu)), Nat.cast_one]
   ring
 
-/-- **Total probability of the coins meeting part of an edge, upper bound.** Under the
-hypotheses of `sum_meetCoins_prob` with $p < 1$,
-$\sum_{c \in \mathrm{meetCoins}(e, s)} P(c) \le |s|\, p D$. -/
+-- **Total probability of the coins meeting part of an edge, upper bound.** Under the hypotheses of
+-- `sum_meetCoins_prob` with $p < 1$, $\sum_{c \in \mathrm{meetCoins}(e, s)} P(c) \le |s|\, p D$.
 theorem sum_meetCoins_prob_le (hH : IsLinear H) {e s : Finset V} (he : e ∈ H) (hs : s ⊆ e)
     {p D : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) :
     ∑ c ∈ meetCoins H e s, (coinProb H p D c : ℝ) ≤ s.card * (p * D) := by
@@ -256,8 +256,8 @@ theorem sum_meetCoins_prob_le (hH : IsLinear H) {e s : Finset V} (he : e ∈ H) 
   have h := eqProb_le hp0 hp1 (by linarith [hD u] : 0 ≤ D - degree H u)
   nlinarith
 
-/-- **No coin meeting part of an edge fires.** Under the hypotheses of `sum_meetCoins_prob`
-with $p < 1$, $\prod_{c \in \mathrm{meetCoins}(e, s)} (1 - P(c)) = (1 - p)^{|s| (D - 1)}$. -/
+-- **No coin meeting part of an edge fires.** Under the hypotheses of `sum_meetCoins_prob` with
+-- $p < 1$, $\prod_{c \in \mathrm{meetCoins}(e, s)} (1 - P(c)) = (1 - p)^{|s| (D - 1)}$.
 theorem prod_meetCoins (hH : IsLinear H) {e s : Finset V} (he : e ∈ H) (hs : s ⊆ e)
     {p D : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) :
     ∏ c ∈ meetCoins H e s, (1 - (coinProb H p D c : ℝ)) =

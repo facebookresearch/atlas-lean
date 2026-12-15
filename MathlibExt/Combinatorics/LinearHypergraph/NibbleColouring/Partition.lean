@@ -33,7 +33,7 @@ open Filter Finset Topology
 
 namespace MathlibExt.Combinatorics.LinearHypergraph
 
-/-- A matching has at most one edge containing a given vertex. -/
+-- A matching has at most one edge containing a given vertex.
 theorem IsMatchingFam.card_filter_mem_le_one {V ι : Type*} [DecidableEq V] {E : ι → Finset V}
     {N : Finset ι}
     (h : IsMatchingFam E N) (w : V) : (N.filter fun y => w ∈ E y).card ≤ 1 := by
@@ -47,13 +47,13 @@ namespace ErdosFaberLovasz
 
 open MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 
-/-- **Random partition with controlled degrees.** Let $(E_j)_{j \in s'}$ be a multi-hypergraph on
-a finite type $V$ with all degrees at most $2D$, let `blk : Fin D → Fin K` split $D$ colours into
-blocks $I_k$ of at least $L > 0$ colours each, and let $\beta > 0$ with
-$2|V| K e^{-\beta^2 L^2 / D} < 1$. Then there is a map `part` from edges to blocks such that every
-vertex $w$ lies in $d(w)|I_k|/D \pm \beta |I_k|$ edges $j$ with `part j = k`, for every block
-$k$. (Each edge picks a uniformly random colour and goes to its block; McDiarmid's inequality
-and a union bound.) -/
+-- Random partition with controlled degrees. Let $(E_j)_{j \in s'}$ be a multi-hypergraph on a
+-- finite type $V$ with all degrees at most $2D$, let `blk : Fin D → Fin K` split $D$ colours into
+-- blocks $I_k$ of at least $L > 0$ colours each, and let $\beta > 0$ with
+-- $2|V| K e^{-\beta^2 L^2 / D} < 1$. Then there is a map `part` from edges to blocks such that
+-- every vertex $w$ lies in $d(w)|I_k|/D \pm \beta |I_k|$ edges $j$ with `part j = k`, for every
+-- block $k$. (Each edge picks a uniformly random colour and goes to its block; McDiarmid's
+-- inequality and a union bound.)
 theorem exists_degree_partition {V ι : Type} [Fintype V] [DecidableEq V]
     (E : ι → Finset V) (s' : Finset ι) {D K : ℕ} (hD : 0 < D) (blk : Fin D → Fin K)
     {β L : ℝ} (hβ : 0 < β) (hL : 0 < L)

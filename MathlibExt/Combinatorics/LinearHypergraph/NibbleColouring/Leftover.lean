@@ -30,8 +30,6 @@ Lemma 7.11 completes them.
 
 ## Main results
 
-* `IsMatchingSystem.comp`, `PerfectCoverage.comp`, `NearlyPerfectCoverage.comp`: reindexing
-  families of matchings along an injective map.
 * `div_le_card_filter_mod`: every residue class modulo $t$ in $\{0, \dots, m-1\}$ has at least
   $\lfloor m/t \rfloor$ elements.
 * `lemma_8_3`: Lemma 8.3, from Theorem 4.6′ and Lemma 7.11.
@@ -50,18 +48,18 @@ variable {V : Type*} [DecidableEq V] {ι κ κ' : Type*} {E : ι → Finset V}
 omit [DecidableEq V] in
 /-- Reindexing a family of edge-disjoint matchings along an injective map gives a family of
 edge-disjoint matchings. -/
-theorem IsMatchingSystem.comp {s : Finset ι} {N : κ → Finset ι} (h : IsMatchingSystem E s N)
+private theorem IsMatchingSystem.comp {s : Finset ι} {N : κ → Finset ι} (h : IsMatchingSystem E s N)
     {σ : κ' → κ} (hσ : Function.Injective σ) : IsMatchingSystem E s fun c => N (σ c) :=
   ⟨fun c => h.1 (σ c), fun _ _ hcd => h.2 (hσ.ne hcd)⟩
 
 /-- Reindexing a family with perfect coverage of $U$ keeps perfect coverage of $U$. -/
-theorem PerfectCoverage.comp {N : κ → Finset ι} {U : Finset V} (h : PerfectCoverage E N U)
+private theorem PerfectCoverage.comp {N : κ → Finset ι} {U : Finset V} (h : PerfectCoverage E N U)
     (σ : κ' → κ) : PerfectCoverage E (fun c => N (σ c)) U :=
   fun c => h (σ c)
 
 /-- Reindexing a family with nearly-perfect coverage of $U$ with defects in $S$ along an
 injective map keeps it. -/
-theorem NearlyPerfectCoverage.comp [Fintype κ] [Fintype κ'] {N : κ → Finset ι}
+private theorem NearlyPerfectCoverage.comp [Fintype κ] [Fintype κ'] {N : κ → Finset ι}
     {U S : Finset V} (h : NearlyPerfectCoverage E N U S) {σ : κ' → κ}
     (hσ : Function.Injective σ) : NearlyPerfectCoverage E (fun c => N (σ c)) U S := by
   refine ⟨fun u hu => le_trans ?_ (h.1 u hu), fun c => h.2 (σ c)⟩
@@ -76,8 +74,8 @@ namespace ErdosFaberLovasz
 
 open MathlibExt.Combinatorics.SimpleGraph.LocallySparse
 
-/-- **Residue classes.** For $t > 0$ and $j < t$, at least $\lfloor m/t \rfloor$ of the numbers
-$0, \dots, m - 1$ are congruent to $j$ modulo $t$. -/
+-- Residue classes. For $t > 0$ and $j < t$, at least $\lfloor m/t \rfloor$ of the numbers
+-- $0, \dots, m - 1$ are congruent to $j$ modulo $t$.
 theorem div_le_card_filter_mod {m t j : ℕ} (ht : 0 < t) (hj : j < t) :
     m / t ≤ ((univ : Finset (Fin m)).filter fun x => x.val % t = j).card := by
   have hlt : ∀ q : Fin (m / t), q.val * t + j < m := by
@@ -98,9 +96,54 @@ theorem div_le_card_filter_mod {m t j : ℕ} (ht : 0 < t) (hj : j < t) :
         simp only [Fin.mk.injEq, Nat.add_right_cancel_iff] at h
         exact Fin.ext (Nat.eq_of_mul_eq_mul_right ht h)
 
-/-- **The leftover colouring lemma for fixed constants.** The deterministic core of Lemma 8.3:
-for explicit constants satisfying the stated numerical conditions, Theorem 4.6′ with
-$\alpha = 1/2$ and Lemma 7.11 for $n$-vertex hypergraphs give the matchings of Lemma 8.3. -/
+/-- **The leftover colouring lemma for fixed constants.** Let $\rho, \varepsilon, \gamma, \xi$
+be reals with $0 < \gamma < 1$, and let $r \ge 2$, $n \ge 1$ and $D$ be integers with
+$100/\gamma^2 \le D \le n$, $n^{1/2} \le \gamma^2 D/20$ and
+$2n \exp\bigl(-\gamma^2 n/(8r)\bigr) < 1$. Assume the following two instances of results of
+Kang, Kelly, Kühn, Methuku and Osthus for this $r$ and $n$.
+
+* Theorem 4.6′ with $\alpha = 1/2$: for every linear hypergraph $H$ (any two distinct edges
+  share at most one vertex) on a set of $n$ vertices whose edges have at most $r$ vertices,
+  every integer $D' \ge n^{1/2}$ with $d_H(v) \le D'$ for every vertex $v$, where $d_H(v)$ is
+  the number of edges containing $v$, every finite set $C'$ of colours with
+  $|C'| \ge \tfrac32 D'$ and all sets $C'(e) \subseteq C'$ with $|C'(e)| \le D'/4$ for
+  $e \in H$, there is a proper edge
+  colouring $\varphi$ of $H$ with colours in $C'$ (intersecting distinct edges get distinct
+  colours) such that $\varphi(e) \notin C'(e)$ for every edge $e$.
+* Lemma 7.11 with constants $\rho, \varepsilon, \gamma, \xi$: for every linear hypergraph $H$
+  on a set $V$ of $n$ vertices, with $G$ the graph of its two-vertex edges and $U$ the set of
+  vertices of degree at least $(1 - \varepsilon) n$ in $G$, every $R \subseteq E(G)$, every
+  $S \subseteq U$ with $|S| > (\gamma + \varepsilon) n$ if $|U| > (1 - 10\varepsilon) n$, every
+  integer $k \le \gamma n$ and pairwise edge-disjoint matchings $N_1, \dots, N_k$ in $H$ such
+  that each $(H, N_i, R, S)$ is $(\rho, \varepsilon, \gamma, \xi)$-absorbable by smallness, or
+  absorbable by typicality with $N_i$ not difficult (Definitions 7.5 and 7.10 of the paper),
+  there are pairwise edge-disjoint matchings $N'_i \supseteq N_i$ in $H$ with
+  $N'_i \setminus N_i \subseteq R$ having perfect coverage of $U$ if
+  $|U| \le (1 - 10\varepsilon) n$ and nearly-perfect coverage of $U$ with defects in $S$
+  otherwise.
+
+Let $H$ be a linear hypergraph on a set $V$ of $n$ vertices, $G$ the graph of its two-vertex
+edges and $U$ the set of vertices of degree at least $(1 - \varepsilon) n$ in $G$. Let $C$ be a
+finite set of colours with $\gamma D/2 \le |C| \le \gamma D$, and $(M_c)_{c \in C}$ pairwise
+edge-disjoint matchings in $H$ with $|V(M_c)| \le \gamma n/2$, where $V(M)$ is the union of
+the edges of $M$. Let $R \subseteq E(G) \setminus \bigcup_c M_c$ be a
+$(\rho, 10\gamma, \xi, \varepsilon)$-absorber for $\{V, U\}$ (Definition 7.2 of the paper).
+Let $H_{\mathrm{rem}} \subseteq H \setminus (R \cup \bigcup_c M_c)$ have every vertex degree
+at most $\gamma^2 D/20$ and every edge of at most $r$ vertices, each edge meeting $V(M_c)$ for
+at most $\gamma^2 D/100$ colours $c$. Let $S \subseteq U$ with $|S| > (\gamma + \varepsilon) n$
+if $|U| > (1 - 10\varepsilon) n$. Then there are pairwise edge-disjoint matchings
+$(N_c)_{c \in C}$ in $H$ with $M_c \subseteq N_c$ and
+$$H_{\mathrm{rem}} \subseteq \bigcup_{c \in C} (N_c \setminus M_c) \subseteq
+H_{\mathrm{rem}} \cup R,$$
+having perfect coverage of $U$ (every $N_c$ covers $U$) if $|U| \le (1 - 10\varepsilon) n$, and
+otherwise nearly-perfect coverage of $U$ with defects in $S$: every vertex of $U$ is missed by
+at most one $N_c$, and every $N_c$ misses at most one vertex of $U$, which lies in $S$.
+
+This deterministic core of Lemma 8.3 is derived here; the proof colours $H_{\mathrm{rem}}$ by
+Theorem 4.6′ and then extends the colour classes by Lemma 7.11.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.3. -/
 theorem leftover_core {ρ ε γ ξ : ℝ} {r n D : ℕ} (hγ0 : 0 < γ) (hγ1 : γ < 1) (hr : 2 ≤ r)
     (hn1 : 1 ≤ n) (hD100 : 100 / γ ^ 2 ≤ (D : ℝ)) (hDn : D ≤ n)
     (hD' : (n : ℝ) ^ (1 / 2 : ℝ) ≤ γ ^ 2 * D / 20)
@@ -496,20 +539,47 @@ theorem leftover_core {ρ ε γ ξ : ℝ} {r n D : ℕ} (hγ0 : 0 < γ) (hγ1 : 
       · exact mem_union_left _ (hKHrem c g h)
     · exact mem_union_right _ ((hN'ext _).2 (Finset.mem_sdiff.2 ⟨hgN, hgf⟩))
 
-/-- **Lemma 8.3 (leftover colouring lemma), from Theorem 4.6′ and Lemma 7.11.** Assume
-Theorem 4.6′ and Lemma 7.11. For constants $0 < 1/n_0 \ll 1/r, \xi \ll \gamma \ll \rho,
-\varepsilon \ll 1$, $n \ge n_0$ and an integer $D \in [n^{2/3}, n]$: let $H$ be a linear
-hypergraph on $n$ vertices and (L1) $C$ a set of colours with $\gamma D/2 \le |C| \le \gamma D$,
-(L2) $M_c$ ($c \in C$) pairwise edge-disjoint matchings in $H$ with $|V(M_c)| \le \gamma n/2$,
-(L3) $R \subseteq E(G) \setminus \bigcup_c M_c$ a $(\rho, 10\gamma, \xi, \varepsilon)$-absorber
-for $\{V(H), U\}$, (L4) $H_{\mathrm{rem}} \subseteq H \setminus (R \cup \bigcup_c M_c)$ with
-$\Delta(H_{\mathrm{rem}}) \le \gamma^2 D/20$ whose edges have at most $r$ vertices and meet
-$V(M_c)$ for at most $\gamma^2 D/100$ colours $c$, (L5) $S \subseteq U$ with
-$|S| > (\gamma + \varepsilon) n$ if $|U| > (1 - 10\varepsilon) n$. Then there are pairwise
-edge-disjoint matchings $N_c \supseteq M_c$ with $H_{\mathrm{rem}} \subseteq
-\bigcup_c (N_c \setminus M_c) \subseteq H_{\mathrm{rem}} \cup R$, having perfect coverage of
-$U$ if $|U| \le (1 - 10\varepsilon) n$ and nearly-perfect coverage of $U$ with defects in $S$
-otherwise (Kang, Kelly, Kühn, Methuku and Osthus, Lemma 8.3). -/
+/-- **Leftover colouring lemma (Lemma 8.3), from Theorem 4.6′ and Lemma 7.11.** Assume
+Theorem 4.6′ (in the form: for $\alpha \in (0, 1)$, $r \ge 2$ and all sufficiently large $n$, a
+linear hypergraph on $n$ vertices with edges of at most $r$ vertices and maximum degree at most
+an integer $D \ge n^{1/2}$ has, for every finite colour set $C$ with $|C| \ge (1 + \alpha) D$
+and all forbidden sets $C(e) \subseteq C$ of size at most $\alpha D/2$, a proper edge colouring
+$\varphi$ into $C$ with $\varphi(e) \notin C(e)$) and Lemma 7.11 (in the form: for $\rho,
+\varepsilon$ small, then $\gamma$ small, then $\xi$ small and $n$ large, pairwise edge-disjoint
+matchings $N_1, \dots, N_k$, $k \le \gamma n$, of a linear hypergraph on $n$ vertices, each
+absorbable by smallness or absorbable by typicality and not difficult, extend by edges of $R$ to
+matchings with perfect or nearly-perfect coverage of $U$ as below). Then Lemma 8.3 holds in the
+following form.
+
+There are $\rho_0, \varepsilon_0 > 0$ such that for all $\rho \in (0, \rho_0)$ and
+$\varepsilon \in (0, \varepsilon_0)$ there is $\gamma_0 > 0$ such that for all
+$\gamma \in (0, \gamma_0)$ there are $r_0$ and $\xi_0 > 0$ such that for all integers
+$r \ge r_0$ and all $\xi \in (0, \xi_0)$ there is $n_0$ such that for all $n \ge n_0$ and every
+integer $D$ with $n^{2/3} \le D \le n$ the following holds. Let $H$ be a linear hypergraph (any
+two distinct edges share at most one vertex) on a set $V$ of $n$ vertices, $G$ the graph of its
+two-vertex edges and $U$ the set of vertices of degree at least $(1 - \varepsilon) n$ in $G$.
+Suppose that
+
+* (L1) $C$ is a finite set of colours with $\gamma D/2 \le |C| \le \gamma D$;
+* (L2) $(M_c)_{c \in C}$ are pairwise edge-disjoint matchings in $H$ with
+  $|V(M_c)| \le \gamma n/2$, where $V(M)$ is the union of the edges of $M$;
+* (L3) $R \subseteq E(G) \setminus \bigcup_c M_c$ is a $(\rho, 10\gamma, \xi, \varepsilon)$-absorber
+  for $\{V, U\}$ (Definition 7.2 of the paper);
+* (L4) $H_{\mathrm{rem}} \subseteq H \setminus (R \cup \bigcup_c M_c)$ has every vertex degree at
+  most $\gamma^2 D/20$ and every edge of at most $r$ vertices, and each edge of
+  $H_{\mathrm{rem}}$ meets $V(M_c)$ for at most $\gamma^2 D/100$ colours $c$;
+* (L5) $S \subseteq U$, with $|S| > (\gamma + \varepsilon) n$ if $|U| > (1 - 10\varepsilon) n$.
+
+Then there are pairwise edge-disjoint matchings $(N_c)_{c \in C}$ in $H$ with $M_c \subseteq N_c$
+and
+$$H_{\mathrm{rem}} \subseteq \bigcup_{c \in C} (N_c \setminus M_c) \subseteq
+H_{\mathrm{rem}} \cup R,$$
+having perfect coverage of $U$ (every $N_c$ covers $U$) if $|U| \le (1 - 10\varepsilon) n$, and
+otherwise nearly-perfect coverage of $U$ with defects in $S$: every vertex of $U$ is missed by
+at most one $N_c$, and every $N_c$ misses at most one vertex of $U$, which lies in $S$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.3. -/
 theorem lemma_8_3 (h46 : Thm46wStatement) (h711 : Lemma711Statement) : Lemma83Statement := by
   have small : ∀ c : ℝ, 0 < c → ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x ∧ x < c := fun c hc =>
     (eventually_mem_nhdsWithin.mono fun x hx => Set.mem_Ioi.1 hx).and

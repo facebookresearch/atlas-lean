@@ -43,18 +43,21 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Coins of a round.** One coin per edge of `H` and one equalising coin per vertex. -/
+/-- **Coins of a round of the nibble.** For a hypergraph $H$ on a vertex set $V$, the coins of a
+round are indexed by the disjoint union of $H$ and $V$: one coin for each edge $e \in H$ and one
+equalising coin for each vertex $v \in V$. An outcome of the round assigns true or false to every
+coin. -/
 abbrev Coin (H : Finset (Finset V)) : Type _ := {e // e ∈ H} ⊕ V
 
-/-- **Coin probabilities of a round.** Edge coins have probability `p`, and the equalising coin
-of `v` has probability $1 - (1 - p)^{D - d_H(v)}$; both are clamped to $[0, 1]$, which changes
-nothing when $0 \le p \le 1$ and $d_H(v) \le D$. -/
+-- **Coin probabilities of a round.** Edge coins have probability `p`, and the equalising coin of
+-- `v` has probability $1 - (1 - p)^{D - d_H(v)}$; both are clamped to $[0, 1]$, which changes
+-- nothing when $0 \le p \le 1$ and $d_H(v) \le D$.
 noncomputable def coinProb (H : Finset (Finset V)) (p D : ℝ) : Coin H → I
   | .inl _ => Set.projIcc 0 1 zero_le_one p
   | .inr v => Set.projIcc 0 1 zero_le_one (eqProb p (D - degree H v))
 
-/-- **Law of a round.** The product law of the coins of a round, `randomSubsetLaw` of
-`coinProb H p D`. -/
+-- **Law of a round.** The product law of the coins of a round, `randomSubsetLaw` of
+-- `coinProb H p D`.
 noncomputable def roundLaw [Fintype V] (H : Finset (Finset V)) (p D : ℝ) :
     Measure (Coin H → Bool) :=
   randomSubsetLaw (coinProb H p D)
@@ -64,16 +67,19 @@ instance [Fintype V] (H : Finset (Finset V)) (p D : ℝ) :
   unfold roundLaw
   infer_instance
 
-/-- **Selected edges of an outcome.** The edges of `H` whose coin is `true`. -/
+/-- **Selected edges of an outcome.** For a hypergraph $H$ and an outcome $\omega$ of the coins of a
+round, the selected edges are the edges $e \in H$ whose coin is true under $\omega$. -/
 def selOf (H : Finset (Finset V)) (ω : Coin H → Bool) : Finset (Finset V) :=
   H.filter fun f => ∃ h : f ∈ H, ω (Sum.inl ⟨f, h⟩) = true
 
-/-- **Fired vertices of an outcome.** The vertices whose equalising coin is `true`. -/
+/-- **Fired vertices of an outcome.** For a hypergraph $H$ on a finite vertex set $V$ and an outcome
+$\omega$ of the coins of a round, the fired vertices are the vertices $v \in V$ whose equalising
+coin is true under $\omega$. -/
 def firedOf [Fintype V] (H : Finset (Finset V)) (ω : Coin H → Bool) : Finset V :=
   univ.filter fun v => ω (Sum.inr v) = true
 
-/-- **Coins hitting an edge, other than its own.** For an edge `e`, the coins of the edges
-`f ≠ e` of `H` meeting `e`, and the equalising coins of the vertices of `e`. -/
+-- **Coins hitting an edge, other than its own.** For an edge `e`, the coins of the edges `f ≠ e` of
+-- `H` meeting `e`, and the equalising coins of the vertices of `e`.
 def otherCoins (H : Finset (Finset V)) (e : Finset V) : Finset (Coin H) :=
   ((H.attach.filter fun f => f.1 ≠ e ∧ (f.1 ∩ e).Nonempty).map Function.Embedding.inl) ∪
     e.map Function.Embedding.inr
@@ -118,7 +124,7 @@ theorem inl_notMem_otherCoins {e : Finset V} (he : e ∈ H) :
 
 /-- **The matching event.** An edge `e ∈ H` joins the round matching exactly when its own coin
 is `true` and every other coin hitting it is `false`. -/
-theorem setOf_mem_roundMatching [Fintype V] {e : Finset V} (he : e ∈ H) :
+private theorem setOf_mem_roundMatching [Fintype V] {e : Finset V} (he : e ∈ H) :
     {ω : Coin H → Bool | e ∈ roundMatching (selOf H ω) (firedOf H ω)} =
       containsEvent {(Sum.inl ⟨e, he⟩ : Coin H)} ∩ avoidEvent (otherCoins H e) := by
   ext ω
@@ -153,8 +159,8 @@ theorem setOf_mem_roundMatching [Fintype V] {e : Finset V} (he : e ∈ H) :
       rw [mem_firedOf.1 hu] at this
       exact Bool.noConfusion this
 
-/-- **The survival event.** A nonempty edge `e ∈ H` survives the round exactly when its own coin
-and every other coin hitting it are `false`. -/
+-- **The survival event.** A nonempty edge `e ∈ H` survives the round exactly when its own coin and
+-- every other coin hitting it are `false`.
 theorem setOf_mem_survivors [Fintype V] {e : Finset V} (he : e ∈ H) (hne : e.Nonempty) :
     {ω : Coin H → Bool | e ∈ survivors H (selOf H ω) (firedOf H ω)} =
       avoidEvent (insert (Sum.inl ⟨e, he⟩) (otherCoins H e)) := by
@@ -207,9 +213,9 @@ theorem card_attach_filter (P : Finset V → Prop) [DecidablePred P] :
 theorem one_le_degree {e : Finset V} (he : e ∈ H) {u : V} (hu : u ∈ e) : 1 ≤ degree H u :=
   card_pos.2 ⟨e, mem_filter.2 ⟨he, hu⟩⟩
 
-/-- **Exponent bookkeeping.** For $0 \le p < 1$ and natural numbers $d_u \ge 1$,
-$(1 - p)^{\sum_{u \in s} (d_u - 1)} \prod_{u \in s} \bigl(1 - \mathrm{eqProb}(p, D - d_u)\bigr)
-= (1 - p)^{|s| (D - 1)}$. -/
+-- **Exponent bookkeeping.** For $0 \le p < 1$ and natural numbers $d_u \ge 1$, $(1 - p)^{\sum_{u
+-- \in s} (d_u - 1)} \prod_{u \in s} \bigl(1 - \mathrm{eqProb}(p, D - d_u)\bigr) = (1 - p)^{|s| (D -
+-- 1)}$.
 theorem pow_sum_mul_prod_eqProb {ι : Type*} (s : Finset ι) (d : ι → ℕ) (hd : ∀ u ∈ s, 1 ≤ d u)
     {p : ℝ} (D : ℝ) (hp1 : p < 1) :
     (1 - p) ^ (∑ u ∈ s, (d u - 1)) * ∏ u ∈ s, (1 - eqProb p (D - d u)) =
@@ -227,7 +233,7 @@ theorem pow_sum_mul_prod_eqProb {ι : Type*} (s : Finset ι) (d : ι → ℕ) (h
 
 /-- Product of the probabilities that the other coins hitting `e` stay `false`, for a linear
 hypergraph with degrees at most `D`: $(1 - p)^{|e| (D - 1)}$. -/
-theorem prod_otherCoins (hH : IsLinear H) {e : Finset V} (he : e ∈ H) {p D : ℝ}
+private theorem prod_otherCoins (hH : IsLinear H) {e : Finset V} (he : e ∈ H) {p D : ℝ}
     (hp : p ∈ Set.Icc (0 : ℝ) 1) (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) :
     ∏ c ∈ otherCoins H e, (1 - (coinProb H p D c : ℝ)) = (1 - p) ^ ((e.card : ℝ) * (D - 1)) := by
   have hdisj : Disjoint
@@ -246,10 +252,9 @@ theorem prod_otherCoins (hH : IsLinear H) {e : Finset V} (he : e ∈ H) {p D : �
     hH.card_filter_ne_inter_nonempty he]
   exact pow_sum_mul_prod_eqProb e (degree H) (fun u hu => one_le_degree he hu) D hp1
 
-/-- **Probability that an edge joins the round matching.** For a linear hypergraph `H` with all
-degrees at most `D`, an edge `e ∈ H` and $0 \le p < 1$,
-$P(e \in \mathrm{roundMatching}) = p (1 - p)^{|e| (D - 1)}$, whatever the degrees of the
-vertices of `e`. -/
+-- **Probability that an edge joins the round matching.** For a linear hypergraph `H` with all
+-- degrees at most `D`, an edge `e ∈ H` and $0 \le p < 1$, $P(e \in \mathrm{roundMatching}) = p (1 -
+-- p)^{|e| (D - 1)}$, whatever the degrees of the vertices of `e`.
 theorem roundLaw_real_roundMatching [Fintype V] (hH : IsLinear H) {e : Finset V} (he : e ∈ H)
     {p D : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) :
     (roundLaw H p D).real {ω | e ∈ roundMatching (selOf H ω) (firedOf H ω)} =
@@ -260,10 +265,9 @@ theorem roundLaw_real_roundMatching [Fintype V] (hH : IsLinear H) {e : Finset V}
       (disjoint_singleton_left.2 (inl_notMem_otherCoins he)),
     prod_singleton, coinProb_inl hp, prod_otherCoins hH he hp hp1 hD]
 
-/-- **Probability that an edge survives the round.** For a linear hypergraph `H` with all degrees
-at most `D`, a nonempty edge `e ∈ H` and $0 \le p < 1$,
-$P(e \text{ survives}) = (1 - p)(1 - p)^{|e| (D - 1)}$, whatever the degrees of the vertices
-of `e`. -/
+-- **Probability that an edge survives the round.** For a linear hypergraph `H` with all degrees at
+-- most `D`, a nonempty edge `e ∈ H` and $0 \le p < 1$, $P(e \text{ survives}) = (1 - p)(1 - p)^{|e|
+-- (D - 1)}$, whatever the degrees of the vertices of `e`.
 theorem roundLaw_real_survives [Fintype V] (hH : IsLinear H) {e : Finset V} (he : e ∈ H)
     (hne : e.Nonempty) {p D : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) :
     (roundLaw H p D).real {ω | e ∈ survivors H (selOf H ω) (firedOf H ω)} =

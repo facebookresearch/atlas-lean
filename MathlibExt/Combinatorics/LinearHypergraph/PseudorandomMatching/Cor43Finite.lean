@@ -94,9 +94,25 @@ theorem final_bound {U c s X g κ : ℝ} (hg0 : 0 < g) (hg1 : g < 1) (hU0 : 0 �
 
 variable {C : ℝ}
 
-/-- **The nibble part of Corollary 4.3.** Under the hypotheses of `cor43_finite` other than
-those on sparsification, there is a matching `M₀ ⊆ H` with
-$|S \cap V(M_0)| \ge (1 - 3\kappa)|S|$ for every `S ∈ F` with $|S| \ge D^{1/20}$. -/
+/-- **Nibble part of Corollary 4.3, finite form.** Let $C \ge 0$ be a constant for which the Kim–Vu
+bound holds (the Kim–Vu inequality for polynomials of degree at most $2$ in independent coins, with
+constant $C$). Let $r \ge 2$ be an integer, $0 < \kappa < 1$, $\varepsilon = \kappa/(100 r^2)$, $T$
+a natural number with $T \ge 10/(\kappa \varepsilon)$ and $\lambda > 1$. Let $H$ be an $r$-uniform
+linear hypergraph (every edge has exactly $r$ vertices, and two distinct edges share at most one
+vertex) on a finite vertex set $V$, let $D$ be a real number with $|d_H(v) - D| \le \kappa D$ for
+every vertex $v$, where $d_H(v)$ is the number of edges containing $v$, and let $\mathcal F$ be a
+finite family of subsets of $V$. Suppose that
+$$\frac{2^T}{\varepsilon^2} \le D, \qquad \frac{1024 r^2 \lambda^2}{\varepsilon^2} \le
+\sqrt{\frac{D^{1/20} (1 - \kappa)}{2^{T+1}}}, \qquad \frac{1024 r^2 \lambda^2}{\varepsilon^2} \le
+\sqrt{\frac{D}{2^T}}$$
+and $(2|V| + 3|\mathcal F|)\, C \exp\bigl(-\lambda + \log(|H| + |V|)\bigr) < 1$. Then $H$ has a
+matching $M_0$ (a set of pairwise disjoint edges) such that $|S \cap V(M_0)| \ge (1 - 3\kappa)|S|$
+for every $S \in \mathcal F$ with $|S| \ge D^{1/20}$, where $V(M_0)$ is the set of vertices covered
+by $M_0$.
+
+This is the first step of the proof given here of Corollary 4.3 of Kang, Kelly, Kühn, Methuku and
+Osthus, by a direct Rödl nibble; it takes the place of the theorem of Ehard, Glock and Joos (Theorem
+4.2 of the paper) and is derived here, not stated in the paper. -/
 theorem cor43_nibble (hC : KimVuBound C) (hC0 : 0 ≤ C) {r : ℕ} (hr2 : 2 ≤ r) {κ : ℝ}
     (hκ0 : 0 < κ) (hκ1 : κ < 1) {T : ℕ} (hT : 10 / (κ * (κ / (100 * r ^ 2))) ≤ T) {lam : ℝ}
     (hlam : 1 < lam) {V : Type} [Fintype V] [DecidableEq V] (H : Finset (Finset V)) (D : ℝ)
@@ -182,17 +198,31 @@ theorem cor43_nibble (hC : KimVuBound C) (hC0 : 0 ≤ C) {r : ℕ} (hr2 : 2 ≤ 
           ∑ j ∈ range T, (weightFactor r ε / capFactor r ε) ^ j) := by ring
     _ ≤ _ := h1
 
-/-- **Corollary 4.3, finite form.** Let `C ≥ 0` be a Kim–Vu constant, `r ≥ 2`,
-$0 < \kappa < 1$, $0 < \gamma < 1$, $\varepsilon = \kappa/(100 r^2)$,
-$T \ge 10/(\kappa\varepsilon)$ and `λ > 1`. Let `H` be an `r`-uniform linear hypergraph on `V`
-with $|d_H(v) - D| \le \kappa D$ for every `v`, and `F` a family of vertex sets. Suppose that
-$2^T/\varepsilon^2 \le D$,
-$1024 r^2 \lambda^2/\varepsilon^2 \le \sqrt{D^{1/20}(1-\kappa)/2^{T+1}}$,
-$1024 r^2 \lambda^2/\varepsilon^2 \le \sqrt{D/2^T}$,
-$256 \sqrt{r/\kappa}\,\lambda^2 \le \sqrt{\kappa D^{1/20}}$, $256 r \lambda^2 \le \kappa D^{1/20}$
-and $(2|V| + 3|F|)\, C \exp(-\lambda + \log(|H| + |V|)) < 1$. Then there is a matching
-`M ⊆ H` with $\bigl| |S \setminus V(M)| - \gamma |S| \bigr| \le 4 \kappa |S|$ for every `S ∈ F`
-with $|S| \ge D^{1/20}$. -/
+/-- **Corollary 4.3, finite form.** Let $C \ge 0$ be a constant for which the Kim–Vu bound holds
+(the Kim–Vu inequality for polynomials of degree at most $2$ in independent coins, with constant
+$C$). Let $r \ge 2$ be an integer, $0 < \kappa < 1$, $0 < \gamma < 1$,
+$\varepsilon = \kappa/(100 r^2)$, $T$ a natural number with $T \ge 10/(\kappa \varepsilon)$ and
+$\lambda > 1$. Let $H$ be an $r$-uniform linear hypergraph (every edge has exactly $r$ vertices, and
+two distinct edges share at most one vertex) on a finite vertex set $V$, let $D$ be a real number
+with $|d_H(v) - D| \le \kappa D$ for every vertex $v$, where $d_H(v)$ is the number of edges
+containing $v$, and let $\mathcal F$ be a finite family of subsets of $V$. Suppose that
+$$\frac{2^T}{\varepsilon^2} \le D, \qquad \frac{1024 r^2 \lambda^2}{\varepsilon^2} \le
+\sqrt{\frac{D^{1/20} (1 - \kappa)}{2^{T+1}}}, \qquad \frac{1024 r^2 \lambda^2}{\varepsilon^2} \le
+\sqrt{\frac{D}{2^T}},$$
+$$256 \sqrt{r/\kappa}\, \lambda^2 \le \sqrt{\kappa D^{1/20}}, \qquad 256 r \lambda^2 \le \kappa
+D^{1/20}$$
+and $(2|V| + 3|\mathcal F|)\, C \exp\bigl(-\lambda + \log(|H| + |V|)\bigr) < 1$. Then $H$ has a
+matching $M$ (a set of pairwise disjoint edges) such that
+$$\bigl| |S \setminus V(M)| - \gamma |S| \bigr| \le 4 \kappa |S|$$
+for every $S \in \mathcal F$ with $|S| \ge D^{1/20}$, where $V(M)$ is the set of vertices covered by
+$M$.
+
+The conclusion is that of Corollary 4.3 of Kang, Kelly, Kühn, Methuku and Osthus; the explicit
+numerical conditions in place of "$n$ sufficiently large" are derived here, by a direct Rödl nibble
+followed by a random deletion of matching edges, a route the paper mentions but does not follow.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Corollary 4.3. -/
 theorem cor43_finite (hC : KimVuBound C) (hC0 : 0 ≤ C) {r : ℕ} (hr2 : 2 ≤ r) {κ g : ℝ}
     (hκ0 : 0 < κ) (hκ1 : κ < 1) (hg0 : 0 < g) (hg1 : g < 1) {T : ℕ}
     (hT : 10 / (κ * (κ / (100 * r ^ 2))) ≤ T) {lam : ℝ} (hlam : 1 < lam)

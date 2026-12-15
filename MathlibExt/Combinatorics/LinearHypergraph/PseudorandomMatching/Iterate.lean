@@ -35,11 +35,11 @@ open MathlibExt.Probability.Combinatorics.RandomSubset
 
 namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
-/-- **Degree-cap factor of a round.** $\beta = 1 - (r-1)\varepsilon + 2 r^2 \varepsilon^2$. -/
+-- **Degree-cap factor of a round.** $\beta = 1 - (r-1)\varepsilon + 2 r^2 \varepsilon^2$.
 noncomputable def capFactor (r : ℕ) (ε : ℝ) : ℝ :=
   1 - ((r : ℝ) - 1) * ε + 2 * r ^ 2 * ε ^ 2
 
-/-- **Weight factor of a round.** $\gamma = 1 - r\varepsilon - 2\varepsilon^2$. -/
+-- **Weight factor of a round.** $\gamma = 1 - r\varepsilon - 2\varepsilon^2$.
 noncomputable def weightFactor (r : ℕ) (ε : ℝ) : ℝ :=
   1 - r * ε - 2 * ε ^ 2
 
@@ -47,7 +47,7 @@ noncomputable def weightFactor (r : ℕ) (ε : ℝ) : ℝ :=
 $0 < \varepsilon \le 1/(2r)$ and $D \ge 1/\varepsilon^2$,
 $(1 - \varepsilon/D)^{(r-1)(D-1)} + r^2 \varepsilon^2 \le 1 - (r-1)\varepsilon
 + 2 r^2 \varepsilon^2$. -/
-theorem rpow_add_le_capFactor {r : ℕ} (hr2 : 2 ≤ r) {ε D : ℝ} (hε : 0 < ε)
+private theorem rpow_add_le_capFactor {r : ℕ} (hr2 : 2 ≤ r) {ε D : ℝ} (hε : 0 < ε)
     (hεr : ε ≤ 1 / (2 * r)) (hD : 1 / ε ^ 2 ≤ D) :
     (1 - ε / D) ^ (((r : ℝ) - 1) * (D - 1)) + r ^ 2 * ε ^ 2 ≤ capFactor r ε := by
   have hr : (2 : ℝ) ≤ r := by exact_mod_cast hr2
@@ -120,17 +120,16 @@ theorem card_coin (H : Finset (Finset V)) :
     Fintype.card (Coin H) = H.card + Fintype.card V := by
   rw [Fintype.card_sum, Fintype.card_coe]
 
-/-- **Iterating the nibble.** Let `C ≥ 0` be a Kim–Vu constant, `H` an `r`-uniform linear
-hypergraph (`r ≥ 2`) with all degrees at most `D₀`, $0 < \varepsilon \le 1/(8r)$, `λ > 1`, `F`
-a family of vertex sets and `T` a number of rounds. Write $\beta$ = `capFactor r ε` and
-$\gamma$ = `weightFactor r ε`. Suppose that for every `i < T`: $1/\varepsilon^2 \le D_0\beta^i$,
-$1024 r^2 \lambda^2/\varepsilon^2 \le \sqrt{D_0 \beta^i}$, and
-$1024 r^2 \lambda^2/\varepsilon^2 \le \sqrt{\Phi_H(S)\gamma^i/(D_0\beta^i)}$ for every `S ∈ F`;
-and that $(2|V| + 3|F|)\, C \exp(-\lambda + \log(|H| + |V|)) < 1$. Then for every `i ≤ T` there
-are a subhypergraph `Hᵢ ⊆ H` and a matching `Mᵢ ⊆ H`, with every edge of `Hᵢ` disjoint from every
-edge of `Mᵢ`, all degrees of `Hᵢ` at most $D_0\beta^i$, $\Phi_{H_i}(S) \ge \Phi_H(S)\gamma^i$
-and $|S \cap V(M_i)| \ge \varepsilon(1 - (r+2)\varepsilon) \sum_{j < i}
-\Phi_H(S)\gamma^j/(D_0\beta^j)$ for every `S ∈ F`. -/
+-- **Iterating the nibble.** Let `C ≥ 0` be a Kim–Vu constant, `H` an `r`-uniform linear hypergraph
+-- (`r ≥ 2`) with all degrees at most `D₀`, $0 < \varepsilon \le 1/(8r)$, `λ > 1`, `F` a family of
+-- vertex sets and `T` a number of rounds. Write $\beta$ = `capFactor r ε` and $\gamma$ =
+-- `weightFactor r ε`. Suppose that for every `i < T`: $1/\varepsilon^2 \le D_0\beta^i$, $1024 r^2
+-- \lambda^2/\varepsilon^2 \le \sqrt{D_0 \beta^i}$, and $1024 r^2 \lambda^2/\varepsilon^2 \le
+-- \sqrt{\Phi_H(S)\gamma^i/(D_0\beta^i)}$ for every `S ∈ F`; and that $(2|V| + 3|F|)\, C
+-- \exp(-\lambda + \log(|H| + |V|)) < 1$. Then for every `i ≤ T` there are a subhypergraph `Hᵢ ⊆ H`
+-- and a matching `Mᵢ ⊆ H`, with every edge of `Hᵢ` disjoint from every edge of `Mᵢ`, all degrees of
+-- `Hᵢ` at most $D_0\beta^i$, $\Phi_{H_i}(S) \ge \Phi_H(S)\gamma^i$ and $|S \cap V(M_i)| \ge
+-- \varepsilon(1 - (r+2)\varepsilon) \sum_{j < i} \Phi_H(S)\gamma^j/(D_0\beta^j)$ for every `S ∈ F`.
 theorem nibble_iterate (hC : KimVuBound C) (hC0 : 0 ≤ C) (hH : IsLinear H) (hr2 : 2 ≤ r)
     (hr : ∀ e ∈ H, e.card = r) (hε : 0 < ε) (hεr : ε ≤ 1 / (8 * r)) (hlam : 1 < lam)
     (hD : ∀ v, (degree H v : ℝ) ≤ D₀) (F : Finset (Finset V)) (T : ℕ)

@@ -30,7 +30,7 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- The numerical facts used in the case analysis of Theorem 6.1, for $n$ vertices. -/
+-- The numerical facts used in the case analysis of Theorem 6.1, for $n$ vertices.
 structure Thm61Numerics (n r₁ r₀ k : ℕ) (β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂ hugeC bigC
     bigC' : ℝ) : Prop where
   hβ : 0 < β
@@ -143,8 +143,8 @@ private lemma core_r3_up {p r n : ℕ} {σ : ℝ} (hr : 2 ≤ r) (hrn : r ≤ n)
   nlinarith
 
 /-- **Theorem 6.1 after the first reordering.** -/
-theorem thm61_after_first [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ k : ℕ}
-    {β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂ : ℝ}
+private theorem thm61_after_first [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H)
+    {r₁ r₀ k : ℕ} {β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂ : ℝ}
     (N : Thm61Numerics (Fintype.card V) r₁ r₀ k β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂
       (#(hugeEdges H β)) (#(H.filter fun e => β / 5 * Fintype.card V / 2 < #e))
       (#(H.filter fun e => γ₁ / 2 * Fintype.card V / 2 < #e)))
@@ -310,8 +310,8 @@ theorem thm61_after_first [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) 
     hrk₁ (hrk₂.mono (filter_subset _ _)) hG₁ hL₁G₁ hG₂deg hL₂G₂r φ₁ hφ₁p hφ₁c hhσ hhγ
     (by linarith) hroomR hhC hγ₂0
 
-/-- **Theorem 6.1 for one hypergraph.** With the black boxes given as hypotheses about the
-vertex type, the first reordering splits the non-huge edges and `thm61_after_first` finishes. -/
+-- Theorem 6.1 for one hypergraph: with the black boxes given as hypotheses about the
+-- vertex type, the first reordering splits the non-huge edges and `thm61_after_first` finishes.
 theorem thm61_core [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ k : ℕ}
     {β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂ : ℝ}
     (N : Thm61Numerics (Fintype.card V) r₁ r₀ k β γ₁ σ δ γ₂ c α τ₃ K₃ B₁ B₂ v₁ v₂

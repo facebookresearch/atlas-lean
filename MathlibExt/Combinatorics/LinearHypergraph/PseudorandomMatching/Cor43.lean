@@ -49,7 +49,7 @@ private theorem rpow_eighty_sq {D : ℝ} (hD : 0 ≤ D) :
   norm_num
 
 /-- For `0 < a ≤ 1` and any `K`, eventually $K + 3 \log x + 2 (\log x)^2 < a x^{1/8000}$. -/
-theorem eventually_log_lt {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (K : ℝ) :
+private theorem eventually_log_lt {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (K : ℝ) :
     ∀ᶠ x : ℝ in atTop, K + 3 * Real.log x + 2 * Real.log x ^ 2 < a * x ^ (1 / 8000 : ℝ) := by
   have hb : 0 < a / 16 := by positivity
   have h1 := (isLittleO_log_rpow_atTop (by norm_num : (0 : ℝ) < 1 / 16000)).bound hb
@@ -83,7 +83,7 @@ theorem eventually_log_lt {a : ℝ} (ha : 0 < a) (ha1 : a ≤ 1) (K : ℝ) :
 /-- **The union-bound count for large `n`.** If `n ≥ 1`, $|H| \le n^2$,
 $|F| \le n^{2 \log n}$, $C > 0$ and $\lambda > \log(10 C) + 3 \log n + 2 (\log n)^2$, then
 $(2n + 3|F|)\, C \exp(-\lambda + \log(|H| + n)) < 1$. -/
-theorem count_lt_one {n h f : ℕ} {C lam : ℝ} (hn : 1 ≤ n) (hh : h ≤ n ^ 2)
+private theorem count_lt_one {n h f : ℕ} {C lam : ℝ} (hn : 1 ≤ n) (hh : h ≤ n ^ 2)
     (hf : (f : ℝ) ≤ (n : ℝ) ^ (2 * Real.log n)) (hC : 0 < C)
     (hlam : Real.log (10 * C) + 3 * Real.log n + 2 * Real.log n ^ 2 < lam) :
     (2 * n + 3 * f : ℝ) * (C * Real.exp (-lam + Real.log (h + n))) < 1 := by
@@ -130,13 +130,23 @@ theorem count_lt_one {n h f : ℕ} {C lam : ℝ} (hn : 1 ≤ n) (hh : h ≤ n ^ 
         ring
     _ < 1 := hfin
 
-/-- **Corollary 4.3 (sparsified pseudorandom matching).** Let $r \ge 2$ and
-$\kappa, \gamma \in (0, 1)$. For every sufficiently large `n`, if `H` is an `r`-uniform linear
-hypergraph on `n` vertices in which every vertex has degree $(1 \pm \kappa) D$ with
-$D \ge n^{1/100}$, and `F` is a family of at most $n^{2 \log n}$ vertex sets, then `H` has a
-matching `M` with $|S \setminus V(M)| = (\gamma \pm 4\kappa)|S|$ for every `S ∈ F` with
-$|S| \ge D^{1/20}$ (D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
-Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Corollary 4.3). -/
+/-- **Corollary 4.3 (sparsified pseudorandom matching).** Let $r \ge 2$ be an integer and let
+$\kappa, \gamma \in (0, 1)$. There is $n_0$ such that the following holds for every $n \ge n_0$. Let
+$H$ be an $r$-uniform linear hypergraph on an $n$-element vertex set $V$: every edge has exactly $r$
+vertices, and two distinct edges share at most one vertex. Let $D$ be a real number with
+$D \ge n^{1/100}$ such that every vertex $v$ has degree $d_H(v)$ (the number of edges containing
+$v$) with $|d_H(v) - D| \le \kappa D$. Let $\mathcal F$ be a family of subsets of $V$ with
+$|\mathcal F| \le n^{2 \log n}$, where $\log$ is the natural logarithm. Then $H$ has a matching $M$,
+a set of pairwise disjoint edges, such that every $S \in \mathcal F$ with $|S| \ge D^{1/20}$
+satisfies
+$$\bigl| |S \setminus V(M)| - \gamma |S| \bigr| \le 4 \kappa |S|,$$
+where $V(M)$ is the set of vertices covered by $M$.
+
+The paper deduces this from a theorem of Ehard, Glock and Joos (its Theorem 4.2); the proof here
+follows the direct Rödl nibble route that the paper mentions instead.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+conjecture*, Ann. of Math. 198 (2023), Corollary 4.3. -/
 theorem cor_4_3 : ErdosFaberLovasz.Cor43Statement := by
   intro r hr2 κ hκ g hg
   obtain ⟨hκ0, hκ1⟩ := hκ

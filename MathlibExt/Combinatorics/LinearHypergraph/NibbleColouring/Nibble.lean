@@ -54,7 +54,7 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
 /-- If $|a - \gamma x| \le c x$ whenever $x \ge T$, and $0 \le a \le x$, $0 \le \gamma \le 1$,
 then $|a - \gamma x| \le c x + T$ always. -/
-theorem abs_sub_le_of_large {a x γ c T : ℝ} (ha : 0 ≤ a) (hax : a ≤ x) (hγ0 : 0 ≤ γ)
+private theorem abs_sub_le_of_large {a x γ c T : ℝ} (ha : 0 ≤ a) (hax : a ≤ x) (hγ0 : 0 ≤ γ)
     (hγ1 : γ ≤ 1) (hc : 0 ≤ c) (hT : 0 ≤ T) (h : T ≤ x → |a - γ * x| ≤ c * x) :
     |a - γ * x| ≤ c * x + T := by
   have hx : 0 ≤ x := ha.trans hax
@@ -67,7 +67,7 @@ theorem abs_sub_le_of_large {a x γ c T : ℝ} (ha : 0 ≤ a) (hax : a ≤ x) (h
     constructor <;> linarith
 
 /-- For $n \ge 9$, $n + 1 \le n^{\log n}$. -/
-theorem add_one_le_rpow_log {n : ℝ} (hn : 9 ≤ n) : n + 1 ≤ n ^ Real.log n := by
+private theorem add_one_le_rpow_log {n : ℝ} (hn : 9 ≤ n) : n + 1 ≤ n ^ Real.log n := by
   have hn0 : 0 < n := by linarith
   have hlog : 2 ≤ Real.log n := by
     rw [Real.le_log_iff_exp_le hn0]
@@ -79,7 +79,7 @@ theorem add_one_le_rpow_log {n : ℝ} (hn : 9 ≤ n) : n + 1 ≤ n ^ Real.log n 
     _ ≤ n ^ Real.log n := Real.rpow_le_rpow_of_exponent_le (by linarith) hlog
 
 /-- For $9 \le n \le n'$, every $a \le (n + 1) n^{\log n}$ satisfies $a \le n'^{2 \log n'}$. -/
-theorem le_rpow_two_log_of_le {a n n' : ℝ} (hn : 9 ≤ n) (hnn' : n ≤ n')
+private theorem le_rpow_two_log_of_le {a n n' : ℝ} (hn : 9 ≤ n) (hnn' : n ≤ n')
     (ha : a ≤ (n + 1) * n ^ Real.log n) : a ≤ n' ^ (2 * Real.log n') := by
   have hn0 : 0 < n := by linarith
   have h1 := add_one_le_rpow_log hn
@@ -99,7 +99,7 @@ theorem le_rpow_two_log_of_le {a n n' : ℝ} (hn : 9 ≤ n) (hnn' : n ≤ n')
     _ ≤ n' ^ (2 * Real.log n') := h3
 
 /-- In a linear hypergraph, at most $|B|$ edges contain a vertex $w \notin B$ and meet $B$. -/
-theorem card_filter_not_disjoint_le {W : Type} [DecidableEq W] {Hu : Finset (Finset W)}
+private theorem card_filter_not_disjoint_le {W : Type} [DecidableEq W] {Hu : Finset (Finset W)}
     (hlin : IsLinear Hu) {w : W} {B : Finset W} (hw : w ∉ B) :
     (Hu.filter fun g => w ∈ g ∧ ¬Disjoint g B).card ≤ B.card := by
   have hsub : Hu.filter (fun g => w ∈ g ∧ ¬Disjoint g B) ⊆
@@ -128,14 +128,28 @@ theorem card_filter_not_disjoint_le {W : Type} [DecidableEq W] {Hu : Finset (Fin
 
 /-! ### The uniform embedding -/
 
-/-- **Embedding into a uniform linear hypergraph with all original degrees kept.** Let
-$r \ge 2$, $D_t \ge 1$, and let $(E_i)_{i \in s}$ be a linear multi-hypergraph on a finite type
-$V$ with $1 \le |E_i| \le r$ and all degrees at most $D_t$. Then there are a finite type
-$W \supseteq V$ (embedding `emb`), an $r$-uniform linear hypergraph $H_u$ on $W$ and an injective
-assignment of edges $t_i \in H_u$ with $t_i \cap V = E_i$ ($i \in s$), such that every edge of
-$H_u$ through a vertex of $V$ is one of the $t_i$, every vertex of $W$ has degree $D_t$ or the
-degree $d(v)$ of some $v \in V$, and $|W| \le (|V| + r|s|) \cdot r \cdot 2\max(r, D_t)$. A form
-of Lemma 4.4 of Kang, Kelly, Kühn, Methuku and Osthus. -/
+/-- **Embedding into a uniform linear hypergraph with all original degrees kept.** Let $V$ be a
+finite set, $r \ge 2$ and $D_t \ge 1$ integers, and $(E_i)_{i \in s}$ a linear multi-hypergraph
+on $V$: a family of subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for
+distinct $i, j \in s$. Assume $1 \le |E_i| \le r$ for $i \in s$ and $d(v) \le D_t$ for every
+$v \in V$, where $d(v)$ is the number of $i \in s$ with $v \in E_i$. Then there are a finite set
+$W$, an injective map $\iota : V \to W$, an $r$-uniform linear hypergraph $H_u$ on $W$ and sets
+$t_i \subseteq W$, injective in $i \in s$, such that
+
+* for $i \in s$, $t_i \in H_u$ and, for every $v \in V$, $\iota(v) \in t_i$ if and only if
+  $v \in E_i$;
+* every edge of $H_u$ containing a vertex $\iota(v)$ is $t_i$ for some $i \in s$;
+* every vertex $w \in W$ has degree $d_{H_u}(w)$ (the number of edges of $H_u$ containing $w$)
+  equal to $D_t$ or to $d(v)$ for some $v \in V$;
+* $|W| \le (|V| + r|s|) \cdot r \cdot 2 \max(r, D_t)$.
+
+This is a variant of Lemma 4.4 of Kang, Kelly, Kühn, Methuku and Osthus, derived here; it is
+not of the paper's form (the paper bounds the degrees of the new vertices between $D - C$ and
+$D$ and has a different size bound, while edges of $H_u$ through original vertices are images
+of edges of $H$ here).
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 4.4. -/
 theorem exists_nibble_embedding {V ι : Type} [Fintype V] [DecidableEq V]
     (E : ι → Finset V) (s : Finset ι) (hlin : IsLinearFam E s) {r : ℕ} (hr : 2 ≤ r)
     (hcard : ∀ i ∈ s, 1 ≤ (E i).card ∧ (E i).card ≤ r) {Dt : ℕ} (hDt : 1 ≤ Dt)
@@ -184,26 +198,26 @@ section Aux
 
 variable {W : Type} [DecidableEq W] {D : ℕ}
 
-/-- **Vertices of the auxiliary hypergraph.** The edges $f$ of $H_{\mathrm{unif}}$ (as `inl f`)
-and $D$ copies $w^{(i)}$ of its vertices (as `inr (i, w)`). -/
+-- Vertices of the auxiliary hypergraph. The edges $f$ of $H_{\mathrm{unif}}$ (as `inl f`)
+-- and $D$ copies $w^{(i)}$ of its vertices (as `inr (i, w)`).
 abbrev AuxVert (W : Type) (D : ℕ) : Type := Finset W ⊕ (Fin D × W)
 
-/-- **The $i$-th copy.** The embedding $w \mapsto w^{(i)}$. -/
+-- The $i$-th copy. The embedding $w \mapsto w^{(i)}$.
 def auxCopy (i : Fin D) : W ↪ AuxVert W D :=
   ⟨fun w => Sum.inr (i, w), fun a b h => by simpa using h⟩
 
 omit [DecidableEq W] in
 /-- The $i$-th copy of $w$ is `inr (i, w)`. -/
-@[simp] theorem auxCopy_apply (i : Fin D) (w : W) : auxCopy i w = Sum.inr (i, w) :=
+@[simp] private theorem auxCopy_apply (i : Fin D) (w : W) : auxCopy i w = Sum.inr (i, w) :=
   rfl
 
-/-- **Auxiliary edge.** $\{f\} \cup f^{(i)}$, the edge $f$ of $H_{\mathrm{unif}}$ together with
-the $i$-th copies of its vertices. -/
+-- Auxiliary edge. $\{f\} \cup f^{(i)}$, the edge $f$ of $H_{\mathrm{unif}}$ together with
+-- the $i$-th copies of its vertices.
 def auxEdge (f : Finset W) (i : Fin D) : Finset (AuxVert W D) :=
   insert (Sum.inl f) (f.map (auxCopy i))
 
 /-- `inl g` lies in $\{f\} \cup f^{(i)}$ iff $g = f$. -/
-theorem inl_mem_auxEdge {f g : Finset W} {i : Fin D} :
+private theorem inl_mem_auxEdge {f g : Finset W} {i : Fin D} :
     (Sum.inl g : AuxVert W D) ∈ auxEdge f i ↔ g = f := by
   unfold auxEdge
   rw [mem_insert, Finset.mem_map]
@@ -215,7 +229,7 @@ theorem inl_mem_auxEdge {f g : Finset W} {i : Fin D} :
     exact Or.inl rfl
 
 /-- $w^{(j)}$ lies in $\{f\} \cup f^{(i)}$ iff $j = i$ and $w \in f$. -/
-theorem inr_mem_auxEdge {f : Finset W} {i j : Fin D} {w : W} :
+private theorem inr_mem_auxEdge {f : Finset W} {i j : Fin D} {w : W} :
     (Sum.inr (j, w) : AuxVert W D) ∈ auxEdge f i ↔ j = i ∧ w ∈ f := by
   unfold auxEdge
   rw [mem_insert, Finset.mem_map]
@@ -229,7 +243,8 @@ theorem inr_mem_auxEdge {f : Finset W} {i j : Fin D} {w : W} :
     exact Or.inr ⟨w, hw, rfl⟩
 
 /-- Every vertex of $\{f\} \cup f^{(i)}$ is `inl f` or a copy $w^{(i)}$ with $w \in f$. -/
-theorem mem_auxEdge_cases {f : Finset W} {i : Fin D} {x : AuxVert W D} (hx : x ∈ auxEdge f i) :
+private theorem mem_auxEdge_cases {f : Finset W} {i : Fin D} {x : AuxVert W D}
+    (hx : x ∈ auxEdge f i) :
     x = Sum.inl f ∨ ∃ w ∈ f, x = Sum.inr (i, w) := by
   rcases x with g | ⟨j, w⟩
   · exact Or.inl (by rw [inl_mem_auxEdge.1 hx])
@@ -237,12 +252,12 @@ theorem mem_auxEdge_cases {f : Finset W} {i : Fin D} {x : AuxVert W D} (hx : x �
     exact Or.inr ⟨w, hw, rfl⟩
 
 /-- $|\{f\} \cup f^{(i)}| = |f| + 1$. -/
-theorem card_auxEdge (f : Finset W) (i : Fin D) : (auxEdge f i).card = f.card + 1 := by
+private theorem card_auxEdge (f : Finset W) (i : Fin D) : (auxEdge f i).card = f.card + 1 := by
   unfold auxEdge
   rw [card_insert_of_notMem (by simp), card_map]
 
 /-- For nonempty $f$, $\{f\} \cup f^{(i)} = \{g\} \cup g^{(j)}$ iff $f = g$ and $i = j$. -/
-theorem auxEdge_eq_iff {f g : Finset W} {i j : Fin D} (hf : f.Nonempty) :
+private theorem auxEdge_eq_iff {f g : Finset W} {i j : Fin D} (hf : f.Nonempty) :
     auxEdge f i = auxEdge g j ↔ f = g ∧ i = j := by
   constructor
   · intro h
@@ -260,7 +275,7 @@ theorem auxEdge_eq_iff {f g : Finset W} {i j : Fin D} (hf : f.Nonempty) :
 
 /-- Two distinct auxiliary edges share at most one vertex, provided distinct edges $f \ne g$
 share at most one vertex. -/
-theorem card_inter_auxEdge_le_one {f g : Finset W} {i j : Fin D} (hne : (f, i) ≠ (g, j))
+private theorem card_inter_auxEdge_le_one {f g : Finset W} {i j : Fin D} (hne : (f, i) ≠ (g, j))
     (hfg : f ≠ g → (f ∩ g).card ≤ 1) : (auxEdge f i ∩ auxEdge g j).card ≤ 1 := by
   by_cases h : f = g
   · subst h
@@ -285,17 +300,17 @@ theorem card_inter_auxEdge_le_one {f g : Finset W} {i j : Fin D} (hne : (f, i) �
 
 variable [Fintype W] (Hu : Finset (Finset W)) (B : Fin D → Finset W)
 
-/-- **Admissible pairs.** The pairs $(f, i)$ with $f \in H_u$ and $f \cap B_i = \emptyset$. -/
+-- Admissible pairs. The pairs $(f, i)$ with $f \in H_u$ and $f \cap B_i = \emptyset$.
 def auxPairs : Finset (Finset W × Fin D) :=
   (Hu ×ˢ univ).filter fun p => Disjoint p.1 (B p.2)
 
-/-- **Auxiliary hypergraph.** The edges $\{f\} \cup f^{(i)}$ for $f \in H_u$ and colours $i$
-with $f \cap B_i = \emptyset$. -/
+-- Auxiliary hypergraph. The edges $\{f\} \cup f^{(i)}$ for $f \in H_u$ and colours $i$
+-- with $f \cap B_i = \emptyset$.
 def auxGraph : Finset (Finset (AuxVert W D)) :=
   (auxPairs Hu B).image fun p => auxEdge p.1 p.2
 
-/-- **Vertices of the auxiliary hypergraph.** The edges of $H_u$ and the copies $w^{(i)}$ with
-$w \notin B_i$. -/
+-- Vertices of the auxiliary hypergraph. The edges of $H_u$ and the copies $w^{(i)}$ with
+-- $w \notin B_i$.
 def auxSupport : Finset (AuxVert W D) :=
   Hu.map ⟨Sum.inl, Sum.inl_injective⟩ ∪
     (univ.filter fun q : Fin D × W => q.2 ∉ B q.1).map ⟨Sum.inr, Sum.inr_injective⟩
@@ -304,13 +319,13 @@ variable {Hu B}
 
 omit [Fintype W] in
 /-- $(f, i)$ is admissible iff $f \in H_u$ and $f \cap B_i = \emptyset$. -/
-theorem mem_auxPairs {p : Finset W × Fin D} :
+private theorem mem_auxPairs {p : Finset W × Fin D} :
     p ∈ auxPairs Hu B ↔ p.1 ∈ Hu ∧ Disjoint p.1 (B p.2) := by
   simp [auxPairs]
 
 omit [Fintype W] in
 /-- The edges of the auxiliary hypergraph. -/
-theorem mem_auxGraph {e : Finset (AuxVert W D)} :
+private theorem mem_auxGraph {e : Finset (AuxVert W D)} :
     e ∈ auxGraph Hu B ↔ ∃ f ∈ Hu, ∃ i, Disjoint f (B i) ∧ auxEdge f i = e := by
   simp only [auxGraph, mem_image, mem_auxPairs, Prod.exists]
   constructor
@@ -320,19 +335,19 @@ theorem mem_auxGraph {e : Finset (AuxVert W D)} :
     exact ⟨f, i, ⟨hf, hd⟩, rfl⟩
 
 /-- `inl f` is a vertex of the auxiliary hypergraph iff $f \in H_u$. -/
-theorem inl_mem_auxSupport {f : Finset W} :
+private theorem inl_mem_auxSupport {f : Finset W} :
     (Sum.inl f : AuxVert W D) ∈ auxSupport Hu B ↔ f ∈ Hu := by
   simp [auxSupport]
 
 /-- $w^{(i)}$ is a vertex of the auxiliary hypergraph iff $w \notin B_i$. -/
-theorem inr_mem_auxSupport {i : Fin D} {w : W} :
+private theorem inr_mem_auxSupport {i : Fin D} {w : W} :
     (Sum.inr (i, w) : AuxVert W D) ∈ auxSupport Hu B ↔ w ∉ B i := by
   simp [auxSupport]
 
 omit [Fintype W] in
 /-- The auxiliary edges of admissible pairs are distinct when the edges of $H_u$ are
 nonempty. -/
-theorem auxEdge_injOn (hne : ∀ f ∈ Hu, f.Nonempty) :
+private theorem auxEdge_injOn (hne : ∀ f ∈ Hu, f.Nonempty) :
     Set.InjOn (fun p : Finset W × Fin D => auxEdge p.1 p.2) (auxPairs Hu B : Set _) := by
   rintro ⟨f, i⟩ hp ⟨g, j⟩ _ h
   have hf : f ∈ Hu := (mem_auxPairs.1 hp).1
@@ -341,7 +356,7 @@ theorem auxEdge_injOn (hne : ∀ f ∈ Hu, f.Nonempty) :
 
 omit [Fintype W] in
 /-- The auxiliary hypergraph of a linear hypergraph with nonempty edges is linear. -/
-theorem auxGraph_isLinear (hlin : IsLinear Hu) :
+private theorem auxGraph_isLinear (hlin : IsLinear Hu) :
     IsLinear (auxGraph Hu B) := by
   intro e he e' he' hee'
   obtain ⟨f, hf, i, -, rfl⟩ := mem_auxGraph.1 he
@@ -353,14 +368,14 @@ theorem auxGraph_isLinear (hlin : IsLinear Hu) :
 
 omit [Fintype W] in
 /-- The auxiliary hypergraph of an $r$-uniform hypergraph is $(r+1)$-uniform. -/
-theorem auxGraph_card {r : ℕ} (hr : ∀ f ∈ Hu, f.card = r) :
+private theorem auxGraph_card {r : ℕ} (hr : ∀ f ∈ Hu, f.card = r) :
     ∀ e ∈ auxGraph Hu B, e.card = r + 1 := by
   intro e he
   obtain ⟨f, hf, i, -, rfl⟩ := mem_auxGraph.1 he
   rw [card_auxEdge, hr f hf]
 
 /-- Every auxiliary edge consists of vertices of the auxiliary hypergraph. -/
-theorem auxGraph_subset_support {e : Finset (AuxVert W D)} (he : e ∈ auxGraph Hu B) :
+private theorem auxGraph_subset_support {e : Finset (AuxVert W D)} (he : e ∈ auxGraph Hu B) :
     e ⊆ auxSupport Hu B := by
   obtain ⟨f, hf, i, hd, rfl⟩ := mem_auxGraph.1 he
   intro x hx
@@ -371,7 +386,7 @@ theorem auxGraph_subset_support {e : Finset (AuxVert W D)} (he : e ∈ auxGraph 
 omit [Fintype W] in
 /-- The degree of a vertex $x$ of the auxiliary hypergraph is the number of admissible pairs
 $(f, i)$ with $x \in \{f\} \cup f^{(i)}$. -/
-theorem degree_auxGraph (hne : ∀ f ∈ Hu, f.Nonempty) (x : AuxVert W D) :
+private theorem degree_auxGraph (hne : ∀ f ∈ Hu, f.Nonempty) (x : AuxVert W D) :
     degree (auxGraph Hu B) x = ((auxPairs Hu B).filter fun p => x ∈ auxEdge p.1 p.2).card := by
   unfold degree auxGraph
   rw [filter_image, card_image_of_injOn]
@@ -380,7 +395,7 @@ theorem degree_auxGraph (hne : ∀ f ∈ Hu, f.Nonempty) (x : AuxVert W D) :
 omit [Fintype W] in
 /-- The degree of `inl f` in the auxiliary hypergraph is the number of colours $i$ with
 $f \cap B_i = \emptyset$. -/
-theorem degree_auxGraph_inl (hne : ∀ f ∈ Hu, f.Nonempty) {f : Finset W} (hf : f ∈ Hu) :
+private theorem degree_auxGraph_inl (hne : ∀ f ∈ Hu, f.Nonempty) {f : Finset W} (hf : f ∈ Hu) :
     degree (auxGraph Hu B) (Sum.inl f) = (univ.filter fun i => Disjoint f (B i)).card := by
   rw [degree_auxGraph hne]
   refine card_bij (fun p _ => p.2) ?_ ?_ ?_
@@ -402,7 +417,7 @@ theorem degree_auxGraph_inl (hne : ∀ f ∈ Hu, f.Nonempty) {f : Finset W} (hf 
 omit [Fintype W] in
 /-- The degree of $w^{(i)}$ in the auxiliary hypergraph is the number of edges $g \ni w$ of
 $H_u$ with $g \cap B_i = \emptyset$. -/
-theorem degree_auxGraph_inr (hne : ∀ f ∈ Hu, f.Nonempty) (i : Fin D) (w : W) :
+private theorem degree_auxGraph_inr (hne : ∀ f ∈ Hu, f.Nonempty) (i : Fin D) (w : W) :
     degree (auxGraph Hu B) (Sum.inr (i, w)) =
       (Hu.filter fun g => w ∈ g ∧ Disjoint g (B i)).card := by
   rw [degree_auxGraph hne]
@@ -424,7 +439,7 @@ theorem degree_auxGraph_inr (hne : ∀ f ∈ Hu, f.Nonempty) (i : Fin D) (w : W)
 
 variable (B) in
 /-- The number of copies $w^{(i)}$ with $w \notin B_i$ is $\sum_i (|W| - |B_i|)$. -/
-theorem card_filter_notMem_eq_sum :
+private theorem card_filter_notMem_eq_sum :
     (univ.filter fun q : Fin D × W => q.2 ∉ B q.1).card =
       ∑ i, (Fintype.card W - (B i).card) := by
   rw [card_filter, Fintype.sum_prod_type]
@@ -436,7 +451,7 @@ theorem card_filter_notMem_eq_sum :
   rw [h, card_compl]
 
 /-- The number of vertices of the auxiliary hypergraph. -/
-theorem card_auxSupport :
+private theorem card_auxSupport :
     (auxSupport Hu B).card = Hu.card + ∑ i, (Fintype.card W - (B i).card) := by
   unfold auxSupport
   rw [card_union_of_disjoint, card_map, card_map, card_filter_notMem_eq_sum]
@@ -450,9 +465,37 @@ end Aux
 
 /-! ### Lemma 8.1 -/
 
-/-- **The nibble lemma for fixed constants.** The deterministic core of Lemma 8.1: the
-hypotheses of Lemma 8.1 for explicit constants, together with the conclusion of Corollary 4.3
-for $(r + 1)$-uniform hypergraphs on at least $N_0$ vertices, give the matchings of Lemma 8.1. -/
+/-- **The nibble lemma for fixed constants.** Let $r \ge 2$ be an integer and $\kappa, \gamma,
+\beta$ reals with $0 < \gamma < 1$, $\beta > 0$, $18\beta \le \kappa$ and $\beta \le 1/18$. Let
+$N_0$ and $n$ be integers such that the following instance of Corollary 4.3 holds: for every
+$n' \ge N_0$, every set $X$ (with decidable equality), every finite $Y \subseteq X$ with
+$|Y| = n'$, every $(r+1)$-uniform linear hypergraph $H$ on $X$ with all edges in $Y$, every real
+$D_r \ge n'^{1/100}$ with $|d_H(v) - D_r| \le 2\beta D_r$ for all $v \in Y$, and every family
+$\mathcal F$ of subsets of $Y$ with $|\mathcal F| \le n'^{2 \log n'}$, there is a matching
+$M \subseteq H$ with $\bigl||S \setminus V(M)| - \gamma |S|\bigr| \le 8\beta |S|$ for every
+$S \in \mathcal F$ with $|S| \ge D_r^{1/20}$. Assume also $n \ge N_0$, $n \ge 9$,
+$n \ge 36 r^2$ and $n^{1/20} \le \kappa n/2$, and let $D$ be an integer with
+$n^{1/2} \le D \le n$, $D \ge 2$ and $D^{1/20} \le \kappa D/2$.
+
+Let $(E_i)_{i \in s}$ be a linear multi-hypergraph on a set $V$ of $n$ vertices (a family of
+subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct
+$i, j \in s$), and $s' \subseteq s$ with $|E_i| \le r$ for $i \in s'$ and
+$|d_{s'}(w) - D| \le \beta D$ for every $w \in V$, where $d_{s'}(w)$ is the number of
+$i \in s'$ with $w \in E_i$. Let $\mathcal F_V$ be a family of subsets of $V$ and
+$\mathcal F_E$ a family of subsets of $s'$, with $|\mathcal F_V|, |\mathcal F_E| \le
+n^{\log n}$. Let $M_1, \dots, M_D \subseteq s \setminus s'$ be pairwise disjoint matchings
+(each a set of indices whose edges are pairwise disjoint) with $|V(M_i)| \le \beta D$, where
+$V(M) = \bigcup_{j \in M} E_j$, such that every $E_e$, $e \in s'$, meets $V(M_i)$ for at most
+$\beta D$ indices $i$. Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$
+with $M_i \subseteq N_i$ and $N_i \setminus M_i \subseteq s'$, such that
+$\bigl||F \setminus V(N_i)| - \gamma |F|\bigr| \le \kappa n$ for every $i$ and every
+$F \in \mathcal F_V$, and
+$$\Bigl|F \setminus \bigcup_j N_j\Bigr| \le \gamma |F| + \kappa \max(|F|, D)
+\quad \text{for every } F \in \mathcal F_E.$$
+Here $\log$ is the natural logarithm. This deterministic core of Lemma 8.1 is derived here.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.1. -/
 theorem nibble_core {r : ℕ} (hr : 2 ≤ r) {κ γ β : ℝ} (hγ0 : 0 < γ) (hγ1 : γ < 1)
     (hβ0 : 0 < β) (hβκ : 18 * β ≤ κ) (hβ1 : β ≤ 1 / 18) {N0 n : ℕ}
     (hcor : ∀ n' ≥ N0, ∀ (X : Type) [DecidableEq X] (Y : Finset X), Y.card = n' →
@@ -955,19 +998,37 @@ theorem nibble_core {r : ℕ} (hr : 2 ≤ r) {κ γ β : ℝ} (hγ0 : 0 < γ) (h
     · exact hs''s' ((hmemN' i j).1 h).1
     · exact filter_subset _ _ h
 
-/-- **Lemma 8.1 (nibble lemma), from Corollary 4.3.** Assume Corollary 4.3. For constants
-$0 < 1/n_0 \ll 1/r, \beta \ll \kappa, \gamma \ll 1$, $n \ge n_0$ and an integer
-$D \in [n^{1/2}, n]$: let $H$ be a linear multi-hypergraph on $n$ vertices, $H' \subseteq H$
-with edges of at most $r$ vertices and $d_{H'}(w) = (1 \pm \beta) D$ for every $w$,
-$\mathcal F_V$ and $\mathcal F_E$ families of vertex sets and of subsets of $E(H')$ with
-$|\mathcal F_V|, |\mathcal F_E| \le n^{\log n}$, and $M_1, \dots, M_D \subseteq H \setminus H'$
-pairwise edge-disjoint matchings with $|V(M_i)| \le \beta D$ such that every edge of $H'$
-meets $V(M_i)$ for at most $\beta D$ indices $i$. Then there are pairwise edge-disjoint
-matchings $N_1, \dots, N_D$ in $H$ with (8.1.1) $N_i \supseteq M_i$ and
-$N_i \setminus M_i \subseteq H'$, (8.1.2) each $N_i$ $(\gamma, \kappa)$-pseudorandom with
-respect to $\mathcal F_V$, and (8.1.3) $|F \setminus \bigcup_j N_j| \le \gamma |F| +
-\kappa \max(|F|, D)$ for every $F \in \mathcal F_E$ (Kang, Kelly, Kühn, Methuku and Osthus,
-Lemma 8.1). -/
+/-- **Nibble lemma (Lemma 8.1), from Corollary 4.3.** Assume Corollary 4.3 (in the form: for
+$r \ge 2$, $\kappa, \gamma \in (0, 1)$ and all sufficiently large $n$, every $r$-uniform linear
+hypergraph on $n$ vertices with all degrees in $[(1 - \kappa) D, (1 + \kappa) D]$ for a real
+$D \ge n^{1/100}$, and every family $\mathcal F$ of vertex sets with $|\mathcal F| \le
+n^{2 \log n}$, admit a matching $M$ with $\bigl||S \setminus V(M)| - \gamma |S|\bigr| \le
+4\kappa |S|$ for all $S \in \mathcal F$ with $|S| \ge D^{1/20}$). Then Lemma 8.1 holds in the
+following form.
+
+There are $\kappa_0, \gamma_0 > 0$ such that for all $\kappa \in (0, \kappa_0)$ and
+$\gamma \in (0, \gamma_0)$ there are $r_0$ and $\beta_0 > 0$ such that for all integers
+$r \ge r_0$ and all $\beta \in (0, \beta_0)$ there is $n_0$ such that for all $n \ge n_0$ and
+every integer $D$ with $n^{1/2} \le D \le n$ the following holds. Let $H = (E_i)_{i \in s}$ be
+a linear multi-hypergraph on a set $V$ of $n$ vertices: a family of subsets of $V$ indexed by a
+finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct $i, j \in s$. Let $H' = (E_i)_{i \in s'}$
+with $s' \subseteq s$, such that $|E_i| \le r$ for $i \in s'$ and $|d_{H'}(w) - D| \le \beta D$
+for every $w \in V$, where $d_{H'}(w)$ is the number of $i \in s'$ with $w \in E_i$. Let
+$\mathcal F_V$ be a family of subsets of $V$ and $\mathcal F_E$ a family of subsets of $s'$,
+with $|\mathcal F_V|, |\mathcal F_E| \le n^{\log n}$ ($\log$ the natural logarithm). Let
+$M_1, \dots, M_D \subseteq s \setminus s'$ be pairwise disjoint matchings (sets of indices whose
+edges are pairwise disjoint) with $|V(M_i)| \le \beta D$, where $V(M) = \bigcup_{j \in M} E_j$,
+such that every edge $E_e$, $e \in s'$, meets $V(M_i)$ for at most $\beta D$ indices $i$. Then
+there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such that
+
+* (8.1.1) $M_i \subseteq N_i$ and $N_i \setminus M_i \subseteq s'$;
+* (8.1.2) each $N_i$ is $(\gamma, \kappa)$-pseudorandom with respect to $\mathcal F_V$:
+  $\bigl||F \setminus V(N_i)| - \gamma |F|\bigr| \le \kappa n$ for every $F \in \mathcal F_V$;
+* (8.1.3) $\bigl|F \setminus \bigcup_j N_j\bigr| \le \gamma |F| + \kappa \max(|F|, D)$ for every
+  $F \in \mathcal F_E$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.1. -/
 theorem lemma_8_1 (h43 : Cor43Statement) : Lemma81Statement := by
   have small : ∀ c : ℝ, 0 < c → ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x ∧ x < c := fun c hc =>
     (eventually_mem_nhdsWithin.mono fun x hx => Set.mem_Ioi.1 hx).and

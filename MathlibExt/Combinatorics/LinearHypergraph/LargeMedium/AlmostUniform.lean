@@ -45,8 +45,8 @@ open Finset Filter Topology
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Line graph of a hypergraph.** The simple graph on the edges of $H$ in which two distinct
-edges are adjacent when they intersect. -/
+-- Line graph of a hypergraph: the simple graph on the edges of $H$ in which two distinct
+-- edges are adjacent when they intersect.
 def hyperLineGraph (H : Finset (Finset V)) : SimpleGraph {e // e ∈ H} where
   Adj a b := a ≠ b ∧ (a.1 ∩ b.1).Nonempty
   symm := ⟨fun a b h => ⟨h.1.symm, by rw [inter_comm]; exact h.2⟩⟩
@@ -55,11 +55,16 @@ def hyperLineGraph (H : Finset (Finset V)) : SimpleGraph {e // e ∈ H} where
 instance (H : Finset (Finset V)) : DecidableRel (hyperLineGraph H).Adj := fun a b =>
   inferInstanceAs (Decidable (a ≠ b ∧ (a.1 ∩ b.1).Nonempty))
 
-/-- **Corollary 6.5 with constants $c'$, $k$.** For every $\zeta \in (0, 1)$, every sufficiently
-small $\alpha > 0$, and all sufficiently large $n$ and $r$ with $r \le (1 - \zeta)\sqrt n$: every
-linear hypergraph on $n$ vertices all of whose edges have between $r$ and $(1 + \alpha) r$
-vertices is $\lfloor (1 - c'\zeta^k) n \rfloor$-edge-colourable. The paper states the case
-$c' = 1/500$, $k = 1$. -/
+/-- **Corollary 6.5 with constants $c$ and $k$.** For real $c$ and $k \in \mathbb N$: for every
+$\zeta \in (0, 1)$, every sufficiently small $\alpha > 0$, and all pairs $(n, r)$ of sufficiently
+large integers with $r \le (1 - \zeta)\sqrt n$, every linear hypergraph $H$ on $n$ vertices (any
+two distinct edges share at most one vertex) all of whose edges have between $r$ and
+$(1 + \alpha) r$ vertices has a proper edge colouring (distinct intersecting edges get distinct
+colours) with colours in $\{0, \dots, m - 1\}$, where $m = \lfloor (1 - c\zeta^k) n \rfloor$.
+The paper states the case $c = 1/500$, $k = 1$, in the form $\chi'(H) \le (1 - \zeta/500) n$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Corollary 6.5. -/
 def Cor65ConstStatement (c : ℝ) (k : ℕ) : Prop :=
   ∀ ζ ∈ Set.Ioo (0 : ℝ) 1, ∀ᶠ α in 𝓝[>] (0 : ℝ), ∀ᶠ p : ℕ × ℕ in atTop ×ˢ atTop,
   ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = p.1 →
@@ -68,7 +73,7 @@ def Cor65ConstStatement (c : ℝ) (k : ℕ) : Prop :=
     EdgeColorable H ⌊(1 - c * ζ ^ k) * p.1⌋₊
 
 /-- Neighbours in the line graph are neighbours in the hypergraph. -/
-theorem card_neighborFinset_hyperLineGraph_le {H : Finset (Finset V)} (a : {e // e ∈ H}) :
+private theorem card_neighborFinset_hyperLineGraph_le {H : Finset (Finset V)} (a : {e // e ∈ H}) :
     #((hyperLineGraph H).neighborFinset a) ≤ #(nbrs H a.1) := by
   refine card_le_card_of_injOn Subtype.val (fun b hb => ?_) Subtype.val_injective.injOn
   rw [mem_coe, SimpleGraph.mem_neighborFinset] at hb
@@ -78,7 +83,7 @@ theorem card_neighborFinset_hyperLineGraph_le {H : Finset (Finset V)} (a : {e //
   exact hb.2
 
 /-- Common neighbours in the line graph are common neighbours in the hypergraph. -/
-theorem card_neighborFinset_inter_hyperLineGraph_le {H : Finset (Finset V)}
+private theorem card_neighborFinset_inter_hyperLineGraph_le {H : Finset (Finset V)}
     (a b : {e // e ∈ H}) :
     #((hyperLineGraph H).neighborFinset a ∩ (hyperLineGraph H).neighborFinset b) ≤
       #(nbrs H a.1 ∩ nbrs H b.1) := by
@@ -94,8 +99,8 @@ theorem card_neighborFinset_inter_hyperLineGraph_le {H : Finset (Finset V)}
 
 /-- **Edges inside a neighbourhood.** In a finite simple graph, if every vertex of $N(v)$ has at
 most $D$ neighbours in $N(v)$, then $N(v)$ spans at most $|N(v)| D/2$ edges. -/
-theorem two_mul_card_edges_nbhd_le {W : Type*} [Fintype W] [DecidableEq W] (G : SimpleGraph W)
-    [DecidableRel G.Adj] (v : W) {D : ℝ}
+private theorem two_mul_card_edges_nbhd_le {W : Type*} [Fintype W] [DecidableEq W]
+    (G : SimpleGraph W) [DecidableRel G.Adj] (v : W) {D : ℝ}
     (hD : ∀ u ∈ G.neighborFinset v, (#(G.neighborFinset v ∩ G.neighborFinset u) : ℝ) ≤ D) :
     (#((G.neighborFinset v).sym2.filter fun z => z ∈ G.edgeFinset) : ℝ) * 2 ≤
       #(G.neighborFinset v) * D := by
@@ -286,11 +291,23 @@ private lemma cor65_colours_real {n r α u Δ : ℝ} (hn : 0 ≤ n) (hr1 : 0 < r
   have h2 := mul_le_mul_of_nonneg_left h1 (show (0 : ℝ) ≤ 1 - 2 * u by linarith)
   nlinarith [mul_nonneg (mul_nonneg hu0 hu0) hn]
 
-/-- **Corollary 6.5 from Theorem 6.4 with constants $c \in (0, 1]$ and $k$
-(Kang–Kelly–Kühn–Methuku–Osthus).** For every $\zeta \in (0, 1)$, every sufficiently small
-$\alpha > 0$, and all sufficiently large $n$ and $r$ with $r \le (1 - \zeta)\sqrt n$: every
-linear hypergraph on $n$ vertices all of whose edges have between $r$ and $(1 + \alpha) r$
-vertices is $\lfloor (1 - c (5/6)^k \zeta^k/2) n \rfloor$-edge-colourable. -/
+/-- **Corollary 6.5 from Theorem 6.4 with constants $c$ and $k$.** Let $0 < c \le 1$ and
+$k \in \mathbb N$. Assume Theorem 6.4 of Molloy and Reed in the following form: for every
+$\zeta \in (0, 1]$ and every sufficiently large integer $\Delta$, every finite simple graph $G$
+with maximum degree at most $\Delta$ in which the neighbourhood of every vertex spans at most
+$(1 - \zeta)\binom{\Delta}{2}$ edges has a proper vertex colouring with
+$\lfloor (1 - c\zeta^k)\Delta \rfloor$ colours. Then for every $\zeta \in (0, 1)$, every
+sufficiently small $\alpha > 0$, and all pairs $(n, r)$ of sufficiently large integers with
+$r \le (1 - \zeta)\sqrt n$, every linear hypergraph $H$ on $n$ vertices (any two distinct edges
+share at most one vertex) all of whose edges have between $r$ and $(1 + \alpha) r$ vertices has
+a proper edge colouring (distinct intersecting edges get distinct colours) with
+$\lfloor (1 - c'\zeta^k) n \rfloor$ colours, where $c' = c (5/6)^k/2$.
+
+The paper uses Theorem 6.4 with $c = e^{-6}$, $k = 1$ and obtains the constant $c' = 1/500$;
+the constant $c (5/6)^k/2$ is derived here.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Corollary 6.5. -/
 theorem cor_6_5_const {c : ℝ} {k : ℕ} (hc0 : 0 < c) (hc1 : c ≤ 1)
     (h64 : Thm64ConstStatement c k) : Cor65ConstStatement (c * (5 / 6) ^ k / 2) k := by
   intro ζ hζ

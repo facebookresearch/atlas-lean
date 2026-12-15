@@ -23,12 +23,10 @@ covers at most $\alpha n$ vertices.
 ## Main results
 
 * `card_le_of_pairwiseDisjoint_matchings`: Proposition 6.8 (i), for $n \ge 1$.
-* `exists_bins`: a colour class can be split into at most $1 + 2S/A$ parts, each a single edge
-  or of total size at most $A$, where $S$ is the total size of the class.
 * `exists_isBoundedColoring_of_edgeColorable`: Proposition 6.8 (ii).
-* `prop_6_8_of_pos`: Proposition 6.8 in the form of `Prop68Statement` with the extra hypothesis
-  $n \ge 1$. Part (i) of `Prop68Statement` fails for the empty vertex type ($t = 1$ empty
-  matchings cover $0 \ge \alpha \cdot 0$ vertices), so the frozen statement needs that hypothesis.
+* `prop_6_8_of_pos`, `prop_6_8`: Proposition 6.8 in the form of `Prop68Statement`, which
+  assumes $n \ge 1$: part (i) fails for the empty vertex type ($t = 1$ empty matchings cover
+  $0 \ge \alpha \cdot 0$ vertices).
 -/
 
 @[expose] public section
@@ -39,8 +37,8 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Colour classes are matchings.** Every colour class of a proper edge colouring is a set of
-pairwise disjoint edges. -/
+-- Colour classes are matchings: every colour class of a proper edge colouring is a set of
+-- pairwise disjoint edges.
 theorem IsProperEdgeColoring.pairwiseDisjoint_colorClass {α : Type*} [DecidableEq α]
     {H : Finset (Finset V)} {c : Finset V → α} (hc : IsProperEdgeColoring H c) (i : α) :
     ((colorClass H c i : Finset (Finset V)) : Set (Finset V)).PairwiseDisjoint id := by
@@ -50,18 +48,25 @@ theorem IsProperEdgeColoring.pairwiseDisjoint_colorClass {α : Type*} [Decidable
   exact disjoint_left.2 fun v hve hvf =>
     hc e he.1 f hf.1 hne ⟨v, mem_inter.2 ⟨hve, hvf⟩⟩ (he.2.trans hf.2.symm)
 
+-- Distinct colour classes are disjoint.
 omit [DecidableEq V] in
-/-- **Distinct colour classes are disjoint.** -/
 theorem pairwiseDisjoint_colorClass {α : Type*} [DecidableEq α] (H : Finset (Finset V))
     (c : Finset V → α) (S : Set α) : S.PairwiseDisjoint (colorClass H c) := by
   intro i _ j _ hij
   exact disjoint_left.2 fun e hi hj =>
     hij ((mem_colorClass.1 hi).2.symm.trans (mem_colorClass.1 hj).2)
 
-/-- **Proposition 6.8 (i) (Kang–Kelly–Kühn–Methuku–Osthus).** Let $\alpha > 0$, $r \ge 1$ and
-let $H$ be a linear hypergraph on $n \ge 1$ vertices all of whose edges have at least $r + 1$
-vertices. If $(M_i)_{i \in S}$ are pairwise edge-disjoint matchings of $H$ each covering at least
-$\alpha n$ vertices, then $|S| \le n/(\alpha r)$. -/
+/-- **Few large edge-disjoint matchings.** Let $\alpha > 0$, let $r \ge 1$ be an integer, and let
+$H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set of $n
+\ge 1$ vertices all of whose edges have at least $r + 1$ vertices. Let $S$ be a finite index set
+and, for $i \in S$, let $M_i \subseteq H$ be a matching (a set of pairwise disjoint edges), such
+that $M_i \cap M_j = \emptyset$ for distinct $i, j \in S$ and each $M_i$ covers at least $\alpha n$
+vertices. Then $|S| \le n/(\alpha r)$.
+
+This is part (i) of Proposition 6.8 of Kang, Kelly, Kühn, Methuku and Osthus.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8 (i). -/
 theorem card_le_of_pairwiseDisjoint_matchings [Fintype V] {H : Finset (Finset V)}
     (hH : IsLinear H) {r : ℕ} (hr : 1 ≤ r) (hsize : ∀ e ∈ H, r + 1 ≤ #e) {α : ℝ} (hα : 0 < α)
     (hn : 0 < Fintype.card V) {ι : Type*} (S : Finset ι) (M : ι → Finset (Finset V))
@@ -109,7 +114,7 @@ omit [DecidableEq V] in
 /-- **Splitting a set of edges into light parts.** For $A > 0$, every finite set $M$ of edges can
 be split by a labelling $g$ with labels below $m$ into parts that are a single edge or have total
 size at most $A$, where $(m - 1) A/2 \le \sum_{e \in M} |e|$. -/
-theorem exists_bins (M : Finset (Finset V)) {A : ℝ} (hA : 0 < A) :
+private theorem exists_bins (M : Finset (Finset V)) {A : ℝ} (hA : 0 < A) :
     ∃ (m : ℕ) (g : Finset V → ℕ), (∀ e ∈ M, g e < m) ∧
       (∀ j, #(M.filter fun e => g e = j) ≤ 1 ∨
         ∑ e ∈ M.filter (fun e => g e = j), (#e : ℝ) ≤ A) ∧
@@ -193,10 +198,21 @@ private lemma nat_lex_eq {a b i j B : ℕ} (hi : i < B) (hj : j < B) (h : a * B 
     have : (b + 1) * B ≤ a * B := Nat.mul_le_mul_right _ hab
     nlinarith
 
-/-- **Proposition 6.8 (ii) (Kang–Kelly–Kühn–Methuku–Osthus).** Let $\alpha > 0$, $r \ge 1$ and
-let $H$ be a linear hypergraph on $n$ vertices all of whose edges have at least $r + 1$ vertices.
-If $H$ is $k$-edge-colourable, then $H$ has an $\alpha$-bounded proper edge colouring using at
-most $k + 2n/(\alpha^2 r)$ colours. -/
+/-- **Bounded colouring from an edge colouring.** Let $\alpha > 0$, let $r \ge 1$ be an integer, and
+let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set of
+$n$ vertices all of whose edges have at least $r + 1$ vertices. If $H$ has a proper edge colouring
+with $k$ colours, then $H$ has an $\alpha$-bounded proper edge colouring $c$ with natural-number
+colours that uses at most $k + 2n/(\alpha^2 r)$ colours on $H$.
+
+Here an edge colouring $c$ is proper if distinct intersecting edges get distinct colours,
+and $\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$
+of that colour together cover at most $\alpha n$ vertices.
+
+This is part (ii) of Proposition 6.8 of Kang, Kelly, Kühn, Methuku and Osthus, which states it
+with $k = \chi'(H)$; here neither $\alpha < 1$ nor $n \ge 1$ is assumed.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8 (ii). -/
 theorem exists_isBoundedColoring_of_edgeColorable [Fintype V] {H : Finset (Finset V)}
     (hH : IsLinear H) {r : ℕ} (hr : 1 ≤ r) (hsize : ∀ e ∈ H, r + 1 ≤ #e) {α : ℝ} (hα : 0 < α)
     {k : ℕ} (hk : EdgeColorable H k) :
@@ -349,13 +365,25 @@ theorem exists_isBoundedColoring_of_edgeColorable [Fintype V] {H : Finset (Finse
             field_simp
     nlinarith
 
-/-- **Proposition 6.8 for a nonempty vertex set (Kang–Kelly–Kühn–Methuku–Osthus).** Let
-$\alpha > 0$, $r \ge 1$, and let $H$ be a linear hypergraph on $n \ge 1$ vertices all of whose
-edges have at least $r + 1$ vertices. (i) If $M_1, \dots, M_t$ are pairwise edge-disjoint
-matchings each covering at least $\alpha n$ vertices, then $t \le n/(\alpha r)$. (ii) If
-$\alpha < 1$ and $H$ is $k$-edge-colourable, there is an $\alpha$-bounded proper edge colouring
-of $H$ using at most $k + 2n/(\alpha^2 r)$ colours. This is `Prop68Statement` with the extra
-hypothesis $n \ge 1$, without which part (i) fails. -/
+/-- **Proposition 6.8 for a nonempty vertex set.** Let $\alpha > 0$, let $r \ge 1$ be an integer,
+and let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set
+of $n \ge 1$ vertices all of whose edges have at least $r + 1$ vertices.
+
+(i) If $M_1, \dots, M_t$ are matchings of $H$ (sets of pairwise disjoint edges of $H$) that are
+pairwise edge-disjoint ($M_i \cap M_j = \emptyset$ for $i \ne j$) and each cover at least
+$\alpha n$ vertices, then $t \le n/(\alpha r)$.
+
+(ii) If $\alpha < 1$ and $H$ has a proper edge colouring with $k$ colours, then $H$ has an
+$\alpha$-bounded proper edge colouring $c$ with natural-number colours that uses at most
+$k + 2n/(\alpha^2 r)$ colours on $H$.
+
+Here an edge colouring $c$ is proper if distinct intersecting edges get distinct colours, and
+$\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$ of that
+colour together cover at most $\alpha n$ vertices. The paper states (ii) with $k = \chi'(H)$. The
+hypothesis $n \ge 1$ is needed: for $n = 0$, part (i) fails with $t = 1$ and $M_1 = \emptyset$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8. -/
 theorem prop_6_8_of_pos : ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
     ∀ (V : Type) [Fintype V] [DecidableEq V] (H : Finset (Finset V)), IsLinear H →
     0 < Fintype.card V → (∀ e ∈ H, r + 1 ≤ e.card) →
@@ -374,7 +402,25 @@ theorem prop_6_8_of_pos : ∀ α : ℝ, 0 < α → ∀ r : ℕ, 1 ≤ r →
     (fun i _ => hM i) (fun i _ j _ hij => hdisj hij) (fun i _ => hcov i)
   rwa [card_univ, Fintype.card_fin] at this
 
-/-- **Proposition 6.8** in the form `Prop68Statement`. -/
+/-- **Proposition 6.8 (bounded colourings).** Let $\alpha > 0$, let $r \ge 1$ be an integer, and let
+$H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set of $n
+\ge 1$ vertices all of whose edges have at least $r + 1$ vertices.
+
+(i) If $M_1, \dots, M_t$ are matchings of $H$ (sets of pairwise disjoint edges of $H$) that are
+pairwise edge-disjoint ($M_i \cap M_j = \emptyset$ for $i \ne j$) and each cover at least
+$\alpha n$ vertices, then $t \le n/(\alpha r)$.
+
+(ii) If $\alpha < 1$ and $H$ has a proper edge colouring with $k$ colours, then $H$ has an
+$\alpha$-bounded proper edge colouring $c$ with natural-number colours that uses at most
+$k + 2n/(\alpha^2 r)$ colours on $H$.
+
+Here an edge colouring $c$ is proper if distinct intersecting edges get distinct colours, and
+$\alpha$-bounded if every colour is assigned to at most one edge of $H$ or the edges of $H$ of that
+colour together cover at most $\alpha n$ vertices. The paper states (ii) with $k = \chi'(H)$. The
+hypothesis $n \ge 1$ is needed: for $n = 0$, part (i) fails with $t = 1$ and $M_1 = \emptyset$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.8. -/
 theorem prop_6_8 : Prop68Statement := prop_6_8_of_pos
 
 end MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz

@@ -47,9 +47,9 @@ theorem sum_union_le_of_nonneg [DecidableEq ι] {s t : Finset ι} {f : ι → �
     sum_nonneg fun i hi => hf i (mem_union_left _ (mem_inter.1 hi).1)
   linarith
 
-/-- **Partial derivatives of a linear polynomial.** If the terms are single coins `a j` with
-weights `w j ≥ 0`, and the weights of the terms at each coin sum to at most `b ≥ 0`, then every
-expected partial derivative with respect to a nonempty set of coins is at most `b`. -/
+-- **Partial derivatives of a linear polynomial.** If the terms are single coins `a j` with weights
+-- `w j ≥ 0`, and the weights of the terms at each coin sum to at most `b ≥ 0`, then every expected
+-- partial derivative with respect to a nonempty set of coins is at most `b`.
 theorem ieffect_singleton_le (p : α → I) (J : Finset ι) (a : ι → α) (w : ι → ℝ)
     (hw : ∀ j ∈ J, 0 ≤ w j) {b : ℝ} (hb : ∀ x, ∑ j ∈ J with a j = x, w j ≤ b)
     {A : Finset α} (hA : A.Nonempty) : ieffect p J (fun j => {a j}) w A ≤ b := by
@@ -68,11 +68,11 @@ theorem ieffect_singleton_le (p : α → I) (J : Finset ι) (a : ι → α) (w :
         · exact hw j (mem_filter.1 hj).1
     _ ≤ b := hb x
 
-/-- **Partial derivatives of a quadratic polynomial.** Let the terms be pairs `{a j, b j}` of
-distinct coins with weights `w j ≥ 0`. Suppose that for every coin `x`,
-$\sum_{a_j = x} w_j p_{b_j} + \sum_{b_j = x} w_j p_{a_j} \le B$, and for all coins `x, y`,
-$\sum_{a_j = x,\, b_j = y} w_j + \sum_{a_j = y,\, b_j = x} w_j \le B$. Then every expected
-partial derivative with respect to a nonempty set of coins is at most `B` (when `B ≥ 0`). -/
+-- **Partial derivatives of a quadratic polynomial.** Let the terms be pairs `{a j, b j}` of
+-- distinct coins with weights `w j ≥ 0`. Suppose that for every coin `x`, $\sum_{a_j = x} w_j
+-- p_{b_j} + \sum_{b_j = x} w_j p_{a_j} \le B$, and for all coins `x, y`, $\sum_{a_j = x,\, b_j = y}
+-- w_j + \sum_{a_j = y,\, b_j = x} w_j \le B$. Then every expected partial derivative with respect
+-- to a nonempty set of coins is at most `B` (when `B ≥ 0`).
 theorem ieffect_pair_le (p : α → I) (J : Finset ι) (a b : ι → α) (w : ι → ℝ)
     (hw : ∀ j ∈ J, 0 ≤ w j) (hab : ∀ j ∈ J, a j ≠ b j) {B : ℝ} (hB : 0 ≤ B)
     (h1 : ∀ x, ∑ j ∈ J with a j = x, w j * (p (b j) : ℝ) +
@@ -176,7 +176,7 @@ theorem ieffect_pair_le (p : α → I) (J : Finset ι) (a b : ι → α) (w : ι
 $0 \le B_1 \le b$ with $t > 0$, $a \ge 0$, $b > 0$, and $\lambda$ satisfies
 $256 \sqrt{ab}\,\lambda^2 \le \sqrt t$ and $256 b \lambda^2 \le t$, then
 $128 \sqrt{\max(B_0, B_1) B_1}\,\lambda^2 \le t$. -/
-theorem kv_threshold_le {B₀ B₁ t a b lam : ℝ} (ht : 0 < t) (ha : 0 ≤ a) (hb : 0 < b)
+private theorem kv_threshold_le {B₀ B₁ t a b lam : ℝ} (ht : 0 < t) (ha : 0 ≤ a) (hb : 0 < b)
     (hB₀ : B₀ ≤ a * t) (hB₁0 : 0 ≤ B₁) (hB₁ : B₁ ≤ b)
     (hl₁ : 256 * Real.sqrt (a * b) * lam ^ 2 ≤ Real.sqrt t) (hl₂ : 256 * b * lam ^ 2 ≤ t) :
     128 * Real.sqrt (max B₀ B₁ * B₁) * lam ^ 2 ≤ t := by
@@ -206,12 +206,12 @@ theorem kv_threshold_le {B₀ B₁ t a b lam : ℝ} (ht : 0 < t) (ha : 0 ≤ a) 
         · linarith
     _ = t := by nlinarith
 
-/-- **Kim–Vu tail bound in the form used by the nibble.** Let `C` be the constant of
-`kimVu_two`. For a polynomial `Y = ipoly J s w` in independent coins with positive weights and
-terms of at most two coins, if $E[Y] = \mathrm{ieffect}(\emptyset) \le a t$, every expected
-partial derivative with respect to a nonempty set of coins is at most `b`, and $\lambda > 1$
-satisfies $256 \sqrt{ab}\,\lambda^2 \le \sqrt t$ and $256 b \lambda^2 \le t$, then
-$P(|Y - E Y| > t) \le C \exp(-\lambda + \log |\alpha|)$. -/
+-- **Kim–Vu tail bound in the form used by the nibble.** Let `C` be the constant of `kimVu_two`. For
+-- a polynomial `Y = ipoly J s w` in independent coins with positive weights and terms of at most
+-- two coins, if $E[Y] = \mathrm{ieffect}(\emptyset) \le a t$, every expected partial derivative
+-- with respect to a nonempty set of coins is at most `b`, and $\lambda > 1$ satisfies
+-- $256 \sqrt{ab}\,\lambda^2 \le \sqrt t$ and $256 b \lambda^2 \le t$, then $P(|Y - E Y| > t) \le C
+-- \exp(-\lambda + \log |\alpha|)$.
 theorem kimVu_tail {C : ℝ}
     (hC : ∀ (α : Type) [Fintype α] [DecidableEq α] (p : α → I) (ι : Type)
       (J : Finset ι) (s : ι → Finset α) (w : ι → ℝ), (∀ j ∈ J, 0 < w j) →

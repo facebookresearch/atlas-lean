@@ -40,49 +40,49 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 variable {V : Type} [DecidableEq V] {H : Finset (Finset V)}
 
-/-- **Weight of a vertex set.** $\Phi_H(S) = \sum_{e \in H} |S \cap e|$, the number of pairs
-`(v, e)` with `v ∈ S ∩ e`, `e ∈ H`. -/
+/-- **Weight of a vertex set.** For a finite hypergraph $H$ on a vertex set $V$ and a finite set
+$S \subseteq V$, the weight of $S$ is the real number $\Phi_H(S) = \sum_{e \in H} |S \cap e|$, the
+number of pairs $(v, e)$ with $e \in H$ and $v \in S \cap e$. -/
 noncomputable def setWeight (H : Finset (Finset V)) (S : Finset V) : ℝ :=
   ∑ e ∈ H, ((S ∩ e).card : ℝ)
 
-/-- The edges of `H` (as elements of `H`) that meet `S`. -/
+-- The edges of `H` (as elements of `H`) that meet `S`.
 def covJ (H : Finset (Finset V)) (S : Finset V) : Finset {e // e ∈ H} :=
   H.attach.filter fun e => (S ∩ e.1).Nonempty
 
-/-- The edges of `H` (as elements of `H`) that contain `v`. -/
+-- The edges of `H` (as elements of `H`) that contain `v`.
 def degJ (H : Finset (Finset V)) (v : V) : Finset {e // e ∈ H} :=
   H.attach.filter fun e => v ∈ e.1
 
-/-- **Number of fired coins in a set of coins.** -/
+-- **Number of fired coins in a set of coins.**
 def firedCount (ω : Coin H → Bool) (A : Finset (Coin H)) : ℕ :=
   (A.filter fun c => ω c = true).card
 
-/-- **Coverage, linear part.** $\sum_{e \in H} |S \cap e|\, t_e$: the weight of the selected
-edges. -/
+-- **Coverage, linear part.** $\sum_{e \in H} |S \cap e|\, t_e$: the weight of the selected edges.
 noncomputable def covLin (H : Finset (Finset V)) (S : Finset V) (ω : Coin H → Bool) : ℝ :=
   ipoly (covJ H S) (fun e => {Sum.inl e}) (fun e => ((S ∩ e.1).card : ℝ)) ω
 
-/-- **Coverage, quadratic part.** $\sum_{e \in H} \sum_{c} |S \cap e|\, t_e t_c$, `c` ranging
-over the other coins hitting `e`. -/
+-- **Coverage, quadratic part.** $\sum_{e \in H} \sum_{c} |S \cap e|\, t_e t_c$, `c` ranging over
+-- the other coins hitting `e`.
 noncomputable def covQuad (H : Finset (Finset V)) (S : Finset V) (ω : Coin H → Bool) : ℝ :=
   ipoly ((covJ H S).sigma fun e => otherCoins H e.1) (fun j => {Sum.inl j.1, j.2})
     (fun j => ((S ∩ j.1.1).card : ℝ)) ω
 
-/-- **Lost weight, linear part.** $\sum_{e \in H} \sum_{c} |S \cap e|\, t_c$, `c` ranging over
-the coins hitting `e`. -/
+-- **Lost weight, linear part.** $\sum_{e \in H} \sum_{c} |S \cap e|\, t_c$, `c` ranging over the
+-- coins hitting `e`.
 noncomputable def survLin (H : Finset (Finset V)) (S : Finset V) (ω : Coin H → Bool) : ℝ :=
   ipoly ((covJ H S).sigma fun e => hitCoinsOf H e.1) (fun j => {j.2})
     (fun j => ((S ∩ j.1.1).card : ℝ)) ω
 
-/-- **Degree, linear part.** $\sum_{e \ni v} \sum_{c} t_c$, `c` ranging over the coins meeting
-`e \ {v}` other than that of `e`. -/
+-- **Degree, linear part.** $\sum_{e \ni v} \sum_{c} t_c$, `c` ranging over the coins meeting
+-- `e \ {v}` other than that of `e`.
 noncomputable def degLin (H : Finset (Finset V)) (v : V) (ω : Coin H → Bool) : ℝ :=
   ipoly ((degJ H v).sigma fun e => meetCoins H e.1 (e.1.erase v)) (fun j => {j.2})
     (fun _ => 1) ω
 
-/-- **Degree, quadratic part.** $\sum_{e \ni v} \binom{N_e}{2}$ with $N_e$ the number of fired
-coins among those meeting `e \ {v}` other than that of `e`, written as a sum over ordered pairs
-of distinct coins with weight `1/2`. -/
+-- **Degree, quadratic part.** $\sum_{e \ni v} \binom{N_e}{2}$ with $N_e$ the number of fired coins
+-- among those meeting `e \ {v}` other than that of `e`, written as a sum over ordered pairs of
+-- distinct coins with weight `1/2`.
 noncomputable def degQuad (H : Finset (Finset V)) (v : V) (ω : Coin H → Bool) : ℝ :=
   ipoly ((degJ H v).sigma fun e => (meetCoins H e.1 (e.1.erase v)).offDiag)
     (fun j => {j.2.1, j.2.2}) (fun _ => 1 / 2) ω
@@ -153,14 +153,14 @@ theorem sum_inr_map_bitR [Fintype V] (ω : Coin H → Bool) (s : Finset V) :
   exact and_comm
 
 /-- The number of fired coins among the other coins hitting `e` is `conflicts`. -/
-theorem conflicts_eq_sum [Fintype V] (ω : Coin H → Bool) (e : Finset V) :
+private theorem conflicts_eq_sum [Fintype V] (ω : Coin H → Bool) (e : Finset V) :
     (conflicts (selOf H ω) (firedOf H ω) e : ℝ) = ∑ c ∈ otherCoins H e, bitR ω c := by
   have h := sum_inl_map_bitR ω (fun f => f ≠ e ∧ (f ∩ e).Nonempty)
   rw [otherCoins, sum_union disjoint_inl_inr_map, h, sum_inr_map_bitR, conflicts]
   simp only [not_disjoint_iff_nonempty_inter, Nat.cast_add]
 
 /-- The number of fired coins hitting `e` is `hits`. -/
-theorem hits_eq_sum [Fintype V] (ω : Coin H → Bool) (e : Finset V) :
+private theorem hits_eq_sum [Fintype V] (ω : Coin H → Bool) (e : Finset V) :
     (hits (selOf H ω) (firedOf H ω) e : ℝ) = ∑ c ∈ hitCoinsOf H e, bitR ω c := by
   have h := sum_inl_map_bitR ω (fun f => (f ∩ e).Nonempty)
   rw [hitCoinsOf, sum_union disjoint_inl_inr_map, h, sum_inr_map_bitR, hits]
@@ -247,9 +247,9 @@ theorem degQuad_eq (v : V) (ω : Coin H → Bool) :
 
 /-! ### The deterministic tracker bounds -/
 
-/-- **Covered vertices of `S`, lower bound.** For every outcome of the coins, the number of
-vertices of `S` covered by the round matching, $\sum_{e \in M} |S \cap e|$, is at least
-`covLin - covQuad`. -/
+-- **Covered vertices of `S`, lower bound.** For every outcome of the coins, the number of vertices
+-- of `S` covered by the round matching, $\sum_{e \in M} |S \cap e|$, is at least
+-- `covLin - covQuad`.
 theorem sum_roundMatching_ge_covLin_sub_covQuad [Fintype V] (S : Finset V)
     (ω : Coin H → Bool) :
     covLin H S ω - covQuad H S ω ≤
@@ -257,15 +257,15 @@ theorem sum_roundMatching_ge_covLin_sub_covQuad [Fintype V] (S : Finset V)
   rw [covLin_eq, covQuad_eq]
   exact sum_roundMatching_ge _ _ _ fun e _ => Nat.cast_nonneg _
 
-/-- **Surviving weight, lower bound.** For every outcome of the coins,
-$\Phi(S)$ after the round is at least $\Phi(S) -$ `survLin`. -/
+-- **Surviving weight, lower bound.** For every outcome of the coins, $\Phi(S)$ after the round is
+-- at least $\Phi(S) -$ `survLin`.
 theorem setWeight_survivors_ge [Fintype V] (S : Finset V) (ω : Coin H → Bool) :
     setWeight H S - survLin H S ω ≤ setWeight (survivors H (selOf H ω) (firedOf H ω)) S := by
   rw [setWeight, setWeight, survLin_eq]
   exact sum_survivors_ge _ _ _ _ fun e _ => Nat.cast_nonneg _
 
-/-- **Degree after the round, upper bound.** For every outcome of the coins, the degree of `v`
-among the surviving edges is at most $d_H(v) -$ `degLin` $+$ `degQuad`. -/
+-- **Degree after the round, upper bound.** For every outcome of the coins, the degree of `v` among
+-- the surviving edges is at most $d_H(v) -$ `degLin` $+$ `degQuad`.
 theorem degree_survivors_le_degLin [Fintype V] (v : V) (ω : Coin H → Bool) :
     (degree (survivors H (selOf H ω) (firedOf H ω)) v : ℝ) ≤
       degree H v - degLin H v ω + degQuad H v ω := by

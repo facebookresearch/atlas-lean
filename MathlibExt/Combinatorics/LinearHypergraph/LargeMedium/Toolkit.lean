@@ -20,7 +20,7 @@ D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 1
 
 ## Main results
 
-* `vol_union`, `vol_mono`, `vol_nonneg`: elementary facts about `vol`.
+* `vol_union`, `vol_mono`: elementary facts about `vol`.
 * `predDeg_mono`: backward degrees grow with the hypergraph.
 * `appendRank`: the ordering of $A \cup B$ that puts $A$ first.
 * `exists_relabel`: recolouring with colours in a prescribed interval, with the same classes.
@@ -35,15 +35,15 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Volume is additive.** For disjoint $A, B$, $\mathrm{vol}(A \cup B) = \mathrm{vol}(A) +
-\mathrm{vol}(B)$. -/
+-- Volume is additive: for disjoint $A, B$, $\mathrm{vol}(A \cup B) = \mathrm{vol}(A) +
+-- \mathrm{vol}(B)$.
 theorem vol_union [Fintype V] {A B : Finset (Finset V)} (h : Disjoint A B) :
     vol (A ∪ B) = vol A + vol B := by
   unfold vol
   rw [sum_union h, add_div]
 
+-- Volume is monotone.
 omit [DecidableEq V] in
-/-- **Volume is monotone.** -/
 theorem vol_mono [Fintype V] {A B : Finset (Finset V)} (h : A ⊆ B) : vol A ≤ vol B := by
   unfold vol
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg _)
@@ -51,16 +51,16 @@ theorem vol_mono [Fintype V] {A B : Finset (Finset V)} (h : A ⊆ B) : vol A ≤
 
 omit [DecidableEq V] in
 /-- **Volume is nonnegative.** -/
-theorem vol_nonneg [Fintype V] (A : Finset (Finset V)) : 0 ≤ vol A :=
+private theorem vol_nonneg [Fintype V] (A : Finset (Finset V)) : 0 ≤ vol A :=
   div_nonneg (sum_nonneg fun _ _ => Nat.cast_nonneg _) (Nat.cast_nonneg _)
 
-/-- **Backward degrees grow with the hypergraph.** -/
+-- Backward degrees grow with the hypergraph.
 theorem predDeg_mono {H₁ H₂ : Finset (Finset V)} (h : H₁ ⊆ H₂) (rk : Finset V → ℕ)
     (e : Finset V) : predDeg H₁ rk e ≤ predDeg H₂ rk e :=
   card_le_card (filter_subset_filter _ h)
 
-/-- **Concatenated ordering.** The rank function that orders the edges of `A` by `rkA` and puts
-every other edge after them, ordered by `rkB`. -/
+-- Concatenated ordering: the rank function that orders the edges of `A` by `rkA` and puts
+-- every other edge after them, ordered by `rkB`.
 def appendRank (A : Finset (Finset V)) (rkA rkB : Finset V → ℕ) (e : Finset V) : ℕ :=
   if e ∈ A then rkA e else A.sup rkA + 1 + rkB e
 
@@ -71,13 +71,13 @@ theorem appendRank_of_notMem {A : Finset (Finset V)} {rkA rkB : Finset V → ℕ
     (he : e ∉ A) : appendRank A rkA rkB e = A.sup rkA + 1 + rkB e := by simp [appendRank, he]
 
 /-- Edges of `A` come before all other edges in `appendRank`. -/
-theorem appendRank_lt {A : Finset (Finset V)} {rkA rkB : Finset V → ℕ} {a b : Finset V}
+private theorem appendRank_lt {A : Finset (Finset V)} {rkA rkB : Finset V → ℕ} {a b : Finset V}
     (ha : a ∈ A) (hb : b ∉ A) : appendRank A rkA rkB a < appendRank A rkA rkB b := by
   rw [appendRank_of_mem ha, appendRank_of_notMem hb]
   have := le_sup (f := rkA) ha
   omega
 
-/-- `appendRank` is injective on $A \cup B$ when `rkA` is injective on `A` and `rkB` on `B`. -/
+-- `appendRank` is injective on $A \cup B$ when `rkA` is injective on `A` and `rkB` on `B`.
 theorem appendRank_injOn {A B : Finset (Finset V)} {rkA rkB : Finset V → ℕ}
     (hA : Set.InjOn rkA A) (hB : Set.InjOn rkB B) :
     Set.InjOn (appendRank A rkA rkB) (A ∪ B : Finset (Finset V)) := by
@@ -91,7 +91,7 @@ theorem appendRank_injOn {A B : Finset (Finset V)} {rkA rkB : Finset V → ℕ}
   · rw [appendRank_of_notMem hxA, appendRank_of_notMem hyA] at hxy
     exact hB (hx.resolve_left hxA) (hy.resolve_left hyA) (by omega)
 
-/-- Backward degrees of edges of `A` in the concatenated ordering. -/
+-- Backward degrees of edges of `A` in the concatenated ordering.
 theorem predDeg_appendRank_of_mem {A B : Finset (Finset V)} {rkA rkB : Finset V → ℕ}
     {a : Finset V} (ha : a ∈ A) :
     predDeg (A ∪ B) (appendRank A rkA rkB) a ≤ predDeg A rkA a := by
@@ -104,7 +104,7 @@ theorem predDeg_appendRank_of_mem {A B : Finset (Finset V)} {rkA rkB : Finset V 
     exact ⟨hgA, hne, hint, hlt⟩
   · exact absurd hlt (not_lt.2 (appendRank_lt ha hgA).le)
 
-/-- Backward degrees of the other edges in the concatenated ordering. -/
+-- Backward degrees of the other edges in the concatenated ordering.
 theorem predDeg_appendRank_of_notMem {A B : Finset (Finset V)} {rkA rkB : Finset V → ℕ}
     {b : Finset V} (hb : b ∉ A) :
     predDeg (A ∪ B) (appendRank A rkA rkB) b ≤
@@ -119,9 +119,9 @@ theorem predDeg_appendRank_of_notMem {A B : Finset (Finset V)} {rkA rkB : Finset
     exact mem_union_right _ (mem_filter.2 ⟨(mem_union.1 hgAB).resolve_left hgA, hne, hint,
       by omega⟩)
 
+-- Relabelling a colouring: every colouring `c` of `H` can be replaced by a colouring with
+-- values in $[o, o + |c(H)|)$ that has the same colour classes on `H`.
 omit [DecidableEq V] in
-/-- **Relabelling a colouring.** Every colouring `c` of `H` can be replaced by a colouring with
-values in $[o, o + |c(H)|)$ that has the same colour classes on `H`. -/
 theorem exists_relabel {α : Type*} [DecidableEq α] (H : Finset (Finset V)) (c : Finset V → α)
     (o : ℕ) : ∃ c' : Finset V → ℕ, (∀ e ∈ H, o ≤ c' e ∧ c' e < o + #(H.image c)) ∧
       ∀ e ∈ H, ∀ f ∈ H, (c' e = c' f ↔ c e = c f) := by
@@ -145,7 +145,7 @@ theorem exists_relabel {α : Type*} [DecidableEq α] (H : Finset (Finset V)) (c 
 omit [DecidableEq V] in
 /-- **Colour classes under the same partition.** If two colourings induce the same equality of
 colours on `H`, every colour class of the second lies in a colour class of the first. -/
-theorem colorClass_subset_of_iff {α β : Type*} [DecidableEq α] [DecidableEq β]
+private theorem colorClass_subset_of_iff {α β : Type*} [DecidableEq α] [DecidableEq β]
     {H : Finset (Finset V)} {c : Finset V → α} {c' : Finset V → β}
     (h : ∀ e ∈ H, ∀ f ∈ H, (c' e = c' f ↔ c e = c f)) (j : β) {e₀ : Finset V}
     (he₀ : e₀ ∈ colorClass H c' j) : colorClass H c' j ⊆ colorClass H c (c e₀) := by
@@ -153,13 +153,13 @@ theorem colorClass_subset_of_iff {α β : Type*} [DecidableEq α] [DecidableEq �
   rw [mem_colorClass] at he he₀ ⊢
   exact ⟨he.1, (h e he.1 e₀ he₀.1).1 (he.2.trans he₀.2.symm)⟩
 
-/-- Properness transfers along colourings with the same equality of colours. -/
+-- Properness transfers along colourings with the same equality of colours.
 theorem IsProperEdgeColoring.of_iff {α β : Type*} {H : Finset (Finset V)} {c : Finset V → α}
     {c' : Finset V → β} (hc : IsProperEdgeColoring H c)
     (h : ∀ e ∈ H, ∀ f ∈ H, (c' e = c' f ↔ c e = c f)) : IsProperEdgeColoring H c' :=
   fun e he f hf hne hint heq => hc e he f hf hne hint ((h e he f hf).1 heq)
 
-/-- Boundedness transfers along colourings with the same equality of colours. -/
+-- Boundedness transfers along colourings with the same equality of colours.
 theorem IsBoundedColoring.of_iff [Fintype V] {α β : Type*} [DecidableEq α] [DecidableEq β]
     {H : Finset (Finset V)} {c : Finset V → α} {c' : Finset V → β} {a : ℝ}
     (hc : IsBoundedColoring H c a) (h : ∀ e ∈ H, ∀ f ∈ H, (c' e = c' f ↔ c e = c f)) :
@@ -176,7 +176,7 @@ theorem IsBoundedColoring.of_iff [Fintype V] {α β : Type*} [DecidableEq α] [D
     refine le_trans ?_ h1
     exact_mod_cast card_le_card (biUnion_subset_biUnion_of_subset_left _ hsub)
 
-/-- The colouring that agrees with `cA` on `A` and with `cB` elsewhere. -/
+-- The colouring that agrees with `cA` on `A` and with `cB` elsewhere.
 def glue (A : Finset (Finset V)) {α : Type*} (cA cB : Finset V → α) (e : Finset V) : α :=
   if e ∈ A then cA e else cB e
 
@@ -186,8 +186,8 @@ theorem glue_of_mem {A : Finset (Finset V)} {α : Type*} {cA cB : Finset V → �
 theorem glue_of_notMem {A : Finset (Finset V)} {α : Type*} {cA cB : Finset V → α}
     {e : Finset V} (he : e ∉ A) : glue A cA cB e = cB e := by simp [glue, he]
 
-/-- **Gluing proper colourings.** Proper colourings of `A` and `B` that differ on intersecting
-edges of `A` and `B` glue to a proper colouring of $A \cup B$. -/
+-- Gluing proper colourings: proper colourings of `A` and `B` that differ on intersecting
+-- edges of `A` and `B` glue to a proper colouring of $A \cup B$.
 theorem IsProperEdgeColoring.glue {α : Type*} {A B : Finset (Finset V)} {cA cB : Finset V → α}
     (hA : IsProperEdgeColoring A cA) (hB : IsProperEdgeColoring B cB)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, (a ∩ b).Nonempty → cA a ≠ cB b) :
@@ -206,7 +206,7 @@ theorem IsProperEdgeColoring.glue {α : Type*} {A B : Finset (Finset V)} {cA cB 
     exact hB e ((mem_union.1 he).resolve_left heA) f ((mem_union.1 hf).resolve_left hfA) hne
       hint
 
-/-- Colour classes of a glued colouring. -/
+-- Colour classes of a glued colouring.
 theorem colorClass_glue_subset {α : Type*} [DecidableEq α] (A B : Finset (Finset V))
     (cA cB : Finset V → α) (i : α) :
     colorClass (A ∪ B) (ErdosFaberLovasz.glue A cA cB) i ⊆
@@ -219,15 +219,15 @@ theorem colorClass_glue_subset {α : Type*} [DecidableEq α] (A B : Finset (Fins
   · rw [glue_of_notMem heA] at he
     exact mem_union_right _ (mem_colorClass.2 ⟨(mem_union.1 he.1).resolve_left heA, he.2⟩)
 
-/-- The vertex set of a union of two edge sets has at most the sum of their sizes. -/
+-- The vertex set of a union of two edge sets has at most the sum of their sizes.
 theorem card_covered_union_le (A B : Finset (Finset V)) :
     #(covered id (A ∪ B)) ≤ #(covered id A) + #(covered id B) := by
   unfold covered
   rw [union_biUnion]
   exact card_union_le _ _
 
-/-- **Few large edges** in the form of (2.2): for $a > 0$ and $n \ge (2 + a)/a^2$, at most
-$2/a$ edges of a linear hypergraph have more than $a n$ vertices. -/
+-- Few large edges, in the form of (2.2): for $a > 0$ and $n \ge (2 + a)/a^2$, at most
+-- $2/a$ edges of a linear hypergraph have more than $a n$ vertices.
 theorem IsLinear.card_filter_lt_le [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H)
     {a : ℝ} (ha : 0 < a) (hn : 2 + a ≤ a ^ 2 * Fintype.card V) :
     (#(H.filter fun e => a * Fintype.card V < #e) : ℝ) ≤ 2 / a := by

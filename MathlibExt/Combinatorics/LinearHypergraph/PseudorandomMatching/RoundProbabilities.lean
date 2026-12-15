@@ -33,7 +33,19 @@ open MathlibExt.Probability.Combinatorics.RandomSubset
 
 namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
-/-- **The Kim–Vu bound with constant `C`.** The conclusion of `kimVu_two` for the constant `C`. -/
+/-- **The Kim–Vu bound with constant $C$.** A real number $C$ satisfies the Kim–Vu bound when the
+following holds. Let $\alpha$ be a finite set of coins, flipped independently, coin $i$ showing $1$
+with probability $p_i \in [0, 1]$ and $0$ otherwise; write $t_i$ for its value. Let $J$ be a finite
+index set and, for $j \in J$, let $s_j \subseteq \alpha$ with $|s_j| \le 2$ and let $w_j > 0$; put
+$Y = \sum_{j \in J} w_j \prod_{i \in s_j} t_i$ and $\mathbb E Y = \sum_{j \in J} w_j \prod_{i \in
+s_j} p_i$. For a set $A$ of coins let $E_A = \sum_{j \in J,\ A \subseteq s_j} w_j \prod_{i \in s_j
+\setminus A} p_i$ be the expected partial derivative of $Y$ with respect to $A$. Let $B_0, B_1$ be
+real numbers with $B_1 \ge 0$, $\mathbb E Y \le B_0$ and $E_A \le B_1$ for every nonempty
+$A \subseteq \alpha$. Then for every $\lambda > 1$
+$$\mathbb P\bigl(|Y - \mathbb E Y| > 128 \sqrt{\max(B_0, B_1)\, B_1}\, \lambda^2\bigr) \le C
+\exp(-\lambda + \log |\alpha|),$$
+with the convention $\log 0 = 0$ when $\alpha$ is empty. The Kim–Vu inequality for quadratic
+polynomials in coins gives such a $C > 0$. -/
 def KimVuBound (C : ℝ) : Prop :=
   ∀ (α : Type) [Fintype α] [DecidableEq α] (p : α → I) (ι : Type)
     (J : Finset ι) (s : ι → Finset α) (w : ι → ℝ), (∀ j ∈ J, 0 < w j) →
@@ -47,9 +59,9 @@ theorem exists_kimVuBound : ∃ C : ℝ, 0 < C ∧ KimVuBound C := kimVu_two
 
 /-- **Sufficient condition for the Kim–Vu conditions.** If $t = \varepsilon^2 T X$ with
 $0 < \varepsilon \le 1$, $r \ge 1$, $X \ge 1$, $ab \le 16 r^4 X / \varepsilon^2$,
-$0 < b \le 2 r^2 X$, $\lambda > 1$ and $1024 r^2 \lambda^2 / \varepsilon^2 \le \sqrt T$, then
+$b \le 2 r^2 X$, $\lambda > 1$ and $1024 r^2 \lambda^2 / \varepsilon^2 \le \sqrt T$, then
 $256 \sqrt{ab}\,\lambda^2 \le \sqrt t$ and $256 b \lambda^2 \le t$. -/
-theorem kv_cond {ε r X T t a b lam : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hr : 1 ≤ r) (hX : 1 ≤ X)
+private theorem kv_cond {ε r X T t a b lam : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hr : 1 ≤ r) (hX : 1 ≤ X)
     (ht : t = ε ^ 2 * T * X) (hab : a * b ≤ 16 * r ^ 4 / ε ^ 2 * X)
     (hbX : b ≤ 2 * r ^ 2 * X) (hlam : 1 < lam)
     (hT : 1024 * r ^ 2 / ε ^ 2 * lam ^ 2 ≤ Real.sqrt T) :
@@ -101,7 +113,7 @@ theorem kv_cond {ε r X T t a b lam : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1) (hr 
           have := mul_le_mul_of_nonneg_left hT' (by positivity : 0 ≤ ε ^ 2 * X)
           nlinarith [mul_nonneg (mul_nonneg hε2.le hX0) (by linarith : (0 : ℝ) ≤ M * lam ^ 2)]
 
-/-- **Union bound over two families, existence form.** -/
+-- **Union bound over two families, existence form.**
 theorem exists_forall_notMem_two {Ω α β : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (s : Finset α) (t : Finset β) (A : α → Set Ω) (B : β → Set Ω)
     (h : ∑ a ∈ s, μ.real (A a) + ∑ b ∈ t, μ.real (B b) < 1) :

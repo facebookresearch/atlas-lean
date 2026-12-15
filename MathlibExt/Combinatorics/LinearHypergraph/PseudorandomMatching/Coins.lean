@@ -41,9 +41,11 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 variable {α : Type*}
 
-/-- **Probability of a coin pattern.** If `R` contains each element `a` independently with
-probability `p a`, and `A`, `B` are disjoint, then
-$P(A \subseteq R,\ B \cap R = \emptyset) = \prod_{a \in A} p_a \cdot \prod_{b \in B} (1 - p_b)$. -/
+/-- **Probability of a coin pattern.** Let $\alpha$ be a finite set and $R \subseteq \alpha$ the
+random subset that contains each $a \in \alpha$ independently with probability $p_a \in [0, 1]$. If
+$A, B \subseteq \alpha$ are disjoint, then
+$$\mathbb P(A \subseteq R,\ B \cap R = \emptyset) = \prod_{a \in A} p_a \prod_{b \in B} (1 - p_b).$$
+-/
 theorem randomSubsetLaw_real_containsEvent_inter_avoidEvent [Fintype α] (p : α → I)
     {A B : Finset α} (hAB : Disjoint A B) :
     (randomSubsetLaw p).real (containsEvent A ∩ avoidEvent B) =
@@ -81,8 +83,10 @@ theorem randomSubsetLaw_real_containsEvent_inter_avoidEvent [Fintype α] (p : α
         (by simp) rfl
     · simp [ha, hb]
 
-/-- **Union bound, existence form.** If finitely many events `B i` (`i ∈ s`) of a probability
-measure have total probability $\sum_{i \in s} P(B_i) < 1$, some outcome lies in none of them. -/
+/-- **Union bound, existence form.** Let $\mu$ be a probability measure on a measurable space
+$\Omega$, let $s$ be a finite index set and let $B_i \subseteq \Omega$ for $i \in s$, where
+$\mu(B_i)$ is the outer measure when $B_i$ is not measurable. If $\sum_{i \in s} \mu(B_i) < 1$, then
+some $\omega \in \Omega$ lies in no $B_i$ with $i \in s$. -/
 theorem exists_forall_notMem_of_sum_lt_one {Ω ι : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
     [IsProbabilityMeasure μ] (s : Finset ι) (B : ι → Set Ω)
     (h : ∑ i ∈ s, μ.real (B i) < 1) : ∃ ω, ∀ i ∈ s, ω ∉ B i := by
@@ -96,16 +100,16 @@ theorem exists_forall_notMem_of_sum_lt_one {Ω ι : Type*} [MeasurableSpace Ω] 
   rw [probReal_univ] at h1
   linarith [measureReal_biUnion_finset_le (μ := μ) s B]
 
-/-- **Equalising-coin probability.** For an edge probability `p` and a degree deficit `x`, the
-probability $1 - (1 - p)^x$ (real power) that a vertex with deficit `x` is removed by its
-equalising coin. -/
+-- **Equalising-coin probability.** For an edge probability `p` and a degree deficit `x`, the
+-- probability $1 - (1 - p)^x$ (real power) that a vertex with deficit `x` is removed by its
+-- equalising coin.
 noncomputable def eqProb (p x : ℝ) : ℝ :=
   1 - (1 - p) ^ x
 
 theorem one_sub_eqProb (p x : ℝ) : 1 - eqProb p x = (1 - p) ^ x := by
   rw [eqProb, sub_sub_cancel]
 
-/-- The equalising-coin probability lies in $[0, 1]$ when $0 \le p \le 1$ and $x \ge 0$. -/
+-- The equalising-coin probability lies in $[0, 1]$ when $0 \le p \le 1$ and $x \ge 0$.
 theorem eqProb_mem_Icc {p x : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (hx : 0 ≤ x) :
     eqProb p x ∈ Set.Icc (0 : ℝ) 1 := by
   have h0 : 0 ≤ (1 - p) ^ x := Real.rpow_nonneg (by linarith) x
@@ -117,7 +121,7 @@ $(1 - p) \prod_{u \in s} (1 - p)^{d_u - 1} \bigl(1 - \mathrm{eqProb}(p, D - d_u)
 = (1 - p)^{1 + |s| (D - 1)}$: an edge `e` with vertex set `s` avoids its own coin, the coins of
 the other edges at its vertices and the equalising coins of its vertices with a probability that
 does not depend on the degrees. -/
-theorem survival_identity {ι : Type*} (s : Finset ι) (d : ι → ℝ) {p : ℝ} (D : ℝ)
+private theorem survival_identity {ι : Type*} (s : Finset ι) (d : ι → ℝ) {p : ℝ} (D : ℝ)
     (hp1 : p < 1) :
     (1 - p) * ∏ u ∈ s, ((1 - p) ^ (d u - 1) * (1 - eqProb p (D - d u))) =
       (1 - p) ^ (1 + (s.card : ℝ) * (D - 1)) := by

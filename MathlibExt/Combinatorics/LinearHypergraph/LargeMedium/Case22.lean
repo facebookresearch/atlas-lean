@@ -28,7 +28,52 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Theorem 6.1, Case 2.2.** -/
+/-- **Theorem 6.1, Case 2.2.** Let $H$ be a linear hypergraph on a finite set of $n$
+vertices, let $r_1, r_0$ be integers and $\beta, \gamma_1, \delta, \gamma_2, \sigma$ reals with
+$\beta > 0$, $\gamma_1 > 0$, $\sigma > 0$, $\gamma_2 \ge 0$, $r_1 \ge 1$, $r_0 \ge 1$ and
+$\beta \le \gamma_1/2$, and suppose every edge $e$ of $H$ has $r_1 < |e| < \delta n/2$ and
+$\mathrm{vol}(H_{\mathrm{ex}}) \ge 1 - \delta$. Assume (a) to (d) below. Then $H$ has a Type B
+colouring.
+
+(a) $H \setminus H_{\mathrm{huge}}$ is the disjoint union of $G_1$ and $L_1$ with
+$H_{\mathrm{med}} \subseteq G_1$, and $\mathrm{rk}_1$ is a rank function injective on $G_1$
+such that every edge of $L_1$ has smaller rank than every edge of $G_1$ and
+$d^{\mathrm{rk}_1}_{H \setminus H_{\mathrm{huge}}}(e) \le \gamma_2 n/3$ for every $e \in G_1$.
+
+(b) $L_1$ is the disjoint union of $L_2$ and $G_2$, and $\mathrm{rk}_2$ is a rank function
+injective on $G_2$ such that every edge of $L_2$ has smaller rank than every edge of $G_2$ and
+$d^{\mathrm{rk}_2}_{L_1}(e) \le (1 - 3\sigma) n$ for every $e \in G_2$.
+
+(c) $L_2 \cup H_{\mathrm{huge}}$ has a proper edge colouring with colours in
+$\{0, \dots, n - 1\}$ in which every colour is assigned to at most two of its edges.
+
+(d) $|H_{\mathrm{huge}}| \le \sigma n$, $|H_{\mathrm{huge}}| \le \gamma_2 n/6$,
+$\gamma_2 n + |H_{\mathrm{huge}}| \le n$,
+$|H_{\mathrm{huge}}| + N_\beta + n/(\beta r_0/10) < 2\sigma n$ and
+$|\{e \in H : |e| > \gamma_1 n/4\}| + n/(\gamma_1 r_1/4) + 1 < \gamma_2 n/2$.
+
+Notation: $H$ is linear if any two distinct edges share at most one vertex; $H_{\mathrm{huge}} = \{e
+\in H : |e| \ge \beta n/4\}$ and $H_{\mathrm{med}} = \{e \in H : r_1 < |e| \le r_0\}$; for a rank
+function $\mathrm{rk}$ on edges and a set $F$ of edges, $d^{\mathrm{rk}}_F(e)$ is the number of
+edges $f \ne e$ of $F$ with $f \cap e \ne \emptyset$ and $\mathrm{rk}(f) < \mathrm{rk}(e)$; and
+$N_\beta = |\{e \in H : |e| > \beta n/10\}|$. An edge colouring is proper if distinct intersecting
+edges get distinct colours, and $\gamma_1$-bounded on a set $F$ of edges if every colour is assigned
+to at most one edge of $F$ or the edges of $F$ of that colour cover at most $\gamma_1 n$ vertices. A
+colour covers the vertices of the edges of $H$ that have it. Further, $H_{\mathrm{ex}} = \{e \in H :
+\bigl||e| - \sqrt n\bigr| \le \delta\sqrt n\}$ and $\mathrm{vol}(W) = \sum_{e \in W} \binom{|e|}{2}
+/ \binom{n}{2}$. A Type B colouring is a proper edge colouring $\varphi$ of $H$ with colours in
+$\{0, \dots, n - 1\}$ such that $\mathrm{vol}(H_{\mathrm{ex}}) \ge 1 - \delta$, the colour of every
+huge edge covers at most $\delta n$ vertices, and for some set $C_{\mathrm{med}}$ of at most
+$\gamma_2 n$ colours, every medium edge has a colour in $C_{\mathrm{med}}$, every colour in
+$C_{\mathrm{med}}$ covers at most $\gamma_1 n$ vertices, and every colour outside $C_{\mathrm{med}}$
+that no huge edge has covers at most $\beta n$ vertices.
+
+In the paper this case is a step of the proof of Theorem 6.1; here the setting that the proof builds
+before the case split is taken as hypotheses. In particular the colouring in (c) is the one the
+paper obtains from Lemma 5.1.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), proof of Theorem 6.1, Case 2.2. -/
 theorem thm61_case22 [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ}
     {β γ₁ δ γ₂ σ : ℝ} (hβ : 0 < β) (hγ₁ : 0 < γ₁) (hσ : 0 < σ) (hr₁ : 1 ≤ r₁) (hr₀ : 1 ≤ r₀)
     (hβγ : β ≤ γ₁ / 2) (hsize : ∀ e ∈ H, r₁ < #e)

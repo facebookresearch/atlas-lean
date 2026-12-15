@@ -20,8 +20,9 @@ import Mathlib.Tactic.Positivity
 # Elementary tools for list edge colourings of linear hypergraphs
 
 Combinatorial and numerical facts used to prove the weak form of Kahn's list edge colouring
-theorem (Theorem 4.6′ of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of
-the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618, arXiv:2101.04698).
+theorem (called Theorem 4.6′ here: the case $D \ge \sqrt n$ of Theorem 4.6 of D. Y. Kang,
+T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*,
+Ann. of Math. 198 (2023), 537–618, arXiv:2101.04698).
 
 ## Main results
 
@@ -44,10 +45,14 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- **Greedy list edge colouring.** Let $H$ be a finite hypergraph and give every edge $e$ a
-list $L(e)$ of colours. If every edge $e \in H$ meets fewer edges $f \in H \setminus \{e\}$
-than $|L(e)|$, then $H$ has a proper edge colouring $\varphi$ with $\varphi(e) \in L(e)$ for
-every edge $e$. -/
+/-- **Greedy list edge colouring.** Let $V$ be a type, let $H$ be a finite hypergraph on $V$ (a
+finite set of finite subsets of $V$), let $\kappa$ be a nonempty set of colours, and give every
+finite set $e \subseteq V$ a finite list $L(e) \subseteq \kappa$. Suppose that every edge
+$e \in H$ meets fewer other edges than its list has colours:
+$|\{f \in H : f \ne e,\ e \cap f \ne \emptyset\}| < |L(e)|$. Then there is a map $\varphi$
+from the finite subsets of $V$ to $\kappa$ that is a proper edge colouring of $H$ (distinct
+edges of $H$ that share a vertex get distinct colours) with $\varphi(e) \in L(e)$ for every
+$e \in H$. -/
 theorem exists_listEdgeColoring {κ : Type*} [Nonempty κ]
     (H : Finset (Finset V)) (L : Finset V → Finset κ)
     (hroom : ∀ e ∈ H, #(H.filter fun f => f ≠ e ∧ (e ∩ f).Nonempty) < #(L e)) :
@@ -91,8 +96,9 @@ theorem exists_listEdgeColoring {κ : Type*} [Nonempty κ]
       · rw [hval e he]
         exact hL e he
 
-/-- **The complete graph is linear.** Two distinct two-element subsets of a type share at most
-one element. -/
+/-- **The complete graph is linear.** Let $\alpha$ be a finite type. The hypergraph whose edges
+are all two-element subsets of $\alpha$ (the complete graph on $\alpha$) is linear: two distinct
+two-element subsets of $\alpha$ share at most one element. -/
 theorem isLinear_powersetCard_two (α : Type*) [Fintype α] [DecidableEq α] :
     IsLinear ((univ : Finset α).powersetCard 2) := by
   intro e he f hf hef
@@ -103,8 +109,9 @@ theorem isLinear_powersetCard_two (α : Type*) [Fintype α] [DecidableEq α] :
   have h2 : e ∩ f = f := eq_of_subset_of_card_le inter_subset_right (by omega)
   exact hef (h1.symm.trans h2)
 
-/-- **Degrees in the complete graph.** Every element of a finite type $\alpha$ lies in exactly
-$|\alpha| - 1$ two-element subsets of $\alpha$. -/
+/-- **Degrees in the complete graph.** Let $\alpha$ be a finite type. Every $x \in \alpha$ lies
+in exactly $|\alpha| - 1$ two-element subsets of $\alpha$; that is, every vertex of the complete
+graph on $\alpha$ has degree $|\alpha| - 1$. -/
 theorem degree_powersetCard_two {α : Type*} [Fintype α] [DecidableEq α] (x : α) :
     degree ((univ : Finset α).powersetCard 2) x = Fintype.card α - 1 := by
   have hfilt : ((univ : Finset α).powersetCard 2).filter (fun e => x ∈ e) =
@@ -133,8 +140,10 @@ theorem degree_powersetCard_two {α : Type*} [Fintype α] [DecidableEq α] (x : 
   · exact absurd h hyx
   · exact mem_singleton.1 h
 
-/-- **Number of edges.** A finite hypergraph on $V$ in which every vertex has degree at most
-$D$ has at most $1 + |V| D$ edges (the $1$ accounts for a possible empty edge). -/
+/-- **Number of edges of a hypergraph of bounded degree.** Let $V$ be a finite set, let
+$D \in \mathbb N$, and let $H$ be a finite hypergraph on $V$ in which every vertex $v$ has
+degree $d_H(v) \le D$, that is, lies in at most $D$ edges of $H$. Then $|H| \le 1 + |V| D$; the
+$1$ accounts for a possible empty edge. -/
 theorem card_le_one_add_card_mul [Fintype V] (H : Finset (Finset V)) (D : ℕ)
     (hdeg : ∀ v, degree H v ≤ D) : #H ≤ 1 + Fintype.card V * D := by
   have hsub : H ⊆ insert ∅ (univ.biUnion fun v => H.filter fun e => v ∈ e) := by
@@ -148,16 +157,15 @@ theorem card_le_one_add_card_mul [Fintype V] (H : Finset (Finset V)) (D : ℕ)
     _ ≤ (∑ _v : V, D) + 1 := Nat.add_le_add_right (sum_le_sum fun v _ => hdeg v) 1
     _ = 1 + Fintype.card V * D := by rw [sum_const, card_univ, smul_eq_mul]; ring
 
-/-- **Bounding a root by a power.** If $0 \le x \le y^k$ with $y \ge 0$ and $k \ge 1$, then
-$x^{1/k} \le y$. -/
+-- Bounding a root by a power: if $0 \le x \le y^k$ with $y \ge 0$ and $k \ge 1$, then
+-- $x^{1/k} \le y$.
 theorem rpow_one_div_le_of_le_pow {x y : ℝ} {k : ℕ} (hk : k ≠ 0) (hx : 0 ≤ x) (hy : 0 ≤ y)
     (h : x ≤ y ^ k) : x ^ (1 / (k : ℝ)) ≤ y := by
   calc x ^ (1 / (k : ℝ)) ≤ (y ^ k) ^ (1 / (k : ℝ)) :=
         Real.rpow_le_rpow hx h (by positivity)
     _ = y := by rw [one_div]; exact Real.pow_rpow_inv_natCast hy hk
 
-/-- **Small powers below $x^{2 \log x}$.** For $x \ge 8$ and $k \le 4$,
-$x^k \le x^{2 \log x}$. -/
+-- Small powers below $x^{2 \log x}$: for $x \ge 8$ and $k \le 4$, $x^k \le x^{2 \log x}$.
 theorem pow_le_rpow_two_mul_log {x : ℝ} (hx : 8 ≤ x) {k : ℕ} (hk : k ≤ 4) :
     x ^ k ≤ x ^ (2 * Real.log x) := by
   rw [← Real.rpow_natCast]
@@ -173,8 +181,8 @@ theorem pow_le_rpow_two_mul_log {x : ℝ} (hx : 8 ≤ x) {k : ℕ} (hk : k ≤ 4
     linarith
   linarith
 
-/-- **A twentieth root absorbs a constant.** If $K \ge 1$ and $x \ge K^{20}$, then
-$K x^{1/20} \le x$. -/
+-- A twentieth root absorbs a constant: if $K \ge 1$ and $x \ge K^{20}$, then
+-- $K x^{1/20} \le x$.
 theorem rpow_one_div_twenty_mul_le {x K : ℝ} (hK : 1 ≤ K) (hx : K ^ 20 ≤ x) :
     x ^ (1 / 20 : ℝ) * K ≤ x := by
   have hx0 : 0 ≤ x := le_trans (by positivity) hx

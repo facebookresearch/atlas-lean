@@ -38,9 +38,9 @@ open MeasureTheory ProbabilityTheory Finset
 
 namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
-/-- **Expectation of a random sub-sum.** On a finite probability space with measurable
-singletons, if every `F ω` is a subset of `H`, then
-$E\bigl[\sum_{e \in F(\omega)} w(e)\bigr] = \sum_{e \in H} w(e)\, P(e \in F(\omega))$. -/
+-- **Expectation of a random sub-sum.** On a finite probability space with measurable
+-- singletons, if every `F ω` is a subset of `H`, then
+-- $E\bigl[\sum_{e \in F(\omega)} w(e)\bigr] = \sum_{e \in H} w(e)\, P(e \in F(\omega))$.
 theorem integral_sum_mem_eq {Ω ι : Type*} [MeasurableSpace Ω] [Finite Ω]
     [MeasurableSingletonClass Ω] (μ : Measure Ω) [IsFiniteMeasure μ]
     (H : Finset ι) (F : Ω → Finset ι) (hF : ∀ ω, F ω ⊆ H) (w : ι → ℝ) :
@@ -60,10 +60,10 @@ theorem integral_sum_mem_eq {Ω ι : Type*} [MeasurableSpace Ω] [Finite Ω]
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {H : Finset (Finset V)}
 
-/-- **Expected weight of the round matching.** For an `r`-uniform linear hypergraph `H` with all
-degrees at most `D`, $0 \le p < 1$ and any weights `w`,
-$E\bigl[\sum_{e \in M} w(e)\bigr] = p (1 - p)^{r (D - 1)} \sum_{e \in H} w(e)$ for the round
-matching `M`. -/
+-- **Expected weight of the round matching.** For an `r`-uniform linear hypergraph `H` with all
+-- degrees at most `D`, $0 \le p < 1$ and any weights `w`,
+-- $E\bigl[\sum_{e \in M} w(e)\bigr] = p (1 - p)^{r (D - 1)} \sum_{e \in H} w(e)$ for the round
+-- matching `M`.
 theorem integral_sum_roundMatching (hH : IsLinear H) {r : ℕ} (hr : ∀ e ∈ H, e.card = r)
     {p D : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D)
     (w : Finset V → ℝ) :
@@ -75,9 +75,9 @@ theorem integral_sum_roundMatching (hH : IsLinear H) {r : ℕ} (hr : ∀ e ∈ H
   rw [roundLaw_real_roundMatching hH he hp0 hp1 hD, hr e he]
   ring
 
-/-- **Expected surviving weight.** For an `r`-uniform linear hypergraph `H` with `r ≥ 1`, all
-degrees at most `D`, $0 \le p < 1$ and any weights `w`,
-$E\bigl[\sum_{e \text{ surviving}} w(e)\bigr] = (1 - p)(1 - p)^{r (D - 1)} \sum_{e \in H} w(e)$. -/
+-- **Expected surviving weight.** For an `r`-uniform linear hypergraph `H` with `r ≥ 1`, all
+-- degrees at most `D`, $0 \le p < 1$ and any weights `w`,
+-- $E\bigl[\sum_{e \text{ surviving}} w(e)\bigr] = (1 - p)(1 - p)^{r (D - 1)} \sum_{e \in H} w(e)$.
 theorem integral_sum_survivors (hH : IsLinear H) {r : ℕ} (hr1 : 1 ≤ r)
     (hr : ∀ e ∈ H, e.card = r) {p D : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1)
     (hD : ∀ v, (degree H v : ℝ) ≤ D) (w : Finset V → ℝ) :
@@ -89,9 +89,9 @@ theorem integral_sum_survivors (hH : IsLinear H) {r : ℕ} (hr1 : 1 ≤ r)
   rw [roundLaw_real_survives hH he hne hp0 hp1 hD, hr e he]
   ring
 
-/-- **Expected degree after a round.** For an `r`-uniform linear hypergraph `H` with `r ≥ 1`,
-all degrees at most `D` and $0 \le p < 1$, the degree of `v` among the surviving edges has
-expectation $(1 - p)(1 - p)^{r (D - 1)} d_H(v)$. -/
+-- **Expected degree after a round.** For an `r`-uniform linear hypergraph `H` with `r ≥ 1`,
+-- all degrees at most `D` and $0 \le p < 1$, the degree of `v` among the surviving edges has
+-- expectation $(1 - p)(1 - p)^{r (D - 1)} d_H(v)$.
 theorem integral_degree_survivors (hH : IsLinear H) {r : ℕ} (hr1 : 1 ≤ r)
     (hr : ∀ e ∈ H, e.card = r) {p D : ℝ} (hp0 : 0 ≤ p) (hp1 : p < 1)
     (hD : ∀ v, (degree H v : ℝ) ≤ D) (v : V) :

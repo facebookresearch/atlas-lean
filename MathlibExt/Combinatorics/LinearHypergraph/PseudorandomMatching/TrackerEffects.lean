@@ -200,7 +200,7 @@ theorem card_inter_le_of_mem (hr : ∀ e ∈ H, e.card = r) (S : Finset V) (e : 
   rw [← hr e.1 e.2]
   exact_mod_cast card_le_card inter_subset_right
 
-/-- **Partial derivatives of `covLin`.** At most `r`. -/
+-- **Partial derivatives of `covLin`.** At most `r`.
 theorem covLin_effect_le (hr : ∀ e ∈ H, e.card = r) (S : Finset V) {A : Finset (Coin H)}
     (hA : A.Nonempty) :
     ieffect (coinProb H p D) (covJ H S) (fun e => {Sum.inl e}) (fun e => ((S ∩ e.1).card : ℝ))
@@ -209,7 +209,7 @@ theorem covLin_effect_le (hr : ∀ e ∈ H, e.card = r) (S : Finset V) {A : Fins
     (fun x => sum_filter_eq_le _ _ _ (fun _ _ _ _ h => Sum.inl_injective h) (Nat.cast_nonneg r)
       (fun e _ => card_inter_le_of_mem hr S e) x) hA
 
-/-- **Partial derivatives of `survLin`.** At most `r (r D)`. -/
+-- **Partial derivatives of `survLin`.** At most `r (r D)`.
 theorem survLin_effect_le (hr : ∀ e ∈ H, e.card = r) (hr1 : 1 ≤ r)
     (hD : ∀ v, (degree H v : ℝ) ≤ D) (S : Finset V) {A : Finset (Coin H)}
     (hA : A.Nonempty) :
@@ -231,7 +231,7 @@ theorem survLin_effect_le (hr : ∀ e ∈ H, e.card = r) (hr1 : 1 ≤ r)
         rw [mem_filter] at he ⊢
         exact ⟨mem_attach _ _, he.2⟩
 
-/-- **Partial derivatives of `degLin`.** At most `r`. -/
+-- **Partial derivatives of `degLin`.** At most `r`.
 theorem degLin_effect_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hr1 : 1 ≤ r) (v : V)
     {A : Finset (Coin H)} (hA : A.Nonempty) :
     ieffect (coinProb H p D) ((degJ H v).sigma fun e => meetCoins H e.1 (e.1.erase v))
@@ -243,7 +243,7 @@ theorem degLin_effect_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hr1 :
   rw [sum_sigma_filter_snd, sum_const, nsmul_eq_mul, mul_one]
   exact card_degJ_filter_meet_le hH hr hr1 v x
 
-/-- **Partial derivatives of `covQuad`.** At most `2 r^2` when $p D \le 1$. -/
+-- **Partial derivatives of `covQuad`.** At most `2 r^2` when $p D \le 1$.
 theorem covQuad_effect_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hr1 : 1 ≤ r)
     (hp0 : 0 ≤ p) (hp1 : p < 1) (hpD : p * D ≤ 1) (hD : ∀ v, (degree H v : ℝ) ≤ D)
     (hD0 : 0 ≤ D) (S : Finset V) {A : Finset (Coin H)} (hA : A.Nonempty) :
@@ -307,7 +307,7 @@ theorem covQuad_effect_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hr1 
     simp only [Prod.mk.injEq] at h1 h2
     nlinarith
 
-/-- **Partial derivatives of `degQuad`.** At most `r^2` when $p D \le 1$. -/
+-- **Partial derivatives of `degQuad`.** At most `r^2` when $p D \le 1$.
 theorem degQuad_effect_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hr1 : 1 ≤ r)
     (hp0 : 0 ≤ p) (hp1 : p < 1) (hpD : p * D ≤ 1) (hD : ∀ v, (degree H v : ℝ) ≤ D)
     (hD0 : 0 ≤ D) (v : V) {A : Finset (Coin H)} (hA : A.Nonempty) :

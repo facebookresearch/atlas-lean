@@ -32,7 +32,7 @@ open Finset
 variable {V : Type*} [DecidableEq V]
 
 /-- A set of at most two edges, each with at most $M$ vertices, covers at most $2M$ vertices. -/
-theorem card_covered_le_of_card_le_two {X : Finset (Finset V)} (h : #X ≤ 2) {M : ℝ}
+private theorem card_covered_le_of_card_le_two {X : Finset (Finset V)} (h : #X ≤ 2) {M : ℝ}
     (hM0 : 0 ≤ M) (hM : ∀ e ∈ X, (#e : ℝ) ≤ M) : (#(covered id X) : ℝ) ≤ 2 * M := by
   have h1 : (#(covered id X) : ℝ) ≤ ∑ e ∈ X, (#e : ℝ) := by
     exact_mod_cast card_biUnion_le
@@ -41,14 +41,14 @@ theorem card_covered_le_of_card_le_two {X : Finset (Finset V)} (h : #X ≤ 2) {M
   have h3 : (#X : ℝ) ≤ 2 := by exact_mod_cast h
   nlinarith
 
-/-- **Type B colouring from a split of the edges.** Let $H$ be split into `P`, `Q`, `R` with
-the huge edges in `P`, the medium edges in `R`, `Q` large, every edge of $H$ smaller than
-$\delta n/2$ and the FPP-extremal edges of volume at least $1 - \delta$. If `P` has a proper
-colouring with values in `Fin n` and at most two edges of each colour, `Q` has an ordering in
-which every edge has, together, at most $(1 - 2\sigma) n$ earlier neighbours in `Q` and
-neighbours in `P`, and `R` has an ordering in which every edge has, together, at most
-$\gamma_2 n/2$ earlier neighbours in `R` and neighbours in $P \cup Q$, then under the numerical
-conditions below $H$ has a Type B colouring. -/
+-- Type B colouring from a split of the edges: let $H$ be split into `P`, `Q`, `R` with
+-- the huge edges in `P`, the medium edges in `R`, `Q` large, every edge of $H$ smaller than
+-- $\delta n/2$ and the FPP-extremal edges of volume at least $1 - \delta$. If `P` has a proper
+-- colouring with values in `Fin n` and at most two edges of each colour, `Q` has an ordering in
+-- which every edge has, together, at most $(1 - 2\sigma) n$ earlier neighbours in `Q` and
+-- neighbours in `P`, and `R` has an ordering in which every edge has, together, at most
+-- $\gamma_2 n/2$ earlier neighbours in `R` and neighbours in $P \cup Q$, then under the numerical
+-- conditions below $H$ has a Type B colouring.
 theorem typeB_of_split [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ}
     {β γ₁ δ γ₂ σ : ℝ} (hβ : 0 < β) (hγ₁ : 0 < γ₁) (hσ : 0 < σ) (hr₁ : 1 ≤ r₁)
     (hr₀ : 1 ≤ r₀) (hβγ : β ≤ γ₁ / 2)

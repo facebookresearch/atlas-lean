@@ -17,12 +17,12 @@ import Mathlib.Tactic.Positivity
 /-!
 # Kahn's list edge colouring theorem for $D \ge \sqrt n$
 
-This file proves Theorem 4.6′ of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus,
-*A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618
-(arXiv:2101.04698): the case $D \ge \sqrt n$ of Kahn's list edge colouring theorem
-(J. Kahn, *Asymptotically good list-colorings*, J. Combin. Theory Ser. A 73 (1996), 1–59), from
-the paper's Corollary 4.3 (sparsified pseudorandom matchings) and Lemma 4.4 (embedding into a
-regular uniform hypergraph).
+This file proves Theorem 4.6′, the case $D \ge \sqrt n$ of Theorem 4.6 of D. Y. Kang, T. Kelly,
+D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of
+Math. 198 (2023), 537–618 (arXiv:2101.04698), which is Kahn's list edge colouring theorem
+(J. Kahn, *Asymptotically good list-colorings*, J. Combin. Theory Ser. A 73 (1996), 1–59). It
+is derived from the paper's Corollary 4.3 (sparsified pseudorandom matchings) and an
+exact-degree variant of its Lemma 4.4 (embedding into a regular uniform hypergraph).
 
 Let $H$ be a linear hypergraph on $n$ vertices with $\Delta(H) \le D$, $D \ge \sqrt n$, and edges
 of at most $r$ vertices; let $C$ be a set of at least $(1 + \alpha) D$ colours and $C(e)$ a set of
@@ -41,9 +41,10 @@ at most $\alpha D / 2$ forbidden colours for each edge $e$. The proof:
 
 ## Main results
 
-* `eventually_exists_pseudorandomSubset`: the colour split of step 2.
-* `eventually_exists_partialListColoring`: the partial colouring of step 3.
 * `thm_4_6w`: Theorem 4.6′, `Cor43Statement → Thm46wStatement`.
+
+The colour split of step 2 and the partial colouring of step 3 are the private lemmas
+`eventually_exists_pseudorandomSubset` and `eventually_exists_partialListColoring`.
 
 The argument needs $D \ge v(H_{\mathrm{aux}})^{1/100}$, where the auxiliary hypergraph has at
 least $n$ vertices; it therefore does not give Theorem 4.6 in full, where $n$ is
@@ -62,7 +63,7 @@ sufficiently large $c$, every type $C$ with $c$ elements and every set $\mathcal
 $c^4$ subsets of $C$, there is $C_1 \subseteq C$ with
 $\bigl||S \setminus C_1| - \gamma |S|\bigr| \le 4 \kappa |S|$ for every $S \in \mathcal S$ with
 $|S| \ge (c - 1)^{1/20}$. -/
-theorem eventually_exists_pseudorandomSubset (h43 : Cor43Statement) {κ γ : ℝ}
+private theorem eventually_exists_pseudorandomSubset (h43 : Cor43Statement) {κ γ : ℝ}
     (hκ : κ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) :
     ∀ᶠ c in atTop, ∀ (C : Type) [Fintype C] [DecidableEq C], Fintype.card C = c →
     ∀ 𝒮 : Finset (Finset C), (#𝒮 : ℝ) ≤ (c : ℝ) ^ 4 → ∃ C₁ : Finset C, ∀ S ∈ 𝒮,
@@ -92,7 +93,7 @@ $n \le D^2$. Let $C$ be a nonempty set of at most $3D$ colours, and give every e
 $L(e) \subseteq C$ of exactly $D$ colours. Then there are $H_c \subseteq H$ and a proper edge
 colouring $\varphi$ of $H_c$ with $\varphi(e) \in L(e)$ for $e \in H_c$, such that every vertex
 lies in at most $(\gamma + 4 \kappa) D + D^{1/20}$ edges of $H \setminus H_c$. -/
-theorem eventually_exists_partialListColoring (h43 : Cor43Statement) {r : ℕ} (hr : 2 ≤ r)
+private theorem eventually_exists_partialListColoring (h43 : Cor43Statement) {r : ℕ} (hr : 2 ≤ r)
     {κ γ : ℝ} (hκ : κ ∈ Set.Ioo (0 : ℝ) 1) (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) :
     ∀ᶠ n in atTop, ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
     ∀ (H : Finset (Finset V)) (D : ℕ), IsLinear H → (∀ e ∈ H, #e ≤ r) →
@@ -270,15 +271,32 @@ theorem eventually_exists_partialListColoring (h43 : Cor43Statement) {r : ℕ} (
         linarith
     exact le_trans (by exact_mod_cast hsub2) hbound
 
-/-- **Theorem 4.6′ (Kahn's list edge colouring theorem for $D \ge \sqrt n$)**
-(Kang–Kelly–Kühn–Methuku–Osthus, Theorem 4.6, in the case $D \ge \sqrt n$ used by the paper;
-J. Kahn, *Asymptotically good list-colorings*, J. Combin. Theory Ser. A 73 (1996)). Corollary 4.3
-implies `Thm46wStatement`: for $\alpha \in (0, 1)$, $r \ge 2$ and every sufficiently large $n$,
-if $H$ is a linear hypergraph on $n$ vertices with edges of at most $r$ vertices and
-$\Delta(H) \le D$ where $D \ge \sqrt n$, $C$ is a set of at least $(1 + \alpha) D$ colours and
-every edge $e$ has a set $C(e)$ of at most $\alpha D / 2$ forbidden colours, then $H$ has a proper
-edge colouring $\varphi$ into $C$ with $\varphi(e) \notin C(e)$ for every edge $e$. Lemma 4.4 is
-used in its proved exact-degree form `UniformEmbedding.lemma44Statement_holds`. -/
+/-- **Kahn's list edge colouring theorem for $D \ge \sqrt n$.** Assume Corollary 4.3 of Kang,
+Kelly, Kühn, Methuku and Osthus, in the form: for every integer $r \ge 2$, all
+$\kappa, \gamma \in (0, 1)$ and every sufficiently large $n$, if $H$ is an $r$-uniform linear
+hypergraph on $n$ vertices and $D$ is a real number with $D \ge n^{1/100}$ and
+$|d_H(v) - D| \le \kappa D$ for every vertex $v$, then for every set $\mathcal F$ of at most
+$n^{2 \log n}$ sets of vertices there is a matching $M \subseteq H$ (pairwise disjoint edges)
+with $\bigl||S \setminus V(M)| - \gamma |S|\bigr| \le 4 \kappa |S|$ for every $S \in \mathcal F$
+with $|S| \ge D^{1/20}$, where $V(M)$ is the set of vertices covered by $M$. Then the following
+holds (Theorem 4.6′). Let $\alpha \in (0, 1)$ and let $r \ge 2$ be an integer. For every
+sufficiently large $n$: let $H$ be a linear hypergraph (any two distinct edges share at most one
+vertex) on a set of $n$ vertices whose edges have at most $r$ vertices each, and let $D$ be an
+integer with $\sqrt n \le D$ and $d_H(v) \le D$ for every vertex $v$, where $d_H(v)$ is the
+number of edges containing $v$. Let $C$ be a finite set of colours with $|C| \ge (1 + \alpha) D$,
+and give every edge $e$ a set $C(e) \subseteq C$ of forbidden colours with
+$|C(e)| \le \alpha D / 2$. Then $H$ has a proper edge colouring $\varphi$ into $C$ (distinct
+edges that share a vertex get distinct colours) with $\varphi(e) \notin C(e)$ for every edge $e$.
+
+This is weaker than the paper's Theorem 4.6, which asks only that $D$ be sufficiently large in
+terms of $\alpha$ and $r$; the case $D \ge \sqrt n$ is the only one the paper uses. The paper
+takes Theorem 4.6 from J. Kahn, *Asymptotically good list-colorings*, J. Combin. Theory Ser. A
+73 (1996); here it is derived from Corollary 4.3, with Lemma 4.4 used in an exact-degree form
+proved in this project.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Theorem 4.6 (the case
+$D \ge \sqrt n$). -/
 theorem thm_4_6w (h43 : Cor43Statement) : Thm46wStatement := by
   intro α hα r hr
   obtain ⟨hα0, hα1⟩ := hα

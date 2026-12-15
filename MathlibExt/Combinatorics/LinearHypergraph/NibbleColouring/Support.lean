@@ -35,62 +35,79 @@ section Support
 
 variable {X : Type} [DecidableEq X] (Y : Finset X)
 
-/-- **Trace on a subtype.** The vertices of `e` lying in `Y`, as a set of elements of the
-subtype of `Y`. -/
+-- Trace on a subtype. The vertices of `e` lying in `Y`, as a set of elements of the
+-- subtype of `Y`.
 def toSupport (e : Finset X) : Finset {x // x ∈ Y} :=
   e.subtype (· ∈ Y)
 
-/-- **Lift from a subtype.** A set of elements of the subtype of `Y`, as a set of vertices. -/
+-- Lift from a subtype. A set of elements of the subtype of `Y`, as a set of vertices.
 def ofSupport (t : Finset {x // x ∈ Y}) : Finset X :=
   t.map (Function.Embedding.subtype _)
 
 variable {Y}
 
 /-- Lifting the trace of a subset of `Y` gives the subset back. -/
-theorem ofSupport_toSupport {e : Finset X} (he : e ⊆ Y) : ofSupport Y (toSupport Y e) = e := by
+private theorem ofSupport_toSupport {e : Finset X} (he : e ⊆ Y) :
+    ofSupport Y (toSupport Y e) = e := by
   unfold ofSupport toSupport
   rw [Finset.subtype_map]
   exact Finset.filter_true_of_mem fun x hx => he hx
 
 omit [DecidableEq X] in
 /-- Lifting from the subtype of `Y` is injective. -/
-theorem ofSupport_injective : Function.Injective (ofSupport Y) :=
+private theorem ofSupport_injective : Function.Injective (ofSupport Y) :=
   Finset.map_injective _
 
 omit [DecidableEq X] in
 /-- Lifting from the subtype of `Y` preserves cardinality. -/
-theorem card_ofSupport (t : Finset {x // x ∈ Y}) : (ofSupport Y t).card = t.card :=
+private theorem card_ofSupport (t : Finset {x // x ∈ Y}) : (ofSupport Y t).card = t.card :=
   Finset.card_map _
 
 /-- Lifting from the subtype of `Y` commutes with intersection. -/
-theorem ofSupport_inter (s t : Finset {x // x ∈ Y}) :
+private theorem ofSupport_inter (s t : Finset {x // x ∈ Y}) :
     ofSupport Y (s ∩ t) = ofSupport Y s ∩ ofSupport Y t := by
   unfold ofSupport
   exact Finset.map_inter ..
 
 /-- Lifting from the subtype of `Y` commutes with set difference. -/
-theorem ofSupport_sdiff (s t : Finset {x // x ∈ Y}) :
+private theorem ofSupport_sdiff (s t : Finset {x // x ∈ Y}) :
     ofSupport Y (s \ t) = ofSupport Y s \ ofSupport Y t := by
   unfold ofSupport
   exact Finset.map_sdiff ..
 
 /-- An element of the subtype of `Y` lies in the trace of `e` iff its value lies in `e`. -/
-theorem mem_toSupport {e : Finset X} {z : {x // x ∈ Y}} : z ∈ toSupport Y e ↔ z.1 ∈ e := by
+private theorem mem_toSupport {e : Finset X} {z : {x // x ∈ Y}} : z ∈ toSupport Y e ↔ z.1 ∈ e := by
   simp [toSupport]
 
 /-- The trace of a subset of `Y` has the same cardinality. -/
-theorem card_toSupport {e : Finset X} (he : e ⊆ Y) : (toSupport Y e).card = e.card := by
+private theorem card_toSupport {e : Finset X} (he : e ⊆ Y) : (toSupport Y e).card = e.card := by
   rw [← card_ofSupport, ofSupport_toSupport he]
 
 end Support
 
-/-- **Corollary 4.3 on a vertex subset.** Assume Corollary 4.3. Let $r \ge 2$ and
-$\kappa, \gamma \in (0, 1)$. For every sufficiently large $n$: if $Y$ is a set of $n$ vertices
-of a type $X$, $H$ is an $r$-uniform linear hypergraph with edges contained in $Y$ in which every
-vertex of $Y$ has degree $(1 \pm \kappa) D$, where $D \ge n^{1/100}$, and $\mathcal F$ is a set
-of subsets of $Y$ with $|\mathcal F| \le n^{2 \log n}$, then $H$ has a matching $M$ with
-$|S \setminus V(M)| = (\gamma \pm 4\kappa)|S|$ for every $S \in \mathcal F$ with
-$|S| \ge D^{1/20}$. -/
+/-- **Corollary 4.3 on a vertex subset.** Assume Corollary 4.3 (in the form: for $r \ge 2$ and
+$\kappa, \gamma \in (0, 1)$ and all sufficiently large $n$, every $r$-uniform linear hypergraph on
+an $n$-element vertex set with all degrees in $[(1 - \kappa) D, (1 + \kappa) D]$ for a real
+$D \ge n^{1/100}$ and every family $\mathcal F$ of vertex sets with $|\mathcal F| \le
+n^{2 \log n}$ admit a matching $M$ with $\bigl||S \setminus V(M)| - \gamma |S|\bigr| \le
+4\kappa |S|$ for all $S \in \mathcal F$ with $|S| \ge D^{1/20}$).
+
+Let $r \ge 2$ and $\kappa, \gamma \in (0, 1)$. Then for every sufficiently large $n$ the
+following holds. Let $X$ be any set (with decidable equality), $Y \subseteq X$ a finite set with
+$|Y| = n$, and $H$ a finite $r$-uniform linear hypergraph on $X$ (any two distinct edges share
+at most one vertex) whose edges are all contained in $Y$. Let $D$ be a real number with
+$D \ge n^{1/100}$ such that every vertex $v \in Y$ has degree $d_H(v)$, the number of edges
+containing $v$, with $|d_H(v) - D| \le \kappa D$; vertices outside $Y$ are unconstrained. Let
+$\mathcal F$ be a finite family of subsets of $Y$ with $|\mathcal F| \le n^{2 \log n}$, where
+$\log$ is the natural logarithm. Then there is a matching $M \subseteq H$ (a set of pairwise
+disjoint edges) such that, writing $V(M)$ for the union of its edges,
+$$\bigl||S \setminus V(M)| - \gamma |S|\bigr| \le 4 \kappa |S|$$
+for every $S \in \mathcal F$ with $|S| \ge D^{1/20}$. This form is derived here from Corollary 4.3,
+which asks the degree condition at every vertex of the vertex set; here only the vertices of $Y$
+count.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Corollary 4.3. -/
 theorem cor43_on_support (h43 : Cor43Statement) {r : ℕ} (hr : 2 ≤ r) {κ : ℝ}
     (hκ : κ ∈ Set.Ioo (0 : ℝ) 1) {γ : ℝ} (hγ : γ ∈ Set.Ioo (0 : ℝ) 1) :
     ∀ᶠ n in atTop, ∀ (X : Type) [DecidableEq X] (Y : Finset X), Y.card = n →

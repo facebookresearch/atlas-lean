@@ -36,7 +36,7 @@ open Finset
 
 namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
-/-- **Double counting.** $\Phi_H(S) = \sum_{e \in H} |S \cap e| = \sum_{v \in S} d_H(v)$. -/
+-- **Double counting.** $\Phi_H(S) = \sum_{e \in H} |S \cap e| = \sum_{v \in S} d_H(v)$.
 theorem setWeight_eq_sum_degree {V : Type} [DecidableEq V] (H : Finset (Finset V))
     (S : Finset V) : setWeight H S = ∑ v ∈ S, (degree H v : ℝ) := by
   unfold setWeight degree
@@ -50,8 +50,9 @@ theorem setWeight_eq_sum_degree {V : Type} [DecidableEq V] (H : Finset (Finset V
   simp_rw [h1, h2]
   exact sum_comm
 
-/-- **Few edges in a linear hypergraph.** A linear hypergraph on `n` vertices whose edges have at
-least `2` vertices has at most $n^2$ edges. -/
+/-- **Few edges in a linear hypergraph.** Let $H$ be a linear hypergraph (two distinct edges share
+at most one vertex) on a finite vertex set $V$ with $n = |V|$, every edge of which has at least $2$
+vertices. Then $H$ has at most $n^2$ edges. -/
 theorem card_le_sq_of_isLinear {V : Type} [Fintype V] [DecidableEq V] {H : Finset (Finset V)}
     (hH : IsLinear H) (h2 : ∀ e ∈ H, 2 ≤ e.card) : H.card ≤ Fintype.card V ^ 2 := by
   have h := hH.sum_choose_two_le
@@ -63,10 +64,10 @@ theorem card_le_sq_of_isLinear {V : Type} [Fintype V] [DecidableEq V] {H : Finse
   calc H.card ≤ (Fintype.card V).choose 2 := h1.trans h
     _ ≤ Fintype.card V ^ 2 := (Nat.choose_le_pow _ _).trans (by simp)
 
-/-- **The coverage constant.** For `r ≥ 2`, $0 < \kappa < 1$, $\varepsilon = \kappa/(100 r^2)$
-and $T \ge 10/(\kappa \varepsilon)$,
-$\varepsilon (1 - (r+2)\varepsilon) \sum_{j < T} (\gamma/\beta)^j \ge 1 - \kappa/5$, where
-$\beta$ = `capFactor r ε` and $\gamma$ = `weightFactor r ε`. -/
+-- **The coverage constant.** For `r ≥ 2`, $0 < \kappa < 1$, $\varepsilon = \kappa/(100 r^2)$ and
+-- $T \ge 10/(\kappa \varepsilon)$, $\varepsilon (1 - (r+2)\varepsilon) \sum_{j < T}
+-- (\gamma/\beta)^j \ge 1 - \kappa/5$, where $\beta$ = `capFactor r ε` and $\gamma$ =
+-- `weightFactor r ε`.
 theorem coverage_sum_ge {r : ℕ} (hr2 : 2 ≤ r) {κ : ℝ} (hκ0 : 0 < κ) (hκ1 : κ < 1) {T : ℕ}
     (hT : 10 / (κ * (κ / (100 * r ^ 2))) ≤ T) :
     1 - κ / 5 ≤ κ / (100 * r ^ 2) * (1 - (r + 2) * (κ / (100 * r ^ 2))) *

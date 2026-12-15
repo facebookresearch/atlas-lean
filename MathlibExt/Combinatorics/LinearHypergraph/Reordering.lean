@@ -60,8 +60,8 @@ section Orderings
 /-- **Backward degree through the initial segment.** If `rk` is injective on $H$ and $e \in H$,
 then $d^{\preceq}(e) = |N_{H_e}(e)|$ where $H_e = \{f \in H : \mathrm{rk}(f) \le
 \mathrm{rk}(e)\}$. -/
-theorem predDeg_eq_card_nbrs {H : Finset (Finset V)} {rk : Finset V → ℕ} (hinj : Set.InjOn rk H)
-    {e : Finset V} (he : e ∈ H) :
+private theorem predDeg_eq_card_nbrs {H : Finset (Finset V)} {rk : Finset V → ℕ}
+    (hinj : Set.InjOn rk H) {e : Finset V} (he : e ∈ H) :
     predDeg H rk e = #(nbrs (H.filter fun f => rk f ≤ rk e) e) := by
   unfold predDeg
   congr 1
@@ -73,9 +73,9 @@ theorem predDeg_eq_card_nbrs {H : Finset (Finset V)} {rk : Finset V → ℕ} (hi
   · rintro ⟨⟨hg, hle⟩, hne, hint⟩
     exact ⟨hg, hne, hint, lt_of_le_of_ne hle fun h => hne (hinj hg he h)⟩
 
+-- Ordering by non-increasing size: every finite hypergraph has a rank function injective on
+-- its edges in which larger edges come first.
 omit [DecidableEq V] in
-/-- **Ordering by non-increasing size.** Every finite hypergraph has a rank function injective on
-its edges in which larger edges come first. -/
 theorem exists_rank_antitone_card [Finite V] (H : Finset (Finset V)) :
     ∃ rk : Finset V → ℕ, Set.InjOn rk H ∧ ∀ e ∈ H, ∀ f ∈ H, #e < #f → rk f < rk e := by
   classical
@@ -843,16 +843,29 @@ private theorem reorder_core {τ s K : ℝ} (hs0 : 0 < s) (hs1 : s < 1) (hτ : �
   rw [show 1 - τ - 7 * s / K = 1 - τ - 7 * (s / K) by rw [mul_div_assoc]]
   exact hvol
 
-/-- **Lemma 6.2 (reordering lemma; Kang–Kelly–Kühn–Methuku–Osthus).** Let $0 < \tau < 1$ and
-$K \ge 1$ with $1 - \tau - 7\tau^{1/4}/K > 0$. For every sufficiently large $r_1$, every linear
-hypergraph $H$ on $n$ vertices all of whose edges have at least $r_1$ vertices has an ordering of
-its edges (a rank function injective on $H$) such that either (6.2:a) every edge has backward
-degree at most $(1 - \tau) n$, or (6.2:b) for some edge $e^*$ the set
-$W = \{f \preceq e^* : |f| \le (1 + 3\tau^{1/4}K^4)|e^*|\}$ satisfies (W1)
-$\max_W |e| \le (1 + 3\tau^{1/4}K^4) \min_W |e|$, (W2)
-$\mathrm{vol}(W) \ge (1 - \tau - 7\tau^{1/4}/K)^2/(1 + 3\tau^{1/4}K^4)$, (O1) every $f \succ e^*$
-has backward degree at most $(1 - \tau) n$, and (O2) $f \preceq e \preceq e^*$ implies
-$|f| \ge |e|$. -/
+/-- **Reordering lemma.** Let $\tau, K$ be real numbers with $0 < \tau < 1$, $K \ge 1$ and
+$1 - \tau - 7\tau^{1/4}/K > 0$, and write $B = 1 + 3\tau^{1/4}K^4$. For every sufficiently
+large integer $r_1$ the following holds. Let $H$ be a linear hypergraph (any two distinct edges
+share at most one vertex) on a finite set of $n$ vertices, all of whose edges have at least $r_1$
+vertices. Then there is a linear order $\preceq$ of the edges of $H$, given by a map from vertex
+sets to $\mathbb N$ that is injective on $H$, such that one of the following holds, where the
+backward degree $d^{\preceq}(f)$ of an edge $f$ is the number of edges $g \ne f$ of $H$ with
+$g \cap f \ne \emptyset$ and $g \prec f$:
+(6.2:a) $d^{\preceq}(e) \le (1 - \tau) n$ for every $e \in H$; or
+(6.2:b) there is an edge $e^* \in H$ such that the set
+$W = \{f \in H : f \preceq e^*,\ |f| \le B |e^*|\}$ satisfies
+(W1) $|e| \le B |f|$ for all $e, f \in W$,
+(W2) $\mathrm{vol}(W) \ge (1 - \tau - 7\tau^{1/4}/K)^2 / B$, where
+$\mathrm{vol}(W) = \sum_{e \in W} \binom{|e|}{2} / \binom{n}{2}$ (read as $0$ when $n \le 1$),
+(O1) $d^{\preceq}(f) \le (1 - \tau) n$ for every $f \in H$ with $e^* \prec f$, and
+(O2) $|f| \ge |e|$ for all $e, f \in H$ with $f \preceq e \preceq e^*$.
+If $H$ is empty, (6.2:a) holds vacuously.
+
+The paper asserts only that some $W \subseteq H$ with last edge $e^*$ satisfies (W1) and (W2);
+here $W$ is the explicit set its proof constructs, which implies the paper's form.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 6.2. -/
 theorem lemma_6_2 : Lemma62Statement := by
   intro τ K hτ0 hτ1 hK ha
   set s := τ ^ (1 / 4 : ℝ) with hs_def

@@ -32,7 +32,7 @@ open Finset
 
 variable {V : Type*} [DecidableEq V]
 
-/-- A set of at most one edge covers at most as many vertices as its largest edge. -/
+-- A set of at most one edge covers at most as many vertices as its largest edge.
 theorem card_covered_le_of_card_le_one {X : Finset (Finset V)} (h : #X ≤ 1) {M : ℝ}
     (hM0 : 0 ≤ M) (hM : ∀ e ∈ X, (#e : ℝ) ≤ M) : (#(covered id X) : ℝ) ≤ M := by
   rcases X.eq_empty_or_nonempty with rfl | ⟨e, he⟩
@@ -41,8 +41,8 @@ theorem card_covered_le_of_card_le_one {X : Finset (Finset V)} (h : #X ≤ 1) {M
     subst hX
     simpa [covered] using hM e (mem_singleton_self e)
 
-/-- **Converting colours to `Fin n`.** A colouring with values below $n$ on `H` gives a colouring
-with values in `Fin n` with the same values on `H`. -/
+-- Converting colours to `Fin n`: a colouring with values below $n$ on `H` gives a colouring
+-- with values in `Fin n` with the same values on `H`.
 def toFinColoring (n : ℕ) (c : Finset V → ℕ) (e : Finset V) : Fin (n + 1) :=
   ⟨min (c e) n, Nat.lt_succ_of_le (min_le_right _ _)⟩
 
@@ -51,7 +51,7 @@ theorem toFinColoring_val {n : ℕ} {c : Finset V → ℕ} {e : Finset V} (h : c
     (toFinColoring n c e : ℕ) = c e := min_eq_left h
 
 /-- In a bounded colouring, an edge larger than the bound is the only edge of its colour. -/
-theorem IsBoundedColoring.eq_of_lt_card [Fintype V] {α : Type*} [DecidableEq α]
+private theorem IsBoundedColoring.eq_of_lt_card [Fintype V] {α : Type*} [DecidableEq α]
     {X : Finset (Finset V)} {c : Finset V → α} {a : ℝ} (hb : IsBoundedColoring X c a)
     {e f : Finset V} (he : e ∈ X) (hf : f ∈ X) (hlt : a * Fintype.card V < #e)
     (hcf : c f = c e) : f = e := by
@@ -63,13 +63,13 @@ theorem IsBoundedColoring.eq_of_lt_card [Fintype V] {α : Type*} [DecidableEq α
     have : (#e : ℝ) ≤ #(covered id (colorClass X c (c e))) := by exact_mod_cast card_le_card hsub
     linarith
 
-/-- **Type A colouring from a split of the large edges.** Let $H$ have all edges larger than
-$r_1$, let $\varphi_{\mathrm{med}}$ be a $\gamma_1$-bounded proper colouring of the medium
-edges with at most $\gamma_1 n$ colours, and let the large edges be split into `X` and `Y`, where
-either `X` is empty or contains the huge edges, `X` has a proper $\beta/5$-bounded colouring with
-values below $L$, and `Y` has an ordering in which every edge has, together, at most
-$(1 - 2\sigma) n$ earlier neighbours in `Y` and neighbours in `X`. Under the numerical
-conditions below, $H$ has a Type A colouring. -/
+-- Type A colouring from a split of the large edges: let $H$ have all edges larger than
+-- $r_1$, let $\varphi_{\mathrm{med}}$ be a $\gamma_1$-bounded proper colouring of the medium
+-- edges with at most $\gamma_1 n$ colours, and let the large edges be split into `X` and `Y`, where
+-- either `X` is empty or contains the huge edges, `X` has a proper $\beta/5$-bounded colouring with
+-- values below $L$, and `Y` has an ordering in which every edge has, together, at most
+-- $(1 - 2\sigma) n$ earlier neighbours in `Y` and neighbours in `X`. Under the numerical
+-- conditions below, $H$ has a Type A colouring.
 theorem typeA_of_split [Fintype V] {H : Finset (Finset V)} (hH : IsLinear H) {r₁ r₀ : ℕ}
     {β γ₁ σ : ℝ} (hβ : 0 < β) (hσ : 0 < σ) (hr₀ : 1 ≤ r₀) (hsize : ∀ e ∈ H, r₁ < #e)
     (hmed : ∃ φ : Finset V → ℕ, IsProperEdgeColoring (mediumEdges H r₁ r₀) φ ∧

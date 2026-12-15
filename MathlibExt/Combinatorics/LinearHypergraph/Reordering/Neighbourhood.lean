@@ -41,16 +41,18 @@ variable {V : Type*} [DecidableEq V] {H : Finset (Finset V)}
 
 /-- **Neighbours meet in one vertex.** In a linear hypergraph $H$, every $f \in N_H(e)$ meets the
 edge $e$ in exactly one vertex. -/
-theorem IsLinear.card_inter_eq_one_of_mem_nbrs (hH : IsLinear H) {e f : Finset V} (he : e ∈ H)
-    (hf : f ∈ nbrs H e) : #(f ∩ e) = 1 := by
+private theorem IsLinear.card_inter_eq_one_of_mem_nbrs (hH : IsLinear H) {e f : Finset V}
+    (he : e ∈ H) (hf : f ∈ nbrs H e) : #(f ∩ e) = 1 := by
   rw [mem_nbrs] at hf
   have h1 := hH f hf.1 e he hf.2.1
   have h2 := hf.2.2.card_pos
   omega
 
-/-- **Pairs leaving an edge.** Let $e$ be an edge of a linear hypergraph $H$ on $n$ vertices and
-$S \subseteq N_H(e)$. Then $\sum_{f \in S} (|f| - 1) \le |e|(n - |e|)$: the pairs $(u, v)$ with
-$u \in f \setminus e$ and $\{v\} = f \cap e$ are distinct for distinct $f$. -/
+/-- **Pairs leaving an edge.** Let $H$ be a linear hypergraph (any two distinct edges share at
+most one vertex) on a finite set of $n$ vertices, let $e \in H$, and let $S$ be a set of
+neighbours of $e$, that is, of edges $f \in H$ with $f \ne e$ and $f \cap e \ne \emptyset$. Then
+$\sum_{f \in S} (|f| - 1) \le |e|(n - |e|)$; both differences are nonnegative, since every
+$f \in S$ is nonempty and $|e| \le n$. -/
 theorem IsLinear.sum_card_sub_one_le_of_subset_nbrs [Fintype V] (hH : IsLinear H) {e : Finset V}
     (he : e ∈ H) {S : Finset (Finset V)} (hS : S ⊆ nbrs H e) :
     ∑ f ∈ S, (#f - 1) ≤ #e * (Fintype.card V - #e) := by
@@ -85,10 +87,11 @@ theorem IsLinear.sum_card_sub_one_le_of_subset_nbrs [Fintype V] (hH : IsLinear H
     _ = #e * (Fintype.card V - #e) := by
         rw [card_product, card_univ_sdiff, mul_comm]
 
-/-- **Common neighbours through distinct vertices.** Let $H$ be a linear hypergraph and $T$ a set
-of common neighbours of $e$ and $f$ such that every $g \in T$ meets $e$ and $f$ only in distinct
-vertices. Then $|T| \le |e||f|$: such a $g$ is determined by a vertex of $g \cap e$ and a vertex
-of $g \cap f$. -/
+/-- **Common neighbours through distinct vertices.** Let $H$ be a linear hypergraph (any two
+distinct edges share at most one vertex) and let $e, f$ be finite sets of vertices, not
+necessarily edges of $H$. Let $T$ be a set of edges $g \in H$ each of which is a neighbour of
+both $e$ and $f$ ($g \ne e$, $g \ne f$, and $g$ meets both $e$ and $f$) such that $u \ne w$
+whenever $u \in g \cap e$ and $w \in g \cap f$. Then $|T| \le |e||f|$. -/
 theorem IsLinear.card_le_mul_of_subset_nbrs_inter (hH : IsLinear H) {e f : Finset V}
     {T : Finset (Finset V)} (hT : T ⊆ nbrs H e ∩ nbrs H f)
     (hdist : ∀ g ∈ T, ∀ u ∈ g ∩ e, ∀ w ∈ g ∩ f, u ≠ w) : #T ≤ #e * #f := by
@@ -183,16 +186,21 @@ private lemma prop63_real {n r α₁ α₂ τ A B S₁ S₂ : ℝ} (hα₁ : 0 �
     mul_nonneg (mul_nonneg hw0 (sq_nonneg α₂)) hr0.le]
 
 /-- **Counting large neighbours of an edge.** Let $\alpha_1, \alpha_2 \ge 0$ and $\tau$ be
-real numbers, let $H$ be a linear hypergraph on $n$ vertices, $e \in H$ with
-$r = |e| > 1 + \alpha_2$, $m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
+real numbers, let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on
+a finite set of $n$ vertices, and let $e \in H$ with $r = |e| > 1 + \alpha_2$. Write $N(e)$ for
+the set of neighbours of $e$, the edges $f \in H$ with $f \ne e$ and $f \cap e \ne \emptyset$,
+and let $m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
 $m_2 = |\{f \in N(e) : (1 + \alpha_1) r > |f| \ge r/(1 + \alpha_2)\}|$. Then (i)
 $(1 + \alpha_1) m_1 + m_2/(1 + \alpha_2) \le n + (1 + \alpha_2) n/(r - 1 - \alpha_2)$, and (ii) if
 $m_1 + m_2 \ge (1 - \tau) n$ and $\alpha_1 > 0$, then
 $m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_1$.
 
-This is Proposition 6.3 of D. Y. Kang, T. Kelly, D. Kühn, A. Methuku, D. Osthus, *A proof of
-the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), without its assumptions
-$\tau \ge 0$ and that every edge has at least $1 + \alpha_2$ vertices (derived here). -/
+This is Proposition 6.3 of Kang, Kelly, Kühn, Methuku and Osthus without its assumptions
+$\tau \ge 0$ and that every edge has at least $1 + \alpha_2$ vertices (this general form is
+derived here).
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.3. -/
 theorem _root_.MathlibExt.Combinatorics.LinearHypergraph.IsLinear.card_large_nbrs_bounds
     {V : Type*} [Fintype V] [DecidableEq V] {H : Finset (Finset V)} (hH : IsLinear H)
     (α₁ α₂ τ : ℝ) (hα₁ : 0 ≤ α₁) (hα₂ : 0 ≤ α₂) {e : Finset V} (he : e ∈ H)
@@ -243,16 +251,22 @@ theorem _root_.MathlibExt.Combinatorics.LinearHypergraph.IsLinear.card_large_nbr
   exact prop63_real hα₁ hα₂ her (show (#e : ℝ) ≤ Fintype.card V by exact_mod_cast he')
     (Nat.cast_nonneg _) hS1 hS2 hcast
 
-/-- **Proposition 6.3 (Kang–Kelly–Kühn–Methuku–Osthus).** Let $\alpha_1, \alpha_2, \tau \ge 0$,
-let $H$ be a linear hypergraph on $n$ vertices all of whose edges have at least $1 + \alpha_2$
-vertices, $e \in H$ with $r = |e| > 1 + \alpha_2$,
+/-- **Neighbours of an edge by size.** Let $\alpha_1, \alpha_2, \tau \ge 0$ be real numbers,
+let $H$ be a linear hypergraph (any two distinct edges share at most one vertex) on a finite set
+of $n$ vertices all of whose edges have at least $1 + \alpha_2$ vertices, and let $e \in H$ with
+$r = |e| > 1 + \alpha_2$. Write $N(e)$ for the set of neighbours of $e$, the edges $f \in H$ with
+$f \ne e$ and $f \cap e \ne \emptyset$, and let
 $m_1 = |\{f \in N(e) : |f| \ge (1 + \alpha_1) r\}|$ and
 $m_2 = |\{f \in N(e) : (1 + \alpha_1) r > |f| \ge r/(1 + \alpha_2)\}|$. Then (i)
 $(1 + \alpha_1) m_1 + m_2/(1 + \alpha_2) \le n + (1 + \alpha_2) n/(r - 1 - \alpha_2)$, and (ii) if
 $m_1 + m_2 \ge (1 - \tau) n$ and $\alpha_1 > 0$, then
-$m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_1$. The proof
-uses neither $\tau \ge 0$ nor the lower bound on edge sizes: see
-`IsLinear.card_large_nbrs_bounds`. -/
+$m_1 \le (\tau + (1 + \alpha_2)(1 + \alpha_2 r)/(r - 1 - \alpha_2)) \, n/\alpha_1$.
+
+The proof uses neither $\tau \ge 0$ nor the lower bound on edge sizes; the general form without
+them is proved in this file.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Proposition 6.3. -/
 theorem prop_6_3 : Prop63Statement := by
   intro α₁ α₂ τ hα₁ hα₂ _ V _ _ H hH _ e he her
   exact hH.card_large_nbrs_bounds α₁ α₂ τ hα₁ hα₂ he her

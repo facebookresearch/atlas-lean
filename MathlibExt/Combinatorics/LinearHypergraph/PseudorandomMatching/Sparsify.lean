@@ -34,7 +34,7 @@ namespace MathlibExt.Combinatorics.LinearHypergraph.PseudorandomMatching
 
 variable {V : Type} [DecidableEq V]
 
-/-- **Deleted edges of an outcome.** The edges `e ∈ M₀` whose coin is `true`. -/
+-- **Deleted edges of an outcome.** The edges `e ∈ M₀` whose coin is `true`.
 def deletedOf (M₀ : Finset (Finset V)) (ω : {e // e ∈ M₀} → Bool) : Finset (Finset V) :=
   M₀.filter fun e => ∃ h : e ∈ M₀, ω ⟨e, h⟩ = true
 
@@ -56,12 +56,12 @@ theorem sum_deletedOf (M₀ : Finset (Finset V)) (ω : {e // e ∈ M₀} → Boo
 
 variable {C : ℝ}
 
-/-- **Sparsifying a matching.** Let `C` be a Kim–Vu constant, `M₀` a matching whose edges have at
-most `r ≥ 1` vertices, $0 \le g \le 1$, $\kappa > 0$, `λ > 1`, and `F` a family of vertex sets
-with $256 \sqrt{r/\kappa}\,\lambda^2 \le \sqrt{\kappa |S|}$ and $256 r \lambda^2 \le \kappa |S|$
-for every `S ∈ F`. If $|F| \cdot C \exp(-\lambda + \log |M_0|) < 1$, then some `M ⊆ M₀` satisfies
-$\bigl| |S \setminus V(M)| - |S \setminus V(M_0)| - g |S \cap V(M_0)| \bigr| \le \kappa |S|$
-for every `S ∈ F`. -/
+-- **Sparsifying a matching.** Let `C` be a Kim–Vu constant, `M₀` a matching whose edges have at
+-- most `r ≥ 1` vertices, $0 \le g \le 1$, $\kappa > 0$, `λ > 1`, and `F` a family of vertex sets
+-- with $256 \sqrt{r/\kappa}\,\lambda^2 \le \sqrt{\kappa |S|}$ and $256 r \lambda^2 \le \kappa |S|$
+-- for every `S ∈ F`. If $|F| \cdot C \exp(-\lambda + \log |M_0|) < 1$, then some `M ⊆ M₀` satisfies
+-- $\bigl| |S \setminus V(M)| - |S \setminus V(M_0)| - g |S \cap V(M_0)| \bigr| \le \kappa |S|$ for
+-- every `S ∈ F`.
 theorem sparsify (hC : KimVuBound C) {M₀ : Finset (Finset V)}
     (hpd : (M₀ : Set (Finset V)).PairwiseDisjoint id) {r : ℕ} (hr1 : 1 ≤ r)
     (hM₀r : ∀ e ∈ M₀, e.card ≤ r)

@@ -69,7 +69,7 @@ theorem coinProb_le_one {p D : ℝ} (c : Coin H) : (coinProb H p D c : ℝ) ≤ 
 
 variable {r : ℕ} {p D : ℝ}
 
-/-- **Mean of the linear coverage polynomial.** $E[\mathrm{covLin}] = p\, \Phi_H(S)$. -/
+-- **Mean of the linear coverage polynomial.** $E[\mathrm{covLin}] = p\, \Phi_H(S)$.
 theorem covLin_mean (hp0 : 0 ≤ p) (hp1 : p < 1) (S : Finset V) :
     ieffect (coinProb H p D) (covJ H S) (fun e => {Sum.inl e}) (fun e => ((S ∩ e.1).card : ℝ))
       ∅ = p * setWeight H S := by
@@ -79,9 +79,9 @@ theorem covLin_mean (hp0 : 0 ≤ p) (hp1 : p < 1) (S : Finset V) :
   refine sum_congr rfl fun e _ => ?_
   rw [prod_singleton, coinProb_inl ⟨hp0, hp1.le⟩, mul_comm]
 
-/-- **Mean of the quadratic coverage polynomial, upper bound.** For an `r`-uniform linear
-hypergraph with degrees at most `D` and $0 \le p < 1$,
-$E[\mathrm{covQuad}] \le p \cdot r p D \cdot \Phi_H(S)$. -/
+-- **Mean of the quadratic coverage polynomial, upper bound.** For an `r`-uniform linear hypergraph
+-- with degrees at most `D` and $0 \le p < 1$, $E[\mathrm{covQuad}] \le p \cdot r p D \cdot
+-- \Phi_H(S)$.
 theorem covQuad_mean_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hp0 : 0 ≤ p)
     (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) (S : Finset V) :
     ieffect (coinProb H p D) ((covJ H S).sigma fun e => otherCoins H e.1)
@@ -108,9 +108,9 @@ theorem covQuad_mean_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hp0 : 
   have h0 : 0 ≤ ((S ∩ e.1).card : ℝ) * p := mul_nonneg (Nat.cast_nonneg _) hp0
   nlinarith [mul_le_mul_of_nonneg_left hmass h0]
 
-/-- **Mean of the lost-weight polynomial, upper bound.** For an `r`-uniform linear hypergraph
-with `r ≥ 1`, degrees at most `D` and $0 \le p < 1$,
-$E[\mathrm{survLin}] \le (p + r p D)\, \Phi_H(S)$. -/
+-- **Mean of the lost-weight polynomial, upper bound.** For an `r`-uniform linear hypergraph with
+-- `r ≥ 1`, degrees at most `D` and $0 \le p < 1$, $E[\mathrm{survLin}] \le (p + r p D)\,
+-- \Phi_H(S)$.
 theorem survLin_mean_le (hH : IsLinear H) (hr1 : 1 ≤ r) (hr : ∀ e ∈ H, e.card = r)
     (hp0 : 0 ≤ p) (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) (S : Finset V) :
     ieffect (coinProb H p D) ((covJ H S).sigma fun e => hitCoinsOf H e.1) (fun j => {j.2})
@@ -150,8 +150,8 @@ theorem card_erase_of_degJ {v : V} (hr : ∀ e ∈ H, e.card = r) {e : {e // e �
     exact card_pos.2 ⟨v, hv⟩
   rw [card_erase_of_mem hv, hr e.1 e.2, Nat.cast_sub hr1, Nat.cast_one]
 
-/-- **Mean of the linear degree polynomial, upper bound.**
-$E[\mathrm{degLin}] \le d_H(v)\,(r - 1) p D$. -/
+-- **Mean of the linear degree polynomial, upper bound.**
+-- $E[\mathrm{degLin}] \le d_H(v)\,(r - 1) p D$.
 theorem degLin_mean_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hp0 : 0 ≤ p)
     (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) (v : V) :
     ieffect (coinProb H p D) ((degJ H v).sigma fun e => meetCoins H e.1 (e.1.erase v))
@@ -161,8 +161,8 @@ theorem degLin_mean_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hp0 : 0
   have := sum_meetCoins_prob_le hH e.2 (erase_subset v e.1) hp0 hp1 hD
   rwa [card_erase_of_degJ hr he] at this
 
-/-- **Mean of the linear degree polynomial, lower bound.**
-$d_H(v)\,\bigl(1 - (1 - p)^{(r-1)(D-1)}\bigr) \le E[\mathrm{degLin}]$. -/
+-- **Mean of the linear degree polynomial, lower bound.** $d_H(v)\,\bigl(1 - (1 -
+-- p)^{(r-1)(D-1)}\bigr) \le E[\mathrm{degLin}]$.
 theorem degLin_mean_ge (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hp0 : 0 ≤ p)
     (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) (v : V) :
     degree H v * (1 - (1 - p) ^ (((r : ℝ) - 1) * (D - 1))) ≤
@@ -175,8 +175,8 @@ theorem degLin_mean_ge (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hp0 : 0
   rw [prod_meetCoins hH e.2 (erase_subset v e.1) hp0 hp1 hD, card_erase_of_degJ hr he] at hW
   linarith
 
-/-- **Mean of the quadratic degree polynomial, upper bound.**
-$E[\mathrm{degQuad}] \le d_H(v)\,((r - 1) p D)^2 / 2$. -/
+-- **Mean of the quadratic degree polynomial, upper bound.** $E[\mathrm{degQuad}] \le d_H(v)\,((r -
+-- 1) p D)^2 / 2$.
 theorem degQuad_mean_le (hH : IsLinear H) (hr : ∀ e ∈ H, e.card = r) (hp0 : 0 ≤ p)
     (hp1 : p < 1) (hD : ∀ v, (degree H v : ℝ) ≤ D) (v : V) :
     ieffect (coinProb H p D) ((degJ H v).sigma fun e => (meetCoins H e.1 (e.1.erase v)).offDiag)

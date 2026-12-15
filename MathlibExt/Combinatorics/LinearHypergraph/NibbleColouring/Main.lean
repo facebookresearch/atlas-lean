@@ -35,7 +35,6 @@ these matchings with edges of the unused part of the absorber $R$ so that they c
 
 ## Main results
 
-* `colouring_step`: processing one more block.
 * `lemma_8_2_of_lemma_8_1`, `lemma_8_2`: Lemma 8.2.
 -/
 
@@ -45,16 +44,16 @@ open Filter Finset Topology
 
 namespace MathlibExt.Combinatorics.LinearHypergraph.ErdosFaberLovasz
 
-/-- **State of the main colouring lemma after $j$ blocks.** For a linear multi-hypergraph
-$(E, s)$, the sub-hypergraph $s'$, the absorber $R$, the sets $U$ and $S$, the matchings $M$, the
-assignment `part` of edges of $s'$ to blocks and the assignment `blk` of colours to blocks,
-$N$ satisfies: (1) $N$ is a family of edge-disjoint matchings of $(E, s)$ with $N_c \supseteq M_c$;
-(2) every edge of $N_c \setminus M_c$ is an edge of $s'$ in a block below $j$ or an edge of $R$;
-(3) $N_c = M_c$ for colours in blocks $\ge j$; (4) every vertex lies in at most $\gamma P_j$ edges
-of $R$ used by $N$ and in at most $\gamma P_j / 2$ unused edges of $s'$ in blocks below $j$,
-where $P_j$ is the number of colours in blocks below $j$; (5) the matchings of the colours in
-blocks below $j$ have perfect coverage of $U$ if $|U| \le (1 - 2\varepsilon) n$, and
-nearly-perfect coverage with defects in $S$ otherwise. -/
+-- State of the main colouring lemma after $j$ blocks. For a linear multi-hypergraph $(E, s)$, the
+-- sub-hypergraph $s'$, the absorber $R$, the sets $U$ and $S$, the matchings $M$, the assignment
+-- `part` of edges of $s'$ to blocks and the assignment `blk` of colours to blocks, $N$ satisfies:
+-- (1) $N$ is a family of edge-disjoint matchings of $(E, s)$ with $N_c \supseteq M_c$; (2) every
+-- edge of $N_c \setminus M_c$ is an edge of $s'$ in a block below $j$ or an edge of $R$; (3) $N_c =
+-- M_c$ for colours in blocks $\ge j$; (4) every vertex lies in at most $\gamma P_j$ edges of $R$
+-- used by $N$ and in at most $\gamma P_j / 2$ unused edges of $s'$ in blocks below $j$, where $P_j$
+-- is the number of colours in blocks below $j$; (5) the matchings of the colours in blocks below
+-- $j$ have perfect coverage of $U$ if $|U| \le (1 - 2\varepsilon) n$, and nearly-perfect coverage
+-- with defects in $S$ otherwise.
 def ColouringInv {V ι : Type*} [Fintype V] [DecidableEq V] [DecidableEq ι] {D K : ℕ}
     (E : ι → Finset V)
     (s s' : Finset ι) (R : Finset (Finset V)) (U S : Finset V) (M : Fin D → Finset ι)
@@ -80,7 +79,7 @@ variable {V ι : Type*} [Fintype V] [DecidableEq V] [DecidableEq ι] {D K : ℕ}
   {part : ι → Fin K} {blk : Fin D → Fin K} {γ ε : ℝ}
 
 /-- **Initial state.** Before any block is processed, $N = M$ is a valid state. -/
-theorem colouringInv_zero (hM : IsMatchingSystem E (s \ s') M)
+private theorem colouringInv_zero (hM : IsMatchingSystem E (s \ s') M)
     (hMR : ∀ i, ∀ j ∈ M i, E j ∉ R) :
     ColouringInv E s s' R U S M part blk γ ε 0 M := by
   refine ⟨⟨fun c => ⟨(hM.1 c).1.trans sdiff_subset, (hM.1 c).2⟩, hM.2⟩, fun c => subset_rfl,
@@ -101,7 +100,7 @@ end Inv
 Lemma 8.1 (for $n$-vertex hypergraphs, with constants $\kappa$, $\gamma/4$, $r$, $\sqrt\beta$) and
 Lemmas 7.6 and 7.7 (with constants $\rho$, $\varepsilon$, $\gamma/4$, $\kappa$, $\xi$) give a state
 after the blocks below $j + 1$, provided the numerical conditions listed hold. -/
-theorem colouring_step {V ι : Type} [Fintype V] [DecidableEq V] [DecidableEq ι]
+private theorem colouring_step {V ι : Type} [Fintype V] [DecidableEq V] [DecidableEq ι]
     {n D K r : ℕ} {ρ ε γ κ ξ β : ℝ} (hV : Fintype.card V = n)
     (h81n : ∀ D : ℕ, (n : ℝ) ^ (1 / 2 : ℝ) ≤ D → D ≤ n →
       ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -609,7 +608,7 @@ theorem colouring_step {V ι : Type} [Fintype V] [DecidableEq V] [DecidableEq ι
 
 /-- **Residue classes, upper bound.** For $t > 0$, at most $\lfloor m/t \rfloor + 1$ of the
 numbers $0, \dots, m - 1$ are congruent to $j$ modulo $t$. -/
-theorem card_filter_mod_le {m t j : ℕ} :
+private theorem card_filter_mod_le {m t j : ℕ} :
     ((univ : Finset (Fin m)).filter fun x => x.val % t = j).card ≤ m / t + 1 := by
   calc ((univ : Finset (Fin m)).filter fun x => x.val % t = j).card
       ≤ (univ : Finset (Fin (m / t + 1))).card := by
@@ -625,7 +624,8 @@ theorem card_filter_mod_le {m t j : ℕ} :
     _ = m / t + 1 := by simp
 
 /-- **Final state.** After all $K$ blocks, a state gives the conclusion of Lemma 8.2. -/
-theorem colouringInv_final {V ι : Type*} [Fintype V] [DecidableEq V] [DecidableEq ι] {D K : ℕ}
+private theorem colouringInv_final {V ι : Type*} [Fintype V] [DecidableEq V] [DecidableEq ι]
+    {D K : ℕ}
     {E : ι → Finset V} {s s' : Finset ι} {R : Finset (Finset V)} {U S : Finset V}
     {M : Fin D → Finset ι} {part : ι → Fin K} {blk : Fin D → Fin K} {γ ε : ℝ}
     {N : Fin D → Finset ι} (hN : ColouringInv E s s' R U S M part blk γ ε K N) :
@@ -661,9 +661,66 @@ theorem colouringInv_final {V ι : Type*} [Fintype V] [DecidableEq V] [Decidable
     exact (hNnear h).1 u hu
   · exact (hNnear h).2 c (blk c).isLt
 
-/-- **The main colouring lemma for fixed constants.** The deterministic core of Lemma 8.2: for
-explicit constants satisfying the listed numerical conditions, Lemma 8.1 and Lemmas 7.6 and 7.7
-for $n$-vertex hypergraphs give the matchings of Lemma 8.2. -/
+/-- **The main colouring lemma for fixed constants.** Let $n$, $D$, $K$, $r$ be integers and
+$\rho, \varepsilon, \gamma, \kappa, \xi, \beta$ reals with $\rho, \varepsilon, \gamma, \xi \in
+(0, 1)$, $0 < \kappa \le \gamma/16$, $\beta > 0$, $\sqrt\beta \le \gamma/2$, $\sqrt\beta \le 1/4$,
+$K > 0$, $K \ge 2/\kappa$, $\sqrt\beta \le 1/(2K)$, $4K \le D \le n$,
+$n^{1/2} \le D/(2K)$, $\kappa n \ge 2$, $2n + 3 \le n^{\log n}$ ($\log$ the natural logarithm)
+and $2nK \exp\bigl(-\beta^2 (D/(2K))^2 / D\bigr) < 1$. Assume the following instances, for
+this $n$, of results of Kang, Kelly, Kühn, Methuku and Osthus, with $G$, $U$, $d_{s'}$ and
+$V(M)$ as below.
+
+* Lemma 8.1 with constants $\kappa$, $\gamma/4$, $r$, $\sqrt\beta$: for every integer $D'$ with
+  $n^{1/2} \le D' \le n$ and all data as in Lemma 8.1 on a set of $n$ vertices (with
+  $\sqrt\beta$ in place of $\beta$ and $D'$ in place of $D$), there are pairwise disjoint
+  matchings $N_1, \dots, N_{D'} \subseteq s$ with $M_i \subseteq N_i$,
+  $N_i \setminus M_i \subseteq s'$, $\bigl||F \setminus V(N_i)| - \tfrac{\gamma}{4}|F|\bigr| \le
+  \kappa n$ for $F \in \mathcal F_V$, and $|F \setminus \bigcup_j N_j| \le \tfrac{\gamma}{4}|F|
+  + \kappa \max(|F|, D')$ for $F \in \mathcal F_E$.
+* Lemma 7.6 with constants $\rho, \varepsilon, \gamma/4, \kappa, \xi$: for every linear
+  multi-hypergraph on a set of $n$ vertices, every $R \subseteq E(G)$, every integer
+  $k \le \kappa n$ and pairwise disjoint matchings $N_1, \dots, N_k$ each with
+  $(H, N_i, R, \emptyset)$ $(\rho, \varepsilon, \gamma/4, \kappa, \xi)$-absorbable by
+  pseudorandomness (Definition 7.5 of the paper), if $|U| \le n/100$ there are pairwise
+  disjoint matchings $N'_i \supseteq N_i$ whose new edges are in $R$ and which all cover $U$.
+* Lemma 7.7 with the same constants: as for Lemma 7.6, but for $S \subseteq U$ with
+  $|S| \ge \gamma n/4$ if $|U| > (1 - 2\varepsilon) n$, each $(H, N_i, R, S)$ absorbable by
+  pseudorandomness and $|U| \ge n/100$, giving perfect coverage of $U$ if
+  $|U| \le (1 - 2\varepsilon) n$ and nearly-perfect coverage of $U$ with defects in $S$
+  otherwise.
+
+Let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on a set $V$ of $n$ vertices: a family
+of subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct
+$i, j \in s$. Write $G$ for the graph of the two-vertex edges of $H$, $U$ for the set of vertices
+of degree at least $(1 - \varepsilon) n$ in $G$, $d_{s'}(w)$ for the number of $i \in s'$ with
+$w \in E_i$, and $V(M) = \bigcup_{j \in M} E_j$ for a set $M$ of indices. Matchings are sets of
+indices whose edges are pairwise disjoint, and an edge $E_j$ is in $R$ when its vertex set is an
+edge of the graph $R$. Suppose that
+
+* (C1) $S \subseteq U$, with $|S| \ge D + \gamma n$ if $|U| > (1 - 2\varepsilon) n$;
+* (C2) $R \subseteq E(G)$ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber (Definition 7.2 of the
+  paper) for some family $\mathcal V$ of vertex sets with $U, V \in \mathcal V$;
+* (C3) $s' \subseteq s$, and for $i \in s'$ the edge $E_i$ is not in $R$ and has at most $r$
+  vertices; $|d_{s'}(w) - D| \le \beta D$ for every $w \in V$;
+* (C4) $M_1, \dots, M_D \subseteq s \setminus s'$ are pairwise disjoint matchings with no edge in
+  $R$ and $|V(M_i)| \le \beta D$, such that every $E_e$, $e \in s'$, meets $V(M_i)$ for at most
+  $\beta D$ indices $i$.
+
+Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such that
+
+* (8.2.1) $M_i \subseteq N_i$, and every $j \in N_i \setminus M_i$ lies in $s'$ or has $E_j$ in
+  $R$;
+* (8.2.2) for every vertex $w$, at most $\gamma D$ indices $j \in \bigcup_k N_k$ have $E_j$ in
+  $R$ and $w \in E_j$, and at most $\gamma D$ indices $j \in s' \setminus \bigcup_k N_k$ have
+  $w \in E_j$;
+* (8.2.3) if $|U| \le (1 - 2\varepsilon) n$, every $N_i$ covers $U$ (perfect coverage);
+  otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
+  one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
+
+This deterministic core of Lemma 8.2 is derived here; it does not need $D \ge n^{2/3}$.
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.2. -/
 theorem colouring_core {n D K r : ℕ} {ρ ε γ κ ξ β : ℝ}
     (h81n : ∀ D : ℕ, (n : ℝ) ^ (1 / 2 : ℝ) ≤ D → D ≤ n →
       ∀ (V : Type) [Fintype V] [DecidableEq V], Fintype.card V = n →
@@ -836,7 +893,8 @@ theorem colouring_core {n D K r : ℕ} {ρ ε γ κ ξ β : ℝ}
   exact ⟨N, hfin⟩
 
 /-- For $n \ge 9$, $2n + 3 \le n^{\log n}$. -/
-theorem two_mul_add_three_le_rpow_log {n : ℝ} (hn : 9 ≤ n) : 2 * n + 3 ≤ n ^ Real.log n := by
+private theorem two_mul_add_three_le_rpow_log {n : ℝ}
+    (hn : 9 ≤ n) : 2 * n + 3 ≤ n ^ Real.log n := by
   have hn0 : 0 < n := by linarith
   have hlog : 2 ≤ Real.log n := by
     rw [Real.le_log_iff_exp_le hn0]
@@ -847,20 +905,55 @@ theorem two_mul_add_three_le_rpow_log {n : ℝ} (hn : 9 ≤ n) : 2 * n + 3 ≤ n
   calc 2 * n + 3 ≤ n ^ (2 : ℝ) := by rw [Real.rpow_two]; nlinarith
     _ ≤ n ^ Real.log n := Real.rpow_le_rpow_of_exponent_le (by linarith) hlog
 
-/-- **Lemma 8.2 (main colouring lemma), from Lemmas 8.1, 7.6 and 7.7.** Assume Lemmas 8.1, 7.6
-and 7.7. For constants $0 < 1/n_0 \ll 1/r, \xi, \beta \ll \gamma \ll \varepsilon, \rho \ll 1$,
-$n \ge n_0$ and an integer $D \in [n^{2/3}, n]$: let $H$ be a linear multi-hypergraph on $n$
-vertices and (C1) $S \subseteq U$ with $|S| \ge D + \gamma n$ if $|U| > (1 - 2\varepsilon) n$,
-(C2) $R \subseteq E(G)$ a $(\rho, \gamma, \xi, \varepsilon)$-absorber for some $\mathcal V$ with
-$U, V(H) \in \mathcal V$, (C3) $H' \subseteq H \setminus R$ with edges of at most $r$ vertices and
-$d_{H'}(w) = (1 \pm \beta) D$ for every $w$, (C4) $M_1, \dots, M_D$ edge-disjoint matchings in
-$H \setminus (H' \cup R)$ with $|V(M_i)| \le \beta D$ such that every edge of $H'$ meets
-$V(M_i)$ for at most $\beta D$ indices $i$. Then there are edge-disjoint matchings
-$N_1, \dots, N_D$ in $H$ with (8.2.1) $N_i \supseteq M_i$ and $N_i \setminus M_i \subseteq H' \cup
-R$, (8.2.2) $|E_R(w) \cap \bigcup_k N_k| \le \gamma D$ and $|E_{H'}(w) \setminus \bigcup_k N_k|
-\le \gamma D$ for every $w$, and (8.2.3) perfect coverage of $U$ if
-$|U| \le (1 - 2\varepsilon) n$, nearly-perfect coverage of $U$ with defects in $S$ otherwise
-(Kang, Kelly, Kühn, Methuku and Osthus, Lemma 8.2). -/
+/-- **Main colouring lemma (Lemma 8.2), from Lemmas 8.1, 7.6 and 7.7.** Assume Lemma 8.1 (in the
+form: for $\kappa, \gamma$ small, then $r$ large and $\beta$ small, then $n$ large, and $n^{1/2} \le
+D \le n$, the matchings $M_1, \dots, M_D$ extend by edges of $s'$ to $(\gamma, \kappa)$-pseudorandom
+matchings covering all but $\gamma |F| + \kappa \max(|F|, D)$ edges of each $F \in \mathcal F_E$),
+Lemma 7.6 (with $G$, $U$ as below, in the form: for $\rho, \varepsilon$ small, then $\gamma$, then
+$\kappa$, then $\xi$ small and $n$ large, if $|U| \le n/100$ then pairwise disjoint matchings $N_1,
+\dots, N_k$, $k \le \kappa n$, of a linear multi-hypergraph on $n$ vertices, each with $(H, N_i, R,
+\emptyset)$ absorbable by pseudorandomness, extend by edges in $R \subseteq E(G)$ to matchings with
+perfect coverage of $U$) and Lemma 7.7 (in the form: under the same quantifiers, if $|U| \ge n/100$
+and $S \subseteq U$ has $|S| \ge \gamma n$ when $|U| > (1 - 2\varepsilon) n$, such matchings with
+each $(H, N_i, R, S)$ absorbable by pseudorandomness extend by edges in $R$ to matchings with
+perfect coverage of $U$ if $|U| \le (1 - 2\varepsilon) n$ and nearly-perfect coverage with defects
+in $S$ otherwise). Then Lemma 8.2 holds in the following form.
+
+There are $\varepsilon_0, \rho_0 > 0$ such that for all $\varepsilon \in (0, \varepsilon_0)$
+and $\rho \in (0, \rho_0)$ there is $\gamma_0 > 0$ such that for all $\gamma \in (0, \gamma_0)$
+there are $r_0$, $\xi_0 > 0$ and $\beta_0 > 0$ such that for all integers $r \ge r_0$ and all
+$\xi \in (0, \xi_0)$, $\beta \in (0, \beta_0)$ there is $n_0$ such that for all $n \ge n_0$ and
+every integer $D$ with $n^{2/3} \le D \le n$ the following holds.
+Let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on a set $V$ of $n$ vertices: a family
+of subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct
+$i, j \in s$. Write $G$ for the graph of the two-vertex edges of $H$, $U$ for the set of vertices
+of degree at least $(1 - \varepsilon) n$ in $G$, $d_{s'}(w)$ for the number of $i \in s'$ with
+$w \in E_i$, and $V(M) = \bigcup_{j \in M} E_j$ for a set $M$ of indices. Matchings are sets of
+indices whose edges are pairwise disjoint, and an edge $E_j$ is in $R$ when its vertex set is an
+edge of the graph $R$. Suppose that
+
+* (C1) $S \subseteq U$, with $|S| \ge D + \gamma n$ if $|U| > (1 - 2\varepsilon) n$;
+* (C2) $R \subseteq E(G)$ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber (Definition 7.2 of the
+  paper) for some family $\mathcal V$ of vertex sets with $U, V \in \mathcal V$;
+* (C3) $s' \subseteq s$, and for $i \in s'$ the edge $E_i$ is not in $R$ and has at most $r$
+  vertices; $|d_{s'}(w) - D| \le \beta D$ for every $w \in V$;
+* (C4) $M_1, \dots, M_D \subseteq s \setminus s'$ are pairwise disjoint matchings with no edge in
+  $R$ and $|V(M_i)| \le \beta D$, such that every $E_e$, $e \in s'$, meets $V(M_i)$ for at most
+  $\beta D$ indices $i$.
+
+Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such that
+
+* (8.2.1) $M_i \subseteq N_i$, and every $j \in N_i \setminus M_i$ lies in $s'$ or has $E_j$ in
+  $R$;
+* (8.2.2) for every vertex $w$, at most $\gamma D$ indices $j \in \bigcup_k N_k$ have $E_j$ in
+  $R$ and $w \in E_j$, and at most $\gamma D$ indices $j \in s' \setminus \bigcup_k N_k$ have
+  $w \in E_j$;
+* (8.2.3) if $|U| \le (1 - 2\varepsilon) n$, every $N_i$ covers $U$ (perfect coverage);
+  otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
+  one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.2. -/
 theorem lemma_8_2_of_lemma_8_1 (h81 : Lemma81Statement) (h76 : Lemma76Statement)
     (h77 : Lemma77Statement) : Lemma82Statement := by
   have small : ∀ c : ℝ, 0 < c → ∀ᶠ x in 𝓝[>] (0 : ℝ), 0 < x ∧ x < c := fun c hc =>
@@ -972,9 +1065,57 @@ theorem lemma_8_2_of_lemma_8_1 (h81 : Lemma81Statement) (h76 : Lemma76Statement)
     hκ0 hκγ.le hβ0 hβγ hβ4 hK0 hKκ hβK hD4K hD2 hDsq hκn (two_mul_add_three_le_rpow_log hn9r)
     hexp hV E s hlin S hSU hSc R 𝒱 hRG hU𝒱 huniv hRabs s' hs' hs'R hdeg M hM hMR hMc hMe
 
-/-- **Lemma 8.2 (main colouring lemma), from Corollary 4.3 and Lemmas 7.6 and 7.7.** Lemma 8.2
-of Kang, Kelly, Kühn, Methuku and Osthus, assuming Corollary 4.3 (through Lemma 8.1) and
-Lemmas 7.6 and 7.7; see `lemma_8_2_of_lemma_8_1` for the statement. -/
+/-- **Main colouring lemma (Lemma 8.2), from Corollary 4.3 and Lemmas 7.6 and 7.7.** Assume
+Corollary 4.3 (in the form: for $r \ge 2$, $\kappa, \gamma \in (0, 1)$ and all sufficiently large
+$n$, every $r$-uniform linear hypergraph on $n$ vertices with all degrees within $\kappa D$ of a
+real $D \ge n^{1/100}$, and every family $\mathcal F$ of vertex sets with $|\mathcal F| \le n^{2
+\log n}$, admit a matching $M$ with $\bigl||S \setminus V(M)| - \gamma |S|\bigr| \le 4\kappa |S|$
+for all $S \in \mathcal F$ with $|S| \ge D^{1/20}$), Lemma 7.6 (with $G$, $U$ as below, in the form:
+for $\rho, \varepsilon$ small, then $\gamma$, then $\kappa$, then $\xi$ small and $n$ large, if $|U|
+\le n/100$ then pairwise disjoint matchings $N_1, \dots, N_k$, $k \le \kappa n$, of a linear
+multi-hypergraph on $n$ vertices, each with $(H, N_i, R, \emptyset)$ absorbable by pseudorandomness,
+extend by edges in $R \subseteq E(G)$ to matchings with perfect coverage of $U$) and Lemma 7.7 (in
+the form: under the same quantifiers, if $|U| \ge n/100$ and $S \subseteq U$ has $|S| \ge \gamma n$
+when $|U| > (1 - 2\varepsilon) n$, such matchings with each $(H, N_i, R, S)$ absorbable by
+pseudorandomness extend by edges in $R$ to matchings with perfect coverage of $U$ if $|U| \le (1 -
+2\varepsilon) n$ and nearly-perfect coverage with defects in $S$ otherwise). Then Lemma 8.2 holds in
+the following form (Lemma 8.1 is derived from Corollary 4.3 on the page of the nibble lemma).
+
+There are $\varepsilon_0, \rho_0 > 0$ such that for all $\varepsilon \in (0, \varepsilon_0)$
+and $\rho \in (0, \rho_0)$ there is $\gamma_0 > 0$ such that for all $\gamma \in (0, \gamma_0)$
+there are $r_0$, $\xi_0 > 0$ and $\beta_0 > 0$ such that for all integers $r \ge r_0$ and all
+$\xi \in (0, \xi_0)$, $\beta \in (0, \beta_0)$ there is $n_0$ such that for all $n \ge n_0$ and
+every integer $D$ with $n^{2/3} \le D \le n$ the following holds.
+Let $H = (E_i)_{i \in s}$ be a linear multi-hypergraph on a set $V$ of $n$ vertices: a family
+of subsets of $V$ indexed by a finite set $s$ with $|E_i \cap E_j| \le 1$ for distinct
+$i, j \in s$. Write $G$ for the graph of the two-vertex edges of $H$, $U$ for the set of vertices
+of degree at least $(1 - \varepsilon) n$ in $G$, $d_{s'}(w)$ for the number of $i \in s'$ with
+$w \in E_i$, and $V(M) = \bigcup_{j \in M} E_j$ for a set $M$ of indices. Matchings are sets of
+indices whose edges are pairwise disjoint, and an edge $E_j$ is in $R$ when its vertex set is an
+edge of the graph $R$. Suppose that
+
+* (C1) $S \subseteq U$, with $|S| \ge D + \gamma n$ if $|U| > (1 - 2\varepsilon) n$;
+* (C2) $R \subseteq E(G)$ is a $(\rho, \gamma, \xi, \varepsilon)$-absorber (Definition 7.2 of the
+  paper) for some family $\mathcal V$ of vertex sets with $U, V \in \mathcal V$;
+* (C3) $s' \subseteq s$, and for $i \in s'$ the edge $E_i$ is not in $R$ and has at most $r$
+  vertices; $|d_{s'}(w) - D| \le \beta D$ for every $w \in V$;
+* (C4) $M_1, \dots, M_D \subseteq s \setminus s'$ are pairwise disjoint matchings with no edge in
+  $R$ and $|V(M_i)| \le \beta D$, such that every $E_e$, $e \in s'$, meets $V(M_i)$ for at most
+  $\beta D$ indices $i$.
+
+Then there are pairwise disjoint matchings $N_1, \dots, N_D \subseteq s$ such that
+
+* (8.2.1) $M_i \subseteq N_i$, and every $j \in N_i \setminus M_i$ lies in $s'$ or has $E_j$ in
+  $R$;
+* (8.2.2) for every vertex $w$, at most $\gamma D$ indices $j \in \bigcup_k N_k$ have $E_j$ in
+  $R$ and $w \in E_j$, and at most $\gamma D$ indices $j \in s' \setminus \bigcup_k N_k$ have
+  $w \in E_j$;
+* (8.2.3) if $|U| \le (1 - 2\varepsilon) n$, every $N_i$ covers $U$ (perfect coverage);
+  otherwise every vertex of $U$ is missed by at most one $N_i$, and every $N_i$ misses at most
+  one vertex of $U$, which lies in $S$ (nearly-perfect coverage with defects in $S$).
+
+Source: D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the
+Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), Lemma 8.2. -/
 theorem lemma_8_2 (h43 : Cor43Statement) (h76 : Lemma76Statement) (h77 : Lemma77Statement) :
     Lemma82Statement :=
   lemma_8_2_of_lemma_8_1 (lemma_8_1 h43) h76 h77
