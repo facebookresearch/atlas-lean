@@ -18,19 +18,21 @@ For a finite channel whose rows are permutations of one another and whose column
 constant, the uniform input attains the maximum mutual information. This is a statement
 about maximization over input laws, not a proof of the operational channel coding theorem.
 
-The weakly symmetric result is Cover and Thomas, *Elements of Information Theory*,
-2nd ed., Wiley, 2006, §7.2, Theorem 7.2.1. The binary symmetric and erasure examples follow
-Polyanskiy and Wu, *Information Theory: From Coding to Learning*, §19.3. Entropies are in bits.
+Source: T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006.
+The weakly symmetric formula is proved here. For the binary symmetric and erasure examples see
+Polyanskiy and Wu, *Information Theory: From Coding to Learning*, 16 August 2024, §19.3,
+pp. 379–380. Entropies are in bits.
 -/
 
 namespace InformationTheory
 
 open scoped BigOperators ENNReal
 
-private noncomputable def channelJoint {α β : Type*} (W : α → PMF β) (p : PMF α) :
+-- Joint input-output law of a discrete memoryless channel.
+@[expose] public noncomputable def channelJoint {α β : Type*} (W : α → PMF β) (p : PMF α) :
     PMF (α × β) := p.bind fun x => (W x).map (Prod.mk x)
 
-private theorem channelJoint_apply {α β : Type*} (W : α → PMF β) (p : PMF α)
+public theorem channelJoint_apply {α β : Type*} (W : α → PMF β) (p : PMF α)
     (x : α) (y : β) : channelJoint W p (x, y) = p x * W x y := by
   classical
   rw [channelJoint, PMF.bind_apply, tsum_eq_single x]
@@ -42,7 +44,7 @@ private theorem channelJoint_apply {α β : Type*} (W : α → PMF β) (p : PMF 
   · intro a ha
     simp [PMF.map_apply, Ne.symm ha]
 
-private theorem channelJoint_fst {α β : Type*} (W : α → PMF β) (p : PMF α) :
+public theorem channelJoint_fst {α β : Type*} (W : α → PMF β) (p : PMF α) :
     (channelJoint W p).map Prod.fst = p := by
   rw [channelJoint, PMF.map_bind]
   calc
@@ -106,8 +108,8 @@ private theorem uniform_of_constant_mass {α : Type*} [Fintype α] [Nonempty α]
 channel `W` is a permutation of its row at `a₀` and all column sums are equal, the maximum
 input-output mutual information is `log₂ (card β) - H(W a₀)`. The uniform input attains it.
 
-Source: T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006,
-§7.2, Theorem 7.2.1. -/
+Source: T. M. Cover and J. A. Thomas, *Elements of Information Theory*, 2nd ed., Wiley, 2006.
+The row-permutation and equal-column-sum formula, including uniform attainment, is proved here. -/
 public theorem weaklySymmetric_finiteMutualInformation_max {α β : Type*}
     [Fintype α] [Nonempty α] [Fintype β] (W : α → PMF β) (a₀ : α)
     (hRow : ∀ a, ∃ e : β ≃ β, W a = (W a₀).map e)
