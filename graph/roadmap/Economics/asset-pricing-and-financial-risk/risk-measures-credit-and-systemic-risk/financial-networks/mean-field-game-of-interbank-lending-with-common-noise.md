@@ -11,14 +11,14 @@ subject to $dX_t$ $= [a (m_t - X_t) + \alpha_t] \, dt$ $+ \sigma (\rho \, dW^0_t
 **Theorem.** Let $\eta$ solve $\dot\eta_t = 2(a + q)\eta_t + \eta_t^2 - (\epsilon - q^2)$ with $\eta_T = c$ on $[0, T]$.
 
 1. $m_t = E[\xi] + \rho \sigma W^0_t$ and $\hat\alpha_t = (q + \eta_t)(m_t - X_t)$ form a mean-field game equilibrium.
-2. $\eta$ is the pointwise limit as $N \to \infty$ of the closed-loop function $\eta^{(N)}$ of the [mean-field game of interbank lending](mean-field-game-of-interbank-lending-and-systemic-risk.md), so $\hat\alpha$ is the limit of the finite-$N$ closed-loop equilibrium strategies.
+2. $\eta$ is the pointwise limit as $N \to \infty$ of the closed-loop function $\eta^{(N)}$ of the [mean-field game of interbank lending](interbank-lending-closed-loop-nash-equilibrium.md), so $\hat\alpha$ is the limit of the finite-$N$ closed-loop equilibrium strategies.
 3. The optimal control of the McKean–Vlasov dynamics $dX_t = [a(E[X_t] - X_t) + \alpha(t, X_t)] \, dt + \sigma \, dW_t$ under the same costs has the same feedback ($\rho = 0$): here the mean-field game equilibrium and the McKean–Vlasov optimum coincide.
 
 
 ## Depends on
 
 - [Interbank lending game and the systemic event](interbank-lending-game-and-the-systemic-event.md): the costs and dynamics.
-- [Mean-field game of interbank lending and systemic risk](mean-field-game-of-interbank-lending-and-systemic-risk.md): the finite-$N$ equilibria.
+- [Mean-field game of interbank lending and systemic risk](interbank-lending-closed-loop-nash-equilibrium.md): the finite-$N$ equilibria.
 
 ## Proof depends on
 

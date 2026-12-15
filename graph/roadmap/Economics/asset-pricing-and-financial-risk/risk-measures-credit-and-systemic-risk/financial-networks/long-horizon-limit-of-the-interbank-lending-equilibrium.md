@@ -1,6 +1,6 @@
 # Long-horizon limit of the interbank lending equilibrium
 
-Consider the [interbank lending game](interbank-lending-game-and-the-systemic-event.md) with $a \ge 0$, $q > 0$, $q^2 \le \epsilon$, terminal value $c = 0$ and $N \ge 1$, and the closed-loop function $\eta = \eta^{(T)}$ and the open-loop function $\varphi = \varphi^{(T)}$ of the [mean-field game](mean-field-game-of-interbank-lending-and-systemic-risk.md) on the horizon $T$, given by the [explicit solutions of the Riccati equations](riccati-equations-of-the-interbank-lending-game-have-unique-solutions.md).
+Consider the [interbank lending game](interbank-lending-game-and-the-systemic-event.md) with $a \ge 0$, $q > 0$, $q^2 \le \epsilon$, terminal value $c = 0$ and $N \ge 1$, and the closed-loop function $\eta = \eta^{(T)}$ and the open-loop function $\varphi = \varphi^{(T)}$ of the [mean-field game](interbank-lending-closed-loop-nash-equilibrium.md) on the horizon $T$, given by the [explicit solutions of the Riccati equations](riccati-equations-of-the-interbank-lending-game-have-unique-solutions.md).
 
 **Theorem.** For every fixed $t$, $\eta^{(T)}_t \to \bar\eta$ and $\varphi^{(T)}_t \to \bar\varphi$ as $T \to \infty$, with the constants below; hence the effective lending rate $a + q + (1 - 1/N)\eta_t$ converges to the constant $a + q + (1 - 1/N)\bar\eta$, and likewise for $\varphi$.
 
@@ -12,7 +12,7 @@ $$
 ## Depends on
 
 - [Riccati equations of the interbank lending game have explicit solutions](riccati-equations-of-the-interbank-lending-game-have-unique-solutions.md): the solutions and their explicit form.
-- [Mean-field game of interbank lending and systemic risk](mean-field-game-of-interbank-lending-and-systemic-risk.md): the functions $\eta$ and $\varphi$ and the effective lending rate.
+- [Mean-field game of interbank lending and systemic risk](interbank-lending-closed-loop-nash-equilibrium.md): the functions $\eta$ and $\varphi$ and the effective lending rate.
 
 ## Proof depends on
 
