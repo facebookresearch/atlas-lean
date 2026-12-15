@@ -24,8 +24,9 @@ as ideals of $T^{-1}R$. On the left the root is taken in the localized ring; on 
 
 ## Expansion
 
+- Define a flat ring map (Stacks, Tag 00HB).
 - Prove that the Frobenius endomorphism $F:R\to R$, $F(x)=x^p$, of a regular ring of prime characteristic $p$ is flat (Blickle, Mustață and Smith, §2.1, proof of Lemma 2.7(1)).
-- Prove that $S^{-1}(\mathfrak a^{[q]})=(S^{-1}\mathfrak a)^{[q]}$ for every ideal $\mathfrak a$ of $R$ and every multiplicatively closed subset $S$ of $R$ (Blickle, Mustață and Smith, §2.1, proof of Lemma 2.7(1)).
+- Prove that the [Frobenius power](bracket-power.md) satisfies $T^{-1}(\mathfrak a^{[q]})=(T^{-1}\mathfrak a)^{[q]}$ for every ideal $\mathfrak a$ of $R$ and every multiplicatively closed subset $T$ of $R$ (Blickle, Mustață and Smith, §2.1, proof of Lemma 2.7(1)).
 
 ## Related results
 
