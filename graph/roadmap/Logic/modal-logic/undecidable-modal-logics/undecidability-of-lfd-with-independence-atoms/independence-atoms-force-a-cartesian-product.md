@@ -10,7 +10,7 @@ is true at some assignment in $A$, then for all $d \in \mathrm{Val}(x)$, $e \in 
 
 ## Remarks
 
-The source introduces the formula "$\mathsf{A}(I_x y \wedge I_{\{x,y\}} z)$, where $\mathsf{A}$ is the universal modality, available in LFD." and states: "Let us show that every model of this formula is a full Cartesian product. Suppose that $x$ takes value $d$ at some assignment in $\mathbf{M}$, $y$ can take $e$, and $z$ can take $f$." Its argument ends: "But since also $I_{\{x,y\}} z$ holds everywhere, there must also be an assignment $u$ with $u(x) = d$, $u(y) = e$, $u(z) = f$." (p. 982). It defines "$\mathsf{A}\varphi := \mathbb{D}_\emptyset\varphi$ (universal modality)" (p. 954) and writes "when either $X$ or $Y$ are singletons, notation simplifies to $I_X y$, $I_x y$, etc." (p. 981).
+The source's claims beyond the statement above. The source introduces the formula in the proof of Theorem 6.10, noting that the universal modality is available in LFD, and shows in a few lines that every model of it is a full Cartesian product: from an assignment that gives $x$ the value $d$, the atom $I_x y$, which holds at every assignment, yields one that also gives $y$ the value $e$, and the atom $I_{\{x, y\}} z$ then yields one that also gives $z$ the value $f$ (Section 6.3, p. 982).
 
 ## Depends on
 

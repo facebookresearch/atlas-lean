@@ -1,6 +1,6 @@
 # Undecidability of the logic of functional dependence with independence atoms
 
-Adding the independence atoms $I_X y$ to the logic of functional dependence LFD gives a logic LFDI whose validity problem is undecidable, by a reduction from satisfiability for the three-variable fragment of many-sorted first-order logic. The reduction replaces each quantifier $\exists u$ over the variables $x$, $y$, $z$ by the existential dependence modality that keeps the other two variables fixed, and adds the formula $\mathsf{A}(I_x y \wedge I_{\{x, y\}} z)$, which forces the values of $x$, $y$, $z$ to form a full Cartesian product of their ranges.
+Adding the independence atoms $I_X y$ to the logic of functional dependence LFD gives a logic LFDI whose validity problem is undecidable, by a reduction from satisfiability of three-variable formulas in many-sorted first-order logic. The reduction replaces each quantifier $\exists u$ over the variables $x$, $y$, $z$ by the existential dependence modality that keeps the other two variables fixed, and adds the formula $\mathsf{A}(I_x y \wedge I_{\{x, y\}} z)$, which forces the values of $x$, $y$, $z$ to form a full Cartesian product of their ranges.
 
 - [The three-variable fragment of many-sorted first-order logic](three-variable-many-sorted-first-order-logic.md)
 - [Translation of three-variable many-sorted formulas into LFD](translation-of-three-variable-formulas-into-lfd.md)

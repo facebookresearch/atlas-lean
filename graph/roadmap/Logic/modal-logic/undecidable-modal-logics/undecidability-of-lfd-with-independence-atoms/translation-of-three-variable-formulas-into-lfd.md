@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source writes: "Formulas $\varphi$ of the latter language with variables $x, y, z$ can be translated into formulas $\tau(\varphi)$ of LFD as indicated at several places earlier on, replacing first-order quantifiers $\exists u\psi$ by existential LFD modalities $\mathbb{E}_{\{x,y,z\}-\{u\}}\tau(\psi)$." (p. 982), and, of the same reduction for the Stepwise axiom, "In particular, one just replaces first-order quantifiers $\exists u$ by their obvious LFD-counterparts $\mathbb{E}_{\{x,y,z\}-\{u\}}$." (p. 976). It defines "$\mathbb{E}_X\varphi := \neg\mathbb{D}_X\neg\varphi$", with "$s \models \mathbb{E}_X\varphi$ iff $t \models \varphi$ for some $t \in A$ with $s =_X t$" (p. 954). The page adds the clauses for atoms, negation and conjunction, which the source leaves to "as indicated at several places earlier on".
+The source's claims beyond the statement above. The source gives only the clause for quantifiers, in the proof of Theorem 6.10 (Section 6.3, p. 982) and in the proof of Fact 5.16 (Section 5.3, p. 976), and for the other clauses refers to the translations sketched earlier in the paper (p. 982). The page adds the clauses for atoms, negation and conjunction.
 
 ## Depends on
 

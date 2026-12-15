@@ -6,7 +6,7 @@ The page assumes that $V$ is a set of at least three variables, enumerated as $v
 
 ## Remarks
 
-The source states: "Theorem 6.10 The modal logic LFDI is undecidable." (p. 982), where LFDI "consists of LFD extended with the basic independence modalities $I_X y$." (p. 982). Its proof "uses the undecidability of the three-variable fragment of many-sorted first-order logic." (p. 982), whose "satisfiability problem is known to be undecidable, [45]." (p. 976), where [45] is "Henkin, L., Monk, D., Tarski, A. (1971). Cylindric algebra Part I. Amsterdam: North-Holland." (p. 1004). It states the decidability of LFD as "Theorem 4.11 Validity for formulas of LFD on dependence models is decidable." (p. 969). The source fixes neither the vocabulary nor a coding of formulas, and does not define undecidability; the page adds the vocabulary, the coding, and the reading of "LFDI is undecidable" as the undecidability of validity above.
+The source's claims beyond the statement above. The source proves the theorem by a reduction from satisfiability of three-variable formulas in many-sorted first-order logic (p. 982), a problem it calls undecidable with a citation of L. Henkin, D. Monk and A. Tarski, *Cylindric algebras, Part I*, North-Holland, 1971 (Section 5.3, p. 976; reference [45], p. 1004). It proves that validity of LFD formulas on dependence models is decidable (Theorem 4.11, p. 969), and it presents Theorem 6.10 as showing that independence makes the logic harder than LFD (p. 982). The source fixes neither the vocabulary nor a coding of formulas, and does not define undecidability; the page adds the vocabulary, the coding, and the reading of the theorem as the undecidability of validity above.
 
 ## Depends on
 

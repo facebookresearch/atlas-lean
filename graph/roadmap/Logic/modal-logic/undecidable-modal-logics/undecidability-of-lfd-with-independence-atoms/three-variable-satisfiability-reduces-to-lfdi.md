@@ -10,7 +10,7 @@ is true at some admissible assignment of some dependence model.
 
 ## Remarks
 
-The source states: "Now it is immediate that any three-variable first-order formula $\varphi$ is satisfiable iff the matching LFDI formula $\tau(\varphi) \wedge \mathsf{A}(I_x y \wedge I_{\{x,y\}} z)$ is satisfiable." (p. 982), in a proof that "uses the undecidability of the three-variable fragment of many-sorted first-order logic." (p. 982); of the analogous reduction for the Stepwise axiom it writes: "It follows that satisfiability of first-order formulas in the many-sorted three-variable fragment reduces to satisfiability of LFD formulas in the preceding Cartesian models." (p. 976). The page adds the many-sorted reading of the satisfiability of a "three-variable first-order formula" in the first quotation.
+The source's claims beyond the statement above. The source calls the equivalence immediate once the Cartesian product is forced, and states it for three-variable first-order formulas without saying in which sense they are satisfiable (Section 6.3, p. 982); its proof starts from the undecidability of the many-sorted three-variable fragment (p. 982), and it states the analogous reduction for the Stepwise axiom, from the many-sorted fragment to the Cartesian dependence models of Fact 5.15 (Section 5.3, p. 976). The page reads the satisfiability of $\varphi$ in the many-sorted sense.
 
 ## Depends on
 
