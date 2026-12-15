@@ -29,8 +29,8 @@ time with derivatives that exist in the classical sense: it asks for the partial
 `y_x, y_xx, y_xxx, y_xxxx, y_t, y_tt` as functions and for the corresponding `HasDerivAt` and
 `HasDerivWithinAt` facts, never for a value of `deriv` or `iteratedDeriv` alone, which would also
 be defined for a function that has no such derivative. Nothing beyond the source is assumed of `f`
-or of `y`: there is no smoothness assumption on `f`, no continuity of `y` up to `t = 0`, and no
-extension of `y` to `t < 0`.
+or of `y`: there is no smoothness assumption on `f`, no assumption of joint continuity in space
+and time at `t = 0` beyond the stated derivative conditions, and no extension of `y` to `t < 0`.
 
 The one explicit family of solutions proved here is the sine mode
 `y(x, t) = sin(kπx) cos(k²π²a²t)` with initial shape `sin(kπx)`. No solution formula for general `f`
@@ -41,11 +41,15 @@ is claimed, and neither uniqueness nor existence for a given `f`.
 - `HingedBeam.IsHingedBeamSolution`: the initial-boundary value problem.
 - `HingedBeam.isHingedBeamSolution_sinMode`: the `k`-th sine mode is a solution with initial shape
   `sin(kπx)`.
+- `HingedBeam.IsHingedBeamSolution.curvature_eq`,
+  `HingedBeam.IsHingedBeamSolution.beamEquation_eq`: the second derivative at the ends and the
+  beam equation, read off from any smooth function that agrees with the solution.
 
 ## iii. Table of contents
 
 - A. The initial-boundary value problem
 - B. The sine modes
+- C. The derivatives of a solution are determined
 
 ## iv. References
 
@@ -104,14 +108,14 @@ def IsHingedBeamSolution (a : ℝ) (f : ℝ → ℝ) (y : ℝ → ℝ → ℝ) :
 /-! ## B. The sine modes -/
 
 /-- The derivative of `u ↦ sin (c * u)`. -/
-private lemma hasDerivAt_sin_mul (c s : ℝ) :
+lemma hasDerivAt_sin_mul (c s : ℝ) :
     HasDerivAt (fun u : ℝ => Real.sin (c * u)) (c * Real.cos (c * s)) s := by
   have h : HasDerivAt (fun u : ℝ => c * u) c s := by
     simpa using (hasDerivAt_id s).const_mul c
   exact h.sin.congr_deriv (mul_comm _ _)
 
 /-- The derivative of `u ↦ cos (c * u)`. -/
-private lemma hasDerivAt_cos_mul (c s : ℝ) :
+lemma hasDerivAt_cos_mul (c s : ℝ) :
     HasDerivAt (fun u : ℝ => Real.cos (c * u)) (-(c * Real.sin (c * s))) s := by
   have h : HasDerivAt (fun u : ℝ => c * u) c s := by
     simpa using (hasDerivAt_id s).const_mul c
@@ -120,13 +124,15 @@ private lemma hasDerivAt_cos_mul (c s : ℝ) :
 /-- **The sine modes of the hinged unit beam.** For every `a` and natural number `k`, the function
 `y(x, t) = sin(kπx) cos(k²π²a²t)` solves the hinged unit beam problem with initial shape
 `x ↦ sin(kπx)`: `y_xxxx = (kπ)⁴ y` and `y_tt = -(k²π²a²)² y`, so that `a⁴ y_xxxx + y_tt = 0`;
-`y` and `y_xx = -(kπ)² y` vanish at `x = 0, 1`; and `y_t(x, 0) = 0`. Only these modes are
-claimed, not a solution for a general initial shape.
+`y` and `y_xx = -(kπ)² y` vanish at `x = 0, 1`; and `y_t(x, 0) = 0`. For `k = 0` this is the zero
+solution with initial shape `0`; the modes of the source are those with `k ≥ 1`. Only these modes
+are claimed, not a solution for a general initial shape.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
-(§5.2, p. 283)][lebl2026diffyqs], where the separated solutions
-`sin(nπx) cos(n²π²a²t)` are found. Derived here: the statement that they solve (5.5) with
-`f = sin(nπx)`, which the source uses only through the sine series. -/
+(§5.2, pp. 283–284)][lebl2026diffyqs] gives the separated modes `X_n(x) T_n(t) =
+sin(nπx) cos(n²π²a²t)` for `n ≥ 1`, which satisfy the equation and all the homogeneous conditions
+of (5.5) and have `T_n(0) = 1`. The formal proof, which checks every clause of
+`IsHingedBeamSolution` for them including the existence of the derivatives, is derived here. -/
 lemma isHingedBeamSolution_sinMode (a : ℝ) (k : ℕ) :
     IsHingedBeamSolution a (fun x => Real.sin (k * Real.pi * x))
       (fun x t => Real.sin (k * Real.pi * x) * Real.cos (k ^ 2 * Real.pi ^ 2 * a ^ 2 * t)) := by
@@ -171,5 +177,64 @@ lemma isHingedBeamSolution_sinMode (a : ℝ) (k : ℕ) :
     refine (((hasDerivAt_cos_mul ω 0).const_mul (Real.sin (c * x))).congr_deriv ?_
       ).hasDerivWithinAt
     simp
+
+/-! ## C. The derivatives of a solution are determined -/
+
+/-- **The second derivative at the ends.** Let `y` solve the hinged unit beam problem and `t > 0`.
+If `y(·, t)` agrees on `[0, 1]` with a function `g` that has derivative `g₁` and second derivative
+`g₂` everywhere, then `g₂` vanishes at `0` and at `1`. The solution's own `y_x(·, t)` and
+`y_xx(·, t)` are `g₁` and `g₂` on `[0, 1]`, because derivatives within `[0, 1]` are unique. -/
+lemma IsHingedBeamSolution.curvature_eq {a : ℝ} {f : ℝ → ℝ} {y : ℝ → ℝ → ℝ}
+    (h : IsHingedBeamSolution a f y) {t : ℝ} (ht : 0 < t) {g g₁ g₂ : ℝ → ℝ}
+    (hy : ∀ x ∈ Icc (0 : ℝ) 1, y x t = g x)
+    (h₁ : ∀ x, HasDerivAt g (g₁ x) x) (h₂ : ∀ x, HasDerivAt g₁ (g₂ x) x) :
+    g₂ 0 = 0 ∧ g₂ 1 = 0 := by
+  obtain ⟨yx, yxx, yxxx, yxxxx, yt, ytt, hx1, hx2, -, -, -, -, -, hbc, -⟩ := h
+  have e1 : ∀ x ∈ Icc (0 : ℝ) 1, yx x t = g₁ x := fun x hx =>
+    (uniqueDiffOn_Icc zero_lt_one x hx).eq_deriv _ (hx1 t ht x hx)
+      (((h₁ x).hasDerivWithinAt).congr (fun s hs => hy s hs) (hy x hx))
+  have e2 : ∀ x ∈ Icc (0 : ℝ) 1, yxx x t = g₂ x := fun x hx =>
+    (uniqueDiffOn_Icc zero_lt_one x hx).eq_deriv _ (hx2 t ht x hx)
+      (((h₂ x).hasDerivWithinAt).congr (fun s hs => e1 s hs) (e1 x hx))
+  obtain ⟨-, h0, -, h1⟩ := hbc t ht
+  exact ⟨by rw [← e2 0 ⟨le_rfl, zero_le_one⟩]; exact h0,
+    by rw [← e2 1 ⟨zero_le_one, le_rfl⟩]; exact h1⟩
+
+/-- **The beam equation at a position of `(0, 1)`.** Let `y` solve the hinged unit beam problem,
+`t > 0` and `0 < x < 1`. Suppose `y(·, t)` agrees on `[0, 1]` with a function `g` that has
+derivatives `g₁, g₂, g₃, g₄` of the first four orders everywhere, and `y(x, ·)` agrees on
+`(0, ∞)` with a function `u` that has derivatives `u₁, u₂` of the first two orders everywhere.
+Then `a ^ 4 * g₄ x + u₂ t = 0`. -/
+lemma IsHingedBeamSolution.beamEquation_eq {a : ℝ} {f : ℝ → ℝ} {y : ℝ → ℝ → ℝ}
+    (h : IsHingedBeamSolution a f y) {t : ℝ} (ht : 0 < t) {g g₁ g₂ g₃ g₄ : ℝ → ℝ}
+    (hy : ∀ x ∈ Icc (0 : ℝ) 1, y x t = g x)
+    (h₁ : ∀ x, HasDerivAt g (g₁ x) x) (h₂ : ∀ x, HasDerivAt g₁ (g₂ x) x)
+    (h₃ : ∀ x, HasDerivAt g₂ (g₃ x) x) (h₄ : ∀ x, HasDerivAt g₃ (g₄ x) x)
+    {x : ℝ} (hx : x ∈ Ioo (0 : ℝ) 1) {u u₁ u₂ : ℝ → ℝ}
+    (hu : ∀ s, 0 < s → y x s = u s) (hu₁ : ∀ s, HasDerivAt u (u₁ s) s)
+    (hu₂ : ∀ s, HasDerivAt u₁ (u₂ s) s) :
+    a ^ 4 * g₄ x + u₂ t = 0 := by
+  obtain ⟨yx, yxx, yxxx, yxxxx, yt, ytt, hx1, hx2, hx3, hx4, ht1, ht2, hpde, -, -⟩ := h
+  have e1 : ∀ x ∈ Icc (0 : ℝ) 1, yx x t = g₁ x := fun x hx =>
+    (uniqueDiffOn_Icc zero_lt_one x hx).eq_deriv _ (hx1 t ht x hx)
+      (((h₁ x).hasDerivWithinAt).congr (fun s hs => hy s hs) (hy x hx))
+  have e2 : ∀ x ∈ Icc (0 : ℝ) 1, yxx x t = g₂ x := fun x hx =>
+    (uniqueDiffOn_Icc zero_lt_one x hx).eq_deriv _ (hx2 t ht x hx)
+      (((h₂ x).hasDerivWithinAt).congr (fun s hs => e1 s hs) (e1 x hx))
+  have e3 : ∀ z ∈ Ioo (0 : ℝ) 1, yxxx z t = g₃ z := fun z hz =>
+    (hx3 t ht z hz).unique ((h₃ z).congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (Ioo_mem_nhds hz.1 hz.2)
+        (fun s hs => e2 s (Ioo_subset_Icc_self hs))))
+  have e4 : ∀ z ∈ Ioo (0 : ℝ) 1, yxxxx z t = g₄ z := fun z hz =>
+    (hx4 t ht z hz).unique ((h₄ z).congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (Ioo_mem_nhds hz.1 hz.2) (fun s hs => e3 s hs)))
+  have f1 : ∀ s, 0 < s → yt x s = u₁ s := fun s hs =>
+    (ht1 x hx s hs).unique ((hu₁ s).congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (Ioi_mem_nhds hs) (fun r hr => hu r hr)))
+  have f2 : ytt x t = u₂ t :=
+    (ht2 x hx t ht).unique ((hu₂ t).congr_of_eventuallyEq
+      (Filter.eventuallyEq_of_mem (Ioi_mem_nhds ht) (fun r hr => f1 r hr)))
+  have key := hpde x hx t ht
+  rwa [e4 x hx, f2] at key
 
 end HingedBeam

@@ -15,13 +15,15 @@ public import PhyslibExt.Elasticity.HingedBeamProblem
 
 Concrete consumers of `PhyslibExt.Elasticity.HingedBeamProblem`: the sine mode `k = 1` at `a = 1`
 and the mode `k = 3` at `a = 2` as solutions, their agreement with the simply supported mode of
-`PhyslibExt.Elasticity.BeamModes` at `L = 1`, and two problems that have no solution of the stated
+`PhyslibExt.Elasticity.BeamModes` at `L = 1`, and problems that have no solution of the stated
 kind.
 
 ## i. Overview
 
 These are elaboration and non-vacuity checks, not new results: a solution is accepted, and the
-wrong initial shape or a wrong end condition is rejected.
+wrong initial shape or a wrong end condition is rejected. Three further examples each break exactly
+one clause of the problem, the curvature condition at the ends, the rest velocity or the beam
+equation, while meeting the rest, and are rejected by the derivatives that the problem supplies.
 
 ## ii. Key results
 
@@ -32,6 +34,7 @@ wrong initial shape or a wrong end condition is rejected.
 
 - A. Accepted solutions
 - B. Rejected data
+- C. Each clause of the problem is enforced
 
 ## iv. References
 
@@ -90,5 +93,64 @@ example (a : ℝ) (f : ℝ → ℝ) : ¬ IsHingedBeamSolution a f (fun x _ => x)
   rintro ⟨_, _, _, _, _, _, -, -, -, -, -, -, -, h, -⟩
   have h2 := (h 1 one_pos).2.2.1
   simp at h2
+
+/-! ## C. Each clause of the problem is enforced -/
+
+/-- **The curvature condition.** The static displacement `x (1 - x)`, which is also the initial
+shape, satisfies the beam equation (all its fourth derivatives and its time derivatives vanish) and
+vanishes at both ends, and is at rest. Its second derivative is `-2` at the ends, so it is not a
+solution, whatever `a` is. -/
+example (a : ℝ) :
+    ¬ IsHingedBeamSolution a (fun x => x * (1 - x)) (fun x _ => x * (1 - x)) := by
+  intro h
+  have hg : ∀ x : ℝ, HasDerivAt (fun x : ℝ => x * (1 - x)) (1 - 2 * x) x := fun x =>
+    ((hasDerivAt_id' x).mul ((hasDerivAt_id' x).const_sub 1)).congr_deriv (by ring)
+  have hg₁ : ∀ x : ℝ, HasDerivAt (fun x : ℝ => 1 - 2 * x) (-2) x := fun x =>
+    (((hasDerivAt_id' x).const_mul 2).const_sub 1).congr_deriv (by ring)
+  have := (h.curvature_eq one_pos (g := fun x => x * (1 - x)) (g₁ := fun x => 1 - 2 * x)
+    (g₂ := fun _ => -2) (fun _ _ => rfl) hg hg₁).1
+  norm_num at this
+
+/-- **The rest velocity.** For `a = 1` and the initial shape `0`, the displacement
+`sin (π x) sin (π² t)` satisfies the beam equation, vanishes with its second derivative at the
+ends and starts from the shape `0`, but its right derivative at `t = 0` is `π² sin (π x)`, which
+is not `0` at `x = 1 / 2`. So it is not a solution. -/
+example : ¬ IsHingedBeamSolution 1 (fun _ => 0)
+    (fun x t => Real.sin (Real.pi * x) * Real.sin (Real.pi ^ 2 * t)) := by
+  rintro ⟨_, _, _, _, _, _, -, -, -, -, -, -, -, -, h⟩
+  have hx : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have hs : HasDerivAt (fun s : ℝ => Real.sin (Real.pi ^ 2 * s))
+      (Real.pi ^ 2 * Real.cos (Real.pi ^ 2 * 0)) 0 := hasDerivAt_sin_mul _ _
+  have hd := (hs.const_mul (Real.sin (Real.pi * (1 / 2)))).hasDerivWithinAt (s := Set.Ici 0)
+  have h2 := (uniqueDiffWithinAt_Ici (0 : ℝ)).eq_deriv _ (h _ hx).2 hd
+  have h3 : Real.pi * (1 / 2) = Real.pi / 2 := by ring
+  rw [h3, Real.sin_pi_div_two] at h2
+  simp at h2
+  exact (pow_pos Real.pi_pos 2).ne h2
+
+/-- **The beam equation.** For `a = 1` and the initial shape `sin (π x)`, the static displacement
+`sin (π x)` vanishes with its second derivative at the ends and starts at rest in that shape, but
+`a⁴ y_xxxx + y_tt` is `π⁴ sin (π x)` there, which is not `0` at `x = 1 / 2`. So it is not a
+solution. -/
+example : ¬ IsHingedBeamSolution 1 (fun x => Real.sin (Real.pi * x))
+    (fun x _ => Real.sin (Real.pi * x)) := by
+  intro h
+  have hx : (1 / 2 : ℝ) ∈ Set.Ioo (0 : ℝ) 1 := ⟨by norm_num, by norm_num⟩
+  have key := h.beamEquation_eq one_pos
+    (g := fun x => Real.sin (Real.pi * x)) (g₁ := fun x => Real.pi * Real.cos (Real.pi * x))
+    (g₂ := fun x => -(Real.pi ^ 2 * Real.sin (Real.pi * x)))
+    (g₃ := fun x => -(Real.pi ^ 3 * Real.cos (Real.pi * x)))
+    (g₄ := fun x => Real.pi ^ 4 * Real.sin (Real.pi * x)) (fun _ _ => rfl)
+    (fun x => hasDerivAt_sin_mul _ _)
+    (fun x => ((hasDerivAt_cos_mul Real.pi x).const_mul Real.pi).congr_deriv (by ring))
+    (fun x => (((hasDerivAt_sin_mul Real.pi x).const_mul (Real.pi ^ 2)).neg).congr_deriv
+      (by ring))
+    (fun x => (((hasDerivAt_cos_mul Real.pi x).const_mul (Real.pi ^ 3)).neg).congr_deriv
+      (by ring))
+    hx (u := fun _ => Real.sin (Real.pi * (1 / 2))) (u₁ := fun _ => 0) (u₂ := fun _ => 0)
+    (fun _ _ => rfl) (fun s => hasDerivAt_const s _) (fun s => hasDerivAt_const s _)
+  have h3 : Real.pi * (1 / 2) = Real.pi / 2 := by ring
+  rw [h3, Real.sin_pi_div_two] at key
+  simp at key
 
 end PhyslibExtTest.Elasticity.HingedBeamProblem
