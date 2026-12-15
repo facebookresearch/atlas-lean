@@ -16,8 +16,7 @@ Here $F$-finite means that Frobenius $x\mapsto x^p$ is a finite ring map. The br
 
 ## Proof depends on
 
-- [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
-- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
+None; this is a definition.
 
 ## Expansion
 
