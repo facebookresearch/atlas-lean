@@ -2156,6 +2156,8 @@ private theorem chfold_champ (z : List Bool) : decide (z.foldl chStep 0 = 3) = c
 private theorem bitDecode_nat (l : List Bool) :
     bitDecode (α := ℕ) l = some (Computability.decodeNat l) := rfl
 
+-- The pair decoder, proved as `Karp/ManipulationInstanceCheck.lean` proves its private
+-- `bitDecode_prod_eq`.
 private theorem bitDecode_prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     (l : List Bool) :
     bitDecode (α := α × β) l = (undelimit l).bind fun pr =>
@@ -2773,9 +2775,11 @@ private theorem verify_complete {x : List Bool} (h : balancedKnockoutTournamentF
 
 open MetaMathlibExt.ComplexityTheory
 
+-- Pairing two maps, as `StreamScan`'s private `polyPair` does: `x ↦ (f x, x) ↦ (x, f x) ↦
+-- (g x, f x) ↦ (f x, g x)`.
 private theorem polyPair' {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => (f x, g x)) :=
-  ((isPolyTime_dup.comp hg.map_fst).comp isPolyTime_swap).comp hf.map_fst
+  (((isPolyTime_dup.comp hf.map_fst).comp isPolyTime_swap).comp hg.map_fst).comp isPolyTime_swap
 
 private theorem polyConst (c : List Bool) : IsPolyTime (fun _ : List Bool => c) := by
   have h : mapT (fun _ => []) c = fun _ => c := by
