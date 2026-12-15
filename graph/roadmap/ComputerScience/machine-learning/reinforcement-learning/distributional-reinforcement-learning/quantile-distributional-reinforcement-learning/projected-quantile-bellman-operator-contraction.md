@@ -10,7 +10,7 @@ an inequality in $[0, \infty]$, with $0 \cdot \infty = 0$.
 
 *The source.* Dabney, Rowland, Bellemare and Munos, Proposition 2 (p. 2896; proof in the appendix, pp. 2900–2901). Their space of value distributions and their metric (p. 2894).
 
-*The reward and the operator.* Bellemare, Dabney and Munos write: "Let $\mathcal{Z}$ denote the space of value distributions with bounded moments", "We view the reward function as a random vector $R \in \mathcal{Z}$" and "We define the distributional Bellman operator $\mathcal{T}^\pi : \mathcal{Z} \to \mathcal{Z}$ as $\mathcal{T}^\pi Z(x, a) :\overset{D}{=} R(x, a) + \gamma P^\pi Z(x, a)$. (5)" (p. 451).
+*The reward and the operator.* Bellemare, Dabney and Munos let $\mathcal{Z}$ be the space of value distributions whose moments are bounded, take the reward function to be a random vector $R \in \mathcal{Z}$, and define the distributional Bellman operator $\mathcal{T}^\pi : \mathcal{Z} \to \mathcal{Z}$ by $\mathcal{T}^\pi Z(x, a) :\overset{D}{=} R(x, a) + \gamma P^\pi Z(x, a)$, their (5) (p. 451).
 
 ## Depends on
 
