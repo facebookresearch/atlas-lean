@@ -5,7 +5,7 @@ There is a data structure that maintains a finite set of points of $\mathbb{R}^2
 - insertions and deletions of points take $O(\log(n+2))$ [amortized](../../../data-structures/amortized-persistent-and-concurrent-structures/amortized-analysis/amortized-cost.md) time each, over any sequence of operations starting from the empty set;
 - [extreme-point, tangent and gift-wrapping queries](queries-on-a-dynamic-planar-convex-hull.md) take $O(\log(n+2))$ worst-case time each.
 
-Time is measured, as this page's convention, on the unit-cost [real RAM](../../../../TheoryOfComputation/fine-grained-complexity/real-hypotheses-and-combinatorial-matrix-multiplication/real-ram-real-3sum-real-apsp-hypotheses.md), whose operations on real numbers are exact arithmetic and comparisons.
+Time is measured on the unit-cost [real RAM](../../../../TheoryOfComputation/fine-grained-complexity/real-hypotheses-and-combinatorial-matrix-multiplication/real-ram-real-3sum-real-apsp-hypotheses.md), whose operations on real numbers are exact arithmetic and comparisons.
 
 ## Depends on
 
