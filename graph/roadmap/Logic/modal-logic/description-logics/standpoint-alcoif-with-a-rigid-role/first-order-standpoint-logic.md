@@ -18,9 +18,7 @@ where $P \in \mathbf P$ is a predicate of arity $k$, $t_1, \dots, t_k \in \mathb
 
 ## Remarks
 
-The source introduces the abbreviations with "The connectives and operators $\mathbf t$, $\mathbf f$, $\phi \vee \psi$, $\phi \to \psi$, $\phi \leftrightarrow \psi$, $\forall x.\phi$, and $\square_{\mathsf e}\,\phi$ are introduced as syntactic macros as usual – in particular, $\forall x.\phi$ is used to abbreviate $\exists^{=0} x.\neg\phi$. In line with intuition, we may just write $\exists x.\phi$ instead of $\exists^{\geq 1} x.\phi$." (p. 367). The page reads $\square_e \varphi$ as $\neg\lozenge_e\neg\varphi$, as the source writes for concepts: "we may write $\square_{\mathsf e}\, C$ to denote $\neg\lozenge_{\mathsf e}\neg C$" (p. 372).
-
-The source also defines monodic formulae: "A first-order standpoint logic formula $\phi$ is called • *monodic* if in each of its subformulae of the shape $\lozenge_{\mathsf e}\,\psi$, the formula $\psi$ has at most one free variable" (p. 367).
+The source's claims beyond the statement above. The source also calls a formula *monodic* when every subformula $\lozenge_e \psi$ of it has a body $\psi$ with no more than one free variable (p. 367). It lists $\square_e$ among the usual abbreviations without writing it out (p. 367), and for concepts it writes $\square_e C$ for $\neg\lozenge_e\neg C$ (p. 372); the page reads $\square_e \varphi$ as $\neg\lozenge_e\neg\varphi$ in the same way.
 
 ## Sources
 
