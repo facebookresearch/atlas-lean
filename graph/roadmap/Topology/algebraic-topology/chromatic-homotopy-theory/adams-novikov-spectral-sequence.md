@@ -24,9 +24,9 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 ## Proof depends on
 
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
-- [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md)
+- [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md), for flatness and identification of the cobar terms.
 - [The $E_2$-term of the Adams spectral sequence](adams-spectral-sequence-e2-term.md)
-- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md), for passage from the tower to its abutment.
 
 ## Expansion
 
