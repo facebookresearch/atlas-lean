@@ -12,8 +12,9 @@ $M^d_n$.
 
 ## Sources
 
-- As cited in P. Brändén and J. Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020),
-  821–891, proof of Lemma 2.8 (p. 10) and proof of Theorem 2.10 (pp. 12–13),
-  https://arxiv.org/abs/1902.03719 (read in arXiv:1902.03719v8); referred there to
-  Y. Kobayashi, K. Murota and K. Tanaka, *Operations on M-convex functions on jump systems*,
-  SIAM J. Discrete Math. 21 (2007), 107–129, Lemma 9.
+- As cited in P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, proof of
+  Lemma 2.8 (p. 10) and proof of Theorem 2.10 (pp. 12–13), https://arxiv.org/abs/1902.03719
+  (published in Ann. of Math. 192 (2020), 821–891; locators follow arXiv:1902.03719v8 and were
+  not confirmed against the published text); referred there to Y. Kobayashi, K. Murota and
+  K. Tanaka, *Operations on M-convex functions on jump systems*, SIAM J. Discrete Math. 21 (2007),
+  107–129, Lemma 9.

@@ -11,6 +11,7 @@ M-convex.
 
 ## Sources
 
-- P. Brändén and J. Huh, *Lorentzian polynomials*, Ann. of Math. 192 (2020), 821–891, proof of
-  Lemma 2.8 (p. 10), stated there without proof, https://arxiv.org/abs/1902.03719; read in
-  arXiv:1902.03719v8, not confirmed against the published text.
+- P. Brändén and J. Huh, *Lorentzian polynomials*, arXiv:1902.03719v8, proof of Lemma 2.8
+  (p. 10), stated there without proof, https://arxiv.org/abs/1902.03719; published in Ann. of
+  Math. 192 (2020), 821–891. Locators follow arXiv:1902.03719v8 and were not confirmed against
+  the published text.

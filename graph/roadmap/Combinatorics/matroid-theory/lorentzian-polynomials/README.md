@@ -26,6 +26,7 @@
 - [Stable homogeneous polynomials with nonnegative coefficients form a closed set](stable-polynomials-closed.md)
 - [M-convex sets have the symmetric exchange property](symmetric-exchange-m-convex.md)
 - [M-convex sets meet boxes in M-convex sets](m-convex-set-intersect-box.md)
+- [Partial derivatives preserve M-convex supports](derivatives-preserve-m-convex-support.md)
 - [Splitting a variable preserves M-convex supports](splitting-a-variable-preserves-m-convex-support.md)
 - [Identifying two variables preserves M-convex supports](identifying-two-variables-preserves-m-convex-support.md)
 - [The operator $1 + \theta w_i \partial_j$ preserves M-convex supports](m-convex-support-under-one-plus-theta-w-i-d-j.md)
