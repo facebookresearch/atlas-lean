@@ -23,7 +23,7 @@ maximum norm.
 
 namespace WantedExt.Biology.HamiltonJacobiLimitWanted
 
-open Set
+open Set Filter Topology
 
 namespace Interpolation
 
@@ -171,6 +171,134 @@ theorem continuous_lift (v : Fin (m : ℕ) → ℝ) : Continuous (lift v) := by
         rw [div_mul_cancel₀ _ hm.ne'] at this
         linarith
     · exact lift_eq_affine_of_mem v hl1 hl2.le
+
+theorem lift_neg (v : Fin (m : ℕ) → ℝ) (y : ℝ) : lift (-v) y = -lift v y := by
+  unfold lift affine
+  simp only [Pi.neg_apply]
+  ring
+
+/-- One-sided bound: the line interpolation grows at most at rate `L`. -/
+theorem lift_le (v : Fin (m : ℕ) → ℝ) {L : ℝ}
+    (hv : ∀ l : ℤ, v (idx m (l + 1)) - v (idx m l) ≤ L / m) {a b : ℝ} (hab : a ≤ b) :
+    lift v b ≤ lift v a + L * (b - a) := by
+  have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
+  have key := image_le_of_liminf_slope_right_le_deriv_boundary (f := lift v) (a := a) (b := b)
+    (continuous_lift v).continuousOn (B := fun x => lift v a + L * (x - a)) (B' := fun _ => L)
+    (by simp) (by fun_prop)
+    (fun x _ => by
+      have := ((hasDerivAt_id x).sub_const a).const_mul L |>.const_add (lift v a)
+      simpa using this.hasDerivWithinAt)
+    (fun x _ r hr => by
+      set l := ⌊x * m⌋
+      have hl1 : (l : ℝ) ≤ x * m := Int.floor_le _
+      have hl2 : x * m < l + 1 := Int.lt_floor_add_one _
+      have hlt' : x < ((l : ℝ) + 1) / m := by rw [lt_div_iff₀ hm]; exact hl2
+      refine Eventually.frequently ?_
+      filter_upwards [Ioo_mem_nhdsGT hlt'] with z hz
+      have hz1 : (l : ℝ) ≤ z * m := by nlinarith [mul_le_mul_of_nonneg_right hz.1.le hm.le]
+      have hz2 : z * m ≤ l + 1 := by
+        have := mul_lt_mul_of_pos_right hz.2 hm
+        rw [div_mul_cancel₀ _ hm.ne'] at this
+        linarith
+      rw [slope_def_field, lift_eq_affine_of_mem v hz1 hz2,
+        lift_eq_affine_of_mem v hl1 hl2.le]
+      have hzx : 0 < z - x := sub_pos.mpr hz.1
+      have heq : affine v l z - affine v l x =
+          (z - x) * (m * (v (idx m (l + 1)) - v (idx m l))) := by
+        unfold affine; ring
+      rw [heq, mul_div_cancel_left₀ _ hzx.ne']
+      have := hv l
+      have h3 : (m : ℝ) * (v (idx m (l + 1)) - v (idx m l)) ≤ L := by
+        rw [le_div_iff₀ hm] at this; linarith
+      linarith)
+  exact key ⟨hab, le_rfl⟩
+
+/-- **Lipschitz bound for the line interpolation.** -/
+theorem abs_lift_sub_le (v : Fin (m : ℕ) → ℝ) {L : ℝ}
+    (hv : ∀ l : ℤ, |v (idx m (l + 1)) - v (idx m l)| ≤ L / m) (y y' : ℝ) :
+    |lift v y - lift v y'| ≤ L * |y - y'| := by
+  have h1 : ∀ l : ℤ, v (idx m (l + 1)) - v (idx m l) ≤ L / m := fun l => (abs_le.mp (hv l)).2
+  have h2 : ∀ l : ℤ, (-v) (idx m (l + 1)) - (-v) (idx m l) ≤ L / m := fun l => by
+    have := (abs_le.mp (hv l)).1
+    simp only [Pi.neg_apply]; linarith
+  rcases le_total y' y with h | h
+  · have a := lift_le v h1 h
+    have c := lift_le (-v) h2 h
+    rw [lift_neg, lift_neg] at c
+    rw [abs_of_nonneg (sub_nonneg.mpr h), abs_le]
+    constructor <;> linarith
+  · have a := lift_le v h1 h
+    have c := lift_le (-v) h2 h
+    rw [lift_neg, lift_neg] at c
+    rw [abs_of_nonpos (sub_nonpos.mpr h), abs_le]
+    constructor <;> linarith
+
+theorem dist_coe_le_abs_sub_add (y y' : ℝ) (n : ℤ) :
+    dist (y : Trait) (y' : Trait) ≤ |y - y' - n| := by
+  have h1 : ((y : ℝ) : Trait) - (y' : Trait) = ((y - y' - n : ℝ) : Trait) := by
+    rw [← AddCircle.coe_sub, show y - y' - n = (y - y') + (-n : ℤ) • (1 : ℝ) by simp; ring,
+      AddCircle.coe_add, QuotientAddGroup.mk_zsmul, AddCircle.coe_period, smul_zero, add_zero]
+  rw [dist_eq_norm, h1]
+  simpa [Real.norm_eq_abs] using
+    QuotientAddGroup.norm_mk_le_norm (S := AddSubgroup.zmultiples (1 : ℝ)) (m := y - y' - n)
+
+/-- Nearest lifts realize the circle distance. -/
+theorem exists_lift_dist (y y' : ℝ) :
+    ∃ n : ℤ, |y - (y' + n)| = dist (y : Trait) (y' : Trait) := by
+  refine ⟨round (y - y'), ?_⟩
+  rw [dist_eq_norm, ← AddCircle.coe_sub, AddCircle.norm_eq]
+  congr 1
+  simp only [inv_one, one_mul, mul_one]
+  ring
+
+/-- **Circle-Lipschitz bound for the interpolation.** -/
+theorem abs_interpolate_sub_le_dist (v : Fin (m : ℕ) → ℝ) {L : ℝ}
+    (hv : ∀ l : ℤ, |v (idx m (l + 1)) - v (idx m l)| ≤ L / m) (x x' : Trait) :
+    |interpolate m v x - interpolate m v x'| ≤ L * dist x x' := by
+  obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective x
+  obtain ⟨y', rfl⟩ := QuotientAddGroup.mk_surjective x'
+  obtain ⟨n, hn⟩ := exists_lift_dist y y'
+  have hy' : ((y' + n : ℝ) : Trait) = (y' : Trait) := by
+    rw [show (y' + n : ℝ) = y' + (n : ℤ) • (1 : ℝ) by simp, AddCircle.coe_add,
+      QuotientAddGroup.mk_zsmul, AddCircle.coe_period, smul_zero, add_zero]
+  have e : interpolate m v (y' : Trait) = lift v (y' + n) := by rw [← hy', interpolate_coe]
+  change |interpolate m v (y : Trait) - interpolate m v (y' : Trait)| ≤
+    L * dist (y : Trait) (y' : Trait)
+  rw [interpolate_coe, e, ← hn]
+  exact abs_lift_sub_le v hv y (y' + n)
+
+/-- Adjacent vertices are at circle distance at most `1/m`. -/
+theorem dist_trait_idx_succ_le (l : ℤ) :
+    dist (trait m (idx m (l + 1))) (trait m (idx m l)) ≤ 1 / m := by
+  have hm : (0 : ℝ) < m := by exact_mod_cast m.pos
+  have hmz : (0 : ℤ) < m := by exact_mod_cast m.pos
+  have e1 : ((idx m (l + 1) : ℕ) : ℝ) = (((l + 1) % (m : ℤ) : ℤ) : ℝ) := by
+    simp only [idx]
+    have := Int.emod_nonneg (l + 1) hmz.ne'
+    exact_mod_cast Int.toNat_of_nonneg this
+  have e2 : ((idx m l : ℕ) : ℝ) = ((l % (m : ℤ) : ℤ) : ℝ) := by
+    simp only [idx]
+    have := Int.emod_nonneg l hmz.ne'
+    exact_mod_cast Int.toNat_of_nonneg this
+  set n : ℤ := (l + 1) / m - l / m
+  have key : ((idx m (l + 1) : ℕ) : ℝ) * (1 / m) - ((idx m l : ℕ) : ℝ) * (1 / m) - (-n : ℤ) =
+      1 / m := by
+    rw [e1, e2, Int.emod_def, Int.emod_def]
+    simp only [n]
+    push_cast
+    field_simp
+    ring
+  unfold trait spacing
+  refine (dist_coe_le_abs_sub_add _ _ (-n)).trans ?_
+  rw [key, abs_of_pos (by positivity)]
+
+/-- A discretely circle-Lipschitz vector satisfies the cell bound. -/
+theorem cell_bound (v : Fin (m : ℕ) → ℝ) {L : ℝ} (hL : 0 ≤ L)
+    (hv : ∀ i j, |v i - v j| ≤ L * dist (trait m i) (trait m j)) (l : ℤ) :
+    |v (idx m (l + 1)) - v (idx m l)| ≤ L / m :=
+  (hv _ _).trans (by
+    rw [div_eq_mul_one_div]
+    exact mul_le_mul_of_nonneg_left (dist_trait_idx_succ_le l) hL)
 
 end Interpolation
 
