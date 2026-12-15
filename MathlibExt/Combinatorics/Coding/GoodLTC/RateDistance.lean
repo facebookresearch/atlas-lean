@@ -38,22 +38,16 @@ square may occur several times in the local view of a vertex.
 
 namespace MathlibExt.Combinatorics.GoodLTC
 
-/-- **Rate and distance of the left-right Cayley expander code.** For `0 ≤ λ < δ₁` there is
-`δ₂ > 0` (the proof takes `δ₂ = δ₁² (δ₁ - λ)`) such that for every finite group `G` with a
-labelled symmetric generating family of size `r` whose Cayley graph is a `λ`-expander, and every
-code `C` of length `r` with relative distance at least `δ₁`: there are at least `|G| r² / 4`
-squares, every nonzero codeword of the square code has weight at least `δ₂` times the number of
-squares, and the dimension of the square code is at least `4 dim C / r - 3` times the number of
-squares.
+/-- **Rate and distance of the left-right Cayley expander code.** Let $0 \le \lambda < \delta_1$.
+There is $\delta_2 > 0$ with the following property. Let $G$ be a finite group, a labelled symmetric
+generating family $(g_i)_{i < r}$ of $G$ that is a $\lambda$-expander, and
+$C \subseteq \mathbb{F}_2^r$ a linear code whose nonzero codewords all have weight at least
+$\delta_1 r$. Let $N$ be the number of squares of the left-right Cayley complex and $C'$ the
+left-right Cayley expander code of $C$. Then $|G|\, r^2 \le 4N$, every nonzero codeword of $C'$ has
+weight at least $\delta_2 N$, and $\dim C' \ge (4 \dim C / r - 3)\, N$.
 
-This is Proposition 3.5 of arXiv:2207.11929 (length at least `|G| r² / 4`, rate at least
-`4 ρ(C) - 3`, relative distance at least `δ(C)² (δ(C) - λ) / 4`), for the complex `Cay²(A; G; A)`
-with the same family on both sides, generators allowed to repeat and no total no-conjugacy
-condition, and with a lower bound `δ₁` on the relative distance of `C` in place of `δ(C)`. The
-expansion hypothesis is two-sided (`SymmGen.IsExpander`), whereas the source bounds only the
-second largest eigenvalue. The factor `1 / 4` of the source's distance bound is removed here
-because the number of squares is exactly `|G| r² / 4`, where the source only uses it as a lower
-bound. -/
+Source: after Proposition 3.5 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good
+locally testable codes*, arXiv:2207.11929v1, with the same family on both sides. -/
 theorem squareCode_rate_distance :
     ∀ δ₁ lam : ℝ, 0 ≤ lam → lam < δ₁ → ∃ δ₂ : ℝ, 0 < δ₂ ∧
       ∀ (G : Type) [Group G] [Fintype G] (r : ℕ) (S : SymmGen G r), S.IsExpander lam →

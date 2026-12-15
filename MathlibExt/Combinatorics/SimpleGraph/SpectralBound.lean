@@ -40,10 +40,13 @@ namespace MathlibExt.Combinatorics.SpectralExpander
 
 variable {V : Type*} [Fintype V]
 
-/-- **Mixing inequality for vectors.** Let `A` be a real square matrix indexed by a nonempty
-finite set `V` whose rows all sum to `d`, and suppose `‖A x‖ ≤ c ‖x‖` for every `x` with
-entries summing to zero, where `c > 0`. Then for all `x y : V → ℝ`,
-$x \cdot A y \le d (\sum_i x_i)(\sum_i y_i) / |V| + c (x \cdot x + y \cdot y) / 2$. -/
+/-- **Mixing inequality for vectors.** Let $V$ be a nonempty finite set, $d \in \mathbb{R}$, $c > 0$
+and $A$ a real matrix indexed by $V \times V$ whose rows all sum to $d$, such that
+$\lVert A x \rVert \le c \lVert x \rVert$ (Euclidean norms) for every $x : V \to \mathbb{R}$ with
+$\sum_{i \in V} x_i = 0$. Then for all $x, y : V \to \mathbb{R}$,
+
+$$x \cdot A y \le \frac{d}{|V|} \Bigl(\sum_{i \in V} x_i\Bigr) \Bigl(\sum_{i \in V} y_i\Bigr)
++ \frac{c}{2} (x \cdot x + y \cdot y).$$ -/
 theorem dotProduct_mulVec_le_of_isSpectralBound [Nonempty V] {A : Matrix V V ℝ} {d c : ℝ}
     (hc : 0 < c) (hrow : A *ᵥ (1 : V → ℝ) = d • (1 : V → ℝ)) (hb : IsSpectralBound A c)
     (x y : V → ℝ) :
