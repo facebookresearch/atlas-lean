@@ -61,9 +61,9 @@ $$
 
 ## Expansion
 
-1. Define that a mass-action system has toric steady states: its steady-state ideal is a binomial ideal admitting real zeros.
-2. Prove that $D$, $D_j$, $D_{n+j+1}$ and $D_{2n+j+2}$ are nonzero and have the same sign for $1\leq j\leq n$ (Section 4.3).
-3. Prove that $\lbrace b^1,\dots,b^n\rbrace\cup\lbrace e_{n+1},e_{2n+2}\rbrace$ is a basis of $\ker\Sigma_n$ (Section 4.3).
+- Define that a mass-action system has toric steady states: its steady-state ideal is a binomial ideal admitting real zeros.
+- Prove that $D$, $D_j$, $D_{n+j+1}$ and $D_{2n+j+2}$ are nonzero and have the same sign for $1\leq j\leq n$ (Section 4.3).
+- Prove that $\lbrace b^1,\dots,b^n\rbrace\cup\lbrace e_{n+1},e_{2n+2}\rbrace$ is a basis of $\ker\Sigma_n$ (Section 4.3).
 
 ## Sources
 
