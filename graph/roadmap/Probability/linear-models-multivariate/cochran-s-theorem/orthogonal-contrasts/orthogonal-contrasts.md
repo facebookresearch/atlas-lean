@@ -8,7 +8,7 @@ Contrasts $w^{(1)}, \dots, w^{(q)}$ are *mutually orthogonal* if $w^{(k)}$ and $
 
 ## Remarks
 
-The source's claims beyond the statement above. "If there are g treatments, you can find a set of g − 1 contrasts that are mutually orthogonal" (§4.3, p. 72); "The important feature of orthogonal contrasts applied to observed means is that they are independent (as random variables)" (§4.3, p. 72); for the claim that orthogonal contrasts "partition the between groups sum of squares" (§4.3, p. 72), see [Sums of squares of a complete set of orthogonal contrasts add to the between-group sum of squares](orthogonal-contrast-sums-of-squares-add-to-the-between-group-sum.md).
+The source's claims beyond the statement above. With $g$ treatments there is a set of $g - 1$ mutually orthogonal contrasts (§4.3, p. 72); orthogonal contrasts of the observed means are independent as random variables (§4.3, p. 72); for the claim that the sums of squares of a full set of orthogonal contrasts add up to the between-groups sum of squares (§4.3, p. 72), see [Sums of squares of a complete set of orthogonal contrasts add to the between-group sum of squares](orthogonal-contrast-sums-of-squares-add-to-the-between-group-sum.md).
 
 ## Depends on
 

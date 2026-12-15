@@ -8,7 +8,7 @@ The page assumes $w \ne 0$, so that the denominator is positive.
 
 ## Remarks
 
-The source's claims beyond the statement above. "This sum of squares has 1 degree of freedom" (§4.2, p. 69); "if you multiply the contrast coefficients by a nonzero constant (for example, change from (-1, .5, .5) to (2, -1, -1)), then the contrast sum of squares is unchanged" (§4.2, p. 69).
+The source's claims beyond the statement above. Oehlert assigns the sum of squares of a contrast one degree of freedom (§4.2, p. 69); scaling the coefficients of a contrast by a nonzero constant, for example replacing $(-1, .5, .5)$ by $(2, -1, -1)$, does not change its sum of squares (§4.2, p. 69).
 
 ## Depends on
 

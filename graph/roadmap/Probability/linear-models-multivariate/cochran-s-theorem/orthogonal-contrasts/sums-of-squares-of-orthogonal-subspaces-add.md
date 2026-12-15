@@ -6,7 +6,7 @@ $$\|P_{U_1 + U_2}\,y\|^2 = \|P_{U_1}y\|^2 + \|P_{U_2}y\|^2 .$$
 
 ## Remarks
 
-The source's claims beyond the statement above. "Suppose we have two models $M_1$ and $M_2$, along with their union $M_{12} = M_1 \dot{+} M_2$." (App. A.4, p. 571); "so the sums of squares add up if and only if the two original models are orthogonal" (App. A.4, p. 572).
+The source's claims beyond the statement above. Oehlert considers a pair of models $M_1$, $M_2$ and their sum $M_{12} = M_1 \dot{+} M_2$, which the book calls their union (App. A.4, p. 571), and concludes that the sums of squares of $M_1$ and $M_2$ add up to that of $M_{12}$ exactly when the two models are orthogonal (App. A.4, p. 572).
 
 ## Depends on
 
@@ -24,4 +24,4 @@ The source's claims beyond the statement above. "Suppose we have two models $M_1
 
 ## Sources
 
-- Gary W. Oehlert, [*A First Course in Design and Analysis of Experiments*](https://users.stat.umn.edu/~gary/book/fcdae.pdf#page=591), W. H. Freeman, 2000, App. A.4, pp. 571–572 (the sum of squares of a model subspace is the squared length of the part of $y$ in it, App. A.2, pp. 566–567); read in the author's 2010 PDF, whose page numbers are used.
+- Gary W. Oehlert, [*A First Course in Design and Analysis of Experiments*](https://users.stat.umn.edu/~gary/book/fcdae.pdf#page=591), W. H. Freeman, 2000, App. A.4, pp. 571–572 (the squared norm of the projection of $y$ onto a model subspace is that subspace's sum of squares, App. A.2, pp. 566–567); read in the author's 2010 PDF, whose page numbers are used.
