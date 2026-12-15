@@ -187,6 +187,7 @@ noncomputable def marginalIndirect (γ : κ → TraitPartition ι)
     (q : Option κ → ℝ) (j : ι) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).I), q (some k)
 
+set_option linter.unusedVariables false in
 /-- **Partitions are conditional tests, with model averaging** (Stephens 2013,
 conditions C1–C2 and Eqs (1), (2), (5)–(9)). For every non-null partition, the Bayes
 factor against the global null equals the conditional Bayes factor for `Y_D`
@@ -229,8 +230,6 @@ public theorem partitionBayesFactor_conditional_averaged_marginals
           (fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k)) j
         + marginalIndirect γ
           (fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k)) j = 1 := by
-  have _nonNull := hNonNull
-  have _priorSum := hπsum
   have hne : Nonempty κ := by
     by_contra hcon
     let : IsEmpty κ := ⟨fun x => hcon ⟨x⟩⟩
