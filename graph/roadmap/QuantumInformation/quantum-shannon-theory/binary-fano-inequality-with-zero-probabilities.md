@@ -38,9 +38,7 @@ Here $I(X:Y)$ is mutual information in bits and $h_2(\lambda)=H(\lambda,1-\lambd
 - [Chain rule for entropy](../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/shannon-entropy-eq-add-finite-conditiona.md)
 - [Subadditivity of entropy](../../InformationTheory/entropy-and-mutual-information/conditional-entropy-and-mutual-information/shannon-entropy-le-add.md)
 - [Mutual information in terms of entropies](../../InformationTheory/entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information-eq.md)
-- Watrous, Lemma 5.54: the exclusive-OR register construction (5.301), its entropy (5.302), and the conditional-entropy identity (5.303).
-- Watrous, equation (5.7): the identity relating mutual information and conditional Shannon entropy.
-- Watrous, the text following Definition 5.1, p. 251: the entropy of a uniform binary register is one bit.
+- [Only the uniform law attains the maximal entropy](../../InformationTheory/entropy-and-mutual-information/finite-information-measures-agreement-with-mathl/shannon-entropy-eq-logb-card-iff.md)
 
 ## Sources
 
