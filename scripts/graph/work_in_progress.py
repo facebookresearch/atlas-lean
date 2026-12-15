@@ -78,7 +78,10 @@ LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?")
 OID = re.compile(r"[0-9a-f]{40}")
 CURSOR = re.compile(r"[A-Za-z0-9+/=:_-]{1,200}")
 ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
-CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+# A claim line, matched in linear time (its value is stripped in Python), in the first BODY_MAX characters of a
+# body or comment: nothing reads past them, so no text can make a pattern run long.
+CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):([^\n]*)$", re.MULTILINE)
+BODY_MAX = 65536
 HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
 # What a row is computed from, and the cheap listing that says which pull requests to read again: one whose only
 # change since the last run is the label this workflow wrote is not read again.
@@ -186,9 +189,9 @@ def load_tasks(tasks: object) -> tuple[dict, set[str], set[str]]:
 def claims_of(body: object, task_ids: set[str], node_ids: set[str], cap: int | None) -> dict:
     """The ids that the `Tasks:` and `Nodes:` lines of *body* name and tasks.json lists, in order, at most *cap*."""
     found: list[tuple[str, str]] = []
-    text = HTML_COMMENT.sub("", body.replace("\r\n", "\n").replace("\r", "\n")) if isinstance(body, str) else ""
-    for match in CLAIM_LINE.finditer(text):
-        kind, value = match.groups()
+    text = body[:BODY_MAX].replace("\r\n", "\n").replace("\r", "\n") if isinstance(body, str) else ""
+    for match in CLAIM_LINE.finditer(HTML_COMMENT.sub("", text)):
+        kind, value = match.group(1), match.group(2).strip()
         if kind == "Tasks":
             items = [item.strip("`") for item in re.split(r"[\s,]+", value)]
             found += [("tasks", item) for item in items if ARTICLE_ID.fullmatch(item) and item in task_ids]
@@ -236,7 +239,7 @@ def reviewers_of(node: dict, author: str | None, previous: list[dict]) -> list[d
                                             "at": None})
             entry["claimed"] = stamp(min(moment(entry["claimed"]), moment(when)))
     for comment in node["comments"]["nodes"]:
-        first = (comment.get("body") or "").strip().split("\n", 1)[0].strip()
+        first = (comment.get("body") or "")[:BODY_MAX].strip().split("\n", 1)[0].strip()
         note(login(comment.get("author")), comment["createdAt"], first == "Review claim")
     verdicts = {}
     for review in node["latestOpinionatedReviews"]["nodes"]:

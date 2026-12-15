@@ -6,6 +6,7 @@ import json
 import re
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -113,6 +114,23 @@ class Claims(unittest.TestCase):
                 f"tasks: {T4}\n")
         self.assertEqual(work_in_progress.claims_of(body, *self.ids, None),
                          {"tasks": [T1, T2], "nodes": [COMMA_NODE, NODE]})
+
+    def test_long_or_adversarial_bodies_parse_in_linear_time(self):
+        shapes = ["Tasks:" + " " * 65000 + "x", "Tasks:x" + " " * 65000 + "y", "Nodes:" + "\t" * 70000 + "y",
+                  " " * 70000 + "Tasks: x", "Tasks: " + "," * 70000, "<!--" * 20000, "Nodes:" + " ," * 40000,
+                  ("Tasks:" + " " * 100 + "\n") * 2000, "\n" * 70000 + f"Tasks: {T1}"]
+        for body in shapes:
+            start = time.monotonic()
+            work_in_progress.claims_of(body, *self.ids, None)
+            self.assertLess(time.monotonic() - start, 1.0, repr(body[:20]))
+        # Nothing past the first 64 KiB is read.
+        self.assertEqual(work_in_progress.claims_of(" " * 65536 + f"\nTasks: {T1}", *self.ids, None)["tasks"], [])
+        self.assertEqual(work_in_progress.claims_of(f"Tasks: {T1}  \n" + "x" * 70000, *self.ids, None)["tasks"], [T1])
+        comment = pr(1, comments=[("bob", ago(hours=1), "Review claim" + " " * 70000 + "x")])
+        start = time.monotonic()
+        # Its first line, within the 64 KiB read, is `Review claim`.
+        self.assertEqual([r["login"] for r in rows(run(FakeGitHub([comment])))[1]["reviewers"]], ["bob"])
+        self.assertLess(time.monotonic() - start, 1.0)
 
     def test_the_outsider_cap_keeps_the_first_ids(self):
         body = f"Nodes: {NODE}\nTasks: {T1} {T2} {T3} {T4}\n"
