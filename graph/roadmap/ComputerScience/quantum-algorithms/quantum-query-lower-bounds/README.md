@@ -1,6 +1,7 @@
 # Quantum query lower bounds
 
 - [Ambainis adversary bound](ambainis-adversary-bound.md)
+- [Adversary progress changes little per query](adversary-progress-changes-little-per-query.md)
 - [Generalized adversary lower bound](generalized-adversary-lower-bound.md)
 - [Polynomial method for quantum query complexity](polynomial-method-for-quantum-query-complexity.md)
 - [Parity needs $N/2$ quantum queries](parity-needs-half-n-quantum-queries.md)
