@@ -1,17 +1,21 @@
 # Conditional-support affine hulls are vector subspaces under no-arbitrage
 
-In the setting of the [discrete-time utility maximization problem](discrete-time-utility-maximization-problem.md), for $1 \le t \le T$ let $D_t(\omega)$ be the smallest affine subspace containing the support of the [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) of $\Delta S_t$ given $\mathcal F_{t-1}$. Under [(NA)](discrete-time-utility-maximization-problem.md), $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely.
+In the setting of the [discrete-time utility maximization problem](discrete-time-utility-maximization-problem.md), for $1 \le t \le T$ let $D_t(\omega)$ be the smallest affine subspace containing the support of the [regular conditional distribution](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md) of $\Delta S_t$ given $\mathcal F_{t-1}$. Under [(NA)](discrete-time-utility-maximization-problem.md), $D_t(\omega)$ is a [vector subspace](../../../../../Algebra/modules/submodule.md) of $\mathbb R^d$ almost surely.
 
 ## Depends on
 
 - [Discrete-time utility maximization with utility on the whole real line](discrete-time-utility-maximization-problem.md)
 - [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 - [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
+- [Submodule](../../../../../Algebra/modules/submodule.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
 - Define the smallest affine subspace of $\mathbb R^d$ containing the support of a probability measure on $\mathbb R^d$ (Rásonyi–Stettner, Section 3).
-- Define a vector subspace of $\mathbb R^d$ (Rásonyi–Stettner, Section 3).
 - Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (Jacod and Shiryaev 1998, Theorem 3).
 
 ## Sources
