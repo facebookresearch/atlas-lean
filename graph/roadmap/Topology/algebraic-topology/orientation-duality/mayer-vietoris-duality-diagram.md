@@ -14,9 +14,9 @@ $$
 \cdots \to H_{n-k}(U \cap V; R) \to H_{n-k}(U; R) \oplus H_{n-k}(V; R) \to H_{n-k}(M; R) \to H_{n-k-1}(U \cap V; R) \to \cdots
 $$
 
-Both rows are [exact](../../../Algebra/modules/exact-sequence-groups.md). The vertical maps, from left to right, are $D_{U \cap V}$, $D_U \oplus -D_V$, $D_M$ and $D_{U \cap V}$, the last from $H^{k+1}_c(U \cap V; R)$ to $H_{n-k-1}(U \cap V; R)$. Every map in the diagram is a homomorphism of [abelian groups](../../../GroupTheory/group-basics/abelian-group.md). The diagram commutes up to a sign depending only on $k$.
+Both rows are [exact](../../../Algebra/modules/exact-sequence-groups.md). The vertical maps, from left to right, are $D_{U \cap V}$, $D_U \oplus -D_V$, $D_M$ and $D_{U \cap V}$, the last from $H^{k+1}_c(U \cap V; R)$ to $H_{n-k-1}(U \cap V; R)$. The diagram commutes up to a sign depending only on $k$.
 
-For $k < 0$ the compact-support cohomology groups are zero, and for $n - k < 0$ the homology groups are zero. If $U \cap V = \varnothing$, the intersection terms on both rows are zero. The quantifiers include $n = 0$, $K = \varnothing$ and the zero ring $R = 0$, for which all groups are zero.
+For $k < 0$ the compact-support cohomology groups are zero, and for $n - k < 0$ the homology groups are zero. If $U \cap V = \varnothing$, the intersection terms on both rows are zero. If $R = 0$, all groups are zero.
 
 ## Depends on
 
@@ -42,6 +42,7 @@ For $k < 0$ the compact-support cohomology groups are zero, and for $n - k < 0$ 
 
 ## Expansion
 
+- Prove that every compact subset of $U \cap V$ lies in $K \cap L$, and every compact subset of $U \cup V$ lies in $K \cup L$, for some compact $K \subseteq U$ and $L \subseteq V$ (used without proof in Hatcher, Section 3.3, proof of Lemma 3.36, p. 246).
 - Prove that a direct limit of exact sequences of abelian groups is exact (left as an exercise in Hatcher, Section 3.3, proof of Lemma 3.36, p. 246).
 
 ## Sources
