@@ -128,40 +128,6 @@ public theorem_wanted ingham_tauberian
           (n : ℝ) ^ (-(2 * β + 3) / 4) *
           Real.exp (2 * Real.sqrt (C * n)))
 
-/--
-**Eta-quotient congruence for sums of overpartition minimal excludants.** Let $r \ge 1$ and
-$k \ge 1$ be integers, and for $n \ge 0$ let $\sigma_r \overline{\mathrm{mex}}(n)$ be the sum, over
-all overpartitions of $n$, of the least positive integer occurring fewer than $r$ times among the
-non-overlined parts. Then there are integers $c_0, c_1, c_2, \dots$ such that for every complex $q$
-with $|q| < 1$, writing $f_d = (q^d; q^d)_\infty = \prod_{m \ge 1} (1 - q^{dm})$,
-$$q^{3r} \frac{f_{48} f_{24r}^{2^k - 1}}{f_{24}^2 f_{48r}^{2^{k-1} - 2}} = \sum_{j \ge 0} c_j q^j,$$
-and for every $j \ge 0$ we have $c_j \equiv \sigma_r \overline{\mathrm{mex}}(n) \pmod{2^k}$ when
-$j = 24n + 3r$ with $n \ge 0$, and $c_j \equiv 0 \pmod{2^k}$ otherwise.
-
-The exponent $2^{k-1} - 2$ is an integer; at $k = 1$ it equals $-1$, so $f_{48r}$ then appears
-in the numerator.
-
-Source: Victor Manuel R. Aricheta, Judy Ann L. Donato, *A Minimal Excludant over Overpartitions*,
-Journal of Integer Sequences 27 (2024), Article 24.7.1, Proposition 16.
--/
-public theorem_wanted etaQuotient_sigmaMexOverpartition_modEq
-    (r k : ℕ) (hr : 1 ≤ r) (hk : 1 ≤ k) :
-    ∃ c : ℕ → ℤ,
-      (∀ q : ℂ, ‖q‖ < 1 →
-        q ^ (3 * r) *
-            qPochhammerInfRaw (q ^ 48) (q ^ 48) *
-            qPochhammerInfRaw (q ^ (24 * r)) (q ^ (24 * r)) ^
-              ((2 : ℕ) ^ k - 1) /
-          (qPochhammerInfRaw (q ^ 24) (q ^ 24) ^ 2 *
-            qPochhammerInfRaw (q ^ (48 * r)) (q ^ (48 * r)) ^
-              ((2 : ℤ) ^ (k - 1) - 2)) =
-          ∑' j : ℕ, (c j : ℂ) * q ^ j) ∧
-      ∀ j : ℕ,
-        Int.ModEq ((2 : ℤ) ^ k) (c j)
-          (if 3 * r ≤ j ∧ 24 ∣ j - 3 * r then
-            (sigmaMexOverpartition r ((j - 3 * r) / 24) : ℤ)
-          else 0)
-
 end
 
 end MetaMathlibExt
