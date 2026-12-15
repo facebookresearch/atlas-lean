@@ -40,7 +40,6 @@ None.
 - Prove Onsager's inequality: for finite signed measures $f, \eta$ on $\mathbb{R}^3$ with finite Coulomb energy, $D(f, f) \ge -D(\eta, \eta) + 2 D(\eta, f)$ (Lewin, Lieb, and Seiringer 2022, arXiv:2203.12473v3, Section 2, p. 7).
 - Prove that the best Lieb–Oxford constant $c_{\mathrm{LO}} = \sup_{\rho \ge 0,\, \int \rho \in \mathbb{N}} (-\mathcal{E}_{\mathrm{ind}}[\rho] / \int \rho^{4/3})$ satisfies $c_{\mathrm{LO}} \le \frac{3}{2} \inf_{\mu, \nu} (2 I(\mu, \nu) D(\mu, \mu)^2)^{1/3}$ over all radial probability measures $\mu, \nu$ on $\mathbb{R}^3$ with $D(\mu, \mu) < \infty$ (Lewin, Lieb, and Seiringer 2022, arXiv:2203.12473v3, Section 2, Theorem 1, Equation (26), p. 9).
 - Prove that there exist radial probability measures $\mu, \nu$ on $\mathbb{R}^3$ with $D(\mu, \mu) < \infty$ satisfying $\frac{3}{2} (2 I(\mu, \nu) D(\mu, \mu)^2)^{1/3} \le 1.58$ (stated without proof in Lewin, Lieb, and Seiringer 2022, arXiv:2203.12473v3, Section 5, Figure 3, Table 4, and Equation (79), p. 28).
-- Prove that the best Lieb–Oxford constant satisfies the lower bound $c_{\mathrm{LO}} \ge 1.44$ (used without proof in Lewin, Lieb, and Seiringer 2022, arXiv:2203.12473v3, Section 1, p. 2, citing Cotar and Petrache 2019 and Lewin, Lieb, and Seiringer 2019).
 
 ## Sources
 
