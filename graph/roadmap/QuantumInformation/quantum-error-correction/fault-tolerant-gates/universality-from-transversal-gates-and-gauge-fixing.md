@@ -16,6 +16,8 @@ cannot approximate $\operatorname{diag}(1, i) \otimes I$. The scheme escapes the
 ## Depends on
 
 - [Subsystem code](../subsystem-codes/subsystem-code.md)
+- [Transversal gate](transversal-gate.md)
+- [The fifteen-qubit quantum Reed–Muller code](../small-stabilizer-codes/fifteen-qubit-quantum-reed-muller-code.md)
 
 ## Proof depends on
 
@@ -26,10 +28,9 @@ cannot approximate $\operatorname{diag}(1, i) \otimes I$. The scheme escapes the
 ## Expansion
 
 1. Define the controlled-controlled-$Z$ gate by $CCZ|a,b,c\rangle = (-1)^{abc}|a,b,c\rangle$ for bits $a,b,c$ (introduction).
-2. Prove that a triorthogonal matrix yields a stabilizer code with $X$ stabilizers from even-weight rows, $Z$ stabilizers from $G^\perp$, and logical operators from odd-weight rows ('Stabilizer codes based on triorthogonal matrices', citing Bravyi and Haah).
-3. Define the gauge group of the $[[15,1,3]]$ code as a subsystem code of the $[[15,7,3]]$ Hamming code (introduction).
-4. Prove that measurement of gauge-qubit logical $Z$ operators admits fault-tolerant implementation (introduction, citing Shor and Steane).
-5. Prove that {H, CCZ} is computationally universal (introduction, citing Shi and Aharonov).
+2. Define the gauge group of the $[[15,1,3]]$ code as a subsystem code of the $[[15,7,3]]$ Hamming code (introduction).
+3. Prove that measurement of gauge-qubit logical $Z$ operators admits fault-tolerant implementation (introduction, citing Shor and Steane).
+4. Prove that {H, CCZ} is computationally universal (used without proof in the introduction, citing Shi and Aharonov).
 
 ## Related topics
 
