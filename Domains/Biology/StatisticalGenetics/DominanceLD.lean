@@ -139,7 +139,7 @@ private theorem integral_product
     (G.ident.comp hg).aemeasurable_snd.aestronglyMeasurable
 
 private theorem integral_add_mul
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (G : RandomUnion P) {f g : ℝ × ℝ → ℝ} (hf : Measurable f) (hg : Measurable g)
     (hf1 : MemLp (fun ω => f (G.x1 ω, G.y1 ω)) 2 P)
     (hg1 : MemLp (fun ω => g (G.x1 ω, G.y1 ω)) 2 P)
