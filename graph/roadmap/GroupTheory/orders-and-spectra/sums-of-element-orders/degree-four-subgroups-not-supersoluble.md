@@ -15,9 +15,9 @@ None.
 ## Expansion
 
 - Define supersoluble groups: groups with a normal series with cyclic factors whose terms are all normal in the group (used without definition in Tărnăuceanu, 2020, Theorem 1.1(d)).
-- Prove that $A_4$ is not supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
-- Prove that $S_4$ is not supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
-- Prove that every subgroup of $S_4$ other than $A_4$ and $S_4$ is supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
+- Prove that $A_4$ is not supersoluble (used without proof in Tărnăuceanu, 2020, proof of Theorem 1.1(d)).
+- Prove that $S_4$ is not supersoluble (used without proof in Tărnăuceanu, 2020, proof of Theorem 1.1(d)).
+- Prove that every subgroup of $S_4$ other than $A_4$ and $S_4$ is supersoluble (used without proof in Tărnăuceanu, 2020, proof of Theorem 1.1(d)).
 
 ## Sources
 

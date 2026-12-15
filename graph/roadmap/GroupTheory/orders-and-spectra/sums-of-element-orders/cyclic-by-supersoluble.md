@@ -16,7 +16,7 @@ None.
 ## Expansion
 
 - Define supersoluble groups: groups with a normal series with cyclic factors whose terms are all normal in the group (used without definition in Tărnăuceanu, 2020, Theorem 1.1(d)).
-- Prove that a group with a cyclic normal subgroup and a supersoluble quotient is supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
+- Prove that a group with a cyclic normal subgroup and a supersoluble quotient is supersoluble (used without proof in Tărnăuceanu, 2020, proof of Theorem 1.1(d)).
 
 ## Sources
 
