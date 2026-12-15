@@ -22,6 +22,7 @@
 - [Wilks' theorem, supremum form](tendsto-in-distribution-two-mul-i-sup-lo.md)
 - [Likelihood ratio on the boundary](tendsto-in-distribution-two-mul-log-like-2.md)
 - [Asymptotic normality of the difference of two sample proportions](asymptotic-difference-in-proportions-interval.md)
+- [Wald interval for the difference of two proportions](wald-interval-for-the-difference-of-two-proportions.md)
 
 ## Kernel score statistics
 
