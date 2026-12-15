@@ -27,7 +27,7 @@ algorithm's behavior on tile sets that are not NW-deterministic.
 
 This page becomes ready once:
 
-- Kari's transformation of a tile set into an NW-deterministic one that preserves the existence of valid tilings, from J. Kari, "The nilpotency problem of one-dimensional cellular automata", *SIAM Journal on Computing* 21:571–586, 1992 (proof prerequisite and source check; not yet stated). The undecidability of the tiling problem over all finite tile sets does not give this statement on its own: that transformation is the proof.
+- The construction in J. Kari, "The nilpotency problem of one-dimensional cellular automata", *SIAM Journal on Computing* 21:571–586, 1992, of NW-deterministic tile sets whose tileability is undecidable; its structure is not checked here, since that paper was not read (proof prerequisite and source check; not yet stated). The `## Proof depends on` edge above is inherited from the node this page expands and is provisional until that construction is read: undecidability of the tiling problem over all finite tile sets does not by itself give the statement for NW-deterministic ones.
 
 ## Remarks
 
@@ -39,4 +39,4 @@ complement is semi-decidable." (Proposition 40 of the lecture notes cited below)
 ## Sources
 
 - J. Kari, "Theory of cellular automata: a survey", *Theoretical Computer Science* 334(1–3):3–33, 2005, doi:[10.1016/j.tcs.2004.11.021](https://doi.org/10.1016/j.tcs.2004.11.021): Section 2.8, the definition of NW-deterministic tile sets and the first sentence of Theorem 5, which the survey credits to J. Kari, "The nilpotency problem of one-dimensional cellular automata", *SIAM Journal on Computing* 21:571–586, 1992 (the original proof; not read here).
-- J. Kari, *Cellular automata* lecture notes, University of Turku, Section 3.3, the NW-deterministic tiling problem and Proposition 40; read 2026-12-12 at <https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf>.
+- J. Kari, *Cellular automata* lecture notes, University of Turku, Spring 2026, Section 3.3, the NW-deterministic tiling problem and Proposition 40; read 2026-12-12 at <https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf>.

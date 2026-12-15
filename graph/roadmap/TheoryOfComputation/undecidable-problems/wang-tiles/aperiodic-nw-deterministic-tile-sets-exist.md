@@ -12,9 +12,8 @@ translation leaves it invariant, and strongly periodic in the sense used here; b
 with a valid tiling of the first kind has one of the second, so aperiodicity is the same property under either
 convention.
 
-**Theorem (Kari).** Some NW-deterministic tile set is aperiodic. Both halves of aperiodicity are asserted: the tile
-set admits a valid tiling of the plane, and none of its valid tilings is periodic. Since an NW-deterministic tile set
-is a tile set, this strengthens [Aperiodic tile sets exist](aperiodic-tile-sets-exist.md).
+**Theorem (Kari).** Some NW-deterministic tile set is aperiodic. Since an NW-deterministic tile set is a tile set,
+this strengthens [Aperiodic tile sets exist](aperiodic-tile-sets-exist.md).
 
 ## Depends on
 
@@ -23,6 +22,7 @@ is a tile set, this strengthens [Aperiodic tile sets exist](aperiodic-tile-sets-
 ## Proof depends on
 
 - [The tiling problem for NW-deterministic tile sets is undecidable](nw-deterministic-tiling-problem-is-undecidable.md)
+- [Compactness criterion for Wang tilings](exists-valid-iff-squares.md)
 
 ## Remarks
 
@@ -36,4 +36,4 @@ SE-deterministic." (Proposition 31, proof skipped there).
 ## Sources
 
 - J. Kari, "Theory of cellular automata: a survey", *Theoretical Computer Science* 334(1–3):3–33, 2005, doi:[10.1016/j.tcs.2004.11.021](https://doi.org/10.1016/j.tcs.2004.11.021): Section 2.8, the definition of aperiodic tile sets, the definition of NW-deterministic tile sets and the second sentence of Theorem 5, which the survey credits to J. Kari, "The nilpotency problem of one-dimensional cellular automata", *SIAM Journal on Computing* 21:571–586, 1992 (the original; not read here).
-- J. Kari, *Cellular automata* lecture notes, University of Turku, Section 2.7, the definition of aperiodic tile sets, Amman's tile set of Figure 23 and Proposition 31; read 2026-12-12 at <https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf>.
+- J. Kari, *Cellular automata* lecture notes, University of Turku, Spring 2026, Section 2.7, the definition of aperiodic tile sets, Amman's tile set of Figure 23 and Proposition 31; read 2026-12-12 at <https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf>.

@@ -23,9 +23,9 @@ $$
 c_k(x) = t(x + k, x).
 $$
 
-Then no $c_k$ takes the value $q$, and $G(c_k) = c_{k+1}$ for every $k \in \mathbb{Z}$: the diagonals of the tiling,
-each one step to the east of the one before it, are a two-way infinite orbit of $G$ in which the state $q$ never
-occurs. The statement reads valid tilings as orbits, and says nothing about which orbits of $G$ arise this way.
+Then $G(c_k) = c_{k+1}$ for every $k \in \mathbb{Z}$; in particular the local rule never produces $q$ along the
+orbit. The diagonals of the tiling, each one step to the east of the one before it, are thus a two-way infinite
+orbit of $G$ in which the state $q$ never occurs. The statement reads valid tilings as orbits, and says nothing about which orbits of $G$ arise this way.
 
 ## Depends on
 
@@ -39,4 +39,4 @@ None.
 ## Sources
 
 - J. Kari, "Theory of cellular automata: a survey", *Theoretical Computer Science* 334(1–3):3–33, 2005, doi:[10.1016/j.tcs.2004.11.021](https://doi.org/10.1016/j.tcs.2004.11.021): Section 2.8, the definition of NW-deterministic tile sets and the remark after it that a valid tiling can be viewed as a space–time diagram of a cellular automaton with state set $T$ whose configurations are read along the infinite south-west to north-east diagonals; and Section 7, the one-dimensional automaton with state set $T \cup \{q\}$, neighborhood $(0, 1)$ and the local rule above, the observation that at most one tile matches a given pair, and the sentence that a valid tiling by $T$ is then a valid space–time diagram whose configurations are the diagonals.
-- J. Kari, *Cellular automata* lecture notes, University of Turku, Section 2.7, the paragraph after Figure 23 on each diagonal determining the next diagonal below it, with Example 18 and Figure 24, and Section 3.4, the construction in the proof of Proposition 43; read 2026-12-12 at <https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf>.
+- J. Kari, *Cellular automata* lecture notes, University of Turku, Spring 2026, Section 2.7, the paragraph after Figure 23 on each diagonal determining the next diagonal below it, with Example 18 and Figure 24, and Section 3.4, the construction in the proof of Proposition 43; read 2026-12-12 at <https://users.utu.fi/jkari/wp-content/uploads/sites/1251/2026/02/fullnotes.pdf>.
