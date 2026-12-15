@@ -22,20 +22,27 @@ Suppose there is a [generic](generic-sequence-of-small-points.md) sequence $(t_k
 ## Proof depends on
 
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
-- Ullmo, §2, Lemma 2.2: the comparison of Néron–Tate and admissible heights, citing Zhang, Inventiones Mathematicae 112 (1993), proof of Theorem 5.6.
-- Ullmo, §3, proof of Proposition 3.1: admissible-metric approximation, the successive Galois-orbit construction, surjectivity of $s$, and the description of its fibres by complete linear systems.
-- Milne, *Jacobian varieties*, Chapter 5, Lemma 5.2 and the fibre description cited in Ullmo, §3.
 
 ## Expansion
 
-Define a number field: a finite field extension of $\mathbb Q$.
+Define a number field: a finite field extension of $\mathbb Q$ (as used in Ullmo, §1).
 
 - Define Zhang's admissible metrics on the relative dualizing sheaf at every place of $K$ and the resulting admissible dualizing sheaf $\omega_a$ (Zhang, Invent. Math. 112 (1993)).
 - Define the admissible pairing $(\cdot,\cdot)_a$ and the admissible self-intersection $(\omega_a,\omega_a)_a$ (Zhang, Invent. Math. 112 (1993)).
 - Define the admissible height $h_{\omega_a}$ attached to $\omega_a$ (Zhang, Invent. Math. 112 (1993)).
 
-Proof inputs: Milne's Chapter 5, Lemma 5.2 and the description of sum-map fibres by complete linear systems; Zhang's proof of Theorem 5.6 underlying Ullmo's §2, Lemma 2.2; the admissible-metric approximation and the successive Galois-orbit construction used in Ullmo, §3.
+Prove that $h_{NT}(j(P))=\frac{g}{2g-2}h_{\omega_a}(P)$ for every $P\in X(\overline K)$ (Ullmo, Lemma 2.2, from Zhang, Invent. Math. 112 (1993), proof of Theorem 5.6).
+
+Prove that $h_{\omega_a}$ is the uniform limit on $X(\overline K)$ of the heights $h_{\overline{\mathcal L}_n}$ of hermitian line bundles $\overline{\mathcal L}_n$ on the minimal regular models of $X$ over finite extensions $K_n$ of $K$ (Ullmo, the approximation lemma invoked in §3 and in the proof of Lemma 4.1).
+
+Prove that $s$ is surjective (used without proof in Ullmo, §3, proof of Proposition 3.1).
+
+Prove that $s(P_1,\ldots,P_g)=s(Q_1,\ldots,Q_g)$ exactly when the divisors $P_1+\cdots+P_g$ and $Q_1+\cdots+Q_g$ are linearly equivalent (Milne, *Jacobian varieties*, Chapter 5, cited in Ullmo, §3).
+
+Prove that $\dim H^0(X_{\mathbb C},\mathcal O(P_1+\cdots+P_g))=1$ for all $(P_1,\ldots,P_g)$ outside a proper Zariski-closed subset of $X^g$ (Milne, *Jacobian varieties*, Lemma 5.2, cited in Ullmo, §3).
 
 ## Sources
 
 - Emmanuel Ullmo, *Positivité et discrétion des points algébriques des courbes*, Annals of Mathematics (2) 147 (1998), no. 1, 167–179, §2, Lemma 2.2; §3, Proposition 3.1 and its proof, <https://doi.org/10.2307/120987>.
+- Shou-Wu Zhang, *Admissible pairing on a curve*, Inventiones Mathematicae 112 (1993), no. 1, 171–193, Theorem 5.6 and Corollary 5.7, <https://doi.org/10.1007/BF01232429>.
+- J. S. Milne, *Jacobian varieties*, in G. Cornell and J. H. Silverman (eds.), *Arithmetic Geometry*, Springer, 1986, 167–212, Chapter 5 and Lemma 5.2.

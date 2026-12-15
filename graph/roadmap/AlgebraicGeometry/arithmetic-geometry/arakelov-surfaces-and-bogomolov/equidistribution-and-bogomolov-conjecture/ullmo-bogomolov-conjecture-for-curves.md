@@ -12,7 +12,13 @@ is finite. Equivalently, the essential minimum $\mu^{\mathrm{ess}}_{\hat{h}}(C)$
 
 ## Expansion
 
-Proof inputs: the reduction to the prescribed degree-one class and height normalization of Ullmo, §2, Zhang's Corollary 5.7 cited in §3 for the initial small-point sequence, and the Haar equidistribution and conditional change-of-variables comparison of §4, Lemmas 4.2–4.4.
+Prove that, in the notation of [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md) with $X=C$, the theorem holds when $(\omega_a,\omega_a)_a>0$ (Ullmo, §2, citing Zhang, Invent. Math. 112 (1993), Theorem 5.6).
+
+Prove that it suffices to prove the theorem for $D_0=\Omega^1_C/(2g-2)$ (Ullmo, §2, citing Zhang, Invent. Math. 112 (1993), Theorem 5.6).
+
+Prove that, in that notation, if $(\omega_a,\omega_a)_a=0$ then there is a [generic](generic-sequence-of-small-points.md) sequence $(t_k)$ in $C(\overline K)$ with $h_{\omega_a}(t_k)\to0$ (Ullmo, §3, from Zhang, Invent. Math. 112 (1993), Corollary 5.7, and Ullmo, Lemma 2.2).
+
+Prove that the sum map $s$ of [The sum map fails the pullback Haar measure identity](ullmo-sum-map-pullback-measure-inequality.md) is generically finite of degree $g!$ (Ullmo, proof of Lemma 4.4).
 
 ## Depends on
 
@@ -29,9 +35,9 @@ Proof inputs: the reduction to the prescribed degree-one class and height normal
 - [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md)
 - [Equidistribution of small points on a Cartesian power of a curve](ullmo-equidistribution-on-cartesian-power.md)
 - [The sum map fails the pullback Haar measure identity](ullmo-sum-map-pullback-measure-inequality.md)
-- Ullmo, §4, Lemmas 4.2–4.4: Haar equidistribution of the sums, equality of integrals under the hypothetical small-point sequence, and the conditional pullback identity with the factor $g!$.
 
 ## Sources
 
 - Emmanuel Ullmo, *Positivité et discrétion des points algébriques des courbes*, Annals of Mathematics (2) 147 (1998), no. 1, 167–179, Théorème 1.1, <https://doi.org/10.2307/120987>.
 - Shou-Wu Zhang, *Equidistribution of small points on abelian varieties*, Annals of Mathematics (2) 147 (1998), no. 1, 159–165, Lemma 3.1, <https://doi.org/10.2307/120986>.
+- Shou-Wu Zhang, *Admissible pairing on a curve*, Inventiones Mathematicae 112 (1993), no. 1, 171–193, Theorem 5.6 and Corollary 5.7, <https://doi.org/10.1007/BF01232429>.

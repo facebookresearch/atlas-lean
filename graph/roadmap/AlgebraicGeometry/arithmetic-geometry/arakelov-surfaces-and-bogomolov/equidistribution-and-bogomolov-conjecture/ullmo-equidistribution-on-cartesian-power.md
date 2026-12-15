@@ -29,19 +29,26 @@ Here weak convergence means convergence of the integrals of every continuous rea
 
 - [Generic small points on a Cartesian power of a curve](ullmo-generic-small-points-on-cartesian-power.md)
 - [Szpiro–Ullmo–Zhang arithmetic equidistribution theorem](szpiro-ullmo-zhang-equidistribution.md)
-- Ullmo, §4, proof of Lemma 4.1: the tensor product of the pullbacks of the admissibly metrized dualizing sheaf, its height given by the sum of the coordinate admissible heights, and its normalized top Chern form.
-- Ullmo, §4, proof of Lemma 4.1: uniform approximation of these heights using the admissible-metric approximation lemma invoked there.
 
 ## Expansion
 
-Define a number field: a finite field extension of $\mathbb Q$.
+Define a number field: a finite field extension of $\mathbb Q$ (as used in Ullmo, §1).
 
 - Define Zhang's admissible metrics on the relative dualizing sheaf at every place of $K$ and the resulting admissible dualizing sheaf $\omega_a$ (Zhang, Invent. Math. 112 (1993)).
 - Define the admissible pairing $(\cdot,\cdot)_a$ and the admissible self-intersection $(\omega_a,\omega_a)_a$ (Zhang, Invent. Math. 112 (1993)).
 - Define the admissible height $h_{\omega_a}$ attached to $\omega_a$ (Zhang, Invent. Math. 112 (1993)).
 
-Proof inputs: the product admissible metrization, the uniform height approximation, and the identification of the normalized top Chern form with the product Arakelov measure in Ullmo, §4, proof of Lemma 4.1.
+Prove that $h_{\omega_a}$ is the uniform limit on $X(\overline K)$ of the heights $h_{\overline{\mathcal L}_n}$ of hermitian line bundles $\overline{\mathcal L}_n$ on the minimal regular models of $X$ over finite extensions $K_n$ of $K$ (Ullmo, the approximation lemma invoked in §3 and in the proof of Lemma 4.1).
+
+Prove that the line bundle $\pi_1^*\Omega^1_X\otimes\cdots\otimes\pi_g^*\Omega^1_X$ on $X^g$, with the product of the canonical metrics at every infinite place, has normalized top Chern form $\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu$ on $X_{\mathbb C}^g$ (Ullmo, proof of Lemma 4.1).
+
+Prove that $\pi_1^*\Omega^1_X\otimes\cdots\otimes\pi_g^*\Omega^1_X$ is ample on $X^g$ (used without proof in Ullmo, proof of Lemma 4.1).
+
+Prove that, at every infinite place $\sigma$ of $K$, the first Chern form of that metrized line bundle is a positive $(1,1)$-form (used without proof in Ullmo, proof of Lemma 4.1).
+
+Prove that $h_{\omega_a}(P_1)+\cdots+h_{\omega_a}(P_g)\ge0$ for every $(P_1,\ldots,P_g)\in X^g(\overline K)$ (used without proof in Ullmo, proof of Lemma 4.1).
 
 ## Sources
 
 - Emmanuel Ullmo, *Positivité et discrétion des points algébriques des courbes*, Annals of Mathematics (2) 147 (1998), no. 1, 167–179, §4, Lemma 4.1 and its proof, <https://doi.org/10.2307/120987>.
+- Shou-Wu Zhang, *Admissible pairing on a curve*, Inventiones Mathematicae 112 (1993), no. 1, 171–193, Theorem 5.6 and Corollary 5.7, <https://doi.org/10.1007/BF01232429>.

@@ -15,15 +15,6 @@ $$
 s^*d\mu_H\ne g!\,\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu.
 $$
 
-More precisely, for every tuple $P=(P_1,\ldots,P_g)$ such that
-
-$$
-H^0\!\left(X_{\mathbb C},
-\Omega^1_{X_{\mathbb C}}(-P_1-\cdots-P_g)\right)\ne 0,
-$$
-
-the pulled-back top form vanishes at $P$, whereas $\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu$ is everywhere strictly positive. Here $\Omega^1_{X_{\mathbb C}}$ is the canonical sheaf of differentials and $H^0$ denotes its space of global sections after the indicated divisor twist. Such tuples include $(P_0,\ldots,P_0)$ for a Weierstrass point $P_0$ of $X_{\mathbb C}$.
-
 ## Depends on
 
 - [Jacobian of a smooth proper curve](../../../algebraic-curves/jacobians-of-curves/jacobian.md)
@@ -34,14 +25,16 @@ the pulled-back top form vanishes at $P$, whereas $\pi_1^*\nu\wedge\cdots\wedge\
 ## Proof depends on
 
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
-- Ullmo, §4, conclusion of the proof of Theorem 1.1: translation-invariant differentials on the Jacobian, their pullbacks under $s$, and the resulting vanishing of the pulled-back Haar form.
-- Ullmo, §4, conclusion of the proof of Theorem 1.1: the Weierstrass-point example and the everywhere strict positivity of the product Arakelov form.
 
 ## Expansion
 
-Define a number field: a finite field extension of $\mathbb Q$.
+Define a number field: a finite field extension of $\mathbb Q$ (as used in Ullmo, §1).
 
-Proof inputs: the translation-invariant differential and pullback computations, the existence and vanishing property of a Weierstrass point, and the strict positivity of the Arakelov form, as invoked in Ullmo, §4, conclusion of the proof of Theorem 1.1.
+Prove that the pulled-back form $s^*d\mu_H$ vanishes at every $(P_1,\ldots,P_g)$ with $H^0(X_{\mathbb C},\Omega^1_{X_{\mathbb C}}(-P_1-\cdots-P_g))\ne0$ (Ullmo, §4, conclusion of the proof of Theorem 1.1).
+
+Prove that $H^0(X_{\mathbb C},\Omega^1_{X_{\mathbb C}}(-gP_0))\ne0$ for a Weierstrass point $P_0$ of $X_{\mathbb C}$ (Ullmo, §4, conclusion of the proof of Theorem 1.1).
+
+Prove that $\pi_1^*\nu\wedge\cdots\wedge\pi_g^*\nu$ is strictly positive at every point of $X_{\mathbb C}^g$ (Ullmo, §4, conclusion of the proof of Theorem 1.1).
 
 ## Sources
 
