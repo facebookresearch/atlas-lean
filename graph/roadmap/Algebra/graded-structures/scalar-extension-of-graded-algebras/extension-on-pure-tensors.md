@@ -2,7 +2,7 @@
 
 Let $R\to S$ be a map of commutative semirings with identity and $I$ an additive monoid with decidable equality. Let $A=\bigoplus_{i\in I}A_i$ be a graded $R$-algebra and $B=\bigoplus_{i\in I}B_i$ a graded $S$-algebra; both are unital and may be noncommutative. Use on $B$ the $R$-algebra structure compatible with $R\to S\to B$. On extending scalars in $A$, degree $i$ is the $S$-span of $1\otimes A_i$; on restricting scalars in $B$, the subsets $B_i$ do not change.
 
-Let $f:A\to B$ be a degree-preserving $R$-algebra map and let $\widetilde f:S\otimes_R A\to B$ be its corresponding graded $S$-algebra map. For every $s\in S$ and $a\in A$ one has
+Let $f:A\to B$ be a degree-preserving $R$-algebra map and let $\widetilde f:S\otimes_R A\to B$ be the graded $S$-algebra map corresponding to it by [the universal property](universal-property.md). For every $s\in S$ and $a\in A$ one has
 
 $$\widetilde f(s\otimes a)=s\cdot f(a),$$
 

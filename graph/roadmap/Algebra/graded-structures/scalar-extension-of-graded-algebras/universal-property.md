@@ -2,11 +2,11 @@
 
 Let $R\to S$ be a map of commutative semirings with identity and $I$ an additive monoid with decidable equality. Let $A=\bigoplus_{i\in I}A_i$ be a graded $R$-algebra and $B=\bigoplus_{i\in I}B_i$ a graded $S$-algebra; both are unital and may be noncommutative. Use on $B$ the $R$-algebra structure compatible with $R\to S\to B$. On extending scalars in $A$, degree $i$ is the $S$-span of $1\otimes A_i$; on restricting scalars in $B$, the subsets $B_i$ do not change.
 
-There is a bijection
+Extension and restriction give the following bijection
 
 $$\operatorname{Hom}_{R,\mathrm{gr}}(A,B)\ \simeq\ \operatorname{Hom}_{S,\mathrm{gr}}(S\otimes_R A,B),$$
 
-where both sets consist of algebra maps preserving each degree. The map on the left is $R$-linear into the restricted target; the extended map on the right is $S$-linear.
+where both sets consist of algebra maps preserving each degree. It sends $f$ to the unique graded $S$-algebra map satisfying $s\otimes a\mapsto s\cdot f(a)$. The inverse composes $h$ with the [canonical map to the scalar extension](canonical-map-to-the-base-change.md), giving $a\mapsto h(1\otimes a)$.
 
 ## Sources
 
