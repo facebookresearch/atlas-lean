@@ -395,7 +395,7 @@ private theorem free_glue_right {j : ℕ} {A B : Finset (ℕ × ℕ)} (hA : IsSt
 
 /-- Saturation splits over a glued stack: no arc can be added to it exactly when none can be
 added inside or outside the outer pair. -/
-private theorem noAdd_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)} (hj : 2 ≤ j)
+private theorem noAdd_glue {j t N : ℕ} {A B : Finset (ℕ × ℕ)}
     (hN : N = j + 1 + t) (hA : IsStack (j - 1) A) :
     NoAdd N (glue j A B) ↔ NoAdd (j - 1) A ∧ NoAdd t B := by
   subst hN
@@ -808,7 +808,7 @@ private theorem card_stacks_eq (Φ : ℕ → Finset (ℕ × ℕ) → Prop) (n c 
 open Classical in
 /-- Stacks with position `0` free correspond to stacks on one fewer position. -/
 private theorem card_free (Φ Ψ : ℕ → Finset (ℕ × ℕ) → Prop)
-    (h : ∀ n (Q : Finset (ℕ × ℕ)), IsStack n Q → (Φ (n + 1) (Q.image (up 1)) ↔ Ψ n Q))
+    (h : ∀ n (Q : Finset (ℕ × ℕ)), Φ (n + 1) (Q.image (up 1)) ↔ Ψ n Q)
     (n c : ℕ) :
     ((stackSet Φ (n + 1) c).filter fun P => Free P 0).card = (stackSet Ψ n c).card := by
   refine Finset.card_nbij' (fun P => P.image (down 1)) (fun Q => Q.image (up 1)) ?_ ?_ ?_ ?_
@@ -824,13 +824,13 @@ private theorem card_free (Φ Ψ : ℕ → Finset (ℕ × ℕ) → Prop)
       have := hS.1 p hp
       omega)
     rw [Finset.mem_coe, mem_stacks]
-    refine ⟨hS', (h n _ hS').1 (by rwa [image_up_down 1 P hb]), ?_⟩
+    refine ⟨hS', (h n _).1 (by rwa [image_up_down 1 P hb]), ?_⟩
     rw [card_image_down 1 P hb, hc]
   · intro Q hQ
     rw [Finset.mem_coe, mem_stacks] at hQ
     obtain ⟨hS, hΨ, hc⟩ := hQ
     rw [Finset.mem_coe, Finset.mem_filter, mem_stacks]
-    exact ⟨⟨isStack_up 1 n hS, (h n Q hS).2 hΨ, by rw [card_image_up, hc]⟩, free_up_zero Q⟩
+    exact ⟨⟨isStack_up 1 n hS, (h n Q).2 hΨ, by rw [card_image_up, hc]⟩, free_up_zero Q⟩
   · intro P hP
     rw [Finset.mem_coe, Finset.mem_filter, mem_stacks] at hP
     obtain ⟨⟨hS, -, -⟩, hf⟩ := hP
@@ -843,8 +843,8 @@ private theorem card_free (Φ Ψ : ℕ → Finset (ℕ × ℕ) → Prop)
 
 /-- Stacks containing `(0, j)` correspond to pairs of an inside and an outside stack. -/
 private theorem card_pair (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop)
-    (h : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), 2 ≤ j → N = j + 1 + t → IsStack (j - 1) A →
-      IsStack t B → (Φ N (glue j A B) ↔ Φ₁ (j - 1) A ∧ Φ₂ t B))
+    (h : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t → IsStack (j - 1) A →
+      (Φ N (glue j A B) ↔ Φ₁ (j - 1) A ∧ Φ₂ t B))
     (n c j : ℕ) (hj : 2 ≤ j) (hjn : j < n) :
     ((stackSet Φ n c).filter fun P => (0, j) ∈ P).card =
       ∑ c₁ ∈ Finset.range c,
@@ -870,7 +870,7 @@ private theorem card_pair (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop
     have hΦ' : Φ n (glue j (ins j P) (outs j P)) := by
       rw [hrec]
       exact hΦ
-    obtain ⟨h1, h2⟩ := (h j (n - j - 1) n _ _ hj hN hA hB).1 hΦ'
+    obtain ⟨h1, h2⟩ := (h j (n - j - 1) n _ _ hN hA).1 hΦ'
     rw [Finset.mem_coe, Finset.mem_sigma, Finset.mem_range, Finset.mem_product, mem_stacks,
       mem_stacks]
     dsimp only
@@ -882,7 +882,7 @@ private theorem card_pair (Φ Φ₁ Φ₂ : ℕ → Finset (ℕ × ℕ) → Prop
     obtain ⟨hc₁, ⟨hA, h1, hcA⟩, hB, h2, hcB⟩ := hx
     rw [Finset.mem_coe, Finset.mem_filter, mem_stacks]
     dsimp only
-    refine ⟨⟨isStack_glue hj hN hA hB, (h j (n - j - 1) n _ _ hj hN hA hB).2 ⟨h1, h2⟩, ?_⟩,
+    refine ⟨⟨isStack_glue hj hN hA hB, (h j (n - j - 1) n _ _ hN hA).2 ⟨h1, h2⟩, ?_⟩,
       zero_mem_glue⟩
     rw [card_glue hA]
     omega
@@ -911,38 +911,35 @@ private def PZ (n : ℕ) (P : Finset (ℕ × ℕ)) : Prop := NoAdd n P ∧ NoExt
 /-- The empty class. -/
 private def PF (_n : ℕ) (_P : Finset (ℕ × ℕ)) : Prop := False
 
-private theorem glue_PS : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), 2 ≤ j → N = j + 1 + t →
-    IsStack (j - 1) A → IsStack t B → (PS N (glue j A B) ↔ PS (j - 1) A ∧ PS t B) :=
-  fun _ _ _ _ _ hj hN hA _ => noAdd_glue hj hN hA
+private theorem glue_PS : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t →
+    IsStack (j - 1) A → (PS N (glue j A B) ↔ PS (j - 1) A ∧ PS t B) :=
+  fun _ _ _ _ _ hN hA => noAdd_glue hN hA
 
-private theorem glue_PE : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), 2 ≤ j → N = j + 1 + t →
-    IsStack (j - 1) A → IsStack t B → (PE N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
-  intro j t N A B hj hN hA _
+private theorem glue_PE : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t →
+    IsStack (j - 1) A → (PE N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
+  intro j t N A B hN hA
   unfold PE PS PZ
-  rw [noAdd_glue hj hN hA, extZ_glue hN hA]
+  rw [noAdd_glue hN hA, extZ_glue hN hA]
   tauto
 
-private theorem glue_PZ : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), 2 ≤ j → N = j + 1 + t →
-    IsStack (j - 1) A → IsStack t B → (PZ N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
-  intro j t N A B hj hN hA _
+private theorem glue_PZ : ∀ (j t N : ℕ) (A B : Finset (ℕ × ℕ)), N = j + 1 + t →
+    IsStack (j - 1) A → (PZ N (glue j A B) ↔ PS (j - 1) A ∧ PZ t B) := by
+  intro j t N A B hN hA
   unfold PZ PS
-  rw [noAdd_glue hj hN hA, noExt_glue hN hA]
+  rw [noAdd_glue hN hA, noExt_glue hN hA]
   tauto
 
-private theorem up_PS : ∀ n (Q : Finset (ℕ × ℕ)), IsStack n Q →
-    (PS (n + 1) (Q.image (up 1)) ↔ PE n Q) :=
-  fun _ Q _ => noAdd_up Q
+private theorem up_PS : ∀ n (Q : Finset (ℕ × ℕ)), PS (n + 1) (Q.image (up 1)) ↔ PE n Q :=
+  fun _ Q => noAdd_up Q
 
-private theorem up_PE : ∀ n (Q : Finset (ℕ × ℕ)), IsStack n Q →
-    (PE (n + 1) (Q.image (up 1)) ↔ PZ n Q) := by
-  intro n Q _
+private theorem up_PE : ∀ n (Q : Finset (ℕ × ℕ)), PE (n + 1) (Q.image (up 1)) ↔ PZ n Q := by
+  intro n Q
   unfold PE PZ
   rw [noAdd_up, extZ_up]
   exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, fun v hv _ => h.2 v hv⟩, h.2⟩⟩
 
-private theorem up_PZ : ∀ n (Q : Finset (ℕ × ℕ)), IsStack n Q →
-    (PZ (n + 1) (Q.image (up 1)) ↔ PF n Q) :=
-  fun _ Q _ => ⟨fun h => not_noExt_up Q h.2, fun h => (h : False).elim⟩
+private theorem up_PZ : ∀ n (Q : Finset (ℕ × ℕ)), PZ (n + 1) (Q.image (up 1)) ↔ PF n Q :=
+  fun _ Q => ⟨fun h => not_noExt_up Q h.2, fun h => (h : False).elim⟩
 
 /-- Number of saturated stacks on `n` positions with `c` pairs. -/
 private noncomputable def cS (n c : ℕ) : ℕ := (stackSet PS n c).card
