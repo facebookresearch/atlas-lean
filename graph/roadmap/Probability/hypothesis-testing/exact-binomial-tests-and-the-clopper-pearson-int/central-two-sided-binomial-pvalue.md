@@ -20,7 +20,7 @@ twice the smaller of the two one-sided p-values of $\mathrm{Bin}(n, p_0)$, the [
 
 ## Remarks
 
-The source's claims beyond the statement above. "This is called the TST (twice the smaller tail method) by Hirji (2006)" (p. 53). "If $X$ is binomial with parameters $n$ and $\theta$, then the central exact interval is the Clopper-Pearson confidence interval" (p. 54).
+The source's claims beyond the statement above. Fay notes that Hirji (2006) calls this p-value TST, an abbreviation for taking twice the smaller tail (p. 53). Fay states that for a binomial count the central exact confidence interval coincides with the Clopper–Pearson interval (p. 54).
 
 ## Sources
 
