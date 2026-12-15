@@ -32,12 +32,13 @@ trajectories and returns a policy whose value is at least $v^\ast - \varepsilon 
 - [Parameter set of a linear combination of base models](../combination-params.md)
 - [Laws of a linear combination of base models are probability measures](../is-probability-measure-combined-law.md)
 - [Laws of a linear combination of base kernels form a Markov kernel](../exists-is-markov-kernel-combined-law.md)
+- [Linear combinations of base models need not keep the total reward in the unit interval](../exists-not-is-normalized-episodic-mdp-co.md)
 - [Approximation error of a linear combination of base models](../combination-error.md)
+- [Approximation error of a linear combination of base models is attained](../exists-is-min-on-combination-objective.md)
 - [Episodic MDP with total reward in the unit interval](../is-normalized-episodic-mdp.md)
 
 ## Proof depends on
 
-- [Approximation error of a linear combination of base models is attained](../exists-is-min-on-combination-objective.md)
 - [Matrix Bernstein inequality, Hermitian case](../../../../../Probability/concentration-inequalities/matrix-concentration-inequalities/matrix-bernstein.md)
 - [Two-sided Hoeffding inequality for averages of bounded variables](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/measure-real-abs-avg-sub-ge-le.md)
 
