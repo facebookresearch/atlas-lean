@@ -34,7 +34,7 @@ open PowerSeries Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStac
 
 /-- **The cut is unique when the left class spans its interval.** -/
 theorem cutUnique_left_span {P Q : Cls} (hP : ∀ a c D, P a c D → (a, c - 1) ∈ D ∧ a < c)
-    (hQ : ∀ c b D, Q c b D → D ⊆ box c b) : CutUnique P Q := by
+    (_hQ : ∀ c b D, Q c b D → D ⊆ box c b) : CutUnique P Q := by
   intro a b c c' D₁ D₂ D₁' D₂' hac hcb hac' hc'b h₁ h₂ h₁' h₂' hp hq hp' hq' heq
   have key : ∀ e e' (E₁ E₂ E₁' E₂' : Finset (ℕ × ℕ)), E₁ ⊆ box a e → E₂ ⊆ box e b →
       E₁' ⊆ box a e' → P a e E₁ → P a e' E₁' → E₁ ∪ E₂ = E₁' ∪ E₂' → e < e' → False := by
@@ -58,7 +58,7 @@ theorem cutUnique_left_span {P Q : Cls} (hP : ∀ a c D, P a c D → (a, c - 1) 
   · exact absurd (key c' c D₁' D₂' D₁ D₂ h₁' h₂' h₁ hp' hp heq.symm hgt) (by simp)
 
 /-- **The cut is unique when the right class spans its interval.** -/
-theorem cutUnique_right_span {P Q : Cls} (hP : ∀ a c D, P a c D → D ⊆ box a c)
+theorem cutUnique_right_span {P Q : Cls} (_hP : ∀ a c D, P a c D → D ⊆ box a c)
     (hQ : ∀ c b D, Q c b D → (c, b - 1) ∈ D ∧ c + 3 ≤ b) : CutUnique P Q := by
   intro a b c c' D₁ D₂ D₁' D₂' hac hcb hac' hc'b h₁ h₂ h₁' h₂' hp hq hp' hq' heq
   have key : ∀ e e' (E₁ E₂ E₁' E₂' : Finset (ℕ × ℕ)), E₁ ⊆ box a e → E₂ ⊆ box e b →
@@ -235,7 +235,7 @@ theorem gf_sum_eq :
     gf_wrap shiftInv_isNlast (isNlast_empty_empty 0)
   rw [gf_famA1, gf_famA2, gf_famA3, gf_famA4, gf_famA5, gf_famA6, gf_leftTwo, gf_rightTwo,
     hNl, gf_isNlast_eq, gf_blk, stackE, sz]
-  simp only [map_add, map_mul, map_pow, map_one]
+  simp only [map_add, map_pow, map_one]
   ring
 
 /-- **The number of saturated extended stacks as a coefficient.** -/
@@ -265,7 +265,6 @@ theorem cnt_esatC_coeff {n k : ℕ} (hn : 6 ≤ n) (hk : 3 ≤ k) :
         map_zero]
   rw [hzero, sub_zero] at hsum
   rw [← hsum]
-  push_cast
   ring
 
 /-- **The number of saturated extended stacks on an interval of length `n` with `k` arcs is

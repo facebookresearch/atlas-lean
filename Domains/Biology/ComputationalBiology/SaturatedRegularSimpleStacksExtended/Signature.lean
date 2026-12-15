@@ -40,7 +40,7 @@ theorem rtail_degrees {c b : ℕ} {E : Finset (ℕ × ℕ)} (hcb : c < b) (h : R
   omega
 
 /-- **Type $A_1$.** -/
-theorem famA1_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA1 a b D) :
+theorem famA1_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA1 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 0 ∧ (a, b - 1) ∉ D := by
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, hL, hT⟩ := h
   obtain ⟨hac3, hsub₁, hnc₁, hs₁, hcl₁, hvis₁, hdega, hdeg₁, hmem₁⟩ := leftTwo_props hL
@@ -89,7 +89,7 @@ theorem famA1_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h :
       omega
 
 /-- **Type $A_2$.** -/
-theorem famA2_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA2 a b D) :
+theorem famA2_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA2 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 1 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Y, hab3, hY, rfl, hcon⟩ := h
   obtain ⟨c, D₁, D₂, hac, hcb, h₁, h₂, rfl, hBlk, hNl⟩ := hcon
@@ -193,7 +193,7 @@ theorem famA3_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h :
       omega
 
 /-- **Type $A_4$.** -/
-theorem famA4_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA4 a b D) :
+theorem famA4_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA4 a b D) :
     degree D a = 1 ∧ degree D (b - 1) = 1 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Z, hab3, hZ, rfl, hN⟩ := h
   have hbZ : ∀ p ∈ Z, a + 1 ≤ p.1 ∧ p.1 + 2 ≤ p.2 ∧ p.2 < b - 1 := fun p hp => mem_box.mp (hZ hp)
@@ -217,7 +217,7 @@ theorem famA4_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h :
   · rw [degree_insert_self hnotZ (_root_.Or.inr rfl), hz2]
 
 /-- **Type $A_5$.** -/
-theorem famA5_sig {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA5 a b D) :
+theorem famA5_sig {a b : ℕ} (_hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (h : FamA5 a b D) :
     degree D a = 2 ∧ degree D (b - 1) = 2 ∧ (a, b - 1) ∈ D := by
   obtain ⟨Y, hab3, hY, hnotY, rfl, hcon⟩ := h
   obtain ⟨c, Y₁, R, h1c, hcb, g₁, gR, rfl, hBlk₁, hconR⟩ := hcon
@@ -460,26 +460,26 @@ theorem esatC_iff {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (hD 
       rwa [hrefl] at this
     rintro (h | h | h | h | h | h | h | h | h)
     · refine esatC_of_leftTwo_rtail hab ?_
-      show Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
+      change Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
         (Or (Concat IsN (Wrap IsNlast)) (Concat IsS RightTwo))) a b D
       rw [concat_or]
       exact _root_.Or.inl h
     · refine hreflE D (esatC_of_leftTwo_rtail hab ?_)
-      show Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
+      change Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
         (Or (Concat IsN (Wrap IsNlast)) (Concat IsS RightTwo))) a b (reflect a b D)
       rw [concat_or]
       exact _root_.Or.inl h
     · exact famA2_esatC hab h
     · exact hreflE D (famA2_esatC hab h)
     · refine esatC_of_leftTwo_rtail hab ?_
-      show Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
+      change Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
         (Or (Concat IsN (Wrap IsNlast)) (Concat IsS RightTwo))) a b D
       rw [concat_or]
       refine _root_.Or.inr ?_
       rw [concat_or]
       exact _root_.Or.inl h
     · refine hreflE D (esatC_of_leftTwo_rtail hab ?_)
-      show Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
+      change Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
         (Or (Concat IsN (Wrap IsNlast)) (Concat IsS RightTwo))) a b (reflect a b D)
       rw [concat_or]
       refine _root_.Or.inr ?_
@@ -488,7 +488,7 @@ theorem esatC_iff {a b : ℕ} (hab : a + 6 ≤ b) {D : Finset (ℕ × ℕ)} (hD 
     · exact famA4_esatC hab h
     · exact famA5_esatC hab h
     · refine esatC_of_leftTwo_rtail hab ?_
-      show Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
+      change Concat LeftTwo (Or (Concat IsN (Or Pt1 Pt2))
         (Or (Concat IsN (Wrap IsNlast)) (Concat IsS RightTwo))) a b D
       rw [concat_or]
       refine _root_.Or.inr ?_
