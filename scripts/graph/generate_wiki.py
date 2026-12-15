@@ -31,16 +31,26 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NamedTuple
 
-from autoform_cli.lean import index_project
-from autoform_cli.markdown import article_parts, link_targets, outside_fences
-from autoform_cli.status import DEFINITION_DECLARATIONS
+ROOT = Path(__file__).resolve().parents[2]
+# AutoformBot's engine is the checkout's own autoform/: the scripts import autoform_cli from there, ahead of any copy
+# installed in the environment, which supplies only its dependencies. A checkout without autoform/ (CI's sparse ones
+# leave it out) uses the installed copy. The folder goes right after sys.path's first entry, the running script's
+# folder or the working directory, so that autoform/'s own tests/ and scripts/ never come before the checkout's.
+# Every script of scripts/ that uses the engine runs this first: generate_wiki and extract_v2_lean_dependencies
+# hold it, and the others import one of them.
+ENGINE = ROOT / "autoform"
+if (ENGINE / "autoform_cli").is_dir() and str(ENGINE) not in sys.path:
+    sys.path.insert(1 if sys.path else 0, str(ENGINE))
+
+from autoform_cli.lean import index_project  # noqa: E402
+from autoform_cli.markdown import article_parts, link_targets, outside_fences  # noqa: E402
+from autoform_cli.status import DEFINITION_DECLARATIONS  # noqa: E402
 
 if __package__:
     from . import graph_folder
 else:
     import graph_folder
 
-ROOT = Path(__file__).resolve().parents[2]
 # The wiki's folder, graph/ or blueprint/, whichever this checkout has (graph_folder).
 VAULT = ROOT / graph_folder.at_import(ROOT)
 ROADMAP = VAULT / "roadmap"
@@ -59,8 +69,8 @@ TAXONOMY_SCHEMA = "atlas-wiki-taxonomy/v1"
 # Where a module the taxonomy does not place yet appears, so it is visible until someone places it.
 UNPLACED = {
     "slug": "not-yet-classified",
-    "title": "Not yet classified",
-    "description": "Topics added since this subject's fields were last revised.",
+    "title": "Unsorted yet",
+    "description": "Topics added since this subject's fields were last revised, listed here until an editor places them.",
     "subfields": [],
 }
 
@@ -139,8 +149,10 @@ V2_DECLARATION = re.compile(
     r"\s*(?P<name>[^\s:(\[{]*)"
 )
 WANTED = {"theorem_wanted": "theorem", "def_wanted": "def"}
-# A bold name may hold a lone asterisk, as in "A\* search" or "$c_0^*$"; it ends at the first "**".
-BOLD_TITLE = re.compile(r"^\*\*(?P<title>(?:[^*]|\*(?!\*))+)\*\*")
+# A bold run, as the site reads one: it may hold a lone asterisk, as in "A\* search" or "$c_0^*$", and wrap over the
+# lines of its paragraph; it ends at the first "**", and a blank line leaves it unclosed. A bold name is one.
+BOLD_RUN = r"(?:[^*\n]|\*(?!\*)|\n(?![ \t]*(?:\n|\Z)))+"
+BOLD_TITLE = re.compile(rf"^\*\*(?P<title>{BOLD_RUN})\*\*")
 ARTICLE_ID = re.compile(r"^article_id: (af_[0-9a-f]{24})$", re.M)
 COMMENT_DELIMITER = re.compile(r"/-|-/")
 LINK_SYNTAX = re.compile(r"\[([^\]\n]*)\]\(([^)\n]*)\)")
@@ -212,7 +224,79 @@ def slugify(text: str, limit: int = 48) -> str:
 
 
 def link_text(text: str) -> str:
-    return text.replace("[", "\\[").replace("]", "\\]")
+    """*text*, a title, as a link's label: each square bracket of its prose escaped (escaped_brackets), so that the
+    label shows the title as written and stays one link; its code and math as written."""
+    return escaped_brackets(text)
+
+
+def followed_links(text: str) -> list[re.Match[str]]:
+    """The links of *text* (LINK_SYNTAX) whose target is a URL, a fragment or a page (LINK_TARGET), with any title:
+    those the site follows, which not_a_link keeps."""
+    found = []
+    for link in LINK_SYNTAX.finditer(text):
+        target = re.fullmatch(r"(\S+)(?:[ \t]+(?:\"[^\"]*\"|'[^']*'))?", link.group(2))
+        if target is not None and LINK_TARGET.fullmatch(target.group(1)):
+            found.append(link)
+    return found
+
+
+def title_spans(text: str) -> list[tuple[str, str]]:
+    """*text*, a title or a link's label, cut into its parts as the site reads a heading, in order: "code" for a code
+    span (code_spans), "math" for an inline formula between them ($...$ or \\(...\\), as _FORMULA reads one), whole,
+    whatever it holds, a LaTeX environment included, and "prose" for the rest. The site reads no display math there."""
+    parts, at = [], 0
+    for start, end in [*code_spans(text), (len(text), len(text))]:
+        for formula in _FORMULA.finditer(text, at, start):
+            parts += [("prose", text[at:formula.start()]), ("math", formula.group())]
+            at = formula.end()
+        parts += [("prose", text[at:start]), ("code", text[start:end])]
+        at = end
+    return [(kind, part) for kind, part in parts if part]
+
+
+def escaped_brackets(text: str, keep_links: bool = False) -> str:
+    """*text* with each square bracket of its prose (see title_spans) that no backslash escapes written escaped,
+    "\\[" or "\\]", which the site and Obsidian show as the bracket and read as no part of a link, an image, a footnote
+    or a wikilink. Code and math stay as written: the site reads them before any link, so a bracket there shows as
+    itself and opens or ends nothing, and a backslash would show, or would change the formula. With *keep_links*, a
+    link the site follows (followed_links) stays a link."""
+    if "[" not in text and "]" not in text:
+        return text
+    kept = {at for link in followed_links(text) for at in (link.start(), link.end(1))} if keep_links else set()
+    out, at = [], 0
+    for kind, part in title_spans(text):
+        if kind != "prose":
+            out.append(part)
+        else:
+            backslashes = 0
+            for offset, character in enumerate(part):
+                if character in "[]" and backslashes % 2 == 0 and at + offset not in kept:
+                    out.append("\\")
+                out.append(character)
+                backslashes = backslashes + 1 if character == "\\" else 0
+        at += len(part)
+    return "".join(out)
+
+
+# What the square brackets of a title's prose could open: an inline link or image ("]("), a reference link ("]["), an
+# image ("!["), a footnote ("[^"), or a wikilink or embed, as Obsidian reads "[[" and "]]".
+LINK_OPENERS = re.compile(r"\]\(|\]\[|!\[|\[\^|\[\[|\]\]")
+
+
+def title_heading(title: str, body: str = "") -> str:
+    """*title* as a page's heading: as written, its square brackets included, unless a bracket of its prose could open
+    a link, an image, a footnote or a wikilink (LINK_OPENERS) outside the links the site follows (followed_links), or
+    the page's *body* defines a link reference, which a bracketed run of the heading could name; then with each
+    bracket of its prose escaped (escaped_brackets), those links kept."""
+    if "[" not in title and "]" not in title:
+        return title
+    plain = title
+    for link in followed_links(title):
+        plain = plain[:link.start()] + " " * (link.end() - link.start()) + plain[link.end():]
+    prose = " ".join(part for kind, part in title_spans(plain) if kind == "prose")
+    if LINK_OPENERS.search(prose) or any(_REFERENCE_LINE.match(line) for line in body.splitlines()):
+        return escaped_brackets(title, keep_links=True)
+    return title
 
 
 def chunk(title: str, slug: str, children: list, ranges: bool = True) -> Container:
@@ -987,6 +1071,46 @@ def names_a_work(citation: str) -> bool:
     return any(word.lower() not in ID_WORDS for word in words)
 
 
+_BIB_KEY = r"[A-Za-z][A-Za-z0-9_-]*"
+_BIB_ENTRY = re.compile(rf"(?m)^\s*@[A-Za-z]+\s*\{{\s*({_BIB_KEY})\s*,")
+_BIB_URL = re.compile(r'(?mi)^[ \t]*url[ \t]*=[ \t]*(?:\{([^}\n]*)\}|"([^"\n]*)")[ \t]*,?[ \t]*$')
+_CITATION = re.compile(rf"(?<![\\!])\[([^\[\]]+)\][ \t]*\[({_BIB_KEY})\]")
+
+
+@functools.cache
+def bibliography_urls(path: Path) -> dict[str, str]:
+    """Read keys and one-line URL fields from the repository bibliography, leaving BibTeX metadata alone."""
+    text = path.read_text(encoding="utf-8")
+    entries = list(_BIB_ENTRY.finditer(text))
+    urls = {}
+    for i, entry in enumerate(entries):
+        key = entry[1]
+        if key in urls:
+            raise ValueError(f"Duplicate bibliography key: {key}")
+        end = entries[i + 1].start() if i + 1 < len(entries) else len(text)
+        fields = _BIB_URL.findall(text[entry.end():end])
+        if len(fields) != 1:
+            raise ValueError(f"Bibliography key {key} needs one URL field on its own line")
+        url = fields[0][0] or fields[0][1]
+        if not re.fullmatch(r"https?://[^\s<>\\]+", url):
+            raise ValueError(f"Bibliography key {key} needs an HTTP(S) URL")
+        urls[key] = url
+    return urls
+
+
+def resolve_citation(citation: str) -> str:
+    """Link known bibliography keys and leave other Markdown references as written."""
+    def link(match: re.Match) -> str:
+        label, key = match.groups()
+        url = bibliography_urls(ROOT / "docs" / "references.bib").get(key)
+        return match[0] if url is None else f"[{label}](<{url}>)"
+
+    if not _CITATION.search(citation):
+        return citation
+    return "".join(_CITATION.sub(link, text) if kind == "prose" else text
+                   for kind, text in markdown_spans(citation))
+
+
 # The marker that opens a docstring paragraph of what a source claims beyond the declaration's statement: the paragraph
 # leaves the statement and becomes the page's Remarks section (render_target).
 SOURCE_CLAIMS = "Source claims:"
@@ -1365,7 +1489,9 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                 Target(
                     book=library,
                     idx=len(targets),
-                    title=title.replace("[", "(").replace("]", ")"),
+                    # As written, its square brackets included: "[a, b]" is not "(a, b)". Where a title is written
+                    # into a page, its brackets are kept from opening links (title_heading, link_text).
+                    title=title,
                     slug=slugify(humanize(short) or title, 40),
                     location=subject,
                     description=safe_math_markdown(body),
@@ -1663,8 +1789,10 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
 def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another, and a folder a
-    placement names keeps its name (Container.named)."""
+    name), so reordering siblings never hands its URL to another, a folder a
+    placement names keeps its name (Container.named), and a folder whose
+    declarations all have their pages in one folder of *directory* keeps that
+    folder's name when its title, and so its slug, changes."""
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1678,6 +1806,29 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
     for child in node.children:
         if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
+            staying.add(id(child))
+    # A folder keeps the name it has, as a declaration keeps its file name, when its heading or title gives it
+    # another slug: when every declaration below it that has a page now has it under one folder right in
+    # *directory*. Not when a sibling's own slug is that name (that sibling keeps it), when another sibling's pages
+    # are all there too (neither can tell it was that folder), nor for a pagination part, whose number follows the
+    # layout.
+    slugs = Counter(child.slug for child in node.children)
+    homes: dict[int, str] = {}
+    for child in node.children:
+        if not isinstance(child, Container) or id(child) in staying or re.fullmatch(r"part-\d+", child.slug):
+            continue
+        found = {under(before, directory).parts[0] for target in walk(child) if isinstance(target, Target)
+                 and (before := (kept or {}).get(page_key(target))) is not None and is_under(before, directory)
+                 and len(under(before, directory).parts) > 1}
+        if len(found) == 1:
+            homes[id(child)] = next(iter(found))
+    claimed = Counter(homes.values())
+    for child in node.children:
+        home = homes.get(id(child))
+        if (home is not None and home != child.slug and claimed[home] == 1 and home not in taken and not slugs[home]
+                and not re.fullmatch(r"part-\d+", home)):
+            child.slug = home
+            taken.add(home)
             staying.add(id(child))
     for child in node.children:
         if id(child) not in staying:
@@ -1738,7 +1889,7 @@ def listed(children: list) -> list:
 
 def render_container(node: Container, previous: str | None, extra: str = "") -> str:
     vault_path = under(node.path, VAULT)
-    lines = [f"# {node.title}", ""]
+    lines = [f"# {title_heading(node.title, node.prose or '')}", ""]
     if node.prose:
         lines += [node.prose.replace("SOURCES/", rel(vault_path, Path("sources")) + "/"), ""]
     if extra:
@@ -1790,8 +1941,9 @@ def render_container(node: Container, previous: str | None, extra: str = "") -> 
 def render_target(target: Target, previous: str | None) -> str:
     vault_path = under(target.path, VAULT)
     fields = [("declaration", target.declaration)]
+    citations = [resolve_citation(citation) for citation in target.citations]
     # Autoform reads a cited article as one that links its source; a citation in plain text claims no origin.
-    if any(link_targets(citation) for citation in target.citations):
+    if any(link_targets(citation) for citation in citations):
         fields.append(("origin", "cited"))
     if target.statement:
         fields.append(("statement", "formalized"))
@@ -1800,7 +1952,8 @@ def render_target(target: Target, previous: str | None) -> str:
     if target.lean:
         fields.append(("lean", target.lean))
     shown = target.description if target.shown is None else target.shown
-    lines = [f"# {publishable(target.title, heading=True)}", "", shown, ""]
+    # The heading goes in last: whether its brackets are escaped depends on the body (title_heading).
+    lines = ["", "", shown, ""]
     if target.remarks:
         # What the source claims beyond the statement, as its docstring gives it (SOURCE_CLAIMS), with the opener.
         first, *rest = target.remarks
@@ -1815,8 +1968,10 @@ def render_target(target: Target, previous: str | None) -> str:
         lines += [
             f"- [{link_text(o.title)}]({rel(vault_path, under(o.path, VAULT))})" for o in target.proof_depends
         ]
-    if target.citations:
-        lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in target.citations]
+    if citations:
+        lines += ["", "## Sources", ""] + [f"- {publishable(citation)}" for citation in citations]
+    body = "\n".join(lines[1:])
+    lines[0] = f"# {publishable(title_heading(target.title, body), heading=True)}"
     return frontmatter(fields, previous) + "\n".join(lines) + "\n"
 
 
@@ -1873,17 +2028,18 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
 
 
 def render_roadmap_root(taxonomy: dict, subjects: list[str], previous: str | None) -> str:
-    lines = ["# ATLAS roadmap"]
+    lines = ["# The Graph of Mathematics"]
     for region, members in regions(taxonomy, subjects).items():
         lines += ["", f"## {region}", ""]
         lines += [f"- [{taxonomy['subjects'][subject]['title']}]({subject}/README.md)" for subject in members]
+    # The same pages again, by the Lean library holding their declarations: code-library navigation, not an area.
+    lines += ["", "## Lean libraries", "", "The same pages, by the Lean library that holds their declarations.", ""]
     for library, description in (
-        ("Domains", "Application-specific models and their roadmaps."),
-        ("CSLibExt", "Computer-science developments and their roadmaps."),
-        ("PhyslibExt", "Physics developments and their roadmaps."),
+        ("Domains", "application-specific models."),
+        ("CSLibExt", "computer-science developments."),
+        ("PhyslibExt", "physics developments."),
     ):
-        lines += ["", f"## {library}", "", description, "",
-                  f"- [Browse {library}](../coverage/README.md#{library.lower()})"]
+        lines.append(f"- [{library}](../coverage/README.md#{library.lower()}): {description}")
     return frontmatter([], previous) + "\n".join(lines) + "\n"
 
 
@@ -1970,8 +2126,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
     # The archived v1 release is not part of the wiki, and it declares many v2
     # names again. Autoform selects neither declaration of a name declared twice,
-    # so indexing it would leave those articles unlinked.
-    index = index or index_project(ROOT, exclude_roots=("v1",))
+    # so indexing it would leave those articles unlinked. autoform/'s Lean files are AutoformBot's test fixtures.
+    index = index or index_project(ROOT, exclude_roots=("v1", "autoform"))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}
