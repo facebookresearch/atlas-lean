@@ -670,8 +670,11 @@ public theorem tendsto_catalan_mul_nat_sqrt_div_four_pow :
   have h : Filter.Tendsto (fun n : ℕ => Real.exp (Real.log
       ((catalan n : ℝ) * ((n : ℝ) * Real.sqrt (Real.pi * n)) / (4 : ℝ) ^ n)))
       Filter.atTop (nhds 1) := by
-    simpa only [Function.comp_apply, Real.exp_zero] using
-      Real.continuous_exp.continuousAt.tendsto.comp catalanExp_first_log_tendsto_zero
+    have ht := Real.continuous_exp.continuousAt.tendsto.comp
+      catalanExp_first_log_tendsto_zero
+    rw [Real.exp_zero] at ht
+    refine ht.congr' ?_
+    exact Filter.Eventually.of_forall fun _ => rfl
   refine h.congr' ?_
   filter_upwards [Filter.eventually_ge_atTop 1] with n hn
   rw [Real.exp_log]

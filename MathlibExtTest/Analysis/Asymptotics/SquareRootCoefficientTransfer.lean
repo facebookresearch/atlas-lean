@@ -21,7 +21,8 @@ example : sqrtOneSubSeries 2 ^ 2 =
   sqrtOneSubSeries_sq 2
 
 example : PowerSeries.coeff 1 (sqrtOneSubSeries 2) = -(1 / 4 : ℝ) := by
-  rw [show 1 = 0 + 1 by omega, coeff_sqrtOneSubSeries_succ]
-  norm_num [Nat.centralBinom]
+  have h := coeff_sqrtOneSubSeries_succ (2 : ℝ) 0
+  norm_num [Nat.centralBinom] at h ⊢
+  exact h
 
 end MathlibExtTest.Analysis.Asymptotics.SquareRootCoefficientTransfer
