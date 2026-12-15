@@ -39,9 +39,9 @@ Graduate level. The two-band, electron–hole-symmetric spectrum is the referenc
 
 ## Expansion
 
-- Prove that a unitary Fourier transform over $\Lambda$ conjugates the infinite periodic hopping operator to multiplication by $h(k)$ on $L^2(\mathbb{R}^2/\Lambda^\ast;\mathbb{C}^2)$.
-- Prove that with $v_j = -a_j$ ($j = 1, 2$) and $t = -t_{\mathrm m}$ the Bloch matrix of the [dispersion relation](honeycomb-nearest-neighbour-dispersion-relation.md) equals $h(k)$, so its branches are $\pm t_{\mathrm m}|g_{\mathrm{per}}(k)|$.
-- Prove $|g_{\mathrm{per}}(k)|^2 = 3 + f(k)$ for the function $f$ stated above.
+- Prove that a unitary Fourier transform over $\Lambda$ conjugates the infinite periodic hopping operator to multiplication by $h(k)$ on $L^2(\mathbb{R}^2/\Lambda^\ast;\mathbb{C}^2)$ (Castro Neto et al., Eq. (16); not covered for the operator in Fefferman–Lee-Thorp–Weinstein, Section 1.2).
+- Prove that with $v_j = -a_j$ ($j = 1, 2$) and $t = -t_{\mathrm m}$ the Bloch matrix of the [dispersion relation](honeycomb-nearest-neighbour-dispersion-relation.md) equals $h(k)$ (not covered in either source).
+- Prove $|g_{\mathrm{per}}(k)|^2 = 3 + f(k)$ for the function $f$ stated above (Castro Neto et al., Eq. (6), stated without derivation).
 
 ## Sources
 

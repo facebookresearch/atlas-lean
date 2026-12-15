@@ -24,8 +24,6 @@ $$
 \mathcal E_\pm(k)=\pm|t|\left|1+e^{ik\cdot v_1}+e^{ik\cdot v_2}\right|.
 $$
 
-These are the two eigenvalue branches of $C_t(k)$.
-
 ## Depends on
 
 - [Honeycomb Bravais](honeycomb-bravais.md)
