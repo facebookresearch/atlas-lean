@@ -20,6 +20,10 @@ In particular each ratio $U_{m,n}$ and $V_{m,n}$ has the same law as the boundar
 
 - [Log-gamma directed polymer with stationary boundary weights](log-gamma-polymer-with-boundary-weights.md): the weights and the partition functions $Z_{m,n}$
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §3.1, Lemma 3.2 and Theorem 3.3, with (3.2) and (3.4); numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).

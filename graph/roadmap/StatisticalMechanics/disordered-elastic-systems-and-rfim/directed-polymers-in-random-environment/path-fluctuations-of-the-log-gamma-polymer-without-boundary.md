@@ -10,7 +10,7 @@ $$
 
 For a height $j$ let $v_0(j)$ and $v_1(j)$ be the leftmost and rightmost points of the path on the horizontal line at height $j$.
 
-**Theorem (Seppäläinen, 2012).** Let $0 \le \tau < 1$. There are finite constants $C$, $C_0$ and $N_0$, depending on $s$, $t$, $\mu$, $\gamma$ and $\tau$, such that for all $N \ge N_0$ and $b \ge C_0$,
+**Theorem (Seppäläinen, 2012).** Let $0 < \tau < 1$. There are finite constants $C$, $C_0$ and $N_0$, depending on $s$, $t$, $\mu$, $\gamma$ and $\tau$, such that for all $N \ge N_0$ and $b \ge C_0$,
 
 $$
 P_{(1,1),(m,n)}\Big( v_0(\lfloor \tau n \rfloor) < \tau m - b N^{2/3} \ \text{ or } \ v_1(\lfloor \tau n \rfloor) > \tau m + b N^{2/3} \Big) \;\le\; C\, b^{-3},
@@ -18,7 +18,7 @@ $$
 
 and the same bound holds for the leftmost and rightmost points on vertical lines, with the roles of the two coordinates exchanged.
 
-This is the upper half of the [stationary model's](path-fluctuations-of-the-stationary-log-gamma-polymer.md) $N^{2/3}$ path fluctuations, carried over to the model without boundary. Here the endpoint may be in any direction $(s, t)$.
+The source states the theorem for $0 \le \tau < 1$; paths from $(1,1)$ do not visit height $0$, so the case $\tau = 0$ is left out here. This is the upper half of the [stationary model's](path-fluctuations-of-the-stationary-log-gamma-polymer.md) $N^{2/3}$ path fluctuations, carried over to the model without boundary, with the endpoint in any direction $(s, t)$. The published proof uses a lemma (Lemma 5.4(ii) there, Lemma 5.5(ii) in the revised version) whose proof covered only part of the range of its parameter; the source's erratum completes it.
 
 ## Depends on
 
@@ -26,8 +26,10 @@ This is the upper half of the [stationary model's](path-fluctuations-of-the-stat
 
 ## Proof depends on
 
-- [Path fluctuations of the stationary log-gamma polymer](path-fluctuations-of-the-stationary-log-gamma-polymer.md): the bounds for the model with boundary, to which the model without boundary is compared
+- [Exit-point bounds for the stationary log-gamma polymer](exit-point-bounds-for-the-stationary-log-gamma-polymer.md): the quenched exit-point tails, applied in a subrectangle of the model with boundary and in the bound on the ratio of the two models' partition functions (the source's (7.5))
+- [Burke property of the log-gamma polymer](burke-property-of-the-log-gamma-polymer.md): the polymer in a subrectangle again has stationary boundary weights
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.20)–(2.22) and Theorem 2.5, proved in §7; numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.20)–(2.22) and Theorem 2.5, proved in §7 from (4.34), (6.5) and (7.5); numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Erratum to 'Scaling for a one-dimensional directed polymer with boundary conditions'", *The Annals of Probability* 45 (2017), 2056–2058, [doi:10.1214/16-AOP1096](https://doi.org/10.1214/16-AOP1096).

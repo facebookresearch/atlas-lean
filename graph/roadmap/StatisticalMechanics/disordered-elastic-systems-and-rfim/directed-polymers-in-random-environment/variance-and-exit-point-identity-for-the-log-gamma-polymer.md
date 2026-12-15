@@ -8,7 +8,7 @@ $$
 \xi_x = \max\{k \ge 0 : x_i = (i, 0) \text{ for } 0 \le i \le k\}, \qquad \xi_y = \max\{k \ge 0 : x_j = (0, j) \text{ for } 0 \le j \le k\},
 $$
 
-and for every path exactly one of them is $0$. For $\theta, x > 0$ put
+and for $(m, n) \neq (0, 0)$ exactly one of them is $0$ on every path. For $\theta, x > 0$ put
 
 $$
 L(\theta, x) = \int_0^x \big(\Psi_0(\theta) - \log y\big)\, x^{-\theta}\, y^{\theta - 1}\, e^{x - y}\, dy .
