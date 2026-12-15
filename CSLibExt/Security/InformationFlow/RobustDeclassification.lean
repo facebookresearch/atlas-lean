@@ -70,7 +70,7 @@ def writeLevel {C I : Type*} [LE C] [OrderBot C] (A : C × I) : C × I := (⊥, 
 
 /-- A fair attack has no declassification and one common variable level within the attacker's
 read and write capabilities: `C(ℓ) ≤ C(A)` and `I(A) ≤ I(ℓ)`. -/
-def FairAttack {C I : Type*} [Lattice C] [OrderBot C] [Lattice I] [OrderTop I]
+def FairAttack {C I : Type*} [LE C] [LE I]
     (Γ : Nat → C × I) (A : C × I) (a : Cmd) : Prop :=
   ∃ ℓ : C × I, ℓ.1 ≤ A.1 ∧ A.2 ≤ ℓ.2 ∧ AttackAtLevel Γ ℓ a
 
@@ -202,7 +202,7 @@ def robustDeclassification {C I : Type*} [Lattice C] [OrderBot C]
           WeakIndistinguishable Γ (readLevel A) (fill c a', M₁) (fill c a', M₂),
     fun _ _ => Iff.rfl⟩
 
--- `FairAttack` keeps the order instances of the levels it ranges over; its formula needs none.
-attribute [nolint unusedArguments] FairAttack
+-- The statement, `[OrderBot C]` included, is the wanted one, which WantedExt/README.md keeps.
+attribute [nolint unusedArguments] robustDeclassification
 
 end Cslib.Security.InformationFlow.RobustDeclassification
