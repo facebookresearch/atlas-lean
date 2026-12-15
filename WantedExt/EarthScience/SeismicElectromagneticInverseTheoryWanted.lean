@@ -48,40 +48,42 @@ noncomputable section
 
 /-! ## Travel-time inversion -/
 
-/-- Turning radius of the ray with ray parameter `p` in the modified-slowness
-profile `η(r) = r / v(r)` on `[r₀, R]`:
-`r_p = inf {r ∈ [r₀, R] : η(s) > p for all s ∈ (r, R]}`. -/
+/-- **Turning radius.** The turning radius of the ray with ray parameter $p$ in
+the modified-slowness profile $\eta(r) = r/v(r)$ on $[r_0, R]$:
+$r_p = \inf\{r \in [r_0, R] : \eta(s) > p \text{ for all } s \in (r, R]\}$. -/
 def turningRadius (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
   sInf {r : ℝ | r ∈ Icc r₀ R ∧ ∀ s ∈ Ioc r R, p < η s}
 
-/-- Epicentral distance (radians) of the ray with ray parameter `p` turning
-at `r_p`: `Δ(p) = 2 ∫_{r_p}^{R} p / (r √(η(r)² - p²)) dr`. -/
+/-- **Epicentral distance.** The epicentral distance (in radians) of the ray with
+ray parameter $p$ turning at $r_p$:
+$\Delta(p) = 2 \int_{r_p}^{R} \frac{p}{r \sqrt{\eta(r)^2 - p^2}} \, dr$. -/
 def epicentralDistance (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
   2 * ∫ r in turningRadius η r₀ R p..R, p / (r * Real.sqrt (η r ^ 2 - p ^ 2))
 
-/-- Travel time of the ray with ray parameter `p` turning at `r_p`:
-`T(p) = 2 ∫_{r_p}^{R} η(r)² / (r √(η(r)² - p²)) dr`. -/
+/-- **Travel time.** The travel time of the ray with ray parameter $p$ turning at
+$r_p$: $T(p) = 2 \int_{r_p}^{R} \frac{\eta(r)^2}{r \sqrt{\eta(r)^2 - p^2}} \, dr$. -/
 def travelTime (η : ℝ → ℝ) (r₀ R p : ℝ) : ℝ :=
   2 * ∫ r in turningRadius η r₀ R p..R, η r ^ 2 / (r * Real.sqrt (η r ^ 2 - p ^ 2))
 
-/-- Inverse hyperbolic cosine `cosh⁻¹ x = ln (x + √(x² - 1))` for `x ≥ 1`. -/
+/-- **Inverse hyperbolic cosine.** $\cosh^{-1} x = \ln(x + \sqrt{x^2 - 1})$ for
+$x \ge 1$. -/
 def arcosh (x : ℝ) : ℝ :=
   Real.log (x + Real.sqrt (x ^ 2 - 1))
 
 /-- **Herglotz–Wiechert seismic velocity Abel inversion.**
-Let `0 < r₀ < R`, let `v > 0` on `[r₀, R]` and `η(r) = r / v(r)` with `η ∈ C¹`
-and `η' > 0` on `[r₀, R]` (no low-velocity zone). For every ray parameter
-`p ∈ (η(r₀), η(R))`:
-0. the turning radius `r_p ∈ (r₀, R)` satisfies `η(r_p) = p`;
-1. (Benndorf) `τ(p) = T(p) - p Δ(p)` has derivative `-Δ(p)`, hence
-   `dT/dp = p dΔ/dp` wherever `Δ` is differentiable;
-2. `ln (R / r_{p₁}) = (1/π) ∫_{p₁}^{η(R)} Δ(p) / √(p² - p₁²) dp` and
-   `v(r_{p₁}) = r_{p₁} / p₁`;
-3. if moreover `Δ` is strictly decreasing and `C¹` on `(η(r₀), η(R))` with
-   `Δ(p) → 0` as `p → η(R)⁻`, and `P` inverts `Δ`, then
-   `ln (R / r_{p₁}) = (1/π) ∫_0^{Δ(p₁)} cosh⁻¹ (P(Δ) / p₁) dΔ`;
+Let $0 < r_0 < R$, let $v > 0$ on $[r_0, R]$ and $\eta(r) = r/v(r)$ with
+$\eta \in C^1$ and $\eta' > 0$ on $[r_0, R]$ (no low-velocity zone). For every ray
+parameter $p \in (\eta(r_0), \eta(R))$:
+0. the turning radius $r_p \in (r_0, R)$ satisfies $\eta(r_p) = p$;
+1. (Benndorf) $\tau(p) = T(p) - p \Delta(p)$ has derivative $-\Delta(p)$, hence
+   $dT/dp = p \, d\Delta/dp$ wherever $\Delta$ is differentiable;
+2. $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta(p)}{\sqrt{p^2 - p_1^2}} \, dp$
+   and $v(r_{p_1}) = r_{p_1}/p_1$;
+3. if moreover $\Delta$ is strictly decreasing and $C^1$ on $(\eta(r_0), \eta(R))$
+   with $\Delta(p) \to 0$ as $p \to \eta(R)^-$, and $P$ inverts $\Delta$, then
+   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_0^{\Delta(p_1)} \cosh^{-1}(P(\Delta)/p_1) \, d\Delta$;
 4. consequently two such profiles with the same travel-time curve
-   `{(Δ(p), T(p))}` coincide on `[r₀, R]`.
+   $\{(\Delta(p), T(p))\}$ coincide on $[r_0, R]$.
 
 Sources: G. Herglotz, *Über das Benndorfsche Problem der
 Fortpflanzungsgeschwindigkeit der Erdbebenstrahlen*, Physikalische Zeitschrift
@@ -122,28 +124,31 @@ public theorem_wanted herglotz_wiechert_seismic_abel_inversion
           travelTime (fun r => r / w r) r₀ R p)) '' Ioo (r₀ / w r₀) (R / w R)) →
       ∀ r ∈ Icc r₀ R, w r = v r)
 
-/-- Correction term of the Gerver–Markushevich formula for the waveguide
-`(a, b)` with edge slowness `q`:
-`C(p₁) = ∫_a^b [1 - (2/π) arcsin √((q² - p₁²) / (η(r)² - p₁²))] dr / r`. -/
+/-- **Gerver–Markushevich correction term.** The correction for the waveguide
+$(a, b)$ with edge slowness $q$:
+$C(p_1) = \int_a^b \left[1 - \frac{2}{\pi}
+\arcsin \sqrt{\frac{q^2 - p_1^2}{\eta(r)^2 - p_1^2}}\right] \frac{dr}{r}$. -/
 def lvzCorrection (η : ℝ → ℝ) (a b q p₁ : ℝ) : ℝ :=
   ∫ r in a..b,
     (1 - (2 / Real.pi) *
       Real.arcsin (Real.sqrt ((q ^ 2 - p₁ ^ 2) / (η r ^ 2 - p₁ ^ 2)))) / r
 
-/-- Slowness distribution of the waveguide `(a, b)` with respect to `dr / r`:
-`N(s) = ∫_{{r ∈ (a, b) : η(r) > s}} dr / r`. -/
+/-- **Slowness distribution.** The distribution of slowness in the waveguide
+$(a, b)$ with respect to $dr/r$:
+$N(s) = \int_{\{r \in (a, b) : \eta(r) > s\}} \frac{dr}{r}$. -/
 def slownessDistribution (η : ℝ → ℝ) (a b s : ℝ) : ℝ :=
   ∫ r in a..b, if s < η r then 1 / r else 0
 
-/-- Visible radii of `η` on `[r₀, R]`: those `r` with
-`η(r) = min_{s ∈ [r, R]} η(s)`. -/
+/-- **Visible radii.** The radii $r \in [r_0, R]$ with
+$\eta(r) = \min_{s \in [r, R]} \eta(s)$. -/
 def visibleSet (η : ℝ → ℝ) (r₀ R : ℝ) : Set ℝ :=
   {r | r ∈ Icc r₀ R ∧ ∀ s ∈ Icc r R, η r ≤ η s}
 
-/-- Admissible low-velocity-zone profile: `η` continuous and piecewise `C¹` on
-`[r₀, R]`, `r₀` visible, the invisible set is the disjoint union of the
-waveguides `(a k, b k)`, and at each visible `r` other than the `b k` the
-one-sided derivatives of `η` taken within the visible set are positive. -/
+/-- **Admissible low-velocity-zone profile.** A profile $\eta$, continuous and
+piecewise $C^1$ on $[r_0, R]$, such that $r_0$ is visible, the invisible set is
+the disjoint union of the waveguides $(a_k, b_k)$, and at each visible $r$ other
+than the $b_k$ the one-sided derivatives of $\eta$ taken within the visible set
+are positive. -/
 structure LVZProfile (r₀ R : ℝ) (K : ℕ) where
   η : ℝ → ℝ
   a : Fin K → ℝ
@@ -163,15 +168,15 @@ structure LVZProfile (r₀ R : ℝ) (K : ℕ) where
       HasDerivWithinAt η dR (visibleSet η r₀ R ∩ Ici r) r
 
 /-- **Gerver–Markushevich low-velocity-zone non-uniqueness.**
-For an admissible profile with waveguides `(a_k, b_k)` and `q_k = η(a_k)`:
-0. `η(b_k) = q_k` and `η > q_k` on `(a_k, b_k)`;
-1. for `p₁ > max q_k` the uncorrected Herglotz–Wiechert formula holds;
-2. any admissible profile that agrees with `η` outside `(a_k, b_k)` and has
-   the same distribution `N_k` gives the same `Δ(p)` and `T(p)`; in particular
-   the reflected profile `η̃(r) = η(a_k b_k / r)` inside does;
-3. for admissible `p₁ ∉ {q_k}`,
-   `ln (R / r_{p₁}) = (1/π) ∫_{p₁}^{η(R)} Δ/√(p² - p₁²) + Σ_{q_k > p₁} C_k(p₁)`
-   with `0 < C_k(p₁) < ln (b_k / a_k)`.
+For an admissible profile with waveguides $(a_k, b_k)$ and $q_k = \eta(a_k)$:
+0. $\eta(b_k) = q_k$ and $\eta > q_k$ on $(a_k, b_k)$;
+1. for $p_1 > \max_k q_k$ the uncorrected Herglotz–Wiechert formula holds;
+2. any admissible profile that agrees with $\eta$ outside $(a_k, b_k)$ and has
+   the same distribution $N_k$ gives the same $\Delta(p)$ and $T(p)$; in
+   particular the reflected profile $\tilde\eta(r) = \eta(a_k b_k/r)$ inside does;
+3. for admissible $p_1 \notin \{q_k\}$,
+   $\ln(R/r_{p_1}) = \frac{1}{\pi} \int_{p_1}^{\eta(R)} \frac{\Delta}{\sqrt{p^2 - p_1^2}} \, dp
+   + \sum_{q_k > p_1} C_k(p_1)$ with $0 < C_k(p_1) < \ln(b_k/a_k)$.
 
 Sources: M. L. Gerver and V. M. Markushevich, *Determination of a seismic wave
 velocity from the travel-time curve*, Geophysical Journal of the Royal
@@ -208,49 +213,55 @@ public theorem_wanted gerver_markushevich_lvz_nonuniqueness
 
 /-! ## Backus–Gilbert theory -/
 
-/-- `f` is square integrable on `(a, b)`: a.e.-strongly measurable there and
-`f²` interval integrable. -/
+/-- **Square integrability on an interval.** The function $f$ is square
+integrable on $(a, b)$: almost everywhere strongly measurable there, with $f^2$
+integrable on the interval. -/
 def IsL2On (a b : ℝ) (f : ℝ → ℝ) : Prop :=
   AEStronglyMeasurable f (volume.restrict (Ioc a b)) ∧
     IntervalIntegrable (fun r => f r ^ 2) volume a b
 
-/-- The `L²(a, b)` inner product `⟨f, g⟩ = ∫_a^b f g dr`. -/
+/-- **The $L^2$ inner product.** The inner product
+$\langle f, g \rangle = \int_a^b f g \, dr$ on $L^2(a, b)$. -/
 def l2inner (a b : ℝ) (f g : ℝ → ℝ) : ℝ :=
   ∫ r in a..b, f r * g r
 
-/-- Quadratic form `cᵀ Q c = Σ_i Σ_j c_i Q_ij c_j`. -/
+/-- **Quadratic form.** $c^\top Q c = \sum_i \sum_j c_i Q_{ij} c_j$. -/
 def quadForm {N : ℕ} (Q : Matrix (Fin N) (Fin N) ℝ) (c : Fin N → ℝ) : ℝ :=
   ∑ i, ∑ j, c i * Q i j * c j
 
-/-- Backus–Gilbert spread matrix `S_ij = 12 ∫_a^b (r - r₀)² G_i G_j dr`. -/
+/-- **Backus–Gilbert spread matrix.**
+$S_{ij} = 12 \int_a^b (r - r_0)^2 G_i G_j \, dr$. -/
 def spreadMatrix {N : ℕ} (a b r₀ : ℝ) (G : Fin N → ℝ → ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   fun i j => 12 * ∫ r in a..b, (r - r₀) ^ 2 * G i r * G j r
 
-/-- Backus–Gilbert trade-off matrix `Q_θ = cos θ S + w sin θ E`. -/
+/-- **Backus–Gilbert trade-off matrix.**
+$Q_\theta = \cos\theta \, S + w \sin\theta \, E$. -/
 def tradeoffMatrix {N : ℕ} (S E : Matrix (Fin N) (Fin N) ℝ) (w θ : ℝ) :
     Matrix (Fin N) (Fin N) ℝ :=
   Real.cos θ • S + (w * Real.sin θ) • E
 
-/-- Optimal coefficients `c(θ) = Q_θ⁻¹ u / (uᵀ Q_θ⁻¹ u)`. -/
+/-- **Optimal trade-off coefficients.**
+$c(\theta) = Q_\theta^{-1} u/(u^\top Q_\theta^{-1} u)$. -/
 def tradeoffCoeffs {N : ℕ} (S E : Matrix (Fin N) (Fin N) ℝ) (u : Fin N → ℝ)
     (w θ : ℝ) : Fin N → ℝ :=
   let y := Matrix.mulVec (tradeoffMatrix S E w θ)⁻¹ u
   fun i => y i / ∑ j, u j * y j
 
 /-- **Backus–Gilbert linear inverse theory.**
-For linearly independent kernels `G_1, …, G_N ∈ L²(a, b)` (nonsingular Gram
-matrix `Γ`) and error covariance `E ≻ 0`:
-1. the minimum-norm fitting model is `m₀ = Σ α_j G_j` with `Γ α = d`; the
-   annihilator of the kernels contains `n` independent functions for every `n`;
-   `∫ f m` is constant on fitting models iff `f ∈ span {G_i}` a.e.;
-2. for `uᵀ c = 1` the kernel `A = Σ c_i G_i` is unimodular with spread
-   `12 ∫ (r - r₀)² A² = cᵀ S c`, `S ≻ 0`, and a boxcar of width `L` has spread
-   `L`;
-3. `Q_θ ≻ 0` and `c(θ)` is the unique minimizer of `cᵀ Q_θ c` on `uᵀ c = 1`
-   with minimum `1 / (uᵀ Q_θ⁻¹ u)`; spread is nondecreasing and variance
-   nonincreasing in `θ`; the curve is the whole Pareto frontier and the region
-   above it is convex.
+For linearly independent kernels $G_1, \dots, G_N \in L^2(a, b)$ (nonsingular
+Gram matrix $\Gamma$) and error covariance $E \succ 0$:
+1. the minimum-norm fitting model is $m_0 = \sum_j \alpha_j G_j$ with
+   $\Gamma \alpha = d$; the annihilator of the kernels contains $n$ independent
+   functions for every $n$; $\int f m$ is constant on fitting models iff
+   $f \in \operatorname{span}\{G_i\}$ almost everywhere;
+2. for $u^\top c = 1$ the kernel $A = \sum_i c_i G_i$ is unimodular with spread
+   $12 \int (r - r_0)^2 A^2 = c^\top S c$, $S \succ 0$, and a boxcar of width $L$
+   has spread $L$;
+3. $Q_\theta \succ 0$ and $c(\theta)$ is the unique minimizer of $c^\top Q_\theta c$
+   on $u^\top c = 1$ with minimum $1/(u^\top Q_\theta^{-1} u)$; spread is
+   nondecreasing and variance nonincreasing in $\theta$; the curve is the whole
+   Pareto frontier and the region above it is convex.
 
 Sources: G. Backus and F. Gilbert, *The resolving power of gross Earth data*,
 Geophysical Journal of the Royal Astronomical Society (1968); G. Backus and
@@ -312,19 +323,21 @@ public theorem_wanted backus_gilbert_linear_inverse_theory
 
 /-! ## Magnetotelluric inverse problem -/
 
-/-- Admissible conductivity profile `(L, σ)`: `σ` is a positive Borel measure
-carried by `[0, L)`, finite on each `[0, z]` with `z < L`, and nonzero when
-`L = ∞` (`L = ⊤`); when `L < ∞` a perfect conductor terminates it at `L`. -/
+/-- **Admissible conductivity profile.** A pair $(L, \sigma)$ where $\sigma$ is a
+positive Borel measure carried by $[0, L)$, finite on each $[0, z]$ with $z < L$,
+and nonzero when $L = \infty$; when $L < \infty$ a perfect conductor terminates
+the profile at depth $L$. -/
 def IsAdmissibleProfile (L : WithTop ℝ) (σ : Measure ℝ) : Prop :=
   (L ≠ ⊤ → ∃ L' : ℝ, L = L' ∧ 0 < L' ∧ σ (Ici L') = 0) ∧
   σ (Iio 0) = 0 ∧
   (∀ z : ℝ, 0 ≤ z → (z : WithTop ℝ) < L → σ (Icc 0 z) < ⊤) ∧
   (L = ⊤ → σ ≠ 0)
 
-/-- `c` is the magnetotelluric response at angular frequency `ω` of the
-profile `(L, σ)`: there is a field `E` with `E(z) = E(0) + ∫_0^z E'`, the
-distributional equation `E'(z) - E'(0⁻) = i ω μ₀ ∫_{[0, z]} E dσ`, `E` bounded
-on `[0, L)`, `E → 0` at a finite `L`, `E(0) ≠ 0`, and `c = -E(0) / E'(0⁻)`. -/
+/-- **Magnetotelluric response.** The complex number $c$ is the magnetotelluric
+response at angular frequency $\omega$ of the profile $(L, \sigma)$: there is a
+field $E$ with $E(z) = E(0) + \int_0^z E'$, satisfying the distributional equation
+$E'(z) - E'(0^-) = i \omega \mu_0 \int_{[0, z]} E \, d\sigma$, bounded on $[0, L)$,
+tending to $0$ at a finite $L$, with $E(0) \ne 0$ and $c = -E(0)/E'(0^-)$. -/
 def IsMTResponse (μ₀ : ℝ) (L : WithTop ℝ) (σ : Measure ℝ) (ω : ℝ) (c : ℂ) :
     Prop :=
   ∃ (E Ep : ℝ → ℂ) (Ep₀ : ℂ),
@@ -335,34 +348,37 @@ def IsMTResponse (μ₀ : ℝ) (L : WithTop ℝ) (σ : Measure ℝ) (ω : ℝ) (
     (∀ L' : ℝ, L = L' → Tendsto E (nhdsWithin L' (Iio L')) (nhds 0)) ∧
     E 0 ≠ 0 ∧ c = -E 0 / Ep₀
 
-/-- Stieltjes response `a + ∫_{[0, ∞)} dτ(s) / (s + i ω)`. -/
+/-- **Stieltjes response.** The function
+$a + \int_{[0, \infty)} \frac{d\tau(s)}{s + i\omega}$. -/
 def stieltjesResponse (a : ℝ) (τ : Measure ℝ) (ω : ℝ) : ℂ :=
   (a : ℂ) + ∫ s, 1 / ((s : ℂ) + Complex.I * ω) ∂τ
 
-/-- Admissible spectral data: `a ≥ 0`, `τ` carried by `[0, ∞)` with
-`∫ (1 + s)⁻¹ dτ(s) < ∞`. -/
+/-- **Admissible spectral data.** A pair $(a, \tau)$ with $a \ge 0$ and $\tau$ a
+measure carried by $[0, \infty)$ with $\int (1 + s)^{-1} \, d\tau(s) < \infty$. -/
 def IsSpectralData (a : ℝ) (τ : Measure ℝ) : Prop :=
   0 ≤ a ∧ τ (Iio 0) = 0 ∧ Integrable (fun s : ℝ => 1 / (1 + s)) τ
 
-/-- `D⁺` profile with `K` sheets: `σ = Σ_n τ_n δ_{z_n}` with
-`0 ≤ z_1 < … < z_K`, `τ_n > 0`, over an insulator (`L = ⊤`) or a perfect
-conductor at `L > z_K`. -/
+/-- **The $D^+$ profiles.** A profile with $K$ sheets:
+$\sigma = \sum_n \tau_n \delta_{z_n}$ with $0 \le z_1 < \dots < z_K$ and $\tau_n > 0$,
+over an insulator ($L = \infty$) or a perfect conductor at depth $L > z_K$. -/
 def IsDPlus (K : ℕ) (L : WithTop ℝ) (σ : Measure ℝ) : Prop :=
   ∃ (z τ : Fin K → ℝ), StrictMono z ∧ (∀ n, 0 ≤ z n ∧ 0 < τ n) ∧
     σ = ∑ n, ENNReal.ofReal (τ n) • Measure.dirac (z n) ∧
     (L = ⊤ ∨ ∃ L' : ℝ, L = L' ∧ ∀ n, z n < L')
 
-/-- **Weidelt–Parker `D⁺` theorem for 1D magnetotellurics.**
-1. Every admissible profile has a unique response at each `ω > 0`, of the form
-   `a + ∫ dτ/(s + iω)` with spectral data `(a, τ)`, `a` being the thickness
-   of the insulating top layer;
+/-- **Weidelt–Parker $D^+$ theorem for 1D magnetotellurics.**
+1. Every admissible profile has a unique response at each $\omega > 0$, of the
+   form $a + \int d\tau/(s + i\omega)$ with spectral data $(a, \tau)$, where $a$ is
+   the thickness of the insulating top layer;
 2. every nonzero such function is the response of exactly one profile;
-3. `D⁺` profiles with `K` sheets are exactly those with `τ` a sum of `K`
-   point masses, with an insulating base iff `τ` charges `0`;
-4. finite data `c_j` at `0 < ω_1 < … < ω_M` are fitted by some profile iff by
-   a `D⁺` profile with at most `2M` sheets iff by some spectral data;
-5. the misfit `χ² = Σ |c(ω_j) - c_j|² / s_j²` attains its infimum at a unique
-   response vector, realized by a `D⁺` profile with at most `2M` sheets.
+3. $D^+$ profiles with $K$ sheets are exactly those with $\tau$ a sum of $K$
+   point masses, with an insulating base iff $\tau$ charges $0$;
+4. finite data $c_j$ at $0 < \omega_1 < \dots < \omega_M$ are fitted by some
+   profile iff by a $D^+$ profile with at most $2M$ sheets iff by some spectral
+   data;
+5. the misfit $\chi^2 = \sum_j |c(\omega_j) - c_j|^2/s_j^2$ attains its infimum at
+   a unique response vector, realized by a $D^+$ profile with at most $2M$
+   sheets.
 
 Sources: P. Weidelt, *The inverse problem of geomagnetic induction*,
 Zeitschrift für Geophysik (1972); R. L. Parker, *The inverse problem of
