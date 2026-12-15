@@ -4,9 +4,9 @@ Let $R$ be a commutative semiring with identity and $I$ any set of variables. Wr
 
 ## Related results
 
-- [Iterated partial derivative of a multivariate power series](iterated-pderiv.md)
-- [Partial derivative of a formal linear form](pderiv-linear-form.md)
-- [Chain rule for substitution into a power series](../formal-differential-equations-and-cole-hopf-series/pderiv-subst.md)
+- [Iterated partial derivative of a multivariate power series](../iterated-pderiv.md)
+- [Partial derivative of a formal linear form](../pderiv-linear-form.md)
+- [Chain rule for substitution into a power series](../../formal-differential-equations-and-cole-hopf-series/pderiv-subst.md)
 
 ## Sources
 

@@ -8,7 +8,7 @@ Thus the input coefficient lies one step *above* the requested output in the dif
 
 ## Related results
 
-- [Factorial-weighted coefficient of an iterated partial derivative](factorial-smul-coeff-iterated-pderiv.md)
+- [Factorial-weighted coefficient of an iterated partial derivative](../factorial-smul-coeff-iterated-pderiv.md)
 
 ## Sources
 
