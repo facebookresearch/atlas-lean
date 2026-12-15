@@ -12,6 +12,7 @@ public import MathlibExt.AlgebraicTopology.SingularHomology.RelativeHomologyCopr
 public import MathlibExt.AlgebraicTopology.SingularHomology.Excision.Excision
 public import Mathlib.Data.Set.Lattice.Disjoint
 public import Mathlib.Algebra.Category.Grp.Biproducts
+public import Mathlib.CategoryTheory.Limits.Preserves.Shapes.Products
 
 /-!
 # Local homology at finitely many points
@@ -256,5 +257,60 @@ def unionPairIsColimit (hZ : Separated Z δ) :
             TopPair.Hom.snd f ⟨u.1, mem_local_of_mem_unionSnd u.2⟩)
           (hm (ballIndex u.1 u.2.2))
         exact h)
+
+/-- The inclusion of the local pair at `z` into `(ℝˢ, ℝˢ ∖ Z)`. -/
+def localToComplement (hZ : Separated Z δ) (z : Z) :
+    localPair δ (z : EuclideanSpace ℝ (Fin s)) ⟶ subPair s (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ :=
+  localToUnion hZ z ≫ excisionTopPairHom (TopCat.of (EuclideanSpace ℝ (Fin s)))
+    ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ) (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ)
+
+/-- **Local homology at finitely many points splits over small balls.** Every class in
+`H_s(ℝˢ, ℝˢ ∖ Z)` is a sum of images of classes of the local pairs
+`(B(z, δ), B(z, δ) ∖ {z})`.
+
+Source: A. Hatcher, *Algebraic Topology*, §2.2, proof of Proposition 2.30, p. 136, by excision
+and the additivity of homology. -/
+theorem exists_eq_sum_localToComplement (hZ : Separated Z δ) (hδ : 0 < δ)
+    (a : (Hs s).obj (subPair s (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)) :
+    ∃ b : (z : Z) → (Hs s).obj (localPair δ (z : EuclideanSpace ℝ (Fin s))),
+      a = ∑ z, (Hs s).map (localToComplement hZ z) (b z) := by
+  have hcover : (univ : Set (EuclideanSpace ℝ (Fin s))) ⊆
+      interior ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ) ∪
+        interior (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ) := by
+    rw [(Z.finite_toSet.isClosed.isOpen_compl).interior_eq,
+      (isOpen_iUnion fun _ => isOpen_ball).interior_eq]
+    intro y _
+    by_cases hy : y ∈ (Z : Set (EuclideanSpace ℝ (Fin s)))
+    · exact Or.inr (mem_iUnion.2 ⟨⟨y, hy⟩, mem_ball_self hδ⟩)
+    · exact Or.inl hy
+  let exc : (Hs s).obj (unionPair Z δ) ≅
+      (Hs s).obj (subPair s (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ) :=
+    excisionHomologyIso (TopCat.of (EuclideanSpace ℝ (Fin s)))
+      ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ) (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ)
+      (AddCommGrpCat.of ℤ) hcover s
+  have hexc : exc.hom = (Hs s).map (excisionTopPairHom (TopCat.of (EuclideanSpace ℝ (Fin s)))
+      ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ) (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ)) :=
+    rfl
+  let hc := isColimitCofanMkObjOfIsColimit (Hs s)
+    (fun z : Z => localPair δ (z : EuclideanSpace ℝ (Fin s))) _ (unionPairIsColimit hZ)
+  let e := (colimit.isColimit _).coconePointUniqueUpToIso hc
+  obtain ⟨y, hy⟩ := exists_eq_sum_sigma_ι
+    (fun z : Z => (Hs s).obj (localPair δ (z : EuclideanSpace ℝ (Fin s)))) (e.inv (exc.inv a))
+  refine ⟨y, ?_⟩
+  have he : ∀ z : Z, Sigma.ι (fun z : Z => (Hs s).obj (localPair δ (z : EuclideanSpace ℝ (Fin s))))
+      z ≫ e.hom = (Hs s).map (localToUnion hZ z) := fun z =>
+    IsColimit.comp_coconePointUniqueUpToIso_hom (colimit.isColimit _) hc ⟨z⟩
+  let F := fun z : Z => (Hs s).obj (localPair δ (z : EuclideanSpace ℝ (Fin s)))
+  calc a = exc.hom (e.hom (e.inv (exc.inv a))) := by simp
+    _ = exc.hom (e.hom (∑ z, Sigma.ι F z (y z))) := by rw [← hy]
+    _ = ∑ z, exc.hom (e.hom (Sigma.ι F z (y z))) := by rw [map_sum, map_sum]
+    _ = ∑ z, (Hs s).map (localToComplement hZ z) (y z) := by
+      refine Finset.sum_congr rfl fun z _ => ?_
+      rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply, ← Category.assoc, he z,
+        hexc, localToComplement]
+      exact (ConcreteCategory.congr_hom ((Hs s).map_comp (localToUnion hZ z)
+        (excisionTopPairHom (TopCat.of (EuclideanSpace ℝ (Fin s)))
+          ((Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
+          (⋃ z : Z, ball (z : EuclideanSpace ℝ (Fin s)) δ))) (y z)).symm
 
 end GlobalDeterminantCriterion
