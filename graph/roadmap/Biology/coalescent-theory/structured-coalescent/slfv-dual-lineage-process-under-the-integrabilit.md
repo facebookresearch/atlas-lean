@@ -8,13 +8,16 @@ measure-valued spatial Λ-Fleming–Viot process is not covered.
 
 ## Expansion
 
-A sound expansion adds a page for the following item and links it under the dependency sections:
-
-- The generator of the separation of two lineages in $d = 1$, computed from the jump law of a single lineage and the coalescence rate.
+- Prove that for homogeneous ball-shaped events on $\mathbb R^d$ with $\int u\, r^d\, \zeta(dr, du) < \infty$, the displacement $D = y_1 - y_2$ of the two-lineage process of the spatial Λ-Fleming–Viot model is a Markov process on $\mathbb R^d$ together with a coalesced state (not covered in Barton, Etheridge and Véber (2010)).
+- Prove that for homogeneous ball-shaped events on $\mathbb R^d$ with $\int u\, r^d\, \zeta(dr, du) < \infty$ and an event law invariant under rotations, the separation $|D|$ of the two-lineage process of the spatial Λ-Fleming–Viot model is a Markov process on $[0, \infty)$ together with the coalesced state (not covered in Barton, Etheridge and Véber (2010)).
 
 ## Depends on
 
 - [Spatial Λ-Fleming–Viot lineages exist when ∫ u r^d ζ is finite](slfv-dual-lineages-under-int-u-r-d-zeta-infinity.md)
+
+## Proof depends on
+
+None.
 
 ## Related topics
 
