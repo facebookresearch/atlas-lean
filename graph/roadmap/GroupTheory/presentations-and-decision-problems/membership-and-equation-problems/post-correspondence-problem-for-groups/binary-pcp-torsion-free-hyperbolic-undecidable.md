@@ -15,11 +15,15 @@ Neither of the maps $g, h$ used in the proof is injective. By contrast, the clas
 
 ## Proof depends on
 
-- [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
+- [A two-generated torsion-free hyperbolic group with trivial abelianisation exists](two-generated-torsion-free-hyperbolic-perfect-group.md)
 
 ## Expansion
 
-Take a two-generated torsion-free hyperbolic group $H$ with trivial abelianization and a torsion-free finitely presented group $Q$ with undecidable word problem, which the source takes from Collins and Miller (groups of cohomological dimension 2); the Novikov–Boone theorem alone does not give torsion-freeness. A good expansion adds and links pages for that torsion-free witness and for the Belegradek–Osin Rips construction. The Belegradek–Osin version of the Rips construction gives a torsion-free hyperbolic group $\Gamma$ with a normal subgroup $N$, a quotient of $H$ (so two-generated with trivial abelianization), and $\Gamma / N \cong Q$; membership in $N$ is undecidable. For $y \in \Gamma \setminus \{1\}$ let $g(a) = 1$, $g(b) = y$, and let $h(a), h(b)$ generate $N$. If $y \notin N$ then $\langle y \rangle \cap N = 1$, since $Q$ is torsion-free, and the quotient is trivial; if $y \in N$ then $y h(b)^{-1} \in [N, N]$ gives a word $U$ in the commutator subgroup of $F(a, b)$ with $Ub$ a solution. So deciding the instances decides membership in $N$.
+- Define a non-elementary hyperbolic group (not covered in Ciobanu–Levine–Logan).
+- Prove that there is a $2$-generated torsion-free non-elementary hyperbolic group with trivial abelianisation, as the group in [the seed-group lemma](two-generated-torsion-free-hyperbolic-perfect-group.md) is (not covered in Ciobanu–Levine–Logan).
+- Prove that for every finitely presented group $Q$ and non-elementary hyperbolic group $H$ there exists a short exact sequence $1 \to N \to \Gamma \to Q \to 1$ such that $\Gamma$ is hyperbolic and $N$ is a homomorphic image of $H$ (used without proof in Ciobanu–Levine–Logan, Theorem 3.1, citing Belegradek–Osin).
+- Prove that for every torsion-free non-elementary hyperbolic group $H$ and torsion-free finitely presented group $Q$, the group $\Gamma$ of that construction can be taken torsion-free (used without proof in Ciobanu–Levine–Logan, proof of Theorem 3.3, citing Belegradek–Osin, Theorem 1.1.d).
+- Prove that there exists a torsion-free finitely presented group $Q$ with undecidable word problem (used without proof in Ciobanu–Levine–Logan, proof of Theorem 3.3, citing Collins–Miller).
 
 ## Sources
 
