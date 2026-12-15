@@ -16,14 +16,18 @@ $$
 
 **Theorem (Seppäläinen, 2012).** Let $0 < s, t < \infty$.
 
-1. Almost surely, $\displaystyle\lim_{N \to \infty} N^{-1} \log Z_{(1,1),(\lfloor N s \rfloor, \lfloor N t \rfloor)} = f_{s,t}(\mu)$.
+1. $N^{-1} \log Z_{(1,1),(\lfloor N s \rfloor, \lfloor N t \rfloor)}$ converges to $f_{s,t}(\mu)$ in probability as $N \to \infty$.
 2. There are finite constants $N_0$ and $C_0$, depending on $s$, $t$ and $\mu$, such that for all $b \ge 1$ and $N \ge N_0$,
 
     $$
     \mathbb{P}\Big( \big|\log Z_{(1,1),(\lfloor N s \rfloor, \lfloor N t \rfloor)} - N f_{s,t}(\mu)\big| \ge b N^{1/3} \Big) \;\le\; C_0\, b^{-3/2} .
     $$
 
-In particular $\mathbb{E}\,\big|(\log Z_{(1,1),(\lfloor N s \rfloor, \lfloor N t \rfloor)} - N f_{s,t}(\mu))/N^{1/3}\big|^p$ is bounded for $N \ge N_0$ and $1 \le p < 3/2$. The source proves the theorem by comparing $Z_{(1,1),(m,n)}$ with the partition function of the model with boundary, where $\theta_{s,t}$ is the boundary parameter whose characteristic direction is $(s, t)$. It gives no matching lower bound for the fluctuations in part 2.
+Part 1 follows from part 2, as the source notes. In particular $\mathbb{E}\,\big|(\log Z_{(1,1),(\lfloor N s \rfloor, \lfloor N t \rfloor)} - N f_{s,t}(\mu))/N^{1/3}\big|^p$ is bounded for $N \ge N_0$ and $1 \le p < 3/2$. The source proves the theorem by comparing $Z_{(1,1),(m,n)}$ with the partition function of the model with boundary, where $\theta_{s,t}$ is the boundary parameter whose characteristic direction is $(s, t)$. It gives no matching lower bound for the fluctuations in part 2. The published proof of the comparison (its Lemma 7.1) uses a lemma (Lemma 5.4(ii) there, Lemma 5.5(ii) in the revised version) whose proof covered only part of the range of its parameter; the source's erratum completes it.
+
+## Remarks
+
+The source's claims beyond the statement above. Its (2.17), p. 8, states the limit in part 1 "$\mathbb{P}$-a.s."; the proof of Theorem 2.4, p. 40, says: "This bound implies convergence in probability in (2.17). One can apply the subadditive ergodic theorem to upgrade the statement to a.s. convergence. We omit the details." The source does not give the proof of the almost sure convergence.
 
 ## Depends on
 
@@ -31,8 +35,11 @@ In particular $\mathbb{E}\,\big|(\log Z_{(1,1),(\lfloor N s \rfloor, \lfloor N t
 
 ## Proof depends on
 
-- [Free-energy variance of the stationary log-gamma polymer](free-energy-variance-of-the-stationary-log-gamma-polymer.md): fluctuation bounds for the model with boundary, to which $Z_{(1,1),(m,n)}$ is compared
+- [Burke property of the log-gamma polymer](burke-property-of-the-log-gamma-polymer.md): the mean $\mathbb{E} \log Z_{m,n} = -m\Psi_0(\theta) - n\Psi_0(\mu - \theta)$ of the model with boundary
+- [Free-energy variance of the stationary log-gamma polymer](free-energy-variance-of-the-stationary-log-gamma-polymer.md): the variance upper bound for the model with boundary, to which $Z_{(1,1),(m,n)}$ is compared
+- [Exit-point bounds for the stationary log-gamma polymer](exit-point-bounds-for-the-stationary-log-gamma-polymer.md): the quenched exit-point tails behind the comparison of the two partition functions (the source's Lemma 7.1)
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.14)–(2.19) and Theorem 2.4, proved in §7; numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.5), (2.14)–(2.19) and Theorem 2.4, proved in §7 with Lemma 7.1; numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Erratum to 'Scaling for a one-dimensional directed polymer with boundary conditions'", *The Annals of Probability* 45 (2017), 2056–2058, [doi:10.1214/16-AOP1096](https://doi.org/10.1214/16-AOP1096).

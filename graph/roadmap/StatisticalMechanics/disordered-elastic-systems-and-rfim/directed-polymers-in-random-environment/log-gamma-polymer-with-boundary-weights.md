@@ -10,7 +10,7 @@ $$
 U_{i,0}^{-1} \sim \operatorname{Gamma}(\theta, 1), \qquad V_{0,j}^{-1} \sim \operatorname{Gamma}(\mu - \theta, 1), \qquad Y_{i,j}^{-1} \sim \operatorname{Gamma}(\mu, 1),
 $$
 
-and on the axes one also writes $Y_{i,0} = U_{i,0}$ and $Y_{0,j} = V_{0,j}$. The random environment is $\omega = (Y_{i,j} : (i, j) \in \mathbb{Z}_+^2)$.
+and on the axes one also writes $Y_{i,0} = U_{i,0}$ and $Y_{0,j} = V_{0,j}$; the weight at the origin, where a value is needed, is $Y_{0,0} = 1$. The random environment is $\omega = (Y_{i,j} : (i, j) \in \mathbb{Z}_+^2)$.
 
 **Partition function and polymer measure.** For $(k, \ell), (m, n) \in \mathbb{Z}_+^2$ with $k \le m$ and $\ell \le n$, let $\Pi_{(k,\ell),(m,n)}$ be the set of up-right paths $x = (x_i)_{0 \le i \le m - k + n - \ell}$ with $x_0 = (k, \ell)$, $x_{m-k+n-\ell} = (m, n)$ and each step $x_{i} - x_{i-1}$ equal to $(1, 0)$ or $(0, 1)$. The partition function of the rectangle $\{k, \dots, m\} \times \{\ell, \dots, n\}$ is
 
@@ -30,10 +30,18 @@ with $Q^\omega_{m,n} = Q^\omega_{(0,0),(m,n)}$, and the annealed measure is its 
 
 The source writes the weights as $Y_{i,j} = e^{\omega(i,j)}$ in terms of the usual exponentiated site potential. It notes that its results do not change if the three gamma distributions share any other common scale parameter in place of $1$.
 
+## Depends on
+
+- [Inverse-gamma law](../../../Probability/distributions/continuous/gamma-distribution/inv-gamma-measure.md): the weights are reciprocals of gamma variables
+
+## Proof depends on
+
+None.
+
 ## Background
 
 - [Directed polymer partition function and Gibbs measure](directed-polymer-partition-function.md): the general lattice directed polymer, with exponentiated site potentials along random-walk paths
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.1), (2.2), (2.4), (2.8), (2.13), (2.14) and (2.20); equation numbers as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.1), (2.2), (2.4), (2.8), (2.13), (2.14) and (2.20), with $Y_{0,0} = 1$ from p. 5; equation numbers as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
