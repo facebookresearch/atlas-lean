@@ -1,6 +1,6 @@
 # Pointwise recovery from the gradient
 
-Let $n\ge1$ and let $u:\mathbb R^n\to\mathbb R$ be continuously differentiable and zero outside a compact set. Write $\nabla u$ for its classical gradient and $\omega_{n-1}$ for the surface area of the Euclidean unit sphere $S^{n-1}$, so $\omega_{n-1}=n|B(0,1)|$ with Lebesgue volume on the right. At every $x\in\mathbb R^n$,
+Let $n\ge1$ and let $u:\mathbb R^n\to\mathbb R$ be continuously differentiable and zero outside a compact set. Write $\nabla u$ for its classical gradient and $\omega_{n-1}$ for the surface area of the Euclidean unit sphere $S^{n-1}$, so $\omega_{n-1}=n|B(0,1)|$ where $B(0,1)=\{y\in\mathbb R^n:|y|<1\}$ uses the Euclidean norm and the bars denote Lebesgue volume. At every $x\in\mathbb R^n$,
 
 $$
 u(x)=\frac{1}{\omega_{n-1}}\int_{\mathbb R^n}
@@ -32,9 +32,13 @@ The signed integral is absolutely convergent; in the range $n\ge2$ of the potent
 - [Directional derivative from the gradient](../../real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md): apply the line-derivative formula at $x+te$ in the direction $e$. The derivative of $t\mapsto u(x+te)$ is $\nabla u(x+te)\cdot e$.
 - [Hadamard's lemma](../../real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/eq-add-segment-average-fderiv-apply-sub.md): fix $x$ and a unit vector $e$. Take $R$ so large that the support of $u$ lies inside $B(x,R)$. The fundamental theorem on the segment from $x$ to $x+Re$ gives $u(x)=-\int_0^\infty\nabla u(x+te)\cdot e\,dt$, since $u$ and its gradient vanish past $R$.
 - [Fubini's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): integrate over unit directions with ordinary surface measure $dS(e)$; the left side becomes $\omega_{n-1}u(x)$. The ray integrand is bounded and vanishes for $t\ge R$, so the radial and angular integrals may be interchanged.
-- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): first use the full polar decomposition about the origin, writing $z=te$, so $dz=t^{n-1}\,dt\,dS(e)$; then translate $y=x+z$, whose Jacobian has determinant one. Since $-e=(x-y)/|x-y|$, the signed density is $\nabla u(y)\cdot(x-y)/|x-y|^n$. The gradient is bounded and zero outside a compact set: integration of the absolute majorant in polar coordinates leaves just a constant times $\int_0^R dt$. Removing the one point $y=x$ has no effect.
+- [Change of variables on an injective differentiable image](../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translation from the radial displacement to the integration variable.
 - [Norm of an integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): take the absolute value of the integral and bound it by the integral of the absolute value.
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): $|\nabla u(y)\cdot(x-y)|\le |\nabla u(y)|\,|x-y|$ leaves the order-one potential with the same sphere-area factor.
+
+## Expansion
+
+Attach the Euclidean polar integration theorem with angular measure of total mass $n|B(0,1)|$ used in the ray argument of Kinnunen, Lemma 5.11, pp. 126–127.
 
 ## Sources
 
