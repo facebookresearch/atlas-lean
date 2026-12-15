@@ -51,8 +51,13 @@ private theorem exists_left_inverse_modulo_compact (T : H →L[ℂ] H) (z : ℂ)
   change q (B * (T - z • 1) - 1) = 0
   rw [map_sub, map_mul, map_one, hB, ← hu, Units.inv_mul, sub_self]
 
-/-- A weakly null sequence of unit approximate eigenvectors detects a point of the essential
-spectrum. This implication does not need self-adjointness. -/
+/-- **Weakly null approximate eigenvectors and the essential spectrum.** Let $T$ be a
+bounded operator on a complex Hilbert space $H$, and let $z\in\mathbb C$. If there is a
+sequence $(x_n)$ in $H$ with $\|x_n\|=1$, $\|(T-zI)x_n\|\to0$, and
+$\langle y,x_n\rangle\to0$ for every $y\in H$, then $z$ is in the spectrum of the
+class of $T$ in the Calkin algebra. No normality is assumed.
+
+Source: Derived here using a left inverse modulo the compact operators. -/
 theorem mem_essentialSpectrum_of_singularSequence (T : H →L[ℂ] H) (z : ℂ)
     (x : ℕ → H) (hn : ∀ n, ‖x n‖ = 1)
     (ha : Tendsto (fun n => ‖(T - z • (1 : H →L[ℂ] H)) (x n)‖) atTop (𝓝 0))
@@ -223,8 +228,13 @@ private theorem isStarNormal_sub_scalar (T : H →L[ℂ] H) (hT : IsStarNormal T
   exact (Commute.one_right T).smul_right _
 
 
-/-- At a point of the essential spectrum of a normal operator, one can choose an
-orthonormal sequence of approximate eigenvectors. -/
+/-- **Orthonormal approximate eigenvectors for a normal operator.** Let $T$ be bounded and
+normal on a complex Hilbert space $H$. If $z\in\mathbb C$ lies in the spectrum of the Calkin
+class of $T$, then there is an orthonormal sequence $(x_n)$ in $H$ with
+$\|(T-zI)x_n\|\to0$.
+
+Source: Derived here for normal operators. For the self-adjoint version, see
+Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., Lemma 6.17. -/
 theorem exists_orthonormal_approximateEigenvectors_of_mem_essentialSpectrum
     (T : H →L[ℂ] H) (hT : IsStarNormal T) {z : ℂ} (hz : z ∈ T.essentialSpectrum) :
     ∃ x : ℕ → H, Orthonormal ℂ x ∧
@@ -242,9 +252,14 @@ theorem exists_orthonormal_approximateEigenvectors_of_mem_essentialSpectrum
           (isClosed_range_of_boundedBelow_orthogonal A F hε h))) hz
   exact exists_unit_norm_of_not_boundedBelow_orthogonal A F ε hb
 
-/-- **Weyl's criterion for the essential spectrum.** A scalar lies in the essential spectrum
-of a bounded self-adjoint operator precisely when it admits unit approximate eigenvectors
-that converge weakly to zero. No separability or infinite-dimensionality is assumed. -/
+/-- **Weyl's criterion for the essential spectrum.** Let $T$ be a bounded self-adjoint
+operator on a complex Hilbert space $H$, and let $z\in\mathbb C$. Then $z$ lies in the
+spectrum of the Calkin class of $T$ if and only if there is a sequence $(x_n)$ in $H$
+with $\|x_n\|=1$, $\|(T-zI)x_n\|\to0$, and $\langle y,x_n\rangle\to0$ for every
+$y\in H$. Neither separability nor infinite dimensionality is assumed.
+
+Source: Gerald Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., Lemma 6.17
+(Weyl's singular-sequence criterion); derived here in the Calkin-algebra formulation. -/
 theorem mem_essentialSpectrum_iff_exists_singularSequence (T : H →L[ℂ] H)
     (hT : IsSelfAdjoint T) (z : ℂ) :
     z ∈ T.essentialSpectrum ↔
