@@ -85,7 +85,7 @@ section ForwardHandshake
 
 variable {V : Type*} [DecidableEq V] {Gp : SimpleGraph V}
 
-lemma evenOnCycles_of_isCoboundary [Fintype V] [DecidableRel Gp.Adj]
+lemma evenOnCycles_of_isCoboundary
     {δ : Finset (Sym2 V)} (c : V → Bool)
     (hδ : ∀ {u v : V}, Gp.Adj u v → (s(u, v) ∈ δ ↔ c u ≠ c v)) :
     EvenOnCycles Gp δ := by
@@ -659,7 +659,7 @@ lemma latticeRegionBoundary_evenOnLoop (S : Set (Site 2)) {x : Site 2}
   (crossCount_even_iff_latticeSide S w).mpr rfl
 
 lemma latticeSide_isRegion_of_pullback_eq_bdEdge
-    {Gd : SimpleGraph (Site 2)} [DecidableRel Gd.Adj] (ψ : Sym2 (Site 2) ≃ Sym2 (Site 2))
+    {Gd : SimpleGraph (Site 2)} (ψ : Sym2 (Site 2) ≃ Sym2 (Site 2))
     (S : Set (Site 2)) {w : Site 2} (W : Gd.Walk w w)
     (hpull : ∀ {u v : Site 2}, (hypercubicLattice 2).Adj u v →
       (s(u, v) ∈ (W.edges.toFinset).image ψ.symm ↔ bdEdge S s(u, v))) :
