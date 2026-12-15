@@ -17,8 +17,7 @@ Suppose the finite abelian group $G$ has order $\prod_{i=1}^k p_i^{a_i}$, where 
 
 ## Expansion
 
-Proof inputs:
-- Prove that if integers $a_1, \ldots, a_k$ have no common prime factor, there are integers $b_1, \ldots, b_k$ with $a_1 b_1 + \cdots + a_k b_k = 1$ (used in the proof of Lemma 13.1.8, p. 167).
+- Prove that if integers $a_1, \ldots, a_k$ have no common prime factor, there are integers $b_1, \ldots, b_k$ with $a_1 b_1 + \cdots + a_k b_k = 1$ (used without proof in §13.1, proof of Lemma 13.1.8, p. 167).
 
 ## Sources
 
