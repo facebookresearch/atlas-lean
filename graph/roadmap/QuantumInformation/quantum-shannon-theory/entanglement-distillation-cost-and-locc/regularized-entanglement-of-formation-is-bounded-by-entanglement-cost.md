@@ -33,9 +33,9 @@ E_F(\omega)=\inf_{\{p_i,|\psi_i\rangle\}_{i=1}^{q}}
 \sum_{i=1}^{q}p_i S\!\left(\operatorname{Tr}_B|\psi_i\rangle\langle\psi_i|\right),
 $$
 
-where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$. Here $\operatorname{Tr}_B$ is the [partial trace](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) over the second subsystem and $S$ is the von Neumann entropy of the reduced density operator, with logarithms to base $2$.
+where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$. Here $\operatorname{Tr}_B$ is the [partial trace](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) over the second subsystem and $S$ is the von Neumann entropy of the reduced density operator, with logarithms to base $2$ (Hayden–Horodecki–Terhal, Section 1).
 
-Define $E_F^\infty(\rho)=\lim_{n\to\infty}E_F(\rho^{\otimes n})/n$, with $n$ ranging over positive integers.
+Define $E_F^\infty(\rho)=\lim_{n\to\infty}E_F(\rho^{\otimes n})/n$, with $n$ ranging over positive integers (Hayden–Horodecki–Terhal, Section 2, Theorem 1).
 
 Define the distance convention
 
@@ -44,11 +44,11 @@ D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)},\qquad
 F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}},
 $$
 
-for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
+for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md) (Hayden–Horodecki–Terhal, Section 1).
 
-Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$.
+Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$ (Hayden–Horodecki–Terhal, Section 2).
 
-Define $\eta(x)=-x\log_2 x$.
+Define $\eta(x)=-x\log_2 x$ (Hayden–Horodecki–Terhal, Section 1).
 
 Prove that $E_F(\mathcal L(\omega)) \le E_F(\omega)$ for every LOCC operation $\mathcal L$ (Section 1).
 

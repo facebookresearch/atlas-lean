@@ -27,9 +27,9 @@ D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)},\qquad
 F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}},
 $$
 
-for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
+for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md) (Hayden–Horodecki–Terhal, Section 1).
 
-Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$.
+Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$ (Hayden–Horodecki–Terhal, Section 2).
 
 Prove that if for fixed $\epsilon,\delta>0$ and $N$ it is impossible to choose $n\geq N$, $m$, and ${\cal L}$ in the closure $\overline{\mathrm{LOCC}}$ of LOCC with $|E_C(\rho)-m/n|\leq\delta$ and $D({\cal L}(|\Psi_-\rangle\langle\Psi_-|^{\otimes m}),\rho^{\otimes n})\leq\epsilon$, then there exist $n<N$, $m$, and ${\cal L}$ in the closure $\overline{\mathrm{LOCC}}$ of LOCC with $E_C(\rho)=m/n$ and ${\cal L}(|\Psi_-\rangle\langle\Psi_-|^{\otimes m})=\rho^{\otimes n}$ (Section 2, proof of Lemma 1).
 
