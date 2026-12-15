@@ -95,8 +95,9 @@ theorem obstructionImageIso_hom_ι :
 @[reassoc (attr := simp)]
 theorem π_obstructionImageIso :
     cokernel.π (inclusion f g) ≫ (obstructionImageIso f g).hom =
-      factorThruImage (connecting f g) :=
-  IsImage.e_isoExt_hom _ _
+      factorThruImage (connecting f g) := by
+  exact IsImage.e_isoExt_hom (obstructionFactorisation f g).toMonoIsImage
+    (Image.isImage (connecting f g))
 
 /-- The cokernel-composition short complex for the common boundary. -/
 abbrev sequence {W : C} (b : W ⟶ kernel f) : ShortComplex C :=
@@ -171,8 +172,8 @@ theorem inclusion_naturality :
         (by rw [Category.assoc, hg, ← Category.assoc, hf, Category.assoc]) =
       kernel.map f f' x y hf ≫ inclusion f' g' := by
   apply (cancel_mono (kernel.ι (f' ≫ g'))).1
-  simp only [Category.assoc, kernel.map, kernel.lift_ι, kernel.lift_ι_assoc,
-    inclusion_ι, inclusion_ι_assoc]
+  simp only [inclusion, kernel.map, kernel.lift_ι, kernel.lift_ι_assoc,
+    Category.assoc, Category.comp_id, Category.id_comp]
 
 theorem connecting_naturality :
     connecting f g ≫ kernel.map g g' y z hg =
