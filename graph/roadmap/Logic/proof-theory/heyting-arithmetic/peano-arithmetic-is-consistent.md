@@ -13,7 +13,7 @@ Sørensen and Urzyczyn derive the consistency of PA directly from their Corollar
 
 ## Proof depends on
 
-- [Kreisel's theorem on provably total functions](kreisel-s-theorem-on-provably-total-functions.md): its case for $\bot$, Corollary 11.4.3 of the source, that HA is consistent if and only if PA is
+- [Kreisel's theorem on provably total functions](kreisel-s-theorem-on-provably-total-functions.md): its case for $\bot$, Corollary 11.4.3 of the source, by which the consistency of HA is equivalent to that of PA
 - [Heyting arithmetic is consistent](heyting-arithmetic-is-consistent.md)
 
 ## Sources
