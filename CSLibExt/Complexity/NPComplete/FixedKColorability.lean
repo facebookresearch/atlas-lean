@@ -31,8 +31,7 @@ of the input decodes to `k`, gives the certificates for `fixedKColorabilityDec k
 The bits of a natural number decode to `k` exactly when they are the binary code of `k`, or, when
 the bit below its leading `1` is `0`, that code without its final bit, since the decoder reads a
 missing leading bit as `1`. Each of the two comparisons is a finite-state scan, so the check takes
-polynomial time. The proof holds for every `k`; it does not use the bound `4 ≤ k` of the
-statement.
+polynomial time.
 
 Source: derived here.
 -/
