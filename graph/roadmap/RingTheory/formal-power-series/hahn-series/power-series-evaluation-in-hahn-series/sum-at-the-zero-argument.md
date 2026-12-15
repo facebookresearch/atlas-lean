@@ -4,12 +4,11 @@ Let $R$ be a commutative ring with identity, $V$ a commutative $R$-algebra, and 
 
 $$\sum_{n\geq0}^{\mathrm H} F_0(f)_n=a_0\mathbin{\cdot}1.$$
 
-The right-hand side is the constant Hahn series given by the image of $a_0$ in $V$.
+Here $F_0(f)_0=a_0\cdot1$, since $0^0=1$, and $F_0(f)_n=0$ for $n>0$. The right-hand side is the constant Hahn series given by the image of $a_0$ in $V$.
 
 ## Related results
 
 - [The evaluation family outside positive order](family-at-nonpositive-order.md)
-- [The formal sum from its coefficient slices](https://github.com/facebookresearch/atlas-lean/blob/161e6b24fe3e74b636a9e962153019513a7edcb6/graph/roadmap/RingTheory/formal-power-series/hahn-series/summable-families-of-hahn-series/formal-sum.md)
 
 ## Sources
 

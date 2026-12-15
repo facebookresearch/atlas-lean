@@ -6,10 +6,6 @@ $$F_x(f)_n=a_n\mathbin{\cdot}x^n\qquad(n\geq0).$$
 
 The dot denotes the scalar action through $R\to V$.
 
-## Related results
-
-- [Formal summability of a family of Hahn series](https://github.com/facebookresearch/atlas-lean/blob/161e6b24fe3e74b636a9e962153019513a7edcb6/graph/roadmap/RingTheory/formal-power-series/hahn-series/summable-families-of-hahn-series/summable-family.md)
-
 ## Sources
 
 - Joris van der Hoeven, [*Operators on generalized power series*](https://www.texmacs.org/joris/noeth/noeth.pdf), 9 December 2008, §3.4, p. 8, in the paragraph before Corollary 16, for substituting infinitesimal generalized series with a common coefficient ring. The statement with coefficients acting through $R\to V$ is the pinned result.

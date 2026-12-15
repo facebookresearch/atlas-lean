@@ -10,7 +10,6 @@ The right side is indexed by ordered pairs of nonnegative integers; the left sid
 
 - [The terms of a power series at a positive-order Hahn series](terms-at-positive-order.md)
 - [The evaluation family outside positive order](family-at-nonpositive-order.md)
-- [A summable Hahn family indexed by pairs of factors](https://github.com/facebookresearch/atlas-lean/blob/161e6b24fe3e74b636a9e962153019513a7edcb6/graph/roadmap/RingTheory/formal-power-series/hahn-series/summable-families-of-hahn-series/product-family.md)
 
 ## Sources
 

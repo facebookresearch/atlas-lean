@@ -4,7 +4,7 @@ Let $R$ be a commutative ring with identity and $\Gamma$ a linearly ordered canc
 
 $$E_x:R[[X]]\longrightarrow R[[t^\Gamma]].$$
 
-It sends $f=\sum_{n\geq0}a_nX^n$ to the Hahn sum of its evaluation family. When $\operatorname{ord}(x)>0$ this is $\sum_{n\geq0}^{\mathrm H} a_n x^n$. For nonpositive order the construction uses the family at zero instead; its value is the constant series $a_0$.
+It sends $f=\sum_{n\geq0}a_nX^n$ to the Hahn sum of the family $(a_n\cdot p_n)_{n\ge0}$, with $p_n=x^n$ at positive order and $(p_n)=(1,0,0,\ldots)$ otherwise. When $\operatorname{ord}(x)>0$ this is $\sum_{n\geq0}^{\mathrm H} a_n x^n$. For nonpositive order the construction uses the family at zero instead; its value is the constant series $a_0$.
 
 ## Related results
 
