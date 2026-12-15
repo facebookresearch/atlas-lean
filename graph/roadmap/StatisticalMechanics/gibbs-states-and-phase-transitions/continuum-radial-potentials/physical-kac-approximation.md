@@ -1,23 +1,23 @@
 # Physical Kac attractions converge to the quadratic pressure transform
 
-Use the potentials and normalized pressures from [Stable four-particle-cluster potentials have canonical thermodynamics](stable-four-particle-cluster-potentials.md). For a finite convex pressure $Q$ on $\Omega=(0,\infty)\times\mathbb R$ and $a>0$, define
+Use the potentials and normalized pressures from [Stable four-particle-cluster potentials have canonical thermodynamics](stable-four-particle-cluster-potentials.md). For a finite convex pressure $Q$ on $\Omega=(0,\infty)\times\mathbb R$ and each $a>0$, define
 
 $$ (T_aQ)(\beta,h)=\sup_{d\in\mathbb R}
 \left\{Q(\beta,h+\beta ad)-\frac{\beta ad^2}{2}\right\}. $$
 
-Let $M>0$ and suppose
+Let $a,M>0$ and suppose
 
 $$1<t,\qquad 140608\,\kappa_0M\le t,\qquad 1024M<t,$$
 
-where $\kappa_0$ is the kernel height. Let $(\sigma_j)$ be summable and nonnegative, let $R_j\ge1$, and suppose there is $R_0\ge0$ such that $\sigma_j\ne0$ implies $R_j\le R_0$. If
+where $\kappa_0$ is the kernel height. Let $(\sigma_j)$ be summable and nonnegative, let $R_j\ge1$, and suppose there is $\bar R\ge0$ such that $\sigma_j\ne0$ implies $R_j\le\bar R$. If
 
 $$a+\sum_j\sigma_j\le M,$$
 
 write $\Phi=\psi_t-t\sum_j\sigma_j\kappa_{R_j}$ and, for $q\in\mathbb N$, put
 
-$$R_q=(q/4)^2,
+$$S_q=(q/4)^2,
 \qquad
-\Phi_q=\Phi-ta\kappa_{R_q}.$$
+\Phi_q=\Phi-ta\kappa_{S_q}.$$
 
 Then
 
@@ -28,6 +28,10 @@ locally uniformly on $\Omega$ as $q\to\infty$.
 ## Depends on
 
 - [Stable four-particle-cluster potentials have canonical thermodynamics](stable-four-particle-cluster-potentials.md)
+
+## Proof depends on
+
+- [Stable four-particle-cluster potentials have canonical thermodynamics](stable-four-particle-cluster-potentials.md): stability and thermodynamic limits for the unperturbed pressure
 
 ## Sources
 

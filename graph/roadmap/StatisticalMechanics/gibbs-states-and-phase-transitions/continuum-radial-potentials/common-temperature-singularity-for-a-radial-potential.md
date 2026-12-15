@@ -10,8 +10,6 @@ For every $\rho\in I$ there are finite left and right derivatives of $f(\cdot,\r
 
 $$D^-_\beta f(\beta_c,\rho)>D^+_\beta f(\beta_c,\rho).$$
 
-## Remarks
-
 He, Jauslin, Lebowitz and Peled (2026, abstract) proved a phase transition, in dimension $d>1$, for a continuum particle system whose pair potential contains a modified attractive Kac potential built on a partition of space into cubes, and wrote: "Previous results on phase transitions in continuum systems with stable potentials required the use of unphysical four-body interactions or special symmetries between the liquid and vapor." The statement here concerns one radial pair potential with a divergent repulsive core. A proof of the statement here has been claimed in an OpenAI preprint, "A continuum temperature singularity for a radial pair potential" (24 September 2026).
 
 ## Depends on
