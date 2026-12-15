@@ -19,12 +19,14 @@ $$\operatorname{in}(I_t)=\bigl(\,X_{i_1j_1}\cdots X_{i_tj_t}:i_1<\cdots<i_t,\ j_
 
 - [A standard-bitableau basis of a symbolic determinantal power](standard-products-in-a-symbolic-power.md), in the first symbolic power, for the standard products having a factor of size at least $t$.
 - [Gröbner basis](../../gr-bner-bases/is-groebner-basis.md), for the leading-monomial divisibility criterion.
+- [Schensted's theorem on insertion tableaux and increasing subsequences](schensted-theorem.md), for an increasing subsequence of length $t$ in the bottom row of the Knuth–Robinson–Schensted image.
 
-In the proof of Theorem 5.3, Schensted’s increasing-subsequence result (Theorem 4.8) finds a diagonal of length $t$ dividing the Knuth–Robinson–Schensted image of each such product; Lemma 5.2 turns that divisibility into the Gröbner-basis assertion.
+The proof of Theorem 5.3 applies Lemma 5.2(a) (Bruns and Conca, §5): it suffices that for every standard bitableau $\Sigma$ in the basis $B$ there is a size-$t$ minor $\delta$ with $\operatorname{in}(\delta)\mid\mathrm{KRS}(\Sigma)$, where $\mathrm{KRS}(\Sigma)=\prod X_{\ell_i r_i}$ for the top and bottom rows $\ell$ and $r$ of the two-line array (Bruns and Conca, §4, Definition 4.2). Property (b) of the Knuth–Robinson–Schensted image (Bruns and Conca, §4) gives $\ell_{i_1}<\cdots<\ell_{i_t}$ from $r_{i_1}<\cdots<r_{i_t}}$ when $\ell_i=\ell_{i+1}$ implies $r_i\ge r_{i+1}$, so the factor $\prod X_{\ell_{i_j}r_{i_j}}$ is the main diagonal and, by the diagonal term order, the initial monomial of a $t$-minor.
 
 ## Expansion
 
-Formalize the diagonal-divisor argument in Sturmfels’s proof as presented by Bruns–Conca, Theorem 5.3 (p. 36).
+- Prove: Let $I$ be an ideal of $K[X]$ which has a $K$-basis, say $B$, of standard bitableaux, and let $S$ be a subset of $I$. Assume that for all $\Sigma\in B$ there exists $s\in S$ such that $\operatorname{in}(s)\mid\mathrm{KRS}(\Sigma)$. Then $S$ is a Gröbner basis of $I$ and $\operatorname{in}(I)=\mathrm{KRS}(I)$ (Bruns and Conca, §5, Lemma 5.2(a)).
+- Prove: Let $\Sigma$ be a non-empty standard bitableau of shape $s_1,\dots,s_p$, with $k=s_1+\cdots+s_p$, and let $\mathrm{KRS}(\Sigma)$ be the two-line array with top row $\ell_1,\dots,\ell_k$ and bottom row $r_1,\dots,r_k$ from Definition 4.2. Then if $\ell_i=\ell_{i+1}$ then $r_i\ge r_{i+1}$ (Bruns and Conca, §4, Definition 4.2 and property (b) of the Knuth–Robinson–Schensted image).
 
 ## Related results
 
