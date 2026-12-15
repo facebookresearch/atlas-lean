@@ -10,7 +10,7 @@ This is an identity of $F$-linear maps $K\to F$: the $E$-linear map $\tau_{K/E}$
 
 - [Normalized and ordinary traces in a finite extension](trace-divided-by-the-degree.md)
 - [Normalized trace is unchanged by an embedding over the base field](compatibility-with-embeddings.md)
-- [Composition of traces in a tower of finite free commutative algebras](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-in-a-tower.md)
+- [Composition of traces in a tower of finite free commutative algebras](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-in-a-tower.md)
 
 ## Sources
 

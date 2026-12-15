@@ -8,8 +8,7 @@ The degree in the denominator is a positive integer viewed in $F$. The definitio
 
 ## Related results
 
-- [Trace of an element of a commutative algebra](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
-- [Powers of the generator form a basis of a simple algebraic extension](https://github.com/facebookresearch/atlas-lean/blob/8f94662b10766b84c9a12c0654e7d66b98b6fe1e/graph/roadmap/FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/power-basis-of-a-simple-algebraic-extension.md)
+- [Trace of an element of a commutative algebra](../../../../RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/algebra-trace.md)
 
 ## Sources
 
