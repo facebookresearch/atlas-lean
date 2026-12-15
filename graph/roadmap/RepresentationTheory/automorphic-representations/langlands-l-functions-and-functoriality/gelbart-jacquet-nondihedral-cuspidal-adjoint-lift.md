@@ -25,7 +25,7 @@ There exists a cuspidal automorphic representation $A=\bigotimes'_v A_v$ of $\ma
 - Prove that $\sigma_v$ admits a local adjoint lift at every finite extraordinary place $v$, meaning that $\sigma_v$ is supercuspidal and admits no nontrivial quadratic self-twist (used without proof in Gelbart and Jacquet, 1978, §9.4, citing Jacquet, Piatetski-Shapiro and Shalika)
 - Define $S$ as the finite set of finite places $v$ where $\sigma_v$ is not a quasicharacter twist of an unramified representation (Gelbart and Jacquet, 1978, §8)
 - Define $T=S$ when $S\ne\varnothing$ and $T=\{w\}$ otherwise, where $w$ is a fixed finite place (Gelbart and Jacquet, 1978, §9.5)
-- Define $B_v$ at every place $v$ as the local adjoint lift of $\sigma_v$ (Gelbart and Jacquet, 1978, §9.5)
+- Define $B_v$ at every place $v$ as a local adjoint lift of $\sigma_v$ (Gelbart and Jacquet, 1978, §9.5)
 - Define $\xi_v=B_v$ when $B_v$ is generic, and otherwise define $\xi_v$ as the induced representation of which $B_v$ is the irreducible quotient (Gelbart and Jacquet, 1978, (9.1.2))
 - Define $B^T=\bigotimes'_{v\notin T}B_v$ (Gelbart and Jacquet, 1978, §9.1)
 - Define $\xi^T=\bigotimes'_{v\notin T}\xi_v$ (Gelbart and Jacquet, 1978, §9.1)
