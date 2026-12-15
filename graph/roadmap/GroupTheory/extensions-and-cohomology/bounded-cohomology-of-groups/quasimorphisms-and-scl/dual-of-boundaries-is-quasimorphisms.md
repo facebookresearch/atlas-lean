@@ -20,6 +20,10 @@ where $\delta\phi$ is the coboundary of $\phi$.
 - [Quasimorphism and defect](quasimorphism-and-defect.md)
 - [Gersten boundary norm](gersten-boundary-norm.md)
 
+## Expansion
+
+- Define the first real cohomology $H^1(G;\mathbb R)$ of $G$, the homomorphisms $G \to \mathbb R$, and the coboundary $\delta\phi(g,h) = \phi(g) + \phi(h) - \phi(gh)$ of a function $\phi \colon G \to \mathbb R$ (Calegari, Section 2.4).
+
 ## Sources
 
 - Danny Calegari, *scl*, MSJ Memoirs, vol. 20, Mathematical Society of Japan (2009), [author monograph PDF](https://math.uchicago.edu/~dannyc/books/scl/scl.pdf), Chapter 2, Lemma 2.56, p. 30.
