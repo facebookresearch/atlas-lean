@@ -1,6 +1,6 @@
 # Descent of a polarization of a tensor product to a product with the dual
 
-Let $S$, $A$, $A^t$, $g$ and $\varphi$ of degree $d^2$ be as in [Polarizations of the tensor product of an abelian scheme with a lattice](polarizations-of-tensor-products-with-a-lattice.md), and $K = \operatorname{Ker} \varphi$. Let $M = M_1 \oplus M_2$ with $M_1$ and $M_2$ free $\mathbb{Z}$-modules of rank $r$, and $B$ a symmetric positive definite bilinear form on $M$ whose restriction to $\{0\} \times M_2$ is divisible by $d$. Identify $A \otimes M$ with $(A \otimes M_1) \times (A \otimes M_2)$ and put $K' = \{0\} \times (K \otimes M_2)$. Then the polarization $\varphi \otimes B$ descends along $K'$ to a polarization $\psi$ of
+Let $S$, $A$, $A^t$, $g$ and $\varphi$ of degree $d^2$ be as in [Polarizations of the tensor product of an abelian scheme with a lattice](polarizations-of-tensor-products-with-a-lattice.md), and $K = \operatorname{Ker} \varphi$. Let $M = M_1 \oplus M_2$ with $M_1$ and $M_2$ free $\mathbb{Z}$-modules of rank $r$, and $B$ a symmetric positive definite bilinear form on $M$ whose restriction to $\{0\} \times M_2$ is divisible by $d$. Identify $A \otimes M$ with $(A \otimes M_1) \times (A \otimes M_2)$ and put $K' = \{0\} \times (K \otimes M_2)$. Then the [polarization](../polarization.md) $\varphi \otimes B$ descends along $K'$ to a polarization $\psi$ of
 
 $$(A \otimes M_1) \times (A \otimes M_2)/(K \otimes M_2) \cong (A \otimes M_1) \times (A^t \otimes M_2) \cong (A \times_S A^t)^r$$
 
@@ -12,6 +12,7 @@ of degree $(\det B)^{2g}$.
 - [Dual abelian scheme](dual-abelian-scheme.md)
 - [Group schemes over a base](../flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md)
 - [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
+- [Polarization](../polarization.md)
 
 ## Proof depends on
 
