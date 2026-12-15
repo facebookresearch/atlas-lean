@@ -25,6 +25,10 @@ and define the following events:
 - [Group](../../group-basics/group.md)
 - [Uniform distribution on a finite set](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Define the probability law of the group-assignment step in Section 2.1, including its distinctness convention.

@@ -25,10 +25,11 @@ $$
 
 - [Trace of a matrix power $A^n$, $n \ge 1$, as a sum over closed walks](../../../GraphTheory/algebraic-graph-theory/part-02/walks-and-powers-of-the-adjacency-matrix/trace-pow-eq-sum-prod-cyclic.md)
 - [Finite Cayley graphs are vertex-transitive](../finite-cayley-and-schreier-graphs/cayley-graph-vertex-transitivity.md)
+- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md)
 
 ## Expansion
 
-Define the Cayley multigraph of a finite group with respect to a list of elements.
+Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements.
 
 Define the random walk on a finite multigraph.
 

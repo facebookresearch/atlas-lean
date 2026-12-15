@@ -41,10 +41,11 @@ $$
 - [Alon–Roichman bound for words without a singleton](alon-roichman-no-singleton-word-bound.md)
 - [Alon–Roichman singleton-assignment bound](alon-roichman-singleton-assignment-bound.md)
 - [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md)
+- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md)
 
 ## Expansion
 
-Define the Cayley multigraph of a finite group with respect to a list of elements.
+Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements.
 
 Define the random walk on a finite multigraph.
 

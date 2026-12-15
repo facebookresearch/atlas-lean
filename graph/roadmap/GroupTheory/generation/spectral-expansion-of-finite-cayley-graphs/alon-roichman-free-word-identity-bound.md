@@ -12,6 +12,10 @@ $$
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 - [Uniform distribution on a finite set](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that $\Pr(U\text{ is an identity sequence})\le (2/d)^t$ (Alon–Roichman, Section 2.1, Fact in the proof of Lemma 1, citing [BS] or [Lu], Section 4.5).
