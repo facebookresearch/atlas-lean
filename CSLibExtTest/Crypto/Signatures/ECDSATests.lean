@@ -1,0 +1,91 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import CSLibExt.Crypto.Signatures.ECDSA
+
+/-!
+# Tests for ECDSA
+
+* With a deterministic nonce, signing is the point mass at the attempt.
+* Key generation and verification are those the statement of `ecdsa` fixes.
+* With random nonces, signing never returns the failure `none`, and when every nonce gives a
+  signature, signing is the nonce law mapped through the attempt.
+-/
+
+namespace Cslib.Crypto.Signatures.ECDSATests
+
+open Cslib.Crypto.Signatures.ECDSA
+
+variable {K M : Type*} [Field K] [Fintype K] [DecidableEq K] (E : WeierstrassCurve K)
+    [E.IsElliptic] (n : ℕ) (hn : n.Prime) (G : E.toAffine.Point)
+    (hOrder : addOrderOf G = n) (cofactor : ℕ)
+    (hCofactor : cofactor = Nat.card E.toAffine.Point / n)
+    (convert : K → ℕ) (hConversion : IsNISTConversion convert)
+    (hashlen : ℕ) (hash : M → Fin (2 ^ hashlen)) (e : M → ℕ)
+    (hHash : ∀ message, e message = hashToInteger n hashlen (hash message))
+    (keys : PMF (Scalar n))
+
+-- With a deterministic nonce, signing is the point mass at the attempt, failure included.
+example (nonce : Scalar n → M → Scalar n) (d : Scalar n) (message : M) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      (.inr nonce) trivial).1.sign d message =
+      PMF.pure (signAttempt E G n convert e d message (nonce d message)) :=
+  rfl
+
+-- Key generation maps the key law to the pairs `([d]G, d)`, for either kind of generator.
+example (generator : NonceGenerator n M) (hSuccess : match generator with
+      | .inl nonces => ∀ d message, ∃ k,
+          signAttempt E G n convert e d message k ≠ none ∧ k ∈ (nonces d message).support
+      | .inr _ => True) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      generator hSuccess).1.gen = keys.map (fun d => (d.val • G, d)) :=
+  (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+    generator hSuccess).2.1
+
+-- Verification is `verify`, for either kind of generator.
+example (generator : NonceGenerator n M) (hSuccess : match generator with
+      | .inl nonces => ∀ d message, ∃ k,
+          signAttempt E G n convert e d message k ≠ none ∧ k ∈ (nonces d message).support
+      | .inr _ => True) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      generator hSuccess).1.verify = verify E G n convert e :=
+  (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+    generator hSuccess).2.2.2
+
+-- With random nonces, signing gives the failure `none` probability `0`.
+example (nonces : Scalar n → M → PMF (Scalar n))
+    (h : ∀ d message, ∃ k,
+      signAttempt E G n convert e d message k ≠ none ∧ k ∈ (nonces d message).support)
+    (d : Scalar n) (message : M) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      (.inl nonces) h).1.sign d message none = 0 := by
+  show PMF.map _ _ none = 0
+  rw [PMF.map_apply, tsum_eq_zero_iff]
+  intro k
+  split_ifs with hk
+  · exact PMF.filter_apply_eq_zero_of_notMem _ fun hS => hS hk.symm
+  · rfl
+
+-- If every nonce gives a signature, conditioning on success changes nothing: signing maps the
+-- nonce law through the attempt.
+example (nonces : Scalar n → M → PMF (Scalar n))
+    (hall : ∀ d message k, signAttempt E G n convert e d message k ≠ none)
+    (d : Scalar n) (message : M) :
+    (ecdsa E n hn G hOrder cofactor hCofactor convert hConversion hashlen hash e hHash keys
+      (.inl nonces) fun d message =>
+        (nonces d message).support_nonempty.elim fun k hk => ⟨k, hall d message k, hk⟩).1.sign
+        d message =
+      (nonces d message).map (signAttempt E G n convert e d message) := by
+  show PMF.map _ _ = _
+  congr 1
+  ext k
+  simp [hall]
+
+end Cslib.Crypto.Signatures.ECDSATests
