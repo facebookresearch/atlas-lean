@@ -27,7 +27,8 @@ namespace Cslib.Language
 per nonterminal, over the alphabet of both terminals and nonterminals.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
-Exercise 4, pp. 19–20 (PDF pp. 100–101),
+Exercise 4, pp. 19–20 (PDF pp. 100–101), uses finite terminal and nonterminal alphabets.
+The definitions here allow arbitrary terminal and nonterminal types. See
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 structure ExtendedContextFreeGrammar (T : Type*) (N : Type) where
   /-- The nonterminal from which generation starts. -/
@@ -43,7 +44,8 @@ variable {T : Type*} {N : Type} (G : ExtendedContextFreeGrammar T N)
 matching its expression.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
-Exercise 4, pp. 19–20 (PDF pp. 100–101),
+Exercise 4, pp. 19–20 (PDF pp. 100–101), uses finite terminal and nonterminal alphabets.
+The definitions here allow arbitrary terminal and nonterminal types. See
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def Produces (u v : List (Symbol T N)) : Prop :=
   ∃ (A : N) (w : List (Symbol T N)), w ∈ (G.rhs A).matches' ∧ (ContextFreeRule.mk A w).Rewrites u v
@@ -51,14 +53,16 @@ def Produces (u v : List (Symbol T N)) : Prop :=
 /-- **Derivability.** The second form follows from the first by finitely many steps, possibly none.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
-Exercise 4, pp. 19–20 (PDF pp. 100–101),
+Exercise 4, pp. 19–20 (PDF pp. 100–101), uses finite terminal and nonterminal alphabets.
+The definitions here allow arbitrary terminal and nonterminal types. See
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 abbrev Derives := Relation.ReflTransGen G.Produces
 
 /-- **Generated language.** The terminal words derivable from the start nonterminal.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
-Exercise 4, pp. 19–20 (PDF pp. 100–101),
+Exercise 4, pp. 19–20 (PDF pp. 100–101), uses finite terminal and nonterminal alphabets.
+The definitions here allow arbitrary terminal and nonterminal types. See
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. -/
 def language : Language T :=
   {w | G.Derives [.nonterminal G.initial] (w.map Symbol.terminal)}
@@ -211,7 +215,8 @@ ordinary context-free grammar and an embedding of the original nonterminals pres
 symbol and preserve and reflect all derivations between original sentential forms.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
-Exercise 4, pp. 19–20 (PDF pp. 100–101),
+Exercise 4, pp. 19–20 (PDF pp. 100–101), uses finite terminal and nonterminal alphabets;
+the result here allows an arbitrary terminal type. See
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for a proof that regular expressions on right-hand sides can be eliminated
 without changing the terminal language.
@@ -232,7 +237,8 @@ theorem exists_cfg : ∃ (g : ContextFreeGrammar T) (f : N ↪ g.NT), g.initial 
 with one regular-expression right-hand side per nonterminal generates a context-free language.
 
 Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 5 (Spring 2018),
-Exercise 4, pp. 19–20 (PDF pp. 100–101),
+Exercise 4, pp. 19–20 (PDF pp. 100–101), uses finite terminal and nonterminal alphabets;
+the result here allows an arbitrary terminal type. See
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for a proof that regular-expression productions do not enlarge the class of
 terminal languages. The finite-nonterminal conversion and this context-freeness result are
