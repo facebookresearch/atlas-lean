@@ -48,7 +48,7 @@ $$
 \end{aligned}
 $$
 
-Let $\mathcal{M}_0$ be the $20$ matrices $\mathfrak{q}_j(\mathbf{c})$ with each $\mathfrak{q}_j$ acting through the matrix actions of the generators, and let $\mathcal{M}$ be the $480$ matrices obtained from $\mathcal{M}_0$ by all $24$ permutations in $S_4$, the symmetric group on four letters, of the four lines (rows indexed by $j$). For $\mathbf{c}'\in\mathcal{M}$ write $\mathbf{c}'n$ for the entrywise multiple by $n$, $\Pi(\mathbf{c}'n)$ for the factorial product, and $H(\mathbf{c}'n)$ for $G(\mathbf{a}',\mathbf{b}')$ with $(\mathbf{a}',\mathbf{b}')$ the admissible parameters corresponding to $\mathbf{c}'$ (normalized by $b_1 = 1$).
+Let $\mathcal{M}_0$ be the $20$ matrices $\mathfrak{q}_j(\mathbf{c})$ with each $\mathfrak{q}_j$ acting through the matrix actions of the generators, and let $\mathcal{M}$ be the $480$ matrices obtained from $\mathcal{M}_0$ by all $24$ permutations in $S_4$, the [symmetric group](../../../../../GroupTheory/automorphisms/automorphism-groups/symmetric-group.md) on four letters, of the four lines (rows indexed by $j$). For $\mathbf{c}'\in\mathcal{M}$ write $\mathbf{c}'n$ for the entrywise multiple by $n$, $\Pi(\mathbf{c}'n)$ for the factorial product, and $H(\mathbf{c}'n)$ for $G(\mathbf{a}',\mathbf{b}')$ with $(\mathbf{a}',\mathbf{b}')$ the admissible parameters corresponding to $\mathbf{c}'$ (normalized by $b_1 = 1$).
 
 For a prime $p$ and a nonzero rational $r$ write $\operatorname{ord}_p(r)$ for the exponent of $p$ in $r$. For a prime $p$ put $\nu_p = \max_{\mathbf{c}'\in\mathcal{M}}\operatorname{ord}_p(\Pi(\mathbf{c}n)/\Pi(\mathbf{c}'n))$. Let
 
