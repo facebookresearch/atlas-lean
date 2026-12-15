@@ -42,7 +42,7 @@ example : (historyLaw gated 2 le_rfl).toOuterMeasure {h | successCount heads 2 l
 -- Both conditional probabilities are at most one half; the count need not be binomial.
 example : (historyLaw gated 2 le_rfl).toOuterMeasure {h | 2 ≤ (successCount heads 2 le_rfl h : ℝ)}
     ≤ ENNReal.ofReal (exp (-1)) := by
-  let p : Fin 2 → Icc (0 : ℝ) 1 := fun _ ↦ ⟨1/2, by norm_num⟩
+  let p : Fin 2 → ℝ := fun _ ↦ 1/2
   have hu := (tail_bounds gated heads p (ε := 1) (by norm_num)).1
   have hh (i : Fin 2) (h : Fin i → Bool) :
       ((gated i h).toOuterMeasure (heads i h)).toReal ≤ (p i : ℝ) := by
@@ -61,7 +61,7 @@ private def switchEvent (i : Fin 2) (h : Fin i → Bool) : Set Bool :=
 
 example : (historyLaw forced 2 le_rfl).toOuterMeasure
     {h | (successCount switchEvent 2 le_rfl h : ℝ) ≤ 1} ≤ ENNReal.ofReal (exp (-1)) := by
-  let p : Fin 2 → Icc (0 : ℝ) 1 := fun _ ↦ ⟨1, by norm_num⟩
+  let p : Fin 2 → ℝ := fun _ ↦ 1
   have hlo := (tail_bounds forced switchEvent p (ε := 1) (by norm_num)).2
   have hh (i : Fin 2) (h : Fin i → Bool) (hh : historyLaw forced i i.isLt.le h ≠ 0) :
       (p i : ℝ) ≤ ((forced i h).toOuterMeasure (switchEvent i h)).toReal := by
