@@ -65,7 +65,7 @@ theorem projectivePresentationDelta_exact :
     { τ₁ := 𝟙 _
       τ₂ := F.fromLeftDerivedZero.app S.X₁
       τ₃ := F.fromLeftDerivedZero.app S.X₂
-      comm₁₂ := by simp only [A, B, projectivePresentationDelta, id_comp]
+      comm₁₂ := by simp only [A, B, projectivePresentationDelta, Category.id_comp]
       comm₂₃ := (F.fromLeftDerivedZero.naturality S.f).symm }
   haveI leftEpi : Epi φ.τ₁ := by change Epi (𝟙 _); infer_instance
   haveI middleIso : IsIso φ.τ₂ := by
@@ -212,7 +212,7 @@ theorem projectivePresentationFirstDerivedKernelIso_exactTarget :
       H.map (projectivePresentationFirstDerivedKernelIso F S hS).hom ≫
         (PreservesKernel.iso H (F.map S.f)).hom := by
   apply (cancel_mono (kernel.ι ((F ⋙ H).map S.f))).1
-  simpa only [Category.assoc, projectivePresentationFirstDerivedKernelIso_hom_ι,
+  simpa only [Functor.comp_map, Category.assoc, projectivePresentationFirstDerivedKernelIso_hom_ι,
     PreservesKernel.iso_hom, kernelComparison_comp_ι, kernelComparison_comp_ι_assoc,
     ← H.map_comp, projectivePresentationFirstDerivedKernelIso_hom_ι] using
     projectivePresentationDelta_exactTarget F S hS H

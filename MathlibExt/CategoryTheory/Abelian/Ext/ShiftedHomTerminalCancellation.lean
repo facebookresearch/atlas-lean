@@ -32,10 +32,11 @@ variable {C : Type u} [Category.{v} C] [HasShift C ℤ]
 /-- An actual middle inverse cancels while retaining the original terminal augmentation. -/
 theorem comp_cancel_middle_terminal (q : Y ⟶ Q) [IsIso q] (r : Z ⟶ T)
     (x : ShiftedHom X Q a) (y : ShiftedHom Q Z b) (h : b + a = c) :
-    (x ≫ (inv q)⟦a⟧').comp (q ≫ y ≫ r⟦b⟧') h = x.comp y h ≫ r⟦c⟧' := by
+    ShiftedHom.comp (X := X) (Y := Y) (Z := T) (a := a) (b := b) (c := c)
+      (x ≫ (inv q)⟦a⟧') (q ≫ y ≫ r⟦b⟧') h = x.comp y h ≫ r⟦c⟧' := by
   have hm := comp_cancel_middle (𝟙 X) (inv q) x (y ≫ r⟦b⟧') h
   simp only [Category.id_comp, IsIso.inv_inv, Category.assoc] at hm
-  let r₀ := ShiftedHom.mk₀ 0 rfl r
+  let r₀ : ShiftedHom Z T (0 : ℤ) := ShiftedHom.mk₀ (0 : ℤ) rfl r
   have ht := ShiftedHom.comp_assoc x y r₀ h (zero_add b) (by simpa using h)
   exact hm.trans (by simpa only [r₀, ShiftedHom.comp_mk₀] using ht.symm)
 
