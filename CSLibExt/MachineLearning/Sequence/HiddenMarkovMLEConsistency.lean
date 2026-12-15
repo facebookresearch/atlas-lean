@@ -12,7 +12,6 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Measure.Typeclasses.Probability
-public import Mathlib.Topology.MetricSpace.HausdorffDistance
 import CSLibExt.MachineLearning.Sequence.HiddenMarkovLaw
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Sqrt
@@ -138,7 +137,6 @@ def HMMFamily.IsMLE {p r K : ℕ} (M : HMMFamily p r K)
   ∀ n, (∀ ω ω' : ℕ → Fin K, (∀ i ≤ n, ω i = ω' i) → θhat n ω = θhat n ω') ∧
     Measurable (θhat n) ∧ ∀ ω, θhat n ω ∈ M.Θ ∧
       ∀ θ ∈ M.Θ, M.logLik θ n ω ≤ M.logLik (θhat n ω) n ω
-
 
 section FiniteWords
 
