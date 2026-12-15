@@ -23729,6 +23729,7 @@
   "MathlibExt/NumberTheory/ZsqrtdNegTwoEuclidean": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "The ring ℤ[√−2]"},
   "MathlibExt/NumberTheory/ZsqrtdNegTwoPrimes": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "The ring ℤ[√−2]"},
   "MathlibExt/NumberTheory/ZsqrtdNormFactorization": {"to": "NumberTheory/algebraic-number-theory/quadratic-fields", "title": "Norms in imaginary quadratic integer rings"},
+  "MathlibExt/Order/AntitoneFiniteInf": {"to": "Order/lattices-boolean-algebras", "title": "Finite infima for antitone maps"},
   "MathlibExt/Order/BooleanAlgebra/StoneRepresentation": {"to": "Order/lattices-boolean-algebras", "title": "Stone's representation theorem for Boolean algebras"},
   "MathlibExt/Order/BooleanFunction/SelfDual": {"to": "Combinatorics/boolean-functions", "title": "Self-dual monotone Boolean functions"},
   "MathlibExt/Order/FixedPoints/Finset": {"to": "Order/fixed-points-domain-theory", "title": "Least and greatest fixed points on finite sets"},
