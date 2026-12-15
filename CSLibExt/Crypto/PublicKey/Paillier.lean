@@ -93,7 +93,7 @@ private theorem natCast_sq_eq_zero : ((N : ℕ) : ZMod ((N : ℕ) ^ 2)) ^ 2 = 0 
 as a unit with inverse $1 - N$.
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462,
-the element $g = [n + 1]_{n^2}$)][boneh2023graduate]. -/
+the element $g = [n + 1]_{n^2}$, stated there for the public key $n = pq$)][boneh2023graduate]. -/
 def onePlusN : (ZMod ((N : ℕ) ^ 2))ˣ where
   val := 1 + ((N : ℕ) : ZMod ((N : ℕ) ^ 2))
   inv := 1 - ((N : ℕ) : ZMod ((N : ℕ) ^ 2))
@@ -121,8 +121,8 @@ theorem val_onePlusN_pow (a : ℕ) :
 $m \in \mathbb{Z}_N$ and a unit $r$ modulo $N^2$, the ciphertext is the unit $(1 + N)^m r^N$ modulo
 $N^2$, where the exponent $m$ is read as its representative in $\{0, \dots, N - 1\}$.
 
-Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p.
-462)][boneh2023graduate]. -/
+Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462,
+stated there for the public key $n = pq$)][boneh2023graduate]. -/
 def encrypt (m : ZMod N) (r : (ZMod ((N : ℕ) ^ 2))ˣ) : (ZMod ((N : ℕ) ^ 2))ˣ :=
   onePlusN N ^ m.val * r ^ (N : ℕ)
 
@@ -136,9 +136,9 @@ algorithm, read modulo $N$; it satisfies $\varphi s \equiv \gcd(\varphi, N) \pmo
 $\varphi = \varphi(N)$, Euler's totient of $N$, this is the formula
 $\frac{(c^{\varphi(N)} \bmod N^2) - 1}{N} \cdot \varphi(N)^{-1} \bmod N$.
 
-Source: derived here, for the decryption that Boneh and Shoup leave as an exercise: [D. Boneh and V.
-Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13(a), p. 462, stated there with the
-secret key $(p - 1)(q - 1)/2$)][boneh2023graduate]. -/
+Source: introduced here, for the decryption that Boneh and Shoup leave as an exercise: [D. Boneh and
+V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13(a), p. 462, stated there with
+the secret key $(p - 1)(q - 1)/2$)][boneh2023graduate]. -/
 def decrypt (φ : ℕ) (c : (ZMod ((N : ℕ) ^ 2))ˣ) : ZMod N :=
   (((((c ^ φ : (ZMod ((N : ℕ) ^ 2))ˣ) : ZMod ((N : ℕ) ^ 2)).val - 1) / (N : ℕ) : ℕ) : ZMod N) *
     (φ : ZMod N)⁻¹
@@ -158,7 +158,7 @@ algorithm, read modulo $N$; it satisfies $\varphi s \equiv \gcd(\varphi, N) \pmo
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462,
 stated there with the secret key $(p - 1)(q - 1)/2$, key generation from two random primes, and
-decryption left as Exercise 11.13(a))][boneh2023graduate]; the decryption is derived here. -/
+decryption left as Exercise 11.13(a))][boneh2023graduate]; the decryption is introduced here. -/
 noncomputable def scheme : PKEScheme (ZMod N) ℕ+ ℕ (ZMod ((N : ℕ) ^ 2))ˣ where
   gen := PMF.pure (N, (N : ℕ).totient)
   enc _ m := (uniformOfFintype (ZMod ((N : ℕ) ^ 2))ˣ).map (encrypt N m)
@@ -338,7 +338,7 @@ theorem pow_eq_pow_of_unitsMod_eq {r s : (ZMod ((N : ℕ) ^ 2))ˣ}
 unit $b$ modulo $N$, the $N$th power modulo $N^2$ of a unit modulo $N^2$ that reduces to $b$ modulo
 $N$, chosen among all such units.
 
-Source: derived here, for the map $(a, b) \mapsto (1 + N)^a b^N$ of the Paillier isomorphism. -/
+Source: introduced here, for the map $(a, b) \mapsto (1 + N)^a b^N$ of the Paillier isomorphism. -/
 noncomputable def liftPow (b : (ZMod (N : ℕ))ˣ) : (ZMod ((N : ℕ) ^ 2))ˣ :=
   Function.surjInv (unitsMod_surjective N) b ^ (N : ℕ)
 
@@ -384,8 +384,9 @@ that sends $(a, b)$ to $(1 + N)^a b^N$, where the exponent $a$ is read in $\{0, 
 $b^N$ is the $N$th power modulo $N^2$ of a unit modulo $N^2$ that reduces to $b$ modulo $N$, chosen
 among all such units.
 
-Source: derived here, from the ciphertexts $g^m h^n$ with $g = [n + 1]_{n^2}$ of [D. Boneh and V.
-Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462)][boneh2023graduate]. -/
+Source: introduced here; its value at $(m, h \bmod N)$, for a unit $h$ modulo $N^2$, is the
+ciphertext $g^m h^n$, with $n = N$ and $g = [n + 1]_{n^2}$, of [D. Boneh and V. Shoup, *A Graduate
+Course in Applied Cryptography* (Exercise 11.13, p. 462)][boneh2023graduate]. -/
 noncomputable def unitsHom :
     Multiplicative (ZMod (N : ℕ)) × (ZMod (N : ℕ))ˣ →* (ZMod ((N : ℕ) ^ 2))ˣ where
   toFun x := onePlusN N ^ (Multiplicative.toAdd x.1).val * liftPow N x.2
