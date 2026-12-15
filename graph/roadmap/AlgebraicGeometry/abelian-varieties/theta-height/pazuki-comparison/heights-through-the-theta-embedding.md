@@ -29,14 +29,11 @@ Faltings height in Deligne's normalization that Pazuki uses. For the zero sectio
 a cubist $\overline{\mathcal{L}}$, and $\Theta(0)$ defines the [theta height](../theta-height.md):
 $h_2(\Theta(0)) = h_\Theta(A, L)$.
 
-This is Pazuki's Lemma 5.2. He writes $\hat h_L(P)$ on the left-hand side, the Néron–Tate height,
-and in the published version $\beta_\sigma(\overline{\mathcal{L}}, \overline{\mathcal{F}}, P)$ in
-the last sum, where the arXiv version has $\overline{\mathcal{L}}^{\otimes r^2}$. The derivation he
-gives yields the left-hand side above: for $P$ one of the sections $\varepsilon_x$ of the model, it
-is $\hat h_{L^{\otimes r^2}}(P) = r^2 \hat h_L(P)$ by the
+This is Pazuki's Lemma 5.2. He writes $\hat h_L(P)$ on the left-hand side, the Néron–Tate height.
+The derivation he gives yields the left-hand side above: for $P$ one of the sections
+$\varepsilon_x$ of the model, it is $\hat h_{L^{\otimes r^2}}(P) = r^2 \hat h_L(P)$ by the
 [Néron–Tate heights on Moret-Bailly models](../moret-bailly-models/neron-tate-heights-on-moret-bailly-models.md)
-applied to the model with $\overline{\mathcal{L}}^{\otimes r^2}$. Only $P = \varepsilon$ enters the
-proof of Pazuki's Theorem 1.1, where both readings give $0$.
+applied to the model with $\overline{\mathcal{L}}^{\otimes r^2}$.
 
 Pazuki's proof: as $\overline{\mathcal{O}(1)}$ on $\mathbb{P}(\mathcal{F}) \cong
 \mathbb{P}^{r^{2g} - 1}_{\mathcal{O}_K}$ is $\pi^* \pi_* \overline{\mathcal{L}} \otimes
@@ -53,30 +50,23 @@ formula.
 
 ## Depends on
 
-- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md),
-  for the setting and $\overline{\mathcal{F}}$
-- [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md), for
-  $h_{\overline{\mathcal{L}}^{\otimes r^2}}$, $\beta_{\mathfrak{p}}$ and $\beta_\sigma$
+- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md)
+- [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md)
 - [Theta embedding of level r](../theta-embeddings/theta-embedding.md)
-- [ℓ²-height of a point of projective space](../../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md),
-  for $h_2$
-- [Stable Faltings height](../../stable-faltings-height/faltings-height.md), for $h_F$
+- [ℓ²-height of a point of projective space](../../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md)
+- [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
 
 ## Proof depends on
 
-- [Heights of integral points with base points](height-formula-with-base-points.md), for
-  the comparison of $h_{\overline{\mathcal{L}}^{\otimes r^2}}$ and $h_{\overline{\mathcal{F}}}$
-- [Arakelov slope of a Moret-Bailly model](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md),
-  for $\widehat{\deg}(\pi_* \overline{\mathcal{L}})$
-- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md),
-  for the isometry $\overline{\mathcal{F}} \to \pi_* \overline{\mathcal{L}}^{\otimes r^2}$
-- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md), for $\rho(L) =
-  h^0(A, L) = 1$ when $\varphi_L$ is an isomorphism
-- [Theta height](../theta-height.md), for $h_2(\Theta(0)) = h_\Theta(A, L)$
+- [Heights of integral points with base points](height-formula-with-base-points.md)
+- [Arakelov slope of a Moret-Bailly model](../moret-bailly-models/arakelov-slope-of-moret-bailly-models.md)
+- [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md)
+- [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md)
+- [Theta height](../theta-height.md)
 
 ## Sources
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: §5.1, p. 39, with equation (16), and Lemma 5.2, pp. 39–40;
   Theorem 3.4 (ii), p. 33, and Remark 3.5, p. 34; the numbering agrees with arXiv:0907.1458v2,
-  whose Lemma 5.2 has $\overline{\mathcal{L}}^{\otimes r^2}$ in the archimedean terms.
+  whose Lemma 5.2 has $\overline{\mathcal{L}}^{\otimes r^2}$ in the archimedean terms. (not read; unverified)

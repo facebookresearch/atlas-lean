@@ -15,10 +15,11 @@ import Mathlib.Tactic
 /-!
 # Pair moments from low-weight Hamming probes
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, coordinate words and Hamming distance, pp. 132–134; §3.5.4, pair moments, pp. 68–69. Vadhan
-defines substitution distance and expands sampled second moments. The low-weight probe
-reconstruction is proved here.
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§5.1, Definition 5.2, p. 133, defines relative Hamming distance as a fraction of coordinates.
+In §3.5.4, the proof of Proposition 3.28, p. 69, expands a variance into pair terms.
+The unnormalized probe distances and their low-weight reconstruction are local to this file.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>
 -/
 
 @[expose] public section
@@ -30,10 +31,10 @@ variable {I U : Type*} [DecidableEq I] [Fintype I] [Fintype U]
 which is one on the supplied mask and zero elsewhere. Use a real sum so that raw
 moments of sampled distances need no integer coercions.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, coordinate words and Hamming distance, pp. 132–134; §3.5.4, pair moments, pp. 68–69. Vadhan
-uses Hamming distance for finite words. Here the observations average powers of the distance from
-prescribed reference masks. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§5.1, Definition 5.2, p. 133, uses the fraction of coordinates that disagree.
+Here Hamming distance counts those coordinates without dividing by the word length.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 noncomputable def dist (x : I → Bool) (S : Finset I) : ℝ :=
   ∑ i,if x i=decide (i ∈ S) then 0 else 1
 
@@ -43,10 +44,11 @@ mixed difference of four squared-distance means gives twice the signed pair prod
 mean at distinct sites. The diagonal pair moments are one. These small probes recover
 the first two raw distance moments at every mask, with no independence assumption.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, coordinate words and Hamming distance, pp. 132–134; §3.5.4, pair moments, pp. 68–69. Vadhan
-defines coordinate distance and expands second moments of sampled scores. The low-weight
-reference probe identities and reconstruction formulas are proved here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+§5.1, Definition 5.2, p. 133 (relative Hamming distance); §3.5.4, Proposition 3.28, proof,
+p. 69 (variance as a sum of pair terms). The identities for unnormalized distances under
+normalized, possibly signed weights and their reconstruction from low-weight probes are proved here.
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf> -/
 theorem recover (p : U → ℝ) (mass : (∑ u, p u) = 1) (x : U → I → Bool) :
     let E := fun f : U → ℝ ↦ ∑ u,p u*f u
     let z := fun u i ↦ if x u i then (-1:ℝ) else 1

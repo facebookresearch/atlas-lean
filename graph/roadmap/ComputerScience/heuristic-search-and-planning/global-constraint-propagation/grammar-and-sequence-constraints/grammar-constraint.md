@@ -2,7 +2,7 @@
 
 The GRAMMAR constraint requires the values of a sequence of $n\ge1$ variables, read in order, to form a word of a given context-free language; REGULAR is the special case of a regular language given by a deterministic finite automaton or a regular grammar.
 
-Let $G=\langle T,H,P,S\rangle$ be a context-free grammar with terminals $T$, nonterminals $H$, productions $P$ and start symbol $S$, with language $L(G)$ ([words derivable from $S$](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-grammars/mem-language-iff-yields.md)). Let $n\ge1$ and let $X_1,\dots,X_n$ be distinct variables whose domains $D(X_i)$ are finite subsets of $T$.
+Let $G=\langle T,H,P,S\rangle$ be a context-free grammar with terminals $T$, nonterminals $H$, productions $P$ and start symbol $S$, with language $L(G)$ ([words derivable from $S$](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/mem-language-iff-yields.md)). Let $n\ge1$ and let $X_1,\dots,X_n$ be distinct variables whose domains $D(X_i)$ are finite subsets of $T$.
 
 - $\mathrm{GRAMMAR}(G,[X_1,\dots,X_n])$ (also written $\mathrm{CFG}$) allows exactly the assignments $(a_1,\dots,a_n)$ with $a_1a_2\cdots a_n\in L(G)$.
 - The **Cartesian product language** of the domains is $L(R_{D(X_1),\dots,D(X_n)})=\{a_1\cdots a_n: a_i\in D(X_i)\}$. The constraint has an allowed assignment iff $L(G)\cap L(R_{D(X_1),\dots,D(X_n)})\ne\emptyset$; because $n\ge1$, this is also the condition for some value to have a support.
@@ -19,7 +19,7 @@ Pesant introduced REGULAR with a domain consistency propagator based on unfoldin
 
 Statement prerequisites:
 
-- [Language membership through yields](../../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-grammars/mem-language-iff-yields.md): the language of a context-free grammar.
+- [Language membership through yields](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/mem-language-iff-yields.md): the language of a context-free grammar.
 
 ## Sources
 

@@ -9,9 +9,9 @@ $$
 ## Depends on
 
 - [Five equivalent conditions for a real matrix to be orthogonal](criteria-for-a-real-orthogonal-matrix.md)
-- [Isometry group of the Euclidean plane](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-plane-isometries/m.md)
-- [Linear part of a plane isometry](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-plane-isometries/linear-part.md)
-- [Translation homomorphism](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-groups-of-plane-isometries/translation-hom.md)
+- [Isometry group of the Euclidean plane](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/m.md)
+- [Linear part of a plane isometry](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/linear-part.md)
+- [Translation homomorphism](../../../../Geometry/euclidean-geometry/isometries-and-symmetry/discrete-symmetry/discrete-groups-of-plane-isometries/translation-hom.md)
 - [Isomorphism of groups](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 
 ## Proof depends on
