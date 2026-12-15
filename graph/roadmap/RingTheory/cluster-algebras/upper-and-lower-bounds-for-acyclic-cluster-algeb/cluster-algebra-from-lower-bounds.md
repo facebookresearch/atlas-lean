@@ -4,9 +4,9 @@ For a totally mutable BFZ seed $\Sigma_0$ with $D=\mathbb Z[\mathbb P]$, the clu
 
 ## Depends on
 
+- [Mutation of a BFZ seed](mutation-of-a-bfz-seed.md)
 - [The lower bound from one-step exchange variables](one-step-lower-bound.md)
 - [Total mutability of a BFZ seed](total-mutability.md)
-- [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md)
 
 ## Proof depends on
 
@@ -15,6 +15,10 @@ None; this page defines the object.
 ## Expansion
 
 Use the complete mutation class with coefficients in the group ring, rather than substituting the initial cluster or the integer-coefficient special case for all generators.
+
+## Related results
+
+- [Cluster variables of a seed pattern](../seed-mutation-and-the-laurent-phenomenon/cluster-variables.md), for the coefficient-free case.
 
 ## Sources
 

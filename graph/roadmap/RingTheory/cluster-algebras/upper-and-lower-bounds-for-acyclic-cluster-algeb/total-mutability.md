@@ -4,6 +4,7 @@ A BFZ seed $\Sigma$ is **totally mutable** if mutations remain possible after an
 
 ## Depends on
 
+- [Mutation of a BFZ seed](mutation-of-a-bfz-seed.md)
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [Matrix mutation](../seed-mutation-and-the-laurent-phenomenon/matrix-mutation.md)
 
@@ -13,7 +14,7 @@ None; this page defines the object.
 
 ## Expansion
 
-Relate mutation sequences for coefficient-bearing seeds to matrix mutation, using the updating rule for the coefficient ratios in Definition 1.3.
+The equivalence with the matrix test uses that at each admissible step the prescribed ratios admit coefficient pairs.
 
 ## Related results
 

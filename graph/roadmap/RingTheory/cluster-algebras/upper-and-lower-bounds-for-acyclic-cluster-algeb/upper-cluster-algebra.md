@@ -8,6 +8,7 @@ Here $\Sigma\sim\Sigma_0$ ranges over seeds related to $\Sigma_0$ by mutation, n
 
 ## Depends on
 
+- [Mutation of a BFZ seed](mutation-of-a-bfz-seed.md)
 - [The upper bound from the adjacent Laurent rings](one-step-upper-bound.md)
 - [Total mutability of a BFZ seed](total-mutability.md)
 

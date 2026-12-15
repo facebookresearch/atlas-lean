@@ -15,6 +15,7 @@ The criterion asks whether the initial variables and their $n$ exchange partners
 
 ## Proof depends on
 
+- [The cluster algebras lie between the bounds of each seed](bounds-sandwich-the-cluster-algebras.md)
 - [The two seed bounds agree for a coprime acyclic seed](coprime-acyclic-bounds.md)
 - [One-step cluster exchanges over a coefficient group ring](one-step-exchanges.md)
 - [Acyclicity of a seed from its exchange matrix](acyclic-seed.md)

@@ -1,6 +1,6 @@
 # A coprime acyclic seed gives equality with the upper cluster algebra
 
-Suppose a BFZ cluster algebra over $D=\mathbb Z[\mathbb P]$ has an acyclic seed in its mutation class whose exchange polynomials are pairwise coprime in $D[\mathbf x]$. Then its cluster algebra and upper cluster algebra coincide:
+Suppose the cluster algebra of a totally mutable BFZ seed over $D=\mathbb Z[\mathbb P]$ has an acyclic seed in its mutation class whose exchange polynomials are pairwise coprime in $D[\mathbf x]$. This means that for $i\ne j$ every common divisor of $P_i$ and $P_j$ is a unit, of the form $\pm p$ with $p\in\mathbb P$. It does not require the Bézout condition $(P_i,P_j)=D[\mathbf x]$. Then its cluster algebra and upper cluster algebra coincide:
 
 $$\mathcal A=\mathcal U.$$
 
@@ -22,7 +22,7 @@ The hypothesis needs one such seed; it does not say that every seed in its mutat
 
 ## Expansion
 
-Corollary 1.12 places the two global algebras between the lower and upper bounds of the chosen seed. Theorem 1.18 identifies those endpoints. The local Laurent-phenomenon page treats only the coefficient-free setting.
+Corollary 1.12 places the two global algebras between the lower and upper bounds of the chosen seed. Theorem 1.18 identifies those endpoints.
 
 ## Related results
 
