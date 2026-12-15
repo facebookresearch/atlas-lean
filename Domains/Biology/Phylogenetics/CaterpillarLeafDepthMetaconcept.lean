@@ -11,7 +11,7 @@ public import Domains.Biology.Phylogenetics.LeafDepthMetaconcept
 public import MathlibExt.Combinatorics.Digraph.Caterpillar
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Tactic
+import Mathlib.Tactic
 import Mathlib.Algebra.BigOperators.Group.Finset.Piecewise
 
 /-!
@@ -2112,20 +2112,20 @@ private theorem equality_implies_caterpillar_iso (f : ℝ≥0 → ℝ)
           exact cast_caterpillar_iso (by omega : 1 ≤ n) (by omega : 1 ≤ m + 1) hnm e her he
 
 /-- For every `n ≥ 1`, the caterpillar uniquely maximizes the first-order leaf
-    depth metaconcept among finite rooted tree shapes with `n` leaves and no vertex
-    with exactly one child. Equality holds exactly for root-preserving digraph
-    isomorphisms with the caterpillar. Since the caterpillar is binary, the same
-    conclusion holds on binary tree shapes by specializing `hbranch` to vertices
-    with zero or two children. Finite vertex types represent the source's finite
-    trees, and uniqueness concerns unordered, unlabelled shapes. The function is
-    strictly increasing and convex on inputs at least one; its value at zero is
-    unrestricted, accommodating the singleton case. Convexity uses nonnegative
-    real scalars, equivalently the usual real convex combinations on this domain.
+depth metaconcept among finite rooted tree shapes with `n` leaves and no vertex
+with exactly one child. Equality holds exactly for root-preserving digraph
+isomorphisms with the caterpillar. Since the caterpillar is binary, the same
+conclusion holds on binary tree shapes by specializing `hbranch` to vertices
+with zero or two children. Finite vertex types represent the source's finite
+trees, and uniqueness concerns unordered, unlabelled shapes. The function is
+strictly increasing and convex on inputs at least one; its value at zero is
+unrestricted, accommodating the singleton case. Convexity uses nonnegative
+real scalars, equivalently the usual real convex combinations on this domain.
 
-    Source: M. Fischer, T. N. Hamann and K. Wicke, "Metaconcepts of rooted tree balance",
-    Bulletin of Mathematical Biology 87(9) (2025), 134, Proposition 3.30 and the first
-    two parts of its proof (pp. 39–41); Section 2.1 (p. 8),
-    https://doi.org/10.1007/s11538-025-01509-y. -/
+Source: M. Fischer, T. N. Hamann and K. Wicke, "Metaconcepts of rooted tree balance",
+Bulletin of Mathematical Biology 87(9) (2025), 134, Proposition 3.30 and the first
+two parts of its proof (pp. 39–41); Section 2.1 (p. 8),
+https://doi.org/10.1007/s11538-025-01509-y. -/
 public theorem caterpillar_uniquely_maximizes_leafDepthMetaconcept
     {V : Type*} [Fintype V] (n : ℕ) (hn : 1 ≤ n) (f : ℝ≥0 → ℝ)
     (hincreasing : StrictMonoOn f (Set.Ici 1))
