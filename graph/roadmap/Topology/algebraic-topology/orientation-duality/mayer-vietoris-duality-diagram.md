@@ -42,7 +42,8 @@ For $k < 0$ the compact-support cohomology groups are zero, and for $n - k < 0$ 
 
 ## Expansion
 
-- Prove that every compact subset of $U \cap V$ lies in $K \cap L$, and every compact subset of $U \cup V$ lies in $K \cup L$, for some compact $K \subseteq U$ and $L \subseteq V$ (used without proof in Hatcher, Section 3.3, proof of Lemma 3.36, p. 246).
+- Prove that every compact subset of $U \cap V$ lies in $K \cap L$ for some compact $K \subseteq U$ and $L \subseteq V$ (used without proof in Hatcher, Section 3.3, proof of Lemma 3.36, p. 246).
+- Prove that every compact subset of $U \cup V$ lies in $K \cup L$ for some compact $K \subseteq U$ and $L \subseteq V$ (used without proof in Hatcher, Section 3.3, proof of Lemma 3.36, p. 246).
 - Prove that a direct limit of exact sequences of abelian groups is exact (left as an exercise in Hatcher, Section 3.3, proof of Lemma 3.36, p. 246).
 
 ## Sources
