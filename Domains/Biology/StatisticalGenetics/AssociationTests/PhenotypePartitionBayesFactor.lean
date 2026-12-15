@@ -187,7 +187,6 @@ noncomputable def marginalIndirect (γ : κ → TraitPartition ι)
     (q : Option κ → ℝ) (j : ι) : ℝ :=
   ∑ k ∈ Finset.univ.filter (fun k ↦ j ∈ (γ k).I), q (some k)
 
-set_option linter.unusedVariables false in
 /-- **Partitions are conditional tests, with model averaging** (Stephens 2013,
 conditions C1–C2 and Eqs (1), (2), (5)–(9)). For every non-null partition, the Bayes
 factor against the global null equals the conditional Bayes factor for `Y_D`
@@ -230,6 +229,8 @@ public theorem partitionBayesFactor_conditional_averaged_marginals
           (fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k)) j
         + marginalIndirect γ
           (fullPosterior π₀ π₁ L₀ w (fun k ↦ assocLikelihood γ ρ y g k)) j = 1 := by
+  have _nonNull := hNonNull
+  have _priorSum := hπsum
   have hne : Nonempty κ := by
     by_contra hcon
     let : IsEmpty κ := ⟨fun x => hcon ⟨x⟩⟩
@@ -289,23 +290,17 @@ public theorem partitionBayesFactor_conditional_averaged_marginals
           exact Finset.mem_univ j
         rwa [Finset.mem_union, Finset.mem_union] at hmem
     have hdisjUD : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).U))
-        (Finset.univ.filter (fun k ↦ j ∈ (γ k).D)) := by
-      rw [Finset.disjoint_left]
-      intro k hkU hkD
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hkU hkD
-      exact Finset.disjoint_left.mp (γ k).disjoint_UD hkU hkD
+        (Finset.univ.filter (fun k ↦ j ∈ (γ k).D)) :=
+      Finset.disjoint_filter.mpr fun k _ hkU ↦
+        Finset.disjoint_left.mp (γ k).disjoint_UD hkU
     have hdisjUI : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).U))
-        (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) := by
-      rw [Finset.disjoint_left]
-      intro k hkU hkI
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hkU hkI
-      exact Finset.disjoint_left.mp (γ k).disjoint_UI hkU hkI
+        (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) :=
+      Finset.disjoint_filter.mpr fun k _ hkU ↦
+        Finset.disjoint_left.mp (γ k).disjoint_UI hkU
     have hdisjDI : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).D))
-        (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) := by
-      rw [Finset.disjoint_left]
-      intro k hkD hkI
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hkD hkI
-      exact Finset.disjoint_left.mp (γ k).disjoint_DI hkD hkI
+        (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) :=
+      Finset.disjoint_filter.mpr fun k _ hkD ↦
+        Finset.disjoint_left.mp (γ k).disjoint_DI hkD
     have hdisjUDI : Disjoint (Finset.univ.filter (fun k ↦ j ∈ (γ k).U)
           ∪ Finset.univ.filter (fun k ↦ j ∈ (γ k).D))
         (Finset.univ.filter (fun k ↦ j ∈ (γ k).I)) :=
