@@ -29,7 +29,8 @@ All three derive concrete values from
 
 For the limiting system, with one host, one vector and two infectious stages:
 `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.testState_vectorField`
-evaluates all six equations at a state with distinct compartments;
+evaluates all six equations at a state with distinct compartments, whose susceptible hosts are
+not at their limiting population;
 `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.testParams_diseaseFree` and
 `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.infectionFree_equilibrium`
 check the disease-free equilibrium and its uniqueness among infection-free states;
@@ -214,21 +215,22 @@ private theorem testParams_admissible : testParams.IsAdmissible := by
     | (split_ifs <;> norm_num)
     | (intro h; subst h; norm_num at *)
 
--- `S = 2`, `S_v = 5`, `E = 2`, `I₀ = 3`, `I₁ = 4` and `I_v = 7`.
+-- `S = 6`, `S_v = 5`, `E = 9`, `I₀ = 3`, `I₁ = 4` and `I_v = 7`, with `S / N = 3`.
 def testState : Compartment (Fin 1) (Fin 1) 2 → ℝ
-  | .inl (.inl _) => 2
+  | .inl (.inl _) => 6
   | .inl (.inr _) => 5
-  | .inr (.inl (.inl _)) => 2
+  | .inr (.inl (.inl _)) => 9
   | .inr (.inl (.inr (l, _))) => if l = 0 then 3 else 4
   | .inr (.inr _) => 7
 
 /-- `DomainsTest.Biology.Epidemiology.MultiHostMultiStageMultiVector.testState_vectorField`
-evaluates the limiting system at a state with distinct compartments, where the host incidence is
-`14`, the vector incidence is `55 / 2`, and the stage inflows are `ν E = 6` and `γ₀ I₀ = 15`. -/
+evaluates the limiting system at a state with distinct compartments, whose susceptible hosts
+`S = 6` are three times their limiting population `N = 2`. The host incidence is `42`, the vector
+incidence is `55 / 2`, and the stage inflows are `ν E = 27` and `γ₀ I₀ = 15`. -/
 theorem testState_vectorField :
-    vectorField testParams testState (.inl (.inl 0)) = -14 ∧
-      vectorField testParams testState (.inr (.inl (.inl 0))) = 4 ∧
-      vectorField testParams testState (.inr (.inl (.inr (0, 0)))) = -18 ∧
+    vectorField testParams testState (.inl (.inl 0)) = -50 ∧
+      vectorField testParams testState (.inr (.inl (.inl 0))) = -3 ∧
+      vectorField testParams testState (.inr (.inl (.inr (0, 0)))) = 3 ∧
       vectorField testParams testState (.inr (.inl (.inr (1, 0)))) = -1 ∧
       vectorField testParams testState (.inl (.inr 0)) = -79 / 2 ∧
       vectorField testParams testState (.inr (.inr 0)) = 13 / 2 := by

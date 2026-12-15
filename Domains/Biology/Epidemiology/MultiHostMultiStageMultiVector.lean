@@ -80,6 +80,7 @@ species block by `min 1 (N / total)` gives a point of `Ω` at most the sum of th
   published in Journal of Mathematical Analysis and Applications 475 (2019), 1532–1553,
   https://doi.org/10.1016/j.jmaa.2019.03.030.
 -/
+
 @[expose] public section
 
 namespace WantedExt.Biology.MultiHostMultiStageMultiVectorWanted
@@ -507,24 +508,26 @@ noncomputable def stageInflow (p : Params H J n) (x : Compartment H J n → ℝ)
   else p.γ ⟨l.val - 1, (Nat.sub_le _ _).trans_lt l.isLt⟩ i *
     x (.inr (.inl (.inr (⟨l.val - 1, (Nat.sub_le _ _).trans_lt l.isLt⟩, i))))
 
-/-- **Bichara's limiting system (2).** The right-hand side of the limiting system of the
-multi-host, multi-stage, multi-vector `SEIⁿR`–`SI` model, at a state
-`x : Compartment H J n → ℝ` with susceptible hosts `S_i = x (.inl (.inl i))`, susceptible
-vectors `S_{v,j} = x (.inl (.inr j))`, latent hosts `E_i = x (.inr (.inl (.inl i)))`,
-infectious hosts `I_{l,i} = x (.inr (.inl (.inr (l, i))))` at stage `l : Fin n` and infectious
-vectors `I_{v,j} = x (.inr (.inr j))`. With the limiting populations `N_i = Λ_i / μ_i` and
-`N_{v,j} = Λ_{v,j} / (μ_{v,j} + δ_{v,j})`, the host incidence
-`λ_i = S_i / N_i * ∑ j, a_{i,j} β⋄_{i,j} I_{v,j}`, the vector incidence
-`λ_{v,j} = S_{v,j} * ∑ l, ∑ i, a_{i,j} β^i_{l,j} I_{l,i} / N_i` and the stage exit rates
-`α_{l,i} = μ_i + η_{l,i} + γ_{l,i}`, the components are
+/-- **Limiting system of the multi-host, multi-stage, multi-vector model.** The right-hand side
+of the limiting system of the multi-host, multi-stage, multi-vector $SEI^nR$–$SI$ model. A state
+gives a real value to each compartment: the susceptible hosts $S_i$, latent hosts $E_i$ and
+infectious hosts $I_{l,i}$ at each of the $n$ stages $l$ of every host species $i$, and the
+susceptible vectors $S_{v,j}$ and infectious vectors $I_{v,j}$ of every vector species $j$. With
+the limiting populations $N_i = \Lambda_i/\mu_i$ and
+$N_{v,j} = \Lambda_{v,j}/(\mu_{v,j} + \delta_{v,j})$, the host incidence
+$\lambda_i = \frac{S_i}{N_i}\sum_j a_{i,j}\beta^\diamond_{i,j} I_{v,j}$, the vector incidence
+$\lambda_{v,j} = S_{v,j}\sum_l \sum_i a_{i,j}\beta^i_{l,j} I_{l,i}/N_i$ and the stage exit rates
+$\alpha_{l,i} = \mu_i + \eta_{l,i} + \gamma_{l,i}$, the components are
 
-* `S_i' = Λ_i - λ_i - μ_i S_i` and `E_i' = λ_i - (μ_i + ν_i) E_i`;
-* `I_{l,i}' = ν_i E_i - α_{l,i} I_{l,i}` at the first stage `l = 0`, and
-  `I_{l,i}' = γ_{l-1,i} I_{l-1,i} - α_{l,i} I_{l,i}` at a later stage;
-* `S_{v,j}' = Λ_{v,j} - λ_{v,j} - (μ_{v,j} + δ_{v,j}) S_{v,j}` and
-  `I_{v,j}' = λ_{v,j} - (μ_{v,j} + δ_{v,j}) I_{v,j}`.
+* $S_i' = \Lambda_i - \lambda_i - \mu_i S_i$ and $E_i' = \lambda_i - (\mu_i + \nu_i) E_i$;
+* $I_{l,i}' = \nu_i E_i - \alpha_{l,i} I_{l,i}$ at the first stage $l$, and
+  $I_{l,i}' = \gamma_{l-1,i} I_{l-1,i} - \alpha_{l,i} I_{l,i}$ at every later stage $l$, with
+  $l - 1$ the stage before it;
+* $S_{v,j}' = \Lambda_{v,j} - \lambda_{v,j} - (\mu_{v,j} + \delta_{v,j}) S_{v,j}$ and
+  $I_{v,j}' = \lambda_{v,j} - (\mu_{v,j} + \delta_{v,j}) I_{v,j}$.
 
-Recovered hosts enter none of these equations, and the state does not track them.
+A division by zero is read as $0$. Recovered hosts enter none of these equations, and the state
+does not track them.
 
 Source: [D. Bichara, *Global Analysis of Multi-Host and Multi-Vector Epidemic Models*
 (§1, System (2))][bichara2018multihost]. -/
@@ -538,10 +541,10 @@ noncomputable def vectorField [Fintype H] [Fintype J] (p : Params H J n)
       stageInflow p x l i - stageExit p l i * x (.inr (.inl (.inr (l, i))))
   | .inr (.inr j) => vectorIncidence p x j - (p.μv j + p.δv j) * x (.inr (.inr j))
 
-/-- **Solution of the limiting system (2) on `[0, ∞)`.** A trajectory
-`x : ℝ → Compartment H J n → ℝ` with `x'(t) = vectorField p (x t)` at every `t ≥ 0`, the
-derivative taken within `[0, ∞)`, so that it is a right derivative at `t = 0`. No sign or bound
-is imposed on the trajectory.
+/-- **Solution of the multi-host, multi-stage, multi-vector limiting system.** A trajectory
+$t \mapsto x(t)$ of states whose derivative at every time $t \ge 0$ is the limiting system
+`vectorField p` at $x(t)$, the derivative taken within $[0, \infty)$, so that it is a right
+derivative at $t = 0$. No sign or bound is imposed on the trajectory.
 
 Source: [D. Bichara, *Global Analysis of Multi-Host and Multi-Vector Epidemic Models*
 (§1, System (2))][bichara2018multihost]. -/
@@ -549,10 +552,10 @@ def IsSolution [Fintype H] [Fintype J] (p : Params H J n) (x : ℝ → Compartme
     Prop :=
   ∀ t, 0 ≤ t → HasDerivWithinAt x (vectorField p (x t)) (Set.Ici 0) t
 
-/-- **Disease-free equilibrium `E₀` of the limiting system (2).** The state with susceptible
-hosts `S_i = N_i = Λ_i / μ_i`, susceptible vectors
-`S_{v,j} = N_{v,j} = Λ_{v,j} / (μ_{v,j} + δ_{v,j})`, and no latent hosts, infectious hosts or
-infectious vectors.
+/-- **Disease-free equilibrium of the multi-host, multi-stage, multi-vector model.** The state
+$E_0$ with susceptible hosts $S_i = N_i = \Lambda_i/\mu_i$, susceptible vectors
+$S_{v,j} = N_{v,j} = \Lambda_{v,j}/(\mu_{v,j} + \delta_{v,j})$, and no latent hosts, infectious
+hosts or infectious vectors. A division by zero is read as $0$.
 
 Source: [D. Bichara, *Global Analysis of Multi-Host and Multi-Vector Epidemic Models*
 (§2, the equilibrium E₀)][bichara2018multihost]. -/
@@ -569,9 +572,11 @@ def hostTotal (x : Compartment H J n → ℝ) (i : H) : ℝ :=
 def vectorTotal (x : Compartment H J n → ℝ) (j : J) : ℝ :=
   x (.inl (.inr j)) + x (.inr (.inr j))
 
-/-- **The region `Ω` of the limiting system (2).** The states whose compartments are all
-nonnegative, with host totals `S_i + E_i + ∑ l, I_{l,i} ≤ N_i = Λ_i / μ_i` and vector totals
-`S_{v,j} + I_{v,j} ≤ N_{v,j} = Λ_{v,j} / (μ_{v,j} + δ_{v,j})`.
+/-- **Feasible region of the multi-host, multi-stage, multi-vector model.** The region $\Omega$
+of the states whose compartments are all nonnegative, with host totals
+$S_i + E_i + \sum_l I_{l,i} \le N_i = \Lambda_i/\mu_i$ and vector totals
+$S_{v,j} + I_{v,j} \le N_{v,j} = \Lambda_{v,j}/(\mu_{v,j} + \delta_{v,j})$, a division by zero
+read as $0$.
 
 Source: [D. Bichara, *Global Analysis of Multi-Host and Multi-Vector Epidemic Models*
 (§2, the set Ω)][bichara2018multihost]. -/
