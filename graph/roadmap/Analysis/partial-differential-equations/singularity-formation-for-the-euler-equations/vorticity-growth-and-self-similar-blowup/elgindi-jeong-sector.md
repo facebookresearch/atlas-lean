@@ -1,12 +1,12 @@
 # Elgindi–Jeong sector
 
-**Definition.** Fix $0<\beta<1/2$. In planar polar coordinates $(r,\theta)$, the sector is
+Fix $0<\beta<1/2$. In planar polar coordinates $(r,\theta)$, the sector is
 
 $$
 \Omega_\beta:=\{(r,\theta):0<\theta<\beta\pi\}.
 $$
 
-A function $f$ on $\Omega_\beta$ may be viewed on the doubled sector $\{(r,\theta):-\beta\pi<\theta<\beta\pi\}$ as an odd function with respect to the axis $x_2=0$.
+A function $f$ on $\Omega_\beta$ is identified with its odd extension, with respect to the axis $x_2=0$, to the doubled sector $\{(r,\theta):-\beta\pi<\theta<\beta\pi\}$.
 
 ## Sources
 

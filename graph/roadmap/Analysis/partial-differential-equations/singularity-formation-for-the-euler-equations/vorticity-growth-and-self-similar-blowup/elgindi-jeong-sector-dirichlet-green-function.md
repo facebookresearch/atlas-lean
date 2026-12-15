@@ -1,6 +1,6 @@
 # Elgindi–Jeong sector Dirichlet Green functions
 
-**Lemma (Green's function formulas).** Fix $0<\beta<1/2$. With the Laplacian convention $\Delta\Psi=f$, the [Dirichlet Green's function](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md) on the [sector](elgindi-jeong-sector.md) $\Omega_\beta$ is
+Fix $0<\beta<1/2$. With the Laplacian convention $\Delta\Psi=f$, the [Dirichlet Green's function](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md) on the [sector](elgindi-jeong-sector.md) $\Omega_\beta$ is
 
 $$
 G_\beta(z,w)

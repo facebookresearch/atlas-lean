@@ -1,6 +1,6 @@
 # Elgindi–Jeong scale-invariant Hölder spaces
 
-**Definition.** Let $D$ be a subset of the plane, and let $0<\alpha\le1$. For $f\in C^0(D\setminus\{0\})$, the defining norm is
+Let $D$ be a subset of the plane, and let $0<\alpha\le1$. For $f\in C^0(D\setminus\{0\})$, the defining norm is
 
 $$
 \|f\|_{\mathring C^{0,\alpha}(\overline D)}
@@ -40,14 +40,6 @@ $$
 \bigcap_{\substack{k\ge0\\0<\alpha\le1}}
 \mathring C^{k,\alpha}(\overline D).
 $$
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
 
 ## Sources
 

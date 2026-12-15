@@ -1,6 +1,6 @@
 # Elgindi–Jeong sector Poisson existence and uniqueness
 
-**Lemma (Existence and uniqueness for the Poisson problem).** Fix $0<\beta<1/2$. For every bounded function $f$ on the [sector](elgindi-jeong-sector.md) $\Omega_\beta$ there exists exactly one solution $\Psi$ of
+Fix $0<\beta<1/2$. For every bounded function $f$ on the [sector](elgindi-jeong-sector.md) $\Omega_\beta$ there exists exactly one solution $\Psi$ of
 
 $$
 \begin{cases}

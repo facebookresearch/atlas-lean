@@ -1,6 +1,6 @@
 # Elgindi–Jeong Hölder product rule
 
-**Lemma (Product rule).** Let $D$ be a subset of the plane, and fix $0<\alpha\le1$. Let $f\in C^\alpha(\overline D)$ be [Hölder continuous](../holder.md) of exponent $\alpha$ with $f(0)=0$, and let $h\in\mathring C^\alpha(\overline D)$. Then
+Let $D$ be a subset of the plane, and fix $0<\alpha\le1$. Let $f\in C^\alpha(\overline D)$ be [Hölder continuous](../holder.md) of exponent $\alpha$ with $f(0)=0$, and let $h\in\mathring C^\alpha(\overline D)$. Then
 
 $$
 \|fh\|_{C^\alpha(\overline D)}

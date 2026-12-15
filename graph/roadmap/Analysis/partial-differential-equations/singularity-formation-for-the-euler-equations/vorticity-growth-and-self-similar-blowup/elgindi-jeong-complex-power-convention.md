@@ -1,6 +1,6 @@
 # Elgindi–Jeong complex-power convention
 
-**Definition.** For $z=re^{i\theta}$ with $-\pi/2<\theta<\pi/2$ and an exponent $\lambda$,
+For $z=re^{i\theta}$ with $-\pi/2<\theta<\pi/2$ and an exponent $\lambda$,
 
 $$
 z^\lambda:=r^\lambda e^{i\lambda\theta}.
