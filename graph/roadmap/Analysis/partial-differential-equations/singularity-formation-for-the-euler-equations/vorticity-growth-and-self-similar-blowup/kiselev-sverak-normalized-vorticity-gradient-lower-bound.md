@@ -20,6 +20,10 @@ $$
 - [Yudovich global well-posedness and double-exponential bound for 2D Euler](yudovich-global-well-posedness-for-2d-euler.md)
 - [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
+## Expansion
+
+- Prove that for any $t \ge 0$ and $(x_1, x_2) \in \mathcal{O}_t$, the conditions $\omega(0, x_2, t) = 0$ and $\omega(x_1, x_2, t) = 1$ imply $\sup_{0 < s < x_1} |\partial_{x_1} \omega(s, x_2, t)| \ge 1 / x_1$ (Kiselev and Šverák 2014, Section 4, proof of Theorem 1.1).
+
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Theorem 1.1; Section 4, Proof of Theorem 1.1, paragraph following the final Gronwall estimate, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).

@@ -45,6 +45,10 @@ $$
 - [Logarithmic lower bound for the nonlocal vorticity integral](kiselev-sverak-logarithmic-nonlocal-integral-lower-bound.md)
 - [The vorticity equation of an ideal incompressible fluid](../../../../Physics/fluid-mechanics/rotational-fluid-motion/vorticity-equation-of-an-ideal-incompressible-fluid.md)
 
+## Expansion
+
+- Prove that on the diagonal boundary segment $x_1 = x_2$ of $\mathcal{O}(a(t), b(t))$, the velocity satisfies $u_1(x, t) > u_2(x, t)$ whenever the constants $C_1, \delta, C(\gamma)$ of the statement satisfy $C_1 \log \delta^{-1} > 100 C(\gamma)$ (Kiselev and Šverák 2014, Section 4, proof of Theorem 1.1).
+
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 4, Proof of Theorem 1.1, velocity envelopes, moving-boundary equations, diagonal comparison, and the assertion that vorticity equals one on the moving region, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
