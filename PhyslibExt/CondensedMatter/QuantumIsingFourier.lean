@@ -18,7 +18,7 @@ import Mathlib.Tactic.Module
 
 ## i. Overview
 
-The site operators are the actual Jordan–Wigner matrices on the computational
+The site operators are the Jordan–Wigner matrices on the computational
 basis of `N` qubits. A unit-circle twist multiplies the site operator before
 Mathlib's discrete Fourier transform. The periodic twist is `1`; the
 antiperiodic twist is `exp(i π / N)`. Sites are numbered from zero.
@@ -29,13 +29,13 @@ antiperiodic twist shifting the physical momenta by `π / N`.
 
 ## ii. Main results
 
-* `inverse_fourier`: the normalized inverse recovers the actual site operators.
+* `inverse_fourier`: the normalized inverse recovers the site operators.
 * `fourier_annihilation_creation_car`, `fourier_annihilation_car`, `fourier_creation_car`:
   canonical anticommutation on the original qubit space, for every positive length.
 * `boundaryTwist_pow`: odd parity is periodic and even parity antiperiodic.
-* `total_occupation_fourier`, `field_hamiltonian_fourier`: the actual occupation and field terms.
+* `total_occupation_fourier`, `field_hamiltonian_fourier`: the occupation and field terms.
 * `hopping_fourier`, `pairing_fourier`: one-site translation and opposite-momentum pairing.
-* `sector_hamiltonian_fourier`, `spin_hamiltonian_fourier`: the actual Hamiltonian and its
+* `sector_hamiltonian_fourier`, `spin_hamiltonian_fourier`: the Hamiltonian and its
   physical parity projection have the Fourier occupation, hopping and pairing expression.
 * `spin_hamiltonian_one_site`: the self-bond gives the scalar shift `-J`.
 
@@ -47,7 +47,7 @@ energy diagonalization and physical parity state counting are further results.
 
 * A. Twisted Fourier operators on the finite-qubit Hilbert space.
 * B. Cyclic translation, hopping and pairing.
-* C. Actual scalar-boundary and physical spin Hamiltonians.
+* C. scalar-boundary and physical spin Hamiltonians.
 
 ## iv. References
 
@@ -67,39 +67,48 @@ open QuantumIsingJordanWigner
 
 variable {N : ℕ} [NeZero N]
 
-/-- The site annihilation operator, with the same sites labelled by `ZMod N`. -/
+/-- For N ≥ 1 and j : ZMod N, the site fermion c_j = (a_j + i b_j)/2 on the N-qubit computational
+basis, identifying j with its representative in Fin N. Here a_j = (∏_{l<j} Z_l) X_j and b_j =
+(∏_{l<j} Z_l) Y_j are Jordan–Wigner Majoranas. -/
 noncomputable def siteAnnihilation (j : ZMod N) : Operator N :=
   annihilation ((ZMod.finEquiv N).symm j)
 
-/-- The site creation operator with cyclic site labels. -/
+/-- For N ≥ 1 and j : ZMod N, c_j† = (a_j − i b_j)/2 on the N-qubit computational basis, identifying
+j with its representative in Fin N. Here a_j = (∏_{l<j} Z_l) X_j and b_j = (∏_{l<j} Z_l) Y_j are
+Jordan–Wigner Majoranas. -/
 noncomputable def siteCreation (j : ZMod N) : Operator N :=
   creation ((ZMod.finEquiv N).symm j)
 
-/-- The boundary twist: odd parity is periodic and even parity is antiperiodic.
+/-- The unit-circle twist t_q is 1 for odd spin parity and exp(iπ/N) for even spin parity. For N ≥ 1
+its Nth power is +1 and −1 respectively, giving periodic and antiperiodic fermion boundary
+conditions.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing]. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (37)–(40), pp. 12–13)][mbeng2024quantumIsing]. -/
 noncomputable def boundaryTwist (N : ℕ) (odd : Bool) : Circle :=
   if odd then 1 else Circle.exp (Real.pi / N)
 
-/-- The normalized Fourier annihilation matrix, with an arbitrary unit-circle twist.
+/-- For N ≥ 1, a unit-circle twist t and k : ZMod N, the Fourier annihilator is c̃_k = N⁻½ ∑_j t⁻ʲ
+exp(−2πi j k/N) c_j. The sum ranges over ZMod N and each exponent j uses its representative 0 ≤
+j < N. The site operator is c_j = ((∏_{l<j} Z_l) X_j + i (∏_{l<j} Z_l) Y_j)/2.
 
-The twist at site `j` is `q^(-j)` and the character is `exp(-2πi j k / N)`.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (38), p. 12)][mbeng2024quantumIsing]. The arbitrary unit-circle twist is generalized here. -/
 noncomputable def fourierAnnihilation (q : Circle) (k : ZMod N) : Operator N :=
   (Real.sqrt N : ℂ)⁻¹ •
     ZMod.dft (fun j : ZMod N => (q : ℂ)⁻¹ ^ j.val • siteAnnihilation j) k
 
-/-- The actual adjoint of the Fourier annihilation matrix. -/
+/-- For N ≥ 1, unit-circle t and k : ZMod N, c̃_k† is the conjugate transpose of c̃_k = N⁻½ ∑_j t⁻ʲ
+exp(−2πi j k/N) c_j on the N-qubit space. Here c_j = ((∏_{l<j} Z_l) X_j + i (∏_{l<j} Z_l) Y_j)/2
+and 0 ≤ j < N. -/
 noncomputable def fourierCreation (q : Circle) (k : ZMod N) : Operator N :=
   (fourierAnnihilation q k).conjTranspose
 
-/-- The inverse Fourier transform of a family of momentum-space operators.
+/-- For N ≥ 1 and unit-circle twist t, the inverse transform of an operator family Ψ is Ψ_j = tʲ N⁻½
+∑_k exp(2πi j k/N) Ψ_k, with j,k : ZMod N and the representative 0 ≤ j < N used in tʲ.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (38), p. 12)][mbeng2024quantumIsing]. -/
 noncomputable def inverseFourier (q : Circle) (Ψ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   (q : ℂ) ^ j.val • ((Real.sqrt N : ℂ) • (ZMod.dft.symm Ψ j))
@@ -117,7 +126,8 @@ theorem site_annihilation_creation_car (j k : ZMod N) :
   simpa only [siteAnnihilation, siteCreation, heq] using
     annihilation_creation_car ((ZMod.finEquiv N).symm j) ((ZMod.finEquiv N).symm k)
 
-/-- The normalized complex Fourier coefficient for a unit-circle site twist. -/
+/-- For N ≥ 1, unit-circle t and k,j : ZMod N, the coefficient is C_t(k,j) = N⁻½ t⁻ʲ exp(−2πi j
+k/N), with 0 ≤ j < N. -/
 noncomputable def fourierCoefficient (q : Circle) (k j : ZMod N) : ℂ :=
   (Real.sqrt N : ℂ)⁻¹ * (q : ℂ)⁻¹ ^ j.val * ZMod.stdAddChar (-(j * k))
 
@@ -174,11 +184,11 @@ lemma coefficient_orthogonality (q : Circle) (k l : ZMod N) :
     rw [← hs, ← mul_pow, inv_mul_cancel₀ (sqrt_ne_zero (N := N)), one_pow]
   split_ifs <;> simp only [hn, mul_zero]
 
-/-- The actual Fourier operator as a normalized finite sum of site operators.
+/-- The Fourier operator as a normalized finite sum of site operators.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
-theorem fourierAnnihilation_apply (q : Circle) (k : ZMod N) :
+lemma fourierAnnihilation_apply (q : Circle) (k : ZMod N) :
     fourierAnnihilation q k = ∑ j : ZMod N,
       fourierCoefficient q k j • siteAnnihilation j := by
   simp only [fourierAnnihilation, ZMod.dft_apply, Finset.smul_sum, smul_smul,
@@ -188,7 +198,7 @@ theorem fourierAnnihilation_apply (q : Circle) (k : ZMod N) :
   congr 1
   ring
 
-/-- Applying the normalized inverse transform recovers the actual site annihilation matrix.
+/-- Applying the normalized inverse transform recovers the site annihilation matrix.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
@@ -220,7 +230,7 @@ lemma site_annihilation_adjoint (j : ZMod N) :
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
-theorem fourierCreation_apply (q : Circle) (k : ZMod N) :
+lemma fourierCreation_apply (q : Circle) (k : ZMod N) :
     fourierCreation q k = ∑ j : ZMod N,
       starRingEnd ℂ (fourierCoefficient q k j) • siteCreation j := by
   rw [fourierCreation, fourierAnnihilation_apply, Matrix.conjTranspose_sum]
@@ -245,7 +255,7 @@ private lemma weighted_anticommutator (f g : ZMod N → ℂ)
   intro k _
   rw [mul_comm]
 
-/-- The actual Fourier annihilation and creation matrices obey the canonical CAR.
+/-- The Fourier annihilation and creation matrices obey the canonical CAR.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (38), p. 12)][mbeng2024quantumIsing]. -/
@@ -376,7 +386,8 @@ lemma antiperiodic_twist_sq :
   push_cast
   ring
 
-/-- The involution pairing modes of opposite physical momentum. -/
+/-- For k : ZMod N, opposite momentum is p_q(k) = −k in the odd, periodic sector and p_q(k) = −k−1
+in the even, antiperiodic sector. -/
 def partner (odd : Bool) (k : ZMod N) : ZMod N := if odd then -k else -k - 1
 
 omit [NeZero N] in
@@ -384,7 +395,8 @@ omit [NeZero N] in
 lemma partner_partner (odd : Bool) (k : ZMod N) : partner odd (partner odd k) = k := by
   cases odd <;> simp [partner]
 
-/-- The unit-circle phase of translation by one site in a physical parity sector. -/
+/-- For N ≥ 1 and k : ZMod N, the one-site phase is λ_q(k) = t_q exp(2πi k/N), where t_q = 1 for odd
+spin parity and exp(iπ/N) for even spin parity. -/
 noncomputable def modePhase (odd : Bool) (k : ZMod N) : ℂ :=
   (boundaryTwist N odd : ℂ) * ZMod.stdAddChar k
 
@@ -403,7 +415,7 @@ lemma modePhase_partner (odd : Bool) (k : ZMod N) :
     field_simp
   · simp [modePhase, partner, boundaryTwist, AddChar.map_neg_eq_inv]
 
-/-- The transverse-field term of the actual spin Hamiltonian in Fourier occupation form.
+/-- The transverse-field term of the spin Hamiltonian in Fourier occupation form.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (34)–(41), pp. 12–13)][mbeng2024quantumIsing]. -/
@@ -443,7 +455,9 @@ lemma advance_coefficient (q : Circle) (j : ZMod N) :
   · have hb : j.val + 1 = N := by omega
     rw [ite_eq_right hs, hv, hb, Nat.mod_self, pow_zero, mul_one, ← pow_succ, hb]
 
-/-- A one-step site translation with boundary phase `q^N`. -/
+/-- For N ≥ 1, unit-circle t and a site-operator family Φ, T_t Φ(j) = tʲ t t⁻⁽ʲ⁺¹⁾ Φ(j+1), with the
+exponents j and j+1 taken as their representatives in 0,…,N−1. Thus the wrap bond multiplies by
+tᴺ. -/
 noncomputable def translatedSite (q : Circle) (Φ : ZMod N → Operator N)
     (j : ZMod N) : Operator N :=
   ((q : ℂ) ^ j.val * (q : ℂ) * (q : ℂ)⁻¹ ^ (j + 1).val) • Φ (j + 1)
@@ -452,7 +466,7 @@ noncomputable def translatedSite (q : Circle) (Φ : ZMod N → Operator N)
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (37), p. 12)][mbeng2024quantumIsing]. -/
-theorem translatedSite_boundary (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMod N) :
+lemma translatedSite_boundary (odd : Bool) (Φ : ZMod N → Operator N) (j : ZMod N) :
     translatedSite (boundaryTwist N odd) Φ j =
       if j.val + 1 < N then Φ (j + 1) else (if odd then (1 : ℂ) else -1) • Φ 0 := by
   rw [translatedSite, advance_coefficient, boundaryTwist_pow]
@@ -487,9 +501,9 @@ lemma dft_shift (Φ : ZMod N → Operator N) (k : ZMod N) :
       intro j _
       rw [smul_smul, ← AddChar.map_add_eq_mul]
       congr 1
-      ring
+      ring_nf
 
-/-- Fourier transformation diagonalizes the actual one-step scalar-boundary site translation.
+/-- Fourier transformation diagonalizes the one-step scalar-boundary site translation.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (38)–(41), pp. 12–13)][mbeng2024quantumIsing]. -/
@@ -525,7 +539,7 @@ theorem fourier_translation (q : Circle) (Φ : ZMod N → Operator N) (k : ZMod 
       congr 1
       ring
 
-/-- The hopping operator of the actual scalar-boundary chain is diagonal in Fourier modes.
+/-- The hopping operator of the scalar-boundary chain is diagonal in Fourier modes.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing]. -/
@@ -584,7 +598,7 @@ lemma creation_partner (odd : Bool) (k : ZMod N) :
       fourierCreation (boundaryTwist N odd) (partner odd k) := by
   simp only [fourierCreation_apply, coefficient_partner_conj]
 
-/-- The actual adjacent-pair creation operator couples opposite physical momenta.
+/-- The adjacent-pair creation operator couples opposite physical momenta.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing]. -/
@@ -606,9 +620,9 @@ theorem pairing_fourier (odd : Bool) :
       rw [← fourierCreation_apply, fourier_translation, creation_partner, Matrix.mul_smul]
       rfl
 
-/-! ## C. Actual scalar-boundary and physical spin Hamiltonians -/
+/-! ## C. scalar-boundary and physical spin Hamiltonians -/
 
-/-- Splitting the cyclic scalar-boundary sum retains the actual last-to-first bond. -/
+/-- Splitting the cyclic scalar-boundary sum retains the last-to-first bond. -/
 lemma sum_translated (n : ℕ) (odd : Bool)
     (A B : Fin (n + 1) → Operator (n + 1)) :
     (∑ j : ZMod (n + 1), A ((ZMod.finEquiv (n + 1)).symm j) *
@@ -638,7 +652,7 @@ lemma sum_translated (n : ℕ) (odd : Bool)
     rw [heq]
   · simp only [Fin.val_last, lt_self_iff_false, ↓reduceIte, Matrix.mul_smul]
 
-/-- The scalar-boundary Hamiltonian in cyclic Majorana form, on the actual qubit space. -/
+/-- The scalar-boundary Hamiltonian in cyclic Majorana form, on the qubit space. -/
 theorem sector_hamiltonian_cyclic (n : ℕ) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd =
       -(h : ℂ) • (∑ j : Fin (n + 1), spinZ j) +
@@ -684,12 +698,15 @@ lemma majorana_bond {N : ℕ} (j l : Fin N) (hne : j ≠ l) :
   rw [ha, hm]
   module
 
-/-- The local hopping and pair creation terms, including the scalar boundary sign. -/
+/-- For N ≥ 1 and j : ZMod N, B_q(j) = c_j† T_q c(j) + c_j† T_q c†(j), where T_q Φ(j) = Φ(j+1) in
+the interior and ±Φ(0) at the wrap bond, with + for odd spin parity and − for even spin parity.
+The site fermion is c_j = ((∏_{l<j} Z_l) X_j + i (∏_{l<j} Z_l) Y_j)/2. -/
 noncomputable def siteBond (odd : Bool) (j : ZMod N) : Operator N :=
   siteCreation j * translatedSite (boundaryTwist N odd) siteAnnihilation j +
     siteCreation j * translatedSite (boundaryTwist N odd) siteCreation j
 
-/-- The boundary coefficient on a site, equal to one away from the wrap bond. -/
+/-- For N ≥ 1 and j : ZMod N, s_q(j) is 1 when j.val+1 < N; at the last site it is +1 for odd spin
+parity and −1 for even spin parity. -/
 noncomputable def boundaryCoefficient (odd : Bool) (j : ZMod N) : ℂ :=
   if j.val + 1 < N then 1 else if odd then 1 else -1
 
@@ -735,7 +752,7 @@ lemma site_majorana_bond (hN : 2 ≤ N) (odd : Bool) (j : ZMod N) :
   simp only [siteCreation, siteAnnihilation, smul_neg, smul_add,
     Matrix.conjTranspose_add]
 
-/-- The actual cyclic Majorana interaction summed over every directed bond. -/
+/-- The cyclic Majorana interaction summed over every directed bond. -/
 lemma cyclic_majorana_bonds (hN : 2 ≤ N) (odd : Bool) :
     Complex.I • (∑ j : ZMod N, majoranaY ((ZMod.finEquiv N).symm j) *
       translatedSite (boundaryTwist N odd)
@@ -745,7 +762,9 @@ lemma cyclic_majorana_bonds (hN : 2 ≤ N) (odd : Bool) :
   simp only [Finset.smul_sum, site_majorana_bond hN, Finset.sum_neg_distrib,
     Finset.sum_add_distrib, Matrix.conjTranspose_sum]
 
-/-- The momentum-space hopping and pair creation term of a single mode. -/
+/-- For N ≥ 1 and k : ZMod N, B_q(k) = λ_q(k) (c̃_k†c̃_k + c̃_k†c̃_p†). Here λ_q(k) = t_q exp(2πi
+k/N), t_q = 1 or exp(iπ/N) for odd or even spin parity, p = −k or −k−1 respectively, and c̃_k =
+N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j with Jordan–Wigner site fermions c_j. -/
 noncomputable def momentumBond (odd : Bool) (k : ZMod N) : Operator N :=
   modePhase odd k • (fourierCreation (boundaryTwist N odd) k *
     fourierAnnihilation (boundaryTwist N odd) k +
@@ -759,13 +778,17 @@ lemma bond_sum_fourier (odd : Bool) :
   rw [hopping_fourier, pairing_fourier]
   simp only [momentumBond, smul_add, Finset.sum_add_distrib]
 
-/-- The actual parity-boundary Hamiltonian in Fourier occupation, hopping and pairing form.
+/-- For N = n+1 ≥ 2 and real J,h, the scalar-boundary fermion Hamiltonian equals H_q = 2h ∑_k
+c̃_k†c̃_k − h N I − J (∑_k B_q(k) + (∑_k B_q(k))†), where B_q(k) = λ_q(k)(c̃_k†c̃_k +
+c̃_k†c̃_p†), λ_q(k) = t_q exp(2πi k/N), t_q = 1 for odd spin parity and exp(iπ/N) for even spin
+parity, and p = −k or −k−1 respectively. The Fourier fermions are c̃_k = N⁻½ ∑_j t_q⁻ʲ exp(−2πi
+j k/N) c_j, with Jordan–Wigner site fermions c_j.
 
-The formula is valid for every chain with at least two sites. Each directed bond is retained.
-The single-site self-bond is a separate case.
+Every directed bond is retained.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing]. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (41), p. 13)][mbeng2024quantumIsing]. Odd lengths and exceptional momenta are included
+here. -/
 theorem sector_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     sectorHamiltonian n J h odd =
       (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
@@ -786,7 +809,8 @@ theorem sector_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : B
   rw [hi, cyclic_majorana_bonds hN odd, bond_sum_fourier]
   simp only [smul_neg, sub_eq_add_neg]
 
-/-- The actual one-site spin Hamiltonian retains its self-bond as a scalar energy shift. -/
+/-- For real J,h, the periodic one-site Hamiltonian is H_spin = −J I − h Z_0: its self-bond X_0 X_0
+is retained as the scalar −J. -/
 theorem spin_hamiltonian_one_site (J h : ℝ) :
     spinHamiltonian 0 J h = -(J : ℂ) • (1 : Operator 1) - (h : ℂ) • spinZ 0 := by
   unfold spinHamiltonian openSpinHamiltonian
@@ -795,10 +819,13 @@ theorem spin_hamiltonian_one_site (J h : ℝ) :
   rw [Fin.sum_univ_zero, Fin.sum_univ_one, spinX_square]
   module
 
-/-- The Fourier occupation, hopping and pairing expression for the scalar-boundary Hamiltonian.
+/-- For N = n+1 ≥ 1 and real J,h, define H_q = 2h ∑_k c̃_k†c̃_k − h N I − J (∑_k B_q(k) + (∑_k
+B_q(k))†), where B_q(k) = λ_q(k)(c̃_k†c̃_k + c̃_k†c̃_p†), λ_q(k) = t_q exp(2πi k/N), t_q = 1 for
+odd spin parity and exp(iπ/N) for even spin parity, and p = −k or −k−1 respectively. The Fourier
+fermions are c̃_k = N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j, with Jordan–Wigner site fermions c_j.
 
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners* (§3, (41), p. 13)][mbeng2024quantumIsing]. -/
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (41), p. 13)][mbeng2024quantumIsing]. -/
 noncomputable def momentumHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Operator (n + 1) :=
   (2 * (h : ℂ)) • (∑ k : ZMod (n + 1),
     fourierCreation (boundaryTwist (n + 1) odd) k *
@@ -807,13 +834,14 @@ noncomputable def momentumHamiltonian (n : ℕ) (J h : ℝ) (odd : Bool) : Opera
       (J : ℂ) • ((∑ k : ZMod (n + 1), momentumBond odd k) +
         (∑ k : ZMod (n + 1), momentumBond odd k).conjTranspose)
 
-/-- The actual spin Hamiltonian has this momentum representation in each physical parity sector.
+/-- For N = n+1 ≥ 2 and real J,h, H_spin P_q = H_q P_q. Here H_spin = −J (∑_{j=0}^{N−2} X_j X_(j+1)
++ X_(N−1) X_0) − h ∑_j Z_j and P_q = (I−P)/2 for odd spin parity, (I+P)/2 for even spin parity,
+with P = ∏_j Z_j. H_q = 2h ∑_k c̃_k†c̃_k − h N I − J (∑_k B_q(k) + (∑_k B_q(k))†), where B_q(k)
+= λ_q(k)(c̃_k†c̃_k + c̃_k†c̃_p†), λ_q(k) = t_q exp(2πi k/N), t_q = 1 for odd spin parity and
+exp(iπ/N) for even spin parity, and p = −k or −k−1 respectively. The Fourier fermions are c̃_k =
+N⁻½ ∑_j t_q⁻ʲ exp(−2πi j k/N) c_j, with Jordan–Wigner site fermions c_j.
 
-Both scalar-boundary Hamiltonians act on the full qubit space; the projector enforces the
-physical parity sector. The two-site chain keeps both directed interaction bonds.
-
-Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
-*The quantum Ising chain for beginners*
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
 (§2, (31)–(33), p. 11; §3, (41), p. 13)][mbeng2024quantumIsing]. -/
 theorem spin_hamiltonian_fourier (n : ℕ) (hn : 1 ≤ n) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
