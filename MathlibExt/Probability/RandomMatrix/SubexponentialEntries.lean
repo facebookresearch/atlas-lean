@@ -31,12 +31,13 @@ logarithmic factor.
   points. For `q` a power of two, `(‖A x‖²)^q ≤ ‖x‖^(2q) tr (A^(2q))` by repeated Cauchy–Schwarz.
 * Expand `E tr (A^(2q))` over closed walks of length `2q`. By independence and centring, only walks
   that traverse every edge at least twice contribute, and the count of such walks
-  (`MathlibExt.Combinatorics.ClosedWalk.card_doubledWalks_le`) gives
+  (`MathlibExt.Combinatorics.DoubledWalk.card_doubledWalks_le`) gives
   `E tr (A^(2q)) ≤ 2 (n + p) (9 (n + p) s²)^q` once `(q + 1)⁴ λ²` is small compared with `n + p`.
   Markov's inequality with `q ≍ log (n + p)` finishes the large dimensions; small dimensions follow
   from the truncation alone.
 
-The whole argument is derived here.
+This is the classical moment method; the argument here, including the count of walks, is derived
+here.
 -/
 
 @[expose] public section
@@ -547,7 +548,7 @@ private theorem pow_mul_pow_le {s B : ℝ} (hs : 0 ≤ s) (hsB : s ≤ B) {k v q
 
 
 
-open MathlibExt.Combinatorics.ClosedWalk in
+open MathlibExt.Combinatorics.DoubledWalk in
 private theorem isDoubledWalk_of {q : ℕ} (w : Fin (2 * q + 1) → Fin n ⊕ Fin p) (halt : Alt w)
     (h1 : ∀ e, mult w e ≠ 1) : IsDoubledWalk w := by
   classical
@@ -758,7 +759,8 @@ private theorem integral_trace_pow_le (X : Fin n × Fin p → Ω → ℝ) (hind 
   have hterm : ∀ w : Fin (2 * q + 1) → V,
       (∫ ω, (if w 0 = w (Fin.last (2 * q)) then ∏ t : Fin (2 * q),
         fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 (w t.castSucc) (w t.succ) else 0) ∂μ) ≤
-      if MathlibExt.Combinatorics.ClosedWalk.IsDoubledWalk w then g (univ.image w).card else 0 := by
+      if MathlibExt.Combinatorics.DoubledWalk.IsDoubledWalk w then g (univ.image w).card
+      else 0 := by
     intro w
     have hle : (∫ ω, (if w 0 = w (Fin.last (2 * q)) then ∏ t : Fin (2 * q),
         fromBlocks 0 (rmat X ω) (rmat X ω)ᵀ 0 (w t.castSucc) (w t.succ) else 0) ∂μ) ≤
@@ -770,7 +772,7 @@ private theorem integral_trace_pow_le (X : Fin n × Fin p → Ω → ℝ) (hind 
     refine hle.trans ?_
     rw [integral_prod_walk X hind hmeas w]
     have hg0 : 0 ≤ g (univ.image w).card := by simp only [hg]; positivity
-    have hR0 : 0 ≤ if MathlibExt.Combinatorics.ClosedWalk.IsDoubledWalk w then
+    have hR0 : 0 ≤ if MathlibExt.Combinatorics.DoubledWalk.IsDoubledWalk w then
         g (univ.image w).card else 0 := by split_ifs <;> simp [hg0]
     by_cases halt : Alt w
     · rw [ite_eq_left halt]
@@ -778,8 +780,8 @@ private theorem integral_trace_pow_le (X : Fin n × Fin p → Ω → ℝ) (hind 
       by_cases h1 : ∀ e, mult w e ≠ 1
       · have hdw := isDoubledWalk_of w halt h1
         rw [ite_eq_left h1, ite_eq_left hdw, card_filter_mult_eq w halt]
-        have h1v := MathlibExt.Combinatorics.ClosedWalk.card_image_le_card_edges_add_one w
-        have hkq := MathlibExt.Combinatorics.ClosedWalk.card_edges_le_of_isDoubledWalk hdw
+        have h1v := MathlibExt.Combinatorics.DoubledWalk.card_image_le_card_edges_add_one w
+        have hkq := MathlibExt.Combinatorics.DoubledWalk.card_edges_le_of_isDoubledWalk hdw
         have hv1 : 1 ≤ (univ.image w).card :=
           Finset.card_pos.mpr ⟨w 0, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
         exact pow_mul_pow_le hs hsB (by omega) hkq hv1
@@ -790,12 +792,12 @@ private theorem integral_trace_pow_le (X : Fin n × Fin p → Ω → ℝ) (hind 
   refine (Finset.sum_le_sum fun w _ => hterm w).trans ?_
   rw [← Finset.sum_filter]
   have hmaps : ∀ w ∈ univ.filter (fun w : Fin (2 * q + 1) → V =>
-      MathlibExt.Combinatorics.ClosedWalk.IsDoubledWalk w),
+      MathlibExt.Combinatorics.DoubledWalk.IsDoubledWalk w),
       (univ.image w).card ∈ range (q + 2) := by
     intro w hw
     simp only [mem_filter, mem_univ, true_and] at hw
-    have h1v := MathlibExt.Combinatorics.ClosedWalk.card_image_le_card_edges_add_one w
-    have hkq := MathlibExt.Combinatorics.ClosedWalk.card_edges_le_of_isDoubledWalk hw
+    have h1v := MathlibExt.Combinatorics.DoubledWalk.card_image_le_card_edges_add_one w
+    have hkq := MathlibExt.Combinatorics.DoubledWalk.card_edges_le_of_isDoubledWalk hw
     rw [Finset.mem_range]
     omega
   rw [← Finset.sum_fiberwise_of_maps_to hmaps]
@@ -803,18 +805,18 @@ private theorem integral_trace_pow_le (X : Fin n × Fin p → Ω → ℝ) (hind 
   rw [Finset.sum_congr rfl (g := fun _ => g v) (fun w hw => by
     simp only [mem_filter] at hw
     rw [hw.2]), Finset.sum_const, nsmul_eq_mul]
-  have hcard := MathlibExt.Combinatorics.ClosedWalk.card_doubledWalks_le (V := V) q v
+  have hcard := MathlibExt.Combinatorics.DoubledWalk.card_doubledWalks_le (V := V) q v
   rw [Fintype.card_sum, Fintype.card_fin, Fintype.card_fin] at hcard
   have hfilt : (univ.filter (fun w : Fin (2 * q + 1) → V =>
-      MathlibExt.Combinatorics.ClosedWalk.IsDoubledWalk w)).filter
+      MathlibExt.Combinatorics.DoubledWalk.IsDoubledWalk w)).filter
         (fun w => (univ.image w).card = v) =
       univ.filter (fun w : Fin (2 * q + 1) → V =>
-        MathlibExt.Combinatorics.ClosedWalk.IsDoubledWalk w ∧ (univ.image w).card = v) := by
+        MathlibExt.Combinatorics.DoubledWalk.IsDoubledWalk w ∧ (univ.image w).card = v) := by
     rw [Finset.filter_filter]
   rw [hfilt]
   have hg0 : 0 ≤ g v := by simp only [hg]; positivity
   calc (#(univ.filter fun w : Fin (2 * q + 1) → V =>
-          MathlibExt.Combinatorics.ClosedWalk.IsDoubledWalk w ∧ (univ.image w).card = v) : ℝ) *
+          MathlibExt.Combinatorics.DoubledWalk.IsDoubledWalk w ∧ (univ.image w).card = v) : ℝ) *
         g v ≤ ((n + p) ^ v * 9 ^ q * v ^ (4 * (q + 1 - v)) : ℕ) * g v := by
           gcongr
     _ = _ := by simp only [hg]; push_cast; ring

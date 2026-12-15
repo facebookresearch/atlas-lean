@@ -14,13 +14,14 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
-# Closed walks that traverse every edge at least twice
+# Walks that traverse every edge at least twice
 
 A walk of length `2 q` in a finite set `V` is a sequence `w 0, …, w (2 q)` with consecutive
 entries distinct; its `t`-th edge is the unordered pair `s(w t, w (t + 1))`. If every edge of the
 walk is traversed at least twice and the walk visits exactly `v` distinct points, then the number
-of such walks is at most `|V| ^ v * 9 ^ q * v ^ (4 (q + 1 - v))`. This is the counting estimate of
-the moment method for the spectral norm of a random matrix with independent entries.
+of such walks is at most `|V| ^ v * 9 ^ q * v ^ (4 (q + 1 - v))`. The walks need not be closed.
+The moment method for the spectral norm of a random matrix with independent entries uses this
+count for closed walks.
 
 The proof classifies each step as a step to a new point, an unambiguous second traversal (the
 edge is traversed for the second time and it is the only edge at the current point traversed
@@ -33,7 +34,7 @@ argument bounds the number of other steps by `4 (q + 1 - v)`.
 
 open Finset
 
-namespace MathlibExt.Combinatorics.ClosedWalk
+namespace MathlibExt.Combinatorics.DoubledWalk
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
@@ -660,4 +661,4 @@ theorem card_edges_le_of_isDoubledWalk {q : ℕ} {w : Fin (2 * q + 1) → V}
   rw [edges_eq_ext]
   exact card_edges_le_nat _ q (doubled_ext hw).2
 
-end MathlibExt.Combinatorics.ClosedWalk
+end MathlibExt.Combinatorics.DoubledWalk
