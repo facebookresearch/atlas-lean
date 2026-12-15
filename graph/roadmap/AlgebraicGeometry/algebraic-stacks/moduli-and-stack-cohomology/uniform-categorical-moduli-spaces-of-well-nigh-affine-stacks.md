@@ -14,6 +14,10 @@ Let $\mathcal{X}$ be a [well-nigh affine algebraic stack](well-nigh-affine-algeb
 
 - [Affine categorical moduli spaces of well-nigh affine stacks](affine-categorical-moduli-spaces-of-well-nigh-affine-stacks.md)
 
+## Expansion
+
+- Prove that if $f \colon \mathcal{X} \to M$ is a quasi-compact separated universal homeomorphism to an affine scheme and $g \colon \mathcal{X} \to Y$ is a morphism to an algebraic space $Y$ with an étale cover $W \to Y$ by a disjoint union of affine schemes, then every point of $M$ admits an étale neighborhood $M' \to M$ over which $M' \times_M \mathcal{X} \to Y$ lifts to an affine open of $W$ (Stacks Project, proof of Lemma, Tag 0DUR).
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Section 106.13, Lemma ([Tag 0DUR](https://stacks.math.columbia.edu/tag/0DUR)).

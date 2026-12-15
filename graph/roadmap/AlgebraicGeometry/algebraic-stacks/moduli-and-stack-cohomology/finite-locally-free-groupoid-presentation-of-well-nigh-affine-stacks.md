@@ -17,6 +17,10 @@ If these conditions hold, $\mathcal{X}$ is quasi-compact, quasi-Deligne–Mumfor
 
 None.
 
+## Expansion
+
+- Prove that if $U \to \mathcal{X}$ is a finite locally free surjective morphism from an affine scheme $U$ to an algebraic stack $\mathcal{X}$ with affine diagonal, then $R = U \times_{\mathcal{X}} U$ is an affine scheme with finite locally free projections $s, t \colon R \to U$ (Stacks Project, proof of Lemma, Tag 0DUM).
+
 ## Sources
 
 - The Stacks Project (commit `a04446e57ec1`), Section 106.13, Lemma ([Tag 0DUM](https://stacks.math.columbia.edu/tag/0DUM)).
