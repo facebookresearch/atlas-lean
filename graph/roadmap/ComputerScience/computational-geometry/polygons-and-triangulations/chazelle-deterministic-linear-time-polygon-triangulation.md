@@ -1,6 +1,6 @@
 # Chazelle's deterministic linear-time polygon triangulation
 
-Given a simple polygon $P$ with $n$ vertices in cyclic order, Chazelle's deterministic algorithm computes a triangulation of $P$ in $O(n)$ time. To use the [horizontal visibility map of a nonclosed curve](horizontal-visibility-map-of-a-simple-polygonal-curve.md), the algorithm punctures a small hole in the closed boundary of $P$. The part of the resulting map inside $P$ is its horizontal trapezoidization: the partition obtained by drawing horizontal chords from the vertices. This partition can be converted to a triangulation in linear time.
+Given a simple polygon $P$ with $n$ vertices in cyclic order, Chazelle's deterministic algorithm computes a triangulation of $P$ in $O(n)$ time. The [horizontal visibility map](horizontal-visibility-map-of-a-simple-polygonal-curve.md) is built for a nonclosed curve; a closed boundary is first made nonclosed by puncturing a little hole in it (§2.4, p. 497). The horizontal visibility map of a polygon, also called its trapezoidal decomposition, is the partition of the polygon obtained by drawing horizontal chords from the vertices, and a triangulation can be derived from it in linear time (pp. 486 and 521).
 
 The input edges are stored in boundary order in a read-only table or doubly linked list; each pointer operation and each constant-size geometric test costs constant time; coordinate degeneracies are removed by symbolic perturbation.
 

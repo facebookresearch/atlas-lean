@@ -2,9 +2,14 @@
 
 The vertices of every planar graph with $n$ vertices can be partitioned into three sets $A,B,C$ such that no edge joins $A$ to $B$, neither $A$ nor $B$ has more than $2n/3$ vertices, and $C$ has at most $2\sqrt{2n}$ vertices. Given the graph by adjacency lists, such a partition can be found in $O(n)$ time.
 
+## Depends on
+
+- [Straight-line planar graph](../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md)
+
 ## Proof depends on
 
 - [Edge and face bounds for planar graphs](../../../GraphTheory/planar-graphs-and-minors/edge-and-face-bounds-for-planar-graphs.md)
+- [Planar embeddings in linear time](../../graph-algorithms/graph-algorithm-bounds/planar-embedding-in-linear-time.md)
 
 ## Sources
 
