@@ -300,7 +300,7 @@ private lemma sampleLetters_measurable (P : Measure Ω) (Z : ℕ ⊕ ℕ → Ω 
     have h := hZ.measurable (Sum.inr (i + k))
     simpa [sampleLetters, Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using h
 
-private lemma sampleLetters_law (P : Measure Ω) [IsProbabilityMeasure P]
+private lemma sampleLetters_law (P : Measure Ω)
     (Z : ℕ ⊕ ℕ → Ω → α) (hZ : IIDLetters P Z) (i n : ℕ) :
     P.map (sampleLetters Z i n) = Measure.pi (fun _ : Fin n ⊕ Fin n => P.map (Z (Sum.inl 1))) := by
   let f : Fin n ⊕ Fin n → ℕ ⊕ ℕ :=
