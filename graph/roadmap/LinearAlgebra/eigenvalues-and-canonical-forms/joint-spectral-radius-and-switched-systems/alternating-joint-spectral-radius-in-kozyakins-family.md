@@ -40,7 +40,9 @@ $$
 
 ## Expansion
 
-Prove that $\rho(A_1(t_k),A_2(t_k))<1$ and $\rho(A_1(u_k),A_2(u_k))>1$ for all sufficiently large $k$ (Kozyakin, 1990).
+Prove that $\rho(A_1(t_k),A_2(t_k))<1$ for all sufficiently large $k$ (Kozyakin, 1990, as cited in Ahmadi and Jungers, §2, proof of Theorem 3, pp. 8–9).
+
+Prove that $\rho(A_1(u_k),A_2(u_k))>1$ for all sufficiently large $k$ (Kozyakin, 1990, as cited in Ahmadi and Jungers, §2, proof of Theorem 3, pp. 8–9).
 
 ## Sources
 

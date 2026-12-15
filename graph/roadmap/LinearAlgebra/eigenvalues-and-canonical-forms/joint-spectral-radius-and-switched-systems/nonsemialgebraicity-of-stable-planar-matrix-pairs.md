@@ -22,9 +22,9 @@ is not semialgebraic. Here $\rho(A,B)$ is the joint spectral radius of the pair.
 
 ## Expansion
 
-Prove that a semialgebraic subset of $\mathbb R$ has finitely many connected components.
+Prove that a semialgebraic subset of $\mathbb R$ has finitely many connected components (used without proof in Ahmadi and Jungers, §2, proof of Theorem 3, pp. 8–9).
 
-Prove that $t\mapsto(A_1(t),A_2(t))$ is semialgebraic on its domain.
+Prove that the map $t\mapsto(A_1(t),A_2(t))$ given by the formulas of [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md), on the set of $t\in[-1,1]$ with $3\pi t^3\ne2$, is a [semialgebraic map](../../../AlgebraicGeometry/not-yet-classified/semialgebraic-maps/is-semialgebraic-map.md) (used without proof in Ahmadi and Jungers, §2, proof of Theorem 3, pp. 8–9).
 
 ## Sources
 
