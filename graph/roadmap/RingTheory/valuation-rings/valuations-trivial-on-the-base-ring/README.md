@@ -1,23 +1,24 @@
 # Valuations trivial on the base ring
 
-Triviality on the base concerns only the images of its nonzero scalars. The valuation can still distinguish elements of the ambient algebra. For a valuation trivial on the base, the value of a nonzero polynomial evaluated at an element of value greater than one is determined by its degree and the value of that element. In an ambient field, the transcendence test also applies to a nonzero element of value less than one.
+Let $A$ be a commutative semiring, $B$ a unital ring with an $A$-algebra structure, and $\iota:A\to B$ its structure map. Suppose $v$ is a multiplicative nonarchimedean valuation on $B$ with values in a linearly ordered commutative monoid with zero. The valuation is **trivial on $A$** if
 
-## Restriction to base scalars
+$$v(\iota(a))=1\qquad\text{for every }a\in A\text{ with }a\ne0.$$
+
+The test is on elements nonzero in the base. It does not require $v$ to take value one on every nonzero element of $B$, or require the target to be a group.
+
+## Idea
+
+Triviality on the base means that its nonzero scalars contribute no change in value. A nontrivial value of an ambient element can still distinguish the powers of that element in an evaluated polynomial.
+
+Related reading: [Adic Valuation Trivial On](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/adic-valuation-is-trivial-on.md).
+
+## Statements
 
 - [Triviality of a valuation on the base scalars](triviality-on-scalars.md)
 - [Equivalent valuations are trivial on the same base](equivalence-preserves-triviality.md)
-
-## Polynomial evaluation and transcendence
-
 - [The value of a monomial with nonzero base coefficient](evaluating-a-monomial.md)
 - [Above value one the degree determines a polynomial value](value-above-one.md)
 - [A nonzero element of value different from one is transcendental over the base](transcendence-from-a-value.md)
-
-## Related articles
-
-- [Multiplicative valuations on a ring](https://github.com/facebookresearch/atlas-lean/blob/f0c667d96583008d827f7ca950d951181dd0d0b2/graph/roadmap/RingTheory/valuation-rings/valuations-on-rings-and-their-support/multiplicative-valuation.md)
-- [The value at infinity of a nonzero polynomial](https://github.com/facebookresearch/atlas-lean/blob/3c5a878b7e7c4faab033d268b581a766df67d424/graph/roadmap/RingTheory/valuation-rings/valuation-at-infinity-of-a-rational-function/polynomial-values.md)
-- [Adic Valuation Trivial On](../../../AlgebraicGeometry/algebraic-curves/divisors-on-curves/adic-valuation-is-trivial-on.md)
 
 ## Sources
 
