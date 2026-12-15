@@ -13,12 +13,12 @@ Let $f$ be an orientation-preserving $C^k$ diffeomorphism of the circle $\mathbb
 ## Depends on
 
 - [Rotation number of a lift](has-rotation-number.md)
-- [Diophantine numbers](is-diophantine.md)
-- [Hölder continuity](../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/holder.md)
+- [Diophantine numbers](is-diophantine.md), here keeping the approximation order rather than just its existence.
+- [Hölder continuity](../../../Analysis/partial-differential-equations/singularity-formation-for-the-euler-equations/holder.md), for the classes $C^{r+\theta}$.
 
 ## Proof depends on
 
-- [Denjoy distortion and wandering intervals](denjoy-distortion.md)
+- [Denjoy distortion and wandering intervals](denjoy-distortion.md) supplies the topological conjugacy, not its differentiability.
 - [Herman's bounded-iterates criterion](herman-bounded-iterates-criterion.md)
 - [Comparison of return displacements at consecutive convergents](return-displacement-consecutive-convergents.md)
 - [Bounds on return displacements at consecutive convergents](return-displacement-bounds-consecutive-convergents.md)
