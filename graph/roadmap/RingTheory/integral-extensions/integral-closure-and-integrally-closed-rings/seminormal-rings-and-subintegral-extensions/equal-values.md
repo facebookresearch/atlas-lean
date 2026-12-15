@@ -9,6 +9,8 @@ Every $x$ in the field of fractions of $A$ with $x^2,x^3\in A$ already lies in $
 
 ## Depends on
 
+- [Normal domain](../../krull-cohen-seidenberg-theory/normal-domain.md)
+- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
