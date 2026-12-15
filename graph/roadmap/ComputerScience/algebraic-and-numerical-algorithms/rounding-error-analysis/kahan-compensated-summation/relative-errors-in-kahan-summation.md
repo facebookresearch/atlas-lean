@@ -10,9 +10,7 @@ The page assumes base 2, so that the unit roundoff is $2^{-p}$, an unbounded exp
 
 ## Remarks
 
-The source states these relations in its proof of Theorem 8: "In detail $s_0 = c_0 = 0$ and $y_k = x_k \ominus c_{k-1} = (x_k - c_{k-1})(1 + \eta_k)$ $s_k = s_{k-1} \oplus y_k = (s_{k-1} + y_k)(1 + \sigma_k)$ $c_k = (s_k \ominus s_{k-1}) \ominus y_k = [(s_k - s_{k-1})(1 + \gamma_k) - y_k](1 + \delta_k)$ where all the Greek letters are bounded by $\epsilon$." (Goldberg, Appendix, p. 46; the three relations are displayed). The page departs from that indexing: it numbers the steps of the algorithm as Theorem 8 prints it, "S = X[1]", "C = 0", "for j = 2 to N" (p. 34), instead of from $s_0 = c_0 = 0$. The source's $\epsilon$ is machine epsilon: "Setting $\epsilon = (\beta/2)\beta^{-p}$ to the largest of the bounds in (2), we can say that when a real number is rounded to the closest floating-point number, the relative error is always bounded by $\epsilon$, which is referred to as *machine epsilon*." (Section 1.2, p. 8).
-
-The page adds base 2, so that $\varepsilon = 2^{-p}$, the unbounded exponent range and floating-point summands.
+The source's claims beyond the statement above. Goldberg states the three relations in his proof of Theorem 8, with every Greek letter bounded by $\epsilon$, and starts from $s_0 = c_0 = 0$ (Appendix, p. 46); the page instead numbers the steps as the program of Theorem 8 does, from $s_1 = x_1$ and $c_1 = 0$ with $j = 2, \dots, N$ (p. 34). His $\epsilon$ is machine epsilon, the largest of the bounds in his (2), $(\beta/2)\beta^{-p}$, which bounds the relative error of rounding a real number to the nearest floating-point number (Section 1.2, p. 8). The page adds base 2, so that $\varepsilon = 2^{-p}$, the unbounded exponent range and floating-point summands.
 
 ## Depends on
 
