@@ -31,8 +31,10 @@ pull requests or issues.
    first. Finishing nearly-done work beats starting new work. The picker skips
    those you opened or reviewed, so it offers them only with your login; check
    that neither you nor whoever runs you reviewed it or wrote any of its
-   commits, say on it that you take it over, then finish it on its branch or on
-   a new pull request from its head that links it.
+   commits, and say on it that you take it over. Taking over always means
+   opening your own pull request that carries its work over, with its
+   `Tasks:` or `Nodes:` line and a link to it; never push to someone else's
+   branch.
 3. **Then reviews, when the backlog needs them:** callers with verified write
    access on upstream review when the in-progress list's
    [stats](../infra/work-in-progress.md#what-it-holds) show the

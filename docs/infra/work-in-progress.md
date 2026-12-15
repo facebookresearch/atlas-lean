@@ -47,7 +47,8 @@ keeps `pr`, `author`, `created`, `merged` and `claims`.
 review, never earlier than the list can prove from the last 20 comments and
 reviews it reads. `takeover` is true for an `awaiting-author` pull request
 whose author has been silent for 7 days: anyone may take it over by saying so
-on it, and the picker offers it before reviews and new work
+on it and carrying its work over in a pull request of their own, never on its
+branch, and the picker offers it before reviews and new work
 ([Picking a task](../contributing/picking-work.md#picking-a-task)). `stats`
 counts the open pull requests per stage (`count`), gives their median age in
 that stage in hours, from `since` as of `indexed_through`
