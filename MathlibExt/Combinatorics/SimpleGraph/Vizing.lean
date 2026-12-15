@@ -1126,11 +1126,13 @@ private theorem efk_main {V : Type*} [Fintype V] (k : ℕ) :
       exact efk_step hk'pos ih hK v hc hv hdeg huniq
 
 /-- **Ehrenfeucht–Faber–Kierstead extension lemma.** Let $G$ be a simple graph on a finite vertex
-set $V$, let $v \in V$, and let $K$ be a finite set of colors. Suppose that $G$ with the edges at
-$v$ removed has a proper coloring of unordered pairs with colors in $K$, that
-$\deg_G(v) \le |K|$, that $\deg_G(u) \le |K|$ for every neighbor $u$ of $v$, and that at most
-one neighbor of $v$ has degree exactly $|K|$ in $G$. Then $G$ itself has a proper coloring of
-unordered pairs with colors in $K$.
+set $V$, let $v \in V$, and let $K$ be a finite set of colors. For a graph $H$ on $V$, call a map
+$c$ from the unordered pairs $\{x, y\}$ of elements of $V$ to $K$ a proper coloring of $H$ if
+$c(\{x, y\}) \ne c(\{x, z\})$ whenever $xy$ and $xz$ are edges of $H$ with $y \ne z$. Suppose
+that the graph $G \setminus E(v)$ obtained from $G$ by deleting the edges at $v$ (keeping every
+vertex) has a proper coloring, that $\deg_G(v) \le |K|$, that $\deg_G(u) \le |K|$ for every
+neighbor $u$ of $v$, and that at most one neighbor of $v$ has degree exactly $|K|$ in $G$. Then
+$G$ itself has a proper coloring.
 
 Source: A. Ehrenfeucht, V. Faber and H. A. Kierstead, *A new method of proving theorems on
 chromatic index*, Discrete Math. 52 (1984), 159–164. -/
