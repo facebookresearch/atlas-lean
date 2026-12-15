@@ -36,12 +36,8 @@ Hilbert's product formula (`Rat.hilbertSymbol_product_formula`) gives $\prod_p (
 $(a, b)_\ell \ne -1$, hence $(a, b)_\ell = 1$, at every odd prime $\ell$, the product would be
 $(a, b)_2 = -1$.
 
-In Koenigsmann's proof of Proposition 16(a) (pp. 14–15), Observation 5 gives $(2p, q)_2 = -1$ for
-squarefree positive integers $p, q$, and Hilbert reciprocity then gives an odd prime $\ell$ with
-$(2p, q)_\ell = -1$. Here $a$ and $b$ stand for $2p$ and $q$; the statement needs only $b > 0$.
-
-Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (accepted version arXiv:1011.3424v2,
-proof of Proposition 16(a), pp. 14–15)][koenigsmann2016defining]. -/
+Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (accepted version
+arXiv:1011.3424v2, proof of Proposition 16(a), pp. 14–15)][koenigsmann2016defining]. -/
 theorem Rat.exists_odd_prime_padicHilbertSymbol_eq_neg_one {a b : ℚˣ} (hb : 0 < (b : ℚ))
     (h2 : padicHilbertSymbol 2 (Units.map (Rat.castHom ℚ_[2]).toMonoidHom a)
       (Units.map (Rat.castHom ℚ_[2]).toMonoidHom b) = -1) :

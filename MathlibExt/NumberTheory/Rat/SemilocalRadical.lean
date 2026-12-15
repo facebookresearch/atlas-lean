@@ -191,10 +191,6 @@ $$\tilde R = \bigcup_{\ell \in \Delta} \mathbb{Z}_{(\ell)}.$$
 The source assumes $\Delta$ finite; the proof does not use it. Nonemptiness is needed: for
 $\Delta = \emptyset$ the left side is $\{0\}$ and the right side is empty.
 
-Koenigsmann (Step 4) takes $R$ semilocal, $R = \bigcap_{\ell \in \Delta} \mathbb{Z}_{(\ell)}$ for a
-finite set $\Delta$ of primes, and defines $\tilde R$ as the set of rationals $x$ with $x y \ne 1$
-for every $y \in J(R)$; Lemma 17(b) assumes $\Delta \ne \emptyset$, that is, $R \ne \mathbb{Q}$.
-
 Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (preprint arXiv:1011.3424v2, p. 15,
 Step 4 and Lemma 17(b))][koenigsmann2016defining]. -/
 theorem setOf_forall_mul_ne_one_eq_biUnion {Δ : Set Nat.Primes} (hΔ : Δ.Nonempty) :
