@@ -13,11 +13,13 @@ $\mathbf{EL}^-$ enjoys cut elimination (Theorem 2) and on sequents without $!$ d
 
 ## Proof depends on
 
-None.
+- [A fixed set of special non-logical axioms makes right-division Lambek derivability undecidable](exponential-under-lambek-undecidability/fixed-special-axioms-undecidability.md)
+- [Internalizing special non-logical axioms with the exponential under Lambek's restriction](exponential-under-lambek-undecidability/internalizing-special-axioms-with-an-exponential.md)
+- [The marked and unmarked exponential calculi agree on sequents with an exponential context](exponential-under-lambek-undecidability/marked-and-unmarked-exponential-calculi-agree.md)
 
 ## Expansion
 
-The proof reduces derivability in the Lambek calculus with right division extended by finite sets $\mathcal A$ of non-logical axioms of the forms $p, q \to r$ and $p / q \to r$, which is undecidable for a suitable $\mathcal A$ since grammars of this kind generate every recursively enumerable language without the empty word (Buszkowski; Theorems 9 and 10). With $\Gamma_{\mathcal A}$ a list of the types $(r / q) / p$ for axioms $p, q \to r$ and $r / (p / q)$ for axioms $p / q \to r$, a sequent $\Pi \to A$ is derivable from $\mathcal A$ iff $!\Gamma_{\mathcal A}, \Pi \to A$ is derivable in $\mathbf{EL}^-_/$ (Lemma 9.1): the $!$-marked types can be copied, discarded and moved to wherever an axiom is used. A good expansion links pages for Buszkowski's theorem that these grammars generate every recursively enumerable language without the empty word (Theorems 9 and 10 of the source) and for Lemma 9.1.
+- Define the calculus $\mathbf{EL}_{mk}$ with marked types (Kanovich, Kuznetsov and Scedrov, Section 6).
 
 ## Sources
 
