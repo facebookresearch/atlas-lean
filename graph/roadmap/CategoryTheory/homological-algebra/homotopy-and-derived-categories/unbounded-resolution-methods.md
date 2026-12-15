@@ -27,11 +27,13 @@ model-preservation hypotheses. The module case and other abelian categories rema
 
 ## Expansion
 
-Separate model existence, invariance under quasi-isomorphisms, and localization-based
-uniqueness. Include natural transformations and comparison with degreewise derived
-functors. For composition comparisons, state the acyclicity or model-preservation
-conditions needed to compute a composite by successive derivation. Begin with module
-categories, then distinguish which arguments extend to other abelian categories.
+- Define K-projective complex (Spaltenstein, Introduction, Definition before Theorem C).
+- Define K-injective complex (Spaltenstein, Introduction, Definition before Theorem C).
+- Define K-projective resolution (Spaltenstein, Introduction, Definition before Theorem C).
+- Define K-injective resolution (Spaltenstein, Introduction, Definition before Theorem C).
+- Define acyclic complex (used without definition in Spaltenstein, Introduction).
+- Define quasi-isomorphism (Spaltenstein, Introduction).
+- Define homotopy category of complexes (Spaltenstein, Introduction).
 
 ## Depends on
 
@@ -42,6 +44,11 @@ categories, then distinguish which arguments extend to other abelian categories.
 
 - [Homotopy equivalence](chain-homotopy-equivalence.md)
 - [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
+- [Characterizations of K-projective complexes](k-projective-characterizations.md)
+- [Characterizations of K-injective complexes](k-injective-characterizations.md)
+- [K-projective resolutions in abelian categories with exact direct limits and enough projectives](k-projective-resolutions-with-exact-direct-limits.md)
+- [K-injective resolutions of module complexes](k-injective-resolutions-of-module-complexes.md)
+- [K-injective resolutions of sheaf complexes](k-injective-resolutions-of-sheaf-complexes.md)
 
 ## Sources
 
