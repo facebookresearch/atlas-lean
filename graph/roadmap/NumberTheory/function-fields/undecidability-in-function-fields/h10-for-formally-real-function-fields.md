@@ -1,22 +1,27 @@
 # Hilbert's tenth problem for formally real function fields
 
-Let $k$ be a formally real [field](../../../Algebra/rings-and-fields/field.md), and let $K$ be a finitely generated transcendental extension of $k$ which is also formally real. Then there is a Diophantine ring in $K^2$, isomorphic to $\mathbb{Z}$. In particular, the Diophantine theory of $K$ is undecidable.
+Let $k$ be a [formally real](../../../Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/formal-reality.md) [field](../../../Algebra/rings-and-fields/field.md), and let $K$ be a finitely generated transcendental extension of $k$ which is also formally real. Then there is a Diophantine ring in $K^2$, isomorphic to $\mathbb{Z}$. In particular, the Diophantine theory of $K$ is [undecidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Depends on
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
+- [Formal reality from vanishing sums of nonzero squares](../../../Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/formal-reality.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Positive-rank elliptic curves and Diophantine dense constants in function fields](diophantine-dense-constants-in-function-fields.md)
+- [Diophantine dense sets of constants in function fields of characteristic zero](diophantine-dense-constants-in-function-fields.md)
 
 ## Expansion
 
-- Prove that there is a ring $\Lambda$ isomorphic to $\mathbb{Z}$ with $\Lambda \subset A^2$, where $A$ is the local ring of the closed point $q$ (Section 10).
-- Prove that $\Lambda$ is Diophantine in $K^2$ (Proposition 10.2).
-- Prove that if $X$ is an additive subgroup of $\mathcal{O}$ containing all $u(z_1)u(z_2)$ with $z_1, z_2 \in \Lambda$ and with $X \cap \mathfrak{m}$ relatively Diophantine in $X$, then the multiplication on $\Lambda$ is relatively Diophantine (Section 9).
-- Prove that a positive definite rational function in one variable over $\mathbb{Q}$ is a sum of five squares (used without proof in arXiv:math/0409103v3, proof of Theorem 11.2, citing Pourchet).
+- Define Diophantine rings in $\mathcal{O}^n$ with constants from a subring $R$ of a ring $\mathcal{O}$: subsets of $\mathcal{O}^n$, [Diophantine](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md) with coefficients from $R$, with a ring structure whose addition and multiplication have Diophantine graphs and whose unit is a Diophantine element (Moret-Bailly, Section 2.7).
+- Define the Diophantine theory of a field: the set of true positive-existential sentences in the language of rings with constants (Moret-Bailly, Section 1).
+- Prove that the function field $K$ of a smooth projective geometrically connected curve $C$ over a field $k$ is formally real if and only if $C$ has a closed point with formally real residue field (used without proof in Moret-Bailly, proof of Theorem 11.2).
+- Prove that for every smooth projective geometrically connected curve $C$ over a field $k$ of characteristic zero, with function field $K$, and every closed point $q$ of $C$ with local ring $A$, there are $f \in K$ with a simple zero at $q$ and a subset $\Lambda \subset A^2$, Diophantine in $K^2$ with coefficients from $A_0 = \mathbb{Q}[f]_{(f)}$, with a ring structure isomorphic to $\mathbb{Z}$ whose addition is Diophantine, such that the multiplication of $\Lambda$ is Diophantine whenever the maximal ideal $f A_0$ of $A_0 = \mathbb{Q}[f]_{(f)}$ is the intersection of $A_0$ with a subset of $K$ that is Diophantine with coefficients from $A_0$ (Moret-Bailly, Sections 9 and 10).
+- Prove that if a closed point $q$ of a smooth projective geometrically connected curve over a field has formally real residue field, then no element of the function field with negative odd order at $q$ is a sum of squares in the function field (used without proof in Moret-Bailly, proof of Theorem 11.2).
+- Prove that every rational function in one variable over $\mathbb{Q}$ that is a sum of squares of rational functions over $\mathbb{Q}$ is a sum of five such squares (used without proof in Moret-Bailly, proof of Theorem 11.2, citing Pourchet).
+- Prove that if a ring $\mathcal{O}$ contains, for some $n$, a Diophantine ring in $\mathcal{O}^n$ with constants from a subring $R$ that is isomorphic to $\mathbb{Z}$, then the positive-existential theory of $\mathcal{O}$ in the language of rings with constants from $R$ is undecidable (Moret-Bailly, Section 2.7).
 
 ## Sources
 
-- Laurent Moret-Bailly, *Elliptic curves and Hilbert's tenth problem for algebraic function fields over real and $p$-adic fields*, J. Reine Angew. Math. 587 (2005), 77–143, https://doi.org/10.1515/crll.2005.2005.587.77; Theorem 11.2 of arXiv:math/0409103v3.
+- Laurent Moret-Bailly, *Elliptic curves and Hilbert's tenth problem for algebraic function fields over real and $p$-adic fields*, J. Reine Angew. Math. 587 (2005), 77–143, https://doi.org/10.1515/crll.2005.2005.587.77; arXiv:math/0409103v3, Theorem 11.2 and its proof.

@@ -26,9 +26,9 @@ In particular, in cases 2 and 3 there is no algorithm that takes a polynomial $F
 
 ## Expansion
 
-- Prove that there is a Diophantine ring $\Lambda \subset A^2$ isomorphic to $\mathbb{Z}$, where $A$ is the semilocal ring of a nonempty effective divisor on a curve (Theorem 10.3).
-- Prove that to prove part 1, one may assume $V$ is a smooth projective geometrically connected curve (Introduction).
-- Prove that there is a Diophantine ring $\Lambda \subset K^d$ for some $d$, isomorphic to $\mathbb{Z}$, where $p$ is an odd prime, $k$ is a subfield of a finite extension of $\mathbb{Q}_p$, and $K$ is a finitely generated transcendental extension of $k$ (Theorem 12.1).
+- Prove that for every smooth projective geometrically connected curve $C$ over a field $k$ of characteristic zero and every finite nonempty set $Q$ of closed points of $C$, with $A$ the semilocal ring of $C$ at $Q$, there are a subring $A_0 \subset A$ isomorphic to the local ring of $\mathbb{Q}[t]$ at $t$ and a Diophantine ring $\Lambda \subset A^2$ with constants from $A_0$, isomorphic to $\mathbb{Z}$ (Moret-Bailly, Theorem 10.3).
+- Prove that for every odd prime $p$, every subfield $k$ of a finite extension of $\mathbb{Q}_p$ and every finitely generated transcendental extension $K$ of $k$, there is a Diophantine ring $\Lambda \subset K^d$ for some $d$, isomorphic to $\mathbb{Z}$ (Moret-Bailly, Theorem 12.1).
+- Prove that if a ring $\mathcal{O}$ contains, for some $n$, a Diophantine ring in $\mathcal{O}^n$ with constants from a subring $R$ that is isomorphic to $\mathbb{Z}$, then the positive-existential theory of $\mathcal{O}$ in the language of rings with constants from $R$ is undecidable (Moret-Bailly, Section 2.7).
 
 ## Sources
 
