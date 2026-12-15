@@ -15,4 +15,4 @@ open MeasureTheory InformationTheory
 example (p : PMF ℕ) (hp : Antitone p) :
     p.toMeasure.real {i | (2:ℝ) ^ (-(1/2:ℝ)) ≤ (p i).toReal} ≤
       p.toMeasure.real {i | (Nat.log 2 (i+1) : ℝ) ≤ 1/2} :=
-  (rank_length_information_tails (s := 1) p hp (by norm_num : (0:ℝ) ≤ 1/2)).1
+  (rank_length_information_tails p hp (by norm_num : (0:ℝ) ≤ 1/2) (by norm_num : (0:ℝ) < 1)).1

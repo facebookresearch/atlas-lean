@@ -27,7 +27,7 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, §10.1, Theorem 10.4, pp. 200–201; the rank length is Theorem 10.2(1).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem rank_length_information_tails (p : PMF ℕ) (hp : Antitone p) {k s : ℝ}
-    (hk : 0 ≤ k) :
+    (hk : 0 ≤ k) (_hs : 0 < s) :
     let F := fun t : ℝ => p.toMeasure.real {i | (2:ℝ) ^ (-t) ≤ (p i).toReal}
     let G := p.toMeasure.real {i | (Nat.log 2 (i+1) : ℝ) ≤ k}
     F k ≤ G ∧ G ≤ F (k+s) + (2:ℝ) ^ (1-s) := by
