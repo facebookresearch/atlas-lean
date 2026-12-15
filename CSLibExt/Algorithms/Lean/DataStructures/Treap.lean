@@ -796,6 +796,48 @@ public theorem valid_merge {κ : Type u} {ν : Type v} [LinearOrder κ]
   ⟨ordered_merge left right hLeft.1 hRight.1 hSeparated,
     heapOrdered_merge left right hLeft.2 hRight.2⟩
 
+/-- **Treap insertion preserves key order.**
+Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
+(at every node each key of the left subtree is less than the node's key and the node's key is less
+than each key of the right subtree); no heap condition on priorities is assumed. Then for every key
+$k$, value $v$ and priority $p \in \mathbb{N}$, the tree obtained from $t$ by inserting key $k$ with
+value $v$ and priority $p$ (split the tree at $k$, drop any entry stored at $k$, merge the part
+below $k$ with the single node $(k, v, p)$, then merge the result with the part above $k$, all
+merges guided by priority) is again ordered by key. -/
+public theorem ordered_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
+    (hOrdered : Ordered tree) : Ordered (insert key value priority tree) := by
+  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
+  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
+  have hSingleton : Ordered (.node .empty key value priority .empty : Tree κ ν) := by
+    simp [Ordered, AllNodes]
+  refine ordered_merge _ _ (ordered_merge _ _ hLess hSingleton ?_) hGreater ?_
+  · intro leftKey hLeftKey rightKey hRightKey
+    obtain rfl : rightKey = key := by simpa using hRightKey
+    exact allNodes_key_iff.mp hBelow leftKey hLeftKey
+  · intro leftKey hLeftKey rightKey hRightKey
+    rcases (memKey_merge _ _).mp hLeftKey with hLess | hRoot
+    · exact lt_trans (allNodes_key_iff.mp hBelow leftKey hLess)
+        (allNodes_key_iff.mp hAbove rightKey hRightKey)
+    · obtain rfl : leftKey = key := by simpa using hRoot
+      exact allNodes_key_iff.mp hAbove rightKey hRightKey
+
+/-- **Treap deletion preserves key order.**
+Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
+(at every node each key of the left subtree is less than the node's key and the node's key is less
+than each key of the right subtree); no heap condition on priorities is assumed. Then for every key
+$k$, the tree obtained from $t$ by erasing $k$ (split the tree at $k$, drop any entry stored at $k$,
+and merge the part below $k$ with the part above $k$, guided by priority) is again ordered by key.
+-/
+public theorem ordered_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
+    {key : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
+    Ordered (erase key tree) := by
+  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
+  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
+  exact ordered_merge _ _ hLess hGreater fun leftKey hLeftKey rightKey hRightKey =>
+    lt_trans (allNodes_key_iff.mp hBelow leftKey hLeftKey)
+      (allNodes_key_iff.mp hAbove rightKey hRightKey)
+
 /-- **Inserting into a treap preserves validity.** Let the keys come from a linear order. If a
 tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
 priorities are in min-heap order, then for every key $k$, value $v$ and natural-number
@@ -804,34 +846,11 @@ valid treap. -/
 public theorem valid_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
     {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
     (hValid : Valid tree) : Valid (insert key value priority tree) := by
-  let result := split key tree
-  have hSplit := valid_split (pivot := key) hValid
-  have hBounds := split_bounds (pivot := key) hValid.1
-  have hSingleton : Valid (.node .empty key value priority .empty : Tree κ ν) := by
-    simp [Valid, Ordered, HeapOrdered, AllNodes]
-  have hLessSingleton :
-      Separated result.less (.node .empty key value priority .empty) := by
-    intro leftKey hLeftKey rightKey hRightKey
-    have hRightEq : rightKey = key := by simpa using hRightKey
-    subst rightKey
-    exact (allNodes_key_iff.mp hBounds.1) leftKey hLeftKey
-  have hFirstValid :
-      Valid (merge result.less (.node .empty key value priority .empty)) :=
-    valid_merge hSplit.1 hSingleton hLessSingleton
-  have hFirstGreater :
-      Separated (merge result.less (.node .empty key value priority .empty))
-        result.greater := by
-    intro leftKey hLeftKey rightKey hRightKey
-    rcases (memKey_merge result.less
-      (.node .empty key value priority .empty)).mp hLeftKey with hLess | hRoot
-    · exact lt_trans ((allNodes_key_iff.mp hBounds.1) leftKey hLess)
-        ((allNodes_key_iff.mp hBounds.2) rightKey hRightKey)
-    · have hLeftEq : leftKey = key := by simpa using hRoot
-      subst leftKey
-      exact (allNodes_key_iff.mp hBounds.2) rightKey hRightKey
-  change Valid (merge (merge result.less (.node .empty key value priority .empty))
-    result.greater)
-  exact valid_merge hFirstValid hSplit.2 hFirstGreater
+  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
+  have hSingleton : HeapOrdered (.node .empty key value priority .empty : Tree κ ν) := by
+    simp [HeapOrdered, AllNodes]
+  exact ⟨ordered_insert hValid.1,
+    heapOrdered_merge _ _ (heapOrdered_merge _ _ hLess hSingleton) hGreater⟩
 
 /-- **Erasing from a treap preserves validity.** Let the keys come from a linear order. If a
 tree is a valid treap, that is, its keys are in strict binary-search-tree order and its
@@ -840,15 +859,8 @@ it is again a valid treap. -/
 public theorem valid_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
     {key : κ} {tree : Tree κ ν} (hValid : Valid tree) :
     Valid (erase key tree) := by
-  let result := split key tree
-  have hSplit := valid_split (pivot := key) hValid
-  have hBounds := split_bounds (pivot := key) hValid.1
-  have hSeparated : Separated result.less result.greater := by
-    intro leftKey hLeftKey rightKey hRightKey
-    exact lt_trans ((allNodes_key_iff.mp hBounds.1) leftKey hLeftKey)
-      ((allNodes_key_iff.mp hBounds.2) rightKey hRightKey)
-  change Valid (merge result.less result.greater)
-  exact valid_merge hSplit.1 hSplit.2 hSeparated
+  obtain ⟨hLess, hGreater⟩ := heapOrdered_split (pivot := key) hValid.2
+  exact ⟨ordered_erase hValid.1, heapOrdered_merge _ _ hLess hGreater⟩
 
 /-- **Treap inorder contents split at a pivot.** Let the keys come from a linearly ordered type,
 let $t$ be a tree and $k$ a pivot key, and let splitting $t$ at $k$ produce a lower tree $L$, an
@@ -869,11 +881,7 @@ public theorem contents_split {κ : Type u} {ν : Type v} [LinearOrder κ]
       · simp [split, hKey, hPivot, contents_node, ihLeft, List.append_assoc]
       · have hEq : key = pivot := le_antisymm (le_of_not_gt hPivot) (le_of_not_gt hKey)
         subst key
-        simp only [split, contents, contentsAux]
-        rw [← List.singleton_append, contentsAux_append]
-        conv_lhs => rw [← List.nil_append [(pivot, value)], contentsAux_append]
-        rw [List.append_assoc, List.singleton_append]
-        simp
+        simp [split, contents_node]
 
 /-- **Treap inorder contents after insertion.** Let the keys come from a linearly ordered type,
 let $t$ be a tree, $k$ a key, $v$ a value and $n$ a natural-number priority, and let $L$ and $G$
@@ -930,37 +938,16 @@ public theorem lookup_erase_eq_none {κ : Type u} {ν : Type v} [LinearOrder κ]
         key_mem_contents.mp ⟨value, hGreater⟩
       exact (lt_irrefl key ((allNodes_key_iff.mp hBounds.2) key hKeyMem)).elim
 
-/-- Insertion preserves strict key ordering, without assuming heap order. -/
-public theorem ordered_insert {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
-    (hOrdered : Ordered tree) : Ordered (insert key value priority tree) := by
-  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
-  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
-  have hSingleton : Ordered (.node .empty key value priority .empty : Tree κ ν) := by
-    simp [Ordered, AllNodes]
-  refine ordered_merge _ _ (ordered_merge _ _ hLess hSingleton ?_) hGreater ?_
-  · intro leftKey hLeftKey rightKey hRightKey
-    obtain rfl : rightKey = key := by simpa using hRightKey
-    exact allNodes_key_iff.mp hBelow leftKey hLeftKey
-  · intro leftKey hLeftKey rightKey hRightKey
-    rcases (memKey_merge _ _).mp hLeftKey with hLess | hRoot
-    · exact lt_trans (allNodes_key_iff.mp hBelow leftKey hLess)
-        (allNodes_key_iff.mp hAbove rightKey hRightKey)
-    · obtain rfl : leftKey = key := by simpa using hRoot
-      exact allNodes_key_iff.mp hAbove rightKey hRightKey
-
-/-- Deletion preserves strict key ordering, without assuming heap order. -/
-public theorem ordered_erase {κ : Type u} {ν : Type v} [LinearOrder κ]
-    {key : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) :
-    Ordered (erase key tree) := by
-  obtain ⟨hLess, hGreater⟩ := ordered_split (pivot := key) hOrdered
-  obtain ⟨hBelow, hAbove⟩ := split_bounds (pivot := key) hOrdered
-  exact ordered_merge _ _ hLess hGreater fun leftKey hLeftKey rightKey hRightKey =>
-    lt_trans (allNodes_key_iff.mp hBelow leftKey hLeftKey)
-      (allNodes_key_iff.mp hAbove rightKey hRightKey)
-
-/-- On an ordered tree, inserting `key` does not change the lookup of any other
-key `query ≠ key`. -/
+/-- **Treap insertion does not change the lookup of other keys.**
+Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
+(at every node each key of the left subtree is less than the node's key and the node's key is less
+than each key of the right subtree); no heap condition on priorities is assumed. For all keys $q \ne
+k$, every value $v$ and every priority $p \in \mathbb{N}$, looking up $q$ in the tree obtained from
+$t$ by inserting key $k$ with value $v$ and priority $p$ (split the tree at $k$, drop any entry
+stored at $k$, merge the part below $k$ with the single node $(k, v, p)$, then merge the result with
+the part above $k$, all merges guided by priority) returns the same optional value as looking up $q$
+in $t$. Lookup follows the search-tree comparisons and returns the value stored with the key, or
+nothing. -/
 public theorem lookup_insert_ne {κ : Type u} {ν : Type v} [LinearOrder κ]
     {query key : κ} {value : ν} {priority : Nat} {tree : Tree κ ν}
     (hOrdered : Ordered tree) (hNe : query ≠ key) :
@@ -970,8 +957,13 @@ public theorem lookup_insert_ne {κ : Type u} {ν : Type v} [LinearOrder κ]
     contents_insert, contents_split key tree]
   simp [hNe, Ne.symm hNe]
 
-/-- On an ordered tree, erasing `key` does not change the lookup of any other
-key `query ≠ key`. -/
+/-- **Treap deletion does not change the lookup of other keys.**
+Let the keys come from a linearly ordered type and let $t$ be a treap tree that is ordered by key
+(at every node each key of the left subtree is less than the node's key and the node's key is less
+than each key of the right subtree); no heap condition on priorities is assumed. For all keys $q \ne
+k$, looking up $q$ in the tree obtained from $t$ by erasing $k$ (split the tree at $k$, drop any
+entry stored at $k$, and merge the part below $k$ with the part above $k$, guided by priority)
+returns the same optional value as looking up $q$ in $t$. -/
 public theorem lookup_erase_ne {κ : Type u} {ν : Type v} [LinearOrder κ]
     {query key : κ} {tree : Tree κ ν} (hOrdered : Ordered tree) (hNe : query ≠ key) :
     lookup query (erase key tree) = lookup query tree := by
@@ -980,12 +972,25 @@ public theorem lookup_erase_ne {κ : Type u} {ν : Type v} [LinearOrder κ]
     contents_erase, contents_split key tree]
   simp [Ne.symm hNe]
 
-/-- Forget values and priorities, keeping the keys in the shape of the treap. -/
+/-- **Key tree of a treap.**
+Let $\kappa$ be a type of keys and $\nu$ a type of values; a treap tree is empty or a node made of a
+left subtree, a key, a value, a natural-number priority and a right subtree. The key tree of a treap
+tree $t$ is the binary tree of the same shape that keeps only the keys: the empty treap tree goes to
+the empty binary tree, and a node with left subtree $L$, key $k$, any value and any priority, and
+right subtree $R$ goes to the binary-tree node with key $k$ whose left and right subtrees are the
+key trees of $L$ and $R$. Values and priorities are forgotten. -/
 public def keyTree {κ : Type u} {ν : Type v} : Tree κ ν → BinaryTree κ
   | .empty => .nil
   | .node left key _ _ right => .node key (keyTree left) (keyTree right)
 
-/-- Forget keys and values, keeping the priorities in the shape of the treap. -/
+/-- **Priority tree of a treap.**
+Let $\kappa$ be a type of keys and $\nu$ a type of values; a treap tree is empty or a node made of a
+left subtree, a key, a value, a natural-number priority and a right subtree. The priority tree of a
+treap tree $t$ is the binary tree of natural numbers of the same shape that keeps only the
+priorities: the empty treap tree goes to the empty binary tree, and a node with left subtree $L$,
+any key and value, priority $p$ and right subtree $R$ goes to the binary-tree node with key $p$
+whose left and right subtrees are the priority trees of $L$ and $R$. Keys and values are forgotten.
+-/
 public def priorityTree {κ : Type u} {ν : Type v} : Tree κ ν → BinaryTree Nat
   | .empty => .nil
   | .node left _ _ priority right =>
@@ -1017,8 +1022,9 @@ priority trees of the children below it. -/
       .node priority (priorityTree left) (priorityTree right) :=
   rfl
 
-/-- `AllNodes` of a predicate on keys is `BinarySearchTree.All` of that predicate
-on the key tree. -/
+/-- **A predicate on keys holds at every treap node exactly when it holds on the key tree.**
+For every predicate $P$ on keys and every treap tree $t$, $P(k)$ holds for the key $k$ of every node
+of $t$ if and only if $P$ holds at every key of the key tree of $t$. -/
 public theorem allNodes_keyTree {κ : Type u} {ν : Type v} {p : κ → Prop}
     {tree : Tree κ ν} :
     AllNodes (fun key _ _ => p key) tree ↔ BinarySearchTree.All p (keyTree tree) := by
@@ -1027,8 +1033,10 @@ public theorem allNodes_keyTree {κ : Type u} {ν : Type v} {p : κ → Prop}
   | node left key value priority right ihLeft ihRight =>
     exact and_congr ihLeft (and_congr Iff.rfl ihRight)
 
-/-- `AllNodes` of a predicate on priorities is `BinarySearchTree.All` of that
-predicate on the priority tree. -/
+/-- **A predicate on priorities holds at every treap node exactly when it holds on the priority
+tree.**
+For every predicate $P$ on natural numbers and every treap tree $t$, $P(p)$ holds for the priority
+$p$ of every node of $t$ if and only if $P$ holds at every key of the priority tree of $t$. -/
 public theorem allNodes_priorityTree {κ : Type u} {ν : Type v} {p : Nat → Prop}
     {tree : Tree κ ν} :
     AllNodes (fun _ _ priority => p priority) tree ↔
@@ -1038,7 +1046,10 @@ public theorem allNodes_priorityTree {κ : Type u} {ν : Type v} {p : Nat → Pr
   | node left key value priority right ihLeft ihRight =>
     exact and_congr ihLeft (and_congr Iff.rfl ihRight)
 
-/-- A key belongs to a treap exactly when it belongs to the key tree. -/
+/-- **Treap key membership is membership in the key tree.**
+For every key $k$ and every treap tree $t$, $k$ is stored at some node of $t$ if and only if $k$ is
+a member (the key of some node) of the key tree of $t$. Both memberships are structural and use no
+ordering. -/
 public theorem mem_keyTree {κ : Type u} {ν : Type v} {key : κ} {tree : Tree κ ν} :
     key ∈ tree ↔ key ∈ keyTree tree := by
   induction tree with
@@ -1046,8 +1057,11 @@ public theorem mem_keyTree {κ : Type u} {ν : Type v} {key : κ} {tree : Tree �
   | node left rootKey value priority right ihLeft ihRight =>
     exact or_congr ihLeft (or_congr Iff.rfl ihRight)
 
-/-- A treap is ordered by key exactly when its key tree satisfies
-`BinarySearchTree.Ordered`. -/
+/-- **A treap is ordered by key exactly when its key tree is a binary search tree.**
+Let the keys carry a relation $<$ (no order axioms assumed). A treap tree $t$ is ordered by key (at
+every node each key of the left subtree is less than the node's key and the node's key is less than
+each key of the right subtree) if and only if the key tree of $t$ is an ordered binary search tree
+for $<$. -/
 public theorem ordered_keyTree {κ : Type u} {ν : Type v} [LT κ] {tree : Tree κ ν} :
     Ordered tree ↔ BinarySearchTree.Ordered (keyTree tree) := by
   induction tree with
@@ -1056,8 +1070,11 @@ public theorem ordered_keyTree {κ : Type u} {ν : Type v} [LT κ] {tree : Tree 
     exact and_congr ihLeft
       (and_congr ihRight (and_congr allNodes_keyTree allNodes_keyTree))
 
-/-- A treap is heap-ordered by priority exactly when its priority tree satisfies
-`CartesianTree.HeapOrdered`. -/
+/-- **A treap is heap-ordered exactly when its priority tree is a min-heap.**
+A treap tree $t$ is heap-ordered (the priority of every node is at most the priority of every node
+in its left and right subtrees) if and only if the priority tree of $t$ is min-heap ordered for the
+usual order $\le$ on natural numbers: at every node its key is at most every key in its left and
+right subtrees. -/
 public theorem heapOrdered_priorityTree {κ : Type u} {ν : Type v} {tree : Tree κ ν} :
     HeapOrdered tree ↔ CartesianTree.HeapOrdered (priorityTree tree) := by
   induction tree with

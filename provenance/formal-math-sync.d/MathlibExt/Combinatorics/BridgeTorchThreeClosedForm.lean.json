@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"backport": "pending", "disposition": "diverged", "path": "MathlibExt/Combinatorics/BridgeTorchThreeClosedForm.lean", "published_sha256": "ba9afb45a9fd9fceb7176c4ce028be19086cc4e41476e6b3754471a0099c4fc9", "rationale": "Moved `bridgeTime_three_closed_form` from WantedExt/Combinatorics/BridgeTorchGeneralizationsWanted.lean when proved, preserving its name, statement, and docstring. The upstream commit and body digest identify the original Wanted module, not a separate upstream proof file.", "upstream_commit": "c35b5b5827a8b14314a48a24dd7f901ac3ee8bcb", "upstream_sha256": "68f839ef9a8d652ba3dec56cefe70e03ed3cb94b8c50399ba95909eea4723119"}
-  ]
-}

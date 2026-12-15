@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/MaximumInducedMatchingDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "af91a169f46ce4c4e95e36189dbc6dbb6b39a96178412dbd595a7faeab0d11bb", "rationale": "Moved `MaximumInducedMatchingInstance`, `WellFormed`, `MaximumInducedMatchingFeasible`, `maximumInducedMatchingDec` from WantedExt/Complexity/NPComplete/MaximumInducedMatchingWanted.lean, preserving their names and definitions. Also: add a module docstring naming the wanted module the definitions come from."}
-  ]
-}

@@ -434,6 +434,44 @@ section Top
 
 variable {L : Layout} {n1 ac k1 ea : ℕ}
 
+/-- **Run of a descending clause chain of the accept generator.** Fix counter values $F$, labels
+$e(i)$ for $i \in \mathbb{N}$ and $x$, output words $w(i)$ for $i \in \mathbb{N}$ and $p$, and
+$m, V, C \in \mathbb{N}$; every run below starts and ends with counters $F$. Write
+$B(V) = V(3V + 6) + 10V + 13$. Suppose that for every $i < m$, output $o$ and state $v$, the
+generator runs in at most $B(V)$ steps from $e(i)$ with state $v$ and output $o$ to $x$ if $i = 0$
+and to $e(i - 1)$ otherwise, with state false and output $w(i)\,o$; and that for every output $o$
+it runs in at most $C$ steps from $x$ with state false and output $o$ to $\mathrm{done}$ with state
+false and output $p\,o$. Then for every $i < m$, output $o$ and state $v$, it runs in at most
+$(i + 1)B(V) + C$ steps from $e(i)$ with state $v$ and output $o$ to $\mathrm{done}$ with state
+false and output $p\,w(0) w(1) \cdots w(i)\,o$. -/
+private theorem chain_run {V m C : ℕ} (F : CK → ℕ) (entry : ℕ → GL n1 L.g) (exit : GL n1 L.g)
+    (w : ℕ → List Bool) (pre : List Bool)
+    (hstep : ∀ i, i < m → ∀ (o : List Bool) (v : Bool),
+      RunLe (prog L n1 ac k1 ea) (clauseB V) ⟨some (entry i), v, st F o⟩
+        ⟨some (if i = 0 then exit else entry (i - 1)), false, st F (w i ++ o)⟩)
+    (htail : ∀ o : List Bool, RunLe (prog L n1 ac k1 ea) C ⟨some exit, false, st F o⟩
+      ⟨some .done, false, st F (pre ++ o)⟩) :
+    ∀ i, i < m → ∀ (o : List Bool) (v : Bool),
+      RunLe (prog L n1 ac k1 ea) ((i + 1) * clauseB V + C) ⟨some (entry i), v, st F o⟩
+        ⟨some .done, false, st F (pre ++ (List.range (i + 1)).flatMap w ++ o)⟩ := by
+  intro i
+  induction i with
+  | zero =>
+      intro hi o v
+      have r := hstep 0 hi o v
+      simp only [ite_true] at r
+      refine Bud.start (r.bud ((htail (w 0 ++ o)).bud (Bud.fin ?_ ?_)))
+      · omega
+      · simp only [zero_add, List.range_one, List.flatMap_singleton, List.append_assoc]
+  | succ i ih =>
+      intro hi o v
+      have r := hstep (i + 1) hi o v
+      simp only [Nat.add_one_ne_zero, ite_false, Nat.add_sub_cancel] at r
+      refine Bud.start (r.bud ((ih (by omega) (w (i + 1) ++ o) false).bud (Bud.fin ?_ ?_)))
+      · rw [Nat.succ_mul (i + 1)]; omega
+      · rw [List.range_succ (n := i + 1), List.flatMap_append, List.flatMap_singleton]
+        simp only [List.append_assoc]
+
 /-- **Run of the code-clause chain of the accept generator.** Let $F$ assign values to the
 counters of the accept generator (for layout $L$ and parameters $n_1$, $\mathrm{ac}$, $k_1$,
 $\mathrm{ea}$) such that the scratch counters $Q$, $\mathrm{tmp}$, $\mathrm{md}$, $c_1$, $c_2$
@@ -450,31 +488,13 @@ theorem codes_run {V : ℕ} (F : CK → ℕ) (hF : Rest F) (hV : F .Vc = V) (hP 
       RunLe (prog L n1 ac k1 ea) ((u + 1) * clauseB V) ⟨some (GL.codeFrom u), v, st F o⟩
         ⟨some .done, false, st F ((List.range (u + 1)).flatMap
           (fun u => encodeClause (denseClause V [(F .TW + u, decide (u = ac))])) ++ o)⟩ := by
-  intro u
-  induction u with
-  | zero =>
-      intro hu o v
-      have r := clause_run (L := L) (n1 := n1) (ac := ac) (k1 := k1) (ea := ea) (.code ⟨0,
-          hu⟩) F hF hV hP
-        (by simp only [AK.bc, AK.off]; omega) o v
+  have h := chain_run (L := L) (k1 := k1) (ea := ea) (m := n1) (C := 0) F GL.codeFrom .done
+    (fun u => encodeClause (denseClause V [(F .TW + u, decide (u = ac))])) []
+    (fun u hu o v => by
       rw [GL.codeFrom_of_lt hu]
-      simpa [GL.nextC, AK.bc, AK.off, AK.sg] using r
-  | succ u ih =>
-      intro hu o v
-      have r := clause_run (L := L) (n1 := n1) (ac := ac) (k1 := k1) (ea := ea) (.code ⟨u + 1,
-          hu⟩) F hF
-        hV hP (by simp only [AK.bc, AK.off]; omega) o v
-      simp only [GL.nextC, AK.bc, AK.off, AK.sg, Nat.add_one_ne_zero, ite_false,
-        Nat.add_sub_cancel] at r
-      rw [GL.codeFrom_of_lt hu]
-      refine Bud.start (r.bud ?_)
-      have := ih (by omega) (encodeClause (denseClause V [(F .TW + (u + 1),
-          decide (u + 1 = ac))]) ++ o)
-        false
-      rw [List.range_succ (n := u + 1), List.flatMap_append, List.flatMap_singleton,
-        List.append_assoc]
-      refine this.bud (Bud.fin ?_ rfl)
-      rw [Nat.succ_mul (u + 1)]; omega
+      exact clause_run (.code ⟨u, hu⟩) F hF hV hP (by simp only [AK.bc, AK.off]; omega) o v)
+    (fun o => ⟨0, Nat.le_refl 0, Run.zero ⟨some (.done : GL n1 L.g), false, st F o⟩⟩)
+  simpa only [Nat.add_zero, List.nil_append] using h
 
 theorem codeStart_run {V : ℕ} (F : CK → ℕ) (hF : Rest F) (hV : F .Vc = V) (hP : F .P = 0)
     (hlt : F .TW + n1 ≤ V) (o : List Bool) :
@@ -512,37 +532,14 @@ theorem cells_run {V : ℕ} (F : CK → ℕ) (hF : Rest F) (hV : F .Vc = V) (hP 
           (fun u => encodeClause (denseClause V [(F .TW + u, decide (u = ac))])) ++
           (List.range (x + 1)).flatMap
           (fun x => encodeClause (denseClause V [(F .CB + x, decide (x = ea))])) ++ o)⟩ := by
-  intro x
-  induction x with
-  | zero =>
-      intro hx o v
-      have r := clause_run (L := L) (n1 := n1) (ac := ac) (k1 := k1) (ea := ea) (.cell ⟨0,
-          hx⟩) F hF hV hP
-        (by simp only [AK.bc, AK.off]; omega) o v
+  exact chain_run (L := L) (ac := ac) (k1 := k1) (m := L.g) F GL.cellFrom GL.codeStart
+    (fun x => encodeClause (denseClause V [(F .CB + x, decide (x = ea))]))
+    ((List.range n1).flatMap
+      (fun u => encodeClause (denseClause V [(F .TW + u, decide (u = ac))])))
+    (fun x hx o v => by
       rw [GL.cellFrom_of_lt hx]
-      simp only [GL.nextC, AK.bc, AK.off, AK.sg, ite_true] at r
-      refine Bud.start (r.bud ?_)
-      have := codeStart_run (L := L) (ac := ac) (k1 := k1) (ea := ea) F hF hV hP hlt
-        (encodeClause (denseClause V [(F .CB + 0, decide (0 = ea))]) ++ o)
-      simp only [zero_add, List.range_one, List.flatMap_singleton, List.append_assoc] at this ⊢
-      refine this.bud (Bud.fin ?_ rfl)
-      omega
-  | succ x ih =>
-      intro hx o v
-      have r := clause_run (L := L) (n1 := n1) (ac := ac) (k1 := k1) (ea := ea) (.cell ⟨x + 1,
-          hx⟩) F hF
-        hV hP (by simp only [AK.bc, AK.off]; omega) o v
-      simp only [GL.nextC, AK.bc, AK.off, AK.sg, Nat.add_one_ne_zero, ite_false,
-        Nat.add_sub_cancel] at r
-      rw [GL.cellFrom_of_lt hx]
-      refine Bud.start (r.bud ?_)
-      have := ih (by omega) (encodeClause (denseClause V [(F .CB + (x + 1),
-          decide (x + 1 = ea))]) ++ o)
-        false
-      rw [List.range_succ (n := x + 1), List.flatMap_append, List.flatMap_singleton]
-      simp only [List.append_assoc] at this ⊢
-      refine this.bud (Bud.fin ?_ rfl)
-      rw [Nat.succ_mul (x + 1)]; omega
+      exact clause_run (.cell ⟨x, hx⟩) F hF hV hP (by simp only [AK.bc, AK.off]; omega) o v)
+    (codeStart_run F hF hV hP hlt)
 
 /-- **Initial counters of the accept generator.** For $T, H \in \mathbb{N}$, the initial counter
 values are $T$ on the counter $\mathrm{Tn}$, $H$ on the counter $\mathrm{Hs}$, and $0$ on every

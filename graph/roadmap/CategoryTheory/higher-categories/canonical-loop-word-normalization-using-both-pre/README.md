@@ -1,0 +1,18 @@
+# Canonical loop-word normalization using both prescribed caps
+
+- [Cancel Tail](cancel-tail.md)
+- [Cancel Tail naturality](cancel-tail-naturality.md)
+- [Cancel Tail naturality iso](cancel-tail-naturality-iso.md)
+- [Cancel Tail positive overlap](cancel-tail-positive-overlap.md)
+- [Cancel Tail negative overlap](cancel-tail-negative-overlap.md)
+- [Signed Cap](signed-cap.md)
+- [Loop Word Value](loop-word-value.md)
+- [Push Comparison](push-comparison.md)
+- [Normalize Word](normalize-word.md)
+- [Push Comparison not push Comparison](push-comparison-not-push-comparison.md)
+- [Push Comparison transport](push-comparison-transport.md)
+- [Normalize Word head cancel](normalize-word-head-cancel.md)
+- [Cancel Step Iso](cancel-step-iso.md)
+- [Normalize Word step](normalize-word-step.md)
+- [Reduced Word Comparison](reduced-word-comparison.md)
+- [Cancel Step Iso eq reduced Word Comparison](cancel-step-iso-eq-reduced-word-comparis.md)

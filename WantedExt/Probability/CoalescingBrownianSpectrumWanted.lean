@@ -62,11 +62,18 @@ theorem_wanted edgeLength_negligible {Ω : ℕ → Type*} [∀ n, MeasurableSpac
     ∀ ε : ℝ, 0 < ε → Tendsto (fun n => P n (scaledLengthTail n ε
       ((D n).branchLength .line (if rightEnd then n - m else 0) m))) atTop (𝓝 0)
 
-/-- Shuai, Theorem 1.1: on the line and on the circle, for each fixed `m ≥ 1`, `n Lₙ,ₘ`
-converges to one in probability. Only each row's law enters this formulation; no coupling
-between different sample sizes is assumed. The real deviation uses `Lₙ,ₘ.toReal`; zero is
-assigned to the finitely many rows `n ≤ m`. Almost-sure finiteness in each proper row
-is the separate assertion `properLength_regular`, not a conclusion of this limit. -/
+/-- **Weak law for the site frequency spectrum of coalescing Brownian motion.** Start `n` coalescing
+Brownian particles from the ordered grid on the line or on the circle (`Drivers n`), and let `Lₙ,ₘ`
+(`totalLength g m`) be the total length of the branches of their genealogy that support exactly `m`
+particles. On the line and on the circle, for each fixed `m ≥ 1`, `n Lₙ,ₘ` converges to one in
+probability. Only each row's law enters this formulation; no coupling between different sample sizes
+is assumed. The real deviation uses `Lₙ,ₘ.toReal`; zero is assigned to the finitely many rows
+`n ≤ m`. Almost-sure finiteness in each proper row is the separate assertion `properLength_regular`,
+not a conclusion of this limit.
+
+Source: Y. Shuai, “The site frequency spectrum for coalescing Brownian motion”, *Stochastic
+Processes and their Applications* 180 (2025), 104521, Theorem 1.1 (numbering of
+arXiv:2308.07533v1). -/
 theorem_wanted totalLength_weakLaw {Ω : ℕ → Type*} [∀ n, MeasurableSpace (Ω n)]
     (P : (n : ℕ) → Measure (Ω n)) [∀ n, IsProbabilityMeasure (P n)]
     (D : ∀ n, Drivers n (P n)) (g : Geometry) {m : ℕ} (hm : 0 < m) :

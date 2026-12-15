@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Complex/SchwarzReflection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fe23bd86ba6eab7fdee25c226db0d281938e35e60f6b1ebdd0d13587b66b6295", "rationale": "Record the ATLAS-side changes already merged in 59e4f9950d98b221258e28b261726b9733f68317 (Restate complex analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "a5af58d014ddbb0aebf2e7ccc429ebbbc7544758f8210688c19c6b91a083009e"}
-  ]
-}

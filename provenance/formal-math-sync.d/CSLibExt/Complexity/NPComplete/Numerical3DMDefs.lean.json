@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Complexity/NPComplete/Numerical3DMDefs.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "adf200bf0c2e8eb41864866f4f83c5d8bae2b454a8bfb0f7d0a4a4672c3edd2b", "rationale": "Moved `Numerical3DMInstance`, `WellFormed`, `Numerical3DMFeasible`, `numerical3DMDec` from WantedExt/Complexity/NPComplete/Numerical3DMWanted.lean, preserving their names and definitions."}
-  ]
-}

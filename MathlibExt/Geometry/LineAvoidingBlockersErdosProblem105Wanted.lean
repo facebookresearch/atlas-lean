@@ -29,7 +29,8 @@ namespace MathlibExt.Geometry.LineAvoidingBlockersErdosProblem105Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #105, https://www.erdosproblems.com/105 (status
-DISPROVED (LEAN)). UnsolvedMath record UM-30006722 (`EP-105`), dataset ulamai/UnsolvedMath v1.8.0.
+DISPROVED (LEAN)). UnsolvedMath record UM-30006722 (`EP-105`), dataset ulamai/UnsolvedMath v1.8.0,
+CC BY 4.0.
 
 `|B| = n - 3` is written `|A| = |B| + 3`, which excludes the degenerate `n < 3`. Lines are `line[ℝ,
 p, q]` for distinct `p, q ∈ A`. Compared with the formal-conjectures statement

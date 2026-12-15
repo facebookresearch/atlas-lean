@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/LaplaceTransform/NewmanTauberian.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f7eb4d3ba1c94fc98c3525143ff2f9e33eb4806127dbfcdadaa9d08c5047a46", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7468d91647eebf14f1dfb36dcd500844f8e68e5239081c06396d638ac851f333"}
-  ]
-}

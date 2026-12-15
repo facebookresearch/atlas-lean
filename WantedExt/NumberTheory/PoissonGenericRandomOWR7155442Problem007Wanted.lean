@@ -27,7 +27,7 @@ namespace MathlibExt.NumberTheory.PoissonGenericRandomOWR7155442Problem007Wanted
 /-!
 Source: V. Becher, open problems session, in Computability Theory, Oberwolfach Reports 18 (2021),
 no. 21, pp. 1178-1179, questions (1) and (2), DOI 10.4171/OWR/2021/21. UnsolvedMath record
-UM-30004673 (`OWR-7155442-007`), dataset ulamai/UnsolvedMath v1.8.0.
+UM-30004673 (`OWR-7155442-007`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Reals are identified with their binary expansions `x : ℕ → Bool`, as in the source. Poisson
 genericity is Rudnick's definition in the precise form of Álvarez-Becher-Mereb, Definition 1 (base

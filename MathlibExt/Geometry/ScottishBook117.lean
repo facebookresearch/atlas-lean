@@ -593,11 +593,11 @@ private lemma false_of_regular_param (p : ℝ → EuclideanSpace ℝ (Fin 3))
 /-! ### The theorem -/
 
 /--
-**Fréchet's Problem 117 has a negative answer.** There is a $1$-periodic continuous
-map $\gamma : \mathbb{R} \to \mathbb{R}^3$, injective on $[0, 1)$, that has an oriented
-tangent at every parameter $t$, such that no $1$-periodic continuous map
-$p : \mathbb{R} \to \mathbb{R}^3$ that is injective on $[0, 1)$ and has the same image
-as $\gamma$ is differentiable at every $t$ with $p'(t) \neq 0$.
+**Negation of Fréchet's Problem 117, as a statement.** There is a $1$-periodic continuous map
+$\gamma : \mathbb{R} \to \mathbb{R}^3$, injective on $[0, 1)$, that has an oriented tangent at every
+parameter $t$, such that no $1$-periodic continuous map $p : \mathbb{R} \to \mathbb{R}^3$ that is
+injective on $[0, 1)$ and has the same image as $\gamma$ is differentiable at every $t$ with
+$p'(t) \neq 0$.
 
 Here $\gamma$ has an oriented tangent at $t$ when there is a unit vector $v$ such that for
 every $\varepsilon > 0$ there is $\delta > 0$ with

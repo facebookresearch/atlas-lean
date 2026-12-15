@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/ODE/MaximalSolution.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "dc70dc859e0b3b6cf87ffe9ae0342733c23b431e7112ff6e1c6cc87632e8f290", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #268). Also: use the successors of deprecated Mathlib declarations (Measure.smul_apply, Measure.add_apply, Set.mem_setOf_eq, enorm lemmas and others). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d74474628ce8f352dc144cd6b7be886aa622753f42b8b1b87b87e17f370418c2"}
-  ]
-}

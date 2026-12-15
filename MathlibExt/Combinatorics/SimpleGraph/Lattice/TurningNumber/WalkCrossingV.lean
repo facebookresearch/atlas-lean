@@ -79,54 +79,26 @@ theorem leftRight_card_eq (d : Fin n → Fin 4) (m : ℤ) :
 /-- A closed walk crosses each vertical line `x = m + 1/2` an even number of times. -/
 theorem vertColCross_even (d : Fin n → Fin 4) (hclosed : ∑ i, stepOf (d i) = 0) (m : ℤ) :
     Even (vertColCross d m) := by
-  classical
-  set Pl : Fin n → Prop := fun k => (pos d k).1 ≤ m ∧ m + 1 ≤ (pos d (k + 1)).1 with hPl
-  set Pr : Fin n → Prop := fun k => m + 1 ≤ (pos d k).1 ∧ (pos d (k + 1)).1 ≤ m with hPr
-  have hiff : ∀ k : Fin n,
-      (isHorizEdge (d k) ∧ min ((pos d k).1) ((pos d (k + 1)).1) = m) ↔ (Pl k ∨ Pr k) := by
-    intro k
-    simp only [hPl, hPr]
-    constructor
-    · rintro ⟨hh, hmin⟩
-      rcases horiz_x_step d hclosed k hh with h | h <;> rw [h] at hmin ⊢ <;> omega
-    · rintro (⟨ha, hb⟩ | ⟨ha, hb⟩)
-      · rcases fst_step_bound d hclosed k with h | h | h
-        · omega
-        · refine ⟨?_, by rw [h]; omega⟩
-          rcases show isVertEdge (d k) ∨ isHorizEdge (d k) from by
-            rcases stepOf_coords (d k) with ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩
-            · exact Or.inr (Or.inl hd)
-            · exact Or.inl (Or.inl hd)
-            · exact Or.inr (Or.inr hd)
-            · exact Or.inl (Or.inr hd) with hvv | hhh
-          · exact absurd (vert_x_const d hclosed k hvv) (by omega)
-          · exact hhh
-        · omega
-      · rcases fst_step_bound d hclosed k with h | h | h
-        · omega
-        · omega
-        · refine ⟨?_, by rw [h]; omega⟩
-          rcases show isVertEdge (d k) ∨ isHorizEdge (d k) from by
-            rcases stepOf_coords (d k) with ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩ | ⟨hd, _⟩
-            · exact Or.inr (Or.inl hd)
-            · exact Or.inl (Or.inl hd)
-            · exact Or.inr (Or.inr hd)
-            · exact Or.inl (Or.inr hd) with hvv | hhh
-          · exact absurd (vert_x_const d hclosed k hvv) (by omega)
-          · exact hhh
-  have hdisj : Disjoint (Finset.univ.filter Pl) (Finset.univ.filter Pr) := by
-    rw [Finset.disjoint_filter]
-    intro k _ hl hr
-    simp only [hPl] at hl; simp only [hPr] at hr; omega
-  have hsplit : (Finset.univ.filter (fun k : Fin n =>
-        isHorizEdge (d k) ∧ min ((pos d k).1) ((pos d (k + 1)).1) = m))
-      = (Finset.univ.filter Pl) ∪ (Finset.univ.filter Pr) := by
-    ext k
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_union]
-    exact hiff k
-  have heq : (Finset.univ.filter Pl).card = (Finset.univ.filter Pr).card := by
-    simp only [hPl, hPr]; exact leftRight_card_eq d m
-  rw [vertColCross, hsplit, Finset.card_union_of_disjoint hdisj, heq]
-  exact ⟨_, rfl⟩
+  -- Turning every step a quarter turn counterclockwise maps `x`-coordinates to
+  -- `y`-coordinates and horizontal steps to vertical ones, so this is `fullLineCross_even`.
+  set d' : Fin n → Fin 4 := fun i => d i + 1 with hd'
+  have hstep : ∀ w : Fin 4, stepOf (w + 1) = (-(stepOf w).2, (stepOf w).1) := by decide
+  have hsum : ∀ s : Finset (Fin n), ∑ i ∈ s, stepOf (d' i)
+      = (-(∑ i ∈ s, stepOf (d i)).2, (∑ i ∈ s, stepOf (d i)).1) := by
+    intro s
+    ext
+    · change AddMonoidHom.fst ℤ ℤ _ = -AddMonoidHom.snd ℤ ℤ _
+      simp [map_sum, hd', hstep]
+    · change AddMonoidHom.snd ℤ ℤ _ = AddMonoidHom.fst ℤ ℤ _
+      simp [map_sum, hd', hstep]
+  have hclosed' : ∑ i, stepOf (d' i) = 0 := by rw [hsum, hclosed]; rfl
+  have hpos : ∀ k, (pos d' k).2 = (pos d k).1 := fun k =>
+    congrArg Prod.snd (hsum (Finset.univ.filter (· < k)))
+  have hvert : ∀ k, isVertEdge (d' k) ↔ isHorizEdge (d k) := fun k =>
+    (by decide : ∀ w : Fin 4, isVertEdge (w + 1) ↔ isHorizEdge w) (d k)
+  have hcross : vertColCross d m = fullLineCross d' m := by
+    simp only [vertColCross, fullLineCross, hpos, hvert]
+  rw [hcross]
+  exact fullLineCross_even d' hclosed' m
 
 end StatMech.Onsager.WalkCrossingV

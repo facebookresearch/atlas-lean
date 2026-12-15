@@ -12,7 +12,7 @@ Source types are from `anthropics/fermats-last-theorem`, commit
 * `Thm_MeasureTheory_integrable_and_integral_withDensity_eq_of_forall_lintegral_subgroup_mul_eq_one.lean`
 * `Thm_MeasureTheory_lintegral_mul_eq_lintegral_mul_of_forall_lintegral_subgroup_mul_eq_one.lean`
 * `Thm_MeasureTheory_lintegral_mul_eq_lintegral_mul_of_forall_mul_eq_of_ae_lintegral_comp_mul_eq_one.lean`
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under Apache 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Source: https://github.com/anthropics/fermats-last-theorem
 The upstream NOTICE also credits Mathlib, copyright its respective authors,

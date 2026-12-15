@@ -19,10 +19,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
-public import Mathlib.Combinatorics.SimpleGraph.Diam
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityDiameterThreeDefs
 
 @[expose] public section
 
@@ -58,32 +55,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev ThreeColorabilityDiameterThreeInstance := ℕ × List (ℕ × ℕ)
-
-/-- The GRAPH COLORING instance with the same graph and bound `K = 3`. -/
-abbrev withThreeColors (i : ThreeColorabilityDiameterThreeInstance) : GraphColoringInstance :=
-  (i.1, i.2, 3)
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (GRAPH
-COLORING's well-formedness), the graph has at least one vertex, and it has diameter at most 3. -/
-def WellFormed (i : ThreeColorabilityDiameterThreeInstance) : Prop :=
-  GraphColoring.WellFormed (withThreeColors i) ∧ 0 < i.1 ∧
-    (Graph (withThreeColors i)).ediam ≤ 3
-
-/-- The graph is properly 3-colorable. -/
-def ThreeColorabilityDiameterThreeFeasible (i : ThreeColorabilityDiameterThreeInstance) : Prop :=
-  GraphColoringFeasible (withThreeColors i)
-
-open Classical in
-/-- 3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3 as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityDiameterThreeDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeColorabilityDiameterThreeInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeColorabilityDiameterThreeFeasible i)
-  | none => false
 
 /-- **3-COLORABILITY OF GRAPHS OF DIAMETER AT MOST 3 belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

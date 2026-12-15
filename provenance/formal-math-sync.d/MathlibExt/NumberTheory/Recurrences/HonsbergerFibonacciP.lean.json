@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/HonsbergerFibonacciP.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bf4aeaa51cb03c989452c2cb455bcc909fe86b50f2c2f9144e77889301021f84", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973) Also: Make the bound-free helpers public: honsberger_uniform_recurrence, honsberger_telescope and honsberger_generic.", "upstream_sha256": "53f02acdf9e6c850468b04273547963f4e9e4d301991f3e3f272621525a8258f"}
-  ]
-}
