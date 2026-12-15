@@ -330,4 +330,14 @@ theorem exists_int_eq_wilsonQuotientZ_and_modEq
         rw [Int.modEq_iff_dvd, hfin]
         exact dvd_neg.mpr hmod1
 
+/-- **The Wilson quotient sum is an integer.** For every natural number $n \ge 1$, Morozov's
+Wilson quotient sum $Z(n)$ is an integer.
+
+Source: Ivan V. Morozov, "On Quotients of a More General
+Theorem of Wilson", Theorem 1. -/
+theorem exists_int_eq_wilsonQuotientZ
+    (n : ℕ) (hn : 1 ≤ n) :
+    ∃ z : ℤ, (z : ℚ) = wilsonQuotientZ n :=
+  (exists_int_eq_wilsonQuotientZ_and_modEq n hn).imp fun _ h ↦ h.1
+
 end MathlibExt.NumberTheory.WilsonQuotientsWanted

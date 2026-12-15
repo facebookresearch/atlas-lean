@@ -4,7 +4,7 @@ Let $L=-\tfrac12\,d^2/dx^2+V$ on the line with a smooth real potential of period
 
 $$\max_{0\le k\le\pi/a} E_n(k)\ \le\ \min_{0\le k\le\pi/a} E_{n+1}(k).$$
 
-Equality allows the two bands to touch; a strict inequality gives an open gap. For instance, the claim does not require every gap of every periodic potential to open.
+Equality allows the two bands to touch; a strict inequality gives an open gap. The assertion does not imply that an open gap occurs.
 
 ## Depends on
 

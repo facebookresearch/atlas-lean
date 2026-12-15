@@ -74,7 +74,7 @@ This node is still to be broken down. A good expansion states and links:
   $\operatorname{Sp}_{2g}(\mathbb{Z})$ and $\mathfrak{F}_g$ with S. 1–S. 3); §2.3.4, p. 30 (the
   identification of $A(\mathbb{C})$ and $L_{\mathbb{C}}$ with $\mathbb{C}^g / (\mathbb{Z}^g + \tau
   \mathbb{Z}^g)$, $\tau \in \mathfrak{S}_g$, and $\mathcal{O}(\Theta_\tau + [z_0])$); the numbering
-  agrees with arXiv:0907.1458v2.
+  agrees with arXiv:0907.1458v2. (not read; unverified)
 - G. van der Geer, *Siegel Modular Forms and Their Applications*, in *The 1-2-3 of Modular Forms*,
   Universitext, Springer, 2008, arXiv:math/0605346: §10, pp. 20–21 of arXiv:math/0605346v2, the
   normalization of a principally polarized complex torus by a symplectic basis of its lattice,

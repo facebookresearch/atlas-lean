@@ -1,0 +1,48 @@
+# Number of torsion points on a symmetric theta divisor
+
+Let $k$ be a number field and $A$ an
+[abelian variety](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md) of dimension
+$g \ge 1$ over $k$ with a principal [polarization](../../polarization.md) $L$, which has a
+[symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md) representative
+over $k$; let $E$ be the effective divisor of $A$ associated with it. For an integer $N \ge 1$, let
+$A[N]$ be the group of points of $A(\bar k)$ of order dividing $N$ and $t_N = \# (A[N] \cap E)$.
+Then
+
+$$t_N = O(N^{2g - 2}) \qquad (N \to \infty):$$
+
+there is a real number $C$, depending on $A$ and $E$, with $t_N \le C N^{2g - 2}$ for every integer
+$N \ge 1$.
+
+Gaudron and Rémond use this bound in their proof of [Bost's bound by integrals of theta
+functions](bost-bound-by-theta-integrals.md) (Théorème 8.1 of *Théorème des périodes et degrés
+minimaux d'isogénies*), where the points of $A[N]$ on $E$ are those at which
+[Lemme 8.3](neron-tate-height-and-normalized-theta-at-a-point.md) does not apply.
+
+## Expansion
+
+This node is still to be broken down. Gaudron and Rémond derive the bound from Raynaud's theorem
+(the former Manin–Mumford conjecture), which they cite: the torsion points of $E$ lie in finitely
+many translates of abelian subvarieties of $A$ other than $A$, and each such translate contains at
+most $N^{2g - 2}$ points of $A[N]$. A good expansion states and links:
+
+- Raynaud's theorem, for the divisor $E$, from a source that settles it;
+- the count of the points of order dividing $N$ on an abelian variety $B$ of dimension $d$ over an
+  algebraically closed field of characteristic $0$, $\# B[N] = N^{2d}$, and the resulting bound
+  $N^{2 \dim B} \le N^{2g - 2}$ for the points of $A[N]$ on a translate of a strict abelian
+  subvariety $B$.
+
+## Depends on
+
+- [Polarization](../../polarization.md), for principal polarizations
+- [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), for the
+  symmetric representative of $L$
+- [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
+  varieties over $k$
+
+## Sources
+
+- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, Comment. Math.
+  Helv. 89 (2014), 343–403, <https://doi.org/10.4171/CMH/322>; arXiv:1105.1230 version 1, the
+  version read, <https://arxiv.org/abs/1105.1230v1>: §8, the symmetric representative of $L$ and
+  its divisor $E$, p. 35; the proof of Théorème 8.1, with $t_N = \operatorname{card}(A[N] \cap E)$,
+  Raynaud's theorem and $t_N = O(N^{2g - 2})$, pp. 36–37.
