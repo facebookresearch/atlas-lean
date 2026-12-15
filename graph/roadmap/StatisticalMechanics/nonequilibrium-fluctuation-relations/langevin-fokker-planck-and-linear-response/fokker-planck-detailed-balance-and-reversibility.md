@@ -23,7 +23,6 @@ When detailed balance holds, the relative free energy $F(\rho) = \int \rho \log(
 
 ## Depends on
 
-- [Global strong solution for the overdamped Langevin SDE](overdamped-langevin-global-strong-solution.md): overdamped Langevin SDE and generator $\mathcal{L}$
 - [The Gibbs density is stationary](../../../Probability/stochastic-calculus/fokker-planck-equation/fokker-planck-op-gibbs-eq-zero.md): stationarity of the Gibbs density under gradient-drift Fokker–Planck
 - [The Gibbs density has zero flux](../../../Probability/stochastic-calculus/fokker-planck-equation/flux-gibbs-eq-zero.md): vanishing probability flux of the Gibbs density
 - [Free-energy decay](../../../Probability/stochastic-calculus/fokker-planck-equation/antitone-on-free-energy.md): free-energy decay along no-flux Fokker–Planck solutions
