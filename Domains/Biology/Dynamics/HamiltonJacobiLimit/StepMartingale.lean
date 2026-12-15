@@ -108,6 +108,52 @@ theorem martingale_mart (halive : ∀ j, MeasurableSet[past S j] (alive j))
       simp [hmean]
     rw [hzero, add_zero]
 
+/-- **Second moment of the martingale transform**: the sum of the conditional variances. -/
+theorem integral_sq_mart (halive : ∀ j, MeasurableSet[past S j] (alive j))
+    (hZ : ∀ j, Measurable[past S j] (Z j)) (hφ : ∀ y, Measurable (φ y))
+    (hw : MemLp w 2 ν) (hbd : ∀ y e, |φ y e| ≤ w e) (hmean : ∀ y, ∫ e, φ y e ∂ν = 0) (n : ℕ) :
+    ∫ ω, (mart alive Z φ n ω) ^ 2 ∂(Measure.infinitePi fun _ : ℕ => ν) =
+      ∑ j ∈ Finset.range n, ∫ ω in alive j, (∫ e, (φ (Z j ω) e) ^ 2 ∂ν)
+        ∂(Measure.infinitePi fun _ : ℕ => ν) := by
+  set μ := Measure.infinitePi fun _ : ℕ => ν
+  have hmart := martingale_mart ν halive hZ hφ hw hbd hmean
+  have hL2 := memLp_mart ν halive hZ hφ hw hbd
+  have hQ := hmart.integral_predictableQuadraticVariation hL2 n
+  have h0 : ∫ ω, (mart alive Z φ 0 ω) ^ 2 ∂μ = 0 := by simp [mart]
+  rw [h0, sub_zero] at hQ
+  rw [← hQ]
+  simp only [predictableQuadraticVariation]
+  rw [integral_finsetSum _ (fun k _ => integrable_condExp)]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [integral_condExp ((filtration S).le k)]
+  have hdiff : (fun ω => (mart alive Z φ (k + 1) ω - mart alive Z φ k ω) ^ 2) =
+      (alive k).indicator (fun ω => (φ (Z k ω) (ω k)) ^ 2) := by
+    funext ω
+    simp only [mart, Finset.sum_range_succ, add_sub_cancel_left]
+    by_cases h : ω ∈ alive k
+    · simp [indicator_of_mem h]
+    · simp [indicator_of_notMem h]
+  rw [hdiff, integral_indicator ((past_le k) _ (halive k))]
+  have hw2 : Integrable (fun e => (w e) ^ 2) ν := hw.integrable_sq
+  have := setIntegral_step_state ν k (halive k) (hZ k) (φ := fun y e => (φ y e) ^ 2)
+    (fun y => (hφ y).pow_const 2) hw2 (fun y e => by
+      rw [abs_of_nonneg (sq_nonneg _)]
+      have h := hbd y e
+      nlinarith [abs_nonneg (φ y e), sq_abs (φ y e)])
+  simpa using this
+
+/-- **Doob's inequality for the martingale transform.** -/
+theorem integral_sup_sq_mart_le (halive : ∀ j, MeasurableSet[past S j] (alive j))
+    (hZ : ∀ j, Measurable[past S j] (Z j)) (hφ : ∀ y, Measurable (φ y))
+    (hw : MemLp w 2 ν) (hbd : ∀ y e, |φ y e| ≤ w e) (hmean : ∀ y, ∫ e, φ y e ∂ν = 0) (n : ℕ) :
+    ∫ ω, ((Finset.range (n + 1)).sup' Finset.nonempty_range_add_one
+        fun k => |mart alive Z φ k ω|) ^ 2 ∂(Measure.infinitePi fun _ : ℕ => ν) ≤
+      4 * ∑ j ∈ Finset.range n, ∫ ω in alive j, (∫ e, (φ (Z j ω) e) ^ 2 ∂ν)
+        ∂(Measure.infinitePi fun _ : ℕ => ν) := by
+  rw [← integral_sq_mart ν halive hZ hφ hw hbd hmean n]
+  exact (martingale_mart ν halive hZ hφ hw hbd hmean).doob_sq_maximal_ineq
+    (memLp_mart ν halive hZ hφ hw hbd) n
+
 end StepMartingale
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
