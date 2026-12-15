@@ -1,6 +1,6 @@
 # Dominant pole of the walk series of an irreducible matrix
 
-Let $T$ be a square matrix with nonnegative real entries, indexed by a finite set, that is irreducible in the sense of the [Perron–Frobenius theorem](../../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): any two indices are joined by a path of positive length along entries $T_{ij}>0$. Let $F(z)=(I-zT)^{-1}$ be its matrix of [walk length generating functions](walk-length-resolvent.md).
+Let $T$ be a square matrix with nonnegative real entries, indexed by a nonempty finite set, that is irreducible in the sense of the [Perron–Frobenius theorem](../../../../../LinearAlgebra/special-matrices/perron-frobenius-theorem/perron-frobenius.md): any two indices are joined by a path of positive length along entries $T_{ij}>0$. Let $F(z)=(I-zT)^{-1}$ be its matrix of [walk length generating functions](walk-length-resolvent.md).
 
 **Theorem.** All entries $F_{ij}$ have the same radius of convergence $\rho$. It equals $\lambda_1^{-1}$, where $\lambda_1$ is the largest positive eigenvalue of $T$, and it is also the smallest positive root of $\det(I-zT)=0$. The point $\rho$ is a simple pole of each $F_{ij}$.
 
