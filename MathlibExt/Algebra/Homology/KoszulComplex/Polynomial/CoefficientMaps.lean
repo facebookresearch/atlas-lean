@@ -36,14 +36,14 @@ universe u v w t
 variable {R : Type u} [CommRing R] {S : Type w} [CommRing S]
 variable {T : Type t} [CommRing T] {I : Type v}
 
-local notation "C" A n => Set.powersetCard I n →₀ MvPolynomial I A
-
 /-- Apply the actual coefficient-ring map to each polynomial exterior coordinate. -/
-def polynomialCoefficientBaseMap (f : R →+* S) (n : ℕ) : C R n →+ C S n :=
+def polynomialCoefficientBaseMap (f : R →+* S) (n : ℕ) :
+    (Set.powersetCard I n →₀ MvPolynomial I R) →+ (Set.powersetCard I n →₀ MvPolynomial I S) :=
   Finsupp.mapRange.addMonoidHom (MvPolynomial.map f).toAddMonoidHom
 
 @[simp]
-theorem polynomialCoefficientBaseMap_apply (f : R →+* S) (n : ℕ) (c : C R n)
+theorem polynomialCoefficientBaseMap_apply (f : R →+* S) (n : ℕ)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R))
     (s : Set.powersetCard I n) :
     polynomialCoefficientBaseMap f n c s = MvPolynomial.map f (c s) := rfl
 
@@ -66,7 +66,8 @@ theorem polynomialCoefficientBaseMap_single_C (f : R →+* S) (n : ℕ)
 
 /-- Coefficient identity acts identically on the original coordinate module. -/
 theorem polynomialCoefficientBaseMap_id (n : ℕ) :
-    polynomialCoefficientBaseMap (I := I) (RingHom.id R) n = AddMonoidHom.id (C R n) := by
+    polynomialCoefficientBaseMap (I := I) (RingHom.id R) n =
+      AddMonoidHom.id ((Set.powersetCard I n →₀ MvPolynomial I R)) := by
   apply AddMonoidHom.ext; intro c
   apply Finsupp.ext; intro s
   exact MvPolynomial.map_id (c s)
@@ -81,7 +82,8 @@ theorem polynomialCoefficientBaseMap_comp (f : R →+* S) (g : S →+* T) (n : �
   exact MvPolynomial.map_map f g (c s)
 
 /-- Summing the original exterior coefficients commutes with their actual ring map. -/
-theorem polynomialCoefficientBaseMap_sum (f : R →+* S) (n : ℕ) (c : C R n) :
+theorem polynomialCoefficientBaseMap_sum (f : R →+* S) (n : ℕ)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R)) :
     (polynomialCoefficientBaseMap f n c).sum (fun _ p => p) =
       MvPolynomial.map f (c.sum (fun _ p => p)) := by
   classical
@@ -91,26 +93,29 @@ theorem polynomialCoefficientBaseMap_sum (f : R →+* S) (n : ℕ) (c : C R n) :
 
 /-- Polynomial scalar multiplication is transported by the actual polynomial ring map. -/
 theorem polynomialCoefficientBaseMap_polynomial_smul (f : R →+* S) (n : ℕ)
-    (p : MvPolynomial I R) (c : C R n) :
+    (p : MvPolynomial I R) (c : (Set.powersetCard I n →₀ MvPolynomial I R)) :
     polynomialCoefficientBaseMap f n (p • c) =
       MvPolynomial.map f p • polynomialCoefficientBaseMap f n c := by
   ext s
   simp only [polynomialCoefficientBaseMap_apply, Finsupp.smul_apply, smul_eq_mul, map_mul]
 
 /-- Original coefficient scalars are intertwined with their ring-map images. -/
-theorem polynomialCoefficientBaseMap_smul (f : R →+* S) (n : ℕ) (r : R) (c : C R n) :
+theorem polynomialCoefficientBaseMap_smul (f : R →+* S) (n : ℕ) (r : R)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R)) :
     polynomialCoefficientBaseMap f n (r • c) = f r • polynomialCoefficientBaseMap f n c := by
   ext s
   simp only [polynomialCoefficientBaseMap_apply, Finsupp.smul_apply,
     MvPolynomial.smul_eq_C_mul, map_mul, MvPolynomial.map_C]
 
 /-- The coefficient map is natively semilinear over the original ring homomorphism. -/
-def polynomialCoefficientBaseLinearMap (f : R →+* S) (n : ℕ) : C R n →ₛₗ[f] C S n :=
+def polynomialCoefficientBaseLinearMap (f : R →+* S) (n : ℕ) :
+    (Set.powersetCard I n →₀ MvPolynomial I R) →ₛₗ[f] (Set.powersetCard I n →₀ MvPolynomial I S) :=
   { polynomialCoefficientBaseMap f n with
     map_smul' := fun r c => polynomialCoefficientBaseMap_smul f n r c }
 
 @[simp]
-theorem polynomialCoefficientBaseLinearMap_apply (f : R →+* S) (n : ℕ) (c : C R n) :
+theorem polynomialCoefficientBaseLinearMap_apply (f : R →+* S) (n : ℕ)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R)) :
     polynomialCoefficientBaseLinearMap f n c = polynomialCoefficientBaseMap f n c := rfl
 
 private theorem polynomialMap_homogeneousComponent (f : R →+* S) (d : ℕ)
@@ -122,7 +127,8 @@ private theorem polynomialMap_homogeneousComponent (f : R →+* S) (d : ℕ)
     simp [MvPolynomial.coeff_map, MvPolynomial.coeff_homogeneousComponent, h]
 
 /-- Homogeneous coefficient projection commutes with the actual coefficient map. -/
-theorem polynomialCoefficientBaseMap_homogeneousPart (f : R →+* S) (n d : ℕ) (c : C R n) :
+theorem polynomialCoefficientBaseMap_homogeneousPart (f : R →+* S) (n d : ℕ)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R)) :
     polynomialCoefficientBaseMap f n (polynomialCoefficientHomogeneousPart R n d c) =
       polynomialCoefficientHomogeneousPart S n d (polynomialCoefficientBaseMap f n c) := by
   apply Finsupp.ext; intro s
@@ -130,7 +136,8 @@ theorem polynomialCoefficientBaseMap_homogeneousPart (f : R →+* S) (n d : ℕ)
   exact polynomialMap_homogeneousComponent f d (c s)
 
 /-- Homogeneous original coordinates stay homogeneous under any coefficient-ring map. -/
-theorem polynomialCoefficientBaseMap_isHomogeneous (f : R →+* S) (n d : ℕ) (c : C R n)
+theorem polynomialCoefficientBaseMap_isHomogeneous (f : R →+* S) (n d : ℕ)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R))
     (hc : ∀ s, (c s).IsHomogeneous d) :
     ∀ s, (polynomialCoefficientBaseMap f n c s).IsHomogeneous d := by
   intro s
@@ -138,7 +145,7 @@ theorem polynomialCoefficientBaseMap_isHomogeneous (f : R →+* S) (n d : ℕ) (
 
 /-- Injectivity of the original coefficient map is sufficient for homogeneous reflection. -/
 theorem polynomialCoefficientBaseMap_isHomogeneous_iff (f : R →+* S)
-    (hf : Function.Injective f) (n d : ℕ) (c : C R n) :
+    (hf : Function.Injective f) (n d : ℕ) (c : (Set.powersetCard I n →₀ MvPolynomial I R)) :
     (∀ s, (polynomialCoefficientBaseMap f n c s).IsHomogeneous d) ↔
       ∀ s, (c s).IsHomogeneous d := by
   constructor
@@ -160,7 +167,8 @@ private theorem polynomialMap_mem_restrictTotalDegree (f : R →+* S) (d : ℕ)
   rw [MvPolynomial.coeff_map, hz, map_zero]
 
 /-- The original coefficient filtration is preserved without an injectivity hypothesis. -/
-theorem polynomialCoefficientBaseMap_mem_filtration (f : R →+* S) (n p : ℕ) (c : C R n)
+theorem polynomialCoefficientBaseMap_mem_filtration (f : R →+* S) (n p : ℕ)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R))
     (hc : c ∈ polynomialCoefficientFiltration R n p) :
     polynomialCoefficientBaseMap f n c ∈ polynomialCoefficientFiltration S n p := by
   by_cases h : n ≤ p
@@ -175,7 +183,8 @@ theorem polynomialCoefficientBaseMap_mem_filtration (f : R →+* S) (n p : ℕ) 
     simpa only [map_zero] using (polynomialCoefficientFiltration (I := I) S n p).zero_mem
 
 /-- The actual constant-coefficient augmentation commutes with the original coefficient map. -/
-theorem polynomialCoefficientBaseMap_constantCoeff (f : R →+* S) (n : ℕ) (c : C R n)
+theorem polynomialCoefficientBaseMap_constantCoeff (f : R →+* S) (n : ℕ)
+    (c : (Set.powersetCard I n →₀ MvPolynomial I R))
     (s : Set.powersetCard I n) :
     MvPolynomial.constantCoeff (polynomialCoefficientBaseMap f n c s) =
       f (MvPolynomial.constantCoeff (c s)) := by
@@ -187,7 +196,7 @@ theorem polynomialCoefficientBaseMap_injective (f : R →+* S) (hf : Function.In
   intro c d h
   ext s e
   apply hf
-  have he := congrArg (fun z : C S n => (z s).coeff e) h
+  have he := congrArg (fun z : (Set.powersetCard I n →₀ MvPolynomial I S) => (z s).coeff e) h
   simpa only [polynomialCoefficientBaseMap_apply, MvPolynomial.coeff_map] using he
 
 section Differential
@@ -195,7 +204,8 @@ section Differential
 variable [LinearOrder I]
 
 /-- Coefficient change commutes with the original signed coordinate differential in all degrees. -/
-theorem polynomialCoefficientBaseMap_differential (f : R →+* S) (n : ℕ) (c : C R (n + 1)) :
+theorem polynomialCoefficientBaseMap_differential (f : R →+* S) (n : ℕ)
+    (c : (Set.powersetCard I (n + 1) →₀ MvPolynomial I R)) :
     polynomialCoefficientBaseMap f n (polynomialCoefficientDifferential R n c) =
       polynomialCoefficientDifferential S n (polynomialCoefficientBaseMap f (n + 1) c) := by
   classical
@@ -224,7 +234,7 @@ end Differential
 /-- Native integer-linear identity does not require a common coefficient-ring universe. -/
 theorem polynomialCoefficientBaseMap_intLinear_id (n : ℕ) :
     (polynomialCoefficientBaseMap (I := I) (RingHom.id R) n).toIntLinearMap =
-      (LinearMap.id : Module.End ℤ (C R n)) := by
+      (LinearMap.id : Module.End ℤ ((Set.powersetCard I n →₀ MvPolynomial I R))) := by
   apply LinearMap.ext; intro c
   have h := AddMonoidHom.congr_fun (polynomialCoefficientBaseMap_id (R := R) (I := I) n) c
   exact h
@@ -247,8 +257,8 @@ theorem polynomialCoefficientBaseMap_intLinear_mul (f g : R →+* R) (n : ℕ) :
 /-- Coefficient scalar endomorphisms intertwine with their actual target-ring images. -/
 theorem polynomialCoefficientBaseMap_moduleEnd_smul (f : R →+* S) (n : ℕ) (r : R) :
     (polynomialCoefficientBaseMap (I := I) f n).toIntLinearMap.comp
-        ((r • (LinearMap.id : Module.End R (C R n))).restrictScalars ℤ) =
-      ((f r • (LinearMap.id : Module.End S (C S n))).restrictScalars ℤ).comp
+        ((r • (LinearMap.id : Module.End R ((Set.powersetCard I n →₀ MvPolynomial I R)))).restrictScalars ℤ) =
+      ((f r • (LinearMap.id : Module.End S ((Set.powersetCard I n →₀ MvPolynomial I S)))).restrictScalars ℤ).comp
         (polynomialCoefficientBaseMap f n).toIntLinearMap := by
   apply LinearMap.ext; intro c
   change polynomialCoefficientBaseMap f n (r • c) =
