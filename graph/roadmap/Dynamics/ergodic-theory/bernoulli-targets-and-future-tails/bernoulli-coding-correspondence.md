@@ -1,6 +1,6 @@
 # Bernoulli coding correspondence
 
-Let $G\curvearrowright(X,\mu)$ be an aperiodic probability-measure-preserving [action](../../../GroupTheory/permutation-groups/group-actions/group-action.md) of a countable [group](../../../GroupTheory/group-basics/group.md) $G$ on a [probability space](../../../Probability/foundations/probability-measures/is-probability-measure.md) $(X,\mu)$. Write $\operatorname{Stab}(x)=\{g\in G:g\cdot x=x\}$ for the stabilizer of $x$, let $\theta$ be the stabilizer type of the action, and let
+Let $G\curvearrowright(X,\mu)$ be an aperiodic probability-measure-preserving [action](../../../GroupTheory/permutation-groups/group-actions/group-action.md) of a countable [group](../../../GroupTheory/group-basics/group.md) $G$ on a [probability space](../../../Probability/foundations/probability-measures/is-probability-measure.md) $(X,\mu)$. Write $\operatorname{Stab}(x)=\{g\in G:g\cdot x=x\}$ for the [stabilizer](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md) of $x$, let $\theta$ be the stabilizer type of the action, and let
 
 $$
 \mu=\int_{\Gamma\leq G}\mu_\Gamma\,d\theta(\Gamma)
@@ -8,7 +8,7 @@ $$
 
 be the disintegration of $\mu$ with respect to the stabilizer map.
 
-Let $G\curvearrowright(Y,\nu)$ be a factor via $f:X\to Y$. Set $\nu_\Gamma=f_*(\mu_\Gamma)$ and $\mathcal F=f^{-1}(\mathcal B(Y))$, where $\mathcal B(Y)$ is the Borel $\sigma$-algebra of $Y$.
+Let $G\curvearrowright(Y,\nu)$ be a factor via $f:X\to Y$. Set $\nu_\Gamma=f_*(\mu_\Gamma)$ and $\mathcal F=f^{-1}(\mathcal B(Y))$, where $\mathcal B(Y)$ is the [Borel $\sigma$-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md) of $Y$.
 
 Fix a non-trivial, possibly uncountable probability space $(L,\lambda)$, and let $\beta$ be its partition into points. Use the left-action convention of the [Bernoulli shift](bernoulli-shift-over-a-countable-group.md).
 
@@ -43,6 +43,8 @@ for $g\in G$ and $x\in X$.
 - [Group](../../../GroupTheory/group-basics/group.md)
 - [Action of a monoid or a group on a set](../../../GroupTheory/permutation-groups/group-actions/group-action.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Stabilizer of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/stabilizer-group-action.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 
 ## Sources
 
