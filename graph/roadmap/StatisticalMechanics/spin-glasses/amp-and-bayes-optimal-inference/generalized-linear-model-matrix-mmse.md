@@ -26,4 +26,4 @@ This error remains informative for channels that cannot distinguish $X^*$ from $
 
 ## Sources
 
-- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, Theorem 2 and equation (13); SI Appendix §2.2, Corollary 4 and equation (55), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
+- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, Theorem 2 and equation (13); SI Appendix §2.2, Corollary 3 and equation (36), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).

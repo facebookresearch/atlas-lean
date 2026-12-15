@@ -34,8 +34,8 @@ where $o_n(1)\to0$ uniformly over the admissible interpolation paths.
 
 ## Expansion
 
-Add the generalized-linear-model free-entropy derivative and overlap-remainder identity of SI Proposition 3, equation (104), including its uniform $o_n(1)$ term and the bounded-overlap-fluctuation input from Appendix A.6. That identity combines with the endpoint formula and overlap concentration above to yield the sum rule.
+Add the generalized-linear-model free-entropy derivative and overlap-remainder identity of SI Proposition 3, equation (85), including its uniform $o_n(1)$ term and the bounded-overlap-fluctuation input from Appendix A.6. That identity combines with the endpoint formula and overlap concentration above to yield the sum rule.
 
 ## Sources
 
-- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, Methods equation (19) and SI Appendix §4.3, Proposition 5 and equation (107), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
+- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, Methods equation (19) and SI Appendix §4.3, Proposition 5 and equation (88), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).

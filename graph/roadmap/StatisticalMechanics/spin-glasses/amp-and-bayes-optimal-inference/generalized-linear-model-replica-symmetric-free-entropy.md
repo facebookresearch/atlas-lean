@@ -33,4 +33,4 @@ Complete the GLM-specific proof DAG by separating: (1) the free-entropy derivati
 
 ## Sources
 
-- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, Theorem 1 and Methods §4.2; SI Appendix §2.1, Theorem 1, §4 and Appendix C, [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
+- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, Theorem 1 and Methods and Proofs, “Main Theorems” and “Sketch of Proof by the Adaptive Interpolation Method”; SI Appendix §2.1, Theorem 1, §4 and Appendix C, [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).

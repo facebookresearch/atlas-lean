@@ -58,7 +58,6 @@ $$
 ## Depends on
 
 - [Replica-symmetric potential and state-evolution fixed points of a generalized linear model](generalized-linear-model-replica-symmetric-potential.md)
-- [Barbier–Macris adaptive interpolation scheme](barbier-macris-adaptive-interpolation-scheme.md)
 
 ## Proof depends on
 
@@ -66,4 +65,4 @@ None.
 
 ## Sources
 
-- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, SI Appendix §4.1, Definition 1 and equations (88)–(98), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
+- J. Barbier, F. Krzakala, N. Macris, L. Miolane, and L. Zdeborová, "Optimal errors and phase transitions in high-dimensional generalized linear models", *Proceedings of the National Academy of Sciences* 116 (2019), 5451–5460, SI Appendix §4.1, Definition 1 and equations (70)–(79), [doi:10.1073/pnas.1802705116](https://doi.org/10.1073/pnas.1802705116).
