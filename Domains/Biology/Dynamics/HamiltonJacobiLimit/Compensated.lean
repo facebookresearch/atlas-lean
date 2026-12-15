@@ -402,6 +402,27 @@ theorem mart_eq (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ
     rw [clamp_of_abs_le (hκU _ hU _ (hsupp k _)), Finset.sum_range_succ, hstep]
     ring
 
+omit [Countable S] [MeasurableSingletonClass S] in
+/-- At a jump index whose predecessors were alive, the martingale transform is the observable's
+increment minus the clock-weighted drifts. -/
+theorem mart_eq_of_lt (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ) (q : S → ℝ)
+    (x : S) (t : ℝ) {ω : ℕ → (S → S) × ℝ} (hsupp : ∀ j y, (ω j).1 y ∈ (P y).support) {k : ℕ}
+    (hk : ∀ j < k, ω ∈ alive q x U t j) :
+    StepMartingale.mart (alive q x U t) (fun j ω => ctmcJumpChain x ω j) (test P f κ U) k ω =
+      f (ctmcJumpChain x ω k) - f x -
+        ∑ j ∈ Finset.range k, (ω j).2 * drift P f κ (ctmcJumpChain x ω j) := by
+  induction k with
+  | zero => simp [StepMartingale.mart, ctmcJumpChain]
+  | succ k ih =>
+    have hk' : ω ∈ alive q x U t k := hk k (Nat.lt_succ_self k)
+    rw [StepMartingale.mart, Finset.sum_range_succ, ← StepMartingale.mart,
+      ih (fun j hj => hk j (hj.trans (Nat.lt_succ_self k))), indicator_of_mem hk']
+    have hU : ctmcJumpChain x ω k ∈ U := hk'.1 k le_rfl
+    simp only [test, indicator_of_mem hU]
+    have hstep : ctmcJumpChain x ω (k + 1) = (ω k).1 (ctmcJumpChain x ω k) := rfl
+    rw [clamp_of_abs_le (hκU _ hU _ (hsupp k _)), Finset.sum_range_succ, hstep]
+    ring
+
 end Compensated
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
