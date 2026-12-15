@@ -7,10 +7,11 @@ Let $H$ be a [Hilbert space](../inner-product-spaces-and-their-completions/hilbe
 - [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Orthogonal complement in a Hilbert space](orthogonal-complement.md)
 - [Closed submodule of a module equipped with a topology](../../../Topology/topological-modules/closed-linear-subspace.md)
+- [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 
 ## Expansion
 
-Establish continuity of the inner product (Hunter and Nachtergaele, §6.2, Theorem 6.10), as cited in the proof of Theorem 6.12, p. 130.
+- Prove that the inner product of $H$ is [continuous](../../../Topology/topological-spaces/continuous-map.md) on $H\times H$ (Hunter and Nachtergaele, §6.2, Theorem 6.10).
 
 ## Sources
 

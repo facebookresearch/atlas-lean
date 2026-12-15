@@ -18,7 +18,7 @@ Conversely, each closed linear subspace $M$ of $H$ is the range of a unique orth
 
 - [Range–kernel decomposition of a projection](range-kernel-decomposition-of-a-projection.md)
 - [Closedness of orthogonal complements](closedness-of-orthogonal-complements.md)
-- [A complete subspace has an orthogonal projection](../of-complete-space.md): the decomposition used to construct the projection
+- [A complete subspace has an orthogonal projection](../of-complete-space.md)
 
 ## Sources
 

@@ -11,12 +11,12 @@ $$
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [Range of a linear map as a subspace of its target](../../../Algebra/modules/range-linear-map.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
+- [Submodule](../../../Algebra/modules/submodule.md)
 
 ## Expansion
 
-Define the kernel of a linear map, as in Hunter and Nachtergaele, §5.3, Definition 5.24, p. 102.
-
-Define the direct sum $X=M\oplus N$ of two linear subspaces, as in Hunter and Nachtergaele, §8.1, p. 187.
+- Define the kernel of a linear map (Hunter and Nachtergaele, §5.3, Definition 5.24, p. 102).
+- Define the direct sum $X=M\oplus N$ of two [linear subspaces](../../../Algebra/modules/submodule.md) $M$ and $N$ of $X$ (Hunter and Nachtergaele, §8.1, p. 187).
 
 ## Sources
 
