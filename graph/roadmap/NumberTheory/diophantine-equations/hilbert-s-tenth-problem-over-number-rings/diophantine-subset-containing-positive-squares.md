@@ -25,21 +25,18 @@ $$
 
 - [Denominator divisibility characterizes integral multiples](denominator-divisibility-characterizes-multiples.md)
 - [Coordinate ratios approximate squares modulo denominator ideals](coordinate-ratios-approximate-squares.md)
+- [Denominators of nontrivial multiples are distinct](distinct-denominators.md)
+- [Every nonzero ideal divides a point denominator](every-nonzero-ideal-divides-a-point-denominator.md)
+- [Diophantine divisibility of fractional, denominator, and numerator ideals](diophantine-ideal-divisibility.md)
+- [A divisibility bound for coefficients in a power basis](power-basis-coefficient-bound-from-divisibility.md)
+- [A congruence bound forcing an algebraic integer into a subfield](power-basis-congruence-bound.md)
 
 ## Expansion
 
-- Prove that for sufficiently large $r$, $\log N_{K/\mathbb Q}(\operatorname{den}(x(mP)))\ge\frac{9}{10}m^2\log N_{K/\mathbb Q}(\operatorname{den}(x(P)))>0$ for every $P\in rE(K)\setminus\{O\}$ and $m\in\mathbb Z\setminus\{-1,0,1\}$ (Poonen, Section 2, Lemma 8).
-- Prove that for every nonzero ideal $I\subseteq\mathcal O_K$, there exists $P\in rE(K)\setminus\{O\}$ such that $I\mid\operatorname{den}(x(P))$ (Poonen, Section 2, Lemma 10).
 - Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
 - Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
 - Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (Poonen, Section 2, paragraph following Lemma 6).
 - Prove that $\mathcal O_K\setminus\{0\}$ is Diophantine over $\mathcal O_K$ (used without proof in Poonen, Section 2, Preliminaries on diophantine sets over $\mathcal O_K$, citing Denef–Lipshitz, Proposition 1(c)).
-- Prove that for fixed $a,b\in\mathbb Z_{\ge0}$, the set of tuples $(x_1,\ldots,x_a,y_1,\ldots,y_b)\in K^{a+b}$ for which the fractional ideal $(x_1,\ldots,x_a)$ divides $(y_1,\ldots,y_b)$ is Diophantine over $\mathcal O_K$ (Poonen, Section 2, Lemma 3(1)).
-- Prove that $\{(t,u)\in K^\times\times K^\times:\operatorname{den}(t)\mid\operatorname{den}(u)\}$ is Diophantine over $\mathcal O_K$ (Poonen, Section 2, Lemma 3(2)).
-- Prove that $\{(t,u)\in K^\times\times K:\operatorname{den}(t)\mid\operatorname{num}(u)\}$ is Diophantine over $\mathcal O_K$ (Poonen, Section 2, Lemma 3(3)).
-- Prove that $\{(t,u)\in\mathcal O_K\times K^\times:(t)\mid\operatorname{den}(u)\}$ is Diophantine over $\mathcal O_K$ (Poonen, Section 2, Lemma 3(4)).
-- Prove that there is an integer $c>0$, depending only on $F,K,\alpha$, such that for every nonzero nonunit ideal $J$ of $\mathcal O_K$ and $\mu=\sum_{i=0}^{s-1}a_i\alpha^i\in\mathcal O_K$ with $a_i\in F$, the condition $(\mu(\mu+1)\cdots(\mu+n))\mid J$ implies $N_{K/\mathbb Q}(Da_i)\le N_{K/\mathbb Q}(J)^c$ for every $i$ (Poonen, Section 2, Lemma 4).
-- Prove that there is $c'>0$, depending only on $F,K$, such that for every nonzero ideal $I$ of $\mathcal O_F$, $\mu=\sum_{i=0}^{s-1}a_i\alpha^i\in\mathcal O_K$ with $a_i\in F$, and $w\in\mathcal O_F$, the conditions $N_{K/\mathbb Q}(Da_i)<c'N_{K/\mathbb Q}(I)$ for every $i$ and $\mu\equiv w\pmod{I\mathcal O_K}$ imply $\mu\in\mathcal O_F$ (Poonen, Section 2, Lemma 5).
 - Prove that for a nonidentity point $P\in rE(K)$, every prime-ideal exponent in the denominator of $x(P)$ over $\mathcal O_F$ is even (used without proof in Poonen, Section 2, proof of Lemma 12).
 - Prove that the denominator ideal of $u\in F^\times$ over $\mathcal O_K$ is the extension of its denominator ideal over $\mathcal O_F$ (used without proof in Poonen, Section 2, Preliminaries on diophantine sets over $\mathcal O_K$).
 - Define the square-root ideal $J^{1/2}$ of a nonzero integral ideal $J$ having only even prime-ideal exponents by halving those exponents (Poonen, Section 2, proof of Lemma 12).

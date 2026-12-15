@@ -22,11 +22,10 @@ if and only if $P'$ is an integral multiple of $P$.
 ## Proof depends on
 
 - [Formal group of a Weierstrass curve](../../../AlgebraicGeometry/not-yet-classified/formal-group/formal-group.md)
+- [Denominators of nontrivial multiples are distinct](distinct-denominators.md)
 
 ## Expansion
 
-- Prove that for sufficiently large $r$, $\operatorname{den}(x(mP))\ne\operatorname{den}(x(P))$ for every $P\in rE(K)\setminus\{O\}$ and $m\in\mathbb Z\setminus\{-1,0,1\}$ (Poonen, Section 2, Lemma 8).
-- Prove that for sufficiently large $r$, $\operatorname{den}(x(P))\ne(1)$ for every $P\in rE(K)\setminus\{O\}$ (Poonen, Section 2, Lemma 8).
 - Prove that $rE(K)\subseteq E(F)$ for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
 - Prove that $rE(K)$ is an infinite [cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) for the specified choice of $r$ (Poonen, Section 2, paragraph following Lemma 6).
 - Prove that $rE(K)\subseteq E_0(K_{\mathfrak p})$ for every nonzero prime ideal $\mathfrak p$ of $\mathcal O_K$ (Poonen, Section 2, paragraph following Lemma 6).
