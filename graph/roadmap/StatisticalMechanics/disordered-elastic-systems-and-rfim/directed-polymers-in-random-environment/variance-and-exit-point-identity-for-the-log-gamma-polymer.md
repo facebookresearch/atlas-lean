@@ -40,4 +40,4 @@ The source notes that $L(\theta, x) > 0$, since $L(\theta, x) = -\Gamma(\theta)\
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §3.3, (3.15)–(3.17) and Theorem 3.7; numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §3.3, (3.15)–(3.17) and Theorem 3.7; numbering as in the author's corrected version [arXiv:0911.2446v4](https://arxiv.org/abs/0911.2446v4), [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).

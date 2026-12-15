@@ -26,4 +26,4 @@ None.
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §3.1, Lemma 3.2 and Theorem 3.3, with (3.2) and (3.4); numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §3.1, Lemma 3.2 and Theorem 3.3, with (3.2) and (3.4); numbering as in the author's corrected version [arXiv:0911.2446v4](https://arxiv.org/abs/0911.2446v4), [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).

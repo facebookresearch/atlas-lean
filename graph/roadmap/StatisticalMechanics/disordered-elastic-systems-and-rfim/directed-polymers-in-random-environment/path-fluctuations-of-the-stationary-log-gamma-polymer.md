@@ -25,7 +25,7 @@ For $0 \le j \le n$ let $v_0(j)$ and $v_1(j)$ be the leftmost and rightmost poin
     \limsup_{N \to \infty} P\big( |x_k - (\tau m, \tau n)| \le \delta N^{2/3} \text{ for some } k \big) \;\le\; \varepsilon .
     $$
 
-The constants depend on $\theta$, $\mu$, $\gamma$ and $\tau$, and for parameters in a compact set they can be taken the same. Part 1 bounds the transversal fluctuations by $N^{2/3}$, and part 2 shows that, with probability at least $1 - \varepsilon$ for large $N$, the path does not come within a small multiple of $N^{2/3}$ of a given point of the diagonal, so the scale $N^{2/3}$ is exact. The published proof of part 2 rests on a step that the source's erratum corrects. In its terms this proves the conjectured value $\zeta = 2/3$ for the path fluctuations of the model with boundary; with $\chi = 1/3$ from the [free-energy variance](free-energy-variance-of-the-stationary-log-gamma-polymer.md), the exponents satisfy $\chi = 2\zeta - 1$.
+The constants depend on $\theta$, $\mu$, $\gamma$ and $\tau$, and for parameters in a compact set they can be taken the same. Part 1 bounds the transversal fluctuations by $N^{2/3}$, and part 2 shows that, with probability at least $1 - \varepsilon$ for large $N$, the path does not come within a small multiple of $N^{2/3}$ of a given point of the diagonal, so the scale $N^{2/3}$ is exact. The published proof of part 2 rests on a step that the author's corrected version (arXiv:0911.2446v4, Introduction and Lemma 5.4) and the erratum (p. 2056) correct. In its terms this proves the conjectured value $\zeta = 2/3$ for the path fluctuations of the model with boundary; with $\chi = 1/3$ from the [free-energy variance](free-energy-variance-of-the-stationary-log-gamma-polymer.md), the exponents satisfy $\chi = 2\zeta - 1$.
 
 ## Depends on
 
@@ -38,5 +38,5 @@ The constants depend on $\theta$, $\mu$, $\gamma$ and $\tau$, and for parameters
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.9)–(2.12) and Theorem 2.3, proved in §6 from Corollary 4.4 and Proposition 5.3; numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.9)–(2.12) and Theorem 2.3, proved in §6 from Corollary 4.4 and Proposition 5.3; numbering as in the author's corrected version [arXiv:0911.2446v4](https://arxiv.org/abs/0911.2446v4), [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
 - T. Seppäläinen, "Erratum to 'Scaling for a one-dimensional directed polymer with boundary conditions'", *The Annals of Probability* 45 (2017), 2056–2058, [doi:10.1214/16-AOP1096](https://doi.org/10.1214/16-AOP1096).

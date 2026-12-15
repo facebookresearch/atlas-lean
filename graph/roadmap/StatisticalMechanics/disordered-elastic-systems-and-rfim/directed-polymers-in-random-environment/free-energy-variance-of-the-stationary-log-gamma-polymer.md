@@ -14,7 +14,7 @@ $$
 \operatorname{Var}(\log Z_{m,n}) \;\le\; C_2 N^{2/3} \quad\text{for } N \ge 1, \qquad \operatorname{Var}(\log Z_{m,n}) \;\ge\; C_1 N^{2/3} \quad\text{for } N \ge N_0 .
 $$
 
-The constants can be taken the same for all $(\theta, \mu, \gamma)$ in a compact set. The source states both bounds for $N \ge 1$; its proof (Corollary 5.6) gives the lower bound for large enough $N$. The published proof of the lower bound has an error that the source's erratum corrects. In the source's terms, this proves the conjectured value $\chi = 1/3$ for the exponent of the fluctuations of $\log Z$ in the model with boundary, along the characteristic direction.
+The constant $C_2$ can be taken the same for all $(\theta, \mu, \gamma)$ in a compact set. The source states both bounds for $N \ge 1$; its proof (Corollary 5.6) gives the lower bound for large enough $N$. The published proof of the lower bound has an error, which the author's corrected version (arXiv:0911.2446v4, Introduction and Lemma 5.4) and the erratum (p. 2056) correct. In the source's terms, this proves the conjectured value $\chi = 1/3$ for the exponent of the fluctuations of $\log Z$ in the model with boundary, along the characteristic direction.
 
 ## Depends on
 
@@ -34,5 +34,5 @@ The constants can be taken the same for all $(\theta, \mu, \gamma)$ in a compact
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §1 and §2, (2.6), Theorem 2.1, (4.33) and Corollary 5.6, proved in §4–§5; numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §1 and §2, (2.6), Theorem 2.1, (4.33) and Corollary 5.6, proved in §4–§5; numbering as in the author's corrected version [arXiv:0911.2446v4](https://arxiv.org/abs/0911.2446v4), whose Corollary 5.6, Lemma 5.5 and (7.5) are Corollary 5.5, Lemma 5.4 and (7.6) of the published article, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
 - T. Seppäläinen, "Erratum to 'Scaling for a one-dimensional directed polymer with boundary conditions'", *The Annals of Probability* 45 (2017), 2056–2058, [doi:10.1214/16-AOP1096](https://doi.org/10.1214/16-AOP1096).
