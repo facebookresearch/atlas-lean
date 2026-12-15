@@ -460,7 +460,7 @@ private lemma disjoint_old_extra (n : ℕ) (T : Finset (Fin n)) (w : Fin n → F
   omega
 
 private lemma new_eq_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
-    (hps : psb n w = true) (hT : T ⊆ ascSet n w) :
+    (hT : T ⊆ ascSet n w) :
     newSet n T w = invSet n w ∪ extraSet n T := by
   apply Finset.Subset.antisymm
   · exact new_sub_union n T w hT
@@ -469,9 +469,9 @@ private lemma new_eq_union (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
     · exact extra_sub_new n T w hT
 
 private lemma weight_key (n : ℕ) (T : Finset (Fin n)) (w : Fin n → Fin 2)
-    (hps : psb n w = true) (hT : T ⊆ ascSet n w) :
+    (hT : T ⊆ ascSet n w) :
     (invSet n (flip n T w)).card = (invSet n w).card + T.card := by
-  rw [card_reindex n T w, new_eq_union n T w hps hT,
+  rw [card_reindex n T w, new_eq_union n T w hT,
     Finset.card_union_of_disjoint (disjoint_old_extra n T w hT),
     extra_card n T]
 
@@ -633,10 +633,9 @@ private theorem gaussian_pair_sorted_expansion_test (n k : ℕ) :
       exact flip_flip n (descSet n v) v
     · intro x hx
       rw [Finset.mem_sigma] at hx
-      obtain ⟨hx1, hx2⟩ := hx
-      have hps : psb n x.1 = true := (Finset.mem_filter.mp hx1).2
+      obtain ⟨_, hx2⟩ := hx
       have hsub : x.2 ⊆ ascSet n x.1 := Finset.mem_powerset.mp hx2
-      have hw := weight_key n x.2 x.1 hps hsub
+      have hw := weight_key n x.2 x.1 hsub
       rw [hw]
   rw [← hBij, ← hSigma]
   exact Finset.sum_congr rfl (fun w hw => (expand_w w hw).symm)

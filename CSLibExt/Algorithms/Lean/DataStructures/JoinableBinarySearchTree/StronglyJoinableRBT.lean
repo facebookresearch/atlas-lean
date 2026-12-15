@@ -832,6 +832,7 @@ public theorem inv_sjoinR (l : Tree α (Color × ℕ)) (x : α) (r : Tree α (Co
         · rfl
         · rw [hbhR]; omega
 
+omit [LinearOrder α] in
 /-- `set` for `sblacken` (Isabelle `set_blacken`). -/
 public theorem set_sblacken (t : Tree α (Color × ℕ)) : set_tree (sblacken t) = set_tree t := by
   cases t with
