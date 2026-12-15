@@ -8,5 +8,5 @@ Quantified intuitionistic logic over a relational language, the Mints hierarchy 
 - [Provability in intuitionistic predicate logic is undecidable](intuitionistic-predicate-logic-is-undecidable.md)
 - [Two-variable intuitionistic logics valid in all infinite fans are undecidable](two-variable-intuitionistic-predicate-logic-is.md)
 - [Positive two-variable intuitionistic logic with one monadic letter is undecidable](positive-two-variable-intuitionistic-logic-with.md)
-- [The two-variable fragment of the predicate logic of linear frames is Σ⁰₁-complete](two-variable-fragment-of-qlc-is-sigma-1.md)
+- [Two-variable fragments of the predicate logic of linear frames](two-variable-qlc/README.md)
 - [The superintuitionistic predicate logic of ω is not recursively enumerable](predicate-logic-of-omega-is-not-recursively.md)
