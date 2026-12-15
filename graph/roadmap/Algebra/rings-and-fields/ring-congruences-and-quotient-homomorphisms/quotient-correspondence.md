@@ -10,7 +10,7 @@ In the other direction a congruence on $R/C$ is pulled back along $q_C:R\to R/C$
 
 ## Related results
 
-- [Ideals of a quotient ring correspond to ideals containing the kernel](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/correspondence-theorem-for-ideals-of-a-quotient.md)
+- [Ideals of a quotient ring correspond to ideals containing the kernel](../../../RingTheory/commutative-rings/operations-on-ideals/correspondence-theorem-for-ideals-of-a-quotient.md)
 
 ## Sources
 
