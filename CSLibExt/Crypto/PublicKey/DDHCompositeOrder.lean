@@ -64,7 +64,8 @@ $[X^{q/\ell} = 1 \text{ or } Y^{q/\ell} = 1]$, where $q/\ell$ is the quotient of
 
 Source: introduced here; for $\ell = 2$ it is the test of [D. Boneh and V. Shoup, *A Graduate
 Course in Applied Cryptography* (§16.1.3, pp. 686–687)][boneh2023graduate], and their
-Exercise 16.2 (a) (p. 707) asks for its generalization to a prime factor $\ell$ of $q$. -/
+Exercise 16.2 (a) (p. 707) asks to generalize that test, with $\ell$ "the smallest prime factor
+of $q$". -/
 def orderTest (q ℓ : ℕ) : G → G → G → Unit → Bool := fun X Y W _ =>
   decide (W ^ (q / ℓ) = 1) == (decide (X ^ (q / ℓ) = 1) || decide (Y ^ (q / ℓ) = 1))
 
@@ -230,11 +231,9 @@ $$\mathrm{Adv}(D) = \left(1 - \frac1\ell\right)\left(\frac3\ell - \frac2{\ell^2}
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 16.2 (a),
 p. 707)][boneh2023graduate], which asks for advantage about $1/\ell$ for the smallest prime
 factor $\ell$ of $q$; [D. Boneh, *The Decision Diffie–Hellman Problem* (§1.1,
-p. 2)][boneh1998decision] observes that a group order without small prime divisors foils the
-attack. The exact acceptance probabilities and the two bounds, for every prime factor, are
-derived here. S. C. Pohlig and M. E. Hellman, *An Improved Algorithm for Computing Logarithms
-over GF(p) and Its Cryptographic Significance*, IEEE Transactions on Information Theory 24(1)
-(1978) (not read; unverified). -/
+p. 2)][boneh1998decision]: "to foil the attack it suffices to ensure the group order not have
+any small prime divisors". The exact acceptance probabilities and the two bounds, for every
+prime factor, are derived here. -/
 theorem ddhAdvantage_orderTest [Fintype G] {q ℓ : ℕ} [NeZero q] {g : G}
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers g) (hcard : Fintype.card G = q) (hℓ : ℓ.Prime)
     (hdvd : ℓ ∣ q) :
@@ -290,9 +289,7 @@ is $\frac12$.
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 10.24,
 p. 431, and §16.1.3, pp. 686–687)][boneh2023graduate], which give advantage $\frac12$ in any
 cyclic group of even order, $\mathbb{Z}_p^*$ among them; [D. Boneh, *The Decision Diffie–Hellman
-Problem* (§1.1, p. 2)][boneh1998decision], through the Legendre symbol of $g^{ab}$. J. Katz and
-Y. Lindell, *Introduction to Modern Cryptography*, 3rd ed., CRC Press (2020) (not read;
-unverified). -/
+Problem* (§1.1, p. 2)][boneh1998decision], through the Legendre symbol of $g^{ab}$. -/
 theorem ddhAdvantage_orderTest_units_zmod {p q : ℕ} [Fact p.Prime] [NeZero q] (hp : p ≠ 2)
     (hq : q = p - 1) {g : (ZMod p)ˣ} (hgen : ∀ x : (ZMod p)ˣ, x ∈ Subgroup.zpowers g) :
     (∀ x : ℕ, IsSquare (g ^ x) ↔ Even x) ∧
