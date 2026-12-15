@@ -194,9 +194,9 @@ $R_0 \in \mathbb{N}$ such that for every even $r \ge R_0$ and every $N \in \math
 a finite group $G$ with $|G| \ge N$ and a labelled symmetric generating family $(g_i)_{i < r}$
 of $G$ that is a $\lambda$-expander.
 
-Source: after I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable
-codes*, arXiv:2207.11929v1, which uses Cayley expander families obtained from Ramanujan
-generating sets of $\mathrm{PSL}_2(\mathbb{F}_q)$ (Theorem 2.17 and Proposition 2.18). -/
+Source: after the Cayley expander families of Theorem 2.17 and Proposition 2.18 of I. Dinur,
+S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1,
+without their explicitness. -/
 theorem exists_symmGen_isExpander :
     ∀ lam : ℝ, 0 < lam → ∃ R₀ : ℕ, ∀ r ≥ R₀, Even r → ∀ N : ℕ,
       ∃ (G : Type) (_ : Group G) (_ : Fintype G), N ≤ Fintype.card G ∧
