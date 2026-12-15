@@ -28,8 +28,6 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Bellman equation for the return variance](bellman-equation-for-the-return-variance.md)
 - [Total-variance bound](total-variance-bound.md)
 - [Sample bound for model-based Q-value iteration](model-based-q-value-iteration-sample-bound.md)
-- [Synchronous speedy Q-learning](synchronous-speedy-q-learning.md)
-- [Sup-norm error bound for speedy Q-learning](speedy-q-learning-error-bound.md)
 - [Lower bound for estimating optimal action values](generative-model-lower-bound-for-optimal-q.md)
 - [Variance-reduced Q-value iteration](variance-reduced-q-value-iteration.md)
 - [Absorbing-state MDP lemma](absorbing-state-mdp-lemma.md)
