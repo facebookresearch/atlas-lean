@@ -91,7 +91,12 @@ theorem shortDistinguishing_regPhylo {f g Δ : ℝ} (hf : 0 < f) (hfg : f ≤ g)
 
 /-- **The polynomial regime.** For a maximum-likelihood estimator over `𝕐_{f,g}[Δ]` with
 `0 < Δ < f ≤ g` and `0 < δ`, some `K` has `n^K` sites solve the reconstruction problem at every
-`n ≥ 2`. The proof is derived here. -/
+`n ≥ 2`. The argument is the source's polynomial bound; derived here are its test, a quartet test
+on a short distinguishing quartet in place of the reconstruction algorithm the source cites, and
+the existence of such a quartet.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (§2.3)][roch2017phase]. -/
 theorem solvesWith_pow {f g Δ δ : ℝ} (hΔ : 0 < Δ) (hf : Δ < f) (hfg : f ≤ g) (hδ : 0 < δ)
     {ΨML : ReconMethod} (hML : IsMaxLikelihood ΨML f g Δ) :
     ∃ K : ℕ, ∀ n : ℕ, 2 ≤ n → SolvesWith ΨML f g Δ δ n (n ^ K) :=

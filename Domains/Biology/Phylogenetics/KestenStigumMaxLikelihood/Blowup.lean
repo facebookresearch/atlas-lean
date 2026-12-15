@@ -133,11 +133,11 @@ def BlowupTest (f g Δ C₁ C₂ : ℝ) : Prop :=
 distance-dependent test (`BlowupTest f g Δ C₁ C₂` for some `C₁ ≥ 0` and `C₂ > 0`) holds whenever `g`
 is below the Kesten–Stigum threshold, then: when `g` is below the threshold, some `κ` has
 `⌈κ log n⌉₊` sites solve the reconstruction problem at every `n ≥ 2`; when `g` is at or above it,
-some `K` has `n^K` sites do so. The logarithmic part is the source's union-bound argument; the
-polynomial regime is derived here.
+some `K` has `n^K` sites do so. The logarithmic part is the source's union-bound argument, and the
+polynomial regime its polynomial bound (§2.3), with a quartet test derived here.
 
 Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
-phylogeny inference* (proof of Theorem 3)][roch2017phase]. -/
+phylogeny inference* (proof of Theorem 3, and §2.3)][roch2017phase]. -/
 theorem mlSeqLength_kestenStigum_of_blowup
     (Δ f g δ : ℝ) (hΔ : 0 < Δ) (hf : Δ < f)
     (hfg : f ≤ g) (hδ : 0 < δ) (hδ1 : δ < 1)

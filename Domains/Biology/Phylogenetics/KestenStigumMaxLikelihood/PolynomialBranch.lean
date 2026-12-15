@@ -202,7 +202,12 @@ theorem exp_mul_log_le_pow {c : ℝ} {A : ℕ} (hA : Real.exp (4 * c) ≤ 2 ^ A)
 maximum-likelihood estimator over `𝕐_{f,g}[Δ]` with `0 < f`, `0 < Δ` and `0 < δ`. If, for
 every `n ≥ 2`, short distinguishing quartets exist with `W = c₁ ⌊log₂ n⌋ + c₂` for constants
 `c₁` and `c₂`, then some `K` has `n^K` sites solve the reconstruction problem at every
-`n ≥ 2`. Derived here, through quartet tests and a union bound over the regular phylogenies. -/
+`n ≥ 2`. The argument is the source's polynomial bound: each wrong phylogeny is compared with the
+generating one through a test and (4), and a union bound runs over the regular phylogenies. The
+test here, a quartet test, is derived here.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (§2.3, (4))][roch2017phase]. -/
 theorem solvesWith_pow_of_shortDistinguishing {f g Δ δ : ℝ} (hf : 0 < f) (hΔ : 0 < Δ)
     (hδ : 0 < δ) {ΨML : ReconMethod} (hML : IsMaxLikelihood ΨML f g Δ) {c₁ c₂ : ℝ}
     (hSD : ∀ n : ℕ, 2 ≤ n → ShortDistinguishing f g Δ n (c₁ * Nat.log 2 n + c₂)) :

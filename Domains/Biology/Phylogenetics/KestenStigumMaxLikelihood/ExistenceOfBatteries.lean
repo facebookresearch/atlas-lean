@@ -61,8 +61,8 @@ Proposition 3, for the batteries of this formalization. The proof follows the ou
 source's Section 5: the colouring, the blow-up bound of Claim 5.4, the split into the many-R and
 large-overlap cases, and sparsification. Derived here are the explicit constant in the blow-up
 bound, the counting of overlap pairs and the proof that the kept edges embed; the route to each
-panel in the many-R case; local density in sparsification; the forest count of full vertices, the
-bound on realizing edges per pair, the cyclic pairing and the clean witnesses in the
+panel in the many-R case; the pull-back of cut points in sparsification; the forest count of full
+vertices, the bound on realizing edges per pair, the cyclic pairing and the clean witnesses in the
 large-overlap case; and the case with no red vertex and no overlap pair.
 
 Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based

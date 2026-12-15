@@ -303,10 +303,11 @@ theorem blowupTest_of_batteries {f g Δ : ℝ} (h41 : BatteriesDistinguish f g �
 batteries exist (`BatteriesDistinguish f g Δ` and `BatteriesExist f g Δ`) whenever `g` is below the
 Kesten–Stigum threshold, then: when `g` is below the threshold, some `κ` has `⌈κ log n⌉₊` sites
 solve the reconstruction problem at every `n ≥ 2`; when `g` is at or above it, some `K` has `n^K`
-sites do so. The polynomial regime is derived here.
+sites do so. The polynomial regime follows the source's polynomial bound (§2.3), with a quartet
+test derived here.
 
 Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
-phylogeny inference* (proof of Theorem 3, from Propositions 1 and 3)][roch2017phase]. -/
+phylogeny inference* (proof of Theorem 3, from Propositions 1 and 3, and §2.3)][roch2017phase]. -/
 theorem mlSeqLength_kestenStigum_of_batteries
     (Δ f g δ : ℝ) (hΔ : 0 < Δ) (hf : Δ < f)
     (hfg : f ≤ g) (hδ : 0 < δ) (hδ1 : δ < 1)

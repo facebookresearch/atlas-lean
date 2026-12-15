@@ -21,8 +21,8 @@ probabilities.
 ## References
 
 * [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based phylogeny
-  inference* (equation (4))][roch2017phase], which states this inequality for probability
-  measures as a classical result in hypothesis testing.
+  inference* (equation (4))][roch2017phase], which presents this inequality, for
+  probability measures, as a standard fact of hypothesis testing.
 -/
 
 @[expose] public section
@@ -39,8 +39,8 @@ points `x` with `μ {x} ≤ ν {x}`, where the likelihood-ratio test prefers `ν
 For every set `A`, `μ M + ν Mᶜ ≤ μ A + ν Aᶜ`.
 
 Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
-phylogeny inference* (equation (4))][roch2017phase], which states it for
-probability measures as a classical result in hypothesis testing. -/
+phylogeny inference* (equation (4))][roch2017phase], which presents it, for
+probability measures, as a standard fact of hypothesis testing. -/
 theorem errorSum_le (μ ν : Measure α) (A : Set α) :
     μ {x | μ {x} ≤ ν {x}} + ν {x | μ {x} ≤ ν {x}}ᶜ ≤ μ A + ν Aᶜ := by
   classical
@@ -56,7 +56,11 @@ theorem errorSum_le (μ ν : Measure α) (A : Set α) :
 
 /-- **Probability of the likelihood-ratio preference event.** The event `{x | μ {x} ≤ ν {x}}` has
 `μ`-probability at most `μ A + ν Aᶜ` for every set `A`, in real-valued form for finite measures on a
-finite type with measurable singletons. Derived here, from `errorSum_le`. -/
+finite type with measurable singletons. This is the first inequality of the source's (5), stated
+there for probability measures and one particular event `A`; it follows here from `errorSum_le`.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (equation (5))][roch2017phase]. -/
 theorem measureReal_le_of_errorSum (μ ν : Measure α) [IsFiniteMeasure μ] [IsFiniteMeasure ν]
     (A : Set α) : μ.real {x | μ {x} ≤ ν {x}} ≤ μ.real A + ν.real Aᶜ := by
   have h := errorSum_le μ ν A

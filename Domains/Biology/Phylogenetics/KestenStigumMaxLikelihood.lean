@@ -36,7 +36,11 @@ The proof of Proposition 3 follows the outline of the source's Section 5: the co
 with Claim 5.3, the blow-up bound of Claim 5.4, the split at the end of §5.4 into the many-R case
 (§5.5) and the large-overlap case (§5.6), and the sparsification of Claims 5.7 and 5.9. The
 following steps are derived here:
-* the polynomial regime, through metric-short quartets and an induction on cherries;
+* in the polynomial regime, whose argument is the source's polynomial bound in §2.3 (a test for
+  each wrong phylogeny, compared with maximum likelihood through (4), and a union bound over the
+  regular phylogenies): the test, a quartet test on a short distinguishing quartet in place of
+  the reconstruction algorithm the source cites, and the existence of such a quartet, through
+  metric-short quartets and an induction on cherries;
 * in the proof of Proposition 1, the bound on the peeled terms, which replaces the source's
   conditional independence;
 * in the blow-up bound, whose strategy is the source's Claim 5.4 (charge the edges outside the
@@ -49,8 +53,9 @@ following steps are derived here:
   matched leaves have isometric images and separate clusters, so that the candidate edges outside
   the overlap have disjoint single-edge image paths;
 * in the many-R case, the route to each panel;
-* in sparsification, local `(ℓ, 5)`-density and the pull-back of cut points through Gromov
-  products;
+* in sparsification, the pull-back of the cut points of `T#` into `T⁰` through Gromov products,
+  so that the source's count of removed subtrees at each vertex (Claim 5.9) gives local
+  `(ℓ, 5)`-density in `T⁰`;
 * in the large-overlap case: the forest count of full vertices, the bound on realizing edges per
   pair, the cyclic pairing of the clusters crossing an edge, and clean witnesses; restricting to
   clean subclusters gives the disjointness of the test subtrees in `T#`;

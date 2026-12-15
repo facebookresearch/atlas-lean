@@ -499,8 +499,8 @@ theorem battery_selected (hℓ : 4 ≤ ℓ)
 
 end selected
 
-/- **Sparsification** (the source's Claims 5.7 and 5.9, with local density and the pull-back of
-cut points derived here): a family of good panels, at most `K` of them having a given vertex as a
+/- **Sparsification** (the source's Claims 5.7 and 5.9, with the pull-back of the cut points of `T#`
+derived here): a family of good panels, at most `K` of them having a given vertex as a
 root in either tree, contains a battery of at least a `1/(4 (D+2) 2^(D+2) K)` share of its size,
 for a separation `D` large against `γ_t`, `ℓ` and `g/f`. -/
 theorem sparsify (hℓ : 4 ≤ ℓ)

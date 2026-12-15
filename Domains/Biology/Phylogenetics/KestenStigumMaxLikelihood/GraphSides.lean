@@ -819,9 +819,9 @@ theorem sideSet_subset_of_blowupLE_zero {T₀ T : UTree (Fin n)} (hnd₀ : T₀.
   · rw [← hc]; exact hsT
 
 /-- **Positivity of the blow-up distance** (`BlowupPos`): regular phylogenies on `n ≥ 2` taxa with
-different split sets are at blow-up distance at least `1`. The source remarks after Definition 5.1
-that the blow-up distance is a metric, which gives this for its definition; it is proved here for
-this formalization's definition.
+different split sets are at blow-up distance at least `1`. For the source's definition this follows
+from its observation, after Definition 5.1, that its blow-up distance satisfies the axioms of a
+metric; it is proved here for this formalization's definition.
 
 Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
 phylogeny inference* (the remark after Definition 5.1)][roch2017phase]. -/
