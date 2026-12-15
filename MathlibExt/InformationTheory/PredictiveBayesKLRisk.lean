@@ -13,11 +13,12 @@ public import MathlibExt.InformationTheory.ConditionalMutualInformation
 /-!
 # Bayes risk for predicting a fresh finite observation
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §32.1.1, Lemma 32.2 and (32.12), pp. 605–606, identifies the Bayes KL risk
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
+prepublication version of August 16, 2024, §32.1.1, Lemma 32.2 and (32.12), pp. 605–606,
+identify the Bayes KL risk
 and its attaining posterior prediction for conditionally i.i.d. samples. This file proves the
 finite version in bits for any parameter–history law with a conditionally independent fresh
-draw; the choice of prediction on null histories is local.
+draw. The prediction chosen here at a zero-mass history does not affect this risk.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
 -/
 
