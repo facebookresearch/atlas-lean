@@ -636,3 +636,102 @@ jobs:
           path: ${{ runner.temp }}/lake-build.tar.zst
           retention-days: 1
           compression-level: 0
+
+      # The work lists of main (docs/contributing/picking-work.md, Computing the lists), for work-data.yml, which
+      # downloads this run's `work-lists` artifact: on a push to main or a dispatch from main whose build passed, from
+      # that build, with blueprint-pages.yml's commands and checks (its `build the wiki` job). Readiness depends on the
+      # facts the Lean adds to the graph (`sync_wiki.py lean-facts`), so these come first, from the dependency dump of
+      # the v2 libraries built above; AutoformBot is the checkout's own autoform/, whose Lean files lean-facts leaves
+      # out. Pull requests and merge groups skip these steps. They can neither fail this job nor hold it past their
+      # timeouts: when one fails, the run has no `work-lists` artifact.
+      - name: Install uv
+        id: uv
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+
+      - name: Add the Lean-owned facts to the graph
+        id: lean-facts
+        if: success() && steps.uv.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
+          scripts/checks/list_v2_modules.sh v2-modules.txt
+          lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
+            build/mathlib-names.txt > v2-dependencies.jsonl
+          test -s v2-dependencies.jsonl
+          gzip -9 v2-dependencies.jsonl
+          uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py \
+            v2-dependencies.jsonl.gz build/lean-dependencies.json \
+            --registry build/mathlib-registry.json --names build/mathlib-names.txt
+          uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
+            --registry build/mathlib-registry.json
+
+      # `autoform work list --json` and `autoform work nodes --json` as they print them, each one JSON object, checked
+      # as blueprint-pages.yml checks the ready tasks and the nodes still to expand: an autoform-work/v2 list with at
+      # least one task, each with its node, article id, ready phase and Lean declarations (which only a statement
+      # still to write may lack), no node or article id twice; and autoform-work-nodes/v1 nodes, each with an id on
+      # one line, none twice and none also a task.
+      - name: List the ready tasks and the nodes still to expand
+        id: work-lists
+        if: success() && steps.lean-facts.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          # The vault by name: a directory roadmap/ at the root would make `.` ambiguous.
+          graph="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          uv run --locked --project autoform autoform work list "$graph" --json > build/work-list.json
+          jq --slurp \
+            'if length != 1 or (.[0] | type) != "object"
+             then error("autoform work list did not write one JSON object") else .[0] end
+             | if .schema != "autoform-work/v2" or (.items | type) != "array"
+               then error("autoform work list wrote another format than autoform-work/v2")
+               elif .items == [] then error("autoform work list found no ready task")
+               elif any(.items[]; type != "object"
+                        or ((.node_id | type) == "string" and (.node_id | test("\\S")) | not)
+                        or ((.article_id | type) == "string" and (.article_id | test("\\Aaf_[0-9a-f]{24}\\z")) | not)
+                        or .ready != true
+                        or ([.phase, .state] | IN(["statement", "can_state"], ["proof", "can_prove"]) | not)
+                        or (.lean_targets | type) != "array" or (.phase == "proof" and .lean_targets == [])
+                        or any(.lean_targets[]; type != "object"
+                               or ((.declaration | type) == "string" and (.declaration | test("\\S")) | not)))
+               then error("autoform work list wrote a task without its node, id, ready phase or Lean declarations")
+               elif (.items | map(.node_id) | unique | length) != (.items | length)
+                 or (.items | map(.article_id) | unique | length) != (.items | length)
+               then error("autoform work list gave two tasks one node or article id")
+               else empty end' \
+            build/work-list.json
+          uv run --locked --project autoform autoform work nodes "$graph" --json > build/graph-tasks.json
+          jq --slurp --slurpfile tasks build/work-list.json \
+            'if length != 1 or (.[0] | type) != "object"
+             then error("autoform work nodes did not write one JSON object") else .[0] end
+             | if .schema != "autoform-work-nodes/v1" or (.items | type) != "array" or any(.items[]; type != "object")
+               then error("autoform work nodes wrote another format than autoform-work-nodes/v1") else . end
+             | if any(.items[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not)
+                                or (.node_id | test("[\\n\\r]")))
+                  or (.items | map(.node_id) | unique | length) != (.items | length)
+               then error("autoform work nodes gave a node to expand without an id, with a line break in its id (a "
+                          + "`Nodes:` claim line cannot spell it), or one id twice") else . end
+             | ($tasks[0].items | map({key: .node_id, value: true}) | from_entries) as $ready
+             | if any(.items[]; $ready[.node_id])
+               then error("a node is both a task and a node to expand") else empty end' \
+            build/graph-tasks.json
+
+      - name: Upload the work lists
+        if: success() && steps.work-lists.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: work-lists
+          path: |
+            build/work-list.json
+            build/graph-tasks.json
+          if-no-files-found: error
+          retention-days: 3
