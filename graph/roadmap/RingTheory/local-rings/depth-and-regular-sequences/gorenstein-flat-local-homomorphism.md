@@ -16,11 +16,13 @@ $B/\mathfrak m_A B$ are [Gorenstein local rings](gorenstein-local-ring.md).
 
 ## Expansion
 
-Prove the equivalence from the finite injective dimension of local Gorenstein
-rings and the faithful flatness of a flat local homomorphism, the
-characterization by residue-field Ext (Stacks, Tag 0BJI) with base change for
-Ext (Tag 087R), derived Hom as a right adjoint to restriction (Tag 0A70) and the
-residue-field Ext computation (Tags 0AX1 and 0AWS).
+- Prove that a Gorenstein Noetherian local ring $A$ has finite injective dimension as an $A$-module (Stacks, proof of Lemma 47.21.9).
+- Prove that a flat local homomorphism of local rings is faithfully flat (Stacks, Tag 00HR).
+- Prove that a Noetherian local ring $(A, \mathfrak m, \kappa)$ is Gorenstein if and only if $\operatorname{Ext}^i_A(\kappa, A) = 0$ for $i \gg 0$ (Stacks, Tag 0BJI).
+- Prove that for a flat ring map $R \to R'$ with $R$ Noetherian, a finite $R$-module $M$ and an $R$-module $N$, $\operatorname{Ext}^i_R(M, N) \otimes_R R' = \operatorname{Ext}^i_{R'}(M \otimes_R R', N \otimes_R R')$ for all $i$ (Stacks, Tag 087R).
+- Prove that for a ring map $A \to B$ the functor $R\operatorname{Hom}(B, -)$ is right adjoint to the restriction functor $D(B) \to D(A)$ (Stacks, Tag 0A70).
+- Prove that for a finite local map $A \to B$ of Noetherian local rings and a normalized dualizing complex $\omega_A^\bullet$, $R\operatorname{Hom}(B, \omega_A^\bullet)$ is a normalized dualizing complex for $B$ (Stacks, Tag 0AX1).
+- Prove that a Noetherian local ring $A$ with normalized dualizing complex $\omega_A^\bullet$ is Cohen–Macaulay if and only if $\omega_A^\bullet$ is concentrated in a single degree (Stacks, Tag 0AWS).
 
 ## Sources
 
