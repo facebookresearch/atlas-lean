@@ -16,16 +16,16 @@ the method used for the effective class number bounds.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- the reduction to [Oesterlé's form of Goldfeld's criterion](goldfeld-oesterle-class-number-criterion.md) through
-  [the conditions satisfied by newforms vanishing to order at least three](../../modular-forms-q-series/modular-forms/newform-goldfeld-oesterle-conditions.md), Oesterlé's §4,
-  for the case of a weight-two newform;
-- the relation between $L(1, \chi)$ and $h(-d)$ (Dirichlet's class number formula).
+Prove that $h(-d) = \sqrt d\, L(1, \chi)/\pi$ when $\chi$ is the character of an imaginary quadratic field of discriminant $-d$ with $d > 4$ (used without proof in Goldfeld (1976), §1, citing Dirichlet).
 
 ## Depends on
 
 - [Oesterlé's form of Goldfeld's class number criterion](goldfeld-oesterle-class-number-criterion.md), as its effective form
+
+## Proof depends on
+
+- [Goldfeld's stronger lower bound for L(1, \chi)](goldfeld-theorem-5-lower-bound.md)
+- [Goldfeld's dichotomy lemma for L(1, \chi)](goldfeld-lemma-9-alternative.md)
 
 ## Sources
 
