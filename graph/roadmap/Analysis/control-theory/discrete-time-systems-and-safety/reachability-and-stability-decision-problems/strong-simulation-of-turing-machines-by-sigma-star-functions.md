@@ -27,6 +27,14 @@ $$
 \nu'(x) \vdash \nu'(g_M(x)).
 $$
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define a Turing machine in the quintuple model: a finite state set $Q$ with halting state $0$, a finite tape alphabet $\Sigma$, a doubly infinite tape, and instructions $[q_i,s_j,s_k,D,q_l]$ (present state, scanned symbol, printed symbol, direction of the tape shift: left, right or none, new state), no two with the same first two entries; the machine halts exactly in state $0$ (Section 3, p. 448).
