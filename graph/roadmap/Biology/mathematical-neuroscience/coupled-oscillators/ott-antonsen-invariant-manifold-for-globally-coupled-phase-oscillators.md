@@ -37,12 +37,12 @@ $$f = \frac{g(\omega)}{2\pi}\Bigl[1 + \sum_{n \ge 1}\bigl(\alpha(\omega, t)^n e^
 
 ## Expansion
 
-1. Substitution of the Fourier-series ansatz: the same evolution equation for its complex parameter in every Fourier mode, convergence of the series for ansatz parameters of modulus strictly less than one, and its summation to the Poisson-kernel density (Section III, the unnumbered Fourier expansion and Eqs. (6)–(8)). The linked continuity-equation result states the property of the Poisson density directly.
-2. Invariance of the unit circle for real natural frequencies, and the Dirac-measure boundary interpretation of the density (Section III, Eqs. (8)–(9)). The linked forward-invariance result treats the open unit disk.
-3. Preservation of the source's lower-half-plane analyticity and decay conditions in their full scope, including the boundary of its invariant manifold (Section III). The linked Lorentzian invariance result treats the strict-real-boundary subclass Admissible; its closure uses half-width one, while the separate Lorentzian evaluation permits any positive half-width.
-4. The incoherent and partially locked fixed points and the Kuramoto critical coupling (Section III, Eq. (10)). The linked Kuramoto reduction states radial evolution and constant phase at a nonzero order parameter.
-5. For each extension in Section IV, the model's continuity equation, order parameter, coupling term, and reduction steps beyond those stated by the linked pages, including the externally forced model of Eq. (14).
-6. A source-located account of the numerical comparison between attractors on the invariant manifold and those of the full dynamics, distinguished from a theorem that every initial density converges to the manifold.
+1. Substitution of the Fourier-series ansatz: the same evolution equation for its complex parameter in every Fourier mode, convergence of the series for ansatz parameters of modulus strictly less than one, and its summation to the Poisson-kernel density (Section III, the unnumbered Fourier expansion and Eqs. (6)–(8)).
+2. Invariance of the unit circle for real natural frequencies, and the Dirac-measure boundary interpretation of the density (Section III, Eqs. (8)–(9)).
+3. Preservation of the source's lower-half-plane analyticity and decay conditions in their full scope, including the boundary of its invariant manifold (Section III).
+4. The incoherent and partially locked fixed points and the Kuramoto critical coupling (Section III, Eq. (10)).
+5. For each extension in Section IV, the model's continuity equation, order parameter, coupling term and reduction steps, including the externally forced model of Eq. (14).
+6. The numerical comparison between attractors on the invariant manifold and those of the full dynamics.
 
 ## Sources
 
