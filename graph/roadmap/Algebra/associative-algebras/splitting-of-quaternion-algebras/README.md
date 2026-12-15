@@ -11,9 +11,6 @@
 - [Multiplicativity of the two-parameter quaternion norm](multiplicativity-of-the-symbol-algebra-norm.md)
 - [A quaternion is invertible exactly when its norm is nonzero](invertibility-by-the-symbol-algebra-norm.md)
 
-## Hamilton quaternions
-
-
 For the coordinate definitions in the two-parameter presentation, see [Reduced trace](../../not-yet-classified/class-set-hecke/trd.md) and [Reduced norm](../../not-yet-classified/class-set-hecke/nrd.md). The corresponding quadratic identity is stated in [An element of $H_{a,b}$ is a root of its reduced characteristic polynomial](../../../Logic/model-theory/defining-the-integers-in-the-rationals/poonen-s-universal-existential-definition/sq-sub-two-mul-re-mul-add-norm-form.md).
 
 ## Splitting criteria
