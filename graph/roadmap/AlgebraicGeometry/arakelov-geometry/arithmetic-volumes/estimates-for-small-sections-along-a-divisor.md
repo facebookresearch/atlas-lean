@@ -1,5 +1,12 @@
 # Estimates for small sections along an effective divisor
 
+The estimates by which Yuan proves his inequality for arithmetic volumes, and the analytic estimates
+of Moriwaki's §1 used in his fundamental estimate, are broken down into the pages of
+[their steps](small-sections-along-a-divisor-proof/README.md); Moriwaki's small-section
+Bertini theorem and its use in Yuan's reduction remain to be broken down.
+
+## Remarks
+
 This node is still to be broken down. It covers the analytic and arithmetic estimates by which Yuan
 proves his [inequality for arithmetic volumes](yuan-inequality.md): the existence of small sections
 whose divisors avoid prescribed points (arithmetic Bertini theorems), the asymptotics of distortion
@@ -41,6 +48,15 @@ A good expansion has pages for:
   Corollary 1.2.2, pp. 11–12; Lemma 1.1.4, bounding the $L^2$ norm by the $L^2$ norm on an open
   subset meeting every component; and Corollary 1.1.3, on restriction to a smooth submanifold.
 
+## Expansion
+
+The first item above, Moriwaki's small-section Bertini theorem (Moriwaki, "Arithmetic
+Bogomolov–Gieseker's inequality", Theorem 5.3) and its use in Yuan §2.3.3, still needs pages. The
+other three items have pages under [the steps](small-sections-along-a-divisor-proof/README.md),
+except Yuan's Proposition 2.13, which is a case of [Gromov's inequality](../gromov-inequality.md);
+of those pages, the [asymptotics of distortion functions](small-sections-along-a-divisor-proof/asymptotics-of-distortion-functions.md)
+still needs the proof of Bouche and Tian.
+
 ## Depends on
 
 - [Positivity of hermitian line bundles](../positivity-of-hermitian-line-bundles.md)
@@ -54,6 +70,17 @@ A good expansion has pages for:
   of small sections in the proof of Moriwaki's Theorem 5.3
 - [Extension of small sections and bases of small sections](../extension-of-small-sections.md), for the
   steps of Zhang's proof of these bases
+- [Sup and $L^2$ arithmetic Euler characteristics agree to lower order](small-sections-along-a-divisor-proof/sup-and-l2-euler-characteristics-agree-to-lower-order.md)
+- [Asymptotics of distortion functions](small-sections-along-a-divisor-proof/asymptotics-of-distortion-functions.md)
+- [Distortion bound for a twisted difference of positive line bundles](small-sections-along-a-divisor-proof/distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md)
+- [Euler characteristic comparison along a small section](small-sections-along-a-divisor-proof/euler-characteristic-comparison-along-a-small-section.md)
+- [Quotient and subspace Euler characteristics along a horizontal divisor](small-sections-along-a-divisor-proof/quotient-and-subspace-euler-characteristics-along-a-horizontal-divisor.md)
+- [Euler characteristic along a prime divisor of a small section](small-sections-along-a-divisor-proof/euler-characteristic-along-a-prime-divisor-of-a-small-section.md)
+- [Euler characteristic difference and the mixed intersection](small-sections-along-a-divisor-proof/euler-characteristic-difference-and-the-mixed-intersection.md)
+- [$L^2$ norms under restriction to a submanifold](small-sections-along-a-divisor-proof/l2-norms-under-restriction-to-a-submanifold.md)
+- [$L^2$ norms controlled on an open set](small-sections-along-a-divisor-proof/l2-norms-controlled-on-an-open-set.md)
+- [Effective distortion estimate for a difference of positive line bundles](small-sections-along-a-divisor-proof/effective-distortion-estimate-for-a-difference-of-positive-line-bundles.md)
+- [Volume ratio along a small section](small-sections-along-a-divisor-proof/volume-ratio-along-a-small-section.md)
 
 ## Sources
 
