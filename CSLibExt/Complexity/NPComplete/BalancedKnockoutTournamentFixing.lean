@@ -33,6 +33,8 @@ import CSLibExt.Computability.Complexity.Karp.CliqueComplete
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.PairEncodingConverter
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 
 /-!
 # TOURNAMENT FIXING (balanced knockout tournaments) belongs to NP
@@ -56,11 +58,12 @@ codes and the code of $i^*$. The clamped unary of the instance
 length of the instance after its first field, so the checks stay polynomial in the input length
 when $c$ is large.
 
-Source:
-H. Aziz, S. Gaspers, S. Mackenzie, N. Mattei, P. Stursberg and T. Walsh, "Fixing a balanced
-knockout tournament", Proceedings of the Twenty-Eighth AAAI Conference on Artificial Intelligence
-(AAAI 2014), 552-558, doi:10.1609/aaai.v28i1.8805 (defines the problem); membership is derived
-here.
+Membership is derived here.
+
+## References
+
+* [H. Aziz, S. Gaspers, S. Mackenzie, N. Mattei, P. Stursberg and T. Walsh, *Fixing a balanced
+  knockout tournament* (Introduction, pp. 552–553, the tournament fixing problem)][aziz2014fixing]
 -/
 
 @[expose] public section
@@ -1224,10 +1227,6 @@ private theorem two_mul_add_two_lt_pow (k : ℕ) (hk : 1 ≤ k) : 2 * k + 2 < 2 
   have := Nat.lt_two_pow_self (n := 6 * k + 1)
   omega
 
-private theorem length_pairs_eq (n : ℕ) :
-    2 * (Cslib.Complexity.Karp.pairs n).length = n * (n - 1) :=
-  Cslib.Complexity.Karp.two_mul_length_pairs n
-
 open GraphColoring.Verification in
 /-- A passing check on decoded data gives a well-formed instance under which some seeding makes
 `i*` win. -/
@@ -1240,7 +1239,7 @@ private theorem feasible_of_okD {c : ℕ} {P : List (ℕ × ℕ)} {s r m : ℕ} 
   have hNle : 2 ^ min c r ≤ 2 * P.length + 2 := by
     by_contra hlt
     rw [min_eq_right (by omega)] at hkg
-    have := length_pairs_eq (2 * P.length + 2)
+    have := Cslib.Complexity.Karp.two_mul_length_pairs (2 * P.length + 2)
     rw [← hkg] at this
     have h2 : (2 * P.length + 2) * (2 * P.length + 2 - 1) =
         (2 * P.length + 2) * (2 * P.length + 1) := by
@@ -1257,7 +1256,7 @@ private theorem feasible_of_okD {c : ℕ} {P : List (ℕ × ℕ)} {s r m : ℕ} 
         have := (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
         omega
       subst this
-      have := length_pairs_eq (2 ^ 1)
+      have := Cslib.Complexity.Karp.two_mul_length_pairs (2 ^ 1)
       rw [← hkg] at this
       norm_num at this
     · have h1 : 2 ^ (6 * P.length + 1) ≤ 2 ^ r := Nat.pow_le_pow_right (by norm_num) hr
@@ -1545,7 +1544,7 @@ private theorem okD_of_feasible {c : ℕ} {P : List (ℕ × ℕ)} {s r m : ℕ} 
   set N := 2 ^ c with hN
   have hN1 : 1 ≤ N := Nat.one_le_two_pow
   have hlen := length_of_complete hnd hrec hcomp
-  have h2len := length_pairs_eq N
+  have h2len := Cslib.Complexity.Karp.two_mul_length_pairs N
   rw [← hlen] at h2len
   have hNle : N ≤ 2 * P.length + 2 := by
     rcases Nat.lt_or_ge N 2 with h | h
@@ -1696,53 +1695,13 @@ private theorem okD_of_feasible {c : ℕ} {P : List (ℕ × ℕ)} {s r m : ℕ} 
 
 open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-! ### Framing -/
-
-private theorem delimit_eq (l : List Bool) :
-    delimit l = l.flatMap (fun b => [true, b]) ++ [false] := by
-  induction l with
-  | nil => rfl
-  | cons b l ih => simp [delimit, ih]
-
-private theorem flatten_of_undelimitBlocksAux :
-    ∀ (fuel : ℕ) (x : List Bool) (bs : List (List Bool)), undelimitBlocksAux fuel x = some bs →
-      x = (bs.map delimit).flatten := by
-  intro fuel
-  induction fuel with
-  | zero =>
-    intro x bs h
-    cases x with
-    | nil => obtain rfl : bs = [] := by simpa [undelimitBlocksAux] using h.symm
-             rfl
-    | cons b x => simp [undelimitBlocksAux] at h
-  | succ n ih =>
-    intro x bs h
-    cases x with
-    | nil => obtain rfl : bs = [] := by simpa [undelimitBlocksAux] using h.symm
-             rfl
-    | cons b x =>
-      simp only [undelimitBlocksAux] at h
-      cases hu : undelimit (b :: x) with
-      | none => rw [hu] at h; simp at h
-      | some pr =>
-        obtain ⟨p, r⟩ := pr
-        rw [hu] at h
-        simp only [Option.bind_some, Option.map_eq_some_iff] at h
-        obtain ⟨bs', hbs', rfl⟩ := h
-        have := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-        rw [this, ih r bs' hbs']
-        simp
-
-private theorem flatten_of_undelimitBlocks {x : List Bool} {bs : List (List Bool)}
-    (h : undelimitBlocks x = some bs) : x = (bs.map delimit).flatten :=
-  flatten_of_undelimitBlocksAux _ _ _ h
-
 /-! ### Re-encoding the records of an instance -/
 
 /-- The bits of `l`, each preceded by `true`: the body of `delimit l`. -/
 private def enc1 (l : List Bool) : List Bool := l.flatMap fun y => [true, y]
 
-private theorem delimit_eq' (l : List Bool) : delimit l = enc1 l ++ [false] := delimit_eq l
+private theorem delimit_eq' (l : List Bool) : delimit l = enc1 l ++ [false] :=
+  Cslib.Complexity.DenseSAT.Converter.delimit_eq l
 
 @[simp] private theorem enc1_nil : enc1 [] = [] := rfl
 @[simp] private theorem enc1_cons (y : Bool) (l : List Bool) :
@@ -2153,8 +2112,7 @@ private theorem chfold_champ (z : List Bool) : decide (z.foldl chStep 0 = 3) = c
 
 /-! ### Decoding -/
 
-private theorem bitDecode_nat (l : List Bool) :
-    bitDecode (α := ℕ) l = some (Computability.decodeNat l) := rfl
+open GraphColoring.Verification.Top (decode_nat)
 
 -- The pair decoder, proved as `Karp/ManipulationInstanceCheck.lean` proves its private
 -- `bitDecode_prod_eq`.
@@ -2187,7 +2145,7 @@ private theorem decode_pairs_inv {pP : List Bool} {P : List (ℕ × ℕ)}
   | none => rw [hb] at h; simp at h
   | some blocks =>
     rw [hb, Option.bind_some] at h
-    have hx := flatten_of_undelimitBlocks hb
+    have hx := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
     subst hx
     clear hb
     induction blocks generalizing P with
@@ -2204,7 +2162,7 @@ private theorem decode_pairs_inv {pP : List Bool} {P : List (ℕ × ℕ)}
       | none => rw [hu] at hp₀; simp at hp₀
       | some uv =>
         rw [hu] at hp₀
-        simp only [Option.bind_some, bitDecode_nat, Option.map_some, Option.some.injEq] at hp₀
+        simp only [Option.bind_some, decode_nat, Option.map_some, Option.some.injEq] at hp₀
         refine ⟨uv :: bs, ?_, ?_⟩
         · rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu]
           simp [hbs]
@@ -2217,7 +2175,7 @@ private theorem mapM_decode_pairs (bs : List (List Bool × List Bool)) :
   | nil => rfl
   | cons pr bs ih =>
     simp only [List.map_cons, List.mapM_cons, ih, bitDecode_prod, undelimit_delimit,
-      Option.bind_some, bitDecode_nat, Option.map_some]
+      Option.bind_some, decode_nat, Option.map_some]
     rfl
 
 private theorem decode_pairs (bs : List (List Bool × List Bool)) :
@@ -2233,8 +2191,8 @@ private theorem decode_triple (pa pP pb : List Bool) :
     bitDecode (α := ℕ × List (ℕ × ℕ) × ℕ) (delimit pa ++ (delimit pP ++ pb)) =
       (bitDecode (α := List (ℕ × ℕ)) pP).map fun P =>
         (Computability.decodeNat pa, P, Computability.decodeNat pb) := by
-  rw [bitDecode_prod, undelimit_delimit, Option.bind_some, bitDecode_nat, Option.bind_some,
-    bitDecode_prod, undelimit_delimit, Option.bind_some, bitDecode_nat]
+  rw [bitDecode_prod, undelimit_delimit, Option.bind_some, decode_nat, Option.bind_some,
+    bitDecode_prod, undelimit_delimit, Option.bind_some, decode_nat]
   cases bitDecode (α := List (ℕ × ℕ)) pP <;> rfl
 
 private theorem decode_triple_inv {x : List Bool} {i : ℕ × List (ℕ × ℕ) × ℕ}
@@ -2246,7 +2204,7 @@ private theorem decode_triple_inv {x : List Bool} {i : ℕ × List (ℕ × ℕ) 
   cases hu : undelimit x with
   | none => rw [hu] at h; simp at h
   | some ar =>
-    rw [hu, Option.bind_some, bitDecode_nat, Option.bind_some, bitDecode_prod] at h
+    rw [hu, Option.bind_some, decode_nat, Option.bind_some, bitDecode_prod] at h
     cases hv : undelimit ar.2 with
     | none => rw [hv] at h; simp at h
     | some qr =>
@@ -2255,7 +2213,7 @@ private theorem decode_triple_inv {x : List Bool} {i : ℕ × List (ℕ × ℕ) 
       | none => rw [hP] at h; simp at h
       | some P =>
         rw [hP] at h
-        simp only [Option.bind_some, bitDecode_nat, Option.map_some, Option.some.injEq] at h
+        simp only [Option.bind_some, decode_nat, Option.map_some, Option.some.injEq] at h
         subst h
         refine ⟨ar.1, qr.1, qr.2, ?_, hP, rfl, rfl⟩
         rw [(Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu,
@@ -2666,7 +2624,7 @@ private theorem verify_sound {x w : List Bool} (h : verify (x, w) = true) :
   have hfw : field false true (delimit pcs ++ W) = W := by simp [field_delimit]
   rw [hfw] at hW
   obtain ⟨I, hI⟩ := Option.isSome_iff_exists.mp hW.2
-  rw [flatten_of_undelimitBlocks hI] at h
+  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hI] at h
   change verify (delimit pc ++ (delimit (pairFrames bs) ++ ps),
     delimit pcs ++ (I.map delimit).flatten) = true at h
   rw [verify_eq] at h
@@ -2697,7 +2655,7 @@ private theorem length_interleave (a b : List Bool) (h : a.length = b.length) :
       omega
 
 private theorem le_length_pairs {c : ℕ} (hc : 1 ≤ c) : c ≤ (pairs (2 ^ c)).length := by
-  have h2 := length_pairs_eq (2 ^ c)
+  have h2 := Cslib.Complexity.Karp.two_mul_length_pairs (2 ^ c)
   have hlt : c < 2 ^ c := Nat.lt_two_pow_self
   have h3 : 2 ≤ 2 ^ c := by
     calc 2 = 2 ^ 1 := by norm_num
@@ -2775,12 +2733,14 @@ private theorem verify_complete {x : List Bool} (h : balancedKnockoutTournamentF
 
 open MetaMathlibExt.ComplexityTheory
 
--- Pairing two maps, as `StreamScan`'s private `polyPair` does: `x ↦ (f x, x) ↦ (x, f x) ↦
--- (g x, f x) ↦ (f x, g x)`.
+-- Pairing two maps, like `StreamScan`'s private `polyPair`, composed here as `x ↦ (f x, x) ↦
+-- (x, f x) ↦ (g x, f x) ↦ (f x, g x)`.
 private theorem polyPair' {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime (fun x => (f x, g x)) :=
   (((isPolyTime_dup.comp hf.map_fst).comp isPolyTime_swap).comp hg.map_fst).comp isPolyTime_swap
 
+-- A constant map. `MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst` states the same, but
+-- its module would add about 1,440 modules to this one's imports.
 private theorem polyConst (c : List Bool) : IsPolyTime (fun _ : List Bool => c) := by
   have h : mapT (fun _ => []) c = fun _ => c := by
     funext l; rw [mapT_eq]; simp
@@ -2812,9 +2772,6 @@ private theorem polyIsEmpty : IsPolyTime (fun l : List Bool => l.isEmpty) := by
 
 private theorem polySnd : IsPolyTime (Prod.snd : List Bool × List Bool → List Bool) :=
   isPolyTime_swap.comp Cslib.Complexity.isPolyTime_fst
-
-private theorem polyFst : IsPolyTime (Prod.fst : List Bool × List Bool → List Bool) :=
-  Cslib.Complexity.isPolyTime_fst
 
 private theorem polyVerify : IsPolyTime verify := by
   have hfR : IsPolyTime fR := polyField _ _
@@ -2872,7 +2829,7 @@ private theorem polyVerify : IsPolyTime verify := by
     (((hxA.map_fst.comp isPolyTime_swap).comp hwA.map_fst).comp isPolyTime_swap).comp
       GraphColoring.Verification.isPolyTime_gcCheck
   have x1 := fun {g : List Bool → Bool} (hg : IsPolyTime g) =>
-    (polyFst.comp hg : IsPolyTime (fun q : List Bool × List Bool => g q.1))
+    (Cslib.Complexity.isPolyTime_fst.comp hg : IsPolyTime (fun q : List Bool × List Bool => g q.1))
   have x2 := fun {g : List Bool → Bool} (hg : IsPolyTime g) =>
     (polySnd.comp hg : IsPolyTime (fun q : List Bool × List Bool => g q.2))
   exact polyCombinePair (polyCombinePair (polyCombinePair (polyCombinePair (polyCombinePair
