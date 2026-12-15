@@ -77,7 +77,12 @@ matrix with exactly the prescribed signs, including the prescribed zeros.
 Source: M. Cavers, J. Fischer and K. N. Vander Meulen, *Spectral Properties of Sign Patterns*,
 Electronic Journal of Linear Algebra 36 (2020), §2, p. 185,
 [Theorem 2.1](https://journals.uwyo.edu/index.php/ela/article/download/5057/5039), attributed to
-Drew, Johnson, Olesky and van den Driessche. The empty-matrix case is included here. -/
+Drew, Johnson, Olesky and van den Driessche. The same theorem is stated in H. Bergsma,
+K. N. Vander Meulen and A. Van Tuyl, *Potentially nilpotent patterns and the
+nilpotent-Jacobian method*, [arXiv:1010.0018v1](https://arxiv.org/pdf/1010.0018v1#page=7), §5,
+Theorem 5.1, p. 7, credited there to J. H. Drew, C. R. Johnson, D. D. Olesky and P. van den
+Driessche, *Spectrally arbitrary patterns*, Linear Algebra Appl. 308 (2000), 121–137 (as
+attributed; not read). The empty-matrix case is included here. -/
 public theorem exists_charpoly_sign_superpattern_of_nilpotent_jacobian (A : Mat[n])
     (hA : IsNilpotent A) (hJ : ∀ y : Fin n → ℝ, ∃ H : Mat[n],
       (∀ i j, A i j = 0 → H i j = 0) ∧
