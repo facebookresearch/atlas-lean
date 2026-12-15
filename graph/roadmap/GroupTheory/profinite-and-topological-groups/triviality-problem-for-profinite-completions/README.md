@@ -3,6 +3,8 @@
 Undecidability of the existence of finite quotients of finitely presented groups, of triviality of words in all finite quotients, and of largeness, virtual first Betti number and profinite rank of hyperbolic groups.
 
 - [Large group](large-group.md)
+- [A group has a non-trivial finite quotient if and only if its triple free product is large](finite-quotient-iff-large-triple.md)
+- [Largeness is undecidable for fundamental groups of finite non-positively curved square complexes](square-complex-largeness-undecidable.md)
 - [A finitely presented group in which triviality in all finite quotients is undecidable](triviality-in-finite-quotients-undecidable.md)
 - [Having a proper finite-index subgroup is undecidable for finitely presented groups](proper-finite-index-subgroup-undecidable.md)
 - [Largeness and virtual first Betti number of torsion-free hyperbolic groups are undecidable](hyperbolic-largeness-undecidable.md)

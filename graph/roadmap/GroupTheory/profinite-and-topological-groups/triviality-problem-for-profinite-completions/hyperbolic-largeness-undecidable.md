@@ -21,10 +21,23 @@ Consequently, for every $1 \le d \le \infty$ there is no algorithm that determin
 ## Proof depends on
 
 - [Having a proper finite-index subgroup is undecidable for finitely presented groups](proper-finite-index-subgroup-undecidable.md)
+- [Largeness is undecidable for fundamental groups of finite non-positively curved square complexes](square-complex-largeness-undecidable.md)
+- [Groups with property (T) have compact abelianization](../../../Geometry/geometric-group-theory/kazhdan-property-t/property-t-groups-have-compact-abelianization.md)
+- [Finitely presented group](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Expansion
 
-Start from the recursive sequence of fundamental groups $G_n$ of compact non-positively curved square complexes $X_n$ for which $X_n$ has a proper connected finite-sheeted cover exactly when $\pi_1 X_n$ is large, and the set of $n$ with $\pi_1 X_n$ large is recursively enumerable but not recursive (Corollary 7.8, the strengthening of Theorem B). Apply the Belegradek–Osin version of the Rips construction (Theorem 9.1, quoted) with a fixed torsion-free non-elementary hyperbolic group $H$ with Property (T), such as a torsion-free uniform lattice in $\mathrm{Sp}(n,1)$: it outputs torsion-free hyperbolic groups $\Gamma_n$ with short exact sequences $1 \to N_n \to \Gamma_n \to G_n \to 1$, $N_n$ a quotient of $H$. Then $vb_1(G_n) > 0$ implies $\Gamma_n$ large, which implies $vb_1(\Gamma_n) = \infty$; conversely, a finite-index $K \le \Gamma_n$ mapping onto $\mathbb{Z}$ kills $N_n \cap K$, whose abelianization is finite by Property (T), so $vb_1(G_n) > 0$. The two consequences stated above are items (1) and (2) of Theorem D in the introduction, which the source derives from Theorem 9.2.
+- Prove that the fundamental group of a connected finite non-positively curved square complex is torsion-free (used without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
+- Prove that there is an algorithm that takes a [finite presentation](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a non-elementary hyperbolic group $H$ and a finite presentation of a group $G$ and outputs a presentation of a hyperbolic group $\Gamma$ in a short exact sequence $1\to N\to\Gamma\to G\to1$ with $N$ isomorphic to a quotient of $H$ (Bridson–Wilton, Section 9, Theorem 9.1).
+- Prove that when $H$ and $G$ are torsion-free, the group $\Gamma$ produced by that algorithm can be taken torsion-free (Bridson–Wilton, Section 9, Theorem 9.1).
+- Define Kazhdan's Property (T) for a discrete group (used without definition in Bridson–Wilton, Section 9, proof of Theorem 9.2).
+- Prove that there is a torsion-free non-elementary hyperbolic group with Property (T) (stated without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
+- Prove that every quotient of a group with Property (T) has Property (T) (stated without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
+- Prove that every subgroup of finite index in a group with Property (T) has Property (T) (stated without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
+- Prove that a group that maps onto a [large](large-group.md) group is large (used without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
+- Prove that a large group has infinite virtual first Betti number (stated without proof in Bridson–Wilton, Introduction).
+- Prove that a group with positive virtual first Betti number has a proper subgroup of finite index (used without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
+- Prove that a connected finite complex has a proper connected finite-sheeted covering if and only if its fundamental group has a proper subgroup of finite index (stated without proof in Bridson–Wilton, Section 7).
 
 ## Sources
 
