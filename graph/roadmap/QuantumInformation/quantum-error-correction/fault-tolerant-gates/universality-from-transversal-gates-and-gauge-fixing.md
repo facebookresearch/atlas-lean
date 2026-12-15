@@ -13,40 +13,23 @@ dense in the unitary group of the original register: their products are real mat
 cannot approximate $\operatorname{diag}(1, i) \otimes I$. The scheme escapes the
 [Eastin–Knill theorem](eastin-knill-theorem.md) because the gauge-fixing step is not a unitary product operator.
 
-## Expansion
-
-- Prove the triorthogonal-code construction and logical Pauli identification attributed to Bravyi and Haah in “Stabilizer codes based on triorthogonal matrices”.
-- Supply the subsystem-code construction, gauge group and gauge fixing relating the $[[15,7,3]]$ Hamming code with six gauge qubits to the $[[15,1,3]]$ code. Account for the original statement's shortened Reed–Muller description.
-- Prove the fault-tolerant stabilizer and gauge-operator measurements and error-correction constructions cited to Steane and Shor in the introduction and “Toffoli construction”, including the dependencies of the neighboring Hadamard page.
-- Supply the computational universality of $H$ and CCZ cited to Shi and Aharonov in the introduction, including the real-amplitude simulation with one extra qubit used in the statement.
-- Establish the statement's failure of density in the original register's unitary group, including the inability to approximate $\operatorname{diag}(1,i)\otimes I$ up to global phase. This claim has no source in the cited passages and is distinct from computational universality.
-- Account for the gauge-fixing construction and the hypotheses of the Eastin–Knill theorem used by the final sentence.
-
 ## Depends on
 
 - [Subsystem code](../subsystem-codes/subsystem-code.md)
-- [Transversal gate](transversal-gate.md)
-- [The fifteen-qubit quantum Reed–Muller code](../small-stabilizer-codes/fifteen-qubit-quantum-reed-muller-code.md)
-- [Triorthogonal matrices and Bravyi–Haah magic-state distillation codes](../decoding-and-thresholds-for-surface-and-ldpc-codes/triorthogonal-matrices-and-bravyi-haah-distillation-codes.md)
-- [The Pauli group on $n$ qubits](../stabilizer-formalism/pauli-group-on-n-qubits.md)
-- [Logical Pauli operators of a stabilizer code](../stabilizer-formalism/logical-pauli-operators-of-a-stabilizer-code.md)
-- [Transversal CNOT and CSS codes](transversal-cnot-and-css-codes.md)
-- [Distance of a CSS code](../css-codes/distance-of-a-css-code.md)
-- [Fault-tolerant error-correction gadget](../fault-tolerance-and-threshold/fault-tolerant-error-correction-gadget.md)
-- [Universal gate set](../universal-gate-sets/universal-gate-set.md)
-- [The Eastin–Knill theorem](eastin-knill-theorem.md)
-- [Transversal CCZ on a triorthogonal code with one encoded qubit](transversal-ccz-on-a-triorthogonal-code-with-one-encoded-qubit.md)
-- [Logical Hadamard by transversal Hadamard and error correction](logical-hadamard-by-transversal-hadamard-and-error-correction.md)
 
 ## Proof depends on
 
 - [Transversal CCZ on a triorthogonal code with one encoded qubit](transversal-ccz-on-a-triorthogonal-code-with-one-encoded-qubit.md)
 - [Logical Hadamard by transversal Hadamard and error correction](logical-hadamard-by-transversal-hadamard-and-error-correction.md)
 - [The Eastin–Knill theorem](eastin-knill-theorem.md)
-- Paetznick and Reichardt, introduction and “Stabilizer codes based on triorthogonal matrices”: the Hamming-code gauge-qubit example and the cited $[[15,1,3]]$ code construction.
-- Paetznick and Reichardt, introduction and “Toffoli construction”: the fault-tolerant stabilizer and gauge-operator measurements cited to Steane and Shor.
-- Paetznick and Reichardt, introduction: the computational universality of $H$ and CCZ cited to Shi and Aharonov, and the real-amplitude simulation.
-- The non-density and global-phase approximation obstruction in the statement.
+
+## Expansion
+
+1. Define the controlled-controlled-$Z$ gate by $CCZ|a,b,c\rangle = (-1)^{abc}|a,b,c\rangle$ for bits $a,b,c$ (introduction).
+2. Prove that a triorthogonal matrix yields a stabilizer code with $X$ stabilizers from even-weight rows, $Z$ stabilizers from $G^\perp$, and logical operators from odd-weight rows ('Stabilizer codes based on triorthogonal matrices', citing Bravyi and Haah).
+3. Define the gauge group of the $[[15,1,3]]$ code as a subsystem code of the $[[15,7,3]]$ Hamming code (introduction).
+4. Prove that measurement of gauge-qubit logical $Z$ operators admits fault-tolerant implementation (introduction, citing Shor and Steane).
+5. Prove that {H, CCZ} is computationally universal (introduction, citing Shi and Aharonov).
 
 ## Related topics
 
