@@ -29,7 +29,7 @@ namespace Cslib.CodingTheory.ReedSolomonIOPPTests
 open Cslib.CodingTheory ReedSolomon IOPP
 
 /-- A prover that answers every oracle message with a constant word. -/
-def constProver {A C : Type*} (a : A) : Prover A C :=
+noncomputable def constProver {A C : Type*} (a : A) : Prover A C :=
   fun _ _ => PMF.pure fun _ => a
 
 theorem relativeDistance_nonneg {F : Type*} [DecidableEq F] {n : ℕ} (f g : Fin n → F) :
