@@ -37,12 +37,17 @@ namespace MathlibExt.Analysis.Asymptotics.SquareRootCoefficientTransfer
 
 @[expose] public section
 
-/-- The formal square root of a real polynomial with constant coefficient `1`, normalized to
-have constant coefficient `1`. -/
+/-- For every real polynomial `p`, substitute `p - 1` into the binomial series for
+`(1 + X)^(1/2)`. When `p(0) = 1`, this is the branch with constant coefficient `1` whose square is
+`p`.
+
+Source: derived here from the formal binomial series. -/
 noncomputable def polynomialSqrtSeries (p : Polynomial ℝ) : PowerSeries ℝ :=
   (PowerSeries.binomialSeries ℝ (1 / 2 : ℝ)).subst ((p : PowerSeries ℝ) - 1)
 
-/-- The canonical polynomial square root squares to the polynomial. -/
+/-- If `p(0) = 1`, then `(polynomialSqrtSeries p)^2 = p` as formal power series.
+
+Source: derived here from the formal binomial-series identity. -/
 theorem polynomialSqrtSeries_sq (p : Polynomial ℝ) (hp0 : p.eval 0 = 1) :
     polynomialSqrtSeries p ^ 2 = (p : PowerSeries ℝ) := by
   let u : PowerSeries ℝ := (p : PowerSeries ℝ) - 1
@@ -62,7 +67,9 @@ theorem polynomialSqrtSeries_sq (p : Polynomial ℝ) (hp0 : p.eval 0 = 1) :
   rw [PowerSeries.subst_C]
   simp [u]
 
-/-- The canonical polynomial square root has constant coefficient `1`. -/
+/-- If `p(0) = 1`, then `polynomialSqrtSeries p` has constant coefficient `1`.
+
+Source: derived here from substitution into the formal binomial series. -/
 theorem polynomialSqrtSeries_constantCoeff (p : Polynomial ℝ) (hp0 : p.eval 0 = 1) :
     PowerSeries.constantCoeff (polynomialSqrtSeries p) = 1 := by
   let u : PowerSeries ℝ := (p : PowerSeries ℝ) - 1
@@ -108,7 +115,9 @@ private theorem iteratedDeriv_div_factorial_sq
   field_simp
 
 /-- If a real polynomial has constant coefficient `1` and no complex zero in a disk of radius `R`,
-then its canonical formal square root has radius strictly larger than every nonnegative `ρ < R`. -/
+then its canonical formal square root has radius strictly larger than every nonnegative `ρ < R`.
+
+Source: derived here using a holomorphic square root and its Taylor series. -/
 theorem polynomialSqrtSeries_radius_gt_of_zero_free
     (p : Polynomial ℝ) (ρ R : ℝ) (hρ : 0 ≤ ρ) (hρR : ρ < R)
     (hp0 : p.eval 0 = 1)
@@ -303,8 +312,10 @@ private theorem polynomialSqrtSeries_sum_sq
           simpa [Polynomial.mem_support_iff] using hn
         rw [hn0, zero_mul]
 
-/-- Inside a zero-free real interval, the canonical convergent square-root series takes the positive
-square root at the right endpoint. -/
+/-- If `p(0) = 1`, `0 ≤ ρ`, the canonical square-root series converges at `ρ` within its radius,
+and `p` has no zero on `[0, ρ]`, then its sum at `ρ` is `√(p(ρ))`.
+
+Source: derived here from the square identity and continuity on `[0, ρ]`. -/
 theorem polynomialSqrtSeries_sum_eq_sqrt_of_zero_free
     (p : Polynomial ℝ) (ρ : ℝ) (hρ : 0 ≤ ρ) (hp0 : p.eval 0 = 1)
     (hrad : ENNReal.ofReal ρ <
@@ -353,11 +364,16 @@ theorem polynomialSqrtSeries_sum_eq_sqrt_of_zero_free
   rw [← hsqρ, Real.sqrt_sq_eq_abs, abs_of_pos hfρpos]
   rfl
 
-/-- The formal square root of `1 - X / ρ` with constant coefficient `1`. -/
+/-- The binomial series for `(1 - ρ⁻¹ X)^(1/2)` with constant coefficient `1`. When `ρ = 0`,
+so that `ρ⁻¹ = 0`, this series is `1`.
+
+Source: derived here from the formal binomial series. -/
 noncomputable def sqrtOneSubSeries (ρ : ℝ) : PowerSeries ℝ :=
   PowerSeries.rescale (-ρ⁻¹) (PowerSeries.binomialSeries ℝ (1 / 2 : ℝ))
 
-/-- The defining square identity for `sqrtOneSubSeries`. -/
+/-- `(sqrtOneSubSeries ρ)^2 = 1 - ρ⁻¹ X`.
+
+Source: derived here from the formal binomial-series identity. -/
 theorem sqrtOneSubSeries_sq (ρ : ℝ) :
     sqrtOneSubSeries ρ ^ 2 = 1 - PowerSeries.C ρ⁻¹ * PowerSeries.X := by
   let B : PowerSeries ℝ := PowerSeries.binomialSeries ℝ (1 / 2 : ℝ)
@@ -410,7 +426,10 @@ private theorem four_pow_mul_choose_pos_half_succ (d : ℕ) :
           field_simp
           linear_combination 2 * hcentral
 
-/-- Coefficients of `sqrtOneSubSeries` after the constant term. -/
+/-- For every `d`, the coefficient of `X^(d+1)` in `sqrtOneSubSeries ρ` is
+`-centralBinom(d+1) / (4^(d+1) * (2*d+1)) * ρ⁻¹^(d+1)`.
+
+Source: derived here from the half-binomial coefficients and the central-binomial recurrence. -/
 theorem coeff_sqrtOneSubSeries_succ (ρ : ℝ) (d : ℕ) :
     PowerSeries.coeff (d + 1) (sqrtOneSubSeries ρ) =
       -((d + 1).centralBinom : ℝ) /
@@ -442,7 +461,10 @@ theorem coeff_sqrtOneSubSeries_succ (ρ : ℝ) (d : ℕ) :
         (((d + 1).centralBinom : ℝ) * (1 / ρ) ^ (d + 1)) := by ring
     _ = -(((d + 1).centralBinom : ℝ) * (1 / ρ) ^ (d + 1)) := by rw [hsign]; ring
 
-/-- The coefficients of `sqrtOneSubSeries ρ` have the universal square-root asymptotic. -/
+/-- If `0 < ρ`, then `[X^n] sqrtOneSubSeries ρ` is asymptotic to
+`-(1 / (2 * √π)) * n^(-3/2) * ρ⁻ⁿ`.
+
+Source: derived here from the first-order Catalan asymptotic. -/
 theorem coeff_sqrtOneSubSeries_isEquivalent (ρ : ℝ) (hρ : 0 < ρ) :
     (fun n : ℕ => PowerSeries.coeff n (sqrtOneSubSeries ρ)) ~[atTop]
       fun n : ℕ => -(1 / (2 * Real.sqrt Real.pi)) *
@@ -501,7 +523,9 @@ theorem coeff_sqrtOneSubSeries_isEquivalent (ρ : ℝ) (hρ : 0 < ρ) :
   rw [mul_comm]
   exact_mod_cast succ_mul_catalan_eq_centralBinom (d + 1)
 
-/-- The consecutive-coefficient ratio of the square-root singular factor tends to `ρ`. -/
+/-- If `0 < ρ`, then `[X^(n-1)] sqrtOneSubSeries ρ / [X^n] sqrtOneSubSeries ρ → ρ`.
+
+Source: derived here from the explicit coefficient formula. -/
 theorem tendsto_coeff_sqrtOneSubSeries_ratio (ρ : ℝ) (hρ : 0 < ρ) :
     Tendsto
       (fun n : ℕ =>
@@ -565,9 +589,11 @@ theorem tendsto_coeff_sqrtOneSubSeries_ratio (ρ : ℝ) (hρ : 0 < ρ) :
   field_simp [hρ0, hc1, hc2, hd1, hd1c, hd3]
   linear_combination -2 * hrec
 
-/-- Bender transfer through the square-root singular factor. If `A` has radius strictly larger
-than `ρ` and `A(ρ) ≠ 0`, then the coefficients of
-`A(X) √(1 - X / ρ)` have the expected `n⁻³ᐟ² ρ⁻ⁿ` asymptotic. -/
+/-- Let `A(z) = ∑ a_n z^n`. If `0 < ρ`, the radius of `A` is strictly larger than `ρ`, and
+`A(ρ) ≠ 0`, then `[X^n](A(X) * sqrtOneSubSeries ρ)` is asymptotic to
+`A(ρ) * (-(1 / (2 * √π)) * n^(-3/2) * ρ⁻ⁿ)`.
+
+Source: derived here from Bender's product lemma and the square-root coefficient asymptotic. -/
 theorem bender_sqrtOneSub_coefficient_asymptotic
     (a : ℕ → ℝ) (ρ : ℝ) (hρ : 0 < ρ)
     (hρrad : ENNReal.ofReal ρ < (FormalMultilinearSeries.ofScalars ℝ a).radius)

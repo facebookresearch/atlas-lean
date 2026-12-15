@@ -60,7 +60,10 @@ private lemma hasDerivAt_sqrt {U : Set ℂ} (hUo : IsOpen U) {G s : ℂ → ℂ}
   field_simp
 
 /-- On a simply connected open set, a nonvanishing holomorphic function has a holomorphic square
-root. -/
+root.
+
+Source: derived here from `Complex.exists_continuousOn_pow_eq` and differentiation of the square
+identity. -/
 theorem exists_holomorphic_sqrt {U : Set ℂ} (hUo : IsOpen U)
     (hUc : IsSimplyConnected U) {G : ℂ → ℂ} (hG : DifferentiableOn ℂ G U)
     (hG0 : ∀ z ∈ U, G z ≠ 0) :
