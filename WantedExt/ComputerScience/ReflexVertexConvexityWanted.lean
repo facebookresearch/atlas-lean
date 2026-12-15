@@ -43,7 +43,7 @@ Source: J. O'Rourke, *Art Gallery Theorems and Algorithms*, Oxford University Pr
 §1.2.1, p. 2 (reflex vertices, those with interior angle larger than 180°) and §1.3.2, p. 14
 (interior cusps, defined through reflex vertices),
 https://www.science.smith.edu/~jorourke/books/ArtGalleryTheorems/Art_Gallery_Full_Book.pdf. The
-characterization by local convexity is derived here. -/
+source does not prove the characterization by local convexity. -/
 public theorem_wanted isReflexVertex_iff_not_locallyConvex {n : ℕ} (v : Fin n → ℝ × ℝ)
     (P : Set (ℝ × ℝ)) (hP : IsPolygonRegion v P) (i : Fin n) :
     IsReflexVertex v i ↔ ∀ r > 0, ¬ Convex ℝ (P ∩ Metric.ball (v i) r)
