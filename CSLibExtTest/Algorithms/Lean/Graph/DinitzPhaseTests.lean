@@ -29,9 +29,8 @@ namespace Cslib.Algorithms.Lean.DinitzPhaseTests
 
 open LevelNetwork DirectedAdjacency
 open BreadthFirstSearch (bfs bfs_eq_bfsModel)
-open EdmondsKarp (IsPath pathEdges)
+open EdmondsKarp (IsPath)
 open Cslib.Algorithms.Lean.Graph.MaxFlowMinCut (realCap)
-open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow)
 open scoped Int
 
 private def zero {n : ℕ} : Fin n → Fin n → ℝ := fun _ _ => 0

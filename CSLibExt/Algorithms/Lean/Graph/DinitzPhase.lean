@@ -36,11 +36,8 @@ phases can occur while the sink stays reachable.
 ## References
 
 * [A. Schrijver, *A Course in Combinatorial Optimization* (§4.4, Proposition 3, p. 66, and
-  Corollary 4.5a, p. 68)][schrijver2017course]
-* E. A. Dinic, *Algorithm for Solution of a Problem of Maximum Flow in Networks with Power
-  Estimation*, Soviet Mathematics Doklady 11 (1970) (not read; unverified).
-* A. Schrijver, *Combinatorial Optimization: Polyhedra and Efficiency*, Springer (2003) (not read;
-  unverified).
+  Corollary 4.5a, p. 68)][schrijver2017course], which credits the bound for augmentation along
+  shortest paths (Theorem 4.4, p. 66) to Dinits (1970) and to Edmonds and Karp (1972).
 -/
 
 @[expose] public section
@@ -50,7 +47,6 @@ set_option autoImplicit false
 namespace Cslib.Algorithms.Lean.LevelNetwork
 
 open Cslib.Algorithms.Lean.Graph.MaxFlowMinCut (realCap)
-open MathlibExt.Combinatorics.Graph.MaxFlowMinCutWanted (IsFeasibleFlow)
 open Cslib.Algorithms.Lean.BreadthFirstSearch Relation
 
 /-- **Residual distance.** Fix natural-number capacities $c$ on $\{0, \ldots, n-1\}$, a source $s$
@@ -329,10 +325,9 @@ antiparallel flow gives $f'(u,v) = \max(0, f(u,v) + g(u,v) - f(v,u) - g(v,u))$.
 Source: [A. Schrijver, *A Course in Combinatorial Optimization* (§4.4, Proposition 3, p. 66, and
 Corollary 4.5a, p. 68)][schrijver2017course], stated there for one phase from the zero flow, with
 a blocking flow (one that no larger flow dominates) on the arcs of the shortest $s$–$t$ paths, and
-with $\mu(D_f) < |V|$ in the proof of Theorem 4.4; the count of phases is derived here. E. A.
-Dinic, *Algorithm for Solution of a Problem of Maximum Flow in Networks with Power Estimation*,
-Soviet Mathematics Doklady 11 (1970), and A. Schrijver, *Combinatorial Optimization: Polyhedra and
-Efficiency*, Springer (2003) (not read; unverified). -/
+with $\mu(D_f) < |V|$ in the proof of Theorem 4.4; the count of phases is derived here. Schrijver
+credits the bound for augmentation along shortest paths (Theorem 4.4, p. 66) to Dinits (1970) and
+to Edmonds and Karp (1972). -/
 theorem residualDistance_lt_augment {n : ℕ} (capacity : Fin n → Fin n → ℕ)
     (source sink : Fin n) :
     (∀ flow blocking : Fin n → Fin n → ℝ, IsBlocking capacity source sink flow blocking →
