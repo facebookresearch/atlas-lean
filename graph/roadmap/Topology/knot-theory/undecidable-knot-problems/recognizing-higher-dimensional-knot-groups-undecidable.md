@@ -14,14 +14,21 @@ Conventions: the input is promised to present a group in $\mathcal{A}$. The case
 - [R-orientation of a topological manifold](../../algebraic-topology/orientation-duality/homological-orientation.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Knot group](../knot-groups/knot-group.md)
+- [Recognition problem for classes of finitely presented groups](recognition-problem-knot-group-classes.md)
 
 ## Proof depends on
 
-None.
+- [Recognizing subclasses of 3-knot groups is unsolvable](recognition-k3-subclasses-unsolvable.md)
+- [Recognizing subclasses of surface groups in S4 is unsolvable](recognition-s-subclasses-unsolvable.md)
+- [Triviality of finitely presented groups is undecidable](../../../GroupTheory/presentations-and-decision-problems/isomorphism-recognition-and-search-problems/markov-properties-of-finite-presentations/triviality-of-finite-presentations-undecidable.md)
 
 ## Expansion
 
-The groups in these classes have algebraic characterizations: by Kervaire, $\mathcal{K}_3$ consists of the finitely presented groups $G$ with $H_1(G) \cong \mathbb{Z}$, $H_2(G) = 0$ and an element whose normal closure is $G$ (Theorem 2.1 of the source), and Simon characterized $\mathcal{S}$ similarly, also through Wirtinger presentations (Theorems 2.2 and 2.3). For all pairs except $(\mathcal{A}, \mathcal{B}) = (\mathcal{G}, \mathcal{M})$, Section 3 uses what the authors call $(\mathcal{A}, \mathcal{B}, \mathcal{C})$-constructions to show that an algorithm for the recognition problem would decide triviality of finite presentations, which is undecidable. A key tool is a computable embedding of a finitely presented group $G$ into a perfect finitely presented group $P$ with $P = 1$ when $G = 1$ and with $H_2(P)$ infinite when $G \ne 1$ (Proposition 3.1 and Addendum 3.2). The remaining pair $(\mathcal{G}, \mathcal{M})$ is handled separately in Section 4. A good expansion links Kervaire's and Simon's characterizations, Proposition 3.1 with Addendum 3.2 and the undecidability of triviality of finite presentations.
+- Prove that a finitely presented group $G$ lies in $\mathcal{S}$ if and only if $H_1(G) \cong \mathbb{Z}$ and $G$ has an element $t$ whose normal closure is $G$ and whose Pontrjagin products $t \wedge c$ with the elements $c$ of its centralizer fill $H_2(G)$ (used without proof in González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.2, citing Simon).
+- Prove that the set of finite presentations of groups in $\mathcal{M}$ is recursively enumerable (González-Acuña, Gordon and Simon, 2010, Section 2, Theorem 2.8).
+- Prove that there is a computable function that takes a finite presentation of a group $G$ and produces a finite presentation of a group $K \in \mathcal{M}$ with $K \cong \mathbb{Z}$ if $G$ is trivial and $K \notin \mathcal{S}$ if $G$ is nontrivial (González-Acuña, Gordon and Simon, 2010, Section 3, Theorem 3.10).
+- Prove that there is a finitely presented torsion-free group $U$ with two generators and unsolvable word problem (used without proof in González-Acuña, Gordon and Simon, 2010, Section 4, citing Boone and Miller).
+- Prove that for such a group $U$ there is a computable function that takes a word $w$ in the generators of $U$ and produces a finite presentation of a group $G_w$ with $G_w \cong \mathbb{Z}$ if $w$ represents the identity of $U$ and $G_w \notin \mathcal{M}$ otherwise (González-Acuña, Gordon and Simon, 2010, Section 4, Proposition 4.1).
 
 ## Sources
 
