@@ -1,6 +1,6 @@
 # Holomorphy and decay between two exponential tail rates
 
-Let $u:\mathbb R\to\mathbb C$ be Lebesgue measurable, and fix real rates $a<b$ and a constant $C>0$ such that $|u(x)|\le Ce^{-ax}$ for $x\le0$ and $|u(x)|\le Ce^{-bx}$ for $x\ge0$. Use the transform $F(z)=(2\pi)^{-1}\int_{\mathbb R}u(x)e^{-ixz}\,dx$. The integral converges absolutely and $F$ is holomorphic on $a<\operatorname{Im}z<b$. For every $\varepsilon>0$ with $a+\varepsilon\le b-\varepsilon$, $F(z)\to0$ as $|z|\to\infty$ within $a+\varepsilon\le\operatorname{Im}z\le b-\varepsilon$. The two strict tail inequalities for the height are independent; no convergence on either edge of the open strip is asserted.
+Let $u:\mathbb R\to\mathbb C$ be Lebesgue measurable, and fix real rates $a<b$ and a constant $C>0$ such that $|u(x)|\le Ce^{-ax}$ for $x\le0$ and $|u(x)|\le Ce^{-bx}$ for $x\ge0$. Use the transform $F(z)=(2\pi)^{-1}\int_{\mathbb R}u(x)e^{-ixz}\,dx$. The integral converges absolutely and $F$ is holomorphic on $a<\operatorname{Im}z<b$. For every $\varepsilon>0$ with $a+\varepsilon\le b-\varepsilon$, $F(z)\to0$ as $|z|\to\infty$ within $a+\varepsilon\le\operatorname{Im}z\le b-\varepsilon$. The negative and positive halves of the integral require $\operatorname{Im}z>a$ and $\operatorname{Im}z<b$, respectively, under these bounds; no convergence on either edge of the open strip is asserted.
 
 ## Depends on
 
