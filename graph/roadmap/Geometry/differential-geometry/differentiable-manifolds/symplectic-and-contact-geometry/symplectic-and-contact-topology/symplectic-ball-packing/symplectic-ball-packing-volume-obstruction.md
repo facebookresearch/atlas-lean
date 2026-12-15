@@ -18,13 +18,14 @@ The hypotheses exclude empty packings and zero capacities; when $k=1$, pairwise 
 
 ## Proof depends on
 
-- [Volume of the unit ball](../../../../../../Analysis/partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md), for the volume of $B^{2n}(r)$ by scaling.
-- [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md).
-- The volume-preservation argument for the disjoint packing in Siegel and Yao, arXiv:2312.13224v1, Section 1.1, immediately preceding Theorem 1.1.
+- [Volume of the unit ball](../../../../../../Analysis/partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md)
+- [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
 
 ## Expansion
 
-Provide linked proof-dependency pages for the source's assertion that symplectic embeddings preserve the standard Liouville volume form, and for the Liouville volume $r^n/n!$ of $B^{2n}(r)$, obtained from the [volume of the unit ball](../../../../../../Analysis/partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md) by scaling to Euclidean radius $\sqrt{r/\pi}$.
+Prove that a symplectic embedding preserves the Liouville volume form $\omega_{\mathrm{std}}^n/n!$ (Siegel and Yao, arXiv:2312.13224v1, Section 1.1).
+
+Prove that $B^{2n}(r)$ has Liouville volume $r^n/n!$.
 
 ## Sources
 

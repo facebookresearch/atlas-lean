@@ -20,10 +20,6 @@ The pairwise inequality is Gromov's two ball theorem, which the source states as
 - [Volume obstruction for higher-dimensional symplectic ball packing](symplectic-ball-packing-volume-obstruction.md), for $\sum_i r_i^n\le R^n$
 - [Pairwise capacity obstruction for higher-dimensional symplectic ball packing](symplectic-ball-packing-pairwise-obstruction.md), for $r_i+r_j<R$
 
-## Expansion
-
-The volume obstruction and the pairwise obstruction each have a page of their own (under Proof depends on), and the statement is their conjunction. What remains is the proof of [Gromov's two-ball theorem](gromov-two-ball-theorem.md), on which the pairwise obstruction rests; its Expansion names the steps.
-
 ## Sources
 
 - K. Siegel and Y. Yao, "On symplectic packing problems in higher dimensions", *Math. Ann.* 392 (2025), 5361–5392, <https://doi.org/10.1007/s00208-025-03221-7>. Locators and quotations are those of arXiv:2312.13224v1, <https://arxiv.org/abs/2312.13224>.

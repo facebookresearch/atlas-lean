@@ -16,22 +16,18 @@ $$
 
 ## Proof depends on
 
-- [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md).
-- [Genus-zero Gromov–Witten invariants](../pseudoholomorphic-curves-and-gromov-witten-theory/genus-zero-gromov-witten-invariants-and-quantum-cohomology.md).
-- Compactification of the target ball to $\mathbb{CP}^n(R)$ and symplectic blowup at the two embedded balls, as reviewed in Siegel and Yao, arXiv:2312.13224v1, Section 7.
-- The homology identification and nonzero genus-zero Gromov–Witten invariant in class $A-E_1-E_2$ recalled in that review. Here $A$ is the line class, and $E_1,E_2$ are the classes of lines in the two exceptional divisors.
-- Nonemptiness of the stable-map moduli space for every tame almost complex structure and the nonnegative energy bound in that class, from the same review.
-- Persistence of the packing under slight enlargement of both source balls, using the open-neighborhood embedding convention.
+- [Symplectic manifold and symplectomorphism](../linear-and-local-symplectic-geometry/symplectic-manifold-and-symplectomorphism.md)
+- [Genus-zero Gromov–Witten invariants](../pseudoholomorphic-curves-and-gromov-witten-theory/genus-zero-gromov-witten-invariants-and-quantum-cohomology.md)
 
 ## Expansion
 
-Resolve the following proof dependencies into linked pages:
+Prove that compactifying the target ball to $\mathbb{CP}^n(R)$ and blowing up symplectically at the two embedded balls gives a symplectic manifold whose second homology contains the line class $A$ and the classes $E_1,E_2$ of lines in the two exceptional divisors (Siegel and Yao, arXiv:2312.13224v1, Section 7).
 
-- The compactification, blowup construction and homology identification used in the Section 7 proof review.
-- The well-definedness and nonvanishing of the genus-zero invariant in class $A-E_1-E_2$. The source recalls nonvanishing rather than supplying all its foundations; its footnote explicitly requires additional technology because the blowup need not be semipositive.
-- The implication from the nonzero invariant to stable-map nonemptiness for every tame almost complex structure, and the energy bound used there. The linked genus-zero Gromov–Witten page also has unresolved expansion requirements.
-- The neighborhood-enlargement step needed for the strict inequality.
-- The applicability of the reviewed compactification and blowup argument throughout the stated range $n\ge1$.
+Prove that the genus-zero Gromov–Witten invariant of the blowup in the class $A-E_1-E_2$ is well defined and nonzero (Siegel and Yao, arXiv:2312.13224v1, Section 7 and its footnote).
+
+Prove that a nonzero genus-zero invariant in a class gives, for every tame almost complex structure, a stable map in that class, and that its symplectic energy is nonnegative (Siegel and Yao, arXiv:2312.13224v1, Section 7).
+
+Prove that a packing of $B^{2n}(R_1)$ and $B^{2n}(R_2)$ into $\operatorname{int}B^{2n}(R)$ extends to a packing of slightly larger closed balls (Siegel and Yao, arXiv:2312.13224v1, Section 7).
 
 ## Sources
 
