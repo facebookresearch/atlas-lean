@@ -18,7 +18,7 @@ There exists an automorphic noncuspidal representation $A=\bigotimes'_vA_v$ of $
 
 - Prove that $\eta^2=1$ (Gelbart and Jacquet, 1978, §3.7)
 - Define $E/K$ as the quadratic extension determined by $\eta$ (Gelbart and Jacquet, 1978, §3.7)
-- Define $\theta$ as an idele class quasicharacter of $E^\times\backslash\mathbb{A}_E^\times$ with $\sigma\cong\mathrm{AI}_{E/K}(\theta)$, which exists by [dihedral automorphic induction](hecke-dihedral-automorphic-induction-gl2.md) (Gelbart and Jacquet, 1978, §3.7)
+- Define $\theta$ as an idele class quasicharacter of $E^\times\backslash\mathbb{A}_E^\times$ with $\sigma\cong\mathrm{AI}_{E/K}(\theta)$, the [dihedral automorphic induction](hecke-dihedral-automorphic-induction-gl2.md) of $\theta$ (Gelbart and Jacquet, 1978, §3.7)
 - Define $\theta'$ as the Galois conjugate of $\theta$ (Gelbart and Jacquet, 1978, §3.7)
 - Prove that the local adjoint lifts are obtained by parabolic induction of the degree-two representation attached to $\theta(\theta')^{-1}$ together with $\eta$, using the parabolic subgroup of $\mathrm{GL}_3$ with block sizes $(2,1)$ (Gelbart and Jacquet, 1978, §3.7)
 - Prove that the resulting induced representation $A$ of $\mathrm{GL}_3(\mathbb{A}_K)$ is automorphic (used without proof in Gelbart and Jacquet, 1978, §3.7, citing [La 5])
