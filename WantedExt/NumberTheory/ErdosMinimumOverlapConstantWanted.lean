@@ -22,10 +22,7 @@ public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantLowerBoundS1958
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundH2016Holds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundGGSWT2025AlphaEvolveHolds
 public import MathlibExt.NumberTheory.ErdosMinimumOverlapConstantUpperBoundHauglandUnpublished1993Holds
-
-@[expose] public section
-
-namespace MathlibExt.NumberTheory.ErdosMinimumOverlapConstantWanted
+public import MathlibExt.NumberTheory.ErdosMinimumOverlapEquivalence
 
 /-!
 Source: Optimization Problems, Constant 1b, frozen at commit
@@ -35,32 +32,15 @@ The source gives an optimization problem with known bounds and a known discrete
 equivalence, but no supported exact-value conjecture. The half, $5/12$, $0.4$, Haugland 1996,
 $0.380926$, $0.380876$, AlphaEvolve $0.380924$ and Haugland unpublished 1993 $0.385694$ upper
 bounds, the quarter lower bound, and the Moser lower bound are proved in MathlibExt. The
+discrete limit and its universal lower bound characterization are also proved there. The
 remaining claims are explicit `theorem_wanted` declarations.
 The decimal payloads are literal source requests, not certified rounded bounds.
 Full primary-paper and numerical-certificate verification remains deferred.
 -/
 
-/-- **The proposition that $M(N)/N$ tends to $C_{1b}$.** For a natural number $N$ let $M(N)$ be
-the Erdős minimum overlap function: the least, over all pairs of disjoint finite sets
-$A, B \subseteq \mathbb{Z}$ with $A \cup B = \{1, \dots, 2N\}$ and $|A| = |B|$, of the largest
-number of pairs $(a, b) \in A \times B$ with a given difference $a - b$. This is the proposition
-that $M(N)/N$ tends to the continuous Erdős minimum-overlap constant $C_{1b}$ as $N \to \infty$.
+@[expose] public section
 
-Source: Haugland 2016; Optimization Problems, Constant 1b. -/
-def continuousDiscreteEquivalence : Prop :=
-  Filter.Tendsto MinOverlapQuotient Filter.atTop (nhds C₁ᵦ)
-
-/-- **The proposition that $C_{1b}$ is the largest asymptotic overlap constant.** Call a real
-number $c$ a universal asymptotic lower bound when for every $\varepsilon > 0$ there is a
-positive integer $N_0$ such that for every $N \ge N_0$ and all disjoint finite sets
-$A, B \subseteq \mathbb{Z}$ with $A \cup B = \{1, \dots, 2N\}$ and $|A| = |B|$, some integer $x$
-satisfies $(c - \varepsilon) N \le \#\{(a, b) \in A \times B : a - b = x\}$. This is the
-proposition that the continuous Erdős minimum-overlap constant $C_{1b}$ is a universal asymptotic
-lower bound and that every universal asymptotic lower bound $c$ satisfies $c \le C_{1b}$.
-
-Source: Haugland 2016; Optimization Problems, Constant 1b. -/
-def continuousDiscreteAsymptoticCharacterization : Prop :=
-  IsGreatest {c : ℝ | DiscreteUniversalLowerBound c} C₁ᵦ
+namespace MathlibExt.NumberTheory.ErdosMinimumOverlapConstantWanted
 
 /-- **Erdős's upper bound $1/2$ for the minimum-overlap constant (statement).** The statement that
 the continuous Erdős minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 1/2$.
@@ -87,28 +67,6 @@ $0.379005$ is the exact rational number $379005/1000000$.
 
 Source: White 2022; Optimization Problems, Constant 1b. -/
 def lowerBound_W2022 : Prop := (379005 : ℝ) / 1000000 ≤ C₁ᵦ
-
-/-- **The normalized minimum overlap tends to $C_{1b}$.** For a natural number $N$ let $M(N)$ be
-the Erdős minimum overlap function: the least, over all pairs of disjoint finite sets
-$A, B \subseteq \mathbb{Z}$ with $A \cup B = \{1, \dots, 2N\}$ and $|A| = |B|$, of the largest
-number of pairs $(a, b) \in A \times B$ with a given difference $a - b$. Then $M(N)/N$ tends to
-the continuous Erdős minimum-overlap constant $C_{1b}$ as $N \to \infty$.
-
-Source: Haugland 2016 and Optimization Problems 1b. -/
-public theorem_wanted continuousDiscreteEquivalence_holds : continuousDiscreteEquivalence
-
-/-- **The continuous constant $C_{1b}$ is the largest asymptotic overlap constant.** Call a real
-number $c$ a universal asymptotic lower bound when for every $\varepsilon > 0$ there is a
-positive integer $N_0$ such that for every $N \ge N_0$ and all disjoint finite sets
-$A, B \subseteq \mathbb{Z}$ with $A \cup B = \{1, \dots, 2N\}$ and $|A| = |B|$, some integer $x$
-satisfies $(c - \varepsilon) N \le \#\{(a, b) \in A \times B : a - b = x\}$. Then the continuous
-Erdős minimum-overlap constant $C_{1b}$ is a universal asymptotic lower bound, and every
-universal asymptotic lower bound $c$ satisfies $c \le C_{1b}$.
-
-Source: Haugland 2016 and the uniform partition clause of Optimization Problems 1b. -/
-public theorem_wanted continuousDiscreteAsymptoticCharacterization_holds :
-  continuousDiscreteAsymptoticCharacterization
-
 
 /-- **Together AI's 2026 upper bound for the minimum-overlap constant.** The continuous Erdős
 minimum-overlap constant $C_{1b}$ satisfies $C_{1b} \le 0.380871$.
