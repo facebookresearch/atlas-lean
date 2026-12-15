@@ -85,7 +85,7 @@ def tangentRemoval (p : Params) : BarrierKind → ℝ
 /-- The upper bound on the susceptible coordinate of a tangent point, equations (33) and (37).
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
-Invariant Sets* (§4.2, (33), p. 12; §5.2, (35), (37), p. 14; Appendix A,
+Invariant Sets* (§4.2, (33), p. 12; §5.2, (35), (37), p. 14; §8.2.1,
 p. 21)][esterhuizen2021epidemic]. Equation (37) prints
 `1 - (γ_min / η - 1) I_max`; the `+ 1` used here is derived from the simplex bound in (35) and
 agrees with the equivalent expression `1 - γ_min I_max / η - I_max` on p. 21. -/
@@ -122,8 +122,8 @@ bound already imposed by `stateSet`.
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
 Invariant Sets* (§4.2, p. 11; §5.2, p. 14)][esterhuizen2021epidemic]. The source displays these
-faces as equal to the usable parts, but its argument proves only the necessary inclusion stated
-below; the reverse implication is not proved there. -/
+faces as equal to the usable parts, but its argument proves only the inclusion of the usable part
+in this face; the reverse implication is not proved there. -/
 def usableCapFace (p : Params) (kind : BarrierKind) : Set (ℝ × ℝ × ℝ) :=
   {x | x ∈ stateSet p ∧ x.2.2 = p.iMax ∧
     x.2.1 ≤ min (tangentRemoval p kind * p.iMax / p.eta) (1 - x.1 - p.iMax)}
@@ -159,7 +159,7 @@ def axisBarrier (p : Params) : Set (ℝ × ℝ × ℝ) :=
 
 Source: Derived here as a point-set encoding of the switching rules in
 [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
-Invariant Sets* (§4.2, (32), p. 12; §5.2, (36), p. 14)][esterhuizen2021epidemic]. -/
+Invariant Sets* (§4.2, (32), p. 11; §5.2, (36), p. 14)][esterhuizen2021epidemic]. -/
 def IsSwitchingTimeOn (f : ℝ → ℝ) (J : Set ℝ) (t : ℝ) : Prop :=
   t ∈ J ∧ ∀ epsilon > 0, ∃ s ∈ J, ∃ u ∈ J,
     |s - t| < epsilon ∧ |u - t| < epsilon ∧ f s < 0 ∧ 0 < f u
@@ -168,7 +168,7 @@ def IsSwitchingTimeOn (f : ℝ → ℝ) (J : Set ℝ) (t : ℝ) : Prop :=
 of the source's statement that the switching functions can switch only at isolated points.
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
-Invariant Sets* (Proposition 4.3, pp. 12–13; §5.2, p. 14)][esterhuizen2021epidemic]; the
+Invariant Sets* (Proposition 4.3, p. 12; §5.2, p. 14)][esterhuizen2021epidemic]; the
 point-set predicate is derived here. -/
 def HasIsolatedSwitchesOn (f : ℝ → ℝ) (J : Set ℝ) : Prop :=
   ∀ t, IsSwitchingTimeOn f J t →
@@ -178,7 +178,7 @@ def HasIsolatedSwitchesOn (f : ℝ → ℝ) (J : Set ℝ) : Prop :=
 function the corresponding input is unrestricted, exactly as in equations (32) and (36).
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
-Invariant Sets* (§4.2, (32), p. 12; §5.2, (36), p. 14)][esterhuizen2021epidemic]. -/
+Invariant Sets* (§4.2, (32), p. 11; §5.2, (36), p. 14)][esterhuizen2021epidemic]. -/
 def IsBarrierControl (p : Params) :
     BarrierKind → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → (ℝ → ℝ) → ℝ → Prop
   | .admissible, beta, gamma, lambdaOne, lambdaTwo, lambdaThree, t =>
@@ -209,8 +209,8 @@ indicated extremes immediately before contact. Packaging a source trajectory by 
 point is derived here by time translation.
 
 Source: [W. Esterhuizen, J. Lévine and S. Streif, *Epidemic Management with Admissible and Robust
-Invariant Sets* (Theorem 3.1, pp. 7–8; §4.2, (31), Props. 4.3–4.4,
-pp. 12–13; §5.2, Prop. 5.2, p. 14)][esterhuizen2021epidemic]. -/
+Invariant Sets* (Theorem 3.1, pp. 7–8; §4.2, (31), p. 11;
+Props. 4.3–4.4, p. 12; §5.2, Prop. 5.2, p. 14)][esterhuizen2021epidemic]. -/
 def IsBarrierTrajectory (p : Params) (kind : BarrierKind) (x : ℝ × ℝ × ℝ) : Prop :=
   ∃ (T : ℝ) (beta gamma S E I lambdaOne lambdaTwo lambdaThree : ℝ → ℝ),
     0 < T ∧ IsAdmissible p beta gamma ∧ IsSolution p beta gamma S E I ∧
