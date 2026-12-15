@@ -2,7 +2,7 @@
 
 Let $\beta_c(2)$ be [the critical inverse temperature of the ordinary zero-field ferromagnetic Ising model on $\mathbb{Z}^2$](../../gibbs-states-and-phase-transitions/phase-transition-of-the-ising-model/beta-c.md), and let $J > 0$ be such that $J' = \tfrac12\log\cosh 2J > \beta_c(2)$, where $J'$ is [the decimated coupling of the modified object system for the alternating image-spin configuration $\omega^{\mathrm{alt}}$](alternating-configuration-decouples-into-decorated-ising.md).
 
-**Claim (Step 1, continued).** For such $J$, the modified object system for $\omega^{\mathrm{alt}}$ — the decorated-lattice Ising model on the internal spins $\mathbb{Z}^2_{\mathrm{int}}$ — has (at least) two distinct Gibbs measures, a "$+$" phase and a "$-$" phase. These are obtained from the two phases of the *ordinary* $\mathbb{Z}^2$ Ising model at coupling $J'$ (the usual low-temperature phase coexistence, limits of finite-volume Gibbs measures with all-"$+$" and all-"$-$" boundary conditions) transported back through the decimation identification of the two systems: each ordinary-lattice Gibbs measure determines a Gibbs measure of the decorated-lattice system by reintroducing the degree-two internal spins with their (conditionally independent, given their two neighbors) decimated-out distribution.
+**Claim (Step 1, continued).** For such $J$, the modified object system for $\omega^{\mathrm{alt}}$ has (at least) two distinct Gibbs measures, a "$+$" phase and a "$-$" phase, obtainable by using "$+$" or "$-$" boundary conditions respectively.
 
 This page asserts nothing about the decorated-lattice internal spins' own magnetization or about essential discontinuity of the original renormalized measure's conditional probabilities, which require the further uniform bounds of a separate page.
 
@@ -20,9 +20,9 @@ This page asserts nothing about the decorated-lattice internal spins' own magnet
 
 ## Remarks
 
-The source's claims beyond the statement above:
+The source's claims beyond the statement above.
 
-- "...we need $J > \tfrac12 \cosh^{-1}(1+\sqrt2) \approx 0.76$, i.e. about $1.73\,J_c$" (Section 4.1.2, Step 1, final paragraph, p. 94), i.e. $J' = \tfrac12\log\cosh 2J > J_c = \tfrac12\log(1+\sqrt2) \approx 0.440686$, the Onsager critical coupling of $\mathbb{Z}^2$ — this page states the same hypothesis via the generic critical inverse temperature $\beta_c(2)$ instead, since $\beta_c(2)$'s explicit value is not stated on the linked page, which only gives its existence and positivity.
+- "If $J' > J_c = \tfrac12\log(1+\sqrt2) = 0.440686\ldots$, that is, $J > \tfrac12\cosh^{-1}(1+\sqrt2) = 0.764285\ldots \approx 1.73 J_c$, then the modified object system for image-spin configuration $\omega'_{\mathrm{alt}}$ has two distinct Gibbs measures, a "+" phase and a "−" phase (obtainable by using "+" or "−" boundary conditions, respectively)." (Section 4.1.2, Step 1, final paragraph, p. 94)
 
 ## Sources
 
