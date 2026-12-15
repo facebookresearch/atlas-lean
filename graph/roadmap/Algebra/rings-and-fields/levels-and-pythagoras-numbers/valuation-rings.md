@@ -8,6 +8,7 @@ No Henselian or discreteness hypothesis on the valuation ring is imposed.
 
 ## Depends on
 
+- [Fraction classes of an integral domain form a field](../integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../commutative-ring-with-identity.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../domain.md)
 - [Field](../field.md)
@@ -26,9 +27,8 @@ The remaining input is the valuation-ring representation criterion for regular q
 
 ## Related results
 
-- [Valuation subrings of a field](https://github.com/facebookresearch/atlas-lean/blob/6e1014c77afdddf2beee6a453635a497c75b9edf/graph/roadmap/RingTheory/valuation-rings/discrete-valuation-rings/valuation-subring.md)
-- [Fraction classes of an integral domain form a field](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
+- [Fraction classes of an integral domain form a field](../integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
 
 ## Sources
 
-- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), arXiv:1303.1005v2, (2.2)(4), p. 4: the displayed comparisons following the representation criterion for regular quadratic forms over a valuation ring.
+- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.2)(4), p. 4: the displayed comparisons following the representation criterion for regular quadratic forms over a valuation ring.

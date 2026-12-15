@@ -14,14 +14,10 @@ Let $A$ be a commutative ring with identity in which $2$ is invertible. If $B$ i
 - [Mapping sums of squares](../map.md)
 - [Pythagoras number of a field or ring](pythagoras-number.md)
 
-## Expansion
-
-For the quotient step one needs lifts of the terms of a square representation. For localization one needs a common denominator and the resulting square denominator.
-
 ## Related results
 
-- [Finite sums of squares](https://github.com/facebookresearch/atlas-lean/blob/5c6b2a42fdac92ef2c880ff8a92d8f00a78a20e2/graph/roadmap/Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/sum-of-squares.md)
+- [Finite sums of squares](../sums-of-squares-and-orderable-fields/sum-of-squares.md)
 
 ## Sources
 
-- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), arXiv:1303.1005v2, (2.2)(2), p. 4, the quotient and localization assertion for the Pythagoras number.
+- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.2)(2), p. 4, the quotient and localization assertion for the Pythagoras number.

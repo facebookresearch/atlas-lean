@@ -17,10 +17,10 @@ A proof of Pfister’s level theorem for fields, not merely the test for whether
 
 ## Related results
 
-- [The minus-one test for semireality](https://github.com/facebookresearch/atlas-lean/blob/5c6b2a42fdac92ef2c880ff8a92d8f00a78a20e2/graph/roadmap/Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/minus-one-test.md)
-- [When a field admits an order](https://github.com/facebookresearch/atlas-lean/blob/5c6b2a42fdac92ef2c880ff8a92d8f00a78a20e2/graph/roadmap/Algebra/rings-and-fields/sums-of-squares-and-orderable-fields/field-orderability.md)
+- [The minus-one test for semireality](../sums-of-squares-and-orderable-fields/minus-one-test.md)
+- [When a field admits an order](../sums-of-squares-and-orderable-fields/field-orderability.md)
 
 ## Sources
 
-- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), arXiv:1303.1005v2, (2.1), p. 3, reporting Pfister’s theorem for the level.
-- Olivier Benoist, [*Sums of squares in function fields over Henselian local fields*](https://arxiv.org/pdf/1905.11665v2), arXiv:1905.11665v2, introduction, p. 1, attributing the power-of-two conclusion for finite levels to Pfister.
+- Yong Hu, [*The Pythagoras number and the u-invariant of Laurent series fields in several variables*](https://arxiv.org/pdf/1303.1005v2), *Journal of Algebra* **426** (2015), 243–258, DOI `10.1016/j.jalgebra.2014.11.026`. Locators in arXiv:1303.1005v2: (2.1), p. 3, reporting Pfister’s theorem for the level. (not read; unverified)
+- Olivier Benoist, [*Sums of squares in function fields over Henselian local fields*](https://arxiv.org/pdf/1905.11665v2), *Mathematische Annalen* **376** (2020), 683–692, DOI `10.1007/s00208-019-01935-z`. Locators in arXiv:1905.11665v2: introduction, p. 1, attributing the power-of-two conclusion for finite levels to Pfister. (not read; unverified)
