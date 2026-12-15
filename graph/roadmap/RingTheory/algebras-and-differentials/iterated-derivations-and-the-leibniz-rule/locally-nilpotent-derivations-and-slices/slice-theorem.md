@@ -8,6 +8,7 @@ Under this identification $D$ is ordinary formal differentiation with respect to
 
 ## Depends on
 
+- [The additive order of one determines the characteristic](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
@@ -28,11 +29,10 @@ The polynomial-ring identification needs uniqueness as well as the existence of 
 
 ## Related results
 
-- [Where two relative derivations agree](https://github.com/facebookresearch/atlas-lean/blob/d7fd42d0926f5d1266c5f6ad1f388c4515f336b2/graph/roadmap/RingTheory/algebras-and-differentials/differentials-and-infinitesimal-lifting/derivations-and-square-zero-lifts/agreement-on-generators.md)
-- [Comparing repeated ordinary differentiation with a Hasse derivative](https://github.com/facebookresearch/atlas-lean/blob/2466ec63393c2e6b2a3f10e1414def9d65540cd1/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
+- [Comparing repeated ordinary differentiation with a Hasse derivative](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/iterated-ordinary-derivative.md)
 
 ## Sources
 
-- Nikhilesh Dasgupta and Sergey Gaifullin, [*On locally nilpotent derivations of polynomial algebra in three variables*](https://arxiv.org/pdf/2306.00510v1), arXiv:2306.00510v1 (2023), §2, Theorem 2.5, p. 5.
-- Daniel Daigle, [*Locally nilpotent derivations and the structure of rings*](https://arxiv.org/pdf/1806.10742v1), arXiv:1806.10742v1 (2018), §1.1(ii), p. 2, polynomial-ring conclusion for a domain containing the rationals.
+- Nikhilesh Dasgupta and Sergey Gaifullin, [*On locally nilpotent derivations of polynomial algebra in three variables*](https://arxiv.org/pdf/2306.00510v1), *Matematicheskii Sbornik* **216** (2025), no. 4, 3–34, DOI `10.4213/sm10094` (English translation, *Sbornik: Mathematics* **216**, 456–484). Locators in arXiv:2306.00510v1: §2, Theorem 2.5, p. 5.
+- Daniel Daigle, [*Locally nilpotent derivations and the structure of rings*](https://arxiv.org/pdf/1806.10742v1), *Journal of Pure and Applied Algebra* **224** (2020), no. 4, 106201, DOI `10.1016/j.jpaa.2019.106201`. Locators in arXiv:1806.10742v1: §1.1(ii), p. 2, polynomial-ring conclusion for a domain containing the rationals.
 - Harm Derksen, [*Locally Nilpotent Derivations*](https://sites.lsa.umich.edu/hderksen/wp-content/uploads/sites/614/2018/09/LND1.pdf), author’s PDF of 24 July 2014, §4, Corollary 4.4 and the paragraph following it, p. 6.
