@@ -23,8 +23,8 @@ namespace MathlibExtTest.Dynamics.Ergodic.MeanErgodic
 example {α : Type*} [MeasurableSpace α] (μ : Measure α) (f : Lp ℝ 2 μ) :
     koopman (MeasurePreserving.id μ) f = f := by
   ext1
-  filter_upwards [koopman_apply_ae_eq (MeasurePreserving.id μ) f] with x hx
-  simpa using hx
+  filter_upwards [Lp.coeFn_compMeasurePreserving f (MeasurePreserving.id μ)] with x hx
+  exact hx
 
 -- Mean ergodic theorem: the ergodic averages converge in `L²`.
 example {α : Type*} [MeasurableSpace α] {μ : Measure α} {T : α → α}

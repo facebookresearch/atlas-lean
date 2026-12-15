@@ -51,11 +51,13 @@ noncomputable def koopman (hT : MeasurePreserving T μ μ) : Lp ℝ 2 μ →L[�
   (Lp.compMeasurePreservingₗᵢ ℝ T hT).toContinuousLinearMap
 
 /-- **The Koopman operator is composition with `T`**, almost everywhere. -/
+@[deprecated "Use `MeasureTheory.Lp.coeFn_compMeasurePreserving`." (since := "2026-12-15")]
 theorem koopman_apply_ae_eq (hT : MeasurePreserving T μ μ) (f : Lp ℝ 2 μ) :
     koopman hT f =ᵐ[μ] f ∘ T :=
   Lp.coeFn_compMeasurePreserving f hT
 
 /-- **The Koopman operator is a contraction**: `‖U_T‖ ≤ 1`, since `U_T` is an isometry. -/
+@[deprecated "Use `LinearIsometry.norm_toContinuousLinearMap_le`." (since := "2026-12-15")]
 theorem norm_koopman_le (hT : MeasurePreserving T μ μ) : ‖koopman hT‖ ≤ 1 :=
   LinearIsometry.norm_toContinuousLinearMap_le _
 
@@ -70,6 +72,7 @@ here. -/
 theorem tendsto_birkhoffAverage_koopman (hT : MeasurePreserving T μ μ) (f : Lp ℝ 2 μ) :
     Tendsto (fun N => birkhoffAverage ℝ (koopman hT) _root_.id N f) atTop
       (𝓝 (((koopman hT).eqLocus (1 : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ)).orthogonalProjectionOnto f)) :=
-  (koopman hT).tendsto_birkhoffAverage_orthogonalProjection (norm_koopman_le hT) f
+  (koopman hT).tendsto_birkhoffAverage_orthogonalProjection
+    (LinearIsometry.norm_toContinuousLinearMap_le _) f
 
 end MathlibExt.Dynamics.Ergodic.MeanErgodic

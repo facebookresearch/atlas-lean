@@ -192,6 +192,7 @@ theorem runFrom_succ' (cfg : Cfg k Symbol State input) (t : ℕ) :
 /-- **Halted configurations are fixed.** If a configuration $c$ of a deterministic multi-tape
 Turing machine is halted, then for every $t \in \mathbb{N}$ the run from $c$ is in configuration
 $c$ after $t$ steps. -/
+@[deprecated "Use `Cslib.Turing.MultiTapeTM.runFrom_eq_of_halt`." (since := "2026-12-15")]
 theorem runFrom_of_halted {cfg : Cfg k Symbol State input} (h : cfg.Halted) (t : ℕ) :
     tm.runFrom cfg t = cfg :=
   MultiTapeTM.runFrom_eq_of_halt tm cfg (Nat.zero_le t) h

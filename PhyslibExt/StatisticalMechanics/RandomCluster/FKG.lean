@@ -150,6 +150,7 @@ lemma card_connectedComponent_le_sup_edge (G : SimpleGraph V) (x y : V) :
     _ = Nat.card H.ConnectedComponent + 1 := by rw [Nat.card_sum]; simp
 
 omit [Fintype V] [DecidableEq V] in
+@[deprecated "Use `SimpleGraph.ConnectedComponent.card_le_card_of_le`." (since := "2026-12-15")]
 lemma card_connectedComponent_sup_edge_le [Finite V] (G : SimpleGraph V) (x y : V) :
     Nat.card (G ⊔ edge x y).ConnectedComponent ≤ Nat.card G.ConnectedComponent :=
   ConnectedComponent.card_le_card_of_le le_sup_left
@@ -222,7 +223,7 @@ lemma card_connectedComponent_marginal_edge [Finite V] {A B : SimpleGraph V}
       ≤ Nat.card A.ConnectedComponent + Nat.card (B ⊔ edge x y).ConnectedComponent := by
   by_cases hBr : B.Reachable x y
   · rw [card_connectedComponent_sup_edge_of_reachable hBr]
-    have := card_connectedComponent_sup_edge_le A x y
+    have := ConnectedComponent.card_le_card_of_le (le_sup_left : A ≤ A ⊔ edge x y)
     omega
   · have hAr : ¬ A.Reachable x y := fun h => hBr (h.mono hAB)
     have hAdrop := card_connectedComponent_sup_edge_lt hAr

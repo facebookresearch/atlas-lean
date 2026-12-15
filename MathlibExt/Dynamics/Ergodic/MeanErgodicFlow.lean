@@ -307,7 +307,7 @@ omit [IsProbabilityMeasure μ] in
 private theorem invariant_ae (F : MeasurePreservingFlow X μ) {f : H} (hf : f ∈ F.invariants)
     (t : ℝ) : (f : X → ℝ) ∘ F.timeMap t =ᵐ[μ] f := by
   have h := (F.mem_invariants f).1 hf t
-  have e := koopman_apply_ae_eq (F.measurePreserving_timeMap t) f
+  have e := Lp.coeFn_compMeasurePreserving f (F.measurePreserving_timeMap t)
   change (F.koopmanAt t f : X → ℝ) =ᵐ[μ] (f : X → ℝ) ∘ F.timeMap t at e
   rw [h] at e
   exact e.symm
@@ -318,7 +318,8 @@ private theorem const_mem_invariants (F : MeasurePreservingFlow X μ) (c : ℝ) 
   intro t
   apply Lp.ext
   have hf := Lp.coeFn_const (p := 2) (μ := μ) c
-  refine (koopman_apply_ae_eq (F.measurePreserving_timeMap t) (Lp.const 2 μ c)).trans ?_
+  refine (Lp.coeFn_compMeasurePreserving (Lp.const 2 μ c)
+    (F.measurePreserving_timeMap t)).trans ?_
   exact ((F.measurePreserving_timeMap t).quasiMeasurePreserving.ae_eq_comp hf).trans hf.symm
 
 private theorem indicator_mem_invariants (F : MeasurePreservingFlow X μ) {s : Set X}
@@ -329,7 +330,7 @@ private theorem indicator_mem_invariants (F : MeasurePreservingFlow X μ) {s : S
   rw [F.mem_invariants]
   intro t
   apply Lp.ext
-  refine (koopman_apply_ae_eq (F.measurePreserving_timeMap t) f).trans ?_
+  refine (Lp.coeFn_compMeasurePreserving f (F.measurePreserving_timeMap t)).trans ?_
   refine ((F.measurePreserving_timeMap t).quasiMeasurePreserving.ae_eq_comp h).trans ?_
   refine (show (s.indicator (fun _ => (1 : ℝ))) ∘ F.timeMap t =ᵐ[μ]
     s.indicator (fun _ => (1 : ℝ)) from ?_).trans h.symm

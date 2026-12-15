@@ -79,6 +79,7 @@ theorem ecc_deleteEdge_card_le (A : SimpleGraph V) (e : Sym2 V) :
     omega
 
 omit [DecidableEq V] in
+@[deprecated "Use `SimpleGraph.ConnectedComponent.card_le_card_of_le`." (since := "2026-12-15")]
 theorem ecc_deleteEdge_card_ge (A : SimpleGraph V) (e : Sym2 V) :
     Nat.card A.ConnectedComponent ≤ Nat.card (A.deleteEdges {e}).ConnectedComponent :=
   ConnectedComponent.card_le_card_of_le (deleteEdges_le _)
