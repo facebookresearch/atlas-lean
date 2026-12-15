@@ -10,6 +10,7 @@ module
 public import MathlibExt.Probability.Statistics.HighDimensional.LassoBasicInequality
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import MathlibExt.Analysis.Convex.FinsetSum
 import MathlibExt.LinearAlgebra.Matrix.StrictConvexQuadratic
 import MathlibExt.Probability.Statistics.LinearModel.FittedProjection
 
@@ -32,7 +33,8 @@ strictly convex when every $X_i$ has full column rank.
   $a b \sum_i \|X_i (B_{\cdot i} - B'_{\cdot i})\|_2^2 / (2 N_i)$, by the Jensen gap of a
   quadratic form (`MetaMathlibExt.Matrix.quadratic_jensen_gap`) at the residuals. This gives
   the convexity of $L$, and its strict convexity when every $X_i$ is injective. Both penalties
-  are convex by the triangle inequality.
+  are sums of norms of linear functions of $B$, hence convex (`convexOn_norm`,
+  `ConvexOn.comp_linearMap`, `MathlibExt.Analysis.Convex.FinsetSum.convexOn_finset_sum`).
 * When $\lambda_1 > 0$ or $\lambda_2 > 0$, every entry satisfies
   $(\lambda_1 / N_i + \lambda_2) |B_{j i}| \le F(B)$, so $F(B) \ge F(0)$ outside a compact box,
   and the continuous function $F$ attains its minimum (`Continuous.exists_forall_le'`). When
@@ -295,34 +297,34 @@ private lemma strictConvexOn_leastSquaresLoss (hinj : ∀ i, Function.Injective 
   simp only [smul_eq_mul]
   nlinarith [mul_pos (mul_pos ha hb) hsum]
 
+-- Each entry, as a linear function of the effect matrix, has a convex absolute value.
+private lemma convexOn_abs_entry (j : Fin M) (i : Fin P) :
+    ConvexOn ℝ Set.univ fun B : Matrix (Fin M) (Fin P) ℝ => |B j i| := by
+  let e : Matrix (Fin M) (Fin P) ℝ →ₗ[ℝ] ℝ :=
+    { toFun := fun B => B j i, map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+  have h := (convexOn_norm (convex_univ (𝕜 := ℝ) (E := ℝ))).comp_linearMap e
+  rw [Set.preimage_univ] at h
+  exact h
+
 private lemma convexOn_l1Penalty : ConvexOn ℝ Set.univ (l1Penalty (M := M) N) := by
-  refine ⟨convex_univ, fun B _ B' _ a b ha hb _ => ?_⟩
-  simp only [l1Penalty, l1norm_eq_sum, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun i _ => ?_
-  rw [mul_div_assoc', mul_div_assoc', ← add_div]
-  refine div_le_div_of_nonneg_right ?_ (Nat.cast_nonneg _)
-  rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun j _ => ?_
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  calc |a * B j i + b * B' j i| ≤ |a * B j i| + |b * B' j i| := abs_add_le _ _
-    _ = a * |B j i| + b * |B' j i| := by
-      rw [abs_mul, abs_mul, abs_of_nonneg ha, abs_of_nonneg hb]
+  refine MathlibExt.Analysis.Convex.FinsetSum.convexOn_finset_sum convex_univ Finset.univ
+    fun i _ => ?_
+  have hcol : ConvexOn ℝ Set.univ fun B : Matrix (Fin M) (Fin P) ℝ => l1norm (fun j ↦ B j i) := by
+    simpa only [l1norm_eq_sum] using
+      MathlibExt.Analysis.Convex.FinsetSum.convexOn_finset_sum convex_univ Finset.univ
+        fun j _ => convexOn_abs_entry j i
+  refine (hcol.smul (by positivity : (0 : ℝ) ≤ 1 / (N i : ℝ))).congr fun B _ => ?_
+  simp only [smul_eq_mul]
+  ring
 
 private lemma convexOn_groupPenalty : ConvexOn ℝ Set.univ (groupPenalty (M := M) (P := P)) := by
-  refine ⟨convex_univ, fun B _ B' _ a b ha hb _ => ?_⟩
-  simp only [groupPenalty, smul_eq_mul, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_le_sum fun j _ => ?_
-  have hrow : (toLp 2 ((a • B + b • B') j) : EuclideanSpace ℝ (Fin P)) =
-      a • toLp 2 (B j) + b • toLp 2 (B' j) := by
-    ext i
-    simp
-  rw [hrow]
-  calc ‖a • (toLp 2 (B j) : EuclideanSpace ℝ (Fin P)) + b • toLp 2 (B' j)‖
-      ≤ ‖a • (toLp 2 (B j) : EuclideanSpace ℝ (Fin P))‖ +
-          ‖b • (toLp 2 (B' j) : EuclideanSpace ℝ (Fin P))‖ := norm_add_le _ _
-    _ = a * ‖(toLp 2 (B j) : EuclideanSpace ℝ (Fin P))‖ +
-          b * ‖(toLp 2 (B' j) : EuclideanSpace ℝ (Fin P))‖ := by
-      rw [norm_smul, norm_smul, Real.norm_of_nonneg ha, Real.norm_of_nonneg hb]
+  refine MathlibExt.Analysis.Convex.FinsetSum.convexOn_finset_sum convex_univ Finset.univ
+    fun j _ => ?_
+  let r : Matrix (Fin M) (Fin P) ℝ →ₗ[ℝ] EuclideanSpace ℝ (Fin P) :=
+    { toFun := fun B => toLp 2 (B j), map_add' := fun _ _ => rfl, map_smul' := fun _ _ => rfl }
+  have h := (convexOn_norm (convex_univ (𝕜 := ℝ) (E := EuclideanSpace ℝ (Fin P)))).comp_linearMap r
+  rw [Set.preimage_univ] at h
+  exact h
 
 private lemma convexOn_penalties {lam₁ lam₂ : ℝ} (hlam₁ : 0 ≤ lam₁) (hlam₂ : 0 ≤ lam₂) :
     ConvexOn ℝ Set.univ fun B : Matrix (Fin M) (Fin P) ℝ =>
