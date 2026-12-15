@@ -1,10 +1,11 @@
 # A stunted classifying space is partially type n
 
-Fix a prime $p$ and an integer $n>0$. Let $B=B(\mathbb Z/(p))$ be the classifying space of the cyclic group of order $p$, with its CW structure having exactly one cell in each positive dimension. Write $B^k$ for its $k$-skeleton and $B_j^k=B^k/B^{j-1}$ for the subquotient with bottom cell in dimension $j$ and top cell in dimension $k$, where $1\le j\le k$. Then $B_2^{2p^n}$ is [partially type $n$](partially-type-n.md).
+Fix a prime $p$ and an integer $n>0$. Let $B=B(\mathbb Z/(p))$ be the classifying space of the [cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md) of order $p$, with its CW structure having exactly one cell in each positive dimension. Write $B^k$ for its $k$-skeleton and $B_j^k=B^k/B^{j-1}$ for the subquotient with bottom cell in dimension $j$ and top cell in dimension $k$, where $1\le j\le k$. Then $B_2^{2p^n}$ is [partially type $n$](partially-type-n.md).
 
 ## Depends on
 
 - [Partially type n](partially-type-n.md)
+- [Cyclic group](../../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 
 ## Proof depends on
 
