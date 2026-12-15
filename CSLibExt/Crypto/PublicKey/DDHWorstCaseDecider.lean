@@ -25,17 +25,17 @@ Diffie–Hellman triple when the fraction of accepting runs on the copies is clo
 triples than to that on random triples. `worstCaseDecider_spec` bounds its error probability by
 `exp (-n)` on every input when `25 (n + 2) ≤ 2 N ε²`.
 
-A copy shifts the first coordinate to `u g^t` and the third to `w v^t` for a uniform exponent `t`,
-which keeps the triple a Diffie–Hellman triple or not, and then rerandomizes the last two
-coordinates with the first fixed (`rerandomize`). As the shifted first coordinate is uniform, a
-run of `D` on a copy of a Diffie–Hellman triple is a run of the real DDH experiment, and a run on
-a copy of any other triple one of the random experiment (`rerandomize_spec`). By Hoeffding's
-inequality (`BestCandidate.measureReal_lt_abs_card_div_sub_le`), each of the three fractions is
-within `ε / 5` of its mean except with probability at most `2 exp (-2 N ε² / 25)`. When all three
-are, the answer is correct, so a union bound gives the error bound.
-
 ## Implementation notes
 
+* A copy shifts the first coordinate to `u g^t` and the third to `w v^t` for a uniform exponent
+  `t`, which keeps the triple a Diffie–Hellman triple or not, and then rerandomizes the last two
+  coordinates with the first fixed (`rerandomize`). As the shifted first coordinate is uniform, a
+  run of `D` on a copy of a Diffie–Hellman triple is a run of the real DDH experiment, and a run
+  on a copy of any other triple one of the random experiment (`rerandomize_spec`).
+* By Hoeffding's inequality (`BestCandidate.measureReal_lt_abs_card_div_sub_le`), each of the
+  three fractions is within `ε / 5` of its mean except with probability at most
+  `2 exp (-2 N ε² / 25)`. When all three are, the answer is correct, so a union bound gives the
+  error bound.
 * Running times are not modeled. The decider is a distribution on answers that runs `D` on `3 N`
   triples, with `N` a parameter.
 
@@ -72,7 +72,10 @@ Let $\hat p_{\mathrm{real}}$, $\hat p_{\mathrm{rand}}$ and $\hat p_{\mathrm{in}}
 of the $N$ runs on real triples, on random triples and on copies that output true ($0$ when
 $N = 0$). The decider answers true, meaning that the input is a Diffie–Hellman triple, when
 $|\hat p_{\mathrm{in}} - \hat p_{\mathrm{real}}| < |\hat p_{\mathrm{in}} - \hat p_{\mathrm{rand}}|$,
-and false otherwise; this is the distribution of its answer. -/
+and false otherwise; this is the distribution of its answer.
+
+Source: introduced here; the copies follow [D. Boneh and V. Shoup, *A Graduate Course in Applied
+Cryptography* (Exercise 10.9 (c))][boneh2023graduate]. -/
 noncomputable def worstCaseDecider (g : G) (D : G → G → G → S → Bool) (N : ℕ) (u v w : G) :
     PMF Bool :=
   (uniformOfFintype ((Fin N → ZMod q × ZMod q × S) × (Fin N → ZMod q × ZMod q × ZMod q × S) ×
