@@ -4,8 +4,7 @@ Let $K > 2$ arms have rewards almost surely in $[0, b]$, for some $b > 0$, i.i.d
 as in [UCB-V](ucb-v.md). Let $\mu_k$ and $\sigma_k^2$ be the mean and the variance of the rewards of arm $k$,
 $\mu^* = \max_k \mu_k$, $\Delta_k = \mu^* - \mu_k$, and let $R_n = \sum_{k=1}^K T_k(n) \Delta_k$ be the (cumulative)
 pseudo-regret of the first $n$ plays, where $T_k(n)$ is the number of times arm $k$ is chosen during the first $n$ plays.
-Its expectation is the [regret](../canonical-bandit-model/regret.md) of the policy, by the
-[regret decomposition](../regret-decomposition-for-stochastic-bandits.md).
+Its expectation equals the [regret](../canonical-bandit-model/regret.md) of the policy.
 
 Run UCB-V with $c = 1$ and the exploration function $E_{s,t} = \zeta \log t$, for some $\zeta > 1$. Then there exists a
 constant $c_\zeta$ that depends on $\zeta$ only such that for $n \ge 2$
@@ -19,15 +18,20 @@ For instance, for $\zeta = 1.2$ the bound holds with $c_\zeta = 10$.
 ## Depends on
 
 - [UCB-V](ucb-v.md)
+- [Stochastic k-armed bandit](../canonical-bandit-model/stochastic-bandit.md)
+- [Mean of an arm](../canonical-bandit-model/mean.md)
+- [Largest mean of a bandit](../canonical-bandit-model/max-mean.md)
 - [Pull count of an arm](../canonical-bandit-model/pull-count.md)
 - [Regret of a bandit policy](../canonical-bandit-model/regret.md)
-- [Regret decomposition for stochastic bandits](../regret-decomposition-for-stochastic-bandits.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
 - [Empirical Bernstein bound for bounded variables](../../../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/empirical-bernstein-bound-for-bounded-variables.md)
+- [Regret decomposition for stochastic bandits](../regret-decomposition-for-stochastic-bandits.md)
 
-The source proves the bound from its Theorem 3, which bounds the expected sampling times of the suboptimal arms through
+The equality of the expected pseudo-regret and the regret is the regret decomposition (the source's Eq. (5)). The
+source proves the bound from its Theorem 3, which bounds the expected sampling times of the suboptimal arms through
 its Theorem 2, its Lemma 1 and the uniform deviation bound (9) of its Theorem 1, the empirical Bernstein bound (Theorem 3 and its proof,
 pp. 11–13, and the proof of Theorem 4, p. 13).
 

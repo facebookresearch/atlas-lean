@@ -16,6 +16,10 @@ and the cumulative regret at round $n$ is $R_n = \sum_{t=1}^n (\mu^* - \mu_{I_t}
 
 ## Depends on
 
+- [Stochastic k-armed bandit](../multi-armed-bandits/canonical-bandit-model/stochastic-bandit.md)
+- [Mean of an arm](../multi-armed-bandits/canonical-bandit-model/mean.md)
+- [Largest mean of a bandit](../multi-armed-bandits/canonical-bandit-model/max-mean.md)
+- [History of a bandit interaction](../multi-armed-bandits/canonical-bandit-model/history.md)
 - [Policy for a stochastic bandit](../multi-armed-bandits/canonical-bandit-model/policy.md)
 - [Stochastic k-armed bandits: canonical history law](../multi-armed-bandits/stochastic-k-armed-bandits-canonical-history-law-and-regret.md)
 

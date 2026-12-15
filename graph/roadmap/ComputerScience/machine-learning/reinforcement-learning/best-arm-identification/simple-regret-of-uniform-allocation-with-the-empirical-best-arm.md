@@ -23,6 +23,7 @@ $$
 - [Simple regret of a forecaster](simple-regret-of-a-forecaster.md)
 - [Cyclic exploration policy](uniform-policy.md)
 - [Reward-stack model of a stochastic bandit](../multi-armed-bandits/reward-stack-model-of-a-stochastic-bandit.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
 ## Proof depends on
 
