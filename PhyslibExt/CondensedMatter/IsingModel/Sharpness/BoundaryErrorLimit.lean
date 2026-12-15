@@ -95,7 +95,7 @@ lemma ghs_susceptibility_sum_bound (β h : ℝ) (hβ : 0 < β) (hh : 0 < h) (o :
 /-! ## B. Annular differences -/
 
 lemma eps_annular_bound_of_mono {M : ℕ → ℝ} (hMono : Monotone M) {h : ℝ} (hh : 0 < h)
-    (n k : ℕ) (_hk : k ≤ n) :
+    (n k : ℕ) :
     0 ≤ (1 / h) * (M n - M (n - k)) := by
   have hle : M (n - k) ≤ M n := hMono (Nat.sub_le n k)
   have : 0 ≤ M n - M (n - k) := by linarith
