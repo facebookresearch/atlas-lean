@@ -1,24 +1,12 @@
 # Reflector depth from diagnostic pulse-echo time
 
-In a homogeneous medium, the delay between transmitting a pulse and receiving its echo at the same transducer measures a round trip. Depth along the beam is half the distance traveled, not the full distance.
-
-Let $c>0$ be the constant speed of sound and $t\ge0$ the travel time after any instrument delay has been removed. Assume a stationary reflector, a straight outgoing path of length $d\ge0$ and a return along the same path at the same speed.
-
-**Lemma.** The one-way reflector depth is
+**Lemma.** For real numbers $c,t,d$ with $c>0$,
 
 $$
-d=\frac{ct}{2}.
+t=\frac{d}{c}+\frac{d}{c} \iff d=\frac{ct}{2}.
 $$
 
-**Derivation.** Each leg takes $d/c$, so $t=2d/c$. For $c=1540$ m/s and $t=80$ microseconds the depth is 0.0616 m, or 6.16 cm. Time alone does not identify a depth without a speed assumption. A path through layers with different speeds need not obey the formula with any one layer's speed.
-
-## Depends on
-
-None; the propagation model is specified above.
-
-## Proof depends on
-
-None beyond constant-speed travel time and arithmetic.
+In the pulse-echo model, $c$ is the constant sound speed, $t$ is the echo time after subtracting any instrument delay, and $d$ is the one-way distance to a stationary reflector. If the pulse returns along the same path at the same speed, each leg takes $d/c$.
 
 ## Sources
 
