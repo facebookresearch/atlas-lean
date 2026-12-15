@@ -2,7 +2,7 @@
 
 The finite-speed estimate holds, with overwhelming probability, for every time of the horizon and every pair of configurations at once, which is the form the bulk relaxation argument uses.
 
-**Lemma.** Let $n \ge 1$, let $H(0)$ be a generalized Wigner matrix and let $\boldsymbol{\lambda}$ be its eigenvalue path under the flow of the [resolvent control events](resolvent-control-events.md). Let $\alpha, \theta > 0$, let $t = t(N) > 0$ and let the cutoff satisfy $\ell = \ell(N) \ge N t$ with $N^{\omega}/\ell \to 0$ for the exponent $\omega > 0$ of the rigidity event that the [finite-speed lemma](finite-speed-of-propagation.md) uses. Then for every $D > 0$ there is $N_0$ such that for $N \ge N_0$, with probability at least $1 - N^{-D}$, the eigenvalue path satisfies
+**Lemma.** Let $n \ge 1$, let $H(0)$ be a generalized Wigner matrix and let $\boldsymbol{\lambda}$ be its eigenvalue path under the flow of the [resolvent control events](resolvent-control-events.md). Let $\alpha, \theta > 0$, let $t = t(N) > 0$ and let the cutoff satisfy $\ell = \ell(N) \ge N t$ with $N^{\omega}/\ell \to 0$ for some $\omega > 0$, as the [finite-speed lemma](finite-speed-of-propagation.md) requires. Then for every $D > 0$ there is $N_0$ such that for $N \ge N_0$, with probability at least $1 - N^{-D}$, the eigenvalue path satisfies
 
 $$
 r_s(\boldsymbol{\zeta}, \boldsymbol{\zeta}') < e^{-N^{\theta/2}}

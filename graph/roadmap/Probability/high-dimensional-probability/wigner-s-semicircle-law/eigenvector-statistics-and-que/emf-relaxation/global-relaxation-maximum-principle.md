@@ -2,13 +2,13 @@
 
 At time $t = N^{-1/4+\delta}$ the eigenvector moment flow is uniformly close to $1$: an $\ell^\infty$ maximum principle bounds its deviation by $C N^{n\omega+\varepsilon-2\delta}$ over all configurations.
 
-**Theorem.** Let $\beta \in \{1, 2\}$ and $n \ge 1$, let $\omega \ge 2\xi > 0$ with $n\omega < 1/2$ and $\nu > 2$, and let $\delta \in (n\omega/2, 1/4]$. For every $\varepsilon > 0$ there are $C$ and $N_0$, depending on $\varepsilon, \omega, \xi, \delta, n$ and not on the vector below, such that the following holds for every $N \ge N_0$ and every deterministic real unit vector $\mathbf{q} \in \mathbb{R}^N$. Let $f$ solve the eigenvector moment flow with a generalized Wigner initial matrix $H(0)$ and eigenvalue path $\boldsymbol{\lambda}$, and suppose that $(H(0), \boldsymbol{\lambda})$ lies in the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ of the [resolvent control events](resolvent-control-events.md). Then at $t = N^{-1/4+\delta}$
+**Theorem.** Let $\beta \in \{1, 2\}$ and $n \ge 1$, let $\omega > \xi > 0$ with $n\omega < 1/2$ and $\nu > 2$, and let $\delta \in (n\omega/2, 1/4]$. For every $\varepsilon > 0$ there are $C$ and $N_0$, depending on $\varepsilon, \omega, \xi, \delta, n$ and not on the vector below, such that the following holds for every $N \ge N_0$ and every deterministic real unit vector $\mathbf{q} \in \mathbb{R}^N$. Let $f$ solve the eigenvector moment flow with a generalized Wigner initial matrix $H(0)$ and eigenvalue path $\boldsymbol{\lambda}$, and suppose that $(H(0), \boldsymbol{\lambda})$ lies in the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ of the [resolvent control events](resolvent-control-events.md). Then at $t = N^{-1/4+\delta}$
 
 $$
 \sup_{\boldsymbol{\zeta} \in \Omega_n} \bigl| f_t(\boldsymbol{\zeta}) - 1 \bigr| \le C N^{n\omega+\varepsilon-2\delta}.
 $$
 
-The source states the theorem for $\omega > \xi$, using the inclusion of $A_1$ in the rigidity and delocalization events at the same exponent. That inclusion holds at any larger exponent and for $\omega \ge 2\xi$, which this page therefore assumes; the slack is absorbed by $\varepsilon$, and the case $\omega = 2\xi$ is the one the source's Corollary 4.4 uses.
+The source states the theorem with its event $A$ defined through $A_1$ alone; its proof restricts to $A_1 \cap A_2 \cap A_3$, which the event $A$ of this page includes.
 
 ## Depends on
 
@@ -23,7 +23,6 @@ The source states the theorem for $\omega > \xi$, using the inclusion of $A_1$ i
 - [The resolvent control events of the eigenvector moment flow](resolvent-control-events.md)
 - [The resolvent control events are overwhelmingly likely](resolvent-control-events-are-likely.md)
 - [Isotropic local semicircle law](../../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
-- [The resolvent control event contains rigidity and delocalization](resolvent-control-events-contain-rigidity.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](../isotropic-eigenvector-delocalization.md)
 
 ## Expansion

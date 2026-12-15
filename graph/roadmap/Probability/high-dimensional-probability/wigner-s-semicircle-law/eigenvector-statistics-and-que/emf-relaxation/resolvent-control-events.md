@@ -30,9 +30,11 @@ $$
     |\lambda_k(t) - \gamma_k| < N^{-2/3+\omega}\,\hat{k}^{-1/3} \qquad \text{for all } t \in [0, 1] \text{ and } k \in [\![1, N]\!],
     $$
 
-    where $\hat{k} = \min(k, N+1-k)$, and the event $A_3(\omega, N)$ holds when $\langle \mathbf{q}, \mathbf{u}_k(t)\rangle^2 < N^{-1+\omega}$ for all $t \in [0, 1]$ and $k \in [\![1, N]\!]$. That $A_1$ is contained in both, at any larger exponent, is [a page of its own](resolvent-control-events-contain-rigidity.md).
+    where $\hat{k} = \min(k, N+1-k)$, and the event $A_3(\omega, N)$ holds when $\langle \mathbf{q}, \mathbf{u}_k(t)\rangle^2 < N^{-1+\omega}$ for all $t \in [0, 1]$ and $k \in [\![1, N]\!]$.
 
-- For $\nu > 0$, the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ is the set of pairs $(H(0), \boldsymbol{\lambda})$ of an initial matrix and an eigenvalue path for which the probability of $A_1(\mathbf{q}, \omega, \xi, N)$, conditionally on $H(0)$ and $\boldsymbol{\lambda}$, exceeds $1 - N^{-\nu}$.
+- For $\nu > 0$, the event $A(\mathbf{q}, \omega, \xi, \nu, N)$ is the set of pairs $(H(0), \boldsymbol{\lambda})$ of an initial matrix and an eigenvalue path such that the path lies in $A_2(\omega, N)$ and the probability of $A_1(\mathbf{q}, \omega, \xi, N) \cap A_3(\omega, N)$, conditionally on $H(0)$ and $\boldsymbol{\lambda}$, exceeds $1 - N^{-\nu}$.
+
+The source's (4.7) defines $A$ through $A_1$ alone, and says after (4.6) that $A_1 \subset A_2 \cap A_3$ by standard arguments; its proofs then work on $A_1 \cap A_2 \cap A_3$. That inclusion holds for bulk indices but not at the spectral edge, where $A_1$ does not rule out an eigenvalue far from the semicircle's support, so this page puts $A_2$ and $A_3$ into $A$ directly.
 
 For a generalized Wigner initial matrix these events are overwhelmingly likely, which is the subject of [their own page](resolvent-control-events-are-likely.md).
 
@@ -50,4 +52,4 @@ None.
 
 ## Sources
 
-- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 4, equations (4.1), (4.4), (4.5), (4.6) and (4.7), with Definition 2.1 and equation (2.1) for the matrix flow and its Brownian normalization, and Section 4.2 for the rescaling that keeps it a generalized Wigner ensemble.
+- P. Bourgade and H.-T. Yau, *The eigenvector moment flow and local quantum unique ergodicity*, Comm. Math. Phys. 350 (2017), no. 1, 231–278, [DOI](https://doi.org/10.1007/s00220-016-2627-6); numbering of [arXiv:1312.1301v6](https://arxiv.org/abs/1312.1301v6): Section 4, equations (4.1), (4.4), (4.5), (4.6), (4.7) and the remark after (4.6), the proof of Theorem 4.3 for the restriction to $A_1 \cap A_2 \cap A_3$, with Definition 2.1 and equation (2.1) for the matrix flow and its Brownian normalization, and Section 4.2 for the rescaling that keeps it a generalized Wigner ensemble.

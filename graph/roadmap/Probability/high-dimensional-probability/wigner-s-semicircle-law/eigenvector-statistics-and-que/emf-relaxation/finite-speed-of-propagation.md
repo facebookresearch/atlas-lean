@@ -10,7 +10,7 @@ $$
 
 the minimum over permutations of $\{1, \dots, n\}$, and write $r_s(\boldsymbol{\zeta}, \boldsymbol{\zeta}') = (U_{\mathcal{S}}(0, s)\delta_{\boldsymbol{\zeta}})(\boldsymbol{\zeta}')$ for the weight the short-range semigroup of the eigenvalue path gives, a function of that path.
 
-**Lemma.** Let $N \ge 2$, let $H(0)$ be a generalized Wigner matrix and let $\boldsymbol{\lambda}$ be its eigenvalue path under the matrix flow of the [resolvent control events](resolvent-control-events.md), so that the rigidity event $A_2(\omega, N)$ there holds outside an event of probability $O(N^{-D})$ for every $D > 0$. Let $\alpha, \varepsilon > 0$ and let the exponent satisfy $N^{\omega}/\ell(N) \to 0$. Then for every $D > 0$ and large enough $N$:
+**Lemma.** Let $N \ge 2$, let $H(0)$ be a generalized Wigner matrix and let $\boldsymbol{\lambda}$ be its eigenvalue path under the matrix flow of the [resolvent control events](resolvent-control-events.md), and let $\alpha, \varepsilon > 0$ and $\omega > 0$ with $N^{\omega}/\ell(N) \to 0$; by optimal rigidity, the rigidity event $A_2(\omega, N)$ there holds outside an event of probability $O(N^{-D})$ for every $D > 0$. Then for every $D > 0$ and large enough $N$:
 
 1. uniformly in $0 \le s \le t$ and in configurations $\boldsymbol{\zeta}$ supported in $[\![\alpha N, (1-\alpha)N]\!]$, every $\boldsymbol{\zeta}'$ with $d(\boldsymbol{\zeta}, \boldsymbol{\zeta}') > N^{\varepsilon}\ell$ satisfies
 
