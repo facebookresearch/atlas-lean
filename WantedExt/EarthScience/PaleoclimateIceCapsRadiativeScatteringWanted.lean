@@ -46,14 +46,15 @@ noncomputable section
 
 /-! ## North small ice-cap instability -/
 
-/-- Step co-albedo with ice edge `x_s`: `a(x; x_s) = a₀` for `x < x_s` (ice free) and
-`a(x; x_s) = a₁` for `x ≥ x_s` (ice covered). -/
+/-- **Step co-albedo.** The co-albedo with ice edge $x_s$: $a(x; x_s) = a_0$ for
+$x < x_s$ (ice free) and $a(x; x_s) = a_1$ for $x \ge x_s$ (ice covered). -/
 def northCoalbedo (a0 a1 xs x : ℝ) : ℝ := if x < xs then a0 else a1
 
-/-- `w` is the Green response `𝒢[src]` of the operator `B - d/dx D (1 - x²) d/dx` on
-`x = sin(latitude) ∈ [0, 1)`: `w` is `C¹` on `[0, 1)`, `w'(0) = 0`, `w` is bounded
-(bounded at the pole `x = 1`), and
-`-(D (1 - x²) w')' + B w = src` at every `x ∈ (0, 1)` other than the albedo jump `x_s`. -/
+/-- **Green response of the diffusive energy-balance operator.** The predicate that $w$ is
+the response $\mathcal{G}[q]$ to a source $q$ of the operator
+$B - \frac{d}{dx} D (1 - x^2) \frac{d}{dx}$ on $x = \sin(\text{latitude}) \in [0, 1)$: $w$ is
+$C^1$ on $[0, 1)$, $w'(0) = 0$, $w$ is bounded (bounded at the pole $x = 1$), and
+$-(D (1 - x^2) w')' + B w = q$ at every $x \in (0, 1)$ other than the albedo jump $x_s$. -/
 def IsNorthGreenResponse (D B : ℝ) (src : ℝ → ℝ) (xs : ℝ) (w : ℝ → ℝ) : Prop :=
   ContDiffOn ℝ 1 w (Ico 0 1) ∧
   derivWithin w (Ico 0 1) 0 = 0 ∧
@@ -62,25 +63,25 @@ def IsNorthGreenResponse (D B : ℝ) (src : ℝ → ℝ) (xs : ℝ) (w : ℝ →
     -deriv (fun y => D * (1 - y ^ 2) * deriv w y) x + B * w x = src x)
 
 /-- **North small ice-cap instability.**
-In the diffusive Budyko–Sellers model `-(D (1 - x²) T')' + A + B T = Q S(x) a(x; x_s)`
-with `B, D > 0`, a smooth positive normalized insolation distribution `S`, co-albedos
-`0 < a₁ < a₀`, ice-edge temperature `T_s`, `T(x_s) = T_s`, `T'(0) = 0` and `T` bounded
-at the pole, let `Q(x_s) = (T_s + A/B) / 𝒢[S a(·; x_s)](x_s)` be the equilibrium solar
-constant as a function of ice-edge position. Then:
-0. For each `x_s ∈ (0, 1)` the response `𝒢[S a(·; x_s)]` exists, is unique on `[0, 1)`
-   and is positive at `x_s` (positivity preservation).
-1. (Small ice-cap instability.) There is `x_c ∈ (0, 1)` such that `Q` is strictly
-   decreasing on `(x_c, 1)`; by the slope-stability theorem every such small-cap
-   equilibrium (with `dQ/dx_s < 0`) is unstable.
-2. `Q(x_s)` tends, as `x_s → 1⁻`, to the ice-free threshold
-   `Q(1) = (T_s + A/B) / 𝒢[a₀ S](1)` at which the ice-free polar temperature equals
-   `T_s`. If moreover `Q` has a branch with `dQ/dx_s > 0` (small enough `D/B`), then its
-   largest local maximum point `x_c ∈ (0, 1)` exists, `Q` is strictly decreasing on
-   `(x_c, 1)`, and `Q_c = Q(x_c) > Q(1)`: the climate jumps discontinuously at both ends
-   of a hysteresis loop of positive width `Q_c - Q(1)`.
+In the diffusive Budyko–Sellers model $-(D (1 - x^2) T')' + A + B T = Q S(x) a(x; x_s)$
+with $B, D > 0$, a smooth positive normalized insolation distribution $S$, co-albedos
+$0 < a_1 < a_0$, ice-edge temperature $T_s$, $T(x_s) = T_s$, $T'(0) = 0$ and $T$ bounded
+at the pole, let $Q(x_s) = (T_s + A/B) / \mathcal{G}[S a(\cdot; x_s)](x_s)$ be the
+equilibrium solar constant as a function of ice-edge position. Then:
+0. For each $x_s \in (0, 1)$ the response $\mathcal{G}[S a(\cdot; x_s)]$ exists, is unique
+   on $[0, 1)$ and is positive at $x_s$ (positivity preservation).
+1. (Small ice-cap instability.) There is $x_c \in (0, 1)$ such that $Q$ is strictly
+   decreasing on $(x_c, 1)$; by the slope-stability theorem every such small-cap
+   equilibrium (with $dQ/dx_s < 0$) is unstable.
+2. $Q(x_s)$ tends, as $x_s \to 1^-$, to the ice-free threshold
+   $Q(1) = (T_s + A/B) / \mathcal{G}[a_0 S](1)$ at which the ice-free polar temperature
+   equals $T_s$. If moreover $Q$ has a branch with $dQ/dx_s > 0$ (small enough $D/B$),
+   then its largest local maximum point $x_c \in (0, 1)$ exists, $Q$ is strictly
+   decreasing on $(x_c, 1)$, and $Q_c = Q(x_c) > Q(1)$: the climate jumps discontinuously
+   at both ends of a hysteresis loop of positive width $Q_c - Q(1)$.
 
 The logarithmic edge-response mechanism and the vanishing of the hysteresis width in
-the non-diffusive limit `D → 0` are explanatory remarks in the roadmap page and are not
+the non-diffusive limit $D \to 0$ are explanatory remarks in the roadmap page and are not
 part of this target statement.
 
 Sources: G. R. North, *The small ice cap instability in diffusive climate models*,
@@ -113,55 +114,61 @@ public theorem_wanted north_small_ice_cap_instability
 
 /-! ## Milankovitch–Berger insolation -/
 
-/-- Keplerian star–planet distance at true longitude `λ`,
-`r = a (1 - e²) / (1 + e cos(λ - ϖ))`. -/
+/-- **Keplerian star–planet distance.** At true longitude $\lambda$,
+$r = a (1 - e^2) / (1 + e \cos(\lambda - \varpi))$. -/
 def mbDistance (a e varpi lon : ℝ) : ℝ :=
   a * (1 - e ^ 2) / (1 + e * Real.cos (lon - varpi))
 
-/-- Solar declination `δ` with `sin δ = sin ε sin λ`. -/
+/-- **Solar declination.** The declination $\delta$ with
+$\sin \delta = \sin \varepsilon \sin \lambda$. -/
 def mbDeclination (eps lon : ℝ) : ℝ :=
   Real.arcsin (Real.sin eps * Real.sin lon)
 
-/-- Sunset hour angle `h₀ ∈ [0, π]` with `cos h₀ = -tan φ tan δ`, clipped to `0` in
-polar night and `π` in polar day. -/
+/-- **Sunset hour angle.** The angle $h_0 \in [0, \pi]$ with
+$\cos h_0 = -\tan \varphi \tan \delta$, clipped to $0$ in polar night and to $\pi$ in polar
+day. -/
 def mbSunsetHourAngle (phi δ : ℝ) : ℝ :=
   Real.arccos (max (-1) (min 1 (-(Real.tan phi * Real.tan δ))))
 
-/-- Daily insolation geometry factor
-`Ψ(φ, λ) = h₀ sin φ sin δ + cos φ cos δ sin h₀`, with `δ = δ(λ)` and `h₀ = h₀(φ, δ)`. -/
+/-- **Daily insolation geometry factor.**
+$\Psi(\varphi, \lambda) = h_0 \sin \varphi \sin \delta + \cos \varphi \cos \delta \sin h_0$,
+with $\delta = \delta(\lambda)$ and $h_0 = h_0(\varphi, \delta)$. -/
 def mbPsi (eps phi lon : ℝ) : ℝ :=
   mbSunsetHourAngle phi (mbDeclination eps lon) * Real.sin phi *
       Real.sin (mbDeclination eps lon) +
     Real.cos phi * Real.cos (mbDeclination eps lon) *
       Real.sin (mbSunsetHourAngle phi (mbDeclination eps lon))
 
-/-- Daily-mean top-of-atmosphere insolation
-`Q_day(φ, λ) = (S₀ / π) (a / r)² Ψ(φ, λ)`. -/
+/-- **Daily-mean top-of-atmosphere insolation.**
+$Q_{\mathrm{day}}(\varphi, \lambda) = (S_0 / \pi) (a / r)^2 \Psi(\varphi, \lambda)$. -/
 def mbDailyInsolation (S0 a e varpi eps phi lon : ℝ) : ℝ :=
   S0 / Real.pi * (a / mbDistance a e varpi lon) ^ 2 * mbPsi eps phi lon
 
-/-- Kepler's second law for the true longitude `λ(t)`:
-`r² dλ/dt = 2π a² √(1 - e²) / T_yr`. -/
+/-- **Kepler's second law for the true longitude.** The true longitude $\lambda(t)$
+satisfies $r^2 \, d\lambda/dt = 2\pi a^2 \sqrt{1 - e^2} / T_{\mathrm{yr}}$. -/
 def IsKeplerLongitude (a e varpi Tyr : ℝ) (lon : ℝ → ℝ) : Prop :=
   ∀ t : ℝ, HasDerivAt lon
     (2 * Real.pi * a ^ 2 * Real.sqrt (1 - e ^ 2) /
       (Tyr * mbDistance a e varpi (lon t) ^ 2)) t
 
 /-- **Milankovitch–Berger insolation theorem.**
-For a spherical planet of radius `R > 0` on a Keplerian orbit with semimajor axis
-`a > 0`, eccentricity `e ∈ [0, 1)`, period `T_yr > 0`, stellar flux `S₀ > 0` at
-distance `a`, obliquity `ε ∈ [0, π/2)`, longitude of perihelion `ϖ`, and true longitude
-`λ(t)` obeying Kepler's second law:
-1. (Annual mean.) For every latitude `φ ∈ (-π/2, π/2)` and every starting time,
-   `T_yr⁻¹ ∫ Q_day dt = S₀ / (2π² √(1 - e²)) ∫_0^{2π} Ψ(φ, λ) dλ`, which depends on the
-   orbit only through `(1 - e²)^{-1/2}` and `ε`, not on `ϖ`.
-2. (Equal energy over equal arcs.) The energy intercepted between times `t₁` and `t₂` is
-   `π R² S₀ T_yr / (2π √(1 - e²)) (λ(t₂) - λ(t₁))`; in particular the astronomical summer
-   and winter half-years deliver equal totals, although their durations agree iff
-   `e sin ϖ = 0`.
-3. (Caloric half-years.) The insolation received at latitude `φ` during the summer
-   half-year `0 ≤ λ ≤ π` is `S₀ T_yr / (2π² √(1 - e²)) ∫_0^π Ψ(φ, λ) dλ`, independent of
-   `ϖ`; `Ψ(φ, λ + π) = Ψ(-φ, λ)`, so it equals the winter total of latitude `-φ`.
+For a spherical planet of radius $R > 0$ on a Keplerian orbit with semimajor axis
+$a > 0$, eccentricity $e \in [0, 1)$, period $T_{\mathrm{yr}} > 0$, stellar flux $S_0 > 0$
+at distance $a$, obliquity $\varepsilon \in [0, \pi/2)$, longitude of perihelion $\varpi$,
+and true longitude $\lambda(t)$ obeying Kepler's second law:
+1. (Annual mean.) For every latitude $\varphi \in (-\pi/2, \pi/2)$ and every starting
+   time, the annual mean $T_{\mathrm{yr}}^{-1} \int Q_{\mathrm{day}} \, dt$ equals
+   $S_0 / (2\pi^2 \sqrt{1 - e^2}) \int_0^{2\pi} \Psi(\varphi, \lambda) \, d\lambda$, which
+   depends on the orbit only through $(1 - e^2)^{-1/2}$ and $\varepsilon$, not on $\varpi$.
+2. (Equal energy over equal arcs.) The energy intercepted between times $t_1$ and $t_2$
+   is $\pi R^2 S_0 T_{\mathrm{yr}} / (2\pi \sqrt{1 - e^2}) \, (\lambda(t_2) - \lambda(t_1))$;
+   in particular the astronomical summer and winter half-years deliver equal totals,
+   although their durations agree iff $e \sin \varpi = 0$.
+3. (Caloric half-years.) The insolation received at latitude $\varphi$ during the summer
+   half-year $0 \le \lambda \le \pi$ is
+   $S_0 T_{\mathrm{yr}} / (2\pi^2 \sqrt{1 - e^2}) \int_0^\pi \Psi(\varphi, \lambda) \, d\lambda$,
+   independent of $\varpi$; $\Psi(\varphi, \lambda + \pi) = \Psi(-\varphi, \lambda)$, so it
+   equals the winter total of latitude $-\varphi$.
 
 Sources: M. Milankovitch, *Kanon der Erdbestrahlung und seine Anwendung auf das
 Eiszeitenproblem*, Royal Serbian Academy, Belgrade (1941); A. L. Berger, *Long-term
@@ -196,47 +203,56 @@ public theorem_wanted milankovitch_berger_planetary_insolation
 
 /-! ## Chandrasekhar `H`-function and Ambartsumian invariance -/
 
-/-- `H` is a continuous solution on `[0, 1]` of Chandrasekhar's equation
-`H(μ) = 1 + (ϖ₀ / 2) μ H(μ) ∫_0^1 H(μ') / (μ + μ') dμ'`. -/
+/-- **Chandrasekhar's $H$-equation.** The predicate that $H$ is a continuous solution on
+$[0, 1]$ of $H(\mu) = 1 + (\varpi_0 / 2) \, \mu H(\mu) \int_0^1 H(\mu') / (\mu + \mu') \, d\mu'$. -/
 def IsChandrasekharH (ϖ0 : ℝ) (H : ℝ → ℝ) : Prop :=
   ContinuousOn H (Icc 0 1) ∧
   ∀ μ ∈ Icc (0 : ℝ) 1,
     H μ = 1 + ϖ0 / 2 * μ * H μ * ∫ μ' in (0 : ℝ)..1, H μ' / (μ + μ')
 
-/-- Ambartsumian's invariance relation for a scattering function `S(μ, μ₀)`:
-`(1/μ + 1/μ₀) S(μ, μ₀) = ϖ₀ (1 + ½ ∫_0^1 S(μ, μ') dμ'/μ') (1 + ½ ∫_0^1 S(μ'', μ₀) dμ''/μ'')`
-for all `μ, μ₀ ∈ (0, 1]`. -/
+/-- **Ambartsumian's invariance relation.** For a scattering function $S(\mu, \mu_0)$ and
+all $\mu, \mu_0 \in (0, 1]$,
+$(1/\mu + 1/\mu_0) \, S(\mu, \mu_0) = \varpi_0 \, K_1(\mu) \, K_2(\mu_0)$, where
+$K_1(\mu) = 1 + \tfrac{1}{2} \int_0^1 S(\mu, \mu') \, d\mu'/\mu'$ and
+$K_2(\mu_0) = 1 + \tfrac{1}{2} \int_0^1 S(\mu'', \mu_0) \, d\mu''/\mu''$. -/
 def IsAmbartsumianInvariant (ϖ0 : ℝ) (S : ℝ → ℝ → ℝ) : Prop :=
   ∀ μ ∈ Ioc (0 : ℝ) 1, ∀ μ0 ∈ Ioc (0 : ℝ) 1,
     (1 / μ + 1 / μ0) * S μ μ0 =
       ϖ0 * (1 + 1 / 2 * ∫ μ' in (0 : ℝ)..1, S μ μ' / μ') *
         (1 + 1 / 2 * ∫ μ'' in (0 : ℝ)..1, S μ'' μ0 / μ'')
 
-/-- Diffusely reflected intensity
-`I(μ; μ₀) = (F / 4) ϖ₀ μ₀ / (μ + μ₀) H(μ) H(μ₀)` (that is, `F S(μ, μ₀) / (4 μ)`). -/
+/-- **Diffusely reflected intensity.**
+$I(\mu; \mu_0) = (F / 4) \, \varpi_0 \mu_0 / (\mu + \mu_0) \, H(\mu) H(\mu_0)$, that is,
+$F S(\mu, \mu_0) / (4 \mu)$. -/
 def chReflectedIntensity (ϖ0 F : ℝ) (H : ℝ → ℝ) (μ μ0 : ℝ) : ℝ :=
   F / 4 * ϖ0 * μ0 / (μ + μ0) * H μ * H μ0
 
-/-- Plane albedo: reflected flux `2π ∫_0^1 I(μ; μ₀) μ dμ` divided by the incident flux
-`π F μ₀`, i.e. `A_p(μ₀) = (2 / (F μ₀)) ∫_0^1 I(μ; μ₀) μ dμ`. -/
+/-- **Plane albedo.** The reflected flux $2\pi \int_0^1 I(\mu; \mu_0) \, \mu \, d\mu$
+divided by the incident flux $\pi F \mu_0$, that is,
+$A_p(\mu_0) = (2 / (F \mu_0)) \int_0^1 I(\mu; \mu_0) \, \mu \, d\mu$. -/
 def chPlaneAlbedo (ϖ0 F : ℝ) (H : ℝ → ℝ) (μ0 : ℝ) : ℝ :=
   2 / (F * μ0) * ∫ μ in (0 : ℝ)..1, chReflectedIntensity ϖ0 F H μ μ0 * μ
 
-/-- **Chandrasekhar `H`-function and Ambartsumian invariance.**
+/-- **Chandrasekhar $H$-function and Ambartsumian invariance.**
 For a semi-infinite homogeneous plane-parallel atmosphere with isotropic scattering and
-single-scattering albedo `ϖ₀ ∈ (0, 1]`, illuminated with net flux `π F` (`F > 0`):
-1. (Ambartsumian invariance ⇒ `H`-equation.) If a reciprocal (symmetric) scattering
-   function `S` satisfies Ambartsumian's invariance relation, then with
-   `H(μ) = 1 + ½ ∫_0^1 S(μ, μ') dμ'/μ'` one has
-   `S(μ, μ₀) = ϖ₀ μ μ₀ / (μ + μ₀) H(μ) H(μ₀)`, and `H` solves Chandrasekhar's equation on
-   `(0, 1]`.
-2. (Physical solution.) There is a unique continuous solution `H : [0, 1] → [1, ∞)` of
-   Chandrasekhar's equation with `∫_0^1 H = (2 / ϖ₀)(1 - √(1 - ϖ₀))`; it is positive and
-   increasing, and `ln H(μ) = -(μ/π) ∫_0^∞ ln(1 - ϖ₀ arctan t / t) dt / (1 + μ² t²)`.
-3. (Albedos.) With `I(μ; μ₀) = (F/4) ϖ₀ μ₀ / (μ + μ₀) H(μ) H(μ₀)`, the plane albedo is
-   `A_p(μ₀) = 1 - √(1 - ϖ₀) H(μ₀)` and the spherical (Bond) albedo is
-   `A_B = 2 ∫_0^1 A_p(μ₀) μ₀ dμ₀ = 1 - 2 √(1 - ϖ₀) ∫_0^1 H(μ) μ dμ`; in the conservative
-   case `ϖ₀ = 1`, `A_p ≡ 1` and `A_B = 1`.
+single-scattering albedo $\varpi_0 \in (0, 1]$, illuminated with net flux $\pi F$
+($F > 0$):
+1. (Ambartsumian invariance implies the $H$-equation.) If a reciprocal (symmetric)
+   scattering function $S$ satisfies Ambartsumian's invariance relation, then with
+   $H(\mu) = 1 + \tfrac{1}{2} \int_0^1 S(\mu, \mu') \, d\mu'/\mu'$ one has
+   $S(\mu, \mu_0) = \varpi_0 \mu \mu_0 / (\mu + \mu_0) \, H(\mu) H(\mu_0)$, and $H$ solves
+   Chandrasekhar's equation on $(0, 1]$.
+2. (Physical solution.) There is a unique continuous solution
+   $H : [0, 1] \to [1, \infty)$ of Chandrasekhar's equation with
+   $\int_0^1 H = (2 / \varpi_0)(1 - \sqrt{1 - \varpi_0})$; it is positive and increasing,
+   and
+   $\ln H(\mu) = -(\mu/\pi) \int_0^\infty \ln(1 - \varpi_0 \arctan t / t) \, dt / (1 + \mu^2 t^2)$.
+3. (Albedos.) With
+   $I(\mu; \mu_0) = (F/4) \, \varpi_0 \mu_0 / (\mu + \mu_0) \, H(\mu) H(\mu_0)$, the plane
+   albedo is $A_p(\mu_0) = 1 - \sqrt{1 - \varpi_0} \, H(\mu_0)$ and the spherical (Bond)
+   albedo is $A_B = 2 \int_0^1 A_p(\mu_0) \mu_0 \, d\mu_0$, which equals
+   $1 - 2 \sqrt{1 - \varpi_0} \int_0^1 H(\mu) \mu \, d\mu$; in the conservative case
+   $\varpi_0 = 1$, $A_p \equiv 1$ and $A_B = 1$.
 
 Sources: V. A. Ambartsumian, *Diffuse reflection of light by a foggy medium*, Comptes
 Rendus (Doklady) de l'Académie des Sciences de l'URSS 38 (1943); S. Chandrasekhar,
