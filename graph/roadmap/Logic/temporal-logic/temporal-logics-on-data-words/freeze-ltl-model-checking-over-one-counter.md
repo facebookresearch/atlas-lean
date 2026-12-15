@@ -23,6 +23,10 @@ By contrast, over deterministic one-counter automata, model checking these logic
 - [Deterministic one-counter automata](deterministic-one-counter-automaton.md)
 - [LTL with registers](ltl-with-registers.md)
 - [Model checking one-counter automata against LTL with registers](model-checking-one-counter-automata-against-ltl-with-registers.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [m-complete for the recursively enumerable sets](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md)
+- [Polynomial space for decision problems](../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/pspace.md)
+- [Polynomial-time many-one reducibility](../../../TheoryOfComputation/complexity-classes/polynomial-time-on-single-tape-machines/polytime-many-one.md)
 
 ## Proof depends on
 
@@ -32,16 +36,14 @@ By contrast, over deterministic one-counter automata, model checking these logic
 
 ## Expansion
 
-- Prove that model checking nondeterministic one-counter automata against one-register sentences of LTL with registers using only the next and eventually operators is $\Sigma^1_1$-complete over infinite accepting runs (Demri, Lazić and Sangnier, Theorem 18).
-- Prove that model checking nondeterministic one-counter automata against one-register sentences of LTL with registers using only the next and eventually operators is $\Sigma^0_1$-complete over finite accepting runs (Demri, Lazić and Sangnier, Theorem 17).
-- Prove that pure one-register model checking against LTL with registers using only the next and eventually operators is $\Sigma^0_1$-complete over finite accepting runs and $\Sigma^1_1$-complete over infinite accepting runs (Demri, Lazić and Sangnier, Theorem 19).
-- Prove that model checking weakly deterministic one-counter automata against pure one-register LTL with registers with all temporal operators is $\Sigma^0_1$-complete over finite runs and $\Sigma^1_1$-complete over infinite runs (Demri, Lazić and Sangnier, Theorem 21).
-- Prove that model checking first-order logic with data equality over runs of one-counter automata is $\Sigma^1_1$-complete over infinite runs and $\Sigma^0_1$-complete over finite runs, already for two variables without the successor predicate and for four variables without state predicates (Demri, Lazić and Sangnier, Corollary 20).
-- Prove that infinitary model checking of first-order logic with data equality over deterministic one-counter automata is PSPACE-complete (Demri, Lazić and Sangnier, Theorem 14).
-- Prove that finitary model checking of first-order logic with data equality over deterministic one-counter automata is PSPACE-complete (Demri, Lazić and Sangnier, Theorem 15).
-- Prove that finitary and infinitary model checking of LTL with registers over deterministic one-counter automata is PSPACE-complete (Demri, Lazić and Sangnier, Corollary 16).
-- Prove that finitary satisfiability of one-register freeze LTL is decidable (Demri, Lazić and Sangnier, Theorem 1).
+- Define first-order logic with data equality, $\mathrm{FO}^\Sigma(\sim,<,+1)$, over data words (Demri, Lazić and Sangnier, §2.3).
+- Define the finitary and infinitary model-checking problems of one-counter automata against first-order logic with data equality, with their restrictions to $n$ variables and to pure sentences (Demri, Lazić and Sangnier, §2.3).
+- Define weakly deterministic one-counter automata (Demri, Lazić and Sangnier, §4, before Theorem 21).
+- Define PSPACE-completeness under polynomial-time many-one reductions (used without definition in Demri, Lazić and Sangnier, Theorem 14).
+- Define the finitary satisfiability problem for LTL with registers (Demri, Lazić and Sangnier, §2.2).
+- Prove that finitary satisfiability of LTL with registers restricted to one register is decidable (used without proof in Demri, Lazić and Sangnier, Theorem 1, citing Demri and Lazić, Theorem 5.2).
 
 ## Sources
 
 - S. Demri, R. Lazić and A. Sangnier, "Model checking memoryful linear-time logics over one-counter automata", *Theoretical Computer Science* 411(22–24), pp. 2298–2316, 2010, doi:[10.1016/j.tcs.2010.02.021](https://doi.org/10.1016/j.tcs.2010.02.021); read in arXiv:0810.5517v2 ([arXiv](https://arxiv.org/abs/0810.5517v2)), whose numbering is used: the definitions of one-counter automata, LTL with registers and the model checking problems, Theorem 1, Lemma 5 (purification), Theorems 14 and 15 and Corollary 16 (deterministic automata), Theorems 17–19, Corollary 20 and Theorem 21.
+- S. Demri and R. Lazić, "LTL with the freeze quantifier and register automata", *ACM Transactions on Computational Logic* 10(3), 2009, Theorem 5.2.
