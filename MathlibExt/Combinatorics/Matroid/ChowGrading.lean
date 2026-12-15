@@ -272,8 +272,8 @@ exists and is unique by `existsUnique_isDegreeMap`).
 Source: Adiprasito, Huh and Katz, *Hodge theory for combinatorial geometries*, Ann. of Math. 188
 (2018), Definition 5.9 and Proposition 5.10 (arXiv:1511.02888v2; the source defines the degree map
 with integer coefficients, as a homomorphism from the top-degree piece $A^r(M)$ of the integral Chow
-ring to $\mathbb{Z}$; the real-coefficient map and its extension by zero to the other graded pieces
-are introduced here). -/
+ring to $\mathbb{Z}$ (not read; unverified); the real-coefficient map and its extension by zero to
+the other graded pieces are introduced here). -/
 noncomputable def chowDegree (hr : M.eRank = r + 1) : ChowRing M →ₗ[ℝ] ℝ :=
   (MatroidHodgeTheoryWanted.existsUnique_isDegreeMap M r hr).exists.choose
 
