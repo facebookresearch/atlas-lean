@@ -34,11 +34,6 @@ reaction–diffusion system, the rotating wave and its co-rotating equation, the
 with their adjoint equations, normalization and integrability, and the periodic perturbation with
 its integrability. The construction does not need them.
 
-The supporting definitions keep the names and forms with which they were stated in `WantedExt`.
-`spiralWaveDriftForces` keeps its name, statement and docstring, except that its hypotheses, which
-the construction does not use, carry a leading `_`, and its docstring adds one sentence saying
-why.
-
 ## References
 
 * [I. V. Biktasheva, A. J. Foulkes, D. Barkley and V. N. Biktashev, *Computation of the drift
