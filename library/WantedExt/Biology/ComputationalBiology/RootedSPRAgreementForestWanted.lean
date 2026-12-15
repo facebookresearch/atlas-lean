@@ -31,7 +31,9 @@ rooted triplets, which are the quartets `ab|cρ` with `a, b, c ∈ L \ {ρ}`; a 
 determined by its triplets (`Splits.eq_of_displaysTriplet_iff`, for cluster systems). The
 minimal subtree `T(L)` is `spanVerts T L` of `CSLibExt.Complexity.NPComplete.TBRDistanceDefs`.
 
-Recorded: Theorem 2.1 (`d_rSPR = m`) and the membership in NP of Corollary 2.2 (the rSPR distance
+Theorem 2.1 (`d_rSPR = m`) is proved in
+`Domains.Biology.ComputationalBiology.RootedSPRAgreementForest`.
+Recorded: the membership in NP of Corollary 2.2 (the rSPR distance
 decision problem is NP-complete; NP-hardness is Theorem 1.1). The reduction from SAT is proved in
 `CSLibExt.Biology.ComputationalBiology.RootedSPRDistanceHardness`. Not recorded: Theorem 1.2 and
 Section 3 (fixed-parameter tractability, the subtree and chain reductions and the `28 k` kernel),
@@ -48,6 +50,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Biology.ComputationalBiology.RootedSPRAgreementForestDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import Domains.Biology.ComputationalBiology.RootedSPRAgreementForest
 
 @[expose] public section
 
@@ -58,14 +61,6 @@ open Cslib.Bioinformatics.Phylogenetics.Splits
 open MetaMathlibExt.Complexity.NPComplete.TBRDistance
 
 variable {Y : Type} [Fintype Y] [DecidableEq Y]
-
-/-- **rSPR distance equals the maximum agreement forest number** (Bordewich and Semple 2005,
-Theorem 2.1): for rooted binary phylogenetic trees `T` and `T'` on the same taxa, given as
-`ρ`-augmented unrooted binary trees, `d_rSPR(T, T') = m(T, T')`.
-
-Source: Bordewich and Semple (2005), Theorem 2.1. -/
-public theorem_wanted rsprDist_eq_rootedMafNumber (ρ : Y) (T T' : UnrootedBinaryTree Y) :
-    rsprDist ρ T T' = rootedMafNumber ρ T T'
 
 /-- **rSPR DISTANCE belongs to NP.** A yes-instance has a polynomially bounded certificate
 checkable in polynomial time. -/
