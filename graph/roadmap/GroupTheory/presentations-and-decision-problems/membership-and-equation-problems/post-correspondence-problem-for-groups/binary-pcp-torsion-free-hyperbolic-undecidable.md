@@ -15,6 +15,7 @@ Neither of the maps $g, h$ used in the proof is injective. By contrast, the clas
 
 ## Proof depends on
 
+- [Novikov–Boone theorem (unsolvability of the word problem)](../../word-problem-for-groups/novikov-unsolvable.md)
 - [A two-generated torsion-free hyperbolic group with trivial abelianisation exists](two-generated-torsion-free-hyperbolic-perfect-group.md)
 
 ## Expansion
