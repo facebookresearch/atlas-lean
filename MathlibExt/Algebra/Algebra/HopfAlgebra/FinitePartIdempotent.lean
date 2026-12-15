@@ -66,6 +66,16 @@ section Local
 
 variable {R : Type*} [CommRing R] [IsLocalRing R] {H : Type*} [CommRing H] [Algebra R H]
 
+/-- Let `R` be a commutative local ring, let `A` and `B` be commutative `R`-algebras, and let
+`φ : A →ₐ[R] B`. If the maximal ideal of `R` extends to the unit ideal of `A`, then it extends
+to the unit ideal of `B`. -/
+private theorem map_maximalIdeal_eq_top_of_algHom {A B : Type*} [CommRing A] [CommRing B]
+    [Algebra R A] [Algebra R B] (φ : A →ₐ[R] B)
+    (hgen : Ideal.map (algebraMap R A) (IsLocalRing.maximalIdeal R) = ⊤) :
+    Ideal.map (algebraMap R B) (IsLocalRing.maximalIdeal R) = ⊤ := by
+  have h := congrArg (Ideal.map (φ : A →+* B)) hgen
+  rwa [Ideal.map_top, Ideal.map_map, AlgHom.comp_algebraMap] at h
+
 private theorem mul_eq_zero_of_finite_away_of_map_maximalIdeal_eq_top {e f : H}
     (he : IsIdempotentElem e) (hf : IsIdempotentElem f)
     (hfin : Module.Finite R (Localization.Away e))
@@ -81,37 +91,20 @@ private theorem mul_eq_zero_of_finite_away_of_map_maximalIdeal_eq_top {e f : H}
     have h := IsLocalization.Away.algebraMap_isUnit (S := L) (e * f)
     rw [map_mul] at h
     exact isUnit_of_mul_isUnit_right h
-  let φe : Localization.Away e →+* L := IsLocalization.Away.lift e hue
-  let φf : Localization.Away f →+* L := IsLocalization.Away.lift f huf
+  let φe : Localization.Away e →ₐ[R] L :=
+    IsLocalization.Away.liftAlgHom e (f := IsScalarTower.toAlgHom R H L) hue
+  let φf : Localization.Away f →ₐ[R] L :=
+    IsLocalization.Away.liftAlgHom f (f := IsScalarTower.toAlgHom R H L) huf
   have hφe : ∀ h : H, φe (algebraMap H _ h) = algebraMap H L h :=
     fun h => IsLocalization.Away.lift_eq e hue h
-  have hφf : ∀ h : H, φf (algebraMap H _ h) = algebraMap H L h :=
-    fun h => IsLocalization.Away.lift_eq f huf h
-  have hφeR : ∀ r : R, φe (algebraMap R _ r) = algebraMap R L r := fun r => by
-    rw [IsScalarTower.algebraMap_apply R H (Localization.Away e), hφe,
-      ← IsScalarTower.algebraMap_apply]
-  have hφfR : ∀ r : R, φf (algebraMap R _ r) = algebraMap R L r := fun r => by
-    rw [IsScalarTower.algebraMap_apply R H (Localization.Away f), hφf,
-      ← IsScalarTower.algebraMap_apply]
-  let ψ : Localization.Away e →ₗ[R] L :=
-    { toFun := φe
-      map_add' := fun x y => map_add φe x y
-      map_smul' := fun r x => by
-        simp only [Algebra.smul_def, map_mul, hφeR, RingHom.id_apply] }
-  have hψ : Function.Surjective ψ := by
+  have hψ : Function.Surjective φe := by
     intro x
     obtain ⟨h, rfl⟩ :=
       IsLocalization.Away.algebraMap_surjective_of_isIdempotentElem (S := L) (e * f) hg x
     exact ⟨algebraMap H _ h, hφe h⟩
-  have : Module.Finite R L := Module.Finite.of_surjective ψ hψ
-  have hgenL : Ideal.map (algebraMap R L) (IsLocalRing.maximalIdeal R) = ⊤ := by
-    have h1 : Ideal.map φf (Ideal.map (algebraMap R (Localization.Away f))
-        (IsLocalRing.maximalIdeal R)) = ⊤ := by
-      rw [hgen, Ideal.map_top]
-    rw [Ideal.map_map] at h1
-    have h2 : φf.comp (algebraMap R (Localization.Away f)) = algebraMap R L :=
-      RingHom.ext hφfR
-    rwa [h2] at h1
+  have : Module.Finite R L := Module.Finite.of_surjective φe.toLinearMap hψ
+  have hgenL : Ideal.map (algebraMap R L) (IsLocalRing.maximalIdeal R) = ⊤ :=
+    map_maximalIdeal_eq_top_of_algHom φf hgen
   have htop : (⊤ : Submodule R L) ≤ IsLocalRing.maximalIdeal R • (⊤ : Submodule R L) := by
     rw [Ideal.smul_top_eq_map, hgenL]
     intro x _
@@ -165,10 +158,8 @@ private theorem finite_away_map (φ : H →ₐ[R] H') (hφ : Function.Surjective
 
 private theorem map_maximalIdeal_away_map [IsLocalRing R] (φ : H →ₐ[R] H') (g : H)
     (hgen : Ideal.map (algebraMap R (Localization.Away g)) (IsLocalRing.maximalIdeal R) = ⊤) :
-    Ideal.map (algebraMap R (Localization.Away (φ g))) (IsLocalRing.maximalIdeal R) = ⊤ := by
-  have h := congrArg
-    (Ideal.map (Localization.awayMapₐ φ g : Localization.Away g →+* Localization.Away (φ g))) hgen
-  rwa [Ideal.map_top, Ideal.map_map, AlgHom.comp_algebraMap] at h
+    Ideal.map (algebraMap R (Localization.Away (φ g))) (IsLocalRing.maximalIdeal R) = ⊤ :=
+  map_maximalIdeal_eq_top_of_algHom (Localization.awayMapₐ φ g) hgen
 
 end MapAlong
 

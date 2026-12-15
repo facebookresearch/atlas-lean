@@ -14,7 +14,7 @@ This criterion recognizes equiprojectivity for a given polytope. It does not by 
 - [Silhouette edges in an admissible view of a convex polyhedron](../silhouette-edges-of-convex-polyhedra.md), which identifies the edges whose membership in the silhouette must be tracked.
 - [A path of views crossing one facet direction at a time](generic-path-between-admissible-views.md).
 - [A single facet-direction crossing swaps silhouette chains](silhouette-swap-across-a-facet-direction.md).
-- [Balancing oriented incidences within parallel families](parallel-family-compensation.md).
+- [Balancing oriented incidences within parallel families](parallel-family-orientation-balance.md).
 
 ## Sources
 
