@@ -57,14 +57,15 @@ isomorphism carries it to a polytope of some `EuclideanSpace ℝ (Fin n)`, and s
 preserves both the graph and the face dimensions, hence the diameter and the number of facets.
 
 Santos states the conjecture for the diameter of "every polytope with `n` facets", with one
-polynomial for all dimensions at once; he notes that the bounds known in general are the
-quasi-polynomial bound of Kalai and Kleitman and a bound linear in each fixed dimension, so that a
-polynomial bound for each fixed dimension on its own would not settle this.
+polynomial for all dimensions at once, and writes, of the quasi-polynomial bound of Kalai and
+Kleitman and the bound linear in each fixed dimension, that "In particular, no polynomial upper
+bound is known". A polynomial bound for each fixed dimension on its own would therefore not
+settle the conjecture, which asks for a single polynomial; that reading is not Santos's wording.
 
 Source: F. Santos, "A counterexample to the Hirsch conjecture", *Annals of Mathematics* (2) 176
 (2012), 383–412, Section 1, Conjecture 1.3, with the definition of the diameter of a polytope in
-Lemma 1.1 and the discussion of the known bounds before it; the locators are those of
-arXiv:1006.2814v3. https://doi.org/10.4007/annals.2012.176.1.7 -/
+Lemma 1.1 and the known general bounds in the paragraph before Conjecture 1.3; the locators are
+those of arXiv:1006.2814v3. https://doi.org/10.4007/annals.2012.176.1.7 -/
 def polynomialHirschConjecture : Prop :=
   ∃ p : Polynomial ℕ, ∀ (n : ℕ) (s : Finset (EuclideanSpace ℝ (Fin n))),
     (graph s).ediam ≤ ((p.eval (faceNumber s (dim s - 1)) : ℕ) : ℕ∞)
