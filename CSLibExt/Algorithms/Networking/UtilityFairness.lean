@@ -25,11 +25,13 @@ the links over all feasible allocations.
 
 ## Implementation notes
 
-Utilities and costs take values in the extended reals `EReal`, as in the source's own example of
-proportional fairness: there the utility is the logarithm, with `ln 0 = -∞`, and the cost of a
-flow above the capacity is `+∞`. With `Real.log`, which is `0` at `0`, a zero rate would instead
-look better than a small positive one. The objective is computed with `EReal`'s operations: a sum
-with a term `⊥` is `⊥`, otherwise a sum with a term `⊤` is `⊤`, and `a - b = a + -b`.
+Utilities and costs take values in the extended reals `EReal`. The source's example of
+proportional fairness needs this: there every utility is the logarithm, and the cost of a link is
+`0` below its capacity and `+∞` from the capacity on. A logarithmic utility also needs a value at
+the rate `0`, which the source does not give; the tests take `-∞`, this module's choice. With
+`Real.log`, which is `0` at `0`, a zero rate would instead look better than a small positive one.
+The objective is computed with `EReal`'s operations: a sum with a term `⊥` is `⊥`, otherwise a sum
+with a term `⊤` is `⊤`, and `a - b = a + -b`.
 
 ## References
 
@@ -66,8 +68,9 @@ utilities $u_s$ and the costs $g_l$ if it is feasible and $H(y) \le H(x)$ for ev
 rate vector $y$.
 
 Source: [J.-Y. Le Boudec, *Rate Adaptation, Congestion Control and Fairness: A Tutorial*
-(§1.2.3, p. 16)][leboudec2021rate]. The values $\pm\infty$ follow the source's example of
-proportional fairness, which takes $u_s = \ln$ and costs $+\infty$ above the capacities. -/
+(§1.2.3, p. 16)][leboudec2021rate]. Its example of proportional fairness, with $u_s = \ln$ for
+every source and $g_l(f) = 0$ for $f < c_l$, $g_l(f) = +\infty$ for $f \ge c_l$, needs the value
+$+\infty$, and the value $-\infty$ once $\ln$ is extended to the rate $0$. -/
 def IsUtilityFair (u : Fin S → ℝ → EReal) (g : Fin L → ℝ → EReal) (x : Fin S → ℝ) : Prop :=
   x ∈ N.feasible ∧ ∀ y ∈ N.feasible,
     ∑ s, u s (y s) - ∑ l, g l (∑ s, N.routing l s * y s) ≤
