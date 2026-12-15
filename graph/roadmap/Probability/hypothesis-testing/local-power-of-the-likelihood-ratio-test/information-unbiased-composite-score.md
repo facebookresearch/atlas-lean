@@ -10,4 +10,4 @@ Let $u(\theta; y)$, $\theta \in \Theta \subseteq \mathbb{R}^p$, be the [composit
 
 ## Sources
 
-- C. Varin, N. Reid and D. Firth, "An overview of composite likelihood methods", *Statistica Sinica* 21 (2011), 5–42, <https://www3.stat.sinica.edu.tw/sstest/oldpdf/A21n11.pdf>, Section 2.2 (p. 8).
+- C. Varin, N. Reid and D. Firth, *An overview of composite likelihood methods*, Statistica Sinica 21 (2011), 5–42, <https://www3.stat.sinica.edu.tw/sstest/oldpdf/A21n11.pdf>, Section 2.2 (p. 8).
