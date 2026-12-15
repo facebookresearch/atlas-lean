@@ -43,8 +43,7 @@ degree of the Hilbert–Samuel polynomial by at least one at each step.
 ## Expansion
 
 - Prove that a Noetherian ring has finitely many minimal primes (The Stacks Project,
-  Lemma 10.31.6, tag 00FR), with the topological results and the correspondence with
-  irreducible components that its proof uses.
+  Lemma 10.31.6, tag 00FR).
 - Prove the base case of the induction: $\dim R = 0$ if and only if $d(R) = 0$
   (The Stacks Project, Lemma 10.60.6, tag 00KI).
 - Prove the base case of dimension one: $\dim R = 1$, $d(R) = 1$, and the existence of an
