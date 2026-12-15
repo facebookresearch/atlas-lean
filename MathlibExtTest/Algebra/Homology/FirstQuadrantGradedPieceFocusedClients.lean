@@ -168,4 +168,84 @@ example : cokernel.π filtrationMap ≫ κ.hom =
   change cokernel.π filtrationMap ≫ horizontalFirstPageCokernelToDirectColumn B 1 = _
   exact cokernel.π_desc _ _ _
 
+/-- The actual degree `-1` stage input has values `2` and `3` in its two cell inclusions. -/
+private def mixedInput :
+    ((horizontalCompleteFiltrationCochainDiagram B).obj
+      (horizontalFirstPageUpperIndex 1)).X (-1) :=
+  ((horizontalCompleteFiltrationCochainUpperIso B 1).inv.f (-1)).hom
+    (((horizontalFilteredTotalComplex B 1).extendXIso
+      ComplexShape.embeddingDownNat (i := 1) (i' := -1) rfl).inv.hom
+      ((horizontalFilteredTotalι B 1 1 ⟨⟨(0, 1), rfl⟩, by decide⟩).hom (2 : ℚ) +
+        (horizontalFilteredTotalι B 1 1 (horizontalFilteredTopIndex 1 0)).hom (3 : ℚ)))
+
+private lemma mixedInput_projection_read :
+    upperCoordinate.hom.hom
+      (((horizontalCompleteDirectColumnProjectionMap B 1).f (-1)).hom mixedInput) = 3 := by
+  let U := horizontalCompleteFiltrationCochainUpperIso B 1
+  let E := (horizontalFilteredTotalComplex B 1).extendXIso
+    ComplexShape.embeddingDownNat (i := 1) (i' := -1) rfl
+  let P := horizontalFilteredTopProjection B 1 0
+  have hU := congrArg
+    (fun f : (horizontalFilteredTotalComplex B 1).extend ComplexShape.embeddingDownNat ⟶
+      (horizontalFilteredTotalComplex B 1).extend ComplexShape.embeddingDownNat => f.f (-1))
+    U.inv_hom_id
+  simp only [HomologicalComplex.comp_f, HomologicalComplex.id_f] at hU
+  have hreader :
+      E.inv ≫ U.inv.f (-1) ≫
+        (horizontalCompleteDirectColumnProjectionMap B 1).f (-1) ≫
+          upperCoordinate.hom = P := by
+    rw [horizontalCompleteDirectColumnProjectionMap_eq]
+    change E.inv ≫ U.inv.f (-1) ≫
+      horizontalDirectColumnProjection B 1 (-(1 : ℤ) - (0 : ℕ)) ≫
+        (horizontalDirectColumnCochainXIso B 1 0).hom = P
+    rw [horizontalDirectColumnProjection_eq_component]
+    dsimp only [horizontalDirectColumnProjectionComponent]
+    simp only [Category.assoc, reassoc_of% hU, Category.id_comp,
+      Iso.inv_hom_id_assoc, Iso.inv_hom_id, Category.comp_id]
+  have hOld := ConcreteCategory.congr_hom
+    (horizontalFilteredTotalι_topProjection_of_lt B 1 0
+      ⟨⟨(0, 1), rfl⟩, by decide⟩ (by decide)) (2 : ℚ)
+  have hTop := ConcreteCategory.congr_hom
+    (horizontalFilteredTopι_topProjection B 1 0) (3 : ℚ)
+  change P.hom
+    ((horizontalFilteredTotalι B 1 1 ⟨⟨(0, 1), rfl⟩, by decide⟩).hom (2 : ℚ)) = 0 at hOld
+  change P.hom
+    ((horizontalFilteredTotalι B 1 1 (horizontalFilteredTopIndex 1 0)).hom (3 : ℚ)) = 3 at hTop
+  change (E.inv ≫ U.inv.f (-1) ≫
+      (horizontalCompleteDirectColumnProjectionMap B 1).f (-1) ≫
+        upperCoordinate.hom).hom
+    ((horizontalFilteredTotalι B 1 1 ⟨⟨(0, 1), rfl⟩, by decide⟩).hom (2 : ℚ) +
+      (horizontalFilteredTotalι B 1 1 (horizontalFilteredTopIndex 1 0)).hom (3 : ℚ)) = 3
+  rw [hreader, map_add, hOld, hTop, zero_add]
+
+private lemma mixedInput_cokernel_read :
+    upperCoordinate.hom.hom ((κ.hom.f (-1)).hom
+      (((cokernel.π filtrationMap).f (-1)).hom mixedInput)) = 3 := by
+  have h := congrArg
+    (fun f : (horizontalCompleteFiltrationCochainDiagram B).obj
+      (horizontalFirstPageUpperIndex 1) ⟶ column => f.f (-1))
+    (horizontalFirstPageCokernelIso_π B 1)
+  simp only [HomologicalComplex.comp_f] at h
+  have hv := congrArg
+    (fun f : ((horizontalCompleteFiltrationCochainDiagram B).obj
+      (horizontalFirstPageUpperIndex 1)).X (-1) ⟶ column.X (-1) =>
+        upperCoordinate.hom.hom (f.hom mixedInput)) h
+  change upperCoordinate.hom.hom ((κ.hom.f (-1)).hom
+    (((cokernel.π filtrationMap).f (-1)).hom mixedInput)) =
+      upperCoordinate.hom.hom
+        (((horizontalCompleteDirectColumnProjectionMap B 1).f (-1)).hom mixedInput) at hv
+  exact hv.trans mixedInput_projection_read
+
+/-- The original cokernel factor reads the `(1,0)` value `3`.
+The unequal `(0,1)` value `2` provides the coordinate control. -/
+example :
+    upperCoordinate.hom.hom ((κ.hom.f (-1)).hom
+      (((cokernel.π filtrationMap).f (-1)).hom mixedInput)) = (3 : ℚ) ∧
+    upperCoordinate.hom.hom ((κ.hom.f (-1)).hom
+      (((cokernel.π filtrationMap).f (-1)).hom mixedInput)) ≠ (2 : ℚ) := by
+  constructor
+  · exact mixedInput_cokernel_read
+  · rw [mixedInput_cokernel_read]
+    norm_num
+
 end FirstQuadrantGradedPieceFocusedClients
