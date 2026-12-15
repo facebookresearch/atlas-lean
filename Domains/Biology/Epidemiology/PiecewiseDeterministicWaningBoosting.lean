@@ -333,9 +333,10 @@ private theorem lintegral_exposure_cons (hΛ : 0 < Λ) {H : ExposureNoise → �
     (hH : Measurable H) :
     ∫⁻ ω, H ω ∂exposureLaw Λ =
       ∫⁻ b, ∫⁻ ω, H (seqCons b ω) ∂exposureLaw Λ ∂expMeasure Λ := by
-  have : IsProbabilityMeasure (PoissonProcess.expSeq Λ) := exposure_probability hΛ
-  conv_lhs => rw [show exposureLaw Λ = PoissonProcess.expSeq Λ from rfl,
-    ← PoissonProcess.map_seqCons_expSeq hΛ]
+  have : IsProbabilityMeasure (exposureLaw Λ) := exposure_probability hΛ
+  have hmap : ((expMeasure Λ).prod (exposureLaw Λ)).map
+      (fun p ↦ seqCons p.1 p.2) = exposureLaw Λ := PoissonProcess.map_seqCons_expSeq hΛ
+  conv_lhs => rw [← hmap]
   rw [lintegral_map hH PoissonProcess.measurable_seqCons]
   have h : Measurable (fun p : ℝ × ExposureNoise => H (seqCons p.1 p.2)) :=
     hH.comp PoissonProcess.measurable_seqCons
@@ -421,7 +422,7 @@ private theorem generation_mass (hΛ : 0 < Λ) (hF : Measurable F) (k : ℕ) (t 
     show {x : ℕ | x = k} = {k} from rfl, poissonMeasure_singleton]
   push_cast
   congr 1
-  ring
+  ring_nf
 
 private theorem generation_zero (hΛ : 0 < Λ) (hF : Measurable F) (t : ℝ≥0) (y : ImmuneLevel) :
     generation Λ π F 0 t y = noExposure Λ π t y := by
@@ -880,7 +881,8 @@ The monotonicity and asymptotic hypotheses on the boost are kept from the model;
 its continuity suffices for the renewal and deterministic-age laws.
 
 Source: [O. Diekmann et al., *Waning and boosting: on the dynamics of immune status*
-(§2, (2.1)–(2.3), Definitions 2.1–2.3, (2.12)–(2.19); §4.1, Lemma 4.3)][diekmann2018waning].
+(§2, hypotheses H_Λ, H_f and H_g, (2.1)–(2.3), Definitions 2.1–2.3, (2.12)–(2.19);
+§4, Lemma 4.3 and (4.4))][diekmann2018waning].
 The joint-law proof at deterministic ages and the change of variables without continuity
 of the waning derivative are derived here. -/
 theorem waning_boosting_renewal

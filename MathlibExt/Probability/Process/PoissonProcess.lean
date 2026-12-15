@@ -456,8 +456,8 @@ theorem ae_count_zero {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
     exact not_le.mpr (hpos n)
   simp only [count, hempty, Set.ncard_empty]
 
-/-- The partial sums of independent exponential waits of rate `r > 0` tend to infinity
-almost surely.
+/-- **Exponential arrival times tend to infinity.** The partial sums of independent
+exponential waits of rate `r > 0` tend to infinity almost surely.
 
 Source: derived here. -/
 theorem ae_arrivalTime_tendsto {T : ℕ → Ω → ℝ} {r : ℝ≥0} (hr : 0 < r)
@@ -949,13 +949,12 @@ induction. -/
 
 namespace PoissonProcess
 
-/-- The i.i.d. product of rate-`r` exponential laws on sequences `ℕ → ℝ`.
-
-Source: derived here. -/
-noncomputable abbrev expSeq (r : ℝ≥0) : Measure (ℕ → ℝ) :=
+/-- The i.i.d. product of rate-`r` exponential laws on sequences `ℕ → ℝ`. -/
+private noncomputable abbrev expSeq (r : ℝ≥0) : Measure (ℕ → ℝ) :=
   Measure.infinitePi fun _ : ℕ ↦ expMeasure r
 
-/-- `seqCons a y` prepends `a` to the sequence `y`.
+/-- **Prepending a term to a real sequence.** `seqCons a y` is the sequence
+`a, y 0, y 1, …`.
 
 Source: derived here. -/
 def seqCons (a : ℝ) (y : ℕ → ℝ) : ℕ → ℝ
@@ -1032,9 +1031,10 @@ private theorem lintegral_poisson_step {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) 
     have : 0 ≤ (u : ℝ) - a := sub_nonneg.mpr ha.2
     positivity
 
-/-- At a nonnegative age `u`, the integral of a measurable nonnegative function of the
-residual exponential wait, restricted to waits larger than `u`, equals its integral against the
-original rate-`r` law multiplied by the survival weight `exp (-r * u)`, for `r > 0`.
+/-- **Memorylessness of the exponential law, integral form.** At a nonnegative age `u`,
+the integral of a measurable nonnegative function of the residual exponential wait, restricted to
+waits larger than `u`, equals its integral against the original rate-`r` law multiplied by the
+survival weight `exp (-r * u)`, for `r > 0`.
 
 Source: derived here. -/
 theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g : ℝ → ℝ≥0∞}
@@ -1082,12 +1082,14 @@ theorem lintegral_memoryless {r : ℝ≥0} (hr : 0 < r) (u : ℝ≥0) {g : ℝ �
   · rw [indicator_of_notMem (show b ∉ Ioi (0 : ℝ) from hb'),
       gammaPDF_of_neg (lt_of_le_of_ne (not_lt.mp hb') hb), zero_mul]
 
-/-- Prepending an independent rate-`r` exponential wait to a sequence of i.i.d. rate-`r`
-exponential waits preserves the sequence law, for `r > 0`.
+/-- **Prepending an exponential wait preserves the i.i.d. exponential law.** For `r > 0`,
+prepending an independent rate-`r` exponential wait to a sequence of i.i.d. rate-`r`
+exponential waits preserves the sequence law.
 
 Source: derived here. -/
 theorem map_seqCons_expSeq {r : ℝ≥0} (hr : 0 < r) :
-    ((expMeasure r).prod (expSeq r)).map (fun p ↦ seqCons p.1 p.2) = expSeq r := by
+    ((expMeasure r).prod (Measure.infinitePi fun _ : ℕ ↦ expMeasure r)).map
+      (fun p ↦ seqCons p.1 p.2) = Measure.infinitePi fun _ : ℕ ↦ expMeasure r := by
   have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
   have hm : Measurable (fun p : ℝ × (ℕ → ℝ) ↦ seqCons p.1 p.2) := by
     rw [measurable_pi_iff]
@@ -1216,7 +1218,8 @@ private lemma measurable_poisson_indicator (r u : ℝ≥0) (m : ℕ) :
   rw [hpois]
   fun_prop
 
-/-- Prepending a real number to a real sequence is a measurable operation on the pair.
+/-- **Prepending to a sequence is measurable.** The map that prepends a real number to
+a real sequence is measurable on the space of such pairs.
 
 Source: derived here. -/
 lemma measurable_seqCons :
@@ -1232,7 +1235,7 @@ private lemma expSeq_eq_lintegral {r : ℝ≥0} (hr : 0 < r) {A : Set (ℕ → �
     expSeq r A = ∫⁻ a, expSeq r {y | seqCons a y ∈ A} ∂expMeasure r := by
   have := isProbabilityMeasure_expMeasure (NNReal.coe_pos.mpr hr)
   have : ∀ i : ℕ, IsProbabilityMeasure ((fun _ : ℕ ↦ expMeasure (r : ℝ)) i) := fun _ ↦ this
-  conv_lhs => rw [← map_seqCons_expSeq hr]
+  conv_lhs => rw [expSeq, ← map_seqCons_expSeq hr]
   rw [Measure.map_apply measurable_seqCons hA, Measure.prod_apply (measurable_seqCons hA)]
   rfl
 
@@ -1377,8 +1380,9 @@ private lemma countsAlong_ofFn {c : ℝ≥0 → ℕ} (hc : Monotone c) :
       rw [← h1']
       exact ih.2 h2
 
-/-- For positive waits with divergent arrival times, the count at `t` is `K` exactly when
-`t` lies at or after the `K`-th arrival and strictly before the next arrival.
+/-- **The count is K exactly between the K-th and next arrivals.** For positive waits
+with divergent arrival times, the count at `t` is `K` exactly when `t` lies at or after the
+`K`-th arrival and strictly before the next arrival.
 
 Source: derived here. -/
 lemma count_eq_iff {T : ℕ → Ω → ℝ} {ω : Ω} (hpos : ∀ i, 0 < T i ω)
@@ -1746,7 +1750,7 @@ private theorem lintegral_gapProd {r : ℝ≥0} (hr : 0 < r) {h : ℝ → ℝ} (
     intro a t
     have hm : Measurable fun p : ℝ × (ℕ → ℝ) ↦ gapProd h (n + 1) a t (seqCons p.1 p.2) :=
       (measurable_gapProd hh.measurable _ _ _).comp measurable_seqCons
-    rw [← map_seqCons_expSeq hr, lintegral_map (measurable_gapProd hh.measurable _ _ _)
+    rw [expSeq, ← map_seqCons_expSeq hr, lintegral_map (measurable_gapProd hh.measurable _ _ _)
       measurable_seqCons, lintegral_prod _ hm.aemeasurable]
     simp_rw [gapProd_seqCons]
     simp_rw [lintegral_const_mul _ (measurable_gapProd hh.measurable _ _ _), ih]

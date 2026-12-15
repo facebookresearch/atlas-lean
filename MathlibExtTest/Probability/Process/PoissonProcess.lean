@@ -24,7 +24,8 @@ namespace MathlibExtTest.Probability.Process.PoissonProcess
 /-! ### Prepending an exponential wait and restarting its residual clock -/
 
 example (r : ℝ≥0) (hr : 0 < r) :
-    ((expMeasure r).prod (expSeq r)).map (fun p => seqCons p.1 p.2) = expSeq r :=
+    ((expMeasure r).prod (Measure.infinitePi fun _ : ℕ => expMeasure r)).map
+      (fun p => seqCons p.1 p.2) = Measure.infinitePi fun _ : ℕ => expMeasure r :=
   map_seqCons_expSeq hr
 
 example (r : ℝ≥0) (hr : 0 < r) {g : ℝ → ℝ≥0∞} (hg : Measurable g) :
