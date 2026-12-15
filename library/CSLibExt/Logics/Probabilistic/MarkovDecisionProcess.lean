@@ -26,6 +26,8 @@ actions charging only actions enabled at its last state; deterministic and memor
 adversaries; infinite paths, their encoding by previous actions and current states, and the
 σ-algebra that history cylinders generate on them; the probability of a history under an
 adversary; and reward structures.
+`CSLibExt.Logics.Probabilistic.MarkovDecisionProcessAdversary` proves that an adversary induces
+a discrete-time Markov chain on histories, and a probability measure on infinite paths.
 
 ## References
 
