@@ -432,13 +432,26 @@ section Circuits
 
 variable {M}
 
-private structure CircuitSeq (M : EdgeIndexedMultigraph V E) (m : ℕ) (x : ℕ → V) (e : ℕ → E) :
+/-- **Eulerian circuit as periodic sequences.** For an edge-indexed multigraph $M$ and $m > 0$,
+sequences $x_0, x_1, \dots$ of vertices and $e_0, e_1, \dots$ of edges, both periodic with period
+$m$, describe an Eulerian circuit when each $e_j$ has endpoints $x_j$ and $x_{j+1}$ and
+$e_0, \dots, e_{m-1}$ are the edges of $M$, each exactly once.
+
+Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
+complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/
+structure CircuitSeq (M : EdgeIndexedMultigraph V E) (m : ℕ) (x : ℕ → V) (e : ℕ → E) :
     Prop where
+  /-- The period is positive. -/
   pos : 0 < m
+  /-- The vertex sequence has period `m`. -/
   x_periodic : ∀ j, x (j + m) = x j
+  /-- The edge sequence has period `m`. -/
   e_periodic : ∀ j, e (j + m) = e j
+  /-- Each edge joins consecutive vertices. -/
   ends_eq : ∀ j, M.ends (e j) = s(x j, x (j + 1))
+  /-- No edge repeats within a period. -/
   inj : ∀ i j, i < m → j < m → e i = e j → i = j
+  /-- Every edge occurs within a period. -/
   surj : ∀ f, ∃ j < m, e j = f
 
 private theorem CircuitSeq.x_ne_succ {m : ℕ} {x : ℕ → V} {e : ℕ → E}
@@ -970,7 +983,13 @@ private theorem succ_mod_cases {m : ℕ} (hm : 0 < m) (j : ℕ) :
     · simp [Nat.mod_one]
     · rw [Nat.mod_eq_of_lt h1, show j % m + 1 = m by omega, Nat.mod_self]
 
-private theorem circuitSeq_of_isEulerian {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian)
+/-- **An Eulerian circuit as periodic sequences.** For an Eulerian closed indexed walk $p$ with
+$m > 0$ edges, its vertices and edges, read with indices modulo $m$, form an Eulerian circuit as
+periodic sequences.
+
+Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
+complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/
+theorem circuitSeq_of_isEulerian {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian)
     (d : E) (hne : 0 < p.edges.length) :
     CircuitSeq M p.edges.length (fun j => p.support.getD (j % p.edges.length) u)
       (fun j => p.edges.getD (j % p.edges.length) d) := by
@@ -1082,6 +1101,57 @@ private theorem CircuitSeq.walk {m : ℕ} {x : ℕ → V} {e : ℕ → E} (hc : 
     rw [Finset.mem_range] at hj
     rw [getD_map_range _ (m + 1) (j + 1) (x 0) (by omega), getD_map_range _ m j (e 0) hj,
       getD_map_range _ m ((j + 1) % m) (e 0) (Nat.mod_lt _ hc.pos)]
+    simp only [Nat.zero_add]
+    rw [Function.Periodic.map_mod_nat hc.e_periodic]
+
+/-- **Turns of a closed walk with indices modulo its length.** For a closed indexed walk $p$ with
+$m$ edges, vertex list $v_0, \dots, v_m$ and edge list $e_0, \dots, e_{m-1}$, its turns are
+$(v_{(j+1) \bmod m}, \{e_j, e_{(j+1) \bmod m}\})$ for $j = 0, \dots, m - 1$.
+
+Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
+complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/
+theorem IndexedWalk.turns_eq_mod {u : V} (p : M.IndexedWalk u u) (d : E) :
+    p.turns = (List.range p.edges.length).map fun j =>
+      (p.support.getD ((j + 1) % p.edges.length) u,
+        s(p.edges.getD (j % p.edges.length) d, p.edges.getD ((j + 1) % p.edges.length) d)) := by
+  rw [IndexedWalk.turns_eq p d]
+  refine List.map_congr_left fun j hj => ?_
+  rw [List.mem_range] at hj
+  rw [Nat.mod_eq_of_lt hj]
+  rcases Nat.lt_or_ge (j + 1) p.edges.length with h | h
+  · rw [Nat.mod_eq_of_lt h]
+  · rw [show j + 1 = p.edges.length by omega, Nat.mod_self, IndexedWalk.support_getD_length,
+      IndexedWalk.support_getD_zero]
+
+/-- **From periodic sequences to an Eulerian circuit.** Periodic sequences describing an Eulerian
+circuit with period $m$ give an Eulerian closed indexed walk from $x_0$ whose turns are
+$(x_{j+1}, \{e_j, e_{j+1}\})$ for $j = 0, \dots, m - 1$.
+
+Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
+complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Section 2. -/
+theorem CircuitSeq.exists_walk {m : ℕ} {x : ℕ → V} {e : ℕ → E} (hc : CircuitSeq M m x e) :
+    ∃ p : M.IndexedWalk (x 0) (x 0), p.IsEulerian ∧
+      p.turns = (List.range m).map fun j => (x (j + 1), s(e j, e (j + 1))) := by
+  have hb : x (0 + m) = x 0 := hc.x_periodic 0
+  refine ⟨walkFrom x e hc.ends_eq m 0 (x 0) hb, ⟨?_, ?_⟩, ?_⟩
+  · change (walkFrom x e hc.ends_eq m 0 (x 0) hb).edges.Nodup
+    rw [walkFrom_edges]
+    refine List.Nodup.map_on (fun i hi k hk h => hc.inj i k ?_ ?_ (by simpa using h))
+      List.nodup_range
+    · simpa using hi
+    · simpa using hk
+  · intro f
+    obtain ⟨j, hj, rfl⟩ := hc.surj f
+    rw [walkFrom_edges]
+    exact List.mem_map.mpr ⟨j, List.mem_range.mpr hj, by simp⟩
+  · rw [IndexedWalk.turns_eq _ (e 0)]
+    have hlen : (walkFrom x e hc.ends_eq m 0 (x 0) hb).edges.length = m := by
+      rw [walkFrom_edges, List.length_map, List.length_range]
+    rw [hlen]
+    refine List.map_congr_left fun j hj => ?_
+    rw [List.mem_range] at hj
+    rw [walkFrom_support, walkFrom_edges, getD_map_range _ (m + 1) (j + 1) (x 0) (by omega),
+      getD_map_range _ m j (e 0) hj, getD_map_range _ m ((j + 1) % m) (e 0) (Nat.mod_lt _ hc.pos)]
     simp only [Nat.zero_add]
     rw [Function.Periodic.map_mod_nat hc.e_periodic]
 
