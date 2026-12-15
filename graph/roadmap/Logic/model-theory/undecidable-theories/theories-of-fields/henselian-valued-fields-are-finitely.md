@@ -27,10 +27,17 @@ Assuming Shelah's conjecture on NIP fields, every infinite NIP field is finitely
 ## Proof depends on
 
 - [Separably closed fields are finitely undecidable](separably-closed-fields-are-finitely.md)
+- [Equicharacteristic zero henselian valued fields are finitely undecidable](equicharacteristic-zero-henselian-fields-are-finitely-undecidable.md)
+- [Mixed characteristic henselian valued fields are finitely undecidable](mixed-characteristic-henselian-fields-are-finitely-undecidable.md)
+- [Separably defectless Kaplansky henselian valued fields are finitely undecidable](kaplansky-henselian-fields-are-finitely-undecidable.md)
 
 ## Expansion
 
-By the Ax–Kochen–Ershov principle, an equicharacteristic $0$ henselian field is elementarily equivalent to a Hahn field $k((\Gamma))$ with $k$ and $\Gamma$ countable; Ziegler's method is adapted to find, for each finite subtheory, models in which an undecidable structure is uniformly interpretable. The mixed characteristic case reduces to equicharacteristic $0$ through the coarsening of the valuation, and the Kaplansky case uses separably closed fields of the same imperfection degree. The corollary combines these with classification results on NIP henselian fields and dp-finite fields.
+- Prove that every NIP henselian nontrivially valued field of equicharacteristic $p > 0$ is separably defectless Kaplansky (used without proof in Tyrrell, Theorem 5.6, citing Anscombe and Jahnke, Proposition 3.1).
+- Prove that every infinite dp-finite field is algebraically closed, real closed, or admits a nontrivial definable henselian valuation (used without proof in Tyrrell, proof of Corollary 5.9, citing Johnson, Corollary 4.16).
+- Prove that the complete theory of a dp-finite field in the language of rings is NIP (used without proof in Tyrrell, proof of Corollary 5.9, citing Simon, Observation 4.13).
+- Prove that algebraically closed fields and real closed fields are finitely undecidable (used without proof in Tyrrell, proof of Corollary 5.9, citing Ziegler, "Einige unentscheidbare Körpertheorien", Corollary, p. 270).
+- Prove that, assuming the NIP Fields Conjecture, every infinite NIP field is separably closed, real closed, or admits a nontrivial $\emptyset$-definable henselian valuation in the language of rings (Tyrrell, Theorem 3.11).
 
 ## Sources
 
