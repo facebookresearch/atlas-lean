@@ -17,8 +17,8 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 
 ## Expansion
 
-- Prove that the finite residual factor, which is not quasi-finite at any prime above the maximal ideal, vanishes, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
-- Prove that a finite algebra with exactly one prime above the maximal ideal is local, in Lemma 10.153.3, Tag 04GG, proof of (8) to (10).
+- Prove that a finite $R$-algebra with no prime ideal lying over the maximal ideal of $R$ is zero (Stacks, Lemma 10.153.3, Tag 04GG, proof of (8) ⇒ (10)).
+- Prove that a finite $R$-algebra with exactly one prime ideal lying over the maximal ideal of $R$ is a local ring (Stacks, Lemma 10.153.3, Tag 04GG, proof of (8) ⇒ (10)).
 
 ## Sources
 

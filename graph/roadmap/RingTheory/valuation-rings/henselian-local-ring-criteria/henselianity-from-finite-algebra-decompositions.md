@@ -18,8 +18,8 @@ Let $R$ be a [commutative](../../../Algebra/rings-and-fields/commutative-ring-wi
 
 ## Expansion
 
-- Prove that the quotient of a polynomial ring by a monic polynomial is finite free, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
-- Prove that the structural algebra map is an isomorphism for that rank-one factor, in Lemma 10.153.3, Tag 04GG, proof of (10) to (1).
+- Prove that for a monic polynomial $f\in R[T]$ of degree $d$, the $R$-module $R[T]/(f)$ is free of rank $d$ (Stacks, Lemma 10.153.3, Tag 04GG, proof of (10) ⇒ (1)).
+- Prove that if a finite $R$-algebra $A$ is free of rank one as an $R$-module, then the structure map $R\to A$ is an isomorphism (Stacks, Lemma 10.153.3, Tag 04GG, proof of (10) ⇒ (1)).
 
 ## Sources
 
