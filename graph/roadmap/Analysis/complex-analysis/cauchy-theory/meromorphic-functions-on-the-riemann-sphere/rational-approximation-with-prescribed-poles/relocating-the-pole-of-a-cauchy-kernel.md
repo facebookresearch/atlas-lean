@@ -14,10 +14,10 @@ Let $K\subset\mathbb C$ be compact, $p\in\mathbb C\setminus K$, and let $q$ lie 
 
 - [Tail of a geometric series](../../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): for a single step, expand in $(p-q)/(z-q)$ and retain finitely many powers. To move the pole to infinity use a distant finite pole and instead expand in $z/q_1$.
 - [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): in each step the ratio has a common modulus bound strictly below one on the compact set, so truncation works uniformly.
-- [Chain of discs along a path avoiding a compact set](chain-of-discs-along-a-path-avoiding-a-compact-set.md): the finite chain from $p$ to $q$ keeping a fixed distance from $K$, allowing successive single-step moves.
+- [Chain of discs along a path avoiding a compact set](chain-of-discs-along-a-path-avoiding-a-compact-set.md)
 - [Powers of a uniformly approximated function](../../../../../Topology/function-spaces/uniform-approximation-and-function-algebras/powers-of-a-uniformly-approximated-function.md)
 - [Linear combinations of uniformly approximated functions](../../../../../Topology/function-spaces/uniform-approximation-and-function-algebras/linear-combinations-of-uniformly-approximated-functions.md)
-- [Transitivity of uniform approximation](../../../../../Topology/function-spaces/uniform-approximation-and-function-algebras/transitivity-of-uniform-approximation.md): these three propagate approximants along the chain.
+- [Transitivity of uniform approximation](../../../../../Topology/function-spaces/uniform-approximation-and-function-algebras/transitivity-of-uniform-approximation.md)
 
 ## Sources
 
