@@ -42,72 +42,164 @@ within-host quasi-steady state.
 namespace WantedExt.Biology.MultiscaleR0
 
 open Matrix
-open scoped ENNReal NNReal
+open scoped ENNReal
 open MathlibExt.Biology.Epidemiology.NextGenerationMatrix
 
-/-- Disease-free susceptible hosts `S₀ = Λ / μ`. -/
+/-- **Disease-free susceptible host population.**
+
+For host recruitment `Λ` and natural mortality `μ`, the disease-free susceptible level is
+`S₀ = Λ / μ`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(disease-free equilibrium display before Eq. (2))][wang2022multiscale]. -/
 noncomputable def S0 (Λ μ : ℝ) : ℝ := Λ / μ
 
-/-- Disease-free target cells `T₀ = b / d`. -/
+/-- **Disease-free target-cell population.**
+
+For target-cell production `b` and natural death `d`, the disease-free target-cell level is
+`T₀ = b / d`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(disease-free equilibrium display before Eq. (2))][wang2022multiscale]. -/
 noncomputable def T0 (b d : ℝ) : ℝ := b / d
 
-/-- Pre-symptomatic contribution `R₀ᴱ = β_E(0, 0) S₀ / (α + μ)`. -/
+/-- **Pre-symptomatic reproduction contribution.**
+
+For a pre-symptomatic transmission-rate function `β_E` and real parameters `Λ`, `μ`, and `α`,
+`R₀ᴱ = β_E(0, 0) S₀ / (α + μ)`, where `S₀ = Λ / μ`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (4) and the display following it)][wang2022multiscale]. -/
 noncomputable def R0E (βE : ℝ → ℝ → ℝ) (Λ μ α : ℝ) : ℝ :=
   βE 0 0 * S0 Λ μ / (α + μ)
 
-/-- Symptomatic contribution `R₀ᴵ = α β_I(0, 0) S₀ / ((α + μ) (ω + γ + μ))`. -/
+/-- **Symptomatic reproduction contribution.**
+
+For a symptomatic transmission-rate function `β_I` and real parameters `Λ`, `μ`, `α`, `ω`,
+and `γ`, `R₀ᴵ = α β_I(0, 0) S₀ / ((α + μ) (ω + γ + μ))`, where `S₀ = Λ / μ`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (4) and the display following it)][wang2022multiscale]. -/
 noncomputable def R0I (βI : ℝ → ℝ → ℝ) (Λ μ α ω γ : ℝ) : ℝ :=
   α * βI 0 0 * S0 Λ μ / ((α + μ) * (ω + γ + μ))
 
-/-- Environmental contribution
-`R₀ᶻ = β_Z(0) S₀ (α ξ_I + (ω + γ + μ) ξ_E) / ((α + μ) (ω + γ + μ) δ)`. -/
+/-- **Environmental reproduction contribution.**
+
+For an environmental transmission-rate function `β_Z`, real parameters `Λ`, `μ`, `α`, `ω`,
+`γ`, `ξ_E`, `ξ_I`, and `δ`, and `S₀ = Λ / μ`,
+`R₀ᶻ = β_Z(0) S₀ (α ξ_I + (ω + γ + μ) ξ_E) / ((α + μ) (ω + γ + μ) δ)`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (4) and the display following it)][wang2022multiscale]. -/
 noncomputable def R0Z (βZ : ℝ → ℝ) (Λ μ α ω γ ξE ξI δ : ℝ) : ℝ :=
   βZ 0 * S0 Λ μ * (α * ξI + (ω + γ + μ) * ξE) / ((α + μ) * (ω + γ + μ) * δ)
 
-/-- Within-host reproduction number `R₀ʷ = κ p b / (c q d)`. -/
+/-- **Within-host reproduction number.**
+
+For within-host parameters `κ`, `p`, `b`, `c`, `q`, and `d`, the reproduction number is
+`R₀ʷ = κ p b / (c q d)`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (4) and the display following it)][wang2022multiscale]. -/
 noncomputable def R0W (κ p b c q d : ℝ) : ℝ :=
   κ * p * b / (c * q * d)
 
-/-- Between-host new-infection matrix, compartments `(E, I, Z)`. -/
+/-- **Between-host new-infection matrix.**
+
+For infected compartments `(E, I, Z)`, the between-host new-infection matrix is
+`[[β_E(0,0) S₀, β_I(0,0) S₀, β_Z(0) S₀], [0,0,0], [0,0,0]]`, where `S₀ = Λ / μ`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (2))][wang2022multiscale]. -/
 noncomputable def Fb (βE βI : ℝ → ℝ → ℝ) (βZ : ℝ → ℝ) (Λ μ : ℝ) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   !![βE 0 0 * S0 Λ μ, βI 0 0 * S0 Λ μ, βZ 0 * S0 Λ μ; 0, 0, 0; 0, 0, 0]
 
-/-- Between-host transfer matrix, compartments `(E, I, Z)`. -/
+/-- **Between-host transfer matrix.**
+
+For infected compartments `(E, I, Z)`, the between-host transfer matrix is
+`[[α+μ, 0, 0], [-α, ω+γ+μ, 0], [-ξ_E, -ξ_I, δ]]`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (3))][wang2022multiscale]. -/
 noncomputable def Vb (α μ ω γ ξE ξI δ : ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   !![α + μ, 0, 0; -α, ω + γ + μ, 0; -ξE, -ξI, δ]
 
-/-- Within-host new-infection matrix, compartments `(T*, V)`, scaled by `1 / ε`. -/
+/-- **Within-host new-infection matrix.**
+
+For infected compartments `(T*, V)`, the within-host new-infection matrix is
+`[[0, κ T₀ / ε], [0, 0]]`, where `T₀ = b / d`; the factor `1 / ε` carries the fast time scale.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (2))][wang2022multiscale]. -/
 noncomputable def Fw (ε κ b d : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![0, κ * T0 b d / ε; 0, 0]
 
-/-- Within-host transfer matrix, compartments `(T*, V)`, scaled by `1 / ε`. -/
+/-- **Within-host transfer matrix.**
+
+For infected compartments `(T*, V)`, the within-host transfer matrix is
+`[[q / ε, 0], [-p / ε, c / ε]]`; the factor `1 / ε` carries the fast time scale.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (3))][wang2022multiscale]. -/
 noncomputable def Vw (ε q p c : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   !![q / ε, 0; (-p) / ε, c / ε]
 
-/-- Environmental-intake coupling block, scaled by `1 / ε`: the `V` equation sees `η(Z)`. -/
+/-- **Environmental-intake coupling block.**
+
+The coupling from `(E, I, Z)` to `(T*, V)` has the single nonzero entry `-η'(0) / ε` in the
+`V` row and `Z` column; the factor `1 / ε` carries the fast time scale.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (3))][wang2022multiscale]. -/
 noncomputable def coupleC (η : ℝ → ℝ) (ε : ℝ) : Matrix (Fin 2) (Fin 3) ℝ :=
   !![0, 0, 0; 0, 0, (-deriv η 0) / ε]
 
-/-- Full new-infection matrix over `(E, I, Z) ⊕ (T*, V)`. -/
+/-- **Full new-infection matrix.**
+
+Over `(E, I, Z) ⊕ (T*, V)`, the full new-infection matrix is the block diagonal matrix
+`[[Fᵇ, 0], [0, Fʷ]]`, where `Fᵇ` and `Fʷ` are the between-host and within-host blocks.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (2))][wang2022multiscale]. -/
 noncomputable def Ffull (βE βI : ℝ → ℝ → ℝ) (βZ : ℝ → ℝ) (Λ μ κ b d : ℝ)
     (ε : ℝ) : Matrix (Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 2) ℝ :=
   fromBlocks (Fb βE βI βZ Λ μ) (0 : Matrix (Fin 3) (Fin 2) ℝ)
     (0 : Matrix (Fin 2) (Fin 3) ℝ) (Fw ε κ b d)
 
-/-- Full transfer matrix over `(E, I, Z) ⊕ (T*, V)`; block lower triangular. -/
+/-- **Full transfer matrix.**
+
+Over `(E, I, Z) ⊕ (T*, V)`, the full transfer matrix is the block lower-triangular matrix
+`[[Vᵇ, 0], [C, Vʷ]]`, where `Vᵇ`, `Vʷ`, and `C` are the transfer and coupling blocks.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (3))][wang2022multiscale]. -/
 noncomputable def Vfull (α μ ω γ ξE ξI δ q p c : ℝ) (η : ℝ → ℝ) (ε : ℝ) :
     Matrix (Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 2) ℝ :=
   fromBlocks (Vb α μ ω γ ξE ξI δ) (0 : Matrix (Fin 3) (Fin 2) ℝ)
     (coupleC η ε) (Vw ε q p c)
 
-/-- Disease-free equilibrium
-`(S, E, I, R, Z, T, T*, V) = (Λ/μ, 0, 0, 0, 0, b/d, 0, 0)`. -/
+/-- **Disease-free equilibrium.**
+
+In `(S, E, I, R, Z, T, T*, V)` order, the disease-free equilibrium is
+`(Λ / μ, 0, 0, 0, 0, b / d, 0, 0)`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(disease-free equilibrium display before Eq. (2))][wang2022multiscale]. -/
 noncomputable def dfe (Λ μ b d : ℝ) : Fin 8 → ℝ :=
   ![S0 Λ μ, 0, 0, 0, 0, T0 b d, 0, 0]
 
-/-- Right-hand side of the multiscale model, in `(S, E, I, R, Z, T, T*, V)` order.
-The last three rows carry the fast time scale `1 / ε`. -/
+/-- **Multiscale model field.**
+
+For a state `x = (S, E, I, R, Z, T, T*, V)`, the eight components are
+`Λ - β_E(V,E) S E - β_I(V,I) S I - β_Z(Z) S Z - μ S`,
+`β_E(V,E) S E + β_I(V,I) S I + β_Z(Z) S Z - (α+μ) E`,
+`α E - (ω+γ+μ) I`, `γ I - μ R`, `ξ_E E + ξ_I I - δ Z`,
+`(b - κ V T - d T) / ε`, `(κ V T - q T*) / ε`, and
+`(η(Z) + p T* - c V) / ε`, respectively. The final three components carry the fast time scale.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (1))][wang2022multiscale]. -/
 noncomputable def modelField (βE βI : ℝ → ℝ → ℝ) (βZ η : ℝ → ℝ)
     (Λ μ α ω γ ξE ξI δ b κ d q p c ε : ℝ) : (Fin 8 → ℝ) → (Fin 8 → ℝ) :=
   fun x =>
@@ -122,14 +214,30 @@ noncomputable def modelField (βE βI : ℝ → ℝ → ℝ) (βZ η : ℝ → �
       (κ * x 7 * x 5 - q * x 6) / ε,
       (η (x 4) + p * x 6 - c * x 7) / ε]
 
-/-- Quasi-steady target cells `T = b / (κ V + d)`. -/
+/-- **Quasi-steady target-cell level.**
+
+At viral load `V`, the quasi-steady target-cell level is `T = b / (κ V + d)`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (6))][wang2022multiscale]. -/
 noncomputable def qssT (b κ d V : ℝ) : ℝ := b / (κ * V + d)
 
-/-- Quasi-steady infected cells `T* = b κ V / (q (κ V + d))`. -/
+/-- **Quasi-steady infected-cell level.**
+
+At viral load `V`, the quasi-steady infected-cell level is
+`T* = b κ V / (q (κ V + d))`.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eq. (6))][wang2022multiscale]. -/
 noncomputable def qssTs (b κ d q V : ℝ) : ℝ := b * κ * V / (q * (κ * V + d))
 
-/-- Within-host quasi-steady equation for `V` at fixed `Z`:
-`c κ V² + (c d - κ η(Z) - b κ p / q) V - d η(Z) = 0`. -/
+/-- **Within-host quasi-steady viral-load equation.**
+
+At environmental load `Z`, the quasi-steady viral load `V` satisfies
+`c κ V² + (c d - κ η(Z) - b κ p / q) V - d η(Z) = 0`; this definition is its left-hand side.
+
+Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
+(Eqs. (7)–(8))][wang2022multiscale]. -/
 noncomputable def qssQuad (η : ℝ → ℝ) (c κ d b p q Z V : ℝ) : ℝ :=
   c * κ * V ^ 2 + (c * d - κ * η Z - b * κ * p / q) * V - d * η Z
 
@@ -439,6 +547,7 @@ private theorem between_formula (βE βI : ℝ → ℝ → ℝ) (βZ : ℝ → �
     simp [Fb, R, u, v, B, R0E, R0I, R0Z, Matrix.mul_apply, Fin.sum_univ_succ]
   all_goals field_simp
   ring
+
 private theorem Vw_inverse (ε q p c : ℝ) (hε : ε ≠ 0) (hq : q ≠ 0) (hc : c ≠ 0) :
     (Vw ε q p c)⁻¹ = !![ε / q, 0; p * ε / (q * c), ε / c] := by
   apply Matrix.inv_eq_left_inv
@@ -541,13 +650,17 @@ the within-host quasi-steady state is `T = b / (κ V + d)`, `T* = b κ V / (q (�
 `V = f(Z)` the unique positive root of the quasi-steady equation; `f` is strictly increasing and
 strictly concave in `Z`.
 
-Source: [X. Wang, S. Wang, J. Wang and L. Rong, *A Multiscale Model of COVID-19 Dynamics*
-(model Eq. (1), assumptions (H1)–(H4), Eqs. (2)–(12))][wang2022multiscale].
+Source: X. Wang, S. Wang, J. Wang, L. Rong, "A Multiscale Model of COVID-19 Dynamics",
+Bulletin of Mathematical Biology (2022), model Eq. (1) with assumptions (H1)–(H4),
+Eqs. (2)–(4); slow-system analysis Eqs. (5)–(12).
+https://doi.org/10.1007/s11538-022-01058-8
 
-Proof: the next-generation matrices are computed by explicit inverses and characteristic
-polynomials. The quasi-steady root is given by the positive quadratic formula; factoring the
-quadratic proves uniqueness and monotonicity, while a weighted quadratic identity and concavity
-of `η` prove strict concavity. -/
+The page's monotonicity and concavity assumptions on the transmission rates drive the
+slow-system stability analysis; the threshold formula needs only positivity at the
+disease-free equilibrium. The within-host blocks carry the fast time scale `1 / ε`
+with `0 < ε`, as in Eqs. (2)–(3); `R₀ = ρ(F V⁻¹)` is independent of `ε`. The intake
+hypotheses `η' ≥ 0`, `η'' ≤ 0` and `η'(Z) > 0` for `Z > 0` (source assumption (H4))
+carry the strict monotonicity and strict concavity of `f`. -/
 theorem multiscale_R0
     (βE βI : ℝ → ℝ → ℝ) (βZ η : ℝ → ℝ)
     (Λ μ α ω γ ξE ξI δ b κ d q p c ε : ℝ)
