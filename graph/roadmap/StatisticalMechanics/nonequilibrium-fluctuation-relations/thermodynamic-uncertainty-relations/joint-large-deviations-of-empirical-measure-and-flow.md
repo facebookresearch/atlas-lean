@@ -39,7 +39,13 @@ The source states the theorem under (A1)–(A4) and at least one of two conditio
 - [Convex rate function](../../../Probability/large-deviations/large-deviation-principle/is-convex-rate-function.md)
 - [Path of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 
+## Proof depends on
+
+- The Donsker–Varadhan large deviation principle for the empirical process of the chain, which the source projects onto the empirical measure and flow (its §6)
+- Exponential tightness of the empirical flow under Condition C($\sigma$) (its §3)
+- For the source's direct proof (its §5): exponential tilting of the Markov measure and a general large deviation lower bound
+
 ## Sources
 
-- L. Bertini, A. Faggionato and D. Gabrielli, "Large deviations of the empirical flow for continuous time Markov chains", *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 51 (2015), 867–900, §2, Condition 2.2, (2.11), (2.12) and Theorem 2.7; numbering as in arXiv:1210.2004v3, [doi:10.1214/14-AIHP601](https://doi.org/10.1214/14-AIHP601).
+- L. Bertini, A. Faggionato and D. Gabrielli, "Large deviations of the empirical flow for continuous time Markov chains", *Annales de l'Institut Henri Poincaré, Probabilités et Statistiques* 51 (2015), 867–900, §2, (A1)–(A4) (p. 869), Condition 2.2 (p. 871), Condition 2.4 (p. 872), and (2.11)–(2.14) with Theorem 2.7 (p. 873), [doi:10.1214/14-AIHP601](https://doi.org/10.1214/14-AIHP601).
 - L. Bertini, A. Faggionato and D. Gabrielli, "Flows, currents, and cycles for Markov chains: large deviation asymptotics", *Stochastic Processes and their Applications* 125 (2015), 2786–2819, §3, Theorem 3.2, pp. 2790–2791, [doi:10.1016/j.spa.2015.02.001](https://doi.org/10.1016/j.spa.2015.02.001).
