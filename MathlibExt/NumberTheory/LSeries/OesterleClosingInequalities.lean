@@ -128,9 +128,9 @@ If `d ≥ e^{λh}`, then:
 The statement is existential and does not record Oesterlé's claim that `λ₀` and `c₇` are
 effectively computable.
 
-Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, `V`, `P(d)`,
-(3.5.1)–(3.5.6), `α₁`–`α₆`, `λ₀` and `c₇(λ)` (pp. 318–319))][oesterle1985nombres], with `P(d)`
-restricted to the primes below `U` in (3.5.2)–(3.5.4) and `α₆`, and `Re c₂` in `α₆`. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5,
+(3.5.1)–(3.5.6), pp. 318–319)][oesterle1985nombres]: `V`, `P(d)`, `α₁`–`α₆`, `λ₀` and `c₇(λ)`,
+with `P(d)` restricted to the primes below `U` in (3.5.2)–(3.5.4) and `α₆`, and `Re c₂` in `α₆`. -/
 theorem oesterle_closing_inequalities {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' Ψ₁ : ℂ → ℂ}
     {ψ : ℕ → ℂ} (hWo : IsOpen W) (hsub : {s : ℂ | 1 ≤ s.re} ⊆ W)
     (hΨ'eq : ∀ s : ℂ, 1 < s.re → Ψ' s = LSeries ψ s)
