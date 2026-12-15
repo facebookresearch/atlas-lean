@@ -1,6 +1,6 @@
 # Every simple finite-dimensional algebra is semisimple
 
-Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring with identity](../../../rings-and-fields/ring-with-identity.md) containing $F$ in its centre and [finite-dimensional](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) as an $F$-vector space. Suppose that $A$ is [simple](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md). Then $A$ is [semisimple](../../simple-and-semisimple-modules/semisimple-ring.md): every [left $A$-module](../../module.md) of finite dimension over $F$ is [isomorphic to a direct sum](../../simple-and-semisimple-modules/decomposition.md) of [simple left $A$-modules](../../simple-module.md). This includes the zero module, with an empty direct sum.
+Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring with identity](../../../rings-and-fields/ring-with-identity.md) containing $F$ in its centre and [finite-dimensional](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) as an $F$-vector space. Suppose that $A$ is [simple](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md). Then $A$ is [semisimple](../../simple-and-semisimple-modules/semisimple-ring.md).
 
 ## Depends on
 
@@ -11,7 +11,6 @@ Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Simplicity of a ring and its two-sided ideals](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md)
 - [Semisimplicity of the left regular module](../../simple-and-semisimple-modules/semisimple-ring.md)
-- [Decomposition of a semisimple module into simple modules](../../simple-and-semisimple-modules/decomposition.md)
 
 ## Proof depends on
 
@@ -21,7 +20,7 @@ Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring
 
 ## Expansion
 
-- Prove that every simple $F$-algebra is isomorphic as an $F$-algebra to $M_n(D)$ for some positive integer $n$ and some division $F$-algebra $D$ (Milne, Theorem 7.25, p. 110, with proof on p. 111).
+- Prove that $A$ is isomorphic as an $F$-algebra to the algebra $M_n(D)$ of $n\times n$ matrices over $D$, for some positive integer $n$ and some division $F$-algebra $D$ (Milne, Theorem 7.25, p. 110).
 
 ## Sources
 

@@ -1,9 +1,9 @@
 # Simplicity, isotypy and uniqueness of simple modules
 
-Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring with identity](../../../rings-and-fields/ring-with-identity.md) containing $F$ in its centre and [finite-dimensional](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) as an $F$-vector space. Suppose that $A$ is [semisimple](../../simple-and-semisimple-modules/semisimple-ring.md): every [left $A$-module](../../module.md) of finite dimension over $F$ is [isomorphic to a direct sum](../../simple-and-semisimple-modules/decomposition.md) of [simple left $A$-modules](../../simple-module.md), allowing the empty direct sum for the zero module. The following conditions are equivalent:
+Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring with identity](../../../rings-and-fields/ring-with-identity.md) containing $F$ in its centre and [finite-dimensional](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) as an $F$-vector space. Suppose that $A$ is [semisimple](../../simple-and-semisimple-modules/semisimple-ring.md). The following conditions are equivalent:
 
 1. $A$ is [simple](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md).
-2. The [regular left $A$-module](../../simple-and-semisimple-modules/semisimple-ring.md) ${}_AA$ is [isotypic](isotypic-components-of-the-regular-module.md).
+2. The left $A$-module ${}_AA$ ($A$ acting on itself by left multiplication) is isotypic.
 3. Any two simple left $A$-modules of finite dimension over $F$ are isomorphic as $A$-modules.
 
 ## Depends on
@@ -15,8 +15,6 @@ Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Simplicity of a ring and its two-sided ideals](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md)
 - [Semisimplicity of the left regular module](../../simple-and-semisimple-modules/semisimple-ring.md)
-- [Decomposition of a semisimple module into simple modules](../../simple-and-semisimple-modules/decomposition.md)
-- [Isotypic components and minimal two-sided ideals](isotypic-components-of-the-regular-module.md)
 
 ## Proof depends on
 
@@ -25,7 +23,8 @@ Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring
 
 ## Expansion
 
-- Prove that every left $A$-module of finite dimension over $F$ is a quotient of a direct sum of finitely many copies of the regular left module ${}_AA$ (stated without proof in Milne, p. 108).
+- Define an isotypic module: a module isomorphic to a direct sum of copies of one simple module (Milne, p. 107).
+- Prove that every left $A$-module of finite dimension over $F$ is a quotient of a direct sum of copies of ${}_AA$ (stated without proof in Milne, p. 108).
 
 ## Sources
 
