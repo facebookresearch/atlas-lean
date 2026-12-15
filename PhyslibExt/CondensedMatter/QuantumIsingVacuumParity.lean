@@ -88,7 +88,7 @@ lemma totalOccupation_diagonal :
   by_cases h : y = x
   · subst y
     simp only [Matrix.sum_apply, occupation_diagonal, Matrix.diagonal_apply_eq, Nat.cast_sum]
-  · simp [Matrix.sum_apply, occupation_diagonal, Matrix.diagonal_apply, h]
+  · simp [Matrix.sum_apply, occupation_diagonal, h]
 
 /-- On N qubits, original spin parity P = ∏_j Z_j is diagonal with eigenvalue
 (−1)^(∑_j x_j) on the computational state x : Fin N → ZMod 2.
@@ -105,10 +105,10 @@ lemma parity_diagonal :
     simp only [ite_true]
     have hd : (fun _ : Fin N => (1 : ZMod 2)) ⬝ᵥ x =
         ((∑ j : Fin N, (x j).val : ℕ) : ZMod 2) := by
-      simp [dotProduct, Nat.cast_sum, ZMod.natCast_zmod_val]
+      simp [dotProduct, Nat.cast_sum]
     rw [hd, ZMod.val_natCast]
     apply neg_one_pow_congr
-    simp [Nat.even_iff, Nat.mod_mod]
+    simp [Nat.even_iff]
   · simp [h]
 
 /-- On the original N-qubit computational space, exp(iπ∑_j c_j†c_j) = P = ∏_j Z_j.
@@ -179,7 +179,7 @@ lemma totalOccupation_occupationProjector_free (odd : Bool) (config : ZMod N →
     number_occupationProjector 0 1 odd Finset.univ k (Finset.mem_univ k) config
   calc
     _ = ∑ k : ZMod N, if config k then E else 0 := by
-      rw [totalOccupation_free, Finset.sum_mul]
+      rw [totalOccupation_free odd, Finset.sum_mul]
       simp only [hn]
     _ = (∑ k : ZMod N, ((if config k then 1 else 0 : ℕ) : ℂ)) • E := by
       rw [Finset.sum_smul]
