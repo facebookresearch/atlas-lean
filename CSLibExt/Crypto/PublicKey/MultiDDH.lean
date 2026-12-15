@@ -57,80 +57,39 @@ the distinguisher once on `s (2 p + 1)` group elements that it computes with exp
 namespace Cslib.Crypto.PublicKey.MultiDDH
 
 open Finset Cslib.Crypto.Framework
+open scoped BigOperators
 open Cslib.Probability.PMF (uniformOfFintype)
 open Cslib.Crypto.PublicKey.DDHRerandomization (IsDHTriple rerandomize rerandomize_spec)
 
 /-! ### Averages over finite types -/
 
--- The average of a real function over a finite type (`0` over the empty type).
-private noncomputable def avg (Ω : Type*) [Fintype Ω] (f : Ω → ℝ) : ℝ :=
-  (∑ ω, f ω) / Fintype.card Ω
-
-private theorem avg_equiv {Ω Ω' : Type*} [Fintype Ω] [Fintype Ω'] (e : Ω ≃ Ω') (f : Ω' → ℝ) :
-    (avg Ω fun ω => f (e ω)) = avg Ω' f := by
-  rw [avg, avg, Fintype.card_congr e, e.sum_comp f]
-
-private theorem avg_prod {A B : Type*} [Fintype A] [Fintype B] (f : A × B → ℝ) :
-    avg (A × B) f = avg A fun a => avg B fun b => f (a, b) := by
-  rw [avg, Fintype.sum_prod_type, Fintype.card_prod, Nat.cast_mul, avg]
-  simp only [avg, ← Finset.sum_div]
-  rw [div_div, mul_comm]
-
-private theorem avg_comm {A B : Type*} [Fintype A] [Fintype B] (f : A → B → ℝ) :
-    (avg A fun a => avg B fun b => f a b) = avg B fun b => avg A fun a => f a b := by
-  rw [← avg_prod (fun x : A × B => f x.1 x.2), ← avg_equiv (Equiv.prodComm B A), avg_prod]
-  rfl
-
-private theorem avg_const {Ω : Type*} [Fintype Ω] [Nonempty Ω] (c : ℝ) :
-    (avg Ω fun _ => c) = c := by
-  have h : (Fintype.card Ω : ℝ) ≠ 0 := Nat.cast_ne_zero.2 Fintype.card_ne_zero
-  rw [avg, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_div_cancel_left₀ c h]
-
-private theorem avg_sub {Ω : Type*} [Fintype Ω] (f f' : Ω → ℝ) :
-    (avg Ω fun ω => f ω - f' ω) = avg Ω f - avg Ω f' := by
-  rw [avg, avg, avg, Finset.sum_sub_distrib, sub_div]
-
-private theorem avg_mono {Ω : Type*} [Fintype Ω] {f f' : Ω → ℝ} (h : ∀ ω, f ω ≤ f' ω) :
-    avg Ω f ≤ avg Ω f' :=
-  div_le_div_of_nonneg_right (Finset.sum_le_sum fun ω _ => h ω) (Nat.cast_nonneg _)
-
-private theorem abs_avg_le {Ω : Type*} [Fintype Ω] (f : Ω → ℝ) :
-    |avg Ω f| ≤ avg Ω fun ω => |f ω| := by
-  rw [avg, avg, abs_div, Nat.abs_cast]
-  exact div_le_div_of_nonneg_right (Finset.abs_sum_le_sum_abs _ _) (Nat.cast_nonneg _)
-
-private theorem avg_nonneg {Ω : Type*} [Fintype Ω] {f : Ω → ℝ} (h : ∀ ω, 0 ≤ f ω) :
-    0 ≤ avg Ω f :=
-  div_nonneg (Finset.sum_nonneg fun ω _ => h ω) (Nat.cast_nonneg _)
-
-private theorem avg_le_one {Ω : Type*} [Fintype Ω] [Nonempty Ω] {f : Ω → ℝ} (h : ∀ ω, f ω ≤ 1) :
-    avg Ω f ≤ 1 :=
-  (avg_mono h).trans (avg_const 1).le
-
 -- Drawing `x` and then `α`, and replacing `α k` by `x`, draws `α` uniformly.
-private theorem avg_update {ι M : Type*} [Fintype ι] [DecidableEq ι] [Fintype M] [Nonempty M]
+private theorem expect_update {ι M : Type*} [Fintype ι] [DecidableEq ι] [Fintype M] [Nonempty M]
     (k : ι) (f : (ι → M) → ℝ) :
-    (avg M fun x => avg (ι → M) fun α => f (Function.update α k x)) = avg (ι → M) f := by
+    (𝔼 x : M, 𝔼 α : ι → M, f (Function.update α k x)) = 𝔼 α, f α := by
   let e : M × (ι → M) ≃ (ι → M) × M :=
     { toFun := fun xα => (Function.update xα.2 k xα.1, xα.2 k)
       invFun := fun αa => (αa.1 k, Function.update αa.1 k αa.2)
       left_inv := fun xα => by simp
       right_inv := fun αa => by simp }
-  rw [← avg_prod (fun xα : M × (ι → M) => f (Function.update xα.2 k xα.1))]
-  calc (avg (M × (ι → M)) fun xα => f (Function.update xα.2 k xα.1))
-      = avg ((ι → M) × M) fun αa => f αa.1 := avg_equiv e fun αa => f αa.1
-    _ = avg (ι → M) f := by simp only [avg_prod, avg_const]
+  calc (𝔼 x : M, 𝔼 α : ι → M, f (Function.update α k x))
+      = 𝔼 xα : M × (ι → M), f (Function.update xα.2 k xα.1) := by
+        rw [← Finset.univ_product_univ, Finset.expect_product]
+    _ = 𝔼 αa : (ι → M) × M, f αa.1 := Fintype.expect_equiv e _ _ fun _ => rfl
+    _ = 𝔼 α, f α := by
+        rw [← Finset.univ_product_univ, Finset.expect_product]
+        simp only [Fintype.expect_const]
 
 -- The success probability of a test of a uniform sample is the average of its indicator.
 private theorem winProb_map_uniformOfFintype {Ω : Type*} [Fintype Ω] [Nonempty Ω]
     (f : Ω → Bool) :
-    winProb ((uniformOfFintype Ω).map f) = avg Ω fun ω => if f ω then 1 else 0 := by
-  rw [winProb_map_uniform, avg, Finset.sum_boole]
+    winProb ((uniformOfFintype Ω).map f) = 𝔼 ω : Ω, if f ω then 1 else 0 := by
+  rw [winProb_map_uniform, Fintype.expect_eq_sum_div_card, Finset.sum_boole]
 
 -- The average of `f ∘ φ` over `Ω` is the mean of `f` under the image of the uniform law by `φ`.
-private theorem avg_comp_eq_sum {Ω X : Type*} [Fintype Ω] [Nonempty Ω] [Fintype X]
+private theorem expect_comp_eq_sum {Ω X : Type*} [Fintype Ω] [Nonempty Ω] [Fintype X]
     (φ : Ω → X) (f : X → ℝ) :
-    (avg Ω fun ω => f (φ ω)) = ∑ x, ((uniformOfFintype Ω).map φ x).toReal * f x := by
+    (𝔼 ω : Ω, f (φ ω)) = ∑ x, ((uniformOfFintype Ω).map φ x).toReal * f x := by
   classical
   have hmap (x : X) : ((uniformOfFintype Ω).map φ x).toReal =
       ∑ ω, if x = φ ω then (Fintype.card Ω : ℝ)⁻¹ else 0 := by
@@ -140,118 +99,116 @@ private theorem avg_comp_eq_sum {Ω X : Type*} [Fintype Ω] [Nonempty Ω] [Finty
   simp only [hmap, Finset.sum_mul, ite_mul, zero_mul]
   rw [Finset.sum_comm]
   simp only [Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-  rw [avg, Finset.sum_div]
+  rw [Fintype.expect_eq_sum_div_card, Finset.sum_div]
   refine Finset.sum_congr rfl fun ω _ => ?_
   ring
 
 -- Two maps with the same image of the uniform law have the same averages.
-private theorem avg_comp_eq_of_map_eq {Ω Ω' X : Type*} [Fintype Ω] [Nonempty Ω] [Fintype Ω']
+private theorem expect_comp_eq_of_map_eq {Ω Ω' X : Type*} [Fintype Ω] [Nonempty Ω] [Fintype Ω']
     [Nonempty Ω'] [Finite X] {φ : Ω → X} {ψ : Ω' → X}
     (h : (uniformOfFintype Ω).map φ = (uniformOfFintype Ω').map ψ) (f : X → ℝ) :
-    (avg Ω fun ω => f (φ ω)) = avg Ω' fun ω => f (ψ ω) := by
+    (𝔼 ω : Ω, f (φ ω)) = 𝔼 ω : Ω', f (ψ ω) := by
   have := Fintype.ofFinite X
-  rw [avg_comp_eq_sum, avg_comp_eq_sum, h]
+  rw [expect_comp_eq_sum, expect_comp_eq_sum, h]
 
 -- Splitting off the first of `p + 1` independent draws.
-private theorem avg_pi_succ {Ω X : Type*} [Fintype Ω] (p : ℕ) (χ : Ω → X)
+private theorem expect_pi_succ {Ω X : Type*} [Fintype Ω] (p : ℕ) (χ : Ω → X)
     (F : (Fin (p + 1) → X) → ℝ) :
-    (avg (Fin (p + 1) → Ω) fun ω => F fun j => χ (ω j)) =
-      avg Ω fun a => avg (Fin p → Ω) fun ω => F (Fin.cons (χ a) fun j => χ (ω j)) := by
-  rw [← avg_equiv (Fin.consEquiv fun _ => Ω), avg_prod]
+    (𝔼 ω : Fin (p + 1) → Ω, F fun j => χ (ω j)) =
+      𝔼 a : Ω, 𝔼 ω : Fin p → Ω, F (Fin.cons (χ a) fun j => χ (ω j)) := by
+  rw [← Fintype.expect_equiv (Fin.consEquiv fun _ => Ω)
+      (fun x => F fun j => χ (Fin.consEquiv (fun _ => Ω) x j)) (fun ω => F fun j => χ (ω j))
+      fun _ => rfl,
+    ← Finset.univ_product_univ, Finset.expect_product]
   congr 1; funext a; congr 1; funext ω; congr 1; funext j
   refine Fin.cases ?_ (fun i => ?_) j <;> simp [Fin.consEquiv]
 
 -- The same holds coordinatewise for `p` independent draws.
-private theorem avg_pi_comp_eq_of_map_eq {Ω Ω' X : Type*} [Fintype Ω] [Nonempty Ω] [Fintype Ω']
+private theorem expect_pi_comp_eq_of_map_eq {Ω Ω' X : Type*} [Fintype Ω] [Nonempty Ω] [Fintype Ω']
     [Nonempty Ω'] [Finite X] {φ : Ω → X} {ψ : Ω' → X}
     (h : (uniformOfFintype Ω).map φ = (uniformOfFintype Ω').map ψ) :
-    ∀ (p : ℕ) (F : (Fin p → X) → ℝ), (avg (Fin p → Ω) fun ω => F fun j => φ (ω j)) =
-      avg (Fin p → Ω') fun ω => F fun j => ψ (ω j)
+    ∀ (p : ℕ) (F : (Fin p → X) → ℝ), (𝔼 ω : Fin p → Ω, F fun j => φ (ω j)) =
+      𝔼 ω : Fin p → Ω', F fun j => ψ (ω j)
   | 0, F => by
     have h0 (v : Fin 0 → X) : F v = F Fin.elim0 := congrArg F (Subsingleton.elim _ _)
-    simp only [h0, avg_const]
+    simp only [h0, Fintype.expect_const]
   | p + 1, F => by
-    rw [avg_pi_succ p φ F, avg_pi_succ p ψ F]
-    calc (avg Ω fun a => avg (Fin p → Ω) fun ω => F (Fin.cons (φ a) fun j => φ (ω j)))
-        = avg Ω fun a => avg (Fin p → Ω') fun ω => F (Fin.cons (φ a) fun j => ψ (ω j)) := by
+    rw [expect_pi_succ p φ F, expect_pi_succ p ψ F]
+    calc (𝔼 a : Ω, 𝔼 ω : Fin p → Ω, F (Fin.cons (φ a) fun j => φ (ω j)))
+        = 𝔼 a : Ω, 𝔼 ω : Fin p → Ω', F (Fin.cons (φ a) fun j => ψ (ω j)) := by
           congr 1; funext a
-          exact avg_pi_comp_eq_of_map_eq h p fun v => F (Fin.cons (φ a) v)
-      _ = avg Ω' fun a => avg (Fin p → Ω') fun ω => F (Fin.cons (ψ a) fun j => ψ (ω j)) :=
-          avg_comp_eq_of_map_eq h fun x =>
-            avg (Fin p → Ω') fun ω => F (Fin.cons x fun j => ψ (ω j))
+          exact expect_pi_comp_eq_of_map_eq h p fun v => F (Fin.cons (φ a) v)
+      _ = 𝔼 a : Ω', 𝔼 ω : Fin p → Ω', F (Fin.cons (ψ a) fun j => ψ (ω j)) :=
+          expect_comp_eq_of_map_eq h fun x =>
+            𝔼 ω : Fin p → Ω', F (Fin.cons x fun j => ψ (ω j))
 
-
--- Two coordinates of a uniform draw replaced as in `avg_update`, for the real hybrid step.
-private theorem avg_reparam₂ {M₁ M₂ C S' : Type*} [Fintype M₁] [Nonempty M₁] [Fintype M₂]
+-- Two coordinates of a uniform draw replaced as in `expect_update`, for the real hybrid step.
+private theorem expect_reparam₂ {M₁ M₂ C S' : Type*} [Fintype M₁] [Nonempty M₁] [Fintype M₂]
     [Nonempty M₂] [Fintype C] [Fintype S'] {s : ℕ} (k : Fin s)
     (Ψ : (Fin s → M₁) → (Fin s → M₂) → C → S' → ℝ) :
-    (avg M₁ fun x => avg M₂ fun r => avg (Fin s → M₁) fun α => avg (Fin s → M₂) fun β =>
-      avg C fun γ => avg S' fun c => Ψ (Function.update α k x) (Function.update β k r) γ c) =
-      avg (Fin s → M₁) fun α => avg (Fin s → M₂) fun β => avg C fun γ => avg S' fun c =>
-        Ψ α β γ c := by
-  calc _ = avg M₁ fun x => avg (Fin s → M₁) fun α => avg M₂ fun r => avg (Fin s → M₂) fun β =>
-        avg C fun γ => avg S' fun c => Ψ (Function.update α k x) (Function.update β k r) γ c := by
-        congr 1; funext x; exact avg_comm _
-    _ = avg M₁ fun x => avg (Fin s → M₁) fun α => avg (Fin s → M₂) fun β =>
-        avg C fun γ => avg S' fun c => Ψ (Function.update α k x) β γ c := by
+    (𝔼 x : M₁, 𝔼 r : M₂, 𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂,
+      𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) (Function.update β k r) γ c) =
+      𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂, 𝔼 γ : C, 𝔼 c : S', Ψ α β γ c := by
+  calc _ = 𝔼 x : M₁, 𝔼 α : Fin s → M₁, 𝔼 r : M₂, 𝔼 β : Fin s → M₂,
+        𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) (Function.update β k r) γ c := by
+        congr 1; funext x; exact Finset.expect_comm _ _ _
+    _ = 𝔼 x : M₁, 𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂,
+        𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) β γ c := by
         congr 1; funext x; congr 1; funext α
-        exact avg_update k fun β => avg C fun γ => avg S' fun c => Ψ (Function.update α k x) β γ c
-    _ = _ := avg_update k fun α => avg (Fin s → M₂) fun β => avg C fun γ => avg S' fun c =>
-        Ψ α β γ c
+        exact expect_update k fun β => 𝔼 γ : C, 𝔼 c : S', Ψ (Function.update α k x) β γ c
+    _ = _ := expect_update k fun α => 𝔼 β : Fin s → M₂, 𝔼 γ : C, 𝔼 c : S', Ψ α β γ c
 
--- Three coordinates of a uniform draw replaced as in `avg_update`, for the random hybrid step.
-private theorem avg_reparam₃ {M₁ M₂ S' : Type*} [Fintype M₁] [Nonempty M₁] [Fintype M₂]
+-- Three coordinates of a uniform draw replaced as in `expect_update`, for the random hybrid step.
+private theorem expect_reparam₃ {M₁ M₂ S' : Type*} [Fintype M₁] [Nonempty M₁] [Fintype M₂]
     [Nonempty M₂] [Fintype S'] {s : ℕ} (k : Fin s)
     (Ψ : (Fin s → M₁) → (Fin s → M₂) → (Fin s → M₂) → S' → ℝ) :
-    (avg M₁ fun x => avg M₂ fun b => avg M₂ fun e => avg (Fin s → M₁) fun α =>
-      avg (Fin s → M₂) fun β => avg (Fin s → M₂) fun γ => avg S' fun c =>
+    (𝔼 x : M₁, 𝔼 b : M₂, 𝔼 e : M₂, 𝔼 α : Fin s → M₁,
+      𝔼 β : Fin s → M₂, 𝔼 γ : Fin s → M₂, 𝔼 c : S',
         Ψ (Function.update α k x) (Function.update β k b) (Function.update γ k e) c) =
-      avg (Fin s → M₁) fun α => avg (Fin s → M₂) fun β => avg (Fin s → M₂) fun γ =>
-        avg S' fun c => Ψ α β γ c := by
-  calc _ = avg M₁ fun x => avg (Fin s → M₁) fun α => avg M₂ fun b => avg (Fin s → M₂) fun β =>
-        avg M₂ fun e => avg (Fin s → M₂) fun γ => avg S' fun c =>
+      𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂, 𝔼 γ : Fin s → M₂, 𝔼 c : S', Ψ α β γ c := by
+  calc _ = 𝔼 x : M₁, 𝔼 α : Fin s → M₁, 𝔼 b : M₂, 𝔼 β : Fin s → M₂,
+        𝔼 e : M₂, 𝔼 γ : Fin s → M₂, 𝔼 c : S',
           Ψ (Function.update α k x) (Function.update β k b) (Function.update γ k e) c := by
         congr 1; funext x
-        refine (congrArg (avg M₂) (funext fun b => avg_comm _)).trans ?_
-        refine (avg_comm _).trans ?_
-        exact congrArg (avg (Fin s → M₁)) (funext fun α =>
-          congrArg (avg M₂) (funext fun b => avg_comm _))
-    _ = avg M₁ fun x => avg (Fin s → M₁) fun α => avg M₂ fun b => avg (Fin s → M₂) fun β =>
-        avg (Fin s → M₂) fun γ => avg S' fun c =>
+        refine (congrArg Finset.univ.expect (funext fun b => Finset.expect_comm _ _ _)).trans ?_
+        refine (Finset.expect_comm _ _ _).trans ?_
+        exact congrArg Finset.univ.expect (funext fun α =>
+          congrArg Finset.univ.expect (funext fun b => Finset.expect_comm _ _ _))
+    _ = 𝔼 x : M₁, 𝔼 α : Fin s → M₁, 𝔼 b : M₂, 𝔼 β : Fin s → M₂,
+        𝔼 γ : Fin s → M₂, 𝔼 c : S',
           Ψ (Function.update α k x) (Function.update β k b) γ c := by
         congr 1; funext x; congr 1; funext α; congr 1; funext b; congr 1; funext β
-        exact avg_update k fun γ => avg S' fun c =>
+        exact expect_update k fun γ => 𝔼 c : S',
           Ψ (Function.update α k x) (Function.update β k b) γ c
-    _ = avg M₁ fun x => avg (Fin s → M₁) fun α => avg (Fin s → M₂) fun β =>
-        avg (Fin s → M₂) fun γ => avg S' fun c => Ψ (Function.update α k x) β γ c := by
+    _ = 𝔼 x : M₁, 𝔼 α : Fin s → M₁, 𝔼 β : Fin s → M₂,
+        𝔼 γ : Fin s → M₂, 𝔼 c : S', Ψ (Function.update α k x) β γ c := by
         congr 1; funext x; congr 1; funext α
-        exact avg_update k fun β => avg (Fin s → M₂) fun γ => avg S' fun c =>
+        exact expect_update k fun β => 𝔼 γ : Fin s → M₂, 𝔼 c : S',
           Ψ (Function.update α k x) β γ c
-    _ = _ := avg_update k fun α => avg (Fin s → M₂) fun β => avg (Fin s → M₂) fun γ =>
-        avg S' fun c => Ψ α β γ c
+    _ = _ := expect_update k fun α => 𝔼 β : Fin s → M₂, 𝔼 γ : Fin s → M₂, 𝔼 c : S', Ψ α β γ c
 
 -- Moving the third of three iterated averages to the front.
-private theorem avg_swap₃ {A B C : Type*} [Fintype A] [Fintype B] [Fintype C]
+private theorem expect_swap₃ {A B C : Type*} [Fintype A] [Fintype B] [Fintype C]
     (F : A → B → C → ℝ) :
-    (avg A fun a => avg B fun b => avg C fun c => F a b c) =
-      avg C fun c => avg A fun a => avg B fun b => F a b c := by
-  calc _ = avg A fun a => avg C fun c => avg B fun b => F a b c :=
-        congrArg (avg A) (funext fun a => avg_comm fun b c => F a b c)
-    _ = _ := avg_comm fun a c => avg B fun b => F a b c
+    (𝔼 a : A, 𝔼 b : B, 𝔼 c : C, F a b c) = 𝔼 c : C, 𝔼 a : A, 𝔼 b : B, F a b c := by
+  calc _ = 𝔼 a : A, 𝔼 c : C, 𝔼 b : B, F a b c :=
+        congrArg Finset.univ.expect (funext fun a => Finset.expect_comm _ _ fun b c => F a b c)
+    _ = _ := Finset.expect_comm _ _ fun a c => 𝔼 b : B, F a b c
 
 -- Moving the fourth of four iterated averages to the front.
-private theorem avg_swap₄ {A B C E : Type*} [Fintype A] [Fintype B] [Fintype C] [Fintype E]
+private theorem expect_swap₄ {A B C E : Type*} [Fintype A] [Fintype B] [Fintype C] [Fintype E]
     (F : A → B → C → E → ℝ) :
-    (avg A fun a => avg B fun b => avg C fun c => avg E fun e => F a b c e) =
-      avg E fun e => avg A fun a => avg B fun b => avg C fun c => F a b c e := by
-  calc _ = avg A fun a => avg E fun e => avg B fun b => avg C fun c => F a b c e :=
-        congrArg (avg A) (funext fun a => avg_swap₃ fun b c e => F a b c e)
-    _ = _ := avg_comm fun a e => avg B fun b => avg C fun c => F a b c e
+    (𝔼 a : A, 𝔼 b : B, 𝔼 c : C, 𝔼 e : E, F a b c e) =
+      𝔼 e : E, 𝔼 a : A, 𝔼 b : B, 𝔼 c : C, F a b c e := by
+  calc _ = 𝔼 a : A, 𝔼 e : E, 𝔼 b : B, 𝔼 c : C, F a b c e :=
+        congrArg Finset.univ.expect (funext fun a => expect_swap₃ fun b c e => F a b c e)
+    _ = _ := Finset.expect_comm _ _ fun a e => 𝔼 b : B, 𝔼 c : C, F a b c e
 
 -- A point of `ZMod q` has probability `1 / q`.
-private theorem avg_ite_eq {q : ℕ} [NeZero q] (a : ZMod q) :
-    (avg (ZMod q) fun z => if z = a then 1 else 0) = 1 / q := by
-  simp [avg, Finset.sum_ite_eq', ZMod.card]
+private theorem expect_ite_eq_one_div {q : ℕ} [NeZero q] (a : ZMod q) :
+    (𝔼 z : ZMod q, if z = a then (1 : ℝ) else 0) = 1 / q := by
+  simp only [Fintype.expect_eq_sum_div_card, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
+    ZMod.card]
 
 /-! ### The multi-DDH experiments -/
 
@@ -276,7 +233,9 @@ to the bit $A(u, v, w, c)$, where row $k$ is $u_k = X$, $v_{kj} = g^{\sigma_j} Y
 $w_{kj} = X^{\sigma_j} Z^{\tau_j}$, a row $i < k$ is $u_i = g^{\alpha_i}$,
 $v_{ij} = g^{\beta_{ij}}$ and $w_{ij} = g^{\gamma_{ij}}$, and a row $i > k$ is
 $u_i = g^{\alpha_i}$, $v_{ij} = g^{\beta_{ij}}$ and $w_{ij} = g^{\alpha_i \beta_{ij}}$, with
-$\alpha_i \beta_{ij}$ the product in $\mathbb{Z}/q$.
+$\alpha_i \beta_{ij}$ the product in $\mathbb{Z}/q$. For $s = 0$ there is no row $k$, and $B(A)$
+outputs $A$ on empty families, whatever $X$, $Y$ and $Z$; for $p = 0$ the families $v$ and $w$ are
+empty, and $B(A)$ does not use $Y$ and $Z$.
 
 Source: introduced here; it follows the hybrid argument suggested in [D. Boneh and V. Shoup,
 *A Graduate Course in Applied Cryptography* (Exercise 10.12, p. 427)][boneh2023graduate], with the
@@ -305,10 +264,13 @@ The real multi-DDH experiment draws $\alpha_i, \beta_{ij} \in \mathbb{Z}/q$ for 
 $j < p$ and coins $c \in S$ independently and uniformly, and outputs the distribution of the bit
 $A(u, v, w, c)$ for $u_i = g^{\alpha_i}$, $v_{ij} = g^{\beta_{ij}}$ and
 $w_{ij} = g^{\alpha_i \beta_{ij}}$, where $\alpha_i \beta_{ij}$ is the product in $\mathbb{Z}/q$.
+For $s = 0$ or $p = 0$ the family $w$ is empty, and the experiment coincides with the random
+multi-DDH experiment, in which $w_{ij} = g^{\gamma_{ij}}$ for further independent uniform
+$\gamma_{ij} \in \mathbb{Z}/q$.
 
 Source: the distribution $D$ of [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
-(Exercise 10.11, p. 426, stated there for positive counts and a cyclic group of prime order $q$
-generated by $g$)][boneh2023graduate]. -/
+(Exercise 10.11, p. 426)][boneh2023graduate], stated there for positive counts and a cyclic group
+of prime order $q$ generated by $g$. -/
 noncomputable def multiDDHReal
     (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p → G) → S → Bool) : PMF Bool :=
   (uniformOfFintype ((Fin s → ZMod q) × (Fin s → Fin p → ZMod q) × S)).map fun ω =>
@@ -323,11 +285,12 @@ elements of $G$, indexed by $i < s$ and $j < p$, and coins in a finite nonempty 
 The random multi-DDH experiment draws $\alpha_i, \beta_{ij}, \gamma_{ij} \in \mathbb{Z}/q$ for
 $i < s$ and $j < p$ and coins $c \in S$ independently and uniformly, and outputs the distribution
 of the bit $A(u, v, w, c)$ for $u_i = g^{\alpha_i}$, $v_{ij} = g^{\beta_{ij}}$ and
-$w_{ij} = g^{\gamma_{ij}}$.
+$w_{ij} = g^{\gamma_{ij}}$. For $s = 0$ or $p = 0$ the family $w$ is empty, and the experiment
+coincides with the real multi-DDH experiment, in which $w_{ij} = g^{\alpha_i \beta_{ij}}$.
 
 Source: the distribution $R$ of [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
-(Exercise 10.11, p. 426, stated there for positive counts and a cyclic group of prime order $q$
-generated by $g$)][boneh2023graduate]. -/
+(Exercise 10.11, p. 426)][boneh2023graduate], stated there for positive counts and a cyclic group
+of prime order $q$ generated by $g$. -/
 noncomputable def multiDDHRand
     (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p → G) → S → Bool) : PMF Bool :=
   (uniformOfFintype
@@ -346,7 +309,8 @@ multi-DDH experiment for $g$ with exponents in $\mathbb{Z}/q$: for $\alpha_i, \b
 $u_i = g^{\alpha_i}$ and $v_{ij} = g^{\beta_{ij}}$ in both, and $w_{ij} = g^{\alpha_i \beta_{ij}}$
 in the real one and $w_{ij} = g^{\gamma_{ij}}$ in the random one, where a power $g^a$ with
 $a \in \mathbb{Z}/q$ means $g^{\bar a}$ for the representative $\bar a$ of $a$ in
-$\{0, \dots, q - 1\}$.
+$\{0, \dots, q - 1\}$. For $s = 0$ or $p = 0$ the family $w$ is empty, the two experiments
+coincide, and the advantage is $0$.
 
 Source: the advantage $\mathrm{Distadv}[A, D, R]$ of [D. Boneh and V. Shoup, *A Graduate Course in
 Applied Cryptography* (Exercise 10.11, p. 426)][boneh2023graduate], defined in [D. Boneh and
@@ -360,20 +324,20 @@ variable (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p →
 
 -- The `k`-th hybrid, as an average: rows `i < k` random, rows `i ≥ k` real.
 private noncomputable def hybrid (k : ℕ) : ℝ :=
-  avg (Fin s → ZMod q) fun α => avg (Fin s → Fin p → ZMod q) fun β =>
-    avg (Fin s → Fin p → ZMod q) fun γ => avg S fun c =>
+  𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
+    𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
       if D (fun i => gpow g (α i)) (fun i j => gpow g (β i j))
         (fun i j => if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c then 1 else 0
 
 private theorem winProb_multiDDHReal : winProb (multiDDHReal q g D) = hybrid q g D 0 := by
-  simp only [multiDDHReal, winProb_map_uniformOfFintype, avg_prod, hybrid, Nat.not_lt_zero,
-    ite_false, avg_const]
+  simp only [multiDDHReal, winProb_map_uniformOfFintype, ← Finset.univ_product_univ,
+    Finset.expect_product, hybrid, Nat.not_lt_zero, ite_false, Fintype.expect_const]
 
 private theorem winProb_multiDDHRand : winProb (multiDDHRand q g D) = hybrid q g D s := by
-  simp only [multiDDHRand, winProb_map_uniformOfFintype, avg_prod, hybrid, Fin.is_lt, ite_true]
+  simp only [multiDDHRand, winProb_map_uniformOfFintype, ← Finset.univ_product_univ,
+    Finset.expect_product, hybrid, Fin.is_lt, ite_true]
 
 end Experiments
-
 
 /-! ### The reduction runs the hybrids -/
 
@@ -382,22 +346,15 @@ section Reduction
 variable {G : Type*} [CommGroup G] [Fintype G] {q : ℕ} [Fact q.Prime] {g : G} {s p : ℕ}
   {S : Type*} [Fintype S] [Nonempty S]
 
--- Averages of indicators lie in `[0, 1]`.
-private theorem ite_nonneg' (b : Prop) [Decidable b] : (0 : ℝ) ≤ if b then 1 else 0 := by
-  split_ifs <;> norm_num
-
-private theorem ite_le_one' (b : Prop) [Decidable b] : (if b then 1 else 0 : ℝ) ≤ 1 := by
-  split_ifs <;> norm_num
-
 omit [Nonempty S] in
 -- In the real DDH experiment, the reduction with hybrid index `k < s` runs hybrid `k`.
-private theorem avg_real_eq_hybrid (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
+private theorem expect_real_eq_hybrid (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
     (hcard : Fintype.card G = q)
     (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p → G) → S → Bool)
     (k : Fin (max s 1)) (hk : (k : ℕ) < s) :
-    (avg (ZMod q) fun x => avg (ZMod q) fun y => avg (Fin p → ZMod q × ZMod q) fun στ =>
-      avg (Fin s → ZMod q) fun α => avg (Fin s → Fin p → ZMod q) fun β =>
-        avg (Fin s → Fin p → ZMod q) fun γ => avg S fun c =>
+    (𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 στ : Fin p → ZMod q × ZMod q,
+      𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
+        𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
           if ddhOfMultiDDH q g D (gpow g x) (gpow g y) (gpow g (x * y)) (k, στ, α, β, γ, c)
           then 1 else 0) = hybrid q g D k := by
   have hg : g ^ q = 1 := hcard ▸ pow_card_eq_one
@@ -405,8 +362,8 @@ private theorem avg_real_eq_hybrid (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
   have hk' (i : Fin s) : (i : ℕ) = k ↔ i = k' := by simp [k', Fin.ext_iff]
   have hkk : (k' : ℕ) = k := rfl
   let F (x : ZMod q) (pr : Fin p → G × G) : ℝ :=
-    avg (Fin s → ZMod q) fun α => avg (Fin s → Fin p → ZMod q) fun β =>
-      avg (Fin s → Fin p → ZMod q) fun γ => avg S fun c =>
+    𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
+      𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
         if D (fun i => if (i : ℕ) = k then gpow g x else gpow g (α i))
           (fun i j => if (i : ℕ) = k then (pr j).1 else gpow g (β i j))
           (fun i j => if (i : ℕ) = k then (pr j).2
@@ -415,11 +372,11 @@ private theorem avg_real_eq_hybrid (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
     if D (fun i => gpow g (α i)) (fun i j => gpow g (β i j))
       (fun i j => if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c then 1 else 0
   have step (x y : ZMod q) :
-      (avg (Fin p → ZMod q × ZMod q) fun στ => F x fun j =>
+      (𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
         (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
           gpow (gpow g x) (στ j).1 * gpow (gpow g (x * y)) (στ j).2)) =
-        avg (Fin p → ZMod q) fun r => F x fun j => (gpow g (r j), gpow (gpow g x) (r j)) := by
-    refine avg_pi_comp_eq_of_map_eq (φ := fun st : ZMod q × ZMod q =>
+        𝔼 r : Fin p → ZMod q, F x fun j => (gpow g (r j), gpow (gpow g x) (r j)) := by
+    refine expect_pi_comp_eq_of_map_eq (φ := fun st : ZMod q × ZMod q =>
       (gpow g st.1 * gpow (gpow g y) st.2, gpow (gpow g x) st.1 * gpow (gpow g (x * y)) st.2))
       (ψ := fun r : ZMod q => (gpow g r, gpow (gpow g x) r)) ?_ p (F x)
     have h := congrArg (PMF.map fun t : G × G × G => (t.2.1, t.2.2))
@@ -455,28 +412,28 @@ private theorem avg_real_eq_hybrid (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
       · subst hi; simp [hkk, gpow_mul hg]
       · simp [(hk' i).not.2 hi, Function.update_of_ne hi]
     simp only [Ψ, hU, hV, hW]
-  calc _ = avg (ZMod q) fun x => avg (ZMod q) fun _ => avg (Fin p → ZMod q) fun r =>
+  calc _ = 𝔼 x : ZMod q, 𝔼 _ : ZMod q, 𝔼 r : Fin p → ZMod q,
         F x fun j => (gpow g (r j), gpow (gpow g x) (r j)) := by
         congr 1; funext x; congr 1; funext y; exact step x y
-    _ = avg (ZMod q) fun x => avg (Fin p → ZMod q) fun r =>
+    _ = 𝔼 x : ZMod q, 𝔼 r : Fin p → ZMod q,
         F x fun j => (gpow g (r j), gpow (gpow g x) (r j)) := by
-        congr 1; funext x; exact avg_const _
-    _ = avg (ZMod q) fun x => avg (Fin p → ZMod q) fun r => avg (Fin s → ZMod q) fun α =>
-        avg (Fin s → Fin p → ZMod q) fun β => avg (Fin s → Fin p → ZMod q) fun γ =>
-          avg S fun c => Ψ (Function.update α k' x) (Function.update β k' r) γ c := by
+        congr 1; funext x; exact Fintype.expect_const _
+    _ = 𝔼 x : ZMod q, 𝔼 r : Fin p → ZMod q, 𝔼 α : Fin s → ZMod q,
+        𝔼 β : Fin s → Fin p → ZMod q, 𝔼 γ : Fin s → Fin p → ZMod q,
+          𝔼 c : S, Ψ (Function.update α k' x) (Function.update β k' r) γ c := by
         simp only [F, hpt]
-    _ = hybrid q g D k := avg_reparam₂ k' Ψ
+    _ = hybrid q g D k := expect_reparam₂ k' Ψ
 
 -- In the random DDH experiment, the reduction with hybrid index `k < s` runs hybrid `k + 1`,
 -- except when the random triple is a Diffie–Hellman triple, which has probability `1 / q`.
-private theorem abs_avg_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
+private theorem abs_expect_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
     (hcard : Fintype.card G = q)
     (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p → G) → S → Bool)
     (k : Fin (max s 1)) (hk : (k : ℕ) < s) :
-    |(avg (ZMod q) fun x => avg (ZMod q) fun y => avg (ZMod q) fun z =>
-      avg (Fin p → ZMod q × ZMod q) fun στ => avg (Fin s → ZMod q) fun α =>
-        avg (Fin s → Fin p → ZMod q) fun β => avg (Fin s → Fin p → ZMod q) fun γ =>
-          avg S fun c =>
+    |(𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q,
+      𝔼 στ : Fin p → ZMod q × ZMod q, 𝔼 α : Fin s → ZMod q,
+        𝔼 β : Fin s → Fin p → ZMod q, 𝔼 γ : Fin s → Fin p → ZMod q,
+          𝔼 c : S,
             if ddhOfMultiDDH q g D (gpow g x) (gpow g y) (gpow g z) (k, στ, α, β, γ, c)
             then 1 else 0) - hybrid q g D (k + 1)| ≤ 1 / q := by
   set k' : Fin s := ⟨k, hk⟩ with hk'def
@@ -485,30 +442,31 @@ private theorem abs_avg_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.zpo
   have hinj : Function.Injective (gpow g : ZMod q → G) := fun a b hab =>
     (gpowEquiv hgen hcard).injective (by simpa only [gpowEquiv_apply] using hab)
   let F (x : ZMod q) (pr : Fin p → G × G) : ℝ :=
-    avg (Fin s → ZMod q) fun α => avg (Fin s → Fin p → ZMod q) fun β =>
-      avg (Fin s → Fin p → ZMod q) fun γ => avg S fun c =>
+    𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
+      𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
         if D (fun i => if (i : ℕ) = k then gpow g x else gpow g (α i))
           (fun i j => if (i : ℕ) = k then (pr j).1 else gpow g (β i j))
           (fun i j => if (i : ℕ) = k then (pr j).2
             else if (i : ℕ) < k then gpow g (γ i j) else gpow g (α i * β i j)) c then 1 else 0
   have hF0 (x : ZMod q) (pr : Fin p → G × G) : 0 ≤ F x pr :=
-    avg_nonneg fun _ => avg_nonneg fun _ => avg_nonneg fun _ => avg_nonneg fun _ =>
-      ite_nonneg' _
+    expect_nonneg fun _ _ => expect_nonneg fun _ _ => expect_nonneg fun _ _ =>
+      expect_nonneg fun _ _ => ite_nonneg zero_le_one le_rfl
   have hF1 (x : ZMod q) (pr : Fin p → G × G) : F x pr ≤ 1 :=
-    avg_le_one fun _ => avg_le_one fun _ => avg_le_one fun _ => avg_le_one fun _ =>
-      ite_le_one' _
+    expect_le univ_nonempty fun _ _ => expect_le univ_nonempty fun _ _ =>
+      expect_le univ_nonempty fun _ _ => expect_le univ_nonempty fun _ _ =>
+        ite_le_one le_rfl zero_le_one
   let K (x : ZMod q) : ℝ :=
-    avg (Fin p → ZMod q × ZMod q) fun bc => F x fun j => (gpow g (bc j).1, gpow g (bc j).2)
+    𝔼 bc : Fin p → ZMod q × ZMod q, F x fun j => (gpow g (bc j).1, gpow g (bc j).2)
   let Ψ (α : Fin s → ZMod q) (β γ : Fin s → Fin p → ZMod q) (c : S) : ℝ :=
     if D (fun i => gpow g (α i)) (fun i j => gpow g (β i j))
       (fun i j => if (i : ℕ) < k + 1 then gpow g (γ i j) else gpow g (α i * β i j)) c
     then 1 else 0
   -- For a triple that is not a Diffie–Hellman triple, the rerandomized pairs are uniform.
   have step (x y z : ZMod q) (hz : z ≠ x * y) :
-      (avg (Fin p → ZMod q × ZMod q) fun στ => F x fun j =>
+      (𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
         (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
           gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) = K x := by
-    refine avg_pi_comp_eq_of_map_eq (φ := fun st : ZMod q × ZMod q =>
+    refine expect_pi_comp_eq_of_map_eq (φ := fun st : ZMod q × ZMod q =>
       (gpow g st.1 * gpow (gpow g y) st.2, gpow (gpow g x) st.1 * gpow (gpow g z) st.2))
       (ψ := fun bc : ZMod q × ZMod q => (gpow g bc.1, gpow g bc.2)) ?_ p (F x)
     have hnot : ¬ IsDHTriple q g (gpow g x) (gpow g y) (gpow g z) := by
@@ -523,20 +481,22 @@ private theorem abs_avg_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.zpo
       ext <;> simp
     rw [hu]
     exact (rerandomize_spec hgen hcard).2.1 _ _ _ hnot
-  have hK0 (x : ZMod q) : 0 ≤ K x := avg_nonneg fun _ => hF0 _ _
-  have hK1 (x : ZMod q) : K x ≤ 1 := avg_le_one fun _ => hF1 _ _
+  have hK0 (x : ZMod q) : 0 ≤ K x := expect_nonneg fun _ _ => hF0 _ _
+  have hK1 (x : ZMod q) : K x ≤ 1 := expect_le univ_nonempty fun _ _ => hF1 _ _
   have hbound (x y z : ZMod q) :
-      |(avg (Fin p → ZMod q × ZMod q) fun στ => F x fun j =>
+      |(𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
         (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
           gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) - K x| ≤
         if z = x * y then 1 else 0 := by
     by_cases hz : z = x * y
     · have hite : (if z = x * y then (1 : ℝ) else 0) = 1 := by simp [hz]
       rw [hite]
-      have h0 := avg_nonneg (Ω := Fin p → ZMod q × ZMod q) fun στ => hF0 x fun j =>
+      have h0 := expect_nonneg (s := (univ : Finset (Fin p → ZMod q × ZMod q))) fun στ _ =>
+        hF0 x fun j =>
         (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
           gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)
-      have h1 := avg_le_one (Ω := Fin p → ZMod q × ZMod q) fun στ => hF1 x fun j =>
+      have h1 := expect_le (s := (univ : Finset (Fin p → ZMod q × ZMod q))) univ_nonempty
+        fun στ _ => hF1 x fun j =>
         (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
           gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)
       exact abs_sub_le_iff.2 ⟨by linarith [hK0 x], by linarith [hK1 x]⟩
@@ -577,32 +537,33 @@ private theorem abs_avg_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.zpo
         · have : ¬ (i : ℕ) < k + 1 := by omega
           simp [hlt, this]
     simp only [Ψ, hU, hV, hW]
-  have hKavg : (avg (ZMod q) fun x => K x) = hybrid q g D (k + 1) := by
-    have hsplit (x : ZMod q) : K x = avg (Fin p → ZMod q) fun b => avg (Fin p → ZMod q) fun e =>
+  have hKavg : (𝔼 x : ZMod q, K x) = hybrid q g D (k + 1) := by
+    have hsplit (x : ZMod q) : K x = 𝔼 b : Fin p → ZMod q, 𝔼 e : Fin p → ZMod q,
         F x fun j => (gpow g (b j), gpow g (e j)) := by
-      rw [← avg_prod (fun be : (Fin p → ZMod q) × (Fin p → ZMod q) =>
-        F x fun j => (gpow g (be.1 j), gpow g (be.2 j)))]
-      exact avg_equiv (Equiv.arrowProdEquivProdArrow (Fin p) (fun _ => ZMod q)
-        (fun _ => ZMod q)) fun be => F x fun j => (gpow g (be.1 j), gpow g (be.2 j))
+      rw [← Finset.expect_product' univ univ fun (b e : Fin p → ZMod q) =>
+        F x fun j => (gpow g (b j), gpow g (e j)), Finset.univ_product_univ]
+      exact Fintype.expect_equiv (Equiv.arrowProdEquivProdArrow (Fin p) (fun _ => ZMod q)
+        (fun _ => ZMod q)) _ _ fun _ => rfl
     simp only [hsplit, F, hpt]
-    exact avg_reparam₃ k' Ψ
-  calc _ = |avg (ZMod q) fun x => avg (ZMod q) fun y => avg (ZMod q) fun z =>
-        (avg (Fin p → ZMod q × ZMod q) fun στ => F x fun j =>
+    exact expect_reparam₃ k' Ψ
+  calc _ = |𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q,
+        ((𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
           (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
-            gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) - K x| := by
+            gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) - K x)| := by
         rw [← hKavg]
-        simp only [avg_sub, avg_const]
+        simp only [Finset.expect_sub_distrib, Fintype.expect_const]
         rfl
-    _ ≤ avg (ZMod q) fun x => avg (ZMod q) fun y => avg (ZMod q) fun z =>
-        |(avg (Fin p → ZMod q × ZMod q) fun στ => F x fun j =>
+    _ ≤ 𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q,
+        |(𝔼 στ : Fin p → ZMod q × ZMod q, F x fun j =>
           (gpow g (στ j).1 * gpow (gpow g y) (στ j).2,
             gpow (gpow g x) (στ j).1 * gpow (gpow g z) (στ j).2)) - K x| :=
-        (abs_avg_le _).trans (avg_mono fun x => (abs_avg_le _).trans (avg_mono fun y =>
-          abs_avg_le _))
-    _ ≤ avg (ZMod q) fun x => avg (ZMod q) fun y => avg (ZMod q) fun z =>
+        (abs_expect_le _ _).trans (expect_le_expect fun x _ => (abs_expect_le _ _).trans
+          (expect_le_expect fun y _ => abs_expect_le _ _))
+    _ ≤ 𝔼 x : ZMod q, 𝔼 y : ZMod q, 𝔼 z : ZMod q,
         if z = x * y then 1 else 0 :=
-        avg_mono fun x => avg_mono fun y => avg_mono fun z => hbound x y z
-    _ = 1 / q := by simp only [avg_ite_eq, avg_const]
+        expect_le_expect fun x _ => expect_le_expect fun y _ => expect_le_expect fun z _ =>
+          hbound x y z
+    _ = 1 / q := by simp only [expect_ite_eq_one_div, Fintype.expect_const]
 
 omit [Fintype G] in
 -- The success probabilities of the reduction in the two DDH experiments, averaged over the
@@ -610,43 +571,44 @@ omit [Fintype G] in
 private theorem winProb_ddhReal_ddhOfMultiDDH
     (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p → G) → S → Bool) :
     winProb (ElGamal.ddhReal q g (ddhOfMultiDDH q g D)) =
-      avg (Fin (max s 1)) fun k => avg (ZMod q) fun x => avg (ZMod q) fun y =>
-        avg (Fin p → ZMod q × ZMod q) fun στ => avg (Fin s → ZMod q) fun α =>
-          avg (Fin s → Fin p → ZMod q) fun β => avg (Fin s → Fin p → ZMod q) fun γ =>
-            avg S fun c =>
+      𝔼 k : Fin (max s 1), 𝔼 x : ZMod q, 𝔼 y : ZMod q,
+        𝔼 στ : Fin p → ZMod q × ZMod q, 𝔼 α : Fin s → ZMod q,
+          𝔼 β : Fin s → Fin p → ZMod q, 𝔼 γ : Fin s → Fin p → ZMod q,
+            𝔼 c : S,
               if ddhOfMultiDDH q g D (gpow g x) (gpow g y) (gpow g (x * y)) (k, στ, α, β, γ, c)
               then 1 else 0 := by
   rw [ElGamal.ddhReal, winProb_map_uniformOfFintype]
-  simp only [avg_prod]
-  exact avg_swap₃ _
+  simp only [← Finset.univ_product_univ, Finset.expect_product]
+  exact expect_swap₃ _
 
 omit [Fintype G] in
 private theorem winProb_ddhRand_ddhOfMultiDDH
     (D : (Fin s → G) → (Fin s → Fin p → G) → (Fin s → Fin p → G) → S → Bool) :
     winProb (ElGamal.ddhRand q g (ddhOfMultiDDH q g D)) =
-      avg (Fin (max s 1)) fun k => avg (ZMod q) fun x => avg (ZMod q) fun y =>
-        avg (ZMod q) fun z => avg (Fin p → ZMod q × ZMod q) fun στ =>
-          avg (Fin s → ZMod q) fun α => avg (Fin s → Fin p → ZMod q) fun β =>
-            avg (Fin s → Fin p → ZMod q) fun γ => avg S fun c =>
+      𝔼 k : Fin (max s 1), 𝔼 x : ZMod q, 𝔼 y : ZMod q,
+        𝔼 z : ZMod q, 𝔼 στ : Fin p → ZMod q × ZMod q,
+          𝔼 α : Fin s → ZMod q, 𝔼 β : Fin s → Fin p → ZMod q,
+            𝔼 γ : Fin s → Fin p → ZMod q, 𝔼 c : S,
               if ddhOfMultiDDH q g D (gpow g x) (gpow g y) (gpow g z) (k, στ, α, β, γ, c)
               then 1 else 0 := by
   rw [ElGamal.ddhRand, winProb_map_uniformOfFintype]
-  simp only [avg_prod]
-  exact avg_swap₄ _
+  simp only [← Finset.univ_product_univ, Finset.expect_product]
+  exact expect_swap₄ _
 
 -- The telescoping step of the hybrid argument with a uniform hybrid index.
 private theorem abs_telescope_le {s : ℕ} (hs : 0 < s) (h : ℕ → ℝ) (Q : Fin (max s 1) → ℝ)
     {ε : ℝ} (hQ : ∀ k : Fin (max s 1), |Q k - h (k + 1)| ≤ ε) :
-    |(h 0 - h s) - s * ((avg (Fin (max s 1)) fun k => h k) - avg (Fin (max s 1)) Q)| ≤ s * ε := by
+    |(h 0 - h s) - s * ((𝔼 k : Fin (max s 1), h k) - 𝔼 k, Q k)| ≤ s * ε := by
   have hmax : max s 1 = s := max_eq_left hs
   have hcardk : (Fintype.card (Fin (max s 1)) : ℝ) = s := by simp [hmax]
-  have e1 : (s : ℝ) * ((avg (Fin (max s 1)) fun k => h k) - avg (Fin (max s 1)) Q) =
+  have e1 : (s : ℝ) * ((𝔼 k : Fin (max s 1), h k) - 𝔼 k, Q k) =
       ∑ k : Fin (max s 1), (h k - Q k) := by
-    rw [avg, avg, hcardk, ← sub_div, mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hs.ne'),
+    rw [Fintype.expect_eq_sum_div_card, Fintype.expect_eq_sum_div_card, hcardk, ← sub_div,
+      mul_div_cancel₀ _ (Nat.cast_ne_zero.2 hs.ne'),
       Finset.sum_sub_distrib]
   have e2 : ∑ k : Fin (max s 1), (h k - h (k + 1)) = h 0 - h s := by
     rw [Fin.sum_univ_eq_sum_range (fun i => h i - h (i + 1)), Finset.sum_range_sub', hmax]
-  have e3 : (h 0 - h s) - s * ((avg (Fin (max s 1)) fun k => h k) - avg (Fin (max s 1)) Q) =
+  have e3 : (h 0 - h s) - s * ((𝔼 k : Fin (max s 1), h k) - 𝔼 k, Q k) =
       ∑ k : Fin (max s 1), (Q k - h (k + 1)) := by
     rw [e1, ← e2, ← Finset.sum_sub_distrib]
     exact Finset.sum_congr rfl fun k _ => by ring
@@ -668,13 +630,13 @@ private theorem abs_sub_sub_mul_le (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
   · simp
   have hmax : max s 1 = s := max_eq_left hs
   have hR : winProb (ElGamal.ddhReal q g (ddhOfMultiDDH q g D)) =
-      avg (Fin (max s 1)) fun k => hybrid q g D k := by
+      𝔼 k : Fin (max s 1), hybrid q g D k := by
     rw [winProb_ddhReal_ddhOfMultiDDH]
-    exact congrArg (avg (Fin (max s 1))) (funext fun k =>
-      avg_real_eq_hybrid hgen hcard D k (k.is_lt.trans_eq hmax))
+    exact congrArg Finset.univ.expect (funext fun k =>
+      expect_real_eq_hybrid hgen hcard D k (k.is_lt.trans_eq hmax))
   rw [hR, winProb_ddhRand_ddhOfMultiDDH, ← mul_one_div (s : ℝ)]
   exact abs_telescope_le hs (hybrid q g D) _ fun k =>
-    abs_avg_rand_sub_hybrid_le hgen hcard D k (k.is_lt.trans_eq hmax)
+    abs_expect_rand_sub_hybrid_le hgen hcard D k (k.is_lt.trans_eq hmax)
 
 -- The bound in each group: the multi-DDH advantage is at most `s` times the DDH advantage of
 -- the reduction, plus `s / q`.
@@ -693,7 +655,6 @@ theorem multiDDHAdvantage_le (hgen : ∀ x : G, x ∈ Subgroup.zpowers g)
   exact hadd.trans (by unfold winProb at h ⊢; linarith)
 
 end Reduction
-
 
 /-! ### Families of groups -/
 
@@ -832,7 +793,7 @@ and $w_{ij} = g^{\alpha_i \beta_{ij}}$. Then:
 
 1. for all $n$, every $d$ that $\mathrm{setup}_n$ can produce and every multi-DDH distinguisher $A$,
    the multi-DDH advantage of $A$ is at most $s(n)$ times the DDH advantage of $B(A)$, plus
-   $s(n)/q_{n,d}$;
+   $s(n)/q_{n,d}$; for $s(n) = 0$ this says that the multi-DDH advantage of $A$ is $0$;
 2. suppose that $s(n) \le n^e$ for some $e \in \mathbb{N}$ and all large $n$, as for a polynomial
    count, and that $1/q_{n,d} \le b(n)$ for a negligible function $b$, every $n$ and every $d$ that
    $\mathrm{setup}_n$ can produce. Take any class of admissible families $(A_n)_n$ of multi-DDH
