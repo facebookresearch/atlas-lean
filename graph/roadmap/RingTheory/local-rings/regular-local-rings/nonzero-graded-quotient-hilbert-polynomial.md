@@ -24,8 +24,8 @@ This polynomial has degree strictly less than $d-1$, or is zero if $d=1$.
 - Define graded ideals and graded quotient rings.
 - Define multivariate polynomial rings and their grading by total degree.
 - Prove that the numerical polynomial of $k[X_1, \ldots, X_d]$ is
-  $n \mapsto \binom{n-1+d}{d-1}$ for $d \geq 1$.
-- Prove the degree assertion for $d=0$.
+  $n \mapsto \binom{n-1+d}{d-1}$ for $d \geq 1$ (Stacks, proof of Lemma 10.58.10, tag 00K3).
+- Prove that for $d=0$ the numerical polynomial $n \mapsto \dim_k(M_n)$ is zero (Stacks, Lemma 10.58.10, tag 00K3).
 
 ## Sources
 
