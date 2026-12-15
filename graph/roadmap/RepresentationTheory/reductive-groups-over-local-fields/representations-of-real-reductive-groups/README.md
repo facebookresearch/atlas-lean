@@ -8,6 +8,8 @@ Admissible representations of real reductive groups such as U(p, q): Harish-Chan
 - [Characters, principal series and the Langlands classification for real reductive groups](principal-series-of-real-reductive-groups.md)
 - [Casselman–Wallach globalization theorem](casselman-wallach-globalization.md)
 - [Continuous extension of (g, K)-maps into smooth Fréchet representations](extension-of-gk-maps-to-smooth-frechet-representations.md)
+- [SF-representations as non-degenerate Schwartz algebra modules](sf-representations-as-schwartz-algebra-modules.md)
+- [Lifting (g, K)-maps from a Harish-Chandra module into SF-representations](lifting-gk-maps-into-sf-representations.md)
 - [Discrete series representations and formal degrees](discrete-series-and-formal-degrees.md)
 - [Harish-Chandra's classification of the discrete series](harish-chandra-discrete-series-classification.md)
 - [Blattner's formula](blattner-formula.md)

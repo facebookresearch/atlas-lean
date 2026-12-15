@@ -40,16 +40,6 @@ is assumed to lie in the Casselman–Wallach category.
      hence Fréchet, subspace $T(V^\infty)$ of $E$, and a topological isomorphism by the open mapping
      theorem.
 
-A good expansion has a statement page for the extension theorem and separate pages for its three
-proof inputs: the continuous action of $\mathcal{S}(G)$ on SF-representations (Bernstein–Krötz,
-Proposition 2.20), the lifting isomorphism (Bernstein–Krötz, Proposition 11.2) and Casselman's
-closed-range theorem (Casselman 1989, p. 386). The notions they use, the Schwartz algebra
-$\mathcal{S}(G)$, F- and SF-representations and $\mathcal{S}(G)$-representations, get definition
-pages, which are not proof inputs. The isotypic projections and the correspondence between closed
-invariant subspaces and submodules are on the pages linked below; the open mapping theorem for
-Fréchet spaces is standard. Each page cites the sources below with locators. Casselman's Corollary
-10.5 is printed with its hypothesis on the target, not on the source, and is not used.
-
 ## Depends on
 
 - [Casselman–Wallach globalization theorem](casselman-wallach-globalization.md), for the globalization $V^\infty$ and smooth Fréchet representations of moderate growth
@@ -59,6 +49,16 @@ Fréchet spaces is standard. Each page cites the sources below with locators. Ca
 
 - [Casselman–Wallach globalization theorem](casselman-wallach-globalization.md), for the realization of $V^\infty$ as a quotient of $\mathcal{S}(G)^k$ by a closed submodule, used in the lifting isomorphism
 - [Harish-Chandra modules](harish-chandra-modules.md), for the finite length of the quotients of Harish-Chandra modules (item 1) and the correspondence between the closed $G$-stable subspaces of an admissible representation and the $(\mathfrak{g}, K)$-submodules of its $K$-finite vectors (item 2), used for the closed image and the injectivity of $T$
+- [SF-representations as non-degenerate Schwartz algebra modules](sf-representations-as-schwartz-algebra-modules.md)
+- [Lifting (g, K)-maps from a Harish-Chandra module into SF-representations](lifting-gk-maps-into-sf-representations.md)
+- [Open mapping theorem for Fréchet spaces](../../../Analysis/banach-spaces/duality-and-weak-topologies/f-spaces/open-mapping-frechet.md)
+
+## Expansion
+
+- Prove that every smooth Fréchet representation of $G$ of moderate growth is an SF-representation in the sense of Bernstein and Krötz, for the scale structure of the algebraic norm (Bernstein and Krötz (2014), Lemma 2.10 and Definition 2.14).
+- Prove that the algebraic and the maximal scale structures of a connected real reductive group coincide (Bernstein and Krötz (2014), Lemma 2.1).
+- Prove the lifting isomorphism of [Lifting (g, K)-maps from a Harish-Chandra module into SF-representations](lifting-gk-maps-into-sf-representations.md) when $G$ is not connected, with the scale structure of its algebraic norm (not covered in Bernstein and Krötz (2014), whose Lemma 2.1 and definition of the maximal scale structure assume $G$ connected).
+- Prove that a continuous $G$-map between smooth Fréchet representations of $G$ of moderate growth has closed range when the underlying $(\mathfrak{g}, K)$-module of its image is a Harish-Chandra module of finite length (stated without proof in Casselman (1989), p. 386).
 
 ## Sources
 
