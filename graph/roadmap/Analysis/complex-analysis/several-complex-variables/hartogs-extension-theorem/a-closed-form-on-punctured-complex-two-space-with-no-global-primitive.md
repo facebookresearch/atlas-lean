@@ -27,4 +27,4 @@ Attach the several-variable Cauchy–Riemann criterion on an open set: a real-di
 ## Sources
 
 - Jiří Lebl, [*Tasty Bits of Several Complex Variables*](https://www.jirka.org/scv/scv.pdf#page=140), v4.5 (December 9, 2026), §4.4, Example 4.4.3 and its proof, printed p. 140; bidegree convention in Definition 4.4.1, p. 138, and Hartogs extension in §4.3, Theorem 4.3.1, pp. 135–136.
-- Pinned Physlib: [Cauchy–Riemann in coordinates](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Mathematics/Calculus/Wirtinger/Coordinate.lean#L481-L490): for a real differentiable scalar function on a finite product of complex lines, vanishing of every barred coordinate derivative gives complex differentiability.
+- Pinned Physlib: [Cauchy–Riemann in coordinates](https://github.com/leanprover-community/physlib/blob/7d983883c51c3b2519026b9fff4a1d9d6bc44ad2/Physlib/Mathematics/Calculus/Wirtinger/Coordinate.lean#L480-L490): for a real differentiable scalar function on a finite product of complex lines, vanishing of every barred coordinate derivative gives complex differentiability.
