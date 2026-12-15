@@ -30,10 +30,10 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 
 ## Expansion
 
-- Prove that for a ring spectrum $E$ and a spectrum $X$, setting $X_0 = X$, $K_s = E \wedge X_s$ and $X_{s+1}$ the fiber of $X_s \to K_s$ for all $s \ge 0$ gives an $E_*$-Adams resolution of $X$ (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., §2.2, Lemma 2.2.9).
-- Prove that if $X$ is connective and $E$ satisfies Ravenel's Assumption 2.2.5(a)–(e), then $X$ has an $E$-completion $X \to X_b$, an $E_*$-homology isomorphism to a spectrum with an $E_*$-Adams resolution whose inverse limit is a point, with $X_b = X_{(p)}$ when $\pi_0(E) = \mathbb{Z}_{(p)}$ (cited in Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., §2.2, Theorem 2.2.13, to Adams, Theorem 14.6 and §15).
-- Prove that $BP$ satisfies Assumption 2.2.5(a)–(e) (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., §2.2, Proposition 2.2.6).
-- Prove that for $BP$ the $E$-completion of a bounded-below $p$-local $X$ is $X$ itself, giving convergence to $\pi_{t-s}X$ with $p$-local target (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., §2.2, Theorem 2.2.13 and §4.4, Theorem 4.4.1(b)).
+- Prove that for a ring spectrum $E$ and a spectrum $X$, setting $X_0 = X$, $K_s = E \wedge X_s$ and $X_{s+1}$ the fiber of $X_s \to K_s$ for all $s \ge 0$ gives an $E_*$-Adams resolution of $X$ (Ravenel, Section 2.2, Lemma 2.2.9).
+- Prove that if $X$ is connective and $E$ satisfies Ravenel's Assumption 2.2.5(a)–(e), then $X$ has an $E$-completion $X \to X_b$, an $E_*$-homology isomorphism to a spectrum with an $E_*$-Adams resolution whose inverse limit is a point, with $X_b = X_{(p)}$ when $\pi_0(E) = \mathbb{Z}_{(p)}$ (used without proof in Ravenel, Section 2.2, Theorem 2.2.13, citing Adams, Theorem 14.6 and §15).
+- Prove that $BP$ satisfies Assumption 2.2.5(a)–(e) (Ravenel, Section 2.2, Proposition 2.2.6).
+- Prove that for $E = BP$ and a bounded-below $p$-local spectrum $X$, the map from $X$ to its $BP$-completion is an equivalence (Ravenel, Section 4.4, Theorem 4.4.1(b)).
 
 ## Sources
 

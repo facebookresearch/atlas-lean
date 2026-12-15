@@ -16,10 +16,14 @@ Fix a [spectrum](../stable-homotopy-theory/spectra.md) $E$ and a spectrum $X$ fo
 - [Smash product of spectra](../stable-homotopy-theory/smash-product-of-spectra.md)
 - [Stable homotopy groups](../stable-homotopy-theory/stable-homotopy-groups.md)
 
+## Proof depends on
+
+- None.
+
 ## Expansion
 
-- Define comodules over the Hopf algebroid $(\pi_*(E), E_*(E))$ (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., Appendix 1, Definition A1.1.2).
-- Define $\operatorname{Ext}$ of comodules over a Hopf algebroid (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., Appendix 1, Definition A1.2.3).
+- Define comodules over the Hopf algebroid $(\pi_*(E), E_*(E))$ (Ravenel, Appendix 1, Definition A1.1.2).
+- Define $\operatorname{Ext}$ of comodules over a Hopf algebroid (Ravenel, Appendix 1, Definition A1.2.3).
 
 ## Sources
 

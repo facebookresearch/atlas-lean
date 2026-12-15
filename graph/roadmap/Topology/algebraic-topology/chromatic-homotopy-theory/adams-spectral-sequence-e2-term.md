@@ -14,8 +14,8 @@ Fix a spectrum $E$ satisfying (a) $E$ is a commutative associative ring spectrum
 
 ## Expansion
 
-- Prove that the diagram of an $E_*$-Adams resolution yields an exact couple and hence a spectral sequence with $d_r\colon E_r^{s,t}\to E_r^{s+r,t+r-1}$ (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., §2.1, as cited in §2.2, proof of Theorem 2.2.3(a)).
-- Prove that the cohomology of $\operatorname{Ext}^0(E_*(K_0))\to\operatorname{Ext}^0(E_*(\Sigma K_1))\to\cdots$ is $\operatorname{Ext}(E_*(X))$ (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., Appendix 1, A1.2.4, as cited in §2.2, proof of Theorem 2.2.3(a)).
+- Prove that the diagram of an $E_*$-Adams resolution yields an exact couple and hence a spectral sequence with $d_r\colon E_r^{s,t}\to E_r^{s+r,t+r-1}$ (Ravenel, Section 2.1, 2.1.6–2.1.8).
+- Prove that the cohomology of $\operatorname{Ext}^0(E_*(K_0))\to\operatorname{Ext}^0(E_*(\Sigma K_1))\to\cdots$ is $\operatorname{Ext}(E_*(X))$ (Ravenel, Appendix 1, A1.2.4).
 
 ## Sources
 
