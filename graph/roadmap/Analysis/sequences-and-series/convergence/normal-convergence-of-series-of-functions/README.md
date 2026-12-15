@@ -24,3 +24,4 @@
 ## Uniform convergence of products
 
 - [Uniform convergence tests for products of complex-valued functions](uniform-convergence-tests-for-complex-products.md)
+- [Uniform limit of a uniformly absolutely convergent complex product](uniform-limit-of-an-absolutely-convergent-complex-product.md)
