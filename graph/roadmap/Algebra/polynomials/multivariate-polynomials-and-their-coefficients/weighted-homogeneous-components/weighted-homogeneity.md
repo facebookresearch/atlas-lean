@@ -4,5 +4,5 @@ Let $R$ be a commutative semiring with identity, $I$ a set of variables, $D$ an 
 
 ## Sources
 
-- M. Reid, [*MA4J8 Commutative Algebra*, lectures 12–13](https://mreid.warwick.ac.uk/MA4J8/Lect12-14.txt), 2021–22 course notes, “Hilbert series”, lines 111–127, for the weight of a monomial with positive integer variable degrees in a finitely generated graded algebra. The pinned definition permits any variable set and additive commutative monoid of degrees.
+- M. Reid, [*MA4J8 Commutative Algebra*, lectures 12–13](https://mreid.warwick.ac.uk/MA4J8/Lect12-14.txt), 2021–22 course notes, lines 111–127, for the weight of a monomial with positive integer variable degrees in a finitely generated graded algebra. The pinned definition permits any variable set and additive commutative monoid of degrees.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [MvPolynomial.IsWeightedHomogeneous](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/WeightedHomogeneous.lean#L122 "MvPolynomial.IsWeightedHomogeneous").
