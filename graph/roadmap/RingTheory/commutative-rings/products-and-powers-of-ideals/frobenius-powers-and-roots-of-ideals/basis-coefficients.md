@@ -6,6 +6,8 @@ $$h_i=\sum_{j=1}^N a_{ij}^{q}v_j\quad(a_{ij}\in R).$$
 
 Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th powers. The resulting ideal does not depend on the chosen basis or generating family.
 
+Freeness over the entire subring of $q$th powers is an additional hypothesis.
+
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
@@ -38,4 +40,4 @@ Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th p
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (1 May 2007), §2.1, Proposition 2.5, equation (2) and the remark following it, p. 5; proof, pp. 5–6. Freeness over the entire subring of $q$th powers is an additional hypothesis.
+- M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (1 May 2007), §2.1, Proposition 2.5, equation (2) and the remark following it, p. 5; proof, pp. 5–6.

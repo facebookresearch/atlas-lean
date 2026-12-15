@@ -16,6 +16,10 @@ Here $J^{[p]}$ is the [Frobenius power](bracket-power.md) of $J$. The quantifier
 - [Faithfully flat module](../../../modules/flat-modules-and-exact-tensor-products/faithfully-flat-module.md)
 - [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that an ideal of $R$ is the [contraction of its extension](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) along a faithfully flat ring map $R\to S$ (used in Blickle–Mustață–Smith, §2, notation, arXiv p. 3).
