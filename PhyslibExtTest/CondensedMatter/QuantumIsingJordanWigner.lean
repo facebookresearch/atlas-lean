@@ -85,12 +85,14 @@ example : creation (0 : Fin 1) (fun _ => 1 : Basis 1) 0 = 1 := by
 -- annihilate-empty
 example : annihilation (0 : Fin 1) (0 : Basis 1) 0 = 0 := by
   norm_num [annihilation, majoranaX, majoranaY, pauliXZ_apply, siteMask, prefixMask,
-    Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, dotProduct, Fin.sum_univ_one, single_mask_ne_zero]
+    Matrix.smul_apply, Matrix.add_apply, smul_eq_mul, dotProduct, Fin.sum_univ_one,
+    single_mask_ne_zero]
 
 -- pauli-exclusion
 example : creation (0 : Fin 1) (0 : Basis 1) (fun _ => 1) = 0 := by
   norm_num [creation, majoranaX, majoranaY, pauliXZ_apply, siteMask, prefixMask,
-    Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, dotProduct, Fin.sum_univ_one, val_one, single_mask_sum]
+    Matrix.smul_apply, Matrix.sub_apply, smul_eq_mul, dotProduct, Fin.sum_univ_one, val_one,
+    single_mask_sum]
 
 -- parity-basis
 example : parityProjector 1 false (0 : Basis 1) 0 = 1 ∧

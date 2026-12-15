@@ -19,7 +19,7 @@ import Mathlib.Tactic.NormNum
 
 ## i. Overview
 
-The Hilbert space is the actual finite computational basis of `N` qubits. Pauli and
+The Hilbert space is the finite computational basis of `N` qubits. Pauli and
 Jordan–Wigner operators are complex matrices on this basis, using the existing XZ
 Pauli representation. The bit `0` has spin `Z = +1` and no fermion; the bit `1` has
 spin `Z = -1` and one fermion.
@@ -28,14 +28,14 @@ For the periodic chain, the interaction is `-J X_j X_(j+1)` and the transverse f
 is `-h Z_j`. A chain with `n + 1` sites retains its last-to-first bond, including
 the self-bond at `n = 0` and the two directed bonds at `n = 1`.
 
-## ii. Main results
+## ii. Key results
 
 * `annihilation_creation_car`, `annihilation_car`, `creation_car`: concrete fermion CAR.
 * `annihilation_adjoint`, `occupation_eq`: complex adjoints and the site occupation matrix.
 * `spin_hamiltonian_eq`: the periodic spin Hamiltonian equals the Majorana expression.
 * `parity_hamiltonian`, `spin_hamiltonian_adjoint`: parity conservation and self-adjointness.
 * `sector_boundary`: the even sector has the antiperiodic sign, the odd sector the periodic sign.
-* `parity_block_decomposition`: the two projected blocks reconstruct the physical Hamiltonian.
+* `parity_block_decomposition`: the two projected blocks reconstruct the Hamiltonian.
 
 Diagonalization, the energy spectrum and thermal traces are separate results.
 
@@ -89,11 +89,11 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 noncomputable def majoranaY {N : ℕ} (j : Fin N) : Operator N :=
   Complex.I • pauliXZ (siteMask j) (prefixMask j + siteMask j)
 
-/-- The actual annihilation matrix `(a_j + i b_j) / 2` in the occupation basis. -/
+/-- The annihilation matrix `(a_j + i b_j) / 2` in the occupation basis. -/
 noncomputable def annihilation {N : ℕ} (j : Fin N) : Operator N :=
   (1 / 2 : ℂ) • (majoranaX j + Complex.I • majoranaY j)
 
-/-- The actual creation matrix `(a_j - i b_j) / 2` in the occupation basis. -/
+/-- The creation matrix `(a_j - i b_j) / 2` in the occupation basis. -/
 noncomputable def creation {N : ℕ} (j : Fin N) : Operator N :=
   (1 / 2 : ℂ) • (majoranaX j - Complex.I • majoranaY j)
 
@@ -160,12 +160,12 @@ private lemma majoranaX_core {N : ℕ} (j : Fin N) : majoranaX j = core j false 
 private lemma majoranaY_core {N : ℕ} (j : Fin N) : majoranaY j = Complex.I • core j true := by
   simp [majoranaY, core, stringMask]
 
-/-- Each first Majorana squares to the identity on the actual computational basis. -/
+/-- Each first Majorana squares to the identity on the computational basis. -/
 lemma majoranaX_square {N : ℕ} (j : Fin N) : majoranaX j * majoranaX j = 1 := by
   rw [majoranaX_core, core_square]
   simp
 
-/-- Each second Majorana squares to the identity on the actual computational basis. -/
+/-- Each second Majorana squares to the identity on the computational basis. -/
 lemma majoranaY_square {N : ℕ} (j : Fin N) : majoranaY j * majoranaY j = 1 := by
   rw [majoranaY_core, Matrix.smul_mul, Matrix.mul_smul, smul_smul, core_square]
   simp [Complex.I_mul_I]
@@ -232,7 +232,7 @@ theorem majoranaY_car {N : ℕ} (j k : Fin N) :
     rw [core_swap j k true true hjk]
     simp
 
-/-- The actual annihilation and creation matrices satisfy the mixed fermion CAR.
+/-- The annihilation and creation matrices satisfy the mixed fermion CAR.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, p. 6)][mbeng2024quantumIsing]. -/
@@ -253,7 +253,7 @@ theorem annihilation_creation_car {N : ℕ} (j k : Fin N) :
       by_cases hjk : j = k <;> simp [hjk]
       module
 
-/-- The actual annihilation matrices anticommute.
+/-- The annihilation matrices anticommute.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, p. 6)][mbeng2024quantumIsing]. -/
@@ -271,7 +271,7 @@ theorem annihilation_car {N : ℕ} (j k : Fin N) :
       rw [majoranaX_car, majoranaY_car, majoranaXY_car, majoranaXY_car]
       module
 
-/-- The actual creation matrices anticommute.
+/-- The creation matrices anticommute.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, p. 6)][mbeng2024quantumIsing]. -/
@@ -289,7 +289,7 @@ theorem creation_car {N : ℕ} (j k : Fin N) :
       rw [majoranaX_car, majoranaY_car, majoranaXY_car, majoranaXY_car]
       module
 
-/-- Site occupation is `(1 - Z_j) / 2`, as an equality of actual matrices.
+/-- Site occupation is `(1 - Z_j) / 2`, as an equality of matrices.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, (16), p. 8)][mbeng2024quantumIsing]. -/
@@ -326,14 +326,14 @@ private lemma pauli_adjoint {N : ℕ} (a b : Basis N) :
   · rw [ite_eq_right (fun hh => h (hiff.mp hh)), ite_eq_right h]
     simp
 
-/-- The first Majorana is self-adjoint in the actual computational-basis representation. -/
+/-- The first Majorana is self-adjoint in the computational-basis representation. -/
 lemma majoranaX_adjoint {N : ℕ} (j : Fin N) :
     (majoranaX j).conjTranspose = majoranaX j := by
   unfold majoranaX
   rw [pauli_adjoint, dot_site]
   simp [prefixMask]
 
-/-- The second Majorana is self-adjoint in the actual computational-basis representation. -/
+/-- The second Majorana is self-adjoint in the computational-basis representation. -/
 lemma majoranaY_adjoint {N : ℕ} (j : Fin N) :
     (majoranaY j).conjTranspose = majoranaY j := by
   unfold majoranaY
@@ -372,7 +372,7 @@ lemma parity_adjoint (N : ℕ) : (parity N).conjTranspose = parity N := by
   rw [pauli_adjoint]
   simp
 
-/-- A single spin flip squares to the identity on the actual computational basis. -/
+/-- A single spin flip squares to the identity on the computational basis. -/
 lemma spinX_square {N : ℕ} (j : Fin N) : spinX j * spinX j = 1 := by
   unfold spinX
   rw [pauliXZ_mul]
@@ -385,7 +385,7 @@ lemma spinXX_apply {N : ℕ} (j k : Fin N) (y x : Basis N) :
   rw [pauliXZ_mul]
   simp [pauliXZ_apply]
 
-/-- The actual `Z_j` matrix is diagonal with eigenvalue `(-1)` to the occupation bit. -/
+/-- The `Z_j` matrix is diagonal with eigenvalue `(-1)` to the occupation bit. -/
 lemma spinZ_apply {N : ℕ} (j : Fin N) (y x : Basis N) :
     spinZ j y x = if y = x then (-1 : ℂ) ^ (x j).val else 0 := by
   unfold spinZ
@@ -394,25 +394,36 @@ lemma spinZ_apply {N : ℕ} (j : Fin N) (y x : Basis N) :
 
 /-! ## B. Ising Hamiltonians and parity sectors -/
 
-/-- The open transverse-field Ising Hamiltonian on `n + 1` sites. -/
+/-- On `n + 1` qubits, the open-chain operator
+`-J ∑_{j=0}^{n-1} X_j X_(j+1) - h ∑_{j=0}^n Z_j`, for real coupling `J` and field `h`. -/
 noncomputable def openSpinHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   -(J : ℂ) • (∑ j : Fin n, spinX j.castSucc * spinX j.succ) -
     (h : ℂ) • (∑ j : Fin (n + 1), spinZ j)
 
-/-- The periodic spin Hamiltonian, retaining the last-to-first bond for every `n`.
+/-- On `n + 1` qubits, the periodic operator
+`H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`, for real `J` and `h`.
+The closing bond is retained: `n = 0` includes the self-bond and `n = 1` counts both directed
+bonds of the two-site ring.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§2, (23), p. 9)][mbeng2024quantumIsing]. -/
 noncomputable def spinHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   openSpinHamiltonian n J h - (J : ℂ) • (spinX (Fin.last n) * spinX 0)
 
-/-- The quadratic Majorana Hamiltonian without the last-to-first bond. -/
+/-- On `n + 1` qubits, the operator
+`i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1))`, for real `J` and `h`, where
+`a_j = (∏_{k<j} Z_k) X_j` and `b_j = (∏_{k<j} Z_k) Y_j`. -/
 noncomputable def bulkHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   Complex.I • ((h : ℂ) • (∑ j : Fin (n + 1), majoranaX j * majoranaY j) +
     (J : ℂ) • (∑ j : Fin n, majoranaY j.castSucc * majoranaX j.succ))
 
-/-- The full periodic spin Hamiltonian in Majorana form, with the parity operator
-in the boundary term. -/
+/-- On `n + 1` qubits, the Majorana operator
+`i (h ∑_{j=0}^n a_j b_j + J ∑_{j=0}^{n-1} b_j a_(j+1)) - i J P b_n a₀`, for real `J` and `h`.
+Here `a_j = (∏_{k<j} Z_k) X_j`, `b_j = (∏_{k<j} Z_k) Y_j` and `P = ∏_{k=0}^n Z_k`.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§1, (16)–(20), pp. 8–9;
+§2, (24)–(27), pp. 9–10)][mbeng2024quantumIsing]. -/
 noncomputable def fermionHamiltonian (n : ℕ) (J h : ℝ) : Operator (n + 1) :=
   bulkHamiltonian n J h - (Complex.I * (J : ℂ)) •
     (parity (n + 1) * majoranaY (Fin.last n) * majoranaX 0)
@@ -466,7 +477,7 @@ private lemma prefix_zero (n : ℕ) : prefixMask (0 : Fin (n + 1)) = 0 := by
   simp [prefixMask]
 
 /-- Total fermion parity squares to the identity on the full computational basis. -/
-theorem parity_square (N : ℕ) : parity N * parity N = 1 := by
+lemma parity_square (N : ℕ) : parity N * parity N = 1 := by
   unfold parity
   rw [pauliXZ_mul]
   simp [mask_add_self, pauli_zero]
@@ -513,7 +524,7 @@ private lemma parity_boundary_product (n : ℕ) :
   rw [Matrix.mul_assoc, boundary_product, Matrix.mul_smul]
   simp only [← Matrix.mul_assoc, parity_square, Matrix.one_mul]
 
-/-- The open spin Hamiltonian equals its quadratic Majorana form, as an actual matrix. -/
+/-- The open spin Hamiltonian equals its quadratic Majorana form, as a matrix. -/
 theorem bulk_eq_open (n : ℕ) (J h : ℝ) :
     bulkHamiltonian n J h = openSpinHamiltonian n J h := by
   unfold bulkHamiltonian openSpinHamiltonian
@@ -523,7 +534,7 @@ theorem bulk_eq_open (n : ℕ) (J h : ℝ) :
     ← smul_add, smul_smul, Complex.I_mul_I]
   module
 
-/-- The actual periodic Ising spin Hamiltonian equals its Jordan–Wigner Majorana form,
+/-- The periodic Ising spin Hamiltonian equals its Jordan–Wigner Majorana form,
 including the parity-dependent boundary term.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -564,7 +575,7 @@ theorem parity_hamiltonian (n : ℕ) (J h : ℝ) :
     Finset.mul_sum, Finset.sum_mul]
   simp_rw [parity_spinXX, parity_spinZ]
 
-/-- The actual periodic spin Hamiltonian is self-adjoint for real `J` and `h`. -/
+/-- The periodic spin Hamiltonian is self-adjoint for real `J` and `h`. -/
 theorem spin_hamiltonian_adjoint (n : ℕ) (J h : ℝ) :
     (spinHamiltonian n J h).conjTranspose = spinHamiltonian n J h := by
   unfold spinHamiltonian openSpinHamiltonian
@@ -574,13 +585,13 @@ theorem spin_hamiltonian_adjoint (n : ℕ) (J h : ℝ) :
   simp [Complex.star_def]
 
 /-- The even and odd fermion-parity projectors sum to the identity. -/
-theorem parity_projectors_add (N : ℕ) :
+lemma parity_projectors_add (N : ℕ) :
     parityProjector N false + parityProjector N true = 1 := by
   simp only [parityProjector, Bool.false_eq_true, ↓reduceIte, one_smul, neg_one_smul]
   module
 
 /-- Both fermion-parity projectors are idempotent. -/
-theorem parity_projector_square (N : ℕ) (odd : Bool) :
+lemma parity_projector_square (N : ℕ) (odd : Bool) :
     parityProjector N odd * parityProjector N odd = parityProjector N odd := by
   cases odd <;>
     simp only [parityProjector, Bool.false_eq_true, ↓reduceIte, one_smul, neg_one_smul]
@@ -590,7 +601,7 @@ theorem parity_projector_square (N : ℕ) (odd : Bool) :
   all_goals module
 
 /-- The even and odd parity subspaces are orthogonal. -/
-theorem parity_projectors_mul (N : ℕ) :
+lemma parity_projectors_mul (N : ℕ) :
     parityProjector N false * parityProjector N true = 0 := by
   simp only [parityProjector, Bool.false_eq_true, ↓reduceIte, one_smul, neg_one_smul]
   simp only [Matrix.smul_mul, Matrix.mul_smul, add_mul, mul_add, mul_neg,
@@ -598,7 +609,7 @@ theorem parity_projectors_mul (N : ℕ) :
   module
 
 /-- Total parity acts as `+1` on the even projector and `-1` on the odd projector. -/
-theorem parity_projector_eigen (N : ℕ) (odd : Bool) :
+lemma parity_projector_eigen (N : ℕ) (odd : Bool) :
     parity N * parityProjector N odd =
       (if odd then (-1 : ℂ) else 1) • parityProjector N odd := by
   cases odd <;>
@@ -608,7 +619,7 @@ theorem parity_projector_eigen (N : ℕ) (odd : Bool) :
   all_goals module
 
 /-- The parity projectors are self-adjoint. -/
-theorem parity_projector_adjoint (N : ℕ) (odd : Bool) :
+lemma parity_projector_adjoint (N : ℕ) (odd : Bool) :
     (parityProjector N odd).conjTranspose = parityProjector N odd := by
   cases odd <;> simp [parityProjector, Matrix.conjTranspose_smul,
     Matrix.conjTranspose_add, parity_adjoint]
@@ -624,7 +635,7 @@ private lemma parity_boundary_comm (n : ℕ) :
   rw [boundary_product, Matrix.mul_smul, Matrix.smul_mul]
   simpa only [Matrix.mul_assoc] using congrArg (fun M => (-Complex.I) • M) he
 
-/-- Restricting the actual spin Hamiltonian to a parity projector gives the quadratic
+/-- Restricting the spin Hamiltonian to a parity projector gives the quadratic
 Hamiltonian with the antiperiodic (even) or periodic (odd) fermion boundary sign.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
@@ -643,7 +654,7 @@ theorem sector_boundary (n : ℕ) (J h : ℝ) (odd : Bool) :
   rw [hb]
   cases odd <;> simp [sub_eq_add_neg, neg_smul, smul_neg]
 
-/-- The actual spin Hamiltonian commutes with each parity projector. -/
+/-- The spin Hamiltonian commutes with each parity projector. -/
 lemma hamiltonian_projector_commute (n : ℕ) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       parityProjector (n + 1) odd * spinHamiltonian n J h := by
@@ -654,8 +665,15 @@ lemma hamiltonian_projector_commute (n : ℕ) (J h : ℝ) (odd : Bool) :
       Matrix.mul_one, Matrix.one_mul]
   all_goals rw [parity_hamiltonian]
 
-/-- The physical even/odd Hamiltonian blocks are the projected scalar-boundary
-Hamiltonians, rather than two additional copies of the full Hilbert space. -/
+/-- For every natural `n`, real `J`, `h` and parity `q`, the periodic Ising Hamiltonian on
+`n + 1` qubits satisfies `P_q H P_q = P_q ℍ_q P_q`. Here
+`H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
+`P₀ = (I + ∏ Z_j)/2` projects onto even fermion parity and
+`P₁ = (I - ∏ Z_j)/2` projects onto odd fermion parity. The quadratic Majorana Hamiltonians
+`ℍ₀` and `ℍ₁` have antiperiodic and periodic boundary signs, respectively.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§2, (28)–(33), pp. 10–11)][mbeng2024quantumIsing]. -/
 theorem sector_sandwich (n : ℕ) (J h : ℝ) (odd : Bool) :
     parityProjector (n + 1) odd * spinHamiltonian n J h * parityProjector (n + 1) odd =
       parityProjector (n + 1) odd * sectorHamiltonian n J h odd *
@@ -663,7 +681,13 @@ theorem sector_sandwich (n : ℕ) (J h : ℝ) (odd : Bool) :
   simpa only [Matrix.mul_assoc] using
     congrArg (fun M => parityProjector (n + 1) odd * M) (sector_boundary n J h odd)
 
-/-- The periodic spin Hamiltonian is the sum of its two physical fermion-parity blocks.
+/-- For every natural `n` and real `J`, `h`, the periodic Ising Hamiltonian on `n + 1` qubits
+is `H = P₀ ℍ₀ P₀ + P₁ ℍ₁ P₁`, where
+`H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
+`P₀ = (I + ∏ Z_j)/2` and `P₁ = (I - ∏ Z_j)/2` project onto even and odd fermion parity.
+The quadratic Majorana Hamiltonians `ℍ₀` and `ℍ₁` have antiperiodic and periodic boundary
+signs, respectively. The closing bond includes the one-site self-bond and both directed
+bonds of the two-site ring.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§2, (29)–(33), pp. 10–11)][mbeng2024quantumIsing]. -/
