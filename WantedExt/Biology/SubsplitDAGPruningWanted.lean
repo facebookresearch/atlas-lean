@@ -15,9 +15,8 @@ public import Mathlib.Basic.Real.Basic
 # Per-edge marginal likelihoods and postorder evaluation on a subsplit DAG
 
 This module states the per-edge identity of the generalized pruning algorithm for a subsplit DAG.
-It also defines the product across sites and its edgewise branch-length objective without promoting
-either definition to a theorem. It reuses the rooted topologies, topology weights, transition
-matrices, Felsenstein pruning vectors and marginal partial likelihood vectors from
+It reuses the rooted topologies, topology weights, transition matrices, Felsenstein pruning vectors
+and marginal partial likelihood vectors from
 `Cslib.Bioinformatics.Phylogenetics.SubsplitDAGPruning`.
 
 A `TopologyContext` is a full rooted topology with one subtree removed. The rootward probability
@@ -47,7 +46,7 @@ open Cslib.Bioinformatics.Phylogenetics.FelsensteinPruning
 open Cslib.Bioinformatics.Phylogenetics.SubsplitDAGPruning
 open Cslib.Bioinformatics.Phylogenetics.SubsplitDAGPruning.Topology
 
-universe u v w z
+universe u v w
 
 -- A subsplit, using the ordered pair of its left and right clades.
 abbrev Subsplit (X : Type u) := Finset X × Finset X
@@ -256,44 +255,33 @@ noncomputable def factorizedEdgeLikelihood
       ∑ b, M t s a b * marginalPartialLik P M obs s b) /
     parentCladeProbability L D rootProbability P t s
 
--- The product, across independent sites, of the per-edge marginal likelihoods at branch length
--- `θ`.
-noncomputable def perEdgeCompositeLikelihood
-    {X : Type u} {S : Type v} {Site : Type z} [LinearOrder X] [Fintype S] [Fintype Site]
-    (L : Finset X) (D : Finset (Subsplit X))
-    (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
-    (M : ℝ → Subsplit X → Subsplit X → S → S → ℝ) (obs : Site → X → S → ℝ)
-    (π : Site → S → ℝ) (t s : Subsplit X) (θ : ℝ) : ℝ :=
-  ∏ i, perEdgeMarginalLikelihood L D rootProbability P (M θ) (obs i) (π i) t s
-
--- A branch length is edgewise optimal when it maximizes the per-edge composite likelihood. This is
--- only the one-edge objective; it asserts neither that a maximizer exists nor that sequential edge
--- updates maximize the full likelihood.
-noncomputable def IsEdgewiseOptimalBranchLength
-    {X : Type u} {S : Type v} {Site : Type z} [LinearOrder X] [Fintype S] [Fintype Site]
-    (L : Finset X) (D : Finset (Subsplit X))
-    (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
-    (M : ℝ → Subsplit X → Subsplit X → S → S → ℝ) (obs : Site → X → S → ℝ)
-    (π : Site → S → ℝ) (t s : Subsplit X) (θstar : ℝ) : Prop :=
-  ∀ θ, perEdgeCompositeLikelihood L D rootProbability P M obs π t s θ ≤
-    perEdgeCompositeLikelihood L D rootProbability P M obs π t s θstar
-
 /-- **Per-edge marginal likelihood.**
-Let `D` consist of valid leaf subsplits and ordinary subsplits with two nonempty disjoint clades on
-`L`. Its prior has nonnegative root and child weights supported on `D`: the root weights sum to one,
-and for each clade of each ordinary parent its child weights sum to one. Let `t → s` resolve either
-clade of `t`, with nonzero conditional edge weight and nonzero parent-clade probability.
+Let `L` be a finite taxon set and `D` any finite set of valid subsplits. A leaf in `D` has a
+singleton left clade and empty right clade; an ordinary node has nonempty disjoint clades in the
+canonical order `q.1.min < q.2.min`. The taxa of a node in `D` need not lie in `L`. The root and
+child weights form a nonnegative normalized prior supported on `D`.
 
-For every parameter `θ` and family `M θ` of transition matrices,
+Let `M t s` be an arbitrary real matrix for every ordered pair of subsplits, `π` an arbitrary root
+vector and `obs` arbitrary tip vectors. In the source's notation, `M t s` stands for the transition
+matrix `P(θ(t → s))`. Then
 
-`ℓ(t → s; θ) = r(t)ᵀ M(θ(t → s)) p(s) / P(t)`.
+`ℓ(t → s) = r(t)ᵀ M(t → s) p(s) / P(t)`.
 
-Here `ℓ(t → s; θ)` is the site likelihood averaged under the prior conditioned on full rooted
-`D`-topologies that contain `t → s`; `r(t)` sums each rootward context's partial-likelihood
-vector times its prior weight; `p(s)` is the marginal partial-likelihood vector below `s`; and
-`P(t)` is the total weight of the rootward contexts. These quantities are defined from full
-topologies, so no prior or likelihood factorization is assumed. For the source's branch-length
-reading, only the transition matrix on `t → s` needs to vary with `θ`.
+Here `ℓ(t → s)` is the site likelihood averaged under the prior conditioned on full rooted
+`D`-topologies that contain `t → s`; `r(t)` sums each rootward context's partial-likelihood vector
+times its prior weight; `p(s)` is the marginal partial-likelihood vector below `s`; and `P(t)` is
+the total weight of the rootward contexts. These quantities are defined from full topologies, so no
+prior or likelihood factorization is assumed.
+
+The hypotheses `_ht`, `_hs` and `_hclade` retain the source's edge conditions, and `_hparent`
+retains its nonzero denominator. The algebraic identity needs only `hvalid`, `hprior` and `hchild`:
+if `P(t) = 0`, both quotient definitions are zero; if an edge condition fails, no `D`-topology
+contains `t → s`, its rootward-context set is empty, and both sides are again zero.
+
+The source proves the identity for a DAG built from topologies on `L`, stochastic transition
+matrices, a root distribution and indicator tip vectors. It does not prove the generalization to an
+arbitrary valid node set, real matrices, root vector and tip vectors, or the zero-convention cases;
+these are derived here.
 
 Source: [S.-H. Jun et al., *A topology-marginal composite likelihood via a generalized phylogenetic
 pruning algorithm* (Eqs. (22)–(26), Lemma 3)][jun2023subsplit]. -/
@@ -301,16 +289,15 @@ public theorem_wanted perEdgeMarginalLikelihood_eq_factorized
     {X : Type u} {S : Type v} [LinearOrder X] [Fintype S]
     (L : Finset X) (D : Finset (Subsplit X))
     (rootProbability : Subsplit X → ℝ) (P : Subsplit X → Subsplit X → ℝ)
-    (M : ℝ → Subsplit X → Subsplit X → S → S → ℝ) (obs : X → S → ℝ)
+    (M : Subsplit X → Subsplit X → S → S → ℝ) (obs : X → S → ℝ)
     (π : S → ℝ) (t s : Subsplit X)
     (hvalid : ∀ q ∈ D, IsValidSubsplit q)
     (hprior : IsSubsplitDAGPrior L D rootProbability P)
-    (ht : t ∈ D) (hs : s ∈ D) (hclade : s.1 ∪ s.2 = t.1 ∨ s.1 ∪ s.2 = t.2)
-    (hparent : parentCladeProbability L D rootProbability P t s ≠ 0)
+    (_ht : t ∈ D) (_hs : s ∈ D) (_hclade : s.1 ∪ s.2 = t.1 ∨ s.1 ∪ s.2 = t.2)
+    (_hparent : parentCladeProbability L D rootProbability P t s ≠ 0)
     (hchild : P s t ≠ 0) :
-    ∀ θ : ℝ,
-      perEdgeMarginalLikelihood L D rootProbability P (M θ) obs π t s =
-        factorizedEdgeLikelihood L D rootProbability P (M θ) obs π t s
+    perEdgeMarginalLikelihood L D rootProbability P M obs π t s =
+      factorizedEdgeLikelihood L D rootProbability P M obs π t s
 
 -- A child subsplit resolves one of the two clades of an ordinary parent. Leaf subsplits have no
 -- children.
@@ -347,14 +334,17 @@ noncomputable def postorderPass
     (0 : Subsplit X → S → R)
 
 /-- **All marginal partial likelihood vectors in one postorder pass.**
-Let `D` be a finite set of leaf subsplits and ordinary subsplits with two nonempty disjoint clades;
-the universal-ancestor pair `(X, ∅)` is not treated as an ordinary subsplit. Suppose the
-conditional weight `P(s | t)` vanishes when `s` is not a node of `D`. Then a postorder listing
-all children before their ordinary parents exists, and one fold over any such postorder computes
-`marginalPartialLik P M obs t` at every node `t` of `D`.
+Let `R` be any commutative semiring and `D` a finite set of valid subsplits. Fix arbitrary
+semiring-valued weights `P`, matrices `M` and tip vectors `obs`, together with a map `tip` such that
+every leaf `t ∈ D` is exactly `({tip t}, ∅)`. Suppose `P s t = 0` whenever `t ∈ D` and `s ∉ D`.
+Then a postorder listing all children before their ordinary parents exists, and one fold over any
+such postorder computes `marginalPartialLik P M obs t` at every node `t ∈ D`.
 
-This records the source's postorder dynamic-program consequence separately from Lemma 3. It makes
-the support and leaf-boundary conditions explicit and does not assert a running-time bound.
+This records the source's postorder dynamic-program consequence separately from Lemma 3. The source
+uses real probability weights, transition matrices and fixed tip observations; it does not prove the
+result over an arbitrary commutative semiring, with arbitrary supported weights, matrices and tip
+vectors, or for an arbitrary leaf selector `tip`. Those generalizations are derived here from
+`marginalPartialLik_eq_mul`; no running-time bound is asserted.
 
 Source: [S.-H. Jun et al., *A topology-marginal composite likelihood via a generalized phylogenetic
 pruning algorithm* (Rootward traversal, Eq. (10), Lemma 1)][jun2023subsplit]. -/
