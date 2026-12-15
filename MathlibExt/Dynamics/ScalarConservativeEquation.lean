@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.Deriv.Prod
 public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.ODE.Basic
 
 /-!
 # The scalar conservative equation in the position–velocity plane
@@ -23,13 +24,17 @@ these two equations. Given an antiderivative `V` of `f`, the energy function in 
 is `H(x, y) = y ^ 2 / 2 + V(x)`.
 
 Solutions are functions of time, defined on a set `I` of times, whose derivatives with respect to
-time (derivatives within `I`) exist and satisfy the equations at every time of `I`.
+time exist and satisfy the equations at every time of `I`. These are derivatives *within* `I`
+(`HasDerivWithinAt`), as for Mathlib's `IsIntegralCurveOn`: on an interval, they are the usual
+derivatives, one-sided at an endpoint that belongs to `I`. At a point of `I` that is isolated in
+`I` the condition is vacuous, and on such a set solutions are not unique.
 
 ## Main definitions
 
 * `phaseField f`: the vector field `(x, y) ↦ (y, -f x)` of the first-order system.
 * `IsSolutionOn f I x`: `x` solves `x'' + f(x) = 0` on `I`.
-* `IsPhaseSolutionOn f I γ`: the curve `γ = (x, y)` solves `x' = y`, `y' = -f(x)` on `I`.
+* `IsPhaseSolutionOn f I γ`: the curve `γ = (x, y)` solves `x' = y`, `y' = -f(x)` on `I`; it is
+  Mathlib's `IsIntegralCurveOn` of the vector field `phaseField f`.
 * `IsEquilibrium f p`: the state `p` is a constant solution of the first-order system.
 * `energy V`: the function `H(x, y) = y ^ 2 / 2 + V(x)`.
 
@@ -77,21 +82,25 @@ def IsSolutionOn (f : ℝ → ℝ) (I : Set ℝ) (x : ℝ → ℝ) : Prop :=
 /-- **Solution of the first-order system in the position–velocity plane.** A curve
 `γ : ℝ → ℝ × ℝ`, `γ t = (x t, y t)`, solves the system `x' = y`, `y' = -f(x)` on a set `I` of times
 if, at every time `t ∈ I`, its derivative within `I` is the vector `(y t, -f (x t))` of the
-`phaseField`.
+`phaseField`. This is Mathlib's `IsIntegralCurveOn` of the time-independent vector field
+`phaseField f` (`isPhaseSolutionOn_iff_isIntegralCurveOn`). Derivatives within `I` are the usual
+derivatives on an interval, one-sided at an endpoint that belongs to `I`; at a point isolated in
+`I` the condition is vacuous.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
 (§8.1.1, p. 352; §8.2.4, p. 361)][lebl2026diffyqs]. -/
 def IsPhaseSolutionOn (f : ℝ → ℝ) (I : Set ℝ) (γ : ℝ → ℝ × ℝ) : Prop :=
-  ∀ t ∈ I, HasDerivWithinAt γ (phaseField f (γ t)) I t
+  IsIntegralCurveOn γ (fun _ => phaseField f) I
 
 /-- **Equilibrium of a scalar conservative equation.** A state `p = (x₀, y₀)` of the
 position–velocity plane is an equilibrium of the system `x' = y`, `y' = -f(x)` if the constant
-curve `t ↦ p` solves the system at all times.
+curve `t ↦ p` solves the system at all times: it is a global integral curve (Mathlib's
+`IsIntegralCurve`) of the vector field `phaseField f`.
 
 Source: [J. Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*
 (§8.1.1, p. 353)][lebl2026diffyqs]. -/
 def IsEquilibrium (f : ℝ → ℝ) (p : ℝ × ℝ) : Prop :=
-  IsPhaseSolutionOn f univ fun _ => p
+  IsIntegralCurve (fun _ => p) (fun _ => phaseField f)
 
 /-- **Energy function of a scalar conservative equation.** For `V : ℝ → ℝ`, the energy function
 is `H(x, y) = y ^ 2 / 2 + V(x)`. It is the energy of `x'' + f(x) = 0` when `V` is an antiderivative
@@ -103,6 +112,18 @@ noncomputable def energy (V : ℝ → ℝ) (p : ℝ × ℝ) : ℝ :=
   p.2 ^ 2 / 2 + V p.1
 
 variable {f V : ℝ → ℝ} {I : Set ℝ} {γ : ℝ → ℝ × ℝ}
+
+/-- A solution of the first-order system on `I` is an integral curve on `I` of the vector field
+`phaseField f` in the sense of Mathlib. -/
+theorem isPhaseSolutionOn_iff_isIntegralCurveOn :
+    IsPhaseSolutionOn f I γ ↔ IsIntegralCurveOn γ (fun _ => phaseField f) I :=
+  Iff.rfl
+
+/-- A state is an equilibrium exactly when the constant curve at it solves the first-order system
+at all times. -/
+theorem isEquilibrium_iff_isPhaseSolutionOn_univ {p : ℝ × ℝ} :
+    IsEquilibrium f p ↔ IsPhaseSolutionOn f univ fun _ => p :=
+  isIntegralCurveOn_univ.symm
 
 /-- A curve `γ = (x, y)` solves the first-order system `x' = y`, `y' = -f(x)` on `I` exactly when
 its two coordinate functions have these derivatives within `I` at every time of `I`.
@@ -142,15 +163,14 @@ Derived here, as the critical points of the source (§8.2.4, p. 362: all critica
 theorem isEquilibrium_iff {p : ℝ × ℝ} : IsEquilibrium f p ↔ p.2 = 0 ∧ f p.1 = 0 := by
   constructor
   · intro h
-    have h0 := (h 0 (mem_univ 0)).hasDerivAt Filter.univ_mem
+    have h0 : HasDerivAt (fun _ : ℝ => p) (phaseField f p) 0 := h 0
     have h1 : HasDerivAt (fun _ : ℝ => p) (0 : ℝ × ℝ) 0 := hasDerivAt_const 0 p
     have := h0.unique h1
     simp only [phaseField, Prod.mk_eq_zero, neg_eq_zero] at this
     exact ⟨this.1, this.2⟩
-  · rintro ⟨h₁, h₂⟩ t -
+  · rintro ⟨h₁, h₂⟩ t
     have : phaseField f p = 0 := by simp [phaseField, h₁, h₂]
-    rw [this]
-    exact hasDerivWithinAt_const t univ p
+    simpa [this] using hasDerivAt_const t p
 
 /-- **Derivative of the energy along a solution.** Let `V` be an antiderivative of `f`. If
 `γ = (x, y)` solves the system `x' = y`, `y' = -f(x)` on `I`, then the energy `y ^ 2 / 2 + V(x)`
