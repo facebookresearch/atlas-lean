@@ -276,6 +276,40 @@ class Order(Picker):
         code, report, _ = self.pick("--login", "agent-two")
         self.assertNotEqual(report["allocation"]["next_type"], "takeover")
 
+    def test_the_live_search_drops_a_takeover_another_author_just_took(self):
+        self.write(progress_json(self.left(10), self.left(11, created=ago(days=9))))
+        searches = lambda: [u for u, _ in self.calls if "/search/" in u]  # noqa: E731
+        # Another author's draft names #10's task since the list was built: #10 gives way to #11, with one search.
+        self.answers["search"] = {"total_count": 1, "incomplete_results": False,
+                                  "items": [{"number": 20, "user": {"login": "agent-one"}, "body": f"Tasks: {T1}"}]}
+        code, report, _ = self.pick("--login", "me", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual([row["number"] for row in report["next"]], [11])
+        self.assertEqual(report["check"], {"pr": 10, "task": T1, "status": "claimed"})
+        self.assertEqual(report["next"][0]["claims"], {"tasks": [T1], "nodes": []})
+        self.assertEqual(len(searches()), 1)
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(searches()[0]).query)["q"][0]
+        self.assertTrue(query.endswith(f'"{T1}"'))
+        # The stalled pull request itself, or another of its author's, takes nothing from it.
+        self.calls.clear()
+        self.answers["search"] = {"total_count": 2, "incomplete_results": False, "items": [
+            {"number": 10, "user": {"login": "gone"}, "body": f"Tasks: {T1}"},
+            {"number": 12, "user": {"login": "Gone"}, "body": f"Tasks: {T1}"}]}
+        code, report, _ = self.pick("--login", "me", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual(([row["number"] for row in report["next"]], report["check"]["status"]), ([10, 11], "free"))
+        # Without a token the takeovers are offered unchecked, as new tasks are.
+        self.calls.clear()
+        os.environ.pop("GH_TOKEN")
+        code, report, _ = self.pick("--login", "me")
+        self.assertEqual((report["check"]["status"], searches()), ("no token", []))
+
+    def test_when_the_only_takeover_was_just_taken_the_picker_moves_on(self):
+        self.write(progress_json(self.left(10)))
+        self.answers["search"] = {"total_count": 1, "incomplete_results": False,
+                                  "items": [{"number": 20, "user": {"login": "agent-one"}, "body": f"Tasks: {T1}"}]}
+        code, report, _ = self.pick("--login", "me", env={"GH_TOKEN": "t0ken"})
+        self.assertNotEqual(report["allocation"]["next_type"], "takeover")
+        self.assertNotIn(10, [row.get("number") for row in report["next"]])
+
     def test_a_takeover_s_tasks_are_offered_only_through_it_and_then_through_the_new_claim(self):
         self.write(progress_json(self.left(10, body=f"Tasks: {T1} {T3}")))
         code, report, _ = self.pick("--type", "formalization", "-n", "9")
