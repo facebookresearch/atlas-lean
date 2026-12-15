@@ -26,12 +26,12 @@ Validity here is with respect to the standard interpretation over $\mathbb{N}$, 
 
 ## Expansion
 
-- Prove that every $\Pi^0_1$ set of natural numbers many-one reduces to the set of $\Pi^0_1$ sentences of Peano arithmetic true in the standard model (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
+- Prove that every [$\Pi^0_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) set of natural numbers many-one reduces to the set of $\Pi^0_1$ sentences of [Peano arithmetic](../../../../Logic/first-order-logic/peano-arithmetic-and-robinson-s-q/patheory.md) true in the standard model (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
 - Define the translation $A \mapsto A^{\square\circ}$ from $\Pi^0_1$ formulas of Peano arithmetic to $\mathrm{SL}_{\mathbb{N}}$ formulas (Ito and Tatsuta, 2026, Definitions 4.4 and 5.2).
 - Prove that a $\Pi^0_1$ formula $A$ of Peano arithmetic is valid in the standard model if and only if $A^{\square\circ}$ is valid in the standard interpretation of $\mathrm{SL}_{\mathbb{N}}$ (Ito and Tatsuta, 2026, Theorem 5.4).
 - Prove that the translation $A \mapsto A^{\square\circ}$ is computable (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
-- Prove that finite variable assignments and finite heaps can be coded computably by natural numbers (used without proof in Ito and Tatsuta, 2026, proof of Proposition 7.9, citing Shoenfield, Mathematical Logic, Chapter 6).
-- Prove that the complement of the halting problem is $\Pi^0_1$-definable (used without proof in Ito and Tatsuta, 2026, proof of Corollary 5.5, citing Shoenfield, Mathematical Logic).
+- Prove that finite variable assignments and finite heaps can be coded computably by natural numbers (used without proof in Ito and Tatsuta, 2026, proof of Proposition 7.9, citing Shoenfield, 1967, Chapter 6).
+- Prove that the complement of the [halting problem](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/halts.md) is a [$\Pi^0_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) set (used without proof in Ito and Tatsuta, 2026, proof of Corollary 5.5, citing Shoenfield, 1967).
 
 ## Sources
 
