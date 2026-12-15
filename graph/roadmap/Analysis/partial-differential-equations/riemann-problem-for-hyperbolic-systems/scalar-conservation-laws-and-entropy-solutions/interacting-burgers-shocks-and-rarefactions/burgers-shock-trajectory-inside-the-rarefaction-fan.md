@@ -4,7 +4,7 @@ For Burgers flux $u^2/2$, start with state $-1$ on $(-1,0)$ and state $1$ to eit
 
 $$\xi'(t)=\frac12+\frac{\xi(t)}{2t},\qquad \xi(1)=-1,\qquad \xi(t)=t-2\sqrt t.$$
 
-The upper state is $1$ and the lowest limiting state is $1-2/\sqrt t$. Their difference tends to zero as $t\to\infty$. No point value at the jump is required to define these traces.
+For $t>1$ the profile is $1$ to the left of $\xi(t)$, $x/t$ between $\xi(t)$ and $t$, and $1$ to the right of $t$. Gluing to the preinteraction profile gives a bounded integral weak solution with the original data on $\mathbb R\times(0,T)$ for each $T>1$, with a Lax-admissible shock. The upper state is $1$ and the lowest limiting state is $1-2/\sqrt t$. Their difference tends to zero as $t\to\infty$. No point value at the jump is required to define these traces.
 
 ## Depends on
 

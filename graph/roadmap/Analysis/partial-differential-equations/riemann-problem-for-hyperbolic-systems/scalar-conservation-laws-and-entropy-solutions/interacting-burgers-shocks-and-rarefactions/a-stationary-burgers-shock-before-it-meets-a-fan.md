@@ -1,10 +1,10 @@
 # A stationary Burgers shock before it meets a fan
 
-Consider $u_t+(u^2/2)_x=0$ on the real line. The initial state is $-1$ on $-1<x<0$ and $1$ on the two exterior intervals. For $0<t<1$ the solution selected by the decreasing shock and the expanding fan has the following values in the four open regions:
+Consider $u_t+(u^2/2)_x=0$ on the real line. The initial state is $-1$ on $-1<x<0$ and $1$ on the two exterior intervals. For $0<t<1$ define the profile by the following values in the four open regions:
 
 $$u(x,t)=\begin{cases}1,&x<-1,\\-1,&-1<x<-t,\\x/t,&-t<x<t,\\1,&x>t.\end{cases}$$
 
-The shock at $x=-1$ stays still until the left edge of the expanding fan reaches it at $(x,t)=(-1,1)$. The fan meets its neighboring states continuously at each of its two edges.
+This profile is a bounded integral weak solution with the stated initial datum on $\mathbb R\times(0,1)$; the jump is Lax-admissible since its speed $0$ lies between the characteristic speeds $1$ and $-1$. The shock at $x=-1$ stays still until the left edge of the expanding fan reaches it at $(x,t)=(-1,1)$. The fan meets its neighboring states continuously at each of its two edges.
 
 ## Depends on
 
