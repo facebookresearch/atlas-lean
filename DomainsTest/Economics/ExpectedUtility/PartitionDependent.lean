@@ -47,12 +47,12 @@ example {S X : Type*} (π : Finpartition (univ : Set S)) (p : StdSimplex ℝ X) 
     simp [h]
 
 example {S X : Type*} (f h : S → StdSimplex ℝ X) : actOnEvent univ f h = f := by
-  funext s
-  simp [actOnEvent]
+  unfold actOnEvent
+  convert Set.piecewise_univ f h
 
 example {S X : Type*} (f h : S → StdSimplex ℝ X) : actOnEvent ∅ f h = h := by
-  funext s
-  simp [actOnEvent]
+  unfold actOnEvent
+  convert Set.piecewise_empty f h
 
 /-- The description of the one-point state space by its single cell. -/
 private def unitDescription : Finpartition (univ : Set Unit) :=
@@ -269,21 +269,21 @@ private def ceE : Set (Fin 5) := {0, 1, 2}
 
 private theorem ce_fh : actOnEvent ceE ceF ceH = (fun i ↦ lot (![3/10, 6/10, 9/10] i)) ∘ c₁ := by
   funext s
-  fin_cases s <;> simp [actOnEvent, ceE, ceF, ceH, c₁]
+  fin_cases s <;> simp [actOnEvent, Set.piecewise, ceE, ceF, ceH, c₁]
 
 private theorem ce_gh : actOnEvent ceE ceG ceH = (fun i ↦ lot (![5/10, 3/10, 9/10] i)) ∘ c₁ := by
   funext s
-  fin_cases s <;> simp [actOnEvent, ceE, ceG, ceH, c₁]
+  fin_cases s <;> simp [actOnEvent, Set.piecewise, ceE, ceG, ceH, c₁]
 
 private theorem ce_fh' : actOnEvent ceE ceF ceH' =
     (fun i ↦ lot (![3/10, 3/10, 6/10, 9/10, 1/10] i)) ∘ id := by
   funext s
-  fin_cases s <;> simp [actOnEvent, ceE, ceF, ceH']
+  fin_cases s <;> simp [actOnEvent, Set.piecewise, ceE, ceF, ceH']
 
 private theorem ce_gh' : actOnEvent ceE ceG ceH' =
     (fun i ↦ lot (![5/10, 5/10, 3/10, 9/10, 1/10] i)) ∘ id := by
   funext s
-  fin_cases s <;> simp [actOnEvent, ceE, ceG, ceH']
+  fin_cases s <;> simp [actOnEvent, Set.piecewise, ceE, ceG, ceH']
 
 private theorem lot_ne {a b : ℝ} (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b ≤ 1)
     (hab : a ≠ b) : lot a ≠ lot b := fun h ↦
