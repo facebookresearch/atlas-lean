@@ -40,8 +40,8 @@ private theorem card_centre (n : ℕ) :
         ext
         simp }
 
-/-- Configurations taking a given value at one centre are half of all configurations. -/
-private theorem card_eq_true {C : Type*} [Fintype C] [DecidableEq C] (c : C) :
+/-- Functions to `Bool` that are `true` at a given point are half of all such functions. -/
+private theorem two_mul_card_apply_eq_true {C : Type*} [Fintype C] [DecidableEq C] (c : C) :
     2 * Fintype.card {d : C → Bool // d c = true} = 2 ^ Fintype.card C := by
   have hneg : Fintype.card {d : C → Bool // d c = true} =
       Fintype.card {d : C → Bool // ¬ d c = true} :=
@@ -103,7 +103,7 @@ public theorem aldose_stereoisomer_counts (k : Fin 4) :
           · rfl
           · exact (hdl _).symm
         right_inv := fun d => rfl }
-  have hhalf := card_eq_true (C := Centre) farthest
+  have hhalf := two_mul_card_apply_eq_true (C := Centre) farthest
   rw [hC] at hhalf
   refine ⟨hC, by rw [Fintype.card_fun, Fintype.card_bool, hC], ?_, ?_, ?_⟩
   · rw [hpair]
