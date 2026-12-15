@@ -12,6 +12,7 @@ clauses they do not state.
 
 - [Product form of the quantum Fourier transform on a basis state](qft-basis-state-product-form.md)
 - [Exact circuit for the quantum Fourier transform](qft-circuit-matrix-qft-gates.md)
+- [Qft Gates length le](qft-gates-length-le.md)
 - [Controlled $R_k$ on $n$ qubits](controlled-r.md)
 - [Reversal of the qubit order on $n$ qubits](qft-swap-gates.md)
 - [The Hadamard gate is exact up to the global phase $e^{i\pi/4}$](gate-matrix-embedded-gate-omega-h.md)
