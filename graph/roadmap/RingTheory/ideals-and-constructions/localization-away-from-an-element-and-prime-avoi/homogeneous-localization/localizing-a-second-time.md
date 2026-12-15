@@ -6,7 +6,7 @@ $$
  t=g^d/f^e
 $$
 
-has numerator and denominator of degree $de$. Under the natural homomorphism $A_{(f)}\to A_{(x)}$, the target realizes the ordinary localization of $A_{(f)}$ at the powers of $t$. The second degree $e$ is allowed to be zero. This is a statement about these ring maps, not an assertion that either structural map is injective.
+has numerator and denominator of degree $de$. Under the [homomorphism from one denominator to the product](map-away-from-a-product.md) $A_{(f)}\to A_{(x)}$, the target realizes the ordinary localization of $A_{(f)}$ at the powers of $t$. The second degree $e$ is allowed to be zero. This is a statement about these ring maps, not an assertion that either structural map is injective.
 
 ## Sources
 
