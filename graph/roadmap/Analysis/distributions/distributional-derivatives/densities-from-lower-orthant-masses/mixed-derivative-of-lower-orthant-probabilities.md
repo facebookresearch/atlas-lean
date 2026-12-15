@@ -8,6 +8,9 @@ Here the word density refers to a distribution: no absolute continuity of $\mu$ 
 
 ## Depends on
 
+- [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [The full derivative of a distribution](../exists-fderiv-distribution.md)
+- [Convergence of test functions](../../spaces-of-test-functions/convergence-of-test-functions.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md)
@@ -20,4 +23,4 @@ Here the word density refers to a distribution: no absolute continuity of $\mu$ 
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=351), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.3.2, discussion of lower-orthant charge or probability and equation (11.3.3), pp. 341–342; distributional differentiation in §11.1.3, Definition 11.1.8, (11.1.9), p. 334. Ivrii states the density identity without giving the Fubini proof in this passage. The PR description verifies it on arbitrary smooth compactly supported tests.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=351), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §11.3.2, discussion of lower-orthant charge or probability and equation (11.3.3), pp. 341–342; distributional differentiation in §11.1.3, Definition 11.1.8, (11.1.9), p. 334. Ivrii states the density identity without giving the Fubini proof in this passage.
