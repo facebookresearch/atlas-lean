@@ -2,10 +2,6 @@
 
 Let $(X, \mathcal{B}, \mu)$ be a probability space, $\phi : X \to X$ a measurable map that preserves $\mu$, and $\Pi(\phi)$ its [Pinsker algebra](pinsker-algebra.md). Then $\Pi(\phi)$ is a [σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/measurable-space.md) on $X$ contained in $\mathcal{B}$, and it is invariant under $\phi$: $\phi^{-1}(B) \in \Pi(\phi)$ for every $B \in \Pi(\phi)$.
 
-## Remarks
-
-Paulin asks: "Montrer que $\Pi(\phi)$ est une $\sigma$-algèbre $\phi$-invariante." (E.39, p. 140), and the invariance step of the solution ends: "Donc $h_\mu(\phi, \phi^{-1}\alpha) = 0$ et $\phi^{-1}(A) \in \Pi(\phi)$." (p. 143). Hochman states: "Proposition 11.4.2. $\Pi$ is a $\sigma$-algebra." (p. 100).
-
 ## Depends on
 
 - [Pinsker algebra of a measure-preserving map](pinsker-algebra.md)

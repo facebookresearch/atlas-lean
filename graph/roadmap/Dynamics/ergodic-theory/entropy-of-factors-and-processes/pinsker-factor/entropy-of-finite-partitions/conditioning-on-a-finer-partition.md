@@ -8,7 +8,7 @@ and in particular, for the [entropy](../../../kolmogorov-sinai-entropy/partition
 
 ## Remarks
 
-The source's claims beyond the statement above. In the particular case: "avec égalité si et seulement si $\alpha \perp_\mu \beta$" (Paulin, Proposition 5.1 (4) (ii), p. 123), with the definition: "Deux partitions mesurables $\alpha$ et $\beta$ de $(X, \mathcal{B})$ sont dites indépendantes pour $\mu$, et nous noterons $\alpha \perp_\mu \beta$ (ou $\alpha \perp \beta$ si $\mu$ est sous-entendue), si pour tous les $A \in \alpha$ et $B \in \beta$, nous avons $\mu(A \cap B) = \mu(A)\, \mu(B)$." (p. 119).
+The source's claims beyond the statement above. In the particular case $H_\mu(\alpha \mid \beta) \le H_\mu(\alpha)$, the source adds that equality holds exactly when $\alpha \perp_\mu \beta$ (Paulin, Proposition 5.1 (4) (ii), p. 123). By its definition on p. 119, $\alpha \perp_\mu \beta$ means that $\alpha$ and $\beta$ are independent for $\mu$: $\mu(A \cap B) = \mu(A)\, \mu(B)$ for every $A \in \alpha$ and every $B \in \beta$.
 
 ## Depends on
 

@@ -8,7 +8,7 @@ and in particular, for the [entropies](../../../kolmogorov-sinai-entropy/partiti
 
 ## Remarks
 
-The source's claims beyond the statement above. In the particular case: "avec égalité si et seulement si $\alpha = \beta \ \mathrm{mod}_\mu\ 0$" (Paulin, Proposition 5.1 (4) (i), p. 122), with the definition: "Nous dirons que $\alpha$ et $\beta$ sont égales $\mu$-presque partout […], et nous noterons $\alpha = \beta \ \mathrm{mod}_\mu\ 0$ […] si tout élément de $\alpha$ de mesure non nulle est égal $\mu$-presque partout à une partie de $\beta$" (p. 120).
+The source's claims beyond the statement above. In the particular case $H_\mu(\alpha) \le H_\mu(\beta)$, the source adds that equality holds exactly when $\alpha = \beta \ \mathrm{mod}_\mu\ 0$ (Paulin, Proposition 5.1 (4) (i), p. 122). By its definition on p. 120, $\alpha = \beta \ \mathrm{mod}_\mu\ 0$, equality of $\alpha$ and $\beta$ $\mu$-almost everywhere, means that each set of $\alpha$ of positive measure coincides up to a $\mu$-null set with a set of $\beta$.
 
 ## Depends on
 

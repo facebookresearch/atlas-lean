@@ -6,10 +6,6 @@ $$\Pi(\phi) = \{B \in \mathcal{B} : h_\mu(\phi, \{B, {}^cB\}) = 0\},$$
 
 those $B \in \mathcal{B}$ for which the [partition of $X$ by $B$ and its complement](partition-by-an-event.md) has [entropy relative to $\phi$](../../kolmogorov-sinai-entropy/entropy-rel.md) equal to $0$.
 
-## Remarks
-
-Paulin defines, for a probability dynamical system $(X, \mathcal{B}, \mu, \phi)$ in discrete time: "posons $\Pi(\phi) = \{B \in \mathcal{B} : h_\mu(\phi, \{B, {}^cB\}) = 0\}$" (E.39, "Facteur de Pinsker", p. 140). Hochman defines: "The Pinsker algebra […] of a m.p.s. $(X, \mathcal{B}, \mu, T)$ is $\Pi = \{A \in \mathcal{F} : h_\mu(T, \mathcal{P}_A) = 0\}$" (Definition 11.4.1, p. 99).
-
 ## Depends on
 
 - [Partition of a space by an event and its complement](partition-by-an-event.md)

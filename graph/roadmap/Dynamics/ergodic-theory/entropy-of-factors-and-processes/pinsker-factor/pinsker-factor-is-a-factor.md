@@ -2,10 +2,6 @@
 
 Let $(X, \mathcal{B}, \mu)$ be a probability space, $\phi : X \to X$ a measurable map that preserves $\mu$, and $\Pi(\phi)$ its [Pinsker algebra](pinsker-algebra.md), with $\mu|_{\Pi(\phi)}$ the restriction of $\mu$ to $\Pi(\phi)$. Then $(X, \Pi(\phi), \mu|_{\Pi(\phi)}, \phi)$ is a probability dynamical system: $\phi$ is measurable from $(X, \Pi(\phi))$ to itself and preserves $\mu|_{\Pi(\phi)}$. The identity map of $X$ is a measured semi-conjugacy from $(X, \mathcal{B}, \mu, \phi)$ to it: it is measurable from $(X, \mathcal{B})$ to $(X, \Pi(\phi))$, it sends $\mu$ to $\mu|_{\Pi(\phi)}$, and it commutes with $\phi$. So $(X, \Pi(\phi), \mu|_{\Pi(\phi)}, \phi)$ is a factor of $(X, \mathcal{B}, \mu, \phi)$, the Pinsker factor of $\phi$.
 
-## Remarks
-
-The source states: "L’application $\mathrm{id} : X \to X$ est mesurable de $(X, \mathcal{B})$ dans $(X, \Pi(\phi))$, car $\Pi(\phi)$ est contenue dans $\mathcal{B}$. Elle envoie la mesure $\mu : \mathcal{B} \to [0, 1]$ sur la restriction $\mu|_{\Pi(\phi)}$ de $\mu$ à $\Pi(\phi)$. C’est donc une semi-conjugaison mesurée du système dynamique probabilisé $(X, \mathcal{B}, \mu, \phi)$ à valeurs dans le système dynamique probabilisé $(X, \Pi(\phi), \mu|_{\Pi(\phi)}, \phi)$, et celui-ci est un facteur de $(X, \mathcal{B}, \mu, \phi)$." (Paulin, solution of E.39, p. 143).
-
 ## Depends on
 
 - [Pinsker algebra of a measure-preserving map](pinsker-algebra.md)

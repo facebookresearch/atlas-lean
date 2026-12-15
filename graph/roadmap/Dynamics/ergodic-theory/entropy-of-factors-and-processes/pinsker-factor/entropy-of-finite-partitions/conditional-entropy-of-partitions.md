@@ -8,7 +8,7 @@ where a term with $\mu(B) = 0$ is read as $0$. It is a nonnegative real number. 
 
 ## Remarks
 
-The source defines "L’entropie relative d’une partition mesurable $\alpha$ par rapport à une partition mesurable $\beta$" and adds: "On dit aussi l’entropie conditionnelle de $\alpha$ par rapport à $\beta$ ou l’entropie de $\alpha$ conditionnellement à $\beta$" (Paulin, p. 121 and footnote 128).
+The source's claims beyond the statement above. The source names this quantity the relative entropy of $\alpha$ with respect to $\beta$, and its footnote 128 gives the conditional entropy of $\alpha$ given $\beta$ as another name for it (Paulin, p. 121 and footnote 128).
 
 ## Depends on
 

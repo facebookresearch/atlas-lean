@@ -2,10 +2,6 @@
 
 Let $(X, \mathcal{B}, \mu)$ be a probability space, $\phi : X \to X$ a measurable map that preserves $\mu$, and $\Pi(\phi)$ its [Pinsker algebra](pinsker-algebra.md). If $B \in \Pi(\phi)$, then $\phi^{-1}(B) \in \Pi(\phi)$.
 
-## Remarks
-
-Hochman states, after Definition 11.4.1: "Clearly $\Pi$ is $T$-invariant." (p. 99).
-
 ## Depends on
 
 - [Pinsker algebra of a measure-preserving map](pinsker-algebra.md)

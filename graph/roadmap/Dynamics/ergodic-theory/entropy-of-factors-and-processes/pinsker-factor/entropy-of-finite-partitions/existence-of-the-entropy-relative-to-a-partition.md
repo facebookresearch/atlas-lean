@@ -12,7 +12,7 @@ This limit is the [entropy of $\phi$ relative to $\alpha$](../../../kolmogorov-s
 
 ## Remarks
 
-The source's claims beyond the statement above. "Si $\phi$ est inversible, alors nous avons aussi $h_\mu(\phi, \alpha) = \lim_{n \to +\infty} \frac{1}{2n+1} H_\mu\big(\bigvee_{i=-n}^{n} \phi^{-i} \alpha\big) = \inf_{n \in \mathbb{N}} \frac{1}{2n+1} H_\mu\big(\bigvee_{i=-n}^{n} \phi^{-i} \alpha\big)$." (Paulin, Proposition 5.3 (1), p. 128).
+The source's claims beyond the statement above. For invertible $\phi$, the source adds that $h_\mu(\phi, \alpha)$ is also the limit as $n \to +\infty$, and the infimum over $n \in \mathbb{N}$, of $\frac{1}{2n+1} H_\mu\big(\bigvee_{i=-n}^{n} \phi^{-i} \alpha\big)$ (Paulin, Proposition 5.3 (1), p. 128).
 
 ## Depends on
 
