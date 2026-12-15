@@ -118,7 +118,7 @@ theorem nil_mem_nodeKeys : ([] : List (Sum α Bool)) ∈ nodeKeys s₁ s₂ :=
 
 theorem mem_nodeKeys_of_isBranching {P : List (Sum α Bool)} (h : IsBranching s₁ s₂ P) :
     P ∈ nodeKeys s₁ s₂ := by
-  obtain ⟨K₁, hK₁, -, -, hP, -⟩ := h
+  obtain ⟨K₁, hK₁, -, -, hP, -⟩ := id h
   exact mem_nodeKeys.mpr ⟨⟨K₁, hK₁, hP⟩, Or.inr (Or.inr h)⟩
 
 theorem exists_suffixKey_of_mem_nodeKeys {P : List (Sum α Bool)} (hP : P ∈ nodeKeys s₁ s₂) :
@@ -164,11 +164,14 @@ theorem length_le_of_lt {i j : ℕ} (hi : i < (nodeList s₁ s₂).length)
   have h := List.Pairwise.rel_getElem_of_lt hi hj sorted_nodeList hij
   simpa using h
 
+theorem nodeIndex_lt {P : List (Sum α Bool)} (hP : P ∈ nodeKeys s₁ s₂) :
+    nodeIndex s₁ s₂ P < (nodeList s₁ s₂).length :=
+  List.idxOf_lt_length_of_mem (mem_nodeList.mpr hP)
+
 theorem getElem_nodeIndex {P : List (Sum α Bool)} (hP : P ∈ nodeKeys s₁ s₂) :
     nodeIndex s₁ s₂ P < (nodeList s₁ s₂).length ∧
-      (nodeList s₁ s₂)[nodeIndex s₁ s₂ P]'(List.idxOf_lt_length_of_mem (mem_nodeList.mpr hP)) =
-        P :=
-  ⟨List.idxOf_lt_length_of_mem (mem_nodeList.mpr hP), List.getElem_idxOf _⟩
+      (nodeList s₁ s₂)[nodeIndex s₁ s₂ P]'(nodeIndex_lt hP) = P :=
+  ⟨nodeIndex_lt hP, List.getElem_idxOf _⟩
 
 theorem nodeIndex_getElem {i : ℕ} (hi : i < (nodeList s₁ s₂).length) :
     nodeIndex s₁ s₂ ((nodeList s₁ s₂)[i]) = i :=
@@ -186,8 +189,8 @@ theorem getElem_zero_nodeList : (nodeList s₁ s₂)[0]'length_nodeList_pos = []
   rcases Nat.eq_zero_or_pos (nodeIndex s₁ s₂ []) with h0 | hpos
   · simp only [h0] at hjP
     exact hjP
-  · have := length_le_of_lt length_nodeList_pos hj hpos
-    rw [hjP, List.length_nil] at this
+  · have h1 := length_le_of_lt length_nodeList_pos hj hpos
+    rw [hjP, List.length_nil] at h1
     exact List.eq_nil_of_length_eq_zero (by omega)
 
 theorem getElem_ne_nil {i : ℕ} (hi : i < (nodeList s₁ s₂).length) (h0 : i ≠ 0) :
@@ -211,7 +214,7 @@ theorem parentKey_spec {P : List (Sum α Bool)} (hP0 : P ≠ []) :
     P.length
   have h0 : 0 < P.length ∧ P.take 0 ∈ nodeKeys s₁ s₂ := ⟨hlen, by simpa using nil_mem_nodeKeys⟩
   have hspec := Nat.findGreatest_spec (P := fun j => j < P.length ∧ P.take j ∈ nodeKeys s₁ s₂)
-    (Nat.zero_le _) h0
+    (n := P.length) (Nat.zero_le _) h0
   have hgl : (parentKey s₁ s₂ P).length =
       Nat.findGreatest (fun j => j < P.length ∧ P.take j ∈ nodeKeys s₁ s₂) P.length := by
     unfold parentKey
@@ -241,6 +244,7 @@ theorem nodeKey_mkNode {P : List (Sum α Bool)} (hP : P ∈ nodeKeys s₁ s₂) 
     nodeKey s₁ s₂ (mkNode s₁ s₂ P) = P :=
   (List.prefix_iff_eq_take.mp (sampleOf_spec hP).2).symm
 
+omit [DecidableEq α] in
 theorem leafOf_eq_some {P : List (Sum α Bool)} {c : Bool} {k : ℕ}
     (h : leafOf s₁ s₂ P = some (c, k)) :
     k ≤ (sourceString s₁ s₂ c).length ∧ suffixKey s₁ s₂ c k = P := by
@@ -252,8 +256,9 @@ theorem leafOf_eq_some {P : List (Sum α Bool)} {c : Bool} {k : ℕ}
     rw [h] at this
     exact this
   · rw [dite_eq_right h'] at h
-    exact Option.noConfusion h
+    cases h
 
+omit [DecidableEq α] in
 theorem leafOf_suffixKey {c : Bool} {k : ℕ} (hk : k ≤ (sourceString s₁ s₂ c).length) :
     leafOf s₁ s₂ (suffixKey s₁ s₂ c k) = some (c, k) := by
   have h : ∃ ck : Bool × ℕ, ck.2 ≤ (sourceString s₁ s₂ ck.1).length ∧
@@ -261,7 +266,7 @@ theorem leafOf_suffixKey {c : Bool} {k : ℕ} (hk : k ≤ (sourceString s₁ s�
   unfold leafOf
   rw [dite_eq_left h]
   obtain ⟨hk', he⟩ := Classical.choose_spec h
-  obtain ⟨h1, h2⟩ := suffixKey_prefix_suffixKey hk' hk (he ▸ List.prefix_rfl)
+  obtain ⟨h1, h2⟩ := suffixKey_prefix_suffixKey hk' hk (by simp only [he, List.prefix_rfl])
   rw [Option.some.injEq]
   exact Prod.ext h1 h2
 
@@ -270,7 +275,7 @@ theorem leafOf_eq_none {P : List (Sum α Bool)} (h : leafOf s₁ s₂ P = none) 
   intro hP
   obtain ⟨c, k, hk, rfl⟩ := mem_suffixKeys.mp hP
   rw [leafOf_suffixKey hk] at h
-  exact Option.noConfusion h
+  cases h
 
 theorem size_suffixTreeArray : (suffixTreeArray s₁ s₂).size = (nodeList s₁ s₂).length := by
   simp [suffixTreeArray]
@@ -415,7 +420,7 @@ theorem generalizedSuffixTree_suffixTreeArray :
     rw [parentKey_nil]
     exact h
   · rw [hnode 0 length_nodeList_pos]
-    change ((nodeList s₁ s₂)[0]).length = 0
+    change ((nodeList s₁ s₂)[0]'length_nodeList_pos).length = 0
     simp [getElem_zero_nodeList]
   · intro v hv
     rw [hsize] at hv
@@ -471,7 +476,7 @@ theorem generalizedSuffixTree_suffixTreeArray :
           exact hRU.trans hUK
         obtain ⟨rfl, rfl⟩ := suffixKey_prefix_suffixKey hk hk' hpre
         have h1 := hUK.length_le
-        rw [← hck, ← hRP] at h1
+        rw [hck, ← hRP] at h1
         omega
       | none =>
         simp only [hleaf, hl]
@@ -547,8 +552,10 @@ theorem generalizedSuffixTree_suffixTreeArray :
       have h := (leafOf_eq_some (s₁ := s₁) (s₂ := s₂) hyl).2
       rw [← nodeIndex_getElem hy, ← h]
 
-theorem exists_generalizedSuffixTree : ∃ t : Array TreeNode, GeneralizedSuffixTree s₁ s₂ t :=
-  ⟨_, generalizedSuffixTree_suffixTreeArray⟩
+omit [DecidableEq α] in
+theorem exists_generalizedSuffixTree : ∃ t : Array TreeNode, GeneralizedSuffixTree s₁ s₂ t := by
+  classical
+  exact ⟨_, generalizedSuffixTree_suffixTreeArray⟩
 
 end Construction
 

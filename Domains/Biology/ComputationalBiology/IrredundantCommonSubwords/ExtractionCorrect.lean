@@ -393,8 +393,10 @@ theorem colourInv_step (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : E
       have := (hT.parent_spec hwT hw0).1
       exact ⟨w, by omega, hwT, hw0, hwp, hwc⟩
   have hnew : ∀ c : Bool × Bool, (∀ b, sel b c = true ↔ HasColour t b (t.size - 1 - i)) →
-      ColourInv t n m (i + 1) { x with index := x.index + 1,
-        masks := maskWrite t x.masks (t.size - 1 - x.index) c } := by
+      ColourInv t n m (i + 1)
+        { x with
+          index := x.index + 1,
+          masks := maskWrite t x.masks (t.size - 1 - x.index) c } := by
     intro c hc
     refine ⟨hp, by simp [hidx], hf, by simp [size_maskWrite, hms], ?_, hrest⟩
     intro b u hu
@@ -753,10 +755,12 @@ theorem GeneralizedSuffixTree.nodeWord_second (hT : GeneralizedSuffixTree s₁ s
   have h := hT.nodeWord_bestNode (c := true) (k := k) (by rw [sourceString_true]; exact hk)
   simpa only [Bool.not_true, sourceString_false, sourceString_true] using h
 
+omit [DecidableEq α] in
 theorem GeneralizedSuffixTree.nodeKey_eq_map_nodeWord (hT : GeneralizedSuffixTree s₁ s₂ t)
     {c : Bool} {k : ℕ} (hk : k ≤ (sourceString s₁ s₂ c).length) :
     nodeKey s₁ s₂ (t.getD (bestNode t (leafNode t c k)) default) =
       (nodeWord s₁ s₂ t (bestNode t (leafNode t c k))).map Sum.inl := by
+  classical
   rw [hT.nodeWord_bestNode hk, hT.nodeKey_bestNode hk]
 
 -- The state after the last transition: the output lists, in decreasing order, the nodes marked by
@@ -805,6 +809,7 @@ theorem GeneralizedSuffixTree.run_output (hT : GeneralizedSuffixTree s₁ s₂ t
     Function.iterate_succ_apply' f s₂.length (f^[s₁.length + 1]
       (f^[t.size + 1] (f^[t.size + 1] (f^[A] default))))]
   obtain ⟨hp, hidx, -, ho⟩ := hO
+  simp only [hf] at hp hidx ho ⊢
   rw [step_phase7 hp, ite_eq_right (by rw [hidx]; exact lt_irrefl _)]
   exact ho
 
@@ -857,7 +862,7 @@ theorem GeneralizedSuffixTree.extract_spec (hT : GeneralizedSuffixTree s₁ s₂
     rw [hout, hmem] at hv
     exact hv.1
   · intro v₁ hv₁ v₂ hv₂ heq
-    rw [Set.mem_setOf_eq, hout, hmem] at hv₁ hv₂
+    rw [Set.mem_ofPred_eq, hout, hmem] at hv₁ hv₂
     refine hT.eq_of_nodeKey_eq hv₁.1 hv₂.1 ?_
     rw [hkey v₁ hv₁.2, hkey v₂ hv₂.2, heq]
   · intro w
@@ -877,8 +882,8 @@ theorem GeneralizedSuffixTree.extract_spec (hT : GeneralizedSuffixTree s₁ s₂
     · rintro ⟨v, hv, rfl⟩
       rw [hmem] at hv
       rcases hv.2 with ⟨k, hk, rfl, hm⟩ | ⟨k, hk, rfl, hm⟩
-      · exact Or.inl ⟨k, hk, (marksAt_iff hmono₁ k).mp hm, (hT.nodeWord_first hk.le).symm⟩
-      · exact Or.inr ⟨k, hk, (marksAt_iff hmono₂ k).mp hm, (hT.nodeWord_second hk.le).symm⟩
+      · exact Or.inl ⟨k, hk, (marksAt_iff hmono₁ k).mp hm, hT.nodeWord_first hk.le⟩
+      · exact Or.inr ⟨k, hk, (marksAt_iff hmono₂ k).mp hm, hT.nodeWord_second hk.le⟩
   · have := extractionSpace_run_le (t := t) (n := s₁.length) (m := s₂.length) fuel
     omega
 

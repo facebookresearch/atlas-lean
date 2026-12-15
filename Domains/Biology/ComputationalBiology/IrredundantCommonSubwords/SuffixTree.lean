@@ -550,7 +550,7 @@ theorem GeneralizedSuffixTree.nodeKey_bestNode [DecidableEq α]
   have hlen : (nodeKey s₁ s₂ (t.getD (bestNode t (leafNode t c k)) default)).length =
       ((((sourceString s₁ s₂ c).drop k).take
         (matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k)).map
-          Sum.inl).length := by
+          (Sum.inl : α → α ⊕ Bool)).length := by
     rw [hT.length_nodeKey hβ, hT.depth_bestNode hk, List.length_map,
       length_take_matchingStatistic]
   exact (List.prefix_of_prefix_length_le hβK hwK hlen.le).eq_of_length hlen

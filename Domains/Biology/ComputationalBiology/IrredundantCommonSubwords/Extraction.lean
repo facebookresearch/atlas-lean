@@ -195,16 +195,19 @@ def bestValue (t : Array TreeNode) (x : ExtractionState) (v : ℕ) : ℕ :=
   else x.best.getD (t.getD v default).parent 0
 
 theorem step_phase0 (hp : x.phase = 0) : extractionStep t n m x = if x.index < t.size then
-    { x with index := x.index + 1, masks := x.masks.push (false, false),
+    { x with
+      index := x.index + 1, masks := x.masks.push (false, false),
       best := x.best.push 0, marked := x.marked.push false } else nextPass x := by
   simp only [extractionStep, hp]
 
 theorem step_phase1 (hp : x.phase = 1) : extractionStep t n m x = if x.index < n + 1 then
-    { x with index := x.index + 1, first := x.first.push 0 } else nextPass x := by
+    { x with
+  index := x.index + 1, first := x.first.push 0 } else nextPass x := by
   simp only [extractionStep, hp]
 
 theorem step_phase2 (hp : x.phase = 2) : extractionStep t n m x = if x.index < m + 1 then
-    { x with index := x.index + 1, second := x.second.push 0 } else nextPass x := by
+    { x with
+  index := x.index + 1, second := x.second.push 0 } else nextPass x := by
   simp only [extractionStep, hp]
 
 theorem step_phase3_ge (hp : x.phase = 3) (hi : ¬x.index < t.size) :
@@ -213,21 +216,24 @@ theorem step_phase3_ge (hp : x.phase = 3) (hi : ¬x.index < t.size) :
 
 theorem step_phase3_none (hp : x.phase = 3) (hi : x.index < t.size)
     (hl : (t.getD (t.size - 1 - x.index) default).leaf = none) :
-    extractionStep t n m x = { x with index := x.index + 1,
+    extractionStep t n m x = { x with
+      index := x.index + 1,
       masks := maskWrite t x.masks (t.size - 1 - x.index)
         (x.masks.getD (t.size - 1 - x.index) (false, false)) } := by
   simp only [extractionStep, hp, hi, hl, ↓reduceIte, maskWrite]
 
 theorem step_phase3_some (hp : x.phase = 3) (hi : x.index < t.size) {side : Bool} {k : ℕ}
     (hl : (t.getD (t.size - 1 - x.index) default).leaf = some (side, k)) :
-    extractionStep t n m x = { x with index := x.index + 1,
+    extractionStep t n m x = { x with
+      index := x.index + 1,
       masks := maskWrite t x.masks (t.size - 1 - x.index)
         ((x.masks.getD (t.size - 1 - x.index) (false, false)).1 || !side,
           (x.masks.getD (t.size - 1 - x.index) (false, false)).2 || side) } := by
   simp only [extractionStep, hp, hi, hl, ↓reduceIte, maskWrite]
 
 theorem step_phase3 (hp : x.phase = 3) (hi : x.index < t.size) :
-    ∃ c, extractionStep t n m x = { x with index := x.index + 1,
+    ∃ c, extractionStep t n m x = { x with
+      index := x.index + 1,
       masks := maskWrite t x.masks (t.size - 1 - x.index) c } := by
   cases hl : (t.getD (t.size - 1 - x.index) default).leaf with
   | none => exact ⟨_, step_phase3_none hp hi hl⟩
@@ -241,26 +247,30 @@ theorem step_phase4_ge (hp : x.phase = 4) (hi : ¬x.index < t.size) :
 
 theorem step_phase4_none (hp : x.phase = 4) (hi : x.index < t.size)
     (hl : (t.getD x.index default).leaf = none) :
-    extractionStep t n m x = { x with index := x.index + 1,
+    extractionStep t n m x = { x with
+      index := x.index + 1,
       best := x.best.setIfInBounds x.index (bestValue t x x.index) } := by
   simp only [extractionStep, hp, hi, hl, ↓reduceIte, bestValue]
 
 theorem step_phase4_false (hp : x.phase = 4) (hi : x.index < t.size) {k : ℕ}
     (hl : (t.getD x.index default).leaf = some (false, k)) :
-    extractionStep t n m x = { x with index := x.index + 1,
+    extractionStep t n m x = { x with
+      index := x.index + 1,
       best := x.best.setIfInBounds x.index (bestValue t x x.index),
       first := x.first.setIfInBounds k (bestValue t x x.index) } := by
   simp only [extractionStep, hp, hi, hl, ↓reduceIte, bestValue, Bool.false_eq_true]
 
 theorem step_phase4_true (hp : x.phase = 4) (hi : x.index < t.size) {k : ℕ}
     (hl : (t.getD x.index default).leaf = some (true, k)) :
-    extractionStep t n m x = { x with index := x.index + 1,
+    extractionStep t n m x = { x with
+      index := x.index + 1,
       best := x.best.setIfInBounds x.index (bestValue t x x.index),
       second := x.second.setIfInBounds k (bestValue t x x.index) } := by
   simp only [extractionStep, hp, hi, hl, ↓reduceIte, bestValue]
 
 theorem step_phase5 (hp : x.phase = 5) : extractionStep t n m x = if x.index < n then
-    { x with index := x.index + 1,
+    { x with
+      index := x.index + 1,
       furthest := max x.furthest (x.index + (t.getD (x.first.getD x.index 0) default).depth),
       marked := if 0 < (t.getD (x.first.getD x.index 0) default).depth ∧
           x.furthest < x.index + (t.getD (x.first.getD x.index 0) default).depth then
@@ -269,16 +279,18 @@ theorem step_phase5 (hp : x.phase = 5) : extractionStep t n m x = if x.index < n
   simp only [extractionStep, hp, ↓reduceIte]
 
 theorem step_phase6 (hp : x.phase = 6) : extractionStep t n m x = if x.index < m then
-    { x with index := x.index + 1,
+    { x with
+      index := x.index + 1,
       furthest := max x.furthest (x.index + (t.getD (x.second.getD x.index 0) default).depth),
       marked := if 0 < (t.getD (x.second.getD x.index 0) default).depth ∧
           x.furthest < x.index + (t.getD (x.second.getD x.index 0) default).depth then
         x.marked.setIfInBounds (x.second.getD x.index 0) true else x.marked }
     else nextPass x := by
-  simp only [extractionStep, hp, ↓reduceIte]
+  simp only [extractionStep, hp, (by decide : (6 : ℕ) ≠ 5), ↓reduceIte]
 
 theorem step_phase7 (hp : x.phase = 7) : extractionStep t n m x = if x.index < t.size then
-    { x with index := x.index + 1,
+    { x with
+      index := x.index + 1,
       output := if x.marked.getD x.index false then x.index :: x.output else x.output }
     else nextPass x := by
   simp only [extractionStep, hp]

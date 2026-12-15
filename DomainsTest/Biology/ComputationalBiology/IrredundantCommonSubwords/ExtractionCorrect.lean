@@ -24,14 +24,19 @@ example : ∃ t : Array TreeNode, GeneralizedSuffixTree [1, 2, 1] [2, 1] t :=
 
 -- On such a tree the machine reaches phase eight within its transition bound.
 example (t : Array TreeNode) (hT : GeneralizedSuffixTree [1, 2, 1] [2, 1] t) :
-    (extract t 3 2).1.phase = 8 ∧ (extract t 3 2).2 ≤ 32 * (3 + 2 + 1) :=
-  ⟨hT.extract_spec.1, hT.extract_spec.2.2.2.2.2.1⟩
+    (extract t [1, 2, 1].length [2, 1].length).1.phase = 8 ∧
+      (extract t [1, 2, 1].length [2, 1].length).2 ≤
+        32 * ([1, 2, 1].length + [2, 1].length + 1) := by
+  obtain ⟨h1, -, -, -, -, h6, -⟩ := hT.extract_spec
+  exact ⟨h1, h6⟩
 
 -- Its output words are the irredundant common subwords.
 example (t : Array TreeNode) (hT : GeneralizedSuffixTree [1, 2, 1] [2, 1] t) (w : List ℕ) :
-    w ∈ irredundantSubwords [1, 2, 1] [2, 1] ↔ ∃ v ∈ (extract t 3 2).1.output,
-      nodeWord [1, 2, 1] [2, 1] t v = w :=
-  hT.extract_spec.2.2.2.2.1 w
+    w ∈ irredundantSubwords [1, 2, 1] [2, 1] ↔
+      ∃ v ∈ (extract t [1, 2, 1].length [2, 1].length).1.output,
+        nodeWord [1, 2, 1] [2, 1] t v = w := by
+  obtain ⟨-, -, -, -, h5, -, -⟩ := hT.extract_spec
+  exact h5 w
 
 -- A tree has at most `2 * (|s₁| + |s₂|) + 3` nodes.
 example (t : Array TreeNode) (hT : GeneralizedSuffixTree [1, 2, 1] [2, 1] t) :
