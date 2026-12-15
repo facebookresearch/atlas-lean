@@ -12,7 +12,7 @@ For every $\ell \ge 1$, the class $\mathsf{NoPE\text{-}AHAT}[\le \ell, \mathsf{U
 
 ## Proof outline
 
-Every vector after the first layer is an output of a ReLU network, hence nonnegative, so a uniform layer whose ReLU network applies $\max(0, \cdot)$ to each coordinate of its own input passes it through unchanged, and appending such layers turns a transformer with at most $\ell$ layers into one with exactly $\ell$ layers and the same $f_T$. Then [parallel composition](parallel-composition-of-uniform-nope-transformers.md) with a ReLU network for $\max$ or $\min$ of the two outputs gives the union or the intersection.
+Every vector after the first layer is an output of a ReLU network, hence nonnegative, so a uniform layer whose ReLU network applies $\max(0, \cdot)$ to each coordinate of its own input passes it through unchanged. A transformer with no layers first gets one such layer, which replaces $f_T$ by $\max(0, f_T)$ and so keeps its language. Appending such layers therefore turns a transformer with at most $\ell$ layers into one with exactly $\ell$ layers and the same language. Then [parallel composition](parallel-composition-of-uniform-nope-transformers.md) with a ReLU network for $\max$ or $\min$ of the two outputs gives the union or the intersection.
 
 ## Sources
 
