@@ -26,10 +26,10 @@ Here $Q_8$ is the [quaternion group](../../extensions-and-cohomology/semidirect-
 ## Proof depends on
 
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
-- [Cyclic groups uniquely maximize the order sum](cyclic-maximality.md)
+- [Cyclic groups uniquely maximize the sum of element orders](cyclic-maximality.md)
 - [Sharp noncyclic bound in terms of the least prime divisor](least-prime-noncyclic-bound.md)
 - [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
-- [Cyclic prime-power formula](cyclic-prime-power-formula.md)
+- [Prime-power formula for the cyclic order sum](cyclic-prime-power-formula.md)
 
 ## Expansion
 

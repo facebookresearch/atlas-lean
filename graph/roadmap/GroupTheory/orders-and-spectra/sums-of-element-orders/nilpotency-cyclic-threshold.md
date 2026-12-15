@@ -16,14 +16,14 @@ then $G$ is [nilpotent](../../commutators-and-engel-conditions/nilpotent-group.m
 
 ## Proof depends on
 
-- [Cyclic prime-factorization formula](cyclic-factorization-formula.md)
+- [Prime-factorization formula for a cyclic order sum](cyclic-factorization-formula.md)
 - [Order-sum bound for a normal cyclic Sylow subgroup](normal-cyclic-sylow-bound.md)
-- [Sharp cyclic-comparison criterion for solvability](solvability-cyclic-threshold.md)
+- [The sharp cyclic-comparison criterion for solvability](solvability-cyclic-threshold.md)
 - [Sharp noncyclic bound in terms of the least prime divisor](least-prime-noncyclic-bound.md)
-- [Hall subgroup existence in soluble groups](../../sylow-and-hall-subgroups/hall-subgroups/hall-subgroups-exist-in-soluble-groups.md)
+- [Hall's theorem: soluble groups have Hall π-subgroups](../../sylow-and-hall-subgroups/hall-subgroups/hall-subgroups-exist-in-soluble-groups.md)
 - [Equality in the direct-product order-sum bound](direct-product-equality.md)
-- [Cyclic prime-power formula](cyclic-prime-power-formula.md)
-- [Cyclic groups uniquely maximize the order sum](cyclic-maximality.md)
+- [Prime-power formula for the cyclic order sum](cyclic-prime-power-formula.md)
+- [Cyclic groups uniquely maximize the sum of element orders](cyclic-maximality.md)
 - [A lower estimate for the cyclic order sum](cyclic-lower-estimate.md)
 - [The order-to-order-sum bound for a nontrivial odd cyclic prime-power group](odd-cyclic-prime-power-ratio.md)
 - [A normal cyclic Sylow subgroup above the nilpotency threshold](large-ratio-normal-cyclic-sylow.md)
