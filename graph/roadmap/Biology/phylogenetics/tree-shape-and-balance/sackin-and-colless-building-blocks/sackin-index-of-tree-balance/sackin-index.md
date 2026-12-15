@@ -10,7 +10,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. Fischer, Section 2: "Unless explicitly stated otherwise, we consider trees to be *binary*, i.e. if these trees have an internal node at all, they have one root node $\rho$ of degree 2 and all other internal nodes have degree 3. The only rooted binary tree which does not have an internal node is the tree that consists of only one node and no edge—in this special case, the only node is for technical reasons at the same time defined to be the root and the only leaf of the tree, so it is the only case where the root is not an internal node."
+The source's claims beyond the statement above. Fischer, Section 2: trees are taken to be *binary* unless said otherwise explicitly, meaning that a tree with any internal node has a root node $\rho$ of degree 2 and every other internal node of degree 3; the one rooted binary tree with no internal node is the tree with a single node and no edge, whose only node is, as a technicality, defined to be at once its root and its sole leaf, which makes it the one case in which the root is not internal.
 
 ## Expansion
 

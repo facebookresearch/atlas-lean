@@ -46,7 +46,10 @@ namespace NA.FinAcc
 
 variable {State Symbol : Type*}
 
-/-- An upstream finite-word nondeterministic automaton as a Mathlib `NFA`. -/
+/-- **From a relation-valued-transition automaton to the set-valued-transition form.**
+A finite-word nondeterministic automaton with relation-valued transitions becomes a
+set-valued-transition automaton with the same start and accepting sets, whose step from $s$ with a
+letter $a$ is the set of states $s'$ with a transition from $s$ to $s'$ labelled $a$. -/
 def toNFA (M : NA.FinAcc State Symbol) : NFA Symbol State where
   step s a := {s' | M.Tr s a s'}
   start := M.start
@@ -62,18 +65,25 @@ def ofNFA (M : NFA Symbol State) : NA.FinAcc State Symbol where
   start := M.start
   accept := M.accept
 
-/-- Converting a Mathlib `NFA` to an upstream automaton and back gives the same `NFA`. -/
+/-- **Converting a set-valued-transition automaton and back.**
+Converting a nondeterministic automaton on finite words with set-valued transitions (no finiteness
+of the states is assumed) to a relation-valued-transition automaton and back gives the same
+automaton. -/
 @[simp]
 theorem toNFA_ofNFA (M : NFA Symbol State) : toNFA (ofNFA M) = M :=
   rfl
 
-/-- Converting an upstream automaton to a Mathlib `NFA` and back gives the same automaton. -/
+/-- **Converting a relation-valued-transition automaton and back.**
+Converting a finite-word nondeterministic automaton from a relation-valued-transition automaton to
+its set-valued-transition form and back gives the same automaton. -/
 @[simp]
 theorem ofNFA_toNFA (M : NA.FinAcc State Symbol) : ofNFA (toNFA M) = M :=
   rfl
 
-/-- Running the Mathlib form of an upstream automaton from a set of states `S` on a word `xs`
-gives the upstream multistep image of `S` under `xs`. -/
+/-- **Runs of the set-valued-transition form of an automaton.**
+For a finite-word nondeterministic automaton with relation-valued transitions, a set of states $S$
+and a word $w$, running its set-valued-transition form from $S$ on $w$ gives the set of states
+reachable from some state of $S$ by a run labelled $w$. -/
 theorem toNFA_evalFrom (M : NA.FinAcc State Symbol) (S : Set State) (xs : List Symbol) :
     M.toNFA.evalFrom S xs = M.setImageMultistep S xs := by
   rw [LTS.setImageMultistep_foldl_setImage]
@@ -92,7 +102,12 @@ theorem language_toNFA (M : NA.FinAcc State Symbol) :
   · rintro ⟨s, hs, t, ht, h⟩
     exact ⟨t, ht, LTS.mem_setImageMultistep.2 ⟨s, hs, h⟩⟩
 
-/-- A Mathlib `NFA` and its upstream form accept the same language. -/
+/-- **The two presentations of a nondeterministic automaton accept the same language.**
+Let $M$ be a nondeterministic automaton on finite words with set-valued transitions (no finiteness
+of the states is assumed), sending a state and a letter to a set of states, together with a set of
+start states and a set of accepting states. Its translation into a relation-valued-transition
+automaton (a labelled transition relation with start and accepting sets) accepts the same language
+as $M$. -/
 @[simp]
 theorem accepts_ofNFA (M : NFA Symbol State) : Acceptor.language (ofNFA M) = M.accepts := by
   rw [← language_toNFA, toNFA_ofNFA]
@@ -105,27 +120,38 @@ namespace εNA.FinAcc
 
 variable {State Symbol : Type*}
 
-/-- An upstream finite-word automaton with ε-moves as a Mathlib `εNFA`. Both sides read the label
-`none` as an ε-move. -/
+/-- **From a relation-valued-transition automaton with empty moves to the set-valued-transition
+form.**
+A finite-word automaton with empty moves with relation-valued transitions becomes a
+set-valued-transition automaton with the same start and accepting sets, whose step from $s$ with $a$
+(a letter, or the empty label for an empty move) is the set of states $s'$ with a transition from
+$s$ to $s'$ labelled $a$. -/
 def toεNFA (M : εNA.FinAcc State Symbol) : εNFA Symbol State where
   step s a := {s' | M.Tr s a s'}
   start := M.start
   accept := M.accept
 
-/-- A Mathlib `εNFA` as an upstream finite-word automaton with ε-moves. Both sides read the label
-`none` as an ε-move. -/
+/-- **From the set-valued-transition form to a relation-valued-transition automaton, with empty
+moves.**
+A finite-word automaton with empty moves with set-valued transitions becomes a
+relation-valued-transition automaton with the same start and accepting sets, in which there is a
+transition from $s$ to $s'$ with label $a$ (a letter, or the empty label for an empty move) exactly
+when $s'$ belongs to the step from $s$ with $a$. -/
 def ofεNFA (M : εNFA Symbol State) : εNA.FinAcc State Symbol where
   Tr s a s' := s' ∈ M.step s a
   start := M.start
   accept := M.accept
 
-/-- Converting a Mathlib `εNFA` to an upstream automaton and back gives the same `εNFA`. -/
+/-- **Converting a set-valued-transition automaton with empty moves and back.**
+Converting a set-valued-transition automaton with empty moves to a relation-valued-transition
+automaton and back gives the same automaton. -/
 @[simp]
 theorem toεNFA_ofεNFA (M : εNFA Symbol State) : toεNFA (ofεNFA M) = M :=
   rfl
 
-/-- Converting an upstream automaton with ε-moves to a Mathlib `εNFA` and back gives the same
-automaton. -/
+/-- **Converting a relation-valued-transition automaton with empty moves and back.**
+Converting a finite-word automaton with empty moves from a relation-valued-transition automaton to
+its set-valued-transition form and back gives the same automaton. -/
 @[simp]
 theorem ofεNFA_toεNFA (M : εNA.FinAcc State Symbol) : ofεNFA (toεNFA M) = M :=
   rfl
@@ -150,8 +176,11 @@ private theorem sMTr_append {M : εNA.FinAcc State Symbol} {s t : State}
       obtain ⟨u, hu, hut⟩ := ih hrest
       exact ⟨u, .stepL hstr hu, hut⟩
 
-/-- The Mathlib ε-closure of the Mathlib form of an upstream automaton is the upstream
-ε-closure. -/
+/-- **The two closures under empty moves agree.**
+For a finite-word automaton with empty moves with relation-valued transitions and a set of states
+$S$, the closure of $S$ under empty moves computed in its set-valued-transition form equals the
+closure of $S$ under empty moves in the relation-valued-transition automaton: the states reachable
+from $S$ by finitely many empty moves. -/
 @[simp]
 theorem toεNFA_εClosure (M : εNA.FinAcc State Symbol) (S : Set State) :
     M.toεNFA.εClosure S = M.εClosure S := by
@@ -169,9 +198,11 @@ theorem toεNFA_εClosure (M : εNA.FinAcc State Symbol) (S : Set State) :
     | refl => exact M.toεNFA.subset_εClosure S hs
     | tail _ hyz ih => exact M.toεNFA.mem_εClosure_of_mem_step hyz ih
 
-/-- Running the Mathlib form of an upstream automaton from a set of states `S` on a word `xs`
-reaches exactly the states that an upstream saturated multistep transition labelled
-`xs.map some` reaches from a state of `S`. -/
+/-- **Runs of the set-valued-transition form of an automaton with empty moves.**
+For a finite-word automaton with empty moves with relation-valued transitions, a set of states $S$,
+a word $w$ and a state $t$, running the set-valued-transition form of the automaton from $S$ on $w$,
+taking closures under empty moves, reaches $t$ if and only if some state of $S$ reaches $t$ by a run
+whose letters, with any number of empty moves before, between and after them, spell $w$. -/
 theorem mem_toεNFA_evalFrom {M : εNA.FinAcc State Symbol} {S : Set State} {xs : List Symbol}
     {t : State} : t ∈ M.toεNFA.evalFrom S xs ↔ ∃ s ∈ S, M.SMTr s (xs.map some) t := by
   induction xs using List.reverseRecOn generalizing t with
@@ -215,7 +246,11 @@ theorem language_toεNFA (M : εNA.FinAcc State Symbol) :
   · rintro ⟨s, hs, t, ht, h⟩
     exact ⟨t, ht, s, hs, h⟩
 
-/-- A Mathlib `εNFA` and its upstream form accept the same language. -/
+/-- **The two presentations of an automaton with empty moves accept the same language.**
+Let $M$ be a nondeterministic finite-word automaton with empty moves with set-valued transitions,
+sending a state and a letter or the empty label to a set of states, together with a set of start
+states and a set of accepting states. Its translation into a relation-valued-transition automaton (a
+labelled transition relation with start and accepting sets) accepts the same language as $M$. -/
 @[simp]
 theorem accepts_ofεNFA (M : εNFA Symbol State) : Acceptor.language (ofεNFA M) = M.accepts := by
   rw [← language_toεNFA, toεNFA_ofεNFA]
