@@ -6,7 +6,7 @@ as a module over itself. A Noetherian ring is Gorenstein if all of its localizat
 
 ## Expansion
 
-Define the Ext groups $\operatorname{Ext}^i_R(M, N)$ of modules $M$, $N$ over a commutative ring $R$.
+Define the Ext groups $\operatorname{Ext}^i_R(M, N)$ of modules $M$, $N$ over a commutative ring $R$ (The Stacks Project, Section 10.71, Tag 00LO).
 
 ## Depends on
 
