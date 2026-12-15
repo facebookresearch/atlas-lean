@@ -41,11 +41,7 @@ $$
 - [Replica-symmetric free-energy formula for bounded rank-one priors](bounded-prior-rank-one-free-energy-replica-formula.md): the bounded-support formula in free-energy variables
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): posterior identities used by the rank-one free-energy proof
 
-## Idea
-
-Barbier–Macris prove the bounded-prior free-energy formula, while Lelarge–Miolane express the corresponding mutual-information limit directly in the off-diagonal observation convention. For a general finite-second-moment prior, truncate and quantize the prior, compare the finite-size free energies and scalar potentials uniformly, and then remove the approximation.
-
 ## Sources
 
-- M. Lelarge and L. Miolane, "Fundamental limits of symmetric low-rank matrix estimation", *Probability Theory and Related Fields* 173 (2019), 859–929, Theorem 1 and §6.2.2; numbering and passages checked in [arXiv:1611.03888v3](https://arxiv.org/abs/1611.03888v3), [doi:10.1007/s00440-018-0845-x](https://doi.org/10.1007/s00440-018-0845-x).
+- M. Lelarge and L. Miolane, "Fundamental limits of symmetric low-rank matrix estimation", *Probability Theory and Related Fields* 173 (2019), 859–929, Theorem 1, §2.2, equations (6)–(7), the remark in §3.2, and §6.2.2; numbering and passages checked in [arXiv:1611.03888v3](https://arxiv.org/abs/1611.03888v3), [doi:10.1007/s00440-018-0845-x](https://doi.org/10.1007/s00440-018-0845-x).
 - J. Barbier and N. Macris, "The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference", *Probability Theory and Related Fields* 174 (2019), 1133–1185, Theorem 1 and Remark 1; numbering and passages checked in [arXiv:1705.02780v6](https://arxiv.org/abs/1705.02780v6), [doi:10.1007/s00440-018-0879-0](https://doi.org/10.1007/s00440-018-0879-0).

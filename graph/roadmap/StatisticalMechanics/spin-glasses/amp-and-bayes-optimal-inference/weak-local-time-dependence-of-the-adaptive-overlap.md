@@ -28,10 +28,6 @@ The bound is uniform in $\varepsilon$ and in trial parameters satisfying the fix
 - [Stein's lemma](../../../Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integrable-and-integral-sub-mul-gaussian.md): Gaussian integration by parts in the local-time derivative
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): replaces planted-signal factors by replica factors
 
-## Idea
-
-Differentiate the expected overlap with respect to the local time. Gaussian integration by parts and Nishimori reduce the derivative to bounded posterior moments; integrating from $0$ to $t$ gives the $n/K$ estimate.
-
 ## Sources
 
 - J. Barbier and N. Macris, "The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference", *Probability Theory and Related Fields* 174 (2019), 1133–1185, Lemma 3, equation (42), and Appendix B; numbering and passages checked in [arXiv:1705.02780v6](https://arxiv.org/abs/1705.02780v6), [doi:10.1007/s00440-018-0879-0](https://doi.org/10.1007/s00440-018-0879-0).

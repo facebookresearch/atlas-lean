@@ -64,10 +64,6 @@ $$
 - [Weak local-time dependence of the adaptive overlap](weak-local-time-dependence-of-the-adaptive-overlap.md): reduces the averaged mean-overlap remainder to $t=0$
 - [Adaptive trial parameters match the step-starting overlaps](adaptive-interpolation-trial-parameter-selection.md): cancels that step-starting mean-overlap remainder
 
-## Idea
-
-A constant trial path at a minimizer of $f_{\mathrm{RS}}$ and nonnegativity of the squared remainder give the upper bound. For the lower bound, average over a vanishing side-channel interval, take $K_n$ much larger than $n$, use weak local-time dependence and overlap concentration, choose the adaptive parameters from the step-starting posterior overlaps, and finally remove the perturbation with the endpoint estimate.
-
 ## Sources
 
 - J. Barbier and N. Macris, "The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference", *Probability Theory and Related Fields* 174 (2019), 1133–1185, equations (1), (5)–(11), Theorem 1, Propositions 1–2, and §§2.5–2.7; numbering and passages checked in [arXiv:1705.02780v6](https://arxiv.org/abs/1705.02780v6), [doi:10.1007/s00440-018-0879-0](https://doi.org/10.1007/s00440-018-0879-0).

@@ -20,8 +20,6 @@ $$
 \le \frac{C}{a_n^2n^\alpha}.
 $$
 
-In particular, taking $b_n=2a_n$ and letting $a_n\downarrow0$ slowly enough makes the averaged overlap fluctuation vanish.
-
 ## Depends on
 
 - [Discrete adaptive interpolation for rank-one matrix estimation](discrete-adaptive-interpolation-for-rank-one-matrix-estimation.md): the perturbed Gibbs measures and overlap
@@ -32,10 +30,6 @@ In particular, taking $b_n=2a_n$ and letting $a_n\downarrow0$ slowly enough make
 
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): identifies side-channel derivatives with overlap moments
 - [Concentration of the interpolating free energy for rank-one estimation](rank-one-interpolating-free-energy-concentration.md): controls quenched fluctuations of the derivative observable
-
-## Idea
-
-The side-channel derivative of the free energy is a scalar observable whose thermal fluctuations are controlled by concavity. Concentration of the random free energy controls the remaining quenched fluctuations. Nishimori identities convert the resulting bound into the displayed variance of $Q_n$.
 
 ## Sources
 

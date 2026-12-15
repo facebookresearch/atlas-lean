@@ -100,10 +100,6 @@ $$
 - [Stein's lemma](../../../Probability/statistical-estimation/stein-s-lemma-and-james-stein-estimation/integrable-and-integral-sub-mul-gaussian.md): Gaussian integration by parts in the interpolation derivative
 - [Nishimori identity for Bayes-optimal planted inference](nishimori-identity-for-bayesian-inference.md): turns the derivative into the squared-overlap remainder
 
-## Idea
-
-Differentiate the free energy in the local interpolation time, use Gaussian integration by parts and Nishimori to obtain the quadratic overlap term, and sum over the coherent endpoints. The perturbation estimate follows by differentiating in the side-channel strength and bounding the posterior second moment.
-
 ## Sources
 
 - J. Barbier and N. Macris, "The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference", *Probability Theory and Related Fields* 174 (2019), 1133–1185, Lemma 1, equations (25), (28), (33)–(36), §2.7, and Appendix A; numbering and passages checked in [arXiv:1705.02780v6](https://arxiv.org/abs/1705.02780v6), [doi:10.1007/s00440-018-0879-0](https://doi.org/10.1007/s00440-018-0879-0).

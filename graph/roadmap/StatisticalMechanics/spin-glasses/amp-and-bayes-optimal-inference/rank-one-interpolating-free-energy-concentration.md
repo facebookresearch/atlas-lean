@@ -24,10 +24,6 @@ The constant is independent of $n,K,k,t$, the bounded trial parameters, and $\va
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): controls the Gaussian disorder conditional on the planted signal
 - [McDiarmid's inequality, upper tail](../../../Probability/concentration-inequalities/mcdiarmid-s-inequality/measure-real-sub-integral-ge-le-of-bound.md): controls replacement of one bounded signal coordinate
 
-## Idea
-
-Condition first on the planted signal and apply Gaussian concentration to all Gaussian disorder variables. Then average over the signal and use its product structure and bounded support to control the change caused by replacing one coordinate. Combining the two tails gives an exponent proportional to $nu^2$ uniformly along the interpolation.
-
 ## Sources
 
 - J. Barbier and N. Macris, "The adaptive interpolation method: a simple scheme to prove replica formulas in Bayesian inference", *Probability Theory and Related Fields* 174 (2019), 1133–1185, Proposition 6 and §7; numbering and passages checked in [arXiv:1705.02780v6](https://arxiv.org/abs/1705.02780v6), [doi:10.1007/s00440-018-0879-0](https://doi.org/10.1007/s00440-018-0879-0).
