@@ -20,14 +20,15 @@ $$
 
 2. (Monotone convergence to the smallest fixed point.) Starting from $q_0 \downarrow 0^+$, the state-evolution iterates $q_t$ increase monotonically to $q_{\mathrm{AMP}}(\lambda) := \inf\{q \in (0, \rho] : q = F_\lambda(q)\}$ (with $q_{\mathrm{AMP}}(\lambda) = 0$ if $F_\lambda(q) < q$ for all small $q > 0$, i.e. below the BBP stability threshold $\lambda \rho^2 \le 1$ for zero-mean priors). By Bayati–Montanari state evolution, the AMP estimator $\hat{X}^{(t)} = f_t(x^t)$ achieves asymptotic matrix MSE $\lim_{t \to \infty} \lim_{N \to \infty} N^{-2} \mathbb{E}[\|X^*(X^*)^\top - \hat{X}^{(t)}(\hat{X}^{(t)})^\top\|_F^2] = \rho^2 - q_{\mathrm{AMP}}(\lambda)^2$.
 
-3. (Regimes where AMP is and is not Bayes-optimal.) Let $q_{\mathrm{IT}}(\lambda) \in \arg\min_{q \in [0, \rho]} i_{\mathrm{RS}}(q; \lambda)$ denote the information-theoretic Bayes-optimal overlap:
+3. (Regimes where AMP is and is not Bayes-optimal.) Let $\lambda$ be a point at which $\lambda \mapsto \min_{q \in [0, \rho]} i_{\mathrm{RS}}(q; \lambda)$ is differentiable, which excludes at most countably many values. The minimizer is then unique; let $q_{\mathrm{IT}}(\lambda) = \arg\min_{q \in [0, \rho]} i_{\mathrm{RS}}(q; \lambda)$ denote the information-theoretic Bayes-optimal overlap:
    - (*Bayes-optimal / easy phase*): whenever $q_{\mathrm{AMP}}(\lambda) = q_{\mathrm{IT}}(\lambda)$, AMP attains the exact information-theoretic Bayes-optimal MMSE $\rho^2 - q_{\mathrm{IT}}(\lambda)^2$;
    - (*Hard / spinodal phase*): when $i_{\mathrm{RS}}(\cdot; \lambda)$ has a local minimizer $q_{\mathrm{AMP}}(\lambda) < q_{\mathrm{IT}}(\lambda)$ strictly separated from the global minimizer $q_{\mathrm{IT}}(\lambda)$, AMP gets trapped at $q_{\mathrm{AMP}}(\lambda)$ with strictly suboptimal MSE $\rho^2 - q_{\mathrm{AMP}}(\lambda)^2 > \rho^2 - q_{\mathrm{IT}}(\lambda)^2$.
 
 ## Depends on
 
 - [Joint state evolution for symmetric AMP](symmetric-amp-joint-state-evolution.md): state evolution tracking the empirical law of symmetric AMP iterates
-- [Replica-symmetric mutual information formula for rank-one matrix estimation](rank-one-matrix-estimation-replica-formula.md): replica-symmetric mutual-information potential $i_{\mathrm{RS}}(q; \lambda)$ and Bayes-optimal MMSE $\rho^2 - q_{\mathrm{IT}}^2$
+- [Replica-symmetric mutual-information limit for rank-one matrix estimation](rank-one-matrix-estimation-mutual-information-limit.md): replica-symmetric potential $i_{\mathrm{RS}}(q;\lambda)$ and information-theoretic optimizer $q_{\mathrm{IT}}$
+- [Bayes-optimal matrix MMSE for rank-one estimation](rank-one-matrix-estimation-mmse-limit.md): limit $\rho^2-q_{\mathrm{IT}}^2$ of the off-diagonal Bayes error from off-diagonal observations, at the differentiability points in item 3
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md): I-MMSE identity $I'_{P_X}(\gamma) = \frac{1}{2}\operatorname{MMSE}_{P_X}(\gamma)$ equating stationarity with $q = F_\lambda(q)$
 - [Spiked Wigner model and the BBP spectral phase transition](spiked-wigner-model-and-bbp-spectral-transition.md): BBP spectral initialization threshold $\lambda = 1$ for zero-mean unit-variance priors
 
@@ -35,7 +36,9 @@ $$
 
 - [Guo–Shamai–Verdú I-MMSE identity for Gaussian channels](i-mmse-relation-for-gaussian-channels.md): differentiating $i_{\mathrm{RS}}(q; \lambda)$ to obtain $\frac{\lambda}{2}(q - F_\lambda(q))$
 - [Joint state evolution for symmetric AMP](symmetric-amp-joint-state-evolution.md): identifying the limiting MSE of Bayes-optimal AMP with $\rho^2 - q_t^2$
-- [Replica-symmetric mutual information formula for rank-one matrix estimation](rank-one-matrix-estimation-replica-formula.md): comparing $q_{\mathrm{AMP}}(\lambda)$ with the global minimizer $q_{\mathrm{IT}}(\lambda)$
+- [Replica-symmetric mutual-information limit for rank-one matrix estimation](rank-one-matrix-estimation-mutual-information-limit.md): comparing $q_{\mathrm{AMP}}(\lambda)$ with the global minimizer $q_{\mathrm{IT}}(\lambda)$
+- [Bayes-optimal matrix MMSE for rank-one estimation](rank-one-matrix-estimation-mmse-limit.md): identifies the off-diagonal optimum with $\rho^2-q_{\mathrm{IT}}(\lambda)^2$ at differentiability points, for observations above the diagonal
+- **From off-diagonal to full observations:** the entries $Y_{ii}$ and the diagonal part of the Frobenius loss do not change this limit. Given $X^*$, the $Y_{ii}$ are independent of the off-diagonal entries, so they add at most $N\,I(X_1^*;Y_{11})$ to the mutual information. This is $o(N)$, because $Y_{11}$ observes $(X_1^*)^2$ at signal-to-noise ratio $\lambda/(2N)\to0$ and $\mathbb E[(X_1^*)^2]<\infty$. The mutual information per coordinate is concave in $\lambda$, so its derivative converges at differentiability points; the diagonal error contributes at most $N^{-1}\mathbb E\bigl[((X_1^*)^2-\mathbb E[(X_1^*)^2\mid Y_{11}])^2\bigr]\to0$ to the Frobenius loss and a quarter of that to the derivative, and the I-MMSE identity gives the same limit $\rho^2-q_{\mathrm{IT}}(\lambda)^2$ for the full matrix error
 
 ## Background
 
