@@ -65,20 +65,13 @@ example {L : Language} (k : ℕ) (𝒦 : StructureClass.{0} L) :
 example {L : Language} (k : ℕ) (𝒦 : StructureClass.{0} L) :
     piTheoryOfClass k 𝒦 ⊆ theoryOfClass 𝒦 := fun _ h => h.1
 
--- Willard's ordering, unfolded: the witness class models the theory, has it as its theory, and
--- is uniformly interpretable in the models of the larger theory.
-example {L₁ L₂ : Language} (UI : StructureClass.{0} L₁ → L₂.Theory → Prop) (T₁ : L₁.Theory)
-    (T₂ : L₂.Theory) (𝒦₁ : StructureClass.{0} L₁) (hmod : 𝒦₁.ModelsTheory T₁)
-    (hth : theoryOfClass 𝒦₁ = T₁) (hui : UI 𝒦₁ T₂) : InterpretsBelow UI T₁ T₂ :=
-  ⟨𝒦₁, hmod, hth, hui⟩
-
--- Hereditary undecidability in Willard's sense gives undecidability of every theory above, and
--- so, applied to the theory itself when it is above itself, of that theory.
-example {L₁ : Language}
-    (UI : ∀ {L₂ : Language}, StructureClass.{0} L₁ → L₂.Theory → Prop) (T₁ : L₁.Theory)
-    (h : HereditarilyUndecidableBelow UI T₁) (L₂ : Language) (A₂ : Theory.FiniteAlphabet L₂)
-    (T₂ : L₂.Theory) (hle : InterpretsBelow (UI (L₂ := L₂)) T₁ T₂) :
-    ¬ DecidesSentenceSet A₂ T₂ :=
-  h L₂ A₂ T₂ hle
+-- Mathlib's existential and universal formulas are the `Σ 1` and `Π 1` of this hierarchy under
+-- the empty-block convention: one existential quantifier over a quantifier-free matrix.
+example {L : Language} :
+    IsSigmaFormula (L := L) (α := Empty) 1
+      (∃' (BoundedFormula.falsum : L.BoundedFormula Empty 1)) ∧
+      (∃' (BoundedFormula.falsum : L.BoundedFormula Empty 1)).IsExistential :=
+  ⟨.ex (.ofIsPi (.qf BoundedFormula.IsQF.falsum)),
+    BoundedFormula.IsExistential.ex (BoundedFormula.IsQF.falsum.isExistential)⟩
 
 end Cslib.Logic.SentenceFragments
