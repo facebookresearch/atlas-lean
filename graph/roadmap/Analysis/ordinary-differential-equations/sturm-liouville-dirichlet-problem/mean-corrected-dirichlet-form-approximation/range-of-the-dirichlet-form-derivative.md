@@ -16,7 +16,6 @@ In the reverse direction take the primitive from the left endpoint. Its value at
 
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): the endpoint difference is the integral of the derivative, componentwise in the complex case.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): on the finite interval an $L^2$ derivative belongs to $L^1$ and its primitive is bounded.
-- [Weak H10 On](../../../../Physics/elasticity-and-structures/elasticity-boundary-value-problems/the-weak-bar-problem-and-virtual-work-on-a-box/weak-h10-on.md): use the real primitive/mean-zero representation on an interval of length $L=\pi$ for the real and imaginary parts. In the complex Hilbert space the mean-zero condition is $\langle 1,h\rangle=0$.
 
 ## Expansion
 

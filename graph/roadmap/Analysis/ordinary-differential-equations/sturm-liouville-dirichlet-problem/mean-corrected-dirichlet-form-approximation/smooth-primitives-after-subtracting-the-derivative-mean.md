@@ -8,13 +8,13 @@ Then $f_n$ are smooth with $f_n(0)=f_n(\pi)=0$, and converge to $f$ in energy no
 
 ## Depends on
 
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
 ## Proof depends on
 
-- [Range of the Dirichlet form derivative](range-of-the-dirichlet-form-derivative.md): the target derivative already has mean zero, so removing the mean does not change its limit.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): bound the change of the mean by the norm of the derivative error and the error of every primitive by the same norm times the square root of the interval length.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): recover the original endpoint-zero function by integrating its derivative from zero, on real and imaginary parts.
 

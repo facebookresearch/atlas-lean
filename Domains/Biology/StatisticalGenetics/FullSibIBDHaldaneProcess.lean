@@ -254,36 +254,35 @@ private lemma measurable_originAt (k : ι) :
 private lemma half_pow_four : (1 / 2 : ℝ) ^ 4 = uniformPrior 4 := by
   norm_num [uniformPrior]
 
+/-- For a finite type `ι` of autosomes, the probability under the product of the meiosis laws of
+observing origin vectors `v` at `(k, x)` and `w` at `(k', y)` equals the product over autosomes
+`k''` and meioses `j` of the single-meiosis probabilities of satisfying both requirements that
+apply. The origin at `x.toNNReal` must equal `v j` if `k'' = k`, and the origin at `y.toNNReal`
+must equal `w j` if `k'' = k'`. -/
+private lemma real_originAt_eq_prod [Fintype ι] (k k' : ι) (x y : ℝ)
+    (v w : InheritanceVector 4) :
+    (Measure.pi fun _ : ι × Fin 4 => meiosis).real
+      {ω | (fun j => originAt ω k x j) = v ∧ (fun j => originAt ω k' y j) = w} =
+      ∏ k'', ∏ j, meiosis.real {s | (k'' = k → xor s.1 (decide (Odd (N x.toNNReal s.2))) = v j) ∧
+        (k'' = k' → xor s.1 (decide (Odd (N y.toNNReal s.2))) = w j)} := by
+  have hset : {ω : ι × Fin 4 → Bool × (ℕ → ℝ) |
+      (fun j => originAt ω k x j) = v ∧ (fun j => originAt ω k' y j) = w} =
+      Set.univ.pi fun c => {s | (c.1 = k → xor s.1 (decide (Odd (N x.toNNReal s.2))) = v c.2) ∧
+        (c.1 = k' → xor s.1 (decide (Odd (N y.toNNReal s.2))) = w c.2)} := by
+    ext ω
+    simp [funext_iff, forall_and, forall_comm (α := ι)]
+  rw [hset, measureReal_def, Measure.pi_pi, ENNReal.toReal_prod, Fintype.prod_prod_type]
+  simp_rw [← measureReal_def]
+
 private lemma pair_same [Fintype ι] (k : ι) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y)
     (v w : InheritanceVector 4) :
     (Measure.pi fun _ : ι × Fin 4 => meiosis).real
       {ω | (fun j => originAt ω k x j) = v ∧ (fun j => originAt ω k y j) = w} =
       uniformPrior 4 * transition (haldane |x - y|) v w := by
-  classical
-  set S : ι × Fin 4 → Set (Bool × (ℕ → ℝ)) := fun c => if c.1 = k then
-    {s | xor s.1 (decide (Odd (N x.toNNReal s.2))) = v c.2 ∧
-      xor s.1 (decide (Odd (N y.toNNReal s.2))) = w c.2} else univ with hS
-  have hset : {ω : ι × Fin 4 → Bool × (ℕ → ℝ) |
-      (fun j => originAt ω k x j) = v ∧ (fun j => originAt ω k y j) = w} = Set.univ.pi S := by
-    ext ω
-    simp only [mem_ofPred_eq, mem_univ_pi, hS, funext_iff]
-    constructor
-    · rintro ⟨h1, h2⟩ ⟨k', j⟩
-      by_cases hk : k' = k
-      · subst hk
-        simpa using ⟨h1 j, h2 j⟩
-      · simp [hk]
-    · intro h
-      have h' : ∀ j, xor (ω (k, j)).1 (decide (Odd (N x.toNNReal (ω (k, j)).2))) = v j ∧
-          xor (ω (k, j)).1 (decide (Odd (N y.toNNReal (ω (k, j)).2))) = w j := fun j => by
-        simpa using h (k, j)
-      exact ⟨fun j => (h' j).1, fun j => (h' j).2⟩
-  rw [hset, measureReal_def, Measure.pi_pi, Fintype.prod_prod_type,
-    Finset.prod_eq_single k (fun k' _ hk' => by simp [hS, hk']) (fun h => absurd
-      (Finset.mem_univ k) h)]
-  simp only [hS, ite_true]
-  rw [ENNReal.toReal_prod]
-  simp_rw [← measureReal_def, meiosis_pair_real hx hy]
+  rw [real_originAt_eq_prod, Finset.prod_eq_single k (fun k' _ hk' => by simp [hk'])
+    (fun h => absurd (Finset.mem_univ k) h)]
+  simp only [forall_const]
+  simp_rw [meiosis_pair_real hx hy]
   rw [(transition_kronecker_stochastic 4 _ (haldane_nonneg (abs_nonneg _))
     (haldane_lt_half _).le).1 v w, Fin.prod_univ_four, Fin.prod_univ_four, ← half_pow_four]
   ring
@@ -293,45 +292,12 @@ private lemma pair_ne [Fintype ι] {k k' : ι} (hkk : k ≠ k') {x y : ℝ} (hx 
     (Measure.pi fun _ : ι × Fin 4 => meiosis).real
       {ω | (fun j => originAt ω k x j) = v ∧ (fun j => originAt ω k' y j) = w} =
       uniformPrior 4 * uniformPrior 4 := by
-  classical
-  set S : ι × Fin 4 → Set (Bool × (ℕ → ℝ)) := fun c =>
-    if c.1 = k then {s | xor s.1 (decide (Odd (N x.toNNReal s.2))) = v c.2}
-    else if c.1 = k' then {s | xor s.1 (decide (Odd (N y.toNNReal s.2))) = w c.2}
-    else univ with hS
-  have hset : {ω : ι × Fin 4 → Bool × (ℕ → ℝ) |
-      (fun j => originAt ω k x j) = v ∧ (fun j => originAt ω k' y j) = w} =
-      Set.univ.pi S := by
-    ext ω
-    simp only [mem_ofPred_eq, mem_univ_pi, hS, funext_iff]
-    constructor
-    · rintro ⟨h1, h2⟩ ⟨k'', j⟩
-      by_cases hk : k'' = k
-      · subst hk
-        simpa using h1 j
-      · by_cases hk' : k'' = k'
-        · subst hk'
-          simpa [hk] using h2 j
-        · simp [hk, hk']
-    · intro h
-      exact ⟨fun j => by simpa using h (k, j), fun j => by simpa [Ne.symm hkk] using h (k', j)⟩
-  have hfac : ∀ k'', (∏ j, meiosis (S (k'', j))).toReal =
-      (if k'' = k then (1 / 2 : ℝ) ^ 4 else 1) * (if k'' = k' then (1 / 2 : ℝ) ^ 4 else 1) := by
-    intro k''
-    rw [ENNReal.toReal_prod]
-    by_cases hk : k'' = k
-    · subst hk
-      simp only [hS, ite_true, hkk, ite_false, mul_one]
-      simp_rw [← measureReal_def, meiosis_single_real hx]
-      simp
-    · by_cases hk' : k'' = k'
-      · subst hk'
-        simp only [hS, hk, ite_false, ite_true, one_mul]
-        simp_rw [← measureReal_def, meiosis_single_real hy]
-        simp
-      · simp [hS, hk, hk']
-  rw [hset, measureReal_def, Measure.pi_pi, Fintype.prod_prod_type, ENNReal.toReal_prod]
-  simp_rw [hfac]
-  rw [Finset.prod_mul_distrib, Finset.prod_ite_eq', Finset.prod_ite_eq', ← half_pow_four]
+  rw [real_originAt_eq_prod, Finset.prod_eq_mul k k' hkk
+    (fun k'' _ hk'' => by simp [hk''.1, hk''.2]) (fun h => absurd (Finset.mem_univ k) h)
+    (fun h => absurd (Finset.mem_univ k') h)]
+  simp only [forall_const, hkk, Ne.symm hkk, IsEmpty.forall_iff, and_true, true_and]
+  simp_rw [meiosis_single_real hx, meiosis_single_real hy]
+  rw [← half_pow_four]
   simp
 
 end HaldaneProcess
