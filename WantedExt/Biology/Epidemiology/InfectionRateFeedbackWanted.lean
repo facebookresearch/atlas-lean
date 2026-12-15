@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.InfectionRateFeedback
 public import Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayExistsRootRePos
+public import MathlibExt.Analysis.LaplaceTransform.Basic
 
 /-!
 # Stability of restriction feedback on infections and hospital occupancy
@@ -29,9 +30,11 @@ differential equations.
   `Domains.Biology.Epidemiology.InfectionRateFeedback.delayedFeedback_locallyStable_of_mul_lt`.
 * `delayedFeedback_unstable`: for `γ > 0`, `R₀ > 1`, `σ, λ_C > 0` and `γ d > π / 2`, it is
   unstable.
-* `IsDistributedFeedbackSolution`, `delayTransform`: the feedback equation with a distributed
-  delay, whose restriction `ρ(t) = max {1, ∫_{τ > 0} 𝔣_d(τ) λ_U(t - τ) dτ / λ_C}` averages the
-  new-infection rate over the delay density `𝔣_d`, and the Laplace transform `𝔉_d` of `𝔣_d`.
+* `IsDistributedFeedbackSolution`: the feedback equation with a distributed delay, whose
+  restriction `ρ(t) = max {1, ∫_{τ > 0} 𝔣_d(τ) λ_U(t - τ) dτ / λ_C}` averages the new-infection
+  rate over the delay density `𝔣_d`. The Laplace transform of `𝔣_d` is
+  `𝔉_d(z) = laplace (fun τ => (𝔣_d τ : ℂ)) z = ∫_{τ > 0} e^{-z τ} 𝔣_d(τ) dτ`; where the integrand
+  is not integrable on `(0, ∞)`, the integral, and so `𝔉_d(z)`, is `0`.
 * `distributedFeedback_locallyStable`: for `γ > 0`, `R₀ > 1`, `σ, λ_C > 0` and a probability
   density `𝔣_d` on `(0, ∞)` such that every root of `z + γ 𝔉_d(z) = 0` has negative real part,
   `Ĩ⋆` is locally asymptotically stable (Theorem 2).
@@ -40,7 +43,10 @@ differential equations.
 * `shiftedExpDelayFeedback_locallyStable`, `shiftedExpDelayFeedback_unstable`: with the shifted
   exponential density `δ e^{-δ (τ - d)} 𝟙_{τ ≥ d}`, `δ > 0`, `Ĩ⋆` is locally asymptotically
   stable for `0 ≤ d < d⋆` and unstable for `d > d⋆`, where
-  `d⋆ = MetaMathlibExt.ShiftedExponentialDelay.criticalDelay γ δ` (Corollary 3).
+  `d⋆ = MetaMathlibExt.ShiftedExponentialDelay.criticalDelay γ δ` (Corollary 3). As `δ` grows
+  from `0` to `∞`, `d⋆` grows from `1 / γ` to `π / (2 γ)`
+  (`MetaMathlibExt.ShiftedExponentialDelay.criticalDelay_strictMonoOn`, `tendsto_criticalDelay_zero`
+  and `tendsto_criticalDelay_atTop`).
 * `hospitalFeedback_locallyStable`: for `σ, γ, φ, τ > 0`, nonnegative `f` and `r` with
   `E[r], E[r²] > 0`, `p^{IH}, p^{HT}` in `[0, 1]`, and controllers satisfying Assumption 1
   (`C¹`, value `1` at `0`, value `ρ_max` at the capacity thresholds, derivatives at least some
@@ -88,15 +94,6 @@ theorem_wanted delayedFeedback_unstable {γ R0 σ lamC d : ℝ} (hγ : 0 < γ) (
 
 /-! ### Distributed feedback delay -/
 
-/-- **Laplace transform of a delay density.** For a function `𝔣_d` of the delay,
-`delayTransform 𝔣_d z = ∫_{τ > 0} 𝔣_d(τ) e^{-z τ} dτ`, the transform `𝔉_d(z)`. Where the integrand
-is not integrable on `(0, ∞)`, the integral, and so `delayTransform 𝔣_d z`, is `0`.
-
-Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
-controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Theorem 2. -/
-noncomputable def delayTransform (f : ℝ → ℝ) (z : ℂ) : ℂ :=
-  ∫ τ in Ioi (0 : ℝ), (f τ : ℂ) * Complex.exp (-(z * τ))
-
 /-- **Solution of the feedback equation with a distributed delay.** For a delay density `𝔣_d`
 on `(0, ∞)`, `Ĩ` solves `Ĩ'(t) = γ (R₀ / ρ(t) - 1) Ĩ(t)` with the restriction
 `ρ(t) = max {1, ∫_{τ > 0} 𝔣_d(τ) λ_U(t - τ) dτ / λ_C}` for the new-infection rate `λ_U = σ Ĩ`,
@@ -119,10 +116,11 @@ structure IsDistributedFeedbackSolution (γ R0 σ lamC : ℝ) (f φ I : ℝ → 
 /-- **Local asymptotic stability under a distributed feedback delay (Theorem 2).** Let `γ > 0`,
 `R₀ > 1`, `σ > 0` and `λ_C > 0`, and let the delay density `𝔣_d` be a probability density on
 `(0, ∞)`: nonnegative and integrable there, with integral `1`. Suppose every root `z ∈ ℂ` of
-`z + γ 𝔉_d(z) = 0`, with `𝔉_d = delayTransform 𝔣_d`, has negative real part. Then for every
-`ε > 0` there is `η > 0` such that every solution `Ĩ` of the feedback equation with delay density
-`𝔣_d` whose history stays within `η` of `Ĩ⋆ = R₀ λ_C / σ` on `(-∞, 0]` stays within `ε` of `Ĩ⋆`
-and converges to `Ĩ⋆`.
+`z + γ 𝔉_d(z) = 0` has negative real part, where `𝔉_d(z) = laplace (fun τ => (𝔣_d τ : ℂ)) z` is
+the Laplace transform `∫_{τ > 0} e^{-z τ} 𝔣_d(τ) dτ`, taken to be `0` where the integrand is not
+integrable on `(0, ∞)`. Then for every `ε > 0` there is `η > 0` such that every solution `Ĩ` of
+the feedback equation with delay density `𝔣_d` whose history stays within `η` of
+`Ĩ⋆ = R₀ λ_C / σ` on `(-∞, 0]` stays within `ε` of `Ĩ⋆` and converges to `Ĩ⋆`.
 
 Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
 controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Theorem 2 and its proof,
@@ -130,7 +128,7 @@ Eq. (11). -/
 theorem_wanted distributedFeedback_locallyStable {γ R0 σ lamC : ℝ} {f : ℝ → ℝ} (hγ : 0 < γ)
     (hR0 : 1 < R0) (hσ : 0 < σ) (hlam : 0 < lamC) (hf : ∀ τ ∈ Ioi (0 : ℝ), 0 ≤ f τ)
     (hfi : IntegrableOn f (Ioi 0)) (hf1 : ∫ τ in Ioi 0, f τ = 1)
-    (hroots : ∀ z : ℂ, z + γ * delayTransform f z = 0 → z.re < 0) :
+    (hroots : ∀ z : ℂ, z + γ * laplace (fun τ => (f τ : ℂ)) z = 0 → z.re < 0) :
     ∀ ε > 0, ∃ η > 0, ∀ φ I : ℝ → ℝ, IsDistributedFeedbackSolution γ R0 σ lamC f φ I →
       (∀ s ∈ Iic (0 : ℝ), |φ s - feedbackEquilibrium R0 σ lamC| ≤ η) →
       (∀ t, |I t - feedbackEquilibrium R0 σ lamC| ≤ ε) ∧
@@ -159,9 +157,7 @@ theorem_wanted expDelayFeedback_locallyStable {γ R0 σ lamC δ : ℝ} (hγ : 0 
 be `𝔣_d(τ) = δ e^{-δ (τ - d)}` for `τ ≥ d` and `0` otherwise. Then for every `ε > 0` there is
 `η > 0` such that every solution `Ĩ` of the feedback equation with delay density `𝔣_d` whose
 history stays within `η` of `Ĩ⋆ = R₀ λ_C / σ` on `(-∞, 0]` stays within `ε` of `Ĩ⋆` and converges
-to `Ĩ⋆`. As `δ` grows from `0` to `∞`, `d⋆` grows from `1 / γ` to `π / (2 γ)`
-(`MetaMathlibExt.ShiftedExponentialDelay.criticalDelay_strictMonoOn`, `tendsto_criticalDelay_zero`
-and `tendsto_criticalDelay_atTop`).
+to `Ĩ⋆`.
 
 Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
 controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Corollary 3, and
@@ -181,7 +177,8 @@ theorem_wanted shiftedExpDelayFeedback_locallyStable {γ R0 σ lamC δ d : ℝ} 
 `d > d⋆ = MetaMathlibExt.ShiftedExponentialDelay.criticalDelay γ δ`, and let the delay density be
 `𝔣_d(τ) = δ e^{-δ (τ - d)}` for `τ ≥ d` and `0` otherwise. There is `ε > 0` such that for every
 `η > 0` some solution of the feedback equation with delay density `𝔣_d` has history within `η` of
-`Ĩ⋆ = R₀ λ_C / σ` on `(-∞, 0]` and leaves the `ε`-neighbourhood of `Ĩ⋆` at some time `t ≥ 0`.
+`Ĩ⋆ = R₀ λ_C / σ` on `(-∞, 0]` and leaves the `ε`-neighbourhood of `Ĩ⋆` at some time `t ≥ 0`. The
+boundary case `d = d⋆`, which the source also counts as unstable, is outside this statement.
 
 Source: F. Galante, C. Ravazzi, M. Garetto and E. Leonardi, "Planning interventions in a
 controlled pandemic: the COVID-19 case", arXiv:2207.03280, Section IV-B, Corollary 3, and
