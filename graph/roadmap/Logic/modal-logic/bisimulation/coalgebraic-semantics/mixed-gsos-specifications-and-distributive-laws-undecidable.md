@@ -21,10 +21,21 @@ The undecidability results reduce the termination problem for queue machines. Sm
 
 - [GSOS rules are natural transformations](gsos-rules-as-natural-transformations.md)
 - [Abstract GSOS: universal semantics and bisimilarity as a congruence](abstract-gsos-bisimilarity-is-a-congruence.md)
+- [GSOS laws and coGSOS laws induce unique distributive laws](gsos-and-cogsos-laws-induce-distributive-laws.md)
+- [Termination of queue machines is undecidable](queue-machine-termination-undecidable.md)
 
 ## Expansion
 
-Needs pages for coGSOS laws, for free monads and cofree comonads on sets, and for distributive laws of a monad over a comonad (axioms of Definition 9 of the source). The two undecidability proofs go through queue machines (Theorem 19) and the encodings of Lemmas 21–23 and 26–28, which should be separate pages.
+- Define a queue machine $M = (Q, A, \$, q_1, \delta_0, \delta_1, \delta_2)$: a finite set $Q$ of states, a finite alphabet $A$ with a chosen letter $\$$, a starting state $q_1$ and partial functions $\delta_0 \colon Q \rightharpoonup Q \times A$, $\delta_1 \colon Q \times A \rightharpoonup Q \times A$, $\delta_2 \colon Q \times A \times A \rightharpoonup Q \times A$ such that for all $q, a, b$ exactly one of $\delta_0(q)$, $\delta_1(q, a)$, $\delta_2(q, a, b)$ is defined, acting on configurations $(q, w) \in Q \times A^*$ by $(q, w) \to (q', wc)$ if $\delta_0(q) = (q', c)$, $(q, aw) \to (q', wc)$ if $\delta_0(q)$ is undefined and $\delta_1(q, a) = (q', c)$, and $(q, abw) \to (q', wc)$ if $\delta_0(q)$ and $\delta_1(q, a)$ are undefined and $\delta_2(q, a, b) = (q', c)$, and terminating when it reaches a configuration with no successor (Klin and Nachyła, Definition 18).
+- Define, for a queue machine $M = (Q, A, \$, q_1, \delta_0, \delta_1, \delta_2)$, the mixed-GSOS stream specification $\rho_M$ over the signature $\Sigma X = 1 + Q \times X$, with the rule $C \xrightarrow{\$} q_1(C)$ and, for $q, q' \in Q$ and $a, b, c \in A$, the rule $q(x) \xrightarrow{c} q'(x)$ when $\delta_0(q) = (q', c)$, the rule $\dfrac{x \xrightarrow{a} y}{q(x) \xrightarrow{c} q'(y)}$ when $\delta_0(q)$ is undefined and $\delta_1(q, a) = (q', c)$, and the rule $\dfrac{x \xrightarrow{a} y \xrightarrow{b} z}{q(x) \xrightarrow{c} q'(z)}$ when $\delta_0(q)$ and $\delta_1(q, a)$ are undefined and $\delta_2(q, a, b) = (q', c)$ (Klin and Nachyła, Section 5, rules (6)).
+- Prove that if $M$ makes $n - 1$ steps $(q_1, w_1) \to \cdots \to (q_n, w_n)$ from $(q_1, \$)$, then every distributive law extending $\rho_M$ sends $C$ to a stream beginning $\tau_0 \xrightarrow{\$} \tau_1 \xrightarrow{a_1} \cdots \xrightarrow{a_{n-1}} \tau_n$ with $\tau_0 = C$, $a_i$ the letter appended in the $i$-th step and $\tau_i = q_i(\tau_j)$ for $j = i - |w_i|$ (Klin and Nachyła, Lemma 20).
+- Prove that if $M$ does not terminate from $(q_1, \$)$ then at most one distributive law extends $\rho_M$ (Klin and Nachyła, Lemma 21).
+- Prove that if $M$ does not terminate from $(q_1, \$)$ then some distributive law extends $\rho_M$ (Klin and Nachyła, Lemma 22).
+- Prove that if $M$ terminates from $(q_1, \$)$ then no distributive law extends $\rho_M$ (Klin and Nachyła, Lemma 23).
+- Prove that for the specification $\rho_{\mathrm{EXT}}$ obtained from $\rho_M$ by adding the rules $\dfrac{x \xrightarrow{a} y \quad y \not\to}{q(x) \xrightarrow{a} q(x)}$, for $q \in Q$ and $a \in A$ with $\delta_0(q)$ and $\delta_1(q, a)$ undefined, read as a mixed-GSOS specification for $BX = \mathcal P_\omega(A \times X)$, every distributive law extending it sends $C$ to a tree that begins with a single path $\tau_0 \xrightarrow{\$} \tau_1 \xrightarrow{a_1} \cdots \xrightarrow{a_{n-1}} \tau_n$ whenever $M$ makes $n - 1$ steps, with $\tau_0 = C$, $a_i$ the letter appended in the $i$-th step and $\tau_i = q_i(\tau_j)$ for $j = i - |w_i|$ (Klin and Nachyła, Lemma 25).
+- Prove that if $M$ does not terminate from $(q_1, \$)$ then at most one distributive law extends $\rho_{\mathrm{EXT}}$ (Klin and Nachyła, Lemma 26).
+- Prove that if $M$ does not terminate from $(q_1, \$)$ then some distributive law extends $\rho_{\mathrm{EXT}}$ (Klin and Nachyła, Lemma 27).
+- Prove that if $M$ terminates from $(q_1, \$)$ then no distributive law extends $\rho_{\mathrm{EXT}}$ (Klin and Nachyła, Lemma 28).
 
 ## Sources
 
