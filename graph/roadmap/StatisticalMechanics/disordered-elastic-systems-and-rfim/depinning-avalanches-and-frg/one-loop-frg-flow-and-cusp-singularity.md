@@ -42,7 +42,7 @@ Consider a $d$-dimensional scalar ($N = 1$) elastic interface in random-bond or 
 - [Statistical tilt symmetry of the elastic free energy](../elastic-interfaces-and-imry-ma/statistical-tilt-symmetry-elastic-free-energy.md): non-renormalization of the elastic modulus $\kappa$ fixing the one-loop rescaling
 - [One-loop functional RG flow equation for the disorder correlator](one-loop-functional-rg-flow-equation.md): the flow equations of item 1
 - [Blow-up of the force-correlator curvature at the Larkin scale](force-correlator-curvature-blow-up-at-the-larkin-scale.md): the blow-up of item 2 along the flow without rescaling
-- [Random-field fixed point of the one-loop functional RG](random-field-fixed-point-of-the-one-loop-frg.md): the cusped random-field fixed point behind item 3
+- [Random-field fixed point of the one-loop functional RG](random-field-fixed-point-of-the-one-loop-frg.md): the random-field fixed point behind item 3
 
 ## Expansion
 
@@ -53,4 +53,4 @@ Break into what the pages above leave: (1) the closed Riccati equation $y' = \va
 - D. S. Fisher, "Interface Fluctuations in Disordered Systems: $5 - \varepsilon$ Expansion and Failure of Dimensional Reduction", *Physical Review Letters* 56 (1986), 1964–1967, [doi:10.1103/PhysRevLett.56.1964](https://doi.org/10.1103/PhysRevLett.56.1964).
 - P. Chauve, P. Le Doussal, and K. J. Wiese, "Renormalization of Pinned Elastic Systems: How Does It Work Beyond One Loop?", *Physical Review Letters* 86 (2001), 1785–1788, [doi:10.1103/PhysRevLett.86.1785](https://doi.org/10.1103/PhysRevLett.86.1785).
 - P. Le Doussal, K. J. Wiese, and P. Chauve, "Two-loop functional renormalization group theory of the depinning transition", *Physical Review B* 66 (2002), 174201, §II–III, [doi:10.1103/PhysRevB.66.174201](https://doi.org/10.1103/PhysRevB.66.174201).
-- K. J. Wiese, "Theory and experiments for disordered elastic manifolds, depinning, avalanches, and sandpiles", *Reports on Progress in Physics* 85 (2022), 086502, §3.3–3.5, [doi:10.1088/1361-6633/ac4648](https://doi.org/10.1088/1361-6633/ac4648). Section numbers here and in the Expansion are those of [arXiv:2102.01215v3](https://arxiv.org/abs/2102.01215v3), the version whose arXiv listing gives this journal reference; the published text was not read.
+- K. J. Wiese, "Theory and experiments for disordered elastic manifolds, depinning, avalanches, and sandpiles", *Reports on Progress in Physics* 85 (2022), 086502, §§2.2–2.11 and §§3.4–3.5, [doi:10.1088/1361-6633/ac4648](https://doi.org/10.1088/1361-6633/ac4648). Section numbers here and in the Expansion are those of [arXiv:2102.01215v3](https://arxiv.org/abs/2102.01215v3), the version whose arXiv listing gives this journal reference; the published text was not read.

@@ -1,6 +1,6 @@
 # Blow-up of the force-correlator curvature at the Larkin scale
 
-Along the one-loop functional RG flow without rescaling, the curvature at the origin of a smooth even force correlator diverges at the finite scale $\ell_c = -1/(3\Delta_0''(0))$, so that the correlator cannot stay smooth at $u = 0$ beyond it.
+Along the one-loop functional RG flow without rescaling, the curvature at the origin of a smooth even force correlator with $\Delta_0''(0) < 0$ follows $-\frac13 \frac{1}{\ell_c - \ell}$, so that the correlator cannot stay smooth at $u = 0$ beyond $\ell_c = -1/(3\Delta_0''(0))$, and its curvature diverges there if it stays smooth until then.
 
 **Theorem (Wiese).** Let $L > 0$ and let $(\Delta_\ell)_{0 \le \ell < L}$ solve the [one-loop flow of the force correlator without rescaling](one-loop-functional-rg-flow-equation.md),
 
