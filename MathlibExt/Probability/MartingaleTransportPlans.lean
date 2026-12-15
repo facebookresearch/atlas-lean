@@ -177,7 +177,7 @@ public def IsAdmissibleMartingaleCost (μ ν : Measure ℝ) (c : ℝ × ℝ → 
 canonical signed extended integral
 $\int c\,d\pi = \int c^+\,d\pi - \int c^-\,d\pi$ in `EReal`. For a cost satisfying
 `IsAdmissibleMartingaleCost` and a coupling of the named marginals, the negative part is finite,
-so this value lies in $(-\infty,+\infty]`; see `martingaleTransportCost_ne_bot`.
+so this value lies in $(-\infty,+\infty]$; see `martingaleTransportCost_ne_bot`.
 
 Source: [M. Beiglböck and N. Juillet, *On a problem of optimal transport under marginal
 martingale constraints* (§1.1, pp. 1–2 of arXiv v2)][beiglboeck2016martingale].
