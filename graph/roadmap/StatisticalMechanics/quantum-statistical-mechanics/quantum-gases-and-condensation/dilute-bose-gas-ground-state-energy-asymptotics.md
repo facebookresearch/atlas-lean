@@ -8,7 +8,7 @@ $$
 H_N = -\sum_{i=1}^{N} \Delta_{x_i} + \sum_{1 \le i < j \le N} v(|x_i - x_j|)
 $$
 
-acting on the [permutation-symmetric](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md) functions in $L^2(\Lambda^N)$, where $\Delta_{x_i}$ is the Laplacian in the variable $x_i \in \Lambda$. For a density $\rho > 0$, the ground-state energy per particle in the thermodynamic limit is
+acting on the [permutation-symmetric](../../../Physics/quantum-mechanics/postulates-of-finite-dimensional-quantum-mechani/quantum-dynamics-and-matter/identical-particles/bose-enhancement-for-symmetrized-products.md) functions in $L^2(\Lambda^N)$, where $\Delta_{x_i}$ is the Laplacian in the variable $x_i \in \Lambda$, with Dirichlet or Neumann boundary conditions. The theorem below holds for each of these two boundary conditions. For a density $\rho > 0$, the ground-state energy per particle in the thermodynamic limit is
 
 $$
 e_0(\rho) = \lim_{L \to \infty} \frac{E_0(\rho L^3, L)}{\rho L^3} .
@@ -20,9 +20,9 @@ $$
 \lim_{\rho a^3 \to 0} \frac{e_0(\rho)}{4\pi \rho a} = 1 .
 $$
 
-For fixed $v$, the limit $\rho a^3 \to 0$ is the limit $\rho \to 0$. The source defines $e_0(\rho)$ as the limit above and states that the theorem does not depend on the boundary conditions that define $E_0(N, L)$. It uses Dirichlet conditions for the upper bound and Neumann conditions for the lower bound, which give the highest and the lowest energies respectively. It writes the energies with $\mu = \hbar^2/(2m)$, so the theorem reads $e_0(\rho)/(4\pi\mu\rho a) \to 1$.
+For fixed $v$, the limit $\rho a^3 \to 0$ is the limit $\rho \to 0$. The source defines $e_0(\rho)$ as the limit above and states that the formula is independent of the boundary conditions used to define it. It uses Dirichlet conditions for the upper bound and Neumann conditions for the lower bound, which give the highest and the lowest energies respectively. It writes the energies with $\mu = \hbar^2/(2m)$, so the theorem reads $e_0(\rho)/(4\pi\mu\rho a) \to 1$.
 
-The upper bound is Dyson's variational bound, $e_0(\rho) \le 4\pi\rho a(1 + O((\rho a^3)^{1/3}))$, proved for hard spheres by Dyson (1957). The lower bound is Lieb and Yngvason's: $e_0(\rho) \ge 4\pi\rho a(1 - C(\rho a^3)^{1/17})$ for potentials of finite range, and $e_0(\rho) \ge 4\pi\rho a(1 - o(1))$ in general.
+The upper bound is Dyson's variational bound, $e_0(\rho) \le 4\pi\rho a(1 + O((\rho a^3)^{1/3}))$, proved for hard spheres by Dyson (1957). The lower bound is Lieb and Yngvason's: $e_0(\rho) \ge 4\pi\rho a(1 - C(\rho a^3)^{1/17})$ for potentials of finite range, and $e_0(\rho) \ge 4\pi\rho a(1 - o(1))$ in general. (The second-order Lee–Huang–Yang correction $\frac{128}{15\sqrt{\pi}}(\rho a^3)^{1/2}$ was later established in Yau–Yin 2009 and Fournais–Solovej 2020.)
 
 ## Depends on
 
@@ -45,3 +45,5 @@ The upper bound is Dyson's variational bound, $e_0(\rho) \le 4\pi\rho a(1 + O((\
 - E. H. Lieb, R. Seiringer, J. P. Solovej and J. Yngvason, *The Mathematics of the Bose Gas and its Condensation*, Oberwolfach Seminars 34, Birkhäuser, 2005, Chapter 2, Theorem 2.1 (numbering as in arXiv:cond-mat/0610117v1), [doi:10.1007/b137508](https://doi.org/10.1007/b137508).
 - E. H. Lieb and J. Yngvason, "Ground state energy of the low density Bose gas", *Physical Review Letters* 80 (1998), 2504–2507, [doi:10.1103/PhysRevLett.80.2504](https://doi.org/10.1103/PhysRevLett.80.2504).
 - F. J. Dyson, "Ground-state energy of a hard-sphere gas", *Physical Review* 106 (1957), 20–26, [doi:10.1103/PhysRev.106.20](https://doi.org/10.1103/PhysRev.106.20).
+- H.-T. Yau and J. Yin, "The second order upper bound for the ground energy of a Bose gas", *Journal of Statistical Physics* 136 (2009), 453–503, [doi:10.1007/s10955-009-9792-3](https://doi.org/10.1007/s10955-009-9792-3).
+- S. Fournais and J. P. Solovej, "The energy of dilute Bose gases", *Annals of Mathematics* 192 (2020), 893–976, [doi:10.4007/annals.2020.192.3.5](https://doi.org/10.4007/annals.2020.192.3.5).

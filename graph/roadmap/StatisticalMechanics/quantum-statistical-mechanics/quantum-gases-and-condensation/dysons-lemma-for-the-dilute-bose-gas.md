@@ -24,7 +24,7 @@ In the source's units, with $\mu = \hbar^2/(2m)$, the kinetic term is $\mu |\nab
 
 ## Proof depends on
 
-- [Scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md): the zero-energy scattering solution, which minimizes the radial energy on a ball
+- [Variational characterization of the scattering length](variational-characterization-of-the-scattering-length.md): the zero-energy scattering solution minimizes the energy on a ball with fixed boundary value
 
 ## Sources
 
