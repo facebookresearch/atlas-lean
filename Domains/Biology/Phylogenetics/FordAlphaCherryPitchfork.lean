@@ -1791,6 +1791,7 @@ private theorem am_bound {α : ℝ} (hα : α ∈ Set.Icc (0 : ℝ) 1) (c a : �
   cases n with
   | zero => exact le_max_left _ _
   | succ n => exact (hbd n).trans (le_max_right _ _)
+
 /-! ### From the subsequence of squares to all indices -/
 
 private theorem step_sum_le (y : ℕ → ℝ) (hstep : ∀ n, |y (n + 1) - y n| ≤ 1) (m j : ℕ) :
@@ -1985,6 +1986,7 @@ private theorem slln_squares (X : ℕ → Ω → ℝ) (hX : ∀ n, BM (X n)) (x 
     _ < ε * (((k ^ 2 : ℕ) : ℝ) + 2) := mul_lt_mul_of_pos_right hj hs
 
 end SLLN
+
 /-! ### The strong laws for the two counts -/
 
 section Main
@@ -2100,8 +2102,7 @@ from `1 / 6` (Yule) to `0` (comb).
 Source: Gursharn Kaur, Kwok Pui Choi and Taoyang Wu, "Distributions of cherries
 and pitchforks for the Ford model", Theoretical Population Biology 149 (2023),
 27–38, https://doi.org/10.1016/j.tpb.2022.12.002; numbering as in
-arXiv:2110.02850: Corollary 3.3 (ii). The proof here is a direct second-moment argument, not
-the source's urn argument. -/
+arXiv:2110.02850: Corollary 3.3 (ii). -/
 public theorem ford_alpha_pitchfork_density {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P]
     (U : ℕ → Ω → unitInterval)
@@ -2129,4 +2130,3 @@ public theorem ford_alpha_pitchfork_density {Ω : Type*} [MeasurableSpace Ω]
     norm_num
 
 end WantedExt.Biology.FordAlphaCherryPitchforkWanted
-

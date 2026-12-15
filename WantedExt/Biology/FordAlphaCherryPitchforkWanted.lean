@@ -17,6 +17,7 @@ public import Mathlib.Probability.HasLaw
 public import Domains.Biology.Phylogenetics.FordAlphaModel
 public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaPitchforkVarianceStrictAnti
 public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchforkFordAlphaCovSign
+public import Domains.Biology.Phylogenetics.FordAlphaCherryPitchfork
 
 /-!
 # Joint limit law of cherries and pitchforks under Ford's alpha model
