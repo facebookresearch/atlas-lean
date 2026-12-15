@@ -5,9 +5,9 @@ Fix $n\ge1$ and $1<p<\infty$, and use Lebesgue measure on $\mathbb R^n$. A real 
 1. $u_i\to u$ and $g_i\to g$ almost everywhere.
 2. For each $i$ there is a null set $N_i\subseteq\mathbb R^n$ such that for all distinct $x,y\notin N_i$,
 
-$$
- |u_i(x)-u_i(y)|\le |x-y|\bigl(g_i(x)+g_i(y)\bigr).
-$$
+    $$
+     |u_i(x)-u_i(y)|\le |x-y|\bigl(g_i(x)+g_i(y)\bigr).
+    $$
 
 For **every** such pair of sequences, the particular limit $g$ is itself a two-point control for $u$ up to null sets: there is one null set $N$ such that, for all distinct $x,y\notin N$,
 
@@ -15,18 +15,18 @@ $$
  |u(x)-u(y)|\le |x-y|\bigl(g(x)+g(y)\bigr).
 $$
 
-The same $N$ works for every pair: it can include all the $N_i$ and the exceptional sets for both pointwise limits. Outside it $g$ is nonnegative. Here $|x-y|$ is the Euclidean distance.
+For fixed approximating sequences, $N$ may contain the exceptional sets of both limits and every $N_i$; it then works for all point pairs outside $N$. The limit $g$ is nonnegative there. Distances are Euclidean.
 
 ## Depends on
 
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../Analysis/function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
-- [Euclidean space $\mathbb{R}^n$](../../../Analysis/function-spaces/sobolev-embedding-theorem/e.md)
-- [The space $L^p$ of a measure](../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Almost everywhere](../../measures/measures-and-countable-additivity/measures/ae.md)
+- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-sobolev-wk.md)
+- [Euclidean space $\mathbb{R}^n$](../sobolev-embedding-theorem/e.md)
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Almost everywhere](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof depends on
 
-- [Countable subadditivity of a measure](../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): the countable union of the exceptional sets is still null. At two fixed points outside this union, pass to the limit in the scalar inequality.
+- [Countable subadditivity of a measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure-i-union-le.md): the countable union of the exceptional sets is still null. At two fixed points outside this union, pass to the limit in the scalar inequality.
 
 ## Expansion
 
