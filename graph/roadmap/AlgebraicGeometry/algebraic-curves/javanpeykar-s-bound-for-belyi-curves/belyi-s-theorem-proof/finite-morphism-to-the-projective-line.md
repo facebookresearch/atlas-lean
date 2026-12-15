@@ -10,20 +10,10 @@ None among the pages.
 
 ## Proof depends on
 
-Its proof uses the inputs listed under Expansion.
+- [The function field of a curve is finite over a transcendental element](finite-over-a-transcendental-element.md)
+- [Curves and function fields](curves-and-function-fields.md)
+- [A morphism from a proper curve to a separated scheme is finite](finite-morphism-from-a-proper-curve.md)
 
-## Expansion
-
-This node is still to be broken down. A good expansion states and links:
-
-- a transcendental element $t$ of the function field $k(C)$, which has transcendence degree $1$
-  over $k$, so that $k(t) \subset k(C)$ is a finite extension;
-- the equivalence between finitely generated extensions of $k$ of transcendence degree $1$ and
-  nonsingular projective curves with nonconstant morphisms (Stacks, Theorem 53.2.6), which turns
-  $k(t) \subset k(C)$ into a nonconstant morphism $C \to \mathbb{P}^1_k$, the projective line
-  being the nonsingular projective curve with function field $k(t)$;
-- the finiteness of a morphism from a proper curve to a separated scheme that is nonconstant on
-  every component of dimension $1$ (Stacks, Lemma 53.2.4).
 
 ## Sources
 
