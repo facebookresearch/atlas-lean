@@ -20,10 +20,18 @@ Clause 1 is the main theorem of the research paper, and clause 2 is the precise 
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [The swapping relation on integer pairs is definable from the other relations](diophantine-model-of-z-times-z.md)
+- [The existential theory of integer pairs with addition, divisibility, zero-test and swapping is undecidable](undecidable-model-z-times-z.md)
+- [Two rank-one quadratic twists over a finite extension of the complex rational function field in two variables](rank-one-quadratic-twists-over-function-fields.md)
+- [Existential definition of the divisibility relation on rank-one twists away from finitely many exceptions](existential-definition-of-divisibility-on-twists.md)
 
 ## Expansion
 
-The proof follows Kim and Roush's method for [$\mathbb{C}(t_1, t_2)$](h10-over-complex-rational-functions-in-two-variables.md): one builds in $K$ a Diophantine model of the structure $\langle \mathbb{Z} \times \mathbb{Z}, +, \mid, \mathcal{Z} \rangle$, whose positive existential theory is undecidable, using two quadratic twists $\mathcal{E}_1, \mathcal{E}_2$ of an elliptic curve without complex multiplication, of the form $(z_i^3 + a z_i + b) y^2 = x^3 + ax + b$. The new step is to find, in an arbitrary finite extension $L$ of $\mathbb{C}(t_1, t_2)$, elements $z_1, z_2$ generating a subfield of transcendence degree $2$ over $\mathbb{C}$ such that both twists have rank one over $L$, with known generators. A theorem of Moret-Bailly on elliptic curves over function fields gives such $z_1, z_2$; characteristic zero is used in this construction of rank-one curves. The source first treats surfaces over $\mathbb{C}$, notes that the proof is the same over any algebraically closed field of characteristic zero, and then extends it to varieties of higher dimension. A good expansion links pages for Moret-Bailly's theorem on elliptic curves over function fields (Theorem 5.2 of the expository chapter), for the rank-one twists it yields (Theorem 5.3 there), for the existential undecidability of the structure $\langle \mathbb{Z} \times \mathbb{Z}, +, \mid, \mathcal{Z} \rangle$, and for the transfer of undecidability along a Diophantine model.
+- Prove that constructing a diophantine model of $\langle \mathbb{Z} \times \mathbb{Z}, +, \mid, \mathcal{Z}, \mathcal{W} \rangle$ over $K$ suffices to prove undecidability of Hilbert's Tenth Problem for $K$ (Section 2).
+- Prove that to prove undecidability for $K$ it suffices to prove that the existential theory of $L$ in the language $\langle L,+,\cdot;0,1,z_1,z_2,h_1,h_2,S \rangle$ is undecidable, where $S$ is a predicate for $K$ (used without proof in Eisentraeger, Section 3, citing Pheidas-Zahidi).
+- Prove that there exists an elliptic curve $E: y^2 = x^3 + ax + b$ with $a,b \in \mathbb{C}$, $b \neq 0$, no complex multiplication, and $(0,\sqrt{b})$ of infinite order (Section 3).
+- Prove that Theorem 3.2 extends to higher transcendence degree (Section 5).
+- Prove that Theorem 4.1 extends to higher transcendence degree (Section 5).
 
 ## Sources
 
