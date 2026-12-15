@@ -14,7 +14,6 @@ Here $I^n A^h$ is the extension of the $n$th power of the original ideal. The ma
 - [The universal property defining henselization along an ideal](universal-map-of-pairs.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
 
 ## Proof depends on
 
@@ -22,7 +21,7 @@ Here $I^n A^h$ is the extension of the $n$th power of the original ideal. The ma
 - [The category of étale neighborhoods of the closed fibre is filtered](filtered-neighborhoods.md)
 - [Constructing the henselization as a filtered colimit of rings](filtered-colimit-construction.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flatness-ideal-criterion.md)
+- [Ideal criterion for flatness of a module over a commutative ring](../../modules/flat-modules-and-exact-tensor-products/flatness-ideal-criterion.md)
 - [Étale morphisms of schemes](../../../AlgebraicGeometry/schemes-and-morphisms/etale-morphism-of-schemes.md)
 
 ## Expansion
