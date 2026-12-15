@@ -57,7 +57,7 @@ open MathlibExt.Analysis.ODE.PWMPrimitiveBound
 /-- A function equal to `z₀` plus the primitive of an interval-integrable `f` on `[0, T]` is
 continuous there. -/
 private theorem continuousOn_of_eq_add_integral {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] {z f : ℝ → E} {z₀ : E} {T : ℝ} (hT : 0 ≤ T)
+    [NormedSpace ℝ E] {z f : ℝ → E} {z₀ : E} {T : ℝ} (hT : 0 ≤ T)
     (hf : IntervalIntegrable f volume 0 T)
     (hz : ∀ t ∈ Icc 0 T, z t = z₀ + ∫ u in (0 : ℝ)..t, f u) :
     ContinuousOn z (Icc 0 T) := by

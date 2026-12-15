@@ -272,7 +272,7 @@ private theorem deriv_nonneg_of_monotoneOn {f : ℝ → ℝ} (hm : MonotoneOn f 
 omit [Fintype ι] in
 open scoped Classical in
 -- A family of functionals with a dual family of vectors is linearly independent.
-private theorem linearIndependent_of_dual {A : Type*} [Finite A] {v : A → (ι → ℝ) →L[ℝ] ℝ}
+private theorem linearIndependent_of_dual {A : Type*} {v : A → (ι → ℝ) →L[ℝ] ℝ}
     (w : A → ι → ℝ) (h : ∀ a b, v a (w b) = if a = b then 1 else 0) :
     LinearIndependent ℝ v :=
   LinearIndependent.of_pairwise_dual_eq_zero_one v
