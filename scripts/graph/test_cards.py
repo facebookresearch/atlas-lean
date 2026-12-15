@@ -6736,6 +6736,18 @@ class CheckoutFirst(unittest.TestCase):
             self.assertEqual(status, 2)
             self.assertIn(f"the checkout {root} has neither graph/roadmap nor blueprint/roadmap", stderr.getvalue())
             self.assertFalse(output.exists())
+class SiteHookCopy(unittest.TestCase):
+    """Where the site leads a moved address, the cards' check asks the engine's copy of the site hook's resolution,
+    autoform_cli.moved, which test_card_pages holds to website/hooks/card_pages.py while that hook exists: the check
+    loads no file of the site."""
+
+    def test_the_check_asks_the_engines_copy(self) -> None:
+        from autoform_cli import moved
+
+        self.assertIs(cards.site_hook(), moved)
+        for name in ("ROOT", "Pages", "CardDataError", "read_ledger", "routes"):
+            with self.subTest(name=name):
+                self.assertTrue(hasattr(moved, name))
 
 
 if __name__ == "__main__":

@@ -25,7 +25,7 @@ Formalize Chazelle's soft heap data structure as its own prerequisite module (a 
 
 ## Background
 
-- [Inverse Ackermann function of Tarjan and van Leeuwen](../../../data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/inverse-ackermann-tv-l.md)
+- [Inverse Ackermann function of Tarjan and van Leeuwen](../../../data-structures/disjoint-sets-and-dynamic-trees/disjoint-set-data-structure/inverse-ackermann-tv-l.md): the set-union inverse, with $\lfloor m/n \rfloor$ in place of $4\lceil m/n \rceil$.
 
 ## Sources
 

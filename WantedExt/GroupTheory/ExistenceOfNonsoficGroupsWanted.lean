@@ -54,7 +54,7 @@ def NonsoficGroupExistence.{u} : Prop :=
 universe there is a group $G$ that is not sofic in the sense of `IsSofic`; no countability of $G$ is
 required.
 
-Pestov (2008) asked "Is every group sofic?" (Open question 3.8) and wrote that "it is still
+Pestov (2008) wrote that "it is still
 unknown if every group is hyperlinear and/or sofic" (abstract).
 
 OpenAI's preprint *Ten Advances in Mathematics and Theoretical Computer Science*, unrefereed,

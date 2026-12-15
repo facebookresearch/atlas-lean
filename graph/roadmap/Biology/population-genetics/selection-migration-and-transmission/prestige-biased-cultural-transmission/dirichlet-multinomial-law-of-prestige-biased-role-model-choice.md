@@ -26,10 +26,6 @@ with mean $N\,\theta_j/\theta_0$ and variance $N\frac{\theta_j}{\theta_0}\big(1-
 
 None.
 
-## Expansion
-
-The source's Corollary 3.2 states that "The number of copiers of each role-model approximates a Dirichlet-multinomial distribution […] under the conditions of result 2", and it checks by simulation that the approximation survives relaxing those conditions: "First, we relaxed our assumption of constant estimation error […] Even when the estimation error variance is […], both the fixation probability and fixation time DMD approximations are accurate" (§3.2 (not read; unverified), "Numerical validation").
-
 ## Sources
 
 - Egozi S, Ram Y, "Prestige bias in cultural evolutionary dynamics", R Soc Open Sci 2024 Jul 10;11(7):230650, Equations (2.6)-(2.11), Corollary 3.1, Result 3.2 and Corollary 3.2, <https://doi.org/10.1098/rsos.230650>, PMCID PMC11285825.
