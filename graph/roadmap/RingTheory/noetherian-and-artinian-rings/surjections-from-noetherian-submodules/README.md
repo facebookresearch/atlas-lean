@@ -1,24 +1,20 @@
 # Surjections from submodules of Noetherian modules
 
-A surjection onto a Noetherian module need not have trivial kernel. What changes the answer is knowing that its source also embeds into that same module. A submodule comes with such an embedding, even when the surjection in question has nothing to do with the inclusion. This gives an injectivity test for maps from submodules, a bijectivity test for endomorphisms, and a restriction on which direct sums can embed in the target.
+Let $M$ be a Noetherian left module over an associative ring $R$ with identity. If $u:M\to M$ is a surjective $R$-linear endomorphism, then $u$ is bijective. Equivalently, each $y\in M$ has exactly one preimage under $u$. No commutativity assumption on $R$ is needed.
 
-## The module and its submodules
+## Idea
 
-- [An embedding into a Noetherian module forces every surjection onto it to be injective](two-maps-to-the-same-module.md)
-- [A surjection from a submodule onto its Noetherian ambient module](surjection-from-a-submodule.md)
-- [A surjective endomorphism of a Noetherian module is bijective](endomorphism-onto-itself.md)
-- [A Noetherian module cannot absorb a nonzero summand by an embedding](embedding-a-module-and-a-summand.md)
+A surjective endomorphism gives an ascending chain of kernels of its iterates. Stabilization of that chain in a Noetherian module rules out a nonzero first kernel.
 
-## From a module condition to a ring property
+Related reading: [A module is Noetherian iff every increasing chain of submodules stabilizes](../noetherian-acc.md), [Finitely generated modules over a Noetherian ring are Noetherian](../finitely-generated-module-noetherian.md), [A surjective endomorphism of a finite module is invertible](../../modules/nakayama-and-finite-modules/surjective-endomorphism.md), [Submodules inherit the Noetherian property](../noetherian-modules-and-rings-basics/submodules.md).
 
-- [The Orzech property of a left-Noetherian ring](left-noetherian-rings.md)
+## Statements
 
-## Related results
-
-- [A module is Noetherian iff every increasing chain of submodules stabilizes](../noetherian-acc.md)
-- [Finitely generated modules over a Noetherian ring are Noetherian](../finitely-generated-module-noetherian.md)
-- [A surjective endomorphism of a finite module is invertible](https://github.com/facebookresearch/atlas-lean/blob/6fc769f7f6cd18d72a7f8aa5ecf4b579ffc02d38/graph/roadmap/RingTheory/modules/nakayama-and-finite-modules/surjective-endomorphism.md)
-- [Submodules inherit the Noetherian property](https://github.com/facebookresearch/atlas-lean/blob/ae63be43248117674d279624882532e3424afa89/graph/roadmap/RingTheory/noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/submodules.md)
+- [Surjectivity forces injectivity for self-maps of a Noetherian module](endomorphism-onto-itself.md)
+- [Surjections to a Noetherian module have zero kernel when the source also embeds there](two-maps-to-the-same-module.md) — separates the embedding hypothesis from the surjection being tested.
+- [A surjection from a submodule onto its Noetherian ambient module](surjection-from-a-submodule.md) — applies the two-map test to an inclusion.
+- [A Noetherian module cannot absorb a nonzero summand by an embedding](embedding-a-module-and-a-summand.md) — shows the obstruction to adding a direct summand in the Noetherian setting.
+- [The Orzech property of a left-Noetherian ring](left-noetherian-rings.md) — specializes the module statement to the underlying left module of a ring.
 
 ## Sources
 
