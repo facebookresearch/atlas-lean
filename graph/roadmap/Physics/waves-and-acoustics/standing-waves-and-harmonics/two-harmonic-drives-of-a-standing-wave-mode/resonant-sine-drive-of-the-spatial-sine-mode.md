@@ -1,6 +1,6 @@
 # Resonant sine drive of the spatial sine mode
 
-For $x\in\mathbb R$ and $-1<t<\infty$, consider the classical wave problem
+For $(x,t)\in\mathbb R^2$, consider the classical wave problem
 
 $$u_{tt}-4u_{xx}=\sin(x)\sin(2t),\qquad u(x,0)=u_t(x,0)=0.$$
 
@@ -8,19 +8,16 @@ The solution is
 
 $$u(x,t)=\sin(x)\left[\tfrac18\sin(2t)-\tfrac14t\cos(2t)\right].$$
 
-The time-weighted cosine and the unweighted sine together give zero initial velocity. No damping or boundary conditions at finite spatial endpoints enter the problem.
 
 ## Depends on
 
+- [Classical solution of the Cauchy problem for the wave equation on the line](../../../../Analysis/partial-differential-equations/wave-equation-on-the-line/classical-solution-of-the-wave-equation-on-the-line.md)
 - [Partial derivative on Euclidean coordinate space](../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md)
 
 ## Proof depends on
 
+- [Duhamel's formula for the forced wave equation on the line](../../../../Analysis/partial-differential-equations/wave-equation-on-the-line/duhamel-s-formula-for-the-forced-wave-equation-on-the-line.md): the spatial change $y=x/2$ converts speed two to speed one.
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the spatial integration leaves $\tfrac12\sin x\int_0^t\sin(2(t-s))\sin(2s)\,ds$. The product equals $\tfrac12[\cos(2t-4s)-\cos(2t)]$; integrating the term independent of $s$ produces the time-weighted cosine.
-
-## Expansion
-
-Attach the zero-data inhomogeneous d’Alembert formula (2.4.11) and its validity for both time directions (Remark 2.4.1(b), p. 56), in the oriented iterated-integral form (2.5.14), p. 65, used in Example 2.4.3.
 
 ## Sources
 
