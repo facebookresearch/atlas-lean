@@ -29,7 +29,16 @@ namespace MathlibExt.Geometry.Wallpaper
 
 variable {Γ : Subgroup (AffineGroup 2)}
 
-/-- An integral group with trivial point group is affinely conjugate to `p1`. -/
+/-- **Integral plane groups with trivial point group are affinely conjugate to p1.** Let $\Gamma$ be
+an integral plane group: a group of invertible affine maps of $\mathbb{R}^2$ in which every element
+has the form $x \mapsto A x + b$ with $A \in \mathrm{GL}_2(\mathbb{Z})$ and $b \in \mathbb{R}^2$,
+which contains the translation $x \mapsto x + v$ exactly when $v \in \mathbb{Z}^2$, and whose point
+group, the set of the matrices $A \in \mathrm{GL}_2(\mathbb{Z})$ occurring as linear parts of its
+elements, is finite. Call two groups $\Gamma_1$ and $\Gamma_2$ of invertible affine maps of
+$\mathbb{R}^2$ affinely conjugate if $\varphi \Gamma_1 \varphi^{-1} = \Gamma_2$ for some invertible
+affine map $\varphi$ of $\mathbb{R}^2$. If the point group of $\Gamma$ is $\{1\}$, then $\Gamma$ is
+affinely conjugate to the integral model of p1, the group of the translations $x \mapsto x + n$ with
+$n \in \mathbb{Z}^2$. -/
 theorem affConj_of_pointGroup_eq_c1 (hΓ : IsIntegralGroup Γ)
     (hP : pointGroup Γ = PointGroupClass.c1.subgroup) : AffConj Γ WallpaperType.p1.intModel := by
   rw [WallpaperType.intModel_eq_of_glide_eq rfl]
@@ -39,7 +48,17 @@ theorem affConj_of_pointGroup_eq_c1 (hΓ : IsIntegralGroup Γ)
   exact affConj_of_generators ht isCocycle_zero (one_mem _) (one_mem _)
     (exists_eq_pow_or_of_forall_mem_elements (R := 1) (M := 1) 1 (by decide +kernel)) 0 hs hs
 
-/-- An integral group with point group `{±1}` is affinely conjugate to `p2`. -/
+/-- **Integral plane groups with point group $\{\pm 1\}$ are affinely conjugate to p2.** Let
+$\Gamma$ be an integral plane group: a group of invertible affine maps of $\mathbb{R}^2$ in which
+every element has the form $x \mapsto A x + b$ with $A \in \mathrm{GL}_2(\mathbb{Z})$ and
+$b \in \mathbb{R}^2$, which contains the translation $x \mapsto x + v$ exactly when
+$v \in \mathbb{Z}^2$, and whose point group, the set of the matrices
+$A \in \mathrm{GL}_2(\mathbb{Z})$ occurring as linear parts of its elements, is finite. Call two
+groups $\Gamma_1$ and $\Gamma_2$ of invertible affine maps of $\mathbb{R}^2$ affinely conjugate if
+$\varphi \Gamma_1 \varphi^{-1} = \Gamma_2$ for some invertible affine map $\varphi$ of
+$\mathbb{R}^2$. If the point group of $\Gamma$ is $\{1, -1\}$, then $\Gamma$ is affinely conjugate
+to the integral model of p2, the group of the maps $x \mapsto \pm x + n$ with $n \in \mathbb{Z}^2$.
+-/
 theorem affConj_of_pointGroup_eq_c2 (hΓ : IsIntegralGroup Γ)
     (hP : pointGroup Γ = PointGroupClass.c2.subgroup) : AffConj Γ WallpaperType.p2.intModel := by
   rw [WallpaperType.intModel_eq_of_glide_eq rfl]
@@ -48,7 +67,17 @@ theorem affConj_of_pointGroup_eq_c2 (hΓ : IsIntegralGroup Γ)
     (PointGroupClass.mem_subgroup.2 (by decide +kernel))
     (exists_eq_pow_of_forall_mem_elements (c := .c2) 2 (by decide +kernel)) GL2.exists_sub_r2
 
-/-- An integral group with point group `c3` is affinely conjugate to `p3`. -/
+/-- **Integral plane groups with cyclic point group of order 3 are affinely conjugate to p3.** Let
+$\Gamma$ be an integral plane group: a group of invertible affine maps of $\mathbb{R}^2$ in which
+every element has the form $x \mapsto A x + b$ with $A \in \mathrm{GL}_2(\mathbb{Z})$ and
+$b \in \mathbb{R}^2$, which contains the translation $x \mapsto x + v$ exactly when
+$v \in \mathbb{Z}^2$, and whose point group, the set of the matrices
+$A \in \mathrm{GL}_2(\mathbb{Z})$ occurring as linear parts of its elements, is finite. Call two
+groups $\Gamma_1$ and $\Gamma_2$ of invertible affine maps of $\mathbb{R}^2$ affinely conjugate if
+$\varphi \Gamma_1 \varphi^{-1} = \Gamma_2$ for some invertible affine map $\varphi$ of
+$\mathbb{R}^2$. Let $C_3 = \{1, R, R^2\}$ with $R = \begin{pmatrix} 0 & -1 \\ 1 & -1 \end{pmatrix}$.
+If the point group of $\Gamma$ is $C_3$, then $\Gamma$ is affinely conjugate to the integral model
+of p3, the group of the maps $x \mapsto A x + n$ with $A \in C_3$ and $n \in \mathbb{Z}^2$. -/
 theorem affConj_of_pointGroup_eq_c3 (hΓ : IsIntegralGroup Γ)
     (hP : pointGroup Γ = PointGroupClass.c3.subgroup) : AffConj Γ WallpaperType.p3.intModel := by
   rw [WallpaperType.intModel_eq_of_glide_eq rfl]
@@ -57,7 +86,18 @@ theorem affConj_of_pointGroup_eq_c3 (hΓ : IsIntegralGroup Γ)
     (PointGroupClass.mem_subgroup.2 (by decide +kernel))
     (exists_eq_pow_of_forall_mem_elements (c := .c3) 3 (by decide +kernel)) GL2.exists_sub_r3
 
-/-- An integral group with point group `c4` is affinely conjugate to `p4`. -/
+/-- **Integral plane groups with cyclic point group of order 4 are affinely conjugate to p4.** Let
+$\Gamma$ be an integral plane group: a group of invertible affine maps of $\mathbb{R}^2$ in which
+every element has the form $x \mapsto A x + b$ with $A \in \mathrm{GL}_2(\mathbb{Z})$ and
+$b \in \mathbb{R}^2$, which contains the translation $x \mapsto x + v$ exactly when
+$v \in \mathbb{Z}^2$, and whose point group, the set of the matrices
+$A \in \mathrm{GL}_2(\mathbb{Z})$ occurring as linear parts of its elements, is finite. Call two
+groups $\Gamma_1$ and $\Gamma_2$ of invertible affine maps of $\mathbb{R}^2$ affinely conjugate if
+$\varphi \Gamma_1 \varphi^{-1} = \Gamma_2$ for some invertible affine map $\varphi$ of
+$\mathbb{R}^2$. Let $C_4 = \{1, R, R^2, R^3\}$ with
+$R = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$. If the point group of $\Gamma$ is $C_4$, then
+$\Gamma$ is affinely conjugate to the integral model of p4, the group of the maps
+$x \mapsto A x + n$ with $A \in C_4$ and $n \in \mathbb{Z}^2$. -/
 theorem affConj_of_pointGroup_eq_c4 (hΓ : IsIntegralGroup Γ)
     (hP : pointGroup Γ = PointGroupClass.c4.subgroup) : AffConj Γ WallpaperType.p4.intModel := by
   rw [WallpaperType.intModel_eq_of_glide_eq rfl]
@@ -66,7 +106,18 @@ theorem affConj_of_pointGroup_eq_c4 (hΓ : IsIntegralGroup Γ)
     (PointGroupClass.mem_subgroup.2 (by decide +kernel))
     (exists_eq_pow_of_forall_mem_elements (c := .c4) 4 (by decide +kernel)) GL2.exists_sub_r4
 
-/-- An integral group with point group `c6` is affinely conjugate to `p6`. -/
+/-- **Integral plane groups with cyclic point group of order 6 are affinely conjugate to p6.** Let
+$\Gamma$ be an integral plane group: a group of invertible affine maps of $\mathbb{R}^2$ in which
+every element has the form $x \mapsto A x + b$ with $A \in \mathrm{GL}_2(\mathbb{Z})$ and
+$b \in \mathbb{R}^2$, which contains the translation $x \mapsto x + v$ exactly when
+$v \in \mathbb{Z}^2$, and whose point group, the set of the matrices
+$A \in \mathrm{GL}_2(\mathbb{Z})$ occurring as linear parts of its elements, is finite. Call two
+groups $\Gamma_1$ and $\Gamma_2$ of invertible affine maps of $\mathbb{R}^2$ affinely conjugate if
+$\varphi \Gamma_1 \varphi^{-1} = \Gamma_2$ for some invertible affine map $\varphi$ of
+$\mathbb{R}^2$. Let $C_6 = \{R^k : 0 \le k \le 5\}$ with
+$R = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$. If the point group of $\Gamma$ is $C_6$, then
+$\Gamma$ is affinely conjugate to the integral model of p6, the group of the maps
+$x \mapsto A x + n$ with $A \in C_6$ and $n \in \mathbb{Z}^2$. -/
 theorem affConj_of_pointGroup_eq_c6 (hΓ : IsIntegralGroup Γ)
     (hP : pointGroup Γ = PointGroupClass.c6.subgroup) : AffConj Γ WallpaperType.p6.intModel := by
   rw [WallpaperType.intModel_eq_of_glide_eq rfl]

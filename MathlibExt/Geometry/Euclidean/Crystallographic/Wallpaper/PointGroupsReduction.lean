@@ -53,8 +53,9 @@ private theorem posDef_transpose_mul_mul_units {F : Matrix (Fin 2) (Fin 2) ℤ} 
       Matrix.one_mulVec] using this
   simpa [Matrix.conjTranspose_eq_transpose_of_trivial] using hF.conjTranspose_mul_mul_same hinj
 
-/-- A symmetric integer matrix `!![a, b; b, c]` is reduced when `0 < a`, `0 ≤ -2 b ≤ a` and
-`a ≤ c`. -/
+/-- **Reduced integer binary quadratic form.** An integer $2 \times 2$ matrix $F$ is reduced if it
+is symmetric, $F = \begin{pmatrix} a & b \\ b & c \end{pmatrix}$, with $0 < a$, $0 \le -2b \le a$
+and $a \le c$; in particular $b \le 0$. -/
 def IsReducedForm (F : Matrix (Fin 2) (Fin 2) ℤ) : Prop :=
   F 1 0 = F 0 1 ∧ 0 < F 0 0 ∧ 0 ≤ -2 * F 0 1 ∧ -2 * F 0 1 ≤ F 0 0 ∧ F 0 0 ≤ F 1 1
 
@@ -132,8 +133,11 @@ private theorem exists_isReducedForm_aux (n : ℕ) :
       simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
       omega
 
-/-- Lagrange–Gauss reduction: every positive definite integer `2 × 2` matrix is congruent under
-`GL₂(ℤ)` to a reduced one. -/
+/-- **Lagrange–Gauss reduction of positive definite binary quadratic forms.** Let $F$ be a positive
+definite integer $2 \times 2$ matrix: $F$ is symmetric and $x^{\top} F x > 0$ for every nonzero
+$x \in \mathbb{Z}^2$. Then $M^{\top} F M$ is reduced for some $M \in \mathrm{GL}_2(\mathbb{Z})$,
+where a symmetric integer matrix $\begin{pmatrix} a & b \\ b & c \end{pmatrix}$ is reduced if
+$0 < a$, $0 \le -2b \le a$ and $a \le c$. -/
 theorem exists_isReducedForm (F : Matrix (Fin 2) (Fin 2) ℤ) (hF : F.PosDef) :
     ∃ M : GL (Fin 2) ℤ, IsReducedForm ((M : Matrix (Fin 2) (Fin 2) ℤ)ᵀ * F * M) :=
   exists_isReducedForm_aux _ F hF rfl
@@ -189,9 +193,15 @@ private theorem mem_elements_of_reduced {a b c p q r s : ℤ} (ha : 0 < a) (hb1 
   rcases (show s = -1 ∨ s = 0 ∨ s = 1 by omega) with rfl | rfl | rfl <;>
   constructor <;> intro hb <;> first | decide | (exfalso; omega)
 
-/-- An element of `GL₂(ℤ)` preserving a reduced form `F` lies in the hexagonal holohedry
-`PointGroupClass.d6.elements` when `2 F 0 1 = -F 0 0`, and in the square holohedry
-`PointGroupClass.d4.elements` otherwise. -/
+/-- **Integral automorphisms of a reduced binary quadratic form.** Let
+$F = \begin{pmatrix} a & b \\ b & c \end{pmatrix}$ be a symmetric integer matrix that is reduced:
+$0 < a$, $0 \le -2b \le a$ and $a \le c$. Let $A \in \mathrm{GL}_2(\mathbb{Z})$ satisfy
+$A^{\top} F A = F$. If $2b = -a$, then $A$ lies in the hexagonal group $D_6$ of order 12 generated
+by $\begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$ and
+$\begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. If $2b \ne -a$, then $A$ lies in the square group
+$D_4$ of the eight matrices $\pm 1$, $\pm \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$,
+$\pm \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ and
+$\pm \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$. -/
 theorem mem_elements_of_isReducedForm {F : Matrix (Fin 2) (Fin 2) ℤ} (hF : IsReducedForm F)
     (A : GL (Fin 2) ℤ) (hA : (A : Matrix (Fin 2) (Fin 2) ℤ)ᵀ * F * A = F) :
     (2 * F 0 1 = -F 0 0 → (A : Matrix (Fin 2) (Fin 2) ℤ) ∈ PointGroupClass.d6.elements) ∧

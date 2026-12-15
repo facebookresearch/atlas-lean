@@ -36,8 +36,14 @@ open MathlibExt.Geometry.CrystallographicShared Module
 
 namespace MathlibExt.Geometry.Wallpaper
 
-/-- A linear automorphism of `E 2` that maps `ℤ²` into itself, and whose inverse does too, has an
-integer matrix with integer inverse. -/
+/-- **Linear automorphisms preserving the integer lattice.** Let $f$ be a real-linear automorphism
+of $\mathbb{R}^2$ such that $f$ and $f^{-1}$ both map $\mathbb{Z}^2$ into itself. Then $f$ is
+$x \mapsto A x$ for some $A \in \mathrm{GL}_2(\mathbb{Z})$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 theorem exists_eq_intLinear (f : E 2 ≃ₗ[ℝ] E 2) (hf : ∀ v ∈ intLattice, f v ∈ intLattice)
     (hf' : ∀ v ∈ intLattice, f.symm v ∈ intLattice) : ∃ A : GL (Fin 2) ℤ, f = intLinear A := by
   obtain ⟨M, hM⟩ : ∃ M : Matrix (Fin 2) (Fin 2) ℤ,
@@ -73,8 +79,26 @@ theorem exists_eq_intLinear (f : E 2 ≃ₗ[ℝ] E 2) (hf : ∀ v ∈ intLattice
   ext i
   rw [key f M hM x i, intLinear_apply]
 
-/-- **Normalization to the integral model.** The group of affine maps of a crystallographic group
-of isometries of the plane is conjugate, by an affine automorphism, to an integral group. -/
+/-- **Normalization to the integral model.** Let $G$ be a crystallographic group of isometries of
+the Euclidean plane $\mathbb{R}^2$. Then the group of the elements of $G$, viewed as affine maps, is
+conjugate by an invertible affine map of $\mathbb{R}^2$ to an integral group of invertible affine
+maps of $\mathbb{R}^2$.
+
+A group $G$ of isometries of $\mathbb{R}^2$ is crystallographic if for every point $x$ and every
+$\varepsilon > 0$ only finitely many $g \in G$ satisfy
+$\operatorname{dist}(g x, x) \le \varepsilon$, and if $G$ contains the translations by two linearly
+independent vectors. An isometry of $\mathbb{R}^2$ is here an affine bijection of $\mathbb{R}^2$
+onto itself that preserves the Euclidean distance. A group $\Gamma$ of invertible affine maps of
+$\mathbb{R}^2$ is integral if the linear part of each of its elements is $x \mapsto A x$ for some
+$A \in \mathrm{GL}_2(\mathbb{Z})$, if it contains the translation $x \mapsto x + v$ exactly when
+$v \in \mathbb{Z}^2$, and if its point group is finite; the point group of $\Gamma$ is the set of
+the $A \in \mathrm{GL}_2(\mathbb{Z})$ such that some element of $\Gamma$ has linear part
+$x \mapsto A x$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 theorem exists_affConj_isIntegralGroup {G : Subgroup (EuclideanIsom 2)}
     (hG : IsCrystallographicGroup G) :
     ∃ Γ : Subgroup (AffineGroup 2), IsIntegralGroup Γ ∧ AffConj (toAff G) Γ := by

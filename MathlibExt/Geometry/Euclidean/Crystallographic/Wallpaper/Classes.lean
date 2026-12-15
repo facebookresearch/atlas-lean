@@ -43,8 +43,13 @@ namespace MathlibExt.Geometry.Wallpaper
 
 /-! ### Finite subgroups of `GL₂(ℤ)` from lists -/
 
-/-- The subgroup of `GL₂(ℤ)` of the matrices in a list `L` that contains `1` and is closed under
-products and inverses. -/
+/-- **The subgroup of $\mathrm{GL}_2(\mathbb{Z})$ of a closed list of matrices.** Let $L$ be a list
+of $2 \times 2$ integer matrices that contains the identity matrix, contains $a b$ for all $a$, $b$
+in $L$, and contains for each $a$ in $L$ some $b$ with $a b = 1$. The subgroup of
+$\mathrm{GL}_2(\mathbb{Z})$ formed by the matrices that appear in $L$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries. -/
 def subgroupOfList (L : List (Matrix (Fin 2) (Fin 2) ℤ)) (h1 : 1 ∈ L)
     (hmul : ∀ a ∈ L, ∀ b ∈ L, a * b ∈ L) (hinv : ∀ a ∈ L, ∃ b ∈ L, a * b = 1) :
     Subgroup (GL (Fin 2) ℤ) where
@@ -61,7 +66,7 @@ def subgroupOfList (L : List (Matrix (Fin 2) (Fin 2) ℤ)) (h1 : 1 ∈ L)
     exact hb
 
 /-- Membership in `subgroupOfList`. -/
-theorem mem_subgroupOfList {L : List (Matrix (Fin 2) (Fin 2) ℤ)} {h1 : 1 ∈ L}
+private theorem mem_subgroupOfList {L : List (Matrix (Fin 2) (Fin 2) ℤ)} {h1 : 1 ∈ L}
     {hmul : ∀ a ∈ L, ∀ b ∈ L, a * b ∈ L} {hinv : ∀ a ∈ L, ∃ b ∈ L, a * b = 1}
     {A : GL (Fin 2) ℤ} :
     A ∈ subgroupOfList L h1 hmul hinv ↔ (A : Matrix (Fin 2) (Fin 2) ℤ) ∈ L :=
@@ -69,15 +74,35 @@ theorem mem_subgroupOfList {L : List (Matrix (Fin 2) (Fin 2) ℤ)} {h1 : 1 ∈ L
 
 /-! ### The thirteen classes -/
 
-/-- The 13 conjugacy classes of finite subgroups of `GL₂(ℤ)` (the arithmetic crystal classes of
-the plane). -/
+/-- **Labels of the thirteen plane point-group classes.** A type with the thirteen elements $c_1$,
+$c_2$, $c_3$, $c_4$, $c_6$, $d_{1p}$, $d_{1c}$, $d_{2p}$, $d_{2c}$, $d_{3a}$, $d_{3b}$, $d_4$,
+$d_6$, labels for the thirteen conjugacy classes of finite subgroups of $\mathrm{GL}_2(\mathbb{Z})$
+(the arithmetic crystal classes of the plane) through the representative matrices that the
+classification attaches to each label.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries. -/
 inductive PointGroupClass
   | c1 | c2 | c3 | c4 | c6 | d1p | d1c | d2p | d2c | d3a | d3b | d4 | d6
   deriving DecidableEq
 
 namespace PointGroupClass
 
-/-- The matrices of the representative of a class. -/
+/-- **The representative matrices of the point-group labels.** For each of the thirteen point-group
+labels, a list of $2 \times 2$ integer matrices. With
+$r_3 = \begin{pmatrix} 0 & -1 \\ 1 & -1 \end{pmatrix}$,
+$r_4 = \begin{pmatrix} 0 & -1 \\ 1 & 0 \end{pmatrix}$,
+$r_6 = \begin{pmatrix} 1 & -1 \\ 1 & 0 \end{pmatrix}$,
+$m = \begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$ and
+$s = \begin{pmatrix} 0 & 1 \\ 1 & 0 \end{pmatrix}$, the list of each label contains exactly the
+following matrices, in a fixed order:
+
+- $c_1$: $1$; $c_2$: $1$, $-1$;
+- $c_3$: $1$, $r_3$, $r_3^2$; $c_4$: $r_4^k$ for $0 \le k < 4$; $c_6$: $r_6^k$ for $0 \le k < 6$;
+- $d_{1p}$: $1$, $m$; $d_{1c}$: $1$, $s$; $d_{2p}$: $\pm 1$, $\pm m$; $d_{2c}$: $\pm 1$, $\pm s$;
+- $d_{3a}$: $r_3^k$ and $s r_3^k$ for $0 \le k < 3$; $d_{3b}$: $r_3^k$ and $-s r_3^k$ for
+  $0 \le k < 3$;
+- $d_4$: $r_4^k$ and $m r_4^k$ for $0 \le k < 4$; $d_6$: $r_6^k$ and $s r_6^k$ for $0 \le k < 6$. -/
 def elements : PointGroupClass → List (Matrix (Fin 2) (Fin 2) ℤ)
   | c1 => [!![1, 0; 0, 1]]
   | c2 => [!![1, 0; 0, 1], !![-1, 0; 0, -1]]
@@ -99,31 +124,47 @@ def elements : PointGroupClass → List (Matrix (Fin 2) (Fin 2) ℤ)
       !![-1, 1; -1, 0], !![0, 1; -1, 1], !![0, 1; 1, 0], !![1, 0; 1, -1], !![-1, 1; 0, 1],
       !![0, -1; -1, 0], !![-1, 0; -1, 1], !![1, -1; 0, -1]]
 
-/-- Each class representative contains `1`. -/
+/-- **Each representative list contains the identity.** For each of the thirteen point-group labels,
+the $2 \times 2$ identity matrix appears in its list of representative matrices. -/
 theorem one_mem_elements (c : PointGroupClass) : 1 ∈ c.elements := by
   cases c <;> decide +kernel
 
-/-- Each class representative is closed under products. -/
+/-- **Each representative list is closed under products.** For each of the thirteen point-group
+labels and all matrices $a$, $b$ in its list of representative matrices, the product $a b$ is also
+in the list. -/
 theorem mul_mem_elements (c : PointGroupClass) :
     ∀ a ∈ c.elements, ∀ b ∈ c.elements, a * b ∈ c.elements := by
   cases c <;> decide +kernel
 
-/-- Each class representative is closed under inverses. -/
+/-- **Each representative list is closed under inverses.** For each of the thirteen point-group
+labels and each matrix $a$ in its list of representative matrices, some $b$ in the list satisfies
+$a b = 1$. -/
 theorem exists_mul_eq_one (c : PointGroupClass) :
     ∀ a ∈ c.elements, ∃ b ∈ c.elements, a * b = 1 := by
   cases c <;> decide +kernel
 
-/-- The representative subgroup of `GL₂(ℤ)` of a class. -/
+/-- **The representative point group of a label.** For each of the thirteen point-group labels $c$,
+the subgroup of $\mathrm{GL}_2(\mathbb{Z})$ formed by the matrices in the list of representative
+matrices of $c$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries. -/
 def subgroup (c : PointGroupClass) : Subgroup (GL (Fin 2) ℤ) :=
   subgroupOfList c.elements (one_mem_elements c) (mul_mem_elements c) (exists_mul_eq_one c)
 
-/-- Membership in a class representative is membership in its list of matrices. -/
+/-- **Membership in a representative point group.** For a point-group label $c$ and
+$A \in \mathrm{GL}_2(\mathbb{Z})$, $A$ lies in the representative subgroup of $c$ if and only if $A$
+appears in the list of representative matrices of $c$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries. -/
 theorem mem_subgroup {c : PointGroupClass} {A : GL (Fin 2) ℤ} :
     A ∈ c.subgroup ↔ (A : Matrix (Fin 2) (Fin 2) ℤ) ∈ c.elements :=
   Iff.rfl
 
 /-- Each class representative is finite. -/
-theorem finite_subgroup (c : PointGroupClass) : (c.subgroup : Set (GL (Fin 2) ℤ)).Finite := by
+private theorem finite_subgroup (c : PointGroupClass) :
+    (c.subgroup : Set (GL (Fin 2) ℤ)).Finite := by
   refine (c.elements.finite_toSet.preimage ?_)
   exact fun A _ B _ h ↦ Units.ext h
 
@@ -131,37 +172,50 @@ end PointGroupClass
 
 /-! ### Glide cocycles -/
 
-/-- The vector `(a / 2, b / 2)` of `E 2`. -/
+/-- **Half-integer vectors.** For integers $a$ and $b$, the point $(a/2, b/2)$ of the Euclidean
+plane $\mathbb{R}^2$. -/
 noncomputable def halfVec (a b : ℤ) : E 2 :=
   WithLp.toLp 2 ![(a : ℝ) / 2, (b : ℝ) / 2]
 
-/-- The cocycle equal to `v` on the matrices of determinant `-1` and to `0` elsewhere. -/
+/-- **Glide cocycles.** For $v \in \mathbb{R}^2$, the map
+$\mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ that sends each matrix of determinant $-1$ to $v$ and
+every other matrix to $0$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis. -/
 noncomputable def glideCocycle (v : E 2) (A : GL (Fin 2) ℤ) : E 2 :=
   if (A : Matrix (Fin 2) (Fin 2) ℤ).det = -1 then v else 0
 
-/-- The first coordinate of `halfVec a b`. -/
+/-- **The first coordinate of a half-integer vector.** For integers $a$ and $b$, the first
+coordinate of $(a/2, b/2) \in \mathbb{R}^2$ is $a/2$. -/
 theorem halfVec_apply_zero (a b : ℤ) : halfVec a b 0 = (a : ℝ) / 2 :=
   rfl
 
-/-- The second coordinate of `halfVec a b`. -/
+/-- **The second coordinate of a half-integer vector.** For integers $a$ and $b$, the second
+coordinate of $(a/2, b/2) \in \mathbb{R}^2$ is $b/2$. -/
 theorem halfVec_apply_one (a b : ℤ) : halfVec a b 1 = (b : ℝ) / 2 :=
   rfl
 
-/-- `halfVec` is additive. -/
+/-- **Adding half-integer vectors.** For integers $a$, $b$, $c$, $d$, in $\mathbb{R}^2$:
+$(a/2, b/2) + (c/2, d/2) = ((a + c)/2, (b + d)/2)$. -/
 theorem halfVec_add (a b c d : ℤ) : halfVec a b + halfVec c d = halfVec (a + c) (b + d) := by
   refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
     simp only [PiLp.add_apply, halfVec_apply_zero, halfVec_apply_one, Int.cast_add] <;> ring
 
-/-- `halfVec` commutes with subtraction. -/
+/-- **Subtracting half-integer vectors.** For integers $a$, $b$, $c$, $d$, in $\mathbb{R}^2$:
+$(a/2, b/2) - (c/2, d/2) = ((a - c)/2, (b - d)/2)$. -/
 theorem halfVec_sub (a b c d : ℤ) : halfVec a b - halfVec c d = halfVec (a - c) (b - d) := by
   refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;>
     simp only [PiLp.sub_apply, halfVec_apply_zero, halfVec_apply_one, Int.cast_sub] <;> ring
 
-/-- `halfVec 0 0` is the zero vector. -/
+/-- **The zero half-integer vector.** The half-integer vector $(0/2, 0/2)$ is the origin of
+$\mathbb{R}^2$. -/
 theorem halfVec_zero : halfVec 0 0 = 0 := by
   refine PiLp.ext (Fin.forall_fin_two.2 ⟨?_, ?_⟩) <;> simp [halfVec_apply_zero, halfVec_apply_one]
 
-/-- `halfVec a b` vanishes exactly when `a` and `b` do. -/
+/-- **When a half-integer vector vanishes.** For integers $a$ and $b$, the point $(a/2, b/2)$ of
+$\mathbb{R}^2$ is the origin if and only if $a = 0$ and $b = 0$. -/
 theorem halfVec_eq_zero_iff {a b : ℤ} : halfVec a b = 0 ↔ a = 0 ∧ b = 0 := by
   constructor
   · intro h
@@ -171,11 +225,15 @@ theorem halfVec_eq_zero_iff {a b : ℤ} : halfVec a b = 0 ↔ a = 0 ∧ b = 0 :=
   · rintro ⟨rfl, rfl⟩
     exact halfVec_zero
 
-/-- `halfVec` is injective. -/
+/-- **Half-integer vectors determine their numerators.** For integers $a$, $b$, $c$, $d$, the points
+$(a/2, b/2)$ and $(c/2, d/2)$ of $\mathbb{R}^2$ are equal if and only if $a = c$ and $b = d$. -/
 theorem halfVec_inj {a b c d : ℤ} : halfVec a b = halfVec c d ↔ a = c ∧ b = d := by
   rw [← sub_eq_zero, halfVec_sub, halfVec_eq_zero_iff, sub_eq_zero, sub_eq_zero]
 
-/-- Every integer vector is `halfVec (2 a) (2 b)`. -/
+/-- **Integer points as half-integer vectors.** Every $v \in \mathbb{Z}^2$ is the half-integer
+vector $(2a/2, 2b/2)$ for some integers $a$ and $b$.
+
+Here $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$ with integer coordinates. -/
 theorem eq_halfVec_of_mem {v : E 2} (hv : v ∈ intLattice) :
     ∃ a b : ℤ, v = halfVec (2 * a) (2 * b) := by
   obtain ⟨a, ha⟩ := hv 0
@@ -188,7 +246,10 @@ theorem eq_halfVec_of_mem {v : E 2} (hv : v ∈ intLattice) :
     push_cast
     ring
 
-/-- `halfVec a b` is an integer vector when `a` and `b` are even. -/
+/-- **Half-integer vectors with even numerators are integer points.** For even integers $a$ and $b$,
+the point $(a/2, b/2)$ lies in $\mathbb{Z}^2$.
+
+Here $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$ with integer coordinates. -/
 theorem halfVec_mem_intLattice {a b : ℤ} (ha : Even a) (hb : Even b) :
     halfVec a b ∈ intLattice := by
   obtain ⟨m, rfl⟩ := ha
@@ -199,7 +260,13 @@ theorem halfVec_mem_intLattice {a b : ℤ} (ha : Even a) (hb : Even b) :
   · rw [halfVec_apply_one, Int.cast_add]
     ring
 
-/-- The image of `halfVec a b` under an integer matrix. -/
+/-- **A matrix of $\mathrm{GL}_2(\mathbb{Z})$ applied to a half-integer vector.** For
+$A = (a_{ij}) \in \mathrm{GL}_2(\mathbb{Z})$ and integers $a$, $b$:
+$A (a/2, b/2) = ((a_{11} a + a_{12} b)/2, (a_{21} a + a_{22} b)/2)$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis. -/
 theorem intLinear_halfVec (A : GL (Fin 2) ℤ) (a b : ℤ) :
     intLinear A (halfVec a b) =
       halfVec ((A : Matrix (Fin 2) (Fin 2) ℤ) 0 0 * a + (A : Matrix (Fin 2) (Fin 2) ℤ) 0 1 * b)
@@ -208,17 +275,33 @@ theorem intLinear_halfVec (A : GL (Fin 2) ℤ) (a b : ℤ) :
     simp only [intLinear_apply, Fin.sum_univ_two, halfVec_apply_zero, halfVec_apply_one,
       Int.cast_add, Int.cast_mul] <;> ring
 
-/-- An integer matrix in `GL₂(ℤ)` has determinant `1` or `-1`. -/
+/-- **Determinants in $\mathrm{GL}_2(\mathbb{Z})$.** Every $A \in \mathrm{GL}_2(\mathbb{Z})$ has
+$\det A = 1$ or $\det A = -1$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries. -/
 theorem det_eq_one_or_eq_neg_one (A : GL (Fin 2) ℤ) :
     (A : Matrix (Fin 2) (Fin 2) ℤ).det = 1 ∨ (A : Matrix (Fin 2) (Fin 2) ℤ).det = -1 :=
   Int.isUnit_iff.1 (Matrix.isUnits_det_units A)
 
-/-- A glide cocycle vanishes on matrices of determinant `1`. -/
+/-- **A glide cocycle vanishes on determinant one.** Let $v \in \mathbb{R}^2$ and
+$A \in \mathrm{GL}_2(\mathbb{Z})$ with $\det A = 1$. The glide cocycle of $v$, the map sending each
+matrix of determinant $-1$ to $v$ and every other matrix to $0$, takes the value $0$ at $A$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis. -/
 theorem glideCocycle_of_det_eq_one {v : E 2} {A : GL (Fin 2) ℤ}
     (hA : (A : Matrix (Fin 2) (Fin 2) ℤ).det = 1) : glideCocycle v A = 0 := by
   simp [glideCocycle, hA]
 
-/-- A glide cocycle takes its value `v` on matrices of determinant `-1`. -/
+/-- **A glide cocycle on determinant minus one.** Let $v \in \mathbb{R}^2$ and
+$A \in \mathrm{GL}_2(\mathbb{Z})$ with $\det A = -1$. The glide cocycle of $v$, the map sending each
+matrix of determinant $-1$ to $v$ and every other matrix to $0$, takes the value $v$ at $A$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis. -/
 theorem glideCocycle_of_det_eq_neg_one {v : E 2} {A : GL (Fin 2) ℤ}
     (hA : (A : Matrix (Fin 2) (Fin 2) ℤ).det = -1) : glideCocycle v A = v := by
   simp [glideCocycle, hA]
@@ -226,7 +309,7 @@ theorem glideCocycle_of_det_eq_neg_one {v : E 2} {A : GL (Fin 2) ℤ}
 /-- A parity criterion for `glideCocycle (halfVec a b)` to be a cocycle on a class: for every
 matrix `A` of the class, `A (a, b) - (a, b)` (determinant `1`) or `A (a, b) + (a, b)`
 (determinant `-1`) has even coordinates. -/
-theorem isCocycle_glideCocycle (c : PointGroupClass) (a b : ℤ)
+private theorem isCocycle_glideCocycle (c : PointGroupClass) (a b : ℤ)
     (h : ∀ A ∈ c.elements,
       Even (A 0 0 * a + A 0 1 * b + A.det * a) ∧ Even (A 1 0 * a + A 1 1 * b + A.det * b)) :
     IsCocycle c.subgroup (glideCocycle (halfVec a b)) := by
@@ -265,23 +348,32 @@ theorem isCocycle_glideCocycle (c : PointGroupClass) (a b : ℤ)
 
 /-! ### The seventeen integral wallpaper groups -/
 
-/-- The 17 wallpaper groups, by their crystallographic names. -/
+/-- **Labels of the seventeen wallpaper groups.** A type with seventeen elements, named by the short
+international (Hermann–Mauguin) symbols p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m, p4g, p3,
+p3m1, p31m, p6 and p6m of the seventeen wallpaper groups. -/
 inductive WallpaperType
   | p1 | p2 | pm | pg | cm | pmm | pmg | pgg | cmm | p4 | p4m | p4g | p3 | p3m1 | p31m | p6 | p6m
   deriving DecidableEq
 
 namespace WallpaperType
 
-/-- The seventeen wallpaper types form a finite type. -/
+/-- **The wallpaper labels form a finite type.** The seventeen wallpaper labels p1, p2, pm, pg, cm,
+pmm, pmg, pgg, cmm, p4, p4m, p4g, p3, p3m1, p31m, p6 and p6m, each listed once, form a finite
+type. -/
 instance : Fintype WallpaperType where
   elems := {p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m, p4g, p3, p3m1, p31m, p6, p6m}
   complete w := by cases w <;> simp
 
-/-- There are seventeen wallpaper types. -/
+/-- **There are seventeen wallpaper labels.** The finite type of the wallpaper labels p1, p2, pm,
+pg, cm, pmm, pmg, pgg, cmm, p4, p4m, p4g, p3, p3m1, p31m, p6 and p6m has exactly $17$ elements. -/
 theorem card_eq : Fintype.card WallpaperType = 17 :=
   rfl
 
-/-- The point group class of a wallpaper group. -/
+/-- **The point-group label of a wallpaper label.** The map from the seventeen wallpaper labels to
+the thirteen point-group labels given by p1 $\mapsto c_1$, p2 $\mapsto c_2$, pm, pg
+$\mapsto d_{1p}$, cm $\mapsto d_{1c}$, pmm, pmg, pgg $\mapsto d_{2p}$, cmm $\mapsto d_{2c}$, p4
+$\mapsto c_4$, p4m, p4g $\mapsto d_4$, p3 $\mapsto c_3$, p3m1 $\mapsto d_{3b}$, p31m
+$\mapsto d_{3a}$, p6 $\mapsto c_6$ and p6m $\mapsto d_6$. -/
 def pointGroupClass : WallpaperType → PointGroupClass
   | p1 => .c1
   | p2 => .c2
@@ -301,9 +393,9 @@ def pointGroupClass : WallpaperType → PointGroupClass
   | p6 => .c6
   | p6m => .d6
 
-/-- The doubled translation part `(a, b)` of the glide cocycle `glideCocycle (halfVec a b)` of a
-wallpaper group: `(0, 0)` for the thirteen split groups, `(1, 0)` for `pg` and `pmg`, and
-`(1, 1)` for `pgg` and `p4g`. -/
+/-- **The doubled glide vector of a wallpaper label.** The map from the seventeen wallpaper labels
+to pairs of integers that sends pg and pmg to $(1, 0)$, pgg and p4g to $(1, 1)$, and each of the
+other thirteen labels to $(0, 0)$. -/
 def glide : WallpaperType → ℤ × ℤ
   | pg => (1, 0)
   | pmg => (1, 0)
@@ -313,31 +405,124 @@ def glide : WallpaperType → ℤ × ℤ
 
 /-- The glide vector of each wallpaper type satisfies the parity criterion of
 `isCocycle_glideCocycle` on its point group. -/
-theorem glide_parity : ∀ w : WallpaperType, ∀ A ∈ w.pointGroupClass.elements,
+private theorem glide_parity : ∀ w : WallpaperType, ∀ A ∈ w.pointGroupClass.elements,
     Even (A 0 0 * w.glide.1 + A 0 1 * w.glide.2 + A.det * w.glide.1) ∧
       Even (A 1 0 * w.glide.1 + A 1 1 * w.glide.2 + A.det * w.glide.2) := by
   simp only [Matrix.det_fin_two]
   intro w
   cases w <;> decide +kernel
 
-/-- The cocycle of a wallpaper group on its point group. -/
+/-- **The cocycle of a wallpaper label.** For a wallpaper label $w$, the map
+$t_w \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ that sends each matrix of determinant $-1$
+to $(a/2, b/2)$ and every other matrix to $0$, where $(a, b)$ is $(1, 0)$ for pg and pmg, $(1, 1)$
+for pgg and p4g, and $(0, 0)$ for the other thirteen labels.
+
+A wallpaper label is one of the seventeen symbols p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m,
+p4g, p3, p3m1, p31m, p6 and p6m.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis. -/
 noncomputable def cocycle (w : WallpaperType) : GL (Fin 2) ℤ → E 2 :=
   glideCocycle (halfVec w.glide.1 w.glide.2)
 
-/-- The cocycle of a wallpaper type is a cocycle on its point group. -/
+/-- **The cocycle of a wallpaper label is a cocycle.** For each wallpaper label $w$, the map $t_w$
+satisfies $t_w(A) + A\,t_w(B) - t_w(AB) \in \mathbb{Z}^2$ for all $A, B \in P_w$. Here
+$P_w \le \mathrm{GL}_2(\mathbb{Z})$ is the subgroup of the matrices in the representative list of
+the point-group label of $w$ (p1 $\mapsto c_1$, p2 $\mapsto c_2$, pm, pg $\mapsto d_{1p}$, cm
+$\mapsto d_{1c}$, pmm, pmg, pgg $\mapsto d_{2p}$, cmm $\mapsto d_{2c}$, p4 $\mapsto c_4$, p4m, p4g
+$\mapsto d_4$, p3 $\mapsto c_3$, p3m1 $\mapsto d_{3b}$, p31m $\mapsto d_{3a}$, p6 $\mapsto c_6$, p6m
+$\mapsto d_6$), and $t_w \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ sends the matrices of
+determinant $-1$ to $(a/2, b/2)$ and all other matrices to $0$, where $(a, b)$ is $(1, 0)$ for pg
+and pmg, $(1, 1)$ for pgg and p4g, and $(0, 0)$ for the other thirteen labels.
+
+A wallpaper label is one of the seventeen symbols p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m,
+p4g, p3, p3m1, p31m, p6 and p6m. A point-group label is one of the thirteen symbols $c_1$, $c_2$,
+$c_3$, $c_4$, $c_6$, $d_{1p}$, $d_{1c}$, $d_{2p}$, $d_{2c}$, $d_{3a}$, $d_{3b}$, $d_4$, $d_6$, each
+with a fixed list of $2 \times 2$ integer matrices, its representative.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 theorem isCocycle (w : WallpaperType) : IsCocycle w.pointGroupClass.subgroup w.cocycle :=
   isCocycle_glideCocycle _ _ _ (glide_parity w)
 
-/-- The integral model of a wallpaper group: the maps `x ↦ A x + t A + n` with `A` in its point
-group, `t` its cocycle and `n ∈ ℤ²`. -/
+/-- **The integral model of a wallpaper group.** For a wallpaper label $w$, the group $\Gamma_w$ of
+the affine maps $x \mapsto A x + t_w(A) + n$ of $\mathbb{R}^2$ with $A \in P_w$ and
+$n \in \mathbb{Z}^2$. Here $P_w \le \mathrm{GL}_2(\mathbb{Z})$ is the subgroup of the matrices in
+the representative list of the point-group label of $w$ (p1 $\mapsto c_1$, p2 $\mapsto c_2$, pm, pg
+$\mapsto d_{1p}$, cm $\mapsto d_{1c}$, pmm, pmg, pgg $\mapsto d_{2p}$, cmm $\mapsto d_{2c}$, p4
+$\mapsto c_4$, p4m, p4g $\mapsto d_4$, p3 $\mapsto c_3$, p3m1 $\mapsto d_{3b}$, p31m
+$\mapsto d_{3a}$, p6 $\mapsto c_6$, p6m $\mapsto d_6$), and
+$t_w \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ sends the matrices of determinant $-1$ to
+$(a/2, b/2)$ and all other matrices to $0$, where $(a, b)$ is $(1, 0)$ for pg and pmg, $(1, 1)$ for
+pgg and p4g, and $(0, 0)$ for the other thirteen labels.
+
+A wallpaper label is one of the seventeen symbols p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m,
+p4g, p3, p3m1, p31m, p6 and p6m. A point-group label is one of the thirteen symbols $c_1$, $c_2$,
+$c_3$, $c_4$, $c_6$, $d_{1p}$, $d_{1c}$, $d_{2p}$, $d_{2c}$, $d_{3a}$, $d_{3b}$, $d_4$, $d_6$, each
+with a fixed list of $2 \times 2$ integer matrices, its representative.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 noncomputable def intModel (w : WallpaperType) : Subgroup (AffineGroup 2) :=
   cocycleGroup w.pointGroupClass.subgroup w.cocycle w.isCocycle
 
-/-- The integral model of a wallpaper group is an integral group. -/
+/-- **The integral models are integral groups.** For each wallpaper label $w$, the integral model
+$\Gamma_w$ is an integral group.
+
+The integral model of a wallpaper label $w$ is the group $\Gamma_w$ of the affine maps
+$x \mapsto A x + t_w(A) + n$ of $\mathbb{R}^2$ with $A \in P_w$ and $n \in \mathbb{Z}^2$, where
+$P_w \le \mathrm{GL}_2(\mathbb{Z})$ is the subgroup of the matrices in the representative list of
+the point-group label of $w$ (p1 $\mapsto c_1$, p2 $\mapsto c_2$, pm, pg $\mapsto d_{1p}$, cm
+$\mapsto d_{1c}$, pmm, pmg, pgg $\mapsto d_{2p}$, cmm $\mapsto d_{2c}$, p4 $\mapsto c_4$, p4m, p4g
+$\mapsto d_4$, p3 $\mapsto c_3$, p3m1 $\mapsto d_{3b}$, p31m $\mapsto d_{3a}$, p6 $\mapsto c_6$, p6m
+$\mapsto d_6$), and $t_w \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ sends the matrices of
+determinant $-1$ to $(a/2, b/2)$ and all other matrices to $0$, where $(a, b)$ is $(1, 0)$ for pg
+and pmg, $(1, 1)$ for pgg and p4g, and $(0, 0)$ for the other thirteen labels. A wallpaper label is
+one of the seventeen symbols p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m, p4g, p3, p3m1, p31m,
+p6 and p6m. A point-group label is one of the thirteen symbols $c_1$, $c_2$, $c_3$, $c_4$, $c_6$,
+$d_{1p}$, $d_{1c}$, $d_{2p}$, $d_{2c}$, $d_{3a}$, $d_{3b}$, $d_4$, $d_6$, each with a fixed list of
+$2 \times 2$ integer matrices, its representative.
+
+A group $\Gamma$ of invertible affine maps of $\mathbb{R}^2$ is integral if the linear part of each
+of its elements is $x \mapsto A x$ for some $A \in \mathrm{GL}_2(\mathbb{Z})$, if it contains the
+translation $x \mapsto x + v$ exactly when $v \in \mathbb{Z}^2$, and if its point group is finite;
+the point group of $\Gamma$ is the set of the $A \in \mathrm{GL}_2(\mathbb{Z})$ such that some
+element of $\Gamma$ has linear part $x \mapsto A x$.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 theorem isIntegralGroup_intModel (w : WallpaperType) : IsIntegralGroup w.intModel :=
   isIntegralGroup_cocycleGroup _ w.pointGroupClass.finite_subgroup
 
-/-- The point group of the integral model of a wallpaper group is its class representative. -/
+/-- **The point group of an integral model.** For each wallpaper label $w$, the point group of the
+integral model $\Gamma_w$, the set of the $A \in \mathrm{GL}_2(\mathbb{Z})$ such that some element
+of $\Gamma_w$ has linear part $x \mapsto A x$, is $P_w$.
+
+The integral model of a wallpaper label $w$ is the group $\Gamma_w$ of the affine maps
+$x \mapsto A x + t_w(A) + n$ of $\mathbb{R}^2$ with $A \in P_w$ and $n \in \mathbb{Z}^2$, where
+$P_w \le \mathrm{GL}_2(\mathbb{Z})$ is the subgroup of the matrices in the representative list of
+the point-group label of $w$ (p1 $\mapsto c_1$, p2 $\mapsto c_2$, pm, pg $\mapsto d_{1p}$, cm
+$\mapsto d_{1c}$, pmm, pmg, pgg $\mapsto d_{2p}$, cmm $\mapsto d_{2c}$, p4 $\mapsto c_4$, p4m, p4g
+$\mapsto d_4$, p3 $\mapsto c_3$, p3m1 $\mapsto d_{3b}$, p31m $\mapsto d_{3a}$, p6 $\mapsto c_6$, p6m
+$\mapsto d_6$), and $t_w \colon \mathrm{GL}_2(\mathbb{Z}) \to \mathbb{R}^2$ sends the matrices of
+determinant $-1$ to $(a/2, b/2)$ and all other matrices to $0$, where $(a, b)$ is $(1, 0)$ for pg
+and pmg, $(1, 1)$ for pgg and p4g, and $(0, 0)$ for the other thirteen labels. A wallpaper label is
+one of the seventeen symbols p1, p2, pm, pg, cm, pmm, pmg, pgg, cmm, p4, p4m, p4g, p3, p3m1, p31m,
+p6 and p6m. A point-group label is one of the thirteen symbols $c_1$, $c_2$, $c_3$, $c_4$, $c_6$,
+$d_{1p}$, $d_{1c}$, $d_{2p}$, $d_{2c}$, $d_{3a}$, $d_{3b}$, $d_4$, $d_6$, each with a fixed list of
+$2 \times 2$ integer matrices, its representative.
+
+Here $\mathrm{GL}_2(\mathbb{Z})$ is the group of invertible $2 \times 2$ integer matrices whose
+inverse has integer entries, a matrix $A$ acting on the Euclidean plane $\mathbb{R}^2$ by
+$x \mapsto A x$ in the standard basis, and $\mathbb{Z}^2$ is the set of points of $\mathbb{R}^2$
+with integer coordinates. -/
 theorem pointGroup_intModel (w : WallpaperType) :
     pointGroup w.intModel = w.pointGroupClass.subgroup :=
   pointGroup_cocycleGroup _
