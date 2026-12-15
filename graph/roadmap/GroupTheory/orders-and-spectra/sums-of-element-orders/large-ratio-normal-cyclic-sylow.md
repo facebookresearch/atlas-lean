@@ -23,7 +23,7 @@ then $G$ has a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [norma
 
 ## Expansion
 
-Define a $2$-group.
+Define a $2$-group (Tărnăuceanu, Lemma 2.1).
 
 Prove that $\frac{(q^3-q+1)(q+1)}{q^5+1}<\frac{1}{q-1}$ for every prime $q$ (Tărnăuceanu, Section 1, inequality (1)).
 

@@ -18,6 +18,10 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Quaternion group](../../extensions-and-cohomology/semidirect-products-and-split-extensions/groups-of-small-order/quaternion-group.md)
 - [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
+- [Semidirect product of groups](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md)
+- [Centralizer of a subset of a group](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md)
+- [Groups with a normal p-complement](../../conjugacy-classes/p-parts-of-conjugacy-class-sizes/has-normal-pcomplement.md)
+- [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md)
 
 ## Proof depends on
 
@@ -36,39 +40,14 @@ then $G$ is nilpotent (its upper central series reaches $G$). The strict inequal
 
 ## Expansion
 
-Define a $p$-group for a prime $p$.
+Define a $p$-group for a prime $p$ (used without definition in Tărnăuceanu, proof of Theorem 1.1).
 
-Define the semidirect product $P\rtimes H$ of groups $P$ and $H$.
+Prove that if $G$ is a [semidirect product](../../extensions-and-cohomology/semidirect-products-and-split-extensions/semidirect-product.md) $P\rtimes H$, where $P$ is a cyclic $p$-group, $|H|>1$ and $\gcd(p,|H|)=1$, then $\psi(G)=|P|\psi(H)+(\psi(P)-|P|)\psi(C_H(P))$, where $C_H(P)$ is the [centralizer](../../conjugacy-classes/conjugation-and-the-class-equation/centralizer.md) of $P$ in $H$ (Tărnăuceanu, Lemma 1.4(5), citing Herzog, Longobardi and Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, 2018, Lemma 2.2(5)).
 
-Define the centralizer $C_H(P)$ of $P$ in $H$.
-
-Define a $p$-complement in a finite group.
-
-Define a maximal subgroup of a group.
-
-Define $S_3$ as the symmetric group on three letters.
-
-Prove that if $G=P\rtimes H$, where $P$ is a cyclic $p$-group, $|H|>1$ and $\gcd(p,|H|)=1$, then $\psi(G)=|P|\psi(H)+(\psi(P)-|P|)\psi(C_H(P))$.
-
-Prove that a finite group with a cyclic normal Sylow $2$-subgroup has a normal $2$-complement.
-
-Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $|H|>1$, $\gcd(p,|H|)=1$ and $C_H(P)<H$, then $\psi(C_H(P))\leq\max\{\psi(M):M\text{ is a maximal subgroup of }H\}$.
-
-Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong Q_8\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\psi(C_H(P))/\psi(C_{|H|})\leq11/43$.
-
-Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong Q_8\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\rho(G)\leq125/301$.
-
-Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong(C_2\times C_2)\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\psi(C_H(P))/\psi(C_{|H|})\leq3/11$.
-
-Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong(C_2\times C_2)\times C_m$ with $m\geq1$ odd and $C_H(P)<H$, then $\rho(G)\leq3/7$.
-
-Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong C_{2^n}\times C_m$ with $n\geq1$ and $m\geq1$ odd and $C_H(P)<H$, then $\psi(C_H(P))/\psi(C_{|H|})\leq\frac{2^{2n-1}+1}{2^{2n+1}+1}$.
-
-Prove that $\frac{2^{2n-1}+1}{2^{2n+1}+1}\leq\frac13$ for every integer $n\geq1$.
-
-Prove that if $G=P\rtimes H$, where $P$ is a nontrivial cyclic $p$-group for an odd prime $p$, $\gcd(p,|H|)=1$, $H\cong C_{2^n}\times C_m$ with $n\geq1$ and $m\geq1$ odd and $C_H(P)<H$, then $\rho(G)\leq13/21$.
+Prove that a finite group with a cyclic normal Sylow $2$-subgroup has a [normal $2$-complement](../../conjugacy-classes/p-parts-of-conjugacy-class-sizes/has-normal-pcomplement.md) (used without proof in Tărnăuceanu, proof of Theorem 1.1).
 
 ## Sources
 
 - M. Tărnăuceanu, *A criterion for nilpotency of a finite group by the sum of element orders*, [arXiv:1903.09744](https://arxiv.org/abs/1903.09744), Theorem 1.1 (implication).
 - M. Tărnăuceanu, *A criterion for nilpotency of a finite group by the sum of element orders*, *Communications in Algebra* 49 (2021), no. 4, 1571–1577, [doi:10.1080/00927872.2020.1840575](https://doi.org/10.1080/00927872.2020.1840575), Theorem 1.1; open copy [arXiv:1903.09744v1](https://arxiv.org/abs/1903.09744v1), Section 2, proof of Theorem 1.1.
+- M. Herzog, P. Longobardi and M. Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, Journal of Pure and Applied Algebra 222 (2018), no. 7, 1628–1642, [doi:10.1016/j.jpaa.2017.07.015](https://doi.org/10.1016/j.jpaa.2017.07.015), Lemma 2.2(5).
