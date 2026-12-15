@@ -246,9 +246,11 @@ So these six quantities tend to `0` as `λ → ∞`, uniformly in `d`, `h`, `m` 
 `d ≥ e^{λh}`; the other terms of `α₅` and `α₆` are not covered. For `M ≤ 0`, `log(dM/U)` is
 Lean's `Real.log`, with `log 0 = 0` and `log x = log |x|`.
 
-Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5, pp. 318–319,
-`α₁`, `α₅`, `α₆`)][oesterle1985nombres], where the source states the bounds on `α₅` and `α₆` for
-large `λ` as easily checked (p. 319); the six estimates are derived here. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.5,
+pp. 318–319)][oesterle1985nombres], for `α₁`, `α₅` and `α₆`; on p. 319 the source states that,
+since `P(d)` has at most as many elements as the 2-adic valuation of `h`, one easily checks that
+`α₆ > 0` and `α₅/α₆ ≤ 1 + c₇(λ)` for `λ ≥ λ₀` and `d ≥ e^{λh}`; the six estimates are derived
+here. -/
 theorem exists_closingErrorTerms_le (M : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∃ lam₁ : ℝ, ∀ (d m : ℝ) (h : ℕ) (P : Finset ℕ), 1 ≤ h → 1 ≤ m →
       m ≤ √((h : ℝ) / 2) + 1 → (∀ p ∈ P, p.Prime) →

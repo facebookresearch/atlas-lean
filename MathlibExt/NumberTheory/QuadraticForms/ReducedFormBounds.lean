@@ -79,7 +79,7 @@ $b \ge 0$ whenever $|b| = a$ or $a = c$. Put $d = 4ac - b^2 > 0$. Then
 $$a \le \sqrt{d/3}, \qquad \frac{\sqrt d}{2} \le c \le \frac{d}{3a}.$$
 
 Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
-(p. 312))][oesterle1985nombres], which states these bounds for a reduced form. -/
+(p. 312))][oesterle1985nombres], which states these bounds for the reduced forms of §1.3. -/
 theorem IsGaussReduced.coefficient_bounds (h : IsGaussReduced a b c) :
     (0 : ℝ) < ((4 * a * c - b ^ 2 : ℤ) : ℝ) ∧
       (a : ℝ) ≤ √(((4 * a * c - b ^ 2 : ℤ) : ℝ) / 3) ∧
