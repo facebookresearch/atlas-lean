@@ -102,8 +102,8 @@ def onePlusN : (ZMod ((N : ℕ) ^ 2))ˣ where
 /-- **Powers of $1 + N$ modulo $N^2$.** For a positive integer $N$ and a natural number $a$,
 $(1 + N)^a = 1 + aN$ modulo $N^2$.
 
-Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.12, p.
-462)][boneh2023graduate]. -/
+Source: derived here, for the subgroup of the units $1 + aN$ modulo $N^2$ in [D. Boneh and V. Shoup,
+*A Graduate Course in Applied Cryptography* (Exercise 11.12, p. 462)][boneh2023graduate]. -/
 theorem val_onePlusN_pow (a : ℕ) :
     ((onePlusN N ^ a : (ZMod ((N : ℕ) ^ 2))ˣ) : ZMod ((N : ℕ) ^ 2)) =
       1 + (a : ZMod ((N : ℕ) ^ 2)) * ((N : ℕ) : ZMod ((N : ℕ) ^ 2)) := by
@@ -153,19 +153,16 @@ $\varphi y \equiv \gcd(\varphi, N) \pmod N$.
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462,
 stated there with the secret key $(p - 1)(q - 1)/2$ and key generation from two random
-primes)][boneh2023graduate]. -/
+primes)][boneh2023graduate]; the decryption is derived here, since Exercise 11.13(a) leaves it as an
+exercise. -/
 noncomputable def scheme : PKEScheme (ZMod N) ℕ+ ℕ (ZMod ((N : ℕ) ^ 2))ˣ where
   gen := PMF.pure (N, (N : ℕ).totient)
   enc _ m := (uniformOfFintype (ZMod ((N : ℕ) ^ 2))ˣ).map (encrypt N m)
   dec φ c := some (decrypt N φ c)
 
--- The totient of a square: `φ(N²) = φ(N) · N`.
+-- The totient of a square: `φ(N²) = φ(N) · N`, from Mathlib's `Nat.totient_mul_of_dvd`.
 private theorem totient_sq : ((N : ℕ) ^ 2).totient = (N : ℕ).totient * N := by
-  have h := Nat.totient_gcd_mul_totient_mul (N : ℕ) N
-  rw [Nat.gcd_self] at h
-  have hpos : 0 < (N : ℕ).totient := Nat.totient_pos.2 N.pos
-  rw [sq]
-  exact Nat.eq_of_mul_eq_mul_left hpos (by rw [h]; ring)
+  rw [sq, Nat.totient_mul_of_dvd dvd_rfl, mul_comm]
 
 -- Raising to the power `N φ(N)` kills every unit modulo `N²`.
 private theorem pow_mul_totient (r : (ZMod ((N : ℕ) ^ 2))ˣ) :
@@ -310,15 +307,11 @@ def unitsMod : (ZMod ((N : ℕ) ^ 2))ˣ →* (ZMod (N : ℕ))ˣ :=
 theorem unitsMod_surjective : Function.Surjective (unitsMod N) :=
   ZMod.unitsMap_surjective _
 
--- If `y² = 0` then `(1 + y)^n = 1 + n y`.
+-- If `y² = 0` then `(1 + y)^n = 1 + n y`, from Mathlib's `Polynomial.eval_add_of_sq_eq_zero`.
 private theorem one_add_pow_of_sq_eq_zero {R : Type*} [CommRing R] {y : R} (hy : y ^ 2 = 0)
     (n : ℕ) : (1 + y) ^ n = 1 + n * y := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, ih]
-    push_cast
-    linear_combination (k : R) * hy
+  simpa [Polynomial.derivative_X_pow] using
+    Polynomial.eval_add_of_sq_eq_zero (Polynomial.X ^ n : Polynomial R) 1 y hy
 
 -- A unit modulo `N²` that reduces to one modulo `N` has `N`th power one.
 private theorem pow_eq_one_of_unitsMod_eq_one {u : (ZMod ((N : ℕ) ^ 2))ˣ}
@@ -416,8 +409,8 @@ that sends $(a, b)$ to $(1 + N)^a b^N$, where the exponent $a$ is read in $\{0, 
 $b^N$ is the $N$th power modulo $N^2$ of a unit modulo $N^2$ that reduces to $b$ modulo $N$, chosen
 among all such units.
 
-Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462,
-where ciphertexts are $g^m h^n$ with $g = [n + 1]_{n^2}$)][boneh2023graduate]. -/
+Source: introduced here, for the Paillier encryption of [D. Boneh and V. Shoup, *A Graduate Course
+in Applied Cryptography* (Exercise 11.13, p. 462)][boneh2023graduate]. -/
 noncomputable def unitsHom :
     Multiplicative (ZMod (N : ℕ)) × (ZMod (N : ℕ))ˣ →* (ZMod ((N : ℕ) ^ 2))ˣ where
   toFun x := onePlusN N ^ (Multiplicative.toAdd x.1).val * liftPow N x.2
@@ -485,9 +478,8 @@ $N^2$, is a group isomorphism $\mathbb{Z}_N \times \mathbb{Z}_N^* \cong \mathbb{
 the exponent $a$ is read in $\{0, \dots, N - 1\}$ and $b^N$ is the $N$th power modulo $N^2$ of a
 unit modulo $N^2$ that reduces to $b$ modulo $N$, chosen among all such units.
 
-Source: derived here, for the isomorphism that Paillier encryption uses; the map is the one of [D.
-Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p.
-462)][boneh2023graduate]. -/
+Source: derived here, for the Paillier encryption of [D. Boneh and V. Shoup, *A Graduate Course in
+Applied Cryptography* (Exercise 11.13, p. 462)][boneh2023graduate]. -/
 noncomputable def unitsEquiv (hN : Nat.Coprime (N : ℕ) (N : ℕ).totient) :
     Multiplicative (ZMod (N : ℕ)) × (ZMod (N : ℕ))ˣ ≃* (ZMod ((N : ℕ) ^ 2))ˣ :=
   MulEquiv.ofBijective (unitsHom N)
