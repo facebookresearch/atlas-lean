@@ -2,8 +2,8 @@
 
 Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable groups with $H^2_{\mathrm b}(\Gamma_i, \ell^2(\Gamma_i)) \neq 0$, let $\Gamma = \Gamma_1 \times \Gamma_2$, and let $(X, \mu)$ be an essentially free probability measure-preserving $\Gamma$-space that is irreducible: both $\Gamma_1$ and $\Gamma_2$ act ergodically on $X$. Let $\Lambda$ be any countable group and let $(Y, \nu)$ be an essentially free mildly mixing probability measure-preserving $\Lambda$-space. If the $\Gamma$- and $\Lambda$-actions are orbit equivalent, then:
 
-1. there are a finite index [subgroup](../../../GroupTheory/group-basics/subgroup.md) $\Gamma_0 < \Gamma$ whose projections to both factors $\Gamma_1$ and $\Gamma_2$ are onto, a finite [normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md) $N \trianglelefteq \Lambda$ with $|N| = [\Gamma : \Gamma_0]$, and a short exact sequence $1 \to N \to \Lambda \to \Gamma_0 \to 1$; and
-2. the $\Gamma$-action induced from the action of $\Lambda/N \cong \Gamma_0$ on $(N\backslash Y, \nu)$ is isomorphic to the $\Gamma$-action on $(X, \mu)$ with respect to an automorphism of $\Gamma$.
+1. there are a finite [index](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md) [subgroup](../../../GroupTheory/group-basics/subgroup.md) $\Gamma_0 < \Gamma$ whose projections to both factors $\Gamma_1$ and $\Gamma_2$ are onto, a finite [normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md) $N \trianglelefteq \Lambda$ with $|N| = [\Gamma : \Gamma_0]$, and a short exact sequence $1 \to N \to \Lambda \to \Gamma_0 \to 1$; and
+2. the $\Gamma$-action induced from the action of $\Lambda/N \cong \Gamma_0$ on $(N\backslash Y, \nu)$ is isomorphic to the $\Gamma$-action on $(X, \mu)$ with respect to an [automorphism](../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $\Gamma$.
 
 ## Depends on
 
@@ -11,6 +11,8 @@ Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable groups with $H^2_{\mathr
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
 - [Normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md)
+- [Index of a subgroup](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
+- [Automorphism group](../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
 
 ## Proof depends on
 
@@ -18,7 +20,7 @@ Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable groups with $H^2_{\mathr
 
 ## Expansion
 
-- Define a probability $\Gamma$-space as a standard probability space $(X, \mu)$ with a [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $\mu$-preserving action of a countable group $\Gamma$ that is essentially free, meaning that almost every point has trivial stabiliser (Monod–Shalom, the convention before Definition 1.4).
+- Define a probability $\Gamma$-space as a standard probability space $(X, \mu)$ with a [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $\mu$-preserving action of a countable group $\Gamma$ that is essentially free, meaning that almost every point has trivial [stabiliser](../../permutation-groups/group-actions/stabilizer-group-action.md) (Monod–Shalom, the convention before Definition 1.4).
 - Define a probability $\Gamma$-space $(X, \mu)$ and a probability $\Lambda$-space $(Y, \nu)$ to be orbit equivalent when there is a measurable isomorphism $F \colon X \to Y$ taking the [orbit](../../permutation-groups/group-actions/orbit.md) $\Gamma x$ onto the orbit $\Lambda F(x)$, that is, $F(\Gamma x) = \Lambda F(x)$, for almost every $x \in X$ (Monod–Shalom, Definition 1.4).
 - Define a measure-preserving action of $\Lambda$ on $(Y, \nu)$ to be mildly mixing when, for every measurable $A \subseteq Y$ and every sequence $\lambda_i \to \infty$ in $\Lambda$, $\nu(\lambda_i A \,\triangle\, A) \to 0$ only when $A$ is null or co-null (Monod–Shalom, Definition 1.8).
 - Define, for a finite index subgroup $\Lambda$ of a countable group $\Gamma$ and a probability $\Lambda$-space $(Y, \nu)$, the induced $\Gamma$-space as the quotient of $\Gamma \times Y$ by the $\Lambda$-action $\lambda(\gamma, y) = (\lambda\gamma, \lambda y)$, with the measure divided by $[\Gamma : \Lambda]$ and the $\Gamma$-action descending from $\gamma_1(\gamma_2, y) = (\gamma_2 \gamma_1^{-1}, y)$ (Monod–Shalom, Example 2.13(ii)).
