@@ -169,7 +169,106 @@ theorem pathwiseControl
     have := hr₀.max (hθ0.const_mul 2)
     rwa [mul_zero, max_self] at this
   · -- `P (Gd k)ᶜ → 0`
-    sorry
+    set C := D.bbar + D.dbar + D.pbar * CR with hCdef
+    set C₁ := 8 * C + 16 * C ^ 2 / D.bmin with hC₁
+    set c₀ := ControlHelp.c₀
+    set t1 : ℕ → ℝ := fun k => (1 / spacing (m k)) * (4 * ((C₁ / KK k ^ ta a₁ a₂) *
+      (T * Real.log (KK k) + 1)) / (c₀ * (Real.log (KK k) *
+        (spacing (m k) * KK k ^ (-te a₁ a₂)) / 2) ^ 2)) with ht1
+    set t2 : ℕ → ℝ := fun k => Real.exp (-((M + 2 + a2p a₂ / 4) * Real.log (KK k))) *
+      ((1 + (1 / spacing (m k)) * (KK k ^ M * C)) * (T * Real.log (KK k) + 1)) / c₀ with ht2
+    have hδpos : ∀ k, 0 < spacing (m k) := fun k => by unfold spacing; positivity
+    have hC0 : 0 ≤ C := by
+      have := ConstSetup.bbar_nonneg D; have := ConstSetup.dbar_nonneg D
+      have := ConstSetup.pbar_nonneg D
+      have hCR0 : 0 ≤ CR := by have := hCR 1 one_pos le_rfl ∅; simpa using this
+      positivity
+    have hT1 := BadRate.tendsto_term1 ha ha1 hδpos hs C₁ c₀ T
+    have hT2 := BadRate.tendsto_term2 (M := M) (C := C) (c₀ := c₀)
+      (ConstSetup.Mc_nonneg D hT.le (norm_nonneg _)) hC0 ControlHelp.c₀_pos hT.le hδpos hs
+    have hbound : Tendsto (fun k => P {ω | ∃ i j : Fin ((m k : ℕ+) : ℕ), i ≠ j ∧
+        A < |exponent (k + 2) (n₀ k ω i) - exponent (k + 2) (n₀ k ω j)| /
+          dist (trait (m k) i) (trait (m k) j)} + P {ω | r₀ k ≤ dist (B k ω 0) β₀} +
+        ENNReal.ofReal (t1 k) + ENNReal.ofReal (t2 k)) atTop (𝓝 0) := by
+      have := ((hdl.add hPr₀).add (ENNReal.tendsto_ofReal hT1)).add (ENNReal.tendsto_ofReal hT2)
+      simp only [add_zero, ENNReal.ofReal_zero] at this
+      exact this
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hbound
+      (Eventually.of_forall fun k => by simp) ?_
+    filter_upwards [eventually_ge_atTop k₁] with k hk
+    obtain ⟨S, hh1, hKb⟩ := hk₀ k (hk₁ k hk).1
+    have hpos : 0 < spacing (m k) * Real.log ((k + 2 : ℕ) : ℝ) :=
+      mul_pos (hδpos k) (Real.log_pos (by norm_cast; omega))
+    have hRin := hCR _ hpos hh1
+    have hS0 : P {ω | ¬ ∀ i, KK k ^ a₁ ≤ (n₀ k ω i : ℝ)} = 0 := by
+      have := hsize k; rw [ae_iff] at this; exact this
+    have hS3 : P {ω | ξ k ω ∈ (NoiseGood.NG (k + 2) (m k) b d p G)ᶜ} = 0 := by
+      have h := IndepBound.measure_mem_le P (hinitialMeasurable k) (hnoise k) (hindependent k)
+        (fun _ => (NoiseGood.NG (k + 2) (m k) b d p G)ᶜ) (ε := 0) (fun _ => by
+          have := NoiseGood.ae_NG (m := m k) (k + 2) b d p G
+          rw [ae_iff] at this; exact le_of_eq this)
+      exact nonpos_iff_eq_zero.1 h
+    have hS4 : P {ω | ξ k ω ∈ GoodEvent.bad (k + 2) (m k) b d p G a M L'
+        (T * Real.log (KK k)) (θ k) (y k) (n₀ k ω)} ≤
+        ENNReal.ofReal (t1 k) + ENNReal.ofReal (t2 k) := by
+      refine IndepBound.measure_mem_le P (hinitialMeasurable k) (hnoise k) (hindependent k)
+        (fun x => GoodEvent.bad (k + 2) (m k) b d p G a M L' (T * Real.log (KK k)) (θ k) (y k) x)
+        (fun x => ?_)
+      refine (GoodEvent.measure_bad_le (a := a) (M := M) (L' := L') (by omega) D.hb D.hd D.hp
+        D.hG0 D.hbb D.hdb D.hpb D.hbmin0 D.hbmin hKb hC0 hRin S.ht S.hθ S.hy x).trans
+        (le_of_eq ?_)
+      rw [ControlHelp.clockMean_eq, ← show c₀ = ControlHelp.c₀ from rfl]
+      congr 2
+      · simp only [t1, θ, ConstSetup.θc, C₁, C, KK, ← ha_def]
+        have hKa : 0 < KK k ^ ta a₁ a₂ := Real.rpow_pos_of_pos (KK_pos k) _
+        have hm : (0 : ℝ) < (m k : ℝ) := by exact_mod_cast (m k).pos
+        have hb0 := D.hbmin0
+        unfold spacing
+        field_simp
+      · simp only [t2, y, ConstSetup.yc, KK, ← hM, C]
+        have hm : (0 : ℝ) < (m k : ℝ) := by exact_mod_cast (m k).pos
+        unfold spacing
+        field_simp
+    have hS1 : {ω | ¬ ∀ i j, i ≠ j → |exponent (k + 2) (n₀ k ω i) - exponent (k + 2) (n₀ k ω j)| ≤
+        A * dist (trait (m k) i) (trait (m k) j)} ⊆ {ω | ∃ i j : Fin ((m k : ℕ+) : ℕ), i ≠ j ∧
+        A < |exponent (k + 2) (n₀ k ω i) - exponent (k + 2) (n₀ k ω j)| /
+          dist (trait (m k) i) (trait (m k) j)} := by
+      intro ω hω
+      simp only [mem_ofPred_eq, not_forall, not_le] at hω ⊢
+      obtain ⟨i, j, hij, h⟩ := hω
+      have hd : 0 < dist (trait (m k) i) (trait (m k) j) :=
+        dist_pos.2 fun h' => hij (Grid.trait_injective _ h')
+      exact ⟨i, j, hij, (lt_div_iff₀ hd).2 h⟩
+    have hsub : (Gd k)ᶜ ⊆ {ω | ¬ ∀ i, KK k ^ a₁ ≤ (n₀ k ω i : ℝ)} ∪
+        {ω | ∃ i j : Fin ((m k : ℕ+) : ℕ), i ≠ j ∧
+          A < |exponent (k + 2) (n₀ k ω i) - exponent (k + 2) (n₀ k ω j)| /
+            dist (trait (m k) i) (trait (m k) j)} ∪ {ω | r₀ k ≤ dist (B k ω 0) β₀} ∪
+        {ω | ξ k ω ∈ (NoiseGood.NG (k + 2) (m k) b d p G)ᶜ} ∪
+        {ω | ξ k ω ∈ GoodEvent.bad (k + 2) (m k) b d p G a M L'
+          (T * Real.log (KK k)) (θ k) (y k) (n₀ k ω)} := by
+      intro ω hω
+      by_contra hc
+      simp only [mem_union, not_or] at hc
+      obtain ⟨⟨⟨⟨h0, h1⟩, h2⟩, h3⟩, h4⟩ := hc
+      apply hω
+      refine ⟨hk, not_not.1 h0, ?_, not_le.1 h2, not_not.1 h3, h4⟩
+      by_contra h5
+      exact h1 (hS1 h5)
+    calc P (Gd k)ᶜ ≤ P ({ω | ¬ ∀ i, KK k ^ a₁ ≤ (n₀ k ω i : ℝ)} ∪
+        {ω | ∃ i j : Fin ((m k : ℕ+) : ℕ), i ≠ j ∧
+          A < |exponent (k + 2) (n₀ k ω i) - exponent (k + 2) (n₀ k ω j)| /
+            dist (trait (m k) i) (trait (m k) j)} ∪ {ω | r₀ k ≤ dist (B k ω 0) β₀} ∪
+        {ω | ξ k ω ∈ (NoiseGood.NG (k + 2) (m k) b d p G)ᶜ} ∪
+        {ω | ξ k ω ∈ GoodEvent.bad (k + 2) (m k) b d p G a M L'
+          (T * Real.log (KK k)) (θ k) (y k) (n₀ k ω)}) := measure_mono hsub
+      _ ≤ _ := by
+        refine (measure_union_le _ _).trans ?_
+        refine (add_le_add (measure_union_le _ _) le_rfl).trans ?_
+        refine (add_le_add (add_le_add (measure_union_le _ _) le_rfl) le_rfl).trans ?_
+        refine (add_le_add (add_le_add (add_le_add
+          (measure_union_le _ _) le_rfl) le_rfl) le_rfl).trans ?_
+        rw [hS0, hS3, zero_add, add_zero]
+        exact (add_le_add le_rfl hS4).trans (le_of_eq (add_assoc _ _ _).symm)
   · -- bound
     intro k ω hω t ht x
     obtain ⟨-, -, -, N, hP, -⟩ := hkey k ω hω
