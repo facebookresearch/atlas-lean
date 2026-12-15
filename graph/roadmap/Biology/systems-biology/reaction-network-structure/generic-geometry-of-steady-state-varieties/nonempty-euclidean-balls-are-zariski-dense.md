@@ -18,7 +18,7 @@ None.
 
 ## Expansion
 
-1. Prove that a nonempty Euclidean ball is Zariski dense in $\mathbb R^m$.
+- Prove that a nonempty open Euclidean ball in $\mathbb R^m$ is Zariski dense in $\mathbb R^m$ (used without proof in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a)).
 
 ## Sources
 

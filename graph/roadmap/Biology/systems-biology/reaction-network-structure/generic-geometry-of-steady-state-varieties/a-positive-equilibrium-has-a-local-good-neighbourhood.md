@@ -24,9 +24,9 @@ In the respective case, the projection of $U$ onto $\mathbb R^m_{>0}$ contains a
 
 ## Expansion
 
-1. Prove that $\operatorname{rank}J(x,\kappa)\le r$ for all $(x,\kappa)\in\mathbb R^n_{>0}\times\mathbb R^m_{>0}$ (Section 2.1).
-2. Prove that the Hurwitz determinants are positive on the chosen ball (used without proof in §3.1, proof of Proposition 3.6(a)).
-3. Prove that the projected equilibria lie inside $U$ (used without proof in §3.1, proof of Proposition 3.6(a)).
+- Prove that $\operatorname{rank}J(x,\kappa)\le r$ for all $(x,\kappa)\in\mathbb R^n_{>0}\times\mathbb R^m_{>0}$ (Feliu–Walcher–Wiuf 2022, Section 2.1).
+- Prove that the Hurwitz determinants are positive on the chosen ball (used without proof in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a)).
+- Prove that the projected equilibria lie inside $U$ (used without proof in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a)).
 
 ## Sources
 

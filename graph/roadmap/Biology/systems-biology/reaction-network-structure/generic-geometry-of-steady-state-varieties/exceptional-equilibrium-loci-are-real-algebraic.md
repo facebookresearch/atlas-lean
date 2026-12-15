@@ -19,8 +19,9 @@ None.
 
 ## Expansion
 
-1. Give polynomial equations for each locus, including the case of an empty determinant list.
-2. Prove the characteristic-polynomial factorization that defines the reduced polynomial used in the Hurwitz branch.
+- Prove that $\det(\tau I_n-J(x,\kappa))=\tau^{s^\ast}q_{x,\kappa}(\tau)$ for a monic polynomial $q_{x,\kappa}$ of degree $n-s^\ast$ in $\tau$ whose coefficients are real polynomials in $(x,\kappa)$ (used without proof in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a)).
+- Prove that $V_{\mathrm{rank}}$ is the common zero set of the coordinates of $h$ and of all $(n-s^\ast)\times(n-s^\ast)$ minors of $J$ (not covered in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a)).
+- Prove that $V_{\mathrm H}$ is the common zero set of the coordinates of $h$ and of the product of the Hurwitz determinants of $q_{x,\kappa}$, a real polynomial in $(x,\kappa)$ (not covered in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a)).
 
 ## Sources
 

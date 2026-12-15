@@ -21,7 +21,7 @@ Let $\Delta_1,\ldots,\Delta_r$ be the [Hurwitz determinants](../../../../Analysi
 
 ## Expansion
 
-1. Prove that $\tau^{s^\ast}$ divides the characteristic polynomial of the Jacobian.
+- Prove that $\tau^{s^\ast}$ divides $\det(\tau I_n-J(x^\ast,\kappa^\ast))$ (used without proof in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a)).
 
 ## Sources
 

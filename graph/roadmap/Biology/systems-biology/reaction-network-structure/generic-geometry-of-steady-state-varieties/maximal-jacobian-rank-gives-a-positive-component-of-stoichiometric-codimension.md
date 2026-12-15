@@ -25,7 +25,7 @@ None.
 
 ## Expansion
 
-1. Prove the tangent-space dimension theorem (Cox, Little and O'Shea, section 9.6, Theorem 9) and its application to the equilibrium variety.
+- Prove that some irreducible component of $Z_{\kappa^\ast}$ has dimension $s^\ast$ and contains $x^\ast$ (used without proof in Feliu–Walcher–Wiuf 2022, Section 3.1, proof of Proposition 3.6(a), citing Cox, Little and O'Shea, Section 9.6, Theorem 9).
 
 ## Sources
 
