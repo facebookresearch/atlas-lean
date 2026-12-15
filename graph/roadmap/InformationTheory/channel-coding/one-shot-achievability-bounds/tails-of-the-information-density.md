@@ -12,9 +12,7 @@ $$\mathbb P[i(\bar X; Y) > t] \le \exp(-t).$$
 
 ## Remarks
 
-The source, paraphrased: for $P_X$-almost every $x$, $\mathbb P[i(x; Y) > t] \le \exp(-t)$ and $\mathbb P[i(\bar X; Y) > t] \le \exp(-t)$, proved by taking $f_+(x, y) = 1\{i(x; y) > t\}$ in part 2 of the conditioning-unconditioning trick (Corollary 18.4, (18.5) and (18.6), and its proof, p. 353 of the copy read). The source does not say where $t$ is quantified; the page fixes $t$ before the almost every $x$.
-
-The source's claims beyond the statement above, paraphrased with their locators: the same estimate was used for the log-likelihood ratio in hypothesis testing, $Q[\log \frac{dP}{dQ} \ge t] \le \exp(-t)$ (Remark 18.1, (18.7), p. 353, citing Corollary 14.12).
+The source's claims beyond the statement above. "This estimate has been used by us several times before. In the hypothesis testing part we used (Corollary 14.12): $Q\big[\log \frac{dP}{dQ} \ge t\big] \le \exp(-t)$" (Remark 18.1, (18.7), p. 353 of the copy read).
 
 ## Depends on
 
@@ -26,4 +24,4 @@ The source's claims beyond the statement above, paraphrased with their locators:
 
 ## Sources
 
-- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351); read in the authors' prepublication copy of 16 August 2024, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, with that copy's page numbers: Section 18.1, Corollary 18.4, (18.5) and (18.6), and its proof, p. 353.
+- Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, Cambridge University Press, 2025, [doi:10.1017/9781108966351](https://doi.org/10.1017/9781108966351); read in the authors' prepublication copy of 16 August 2024, <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, with that copy's page numbers: Section 18.1, Corollary 18.4, (18.5) and (18.6), its proof and Remark 18.1, p. 353.

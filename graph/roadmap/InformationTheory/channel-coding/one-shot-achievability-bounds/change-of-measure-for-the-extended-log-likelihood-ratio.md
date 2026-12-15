@@ -16,17 +16,16 @@ The page assumes that $\mu$ is σ-finite and that $h$ is measurable with values 
 
 ## Remarks
 
-The source, paraphrased: for probability measures $P$ and $Q$ with densities $p$ and $q$ with respect to a dominating measure $\mu$, such as $\mu = P + Q$, the extended log-likelihood ratio is $T = \operatorname{Log} \frac{p}{q}$, given by the four cases above (Definition 14.4, p. 280 of the copy read, with the function $\operatorname{Log}$ of (2.10), p. 25); and for any function $h : \mathcal X \to \mathbb R$, $\mathbb E_Q[h(X) 1\{T > -\infty\}] = \mathbb E_P[h(X) \exp(-T)]$ and $\mathbb E_P[h(X) 1\{T < +\infty\}] = \mathbb E_Q[h(X) \exp(T)]$ (Theorem 14.6, part 1, (14.5) and (14.6), p. 281). Its proof first observes that $Q[T = +\infty] = P[T = -\infty] = 0$, (14.8), then writes both sides of (14.5) as integrals against $\mu$ of $q h$ and of $p \exp(-T) h$ over the set where $T$ is finite, which agree because $\exp(-T) = q / p$ there and $\exp(-T) = 0$ where $T = +\infty$, and obtains (14.6) by exchanging $P$ and $Q$ (pp. 281–282). Logarithms and exponentials are to a generic common base (Frequently used notation, p. 1). The source does not say that $\mu$ is σ-finite and does not restrict $h$; the page adds the assumptions that $\mu$ is σ-finite, under which the densities exist, and that $h$ is measurable with values in $[0, +\infty]$.
-
-The source's claims beyond the statement above, paraphrased with their locators: when $P \ll Q$, $T = \log \frac{dP}{dQ}$ almost everywhere for $P$ and $Q$ (p. 281); and part 2 of the theorem bounds $\mathbb E_Q[f(X) 1\{T \ge \tau\}]$ by $\mathbb E_P[f(X) 1\{T \ge \tau\}] \exp(-\tau)$ for $f \ge 0$ and real $\tau$, (14.7) (p. 281).
+The source's claims beyond the statement above. "When $P \ll Q$ it is clear that $T(x) = \log \frac{dP}{dQ}(x)$ for $P$- and $Q$-almost every $x$" (Section 14.2, p. 281 of the copy read).
 
 ## Depends on
 
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [σ-finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 
 ## Proof depends on
 
-- [Integrating against a Radon–Nikodym derivative](../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md)
+- [Integrating against a measure with a density](../../../MeasureTheory/absolute-continuity-densities/measures-with-a-density/lintegral-with-density-eq-lintegral-mul.md)
 
 ## Sources
 

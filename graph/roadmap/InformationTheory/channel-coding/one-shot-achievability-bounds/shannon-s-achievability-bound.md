@@ -10,9 +10,7 @@ that is, an $M$-code for $P_{Y \mid X}$ whose average error probability is at mo
 
 ## Remarks
 
-The source, paraphrased: for a channel $P_{Y \mid X}$ and an arbitrary input distribution $P_X$, for every $\tau > 0$ there is an $(M, \epsilon)$-code with $\epsilon \le \mathbb P[i(X; Y) \le \log M + \tau] + \exp(-\tau)$ (Theorem 18.5, (18.9), p. 354 of the copy read). The lecture notes state: "Theorem 15.1 (Shannon's achievability bound). For a given $P_{Y \mid X}$, $\forall P_X$, $\forall \tau > 0$, $\exists (M, \epsilon)$-code with $\epsilon \le \mathbb P[i(X; Y) \le \log M + \tau] + \exp(-\tau)$" (p. 156). Neither quantifies $M$; the page states the bound for every integer $M \ge 1$.
-
-The source's claims beyond the statement above. Polyanskiy, Poor and Verdú state the bound in another form: "Theorem 2 (Shannon): For any distribution $P_X$, and any $\beta > 0$, there exists an $(M, \epsilon)$ code (average probability of error) such that $\epsilon \le \frac{M - 1}{\beta} + \mathbb P[i(X; Y) \le \log \beta]$" (Section II-A, p. 5 of the copy read).
+The source's claims beyond the statement above. Polyanskiy, Poor and Verdú: "Theorem 2 (Shannon): For any distribution $P_X$, and any $\beta > 0$, there exists an $(M, \epsilon)$ code (average probability of error) such that $\epsilon \le \frac{M - 1}{\beta} + \mathbb P[i(X; Y) \le \log \beta]$" (Section II-A, p. 5 of the copy read).
 
 ## Depends on
 

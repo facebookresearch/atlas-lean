@@ -14,10 +14,6 @@ with $\exp(-(+\infty)) = 0$, $\exp(-(-\infty)) = +\infty$ and $0 \cdot (+\infty)
 
 The page assumes that $g$ is measurable.
 
-## Remarks
-
-The source, paraphrased: for $\bar X$ a copy of $X$ independent of $(X, Y)$ and a nonnegative function $f_+$, the identity holds for $P_X$-almost every $x$; this is part 2 of the conditioning-unconditioning trick, proved first for bounded $f_+$ by applying part 1 to $f_+(x, y) 1\{x \in S_\epsilon\}$ for the sets $S_\epsilon$ where the two sides differ by at least $\epsilon$, and then for unbounded $f_+$ by the monotone convergence theorem for conditional expectations (Proposition 18.3, (18.4), and its proof, pp. 352–353 of the copy read). The source writes both sides as conditional expectations given $\bar X = x$ and given $X = x$; the page writes them as the integrals above, and adds that $g$ is measurable.
-
 ## Depends on
 
 - [Information density](information-density.md)

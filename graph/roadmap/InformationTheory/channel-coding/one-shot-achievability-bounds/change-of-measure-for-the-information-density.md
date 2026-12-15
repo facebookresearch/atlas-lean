@@ -10,10 +10,6 @@ where $\exp(-(+\infty)) = 0$, $\exp(-(-\infty)) = +\infty$, products in $[0, +\i
 
 The page assumes that $g$ is measurable with values in $[0, +\infty]$.
 
-## Remarks
-
-The source, paraphrased: for $\bar X$ a copy of $X$ independent of $(X, Y)$, the identity holds for any real function $f$ on $\mathcal X \times \mathcal Y$; this is part 1 of the conditioning-unconditioning trick, and its proof says that it restates the [change of measure](change-of-measure-for-the-extended-log-likelihood-ratio.md) (14.5), $\mathbb E_Q[h(X) 1\{T > -\infty\}] = \mathbb E_P[h(X) \exp(-T)]$, for the extended log-likelihood ratio $T$ of two probability measures $P$ and $Q$, here $P = P_{X,Y}$ and $Q = P_X P_Y$ (Proposition 18.3, (18.3), and its proof, p. 352 of the copy read; Definition 14.4, p. 280, and Theorem 14.6, (14.5), with its proof through the densities of $P$ and $Q$, pp. 281–282). The source does not restrict $f$; the page adds that $g$ is measurable with values in $[0, +\infty]$.
-
 ## Depends on
 
 - [Information density](information-density.md)
