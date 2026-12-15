@@ -23,7 +23,13 @@ The instances are given explicitly; the source proves the result in this direct 
 
 ## Expansion
 
-A good expansion links the soundness of the expander replacement (Definition 24 and Theorem 28 of the ICALP 2026 article; Theorem 33 of arXiv:2510.03477v3) and checks that the replacement accepts the multigraphs of the linked arithmetic-expanders page or removes their loops and parallel edges.
+Define the $G$-replacement $S|_G$ of a constraint system $S$ along a sequence of graphs $G$, and the replacement $\pi|_G$ of a question distribution $\pi$ (Definition 24 of the source).
+
+Prove that, for a $k$-ary constraint system $S$ whose constraints have at most $L$ variables and a $(d,\lambda)$-[expander family](../../../../GraphTheory/graph-families-and-operations/explicit-and-random-expander-constructions/spectral-expanders-and-expander-families.md) $G$, every tracial state $\tau$ on the constraint–variable algebra of $S|_G$ with question distribution $\mathbb u_m|_G$ yields a tracial state $\tau'$ on that of $S$ with the uniform distribution $\mathbb u_m$ on its $m$ constraints with $\operatorname{def}(\tau')\le\frac{80L}{\lambda}\operatorname{def}(\tau)$ (Theorem 28 of the source).
+
+Prove that a $(d,\lambda)$-[expander family](../../../../GraphTheory/graph-families-and-operations/explicit-and-random-expander-constructions/spectral-expanders-and-expander-families.md) exists for some integer $d$ and some $\lambda>0$ (Theorem 20 of the source).
+
+Prove that, for the system $B_{x=y}$ with variables $x,y$ and the two constraints $\lnot x\lor y\lor y$ and $x\lor\lnot y\lor\lnot y$ on $\{x,y,z\}$, every state $\tau$ on its constraint–variable algebra with the uniform distribution satisfies $\|\sigma'(x)-\sigma'(y)\|_\tau^2\le64\operatorname{def}(\tau)$ (Lemma 27 of the source).
 
 ## Sources
 
