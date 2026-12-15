@@ -98,6 +98,12 @@ private theorem eq_of_subset_of_card_two {A C : Finset X} (h : A ⊆ C) (hA : A.
   Finset.eq_of_subset_of_card_le h (by omega)
 
 omit [Fintype X] in
+/-- For `A ⊆ q`, the pair `{A, q \ A}` is also the pair built from the other side `q \ A`. -/
+private theorem pair_sdiff_swap {q A : Finset X} (hA : A ⊆ q) :
+    ({A, q \ A} : Finset (Finset X)) = {q \ A, q \ (q \ A)} := by
+  rw [Finset.sdiff_sdiff_eq_self hA, Finset.pair_comm]
+
+omit [Fintype X] in
 /-- Two resolutions of a four-element set whose sides cross on all four intersections are
 different; contrapositively, a vanishing intersection forces the same resolution. -/
 private theorem pair_eq_of_inter {q A C : Finset X} (hq : q.card = 4) (hA : A ⊆ q)
@@ -110,7 +116,7 @@ private theorem pair_eq_of_inter {q A C : Finset X} (hq : q.card = 4) (hA : A �
   · -- `C ⊆ q \ A`
     have : C = q \ A := eq_of_subset_of_card_two
       (fun x hx => Finset.mem_sdiff.2 ⟨hC hx, Finset.disjoint_right.1 h hx⟩) hC2 hA'
-    rw [this, Finset.sdiff_sdiff_eq_self hA, Finset.pair_comm]
+    rw [this]; exact pair_sdiff_swap hA
   · -- `A ⊆ C`
     have : A = C := eq_of_subset_of_card_two (fun x hx => by
       by_contra hxC
@@ -126,7 +132,7 @@ private theorem pair_eq_of_inter {q A C : Finset X} (hq : q.card = 4) (hA : A �
       by_contra hxA
       exact Finset.disjoint_left.1 h (Finset.mem_sdiff.2 ⟨(Finset.mem_sdiff.1 hx).1, hxA⟩) hx)
       hC' hA2
-    rw [← this, Finset.sdiff_sdiff_eq_self hC, Finset.pair_comm]
+    rw [← this]; exact (pair_sdiff_swap hC).symm
 
 /-! ### The induced quartet tree -/
 
@@ -139,6 +145,16 @@ private theorem mem_resolutions {q : Finset X} {ρ : Finset (Finset X)} :
   · rintro ⟨A, hA, rfl⟩; exact ⟨A, hA, rfl⟩
   · rintro ⟨A, hA, rfl⟩; exact ⟨A, hA, rfl⟩
 
+omit [Fintype X] in
+/-- For a four-element set `q` and a two-element subset `E ⊆ q`, if `D` is one of the two sides
+`E`, `q \ E`, then `{E, q \ E} = {D, q \ D}`, `D ⊆ q` and `#D = 2`. -/
+private theorem pair_eq_of_mem_pair {q E D : Finset X} (hq : q.card = 4) (hE : E ⊆ q)
+    (hE2 : E.card = 2) (hD : D ∈ ({E, q \ E} : Finset (Finset X))) :
+    ({E, q \ E} : Finset (Finset X)) = {D, q \ D} ∧ D ⊆ q ∧ D.card = 2 := by
+  simp only [Finset.mem_insert, Finset.mem_singleton] at hD
+  rcases hD with rfl | rfl
+  · exact ⟨rfl, hE, hE2⟩
+  · exact ⟨pair_sdiff_swap hE, Finset.sdiff_subset, card_sdiff_two hq hE hE2⟩
 
 /-- A four-taxon set has exactly **three resolutions**. -/
 theorem card_resolutions {q : Finset X} (hq : q ∈ quartets) : (resolutions q).card = 3 := by
@@ -150,35 +166,21 @@ theorem card_resolutions {q : Finset X} (hq : q ∈ quartets) : (resolutions q).
     constructor
     · rintro ⟨A, hA, rfl⟩
       obtain ⟨hAq, hA2⟩ := Finset.mem_powersetCard.1 hA
-      by_cases haA : a ∈ A
-      · obtain ⟨y, hyA, hya⟩ : ∃ y ∈ A, y ≠ a := by
-          by_contra h
-          push Not at h
-          have : A ⊆ {a} := fun y hy => Finset.mem_singleton.2 (h y hy)
-          have := Finset.card_le_card this
-          simp at this; omega
-        have hAeq : A = {a, y} := (Finset.eq_of_subset_of_card_le (by
-          intro t ht; simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-          rcases ht with rfl | rfl <;> assumption) (by rw [hA2, Finset.card_pair hya.symm])).symm
-        exact ⟨y, Finset.mem_erase.2 ⟨hya, hAq hyA⟩, by rw [hAeq]⟩
-      · have haq' : a ∈ q \ A := Finset.mem_sdiff.2 ⟨ha, haA⟩
-        have hq2 : (q \ A).card = 2 := card_sdiff_two hq4 hAq hA2
-        obtain ⟨y, hyA, hya⟩ : ∃ y ∈ q \ A, y ≠ a := by
-          by_contra h
-          push Not at h
-          have : q \ A ⊆ {a} := fun y hy => Finset.mem_singleton.2 (h y hy)
-          have := Finset.card_le_card this
-          simp at this; omega
-        have hAeq : q \ A = {a, y} := (Finset.eq_of_subset_of_card_le (by
-          intro t ht; simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-          rcases ht with rfl | rfl <;> assumption) (by rw [hq2, Finset.card_pair hya.symm])).symm
-        refine ⟨y, Finset.mem_erase.2 ⟨hya, (Finset.mem_sdiff.1 hyA).1⟩, ?_⟩
-        rw [← hAeq, Finset.sdiff_sdiff_eq_self hAq, Finset.pair_comm]
+      -- the side `D` of `A | q \ A` containing `a` is `{a, y}`
+      obtain ⟨D, hD, haD⟩ : ∃ D ∈ ({A, q \ A} : Finset (Finset X)), a ∈ D := by
+        by_cases haA : a ∈ A
+        · exact ⟨A, by simp, haA⟩
+        · exact ⟨q \ A, by simp, Finset.mem_sdiff.2 ⟨ha, haA⟩⟩
+      obtain ⟨hρ, hDq, hD2⟩ := pair_eq_of_mem_pair hq4 hAq hA2 hD
+      obtain ⟨y, hyD, hya⟩ := Finset.exists_mem_ne (by omega : 1 < D.card) a
+      have hDeq : {a, y} = D := eq_of_subset_of_card_two
+        (Finset.insert_subset haD (Finset.singleton_subset_iff.2 hyD))
+        (Finset.card_pair hya.symm) hD2
+      exact ⟨y, Finset.mem_erase.2 ⟨hya, hDq hyD⟩, by rw [hρ, hDeq]⟩
     · rintro ⟨y, hy, rfl⟩
       obtain ⟨hya, hyq⟩ := Finset.mem_erase.1 hy
-      refine ⟨{a, y}, Finset.mem_powersetCard.2 ⟨?_, Finset.card_pair hya.symm⟩, rfl⟩
-      intro t ht; simp only [Finset.mem_insert, Finset.mem_singleton] at ht
-      rcases ht with rfl | rfl <;> assumption
+      exact ⟨{a, y}, Finset.mem_powersetCard.2 ⟨Finset.insert_subset ha
+        (Finset.singleton_subset_iff.2 hyq), Finset.card_pair hya.symm⟩, rfl⟩
   rw [key, Finset.card_image_of_injOn, Finset.card_erase_of_mem ha, hq4]
   intro y hy y' hy' hyy
   obtain ⟨hya, -⟩ := Finset.mem_erase.1 hy
@@ -266,37 +268,10 @@ theorem induces_unique (T : UnrootedBinaryTree X) {q : Finset X} (hq : q ∈ qua
   obtain ⟨B₁, hB₁, h₁⟩ := hTρ
   obtain ⟨B₂, hB₂, h₂⟩ := hTσ
   -- rewrite both resolutions through the actual traces `q ∩ Bᵢ`
-  have key : ∀ {E : Finset X}, E ⊆ q → E.card = 2 → q ∩ B₁ ∈ ({E, q \ E} : Finset _) →
-      ({E, q \ E} : Finset (Finset X)) = {q ∩ B₁, q \ (q ∩ B₁)} := by
-    intro E hE hE2 h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
-    rcases h with h | h
-    · rw [h]
-    · rw [h, Finset.sdiff_sdiff_eq_self hE, Finset.pair_comm]
-  have key2 : ∀ {E : Finset X}, E ⊆ q → E.card = 2 → q ∩ B₂ ∈ ({E, q \ E} : Finset _) →
-      ({E, q \ E} : Finset (Finset X)) = {q ∩ B₂, q \ (q ∩ B₂)} := by
-    intro E hE hE2 h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
-    rcases h with h | h
-    · rw [h]
-    · rw [h, Finset.sdiff_sdiff_eq_self hE, Finset.pair_comm]
-  rw [key hAq hA2 h₁, key2 hCq hC2 h₂]
-  have hcard : ∀ {E : Finset X}, E ⊆ q → E.card = 2 → q ∩ B₁ ∈ ({E, q \ E} : Finset _) →
-      (q ∩ B₁).card = 2 := by
-    intro E hE hE2 h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
-    rcases h with h | h
-    · rw [h, hE2]
-    · rw [h, card_sdiff_two hq4 hE hE2]
-  have hcard2 : ∀ {E : Finset X}, E ⊆ q → E.card = 2 → q ∩ B₂ ∈ ({E, q \ E} : Finset _) →
-      (q ∩ B₂).card = 2 := by
-    intro E hE hE2 h
-    simp only [Finset.mem_insert, Finset.mem_singleton] at h
-    rcases h with h | h
-    · rw [h, hE2]
-    · rw [h, card_sdiff_two hq4 hE hE2]
-  refine pair_eq_of_inter hq4 Finset.inter_subset_left (hcard hAq hA2 h₁)
-    Finset.inter_subset_left (hcard2 hCq hC2 h₂) ?_
+  obtain ⟨e₁, d₁, c₁⟩ := pair_eq_of_mem_pair hq4 hAq hA2 h₁
+  obtain ⟨e₂, d₂, c₂⟩ := pair_eq_of_mem_pair hq4 hCq hC2 h₂
+  rw [e₁, e₂]
+  refine pair_eq_of_inter hq4 d₁ c₁ d₂ c₂ ?_
   -- compatibility of the two edge splits, traced on `q`
   have hsd : ∀ B : Finset X, q \ (q ∩ B) = q ∩ Bᶜ := fun B => by
     ext x; simp [Finset.mem_sdiff, Finset.mem_inter, Finset.mem_compl]
@@ -393,35 +368,14 @@ theorem displaysQuartet_iff_induces (T : UnrootedBinaryTree X) {x y z w : X}
         · exact ⟨Or.inr (Or.inl h), h ▸ hy⟩
     rw [this]; exact Finset.mem_insert_self _ _
   · rintro ⟨B, hB, hqB⟩
+    -- membership in `B` of a taxon of the quartet is membership in the trace `S` of `B`
+    have hmem : ∀ {S : Finset X}, ({x, y, z, w} : Finset X) ∩ B = S → ∀ {t : X},
+        t ∈ ({x, y, z, w} : Finset X) → (t ∈ B ↔ t ∈ S) := fun h t ht => by
+      rw [← h, Finset.mem_inter, and_iff_right ht]
     simp only [Finset.mem_insert, Finset.mem_singleton] at hqB
     rcases hqB with h | h
-    · have hxB : x ∈ B := (Finset.mem_inter.1 (h ▸ (by simp : x ∈ ({x, y} : Finset X)))).2
-      have hyB : y ∈ B := (Finset.mem_inter.1 (h ▸ (by simp : y ∈ ({x, y} : Finset X)))).2
-      have hzB : z ∉ B := fun hz => by
-        have : z ∈ ({x, y, z, w} : Finset X) ∩ B := Finset.mem_inter.2 ⟨by simp, hz⟩
-        rw [h] at this
-        simp only [Finset.mem_insert, Finset.mem_singleton] at this
-        rcases this with h' | h' <;> [exact hxz h'.symm; exact hyz h'.symm]
-      have hwB : w ∉ B := fun hw => by
-        have : w ∈ ({x, y, z, w} : Finset X) ∩ B := Finset.mem_inter.2 ⟨by simp, hw⟩
-        rw [h] at this
-        simp only [Finset.mem_insert, Finset.mem_singleton] at this
-        rcases this with h' | h' <;> [exact hxw h'.symm; exact hyw h'.symm]
-      exact ⟨B, hB, hxB, hyB, hzB, hwB⟩
-    · have hzB : z ∈ B := (Finset.mem_inter.1 (h ▸ (by simp : z ∈ ({z, w} : Finset X)))).2
-      have hwB : w ∈ B := (Finset.mem_inter.1 (h ▸ (by simp : w ∈ ({z, w} : Finset X)))).2
-      have hxB : x ∉ B := fun hx => by
-        have : x ∈ ({x, y, z, w} : Finset X) ∩ B := Finset.mem_inter.2 ⟨by simp, hx⟩
-        rw [h] at this
-        simp only [Finset.mem_insert, Finset.mem_singleton] at this
-        rcases this with h' | h' <;> [exact hxz h'; exact hxw h']
-      have hyB : y ∉ B := fun hy => by
-        have : y ∈ ({x, y, z, w} : Finset X) ∩ B := Finset.mem_inter.2 ⟨by simp, hy⟩
-        rw [h] at this
-        simp only [Finset.mem_insert, Finset.mem_singleton] at this
-        rcases this with h' | h' <;> [exact hyz h'; exact hyw h']
-      exact ⟨Bᶜ, compl_mem_edgeSplits hB, Finset.mem_compl.2 hxB, Finset.mem_compl.2 hyB,
-        fun h => (Finset.mem_compl.1 h) hzB, fun h => (Finset.mem_compl.1 h) hwB⟩
+    · exact ⟨B, hB, by simp [hmem h, hxz.symm, hyz.symm, hxw.symm, hyw.symm]⟩
+    · exact ⟨Bᶜ, compl_mem_edgeSplits hB, by simp [hmem h, hxz, hyz, hxw, hyw]⟩
 
 /-- Quartets with a repeated taxon are displayed by every unrooted binary tree or by none:
 the answer is `x ≠ z ∧ x ≠ a ∧ y ≠ z ∧ y ≠ a`. -/

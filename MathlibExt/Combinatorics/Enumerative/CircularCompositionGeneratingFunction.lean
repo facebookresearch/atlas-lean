@@ -441,7 +441,7 @@ private theorem coeff_power_eq_compositions (μ : ℕ → ℕ) (k n : ℕ) :
     simp [List.map_ofFn, List.prod_ofFn]
 
 -- Formal series for the linear residue classes. Substitution is justified by zero constant term.
-private noncomputable def linearSeries (μ : ℕ → ℕ) (m r : ℕ) : PowerSeries ℚ :=
+public noncomputable def linearSeries (μ : ℕ → ℕ) (m r : ℕ) : PowerSeries ℚ :=
   PowerSeries.mk fun n => (linearWeight μ m r n : ℚ)
 
 private noncomputable def residueSeries (m r : ℕ) : PowerSeries ℚ :=
@@ -504,7 +504,8 @@ private theorem residueSeries_mul (m r : ℕ) (hr : r < m) :
   · have hn' : n < m := Nat.lt_of_not_ge hn
     simp [residueSeries, hn, Nat.mod_eq_of_lt hn']
 
-private theorem linearSeries_eq (μ : ℕ → ℕ) {m r : ℕ} (hr : r < m) :
+-- The linear residue series in closed form, `j^r (1 - j^m)⁻¹`, for any multiplicity function.
+public theorem linearSeries_eq (μ : ℕ → ℕ) {m r : ℕ} (hr : r < m) :
     linearSeries μ m r = partSeries μ ^ r * (1 - partSeries μ ^ m)⁻¹ := by
   have hm : m ≠ 0 := by omega
   have hg := PowerSeries.HasSubst.of_constantCoeff_zero' (constantCoeff_partSeries μ)
@@ -531,7 +532,8 @@ private theorem coeff_wrapSeries (μ : ℕ → ℕ) (n : ℕ) :
       rw [PowerSeries.coeff_succ_X_mul, PowerSeries.coeff_derivative, coeff_partSeries]
       simp [mul_comm]
 
-private theorem circularSeries_linear (μ : ℕ → ℕ) {m q : ℕ} (hq : q < m) :
+-- The circular series is the pointed part series times a linear residue series, for any `μ`.
+public theorem circularSeries_linear (μ : ℕ → ℕ) {m q : ℕ} (hq : q < m) :
     PowerSeries.mk (fun n => (circularCompositionCountMod μ m q n : ℚ)) =
       (PowerSeries.X * PowerSeries.derivative (R := ℚ) (partSeries μ)) *
         linearSeries μ m (if q = 0 then m - 1 else q - 1) := by
@@ -589,7 +591,8 @@ private theorem bowman_factor_pair (J U V W : PowerSeries ℚ)
       _ = ((1 + J) * V) * ((1 - J) * W) := by ring
       _ = _ := by rw [hV, one_mul]
 
-private theorem bowman_ordinary_residue (μ : ℕ → ℕ) {m r : ℕ} (hr : r < m) :
+-- The linear generating function of Theorem 3 for any multiplicity function `μ`.
+public theorem bowman_ordinary_residue (μ : ℕ → ℕ) {m r : ℕ} (hr : r < m) :
     PowerSeries.mk (fun n => (compositionCountMod μ m r n : ℚ)) =
       partSeries μ ^ r * (1 - partSeries μ ^ m)⁻¹ := by
   rw [← linearSeries_eq μ hr]

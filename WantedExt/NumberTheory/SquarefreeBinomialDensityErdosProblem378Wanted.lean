@@ -45,25 +45,36 @@ def squarefreeBinomialDensityPos : Prop :=
   ∀ r : ℕ, ∃ d : ℝ, 0 < d ∧ {n : ℕ | r ≤ squarefreeBinomialCount n}.HasDensity d
 
 /--
-Resolved true: Granville and Ramaré proved that for each `m` the set of `n` for which `C(n, k)` is
-squarefree for exactly `2m + 2` values of `k` has a density `η_m`; as Aggarwal and Cambie observed
-(erdosproblems.com/378), the set in question then has density `1 - ∑_{0 ≤ m ≤ (r - 1)/2} η_m`.
-Source: T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (status
-PROVED); resolution: A. Granville and O. Ramaré, Explicit bounds on exponential sums and the
-scarcity of squarefree binomial coefficients, Mathematika (1996), 73-107, the density η_m of the n
-with exactly 2m + 2 squarefree C(n, k) exists and is positive; observation of Aggarwal and Cambie on
-erdosproblems.com/378.
+**Density of rows with many squarefree binomial coefficients exists.**
+For every $r$, the set of natural numbers $n$ such that $\binom{n}{k}$ is squarefree for at least
+$r$ values $1 \le k < n$ has a natural density.
+
+It asserts the proposition [Erdős Problem 378, first
+question](squarefree-binomial-density-exists.md).
+
+Sources:
+- T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (page read 11
+  December 2026, in a stored copy of 28 November 2026; records: "Aggarwal and Cambie have observed
+  this problem is resolved by the results of Granville and Ramaré [GrRa96] [...]").
+- A. Granville and O. Ramaré, Explicit bounds on exponential sums and the scarcity of squarefree
+  binomial coefficients, Mathematika (1996), 73–107.
 -/
 public theorem_wanted squarefreeBinomialDensityExists_holds : squarefreeBinomialDensityExists
 
 /--
-Resolved true: the density is positive, since the set contains the `n` with exactly `2(r + 1) + 2`
-squarefree `C(n, k)`, of density `η_{r+1} > 0` (Granville and Ramaré; erdosproblems.com/378).
-Source: T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (status
-PROVED); resolution: A. Granville and O. Ramaré, Explicit bounds on exponential sums and the
-scarcity of squarefree binomial coefficients, Mathematika (1996), 73-107, the density η_m of the n
-with exactly 2m + 2 squarefree C(n, k) exists and is positive; observation of Aggarwal and Cambie on
-erdosproblems.com/378.
+**Rows with many squarefree binomial coefficients have positive density.**
+For every $r$, the set of natural numbers $n$ such that $\binom{n}{k}$ is squarefree for at least
+$r$ values $1 \le k < n$ has a positive natural density.
+
+It asserts the proposition [Erdős Problem 378, second
+question](squarefree-binomial-density-pos.md).
+
+Sources:
+- T. F. Bloom, Erdős Problems, Problem #378, https://www.erdosproblems.com/378 (page read 11
+  December 2026, in a stored copy of 28 November 2026; records: "Aggarwal and Cambie have observed
+  this problem is resolved by the results of Granville and Ramaré [GrRa96] [...]").
+- A. Granville and O. Ramaré, Explicit bounds on exponential sums and the scarcity of squarefree
+  binomial coefficients, Mathematika (1996), 73–107.
 -/
 public theorem_wanted squarefreeBinomialDensityPos_holds : squarefreeBinomialDensityPos
 

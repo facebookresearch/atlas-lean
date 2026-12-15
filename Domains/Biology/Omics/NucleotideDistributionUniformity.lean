@@ -182,25 +182,36 @@ lemma cdMatrix_apply (α : Fin 4) (j : Fin p) :
 
 /-! ### Columns and the total of the CD matrix -/
 
+/-- For a set `t` of letters, the entries `f_{α,j}` of column `j` with `α ∈ t` add up to the
+number of positions `k` with `k % p = j` and `s k ∈ t`. -/
+private lemma sum_cdMatrix_eq_card_filter_mem (t : Finset (Fin 4)) (j : Fin p) :
+    ∑ α ∈ t, cdMatrix s p α j = #{k : Fin n | (k : ℕ) % p = j ∧ s k ∈ t} := by
+  have h := sum_card_fiberwise_eq_card_filter (univ.filter fun k : Fin n => (k : ℕ) % p = j) t s
+  simp_rw [filter_filter] at h
+  simpa only [cdMatrix_apply, and_comm] using h
+
 -- Column `j` of the CD matrix sums to the number of positions `k` with `k % p = j`.
 lemma sum_cdMatrix_apply (j : Fin p) :
     ∑ α, cdMatrix s p α j = #{k : Fin n | (k : ℕ) % p = j} := by
-  rw [card_eq_sum_card_fiberwise (f := s) (t := univ) fun _ _ => by simp]
-  refine sum_congr rfl fun α _ => ?_
-  rw [cdMatrix_apply, filter_filter]
-  exact congrArg card (filter_congr fun k _ => and_comm)
+  simpa using sum_cdMatrix_eq_card_filter_mem s univ j
+
+/-- For `p ≥ 1` and a decidable predicate `P` on positions, the number of positions `k`
+satisfying `P` is the sum over the columns `j` of the number of positions `k` with
+`k % p = j` satisfying `P`. -/
+private lemma card_filter_eq_sum_card_filter_mod (hp : 0 < p) (P : Fin n → Prop)
+    [DecidablePred P] :
+    #{k : Fin n | P k} = ∑ j : Fin p, #{k : Fin n | (k : ℕ) % p = j ∧ P k} := by
+  rw [card_eq_sum_card_fiberwise (f := fun k : Fin n => (⟨k.val % p, Nat.mod_lt _ hp⟩ : Fin p))
+    (t := univ) fun _ _ => mem_univ _]
+  refine sum_congr rfl fun j _ => ?_
+  rw [filter_filter]
+  exact congrArg card (filter_congr fun k _ => by rw [Fin.ext_iff, and_comm])
 
 -- The entries of the CD matrix sum to `n`.
 lemma sum_sum_cdMatrix (hp : 0 < p) : ∑ α, ∑ j, cdMatrix s p α j = n := by
   rw [sum_comm]
   simp_rw [sum_cdMatrix_apply]
-  calc ∑ j : Fin p, #{k : Fin n | (k : ℕ) % p = j}
-      = ∑ j : Fin p, #{k : Fin n | (⟨k.val % p, Nat.mod_lt _ hp⟩ : Fin p) = j} := by
-        simp [Fin.ext_iff]
-    _ = #(univ : Finset (Fin n)) :=
-        (card_eq_sum_card_fiberwise (f := fun k : Fin n => (⟨k.val % p, Nat.mod_lt _ hp⟩ : Fin p))
-          (t := univ) fun _ _ => by simp).symm
-    _ = n := by simp
+  simpa using (card_filter_eq_sum_card_filter_mod hp fun _ : Fin n => True).symm
 
 -- If `p ∣ n`, every residue class modulo `p` holds `n / p` positions.
 private lemma card_filter_mod_eq (hp : 0 < p) (hpn : p ∣ n) (j : Fin p) :
@@ -316,18 +327,7 @@ lemma exists_isConsensus : ∃ d, IsConsensus s p d := by
 -- `k % p = j` and `s k ≠ d j`.
 lemma sum_erase_cdMatrix (d : Fin p → Fin 4) (j : Fin p) :
     ∑ α ∈ univ.erase (d j), cdMatrix s p α j = #{k : Fin n | (k : ℕ) % p = j ∧ s k ≠ d j} := by
-  rw [card_eq_sum_card_fiberwise (f := s) (t := univ.erase (d j)) fun k hk => by
-    simp only [coe_filter, mem_univ, true_and, Set.mem_ofPred_eq] at hk
-    simp [hk.2]]
-  refine sum_congr rfl fun α hα => ?_
-  rw [cdMatrix_apply, filter_filter]
-  refine congrArg card (filter_congr fun k _ => ?_)
-  have hαd := ne_of_mem_erase hα
-  constructor
-  · rintro ⟨h1, h2⟩
-    exact ⟨⟨h2, by rw [h1]; exact hαd⟩, h1⟩
-  · rintro ⟨⟨h2, -⟩, h1⟩
-    exact ⟨h1, h2⟩
+  simpa using sum_cdMatrix_eq_card_filter_mem s (univ.erase (d j)) j
 
 -- For a consensus repeat unit `d`, the largest entry of column `j` is `f_{d j, j}`.
 lemma sup_cdMatrix_eq_of_isConsensus {d : Fin p → Fin 4} (hd : IsConsensus s p d) (j : Fin p) :
@@ -342,18 +342,10 @@ lemma perfectLevel_eq_of_isConsensus (hp : 0 < p) {d : Fin p → Fin 4}
     perfectLevel s p = #{k : Fin n | ∃ j : Fin p, (k : ℕ) % p = j ∧ s k = d j} / n := by
   have hcount : ∑ j, cdMatrix s p (d j) j =
       #{k : Fin n | ∃ j : Fin p, (k : ℕ) % p = j ∧ s k = d j} := by
-    rw [card_eq_sum_card_fiberwise (f := fun k : Fin n => (⟨k.val % p, Nat.mod_lt _ hp⟩ : Fin p))
-      (t := univ) fun _ _ => by simp]
+    rw [card_filter_eq_sum_card_filter_mod hp]
     refine sum_congr rfl fun j _ => ?_
-    rw [cdMatrix_apply, filter_filter]
-    refine congrArg card (filter_congr fun k _ => ?_)
-    constructor
-    · rintro ⟨h1, h2⟩
-      exact ⟨⟨j, h2, h1⟩, Fin.ext h2⟩
-    · rintro ⟨⟨j', h1, h2⟩, h3⟩
-      have h3' : (k : ℕ) % p = j := congrArg Fin.val h3
-      obtain rfl : j' = j := Fin.ext (h1.symm.trans h3')
-      exact ⟨h2, h1⟩
+    rw [cdMatrix_apply]
+    exact congrArg card (filter_congr fun k _ => by grind [Fin.ext_iff])
   rw [perfectLevel]
   simp only [sup_cdMatrix_eq_of_isConsensus s hd, hcount]
 

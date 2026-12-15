@@ -18,8 +18,9 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Module.Projective
+public import Mathlib.Algebra.MonoidAlgebra.Defs
 public import Mathlib.RingTheory.Finiteness.Defs
-public import WantedExt.GroupTheory.LocalizedGroupRingProjectiveKrullSchmidtKourovka4Problem55Wanted
+public import MathlibExt.Algebra.Module.IndecomposableModule
 
 @[expose] public section
 

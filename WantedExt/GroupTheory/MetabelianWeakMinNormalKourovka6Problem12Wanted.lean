@@ -18,7 +18,8 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.GroupTheory.OrderOfElement
-public import WantedExt.GroupTheory.MinimaxFiniteImagesKourovka12Problem90Wanted
+public import Mathlib.GroupTheory.Solvable
+public import MathlibExt.GroupTheory.MinimaxGroup
 
 @[expose] public section
 
