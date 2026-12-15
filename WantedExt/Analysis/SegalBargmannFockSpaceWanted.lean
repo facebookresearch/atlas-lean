@@ -32,25 +32,33 @@ local notation "Points" d:max => Fin d → ℂ
 local notation "Coeffs" d:max => ℓ²(Fin d → ℕ, ℂ)
 
 /-- The Segal–Bargmann–Fock space in dimension $d \ge 1$, in orthonormal monomial coordinates.
-The target is an injective complex-linear realization $T$ of $\ell^2(\mathbb{N}^d,\mathbb{C})$
-into the space of complex functions on $\mathbb{C}^d$ with the topology of pointwise convergence.
-Write $dz$ for Lebesgue measure and $d\mu(z)=e^{-\pi\sum_j|z_j|^2}\,dz$. The image of $T$ consists
-of exactly the entire functions square-integrable for $\mu$. With the inner product linear in
-its first argument, $\langle Ta,Tb\rangle=\int (Ta)(z)\overline{(Tb)(z)}\,d\mu(z)$ equals the
-coefficient-space inner product in the same convention, so it transports the complete Hilbert
-space structure. Lean writes that inner product with the arguments reversed.
+The target is an injective continuous complex-linear realization $T$ of
+$\ell^2(\mathbb{N}^d,\mathbb{C})$ into the space of complex functions on $\mathbb{C}^d$ with the
+topology of pointwise convergence. Write $dz$ for Lebesgue measure and
+$d\mu(z)=e^{-\pi\sum_j|z_j|^2}\,dz$. The image of $T$ consists of exactly the entire functions
+square-integrable for $\mu$. With the inner product linear in its first argument,
+$\langle Ta,Tb\rangle=\int (Ta)(z)\overline{(Tb)(z)}\,d\mu(z)$ equals the coefficient-space inner
+product in the same convention. This transports the complete Hilbert space structure to the image.
 
-The $\alpha$-th coordinate vector evaluates to
-$\sqrt{\pi^{|\alpha|}/\alpha!}\prod_j z_j^{\alpha_j}$, where $|\alpha|=\sum_j\alpha_j$ and
+The map $T$ sends the $\alpha$-th coordinate vector to
+$z\mapsto\sqrt{\pi^{|\alpha|}/\alpha!}\prod_j z_j^{\alpha_j}$, where $|\alpha|=\sum_j\alpha_j$ and
 $\alpha!=\prod_j\alpha_j!$. Evaluation at $w$ satisfies
-$|(Ta)(w)|\le e^{\pi\sum_j|w_j|^2/2}\|a\|$. Its representing vector $k_w$ has $\alpha$-th
-coordinate the product of the standard one-variable kernel coordinates of index $\alpha_j$ at
-$\sqrt{\pi}\,w_j$; its image is $K_w(z)=\exp(\pi\sum_j z_j\overline{w_j})$, with
-$(Ta)(w)=\langle Ta,K_w\rangle$.
+$|(Ta)(w)|\le e^{\pi\sum_j|w_j|^2/2}\|a\|$. The representing vector $k_w$ maps to the kernel
+$K_w(z)=\exp(\pi\sum_j z_j\overline{w_j})$, with $(Ta)(w)=\langle Ta,K_w\rangle$.
+Equivalently, in the normalized monomial coordinates it is given by
 
-When $d=1$, a unitary map $U$ onto the standard-weight Taylor-coefficient model sends the
-coordinate vectors to its normalized monomials and evaluates as
-$(U(Ta))(\zeta)=(Ta)(\zeta/\sqrt{\pi})$. The target uses that model's evaluation of $Ua$.
+$$
+(k_w)_\alpha=\prod_j\frac{\overline{\sqrt{\pi}\,w_j}^{\,\alpha_j}}{\sqrt{\alpha_j!}}
+=\frac{\pi^{|\alpha|/2}\,\overline{w}^{\,\alpha}}{\sqrt{\alpha!}},
+\qquad \overline{w}^{\,\alpha}=\prod_j\overline{w_j}^{\,\alpha_j}.
+$$
+
+In the standard-weight model, a sequence $c\in\ell^2(\mathbb N,\mathbb C)$ stands for
+$g(\zeta)=\sum_{n=0}^\infty c_n\zeta^n/\sqrt{n!}$. For Taylor coefficients
+$b_n=c_n/\sqrt{n!}$ the squared norm is $\sum_{n=0}^\infty n!\,|b_n|^2$, and the kernel at
+$\eta$ is $\zeta\mapsto e^{\zeta\overline{\eta}}$. When $d=1$, the unitary $U$ acts on
+coefficient sequences: $Ua$ stands for $\zeta\mapsto(Ta)(\zeta/\sqrt{\pi})$. Equivalently,
+$U$ sends each coordinate vector to the corresponding standard-weight coordinate vector.
 The dimension bound is the source's convention, not needed to form the target type.
 
 Source: [V. Bargmann, *On a Hilbert space of analytic functions and an associated integral
