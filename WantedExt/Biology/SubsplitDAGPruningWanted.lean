@@ -280,8 +280,7 @@ contains `t → s`, its rootward-context set is empty, and both sides are again 
 
 The source proves the identity for a DAG built from topologies on `L`, stochastic transition
 matrices, a root distribution and indicator tip vectors. It does not prove the generalization to an
-arbitrary valid node set, real matrices, root vector and tip vectors, or the zero-convention cases;
-these are derived here.
+arbitrary valid node set, real matrices, root vector and tip vectors, or the zero-convention cases.
 
 Source: [S.-H. Jun et al., *A topology-marginal composite likelihood via a generalized phylogenetic
 pruning algorithm* (Eqs. (22)–(26), Lemma 3)][jun2023subsplit]. -/
@@ -343,8 +342,7 @@ such postorder computes `marginalPartialLik P M obs t` at every node `t ∈ D`.
 This records the source's postorder dynamic-program consequence separately from Lemma 3. The source
 uses real probability weights, transition matrices and fixed tip observations; it does not prove the
 result over an arbitrary commutative semiring, with arbitrary supported weights, matrices and tip
-vectors, or for an arbitrary leaf selector `tip`. Those generalizations are derived here from
-`marginalPartialLik_eq_mul`; no running-time bound is asserted.
+vectors, or for an arbitrary leaf selector `tip`. No running-time bound is asserted.
 
 Source: [S.-H. Jun et al., *A topology-marginal composite likelihood via a generalized phylogenetic
 pruning algorithm* (Rootward traversal, Eq. (10), Lemma 1)][jun2023subsplit]. -/
