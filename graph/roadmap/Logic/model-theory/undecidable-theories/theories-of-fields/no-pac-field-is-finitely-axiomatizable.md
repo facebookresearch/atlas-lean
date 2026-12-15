@@ -1,10 +1,11 @@
 # No PAC field is finitely axiomatizable
 
-A [field](../../../../Algebra/rings-and-fields/field.md) $K$ is *pseudo-algebraically closed* (PAC) if every geometrically irreducible $K$-variety has a $K$-rational point. No PAC field is finitely axiomatizable, even among the PAC fields of the same characteristic and degree of imperfection: for a PAC field $L$ there is no sentence $\gamma$ of the language of rings such that a PAC field $F$ of the same characteristic and degree of imperfection as $L$ satisfies $\gamma$ exactly when $F$ is elementarily equivalent to $L$.
+A [field](../../../../Algebra/rings-and-fields/field.md) $K$ is *pseudo-algebraically closed* (PAC) if every geometrically irreducible $K$-variety has a $K$-rational point. No PAC field is finitely axiomatizable, even among the PAC fields of the same [characteristic](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) and degree of imperfection: for a PAC field $L$ there is no sentence $\gamma$ of the language of rings such that a PAC field $F$ of the same characteristic and degree of imperfection as $L$ satisfies $\gamma$ exactly when $F$ is elementarily equivalent to $L$.
 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 
 ## Proof depends on
 
