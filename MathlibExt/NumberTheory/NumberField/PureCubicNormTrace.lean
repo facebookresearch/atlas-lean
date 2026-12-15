@@ -24,9 +24,12 @@ import Mathlib.Tactic.Ring
 
 namespace Algebra
 
-/-- **Norm and trace in a pure cubic power basis.** Suppose $1,\alpha,\alpha^2$ is a basis
-and $\alpha^3=d$. Multiplication by $a+b\alpha+c\alpha^2$ has the displayed matrix. Its
-trace is $3a$ and its norm is $a^3+db^3+d^2c^3-3dabc$.
+/-- **Norm and trace in a pure cubic power basis.** Let $R$ be a commutative ring, $S$ a
+commutative $R$-algebra, $d \in R$ and $t \in S$ with $t^3 = d$, such that $1, t, t^2$ is an
+$R$-basis $B$ of $S$. For $a, b, c \in R$ and $x = a + bt + ct^2$, the matrix of multiplication by
+$x$ in $B$ (column $j$ holds the coordinates of $x B_j$) is
+$\begin{pmatrix} a & dc & db \\ b & a & dc \\ c & b & a \end{pmatrix}$; the trace of $x$ over
+$R$ is $3a$ and its norm is $a^3 + db^3 + d^2c^3 - 3dabc$.
 
 Source: W. Stein, [*Algebraic Number Theory, a Computational Approach*](https://wstein.org/books/ant/ant.pdf), November 14, 2012, §2.4, Definition 2.4.2 and Proposition 2.4.3, pp. 33–34, and Exercise 19(e), p. 203, which asks for an example of such a matrix in a cubic field. The coordinate formulas and their extension to a commutative base ring are
 derived here from the multiplication matrix. -/
