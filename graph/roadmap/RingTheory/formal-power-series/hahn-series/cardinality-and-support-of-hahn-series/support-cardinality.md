@@ -1,14 +1,10 @@
-# The cardinality of the support of a Hahn series
+# Counting the nonzero coefficients of one Hahn series
 
 Let $\Gamma$ be a partially ordered set and $R$ a set with a designated zero. A Hahn series $f$ assigns a coefficient $f_\gamma\in R$ to each $\gamma\in\Gamma$; the exponents with nonzero coefficient form a partially well-ordered set (every infinite sequence in it has two terms in order at increasing indices). The **support cardinality** of $f$ is
 
 $$s(f)=\bigl|\{\gamma\in\Gamma:f_\gamma\ne0\}\bigr|.$$
 
 It counts exponents, not distinct coefficient values. The cardinal of the empty support is zero. No arithmetic on $R$ is required.
-
-## Related results
-
-- [Formal Laurent series](https://github.com/facebookresearch/atlas-lean/blob/50f5a611b6f9e4034bc8baf61219a0a4347c5a05/graph/roadmap/RingTheory/formal-power-series/hahn-series/formal-laurent-series-basics/bounded-below-coefficients.md)
 
 ## Sources
 
