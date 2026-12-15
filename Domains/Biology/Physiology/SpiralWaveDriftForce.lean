@@ -34,8 +34,10 @@ reaction–diffusion system, the rotating wave and its co-rotating equation, the
 with their adjoint equations, normalization and integrability, and the periodic perturbation with
 its integrability. The construction does not need them.
 
-The supporting definitions keep the names and forms with which they were stated in `WantedExt`,
-and `spiralWaveDriftForces` keeps its name, signature and docstring.
+The supporting definitions keep the names and forms with which they were stated in `WantedExt`.
+`spiralWaveDriftForces` keeps its name, statement and docstring, except that its hypotheses, which
+the construction does not use, carry a leading `_`, and its docstring adds one sentence saying
+why.
 
 ## References
 
@@ -199,39 +201,43 @@ drift forces at `(R⃗, Φ)`. "Smooth enough" for `U` is rendered as twice conti
 differentiable, covering every derivative stated; the response functions are likewise
 taken twice continuously differentiable so that `L⁺W⁽ⁿ⁾` is defined classically.
 
+The hypotheses carry a leading `_` because the construction does not use them: each field of the
+drift-force data is the Fourier coefficient or pairing that defines it, so the specification holds
+by definition.
+
 Source: I. V. Biktasheva, D. Barkley, V. N. Biktashev and A. J. Foulkes, "Computation of
 the drift velocity of spiral waves using response functions", Physical Review E 81 (2010),
 066202, Section I (the localization assumption) and Section II.A, Eqs. (1)-(5), Eqs. (6)-(14),
 Section II.B, Eqs. (15)-(17) with the evaluation of `α₀`, `α₁`,
 https://doi.org/10.1103/PhysRevE.81.066202. -/
-public noncomputable def spiralWaveDriftForces (ℓ : ℕ) (hℓ : 2 ≤ ℓ)
-    (f : SVec ℓ → SVec ℓ) (hfSmooth : ContDiff ℝ (⊤ : ℕ∞) f)
-    (D : Matrix (Fin ℓ) (Fin ℓ) ℝ) (hDsymm : Dᵀ = D)
-    (R : Plane) (Φ ω : ℝ) (hω : 0 < ω)
-    (U : Plane → SVec ℓ) (hUsmooth : ContDiff ℝ 2 U)
+public noncomputable def spiralWaveDriftForces (ℓ : ℕ) (_hℓ : 2 ≤ ℓ)
+    (f : SVec ℓ → SVec ℓ) (_hfSmooth : ContDiff ℝ (⊤ : ℕ∞) f)
+    (D : Matrix (Fin ℓ) (Fin ℓ) ℝ) (_hDsymm : Dᵀ = D)
+    (R : Plane) (Φ ω : ℝ) (_hω : 0 < ω)
+    (U : Plane → SVec ℓ) (_hUsmooth : ContDiff ℝ 2 U)
     (u : Plane → ℝ → SVec ℓ)
-    (hPDE : ∀ r t j, HasDerivAt (fun s => u r s j)
+    (_hPDE : ∀ r t j, HasDerivAt (fun s => u r s j)
       ((f (u r t) + D *ᵥ lapVecReal (fun y => u y t) r) j) t)
-    (hAnsatz : ∀ r t, u r t = U (R + rotVec (ω * t - Φ) (r - R)))
-    (hUeq : ∀ r, f (U r) - ω • angDerivReal U R r + D *ᵥ lapVecReal U r = 0)
+    (_hAnsatz : ∀ r t, u r t = U (R + rotVec (ω * t - Φ) (r - R)))
+    (_hUeq : ∀ r, f (U r) - ω • angDerivReal U R r + D *ᵥ lapVecReal U r = 0)
     (W : Fin 3 → Plane → CVec ℓ)
-    (hWsmooth : ∀ i, ContDiff ℝ 2 (W i))
-    (hWeq : ∀ i r, adjointOp D U f ω R (W i) r =
+    (_hWsmooth : ∀ i, ContDiff ℝ 2 (W i))
+    (_hWeq : ∀ i r, adjointOp D U f ω R (W i) r =
       (-(modeIndex i : ℂ) * Complex.I * (ω : ℂ)) • (W i r))
-    (hWnorm : ∀ j k, innerProd (W j) (goldstone U R k) = if j = k then 1 else 0)
-    (hWconv : ∀ j k, Integrable (pairIntegrand (W j) (goldstone U R k)) volume)
+    (_hWnorm : ∀ j k, innerProd (W j) (goldstone U R k) = if j = k then 1 else 0)
+    (_hWconv : ∀ j k, Integrable (pairIntegrand (W j) (goldstone U R k)) volume)
     (h : SVec ℓ → Plane → ℝ → SVec ℓ)
-    (hPer : ∀ (s : SVec ℓ) (r : Plane) (t : ℝ),
+    (_hPer : ∀ (s : SVec ℓ) (r : Plane) (t : ℝ),
       h s r (t + 2 * Real.pi / ω) = h s r t)
-    (hPhase0 : ∀ (r : Plane) (j : Fin ℓ),
+    (_hPhase0 : ∀ (r : Plane) (j : Fin ℓ),
       Integrable (phaseIntegrand (coRotForm h R Φ ω) U R 0 r j)
         (volume.restrict (Set.Icc 0 (2 * Real.pi))))
-    (hPhase1 : ∀ (r : Plane) (j : Fin ℓ),
+    (_hPhase1 : ∀ (r : Plane) (j : Fin ℓ),
       Integrable (phaseIntegrand (coRotForm h R Φ ω) U R 1 r j)
         (volume.restrict (Set.Icc 0 (2 * Real.pi))))
-    (hAlphaConv0 : Integrable
+    (_hAlphaConv0 : Integrable
       (pairIntegrand (W 0) (fourierCoeff (coRotForm h R Φ ω) U R 0)) volume)
-    (hAlphaConv1 : Integrable
+    (_hAlphaConv1 : Integrable
       (pairIntegrand (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1)) volume) :
     { out : DriftForceData ℓ //
       out.alpha0 = fourierCoeff (coRotForm h R Φ ω) U R 0 ∧
@@ -245,26 +251,6 @@ public noncomputable def spiralWaveDriftForces (ℓ : ℕ) (hℓ : 2 ≤ ℓ)
       innerProd (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1),
       ![Complex.re (innerProd (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1)),
         Complex.im (innerProd (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1))]⟩,
-    by
-      -- The hypotheses describe the setting of the definition; the construction does not use
-      -- them.
-      have _ := hℓ
-      have _ := hfSmooth
-      have _ := hDsymm
-      have _ := hω
-      have _ := hUsmooth
-      have _ := hPDE
-      have _ := hAnsatz
-      have _ := hUeq
-      have _ := hWsmooth
-      have _ := hWeq
-      have _ := hWnorm
-      have _ := hWconv
-      have _ := hPer
-      have _ := hPhase0
-      have _ := hPhase1
-      have _ := hAlphaConv0
-      have _ := hAlphaConv1
-      exact ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
+    ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 end WantedExt.Biology.SpiralWaveDriftForceWanted
