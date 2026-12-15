@@ -26,12 +26,6 @@ Conventions: equivalently, for squares, there is no algorithm deciding whether $
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 - [Recursively enumerable sets represented with unknowns ranging over squares and polygonal numbers](r-e-sets-represented-over-squares-and-polygonal-numbers.md)
 
-## Expansion
-
-Prove that there is a recursively enumerable subset of $\mathbb{N}$ that is not recursive (Corollary 1.7).
-
-Prove that if any of $\exists^{17}$ over $\square$, $\exists^{18}$ over $\mathrm{Tri}$, $\exists^{18}$ over $\mathrm{Pen}$ and $\exists^{18}$ over $\mathrm{Octa}$ is decidable, then every recursively enumerable subset of $\mathbb{N}$ is recursive (Corollary 1.7).
-
 ## Sources
 
 - Zhi-Wei Sun, *Further results on Hilbert's tenth problem*, Sci. China Math. 64 (2021), no. 2, 281–306, https://doi.org/10.1007/s11425-020-1813-5, read in the copy arXiv:1704.03504v7: the statement is Corollary 1.7 there and the representation theorem is Theorem 1.6; the fact that every integer has the form $2^{\delta}(x^2 - y^2)$ with $\delta \in \{0, 1\}$ is Lemma 6.1 (i) of that version, and the proof of Theorem 1.6 is in Section 6.

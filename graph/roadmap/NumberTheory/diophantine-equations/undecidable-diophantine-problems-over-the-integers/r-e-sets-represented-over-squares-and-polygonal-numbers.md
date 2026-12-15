@@ -1,6 +1,6 @@
 # Recursively enumerable sets represented with unknowns ranging over squares and polygonal numbers
 
-Here $\mathbb{N} = \{0, 1, 2, \ldots\}$. Let $\mathcal{A} \subseteq \mathbb{N}$ be any recursively enumerable set. There is a polynomial $P_4(z_0, z_1, \dots, z_{17})$ with integer coefficients such that, for every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $P_4(a, z_1, \dots, z_{17}) = 0$ for some $z_1, \dots, z_{17} \in \square$, where $\square = \{x^2 : x \in \mathbb{Z}\}$ is the set of all integer squares.
+Here $\mathbb{N} = \{0, 1, 2, \ldots\}$. Let $\mathcal{A} \subseteq \mathbb{N}$ be any [recursively enumerable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md) set. There is a polynomial $P_4(z_0, z_1, \dots, z_{17})$ with integer coefficients such that, for every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $P_4(a, z_1, \dots, z_{17}) = 0$ for some $z_1, \dots, z_{17} \in \square$, where $\square = \{x^2 : x \in \mathbb{Z}\}$ is the set of all integer squares.
 
 Moreover, there are polynomials $P_3(z_0, z_1, \dots, z_{18})$, $P_5(z_0, z_1, \dots, z_{18})$ and $P_8(z_0, z_1, \dots, z_{18})$ with integer coefficients such that, for every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $P_3(a, z_1, \dots, z_{18}) = 0$ for some $z_1, \dots, z_{18} \in \mathrm{Tri}$, if and only if $P_5(a, z_1, \dots, z_{18}) = 0$ for some $z_1, \dots, z_{18} \in \mathrm{Pen}$, and if and only if $P_8(a, z_1, \dots, z_{18}) = 0$ for some $z_1, \dots, z_{18} \in \mathrm{Octa}$, where
 
@@ -12,7 +12,7 @@ with $T_x = x(x + 1)/2$, $p_5(x) = x(3x - 1)/2$ and $p_8(x) = x(3x - 2)$.
 
 ## Depends on
 
-- [Polygonal numbers](../../quadratic-forms-sums-of-squares/waring-figurate/polygonal-numbers/polygonal-number.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
@@ -22,14 +22,13 @@ with $T_x = x(x + 1)/2$, $p_5(x) = x(3x - 1)/2$ and $p_8(x) = x(3x - 2)$.
 
 ## Expansion
 
-Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ the proof of Theorem 1.1(i) constructs the polynomial $P_{\mathcal{A}}$ of (5.8), rewritten as $Q_p$ in the proof of Theorem 1.6 (proof of Theorem 1.1(i)).
-
-Prove that condition (3.4) of Theorem 3.1 holds (Theorem 3.1).
-
-Prove that condition (4.9) of Theorem 4.1 holds (Theorem 4.1).
-
-Prove that Remark 5.1 holds (Remark 5.1).
+- Define, for a recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ and a prime $p$, the polynomial $Q_p(z_0, \dots, z_9)$ with integer coefficients such that the polynomial $P_{\mathcal{A}}(a, f, g, h, k, l, w, x, y, m)$ of (5.8) in the proof of Theorem 1.1 equals $Q_p(a, f, g, h, k, l, w, x^2, y, m)$ (Sun, proof of Theorem 1.6).
+- Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$, every prime $p$ and every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $Q_p(a, f, g, h, k, l, ps, x^2, y, m) = 0$ for some integers $f, g, h, k, l, m, s, x, y$ with $m \ge 0$ and $s$ a square (stated without proof in Sun, proof of Theorem 1.6, (6.5)).
+- Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$, every prime $p$ with $p \ne 2$ and every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $Q_p(a, f, g, h, k, l, p(8t + 1), x^2, y, m) = 0$ for some integers $f, g, h, k, l, m, t, x, y$ with $m \ge 0$ and $t \in \mathrm{Tri}$ (stated without proof in Sun, proof of Theorem 1.6, (6.6)).
+- Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$, every prime $p$ with $p \ne 3$ and every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $Q_p(a, f, g, h, k, l, p(3q + 1), x^2, y, m) = 0$ for some integers $f, g, h, k, l, m, q, x, y$ with $m \ge 0$ and $q \in \mathrm{Octa}$ (stated without proof in Sun, proof of Theorem 1.6, (6.7)).
+- Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$, every prime $p$ with $p > 3$ and every $a \in \mathbb{N}$, $a \in \mathcal{A}$ if and only if $Q_p(a, f, g, h, k, l, p(24r + 1), x^2, y, m) = 0$ for some integers $f, g, h, k, l, m, r, x, y$ with $m \ge 0$ and $r \in \mathrm{Pen}$ (stated without proof in Sun, proof of Theorem 1.6, (6.8)).
+- Prove that for every recursively enumerable set $\mathcal{A} \subseteq \mathbb{N}$ and every $a \in \mathcal{A}$, $Q_2(a, f, g, h, k, l, 2s, x^2, y, m) = 0$ for some integers $f, g, h, k, l, s, x, y$ with $s$ a square and some odd $m \ge 0$, and $Q_2(a, f, g, h, k, l, 2(3q + 1), x^2, y, m) = 0$ for some integers $f, g, h, k, l, q, x, y$ with $q \in \mathrm{Octa}$ and some odd $m \ge 0$ (Sun, proof of Theorem 1.6).
 
 ## Sources
 
-- Zhi-Wei Sun, *Further results on Hilbert's tenth problem*, Sci. China Math. 64 (2021), no. 2, 281–306, https://doi.org/10.1007/s11425-020-1813-5, read in the copy arXiv:1704.03504v7: the statement is Theorem 1.6 there and its proof is in Section 6.
+- Zhi-Wei Sun, *Further results on Hilbert's tenth problem*, Sci. China Math. 64 (2021), no. 2, 281–306, https://doi.org/10.1007/s11425-020-1813-5, arXiv:1704.03504v7, Theorem 1.6 and its proof in Section 6.
