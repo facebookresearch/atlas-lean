@@ -40,6 +40,16 @@ is assumed to lie in the Casselman–Wallach category.
      hence Fréchet, subspace $T(V^\infty)$ of $E$, and a topological isomorphism by the open mapping
      theorem.
 
+A good expansion has a statement page for the extension theorem and separate pages for its three
+proof inputs: the continuous action of $\mathcal{S}(G)$ on SF-representations (Bernstein–Krötz,
+Proposition 2.20), the lifting isomorphism (Bernstein–Krötz, Proposition 11.2) and Casselman's
+closed-range theorem (Casselman 1989, p. 386). The notions they use, the Schwartz algebra
+$\mathcal{S}(G)$, F- and SF-representations and $\mathcal{S}(G)$-representations, get definition
+pages, which are not proof inputs. The isotypic projections and the correspondence between closed
+invariant subspaces and submodules are on the pages linked below; the open mapping theorem for
+Fréchet spaces is standard. Each page cites the sources below with locators. Casselman's Corollary
+10.5 is printed with its hypothesis on the target, not on the source, and is not used.
+
 ## Depends on
 
 - [Casselman–Wallach globalization theorem](casselman-wallach-globalization.md), for the globalization $V^\infty$ and smooth Fréchet representations of moderate growth
