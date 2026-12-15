@@ -15,12 +15,12 @@ It is undecidable whether a system of communicating finite-state machines with p
 
 ## Expansion
 
-- Define FIFO automata over a finite message alphabet (Finkel–Lozes, Section 3.1).
-- Define the traces of a FIFO automaton (Finkel–Lozes, Section 3.1).
-- Define the stable traces of a FIFO automaton (Finkel–Lozes, Section 3.1).
-- Define, for a FIFO automaton $\mathcal{A}$ and a message $m$ in its alphabet, the three-peer communicating system $\mathcal{S}''_{\mathcal{A},m}$ (Finkel–Lozes, Sections 3.2–3.4).
-- For a FIFO automaton $\mathcal{A}$ and a message $m$ in its alphabet, prove that $\mathcal{S}''_{\mathcal{A},m}$ is not [language synchronizable](synchronizability-of-communicating-machines.md) if and only if there is a trace $\tau$ of $\mathcal{A}$ such that $\tau\cdot ?m$ is a trace of $\mathcal{A}$ (Finkel–Lozes, Lemma 3.11).
-- For a FIFO automaton $\mathcal{A}$ whose only stable trace is the empty trace and a message $m$ in its alphabet, prove that $\mathcal{S}''_{\mathcal{A},m}$ is not [synchronizable](synchronizability-of-communicating-machines.md) if and only if there is a trace $\tau$ of $\mathcal{A}$ such that $\tau\cdot ?m$ is a trace of $\mathcal{A}$ (Finkel–Lozes, Lemma 3.13).
+- Define FIFO automata over a finite message alphabet (Finkel and Lozes, 2023, Section 3.1).
+- Define the traces of a FIFO automaton (Finkel and Lozes, 2023, Section 3.1).
+- Define the stable traces of a FIFO automaton (Finkel and Lozes, 2023, Section 3.1).
+- Define, for a FIFO automaton $\mathcal{A}$ and a message $m$ in its alphabet, the three-peer communicating system $\mathcal{S}''_{\mathcal{A},m}$ (Finkel and Lozes, 2023, Sections 3.2–3.4).
+- Prove that for every FIFO automaton $\mathcal{A}$ and every message $m$ in its alphabet, $\mathcal{S}''_{\mathcal{A},m}$ is not [language synchronizable](synchronizability-of-communicating-machines.md) if and only if there is a trace $\tau$ of $\mathcal{A}$ such that $\tau\cdot ?m$ is a trace of $\mathcal{A}$ (Finkel and Lozes, 2023, Lemma 3.11).
+- Prove that for every FIFO automaton $\mathcal{A}$ whose only stable trace is the empty trace and every message $m$ in its alphabet, $\mathcal{S}''_{\mathcal{A},m}$ is not [synchronizable](synchronizability-of-communicating-machines.md) if and only if there is a trace $\tau$ of $\mathcal{A}$ such that $\tau\cdot ?m$ is a trace of $\mathcal{A}$ (Finkel and Lozes, 2023, Lemma 3.13).
 
 ## Sources
 
