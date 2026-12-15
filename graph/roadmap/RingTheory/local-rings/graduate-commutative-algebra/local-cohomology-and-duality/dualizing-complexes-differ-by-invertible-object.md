@@ -4,12 +4,12 @@ Let $A$ be a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian
 and let $\omega_A^\bullet$ and $(\omega'_A)^\bullet$ be
 [dualizing complexes](dualizing-complex.md) for $A$.
 There exists an invertible object $L$ of the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(A)$ such that
-$(\omega'_A)^\bullet$ is quasi-isomorphic to
-$\omega_A^\bullet \otimes_A^{\mathbf L} L$.
+$(\omega'_A)^\bullet$ is quasi-isomorphic to the
+[derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md) $\omega_A^\bullet \otimes_A^{\mathbf L} L$.
 
 ## Expansion
 
-- Define derived Hom and the derived tensor product over a ring.
+- Define derived Hom over a ring (Stacks, Tag 0A5W).
 - Define invertible objects of the derived category (Stacks, Tag 0B8H).
 - Prove that $K \mapsto R\operatorname{Hom}_A(K, \omega_A^\bullet)$ is an anti-equivalence of $D_{Coh}(A)$ (Stacks, Tag 0A7C).
 - Prove that an $A$-linear self-equivalence $F$ of $D^b_{Coh}(A)$ sends $A$ to an invertible object (Stacks, Tag 0A7E).
@@ -21,6 +21,11 @@ $\omega_A^\bullet \otimes_A^{\mathbf L} L$.
 - [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
+- [Derived balanced tensor and tensor–Hom](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
