@@ -37,7 +37,8 @@ variable {K L M : Type*} [Field K] [Field L] [Field M]
   [IsGalois K L] [IsGalois K M]
 
 theorem restrictNormalHom_isArithFrobAt
-    (Q_M : Ideal (NumberField.RingOfIntegers M))
+    (Q_M : Ideal (NumberField.RingOfIntegers M)) [Q_M.IsPrime]
+    [Finite (NumberField.RingOfIntegers M ⧸ Q_M)]
     (σ : M ≃ₐ[K] M)
     (hσ : IsArithFrobAt (NumberField.RingOfIntegers K) σ Q_M) :
     IsArithFrobAt (NumberField.RingOfIntegers K) (AlgEquiv.restrictNormalHom L σ)
