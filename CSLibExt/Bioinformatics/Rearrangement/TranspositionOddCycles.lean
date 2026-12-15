@@ -17,8 +17,8 @@ public import Mathlib.Logic.Function.Iterate
 public import Mathlib.Order.Interval.Finset.Nat
 import MathlibExt.Combinatorics.Enumerative.TranspositionCycleCount
 import Mathlib.Data.Finset.Max
-import Mathlib.GroupTheory.Perm.Cycle.Basic
-import Mathlib.Logic.Equiv.Fin.Rotate
+public import Mathlib.GroupTheory.Perm.Cycle.Basic
+public import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
@@ -430,8 +430,8 @@ section Framed
 
 open Equiv
 
--- A framed permutation of `1, …, n`, as `WellFormed` gives it for a list of length `n + 2`.
-private structure Framed (n : ℕ) (q : List ℕ) : Prop where
+/-- A permutation of `1, …, n` framed by `0` and `n + 1`. -/
+structure Framed (n : ℕ) (q : List ℕ) : Prop where
   length_eq : q.length = n + 2
   perm : q.Perm (List.range (n + 2))
   head : q.getD 0 0 = 0
@@ -439,35 +439,36 @@ private structure Framed (n : ℕ) (q : List ℕ) : Prop where
 
 variable {n : ℕ} {q : List ℕ}
 
-private theorem Framed.of_wellFormed {m : ℕ} (hlen : q.length = n + 2)
+/-- Interpret a well-formed instance of length `n + 2` as a framed permutation. -/
+theorem Framed.of_wellFormed {m : ℕ} (hlen : q.length = n + 2)
     (hq : WellFormed (q, m)) : Framed n q := by
   obtain ⟨-, hperm, h0, hlast⟩ := hq
   refine ⟨hlen, ?_, h0, ?_⟩
   · simpa [hlen] using hperm
   · simpa [hlen] using hlast
 
-private theorem Framed.nodup (h : Framed n q) : q.Nodup := h.perm.nodup_iff.2 List.nodup_range
+theorem Framed.nodup (h : Framed n q) : q.Nodup := h.perm.nodup_iff.2 List.nodup_range
 
-private theorem Framed.getElem_lt (h : Framed n q) {i : ℕ} (hi : i < q.length) : q[i] < n + 2 :=
+theorem Framed.getElem_lt (h : Framed n q) {i : ℕ} (hi : i < q.length) : q[i] < n + 2 :=
   List.mem_range.1 (h.perm.subset (List.getElem_mem hi))
 
-private theorem Framed.getElem_zero (h : Framed n q) :
+theorem Framed.getElem_zero (h : Framed n q) :
     q[0]'(by rw [h.length_eq]; omega) = 0 := by
   have := h.head
   rwa [List.getD_eq_getElem _ _ (by rw [h.length_eq]; omega)] at this
 
-private theorem Framed.getElem_last (h : Framed n q) :
+theorem Framed.getElem_last (h : Framed n q) :
     q[n + 1]'(by rw [h.length_eq]; omega) = n + 1 := by
   have := h.last
   rwa [List.getD_eq_getElem _ _ (by rw [h.length_eq]; omega)] at this
 
--- Positions to entries.
-private noncomputable def Framed.toPerm (h : Framed n q) : Perm (Fin (n + 2)) :=
+/-- The bijection from positions to entries of a framed permutation. -/
+noncomputable def Framed.toPerm (h : Framed n q) : Perm (Fin (n + 2)) :=
   Equiv.ofBijective (fun i => ⟨q[i.1]'(by rw [h.length_eq]; exact i.2), h.getElem_lt _⟩)
     (Finite.injective_iff_bijective.1 fun i j hij => Fin.ext
       ((h.nodup.getElem_inj_iff).1 (congrArg Fin.val hij)))
 
-private theorem Framed.toPerm_apply_val (h : Framed n q) (i : Fin (n + 2)) :
+theorem Framed.toPerm_apply_val (h : Framed n q) (i : Fin (n + 2)) :
     (h.toPerm i).1 = q[i.1]'(by rw [h.length_eq]; exact i.2) := rfl
 
 private theorem Framed.toPerm_inv_val (h : Framed n q) (v : Fin (n + 2)) :
@@ -482,17 +483,17 @@ private theorem Framed.toPerm_inv_val (h : Framed n q) (v : Fin (n + 2)) :
     exact (List.getElem_idxOf (by rw [h.length_eq]; exact hlt)).symm
   rw [this]
 
-private theorem finRotate_val (i : Fin (n + 2)) :
+theorem finRotate_val (i : Fin (n + 2)) :
     (finRotate (n + 2) i).1 = if i.1 = n + 1 then 0 else i.1 + 1 := by
   change ((finRotate (n + 1).succ) i).1 = _
   rw [coe_finRotate]
   simp only [Fin.ext_iff, Fin.val_last]
 
--- The successor permutation of the black edges, extended by the fixed point `0`.
-private noncomputable def Framed.cyc (h : Framed n q) : Perm (Fin (n + 2)) :=
+/-- The successor permutation of the black edges, extended by the fixed point `0`. -/
+noncomputable def Framed.cyc (h : Framed n q) : Perm (Fin (n + 2)) :=
   h.toPerm⁻¹ * finRotate (n + 2) * h.toPerm * (finRotate (n + 2))⁻¹
 
-private theorem Framed.cyc_apply_zero (h : Framed n q) : h.cyc 0 = 0 := by
+theorem Framed.cyc_apply_zero (h : Framed n q) : h.cyc 0 = 0 := by
   have h1 : (finRotate (n + 2))⁻¹ 0 = Fin.last (n + 1) := by
     rw [Equiv.Perm.inv_eq_iff_eq]
     exact (finRotate_last (n := n + 1)).symm
@@ -504,7 +505,7 @@ private theorem Framed.cyc_apply_zero (h : Framed n q) : h.cyc 0 = 0 := by
   simp only [Framed.cyc, Perm.mul_apply, h1, h2]
   rw [show finRotate (n + 2) (Fin.last (n + 1)) = 0 from finRotate_last (n := n + 1), h3]
 
-private theorem Framed.cyc_apply_val (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) :
+theorem Framed.cyc_apply_val (h : Framed n q) {k : Fin (n + 2)} (hk : k ≠ 0) :
     (h.cyc k).1 = cycleSucc q k.1 := by
   have hk1 : 1 ≤ k.1 := by
     rcases Nat.eq_zero_or_pos k.1 with h0 | h0
@@ -623,6 +624,19 @@ private theorem Framed.oddCycles_add_one (h : Framed n q) :
   simp [oddWeight]
   ring
 
+open Classical in
+/-- Summing reciprocal lengths over points in odd orbits counts the odd cycles of the
+framed permutation, together with the extra fixed point at zero. -/
+theorem Framed.sum_odd_orbit_weights (h : Framed n q) (size : Fin (n + 2) → ℕ)
+    (hsize : ∀ i, (Finset.univ.filter (h.cyc.SameCycle i)).card = size i) :
+    (∑ i, if Odd (size i) then (1 : ℚ) / size i else 0) = (oddCycles n q : ℚ) + 1 := by
+  rw [h.oddCycles_add_one]
+  unfold oddMass
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← hsize i]
+  rfl
+
 private theorem framed_range (n : ℕ) : Framed n (List.range (n + 2)) :=
   ⟨List.length_range, List.Perm.refl _, by simp, by simp⟩
 
@@ -648,11 +662,12 @@ open Equiv
 
 variable {n a b c : ℕ} {q : List ℕ}
 
--- The position of the entry that `transposition _ a b c` moves to position `i`.
-private def shiftPos (a b c i : ℕ) : ℕ :=
+/-- New-to-old position map for exchanging the blocks `[a,b)` and `[b,c)`. -/
+def shiftPos (a b c i : ℕ) : ℕ :=
   if i < a then i else if i < a + (c - b) then i + b - a else if i < c then i + b - c else i
 
-private def shiftPosInv (a b c j : ℕ) : ℕ :=
+/-- Old-to-new position map for exchanging the blocks `[a,b)` and `[b,c)`. -/
+def shiftPosInv (a b c j : ℕ) : ℕ :=
   if j < a then j else if j < b then j + (c - b) else if j < c then j + a - b else j
 
 private theorem length_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c)
@@ -688,16 +703,16 @@ private theorem perm_transposition {l : List ℕ} (hab : a ≤ b) (hbc : b ≤ c
   rw [← List.append_assoc, ← List.append_assoc]
   exact List.Perm.append_right _ List.perm_append_comm
 
--- The transposition as a permutation of the positions `0, …, n + 1`.
-private def shiftPerm (n a b c : ℕ) (hab : a < b) (hbc : b < c) (hc : c ≤ n + 1) :
-    Perm (Fin (n + 2)) where
+/-- The position permutation of a transposition with cut positions `a < b < c`. -/
+def blockSwap {m : ℕ} (a b c : ℕ) (hab : a < b) (hbc : b < c) (hc : c < m) :
+    Perm (Fin m) where
   toFun i := ⟨shiftPos a b c i.1, by have := i.2; unfold shiftPos; split_ifs <;> omega⟩
   invFun j := ⟨shiftPosInv a b c j.1, by have := j.2; unfold shiftPosInv; split_ifs <;> omega⟩
   left_inv i := Fin.ext (by simp only; unfold shiftPos shiftPosInv; split_ifs <;> omega)
   right_inv j := Fin.ext (by simp only; unfold shiftPos shiftPosInv; split_ifs <;> omega)
 
-private theorem shiftPerm_val (hab : a < b) (hbc : b < c) (hc : c ≤ n + 1) (i : Fin (n + 2)) :
-    (shiftPerm n a b c hab hbc hc i).1 = shiftPos a b c i.1 := rfl
+private theorem blockSwap_val {m : ℕ} (hab : a < b) (hbc : b < c) (hc : c < m) (i : Fin m) :
+    (blockSwap a b c hab hbc hc i).1 = shiftPos a b c i.1 := rfl
 
 -- The three-cycle `b ↦ a ↦ c ↦ b` of positions.
 private theorem swap_swap_val (hab : a < b) (hbc : b < c) (hc : c ≤ n + 1) (x : Fin (n + 2)) :
@@ -747,17 +762,18 @@ private theorem shiftPos_succ (ha : 0 < a) (hab : a < b) (hbc : b < c) (hc : c �
 -- `r ∘ s = τ ∘ s ∘ r`: the rotation moves the exchange map to the three-cycle.
 private theorem finRotate_mul_shiftPerm (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hc : c ≤ n + 1) :
-    finRotate (n + 2) * shiftPerm n a b c hab hbc hc =
+    finRotate (n + 2) * blockSwap a b c hab hbc (show c < n + 2 by omega) =
       swap (⟨b, by omega⟩ : Fin (n + 2)) ⟨c, by omega⟩ *
         swap (⟨a, by omega⟩ : Fin (n + 2)) ⟨b, by omega⟩ *
-        shiftPerm n a b c hab hbc hc * finRotate (n + 2) := by
+        blockSwap a b c hab hbc (show c < n + 2 by omega) * finRotate (n + 2) := by
   refine Equiv.ext fun i => Fin.ext ?_
   have key := shiftPos_succ ha hab hbc hc i.2
   simp only [Perm.mul_apply]
-  rw [finRotate_val, shiftPerm_val, swap_swap_val hab hbc hc, shiftPerm_val, finRotate_val]
+  rw [finRotate_val, blockSwap_val, swap_swap_val hab hbc hc, blockSwap_val, finRotate_val]
   exact key
 
-private theorem Framed.after (h : Framed n q) (ha : 0 < a) (hab : a < b) (hbc : b < c)
+/-- A legal block transposition preserves the frame. -/
+theorem Framed.after (h : Framed n q) (ha : 0 < a) (hab : a < b) (hbc : b < c)
     (hc : c ≤ n + 1) : Framed n (transposition q a b c) := by
   have hc' : c ≤ q.length := by rw [h.length_eq]; omega
   have hlen := length_transposition hab.le hbc.le hc'
@@ -772,15 +788,17 @@ private theorem Framed.after (h : Framed n q) (ha : 0 < a) (hab : a < b) (hbc : 
       show ¬ n + 1 < c by omega, ↓reduceIte]
     exact h.getElem_last
 
--- After a transposition, the successor permutation is conjugate to the old one times the
--- three-cycle.
-private theorem Framed.cyc_transposition (h : Framed n q) (h' : Framed n (transposition q a b c))
+/-- After a transposition, the successor permutation is conjugate to the old one times
+the three-cycle of the cut positions. -/
+theorem Framed.cyc_transposition (h : Framed n q) (h' : Framed n (transposition q a b c))
     (ha : 0 < a) (hab : a < b) (hbc : b < c) (hc : c ≤ n + 1) :
-    h'.cyc = (shiftPerm n a b c hab hbc hc)⁻¹ * (h.cyc *
+    let s : Perm (Fin (n + 2)) := blockSwap a b c hab hbc (by omega)
+    h'.cyc = s⁻¹ * (h.cyc *
       (swap (⟨b, by omega⟩ : Fin (n + 2)) ⟨c, by omega⟩ *
-        swap (⟨a, by omega⟩ : Fin (n + 2)) ⟨b, by omega⟩)) * shiftPerm n a b c hab hbc hc := by
+        swap (⟨a, by omega⟩ : Fin (n + 2)) ⟨b, by omega⟩)) * s := by
+  dsimp only
   have hc' : c ≤ q.length := by rw [h.length_eq]; omega
-  set s := shiftPerm n a b c hab hbc hc
+  set s := blockSwap a b c hab hbc (show c < n + 2 by omega)
   set τ := swap (⟨b, by omega⟩ : Fin (n + 2)) ⟨c, by omega⟩ *
     swap (⟨a, by omega⟩ : Fin (n + 2)) ⟨b, by omega⟩
   set r := finRotate (n + 2)

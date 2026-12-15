@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.ComputationalBiology.TranspositionWanted
+public import CSLibExt.Bioinformatics.Rearrangement.TranspositionOddCycles
 public import CSLibExt.Computability.Decidability.RAMMachines
 
 /-!
