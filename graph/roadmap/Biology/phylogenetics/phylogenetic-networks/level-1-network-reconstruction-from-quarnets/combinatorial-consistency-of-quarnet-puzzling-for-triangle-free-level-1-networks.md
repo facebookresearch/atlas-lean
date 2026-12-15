@@ -17,7 +17,7 @@ A **semi-directed network** on $X$ ($|X| \ge 4$) is obtained from a binary roote
 
 ## Remarks
 
-The source's claims beyond the statement above. The source lists $n-3$ candidates: "the tree $T_i$ is obtained from $T_1$ by contracting the $i-1$ least supported edges. Crucial for our consistency proof … is that $T_1$ is a refinement of $T^*$, and therefore one of the trees in the sequence $(T_1, \dots, T_{n-3})$ will be the tree $T^*$" (Materials and Methods, "Squirrel: Constructing Candidate Blobtrees"; Algorithms 1 and 2). That sequence never reaches the star, which is $T^*$ when $N$ is a single cycle, for example a 4-cycle on four leaves; the statement above takes the $n-2$ candidates the argument needs.
+The source's claims beyond the statement above. The source lists $n-3$ candidates: $T_i$ comes from $T_1$ by contracting the $i-1$ edges with the lowest support, and the consistency proof rests on $T_1$ refining $T^*$, so that $T^*$ is a member of the sequence $(T_1, \dots, T_{n-3})$ (Materials and Methods, "Squirrel: Constructing Candidate Blobtrees"; Algorithms 1 and 2). That sequence never reaches the star, which is $T^*$ when $N$ is a single cycle, for example a 4-cycle on four leaves; the statement above takes the $n-2$ candidates the argument needs.
 
 ## Sources
 
