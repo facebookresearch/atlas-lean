@@ -23,18 +23,19 @@ some window empty from below by a second-moment estimate, and finishes with a un
 the blocks and `(1 - b / G)^m ≤ (1 - L / G)²` for `G = n - L + 1`. The bounds are derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
 open Finset
 
 -- Every run of `g` consecutive start positions in `Fin G` contains a start of `T`.
-def DenseStarts {G N : ℕ} (g : ℕ) (T : Fin N → Fin G) : Prop :=
+private def DenseStarts {G N : ℕ} (g : ℕ) (T : Fin N → Fin G) : Prop :=
   ∀ a : ℕ, a + g ≤ G → ∃ i, a ≤ (T i : ℕ) ∧ (T i : ℕ) < a + g
 
 -- The number of start tuples avoiding a set `B` of starts.
-theorem card_filter_forall_notMem {G N : ℕ} (B : Finset (Fin G)) :
+private theorem card_filter_forall_notMem {G N : ℕ} (B : Finset (Fin G)) :
     (univ.filter fun T : Fin N → Fin G => ∀ i, T i ∉ B).card = (G - B.card) ^ N := by
   classical
   have he : (univ.filter fun T : Fin N → Fin G => ∀ i, T i ∉ B) =
@@ -45,7 +46,7 @@ theorem card_filter_forall_notMem {G N : ℕ} (B : Finset (Fin G)) :
 
 -- Second moment: with `k` pairwise disjoint windows of `L` starts each, the number of start
 -- tuples leaving some window empty is large.
-theorem sq_le_card_exists_forall_notMem_mul {G N k L : ℕ} (W : Fin k → Finset (Fin G))
+private theorem sq_le_card_exists_forall_notMem_mul {G N k L : ℕ} (W : Fin k → Finset (Fin G))
     (hW : ∀ j, (W j).card = L) (hd : ∀ j j', j ≠ j' → Disjoint (W j) (W j')) :
     (k * (G - L) ^ N) ^ 2 ≤
       (univ.filter fun T : Fin N → Fin G => ∃ j, ∀ i, T i ∉ W j).card *
@@ -109,7 +110,7 @@ theorem sq_le_card_exists_forall_notMem_mul {G N k L : ℕ} (W : Fin k → Finse
 
 -- The real-valued consequence of the second moment: a start-tuple count of at most `δ G^N`
 -- leaving some window empty forces `k (G - L)^N (1 - δ) ≤ δ G^N`.
-theorem mul_pow_mul_one_sub_le {G N k L : ℕ} (W : Fin k → Finset (Fin G))
+private theorem mul_pow_mul_one_sub_le {G N k L : ℕ} (W : Fin k → Finset (Fin G))
     (hW : ∀ j, (W j).card = L) (hd : ∀ j j', j ≠ j' → Disjoint (W j) (W j'))
     (hLG : 2 * L ≤ G) {δ : ℝ}
     (h : ((univ.filter fun T : Fin N → Fin G => ∃ j, ∀ i, T i ∉ W j).card : ℝ) ≤
@@ -196,7 +197,7 @@ theorem mul_pow_mul_one_sub_le {G N k L : ℕ} (W : Fin k → Finset (Fin G))
     exact le_of_mul_le_mul_left this hA
 
 -- `(1 - x)^m ≤ (1 - y)^2` when `m x ≥ 3 y` and `y ≤ 1/5`.
-theorem one_sub_pow_le_one_sub_sq {x y : ℝ} {m : ℕ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
+private theorem one_sub_pow_le_one_sub_sq {x y : ℝ} {m : ℕ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1)
     (hy0 : 0 ≤ y) (hy : y ≤ 1 / 5) (hmxy : 3 * y ≤ m * x) :
     (1 - x) ^ m ≤ (1 - y) ^ 2 := by
   have hb := one_add_mul_le_pow (show (-2 : ℝ) ≤ x by linarith) m
@@ -221,7 +222,7 @@ theorem one_sub_pow_le_one_sub_sq {x y : ℝ} {m : ℕ} (hx0 : 0 ≤ x) (hx1 : x
     _ = (1 - y) ^ 2 := one_mul _
 
 -- The starts in `[a, b)` as a finset of `Fin G`, for `b ≤ G`, have `b - a` elements.
-theorem card_filter_val_mem_Ico {G a b : ℕ} (h : b ≤ G) :
+private theorem card_filter_val_mem_Ico {G a b : ℕ} (h : b ≤ G) :
     (univ.filter fun t : Fin G => a ≤ (t : ℕ) ∧ (t : ℕ) < b).card = b - a := by
   rw [← Nat.card_Ico, ← card_map Fin.valEmbedding]
   congr 1
@@ -234,14 +235,15 @@ theorem card_filter_val_mem_Ico {G a b : ℕ} (h : b ≤ G) :
     exact ⟨⟨x, by omega⟩, hx, rfl⟩
 
 -- The window of the `j`-th block of `b` consecutive starts.
-def blockStarts (G b : ℕ) (j : ℕ) : Finset (Fin G) :=
+private def blockStarts (G b : ℕ) (j : ℕ) : Finset (Fin G) :=
   univ.filter fun t : Fin G => j * b ≤ (t : ℕ) ∧ (t : ℕ) < j * b + b
 
-theorem card_blockStarts {G b j : ℕ} (h : j * b + b ≤ G) : (blockStarts G b j).card = b := by
+private theorem card_blockStarts {G b j : ℕ} (h : j * b + b ≤ G) :
+    (blockStarts G b j).card = b := by
   rw [blockStarts, card_filter_val_mem_Ico h]
   omega
 
-theorem disjoint_blockStarts {G b j j' : ℕ} (hjj : j ≠ j') :
+private theorem disjoint_blockStarts {G b j j' : ℕ} (hjj : j ≠ j') :
     Disjoint (blockStarts G b j) (blockStarts G b j') := by
   rw [Finset.disjoint_left]
   intro t ht ht'
@@ -253,7 +255,7 @@ theorem disjoint_blockStarts {G b j j' : ℕ} (hjj : j ≠ j') :
   exact hjj (e1.symm.trans e2)
 
 -- A coverage window left empty leaves its last position uncovered.
-theorem not_covers_of_forall_notMem_blockStarts {n L N : ℕ} (hL : 1 ≤ L) (hLn : L ≤ n)
+private theorem not_covers_of_forall_notMem_blockStarts {n L N : ℕ} (hL : 1 ≤ L) (hLn : L ≤ n)
     {T : Fin N → Fin (n - L + 1)} {j : ℕ} (hj : j * L + L ≤ n - L + 1)
     (h : ∀ i, T i ∉ blockStarts (n - L + 1) L j) : ¬ Covers L T := by
   intro hc
@@ -264,7 +266,7 @@ theorem not_covers_of_forall_notMem_blockStarts {n L N : ℕ} (hL : 1 ≤ L) (hL
   constructor <;> omega
 
 -- The number of start tuples that fail to cover is at most `δ G^N`.
-theorem card_filter_not_covers_le {n L N : ℕ} {δ : ℝ}
+private theorem card_filter_not_covers_le {n L N : ℕ} {δ : ℝ}
     (hcov : 1 - δ ≤ coverProb n L N) :
     ((univ.filter fun T : Fin N → Fin (n - L + 1) => ¬ Covers L T).card : ℝ) ≤
       δ * ((n - L + 1 : ℕ) : ℝ) ^ N := by
@@ -280,7 +282,7 @@ theorem card_filter_not_covers_le {n L N : ℕ} {δ : ℝ}
   nlinarith
 
 -- The coverage windows: `k (G - L)^N (1 - δ) ≤ δ G^N` for `k = ⌊G / L⌋`.
-theorem coverage_window_bound {n L N : ℕ} {δ : ℝ} (hL : 1 ≤ L) (hLn : L ≤ n)
+private theorem coverage_window_bound {n L N : ℕ} {δ : ℝ} (hL : 1 ≤ L) (hLn : L ≤ n)
     (h2 : 2 * L ≤ n - L + 1) (hcov : 1 - δ ≤ coverProb n L N) :
     (((n - L + 1) / L : ℕ) : ℝ) * (((n - L + 1 : ℕ) : ℝ) - L) ^ N * (1 - δ) ≤
       δ * ((n - L + 1 : ℕ) : ℝ) ^ N := by
@@ -300,7 +302,7 @@ theorem coverage_window_bound {n L N : ℕ} {δ : ℝ} (hL : 1 ≤ L) (hLn : L �
     exact not_covers_of_forall_notMem_blockStarts hL hLn (hjk j) hj
 
 -- Union bound over the blocks.
-theorem card_filter_exists_forall_notMem_le {G N M b : ℕ} (B : ℕ → Finset (Fin G))
+private theorem card_filter_exists_forall_notMem_le {G N M b : ℕ} (B : ℕ → Finset (Fin G))
     (hB : ∀ j < M, (B j).card = b) :
     (univ.filter fun T : Fin N → Fin G => ∃ j < M, ∀ i, T i ∉ B j).card ≤
       M * (G - b) ^ N := by
@@ -322,7 +324,7 @@ theorem card_filter_exists_forall_notMem_le {G N M b : ℕ} (B : ℕ → Finset 
     _ = M * (G - b) ^ N := by simp
 
 -- A missing run of `2 b - 1` starts contains a whole empty block.
-theorem exists_forall_notMem_blockStarts_of_not_denseStarts {G N b : ℕ} (hb : 1 ≤ b)
+private theorem exists_forall_notMem_blockStarts_of_not_denseStarts {G N b : ℕ} (hb : 1 ≤ b)
     {T : Fin N → Fin G} (h : ¬ DenseStarts (2 * b - 1) T) :
     ∃ j < G / b, ∀ i, T i ∉ blockStarts G b j := by
   simp only [DenseStarts, not_forall, not_exists, not_and, not_lt] at h
@@ -341,7 +343,7 @@ theorem exists_forall_notMem_blockStarts_of_not_denseStarts {G N b : ℕ} (hb : 
 -- **Dense starts.** With `N' ≥ m N` reads, `m b ≥ 3 L` and `1 - δ ≤ coverProb n L N`, the
 -- fraction of start tuples with an empty block of `b` starts is at most
 -- `4 L² δ² / ((1 - δ)² b G)`.
-theorem card_exists_empty_block_div_le {n L N N' b m : ℕ} {δ : ℝ}
+private theorem card_exists_empty_block_div_le {n L N N' b m : ℕ} {δ : ℝ}
     (hL : 1 ≤ L) (hLn : L ≤ n) (h5 : 5 * L ≤ n - L + 1) (hb : 1 ≤ b) (hbG : b ≤ n - L + 1)
     (hmb : 3 * L ≤ m * b) (hN' : m * N ≤ N') (hδ1 : δ < 1)
     (hcov : 1 - δ ≤ coverProb n L N) :

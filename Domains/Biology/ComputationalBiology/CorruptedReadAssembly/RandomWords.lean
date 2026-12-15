@@ -7,12 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.EditWindows
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Data.List.NodupEquivFin
 public import Mathlib.Data.Nat.Choose.Bounds
 public import Mathlib.Data.Finset.Sort
 public import Mathlib.Data.Fintype.BigOperators
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.EditWindows
 
 /-!
 # Separated windows of a uniform word
@@ -23,7 +23,8 @@ pairs of disjoint windows of length `m ≥ 16` are at edit distance more than `m
 at most a `n² 2^{-m/16}` fraction of the words. The bounds are derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -32,12 +33,12 @@ open Finset Cslib.Algorithms.Lean
 variable {α : Type*}
 
 -- Non-overlapping windows of length `m` of `X` are at edit distance more than `s`.
-def Separated [DecidableEq α] (m s : ℕ) (X : List α) : Prop :=
+private def Separated [DecidableEq α] (m s : ℕ) (X : List α) : Prop :=
   ∀ p q : ℕ, p + m ≤ q → q + m ≤ X.length →
     s < (editDistance (X.extract p (p + m)) (X.extract q (q + m))).ret.distance
 
 -- Words satisfying `t` equations `x (φ k) = x (ψ k)` with `ψ` injective and disjoint from `φ`.
-theorem card_filter_forall_eq_le [Fintype α] [DecidableEq α] [Nonempty α] {n t : ℕ}
+private theorem card_filter_forall_eq_le [Fintype α] [DecidableEq α] [Nonempty α] {n t : ℕ}
     (φ ψ : Fin t → Fin n) (hψ : Function.Injective ψ) (hdisj : ∀ k k', φ k ≠ ψ k') :
     (univ.filter fun x : Fin n → α => ∀ k, x (φ k) = x (ψ k)).card ≤
       Fintype.card α ^ (n - t) := by
@@ -81,17 +82,17 @@ theorem card_filter_forall_eq_le [Fintype α] [DecidableEq α] [Nonempty α] {n 
         rw [this, card_compl, Fintype.card_fin, hSc]
 
 -- Letters of a window of `List.ofFn x`.
-theorem getElem_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ i : ℕ} (hi : i < ℓ)
+private theorem getElem_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ i : ℕ} (hi : i < ℓ)
     (hpl : p + ℓ ≤ n) (h : i < ((List.ofFn x).extract p (p + ℓ)).length) :
     ((List.ofFn x).extract p (p + ℓ))[i] = x ⟨p + i, by omega⟩ := by
   simp [List.extract_eq_take_drop, List.getElem_take, List.getElem_drop, List.getElem_ofFn]
 
-theorem length_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ : ℕ} (hpl : p + ℓ ≤ n) :
+private theorem length_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ : ℕ} (hpl : p + ℓ ≤ n) :
     ((List.ofFn x).extract p (p + ℓ)).length = ℓ := by
   simp only [List.extract_eq_take_drop, List.length_take, List.length_drop, List.length_ofFn]
   omega
 
-theorem get_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ : ℕ} (hpl : p + ℓ ≤ n)
+private theorem get_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ : ℕ} (hpl : p + ℓ ≤ n)
     (i : Fin ((List.ofFn x).extract p (p + ℓ)).length) :
     ((List.ofFn x).extract p (p + ℓ)).get i =
       x ⟨p + i, by have := i.isLt; have := length_extract_ofFn x hpl; omega⟩ := by
@@ -103,7 +104,7 @@ theorem get_extract_ofFn {n : ℕ} (x : Fin n → α) {p ℓ : ℕ} (hpl : p + �
 -- Two disjoint windows of length `ℓ` share a sublist of length `t` for at most
 -- `C(ℓ, t)² |α|^{n - t}` words.
 open scoped Classical in
-theorem card_filter_exists_common_sublist_le [Fintype α] [Nonempty α]
+private theorem card_filter_exists_common_sublist_le [Fintype α] [Nonempty α]
     {n ℓ t p q : ℕ} (hpq : p + ℓ ≤ q) (hq : q + ℓ ≤ n) :
     (univ.filter fun x : Fin n → α => ∃ w : List α, w.length = t ∧
         w.Sublist ((List.ofFn x).extract p (p + ℓ)) ∧
@@ -187,7 +188,7 @@ theorem card_filter_exists_common_sublist_le [Fintype α] [Nonempty α]
         simp only [P, card_product, card_powersetCard, card_univ, Fintype.card_fin, sq]
 
 -- `j^j ≤ 3^j j!`, from `j^j / j! ≤ e^j` and `e < 3`.
-theorem pow_self_le_three_pow_mul_factorial (j : ℕ) : j ^ j ≤ 3 ^ j * j.factorial := by
+private theorem pow_self_le_three_pow_mul_factorial (j : ℕ) : j ^ j ≤ 3 ^ j * j.factorial := by
   have h := Real.pow_div_factorial_le_exp (x := (j : ℝ)) (Nat.cast_nonneg j) j
   have he : Real.exp (j : ℝ) ≤ (3 : ℝ) ^ j := by
     have e1 : Real.exp (j : ℝ) = Real.exp 1 ^ j := by rw [← Real.exp_nat_mul, mul_one]
@@ -200,7 +201,7 @@ theorem pow_self_le_three_pow_mul_factorial (j : ℕ) : j ^ j ≤ 3 ^ j * j.fact
   exact_mod_cast this
 
 -- `C(m, ⌊m/16⌋)² ≤ 2^{m - 2 ⌊m/16⌋}` for `m ≥ 16`.
-theorem choose_div_sixteen_sq_le {m : ℕ} (hm : 16 ≤ m) :
+private theorem choose_div_sixteen_sq_le {m : ℕ} (hm : 16 ≤ m) :
     (m.choose (m / 16)) ^ 2 ≤ 2 ^ (m - 2 * (m / 16)) := by
   set j := m / 16 with hj
   have hj1 : 1 ≤ j := by omega
@@ -229,7 +230,7 @@ theorem choose_div_sixteen_sq_le {m : ℕ} (hm : 16 ≤ m) :
 -- windows of length `m ≥ 16` of a word of length `n` are at edit distance more than `m / 16`,
 -- except for at most `n² |α|ⁿ / 2^{m/16}` words.
 open scoped Classical in
-theorem card_filter_not_separated_mul_le [Fintype α] [DecidableEq α]
+private theorem card_filter_not_separated_mul_le [Fintype α] [DecidableEq α]
     (h2 : 2 ≤ Fintype.card α) {n m : ℕ} (hm : 16 ≤ m) :
     (univ.filter fun x : Fin n → α => ¬ Separated m (m / 16) (List.ofFn x)).card *
       2 ^ (m / 16) ≤ n ^ 2 * Fintype.card α ^ n := by

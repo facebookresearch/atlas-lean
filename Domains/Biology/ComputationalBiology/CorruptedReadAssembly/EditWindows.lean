@@ -19,7 +19,8 @@ steps of an optimal script form a common sublist of length at least `|x| - ed (x
 positions increase in both words. The lemmas are derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -121,14 +122,14 @@ private theorem exists_common_sublist_of_transforms (script : EditScript α) :
 
 -- **Common sublist.** Two words have a common sublist of length at least
 -- `|u| - ed u v`.
-theorem exists_common_sublist (u v : List α) :
+private theorem exists_common_sublist (u v : List α) :
     ∃ w : List α, w.Sublist u ∧ w.Sublist v ∧
       u.length ≤ w.length + (editDistance u v).ret.distance := by
   have h := exists_common_sublist_of_transforms _ (editDistance_script_applies u v)
   rwa [editDistance_script_cost] at h
 
 -- `ed (a :: x) (b :: y) ≤ [a ≠ b] + ed x y`, and the one-sided versions.
-theorem ed_cons_cons_le (a b : α) (x y : List α) :
+private theorem ed_cons_cons_le (a b : α) (x y : List α) :
     (editDistance (a :: x) (b :: y)).ret.distance ≤
       (if a = b then 0 else 1) + (editDistance x y).ret.distance := by
   have h := editDistance_append_le [a] x [b] y
@@ -139,14 +140,14 @@ theorem ed_cons_cons_le (a b : α) (x y : List α) :
   · exact le_of_le_of_eq (editDistance_minimal [a] [b] [.substitute a b]
       (by simp [EditScript.Transforms, EditScript.apply?])) rfl
 
-theorem ed_cons_left_le (a : α) (x y : List α) :
+private theorem ed_cons_left_le (a : α) (x y : List α) :
     (editDistance (a :: x) y).ret.distance ≤ 1 + (editDistance x y).ret.distance := by
   have h := editDistance_append_le [a] x [] y
   simp only [List.singleton_append, List.nil_append, editDistance_nil_right,
     List.length_singleton] at h
   exact h
 
-theorem ed_cons_right_le (a : α) (x y : List α) :
+private theorem ed_cons_right_le (a : α) (x y : List α) :
     (editDistance x (a :: y)).ret.distance ≤ 1 + (editDistance x y).ret.distance := by
   rw [editDistance_comm, editDistance_comm x y]
   exact ed_cons_left_le a y x
@@ -200,7 +201,7 @@ private theorem exists_split_le_cost (script : EditScript α) :
       omega
 
 -- **Split lemma.** An optimal alignment of `x` with `y` restricts to `y.take k`.
-theorem exists_split_le (x y : List α) (k : ℕ) : ∃ k', k' ≤ x.length ∧
+private theorem exists_split_le (x y : List α) (k : ℕ) : ∃ k', k' ≤ x.length ∧
     (editDistance (x.take k') (y.take k)).ret.distance +
       (editDistance (x.drop k') (y.drop k)).ret.distance ≤
         (editDistance x y).ret.distance := by
@@ -214,23 +215,13 @@ theorem exists_split_le (x y : List α) (k : ℕ) : ∃ k', k' ≤ x.length ∧
     rw [List.take_length, List.drop_length]
     exact hk'
 
--- The length difference is at most the distance.
-theorem length_le_length_add_ed (x y : List α) :
-    x.length ≤ y.length + (editDistance x y).ret.distance := by
-  rw [editDistance_comm]
-  exact length_le_length_add_editDistance y x
-
-theorem length_le_length_add_ed' (x y : List α) :
-    y.length ≤ x.length + (editDistance x y).ret.distance :=
-  length_le_length_add_editDistance x y
-
 -- Words sharing a prefix: `ed u (u ++ w) ≤ |w|`.
-theorem ed_append_right_le (u w : List α) :
+private theorem ed_append_right_le (u w : List α) :
     (editDistance u (u ++ w)).ret.distance ≤ w.length := by
   have h := editDistance_append_le u [] u w
   rwa [List.append_nil, editDistance_self, editDistance_nil_left, Nat.zero_add] at h
 
-theorem ed_take_take_le (x : List α) (a b : ℕ) :
+private theorem ed_take_take_le (x : List α) (a b : ℕ) :
     (editDistance (x.take a) (x.take b)).ret.distance ≤ Nat.dist a b := by
   wlog hab : a ≤ b generalizing a b
   · rw [editDistance_comm, Nat.dist_comm]; exact this b a (by omega)
@@ -241,7 +232,7 @@ theorem ed_take_take_le (x : List α) (a b : ℕ) :
   simp only [List.length_take, List.length_drop, Nat.dist_eq_sub_of_le hab]
   omega
 
-theorem ed_drop_drop_le' (x : List α) (a b : ℕ) :
+private theorem ed_drop_drop_le' (x : List α) (a b : ℕ) :
     (editDistance (x.drop a) (x.drop b)).ret.distance ≤ Nat.dist a b := by
   wlog hab : a ≤ b generalizing a b
   · rw [editDistance_comm, Nat.dist_comm]; exact this b a (by omega)
@@ -256,11 +247,12 @@ theorem ed_drop_drop_le' (x : List α) (a b : ℕ) :
   omega
 
 -- **Prefix windows.** For `m ≤ |y|`, `ed (x.take m) (y.take m) ≤ 2 ed x y`.
-theorem ed_take_le_two_mul {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
+private theorem ed_take_le_two_mul {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
     (editDistance (x.take m) (y.take m)).ret.distance ≤ 2 * (editDistance x y).ret.distance := by
   obtain ⟨k', hk'x, hk'⟩ := exists_split_le x y m
-  have hl := length_le_length_add_ed (x.take k') (y.take m)
-  have hl' := length_le_length_add_ed' (x.take k') (y.take m)
+  have hl := length_le_length_add_editDistance (y.take m) (x.take k')
+  rw [editDistance_comm] at hl
+  have hl' := length_le_length_add_editDistance (x.take k') (y.take m)
   simp only [List.length_take] at hl hl'
   have htri := editDistance_triangle (x.take m) (x.take k') (y.take m)
   have hpre := ed_take_take_le x m k'
@@ -269,11 +261,12 @@ theorem ed_take_le_two_mul {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
 
 -- **Dropping a common prefix length.** For `m ≤ |y|`,
 -- `ed (x.drop m) (y.drop m) ≤ ed x y`.
-theorem ed_drop_le {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
+private theorem ed_drop_le {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
     (editDistance (x.drop m) (y.drop m)).ret.distance ≤ (editDistance x y).ret.distance := by
   obtain ⟨k', hk'x, hk'⟩ := exists_split_le x y m
-  have hl := length_le_length_add_ed (x.take k') (y.take m)
-  have hl' := length_le_length_add_ed' (x.take k') (y.take m)
+  have hl := length_le_length_add_editDistance (y.take m) (x.take k')
+  rw [editDistance_comm] at hl
+  have hl' := length_le_length_add_editDistance (x.take k') (y.take m)
   simp only [List.length_take] at hl hl'
   have htri := editDistance_triangle (x.drop m) (x.drop k') (y.drop m)
   have hpre := ed_drop_drop_le' x m k'
@@ -282,12 +275,13 @@ theorem ed_drop_le {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
 
 -- **Suffix windows.** For `m ≤ |y|`,
 -- `ed (x.drop (|x| - m)) (y.drop (|y| - m)) ≤ 2 ed x y`.
-theorem ed_dropLength_le_two_mul {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
+private theorem ed_dropLength_le_two_mul {x y : List α} {m : ℕ} (hy : m ≤ y.length) :
     (editDistance (x.drop (x.length - m)) (y.drop (y.length - m))).ret.distance ≤
       2 * (editDistance x y).ret.distance := by
   obtain ⟨k', hk'x, hk'⟩ := exists_split_le x y (y.length - m)
-  have hl := length_le_length_add_ed (x.drop k') (y.drop (y.length - m))
-  have hl' := length_le_length_add_ed' (x.drop k') (y.drop (y.length - m))
+  have hl := length_le_length_add_editDistance (y.drop (y.length - m)) (x.drop k')
+  rw [editDistance_comm] at hl
+  have hl' := length_le_length_add_editDistance (x.drop k') (y.drop (y.length - m))
   simp only [List.length_drop] at hl hl'
   have htri := editDistance_triangle (x.drop (x.length - m)) (x.drop k')
     (y.drop (y.length - m))
@@ -297,20 +291,20 @@ theorem ed_dropLength_le_two_mul {x y : List α} {m : ℕ} (hy : m ≤ y.length)
 
 -- Consecutive windows concatenate.
 omit [DecidableEq α] in
-theorem extract_append_extract (X : List α) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
+private theorem extract_append_extract (X : List α) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     X.extract a b ++ X.extract b c = X.extract a c := by
   simp only [List.extract_eq_take_drop]
   have e : c - a = (b - a) + (c - b) := by omega
   rw [e, List.take_add, List.drop_drop, Nat.add_sub_cancel' hab]
 
 -- Windows with a common end: `ed (X[u, w)) (X[v, w)) ≤ |u - v|`.
-theorem ed_extract_common_end_le (X : List α) (u v w : ℕ) :
+private theorem ed_extract_common_end_le (X : List α) (u v w : ℕ) :
     (editDistance (X.extract u w) (X.extract v w)).ret.distance ≤ Nat.dist u v := by
   simp only [List.extract_eq_take_drop, ← List.drop_take]
   exact ed_drop_drop_le' _ u v
 
 -- Windows with a common start: `ed (X[u, v)) (X[u, w)) ≤ |v - w|`.
-theorem ed_extract_common_start_le (X : List α) {u v w : ℕ} (hv : u ≤ v) (hw : u ≤ w) :
+private theorem ed_extract_common_start_le (X : List α) {u v w : ℕ} (hv : u ≤ v) (hw : u ≤ w) :
     (editDistance (X.extract u v) (X.extract u w)).ret.distance ≤ Nat.dist v w := by
   simp only [List.extract_eq_take_drop]
   refine (ed_take_take_le _ _ _).trans ?_
@@ -318,27 +312,27 @@ theorem ed_extract_common_start_le (X : List α) {u v w : ℕ} (hv : u ≤ v) (h
   omega
 
 omit [DecidableEq α] in
-theorem length_extract_of_le {X : List α} {a b : ℕ} (hab : a ≤ b) (hb : b ≤ X.length) :
+private theorem length_extract_of_le {X : List α} {a b : ℕ} (hab : a ≤ b) (hb : b ≤ X.length) :
     (X.extract a b).length = b - a := by
   simp only [List.extract_eq_take_drop, List.length_take, List.length_drop]
   omega
 
 -- Windows of a read `R = X[t, t + L)`.
 omit [DecidableEq α] in
-theorem take_extract (X : List α) {t L m : ℕ} (hm : m ≤ L) :
+private theorem take_extract (X : List α) {t L m : ℕ} (hm : m ≤ L) :
     (X.extract t (t + L)).take m = X.extract t (t + m) := by
   simp only [List.extract_eq_take_drop, List.take_take, Nat.add_sub_cancel_left]
   rw [Nat.min_eq_left hm]
 
 omit [DecidableEq α] in
-theorem drop_extract (X : List α) {t L m : ℕ} (hm : m ≤ L) :
+private theorem drop_extract (X : List α) {t L m : ℕ} (hm : m ≤ L) :
     (X.extract t (t + L)).drop m = X.extract (t + m) (t + L) := by
   simp only [List.extract_eq_take_drop, List.drop_take, List.drop_drop, Nat.add_sub_cancel_left]
   congr 1
   omega
 
 -- The source and target positions of the keep steps of an edit script, from `(i, j)`.
-def keepPairs : EditScript α → ℕ → ℕ → List (ℕ × ℕ)
+private def keepPairs : EditScript α → ℕ → ℕ → List (ℕ × ℕ)
   | [], _, _ => []
   | .keep _ :: s, i, j => (i, j) :: keepPairs s (i + 1) (j + 1)
   | .delete _ :: s, i, j => keepPairs s (i + 1) j
@@ -348,7 +342,7 @@ def keepPairs : EditScript α → ℕ → ℕ → List (ℕ × ℕ)
 -- **Keep steps.** The keep steps of a script from `x` to `y` number at least `|x| - cost`,
 -- match equal letters, increase in both coordinates, and each splits the script into parts
 -- whose length differences add up to at most the cost.
-theorem keepPairs_spec (s : EditScript α) :
+private theorem keepPairs_spec (s : EditScript α) :
     ∀ {x y : List α} (i j : ℕ), s.Transforms x y →
       x.length ≤ (keepPairs s i j).length + s.cost ∧
       (∀ pr ∈ keepPairs s i j, i ≤ pr.1 ∧ pr.1 < i + x.length ∧ j ≤ pr.2 ∧
@@ -368,8 +362,9 @@ theorem keepPairs_spec (s : EditScript α) :
       obtain ⟨x, y, rfl, rfl, hxy⟩ := transforms_keep' h
       obtain ⟨h1, h2, h3⟩ := ih (i + 1) (j + 1) hxy
       have hmin' := editDistance_minimal x y _ hxy
-      have hl1' := length_le_length_add_ed x y
-      have hl2' := length_le_length_add_ed' x y
+      have hl1' := length_le_length_add_editDistance y x
+      rw [editDistance_comm] at hl1'
+      have hl2' := length_le_length_add_editDistance x y
       simp only [keepPairs, EditScript.cost, EditStep.cost, Nat.zero_add, List.length_cons]
       refine ⟨by omega, ?_, ?_⟩
       · intro pr hpr
@@ -436,7 +431,7 @@ theorem keepPairs_spec (s : EditScript α) :
         omega
 
 -- **Optimal keep steps.** For an optimal script from `x` to `y`.
-theorem exists_keepPairs (x y : List α) : ∃ ps : List (ℕ × ℕ),
+private theorem exists_keepPairs (x y : List α) : ∃ ps : List (ℕ × ℕ),
     x.length ≤ ps.length + (editDistance x y).ret.distance ∧
     (∀ pr ∈ ps, pr.1 < x.length ∧ pr.2 < y.length ∧ x[pr.1]? = y[pr.2]? ∧
       Nat.dist pr.1 pr.2 + Nat.dist (x.length - pr.1) (y.length - pr.2) ≤

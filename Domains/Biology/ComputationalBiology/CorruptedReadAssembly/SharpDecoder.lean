@@ -7,8 +7,11 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.GreedyDecoder
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpShift
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.DenseStarts
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.EditWindows
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.GreedyDecoder
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpShift
 
 /-!
 # A greedy decoder with adaptive cuts
@@ -21,7 +24,8 @@ letters, and advances by more than `L - m - m'`; the decoder output `Y` satisfie
 `(L - m - m') ed (X, Y) ≤ (L - m - m') (2 (L + g) + 3 e) + 3 e n`. The analysis is derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -30,18 +34,18 @@ open Finset Cslib.Algorithms.Lean
 variable {α : Type*} [DecidableEq α]
 
 -- A cut `v ≤ |w|` minimizing `ed (u, w.take v)`.
-noncomputable def bestCut (u w : List α) : ℕ :=
+private noncomputable def bestCut (u w : List α) : ℕ :=
   Classical.choose (Finset.exists_min_image (range (w.length + 1))
     (fun v => (editDistance u (w.take v)).ret.distance) ⟨0, by simp⟩)
 
-theorem bestCut_le (u w : List α) : bestCut u w ≤ w.length := by
+private theorem bestCut_le (u w : List α) : bestCut u w ≤ w.length := by
   have := (Classical.choose_spec (Finset.exists_min_image (range (w.length + 1))
     (fun v => (editDistance u (w.take v)).ret.distance) ⟨0, by simp⟩)).1
   rw [mem_range] at this
   unfold bestCut
   omega
 
-theorem ed_bestCut_le (u w : List α) {v : ℕ} (hv : v ≤ w.length) :
+private theorem ed_bestCut_le (u w : List α) {v : ℕ} (hv : v ≤ w.length) :
     (editDistance u (w.take (bestCut u w))).ret.distance ≤
       (editDistance u (w.take v)).ret.distance :=
   (Classical.choose_spec (Finset.exists_min_image (range (w.length + 1))
@@ -49,7 +53,7 @@ theorem ed_bestCut_le (u w : List α) {v : ℕ} (hv : v ≤ w.length) :
     (mem_range.mpr (by omega))
 
 -- Extend `Y`, which ends with the read `r`, cutting each accepted read adaptively.
-noncomputable def extendRightCut (M : Multiset (List α)) (m τ : ℕ) :
+private noncomputable def extendRightCut (M : Multiset (List α)) (m τ : ℕ) :
     ℕ → List α → List α → List α
   | 0, _, Y => Y
   | k + 1, r, Y =>
@@ -59,16 +63,16 @@ noncomputable def extendRightCut (M : Multiset (List α)) (m τ : ℕ) :
 
 open Classical in
 -- The adaptive-cut decoder.
-noncomputable def cutDecoder (fuel m τ : ℕ) (M : Multiset (List α)) : List α :=
+private noncomputable def cutDecoder (fuel m τ : ℕ) (M : Multiset (List α)) : List α :=
   if h : ∃ r₀ ∈ M, ∀ r ∈ M, τ < overlapCost m r r₀ then
     extendRightCut M m τ fuel (Classical.choose h) (Classical.choose h)
   else []
 
-theorem extendRightCut_succ_none {M : Multiset (List α)} {m τ k : ℕ} {r : List α}
+private theorem extendRightCut_succ_none {M : Multiset (List α)} {m τ k : ℕ} {r : List α}
     (h : nextRead M m τ r = none) (Y : List α) : extendRightCut M m τ (k + 1) r Y = Y := by
   simp only [extendRightCut, h]
 
-theorem extendRightCut_succ_some {M : Multiset (List α)} {m τ k : ℕ} {r r' : List α}
+private theorem extendRightCut_succ_some {M : Multiset (List α)} {m τ k : ℕ} {r r' : List α}
     (h : nextRead M m τ r = some r') (Y : List α) :
     extendRightCut M m τ (k + 1) r Y =
       extendRightCut M m τ k r' (Y ++ r'.drop (bestCut (r.drop (r.length - m)) r')) := by
@@ -80,7 +84,7 @@ variable {X : List α} {n L N m e : ℕ} {T : Fin N → Fin (n - L + 1)} {r : Fi
 
 -- Accepted reads start within `m'` of the current read's end minus `m`, by separated windows
 -- of length `m' ≤ m`.
-theorem dist_lt_of_overlapCost_le' (hLn : L ≤ n) (hmL : m ≤ L)
+private theorem dist_lt_of_overlapCost_le' (hLn : L ≤ n) (hmL : m ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) {m' s τ : ℕ} (hm' : m' ≤ m) (hsep : Separated m' s X)
     (hs : τ + 4 * e ≤ s) (i i' : Fin N) (hc : overlapCost m (r i) (r i') ≤ τ) :
@@ -119,7 +123,7 @@ theorem dist_lt_of_overlapCost_le' (hLn : L ≤ n) (hmL : m ≤ L)
     omega
 
 -- Splitting a true window at a given position of its corrupted read.
-theorem exists_split_window' {X B : List α} {b L e : ℕ} (hb : b + L ≤ X.length)
+private theorem exists_split_window' {X B : List α} {b L e : ℕ} (hb : b + L ≤ X.length)
     (hcB : (editDistance (X.extract b (b + L)) B).ret.distance ≤ e) (v : ℕ) : ∃ k ≤ L,
     (editDistance (X.extract b (b + k)) (B.take v)).ret.distance +
       (editDistance (X.extract (b + k) (b + L)) (B.drop v)).ret.distance ≤ e := by
@@ -132,7 +136,7 @@ theorem exists_split_window' {X B : List α} {b L e : ℕ} (hb : b + L ≤ X.len
   exact hs.trans hcB
 
 -- The error of appending a cut read: the new piece is charged against `X[a + L, b + L)`.
-theorem ed_append_cut_le (X Y W : List α) {a₀ a b k L : ℕ} (h1 : a₀ ≤ a + L) (h2 : a ≤ b)
+private theorem ed_append_cut_le (X Y W : List α) {a₀ a b k L : ℕ} (h1 : a₀ ≤ a + L) (h2 : a ≤ b)
     (_hk : k ≤ L) :
     (editDistance (Y ++ W) (X.extract a₀ (b + L))).ret.distance ≤
       (editDistance Y (X.extract a₀ (a + L))).ret.distance +
@@ -145,7 +149,7 @@ theorem ed_append_cut_le (X Y W : List α) {a₀ a b k L : ℕ} (h1 : a₀ ≤ a
   omega
 
 -- The junction estimate from sharp windows.
-theorem dist_le_of_sharpWindows {X U V : List α} {p P q Q ℓ D σ lam : ℕ}
+private theorem dist_le_of_sharpWindows {X U V : List α} {p P q Q ℓ D σ lam : ℕ}
     (hsharp : SharpWindows ℓ D X) (h1 : p + ℓ ≤ P) (h2 : P ≤ p + 2 * ℓ) (h3 : q + ℓ ≤ Q)
     (h4 : Q ≤ q + 2 * ℓ) (h5 : P ≤ X.length) (h6 : Q ≤ X.length)
     (h7 : Nat.dist p q + Nat.dist P Q ≤ D)
@@ -159,14 +163,15 @@ theorem dist_le_of_sharpWindows {X U V : List α} {p P q Q ℓ D σ lam : ℕ}
   omega
 
 -- The two-cut split of a read: its last `m` letters and its prefix up to `x`.
-theorem exists_twoCut {X B : List α} {b L m e x : ℕ} (hb : b + L ≤ X.length) (_hmL : m ≤ L)
+private theorem exists_twoCut {X B : List α} {b L m e x : ℕ} (hb : b + L ≤ X.length) (_hmL : m ≤ L)
     (hcB : (editDistance (X.extract b (b + L)) B).ret.distance ≤ e) (hx1 : b ≤ x)
     (hx2 : x + m + e ≤ b + L) :
     ∃ sB v₀ : ℕ, sB ≤ b + L ∧ v₀ ≤ B.length ∧
       (editDistance (X.extract sB (b + L)) (B.drop (B.length - m))).ret.distance +
         (editDistance (B.take v₀) (X.extract b x)).ret.distance ≤ e := by
   have hlenB : L ≤ B.length + e := by
-    have h1 := length_le_length_add_ed (X.extract b (b + L)) B
+    have h1 := length_le_length_add_editDistance B (X.extract b (b + L))
+    rw [editDistance_comm] at h1
     have h2 : (X.extract b (b + L)).length = L := by
       rw [length_extract_of_le (X := X) (by omega) hb]; omega
     omega
@@ -174,7 +179,9 @@ theorem exists_twoCut {X B : List α} {b L m e x : ℕ} (hb : b + L ≤ X.length
   have hlsB : (X.extract (b + k₁) (b + L)).length = L - k₁ := by
     rw [length_extract_of_le (X := X) (by omega) hb]; omega
   have hBsufl : (B.drop (B.length - m)).length = m := by rw [List.length_drop]; omega
-  have hσBlen := length_le_length_add_ed (X.extract (b + k₁) (b + L)) (B.drop (B.length - m))
+  have hσBlen := length_le_length_add_editDistance (B.drop (B.length - m))
+    (X.extract (b + k₁) (b + L))
+  rw [editDistance_comm] at hσBlen
   rw [hlsB, hBsufl] at hσBlen
   have hcut : x - b ≤ k₁ := by omega
   obtain ⟨v₀, hv₀, hs2⟩ := exists_split_le (B.take (B.length - m)) (X.extract b (b + k₁)) (x - b)
@@ -186,7 +193,8 @@ theorem exists_twoCut {X B : List α} {b L m e x : ℕ} (hb : b + L ≤ X.length
   exact ⟨b + k₁, v₀, by omega, by omega, by omega⟩
 
 -- Ranges for the adaptive cut.
-theorem cut_ranges {X A B : List α} {m τ v b k : ℕ} (hAm : m ≤ A.length) (hBm : m ≤ B.length)
+private theorem cut_ranges {X A B : List α} {m τ v b k : ℕ} (hAm : m ≤ A.length)
+    (hBm : m ≤ B.length)
     (hc : overlapCost m A B ≤ τ) (hvB : v ≤ B.length) (hbk : b + k ≤ X.length)
     (hvmin : ∀ v' ≤ B.length, (editDistance (A.drop (A.length - m)) (B.take v)).ret.distance ≤
       (editDistance (A.drop (A.length - m)) (B.take v')).ret.distance) :
@@ -195,25 +203,27 @@ theorem cut_ranges {X A B : List α} {m τ v b k : ℕ} (hAm : m ≤ A.length) (
   have hAsufl : (A.drop (A.length - m)).length = m := by rw [List.length_drop]; omega
   constructor
   · have h1 := hvmin m hBm
-    have l1 := length_le_length_add_ed (A.drop (A.length - m)) (B.take v)
-    have l2 := length_le_length_add_ed' (A.drop (A.length - m)) (B.take v)
+    have l1 := length_le_length_add_editDistance (B.take v) (A.drop (A.length - m))
+    rw [editDistance_comm] at l1
+    have l2 := length_le_length_add_editDistance (A.drop (A.length - m)) (B.take v)
     rw [hAsufl, List.length_take, Nat.min_eq_left hvB] at l1 l2
     unfold overlapCost at hc
     simp only [Nat.dist]
     omega
-  · have l1 := length_le_length_add_ed (X.extract b (b + k)) (B.take v)
-    have l2 := length_le_length_add_ed' (X.extract b (b + k)) (B.take v)
+  · have l1 := length_le_length_add_editDistance (B.take v) (X.extract b (b + k))
+    rw [editDistance_comm] at l1
+    have l2 := length_le_length_add_editDistance (X.extract b (b + k)) (B.take v)
     rw [length_extract_of_le (X := X) (by omega) hbk, List.length_take,
       Nat.min_eq_left hvB] at l1 l2
     simp only [Nat.dist]
     omega
 
-theorem dist_le_iff_two_sided {x y c : ℕ} : Nat.dist x y ≤ c ↔ x ≤ y + c ∧ y ≤ x + c := by
+private theorem dist_le_iff_two_sided {x y c : ℕ} : Nat.dist x y ≤ c ↔ x ≤ y + c ∧ y ≤ x + c := by
   simp only [Nat.dist]
   omega
 
 -- The index arithmetic of one adaptive step.
-theorem cut_side {n L m m' e τ ℓ D a b sA σA k v lam : ℕ} (hb : b + L ≤ n)
+private theorem cut_side {n L m m' e τ ℓ D a b sA σA k v lam : ℕ} (hb : b + L ≤ n)
     (hL2 : 2 * m + m' + e + 1 ≤ L) (hm' : m' ≤ m) (hd1 : a + L - m < b + m')
     (hd2 : b < a + L - m + m') (hℓ1 : ℓ + τ + e ≤ m) (hℓ2 : m + τ + e ≤ 2 * ℓ)
     (hD : 2 * m' + τ + 2 * e ≤ D) (hvm1 : m ≤ v + τ) (hvm2 : v ≤ m + τ) (hkv1 : k ≤ v + lam)
@@ -234,7 +244,7 @@ theorem cut_side {n L m m' e τ ℓ D a b sA σA k v lam : ℕ} (hb : b + L ≤ 
 -- **One adaptive step**, for a current read `A` starting at `a` and an accepted read `B`
 -- starting at `b`, cut at a minimizing position `v`: `B` advances by more than `L - m - m'`
 -- and the potential `ed + 2 σ` grows by at most `3 e`.
-theorem cut_step {X A B Y : List α} {n L m e a b v m' τ ℓ D sA σA a₀ : ℕ}
+private theorem cut_step {X A B Y : List α} {n L m e a b v m' τ ℓ D sA σA a₀ : ℕ}
     (hX : X.length = n) (ha : a + L ≤ n) (hb : b + L ≤ n) (hmL : m ≤ L)
     (hcA : (editDistance (X.extract a (a + L)) A).ret.distance ≤ e)
     (hcB : (editDistance (X.extract b (b + L)) B).ret.distance ≤ e)
@@ -250,8 +260,10 @@ theorem cut_step {X A B Y : List α} {n L m e a b v m' τ ℓ D sA σA a₀ : �
       sB ≤ b + L ∧ σB ≤ e ∧ a + (L - m - m') < b ∧
       (editDistance (Y ++ B.drop v) (X.extract a₀ (b + L))).ret.distance + 2 * σB ≤
         (editDistance Y (X.extract a₀ (a + L))).ret.distance + 2 * σA + 3 * e := by
-  have hlA := length_le_length_add_ed (X.extract a (a + L)) A
-  have hlB := length_le_length_add_ed (X.extract b (b + L)) B
+  have hlA := length_le_length_add_editDistance A (X.extract a (a + L))
+  rw [editDistance_comm] at hlA
+  have hlB := length_le_length_add_editDistance B (X.extract b (b + L))
+  rw [editDistance_comm] at hlB
   rw [length_extract_of_le (X := X) (by omega) (by omega)] at hlA hlB
   have hAm : m ≤ A.length := by omega
   have hBm : m ≤ B.length := by omega
@@ -259,8 +271,9 @@ theorem cut_step {X A B Y : List α} {n L m e a b v m' τ ℓ D sA σA a₀ : �
   obtain ⟨k, hk, hs3⟩ := exists_split_window' (by omega) hcB v
   obtain ⟨hvm, hkv⟩ := cut_ranges (X := X) (b := b) (k := k) hAm hBm hc hvB (by omega) hvmin
   have hsAm : Nat.dist (a + L - sA) m ≤ σA := by
-    have l1 := length_le_length_add_ed (X.extract sA (a + L)) (A.drop (A.length - m))
-    have l2 := length_le_length_add_ed' (X.extract sA (a + L)) (A.drop (A.length - m))
+    have l1 := length_le_length_add_editDistance (A.drop (A.length - m)) (X.extract sA (a + L))
+    rw [editDistance_comm] at l1
+    have l2 := length_le_length_add_editDistance (X.extract sA (a + L)) (A.drop (A.length - m))
     have hAsufl : (A.drop (A.length - m)).length = m := by rw [List.length_drop]; omega
     rw [length_extract_of_le (X := X) hsAle (by omega), hAsufl] at l1 l2
     simp only [Nat.dist]
@@ -294,7 +307,7 @@ theorem cut_step {X A B Y : List α} {n L m e a b v m' τ ℓ D sA σA a₀ : �
   linarith only [hjunc, hup, herr, hs12, hs3, hσA]
 
 -- **The adaptive extension invariant.**
-theorem extendRightCut_spec (hLn : L ≤ n) (hmL : m ≤ L)
+private theorem extendRightCut_spec (hLn : L ≤ n) (hmL : m ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) {m' s τ ℓ D g : ℕ} (hL2 : 2 * m + m' + e + 1 ≤ L) (hm' : m' ≤ m)
     (hsep : Separated m' s X) (hs : τ + 4 * e ≤ s) (hsharp : SharpWindows ℓ D X)
@@ -363,7 +376,7 @@ theorem extendRightCut_spec (hLn : L ≤ n) (hmL : m ≤ L)
 -- **The adaptive decoder bound.** With dense starts, separated windows and sharp windows, the
 -- adaptive-cut decoder output `Y` satisfies
 -- `(L - m - m') ed (X, Y) ≤ (L - m - m') (2 (L + g) + 3 e) + 3 e n`.
-theorem cutDecoder_spec (hLn : L ≤ n) (hmL : m ≤ L)
+private theorem cutDecoder_spec (hLn : L ≤ n) (hmL : m ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) {m' s τ ℓ D g : ℕ} (hL2 : 2 * m + m' + e + 1 ≤ L) (hm' : m' ≤ m)
     (hsep : Separated m' s X) (hs : τ + 4 * e ≤ s) (hsharp : SharpWindows ℓ D X)

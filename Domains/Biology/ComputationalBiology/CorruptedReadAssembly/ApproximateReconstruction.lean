@@ -7,7 +7,9 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.FactorNearThree
+public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.ConstantFactor
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.FactorNearThree
 
 /-!
 # Approximate reconstruction from reads with bounded edit errors
@@ -41,12 +43,15 @@ with decidable equality.
 
 The Lean proof derives the reconstruction bound here, using a separately proved
 overlapping-window estimate and an adaptive cut. Part (1) holds with `C = 4096` and `C̄ = 1`, and
-part (2) with `C̄ = 2`, `C' = 2` and `ε₀ = min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`. Both
-decoders start from a received read that no other read precedes and extend it to the right with
-reads whose first letters match the current read's last letters; the second cuts each accepted
-read where its prefix best matches. The analysis uses dense read starts, obtained from the
-coverage number by a second-moment bound, and estimates for separated and for overlapping
-windows of a uniform word, obtained by counting letter coincidences.
+part (2) with `C̄ = 2`, `C' = 2` and `ε₀ = min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`. For a
+window length `m` and a threshold `τ`, both decoders accept a received read after the current
+one when its first `m` letters are within edit distance `τ` of the current read's last `m`
+letters. They start from a received read that no received read precedes in this sense and
+extend it to the right; the second decoder cuts each accepted read where its prefix is closest
+in edit distance to the current read's last `m` letters. The analysis uses dense read starts,
+obtained from the coverage number by a second-moment bound, and estimates for separated and for
+overlapping windows of a uniform word, obtained by counting letter coincidences. The supporting
+declarations are private to the modules of this folder.
 
 Source: S. Ganguly, E. Mossel and M. Z. Rácz, "Sequence assembly from corrupted shotgun reads",
 arXiv:1601.07086 (2016), Section 3 (Theorems 3.2 and 3.3), proved in Section 4.

@@ -7,7 +7,10 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.Probability
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.DenseStarts
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.GreedyDecoder
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.Probability
 
 /-!
 # Approximate reconstruction with a constant factor
@@ -20,7 +23,8 @@ alphabet, this gives the first part of the approximate reconstruction theorem wi
 and `C̄ = 1`. The proof is derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -29,12 +33,12 @@ open Finset Cslib.Algorithms.Lean
 variable {α : Type*}
 
 -- The decoder used for a constant approximation factor.
-noncomputable def constantFactorDecoder [DecidableEq α] (ε : ℝ) (L n : ℕ) :
+private noncomputable def constantFactorDecoder [DecidableEq α] (ε : ℝ) (L n : ℕ) :
     Multiset (List α) → List α :=
   greedyDecoder (n + 1) (512 * ⌊ε * L⌋₊ + 368) (28 * ⌊ε * L⌋₊ + 22)
 
 -- The error arithmetic of the constant-factor decoder.
-theorem ed_le_of_mul_le {L n e d : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 4096)
+private theorem ed_le_of_mul_le {L n e d : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 4096)
     (heL : (e : ℝ) ≤ ε * L) (hεL : 736 ≤ ε * L) (h3 : 3 * (L : ℝ) + 22 ≤ ε * n)
     (h4m : 4 * (512 * e + 368) ≤ L)
     (hmul : (L - 2 * (512 * e + 368)) * d ≤
@@ -91,7 +95,7 @@ theorem ed_le_of_mul_le {L n e d : ℕ} {ε : ℝ} (hε : 0 < ε) (hε1 : ε ≤
 -- **Success of the constant-factor decoder at one sequence length.** Under explicit size
 -- conditions, the constant-factor decoder succeeds with approximation factor `4096` with
 -- probability at least `1 - δ`.
-theorem one_sub_le_prob_succeeds_greedy [Fintype α] [DecidableEq α] [Nonempty α]
+private theorem one_sub_le_prob_succeeds_greedy [Fintype α] [DecidableEq α] [Nonempty α]
     (hk : 2 ≤ Fintype.card α) {n L N : ℕ} {ε δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 4096)
     (hδ : 0 < δ) (hδ1 : δ < 1) (hL1 : 1 ≤ L) (h7 : 7 * L ≤ n) (hεL : 736 ≤ ε * L)
     (h3 : 3 * (L : ℝ) + 22 ≤ ε * n)
@@ -193,7 +197,7 @@ theorem one_sub_le_prob_succeeds_greedy [Fintype α] [DecidableEq α] [Nonempty 
 open Filter Topology
 
 -- The read length tends to infinity.
-theorem tendsto_readLength_atTop {Lbar : ℝ} (hL : 0 < Lbar) :
+private theorem tendsto_readLength_atTop {Lbar : ℝ} (hL : 0 < Lbar) :
     Tendsto (fun n : ℕ => (readLength Lbar n : ℝ)) atTop atTop := by
   have hlog : Tendsto (fun n : ℕ => Real.log n) atTop atTop :=
     Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
@@ -205,7 +209,7 @@ theorem tendsto_readLength_atTop {Lbar : ℝ} (hL : 0 < Lbar) :
   linarith
 
 -- `L² / n → 0` for the read length `L = ⌊L̄ ln n⌋₊`.
-theorem tendsto_readLength_sq_div {Lbar : ℝ} (hL : 0 < Lbar) :
+private theorem tendsto_readLength_sq_div {Lbar : ℝ} (hL : 0 < Lbar) :
     Tendsto (fun n : ℕ => (readLength Lbar n : ℝ) ^ 2 / n) atTop (𝓝 0) := by
   have h := (Real.tendsto_pow_log_div_mul_add_atTop 1 0 2 one_ne_zero).comp
     tendsto_natCast_atTop_atTop
@@ -224,7 +228,7 @@ theorem tendsto_readLength_sq_div {Lbar : ℝ} (hL : 0 < Lbar) :
   exact div_le_div_of_nonneg_right hsq (Nat.cast_nonneg n)
 
 -- `n ≤ 4 ^ k` once `ln n ≤ k`.
-theorem natCast_le_four_pow {n k : ℕ} (hn : 1 ≤ n) (h : Real.log n ≤ k) :
+private theorem natCast_le_four_pow {n k : ℕ} (hn : 1 ≤ n) (h : Real.log n ≤ k) :
     (n : ℝ) ≤ 4 ^ k := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn
   calc (n : ℝ) = Real.exp (Real.log n) := (Real.exp_log hn0).symm
@@ -235,7 +239,7 @@ theorem natCast_le_four_pow {n k : ℕ} (hn : 1 ≤ n) (h : Real.log n ≤ k) :
 
 -- The separation failure term: `n² / 2^{32 e + 23} ≤ δ / 2` once `ln n ≤ e + 2` and
 -- `2 / δ < 2^{E₀}` with `E₀ ≤ e`.
-theorem fail_term1_le {n e E₀ : ℕ} {δ : ℝ} (hδ : 0 < δ) (hn1 : 1 ≤ n)
+private theorem fail_term1_le {n e E₀ : ℕ} {δ : ℝ} (hδ : 0 < δ) (hn1 : 1 ≤ n)
     (hlog : Real.log n ≤ (e + 2 : ℕ)) (heE : E₀ ≤ e) (hE₀ : 2 / δ < 2 ^ E₀) :
     (n : ℝ) ^ 2 / 2 ^ (32 * e + 23) ≤ δ / 2 := by
   have hn0 : (0 : ℝ) < n := by exact_mod_cast hn1
@@ -270,7 +274,7 @@ theorem fail_term1_le {n e E₀ : ℕ} {δ : ℝ} (hδ : 0 < δ) (hn1 : 1 ≤ n)
 
 -- The dense-start failure term: at most `δ / 2` once `14 L ≤ n` and
 -- `L² / n ≤ (1 - δ)² / (16 δ)`.
-theorem fail_term2_le {n L e : ℕ} {δ c : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (hn1 : 1 ≤ n)
+private theorem fail_term2_le {n L e : ℕ} {δ c : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) (hn1 : 1 ≤ n)
     (h14 : 14 * L ≤ n) (h2 : (L : ℝ) ^ 2 / n ≤ c) (hc3 : c ≤ (1 - δ) ^ 2 / (16 * δ)) :
     4 * (L : ℝ) ^ 2 * δ ^ 2 /
       ((1 - δ) ^ 2 * ((6 * e + 6 : ℕ) : ℝ) * ((n - L + 1 : ℕ) : ℝ)) ≤ δ / 2 := by
@@ -309,7 +313,7 @@ theorem fail_term2_le {n L e : ℕ} {δ c : ℝ} (hδ : 0 < δ) (hδ1 : δ < 1) 
     _ = δ / 2 * ((1 - δ) ^ 2 * ((6 * e + 6 : ℕ) : ℝ) * ((n - L + 1 : ℕ) : ℝ)) := by ring
 
 -- `ln n ≤ ⌊ε L⌋₊ + 2` for the read length `L = ⌊L̄ ln n⌋₊` when `ε L̄ > 1` and `ε ≤ 1`.
-theorem log_le_floor_add_two {n : ℕ} {ε Lbar : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
+private theorem log_le_floor_add_two {n : ℕ} {ε Lbar : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1)
     (hεLbar : 1 < ε * Lbar) :
     Real.log n ≤ (⌊ε * readLength Lbar n⌋₊ + 2 : ℕ) := by
   have hLlog := Nat.lt_floor_add_one (Lbar * Real.log n)
@@ -326,7 +330,7 @@ theorem log_le_floor_add_two {n : ℕ} {ε Lbar : ℝ} (hε : 0 < ε) (hε1 : ε
 -- **Constant factor.** For an alphabet of at least two letters, `ε ≤ 1/4096`, `L̄ > 1/ε`,
 -- `δ ∈ (0, 1)` and `N_cov / ε < N n` for all large `n`, the constant-factor decoder is an
 -- approximate reconstruction algorithm with approximation factor `4096`.
-theorem isApproxReconstruction_constantFactor [Fintype α] [DecidableEq α] [Nonempty α]
+private theorem isApproxReconstruction_constantFactor [Fintype α] [DecidableEq α] [Nonempty α]
     (hk : 2 ≤ Fintype.card α) {ε Lbar δ : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 4096)
     (hL : 1 / ε < Lbar) (hδ : 0 < δ) (hδ1 : δ < 1) {N : ℕ → ℕ}
     (hN : ∀ᶠ n in atTop, (coverageNumber n (readLength Lbar n) δ : ℝ) / ε < N n) :
@@ -392,7 +396,7 @@ theorem isApproxReconstruction_constantFactor [Fintype α] [DecidableEq α] [Non
 universe u
 
 -- **Part (1) of the approximate reconstruction theorem**, with `C = 4096` and `C̄ = 1`.
-theorem approximateReconstruction_constantFactor :
+private theorem approximateReconstruction_constantFactor :
     ∃ C Cbar : ℕ → ℝ, ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α], ∀ ε : ℝ,
       0 < ε → ∀ Lbar : ℝ, Cbar (Fintype.card α) / ε < Lbar → ∀ δ : ℝ, 0 < δ → ∀ N : ℕ → ℕ,
       (∀ᶠ n in atTop, (coverageNumber n (readLength Lbar n) δ : ℝ) / ε < N n) →

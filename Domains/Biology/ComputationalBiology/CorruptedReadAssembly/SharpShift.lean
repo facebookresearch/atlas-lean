@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.EditWindows
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
 
 /-!
 # Overlapping windows of a uniform word
@@ -21,7 +22,8 @@ with itself, and words satisfying such a family of chained letter equations are 
 estimate is derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -31,7 +33,7 @@ variable {α : Type*}
 
 -- Words satisfying `t` equations `x (E k) = x (L k)` with `E k < L k` and `L` injective.
 open scoped Classical in
-theorem card_filter_forall_eq_le_of_lt [Fintype α] {n t : ℕ}
+private theorem card_filter_forall_eq_le_of_lt [Fintype α] {n t : ℕ}
     (E L : Fin t → Fin n) (hEL : ∀ k, E k < L k) (hL : Function.Injective L) :
     (univ.filter fun x : Fin n → α => ∀ k, x (E k) = x (L k)).card ≤
       Fintype.card α ^ (n - t) := by
@@ -61,7 +63,7 @@ theorem card_filter_forall_eq_le_of_lt [Fintype α] {n t : ℕ}
     _ = Fintype.card α ^ (n - t) := by
         rw [card_univ, Fintype.card_fun, Fintype.card_coe, card_compl, Fintype.card_fin, hSc]
 
-theorem getElem?_extract_of_lt (X : List α) {p P i : ℕ} (hi : i < P - p) :
+private theorem getElem?_extract_of_lt (X : List α) {p P i : ℕ} (hi : i < P - p) :
     (X.extract p P)[i]? = X[p + i]? := by
   simp [List.extract_eq_take_drop, hi, List.getElem?_drop]
 
@@ -69,7 +71,7 @@ theorem getElem?_extract_of_lt (X : List α) {p P i : ℕ} (hi : i < P - p) :
 -- `X[q, Q)` are at edit distance less than `(q - p) + (Q - P)`, then some increasing family of
 -- at least `P - p + 1 - ((q - p) + (Q - P))` pairs of positions `(p + i, q + j)` with
 -- `p + i ≠ q + j` carries equal letters.
-theorem exists_coincidences [DecidableEq α] (X : List α) {p q P Q : ℕ} (hpq : p ≤ q)
+private theorem exists_coincidences [DecidableEq α] (X : List α) {p q P Q : ℕ} (hpq : p ≤ q)
     (hqP : q ≤ P) (hPQ : P ≤ Q) (hQ : Q ≤ X.length)
     (hlt : (editDistance (X.extract p P) (X.extract q Q)).ret.distance < (q - p) + (Q - P)) :
     ∃ ps : List (ℕ × ℕ), P - p + 1 - ((q - p) + (Q - P)) ≤ ps.length ∧
@@ -93,7 +95,7 @@ theorem exists_coincidences [DecidableEq α] (X : List α) {p q P Q : ℕ} (hpq 
 
 -- The nontrivial-coincidence event for a pair of `M`-subsets of window positions.
 open scoped Classical in
-noncomputable def coincidenceEvent [Fintype α] (n p q M : ℕ) (IJ : Finset ℕ × Finset ℕ) :
+private noncomputable def coincidenceEvent [Fintype α] (n p q M : ℕ) (IJ : Finset ℕ × Finset ℕ) :
     Finset (Fin n → α) :=
   if h1 : IJ.1.card = M then
     if h2 : IJ.2.card = M then
@@ -105,7 +107,7 @@ noncomputable def coincidenceEvent [Fintype α] (n p q M : ℕ) (IJ : Finset ℕ
     else ∅
   else ∅
 
-theorem card_coincidenceEvent_le [Fintype α] {n p q P Q M : ℕ} (hP : P ≤ n) (hQ : Q ≤ n)
+private theorem card_coincidenceEvent_le [Fintype α] {n p q P Q M : ℕ} (hP : P ≤ n) (hQ : Q ≤ n)
     {IJ : Finset ℕ × Finset ℕ} (hI : IJ.1 ⊆ range (P - p)) (hJ : IJ.2 ⊆ range (Q - q)) :
     (coincidenceEvent (α := α) n p q M IJ).card ≤ Fintype.card α ^ (n - M) := by
   classical
@@ -165,7 +167,7 @@ theorem card_coincidenceEvent_le [Fintype α] {n p q P Q M : ℕ} (hP : P ≤ n)
 -- and `[q, Q)` are at edit distance less than `(q - p) + (Q - P)` number at most
 -- `C(P - p, M) C(Q - q, M) |α|^{n - M}` with `M = P - p + 1 - ((q - p) + (Q - P))`.
 open scoped Classical in
-theorem card_filter_ed_lt_shift_le [Fintype α] [DecidableEq α] {n p q P Q : ℕ}
+private theorem card_filter_ed_lt_shift_le [Fintype α] [DecidableEq α] {n p q P Q : ℕ}
     (hpq : p ≤ q) (hqP : q ≤ P) (hPQ : P ≤ Q) (hQ : Q ≤ n) :
     (univ.filter fun x : Fin n → α =>
         (editDistance ((List.ofFn x).extract p P) ((List.ofFn x).extract q Q)).ret.distance <
@@ -240,14 +242,14 @@ theorem card_filter_ed_lt_shift_le [Fintype α] [DecidableEq α] {n p q P Q : �
         simp only [A, B, card_powersetCard, card_range]
 
 -- Binomials increase up to the middle.
-theorem choose_le_choose_of_le_half {n r J : ℕ} (hrJ : r ≤ J) (hJ : J ≤ n / 2) :
+private theorem choose_le_choose_of_le_half {n r J : ℕ} (hrJ : r ≤ J) (hJ : J ≤ n / 2) :
     n.choose r ≤ n.choose J := by
   induction J, hrJ using Nat.le_induction with
   | base => exact le_refl _
   | succ J hrJ ih => exact (ih (by omega)).trans (Nat.choose_le_succ_of_lt_half_left (by omega))
 
 -- `C(N, J) ≤ (3K)^J` when `N ≤ K J`.
-theorem choose_le_three_mul_pow {N J K : ℕ} (hNJ : N ≤ K * J) :
+private theorem choose_le_three_mul_pow {N J K : ℕ} (hNJ : N ≤ K * J) :
     N.choose J ≤ (3 * K) ^ J := by
   rcases Nat.eq_zero_or_pos J with hJ | hJ
   · subst hJ; simp
@@ -265,13 +267,13 @@ theorem choose_le_three_mul_pow {N J K : ℕ} (hNJ : N ≤ K * J) :
 
 -- Windows of `X` whose lengths lie in `[ℓ, 2 ℓ]` and whose ends differ by at most `D` in total
 -- are at edit distance exactly the sum of the differences of their ends.
-def SharpWindows [DecidableEq α] (ℓ D : ℕ) (X : List α) : Prop :=
+private def SharpWindows [DecidableEq α] (ℓ D : ℕ) (X : List α) : Prop :=
   ∀ p P q Q : ℕ, p + ℓ ≤ P → P ≤ p + 2 * ℓ → q + ℓ ≤ Q → Q ≤ q + 2 * ℓ → P ≤ X.length →
     Q ≤ X.length → Nat.dist p q + Nat.dist P Q ≤ D →
     Nat.dist p q + Nat.dist P Q ≤ (editDistance (X.extract p P) (X.extract q Q)).ret.distance
 
 -- The shifted case suffices.
-theorem sharpWindows_of_shift [DecidableEq α] {ℓ D : ℕ} {X : List α} (hD : D ≤ ℓ)
+private theorem sharpWindows_of_shift [DecidableEq α] {ℓ D : ℕ} {X : List α} (hD : D ≤ ℓ)
     (h : ∀ p q P Q : ℕ, p ≤ q → q ≤ P → P ≤ Q → Q ≤ X.length → p + ℓ ≤ P → P ≤ p + 2 * ℓ →
       q + ℓ ≤ Q → Q ≤ q + 2 * ℓ → (q - p) + (Q - P) ≤ D →
       (q - p) + (Q - P) ≤ (editDistance (X.extract p P) (X.extract q Q)).ret.distance) :
@@ -279,8 +281,9 @@ theorem sharpWindows_of_shift [DecidableEq α] {ℓ D : ℕ} {X : List α} (hD :
   intro p P q Q h1 h2 h3 h4 h5 h6 h7
   have hu : (X.extract p P).length = P - p := length_extract_of_le (by omega) h5
   have hv : (X.extract q Q).length = Q - q := length_extract_of_le (by omega) h6
-  have l1 := length_le_length_add_ed (X.extract p P) (X.extract q Q)
-  have l2 := length_le_length_add_ed' (X.extract p P) (X.extract q Q)
+  have l1 := length_le_length_add_editDistance (X.extract q Q) (X.extract p P)
+  rw [editDistance_comm] at l1
+  have l2 := length_le_length_add_editDistance (X.extract p P) (X.extract q Q)
   rw [hu, hv] at l1 l2
   simp only [Nat.dist] at h7 ⊢
   rcases le_total p q with hpq | hpq <;> rcases le_total P Q with hPQ | hPQ
@@ -294,7 +297,7 @@ theorem sharpWindows_of_shift [DecidableEq α] {ℓ D : ℕ} {X : List α} (hD :
 
 -- The per-tuple bound with an exponential factor.
 open scoped Classical in
-theorem card_filter_ed_lt_shift_mul_le [Fintype α] [DecidableEq α] (h2 : 2 ≤ Fintype.card α)
+private theorem card_filter_ed_lt_shift_mul_le [Fintype α] [DecidableEq α] (h2 : 2 ≤ Fintype.card α)
     {n ℓ D J p q P Q : ℕ} (hpq : p ≤ q) (hqP : q ≤ P) (hPQ : P ≤ Q) (hQ : Q ≤ n)
     (h1 : p + ℓ ≤ P) (h1' : P ≤ p + 2 * ℓ) (h3' : Q ≤ q + 2 * ℓ)
     (hk : (q - p) + (Q - P) ≤ D) (hDJ : 2 * D ≤ J) (hJ : J ≤ ℓ) :
@@ -345,7 +348,7 @@ theorem card_filter_ed_lt_shift_mul_le [Fintype α] [DecidableEq α] (h2 : 2 ≤
 -- **Sharp windows.** Over an alphabet of at least two letters, the words of length `n` failing
 -- `SharpWindows ℓ D` number at most `(n + 1)^4 C(2ℓ, J)² |α|ⁿ / 2^{ℓ + 1 - D}` when `2 D ≤ J ≤ ℓ`.
 open scoped Classical in
-theorem card_filter_not_sharpWindows_mul_le [Fintype α] [DecidableEq α]
+private theorem card_filter_not_sharpWindows_mul_le [Fintype α] [DecidableEq α]
     (h2 : 2 ≤ Fintype.card α) {n ℓ D J : ℕ} (hDJ : 2 * D ≤ J) (hJ : J ≤ ℓ) :
     (univ.filter fun x : Fin n → α => ¬ SharpWindows ℓ D (List.ofFn x)).card *
       2 ^ (ℓ + 1 - D) ≤ (n + 1) ^ 4 * (((2 * ℓ).choose J) ^ 2 * Fintype.card α ^ n) := by

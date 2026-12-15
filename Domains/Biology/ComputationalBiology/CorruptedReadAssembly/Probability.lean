@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.GreedyDecoder
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.DenseStarts
 
 /-!
 # Coverage and union bounds for corrupted read assembly
@@ -18,7 +18,8 @@ condition has probability at least one minus the two failure fractions. The boun
 here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -27,7 +28,7 @@ open Finset
 variable {α : Type*}
 
 -- Some number of reads covers with probability at least `1 - δ`.
-theorem exists_le_coverProb {n L : ℕ} (hL : 1 ≤ L) (hLn : L ≤ n) {δ : ℝ} (hδ : 0 < δ) :
+private theorem exists_le_coverProb {n L : ℕ} (hL : 1 ≤ L) (hLn : L ≤ n) {δ : ℝ} (hδ : 0 < δ) :
     ∃ N, 1 - δ ≤ coverProb n L N := by
   classical
   set G := n - L + 1 with hG
@@ -98,13 +99,13 @@ theorem exists_le_coverProb {n L : ℕ} (hL : 1 ≤ L) (hLn : L ≤ n) {δ : ℝ
   nlinarith
 
 -- The coverage number attains coverage probability `1 - δ`.
-theorem le_coverProb_coverageNumber {n L : ℕ} (hL : 1 ≤ L) (hLn : L ≤ n) {δ : ℝ}
+private theorem le_coverProb_coverageNumber {n L : ℕ} (hL : 1 ≤ L) (hLn : L ≤ n) {δ : ℝ}
     (hδ : 0 < δ) : 1 - δ ≤ coverProb n L (coverageNumber n L δ) :=
   Nat.sInf_mem (s := {N | 1 - δ ≤ coverProb n L N}) (exists_le_coverProb hL hLn hδ)
 
 -- **Union bound for product events.** If every outcome whose sequence satisfies `P` and whose
 -- starts satisfy `Q` lies in `S`, then `prob S` is at least one minus the two failure fractions.
-theorem one_sub_add_le_prob [Fintype α] [Nonempty α] {n L N : ℕ}
+private theorem one_sub_add_le_prob [Fintype α] [Nonempty α] {n L N : ℕ}
     (S : Set (Outcome α n L N)) (P : (Fin n → α) → Prop) (Q : (Fin N → Fin (n - L + 1)) → Prop)
     [DecidablePred P] [DecidablePred Q] (h : ∀ ω : Outcome α n L N, P ω.1 → Q ω.2 → ω ∈ S) :
     1 - (((univ.filter fun x => ¬ P x).card : ℝ) / (Fintype.card α : ℝ) ^ n +

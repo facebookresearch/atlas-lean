@@ -7,15 +7,17 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.DenseStarts
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.DenseStarts
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.EditWindows
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
 
 /-!
 # A greedy decoder for corrupted reads
 
-The decoder starts from a received read that no other read precedes and extends it to the
-right: from the current read `r` it takes any received read `r'` whose first `m` letters are
-within edit distance `τ` of the last `m` letters of `r`, and appends `r'` without its first `m`
+The decoder starts from a received read `r₀` such that no received read has its last `m`
+letters within edit distance `τ` of the first `m` letters of `r₀`, and extends it to the right:
+from the current read `r` it takes any received read `r'` whose first `m` letters are within
+edit distance `τ` of the last `m` letters of `r`, and appends `r'` without its first `m`
 letters. On an outcome whose read starts are dense (`DenseStarts g`) and whose sequence has
 separated windows (`Separated m s` with `τ + 4 e ≤ s` and `4 e + 2 g ≤ τ`), every accepted read
 starts within `m` of where the current read ends minus `m`, each step adds at most `e + m` to the
@@ -25,7 +27,8 @@ corrupted read is compared with the true window through the bound of twice the c
 analysis is derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -34,16 +37,17 @@ open Finset Cslib.Algorithms.Lean
 variable {α : Type*} [DecidableEq α]
 
 -- The overlap cost: the last `m` letters of `r` against the first `m` letters of `r'`.
-def overlapCost (m : ℕ) (r r' : List α) : ℕ :=
+private def overlapCost (m : ℕ) (r r' : List α) : ℕ :=
   (editDistance (r.drop (r.length - m)) (r'.take m)).ret.distance
 
 open Classical in
 -- Some received read that overlaps `r` with cost at most `τ`, if any.
-noncomputable def nextRead (M : Multiset (List α)) (m τ : ℕ) (r : List α) : Option (List α) :=
+private noncomputable def nextRead (M : Multiset (List α)) (m τ : ℕ) (r : List α) :
+    Option (List α) :=
   if h : ∃ r' ∈ M, overlapCost m r r' ≤ τ then some (Classical.choose h) else none
 
 -- Extend `Y`, which ends with the read `r`, to the right at most `fuel` times.
-noncomputable def extendRight (M : Multiset (List α)) (m τ : ℕ) :
+private noncomputable def extendRight (M : Multiset (List α)) (m τ : ℕ) :
     ℕ → List α → List α → List α
   | 0, _, Y => Y
   | k + 1, r, Y =>
@@ -53,24 +57,24 @@ noncomputable def extendRight (M : Multiset (List α)) (m τ : ℕ) :
 
 open Classical in
 -- The greedy decoder: start from a read with no predecessor and extend it to the right.
-noncomputable def greedyDecoder (fuel m τ : ℕ) (M : Multiset (List α)) : List α :=
+private noncomputable def greedyDecoder (fuel m τ : ℕ) (M : Multiset (List α)) : List α :=
   if h : ∃ r₀ ∈ M, ∀ r ∈ M, τ < overlapCost m r r₀ then
     extendRight M m τ fuel (Classical.choose h) (Classical.choose h)
   else []
 
-theorem extendRight_zero (M : Multiset (List α)) (m τ : ℕ) (r Y : List α) :
+private theorem extendRight_zero (M : Multiset (List α)) (m τ : ℕ) (r Y : List α) :
     extendRight M m τ 0 r Y = Y := rfl
 
-theorem extendRight_succ_none {M : Multiset (List α)} {m τ k : ℕ} {r : List α}
+private theorem extendRight_succ_none {M : Multiset (List α)} {m τ k : ℕ} {r : List α}
     (h : nextRead M m τ r = none) (Y : List α) : extendRight M m τ (k + 1) r Y = Y := by
   simp only [extendRight, h]
 
-theorem extendRight_succ_some {M : Multiset (List α)} {m τ k : ℕ} {r r' : List α}
+private theorem extendRight_succ_some {M : Multiset (List α)} {m τ k : ℕ} {r r' : List α}
     (h : nextRead M m τ r = some r') (Y : List α) :
     extendRight M m τ (k + 1) r Y = extendRight M m τ k r' (Y ++ r'.drop m) := by
   simp only [extendRight, h]
 
-theorem nextRead_eq_none_iff {M : Multiset (List α)} {m τ : ℕ} {r : List α} :
+private theorem nextRead_eq_none_iff {M : Multiset (List α)} {m τ : ℕ} {r : List α} :
     nextRead M m τ r = none ↔ ∀ r' ∈ M, τ < overlapCost m r r' := by
   classical
   unfold nextRead
@@ -83,7 +87,7 @@ theorem nextRead_eq_none_iff {M : Multiset (List α)} {m τ : ℕ} {r : List α}
     by_contra hc
     exact h ⟨r', hr', not_lt.mp hc⟩
 
-theorem mem_and_le_of_nextRead_eq_some {M : Multiset (List α)} {m τ : ℕ} {r r' : List α}
+private theorem mem_and_le_of_nextRead_eq_some {M : Multiset (List α)} {m τ : ℕ} {r r' : List α}
     (h : nextRead M m τ r = some r') : r' ∈ M ∧ overlapCost m r r' ≤ τ := by
   classical
   unfold nextRead at h
@@ -97,7 +101,7 @@ section Analysis
 variable {X : List α} {n L N m e : ℕ} {T : Fin N → Fin (n - L + 1)} {r : Fin N → List α}
 
 -- The true suffix window of read `i` and its corrupted counterpart.
-theorem ed_suffix_window_le (hLn : L ≤ n) (hmL : m ≤ L)
+private theorem ed_suffix_window_le (hLn : L ≤ n) (hmL : m ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) (i : Fin N) :
     (editDistance ((r i).drop ((r i).length - m))
@@ -114,7 +118,7 @@ theorem ed_suffix_window_le (hLn : L ≤ n) (hmL : m ≤ L)
   exact h.trans (Nat.mul_le_mul_left 2 (hcor i))
 
 -- The true prefix window of read `i` and its corrupted counterpart.
-theorem ed_prefix_window_le (hLn : L ≤ n) (hmL : m ≤ L)
+private theorem ed_prefix_window_le (hLn : L ≤ n) (hmL : m ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) (i : Fin N) :
     (editDistance ((r i).take m) (X.extract (T i) (T i + m))).ret.distance ≤ 2 * e := by
@@ -128,7 +132,7 @@ theorem ed_prefix_window_le (hLn : L ≤ n) (hmL : m ≤ L)
   exact h.trans (Nat.mul_le_mul_left 2 (hcor i))
 
 -- Reads whose true windows are close pass the overlap test.
-theorem overlapCost_le_of_dist_lt (hLn : L ≤ n) (hmL : m ≤ L)
+private theorem overlapCost_le_of_dist_lt (hLn : L ≤ n) (hmL : m ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) {g : ℕ} (i i' : Fin N)
     (hd : Nat.dist (T i + L - m) (T i') < g) :
@@ -147,7 +151,7 @@ theorem overlapCost_le_of_dist_lt (hLn : L ≤ n) (hmL : m ≤ L)
   omega
 
 -- Reads that pass the overlap test have true windows within `m` of each other.
-theorem dist_lt_of_overlapCost_le (hLn : L ≤ n) (hmL : m ≤ L)
+private theorem dist_lt_of_overlapCost_le (hLn : L ≤ n) (hmL : m ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) {s τ : ℕ} (hsep : Separated m s X) (hs : τ + 4 * e ≤ s)
     (i i' : Fin N) (hc : overlapCost m (r i) (r i') ≤ τ) :
@@ -181,7 +185,7 @@ theorem dist_lt_of_overlapCost_le (hLn : L ≤ n) (hmL : m ≤ L)
 -- **The extension invariant.** With dense starts and separated windows, each step of
 -- `extendRight` adds at most `e + m` to the edit distance and advances the true start by more
 -- than `L - 2 m`; it stops only near the right end.
-theorem extendRight_spec (hLn : L ≤ n) (hmL : m ≤ L) (h2m : 2 * m + 1 ≤ L)
+private theorem extendRight_spec (hLn : L ≤ n) (hmL : m ≤ L) (h2m : 2 * m + 1 ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) {s τ g : ℕ} (hsep : Separated m s X) (hs : τ + 4 * e ≤ s)
     (hτ : 4 * e + 2 * g ≤ τ) (hdense : DenseStarts g T) (a C₀ : ℕ) :
@@ -255,7 +259,7 @@ theorem extendRight_spec (hLn : L ≤ n) (hmL : m ≤ L) (h2m : 2 * m + 1 ≤ L)
 
 -- **The decoder bound.** With dense starts and separated windows, the greedy decoder output
 -- `Y` satisfies `(L - 2 m) ed (X, Y) ≤ (L - 2 m) (2 (L + g) + e) + (e + m) n`.
-theorem greedyDecoder_spec (hLn : L ≤ n) (hmL : m ≤ L) (h2m : 2 * m + 1 ≤ L)
+private theorem greedyDecoder_spec (hLn : L ≤ n) (hmL : m ≤ L) (h2m : 2 * m + 1 ≤ L)
     (hcor : ∀ i, (editDistance (X.extract (T i) (T i + L)) (r i)).ret.distance ≤ e)
     (hX : X.length = n) {s τ g : ℕ} (hsep : Separated m s X) (hs : τ + 4 * e ≤ s)
     (hτ : 4 * e + 2 * g ≤ τ) (hdense : DenseStarts g T) (hg1 : 1 ≤ g)

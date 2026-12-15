@@ -7,8 +7,12 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpDecoder
-public import Domains.Biology.ComputationalBiology.CorruptedReadAssembly.ConstantFactor
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.DenseStarts
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.RandomWords
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.Probability
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.ConstantFactor
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpShift
+import all Domains.Biology.ComputationalBiology.CorruptedReadAssembly.SharpDecoder
 
 /-!
 # Approximate reconstruction with factor near 3
@@ -21,7 +25,8 @@ gives the second part of the approximate reconstruction theorem with `C̄ = 2` a
 proof is derived here.
 -/
 
-@[expose] public section
+-- The containing proof uses private declarations from this module through `import all`.
+set_option linter.privateModule false
 
 namespace Domains.Biology.ComputationalBiology.CorruptedReadAssembly
 
@@ -30,12 +35,12 @@ open Finset Cslib.Algorithms.Lean
 variable {α : Type*}
 
 -- The decoder used for a factor near 3.
-noncomputable def sharpDecoder [DecidableEq α] (ε : ℝ) (L n : ℕ) :
+private noncomputable def sharpDecoder [DecidableEq α] (ε : ℝ) (L n : ℕ) :
     Multiset (List α) → List α :=
   cutDecoder (n + 1) (134941 * ⌊ε * L⌋₊ + 97046) (28 * ⌊ε * L⌋₊ + 22)
 
 -- The error arithmetic of the factor-near-3 decoder.
-theorem ed_le_near_three {L n e d : ℕ} {ε C : ℝ} (hε : 0 < ε) (hC : 3 < C)
+private theorem ed_le_near_three {L n e d : ℕ} {ε C : ℝ} (hε : 0 < ε) (hC : 3 < C)
     (heL : (e : ℝ) ≤ ε * L) (hεη : 135453 * ε ≤ (C - 3) / (2 * (C + 3)))
     (hLη : 97414 ≤ (C - 3) / (2 * (C + 3)) * L)
     (hLn : 3 * (L : ℝ) ≤ (C - 3) / 2 * ε * n) (hm : 135453 * e + 97414 ≤ L)
@@ -95,7 +100,7 @@ theorem ed_le_near_three {L n e d : ℕ} {ε C : ℝ} (hε : 0 < ε) (hC : 3 < C
   exact le_of_mul_le_mul_left key hD0
 
 -- The sharp-window failure term: `(n + 1)^4 / 2^{91 D + 1} ≤ δ / 4`.
-theorem fail_term3_le {n e E₀ D : ℕ} {δ : ℝ} (hδ : 0 < δ) (hn1 : 1 ≤ n)
+private theorem fail_term3_le {n e E₀ D : ℕ} {δ : ℝ} (hδ : 0 < δ) (hn1 : 1 ≤ n)
     (hlog : Real.log n ≤ (e + 2 : ℕ)) (heE : E₀ ≤ e) (hE₀ : 4 / δ < 2 ^ E₀)
     (hD : 1054 * e + 758 ≤ D) :
     ((n : ℝ) + 1) ^ 4 / 2 ^ (91 * D + 1) ≤ δ / 4 := by
@@ -130,7 +135,7 @@ theorem fail_term3_le {n e E₀ D : ℕ} {δ : ℝ} (hδ : 0 < δ) (hn1 : 1 ≤ 
 
 -- **Success of the factor-near-3 decoder at one sequence length.**
 open scoped Classical in
-theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty α]
+private theorem one_sub_le_prob_succeeds_sharp [Fintype α] [DecidableEq α] [Nonempty α]
     (hk : 2 ≤ Fintype.card α) {n L N : ℕ} {ε δ C : ℝ} (hε : 0 < ε) (hε1 : ε ≤ 1 / 2 ^ 20)
     (hC : 3 < C) (hεη : 135453 * ε ≤ (C - 3) / (2 * (C + 3))) (hδ : 0 < δ) (hδ1 : δ < 1)
     (hL1 : 1 ≤ L) (h7 : 7 * L ≤ n) (hLbig : (2 : ℝ) ^ 19 ≤ L)
@@ -324,7 +329,7 @@ open Filter Topology
 -- **Factor near 3.** For an alphabet of at least two letters, `C > 3`, a small `ε`, `L̄ ≥ 2 / ε`,
 -- `δ ∈ (0, 1)` and `2 N_cov / ε ≤ N n` for all large `n`, the factor-near-3 decoder is an
 -- approximate reconstruction algorithm with approximation factor `C`.
-theorem isApproxReconstruction_nearThree [Fintype α] [DecidableEq α] [Nonempty α]
+private theorem isApproxReconstruction_nearThree [Fintype α] [DecidableEq α] [Nonempty α]
     (hk : 2 ≤ Fintype.card α) {C ε Lbar δ : ℝ} (hC : 3 < C) (hε : 0 < ε)
     (hε1 : ε ≤ 1 / 2 ^ 20) (hεη : 135453 * ε ≤ (C - 3) / (2 * (C + 3))) (hL : 2 / ε ≤ Lbar)
     (hδ : 0 < δ) (hδ1 : δ < 1) {N : ℕ → ℕ}
@@ -408,7 +413,7 @@ universe u
 
 -- **Part (2) of the approximate reconstruction theorem**, with `C̄ = 2`, `C' = 2` and
 -- `ε₀ = min (2⁻²⁰) ((C - 3) / (270906 (C + 3)))`.
-theorem approximateReconstruction_nearThree :
+private theorem approximateReconstruction_nearThree :
     ∃ Cbar : ℕ → ℝ, ∀ C : ℝ, 3 < C → ∃ ε₀ C' : ℕ → ℝ,
       ∀ (α : Type u) [Fintype α] [DecidableEq α] [Nonempty α],
       0 < ε₀ (Fintype.card α) ∧ ∀ ε : ℝ, 0 < ε → ε < ε₀ (Fintype.card α) →
