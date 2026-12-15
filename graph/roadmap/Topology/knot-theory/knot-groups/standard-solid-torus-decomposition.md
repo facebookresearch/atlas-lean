@@ -13,6 +13,7 @@ For the standard embedding of the common torus in $\mathbb R^3$, the first solid
 
 ## Depends on
 
+- [Topological space](../../topological-spaces/topological-space.md)
 - [Homeomorphism](../../topological-spaces/homeomorphism.md)
 
 ## Proof depends on
@@ -21,7 +22,7 @@ None.
 
 ## Expansion
 
-- Define the one-point compactification of a topological space (used without definition in Hatcher, *Algebraic Topology*, Section 1.2, Example 1.24).
+- Define the one-point compactification of a [topological space](../../topological-spaces/topological-space.md) (used without definition in Hatcher, *Algebraic Topology*, Section 1.2, Example 1.24).
 
 ## Sources
 
