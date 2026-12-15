@@ -19,7 +19,11 @@ undefined otherwise. With $x_i = (-1)^{a_i}$ and $y_i = (-1)^{b_i}$ for bit stri
 
 ## Proof depends on
 
-- [Gap orthogonality needs linear randomized communication](gap-orthogonality-needs-linear-communication.md)
+- [Reductions between Gap-Hamming Distance problems](reductions-between-gap-hamming-distance-problems.md)
+
+## Proof sketch
+
+Chakrabarti and Regev's Theorem 2.6 (Section 2.4) bounds, at every length $n$, the strict problem $\mathrm{GHD}_{n,n/2,\sqrt n}$ of the [reductions page](reductions-between-gap-hamming-distance-problems.md), which is $0$ when $\Delta \le n/2 - \sqrt n$ and $1$ when $\Delta > n/2 + \sqrt n$. Read through $\langle x, y \rangle = n - 2\Delta$, $\mathrm{GHD}_n$ is $+1$ when $\Delta \le n/2 - \sqrt n / 2$ and $-1$ when $\Delta \ge n/2 + \sqrt n / 2$. The strict problem's promise lies inside this one, and the two agree there with the answers renamed, so every protocol for $\mathrm{GHD}_n$ solves the strict problem and the bound carries over; this comparison of the two definitions is made here. Sherstov's Corollary gives the bound by another route, from [gap orthogonality](gap-orthogonality-needs-linear-communication.md), at the lengths $10n + 15\sqrt n$ with $n$ a square (Section 4, p. 205).
 
 ## Sources
 

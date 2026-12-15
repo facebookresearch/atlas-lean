@@ -22,7 +22,7 @@ In particular, at the gap $g = c_1\sqrt{n}$, of the order of the standard deviat
 
 ## Proof sketch
 
-Chakrabarti and Regev prove the bound for $\mathrm{GHD}_{n,n/2,g}$ of [the reductions page](reductions-between-gap-hamming-distance-problems.md) (Proposition 4.4), from the bound at gap $\sqrt n$ and part (2) of their Lemma 4.1.
+Chakrabarti and Regev bound the strict problem $\mathrm{GHD}_{n,n/2,h}$ of [the reductions page](reductions-between-gap-hamming-distance-problems.md) for integers $1 \le h \le n$ (Proposition 4.4, whose proof applies part (2) of their Lemma 4.1 to the bound at gap $\sqrt n$, their Theorem 2.6, and sets divisibility aside). The bound for $\mathrm{GHD}_{n, g}$ is derived here from theirs by comparing the definitions. For $0 < g \le n/4$ and $n$ large, put $h = \lceil g \rceil$. The promise of $\mathrm{GHD}_{n,n/2,h}$, $\Delta \le n/2 - h$ or $\Delta > n/2 + h$, lies inside that of $\mathrm{GHD}_{n, g}$, and the two agree there, so $R_{1/3}(\mathrm{GHD}_{n, g}) \ge R_{1/3}(\mathrm{GHD}_{n,n/2,h})$; moreover $h \le 2g$ when $g \ge 1$, and $\min(n, n^2/h^2) = n = \min(n, n^2/g^2)$ when $g < 1$. For $n/4 < g \le n/2$, and for small $n$, the bound asks for only a bounded number of bits, and one bit is needed, as both answers occur, at $\Delta = 0$ and at $\Delta = n$. The argument covers every $0 < g \le n/2$, so the theorem holds with $c_1 = 1$, in particular at $g = \sqrt n$.
 
 ## Sources
 
