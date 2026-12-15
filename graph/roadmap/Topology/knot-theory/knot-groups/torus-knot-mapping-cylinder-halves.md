@@ -10,6 +10,10 @@ $$
 
 - [The quotient-cylinder complex for two circle power maps](torus-knot-quotient-cylinder.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Hatcher, _Algebraic Topology_, Cambridge University Press, 2002, Section 1.2, Example 1.24.

@@ -11,6 +11,14 @@ $$
 
 For the standard embedding of the common torus in $\mathbb R^3$, the first solid torus is the compact region it bounds, and the second is the closure of the complementary region together with the point at infinity. The two core circles are $S^1\times\{0\}$ and $\{0\}\times S^1$. A meridional circle $\{x\}\times S^1$ bounds the disk $\{x\}\times D^2$ in the first solid torus, and a longitudinal circle $S^1\times\{y\}$ bounds the disk $D^2\times\{y\}$ in the second.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Hatcher, _Algebraic Topology_, Cambridge University Press, 2002, Section 1.2, Example 1.24.

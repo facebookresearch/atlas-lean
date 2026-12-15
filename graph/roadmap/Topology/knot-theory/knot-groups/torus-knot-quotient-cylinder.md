@@ -10,6 +10,14 @@ $$
 
 Write $[z,t]$ for the image of $(z,t)$ in $X_{m,n}$, and define $X_m$ and $X_n$ to be the images of $S^1\times[0,1/2]$ and $S^1\times[1/2,1]$, respectively.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Hatcher, _Algebraic Topology_, Cambridge University Press, 2002, Section 1.2, Example 1.24.
