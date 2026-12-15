@@ -17,28 +17,28 @@ $$
 
 The threshold $\beta > 1/2$ is sharp: Brown and Low (1996, Section 5) show that asymptotic equivalence fails for $\beta \le 1/2$ because discrete sampling at $i/n$ misses local spikes of width $o(1/n)$ that white noise detects.
 
-## Proof sketch
-
-Construct an intermediate piecewise-constant Gaussian experiment $\tilde{\mathcal{E}}_n$ by projecting the white noise path onto the $n$ uniform bins $I_{n,i} = [(i-1)/n, i/n]$ via $\bar{Y}_{n,i} = n \int_{I_{n,i}} dY_t \sim N(\bar{f}_{n,i}, \bar{\sigma}_{n,i}^2)$, where $\bar{f}_{n,i} = n \int_{I_{n,i}} f(t)\,dt$ and $\bar{\sigma}_{n,i}^2 = n \int_{I_{n,i}} \sigma(t)^2\,dt$. Comparing $\mathcal{E}_n$ with $\tilde{\mathcal{E}}_n$ via exact Hellinger / KL distance between independent Gaussians bounds $\Delta(\mathcal{E}_n, \tilde{\mathcal{E}}_n)$ by $O\bigl(\sqrt{\sum_{i=1}^n (f(i/n) - \bar{f}_{n,i})^2} + \sqrt{\sum_{i=1}^n (\sigma(i/n)^2 - \bar{\sigma}_{n,i}^2)^2}\bigr) = O(n^{1/2 - \min(\beta, 1)} + n^{1/2 - \min(\gamma, 1)}) \to 0$ for $\beta, \gamma > 1/2$. Meanwhile, comparing $\tilde{\mathcal{E}}_n$ to $\mathcal{G}_n$ reconstructs the orthogonal Brownian bridge increments inside each bin $I_{n,i}$ with zero mean, incurring total-variation error controlled by the $L^2$-projection residual $\sqrt{n \|f - \bar{f}_n\|_{L^2}^2} = O(n^{1/2 - \min(\beta, 1)}) \to 0$ via the Cameron–Martin formula.
-
 ## Expansion
 
-A good expansion breaks this high-level equivalence theorem into three prerequisite sub-results:
+The statement differs from the settled [Brown–Low asymptotic equivalence of homoscedastic Gaussian regression on a uniform design and white noise](brown-low-equivalence-for-homoscedastic-regression.md) in three clauses, and no source read states the theorem in the node's form. A good expansion adds a settled page for each of the following steps, or a source that states the node's theorem.
 
-1. *Bin-averaged white noise sufficiency and orthogonal Brownian bridge decomposition:* exact equivalence between observing the bin-averaged Gaussian vector $\bar{Y}_{n,i} = n\int_{(i-1)/n}^{i/n} dY_t$ and the full white noise path for piecewise-constant drifts on the uniform grid.
-2. *Hölder discretization $L^2$ error bound for $\beta > 1/2$:* uniform estimate $\sup_{f \in \Sigma(\beta, L, M)} n \|f - \bar{f}_n\|_{L^2([0,1])}^2 = O(n^{1 - 2\min(\beta, 1)}) \to 0$ and the matching variance discretization bound for $\gamma > 1/2$.
-3. *Cameron–Martin Hellinger/total-variation bound for shifted Gaussian white noise:* exact formula $d_{\mathrm{Hell}}(P_{f, \varepsilon}, P_{g, \varepsilon})^2 = 1 - \exp(-\frac{1}{8\varepsilon^2}\|(f - g)/\sigma\|_{L^2}^2)$ yielding global Le Cam convergence $\Delta(\mathcal{E}_n, \mathcal{G}_n) \to 0$.
+1. *Design points $i/n$.* The node samples at $i/n$; Brown and Low's deterministic scheme (1.1) with $H$ uniform samples at $i/(n+1)$.
+2. *Non-constant variance function.* The node lets $\sigma$ vary, Hölder of order $\gamma > 1/2$ with values in $[\sigma_{\min}, \sigma_{\max}]$. Brown and Low's Theorem 4.1 covers a non-constant $\sigma$ only under their condition (4.1), $\sigma^2$ absolutely continuous with $|\tfrac{d}{dt} \ln \sigma| \le C_1$, and its proof needs pages not yet written: mutual absolute continuity and the likelihood ratio of [white-noise laws with a variance function](white-noise-experiment-with-a-variance-function.md), their total-variation formula (2.2) for a non-constant variance function, the sufficiency and law of the weighted bin integrals (4.6)–(4.7), and the Hellinger distance between two normal laws (3.7). The step for product measures, (3.5) with (3.6), is item 3 of [Subadditivity and tensorization of Le Cam deficiency for product experiments](../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/product-experiment-deficiency-subadditivity.md). [Girsanov's theorem for bounded progressive drift](../../../stochastic-calculus/it-s-formula/girsanov-change-of-measure-for-bounded-drift.md) is a lead for the likelihood ratio.
+3. *Smoothness classes with $\beta \ge 1$.* [Hölder classes of exponent between one half and one satisfy Brown and Low's uniform smoothness condition](holder-classes-satisfy-the-uniform-smoothness-condition.md) covers exponents $1/2 < \alpha < 1$; the node's ball $\Sigma(\beta, L, M)$ with $\beta \ge 1$ needs a page showing that it satisfies the uniform smoothness condition (4.5).
+
+Leads: L. D. Brown and M. G. Low (1996), Theorem 4.1 and Remark 4.1; L. D. Brown, T. T. Cai, M. G. Low and C.-H. Zhang, "Asymptotic equivalence theory for nonparametric regression with random design", *Annals of Statistics* 30(3) (2002), 688–707, [DOI:10.1214/aos/1028674838](https://doi.org/10.1214/aos/1028674838); M. Reiß, "Asymptotic equivalence for nonparametric regression with multivariate and random design", *Annals of Statistics* 36(4) (2008), 1957–1982, [DOI:10.1214/07-AOS525](https://doi.org/10.1214/07-AOS525).
 
 ## Depends on
 
 - [Le Cam pseudometric and experiment types](../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/le-cam-pseudometric.md)
-- [Gaussian shift and white noise limit experiments](gaussian-shift-limit-experiment.md)
+- [Asymptotic equivalence of sequences of experiments](asymptotic-equivalence-of-experiments.md)
+- [Deterministic-design Gaussian nonparametric regression experiment](deterministic-design-gaussian-regression-experiment.md)
+- [Gaussian white-noise experiment with a variance function](white-noise-experiment-with-a-variance-function.md)
 
 ## Proof depends on
 
-- [Comparison of linear Gaussian experiments](../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/linear-gaussian-experiment-comparison.md)
+- [Brown–Low asymptotic equivalence of homoscedastic Gaussian regression on a uniform design and white noise](brown-low-equivalence-for-homoscedastic-regression.md)
+- [Hölder classes of exponent between one half and one satisfy Brown and Low's uniform smoothness condition](holder-classes-satisfy-the-uniform-smoothness-condition.md)
 - [Subadditivity and tensorization of Le Cam deficiency for product experiments](../../minimax-lower-bounds/comparison-of-statistical-experiments/le-cam-deficiency-and-torgersen-comparison/product-experiment-deficiency-subadditivity.md)
-- [Gaussian shift and white noise limit experiments](gaussian-shift-limit-experiment.md)
 
 ## Sources
 

@@ -6,6 +6,8 @@ Quantitative comparison of statistical experiments via one-sided Le Cam deficien
 - [Le Cam pseudometric and experiment types](le-cam-pseudometric.md)
 - [Triangle inequality and pseudometric property of Le Cam distance](deficiency-triangle-inequality-and-pseudometric.md)
 - [Le Cam's randomization criterion for epsilon-deficiency](le-cam-randomization-criterion.md)
+- [Le Cam distance between experiments on one sample space is at most the supremum of their total variation norms](le-cam-distance-on-one-sample-space-at-most-total-variation.md)
+- [A sufficient statistic gives an equivalent experiment](sufficient-statistic-gives-an-equivalent-experiment.md)
 - [Torgersen's zonoid and Lorenz-curve characterization for dichotomies](torgersen-zonoid-and-lorenz-curve-for-dichotomies.md)
 - [Comparison of linear Gaussian experiments](linear-gaussian-experiment-comparison.md)
 - [Comparison of scaled Poisson experiments](poisson-experiment-comparison.md)
