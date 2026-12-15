@@ -1,6 +1,6 @@
 # Positive spatial eigenvalues of a hinged unit beam
 
-Let $\lambda>0$ be real and put $\omega=\lambda^{1/4}>0$. A real function $X$, not identically zero, is a [spatial eigenfunction](hinged-spatial-eigenproblem.md) for $\lambda$ if and only if $\omega=n\pi$ for some integer $n\ge1$, and then $X$ is a nonzero scalar multiple of $x\mapsto\sin(n\pi x)$.
+Let $\lambda>0$ be real and put $\omega=\lambda^{1/4}>0$. Then $\lambda$ is a [spatial eigenvalue](hinged-spatial-eigenproblem.md) if and only if $\omega=n\pi$ for some integer $n\ge1$; in that case the spatial eigenfunctions for $\lambda$ are exactly the nonzero scalar multiples of $x\mapsto\sin(n\pi x)$.
 
 ## Depends on
 
@@ -17,4 +17,4 @@ Let $\lambda>0$ be real and put $\omega=\lambda^{1/4}>0$. A real function $X$, n
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.2, pp. 282–283, the eigenvalue calculation from the general solution to $\omega=n\pi$ on p. 283.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §5.2, p. 283.
