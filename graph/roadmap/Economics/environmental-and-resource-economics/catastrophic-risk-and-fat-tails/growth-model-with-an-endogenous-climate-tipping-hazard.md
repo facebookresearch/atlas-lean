@@ -20,4 +20,4 @@ when $H(P(\cdot))$ is integrable on every $[0, t]$ and $f_P$ and $W f_P$ are int
 
 ## Sources
 
-- F. van der Ploeg and A. de Zeeuw, "Climate tipping and economic growth: precautionary capital and the price of carbon", *Journal of the European Economic Association* 16(5):1577–1617, 2018, <https://doi.org/10.1093/jeea/jvx036>; author's accepted manuscript (Oxford repository, labelled accepted manuscript, third revision June 2017), read from page images: Section 2, equations (1)–(4) and footnote 9.
+- F. van der Ploeg and A. de Zeeuw, "Climate tipping and economic growth: precautionary capital and the price of carbon", *Journal of the European Economic Association* 16(5):1577–1617, 2018, <https://doi.org/10.1093/jeea/jvx036>; author's accepted manuscript (Oxford repository, labelled accepted manuscript, third revision June 2017), read from page images: Section 2, equations (1)–(4) and footnote 9, and the definition of the social cost of carbon in Section 3.
