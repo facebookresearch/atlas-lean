@@ -4,7 +4,7 @@ Let $\mathcal{X}$ be a finite-dimensional complex Euclidean space. For every uni
 
 ## Depends on
 
-- [Density matrices, pure states and reduced states](../../../QuantumInformation/quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
+- [Density matrices, pure states and reduced states](density-matrices-and-reduced-states.md)
 
 ## Proof depends on
 
@@ -16,4 +16,4 @@ $uu^*$ is positive semidefinite with trace $u^* u = 1$ and range spanned by $u$.
 
 ## Sources
 
-- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018, <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>: Section 2.1.2, "Pure states", equations (2.12) and (2.13) ("A quantum state $\rho \in \mathrm{D}(\mathcal{X})$ is said to be a pure state if it has rank equal to 1. Equivalently, $\rho$ is a pure state if there exists a unit vector $u \in \mathcal{X}$ such that $\rho = uu^*$", and "every pure state corresponds to an equivalence class of unit vectors, where $u$ and $v$ are equivalent if and only if $v = \alpha u$ for some choice of $\alpha \in \mathbb{C}$ with $\lvert \alpha \rvert = 1$").
+- J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018, <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>: Section 2.1.2, "Quantum states of registers", paragraph "Pure states", equations (2.12) and (2.13), p. 64 of the linked PDF ("A quantum state $\rho \in \mathrm{D}(\mathcal{X})$ is said to be a pure state if it has rank equal to 1. Equivalently, $\rho$ is a pure state if there exists a unit vector $u \in \mathcal{X}$ such that $\rho = uu^*$", and "every pure state corresponds to an equivalence class of unit vectors, where $u$ and $v$ are equivalent if and only if $v = \alpha u$ for some choice of $\alpha \in \mathbb{C}$ with $\lvert \alpha \rvert = 1$").
