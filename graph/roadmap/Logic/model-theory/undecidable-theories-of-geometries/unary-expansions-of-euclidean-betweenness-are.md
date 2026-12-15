@@ -13,11 +13,16 @@ This refutes a conjecture of Aiello and van Benthem.
 
 ## Proof depends on
 
-None.
+- [Labelled recurrence grids are uniformly interpretable in Euclidean Cartesian frames](labelled-recurrence-grids-are-interpretable-in-euclidean-cartesian-frames.md)
 
 ## Expansion
 
-The proof follows that of the [$\Sigma^0_1$-hardness theorem](unary-expansions-of-planar-betweenness-are.md), interpreting labeled recurrence grids instead of supergrids (Lemma 4.14), and reduces the complement of Harel's recurrent tiling problem, which is $\Sigma^1_1$-complete: does a tile set tile the quadrant with a designated tile occurring infinitely often in the first column? A complete expansion links pages for that $\Sigma^1_1$-completeness (Harel; Theorem 2.3 of the source) and for the interpretation of recurrence grids (Lemma 4.14).
+- Prove that the recurrent tiling problem, whether a tile set tiles $\mathbb N \times \mathbb N$ with a given tile occurring infinitely often in the first column, is [$\Sigma^1_1$-complete](../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md) (used without proof in Kuusisto, Meyers and Virtema, Theorem 2.3, citing Harel).
+- Prove that $t$-recurrent $T$-tilability of the grid is expressed by a first-order sentence $\varphi_{(t, T)}$, computable from $(t, T)$, on expansions of the recurrence grid (stated without proof in Kuusisto, Meyers and Virtema, Lemma 2.6).
+- Prove that $S$-labelled Cartesian frames with domain $\mathbb R^n$ are defined among the expansions $(\mathbb R^n, \beta, P, p_0, p_x, p_y)$ by a first-order sentence computable from $S$ (stated without proof in Kuusisto, Meyers and Virtema, Lemma 4.12).
+- Prove that a uniform interpretation $I$ of a class $\mathcal A$ in a class $\mathcal C$ satisfies, for every first-order sentence $\varphi$ of the vocabulary of $\mathcal A$: some structure of $\mathcal A$ satisfies $\varphi$ if and only if some structure of $\mathcal C$ satisfies $I(\varphi)$ (stated without proof in Kuusisto, Meyers and Virtema, Lemma 2.1).
+- Prove that $(t, T)$ is a positive instance of the recurrent tiling problem if and only if some expansion of $(\mathbb R^n, \beta)$ to the vocabulary $\{\beta, P, p_0, p_x, p_y\}$ satisfies $\varphi^T_{\mathrm{Cf}} \wedge K(\varphi_{(t, T)})$, where $\varphi^T_{\mathrm{Cf}}$ is the sentence defining the $T$-labelled Cartesian frames and $K$ is the interpretation of labelled recurrence grids in labelled Cartesian frames (stated without proof in Kuusisto, Meyers and Virtema, proof of Theorem 4.16).
+- Prove that replacing $p_0$, $p_x$ and $p_y$ by existentially quantified variables and negating the result reduces the complement of the recurrent tiling problem to the first-order theory of the unary expansion class of $(\mathbb R^n, \beta)$ (not covered in Kuusisto, Meyers and Virtema).
 
 ## Sources
 
