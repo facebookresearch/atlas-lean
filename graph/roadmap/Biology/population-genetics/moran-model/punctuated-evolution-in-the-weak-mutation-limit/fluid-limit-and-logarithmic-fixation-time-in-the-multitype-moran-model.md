@@ -26,7 +26,7 @@ Write $x(t)-\Phi_tx(0)$ as a martingale term plus an integral of the drift diffe
 
 - [Weak-mutation limit justifies the origination-fixation chain](../../../molecular-evolution/origination-fixation-dynamics/weak-mutation-limit-justifies-the-origination-fi.md)
 - [One-step transition probabilities of the Moran process](../moran-prob.md)
-- [Solution of the replicator equation](../../../population-dynamics/replicator-dynamics/is-solution.md)
+- [Solution of the replicator equation](../../../population-dynamics/replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-solution.md)
 
 ## Sources
 

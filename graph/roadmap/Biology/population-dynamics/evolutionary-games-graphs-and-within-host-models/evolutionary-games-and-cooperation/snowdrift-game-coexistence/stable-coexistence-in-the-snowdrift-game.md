@@ -20,14 +20,14 @@ Since $f_C - f_D > 0$ for $x < x^*$ and $< 0$ for $x > x^*$, every solution star
 
 ## Depends on
 
-- [Solution of the replicator equation](../../../replicator-dynamics/is-solution.md)
-- [Rest point of the replicator equation](../../../replicator-dynamics/is-rest-point.md)
+- [Solution of the replicator equation](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-solution.md)
+- [Rest point of the replicator equation](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-rest-point.md)
 
 ## Proof depends on
 
-- [Rest points in the interior are equalizers](../../../replicator-dynamics/is-rest-point-iff.md)
-- [Present strategies stay present](../../../replicator-dynamics/pos-of-pos.md)
-- [Invariance of the simplex hyperplane](../../../replicator-dynamics/sum-eq-one.md)
+- [Rest points in the interior are equalizers](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-rest-point-iff.md)
+- [Present strategies stay present](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/pos-of-pos.md)
+- [Invariance of the simplex hyperplane](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/sum-eq-one.md)
 
 ## Proof sketch
 

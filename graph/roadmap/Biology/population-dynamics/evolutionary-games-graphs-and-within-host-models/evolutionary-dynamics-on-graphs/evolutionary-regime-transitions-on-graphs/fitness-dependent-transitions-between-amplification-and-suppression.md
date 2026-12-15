@@ -18,7 +18,7 @@ and $\Phi = \Phi_0$ iff $G$ is regular (isothermal). For $r > 1$, $G$ is an ampl
 
 ## Depends on
 
-- [Isothermal theorem, "if" direction](../../../isothermal-theorem-for-evolutionary-graph-dynami/average-fixation-eq-moran-fixation.md)
+- [Isothermal theorem, "if" direction](../../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/average-fixation-eq-moran-fixation.md)
 
 ## Expansion
 

@@ -18,7 +18,7 @@ Rewrite the dynamics as $\dot x_i = (r_i / K_i)\, x_i (K_i - x_T)$. Since $r_i /
 
 ## Depends on
 
-- [Rest point of the replicator equation](../../../replicator-dynamics/is-rest-point.md)
+- [Rest point of the replicator equation](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-rest-point.md)
 
 ## Proof depends on
 

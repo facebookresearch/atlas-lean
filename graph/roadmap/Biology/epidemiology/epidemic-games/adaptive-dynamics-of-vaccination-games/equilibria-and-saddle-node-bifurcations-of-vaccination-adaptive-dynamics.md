@@ -38,7 +38,7 @@ Theorem 3.1 (ii) also bounds $P_0$ by $(\pi')^{-1}\bigl(\frac{1-r}{\epsilon}\big
 
 ## Depends on
 
-- [Fitness Gradient](../../../population-dynamics/classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
+- [Fitness Gradient](../../../population-dynamics/adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/fitness-gradient.md)
 
 ## Expansion
 

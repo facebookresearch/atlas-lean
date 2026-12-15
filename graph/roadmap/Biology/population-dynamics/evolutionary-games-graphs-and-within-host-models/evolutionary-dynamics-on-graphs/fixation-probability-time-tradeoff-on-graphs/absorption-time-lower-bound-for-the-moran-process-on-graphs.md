@@ -12,7 +12,7 @@ In particular $T(G,r) \ge \frac{\rho(G,r)}{r}N\log N$ for every $N \ge 2$, and $
 
 ## Depends on
 
-- [Moran Fixation](../../../isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
+- [Moran Fixation](../../../replicator-dynamics-and-evolutionary-stability/isothermal-theorem-for-evolutionary-graph-dynami/moran-fixation.md)
 - [Amplifiers, strong amplifiers and initialization schemes](../amplifiers-of-natural-selection/amplifiers-strong-amplifiers-and-initialization-schemes.md)
 
 ## Proof sketch

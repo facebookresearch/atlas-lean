@@ -25,7 +25,7 @@ Neutral evolution of type frequencies under purely random selection is therefore
 - [Squared Aitchison distance](../../../../../Probability/linear-models-multivariate/centred-log-ratio-transform-of-compositional-dat/aitchison-dist-sq.md)
 
 - [Multidimensional Brownian motion](../../../../../Probability/stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
-- [Solution of the replicator equation](../../../../population-dynamics/replicator-dynamics/is-solution.md)
+- [Solution of the replicator equation](../../../../population-dynamics/replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-solution.md)
 
 ## Proof depends on
 

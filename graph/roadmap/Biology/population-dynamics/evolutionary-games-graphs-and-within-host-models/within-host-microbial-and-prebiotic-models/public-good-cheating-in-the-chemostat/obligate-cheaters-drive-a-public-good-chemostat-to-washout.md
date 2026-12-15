@@ -27,7 +27,7 @@ $S + E \rightleftharpoons C \to P + E$ with mass-action rates.
 
 ## Depends on
 
-- [Chemostat equilibria and the washout threshold](../../../chemostat/chemostat-equilibria-and-washout.md)
+- [Chemostat equilibria and the washout threshold](../../../species-interactions-and-chemostats/chemostat/chemostat-equilibria-and-washout.md)
 
 ## Expansion
 

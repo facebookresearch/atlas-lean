@@ -19,7 +19,7 @@ With $r_1 = r_2$, the per-capita growth rates of the two strategies are $r(1 - x
 ## Depends on
 
 - [Equilibria and monomorphic stability of density games coincide with the replicator equation](density-game-equilibria-coincide-with-replicator-dynamics.md)
-- [Solution of the replicator equation](../../../replicator-dynamics/is-solution.md)
+- [Solution of the replicator equation](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-solution.md)
 
 ## Sources
 

@@ -15,11 +15,11 @@ independently of the maximum cell size $M$ and of the division mode. For the alt
 
 ## Depends on
 
-- [Error threshold](../../../eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
+- [Error threshold](../../../adaptive-dynamics-and-selection-mutation-models/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
 
 ## Proof depends on
 
-- [Maximal genome length](../../../eigen-s-quasispecies-error-threshold/one-lt-mul-pow-iff.md)
+- [Maximal genome length](../../../adaptive-dynamics-and-selection-mutation-models/eigen-s-quasispecies-error-threshold/one-lt-mul-pow-iff.md)
 
 ## Proof sketch
 

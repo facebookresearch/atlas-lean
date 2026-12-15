@@ -33,7 +33,7 @@ Without superinfection the mutant's fitness is its basic reproduction number tim
 
 ## Depends on
 
-- [Evolutionary branching point](../../../population-dynamics/classification-of-adaptive-dynamics-singular-str/branching-point.md)
+- [Evolutionary branching point](../../../population-dynamics/adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/branching-point.md)
 
 ## Sources
 

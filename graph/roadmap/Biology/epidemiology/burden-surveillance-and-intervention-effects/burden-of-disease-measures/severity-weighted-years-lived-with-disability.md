@@ -4,7 +4,7 @@ Fix a location, a year and an age-sex stratum of population size $N$. Let a caus
 
 $$\mathrm{YLD} \;=\; \sum_{s=1}^{S} P_s\, w_s ,$$
 
-reported as the rate $100{,}000 \times \mathrm{YLD}/N$ per $100{,}000$ population and age-standardized as the [directly standardized rate](../../../population-dynamics/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md) of the age-specific rates under a fixed reference age structure.
+reported as the rate $100{,}000 \times \mathrm{YLD}/N$ per $100{,}000$ population and age-standardized as the [directly standardized rate](../../../population-dynamics/age-and-stage-structured-populations/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md) of the age-specific rates under a fixed reference age structure.
 
 For the comorbidity adjustment, let an individual carry a random set $\mathcal{C}$ of health states drawn independently across causes from their stratum-specific prevalences, with weights $(w_i)_{i \in \mathcal{C}}$. The combined disability of that individual is
 
@@ -26,7 +26,7 @@ and $w(\mathcal{C}) = \sum_{i \in \mathcal{C}} w_i$ exactly when at most one wei
 
 ## Depends on
 
-- [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
+- [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/age-and-stage-structured-populations/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
 
 ## Remarks
 

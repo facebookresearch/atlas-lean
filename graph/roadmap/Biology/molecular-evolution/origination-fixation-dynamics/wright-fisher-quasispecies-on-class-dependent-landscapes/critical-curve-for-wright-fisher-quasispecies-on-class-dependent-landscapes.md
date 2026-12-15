@@ -19,7 +19,7 @@ Since $m\to\infty$ the multinomial transitions concentrate around $G$, and the o
 
 Statement prerequisites:
 
-- [Error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
+- [Error threshold](../../../population-dynamics/adaptive-dynamics-and-selection-mutation-models/eigen-s-quasispecies-error-threshold/master-equilibrium-pos-iff.md)
 
 ## Sources
 

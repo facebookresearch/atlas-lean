@@ -33,8 +33,8 @@ then the mutant's share $n_{N+1}/m_i$ of its cluster's density increases monoton
 
 ## Depends on
 
-- [Singular strategy of an invasion fitness](../../../classification-of-adaptive-dynamics-singular-str/is-singular.md)
-- [Generalized Lotka–Volterra vector field](../../../replicator-and-lotka-volterra-equivalence/lv-field.md)
+- [Singular strategy of an invasion fitness](../../../adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/is-singular.md)
+- [Generalized Lotka–Volterra vector field](../../../replicator-dynamics-and-evolutionary-stability/replicator-and-lotka-volterra-equivalence/lv-field.md)
 
 ## Expansion
 

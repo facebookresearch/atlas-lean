@@ -30,7 +30,7 @@ For a nonneutral sharp peak alone ($\delta > 1$) the quasispecies has the series
 
 Statement prerequisites:
 
-- [Eigen's error threshold](../../../population-dynamics/eigen-s-quasispecies-error-threshold/master-equilibrium-exp-pos-iff.md)
+- [Eigen's error threshold](../../../population-dynamics/adaptive-dynamics-and-selection-mutation-models/eigen-s-quasispecies-error-threshold/master-equilibrium-exp-pos-iff.md)
 
 ## Sources
 

@@ -30,7 +30,7 @@ The characteristic polynomial of the companion-type matrix $\tilde M$ is $\lambd
 
 ## Proof depends on
 
-- [Perron root of a Leslie matrix](../../../population-dynamics/leslie-matrix-model/exists-perron-root-sum-eq-one.md)
+- [Perron root of a Leslie matrix](../../../population-dynamics/age-and-stage-structured-populations/leslie-matrix-model/exists-perron-root-sum-eq-one.md)
 
 ## Sources
 

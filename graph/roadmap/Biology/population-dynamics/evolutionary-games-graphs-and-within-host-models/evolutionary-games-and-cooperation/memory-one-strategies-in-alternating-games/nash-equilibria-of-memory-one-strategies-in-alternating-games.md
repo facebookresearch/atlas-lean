@@ -20,7 +20,7 @@ Partners and defectors each form a three-dimensional polyhedron. The partner pol
 ## Depends on
 
 - [Alternating donation game between memory-one players](alternating-game-markov-chain-and-reactive-best-responses.md)
-- [X sets Y's score: equalizer strategies](../../../zero-determinant-strategies-in-iterated-games/equalizer-score.md)
+- [X sets Y's score: equalizer strategies](../../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/equalizer-score.md)
 
 ## Proof sketch
 

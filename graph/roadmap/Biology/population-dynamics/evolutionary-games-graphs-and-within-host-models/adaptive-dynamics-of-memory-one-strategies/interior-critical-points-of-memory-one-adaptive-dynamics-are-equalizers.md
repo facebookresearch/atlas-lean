@@ -29,7 +29,7 @@ With the factorized form $\dot p_{ij}\propto f_{ij}(b\,g_{ij}+c\,h_{ij})$ and th
 ## Depends on
 
 - [Invariance of counting strategies and time-reversal duality](invariance-of-counting-strategies-and-time-reversal-duality.md)
-- [Is singular](../../classification-of-adaptive-dynamics-singular-str/is-singular.md)
+- [Is singular](../../adaptive-dynamics-and-selection-mutation-models/classification-of-adaptive-dynamics-singular-str/is-singular.md)
 
 ## Sources
 

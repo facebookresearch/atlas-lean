@@ -4,7 +4,7 @@ Partition a population into age groups $i = 1, \dots, k$. In group $i$ let $d_i$
 incident cases and $Y_i > 0$ the person-years at risk, so that the **age-specific incidence rate** is
 $\hat\lambda_i = d_i / Y_i$. Let $w_1, \dots, w_k \ge 0$ with $\sum_i w_i = 1$ be the age distribution
 of a fixed standard population (for example the world standard population). The **directly
-age-standardized rate** is the [directly standardized rate](../../../population-dynamics/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md) of the
+age-standardized rate** is the [directly standardized rate](../../../population-dynamics/age-and-stage-structured-populations/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md) of the
 rates $\hat\lambda_i$ under the standard sizes $w_i$; since $\sum_i w_i = 1$ it is the weighted sum
 
 $$\mathrm{ASR} \;=\; \sum_{i=1}^k w_i\, \hat\lambda_i \;=\; \sum_{i=1}^k w_i \frac{d_i}{Y_i},$$
@@ -25,7 +25,7 @@ property that makes the index comparable across regions and periods.
 
 ## Depends on
 
-- [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
+- [Directly standardized rate is the crude rate with the standard's sizes](../../../population-dynamics/age-and-stage-structured-populations/life-tables-and-direct-standardization/directly-standardized-rate-eq-crude-rate.md)
 
 ## Proof sketch
 

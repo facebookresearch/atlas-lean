@@ -17,7 +17,7 @@ $S$ is a Nash equilibrium if $\pi(S', S) \le \pi(S, S)$ for all $S'$; an *evolut
 
 ## Depends on
 
-- [Evolutionarily stable state of a matrix game](../../../stability-of-evolutionarily-stable-states/is-ess.md)
+- [Evolutionarily stable state of a matrix game](../../../replicator-dynamics-and-evolutionary-stability/stability-of-evolutionarily-stable-states/is-ess.md)
 
 ## Expansion
 

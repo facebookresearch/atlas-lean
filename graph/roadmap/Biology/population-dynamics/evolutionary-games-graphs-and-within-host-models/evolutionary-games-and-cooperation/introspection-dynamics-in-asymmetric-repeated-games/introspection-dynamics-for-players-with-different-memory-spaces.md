@@ -6,7 +6,7 @@
 - reactive strategies $R = \{p \in M : p_{CC} = p_{DC},\ p_{CD} = p_{DD}\}$, which condition only on the co-player's last move;
 - unconditional strategies $U = \{p \in M : p_{CC} = p_{CD} = p_{DC} = p_{DD}\}$.
 
-For strategies $p, q$ whose outcome chain (the [Markov matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md) on the outcomes $CC, CD, DC, DD$) is primitive, the long-run payoff of player $1$ is $\pi_1 = v \cdot (b - c, -c, b, 0)$, where $v$ is the unique stationary distribution (eqs. (13)–(14)), equivalently the [Press–Dyson determinant ratio](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md) (eqs. (15)–(16)).
+For strategies $p, q$ whose outcome chain (the [Markov matrix](../../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/markov-matrix.md) on the outcomes $CC, CD, DC, DD$) is primitive, the long-run payoff of player $1$ is $\pi_1 = v \cdot (b - c, -c, b, 0)$, where $v$ is the unique stationary distribution (eqs. (13)–(14)), equivalently the [Press–Dyson determinant ratio](../../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md) (eqs. (15)–(16)).
 
 **Introspection dynamics** (eqs. (5)–(6)). Two players, restricted to memory spaces $S_1, S_2 \in \{M, R, U\}$ (possibly different), start from strategies $p_1 \in S_1$, $p_2 \in S_2$. At each time step one player $i$, chosen uniformly, draws a uniformly random alternative $p_i' \in S_i$ and switches to it with probability
 
@@ -20,9 +20,9 @@ The $3 \times 3$ matrix $(\bar\pi_{S_i S_j})$ then serves as the payoff matrix o
 
 ## Depends on
 
-- [Markov Matrix](../../../zero-determinant-strategies-in-iterated-games/markov-matrix.md)
-- [Press–Dyson determinant lemma](../../../zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md)
-- [Solution of the replicator equation](../../../replicator-dynamics/is-solution.md)
+- [Markov Matrix](../../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/markov-matrix.md)
+- [Press–Dyson determinant lemma](../../../replicator-dynamics-and-evolutionary-stability/zero-determinant-strategies-in-iterated-games/dot-product-eq-div-pd-det.md)
+- [Solution of the replicator equation](../../../replicator-dynamics-and-evolutionary-stability/replicator-dynamics/is-solution.md)
 
 ## Proof depends on
 
