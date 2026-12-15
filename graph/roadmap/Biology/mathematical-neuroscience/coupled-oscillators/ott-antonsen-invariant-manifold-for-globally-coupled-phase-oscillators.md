@@ -8,11 +8,8 @@ $$f = \frac{g(\omega)}{2\pi}\Bigl[1 + \sum_{n \ge 1}\bigl(\alpha(\omega, t)^n e^
 
 ## Depends on
 
-- [Velocity](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/velocity.md)
-- [Admissible](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/admissible.md)
-- [Poisson Density](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/poisson-density.md)
-- [Ansatz Field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/ansatz-field.md)
-- [Order Field](../ott-antonsen-ansatz-for-the-continuum-kuramoto-m/order-field.md)
+
+None.
 
 ## Proof depends on
 
