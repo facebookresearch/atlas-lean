@@ -69,12 +69,6 @@ private theorem take_chain2 {α : Type*} (p q r : List α) {L : ℕ}
     (h : L ≤ (p ++ q).length) : (p ++ (q ++ r)).take L = (p ++ q).take L := by
   rw [← List.append_assoc p q r, List.take_append_of_le_length h]
 
-private theorem take_chain3 {α : Type*} (p q w r : List α) {L : ℕ}
-    (h : L ≤ (((p ++ q) ++ w)).length) :
-    (p ++ (q ++ (w ++ r))).take L = (((p ++ q) ++ w)).take L := by
-  rw [← List.append_assoc p q _, ← List.append_assoc (p ++ q) w _,
-    List.take_append_of_le_length h]
-
 private theorem le_of_not_bridged {T : List ℕ} {L c a t : ℕ}
     (hb : ¬ IsBridged L T c a) (ht : t ∈ T) (hlt : t < c) : t + L ≤ c + a := by
   by_contra hcon
