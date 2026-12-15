@@ -14,6 +14,7 @@ Here $F$-finite means that Frobenius $x\mapsto x^p$ is a finite ring map. The br
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Iterated Frobenius map](iterated-frobenius.md)
 - [Prime ideal of a commutative ring](../../prime-ideals-and-radicals/prime-ideal.md)
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
 
 ## Proof depends on
 
@@ -21,7 +22,7 @@ None; this is a definition.
 
 ## Expansion
 
-- Define a regular ring: a Noetherian ring whose localization at every [prime ideal](../../prime-ideals-and-radicals/prime-ideal.md) is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md) (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
+- Define a regular ring: a [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) whose localization at every [prime ideal](../../prime-ideals-and-radicals/prime-ideal.md) is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md) (used without definition in Blickle–Mustață–Smith, §2, standing notation, arXiv p. 3).
 
 ## Related results
 
