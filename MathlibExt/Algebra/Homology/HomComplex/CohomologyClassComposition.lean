@@ -99,6 +99,7 @@ theorem comp_coboundary_left_witness (x : Cocycle F G a) (y : Cocycle G K b)
   rw [δ_units_smul, δ_comp β y.1 rfl a (b + 1) c (by lia) hr rfl]
   simp only [Cocycle.δ_eq_zero, Cochain.comp_zero, zero_add, hβ,
     smul_smul, Int.units_mul_self, one_smul]
+  rfl
 
 /-- The second-factor coboundary has the original unsigned cochain-composition witness. -/
 theorem comp_coboundary_right_witness (x : Cocycle F G a) (y : Cocycle G K b)
@@ -107,6 +108,7 @@ theorem comp_coboundary_right_witness (x : Cocycle F G a) (y : Cocycle G K b)
     δ (a + r) c (x.1.comp β rfl) = (x.comp y h).1 := by
   rw [δ_comp x.1 β rfl (a + 1) b c (by lia) rfl hr]
   simp only [Cocycle.δ_eq_zero, Cochain.zero_comp, smul_zero, add_zero, hβ]
+  rfl
 
 /-- An actual first-factor boundary remains a boundary under cocycle composition. -/
 theorem comp_mem_coboundaries_left (x : Cocycle F G a) (hx : x ∈ coboundaries F G a)
@@ -178,7 +180,7 @@ theorem add_comp (x x' : CohomologyClass F G a) (y : CohomologyClass G K b) (h :
   obtain ⟨x, rfl⟩ := x.mk_surjective
   obtain ⟨x', rfl⟩ := x'.mk_surjective
   obtain ⟨y, rfl⟩ := y.mk_surjective
-  simp only [← mk_add, comp_mk, Cocycle.add_comp, mk_add]
+  rw [← mk_add, comp_mk, Cocycle.add_comp, mk_add]
 
 @[simp]
 theorem zero_comp (y : CohomologyClass G K b) (h : a + b = c) :
@@ -215,7 +217,8 @@ variable [Abelian C] [HasDerivedCategory.{t} C]
 /-- The native derived-category reader carries quotient composition to shifted composition. -/
 theorem toShiftedHom_comp (x : CohomologyClass F G a) (y : CohomologyClass G K b)
     (h : a + b = c) :
-    (comp x y h).toShiftedHom = x.toShiftedHom.comp y.toShiftedHom (by lia) := by
+    (comp x y h).toShiftedHom = ShiftedHom.comp
+      (toShiftedHom x) (toShiftedHom y) (show b + a = c from (add_comm b a).trans h) := by
   obtain ⟨x, rfl⟩ := x.mk_surjective
   obtain ⟨y, rfl⟩ := y.mk_surjective
   simp only [comp_mk, toShiftedHom_mk]

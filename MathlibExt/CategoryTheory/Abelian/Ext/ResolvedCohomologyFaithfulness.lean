@@ -45,7 +45,8 @@ theorem toShiftedHom_bijective_of_isKProjective [F.IsKProjective] :
         (toShiftedHom : CohomologyClass F G n → _) := by
     funext x
     obtain ⟨x, rfl⟩ := x.mk_surjective
-    simp only [Function.comp_apply, equiv_toSmallShiftedHom_mk, toShiftedHom_mk]
+    simpa only [W, Function.comp_apply, toShiftedHom_mk] using
+      (equiv_toSmallShiftedHom_mk x)
   rw [← he]
   exact (SmallShiftedHom.equiv W DerivedCategory.Q).bijective.comp
     (bijective_toSmallShiftedHom_of_isKProjective.{t} F G n)
@@ -61,7 +62,8 @@ theorem toShiftedHom_bijective_of_isKInjective [G.IsKInjective] :
         (toShiftedHom : CohomologyClass F G n → _) := by
     funext x
     obtain ⟨x, rfl⟩ := x.mk_surjective
-    simp only [Function.comp_apply, equiv_toSmallShiftedHom_mk, toShiftedHom_mk]
+    simpa only [W, Function.comp_apply, toShiftedHom_mk] using
+      (equiv_toSmallShiftedHom_mk x)
   rw [← he]
   exact (SmallShiftedHom.equiv W DerivedCategory.Q).bijective.comp
     (bijective_toSmallShiftedHom_of_isKInjective.{t} F G n)

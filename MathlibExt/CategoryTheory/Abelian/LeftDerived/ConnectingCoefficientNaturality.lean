@@ -61,7 +61,7 @@ theorem LDdelta_naturality_coefficient (α : F ⟶ G) (n : ℕ)
     LDdelta_eq F n S hS (H.mapped_shortExact F),
     ProjectiveResolution.leftDerived_app_eq α P₃ (n + 1),
     ProjectiveResolution.leftDerived_app_eq α P₁ n]
-  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+  simp only [P₁, P₃, Category.assoc, Iso.inv_hom_id_assoc]
   simpa only [φ, τ, Category.assoc] using
     congrArg (fun t => (P₃.isoLeftDerivedObj F (n + 1)).hom ≫ t ≫
       (P₁.isoLeftDerivedObj G n).inv) hδ.symm
