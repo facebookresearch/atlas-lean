@@ -11,7 +11,7 @@ $$\partial_t w_1 = \partial_x^2 w_1 + f(w_1) - w_2, \qquad \partial_t w_2 = \eps
 
 Both proofs use computer-assisted estimates. This page states the existence results for these parameter values only.
 
-The perturbative existence results for small $\epsilon > 0$, for the fast pulse by Hastings (1976) and Carpenter (1977) and for the slow pulse by Flores (1991), which Arioli and Koch recall in Section 1 without their hypotheses on $a$ and $\gamma$, are not part of this statement; they are separate targets in the Expansion.
+The perturbative existence results for small $\epsilon > 0$, for the fast pulse by Hastings (1976) and Carpenter (1977) and for the slow pulse by Flores (1991), which Arioli and Koch recall in Section 1 without their hypotheses on $a$ and $\gamma$, are not part of this statement.
 
 ## Proof depends on
 
@@ -21,8 +21,12 @@ The perturbative existence results for small $\epsilon > 0$, for the fast pulse 
 
 ## Expansion
 
-1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem on $\mathcal{M}_c$, the intermediate value theorem on $c \mapsto Q(\mathcal{N}_c(g_c), p_1)$, and the identity $\mathcal{N}_c(g_c) - g_c = Q(\mathcal{N}_c(g_c), p_1)p_1$ for fixed points of $\mathcal{N}'_c$.
+1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem on $\mathcal{M}_c$ (producing fixed points $g_c = p_0 + Ah_c \in B_{\lVert A\rVert r}(p_0)$), verifying that the sign change of $c \mapsto Q(\mathcal{N}_c(g), p_1)$ extends to $p_0 + A\cdot B_r(0)$ when $\lVert A\rVert > 1$ (or confirming $\lVert A\rVert \le 1$), applying the intermediate value theorem to find $c \in I$ with $Q(\mathcal{N}_c(g_c), p_1) = 0$, and using $\mathcal{N}_c(g_c) - g_c = Q(\mathcal{N}_c(g_c), p_1)p_1$.
 2. Deduce Theorem 1.2 from Lemma 2.2 by joining the local unstable and backward-prolonged stable trajectories at the zero of $\Upsilon$ and verifying nonconstancy, real analyticity, and exponential decay as $y \to \pm\infty$.
+
+## Related results
+
+- [Stability of the fast FitzHugh–Nagumo travelling pulse](jones-stability-of-the-fitzhugh-nagumo-travelling-pulse.md)
 
 ## Sources
 
