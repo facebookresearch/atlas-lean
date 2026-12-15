@@ -68,21 +68,25 @@ private noncomputable def coefficients (m : Model) (kin kout IC50 SC50 γ Imax S
   | .III => (kin * stimFactor Smax SC50 γ c, kout)
   | .IV => (kin, kout * stimFactor Smax SC50 γ c)
 
-/-- **Dayneka–Garg–Jusko indirect response** (Dayneka–Garg–Jusko 1993): for a
+/-- **Dayneka–Garg–Jusko indirect response.** For a
 continuous nonnegative concentration profile `C` on `[0, ∞)`, positive turnover
 constants `kin, kout > 0`, potency parameters `IC50, SC50 > 0`, Hill exponent
 `γ > 0`, maximal fractional inhibition `Imax ∈ (0, 1]` and maximal fractional
-stimulation `Smax > 0`, the physiological response `R` for model `m`, starting
+stimulation `Smax > 0`, this gives a response `R` for model `m`, starting
 from the baseline `R0 = kin / kout` and satisfying the model ODE at every
 `t ≥ 0` (two-sided derivatives, as for the repository's excitable-membrane model;
 `R` and `C` are global functions, constrained only on `[0, ∞)`).
 
-The construction uses only the hypotheses on `C`, `IC50`, `SC50` and `γ`, which make
-the production and loss coefficients continuous; the source's `kin, kout > 0` and
-bounds on `Imax` and `Smax` are kept but not needed for a solution to exist.
+The source's Models I–IV use `Imax = 1` and `γ = 1`; `Smax` and `SC50` correspond
+to its `Emax` and `EC50`, respectively. The variable Hill exponent and fractional
+maximum inhibition are generalizations in this formalization.
 
-Source: Dayneka, Garg and Jusko (1993), indirect-response Models I–IV,
-doi:10.1007/BF01061691. -/
+The construction uses only the hypotheses on `C`, `IC50`, `SC50` and `γ`, which make
+the production and loss coefficients continuous; the model hypotheses `kin, kout > 0`,
+`0 < Imax ≤ 1` and `Smax > 0` are retained but are not needed for existence.
+
+Source: [N. L. Dayneka, V. Garg and W. J. Jusko, *Comparison of four basic models of indirect
+pharmacodynamic responses* (eqs. (1)–(8))][dayneka1993indirectresponse]. -/
 noncomputable def indirectResponse (m : Model) (C : ℝ → ℝ)
     (kin kout IC50 SC50 γ Imax Smax : ℝ)
     (hC : ContinuousOn C (Set.Ici 0))
