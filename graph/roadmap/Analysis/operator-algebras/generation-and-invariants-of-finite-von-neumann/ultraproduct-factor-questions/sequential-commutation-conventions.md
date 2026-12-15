@@ -13,14 +13,15 @@ $$\mathfrak O(N)=\sup_{u,v\in\mathcal H(N)}p_N(u,v).$$
 ## Depends on
 
 - [Tracial-ultraproduct conventions](tracial-ultraproduct-conventions.md)
+- [Haar unitaries](haar-unitaries.md)
+- [Sequential commutation relation](sequential-commutation-relation.md)
+- [Sequential commutation path length](sequential-commutation-path-length.md)
+- [Sequential commutation diameter and orbit count](sequential-commutation-diameter-and-orbit-count.md)
 
 ## Proof depends on
 
 No solution to a question is assumed by these definitions.
 
-## Expansion
-
-Define Haar unitaries, finite commutation chains, the diagonal inclusion and its equivalence classes. Verify the equivalence-relation properties, count commuting steps as above, and retain the notation-clash warning when translating numerical diameter questions.
 
 ## Sources
 
