@@ -31,11 +31,11 @@ public import Mathlib.Topology.Separation.Basic
 /-!
 # Basic economies with a vector lattice of commodities
 
-C. Shannon and W. R. Zame's basic exchange economy: $m$ consumers, a commodity space $X$ that is a
-vector lattice with a Hausdorff locally convex topology, the topological dual as price space,
-utilities $U_i$ and endowments $e_i$. `basicEconomyPredicates` supplies the predicate that the
-economy satisfies their assumptions A1–A7 and the weighted-price certificate of an allocation and
-a price, each with its defining law.
+Shannon and Zame's basic exchange economy has $m$ consumers with utilities $U_i$ and endowments
+$e_i$; commodities form a vector lattice $X$ under a Hausdorff locally convex topology, and prices
+are the continuous linear functionals on $X$. `basicEconomyPredicates` gives two predicates, each
+with its defining law: that the economy meets their assumptions A1–A7, and that an allocation and a
+price form a weighted-price certificate.
 
 ## Main definitions
 
