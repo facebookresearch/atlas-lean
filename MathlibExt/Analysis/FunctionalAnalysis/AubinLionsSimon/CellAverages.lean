@@ -18,7 +18,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 # Bochner cell averages and step trajectories
 -/
 
-public section
+@[expose] public section
 
 namespace AubinLionsSimon
 
@@ -31,7 +31,12 @@ variable {α X₀ X : Type*} [MeasurableSpace α] {μ ν : Measure α}
   [NormedAddCommGroup X₀] [NormedSpace ℝ X₀] [CompleteSpace X₀]
   [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Compactness of the normalized integral on a cell, after a compact spatial embedding. -/
+/-- For a real Banach space $X_0$ and a real normed space $X$, a compact continuous linear map
+$i:X_0\to X$, a measure $\mu$ and $c\in\mathbb R$, the map $u\mapsto i(c\int u\,d\mu)$ from
+$L^1(\mu;X_0)$ to $X$ is compact.
+
+Derived here.
+-/
 theorem isCompactOperator_smul_integralCLM
     (i : X₀ →L[ℝ] X) (hi : IsCompactOperator (i : X₀ → X)) (c : ℝ) :
     IsCompactOperator
@@ -39,7 +44,12 @@ theorem isCompactOperator_smul_integralCLM
         (α →₁[μ] X₀) →L[ℝ] X) :=
   hi.comp_clm _
 
-/-- The normalized integrals of a bounded `L¹` family have compact closure. -/
+/-- For a real Banach space $X_0$ and a real normed space $X$, a compact continuous linear map
+$i:X_0\to X$, a measure $\mu$ and $c\in\mathbb R$, the image of any bounded $F\subset
+L^1(\mu;X_0)$ under $u\mapsto i(c\int u\,d\mu)$ has compact closure.
+
+Derived here.
+-/
 theorem isCompact_closure_image_smul_integralCLM
     (i : X₀ →L[ℝ] X) (hi : IsCompactOperator (i : X₀ → X)) (c : ℝ)
     {F : Set (α →₁[μ] X₀)} (hF : Bornology.IsBounded F) :
@@ -55,20 +65,36 @@ section FiniteMeasure
 variable {p : ℝ≥0∞} [Fact (1 ≤ p)] [IsFiniteMeasure ν]
 
 omit [CompleteSpace X₀] in
-/-- Restriction to a finite dominated measure and weakening the exponent to one. -/
+/-- **Restriction to a smaller finite measure, in $L^1$.** For measures $\nu \le \mu$ with $\nu$
+finite, $1 \le p \le \infty$, a normed additive commutative group $X_0$ and
+$u \in L^p(\mu; X_0)$, the class of $u$ in $L^1(\nu; X_0)$.
+
+Derived here.
+-/
 noncomputable def restrictToL1 (hν : ν ≤ μ) (u : Lp X₀ p μ) : α →₁[ν] X₀ :=
   ((Lp.memLp u).mono_measure hν |>.mono_exponent (Fact.out : 1 ≤ p)).toLp u
 
 omit [CompleteSpace X₀] in
 omit [NormedSpace ℝ X₀] in
-/-- The restricted trajectory agrees almost everywhere with the original representative. -/
+/-- For $\nu\le\mu$ with $\nu$ finite, $1\le p\le\infty$, a normed additive commutative group
+$X_0$ and $u\in L^p(\mu;X_0)$, the restriction of $u$ to $L^1(\nu;X_0)$ equals $u$
+$\nu$-almost everywhere.
+
+Derived here.
+-/
 theorem coeFn_restrictToL1 (hν : ν ≤ μ) (u : Lp X₀ p μ) :
     restrictToL1 hν u =ᵐ[ν] u :=
   MemLp.coeFn_toLp _
 
 omit [CompleteSpace X₀] in
 omit [NormedSpace ℝ X₀] in
-/-- Hölder's bound for the `L¹` norm on a finite dominated measure. -/
+/-- For $\nu\le\mu$ with $\nu$ finite, $1\le p\le\infty$, a normed additive commutative group
+$X_0$ and $u\in L^p(\mu;X_0)$, its restriction has $L^1(\nu)$ norm at most
+$\nu(A)^{1-1/p}\Vert u\Vert_{L^p(\mu)}$, where $A$ is the whole space and the finite mass
+is read as a real number. Use $1/\infty=0$ and $0^0=1$ (in particular for $p=1$).
+
+Derived here.
+-/
 theorem norm_restrictToL1_le (hν : ν ≤ μ) (u : Lp X₀ p μ) :
     ‖restrictToL1 hν u‖ ≤ (ν Set.univ ^ (1 - 1 / p.toReal)).toReal * ‖u‖ := by
   have hp' : 0 ≤ 1 - 1 / p.toReal := by
@@ -90,14 +116,24 @@ theorem norm_restrictToL1_le (hν : ν ≤ μ) (u : Lp X₀ p μ) :
     eLpNorm u p ν * ν Set.univ ^ (1 - 1 / p.toReal)).trans
     (by gcongr)
 
-/-- The Bochner mean of a trajectory on a cell is the integral of its restricted `L¹` class. -/
+/-- For $\nu\le\mu$ with $\nu$ finite, $1\le p\le\infty$, a real Banach space $X_0$ and
+$u\in L^p(\mu;X_0)$, integrating its $L^1(\nu;X_0)$ restriction with the continuous linear
+integral gives the Bochner integral
+$\int u\,d\nu$.
+
+Derived here.
+-/
 theorem integralCLM_restrictToL1 (hν : ν ≤ μ) (u : Lp X₀ p μ) :
     L1.integralCLM (restrictToL1 hν u) = ∫ t, u t ∂ν := by
   rw [← L1.integral_eq, L1.integral_eq_integral]
   exact integral_congr_ae (coeFn_restrictToL1 hν u)
 
-/-- On any finite-measure cell, the averages of a bounded `Lᵖ` family have compact closure
-after the compact spatial embedding. No bound on the time derivative is needed here. -/
+/-- For $\nu\le\mu$ with $\nu$ finite, $1\le p\le\infty$, a compact continuous linear map
+$i:X_0\to X$ from a real Banach space to a real normed space and $c\in\mathbb R$, the set
+$\{i(c\int u\,d\nu):u\in F\}$ has compact closure for every bounded $F\subset L^p(\mu;X_0)$.
+
+Derived here.
+-/
 theorem isCompact_closure_image_average (hν : ν ≤ μ)
     (i : X₀ →L[ℝ] X) (hi : IsCompactOperator (i : X₀ → X)) (c : ℝ)
     {F : Set (Lp X₀ p μ)} (hF : Bornology.IsBounded F) :
@@ -124,19 +160,33 @@ variable {A X Y : Type*} [MeasurableSpace A]
   [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
 
-/-- The mean relative to a finite measure; this is the average on a cell when
-the measure is a restriction. -/
+/-- **Mean with respect to a measure.** For a measure $\nu$ and a function $f$ with values in a
+real normed space $X$, $\operatorname{toReal}(\nu(A))^{-1}\int f\,d\nu$, where $A$ is the
+whole space. The real inverse of zero and $\operatorname{toReal}(\infty)$ are both zero.
+Thus the mean is zero for zero or infinite mass, or when the Bochner integral is zero by
+convention (if $f$ is not integrable or $X$ is not complete).
+
+Derived here.
+-/
 noncomputable def cellMean (ν : Measure A) (f : A → X) : X :=
   (ν.real univ)⁻¹ • ∫ t, f t ∂ν
 
-/-- The normalized Bochner integral commutes with the spatial inclusion. -/
+/-- For real Banach spaces $X,Y$, a continuous linear map $i:X\to Y$, and a $\nu$-integrable
+function $f:A\to X$, the $\nu$-mean of $i\circ f$ equals $i$ applied to the $\nu$-mean of $f$.
+
+Derived here.
+-/
 theorem map_cellMean {ν : Measure A} {f : A → X} (hf : Integrable f ν) (i : X →L[ℝ] Y) :
     i (cellMean ν f) = cellMean ν (fun t => i (f t)) := by
   rw [cellMean, cellMean, map_smul, i.integral_comp_comm hf]
 
 omit [CompleteSpace X] in
-/-- Hölder's estimate on a single cell, with the normalization and measure
-factor already cancelled. -/
+/-- Let $\nu$ be a finite measure with $\nu(A)>0$ on the whole space $A$, $X$ a real normed space,
+$1\le p\le\infty$, and $u\in L^p(\nu;X)$. Then $\nu(A)^{1/p}\Vert\operatorname{mean}_\nu
+u\Vert\le\Vert u\Vert_{L^p(\nu)}$, with $1/\infty=0$.
+
+Derived here.
+-/
 theorem rpow_measure_mul_norm_cellMean_le {ν : Measure A} [IsFiniteMeasure ν]
     (hν : 0 < ν.real univ) {p : ℝ≥0∞} [Fact (1 ≤ p)] (u : Lp X p ν) :
     (ν.real univ) ^ (1 / p.toReal) * ‖cellMean ν u‖ ≤ ‖u‖ := by
@@ -159,8 +209,12 @@ theorem rpow_measure_mul_norm_cellMean_le {ν : Measure A} [IsFiniteMeasure ν]
     _ = _ := by
       rw [← Real.rpow_add hν, add_sub_cancel, Real.rpow_one, inv_mul_cancel₀ hν.ne', one_mul]
 
-/-- A bound on the distance from a point to almost every value in a cell
-also bounds its distance from the mean. -/
+/-- Let $\nu$ be a finite measure with positive mass, $f$ a $\nu$-integrable function into a real
+Banach space $X$, $x\in X$ and $M\in\mathbb R$. If $\Vert x-f(t)\Vert\le M$ $\nu$-almost
+everywhere, then $\Vert x-\operatorname{mean}_\nu f\Vert\le M$.
+
+Derived here.
+-/
 theorem norm_sub_cellMean_le {ν : Measure A} [IsFiniteMeasure ν] (hν : 0 < ν.real univ)
     {f : A → X} (hf : Integrable f ν) (x : X) {M : ℝ}
     (h : ∀ᵐ t ∂ν, ‖x - f t‖ ≤ M) : ‖x - cellMean ν f‖ ≤ M := by
@@ -186,11 +240,23 @@ variable {A I X : Type*} [MeasurableSpace A] [Fintype I]
   [NormedAddCommGroup X] {μ : Measure A} [IsFiniteMeasure μ]
   {p : ℝ≥0∞} [Fact (1 ≤ p)] {C : I → Set A}
 
-/-- Assemble a tuple of spatial values into a time step function. -/
+/-- **Step function on finitely many cells.** For a finite measure $\mu$, a finite index set $I$,
+measurable sets $C_j$, $0\le p\le\infty$ and elements $v_j$ of a normed additive commutative
+group $X$, the class of $\sum_{j\in I}\mathbf{1}_{C_j}v_j$ in $L^p(\mu;X)$. Each summand is
+$v_j$ on $C_j$ and zero elsewhere; no disjointness or covering assumption is required.
+
+Derived here.
+-/
 noncomputable def cellStep (hC : ∀ j, MeasurableSet (C j)) (v : I → X) : Lp X p μ :=
   ∑ j, indicatorConstLp p (hC j) (measure_ne_top μ (C j)) (v j)
 
-/-- Assembly of finitely many cell values is continuous. -/
+/-- For a finite measure $\mu$, a finite index set $I$, measurable $C_j$ for $j\in I$, and $1\le
+p\le\infty$, the map $(v_j)_{j\in I}\mapsto\sum_{j\in I}\mathbf1_{C_j}v_j$ from $X^I$ to
+$L^p(\mu;X)$ is continuous for a normed additive commutative group $X$, with each summand
+understood as an indicator function.
+
+Derived here.
+-/
 theorem continuous_cellStep (hC : ∀ j, MeasurableSet (C j)) :
     Continuous (cellStep (μ := μ) (p := p) (X := X) hC) := by
   unfold cellStep
@@ -208,8 +274,14 @@ theorem continuous_cellStep (hC : ∀ j, MeasurableSet (C j)) :
     (norm_indicatorConstLp_le (μ := μ) (p := p) (hs := hC j) (c := x - y))
 
 omit [Fact (1 ≤ p)] in
-/-- On disjoint cells a step function agrees almost everywhere with its
-coefficient for each cell. -/
+/-- For a finite measure $\mu$, a finite index set $I$, pairwise disjoint measurable cells $C_j$,
+$0\le p\le\infty$, and $v_j$ in a normed additive commutative group $X$, the $L^p(\mu;X)$ step
+function
+$\sum_{j\in I}\mathbf1_{C_j}v_j$ equals $v_j$ on $C_j$, simultaneously for all $j$,
+$\mu$-almost everywhere.
+
+Derived here.
+-/
 theorem ae_cellStep_eq (hC : ∀ j, MeasurableSet (C j))
     (hd : Pairwise (Disjoint on C)) (v : I → X) :
     ∀ᵐ t ∂μ, ∀ j, t ∈ C j → cellStep (μ := μ) (p := p) hC v t = v j := by
@@ -232,8 +304,13 @@ theorem ae_cellStep_eq (hC : ∀ j, MeasurableSet (C j))
 variable {X₀ : Type*} [NormedAddCommGroup X₀] [NormedSpace ℝ X₀] [CompleteSpace X₀]
   [NormedSpace ℝ X]
 
-/-- A fixed finite partition gives a relatively compact set of spatially
-embedded step approximants of a bounded Lᵖ family. -/
+/-- For a finite measure $\mu$, a finite family of measurable cells $C_j$, $1\le p\le\infty$, and
+a compact continuous linear map $i:X_0\to X$ from a real Banach space into a real normed
+space, the step functions $\sum_j\mathbf1_{C_j}i(\operatorname{mean}_{\mu\restriction C_j}u)$
+have compact closure in $L^p(\mu;X)$ as $u$ ranges over a bounded subset of $L^p(\mu;X_0)$.
+
+Derived here.
+-/
 theorem isCompact_closure_cellAverages (hC : ∀ j, MeasurableSet (C j))
     (i : X₀ →L[ℝ] X) (hi : IsCompactOperator (i : X₀ → X))
     {F : Set (Lp X₀ p μ)} (hF : Bornology.IsBounded F) :
@@ -259,7 +336,11 @@ open scoped ENNReal Function
 variable {A I X : Type*} [MeasurableSpace A] [Fintype I]
   [NormedAddCommGroup X] {μ : Measure A} {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-/-- For finite exponent the power of the Lᵖ norm is the norm-power integral. -/
+/-- For $1\le p<\infty$ and $u\in L^p(\mu;X)$ with $X$ an additive normed group, $\Vert
+u\Vert_{L^p(\mu)}^p=\int\Vert u(t)\Vert^p\,d\mu(t)$.
+
+Derived here.
+-/
 theorem norm_Lp_rpow_eq_integral (hp : p ≠ ∞) (u : Lp X p μ) :
     ‖u‖ ^ p.toReal = ∫ t, ‖u t‖ ^ p.toReal ∂μ := by
   have hp₀ : p ≠ 0 := ((zero_lt_one : (0 : ℝ≥0∞) < 1).trans_le Fact.out).ne'
@@ -272,7 +353,13 @@ theorem norm_Lp_rpow_eq_integral (hp : p ≠ ∞) (u : Lp X p μ) :
 
 variable [NormedSpace ℝ X] [IsFiniteMeasure μ] {C : I → Set A}
 
-/-- On a finite measurable partition the step approximation is an Lᵖ contraction. -/
+/-- Let $\mu$ be finite, $X$ a real normed space, $1\le p<\infty$, and finitely many pairwise
+disjoint measurable $C_j$ of positive measure cover $\mu$-almost every point. For $u\in
+L^p(\mu;X)$, $\Vert\sum_j\mathbf1_{C_j}\operatorname{mean}_{\mu\restriction
+C_j}u\Vert_{L^p(\mu)}\le \Vert u\Vert_{L^p(\mu)}$.
+
+Derived here.
+-/
 theorem norm_cellStep_cellMean_le (hp : p ≠ ∞) (hC : ∀ j, MeasurableSet (C j))
     (hd : Pairwise (Disjoint on C)) (hc : ∀ᵐ t ∂μ, t ∈ ⋃ j, C j)
     (hpos : ∀ j, 0 < (μ.restrict (C j)).real univ) (u : Lp X p μ) :
@@ -324,8 +411,15 @@ open scoped ENNReal Function
 variable {A I Y : Type*} [MeasurableSpace A] [Finite I] [NormedAddCommGroup Y]
   {μ : Measure A} [IsFiniteMeasure μ] {p : ℝ≥0∞} [Fact (1 ≤ p)]
 
-/-- If a function on each cell is bounded by the integral of a nonnegative
-density on that cell, its Lᵖ norm is small when the cell measure is small. -/
+/-- Let $\mu$ be a finite measure on $A$, $Y$ a normed additive commutative group, and finitely
+many pairwise disjoint measurable $C_j$ cover $\mu$-almost every point. Let $\delta\ge0$ bound
+each cell mass $\mu(C_j)$, read as a real number. If $1\le p<\infty$, $b:A\to\mathbb R$ is
+nonnegative almost everywhere and $\mu$-integrable, and $u\in L^p(\mu;Y)$ satisfies
+$\Vert u(t)\Vert\le\int_{C_j}b\,d\mu$ for almost every $t\in C_j$ for each $j$, then
+$\Vert u\Vert_{L^p(\mu)}\le\delta^{1/p}\int b\,d\mu$.
+
+Derived here.
+-/
 theorem norm_Lp_le_of_cellwise_integral (hp : p ≠ ∞) {C : I → Set A}
     (hC : ∀ j, MeasurableSet (C j)) (hd : Pairwise (Disjoint on C))
     (hc : ∀ᵐ t ∂μ, t ∈ ⋃ j, C j) {δ : ℝ} (hδ : 0 ≤ δ)

@@ -18,7 +18,7 @@ public import MathlibExt.Analysis.FunctionalAnalysis.EhrlingInequality
 # Compactness of time trajectories in finite-exponent Bochner spaces
 -/
 
-public section
+@[expose] public section
 
 namespace AubinLionsSimon
 
@@ -31,8 +31,13 @@ variable {A X Y Z : Type*} [MeasurableSpace A] {μ : Measure A} {p : ℝ≥0∞}
   [NormedAddCommGroup X] [NormedSpace ℝ X] [NormedAddCommGroup Y] [NormedSpace ℝ Y]
   [NormedAddCommGroup Z] [NormedSpace ℝ Z]
 
-/-- A spatial estimate with two nonnegative coefficients extends to an estimate for
-the corresponding Bochner Lᵖ norms. -/
+/-- Let $\mu$ be a measure, $1\le p\le\infty$, $i:X\to Y$, $j:X\to Z$ continuous linear maps of
+real normed spaces, and $\varepsilon,C\ge0$. If $\Vert ix\Vert\le \varepsilon\Vert
+x\Vert+C\Vert jx\Vert$ for every $x\in X$, then $\Vert i\circ u\Vert_{L^p}\le\varepsilon\Vert
+u\Vert_{L^p}+C\Vert j\circ u\Vert_{L^p}$ for every $u\in L^p(\mu;X)$.
+
+Derived here.
+-/
 theorem norm_compLp_le_of_spatial_comparison (i : X →L[ℝ] Y) (j : X →L[ℝ] Z)
     {ε C : ℝ} (hε : 0 ≤ ε) (hC : 0 ≤ C) (h : ∀ x, ‖i x‖ ≤ ε * ‖x‖ + C * ‖j x‖)
     (u : Lp X p μ) :
@@ -80,7 +85,12 @@ variable {X₀ X X₁ : Type*}
 local notation "μT" => volume.restrict (Ioo 0 T)
 
 omit [NormedSpace ℝ X₁] [CompleteSpace X₁] in
-/-- Boundedness of the Lᵠ norms controls the L¹ norm on the fixed time interval. -/
+/-- For $T>0$, $1\le q\le\infty$, a normed additive commutative group $X_1$ and
+$v\in L^q((0,T);X_1)$, $\int_{(0,T)}\Vert v(t)\Vert\,dt\le T^{1-1/q}\Vert v\Vert_{L^q}$,
+with $1/\infty=0$.
+
+Derived here.
+-/
 theorem integral_norm_le_duration_mul_norm_Lp {q : ℝ≥0∞} [Fact (1 ≤ q)]
     (hT : 0 < T) (v : Lp X₁ q μT) :
     (∫ t, ‖v t‖ ∂μT) ≤ T ^ (1 - 1 / q.toReal) * ‖v‖ := by
@@ -88,8 +98,11 @@ theorem integral_norm_le_duration_mul_norm_Lp {q : ℝ≥0∞} [Fact (1 ≤ q)]
   have h := integral_norm_timeCell_le (T := T) (s := 0) (t := T) le_rfl hT.le le_rfl v
   simpa only [sub_zero] using h
 
-/-- Given a positive exponent, the widths of the uniform grids raised to that exponent
-can make any fixed multiple arbitrarily small. -/
+/-- For real $T>0$, $a>0$, $\varepsilon>0$ and arbitrary $A\in\mathbb R$, there is $n\in\mathbb N$
+with $A(T/(n+1))^a<\varepsilon$.
+
+Derived here.
+-/
 theorem exists_timeGridWidth_rpow_lt (hT : 0 < T) {a ε : ℝ} (ha : 0 < a) (hε : 0 < ε)
     (A : ℝ) : ∃ n, A * timeGridWidth T n ^ a < ε := by
   have hc : ContinuousAt (fun x : ℝ => A * x ^ a) 0 :=
@@ -109,7 +122,18 @@ theorem exists_timeGridWidth_rpow_lt (hT : 0 < T) {a ε : ℝ} (ha : 0 < a) (hε
     simpa only [Real.dist_eq, Real.zero_rpow ha.ne', mul_zero, sub_zero] using hz
   exact (le_abs_self _).trans_lt H
 
-/-- The finite-exponent Lᵖ compactness conclusion. -/
+/-- **Aubin–Lions–Simon compactness, finite exponent.** Let $X_0$, $X$, $X_1$ be real Banach
+spaces, $i_0 \colon X_0 \to X$ an injective compact continuous linear map, $i_1 \colon X \to
+X_1$ an injective continuous linear map, $T > 0$, $1 \le p < \infty$ and $1 \le q \le \infty$.
+Let $F$ be a bounded subset of $L^p((0, T); X_0)$ and $D \colon L^p((0, T); X_0) \to L^q((0,
+T); X_1)$ a map with $D(F)$ bounded such that, for every $u \in F$ and every smooth compactly
+supported $\varphi \colon \mathbb{R} \to \mathbb{R}$ vanishing outside $(0,T)$, $\int_0^T
+\varphi'(t)\, i_1(i_0(u(t)))\, dt = -\int_0^T \varphi(t)\, D(u)(t)\, dt$. Then $\{i_0 \circ u
+: u \in F\}$ has compact closure in $L^p((0, T); X)$.
+
+Source: J. Simon, Ann. Mat. Pura Appl. 146 (1987), §8, Corollary 4, p. 85. The weak-derivative
+and representative formulations are derived here.
+-/
 theorem compactness_finite_exponent
     (i₀ : X₀ →L[ℝ] X) (i₁ : X →L[ℝ] X₁)
     (h₀ : IsCompactOperator (i₀ : X₀ → X)) (hi₀ : Function.Injective i₀)

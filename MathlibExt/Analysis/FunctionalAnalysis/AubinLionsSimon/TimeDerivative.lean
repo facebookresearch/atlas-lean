@@ -20,7 +20,7 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 # Weak time derivatives and Bochner primitives
 -/
 
-public section
+@[expose] public section
 
 namespace AubinLionsSimon
 
@@ -31,12 +31,23 @@ open scoped ContDiff Interval
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
 
-/-- The Bochner primitive on the real time axis. -/
+/-- **Time primitive.** For $v:\mathbb R\to X$ with values in a real normed space and $t\in
+\mathbb R$, the oriented Bochner interval integral $\int_0^t v(s)\,ds$. For $t<0$ it is
+$-\int_{(t,0]}v(s)\,ds$; for $t\ge0$ it is $\int_{(0,t]}v(s)\,ds$. It is zero when $v$ is not
+integrable on the interval between $0$ and $t$, or when $X$ is not complete.
+
+Derived here.
+-/
 noncomputable def timePrimitive (v : ℝ → X) (t : ℝ) : X :=
   ∫ s in (0 : ℝ)..t, v s
 
 omit [CompleteSpace X] in
-/-- The primitive difference is controlled by the local integral of the derivative's norm. -/
+/-- Let $v:\mathbb R\to X$ into a real normed space be Lebesgue integrable, and $s\le t$. Its
+oriented primitive $P_v(t)=\int_0^t v(r)\,dr$ satisfies $\Vert
+P_v(t)-P_v(s)\Vert\le\int_{(s,t)}\Vert v(r)\Vert\,dr$.
+
+Derived here.
+-/
 theorem norm_timePrimitive_sub_le {v : ℝ → X} (hv : Integrable v volume) {s t : ℝ} (hst : s ≤ t) :
     ‖timePrimitive v t - timePrimitive v s‖ ≤ ∫ r in Ioo s t, ‖v r‖ := by
   rw [timePrimitive, timePrimitive,
@@ -48,8 +59,13 @@ theorem norm_timePrimitive_sub_le {v : ℝ → X} (hv : Integrable v volume) {s 
     _ = ∫ r in Ioo s t, ‖v r‖ := by
       rw [intervalIntegral.integral_of_le hst, integral_Ioc_eq_integral_Ioo]
 
-/-- Integration by parts for a continuous right-hand side and a smooth test
-vanishing at the ends of the time interval. -/
+/-- Let $v:\mathbb R\to X$ be continuous into a real Banach space, $T\ge0$, and let
+$\varphi:\mathbb R\to\mathbb R$ be smooth with $\varphi(0)=\varphi(T)=0$. Then
+$\int_{(0,T)}\varphi'(t)P_v(t)\,dt=-\int_{(0,T)}\varphi(t)v(t)\,dt$, where $P_v(t)=\int_0^t
+v(s)\,ds$.
+
+Derived here.
+-/
 theorem integral_deriv_smul_timePrimitive_of_continuous {v : ℝ → X} (hv : Continuous v)
     {T : ℝ} (hT : 0 ≤ T) {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (h0 : φ 0 = 0) (hEnd : φ T = 0) :
@@ -76,7 +92,11 @@ section
 open Set MeasureTheory
 open scoped ContDiff
 
-/-- A test of mass one supported strictly inside a nonempty time interval. -/
+/-- For each real $T>0$ there is a smooth $\psi:\mathbb R\to\mathbb R$ with compact support, with
+the closure of its nonzero set contained in $(0,T)$, and with $\int_{\mathbb R}\psi(t)\,dt=1$.
+
+Derived here.
+-/
 theorem exists_normalized_scalar_test {T : ℝ} (hT : 0 < T) :
     ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧ tsupport ψ ⊆ Ioo 0 T ∧
       ∫ t, ψ t = 1 := by
@@ -89,8 +109,12 @@ theorem exists_normalized_scalar_test {T : ℝ} (hT : 0 < T) :
     simpa [Metric.mem_closedBall, Real.dist_eq, b] using ht
   exact ⟨by linarith [(abs_le.mp hd).1], by linarith [(abs_le.mp hd).2]⟩
 
-/-- A smooth test supported in `(a,b)` with zero total integral is the derivative of a
-smooth function vanishing outside `(a,b)`. -/
+/-- For real $a,b$, let $\theta:\mathbb R\to\mathbb R$ be smooth, vanish outside $(a,b)$ and have
+$\int_{\mathbb R}\theta(t)\,dt=0$. There is a smooth compactly supported $\Phi:\mathbb
+R\to\mathbb R$ vanishing outside $(a,b)$ with $\Phi'=\theta$.
+
+Derived here.
+-/
 theorem exists_scalar_test_primitive {a b : ℝ} {θ : ℝ → ℝ}
     (hθ : ContDiff ℝ ∞ θ) (hs : Function.support θ ⊆ Ioo a b)
     (hzero : ∫ t, θ t = 0) :
@@ -131,8 +155,12 @@ section
 open MeasureTheory Set Filter
 open scoped ContDiff
 
-/-- An integrable function with zero distributional time derivative on an interval is
-almost everywhere constant. -/
+/-- Let $T>0$ and $f:\mathbb R\to X$ into a real Banach space be integrable on $(0,T)$. If
+$\int_{(0,T)}\varphi'(t)f(t)\,dt=0$ for every smooth compactly supported $\varphi$ vanishing
+outside $(0,T)$, then $f$ equals a constant almost everywhere on $(0,T)$.
+
+Derived here.
+-/
 theorem ae_eq_const_of_weak_time_deriv_zero {X : Type*}
     [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X] {T : ℝ}
     (hT : 0 < T) {f : ℝ → X} (hf : Integrable f (volume.restrict (Ioo 0 T)))
@@ -215,18 +243,31 @@ open scoped ContDiff Interval
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- Subtraction commutes with the time primitive of integrable functions. -/
+/-- Let $v,w:\mathbb R\to X$ into a real normed space be Lebesgue integrable. For every
+$t\in\mathbb R$, their oriented primitives satisfy $P_{v-w}(t)=P_v(t)-P_w(t)$, where
+$P_z(t)=\int_0^t z(r)\,dr$.
+
+Derived here.
+-/
 theorem timePrimitive_sub {v w : ℝ → X} (hv : Integrable v volume)
     (hw : Integrable w volume) (t : ℝ) :
     timePrimitive (fun r => v r - w r) t = timePrimitive v t - timePrimitive w t :=
   intervalIntegral.integral_sub hv.intervalIntegrable hw.intervalIntegrable
 
-/-- The time primitive is continuous for an integrable right-hand side. -/
+/-- For $v:\mathbb R\to X$ into a real normed space Lebesgue integrable on $\mathbb R$, the
+oriented primitive $t\mapsto\int_0^t v(r)\,dr$ is continuous.
+
+Derived here.
+-/
 theorem continuous_timePrimitive {v : ℝ → X} (hv : Integrable v volume) :
     Continuous (timePrimitive v) :=
   hv.continuous_primitive 0
 
-/-- The primitive on nonnegative times is bounded by the total norm integral. -/
+/-- For $v:\mathbb R\to X$ into a real normed space Lebesgue integrable on $\mathbb R$ and
+$t\ge0$, $\Vert\int_0^t v(r)\,dr\Vert\le\int_{\mathbb R}\Vert v(r)\Vert\,dr$.
+
+Derived here.
+-/
 theorem norm_timePrimitive_le {v : ℝ → X} (hv : Integrable v volume) {t : ℝ} (ht : 0 ≤ t) :
     ‖timePrimitive v t‖ ≤ ∫ r, ‖v r‖ := by
   calc
@@ -238,7 +279,13 @@ theorem norm_timePrimitive_le {v : ℝ → X} (hv : Integrable v volume) {t : �
 
 variable [CompleteSpace X]
 
-/-- Integration by parts with an integrable right-hand side. -/
+/-- Let $v:\mathbb R\to X$ be Lebesgue integrable into a real Banach space, $T\ge0$, and
+$\varphi:\mathbb R\to\mathbb R$ be smooth with $\varphi(0)=\varphi(T)=0$. Then
+$\int_{(0,T)}\varphi'(t)P_v(t)\,dt=-\int_{(0,T)}\varphi(t)v(t)\,dt$, where $P_v(t)=\int_0^t
+v(s)\,ds$.
+
+Derived here.
+-/
 theorem integral_deriv_smul_timePrimitive {v : ℝ → X} (hv : Integrable v volume)
     {T : ℝ} (hT : 0 ≤ T) {φ : ℝ → ℝ} (hφ : ContDiff ℝ ∞ φ)
     (h0 : φ 0 = 0) (hEnd : φ T = 0) :
@@ -321,8 +368,14 @@ open scoped ContDiff Interval
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
 
-/-- An integrable function with an integrable distributional time derivative has a continuous
-representative, with increments controlled by the integral of the derivative. -/
+/-- Let $T>0$ and let $f,v:\mathbb R\to X$ into a real Banach space be integrable on $(0,T)$. If
+$\int_{(0,T)}\varphi' f=-\int_{(0,T)}\varphi v$ for every smooth compactly supported $\varphi$
+vanishing outside $(0,T)$, then there exists continuous $g:\mathbb R\to X$ agreeing with $f$
+almost everywhere on $(0,T)$ and satisfying $\Vert g(t)-g(s)\Vert\le\int_{(s,t)}\Vert
+v(r)\Vert\,dr$ for $0\le s\le t\le T$.
+
+Derived here.
+-/
 theorem exists_continuous_of_weak_time_derivative {T : ℝ} (hT : 0 < T)
     {f v : ℝ → X} (hf : Integrable f (volume.restrict (Ioo 0 T)))
     (hv : Integrable v (volume.restrict (Ioo 0 T)))

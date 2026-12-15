@@ -20,7 +20,7 @@ public import MathlibExt.Analysis.FunctionalAnalysis.AubinLionsSimon.TimeDerivat
 # Compactness of continuous time trajectories
 -/
 
-public section
+@[expose] public section
 
 namespace AubinLionsSimon
 
@@ -31,7 +31,10 @@ open scoped ENNReal ContDiff
 
 variable {X : Type*} [NormedAddCommGroup X]
 
-/-- The Hölder exponent is positive for every `q > 1`, including infinity. -/
+/-- For $1<q\le\infty$, $1-1/q>0$, where $1/\infty=0$.
+
+Derived here.
+-/
 theorem timeExponent_pos {q : ℝ≥0∞} (hq : 1 < q) : 0 < 1 - 1 / q.toReal := by
   by_cases h : q = ⊤
   · simp [h]
@@ -39,7 +42,12 @@ theorem timeExponent_pos {q : ℝ≥0∞} (hq : 1 < q) : 0 < 1 - 1 / q.toReal :=
     simpa using (ENNReal.toReal_strict_mono h hq)
   exact sub_pos.mpr ((div_lt_one (by linarith)).mpr hR)
 
-/-- Hölder estimates the norm integral on a smaller time interval. -/
+/-- Let $0\le s\le t\le T$, $1\le q\le\infty$ and $v\in L^q((0,T);X)$ with $X$ an additive normed
+group. Then $\int_{(s,t)}\Vert v(r)\Vert\,dr\le(t-s)^{1-1/q}\Vert v\Vert_{L^q}$, where
+$1/\infty=0$ and $0^0=1$.
+
+Derived here.
+-/
 theorem integral_norm_timeCell_le {T s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (ht : t ≤ T)
     {q : ℝ≥0∞} [Fact (1 ≤ q)] (v : Lp X q (volume.restrict (Ioo 0 T))) :
     (∫ r in Ioo s t, ‖v r‖) ≤ (t - s) ^ (1 - 1 / q.toReal) * ‖v‖ := by
@@ -61,8 +69,15 @@ theorem integral_norm_timeCell_le {T s t : ℝ} (hs : 0 ≤ s) (hst : s ≤ t) (
 
 variable [NormedSpace ℝ X] [CompleteSpace X]
 
-/-- A weak derivative in `Lᵠ` gives a continuous representative with the
-standard time modulus on the closed time interval. -/
+/-- Let $T>0$, $1\le q\le\infty$, $f$ integrable on $(0,T)$ with values in a real Banach space
+$X$, and $v\in L^q((0,T);X)$. If $\int_{(0,T)}\varphi'f=-\int_{(0,T)}\varphi v$ for all smooth
+compactly supported $\varphi$ vanishing outside $(0,T)$, then some continuous $g:\mathbb R\to
+X$ equals $f$ almost everywhere on $(0,T)$ and satisfies $\Vert
+g(t)-g(s)\Vert\le(t-s)^{1-1/q}\Vert v\Vert_{L^q}$ for $0\le s\le t\le T$, with $1/\infty=0$
+and $0^0=1$.
+
+Derived here.
+-/
 theorem exists_continuous_of_weak_time_derivative_Lp {T : ℝ} (hT : 0 < T)
     {q : ℝ≥0∞} [Fact (1 ≤ q)] {f : ℝ → X}
     (hf : Integrable f (volume.restrict (Ioo 0 T)))
@@ -88,7 +103,12 @@ open Set
 
 variable {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y] [T2Space Y]
 
-/-- A continuous injective map admits a continuous inverse on the image of a compact set. -/
+/-- For a compact subset $K$ of a topological space $X$ and a continuous injection $i:X\to Y$ into
+a Hausdorff space, there is a continuous $r:i(K)\to K$ satisfying $i(r(y))=y$ for all $y\in
+i(K)$.
+
+Derived here.
+-/
 theorem exists_continuous_inverse_image {K : Set X} (hK : IsCompact K)
     {i : X → Y} (hi : Continuous i) (hinj : Function.Injective i) :
     ∃ r : (i '' K : Set Y) → K, Continuous r ∧ ∀ y, i (r y) = y := by
@@ -106,7 +126,12 @@ theorem exists_continuous_inverse_image {K : Set X} (hK : IsCompact K)
   rw [heq]
   exact continuous_subtype_val
 
-/-- Lifting a continuous trajectory that already takes values in the image of a compact set. -/
+/-- For topological spaces $A,X$, a compact $K\subset X$, a Hausdorff space $Y$, and a continuous
+injection $i:X\to Y$, every continuous $f:A\to Y$ taking values in $i(K)$ admits a continuous
+$g:A\to X$ taking values in $K$ with $i\circ g=f$.
+
+Derived here.
+-/
 theorem exists_continuous_lift_of_range_subset_image {A : Type*} [TopologicalSpace A]
     {K : Set X} (hK : IsCompact K) {i : X → Y} (hi : Continuous i)
     (hinj : Function.Injective i) (f : C(A, Y)) (hf : ∀ t, f t ∈ i '' K) :
@@ -123,8 +148,11 @@ section
 
 open Set MeasureTheory
 
-/-- A closed range constraint holding almost everywhere extends to the entire
-closed time interval for a continuous function. -/
+/-- Let $X$ be a topological space, $K\subset X$ closed, $T>0$, and $f:\mathbb R\to X$ continuous.
+If $f(t)\in K$ for Lebesgue-almost every $t\in(0,T)$, then $f(t)\in K$ for all $t\in[0,T]$.
+
+Derived here.
+-/
 theorem mapsTo_Icc_of_ae_restrict_Ioo {X : Type*} [TopologicalSpace X]
     {T : ℝ} (hT : 0 < T) {K : Set X} (hK : IsClosed K)
     {f : ℝ → X} (hf : Continuous f)
@@ -146,8 +174,14 @@ theorem mapsTo_Icc_of_ae_restrict_Ioo {X : Type*} [TopologicalSpace X]
   have hcl : closure (Ioo 0 T) ⊆ f ⁻¹' K := closure_minimal hm hpre
   exact hcl (by rwa [closure_Ioo hT.ne])
 
-/-- Lift a continuous representative in a weaker space through an injective embedding
-whenever the original function is almost everywhere valued in a compact set. -/
+/-- Let $X,Y$ be topological spaces with $Y$ Hausdorff, $K\subset X$ compact, $i:X\to Y$ a
+continuous injection and $T>0$. If $f:\mathbb R\to X$ takes values in $K$ almost everywhere on
+$(0,T)$ and $g:\mathbb R\to Y$ is continuous with $g=i\circ f$ there almost everywhere, then
+there is continuous $G:[0,T]\to X$ taking values in $K$ with $i(G(t))=g(t)$ for all
+$t\in[0,T]$.
+
+Derived here.
+-/
 theorem exists_lift_of_ae_compact_range {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [T2Space Y] {T : ℝ} (hT : 0 < T) {K : Set X} (hK : IsCompact K)
     {i : X → Y} (hi : Continuous i) (hinj : Function.Injective i)
@@ -168,8 +202,11 @@ section
 
 open Set
 
-/-- On a compact domain, an equicontinuous family of continuous maps valued
-in one compact set has compact closure in the continuous-map space. -/
+/-- Let $A$ be compact, $X$ metric and $K\subset X$ compact. A set $S\subset C(A,X)$ of
+equicontinuous maps all taking values in $K$ has compact closure in the compact-open topology.
+
+Derived here.
+-/
 theorem isCompact_closure_continuousMap_of_equicontinuous {A X : Type*}
     [TopologicalSpace A] [CompactSpace A] [MetricSpace X] {K : Set X} (hK : IsCompact K)
     {S : Set C(A, X)} (hS : ∀ f ∈ S, ∀ t, f t ∈ K)
@@ -203,7 +240,12 @@ section
 
 open Set Filter
 
-/-- A uniform Hölder bound with strictly positive exponent implies uniform equicontinuity. -/
+/-- Let $A,Y$ be pseudometric spaces and $(f_i:A\to Y)_{i\in I}$ a family. If $a>0$, $M\in\mathbb
+R$ and $d_Y(f_i(s),f_i(t))\le M d_A(s,t)^a$ for all $i,s,t$, the family is uniformly
+equicontinuous.
+
+Derived here.
+-/
 theorem uniformEquicontinuous_of_rpow_bound {A Y I : Type*} [PseudoMetricSpace A]
     [PseudoMetricSpace Y] {f : I → A → Y} {a M : ℝ} (ha : 0 < a)
     (hf : ∀ i s t, dist (f i s) (f i t) ≤ dist s t ^ a * M) :
@@ -220,7 +262,12 @@ theorem uniformEquicontinuous_of_rpow_bound {A Y I : Type*} [PseudoMetricSpace A
     abs_of_nonneg (le_trans dist_nonneg (hf i s t))] at hz
   exact hz
 
-/-- Uniform equicontinuity in a weaker metric transfers through a compact spatial constraint. -/
+/-- Let $A$ be pseudometric, $X,Y$ metric, $K\subset X$ compact, and $i:X\to Y$ a continuous
+injection. If every $f_j:A\to X$ takes values in $K$ and the family $(i\circ f_j)_j$ is
+uniformly equicontinuous, then $(f_j)_j$ is uniformly equicontinuous.
+
+Derived here.
+-/
 theorem uniformEquicontinuous_of_compact_range {A X Y I : Type*}
     [PseudoMetricSpace A] [MetricSpace X] [MetricSpace Y] {K : Set X} (hK : IsCompact K)
     {i : X → Y} (hi : Continuous i) (hi' : Function.Injective i) {f : I → A → X}
@@ -240,8 +287,13 @@ theorem uniformEquicontinuous_of_compact_range {A X Y I : Type*}
   change dist (r (v s) : X) (r (v t) : X) < ε at h
   rwa [hrew, hrew] at h
 
-/-- Compactness of the time trajectories from a common spatial compact set and
-a Hölder modulus in a weaker metric. -/
+/-- Let $A$ be a compact metric space, $X,Y$ metric spaces, $K\subset X$ compact, and $i:X\to Y$ a
+continuous injection. Suppose $S\subset C(A,X)$ consists of maps with values in $K$ and there
+exist $a>0$ and $M\in\mathbb R$ with $d_Y(i(f(s)),i(f(t)))\le M d_A(s,t)^a$ for every $f\in S$
+and $s,t\in A$. Then $S$ has compact closure in $C(A,X)$.
+
+Derived here.
+-/
 theorem isCompact_closure_time_family {A X Y : Type*} [MetricSpace A] [CompactSpace A]
     [MetricSpace X] [MetricSpace Y] {K : Set X} (hK : IsCompact K)
     {i : X → Y} (hi : Continuous i) (hi' : Function.Injective i)
@@ -261,7 +313,11 @@ section
 open Set MeasureTheory Filter
 open scoped ENNReal ContDiff
 
-/-- The pointwise norm is almost everywhere bounded by the essential supremum norm. -/
+/-- For a measure $\mu$ and an additive normed group $E$, any $u\in L^\infty(\mu;E)$ satisfies
+$\Vert u(t)\Vert\le\Vert u\Vert_{L^\infty(\mu)}$ for $\mu$-almost every $t$.
+
+Derived here.
+-/
 theorem ae_norm_le_norm_Lp_top {A E : Type*} [MeasurableSpace A] {μ : Measure A}
     [NormedAddCommGroup E] (u : Lp E ∞ μ) : ∀ᵐ t ∂μ, ‖u t‖ ≤ ‖u‖ := by
   filter_upwards [eNorm_ae_le_eLpNormEssSup (⇑u) μ] with t ht
@@ -273,8 +329,20 @@ variable {X₀ X X₁ : Type*}
   [NormedAddCommGroup X] [NormedSpace ℝ X]
   [NormedAddCommGroup X₁] [NormedSpace ℝ X₁] [CompleteSpace X₁]
 
-/-- For a bounded family in L∞ whose distributional derivatives are bounded
-in Lᵠ with q > 1, the continuous representatives have compact closure. -/
+/-- **Aubin–Lions–Simon compactness, infinite exponent.** Let $X_0$ and $X$ be real normed spaces,
+$X_1$ a real Banach space, $i_0 \colon X_0 \to X$ a compact continuous linear map, $i_1 \colon
+X \to X_1$ an injective continuous linear map, $T > 0$ and $1 < q \le \infty$. Let $F$ be a
+bounded subset of $L^\infty((0, T); X_0)$ and $D \colon L^\infty((0, T); X_0) \to L^q((0, T);
+X_1)$ a map with $D(F)$ bounded such that, for every $u \in F$ and every smooth compactly
+supported $\varphi \colon \mathbb{R} \to \mathbb{R}$ vanishing outside $(0,T)$, $\int_0^T
+\varphi'(t)\, i_1(i_0(u(t)))\, dt = -\int_0^T \varphi(t)\, D(u)(t)\, dt$. Then there is a map
+$G$ from $L^\infty((0, T); X_0)$ to the continuous maps $[0, T] \to X$ such that, for every $u
+\in F$, $G(u)(t) = i_0(u(t))$ for almost every $t \in (0, T)$, and $G(F)$ has compact closure
+in the space of continuous maps $[0, T] \to X$ with the uniform topology.
+
+Source: J. Simon, Ann. Mat. Pura Appl. 146 (1987), §8, Corollary 4, p. 85. The weak-derivative
+and representative formulations are derived here.
+-/
 theorem compactness_continuous_representatives
     (i₀ : X₀ →L[ℝ] X) (i₁ : X →L[ℝ] X₁)
     (h₀ : IsCompactOperator (i₀ : X₀ → X)) (h₁ : Function.Injective i₁)

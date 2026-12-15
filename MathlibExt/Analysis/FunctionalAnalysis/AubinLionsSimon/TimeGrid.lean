@@ -15,7 +15,7 @@ public import MathlibExt.Analysis.FunctionalAnalysis.AubinLionsSimon.TimeDerivat
 # Approximation by time-grid averages
 -/
 
-public section
+@[expose] public section
 
 namespace AubinLionsSimon
 
@@ -24,13 +24,27 @@ section
 open Set MeasureTheory Filter
 open scoped Function
 
-/-- The common width of the `n + 1` time cells. -/
-@[expose] noncomputable def timeGridWidth (T : ℝ) (n : ℕ) : ℝ := T / (n + 1 : ℕ)
+/-- **Width of the uniform time grid.** For $T \in \mathbb{R}$ and $n \in \mathbb{N}$, the number
+$T/(n+1)$. For $T>0$ this is the width of each of the $n+1$ cells of the uniform grid of
+$(0,T]$. For $T=0$ it is zero, and for $T<0$ it is negative.
 
-/-- The left endpoint of a time cell. -/
+Derived here.
+-/
+noncomputable def timeGridWidth (T : ℝ) (n : ℕ) : ℝ := T / (n + 1 : ℕ)
+
+/-- **Points of the uniform time grid.** For $T \in \mathbb{R}$ and $n, j \in \mathbb{N}$, the
+number $jT/(n+1)$.
+
+Derived here.
+-/
 noncomputable def timeGridPoint (T : ℝ) (n j : ℕ) : ℝ := j * timeGridWidth T n
 
-/-- The half-open cells of the uniform grid. -/
+/-- **Cells of the uniform time grid.** For $T \in \mathbb{R}$, $n \in \mathbb{N}$ and $j \in \{0,
+\dots, n\}$, the half-open interval $(jT/(n+1), (j+1)T/(n+1)]$, interpreted as the empty
+set when $T\le0$.
+
+Derived here.
+-/
 noncomputable def timeGridCell (T : ℝ) (n : ℕ) (j : Fin (n + 1)) : Set ℝ :=
   Ioc (timeGridPoint T n j) (timeGridPoint T n (j + 1 : ℕ))
 
@@ -122,8 +136,14 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace
   [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
 
 omit [NormedSpace ℝ Y] [CompleteSpace Y] in
-/-- The oscillation on any closed time cell is controlled by its local
-integral of the derivative's norm. -/
+/-- Let $T>0$, $n\in\mathbb N$, $j\in\{0,\dots,n\}$, $Y$ an additive normed group, and
+$g,v:\mathbb R\to Y$ with $v$ integrable on $(0,T)$. If $\Vert
+g(t)-g(s)\Vert\le\int_{(s,t)}\Vert v(r)\Vert\,dr$ for $0\le s\le t\le T$, then for any $s,t$
+in the closed $j$th grid cell, $\Vert g(t)-g(s)\Vert\le\int_{C_j\cap(0,T)}\Vert
+v(r)\Vert\,dr$, where $C_j=(jT/(n+1),(j+1)T/(n+1)]$.
+
+Derived here.
+-/
 theorem norm_timeGrid_oscillation_le {T : ℝ} (hT : 0 < T) {v : ℝ → Y}
     (hv : Integrable v (volume.restrict (Ioo 0 T))) {g : ℝ → Y}
     (h : ∀ s t : ℝ, 0 ≤ s → s ≤ t → t ≤ T →
@@ -149,8 +169,15 @@ theorem norm_timeGrid_oscillation_le {T : ℝ} (hT : 0 < T) {v : ℝ → Y}
     exact (h t s ((timeGridPoint_left_nonneg hT n j).trans ht.1) hts
       (hs.2.trans (timeGridPoint_right_le hT n j))).trans (hlocal t s ht.1 hs.2)
 
-/-- A cell mean approximates a trajectory in the weak spatial norm up to
-the total variation on the cell. -/
+/-- Let $T>0$, $n\in\mathbb N$, $j\in\{0,\dots,n\}$, and $i:X\to Y$ a continuous linear map
+between real normed spaces, both complete. Let $f:\mathbb R\to X$ and $v:\mathbb R\to Y$ be
+integrable on $(0,T)$. Suppose $g=i\circ f$ almost everywhere on $(0,T)$ and $\Vert
+g(t)-g(s)\Vert\le\int_{(s,t)}\Vert v(r)\Vert\,dr$ for $0\le s\le t\le T$. For almost every $t$
+in $C_j\cap(0,T)$, $\Vert i(f(t))-i(\operatorname{mean}_{C_j\cap(0,T)}
+f)\Vert\le\int_{C_j\cap(0,T)}\Vert v(r)\Vert\,dr$, where $C_j=(jT/(n+1),(j+1)T/(n+1)]$.
+
+Derived here.
+-/
 theorem ae_norm_sub_cellMean_le_variation {T : ℝ} (hT : 0 < T)
     (i : X →L[ℝ] Y) {f : ℝ → X} (hf : Integrable f (volume.restrict (Ioo 0 T)))
     {v : ℝ → Y} (hv : Integrable v (volume.restrict (Ioo 0 T)))
@@ -187,7 +214,16 @@ variable {X Y : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace
 
 local notation "μT" => volume.restrict (Ioo 0 T)
 
-/-- The step trajectory consisting of the time-cell means. -/
+/-- **Grid average of a trajectory.** For $T\in\mathbb R$, $n\in\mathbb N$, $0\le p\le\infty$,
+a real normed space $X$ and $u\in L^p((0,T);X)$, the $L^p$ class of the sum of the indicator
+functions of the cells $C_j=(jT/(n+1),(j+1)T/(n+1)]$ multiplied by the means of $u$ with
+respect to Lebesgue measure restricted to $C_j\cap(0,T)$. The means use the conventions of
+`cellMean` (zero for zero mass or when the integral is zero by convention). For $T\le0$ all
+cells are empty and the class is zero. For $T>0$ the sum equals the corresponding mean
+on each cell almost everywhere on $(0,T)$.
+
+Derived here.
+-/
 noncomputable def gridAverage (n : ℕ) (u : Lp X p μT) : Lp X p μT :=
   let : IsFiniteMeasure μT := ⟨by simp [Real.volume_Ioo]⟩
   cellStep (measurableSet_timeGridCell T n)
@@ -198,7 +234,12 @@ theorem ae_mem_timeGrid (hT : 0 < T) (n : ℕ) : ∀ᵐ t ∂μT, t ∈ ⋃ j, t
   exact (ae_restrict_mem measurableSet_Ioo).mono fun _ ht => Ioo_subset_Ioc_self ht
 
 omit [CompleteSpace X] in
-/-- The time-grid averaging map does not enlarge the finite-exponent Lᵖ norm. -/
+/-- Let $T>0$, $1\le p<\infty$, $n\in\mathbb N$, $X$ a real normed space, and $u\in L^p((0,T);X)$.
+Then $\Vert A_nu\Vert_{L^p}\le\Vert u\Vert_{L^p}$, where $A_n$ averages on the $n+1$ uniform
+time cells.
+
+Derived here.
+-/
 theorem norm_gridAverage_le (hT : 0 < T) (hp : p ≠ ⊤) (n : ℕ) (u : Lp X p μT) :
     ‖gridAverage n u‖ ≤ ‖u‖ := by
   let : IsFiniteMeasure μT := ⟨by simp [Real.volume_Ioo]⟩
@@ -207,7 +248,13 @@ theorem norm_gridAverage_le (hT : 0 < T) (hp : p ≠ ⊤) (n : ℕ) (u : Lp X p 
     (fun j => (real_measure_timeGridCell hT n j).symm ▸ timeGridWidth_pos hT n) u
 
 omit [CompleteSpace Y] in
-/-- The spatially embedded approximating trajectories have compact closure for each fixed grid. -/
+/-- Let $T>0$, $1\le p\le\infty$, $n\in\mathbb N$ and $i:X\to Y$ a compact continuous linear map
+of real normed spaces, with $X$ complete. For bounded $F\subset L^p((0,T);X)$, the set
+$\{i\circ A_nu:u\in F\}$ has compact closure in $L^p((0,T);Y)$, where $A_n$ averages on the
+$n+1$ uniform time cells.
+
+Derived here.
+-/
 theorem isCompact_closure_compLp_gridAverage (hT : 0 < T) (n : ℕ)
     (i : X →L[ℝ] Y) (hi : IsCompactOperator (i : X → Y))
     {F : Set (Lp X p μT)} (hF : Bornology.IsBounded F) :
@@ -227,8 +274,15 @@ theorem isCompact_closure_compLp_gridAverage (hT : 0 < T) (n : ℕ)
   simpa only [he] using
     isCompact_closure_cellAverages (measurableSet_timeGridCell T n) i hi hF
 
-/-- Derivative control makes the grid approximation converge in the weak spatial norm
-at rate proportional to cell width to the power `1/p`. -/
+/-- Let $T>0$, $1\le p<\infty$, $n\in\mathbb N$, $i:X\to Y$ a continuous linear map of real Banach
+spaces and $u\in L^p((0,T);X)$. If $v$ is integrable on $(0,T)$ and
+$\int_{(0,T)}\varphi'(i\circ u)=-\int_{(0,T)}\varphi v$ for all smooth compactly supported
+$\varphi$ vanishing outside $(0,T)$, then $\Vert
+i\circ(u-A_nu)\Vert_{L^p}\le(T/(n+1))^{1/p}\int_{(0,T)}\Vert v(t)\Vert\,dt$, where $A_n$
+averages on the uniform grid.
+
+Derived here.
+-/
 theorem norm_compLp_sub_gridAverage_le (hT : 0 < T) (hp : p ≠ ⊤) (n : ℕ)
     (i : X →L[ℝ] Y) (u : Lp X p μT) {v : ℝ → Y} (hv : Integrable v μT)
     (hw : ∀ φ : ℝ → ℝ, ContDiff ℝ ∞ φ → HasCompactSupport φ →
