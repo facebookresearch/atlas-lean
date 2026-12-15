@@ -96,7 +96,7 @@ The interface condition is the classical stationary restatement of the point sou
 (4.14), not a separately displayed equation in the paper.
 https://doi.org/10.1016/j.jmoneco.2017.11.008. -/
 @[nolint defsWithUnderscore]
-def stationary_density (δ a₀ b₀ x₀ : ℝ) (_hδ : 0 < δ) (_hb₀ : 0 < b₀) :
+def stationary_density (δ a₀ b₀ x₀ : ℝ) (hδ : 0 < δ) (hb₀ : 0 < b₀) :
     {P : (ℝ → ℝ) → Prop // ∀ f : ℝ → ℝ, P f ↔
       (∀ x : ℝ, 0 ≤ f x) ∧
       Integrable f volume ∧
@@ -109,6 +109,8 @@ def stationary_density (δ a₀ b₀ x₀ : ℝ) (_hδ : 0 < δ) (_hb₀ : 0 < b
         (∀ x : ℝ, x ≠ x₀ →
           (1 / 2 : ℝ) * b₀ ^ 2 * deriv (deriv f) x - a₀ * deriv f x - δ * f x = 0) ∧
         (1 / 2 : ℝ) * b₀ ^ 2 * (dRight - dLeft) = -δ} :=
+  have _ := hδ
+  have _ := hb₀
   ⟨_, fun _ => Iff.rfl⟩
 
 end WantedExt.Economics.LogWealthWanted
