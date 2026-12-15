@@ -7,7 +7,11 @@ Let $\rho(G_A, G_B)$ be the probability that a single mutant at a uniformly rand
 - if $G_A = G_B$, $\rho(G_A, G_B) = 1/N$ for every connected graph;
 - if $G_A \ne G_B$, $\rho(G_A, G_B)$ can be above or below $1/N$, even when $G_A$ and $G_B$ are isomorphic but not identical (for two differently labelled 4-vertex Stars the value is $63/208 \approx 0.303 > 1/4$).
 
-A mutant that disperses on more edges than the resident tends to have $\rho > 1/N$, but this is not monotone: adding edges to $G_A$ can lower $\rho(G_A, K_N)$ (on 6 sites, a cycle with a pendant vertex beats the graph obtained by joining its degree-3 vertex to all others), and among regular graphs with the same degree $\rho(\cdot, K_N)$ can differ, so the isothermal theorem does not extend to two graphs.
+Adding edges to $G_A$ can lower $\rho(G_A, K_N)$ (on 6 sites, a cycle with a pendant vertex beats the graph obtained by joining its degree-3 vertex to all others), and among regular graphs with the same degree $\rho(\cdot, K_N)$ can differ.
+
+## Remarks
+
+The source's claims beyond the statement above. "We find that, generally speaking, increased motility potential (that is, living on a graph with more edges) tends to increase the fixation probability of the mutant." (Section 2.3) "In general, fixation probability $\rho(G)$ tends to be higher for graphs $G$ with more edges. However, this is only a rule of thumb." (Section 3.3, where $\rho(G) = \rho(G, K_N)$) Of two regular graphs with the same number of edges and different values of $\rho(\cdot, K_N)$: "Thus, the isothermal theorem [12] does not generalize to the setting with two different graphs." (Section 3.5; its reference [12] is Lieberman, Hauert and Nowak 2005)
 
 ## Proof depends on
 
