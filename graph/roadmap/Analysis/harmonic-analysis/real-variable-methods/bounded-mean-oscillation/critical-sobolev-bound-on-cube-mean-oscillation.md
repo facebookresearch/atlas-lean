@@ -1,6 +1,6 @@
 # Critical Sobolev bound on cube mean oscillation
 
-Let $n\ge2$, let $u\in W^{1,n}(\mathbb R^n)$ be real, and write $Du$ for its weak gradient. For each cube $Q=x+[-\ell/2,\ell/2]^n$ with $\ell>0$, let $u_Q=|Q|^{-1}\int_Q u$ denote its Lebesgue average. Then $u$ has bounded mean oscillation, with
+Let $n\ge1$, let $u\in W^{1,n}(\mathbb R^n)$ be real, and write $Du$ for its weak gradient. For each cube $Q=x+[-\ell/2,\ell/2]^n$ with $\ell>0$, let $u_Q=|Q|^{-1}\int_Q u$ denote its Lebesgue average. Then $u$ has bounded mean oscillation, with
 
 $$
  [u]_{\mathrm{BMO}}:=\sup_Q\frac1{|Q|}\int_Q|u(y)-u_Q|\,dy
@@ -13,7 +13,7 @@ The constant depends only on the dimension; the supremum ranges over all centers
 
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
-- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/coordinate-cube.md)
+- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/cube-coverings/coordinate-cube.md)
 - [Spatial mean](../../../function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 

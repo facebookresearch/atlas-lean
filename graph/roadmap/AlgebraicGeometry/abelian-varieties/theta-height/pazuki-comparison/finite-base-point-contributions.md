@@ -69,4 +69,4 @@ with $n = r^2$.
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Proposition 5.3, p. 40, with its proof and footnote (3),
-  p. 40; the numbering agrees with arXiv:0907.1458v2.
+  p. 40; the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

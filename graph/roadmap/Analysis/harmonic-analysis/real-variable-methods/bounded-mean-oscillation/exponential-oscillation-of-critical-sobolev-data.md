@@ -1,13 +1,13 @@
 # Exponential oscillation of critical Sobolev data
 
-Let $n\ge2$ and let $u\in W^{1,n}(\mathbb R^n)$ be real with $G=\|Du\|_{L^n(\mathbb R^n)}>0$. There exist constants $a_n>0$ and $C_n<\infty$, depending only on $n$, such that for every coordinate cube $Q$ of positive side length,
+Let $n\ge1$ and let $u\in W^{1,n}(\mathbb R^n)$ be real with $G=\|Du\|_{L^n(\mathbb R^n)}>0$. There exist constants $a_n>0$ and $C_n<\infty$, depending only on $n$, such that for every cube $Q=x+[-\ell/2,\ell/2]^n$ of side $\ell>0$,
 
 $$
  \frac1{|Q|}\int_Q \exp\!\left(a_n\frac{|u(x)-u_Q|}{G}\right)\,dx\le C_n,
  \qquad u_Q=\frac1{|Q|}\int_Q u(x)\,dx.
 $$
 
-More precisely, if $b=[u]_{\mathrm{BMO}}>0$, there are dimensional constants $c_1,c_2>0$ for which
+More precisely, if $b=[u]_{\mathrm{BMO}}=\sup_Q |Q|^{-1}\int_Q |u-u_Q|>0$, there are dimensional constants $c_1,c_2>0$ for which
 
 $$
  \frac1{|Q|}\int_Q e^{\gamma|u(x)-u_Q|}\,dx
@@ -21,7 +21,7 @@ In particular every real $u\in W^{1,n}(\mathbb R^n)$ belongs to $L^q_{\mathrm{lo
 
 - [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../../../function-spaces/sobolev-embedding-theorem/mem-sobolev-wk.md)
 - [Weak derivative](../../../function-spaces/sobolev-embedding-theorem/is-weak-deriv.md)
-- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/hadwiger-covering-and-illumination-problem/coordinate-cube.md)
+- [Coordinate cube](../../../../Geometry/discrete-geometry/packings-and-coverings/coverings-of-bodies-and-spaces/hadwiger-covering-and-illumination-problem/cube-coverings/coordinate-cube.md)
 - [Spatial mean](../../../function-spaces/sobolev-classes-on-space-time-cylinders/spatial-mean.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 

@@ -25,9 +25,12 @@ to Bob's cover, the missing Alice edges are exactly the distinguished edge and o
 for every index in $X\cap Y$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 8, proof of Theorem 8.4, pp. 100–101 and Figure 8.1.
-This is the graph construction in the reduction, not the monotone depth lower bound. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+R. Raz and A. Wigderson, *Monotone Circuits for Matching Require Linear Depth*,
+<https://www.math.ias.edu/~avi/PUBLICATIONS/MYPAPERS/RAN/MATCHING/matching.pdf>,
+§3, proofs of Propositions 3.3–3.4, encode disjointness by equality of ternary symbols and
+encode each symbol by a point or its complementary pair in a triple. The extra edge and the
+exact witness identity on $3m+2$ vertices are proved here. -/
 theorem matching_disjointness_witness_gadget (m : ℕ) :
     let V := (Fin m × Fin 3) ⊕ Bool
     ∃ (E : Finset (Fin m) → Option (Fin m) → Finset V) (C : Finset (Fin m) → Finset V),
