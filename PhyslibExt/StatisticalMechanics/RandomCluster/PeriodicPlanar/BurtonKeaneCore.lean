@@ -70,16 +70,19 @@ cluster representatives. -/
 noncomputable def periodicVertexIndex (V : Type*) [Countable V] : V -> Nat :=
   (Countable.exists_injective_nat V).choose
 
+omit [DecidableEq V] in
 lemma periodicVertexIndex_injective :
     Function.Injective (periodicVertexIndex V) :=
   (Countable.exists_injective_nat V).choose_spec
 
+omit [Countable V] in
 lemma PeriodicGraph.self_mem_cluster (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) (x : V) : x ∈ P.cluster omega x :=
   by
     change (P.openSubgraph omega).Reachable x x
     exact SimpleGraph.Reachable.refl x
 
+omit [Countable V] in
 lemma PeriodicGraph.cluster_eq_of_reachable (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) {x y : V}
     (hxy : (P.openSubgraph omega).Reachable x y) :
@@ -103,6 +106,7 @@ noncomputable def PeriodicGraph.numInfiniteClusters (P : PeriodicGraph V)
     (omega : ConfigSpace (Sym2 V)) : ℕ∞ :=
   (P.infiniteClusters omega).encard
 
+omit [Countable V] in
 lemma PeriodicGraph.infiniteClusters_configTranslate
     (P : PeriodicGraph V) (z : Site 2)
     (omega : ConfigSpace (Sym2 V)) :
@@ -140,6 +144,7 @@ def PeriodicGraph.infiniteClusterRepSet (P : PeriodicGraph V)
     ∀ y, (P.openSubgraph omega).Reachable x y ->
       periodicVertexIndex V x <= periodicVertexIndex V y}
 
+omit [DecidableEq V] in
 lemma exists_periodicVertexIndex_min (S : Set V) (hne : S.Nonempty) :
     ∃ x ∈ S, ∀ y ∈ S,
       periodicVertexIndex V x <= periodicVertexIndex V y := by
