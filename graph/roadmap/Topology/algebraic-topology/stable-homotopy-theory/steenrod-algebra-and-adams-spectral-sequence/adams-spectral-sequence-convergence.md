@@ -22,7 +22,7 @@ In particular, $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F
 ## Expansion
 
 - Prove that strong convergence for homotopy groups implies strong convergence for finite $X$ and bounded-below finite-type $Y$ with $[X, Y^\wedge_p]_n \cong [X, Y]_n \otimes_{\mathbb{Z}} \mathbb{Z}_p$ (J. F. Adams, Commentarii Mathematici Helvetici 32 (1958), Theorem 2.2).
-- Prove that $\operatorname{Ext}_{A(1)_*}(\mathbb{Z}/(2), M)$, with $M$ as in Ravenel, Section 3.4, 3.4.7 and $A(1)_*$, $A(0)_*$ as in Ravenel, Chapter 3, admits a vanishing line of the same slope as Theorem 3.4.5(a) via the first three skeletal $A(0)_*$-subquotients (D. C. Ravenel, Complex Cobordism and Stable Homotopy Groups of Spheres, 2nd ed., Chapter 3, Section 3.4, p. 89).
+- Prove that $\operatorname{Ext}_{A(1)_*}(\mathbb{Z}/(2), M)$, with $M$ as in Ravenel, Section 3.4, 3.4.7 and $A(1)_*$, $A(0)_*$ as in Ravenel, Chapter 3, admits a vanishing line of the same slope as Theorem 3.4.5(a) via the first three skeletal $A(0)_*$-subquotients (stated without proof in Ravenel, Section 3.4, proof of Theorem 3.4.5, p. 89, where the details are left to the reader).
 
 ## Depends on
 
