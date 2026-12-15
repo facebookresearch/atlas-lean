@@ -10,6 +10,7 @@ The envelope is monotone, additive and nonnegatively homogeneous on this cone: f
 
 ## Depends on
 
+- [Variation measure from unit tests on open sets](variation-from-unit-tests-on-open-sets.md): the variation measure of the functional.
 - [Compact-by-compact bounds on vector tests](compact-by-compact-bounds-on-vector-tests.md)
 - [Regular measure](../radon-measures/regular.md)
 - [Bochner integral](../../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
