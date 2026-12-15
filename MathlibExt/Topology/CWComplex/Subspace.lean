@@ -35,8 +35,9 @@ namespace Topology.CWComplex
 variable {X : Type u} [TopologicalSpace X]
 
 /-- The characteristic map of an `n`-cell of a CW subset `C`, with values in the subspace `C`.
-Off the closed unit ball, where the original map may leave `C`, it takes the value of the
-cell's center. -/
+At a point where the original characteristic map takes a value outside `C`, which can only
+happen off the closed unit ball, it takes instead the original map's value at the center `0`;
+at every other point it takes the original map's value. -/
 @[implicit_reducible]
 def subspaceMap (C : Set X) [CWComplex C] (n : ℕ) (i : cell C n) :
     PartialEquiv (Fin n → ℝ) C where
