@@ -24,7 +24,7 @@ $$
 
 ## Expansion
 
-Prove that there exists a subsequence $(x_{m_k})_{k\ge1}$ converging to $\liminf_{n\to\infty}x_n$.
+Prove that there exists a subsequence $(x_{m_k})_{k\ge1}$ converging to $\liminf_{n\to\infty}x_n$ (Lebl, §2.3, proof of Theorem 2.3.4).
 
 ## Sources
 
