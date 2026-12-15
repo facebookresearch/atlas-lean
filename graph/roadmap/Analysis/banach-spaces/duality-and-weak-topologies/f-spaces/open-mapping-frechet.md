@@ -8,9 +8,13 @@ A continuous linear bijection between Fréchet spaces has continuous inverse. If
 
 For an everywhere-defined linear map $S:E\to F$, continuity is equivalent to each of the following conditions: its graph is closed in $E\times F$; whenever $x_n\to0$ in $E$ and $Sx_n\to y$ in $F$, one has $y=0$; and $S$ is continuous from $E$ with the weak topology $\sigma(E,E')$ to $F$ with the weak topology $\sigma(F,F')$, where the primes denote [continuous linear duals](../../../../Topology/topological-modules/dual-space.md).
 
+## Remarks
+
+The source's claims beyond the statement above. For Banach spaces, Paulin, Porism 6.27, p. 198: [Bounded inverse theorem](../../../operator-theory/bounded-operators/bounded-inverse-theorem.md). Paulin's proof of Theorem 6.29 (p. 198) recalls, from E.77, fourth part (stated p. 277, solution p. 293), that every continuous map into a Hausdorff space has a closed graph.
+
 ## Sources
 
 - Frédéric Paulin, *Topologie, analyse et calcul différentiel*, ENS, preliminary course notes, 2008–2009, [Theorem 6.26, its proper-range remark and the end of its proof (closed kernel and Fréchet quotient), Porisms 6.27–6.28, Theorem 6.29 with its sequential criterion, and Proposition 6.30, pp. 197–199](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=197).
-- Same notes, [Definition 3.15 and Propositions 3.16–3.17, pp. 113–115](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=113); [E.45(i), stated p. 116, with its solution pp. 119–120](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=119), on closed-subspace quotients.
+- Same notes, [Definition 3.15 and Propositions 3.16–3.17, pp. 113–115](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=113); [E.45(i), stated p. 116, with its solution pp. 119–120](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=119), on closed-subspace quotients; [E.77, fourth part, solution p. 293](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_analyseI.pdf#page=293), on graphs of continuous maps into Hausdorff spaces.
 - J. K. Hunter and B. Nachtergaele, *Applied Analysis*, World Scientific, 2001, [ch. 5, Examples 5.3 and 5.28, pp. 92 and 104](https://www.math.ucdavis.edu/~hunter/book/ch5.pdf#page=15), as numbered in the authors' online copy of the chapter: the continuous functions on the unit interval with the supremum norm form a Banach space, on which the Volterra integral operator is bounded and has a range that is not closed.
 - The zero-map criterion is not a separate assertion of Paulin; an `example` in `MathlibExtTest/Analysis/LocallyConvex/FrechetOpenMapping.lean`, lines 45–54, proves it over any nontrivially normed field.
