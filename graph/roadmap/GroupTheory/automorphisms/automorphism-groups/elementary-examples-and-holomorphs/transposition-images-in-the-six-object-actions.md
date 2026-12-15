@@ -27,11 +27,13 @@ $$
 ## Proof depends on
 
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md)
+- [Number of transpositions in the symmetric group](../../../../Probability/random-walks/random-walks-on-finite-groups/two-mul-card-is-swap.md)
 
 ## Expansion
 
-Prove that $|T_X|=|U_Y|=15$.
+- Prove that $|U_Y|=15$ (McCammond, 2014, §3).
 
 ## Sources
 
 - B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303; §§1.1–1.3.
+- Jon McCammond, [*The Exceptional Symmetry*](https://arxiv.org/pdf/1412.1855v1), arXiv:1412.1855v1 (2014), §3.

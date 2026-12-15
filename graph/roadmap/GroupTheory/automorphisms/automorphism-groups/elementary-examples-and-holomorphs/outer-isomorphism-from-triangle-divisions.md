@@ -29,10 +29,8 @@ For any bijection $b:\mathcal C\to X$, the automorphism $g\mapsto b\circ\rho(g)\
 
 ## Expansion
 
-- Define the six mystic pentagons: the two-colorings of the edges of the complete graph on $\{1,\dots,5\}$, up to exchanging the two colors, in which the edges of each color form a $5$-cycle (Howard–Millson–Snowden–Vakil, §1.1).
-- Define the bijection from the mystic pentagons to the admissible triangle divisions: the triangle $\{6,A,B\}$ gets the color of the edge $AB$, and a triangle $\{C,D,E\}\subseteq\{1,\dots,5\}$ gets the color opposite to that of the complementary edge $AB$, where $\{A,B\}=\{1,\dots,5\}\setminus\{C,D,E\}$ (Howard–Millson–Snowden–Vakil, §1.2).
-- Prove that the transposition $(12)$ acts on $\mathcal C$ as a product of three disjoint transpositions (Howard–Millson–Snowden–Vakil, §1.2).
-- Prove that the $3$-cycle $(123)$ in the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$ acts nontrivially on $\mathcal C$ (Howard–Millson–Snowden–Vakil, §1.1).
+- Prove that the transposition $(12)$ acts on $\mathcal C$ as a product of three disjoint transpositions (Howard, Millson, Snowden and Vakil, 2008, §1.2).
+- Prove that the $3$-cycle $(123)$ in the [alternating group](../../../permutation-groups/symmetric-groups/alternating-group.md) $A_X$ acts nontrivially on $\mathcal C$ (Howard, Millson, Snowden and Vakil, 2008, §1.1).
 
 ## Sources
 

@@ -13,10 +13,11 @@ None.
 
 ## Expansion
 
-Prove that there are exactly twelve antipodally labeled icosahedra with labels $X$, up to rotations and reflections.
-
-Prove that they fall into six opposite pairs.
+- Prove that the symmetry group of the icosahedron acts on the $6!=720$ labelings of its six antipodal vertex pairs by $X$ with every orbit of exactly $60$ elements (McCammond, 2014, §2).
+- Prove that the face-label triple set of each antipodally labeled icosahedron has exactly ten elements (McCammond, 2014, §2).
+- Prove that for each $I\in\mathcal I$ the ten three-element subsets of $X$ outside $F(I)$ are the face-label triple set of exactly one $J\in\mathcal I$ (McCammond, 2014, §2 and Figure 2).
 
 ## Sources
 
 - B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303; §1.3.
+- Jon McCammond, [*The Exceptional Symmetry*](https://arxiv.org/pdf/1412.1855v1), arXiv:1412.1855v1 (2014), §2 and Figure 2.
