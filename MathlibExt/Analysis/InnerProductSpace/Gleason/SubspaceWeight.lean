@@ -17,11 +17,12 @@ Let `H` be a separable complex Hilbert space and `f` a frame function on its uni
 depends only on the span of the family, which defines the *weight* of a finite-dimensional
 subspace, and that the weight is additive on orthogonal subspaces.
 
-The argument follows Gleason (1957): complete a finite orthonormal family `e` spanning `K` by
-a Hilbert basis `c` of `Kᗮ`; the union is a Hilbert basis of `H`, so `∑ f (eᵢ) = 1 - ∑' f (cⱼ)`,
-and the right-hand side only depends on `K`. Separability makes every Hilbert basis countable,
-so the frame-function axiom, which quantifies over index types of one fixed universe, applies
-to it after reindexing.
+The argument follows Gleason (1957; the restriction remark of §1, p. 886, and the basis
+completion in the proof of Theorem 4.1, p. 893): complete a finite orthonormal family `e`
+spanning `K` by a Hilbert basis `c` of `Kᗮ`; the union is a Hilbert basis of `H`, so
+`∑ f (eᵢ) = 1 - ∑' f (cⱼ)`, and the right-hand side only depends on `K`. Separability makes
+every Hilbert basis countable, so the frame-function axiom, which quantifies over index types of
+one fixed universe, applies to it after reindexing.
 
 ## Main declarations
 
@@ -53,9 +54,9 @@ open scoped InnerProductSpace
 
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 
-/-- In a separable complex inner product space, the index type of every orthonormal family is
-countable: distinct vectors of the family are at distance `√2`, so the balls of radius `1/2`
-around them are pairwise disjoint. -/
+/-- **Orthonormal families in a separable space are countable.** Let $H$ be a separable complex
+inner product space, not necessarily complete, and $(v_i)_{i \in I}$ an orthonormal family in $H$.
+Then the index set $I$ is countable (finite or countably infinite). -/
 theorem countable_of_orthonormal [TopologicalSpace.SeparableSpace H] {ι : Type*} {v : ι → H}
     (hv : Orthonormal ℂ v) : Countable ι := by
   refine Pairwise.countable_of_isOpen_disjoint (s := fun i => Metric.ball (v i) (1 / 2))
@@ -80,21 +81,21 @@ namespace SphereFrameFunction
 
 variable (f : SphereFrameFunction.{u, v} H)
 
-/-- The frame function `f` extended by `0` off the unit sphere: `f.onUnit x = f x` if `‖x‖ = 1`
-and `f.onUnit x = 0` otherwise. -/
+-- The frame function `f` extended by `0` off the unit sphere: `f.onUnit x = f x` if `‖x‖ = 1` and
+-- `f.onUnit x = 0` otherwise.
 noncomputable def onUnit (x : H) : ℝ :=
   if hx : ‖x‖ = 1 then f.f ⟨x, mem_sphere_zero_iff_norm.mpr hx⟩ else 0
 
-/-- On a unit vector `x`, `f.onUnit x` is the value of `f` at `x`. -/
+-- On a unit vector `x`, `f.onUnit x` is the value of `f` at `x`.
 theorem onUnit_of_norm_eq_one {x : H} (hx : ‖x‖ = 1) :
     f.onUnit x = f.f ⟨x, mem_sphere_zero_iff_norm.mpr hx⟩ := by
   simp [onUnit, hx]
 
-/-- `f.onUnit` agrees with `f` on the unit sphere. -/
+-- `f.onUnit` agrees with `f` on the unit sphere.
 theorem onUnit_coe (x : Metric.sphere (0 : H) 1) : f.onUnit x = f.f x :=
   f.onUnit_of_norm_eq_one (mem_sphere_zero_iff_norm.mp x.2)
 
-/-- `f.onUnit` is nonnegative. -/
+-- `f.onUnit` is nonnegative.
 theorem onUnit_nonneg (x : H) : 0 ≤ f.onUnit x := by
   unfold onUnit
   split_ifs
@@ -103,9 +104,9 @@ theorem onUnit_nonneg (x : H) : 0 ≤ f.onUnit x := by
 
 variable [TopologicalSpace.SeparableSpace H]
 
-/-- In a separable space, `f` sums to `1` along every Hilbert basis, whatever the universe of
-its index type: the index type is countable (`countable_of_orthonormal`), so the basis can be
-reindexed by a type in the universe of `SphereFrameFunction.basis_sum`. -/
+-- In a separable space, `f` sums to `1` along every Hilbert basis, whatever the universe of its
+-- index type: the index type is countable (`countable_of_orthonormal`), so the basis can be
+-- reindexed by a type in the universe of `SphereFrameFunction.basis_sum`.
 theorem hasSum_hilbertBasis {ι : Type*} (b : HilbertBasis ι ℂ H) :
     HasSum (fun i => f.onUnit (b i)) 1 := by
   have := countable_of_orthonormal b.orthonormal
@@ -120,9 +121,8 @@ theorem hasSum_hilbertBasis {ι : Type*} (b : HilbertBasis ι ℂ H) :
   simp only [Function.comp_apply, b', HilbertBasis.coe_mk]
   exact f.onUnit_of_norm_eq_one (b.orthonormal.norm_eq_one _)
 
-/-- **Completion by a Hilbert basis of the complement.** For a finite orthonormal family `e`
-spanning `K` and a Hilbert basis `c` of `Kᗮ`, the sum of `f` over `e` plus the sum of `f` over
-`c` is `1`. -/
+-- **Completion by a Hilbert basis of the complement.** For a finite orthonormal family `e` spanning
+-- `K` and a Hilbert basis `c` of `Kᗮ`, the sum of `f` over `e` plus the sum of `f` over `c` is `1`.
 theorem sum_add_tsum_orthogonal {ι κ : Type*} [Fintype ι] {e : ι → H} (he : Orthonormal ℂ e)
     {K : Submodule ℂ H} (hK : span ℂ (Set.range e) = K) (c : HilbertBasis κ ℂ Kᗮ) :
     ∑ i, f.onUnit (e i) + ∑' j, f.onUnit (c j : H) = 1 := by
@@ -162,7 +162,7 @@ theorem sum_add_tsum_orthogonal {ι κ : Type*} [Fintype ι] {e : ι → H} (he 
   rw [hsum.tsum_eq, tsum_fintype] at h
   simpa [v] using h.symm
 
-/-- The sum of `f` over a finite orthonormal family is at most `1`. -/
+-- The sum of `f` over a finite orthonormal family is at most `1`.
 theorem sum_le_one {ι : Type*} [Fintype ι] {e : ι → H} (he : Orthonormal ℂ e) :
     ∑ i, f.onUnit (e i) ≤ 1 := by
   obtain ⟨w, c, -⟩ := exists_hilbertBasis ℂ (span ℂ (Set.range e))ᗮ
@@ -170,7 +170,7 @@ theorem sum_le_one {ι : Type*} [Fintype ι] {e : ι → H} (he : Orthonormal �
   have : 0 ≤ ∑' j, f.onUnit (c j : H) := tsum_nonneg fun j => f.onUnit_nonneg (c j : H)
   linarith
 
-/-- `f.onUnit x ≤ 1` for every `x`. -/
+-- `f.onUnit x ≤ 1` for every `x`.
 theorem onUnit_le_one (x : H) : f.onUnit x ≤ 1 := by
   by_cases hx : ‖x‖ = 1
   · have he : Orthonormal ℂ fun _ : Unit => x := by
@@ -180,7 +180,13 @@ theorem onUnit_le_one (x : H) : f.onUnit x ≤ 1 := by
     simpa using f.sum_le_one he
   · simp [onUnit, hx]
 
-/-- **The sum over a finite orthonormal family only depends on its span.** -/
+/-- **The sum over a finite orthonormal family depends only on its span.** Let $H$ be a separable
+complex Hilbert space and $f$ a frame function on the unit sphere of $H$: a function from the unit
+vectors of $H$ to $\mathbb{R}$, written $x \mapsto f(x)$, with $f(x) \ge 0$ for every unit vector
+$x$ and such that, for every Hilbert basis $(b_\lambda)_{\lambda \in \Lambda}$ of $H$, the family
+$(f(b_\lambda))_{\lambda \in \Lambda}$ is unconditionally summable with sum $1$. Let
+$(e_i)_{i \in I}$ and $(e'_j)_{j \in J}$ be orthonormal families in $H$ with finite index sets $I$,
+$J$ that span the same subspace. Then $\sum_{i \in I} f(e_i) = \sum_{j \in J} f(e'_j)$. -/
 theorem sum_eq_sum_of_span_eq {ι ι' : Type*} [Fintype ι] [Fintype ι'] {e : ι → H}
     {e' : ι' → H} (he : Orthonormal ℂ e) (he' : Orthonormal ℂ e')
     (h : span ℂ (Set.range e) = span ℂ (Set.range e')) :
@@ -190,16 +196,24 @@ theorem sum_eq_sum_of_span_eq {ι ι' : Type*} [Fintype ι] [Fintype ι'] {e : �
   have h2 := f.sum_add_tsum_orthogonal he' h.symm c
   linarith
 
-/-- **The weight of a subspace.** If `K` is spanned by a finite orthonormal family, `f.weight K`
-is the sum of `f` over such a family (in a separable space it does not depend on the family, by
-`sum_eq_sum_of_span_eq`); otherwise it is `0`. -/
+/-- **Weight of a subspace.** Let $H$ be a complex Hilbert space, $f$ a frame function on the unit
+sphere of $H$: a function from the unit vectors of $H$ to $\mathbb{R}$, written $x \mapsto f(x)$,
+with $f(x) \ge 0$ for every unit vector $x$ and such that, for every Hilbert basis
+$(b_\lambda)_{\lambda \in \Lambda}$ of $H$, the family $(f(b_\lambda))_{\lambda \in \Lambda}$ is
+unconditionally summable with sum $1$, and $K$ a subspace of $H$. If $K$ is spanned by a finite
+orthonormal family $e_1, \dots, e_n$, the weight of $K$ is $f(e_1) + \dots + f(e_n)$ for one such
+family chosen once and for all; otherwise, that is, when $K$ is infinite-dimensional, the weight of
+$K$ is $0$.
+
+The zero subspace is spanned by the empty family and has weight $0$. When $H$ is separable the
+weight does not depend on the chosen family. -/
 @[no_expose] noncomputable def weight (K : Submodule ℂ H) : ℝ :=
   open Classical in
   if h : ∃ (n : ℕ) (e : Fin n → H), Orthonormal ℂ e ∧ span ℂ (Set.range e) = K then
     ∑ i, f.onUnit (h.choose_spec.choose i)
   else 0
 
-/-- The sum of `f` over a finite orthonormal family is the weight of its span. -/
+-- The sum of `f` over a finite orthonormal family is the weight of its span.
 theorem sum_eq_weight {ι : Type*} [Fintype ι] {e : ι → H} (he : Orthonormal ℂ e) :
     ∑ i, f.onUnit (e i) = f.weight (span ℂ (Set.range e)) := by
   have hex : ∃ (n : ℕ) (e' : Fin n → H), Orthonormal ℂ e' ∧
@@ -211,14 +225,14 @@ theorem sum_eq_weight {ι : Type*} [Fintype ι] {e : ι → H} (he : Orthonormal
     hex.choose_spec.choose_spec.2.symm
 
 omit [TopologicalSpace.SeparableSpace H] in
-/-- The weight of every subspace is nonnegative. -/
+-- The weight of every subspace is nonnegative.
 theorem weight_nonneg (K : Submodule ℂ H) : 0 ≤ f.weight K := by
   unfold weight
   split_ifs
   · exact Finset.sum_nonneg fun i _ => f.onUnit_nonneg _
   · exact le_rfl
 
-/-- The weight of the line through a unit vector `x` is `f x`. -/
+-- The weight of the line through a unit vector `x` is `f x`.
 theorem weight_span_singleton {x : H} (hx : ‖x‖ = 1) : f.weight (ℂ ∙ x) = f.onUnit x := by
   have he : Orthonormal ℂ fun _ : Unit => x := by
     rw [orthonormal_iff_ite]
@@ -228,8 +242,8 @@ theorem weight_span_singleton {x : H} (hx : ‖x‖ = 1) : f.weight (ℂ ∙ x) 
   rw [Set.range_const] at this
   simpa using this.symm
 
-/-- The weight of a finite-dimensional subspace `K` is the sum of `f` over any orthonormal basis
-of `K`. -/
+-- The weight of a finite-dimensional subspace `K` is the sum of `f` over any orthonormal basis of
+-- `K`.
 theorem weight_eq_sum_orthonormalBasis {K : Submodule ℂ H} {ι : Type*} [Fintype ι]
     (b : OrthonormalBasis ι ℂ K) : f.weight K = ∑ i, f.onUnit (b i : H) := by
   have he : Orthonormal ℂ fun i => (b i : H) := b.orthonormal.comp_linearIsometry K.subtypeₗᵢ
@@ -240,8 +254,13 @@ theorem weight_eq_sum_orthonormalBasis {K : Submodule ℂ H} {ι : Type*} [Finty
     rfl
   rw [this, span_image, ← b.coe_toBasis, b.toBasis.span_eq, map_subtype_top]
 
-/-- **Additivity of the weight.** The weight of the sum of two orthogonal finite-dimensional
-subspaces is the sum of their weights. -/
+/-- **Additivity of the weight.** Let $H$ be a separable complex Hilbert space and $f$ a frame
+function on the unit sphere of $H$: a function from the unit vectors of $H$ to $\mathbb{R}$, written
+$x \mapsto f(x)$, with $f(x) \ge 0$ for every unit vector $x$ and such that, for every Hilbert basis
+$(b_\lambda)_{\lambda \in \Lambda}$ of $H$, the family $(f(b_\lambda))_{\lambda \in \Lambda}$ is
+unconditionally summable with sum $1$. For a subspace $K$ of $H$ spanned by a finite orthonormal
+family $e_1, \dots, e_n$ (with $n = 0$ for $K = 0$), the weight $w(K)$ is $f(e_1) + \dots + f(e_n)$.
+If $K$ and $L$ are orthogonal finite-dimensional subspaces of $H$, then $w(K + L) = w(K) + w(L)$. -/
 theorem weight_sup {K L : Submodule ℂ H} [FiniteDimensional ℂ K] [FiniteDimensional ℂ L]
     (hKL : K ⟂ L) : f.weight (K ⊔ L) = f.weight K + f.weight L := by
   let bK := stdOrthonormalBasis ℂ K

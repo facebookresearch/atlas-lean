@@ -63,8 +63,8 @@ namespace MathlibExt.Analysis.GleasonWanted.Analysis
 open Module Submodule InnerProductSpace
 open scoped InnerProductSpace ComplexOrder
 
-/-- If `P` and `Q` are orthogonal projections with `P Q = 0`, then the range of `P + Q` is the
-sum of the ranges of `P` and `Q`. -/
+-- If `P` and `Q` are orthogonal projections with `P Q = 0`, then the range of `P + Q` is the sum of
+-- the ranges of `P` and `Q`.
 theorem IsOrthProj.range_add {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [CompleteSpace E] {P Q : E →L[ℂ] E} (hP : IsOrthProj P) (hQ : IsOrthProj Q)
     (hPQ : P * Q = 0) :
@@ -99,7 +99,7 @@ theorem IsOrthProj.range_add {E : Type*} [NormedAddCommGroup E] [InnerProductSpa
         rfl
       simp [h1, h2]
 
-/-- If `P` and `Q` are orthogonal projections with `P Q = 0`, then `⟪P x, Q y⟫ = 0`. -/
+-- If `P` and `Q` are orthogonal projections with `P Q = 0`, then `⟪P x, Q y⟫ = 0`.
 theorem IsOrthProj.inner_apply_eq_zero {E : Type*} [NormedAddCommGroup E]
     [InnerProductSpace ℂ E] [CompleteSpace E] {P Q : E →L[ℂ] E} (hP : IsOrthProj P)
     (hPQ : P * Q = 0) (x y : E) : ⟪P x, Q y⟫_ℂ = 0 := by
@@ -118,21 +118,25 @@ namespace SphereFrameFunction
 
 variable (f : SphereFrameFunction.{u, v} H)
 
-/-- **The quadratic extension of a frame function**: `f.quad x = ‖x‖² f (x / ‖x‖)` (and
-`f.quad 0 = 0`). -/
+/-- **Quadratic extension of a frame function.** Let $H$ be a complex Hilbert space and $f$ a frame
+function on the unit sphere of $H$: a function from the unit vectors of $H$ to $\mathbb{R}$, written
+$x \mapsto f(x)$, with $f(x) \ge 0$ for every unit vector $x$ and such that, for every Hilbert basis
+$(b_\lambda)_{\lambda \in \Lambda}$ of $H$, the family $(f(b_\lambda))_{\lambda \in \Lambda}$ is
+unconditionally summable with sum $1$. The quadratic extension of $f$ is the function
+$F : H \to \mathbb{R}$ with $F(x) = \|x\|^2 f(x / \|x\|)$ for $x \ne 0$ and $F(0) = 0$. -/
 noncomputable def quad (x : H) : ℝ :=
   ‖x‖ ^ 2 * f.onUnit ((‖x‖ : ℂ)⁻¹ • x)
 
-/-- The quadratic extension of `f` is nonnegative. -/
+-- The quadratic extension of `f` is nonnegative.
 theorem quad_nonneg (x : H) : 0 ≤ f.quad x :=
   mul_nonneg (sq_nonneg _) (f.onUnit_nonneg _)
 
-/-- On a unit vector `x`, the quadratic extension of `f` is `f x`. -/
+-- On a unit vector `x`, the quadratic extension of `f` is `f x`.
 theorem quad_of_norm_eq_one {x : H} (hx : ‖x‖ = 1) : f.quad x = f.onUnit x := by
   simp [quad, hx]
 
-/-- On a subspace `M`, if `f` agrees on unit vectors with the quadratic form of an operator `T`
-on `M`, then so does `f.quad` on all of `M`. -/
+-- On a subspace `M`, if `f` agrees on unit vectors with the quadratic form of an operator `T` on
+-- `M`, then so does `f.quad` on all of `M`.
 theorem quad_eq_of_onUnit_eq {M : Submodule ℂ H} (T : M →L[ℂ] M)
     (hT : ∀ z : M, ‖z‖ = 1 → f.onUnit z = (⟪T z, z⟫_ℂ).re) (z : M) :
     f.quad z = (⟪T z, z⟫_ℂ).re := by
@@ -155,12 +159,11 @@ theorem quad_eq_of_onUnit_eq {M : Submodule ℂ H} (T : M →L[ℂ] M)
 
 variable [TopologicalSpace.SeparableSpace H]
 
-/-- `f.quad x ≤ ‖x‖²` for every `x`. -/
+-- `f.quad x ≤ ‖x‖²` for every `x`.
 theorem quad_le (x : H) : f.quad x ≤ ‖x‖ ^ 2 :=
   mul_le_of_le_one_right (sq_nonneg _) (f.onUnit_le_one _)
 
-/-- For a unit vector `x` of a finite-dimensional subspace `K`, `f x` is at most the weight
-of `K`. -/
+-- For a unit vector `x` of a finite-dimensional subspace `K`, `f x` is at most the weight of `K`.
 theorem onUnit_le_weight {K : Submodule ℂ H} [FiniteDimensional ℂ K] {x : H} (hxK : x ∈ K)
     (hx : ‖x‖ = 1) : f.onUnit x ≤ f.weight K := by
   have hsup := sup_orthogonal_inf_of_hasOrthogonalProjection
@@ -171,9 +174,17 @@ theorem onUnit_le_weight {K : Submodule ℂ H} [FiniteDimensional ℂ K] {x : H}
   have := f.weight_nonneg ((ℂ ∙ x)ᗮ ⊓ K)
   linarith
 
-/-- **The frame function induced on a finite-dimensional subspace.** If the weight of `M` is
-nonzero, `P ↦ weight (range P) / weight M` is a frame function on the projection lattice of
-`M`. -/
+/-- **Frame function induced on a finite-dimensional subspace.** Let $H$ be a separable complex
+Hilbert space and $f$ a frame function on the unit sphere of $H$: a function from the unit vectors
+of $H$ to $\mathbb{R}$, written $x \mapsto f(x)$, with $f(x) \ge 0$ for every unit vector $x$ and
+such that, for every Hilbert basis $(b_\lambda)_{\lambda \in \Lambda}$ of $H$, the family
+$(f(b_\lambda))_{\lambda \in \Lambda}$ is unconditionally summable with sum $1$. For a subspace $K$
+of $H$ spanned by a finite orthonormal family $e_1, \dots, e_n$ (with $n = 0$ for $K = 0$), the
+weight $w(K)$ is $f(e_1) + \dots + f(e_n)$. Let $M$ be a finite-dimensional subspace of $H$ with
+$w(M) \ne 0$. Then $P \mapsto w(\operatorname{ran} P) / w(M)$, for continuous linear operators $P$
+on $M$ with range $\operatorname{ran} P \subseteq M$, is a frame function on the projection lattice
+of $M$: it is nonnegative on orthogonal projections, additive on orthogonal projections $P$, $Q$ of
+$M$ with $PQ = 0$, and equal to $1$ at the identity of $M$. -/
 noncomputable def frameFunctionOn (M : Submodule ℂ H) [FiniteDimensional ℂ M]
     (hM : f.weight M ≠ 0) : FrameFunction M where
   μ P := f.weight ((LinearMap.range (P : M →ₗ[ℂ] M)).map M.subtype) / f.weight M
@@ -191,9 +202,16 @@ noncomputable def frameFunctionOn (M : Submodule ℂ H) [FiniteDimensional ℂ M
     simp only [this, map_subtype_top]
     exact div_self hM
 
-/-- **Gleason's theorem on a finite-dimensional subspace.** On every finite-dimensional subspace
-`M` of dimension at least `3`, the quadratic extension of `f` is the quadratic form of a positive
-operator on `M`. -/
+/-- **Gleason's theorem on finite-dimensional subspaces.** Let $H$ be a separable complex Hilbert
+space, $f$ a frame function on the unit sphere of $H$: a function from the unit vectors of $H$ to
+$\mathbb{R}$, written $x \mapsto f(x)$, with $f(x) \ge 0$ for every unit vector $x$ and such that,
+for every Hilbert basis $(b_\lambda)_{\lambda \in \Lambda}$ of $H$, the family
+$(f(b_\lambda))_{\lambda \in \Lambda}$ is unconditionally summable with sum $1$, and
+$F(x) = \|x\|^2 f(x / \|x\|)$ for $x \ne 0$, $F(0) = 0$, its quadratic extension. For every
+finite-dimensional subspace $M$ of $H$ of dimension at least $3$ there is a continuous linear
+operator $T$ on $M$ that is positive (self-adjoint, with
+$\operatorname{Re} \langle T x, x \rangle \ge 0$ for every $x \in M$) and satisfies
+$F(z) = \operatorname{Re} \langle T z, z \rangle$ for every $z \in M$. -/
 theorem exists_isPositive_subspace (M : Submodule ℂ H) [FiniteDimensional ℂ M]
     (hM : 3 ≤ finrank ℂ M) :
     ∃ T : M →L[ℂ] M, T.IsPositive ∧ ∀ z : M, f.quad z = (⟪T z, z⟫_ℂ).re := by

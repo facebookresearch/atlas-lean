@@ -82,7 +82,7 @@ lemma latitude_neg (p s : EuclideanSpace ℝ (Fin 3)) : latitude p (-s) = latitu
 lemma pole_mem_northern (hp : ‖p‖ = 1) : p ∈ northern p :=
   ⟨hp, by rw [real_inner_self_eq_norm_sq, hp]; norm_num⟩
 
-/-- The only point of the northern hemisphere at latitude `1` is the pole. -/
+-- The only point of the northern hemisphere at latitude `1` is the pole.
 lemma eq_pole_of_latitude_eq_one (hp : ‖p‖ = 1) (hs : s ∈ northern p)
     (hl : latitude p s = 1) : s = p := by
   have h1 : ⟪p, s⟫_ℝ = 1 := by
@@ -94,12 +94,12 @@ lemma eq_pole_of_latitude_eq_one (hp : ‖p‖ = 1) (hs : s ∈ northern p)
   have h3 : ‖p - s‖ ^ 2 = 0 := by rw [norm_sub_sq_real, hp, hs.1, h1]; norm_num
   exact (sub_eq_zero.mp (norm_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3))).symm
 
-/-- A point of the northern hemisphere at latitude `0` is on the equator. -/
+-- A point of the northern hemisphere at latitude `0` is on the equator.
 lemma mem_equator_of_latitude_eq_zero (hs : s ∈ northern p) (hl : latitude p s = 0) :
     s ∈ equator p :=
   ⟨hs.1, pow_eq_zero_iff two_ne_zero |>.mp hl⟩
 
-/-- Off the pole, `p − ⟪p, s⟫ s` is nonzero. -/
+-- Off the pole, `p − ⟪p, s⟫ s` is nonzero.
 lemma sub_inner_smul_ne_zero (hp : ‖p‖ = 1) (hs : s ∈ northern p) (hsp : s ≠ p) :
     p - ⟪p, s⟫_ℝ • s ≠ 0 := by
   intro h
@@ -114,7 +114,7 @@ lemma norm_coldest (hp : ‖p‖ = 1) (hs : s ∈ northern p) (hsp : s ≠ p) :
   have h := norm_pos_iff.mpr (sub_inner_smul_ne_zero hp hs hsp)
   rw [coldest, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr h), inv_mul_cancel₀ h.ne']
 
-/-- The point of the descent orthogonal to `s` lies on the equator: `⟪p, s × s^⊥⟫ = 0`. -/
+-- The point of the descent orthogonal to `s` lies on the equator: `⟪p, s × s^⊥⟫ = 0`.
 lemma inner_pole_cross_coldest (p s : EuclideanSpace ℝ (Fin 3)) :
     ⟪p, cross s (coldest p s)⟫_ℝ = 0 := by
   have h : ⟪p, cross s (coldest p s)⟫_ℝ = ⟪coldest p s, cross p s⟫_ℝ := by
@@ -133,8 +133,8 @@ namespace IsFrameFunction
 
 variable {f : EuclideanSpace ℝ (Fin 3) → ℝ} {W m : ℝ} {p : EuclideanSpace ℝ (Fin 3)}
 
-/-- **The equator value is the minimum** (CKM §4, from P4 at the pole): if `f p = sup f` and
-`f = m` on the equator of `p`, then `m ≤ f u` for every unit `u`. -/
+-- **The equator value is the minimum** (CKM §4, from P4 at the pole): if `f p = sup f` and `f = m`
+-- on the equator of `p`, then `m ≤ f u` for every unit `u`.
 theorem equator_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m)
     {u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1) : m ≤ f u := by
@@ -145,8 +145,8 @@ theorem equator_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
   have := hE t ⟨ht, hpt⟩
   linarith
 
-/-- The approximate form: if `f p > M − ξ` with `M` an upper bound and `f = m` on the equator,
-then `m − ξ < f u` for every unit `u`. -/
+-- The approximate form: if `f p > M − ξ` with `M` an upper bound and `f = m` on the equator, then
+-- `m − ξ < f u` for every unit `u`.
 theorem equator_lt_add (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1) {M ξ : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M) (hpξ : M - ξ < f p)
     (hE : ∀ e ∈ equator p, f e = m) {u : EuclideanSpace ℝ (Fin 3)} (hu : ‖u‖ = 1) :
@@ -158,9 +158,16 @@ theorem equator_lt_add (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1) {M ξ :
   have := hE t ⟨ht, hpt⟩
   linarith
 
-/-- **The basic lemma (CKM §4).** If `f p = sup f` and `f` is constant on the equator of `p`,
-then `f s' ≤ f s` for every `s ≠ p` in the northern hemisphere and every `s'` on the descent
-through `s`. -/
+/-- **The basic lemma.** Let $W$ be a real number, $f : \mathbb{R}^3 \to \mathbb{R}$ a frame
+function of weight $W$ on $\mathbb{R}^3$: $f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis
+$(b_1, b_2, b_3)$ of $\mathbb{R}^3$, and $p$ a unit vector at which $f$ is maximal on the unit
+sphere: $f(u) \le f(p)$ for every unit vector $u$. Let $m$ be a real number with $f(e) = m$ for
+every unit vector $e$ orthogonal to $p$ (the equator of $p$). Here $\langle \cdot, \cdot \rangle$ is
+the Euclidean inner product. Let $s \ne p$ be a unit vector with $\langle p, s \rangle \ge 0$, and
+$s'$ a unit vector on the descent through $s$: $\langle p, s' \rangle \ge 0$ and
+$\langle s', p - \langle p, s \rangle s \rangle = 0$. Then $f(s') \le f(s)$.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §4. -/
 theorem descent_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m)
     {s s' : EuclideanSpace ℝ (Fin 3)} (hs : s ∈ northern p) (hsp : s ≠ p)
@@ -179,9 +186,9 @@ theorem descent_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
   have ht'm : m ≤ f (cross s' (coldest p s)) := hf.equator_le hp hM hE ht'
   linarith
 
-/-- **The approximate basic lemma (CKM §4).** If `M` bounds `f` above, `f p > M − ξ` and `f` is
-constant on the equator of `p`, then `f s' − ξ < f s` for `s'` on the descent through a point
-`s ≠ p` of the northern hemisphere. -/
+-- **The approximate basic lemma (CKM §4).** If `M` bounds `f` above, `f p > M − ξ` and `f` is
+-- constant on the equator of `p`, then `f s' − ξ < f s` for `s'` on the descent through a point `s
+-- ≠ p` of the northern hemisphere.
 theorem descent_lt_add (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1) {M ξ : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M) (hpξ : M - ξ < f p)
     (hE : ∀ e ∈ equator p, f e = m)
@@ -201,8 +208,16 @@ theorem descent_lt_add (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1) {M ξ :
   have ht'm : m - ξ < f (cross s' (coldest p s)) := hf.equator_lt_add hp hM hpξ hE ht'
   linarith
 
-/-- **Monotonicity in latitude (CKM §5).** Under the hypotheses of the basic lemma, `f` is
-monotone in latitude on the northern hemisphere: `latitude p s < latitude p t → f s ≤ f t`. -/
+/-- **Monotonicity in latitude.** Let $W$ be a real number, $f : \mathbb{R}^3 \to \mathbb{R}$ a
+frame function of weight $W$ on $\mathbb{R}^3$: $f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal
+basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$, and $p$ a unit vector at which $f$ is maximal on the unit
+sphere: $f(u) \le f(p)$ for every unit vector $u$. Let $m$ be a real number with $f(e) = m$ for
+every unit vector $e$ orthogonal to $p$ (the equator of $p$). Here $\langle \cdot, \cdot \rangle$ is
+the Euclidean inner product. Let $s$, $t$ be unit vectors with $\langle p, s \rangle \ge 0$,
+$\langle p, t \rangle \ge 0$ and $\langle p, s \rangle^2 < \langle p, t \rangle^2$. Then
+$f(s) \le f(t)$.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §5. -/
 theorem le_of_latitude_lt (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m)
     {s t : EuclideanSpace ℝ (Fin 3)} (hs : s ∈ northern p) (ht : t ∈ northern p)
@@ -230,10 +245,9 @@ end IsFrameFunction
 
 /-! ### Frames with prescribed latitudes -/
 
-/-- **A frame with prescribed latitudes.** For `a + b + c = 1`, `a, b, c ≥ 0`, there is a frame
-`(q₀, q₁, q₂)` in the northern hemisphere of `p` with latitudes `a, b, c`: transport the unit
-vector `(√a, √b, √c)`, completed to an orthonormal basis, through an orthonormal basis
-`(p, e₁, e₂)`. -/
+-- **A frame with prescribed latitudes.** For `a + b + c = 1`, `a, b, c ≥ 0`, there is a frame `(q₀,
+-- q₁, q₂)` in the northern hemisphere of `p` with latitudes `a, b, c`: transport the unit vector
+-- `(√a, √b, √c)`, completed to an orthonormal basis, through an orthonormal basis `(p, e₁, e₂)`.
 lemma exists_frame_of_latitudes {p : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ = 1) {a b c : ℝ}
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (habc : a + b + c = 1) :
     ∃ q : Fin 3 → EuclideanSpace ℝ (Fin 3), Orthonormal ℝ q ∧ (∀ j, q j ∈ northern p) ∧
@@ -279,17 +293,17 @@ lemma exists_frame_of_latitudes {p : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ =
 
 /-! ### Suprema and infima over the parallels -/
 
-/-- The values of `f` on the `l`-th parallel of the northern hemisphere. -/
+-- The values of `f` on the `l`-th parallel of the northern hemisphere.
 def parallelValues (p : EuclideanSpace ℝ (Fin 3)) (f : EuclideanSpace ℝ (Fin 3) → ℝ) (l : ℝ) :
     Set ℝ :=
   f '' {s | s ∈ northern p ∧ latitude p s = l}
 
-/-- The supremum of `f` over the `l`-th parallel. -/
+-- The supremum of `f` over the `l`-th parallel.
 noncomputable def parallelSup (p : EuclideanSpace ℝ (Fin 3)) (f : EuclideanSpace ℝ (Fin 3) → ℝ)
     (l : ℝ) : ℝ :=
   sSup (parallelValues p f l)
 
-/-- The infimum of `f` over the `l`-th parallel. -/
+-- The infimum of `f` over the `l`-th parallel.
 noncomputable def parallelInf (p : EuclideanSpace ℝ (Fin 3)) (f : EuclideanSpace ℝ (Fin 3) → ℝ)
     (l : ℝ) : ℝ :=
   sInf (parallelValues p f l)
@@ -350,8 +364,8 @@ lemma parallelInf_le_parallelSup (hp : ‖p‖ = 1)
   obtain ⟨x, hx⟩ := parallelValues_nonempty (f := f) hp hl
   exact (csInf_le (bddBelow_parallelValues h0) hx).trans (le_csSup (bddAbove_parallelValues h1) hx)
 
-/-- **The parallels are interlaced:** if `f` is monotone in latitude on the northern
-hemisphere and `0 ≤ l < l' ≤ 1`, then `parallelSup p f l ≤ parallelInf p f l'`. -/
+-- **The parallels are interlaced:** if `f` is monotone in latitude on the northern hemisphere and
+-- `0 ≤ l < l' ≤ 1`, then `parallelSup p f l ≤ parallelInf p f l'`.
 lemma parallelSup_le_parallelInf (hp : ‖p‖ = 1)
     (hmono : ∀ s t : EuclideanSpace ℝ (Fin 3), s ∈ northern p → t ∈ northern p →
       latitude p s < latitude p t → f s ≤ f t)
@@ -402,8 +416,8 @@ namespace IsFrameFunction
 
 variable {f : EuclideanSpace ℝ (Fin 3) → ℝ} {W m : ℝ} {p : EuclideanSpace ℝ (Fin 3)}
 
-/-- **The simple-frame-function theorem, normalised (CKM §5).** A frame function with
-`f p = 1 = sup f` and `f = 0` on the equator of `p` is the latitude: `f s = ⟪p, s⟫²`. -/
+-- **The simple-frame-function theorem, normalised (CKM §5).** A frame function with `f p = 1 = sup
+-- f` and `f = 0` on the equator of `p` is the latitude: `f s = ⟪p, s⟫²`.
 theorem eq_latitude_of_normalised (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1) (hfp : f p = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ 1) (hE : ∀ e ∈ equator p, f e = 0) :
     ∀ s : EuclideanSpace ℝ (Fin 3), ‖s‖ = 1 → f s = latitude p s := by
@@ -527,9 +541,15 @@ theorem eq_latitude_of_normalised (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ =
   · have := hN (-s) ⟨by rw [norm_neg, hs], by rw [inner_neg_right]; linarith⟩
     rwa [hf.neg_apply hs, latitude_neg] at this
 
-/-- **The simple-frame-function theorem (CKM §5, Theorem).** If a frame function attains its
-supremum at `p` and takes the constant value `m` on the equator of `p`, then
-`f s = m + (f p − m) ⟪p, s⟫²` for every unit `s`. -/
+/-- **The simple-frame-function theorem.** Let $W$ be a real number,
+$f : \mathbb{R}^3 \to \mathbb{R}$ a frame function of weight $W$ on $\mathbb{R}^3$:
+$f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$, and
+$p$ a unit vector at which $f$ is maximal on the unit sphere: $f(u) \le f(p)$ for every unit vector
+$u$. Let $m$ be a real number with $f(e) = m$ for every unit vector $e$ orthogonal to $p$ (the
+equator of $p$). Here $\langle \cdot, \cdot \rangle$ is the Euclidean inner product. Then
+$f(s) = m + (f(p) - m) \langle p, s \rangle^2$ for every unit vector $s$.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §5, Theorem. -/
 theorem eq_add_mul_latitude (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) (hE : ∀ e ∈ equator p, f e = m) :
     ∀ s : EuclideanSpace ℝ (Fin 3), ‖s‖ = 1 → f s = m + (f p - m) * latitude p s := by

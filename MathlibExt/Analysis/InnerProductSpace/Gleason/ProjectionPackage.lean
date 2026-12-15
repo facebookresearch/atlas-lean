@@ -70,7 +70,7 @@ section Gram
 
 variable {𝕜 : Type*} [RCLike 𝕜] {N k : ℕ}
 
-/-- The matrix whose `i`-th column is `e i`. -/
+-- The matrix whose `i`-th column is `e i`.
 def colMatrix (e : Fin k → EuclideanSpace 𝕜 (Fin N)) : Matrix (Fin N) (Fin k) 𝕜 :=
   Matrix.of fun a i => e i a
 
@@ -78,31 +78,31 @@ omit [RCLike 𝕜] in
 @[simp] lemma colMatrix_apply (e : Fin k → EuclideanSpace 𝕜 (Fin N)) (a : Fin N) (i : Fin k) :
     colMatrix e a i = e i a := rfl
 
-/-- The Gram matrix of a family: `(Eᴴ E) i j = ⟪e i, e j⟫`. -/
+-- The Gram matrix of a family: `(Eᴴ E) i j = ⟪e i, e j⟫`.
 lemma conjTranspose_mul_colMatrix_apply (e : Fin k → EuclideanSpace 𝕜 (Fin N)) (i j : Fin k) :
     ((colMatrix e)ᴴ * colMatrix e) i j = ⟪e i, e j⟫_𝕜 := by
   simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, colMatrix_apply, PiLp.inner_apply,
     RCLike.inner_apply', RCLike.star_def]
 
-/-- An orthonormal family has Gram matrix `1`. -/
+-- An orthonormal family has Gram matrix `1`.
 lemma conjTranspose_mul_colMatrix_of_orthonormal {e : Fin k → EuclideanSpace 𝕜 (Fin N)}
     (he : Orthonormal 𝕜 e) : (colMatrix e)ᴴ * colMatrix e = 1 := by
   ext i j
   rw [conjTranspose_mul_colMatrix_apply, orthonormal_iff_ite.mp he, Matrix.one_apply]
 
-/-- An orthonormal basis has `E Eᴴ = 1` as well (square matrices). -/
+-- An orthonormal basis has `E Eᴴ = 1` as well (square matrices).
 lemma colMatrix_mul_conjTranspose_of_orthonormalBasis
     (b : OrthonormalBasis (Fin N) 𝕜 (EuclideanSpace 𝕜 (Fin N))) :
     colMatrix b * (colMatrix b)ᴴ = 1 :=
   mul_eq_one_comm.mp (conjTranspose_mul_colMatrix_of_orthonormal b.orthonormal)
 
-/-- `E *ᵥ c = ∑ᵢ cᵢ • eᵢ`. -/
+-- `E *ᵥ c = ∑ᵢ cᵢ • eᵢ`.
 lemma colMatrix_mulVec (e : Fin k → EuclideanSpace 𝕜 (Fin N)) (c : Fin k → 𝕜) :
     colMatrix e *ᵥ c = ⇑(∑ i, c i • e i) := by
   ext a
   simp [Matrix.mulVec, dotProduct, mul_comm]
 
-/-- `∑ᵢ |eᵢ⟩⟨eᵢ| = E Eᴴ`. -/
+-- `∑ᵢ |eᵢ⟩⟨eᵢ| = E Eᴴ`.
 lemma sum_vecMulVec_eq_colMatrix_mul (e : Fin k → EuclideanSpace 𝕜 (Fin N)) :
     ∑ i, vecMulVec (⇑(e i)) (star ⇑(e i)) = colMatrix e * (colMatrix e)ᴴ := by
   ext a c
@@ -114,7 +114,7 @@ end Gram
 
 variable {N : ℕ}
 
-/-- **The rank-one projection** `|v⟩⟨v|` onto `v` (a projection when `‖v‖ = 1`). -/
+-- **The rank-one projection** `|v⟩⟨v|` onto `v` (a projection when `‖v‖ = 1`).
 def rankOne (v : EuclideanSpace ℂ (Fin N)) : Matrix (Fin N) (Fin N) ℂ :=
   vecMulVec (⇑v) (star ⇑v)
 
@@ -127,7 +127,7 @@ lemma rankOne_posSemidef (v : EuclideanSpace ℂ (Fin N)) : (rankOne v).PosSemid
 lemma rankOne_isHermitian (v : EuclideanSpace ℂ (Fin N)) : (rankOne v).IsHermitian :=
   (rankOne_posSemidef v).isHermitian
 
-/-- `|v⟩⟨v| |w⟩⟨w| = ⟪v, w⟫ |v⟩⟨w|`. -/
+-- `|v⟩⟨v| |w⟩⟨w| = ⟪v, w⟫ |v⟩⟨w|`.
 lemma rankOne_mul_rankOne (v w : EuclideanSpace ℂ (Fin N)) :
     rankOne v * rankOne w = ⟪v, w⟫_ℂ • vecMulVec (⇑v) (star ⇑w) := by
   rw [rankOne, rankOne, vecMulVec_mul_vecMulVec, vecMulVec_smul,
@@ -142,7 +142,7 @@ lemma rankOne_mul_rankOne_of_inner_eq_zero {v w : EuclideanSpace ℂ (Fin N)}
     (h : ⟪v, w⟫_ℂ = 0) : rankOne v * rankOne w = 0 := by
   rw [rankOne_mul_rankOne, h, zero_smul]
 
-/-- `|v⟩⟨v|` is an orthogonal projection for every unit vector `v`. -/
+-- `|v⟩⟨v|` is an orthogonal projection for every unit vector `v`.
 lemma isStarProjection_rankOne {v : EuclideanSpace ℂ (Fin N)} (hv : ‖v‖ = 1) :
     IsStarProjection (rankOne v) where
   isIdempotentElem := rankOne_mul_self hv
@@ -150,7 +150,7 @@ lemma isStarProjection_rankOne {v : EuclideanSpace ℂ (Fin N)} (hv : ‖v‖ = 
     rw [IsSelfAdjoint, Matrix.star_eq_conjTranspose]
     exact (rankOne_isHermitian v).eq
 
-/-- Phase invariance: `|c v⟩⟨c v| = |v⟩⟨v|` for `‖c‖ = 1`. -/
+-- Phase invariance: `|c v⟩⟨c v| = |v⟩⟨v|` for `‖c‖ = 1`.
 lemma rankOne_smul_of_norm_one {c : ℂ} (hc : ‖c‖ = 1) (v : EuclideanSpace ℂ (Fin N)) :
     rankOne (c • v) = rankOne v := by
   have hcc : c * conj c = 1 := by
@@ -160,70 +160,86 @@ lemma rankOne_smul_of_norm_one {c : ℂ} (hc : ‖c‖ = 1) (v : EuclideanSpace 
   change vecMulVec (c • ⇑v) (star (c • ⇑v)) = _
   rw [star_smul, smul_vecMulVec, vecMulVec_smul, smul_smul, Complex.star_def, hcc, one_smul]
 
-/-- The rank-one projections of an orthonormal family are pairwise orthogonal. -/
+-- The rank-one projections of an orthonormal family are pairwise orthogonal.
 lemma rankOne_mul_rankOne_of_orthonormal {k : ℕ} {e : Fin k → EuclideanSpace ℂ (Fin N)}
     (he : Orthonormal ℂ e) {i j : Fin k} (hij : i ≠ j) : rankOne (e i) * rankOne (e j) = 0 :=
   rankOne_mul_rankOne_of_inner_eq_zero (he.inner_eq_zero hij)
 
-/-- `∑ᵢ |eᵢ⟩⟨eᵢ| = E Eᴴ` for the column matrix `E` of the family. -/
+-- `∑ᵢ |eᵢ⟩⟨eᵢ| = E Eᴴ` for the column matrix `E` of the family.
 lemma sum_rankOne_eq (e : Fin N → EuclideanSpace ℂ (Fin N)) :
     ∑ i, rankOne (e i) = colMatrix e * (colMatrix e)ᴴ :=
   sum_vecMulVec_eq_colMatrix_mul e
 
-/-- **Resolution of the identity:** `∑ᵢ |bᵢ⟩⟨bᵢ| = 1` over an orthonormal basis. -/
+-- **Resolution of the identity:** `∑ᵢ |bᵢ⟩⟨bᵢ| = 1` over an orthonormal basis.
 lemma sum_rankOne_orthonormalBasis (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N))) :
     ∑ i, rankOne (b i) = 1 := by
   rw [sum_rankOne_eq, colMatrix_mul_conjTranspose_of_orthonormalBasis]
 
 /-! ### Frame functions -/
 
-/-- **A frame function** on `𝕜ⁿ` with weight `W`: `∑ᵢ f (bᵢ) = W` over every orthonormal basis
-(Gleason 1957, §1). -/
+/-- **Frame function on $\mathbb{K}^n$.** Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$, $n$ a
+natural number, and $\mathbb{K}^n$ the space of $n$-tuples with its standard inner product. A
+function $f : \mathbb{K}^n \to \mathbb{R}$ is a frame function of weight $W \in \mathbb{R}$ if
+$f(b_1) + \dots + f(b_n) = W$ for every orthonormal basis $(b_1, \dots, b_n)$ of $\mathbb{K}^n$.
+
+Only the values of $f$ at unit vectors matter, and neither a sign condition nor any regularity is
+required. For $n = 0$ the only basis is empty and the condition says $W = 0$.
+
+Source: Gleason 1957, J. Math. Mech. 6, 885-893, §1. -/
 def IsFrameFunction (𝕜 : Type*) [RCLike 𝕜] {n : ℕ} (f : EuclideanSpace 𝕜 (Fin n) → ℝ)
     (W : ℝ) : Prop :=
   ∀ b : OrthonormalBasis (Fin n) 𝕜 (EuclideanSpace 𝕜 (Fin n)), ∑ i, f (b i) = W
 
 /-! ### The projection package -/
 
-/-- **A projection package** on `ℂᴺ`: a nonnegative, normalised, orthogonally additive
-assignment on the orthogonal projections. The values of `p` off the projections are
-unconstrained and never used. -/
+/-- **Projection package.** Let $N$ be a natural number. An orthogonal projection here is an
+$N \times N$ complex matrix $P$ with $P^2 = P$ and $P^* = P$, where $P^*$ is the conjugate
+transpose. A projection package on $\mathbb{C}^N$ is a function $p$ from $N \times N$ complex
+matrices to $\mathbb{R}$ such that
+
+- $p(P) \ge 0$ for every orthogonal projection $P$;
+- $p(I) = 1$ for the identity matrix $I$;
+- $p(P + Q) = p(P) + p(Q)$ for all orthogonal projections $P$, $Q$ with $PQ = 0$.
+
+The values of $p$ at matrices that are not orthogonal projections are unconstrained. For $N = 0$
+there is no projection package: then $I = 0$, and additivity at $P = Q = 0$ would force
+$p(I) = p(0) = 0$. -/
 structure ProjectionPackage (N : ℕ) where
-  /-- The assignment. -/
+  -- The assignment.
   p : Matrix (Fin N) (Fin N) ℂ → ℝ
-  /-- `0 ≤ p P` for every projection. -/
+  -- `0 ≤ p P` for every projection.
   nonneg : ∀ P, IsStarProjection P → 0 ≤ p P
-  /-- `p 1 = 1`. -/
+  -- `p 1 = 1`.
   total_one : p 1 = 1
-  /-- `p (P + Q) = p P + p Q` for orthogonal projections (`P * Q = 0`). -/
+  -- `p (P + Q) = p P + p Q` for orthogonal projections (`P * Q = 0`).
   additive : ∀ P Q, IsStarProjection P → IsStarProjection Q → P * Q = 0 → p (P + Q) = p P + p Q
 
 namespace ProjectionPackage
 
 variable (OP : ProjectionPackage N)
 
-/-- `p 0 = 0`: `0 = 0 + 0` with `0 * 0 = 0`. -/
+-- `p 0 = 0`: `0 = 0 + 0` with `0 * 0 = 0`.
 theorem p_zero : OP.p 0 = 0 := by
   have h := OP.additive 0 0 (IsStarProjection.zero _) (IsStarProjection.zero _) (by simp)
   rw [add_zero] at h
   linarith
 
-/-- `p P ≤ 1`: `P + (1 − P) = 1` and `p (1 − P) ≥ 0`. -/
+-- `p P ≤ 1`: `P + (1 − P) = 1` and `p (1 − P) ≥ 0`.
 theorem p_le_one {P : Matrix (Fin N) (Fin N) ℂ} (hP : IsStarProjection P) : OP.p P ≤ 1 := by
   have h := OP.additive P (1 - P) hP hP.one_sub hP.mul_one_sub_self
   rw [add_sub_cancel, OP.total_one] at h
   have := OP.nonneg (1 - P) hP.one_sub
   linarith
 
-/-- A finite sum of pairwise-orthogonal projections is a projection: Mathlib's
-`IsStarProjection.sum`, with orthogonality stated as `P i * P j = 0`. -/
+-- A finite sum of pairwise-orthogonal projections is a projection: Mathlib's
+-- `IsStarProjection.sum`, with orthogonality stated as `P i * P j = 0`.
 theorem isStarProjection_sum {ι : Type*} (P : ι → Matrix (Fin N) (Fin N) ℂ)
     (hP : ∀ i, IsStarProjection (P i)) (horth : ∀ i j, i ≠ j → P i * P j = 0) (s : Finset ι) :
     IsStarProjection (∑ i ∈ s, P i) :=
   IsStarProjection.sum (fun i _ => hP i) fun i _ j _ hij =>
     ((hP i).isSelfAdjoint.isStarOrtho_iff_mul_eq_zero (hP j).isSelfAdjoint).mpr (horth i j hij)
 
-/-- **Additivity over any finite family of pairwise-orthogonal projections.** -/
+-- **Additivity over any finite family of pairwise-orthogonal projections.**
 theorem p_sum {ι : Type*} (P : ι → Matrix (Fin N) (Fin N) ℂ)
     (hP : ∀ i, IsStarProjection (P i)) (horth : ∀ i j, i ≠ j → P i * P j = 0) (s : Finset ι) :
     OP.p (∑ i ∈ s, P i) = ∑ i ∈ s, OP.p (P i) := by
@@ -236,7 +252,16 @@ theorem p_sum {ι : Type*} (P : ι → Matrix (Fin N) (Fin N) ℂ)
     rw [Finset.mul_sum]
     exact Finset.sum_eq_zero fun j hj => horth a j (fun h => ha (h ▸ hj))
 
-/-- **The frame function of the package:** `frame v = p |v⟩⟨v|`. -/
+/-- **Frame function of a projection package.** Let $N$ be a natural number and $p$ a projection
+package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with
+$p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$
+is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$
+for all orthogonal projections $P$, $Q$ with $PQ = 0$. The frame function of $p$ is
+$f(v) = p(v v^*)$ for $v \in \mathbb{C}^N$, where $v v^*$ is the $N \times N$ matrix with entries
+$v_j \overline{v_k}$.
+
+For a unit vector $v$, $v v^*$ is the orthogonal projection onto the line $\mathbb{C} v$; for other
+vectors $f(v)$ is the value of $p$ at a matrix that need not be a projection. -/
 def frame (v : EuclideanSpace ℂ (Fin N)) : ℝ := OP.p (rankOne v)
 
 theorem frame_nonneg {v : EuclideanSpace ℂ (Fin N)} (hv : ‖v‖ = 1) : 0 ≤ OP.frame v :=
@@ -245,43 +270,50 @@ theorem frame_nonneg {v : EuclideanSpace ℂ (Fin N)} (hv : ‖v‖ = 1) : 0 ≤
 theorem frame_le_one {v : EuclideanSpace ℂ (Fin N)} (hv : ‖v‖ = 1) : OP.frame v ≤ 1 :=
   OP.p_le_one (isStarProjection_rankOne hv)
 
-/-- The frame function is constant on phases. -/
+-- The frame function is constant on phases.
 theorem frame_smul {c : ℂ} (hc : ‖c‖ = 1) (v : EuclideanSpace ℂ (Fin N)) :
     OP.frame (c • v) = OP.frame v := by
   rw [frame, frame, rankOne_smul_of_norm_one hc]
 
-/-- Additivity over the rank-one projections of an orthonormal family. -/
+-- Additivity over the rank-one projections of an orthonormal family.
 theorem p_sum_rankOne {k : ℕ} {e : Fin k → EuclideanSpace ℂ (Fin N)} (he : Orthonormal ℂ e) :
     OP.p (∑ i, rankOne (e i)) = ∑ i, OP.frame (e i) :=
   OP.p_sum _ (fun i => isStarProjection_rankOne (he.norm_eq_one i))
     (fun _ _ hij => rankOne_mul_rankOne_of_orthonormal he hij) Finset.univ
 
-/-- **A1.** The frame function sums to `1` over every orthonormal basis. -/
+-- **A1.** The frame function sums to `1` over every orthonormal basis.
 theorem sum_frame_orthonormalBasis (b : OrthonormalBasis (Fin N) ℂ (EuclideanSpace ℂ (Fin N))) :
     ∑ i, OP.frame (b i) = 1 := by
   rw [← OP.p_sum_rankOne b.orthonormal, sum_rankOne_orthonormalBasis, OP.total_one]
 
-/-- **A1, packaged:** `frame` is a complex frame function of weight `1`. -/
+/-- **The frame function of a projection package has weight one.** Let $N$ be a natural number, $p$
+a projection package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to
+$\mathbb{R}$ with $p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and
+$P^* = P$, where $P^*$ is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and
+$p(P + Q) = p(P) + p(Q)$ for all orthogonal projections $P$, $Q$ with $PQ = 0$, and
+$f(v) = p(v v^*)$ its frame function, where $v v^*$ has entries $v_j \overline{v_k}$. Then
+$f(b_1) + \dots + f(b_N) = 1$ for every orthonormal basis $(b_1, \dots, b_N)$ of $\mathbb{C}^N$ with
+its standard inner product. -/
 theorem isFrameFunction_frame : IsFrameFunction ℂ OP.frame 1 :=
   OP.sum_frame_orthonormalBasis
 
 /-! ### A2 — restriction to a completely real subspace -/
 
-/-- The vectors of `ℂᴺ` with real coordinates in a complex-orthonormal family `e`: the
-completely real subspace `span_ℝ {e₁, …, eₖ}`, parametrised by `ℝᵏ`. -/
+-- The vectors of `ℂᴺ` with real coordinates in a complex-orthonormal family `e`: the completely
+-- real subspace `span_ℝ {e₁, …, eₖ}`, parametrised by `ℝᵏ`.
 def realCombination {k : ℕ} (e : Fin k → EuclideanSpace ℂ (Fin N))
     (x : EuclideanSpace ℝ (Fin k)) : EuclideanSpace ℂ (Fin N) :=
   ∑ i, ((x i : ℝ) : ℂ) • e i
 
-/-- The complex column matrix of a real vector family. -/
+-- The complex column matrix of a real vector family.
 lemma colMatrix_map_ofReal {k : ℕ} (b : Fin k → EuclideanSpace ℝ (Fin k)) :
     colMatrix (fun j => WithLp.toLp 2 fun i => ((b j i : ℝ) : ℂ))
       = (colMatrix b).map ((↑) : ℝ → ℂ) := by
   ext a i
   rfl
 
-/-- Transporting a real orthonormal family through a complex-orthonormal `e` gives a
-complex-orthonormal family: `Gram = Bᴴ (Eᴴ E) B = Bᴴ B = 1`. -/
+-- Transporting a real orthonormal family through a complex-orthonormal `e` gives a
+-- complex-orthonormal family: `Gram = Bᴴ (Eᴴ E) B = Bᴴ B = 1`.
 lemma orthonormal_realCombination {k : ℕ} {e : Fin k → EuclideanSpace ℂ (Fin N)}
     (he : Orthonormal ℂ e) {b : Fin k → EuclideanSpace ℝ (Fin k)} (hb : Orthonormal ℝ b) :
     Orthonormal ℂ fun j => realCombination e (b j) := by
@@ -304,8 +336,8 @@ lemma orthonormal_realCombination {k : ℕ} {e : Fin k → EuclideanSpace ℂ (F
   simp only [Matrix.map_apply, Matrix.one_apply]
   split_ifs <;> simp
 
-/-- The rank-one projections of a transported orthonormal basis sum to those of `e`:
-`∑ⱼ |wⱼ⟩⟨wⱼ| = E (B Bᴴ) Eᴴ = E Eᴴ = ∑ᵢ |eᵢ⟩⟨eᵢ|`. -/
+-- The rank-one projections of a transported orthonormal basis sum to those of `e`: `∑ⱼ |wⱼ⟩⟨wⱼ| = E
+-- (B Bᴴ) Eᴴ = E Eᴴ = ∑ᵢ |eᵢ⟩⟨eᵢ|`.
 lemma sum_rankOne_realCombination {k : ℕ} (e : Fin k → EuclideanSpace ℂ (Fin N))
     (b : OrthonormalBasis (Fin k) ℝ (EuclideanSpace ℝ (Fin k))) :
     ∑ j, rankOne (realCombination e (b j)) = ∑ i, rankOne (e i) := by
@@ -332,7 +364,7 @@ lemma sum_rankOne_realCombination {k : ℕ} (e : Fin k → EuclideanSpace ℂ (F
     hcol, Matrix.conjTranspose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc _ _ (colMatrix e)ᴴ,
     hBB, Matrix.one_mul]
 
-/-- A real unit vector transports to a complex unit vector. -/
+-- A real unit vector transports to a complex unit vector.
 lemma norm_realCombination {k : ℕ} {e : Fin k → EuclideanSpace ℂ (Fin N)}
     (he : Orthonormal ℂ e) {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) :
     ‖realCombination e x‖ = 1 := by
@@ -351,14 +383,31 @@ lemma norm_realCombination {k : ℕ} {e : Fin k → EuclideanSpace ℂ (Fin N)}
   have := norm_nonneg (realCombination e x)
   nlinarith
 
-/-- **The restriction of the frame function to a completely real subspace**, as a function on
-`ℝᵏ`: `realRestrict OP e x = frame (∑ᵢ xᵢ eᵢ)`. -/
+/-- **Real restriction of the frame function.** Let $N$ and $k$ be natural numbers, $p$ a projection
+package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with
+$p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$
+is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$
+for all orthogonal projections $P$, $Q$ with $PQ = 0$, $f(v) = p(v v^*)$ its frame function ($v v^*$
+has entries $v_j \overline{v_k}$), and $e_1, \dots, e_k$ vectors of $\mathbb{C}^N$. The real
+restriction of $f$ along $e$ is the function $x \mapsto f(x_1 e_1 + \dots + x_k e_k)$ on
+$\mathbb{R}^k$.
+
+The definition imposes no condition on $e$. It is used for orthonormal $e$, whose real span is a
+completely real subspace of $\mathbb{C}^N$. -/
 def realRestrict {k : ℕ} (e : Fin k → EuclideanSpace ℂ (Fin N)) (x : EuclideanSpace ℝ (Fin k)) :
     ℝ :=
   OP.frame (realCombination e x)
 
-/-- **A2.** For a complex-orthonormal `e : Fin k → ℂᴺ`, the restriction is a real frame function
-on `ℝᵏ` with weight `p (∑ᵢ |eᵢ⟩⟨eᵢ|)` — for `k = 3`, a frame function on the sphere `S²`. -/
+/-- **Real restrictions are frame functions.** Let $N$ and $k$ be natural numbers, $p$ a projection
+package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with
+$p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$
+is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$
+for all orthogonal projections $P$, $Q$ with $PQ = 0$, and $f(v) = p(v v^*)$ its frame function
+($v v^*$ has entries $v_j \overline{v_k}$). Let $e_1, \dots, e_k$ be an orthonormal family in
+$\mathbb{C}^N$ with its standard inner product. Then $g(x) = f(x_1 e_1 + \dots + x_k e_k)$ is a
+frame function on $\mathbb{R}^k$ of weight $p(e_1 e_1^* + \dots + e_k e_k^*)$:
+$g(b_1) + \dots + g(b_k) = p(e_1 e_1^* + \dots + e_k e_k^*)$ for every orthonormal basis
+$(b_1, \dots, b_k)$ of $\mathbb{R}^k$. -/
 theorem isFrameFunction_realRestrict {k : ℕ} {e : Fin k → EuclideanSpace ℂ (Fin N)}
     (he : Orthonormal ℂ e) :
     IsFrameFunction ℝ (OP.realRestrict e) (OP.p (∑ i, rankOne (e i))) := by
@@ -367,7 +416,7 @@ theorem isFrameFunction_realRestrict {k : ℕ} {e : Fin k → EuclideanSpace ℂ
     b.orthonormal)]
   rfl
 
-/-- The restriction is nonnegative on the real unit sphere. -/
+-- The restriction is nonnegative on the real unit sphere.
 theorem realRestrict_nonneg {k : ℕ} {e : Fin k → EuclideanSpace ℂ (Fin N)}
     (he : Orthonormal ℂ e) {x : EuclideanSpace ℝ (Fin k)} (hx : ‖x‖ = 1) :
     0 ≤ OP.realRestrict e x := by

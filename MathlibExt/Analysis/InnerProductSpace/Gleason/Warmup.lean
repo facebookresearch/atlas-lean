@@ -45,8 +45,8 @@ namespace MathlibExt.Analysis.Gleason
 
 /-! ### Warmup Theorem I -/
 
-/-- A function with `g 0 = 0` that is additive on `[0, 1]` and bounded there is linear:
-`g a = a · g 1`. The additivity is extended to all of `ℝ` by `x ↦ g (fract x) + ⌊x⌋ g 1`. -/
+-- A function with `g 0 = 0` that is additive on `[0, 1]` and bounded there is linear: `g a = a · g
+-- 1`. The additivity is extended to all of `ℝ` by `x ↦ g (fract x) + ⌊x⌋ g 1`.
 theorem linear_of_add_on_Icc {g : ℝ → ℝ} (hg0 : g 0 = 0)
     (hadd : ∀ a b : ℝ, 0 ≤ a → 0 ≤ b → a + b ≤ 1 → g (a + b) = g a + g b)
     {K : ℝ} (hK : ∀ a, a ∈ Set.Icc (0 : ℝ) 1 → |g a| ≤ K) :
@@ -122,8 +122,12 @@ theorem linear_of_add_on_Icc {g : ℝ → ℝ} (hg0 : g 0 = 0)
         Int.cast_zero, zero_mul, add_zero]
     rw [← hGa, hlin a, hG1]
 
-/-- **Warmup Theorem I (CKM §3).** A bounded `f : [0, 1] → ℝ` such that `f a + f b + f c` has
-the same value `w` whenever `a + b + c = 1` is affine: `f a = (w − 3 f 0) a + f 0`. -/
+/-- **Warmup Theorem I.** Let $f : \mathbb{R} \to \mathbb{R}$ and let $w$, $K$ be real numbers such
+that $|f(a)| \le K$ for every $a \in [0, 1]$ and $f(a) + f(b) + f(c) = w$ for all
+$a, b, c \in [0, 1]$ with $a + b + c = 1$. Then $f(a) = (w - 3 f(0)) \, a + f(0)$ for every
+$a \in [0, 1]$.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §3. -/
 theorem affine_of_sum_eq_const {f : ℝ → ℝ} {w K : ℝ}
     (hK : ∀ a, a ∈ Set.Icc (0 : ℝ) 1 → |f a| ≤ K)
     (h : ∀ a b c : ℝ, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 → c ∈ Set.Icc (0 : ℝ) 1 →
@@ -158,9 +162,12 @@ theorem affine_of_sum_eq_const {f : ℝ → ℝ} {w K : ℝ}
 
 /-! ### Warmup Theorem II -/
 
-/-- **Warmup Theorem II (CKM §3).** Let `C ⊆ (0, 1)` be countable and `f : ℝ → ℝ` satisfy, on
-`[0, 1] \ C`: `f 0 = 0`, `f` is monotone, and `f a + f b + f c = 1` whenever `a + b + c = 1`.
-Then `f a = a` on `[0, 1] \ C`. -/
+/-- **Warmup Theorem II.** Let $C$ be a countable subset of the open interval $(0, 1)$, possibly
+empty, and $f : \mathbb{R} \to \mathbb{R}$ a function with $f(0) = 0$ such that $f(a) \le f(b)$ for
+all $a < b$ in $[0, 1] \setminus C$, and $f(a) + f(b) + f(c) = 1$ for all $a, b, c$ in
+$[0, 1] \setminus C$ with $a + b + c = 1$. Then $f(a) = a$ for every $a \in [0, 1] \setminus C$.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §3. -/
 theorem eq_self_of_monotone_sum_eq_one {C : Set ℝ} (hC : C.Countable) (hC1 : C ⊆ Set.Ioo 0 1)
     {f : ℝ → ℝ} (hf0 : f 0 = 0)
     (hmono : ∀ a b : ℝ, a ∈ Set.Icc (0 : ℝ) 1 → b ∈ Set.Icc (0 : ℝ) 1 → a ∉ C → b ∉ C →

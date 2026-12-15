@@ -59,8 +59,8 @@ namespace MathlibExt.Analysis.Gleason
 open Module Submodule InnerProductSpace
 open scoped InnerProductSpace ComplexOrder
 
-/-- In a complex vector space of dimension at least `3`, every finite set lies in a
-finite-dimensional subspace of dimension at least `3`. -/
+-- In a complex vector space of dimension at least `3`, every finite set lies in a
+-- finite-dimensional subspace of dimension at least `3`.
 theorem exists_finiteDimensional_superset {V : Type*} [AddCommGroup V] [Module ℂ V]
     (hdim : 3 ≤ Module.rank ℂ V) (s : Finset V) :
     ∃ M : Submodule ℂ V, FiniteDimensional ℂ M ∧ 3 ≤ finrank ℂ M ∧ ∀ x ∈ s, x ∈ M := by
@@ -96,11 +96,15 @@ private theorem norm_polarization_le {a b c d : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ 
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-/-- **Patching local quadratic representations.** Let `H` be a complex Hilbert space of
-dimension at least `3` and `q : H → ℝ` a function with `0 ≤ q x ≤ ‖x‖²` such that, on every
-finite-dimensional subspace `M` of dimension at least `3`, `q` is the quadratic form
-`z ↦ Re ⟪T z, z⟫` of a positive operator `T` on `M`. Then `q` is the quadratic form of a
-positive operator on `H`. -/
+/-- **Patching local quadratic representations.** Let $H$ be a complex Hilbert space of dimension at
+least $3$, possibly infinite (separability is not assumed), and $q : H \to \mathbb{R}$ a function
+with $0 \le q(x) \le \|x\|^2$ for every $x \in H$. Suppose that on every finite-dimensional subspace
+$M$ of $H$ of dimension at least $3$ there is a continuous linear operator $T$ on $M$ that is
+positive (self-adjoint, with $\operatorname{Re} \langle T x, x \rangle \ge 0$ for every $x \in M$)
+with $q(z) = \operatorname{Re} \langle T z, z \rangle$ for every $z \in M$. Then there is a
+continuous linear operator $\rho$ on $H$ that is positive (self-adjoint, with
+$\operatorname{Re} \langle \rho x, x \rangle \ge 0$ for every $x$) and satisfies
+$q(x) = \operatorname{Re} \langle \rho x, x \rangle$ for every $x \in H$. -/
 theorem exists_isPositive_of_locally_isPositive (hdim : 3 ≤ Module.rank ℂ H) (q : H → ℝ)
     (hq0 : ∀ x, 0 ≤ q x) (hq1 : ∀ x, q x ≤ ‖x‖ ^ 2)
     (hrep : ∀ (M : Submodule ℂ H) [FiniteDimensional ℂ M], 3 ≤ finrank ℂ M →

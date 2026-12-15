@@ -62,7 +62,7 @@ namespace MathlibExt.Analysis.Gleason
 
 variable {N : ℕ}
 
-/-- The real scalar `1/√2`, as a complex number. -/
+-- The real scalar `1/√2`, as a complex number.
 noncomputable def invSqrtTwo : ℂ := (((Real.sqrt 2)⁻¹ : ℝ) : ℂ)
 
 @[simp] lemma invSqrtTwo_re : invSqrtTwo.re = (Real.sqrt 2)⁻¹ := rfl
@@ -78,28 +78,37 @@ lemma norm_invSqrtTwo : ‖invSqrtTwo‖ = (Real.sqrt 2)⁻¹ := by
 
 /-! ### Regularity on completely real planes -/
 
-/-- The off-diagonal entry of the `2 × 2` form of `f` on the completely real plane of an
-orthonormal pair: `crossTerm f x y = f ((x + y)/√2) − (f x + f y)/2`. -/
+-- The off-diagonal entry of the `2 × 2` form of `f` on the completely real plane of an orthonormal
+-- pair: `crossTerm f x y = f ((x + y)/√2) − (f x + f y)/2`.
 noncomputable def crossTerm (f : EuclideanSpace ℂ (Fin N) → ℝ) (x y : EuclideanSpace ℂ (Fin N)) :
     ℝ :=
   f (invSqrtTwo • (x + y)) - (f x + f y) / 2
 
-/-- **Regularity on completely real planes:** for every complex-orthonormal pair and real unit
-`(α, β)`, `f (α x + β y) = f x α² + f y β² + 2 α β · crossTerm f x y`. -/
+/-- **Regularity on completely real planes.** Let $N$ be a natural number. Equip $\mathbb{C}^N$ with
+the inner product $\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. A
+function $f : \mathbb{C}^N \to \mathbb{R}$ is regular on completely real planes if
+$f(\alpha x + \beta y) = \alpha^2 f(x) + \beta^2 f(y) + 2 \alpha \beta \, c_{x,y}$ for every
+orthonormal pair $x, y$ of $\mathbb{C}^N$ and all real $\alpha$, $\beta$ with
+$\alpha^2 + \beta^2 = 1$, where
+$c_{x,y} = f\bigl((x + y)/\sqrt{2}\bigr) - \tfrac12 \bigl(f(x) + f(y)\bigr)$.
+
+Here $x, y$ orthonormal means $\|x\| = \|y\| = 1$ and $\langle x, y \rangle = 0$. The condition says
+that on the unit circle of the real plane spanned by $x$ and $y$, $f$ is a quadratic form in
+$(\alpha, \beta)$. -/
 def IsRealPlaneRegular (f : EuclideanSpace ℂ (Fin N) → ℝ) : Prop :=
   ∀ x y : EuclideanSpace ℂ (Fin N), Orthonormal ℂ ![x, y] → ∀ α β : ℝ, α ^ 2 + β ^ 2 = 1 →
     f ((α : ℂ) • x + (β : ℂ) • y) = f x * α ^ 2 + f y * β ^ 2 + 2 * α * β * crossTerm f x y
 
 /-! ### Orthonormal pairs -/
 
-/-- A vector with `⟪v, v⟫ = 1` is a unit vector. -/
+-- A vector with `⟪v, v⟫ = 1` is a unit vector.
 lemma norm_eq_one_of_inner_self {v : EuclideanSpace ℂ (Fin N)} (h : ⟪v, v⟫_ℂ = 1) : ‖v‖ = 1 := by
   have h1 : ‖v‖ ^ 2 = 1 := by
     rw [← inner_self_eq_norm_sq (𝕜 := ℂ), h]
     simp
   nlinarith [norm_nonneg v]
 
-/-- An orthonormal pair, unpacked. -/
+-- An orthonormal pair, unpacked.
 lemma orthonormal_pair_iff {x y : EuclideanSpace ℂ (Fin N)} :
     Orthonormal ℂ ![x, y] ↔ ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ ⟪x, y⟫_ℂ = 0 := by
   rw [orthonormal_iff_ite]
@@ -123,7 +132,7 @@ lemma orthonormal_pair_iff {x y : EuclideanSpace ℂ (Fin N)} :
       rw [← inner_conj_symm, hxy, map_zero]
     · simp [inner_self_eq_norm_sq_to_K, hy]
 
-/-- Rotating the second vector of an orthonormal pair by a phase keeps it orthonormal. -/
+-- Rotating the second vector of an orthonormal pair by a phase keeps it orthonormal.
 lemma orthonormal_pair_smul {x y : EuclideanSpace ℂ (Fin N)} (h : Orthonormal ℂ ![x, y])
     {e : ℂ} (he : ‖e‖ = 1) : Orthonormal ℂ ![x, e • y] := by
   rw [orthonormal_pair_iff] at h ⊢
@@ -131,7 +140,7 @@ lemma orthonormal_pair_smul {x y : EuclideanSpace ℂ (Fin N)} (h : Orthonormal 
   · rw [norm_smul, he, one_mul, h.2.1]
   · rw [inner_smul_right, h.2.2, mul_zero]
 
-/-- The "equator" pair `w = (x + y)/√2`, `w' = i (x − y)/√2` of an orthonormal pair. -/
+-- The "equator" pair `w = (x + y)/√2`, `w' = i (x − y)/√2` of an orthonormal pair.
 lemma orthonormal_equator {x y : EuclideanSpace ℂ (Fin N)} (h : Orthonormal ℂ ![x, y]) :
     Orthonormal ℂ ![invSqrtTwo • (x + y),
       invSqrtTwo • (Complex.I • (x - y))] := by
@@ -155,8 +164,8 @@ lemma orthonormal_equator {x y : EuclideanSpace ℂ (Fin N)} (h : Orthonormal �
 
 /-! ### The weight of a complex plane is basis independent -/
 
-/-- The parallelogram identity for rank-one projectors:
-`|u+v⟩⟨u+v| + |u−v⟩⟨u−v| = 2 |u⟩⟨u| + 2 |v⟩⟨v|`. -/
+-- The parallelogram identity for rank-one projectors: `|u+v⟩⟨u+v| + |u−v⟩⟨u−v| = 2 |u⟩⟨u| + 2
+-- |v⟩⟨v|`.
 lemma rankOne_add_add_rankOne_sub (u v : EuclideanSpace ℂ (Fin N)) :
     rankOne (u + v) + rankOne (u - v) = (2 : ℂ) • rankOne u + (2 : ℂ) • rankOne v := by
   ext a c
@@ -164,7 +173,7 @@ lemma rankOne_add_add_rankOne_sub (u v : EuclideanSpace ℂ (Fin N)) :
     PiLp.add_apply, PiLp.sub_apply, star_add, star_sub, smul_eq_mul]
   ring
 
-/-- Real scaling of a rank-one projector: `|r v⟩⟨r v| = r² |v⟩⟨v|`. -/
+-- Real scaling of a rank-one projector: `|r v⟩⟨r v| = r² |v⟩⟨v|`.
 lemma rankOne_real_smul (r : ℝ) (v : EuclideanSpace ℂ (Fin N)) :
     rankOne ((r : ℂ) • v) = ((r ^ 2 : ℝ) : ℂ) • rankOne v := by
   ext a c
@@ -173,8 +182,7 @@ lemma rankOne_real_smul (r : ℝ) (v : EuclideanSpace ℂ (Fin N)) :
   push_cast
   ring
 
-/-- The equator pair spans the same projector as `(x, y)`:
-`|w⟩⟨w| + |w'⟩⟨w'| = |x⟩⟨x| + |y⟩⟨y|`. -/
+-- The equator pair spans the same projector as `(x, y)`: `|w⟩⟨w| + |w'⟩⟨w'| = |x⟩⟨x| + |y⟩⟨y|`.
 lemma rankOne_equator (x y : EuclideanSpace ℂ (Fin N)) :
     rankOne (invSqrtTwo • (x + y))
         + rankOne (invSqrtTwo • (Complex.I • (x - y)))
@@ -194,14 +202,14 @@ namespace ProjectionPackage
 
 variable (OP : ProjectionPackage N)
 
-/-- `p (|x⟩⟨x| + |y⟩⟨y|) = f x + f y` for an orthonormal pair. -/
+-- `p (|x⟩⟨x| + |y⟩⟨y|) = f x + f y` for an orthonormal pair.
 lemma p_rankOne_add_rankOne {x y : EuclideanSpace ℂ (Fin N)} (h : Orthonormal ℂ ![x, y]) :
     OP.p (rankOne x + rankOne y) = OP.frame x + OP.frame y := by
   obtain ⟨hx, hy, hxy⟩ := orthonormal_pair_iff.mp h
   exact OP.additive _ _ (isStarProjection_rankOne hx) (isStarProjection_rankOne hy)
     (rankOne_mul_rankOne_of_inner_eq_zero hxy)
 
-/-- **Two orthonormal pairs with the same projector have the same weight.** -/
+-- **Two orthonormal pairs with the same projector have the same weight.**
 lemma frame_add_frame_eq {x y w w' : EuclideanSpace ℂ (Fin N)} (hxy : Orthonormal ℂ ![x, y])
     (hww : Orthonormal ℂ ![w, w']) (h : rankOne w + rankOne w' = rankOne x + rankOne y) :
     OP.frame w + OP.frame w' = OP.frame x + OP.frame y := by
@@ -209,7 +217,7 @@ lemma frame_add_frame_eq {x y w w' : EuclideanSpace ℂ (Fin N)} (hxy : Orthonor
 
 /-! ### The phase dependence of the cross term -/
 
-/-- A unit complex number has a unit square root. -/
+-- A unit complex number has a unit square root.
 lemma exists_sq_eq_of_norm_one {e : ℂ} (he : ‖e‖ = 1) : ∃ z : ℂ, ‖z‖ = 1 ∧ z ^ 2 = e := by
   refine ⟨e ^ ((2 : ℕ)⁻¹ : ℂ), ?_, Complex.cpow_nat_inv_pow e two_ne_zero⟩
   have h2 : ‖e ^ ((2 : ℕ)⁻¹ : ℂ)‖ ^ 2 = 1 := by
@@ -217,8 +225,8 @@ lemma exists_sq_eq_of_norm_one {e : ℂ} (he : ‖e‖ = 1) : ∃ z : ℂ, ‖z�
   have := norm_nonneg (e ^ ((2 : ℕ)⁻¹ : ℂ))
   nlinarith
 
-/-- The vector identity behind the equator computation: for `z = α + iβ` of modulus one and
-`e = conj z ^ 2`, `α w + β w' = z • ((x + e y)/√2)`. -/
+-- The vector identity behind the equator computation: for `z = α + iβ` of modulus one and `e = conj
+-- z ^ 2`, `α w + β w' = z • ((x + e y)/√2)`.
 lemma equator_combination (x y : EuclideanSpace ℂ (Fin N)) {z : ℂ} (hz : ‖z‖ = 1) :
     ((z.re : ℝ) : ℂ) • (invSqrtTwo • (x + y))
         + ((z.im : ℝ) : ℂ) • (invSqrtTwo • (Complex.I • (x - y)))
@@ -239,9 +247,9 @@ lemma equator_combination (x y : EuclideanSpace ℂ (Fin N)) {z : ℂ} (hz : ‖
       invSqrtTwo_re, invSqrtTwo_im, Complex.conj_re, Complex.conj_im, sq]
     linear_combination (-(Real.sqrt 2)⁻¹ * (z.re * (y i).im - z.im * (y i).re)) * hzz
 
-/-- **The cross term is a first-degree trigonometric polynomial in the phase:** for a unit `e`,
-`crossTerm f x (e • y) = β₁ Re e + β₂ Im e` with `β₁ = (f w − f w')/2`,
-`β₂ = − crossTerm f w w'` for the equator pair `(w, w')`. -/
+-- **The cross term is a first-degree trigonometric polynomial in the phase:** for a unit `e`,
+-- `crossTerm f x (e • y) = β₁ Re e + β₂ Im e` with `β₁ = (f w − f w')/2`, `β₂ = − crossTerm f w w'`
+-- for the equator pair `(w, w')`.
 theorem crossTerm_phase (hreg : IsRealPlaneRegular OP.frame) {x y : EuclideanSpace ℂ (Fin N)}
     (hxy : Orthonormal ℂ ![x, y]) {e : ℂ} (he : ‖e‖ = 1) :
     crossTerm OP.frame x (e • y)
@@ -279,15 +287,15 @@ theorem crossTerm_phase (hreg : IsRealPlaneRegular OP.frame) {x y : EuclideanSpa
 
 /-! ### The frame function on a complex plane is a Hermitian form -/
 
-/-- The off-diagonal coefficient of the Hermitian form on the plane of `(x, y)`. -/
+-- The off-diagonal coefficient of the Hermitian form on the plane of `(x, y)`.
 noncomputable def planeCoeff (x y : EuclideanSpace ℂ (Fin N)) : ℂ :=
   (((OP.frame (invSqrtTwo • (x + y))
       - OP.frame (invSqrtTwo • (Complex.I • (x - y)))) / 2 : ℝ) : ℂ)
     + Complex.I * ((crossTerm OP.frame (invSqrtTwo • (x + y))
       (invSqrtTwo • (Complex.I • (x - y))) : ℝ) : ℂ)
 
-/-- **The frame function on the unit circle of a complex plane:** for `|a|² + |b|² = 1`,
-`f (a x + b y) = f x |a|² + f y |b|² + 2 Re (conj a · b · S)`. -/
+-- **The frame function on the unit circle of a complex plane:** for `|a|² + |b|² = 1`, `f (a x + b
+-- y) = f x |a|² + f y |b|² + 2 Re (conj a · b · S)`.
 theorem frame_plane_unit (hreg : IsRealPlaneRegular OP.frame) {x y : EuclideanSpace ℂ (Fin N)}
     (hxy : Orthonormal ℂ ![x, y]) {a b : ℂ} (hab : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) :
     OP.frame (a • x + b • y)
@@ -340,8 +348,16 @@ theorem frame_plane_unit (hreg : IsRealPlaneRegular OP.frame) {x y : EuclideanSp
 
 /-! ### The degree-2 extension and the parallelogram law on `ℂᴺ` -/
 
-/-- **The degree-2 extension** of the frame function off the unit sphere:
-`ext v = ‖v‖² f (v/‖v‖)`, with `ext 0 = 0`. -/
+/-- **Degree-two extension of the frame function.** Let $N$ be a natural number, $p$ a projection
+package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with
+$p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$
+is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$
+for all orthogonal projections $P$, $Q$ with $PQ = 0$, and $f(v) = p(v v^*)$ its frame function,
+where $v v^*$ has entries $v_j \overline{v_k}$. With $\|v\|$ the standard norm of $\mathbb{C}^N$,
+the degree-two extension of $f$ is the function $F(v) = \|v\|^2 f(v / \|v\|)$ for $v \ne 0$, with
+$F(0) = 0$.
+
+It agrees with $f$ on unit vectors. -/
 noncomputable def ext (v : EuclideanSpace ℂ (Fin N)) : ℝ :=
   ‖v‖ ^ 2 * OP.frame (((‖v‖⁻¹ : ℝ) : ℂ) • v)
 
@@ -350,14 +366,14 @@ lemma ext_of_norm_one {v : EuclideanSpace ℂ (Fin N)} (hv : ‖v‖ = 1) : OP.e
 
 @[simp] lemma ext_zero : OP.ext 0 = 0 := by simp [ext]
 
-/-- The normalisation of a nonzero vector is a unit vector. -/
+-- The normalisation of a nonzero vector is a unit vector.
 lemma norm_inv_smul_self {v : EuclideanSpace ℂ (Fin N)} (hv : v ≠ 0) :
     ‖((‖v‖⁻¹ : ℝ) : ℂ) • v‖ = 1 := by
   have hn : 0 < ‖v‖ := norm_pos_iff.mpr hv
   rw [norm_smul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hn),
     inv_mul_cancel₀ hn.ne']
 
-/-- Degree-2 homogeneity of the extension under complex scaling. -/
+-- Degree-2 homogeneity of the extension under complex scaling.
 lemma ext_smul (c : ℂ) (v : EuclideanSpace ℂ (Fin N)) : OP.ext (c • v) = ‖c‖ ^ 2 * OP.ext v := by
   rcases eq_or_ne c 0 with rfl | hc
   · simp
@@ -387,7 +403,7 @@ lemma ext_le_normSq (v : EuclideanSpace ℂ (Fin N)) : OP.ext v ≤ ‖v‖ ^ 2 
         mul_le_mul_of_nonneg_left (OP.frame_le_one (norm_inv_smul_self hv)) (by positivity)
     _ = ‖v‖ ^ 2 := mul_one _
 
-/-- `‖a x + b y‖² = |a|² + |b|²` for an orthonormal pair. -/
+-- `‖a x + b y‖² = |a|² + |b|²` for an orthonormal pair.
 lemma norm_sq_smul_add_smul {x y : EuclideanSpace ℂ (Fin N)} (hxy : Orthonormal ℂ ![x, y])
     (a b : ℂ) : ‖a • x + b • y‖ ^ 2 = ‖a‖ ^ 2 + ‖b‖ ^ 2 := by
   obtain ⟨hx, hy, hxy'⟩ := orthonormal_pair_iff.mp hxy
@@ -400,8 +416,8 @@ lemma norm_sq_smul_add_smul {x y : EuclideanSpace ℂ (Fin N)} (hxy : Orthonorma
     hyx, mul_zero, zero_add, add_zero, mul_one, Complex.sq_norm]
   simp [Complex.normSq_apply]
 
-/-- **The extension on a complex plane is a Hermitian form:** for an orthonormal pair `(x, y)`
-and all `a b : ℂ`, `ext (a x + b y) = f x |a|² + f y |b|² + 2 Re (conj a · b · S)`. -/
+-- **The extension on a complex plane is a Hermitian form:** for an orthonormal pair `(x, y)` and
+-- all `a b : ℂ`, `ext (a x + b y) = f x |a|² + f y |b|² + 2 Re (conj a · b · S)`.
 theorem ext_plane (hreg : IsRealPlaneRegular OP.frame) {x y : EuclideanSpace ℂ (Fin N)}
     (hxy : Orthonormal ℂ ![x, y]) (a b : ℂ) :
     OP.ext (a • x + b • y)
@@ -439,7 +455,7 @@ theorem ext_plane (hreg : IsRealPlaneRegular OP.frame) {x y : EuclideanSpace ℂ
   rw [hra, hrb, hq]
   field_simp
 
-/-- The parallelogram law on a complex plane. -/
+-- The parallelogram law on a complex plane.
 lemma ext_parallelogram_plane (hreg : IsRealPlaneRegular OP.frame)
     {x y : EuclideanSpace ℂ (Fin N)} (hxy : Orthonormal ℂ ![x, y]) (a b a' b' : ℂ) :
     OP.ext ((a + a') • x + (b + b') • y) + OP.ext ((a - a') • x + (b - b') • y)
@@ -448,9 +464,9 @@ lemma ext_parallelogram_plane (hreg : IsRealPlaneRegular OP.frame)
     Complex.mul_re, Complex.mul_im, Complex.add_re, Complex.add_im, Complex.sub_re, Complex.sub_im]
   ring
 
-/-- **The parallelogram law on `ℂᴺ`.** For linearly independent vectors, Gram–Schmidt
-reduces to an orthonormal pair, where `ext` is a Hermitian form. Zero vectors and
-linearly dependent pairs are handled by homogeneity. -/
+-- **The parallelogram law on `ℂᴺ`.** For linearly independent vectors, Gram–Schmidt reduces to an
+-- orthonormal pair, where `ext` is a Hermitian form. Zero vectors and linearly dependent pairs are
+-- handled by homogeneity.
 theorem ext_parallelogram (hreg : IsRealPlaneRegular OP.frame) (u v : EuclideanSpace ℂ (Fin N)) :
     OP.ext (u + v) + OP.ext (u - v) = 2 * OP.ext u + 2 * OP.ext v := by
   rcases eq_or_ne u 0 with rfl | hu
@@ -504,12 +520,36 @@ theorem ext_parallelogram (hreg : IsRealPlaneRegular OP.frame) (u v : EuclideanS
     rw [e1, e2, key]
     conv_rhs => rw [hux, hv]
 
-/-- **`ext` is quadratic-like:** the four hypotheses of the Jordan–von Neumann engine. -/
+/-- **The degree-two extension is quadratic-like.** Let $N$ be a natural number, $p$ a projection
+package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with
+$p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$
+is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$
+for all orthogonal projections $P$, $Q$ with $PQ = 0$, and $f(v) = p(v v^*)$ its frame function,
+where $v v^*$ has entries $v_j \overline{v_k}$. Equip $\mathbb{C}^N$ with the inner product
+$\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. Let
+$F(v) = \|v\|^2 f(v / \|v\|)$ for $v \ne 0$ and $F(0) = 0$. Suppose
+$f(\alpha x + \beta y) = \alpha^2 f(x) + \beta^2 f(y) + 2 \alpha \beta \, c_{x,y}$ for every
+orthonormal pair $x, y$ of $\mathbb{C}^N$ and all real $\alpha$, $\beta$ with
+$\alpha^2 + \beta^2 = 1$, where
+$c_{x,y} = f\bigl((x + y)/\sqrt{2}\bigr) - \tfrac12 \bigl(f(x) + f(y)\bigr)$. Then
+$F(cv) = |c|^2 F(v)$ for all $c \in \mathbb{C}$ and $v \in \mathbb{C}^N$,
+$F(u + v) + F(u - v) = 2F(u) + 2F(v)$ for all $u, v$, and $0 \le F(v) \le \|v\|^2$ for every $v$. -/
 theorem isQuadraticLike_ext (hreg : IsRealPlaneRegular OP.frame) : IsQuadraticLike OP.ext :=
   ⟨OP.ext_smul, OP.ext_parallelogram hreg, OP.ext_nonneg, OP.ext_le_normSq⟩
 
-/-- **The complex reduction.** A frame function that is regular on every completely
-real plane is the quadratic form of a Hermitian matrix on the unit sphere. -/
+/-- **The complex reduction.** Let $N$ be a natural number, $p$ a projection package on
+$\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with $p(P) \ge 0$
+for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$ is the
+conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$ for all
+orthogonal projections $P$, $Q$ with $PQ = 0$, and $f(v) = p(v v^*)$ its frame function, where
+$v v^*$ has entries $v_j \overline{v_k}$. Equip $\mathbb{C}^N$ with the inner product
+$\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. Suppose
+$f(\alpha x + \beta y) = \alpha^2 f(x) + \beta^2 f(y) + 2 \alpha \beta \, c_{x,y}$ for every
+orthonormal pair $x, y$ of $\mathbb{C}^N$ and all real $\alpha$, $\beta$ with
+$\alpha^2 + \beta^2 = 1$, where
+$c_{x,y} = f\bigl((x + y)/\sqrt{2}\bigr) - \tfrac12 \bigl(f(x) + f(y)\bigr)$. Then there is a
+Hermitian $N \times N$ complex matrix $A$ with $f(v) = \operatorname{Re}(v^* A v)$ for every unit
+vector $v$, where $v^* A v = \sum_{j,k} \overline{v_j} A_{jk} v_k$. -/
 theorem exists_isHermitian_of_isRealPlaneRegular (hreg : IsRealPlaneRegular OP.frame) :
     ∃ A : Matrix (Fin N) (Fin N) ℂ, A.IsHermitian ∧
       ∀ v, ‖v‖ = 1 → OP.frame v = (star (⇑v) ⬝ᵥ (A *ᵥ ⇑v)).re := by
@@ -519,7 +559,7 @@ theorem exists_isHermitian_of_isRealPlaneRegular (hreg : IsRealPlaneRegular OP.f
 
 /-! ### From completely real `3`-spaces to planes -/
 
-/-- An orthonormal pair in `ℂᴺ`, `N ≥ 3`, extends to an orthonormal triple. -/
+-- An orthonormal pair in `ℂᴺ`, `N ≥ 3`, extends to an orthonormal triple.
 lemma exists_orthonormal_triple (hN : 3 ≤ N) {x y : EuclideanSpace ℂ (Fin N)}
     (hxy : Orthonormal ℂ ![x, y]) :
     ∃ z : EuclideanSpace ℂ (Fin N), Orthonormal ℂ ![x, y, z] := by
@@ -579,15 +619,25 @@ lemma exists_orthonormal_triple (hN : 3 ≤ N) {x y : EuclideanSpace ℂ (Fin N)
   · have := hbo z hzu z hzu
     simpa using this
 
-/-- The real vector `(α, β, 0)` of `ℝ³`, transported. -/
+-- The real vector `(α, β, 0)` of `ℝ³`, transported.
 lemma realCombination_two (e : Fin 3 → EuclideanSpace ℂ (Fin N)) (α β : ℝ) :
     realCombination e (WithLp.toLp 2 ![α, β, 0]) = (α : ℂ) • e 0 + (β : ℂ) • e 1 := by
   simp [realCombination, Fin.sum_univ_three]
 
-/-- **The bridge from Gleason's core lemma to the plane hypothesis.** If, for every
-complex-orthonormal triple `e`, the restriction of the frame function to the completely real
-`3`-space of `e` is a symmetric quadratic form on the sphere of `ℝ³`, then the frame function is
-regular on every completely real plane (`N ≥ 3`). -/
+/-- **From orthonormal triples to completely real planes.** Let $N \ge 3$ be a natural number, $p$ a
+projection package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to
+$\mathbb{R}$ with $p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and
+$P^* = P$, where $P^*$ is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and
+$p(P + Q) = p(P) + p(Q)$ for all orthogonal projections $P$, $Q$ with $PQ = 0$, and
+$f(v) = p(v v^*)$ its frame function, where $v v^*$ has entries $v_j \overline{v_k}$. Equip
+$\mathbb{C}^N$ with the inner product $\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its
+norm $\|v\|$. Suppose that for every orthonormal triple $e_1, e_2, e_3$ in $\mathbb{C}^N$ there is a
+real symmetric $3 \times 3$ matrix $A$ with $f(x_1 e_1 + x_2 e_2 + x_3 e_3) = x^{\mathsf T} A x$ for
+every unit vector $x \in \mathbb{R}^3$. Then
+$f(\alpha x + \beta y) = \alpha^2 f(x) + \beta^2 f(y) + 2 \alpha \beta \, c_{x,y}$ for every
+orthonormal pair $x, y$ of $\mathbb{C}^N$ and all real $\alpha$, $\beta$ with
+$\alpha^2 + \beta^2 = 1$, where
+$c_{x,y} = f\bigl((x + y)/\sqrt{2}\bigr) - \tfrac12 \bigl(f(x) + f(y)\bigr)$. -/
 theorem isRealPlaneRegular_of_triples (hN : 3 ≤ N)
     (h : ∀ e : Fin 3 → EuclideanSpace ℂ (Fin N), Orthonormal ℂ e →
       ∃ A : Matrix (Fin 3) (Fin 3) ℝ, A.IsSymm ∧

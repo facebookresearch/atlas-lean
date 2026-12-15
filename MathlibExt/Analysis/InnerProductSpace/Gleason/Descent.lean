@@ -55,24 +55,24 @@ variable {N : ℕ}
 
 /-! ### The quadratic form of a Hermitian matrix -/
 
-/-- Scaling the argument of a quadratic form: `⟨c x, A (c x)⟩ = conj c · c · ⟨x, A x⟩`. -/
+-- Scaling the argument of a quadratic form: `⟨c x, A (c x)⟩ = conj c · c · ⟨x, A x⟩`.
 lemma star_smul_dotProduct_mulVec_smul (A : Matrix (Fin N) (Fin N) ℂ) (c : ℂ) (x : Fin N → ℂ) :
     star (c • x) ⬝ᵥ (A *ᵥ (c • x)) = (conj c * c) * (star x ⬝ᵥ (A *ᵥ x)) := by
   rw [star_smul, Matrix.mulVec_smul, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
     Complex.star_def]
   ring
 
-/-- The quadratic form of a Hermitian matrix is conjugation invariant (real). -/
+-- The quadratic form of a Hermitian matrix is conjugation invariant (real).
 lemma conj_star_dotProduct_mulVec {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian)
     (x : Fin N → ℂ) : conj (star x ⬝ᵥ (A *ᵥ x)) = star x ⬝ᵥ (A *ᵥ x) := by
   rw [starRingEnd_apply, ← star_dotProduct, star_mulVec, ← dotProduct_mulVec, hA.eq]
 
-/-- The quadratic form of a Hermitian matrix is its real part. -/
+-- The quadratic form of a Hermitian matrix is its real part.
 lemma ofReal_re_star_dotProduct_mulVec {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian)
     (x : Fin N → ℂ) : (((star x ⬝ᵥ (A *ᵥ x)).re : ℝ) : ℂ) = star x ⬝ᵥ (A *ᵥ x) :=
   Complex.conj_eq_iff_re.mp (conj_star_dotProduct_mulVec hA x)
 
-/-- Every nonzero vector is a positive multiple of a unit vector of `EuclideanSpace`. -/
+-- Every nonzero vector is a positive multiple of a unit vector of `EuclideanSpace`.
 lemma exists_norm_one_smul_eq {x : Fin N → ℂ} (hx : x ≠ 0) :
     ∃ (r : ℝ) (v : EuclideanSpace ℂ (Fin N)), 0 < r ∧ ‖v‖ = 1 ∧ x = ((r : ℝ) : ℂ) • ⇑v := by
   set X : EuclideanSpace ℂ (Fin N) := WithLp.toLp 2 x with hX
@@ -88,8 +88,8 @@ lemma exists_norm_one_smul_eq {x : Fin N → ℂ} (hx : x ≠ 0) :
   · change x = ((‖X‖ : ℝ) : ℂ) • (((‖X‖⁻¹ : ℝ) : ℂ) • x)
     rw [smul_smul, ← Complex.ofReal_mul, mul_inv_cancel₀ hn.ne', Complex.ofReal_one, one_smul]
 
-/-- **A Hermitian matrix with nonnegative quadratic form on the unit sphere is positive
-semidefinite.** -/
+-- **A Hermitian matrix with nonnegative quadratic form on the unit sphere is positive
+-- semidefinite.**
 theorem posSemidef_of_sphere_nonneg {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian)
     (h : ∀ v : EuclideanSpace ℂ (Fin N), ‖v‖ = 1 → 0 ≤ (star (⇑v) ⬝ᵥ (A *ᵥ ⇑v)).re) :
     A.PosSemidef := by
@@ -103,25 +103,25 @@ theorem posSemidef_of_sphere_nonneg {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsH
     Complex.re_ofReal_mul]
   exact mul_nonneg (by positivity) (h v hv)
 
-/-- The quadratic form at a standard basis vector is the diagonal entry. -/
+-- The quadratic form at a standard basis vector is the diagonal entry.
 lemma star_single_dotProduct_mulVec_single (A : Matrix (Fin N) (Fin N) ℂ) (i : Fin N) :
     star (⇑(EuclideanSpace.single i (1 : ℂ))) ⬝ᵥ (A *ᵥ ⇑(EuclideanSpace.single i (1 : ℂ)))
       = A i i := by
   simp [dotProduct, Matrix.mulVec, Pi.single_apply]
 
-/-- **The trace is the sum of the quadratic form over the standard basis.** -/
+-- **The trace is the sum of the quadratic form over the standard basis.**
 theorem trace_eq_sum_sphere (A : Matrix (Fin N) (Fin N) ℂ) :
     A.trace = ∑ i, star (⇑(EuclideanSpace.single i (1 : ℂ)))
       ⬝ᵥ (A *ᵥ ⇑(EuclideanSpace.single i (1 : ℂ))) := by
   simp only [star_single_dotProduct_mulVec_single, Matrix.trace, Matrix.diag_apply]
 
-/-- The trace of a Hermitian matrix is real. -/
+-- The trace of a Hermitian matrix is real.
 lemma ofReal_re_trace {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian) :
     (((A.trace).re : ℝ) : ℂ) = A.trace := by
   refine Complex.conj_eq_iff_re.mp ?_
   rw [starRingEnd_apply, ← Matrix.trace_conjTranspose, hA.eq]
 
-/-- **Two Hermitian matrices with the same quadratic form on the unit sphere are equal.** -/
+-- **Two Hermitian matrices with the same quadratic form on the unit sphere are equal.**
 theorem eq_of_sphere_quadForm_eq {A B : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian)
     (hB : B.IsHermitian)
     (h : ∀ v : EuclideanSpace ℂ (Fin N), ‖v‖ = 1 →
@@ -140,10 +140,17 @@ theorem eq_of_sphere_quadForm_eq {A B : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHe
     rw [star_smul_dotProduct_mulVec_smul, hsphere v hv, mul_zero]
   exact sub_eq_zero.mp (matrix_eq_zero_of_quadForm_zero hall)
 
-/-- **From a quadratic form on the sphere to a density matrix.** If `f v = Re ⟪v, A v⟫` for
-every unit `v`, with `A` Hermitian, `f ≥ 0` on the sphere and `∑ᵢ f eᵢ = 1` over the standard
-basis, then `A` is positive semidefinite with unit trace, and it is the only Hermitian matrix
-whose quadratic form on the sphere is `f`. -/
+/-- **From a quadratic form on the sphere to a density matrix.** Let $N$ be a natural number. Equip
+$\mathbb{C}^N$ with the inner product $\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its
+norm $\|v\|$. Let $A$ be a Hermitian $N \times N$ complex matrix and
+$f : \mathbb{C}^N \to \mathbb{R}$ a function with $f(v) = \operatorname{Re}(v^* A v)$ for every unit
+vector $v$, where $v^* A v = \sum_{j,k} \overline{v_j} A_{jk} v_k$. Suppose $f(v) \ge 0$ for every
+unit vector $v$ and $f(e_1) + \dots + f(e_N) = 1$ for the standard basis $e_1, \dots, e_N$. Then $A$
+is positive semidefinite (Hermitian, with $v^* A v \ge 0$ for every $v$), $\operatorname{tr} A = 1$,
+and every Hermitian matrix $B$ with $f(v) = \operatorname{Re}(v^* B v)$ for every unit vector $v$
+equals $A$.
+
+For $N = 0$ the last hypothesis reads $0 = 1$ and cannot hold. -/
 theorem quadraticForm_on_sphere_to_density {A : Matrix (Fin N) (Fin N) ℂ} (hA : A.IsHermitian)
     {f : EuclideanSpace ℂ (Fin N) → ℝ}
     (hf : ∀ v, ‖v‖ = 1 → f v = (star (⇑v) ⬝ᵥ (A *ᵥ ⇑v)).re)
@@ -163,8 +170,8 @@ theorem quadraticForm_on_sphere_to_density {A : Matrix (Fin N) (Fin N) ℂ} (hA 
 
 /-! ### The projection descent -/
 
-/-- **Spectral resolution as a sum of rank-ones:** `A = ∑ᵢ λᵢ |bᵢ⟩⟨bᵢ|` over the eigenvector
-basis of a Hermitian matrix. -/
+-- **Spectral resolution as a sum of rank-ones:** `A = ∑ᵢ λᵢ |bᵢ⟩⟨bᵢ|` over the eigenvector basis of
+-- a Hermitian matrix.
 theorem eq_sum_eigenvalues_smul_rankOne {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian) :
     A = ∑ i, hA.eigenvalues i • rankOne (hA.eigenvectorBasis i) := by
@@ -175,7 +182,7 @@ theorem eq_sum_eigenvalues_smul_rankOne {A : Matrix (Fin N) (Fin N) ℂ}
         refine Finset.sum_congr rfl fun i _ => ?_
         rw [rankOne, mul_vecMulVec, hA.mulVec_eigenvectorBasis, smul_vecMulVec]
 
-/-- The eigenvalues of an orthogonal projection are `0` or `1`. -/
+-- The eigenvalues of an orthogonal projection are `0` or `1`.
 theorem eigenvalues_eq_zero_or_one {P : Matrix (Fin N) (Fin N) ℂ} (hP : IsStarProjection P)
     (hPh : P.IsHermitian) (i : Fin N) : hPh.eigenvalues i = 0 ∨ hPh.eigenvalues i = 1 := by
   set b := hPh.eigenvectorBasis with hb
@@ -201,22 +208,30 @@ namespace ProjectionPackage
 
 variable (OP : ProjectionPackage N)
 
-/-- The weighted rank-one `λ • |b⟩⟨b|` with `λ ∈ {0, 1}` is a projection. -/
+-- The weighted rank-one `λ • |b⟩⟨b|` with `λ ∈ {0, 1}` is a projection.
 lemma isStarProjection_smul_rankOne {l : ℝ} (hl : l = 0 ∨ l = 1)
     {b : EuclideanSpace ℂ (Fin N)} (hb : ‖b‖ = 1) : IsStarProjection (l • rankOne b) := by
   rcases hl with rfl | rfl
   · simp
   · simpa using isStarProjection_rankOne hb
 
-/-- `p (λ • |b⟩⟨b|) = λ · frame b` for `λ ∈ {0, 1}`. -/
+-- `p (λ • |b⟩⟨b|) = λ · frame b` for `λ ∈ {0, 1}`.
 lemma p_smul_rankOne {l : ℝ} (hl : l = 0 ∨ l = 1) (b : EuclideanSpace ℂ (Fin N)) :
     OP.p (l • rankOne b) = l * OP.frame b := by
   rcases hl with rfl | rfl
   · simp [OP.p_zero]
   · simp [frame]
 
-/-- **The projection descent.** If the frame function is the quadratic form of a matrix `A` on
-the unit sphere, then `p P = Re Tr(A P)` for every orthogonal projection `P`. -/
+/-- **Projection descent.** Let $N$ be a natural number and $p$ a projection package on
+$\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with $p(P) \ge 0$
+for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$ is the
+conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$ for all
+orthogonal projections $P$, $Q$ with $PQ = 0$. Equip $\mathbb{C}^N$ with the inner product
+$\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. Let $A$ be an $N \times N$
+complex matrix, not assumed Hermitian, with $p(v v^*) = \operatorname{Re}(v^* A v)$ for every unit
+vector $v$, where $v v^*$ has entries $v_j \overline{v_k}$ and
+$v^* A v = \sum_{j,k} \overline{v_j} A_{jk} v_k$. Then
+$p(P) = \operatorname{Re} \operatorname{tr}(A P)$ for every orthogonal projection $P$. -/
 theorem p_eq_re_trace {A : Matrix (Fin N) (Fin N) ℂ}
     (hf : ∀ v, ‖v‖ = 1 → OP.frame v = (star (⇑v) ⬝ᵥ (A *ᵥ ⇑v)).re)
     {P : Matrix (Fin N) (Fin N) ℂ} (hP : IsStarProjection P) :
@@ -240,9 +255,18 @@ theorem p_eq_re_trace {A : Matrix (Fin N) (Fin N) ℂ}
   rw [hf _ (hunit i), Matrix.mul_smul, Matrix.trace_smul, rankOne, trace_mul_vecMulVec,
     Complex.real_smul, Complex.re_ofReal_mul]
 
-/-- **Gleason's conclusion from the quadratic-form hypothesis.** If the frame function of a
-projection package is the quadratic form of a Hermitian matrix on the unit sphere, then there is
-a unique density matrix `ρ` with `p P = Re Tr(ρ P)` for every orthogonal projection `P`. -/
+/-- **Descent to a density matrix.** Let $N$ be a natural number and $p$ a projection package on
+$\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with $p(P) \ge 0$
+for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$ is the
+conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$ for all
+orthogonal projections $P$, $Q$ with $PQ = 0$. Equip $\mathbb{C}^N$ with the inner product
+$\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. Let $A$ be a Hermitian
+$N \times N$ complex matrix with $p(v v^*) = \operatorname{Re}(v^* A v)$ for every unit vector $v$,
+where $v v^*$ has entries $v_j \overline{v_k}$ and $v^* A v = \sum_{j,k} \overline{v_j} A_{jk} v_k$.
+Then there is exactly one $N \times N$ complex matrix $\rho$ that is positive semidefinite
+(Hermitian, with $v^* \rho v \ge 0$ for every $v \in \mathbb{C}^N$), has
+$\operatorname{tr} \rho = 1$, and satisfies $p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for
+every orthogonal projection $P$. -/
 theorem existsUnique_density_of_frame_quadratic {A : Matrix (Fin N) (Fin N) ℂ}
     (hA : A.IsHermitian)
     (hf : ∀ v, ‖v‖ = 1 → OP.frame v = (star (⇑v) ⬝ᵥ (A *ᵥ ⇑v)).re) :

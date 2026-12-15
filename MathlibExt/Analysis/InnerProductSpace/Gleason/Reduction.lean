@@ -51,10 +51,13 @@ open scoped ComplexOrder
 
 namespace MathlibExt.Analysis.Gleason
 
-/-- **Gleason's core lemma, as a proposition.** Every nonnegative frame function on the unit
-sphere of `ℝ³` is the restriction of a symmetric quadratic form: for `f` with
-`∑ᵢ f (bᵢ) = W` over every orthonormal basis and `f ≥ 0` on the sphere, there is a symmetric
-`A` with `f x = x ⬝ᵥ A x` for every unit `x`. -/
+/-- **Statement of Gleason's core lemma.** The proposition that for every real number $W$ and every
+function $f : \mathbb{R}^3 \to \mathbb{R}$ with $f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal
+basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$ and $f(x) \ge 0$ for every unit vector $x$, there is a
+real symmetric $3 \times 3$ matrix $A$ with $f(x) = x^{\mathsf T} A x$ for every unit vector
+$x \in \mathbb{R}^3$.
+
+This definition only states the lemma; its proof is a separate result of the development. -/
 def CoreLemma : Prop :=
   ∀ (f : EuclideanSpace ℝ (Fin 3) → ℝ) (W : ℝ), IsFrameFunction ℝ f W →
     (∀ x, ‖x‖ = 1 → 0 ≤ f x) →
@@ -62,9 +65,18 @@ def CoreLemma : Prop :=
 
 variable {N : ℕ}
 
-/-- **Gleason's theorem for `ℂᴺ`, `N ≥ 3`, from the core lemma.** For every projection
-package `OP` there is a unique density matrix `ρ` with `OP.p P = Re Tr(ρ P)` for every orthogonal
-projection `P`. -/
+/-- **Gleason's theorem for $\mathbb{C}^N$ from the core lemma.** Assume Gleason's core lemma: for
+every real number $W$ and every function $f : \mathbb{R}^3 \to \mathbb{R}$ with
+$f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$ and
+$f(x) \ge 0$ for every unit vector $x$, there is a real symmetric $3 \times 3$ matrix $A$ with
+$f(x) = x^{\mathsf T} A x$ for every unit vector $x \in \mathbb{R}^3$. Let $N \ge 3$ be a natural
+number and $p$ a projection package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex
+matrices to $\mathbb{R}$ with $p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with
+$P^2 = P$ and $P^* = P$, where $P^*$ is the conjugate transpose), $p(I) = 1$ for the identity matrix
+$I$, and $p(P + Q) = p(P) + p(Q)$ for all orthogonal projections $P$, $Q$ with $PQ = 0$. Then there
+is exactly one $N \times N$ complex matrix $\rho$ that is positive semidefinite (Hermitian, with
+$v^* \rho v \ge 0$ for every $v \in \mathbb{C}^N$), has $\operatorname{tr} \rho = 1$, and satisfies
+$p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$. -/
 theorem ProjectionPackage.gleason_representation_of_core (hcore : CoreLemma) (hN : 3 ≤ N)
     (OP : ProjectionPackage N) :
     ∃! ρ : Matrix (Fin N) (Fin N) ℂ, ρ.PosSemidef ∧ ρ.trace = 1 ∧

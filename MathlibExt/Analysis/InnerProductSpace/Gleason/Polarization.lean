@@ -61,13 +61,11 @@ variable {N : ℕ}
 
 /-! ### Cauchy's functional equation with a local bound -/
 
-/-- **Cauchy's functional equation with a local bound.** An additive `g : ℝ → ℝ` that is bounded
-on `[-1,1]` is linear: `g t = t · g 1`.
+/-- **Cauchy's functional equation with a local bound.** Let $g : \mathbb{R} \to \mathbb{R}$ be
+additive, $g(s + t) = g(s) + g(t)$ for all real $s$, $t$, and let $M$ be a real number with
+$|g(t)| \le M$ whenever $|t| \le 1$. Then $g(x) = x \, g(1)$ for every real $x$.
 
-No continuity is assumed. The proof is the classical squeeze on `h y = g y − y · g 1`: `h` is
-additive, kills every integer (`h m = m · h 1 = 0`), and is bounded on `[-1,1]`; for any `x` and
-any `n ≥ 1`, `n · h x = h (n x − ⌊n x⌋)` lands in that bounded window, so
-`|h x| ≤ (M + |g 1|)/n → 0`. -/
+No continuity or measurability of $g$ is assumed. -/
 theorem additive_bounded_linear (g : ℝ → ℝ) (hadd : ∀ s t : ℝ, g (s + t) = g s + g t)
     {M : ℝ} (hM : ∀ t : ℝ, |t| ≤ 1 → |g t| ≤ M) (x : ℝ) : g x = x * g 1 := by
   obtain ⟨h, hh⟩ : ∃ h : ℝ → ℝ, ∀ y, h y = g y - y * g 1 := ⟨_, fun _ => rfl⟩
@@ -154,31 +152,43 @@ theorem additive_bounded_linear (g : ℝ → ℝ) (hadd : ∀ s t : ℝ, g (s + 
 
 /-! ### Quadratic-like functions -/
 
-/-- **A quadratic-like function** on `ℂᴺ`: degree-2 homogeneous under complex scaling, obeying
-the parallelogram law, and squeezed between `0` and `‖·‖²`. The last two conditions replace
-continuity in the Jordan–von Neumann argument (`polar_smul_real`). -/
+/-- **Quadratic-like function.** Let $N$ be a natural number. Equip $\mathbb{C}^N$ with the inner
+product $\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. A function
+$q : \mathbb{C}^N \to \mathbb{R}$ is quadratic-like if
+
+- $q(cv) = |c|^2 q(v)$ for every $c \in \mathbb{C}$ and $v \in \mathbb{C}^N$;
+- $q(u + v) + q(u - v) = 2q(u) + 2q(v)$ for all $u, v \in \mathbb{C}^N$ (the parallelogram law);
+- $0 \le q(v)$ for every $v \in \mathbb{C}^N$;
+- $q(v) \le \|v\|^2$ for every $v \in \mathbb{C}^N$.
+
+Continuity of $q$ is not assumed; the bounds $0 \le q(v) \le \|v\|^2$ take its place in the
+Jordan–von Neumann argument. -/
 structure IsQuadraticLike (q : EuclideanSpace ℂ (Fin N) → ℝ) : Prop where
-  /-- `q (c • v) = ‖c‖² q v`. -/
+  -- `q (c • v) = ‖c‖² q v`.
   smul : ∀ (c : ℂ) (v : EuclideanSpace ℂ (Fin N)), q (c • v) = ‖c‖ ^ 2 * q v
-  /-- The parallelogram law. -/
+  -- The parallelogram law.
   parallelogram : ∀ u v : EuclideanSpace ℂ (Fin N), q (u + v) + q (u - v) = 2 * q u + 2 * q v
-  /-- `0 ≤ q`. -/
+  -- `0 ≤ q`.
   nonneg : ∀ v : EuclideanSpace ℂ (Fin N), 0 ≤ q v
-  /-- `q v ≤ ‖v‖²`. -/
+  -- `q v ≤ ‖v‖²`.
   le_normSq : ∀ v : EuclideanSpace ℂ (Fin N), q v ≤ ‖v‖ ^ 2
 
-/-- **The polarisation difference** `polar q u v = q (u + v) − q (u − v)` — four times the real
-part of the sesquilinear form being reconstructed. -/
+-- **The polarisation difference** `polar q u v = q (u + v) − q (u − v)` — four times the real part
+-- of the sesquilinear form being reconstructed.
 def polar (q : EuclideanSpace ℂ (Fin N) → ℝ) (u v : EuclideanSpace ℂ (Fin N)) : ℝ :=
   q (u + v) - q (u - v)
 
-/-- **The polarised sesquilinear form** `sesq q u v = ¼ polar q u v − (i/4) polar q u (i • v)`,
-the complex polarisation of `q`. -/
+-- **The polarised sesquilinear form** `sesq q u v = ¼ polar q u v − (i/4) polar q u (i • v)`, the
+-- complex polarisation of `q`.
 noncomputable def sesq (q : EuclideanSpace ℂ (Fin N) → ℝ) (u v : EuclideanSpace ℂ (Fin N)) : ℂ :=
   ((polar q u v : ℝ) : ℂ) / 4 - Complex.I * ((polar q u (Complex.I • v) : ℝ) : ℂ) / 4
 
-/-- **The matrix of the polarised form** on the standard basis, `polarMatrix q j k =
-sesq q eⱼ eₖ`. -/
+/-- **Polarization matrix.** Let $N$ be a natural number, $q : \mathbb{C}^N \to \mathbb{R}$ any
+function, $e_j$ the standard basis vectors of $\mathbb{C}^N$, and $p(u, v) = q(u + v) - q(u - v)$.
+The polarization matrix of $q$ is the $N \times N$ complex matrix $M_q$ with entries
+$(M_q)_{jk} = \tfrac14 p(e_j, e_k) - \tfrac{i}{4} p(e_j, i e_k)$.
+
+The definition imposes no condition on $q$. -/
 noncomputable def polarMatrix (q : EuclideanSpace ℂ (Fin N) → ℝ) : Matrix (Fin N) (Fin N) ℂ :=
   Matrix.of fun j k => sesq q (EuclideanSpace.single j (1:ℂ)) (EuclideanSpace.single k (1:ℂ))
 
@@ -187,34 +197,34 @@ namespace IsQuadraticLike
 variable {q : EuclideanSpace ℂ (Fin N) → ℝ} (hq : IsQuadraticLike q)
 include hq
 
-/-- `q 0 = 0`. -/
+-- `q 0 = 0`.
 theorem zero : q 0 = 0 := by
   have h := hq.smul 0 0
   simpa using h
 
-/-- `q (−v) = q v`. -/
+-- `q (−v) = q v`.
 theorem neg (v : EuclideanSpace ℂ (Fin N)) : q (-v) = q v := by
   have h := hq.smul (-1) v
   simpa using h
 
-/-- `polar` is symmetric: `q (v − u) = q (−(u − v)) = q (u − v)`. -/
+-- `polar` is symmetric: `q (v − u) = q (−(u − v)) = q (u − v)`.
 theorem polar_symm (u v : EuclideanSpace ℂ (Fin N)) : polar q u v = polar q v u := by
   have h : v - u = -(u - v) := by abel
   rw [polar, polar, h, hq.neg, add_comm]
 
-/-- `polar q 0 v = q v − q (−v) = 0`. -/
+-- `polar q 0 v = q v − q (−v) = 0`.
 theorem polar_zero_left (v : EuclideanSpace ℂ (Fin N)) : polar q 0 v = 0 := by
   rw [polar, zero_add, zero_sub, hq.neg, sub_self]
 
 omit hq in
-/-- `polar q u (−v) = − polar q u v`. -/
+-- `polar q u (−v) = − polar q u v`.
 theorem polar_neg_right (u v : EuclideanSpace ℂ (Fin N)) :
     polar q u (-v) = - polar q u v := by
   rw [polar, polar, ← sub_eq_add_neg, sub_neg_eq_add]; ring
 
-/-- **The halving identity (Jordan–von Neumann core).** `polar u v + polar w v =
-2 polar ((u+w)/2) v`: apply the parallelogram law at `(a ± v, b)` with `a = (u+w)/2`,
-`b = (u−w)/2` and subtract the two instances — the `q b` terms cancel. -/
+-- **The halving identity (Jordan–von Neumann core).** `polar u v + polar w v = 2 polar ((u+w)/2)
+-- v`: apply the parallelogram law at `(a ± v, b)` with `a = (u+w)/2`, `b = (u−w)/2` and subtract
+-- the two instances — the `q b` terms cancel.
 theorem polar_add_half (u w v : EuclideanSpace ℂ (Fin N)) :
     polar q u v + polar q w v = 2 * polar q (((2:ℂ)⁻¹) • (u + w)) v := by
   have h2 : (2:ℂ) ≠ 0 := by norm_num
@@ -235,8 +245,8 @@ theorem polar_add_half (u w v : EuclideanSpace ℂ (Fin N)) :
   simp only [polar]
   linarith
 
-/-- **Additivity of `polar` in the first slot.** The halving identity at `(u, w)` and at
-`(u + w, 0)` share a right-hand side. -/
+-- **Additivity of `polar` in the first slot.** The halving identity at `(u, w)` and at `(u + w, 0)`
+-- share a right-hand side.
 theorem polar_add_left (u w v : EuclideanSpace ℂ (Fin N)) :
     polar q (u + w) v = polar q u v + polar q w v := by
   have h1 := hq.polar_add_half u w v
@@ -244,8 +254,8 @@ theorem polar_add_left (u w v : EuclideanSpace ℂ (Fin N)) :
   simp only [hq.polar_zero_left, add_zero] at h2
   linarith
 
-/-- **Real homogeneity of `polar` in the first slot.** Additivity alone gives `ℚ`-homogeneity;
-the upgrade to `ℝ` is `additive_bounded_linear`, whose local bound is `0 ≤ q ≤ ‖·‖²`. -/
+-- **Real homogeneity of `polar` in the first slot.** Additivity alone gives `ℚ`-homogeneity; the
+-- upgrade to `ℝ` is `additive_bounded_linear`, whose local bound is `0 ≤ q ≤ ‖·‖²`.
 theorem polar_smul_real (t : ℝ) (u v : EuclideanSpace ℂ (Fin N)) :
     polar q (((t : ℝ) : ℂ) • u) v = t * polar q u v := by
   have hadd : ∀ s r : ℝ, polar q ((((s + r : ℝ)) : ℂ) • u) v
@@ -273,28 +283,28 @@ theorem polar_smul_real (t : ℝ) (u v : EuclideanSpace ℂ (Fin N)) :
   simpa using hlin
 
 omit hq in
-/-- `sesq q u 0 = 0`. -/
+-- `sesq q u 0 = 0`.
 theorem sesq_zero_right (u : EuclideanSpace ℂ (Fin N)) : sesq q u 0 = 0 := by
   simp [sesq, polar]
 
-/-- Additivity of `polar` in the second slot (by symmetry). -/
+-- Additivity of `polar` in the second slot (by symmetry).
 theorem polar_add_right (u v w : EuclideanSpace ℂ (Fin N)) :
     polar q u (v + w) = polar q u v + polar q u w := by
   rw [hq.polar_symm u (v + w), hq.polar_add_left, hq.polar_symm v u, hq.polar_symm w u]
 
-/-- Real homogeneity of `polar` in the second slot (by symmetry). -/
+-- Real homogeneity of `polar` in the second slot (by symmetry).
 theorem polar_smul_real_right (t : ℝ) (u v : EuclideanSpace ℂ (Fin N)) :
     polar q u (((t : ℝ) : ℂ) • v) = t * polar q u v := by
   rw [hq.polar_symm u (((t : ℝ) : ℂ) • v), hq.polar_smul_real, hq.polar_symm v u]
 
-/-- **Additivity of `sesq` in the second slot.** -/
+-- **Additivity of `sesq` in the second slot.**
 theorem sesq_add_right (u v w : EuclideanSpace ℂ (Fin N)) :
     sesq q u (v + w) = sesq q u v + sesq q u w := by
   simp only [sesq, smul_add, hq.polar_add_right]
   push_cast
   ring
 
-/-- **Real homogeneity of `sesq` in the second slot.** -/
+-- **Real homogeneity of `sesq` in the second slot.**
 theorem sesq_smul_real_right (t : ℝ) (u v : EuclideanSpace ℂ (Fin N)) :
     sesq q u (((t : ℝ) : ℂ) • v) = (t : ℂ) * sesq q u v := by
   have hcomm : Complex.I • (((t : ℝ) : ℂ) • v) = ((t : ℝ) : ℂ) • (Complex.I • v) :=
@@ -304,8 +314,8 @@ theorem sesq_smul_real_right (t : ℝ) (u v : EuclideanSpace ℂ (Fin N)) :
   ring
 
 omit hq in
-/-- **`sesq q u (i • v) = i · sesq q u v`** — pure algebra of the polarisation formula
-(`i·(i·v) = −v`), no additivity needed. -/
+-- **`sesq q u (i • v) = i · sesq q u v`** — pure algebra of the polarisation formula (`i·(i·v) =
+-- −v`), no additivity needed.
 theorem sesq_smul_I_right (u v : EuclideanSpace ℂ (Fin N)) :
     sesq q u (Complex.I • v) = Complex.I * sesq q u v := by
   have hII : Complex.I • (Complex.I • v) = -v := by
@@ -316,8 +326,8 @@ theorem sesq_smul_I_right (u v : EuclideanSpace ℂ (Fin N)) :
   rw [Complex.I_sq]
   ring
 
-/-- **Complex homogeneity in the second slot:** `sesq q u (c • v) = c · sesq q u v`. Split
-`c = Re c + i · Im c`. -/
+-- **Complex homogeneity in the second slot:** `sesq q u (c • v) = c · sesq q u v`. Split `c = Re c
+-- + i · Im c`.
 theorem sesq_smul_right (c : ℂ) (u v : EuclideanSpace ℂ (Fin N)) :
     sesq q u (c • v) = c * sesq q u v := by
   have hdecomp : c • v = ((c.re : ℝ) : ℂ) • v + ((c.im : ℝ) : ℂ) • (Complex.I • v) := by
@@ -329,10 +339,10 @@ theorem sesq_smul_right (c : ℂ) (u v : EuclideanSpace ℂ (Fin N)) :
   have hc : ((c.re : ℝ) : ℂ) + ((c.im : ℝ) : ℂ) * Complex.I = c := Complex.re_add_im c
   linear_combination sesq q u v * hc
 
-/-- **Conjugate symmetry:** `sesq q v u = conj (sesq q u v)`. The real part is symmetric
-(`polar_symm`); the imaginary part flips because `q (v ± i·u) = q (u ∓ i·v)` (multiply by the
-unit phase `∓i` and use `smul`). With `sesq_smul_right` this makes `sesq` conjugate-linear in
-its *first* slot. -/
+-- **Conjugate symmetry:** `sesq q v u = conj (sesq q u v)`. The real part is symmetric
+-- (`polar_symm`); the imaginary part flips because `q (v ± i·u) = q (u ∓ i·v)` (multiply by the
+-- unit phase `∓i` and use `smul`). With `sesq_smul_right` this makes `sesq` conjugate-linear in its
+-- *first* slot.
 theorem sesq_conj_symm (u v : EuclideanSpace ℂ (Fin N)) :
     sesq q v u = (starRingEnd ℂ) (sesq q u v) := by
   have h1 : q (v + Complex.I • u) = q (u - Complex.I • v) := by
@@ -354,11 +364,11 @@ theorem sesq_conj_symm (u v : EuclideanSpace ℂ (Fin N)) :
   push_cast
   ring
 
-/-- **`sesq` restricts to `q` on the diagonal:** `sesq q v v = q v`. The diagonal value is
-`polar q v v = 4 q v` (degree-2 homogeneity at `2`), and the imaginary term vanishes:
-`q (v − i·v) = q (v + i·v)` (unit phase `−i`). Both steps are the same witness,
-`IsQuadraticLike.smul` (`q (c • v) = ‖c‖² q v`): at `c = 2` it gives the diagonal value, and at
-`c = −i` it gives `‖−i‖² = 1`, collapsing the imaginary term. -/
+-- **`sesq` restricts to `q` on the diagonal:** `sesq q v v = q v`. The diagonal value is `polar q v
+-- v = 4 q v` (degree-2 homogeneity at `2`), and the imaginary term vanishes: `q (v − i·v) = q (v +
+-- i·v)` (unit phase `−i`). Both steps are the same witness, `IsQuadraticLike.smul` (`q (c • v) =
+-- ‖c‖² q v`): at `c = 2` it gives the diagonal value, and at `c = −i` it gives `‖−i‖² = 1`,
+-- collapsing the imaginary term.
 theorem sesq_self (v : EuclideanSpace ℂ (Fin N)) : sesq q v v = ((q v : ℝ) : ℂ) := by
   have hdiag : polar q v v = 4 * q v := by
     have h2 : v + v = ((2 : ℝ) : ℂ) • v := by push_cast; rw [two_smul]
@@ -375,7 +385,7 @@ theorem sesq_self (v : EuclideanSpace ℂ (Fin N)) : sesq q v v = ((q v : ℝ) :
   push_cast
   ring
 
-/-- **`sesq` is linear over finite sums in the second slot.** -/
+-- **`sesq` is linear over finite sums in the second slot.**
 theorem sesq_sum_right {ι : Type*} (u : EuclideanSpace ℂ (Fin N)) (s : Finset ι) (c : ι → ℂ)
     (e : ι → EuclideanSpace ℂ (Fin N)) :
     sesq q u (∑ i ∈ s, c i • e i) = ∑ i ∈ s, c i * sesq q u (e i) := by
@@ -385,7 +395,7 @@ theorem sesq_sum_right {ι : Type*} (u : EuclideanSpace ℂ (Fin N)) (s : Finset
   | @insert i s hi ih =>
     rw [Finset.sum_insert hi, Finset.sum_insert hi, hq.sesq_add_right, hq.sesq_smul_right, ih]
 
-/-- **`sesq` is conjugate-linear over finite sums in the first slot.** -/
+-- **`sesq` is conjugate-linear over finite sums in the first slot.**
 theorem sesq_sum_left {ι : Type*} (s : Finset ι) (c : ι → ℂ)
     (e : ι → EuclideanSpace ℂ (Fin N)) (w : EuclideanSpace ℂ (Fin N)) :
     sesq q (∑ i ∈ s, c i • e i) w = ∑ i ∈ s, (starRingEnd ℂ) (c i) * sesq q (e i) w := by
@@ -395,7 +405,16 @@ theorem sesq_sum_left {ι : Type*} (s : Finset ι) (c : ι → ℂ)
   congr 1
   exact (hq.sesq_conj_symm w (e i)).symm
 
-/-- **`polarMatrix q` is Hermitian**, directly from `sesq_conj_symm`. -/
+/-- **The polarization matrix of a quadratic-like function is Hermitian.** Let $N$ be a natural
+number. Equip $\mathbb{C}^N$ with the inner product
+$\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. Let
+$q : \mathbb{C}^N \to \mathbb{R}$ be a quadratic-like function: $q(cv) = |c|^2 q(v)$ for all
+$c \in \mathbb{C}$ and $v \in \mathbb{C}^N$, $q(u + v) + q(u - v) = 2q(u) + 2q(v)$ for all
+$u, v \in \mathbb{C}^N$, and $0 \le q(v) \le \|v\|^2$ for every $v \in \mathbb{C}^N$. Let $M_q$ be
+its polarization matrix: with $e_j$ the standard basis vectors of $\mathbb{C}^N$ and
+$p(u, v) = q(u + v) - q(u - v)$, its entries are
+$(M_q)_{jk} = \tfrac14 p(e_j, e_k) - \tfrac{i}{4} p(e_j, i e_k)$. Then $M_q$ is Hermitian:
+$\overline{(M_q)_{kj}} = (M_q)_{jk}$ for all $j$, $k$. -/
 theorem polarMatrix_isHermitian : (polarMatrix q).IsHermitian := by
   ext j k
   simp only [Matrix.conjTranspose_apply, polarMatrix, Matrix.of_apply, Complex.star_def]
@@ -403,7 +422,7 @@ theorem polarMatrix_isHermitian : (polarMatrix q).IsHermitian := by
     (EuclideanSpace.single j (1:ℂ))).symm
 
 omit hq in
-/-- **Standard-basis expansion in `EuclideanSpace`:** `v = ∑ᵢ vᵢ • eᵢ`. -/
+-- **Standard-basis expansion in `EuclideanSpace`:** `v = ∑ᵢ vᵢ • eᵢ`.
 theorem _root_.MathlibExt.Analysis.Gleason.euclidean_sum_single (v : EuclideanSpace ℂ (Fin N)) :
     ∑ i, (v i) • (EuclideanSpace.single i (1:ℂ)) = v := by
   ext j
@@ -414,8 +433,8 @@ theorem _root_.MathlibExt.Analysis.Gleason.euclidean_sum_single (v : EuclideanSp
     simp [Ne.symm hb]
   · simp
 
-/-- **`sesq` is the sesquilinear form of `polarMatrix`:** `sesq q u v = ⟨u, polarMatrix q v⟩`.
-Expand both slots in the standard basis. -/
+-- **`sesq` is the sesquilinear form of `polarMatrix`:** `sesq q u v = ⟨u, polarMatrix q v⟩`. Expand
+-- both slots in the standard basis.
 theorem sesq_eq_dotProduct (u v : EuclideanSpace ℂ (Fin N)) :
     sesq q u v = star (⇑u) ⬝ᵥ (polarMatrix q *ᵥ (⇑v)) := by
   conv_lhs => rw [← euclidean_sum_single u, ← euclidean_sum_single v]
@@ -424,7 +443,16 @@ theorem sesq_eq_dotProduct (u v : EuclideanSpace ℂ (Fin N)) :
     Matrix.of_apply, Finset.mul_sum, Complex.star_def]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
 
-/-- **`q` is the quadratic form of `polarMatrix q`:** `q v = ⟨v, polarMatrix q v⟩`. -/
+/-- **Jordan–von Neumann reconstruction.** Let $N$ be a natural number. Equip $\mathbb{C}^N$ with
+the inner product $\langle u, v \rangle = \sum_j \overline{u_j} v_j$ and its norm $\|v\|$. Let
+$q : \mathbb{C}^N \to \mathbb{R}$ be a quadratic-like function: $q(cv) = |c|^2 q(v)$ for all
+$c \in \mathbb{C}$ and $v \in \mathbb{C}^N$, $q(u + v) + q(u - v) = 2q(u) + 2q(v)$ for all
+$u, v \in \mathbb{C}^N$, and $0 \le q(v) \le \|v\|^2$ for every $v \in \mathbb{C}^N$. Let $M_q$ be
+its polarization matrix: with $e_j$ the standard basis vectors of $\mathbb{C}^N$ and
+$p(u, v) = q(u + v) - q(u - v)$, its entries are
+$(M_q)_{jk} = \tfrac14 p(e_j, e_k) - \tfrac{i}{4} p(e_j, i e_k)$. Then
+$q(v) = v^* M_q v = \sum_{j,k} \overline{v_j} (M_q)_{jk} v_k$ for every $v \in \mathbb{C}^N$, the
+real number $q(v)$ read as a complex number. -/
 theorem eq_dotProduct (v : EuclideanSpace ℂ (Fin N)) :
     ((q v : ℝ) : ℂ) = star (⇑v) ⬝ᵥ (polarMatrix q *ᵥ (⇑v)) := by
   rw [← hq.sesq_self v, hq.sesq_eq_dotProduct]
@@ -433,9 +461,9 @@ end IsQuadraticLike
 
 /-! ### Matrix facts for the descent -/
 
-/-- **A complex matrix is determined by its quadratic form.** If `star x ⬝ᵥ (D *ᵥ x) = 0` for
-every `x`, then `D = 0`: over `ℂ` the diagonal of a sesquilinear form recovers the whole form by
-polarisation. -/
+-- **A complex matrix is determined by its quadratic form.** If `star x ⬝ᵥ (D *ᵥ x) = 0` for every
+-- `x`, then `D = 0`: over `ℂ` the diagonal of a sesquilinear form recovers the whole form by
+-- polarisation.
 theorem matrix_eq_zero_of_quadForm_zero {D : Matrix (Fin N) (Fin N) ℂ}
     (hQ : ∀ x : Fin N → ℂ, star x ⬝ᵥ (D *ᵥ x) = 0) : D = 0 := by
   have hI : star (Complex.I) = -Complex.I := by rw [Complex.star_def, Complex.conj_I]
@@ -459,8 +487,7 @@ theorem matrix_eq_zero_of_quadForm_zero {D : Matrix (Fin N) (Fin N) ℂ}
   rw [Matrix.mulVec_single_one] at hjk
   simpa [dotProduct, Matrix.col_apply, Pi.single_apply, Finset.sum_ite_eq', eq_comm] using hjk
 
-/-- **The trace of a product of two Hermitian matrices is real.** `conj Tr(A·B) = Tr(B·A) =
-Tr(A·B)`. -/
+-- **The trace of a product of two Hermitian matrices is real.** `conj Tr(A·B) = Tr(B·A) = Tr(A·B)`.
 theorem trace_mul_isHermitian_real {ι : Type*} [Fintype ι] {A B : Matrix ι ι ℂ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
     (starRingEnd ℂ) ((A * B).trace) = (A * B).trace := by
@@ -469,8 +496,7 @@ theorem trace_mul_isHermitian_real {ι : Type*} [Fintype ι] {A B : Matrix ι ι
     _ = (B * A).trace := by rw [Matrix.conjTranspose_mul, hA.eq, hB.eq]
     _ = (A * B).trace := Matrix.trace_mul_comm _ _
 
-/-- **`Tr(R · |v⟩⟨v|) = ⟨v, R v⟩`.** The trace against a rank-one projector is the quadratic
-form. -/
+-- **`Tr(R · |v⟩⟨v|) = ⟨v, R v⟩`.** The trace against a rank-one projector is the quadratic form.
 theorem trace_mul_vecMulVec (R : Matrix (Fin N) (Fin N) ℂ) (v : EuclideanSpace ℂ (Fin N)) :
     (R * Matrix.vecMulVec (⇑v) (star ⇑v)).trace = star (⇑v) ⬝ᵥ (R *ᵥ (⇑v)) := by
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.vecMulVec_apply,

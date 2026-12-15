@@ -58,11 +58,11 @@ namespace MathlibExt.Analysis.Gleason
 
 /-! ### `ℝ³`: inner products, the cross product, orthonormal triples -/
 
-/-- The real inner product of `EuclideanSpace ℝ (Fin 3)` is the dot product. -/
+-- The real inner product of `EuclideanSpace ℝ (Fin 3)` is the dot product.
 lemma real_inner_eq_dotProduct (x y : EuclideanSpace ℝ (Fin 3)) : ⟪x, y⟫_ℝ = ⇑x ⬝ᵥ ⇑y := by
   rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, dotProduct_comm]
 
-/-- The cross product of two vectors of `ℝ³`. -/
+-- The cross product of two vectors of `ℝ³`.
 def cross (x y : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   WithLp.toLp 2 (⇑x ⨯₃ ⇑y)
 
@@ -74,12 +74,12 @@ lemma inner_cross_left (x y : EuclideanSpace ℝ (Fin 3)) : ⟪x, cross x y⟫_�
 lemma inner_cross_right (x y : EuclideanSpace ℝ (Fin 3)) : ⟪y, cross x y⟫_ℝ = 0 := by
   rw [real_inner_eq_dotProduct, coe_cross, dot_cross_self]
 
-/-- Lagrange's identity `⟪u × v, w × x⟫ = ⟪u, w⟫⟪v, x⟫ − ⟪u, x⟫⟪v, w⟫`. -/
+-- Lagrange's identity `⟪u × v, w × x⟫ = ⟪u, w⟫⟪v, x⟫ − ⟪u, x⟫⟪v, w⟫`.
 lemma inner_cross_cross (u v w x : EuclideanSpace ℝ (Fin 3)) :
     ⟪cross u v, cross w x⟫_ℝ = ⟪u, w⟫_ℝ * ⟪v, x⟫_ℝ - ⟪u, x⟫_ℝ * ⟪v, w⟫_ℝ := by
   simp only [real_inner_eq_dotProduct, coe_cross, cross_dot_cross]
 
-/-- The cross product of an orthonormal pair is a unit vector. -/
+-- The cross product of an orthonormal pair is a unit vector.
 lemma norm_cross_of_orthonormal {x y : EuclideanSpace ℝ (Fin 3)} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
     (hxy : ⟪x, y⟫_ℝ = 0) : ‖cross x y‖ = 1 := by
   have h : ⟪cross x y, cross x y⟫_ℝ = 1 := by
@@ -89,7 +89,7 @@ lemma norm_cross_of_orthonormal {x y : EuclideanSpace ℝ (Fin 3)} (hx : ‖x‖
   rw [real_inner_self_eq_norm_sq] at h
   nlinarith [norm_nonneg (cross x y)]
 
-/-- An orthonormal triple of `ℝ³`, unpacked. -/
+-- An orthonormal triple of `ℝ³`, unpacked.
 lemma orthonormal_triple_iff {x y z : EuclideanSpace ℝ (Fin 3)} :
     Orthonormal ℝ ![x, y, z] ↔ ‖x‖ = 1 ∧ ‖y‖ = 1 ∧ ‖z‖ = 1 ∧
       ⟪x, y⟫_ℝ = 0 ∧ ⟪x, z⟫_ℝ = 0 ∧ ⟪y, z⟫_ℝ = 0 := by
@@ -111,13 +111,13 @@ lemma orthonormal_triple_iff {x y z : EuclideanSpace ℝ (Fin 3)} :
     have hzy : ⟪z, y⟫_ℝ = 0 := by rw [real_inner_comm, hyz]
     fin_cases i <;> fin_cases j <;> simp [hx, hy, hz, hxy, hxz, hyz, hyx, hzx, hzy]
 
-/-- An orthonormal pair extends to a frame by its cross product. -/
+-- An orthonormal pair extends to a frame by its cross product.
 lemma orthonormal_cross {x y : EuclideanSpace ℝ (Fin 3)} (hx : ‖x‖ = 1) (hy : ‖y‖ = 1)
     (hxy : ⟪x, y⟫_ℝ = 0) : Orthonormal ℝ ![x, y, cross x y] :=
   orthonormal_triple_iff.mpr ⟨hx, hy, norm_cross_of_orthonormal hx hy hxy, hxy,
     inner_cross_left x y, inner_cross_right x y⟩
 
-/-- In `ℝ³` there is a unit vector orthogonal to any two given vectors. -/
+-- In `ℝ³` there is a unit vector orthogonal to any two given vectors.
 lemma exists_unit_orthogonal_pair (s t : EuclideanSpace ℝ (Fin 3)) :
     ∃ w : EuclideanSpace ℝ (Fin 3), ‖w‖ = 1 ∧ ⟪s, w⟫_ℝ = 0 ∧ ⟪t, w⟫_ℝ = 0 := by
   classical
@@ -139,13 +139,13 @@ lemma exists_unit_orthogonal_pair (s t : EuclideanSpace ℝ (Fin 3)) :
   · rw [inner_smul_right, Submodule.inner_right_of_mem_orthogonal (Submodule.subset_span
       (by simp)) hw₀K, mul_zero]
 
-/-- Every vector of `ℝ³` has a unit orthogonal vector. -/
+-- Every vector of `ℝ³` has a unit orthogonal vector.
 lemma exists_unit_orthogonal (s : EuclideanSpace ℝ (Fin 3)) :
     ∃ t : EuclideanSpace ℝ (Fin 3), ‖t‖ = 1 ∧ ⟪s, t⟫_ℝ = 0 := by
   obtain ⟨w, hw, hsw, -⟩ := exists_unit_orthogonal_pair s s
   exact ⟨w, hw, hsw⟩
 
-/-- An orthonormal triple of `ℝ³` is an orthonormal basis. -/
+-- An orthonormal triple of `ℝ³` is an orthonormal basis.
 noncomputable def orthonormalBasisOfTriple {v : Fin 3 → EuclideanSpace ℝ (Fin 3)}
     (hv : Orthonormal ℝ v) : OrthonormalBasis (Fin 3) ℝ (EuclideanSpace ℝ (Fin 3)) :=
   OrthonormalBasis.mk hv (by
@@ -165,7 +165,7 @@ section Linear
 
 variable {𝕜 : Type*} [RCLike 𝕜] {n : ℕ} {f g : EuclideanSpace 𝕜 (Fin n) → ℝ} {W W' : ℝ}
 
-/-- **P1.** Constants are frame functions, with weight `n · c`. -/
+-- **P1.** Constants are frame functions, with weight `n · c`.
 theorem const (c : ℝ) : IsFrameFunction 𝕜 (fun _ : EuclideanSpace 𝕜 (Fin n) => c) (n * c) :=
   fun _ => by simp
 
@@ -188,14 +188,13 @@ end Linear
 
 variable {f : EuclideanSpace ℝ (Fin 3) → ℝ} {W : ℝ}
 
-/-- **The frame identity for any orthonormal triple** (not only for `OrthonormalBasis`
-values). -/
+-- **The frame identity for any orthonormal triple** (not only for `OrthonormalBasis` values).
 theorem sum_triple (hf : IsFrameFunction ℝ f W) {v : Fin 3 → EuclideanSpace ℝ (Fin 3)}
     (hv : Orthonormal ℝ v) : ∑ i, f (v i) = W := by
   have h := hf (orthonormalBasisOfTriple hv)
   simpa only [coe_orthonormalBasisOfTriple] using h
 
-/-- The frame identity, unfolded: `f p + f q + f r = W`. -/
+-- The frame identity, unfolded: `f p + f q + f r = W`.
 theorem eq_of_triple (hf : IsFrameFunction ℝ f W) {p q r : EuclideanSpace ℝ (Fin 3)}
     (h : Orthonormal ℝ ![p, q, r]) : f p + f q + f r = W := by
   have := hf.sum_triple h
@@ -203,7 +202,7 @@ theorem eq_of_triple (hf : IsFrameFunction ℝ f W) {p q r : EuclideanSpace ℝ 
 
 /-! ### P2, P3, P4 -/
 
-/-- **P2.** `f (−s) = f s` on the sphere. -/
+-- **P2.** `f (−s) = f s` on the sphere.
 theorem neg_apply (hf : IsFrameFunction ℝ f W) {s : EuclideanSpace ℝ (Fin 3)} (hs : ‖s‖ = 1) :
     f (-s) = f s := by
   obtain ⟨t, ht, hst⟩ := exists_unit_orthogonal s
@@ -214,8 +213,14 @@ theorem neg_apply (hf : IsFrameFunction ℝ f W) {s : EuclideanSpace ℝ (Fin 3)
       inner_cross_right s t⟩)
   linarith
 
-/-- **P3, the four-point identity.** If `s ⟂ t` and `s' ⟂ t'` are two orthonormal pairs on one
-great circle — all four orthogonal to a unit vector `w` — then `f s + f t = f s' + f t'`. -/
+/-- **The four-point identity.** Let $W$ be a real number and $f : \mathbb{R}^3 \to \mathbb{R}$ a
+frame function of weight $W$ on $\mathbb{R}^3$: $f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal
+basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$. Let $w, s, t, s', t'$ be unit vectors of $\mathbb{R}^3$
+such that $s, t, s', t'$ are orthogonal to $w$, $s$ is orthogonal to $t$ and $s'$ is orthogonal to
+$t'$. Then $f(s) + f(t) = f(s') + f(t')$.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §2 (property P3).
+-/
 theorem four_point (hf : IsFrameFunction ℝ f W) {w s t s' t' : EuclideanSpace ℝ (Fin 3)}
     (hw : ‖w‖ = 1) (hs : ‖s‖ = 1) (ht : ‖t‖ = 1) (hs' : ‖s'‖ = 1) (ht' : ‖t'‖ = 1)
     (hsw : ⟪s, w⟫_ℝ = 0) (htw : ⟪t, w⟫_ℝ = 0) (hs'w : ⟪s', w⟫_ℝ = 0) (ht'w : ⟪t', w⟫_ℝ = 0)
@@ -224,9 +229,17 @@ theorem four_point (hf : IsFrameFunction ℝ f W) {w s t s' t' : EuclideanSpace 
   have h2 := hf.eq_of_triple (orthonormal_triple_iff.mpr ⟨hs', ht', hw, hs't', hs'w, ht'w⟩)
   linarith
 
-/-- **P4.** Let `M` bound `f` above on the sphere and let `m` be approached from above by
-values of `f` (for instance `M = sup f`, `m = inf f`). If `f s > M − ξ`, then some unit `t ⟂ s`
-has `f t < m + ξ`. -/
+/-- **Near-maximal points have near-minimal orthogonal partners.** Let $W$ be a real number and
+$f : \mathbb{R}^3 \to \mathbb{R}$ a frame function of weight $W$ on $\mathbb{R}^3$:
+$f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$. Let
+$M$ be a real number with $f(u) \le M$ for every unit vector $u$, and $m$ a real number such that
+for every $\delta > 0$ some unit vector $u$ has $f(u) < m + \delta$. If $\xi$ is real and $s$ is a
+unit vector with $f(s) > M - \xi$, then some unit vector $t$ orthogonal to $s$ has $f(t) < m + \xi$.
+
+For instance, $M$ and $m$ can be the supremum and the infimum of $f$ on the unit sphere.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §2 (property P4).
+-/
 theorem exists_orthogonal_lt (hf : IsFrameFunction ℝ f W) {M m : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     (hm : ∀ δ : ℝ, 0 < δ → ∃ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 ∧ f u < m + δ)
@@ -251,7 +264,7 @@ theorem exists_orthogonal_lt (hf : IsFrameFunction ℝ f W) {M m : ℝ}
 
 /-! ### Boundedness -/
 
-/-- A nonnegative frame function is at most its weight on the sphere. -/
+-- A nonnegative frame function is at most its weight on the sphere.
 theorem le_weight_of_nonneg (hf : IsFrameFunction ℝ f W)
     (h0 : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → 0 ≤ f u)
     {s : EuclideanSpace ℝ (Fin 3)} (hs : ‖s‖ = 1) : f s ≤ W := by
@@ -261,7 +274,7 @@ theorem le_weight_of_nonneg (hf : IsFrameFunction ℝ f W)
   have := h0 _ (norm_cross_of_orthonormal hs ht hst)
   linarith
 
-/-- The weight of a nonnegative frame function is nonnegative. -/
+-- The weight of a nonnegative frame function is nonnegative.
 theorem weight_nonneg (hf : IsFrameFunction ℝ f W)
     (h0 : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → 0 ≤ f u) : 0 ≤ W := by
   have hs : ‖(EuclideanSpace.single 0 (1 : ℝ) : EuclideanSpace ℝ (Fin 3))‖ = 1 := by
@@ -272,11 +285,11 @@ end IsFrameFunction
 
 /-! ### Supremum and infimum over the sphere -/
 
-/-- The supremum of `f` over the unit sphere. -/
+-- The supremum of `f` over the unit sphere.
 noncomputable def sphereSup (f : EuclideanSpace ℝ (Fin 3) → ℝ) : ℝ :=
   sSup (f '' Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)
 
-/-- The infimum of `f` over the unit sphere. -/
+-- The infimum of `f` over the unit sphere.
 noncomputable def sphereInf (f : EuclideanSpace ℝ (Fin 3) → ℝ) : ℝ :=
   sInf (f '' Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1)
 
@@ -320,22 +333,22 @@ lemma le_sphereInf {m : ℝ} (hm : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ =
   rintro _ ⟨u, hu, rfl⟩
   exact hm u (mem_sphere_zero_iff_norm.mp hu)
 
-/-- Values of `f` come within any `δ > 0` of `sphereSup f`. -/
+-- Values of `f` come within any `δ > 0` of `sphereSup f`.
 lemma exists_sphereSup_sub_lt {δ : ℝ} (hδ : 0 < δ) :
     ∃ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 ∧ sphereSup f - δ < f u := by
   obtain ⟨_, ⟨u, hu, rfl⟩, h⟩ := exists_lt_of_lt_csSup (sphere_nonempty (f := f))
     (show sphereSup f - δ < sphereSup f by linarith)
   exact ⟨u, mem_sphere_zero_iff_norm.mp hu, h⟩
 
-/-- Values of `f` come within any `δ > 0` of `sphereInf f`. -/
+-- Values of `f` come within any `δ > 0` of `sphereInf f`.
 lemma exists_lt_sphereInf_add {δ : ℝ} (hδ : 0 < δ) :
     ∃ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 ∧ f u < sphereInf f + δ := by
   obtain ⟨_, ⟨u, hu, rfl⟩, h⟩ := exists_lt_of_csInf_lt (sphere_nonempty (f := f))
     (show sphereInf f < sphereInf f + δ by linarith)
   exact ⟨u, mem_sphere_zero_iff_norm.mp hu, h⟩
 
-/-- **P4 in `sup`/`inf` form.** For a frame function bounded above, `f s > sup f − ξ` gives a
-unit `t ⟂ s` with `f t < inf f + ξ`. -/
+-- **P4 in `sup`/`inf` form.** For a frame function bounded above, `f s > sup f − ξ` gives a unit `t
+-- ⟂ s` with `f t < inf f + ξ`.
 theorem IsFrameFunction.exists_orthogonal_lt_sphereInf_add {W M : ℝ}
     (hf : IsFrameFunction ℝ f W) (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     {ξ : ℝ} {s : EuclideanSpace ℝ (Fin 3)} (hs : ‖s‖ = 1) (hfs : sphereSup f - ξ < f s) :
@@ -347,7 +360,7 @@ end SupInf
 
 /-! ### The regular frame functions -/
 
-/-- `s ↦ ⟪p₀, s⟫²` is a frame function of weight `1` (Parseval). -/
+-- `s ↦ ⟪p₀, s⟫²` is a frame function of weight `1` (Parseval).
 theorem isFrameFunction_inner_sq {p₀ : EuclideanSpace ℝ (Fin 3)} (hp₀ : ‖p₀‖ = 1) :
     IsFrameFunction ℝ (fun s => ⟪p₀, s⟫_ℝ ^ 2) 1 := by
   intro b
@@ -359,15 +372,20 @@ theorem isFrameFunction_inner_sq {p₀ : EuclideanSpace ℝ (Fin 3)} (hp₀ : �
   change ⟪p₀, b i⟫_ℝ ^ 2 = ⟪p₀, b i⟫_ℝ * ⟪b i, p₀⟫_ℝ
   rw [real_inner_comm p₀ (b i), sq]
 
-/-- `s ⬝ᵥ A s = Tr(A · s sᵀ)`. -/
+-- `s ⬝ᵥ A s = Tr(A · s sᵀ)`.
 lemma dotProduct_mulVec_eq_trace (A : Matrix (Fin 3) (Fin 3) ℝ) (s : Fin 3 → ℝ) :
     s ⬝ᵥ (A *ᵥ s) = (A * vecMulVec s s).trace := by
   simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.vecMulVec_apply,
     dotProduct, Matrix.mulVec, Finset.mul_sum]
   exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun k _ => by ring
 
-/-- **Every quadratic form is a frame function**, with weight the trace of its matrix
-(CKM §2, Proposition). -/
+/-- **Quadratic forms are frame functions.** Let $A$ be a real $3 \times 3$ matrix, not necessarily
+symmetric. Then $f(s) = s^{\mathsf T} A s$ is a frame function on $\mathbb{R}^3$ of weight
+$\operatorname{tr} A$: $f(b_1) + f(b_2) + f(b_3) = \operatorname{tr} A$ for every orthonormal basis
+$(b_1, b_2, b_3)$ of $\mathbb{R}^3$.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §2, Proposition.
+-/
 theorem isFrameFunction_quadForm (A : Matrix (Fin 3) (Fin 3) ℝ) :
     IsFrameFunction ℝ (fun s : EuclideanSpace ℝ (Fin 3) => ⇑s ⬝ᵥ (A *ᵥ ⇑s)) A.trace := by
   intro b

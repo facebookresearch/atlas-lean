@@ -64,26 +64,43 @@ namespace MathlibExt.Analysis.Gleason
 
 /-! ### The pole, latitudes, the coldest vector, descents -/
 
-/-- The latitude of `s` seen from the pole `p`: `⟪p, s⟫²`, which is `cos² θ(p, s)` for unit `p`
-and `s`. -/
+/-- **Latitude.** For vectors $p$, $s$ of $\mathbb{R}^3$, the latitude of $s$ seen from the pole $p$
+is $\langle p, s \rangle^2$, the square of their Euclidean inner product.
+
+For unit vectors $p$ and $s$ it is $\cos^2 \theta$, where $\theta$ is the angle between $p$ and $s$;
+it is $1$ at $\pm p$ and $0$ on the great circle orthogonal to $p$. -/
 noncomputable def latitude (p s : EuclideanSpace ℝ (Fin 3)) : ℝ := ⟪p, s⟫_ℝ ^ 2
 
-/-- The closed northern hemisphere. -/
+/-- **Northern hemisphere.** For a vector $p$ of $\mathbb{R}^3$, the closed northern hemisphere of
+$p$ is the set of unit vectors $s$ of $\mathbb{R}^3$ with $\langle p, s \rangle \ge 0$, where
+$\langle \cdot, \cdot \rangle$ is the Euclidean inner product.
+
+It contains the equator of $p$. For $p = 0$ it is the whole unit sphere. -/
 def northern (p : EuclideanSpace ℝ (Fin 3)) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {s | ‖s‖ = 1 ∧ 0 ≤ ⟪p, s⟫_ℝ}
 
-/-- The equator. -/
+/-- **Equator.** For a vector $p$ of $\mathbb{R}^3$, the equator of $p$ is the set of unit vectors
+$s$ of $\mathbb{R}^3$ with $\langle p, s \rangle = 0$, where $\langle \cdot, \cdot \rangle$ is the
+Euclidean inner product.
+
+For $p = 0$ it is the whole unit sphere. -/
 def equator (p : EuclideanSpace ℝ (Fin 3)) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {s | ‖s‖ = 1 ∧ ⟪p, s⟫_ℝ = 0}
 
-/-- The normalization of `p − ⟪p, s⟫ s`. For unit `p` and `s ∈ northern p` with
-`s ≠ p`, this is a unit vector orthogonal to `s`. At `s = p` it is zero. -/
+-- The normalization of `p − ⟪p, s⟫ s`. For unit `p` and `s ∈ northern p` with `s ≠ p`, this is a
+-- unit vector orthogonal to `s`. At `s = p` it is zero.
 noncomputable def coldest (p s : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (‖p - ⟪p, s⟫_ℝ • s‖⁻¹ : ℝ) • (p - ⟪p, s⟫_ℝ • s)
 
-/-- The northern vectors orthogonal to `coldest p s`. For unit `p` and
-`s ∈ northern p` with `s ≠ p`, this is a great-circle intersection with the hemisphere.
-At an equatorial `s` it is the whole equator; at the pole it is the whole hemisphere. -/
+/-- **Descent through a point.** For vectors $p$, $s$ of $\mathbb{R}^3$, the descent through $s$
+(with pole $p$) is the set of unit vectors $t$ of $\mathbb{R}^3$ with $\langle p, t \rangle \ge 0$
+and $\langle t, p - \langle p, s \rangle s \rangle = 0$, where $\langle \cdot, \cdot \rangle$ is the
+Euclidean inner product.
+
+For unit vectors $p$ and $s$ with $\langle p, s \rangle \ge 0$ and $s \ne p$, it is the intersection
+of a great circle through $s$ with the closed northern hemisphere of $p$. If $s$ is on the equator
+of $p$ it is that equator, and if $p - \langle p, s \rangle s = 0$ (for instance $s = p$) it is the
+whole closed northern hemisphere. -/
 def descent (p s : EuclideanSpace ℝ (Fin 3)) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {t | t ∈ northern p ∧ ⟪t, coldest p s⟫_ℝ = 0}
 
@@ -96,7 +113,7 @@ lemma inner_coldest_self (p : EuclideanSpace ℝ (Fin 3)) {s : EuclideanSpace �
     hs, real_inner_comm]
   ring
 
-/-- A point of the equator orthogonal to `s` lies on the descent through `s`. -/
+-- A point of the equator orthogonal to `s` lies on the descent through `s`.
 lemma mem_descent_of_equator {p s t : EuclideanSpace ℝ (Fin 3)} (ht : t ∈ equator p)
     (hts : ⟪t, s⟫_ℝ = 0) : t ∈ descent p s := by
   refine ⟨equator_subset_northern p ht, ?_⟩
@@ -104,15 +121,14 @@ lemma mem_descent_of_equator {p s t : EuclideanSpace ℝ (Fin 3)} (ht : t ∈ eq
     hts]
   ring
 
-/-- Every point of the northern hemisphere lies on its own descent. -/
+-- Every point of the northern hemisphere lies on its own descent.
 lemma self_mem_descent {p s : EuclideanSpace ℝ (Fin 3)} (hs : s ∈ northern p) :
     s ∈ descent p s :=
   ⟨hs, inner_coldest_self p hs.1⟩
 
 /-! ### The gnomonic lift -/
 
-/-- The point of the open northern hemisphere over the tangent vector `v ⟂ p`:
-`(p + v)/‖p + v‖`. -/
+-- The point of the open northern hemisphere over the tangent vector `v ⟂ p`: `(p + v)/‖p + v‖`.
 noncomputable def lift (p v : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   (‖p + v‖⁻¹ : ℝ) • (p + v)
 
@@ -156,7 +172,7 @@ lemma latitude_lift (hp : ‖p‖ = 1) (hv : ⟪p, v⟫_ℝ = 0) :
     latitude p (lift p v) = 1 / (1 + ‖v‖ ^ 2) := by
   rw [latitude, inner_lift hp hv, inv_pow, ← norm_sq_add_of_inner_zero hp hv, one_div]
 
-/-- Latitudes of lifts compare inversely to the norms of the tangent vectors. -/
+-- Latitudes of lifts compare inversely to the norms of the tangent vectors.
 lemma latitude_lift_lt_iff (hp : ‖p‖ = 1) (hv : ⟪p, v⟫_ℝ = 0) (hw : ⟪p, w⟫_ℝ = 0) :
     latitude p (lift p w) < latitude p (lift p v) ↔ ‖v‖ < ‖w‖ := by
   rw [latitude_lift hp hv, latitude_lift hp hw, one_div_lt_one_div (by positivity) (by positivity)]
@@ -164,7 +180,7 @@ lemma latitude_lift_lt_iff (hp : ‖p‖ = 1) (hv : ⟪p, v⟫_ℝ = 0) (hw : �
   · intro h; nlinarith [norm_nonneg v, norm_nonneg w]
   · intro h; nlinarith [norm_nonneg v, norm_nonneg w]
 
-/-- Every point of the open northern hemisphere is the lift of `⟪p, s⟫⁻¹ s − p`. -/
+-- Every point of the open northern hemisphere is the lift of `⟪p, s⟫⁻¹ s − p`.
 lemma eq_lift_of_northern (hp : ‖p‖ = 1) {s : EuclideanSpace ℝ (Fin 3)} (hs : ‖s‖ = 1)
     (hps : 0 < ⟪p, s⟫_ℝ) :
     ⟪p, (⟪p, s⟫_ℝ)⁻¹ • s - p⟫_ℝ = 0 ∧ s = lift p ((⟪p, s⟫_ℝ)⁻¹ • s - p) := by
@@ -177,8 +193,8 @@ lemma eq_lift_of_northern (hp : ‖p‖ = 1) {s : EuclideanSpace ℝ (Fin 3)} (h
   rw [lift, h2, norm_smul, hs, mul_one, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hps), inv_inv,
     smul_smul, mul_inv_cancel₀ hps.ne', one_smul]
 
-/-- **The gnomonic dictionary.** `lift p w` lies on the descent through `lift p v` iff
-`⟪w, v⟫ = ‖v‖²`: the descent is the tangent line to the latitude circle. -/
+-- **The gnomonic dictionary.** `lift p w` lies on the descent through `lift p v` iff `⟪w, v⟫ =
+-- ‖v‖²`: the descent is the tangent line to the latitude circle.
 lemma lift_mem_descent_iff (hp : ‖p‖ = 1) (hv : ⟪p, v⟫_ℝ = 0) (hw : ⟪p, w⟫_ℝ = 0)
     (hv0 : v ≠ 0) : lift p w ∈ descent p (lift p v) ↔ ⟪w, v⟫_ℝ = ‖v‖ ^ 2 := by
   have hc := inner_lift hp hv
@@ -228,8 +244,8 @@ end Lift
 
 /-! ### The tangent plane as `ℂ` -/
 
-/-- The tangent vector with complex coordinate `z` in the orthonormal frame `(e₁, e₂)` of the
-tangent plane at the pole. -/
+-- The tangent vector with complex coordinate `z` in the orthonormal frame `(e₁, e₂)` of the tangent
+-- plane at the pole.
 noncomputable def tangent (e₁ e₂ : EuclideanSpace ℝ (Fin 3)) (z : ℂ) :
     EuclideanSpace ℝ (Fin 3) :=
   z.re • e₁ + z.im • e₂
@@ -269,7 +285,7 @@ lemma tangent_ne_zero {z : ℂ} (hz : z ≠ 0) : tangent e₁ e₂ z ≠ 0 := by
   rw [h, norm_zero] at this
   exact hz (norm_eq_zero.mp this.symm)
 
-/-- Every tangent vector has a complex coordinate. -/
+-- Every tangent vector has a complex coordinate.
 lemma exists_tangent_eq {v : EuclideanSpace ℝ (Fin 3)} (hv : ⟪p, v⟫_ℝ = 0) :
     ∃ z : ℂ, tangent e₁ e₂ z = v := by
   refine ⟨⟨⟪e₁, v⟫_ℝ, ⟪e₂, v⟫_ℝ⟩, ?_⟩
@@ -282,8 +298,8 @@ end Tangent
 
 /-! ### Descent steps in the plane -/
 
-/-- The complex form of the gnomonic dictionary: `lift (tangent w) ∈ descent (lift (tangent z))`
-iff `Re (w · conj z) = ‖z‖²`. -/
+-- The complex form of the gnomonic dictionary: `lift (tangent w) ∈ descent (lift (tangent z))` iff
+-- `Re (w · conj z) = ‖z‖²`.
 lemma lift_tangent_mem_descent_iff {p e₁ e₂ : EuclideanSpace ℝ (Fin 3)}
     (he : Orthonormal ℝ ![p, e₁, e₂]) {z w : ℂ} (hz : z ≠ 0) :
     lift p (tangent e₁ e₂ w) ∈ descent p (lift p (tangent e₁ e₂ z))
@@ -292,8 +308,8 @@ lemma lift_tangent_mem_descent_iff {p e₁ e₂ : EuclideanSpace ℝ (Fin 3)}
   rw [lift_mem_descent_iff hp (inner_pole_tangent he z) (inner_pole_tangent he w)
     (tangent_ne_zero he hz), inner_tangent_tangent he, norm_sq_tangent he]
 
-/-- **Two steps along a ray:** from `ρ ζ` to `ζ` (`0 < ρ ≤ 1`) through `ρ ζ (1 + i μ)` with
-`μ² = 1/ρ − 1`. -/
+-- **Two steps along a ray:** from `ρ ζ` to `ζ` (`0 < ρ ≤ 1`) through `ρ ζ (1 + i μ)` with `μ² = 1/ρ
+-- − 1`.
 lemma descent_step_ray (ζ : ℂ) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) :
     ((ρ : ℂ) * ζ * (1 + (Real.sqrt (1 / ρ - 1) : ℂ) * Complex.I) * conj ((ρ : ℂ) * ζ)).re
         = ‖(ρ : ℂ) * ζ‖ ^ 2 ∧
@@ -318,8 +334,8 @@ lemma descent_step_ray (ζ : ℂ) {ρ : ℝ} (hρ0 : 0 < ρ) (hρ1 : ρ ≤ 1) :
 
 /-! ### The spiral -/
 
-/-- The spiral `zₖ = z₀ (cos θ)⁻ᵏ e^{ikθ}`: each point lies on the descent through the previous
-one (`spiral_step`), the argument advances by `θ` and the modulus grows by `(cos θ)⁻¹`. -/
+-- The spiral `zₖ = z₀ (cos θ)⁻ᵏ e^{ikθ}`: each point lies on the descent through the previous one
+-- (`spiral_step`), the argument advances by `θ` and the modulus grows by `(cos θ)⁻¹`.
 noncomputable def spiral (z₀ : ℂ) (θ : ℝ) (k : ℕ) : ℂ :=
   z₀ * (((Real.cos θ)⁻¹ : ℝ) : ℂ) ^ k * Complex.exp ((((k : ℝ) * θ : ℝ) : ℂ) * Complex.I)
 
@@ -337,7 +353,7 @@ lemma norm_sq_spiral {z₀ : ℂ} {θ : ℝ} (hcos : 0 < Real.cos θ) (k : ℕ) 
     Complex.norm_real, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hcos), mul_pow, ← pow_mul,
     mul_comm k 2]
 
-/-- The product `zₖ₊₁ · conj zₖ = ‖z₀‖² (cos θ)⁻⁽²ᵏ⁺¹⁾ e^{iθ}`. -/
+-- The product `zₖ₊₁ · conj zₖ = ‖z₀‖² (cos θ)⁻⁽²ᵏ⁺¹⁾ e^{iθ}`.
 lemma spiral_succ_mul_conj (z₀ : ℂ) (θ : ℝ) (k : ℕ) :
     spiral z₀ θ (k + 1) * conj (spiral z₀ θ k)
       = ((Complex.normSq z₀ : ℝ) : ℂ) * (((Real.cos θ)⁻¹ : ℝ) : ℂ) ^ (2 * k + 1)
@@ -364,8 +380,8 @@ lemma spiral_succ_mul_conj (z₀ : ℂ) (θ : ℝ) (k : ℕ) :
         ring
     _ = _ := by rw [Complex.mul_conj, hexp]
 
-/-- **Each spiral point lies on the descent through the previous one**, in the complex form of
-the gnomonic dictionary: `Re (zₖ₊₁ · conj zₖ) = ‖zₖ‖²`. -/
+-- **Each spiral point lies on the descent through the previous one**, in the complex form of the
+-- gnomonic dictionary: `Re (zₖ₊₁ · conj zₖ) = ‖zₖ‖²`.
 lemma spiral_step (z₀ : ℂ) {θ : ℝ} (hcos : 0 < Real.cos θ) (k : ℕ) :
     (spiral z₀ θ (k + 1) * conj (spiral z₀ θ k)).re = ‖spiral z₀ θ k‖ ^ 2 := by
   rw [spiral_succ_mul_conj, norm_sq_spiral hcos]
@@ -376,7 +392,7 @@ lemma spiral_step (z₀ : ℂ) {θ : ℝ} (hcos : 0 < Real.cos θ) (k : ℕ) :
     rw [pow_succ, mul_assoc, inv_mul_cancel₀ hcos.ne', mul_one]
   rw [mul_assoc, h2]
 
-/-- The spiral's endpoint when the angle is `arg u / n`: `zₙ = z₀ (cos θ)⁻ⁿ u`. -/
+-- The spiral's endpoint when the angle is `arg u / n`: `zₙ = z₀ (cos θ)⁻ⁿ u`.
 lemma spiral_end {z₀ u : ℂ} (hu : ‖u‖ = 1) {n : ℕ} (hn : n ≠ 0) :
     spiral z₀ (Complex.arg u / n) n
       = z₀ * (((Real.cos (Complex.arg u / n))⁻¹ : ℝ) : ℂ) ^ n * u := by
@@ -388,7 +404,7 @@ lemma spiral_end {z₀ u : ℂ} (hu : ‖u‖ = 1) {n : ℕ} (hn : n ≠ 0) :
   have h := Complex.norm_mul_exp_arg_mul_I u
   rwa [hu, Complex.ofReal_one, one_mul] at h
 
-/-- `cos θ > 0` for `θ = arg u / n`, `n ≥ 3`. -/
+-- `cos θ > 0` for `θ = arg u / n`, `n ≥ 3`.
 lemma cos_arg_div_pos (u : ℂ) {n : ℕ} (hn : 3 ≤ n) : 0 < Real.cos (Complex.arg u / n) := by
   have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
   have habs := Complex.abs_arg_le_pi u
@@ -401,8 +417,8 @@ lemma cos_arg_div_pos (u : ℂ) {n : ℕ} (hn : 3 ≤ n) : 0 < Real.cos (Complex
     have := (abs_le.mp habs).2
     nlinarith
 
-/-- **The growth factor tends to one:** `(cos (arg u / n))ⁿ ≥ 1 − π²/(2n)` for `n ≥ 3`, by
-`cos x ≥ 1 − x²/2` and Bernoulli's inequality. -/
+-- **The growth factor tends to one:** `(cos (arg u / n))ⁿ ≥ 1 − π²/(2n)` for `n ≥ 3`, by `cos x ≥ 1
+-- − x²/2` and Bernoulli's inequality.
 lemma one_sub_le_cos_arg_div_pow (u : ℂ) {n : ℕ} (hn : 3 ≤ n) :
     1 - Real.pi ^ 2 / (2 * n) ≤ Real.cos (Complex.arg u / n) ^ n := by
   have hn' : (3 : ℝ) ≤ n := by exact_mod_cast hn
@@ -433,16 +449,23 @@ lemma one_sub_le_cos_arg_div_pow (u : ℂ) {n : ℕ} (hn : 3 ≤ n) :
 
 /-! ### Piron's geometric lemma -/
 
-/-- A descent chain of length `n` from `s` to `t` in the northern hemisphere minus the pole. -/
+/-- **Descent chain.** Let $p$, $s$, $t$ be vectors of $\mathbb{R}^3$, $n$ a natural number and
+$c_0, c_1, c_2, \dots$ a sequence in $\mathbb{R}^3$, and write $\langle \cdot, \cdot \rangle$ for
+the Euclidean inner product. The sequence is a descent chain of length $n$ from $s$ to $t$ if
+$c_0 = s$, $c_n = t$, every $c_i$ with $i \le n$ is a unit vector with
+$\langle p, c_i \rangle \ge 0$ and $c_i \ne p$, and for every $i < n$ the point $c_{i+1}$ lies on
+the descent through $c_i$: $\langle c_{i+1}, p - \langle p, c_i \rangle c_i \rangle = 0$.
+
+Only $c_0, \dots, c_n$ are constrained. Length $n = 0$ is allowed and then forces $s = t$. -/
 structure IsDescentChain (p s t : EuclideanSpace ℝ (Fin 3)) (n : ℕ)
     (c : ℕ → EuclideanSpace ℝ (Fin 3)) : Prop where
-  /-- The chain starts at `s`. -/
+  -- The chain starts at `s`.
   head : c 0 = s
-  /-- The chain ends at `t`. -/
+  -- The chain ends at `t`.
   last : c n = t
-  /-- Every point is in the northern hemisphere and is not the pole. -/
+  -- Every point is in the northern hemisphere and is not the pole.
   mem : ∀ i, i ≤ n → c i ∈ northern p ∧ c i ≠ p
-  /-- Each point lies on the descent through the previous one. -/
+  -- Each point lies on the descent through the previous one.
   step : ∀ i, i < n → c (i + 1) ∈ descent p (c i)
 
 section Spiral
@@ -450,7 +473,7 @@ section Spiral
 variable {p e₁ e₂ : EuclideanSpace ℝ (Fin 3)} (he : Orthonormal ℝ ![p, e₁, e₂])
 include he
 
-/-- The lifted spiral is a descent chain of its own points. -/
+-- The lifted spiral is a descent chain of its own points.
 lemma spiral_chain_step {z₀ : ℂ} {θ : ℝ} (hz₀ : z₀ ≠ 0) (hcos : 0 < Real.cos θ) (k : ℕ) :
     lift p (tangent e₁ e₂ (spiral z₀ θ (k + 1)))
       ∈ descent p (lift p (tangent e₁ e₂ (spiral z₀ θ k))) := by
@@ -465,8 +488,17 @@ lemma lift_tangent_mem (z : ℂ) (hz : z ≠ 0) :
 
 end Spiral
 
-/-- **Piron's geometric lemma (CKM §5).** If `s, t` lie in the northern hemisphere, are not the
-pole, and `t` is strictly lower than `s`, there is a finite chain of descents from `s` to `t`. -/
+/-- **Piron's geometric lemma.** Let $p$, $s$, $t$ be unit vectors of $\mathbb{R}^3$ with $s \ne p$,
+$t \ne p$, $\langle p, s \rangle \ge 0$, $\langle p, t \rangle \ge 0$ and
+$\langle p, t \rangle^2 < \langle p, s \rangle^2$, where $\langle \cdot, \cdot \rangle$ is the
+Euclidean inner product. Then there are a natural number $n \ge 1$ and points
+$s = c_0, c_1, \dots, c_n = t$, each a unit vector different from $p$ with
+$\langle p, c_i \rangle \ge 0$, such that
+$\langle c_{i+1}, p - \langle p, c_i \rangle c_i \rangle = 0$ for every $i < n$: each point lies on
+the descent through the previous one.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §5 (Geometric
+Lemma). -/
 theorem exists_descent_chain {p s t : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ = 1)
     (hs : s ∈ northern p) (hsp : s ≠ p) (ht : t ∈ northern p) (htp : t ≠ p)
     (hl : latitude p t < latitude p s) :

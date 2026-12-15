@@ -65,14 +65,14 @@ namespace MathlibExt.Analysis.Gleason
 
 /-! ### The `90°` rotation about the pole -/
 
-/-- The right-hand rotation by `90°` about `p`: `s ↦ ⟪p, s⟫ p + p × s`. -/
+-- The right-hand rotation by `90°` about `p`: `s ↦ ⟪p, s⟫ p + p × s`.
 noncomputable def rot (p s : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   ⟪p, s⟫_ℝ • p + cross p s
 
 lemma cross_self' (v : EuclideanSpace ℝ (Fin 3)) : cross v v = 0 := by
   rw [cross, cross_self]; rfl
 
-/-- A vector with `⟪v, v⟫ = 1` is a unit vector. -/
+-- A vector with `⟪v, v⟫ = 1` is a unit vector.
 lemma norm_eq_one_of_real_inner_self {v : EuclideanSpace ℝ (Fin 3)} (h : ⟪v, v⟫_ℝ = 1) :
     ‖v‖ = 1 := by
   rw [real_inner_self_eq_norm_sq] at h
@@ -83,7 +83,7 @@ section Rot
 variable {p : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ = 1)
 include hp
 
-/-- The rotation preserves inner products (Lagrange's identity). -/
+-- The rotation preserves inner products (Lagrange's identity).
 lemma inner_rot_rot (x y : EuclideanSpace ℝ (Fin 3)) :
     ⟪rot p x, rot p y⟫_ℝ = ⟪x, y⟫_ℝ := by
   have h1 : ⟪cross p x, p⟫_ℝ = 0 := by rw [real_inner_comm]; exact inner_cross_left p x
@@ -121,8 +121,8 @@ namespace IsFrameFunction
 
 variable {f g : EuclideanSpace ℝ (Fin 3) → ℝ} {W : ℝ}
 
-/-- A frame function composed with an inner-product-preserving map is a frame function of the
-same weight. -/
+-- A frame function composed with an inner-product-preserving map is a frame function of the same
+-- weight.
 theorem comp_inner (hf : IsFrameFunction ℝ f W)
     {T : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3)}
     (hT : ∀ x y, ⟪T x, T y⟫_ℝ = ⟪x, y⟫_ℝ) : IsFrameFunction ℝ (fun s => f (T s)) W := by
@@ -136,7 +136,7 @@ theorem comp_inner (hf : IsFrameFunction ℝ f W)
 
 end IsFrameFunction
 
-/-- **Symmetrisation about the pole:** `g s + g (rot p s)`. -/
+-- **Symmetrisation about the pole:** `g s + g (rot p s)`.
 noncomputable def symmetrise (p : EuclideanSpace ℝ (Fin 3)) (g : EuclideanSpace ℝ (Fin 3) → ℝ)
     (s : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   g s + g (rot p s)
@@ -164,8 +164,8 @@ lemma le_symmetrise (hp : ‖p‖ = 1) (hm : ∀ u : EuclideanSpace ℝ (Fin 3),
   have := hm _ (norm_rot hp hs)
   rw [symmetrise]; linarith
 
-/-- **The symmetrisation is constant on the equator** (the four-point identity for the
-orthonormal pairs `(e, p × e)`). -/
+-- **The symmetrisation is constant on the equator** (the four-point identity for the orthonormal
+-- pairs `(e, p × e)`).
 lemma symmetrise_equator (hg : IsFrameFunction ℝ g W) (hp : ‖p‖ = 1)
     {e e' : EuclideanSpace ℝ (Fin 3)} (he : e ∈ equator p) (he' : e' ∈ equator p) :
     symmetrise p g e = symmetrise p g e' := by
@@ -179,18 +179,17 @@ end Symmetrise
 
 /-! ### The rigid motion taking the pole to a nearby point -/
 
-/-- The meridian parameter of `q`: the tangent coordinate `√(1 − ⟪p,q⟫²)/⟪p,q⟫` of the point
-of the meridian of `e₀` at the latitude of `q`. -/
+-- The meridian parameter of `q`: the tangent coordinate `√(1 − ⟪p,q⟫²)/⟪p,q⟫` of the point of the
+-- meridian of `e₀` at the latitude of `q`.
 noncomputable def meridianParam (p q : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   Real.sqrt (1 - ⟪p, q⟫_ℝ ^ 2) / ⟪p, q⟫_ℝ
 
-/-- The tangent vector with a real coordinate. -/
+-- The tangent vector with a real coordinate.
 lemma tangent_ofReal (e₁ e₂ : EuclideanSpace ℝ (Fin 3)) (r : ℝ) :
     tangent e₁ e₂ (r : ℂ) = r • e₁ := by
   simp [tangent]
 
-/-- The strict form of `latitude_le_one`: off the pole, `⟪p, q⟫ < 1` on the northern
-hemisphere. -/
+-- The strict form of `latitude_le_one`: off the pole, `⟪p, q⟫ < 1` on the northern hemisphere.
 lemma inner_lt_one_of_ne {p q : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ = 1) (hq : q ∈ northern p)
     (hqp : q ≠ p) : ⟪p, q⟫_ℝ < 1 := by
   have h1 := latitude_le_one hp hq.1
@@ -199,9 +198,9 @@ lemma inner_lt_one_of_ne {p q : EuclideanSpace ℝ (Fin 3)} (hp : ‖p‖ = 1) (
   · rw [latitude] at h
     nlinarith [hq.2]
 
-/-- **The rigid motion (CKM §6, Step 1).** For a unit `q ≠ p` in the open northern hemisphere
-there is an inner-product-preserving `T` with `T p = q` and `T c_q = p`, where `c_q` is the point
-of the meridian of `e₀` with tangent coordinate `meridianParam p q`. -/
+-- **The rigid motion (CKM §6, Step 1).** For a unit `q ≠ p` in the open northern hemisphere there
+-- is an inner-product-preserving `T` with `T p = q` and `T c_q = p`, where `c_q` is the point of
+-- the meridian of `e₀` with tangent coordinate `meridianParam p q`.
 theorem exists_motion {p e₀ e₁ : EuclideanSpace ℝ (Fin 3)} (he : Orthonormal ℝ ![p, e₀, e₁])
     {q : EuclideanSpace ℝ (Fin 3)} (hq : ‖q‖ = 1) (hpq : 0 < ⟪p, q⟫_ℝ) (hqp : q ≠ p) :
     ∃ T : EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3),
@@ -301,8 +300,8 @@ theorem exists_motion {p e₀ e₁ : EuclideanSpace ℝ (Fin 3)} (he : Orthonorm
     rw [hlift, hTc]
 
 open Classical in
-/-- **The rigid motion**, as a total function: the choice of `exists_motion` where its
-hypotheses hold, the identity elsewhere. -/
+-- **The rigid motion**, as a total function: the choice of `exists_motion` where its hypotheses
+-- hold, the identity elsewhere.
 noncomputable def motion (p e₀ e₁ q : EuclideanSpace ℝ (Fin 3)) :
     EuclideanSpace ℝ (Fin 3) → EuclideanSpace ℝ (Fin 3) :=
   if h : Orthonormal ℝ ![p, e₀, e₁] ∧ ‖q‖ = 1 ∧ 0 < ⟪p, q⟫_ℝ ∧ q ≠ p then
@@ -313,7 +312,7 @@ section Motion
 
 variable {p e₀ e₁ q : EuclideanSpace ℝ (Fin 3)}
 
-/-- The motion always preserves inner products. -/
+-- The motion always preserves inner products.
 lemma motion_inner (p e₀ e₁ q x y : EuclideanSpace ℝ (Fin 3)) :
     ⟪motion p e₀ e₁ q x, motion p e₀ e₁ q y⟫_ℝ = ⟪x, y⟫_ℝ := by
   unfold motion
@@ -343,13 +342,13 @@ end Motion
 
 /-! ### Cluster points -/
 
-/-- A cluster point of a filter supported in a closed set lies in it. -/
+-- A cluster point of a filter supported in a closed set lies in it.
 lemma mem_of_clusterPt {X : Type*} [TopologicalSpace X] {F : Filter X} {x : X} {K : Set X}
     (hx : ClusterPt x F) (hK : IsClosed K) (hF : F ≤ 𝓟 K) : x ∈ K := by
   have := hx.mono hF
   rwa [← mem_closure_iff_clusterPt, hK.closure_eq] at this
 
-/-- In a Hausdorff space, a cluster point of a convergent filter is its limit. -/
+-- In a Hausdorff space, a cluster point of a convergent filter is its limit.
 lemma eq_of_clusterPt_of_tendsto {X : Type*} [TopologicalSpace X] [T2Space X] {ι : Type*}
     {l : Filter ι} {u : ι → X} {x y : X} (hx : ClusterPt x (map u l))
     (hy : Tendsto u l (𝓝 y)) : x = y :=
@@ -361,7 +360,16 @@ namespace IsFrameFunction
 
 variable {f : EuclideanSpace ℝ (Fin 3) → ℝ} {W : ℝ}
 
-/-- **Bounded frame functions attain their supremum (CKM §6, Theorem).** -/
+/-- **Bounded frame functions attain their supremum.** Let $W$ be a real number and
+$f : \mathbb{R}^3 \to \mathbb{R}$ a frame function of weight $W$ on $\mathbb{R}^3$:
+$f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$.
+Suppose $f$ is bounded on the unit sphere: there are real numbers $m$, $M$ with $m \le f(u) \le M$
+for every unit vector $u$. Then there is a unit vector $p$ with $f(u) \le f(p)$ for every unit
+vector $u$.
+
+No continuity of $f$ is assumed.
+
+Source: Cooke, Keane, Moran 1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §6, Theorem. -/
 theorem exists_forall_le (hf : IsFrameFunction ℝ f W) {M m : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     (hm : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → m ≤ f u) :
@@ -593,7 +601,14 @@ theorem exists_forall_le (hf : IsFrameFunction ℝ f W) {M m : ℝ}
   rw [hHc, ← hhs c hcN.1.1] at hn1
   linarith
 
-/-- **Bounded frame functions attain their infimum.** -/
+/-- **Bounded frame functions attain their infimum.** Let $W$ be a real number and
+$f : \mathbb{R}^3 \to \mathbb{R}$ a frame function of weight $W$ on $\mathbb{R}^3$:
+$f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis $(b_1, b_2, b_3)$ of $\mathbb{R}^3$.
+Suppose $f$ is bounded on the unit sphere: there are real numbers $m$, $M$ with $m \le f(u) \le M$
+for every unit vector $u$. Then there is a unit vector $p$ with $f(p) \le f(u)$ for every unit
+vector $u$.
+
+No continuity of $f$ is assumed. -/
 theorem exists_forall_ge (hf : IsFrameFunction ℝ f W) {M m : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     (hm : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → m ≤ f u) :
@@ -605,7 +620,7 @@ theorem exists_forall_ge (hf : IsFrameFunction ℝ f W) {M m : ℝ}
   have := h u hu
   linarith
 
-/-- A bounded frame function attains `sphereSup`. -/
+-- A bounded frame function attains `sphereSup`.
 theorem exists_eq_sphereSup (hf : IsFrameFunction ℝ f W) {M m : ℝ}
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ M)
     (hm : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → m ≤ f u) :

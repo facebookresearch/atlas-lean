@@ -59,11 +59,17 @@ namespace MathlibExt.Analysis.Gleason
 
 open GleasonWanted.Analysis
 
-/-- **Gleason's theorem for a space with an orthonormal basis indexed by `Fin N`, `3 ≤ N`.** Let
-`H` be a finite-dimensional complex Hilbert space with an orthonormal basis indexed by `Fin N`,
-where `3 ≤ N`, and let `f` be a frame function on `H`. Then there is a unique continuous linear
-operator `ρ` on `H` that is positive, satisfies `reTr ρ = 1`, and satisfies
-`f.μ P = reTr (ρ * P)` for every orthogonal projection `P` on `H`. -/
+/-- **Gleason's theorem with a chosen orthonormal basis.** Let $H$ be a finite-dimensional complex
+Hilbert space with an orthonormal basis of $N$ vectors, where $N \ge 3$, write $\operatorname{tr}$
+for the trace of a $\mathbb{C}$-linear map on $H$, and let $\mu$ be a frame function on the
+projection lattice of $H$: a function $\mu$ from the continuous linear operators on $H$ to
+$\mathbb{R}$ with $\mu(P) \ge 0$ for every orthogonal projection $P$ ($P^2 = P$ and $P^* = P$),
+$\mu(P + Q) = \mu(P) + \mu(Q)$ for all orthogonal projections $P$, $Q$ with $PQ = 0$, and
+$\mu(I) = 1$ for the identity $I$. Then there is exactly one continuous linear operator $\rho$ on
+$H$ that is positive (self-adjoint, with $\operatorname{Re} \langle \rho x, x \rangle \ge 0$ for
+every $x \in H$), satisfies $\operatorname{Re} \operatorname{tr}(\rho) = 1$, and satisfies
+$\mu(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$ on $H$.
+-/
 theorem existsUnique_density_of_orthonormalBasis
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
       [CompleteSpace H] [FiniteDimensional ℂ H] {N : ℕ} (hN : 3 ≤ N)

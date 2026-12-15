@@ -67,7 +67,7 @@ namespace MathlibExt.Analysis.Gleason
 lemma ext_coe {x y : EuclideanSpace ℝ (Fin 3)} (h : ⇑x = ⇑y) : x = y :=
   PiLp.ext fun i => congrFun h i
 
-/-- The cyclic symmetry of the scalar triple product: `⟪u, v × w⟫ = ⟪w, u × v⟫`. -/
+-- The cyclic symmetry of the scalar triple product: `⟪u, v × w⟫ = ⟪w, u × v⟫`.
 lemma inner_cross_perm (u v w : EuclideanSpace ℝ (Fin 3)) :
     ⟪u, cross v w⟫_ℝ = ⟪w, cross u v⟫_ℝ := by
   rw [real_inner_eq_dotProduct, real_inner_eq_dotProduct, coe_cross, coe_cross,
@@ -77,7 +77,7 @@ lemma cross_eq_neg_cross (x y : EuclideanSpace ℝ (Fin 3)) : cross x y = -cross
   apply ext_coe
   rw [WithLp.ofLp_neg, coe_cross, coe_cross, cross_anticomm]
 
-/-- The vector triple product `(u × v) × w = ⟪u,w⟫ v − ⟪v,w⟫ u`. -/
+-- The vector triple product `(u × v) × w = ⟪u,w⟫ v − ⟪v,w⟫ u`.
 lemma cross_cross_left (u v w : EuclideanSpace ℝ (Fin 3)) :
     cross (cross u v) w = ⟪u, w⟫_ℝ • v - ⟪v, w⟫_ℝ • u := by
   apply ext_coe
@@ -86,15 +86,15 @@ lemma cross_cross_left (u v w : EuclideanSpace ℝ (Fin 3)) :
 
 /-! ### A frame `(p, q, r)` with `q = r × p`, and its table -/
 
-/-- A right-handed frame: `p, r` orthonormal and `q = r × p`. -/
+-- A right-handed frame: `p, r` orthonormal and `q = r × p`.
 structure Frame (p q r : EuclideanSpace ℝ (Fin 3)) : Prop where
-  /-- `‖p‖ = 1`. -/
+  -- `‖p‖ = 1`.
   hp : ‖p‖ = 1
-  /-- `‖r‖ = 1`. -/
+  -- `‖r‖ = 1`.
   hr : ‖r‖ = 1
-  /-- `p ⟂ r`. -/
+  -- `p ⟂ r`.
   hpr : ⟪p, r⟫_ℝ = 0
-  /-- `q = r × p`. -/
+  -- `q = r × p`.
   hq : q = cross r p
 
 namespace Frame
@@ -123,7 +123,7 @@ lemma hrr : ⟪r, r⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, F.hr]; norm
 lemma orthonormal : Orthonormal ℝ ![p, q, r] :=
   orthonormal_triple_iff.mpr ⟨F.hp, F.hq1, F.hr, F.hpq, F.hpr, F.hqr⟩
 
-/-- The table: `q × p = −r`. -/
+-- The table: `q × p = −r`.
 lemma cross_q_p : cross q p = -r := by
   rw [F.hq, cross_cross_left, F.hrp, real_inner_self_eq_norm_sq, F.hp]
   simp
@@ -134,7 +134,7 @@ lemma cross_q_r : cross q r = p := by
 
 lemma cross_p_r : cross p r = -q := by rw [cross_eq_neg_cross, ← F.hq]
 
-/-- The expansion `s = ⟪p,s⟫ p + ⟪q,s⟫ q + ⟪r,s⟫ r`. -/
+-- The expansion `s = ⟪p,s⟫ p + ⟪q,s⟫ q + ⟪r,s⟫ r`.
 lemma expand (s : EuclideanSpace ℝ (Fin 3)) :
     s = ⟪p, s⟫_ℝ • p + ⟪q, s⟫_ℝ • q + ⟪r, s⟫_ℝ • r := by
   have h := (orthonormalBasisOfTriple F.orthonormal).sum_repr' s
@@ -142,14 +142,14 @@ lemma expand (s : EuclideanSpace ℝ (Fin 3)) :
     Matrix.cons_val_one, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons] at h
   exact h.symm
 
-/-- Two vectors with the same frame coordinates are equal. -/
+-- Two vectors with the same frame coordinates are equal.
 lemma eq_of_inner {a b : EuclideanSpace ℝ (Fin 3)} (h1 : ⟪p, a⟫_ℝ = ⟪p, b⟫_ℝ)
     (h2 : ⟪q, a⟫_ℝ = ⟪q, b⟫_ℝ) (h3 : ⟪r, a⟫_ℝ = ⟪r, b⟫_ℝ) : a = b := by
   calc a = ⟪p, a⟫_ℝ • p + ⟪q, a⟫_ℝ • q + ⟪r, a⟫_ℝ • r := F.expand a
     _ = ⟪p, b⟫_ℝ • p + ⟪q, b⟫_ℝ • q + ⟪r, b⟫_ℝ • r := by rw [h1, h2, h3]
     _ = b := (F.expand b).symm
 
-/-- Parseval: `⟪p,s⟫² + ⟪q,s⟫² + ⟪r,s⟫² = ‖s‖²`. -/
+-- Parseval: `⟪p,s⟫² + ⟪q,s⟫² + ⟪r,s⟫² = ‖s‖²`.
 lemma sum_sq (s : EuclideanSpace ℝ (Fin 3)) :
     ⟪p, s⟫_ℝ ^ 2 + ⟪q, s⟫_ℝ ^ 2 + ⟪r, s⟫_ℝ ^ 2 = ‖s‖ ^ 2 := by
   have h := (orthonormalBasisOfTriple F.orthonormal).sum_inner_mul_inner s s
@@ -159,8 +159,8 @@ lemma sum_sq (s : EuclideanSpace ℝ (Fin 3)) :
   rw [← h, real_inner_comm s p, real_inner_comm s q, real_inner_comm s r]
   ring
 
-/-- The rotation about `p` in frame coordinates is `(x, y, z) ↦ (x, −z, y)`; here, the
-`p`-coordinate. -/
+-- The rotation about `p` in frame coordinates is `(x, y, z) ↦ (x, −z, y)`; here, the
+-- `p`-coordinate.
 lemma inner_p_rot_p (s : EuclideanSpace ℝ (Fin 3)) : ⟪p, rot p s⟫_ℝ = ⟪p, s⟫_ℝ := by
   rw [rot, inner_add_right, real_inner_smul_right, F.hpp, inner_cross_left]; ring
 
@@ -172,8 +172,8 @@ lemma inner_r_rot_p (s : EuclideanSpace ℝ (Fin 3)) : ⟪r, rot p s⟫_ℝ = �
   rw [rot, inner_add_right, real_inner_smul_right, F.hrp, inner_cross_perm, ← F.hq,
     real_inner_comm q s]; ring
 
-/-- The rotation about `r` in frame coordinates is `(x, y, z) ↦ (−y, x, z)`; here, the
-`p`-coordinate. -/
+-- The rotation about `r` in frame coordinates is `(x, y, z) ↦ (−y, x, z)`; here, the
+-- `p`-coordinate.
 lemma inner_p_rot_r (s : EuclideanSpace ℝ (Fin 3)) : ⟪p, rot r s⟫_ℝ = -⟪q, s⟫_ℝ := by
   rw [rot, inner_add_right, real_inner_smul_right, F.hpr, inner_cross_perm, F.cross_p_r,
     inner_neg_right, real_inner_comm q s]; ring
@@ -189,11 +189,11 @@ end Frame
 
 /-! ### The inverse rotation, as an adjoint -/
 
-/-- The rotation by `−90°` about `p`: `n ↦ ⟪p, n⟫ p − p × n`. -/
+-- The rotation by `−90°` about `p`: `n ↦ ⟪p, n⟫ p − p × n`.
 noncomputable def rotInv (p n : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   ⟪p, n⟫_ℝ • p - cross p n
 
-/-- `⟪n, rot p s⟫ = ⟪rotInv p n, s⟫`. -/
+-- `⟪n, rot p s⟫ = ⟪rotInv p n, s⟫`.
 lemma inner_rot_eq_inner_rotInv (p n s : EuclideanSpace ℝ (Fin 3)) :
     ⟪n, rot p s⟫_ℝ = ⟪rotInv p n, s⟫_ℝ := by
   rw [rot, rotInv, inner_add_right, real_inner_smul_right, inner_sub_left,
@@ -219,8 +219,8 @@ namespace IsFrameFunction
 
 variable {f : EuclideanSpace ℝ (Fin 3) → ℝ} {W : ℝ} {p : EuclideanSpace ℝ (Fin 3)}
 
-/-- **The pole identity at a maximum.** If `f` attains its supremum at `p`, then
-`f s + f (rot p s) = (W − f p) + (3 f p − W) ⟪p, s⟫²` for every unit `s`. -/
+-- **The pole identity at a maximum.** If `f` attains its supremum at `p`, then `f s + f (rot p s) =
+-- (W − f p) + (3 f p − W) ⟪p, s⟫²` for every unit `s`.
 theorem add_rot_of_forall_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
     (hM : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f u ≤ f p) :
     ∀ s : EuclideanSpace ℝ (Fin 3), ‖s‖ = 1 →
@@ -241,8 +241,8 @@ theorem add_rot_of_forall_le (hf : IsFrameFunction ℝ f W) (hp : ‖p‖ = 1)
   rw [this]
   ring
 
-/-- **The pole identity at a minimum.** If `f` attains its infimum at `r`, then
-`f s + f (rot r s) = (W − f r) − (W − 3 f r) ⟪r, s⟫²` for every unit `s`. -/
+-- **The pole identity at a minimum.** If `f` attains its infimum at `r`, then `f s + f (rot r s) =
+-- (W − f r) − (W − 3 f r) ⟪r, s⟫²` for every unit `s`.
 theorem add_rot_of_forall_ge (hf : IsFrameFunction ℝ f W) {r : EuclideanSpace ℝ (Fin 3)}
     (hr : ‖r‖ = 1) (hm : ∀ u : EuclideanSpace ℝ (Fin 3), ‖u‖ = 1 → f r ≤ f u) :
     ∀ s : EuclideanSpace ℝ (Fin 3), ‖s‖ = 1 →
@@ -257,7 +257,7 @@ end IsFrameFunction
 
 /-! ### The target quadratic form -/
 
-/-- The quadratic form `M ⟪p,s⟫² + α ⟪q,s⟫² + m ⟪r,s⟫²`. -/
+-- The quadratic form `M ⟪p,s⟫² + α ⟪q,s⟫² + m ⟪r,s⟫²`.
 noncomputable def quadFrame (M α m : ℝ) (p q r s : EuclideanSpace ℝ (Fin 3)) : ℝ :=
   M * ⟪p, s⟫_ℝ ^ 2 + α * ⟪q, s⟫_ℝ ^ 2 + m * ⟪r, s⟫_ℝ ^ 2
 
@@ -279,7 +279,7 @@ lemma quadFrame_neg (s : EuclideanSpace ℝ (Fin 3)) :
     quadFrame M α m p q r (-s) = quadFrame M α m p q r s := by
   simp only [quadFrame, inner_neg_right, neg_sq]
 
-/-- The pole identity for the quadratic form at `p`. -/
+-- The pole identity for the quadratic form at `p`.
 lemma quadFrame_add_rot_p (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1) :
     quadFrame M α m p q r s + quadFrame M α m p q r (rot p s)
       = (α + m) + (2 * M - (α + m)) * latitude p s := by
@@ -288,7 +288,7 @@ lemma quadFrame_add_rot_p (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1) :
   simp only [quadFrame, latitude, F.inner_p_rot_p, F.inner_q_rot_p, F.inner_r_rot_p, neg_sq]
   linear_combination (α + m) * h
 
-/-- The pole identity for the quadratic form at `r`. -/
+-- The pole identity for the quadratic form at `r`.
 lemma quadFrame_add_rot_r (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1) :
     quadFrame M α m p q r s + quadFrame M α m p q r (rot r s)
       = (M + α) - ((M + α) - 2 * m) * latitude r s := by
@@ -314,7 +314,7 @@ lemma quadFrame_le (hM : M ≤ W) (hα : α ≤ W) (hm : m ≤ W) (s : Euclidean
   linarith
 
 omit F in
-/-- The quadratic form as a matrix: `s ⬝ A s` with `A = M p pᵀ + α q qᵀ + m r rᵀ`. -/
+-- The quadratic form as a matrix: `s ⬝ A s` with `A = M p pᵀ + α q qᵀ + m r rᵀ`.
 lemma quadFrame_eq_dotProduct (s : EuclideanSpace ℝ (Fin 3)) :
     quadFrame M α m p q r s = ⇑s ⬝ᵥ ((M • vecMulVec (⇑p) (⇑p) + α • vecMulVec (⇑q) (⇑q)
       + m • vecMulVec (⇑r) (⇑r)) *ᵥ ⇑s) := by
@@ -326,9 +326,9 @@ end QuadFrame
 
 /-! ### The circle lemma -/
 
-/-- **A great circle of zeros sits at latitude `1/2` from the pole of the identity.** If
-`h s + h (rot p' s) = M'(3⟪p',s⟫² − 1)` on the sphere with `M' ≠ 0`, and `h` vanishes on the
-great circle with unit normal `n`, then `⟪p', n⟫² = 1/2`. -/
+-- **A great circle of zeros sits at latitude `1/2` from the pole of the identity.** If `h s + h
+-- (rot p' s) = M'(3⟪p',s⟫² − 1)` on the sphere with `M' ≠ 0`, and `h` vanishes on the great circle
+-- with unit normal `n`, then `⟪p', n⟫² = 1/2`.
 theorem inner_sq_eq_half_of_vanish {h : EuclideanSpace ℝ (Fin 3) → ℝ}
     {p' n : EuclideanSpace ℝ (Fin 3)} {M' : ℝ} (hp' : ‖p'‖ = 1) (hM' : M' ≠ 0)
     (hid : ∀ s : EuclideanSpace ℝ (Fin 3), ‖s‖ = 1 →
@@ -414,7 +414,7 @@ theorem inner_sq_eq_half_of_vanish {h : EuclideanSpace ℝ (Fin 3) → ℝ}
 
 /-! ### The reflections, and the four circles of zeros -/
 
-/-- For unit `a`, the reflection in the plane orthogonal to `a`. -/
+-- For unit `a`, the reflection in the plane orthogonal to `a`.
 noncomputable def reflect (a s : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   s - (2 * ⟪a, s⟫_ℝ) • a
 
@@ -427,7 +427,7 @@ variable {p q r : EuclideanSpace ℝ (Fin 3)} (F : Frame p q r) {h : EuclideanSp
 include F heven hrotp hrotr
 
 omit heven hrotp hrotr in
-/-- The half-turn about `p`: `rot p (rot p s) = 2⟪p,s⟫ p − s`. -/
+-- The half-turn about `p`: `rot p (rot p s) = 2⟪p,s⟫ p − s`.
 lemma rot_rot_p (s : EuclideanSpace ℝ (Fin 3)) :
     rot p (rot p s) = (2 * ⟪p, s⟫_ℝ) • p - s := by
   refine F.eq_of_inner ?_ ?_ ?_ <;>
@@ -442,21 +442,21 @@ lemma rot_rot_r (s : EuclideanSpace ℝ (Fin 3)) :
       F.inner_q_rot_r, F.inner_r_rot_r] <;> ring
 
 omit hrotr in
-/-- The reflection in `p^⊥` preserves `h`. -/
+-- The reflection in `p^⊥` preserves `h`.
 lemma flip_p (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1) : h (reflect p s) = h s := by
   have h1 : reflect p s = -(rot p (rot p s)) := by rw [reflect, rot_rot_p F]; abel
   rw [h1, heven _ (norm_rot F.hp (norm_rot F.hp hs)), hrotp _ (norm_rot F.hp hs), hrotp s hs,
     neg_neg]
 
 omit hrotp in
-/-- The reflection in `r^⊥` preserves `h`. -/
+-- The reflection in `r^⊥` preserves `h`.
 lemma flip_r (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1) : h (reflect r s) = h s := by
   have h1 : reflect r s = -(rot r (rot r s)) := by rw [reflect, rot_rot_r F]; abel
   rw [h1, heven _ (norm_rot F.hr (norm_rot F.hr hs)), hrotr _ (norm_rot F.hr hs), hrotr s hs,
     neg_neg]
 
-/-- The reflection in `q^⊥` preserves `h`: it is the reflection in `r^⊥` composed with the
-half-turn about `p`. -/
+-- The reflection in `q^⊥` preserves `h`: it is the reflection in `r^⊥` composed with the half-turn
+-- about `p`.
 lemma flip_q (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1) : h (reflect q s) = h s := by
   have h1 : reflect q s = reflect r (rot p (rot p s)) := by
     refine F.eq_of_inner ?_ ?_ ?_ <;>
@@ -465,7 +465,7 @@ lemma flip_q (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1) : h (reflect q 
   rw [h1, flip_r F heven hrotr _ (norm_rot F.hp (norm_rot F.hp hs)), hrotp _ (norm_rot F.hp hs),
     hrotp s hs, neg_neg]
 
-/-- `h` vanishes on the great circle `⟪p, s⟫ = ⟪q, s⟫`. -/
+-- `h` vanishes on the great circle `⟪p, s⟫ = ⟪q, s⟫`.
 lemma vanish_p_eq_q (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1)
     (hpq : ⟪p, s⟫_ℝ = ⟪q, s⟫_ℝ) : h s = 0 := by
   have h1 : s = reflect p (rot r s) := by
@@ -477,7 +477,7 @@ lemma vanish_p_eq_q (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1)
     rw [flip_p F heven hrotp _ (norm_rot F.hr hs), hrotr s hs]
   linarith
 
-/-- `h` vanishes on the great circle `⟪p, s⟫ = −⟪q, s⟫`. -/
+-- `h` vanishes on the great circle `⟪p, s⟫ = −⟪q, s⟫`.
 lemma vanish_p_eq_neg_q (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1)
     (hpq : ⟪p, s⟫_ℝ = -⟪q, s⟫_ℝ) : h s = 0 := by
   have h1 : s = reflect q (rot r s) := by
@@ -489,7 +489,7 @@ lemma vanish_p_eq_neg_q (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1)
     rw [flip_q F heven hrotp hrotr _ (norm_rot F.hr hs), hrotr s hs]
   linarith
 
-/-- `h` vanishes on the great circle `⟪q, s⟫ = ⟪r, s⟫`. -/
+-- `h` vanishes on the great circle `⟪q, s⟫ = ⟪r, s⟫`.
 lemma vanish_q_eq_r (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1)
     (hqr : ⟪q, s⟫_ℝ = ⟪r, s⟫_ℝ) : h s = 0 := by
   have h1 : s = reflect q (rot p s) := by
@@ -501,7 +501,7 @@ lemma vanish_q_eq_r (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1)
     rw [flip_q F heven hrotp hrotr _ (norm_rot F.hp hs), hrotp s hs]
   linarith
 
-/-- `h` vanishes on the great circle `⟪q, s⟫ = −⟪r, s⟫`. -/
+-- `h` vanishes on the great circle `⟪q, s⟫ = −⟪r, s⟫`.
 lemma vanish_q_eq_neg_r (s : EuclideanSpace ℝ (Fin 3)) (hs : ‖s‖ = 1)
     (hqr : ⟪q, s⟫_ℝ = -⟪r, s⟫_ℝ) : h s = 0 := by
   have h1 : s = reflect r (rot p s) := by
@@ -517,9 +517,13 @@ end Zeros
 
 /-! ### The core lemma -/
 
-/-- **Gleason's core lemma** (Gleason 1957, Theorem 2.8; the proof follows Cooke–Keane–Moran
-§7). Every nonnegative frame function on the unit sphere of `ℝ³` is the restriction of a
-symmetric quadratic form. -/
+/-- **Gleason's core lemma.** Let $W$ be a real number and $f : \mathbb{R}^3 \to \mathbb{R}$ a
+function with $f(b_1) + f(b_2) + f(b_3) = W$ for every orthonormal basis $(b_1, b_2, b_3)$ of
+$\mathbb{R}^3$ and $f(x) \ge 0$ for every unit vector $x$. Then there is a real symmetric
+$3 \times 3$ matrix $A$ with $f(x) = x^{\mathsf T} A x$ for every unit vector $x \in \mathbb{R}^3$.
+
+Source: Gleason 1957, J. Math. Mech. 6, 885-893, Theorem 2.8; the proof follows Cooke, Keane, Moran
+1985, Math. Proc. Cambridge Philos. Soc. 98, 117-128, §7. -/
 theorem frameFunction_regular_sphere (f : EuclideanSpace ℝ (Fin 3) → ℝ) {W : ℝ}
     (hf : IsFrameFunction ℝ f W) (h0 : ∀ x, ‖x‖ = 1 → 0 ≤ f x) :
     ∃ A : Matrix (Fin 3) (Fin 3) ℝ, A.IsSymm ∧ ∀ x, ‖x‖ = 1 → f x = ⇑x ⬝ᵥ (A *ᵥ ⇑x) := by

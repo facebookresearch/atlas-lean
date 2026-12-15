@@ -45,13 +45,19 @@ open scoped ComplexOrder
 
 namespace MathlibExt.Analysis.Gleason
 
-/-- The core lemma, in the form `Gleason/Reduction.lean` consumes. -/
+-- The core lemma, in the form `Gleason/Reduction.lean` consumes.
 theorem coreLemma : CoreLemma := fun f _ hf h0 => frameFunction_regular_sphere f hf h0
 
 variable {N : ℕ}
 
-/-- **Gleason's theorem for `ℂᴺ`, `N ≥ 3`.** For every projection package `OP` there is a
-unique density matrix `ρ` with `OP.p P = Re Tr(ρ P)` for every orthogonal projection `P`. -/
+/-- **Gleason's theorem for $\mathbb{C}^N$.** Let $N \ge 3$ be a natural number and $p$ a projection
+package on $\mathbb{C}^N$: a function $p$ from $N \times N$ complex matrices to $\mathbb{R}$ with
+$p(P) \ge 0$ for every orthogonal projection $P$ (a matrix with $P^2 = P$ and $P^* = P$, where $P^*$
+is the conjugate transpose), $p(I) = 1$ for the identity matrix $I$, and $p(P + Q) = p(P) + p(Q)$
+for all orthogonal projections $P$, $Q$ with $PQ = 0$. Then there is exactly one $N \times N$
+complex matrix $\rho$ that is positive semidefinite (Hermitian, with $v^* \rho v \ge 0$ for every
+$v \in \mathbb{C}^N$), has $\operatorname{tr} \rho = 1$, and satisfies
+$p(P) = \operatorname{Re} \operatorname{tr}(\rho P)$ for every orthogonal projection $P$. -/
 theorem ProjectionPackage.gleason_representation (OP : ProjectionPackage N) (hN : 3 ≤ N) :
     ∃! ρ : Matrix (Fin N) (Fin N) ℂ, ρ.PosSemidef ∧ ρ.trace = 1 ∧
       ∀ P, IsStarProjection P → OP.p P = ((ρ * P).trace).re :=
