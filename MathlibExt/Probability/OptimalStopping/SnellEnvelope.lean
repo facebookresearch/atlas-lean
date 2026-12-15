@@ -178,212 +178,6 @@ noncomputable def snellStoppingTime (𝒢 : Filtration ℕ m0) (μ : Measure Ω)
 theorem snellStoppingTime_le (ω : Ω) : snellStoppingTime 𝒢 μ G N ω ≤ N :=
   hittingBtwn_le ω
 
-/-- **At the first meeting time the envelope equals the reward.** `S τ* = G τ*` pointwise
-(Peskir–Shiryaev, equation (1.1.8)). -/
-theorem snellEnvelope_snellStoppingTime (ω : Ω) :
-    snellEnvelope 𝒢 μ G N (snellStoppingTime 𝒢 μ G N ω) ω =
-      G (snellStoppingTime 𝒢 μ G N ω) ω := by
-  have hex : ∃ j ∈ Set.Icc 0 N, (fun k ω => snellEnvelope 𝒢 μ G N k ω - G k ω) j ω ∈
-      ({0} : Set ℝ) :=
-    ⟨N, ⟨Nat.zero_le _, le_rfl⟩, by simp [snellEnvelope_of_le le_rfl]⟩
-  have := hittingBtwn_mem_set (u := fun k ω => snellEnvelope 𝒢 μ G N k ω - G k ω)
-    (s := {0}) (n := 0) (m := N) (ω := ω) hex
-  simpa [sub_eq_zero, snellStoppingTime] using this
-
-/-- **Before the first meeting time the envelope exceeds the reward.** If `k < τ* ω` then
-`S k ω ≠ G k ω`. -/
-theorem snellEnvelope_ne_of_lt_snellStoppingTime {k : ℕ} {ω : Ω}
-    (hk : k < snellStoppingTime 𝒢 μ G N ω) : snellEnvelope 𝒢 μ G N k ω ≠ G k ω := by
-  intro heq
-  have hkN : k ≤ N := (hk.trans_le (snellStoppingTime_le ω)).le
-  have : snellStoppingTime 𝒢 μ G N ω ≤ k :=
-    hittingBtwn_le_of_mem (Nat.zero_le _) hkN (by simp [heq])
-  omega
-
-/-- **Before the first meeting time the envelope is the continuation value.** If `k < τ* ω` then
-`S k ω = E[S (k + 1) | 𝒢 k] ω`. -/
-theorem snellEnvelope_eq_condExp_of_lt_snellStoppingTime {k : ℕ} {ω : Ω}
-    (hk : k < snellStoppingTime 𝒢 μ G N ω) :
-    snellEnvelope 𝒢 μ G N k ω = μ[snellEnvelope 𝒢 μ G N (k + 1) | 𝒢 k] ω := by
-  have hkN : k < N := hk.trans_le (snellStoppingTime_le ω)
-  have hne := snellEnvelope_ne_of_lt_snellStoppingTime hk
-  rw [snellEnvelope_of_lt hkN] at hne ⊢
-  rcases max_choice (G k ω) (μ[snellEnvelope 𝒢 μ G N (k + 1) | 𝒢 k] ω) with hm | hm
-  · exact absurd hm hne
-  · exact hm
-
-/-- **The first meeting time is a stopping time.** For a strongly adapted reward, `τ*` is a
-stopping time with respect to `𝒢`. -/
-theorem isStoppingTime_snellStoppingTime (hG : StronglyAdapted 𝒢 G) :
-    IsStoppingTime 𝒢 (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ)) := by
-  have hadp : Adapted 𝒢 (fun k ω => snellEnvelope 𝒢 μ G N k ω - G k ω) := fun k =>
-    ((stronglyMeasurable_snellEnvelope hG k).sub (hG k)).measurable
-  exact hadp.isStoppingTime_hittingBtwn (measurableSet_singleton 0)
-
-private theorem untopA_le_of_le {x : WithTop ℕ} (h : x ≤ N) : x.untopA ≤ N := by
-  induction x using WithTop.recTopCoe with
-  | top => simp at h
-  | coe a =>
-    have : a ≤ N := WithTop.coe_le_coe.mp h
-    exact this
-
-/-- **Every bounded stopping time earns at most the expected envelope at time zero**
-(Peskir–Shiryaev, Theorem 1.2: the expectation of (1.1.9) at `n = 0`). For a strongly adapted,
-integrable reward on a finite measure space and any stopping time `τ ≤ N`,
-`E[G τ] ≤ E[S 0]`. -/
-theorem integral_stoppedValue_le_integral_snellEnvelope_zero [IsFiniteMeasure μ]
-    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
-    (hτ : IsStoppingTime 𝒢 τ) (hbdd : ∀ ω, τ ω ≤ N) :
-    μ[stoppedValue G τ] ≤ μ[snellEnvelope 𝒢 μ G N 0] := by
-  have hS := supermartingale_snellEnvelope (N := N) hG hint
-  refine le_trans (integral_mono (integrable_stoppedValue ℕ hτ hint hbdd)
-    (integrable_stoppedValue ℕ hτ (integrable_snellEnvelope hint) hbdd) fun ω => ?_)
-    (hS.expected_stoppedValue_le hτ hbdd)
-  exact le_snellEnvelope (untopA_le_of_le (hbdd ω)) ω
-
-/-- **The first meeting time attains the expected envelope at time zero** (Peskir–Shiryaev,
-Theorem 1.2: the expectation of (1.1.10) at `n = 0`). For a strongly adapted, integrable reward
-on a finite measure space, `E[G τ*] = E[S 0]`. -/
-theorem integral_stoppedValue_snellStoppingTime [IsFiniteMeasure μ]
-    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) :
-    μ[stoppedValue G (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))] =
-      μ[snellEnvelope 𝒢 μ G N 0] := by
-  set S := snellEnvelope 𝒢 μ G N with hSdef
-  set π : Ω → WithTop ℕ := fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ) with hπdef
-  set τ : Ω → WithTop ℕ := fun _ => ((0 : ℕ) : WithTop ℕ) with hτdef
-  have hπ : IsStoppingTime 𝒢 π := isStoppingTime_snellStoppingTime hG
-  have hτ : IsStoppingTime 𝒢 τ := isStoppingTime_const 𝒢 0
-  have hle : τ ≤ π := fun ω => by simp [hτdef, hπdef]
-  have hbdd : ∀ ω, π ω ≤ N := fun ω => by simpa [hπdef] using snellStoppingTime_le ω
-  have hSint : ∀ k, Integrable (S k) μ := integrable_snellEnvelope hint
-  have hGS : stoppedValue G π = stoppedValue S π := by
-    funext ω
-    simp only [stoppedValue, hπdef]
-    exact (snellEnvelope_snellStoppingTime ω).symm
-  have hS0 : stoppedValue S τ = S 0 := by
-    funext ω
-    simp [stoppedValue, hτdef]
-  rw [hGS, ← hS0, ← sub_eq_zero, ← integral_sub' (integrable_stoppedValue ℕ hπ hSint hbdd)
-    (integrable_stoppedValue ℕ hτ hSint fun ω => (hle ω).trans (hbdd ω)),
-    stoppedValue_sub_eq_sum' hle hbdd]
-  simp only [Finset.sum_apply]
-  have hmeas : ∀ i, MeasurableSet[𝒢 i] {ω | τ ω ≤ i ∧ i < π ω} := by
-    intro i
-    simp_rw [Set.ofPred_and, ← not_le, ← Set.compl_ofPred]
-    exact (hτ i).inter (hπ i).compl
-  rw [integral_finsetSum]
-  · refine Finset.sum_eq_zero fun i _ => ?_
-    rw [integral_indicator (𝒢.le _ _ (hmeas i)),
-      integral_sub' (hSint _).integrableOn (hSint _).integrableOn, sub_eq_zero,
-      ← setIntegral_condExp (𝒢.le i) (hSint (i + 1)) (hmeas i)]
-    refine setIntegral_congr_fun (𝒢.le _ _ (hmeas i)) fun ω hω => ?_
-    have hiπ : i < snellStoppingTime 𝒢 μ G N ω := by
-      have := hω.2
-      simpa [hπdef] using this
-    exact (snellEnvelope_eq_condExp_of_lt_snellStoppingTime hiπ).symm
-  · intro i _
-    exact ((hSint _).sub (hSint _)).indicator (𝒢.le _ _ (hmeas i))
-
-/-- **Optimality of the first meeting time** (Peskir–Shiryaev, Theorem 1.2, part (1.1.11) with
-`n = 0`). For a strongly adapted, integrable reward on a finite measure space and every
-stopping time `τ ≤ N`, `E[G τ] ≤ E[G τ*]`; hence `τ*` is optimal and the value
-`sup_{τ ≤ N} E[G τ]` equals `E[S 0]`. -/
-theorem snellStoppingTime_optimal [IsFiniteMeasure μ]
-    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
-    (hτ : IsStoppingTime 𝒢 τ) (hbdd : ∀ ω, τ ω ≤ N) :
-    μ[stoppedValue G τ] ≤
-      μ[stoppedValue G (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))] := by
-  rw [integral_stoppedValue_snellStoppingTime hG hint]
-  exact integral_stoppedValue_le_integral_snellEnvelope_zero hG hint hτ hbdd
-
-/-- **The Snell envelope stopped at the first meeting time is a martingale** (Peskir–Shiryaev,
-Theorem 1.2, part (1.1.14) with `n = 0`). For a strongly adapted, integrable reward on a finite
-measure space, `(S (k ∧ τ*))_k` is a martingale with respect to `𝒢`. -/
-theorem martingale_stoppedProcess_snellEnvelope [IsFiniteMeasure μ]
-    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) :
-    Martingale (stoppedProcess (snellEnvelope 𝒢 μ G N)
-      (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))) 𝒢 μ := by
-  set S := snellEnvelope 𝒢 μ G N with hSdef
-  set π : Ω → WithTop ℕ := fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ) with hπdef
-  have hπ : IsStoppingTime 𝒢 π := isStoppingTime_snellStoppingTime hG
-  have hSint : ∀ k, Integrable (S k) μ := integrable_snellEnvelope hint
-  have hSadp : StronglyAdapted 𝒢 S := fun k => stronglyMeasurable_snellEnvelope hG k
-  have hMint : ∀ i, Integrable (stoppedProcess S π i) μ := integrable_stoppedProcess hπ hSint
-  refine martingale_of_setIntegral_eq_succ (hSadp.stoppedProcess_of_discrete hπ) hMint
-    fun i s hs => ?_
-  set A : Set Ω := {ω | (i : WithTop ℕ) < π ω} with hAdef
-  have hA : MeasurableSet[𝒢 i] A := by
-    have := (hπ i).compl
-    simpa [hAdef, Set.compl_ofPred, not_le] using this
-  have hdiff : stoppedProcess S π (i + 1) =
-      stoppedProcess S π i + A.indicator (S (i + 1) - S i) := by
-    funext ω
-    by_cases h : (i : WithTop ℕ) < π ω
-    · have hiτ : i < snellStoppingTime 𝒢 μ G N ω := WithTop.coe_lt_coe.mp h
-      rw [stoppedProcess_eq_of_le (u := S) (τ := π) (i := i + 1)
-          (WithTop.coe_le_coe.mpr (Nat.succ_le_of_lt hiτ)),
-        Pi.add_apply, stoppedProcess_eq_of_le (u := S) (τ := π) (i := i) h.le,
-        Set.indicator_of_mem (show ω ∈ A from h)]
-      simp
-    · have hτi : snellStoppingTime 𝒢 μ G N ω ≤ i :=
-        WithTop.coe_le_coe.mp (le_of_not_gt h)
-      rw [stoppedProcess_eq_of_ge (u := S) (τ := π) (i := i + 1)
-          (WithTop.coe_le_coe.mpr (hτi.trans (Nat.le_succ i))),
-        Pi.add_apply, stoppedProcess_eq_of_ge (u := S) (τ := π) (i := i)
-          (WithTop.coe_le_coe.mpr hτi),
-        Set.indicator_of_notMem (show ω ∉ A from h)]
-      simp
-  have hsA : MeasurableSet[𝒢 i] (s ∩ A) := hs.inter hA
-  rw [hdiff, integral_add' (hMint i).integrableOn
-    (((hSint _).sub (hSint _)).indicator (𝒢.le _ _ hA)).integrableOn,
-    setIntegral_indicator (𝒢.le _ _ hA), left_eq_add,
-    integral_sub' (hSint _).integrableOn (hSint _).integrableOn, sub_eq_zero,
-    ← setIntegral_condExp (𝒢.le i) (hSint (i + 1)) hsA]
-  refine setIntegral_congr_fun (𝒢.le _ _ hsA) fun ω hω => ?_
-  have hiπ : i < snellStoppingTime 𝒢 μ G N ω := by
-    have := hω.2
-    simpa [hAdef, hπdef] using this
-  exact (snellEnvelope_eq_condExp_of_lt_snellStoppingTime hiπ).symm
-
-/-- **The first meeting time is the smallest optimal stopping time** (Peskir–Shiryaev,
-Theorem 1.2, part (1.1.12) with `n = 0`). For a strongly adapted, integrable reward on a finite
-measure space, if a stopping time `τ ≤ N` is optimal, `E[G τ*] ≤ E[G τ]`, then `τ* ≤ τ` almost
-everywhere. -/
-theorem snellStoppingTime_le_of_optimal [IsFiniteMeasure μ]
-    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
-    (hτ : IsStoppingTime 𝒢 τ) (hbdd : ∀ ω, τ ω ≤ N)
-    (hopt : μ[stoppedValue G (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))] ≤
-      μ[stoppedValue G τ]) :
-    ∀ᵐ ω ∂μ, (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ) ≤ τ ω := by
-  set S := snellEnvelope 𝒢 μ G N with hSdef
-  have hS := supermartingale_snellEnvelope (N := N) hG hint
-  have hSint : ∀ k, Integrable (S k) μ := integrable_snellEnvelope hint
-  have hiS := integrable_stoppedValue ℕ hτ hSint hbdd
-  have hiG := integrable_stoppedValue ℕ hτ hint hbdd
-  have hnonneg : 0 ≤ stoppedValue S τ - stoppedValue G τ := fun ω => by
-    simp only [Pi.sub_apply, Pi.zero_apply, sub_nonneg]
-    exact le_snellEnvelope (untopA_le_of_le (hbdd ω)) ω
-  have hzero : ∫ ω, (stoppedValue S τ - stoppedValue G τ) ω ∂μ = 0 := by
-    refine le_antisymm ?_ (integral_nonneg hnonneg)
-    rw [integral_sub' hiS hiG]
-    have h1 := hS.expected_stoppedValue_le hτ hbdd
-    have h2 := integral_stoppedValue_snellStoppingTime (N := N) hG hint
-    linarith
-  have hae := (integral_eq_zero_iff_of_nonneg hnonneg (hiS.sub hiG)).mp hzero
-  filter_upwards [hae] with ω hω
-  have hkN := untopA_le_of_le (hbdd ω)
-  have hτω : τ ω = ((τ ω).untopA : WithTop ℕ) := by
-    have : τ ω ≠ ⊤ := fun h => by simpa [h] using hbdd ω
-    lift τ ω to ℕ using this with k
-    rfl
-  have heq : S (τ ω).untopA ω = G (τ ω).untopA ω := by
-    simpa [stoppedValue, sub_eq_zero] using hω
-  have hle : snellStoppingTime 𝒢 μ G N ω ≤ (τ ω).untopA :=
-    hittingBtwn_le_of_mem (u := fun k ω => snellEnvelope 𝒢 μ G N k ω - G k ω) (s := {0})
-      (Nat.zero_le _) hkN (Set.mem_singleton_iff.mpr (sub_eq_zero.mpr heq))
-  rw [hτω]
-  exact_mod_cast hle
-
 /-- **First time from `n` on that the Snell envelope meets the reward.** For `n ≤ N`,
 `τₙ = min {k ∈ [n, N] : S k = G k}` (Peskir–Shiryaev, equation (1.1.8)); for `n = 0` it is
 `snellStoppingTime`. -/
@@ -429,30 +223,72 @@ theorem isStoppingTime_snellStoppingTimeFrom (hG : StronglyAdapted 𝒢 G) (n : 
     ((stronglyMeasurable_snellEnvelope hG k).sub (hG k)).measurable
   exact hadp.isStoppingTime_hittingBtwn (measurableSet_singleton 0)
 
-/-- **The Snell envelope dominates every conditional stopped reward** (Peskir–Shiryaev,
-Theorem 1.2, (1.1.9)). For a strongly adapted, integrable reward on a finite measure space,
-`n ≤ N` and every stopping time `τ` with `n ≤ τ ≤ N`, `E[G τ | 𝒢 n] ≤ S n` almost everywhere. -/
-theorem condExp_stoppedValue_le_snellEnvelope [IsFiniteMeasure μ]
-    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
-    (hτ : IsStoppingTime 𝒢 τ) (hnτ : ∀ ω, (n : WithTop ℕ) ≤ τ ω) (hbdd : ∀ ω, τ ω ≤ N) :
-    μ[stoppedValue G τ | 𝒢 n] ≤ᵐ[μ] snellEnvelope 𝒢 μ G N n := by
-  have hS := supermartingale_snellEnvelope (N := N) hG hint
-  have hc : IsStoppingTime 𝒢 (fun _ : Ω => ((n : ℕ) : ℕ∞)) := isStoppingTime_const 𝒢 n
-  have h := hS.condExp_stoppedValue_le_stoppedValue hc hτ hnτ hbdd
-  rw [IsStoppingTime.measurableSpace_const] at h
-  have hmono : μ[stoppedValue G τ | 𝒢 n] ≤ᵐ[μ]
-      μ[stoppedValue (snellEnvelope 𝒢 μ G N) τ | 𝒢 n] :=
-    condExp_mono (integrable_stoppedValue ℕ hτ hint hbdd)
-      (integrable_stoppedValue ℕ hτ (integrable_snellEnvelope hint) hbdd)
-      (Eventually.of_forall fun ω => le_snellEnvelope (untopA_le_of_le (hbdd ω)) ω)
-  filter_upwards [hmono, h] with ω h1 h2
-  exact h1.trans (by simpa [stoppedValue] using h2)
+/-- **At the first meeting time the envelope equals the reward.** `S τ* = G τ*` pointwise
+(Peskir–Shiryaev, equation (1.1.8)). -/
+theorem snellEnvelope_snellStoppingTime (ω : Ω) :
+    snellEnvelope 𝒢 μ G N (snellStoppingTime 𝒢 μ G N ω) ω =
+      G (snellStoppingTime 𝒢 μ G N ω) ω :=
+  snellEnvelope_snellStoppingTimeFrom (Nat.zero_le N) ω
 
-/-- **The first meeting time from `n` on attains the envelope conditionally** (Peskir–Shiryaev,
-Theorem 1.2, (1.1.10)). For a strongly adapted, integrable reward on a finite measure space and
-`n ≤ N`, `S n = E[G τₙ | 𝒢 n]` almost everywhere, where `τₙ` is the first time in `[n, N]` at
-which `S = G`. -/
-theorem snellEnvelope_ae_eq_condExp_stoppedValue [IsFiniteMeasure μ]
+/-- **Before the first meeting time the envelope exceeds the reward.** If `k < τ* ω` then
+`S k ω ≠ G k ω`. -/
+theorem snellEnvelope_ne_of_lt_snellStoppingTime {k : ℕ} {ω : Ω}
+    (hk : k < snellStoppingTime 𝒢 μ G N ω) : snellEnvelope 𝒢 μ G N k ω ≠ G k ω := by
+  simpa [sub_eq_zero] using notMem_of_lt_hittingBtwn hk (Nat.zero_le k)
+
+/-- **Before the first meeting time the envelope is the continuation value.** If `k < τ* ω` then
+`S k ω = E[S (k + 1) | 𝒢 k] ω`. -/
+theorem snellEnvelope_eq_condExp_of_lt_snellStoppingTime {k : ℕ} {ω : Ω}
+    (hk : k < snellStoppingTime 𝒢 μ G N ω) :
+    snellEnvelope 𝒢 μ G N k ω = μ[snellEnvelope 𝒢 μ G N (k + 1) | 𝒢 k] ω :=
+  snellEnvelope_eq_condExp_of_lt_snellStoppingTimeFrom (Nat.zero_le k) hk
+
+/-- **The first meeting time is a stopping time.** For a strongly adapted reward, `τ*` is a
+stopping time with respect to `𝒢`. -/
+theorem isStoppingTime_snellStoppingTime (hG : StronglyAdapted 𝒢 G) :
+    IsStoppingTime 𝒢 (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ)) :=
+  isStoppingTime_snellStoppingTimeFrom hG 0
+
+private theorem untopA_le_of_le {x : WithTop ℕ} (h : x ≤ N) : x.untopA ≤ N := by
+  induction x using WithTop.recTopCoe with
+  | top => simp at h
+  | coe a =>
+    have : a ≤ N := WithTop.coe_le_coe.mp h
+    exact this
+
+/-- **Every bounded stopping time earns at most the expected envelope at time zero**
+(Peskir–Shiryaev, Theorem 1.2: the expectation of (1.1.9) at `n = 0`). For a strongly adapted,
+integrable reward on a finite measure space and any stopping time `τ ≤ N`,
+`E[G τ] ≤ E[S 0]`. -/
+theorem integral_stoppedValue_le_integral_snellEnvelope_zero [IsFiniteMeasure μ]
+    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
+    (hτ : IsStoppingTime 𝒢 τ) (hbdd : ∀ ω, τ ω ≤ N) :
+    μ[stoppedValue G τ] ≤ μ[snellEnvelope 𝒢 μ G N 0] := by
+  have hS := supermartingale_snellEnvelope (N := N) hG hint
+  refine le_trans (integral_mono (integrable_stoppedValue ℕ hτ hint hbdd)
+    (integrable_stoppedValue ℕ hτ (integrable_snellEnvelope hint) hbdd) fun ω => ?_)
+    (hS.expected_stoppedValue_le hτ hbdd)
+  exact le_snellEnvelope (untopA_le_of_le (hbdd ω)) ω
+
+/-- **The envelope has no drift before the first meeting time from `n` on.** If `s` is
+`𝒢 i`-measurable and every `ω ∈ s` satisfies `n ≤ i < τₙ ω`, where
+`τₙ = snellStoppingTimeFrom 𝒢 μ G N n`, then `∫_s (S (i + 1) - S i) dμ = 0`, for an integrable
+reward on a finite measure space. -/
+private theorem setIntegral_snellEnvelope_succ_sub_eq_zero [IsFiniteMeasure μ]
+    (hint : ∀ k, Integrable (G k) μ) {i : ℕ} {s : Set Ω} (hs : MeasurableSet[𝒢 i] s)
+    (hsi : ∀ ω ∈ s, n ≤ i ∧ i < snellStoppingTimeFrom 𝒢 μ G N n ω) :
+    ∫ ω in s, (snellEnvelope 𝒢 μ G N (i + 1) - snellEnvelope 𝒢 μ G N i) ω ∂μ = 0 := by
+  have hSint : ∀ k, Integrable (snellEnvelope 𝒢 μ G N k) μ := integrable_snellEnvelope hint
+  rw [integral_sub' (hSint _).integrableOn (hSint _).integrableOn, sub_eq_zero,
+    ← setIntegral_condExp (𝒢.le i) (hSint (i + 1)) hs]
+  refine setIntegral_congr_fun (𝒢.le _ _ hs) fun ω hω => ?_
+  exact (snellEnvelope_eq_condExp_of_lt_snellStoppingTimeFrom (hsi ω hω).1 (hsi ω hω).2).symm
+
+/-- For a strongly adapted, integrable reward on a finite measure space and `n ≤ N`,
+`S n = E[G τₙ | 𝒢 n]` almost everywhere, where `τₙ = snellStoppingTimeFrom 𝒢 μ G N n`. This is
+`snellEnvelope_ae_eq_condExp_stoppedValue`, proved here so that the time-zero results can use
+it. -/
+private theorem snellEnvelope_ae_eq_condExp_stoppedValue_aux [IsFiniteMeasure μ]
     (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) (hn : n ≤ N) :
     snellEnvelope 𝒢 μ G N n =ᵐ[μ]
       μ[stoppedValue G (fun ω => (snellStoppingTimeFrom 𝒢 μ G N n ω : WithTop ℕ)) | 𝒢 n] := by
@@ -506,15 +342,147 @@ theorem snellEnvelope_ae_eq_condExp_stoppedValue [IsFiniteMeasure μ]
     simpa using h
   rw [hsum, integral_finsetSum]
   · refine Finset.sum_eq_zero fun i _ => ?_
-    rw [setIntegral_indicator (𝒢.le _ _ (hA i)),
-      integral_sub' (hSint _).integrableOn (hSint _).integrableOn, sub_eq_zero,
-      ← setIntegral_condExp (𝒢.le i) (hSint (i + 1)) (hmeas i)]
-    refine setIntegral_congr_fun (𝒢.le _ _ (hmeas i)) fun ω hω => ?_
+    rw [setIntegral_indicator (𝒢.le _ _ (hA i))]
+    refine setIntegral_snellEnvelope_succ_sub_eq_zero (n := n) hint (hmeas i) fun ω hω => ?_
     have h2 := hω.2
     simp only [Set.mem_ofPred_eq, hτdef, hπdef] at h2
-    exact (snellEnvelope_eq_condExp_of_lt_snellStoppingTimeFrom
-      (by exact_mod_cast h2.1) (by exact_mod_cast h2.2)).symm
+    exact ⟨by exact_mod_cast h2.1, by exact_mod_cast h2.2⟩
   · intro i _
     exact (((hSint _).sub (hSint _)).indicator (𝒢.le _ _ (hA i))).integrableOn
+
+/-- **The first meeting time attains the expected envelope at time zero** (Peskir–Shiryaev,
+Theorem 1.2: the expectation of (1.1.10) at `n = 0`). For a strongly adapted, integrable reward
+on a finite measure space, `E[G τ*] = E[S 0]`. -/
+theorem integral_stoppedValue_snellStoppingTime [IsFiniteMeasure μ]
+    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) :
+    μ[stoppedValue G (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))] =
+      μ[snellEnvelope 𝒢 μ G N 0] := by
+  have h := snellEnvelope_ae_eq_condExp_stoppedValue_aux (N := N) hG hint (Nat.zero_le N)
+  rw [snellStoppingTimeFrom_zero] at h
+  rw [integral_congr_ae h, integral_condExp (𝒢.le 0)]
+
+/-- **Optimality of the first meeting time** (Peskir–Shiryaev, Theorem 1.2, part (1.1.11) with
+`n = 0`). For a strongly adapted, integrable reward on a finite measure space and every
+stopping time `τ ≤ N`, `E[G τ] ≤ E[G τ*]`; hence `τ*` is optimal and the value
+`sup_{τ ≤ N} E[G τ]` equals `E[S 0]`. -/
+theorem snellStoppingTime_optimal [IsFiniteMeasure μ]
+    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
+    (hτ : IsStoppingTime 𝒢 τ) (hbdd : ∀ ω, τ ω ≤ N) :
+    μ[stoppedValue G τ] ≤
+      μ[stoppedValue G (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))] := by
+  rw [integral_stoppedValue_snellStoppingTime hG hint]
+  exact integral_stoppedValue_le_integral_snellEnvelope_zero hG hint hτ hbdd
+
+/-- **The Snell envelope stopped at the first meeting time is a martingale** (Peskir–Shiryaev,
+Theorem 1.2, part (1.1.14) with `n = 0`). For a strongly adapted, integrable reward on a finite
+measure space, `(S (k ∧ τ*))_k` is a martingale with respect to `𝒢`. -/
+theorem martingale_stoppedProcess_snellEnvelope [IsFiniteMeasure μ]
+    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) :
+    Martingale (stoppedProcess (snellEnvelope 𝒢 μ G N)
+      (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))) 𝒢 μ := by
+  set S := snellEnvelope 𝒢 μ G N with hSdef
+  set π : Ω → WithTop ℕ := fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ) with hπdef
+  have hπ : IsStoppingTime 𝒢 π := isStoppingTime_snellStoppingTime hG
+  have hSint : ∀ k, Integrable (S k) μ := integrable_snellEnvelope hint
+  have hSadp : StronglyAdapted 𝒢 S := fun k => stronglyMeasurable_snellEnvelope hG k
+  have hMint : ∀ i, Integrable (stoppedProcess S π i) μ := integrable_stoppedProcess hπ hSint
+  refine martingale_of_setIntegral_eq_succ (hSadp.stoppedProcess_of_discrete hπ) hMint
+    fun i s hs => ?_
+  set A : Set Ω := {ω | (i : WithTop ℕ) < π ω} with hAdef
+  have hA : MeasurableSet[𝒢 i] A := by
+    have := (hπ i).compl
+    simpa [hAdef, Set.compl_ofPred, not_le] using this
+  have hdiff : stoppedProcess S π (i + 1) =
+      stoppedProcess S π i + A.indicator (S (i + 1) - S i) := by
+    funext ω
+    by_cases h : (i : WithTop ℕ) < π ω
+    · have hiτ : i < snellStoppingTime 𝒢 μ G N ω := WithTop.coe_lt_coe.mp h
+      rw [stoppedProcess_eq_of_le (u := S) (τ := π) (i := i + 1)
+          (WithTop.coe_le_coe.mpr (Nat.succ_le_of_lt hiτ)),
+        Pi.add_apply, stoppedProcess_eq_of_le (u := S) (τ := π) (i := i) h.le,
+        Set.indicator_of_mem (show ω ∈ A from h)]
+      simp
+    · have hτi : snellStoppingTime 𝒢 μ G N ω ≤ i :=
+        WithTop.coe_le_coe.mp (le_of_not_gt h)
+      rw [stoppedProcess_eq_of_ge (u := S) (τ := π) (i := i + 1)
+          (WithTop.coe_le_coe.mpr (hτi.trans (Nat.le_succ i))),
+        Pi.add_apply, stoppedProcess_eq_of_ge (u := S) (τ := π) (i := i)
+          (WithTop.coe_le_coe.mpr hτi),
+        Set.indicator_of_notMem (show ω ∉ A from h)]
+      simp
+  have hsA : MeasurableSet[𝒢 i] (s ∩ A) := hs.inter hA
+  rw [hdiff, integral_add' (hMint i).integrableOn
+    (((hSint _).sub (hSint _)).indicator (𝒢.le _ _ hA)).integrableOn,
+    setIntegral_indicator (𝒢.le _ _ hA), left_eq_add]
+  refine setIntegral_snellEnvelope_succ_sub_eq_zero hint hsA fun ω hω => ⟨Nat.zero_le i, ?_⟩
+  simpa [hAdef, hπdef, snellStoppingTimeFrom_zero] using hω.2
+
+/-- **The first meeting time is the smallest optimal stopping time** (Peskir–Shiryaev,
+Theorem 1.2, part (1.1.12) with `n = 0`). For a strongly adapted, integrable reward on a finite
+measure space, if a stopping time `τ ≤ N` is optimal, `E[G τ*] ≤ E[G τ]`, then `τ* ≤ τ` almost
+everywhere. -/
+theorem snellStoppingTime_le_of_optimal [IsFiniteMeasure μ]
+    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
+    (hτ : IsStoppingTime 𝒢 τ) (hbdd : ∀ ω, τ ω ≤ N)
+    (hopt : μ[stoppedValue G (fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ))] ≤
+      μ[stoppedValue G τ]) :
+    ∀ᵐ ω ∂μ, (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ) ≤ τ ω := by
+  set S := snellEnvelope 𝒢 μ G N with hSdef
+  have hS := supermartingale_snellEnvelope (N := N) hG hint
+  have hSint : ∀ k, Integrable (S k) μ := integrable_snellEnvelope hint
+  have hiS := integrable_stoppedValue ℕ hτ hSint hbdd
+  have hiG := integrable_stoppedValue ℕ hτ hint hbdd
+  have hnonneg : 0 ≤ stoppedValue S τ - stoppedValue G τ := fun ω => by
+    simp only [Pi.sub_apply, Pi.zero_apply, sub_nonneg]
+    exact le_snellEnvelope (untopA_le_of_le (hbdd ω)) ω
+  have hzero : ∫ ω, (stoppedValue S τ - stoppedValue G τ) ω ∂μ = 0 := by
+    refine le_antisymm ?_ (integral_nonneg hnonneg)
+    rw [integral_sub' hiS hiG]
+    have h1 := hS.expected_stoppedValue_le hτ hbdd
+    have h2 := integral_stoppedValue_snellStoppingTime (N := N) hG hint
+    linarith
+  have hae := (integral_eq_zero_iff_of_nonneg hnonneg (hiS.sub hiG)).mp hzero
+  filter_upwards [hae] with ω hω
+  have hkN := untopA_le_of_le (hbdd ω)
+  have hτω : τ ω = ((τ ω).untopA : WithTop ℕ) := by
+    have : τ ω ≠ ⊤ := fun h => by simpa [h] using hbdd ω
+    lift τ ω to ℕ using this with k
+    rfl
+  have heq : S (τ ω).untopA ω = G (τ ω).untopA ω := by
+    simpa [stoppedValue, sub_eq_zero] using hω
+  have hle : snellStoppingTime 𝒢 μ G N ω ≤ (τ ω).untopA :=
+    hittingBtwn_le_of_mem (u := fun k ω => snellEnvelope 𝒢 μ G N k ω - G k ω) (s := {0})
+      (Nat.zero_le _) hkN (Set.mem_singleton_iff.mpr (sub_eq_zero.mpr heq))
+  rw [hτω]
+  exact_mod_cast hle
+
+/-- **The Snell envelope dominates every conditional stopped reward** (Peskir–Shiryaev,
+Theorem 1.2, (1.1.9)). For a strongly adapted, integrable reward on a finite measure space,
+`n ≤ N` and every stopping time `τ` with `n ≤ τ ≤ N`, `E[G τ | 𝒢 n] ≤ S n` almost everywhere. -/
+theorem condExp_stoppedValue_le_snellEnvelope [IsFiniteMeasure μ]
+    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) {τ : Ω → WithTop ℕ}
+    (hτ : IsStoppingTime 𝒢 τ) (hnτ : ∀ ω, (n : WithTop ℕ) ≤ τ ω) (hbdd : ∀ ω, τ ω ≤ N) :
+    μ[stoppedValue G τ | 𝒢 n] ≤ᵐ[μ] snellEnvelope 𝒢 μ G N n := by
+  have hS := supermartingale_snellEnvelope (N := N) hG hint
+  have hc : IsStoppingTime 𝒢 (fun _ : Ω => ((n : ℕ) : ℕ∞)) := isStoppingTime_const 𝒢 n
+  have h := hS.condExp_stoppedValue_le_stoppedValue hc hτ hnτ hbdd
+  rw [IsStoppingTime.measurableSpace_const] at h
+  have hmono : μ[stoppedValue G τ | 𝒢 n] ≤ᵐ[μ]
+      μ[stoppedValue (snellEnvelope 𝒢 μ G N) τ | 𝒢 n] :=
+    condExp_mono (integrable_stoppedValue ℕ hτ hint hbdd)
+      (integrable_stoppedValue ℕ hτ (integrable_snellEnvelope hint) hbdd)
+      (Eventually.of_forall fun ω => le_snellEnvelope (untopA_le_of_le (hbdd ω)) ω)
+  filter_upwards [hmono, h] with ω h1 h2
+  exact h1.trans (by simpa [stoppedValue] using h2)
+
+/-- **The first meeting time from `n` on attains the envelope conditionally** (Peskir–Shiryaev,
+Theorem 1.2, (1.1.10)). For a strongly adapted, integrable reward on a finite measure space and
+`n ≤ N`, `S n = E[G τₙ | 𝒢 n]` almost everywhere, where `τₙ` is the first time in `[n, N]` at
+which `S = G`. -/
+theorem snellEnvelope_ae_eq_condExp_stoppedValue [IsFiniteMeasure μ]
+    (hG : StronglyAdapted 𝒢 G) (hint : ∀ k, Integrable (G k) μ) (hn : n ≤ N) :
+    snellEnvelope 𝒢 μ G N n =ᵐ[μ]
+      μ[stoppedValue G (fun ω => (snellStoppingTimeFrom 𝒢 μ G N n ω : WithTop ℕ)) | 𝒢 n] :=
+  snellEnvelope_ae_eq_condExp_stoppedValue_aux hG hint hn
 
 end MeasureTheory
