@@ -5,3 +5,4 @@
 - [Scalar linear decay via the Lyapunov criterion](abs-le-exp-neg-mul.md)
 - [Lyapunov's direct method, exponential decay of the state](norm-sub-le-of-lyapunov.md)
 - [Sublevel invariance](maps-to-sublevel-of-lyapunov.md)
+- [Trapping and volume decay in the Lorenz system](trapping-and-volume-decay-in-the-lorenz-system/README.md)

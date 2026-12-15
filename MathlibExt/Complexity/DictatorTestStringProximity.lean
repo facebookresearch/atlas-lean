@@ -44,8 +44,9 @@ differs from a word of $C$ on at most an $\varepsilon$ fraction of coordinates. 
 $2^{2^n}$ bits.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.2, Theorem 7.16, pp. 181–182.
-This is the reduction from the supplied tester; it does not construct that tester anew. -/
+May 2021 edition, Theorem 7.16, pp. 181–182, states a three-query proximity system of length
+$2^{2^n}$ and rejection rate $.001$ for any class of $n$-bit strings. The parameterized
+implication from the stated hypotheses on a supplied tester is proved here. -/
 theorem dictator_test_string_proximity {n : ℕ} [NeZero n] (C : Set (Fin n → Bool))
     {R : Type*} [Fintype R] (query : R → Fin 3 → (Fin n → Bool) → Bool)
     (judge : R → (Fin 3 → Bool) → Bool) :
