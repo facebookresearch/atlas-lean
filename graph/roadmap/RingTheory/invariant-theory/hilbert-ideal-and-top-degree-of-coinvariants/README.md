@@ -25,9 +25,7 @@ Kill the positive-degree invariants in the polynomial ring of a finite-dimension
 
 ## Related results
 
-- [The fixed subring of a group action](https://github.com/facebookresearch/atlas-lean/blob/d5e5adcbbd57c59eeab234ee7d9bb6ab2bb4464a/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/fixed-subring.md) is the ring supplying the generators of the Hilbert ideal in the polynomial case.
-- [Cosets act by automorphisms on the fixed subring](https://github.com/facebookresearch/atlas-lean/blob/e7563680a74ed85d88f2729cbc26a8c1a8fa41ff/graph/roadmap/RingTheory/invariant-theory/quotient-actions-on-fixed-rings/cosets-act-on-the-fixed-ring.md) is relevant when bounding the degree by the index of a normal subgroup.
-- [Faithful action with the prescribed fixed base](https://github.com/facebookresearch/atlas-lean/blob/25e64440bc6ad1f17f677f57724930cac0aeee1c/graph/roadmap/RingTheory/invariant-theory/faithful-actions-and-invariant-fraction-fields/fixed-base-action.md) distinguishes faithfulness on a ring from a condition also prescribing its fixed scalars.
+- [The fixed subring of a group action](../invariants-of-finite-groups/fixed-subring.md) is the ring supplying the generators of the Hilbert ideal in the polynomial case.
 - [Poincaré series of the invariant ring](../poincar-series-of-modular-invariant-rings/poincare-series.md) records graded pieces of the invariant ring, rather than the last nonzero piece of the coinvariant quotient.
 
 ## Sources

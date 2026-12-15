@@ -8,6 +8,7 @@ Its generators are homogeneous invariant polynomials of positive degree, but the
 
 ## Depends on
 
+- [The fixed subring of a group action](../invariants-of-finite-groups/fixed-subring.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Ideal of a ring](../../commutative-rings/ideal.md)
 - [Action of a monoid or a group on a set](../../../GroupTheory/permutation-groups/group-actions/group-action.md), for the underlying action of $G$.
@@ -23,7 +24,6 @@ The remaining prerequisites are the action by linear automorphisms on the dual, 
 
 ## Related results
 
-- [The fixed subring of a group action](https://github.com/facebookresearch/atlas-lean/blob/d5e5adcbbd57c59eeab234ee7d9bb6ab2bb4464a/graph/roadmap/RingTheory/invariant-theory/invariants-of-finite-groups/fixed-subring.md), for the fixed subring before taking its positive-degree part.
 - [Invariant polynomial of a matrix group](../finiteness-of-rings-of-invariants/is-invariant.md), for the complex matrix-group setting.
 - [Homogeneous component of the invariant ring](../poincar-series-of-modular-invariant-rings/invariant-component.md), for homogeneous invariants over a prime field.
 

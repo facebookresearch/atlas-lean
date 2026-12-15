@@ -21,10 +21,6 @@ The group, field and representation are fixed while the number of copies increas
 
 Restrict to a subgroup of order $p$ and then to the two-dimensional indecomposable submodule used in the proof. The explicit top-degree computation for copies of that cyclic-group module is a further input, not a formula asserted for every faithful representation.
 
-## Related results
-
-- [Faithful action with the prescribed fixed base](https://github.com/facebookresearch/atlas-lean/blob/25e64440bc6ad1f17f677f57724930cac0aeee1c/graph/roadmap/RingTheory/invariant-theory/faithful-actions-and-invariant-fraction-fields/fixed-base-action.md), for comparison: the present hypothesis is injectivity of the representation, not an assertion prescribing a fixed scalar ring.
-
 ## Sources
 
 - M. Kohls and M. Sezer, [*On the Top Degree of Coinvariants*](https://arxiv.org/pdf/1211.1876v2), arXiv:1211.1876v2 (12 November 2012), §3, Theorem 8, p. 5 and proof on pp. 5–6. Published in *International Mathematics Research Notices* 2014, 6079–6093.

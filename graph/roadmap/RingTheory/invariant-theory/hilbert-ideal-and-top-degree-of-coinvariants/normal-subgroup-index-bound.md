@@ -23,10 +23,6 @@ Here $d_H(V)$ uses the restricted action. The characteristic condition concerns 
 
 Proposition 3 applies the stable-ideal power containment of Lemma 2 to the positive-degree ideal of the subgroup invariant ring, with quotient group acting. The denominator condition is exactly invertibility of that quotient group’s order.
 
-## Related results
-
-- [Cosets act by automorphisms on the fixed subring](https://github.com/facebookresearch/atlas-lean/blob/e7563680a74ed85d88f2729cbc26a8c1a8fa41ff/graph/roadmap/RingTheory/invariant-theory/quotient-actions-on-fixed-rings/cosets-act-on-the-fixed-ring.md), for the quotient action used in this proof.
-
 ## Sources
 
 - M. Kohls and M. Sezer, [*On the Top Degree of Coinvariants*](https://arxiv.org/pdf/1211.1876v2), arXiv:1211.1876v2 (12 November 2012), §2, Proposition 3 and proof, p. 4; Lemma 2, p. 3, is the cited proof input. Published in *International Mathematics Research Notices* 2014, 6079–6093.
