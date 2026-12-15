@@ -168,20 +168,20 @@ from pathlib import Path
 from types import SimpleNamespace
 
 if __package__:
-    from ..website import check_blueprint_site as site_check
     from . import generate_wiki as wiki
     from . import graph_folder
     from ..landing import merged_list as listing
+    from . import page_markup
     from . import sync_wiki as sync
 else:
-    # The site's check and the list of merges live in scripts/website/ and scripts/landing/.
-    for _folder in ("website", "landing"):
+    # The list of merges lives in scripts/landing/.
+    for _folder in ("landing",):
         if str(Path(__file__).resolve().parents[1] / _folder) not in sys.path:
             sys.path.append(str(Path(__file__).resolve().parents[1] / _folder))
-    import check_blueprint_site as site_check
     import generate_wiki as wiki
     import graph_folder
     import merged_list as listing
+    import page_markup
     import sync_wiki as sync
 
 TAXONOMY_PATH = "scripts/taxonomy.json"
@@ -2060,21 +2060,40 @@ class Folder:
     before: int
 
 
-def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
-    """How many articles each article of *commit*'s roadmap that contains any directly contains, with the limit
-    autoform audit sets for it (`overfull-container`), by its path from the roadmap. They are counted as Autoform's
-    graph loader counts them (autoform_cli.graph._discover_nodes and _article_parents): the articles are the roadmap's
-    regular `.md` files, hidden ones aside; an article's parent is the README.md of its own folder or of the nearest
-    folder above it, and a README.md's that of the nearest folder above its own. So a subfolder with a README.md counts
-    once, and the pages of a subfolder without one count in the folder above. The limits are autoform audit's own
-    (autoform_cli.audit): one for the roadmap's own README.md when it contains only folder pages, one for a
-    `navigation: module` page and one for any other. A page's navigation is read as the graph loader reads it: from its
-    annotations only (autoform_cli.annotations.read_links: each key's first value, in the links files' order), since
-    its frontmatter holds no facts, in any case, and none on a page that names a declaration."""
+@dataclass(frozen=True)
+class Level:
+    """A level of the project map wider than it shows at once (map_levels): its folder page, by path from the
+    roadmap, how many parts the map draws directly below it, the most it shows at one level, and how many it drew on
+    the commit the batch was made on."""
+    page: str
+    count: int
+    limit: int
+    before: int
+
+
+#: roadmap_articles' answers, by checkout and tree, the last few: make and verify read the commit and its base twice
+#: each, for the folders' sizes and the map's levels.
+_ARTICLES: dict[tuple[str, str], tuple] = {}
+
+
+def roadmap_articles(commit: str) -> tuple[dict[str, str], dict[str, str | None], dict[str, list[str]],
+                                           dict[str, str | None]]:
+    """The articles of *commit*'s roadmap as Autoform's graph loader finds them (autoform_cli.graph._discover_nodes
+    and _article_parents): each one's page, by path from the roadmap, by its node id; each one's parent; the articles
+    each directly contains; and the navigation of each folder page and of each article that contains any. The
+    articles are the roadmap's regular `.md` files, hidden ones aside; an article's parent is the README.md of its own
+    folder or of the nearest folder above it, and a README.md's that of the nearest folder above its own. So a
+    subfolder with a README.md counts once, and the pages of a subfolder without one count in the folder above. A
+    page's navigation is read as the graph loader reads it: from its annotations only
+    (autoform_cli.annotations.read_links: each key's first value, in the links files' order), since its frontmatter
+    holds no facts, in any case, and none on a page that names a declaration. Each call gets copies of its own, so a
+    caller that changes one leaves the next call's as read."""
     from autoform_cli.annotations import read_links
-    from autoform_cli.audit import _MAX_DIRECT_CHILDREN, _MAX_MODULE_CHILDREN, _MAX_ROOT_CHILDREN
     from autoform_cli.graph import _article_parents, _node_id, _normalize_value
 
+    key = (str(wiki.ROOT), git("rev-parse", "--verify", f"{seen(commit)}^{{tree}}").decode().strip())
+    if key in _ARTICLES:
+        return _copied(_ARTICLES[key])
     root = Path("/roadmap")
     paths: dict[str, str] = {}
     for entry in git("ls-tree", "-r", "-z", "--full-tree", seen(commit), "--", roadmap_path()).split(b"\0"):
@@ -2091,11 +2110,38 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
     for node, parent in parents.items():
         if parent is not None:
             children.setdefault(parent, []).append(node)
+    read = set(children) | {node for node, path in paths.items() if path == "README.md" or path.endswith("/README.md")}
     with tempfile.TemporaryDirectory(prefix="atlas-batch-folders-") as folder:
         blueprint = Path(folder).resolve() / vault()
         sync.extract_tree(seen(commit), blueprint.parent, lambda path: path.startswith(f"{links_folder()}/"))
-        spots = {node: blueprint / "roadmap" / paths[node] for node in children}
+        spots = {node: blueprint / "roadmap" / paths[node] for node in read}
         links = read_links(blueprint, {spot: node for node, spot in spots.items()})
+    navigation: dict[str, str | None] = {}
+    for node in read:
+        facts = (links.facts.get(spots[node]) if links is not None else None) or {}
+        value, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
+        navigation[node] = None if problem or "declaration" in facts else value
+    _ARTICLES[key] = paths, parents, children, navigation
+    while len(_ARTICLES) > 4:
+        del _ARTICLES[next(iter(_ARTICLES))]
+    return _copied(_ARTICLES[key])
+
+
+def _copied(read: tuple) -> tuple:
+    """roadmap_articles' answer, copied: its mappings and its lists of contained articles."""
+    paths, parents, children, navigation = read
+    return dict(paths), dict(parents), {node: list(contained) for node, contained in children.items()}, dict(navigation)
+
+
+def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
+    """How many articles each article of *commit*'s roadmap that contains any directly contains, with the limit
+    autoform audit sets for it (`overfull-container`), by its path from the roadmap. They are counted as Autoform's
+    graph loader counts them (roadmap_articles). The limits are autoform audit's own (autoform_cli.audit): one for the
+    roadmap's own README.md when it contains only folder pages, one for a `navigation: module` page and one for any
+    other."""
+    from autoform_cli.audit import _MAX_DIRECT_CHILDREN, _MAX_MODULE_CHILDREN, _MAX_ROOT_CHILDREN
+
+    paths, parents, children, navigation = roadmap_articles(commit)
     sizes = {}
     for node, contained in children.items():
         page = paths[node]
@@ -2103,13 +2149,29 @@ def folder_sizes(commit: str) -> dict[str, tuple[int, int]]:
                                                                 for child in contained):
             sizes[page] = (len(contained), _MAX_ROOT_CHILDREN)
             continue
-        facts = (links.facts.get(spots[node]) if links is not None else None) or {}
-        navigation, problem = _normalize_value(node, 0, "navigation", facts.get("navigation", "topic"))
-        navigation = None if problem else navigation
-        if "declaration" in facts:
-            navigation = None
-        sizes[page] = (len(contained), _MAX_MODULE_CHILDREN if navigation == "module" else _MAX_DIRECT_CHILDREN)
+        sizes[page] = (len(contained), _MAX_MODULE_CHILDREN if navigation[node] == "module" else _MAX_DIRECT_CHILDREN)
     return sizes
+
+
+def map_levels(commit: str) -> dict[str, int]:
+    """How many parts the project map draws directly below each folder page of *commit*'s roadmap that is a part of
+    it, by its path from the roadmap, counted from the folder pages and their navigation (roadmap_articles) as
+    autoform audit counts them for `map-overwide` (autoform_cli.map_levels.map_widths)."""
+    from autoform_cli.map_levels import map_widths
+
+    paths, parents, _, navigation = roadmap_articles(commit)
+    folders = {node for node, path in paths.items() if path == "README.md" or path.endswith("/README.md")}
+    widths = map_widths({node: parents[node] if parents[node] in folders else None for node in folders},
+                        {node: navigation.get(node) for node in folders})
+    return {paths[node]: count for node, count in widths.items()}
+
+
+def code_span(text: str) -> str:
+    """*text* as a Markdown code span, its fence one backtick longer than any run of backticks in it (CommonMark), and
+    padded when it starts or ends with one, so that a path holding a backtick still shows as written."""
+    fence = "`" * (max((len(run) for run in re.findall(r"`+", text)), default=0) + 1)
+    pad = " " if text.startswith("`") or text.endswith("`") else ""
+    return f"{fence}{pad}{text}{pad}{fence}"
 
 
 def overfull_folders(head: str, commit: str) -> list[Folder]:
@@ -2121,6 +2183,21 @@ def overfull_folders(head: str, commit: str) -> list[Folder]:
         old, old_limit = before.get(page, (0, limit))
         if count > limit and (old <= old_limit or count > old):
             found.append(Folder(page, count, limit, old))
+    return found
+
+
+def overwide_levels(head: str, commit: str) -> list[Level]:
+    """The levels of the project map that the batch *commit*, made on *head*, leaves wider than the map shows at one
+    level (map_levels, autoform_cli.map_levels.GROUP_LIMIT parts): those it takes past it, and those past it already
+    that it adds parts to. The map shows their parts in generated groups, titled as pages of the level."""
+    from autoform_cli.map_levels import GROUP_LIMIT
+
+    before = map_levels(head)
+    found = []
+    for page, count in sorted(map_levels(commit).items()):
+        old = before.get(page, 0)
+        if count > GROUP_LIMIT and (old <= GROUP_LIMIT or count > old):
+            found.append(Level(page, count, GROUP_LIMIT, old))
     return found
 
 
@@ -3103,8 +3180,9 @@ def check_trail(commit: str, chain: list[tuple[str, str]]) -> None:
             # part of why, which trail_problem reports alone.
             raise BatchError(f"{link} is a trailing merge across the move: it merges {onto}, whose wiki is in "
                              f"{graph_folder.at(onto, run=git)}/, into {ours}, whose wiki is in "
-                             f"{graph_folder.at(ours, run=git)}/; refresh the batch onto main instead (`python3 "
-                             "scripts/graph/graph_batch.py refresh`), which writes it in main's folder")
+                             f"{graph_folder.at(ours, run=git)}/; replace that trailing merge with a refresh of the "
+                             "batch onto main (`python3 scripts/graph/graph_batch.py refresh`), which writes it in "
+                             "main's folder")
         _, tree, conflicted = merge_tree(ours, onto)
         if others := [path for path in conflicted if not TRAIL_PATHS.fullmatch(path)]:
             raise BatchError(f"git cannot merge {listed(others)} when {link} merges {onto} into {ours}, which a "
@@ -3504,7 +3582,7 @@ def page_title(text: str) -> str | None:
 def math_findings(text: str) -> tuple[list[str], list[str]]:
     """What the site shows of math on the page whose Markdown is *text*: the page as Autoform publishes it
     (sync_wiki.published), rendered with the site's Markdown (sync_wiki.renderer) and read as the site's own check reads
-    the built page (check_blueprint_site's PageParser), outside code and math: for each run of text that holds a math
+    the built page (page_markup's PageParser), outside code and math: for each run of text that holds a math
     delimiter that does not pair, as that check finds it (unpaired_delimiters), which fails the site's build, and for
     each other that holds a math span that opens or closes on a space (SPACED_MATH, or SPACED_OPEN when the `$` that
     would close it opens the math that follows), which the site shows as typed, the start of that run, as the check
@@ -3516,7 +3594,7 @@ def math_findings(text: str) -> tuple[list[str], list[str]]:
         title = page_title(text)
         if title is None or "$" not in title or (shown := sync.published(f"# {title}\n")) is None:
             return [], []
-    parser = site_check.PageParser()
+    parser = page_markup.PageParser()
     parser.feed(sync.renderer().reset().convert(shown))
     parser.close()
     unpaired = parser.unpaired_delimiters()
@@ -3528,9 +3606,9 @@ def math_findings(text: str) -> tuple[list[str], list[str]]:
         else:
             runs.append(item)
     spaced = [shown for at, run in enumerate(runs) if isinstance(run, str)
-              and (SPACED_MATH.search(plain := site_check.ESCAPED.sub(site_check.LITERAL_DOLLAR, run))
+              and (SPACED_MATH.search(plain := page_markup.ESCAPED.sub(page_markup.LITERAL_DOLLAR, run))
                    or at + 1 < len(runs) and runs[at + 1] is None and SPACED_OPEN.search(plain))
-              and (shown := " ".join(run.replace(site_check.LITERAL_DOLLAR, "$").split())[:120]) not in unpaired]
+              and (shown := " ".join(run.replace(page_markup.LITERAL_DOLLAR, "$").split())[:120]) not in unpaired]
     return unpaired, spaced
 
 
@@ -3718,12 +3796,14 @@ def make(options) -> int:
     commit = commit_of("HEAD")
     print(f"Committed the batch as {commit}.", flush=True)
     folders = overfull_folders(head, commit)
+    levels = overwide_levels(head, commit)
     try:
         rebase = split_conflicts(head, commit, links.released)
     except (BatchError, sync.GitError, subprocess.CalledProcessError) as error:
         raise BatchError(f"trying each split pull request's merge with the batch failed: {error}; `git reset --hard "
                          "HEAD^` takes the commit away") from None
-    text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders, rebase=rebase)
+    text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders, levels=levels,
+                    rebase=rebase)
     if too_long(text) and links.left:
         # Past the bound with every list at its shortest: the pages an earlier batch left the same way are counted.
         try:
@@ -3735,12 +3815,12 @@ def make(options) -> int:
         for note in notes:
             print(f"note: {note}", file=sys.stderr, flush=True)
         text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders,
-                        rebase=rebase)
+                        levels=levels, rebase=rebase)
         if too_long(text):
             # Past the bound even so: every page left for an editor by its id, on a line for each kind of reason.
             links.compact = True
             text = describe(commit, base, head, plan, report, report_sections(output), links, folders=folders,
-                            rebase=rebase)
+                            levels=levels, rebase=rebase)
     if problem := body_problem(text):
         raise BatchError(f"{problem}; `git reset --hard HEAD^` takes the commit away")
     try:
@@ -3752,6 +3832,9 @@ def make(options) -> int:
     if folders:
         print(f"The batch takes {len(folders)} folders past autoform audit's size limit, or adds to them while they "
               "are past it already: the description gives them for an editor.")
+    if levels:
+        print(f"The batch leaves {len(levels)} levels of the project map wider than it shows at one level: the "
+              "description gives them for an editor.")
     for item in links.released:
         if item.article in rebase:
             sys.stdout.flush()
@@ -3765,7 +3848,7 @@ def make(options) -> int:
         print(f"The description counts {len(links.earlier)} planned pages that earlier batches left for an editor the "
               "same way under those batches, to stay within GitHub's limit: `verify` prints them.")
     if text != describe(commit, base, head, plan, report, report_sections(output), links, full=True, folders=folders,
-                        rebase=rebase):
+                        levels=levels, rebase=rebase):
         print(f"The description gives its longest lists in short form, to stay within GitHub's limit ({size(text)} "
               "bytes): `verify` prints them in full.")
     return 0
@@ -4035,7 +4118,7 @@ COMPACT_FORM = ("Past the bound even so, each page is given by its article id an
 
 def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dict,
              sections: dict[str, list[str]], links: LinkPlan | None = None, full: bool = False,
-             folders: list[Folder] = (), rebase: list[str] = ()) -> Description:
+             folders: list[Folder] = (), levels: list[Level] = (), rebase: list[str] = ()) -> Description:
     """A description for the batch's pull request, in Markdown. Every value in it is the repository's, a description's
     line that parse_place checked, an article id of a `Graph:` line, which ARTICLE matched, or a release that
     release_plan applied: a planned page's article id, a pull request's number and declarations the batch withheld.
@@ -4088,6 +4171,9 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
                      f"commit's `{WITHHELD_TRAILER}:` trailers record.")
     if folders:
         lines.append(f"- {len(folders)} folders left past `autoform audit`'s size limit, for an editor to regroup.")
+    if levels:
+        lines.append(f"- {len(levels)} levels of the project map left wider than it shows at one level, for an editor "
+                     "to nest.")
     lines.append("")
     # Each list: its forms, its lines in full and then those that stand for it in a description too long for GitHub,
     # each shorter than the one before, with whether it keeps every entry; and whether it gives way only once no other
@@ -4204,7 +4290,8 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
     if plan.unplaced:
         part("New modules left unplaced", [
             "Nothing placed them: they had no `Place:` line and took no placed module's declarations, or the notes "
-            "below say why not. Placing one is a graph pull request that moves its pages; for one with no pages, in a "
+            "below say why not. Placing one is a graph pull request that moves its pages (`regroup_folder.py place`, "
+            "from a reviewed plan); for one with no pages, in a "
             "folder with no subject, it also runs the whole-project sync, which writes them "
             "([Maintaining the graph](docs/graph/maintaining.md)):", ""],
             [f"- `{module}`: " + (f"in `{subject}/not-yet-classified/`" if subject else
@@ -4229,15 +4316,31 @@ def describe(commit: str, base: str, head: str, plan: PlacementPlan, report: dic
             "(`overfull-container`), or adds to them while they are past it already, counted as Autoform counts them. "
             "A batch is exactly what `make` writes, so an editor regroups each in a graph pull request "
             "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):", ""],
-            [f"- `{folder.page}`: {folder.count} articles, past its limit of {folder.limit} ({folder.before} before)"
-             for folder in folders],
+            [f"- {code_span(folder.page)}: {folder.count} articles, past its limit of {folder.limit} "
+             f"({folder.before} before)" for folder in folders],
             [f"The batch takes these {len(folders)} folders past the number of articles `autoform audit` allows "
              "directly in one, or adds to them while they are past it already: an editor regroups each in a graph pull "
              "request ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)). A line a folder gives how many "
              "articles it holds directly, its limit and how many it held before, too many to say in full here: "
-             f"{pointer}", ""] + [f"- `{folder.page}`: {folder.count}, limit {folder.limit}, {folder.before} before"
-                                  for folder in folders],
+             f"{pointer}", ""] + [f"- {code_span(folder.page)}: {folder.count}, limit {folder.limit}, "
+                                  f"{folder.before} before" for folder in folders],
             f"{len(folders)} folders past Autoform's size limit, too many to list here:", keep=1)
+    if levels:
+        part("Map levels wider than the map shows", [
+            "The batch leaves these levels of the project map with more parts directly below them than the map shows "
+            "at one level, or adds parts to them while they are past it already, counted as `autoform audit` counts "
+            "them (`map-overwide`). The map shows their parts in generated groups titled as pages of the level, so an "
+            "editor nests some of them in new folders in a graph pull request "
+            "([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)):", ""],
+            [f"- {code_span(level.page)}: {level.count} parts, past the map's {level.limit} ({level.before} before)"
+             for level in levels],
+            [f"The batch leaves these {len(levels)} levels of the project map wider than the map shows at one level, "
+             "or adds parts to them while they are past it already: an editor nests some of their parts in new folders "
+             "in a graph pull request ([Graph-sync batches](docs/graph/maintaining.md#graph-sync-batches)). A line a "
+             "level gives how many parts it holds and how many it held before, too many to say in full here: "
+             f"{pointer}", ""] + [f"- {code_span(level.page)}: {level.count}, {level.before} before"
+                                  for level in levels],
+            f"{len(levels)} map levels wider than the map shows, too many to list here:", keep=1)
     if unrecorded:
         part("Pages to check", ["Their declaration's docstring changed, and no pull request recorded the new digest:",
                                 ""], ["```text"] + unrecorded + ["```"],
@@ -4418,11 +4521,12 @@ def run_verify(options) -> int:
     # What the reviewer reads: recomputed here, not taken from the pull request's description, which can be edited.
     report, sections = verdict.made
     folders = overfull_folders(verdict.through, commit)
+    levels = overwide_levels(verdict.through, commit)
     rebase = split_conflicts(verdict.through, commit, verdict.links.released)
     whole = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links, full=True,
-                     folders=folders, rebase=rebase)
+                     folders=folders, levels=levels, rebase=rebase)
     text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
-                    folders=folders, rebase=rebase)
+                    folders=folders, levels=levels, rebase=rebase)
     if too_long(text) and verdict.links.left:
         # As make does it: past the bound still, the pages an earlier batch left the same way are counted under it.
         try:
@@ -4438,12 +4542,12 @@ def run_verify(options) -> int:
         for note in notes:
             print(f"note: {note}", file=sys.stderr, flush=True)
         text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
-                        folders=folders, rebase=rebase)
+                        folders=folders, levels=levels, rebase=rebase)
         if too_long(text):
             # As make does it: past the bound even so, every page left for an editor by its id, a line a kind.
             verdict.links.compact = True
             text = describe(commit, verdict.base, verdict.through, verdict.plan, report, sections, verdict.links,
-                            folders=folders, rebase=rebase)
+                            folders=folders, levels=levels, rebase=rebase)
     print("\nWhat the batch does, as verify recomputes it from main, every list in full (read this, not the pull "
           "request's description):\n")
     print(whole)

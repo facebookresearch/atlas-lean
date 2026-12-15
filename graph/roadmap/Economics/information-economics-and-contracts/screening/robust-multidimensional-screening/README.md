@@ -2,6 +2,15 @@
 
 A principal screens an agent whose preferences are additively separable across several components. She knows the distribution of each component of the agent's type but not how the components are correlated, and evaluates each mechanism by its worst-case expected revenue over all joint distributions with these marginals. Then screening each component separately, with its own optimal mechanism, is worst-case optimal: bundling cannot guarantee more.
 
+- [Screening environment](screening-environment.md)
+- [Expected utility in a screening environment](expected-utility.md)
+- [Mechanism of a screening environment](is-mechanism.md)
+- [Optimal revenue of a screening problem](optimal-revenue.md)
+- [Optimal mechanism of a screening problem](is-optimal-mechanism.md)
+- [Joint distributions with given marginals](marginal-set.md)
+- [Worst-case revenue in joint screening](worst-case-revenue.md)
+- [Joint screening environment](joint-environment.md)
+- [Mechanism of the joint environment](is-joint-mechanism.md)
 - [Joint screening with known marginals](joint-screening-with-known-marginals.md)
 - [Separate screening is worst-case optimal](separate-screening-is-worst-case-optimal.md)
 - [Generalized virtual values bound the profit of a screening mechanism](generalized-virtual-values-bound-the-profit-of-a-screening-mechanism.md)

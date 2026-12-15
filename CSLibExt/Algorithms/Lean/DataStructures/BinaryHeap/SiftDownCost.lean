@@ -127,58 +127,77 @@ decreasing_by
   have := smallerChild_gt a i c hcanonical
   omega
 
+/-- **Induction along sift-down.** Let $P$ be a predicate on pairs of an array $a$ over a
+linearly ordered type and an index $i$. Suppose $P(a, i)$ holds whenever $i$ has no smaller
+child in $a$, and that $P(a, i)$ holds whenever $c$ is the smaller child of $i$ in $a$ (so
+$c < |a|$ and $i < |a|$) and $P$ holds for the array obtained from $a$ by swapping the entries at
+$i$ and $c$, at index $c$. Then $P(a, i)$ holds for every array $a$ and every index $i$. -/
+private theorem siftDown_induction {α : Type u} [LinearOrder α]
+    {motive : Array α → Nat → Prop}
+    (no_child : ∀ a i, smallerChild a i = none → motive a i)
+    (child : ∀ a i c, smallerChild a i = some c → ∀ (hc : c < a.size)
+      (hi : i < a.size), motive (a.swap i c hi hc) c → motive a i)
+    (a : Array α) (i : Nat) : motive a i := by
+  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
+  | ind n ih =>
+    cases hchild : smallerChild a i with
+    | none => exact no_child a i hchild
+    | some c =>
+      have hc := smallerChild_valid a i c hchild
+      have hi := (smallerChild_gt a i c hchild).trans hc
+      have hdec : (a.swap i c hi hc).size - c < n := by
+        simp only [Array.size_swap]
+        rw [← hm]
+        have := smallerChild_gt a i c hchild
+        omega
+      exact child a i c hchild hc hi (ih _ hdec (a.swap i c hi hc) c rfl)
+
+/-- **Unfolding timed sift-down at a node with a child.** Let $a$ be an array over a linearly
+ordered type, $i$ an index and $c$ the smaller child of $i$ in $a$, with $c < |a|$ and
+$i < |a|$. If $a_c < a_i$, timed sift-down from $i$ returns the result of timed sift-down from
+$c$ in the array obtained from $a$ by swapping the entries at $i$ and $c$, at the cost of child
+selection, plus $(1, 0)$, plus $(0, 1)$, plus the cost of that recursive call. Otherwise it
+returns $a$ at the cost of child selection plus $(1, 0)$. -/
+private theorem siftDown_of_smallerChild_some {α : Type u} [LinearOrder α]
+    (a : Array α) (i c : Nat) (hchild : smallerChild a i = some c) (hc : c < a.size)
+    (hi : i < a.size) :
+    siftDown a i =
+      if a[c] < a[i] then
+        ⟨(siftDown (a.swap i c hi hc) c).ret, (timedSmallerChild a i).time +
+          ((1, 0) + ((0, 1) + (siftDown (a.swap i c hi hc) c).time))⟩
+      else ⟨a, (timedSmallerChild a i).time + (1, 0)⟩ := by
+  rw [siftDown]
+  dsimp only
+  split
+  · rename_i hnone
+    rw [← ret_timedSmallerChild, hnone] at hchild
+    cases hchild
+  · rename_i d hd
+    rw [← ret_timedSmallerChild, hd] at hchild
+    cases hchild
+    split <;> simp_all
+
 /-- **Timed sift-down returns the sift-down result.** For every array $a$ over a linearly
 ordered type and every index $i$, the array returned by timed sift-down from $i$, with its
 cost discarded, equals the array returned by sift-down from $i$. -/
 theorem ret_siftDown {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
     (siftDown a i).ret = Cslib.Algorithms.Lean.siftDown a i := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
+  induction a, i using siftDown_induction with
+  | no_child a i hn =>
     rw [siftDown, Cslib.Algorithms.Lean.siftDown]
     dsimp only
     split
-    · rename_i hnone
-      have hn : smallerChild a i = none := (ret_timedSmallerChild a i).symm.trans hnone
-      split
+    · split
       · rfl
       · rename_i c hs
         simp only [hn] at hs
         cases hs
     · rename_i c hselected
-      have hchild : smallerChild a i = some c :=
-        (ret_timedSmallerChild a i).symm.trans hselected
-      dsimp only
-      simp only [ret_bind]
-      split
-      · have hc := smallerChild_valid a i c hchild
-        have hi := (smallerChild_gt a i c hchild).trans hc
-        have hdec : (a.swap i c hi hc).size - c < n := by
-          simp only [Array.size_swap]
-          rw [← hm]
-          have := smallerChild_gt a i c hchild
-          omega
-        have hih := ih _ hdec (a.swap i c hi hc) c rfl
-        simp only [ret_bind]
-        split
-        · rename_i hn
-          simp only [hchild] at hn
-          cases hn
-        · rename_i d hd
-          have hcd : some c = some d := hchild.symm.trans hd
-          cases hcd
-          split
-          · exact hih
-          · contradiction
-      · split
-        · rename_i hn
-          simp only [hchild] at hn
-          cases hn
-        · rename_i d hd
-          have hcd : some c = some d := hchild.symm.trans hd
-          cases hcd
-          split
-          · contradiction
-          · rfl
+      rw [ret_timedSmallerChild, hn] at hselected
+      cases hselected
+  | child a i c hchild hc hi ih =>
+    rw [siftDown_of_smallerChild_some a i c hchild hc hi, Cslib.Algorithms.Lean.siftDown]
+    split <;> split <;> simp_all
 
 /-- **Cost of child selection.** Let $a$ be an array over a linearly ordered type and $i$ an
 index, and count cost as the pair (value comparisons, array swaps). The timed child selection at
@@ -213,95 +232,6 @@ theorem time_timedSmallerChild_of_none {α : Type u} [LinearOrder α]
     · contradiction
     · rfl
 
-/-- **Sift-down performs at most one swap per remaining level.** Write $|a|$ for the size of an
-array $a$, and let $\ell(n) = \lfloor \log_2 n \rfloor$ for $n \ge 1$ and $\ell(0) = 0$. For
-every array $a$ over a linearly ordered type and every index $i$, the number of array swaps
-counted by timed sift-down from $i$ is at most $\max(0, \ell(|a|) - \ell(i+1))$. -/
-theorem siftDown_swaps_le {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
-    (siftDown a i).time.2 ≤ Nat.log2 a.size - Nat.log2 (i + 1) := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
-    rw [siftDown]
-    dsimp only
-    split
-    · rename_i hnone
-      have hn : smallerChild a i = none := (ret_timedSmallerChild a i).symm.trans hnone
-      rw [time_timedSmallerChild_of_none a i hn]
-      simp
-    · rename_i c hselected
-      have hchild : smallerChild a i = some c :=
-        (ret_timedSmallerChild a i).symm.trans hselected
-      have hs : (timedSmallerChild a i).time.2 = 0 := by
-        rw [time_timedSmallerChild]
-        split <;> rfl
-      dsimp only
-      simp only [time_bind]
-      split
-      · have hc := smallerChild_valid a i c hchild
-        have hi := (smallerChild_gt a i c hchild).trans hc
-        have hdec : (a.swap i c hi hc).size - c < n := by
-          simp only [Array.size_swap]
-          rw [← hm]
-          have := smallerChild_gt a i c hchild
-          omega
-        have hb := ih _ hdec (a.swap i c hi hc) c rfl
-        have hd := log2_smallerChild_add_one a i c hchild
-        have hn := log2_smallerChild_le_size a i c hchild
-        simp [hs] at hb ⊢
-        omega
-      · simp [hs]
-
-/-- **Sift-down makes at most two comparisons per remaining level.** Write $|a|$ for the size
-of an array $a$, and let $\ell(n) = \lfloor \log_2 n \rfloor$ for $n \ge 1$ and $\ell(0) = 0$.
-For every array $a$ over a linearly ordered type and every index $i$, the number of value
-comparisons counted by timed sift-down from $i$ is at most $2 \max(0, \ell(|a|) - \ell(i+1))$. -/
-theorem siftDown_comparisons_le {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
-    (siftDown a i).time.1 ≤ 2 * (Nat.log2 a.size - Nat.log2 (i + 1)) := by
-  induction hm : a.size - i using Nat.strong_induction_on generalizing a i with
-  | ind n ih =>
-    rw [siftDown]
-    dsimp only
-    split
-    · rename_i hnone
-      have hn : smallerChild a i = none := (ret_timedSmallerChild a i).symm.trans hnone
-      rw [time_timedSmallerChild_of_none a i hn]
-      simp
-    · rename_i c hselected
-      have hchild : smallerChild a i = some c :=
-        (ret_timedSmallerChild a i).symm.trans hselected
-      have hs : (timedSmallerChild a i).time.1 ≤ 1 := by
-        rw [time_timedSmallerChild]
-        split <;> simp
-      have hd := log2_smallerChild_add_one a i c hchild
-      have hn := log2_smallerChild_le_size a i c hchild
-      dsimp only
-      simp only [time_bind]
-      split
-      · have hc := smallerChild_valid a i c hchild
-        have hi := (smallerChild_gt a i c hchild).trans hc
-        have hdec : (a.swap i c hi hc).size - c < n := by
-          simp only [Array.size_swap]
-          rw [← hm]
-          have := smallerChild_gt a i c hchild
-          omega
-        have hb := ih _ hdec (a.swap i c hi hc) c rfl
-        simp at hb ⊢
-        omega
-      · simp
-        omega
-
-/-- **Total sift-down cost is at most three per remaining level.** Write $|a|$ for the size of
-an array $a$, and let $\ell(n) = \lfloor \log_2 n \rfloor$ for $n \ge 1$ and $\ell(0) = 0$.
-For every array $a$ over a linearly ordered type and every index $i$, the number of value
-comparisons plus the number of array swaps counted by timed sift-down from $i$ is at most
-$3 \max(0, \ell(|a|) - \ell(i+1))$. -/
-theorem siftDown_time_le {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
-    (siftDown a i).time.1 + (siftDown a i).time.2 ≤
-      3 * (Nat.log2 a.size - Nat.log2 (i + 1)) := by
-  have hc := siftDown_comparisons_le a i
-  have hs := siftDown_swaps_le a i
-  omega
-
 /-- **Sift-down from a node without children costs nothing.** Let $a$ be an array over a
 linearly ordered type and $i$ an index. If the smaller-child selection at $i$ in $a$ returns no
 child, then sift-down from $i$, with cost counted as the pair (value comparisons, array swaps),
@@ -317,6 +247,63 @@ theorem time_siftDown_of_smallerChild_none {α : Type u} [LinearOrder α]
     have hc : smallerChild a i = some c := (ret_timedSmallerChild a i).symm.trans hs
     rw [hchild] at hc
     cases hc
+
+/-- **Sift-down performs at most one swap per remaining level.** Write $|a|$ for the size of an
+array $a$, and let $\ell(n) = \lfloor \log_2 n \rfloor$ for $n \ge 1$ and $\ell(0) = 0$. For
+every array $a$ over a linearly ordered type and every index $i$, the number of array swaps
+counted by timed sift-down from $i$ is at most $\max(0, \ell(|a|) - \ell(i+1))$. -/
+theorem siftDown_swaps_le {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
+    (siftDown a i).time.2 ≤ Nat.log2 a.size - Nat.log2 (i + 1) := by
+  induction a, i using siftDown_induction with
+  | no_child a i hn =>
+    rw [time_siftDown_of_smallerChild_none a i hn]
+    simp
+  | child a i c hchild hc hi ih =>
+    have hs : (timedSmallerChild a i).time.2 = 0 := by
+      rw [time_timedSmallerChild]
+      split <;> rfl
+    rw [siftDown_of_smallerChild_some a i c hchild hc hi]
+    split
+    · have hd := log2_smallerChild_add_one a i c hchild
+      have hn := log2_smallerChild_le_size a i c hchild
+      simp [hs] at ih ⊢
+      omega
+    · simp [hs]
+
+/-- **Sift-down makes at most two comparisons per remaining level.** Write $|a|$ for the size
+of an array $a$, and let $\ell(n) = \lfloor \log_2 n \rfloor$ for $n \ge 1$ and $\ell(0) = 0$.
+For every array $a$ over a linearly ordered type and every index $i$, the number of value
+comparisons counted by timed sift-down from $i$ is at most $2 \max(0, \ell(|a|) - \ell(i+1))$. -/
+theorem siftDown_comparisons_le {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
+    (siftDown a i).time.1 ≤ 2 * (Nat.log2 a.size - Nat.log2 (i + 1)) := by
+  induction a, i using siftDown_induction with
+  | no_child a i hn =>
+    rw [time_siftDown_of_smallerChild_none a i hn]
+    simp
+  | child a i c hchild hc hi ih =>
+    have hs : (timedSmallerChild a i).time.1 ≤ 1 := by
+      rw [time_timedSmallerChild]
+      split <;> simp
+    have hd := log2_smallerChild_add_one a i c hchild
+    have hn := log2_smallerChild_le_size a i c hchild
+    rw [siftDown_of_smallerChild_some a i c hchild hc hi]
+    split
+    · simp at ih ⊢
+      omega
+    · simp
+      omega
+
+/-- **Total sift-down cost is at most three per remaining level.** Write $|a|$ for the size of
+an array $a$, and let $\ell(n) = \lfloor \log_2 n \rfloor$ for $n \ge 1$ and $\ell(0) = 0$.
+For every array $a$ over a linearly ordered type and every index $i$, the number of value
+comparisons plus the number of array swaps counted by timed sift-down from $i$ is at most
+$3 \max(0, \ell(|a|) - \ell(i+1))$. -/
+theorem siftDown_time_le {α : Type u} [LinearOrder α] (a : Array α) (i : Nat) :
+    (siftDown a i).time.1 + (siftDown a i).time.2 ≤
+      3 * (Nat.log2 a.size - Nat.log2 (i + 1)) := by
+  have hc := siftDown_comparisons_le a i
+  have hs := siftDown_swaps_le a i
+  omega
 
 /-- **Sift-down from a leaf costs nothing.** Let $a$ be an array over a linearly ordered type,
 of size $|a|$, and let $i$ be an index with $|a| \le 2i+1$, so that the left child of $i$ is not
