@@ -46,22 +46,23 @@ identities between them, and does not by itself give smoothness.
 - [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md),
   for the finiteness theorem, on which the comparison theorem for the cohomology of completions
   rests
+- [First comparison theorem for coherent cohomology and completion](first-comparison-theorem-for-coherent-cohomology-and-completion.md)
+- [Existence theorem for projective morphisms](existence-theorem-for-projective-morphisms.md)
+- [Algebraization of proper closed formal subschemes](algebraization-of-proper-closed-formal-subschemes.md)
 
 ## Expansion
 
-A good expansion has pages for: the comparison theorem for the cohomology of the completion of a
-coherent sheaf (EGA III, §4); the existence theorem for projective morphisms (§5.2); the lemmas
-(5.3.1)–(5.3.4) and the end of the proof (5.3.5), through Chow's lemma and noetherian induction;
-Corollary (5.1.8) on closed subschemes, from which Theorem (5.4.1) follows by algebraizing the graph
-of a formal morphism; and Theorem (5.4.5), proved by embedding $\mathfrak{X}$ in a projective space
-by lifted sections of a power of $\mathcal{L}$ and algebraizing the coherent ideal of its image.
-
-A good expansion also states and links:
-
-- formal schemes, formal completions and coherent sheaves on them (EGA I, chapter 0, §7, and chapter
-  I, §10), and the adic thickenings $X \times_S \operatorname{Spec}(A / I^{n+1})$ (stated in the
-  project as `AlgebraicGeometry.adicThickening`,
-  MathlibExt/AlgebraicGeometry/AdicThickening.lean:61–63), for the statement
+1. Prove Lemme (5.3.1) (EGA III, §5.3).
+2. Prove Lemme (5.3.2) (EGA III, §5.3).
+3. Prove Lemme (5.3.3) (EGA III, §5.3).
+4. Prove Lemme (5.3.4) (EGA III, §5.3).
+5. Prove the existence equivalence in item (1) by Chow's lemma and noetherian
+   induction (EGA III, 5.3.5).
+6. Define formal schemes (EGA I, chapter I, §10).
+7. Define formal completion along the closed fibre using the
+   [adic thickenings of a scheme over an affine base](../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/adic-thickenings-of-a-scheme-over-an-affine-base/adic-thickening.md)
+   (EGA I, 10.8).
+8. Define coherent modules on formal schemes (EGA I, chapter I, §10).
 
 ## Sources
 

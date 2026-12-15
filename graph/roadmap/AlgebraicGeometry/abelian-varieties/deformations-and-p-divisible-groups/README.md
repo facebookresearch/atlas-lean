@@ -14,4 +14,7 @@ proper schemes algebraize uniquely.
 - [Grothendieck–Messing deformation theorem](grothendieck-messing-theorem.md)
 - [Crystalline nature of the de Rham cohomology of abelian schemes](crystalline-nature-of-the-de-rham-cohomology-of-abelian-schemes.md)
 - [Deformations of abelian schemes](deformations-of-abelian-schemes.md)
+- [First comparison theorem for coherent cohomology and completion](first-comparison-theorem-for-coherent-cohomology-and-completion.md)
+- [Existence theorem for projective morphisms](existence-theorem-for-projective-morphisms.md)
+- [Algebraization of proper closed formal subschemes](algebraization-of-proper-closed-formal-subschemes.md)
 - [Grothendieck's existence theorem](grothendieck-existence-theorem.md)
