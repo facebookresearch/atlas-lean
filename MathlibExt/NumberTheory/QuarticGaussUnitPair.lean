@@ -87,7 +87,7 @@ private lemma jac {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) :
   apply Finset.sum_congr rfl; intro i _; rw [← Finset.sum_filter]; simp [cnt, nsmul_eq_mul]
 private lemma idx (a : F) (ha : a ≠ 0) : (5 : F) ^ ix a = (a ^ ((13 - 1) / 4))⁻¹ :=
   (by decide +kernel : ∀ a : F, a ≠ 0 → (5 : F) ^ ix a = (a ^ ((13 - 1) / 4))⁻¹) a ha
-private lemma radical [CharZero K] {w : K} (hw : IsPrimitiveRoot w 4) {ψ : AddChar F K} (hp
+private lemma radical {w : K} (hw : IsPrimitiveRoot w 4) {ψ : AddChar F K} (hp
     : ψ.IsPrimitive) :
     gaussSum (chi hw) ψ ^ 4 = (3 + 2 * w) * (3 - 2 * w) ^ 3 ∧ (3 + 2 * w) * (3 - 2 * w) ^ 3
         = 65 - 156 * w := by
@@ -287,7 +287,7 @@ private lemma jac {w : K} (hw : IsPrimitiveRoot w 4) {k : ℕ} (hk : k ≠ 0) :
   apply Finset.sum_congr rfl; intro i _; rw [← Finset.sum_filter]; simp [cnt, nsmul_eq_mul]
 private lemma idx (a : F) (ha : a ≠ 0) : (13 : F) ^ ix a = (a ^ ((17 - 1) / 4))⁻¹ :=
   (by decide +kernel : ∀ a : F, a ≠ 0 → (13 : F) ^ ix a = (a ^ ((17 - 1) / 4))⁻¹) a ha
-private lemma radical [CharZero K] {w : K} (hw : IsPrimitiveRoot w 4) {ψ : AddChar F K} (hp
+private lemma radical {w : K} (hw : IsPrimitiveRoot w 4) {ψ : AddChar F K} (hp
     : ψ.IsPrimitive) :
     gaussSum (chi hw) ψ ^ 4 = -((4 + w) * (4 - w) ^ 3) ∧ -((4 + w) * (4 - w) ^ 3) = -255 +
         136 * w := by

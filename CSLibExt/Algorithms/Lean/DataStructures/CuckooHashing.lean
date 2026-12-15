@@ -111,6 +111,7 @@ copies of the same pair are allowed.
 public def KeyDet (table : CuckooHashing K V m h1 h2) : Prop :=
   ∀ (key : K) (v₁ v₂ : V), Stored table key v₁ → Stored table key v₂ → v₁ = v₂
 
+omit [DecidableEq K] in
 private theorem get_set (slots : Vector (Option (K × V)) m) (i j : Fin m)
     (a : Option (K × V)) :
     (slots.set i.val a i.isLt).get j = if i = j then a else slots.get j := by
@@ -128,6 +129,7 @@ private theorem get_set_ne (slots : Vector (Option (K × V)) m) (i j : Fin m)
     (slots.set i.val a i.isLt).get j = slots.get j := by
   simp [get_set, different]
 
+omit [DecidableEq K] in
 private theorem get_replicate (i : Fin m) :
     (Vector.replicate m (none : Option (K × V))).get i = none := by
   change (Vector.replicate m (none : Option (K × V)))[i.val] = none
@@ -517,6 +519,7 @@ public theorem lookup_sound (table : CuckooHashing K V m h1 h2) (key : K) (value
               exact Or.inr ⟨h2 key, by rw [second, same₂, hv]⟩
             · simp [lookup, first, second, same, same₂] at found
 
+omit [DecidableEq K] in
 private theorem stored_at_hash (table : CuckooHashing K V m h1 h2) (valid : Valid table)
     (key : K) (value : V) (stored : Stored table key value) :
     table.table1.get (h1 key) = some (key, value) ∨
