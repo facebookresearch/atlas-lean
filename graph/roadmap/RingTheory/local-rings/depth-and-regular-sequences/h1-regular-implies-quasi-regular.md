@@ -13,7 +13,6 @@ then $f_1, \ldots, f_r$ is $M$-quasi-regular.
 
 ## Expansion
 
-- Define $M$-$H_1$-regular sequences (Stacks Tag 062E).
 - Define $M$-quasi-regular sequences (Stacks Tag 061P).
 - Prove that $M$-$H_1$-regularity of $f_1, \ldots, f_{r-1}, f$ and of $f_1, \ldots, f_{r-1}, g$ gives it for $f_1, \ldots, f_{r-1}, fg$ (Stacks Tag 062G).
 - Prove that $M$-$H_1$-regularity is preserved under flat base change (Stacks Tag 062H).
