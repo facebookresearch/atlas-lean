@@ -19,7 +19,8 @@ For a generalized current $J_d = \sum_{y<z} d(y,z) J_T(y,z)$ with nonzero mean r
 ## Expansion
 
 1. The large deviation principle for the empirical currents alone, obtained by contraction from the [joint principle for the empirical measure and current](joint-large-deviations-of-empirical-measure-and-current.md) for finite chains, and the identification of its rate function with the contracted rate function $I(j) = \inf_p I(p, j)$ of [Current Rate](current-fluctuation-bound/current-rate.md).
-2. The identification of the scaled variance $V_d$ with $1 / I''(j_d^\pi)$ for the rate function of the generalized current, from a source that proves it (the source above asserts it on p. 2 of arXiv:1512.02212v3: "the current's variance is obtained from the rate function as $I''(j_d^\pi) = 1/\mathrm{Var}(j_d)$"). With the [curvature form](current-fluctuation-bound/uncertainty-relation.md) this gives the relation $V_d\, \Sigma^\pi \ge 2 (j_d^\pi)^2$.
+2. The identification of the scaled variance $V_d$ with $1 / I''(j_d^\pi)$ for the rate function of the generalized current, from a source that proves it (the source above asserts it on p. 2 of arXiv:1512.02212v3: "the current's variance is obtained from the rate function as $I''(j_d^\pi) = 1/\mathrm{Var}(j_d)$"). Under the hypotheses of the [curvature form](current-fluctuation-bound/uncertainty-relation.md) (a nonzero stationary current on every edge of positive rate, and its differentiability hypotheses), this gives the relation $V_d\, \Sigma^\pi \ge 2 (j_d^\pi)^2$.
+3. Chains with an edge of positive rate whose stationary current is zero, which the module's setting excludes: a settling source for the relation, or for the per-edge bound on the current rate function, without that hypothesis. Gingrich et al. state no convention for such edges; their Eq. (3) divides by $j^\pi(y, z)^2$.
 
 ## Sources
 
