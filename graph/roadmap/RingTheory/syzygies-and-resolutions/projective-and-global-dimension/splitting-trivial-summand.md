@@ -7,7 +7,7 @@ $$
 $$
 
 be a complex of finite [free $R$-modules](../../../LinearAlgebra/bases-and-dimension/free-module.md), where each $n_j$ is a nonnegative integer (with $R^0 = 0$)
-and each $\varphi_j$ is an $R$-linear map. If, for some $i$, some matrix coefficient of the map
+and each $\varphi_j$ is an [$R$-linear map](../../../Algebra/modules/linear-map.md). If, for some $i$, some matrix coefficient of the map
 $\varphi_i$ is invertible in $R$, then the displayed complex is isomorphic, as a complex, to the
 direct sum of the complex
 
@@ -22,6 +22,7 @@ identity map.
 
 - [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Linear map](../../../Algebra/modules/linear-map.md)
 
 ## Proof depends on
 

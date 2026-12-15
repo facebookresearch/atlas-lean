@@ -6,7 +6,7 @@ $$
 0 \to R^{n_e} \to R^{n_{e-1}} \to \cdots \to R^{n_0}
 $$
 
-be a complex of finite free $R$-modules with maps $\varphi_i : R^{n_i} \to R^{n_{i-1}}$, where $e$
+be a complex of finite [free $R$-modules](../../../LinearAlgebra/bases-and-dimension/free-module.md) with maps $\varphi_i : R^{n_i} \to R^{n_{i-1}}$, where $e$
 and each $n_j$ are nonnegative integers. For a map $\varphi : R^m \to R^n$ of finite free $R$-modules:
 
 - The *rank* of $\varphi$ is the maximal $r$ such that $\wedge^r \varphi : \wedge^r R^m \to \wedge^r R^n$ is nonzero.
@@ -24,6 +24,7 @@ The following are equivalent:
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Regular sequence on a module](../../local-rings/regular-sequence.md)
+- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on
 
