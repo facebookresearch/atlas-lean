@@ -9,7 +9,7 @@ Let $G$ be a locally compact second countable group and let $\Gamma$ be a [latti
 
 ## Expansion
 
-- Prove the statement from the definition of relative isometric ergodicity (Bader–Furman, Section 2, Proposition 2.2(iv)).
+- Define Lebesgue $G$-spaces for a locally compact second countable group $G$ (used without definition in Bader–Furman, Section 2).
 
 ## Sources
 
