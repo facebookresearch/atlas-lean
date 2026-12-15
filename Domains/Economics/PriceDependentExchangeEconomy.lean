@@ -8,12 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Economics.Consumer.BudgetSet
 public import Domains.Economics.ExchangeEquilibriumExistence
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Matrix.Mul
+
+/-!
+# Exchange economy with price-dependent preferences
+
+Finitely many agents share `l` goods; each has a consumption set, an endowment and a
+preference correspondence that may depend on the whole allocation and on prices.
+`freeDisposalWalrasianEquilibrium` is the free disposal Walrasian equilibrium of He and
+Yannelis.
+
+## References
+
+* W. He and N. C. Yannelis, "Existence of Walrasian equilibria with discontinuous, non-ordered,
+  interdependent and price-dependent preferences", Economic Theory 61(3):497–513, 2016,
+  Section 4.
+-/
 
 @[expose] public section
 
@@ -60,7 +74,7 @@ discontinuous, non-ordered, interdependent and price-dependent preferences",
 Economic Theory 61(3):497–513, 2016, https://doi.org/10.1007/s00199-015-0875-x,
 Section 4, the exchange economy, the budget sets, footnote 11 and the definition
 of a free disposal Walrasian equilibrium (pp. 504–505). -/
-def_wanted freeDisposalWalrasianEquilibrium (I : Type*) [Fintype I] (l : ℕ)
+def freeDisposalWalrasianEquilibrium (I : Type*) [Fintype I] (l : ℕ)
     (E : ExchangeEconomy I l) :
     { Eq : (Fin l → ℝ) → (I → Fin l → ℝ) → Prop //
       ∀ p x, Eq p x ↔
@@ -68,6 +82,13 @@ def_wanted freeDisposalWalrasianEquilibrium (I : Type*) [Fintype I] (l : ℕ)
         (∀ i, x i ∈ E.consumptionSet i) ∧
         (∀ i, x i ∈ budget E i p) ∧
         (∀ i, psi E i p x = ∅) ∧
-        ∑ i, x i ≤ ∑ i, E.endowment i }
+        ∑ i, x i ≤ ∑ i, E.endowment i } :=
+  ⟨fun p x =>
+      p ∈ MathlibExt.Economics.ExchangeEquilibriumExistence.priceSimplex (Fin l) ∧
+      (∀ i, x i ∈ E.consumptionSet i) ∧
+      (∀ i, x i ∈ budget E i p) ∧
+      (∀ i, psi E i p x = ∅) ∧
+      ∑ i, x i ≤ ∑ i, E.endowment i,
+    fun _ _ => Iff.rfl⟩
 
 end WantedExt.Economics.PriceDependentExchangeEconomyWanted
