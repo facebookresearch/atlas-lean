@@ -1,6 +1,6 @@
 # Finite products of simple algebras are semisimple
 
-Let $F$ be a [field](../../../rings-and-fields/field.md), let $r\ge1$ be an integer, and let $A_1,\ldots,A_r$ be [associative rings with identity](../../../rings-and-fields/ring-with-identity.md) containing $F$ in their centres and [finite-dimensional over $F$](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md). Suppose that each $A_i$ is [simple](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md). Set $A=\prod_{i=1}^{r}A_i$. Then $A$ is semisimple: every left [$A$-module](../../module.md) of finite dimension over $F$, including the zero module, is isomorphic to a direct sum of [simple left $A$-modules](../../simple-module.md), allowing the empty direct sum.
+Let $F$ be a [field](../../../rings-and-fields/field.md), let $r\ge1$ be an integer, and let $A_1,\ldots,A_r$ be [associative rings with identity](../../../rings-and-fields/ring-with-identity.md) containing $F$ in their centres and [finite-dimensional over $F$](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md). Suppose that each $A_i$ is [simple](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md). Set $A=\prod_{i=1}^{r}A_i$. Then $A$ is [semisimple](../../simple-and-semisimple-modules/semisimple-ring.md).
 
 ## Depends on
 
@@ -8,8 +8,7 @@ Let $F$ be a [field](../../../rings-and-fields/field.md), let $r\ge1$ be an inte
 - [Ring with identity](../../../rings-and-fields/ring-with-identity.md)
 - [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Simplicity of a ring and its two-sided ideals](../../../associative-algebras/simple-and-semisimple-rings/simple-ring.md)
-- [Module over a semiring](../../module.md)
-- [Simple module over a ring](../../simple-module.md)
+- [Semisimplicity of the left regular module](../../simple-and-semisimple-modules/semisimple-ring.md)
 
 ## Proof depends on
 
@@ -17,10 +16,8 @@ None.
 
 ## Expansion
 
-1. Prove that every simple $F$-algebra is semisimple (Proposition 7.26, p. 111).
-2. Prove that every $A$-module is a quotient of a direct sum of copies of the left regular module ${}_A A$ (p. 108).
-3. Prove that the minimal left ideals of each simple factor, regarded inside $A$, are simple $A$-submodules whose sum is ${}_A A$ (Example 7.33, p. 112).
-4. Prove the passage from this sum to semisimplicity of the regular module and its module quotients used in Example 7.33, p. 112.
+- Prove that every simple $F$-algebra is semisimple (Milne, Proposition 7.26, p. 111).
+- Prove that every left $A$-module of finite dimension over $F$ is a quotient of a direct sum of copies of ${}_AA$, the algebra $A$ acting on itself by left multiplication (stated without proof in Milne, p. 108).
 
 ## Sources
 

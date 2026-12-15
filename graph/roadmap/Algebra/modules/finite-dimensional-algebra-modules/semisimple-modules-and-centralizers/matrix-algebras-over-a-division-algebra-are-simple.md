@@ -13,10 +13,6 @@ Let $F$ be a [field](../../../rings-and-fields/field.md), let $D$ be an [associa
 
 None.
 
-## Expansion
-
-Prove that a two-sided ideal containing a nonzero matrix contains every matrix unit and equals $M_n(D)$, using the matrix-unit argument in Example 7.19(a), p. 108.
-
 ## Sources
 
 Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01, Chapter 7, conventions on p. 101, Example 7.18 and Example 7.19(a), p. 108.
