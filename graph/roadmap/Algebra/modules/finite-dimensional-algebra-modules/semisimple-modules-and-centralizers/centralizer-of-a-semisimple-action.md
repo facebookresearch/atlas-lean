@@ -11,11 +11,19 @@ Let $V$ be a vector space of finite dimension over a field $F$ and let $A$ be a 
 
 ## Proof depends on
 
+- [Schur’s lemma for the endomorphism ring of a simple module](../../simple-and-semisimple-modules/schur-endomorphisms.md)
 - [Block matrices of homomorphisms between finite direct sums of modules](block-matrices-of-module-homomorphisms.md)
+- [Matrix algebras over a division algebra are simple](matrix-algebras-over-a-division-algebra-are-simple.md)
+- [Finite products of simple algebras are semisimple](finite-products-of-simple-algebras-are-semisimple.md)
 
 ## Expansion
 
-Attach Schur's lemma for finite-dimensional algebras over a field, simplicity of matrices over a division algebra, and semisimplicity of finite products of simple algebras (Examples 7.19(a), 7.33 and Lemma 7.24).
+1. Prove that the centralizer is $\operatorname{End}_A(V)$ and that a semisimple $V$ has a finite decomposition into sums of copies of pairwise nonisomorphic simple $A$-modules, as used in the proof of Theorem 7.35, p. 113.
+2. Prove that $\operatorname{Hom}_A(S_j,S_i)=0$ for nonisomorphic simple modules $S_i$ and $S_j$, as used in the proof of Theorem 7.35, p. 113.
+3. Prove that each $\operatorname{End}_A(S_i)$ has the finite-dimensional $F$-algebra structure required by Lemma 7.24 and Example 7.19(a) (pp. 110 and 108), and apply the block-matrix identifications (31) and (32), p. 113.
+4. Prove that every simple $F$-algebra is semisimple (Proposition 7.26, p. 111).
+5. Prove that every module is a quotient of a direct sum of copies of the regular module (p. 108).
+6. Resolve the case $V=0$ against the convention that an $F$-algebra contains $F$ in its centre (p. 101) and the product conclusion of Theorem 7.35, p. 113.
 
 ## Sources
 
