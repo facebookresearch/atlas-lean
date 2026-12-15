@@ -56,8 +56,6 @@ steps, see [Construction of the Cassels–Tate pairing](README.md).
 This page is still to be completed. A good expansion states and links, each with a source that states it, at the
 places $v \notin T$:
 
-- the points of $A[m]$ over $K_v^{\mathrm{un}}$, for an integer $m$ prime to the residue characteristic of $v$, for the
-  choice of $\beta_v$ in $A(K_v^{\mathrm{un}})$;
 - multiplication by $m$ on $A(K_v^{\mathrm{un}})$, for the choice of $Q_v$ in $A(K_v^{\mathrm{un}})$.
 
 ## Depends on
@@ -77,6 +75,7 @@ places $v \notin T$:
 - [The Cassels–Tate pairing does not depend on the choices](independence-of-the-choices-in-the-cassels-tate-pairing.md)
 - [The Cassels–Tate pairing does not depend on m](independence-of-m-in-the-cassels-tate-pairing.md)
 - [Places of good reduction](../selmer-and-shafarevich-tate-groups/places-of-good-reduction.md), for $H^1(G_v/I_v, A(K_v^{\mathrm{un}})) = 0$ at a place $v \notin T$
+- [Néron–Ogg–Shafarevich criterion for abelian varieties, easy direction: ℓ-power torsion](../../../../AlgebraicGeometry/abelian-varieties/good-reduction-l-power-torsion-unramified.md), for the points of $A[m]$ over $K_v^{\mathrm{un}}$ at a place $v \notin T$, for the choice of $\beta_v$ in $A(K_v^{\mathrm{un}})$
 - [Local class field theory: cohomology and the existence theorem](../../../p-adic-numbers/local-class-field-theory-cohomology.md), for $\hat H^r(\operatorname{Gal}(L'_w/K_v), U_{L'_w}) = 0$ for a finite unramified extension (its item 1), which kills $\bar c_v$ for $v \notin T$
 
 ## Sources

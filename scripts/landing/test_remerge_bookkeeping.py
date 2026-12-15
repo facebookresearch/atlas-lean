@@ -744,15 +744,15 @@ class RemergeTests(unittest.TestCase):
     def test_a_head_that_changes_what_the_script_runs_is_refused(self) -> None:
         for path, text in (("scripts/graph/sync_wiki.py", "\nraise SystemExit(0)\n"),
                            ("scripts/sync_helper.py", "\nprint('the head runs')\n"),
-                           ("website/mkdocs.yml", "markdown_extensions:\n  - toc\n"),
+                           ("scripts/graph/site_markdown.yml", "  - toc\n"),
                            (".gitattributes", "*.lean filter=lfs diff=lfs merge=lfs -text\n"),
                            ("MathlibExt/.gitattributes", "*.lean filter=lfs\n"),
                            (".lfsconfig", "[lfs]\n\turl = https://lfs.example.invalid/\n"),
                            (".gitmodules", "[submodule \"x\"]\n\tpath = x\n\turl = https://example.invalid/x\n")):
             with self.subTest(path=path):
                 repo = Fixture(self.temp / path.replace("/", "-"))
-                main_files = {"website/mkdocs.yml": "site_name: test\n", "scripts/graph/sync_wiki.py": SYNC_WITH_HELPER,
-                              "scripts/sync_helper.py": SYNC_HELPER}
+                main_files = {"scripts/graph/site_markdown.yml": "markdown_extensions:\n  - tables\n",
+                              "scripts/graph/sync_wiki.py": SYNC_WITH_HELPER, "scripts/sync_helper.py": SYNC_HELPER}
                 self.links_conflict(repo, base=main_files, head={path: main_files.get(path, "") + text})
                 status, report = self.run_script(repo=repo)
                 self.assertEqual(status, rb.EXIT_REFUSED, report.get("reason"))
@@ -791,10 +791,8 @@ class RemergeTests(unittest.TestCase):
         if real:
             (repo.root / "scripts" / "graph").mkdir(exist_ok=True)
             for script in ("sync_wiki.py", "generate_wiki.py", "card_moves.py", "extract_v2_lean_dependencies.py",
-                           "graph_folder.py"):
+                           "graph_folder.py", "site_markdown.yml"):
                 shutil.copy(SCRIPTS / "graph" / script, repo.root / "scripts" / "graph" / script)
-            (repo.root / "website").mkdir(exist_ok=True)
-            shutil.copy(SCRIPTS.parent / "website" / "mkdocs.yml", repo.root / "website" / "mkdocs.yml")
         else:
             repo.write("scripts/graph/sync_wiki.py", FAKE_SYNC)
         versions = pages or {"README.md": (base, head, main)}
@@ -1037,6 +1035,18 @@ class RemergeTests(unittest.TestCase):
 
 
 class UnitTests(unittest.TestCase):
+    def test_the_graph_check_leaves_out_what_cis_check_of_the_graph_leaves_out(self) -> None:
+        # CI's `check the graph` checks out the repository without the folders its sparse checkout excludes; the check
+        # here moves the same folders aside, so that their Lean files stay out of the Lean index as they do in CI.
+        text = (SCRIPTS.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        graph = text.split("\n  graph:\n", 1)[1].split("\n  changes:\n", 1)[0]
+        sparse = graph.split("          sparse-checkout: |\n", 1)[1]
+        sparse = sparse.split("\n          sparse-checkout-cone-mode", 1)[0]
+        left_out = [line.strip().removeprefix("!/").removesuffix("/") for line in sparse.splitlines()
+                    if line.strip().startswith("!/")]
+        self.assertEqual(left_out, ["autoform"])
+        self.assertEqual([name for name in left_out if name not in rb.GRAPH_CHECK_EXCLUDES], [])
+
     def test_the_child_environment_keeps_no_credential(self) -> None:
         parent = {"PATH": "/usr/bin", "HOME": "/nonexistent/home", "LANG": "C.UTF-8", "LC_ALL": "C", "GH_TOKEN": "x",
                   "GITHUB_TOKEN": "x", "GH_HOST": "x", "GITHUB_ACTIONS": "true", "SSH_AUTH_SOCK": "x",
