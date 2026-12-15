@@ -20,18 +20,6 @@ where $\delta\phi$ is the coboundary of $\phi$.
 - [Quasimorphism and defect](quasimorphism-and-defect.md)
 - [Gersten boundary norm](gersten-boundary-norm.md)
 
-## Proof depends on
-
-- [Gersten boundary norm](gersten-boundary-norm.md)
-- [Quasimorphism and defect](quasimorphism-and-defect.md)
-- The quotient-norm pullback and coboundary characterization in Calegari, Lemma 2.56.
-
-## Expansion
-
-- Prove that a bounded linear functional $f$ on $B_1(G;\mathbb{R})$ pulls back to $F(A)=f(\partial A)$ on $C_2(G;\mathbb{R})$ with the same operator norm, as in Calegari, Lemma 2.56.
-- Prove the coboundary characterization and uniqueness modulo $H^1(G;\mathbb{R})$ used in Calegari, Lemma 2.56.
-- Prove the two inequalities identifying the operator norm with $D(\phi)$ in Calegari, Lemma 2.56.
-
 ## Sources
 
 - Danny Calegari, *scl*, MSJ Memoirs, vol. 20, Mathematical Society of Japan (2009), [author monograph PDF](https://math.uchicago.edu/~dannyc/books/scl/scl.pdf), Chapter 2, Lemma 2.56, p. 30.

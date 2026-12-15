@@ -28,8 +28,7 @@ where the denominator satisfies $D(\phi) > 0$ for every $\phi \in Q^h(G) \setmin
 
 ## Expansion
 
-- Prove the passage from the limiting suprema over quasimorphisms to the supremum of their homogenized evaluations, using the uniform approximation estimate and diagonal subsequence in Calegari, Theorem 2.70.
-- Prove attainment by an extremal homogeneous quasimorphism when $\mathrm{scl}_G(g)>0$, using Calegari, Proposition 2.88.
+- Prove that when $\mathrm{scl}_G(g) > 0$ the supremum is attained by an extremal homogeneous quasimorphism (Calegari, Proposition 2.88).
 
 ## Sources
 
