@@ -98,7 +98,10 @@ noncomputable def rate : ℝ := dim C / n
 
 /-- **Minimum distance of a binary code.** The distance of a binary code
 $C \subseteq \mathbb{F}_2^n$ is the smallest Hamming weight (number of nonzero coordinates) of
-a nonzero codeword of $C$, and is $0$ if $C = \{0\}$. -/
+a nonzero codeword of $C$, and is $0$ if $C = \{0\}$.
+
+When $C \neq \{0\}$, since $C$ is linear, this is the minimum Hamming distance between two
+distinct codewords. -/
 noncomputable def distance : ℕ :=
   sInf {d | ∃ c ∈ C, c ≠ 0 ∧ hammingNorm c = d}
 
@@ -146,16 +149,14 @@ $S$, a set $V_S \subseteq \mathbb{F}_2^S$ of allowed local views, such that:
 
 The code $C$ is $\kappa$-locally testable with $q$ queries exactly when such a tester exists.
 
-Source: Definition 2.3 in *Locally Testable Codes with constant rate, distance, and locality* by
+Source: Definition 2.3 in `Locally Testable Codes with constant rate, distance, and locality` by
 I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes. This probability distribution formulation
-is also mentioned immediately after Definition 1.1 in the original paper *Good Locally Testable
-Codes*. -/
+is also mentioned immediately after Definition 1.1 in the original paper `Good Locally Testable
+Codes`. -/
 structure LTC (q : ℕ) (κ : ℝ≥0) (C : BinaryCode n) where
-  /-- The probability distribution on the subsets of $\{0, \dots, n - 1\}$ with at most $q$
-  elements. -/
+  /-- The probability distribution on the collection of `q`-element (or less) subsets of `Fin n`. -/
   prob : PMF (cardLE n q)
-  /-- The set $V_S \subseteq \mathbb{F}_2^S$ of allowed local views on such a subset
-  $S \subseteq \{0, \dots, n - 1\}$. -/
+  /-- The set `V_S ⊆ 𝔽₂^S` of allowed local views associated to a given subset `S ⊆ Fin n`. -/
   views (S : cardLE n q) : Set (S.val → ZMod 2)
   cond1 (f : 𝔽₂ⁿ) (hf : f ∈ C) (S : cardLE n q) : Set.domRestrict S f ∈ views S
   cond2 (f : 𝔽₂ⁿ) :
@@ -257,7 +258,7 @@ testable with $q$ queries and has rate at least $\rho$.
 
 The source's theorem also asserts that the codes are explicit; explicitness is not formalized.
 
-Source: I. Dinur, S. Evra, R. Livne, A. Lubotzky, and S. Mozes, *Good Locally Testable Codes*, Annals of Math, 203 (2) 2026. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2026-203-2-GoodLTCodes.lean Via leanprover/lean-eval@38361be, problem `annals_good_lt_codes`.
+Source: I. Dinur, S. Evra, R. Livne, A. Lubotzky, and S. Mozes, `Good Locally Testable Codes`, Annals of Math, 203 (2) 2026. Statement taken from https://github.com/ImperialCollegeLondon/AnnalsChallenge (v1.0.0, e32eb14), AnnalsChallenge/AnnalsOfMathematics/2026-203-2-GoodLTCodes.lean Via leanprover/lean-eval@38361be, problem `annals_good_lt_codes`.
 -/
 theorem theorem_1_2 (ρ : ℝ≥0) (hρ : ρ < 1) :
     ∃ q, ∃ κ ≠ 0, ∃ (n : ℕ → ℕ), ∃ (𝒞 : (i : ℕ) → BinaryCode (n i)), IsGood 𝒞 ∧
