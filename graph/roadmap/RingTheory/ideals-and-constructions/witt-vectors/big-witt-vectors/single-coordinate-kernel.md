@@ -24,10 +24,6 @@ Thus the shift into the $m$th coordinate is injective, restriction is surjective
 
 A local prerequisite is the short exact sequence of abelian groups, in addition to the big Witt construction.
 
-## Related results
-
-- [The big Witt ring determined by its ghost polynomials](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
-
 ## Sources
 
-- Lars Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1 (2010), §1, proof of Lemma 1.9, p. 9, displayed exact sequence (for general coefficient rings).
+- Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, proof of Lemma 1.9, p. 11, displayed exact sequence for general coefficient rings.

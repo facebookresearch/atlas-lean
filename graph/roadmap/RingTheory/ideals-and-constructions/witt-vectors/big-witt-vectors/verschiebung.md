@@ -20,10 +20,6 @@ The map $V_n$ is a homomorphism for Witt addition.
 
 The proof needs the big ghost map, its injectivity over torsion-free rings, and passage from a torsion-free polynomial ring to a general coefficient ring.
 
-## Related results
-
-- [The big Witt ring determined by its ghost polynomials](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
-
 ## Sources
 
-- Lars Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1 (2010), §1, Lemma 1.3, pp. 6–7.
+- Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, p. 7 for the coordinates and Lemma 1.3, p. 8, for additivity.

@@ -15,10 +15,6 @@ Restriction discards coordinates, while Verschiebung places them at multiples of
 - [A series quotient for a divisor-closed Witt truncation](truncated-product.md)
 - [The first Witt coordinates as power series modulo higher terms](initial-segment.md)
 
-## Related results
-
-For the ring structure and the operation that shifts ghost indices rather than Witt coordinates, see [The big Witt ring determined by its ghost polynomials](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md) and [Frobenius maps shift the big Witt ghost indices](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/frobenius-maps-for-big-witt-vectors.md). For the different construction of representatives in the prime-typical ring, see [The multiplicative Teichmüller lift](https://github.com/facebookresearch/atlas-lean/blob/2ac6d077dba360e3d7e01e78fd91c359cd15ecb6/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/teichm-ller-lifts-and-expansions/multiplicative-lift.md).
-
 ## Sources
 
-- Lars Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1 (2010), §1, pp. 5–9 and 12–13.
+- Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, pp. 5, 7–8, 11 and 14–15.

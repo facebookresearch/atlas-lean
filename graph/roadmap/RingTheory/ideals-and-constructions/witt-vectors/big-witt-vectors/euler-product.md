@@ -12,6 +12,7 @@ The operation on the series side of the isomorphism is ordinary multiplication; 
 
 ## Depends on
 
+- [Units of the power series ring](../../../formal-power-series/units-order-and-completion/unit-criterion.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
@@ -26,10 +27,6 @@ The operation on the series side of the isomorphism is ordinary multiplication; 
 
 The required local inputs include big Witt ghost coordinates, coefficientwise formal products, and formal differentiation of a unit series.
 
-## Related results
-
-- [The big Witt ring determined by its ghost polynomials](https://github.com/facebookresearch/atlas-lean/blob/671d2a87932e902d49d399a99905116451732395/graph/roadmap/RingTheory/ideals-and-constructions/witt-vectors/binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
-
 ## Sources
 
-- Lars Hesselholt, [*The big de Rham-Witt complex*](https://arxiv.org/pdf/1006.3125v1), arXiv:1006.3125v1 (2010), §1, Proposition 1.14 and proof, pp. 12–13, including the commutative diagram.
+- Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, Proposition 1.14 and its proof, pp. 14–15, including the commutative diagram.
