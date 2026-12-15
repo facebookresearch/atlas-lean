@@ -1,8 +1,8 @@
 # Spectral expanders and expander families
 
-Let $n$ and $d$ be non-negative integers and $\lambda$ a real number. A graph $G=(V,E)$ is an $(n,d,\lambda)$-spectral expander if $|V|=n$, the degree of $G$ is $d$, $G$ is connected, and the second-largest eigenvalue of the adjacency matrix $A(G)$ is at most $d(1-\lambda)$ (Definition 19).
+Let $n$ and $d$ be non-negative integers and $\lambda$ a real number. A graph $G=(V,E)$ is an $(n,d,\lambda)$-spectral expander if $|V|=n$, the degree of $G$ is $d$, $G$ is connected, and the second-largest eigenvalue of the adjacency matrix $A(G)$ is at most $d(1-\lambda)$.
 
-A $(d,\lambda)$-expander family is a sequence of graphs $(G_n)$ such that $G_n$ is an $(n,d,\lambda)$-spectral expander for each $n$, and a description of $G_n$ can be generated in [time polynomial](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md) in $n$ (Definition 19).
+A $(d,\lambda)$-expander family is a sequence of graphs $(G_n)$ such that $G_n$ is an $(n,d,\lambda)$-spectral expander for each $n$, and a description of $G_n$ can be generated in [time polynomial](../../../TheoryOfComputation/complexity-classes/the-classes-p-np-and-conp/is-poly-time.md) in $n$.
 
 ## Depends on
 

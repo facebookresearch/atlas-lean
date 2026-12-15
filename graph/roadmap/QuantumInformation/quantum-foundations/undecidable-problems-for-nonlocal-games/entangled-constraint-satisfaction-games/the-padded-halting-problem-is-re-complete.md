@@ -1,6 +1,6 @@
 # The padded halting problem is RE-complete
 
-For every computable $f:\mathbb{N}\to\mathbb{N}$ with $f(n)\ge n$ for every $n$, the [$f$-padded halting problem](padded-halting-problem.md) $\mathrm{PADDEDHALTING}_f$ is [RE-complete](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md) (remark after Definition 17).
+For every computable $f:\mathbb{N}\to\mathbb{N}$ with $f(n)\ge n$ for every $n$, the [$f$-padded halting problem](padded-halting-problem.md) $\mathrm{PADDEDHALTING}_f$ is [RE-complete](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md).
 
 ## Depends on
 
@@ -9,7 +9,7 @@ For every computable $f:\mathbb{N}\to\mathbb{N}$ with $f(n)\ge n$ for every $n$,
 
 ## Expansion
 
-Define computable functions $\mathbb N\to\mathbb N$.
+Define computable functions $\mathbb N\to\mathbb N$ (used without definition in the remark after Definition 17).
 
 Prove that $\mathrm{HALTING}$ is [RE-complete](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-complete.md) (used without proof in the remark after Definition 17).
 
