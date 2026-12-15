@@ -11,11 +11,11 @@ module
 public import CSLibExt.Bioinformatics.HMM.ContextPairHMM
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.Dynamics.Ergodic.Function
-import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Measure.MeasuredSets
 import Mathlib.MeasureTheory.Measure.WithDensity
 import MathlibExt.Dynamics.Ergodic.Kingman
+import MathlibExt.Probability.FiniteMarkovChainConvergence
 
 /-!
 # Consistency of the maximum-criterion estimator in context-dependent pair HMMs
@@ -241,49 +241,6 @@ private theorem sum_col (F : Option α × Option α → ℝ) :
   simp only [Fintype.sum_option, Finset.sum_add_distrib]
   ring
 
-private theorem exists_stationary {ι : Type*} [Fintype ι] [Nonempty ι] (K : ι → ι → ℝ)
-    (hK0 : ∀ p c, 0 ≤ K p c) (hK1 : ∀ p, ∑ c, K p c = 1) :
-    ∃ ρ : ι → ℝ, (∀ c, 0 ≤ ρ c) ∧ ∑ c, ρ c = 1 ∧ ∀ c, ∑ p, ρ p * K p c = ρ c := by
-  classical
-  set M : Matrix ι ι ℝ := Matrix.of K - 1 with hM
-  have hdet : M.det = 0 := by
-    rw [← Matrix.exists_mulVec_eq_zero_iff]
-    refine ⟨fun _ => 1, fun h => by simpa using congrFun h (Classical.arbitrary ι), ?_⟩
-    ext p
-    simp [M, Matrix.mulVec, dotProduct, hK1, Matrix.one_apply]
-  obtain ⟨v, hv0, hv⟩ := Matrix.exists_vecMul_eq_zero_iff.mpr hdet
-  have hfix : ∀ c, ∑ p, v p * K p c = v c := by
-    intro c
-    have := congrFun hv c
-    simp only [M, Matrix.vecMul_sub, Matrix.vecMul_one, Pi.sub_apply, Pi.zero_apply,
-      sub_eq_zero] at this
-    simpa [Matrix.vecMul, dotProduct] using this
-  set u : ι → ℝ := fun c => |v c| with hu
-  have hge : ∀ c, u c ≤ ∑ p, u p * K p c := fun c => by
-    calc u c = |∑ p, v p * K p c| := by rw [hfix]
-      _ ≤ ∑ p, |v p * K p c| := Finset.abs_sum_le_sum_abs _ _
-      _ = ∑ p, u p * K p c := by simp [u, abs_mul, abs_of_nonneg (hK0 _ _)]
-  have htot : ∑ c, ∑ p, u p * K p c = ∑ c, u c := by
-    rw [Finset.sum_comm]
-    simp [← Finset.mul_sum, hK1]
-  have heq : ∀ c, ∑ p, u p * K p c = u c := by
-    have h0 : ∑ c, (∑ p, u p * K p c - u c) = 0 := by
-      rw [Finset.sum_sub_distrib, htot, sub_self]
-    have := (Finset.sum_eq_zero_iff_of_nonneg (fun c _ => sub_nonneg.mpr (hge c))).mp h0
-    intro c
-    linarith [this c (Finset.mem_univ c)]
-  have hS : 0 < ∑ c, u c := by
-    obtain ⟨c, hc⟩ : ∃ c, v c ≠ 0 := by
-      by_contra h
-      push Not at h
-      exact hv0 (funext h)
-    exact lt_of_lt_of_le (abs_pos.mpr hc)
-      (Finset.single_le_sum (f := u) (fun i _ => abs_nonneg (v i)) (Finset.mem_univ c))
-  refine ⟨fun c => u c / ∑ c, u c, fun c => div_nonneg (abs_nonneg _) hS.le, ?_, ?_⟩
-  · rw [← Finset.sum_div, div_self hS.ne']
-  · intro c
-    simp_rw [div_mul_eq_mul_div, ← Finset.sum_div, heq]
-
 variable {θ : Param α}
 
 private theorem f_le_one (hp : θ.Pos) (hs : θ.IsStochastic) (a : α) : θ.f a ≤ 1 :=
@@ -309,13 +266,6 @@ private theorem emit_le_one (hp : θ.Pos) (hs : θ.IsStochastic) (p : Option (Op
       hCtx_le_one hp hs]
 
 omit [Fintype α] in
-private theorem emit_nonneg (hp : θ.Pos) (p : Option (Option α × Option α))
-    (c : Option α × Option α) : 0 ≤ θ.toHMM.emit p c := by
-  rcases p with _ | ⟨_ | c', _ | d'⟩ <;> rcases c with ⟨_ | a, _ | b⟩ <;>
-    simp [emit, matchEmit, Param.toHMM, (hp.f _).le, (hp.g _).le, (hp.h _ _).le,
-      (hp.hCtx _ _ _ _).le]
-
-omit [Fintype α] in
 private theorem le_emit {δ : ℝ} (hθ : θ.Ge δ) (p : Option (Option α × Option α))
     (c : Option α × Option α) (hc : c ≠ (none, none)) : δ ≤ θ.toHMM.emit p c := by
   rcases p with _ | ⟨_ | c', _ | d'⟩ <;> rcases c with ⟨_ | a, _ | b⟩ <;>
@@ -326,23 +276,18 @@ private theorem sum_matchEmit (hs : θ.IsStochastic) (p : Option (Option α × O
   rcases p with _ | ⟨_ | c', _ | d'⟩ <;>
     simp [matchEmit, Param.toHMM, hs.h_sum, hs.hCtx_sum]
 
-omit [Fintype α] in
-private theorem treeTotal_pos' (hp : θ.Pos) : 0 < PairState.treeTotal θ.trans := by
-  have t := hp.trans
-  unfold PairState.treeTotal PairState.treeWeight
-  nlinarith [mul_pos (t .X .M) (t .Y .M), mul_pos (t .X .Y) (t .Y .M), mul_pos (t .Y .X) (t .X .M),
-    mul_pos (t .M .X) (t .Y .X), mul_pos (t .M .Y) (t .Y .X), mul_pos (t .Y .M) (t .M .X),
-    mul_pos (t .M .Y) (t .X .Y), mul_pos (t .M .X) (t .X .Y), mul_pos (t .X .M) (t .M .Y)]
+private theorem sum_stepWeight (hp : θ.Pos) (hs : θ.IsStochastic)
+    (q : Option (Option α × Option α)) :
+    θ.toHMM.stepWeight q .M + θ.toHMM.stepWeight q .X + θ.toHMM.stepWeight q .Y = 1 := by
+  rcases q with _ | p
+  · exact PairState.stationaryDist_sum (PairState.treeTotal_pos hp.trans).ne'
+  · exact hs.trans_sum _
 
 /-- The total weight of the columns read from a control state is `1`. -/
 private theorem sum_weight (hp : θ.Pos) (hs : θ.IsStochastic) (q : Option (Option α × Option α)) :
     ∑ c, θ.toHMM.toAutomaton.weight q c = 1 := by
   rw [sum_col]
-  have hsw : θ.toHMM.stepWeight q .M + θ.toHMM.stepWeight q .X +
-      θ.toHMM.stepWeight q .Y = 1 := by
-    rcases q with _ | p
-    · exact PairState.stationaryDist_sum (treeTotal_pos' hp).ne'
-    · exact hs.trans_sum _
+  have hsw := sum_stepWeight hp hs q
   have e1 : θ.toHMM.toAutomaton.weight q (none, none) = 0 := by
     simp [toAutomaton, emit]
   have e2 : ∑ b, θ.toHMM.toAutomaton.weight q (none, some b) = θ.toHMM.stepWeight q .Y := by
@@ -432,11 +377,11 @@ private theorem alignWeight_cons (q : Option (Option α × Option α)) (c : Opti
 
 omit [Fintype α] in
 private theorem kern_nonneg (hp : θ.Pos) (p c : Option α × Option α) : 0 ≤ kern θ p c :=
-  mul_nonneg (hp.trans _ _).le (emit_nonneg hp _ _)
+  mul_nonneg (hp.trans _ _).le (emit_nonneg hp.toHMM.nonneg _ _)
 
 omit [Fintype α] in
 private theorem init_nonneg (hp : θ.Pos) (c : Option α × Option α) : 0 ≤ init θ c :=
-  mul_nonneg (PairState.stationaryDist_pos hp.trans _).le (emit_nonneg hp _ _)
+  mul_nonneg (PairState.stationaryDist_pos hp.trans _).le (emit_nonneg hp.toHMM.nonneg _ _)
 
 omit [Fintype α] in
 private theorem init_pos {δ : ℝ} (hδ : 0 < δ) (hθ : θ.Ge δ) {c : Option α × Option α}
@@ -459,7 +404,12 @@ private theorem sum_kern (hp : θ.Pos) (hs : θ.IsStochastic) (p : Option α × 
 private theorem exists_rho (hp : θ.Pos) (hs : θ.IsStochastic) :
     ∃ ρ : Option α × Option α → ℝ, (∀ c, 0 ≤ ρ c) ∧ ∑ c, ρ c = 1 ∧
       ∀ c, ∑ p, ρ p * kern θ p c = ρ c := by
-  exact exists_stationary (kern θ) (kern_nonneg hp) (fun p => sum_kern hp hs p)
+  classical
+  obtain ⟨ρ, hρ0, hρ1, hρK⟩ :=
+    MathlibExt.Probability.FiniteMarkovChainConvergence.exists_stationary (P := Matrix.of (kern θ))
+      (Matrix.mem_rowStochastic_iff_sum.mpr ⟨kern_nonneg hp, sum_kern hp hs⟩)
+  refine ⟨ρ, hρ0, hρ1, fun c => ?_⟩
+  simpa [Matrix.vecMul, dotProduct] using congrFun hρK c
 
 /-- The weight of a list of columns under the stationary chain. -/
 private noncomputable def nuL (θ : Param α) (ρ : Option α × Option α → ℝ) : Alignment α → ℝ
@@ -722,15 +672,6 @@ variable [Fintype α] {θ : Param α} {ρ : Option α × Option α → ℝ}
     μ (pre N {v}) = ENNReal.ofReal (θ.toHMM.alignProb (List.ofFn v)))
 include hδ hθ hρ0 hρ1 hρK hμ
 
-omit hρ1 hρK hμ in
-private theorem nuSum_nonneg (n : ℕ) (T : Set (Fin n → Option α × Option α)) :
-    0 ≤ nuSum θ ρ n T := by
-  classical
-  refine Finset.sum_nonneg fun u _ => ?_
-  split_ifs
-  · exact nuL_nonneg hρ0 (hθ.pos hδ) _
-  · exact le_rfl
-
 private theorem nuM_real_pre (n : ℕ) (T : Set (Fin n → Option α × Option α)) :
     (μ.withDensity (dens θ ρ)).real (pre n T) = nuSum θ ρ n T := by
   classical
@@ -861,13 +802,6 @@ private theorem stepWeight_nonneg (hp : θ.Pos) (q : Option (Option α × Option
   · exact (PairState.stationaryDist_pos hp.trans s).le
   · exact (hp.trans _ _).le
 
-private theorem sum_stepWeight (hp : θ.Pos) (hs : θ.IsStochastic)
-    (q : Option (Option α × Option α)) :
-    θ.toHMM.stepWeight q .M + θ.toHMM.stepWeight q .X + θ.toHMM.stepWeight q .Y = 1 := by
-  rcases q with _ | p
-  · exact PairState.stationaryDist_sum (treeTotal_pos' hp).ne'
-  · exact hs.trans_sum _
-
 private theorem weight_le_stepWeight (hp : θ.Pos) (hs : θ.IsStochastic)
     (q : Option (Option α × Option α)) (c : Option α × Option α) :
     θ.toHMM.toAutomaton.weight q c ≤ θ.toHMM.stepWeight q (colState c) := by
@@ -883,7 +817,7 @@ private theorem sumDP_le_one (hp : θ.Pos) (hs : θ.IsStochastic) :
       xs.length + ys.length ≤ n → θ.toHMM.toAutomaton.sumDP q xs ys ≤ 1 := by
   have hsw := sum_stepWeight hp hs
   have hw0 : ∀ q c, 0 ≤ θ.toHMM.toAutomaton.weight q c := fun q c =>
-    mul_nonneg (stepWeight_nonneg hp _ _) (emit_nonneg hp _ _)
+    mul_nonneg (stepWeight_nonneg hp _ _) (emit_nonneg hp.toHMM.nonneg _ _)
   have hs0 := stepWeight_nonneg hp
   intro n
   induction n with
@@ -948,7 +882,7 @@ private theorem stationaryDist_ge {δ : ℝ} (hδ : 0 < δ) (hθ : θ.Ge δ) (hs
     fun a b c d => ⟨mul_le_mul (hθ.trans a b) (hθ.trans c d) hδ.le (hp.trans a b).le,
       (mul_le_mul (trans_le_one hp hs a b) (trans_le_one hp hs c d) (hp.trans c d).le
         zero_le_one).trans_eq (one_mul 1)⟩
-  have hT := treeTotal_pos' hp
+  have hT := PairState.treeTotal_pos hp.trans
   have hT9 : PairState.treeTotal θ.trans ≤ 9 := by
     unfold PairState.treeTotal PairState.treeWeight
     linarith [(hb .X .M .Y .M).2, (hb .X .Y .Y .M).2, (hb .Y .X .X .M).2, (hb .M .X .Y .X).2,
