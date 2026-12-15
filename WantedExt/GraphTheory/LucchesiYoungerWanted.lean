@@ -61,18 +61,19 @@ public theorem_wanted lucchesiYounger {V : Type} [Fintype V] [DecidableEq V] (D 
 
 open scoped Classical in
 /-- **The weighted Lucchesi–Younger theorem.** Let `D` be a digraph on a finite vertex type `V`,
-with directed cuts and dijoins as in `lucchesiYounger`, and let `w(a) ≥ 0` be an integer weight
-for each arc `a`. Then the minimum weight `∑_{a ∈ J} w(a)` of a finite dijoin `J` equals the
-maximum number `k` of directed cut shores `U_1, …, U_k`, repetitions allowed, such that each arc
-`a` lies in at most `w(a)` of the cuts `δ^in(U_1), …, δ^in(U_k)`.
+with arcs the ordered pairs `(u, v)` for which `D.Adj u v`, whose directed cuts are the sets
+`δ^in(U)` of arcs entering a vertex set `U` that is nonempty and proper, that no arc leaves and
+that some arc enters (`IsDicutShore`), and whose dijoins are the sets of arcs meeting every directed
+cut (`IsDijoin`), and let `w(a) ≥ 0` be an integer weight for each arc `a`. Then the minimum
+weight `∑_{a ∈ J} w(a)` of a finite dijoin `J` equals the maximum number `k` of directed cut
+shores `U_1, …, U_k`, repetitions allowed, such that each arc `a` lies in at most `w(a)` of the
+cuts `δ^in(U_1), …, δ^in(U_k)`.
 
-The page states this as total dual integrality of the system `x ≥ 0`, `x(C) ≥ 1` over the
-directed cuts `C`, with the maximum taken over `y_C ∈ ℤ_{≥0}` with `∑_{C ∋ a} y_C ≤ w(a)`; here
-`y_C` is the number of `i` with `δ^in(U_i) = C`. Its further claim, that an optimal packing can
-be chosen with cross-free shores, is not stated here. The weight function is defined on all
-ordered pairs; its values off the arcs do not matter. Chekuri states the theorem for a digraph
-and arc lengths in `ℤ_+` and obtains it from the unweighted theorem; Végh states it for a
-digraph whose underlying undirected graph is connected and costs in `ℝ_+`.
+Equivalently, with `y_C` the number of `i` with `δ^in(U_i) = C`, the maximum is that of
+`∑_C y_C` over `y_C ∈ ℤ_{≥0}` with `∑_{C ∋ a} y_C ≤ w(a)` for every arc `a`. The weight function
+is defined on all ordered pairs; its values off the arcs do not matter. Chekuri states the
+theorem for a digraph and arc lengths in `ℤ_+` and obtains it from the unweighted theorem; Végh
+states it for a digraph whose underlying undirected graph is connected and costs in `ℝ_+`.
 
 Source: [C. Chekuri, *CS 598CSC: Approximation Algorithms, lecture of April 22, 2009*
 (§2, Corollary 6, p. 3)][chekuri2009approximation];
