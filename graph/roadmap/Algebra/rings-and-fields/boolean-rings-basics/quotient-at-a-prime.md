@@ -18,10 +18,9 @@ Let $P$ be a prime ideal of a Boolean ring $B$: it is proper, and $xy\in P$ impl
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../domain.md)
 - [Idempotents in a monoid with zero and left cancellation away from zero](idempotents-under-cancellation.md)
 - [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../RingTheory/commutative-rings/maximal-ideal-field.md)
+- [An ideal is prime if and only if its quotient ring is an integral domain](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal-iff-quotient-domain.md)
+- [Two-element rings with identity are isomorphic to Z/2Z](two-element-ring-is-z-mod-2.md)
 
-## Expansion
-
-The argument in Altman–Kleiman (2.19) uses that a quotient by a prime ideal is a domain and that a ring with two elements has the field operations of $\mathbb F_2$.
 
 ## Sources
 
