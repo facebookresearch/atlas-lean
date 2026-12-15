@@ -8,7 +8,7 @@ Its weak formulation requires, for every real $\varphi\in C_c^1(\Omega)$,
 
 $$\int_\Omega\!\left[-\sum_{j,k}a_{jk}(\partial_j u)(\partial_k\varphi)+\tfrac12\sum_j b_j\bigl((\partial_j u)\varphi-u\partial_j\varphi\bigr)+cu\varphi\right]dx=\int_\Omega f\varphi\,dx.$$
 
-Only the divergence half of the drift transfers its derivative to the test. In the smooth case this is equivalent to the displayed differential equation; with discontinuous coefficients the integral identity does not differentiate any coefficient. No boundary data are imposed.
+Only the divergence half of the drift transfers its derivative to the test. When the coefficients $a_{jk},b_j,c$, the forcing $f$ and the field $u$ are smooth on $\Omega$, the identity for every $C^1_c(\Omega)$ test is equivalent to the differential equation holding at every point of $\Omega$; with discontinuous coefficients the integral identity does not differentiate any coefficient. No boundary data are imposed.
 
 ## Depends on
 

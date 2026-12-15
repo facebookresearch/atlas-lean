@@ -113,7 +113,8 @@ is, the number of $k$-element subsets of $S_m$ no two of whose squares lie on a 
 slope $1$ or $-1$.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.1. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.1
+(numbering of arXiv:2411.16492v2). -/
 public def bishopsSquare (m k : ℕ) : ℕ :=
   (nonattackingPlacements (squareBoard m) bishopMoves k).card
 
@@ -126,7 +127,8 @@ In the source, $R_W(m, k)$ counts placements of $k$ nonattacking rooks on the wh
 whose rows and columns are the diagonals of the white squares of $S_m$.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.2. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.2
+(numbering of arXiv:2411.16492v2). -/
 public def bishopsWhite (m k : ℕ) : ℕ :=
   (nonattackingPlacements (whiteSquares m) bishopMoves k).card
 
@@ -139,7 +141,8 @@ In the source, $R_K(m, k)$ counts placements of $k$ nonattacking rooks on the bl
 whose rows and columns are the diagonals of the black squares of $S_m$.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.2. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.2
+(numbering of arXiv:2411.16492v2). -/
 public def bishopsBlack (m k : ℕ) : ℕ :=
   (nonattackingPlacements (blackSquares m) bishopMoves k).card
 
@@ -150,7 +153,8 @@ on a common line in the direction $(0, 1)$ or $(1, 1)$) in which exactly $p$ of 
 $(i, j)$ satisfy $j < i$, that is, lie strictly below the main diagonal.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 3.1. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 3.1
+(numbering of arXiv:2411.16492v2). -/
 public def anassasBelow (m k p : ℕ) : ℕ :=
   ((nonattackingPlacements (squareBoard m) anassaMoves k).filter fun S =>
     (S.filter fun s => s.2 < s.1).card = p).card
@@ -184,7 +188,8 @@ the extended Stirling number of the second kind at $(-a, -b)$ equals the unsigne
 of the first kind $c(b, a)$, the number of permutations of $b$ elements with exactly $a$ cycles.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, proof of Theorem 2.2. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, proof of Theorem 2.2
+(numbering of arXiv:2411.16492v2). -/
 public theorem extStirlingSecond_neg_neg (a b : ℕ) (ha : 0 < a) (hb : 0 < b) :
     extStirlingSecond (-(a : ℤ)) (-(b : ℤ)) = Nat.stirlingFirst b a := by
   simp [extStirlingSecond, ha, hb, ha.ne', hb.ne']
@@ -198,7 +203,8 @@ $$
 where $\binom{w}{n} = w(w-1)\cdots(w-n+1)/n!$ for complex $w$ and natural $n$.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 2.7, equation (9). -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 2.7, equation (9)
+(numbering of arXiv:2411.16492v2). -/
 public noncomputable def santosBeta (i p q : ℕ) (z : ℂ) : ℂ :=
   1 / 2 ^ (2 * q) *
     ∑ b ∈ Icc (i - p) q, 2 ^ b * ((2 * q - b).choose q : ℂ) *
@@ -210,7 +216,8 @@ public noncomputable def santosBeta (i p q : ℕ) (z : ℂ) : ℂ :=
 coefficient satisfies $\beta_0(0, 0, z) = 1$.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 2.7. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Lemma 2.7
+(numbering of arXiv:2411.16492v2). -/
 public theorem santosBeta_zero (z : ℂ) : santosBeta 0 0 0 z = 1 := by
   simp [santosBeta]
 
@@ -227,7 +234,8 @@ the coefficients of $m^d$ in the quasi-polynomials (13) and (14) for $k$ bishops
 and black squares.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.8. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.8
+(numbering of arXiv:2411.16492v2). -/
 public noncomputable def bishopColorQuasiCoeff (k d : ℕ) (z : ℂ) : ℂ :=
   ∑ i ∈ Icc d (2 * k), (-1) ^ (i - d) / (i.factorial : ℂ) * (Nat.stirlingFirst i d : ℂ) *
     ∑ p ∈ Icc (i - k) k, ∑ j ∈ Icc p k,
@@ -237,7 +245,8 @@ public noncomputable def bishopColorQuasiCoeff (k d : ℕ) (z : ℂ) : ℂ :=
 coefficient $c_{0,0}(z)$ of the bishop quasi-polynomials (the case $k = d = 0$) equals $1$.
 
 Source: Eder G. Santos, *Counting Nonattacking Chess Piece Placements: Bishops and Anassas*,
-Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.8. -/
+Journal of Integer Sequences 28 (2025), Article 25.8.6, Theorem 2.8
+(numbering of arXiv:2411.16492v2). -/
 public theorem bishopColorQuasiCoeff_zero_zero (z : ℂ) : bishopColorQuasiCoeff 0 0 z = 1 := by
   simp [bishopColorQuasiCoeff, twoAssocStirlingSecond, santosBeta_zero]
 
