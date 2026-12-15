@@ -1,5 +1,6 @@
 # Hardy space
 
+- [Boundary Hardy spaces and Szegő kernels on smooth domains](boundary-traces-and-szego-kernels/README.md)
 - [Squared norms of the Szegő kernel coefficients](norm-sq-szego-coeff.md)
 - [Szegő kernel coefficients lie in ℓ²](mem-p-szego-kernel.md)
 - [Szegő kernel of the Hardy space](szego-kernel.md)
@@ -10,6 +11,7 @@
 - [Hardy-space point evaluation as a Taylor series](hardy-eval-eq-tsum.md)
 - [Absolute convergence of Taylor series in the Hardy space](summable-hardy-eval-terms.md)
 - [Point evaluation as a bounded functional on the Hardy space](hardy-eval-clm.md)
+- [Minimax recovery of a bounded holomorphic value from noisy boundary data](minimax-recovery-of-a-hardy-value-from-boundary-data.md)
 - [Reproducing property of the Szegő kernel](hardy-eval-clm-apply.md)
 - [Norm of Hardy-space point evaluation](norm-hardy-eval-clm.md)
 - [Pointwise bound for Hardy-space functions](norm-hardy-eval-le.md)
