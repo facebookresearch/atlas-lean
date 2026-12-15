@@ -133,9 +133,10 @@ a shape function $\phi$, continuous and non-decreasing on $[0, \infty)$, with $\
 $\phi(1) = 0$ and $\phi'(1) = 1$, and an active microtubule proportion function $\psi$ that on
 $[0, \infty)$ is continuously differentiable, strictly increasing and $[0, 1]$-valued, with
 $\psi(0) = 0$ and $\psi(x) \to 1$ as $x \to \infty$. Superscripts $+$ and $-$ refer to the plus
-and minus ends. With $L_{\mathrm{crit}} = v_s^+ \ln 2 / \lambda_{s\to g}^+$, the vector field of
-the model sends a state $(L, g^+, g^-)$, a mean microtubule length and the fractions of plus and
-minus ends in the growing state, to $(\dot L, \dot g^+, \dot g^-)$, where
+and minus ends. In the Lean, index `0` is the plus end and `1` the minus end. With
+$L_{\mathrm{crit}} = v_s^+ \ln 2 / \lambda_{s\to g}^+$, the vector field of the model sends a
+state $(L, g^+, g^-)$, a mean microtubule length and the fractions of plus and minus ends in the
+growing state, to $(\dot L, \dot g^+, \dot g^-)$, where
 $$
 \dot L = \left(v_g^+ g^+ + v_g^- g^-\right)
 \frac{T_{\mathrm{tot}} - N L}{F_{1/2} + T_{\mathrm{tot}} - N L} -
@@ -153,9 +154,9 @@ through $\psi$.
 
 Source: Anna C. Nelson, Melissa M. Rolls, Maria-Veronica Ciocanel, Scott A. McKinley,
 “Minimal Mechanisms of Microtubule Length Regulation in Living Cells”, arXiv:2310.13666v3,
-https://arxiv.org/abs/2310.13666v3: Definition 2.1 with (1) and (2), p. 8; Table 1, p. 11
-($L_{\mathrm{crit}}$); Definitions 3.1 and 3.2 with (3) and (5), p. 12; p. 13 (the values of
-$\psi$ lie in $[0, 1]$). The extension to negative lengths is introduced here. -/
+https://arxiv.org/abs/2310.13666v3: Definition 2.1 with (1) and (2), p. 8; Table 1, p. 11;
+Definitions 3.1 and 3.2 with (3) and (5), p. 12; p. 13 (the values of $\psi$ lie in $[0, 1]$);
+(10), p. 14 ($L_{\mathrm{crit}}$). The extension to negative lengths is introduced here. -/
 noncomputable def DimensionalModel.vectorField (q : DimensionalModel)
     (x : ℝ × (Fin 2 → ℝ)) : ℝ × (Fin 2 → ℝ) :=
   ((q.growth 0 * x.2 0 + q.growth 1 * x.2 1) *
