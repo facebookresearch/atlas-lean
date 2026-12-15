@@ -16,6 +16,8 @@ $$\gamma_t(\delta)=0\quad\text{if }|\delta|<t,\qquad \gamma_t(\delta)=|\delta|-t
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md), for $I_t$.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md), for the localization at $I_t$.
 - [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Associated Graded](../../../not-yet-classified/associated-graded/associated-graded.md)
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md)
 
 ## Proof depends on
 
@@ -23,7 +25,8 @@ $$\gamma_t(\delta)=0\quad\text{if }|\delta|<t,\qquad \gamma_t(\delta)=|\delta|-t
 
 ## Expansion
 
-- Prove that the associated graded ring $\bigoplus_{i\ge0}Q^i/Q^{i+1}$ is an integral domain and that $\gamma_t$ is a discrete valuation on $P$ (Bruns–Conca, §2).
+- Define discrete valuations.
+- Prove that the [associated graded ring](../../../not-yet-classified/associated-graded/associated-graded.md) $\bigoplus_{i\ge0}Q^i/Q^{i+1}$ is an [integral domain](../../../../Algebra/rings-and-fields/domain.md) and that $\gamma_t$ is a discrete valuation on $P$ (Bruns–Conca, §2).
 - Prove that any two minors of $X$ of the same size are conjugate under an automorphism of $K[X]$ that leaves $I_t$ invariant (asserted in Bruns–Conca, §2).
 
 ## Sources
