@@ -14,6 +14,10 @@ A process $(\Pi_t)_{t\ge0}$ with values in $\mathcal P$ is called Kingman's coal
 - [Kingman's n-coalescent](kingman-n-coalescent.md)
 - [Set partitions of a labeled sample](sample-partition.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - N. Berestycki, *Recent progress in coalescent theory*, Ensaios Matemáticos 16, Sociedade Brasileira de Matemática (2009), Proposition 2.1, arXiv copy PDF p. 33, <https://arxiv.org/abs/0909.3985>.

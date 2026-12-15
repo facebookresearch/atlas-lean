@@ -12,6 +12,10 @@ Let $n \ge 1$ be an integer and let $[n]=\{1,\ldots,n\}$. Identify $[n]$ with th
 - [Path law of a finite continuous-time Markov chain with a random start](../../../Probability/markov-chains/finite-continuous-time-markov-chains/stationarity-and-detailed-balance-for-finite-con/ctmc-path-measure.md)
 - [Rate matrix of Kingman's partition-valued coalescent](partition-rate.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - N. Berestycki, *Recent progress in coalescent theory*, Ensaios Matemáticos 16, Sociedade Brasileira de Matemática (2009), Section 2.1.1 (Definition), arXiv copy PDF pp. 32–33, <https://arxiv.org/abs/0909.3985>.

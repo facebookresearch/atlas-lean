@@ -23,7 +23,6 @@ paths with left limits, and its law is invariant under finite permutations of $\
 
 - Prove that, for every integer $n\ge1$, a process indexed by the rational times with the finite-dimensional laws of a Kingman $n$-coalescent almost surely has right limits along the rationals at every real time, and that these right limits form a path that is right continuous with left limits and agrees with the process at every rational time.
 - Prove that, for every integer $n\ge1$ and $t\ge0$, the probability that a Kingman $n$-coalescent jumps in $(t,t+h]$ tends to $0$ as $h\downarrow0$.
-- Prove that the law of $(\Pi_t)_{t\ge0}$ is invariant under every permutation of $\mathbb N$ that fixes all but finitely many integers.
 
 ## Sources
 
