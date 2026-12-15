@@ -126,7 +126,7 @@ lemma vacuum_stress (G : ℂ → ℂ → ℂ) (z₁ z₂ : ℂ) :
 theorem vacuum_stress_mul_stress (G : ℂ → ℂ → ℂ) (z₁ z₂ w₁ w₂ : ℂ) :
     vacuum G (stress G z₁ z₂ * stress G w₁ w₂) =
       (1 / 4 : ℂ) * (G z₁ w₁ * G z₂ w₂ + G z₁ w₂ * G z₂ w₁) := by
-  simp only [stress, smul_mul_smul_comm, sub_mul, mul_sub, Algebra.mul_smul_comm,
+  simp only [stress, sub_mul, mul_sub, Algebra.mul_smul_comm,
     Algebra.smul_mul_assoc, mul_one, one_mul, map_smul, map_sub, word_mul,
     vacuum_word, List.cons_append, List.nil_append, moment_four, moment_two, vacuum_one,
     smul_eq_mul]
@@ -151,9 +151,7 @@ noncomputable def splitStressCorrelator (z w : ℂ) (ε : ℂ × ℂ) : ℂ :=
 lemma splitStressCorrelator_zero (z w : ℂ) :
     splitStressCorrelator z w (0, 0) = (1 / 2 : ℂ) / (z - w) ^ 4 := by
   rw [splitStressCorrelator, vacuum_stress_mul_stress]
-  simp only [add_zero, currentContraction]
-  rw [show (z - w) ^ 4 = ((z - w) ^ 2) ^ 2 by ring]
-  simp only [inv_pow, div_eq_mul_inv, pow_two]
+  simp only [add_zero, currentContraction, div_eq_mul_inv, ← inv_pow]
   ring
 
 /-- The subtracted vacuum correlator is continuous as the splitting parameters vanish. -/
@@ -170,9 +168,14 @@ lemma continuousAt_splitStressCorrelator {z w : ℂ} (hzw : z ≠ w) :
     exact (continuousAt_const.sub (continuousAt_const.add continuousAt_snd)).pow 2 |>.inv₀
       (by simpa using pow_ne_zero 2 h)
   have hc : ContinuousAt (fun _ : ℂ × ℂ => currentContraction z w) (0, 0) := continuousAt_const
-  simpa only [splitStressCorrelator, vacuum_stress_mul_stress] using
-    (continuousAt_const : ContinuousAt (fun _ : ℂ × ℂ => (1 / 4 : ℂ)) (0, 0)).mul
-      ((h₁.mul hc).add (h₂.mul h₃))
+  have heq : splitStressCorrelator z w = fun ε => (1 / 4 : ℂ) *
+      (currentContraction (z + ε.1) (w + ε.2) * currentContraction z w +
+        currentContraction (z + ε.1) w * currentContraction z (w + ε.2)) := by
+    funext ε
+    exact vacuum_stress_mul_stress _ _ _ _ _
+  rw [heq]
+  exact (continuousAt_const : ContinuousAt (fun _ : ℂ × ℂ => (1 / 4 : ℂ)) (0, 0)).mul
+    ((h₁.mul hc).add (h₂.mul h₃))
 
 /-- **The free-boson stress vacuum correlator.** Simultaneous point splitting at distinct
 points gives the double-contraction term `1/(2(z-w)⁴)`, with vacuum central coefficient `c/2`.
