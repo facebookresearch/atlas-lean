@@ -222,7 +222,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
 
     MODULES = ("graph/check_pages.py", "graph/card_moves.py", "graph/generate_wiki.py", "graph/graph_batch.py",
                "graph/sync_wiki.py", "graph/extract_v2_lean_dependencies.py", "graph/graph_folder.py",
-               "website/check_blueprint_site.py", "landing/merged_list.py",
+               "graph/page_markup.py", "graph/site_markdown.yml", "landing/merged_list.py",
                "check_pages.py", "sync_wiki.py", "graph_batch.py")
 
     def setUp(self) -> None:
@@ -232,9 +232,7 @@ class NoCleanPassOnAWrongRoot(unittest.TestCase):
         for name in self.MODULES:
             (self.root / "scripts" / name).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(scripts / name, self.root / "scripts" / name)
-        (self.root / "website").mkdir()
-        shutil.copyfile(scripts.parent / "website" / "mkdocs.yml", self.root / "website" / "mkdocs.yml")
-        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\nwebsite/\n")
+        (self.root / ".gitignore").write_text("__pycache__/\nscripts/\n")
         self.git("init", "-q", "-b", "main")
 
     def git(self, *args: str) -> str:

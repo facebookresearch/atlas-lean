@@ -153,15 +153,19 @@ class NeedsBuildTests(unittest.TestCase):
             with self.subTest(path=path):
                 self.assertTrue(ci_scope.needs_tool_tests([path]))
 
-    def test_autoform_needs_no_build_nor_tool_tests_but_the_site_tests(self):
+    def test_autoform_needs_no_build_but_the_tool_tests_and_the_site_tests(self):
+        # scripts/graph imports AutoformBot (cards.site_hook asks autoform_cli.moved), so a change to its tree runs the
+        # tool tests that import it.
         for path in ENGINE:
             with self.subTest(path=path):
                 self.assertFalse(ci_scope.needs_build([path]))
-                self.assertFalse(ci_scope.needs_tool_tests([path]))
+                self.assertTrue(ci_scope.needs_tool_tests([path]))
                 self.assertTrue(ci_scope.needs_site_tests([path]))
                 self.assertFalse(ci_scope.documentation(path))
         self.assertFalse(ci_scope.needs_build(SKIPPED + ENGINE))
-        self.assertFalse(ci_scope.needs_tool_tests(SKIPPED + LEAN + ENGINE))
+        self.assertTrue(ci_scope.needs_tool_tests(SKIPPED + LEAN + ENGINE))
+        # A change of documentation alone still skips them.
+        self.assertFalse(ci_scope.needs_tool_tests(["docs/a.md", "README.md"]))
 
     def test_autoform_tests_run_on_its_tree_and_workflow_only(self):
         self.assertTrue(ci_scope.needs_autoform_tests([]))
@@ -204,7 +208,7 @@ class NeedsBuildTests(unittest.TestCase):
                 self.assertEqual(decide(b"graph/roadmap/Algebra/old.md", other),
                                  "build=true\ntool_tests=true\nsite_tests=true\nautoform_tests=false\n")
             self.assertEqual(decide(b"autoform/autoform_cli/graph.py", b"docs/a.md"),
-                             "build=false\ntool_tests=false\nsite_tests=true\nautoform_tests=true\n")
+                             "build=false\ntool_tests=true\nsite_tests=true\nautoform_tests=true\n")
             result = subprocess.run([sys.executable, "-I", str(ROOT / "scripts/ci_scope.py")],
                                     capture_output=True, text=True)
             self.assertEqual((result.returncode, result.stdout), (2, ""))

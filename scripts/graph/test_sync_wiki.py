@@ -7081,6 +7081,36 @@ class Titles(unittest.TestCase):
             path = Path(folder) / "titles.jsonl"
             path.write_text(json.dumps({"file": "A.lean", "name": "f", "opening": "The  map\nf.", "title": "The map"}) + "\n")
             self.assertEqual(sync.load_titles(path), {("A.lean", "f"): [("The map", "The map f.")]})
+class SiteMarkdownCopy(unittest.TestCase):
+    """The sync renders a page with the graph's own copy of the site's Markdown extensions,
+    scripts/graph/site_markdown.yml, which holds website/mkdocs.yml's list while that file exists; a run reads no file
+    of the site's theme or hooks."""
+
+    @staticmethod
+    def extensions(text: str) -> list:
+        """The `markdown_extensions` of the YAML *text*, a `!!python/name:` tag read as the name it gives."""
+        import yaml
+
+        class Loader(yaml.SafeLoader):
+            pass
+
+        Loader.add_multi_constructor("tag:yaml.org,2002:python/name:", lambda loader, name, node: f"python:{name}")
+        return yaml.load(text, Loader=Loader)["markdown_extensions"]
+
+    def test_the_sync_renders_with_the_graphs_copy(self) -> None:
+        self.assertEqual(sync.SITE, wiki.ROOT / "scripts" / "graph" / "site_markdown.yml")
+        self.assertEqual(sync.SITE_PATH, "scripts/graph/site_markdown.yml")
+        copy = self.extensions(sync.SITE.read_text(encoding="utf-8"))
+        self.assertIn("pymdownx.arithmatex", [next(iter(entry)) if isinstance(entry, dict) else entry for entry in copy])
+        site = wiki.ROOT / "website" / "mkdocs.yml"
+        if site.is_file():  # until the old site is retired, which takes its configuration with it
+            self.assertEqual(copy, self.extensions(site.read_text(encoding="utf-8")))
+
+    def test_a_run_reads_the_copy_and_no_file_of_the_site(self) -> None:
+        self.assertTrue(sync.read_by_sync("scripts/graph/site_markdown.yml"))
+        for path in ("website/mkdocs.yml", "website/hooks/card_pages.py", "website/theme/main.html"):
+            with self.subTest(path=path):
+                self.assertFalse(sync.read_by_sync(path))
 
 
 if __name__ == "__main__":

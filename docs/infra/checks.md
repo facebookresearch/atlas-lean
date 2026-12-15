@@ -47,9 +47,10 @@ counts as passed. `scripts/ci_scope.py` decides:
   `scripts/`, `.github/` and `autoform/`, and `.agents/` and `.claude/`) or
   AutoformBot's tree (`autoform/`).
 - `repository integrity` skips the tool test suites of `scripts/test_scripts.sh`
-  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation,
-  `autoform/`, or a Lean file of the libraries, and AutoformBot's tests when no
-  changed path is in `autoform/` or is `.github/workflows/ci.yml`.
+  (`ATLAS_TOOL_TESTS`) when every changed path is graph data, documentation or a
+  Lean file of the libraries (`scripts/graph` imports `autoform/`, so a change
+  there runs them), and AutoformBot's tests when no changed path is in
+  `autoform/` or is `.github/workflows/ci.yml`.
 - Pushes to `main` run every check and every test.
 
 Resolve a merge conflict before you expect a pull request's checks. A pull
