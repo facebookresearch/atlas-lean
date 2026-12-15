@@ -27,7 +27,7 @@ For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\m
 
 ## Expansion
 
-Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the set of [admissible triangle divisions](admissible-triangle-divisions.md) (Howard–Millson–Snowden–Vakil, §1.3).
+- Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the set of [admissible triangle divisions](admissible-triangle-divisions.md) (stated without proof in Howard, Millson, Snowden and Vakil, 2008, §1.3).
 
 ## Sources
 
