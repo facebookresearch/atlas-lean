@@ -8,6 +8,10 @@ Let $(\mathcal S,\mathcal C,\mathcal R,\kappa)$ be a [$\kappa$-variable mass-act
 - [Stoichiometric subspace](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md)
 - [Stoichiometric compatibility class](stoichiometric-compatibility-class.md)
 
+## Expansion
+
+- Prove that $(c^0+S)\cap\mathbb R_{>0}^d$ is forward invariant for the system.
+
 ## Sources
 
 - G. Craciun, F. Nazarov and C. Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, SIAM J. Appl. Math. 73 (2013), 305–329, DOI [10.1137/100812355](https://doi.org/10.1137/100812355); arXiv copy <https://arxiv.org/abs/1010.3050>, Section 2.2, the paragraph after Definition 2.6, PDF p. 4.
