@@ -7,12 +7,15 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Phylogenetics.Splits
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 
-/-! # NP-completeness of Robinson–Foulds distance between mul-trees -/
+/-! # Robinson–Foulds distance for trees with repeated leaf labels
+
+The graph, leaf matching, split distance and exact bitstring decision language used
+by the wanted NP-completeness statement.
+-/
 
 @[expose] public section
 
@@ -117,21 +120,5 @@ noncomputable def mulTreeRFDec : Cslib.Complexity.DecisionProblem := fun x =>
   | none => false
   | some i => decide (WellFormed i.1 ∧ WellFormed i.2.1 ∧
       MatchingMultiplicities i.1 i.2.1 ∧ DistanceAtMost i.1 i.2.1 (threshold i))
-
-/-- Deciding whether the generalized Robinson–Foulds distance between two finite unrooted
-mul-trees with matching label multiplicities is at most an integer threshold is NP-complete.
-The generalized distance minimizes ordinary RF distance over consistent full differentiations,
-which preserve the two underlying trees. Trees need not be binary, and internal vertices of any
-degree, including two, are allowed. The source states the result for mul-trees whose internal
-vertices all have degree at least three; it does not prove the case with internal vertices of degree
-two. Labels are represented by natural numbers, and the explicit vertex-label and edge lists give
-unbounded finite inputs.
-
-Source: R. Chaudhary, J. G. Burleigh and D. Fernández-Baca,
-"Inferring species trees from incongruent multi-copy gene trees using the Robinson-Foulds
-distance", Algorithms for Molecular Biology 8 (2013), 28, section "Mul-trees and RF distance",
-Theorem 1 and Additional file 1, https://doi.org/10.1186/1748-7188-8-28. -/
-public theorem_wanted mulTreeRFDec_npComplete :
-  Cslib.Complexity.NPComplete mulTreeRFDec
 
 end WantedExt.Biology.RobinsonFouldsMulTreesWanted
