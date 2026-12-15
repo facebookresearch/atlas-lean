@@ -20,9 +20,9 @@ Thus the tensor product law for the first Chern class of complex cobordism is th
 
 ## Proof depends on
 
-- [Generalized homology of complex cobordism](generalized-homology-of-complex-cobordism.md)
-- [Comparison of complex cobordism orientations](comparison-of-complex-cobordism-orientations.md)
-- [Complex cobordism formal group law under coordinate change](complex-cobordism-formal-group-law-under-coordinate-change.md)
+- [Generalized homology of complex cobordism](homology-and-orientations-of-complex-cobordism/generalized-homology-of-complex-cobordism.md)
+- [Comparison of complex cobordism orientations](homology-and-orientations-of-complex-cobordism/comparison-of-complex-cobordism-orientations.md)
+- [Complex cobordism formal group law under coordinate change](homology-and-orientations-of-complex-cobordism/complex-cobordism-formal-group-law-under-coordinate-change.md)
 - [Graded Polynomiality](graded-polynomiality-of-the-lazard-ring/graded-polynomiality.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md), for comparing the two orientations in ordinary homology of $MU$.
 - [Thom isomorphism for complex bundles](thom-isomorphism.md), for the homology calculation.
