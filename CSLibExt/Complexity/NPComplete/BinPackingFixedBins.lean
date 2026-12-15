@@ -141,10 +141,11 @@ private theorem reduce_correct (K : ℕ) (x : Bits) :
         exact fun h => absurd (hwf.mp h) ha
 
 /-- **BIN PACKING belongs to NP for every fixed number `K ≥ 2` of bins.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. The proof does not use the
-hypothesis `K ≥ 2`; the statement keeps it from the page. -/
-public theorem binPackingFixedBins_mem_NP (K : ℕ) (_hK : 2 ≤ K) :
+polynomially bounded certificate checkable in polynomial time. -/
+public theorem binPackingFixedBins_mem_NP (K : ℕ) (hK : 2 ≤ K) :
     binPackingFixedBinsDec K ∈ Cslib.Complexity.NP := by
+  -- The proof does not use `hK`, which the wanted statement keeps.
+  have _ := hK
   have h : binPackingFixedBinsDec K = BinPacking.binPackingDec ∘ reduce K :=
     funext (reduce_correct K)
   rw [h]
