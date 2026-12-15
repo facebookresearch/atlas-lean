@@ -23,7 +23,6 @@ Then $f_1,\ldots,f_c$ is an $M$-[regular sequence](../regular-sequence.md).
 ## Proof depends on
 
 - [Krull's intersection theorem for finitely generated modules over a Noetherian local ring](../krull-intersection-theorem.md)
-- Truncation of quasi-regular sequences (Stacks Tag 061R).
 
 ## Sources
 

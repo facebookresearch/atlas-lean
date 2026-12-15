@@ -26,10 +26,6 @@ then $f_1, \ldots, f_r$ is $M$-quasi-regular.
 
 ## Proof depends on
 
-- Products in the last place of an $H_1$-regular sequence (Stacks Tag 062G).
-- Flat base change of $H_1$-regular sequences (Stacks Tag 062H).
-- Change of basis for the Koszul complex (Stacks Tag 0625).
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 15.31 (Koszul regular sequences), Tag 062I, <https://stacks.math.columbia.edu/tag/062I>.
