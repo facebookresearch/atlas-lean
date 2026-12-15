@@ -6,7 +6,7 @@ The numerical constraints of $\mathcal T_P$ are $|h| = 1$, $|v| = 1$ and $|h^c \
 
 ## Remarks
 
-The source states: "Lemma 9.25. The tiling problem $P$ has a solution iff $\mathcal T_P$ is consistent." (p. 130), and calls $\mathcal T_P$ "a restricted $\mathcal{SSCC}$ TBox" after "we require that numerical constraints contain no transitive roles and no constants other than 0 or 1" (p. 128).
+The source's claims beyond the statement above. The source calls $\mathcal T_P$ a restricted $\mathcal{SSCC}$ TBox, by which it means that its numerical constraints mention no transitive role and use only the constants $0$ and $1$ (p. 128).
 
 ## Depends on
 
@@ -16,7 +16,7 @@ The source states: "Lemma 9.25. The tiling problem $P$ has a solution iff $\math
 
 ## Proof depends on
 
-- [In every model of the SSCC tiling TBox, h∘v and v∘h coincide and are functional](tiling-tbox-composed-successors-coincide.md)
+- [In every model of the SSCC tiling TBox, h∘v equals v∘h and is functional](tiling-tbox-composed-successors-coincide.md)
 
 ## Sources
 

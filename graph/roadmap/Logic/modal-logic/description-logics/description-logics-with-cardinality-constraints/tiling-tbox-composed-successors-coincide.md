@@ -1,6 +1,6 @@
-# In every model of the SSCC tiling TBox, h∘v and v∘h coincide and are functional
+# In every model of the SSCC tiling TBox, h∘v equals v∘h and is functional
 
-Let $P = (T, H, V)$ be a [quadrant tiling instance](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md), let $\mathcal T_P$ be its [SSCC TBox](sscc-tbox-of-a-quadrant-tiling-instance.md), with role names $h$ and $v$, and let $\mathcal I$ be a model of $\mathcal T_P$: a finitely branching interpretation, as in [ALCSCC](the-description-logic-alcscc.md), that satisfies the concept inclusions of $\mathcal T_P$ and interprets each role $r_{ij}$ with $\mathrm{trans}(r_{ij}) \in \mathcal T_P$ as a transitive relation. Write
+Let $P = (T, H, V)$ be a [quadrant tiling instance](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md), let $\mathcal T_P$ be its [SSCC TBox](sscc-tbox-of-a-quadrant-tiling-instance.md), with role names $h$ and $v$, and let $\mathcal I$ be any model of $\mathcal T_P$: a finitely branching interpretation, as in [ALCSCC](the-description-logic-alcscc.md), that satisfies the concept inclusions of $\mathcal T_P$ and interprets each role $r_{ij}$ with $\mathrm{trans}(r_{ij}) \in \mathcal T_P$ as a transitive relation. Write
 
 $$
 h^{\mathcal I} \circ v^{\mathcal I} = \{(d, e) : (d, d') \in h^{\mathcal I} \text{ and } (d', e) \in v^{\mathcal I} \text{ for some } d' \in \Delta^{\mathcal I}\},
@@ -10,7 +10,7 @@ and $v^{\mathcal I} \circ h^{\mathcal I}$ likewise with $h$ and $v$ exchanged. T
 
 ## Remarks
 
-The source states: "Lemma 9.24. If $\mathcal I$ is a model of $\mathcal T_P$, then the binary relations $h^{\mathcal I} \circ v^{\mathcal I}$ and $v^{\mathcal I} \circ h^{\mathcal I}$ coincide and are functional." (p. 129). The source does not define $\circ$; the page adds the definition above.
+The source's claims beyond the statement above. The source writes the two relations as $h^{\mathcal I} \circ v^{\mathcal I}$ and $v^{\mathcal I} \circ h^{\mathcal I}$ without defining $\circ$ (Lemma 9.24, p. 129). The page adds the definition above.
 
 ## Depends on
 
