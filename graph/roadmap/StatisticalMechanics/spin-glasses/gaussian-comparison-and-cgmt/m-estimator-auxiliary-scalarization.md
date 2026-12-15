@@ -4,7 +4,7 @@ The auxiliary optimization of a regularized M-estimator reduces to a convex–co
 
 Work in the setting of [regularized M-estimation in the proportional regime](regularized-m-estimation-proportional-regime.md), with the auxiliary optimization value $\phi(g, h)$ and the scalar objective $\mathcal{R}_n$ of [the primary and auxiliary optimizations of the M-estimator](m-estimator-primary-and-auxiliary-optimizations.md), for constants $K_\alpha, K_\beta > 0$.
 
-**Lemma (Scalarization of the AO; Thrampoulidis–Abbasi–Hassibi, Lemma A.4).**
+**Lemma (Scalarization of the AO; Thrampoulidis, Lemma B.1.4).**
 
 1. The auxiliary optimization has the same optimal value as the scalar problem:
 
@@ -30,4 +30,5 @@ The maximum over the direction of $u$ with $\|u\|_2 = \beta$ is $\beta$ times th
 
 ## Sources
 
-- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-Estimators in High Dimensions", *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720). Read in the arXiv version, [arXiv:1601.06233v1](https://arxiv.org/abs/1601.06233v1) (January 2016), §A.3, eq. (72) and Lemma A.4, and §A.4, eq. (73) (p. 42), and the proof in §B.6 (pp. 45–46); the wording and numbering of the published version were not checked. v1's (72) (p. 42) prints the α = 0 branch of the subtracted bracket as λf(x₀)/n; §B.6 (p. 46) computes that term as −λf(x₀)/n, and with that value (72) is ℛ_n plus (𝓛(z) + λf(x₀))/n, as (73) records; the statement is written through ℛ_n accordingly.
+- C. Thrampoulidis, *Recovering Structured Signals in High Dimensions via Non-Smooth Convex Optimization: Precise Performance Analysis*, Ph.D. thesis, California Institute of Technology, 2016 (defended May 17, 2016), [doi:10.7907/Z998850V](https://doi.org/10.7907/Z998850V), <https://thesis.caltech.edu/9836/07/main.pdf>: Appendix B.1, eq. (B.9) (p. 193), Lemma B.1.4 and eq. (B.10) (p. 194), and the proof of Lemma B.1.4 in Appendix B.2 (pp. 198–200). (B.9) (p. 193) prints the α = 0 branch of the subtracted bracket as λf(x₀)/n; the proof (p. 199) computes the minimum over s at α = 0 as −λf(x₀), so that branch is −λf(x₀)/n, and with that value (B.9) is ℛ_n plus (𝓛(z) + λf(x₀))/n, as the text after (B.10) says (p. 194); the statement is written through ℛ_n accordingly.
+- C. Thrampoulidis, E. Abbasi, and B. Hassibi, "Precise Error Analysis of Regularized $M$-estimators in High-dimensions", [arXiv:1601.06233v1](https://arxiv.org/abs/1601.06233v1) (January 2016), cited in the thesis as [TAH16]: the same lemma as Lemma A.4, with eqs. (72)–(73) (p. 42), and its proof in §B.6 (pp. 45–46). A revised version appeared in *IEEE Transactions on Information Theory* 64 (2018), 5592–5628, [doi:10.1109/TIT.2018.2840720](https://doi.org/10.1109/TIT.2018.2840720); it was not read, and nothing here rests on it.
