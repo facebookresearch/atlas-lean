@@ -93,7 +93,7 @@ Source: proved here; the identities allow infinite integrals. See also R. F. Bas
 for Graduate Students*, v5.0, Theorem 7.4, p. 58, and Proposition 6.3(3), p. 54.
 See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282. -/
 theorem lintegral_add_and_const_mul (μ : Measure X) {f g : X → ℝ≥0∞} (hf : Measurable f)
-    (c : ℝ≥0) :
+    (_hg : Measurable g) (c : ℝ≥0) :
     ∫⁻ x, (f x + g x) ∂μ = ∫⁻ x, f x ∂μ + ∫⁻ x, g x ∂μ ∧
       ∫⁻ x, (c : ℝ≥0∞) * f x ∂μ = (c : ℝ≥0∞) * ∫⁻ x, f x ∂μ :=
   ⟨lintegral_add_left hf g, lintegral_const_mul (c : ℝ≥0∞) hf⟩

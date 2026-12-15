@@ -143,12 +143,12 @@ theorem orbitEdges_subset_bdBarrier (K : Set (Site 2)) (hK : K.Finite) (e : Dart
       bdEdge K (sharedPrimalEdge f g) :=
   fun _ _ h => dartOrbitFaceLoop_edges_bdEdge K hK e he h
 
-theorem orbit_separates_origin {z : Site 2}
+theorem orbit_separates_origin (_hfin : (cluster 2 ω (origin 2)).Finite) {z : Site 2}
     (hz : z ∉ cluster 2 ω (origin 2)) :
     ¬ (latticeMinusBarrier (cluster 2 ω (origin 2))).Reachable (origin 2) z :=
   cluster_separated_from_exterior (origin 2) hz
 
-theorem orbit_origin_crossCount_odd {z : Site 2}
+theorem orbit_origin_crossCount_odd (_hfin : (cluster 2 ω (origin 2)).Finite) {z : Site 2}
     (hz : z ∉ cluster 2 ω (origin 2)) (w : (hypercubicLattice 2).Walk (origin 2) z) :
     ¬ Even (crossCount (cluster 2 ω (origin 2)) w) :=
   origin_crossCount_odd (origin 2) hz w

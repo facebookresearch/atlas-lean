@@ -11,7 +11,7 @@ import MathlibExt.NumberTheory.SquaresChineseRemainder
 -- The zero residue is a square; nonunits are not discarded.
 example : Nat.card {x : ZMod 12 // IsSquare x} =
     Nat.card {x : ZMod 3 // IsSquare x} * Nat.card {x : ZMod 4 // IsSquare x} :=
-  ZMod.card_isSquare_mul_of_coprime (m := 3) (n := 4) (by decide)
+  ZMod.card_isSquare_mul_of_coprime (m := 3) (n := 4) (by decide) (by decide) (by decide)
 
 -- The prime-power product at modulus one is empty, also for a negative target.
 example : Nat.card {x : ZMod 1 // x ^ 2 = ((-7 : ℤ) : ZMod 1)} = 1 := by
