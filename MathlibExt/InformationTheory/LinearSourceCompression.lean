@@ -53,8 +53,8 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, §11.3, Theorem 11.8, pp. 219–220.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem linear_source_compression {F : Type*} [Field F] [Fintype F] [DecidableEq F]
-    (n k : ℕ) (p : (Fin n → F) → ℝ) (hp : ∀ x, 0 ≤ p x) (pn : ∑ x, p x = 1) {t : ℝ} :
-    let q := (Fintype.card F : ℝ)
+    (n k : ℕ) (p : (Fin n → F) → ℝ) (hp : ∀ x, 0 ≤ p x) (pn : ∑ x, p x = 1) {t : ℝ}
+    (_ht : 0 < t) : let q := (Fintype.card F : ℝ)
     ∃ (H : Matrix (Fin k) (Fin n) F) (g : (Fin k → F) → Option (Fin n → F)),
       (∑ x, if g (H *ᵥ x) = some x then 0 else p x) ≤
         (∑ x, if p x < q ^ (t - k) then p x else 0) + q ^ (-t) := by

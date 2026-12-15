@@ -35,4 +35,4 @@ example : collectionTime (fun _ (_ : Unit) ↦ (0 : Fin 2)) () = ⊤ := by
 example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {X : ℕ → Ω → Fin 2}
     (hX : ∀ i, MeasurePreserving (X i) μ (uniformOn Set.univ)) (hi : iIndepFun X μ) :
     μ.real {ω | (⌈2 * Real.log 2 + 2⌉₊ : ℕ∞) < collectionTime X ω} ≤ Real.exp (-1) := by
-  simpa using prob_collectionTime_gt_ceil hX hi 1
+  simpa using prob_collectionTime_gt_ceil hX hi 1 zero_lt_one
