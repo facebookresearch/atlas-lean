@@ -37,7 +37,7 @@ where $(\kappa_N)$ is a sequence with $\kappa_N \le C' N^{2/3}$ for a fixed cons
     \lim_{\delta \searrow 0}\, \limsup_{N \to \infty}\, P\{1 \le \xi_x \le \delta N^{2/3}\} = 0 .
     $$
 
-The same statements hold for $\xi_y$. In parts 1 and 2, the constants can be taken the same for all $0 < \theta < \mu$ in a compact set. The published article's proof of part 3 applies a reversal of the rectangle in a rectangle that varies. Its erratum replaces that step with a coupling of the polymer paths: for each fixed $\omega$, $Q^\omega_{m_1,n}(\xi_x > 0) \le Q^\omega_{m_2,n}(\xi_x > 0)$ whenever $0 < m_1 < m_2$ and $n \ge 0$.
+The same statements hold for $\xi_y$. In parts 1 and 2, the constants can be taken the same for all $0 < \theta < \mu$ in a compact set. The published article's proof of part 3 applies a reversal of the rectangle in a rectangle that varies. The author's corrected version (arXiv:0911.2446v4, Introduction and Lemma 5.4) and the erratum (Lemma 1, p. 2056) replace that step with a coupling of the polymer paths: for each fixed $\omega$, $Q^\omega_{m_1,n}(\xi_x > 0) \le Q^\omega_{m_2,n}(\xi_x > 0)$ whenever $0 < m_1 < m_2$ and $n \ge 0$.
 
 ## Depends on
 
@@ -50,5 +50,5 @@ The same statements hold for $\xi_y$. In parts 1 and 2, the constants can be tak
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §4, (4.9), Lemma 4.3 and Corollary 4.4, and §5, Proposition 5.3; numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
-- T. Seppäläinen, "Erratum to 'Scaling for a one-dimensional directed polymer with boundary conditions'", *The Annals of Probability* 45 (2017), 2056–2058, Lemma 1, [doi:10.1214/16-AOP1096](https://doi.org/10.1214/16-AOP1096).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §4, (4.9), Lemma 4.3 and Corollary 4.4, and §5, Proposition 5.3; numbering as in the author's corrected version [arXiv:0911.2446v4](https://arxiv.org/abs/0911.2446v4), [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Erratum to 'Scaling for a one-dimensional directed polymer with boundary conditions'", *The Annals of Probability* 45 (2017), 2056–2058, Lemma 1 (p. 2056), [doi:10.1214/16-AOP1096](https://doi.org/10.1214/16-AOP1096).

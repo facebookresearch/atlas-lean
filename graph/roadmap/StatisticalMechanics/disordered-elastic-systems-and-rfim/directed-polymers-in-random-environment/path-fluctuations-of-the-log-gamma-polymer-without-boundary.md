@@ -18,7 +18,7 @@ $$
 
 and the same bound holds for the leftmost and rightmost points on vertical lines, with the roles of the two coordinates exchanged.
 
-The source states the theorem for $0 \le \tau < 1$; paths from $(1,1)$ do not visit height $0$, so the case $\tau = 0$ is left out here. This is the upper half of the [stationary model's](path-fluctuations-of-the-stationary-log-gamma-polymer.md) $N^{2/3}$ path fluctuations, carried over to the model without boundary, with the endpoint in any direction $(s, t)$. The published proof uses a lemma (Lemma 5.4(ii) there, Lemma 5.5(ii) in the revised version) whose proof covered only part of the range of its parameter; the source's erratum completes it.
+The source states the theorem for $0 \le \tau < 1$; paths from $(1,1)$ do not visit height $0$, so the case $\tau = 0$ is left out here. This is the upper half of the [stationary model's](path-fluctuations-of-the-stationary-log-gamma-polymer.md) $N^{2/3}$ path fluctuations, carried over to the model without boundary, with the endpoint in any direction $(s, t)$. The published proof uses a lemma (Lemma 5.4(ii) there, Lemma 5.5(ii) in the revised version) whose proof covered only part of the range of its parameter; the author's corrected version (arXiv:0911.2446v4, Introduction and the proof of its Lemma 5.5(ii)) and the erratum (p. 2057) complete it.
 
 ## Depends on
 
@@ -31,5 +31,5 @@ The source states the theorem for $0 \le \tau < 1$; paths from $(1,1)$ do not vi
 
 ## Sources
 
-- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.20)–(2.22) and Theorem 2.5, proved in §7 from (4.34), (6.5) and (7.5); numbering as in the revised version arXiv:0911.2446v4, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
+- T. Seppäläinen, "Scaling for a one-dimensional directed polymer with boundary conditions", *The Annals of Probability* 40 (2012), 19–73, §2, (2.20)–(2.22) and Theorem 2.5, proved in §7 from (4.34), (6.5) and (7.5); numbering as in the author's corrected version [arXiv:0911.2446v4](https://arxiv.org/abs/0911.2446v4), whose Corollary 5.6, Lemma 5.5 and (7.5) are Corollary 5.5, Lemma 5.4 and (7.6) of the published article, [doi:10.1214/10-AOP617](https://doi.org/10.1214/10-AOP617).
 - T. Seppäläinen, "Erratum to 'Scaling for a one-dimensional directed polymer with boundary conditions'", *The Annals of Probability* 45 (2017), 2056–2058, [doi:10.1214/16-AOP1096](https://doi.org/10.1214/16-AOP1096).
