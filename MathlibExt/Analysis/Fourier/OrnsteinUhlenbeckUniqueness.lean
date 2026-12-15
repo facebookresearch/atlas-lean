@@ -341,7 +341,8 @@ private theorem eq_zero_of_ou {U : V → ℂ} {δ : ℝ} (y : V) (hU : Integrabl
 
 /-- **Integrability from polynomial decay.** If `g : V → F` is almost everywhere strongly
 measurable and `(1 + ‖x‖)^(dim V + 2) ‖g x‖ ≤ C` for every `x`, then `g` and `x ↦ ‖x‖ ‖g x‖` are
-integrable. Source: derived here. -/
+integrable.
+Source: derived here. -/
 lemma integrable_of_poly_decay {F : Type*} [NormedAddCommGroup F] {g : V → F}
     (hg : AEStronglyMeasurable g) {C : ℝ}
     (h : ∀ x, (1 + ‖x‖) ^ (Module.finrank ℝ V + 2) * ‖g x‖ ≤ C) :
