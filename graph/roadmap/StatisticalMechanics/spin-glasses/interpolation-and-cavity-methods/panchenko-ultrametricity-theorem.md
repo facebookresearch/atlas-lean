@@ -18,11 +18,11 @@ Moreover, together with Dovbysh–Sudakov representation, ultrametricity forces 
 
 ## Depends on
 
-- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md)
+- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): Ghirlanda–Guerra overlap identities
 
 ## Proof depends on
 
-- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md)
+- [Ghirlanda–Guerra overlap identities](ghirlanda-guerra-identities.md): conditional replica-overlap law and invariance under random exponential reweighting
 - [Ultrametricity for random measures satisfying the Ghirlanda–Guerra identities](random-measure-ultrametricity.md)
 - [Dovbysh–Sudakov representation of weakly exchangeable overlap arrays](../spherical-parisi-and-cavity-bridge/dovbysh-sudakov-overlap-representation.md)
 
