@@ -32,7 +32,7 @@ The index $i$ of $\mathbf{X}_i$ is the bond budget of the *active attachment sit
 ## Depends on
 
 - [Molecular graphs under valence constraints](molecular-graphs-under-valence-constraints.md)
-- [Context-free languages](../../../TheoryOfComputation/context-free-languages/grammars-and-pushdown-automata/context-free-languages.md)
+- [Context-free languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 
 ## Proof depends on
 
