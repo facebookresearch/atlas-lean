@@ -14,6 +14,10 @@ with each $F_i$ finite free. In particular $R$ has [global dimension](global-dim
 - [Depth of a module over a local ring](../../local-rings/depth-and-regular-sequences/local-depth.md)
 - [Krull dimension of a commutative semiring](../../local-rings/krull-dimension/krull-dimension.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that a maximal Cohen–Macaulay module over a regular local ring is free (Stacks Lemma 10.106.6, tag 00NT).

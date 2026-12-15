@@ -17,7 +17,7 @@ Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ri
 
 ## Expansion
 
-- Prove that $\kappa$ has a resolution of length $n$ by finite free modules (Stacks Lemma 10.109.7, tag 0CXF) whose maps have image in $\mathfrak m$ times their targets (Stacks Lemma 10.102.2, tag 00MT).
+- Prove that $\kappa$ has a resolution of length $n$ by finite [free modules](../../../LinearAlgebra/bases-and-dimension/free-module.md) (Stacks Lemma 10.109.7, tag 0CXF) whose maps have image in $\mathfrak m$ times their targets (Stacks Lemma 10.102.2, tag 00MT).
 - Prove the exactness criterion for complexes of finite free modules (Stacks Proposition 10.102.9, tag 00N1).
 
 ## Sources
