@@ -65,7 +65,7 @@ private theorem specMap_appTop_injective
 
 /-- Two `G`-points over the finite-pole ring that agree after injective restriction agree. -/
 private theorem overPoint_unique
-    (p : ℕ) (E : Type) [Field E]
+    (p : ℕ) [Fact p.Prime] (E : Type) [Field E]
     (G : Over (Spec (.of E))) [GrpObj G]
     [ReductiveGroupSchemeModels.IsReductive (Spec (.of E)) G]
     {X D : ESpace p E} (d : D ⟶ X) (U : Puncture p E d)
