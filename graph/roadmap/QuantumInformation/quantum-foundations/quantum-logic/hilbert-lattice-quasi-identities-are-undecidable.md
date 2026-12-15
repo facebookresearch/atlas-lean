@@ -23,10 +23,11 @@ Equivalently, no algorithm decides whether finitely many such conditions can be 
 ## Proof depends on
 
 - [Existence of a perfect commuting-operator strategy for a linear system game is undecidable](../tsirelson-problem-and-connes-embedding/perfect-commuting-operator-play-is-undecidable.md)
+- [Existence of a quantum representation of a hypergraph is undecidable](quantum-representations-of-hypergraphs-undecidable.md)
 
 ## Expansion
 
-The proof starts from a result Slofstra derived in proving that perfect commuting-operator play of linear system games is undecidable: given a linear system $Mx = b$ over $\mathbb{Z}_2$, it is undecidable whether $J = 1$ in its solution group, equivalently whether the system has a quantum solution by self-adjoint unitaries on a nonzero Hilbert space, since a quantum solution exists exactly when $J \neq 1$. A quantum solution is a family of projective measurements whose outcomes, read as an assignment to the variables, satisfy every equation, with measurements for variables of a common equation commuting. Through the hypergraph approach to contextuality (Lemma 10 of the source), such a family is a quantum representation of a hypergraph with two kinds of vertices: a vertex $v_i^\alpha$ for each variable $i$ and value $\alpha \in \{\pm 1\}$, and a vertex $w_r^\beta$ for each equation $r$ and each assignment $\beta$ of values to its variables with the parity the equation requires. Its hyperedges are the pairs $\{v_i^{-1}, v_i^{+1}\}$, the sets $\{w_r^\beta\}_\beta$ for each equation $r$, and the sets $\{v_i^\alpha\} \cup \{w_r^\beta : \beta(i) = -\alpha\}$ for each equation $r$, variable $i$ in it and value $\alpha$, which tie the two kinds together. A quantum representation assigns a closed subspace to each vertex so that the subspaces of each hyperedge are pairwise orthogonal and jointly span $\mathcal{H}$. These are conditions of the two allowed forms. Hence the system has a quantum solution exactly when the corresponding antecedent is satisfiable in some nonzero $\mathcal{H}$. The source first proves the inverse sandwich conjecture (Corollary 11) and then derives the statement above from it.
+- Prove that projections forming a partition of unity are pairwise orthogonal with join equal to $1$ (Theorem 14).
 
 ## Sources
 
