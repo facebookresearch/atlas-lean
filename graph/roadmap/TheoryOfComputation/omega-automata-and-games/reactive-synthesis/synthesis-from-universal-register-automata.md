@@ -13,11 +13,16 @@ In contrast, bounded synthesis from URA specifications, with a fixed bound $k$ o
 
 ## Proof depends on
 
-None.
+- [A specification built from a universal register automaton is realizable exactly when the automaton accepts some finite word](a-ura-specification-realizable-exactly-when-a-finite-word-ura-is-nonempty.md)
 
 ## Expansion
 
-The reduction is from emptiness of universal register automata over finite data words, which is undecidable by duality with universality of nondeterministic ones. The relation $S_1=\{(u\#v,u\#w): \text{every datum of } u \text{ occurs infinitely often in } w\}$ is recognized by a one-register URA; its restriction to words $u$ with at most $k$ distinct data is realized with $k$ registers (output them in round-robin), but $S_1$ itself is not realizable, since at $\#$ a transducer would need all data of $u$ in its registers. Given $A$, the specification $S=S_1\cup S_2\cup T$ adds $S_2=\{(u\#v,u\#w\#(a,d_0)^\omega): w\in L(A)\}$ and $T=\{(u,w): u\notin \mathrm{DW}_f\#\mathrm{DW},\ w\in\mathrm{DW}\}$, which allows any output on inputs not of the form $u\#v$; $S$ is URA-recognizable with total domain. If some $w\in L(A)$ uses $k$ data, a transducer with $k+2$ registers realizes $S$: after $\#$ it follows $S_1$ when $u$ has at most $k$ data and otherwise outputs a renaming of $w$ into data of $u$, accepted by $A$ because register automata are invariant under renaming data. If $L(A)=\emptyset$, a realizer of $S$ would realize $S_1$, which is impossible.
+- Prove that emptiness of universal register automata over finite data words is undecidable (used without proof in Exibard, Filiot and Reynier, proof of Theorem 3.3, citing Neven, Schwentick and Vianu).
+- Prove that the relation $S_1$ of [the infinitely-often echo page](the-infinitely-often-copy-specification-is-not-realizable.md) is recognized by a universal parity register automaton with one register (Exibard, Filiot and Reynier, proof of Theorem 3.3).
+- Prove that universal register automata are closed under union (used without proof in Exibard, Filiot and Reynier, proof of Theorem 3.3, citing Kaminski and Francez).
+- Prove that the specification $S$ of [the reduction](a-ura-specification-realizable-exactly-when-a-finite-word-ura-is-nonempty.md) has total domain (stated without proof in Exibard, Filiot and Reynier, proof of Theorem 3.3).
+- Prove that $S$ is recognized by a universal register automaton (Exibard, Filiot and Reynier, proof of Theorem 3.3).
+- Prove that a universal register automaton recognizing $S$ is computable from $A$ (not covered in Exibard, Filiot and Reynier).
 
 ## Sources
 
