@@ -39,49 +39,60 @@ noncomputable section
 
 /-! ## Rate-and-state friction -/
 
-/-- Rate-and-state friction `μ_f(V, θ) = μ₀ + a ln(V/V₀) + b ln(V₀θ/D_c)`. -/
+/-- **Rate-and-state friction.** The friction coefficient
+$\mu_f(V, \theta) = \mu_0 + a \ln(V/V_0) + b \ln(V_0 \theta / D_c)$. -/
 def rsFriction (μ₀ a b V₀ Dc V θ : ℝ) : ℝ :=
   μ₀ + a * Real.log (V / V₀) + b * Real.log (V₀ * θ / Dc)
 
-/-- State evolution: aging law `θ̇ = 1 - Vθ/D_c` (`slip = false`) or slip law
-`θ̇ = -(Vθ/D_c) ln(Vθ/D_c)` (`slip = true`). -/
+/-- **State evolution law.** The state rate given by the aging law
+$\dot\theta = 1 - V\theta/D_c$ when the slip flag is false, and by the slip law
+$\dot\theta = -(V\theta/D_c) \ln(V\theta/D_c)$ when it is true. -/
 def stateRate (slip : Bool) (Dc V θ : ℝ) : ℝ :=
   if slip then -(V * θ / Dc) * Real.log (V * θ / Dc) else 1 - V * θ / Dc
 
-/-- Inertial spring-block system in `X = (δ - V₀t, V, θ)`, mass `m > 0`:
-`Ẋ₀ = V - V₀`, `m V̇ = -k X₀ - σ μ_f(V, θ)`, `θ̇ = stateRate`. -/
+/-- **Inertial spring-block system.** The vector field in the variables
+$X = (\delta - V_0 t, V, \theta)$ with mass $m > 0$: $\dot X_0 = V - V_0$,
+$m \dot V = -k X_0 - \sigma \mu_f(V, \theta)$, and $\dot\theta$ given by the state
+evolution law. -/
 def blockField (slip : Bool) (m k σ μ₀ a b V₀ Dc : ℝ) (X : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![X 1 - V₀, (-k * X 0 - σ * rsFriction μ₀ a b V₀ Dc (X 1) (X 2)) / m,
     stateRate slip Dc (X 1) (X 2)]
 
-/-- Quasi-static (`m = 0`) system in `Y = (V, θ)`, from differentiating the
-force balance `k(V₀t - δ) = σ μ_f`:
-`V̇ = (V/a)((k/σ)(V₀ - V) - b θ̇/θ)`, `θ̇ = stateRate`. -/
+/-- **Quasi-static spring-block system.** The vector field for $m = 0$ in the
+variables $Y = (V, \theta)$, obtained by differentiating the force balance
+$k(V_0 t - \delta) = \sigma \mu_f$:
+$\dot V = (V/a)\left((k/\sigma)(V_0 - V) - b \dot\theta/\theta\right)$, with
+$\dot\theta$ given by the state evolution law. -/
 def quasiStaticField (slip : Bool) (k σ a b V₀ Dc : ℝ) (Y : Fin 2 → ℝ) : Fin 2 → ℝ :=
   ![Y 0 / a * (k / σ * (V₀ - Y 0) - b * stateRate slip Dc (Y 0) (Y 1) / Y 1),
     stateRate slip Dc (Y 0) (Y 1)]
 
-/-- `s` is an eigenvalue of the real matrix `J`: `det(J - s I) = 0` over `ℂ`. -/
+/-- **Eigenvalue of a real matrix.** A complex number $s$ is an eigenvalue of the
+real square matrix $J$ when $\det(J - s I) = 0$ over $\mathbb{C}$. -/
 def IsEigenvalue {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) (s : ℂ) : Prop :=
   (J.map (algebraMap ℝ ℂ) - s • (1 : Matrix (Fin n) (Fin n) ℂ)).det = 0
 
-/-- Linear asymptotic stability: every eigenvalue has negative real part. -/
+/-- **Linear asymptotic stability.** Every eigenvalue of the real square matrix
+$J$ has negative real part. -/
 def LinStable {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∀ s, IsEigenvalue J s → s.re < 0
 
-/-- Linear instability: some eigenvalue has positive real part. -/
+/-- **Linear instability.** Some eigenvalue of the real square matrix $J$ has
+positive real part. -/
 def LinUnstable {n : ℕ} (J : Matrix (Fin n) (Fin n) ℝ) : Prop :=
   ∃ s, IsEigenvalue J s ∧ 0 < s.re
 
 /-- **Rice–Ruina critical stiffness for rate-and-state friction.**
-With `𝓜 = m V₀²/(σ D_c)`, linearizing at steady sliding `V = V₀`,
-`θ = D_c/V₀` (for either the aging or the slip law):
-1. if `a ≥ b`, steady sliding is linearly stable for every `k > 0`;
-2. if `b > a`, it is stable for `k > k_c` and unstable for `k < k_c`, with
-   `k_c = σ(b - a)/D_c (1 + 𝓜/a)` (`k_c = σ(b - a)/D_c` when `m = 0`);
-3. at `k = k_c` there are eigenvalues `±iω_c`,
-   `ω_c = (V₀/D_c)√((k_c D_c/σ)/(𝓜 + a))` (`(V₀/D_c)√((b - a)/a)` when
-   `m = 0`), and for `m > 0` the third eigenvalue is negative.
+With $\mathcal{M} = m V_0^2/(\sigma D_c)$, linearizing at steady sliding $V = V_0$,
+$\theta = D_c/V_0$ (for either the aging or the slip law):
+1. if $a \ge b$, steady sliding is linearly stable for every $k > 0$;
+2. if $b > a$, it is stable for $k > k_c$ and unstable for $k < k_c$, with
+   $k_c = \frac{\sigma(b - a)}{D_c}\left(1 + \frac{\mathcal{M}}{a}\right)$ (and
+   $k_c = \sigma(b - a)/D_c$ when $m = 0$);
+3. at $k = k_c$ there are eigenvalues $\pm i\omega_c$ with
+   $\omega_c = (V_0/D_c)\sqrt{(k_c D_c/\sigma)/(\mathcal{M} + a)}$ (equal to
+   $(V_0/D_c)\sqrt{(b - a)/a}$ when $m = 0$), and for $m > 0$ the third
+   eigenvalue is negative.
 
 Sources: J. H. Dieterich, *Modeling of rock friction 1*, Journal of
 Geophysical Research (1979); A. Ruina, *Slip instability and state variable
@@ -115,13 +126,14 @@ public theorem_wanted rice_ruina_rate_and_state_critical_stiffness
 
 /-! ## Kostrov crack and strain summation -/
 
-/-- `w(x, y, t)` is a self-similar antiplane crack field with stress drop
-`Δτ` and rupture speed `v`: zero for `t ≤ 0`, odd in `y`, homogeneous of
-degree one with at most linear growth, continuous off the crack
-`{y = 0, |x| ≤ vt}`, `C²` off the crack and the S-wave cone
-`x² + y² = β²t²`, solving `w_tt = β² (w_xx + w_yy)` there, vanishing on
-`y = 0` outside the crack, with face traction `μ ∂_y w(x, 0⁺, t) = -Δτ` for
-`|x| < vt`. -/
+/-- **Self-similar antiplane crack field.** The function $w(x, y, t)$ is a
+self-similar antiplane crack field with stress drop $\Delta\tau$ and rupture
+speed $v$: it vanishes for $t \le 0$, is odd in $y$, is homogeneous of degree one
+with at most linear growth, is continuous off the crack
+$\{y = 0, |x| \le vt\}$, is $C^2$ off the crack and the S-wave cone
+$x^2 + y^2 = \beta^2 t^2$ and solves $w_{tt} = \beta^2 (w_{xx} + w_{yy})$ there,
+vanishes on $y = 0$ outside the crack, and has face traction
+$\mu \, \partial_y w(x, 0^+, t) = -\Delta\tau$ for $|x| < vt$. -/
 def IsKostrovCrack (μ β v Δτ : ℝ) (w : ℝ → ℝ → ℝ → ℝ) : Prop :=
   let crack : Set (ℝ × ℝ × ℝ) := {p | p.2.1 = 0 ∧ 0 < p.2.2 ∧ |p.1| ≤ v * p.2.2}
   let cone : Set (ℝ × ℝ × ℝ) := {p | p.1 ^ 2 + p.2.1 ^ 2 = β ^ 2 * p.2.2 ^ 2}
@@ -139,17 +151,19 @@ def IsKostrovCrack (μ β v Δτ : ℝ) (w : ℝ → ℝ → ℝ → ℝ) : Prop
     Tendsto (fun y => μ * deriv (fun y' => w x y' t) y) (nhdsWithin 0 (Ioi 0)) (nhds (-Δτ)))
 
 /-- **Kostrov self-similar shear crack and seismic strain summation.**
-1. For `0 < v < β` the self-similar antiplane crack problem has a unique
-   solution; its slip is `D = C(v/β)(Δτ/μ)√(v²t² - x²)` with `C > 0` explicit,
-   `C → 2` (static crack) as `v → 0`; the slip rate is
-   `C(v/β)(Δτ/μ) v (1 - x²/(vt)²)^{-1/2}`, a function of `x/(vt)`, and the
-   stress ahead of the tip has an inverse-square-root singularity (the
-   circular three-dimensional analogue is not formalized here);
-2. for faults with tangential slip `J` and normals `ν` (surface measures
-   `dΣ_n`) in a region of volume `|V|`, with moment tensors
-   `M_ij = μ ∫ (J_i ν_j + J_j ν_i) dΣ`, the average inelastic strain
-   `|V|⁻¹ Σ ∫ ½(J_i ν_j + J_j ν_i) dΣ` equals `(2μ|V|)⁻¹ Σ_n M^{(n)}` and is
-   trace-free; its rate over a time span `T` is that divided by `T`.
+1. For $0 < v < \beta$ the self-similar antiplane crack problem has a unique
+   solution; its slip is $D = C(v/\beta)(\Delta\tau/\mu)\sqrt{v^2 t^2 - x^2}$
+   with an explicit $C > 0$ and $C \to 2$ (static crack) as $v \to 0$; the slip
+   rate is $C(v/\beta)(\Delta\tau/\mu) \, v \, (1 - x^2/(vt)^2)^{-1/2}$, a
+   function of $x/(vt)$, and the stress ahead of the tip has an
+   inverse-square-root singularity (the circular three-dimensional analogue is
+   not formalized here);
+2. for faults with tangential slip $J$ and normals $\nu$ (surface measures
+   $d\Sigma_n$) in a region of volume $|V|$, with moment tensors
+   $M_{ij} = \mu \int (J_i \nu_j + J_j \nu_i) \, d\Sigma$, the average inelastic
+   strain $|V|^{-1} \sum \int \tfrac{1}{2}(J_i \nu_j + J_j \nu_i) \, d\Sigma$
+   equals $(2\mu|V|)^{-1} \sum_n M^{(n)}$ and is trace-free; its rate over a
+   time span $T$ is that divided by $T$.
 
 Sources: B. V. Kostrov, *Selfsimilar problems of propagation of shear cracks*,
 Journal of Applied Mathematics and Mechanics (1964); B. V. Kostrov, *Seismic
@@ -184,22 +198,28 @@ public theorem_wanted kostrov_self_similar_crack_and_seismic_strain
 
 /-! ## Critical Coulomb wedge -/
 
-/-- Dahlen angle `ψ(x) = ½ arcsin(sin x / sin φ) - x/2`. -/
+/-- **Dahlen angle.** The angle
+$\psi(x) = \tfrac{1}{2} \arcsin(\sin x / \sin\phi) - x/2$. -/
 def dahlenPsi (φ x : ℝ) : ℝ := Real.arcsin (Real.sin x / Real.sin φ) / 2 - x / 2
 
-/-- Wedge `{x > 0, -x tan α < z < x tan β}` (`x` landward, `z` down). -/
+/-- **Wedge domain.** The wedge $\{x > 0, \ -x \tan\alpha < z < x \tan\beta\}$,
+with $x$ pointing landward and $z$ pointing down. -/
 def wedge (α β : ℝ) : Set (ℝ × ℝ) :=
   {q | 0 < q.1 ∧ -q.1 * Real.tan α < q.2 ∧ q.2 < q.1 * Real.tan β}
 
-/-- `S = (σ_xx, σ_zz, σ_xz)` (compression positive) is a critical stress
-field of the noncohesive Coulomb wedge: `C¹` near the closed wedge,
-in equilibrium under gravity (`∂_x σ_xx + ∂_z σ_xz = 0`,
-`∂_x σ_xz + ∂_z σ_zz = ρg`), traction-free on the surface `z = -x tan α`,
-at compressive Coulomb failure everywhere for the effective stress with pore
-pressure `p = λρg d` (`d = z + x tan α` the depth below the surface):
-`√(((σ'_xx - σ'_zz)/2)² + σ_xz²) = ((σ'_xx + σ'_zz)/2) sin φ`,
-`σ'_xx ≥ σ'_zz`, and on the verge of basal sliding:
-`|τ_b| = μ_b (σ_n - λ_b ρ g d)` on `z = x tan β`. -/
+/-- **Critical Coulomb wedge stress field.** The field
+$S = (\sigma_{xx}, \sigma_{zz}, \sigma_{xz})$ (compression positive) is a
+critical stress field of the noncohesive Coulomb wedge: it is $C^1$ near the
+closed wedge; it is in equilibrium under gravity,
+$\partial_x \sigma_{xx} + \partial_z \sigma_{xz} = 0$ and
+$\partial_x \sigma_{xz} + \partial_z \sigma_{zz} = \rho g$; it is traction-free
+on the surface $z = -x \tan\alpha$; it is at compressive Coulomb failure
+everywhere for the effective stress with pore pressure $p = \lambda \rho g d$,
+where $d = z + x \tan\alpha$ is the depth below the surface:
+$\sqrt{\tfrac{1}{4}(\sigma'_{xx} - \sigma'_{zz})^2 + \sigma_{xz}^2}
+= \tfrac{1}{2}(\sigma'_{xx} + \sigma'_{zz}) \sin\phi$ with
+$\sigma'_{xx} \ge \sigma'_{zz}$; and it is on the verge of basal sliding,
+$|\tau_b| = \mu_b (\sigma_n - \lambda_b \rho g d)$ on $z = x \tan\beta$. -/
 def IsCriticalWedge (ρg φ lam lamb μb α β : ℝ) (S : ℝ × ℝ → Fin 3 → ℝ) : Prop :=
   let d : ℝ × ℝ → ℝ := fun q => q.2 + q.1 * Real.tan α
   (∃ U, IsOpen U ∧ closure (wedge α β) \ {0} ⊆ U ∧ ContDiffOn ℝ 1 S U) ∧
@@ -224,14 +244,16 @@ def IsCriticalWedge (ρg φ lam lamb μb α β : ℝ) (S : ℝ × ℝ → Fin 3 
     |tx * nz - tz * nx| = μb * (σn - lamb * ρg * d q))
 
 /-- **Davis–Suppe–Dahlen critical Coulomb wedge.**
-With `α' = arctan(tan α/(1 - λ))`, `φ_b' = arctan(μ_b(1 - λ_b)/(1 - λ))`,
-`ψ₀ = ψ(α')`, `ψ_b = ψ(φ_b')`, assuming `μ_b(1 - λ_b) < (1 - λ) tan φ` and
-`|tan α| ≤ (1 - λ) tan φ`:
-1. the wedge admits a critical stress field iff `α + β = ψ_b - ψ₀`, and every
-   critical field is depth times a constant tensor;
-2. (small angles) `α + β = (β + μ_b(1 - λ_b))/(1 + (1 - λ)K) + o(|β| + μ_b)`,
-   `K = 2 sin φ/(1 - sin φ)`, and `1 + K = (1 + sin φ)/(1 - sin φ)`;
-3. raising `λ_b` strictly lowers the critical taper `ψ_b - ψ₀`.
+With $\alpha' = \arctan(\tan\alpha/(1 - \lambda))$,
+$\phi_b' = \arctan(\mu_b(1 - \lambda_b)/(1 - \lambda))$, $\psi_0 = \psi(\alpha')$
+and $\psi_b = \psi(\phi_b')$, assuming $\mu_b(1 - \lambda_b) < (1 - \lambda)\tan\phi$
+and $|\tan\alpha| \le (1 - \lambda)\tan\phi$:
+1. the wedge admits a critical stress field iff $\alpha + \beta = \psi_b - \psi_0$,
+   and every critical field is depth times a constant tensor;
+2. (small angles)
+   $\alpha + \beta = \frac{\beta + \mu_b(1 - \lambda_b)}{1 + (1 - \lambda)K} + o(|\beta| + \mu_b)$
+   with $K = 2\sin\phi/(1 - \sin\phi)$, and $1 + K = (1 + \sin\phi)/(1 - \sin\phi)$;
+3. raising $\lambda_b$ strictly lowers the critical taper $\psi_b - \psi_0$.
 
 Sources: D. Davis, J. Suppe and F. A. Dahlen, *Mechanics of fold-and-thrust
 belts and accretionary wedges*, Journal of Geophysical Research (1983);

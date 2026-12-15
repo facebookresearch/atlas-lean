@@ -44,10 +44,11 @@ noncomputable section
 
 /-! ## Love waves -/
 
-/-- `U = (U₁ on [0, H], U₂ on [H, ∞))` is the depth profile of a Love wave
-`u_y = U(z) e^{i(kx - ωt)}`, `k, ω > 0`: `μ_j U'' = (μ_j k² - ρ_j ω²) U` in
-each region, `U'(0) = 0`, `U` and `μ U'` continuous at `H`, `U → 0` at depth,
-and `U ≢ 0`. -/
+/-- **Love wave profile.** The pair $(U_1, U_2)$, with $U_1$ on $[0, H]$ and $U_2$
+on $[H, \infty)$, is the depth profile of a Love wave
+$u_y = U(z) e^{i(kx - \omega t)}$ with $k, \omega > 0$:
+$\mu_j U'' = (\mu_j k^2 - \rho_j \omega^2) U$ in each region, $U'(0) = 0$, $U$ and
+$\mu U'$ are continuous at $H$, $U \to 0$ at depth, and $U \not\equiv 0$. -/
 def IsLoveWave (ρ₁ μ₁ ρ₂ μ₂ H k ω : ℝ) (U₁ U₂ : ℝ → ℝ) : Prop :=
   0 < k ∧ 0 < ω ∧ ContDiff ℝ 2 U₁ ∧ ContDiff ℝ 2 U₂ ∧
   (∀ z ∈ Icc 0 H, μ₁ * deriv (deriv U₁) z = (μ₁ * k ^ 2 - ρ₁ * ω ^ 2) * U₁ z) ∧
@@ -55,20 +56,22 @@ def IsLoveWave (ρ₁ μ₁ ρ₂ μ₂ H k ω : ℝ) (U₁ U₂ : ℝ → ℝ) 
   deriv U₁ 0 = 0 ∧ U₁ H = U₂ H ∧ μ₁ * deriv U₁ H = μ₂ * deriv U₂ H ∧
   Tendsto U₂ atTop (nhds 0) ∧ ∃ z ∈ Icc 0 H, U₁ z ≠ 0
 
-/-- Love dispersion relation `tan(ω H η₁) = μ₂ η₂ / (μ₁ η₁)` with
-`η₁ = √(β₁⁻² - c⁻²)`, `η₂ = √(c⁻² - β₂⁻²)`. -/
+/-- **Love dispersion relation.** $\tan(\omega H \eta_1) = \mu_2 \eta_2/(\mu_1 \eta_1)$
+with $\eta_1 = \sqrt{\beta_1^{-2} - c^{-2}}$ and $\eta_2 = \sqrt{c^{-2} - \beta_2^{-2}}$. -/
 def loveDispersion (μ₁ μ₂ β₁ β₂ H ω c : ℝ) : Prop :=
   Real.tan (ω * H * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2)) =
     μ₂ * Real.sqrt (1 / c ^ 2 - 1 / β₂ ^ 2) / (μ₁ * Real.sqrt (1 / β₁ ^ 2 - 1 / c ^ 2))
 
 /-- **Love surface-wave existence and dispersion.**
-With `β_j = √(μ_j/ρ_j)`: (1) Love waves exist iff `β₁ < β₂`, and always
-`β₁ < c < β₂`; (2) for `c ∈ (β₁, β₂)` a Love wave with `(ω, c)` exists iff the
-dispersion relation holds, and its profile is a multiple of
-`cos(ω η₁ z)` / `cos(ω η₁ H) e^{-ω η₂ (z - H)}`; (3) for `β₁ < β₂` there are
-exactly `⌈ω H η_max / π⌉` roots, one on each branch `nπ < ωHη₁ < nπ + π/2`
-present exactly for `ω > ω_n = nπ/(H η_max)`, tending to `β₂` as `ω ↓ ω_n`
-and to `β₁` as `ω → ∞`.
+With $\beta_j = \sqrt{\mu_j/\rho_j}$: (1) Love waves exist iff $\beta_1 < \beta_2$,
+and always $\beta_1 < c < \beta_2$; (2) for $c \in (\beta_1, \beta_2)$ a Love wave
+with $(\omega, c)$ exists iff the dispersion relation holds, and its profile is a
+multiple of $\cos(\omega \eta_1 z)$ in the layer and
+$\cos(\omega \eta_1 H) e^{-\omega \eta_2 (z - H)}$ below it; (3) for $\beta_1 < \beta_2$
+there are exactly $\lceil \omega H \eta_{\max}/\pi \rceil$ roots, one on each branch
+$n\pi < \omega H \eta_1 < n\pi + \pi/2$, present exactly for
+$\omega > \omega_n = n\pi/(H \eta_{\max})$, tending to $\beta_2$ as
+$\omega \downarrow \omega_n$ and to $\beta_1$ as $\omega \to \infty$.
 
 Sources: A. E. H. Love, *Some Problems of Geodynamics* (1911); K. Aki and
 P. G. Richards, *Quantitative Seismology*, 2nd ed. (2002). -/
@@ -111,52 +114,59 @@ public theorem_wanted love_surface_wave_dispersion_theorem
 
 /-! ## Elastodynamics in the Laplace domain -/
 
-/-- Partial derivative `∂_j f(x)` of a function on `ℝ³ = Fin 3 → ℝ`. -/
+/-- **Partial derivative.** The partial derivative $\partial_j f(x)$ of a function
+$f$ on $\mathbb{R}^3$, with values in a real normed space, with respect to the
+$j$-th coordinate. -/
 def pd {F : Type} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : (Fin 3 → ℝ) → F) (j : Fin 3) (x : Fin 3 → ℝ) : F :=
   deriv (fun s => f (Function.update x j s)) (x j)
 
-/-- Euclidean norm `|x| = √(Σ x_i²)`. -/
+/-- **Euclidean norm.** The norm $|x| = \sqrt{\sum_i x_i^2}$ on $\mathbb{R}^3$. -/
 def eucNorm (x : Fin 3 → ℝ) : ℝ := Real.sqrt (∑ i, x i ^ 2)
 
-/-- Cross product `a × b`. -/
+/-- **Cross product.** The vector product $a \times b$ in $\mathbb{R}^3$. -/
 def cross (a b : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![a 1 * b 2 - a 2 * b 1, a 2 * b 0 - a 0 * b 2, a 0 * b 1 - a 1 * b 0]
 
-/-- Elastic tensor: `c_ijkl = c_jikl = c_klij` and `c_ijkl e_ij e_kl > 0` for
-every nonzero symmetric `e`, at every point. -/
+/-- **Elastic tensor.** A stiffness field with the symmetries
+$c_{ijkl} = c_{jikl} = c_{klij}$ that is positive definite:
+$c_{ijkl} e_{ij} e_{kl} > 0$ for every nonzero symmetric $e$, at every point. -/
 def IsElasticTensor (c : Fin 3 → Fin 3 → Fin 3 → Fin 3 → (Fin 3 → ℝ) → ℝ) : Prop :=
   (∀ i j k l x, c i j k l x = c j i k l x ∧ c i j k l x = c k l i j x) ∧
   ∀ x (e : Fin 3 → Fin 3 → ℝ), (∀ i j, e i j = e j i) → e ≠ 0 →
     0 < ∑ i, ∑ j, ∑ k, ∑ l, c i j k l x * e i j * e k l
 
-/-- Laplace-domain elastodynamic operator
-`(L_s w)_i = ρ s² w_i - ∂_j (c_ijkl ∂_l w_k)`. -/
+/-- **Laplace-domain elastodynamic operator.**
+$(L_s w)_i = \rho s^2 w_i - \partial_j (c_{ijkl} \partial_l w_k)$. -/
 def elasticOp (ρ : (Fin 3 → ℝ) → ℝ) (c : Fin 3 → Fin 3 → Fin 3 → Fin 3 → (Fin 3 → ℝ) → ℝ)
     (s : ℝ) (w : Fin 3 → (Fin 3 → ℝ) → ℝ) (i : Fin 3) (x : Fin 3 → ℝ) : ℝ :=
   ρ x * s ^ 2 * w i x -
     ∑ j, ∑ k, ∑ l, pd (fun y => c i j k l y * pd (w k) l y) j x
 
-/-- Traction `T_i(w, n) = c_ijkl n_j ∂_l w_k`. -/
+/-- **Traction.** $T_i(w, n) = c_{ijkl} n_j \partial_l w_k$. -/
 def traction (c : Fin 3 → Fin 3 → Fin 3 → Fin 3 → (Fin 3 → ℝ) → ℝ)
     (w : Fin 3 → (Fin 3 → ℝ) → ℝ) (n : Fin 3 → ℝ) (i : Fin 3) (x : Fin 3 → ℝ) : ℝ :=
   ∑ j, ∑ k, ∑ l, c i j k l x * n j * pd (w k) l x
 
-/-- `(dS, n)` is the surface measure and outward unit normal of `∂V`:
-`dS` is carried by `∂V`, `|n| = 1` `dS`-a.e., and the divergence theorem
-`∫_V ∂_i F_i = ∫ F_i n_i dS` holds for every compactly supported `C¹` field. -/
+/-- **Boundary measure and normal.** The pair $(dS, n)$ is the surface measure and
+outward unit normal of $\partial V$: $dS$ is carried by $\partial V$, $|n| = 1$
+almost everywhere for $dS$, and the divergence theorem
+$\int_V \partial_i F_i = \int F_i n_i \, dS$ holds for every compactly supported
+$C^1$ field $F$. -/
 def IsBoundaryData (V : Set (Fin 3 → ℝ)) (dS : Measure (Fin 3 → ℝ))
     (n : (Fin 3 → ℝ) → Fin 3 → ℝ) : Prop :=
   dS (frontier V)ᶜ = 0 ∧ (∀ᵐ x ∂dS, eucNorm (n x) = 1) ∧
   ∀ F : Fin 3 → (Fin 3 → ℝ) → ℝ, (∀ i, ContDiff ℝ 1 (F i)) → (∀ i, HasCompactSupport (F i)) →
     ∫ x in V, ∑ i, pd (F i) i x = ∫ x, ∑ i, F i x * n x i ∂dS
 
-/-- Homogeneous boundary conditions: rigid (`w = 0`) or traction-free. -/
+/-- **Homogeneous boundary conditions.** Either rigid ($w = 0$) or
+traction-free. -/
 inductive BoundaryKind
   | rigid
   | tractionFree
 
-/-- `w` satisfies the homogeneous boundary condition `bc` on `∂V`. -/
+/-- **Boundary condition.** The field $w$ satisfies the chosen homogeneous
+boundary condition (rigid or traction-free) on $\partial V$. -/
 def SatisfiesBC (bc : BoundaryKind) (V : Set (Fin 3 → ℝ))
     (c : Fin 3 → Fin 3 → Fin 3 → Fin 3 → (Fin 3 → ℝ) → ℝ)
     (n : (Fin 3 → ℝ) → Fin 3 → ℝ) (w : Fin 3 → (Fin 3 → ℝ) → ℝ) : Prop :=
@@ -164,15 +174,17 @@ def SatisfiesBC (bc : BoundaryKind) (V : Set (Fin 3 → ℝ))
   | .rigid => ∀ x ∈ frontier V, ∀ i, w i x = 0
   | .tractionFree => ∀ x ∈ frontier V, ∀ i, traction c w (n x) i x = 0
 
-/-- `w` is `C²` on an open neighbourhood of `A`. -/
+/-- **Twice differentiable near a set.** The function $w$ is $C^2$ on an open
+neighbourhood of $A$. -/
 def C2Near (w : (Fin 3 → ℝ) → ℝ) (A : Set (Fin 3 → ℝ)) : Prop :=
   ∃ U, IsOpen U ∧ A ⊆ U ∧ ContDiffOn ℝ 2 w U
 
-/-- Laplace-domain Green's tensor at `s > 0` with boundary condition `bc`:
-`K i n y x` is the `i`-th displacement at `y` due to a unit force along `e_n`
-at `x ∈ V`. For each source it is integrable on `V`, `C²` up to `∂V` away
-from `x`, satisfies `bc`, and solves `L_s K = δ_x e_n` weakly:
-`∫_V K_in(·, x) (L_s φ)_i = φ_n(x)` for compactly supported `C²` `φ` in `V`. -/
+/-- **Laplace-domain Green's tensor.** The Green's tensor at $s > 0$ with the given
+boundary condition: $K_{in}(y, x)$ is the $i$-th displacement at $y$ due to a unit
+force along $e_n$ at $x \in V$. For each source it is integrable on $V$, $C^2$ up
+to $\partial V$ away from $x$, satisfies the boundary condition, and solves
+$L_s K = \delta_x e_n$ weakly: $\int_V K_{in}(\cdot, x) (L_s \varphi)_i = \varphi_n(x)$
+for compactly supported $C^2$ fields $\varphi$ in $V$. -/
 def IsLaplaceGreenTensor (V : Set (Fin 3 → ℝ)) (ρ : (Fin 3 → ℝ) → ℝ)
     (c : Fin 3 → Fin 3 → Fin 3 → Fin 3 → (Fin 3 → ℝ) → ℝ) (n : (Fin 3 → ℝ) → Fin 3 → ℝ)
     (bc : BoundaryKind) (s : ℝ)
@@ -185,8 +197,9 @@ def IsLaplaceGreenTensor (V : Set (Fin 3 → ℝ)) (ρ : (Fin 3 → ℝ) → ℝ
       (∀ i, HasCompactSupport (φ i)) → (∀ i, tsupport (φ i) ⊆ V) →
       ∫ y in V, ∑ i, K i m y x * elasticOp ρ c s φ i y = φ m x
 
-/-- A `C¹` parametrized fault patch `ξ = φ(σ)`, `σ ∈ D ⊆ ℝ²`, with
-non-vanishing area vector `∂₁φ × ∂₂φ` and closure inside `V`. -/
+/-- **Fault patch.** A $C^1$ parametrized patch $\xi = \varphi(\sigma)$,
+$\sigma \in D \subseteq \mathbb{R}^2$, with non-vanishing area vector
+$\partial_1 \varphi \times \partial_2 \varphi$ and closure inside $V$. -/
 structure FaultPatch (V : Set (Fin 3 → ℝ)) where
   D : Set (Fin 2 → ℝ)
   φ : (Fin 2 → ℝ) → Fin 3 → ℝ
@@ -198,33 +211,40 @@ structure FaultPatch (V : Set (Fin 3 → ℝ)) where
   nondeg : ∀ σ ∈ closure D, cross (fun i => fderiv ℝ φ σ (Pi.single 0 1) i)
     (fun i => fderiv ℝ φ σ (Pi.single 1 1) i) ≠ 0
 
-/-- Area vector `∂₁φ × ∂₂φ` of a fault patch. -/
+/-- **Area vector.** The vector $\partial_1 \varphi \times \partial_2 \varphi$ of a
+fault patch. -/
 def FaultPatch.areaVec {V : Set (Fin 3 → ℝ)} (P : FaultPatch V) (σ : Fin 2 → ℝ) :
     Fin 3 → ℝ :=
   cross (fun i => fderiv ℝ P.φ σ (Pi.single 0 1) i) (fun i => fderiv ℝ P.φ σ (Pi.single 1 1) i)
 
-/-- Unit normal `ν = (∂₁φ × ∂₂φ) / |∂₁φ × ∂₂φ|`, from the `-` to the `+` side. -/
+/-- **Fault normal.** The unit normal
+$\nu = (\partial_1 \varphi \times \partial_2 \varphi)
+/ |\partial_1 \varphi \times \partial_2 \varphi|$,
+pointing from the $-$ side to the $+$ side. -/
 def FaultPatch.normal {V : Set (Fin 3 → ℝ)} (P : FaultPatch V) (σ : Fin 2 → ℝ) :
     Fin 3 → ℝ :=
   fun i => P.areaVec σ i / eucNorm (P.areaVec σ)
 
-/-- Isotropic elastic tensor `λ δ_ij δ_kl + μ (δ_ik δ_jl + δ_il δ_jk)`. -/
+/-- **Isotropic elastic tensor.**
+$\lambda \delta_{ij} \delta_{kl} + \mu (\delta_{ik} \delta_{jl} + \delta_{il} \delta_{jk})$. -/
 def isotropicTensor (lam μ : ℝ) (i j k l : Fin 3) : ℝ :=
   lam * (if i = j then 1 else 0) * (if k = l then 1 else 0) +
     μ * ((if i = k then 1 else 0) * (if j = l then 1 else 0) +
       (if i = l then 1 else 0) * (if j = k then 1 else 0))
 
-/-- **Burridge–Knopoff elastodynamic representation theorem** (Laplace domain).
-For a bounded domain `V` with boundary data `(dS, n)`, elastic tensor `c` and
-density `ρ > 0`, and a Green's tensor `K` at `s > 0`:
-1. (Betti) any field `w`, `C²` up to `∂V`, with `L_s w = f` gives
-   `w_n(x) = ∫_V f_i K_in(·,x) + ∫_∂V [K_in T_i(w) - w_i c_ijkl n_j ∂_l K_kn] dS`;
-   also `K_in(y, x) = K_ni(x, y)` (reciprocity);
-2. (dislocations) a field solving `L_s w = 0` off a fault patch `Σ`, with
-   `bc`, one-sided limits `w^±` and continuous traction, satisfies
-   `w_n(x) = ∫_Σ [w_i] c_ijpq ν_j ∂_{ξ_q} K_np(x, ξ) dΣ(ξ)`;
-3. for isotropic `c` the moment density `m_pq = [u_i] ν_j c_ijpq` equals
-   `λ [u]·ν δ_pq + μ([u_p] ν_q + [u_q] ν_p)`.
+/-- **Burridge–Knopoff elastodynamic representation theorem in the Laplace domain.**
+For a bounded domain $V$ with boundary data $(dS, n)$, elastic tensor $c$ and
+density $\rho > 0$, and a Green's tensor $K$ at $s > 0$:
+1. (Betti) any field $w$, $C^2$ up to $\partial V$, with $L_s w = f$ gives
+   $w_n(x) = \int_V f_i K_{in}(\cdot, x)
+   + \int_{\partial V} [K_{in} T_i(w) - w_i c_{ijkl} n_j \partial_l K_{kn}] \, dS$;
+   also $K_{in}(y, x) = K_{ni}(x, y)$ (reciprocity);
+2. (dislocations) a field solving $L_s w = 0$ off a fault patch $\Sigma$, with
+   the boundary condition, one-sided limits $w^\pm$ and continuous traction,
+   satisfies
+   $w_n(x) = \int_\Sigma [w_i] c_{ijpq} \nu_j \partial_{\xi_q} K_{np}(x, \xi) \, d\Sigma(\xi)$;
+3. for isotropic $c$ the moment density $m_{pq} = [u_i] \nu_j c_{ijpq}$ equals
+   $\lambda [u] \cdot \nu \, \delta_{pq} + \mu ([u_p] \nu_q + [u_q] \nu_p)$.
 
 Sources: E. Betti, *Teoria della elasticità*, Il Nuovo Cimento (1872);
 R. Burridge and L. Knopoff, *Body force equivalents for seismic dislocations*,
@@ -274,17 +294,22 @@ public theorem_wanted burridge_knopoff_elastodynamic_representation
         lam * (∑ k, J k * ν k) * (if p = q then 1 else 0) + μ * (J p * ν q + J q * ν p))
 
 /-- **Backus–Mulcahy indigenous source and double-couple moment tensor.**
-1. A symmetric, compactly supported `C¹` stress glut `Γ` gives the equivalent
-   force `f_i = -∂_j Γ_ij` with zero net force and zero net torque; if
-   `ρ ü_i = ∂_j σ_ij` and `Γ = τ - σ` with `τ_ij = c_ijkl ∂_l u_k`, then `u`
-   solves the linear elastic equation with body force `f`;
-2. (Laplace domain) a field with `L_s w = -∂_j Γ_ij` and `bc` satisfies
-   `w_n(x) = ∫ Γ_pq ∂_{ξ_q} K_np(x, ξ) dξ`; if `supp Γ ⊆ B(ξ₀, ℓ)` and `x ∉ B`,
-   then `|w_n(x) - M_pq ∂_q K_np(x, ξ₀)| ≤ ℓ H ∫ Σ|Γ_pq|`, where `M = ∫ Γ`
-   and `H` bounds the gradients of `∂_q K_np(x, ·)` on `B`;
-3. for slip `[u] = D s` on a planar patch of area `A` with normal `ν ⊥ s`,
-   `M = M₀ (s νᵀ + ν sᵀ)`, `M₀ = μ ∫ D = μ D̄ A`, trace-free with eigenvalues
-   `M₀, 0, -M₀` on `(s + ν)/√2`, `s × ν`, `(ν - s)/√2`, symmetric in `s ↔ ν`.
+1. A symmetric, compactly supported $C^1$ stress glut $\Gamma$ gives the
+   equivalent force $f_i = -\partial_j \Gamma_{ij}$ with zero net force and zero
+   net torque; if $\rho \ddot u_i = \partial_j \sigma_{ij}$ and $\Gamma = \tau - \sigma$
+   with $\tau_{ij} = c_{ijkl} \partial_l u_k$, then $u$ solves the linear elastic
+   equation with body force $f$;
+2. (Laplace domain) a field with $L_s w = -\partial_j \Gamma_{ij}$ satisfying the
+   boundary condition satisfies
+   $w_n(x) = \int \Gamma_{pq} \partial_{\xi_q} K_{np}(x, \xi) \, d\xi$; if
+   $\operatorname{supp} \Gamma \subseteq B(\xi_0, \ell)$ and $x \notin B$, then
+   $|w_n(x) - M_{pq} \partial_q K_{np}(x, \xi_0)| \le \ell H \int \sum |\Gamma_{pq}|$,
+   where $M = \int \Gamma$ and $H$ bounds the gradients of
+   $\partial_q K_{np}(x, \cdot)$ on $B$;
+3. for slip $[u] = D s$ on a planar patch of area $A$ with normal $\nu \perp s$,
+   $M = M_0 (s \nu^\top + \nu s^\top)$, $M_0 = \mu \int D = \mu \bar D A$, trace-free
+   with eigenvalues $M_0, 0, -M_0$ on $(s + \nu)/\sqrt{2}$, $s \times \nu$,
+   $(\nu - s)/\sqrt{2}$, and symmetric under $s \leftrightarrow \nu$.
 
 Sources: G. Backus and M. Mulcahy, *Moment tensors and other phenomenological
 descriptions of seismic sources I, II*, Geophysical Journal of the Royal
@@ -348,8 +373,8 @@ public theorem_wanted backus_mulcahy_double_couple_moment_tensor
 
 /-! ## Knott–Zoeppritz -/
 
-/-- Two welded isotropic half-spaces: P speeds `α_j`, S speeds `β_j < α_j`,
-densities `ρ_j > 0`. -/
+/-- **Welded bimaterial.** Two welded isotropic half-spaces with P speeds
+$\alpha_j$, S speeds $\beta_j < \alpha_j$ and densities $\rho_j > 0$. -/
 structure Bimaterial where
   α₁ : ℝ
   β₁ : ℝ
@@ -359,17 +384,20 @@ structure Bimaterial where
   ρ₂ : ℝ
   pos : 0 < β₁ ∧ β₁ < α₁ ∧ 0 < ρ₁ ∧ 0 < β₂ ∧ β₂ < α₂ ∧ 0 < ρ₂
 
-/-- Vertical slowness `√(v⁻² - p²)` with `Im ≥ 0` for a negative radicand. -/
+/-- **Vertical slowness.** The slowness $\sqrt{v^{-2} - p^2}$, taken with
+nonnegative imaginary part when the radicand is negative. -/
 def vslow (v p : ℝ) : ℂ :=
   if p ^ 2 ≤ 1 / v ^ 2 then (Real.sqrt (1 / v ^ 2 - p ^ 2) : ℂ)
   else Complex.I * (Real.sqrt (p ^ 2 - 1 / v ^ 2) : ℂ)
 
-/-- Plane-wave phase factor `exp(i ω (p x + q z - t))`. -/
+/-- **Plane-wave phase factor.** $\exp(i \omega (p x + q z - t))$. -/
 def phase (ω p : ℝ) (q : ℂ) (x z t : ℝ) : ℂ :=
   Complex.exp (Complex.I * ω * ((p * x : ℝ) + q * z - t))
 
-/-- Displacement `(u_x, u_z)` in `z < 0`: incident P `α₁(p, ξ₁)`, reflected P
-`α₁(p, -ξ₁) R_PP`, reflected SV `β₁(-η₁, -p) R_PS`; `r = (R_PP, R_PS, T_PP, T_PS)`. -/
+/-- **Upper half-space displacement.** The displacement $(u_x, u_z)$ in $z < 0$:
+incident P wave $\alpha_1 (p, \xi_1)$, reflected P wave $\alpha_1 (p, -\xi_1) R_{PP}$
+and reflected SV wave $\beta_1 (-\eta_1, -p) R_{PS}$, with coefficient vector
+$r = (R_{PP}, R_{PS}, T_{PP}, T_{PS})$. -/
 def upperField (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) (x z t : ℝ) : Fin 2 → ℂ :=
   let ξ := vslow M.α₁ p
   let η := vslow M.β₁ p
@@ -378,44 +406,47 @@ def upperField (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) (x z t : ℝ) :
     M.α₁ * ξ * phase ω p ξ x z t + M.α₁ * (-ξ) * r 0 * phase ω p (-ξ) x z t +
       M.β₁ * (-p) * r 1 * phase ω p (-η) x z t]
 
-/-- Displacement `(u_x, u_z)` in `z > 0`: transmitted P `α₂(p, ξ₂) T_PP` and
-transmitted SV `β₂(η₂, -p) T_PS`. -/
+/-- **Lower half-space displacement.** The displacement $(u_x, u_z)$ in $z > 0$:
+transmitted P wave $\alpha_2 (p, \xi_2) T_{PP}$ and transmitted SV wave
+$\beta_2 (\eta_2, -p) T_{PS}$. -/
 def lowerField (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) (x z t : ℝ) : Fin 2 → ℂ :=
   let ξ := vslow M.α₂ p
   let η := vslow M.β₂ p
   ![M.α₂ * p * r 2 * phase ω p ξ x z t + M.β₂ * η * r 3 * phase ω p η x z t,
     M.α₂ * ξ * r 2 * phase ω p ξ x z t + M.β₂ * (-p) * r 3 * phase ω p η x z t]
 
-/-- Tractions `(σ_xz, σ_zz)` on `z = 0` of a field `u` in a medium with
-`μ = ρβ²`, `λ = ρ(α² - 2β²)`: `σ_xz = μ(∂_z u_x + ∂_x u_z)`,
-`σ_zz = λ(∂_x u_x + ∂_z u_z) + 2μ ∂_z u_z`. -/
+/-- **Interface traction.** The tractions $(\sigma_{xz}, \sigma_{zz})$ on $z = 0$ of
+a field $u$ in a medium with $\mu = \rho \beta^2$ and $\lambda = \rho(\alpha^2 - 2\beta^2)$:
+$\sigma_{xz} = \mu (\partial_z u_x + \partial_x u_z)$ and
+$\sigma_{zz} = \lambda (\partial_x u_x + \partial_z u_z) + 2\mu \partial_z u_z$. -/
 def interfaceTraction (α β ρ : ℝ) (u : ℝ → ℝ → ℝ → Fin 2 → ℂ) (x t : ℝ) : Fin 2 → ℂ :=
   let dx := fun i => deriv (fun x' => u x' 0 t i) x
   let dz := fun i => deriv (fun z => u x z t i) 0
   ![(ρ * β ^ 2 : ℝ) * (dz 0 + dx 1),
     (ρ * (α ^ 2 - 2 * β ^ 2) : ℝ) * (dx 0 + dz 1) + (2 * ρ * β ^ 2 : ℝ) * dz 1]
 
-/-- Welded-contact conditions at `z = 0` for all `x, t`: continuity of
-`u_x, u_z, σ_xz, σ_zz`. -/
+/-- **Welded contact.** Continuity of $u_x$, $u_z$, $\sigma_{xz}$ and $\sigma_{zz}$
+at $z = 0$ for all $x$ and $t$. -/
 def WeldedContact (M : Bimaterial) (ω p : ℝ) (r : Fin 4 → ℂ) : Prop :=
   ∀ x t : ℝ, upperField M ω p r x 0 t = lowerField M ω p r x 0 t ∧
     interfaceTraction M.α₁ M.β₁ M.ρ₁ (upperField M ω p r) x t =
       interfaceTraction M.α₂ M.β₂ M.ρ₂ (lowerField M ω p r) x t
 
-/-- Propagation indicator: `1` if the vertical slowness `√(v⁻² - p²)` is real
-and positive, else `0`. -/
+/-- **Propagation indicator.** Equal to $1$ if the vertical slowness
+$\sqrt{v^{-2} - p^2}$ is real and positive, and $0$ otherwise. -/
 def propagates (v p : ℝ) : ℝ := if p < 1 / v then 1 else 0
 
 /-- **Knott–Zoeppritz reflection, transmission and energy-flux partition.**
-1. plane waves `A_k e^{i(k_k x - ω_k t)}` with distinct `(k_k, ω_k)` summing
-   to zero for all `x, t` all vanish (so interface conditions force one
+1. plane waves $A_k e^{i(k_k x - \omega_k t)}$ with distinct $(k_k, \omega_k)$
+   summing to zero for all $x, t$ all vanish (so interface conditions force one
    horizontal slowness and frequency: generalized Snell's law);
-2. welded contact is a `4 × 4` linear system `Z(p) r = b(p)` independent of
-   `ω`, uniquely solvable when `det Z(p) ≠ 0`;
-3. for `0 ≤ p < 1/α₁` the weighted squared coefficients of the propagating
-   waves sum to `1`;
-4. at `p = 0`: `R_PS = T_PS = 0`, `R_PP = (Z₂ - Z₁)/(Z₂ + Z₁)`,
-   `T_PP = 2Z₁/(Z₁ + Z₂)`, `R_PP² + (Z₂/Z₁) T_PP² = 1`.
+2. welded contact is a $4 \times 4$ linear system $Z(p) r = b(p)$ independent of
+   $\omega$, uniquely solvable when $\det Z(p) \ne 0$;
+3. for $0 \le p < 1/\alpha_1$ the weighted squared coefficients of the
+   propagating waves sum to $1$;
+4. at $p = 0$, with impedances $Z_j = \rho_j \alpha_j$: $R_{PS} = T_{PS} = 0$,
+   $R_{PP} = (Z_2 - Z_1)/(Z_2 + Z_1)$, $T_{PP} = 2Z_1/(Z_1 + Z_2)$ and
+   $R_{PP}^2 + (Z_2/Z_1) T_{PP}^2 = 1$.
 
 Sources: C. G. Knott, *Reflexion and refraction of elastic waves, with
 seismological applications*, Philosophical Magazine (1899); K. Zoeppritz,
@@ -447,40 +478,46 @@ public theorem_wanted knott_zoeppritz_reflection_transmission (M : Bimaterial) :
 
 /-! ## Lamb's problem -/
 
-/-- Radical `γ_v(p) = (v⁻² - p²)^{1/2}` (principal branch: cut on real
-`|p| ≥ 1/v`, positive real part on the imaginary axis). -/
+/-- **Vertical radical.** $\gamma_v(p) = (v^{-2} - p^2)^{1/2}$ on the principal
+branch: cut on the real rays $|p| \ge 1/v$, with positive real part on the
+imaginary axis. -/
 def gammaV (v : ℝ) (p : ℂ) : ℂ := ((1 / v ^ 2 : ℝ) - p ^ 2) ^ (1 / 2 : ℂ)
 
-/-- Cut plane `ℂ \ {p ∈ ℝ : |p| ≥ 1/v}`. -/
+/-- **Cut plane.** $\mathbb{C} \setminus \{p \in \mathbb{R} : |p| \ge 1/v\}$. -/
 def cutPlane (v : ℝ) : Set ℂ := {p | ¬ (p.im = 0 ∧ 1 / v ≤ |p.re|)}
 
-/-- Cagniard path `p(t) = (x t + i z √(t² - r²/v²)) / r²`, `r² = x² + z²`. -/
+/-- **Cagniard path.** $p(t) = (x t + i z \sqrt{t^2 - r^2/v^2})/r^2$ with
+$r^2 = x^2 + z^2$. -/
 def cagniardPath (v x z t : ℝ) : ℂ :=
   ((x * t / (x ^ 2 + z ^ 2) : ℝ) : ℂ) +
     Complex.I * (z * Real.sqrt (t ^ 2 - (x ^ 2 + z ^ 2) / v ^ 2) / (x ^ 2 + z ^ 2) : ℝ)
 
-/-- Rayleigh function `(β⁻² - 2p²)² + 4p² γ_α(p) γ_β(p)`. -/
+/-- **Rayleigh function.**
+$R(p) = (\beta^{-2} - 2p^2)^2 + 4p^2 \gamma_\alpha(p) \gamma_\beta(p)$. -/
 def rayleighFn (α β : ℝ) (p : ℂ) : ℂ :=
   ((1 / β ^ 2 : ℝ) - 2 * p ^ 2) ^ 2 + 4 * p ^ 2 * gammaV α p * gammaV β p
 
-/-- Rayleigh function on the real axis beyond `1/β`:
-`(β⁻² - 2p²)² - 4p² √(p² - α⁻²) √(p² - β⁻²)`. -/
+/-- **Rayleigh function on the real axis.** For real $p$ beyond $1/\beta$:
+$(\beta^{-2} - 2p^2)^2 - 4p^2 \sqrt{p^2 - \alpha^{-2}} \sqrt{p^2 - \beta^{-2}}$. -/
 def rayleighReal (α β p : ℝ) : ℝ :=
   (1 / β ^ 2 - 2 * p ^ 2) ^ 2 -
     4 * p ^ 2 * Real.sqrt (p ^ 2 - 1 / α ^ 2) * Real.sqrt (p ^ 2 - 1 / β ^ 2)
 
 /-- **Lamb's problem and the Cagniard–de Hoop method.**
-1. For `F` holomorphic on the cut plane with `F(p̄) = conj F(p)` and polynomial
-   growth, `x ≥ 0`, `z > 0`, the Cagniard path solves `p x + γ_v(p) z = t`
-   in the closed first quadrant for `t ≥ r/v`, and
-   `U(t) = (1/π) H(t - r/v) Im[F(p(t)) p'(t)]` has Laplace transform
-   `(1/2πi) ∫_{-i∞}^{i∞} F(p) e^{-s(px + γ_v z)} dp` for every `s > 0`;
-2. a free-surface P–SV evanescent wave `u(x, z) = A(p, γ_α)e^{-s(px+γ_α z)} +
-   B(γ_β, -p)e^{-s(px+γ_β z)}` has zero normal and shear traction at `z = 0`
-   for some `(A, B) ≠ (0, 0)` iff `R(p) = 0` (the full line-load sum and
-   surface pulse asymptotics are not formalized here);
-3. `R` has no zeros in the cut plane off the real axis, and there is a unique
-   `c_R ∈ (0, β)` such that the real zeros beyond `1/β` are `p = ±1/c_R`.
+1. For $F$ holomorphic on the cut plane with $F(\bar p) = \overline{F(p)}$ and
+   polynomial growth, $x \ge 0$ and $z > 0$, the Cagniard path solves
+   $p x + \gamma_v(p) z = t$ in the closed first quadrant for $t \ge r/v$, and
+   $U(t) = \frac{1}{\pi} H(t - r/v) \operatorname{Im}[F(p(t)) p'(t)]$ has Laplace
+   transform $\frac{1}{2\pi i} \int_{-i\infty}^{i\infty} F(p) e^{-s(px + \gamma_v z)} \, dp$
+   for every $s > 0$;
+2. a free-surface P–SV evanescent wave
+   $u(x, z) = A (p, \gamma_\alpha) e^{-s(px + \gamma_\alpha z)}
+   + B (\gamma_\beta, -p) e^{-s(px + \gamma_\beta z)}$ has zero normal and shear
+   traction at $z = 0$ for some $(A, B) \ne (0, 0)$ iff $R(p) = 0$ (the full
+   line-load sum and surface pulse asymptotics are not formalized here);
+3. $R$ has no zeros in the cut plane off the real axis, and there is a unique
+   $c_R \in (0, \beta)$ such that the real zeros beyond $1/\beta$ are
+   $p = \pm 1/c_R$.
 
 Sources: H. Lamb, *On the propagation of tremors over the surface of an
 elastic solid*, Philosophical Transactions of the Royal Society A (1904);
@@ -522,53 +559,59 @@ public theorem_wanted lamb_problem_cagniard_de_hoop_greens_function
 
 /-! ## Normal-mode splitting -/
 
-/-- Rotation by angle `φ` about the polar (`x₃`) axis. -/
+/-- **Rotation about the polar axis.** Rotation by angle $\phi$ about the $x_3$
+axis. -/
 def rotZ (φ : ℝ) (x : Fin 3 → ℝ) : Fin 3 → ℝ :=
   ![Real.cos φ * x 0 - Real.sin φ * x 1, Real.sin φ * x 0 + Real.cos φ * x 1, x 2]
 
-/-- `Y` is a solid spherical harmonic of degree `l` and order `m`: a nonzero
-harmonic `C²` function, homogeneous of degree `l`, with
-`Y(R_φ x) = e^{imφ} Y(x)` for rotations about the polar axis. -/
+/-- **Solid spherical harmonic.** The function $Y$ is a solid spherical harmonic
+of degree $l$ and order $m$: a nonzero harmonic $C^2$ function, homogeneous of
+degree $l$, with $Y(R_\phi x) = e^{i m \phi} Y(x)$ for the rotations $R_\phi$ about
+the polar axis. -/
 def IsSolidHarmonic (l : ℕ) (m : ℤ) (Y : (Fin 3 → ℝ) → ℂ) : Prop :=
   ContDiff ℝ 2 Y ∧ (∀ x (r : ℝ), 0 < r → Y (r • x) = ((r ^ l : ℝ) : ℂ) * Y x) ∧
   (∀ x, ∑ i, pd (pd Y i) i x = 0) ∧
   (∀ φ x, Y (rotZ φ x) = Complex.exp (Complex.I * m * φ) * Y x) ∧ Y ≠ 0
 
-/-- Surface harmonic `Ŷ(x) = Y(x) / |x|^l` (degree-zero extension). -/
+/-- **Surface harmonic.** $\hat Y(x) = Y(x)/|x|^l$, the degree-zero extension. -/
 def surfHarm (l : ℕ) (Y : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : ℂ :=
   Y x / ((eucNorm x ^ l : ℝ) : ℂ)
 
-/-- Spheroidal field `U(r) Ŷ r̂ + V(r) ∇₁Ŷ`, with `∇₁Ŷ = r ∇Ŷ`. -/
+/-- **Spheroidal field.** $U(r) \hat Y \hat r + V(r) \nabla_1 \hat Y$, with
+$\nabla_1 \hat Y = r \nabla \hat Y$. -/
 def spheroidal (l : ℕ) (U V : ℝ → ℝ) (Y : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : Fin 3 → ℂ :=
   fun i => (U (eucNorm x) : ℂ) * surfHarm l Y x * ((x i / eucNorm x : ℝ) : ℂ) +
     (V (eucNorm x) * eucNorm x : ℝ) * pd (surfHarm l Y) i x
 
-/-- Toroidal field `W(r) (-r̂ × ∇₁Ŷ)`. -/
+/-- **Toroidal field.** $W(r) (-\hat r \times \nabla_1 \hat Y)$. -/
 def toroidal (l : ℕ) (W : ℝ → ℝ) (Y : (Fin 3 → ℝ) → ℂ) (x : Fin 3 → ℝ) : Fin 3 → ℂ :=
   let g : Fin 3 → ℂ := fun i => (eucNorm x : ℂ) * pd (surfHarm l Y) i x
   let e : Fin 3 → ℂ := fun i => ((x i / eucNorm x : ℝ) : ℂ)
   fun i => -(W (eucNorm x) : ℂ) *
     ![e 1 * g 2 - e 2 * g 1, e 2 * g 0 - e 0 * g 2, e 0 * g 1 - e 1 * g 0] i
 
-/-- Coriolis matrix element `∫_{|x|<a} ρ s̄ · (i ẑ × s') dV`. -/
+/-- **Coriolis matrix element.**
+$\int_{|x| < a} \rho \, \bar s \cdot (i \hat z \times s') \, dV$. -/
 def coriolisElem (a : ℝ) (ρ : ℝ → ℝ) (u v : (Fin 3 → ℝ) → Fin 3 → ℂ) : ℂ :=
   ∫ x in {x : Fin 3 → ℝ | eucNorm x < a}, (ρ (eucNorm x) : ℂ) *
     (starRingEnd ℂ (u x 0) * (Complex.I * -v x 1) +
       starRingEnd ℂ (u x 1) * (Complex.I * v x 0))
 
-/-- Weighted overlap `∫_{|x|<a} w(|x|) P(x) s̄ · s' dV`. -/
+/-- **Weighted overlap.** $\int_{|x| < a} w(|x|) P(x) \, \bar s \cdot s' \, dV$. -/
 def overlap (a : ℝ) (w : ℝ → ℝ) (P : (Fin 3 → ℝ) → ℝ) (u v : (Fin 3 → ℝ) → Fin 3 → ℂ) : ℂ :=
   ∫ x in {x : Fin 3 → ℝ | eucNorm x < a},
     (w (eucNorm x) * P x : ℝ) * ∑ i, starRingEnd ℂ (u x i) * v x i
 
 /-- **Rotational and elliptical splitting of normal modes.**
-For a degree-`l` multiplet with solid harmonics `Y_m`, `m = -l … l`:
-1. the first-order Coriolis splitting matrix is diagonal with entries
-   `m β` times the kinetic norm, `β_sph = ∫ρ(2UV + V²)r² / ∫ρ(U² + l(l+1)V²)r²`
-   and `β_tor = 1/(l(l+1))`, so `ω_m = ω₀ + m β Ω` (equally spaced);
-2. an axisymmetric degree-2 (ellipticity) perturbation `q(r) P₂(cos θ)`
-   has a diagonal splitting matrix with entries `(A + C m²)` times the norm,
-   even in `m`, so without rotation `±m` stay degenerate.
+For a degree-$l$ multiplet with solid harmonics $Y_m$, $m = -l, \dots, l$:
+1. the first-order Coriolis splitting matrix is diagonal with entries $m \beta$
+   times the kinetic norm, where
+   $\beta_{\mathrm{sph}} = \int \rho (2UV + V^2) r^2 / \int \rho (U^2 + l(l+1) V^2) r^2$
+   and $\beta_{\mathrm{tor}} = 1/(l(l+1))$, so $\omega_m = \omega_0 + m \beta \Omega$
+   (equally spaced);
+2. an axisymmetric degree-2 (ellipticity) perturbation $q(r) P_2(\cos\theta)$
+   has a diagonal splitting matrix with entries $(A + C m^2)$ times the norm,
+   even in $m$, so without rotation $\pm m$ stay degenerate.
 
 Sources: G. Backus and F. Gilbert, *The rotational splitting of the free
 oscillations of the Earth*, PNAS (1961); F. A. Dahlen, *The normal modes of a
