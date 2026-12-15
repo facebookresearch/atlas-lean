@@ -11,11 +11,10 @@ In particular $\int_{\mathbb R}(1+\lambda^2)^{-1}d\mu<\infty$. The atom giving $
 - [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [A Möbius map from the unit disk onto the upper half-plane](../../bij-on-cayley-ball-upper-half-plane.md): the linked disk-to-half-plane map is $w\mapsto i(1-w)/(1+w)$; its inverse on the half-plane is $z\mapsto(i-z)/(i+z)$. Only the boundary point $-1$ is omitted by the real-line parametrization.
+- [A Möbius map from the unit disk onto the upper half-plane](../../bij-on-cayley-ball-upper-half-plane.md): the linked disk-to-half-plane map is $w\mapsto i(1-w)/(1+w)$; its inverse on the half-plane is $z\mapsto(i-z)/(i+z)$. Only the boundary point $-1$ is omitted by the real-line parametrization. Under this change the atom at $-1$ contributes the linear term; the remaining boundary values give the real-line kernel.
 
 ## Proof depends on
 
-- [Circle measure for functions of nonnegative real part](circle-measure-for-functions-of-nonnegative-real-part.md): put $w=(i-z)/(i+z)$. At $\zeta=-1$ the kernel multiplied by $i$ equals $z$. At every other boundary point it equals $(1+\lambda z)/(\lambda-z)$ with $\lambda=t(\zeta)$. The prefactor $i$ also changes $ic$ to $-c$.
 - [Change of variables formula for expected values](../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/change-of-variables/expectation-change-of-variables.md): apply the image-measure integration rule of Theorem A.31 to the restriction of $\nu$ to the punctured circle. The linked probability version suffices after normalizing its mass and applying it to real and imaginary parts; zero restricted mass gives a zero integral. With $d\mu=(1+\lambda^2)d\widetilde\mu$, keep the compensated integrand together: multiplying it by $1+\lambda^2$ gives $(1+\lambda z)/(\lambda-z)$, bounded for each fixed $\operatorname{Im}z>0$.
 
 ## Sources
