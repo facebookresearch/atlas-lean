@@ -17,16 +17,6 @@ $$
 
 where $d_1$ has bidegree $(1, 0)$. Each $d_r$ raises Adams filtration by $r$ and lowers the stem $t - s$ by $1$. The case $r = 1$ is included.
 
-## Expansion
-
-- Prove that $H_*(X) = \pi_*(E \wedge X)$ for $E = H\mathbb{Z}/(p)$ (Ravenel, Proposition 2.1.2(a), Section 2.1, p. 42).
-- Prove that $H^*(X) = [X, E]$ (Ravenel, Proposition 2.1.2(b), Section 2.1, p. 42).
-- Prove that $H^*(E) = \mathcal{A}_p$ (Ravenel, Proposition 2.1.2(c), Section 2.1, p. 42).
-- Prove that for $K$ a locally finite wedge of suspensions of $E$, $\pi_*(K)$ is a graded $\mathbb{Z}/(p)$-vector space with one generator for each wedge summand; more precisely, $\pi_*(K) = \operatorname{Hom}_{\mathcal{A}_p}(H^*(K), \mathbb{Z}/(p))$ (Ravenel, Proposition 2.1.2(d), Section 2.1, p. 42).
-- Prove that a map $X \to K$ is equivalent to a locally finite collection of elements of $H^*(X)$ in the appropriate dimensions, and that every such collection determines a map to such a $K$ (Ravenel, Proposition 2.1.2(e), Section 2.1, p. 42).
-- Prove that if a locally finite collection of elements of $H^*(X)$ generates $H^*(X)$ as an $\mathcal{A}_p$-module, then the corresponding map $f \colon X \to K$ induces a surjection $H^*(f)$ in cohomology (Ravenel, Proposition 2.1.2(f), Section 2.1, p. 42).
-- Prove that $E \wedge X$ is a wedge of suspensions of $E$ with one wedge summand for each $\mathbb{Z}/(p)$-generator of $H^*(X)$, that $H^*(E \wedge X) = \mathcal{A}_p \otimes H^*(X)$, and that the map $X \to E \wedge X$ obtained by smashing $X$ with $S^0 \to E$ induces the $\mathcal{A}_p$-module structure map $\mathcal{A}_p \otimes H^*(X) \to H^*(X)$ in cohomology, which is surjective (Ravenel, Proposition 2.1.2(g), Section 2.1, p. 42).
-
 ## Depends on
 
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
@@ -39,6 +29,16 @@ where $d_1$ has bidegree $(1, 0)$. Each $d_r$ raises Adams filtration by $r$ and
 - [Mod-p Adams resolution of a spectrum](adams-resolution.md)
 - [Exact couples](../../../../CategoryTheory/homological-algebra/spectral-sequences/exact-couples.md)
 - [Spectral sequence pages and indexing](../../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
+
+## Expansion
+
+- Prove that $H_*(X) = \pi_*(E \wedge X)$ for $E = H\mathbb{Z}/(p)$ (stated without proof in Ravenel, Section 2.1, Proposition 2.1.2(a), p. 42).
+- Prove that $H^*(X) = [X, E]$ (stated without proof in Ravenel, Section 2.1, Proposition 2.1.2(b), p. 42).
+- Prove that $H^*(E) = \mathcal{A}_p$ (stated without proof in Ravenel, Section 2.1, Proposition 2.1.2(c), p. 42).
+- Prove that for $K$ a locally finite wedge of suspensions of $E$, $\pi_*(K)$ is a graded $\mathbb{Z}/(p)$-vector space with one generator for each wedge summand; more precisely, $\pi_*(K) = \operatorname{Hom}_{\mathcal{A}_p}(H^*(K), \mathbb{Z}/(p))$ (stated without proof in Ravenel, Section 2.1, Proposition 2.1.2(d), p. 42).
+- Prove that a map $X \to K$ is equivalent to a locally finite collection of elements of $H^*(X)$ in the appropriate dimensions, and that every such collection determines a map to such a $K$ (stated without proof in Ravenel, Section 2.1, Proposition 2.1.2(e), p. 42).
+- Prove that if a locally finite collection of elements of $H^*(X)$ generates $H^*(X)$ as an $\mathcal{A}_p$-module, then the corresponding map $f \colon X \to K$ induces a surjection $H^*(f)$ in cohomology (stated without proof in Ravenel, Section 2.1, Proposition 2.1.2(f), p. 42).
+- Prove that $E \wedge X$ is a wedge of suspensions of $E$ with one wedge summand for each $\mathbb{Z}/(p)$-generator of $H^*(X)$, that $H^*(E \wedge X) = \mathcal{A}_p \otimes H^*(X)$, and that the map $X \to E \wedge X$ obtained by smashing $X$ with $S^0 \to E$ induces the $\mathcal{A}_p$-module structure map $\mathcal{A}_p \otimes H^*(X) \to H^*(X)$ in cohomology, which is surjective (stated without proof in Ravenel, Section 2.1, Proposition 2.1.2(g), p. 42).
 
 ## Sources
 
