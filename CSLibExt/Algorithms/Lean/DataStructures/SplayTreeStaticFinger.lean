@@ -10,7 +10,7 @@ module
 
 public import CSLibExt.Algorithms.Lean.DataStructures.SplayTree.Amortized
 public import CSLibExt.Algorithms.Lean.DataStructures.SplayTreeLocality
-import Mathlib.Tactic.FieldSimp
+import Mathlib.Analysis.PSeries
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -51,20 +51,21 @@ variable {α : Type*} [LinearOrder α]
 -- Finitely many positive natural numbers `k` carry total weight `1 / (k + 1) ^ 2` at most `1`.
 private theorem sum_inv_sq_le_one (T : Finset ℕ) (h0 : 0 ∉ T) :
     ∑ k ∈ T, 1 / ((k : ℝ) + 1) ^ 2 ≤ 1 := by
-  -- Up to `N`, the sum is at most `1 - 1 / (N + 1)`, by comparison with `1 / k - 1 / (k + 1)`.
+  -- Up to `N`, the sum is at most `1 - 1 / (N + 1)`: Mathlib's `sum_Ioc_inv_sq_le_sub` at `k = 1`,
+  -- shifted by one.
   have hIcc : ∀ N : ℕ, ∑ k ∈ Finset.Icc 1 N, 1 / ((k : ℝ) + 1) ^ 2 ≤ 1 - 1 / ((N : ℝ) + 1) := by
     intro N
-    induction N with
-    | zero => simp
-    | succ N ih =>
-      rw [Finset.sum_Icc_succ_top (by omega)]
-      have hN1 : (0 : ℝ) < (N : ℝ) + 1 := by positivity
-      have hN2 : (0 : ℝ) < (N : ℝ) + 1 + 1 := by positivity
-      have key : 1 / ((N : ℝ) + 1 + 1) ^ 2 ≤ 1 / ((N : ℝ) + 1) - 1 / ((N : ℝ) + 1 + 1) := by
-        rw [div_sub_div _ _ hN1.ne' hN2.ne', div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith
-      push_cast
-      linarith
+    have h := sum_Ioc_inv_sq_le_sub (α := ℝ) (k := 1) (n := N + 1) one_ne_zero (by omega)
+    have e : Finset.Ioc 1 (N + 1) = (Finset.Icc 1 N).map (addRightEmbedding 1) := by
+      ext i
+      simp only [Finset.mem_Ioc, Finset.mem_map, Finset.mem_Icc, addRightEmbedding_apply]
+      constructor
+      · intro hi
+        exact ⟨i - 1, by omega, by omega⟩
+      · rintro ⟨j, hj, rfl⟩
+        omega
+    rw [e, Finset.sum_map] at h
+    simpa [one_div] using h
   set N := T.sup id
   have hsub : T ⊆ Finset.Icc 1 N := by
     intro k hk
@@ -220,6 +221,9 @@ splays is at most
 $$
 (2 + \log_2 3)\, n \log_2 n + (4 \log_2 3 + 1)\, m + 6 \sum_{j=0}^{m-1} \log_2 (d(f, x_j) + 1).
 $$
+
+For $n = 1$ every $x_j$ is $f$, so the bound is $(4 \log_2 3 + 1)\, m$; for $m = 0$ the sums are
+empty.
 
 Source: [D. D. Sleator and R. E. Tarjan, *Self-adjusting binary search trees* (§2, Theorem 3,
 p. 659)][sleator1985self], stated there as the bound
