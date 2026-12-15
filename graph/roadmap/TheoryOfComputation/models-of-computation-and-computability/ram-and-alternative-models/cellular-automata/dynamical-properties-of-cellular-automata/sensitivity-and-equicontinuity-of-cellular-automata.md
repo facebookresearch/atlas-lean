@@ -2,11 +2,11 @@
 
 An equicontinuous point of a cellular automaton is a configuration whose nearby configurations stay close to it forever; sensitivity to initial conditions requires instead that every configuration have arbitrarily close configurations whose orbits eventually separate.
 
-Let $(S^{\mathbb{Z}^d}, G)$ be a [cellular automaton on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md), given by its finite state set, neighborhood and local rule, with the configuration space carrying the metric $d(x, y) = 2^{-\min\{\|i\|_\infty : x_i \ne y_i\}}$ of the product topology. A configuration $x$ is an *equicontinuous point* of $G$ if for every $\varepsilon > 0$ there is $\delta > 0$ such that $d(G^n(x), G^n(y)) < \varepsilon$ for all $n \in \mathbb{N}$ and all $y$ with $d(x, y) < \delta$. The automaton is *sensitive to initial conditions* if there is $\varepsilon > 0$ such that for every $\delta > 0$ and every configuration $x$ some $y$ with $d(x, y) < \delta$ and some $n$ satisfy $d(G^n(x), G^n(y)) > \varepsilon$. Let $\mathcal{E}_{qu}$ be the set of $d$-dimensional cellular automata having an equicontinuous point, $\mathcal{S}_{ens}$ the set of sensitive ones, and $\mathcal{N}$ the set of those that are neither; the three sets partition all cellular automata of dimension $d$.
+Let $(S^{\mathbb{Z}^d}, G)$ be a [cellular automaton on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md), given by its finite state set, neighborhood and local rule, with the configuration space carrying the metric $d(x, y) = 2^{-\min\{\|i\|_\infty : x_i \ne y_i\}}$ of the product topology. A configuration $x$ is an *equicontinuous point* of $G$ if for every $\varepsilon > 0$ there is $\delta > 0$ such that $d(G^n(x), G^n(y)) < \varepsilon$ for all $n \in \mathbb{N}$ and all $y$ with $d(x, y) < \delta$. The automaton is *sensitive to initial conditions* if there is $\varepsilon > 0$ such that for every $\delta > 0$ and every configuration $x$ some $y$ with $d(x, y) < \delta$ and some $n$ satisfy $d(G^n(x), G^n(y)) > \varepsilon$. Let $\mathcal{E}_{qu}$ be the set of $d$-dimensional cellular automata having an equicontinuous point, $\mathcal{S}_{ens}$ the set of sensitive ones, and $\mathcal{N}$ the set of those that are neither; the three sets partition all cellular automata of dimension $d$.
 
 ## Depends on
 
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md)
 
 ## Proof depends on
 

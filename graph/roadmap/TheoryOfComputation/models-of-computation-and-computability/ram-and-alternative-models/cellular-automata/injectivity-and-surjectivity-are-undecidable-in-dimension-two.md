@@ -12,9 +12,9 @@ tile set whose arrows force a path through arbitrarily large squares in any regi
 
 ## Proof depends on
 
-- [The finite tiling problem is undecidable](../../../../undecidable-problems/wang-tiles/the-finite-tiling-problem-is-undecidable.md)
-- [The tile set SNAKES and its plane-filling property](../../../../undecidable-problems/wang-tiles/the-tile-set-snakes.md)
-- [The tiling problem is undecidable](../../../../undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [The finite tiling problem is undecidable](../../../undecidable-problems/wang-tiles/the-finite-tiling-problem-is-undecidable.md)
+- [The tile set SNAKES and its plane-filling property](../../../undecidable-problems/wang-tiles/the-tile-set-snakes.md)
+- [The tiling problem is undecidable](../../../undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Bijective cellular automata are reversible](bijective-cellular-automata-are-reversible.md)
 
 ## Sources

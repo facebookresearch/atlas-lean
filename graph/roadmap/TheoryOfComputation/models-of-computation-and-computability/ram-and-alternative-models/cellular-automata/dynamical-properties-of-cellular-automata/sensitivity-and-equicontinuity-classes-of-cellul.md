@@ -14,7 +14,7 @@ For the complexity of sensitivity in dimensions one and three see the page on [s
 ## Depends on
 
 - [Sensitivity and equicontinuity of cellular automata](sensitivity-and-equicontinuity-of-cellular-automata.md)
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md)
 - [Recognizability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Co-recognizability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
 - [Decidability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)

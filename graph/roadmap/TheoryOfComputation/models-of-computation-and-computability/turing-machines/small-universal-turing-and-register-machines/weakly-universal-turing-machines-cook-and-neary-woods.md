@@ -18,7 +18,7 @@ Allowing periodic infinite tape backgrounds shrinks the universal curve dramatic
 - [State-symbol complexity and strong, semi-weak, and weak universality](state-symbol-complexity-of-universal-turing-machines.md)
 - [Cyclic tag systems emulate tag systems](../../ram-and-alternative-models/tag-systems/cyclic-tag-systems-emulate-tag-systems.md)
 - [Woods–Neary polynomial-time simulation of Turing machines by 2-tag systems](../tag-and-counter-universality/woods-neary-polynomial-time-two-tag-simulation.md)
-- [Elementary cellular automata and Wolfram numbers](../../ram-and-alternative-models/cellular-automata/part-01/elementary-cellular-automata-and-wolfram-numbers.md)
+- [Elementary cellular automata and Wolfram numbers](../../ram-and-alternative-models/cellular-automata/elementary-cellular-automata-and-wolfram-numbers.md)
 
 ## Proof depends on
 

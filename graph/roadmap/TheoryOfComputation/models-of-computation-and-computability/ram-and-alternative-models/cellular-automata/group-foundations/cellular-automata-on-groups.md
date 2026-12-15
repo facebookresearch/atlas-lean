@@ -19,9 +19,9 @@ the elementary rules $153$ and $17$ restrict to the same map.
 Examples: the identity of $X$ (memory set $\{1_G\}$, local map the identity of $A$); for $s \in G$, the map
 $x \mapsto x \circ R_s$, $R_s(h) = hs$, from $X$ onto the subshift $\{x \circ R_s : x \in X\}$ (memory set
 $\{s\}$), which is the shift $x \mapsto s^{-1}x$ when $s$ is central; and, for $G = \mathbb{Z}$, the
-[elementary cellular automata](../part-01/elementary-cellular-automata-and-wolfram-numbers.md), whose memory set is
+[elementary cellular automata](../elementary-cellular-automata-and-wolfram-numbers.md), whose memory set is
 $\{-1, 0, 1\}$. For $G = \mathbb{Z}^d$, $A = B$ and $X = Y = A^G$, a memory set $S = \{\vec x_1, \dots, \vec x_n\}$ is
-the neighborhood of the [cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md), whose rule reads
+the neighborhood of the [cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md), whose rule reads
 $x(\vec v + \vec x_i)$. Whether a cellular automaton has a least memory set is the subject of
 [the minimal memory set on the full shift](minimal-memory-set-on-the-full-shift.md).
 

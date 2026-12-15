@@ -5,7 +5,7 @@ $\delta(c, e) = 2^{-\min\{\lVert \vec x \rVert_\infty : c(\vec x) \ne e(\vec x)\
 balls are the *cylinders* $\mathrm{Cyl}(c, r) = \{e : e(\vec x) = c(\vec x) \text{ whenever } \lVert \vec x \rVert_\infty \le r\}$, which are clopen, and the space is
 compact. Let $\sigma_1, \dots, \sigma_d$ be the shifts in the $d$ coordinate directions. A map $G : S^{\mathbb{Z}^d} \to S^{\mathbb{Z}^d}$ is the global transition function of
 a [cellular automaton](cellular-automata-on-z-d.md) if and only if $G$ is continuous and $\sigma_j \circ G = G \circ \sigma_j$ for $j = 1, \dots, d$ (Hedlund; Curtis and Lyndon). The
-one-dimensional case is the [Curtis–Hedlund–Lyndon theorem](../../../../../Dynamics/topological-symbolic-dynamics/curtis-hedlund-lyndon-theorem/curtis-hedlund-lyndon.md) for the full shift.
+one-dimensional case is the [Curtis–Hedlund–Lyndon theorem](../../../../Dynamics/topological-symbolic-dynamics/curtis-hedlund-lyndon-theorem/curtis-hedlund-lyndon.md) for the full shift.
 
 ## Depends on
 

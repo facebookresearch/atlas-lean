@@ -12,7 +12,7 @@ automaton.
 ## Proof depends on
 
 - [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](curtis-hedlund-lyndon-theorem-on-z-d.md)
-- [Curtis–Hedlund–Lyndon theorem](../../../../../Dynamics/topological-symbolic-dynamics/curtis-hedlund-lyndon-theorem/curtis-hedlund-lyndon.md)
+- [Curtis–Hedlund–Lyndon theorem](../../../../Dynamics/topological-symbolic-dynamics/curtis-hedlund-lyndon-theorem/curtis-hedlund-lyndon.md)
 
 ## Sources
 

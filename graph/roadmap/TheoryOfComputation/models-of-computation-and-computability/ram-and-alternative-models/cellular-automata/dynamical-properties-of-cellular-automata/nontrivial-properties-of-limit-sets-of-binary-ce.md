@@ -3,7 +3,7 @@
 For one-dimensional cellular automata on two states, every property of the limit set that holds for some but not all nonsurjective
 automata is undecidable.
 
-Let $F : \{0, 1\}^{\mathbb{Z}} \to \{0, 1\}^{\mathbb{Z}}$ be a one-dimensional [cellular automaton](../part-01/cellular-automata-on-z-d.md) on two states. Its *limit set* is
+Let $F : \{0, 1\}^{\mathbb{Z}} \to \{0, 1\}^{\mathbb{Z}}$ be a one-dimensional [cellular automaton](../cellular-automata-on-z-d.md) on two states. Its *limit set* is
 
 $$
 \Omega_F = \bigcap_{j \ge 0} F^j(\{0, 1\}^{\mathbb{Z}}),
@@ -17,12 +17,12 @@ Then it is undecidable, given a cellular automaton $F$ on $\{0, 1\}$ by its radi
 
 ## Depends on
 
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md)
 - [Decidability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Nilpotency of cellular automata is undecidable](../part-01/nilpotency-of-cellular-automata-is-undecidable.md)
+- [Nilpotency of cellular automata is undecidable](../nilpotency-of-cellular-automata-is-undecidable.md)
 
 ## Remarks
 

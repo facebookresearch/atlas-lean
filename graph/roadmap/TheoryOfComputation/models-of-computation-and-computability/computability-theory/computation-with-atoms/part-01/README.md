@@ -18,3 +18,5 @@
 - [Hier Eq Rel](hier-eq-rel.md)
 - [Hier Eq Structure](hier-eq-structure.md)
 - [Hier Aut Zero Equiv](hier-aut-zero-equiv.md)
+- [Of Hier Wreath](of-hier-wreath.md)
+- [Hier Fst Perm](hier-fst-perm.md)

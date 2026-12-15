@@ -31,9 +31,9 @@ These articles cover pattern entropy, pre-injectivity and surjectivity for cellu
 
 ## Related topics
 
-- [The classical lattice Garden-of-Eden theorem](../part-01/garden-of-eden-theorem.md) is the quiescent-state formulation on $\mathbb Z^d$.
+- [The classical lattice Garden-of-Eden theorem](../garden-of-eden-theorem.md) is the quiescent-state formulation on $\mathbb Z^d$.
 - [Amenable groups](../../../../../Geometry/geometric-group-theory/amenable-groups/README.md) supplies the group-theoretic context.
-- [Rule 110 universality](../part-01/rule-110-is-computationally-universal.md) and [Game of Life universality](../part-01/the-game-of-life-is-computationally-universal.md) concern computation, not invertibility or entropy preservation.
+- [Rule 110 universality](../rule-110-is-computationally-universal.md) and [Game of Life universality](../the-game-of-life-is-computationally-universal.md) concern computation, not invertibility or entropy preservation.
 
 ## Sources
 

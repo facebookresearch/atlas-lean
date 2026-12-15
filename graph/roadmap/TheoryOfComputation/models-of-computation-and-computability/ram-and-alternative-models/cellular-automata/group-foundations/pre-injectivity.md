@@ -10,7 +10,7 @@ A *diamond* of $\tau$ is a pair $(x_1, x_2) \in X \times X$ of distinct, almost 
 $\tau(x_1) = \tau(x_2)$; its *support* is the nonempty finite set $\{g \in G : x_1(g) \ne x_2(g)\}$. So $\tau$ is
 pre-injective exactly when it has no diamond. Every injective cellular automaton is pre-injective, but not
 conversely: see [the XOR cellular automaton](xor-pre-injective-not-injective.md). The lattice
-[Garden-of-Eden theorem](../part-01/garden-of-eden-theorem.md) uses an injectivity-on-finite-configurations formulation.
+[Garden-of-Eden theorem](../garden-of-eden-theorem.md) uses an injectivity-on-finite-configurations formulation.
 
 ## Depends on
 

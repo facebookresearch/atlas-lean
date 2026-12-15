@@ -2,11 +2,11 @@
 
 A cellular automaton is convergent when every orbit tends to a limit configuration in the product topology, so that every cell eventually stops changing.
 
-**Definition.** Let $F:Q^{\mathbb Z^d}\to Q^{\mathbb Z^d}$ be a [cellular automaton](../part-01/cellular-automata-on-z-d.md). $F$ is *convergent* if for every configuration $c$ the sequence $(F^t(c))_{t\in\mathbb N}$ has a limit in the product (Cantor) topology, written $F^\omega(c)$. The *freezing time* $\tau(c,z)$ of a cell $z$ from $c$ is the least $t$ such that $F^{t+t'}(c)_z=F^t(c)_z$ for all $t'\ge0$.
+**Definition.** Let $F:Q^{\mathbb Z^d}\to Q^{\mathbb Z^d}$ be a [cellular automaton](../cellular-automata-on-z-d.md). $F$ is *convergent* if for every configuration $c$ the sequence $(F^t(c))_{t\in\mathbb N}$ has a limit in the product (Cantor) topology, written $F^\omega(c)$. The *freezing time* $\tau(c,z)$ of a cell $z$ from $c$ is the least $t$ such that $F^{t+t'}(c)_z=F^t(c)_z$ for all $t'\ge0$.
 
 ## Depends on
 
-- [Cellular automata on ℤ^d](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on ℤ^d](../cellular-automata-on-z-d.md)
 
 ## Proof depends on
 

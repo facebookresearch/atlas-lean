@@ -4,7 +4,7 @@ Let $G$ be a countable group, $A$ and $B$ finite nonempty sets, $X \subseteq A^G
 subshifts, and $\tau \colon X \to Y$ a bijective [cellular automaton](cellular-automata-on-groups.md). Then the
 inverse map $\tau^{-1} \colon Y \to X$ is a cellular automaton. In particular $\tau$ is a homeomorphism that
 commutes with the shift. This is the group form of
-[bijective cellular automata are reversible](../part-01/bijective-cellular-automata-are-reversible.md) on $\mathbb{Z}^d$.
+[bijective cellular automata are reversible](../bijective-cellular-automata-are-reversible.md) on $\mathbb{Z}^d$.
 
 **Proof sketch.** By the Curtis–Hedlund–Lyndon theorem over groups, $\tau$ is equivariant and continuous. Its
 inverse is equivariant, since $\tau(g\tau^{-1}(y)) = g\tau(\tau^{-1}(y)) = gy$. The space $X$ is compact, being

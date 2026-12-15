@@ -9,46 +9,64 @@ every dimension, and the elementary rule 110 and the Game of Life are computatio
 automata as continuous shift-commuting maps are in
 [full shift and cellular automata](../../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/README.md).
 
-- [The amenable Garden-of-Eden theorem](amenable-garden-of-eden/README.md)
-- [Cellular automata on finite graphs](cellular-automata-on-finite-graphs/README.md)
+## Foundations
+
+- [Cellular automata on groups](group-foundations/README.md): configurations, finite patterns, local rules,
+  the Curtis–Hedlund–Lyndon theorem, reversibility, and finite witnesses of information loss.
+
+- [The amenable Garden-of-Eden theorem](amenable-garden-of-eden/README.md): Følner sequences, pattern entropy,
+  the counting proof of surjectivity iff pre-injectivity, and surjunctivity.
+
+The group conventions specialize to the lattice model below.
+
+## Lattice automata and computation
+
+- [Cellular automata on $\mathbb{Z}^d$](cellular-automata-on-z-d.md)
+- [Finite, periodic and Garden-of-Eden configurations](finite-periodic-and-garden-of-eden-configurations.md)
+- [Elementary cellular automata and Wolfram numbers](elementary-cellular-automata-and-wolfram-numbers.md)
+- [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](curtis-hedlund-lyndon-theorem-on-z-d.md)
+- [Bijective cellular automata are reversible](bijective-cellular-automata-are-reversible.md)
+- [Garden-of-Eden theorem](garden-of-eden-theorem.md)
+- [Injective cellular automata are surjective](injective-cellular-automata-are-surjective.md)
+- [Injectivity and surjectivity on finite and periodic configurations](injectivity-and-surjectivity-on-finite-and-periodic.md)
+- [Injectivity and surjectivity of one-dimensional cellular automata are decidable](injectivity-and-surjectivity-are-decidable-in-dimension-one.md)
+- [Injectivity and surjectivity of two-dimensional cellular automata are undecidable](injectivity-and-surjectivity-are-undecidable-in-dimension-two.md)
+- [Nilpotency of cellular automata is undecidable](nilpotency-of-cellular-automata-is-undecidable.md)
+- [The Game of Life is computationally universal](the-game-of-life-is-computationally-universal.md)
+- [Rule 110 is computationally universal](rule-110-is-computationally-universal.md)
 - [Communication-bounded cellular automata](communication-bounded-cellular-automata/README.md)
-- [Dynamical properties of cellular automata](dynamical-properties-of-cellular-automata/README.md)
+- [Conjugacy of cellular automata is undecidable](conjugacy-of-cellular-automata-is-undecidable.md)
+- [Equality of stochastic cellular automata is undecidable in dimension two and higher](equality-of-stochastic-cellular-automata.md)
 - [Freezing and convergent cellular automata](freezing-and-convergent-cellular-automata/README.md)
-- [Cellular automata on groups: foundations](group-foundations/README.md)
+- [Whether a periodic configuration has a periodic preimage under the Game of Life is Σ⁰₁-complete](whether-a-periodic-configuration-has-a-periodic.md)
+- [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](whether-a-periodic-configuration-has-a-preimage.md)
+- [Cellular automata on finite graphs](cellular-automata-on-finite-graphs/README.md)
+- [Dynamical properties of cellular automata](dynamical-properties-of-cellular-automata/README.md)
 
-## [Part 1 of 2](part-01/README.md)
+- [Memory can include the identity](exists-memory-set-one-mem.md)
 
-- [Cellular automata on $\mathbb{Z}^d$](part-01/cellular-automata-on-z-d.md)
-- [Finite, periodic and Garden-of-Eden configurations](part-01/finite-periodic-and-garden-of-eden-configurations.md)
-- [Elementary cellular automata and Wolfram numbers](part-01/elementary-cellular-automata-and-wolfram-numbers.md)
-- [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](part-01/curtis-hedlund-lyndon-theorem-on-z-d.md)
-- [Bijective cellular automata are reversible](part-01/bijective-cellular-automata-are-reversible.md)
-- [Garden-of-Eden theorem](part-01/garden-of-eden-theorem.md)
-- [Injective cellular automata are surjective](part-01/injective-cellular-automata-are-surjective.md)
-- [Injectivity and surjectivity on finite and periodic configurations](part-01/injectivity-and-surjectivity-on-finite-and-periodic.md)
-- [Injectivity and surjectivity of one-dimensional cellular automata are decidable](part-01/injectivity-and-surjectivity-are-decidable-in-dimension-one.md)
-- [Injectivity and surjectivity of two-dimensional cellular automata are undecidable](part-01/injectivity-and-surjectivity-are-undecidable-in-dimension-two.md)
-- [Nilpotency of cellular automata is undecidable](part-01/nilpotency-of-cellular-automata-is-undecidable.md)
-- [The Game of Life is computationally universal](part-01/the-game-of-life-is-computationally-universal.md)
-- [Rule 110 is computationally universal](part-01/rule-110-is-computationally-universal.md)
-- [Conjugacy of cellular automata is undecidable](part-01/conjugacy-of-cellular-automata-is-undecidable.md)
-- [Equality of stochastic cellular automata is undecidable in dimension two and higher](part-01/equality-of-stochastic-cellular-automata.md)
-- [Whether a periodic configuration has a periodic preimage under the Game of Life is Σ⁰₁-complete](part-01/whether-a-periodic-configuration-has-a-periodic.md)
+- [Dependence on the translated pattern](eq-of-mem-cylinder.md)
 
-## [Part 2 of 2](part-02/README.md)
+- [Enlarge a memory set](mono.md)
 
-- [Whether a periodic configuration has a preimage under the Game of Life is Π⁰₁-complete](part-02/whether-a-periodic-configuration-has-a-preimage.md)
-- [Memory can include the identity](part-02/exists-memory-set-one-mem.md)
-- [Dependence on the translated pattern](part-02/eq-of-mem-cylinder.md)
-- [Enlarge a memory set](part-02/mono.md)
-- [Right translation](part-02/exists-right-translation-subshift.md)
-- [Full-shift extension](part-02/is-cellular-automaton-iff-exists-full-sh.md)
-- [Memory of the identity](part-02/is-memory-set-id.md)
-- [A rule on an indexed neighborhood](part-02/is-memory-set-of-indexed-local-rule.md)
-- [Topology of cellular automata](part-02/cellular-automaton-topology-wanted.md)
-- [Cellular Automaton](part-02/cellular-automaton.md)
-- [Configuration](part-02/configuration.md)
-- [Is Nilpotent](part-02/is-nilpotent.md)
-- [Is Reversible](part-02/is-reversible.md)
-- [Global Trans](part-02/global-trans.md)
-- [Shift](part-02/shift.md)
+- [Right translation](exists-right-translation-subshift.md)
+
+- [Full-shift extension](is-cellular-automaton-iff-exists-full-sh.md)
+
+- [Memory of the identity](is-memory-set-id.md)
+
+- [A rule on an indexed neighborhood](is-memory-set-of-indexed-local-rule.md)
+
+- [Topology of cellular automata](cellular-automaton-topology-wanted.md)
+
+- [Cellular Automaton](cellular-automaton.md)
+
+- [Configuration](configuration.md)
+
+- [Is Nilpotent](is-nilpotent.md)
+
+- [Is Reversible](is-reversible.md)
+
+- [Global Trans](global-trans.md)
+
+- [Shift](shift.md)

@@ -2,11 +2,11 @@
 
 A cellular automaton is $k$-change when no cell changes its state more than $k$ times along any orbit, and bounded-change when it is $k$-change for some $k$.
 
-**Definition.** Let $F:Q^{\mathbb Z^d}\to Q^{\mathbb Z^d}$ be a [cellular automaton](../part-01/cellular-automata-on-z-d.md). For $k\in\mathbb N$, $F$ is *$k$-change* if for every configuration $c$ and cell $z$ the set $\{t\in\mathbb N: F^{t+1}(c)_z\neq F^t(c)_z\}$ has at most $k$ elements. $F$ is *bounded-change* if it is $k$-change for some $k$.
+**Definition.** Let $F:Q^{\mathbb Z^d}\to Q^{\mathbb Z^d}$ be a [cellular automaton](../cellular-automata-on-z-d.md). For $k\in\mathbb N$, $F$ is *$k$-change* if for every configuration $c$ and cell $z$ the set $\{t\in\mathbb N: F^{t+1}(c)_z\neq F^t(c)_z\}$ has at most $k$ elements. $F$ is *bounded-change* if it is $k$-change for some $k$.
 
 ## Depends on
 
-- [Cellular automata on ℤ^d](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on ℤ^d](../cellular-automata-on-z-d.md)
 
 ## Proof depends on
 

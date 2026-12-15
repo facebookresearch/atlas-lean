@@ -17,7 +17,7 @@ $$(gx)(h)=\operatorname{mulShift}(g^{-1},x)(h)=x(g^{-1}h).$$
 Thus $1_Gx=x$, $(g_1g_2)x=g_1(g_2x)$, and $(g^{-1}x)(s)=x(gs)$. This last expression is the one read by
 [cellular automata](cellular-automata-on-groups.md) around the cell $g$. Conditions quantified over every group
 element, such as invariance or equivariance, agree in the two conventions because inversion permutes $G$.
-For $G=\mathbb Z^d$, the action of $-\vec e_i$ is the shift $\sigma_i$ of the [lattice chapter](../part-01/cellular-automata-on-z-d.md).
+For $G=\mathbb Z^d$, the action of $-\vec e_i$ is the shift $\sigma_i$ of the [lattice chapter](../cellular-automata-on-z-d.md).
 
 For $V\subseteq G$, write $x|_V$ for restriction and $X_V=\{x|_V:x\in X\}$ for the restrictions of a set of
 configurations. The *prodiscrete topology* on $A^G$ is the product topology with each alphabet factor discrete.

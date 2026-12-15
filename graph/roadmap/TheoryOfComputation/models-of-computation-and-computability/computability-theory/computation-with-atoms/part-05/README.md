@@ -1,13 +1,5 @@
 # Computation with atoms (part 5 of 5)
 
-- [Explicit Myhill–Nerode orbit and support bounds over nested equality atoms](has-at-most-orbits-nerode-class-of-compl.md)
-- [Orbit-finiteness of the Myhill–Nerode quotient over nested equality atoms](orbit-finite-nerode-class-of-complementa-2.md)
-- [`NRA ∩ co-NRA ⊆ DRA` for nested equality atoms `(Atom₁ × Atom₂, =₁, =)`](nra-and-co-nra-imp-dra-nested-eq.md)
-- [`DRA = NRA ∩ co-NRA` over nested equality atoms `(Atom₁ × Atom₂, =₁, =)`:](dra-recognizable-iff-nra-and-co-nra-nest.md)
-- [`NRA ∩ co-NRA ⊆ DRA` for `(ℕ × ℕ, =₁, =)`:](nra-and-co-nra-imp-dra-nested-eq-nat.md)
-- [`DRA = NRA ∩ co-NRA` over `(ℕ × ℕ, =₁, =)`](dra-recognizable-iff-nra-and-co-nra-nest-2.md)
-- [Quantitative multi-register determinization over nested equality atoms](exists-dra-of-complementary-nras-nested.md)
-- [Nested Imag](nested-imag.md)
 - [Nested Dcl](nested-dcl.md)
 - [Nested equality atoms form a `DclSystem`](dcl-system-nested-eq.md)
 - [Real support extraction](real-support-of-supports.md)

@@ -1,7 +1,5 @@
 # Computation with atoms (part 2 of 5)
 
-- [Of Hier Wreath](of-hier-wreath.md)
-- [Hier Fst Perm](hier-fst-perm.md)
 - [Hier Snd Perm](hier-snd-perm.md)
 - [Hier Wreath Fst Hom](hier-wreath-fst-hom.md)
 - [Hier Wreath Fiber Hom](hier-wreath-fiber-hom.md)
@@ -18,3 +16,7 @@
 - [`NRA ∩ co-NRA ⊆ DRA` for finite-depth hierarchical equality atoms](nra-and-co-nra-imp-dra-hier-eq.md)
 - [`DRA = NRA ∩ co-NRA` over `(Atom^(d+1), =₁, …, =_d, =)` at every depth `d : ℕ`](dra-recognizable-iff-nra-and-co-nra-hier.md)
 - [`NRA ∩ co-NRA ⊆ DRA` over `(ℕ^(d+1), =₁, …, =_d, =)`](nra-and-co-nra-imp-dra-hier-eq-nat.md)
+- [Nested Fib](nested-fib.md)
+- [Nested Pool](nested-pool.md)
+- [Nested Nominal System](nested-nominal-system.md)
+- [Reaches](reaches.md)

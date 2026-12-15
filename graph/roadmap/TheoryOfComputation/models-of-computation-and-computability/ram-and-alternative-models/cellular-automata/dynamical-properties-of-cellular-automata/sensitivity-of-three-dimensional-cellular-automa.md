@@ -2,7 +2,7 @@
 
 The set of three-dimensional cellular automata that are sensitive to initial conditions is $\Sigma^0_3$-hard, whereas for one-dimensional cellular automata sensitivity is a $\Pi^0_2$ property.
 
-Sensitivity to initial conditions of a [cellular automaton on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md) is defined on the page on [sensitivity and equicontinuity of cellular automata](sensitivity-and-equicontinuity-of-cellular-automata.md): some $\varepsilon > 0$ is such that every configuration has arbitrarily close configurations whose orbits eventually differ by more than $\varepsilon$, for the product-topology metric. Automata are given by their finite state set, neighborhood and local rule, and $\mathcal{S}_{ens}$ denotes the set of sensitive ones, a subset of the natural numbers under a fixed computable coding, placed in the [arithmetical hierarchy](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md).
+Sensitivity to initial conditions of a [cellular automaton on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md) is defined on the page on [sensitivity and equicontinuity of cellular automata](sensitivity-and-equicontinuity-of-cellular-automata.md): some $\varepsilon > 0$ is such that every configuration has arbitrarily close configurations whose orbits eventually differ by more than $\varepsilon$, for the product-topology metric. Automata are given by their finite state set, neighborhood and local rule, and $\mathcal{S}_{ens}$ denotes the set of sensitive ones, a subset of the natural numbers under a fixed computable coding, placed in the [arithmetical hierarchy](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md).
 
 **Theorem (Sablik and Theyssier).**
 
@@ -11,7 +11,7 @@ Sensitivity to initial conditions of a [cellular automaton on $\mathbb{Z}^d$](..
 
 ## Depends on
 
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md)
 - [Sensitivity and equicontinuity of cellular automata](sensitivity-and-equicontinuity-of-cellular-automata.md)
 - [The arithmetical class $\Sigma_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 - [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)

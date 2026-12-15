@@ -5,8 +5,8 @@ alphabets, following Ceccherini-Silberstein and Coornaert. Configurations are ma
 on the left by $(gx)(h) = x(g^{-1}h)$, and a local rule computes the new state at $g$ from the values $x(gs)$ for
 $s$ in a finite memory set. Subshifts may be empty unless a statement says otherwise. The lattice $\mathbb{Z}^d$
 and the full shift are the special case treated in the [parent chapter](../README.md); statements presented there for
-$\mathbb{Z}^d$, such as the [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](../part-01/curtis-hedlund-lyndon-theorem-on-z-d.md)
-and the [Garden-of-Eden theorem](../part-01/garden-of-eden-theorem.md), have group forms or group prerequisites here.
+$\mathbb{Z}^d$, such as the [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](../curtis-hedlund-lyndon-theorem-on-z-d.md)
+and the [Garden-of-Eden theorem](../garden-of-eden-theorem.md), have group forms or group prerequisites here.
 
 Translation shifts act on configurations and their finite patterns. Cylinders describe the prodiscrete topology, and compactness underlies the finite-memory characterization of cellular automata.
 

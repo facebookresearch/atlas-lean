@@ -2,7 +2,7 @@
 
 For every period p, no algorithm decides whether a given two-dimensional cellular automaton has a configuration that returns to itself after p steps, although every cellular automaton has some periodic configuration of period at most its number of states.
 
-**Setting.** Let $F$ be a two-dimensional [cellular automaton](../part-01/cellular-automata-on-z-d.md) with a finite set $A$ of states, acting on configurations $c\in A^{\mathbb Z\times\mathbb Z}$; as an instance it is given by $A$, a finite neighborhood and the table of its local rule. For $p\ge1$ its *period-$p$ set* is
+**Setting.** Let $F$ be a two-dimensional [cellular automaton](../cellular-automata-on-z-d.md) with a finite set $A$ of states, acting on configurations $c\in A^{\mathbb Z\times\mathbb Z}$; as an instance it is given by $A$, a finite neighborhood and the table of its local rule. For $p\ge1$ its *period-$p$ set* is
 
 $$
 \Pi^p=\{c\in A^{\mathbb Z\times\mathbb Z}\mid F^p(c)=c\},
@@ -16,7 +16,7 @@ Since homogeneous configurations are mapped to homogeneous configurations, a cel
 
 ## Depends on
 
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md)
 - [Decidability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

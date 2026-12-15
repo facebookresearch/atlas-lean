@@ -2,7 +2,7 @@
 
 No algorithm decides whether a given doubly periodic configuration of the Game of Life has a preimage, that is, whether it is not a Garden of Eden; the problem is $\Pi^0_1$-complete.
 
-Let $g : \{0,1\}^{\mathbb{Z}^2} \to \{0,1\}^{\mathbb{Z}^2}$ be the global map of the Game of Life, the two-dimensional [cellular automaton](../part-01/cellular-automata-on-z-d.md) with the Moore neighborhood in which a live cell survives with two or three live neighbors and a dead cell becomes live with exactly three. A configuration $x$ is *periodic* (in the sense of [periodic configurations](../part-01/finite-periodic-and-garden-of-eden-configurations.md); the source says totally periodic) if there are positive integers $m, n$ with $x_{(i+m, j)} = x_{(i, j+n)} = x_{(i,j)}$ for all $(i, j)$, and it is given by its $m \times n$ period block. A *$g$-preimage* of $x$ is a configuration $y \in \{0,1\}^{\mathbb{Z}^2}$, not necessarily periodic, with $g(y) = x$.
+Let $g : \{0,1\}^{\mathbb{Z}^2} \to \{0,1\}^{\mathbb{Z}^2}$ be the global map of the Game of Life, the two-dimensional [cellular automaton](cellular-automata-on-z-d.md) with the Moore neighborhood in which a live cell survives with two or three live neighbors and a dead cell becomes live with exactly three. A configuration $x$ is *periodic* (in the sense of [periodic configurations](finite-periodic-and-garden-of-eden-configurations.md); the source says totally periodic) if there are positive integers $m, n$ with $x_{(i+m, j)} = x_{(i, j+n)} = x_{(i,j)}$ for all $(i, j)$, and it is given by its $m \times n$ period block. A *$g$-preimage* of $x$ is a configuration $y \in \{0,1\}^{\mathbb{Z}^2}$, not necessarily periodic, with $g(y) = x$.
 
 **Theorem (Salo and Törmä).** It is undecidable, and specifically $\Pi^0_1$-complete, whether a given periodic configuration $x \in \{0,1\}^{\mathbb{Z}^2}$ has a $g$-preimage.
 
@@ -10,14 +10,14 @@ Membership in $\Pi^0_1$ is the usual compactness argument: $x$ has a preimage ex
 
 ## Depends on
 
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
-- [Finite, periodic and Garden-of-Eden configurations](../part-01/finite-periodic-and-garden-of-eden-configurations.md)
-- [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Decidability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Cellular automata on $\mathbb{Z}^d$](cellular-automata-on-z-d.md)
+- [Finite, periodic and Garden-of-Eden configurations](finite-periodic-and-garden-of-eden-configurations.md)
+- [The arithmetical class $\Pi_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Decidability by multi-stack machines](../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The tiling problem is undecidable](../../../../undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
+- [The tiling problem is undecidable](../../../undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 
 ## Expansion
 

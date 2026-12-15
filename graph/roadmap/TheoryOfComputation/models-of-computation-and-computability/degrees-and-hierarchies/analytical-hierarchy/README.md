@@ -4,5 +4,5 @@ The classes Σ¹ₙ and Π¹ₙ of sets of natural numbers definable with functi
 
 - [Analytical hierarchy](analytical-hierarchy.md)
 - [Is Analytical Sigma zero iff pi](is-analytical-sigma-zero-iff-pi.md)
-- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](analytical-class-sigma-1-1.md)
 - [Kleene's theorem: the $\Delta^1_1$ sets are the hyperarithmetical sets](hyperarithmetical-sets-are-the-delta-1-1-sets.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](analytical-class-sigma-1-1.md)

@@ -11,7 +11,7 @@ When the initial state may be an infinite S5 model given by an automatic present
 
 ## Proof depends on
 
-- [Rule 110 is computationally universal](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/cellular-automata/part-01/rule-110-is-computationally-universal.md)
+- [Rule 110 is computationally universal](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/cellular-automata/rule-110-is-computationally-universal.md)
 
 ## Expansion
 

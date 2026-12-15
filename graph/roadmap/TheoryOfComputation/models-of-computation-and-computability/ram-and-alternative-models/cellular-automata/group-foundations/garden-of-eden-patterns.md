@@ -11,7 +11,7 @@ shift-invariant subset of $\mathcal{P}(G, B)$, and every $y \in Y$ that extends 
 of Eden configuration. For instance the word $01001$ on the support $\{0, 1, 2, 3, 4\}$ is a Garden of Eden pattern
 of the majority-vote automaton on $\{0, 1\}^{\mathbb{Z}}$, $\tau(x)(n) = 1$ exactly when
 $x(n - 1) + x(n) + x(n + 1) \ge 2$. For $G = \mathbb{Z}^d$ and the full shift these are the Garden-of-Eden
-configurations of [finite, periodic and Garden-of-Eden configurations](../part-01/finite-periodic-and-garden-of-eden-configurations.md).
+configurations of [finite, periodic and Garden-of-Eden configurations](../finite-periodic-and-garden-of-eden-configurations.md).
 
 ## Depends on
 

@@ -21,7 +21,7 @@ equivalence of finite automata and emptiness of context-free grammars.
 
 [Turing machines](models-of-computation-and-computability/turing-machines/README.md), from single-tape and multi-tape machines to universal ones, compute
 exactly the recursive functions ([equivalence of models](models-of-computation-and-computability/ram-and-alternative-models/README.md)).
-[Computability](models-of-computation-and-computability/README.md) has Rice's theorem and the
+[Computability](models-of-computation-and-computability/computability-theory/README.md) has Rice's theorem and the
 [undecidability of the halting problem](models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/README.md), Kleene's
 [recursion theorem](models-of-computation-and-computability/computability-theory/kleene-s-recursion-theorem/README.md) and the
 [Busy Beaver](models-of-computation-and-computability/computability-theory/busy-beaver/README.md) value $\Sigma(5) = 4098$, and

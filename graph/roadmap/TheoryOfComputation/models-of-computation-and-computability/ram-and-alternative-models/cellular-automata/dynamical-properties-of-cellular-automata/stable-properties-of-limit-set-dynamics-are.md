@@ -2,7 +2,7 @@
 
 Every nonempty property of the dynamics of a one-dimensional cellular automaton, over an alphabet with at least two states, on its limit set is undecidable when it implies that the automaton reaches its limit set in finitely many steps, or that the limit set is its only subshift attractor; this covers injectivity, closingness, expansivity and transitivity of the limit set dynamics.
 
-**Theorem.** Let $(A^{\mathbb Z}, F)$ range over one-dimensional [cellular automata](../part-01/cellular-automata-on-z-d.md) whose alphabet $A$ has at least two elements, as in Section 1.1 of the source, and let $\Omega_F = \bigcap_{i \ge 0} F^i(A^{\mathbb Z})$ be the *limit set* of $F$. $F$ is *stable* if $F^n(A^{\mathbb Z}) = \Omega_F$ for some $n$. A nonempty closed set $Y$ with $F(Y) = Y$ is an *attractor* if $Y = \bigcap_{n > 0} \bigcup_{m > n} F^m(U)$ for some clopen set $U$ with $F(U) \subseteq U$, and a *subshift attractor* if moreover $\sigma(Y) = Y$ for the shift $\sigma$. A property $P$ of cellular automata is a *property of limit set dynamics* if $(A^{\mathbb Z}, F) \in P$, $\Omega_G = \Omega_F$ and $G|_{\Omega_G} = F|_{\Omega_F}$ imply $(B^{\mathbb Z}, G) \in P$. Then:
+**Theorem.** Let $(A^{\mathbb Z}, F)$ range over one-dimensional [cellular automata](../cellular-automata-on-z-d.md) whose alphabet $A$ has at least two elements, as in Section 1.1 of the source, and let $\Omega_F = \bigcap_{i \ge 0} F^i(A^{\mathbb Z})$ be the *limit set* of $F$. $F$ is *stable* if $F^n(A^{\mathbb Z}) = \Omega_F$ for some $n$. A nonempty closed set $Y$ with $F(Y) = Y$ is an *attractor* if $Y = \bigcap_{n > 0} \bigcup_{m > n} F^m(U)$ for some clopen set $U$ with $F(U) \subseteq U$, and a *subshift attractor* if moreover $\sigma(Y) = Y$ for the shift $\sigma$. A property $P$ of cellular automata is a *property of limit set dynamics* if $(A^{\mathbb Z}, F) \in P$, $\Omega_G = \Omega_F$ and $G|_{\Omega_G} = F|_{\Omega_F}$ imply $(B^{\mathbb Z}, G) \in P$. Then:
 
 1. every nonempty property of limit set dynamics all of whose members are stable is undecidable (Theorem 3.4 of the source);
 2. every nonempty property of limit set dynamics all of whose members have $\Omega_F$ as their unique subshift attractor is undecidable (Theorem 3.5).
@@ -11,12 +11,12 @@ Consequently there is no algorithm that decides, given $F$, whether $F$ restrict
 
 ## Depends on
 
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md)
 - [Decidability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Nilpotency of cellular automata is undecidable](../part-01/nilpotency-of-cellular-automata-is-undecidable.md)
+- [Nilpotency of cellular automata is undecidable](../nilpotency-of-cellular-automata-is-undecidable.md)
 
 ## Expansion
 

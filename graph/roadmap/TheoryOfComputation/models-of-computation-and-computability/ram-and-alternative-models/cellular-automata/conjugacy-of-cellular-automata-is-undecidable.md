@@ -13,7 +13,7 @@ The same three statements hold for reversible cellular automata on $A^{\mathbb Z
 ## Depends on
 
 - [Cellular automata on $\mathbb{Z}^d$](cellular-automata-on-z-d.md)
-- [Decidability by multi-stack machines](../../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

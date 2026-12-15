@@ -617,8 +617,8 @@ jobs:
           key: lake-checkpoint-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Merge-group caches are scoped to the queue's ref, where pull requests
-      # cannot read them. build-cache.yml saves this fully checked build for
-      # main once the queue fast-forwards main to this commit.
+      # cannot read them. This keeps the merge group's fully checked build as
+      # an artifact for a day; no workflow reads it at present.
       - name: Pack the merge group's build
         id: pack
         if: success() && github.event_name == 'merge_group'

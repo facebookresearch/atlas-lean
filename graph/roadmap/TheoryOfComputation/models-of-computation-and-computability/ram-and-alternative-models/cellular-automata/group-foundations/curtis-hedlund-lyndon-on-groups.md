@@ -7,7 +7,7 @@ for all $g \in G$ and $x \in X$, and continuous for the topologies $X$ and $Y$ i
 topologies of [$A^G$ and $B^G$](group-configurations.md). Moreover, if $S$ is a memory set of $\tau$, then
 $\tau(X \cap V(x, \Omega S)) \subseteq V(\tau(x), \Omega)$ for every $x \in X$ and every finite $\Omega \subseteq G$.
 
-This extends the [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](../part-01/curtis-hedlund-lyndon-theorem-on-z-d.md),
+This extends the [Curtis–Hedlund–Lyndon theorem on $\mathbb{Z}^d$](../curtis-hedlund-lyndon-theorem-on-z-d.md),
 the case $G = \mathbb{Z}^d$, $A = B$, $X = Y = A^G$, and the one-dimensional
 [Curtis–Hedlund–Lyndon theorem](../../../../../Dynamics/topological-symbolic-dynamics/curtis-hedlund-lyndon-theorem/curtis-hedlund-lyndon.md),
 to any countable group, to subshift domains and codomains, and to different input and output alphabets; unlike the

@@ -2,11 +2,11 @@
 
 A cellular automaton is freezing when some partial order on its states is never increased by an update, so that every cell can only move down that order.
 
-**Definition.** Let $F:Q^{\mathbb Z^d}\to Q^{\mathbb Z^d}$ be a [cellular automaton](../part-01/cellular-automata-on-z-d.md) with finite state set $Q$, neighborhood $V$ and local rule $f$. $F$ is *freezing* if there is a partial order $\le$ on $Q$ with $F(c)_z\le c_z$ for every configuration $c$ and cell $z$.
+**Definition.** Let $F:Q^{\mathbb Z^d}\to Q^{\mathbb Z^d}$ be a [cellular automaton](../cellular-automata-on-z-d.md) with finite state set $Q$, neighborhood $V$ and local rule $f$. $F$ is *freezing* if there is a partial order $\le$ on $Q$ with $F(c)_z\le c_z$ for every configuration $c$ and cell $z$.
 
 ## Depends on
 
-- [Cellular automata on ℤ^d](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on ℤ^d](../cellular-automata-on-z-d.md)
 - [Partially ordered set](../../../../../Order/ordered-sets/partial-order.md)
 
 ## Proof depends on

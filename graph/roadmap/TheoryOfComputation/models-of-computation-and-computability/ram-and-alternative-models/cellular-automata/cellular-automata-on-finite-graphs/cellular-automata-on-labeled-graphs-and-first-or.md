@@ -21,7 +21,7 @@ that the graph properties $\{G : F_{G,f} \models \phi\}$ defined by such pairs a
 
 ## Depends on
 
-- [Cellular automata on $\mathbb{Z}^d$](../part-01/cellular-automata-on-z-d.md)
+- [Cellular automata on $\mathbb{Z}^d$](../cellular-automata-on-z-d.md)
 - [Cayley digraph](../../../../../GraphTheory/algebraic-graph-theory/part-01/directed-cayley-graph.md)
 - [Group](../../../../../GroupTheory/group-basics/group.md)
 
