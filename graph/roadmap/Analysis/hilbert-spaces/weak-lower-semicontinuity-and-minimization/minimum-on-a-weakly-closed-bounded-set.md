@@ -13,11 +13,7 @@ Let $K$ be a nonempty bounded subset of a Hilbert space $H$, closed in the weak 
 
 ## Proof depends on
 
-- [Norm lower semicontinuity and weak sequential lower semicontinuity](sequential-lower-semicontinuity.md)
-
-## Expansion
-
-Prove that every bounded sequence in a Hilbert space has a weakly convergent subsequence.
+- [A unit-ball sequence in a Hilbert space has a subsequence with convergent inner products](../../not-yet-classified/exists-subseq-tendsto-inner.md)
 
 ## Sources
 
