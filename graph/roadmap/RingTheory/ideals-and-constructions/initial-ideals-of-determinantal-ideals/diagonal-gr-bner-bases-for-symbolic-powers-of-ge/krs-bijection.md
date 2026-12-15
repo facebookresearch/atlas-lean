@@ -6,10 +6,16 @@ Let $m$ and $n$ be positive integers, $K$ a [field](../../../../Algebra/rings-an
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Define bitableaux, standard bitableaux, two-line arrays and the map $\mathrm{KRS}$ from standard bitableaux to monomials of $K[X]$ (Bruns–Conca, §§1 and 4).
-- Prove that inserting the bottom row of a two-line array entry by entry, while placing each top-row entry in the position its insertion adds, inverts $\mathrm{KRS}$ (asserted in Bruns–Conca, §4, before Theorem 4.4).
+- Define bitableaux (Bruns–Conca, §1).
+- Define standard bitableaux (Bruns–Conca, §1).
+- Define the map $\mathrm{KRS}$ from standard bitableaux to monomials of $K[X]$ (Bruns–Conca, §4).
+- Prove that inserting the bottom row of a [two-line array](../../../../Combinatorics/symmetric-functions-q-analogues/symmetric-functions-and-skew-young-tableaux/is-two-line-array.md) entry by entry, while placing each top-row entry in the position its insertion adds, inverts $\mathrm{KRS}$ (stated without proof in Bruns–Conca, §4, before Theorem 4.4).
 
 ## Sources
 

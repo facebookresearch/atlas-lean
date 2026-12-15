@@ -27,12 +27,12 @@ There is no standardness condition on these products. The weight here is exactly
 
 ## Expansion
 
-- Prove that for a standard bitableau $\Sigma$ whose KRS image has bottom row $r$, every decomposition of the monomial $\mathrm{KRS}(\Sigma)$ into a product of main diagonals corresponds to a decomposition of $r$ into increasing subsequences (asserted in Bruns–Conca, Remark 5.5).
+- Prove that for a standard bitableau $\Sigma$ whose KRS image has bottom row $r$, every decomposition of the monomial $\mathrm{KRS}(\Sigma)$ into a product of main diagonals corresponds to a decomposition of $r$ into [increasing subsequences](../../../../Combinatorics/partially-ordered-sets/erd-s-szekeres-theorem/is-incr-subseq.md) (stated without proof in Bruns–Conca, Remark 5.5).
 
 ## Related results
 
 - [Minors give a Gröbner basis in a diagonal term order](diagonal-initial-ideal.md)
-- [The symbolic power of a prime ideal](https://github.com/facebookresearch/atlas-lean/blob/6ad3f10ab014f0e1a3640e1126c5a621a31529c8/graph/roadmap/RingTheory/commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md)
+- [The symbolic power of a prime ideal](../../../commutative-rings/products-and-powers-of-ideals/symbolic-powers-of-prime-ideals/symbolic-power.md)
 
 ## Sources
 
