@@ -4,6 +4,8 @@ Let $F$ be a field and let $R=F[X]/(X^2)$. Write $e$ for the residue class of $X
 
 ## Depends on
 
+- [Colon of two ideals](../../operations-on-ideals/colon-ideal.md)
+- [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../quotient-ring.md)
@@ -22,11 +24,6 @@ Let $F$ be a field and let $R=F[X]/(X^2)$. Write $e$ for the residue class of $X
 
 The missing local input is the description of the elements and nilpotent ideals of the square-zero polynomial quotient.
 
-## Related results
-
-- [Sum, intersection and product of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Colon of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-ideal.md)
-
 ## Sources
 
-- Maria Evelina Rossi and Irena Swanson, [*Notes on the behavior of the Ratliff-Rush filtration*](https://arxiv.org/pdf/math/0209308v1), arXiv:math/0209308v1 (2002), introduction, p. 1, the square-zero example immediately following the largest-ideal statement.
+- Maria Evelina Rossi and Irena Swanson, [*Notes on the behavior of the Ratliff-Rush filtration*](https://arxiv.org/pdf/math/0209308v1), *Contemporary Mathematics* **331** (2003), 313–328, DOI `10.1090/conm/331/05916`. Locators in arXiv:math/0209308v1: introduction, p. 1, the square-zero example immediately following the largest-ideal statement.
