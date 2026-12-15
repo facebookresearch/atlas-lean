@@ -5,14 +5,15 @@ Second-order linear hyperbolic initial-boundary-value problems, Faedo–Galerkin
 - [Weak formulation of a second-order linear hyperbolic initial-boundary-value problem](weak-solution-of-second-order-hyperbolic-ibvp.md)
 - [Galerkin energy estimates, existence and uniqueness for second-order hyperbolic PDEs](hyperbolic-galerkin-energy-estimates-and-existence.md)
 - [Wave Energy](wave-energy.md)
+- [Sharp energy-norm decay prefactors for a uniformly damped Dirichlet wave](sharp-decay-prefactors-for-a-uniformly-damped-string.md)
 - [Finite speed of propagation and domain of dependence for the wave equation](finite-speed-of-propagation-for-wave-equation.md)
 - [Friedrichs symmetric hyperbolic first-order system](symmetric-hyperbolic-first-order-system.md)
 - [L² energy estimate and uniqueness for symmetric hyperbolic systems](energy-estimate-for-symmetric-hyperbolic-systems.md)
 - [Global existence in Sobolev spaces for linear symmetric hyperbolic systems](existence-for-symmetric-hyperbolic-systems.md)
 - [Wave equation in higher dimensions](wave-equation-in-higher-dimensions/README.md)
-- [Dependence of line waves on Cauchy data](dependence-of-line-waves-on-cauchy-data/README.md)
 
 ## Sources
 
 - [L. C. Evans, *Partial Differential Equations*, 2nd ed., AMS, 2010](https://doi.org/10.1090/gsm/019), Chapters 2 and 7.
 - [K. O. Friedrichs, Symmetric hyperbolic linear differential equations, *Comm. Pure Appl. Math.* 7 (1954), 345–392](https://doi.org/10.1002/cpa.3160070206).
+- [Wave evolution by spectral square roots](wave-evolution-by-spectral-square-roots/README.md)
