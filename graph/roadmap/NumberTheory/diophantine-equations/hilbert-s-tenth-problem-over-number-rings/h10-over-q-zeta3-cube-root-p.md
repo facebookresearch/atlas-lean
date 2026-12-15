@@ -17,6 +17,9 @@ Conventions: natural density among the primes means $\lim_{X \to \infty} \#\{p \
 
 ## Proof depends on
 
+- [An elliptic curve that keeps its positive rank makes a ring of integers Diophantine in a larger one](rank-preserving-elliptic-curve-gives-diophantine.md)
+- [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 - [Hilbert's tenth problem is undecidable over the ring of integers of Q(ζ3, ∛p) for primes p ≡ 2, 4, 5, 7 mod 9](h10-over-q-zeta3-cube-root-p-for-p-2-4-5-7-mod-9.md)
 - [Hilbert's tenth problem is undecidable over the ring of integers of Q(ζ3, ∛p) for density one of the primes p ≡ 8 mod 9](h10-over-q-zeta3-cube-root-p-for-density-one-of-p-8-mod-9.md)
 - [Prime number theorem in arithmetic progressions](../../distribution-of-primes/primes-in-progressions/prime-number-theorem-for-arithmetic-progressions/prime-number-theorem-arithmetic-progress.md)
