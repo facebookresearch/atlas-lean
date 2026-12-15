@@ -126,14 +126,14 @@ jobs:
           tar xzf "$RUNNER_TEMP/mathjax.tgz" -C "$RUNNER_TEMP/mathjax"
           echo "AUTOFORM_MATHJAX_DIR=$RUNNER_TEMP/mathjax/package" >> "$GITHUB_ENV"
 
-      - name: Typeset the read-back cards, titles and the site check's formulas with MathJax
+      - name: Typeset the read-back cards and titles with MathJax
         if: steps.scope.outputs.autoform_tests != 'false'
         working-directory: autoform
         env:
           AUTOFORM_REQUIRE_MATHJAX_TESTS: "1"
         run: >-
           uv run --frozen pytest -q
-          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py tests/ui/test_site_check.py
+          tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py
 
   # The graph as committed, with no Lean build, and the graph scripts' tests.
   graph:

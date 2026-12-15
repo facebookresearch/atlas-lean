@@ -78,7 +78,6 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     _add_check_parser(subparsers)
     _add_audit_parser(subparsers)
-    _add_site_parser(subparsers)
     _add_work_parser(subparsers)
     _add_search_parser(subparsers)
     _add_move_parser(subparsers)
@@ -98,8 +97,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _audit(args)
     if args.command == "work":
         return _work(args)
-    if args.command == "site":
-        return _site_check(args)
     if args.command == "search":
         return _search(args)
     if args.command == "move":
@@ -393,41 +390,6 @@ def _audit(args: argparse.Namespace) -> int:
         for warning in result.warnings:
             print(f"warning: {warning.article_path}: {warning.code}: {warning.message}")
     return 0 if result.clean else 1
-
-
-def _add_site_parser(subparsers: argparse._SubParsersAction) -> None:
-    site = subparsers.add_parser("site", help="inspect a site MkDocs built from rendered source")
-    site_subparsers = site.add_subparsers(dest="site_command", required=True)
-    site_check = site_subparsers.add_parser(
-        "check", help="report dead internal links, missing anchors and statement cards the build lost"
-    )
-    site_check.add_argument("site_dir", help="the built site: MkDocs's site_dir")
-    site_check.add_argument(
-        "--source",
-        type=Path,
-        help="the rendered source the site was built from (MkDocs's docs_dir), to check every statement card",
-    )
-    site_check.add_argument(
-        "--mathjax",
-        type=Path,
-        help="an unpacked MathJax 3.2.2 package, to typeset every article formula as the site does with Node.js",
-    )
-
-
-def _site_check(args: argparse.Namespace) -> int:
-    from .ui.site_check import SiteCheckError, check_site
-
-    try:
-        report = check_site(args.site_dir, args.source, args.mathjax)
-    except SiteCheckError as exc:
-        print(f"error: {_human_text(exc)}")
-        return 1
-
-    print(f"{_human_text(args.site_dir)}: {report.pages} pages, {len(report.issues)} problem(s)")
-    for issue in report.issues:
-        print(f"warning: {_human_text(issue)}")
-    # It informs: what it finds never fails the build.
-    return 0
 
 
 def _add_work_parser(subparsers: argparse._SubParsersAction) -> None:
