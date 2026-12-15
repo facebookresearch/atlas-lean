@@ -31,18 +31,13 @@ Relative primality here means that $g_0$ and $h_0$ generate the unit ideal of $k
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Cayley–Hamilton theorem for endomorphisms of finite free modules](../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/cayley-hamilton-theorem/aeval-self-charpoly.md)
 - [Double root criterion in divisibility form](../../../Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
-- Stacks Lemma 10.128.5, for the flatness step in Lemma 10.153.3, implication $1\Rightarrow6$.
-- The étaleness and prime-construction steps in Stacks Lemma 10.153.3, implication $8\Rightarrow2$.
 
 ## Expansion
 
 The proof in Stacks 10.153.3 uses the decomposition of a quasi-finite algebra into its finite part and a part with empty closed fibre, and freeness of finite flat modules over a local ring.
-Prove the routes $2\Rightarrow1$, $1\Rightarrow8\Rightarrow2$, $3\Rightarrow1$, and $1\Rightarrow6\Rightarrow4\Rightarrow3$ of Stacks Lemma 10.153.3; the numbers refer to that lemma's conditions.
 
-- For $8\Rightarrow2$, state the étaleness of $R[T]_{f'}/(f)$ and the prime with residue field $k$ constructed from a simple residue root.
-- For $3\Rightarrow1$, state the use of Nakayama and the Chinese remainder theorem on $R[T]/(f)$, freeness of its finite projective summand, and the identification of the resulting rank-one algebra with $R$.
-- For $1\Rightarrow6$, state the applicability of Stacks Lemma 10.128.5 to flatness of $R[T]/(f)$, including its local-ring-map hypotheses and the steps whose details are omitted. Also state the finite-fibre and quasi-finiteness assertions, the grouping of local factors according to the residue factorization, and the rank, reduction of the characteristic polynomial, and Nakayama-isomorphism steps.
-- In the same implication, treat $f=0$ and factorizations with a zero residue factor before using the source's assertion that the coefficients of $f$ generate the unit ideal. These cases are included in the arbitrary-polynomial condition (6).
+- Define ring maps essentially of finite presentation (Stacks, Definition 10.54.1, Tag 00QM).
+- Prove that if $R\to S$ is a local homomorphism of local rings, $S$ is essentially of finite presentation and flat over $R$, and $f\in S$ is a nonzerodivisor in $S/\mathfrak mS$, where $\mathfrak m$ is the maximal ideal of $R$, then $S/fS$ is flat over $R$ and $f$ is a nonzerodivisor in $S$ (Stacks, Lemma 10.128.5, Tag 046Z, cited in the proof of Lemma 10.153.3).
 
 ## Sources
 
