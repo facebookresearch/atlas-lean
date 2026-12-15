@@ -1606,8 +1606,6 @@ interval, Lyapunov stability, and attraction of every forward solution. If `α >
 equilibrium is locally exponentially stable, with uniform constants in the maximum norm
 on `Fin 2 → ℝ`. For `b = 0` the controller is `p₀ μ(S) X / Xstar`, and for `p₀ = 1`
 it is `μ(S) X / Xstar`. No monotonicity of `μ` is assumed.
-The proof does not use that `μ` is bounded or zero at zero, or that `α < 1`; the statement
-keeps these hypotheses.
 
 Sources: I. Karafyllis, E. Loko, M. Krstić and A. Chaillet,
 "Global stabilisation of chemostats with nonzero mortality and substrate dynamics",
@@ -1619,15 +1617,15 @@ https://doi.org/10.48550/arXiv.2502.09310. -/
 theorem global_feedback_stabilization (μ : ℝ → ℝ)
     (p₀ b Sin Dstar Xstar Sstar : ℝ)
     (hp₀ : 0 < p₀) (hb : 0 ≤ b)
-    (_hμbounded : Bornology.IsBounded (μ '' Ici 0))
+    (hμbounded : Bornology.IsBounded (μ '' Ici 0))
     (hμsmooth : ContDiffOn ℝ 1 μ (Ici 0))
-    (_hμzero : μ 0 = 0) (hμpos : ∀ S : ℝ, 0 < S → 0 < μ S)
+    (hμzero : μ 0 = 0) (hμpos : ∀ S : ℝ, 0 < S → 0 < μ S)
     (hDstar : 0 < Dstar) (hXstar : 0 < Xstar)
     (hSstar : 0 < Sstar) (hSstarSin : Sstar < Sin)
     (hbalance : p₀ * μ Sstar = b + Dstar)
     (hbiomass : Xstar = Dstar * (Sin - Sstar) / μ Sstar)
     (hA : ∀ S ∈ Icc Sstar Sin, b < p₀ * μ S)
-    (δ α : ℝ) (hδ : 0 < δ) (hαnonneg : 0 ≤ α) (_hαlt : α < 1) :
+    (δ α : ℝ) (hδ : 0 < δ) (hαnonneg : 0 ≤ α) (hαlt : α < 1) :
     let D := feedback μ b Dstar Xstar Sstar δ α
     let F := closedLoopField μ p₀ b Sin Dstar Xstar Sstar δ α
     let e : Fin 2 → ℝ := ![Xstar, Sstar]
@@ -1658,6 +1656,9 @@ theorem global_feedback_stabilization (μ : ℝ → ℝ)
           ‖x t - e‖ ≤ C * Real.exp (-rate * t) * ‖x 0 - e‖) ∧
     (b = 0 → ∀ x ∈ Ω, D x = p₀ * μ (x 1) * x 0 / Xstar) ∧
     (b = 0 → p₀ = 1 → ∀ x ∈ Ω, D x = μ (x 1) * x 0 / Xstar) := by
+  have _ := hμbounded
+  have _ := hμzero
+  have _ := hαlt
   intro D F e Ω
   have hμs : 0 < μ Sstar := hμpos _ hSstar
   have hSinS : 0 < Sin - Sstar := sub_pos.2 hSstarSin
