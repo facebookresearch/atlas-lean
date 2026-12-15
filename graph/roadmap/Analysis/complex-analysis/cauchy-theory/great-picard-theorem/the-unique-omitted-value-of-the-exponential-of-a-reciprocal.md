@@ -14,11 +14,11 @@ In fact, each nonzero complex number is attained infinitely often in each of the
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the exponential is entire and equals its derivative. For $H(w)=\exp(w)\exp(-w)$, split the difference quotient of the product into one increment of each factor. The two limits are $\exp(w)\exp(-w)$ and $-\exp(w)\exp(-w)$, so $H$ has zero derivative.
-- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): at $z\ne0$ the difference quotient of the reciprocal is $-1/(z(z+h))$, tending to $-1/z^2$ as $h\to0$. Its composition with the exponential is therefore holomorphic on the punctured plane.
-- [A function with zero derivative on a region is constant](../cauchy-riemann-equations/zero-derivative-on-region-is-constant.md): $H$ is constant on the connected plane and $H(0)=1$. Thus the exponential never vanishes, and zero is omitted by $F$.
-- [Linear lower bound for the exponential](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md): at $z=1/n$, $F(z)=e^n\ge 1+n$. At $z=-1/n$, the product identity above gives $F(z)=1/e^n\to0$. These sequences exclude both a finite limit and a pole at zero.
-- [Great Picard theorem](great-picard.md): at most one value can be taken only finitely often in some punctured disc about an essential singularity. Zero already uses up that exception, so every other value occurs infinitely often in every such disc.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): differentiate the product of the exponentials at opposite arguments.
+- [Chain rule for derivatives of functions of one variable over normed fields](../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): establish holomorphy of the reciprocal exponential away from the origin.
+- [A function with zero derivative on a region is constant](../cauchy-riemann-equations/zero-derivative-on-region-is-constant.md): use constancy of the product to rule out zeros of the exponential.
+- [Linear lower bound for the exponential](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md): distinguish the limits along the two real rays to identify the essential singularity.
+- [Great Picard theorem](great-picard.md): obtain infinite attainment of each nonzero value in every punctured disc.
 
 ## Sources
 
