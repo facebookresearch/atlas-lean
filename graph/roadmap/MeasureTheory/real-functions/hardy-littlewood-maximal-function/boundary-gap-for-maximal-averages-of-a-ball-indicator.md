@@ -1,6 +1,6 @@
 # A boundary gap for centered maximal averages of a ball indicator
 
-Let $n\ge2$, $R>0$, and $f=\mathbf1_{B(0,R)}$ on Euclidean $\mathbb R^n$, with $B(x,r)$ the open ball and $|A|$ Lebesgue volume. Its centered Hardy–Littlewood maximal function is
+Let $n\ge1$, $R>0$, and $f=\mathbf1_{B(0,R)}$ on Euclidean $\mathbb R^n$, with $B(x,r)$ the open ball and $|A|$ Lebesgue volume. Its centered Hardy–Littlewood maximal function is
 
 $$
 Mf(x)=\sup_{r>0}\frac{|B(x,r)\cap B(0,R)|}{|B(x,r)|}.
@@ -18,8 +18,8 @@ Consequently $Mf(x)\le 1-2^{-n}$ on the sphere and $Mf$ is discontinuous at each
 
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
-- [Lebesgue measure on Euclidean spaces](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/README.md)
-- [Measurable scalar indicator function](../../measurable-spaces/pointwise-bounded-measurable-functions-and-unifo/indicator-const.md)
+- [Volume of the unit ball](../../../Analysis/partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/unit-ball-volume.md): Lebesgue volume of Euclidean balls.
+- [Indicator function of a set](../../../Algebra/algebraic-identities/indicator-one.md)
 
 ## Proof sketch
 
