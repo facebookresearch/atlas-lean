@@ -22,6 +22,7 @@ The automaton, with its alphabet and number of states, is the input. The source 
 - [Mealy automaton of a tile set](mealy-automaton-of-a-tile-set.md)
 - [A valid tiling makes the powers of the error state pairwise distinct](valid-tiling-gives-distinct-error-state-powers.md)
 - [Untileable tile sets give finite automaton semigroups](untileable-tile-sets-give-finite-automaton-semigroups.md)
+- [With no valid tiling, a power of the error state is the sink state](untileable-error-state-power-is-sink.md)
 - [Compactness criterion for Wang tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 - [The tiling problem for NW-deterministic tile sets is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-nw-deterministic-tile-sets.md)
 

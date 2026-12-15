@@ -19,6 +19,10 @@ where $\sigma_\bot^m$ is the $m$-fold iterate and $\bot^m$ is a prefix of $m$ co
 - [Wang tiles and valid tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
 - [Mealy automaton of a tile set](mealy-automaton-of-a-tile-set.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - P. Gillibert, "The finiteness problem for automaton semigroups is undecidable", *International Journal of Algebra and Computation* 24 (2014), no. 1, 1–9, doi:10.1142/S0218196714500015; read as arXiv:1304.2295v2, <https://arxiv.org/abs/1304.2295v2>: Lemma 3.11 with its proof, Remark 3.10, equation (3.1), and §2.

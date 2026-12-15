@@ -1,6 +1,6 @@
 # Untileable tile sets give finite automaton semigroups
 
-Let $T$ be a finite [NW-deterministic](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) [Wang tile set](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md), and let $\mathcal A_T$ be the [Mealy automaton of $T$](mealy-automaton-of-a-tile-set.md). If there is no [valid Wang tiling](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) $t:\mathbb Z^2\to T$, then the [automaton semigroup](automaton-semigroups.md) $\langle\mathcal A_T\rangle_+$ is finite. This includes the case $T=\varnothing$.
+Let $T$ be a finite [NW-deterministic](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) [Wang tile set](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md), and let $\mathcal A_T$ be the [Mealy automaton of $T$](mealy-automaton-of-a-tile-set.md). If there is no [valid Wang tiling](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) $t:\mathbb Z^2\to T$, then the [automaton semigroup](automaton-semigroups.md) $\langle\mathcal A_T\rangle_+$ is finite.
 
 ## Depends on
 
