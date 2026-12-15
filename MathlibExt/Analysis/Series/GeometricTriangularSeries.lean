@@ -39,15 +39,20 @@ private lemma geom : HasSum (fun n : ℕ ↦ (1 / 2 : ℝ) ^ n) 2 := by
 private lemma tail_geom : HasSum (fun n : ℕ ↦ (1 / 2 : ℝ) ^ (n + 1)) 1 := by
   simpa [pow_succ] using geom.mul_right (1 / 2 : ℝ)
 
+/-- Entries strictly above the diagonal: $a_{k,m}=-(1/2)^{m-k}$ whenever $k<m$. -/
+private lemma entry_of_lt {k m : ℕ} (h : k < m) : entry k m = -(1 / 2 : ℝ) ^ (m - k) := by
+  simp [entry, h.ne, h]
+
 private lemma tail_entry (k n : ℕ) : entry k (n + (k + 1)) = -(1 / 2 : ℝ) ^ (n + 1) := by
-  simp [entry, show k ≠ n + (k + 1) by omega, show k < n + (k + 1) by omega,
-    show n + (k + 1) - k = n + 1 by omega]
+  rw [entry_of_lt (by omega), show n + (k + 1) - k = n + 1 by omega]
+
+/-- Entries strictly below the diagonal vanish: $a_{k,m}=0$ whenever $m<k$. -/
+private lemma entry_of_gt {k m : ℕ} (h : m < k) : entry k m = 0 := by
+  simp [entry, Nat.ne_of_gt h, Nat.not_lt.mpr h.le]
 
 private lemma row_prefix (k : ℕ) : ∑ m ∈ range (k + 1), entry k m = 1 := by
-  rw [sum_range_succ, sum_eq_zero (fun m hm ↦ ?_)]
-  · simp [entry]
-  · have h := mem_range.mp hm
-    simp [entry, Nat.ne_of_gt h, Nat.not_lt.mpr h.le]
+  rw [sum_range_succ, sum_eq_zero fun m hm ↦ entry_of_gt (mem_range.mp hm)]
+  simp [entry]
 
 /-- **Signed and absolute row sums of the triangular array.** For the real array with
 $a_{k,k}=1$, $a_{k,m}=-(1/2)^{m-k}$ for $k<m$ and $a_{k,m}=0$ for $k>m$, each row
@@ -58,10 +63,8 @@ Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic A
 here. -/
 theorem row_sums (k : ℕ) : HasSum (entry k) 0 ∧ HasSum (fun m ↦ |entry k m|) 2 := by
   have hpre : ∑ m ∈ range (k + 1), |entry k m| = 1 := by
-    rw [sum_range_succ, sum_eq_zero (fun m hm ↦ ?_)]
-    · simp [entry]
-    · have hm' := mem_range.mp hm
-      simp [entry, Nat.ne_of_gt hm', Nat.not_lt.mpr hm'.le]
+    rw [sum_range_succ, sum_eq_zero fun m hm ↦ by simp [entry_of_gt (mem_range.mp hm)]]
+    simp [entry]
   constructor
   · apply (hasSum_nat_add_iff' (k + 1)).mp
     simpa [tail_entry, row_prefix] using tail_geom.neg
@@ -72,14 +75,10 @@ theorem row_sums (k : ℕ) : HasSum (entry k) 0 ∧ HasSum (fun m ↦ |entry k m
 
 private lemma sum_backwards (m : ℕ) :
     ∑ k ∈ range m, (1 / 2 : ℝ) ^ (m - k) = 1 - (1 / 2 : ℝ) ^ m := by
-  calc
-    _ = ∑ k ∈ range m, ((1 / 2 : ℝ) ^ (m - 1 - k)) * (1 / 2 : ℝ) := by
-      apply sum_congr rfl
-      intro k hk
-      have h := mem_range.mp hk
-      rw [← pow_succ]; congr 1; omega
-    _ = (∑ k ∈ range m, (1 / 2 : ℝ) ^ k) * (1 / 2 : ℝ) := by rw [← sum_mul, sum_range_reflect]
-    _ = _ := by rw [geom_sum_eq (by norm_num : (1 / 2 : ℝ) ≠ 1)]; ring
+  have h := geom_sum₂_mul (1 : ℝ) (1 / 2) (m + 1)
+  rw [sum_range_succ, pow_succ (1 / 2 : ℝ) m] at h
+  simp at h ⊢
+  linarith only [h]
 
 /-- **Signed and absolute column sums of the triangular array.** Let $a_{k,m}$ equal $1$
 on the diagonal, $-(1/2)^{m-k}$ above it ($k<m$), and $0$ below it, with indices starting at
@@ -91,24 +90,21 @@ Source: The underlying question is posed as an exercise in Jiří Lebl, *Basic A
 after shifting both indices by one. -/
 theorem column_sums (m : ℕ) : HasSum (fun k ↦ entry k m) ((1 / 2 : ℝ) ^ m) ∧
     HasSum (fun k ↦ |entry k m|) (2 - (1 / 2 : ℝ) ^ m) := by
-  have hout {k : ℕ} (hk : k ∉ range (m + 1)) : entry k m = 0 := by
-    have h : m < k := by simp at hk; omega
-    simp [entry, Nat.ne_of_gt h, Nat.not_lt.mpr h.le]
+  have hout {k : ℕ} (hk : k ∉ range (m + 1)) : entry k m = 0 := entry_of_gt (by simpa using hk)
   constructor
   · convert hasSum_sum_of_ne_finset_zero (L := .unconditional ℕ) (s := range (m + 1))
       (fun _ hk ↦ hout hk) using 1
     rw [sum_range_succ]
     have hrow : (∑ k ∈ range m, entry k m) = -(1 - (1 / 2 : ℝ) ^ m) := by
       rw [← sum_backwards, ← sum_neg_distrib]
-      apply sum_congr rfl; intro k hk
-      have h := mem_range.mp hk; simp [entry, h.ne, h]
+      exact sum_congr rfl fun k hk ↦ entry_of_lt (mem_range.mp hk)
     rw [hrow]; simp [entry]
   · convert hasSum_sum_of_ne_finset_zero (L := .unconditional ℕ) (f := fun k ↦ |entry k m|)
       (s := range (m + 1)) (fun k hk ↦ by simp [hout hk]) using 1
     rw [sum_range_succ]
     have hrow : (∑ k ∈ range m, |entry k m|) = 1 - (1 / 2 : ℝ) ^ m := by
-      rw [← sum_backwards]; apply sum_congr rfl; intro k hk
-      have h := mem_range.mp hk; simp [entry, h.ne, h]
+      rw [← sum_backwards]
+      exact sum_congr rfl fun k hk ↦ by simp [entry_of_lt (mem_range.mp hk)]
     rw [hrow]; simp [entry]; ring
 
 /-- **Order of summation for the geometric triangular array.** Let the real entries be $1$
