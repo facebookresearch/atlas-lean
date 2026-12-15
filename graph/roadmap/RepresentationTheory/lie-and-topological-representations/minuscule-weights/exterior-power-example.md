@@ -12,8 +12,6 @@ Prove that $s_\lambda(x_1,\ldots,x_n)\,e_m(x_1,\ldots,x_n)=\sum_\mu s_\mu(x_1,\l
 
 Prove that the character of $\bigwedge^m V$ is the elementary symmetric polynomial $e_m$ (Okada, §2.2).
 
-Prove that the character of a tensor product of finite-dimensional polynomial representations is the product of their characters (used without proof in Okada, §2.2).
-
 Prove that finite-dimensional polynomial representations of $\mathrm{GL}_n(\mathbb C)$ with the same character are isomorphic (Etingof et al., Theorem 4.66(i)).
 
 Define $\bigwedge^0 V$, the exterior power of degree zero (the case $r=0$ of Okada, §2.2).
@@ -34,6 +32,7 @@ Define $\bigwedge^0 V$, the exterior power of degree zero (the case $r=0$ of Oka
 
 - [Schur modules: vanishing and the Weyl character formula](../schur-weyl-duality/weyl-character-formula.md)
 - [The Schur polynomial as a quotient of alternants](../schur-weyl-duality/schur-polynomial.md)
+- [Character of a tensor product of representations](../../finite-group-representations/characters-of-representations/char-tensor.md)
 
 ## Sources
 

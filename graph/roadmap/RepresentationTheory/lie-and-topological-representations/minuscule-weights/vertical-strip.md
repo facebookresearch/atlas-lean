@@ -14,6 +14,10 @@ Empty partitions and $m=0$ are allowed.
 
 - [Ferrers board of a partition](../../../Combinatorics/integer-partitions/young-diagrams-statistics/max-rook-numbers-of-partitions/partition-ferrers-board.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - S. Okada, [*Pieri rules for classical groups and equinumeration between generalized oscillating tableaux and semistandard tableaux*](https://arxiv.org/pdf/1606.02375v1), Electron. J. Combin. 23(4) (2016), Paper P4.43, doi:10.37236/6214; §2.1, p. 3, in the arXiv version cited above.

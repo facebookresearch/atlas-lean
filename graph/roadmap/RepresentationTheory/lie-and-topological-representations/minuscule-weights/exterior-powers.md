@@ -20,6 +20,10 @@ Its action is $g\cdot[T]=[g^{\otimes m}T]$, where $[T]$ denotes the class of $T$
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Exterior Power Functor](../../../Algebra/not-yet-classified/exterior-power/exterior-power-functor.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Define the $m$-fold tensor product $V^{\otimes m}$ of a complex vector space over $\mathbb C$ (as used in Etingof et al., §4.18).

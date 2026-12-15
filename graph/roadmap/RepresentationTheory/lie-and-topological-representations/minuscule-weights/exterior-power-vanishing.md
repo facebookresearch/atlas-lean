@@ -14,6 +14,10 @@ where $0$ is the zero vector space with its $\mathrm{GL}_n(\mathbb C)$ action.
 - [Positive exterior powers of the defining representation](exterior-powers.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that $\bigwedge^m V=0$ for $m>n$ (Etingof et al., Example 4.60, which refers to Problem 3.19).

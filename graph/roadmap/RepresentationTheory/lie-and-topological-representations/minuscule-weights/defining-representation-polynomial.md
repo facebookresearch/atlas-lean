@@ -8,6 +8,10 @@ For every integer $n\ge 1$, the [standard representation](../../../GroupTheory/l
 - [Algebraic representations of the general linear group](../schur-weyl-duality/algebraic-representation.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that $V$ is algebraic in the sense of Etingof et al., Definition 4.65 (Etingof et al., the example after Definition 4.65).
