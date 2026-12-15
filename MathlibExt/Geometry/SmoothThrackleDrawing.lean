@@ -23,14 +23,15 @@ variable {V : Type*} {G : SimpleGraph V}
 /-- **The one-meeting rule for thrackle drawings.** A smooth plane drawing of a finite
 simple graph is a thrackle if every two distinct edges meet at exactly one point and their
 tangent lines there have distinct directions. The comparison uses the full traces, so a
-common endpoint counts as the meeting point. Both parameters lie in `[0, 1]`; the tangent at
+common endpoint counts as the meeting point. Both parameters lie in $[0, 1]$; the tangent at
 an endpoint uses the derivative within that interval. This is an exact-one rule, not an
 odd-crossing rule or a bound on the number of edges.
 
-Sources: The Open Problems Project, Problem 30, https://topp.openproblem.net/p30, for the
-smooth-arc and distinct-tangent convention; R. Fulek and J. Pach, *Thrackles: An Improved
-Upper Bound*, GD 2017, abstract and §1, p. 160, https://doi.org/10.1007/978-3-319-73915-1_14,
-for the one-meeting rule in the topological-graph setting. -/
+Sources: The Open Problems Project, Problem 30, "Thrackles", https://topp.openproblem.net/p30,
+for the smooth-arc and distinct-tangent convention; R. Fulek and J. Pach, *Thrackles: An
+Improved Upper Bound*, GD 2017, abstract and §1, p. 160,
+https://doi.org/10.1007/978-3-319-73915-1_14, for the one-meeting rule in the
+topological-graph setting. -/
 def IsThrackle (D : SmoothPlaneDrawing G) : Prop :=
   Finite V ∧ ∀ ⦃e f : G.edgeSet⦄, e ≠ f →
     ∃ t ∈ Icc (0 : ℝ) 1, ∃ s ∈ Icc (0 : ℝ) 1,
@@ -51,7 +52,7 @@ theorem IsThrackle.eq_of_mem_inter (h : D.IsThrackle) (hef : e ≠ f)
   rw [htrace, mem_singleton_iff] at hp hq
   exact hp.trans hq.symm
 
-/-- **Different tangent directions at a thrackle meeting.** At any parameters in `[0, 1]`
+/-- **Different tangent directions at a thrackle meeting.** At any parameters in $[0, 1]$
 that give a common point of two distinct edges of a smooth thrackle, the line directions
 are different. This includes common endpoints.
 

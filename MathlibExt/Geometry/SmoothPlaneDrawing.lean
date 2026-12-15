@@ -23,11 +23,11 @@ namespace MathlibExt.Geometry
 
 /-- **Smooth plane drawing of a simple graph.** Vertices are represented by distinct
 points of the real plane. Each edge is represented by a smooth, injective, regular
-parametrization on `[0, 1]`, with the two endpoint parameters giving the vertices of
+parametrization on $[0, 1]$, with the two endpoint parameters giving the vertices of
 the edge in either order. No interior parameter maps to any vertex. Regularity means
-the derivative within `[0, 1]` is nonzero, including at the endpoints.
+the derivative within $[0, 1]$ is nonzero, including at the endpoints.
 
-Sources: The Open Problems Project, Problem 30, https://topp.openproblem.net/p30,
+Sources: The Open Problems Project, Problem 30, "Thrackles", https://topp.openproblem.net/p30,
 for drawing edges as smooth arcs; R. Fulek and J. Pach, *Thrackles: An Improved Upper
 Bound*, GD 2017, §1, p. 160, https://doi.org/10.1007/978-3-319-73915-1_14, for the
 vertex-avoidance rule. Regular parametrizations specify the tangent convention here. -/
@@ -58,16 +58,16 @@ variable {V : Type*} {G : SimpleGraph V} (D : SmoothPlaneDrawing G)
 including its two endpoints.
 
 Source: derived here from the edge parametrization in the smooth-arc convention of The
-Open Problems Project, Problem 30, https://topp.openproblem.net/p30. -/
+Open Problems Project, Problem 30, "Thrackles", https://topp.openproblem.net/p30. -/
 def trace (e : G.edgeSet) : Set (ℝ × ℝ) := D.curve e '' Icc 0 1
 
 /-- **Tangent direction of a drawn edge.** The real linear subspace spanned by the derivative
-of the edge within `[0, 1]` at `t`. For `t ∈ [0, 1]` it is the direction of the tangent line;
+of the edge within $[0, 1]$ at $t$. For $t \in [0, 1]$ it is the direction of the tangent line;
 regularity makes the derivative nonzero. At a common point, two tangent lines are distinct
 exactly when their directions are distinct.
 
-Source: The Open Problems Project, Problem 30, https://topp.openproblem.net/p30, for the
-comparison of tangent lines; taking the span is the parametrized encoding used here. -/
+Source: The Open Problems Project, Problem 30, "Thrackles", https://topp.openproblem.net/p30, for
+the comparison of tangent lines; taking the span is the parametrized encoding used here. -/
 noncomputable def tangentDirection (e : G.edgeSet) (t : ℝ) : Submodule ℝ (ℝ × ℝ) :=
   Submodule.span ℝ {derivWithin (D.curve e) (Icc 0 1) t}
 
