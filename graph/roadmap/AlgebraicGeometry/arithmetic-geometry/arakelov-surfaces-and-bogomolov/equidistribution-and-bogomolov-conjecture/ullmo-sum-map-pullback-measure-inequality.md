@@ -1,6 +1,6 @@
 # The sum map fails the pullback Haar measure identity
 
-Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. Fix an embedding $\sigma\colon\overline K\hookrightarrow\mathbb C$, and put $X_{\mathbb C}=X\otimes_{K,\sigma|_K}\mathbb C$. Let $J$ be the [Jacobian](../../../algebraic-curves/jacobians-of-curves/jacobian.md) of $X$ and $J_{\mathbb C}$ its base change to $\mathbb C$. Choose a degree-one divisor class $D_0$ and let $j\colon X_{\mathbb C}\hookrightarrow J_{\mathbb C}$ be its [Abel–Jacobi embedding](../../../algebraic-curves/jacobians-of-curves/of-curve.md). Define
+Let $K$ be a number field, let $\overline K$ be an algebraic closure of $K$, and let $X/K$ be a smooth projective geometrically connected curve of genus $g\ge 2$. Fix an embedding $\sigma\colon\overline K\hookrightarrow\mathbb C$, and put $X_{\mathbb C}=X\otimes_{K,\sigma|_K}\mathbb C$. Let $J$ be the Jacobian of $X$ and $J_{\mathbb C}$ its base change to $\mathbb C$. Choose a degree-one divisor class $D_0$ and let $j\colon X_{\mathbb C}\hookrightarrow J_{\mathbb C}$ be its Abel–Jacobi embedding. Define
 
 $$
 s\colon X_{\mathbb C}^g\to J_{\mathbb C},
@@ -17,8 +17,6 @@ $$
 
 ## Depends on
 
-- [Jacobian of a smooth proper curve](../../../algebraic-curves/jacobians-of-curves/jacobian.md)
-- [Abel–Jacobi map](../../../algebraic-curves/jacobians-of-curves/of-curve.md)
 - [Arakelov $(1,1)$-form and Arakelov–Green function](../../../algebraic-curves/arakelov-invariants-of-curves/arakelov-green-function.md)
 - [Haar measure](../../../../MeasureTheory/haar-measure/is-haar-measure.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
