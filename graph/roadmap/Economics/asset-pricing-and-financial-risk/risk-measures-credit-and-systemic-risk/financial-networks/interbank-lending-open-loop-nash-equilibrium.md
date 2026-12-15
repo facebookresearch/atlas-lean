@@ -20,7 +20,7 @@ Let $\varphi_t$, $0 \le t \le T$, be the solution on $[0, T]$ of the Riccati equ
 
 ## Expansion
 
-- Prove that for linear-quadratic stochastic differential games, the stochastic maximum principle with an affine adjoint ansatz gives an open-loop Nash equilibrium (used without proof in Carmona–Fouque–Sun, Section 3.1).
+- Prove that for linear-quadratic stochastic differential games whose Hamiltonians are convex in the state and control and whose terminal costs are convex, controls that minimize each player's Hamiltonian along a solution of the forward–backward system of the stochastic maximum principle form an open-loop Nash equilibrium (used without proof in Carmona–Fouque–Sun, Section 3.1).
 
 ## Sources
 
