@@ -25,7 +25,7 @@ def lists():
 class Build(unittest.TestCase):
     def test_the_lists_become_tasks_and_nodes_with_their_areas(self):
         work_list, graph_tasks = lists()
-        tasks = work_tasks.build(work_list, dict(graph_tasks, commit_date="2026-12-15T07:00:00+01:00"), COMMIT, WHEN)
+        tasks = work_tasks.build(work_list, graph_tasks, COMMIT, "2026-12-15T07:00:00+01:00", WHEN)
         self.assertEqual(work_tasks.check(tasks), tasks)
         self.assertEqual((tasks["commit"], tasks["commit_date"], tasks["built_at"]),
                          (COMMIT, "2026-12-15T06:00:00Z", "2026-12-15T12:00:00Z"))
@@ -50,21 +50,25 @@ class Build(unittest.TestCase):
                 dict(work_list, items=[work_list["items"][0], dict(work_list["items"][1],
                                                                     article_id=work_list["items"][0]["article_id"])]),
                 graph_tasks),
-            "a node in both lists": (work_list, dict(graph_tasks, nodes=[{"node_id": "Algebra/groups/sylow"}])),
-            "a node id on two lines": (work_list, dict(graph_tasks, nodes=[{"node_id": "A/b\nc"}])),
-            "nodes of another commit": (work_list, dict(graph_tasks, commit="d" * 40)),
-            "nodes without a commit date": (work_list, dict(graph_tasks, commit_date="2026-12-15")),
+            "a node in both lists": (work_list, dict(graph_tasks, items=[{"node_id": "Algebra/groups/sylow"}])),
+            "a node id on two lines": (work_list, dict(graph_tasks, items=[{"node_id": "A/b\nc"}])),
+            "a node twice": (work_list, dict(graph_tasks, items=graph_tasks["items"] * 2)),
+            "the site's format of the nodes": (work_list, {"schema": "atlas-graph-tasks/v1", "nodes": []}),
+            "lists of two graphs": (work_list, dict(graph_tasks, source_revision="e" * 64)),
+            "nodes without a source_revision": (work_list, {k: v for k, v in graph_tasks.items()
+                                                            if k != "source_revision"}),
         }
         for name, (one, two) in cases.items():
             with self.subTest(name):
                 with self.assertRaises(work_tasks.Failure):
-                    work_tasks.build(copy.deepcopy(one), copy.deepcopy(two), COMMIT, WHEN)
-        with self.assertRaises(work_tasks.Failure):
-            work_tasks.build(work_list, dict(graph_tasks, commit="HEAD"), "HEAD", WHEN)
+                    work_tasks.build(copy.deepcopy(one), copy.deepcopy(two), COMMIT, "2026-12-15T06:00:00Z", WHEN)
+        for commit, date in (("HEAD", "2026-12-15T06:00:00Z"), (COMMIT, "2026-12-15"), (COMMIT, "")):
+            with self.subTest(commit=commit, date=date), self.assertRaises(work_tasks.Failure):
+                work_tasks.build(work_list, graph_tasks, commit, date, WHEN)
 
     def test_check_refuses_anything_more_or_less(self):
         work_list, graph_tasks = lists()
-        tasks = work_tasks.build(work_list, graph_tasks, COMMIT, WHEN)
+        tasks = work_tasks.build(work_list, graph_tasks, COMMIT, "2026-12-15T06:00:00Z", WHEN)
         for broken in (dict(tasks, title="x"), dict(tasks, tasks=[dict(tasks["tasks"][0], title="x")]),
                        dict(tasks, tasks=[]), dict(tasks, nodes=[{"id": "A/b", "area": "B"}])):
             with self.assertRaises(work_tasks.Failure):
@@ -76,7 +80,7 @@ class Command(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             out = Path(temp) / "tasks.json.gz"
             args = ["--list", str(FIXTURES / "work-list.json"), "--nodes", str(FIXTURES / "graph-tasks.json"),
-                    "--commit", COMMIT, "--output", str(out)]
+                    "--commit", COMMIT, "--commit-date", "2026-12-15T07:00:00+01:00", "--output", str(out)]
             self.assertEqual(work_tasks.main(args), 0)
             tasks = json.loads(gzip.decompress(out.read_bytes()))
             self.assertEqual(len(tasks["tasks"]), 4)
