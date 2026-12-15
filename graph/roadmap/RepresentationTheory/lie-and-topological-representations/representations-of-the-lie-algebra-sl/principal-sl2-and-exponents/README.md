@@ -1,0 +1,26 @@
+# The principal sl₂ and the exponents of a simple Lie algebra
+
+Root heights describe the eigenvalues of the principal Cartan element on the adjoint module. The exponents specify its irreducible summands upon restriction to the principal three-dimensional subalgebra.
+
+## The subalgebra and its grading
+
+- [Height of a root relative to a base](root-height.md)
+- [The principal sl₂-subalgebra from simple root vectors](principal-triple.md)
+- [Root heights in the principal sl₂ grading](principal-grading.md)
+
+## Exponents and restriction
+
+- [Exponents of a simple Lie algebra by root height](lie-exponents.md)
+- [Sum of the exponents and the number of positive roots](sum-of-exponents.md)
+- [Restriction of the adjoint representation to the principal sl₂](adjoint-branching.md)
+- [The largest Lie exponent and the height of the highest root](highest-root-and-largest-exponent.md)
+
+## Type A
+
+- [The type A vector representation on the principal sl₂](principal-vector-type-a.md)
+- [Degrees of the irreducible finite Coxeter groups](../../../../Combinatorics/symmetric-functions-q-analogues/q-fuss-catalan-numbers-of-coxeter-groups/degrees.md)
+
+## Invariant forms
+
+- [Symmetry of the invariant form on an irreducible sl₂-module](rank-one-parity.md)
+- [The parity test for a self-dual highest-weight module](self-dual-parity.md)

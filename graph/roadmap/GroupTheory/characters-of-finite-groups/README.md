@@ -23,3 +23,4 @@ Complex characters and representations used to study finite groups: class functi
 - [Green's parametrization of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_q)$](green-cuspidal-characters-of-gl-n.md)
 - [Induction from cyclic subgroups in Grothendieck groups of modular representations](induction-from-cyclic-subgroups.md)
 - [Double coset fibre](nat-card-fibre-quotient-eq-nat-card-quot.md)
+- [Kourovka 21.92: Brauer characters and p-regular classes](brauer-character-class-bound/README.md)
