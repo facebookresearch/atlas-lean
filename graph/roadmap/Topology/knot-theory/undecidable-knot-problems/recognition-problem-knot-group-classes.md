@@ -1,9 +1,10 @@
 # Recognition problem for classes of finitely presented groups
 
-Let $\mathcal{G}$ be the class of all finitely presented groups, considered up to isomorphism. For a class $\mathcal{A} \subseteq \mathcal{G}$, let $P(\mathcal{A})$ be the set of finite presentations of groups in $\mathcal{A}$, and assume $P(\mathcal{A})$ is recursively enumerable. For a class $\mathcal{B} \subseteq \mathcal{A}$, the recognition problem $\mathrm{Rec}(\mathcal{A}, \mathcal{B})$ is solvable if there is an [algorithm that decides](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a finite presentation of a group $G \in \mathcal{A}$, whether $G \in \mathcal{B}$; otherwise $\mathrm{Rec}(\mathcal{A}, \mathcal{B})$ is unsolvable.
+Let $\mathcal{G}$ be the class of all [finitely presented groups](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md), considered up to isomorphism. For a class $\mathcal{A} \subseteq \mathcal{G}$, let $P(\mathcal{A})$ be the set of finite presentations of groups in $\mathcal{A}$, and assume $P(\mathcal{A})$ is recursively enumerable. For a class $\mathcal{B} \subseteq \mathcal{A}$, the recognition problem $\mathrm{Rec}(\mathcal{A}, \mathcal{B})$ is solvable if there is an [algorithm that decides](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a finite presentation of a group $G \in \mathcal{A}$, whether $G \in \mathcal{B}$; otherwise $\mathrm{Rec}(\mathcal{A}, \mathcal{B})$ is unsolvable.
 
 ## Depends on
 
+- [Finitely presented group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
