@@ -49,10 +49,18 @@ grows at most linearly, because `e^{x²} (1 + erf x) ≤ 1` for `x ≤ 0` (from
 `1 + erf x = (2/√π) ∫_{-∞}^x e^{-s²} ds`). The verification theorem
 `ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.integral_hittingAfter` then gives the mean.
 
+The proof is derived here. The source below derives the formula from the backward equation,
+assuming that the passage-time moments exist (p. 14); here `F` solves its first-moment equation
+((39), p. 13) for `V - μ`, and optional stopping of Dynkin's martingale turns that into the mean.
+
 ## References
 
 * [K. Kreutz-Delgado, *Mean Time-to-Fire for the Noisy LIF Neuron: A detailed derivation of the
-  Siegert Formula*][kreutzdelgado2015meantime]
+  Siegert Formula* (§2.6, (51), p. 18)][kreutzdelgado2015meantime], the formula for its process
+  `dX = (m - κX) dt + s dW` (writing `m` and `s` for its drift constant and noise amplitude),
+  which is `V` here for `κ = 1/τ`, `m = μ/τ` and `s = σ / √τ`. The note (p. 16) credits the
+  formula to A. J. F. Siegert, *On the first passage time probability problem*, Phys. Rev. 81
+  (1951), 617–623.
 -/
 
 @[expose] public section
@@ -223,18 +231,12 @@ amplitude `σ / √τ` under `P`, every path of which is continuous. Then the fi
 almost surely, its finite value `firingTimeValue` is integrable, and its mean is
 `τ √π ∫_{(V₀-μ)/σ}^{(θ-μ)/σ} e^{u²} (1 + erf u) du`.
 
-Source: [K. Kreutz-Delgado, *Mean Time-to-Fire for the Noisy LIF Neuron: A detailed derivation of
-the Siegert Formula* (§2.6, (51), p. 18)][kreutzdelgado2015meantime]. Its process
-`dX = (m - κX) dt + s dW` (writing `m` and `s` for its drift constant and noise amplitude) is `V`
-here for `κ = 1/τ`, `m = μ/τ` and `s = σ / √τ`, and the note (p. 16) credits the formula to
-A. J. F. Siegert, *On the first passage time probability problem*, Phys. Rev. 81 (1951), 617–623.
-The proof is derived here. The note derives the formula from the backward equation, assuming that
-the passage-time moments exist (p. 14). Here
-`F(z) = τ √π ∫_{z/σ}^{(θ-μ)/σ} e^{u²} (1 + erf u) du` solves its first-moment equation
-((39), p. 13) for `V - μ`, and the verification theorem
-`ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.integral_hittingAfter` (optional stopping of
-Dynkin's martingale) turns that into the mean. The instance `_hP` is part of the statement but
-unused: `hX` already makes `P` a probability measure. -/
+The instance `_hP` is part of the statement but unused: `hX` already makes `P` a probability
+measure.
+
+Sources: A. J. F. Siegert, "On the first passage time probability problem", Phys. Rev. 81
+(1951) 617–623; "Mean time-to-fire for the noisy LIF neuron: a detailed derivation of the
+Siegert formula", arXiv:1501.04032. -/
 theorem integral_firingTime (P : Measure Ω) [_hP : IsProbabilityMeasure P]
     (τ μ σ V₀ θ : ℝ) (hτ : 0 < τ) (hσ : 0 < σ) (hV₀ : V₀ < θ) (X : ℝ≥0 → Ω → ℝ)
     (hX : IsOrnsteinUhlenbeckFromZero (1 / τ) (σ / √τ) X P)
@@ -287,7 +289,7 @@ theorem integral_firingTime (P : Measure Ω) [_hP : IsProbabilityMeasure P]
   have hlin : ∀ A B z : ℝ, 0 ≤ A → 0 ≤ B → A + B * |z| ≤ (A + B) * exp (1 * |z|) := by
     intro A B z hA hB
     have h1 : 1 ≤ exp (1 * |z|) := one_le_exp (by positivity)
-    have h2 : |z| ≤ exp (1 * |z|) := by rw [one_mul]; exact OrnsteinUhlenbeck.le_exp_abs z
+    have h2 : |z| ≤ exp (1 * |z|) := by rw [one_mul]; exact OrnsteinUhlenbeck.abs_le_exp_abs z
     nlinarith
   set C := τ * √π * M * (|y| + 1) / σ + τ * √π * M / σ +
     τ * √π * (2 * M / σ + 2 / √π) / σ ^ 2 + 1

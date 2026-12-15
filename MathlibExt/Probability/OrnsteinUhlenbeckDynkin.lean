@@ -67,7 +67,7 @@ lemma integral_exp_abs_le (hθ : 0 < θ) {X : ℝ≥0 → Ω → ℝ} (hX : IsOr
         calc exp (k * |a + x|) ≤ exp (k * |a|) * exp (k * |x|) := by
               rw [← exp_add]; exact exp_le_exp.2 (by nlinarith [abs_add_le a x])
           _ ≤ exp (k * |a|) * (exp (k * x) + exp (-k * x)) :=
-              mul_le_mul_of_nonneg_left (exp_abs_le k x) (exp_pos _).le
+              mul_le_mul_of_nonneg_left (exp_mul_abs_le_add k x) (exp_pos _).le
     _ = exp (k * |a|) * (exp (v * k ^ 2 / 2) + exp (v * k ^ 2 / 2)) := by
         rw [integral_const_mul, integral_add (integrable_exp_mul_gaussianReal k)
           (integrable_exp_mul_gaussianReal (-k)), hm1, hm2]
@@ -82,9 +82,10 @@ namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ}
 
-/-- The Ornstein–Uhlenbeck path started at `x₀`, on real times:
-`ouPath θ x₀ X r ω = x₀ e^{-θr} + X r.toNNReal ω`, for a process `X` indexed by `ℝ≥0`; a negative
-time `r` is read as time `0` in `X` (`Real.toNNReal`).
+/-- **Path from a starting point on real times.** For a process `X` indexed by `ℝ≥0`:
+`ouPath θ x₀ X r ω = x₀ e^{-θr} + X r.toNNReal ω`; a negative time `r` is read as time `0` in
+`X` (`Real.toNNReal`). When `X` is an Ornstein–Uhlenbeck process started at `0` with rate `θ`,
+this is the Ornstein–Uhlenbeck path started at `x₀`.
 
 Source: derived here. -/
 noncomputable def ouPath (θ x₀ : ℝ) (X : ℝ≥0 → Ω → ℝ) (r : ℝ) (ω : Ω) : ℝ :=
@@ -153,7 +154,7 @@ namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ}
 
-lemma integrable_prod_of_bound [IsFiniteMeasure P] {ν : Measure ℝ} [IsFiniteMeasure ν]
+private lemma integrable_prod_of_bound [IsFiniteMeasure P] {ν : Measure ℝ} [IsFiniteMeasure ν]
     {F : Ω × ℝ → ℝ} (hF : Measurable F) {M : ℝ}
     (hint : ∀ᵐ r ∂ν, Integrable (fun ω => F (ω, r)) P)
     (hbd : ∀ᵐ r ∂ν, ∫ ω, |F (ω, r)| ∂P ≤ M) : Integrable F (P.prod ν) := by
@@ -193,7 +194,7 @@ lemma abs_ouSemigroup_le (hθ : 0 < θ) {g : ℝ → ℝ} (hg : Continuous g) {C
   unfold ouSemigroup
   rw [← integral_const_mul]
   refine (abs_integral_le_integral_abs).trans (integral_mono
-    (integrable_of_le_exp hg hK hb _ _).abs ((integrable_exp_abs _).const_mul _) fun n => ?_)
+    (integrable_of_le_exp hg hK hb _ _).abs ((integrable_exp_mul_abs _).const_mul _) fun n => ?_)
   refine abs_le_of_le_exp hK hb ?_ ?_
   · rw [abs_of_pos (exp_pos _)]; exact exp_le_one_iff.2 (by nlinarith)
   · rw [abs_of_nonneg (ouStd_nonneg _ _ _)]; exact ouStd_le hθ h

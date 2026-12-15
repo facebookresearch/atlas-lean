@@ -17,8 +17,9 @@ public import MathlibExt.Probability.BrownianMotionExistence
 An Ornstein–Uhlenbeck process started at `0` with measurable coordinates and every path
 continuous exists (Doob's time change of a continuous Brownian motion), so the hypotheses of
 `IsOrnsteinUhlenbeckFromZero.martingale_dynkin` and
-`IsOrnsteinUhlenbeckFromZero.integral_hittingAfter` can be met. For the identity function the Dynkin martingale is
-`x₀ e^{-θt} + X t + θ ∫₀ᵗ (x₀ e^{-θr} + X r) dr`, the integrated Langevin equation.
+`IsOrnsteinUhlenbeckFromZero.integral_hittingAfter` can be met. For the identity function the
+Dynkin martingale is `x₀ e^{-θt} + X t + θ ∫₀ᵗ (x₀ e^{-θr} + X r) dr`, the integrated Langevin
+equation.
 -/
 
 @[expose] public section
@@ -54,7 +55,7 @@ example {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ} {
         ∫ r in (0 : ℝ)..t, -θ * ouPath θ x₀ X r ω) (Filtration.natural X hm) P := by
   have h := hX.martingale_dynkin hσ hm hcont x₀ (f := id) (fun x => hasDerivAt_id x)
     (fun _ => hasDerivAt_const _ _) continuous_const (C := 1) (K := 1) zero_le_one
-    (fun x => by simpa using le_exp_abs x) (fun x => by simp)
+    (fun x => by simpa using abs_le_exp_abs x) (fun x => by simp)
     (fun x => by simp only [abs_zero, one_mul]; positivity)
   simpa [ouGen] using h
 

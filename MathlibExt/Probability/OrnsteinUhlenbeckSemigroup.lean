@@ -51,21 +51,21 @@ open scoped NNReal ENNReal
 namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 -- integrability of exponential-growth functions along an affine map under N(0,1)
-lemma exp_abs_le (c x : ℝ) : exp (c * |x|) ≤ exp (c * x) + exp (-c * x) := by
+lemma exp_mul_abs_le_add (c x : ℝ) : exp (c * |x|) ≤ exp (c * x) + exp (-c * x) := by
   rcases le_total 0 x with hx | hx
   · rw [abs_of_nonneg hx]; linarith [exp_pos (-c * x)]
   · rw [abs_of_nonpos hx, show c * -x = -c * x by ring]; linarith [exp_pos (c * x)]
 
-lemma integrable_exp_abs (c : ℝ) :
+lemma integrable_exp_mul_abs (c : ℝ) :
     Integrable (fun n : ℝ => exp (c * |n|)) (gaussianReal 0 1) :=
   ((integrable_exp_mul_gaussianReal c).add (integrable_exp_mul_gaussianReal (-c))).mono'
     (by fun_prop) (Eventually.of_forall fun n => by
-      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact exp_abs_le c n)
+      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact exp_mul_abs_le_add c n)
 
 lemma integrable_of_le_exp {g : ℝ → ℝ} (hg : Continuous g) {C K : ℝ} (hK : 0 ≤ K)
     (hb : ∀ x, |g x| ≤ C * exp (K * |x|)) (a b : ℝ) :
     Integrable (fun n => g (a + b * n)) (gaussianReal 0 1) := by
-  refine ((integrable_exp_abs (K * |b|)).const_mul (C * exp (K * |a|))).mono'
+  refine ((integrable_exp_mul_abs (K * |b|)).const_mul (C * exp (K * |a|))).mono'
     (by fun_prop) (Eventually.of_forall fun n => ?_)
   rw [Real.norm_eq_abs]
   refine (hb _).trans ?_
@@ -84,14 +84,14 @@ end ProbabilityTheory.OrnsteinUhlenbeck
 
 namespace ProbabilityTheory.OrnsteinUhlenbeck
 
-/-- The standard deviation of the Gaussian transition of the Ornstein–Uhlenbeck process
-`dX = -θ X dt + σ dW` over a time `h`: `ouStd θ σ h = √(σ² / (2θ) · (1 - e^{-2θh}))`, with
-`Real.sqrt` (which is `0` on negative numbers).
+/-- **Standard deviation of the Ornstein–Uhlenbeck transition.** For the Ornstein–Uhlenbeck
+process `dX = -θ X dt + σ dW` and a time `h`: `ouStd θ σ h = √(σ² / (2θ) · (1 - e^{-2θh}))`,
+with `Real.sqrt` (which is `0` on negative numbers).
 
 Source: derived here. -/
 noncomputable def ouStd (θ σ h : ℝ) : ℝ := √(σ ^ 2 / (2 * θ) * (1 - exp (-2 * θ * h)))
 
-/-- The Ornstein–Uhlenbeck transition operator over a time `h`:
+/-- **Ornstein–Uhlenbeck transition operator.** Over a time `h`:
 `ouSemigroup θ σ g h z = ∫ g (e^{-θh} z + ouStd θ σ h · n) dN(0, 1)(n)`, a Bochner integral
 against the standard Gaussian (`0` when the integrand is not integrable).
 
@@ -174,7 +174,7 @@ lemma continuousOn_ouSemigroup (hθ : 0 < θ) {g : ℝ → ℝ} (hg : Continuous
     ContinuousOn (fun h => ouSemigroup θ σ g h z) (Ici 0) := by
   refine continuousOn_of_dominated (bound := fun n => C * exp (K * |z|) *
     exp (K * √(σ ^ 2 / (2 * θ)) * |n|)) (fun h _ => by unfold ouStd; fun_prop) (fun h hh => ?_)
-    ((integrable_exp_abs _).const_mul _) (Eventually.of_forall fun n => ?_)
+    ((integrable_exp_mul_abs _).const_mul _) (Eventually.of_forall fun n => ?_)
   · refine Eventually.of_forall fun n => ?_
     rw [Real.norm_eq_abs]
     refine abs_le_of_le_exp hK hb ?_ ?_
@@ -189,14 +189,14 @@ namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 variable {θ σ : ℝ}
 
-/-- The Ornstein–Uhlenbeck generator written with given first and second derivatives:
+/-- **Ornstein–Uhlenbeck generator from given derivatives.**
 `ouGen θ σ f' f'' x = -θ x f'(x) + σ² / 2 · f''(x)`. The theorems that use it take `f'` and
 `f''` to be the derivatives of a function `f`.
 
 Source: derived here. -/
 noncomputable def ouGen (θ σ : ℝ) (f' f'' : ℝ → ℝ) (x : ℝ) : ℝ := -θ * x * f' x + σ ^ 2 / 2 * f'' x
 
-lemma le_exp_abs (x : ℝ) : |x| ≤ exp |x| := by
+lemma abs_le_exp_abs (x : ℝ) : |x| ≤ exp |x| := by
   have := add_one_le_exp |x|; linarith
 
 lemma hasDerivAt_ouSemigroup (hθ : 0 < θ) (hσ : σ ≠ 0) {f f' f'' : ℝ → ℝ}
@@ -252,7 +252,7 @@ lemma hasDerivAt_ouSemigroup (hθ : 0 < θ) (hσ : σ ≠ 0) {f f' f'' : ℝ →
       have h1n : 1 ≤ exp |n| := one_le_exp (abs_nonneg n)
       have hB' : 0 ≤ B' := by positivity
       have h3 : |a' ρ| * |z| ≤ θ * |z| := mul_le_mul_of_nonneg_right ha' (abs_nonneg z)
-      have h4 : |b' ρ| * |n| ≤ B' * exp |n| := mul_le_mul hbd' (le_exp_abs n) (abs_nonneg n) hB'
+      have h4 : |b' ρ| * |n| ≤ B' * exp |n| := mul_le_mul hbd' (abs_le_exp_abs n) (abs_nonneg n) hB'
       have h5 : θ * |z| ≤ θ * |z| * exp |n| :=
         le_mul_of_one_le_right (mul_nonneg hθ.le (abs_nonneg z)) h1n
       nlinarith
@@ -275,7 +275,7 @@ lemma hasDerivAt_ouSemigroup (hθ : 0 < θ) (hσ : σ ≠ 0) {f f' f'' : ℝ →
     ((hf'c.comp (continuous_const.add (continuous_const.mul continuous_id))).mul
       (continuous_const.add (continuous_const.mul continuous_id))).aestronglyMeasurable
     (Eventually.of_forall fun n ρ hρ => hbound n ρ hρ)
-    ((integrable_exp_abs _).const_mul _)
+    ((integrable_exp_mul_abs _).const_mul _)
     (Eventually.of_forall fun n ρ hρ => hdiff n ρ hρ)
   refine key.2.congr_deriv ?_
   symm
@@ -336,7 +336,7 @@ lemma abs_ouGen_le (hθ : 0 < θ) {f' f'' : ℝ → ℝ} {C K : ℝ}
   have hC : 0 ≤ C := le_trans (abs_nonneg _) ((hb' 0).trans (by simp))
   have he : exp ((K + 1) * |x|) = exp (K * |x|) * exp |x| := by rw [← exp_add]; ring_nf
   have h1 : 1 ≤ exp |x| := one_le_exp (abs_nonneg x)
-  have h2 := le_exp_abs x
+  have h2 := abs_le_exp_abs x
   unfold ouGen
   refine (abs_add_le _ _).trans ?_
   rw [abs_mul, abs_mul, abs_mul, abs_neg, abs_of_pos hθ, he,
@@ -421,14 +421,14 @@ namespace ProbabilityTheory.OrnsteinUhlenbeck
 
 variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ}
 
-lemma integrable_exp_abs' (μ : ℝ) (v : ℝ≥0) (c : ℝ) :
+lemma integrable_exp_mul_abs_gaussianReal (μ : ℝ) (v : ℝ≥0) (c : ℝ) :
     Integrable (fun n : ℝ => exp (c * |n|)) (gaussianReal μ v) :=
   ((integrable_exp_mul_gaussianReal c).add (integrable_exp_mul_gaussianReal (-c))).mono'
     (by fun_prop) (Eventually.of_forall fun n => by
-      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact exp_abs_le c n)
+      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]; exact exp_mul_abs_le_add c n)
 
 -- The integral of a function of an independent pair, as an iterated integral.
-lemma integral_comp_of_indepFun {β : Type*} [MeasurableSpace β] [IsProbabilityMeasure P]
+private lemma integral_comp_of_indepFun {β : Type*} [MeasurableSpace β] [IsProbabilityMeasure P]
     {Y : Ω → β} {R : Ω → ℝ} (hY : Measurable Y) (hR : Measurable R) (hind : IndepFun Y R P)
     {Φ : β × ℝ → ℝ} (hΦ : Measurable Φ) (hint : Integrable Φ ((P.map Y).prod (P.map R))) :
     ∫ ω, Φ (Y ω, R ω) ∂P = ∫ y, ∫ r, Φ (y, r) ∂(P.map R) ∂(P.map Y) := by
@@ -528,8 +528,8 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω} {θ σ : ℝ}
 lemma integrable_exp_abs_add (μ : ℝ) (v : ℝ≥0) (C K a : ℝ) :
     Integrable (fun x : ℝ => C * exp (K * |a + x|)) (gaussianReal μ v) := by
   rcases le_total 0 K with hK | hK
-  · refine ((integrable_exp_abs' μ v K).const_mul (|C| * exp (K * |a|))).mono' (by fun_prop)
-      (Eventually.of_forall fun x => ?_)
+  · refine ((integrable_exp_mul_abs_gaussianReal μ v K).const_mul (|C| * exp (K * |a|))).mono'
+      (by fun_prop) (Eventually.of_forall fun x => ?_)
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos (exp_pos _), mul_assoc, ← exp_add]
     refine mul_le_mul_of_nonneg_left (exp_le_exp.2 ?_) (abs_nonneg C)
     nlinarith [abs_add_le a x]
@@ -584,7 +584,7 @@ theorem _root_.ProbabilityTheory.IsOrnsteinUhlenbeckFromZero.setIntegral_eq_ouSe
       rw [integrable_map_measure (by fun_prop) hYm.aemeasurable]
       exact (hX.hasLaw_eval s).integrable_comp (integrable_exp_abs_add _ _ C K _)
     have h2 : Integrable (fun r : ℝ => exp (K * |r|)) (P.map R) := by
-      rw [hRmap]; exact integrable_exp_abs' _ _ K
+      rw [hRmap]; exact integrable_exp_mul_abs_gaussianReal _ _ K
     refine (h1.mul_prod h2).mono' hΦm.aestronglyMeasurable (Eventually.of_forall fun p => ?_)
     rw [Real.norm_eq_abs, abs_mul]
     have hi : |A'.indicator (1 : (Set.Iic s → ℝ) → ℝ) p.1| ≤ 1 := by
