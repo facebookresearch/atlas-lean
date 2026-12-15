@@ -129,13 +129,15 @@ the closed ball $\overline{B}(0, R)$. Then there are a strictly increasing $\var
 compact convex set $K \subseteq \overline{B}(0, R)$ such that $d_H(K_{\varphi(m)}, K) \to 0$ as
 $m \to \infty$, where $d_H$ is the Hausdorff distance.
 
-The hypotheses $n \ge 1$ and $R > 0$ are the source's; the conclusion holds without them
-(`exists_subseq_tendsto_hausdorffDist`).
+The hypotheses $n \ge 1$ and $R > 0$ are kept from the statement formalized here; the conclusion
+holds without them (`exists_subseq_tendsto_hausdorffDist`).
 
 Source: [W. Blaschke, *Kreis und Kugel* (§15 I, p. 43, §17 IV, pp. 59–60, and §18 I,
 p. 62)][blaschke1916kreis], which states it for $n = 3$, for convex bodies in space (bounded,
-closed, convex point sets) and with uniform boundedness as lying in a common cube or ball; the case
-of general $n$ and the containment $K \subseteq \overline{B}(0, R)$ are derived here. -/
+closed, convex point sets) and with uniform boundedness as lying in a common cube or ball, in the
+form that a convergent sequence can be picked out of any infinite set of such bodies; the case of
+general $n$, the form for a sequence and its subsequences, and the containment
+$K \subseteq \overline{B}(0, R)$ are derived here. -/
 theorem blaschke_selection (n : ℕ) (_hn : 1 ≤ n) {R : ℝ} (_hR : 0 < R)
     (K : ℕ → Set (EuclideanSpace ℝ (Fin n))) (hKc : ∀ j, IsCompact (K j))
     (hKcv : ∀ j, Convex ℝ (K j)) (hKne : ∀ j, (K j).Nonempty)
@@ -185,8 +187,8 @@ instance properSpace_convexBody [ProperSpace E] : ProperSpace (ConvexBody E) := 
 compact convex subsets of Euclidean space $\mathbb{R}^n$ with the Hausdorff metric (`ConvexBody`),
 every closed bounded set is compact.
 
-The hypothesis $n \ge 1$ is the source's; the conclusion holds without it
-(`properSpace_convexBody`).
+The hypothesis $n \ge 1$ is kept from the statement formalized here; the conclusion holds without
+it (`properSpace_convexBody`).
 
 Source: derived here. -/
 theorem isCompact_of_isClosed_of_isBounded (n : ℕ) (_hn : 1 ≤ n)
