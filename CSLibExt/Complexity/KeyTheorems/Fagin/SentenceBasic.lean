@@ -115,8 +115,11 @@ end Blocks
 
 variable {n : ℕ}
 
-/-- **Standard interpretation** of the order, addition, multiplication and binary counting
-symbols of the tableau sentence of `D` on the vertices `Fin n`. -/
+/-- **Standard interpretation.** For tableau data $D$ and an interpretation $S$ of the relation
+symbols on the vertices $\{0, \dots, n - 1\}$: the order symbol is the standard order; the addition
+and multiplication symbols hold of the concatenation of three lists of $k_2$ vertices exactly when
+their base-$n$ values satisfy $a + b = c$ and $a b = c$; and the binary counting symbol holds of
+$(v, i)$ exactly when bit $i$ of $v + 1$ is set. -/
 structure Std (D : Data) (S : ℕ → List (Fin n) → Prop) : Prop where
   lt : ∀ a b : Fin n, S ltS [a, b] ↔ a < b
   add : ∀ a b c : List (Fin n), a.length = D.k2 → b.length = D.k2 → c.length = D.k2 →
@@ -143,7 +146,8 @@ theorem eval_mul3 (hS : Std D S) {xs ys zs : List ℕ} (hx : xs.length = D.k2)
 
 /-! ### Numbers as lists of vertices -/
 
-/-- The list of `m` vertices whose base-`n` value is `c` (for `c < n ^ m`; otherwise `[]`). -/
+/-- **The tuple of a number.** For natural numbers $n$, $m$ and $c$, a list of $m$ vertices of $\{0,
+\dots, n - 1\}$ whose base-$n$ value is $c$ if $c < n^m$, and the empty list otherwise. -/
 noncomputable def tup (n m c : ℕ) : List (Fin n) :=
   if h : c < n ^ m then Classical.choose (exists_tval h) else []
 

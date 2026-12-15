@@ -49,22 +49,22 @@ def IsEvalStack {D : ℕ} : K D → Prop
   | .Z | .TA | .TB | .P | .Q | .AD | .TT | .H | .V _ => True
   | _ => False
 
-/-- **Labels of the front end.** One label per instruction of the front end; the labels with a
-bit argument remember the payload bit being read (`ra`, `ra2`, `mv`, `fin`) and, while halving,
-the next payload bit (`hl`). -/
+-- **Labels of the front end.** One label per instruction of the front end; the labels with a bit
+-- argument remember the payload bit being read (`ra`, `ra2`, `mv`, `fin`) and, while halving, the
+-- next payload bit (`hl`).
 inductive FrL
   | start | cpN1 | cpN2 | rn0 | z0 | rn1
   | ra (b : Bool) | ra2 (b : Bool) | hl (b b' : Bool) | mv (b : Bool) | fin (b : Bool)
   | rb0 | rb1 | rb2 | mvT | cp1 | cp2 | mh | mb | ml2 | mr | cl | fz
   deriving DecidableEq, Fintype
 
-/-- **Code of the front end.** With its labels embedded by $\iota$, exit labels
-$\mathit{go}$ ($m > 0$), $\mathit{zero}$ ($m = 0$) and $\mathit{no}$ (a failed check). It reads
-the unary prefix of $W$ onto $N$ (`start`), copies $N$ to $C$ (`cpN1`, `cpN2`), reads the first
-block of $X$ while halving $C$ once per payload bit and checking its parity (`rn0` to `fin`), moves
-the bits of the edge table from $X$ onto $T_0$ while counting them on $L_c$ (`rb0`, `rb1`, `rb2`),
-reverses $T_0$ onto $T$ (`mvT`), computes $m^2$ on $N_2$ (`cp1` to `mr`), compares it with $L_c$
-(`cl`) and tests whether $m = 0$ (`fz`). -/
+-- **Code of the front end.** With its labels embedded by $\iota$, exit labels $\mathit{go}$ ($m >
+-- 0$), $\mathit{zero}$ ($m = 0$) and $\mathit{no}$ (a failed check). It reads the unary prefix of
+-- $W$ onto $N$ (`start`), copies $N$ to $C$ (`cpN1`, `cpN2`), reads the first block of $X$ while
+-- halving $C$ once per payload bit and checking its parity (`rn0` to `fin`), moves the bits of the
+-- edge table from $X$ onto $T_0$ while counting them on $L_c$ (`rb0`, `rb1`, `rb2`), reverses $T_0$
+-- onto $T$ (`mvT`), computes $m^2$ on $N_2$ (`cp1` to `mr`), compares it with $L_c$ (`cl`) and
+-- tests whether $m = 0$ (`fz`).
 def frontProg {D : ℕ} {L : Type} (ι : FrL → L) (go zero no : L) : FrL → Stmt D L
   | .start => .peek .W (fun _ o => o.isSome) <| .branch id
       (.pop .W (fun _ o => o.getD false) <| .branch id
@@ -613,12 +613,13 @@ theorem fz_run (m : ℕ) (v : Bool) (S : Stk D) (hN : S .N = cnt true m) :
 
 end Runs
 
-/-- **Runs of the front end.** Started at its entry label with the input $x$ on $X$ (first bit on
-top), the certificate $w$ on $W$ and every other stack empty, the front end exits within
-$\mathrm{frontPoly}(|x| + |w|)$ steps: to $\mathit{no}$ if `frontOut x w` is nothing; otherwise,
-for `frontOut x w = (m, t, w')`, to $\mathit{zero}$ if $m = 0$ and to $\mathit{go}$ if $m > 0$,
-with $m$ in unary on $N$, $t$ on $T$ (bit $0$ on top), $w'$ on $W$, and every evaluator stack
-empty. -/
+/-- **Runs of the front end.** Started at its entry label with an input $x$ on the input stack
+(first bit on top), a certificate $w$ on the certificate stack and every other stack empty, the
+front end stops within $q(|x| + |w|)$ steps for the polynomial $q(X) = 20 (X + 1)^2$. If the outcome
+of the front end on $(x, w)$ is nothing, it stops at its rejecting exit. Otherwise, for the outcome
+$(m, t, w')$ (the number of vertices, the edge table and the rest of the certificate), it stops at
+its exit for $m = 0$ or for $m > 0$ with $m$ in unary on the counter stack, $t$ on the table stack
+(bit $0$ on top), $w'$ on the certificate stack and every stack of the formula evaluator empty. -/
 theorem front_run {D : ℕ} {L : Type} {M : L → Stmt D L} {ι : FrL → L} {go zero no : L}
     (hM : ∀ l, M (ι l) = frontProg ι go zero no l) (x w : List Bool) (v : Bool) :
     match frontOut x w with

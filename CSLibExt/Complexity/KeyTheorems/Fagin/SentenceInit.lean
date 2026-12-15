@@ -405,12 +405,12 @@ theorem eval_blockPos (hS : Std D S) (hL : Large D (n := n)) (r : ℕ) (ρ : ℕ
     · rw [hC]; names_simp; rw [tval_tup e10]; omega
 
 variable (D S) in
-/-- The non-input stacks of row `v` are empty. -/
+-- The non-input stacks of row `v` are empty.
 def OthSem (v : List (Fin n)) : Prop :=
   ∀ w : List (Fin n), w.length = D.k2 → ∀ s < D.KK, s ≠ D.sIn → S (D.cellS s 0) (v ++ w)
 
 variable (D S) in
-/-- The bits of `aL + 1` up to `aT` on the input stack of row `v`. -/
+-- The bits of `aL + 1` up to `aT` on the input stack of row `v`.
 def NatSem (v : List (Fin n)) (aL aT : Fin n) : Prop :=
   ∀ i : Fin n, i ≤ aT → ∀ w : List (Fin n), w.length = D.k2 →
     (tval n w = 2 * i.val → S (D.cellS D.sIn (D.cBit true)) (v ++ w)) ∧
@@ -419,13 +419,13 @@ def NatSem (v : List (Fin n)) (aL aT : Fin n) : Prop :=
       (¬ (aL.val + 1).testBit i.val → S (D.cellS D.sIn (D.cBit false)) (v ++ w)))
 
 variable (D S) in
-/-- The end marker of the number part at depth `B - 1`. -/
+-- The end marker of the number part at depth `B - 1`.
 def BaseSem (v : List (Fin n)) (B : ℕ) : Prop :=
   ∀ w : List (Fin n), w.length = D.k2 → B = tval n w + 1 →
     S (D.cellS D.sIn (D.cBit false)) (v ++ w)
 
 variable (D S) in
-/-- The edge table from depth `B` on. -/
+-- The edge table from depth `B` on.
 def TabSem (v : List (Fin n)) (B : ℕ) : Prop :=
   ∀ a b : Fin n, ∀ w : List (Fin n), w.length = D.k2 →
     (tval n w = B + 3 * (a.val * n + b.val) + 0 → S (D.cellS D.sIn (D.cBit true)) (v ++ w)) ∧
@@ -435,31 +435,31 @@ def TabSem (v : List (Fin n)) (B : ℕ) : Prop :=
     (tval n w = B + 3 * (a.val * n + b.val) + 2 → S (D.cellS D.sIn (D.cBit false)) (v ++ w))
 
 variable (D S) in
-/-- The separator at depth `X`. -/
+-- The separator at depth `X`.
 def SepSem (v : List (Fin n)) (X : ℕ) : Prop :=
   ∀ w : List (Fin n), w.length = D.k2 → tval n w = X → S (D.cellS D.sIn D.cSep) (v ++ w)
 
 variable (D S) in
-/-- Certificate codes past depth `X`. -/
+-- Certificate codes past depth `X`.
 def CertSem (v : List (Fin n)) (X : ℕ) : Prop :=
   ∀ w : List (Fin n), w.length = D.k2 → X < tval n w →
     S (D.cellS D.sIn 0) (v ++ w) ∨ S (D.cellS D.sIn (D.cY false)) (v ++ w) ∨
       S (D.cellS D.sIn (D.cY true)) (v ++ w)
 
 variable (D S) in
-/-- No gaps in the certificate. -/
+-- No gaps in the certificate.
 def GapSem (v : List (Fin n)) (X : ℕ) : Prop :=
   ∀ w : List (Fin n), w.length = D.k2 → ∀ w' : List (Fin n), w'.length = D.k2 →
     tval n w' = tval n w + 1 → X < tval n w → S (D.cellS D.sIn 0) (v ++ w) →
       S (D.cellS D.sIn 0) (v ++ w')
 
 variable (D S) in
-/-- Empty cells past depth `Q`. -/
+-- Empty cells past depth `Q`.
 def EndSem (v : List (Fin n)) (Q : ℕ) : Prop :=
   ∀ w : List (Fin n), w.length = D.k2 → Q < tval n w → S (D.cellS D.sIn 0) (v ++ w)
 
 variable (D S) in
-/-- What the first-row constraint says, for the constants `last`, `top`, `Base`, `X`, `Q`. -/
+-- What the first-row constraint says, for the constants `last`, `top`, `Base`, `X`, `Q`.
 def InitSem (aL aT : Fin n) (B X Q : ℕ) : Prop :=
   ∀ v : List (Fin n), v.length = D.k1 → tval n v = 0 →
     S (labS D.uInit) v ∧ OthSem D S v ∧ NatSem D S v aL aT ∧ BaseSem D S v B ∧ TabSem D S v B ∧
@@ -614,7 +614,7 @@ theorem eval_constPart (hS : Std D S) (hL : Large D (n := n)) (hco : ∀ c ∈ D
       (eval_qDef hS hL hco _).2 (by names_simp; omega) (by names_simp; exact h5), h6⟩
 
 /-- Bit `size n - 1` of a positive `n` is set. -/
-theorem testBit_size_sub_one {n : ℕ} (hn : 1 ≤ n) : n.testBit (n.size - 1) = true := by
+private theorem testBit_size_sub_one {n : ℕ} (hn : 1 ≤ n) : n.testBit (n.size - 1) = true := by
   have hp := Nat.size_pos.2 hn
   have e1 : 2 ^ (n.size - 1) ≤ n := Nat.lt_size.1 (by omega)
   have e2 : n < 2 ^ n.size := Nat.lt_size_self n
@@ -628,7 +628,7 @@ theorem testBit_size_sub_one {n : ℕ} (hn : 1 ≤ n) : n.testBit (n.size - 1) =
   simp [this]
 
 /-- The top bit: a bit of `n` with no set bit above it below `n` is bit `size n - 1`. -/
-theorem top_eq {n T : ℕ} (hn : 1 ≤ n) (hT : n.testBit T = true)
+private theorem top_eq {n T : ℕ} (hn : 1 ≤ n) (hT : n.testBit T = true)
     (h : ∀ a < n, T < a → n.testBit a = false) : T + 1 = n.size := by
   have h1 : T < n.size := Nat.lt_size.2 (Nat.ge_two_pow_of_testBit hT)
   have hs : n.size ≤ n := Nat.size_le.2 Nat.lt_two_pow_self

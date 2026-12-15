@@ -29,7 +29,8 @@ open NFO Arith Data
 
 variable {n : ℕ} (D : Data) (S : ℕ → List (Fin n) → Prop)
 
-/-- **Size assumptions** on the number of vertices for the tableau sentence of `D`. -/
+/-- **Size assumptions on the number of vertices.** For tableau data $D$ and $n$ vertices: $n \ge
+2$, $k_1 \ge 1$, $k_2 \ge 3$ and the window depth is below $n$. -/
 structure Large : Prop where
   two_le : 2 ≤ n
   k1_pos : 1 ≤ D.k1
@@ -55,8 +56,8 @@ structure WF : Prop where
   sIn_lt : D.sIn < D.KK
   sOut_lt : D.sOut < D.KK
 
-/-- Every time step has exactly one label/state code and every stack exactly one symbol code
-at every time step and depth. -/
+/-- **Functional tableau relations.** Every time step has exactly one label/state code below $A_0$,
+and every stack has exactly one symbol code below $g$ at every time step and depth. -/
 def FunOK : Prop :=
   (∀ v : List (Fin n), v.length = D.k1 → (∃ u < D.A0, S (labS u) v) ∧
     ∀ u < D.A0, ∀ u' < D.A0, u < u' → ¬ (S (labS u) v ∧ S (labS u') v)) ∧
@@ -64,11 +65,17 @@ def FunOK : Prop :=
     (∃ c < D.g, S (D.cellS s c) (v ++ w)) ∧
     ∀ c < D.g, ∀ c' < D.g, c < c' → ¬ (S (D.cellS s c) (v ++ w) ∧ S (D.cellS s c') (v ++ w)))
 
-/-- Situation `i` holds at the time step `v`. -/
+/-- **A situation holds at a time step.** For a list $v$ of vertices and a situation $i$: the
+label/state relation of $i$ holds of $v$, and for every stack $s$ and depth $r$ below the window
+depth the cell relation of $s$ and the window code of $i$ holds of $v$ and the tuple of $r$. -/
 def SitHoldsS (v : List (Fin n)) (i : ℕ) : Prop :=
   S (labS (D.la i)) v ∧ ∀ s < D.KK, ∀ r < D.d, S (D.cellS s (D.wa i s r)) (v ++ tup n D.k2 r)
 
-/-- Row update of stack `s` by situation `i` at depth `w`, from time step `v` to `v'`. -/
+/-- **Row update of a stack at a depth.** For time steps $v$, $v'$, a situation $i$, a stack $s$ and
+a depth $w$ (lists of vertices): the cell of $v'$ at $w$ holds the pushed symbol $r$ of $i$ when $w$
+has value $r$ below the number of pushed symbols; it holds every code $c$ that the cell of $v$ holds
+at a depth of value $\mu + \mathrm{cn}$ when $w$ has value $\mu + \mathrm{pl}$; and it holds the
+empty code when $w$ is at least the number of pushed symbols but no such shifted depth exists. -/
 def UpdS (v v' : List (Fin n)) (i s : ℕ) (w : List (Fin n)) : Prop :=
   (∀ r < D.pl i s, tval n w = r → S (D.cellS s (D.pu i s r)) (v' ++ w)) ∧
   (∀ m m0 : List (Fin n), m.length = D.k2 → m0.length = D.k2 →
@@ -79,29 +86,35 @@ def UpdS (v v' : List (Fin n)) (i s : ℕ) (w : List (Fin n)) : Prop :=
       tval n w = tval n m + D.pl i s ∧ tval n m0 = tval n m + D.cn i s) →
     S (D.cellS s 0) (v' ++ w))
 
-/-- The row after situation `i`. -/
+/-- **The row after a situation.** For time steps $v$, $v'$ and a situation $i$: the label/state
+relation of the next label of $i$ holds of $v'$ and every stack is updated by $i$ at every depth. -/
 def SitNextS (v v' : List (Fin n)) (i : ℕ) : Prop :=
   S (labS (D.na i)) v' ∧ ∀ s < D.KK, ∀ w : List (Fin n), w.length = D.k2 → UpdS D S v v' i s w
 
-/-- Every row follows from the previous one. -/
+/-- **Steps of the tableau relations.** For all time steps $v$ and $v'$ whose values differ by one
+and every situation $i$ that holds at $v$, the row at $v'$ follows from $i$. -/
 def StepRowsS : Prop :=
   ∀ v v' : List (Fin n), v.length = D.k1 → v'.length = D.k1 → tval n v' = tval n v + 1 →
     ∀ i < D.N, SitHoldsS D S v i → SitNextS D S v v' i
 
-/-- The last row accepts. -/
+/-- **Acceptance in the last row.** At the time step of value $n^{k_1} - 1$, the accepting
+label/state relation holds and the cell of the output stack at depth zero holds the code of the
+accept symbol. -/
 def AccRowS : Prop :=
   ∀ v : List (Fin n), v.length = D.k1 → tval n v + 1 = n ^ D.k1 →
     S (labS D.uAcc) v ∧ ∀ w : List (Fin n), w.length = D.k2 → tval n w = 0 →
       S (D.cellS D.sOut D.cAcc) (v ++ w)
 
 open Classical in
-/-- **Label/state code read off the relations** at time `t`: the least `u < A0` whose relation
-holds of the time step with value `t` (`0` if there is none). -/
+/-- **Label/state code read off the relations.** At time $t$, the least $u < A_0$ whose label/state
+relation holds of the tuple of $t$, and $0$ if there is none. -/
 noncomputable def labF (t : ℕ) : ℕ :=
   if h : ∃ u, u < D.A0 ∧ S (labS u) (tup n D.k1 t) then Nat.find h else 0
 
 open Classical in
-/-- **Symbol code read off the relations** at time `t`, stack `s` and depth `j`. -/
+/-- **Symbol code read off the relations.** At time $t$, stack $s$ and depth $j$, the least $c < g$
+whose cell relation for $s$ holds of the concatenation of the tuples of $t$ and $j$, and $0$ if
+there is none. -/
 noncomputable def cellF (t s j : ℕ) : ℕ :=
   if h : ∃ c, c < D.g ∧ S (D.cellS s c) (tup n D.k1 t ++ tup n D.k2 j) then Nat.find h else 0
 

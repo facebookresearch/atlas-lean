@@ -31,11 +31,13 @@ namespace Sentence
 open Turing Cslib.Complexity.CookLevin.Situation Cslib.Complexity.CookLevin.Hardness
   Cslib.Complexity.DenseSAT MetaMathlibExt.BitstringEncoding
 
-/-- The coefficients of a polynomial, lowest degree first. -/
+/-- **Coefficient list of a polynomial.** For a polynomial $p$ with natural-number coefficients, the
+list of its coefficients $p_0, \dots, p_{\deg p}$, lowest degree first. -/
 noncomputable def coeffList (p : Polynomial ℕ) : List ℕ :=
   (List.range (p.natDegree + 1)).map p.coeff
 
-/-- Horner evaluation is the sum of the coefficients times the powers. -/
+/-- **Horner evaluation is the polynomial sum.** For coefficients $c_0, \dots, c_{r-1}$ and a
+natural number $x$, Horner evaluation gives $\sum_{i < r} c_i x^i$. -/
 theorem hornerVal_eq_sum (cs : List ℕ) (x : ℕ) :
     hornerVal cs x = ∑ i ∈ Finset.range cs.length, cs.getD i 0 * x ^ i := by
   induction cs with
@@ -58,10 +60,12 @@ theorem hornerVal_coeffList (p : Polynomial ℕ) (x : ℕ) : hornerVal (coeffLis
 variable {fv : List Bool × List Bool → Bool}
   (V : TM2ComputableInPolyTime Verifier.pairEncode (fun b : Bool => [b]) fv)
 
-/-- **Tableau data of a verifier machine**: the situation tables of its Cook–Levin encoding with
-the accept symbol, its input and output stack numbers, the codes of the initial and halting
-(label, state) pairs, of the input symbols and of the accept symbol, the coefficients of `p`,
-and the digit counts `k₁`, `k₂`. -/
+/-- **Tableau data of a verifier machine.** For a polynomial-time machine $V$ deciding a relation on
+pairs of bit strings, a polynomial $p$ and digit counts $k_1$, $k_2$: the situation tables of the
+Cook–Levin encoding of $V$ in which the accept symbol is effective, the numbers of its input and
+output stacks, the codes of its initial and halting label/state pairs, of its input symbols (the
+bits of the first component, the separator and the certificate bits) and of the accept symbol, the
+coefficients of $p$, and $k_1$, $k_2$. -/
 noncomputable def machineData (p : Polynomial ℕ) (k1 k2 : ℕ) : Data where
   A0 := (vE V).A0
   KK := (vE V).KK
@@ -159,11 +163,13 @@ private theorem cell_initList_graphInput (p : Polynomial ℕ) (k1 k2 n : ℕ) (t
     Tableau.getElem?_bitEncode_graph]
   rfl
 
-/-- **Acceptance as an accepting tableau.** Let `X = 2 · size n + 1 + 3 n²` be the length of the
-canonical encoding `x` of a graph `(n, t)` with `|t| = n²`. If `T` covers the running time of `V`
-on inputs `x # y` with `|y| ≤ p(X)` and `H ≥ X + 1 + p(X) + (T + 1) d + 1`, then some `y` with
-`|y| ≤ p(X)` makes `V` accept `(x, y)` iff some accepting tableau with `T + 1` rows and stack cap
-`H` exists for such a `y`. -/
+/-- **Acceptance as an accepting tableau.** Let $V$ be a polynomial-time machine computing a
+relation on pairs of bit strings, $p$ a polynomial, $(n, t)$ a graph with $|t| = n^2$, and $X =
+2\,\mathrm{size}(n) + 1 + 3n^2$ the length of its canonical encoding $x$. Suppose $T$ is at least
+the running time of $V$ on inputs of length $X + 1 + p(X)$ and $H \ge X + 1 + p(X) + (T + 1) d + 1$,
+where $d$ is the window depth of $V$. Then some certificate $y$ with $|y| \le p(X)$ makes $V$ accept
+$(x, y)$ if and only if, for some certificate $y$ with $|y| \le p(X)$, the tableau data of $V$ has
+an accepting tableau with $T + 1$ rows and stack cap $H$ for $(n, t)$ and $y$. -/
 theorem tabOK_iff (p : Polynomial ℕ) (k1 k2 : ℕ) (n : ℕ) (t : List Bool) (ht : t.length = n * n)
     (T H : ℕ)
     (hT : V.time.eval

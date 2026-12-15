@@ -42,7 +42,7 @@ variable {M : FinTM2} (E : Enc M)
 /-- Stack heights of the run stay below the cap minus the window depth: if
 $|s| + (T + 1) d + 1 \le H$ and $t \le T$, every stack of the configuration after $t$ steps of
 the idle-extended run on input $s$ has length at most $H - d$. -/
-theorem run_height_le (s : List (M.Γ M.k₀)) {T H t : ℕ}
+private theorem run_height_le (s : List (M.Γ M.k₀)) {T H t : ℕ}
     (hH : s.length + (T + 1) * depth M + 1 ≤ H) (ht : t ≤ T) (k : M.K) :
     ((runI M (initList M s) t).stk k).length ≤ H - depth M := by
   have h1 := runI_height (initList M s) k t
@@ -53,7 +53,7 @@ theorem run_height_le (s : List (M.Γ M.k₀)) {T H t : ℕ}
 
 /-- The table-driven row update at stack number $k$ reads only the cells of the old row at
 stack number $k$ and depths below $H$. -/
-theorem tabRow_congr (H i : ℕ) (old old' : ℕ → ℕ → ℕ) (k j : ℕ)
+private theorem tabRow_congr (H i : ℕ) (old old' : ℕ → ℕ → ℕ) (k j : ℕ)
     (h : ∀ j' < H, old k j' = old' k j') : E.tabRow H i old k j = E.tabRow H i old' k j := by
   unfold Enc.tabRow
   split_ifs with h1 h2
@@ -61,11 +61,11 @@ theorem tabRow_congr (H i : ℕ) (old old' : ℕ → ℕ → ℕ) (k j : ℕ)
   · exact h _ (E.tabRow_reads_lt H i k j (Nat.le_of_not_lt h1) h2)
   · rfl
 
-/-- **Local step constraint of a tableau.** Row $t + 1$ of a tableau (label codes `lab`, cell
-codes `cell`, stack cap $H$) follows from row $t$: for every situation $i$ of $E$ whose label code
-is `lab t` and whose window codes are the cells of row $t$ at depths below the window depth,
-`lab (t + 1)` is the next label code of $i$ and every cell of row $t + 1$ at stack number
-$k < K$ and depth $j < H$ is the table-driven row update of situation $i$ applied to row $t$. -/
+/-- **Local step constraint of a tableau.** For a Cook–Levin encoding of a machine, a stack cap $H$,
+label codes and cell codes, row $t + 1$ follows from row $t$: for every situation $i$ whose label
+code is that of row $t$ and whose window codes are the cells of row $t$ below the window depth, the
+label code of row $t + 1$ is the next label code of $i$ and every cell of row $t + 1$ at a stack
+number below $K$ and depth below $H$ is the table-driven row update of $i$ applied to row $t$. -/
 def StepOK (H : ℕ) (lab : ℕ → ℕ) (cell : ℕ → ℕ → ℕ → ℕ) (t : ℕ) : Prop :=
   ∀ i < E.N, E.la i = lab t → (∀ k < E.KK, ∀ j < depth M, E.wa i k j = cell t k j) →
     lab (t + 1) = E.na i ∧ ∀ k < E.KK, ∀ j < H, cell (t + 1) k j = E.tabRow H i (cell t) k j
@@ -110,8 +110,8 @@ theorem tableau_complete (s : List (M.Γ M.k₀)) {T H : ℕ}
   obtain rfl := E.sit_inj _ (E.run_good s t) hi hl hw
   exact ⟨hn, hc⟩
 
-/-- Codes of a run's configurations are in range: label codes below `A0`, cell codes below `g`
-and at most the alphabet size of their stack. -/
+-- Codes of a run's configurations are in range: label codes below `A0`, cell codes below `g` and at
+-- most the alphabet size of their stack.
 theorem code_lt (c : M.Cfg) : E.code c < E.A0 := E.lc_lt _
 
 theorem cell_run_le (s : List (M.Γ M.k₀)) (t k j : ℕ) (hk : k < E.KK) :
@@ -177,7 +177,7 @@ theorem accepts_iff_codes (s : List (M.Γ M.k₀)) (t : ℕ) (acc : M.Γ M.k₁)
 
 /-- Entries of Mathlib's binary encoding of a natural number $n$: position $i$ holds bit $i$ of
 $n$ (least significant first) for $i$ below the binary length of $n$, and nothing past it. -/
-theorem getElem?_encodePosNum (p : PosNum) (i : ℕ) :
+private theorem getElem?_encodePosNum (p : PosNum) (i : ℕ) :
     (Computability.encodePosNum p)[i]? =
       if i < p.natSize then some ((p : ℕ).testBit i) else none := by
   induction p generalizing i with
@@ -214,7 +214,7 @@ theorem getD_encodeNat {n i : ℕ} (h : i < n.size) :
 
 /-- Entries of the self-delimiting form of a bitstring $l$: `true` at even positions and bit
 $\lfloor j/2 \rfloor$ of $l$ at odd positions $j < 2|l|$, then `false` at position $2|l|$. -/
-theorem getElem?_delimit (l : List Bool) (j : ℕ) :
+private theorem getElem?_delimit (l : List Bool) (j : ℕ) :
     (delimit l)[j]? = if j < 2 * l.length then
       some (if j % 2 = 0 then true else l.getD (j / 2) false)
     else if j = 2 * l.length then some false else none := by
@@ -233,7 +233,7 @@ theorem getElem?_delimit (l : List Bool) (j : ℕ) :
       split_ifs <;> first | rfl | omega
 
 /-- Entries of the concatenation of the blocks `[true, b, false]` over a bitstring $t$. -/
-theorem getElem?_blocks (t : List Bool) (j : ℕ) :
+private theorem getElem?_blocks (t : List Bool) (j : ℕ) :
     ((t.map fun b => [true, b, false]).flatten)[j]? =
       if j / 3 < t.length then
         some (if j % 3 = 0 then true else if j % 3 = 1 then t.getD (j / 3) false else false)
@@ -260,16 +260,17 @@ theorem length_blocks (t : List Bool) :
 
 /-- The canonical encoding of a graph $(n, t)$ is the self-delimiting form of the binary encoding
 of $n$ followed by the blocks `[true, b, false]` for the entries $b$ of $t$. -/
-theorem bitEncode_graph (n : ℕ) (t : List Bool) :
+private theorem bitEncode_graph (n : ℕ) (t : List Bool) :
     bitEncode ((n, t) : ℕ × List Bool) =
       delimit (Computability.encodeNat n) ++ (t.map fun b => [true, b, false]).flatten := by
   change delimit (Computability.encodeNat n) ++ ((t.map bitEncode).map delimit).flatten = _
   rw [List.map_map]
   rfl
 
-/-- **Bit layout of the canonical encoding of a graph** $(n, t)$: the bits of $n$ (least
-significant first), each preceded by `true`, then `false`, then for each entry $b$ of $t$ the
-three bits `true, b, false`. Positions past the end read as `none`. -/
+/-- **Bit layout of the canonical encoding of a graph.** For a graph $(n, t)$ and a position $j$:
+below $2\,\mathrm{size}(n)$, the bit one at even positions and bit $\lfloor j/2 \rfloor$ of $n$ at
+odd positions; the bit zero at position $2\,\mathrm{size}(n)$; then, for each entry $b$ of $t$, the
+three bits one, $b$, zero; and nothing past the end. -/
 def xLayout (n : ℕ) (t : List Bool) (j : ℕ) : Option Bool :=
   if j < 2 * n.size then some (if j % 2 = 0 then true else n.testBit (j / 2))
   else if j = 2 * n.size then some false

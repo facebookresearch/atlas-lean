@@ -459,10 +459,13 @@ theorem faginBase_zero_of_length (G : FaginGraph) (e : ℕ → List (Fin G.1) �
   | _ :: _ :: _ :: _, _ => exact id
 
 open Classical in
-/-- **Running the code of a formula.** In a graph $(m, t)$ with $m > 0$, relation table $w$ and
-an assignment $\rho$ held on the variable stacks at depth $\ell$, the code of $\psi$ reaches $T$ if
-$\psi$ holds and $F$ otherwise within `bndP A k ψ` evaluated at $m$ steps, restoring every
-stack. -/
+/-- **Running the code of a formula.** Let $(m, t)$ be a graph with $m > 0$, $w$ a relation table
+and $\rho$ an assignment held in unary on the variable stacks from depth $\ell$ on, with the deeper
+variable stacks empty and the other stacks in the evaluator's invariant. Then the code of a formula
+$\psi$ of quantifier depth at most the number of variable stacks minus $\ell$ and arities at most
+$A$ reaches its true exit if $\psi$ holds in $(m, t)$ under $\rho$ with the relations read from $w$,
+and its false exit otherwise, within the step bound of $\psi$ evaluated at $m$ steps, leaving every
+stack as it was. -/
 theorem eval_run (A k m : ℕ) (hm : 0 < m) (t w : List Bool) :
     ∀ (ψ : FaginFO) (ℓ : ℕ) {L : Type} (M : L → Stmt D L) (ι : FL (A + 2) ψ → L) (Tl Fl : L),
     (∀ l, M (ι l) = cprog D A k ψ ℓ ι Tl Fl l) → ℓ + qdepth ψ ≤ D → maxArity ψ ≤ A →

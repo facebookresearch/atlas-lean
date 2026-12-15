@@ -37,12 +37,13 @@ namespace Sentence
 
 open NFO Arith
 
-/-- **Numeric data of a machine tableau.** The sizes and situation tables of a Cook–Levin
-encoding of a machine (label/state codes `A0`, stacks `KK`, symbol-code bound `g`, situations
-`N`, window depth `d`, and the tables `la, wa, na, pl, cn, pu`), the input and output stack
-numbers, the initial and accepting label/state codes, the codes of the input symbols (bits of the
-graph encoding, the separator and certificate bits) and of the accept symbol, the coefficients of
-the certificate bound (lowest degree first) and the digit counts `k₁`, `k₂` of time steps and
+/-- **Numeric data of a machine tableau.** The sizes and situation tables of a Cook–Levin encoding
+of a machine: the number $A_0$ of label/state codes, the number $K$ of stacks, the symbol-code bound
+$g$, the number $N$ of situations, the window depth $d$, and the tables of situation labels,
+windows, next labels, pushed lengths, consumed lengths and pushed symbols; the numbers of the input
+and output stacks; the initial and accepting label/state codes; the codes of the accept symbol, of
+the bits of the graph encoding, of the separator and of the certificate bits; the coefficients of
+the certificate bound, lowest degree first; and the digit counts $k_1$, $k_2$ of time steps and
 stack depths. -/
 structure Data where
   A0 : ℕ
@@ -70,90 +71,101 @@ structure Data where
 
 /-! ### Relation symbols -/
 
-/-- The order. -/
+-- The order.
 def ltS : ℕ := 1
-/-- Addition on stack depths. -/
+-- Addition on stack depths.
 def addS : ℕ := 2
-/-- Multiplication on stack depths. -/
+-- Multiplication on stack depths.
 def mulS : ℕ := 3
-/-- Binary expansions of `1, …, n`. -/
+-- Binary expansions of `1, …, n`.
 def cntS : ℕ := 4
-/-- Label/state code `u` at a time step. -/
+-- Label/state code `u` at a time step.
 def labS (u : ℕ) : ℕ := 5 + u
 namespace Data
 
 variable (D : Data)
 
-/-- Symbol code `c` on stack `s` at a time step and depth. -/
+-- Symbol code `c` on stack `s` at a time step and depth.
 def cellS (s c : ℕ) : ℕ := 5 + D.A0 + s * D.g + c
-/-- Number of existentially quantified relations. -/
+-- Number of existentially quantified relations.
 def numRel : ℕ := 4 + D.A0 + D.KK * D.g
 
 /-! ### Variable names -/
 
-/-- The names `b, b + 1, …, b + m - 1`. -/
+-- The names `b, b + 1, …, b + m - 1`.
 def blk (b m : ℕ) : List ℕ := (List.range m).map (b + ·)
 
-/-- A time step. -/
+-- A time step.
 def τ : List ℕ := blk 0 D.k1
-/-- The next time step. -/
+-- The next time step.
 def τ' : List ℕ := blk D.k1 D.k1
-/-- The `j`-th block of names for a stack depth. -/
+-- The `j`-th block of names for a stack depth.
 def nb (j : ℕ) : List ℕ := blk (2 * D.k1 + j * D.k2) D.k2
-/-- First name of the vertex variables. -/
+-- First name of the vertex variables.
 def vb : ℕ := 2 * D.k1 + 16 * D.k2
-/-- A vertex variable `j < 8`. -/
+-- A vertex variable `j < 8`.
 def vv (j : ℕ) : ℕ := D.vb + j
-/-- Fresh base for the formula helpers. -/
+-- Fresh base for the formula helpers.
 def fr : ℕ := D.vb + 8
 
-/-- A stack depth (block `nb 0`). Blocks `nb 7` to `nb 15` are temporaries. -/
+-- A stack depth (block `nb 0`). Blocks `nb 7` to `nb 15` are temporaries.
 abbrev ι : List ℕ := D.nb 0
-/-- The next stack depth (block `nb 1`). -/
+-- The next stack depth (block `nb 1`).
 abbrev ι' : List ℕ := D.nb 1
-/-- A shifted depth in the row update (block `nb 2`). -/
+-- A shifted depth in the row update (block `nb 2`).
 abbrev μ : List ℕ := D.nb 2
-/-- The old depth read by the row update (block `nb 3`). -/
+-- The old depth read by the row update (block `nb 3`).
 abbrev ι₀ : List ℕ := D.nb 3
-/-- The constant `X`, the length of the graph encoding (block `nb 4`). -/
+-- The constant `X`, the length of the graph encoding (block `nb 4`).
 abbrev X : List ℕ := D.nb 4
-/-- The constant `Q`, the last allowed certificate position (block `nb 5`). -/
+-- The constant `Q`, the last allowed certificate position (block `nb 5`).
 abbrev Q : List ℕ := D.nb 5
-/-- The constant `Bs`, the position where the edge table starts (block `nb 6`). -/
+-- The constant `Bs`, the position where the edge table starts (block `nb 6`).
 abbrev Bs : List ℕ := D.nb 6
 
-/-- The vertex `top`, the top bit of `n`. -/
+-- The vertex `top`, the top bit of `n`.
 abbrev vtop : ℕ := D.vv 0
-/-- The vertex `last`, the greatest vertex. -/
+-- The vertex `last`, the greatest vertex.
 abbrev vlast : ℕ := D.vv 1
-/-- A vertex `i`, a bit position of `n`. -/
+-- A vertex `i`, a bit position of `n`.
 abbrev vi : ℕ := D.vv 2
-/-- A vertex `a`, the source of an edge. -/
+-- A vertex `a`, the source of an edge.
 abbrev va : ℕ := D.vv 3
-/-- A vertex `b`, the target of an edge. -/
+-- A vertex `b`, the target of an edge.
 abbrev vbb : ℕ := D.vv 4
 
 /-! ### Building blocks -/
 
-/-- `ADD(xs, ys, zs)`. -/
+/-- **Addition atom.** For tuples of variables $\bar x$, $\bar y$, $\bar z$, the atomic formula
+applying the addition symbol to their concatenation. -/
 def add3 (xs ys zs : List ℕ) : NFO := .rel addS (xs ++ ys ++ zs)
-/-- `MUL(xs, ys, zs)`. -/
+/-- **Multiplication atom.** For tuples of variables $\bar x$, $\bar y$, $\bar z$, the atomic
+formula applying the multiplication symbol to their concatenation. -/
 def mul3 (xs ys zs : List ℕ) : NFO := .rel mulS (xs ++ ys ++ zs)
 
-/-- Exactly one of the relation symbols `f u` (`u < A`) holds of the names `xs`. -/
+/-- **Exactly one relation holds.** For relation symbols $f(0), \dots, f(A - 1)$ and a tuple of
+variables $\bar x$, the formula saying that $f(u)$ holds of $\bar x$ for some $u < A$ and that
+$f(u)$ and $f(u')$ do not both hold of $\bar x$ for $u < u' < A$. -/
 def exactlyOne (f : ℕ → ℕ) (A : ℕ) (xs : List ℕ) : NFO :=
   .and (disj ((List.range A).map fun u => .rel (f u) xs))
     (conj ((List.range A).flatMap fun u => ((List.range A).filter (u < ·)).map fun u' =>
       .not (.and (.rel (f u) xs) (.rel (f u') xs))))
 
-/-- The cell relation of stack `s` and code `c` at the time step `t` and depth `j` (names). -/
+/-- **Cell atom.** For a stack number $s$, a symbol code $c$ and tuples of variables $\bar t$ (a
+time step) and $\bar j$ (a depth), the atomic formula applying the cell relation symbol of $(s, c)$
+to the concatenation of $\bar t$ and $\bar j$. -/
 def cellAt (s c : ℕ) (t j : List ℕ) : NFO := .rel (D.cellS s c) (t ++ j)
 
-/-- `x ≤ y` for vertices. -/
+/-- **Order or equality of vertices.** For variables $x$, $y$, the formula $x = y \lor x < y$ with
+the order symbol. -/
 def leV (x y : ℕ) : NFO := .or (.eq x y) (.rel ltS [x, y])
 
-/-- Evaluation of a polynomial with coefficients `cs` (lowest first) at the number named `xs`,
-by Horner's rule; the result is named `out`. Bound names start at `f`. -/
+/-- **Horner's rule as a formula.** For coefficients $c_0, \dots, c_r$ (lowest degree first), tuples
+of variables $\bar x$ and $\bar o$ and a base $f$ for its bound variables, the formula defined by
+recursion on the coefficients: for no coefficients, $\bar o$ is the zero tuple; for $c_0$ followed
+by $c'$, there are tuples $\bar z$, $\bar w$, $\bar c$ such that $\bar z$ is the Horner value of
+$c'$ at $\bar x$, the multiplication symbol relates $\bar z$, $\bar x$, $\bar w$, $\bar c$ is the
+constant tuple $c_0$, and the addition symbol relates $\bar w$, $\bar c$, $\bar o$. -/
 def horner (k2 : ℕ) (xs out : List ℕ) : List ℕ → ℕ → NFO
   | [], f => tZero ltS out f
   | c :: cs, f =>
@@ -165,37 +177,47 @@ def horner (k2 : ℕ) (xs out : List ℕ) : List ℕ → ℕ → NFO
 
 /-! ### The constraints -/
 
-/-- Every time step has exactly one label/state code, and every stack has exactly one symbol
-code at every time step and depth. -/
+/-- **Functionality of the tableau relations.** The sentence saying that every time step has exactly
+one label/state code and that, at every time step and depth, every stack has exactly one symbol
+code. -/
 def functional : NFO :=
   .and (alls D.τ (exactlyOne labS D.A0 D.τ))
     (alls D.τ (alls D.ι (conj ((List.range D.KK).map fun s =>
       exactlyOne (D.cellS s) D.g (D.τ ++ D.ι)))))
 
-/-- `top` is the top bit of `n = last + 1`. -/
+/-- **The top bit of the number of vertices.** For the greatest vertex $\ell$ and a vertex $\tau$,
+the formula saying that bit $\tau$ of $\ell + 1$ is set and that no higher bit of $\ell + 1$ is set,
+with bits read off the binary counting symbol. -/
 def topBit : NFO :=
   .and (.rel cntS [D.vlast, D.vtop])
     (all D.vi (imp (.rel ltS [D.vtop, D.vi]) (.not (.rel cntS [D.vlast, D.vi]))))
 
-/-- `Base = 2 top + 3`, the position after the encoding of `n`. -/
+/-- **Start of the edge table.** The formula saying that the start of the edge table is $2\tau + 3$
+for the top bit $\tau$ of the number of vertices, the position just after the encoding of that
+number. -/
 def baseDef : NFO :=
   exs (D.nb 7) (exs (D.nb 8) (conj [tEmb ltS (D.nb 7) D.vtop D.fr, add3 (D.nb 7) (D.nb 7) (D.nb 8),
     tAddConst ltS 3 (D.nb 8) D.Bs D.fr]))
 
-/-- `X = Base + 3 n²`, the length of the graph encoding. -/
+/-- **Length of the graph encoding.** The formula saying that the length constant is the start of
+the edge table plus $3 n^2$. -/
 def xDef : NFO :=
   exs (D.nb 7) (exs (D.nb 8) (exs (D.nb 9) (conj [tPow ltS 2 (D.nb 7) D.fr,
     add3 (D.nb 7) (D.nb 7) (D.nb 8), add3 (D.nb 8) (D.nb 7) (D.nb 9), add3 D.Bs (D.nb 9) D.X])))
 
-/-- `Q = X + p(X)`, the last position a certificate bit may occupy. -/
+/-- **Last certificate position.** The formula saying that the last allowed certificate position is
+$X + p(X)$, for the length $X$ of the graph encoding and the certificate bound $p$ evaluated by
+Horner's rule. -/
 def qDef : NFO :=
   exs (D.nb 7) (.and (horner D.k2 D.X (D.nb 7) D.coeffs D.fr) (add3 D.X (D.nb 7) D.Q))
 
-/-- Input-stack cell at the time step `τ` and depth `ι` has code `c`. -/
+/-- **Input cell.** For a symbol code $c$, the cell atom of the input stack and code $c$ at the
+current time step and depth. -/
 def inCell (c : ℕ) : NFO := D.cellAt D.sIn c D.τ D.ι
 
-/-- The bits of `n`: at depth `2 i` a `true` marker, at depth `2 i + 1` bit `i` of `n`, for
-`i ≤ top`. -/
+/-- **Encoding of the number of vertices.** The formula saying that, on the input stack at the
+current time step, depth $2i$ holds the code of the bit one and depth $2i + 1$ holds the code of bit
+$i$ of the number of vertices, for every $i$ up to the top bit. -/
 def natPart : NFO :=
   all D.vi (imp (leV D.vi D.vtop) (alls D.ι (conj [
     imp (exs (D.nb 7) (.and (tEmb ltS (D.nb 7) D.vi D.fr) (add3 (D.nb 7) (D.nb 7) D.ι)))
@@ -205,14 +227,18 @@ def natPart : NFO :=
       (.and (imp (.rel cntS [D.vlast, D.vi]) (D.inCell (D.cBit true)))
         (imp (.not (.rel cntS [D.vlast, D.vi])) (D.inCell (D.cBit false))))])))
 
-/-- The depth named `ι` is `Base + 3 (a n + b) + r`. -/
+/-- **Position of an edge-table block.** For a number $r$, the formula saying that the current depth
+is $B + 3(a n + b) + r$, for the start $B$ of the edge table and the vertices $a$, $b$. -/
 def blockPos (r : ℕ) : NFO :=
   exs (D.nb 7) (exs (D.nb 8) (exs (D.nb 9) (exs (D.nb 10) (conj [
     tEmb2 ltS (D.nb 7) D.va D.vbb D.fr, add3 (D.nb 7) (D.nb 7) (D.nb 8),
     add3 (D.nb 8) (D.nb 7) (D.nb 9), add3 D.Bs (D.nb 9) (D.nb 10),
     tAddConst ltS r (D.nb 10) D.ι D.fr]))))
 
-/-- The edge table: the block `true, E(a, b), false` at `Base + 3 (a n + b)`. -/
+/-- **Encoding of the edge table.** The formula saying that, on the input stack at the current time
+step, the depths $B + 3(a n + b)$, $B + 3(a n + b) + 1$ and $B + 3(a n + b) + 2$ hold the codes of
+the bit one, of the edge bit from $a$ to $b$, and of the bit zero, for all vertices $a$, $b$, where
+$B$ is the start of the edge table. -/
 def tablePart : NFO :=
   all D.va (all D.vbb (alls D.ι (conj [
     imp (D.blockPos 0) (D.inCell (D.cBit true)),
@@ -220,8 +246,11 @@ def tablePart : NFO :=
       (imp (.not (.rel 0 [D.va, D.vbb])) (D.inCell (D.cBit false)))),
     imp (D.blockPos 2) (D.inCell (D.cBit false))])))
 
-/-- The first time step: initial label/state, empty stacks but the input stack, which holds the
-encoding of the graph, the separator, and certificate bits up to depth `Q`, with no gaps. -/
+/-- **The first row.** The formula saying that at time step zero the label/state code is the initial
+one, every stack other than the input stack is empty, and the input stack holds the encoding of the
+number of vertices, the bit zero ending it, the encoding of the edge table, the separator at depth
+$X$, codes of certificate bits or the empty code after $X$ with no empty cell before a nonempty one,
+and empty cells after depth $Q$. -/
 def initRow : NFO :=
   alls D.τ (imp (tZero ltS D.τ D.fr) (conj [
     .rel (labS D.uInit) D.τ,
@@ -236,14 +265,18 @@ def initRow : NFO :=
       (imp (D.inCell 0) (D.cellAt D.sIn 0 D.τ D.ι')))),
     alls D.ι (imp (tLt ltS D.Q D.ι D.fr) (D.inCell 0))]))
 
-/-- Situation `i` holds at the time step `τ`: its label/state code and its window. -/
+/-- **A situation holds.** For a situation $i$, the formula saying that at the current time step the
+label/state code is that of $i$ and, for every stack and every depth below the window depth, the
+cell holds the window code of $i$. -/
 def sitHolds (i : ℕ) : NFO :=
   .and (.rel (labS (D.la i)) D.τ)
     (conj ((List.range D.KK).flatMap fun s => (List.range D.d).map fun r =>
       alls D.ι (imp (tConst ltS r D.ι D.fr) (D.cellAt s (D.wa i s r) D.τ D.ι))))
 
-/-- Row update of stack `s` by situation `i` at depth `ι`: pushed symbols, shifted old cells,
-and empty cells past the old row. -/
+/-- **Row update of a stack.** For a situation $i$ and a stack $s$, the formula saying that, at the
+current depth of the next time step, stack $s$ holds the symbols pushed by $i$ at depths below their
+number, the cell of the current time step shifted by the numbers of pushed and consumed symbols
+where that cell exists, and the empty code past the shifted row. -/
 def upd (i s : ℕ) : NFO :=
   conj [
     conj ((List.range (D.pl i s)).map fun r =>
@@ -256,23 +289,30 @@ def upd (i s : ℕ) : NFO :=
           (tAddConst ltS (D.cn i s) D.μ D.ι₀ D.fr))))))
       (D.cellAt s 0 D.τ' D.ι)]
 
-/-- The next row after situation `i`. -/
+/-- **The row after a situation.** For a situation $i$, the formula saying that at the next time
+step the label/state code is the next one of $i$ and every stack is updated by $i$ at every depth.
+-/
 def sitNext (i : ℕ) : NFO :=
   .and (.rel (labS (D.na i)) D.τ')
     (conj ((List.range D.KK).map fun s => alls D.ι (D.upd i s)))
 
-/-- Every row follows from the previous one by the situation tables. -/
+/-- **Steps of the tableau.** The sentence saying that, for every time step and its successor, every
+situation that holds at the time step determines the row at its successor. -/
 def stepRows : NFO :=
   alls D.τ (alls D.τ' (imp (tSucc ltS D.τ D.τ' D.fr)
     (conj ((List.range D.N).map fun i => imp (D.sitHolds i) (D.sitNext i)))))
 
-/-- The last row accepts: accepting label/state and the accept symbol on top of the output
-stack. -/
+/-- **Acceptance in the last row.** The sentence saying that at the last time step the label/state
+code is the accepting one and the top cell of the output stack holds the code of the accept symbol.
+-/
 def accRow : NFO :=
   alls D.τ (imp (tMax ltS D.τ D.fr) (.and (.rel (labS D.uAcc) D.τ)
     (alls D.ι (imp (tZero ltS D.ι D.fr) (D.cellAt D.sOut D.cAcc D.τ D.ι)))))
 
-/-- The first row, with the constants `last`, `top`, `Base`, `X` and `Q` it uses. -/
+/-- **The first row with its constants.** The sentence saying that there are vertices $\ell$ and
+$\tau$ and tuples $B$, $X$, $Q$ such that $\ell$ is the greatest vertex, $\tau$ is the top bit of
+$\ell + 1$, $B$ is the start of the edge table, $X$ the length of the graph encoding, $Q$ the last
+certificate position, and the first row holds. -/
 def constPart : NFO :=
   exs [D.vlast, D.vtop] (exs D.Bs (exs D.X (exs D.Q (conj [isLast ltS D.vlast D.fr, D.topBit,
     D.baseDef, D.xDef, D.qDef, D.initRow]))))

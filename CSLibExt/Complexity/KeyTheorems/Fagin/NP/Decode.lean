@@ -64,10 +64,10 @@ theorem eq_of_unaryPrefix : ∀ {w r : List Bool} {m : ℕ}, unaryPrefix w = som
 
 /-! ### The binary number of the first block -/
 
-/-- **Value of Mathlib's positive binary decoder.** The natural number that Mathlib's
-`decodePosNum` assigns to a bit list read least significant bit first: $1$ for the empty list,
-$2v$ for a zero followed by a list of value $v$, $1$ for the single bit one, and $2v + 1$ for a one
-followed by a nonempty list of value $v$. -/
+-- **Value of Mathlib's positive binary decoder.** The natural number that Mathlib's `decodePosNum`
+-- assigns to a bit list read least significant bit first: $1$ for the empty list, $2v$ for a zero
+-- followed by a list of value $v$, $1$ for the single bit one, and $2v + 1$ for a one followed by a
+-- nonempty list of value $v$.
 def dval : List Bool → ℕ
   | [] => 1
   | false :: l => 2 * dval l
@@ -107,10 +107,9 @@ def readAfter : Bool → List Bool → ℕ → Option (List Bool)
   | _, _, _ => none
 
 /-- **Reading the binary number of the first block.** For an input $x$ and a number $r$: if $x$
-starts with the terminating zero (an empty payload), $r$ must be $0$; if it starts with a one
-and a payload bit $b$, the rest is read by `readAfter` with $b$. Returns the input after the first
-block if its payload decodes to $r$ under Mathlib's binary decoder `decodeNat`, and nothing
-otherwise. -/
+starts with the terminating zero (an empty payload), the result is the rest of $x$ when $r = 0$ and
+nothing otherwise; if $x$ starts with a one and a payload bit $b$, the rest is read by the halving
+reader with $b$ and $r$; otherwise there is no result. -/
 def readNat : List Bool → ℕ → Option (List Bool)
   | false :: rest, r => if r = 0 then some rest else none
   | true :: b :: xs, r => readAfter b xs r
@@ -155,9 +154,10 @@ theorem readAfter_eq_some_iff : ∀ (b : Bool) (xs : List Bool) (r : ℕ) (rest 
   | b, [], r, rest => by simp [readAfter, undelimit]
   | b, [true], r, rest => by simp [readAfter, undelimit]
 
-/-- **The first block decodes to $r$.** `readNat x r` returns the rest after the first
-self-delimiting block of $x$ exactly when that block's payload decodes to $r$ under Mathlib's
-`decodeNat`. -/
+/-- **The first block decodes to $r$.** For bit lists $x$ and $\mathit{rest}$ and a number $r$,
+reading the binary number of the first block of $x$ against $r$ returns $\mathit{rest}$ if and only
+if $x$ is a self-delimiting block with payload $q$ followed by $\mathit{rest}$, and Mathlib's binary
+decoding of natural numbers sends $q$ to $r$. -/
 theorem readNat_eq_some_iff (x : List Bool) (r : ℕ) (rest : List Bool) :
     readNat x r = some rest ↔
       ∃ p, undelimit x = some (p, rest) ∧ Computability.decodeNat p = r := by
@@ -249,7 +249,7 @@ private theorem aux_bind_eq (fuel : ℕ) :
 
 /-- **Decoding an edge table.** The canonical decoder of lists of booleans agrees with
 `readBits`. -/
-theorem bitDecode_eq_readBits (r : List Bool) :
+private theorem bitDecode_eq_readBits (r : List Bool) :
     (bitDecode r : Option (List Bool)) = readBits r :=
   aux_bind_eq r.length r le_rfl
 
@@ -337,10 +337,11 @@ certificates of the Fagin verifier. -/
 noncomputable def certPoly (k A : ℕ) : Polynomial ℕ :=
   Polynomial.X + 1 + Polynomial.C (k * (A + 1)) * Polynomial.X ^ A
 
-/-- **The verifier decides the encodings.** Let $K$ be defined by the existential second-order
-sentence $(k, \varphi)$ with answer $e$ on the empty graph. Then $x$ is the canonical encoding of a
-member of $K$ exactly when some certificate $w$ with $|w| \le$ `certPoly` evaluated at $|x|$ makes
-`spec` true. -/
+/-- **The verifier decides the encodings.** Let $K$ be a class of graphs defined, on graphs $(n, t)$
+with $|t| = n^2$, by the existential second-order sentence $(k, \varphi)$ for $n > 0$ and by the
+boolean $e$ for $n = 0$. Then a bit string $x$ is the canonical encoding of a member of $K$ with
+$|t| = n^2$ if and only if some certificate $w$, of length at most the certificate bound for $k$ and
+the largest arity in $\varphi$ evaluated at $|x|$, makes the verifier's check of $(x, w)$ true. -/
 theorem faginEncodings_iff_spec (K : Set FaginGraph) (k : ℕ) (φ : FaginFO) (e : Bool)
     (hK : ∀ G : FaginGraph, G.2.length = G.1 * G.1 →
       (G ∈ K ↔ (if h : 0 < G.1 then faginESOSat G h k φ else e = true)))
