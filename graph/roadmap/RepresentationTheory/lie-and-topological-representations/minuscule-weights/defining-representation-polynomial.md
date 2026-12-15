@@ -1,16 +1,16 @@
 # The defining representation is algebraic
 
-For every integer $n\ge 1$, the defining representation $V=\mathbb C^n$ of $\mathrm{GL}_n(\mathbb C)$ is algebraic in the sense of Etingof et al., Definition 4.65, which calls such representations polynomial, algebraic or rational.
+For every integer $n\ge 1$, the [standard representation](../../../GroupTheory/linear-groups/general-linear-groups/std-rep.md) $V=\mathbb C^n$ of $\mathrm{GL}_n(\mathbb C)$ is [algebraic](../schur-weyl-duality/algebraic-representation.md).
 
 ## Depends on
 
-- [The defining representation of $\mathrm{GL}_n(\mathbb C)$](defining-representation.md)
+- [Std Rep](../../../GroupTheory/linear-groups/general-linear-groups/std-rep.md)
 - [Algebraic representations of the general linear group](../schur-weyl-duality/algebraic-representation.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 
-## Proof depends on
+## Expansion
 
-- Etingof et al., Definition 4.65, the example asserting polynomiality of tensor powers of the defining representation, PDF p. 67.
+Prove that the matrix coefficients of $V$ are polynomial functions of the entries of $g$ and $g^{-1}$ (Etingof et al., the example after Definition 4.65).
 
 ## Sources
 

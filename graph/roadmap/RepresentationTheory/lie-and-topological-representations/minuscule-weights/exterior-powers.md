@@ -1,6 +1,6 @@
 # Positive exterior powers of the defining representation
 
-Let $n\ge 1$ and $m\ge 1$ be integers, and let $V=\mathbb C^n$ be the defining representation of $\mathrm{GL}_n(\mathbb C)$. Write $V^{\otimes m}$ for the $m$-fold tensor product over $\mathbb C$. A transposition interchanges two tensor factors and leaves the others fixed. Define
+Let $n\ge 1$ and $m\ge 1$ be integers, and let $V=\mathbb C^n$ be the [standard representation](../../../GroupTheory/linear-groups/general-linear-groups/std-rep.md) of $\mathrm{GL}_n(\mathbb C)$. Write $V^{\otimes m}$ for the $m$-fold tensor product over $\mathbb C$. A transposition interchanges two tensor factors and leaves the others fixed. Define
 
 $$
 W_m=\operatorname{span}_{\mathbb C}\{T\in V^{\otimes m}:s(T)=T\text{ for some transposition }s\}.
@@ -16,9 +16,13 @@ Its action is $g\cdot[T]=[g^{\otimes m}T]$, where $[T]$ denotes the class of $T$
 
 ## Depends on
 
-- [The defining representation of $\mathrm{GL}_n(\mathbb C)$](defining-representation.md)
+- [Std Rep](../../../GroupTheory/linear-groups/general-linear-groups/std-rep.md)
 - [Finite-dimensional vector space](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md)
 - [Exterior Power Functor](../../../Algebra/not-yet-classified/exterior-power/exterior-power-functor.md)
+
+## Expansion
+
+Define the $m$-fold tensor product $V^{\otimes m}$ of a complex vector space over $\mathbb C$.
 
 ## Sources
 

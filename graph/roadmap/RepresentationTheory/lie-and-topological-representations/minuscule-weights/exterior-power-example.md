@@ -8,11 +8,21 @@ The sum contains one copy for each partition $\mu$ of length at most $n$ obtaine
 
 ## Expansion
 
-To attach, as pages the proof can link: the Pieri rule for Schur functions, $s_\lambda e_m=\sum_\mu s_\mu$ over the partitions $\mu$ with $\mu/\lambda$ a vertical $m$-strip (Okada, (2.1), with the homomorphism $\pi$ of §2.2); the character of $\bigwedge^m V$ as the elementary symmetric polynomial $e_m$; the character of a tensor product as the product of the characters; that characters determine finite-dimensional polynomial representations (Etingof et al., Theorem 4.66(i)); the identification of Okada's $V_\lambda$, whose character is $S_\lambda=\pi(s_\lambda)$, with $L_\lambda(V)$; and the exterior power $\bigwedge^0 V$ of degree zero, which the statement includes.
+Prove that $s_\lambda e_m=\sum_\mu s_\mu$, the sum over the partitions $\mu$ such that $\mu/\lambda$ is a [vertical $m$-strip](vertical-strip.md) (Okada, (2.1), with the homomorphism $\pi$ of §2.2).
+
+Prove that the character of $\bigwedge^m V$ is the elementary symmetric polynomial $e_m$.
+
+Prove that the character of a tensor product of finite-dimensional polynomial representations is the product of their characters.
+
+Prove that finite-dimensional polynomial representations of $\mathrm{GL}_n(\mathbb C)$ with the same character are isomorphic (Etingof et al., Theorem 4.66(i)).
+
+Prove that Okada's $V_\lambda$, whose character is $S_\lambda=\pi(s_\lambda)$, is isomorphic to $L_\lambda(V)$ (Okada, §2.2).
+
+Define $\bigwedge^0 V$, the exterior power of degree zero, which the statement includes.
 
 ## Depends on
 
-- [The defining representation of $\mathrm{GL}_n(\mathbb C)$](defining-representation.md)
+- [Std Rep](../../../GroupTheory/linear-groups/general-linear-groups/std-rep.md)
 - [Positive exterior powers of the defining representation](exterior-powers.md)
 - [Exterior Power Functor](../../../Algebra/not-yet-classified/exterior-power/exterior-power-functor.md)
 - [Schur–Weyl decomposition of a tensor power](../schur-weyl-duality/tensor-space-decomposition.md)
@@ -24,8 +34,7 @@ To attach, as pages the proof can link: the Pieri rule for Schur functions, $s_\
 
 ## Proof depends on
 
-- Okada, Proposition 2.1, (2.1), right-hand formula, p. 4.
-- [Schur modules: vanishing and the Weyl character formula](../schur-weyl-duality/weyl-character-formula.md), for the character of $L_\lambda(V)$.
+- [Schur modules: vanishing and the Weyl character formula](../schur-weyl-duality/weyl-character-formula.md)
 
 ## Sources
 
