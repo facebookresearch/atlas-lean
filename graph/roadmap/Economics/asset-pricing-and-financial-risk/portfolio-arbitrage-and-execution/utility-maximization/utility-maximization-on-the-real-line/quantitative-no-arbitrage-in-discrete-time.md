@@ -23,7 +23,7 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 
 ## Expansion
 
-- Prove that there is an $\mathcal F_t$-measurable $\beta_t > 0$ such that $P(\langle p, \Delta S_{t+1} \rangle < -\beta_t \mid \mathcal F_t) > 0$ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$ (Rásonyi–Stettner, Proposition 3.3).
+- Prove that there is an $\mathcal F_t$-measurable $\beta_t > 0$ such that $P(\langle p, \Delta S_{t+1} \rangle < -\beta_t \mid \mathcal F_t) > 0$ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$ (Rásonyi–Stettner, proof of Proposition 3.3).
 
 ## Sources
 
