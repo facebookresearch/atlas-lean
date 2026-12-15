@@ -33,12 +33,11 @@ $$
 \widetilde d^-+\widetilde d^+<d^-+d^+.
 $$
 
-Here $A^4$ is the four-fold [product set](../product-growth-in-special-linear-groups-over-fin/aimcombinatorics0241-prod-set.md), and $O_M(1)$ denotes a bound depending only on $M$.
+Here $A^4$ is the set of products $a_1a_2a_3a_4$ with $a_1,a_2,a_3,a_4\in A$, and $O_M(1)$ denotes a bound depending only on $M$.
 
 ## Depends on
 
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
-- [Product set of a finite set](../product-growth-in-special-linear-groups-over-fin/aimcombinatorics0241-prod-set.md)
 
 ## Proof depends on
 
