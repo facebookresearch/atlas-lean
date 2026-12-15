@@ -29,11 +29,13 @@ one, and `compatibilityDec Bool` the compatible instances over the binary alphab
 
 ## Statements
 
-* `unitCompatibilityDec_mem_NP`, `polyManyOneRed_satDec_unitCompatibilityDec` (Theorem 1):
-  compatibility with labels of length one is in NP, and SAT reduces to it in polynomial time.
 * `binaryCompatibilityDec_mem_NP` (Theorem 2): compatibility over a binary alphabet is in NP.
   The reduction from SAT is proved in
   `Domains.Biology.ComputationalBiology.StringToGraphMatchingBinaryCompatibilityHardness`.
+* For labels of length one (Theorem 1), membership `unitCompatibilityDec_mem_NP` is proved in
+  `Domains.Biology.ComputationalBiology.StringToGraphMatchingUnitCompatibilityDecMemNP` and hardness
+  `polyManyOneRed_satDec_unitCompatibilityDec` in
+  `Domains.Biology.ComputationalBiology.StringToGraphMatchingHardness`.
 * `np_subset_p_of_unitRestrictedMatchingAlgorithm` (Theorem 3): for labels of length one,
   a polynomial-time algorithm that returns a restricted approximate matching whenever one exists
   puts NP inside P. The binary-alphabet case is proved in
@@ -61,16 +63,6 @@ namespace WantedExt.Biology.ComputationalBiology.StringToGraphMatchingWanted
 open Domains.Biology.ComputationalBiology.StringToGraphMatching
 open MetaMathlibExt.BitstringEncoding (bitEncode)
 open MetaMathlibExt.ComplexityTheory (IsPolyTime)
-
-/-- **SAT reduces to compatibility with labels of length one** (Theorem 1, hardness). There is a
-polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) from SAT
-(`Cslib.CookLevin.satDec`) to `unitCompatibilityDec`.
-
-Source: R. Dondi, G. Mauri and I. Zoppis, "Complexity issues of string to graph approximate
-matching", arXiv:2001.01961 (2020), Section 3.1, Lemma 1 and
-Theorem 1 (by reduction from h-Path). -/
-public theorem_wanted polyManyOneRed_satDec_unitCompatibilityDec :
-    Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec unitCompatibilityDec
 
 /-- **Binary compatibility is in NP** (Theorem 2, membership). The decision problem
 `compatibilityDec Bool`, which accepts the bitstrings that decode to a well-formed encoded
