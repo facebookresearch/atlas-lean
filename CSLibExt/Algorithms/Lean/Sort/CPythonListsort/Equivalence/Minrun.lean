@@ -70,16 +70,6 @@ private theorem minrunExponentSpecLoop_le (fuel listSize exponent : Nat) :
       · have := ih (exponent + 1)
         omega
 
-/-- In the selected 32-bit `BitVec` convention, a shift below the word width
-has its mathematical power-of-two value. -/
-private theorem one_shift32_toNat {exponent : Nat} (hexponent : exponent < 32) :
-    (((1 : BitVec 32) <<< exponent).toNat) = 2 ^ exponent :=
-  BitVec.toNat_twoPow_of_lt hexponent
-
-private theorem one_shift_toNat {exponent : Nat} (hexponent : exponent < 64) :
-    (((1 : PySSize) <<< exponent).toNat) = 2 ^ exponent :=
-  BitVec.toNat_twoPow_of_lt hexponent
-
 /-- For a shift below the word width `w`, the low-bit mask `(1 <<< e) - 1` has the
 value `2 ^ e - 1`. -/
 private theorem one_shiftLeft_sub_one_toNat {w e : Nat} (he : e < w) :
