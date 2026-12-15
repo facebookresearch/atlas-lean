@@ -15,7 +15,7 @@ idealization, not total variance across pedigrees or genomes.
 
 ## Depends on
 
-- [Stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md)
+- [Stationary ancestry model and its covariance](poisson-switch-markov-model-of-local-ancestry-al.md)
 
 ## Proof depends on
 
