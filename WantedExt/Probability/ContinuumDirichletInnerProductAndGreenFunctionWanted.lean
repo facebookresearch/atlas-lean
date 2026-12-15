@@ -29,7 +29,6 @@ Dirichlet Green kernel of a planar domain. -/
 structure PlanarDirichletGreenData (D : TopologicalSpace.Opens ℂ) where
   H0One : Type
   [normedAddCommGroup : NormedAddCommGroup H0One]
-  [normedSpace : NormedSpace ℝ H0One]
   [innerProductSpace : InnerProductSpace ℝ H0One]
   [completeSpace : CompleteSpace H0One]
   includeTest : TestFunction D ℝ ⊤ →ₗ[ℝ] H0One
@@ -79,17 +78,17 @@ it rescales the unnormalized Dirichlet form and the inverse of `-Δ` by reciproc
 
 Sources: [B. Duplantier and S. Sheffield, *Liouville Quantum Gravity and KPZ*
 (Introduction and §3.1)][duplantier2011lqg] for the scaled Dirichlet form, its Hilbert completion
-and the correspondingly scaled Green kernel; [T. Ransford, *Potential Theory in the Complex
-Plane* (Chapter 4, §4.4)][ransford1995potential] for the Greenian-domain characterization by
-boundedness away from the pole and zero boundary limits outside a polar set;
+and the correspondingly scaled Green kernel on bounded planar domains;
 [S. Sheffield, *Gaussian free fields for mathematicians* (§2.1)][sheffield2007gff] and
 [N. Berestycki and E. Powell, *Gaussian Free Field and Liouville Quantum Gravity*
 (Chapter 1, Definition 1.11, Remark 1.12, Proposition 1.18, Theorem 1.23 and Definitions
 1.39–1.40)][berestycki2024gff] for the unscaled Dirichlet form, completion and Green operator.
-The Sheffield and Berestycki–Powell sources use the unscaled form. Berestycki–Powell's boundary
-and decomposition results assume regular simply connected domains, and their equation (1.20)
-gives the disk kernel only with pole `0`; those passages do not prove the general Greenian-domain
-boundary clause or state the displayed all-poles disk formula. -/
+Duplantier–Sheffield work only with bounded planar domains. The Sheffield and Berestycki–Powell
+sources use the unscaled form. Berestycki–Powell's boundary and decomposition results assume
+regular simply connected domains, and their equation (1.20) gives the disk kernel only with pole
+`0`. None of these passages proves the inverse identity, logarithmic-plus-harmonic decomposition,
+or quasi-everywhere boundary condition for every proper connected Greenian domain allowed here,
+including unbounded domains; those clauses remain wanted at this generality. -/
 public def_wanted planarDirichletInnerProductAndGreenFunction (D : TopologicalSpace.Opens ℂ)
     (hDconn : IsConnected (D : Set ℂ)) (hDproper : (D : Set ℂ) ≠ Set.univ)
     (hDgreen :
