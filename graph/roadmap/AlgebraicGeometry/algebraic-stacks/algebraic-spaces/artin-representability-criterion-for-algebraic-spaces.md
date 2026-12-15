@@ -18,7 +18,6 @@ Then $F$ is an algebraic space (`Tag 07Y1`), and since $F$ is limit-preserving i
 
 ## Expansion
 
-- Prove the set-theoretic justification that the coproduct of the chosen schemes is isomorphic to an object of $(\mathrm{Sch}/S)_{\mathrm{fppf}}$, using axiom $[-1]$ and Tag 000R as in the proof of Tag 07Y1.
 - Prove that limit preservation implies local finite presentation for the resulting algebraic space (Tag 07XN).
 
 ## Depends on

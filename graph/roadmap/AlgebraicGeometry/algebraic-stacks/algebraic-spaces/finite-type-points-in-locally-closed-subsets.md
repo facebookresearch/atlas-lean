@@ -12,17 +12,11 @@ For every closed subset $T \subset S$, the subset $T \cap S_{\mathrm{ft\text{-}p
 
 ## Expansion
 
+- Define finite-type points of a scheme (Morphisms, Definition 02J1).
 - Prove the existence of a scheme structure on a locally closed subset (Tag 01J3).
 - Prove that a locally closed immersion is locally of finite type (Tag 01T5).
 - Prove the inclusion of finite-type points under a morphism locally of finite type (Tag 02J3).
 - Prove that a closed point of an affine scheme is a finite-type point (Tag 02J2).
-
-## Proof depends on
-
-- Scheme structures on locally closed subsets (Tag 01J3).
-- Locally closed immersions are locally of finite type (Tag 01T5).
-- Finite-type points and morphisms locally of finite type (Tag 02J3).
-- Closed points of affine schemes are finite-type points (Tag 02J2).
 
 ## Sources
 
