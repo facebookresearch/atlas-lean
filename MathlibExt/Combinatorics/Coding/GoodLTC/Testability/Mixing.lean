@@ -50,10 +50,13 @@ open SpectralExpander
 
 variable {G : Type*} [Group G] [Fintype G] {r : ℕ} {S : SymmGen G r}
 
-/-- **Mixing inequality, left multiplication.** If the Cayley graph of `S` is a `λ`-expander with
-`λ > 0` and `r > 0`, then for all `u v : G → ℝ`,
-$\sum_g u(g) \sum_i v(g_i g) \le r (\sum u)(\sum v) / |G| + \lambda r (\sum u^2 + \sum v^2) / 2$.
--/
+/-- **Mixing inequality for left multiplication.** Let $G$ be a finite group and $(g_i)_{i < r}$,
+with $r > 0$, a labelled symmetric generating family of $G$ that is a $\lambda$-expander, with
+$\lambda > 0$. Then for all $u, v : G \to \mathbb{R}$,
+
+$$\sum_{g \in G} u(g) \sum_{i < r} v(g_i g)
+\le \frac{r}{|G|} \Bigl(\sum_{g \in G} u(g)\Bigr) \Bigl(\sum_{g \in G} v(g)\Bigr)
++ \frac{\lambda r}{2} \sum_{g \in G} \bigl(u(g)^2 + v(g)^2\bigr).$$ -/
 theorem IsExpander.sum_mul_sum_gen_mul_le_add {lam : ℝ} (hS : S.IsExpander lam) (hlam : 0 < lam)
     (hr : 0 < r) (u v : G → ℝ) :
     ∑ g, u g * ∑ i, v (S.gen i * g) ≤
@@ -64,10 +67,13 @@ theorem IsExpander.sum_mul_sum_gen_mul_le_add {lam : ℝ} (hS : S.IsExpander lam
     S.cayleyMatrix_mulVec_one ((S.isExpander_iff_isSpectralBound lam).1 hS) u v
   simpa only [dotProduct, cayleyMatrix_mulVec, sq] using h
 
-/-- **Mixing inequality, right multiplication.** If the Cayley graph of `S` is a `λ`-expander
-with `λ > 0` and `r > 0`, then for all `u v : G → ℝ`,
-$\sum_g u(g) \sum_j v(g g_j) \le r (\sum u)(\sum v) / |G| + \lambda r (\sum u^2 + \sum v^2) / 2$.
--/
+/-- **Mixing inequality for right multiplication.** Let $G$ be a finite group and $(g_i)_{i < r}$,
+with $r > 0$, a labelled symmetric generating family of $G$ that is a $\lambda$-expander, with
+$\lambda > 0$. Then for all $u, v : G \to \mathbb{R}$,
+
+$$\sum_{g \in G} u(g) \sum_{j < r} v(g g_j)
+\le \frac{r}{|G|} \Bigl(\sum_{g \in G} u(g)\Bigr) \Bigl(\sum_{g \in G} v(g)\Bigr)
++ \frac{\lambda r}{2} \sum_{g \in G} \bigl(u(g)^2 + v(g)^2\bigr).$$ -/
 theorem IsExpander.sum_mul_sum_mul_gen_le_add {lam : ℝ} (hS : S.IsExpander lam) (hlam : 0 < lam)
     (hr : 0 < r) (u v : G → ℝ) :
     ∑ g, u g * ∑ j, v (g * S.gen j) ≤

@@ -70,31 +70,42 @@ theorem mkSquare_surjective (q : S.Square) : ∃ g i j, S.mkSquare g i j = q := 
   obtain ⟨⟨g, i, j⟩, rfl⟩ := Quotient.mk_surjective q
   exact ⟨g, i, j, rfl⟩
 
-/-- `[gen i * g, invLabel i, j] = [g, i, j]`: re-rooting at the left neighbor. -/
+/-- **Re-rooting a square at its left neighbor.** For a group $G$ and a labelled symmetric
+generating family $(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels,
+$[g_i g, \iota(i), j] = [g, i, j]$ for every $g \in G$ and all labels $i, j$. -/
 @[simp] theorem mkSquare_gen_mul_inv (g : G) (i j : Fin r) :
     S.mkSquare (S.gen i * g) (S.invLabel i) j = S.mkSquare g i j :=
   (Quotient.sound (Or.inr (Or.inl rfl) : S.squareSetoid.r (g, i, j) (S.flipL (g, i, j)))).symm
 
-/-- `[g * gen j, i, invLabel j] = [g, i, j]`: re-rooting at the right neighbor. -/
+/-- **Re-rooting a square at its right neighbor.** For a group $G$ and a labelled symmetric
+generating family $(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels,
+$[g g_j, i, \iota(j)] = [g, i, j]$ for every $g \in G$ and all labels $i, j$. -/
 @[simp] theorem mkSquare_mul_gen_inv (g : G) (i j : Fin r) :
     S.mkSquare (g * S.gen j) i (S.invLabel j) = S.mkSquare g i j :=
   (Quotient.sound (Or.inr (Or.inr (Or.inl rfl)) :
     S.squareSetoid.r (g, i, j) (S.flipR (g, i, j)))).symm
 
-/-- The row `invLabel i` of the local view at `gen i * g` is the row `i` of the local view at
-`g`. -/
+/-- **Local views across a left edge.** For a group $G$, a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels and a function $f$ on the squares of
+the left-right Cayley complex, the entry $(\iota(i), j)$ of the local view of $f$ at $g_i g$ equals
+the entry $(i, j)$ of the local view of $f$ at $g$, for every $g \in G$ and all labels $i, j$. -/
 @[simp] theorem localView_gen_mul_inv {α : Type*} (f : S.Square → α) (g : G) (i j : Fin r) :
     S.localView f (S.gen i * g) (S.invLabel i) j = S.localView f g i j := by
   simp [localView]
 
-/-- The column `invLabel j` of the local view at `g * gen j` is the column `j` of the local view at
-`g`. -/
+/-- **Local views across a right edge.** For a group $G$, a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels and a function $f$ on the squares of
+the left-right Cayley complex, the entry $(i, \iota(j))$ of the local view of $f$ at $g g_j$ equals
+the entry $(i, j)$ of the local view of $f$ at $g$, for every $g \in G$ and all labels $i, j$. -/
 @[simp] theorem localView_mul_gen_inv {α : Type*} (f : S.Square → α) (g : G) (i j : Fin r) :
     S.localView f (g * S.gen j) i (S.invLabel j) = S.localView f g i j := by
   simp [localView]
 
-/-- The rooted squares of the square `[g, i, j]` are exactly `(g, i, j)`, its re-rootings
-`flipL`, `flipR`, and `flipL ∘ flipR`. -/
+/-- **Rooted representatives of a square.** For a group $G$, a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels, $g \in G$ and labels $i, j$, a triple
+$(h, k, l) \in G \times \{0, \dots, r - 1\}^2$ satisfies $[h, k, l] = [g, i, j]$ if and only if it
+is one of $(g, i, j)$, $(g_i g, \iota(i), j)$, $(g g_j, i, \iota(j))$ and
+$(g_i g g_j, \iota(i), \iota(j))$. -/
 theorem mkSquare_eq_mkSquare_iff [DecidableEq G] {g : G} {i j : Fin r} {s : G × Fin r × Fin r} :
     S.mkSquare s.1 s.2.1 s.2.2 = S.mkSquare g i j ↔
       s ∈ ({(g, i, j), S.flipL (g, i, j), S.flipR (g, i, j), S.flipL (S.flipR (g, i, j))} :
@@ -110,7 +121,9 @@ theorem mkSquare_eq_mkSquare_iff [DecidableEq G] {g : G} {i j : Fin r} {s : G ×
 
 variable [Fintype G]
 
-/-- **Every square has exactly four rooted representatives.** -/
+/-- **Every square has exactly four rooted representatives.** For a finite group $G$, a labelled
+symmetric generating family $(g_i)_{i < r}$ of $G$, $g \in G$ and labels $i, j$, exactly four
+triples $(h, k, l) \in G \times \{0, \dots, r - 1\}^2$ satisfy $[h, k, l] = [g, i, j]$. -/
 theorem card_filter_mkSquare_eq [DecidableEq S.Square] (g : G) (i j : Fin r) :
     #{s : G × Fin r × Fin r | S.mkSquare s.1 s.2.1 s.2.2 = S.mkSquare g i j} = 4 := by
   classical
@@ -125,8 +138,10 @@ theorem card_filter_mkSquare_eq [DecidableEq S.Square] (g : G) (i j : Fin r) :
   have hj := S.invLabel_ne j
   simp [flipL, flipR, hi, Ne.symm hi, Ne.symm hj]
 
-/-- **Counting rooted squares.** For every property `p` of squares, the number of rooted squares
-`(g, i, j)` with `p [g, i, j]` is `4` times the number of squares `q` with `p q`. -/
+/-- **Counting rooted squares.** For a finite group $G$, a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ and a property $P$ of the squares of the left-right Cayley complex, the
+number of triples $(g, i, j) \in G \times \{0, \dots, r - 1\}^2$ such that $[g, i, j]$ has $P$ is
+four times the number of squares that have $P$. -/
 theorem card_filter_mkSquare (p : S.Square → Prop) [DecidablePred p] :
     #{s : G × Fin r × Fin r | p (S.mkSquare s.1 s.2.1 s.2.2)} = 4 * #{q | p q} := by
   classical
@@ -142,15 +157,20 @@ theorem card_filter_mkSquare (p : S.Square → Prop) [DecidablePred p] :
   rw [h]
   simpa using hq
 
-/-- **Counting squares.** `|G| r² = 4 · #squares`. -/
+/-- **Number of squares of the left-right Cayley complex.** For a finite group $G$ and a labelled
+symmetric generating family $(g_i)_{i < r}$ of $G$, $|G|\, r^2 = 4N$, where $N$ is the number of
+squares of the left-right Cayley complex. -/
 theorem card_mul_sq_eq_four_mul_card_square :
     Fintype.card G * r ^ 2 = 4 * Fintype.card S.Square := by
   classical
   simpa [Fintype.card_prod, sq] using S.card_filter_mkSquare fun _ => True
 
-/-- The number of rooted squares `(g, i, j)` with `f [g, i, j] ≠ 0` equals
-$\sum_j \sum_g \operatorname{wt}(i \mapsto f[g, i, j])$, the sum over column labels `j` and
-vertices `g` of the Hamming weight of the column `j` of the local view of `f` at `g`. -/
+/-- **Rooted support as a sum of column weights.** Let $G$ be a finite group, $(g_i)_{i < r}$ a
+labelled symmetric generating family of $G$ and $f$ a function from the squares of the left-right
+Cayley complex to a set $M$ with a distinguished element $0$. Then the number of triples
+$(g, i, j) \in G \times \{0, \dots, r - 1\}^2$ with $f([g, i, j]) \ne 0$ equals
+$\sum_{j < r} \sum_{g \in G} \operatorname{wt}\bigl(i \mapsto f([g, i, j])\bigr)$, where the
+Hamming weight $\operatorname{wt}$ of a word is its number of entries different from $0$. -/
 theorem card_rooted_support_eq_sum {M : Type*} [Zero M] [DecidableEq M] (f : S.Square → M) :
     (#{s : G × Fin r × Fin r | f (S.mkSquare s.1 s.2.1 s.2.2) ≠ 0} : ℝ) =
       ∑ j, ∑ g, (hammingNorm fun i => S.localView f g i j : ℝ) := by
@@ -161,8 +181,11 @@ theorem card_rooted_support_eq_sum {M : Type*} [Zero M] [DecidableEq M] (f : S.S
   rw [Finset.sum_comm]
   rfl
 
-/-- The number of rooted squares `(g, i, j)` with `f [g, i, j] ≠ 0` is `4` times the Hamming weight
-of `f`. -/
+/-- **Rooted support and Hamming weight.** Let $G$ be a finite group, $(g_i)_{i < r}$ a labelled
+symmetric generating family of $G$ and $f$ a function from the squares of the left-right Cayley
+complex to a set $M$ with a distinguished element $0$. Then the number of triples
+$(g, i, j) \in G \times \{0, \dots, r - 1\}^2$ with $f([g, i, j]) \ne 0$ is four times the number
+of squares $q$ with $f(q) \ne 0$. -/
 theorem card_rooted_support_eq {M : Type*} [Zero M] [DecidableEq M] (f : S.Square → M) :
     #{s : G × Fin r × Fin r | f (S.mkSquare s.1 s.2.1 s.2.2) ≠ 0} = 4 * hammingNorm f :=
   S.card_filter_mkSquare fun q => f q ≠ 0
@@ -173,12 +196,16 @@ open SpectralExpander
 
 variable [DecidableEq G]
 
-/-- **Adjacency matrix of the Cayley graph.** The entry at `(g, h)` is the number of labels `i`
-with `gen i * g = h`. -/
+/-- **Adjacency matrix of the Cayley graph.** For a group $G$ and a labelled symmetric generating
+family $(g_i)_{i < r}$ of $G$, the real matrix $M$ indexed by $G \times G$ whose entry $M_{g, h}$
+is the number of labels $i$ with $g_i g = h$. -/
 noncomputable def cayleyMatrix : Matrix G G ℝ :=
   fun g h => #{i | S.gen i * g = h}
 
-/-- $(M x)(g) = \sum_i x(g_i g)$ for the adjacency matrix `M` of the Cayley graph. -/
+/-- **Action of the Cayley adjacency matrix.** For a finite group $G$ and a labelled symmetric
+generating family $(g_i)_{i < r}$ of $G$ with adjacency matrix $M$, where $M_{g, h}$ is the number
+of labels $i$ with $g_i g = h$, $(M x)(g) = \sum_{i < r} x(g_i g)$ for every $x : G \to \mathbb{R}$
+and every $g \in G$. -/
 theorem cayleyMatrix_mulVec (x : G → ℝ) (g : G) :
     (S.cayleyMatrix *ᵥ x) g = ∑ i, x (S.gen i * g) := by
   simp only [mulVec, dotProduct, cayleyMatrix, card_filter, Nat.cast_sum, Nat.cast_ite,
@@ -187,8 +214,9 @@ theorem cayleyMatrix_mulVec (x : G → ℝ) (g : G) :
   simp
 
 omit [Fintype G] in
-/-- The adjacency matrix of the Cayley graph is symmetric: `gen i * g = h` if and only if
-`gen (invLabel i) * h = g`. -/
+/-- **Symmetry of the Cayley adjacency matrix.** For a group $G$ and a labelled symmetric generating
+family $(g_i)_{i < r}$ of $G$, the adjacency matrix $M$, where $M_{g, h}$ is the number of labels
+$i$ with $g_i g = h$, satisfies $M^{\mathsf{T}} = M$. -/
 theorem cayleyMatrix_transpose : S.cayleyMatrixᵀ = S.cayleyMatrix := by
   ext g h
   simp only [transpose_apply, cayleyMatrix]
@@ -200,14 +228,18 @@ theorem cayleyMatrix_transpose : S.cayleyMatrixᵀ = S.cayleyMatrix := by
   · exact S.invLabel_invLabel i
   · exact S.invLabel_invLabel i
 
-/-- Every row of the adjacency matrix of the Cayley graph sums to `r`. -/
+/-- **Row sums of the Cayley adjacency matrix.** For a finite group $G$ and a labelled symmetric
+generating family $(g_i)_{i < r}$ of $G$, every row of the adjacency matrix $M$, where $M_{g, h}$
+is the number of labels $i$ with $g_i g = h$, sums to $r$. -/
 theorem cayleyMatrix_mulVec_one : S.cayleyMatrix *ᵥ (1 : G → ℝ) = (r : ℝ) • (1 : G → ℝ) := by
   ext g
   simp [cayleyMatrix_mulVec]
 
-/-- **Expansion as a spectral bound.** `S.IsExpander λ` holds if and only if the adjacency matrix
-`M` of the Cayley graph satisfies `‖M x‖ ≤ λ r ‖x‖` for every `x` with entries summing to zero,
-that is, `IsSpectralBound M (λ r)`. -/
+/-- **Expansion as a spectral bound on the adjacency matrix.** Let $G$ be a finite group,
+$(g_i)_{i < r}$ a labelled symmetric generating family of $G$, $M$ its adjacency matrix, where
+$M_{g, h}$ is the number of labels $i$ with $g_i g = h$, and $\lambda \in \mathbb{R}$. The family
+is a $\lambda$-expander if and only if $\lVert M x \rVert^2 \le (\lambda r)^2 \lVert x \rVert^2$
+(Euclidean norms) for every $x : G \to \mathbb{R}$ with $\sum_{g \in G} x(g) = 0$. -/
 theorem isExpander_iff_isSpectralBound (lam : ℝ) :
     S.IsExpander lam ↔ IsSpectralBound S.cayleyMatrix (lam * r) := by
   refine forall_congr' fun x => imp_congr_right fun _ => ?_
@@ -215,9 +247,10 @@ theorem isExpander_iff_isSpectralBound (lam : ℝ) :
 
 variable {S}
 
-/-- **Expander mixing lemma for one set.** If the Cayley graph of `S` is a `λ`-expander with
-`λ ≥ 0`, then for every `R ⊆ G`,
-$\sum_{g \in R} \#\{i : g_i g \in R\} \le r \lvert R\rvert^2 / \lvert G\rvert
+/-- **Expander mixing lemma for one set.** Let $G$ be a finite group and $(g_i)_{i < r}$ a labelled
+symmetric generating family of $G$ that is a $\lambda$-expander, with $\lambda \ge 0$. Then for
+every $R \subseteq G$,
+$\sum_{g \in R} \#\{i < r : g_i g \in R\} \le r \lvert R\rvert^2 / \lvert G\rvert
 + \lambda r \lvert R\rvert$. -/
 theorem IsExpander.sum_card_gen_mul_mem_le {lam : ℝ} (hS : S.IsExpander lam) (hlam : 0 ≤ lam)
     (R : Finset G) :
