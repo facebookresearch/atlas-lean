@@ -2,7 +2,7 @@
 
 Let $A$ be a [noetherian adic ring](../../../RingTheory/local-rings/adic-completion/adically-complete-module.md), $I$ an ideal of definition of $A$,
 $Y = \operatorname{Spec} A$, $Y' = \operatorname{Spec}(A/I)$ and
-$\hat Y = \operatorname{Spf} A$. Let $f : X \to Y$ be separated and of finite type,
+$\hat Y = \operatorname{Spf} A$. Let $f : X \to Y$ be of finite type,
 $h : Z \to Y$ a morphism of finite type and $g : Z \to X$ a proper
 $Y$-morphism. Put $X' = f^{-1}(Y')$ and $Z' = h^{-1}(Y')$. Let
 $\hat X = X_{/X'}$ and $\hat Z = Z_{/Z'}$ be the formal completions and
@@ -25,6 +25,13 @@ $\mathcal O_{\hat X}$-module.
 ## Proof depends on
 
 - [First comparison theorem for coherent cohomology and completion](first-comparison-theorem-for-coherent-cohomology-and-completion.md)
+
+## Expansion
+
+1. Define formal schemes (EGA I, chapter I, §10).
+2. Define the formal spectrum $\operatorname{Spf} A$ of a noetherian adic ring $A$ (EGA I, 10.1.2).
+3. Define formal completion along a closed subset (EGA I, 10.8).
+4. Define coherent modules on formal schemes (EGA I, chapter I, §10).
 
 ## Sources
 

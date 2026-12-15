@@ -26,8 +26,12 @@ $\mathcal F'$ is algebraizable.
 
 ## Expansion
 
-- Prove that if $h : T \to Y$ is proper and $V \subseteq T$ is an open subset
-containing $h^{-1}(Y')$, then $V = T$ (EGA III, Lemme (5.1.3.1), p. 150).
+1. Define formal schemes (EGA I, chapter I, §10).
+2. Define the formal spectrum $\operatorname{Spf} A$ of a noetherian adic ring $A$ (EGA I, 10.1.2).
+3. Define formal completion along a closed subset (EGA I, 10.8).
+4. Define coherent modules on formal schemes (EGA I, chapter I, §10).
+5. Define quasi-projective morphisms (EGA II, 5.3).
+6. Prove that if $h : T \to Y$ is proper and $V \subseteq T$ is an open subset containing $h^{-1}(Y')$, then $V = T$ (EGA III, Lemme (5.1.3.1), p. 150).
 
 ## Sources
 

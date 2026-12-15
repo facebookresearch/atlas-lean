@@ -49,8 +49,7 @@ $$
 the comparison map for the canonical morphisms of ringed spaces.
 
 Then $R^n\hat f_*(\hat{\mathcal F})$ is a coherent $\mathcal O_{\hat Y}$-module,
-and $\varphi_n$, $\psi_n$ and $\rho_n$ are topological isomorphisms. The
-comparison triangle satisfies $\varphi_n = \psi_n \circ \rho_n$.
+and $\varphi_n$, $\psi_n$ and $\rho_n$ are topological isomorphisms.
 
 ## Depends on
 
@@ -64,14 +63,11 @@ None.
 
 1. Define formal schemes (EGA I, chapter I, §10).
 2. Define formal completion along a closed subset (EGA I, 10.8).
-3. Define coherent modules on formal schemes and their completion (EGA I,
-   10.8.4 and 10.8.8).
-4. Prove that when $Y = \operatorname{Spec} A$ with $A$ noetherian and $\mathcal J$ is the ideal sheaf of an ideal $\mathfrak I$ of $A$, the canonical maps
-   $(H^n(X, \mathcal F))^{\wedge} \to \varprojlim_k H^n(X, \mathcal F_k)$ and
-   $H^n(\hat X, \hat{\mathcal F}) \to \varprojlim_k H^n(X, \mathcal F_k)$ are isomorphisms, the
-   first completion being for the $\mathfrak I$-preadic topology (EGA III, Corollaire (4.1.7), p. 125).
-5. Prove that $R^n f_*\mathcal F$ is a coherent $\mathcal O_Y$-module for $f$ proper and
-   $\mathcal F$ coherent (EGA III, Théorème (3.2.1)).
+3. Define coherent modules on formal schemes (EGA I, chapter I, §10).
+4. Define the completion $\hat{\mathcal F}$ of a coherent $\mathcal O_X$-module along a closed subset (EGA I, 10.8.4 and 10.8.8).
+5. Prove that when $Y = \operatorname{Spec} A$ with $A$ noetherian and $\mathcal J$ is the ideal sheaf of an ideal $\mathfrak I$ of $A$, the canonical maps $(H^n(X, \mathcal F))^{\wedge} \to \varprojlim_k H^n(X, \mathcal F_k)$ and $H^n(\hat X, \hat{\mathcal F}) \to \varprojlim_k H^n(X, \mathcal F_k)$ are isomorphisms, the first completion being for the $\mathfrak I$-preadic topology (EGA III, Corollaire (4.1.7), p. 125).
+6. Prove that $R^n f_*\mathcal F$ is a coherent $\mathcal O_Y$-module for $f$ proper and $\mathcal F$ coherent (EGA III, Théorème (3.2.1)).
+7. Prove that the diagram (4.1.4.2) commutes, that is, $\varphi_n = \psi_n \circ \rho_n$ (EGA III, (4.1.4), p. 124).
 
 ## Sources
 

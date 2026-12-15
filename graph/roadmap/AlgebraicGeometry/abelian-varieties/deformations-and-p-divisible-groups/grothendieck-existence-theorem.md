@@ -58,10 +58,9 @@ identities between them, and does not by itself give smoothness.
 ## Expansion
 
 1. Define formal schemes (EGA I, chapter I, §10).
-2. Define formal completion along the closed fibre using the
-   [adic thickenings of a scheme over an affine base](../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/adic-thickenings-of-a-scheme-over-an-affine-base/adic-thickening.md)
-   (EGA I, 10.8).
+2. Define formal completion along the closed fibre using the [adic thickenings of a scheme over an affine base](../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/adic-thickenings-of-a-scheme-over-an-affine-base/adic-thickening.md) (EGA I, 10.8).
 3. Define coherent modules on formal schemes (EGA I, chapter I, §10).
+4. Define proper morphisms of formal schemes (EGA III, (3.4.1)).
 
 ## Sources
 

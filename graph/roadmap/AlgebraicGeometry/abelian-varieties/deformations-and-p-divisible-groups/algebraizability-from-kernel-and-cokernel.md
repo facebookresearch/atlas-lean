@@ -2,7 +2,7 @@
 
 Let $A$ be a [noetherian adic ring](../../../RingTheory/local-rings/adic-completion/adically-complete-module.md), $I$ an ideal of definition of $A$,
 $Y = \operatorname{Spec} A$, $Y' = \operatorname{Spec}(A/I)$ and
-$\hat Y = \operatorname{Spf} A$. Let $f : X \to Y$ be separated and of finite type,
+$\hat Y = \operatorname{Spf} A$. Let $f : X \to Y$ be of finite type,
 $X' = f^{-1}(Y')$ and $\hat X = X_{/X'}$ the formal completion of $X$ along
 $X'$.
 
@@ -26,7 +26,11 @@ algebraizable.
 
 ## Expansion
 
-- Prove that the kernel, image and cokernel of a homomorphism between algebraizable coherent $\mathcal O_{\hat X}$-modules are algebraizable (EGA III, Lemme (5.2.2), p. 151).
+1. Define formal schemes (EGA I, chapter I, §10).
+2. Define the formal spectrum $\operatorname{Spf} A$ of a noetherian adic ring $A$ (EGA I, 10.1.2).
+3. Define formal completion along a closed subset (EGA I, 10.8).
+4. Define coherent modules on formal schemes (EGA I, chapter I, §10).
+5. Prove that the kernel, image and cokernel of a homomorphism between algebraizable coherent $\mathcal O_{\hat X}$-modules are algebraizable (EGA III, Lemme (5.2.2), p. 151).
 
 ## Sources
 

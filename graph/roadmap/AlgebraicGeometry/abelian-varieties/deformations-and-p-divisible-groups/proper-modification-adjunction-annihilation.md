@@ -32,7 +32,10 @@ None.
 
 ## Expansion
 
-- Prove that for coherent $\mathcal O_X$-modules $\mathcal F$ and $\mathcal G$ whose supports meet in a set proper over the base, completion $\operatorname{Hom}_{\mathcal O_X}(\mathcal F, \mathcal G) \to \operatorname{Hom}_{\mathcal O_{\hat X}}(\hat{\mathcal F}, \hat{\mathcal G})$ is bijective (EGA III, Corollaire (5.1.3), p. 149).
+1. Define formal schemes (EGA I, chapter I, §10).
+2. Define formal completion along a closed subset (EGA I, 10.8).
+3. Define coherent modules on formal schemes (EGA I, chapter I, §10).
+4. Prove that when $X = \operatorname{Spec} B$ for a noetherian adic ring $B$ and $X' = V(\mathfrak K)$ for an ideal of definition $\mathfrak K$ of $B$, completion $\operatorname{Hom}_{\mathcal O_X}(\mathcal F, \mathcal G) \to \operatorname{Hom}_{\mathcal O_{\hat X}}(\hat{\mathcal F}, \hat{\mathcal G})$ is bijective for coherent $\mathcal O_X$-modules $\mathcal F$ and $\mathcal G$ (EGA III, Corollaire (5.1.3), p. 149).
 
 ## Sources
 
