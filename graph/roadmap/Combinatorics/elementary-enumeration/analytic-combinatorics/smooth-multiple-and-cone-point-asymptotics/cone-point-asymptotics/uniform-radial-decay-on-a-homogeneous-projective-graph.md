@@ -1,20 +1,20 @@
 # Uniform radial decay on a homogeneous projective graph
 
-Let $d\ge1$ and $\rho>0$. Let $\eta:\mathbb{R}^d\setminus\{0\}\to\mathbb{R}^d$ be continuously differentiable and positively homogeneous of degree one, let $S$ be a compact subset of the unit sphere that is a finite union of oriented, continuously differentiable $(d-1)$-dimensional pieces, and set
+Let $d\ge1$ and $\rho>0$. Let $\eta:\mathbb{R}^d\setminus\{0\}\to\mathbb{R}^d$ be smooth and positively homogeneous of degree one, and set
 
 $$
 \Gamma_\rho
 =
-\left\{\eta(t\omega)+it\omega:0<t<\rho,\ \omega\in S\right\}.
+\left\{\eta(y)+iy:0<\|y\|<\rho\right\}.
 $$
 
-Give $\Gamma_\rho$ the orientation induced by increasing $t$ followed by the given orientation of $S$. Let $U$ be a set of unit vectors in $\mathbb{R}^d$. Suppose there is a constant $c>0$ such that
+Give $\Gamma_\rho$ the orientation induced by $y$. Let $S^{d-1}$ be the unit sphere with its outward boundary orientation, and let $U$ be a set of unit vectors in $\mathbb{R}^d$. Suppose there is a constant $c>0$ such that
 
 $$
 s\mathbin{\cdot}\eta(\omega)\ge c
 $$
 
-for every $s\in U$ and $\omega\in S$. Let $\beta\in\mathbb{R}$ satisfy $\beta+d>0$, and let $\phi$ be a measurable amplitude on $\Gamma_\rho$ such that $|\phi(z)|\le C\|z\|^\beta$ for some constant $C>0$.
+for every $s\in U$ and $\omega\in S^{d-1}$. Let $\beta\in\mathbb{R}$ satisfy $\beta+d>0$, and let $\phi$ be a measurable amplitude on $\Gamma_\rho$ such that $|\phi(z)|\le C\|z\|^\beta$ for some constant $C>0$.
 
 **Lemma.** For every real $R$ and every $s\in U$, the integral
 
