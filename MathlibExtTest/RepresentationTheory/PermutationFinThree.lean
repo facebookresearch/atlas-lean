@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.RepresentationTheory.PermutationFinThree
+public import MathlibExt.RepresentationTheory.PermutationFinThree
 
 /-!
 # Concrete tests for the real three-coordinate permutation representation
