@@ -28,9 +28,8 @@ posteriori estimate minimizes, and the profiled translation `μ_B`.
 
 ## References
 
-* W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using sparse
-  graphical models*, BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-  Eqs. (2)–(11), https://doi.org/10.1186/s12859-014-0421-z.
+* [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using sparse
+  graphical models* (Methods, "Objective function", Eqs. (2)–(11))][cheng2015groupwise]
 -/
 
 @[expose] public section
@@ -45,10 +44,10 @@ genes and `H` confounders: the SNP-to-group coefficients `A`, the group-to-gene 
 vector `μB` and the noise scales `σ₁`, `σ₂`, whose squares are the variances of the two noise
 vectors.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-after Eqs. (2)–(3), https://doi.org/10.1186/s12859-014-0421-z. The source's translation
-vector `μ_A` of the hidden groups is `0`, as the source sets it after Eq. (7). -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", after Eqs. (2)–(3))][cheng2015groupwise].
+The source's translation vector `μ_A` of the hidden groups is `0`, as the source sets it after
+Eq. (7). -/
 structure Parameters (K M N H : ℕ) where
   /-- The SNP-to-group coefficient matrix. -/
   A : Matrix (Fin M) (Fin K) ℝ
@@ -70,9 +69,9 @@ variable {K M N H : ℕ}
 /-- **Hidden group variables.** For genotypes `x` and noise `ε₁`, the hidden group vector
 `y = A x + ε₁`.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-Eq. (4) with `μ_A = 0`, https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", Eq. (4))][cheng2015groupwise], with
+`μ_A = 0`. -/
 def hiddenGroups (p : Parameters K M N H) (x : Fin K → ℝ) (ε₁ : EuclideanSpace ℝ (Fin M)) :
     EuclideanSpace ℝ (Fin M) :=
   toLp 2 (p.A *ᵥ x) + ε₁
@@ -81,9 +80,8 @@ def hiddenGroups (p : Parameters K M N H) (x : Fin K → ℝ) (ε₁ : Euclidean
 expression noise `ε₂`, the expression vector `z = B y + C x + W s + μ_B + ε₂`, where
 `y = A x + ε₁` is the hidden group vector.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-Eq. (5), https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", Eq. (5))][cheng2015groupwise]. -/
 def expression (p : Parameters K M N H) (x : Fin K → ℝ) (ε₁ : EuclideanSpace ℝ (Fin M))
     (s : EuclideanSpace ℝ (Fin H)) (ε₂ : EuclideanSpace ℝ (Fin N)) :
     EuclideanSpace ℝ (Fin N) :=
@@ -91,19 +89,18 @@ def expression (p : Parameters K M N H) (x : Fin K → ℝ) (ε₁ : EuclideanSp
 
 /-- **Mean of the expression levels.** For genotypes `x`, the vector `B A x + C x + μ_B`.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function", the
-law of `z` given `x` after Eq. (7) with `μ_A = 0`, https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", after Eq. (7))][cheng2015groupwise], the
+mean of the law of `z` given `x`, with `μ_A = 0`. -/
 def expressionMean (p : Parameters K M N H) (x : Fin K → ℝ) : EuclideanSpace ℝ (Fin N) :=
   toLp 2 ((p.B * p.A) *ᵥ x + p.C *ᵥ x) + p.μB
 
 /-- **Covariance of the expression levels.** The matrix
 `Σ = σ₁² B Bᵀ + W Wᵀ + σ₂² I_N`.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function", the
-law of `z` given `x` after Eq. (7), and below Eq. (8),
-https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", after Eqs. (7)
+and (8))][cheng2015groupwise], the covariance of the law of `z` given `x`. -/
 def expressionCovariance (p : Parameters K M N H) : Matrix (Fin N) (Fin N) ℝ :=
   p.σ₁ ^ 2 • (p.B * p.Bᵀ) + p.W * p.Wᵀ + p.σ₂ ^ 2 • (1 : Matrix (Fin N) (Fin N) ℝ)
 
@@ -112,22 +109,21 @@ def expressionCovariance (p : Parameters K M N H) : Matrix (Fin N) (Fin N) ℝ :
 multivariate Gaussian density and `Σ` is `expressionCovariance p`. The density is `0` when `Σ`
 is not positive definite, and then `Real.log 0 = 0`.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-Eq. (8), https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", Eq. (8))][cheng2015groupwise]. -/
 noncomputable def negLogLikelihood (p : Parameters K M N H) {D : ℕ} (x : Fin D → Fin K → ℝ)
     (z : Fin D → EuclideanSpace ℝ (Fin N)) : ℝ :=
   -∑ d, Real.log (MetaMathlibExt.multivariateGaussianPDFReal (expressionMean p (x d))
     (expressionCovariance p) (z d))
 
-/-- **Laplace prior of the coefficients.** The product of the `Laplace(0, 1/λ)` densities of
-the entries of `A`, the `Laplace(0, 1/γ)` densities of the entries of `B` and the
-`Laplace(0, 1/α)` densities of the entries of `C`, at the coefficients of `p`.
+/-- **Laplace prior of the coefficients.** For the prior precisions `lam`, `γ` and `α` (the
+source's `λ`, `γ` and `α`), the product of the `Laplace(0, 1/lam)` densities of the entries of
+`A`, the `Laplace(0, 1/γ)` densities of the entries of `B` and the `Laplace(0, 1/α)` densities of
+the entries of `C`, at the coefficients of `p`.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function", the
-priors before Eq. (4) and the prior factor of Eq. (9),
-https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", before Eq. (4),
+and Eq. (9))][cheng2015groupwise], the priors of the entries and the prior factor of Eq. (9). -/
 noncomputable def prior (lam γ α : ℝ) (p : Parameters K M N H) : ℝ :=
   (∏ i, ∏ j, laplacePDFReal 0 lam⁻¹ (p.A i j)) * (∏ i, ∏ j, laplacePDFReal 0 γ⁻¹ (p.B i j)) *
     ∏ i, ∏ j, laplacePDFReal 0 α⁻¹ (p.C i j)
@@ -137,22 +133,21 @@ over the samples of the logarithm of the Gaussian density of `z d` times the Lap
 the coefficients, with the prior precisions `lam`, `γ` and `α`. As in the source's Eq. (9), the
 prior enters once for every sample.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-Eq. (9) and the maximized objective before Eq. (10),
-https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", Eq. (9)
+and before Eq. (10))][cheng2015groupwise]. -/
 noncomputable def logPosterior (lam γ α : ℝ) (p : Parameters K M N H) {D : ℕ}
     (x : Fin D → Fin K → ℝ) (z : Fin D → EuclideanSpace ℝ (Fin N)) : ℝ :=
   ∑ d, Real.log
     (MetaMathlibExt.multivariateGaussianPDFReal (expressionMean p (x d))
       (expressionCovariance p) (z d) * prior lam γ α p)
 
-/-- **`ℓ₁`-penalized objective.** For `D` samples, the negative log-likelihood plus
-`D (λ ‖A‖₁ + γ ‖B‖₁ + α ‖C‖₁)`, where `‖·‖₁` is the sum of the absolute values of the entries.
+/-- **`ℓ₁`-penalized objective.** For `D` samples and the prior precisions `lam`, `γ` and `α`,
+the negative log-likelihood plus `D (lam ‖A‖₁ + γ ‖B‖₁ + α ‖C‖₁)`, where `‖·‖₁` is the sum of the
+absolute values of the entries.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-Eq. (10), https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", Eq. (10))][cheng2015groupwise]. -/
 noncomputable def objective (lam γ α : ℝ) (p : Parameters K M N H) {D : ℕ}
     (x : Fin D → Fin K → ℝ) (z : Fin D → EuclideanSpace ℝ (Fin N)) : ℝ :=
   negLogLikelihood p x z +
@@ -165,10 +160,9 @@ noncomputable def objective (lam γ α : ℝ) (p : Parameters K M N H) {D : ℕ}
 and covariance `σ₁² B Bᵀ + W Wᵀ + σ₂² I_N`. The source does not state the independence of `ε₁`,
 `s` and `ε₂`; its derivation of the law uses it.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-Eqs. (4)–(7) and the law of `z` given `x` after Eq. (7), with `μ_A = 0`,
-https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", Eqs. (4)–(7)
+and after Eq. (7))][cheng2015groupwise], the law of `z` given `x`, with `μ_A = 0`. -/
 theorem_wanted hasLaw_expression (p : Parameters K M N H) (x : Fin K → ℝ)
     {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {ε₁ : Ω → EuclideanSpace ℝ (Fin M)} {s : Ω → EuclideanSpace ℝ (Fin H)}
@@ -193,14 +187,16 @@ positive definite. Then, for every parameter in `S`:
 3. it maximizes the log posterior over `S` exactly when it minimizes the `ℓ₁`-penalized
    objective over `S`.
 
-The prior is the product of the entrywise Laplace densities. The source's Eq. (9) writes their
-normalizing factors `λ / 2`, `γ / 2` and `α / 2` once instead of once per entry; the constant of
-item 2 counts one per entry. The source does not prove item 2's constant, which does not change
-the maximizers.
+As in the source's Eq. (9), the log posterior takes the logarithm of the Gaussian density times
+the prior for each sample and sums over the samples, so the prior enters once for every sample;
+the penalty of the `ℓ₁`-penalized objective and the constant of item 2 therefore carry the factor
+`D`. The prior is the product of the entrywise Laplace densities. The source's Eq. (9) writes
+their normalizing factors `λ / 2`, `γ / 2` and `α / 2` (here `lam / 2`, `γ / 2` and `α / 2`) once
+instead of once per entry; the constant of item 2 counts one per entry. The source does not write
+item 2's constant, which does not change the maximizers.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function",
-Eqs. (8)–(10), https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", Eqs. (8)–(10))][cheng2015groupwise]. -/
 theorem_wanted mapEstimate_minimizes_objective {D : ℕ} (lam γ α : ℝ)
     (hlam : 0 < lam) (hγ : 0 < γ) (hα : 0 < α)
     (x : Fin D → Fin K → ℝ) (z : Fin D → EuclideanSpace ℝ (Fin N))
@@ -227,9 +223,9 @@ vectors, and the minimum is
 `D N / 2 · log (2π) + D / 2 · log det Σ + 1/2 ∑_d v_dᵀ Σ⁻¹ v_d`, where
 `v_d = z d - z̄ - (B A + C) (x d - x̄)`.
 
-Source: W. Cheng, Y. Shi, X. Zhang and W. Wang, "Fast and robust group-wise eQTL mapping using
-sparse graphical models", BMC Bioinformatics 16 (2015), 2, Methods, "Objective function", the
-expression of `μ_B` after Eq. (10) and Eq. (11), https://doi.org/10.1186/s12859-014-0421-z. -/
+Source: [W. Cheng, Y. Shi, X. Zhang and W. Wang, *Fast and robust group-wise eQTL mapping using
+sparse graphical models* (Methods, "Objective function", after Eq. (10),
+and Eq. (11))][cheng2015groupwise], the expression of `μ_B` and the profiled loss. -/
 theorem_wanted profiled_negLogLikelihood {D : ℕ} (p : Parameters K M N H)
     (hcov : (expressionCovariance p).PosDef) (x : Fin D → Fin K → ℝ)
     (z : Fin D → EuclideanSpace ℝ (Fin N)) :
