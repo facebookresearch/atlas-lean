@@ -230,7 +230,18 @@ diffusion matrix `σZ`; the capital growth shifter `ζK` and the two-dimensional
 damage loading `ζD`, both functions of the forcing; and the drift `μζD` and
 diffusion `σζD` of the process `ζ_D(Z)`, so that
 `dζ_D(Z) = μζD(Z) dt + σζD(Z) dW`, which is the form the source's damage
-equation uses it in. -/
+equation uses it in.
+
+`μζD` and `σζD` are data here, as the source writes `dζ_D(Z_t)` without
+expanding it: nothing in this structure ties them to `ζD`, `μZ` and `σZ`, so a
+model may carry a damage equation that Itô's lemma would not give from
+`log D = Γ(βF) + ζ_D(Z)·(F, 1)`. Tying them would read
+`σζD(z) = (∂ζ_D/∂z)(z) σ_Z(z)` and
+`μζD(z) = (∂ζ_D/∂z)(z) μ_Z(z) + ½ trace[σ_Z(z)' (∂²ζ_D/∂z∂z')(z) σ_Z(z)]`, for a
+twice continuously differentiable `ζD`. In the same way, `Γ` enters the drift of
+`log D` only through `deriv Γ`, which is zero wherever `Γ` is not
+differentiable, so a model whose `Γ` is not differentiable at the point in
+question carries no `[∇Γ]` term there. -/
 structure Model (m dZ : ℕ) where
   /-- The scalar parameters of the model. -/
   P : Params m
