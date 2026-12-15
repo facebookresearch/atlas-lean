@@ -1,26 +1,27 @@
 # Evaluating rational functions at a point
 
-A fraction can have a denominator that vanishes at a point even though the rational function is regular there. Reduce the numerator and denominator first, then test the denominator. At a genuine pole, ordinary evaluation is undefined; the total evaluation used below returns zero. Its arithmetic laws are stated where both input functions are regular.
+Let $K$ and $L$ be fields, $\varphi:K\to L$ a unital field homomorphism and $a\in L$. For $P\in K[X]$ write $P_\varphi(a)$ for substitution of $a$ after applying $\varphi$ to every coefficient. For $r\in K(X)$ take its normalized numerator $N_r$ and monic denominator $D_r$ in lowest terms. The **total evaluation** of $r$ at $a$ is
 
-## Preparing a rational function for evaluation
+$$E_{\varphi,a}(r)=N_{r,\varphi}(a)/D_{r,\varphi}(a).$$
 
-- [The normalized numerator and denominator are coprime](coprime-representatives.md)
-- [The reduced denominator divides the original denominator](reducing-a-denominator.md)
+Here the quotient in $L$ uses $u/0=0$. If the reduced denominator vanishes, this assigns a value by convention; it is not an ordinary value of the rational function at that pole.
+
+## Idea
+
+A rational function is represented by many fractions. Reducing to its chosen coprime numerator and denominator separates evaluation from the question of which denominator conditions justify a sum or product rule.
+
+Related reading: [The extension degree given by a reduced rational function](../luroth-and-rational-function-fields/extension-degree.md).
+
+## Statements
+
 - [Point evaluation using a reduced fraction](evaluation.md)
-- [Evaluation of elements mapped through a polynomial ring](polynomial-specialization.md)
-
-## Addition and multiplication
-
-- [The reduced denominator of a sum divides the product of the denominators](denominator-of-a-sum.md)
-- [Evaluation of a sum at a common regular point](evaluating-a-sum.md)
-- [The reduced denominator of a product divides the product of the denominators](denominator-of-a-product.md)
-- [Evaluation of a product at a common regular point](evaluating-a-product.md)
-
-## Related results
-
-- [The extension degree given by a reduced rational function](https://github.com/facebookresearch/atlas-lean/blob/26335d3676db5d338a305b7cf88c69d9c0fad60d/graph/roadmap/FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/extension-degree.md)
-- [The degree valuation at infinity](https://github.com/facebookresearch/atlas-lean/blob/3c5a878b7e7c4faab033d268b581a766df67d424/graph/roadmap/RingTheory/valuation-rings/valuation-at-infinity-of-a-rational-function/degree-valuation.md)
-- [Partial fractions for two coprime monic denominators](https://github.com/facebookresearch/atlas-lean/blob/3add838d4497a5f4cf157e4dbb5f1496dfafbe25/graph/roadmap/Algebra/polynomials/partial-fraction-decomposition/two-coprime-denominators.md)
+- [The normalized numerator and denominator are coprime](coprime-representatives.md) — specifies the reduced representatives used for evaluation.
+- [The reduced denominator divides the original denominator](reducing-a-denominator.md) — compares the chosen denominator with that of a given representative.
+- [Evaluation of elements mapped through a polynomial ring](polynomial-specialization.md) — recovers ordinary polynomial evaluation.
+- [The reduced denominator of a sum divides the product of the denominators](denominator-of-a-sum.md) — controls the denominator needed for the sum rule.
+- [Evaluation of a sum at a common regular point](evaluating-a-sum.md) — states when evaluation respects addition.
+- [The reduced denominator of a product divides the product of the denominators](denominator-of-a-product.md) — controls the denominator needed for the product rule.
+- [Evaluation of a product at a common regular point](evaluating-a-product.md) — states when evaluation respects multiplication.
 
 ## Sources
 
