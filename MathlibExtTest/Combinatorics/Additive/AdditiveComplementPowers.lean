@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Combinatorics.AdditiveComplementPowers
+import MathlibExt.Combinatorics.Additive.AdditiveComplementPowers
 import Mathlib.Tactic.NormNum
 
 /-! # Additive complements of the 256-th powers: the numerical parameters
