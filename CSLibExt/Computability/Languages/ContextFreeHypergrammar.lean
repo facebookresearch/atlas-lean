@@ -99,7 +99,8 @@ order, under the empty assignment. -/
 public def derives {T : Type*} (G : CFHG T) (L : Language T) : Prop :=
   sat G L (List.ofFn G.quants) []
 
-/-- The hyperlanguage of `G`: the set of nonempty languages that `G` derives.
+/-- **Hyperlanguage of a hypergrammar.**
+The hyperlanguage of `G`: the set of nonempty languages that `G` derives.
 The empty language is excluded, since a condition beginning with `∀` holds
 for it vacuously. -/
 public def hyperlanguage {T : Type*} (G : CFHG T) : Hyperlanguage T :=

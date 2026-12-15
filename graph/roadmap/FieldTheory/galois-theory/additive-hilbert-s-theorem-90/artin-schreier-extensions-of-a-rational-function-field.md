@@ -16,4 +16,4 @@ Let $F$ be a field of prime characteristic $p$ and $t$ transcendental over $F$. 
 
 ## Sources
 
-- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, Example 5.16, p. 15: the rational-root and degree argument for the parameter $t$ and its stated extension to polynomials of degrees 1 through $p-1$.
+- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Example 5.16, p. 15: the rational-root and degree argument for the parameter $t$ and its stated extension to polynomials of degrees 1 through $p-1$.
