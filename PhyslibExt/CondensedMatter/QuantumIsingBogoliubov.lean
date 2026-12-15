@@ -97,7 +97,10 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 negative real number equal to π.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here. -/
+(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here.
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
+arbitrary real J,h and the zero/negative-axis charts are extended here. -/
 noncomputable def mixingCos (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.cos ((bandVector J h odd k).arg / 2)
 
@@ -107,7 +110,10 @@ t_q = 1 for odd spin parity and exp(iπ/N) for even spin parity, and w_k = 2(h�
 Lean uses arg(0)=0 and negative-real arg=π.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here. -/
+(§3, (56), p. 15)][mbeng2024quantumIsing]. The zero and negative-axis charts are included here.
+
+The source uses even lengths, J > 0 and the nonsingular chart (56). Odd lengths,
+arbitrary real J,h and the zero/negative-axis charts are extended here. -/
 noncomputable def mixingSin (J h : ℝ) (odd : Bool) (k : ZMod N) : ℝ :=
   Real.sin ((bandVector J h odd k).arg / 2)
 
