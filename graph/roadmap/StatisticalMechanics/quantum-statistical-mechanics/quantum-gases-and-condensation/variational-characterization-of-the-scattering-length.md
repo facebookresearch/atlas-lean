@@ -20,7 +20,7 @@ $$
     and the minimum value of $\mathcal{E}_R$ is $4\pi a / (1 - a/R)$.
 3. For all $0 < r \le R$, $f_0(r) \ge f_0^{\mathrm{asymp}}(r)$, and $f_0$ is nondecreasing on $(0, R]$.
 
-The source states parts 1 and 2 in dimension $n \ge 1$ for potentials whose negative part satisfies an integrability condition and has no negative-energy bound states, which holds when $v \ge 0$. With $\mu = \hbar^2/(2m)$ it writes the energy with $\mu |\nabla \varphi|^2$, the equation as $-\mu \Delta \varphi_0 + \tfrac{1}{2} v \varphi_0 = 0$, and the minimum in dimension $3$ as $4\pi\mu a/(1 - a/R)$. Part 3 is its Lemma C.2 (A) and (B), stated for nonnegative $v$. In these units the scattering equation is the one that defines the [scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) on the Fournais–Solovej page.
+The source states parts 1 and 2 in dimension $n \ge 1$ for potentials whose negative part satisfies an integrability condition and has no negative-energy bound states, which holds when $v \ge 0$. With $\mu = \hbar^2/(2m)$ it writes the energy with $\mu |\nabla \varphi|^2$, the equation as $-\mu \Delta \varphi_0 + \tfrac{1}{2} v \varphi_0 = 0$, and the minimum in dimension $3$ as $4\pi\mu a/(1 - a/R)$. The number $a$ does not depend on $R$: by the source's Remark 1 after Theorem C.1, there is one function $F_0$ on $(0, \infty)$ with $f_0(r) = F_0(r)/F_0(R)$ for every $R > R_0$. Part 3 is its Lemma C.2 (A) and (B), stated for nonnegative $v$. In these units the scattering equation is the one that defines the [scattering length](../../../Analysis/operator-theory/spectral-theory/ground-state-energy-of-dilute-bose-gases/a.md) on the Fournais–Solovej page.
 
 ## Depends on
 
