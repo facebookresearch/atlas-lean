@@ -30,7 +30,7 @@ In particular, three parallel lines with irrational spacing ratio $(\lambda_3 - 
 
 ## Expansion
 
-- Prove that every nonzero entire function $F \colon \mathbb{C} \to \mathbb{C}$ with a zero of order $m$ at $0$ factors as $F(z) = z^m e^{f(z)} P(z)$ where $f$ is entire and $P$ is a canonical product over the remaining zeros of $F$ (used without proof in Liehr 2024, Section 3, proof of Theorem 1.1).
+- Prove that every nonzero entire function $F \colon \mathbb{C} \to \mathbb{C}$ with a zero of order $m$ at $0$ factors as $F(z) = z^m e^{f(z)} P(z)$ where $f$ is entire and $P$ is a Weierstrass product of elementary factors over the remaining zeros of $F$ (used without proof in Liehr 2024, Section 3, proof of Theorem 1.1).
 
 ## Sources
 
