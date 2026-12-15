@@ -22,7 +22,8 @@ For a Krull valuation `v` on a field `K` with value group `Γ_v` and valuation r
 prime ideals of `O_v` are in order-reversing bijection with the convex subgroups of `Γ_v`, by
 `p ↦ Δ_p`, and with the valuation overrings of `O_v`, by `p ↦ (O_v)_p`, whose value group is
 `Γ_v / Δ_p`; convex subgroups and valuation overrings therefore correspond order-preservingly.
-The rank of `v` is the order type of the set of nonzero prime ideals of `O_v`, whose
+The rank of `v` is the order type of the set of nonzero prime ideals of `O_v`, which the
+correspondence reverses into the order type of the proper convex subgroups of `Γ_v`; its
 cardinality is the Krull dimension of `O_v`, and `v` has rank one exactly when `Γ_v` is
 nontrivial and Archimedean, equivalently embeds order-preservingly into `(ℝ, +)`.
 -/
@@ -87,7 +88,8 @@ the quotient map `Γ_v → Γ_v / Δ_p`. The quotient ordered group itself is no
 8. The Krull dimension of `O_v` (`ringKrullDim`, valued in `WithBot ℕ∞`) is the number of
 nonzero prime ideals of `O_v` (`ENat.card`, which is `⊤` when there are infinitely many). This
 is the page's rank of `v` in its cardinality form; the order type of the set of nonzero prime
-ideals, which the page gives as the definition of the rank, is not expressed here.
+ideals, which the page gives as the definition of the rank and which parts 1 to 3 reverse into
+the source's order type of the proper convex subgroups of `Γ_v`, is not expressed here.
 
 9. `v` has rank one, that is `O_v` has exactly one nonzero prime ideal, if and only if `Γ_v` is
 nontrivial and Archimedean (`Archimedean Γ`: for every `x : Γ` and every `y > 0` there is a
@@ -105,9 +107,10 @@ public in the publisher's preview of the chapter's first two pages: it defines a
 subgroup exactly as above; it defines the rank of an ordered abelian group as the order type of
 the collection of its proper convex subgroups, so that rank one says `{0}` is the only proper
 convex subgroup; it defines an Archimedean ordering in the form `Archimedean Γ` states; it
-records that an Archimedean ordered group has no nontrivial convex subgroup and that every
-subgroup of `(ℝ, +)` is Archimedean; and its Proposition 2.1.1 is that an ordered abelian group
-has rank one exactly when it is order-isomorphic to a nontrivial subgroup of `(ℝ, +)`. Parts 9
+records that an Archimedean ordered group has no nontrivial proper convex subgroup and that
+every subgroup of `(ℝ, +)` is Archimedean; and its Proposition 2.1.1 is that an ordered abelian
+group has rank one exactly when it is order-isomorphic to a nontrivial subgroup of `(ℝ, +)`
+with the ordering induced from `ℝ`. Parts 9
 and 10 are that material read through parts 1 to 3, which match the nonzero prime ideals of
 `O_v` with the proper convex subgroups of `Γ_v`; part 10 also covers the trivial group, where
 the zero homomorphism is strictly monotone, and takes an order-isomorphism onto a nontrivial
