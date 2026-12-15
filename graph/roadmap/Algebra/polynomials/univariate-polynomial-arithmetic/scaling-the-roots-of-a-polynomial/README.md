@@ -1,21 +1,24 @@
 # Scaling the roots of a polynomial
 
-Root scaling changes the coefficient of each power according to its distance from the leading term. The coefficient definition works even when the scale has no inverse.
+Let $R$ be a unital semiring, $p=\sum_i a_iX^i\in R[X]$ and $s\in R$. Put $d=\deg(p)$ when $p\ne0$ and $d=0$ otherwise. The polynomial obtained by **scaling the roots by $s$** is defined as
 
-## The transformed polynomial
+$$S_s(p)=\sum_{i\,\in\,\operatorname{supp}(p)}(a_i s^{d-i})X^i.$$
+
+Here the support consists of the indices of nonzero coefficients. The power of $s$ multiplies the coefficient on the right. This definition permits a noncommutative semiring and does not divide by $s$.
+
+## Idea
+
+The coefficient in degree $j$ is weighted by a power indexed from the leading term. A zero scale therefore deserves its own check; for a nonzero scale, evaluation exhibits what happens to the roots.
+
+## Statements
 
 - [Scaling a polynomial through its coefficients](coefficient-transformation.md)
-- [Root scaling preserves the degree](degree.md)
-- [Scaling by zero keeps the leading monomial](zero-scalar.md)
-- [Scaling a monic linear factor](linear-factor.md)
-
-## Values and roots
-
-- [Evaluating a scaled polynomial at a scaled argument](evaluation.md)
-- [Root multiplicity under a regular scaling factor](multiplicity.md)
-- [The multiset of roots after scaling by a unit](multiset-of-roots.md)
-
-For an application to a particular family, see [Scale Roots pseudo Jacobi](../../../not-yet-classified/real-rooted-extremal/scale-roots-pseudo-jacobi.md).
+- [Root scaling preserves the degree](degree.md) — checks that scaling preserves the degree.
+- [Scaling by zero keeps the leading monomial](zero-scalar.md) — explains the degenerate scale.
+- [Scaling a monic linear factor](linear-factor.md) — shows the effect on one root.
+- [Evaluating a scaled polynomial at a scaled argument](evaluation.md) — relates the two evaluation problems.
+- [Root multiplicity under a regular scaling factor](multiplicity.md) — records how repeated roots are counted.
+- [The multiset of roots after scaling by a unit](multiset-of-roots.md) — assembles the correspondence with multiplicities.
 
 ## Sources
 
