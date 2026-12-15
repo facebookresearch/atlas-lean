@@ -2,7 +2,7 @@
 
 Let $d\ge 1$, let $g>0$ be the acceleration of gravity, and set the surface-tension coefficient $\kappa=1$. Let $\eta(t,x)$ be the free-surface elevation and $\psi(t,x)$ the surface trace of the velocity potential in the [Zakharov–Craig–Sulem formulation](zakharov-craig-sulem-hamiltonian-formulation.md), with $x\in\mathbb{R}^d$. Use the fluid domain $\Omega_t$ of the [strip-separation condition](surface-strip-separation-condition.md). Let $G(\eta)$ be the [Dirichlet–Neumann operator](dirichlet-neumann-operator-for-fluid-domains.md), and let $H(\eta)$ be the [mean-curvature operator](mean-curvature-of-a-water-wave-surface.md). Write $\nabla_x=(\partial_{x_i})_{1\le i\le d}$, with Euclidean norm $|\cdot|$ and inner product $\cdot$.
 
-**Definition.** The Cauchy problem with initial data $(\eta_0,\psi_0)$ consists of the system
+The Cauchy problem with initial data $(\eta_0,\psi_0)$ consists of the system
 
 $$
 \begin{aligned}

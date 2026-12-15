@@ -2,7 +2,7 @@
 
 Fix $d\ge 1$, $g>0$, and $s>2+d/2$, and set the surface-tension coefficient to one. Here $H^r(\mathbb{R}^d)$ is the [Sobolev space of order $r$](../../../Analysis/function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md), and $C^0([0,T];X)$ denotes continuous functions from $[0,T]$ to a space $X$. Use the [water-wave Cauchy problem with unit surface tension](unit-surface-tension-water-wave-cauchy-problem.md) and the [domain condition $\mathbf{H_t}$](surface-strip-separation-condition.md).
 
-**Theorem.** Let
+Let
 
 $$
 (\eta_0,\psi_0)\in H^{s+1/2}(\mathbb{R}^d)\times H^s(\mathbb{R}^d)
@@ -31,16 +31,10 @@ satisfying $\mathbf{H_t}$ for every $t\in[0,T]$.
 - [Bony paradifferential calculus and Alinhac's good unknown](bony-paradifferential-calculus-and-good-unknown.md)
 - [Paralinearization of the Dirichlet–Neumann operator and water-wave system](paralinearization-of-dirichlet-neumann-and-water-waves.md)
 - [Uniqueness for water waves with unit surface tension](unit-surface-tension-water-wave-uniqueness.md)
-- Alazard–Burq–Zuily, in the version read: arXiv:0906.4406v1, Section 3, Lemma 3.25 and Proposition 3.24
-- Alazard–Burq–Zuily, in the version read: arXiv:0906.4406v1, Section 4, Proposition 4.8 and Corollary 4.9
-- Alazard–Burq–Zuily, in the version read: arXiv:0906.4406v1, Section 5, Proposition 5.2
-- Alazard–Burq–Zuily, in the version read: arXiv:0906.4406v1, Section 6, the five-step existence programme and Lemma 6.3
 
 ## Expansion
 
-State the approximate system (5.5) of the version read, its ODE local-solvability argument, and the uniform estimate of Proposition 5.2. Complete the Cauchy argument of Lemma 6.3, with its threshold $s'<s-3/2$, identification of the limit as a solution, and continuity in $H^{s+1/2}\times H^s$. State the result of D. Lannes, *Well-posedness of the water-waves equations*, J. Amer. Math. Soc. 18 (2005), 605–654, that Section 6 uses. Complete the proof of the [uniqueness lemma](unit-surface-tension-water-wave-uniqueness.md).
-
-State, with their proof dependencies, the proof ingredients of Sections 3–5: Theorem 3.12 of the version read, used in the proof of Lemma 3.25; the full symbols and remainder estimates of Proposition 3.24; the lower-order symbol corrections and operator equivalence in Proposition 4.8 and Corollary 4.9; and the proof of Proposition 5.2.
+- Define the symbol classes $\Sigma^m$ and the equivalence $\sim$ of paradifferential operators (Alazard–Burq–Zuily, Section 4).
 
 ## Sources
 

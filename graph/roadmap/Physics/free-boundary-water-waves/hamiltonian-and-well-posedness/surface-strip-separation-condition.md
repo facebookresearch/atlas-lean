@@ -8,7 +8,7 @@ $$
 \Omega_t=\Omega_{1,t}\cap\Omega_2.
 $$
 
-**Definition.** The domain satisfies condition $\mathbf{H_t}$ if $\Omega_2$ and $\Omega_t$ are connected and there exists $h>0$ such that
+The domain satisfies condition $\mathbf{H_t}$ if $\Omega_2$ and $\Omega_t$ are [connected](../../../Topology/general-topology/connectedness/connected-space.md) and there exists $h>0$ such that
 
 $$
 \{(x,y)\in\mathbb{R}^d\times\mathbb{R}:\eta(t,x)-h\le y\le\eta(t,x)\}\subset\Omega_2.
