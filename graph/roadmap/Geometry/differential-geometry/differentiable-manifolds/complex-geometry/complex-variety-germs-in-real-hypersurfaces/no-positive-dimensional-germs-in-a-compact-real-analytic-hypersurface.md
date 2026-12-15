@@ -14,10 +14,7 @@ If $M\subseteq\mathbb C^n$ is a compact real-analytic hypersurface, then at no $
 
 - [Extreme value theorem](../../../../../Topology/compactness/extreme-value-theorem/exists-is-max-on.md): if there are such germs, maximize distance from the origin on the closure of their base points in the compact hypersurface. The maximizing point need not initially be known to support a germ.
 - [A fixed neighborhood for complex variety germs in a real-analytic hypersurface](fixed-neighborhood-for-contained-varieties.md): the same neighborhood works for germs through points arbitrarily near that maximizing point. Take the positive-dimensional branch through the nearby point when applying the maximum principle.
-
-## Expansion
-
-Attach the support-plane maximum argument on a positive-dimensional complex variety from Corollary 6.8.6 and Figure 6.12, pp. 201–202, using the maximum principle of Exercise 6.7.10, p. 196.
+- [Maximum principle for subvarieties](maximum-principle-for-subvarieties.md)
 
 ## Sources
 
