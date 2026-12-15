@@ -4,7 +4,7 @@ Let $d\ge 1$ and let
 
 $$f(z)=\sum_{k\in\mathbb N^d} a_k z^k$$
 
-be a power series convergent on a neighbourhood of the origin. Assume that every $a_k$ is real and that all but finitely many $a_k$ are nonnegative. Let $D$ be its domain of absolute convergence, let the sum define a holomorphic function on $D$, and let $S$ be its singular set: a point belongs to $S$ when the function can be holomorphically continued to an open set having that point on its boundary, but cannot be continued to the point itself. For every $w\in S\cap(\mathbb C\setminus\{0\})^d$, the point $w$ lies on $\partial D$ if and only if $(|w_1|,\ldots,|w_d|)$ lies in $S\cap\partial D$.
+be a power series convergent on a neighbourhood of the origin. Assume that every $a_k$ is real and that all but finitely many $a_k$ are nonnegative. Let $D$ be its domain of absolute convergence, on which the sum is holomorphic, and let $S$ be its singular set: a point belongs to $S$ when the function can be holomorphically continued to an open set having that point on its boundary, but cannot be continued to the point itself. For every $w\in S\cap(\mathbb C\setminus\{0\})^d$, the point $w$ lies on $\partial D$ if and only if $(|w_1|,\ldots,|w_d|)$ lies in $S\cap\partial D$.
 
 ## Depends on
 
@@ -12,7 +12,8 @@ be a power series convergent on a neighbourhood of the origin. Assume that every
 
 ## Proof depends on
 
-- [Positive boundary points are singular for combinatorial power series](positive-boundary-singularity-for-combinatorial-power-series.md)
+- [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
+- [Positive boundary points are singular for power series with nonnegative coefficients](positive-boundary-singularity-for-nonnegative-power-series.md)
 
 ## Proof outline
 
