@@ -17,7 +17,7 @@ Then $f \circ g$ is a Möbius transformation of $\hat{\mathbb{C}}$, with coeffic
 
 ## Expansion
 
-Prove by applying [Matrix of a Möbius transformation on the projective line](matrix-of-a-mobius-transformation-on-the-projective-line.md) to $f$ and to $g$, using that the product of two invertible $2 \times 2$ matrices is invertible and that every invertible $2 \times 2$ matrix comes from a Möbius transformation.
+Prove that $f \circ g$ is the Möbius transformation with coefficient matrix $M_f M_g$.
 
 ## Sources
 
