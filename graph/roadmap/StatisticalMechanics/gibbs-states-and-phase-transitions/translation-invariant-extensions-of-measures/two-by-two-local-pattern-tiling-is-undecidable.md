@@ -16,5 +16,5 @@ Indeed, from a finite set of Wang tiles, take the tiles themselves as the alphab
 
 ## Sources
 
-- S. Goldstein, T. Kuna, J. L. Lebowitz and E. R. Speer, *Translation invariant extensions of finite volume measures*, Journal of Statistical Physics 166 (2017), 765–782, [doi:10.1007/s10955-016-1595-8](https://doi.org/10.1007/s10955-016-1595-8), Section 7, Theorem 18, p. 23; read as [arXiv:1508.04448v2](https://arxiv.org/abs/1508.04448v2). The paper attributes the result to Berger and states, citing Schlijper [30], that Berger's Wang-tile theorem implies the $2\times2$ local-pattern form above.
+- S. Goldstein, T. Kuna, J. L. Lebowitz and E. R. Speer, *Translation invariant extensions of finite volume measures*, Journal of Statistical Physics 166 (2017), 765–782, [doi:10.1007/s10955-016-1595-8](https://doi.org/10.1007/s10955-016-1595-8), Section 7, Theorem 18, p. 23 of [arXiv:1508.04448v2](https://arxiv.org/abs/1508.04448v2). The paper attributes the result to Berger and states, citing Schlijper [30], that Berger's Wang-tile theorem implies the $2\times2$ local-pattern form above.
 - A. G. Schlijper, *Tiling problems and undecidability in the cluster variation method*, Journal of Statistical Physics 50 (1988), 689–714, [doi:10.1007/BF01026496](https://doi.org/10.1007/BF01026496), cited as reference [30] by Goldstein et al.; not read directly.

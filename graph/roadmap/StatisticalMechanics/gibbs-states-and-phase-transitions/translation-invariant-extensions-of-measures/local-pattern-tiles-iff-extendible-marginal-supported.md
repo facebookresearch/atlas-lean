@@ -21,4 +21,4 @@ For the forward direction, $X_Y$ is a nonempty finite-type subshift and therefor
 
 ## Sources
 
-- M. Pivato, *Building a stationary stochastic process from a finite-dimensional marginal*, Canadian Journal of Mathematics 53 (2001), 382–413, [doi:10.4153/CJM-2001-016-3](https://doi.org/10.4153/CJM-2001-016-3), Section 2.1, Theorem 1, p. 8; read as [arXiv:math/0108081v1](https://arxiv.org/abs/math/0108081v1). The theorem is stated for any finite window $U\subset\mathbb Z^D$ and specializes to $B\subset\mathbb Z^2$ here.
+- M. Pivato, *Building a stationary stochastic process from a finite-dimensional marginal*, Canadian Journal of Mathematics 53 (2001), 382–413, [doi:10.4153/CJM-2001-016-3](https://doi.org/10.4153/CJM-2001-016-3), Section 2.1, Theorem 1, p. 387 (p. 8 of [arXiv:math/0108081v1](https://arxiv.org/abs/math/0108081v1)). The theorem is stated for any finite window $U\subset\mathbb Z^D$ and specializes to $B\subset\mathbb Z^2$ here.
