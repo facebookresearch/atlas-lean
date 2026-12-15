@@ -15,6 +15,7 @@ public import Mathlib.Data.Nat.Choose.Basic
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.Data.Set.Card
+public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
 
 /-! # Markov branching in Ford's alpha-model of ordered binary tree shapes -/
 
@@ -68,110 +69,68 @@ def orderedShapeProbability (α : ℝ) (n : ℕ) (t : BinaryTree Unit) : ℝ :=
 
 /-! ### Labelled objects
 
-The model's objects with labelled leaves, and the two probability laws on them. -/
+The model's objects with labelled leaves, and the two probability laws on them. The labelled
+trees themselves are main's: a drawing is a `PlaneTree`, a cladogram on `[n]` is a
+`PlaneTree.On Finset.univ`, and the source's `Tₙ` is `RootedBinaryTree Finset.univ`. -/
 
-/-- **Ordered cladogram.** A rooted binary tree whose leaves carry labels: the source's ordered
-cladogram on a set, here with the labels read left to right as the tree is drawn. The
-unlabelled trees of this module are `BinaryTree Unit`; this type labels their leaves.
+open MathlibExt.Biology.Phylogenetics.TreeCount
 
-Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, which defines a
-cladogram on a set as a tree with its leaves bijectively labelled in that set. -/
-inductive LabelledTree (σ : Type*) where
-  /-- A leaf carrying its label. -/
-  | leaf (x : σ)
-  /-- An internal vertex with its left and right subtrees. -/
-  | node (l r : LabelledTree σ)
-  deriving DecidableEq
-
-namespace LabelledTree
-
-variable {σ : Type*}
-
-/-- **The shape of an ordered cladogram.** The source's forgetful map that drops the leaf
-labels, carrying an ordered cladogram to the ordered tree of this module's unlabelled trees.
+/-- **The shape of a labelled drawing.** The source's forgetful map that drops the leaf labels,
+carrying a drawing to the ordered tree of this module's unlabelled trees.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the forgetful map
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, the forgetful map
 `π_*` from ordered cladograms to ordered trees. -/
-def shape : LabelledTree σ → BinaryTree Unit
+def shapeOf {α : Type*} : PlaneTree α → BinaryTree Unit
   | .leaf _ => .nil
-  | .node l r => .node () l.shape r.shape
+  | .node l r => .node () (shapeOf l) (shapeOf r)
 
-/-- **The labels of an ordered cladogram**, as a multiset, one entry for each leaf.
-
-Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the leaves' labels of a
-cladogram. -/
-def labels : LabelledTree σ → Multiset σ
-  | .leaf x => {x}
-  | .node l r => l.labels + r.labels
-
-/-- **The ordered drawings of a cladogram.** The ordered cladograms obtained by reordering the
-two subtrees at each internal vertex, which is the class of cladograms that the source's
-unordered cladogram collects, as `orderings` does for unlabelled trees.
+/-- **The drawings of one labelled tree.** The drawings obtained by exchanging the two subtrees
+at any set of internal vertices, which is the class that main's `PlaneTree.Swap` generates and
+that a `RootedBinaryTree` collects, as `orderings` does for unlabelled trees.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, where a cladogram is an
-unordered tree with labelled leaves and the forgetful map `π_o` drops an ordering. -/
-def drawings [DecidableEq σ] : LabelledTree σ → Finset (LabelledTree σ)
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, where a cladogram is a
+tree with labelled leaves taken up to isomorphism and `π_o` drops an ordering. -/
+def drawings {α : Type*} [DecidableEq α] : PlaneTree α → Finset (PlaneTree α)
   | .leaf x => {.leaf x}
   | .node l r =>
-      l.drawings.biUnion fun l' =>
-        r.drawings.biUnion fun r' => {.node l' r', .node r' l'}
-
-/-- **The root join of two cladograms.** The cladogram whose two subtrees at a new root are the
-given ones, with the first drawn on the left.
-
-Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the root join
-`T ⋆ T'`. -/
-def rootJoin (l r : LabelledTree σ) : LabelledTree σ := .node l r
-
-end LabelledTree
-
-/-- **Cladogram on the first `n` labels.** An ordered cladogram whose leaves carry each label of
-`Fin n` exactly once, which is the source's bijective labelling by `[n]`.
-
-Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the cladograms on
-`[n] = {1, …, n}`. -/
-def IsCladogram {n : ℕ} (t : LabelledTree (Fin n)) : Prop :=
-  t.labels = (Finset.univ : Finset (Fin n)).val
+      (drawings l).biUnion fun l' =>
+        (drawings r).biUnion fun r' => {.node l' r', .node r' l'}
 
 /-- **The ordered trees with `n` leaves**, the source's `OT*ₙ`, as this module draws them.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2. -/
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2. -/
 def orderedShapes (n : ℕ) : Set (BinaryTree Unit) := {t | t.numLeaves = n}
 
 /-- **The trees with `n` leaves**, the source's `T*ₙ`: an unordered tree is the class of its
 ordered drawings, so each element here is one such class.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2. -/
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2. -/
 def shapes (n : ℕ) : Set (Finset (BinaryTree Unit)) := orderings '' orderedShapes n
 
-/-- **The ordered cladograms on `[n]`**, the source's `OTₙ`.
+/-- **The ordered cladograms on `[n]`**, the source's `OTₙ`: main's drawings whose leaves carry
+each label of `Fin n` exactly once.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2. -/
-def orderedCladograms (n : ℕ) : Set (LabelledTree (Fin n)) := {t | IsCladogram t}
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2. -/
+abbrev OrderedCladogram (n : ℕ) : Type := PlaneTree.On (Finset.univ : Finset (Fin n))
 
-/-- **The cladograms on `[n]`**, the source's `Tₙ`: an unordered cladogram is the class of its
-ordered drawings, so each element here is one such class.
+/-- **The cladograms on `[n]`**, the source's `Tₙ`: main's rooted binary phylogenetic trees on
+`Fin n`, the drawings up to exchanging children.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2. -/
-def cladograms (n : ℕ) : Set (Finset (LabelledTree (Fin n))) :=
-  LabelledTree.drawings '' orderedCladograms n
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2. -/
+abbrev Cladogram (n : ℕ) : Type := RootedBinaryTree (Finset.univ : Finset (Fin n))
 
 /-- **The numerical split of an ordered tree at its root**, the pair of the numbers of leaves of
 its two subtrees, in the order the tree draws them; `none` at a leaf, which is not an internal
 vertex.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the numerical split
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, the numerical split
 `NS_T(v)` of an internal vertex of an ordered tree. -/
 def orderedNumericalSplit : BinaryTree Unit → Option (ℕ × ℕ)
   | .nil => none
@@ -181,18 +140,29 @@ def orderedNumericalSplit : BinaryTree Unit → Option (ℕ × ℕ)
 smaller number first, as the source writes it for an unordered tree.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the numerical split of
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, the numerical split of
 an internal vertex of an unordered tree. -/
 def numericalSplit : BinaryTree Unit → Option (ℕ × ℕ)
   | .nil => none
   | .node _ l r => some (min l.numLeaves r.numLeaves, max l.numLeaves r.numLeaves)
 
-/-- **The multiset of numerical splits of a tree**, `NS(T)`: one unordered numerical split for
-each internal vertex.
+/-- **The multiset of numerical splits of an ordered tree**, `NS(T)` read in the tree's own
+order: one ordered numerical split for each internal vertex.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the multiset
-`NS(T)`. -/
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, the multiset `NS(T)`
+of an ordered tree. -/
+def orderedNumericalSplits : BinaryTree Unit → Multiset (ℕ × ℕ)
+  | .nil => 0
+  | .node _ l r =>
+      (l.numLeaves, r.numLeaves) ::ₘ (orderedNumericalSplits l + orderedNumericalSplits r)
+
+/-- **The multiset of numerical splits of an unordered tree**, `NS(T)` for the unordered tree
+that `t` draws: one unordered numerical split for each internal vertex.
+
+Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, the multiset `NS(T)`
+of an unordered tree. -/
 def numericalSplits : BinaryTree Unit → Multiset (ℕ × ℕ)
   | .nil => 0
   | .node _ l r =>
@@ -200,52 +170,55 @@ def numericalSplits : BinaryTree Unit → Multiset (ℕ × ℕ)
         (numericalSplits l + numericalSplits r)
 
 /-- **A symmetric branch point.** An internal vertex of a tree whose two subtrees are
-isomorphic, which here is the root of `t` when one subtree is an ordered drawing of the other.
+isomorphic, stated here of the root of `t`: one subtree is an ordered drawing of the other.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.1, p. 2, the symmetric branch
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, the symmetric branch
 points of a tree. -/
 def IsSymmetricBranchPoint : BinaryTree Unit → Prop
   | .nil => False
   | .node _ l r => r ∈ orderings l
 
 /-- **The ordered cladograms of a given shape.** The ordered cladograms on `[n]` whose shape is
-the unordered tree that `t` draws, which are the preimages the source's law spreads a tree's
-probability over.
+the unordered tree that `t` draws: the preimages the source's law on ordered cladograms spreads
+a tree's probability over.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.2, p. 3, the preimages under
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.2, p. 3, the preimages under
 `π ∘ π_o = π_{o,*} ∘ π_*`. -/
-def orderedCladogramsOfShape (n : ℕ) (t : BinaryTree Unit) : Set (LabelledTree (Fin n)) :=
-  {c | IsCladogram c ∧ c.shape ∈ orderings t}
+def orderedCladogramsOfShape (n : ℕ) (t : BinaryTree Unit) : Set (OrderedCladogram n) :=
+  {c | shapeOf c.1 ∈ orderings t}
 
-/-- **The cladograms of a given shape**, as classes of ordered drawings: the preimages under
-the source's `π` of the unordered tree that `t` draws.
+/-- **The cladograms of a given shape.** The cladograms on `[n]`, as classes of drawings, whose
+shape is the unordered tree that `t` draws: the preimages the source's law on cladograms
+spreads a tree's probability over.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.2, p. 3, the preimages under
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.2, p. 3, the preimages under
 `π`. -/
-def cladogramsOfShape (n : ℕ) (t : BinaryTree Unit) : Set (Finset (LabelledTree (Fin n))) :=
-  LabelledTree.drawings '' orderedCladogramsOfShape n t
+def cladogramsOfShape (n : ℕ) (t : BinaryTree Unit) : Set (Cladogram n) :=
+  (Quotient.mk (PlaneTree.swapSetoid (Finset.univ : Finset (Fin n)))) ''
+    orderedCladogramsOfShape n t
 
-/-- **Ford's law on cladograms**, the source's `P_{α,n}`: a tree's probability spread uniformly
-over the cladograms of that shape.
+/-- **Ford's law on cladograms**, the source's `P_{α,n}`, read at a drawing: the probability of
+the tree that `c` draws, spread uniformly over the cladograms of that shape. Its value depends
+only on the cladogram that `c` draws.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.2, p. 3, which imposes that a
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.2, p. 3, which imposes that a
 tree's probability is equally distributed among its preimages under `π`. -/
-def cladogramProbability (α : ℝ) (n : ℕ) (c : LabelledTree (Fin n)) : ℝ :=
-  shapeProbability α n c.shape / (cladogramsOfShape n c.shape).ncard
+def cladogramProbability (α : ℝ) (n : ℕ) (c : OrderedCladogram n) : ℝ :=
+  shapeProbability α n (shapeOf c.1) / (cladogramsOfShape n (shapeOf c.1)).ncard
 
-/-- **Ford's law on ordered cladograms**, the source's `P^{(o)}_{α,n}`: a tree's probability
-spread uniformly over the ordered cladograms of that shape.
+/-- **Ford's law on ordered cladograms**, the source's `P^{(o)}_{α,n}`: the probability of the
+tree that `c` draws, spread uniformly over the ordered cladograms of that shape.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843 (2018), Section 2.2, p. 3, which imposes that a
+under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.2, p. 3, which imposes that a
 tree's probability is equally distributed among its preimages under
 `π ∘ π_o = π_{o,*} ∘ π_*`. -/
-def orderedCladogramProbability (α : ℝ) (n : ℕ) (c : LabelledTree (Fin n)) : ℝ :=
-  shapeProbability α n c.shape / (orderedCladogramsOfShape n c.shape).ncard
+def orderedCladogramProbability (α : ℝ) (n : ℕ) (c : OrderedCladogram n) : ℝ :=
+  shapeProbability α n (shapeOf c.1) / (orderedCladogramsOfShape n (shapeOf c.1)).ncard
 
 /-- Ford's generalized factorial: `Γα(1) = 1` and
 `Γα(n) = (n - 1 - α) * Γα(n - 1)` for every `n ≥ 2`.
