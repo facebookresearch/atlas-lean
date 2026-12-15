@@ -12,15 +12,63 @@ to $N(0, \Sigma)$ as $t \to \infty$.
 
 ## Depends on
 
-- [Existence of a stationary Ornstein-Uhlenbeck process](../ornstein-uhlenbeck-process/exists-is-stationary-ornstein-uhlenbeck.md)
-- [Asymptotic stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
+- [Hurwitz matrix](../../../LinearAlgebra/special-matrices/m-matrices-and-hurwitz-stability/nonsingular-m-matrices/is-hurwitz.md)
+- [Exponential of a complex square matrix](../../../Analysis/complex-analysis/differential-equations-in-the-complex-domain/matrix-exponential.md)
+- [Multidimensional Brownian motion](../construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Independence of σ-fields, random variables and events](../../foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [Solution of a linear stochastic differential equation](solution-of-a-linear-stochastic-differential-equation.md)
+- [Stationary probability measure of a linear stochastic differential equation](stationary-probability-measure-of-a-linear-stochastic-differential-equation.md)
+
+## Proof depends on
+
+- [Integral solution of the Sylvester equation for Hurwitz matrices](../../../LinearAlgebra/eigenvalues-and-canonical-forms/sylvester-and-lyapunov-matrix-equations/integral-solution-of-the-sylvester-equation-for-hurwitz-matrices.md)
+- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
+- [Continuous linear maps commute with interval integrals](../../../MeasureTheory/integration/interval-integrals/continuous-linear-maps-commute-with-interval-integrals.md)
+- [Variation-of-constants formula for a linear stochastic differential equation](variation-of-constants-formula-for-a-linear-stochastic-differential-equation.md)
+- [Itô integral process](../it-integral/ito-integral-2.md)
+- [Exponential stability of linear differential equations](../../../Analysis/ordinary-differential-equations/stability-of-linear-systems/asymptotic-stability-linear-differential-equations.md)
+- [Characteristic function of a sum of independent random vectors](../../characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md)
+- [Characteristic function of a linear image](../../../ComputerScience/machine-learning/unsupervised-learning/probabilistic-principal-component-analysis/char-fun-map-to-euclidean-lin.md)
+- [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Lévy's continuity theorem](../../characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
+- [Eq multivariate Gaussian of char Fun eq](../../distributions/continuous/multivariate-normal-distribution/eq-multivariate-gaussian-of-char-fun-eq.md)
+
+## Background
+
+- [Existence of the stationary Ornstein–Uhlenbeck process](../ornstein-uhlenbeck-process/exists-is-stationary-ornstein-uhlenbeck.md): the one-dimensional stationary process, given by its covariance.
 
 ## Expansion
 
-A good expansion writes the solution by the variation-of-constants formula with a vector Itô integral of a deterministic
-integrand, computes its mean and covariance by the Itô isometry, and solves the Lyapunov equation by the convergent integral. The mechanical
-covariance of a damped oscillator and spectral densities are separate consumers of this node.
+No source read states the statement in this form. The pages under `## Proof depends on` state some of its steps; a full
+expansion still needs the following.
+
+- The Gaussian law of $\int_0^t e^{A(t-s)}B\,dW_s$, centred with covariance $\Sigma(t) = \int_0^t e^{As}BB^{\mathsf T}e^{A^{\mathsf T}s}\,ds$.
+  Leads: M. Zakai and J. Snyders, *J. Differential Equations* 8 (1970), 27–33, equations (7)–(8), p. 30; S. Särkkä and
+  A. Solin, *Applied Stochastic Differential Equations*, Cambridge University Press (2019), equations (6.5), (6.19) and
+  (6.20), pp. 78 and 80; [Wiener integrals of deterministic integrands are Gaussian](../it-integral/wiener-integrals-of-deterministic-integrands-are-gaussian.md).
+- The equivalence of $D = e^{At}De^{A^{\mathsf T}t} + \Sigma(t)$ for all $t \ge 0$ and $AD + DA^{\mathsf T} = -BB^{\mathsf T}$, and
+  stationarity of a centred Gaussian law whose covariance solves the Lyapunov equation. Lead: Zakai and Snyders,
+  equations (11)–(13), p. 30, and the proof of Theorem 4.1, (d) implies (a), p. 32.
+- Uniqueness of the stationary law and convergence from every initial law. Lead: K. Sato and M. Yamazato, *Stochastic
+  Processes and their Applications* 17 (1984), 73–100, Theorems 3.1 and 4.1, pp. 82 and 86, with a page for weak
+  convergence and one for the step from integrals of continuous functions vanishing at infinity to equality of
+  measures.
+- Existence of a solution of $dX_t = AX_t\,dt + B\,dW_t$ for every initial vector independent of $W$, which the
+  uniqueness clause needs. Leads: [Strong solutions of SDEs with Lipschitz coefficients](../sde-lipschitz-exists-unique.md),
+  in dimension one; [Pathwise solution of the Langevin equation](../ornstein-uhlenbeck-process/ou-path-solution.md)
+  and [Pathwise Langevin equation](../ornstein-uhlenbeck-process/ou-path-solution-integral-eq.md), the one-dimensional
+  pathwise construction.
+- Pages for three concepts of the statement: positive semidefinite matrices; the Gaussian law $N(0, \Sigma)$ (lead:
+  Mathlib's `ProbabilityTheory.multivariateGaussian`, which
+  [Eq multivariate Gaussian of char Fun eq](../../distributions/continuous/multivariate-normal-distribution/eq-multivariate-gaussian-of-char-fun-eq.md)
+  identifies by its characteristic function); and weak convergence of probability measures on $\mathbb R^n$.
+- A single settled source for the whole statement. Leads: the book of Arnold cited below, Chapter 8; I. Karatzas and
+  S. E. Shreve, *Brownian Motion and Stochastic Calculus*, 2nd ed., Springer (1991), Section 5.6.
 
 ## Sources
 
 - L. Arnold, *Stochastic Differential Equations: Theory and Applications*, Wiley, 1974, for linear stochastic differential equations.
+- M. Zakai and J. Snyders, "Stationary probability measures for linear differential equations driven by white noise", *Journal of Differential Equations* 8 (1970), 27–33, <https://doi.org/10.1016/0022-0396(70)90037-9>.
+- K. Sato and M. Yamazato, "Operator-selfdecomposable distributions as limit distributions of processes of Ornstein–Uhlenbeck type", *Stochastic Processes and their Applications* 17 (1984), 73–100, <https://doi.org/10.1016/0304-4149(84)90312-0>.
+- S. Särkkä and A. Solin, *Applied Stochastic Differential Equations*, Cambridge University Press, 2019, Sections 4.3 and 6.1–6.5, pp. 49–50 and 77–92.
+- E. D. Sontag, *Mathematical Control Theory: Deterministic Finite Dimensional Systems*, 2nd ed., Springer, 1998, Lemma 5.7.18, p. 230.
