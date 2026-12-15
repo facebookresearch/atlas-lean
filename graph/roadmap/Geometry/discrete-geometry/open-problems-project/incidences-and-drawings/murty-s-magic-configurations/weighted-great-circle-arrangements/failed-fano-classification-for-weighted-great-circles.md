@@ -14,9 +14,9 @@ Let $A$ and $B$ be finite disjoint nonempty sets of red and blue great circles o
 - [The blue great-circle arrangement has no digons](no-digons-in-the-blue-arrangement.md)
 - [Euler charge of a spherical great-circle arrangement](euler-charge-in-great-circle-arrangements.md)
 - [Quadrangle criterion for the dual of the failed Fano configuration](failed-fano-quadrangle-criterion.md)
-- [A blue triangle borders at most one bad two-diagonal quadrangle](blue-triangles-at-most-one-bad-quadrangle.md)
-- [Local discharging of the blue arrangement, Steps 1–3](blue-arrangement-discharge-through-step-three.md)
-- [Final charge transfer in the blue arrangement](blue-arrangement-final-charge-transfer.md)
+- [A blue triangle borders at most one bad two-diagonal quadrangle](discharging-in-the-blue-arrangement/blue-triangles-at-most-one-bad-quadrangle.md)
+- [Exactly the evil triangles have negative charge before Step 4](discharging-in-the-blue-arrangement/blue-arrangement-charge-before-step-four.md)
+- [Final charge transfer in the blue arrangement](discharging-in-the-blue-arrangement/blue-arrangement-final-charge-transfer.md)
 
 ## Sources
 
