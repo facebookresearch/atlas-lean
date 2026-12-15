@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.Rearrangement.SortingByReversals
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Data.ENat.Lattice
 public import Mathlib.Data.List.Rotate
 public import Mathlib.Logic.Equiv.Fin.Rotate
@@ -21,7 +22,9 @@ public import Mathlib.SetTheory.Cardinal.Finite
 A signed cyclic permutation determines an embedding scheme of a graph with two vertices
 and parallel edges. A face is a component of the boundary formed by joining the sides of
 edge bands to the intervening arcs at the vertices. The Euler-genus lower bound concerns
-cyclic, not linear, reversals. We state the lower bound, not the conditions for equality.
+cyclic, not linear, reversals. We state the lower bound, the progress lemma behind the
+Hannenhalli–Pevzner algorithm, and equality, with that algorithm, for signed cyclic permutations
+with elements of both signs whose interleaving graph has no non-trivial orientable component.
 
 Source: N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed
 reversal distance*, GD 2023, LNCS 14465, 95–109,
@@ -126,6 +129,103 @@ distance*, GD 2023, LNCS 14465, 95–109; authors' version arXiv:2308.10666v3, �
 “The Bafna–Pevzner inequality from Euler’s formula”. -/
 theorem_wanted eulerGenus_le_reversalDistance (p : SignedOrder (n + 1)) :
     (p.eulerGenus : ℕ∞) ≤ p.reversalDistance
+
+/-- Labels `j` and `j + 1` form a *reversible pair* when they have opposite signs. Labels are
+`Fin n`, with `j` standing for `j + 1`; `finRotate n j` is the next label, read cyclically, so the
+last label and the first also form a pair.
+
+Source: [N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed reversal
+distance* (§4.1, p. 16)][fuladi2025degenerate]. -/
+def IsReversiblePair (p : SignedOrder n) (j : Fin n) : Prop :=
+  p.negative j ≠ p.negative (finRotate n j)
+
+/-- Labels `j` and `j + 1` are *homotopic*: both positive and adjacent in the increasing order
+`j, j + 1`, or both negative and adjacent in the decreasing order `-(j + 1), -j`, with positions
+read cyclically. For two consecutive labels this is the source's homotopy, lying in a common
+trivial block.
+
+Source: [N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed reversal
+distance* (§2.2, p. 10)][fuladi2025degenerate]. -/
+def IsHomotopicPair (p : SignedOrder n) (j : Fin n) : Prop :=
+  (p.negative j = false ∧ p.negative (finRotate n j) = false ∧
+      finRotate n (p.order.symm j) = p.order.symm (finRotate n j)) ∨
+    (p.negative j = true ∧ p.negative (finRotate n j) = true ∧
+      finRotate n (p.order.symm (finRotate n j)) = p.order.symm j)
+
+/-- The *interleaving graph* `L_π`. Its vertices are the corners `(j, j + 1)`, one for each label
+`j`. In the doubled cyclic arrangement `π*` of the `2n` symbols `j^l, j^r`, a positive entry `j` at
+position `t` puts `j^l` at position `2t` and `j^r` at `2t + 1`, and a negative entry puts them the
+other way round. Two distinct corners `(j, j + 1)` and `(k, k + 1)` are adjacent when the
+intervals from `j^r` to `(j + 1)^l` and from `k^r` to `(k + 1)^l` interleave in `π*`: exactly one
+end of the second lies in the cyclic interval of `π*` from `j^r` to `(j + 1)^l`.
+
+Source: [N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed reversal
+distance* (§4.3, p. 18)][fuladi2025degenerate]. -/
+def interleavingGraph (p : SignedOrder n) : SimpleGraph (Fin n) :=
+  let pos : Fin n → Bool → ℕ := fun j right =>
+    2 * (p.order.symm j).val + if right = p.negative j then 0 else 1
+  let onArc : ℕ → ℕ → ℕ → Prop := fun a b x =>
+    (x + 2 * n - a) % (2 * n) ≤ (b + 2 * n - a) % (2 * n)
+  SimpleGraph.fromRel fun j k =>
+    ¬ (onArc (pos j true) (pos (finRotate n j) false) (pos k true) ↔
+      onArc (pos j true) (pos (finRotate n j) false) (pos (finRotate n k) false))
+
+/-- The interleaving graph `L_π` has a *non-trivial orientable connected component*: a connected
+component with at least two corners, none of which is a reversible pair.
+
+Source: [N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed reversal
+distance* (§4.3, p. 18)][fuladi2025degenerate]. -/
+def HasNontrivialOrientableComponent (p : SignedOrder n) : Prop :=
+  ∃ j k : Fin n, j ≠ k ∧ p.interleavingGraph.Reachable j k ∧
+    ∀ m, p.interleavingGraph.Reachable j m → ¬ p.IsReversiblePair m
+
+/-- One step of the Hannenhalli–Pevzner algorithm: `q` comes from `p` by a signed cyclic reversal
+that makes the labels of a reversible pair `(j, j + 1)` homotopic, for a pair of maximal *score*.
+The score of a reversible pair is the number of reversible pairs after such a reversal, which, the
+source notes, does not depend on which of the possible reversals is used.
+
+Source: [N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed reversal
+distance* (§4.2, p. 17)][fuladi2025degenerate]. -/
+def IsGreedyStep (p q : SignedOrder n) : Prop :=
+  ∃ j, p.IsReversiblePair j ∧ p.ReversalStep q ∧ q.IsHomotopicPair j ∧
+    ∀ j' q', p.IsReversiblePair j' → p.ReversalStep q' → q'.IsHomotopicPair j' →
+      Nat.card {m // q'.IsReversiblePair m} ≤ Nat.card {m // q.IsReversiblePair m}
+
+/-- **Progress lemma.** If labels `j` and `j + 1` form a reversible pair of a signed cyclic
+permutation `p`, and a signed cyclic reversal turns `p` into `q`, in which `j` and `j + 1` are
+homotopic, then the Euler genus drops by exactly one: `eg(q) = eg(p) - 1`.
+
+Source: [N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed reversal
+distance* (Lemma 4.1, p. 16)][fuladi2025degenerate]. -/
+theorem_wanted eulerGenus_add_one_of_isReversiblePair (p q : SignedOrder n) (j : Fin n)
+    (hj : p.IsReversiblePair j) (hpq : p.ReversalStep q) (hq : q.IsHomotopicPair j) :
+    q.eulerGenus + 1 = p.eulerGenus
+
+/-- **Equality, and the Hannenhalli–Pevzner algorithm.** Let `p` be a non-orientable signed
+cyclic permutation, one with labels of both signs, whose interleaving graph has no non-trivial
+orientable connected component. Then the signed cyclic reversal distance of `p` equals its Euler
+genus. Moreover, every complete run of the Hannenhalli–Pevzner algorithm from `p`, greedy steps
+until no reversible pair is left, takes exactly `eg(p)` steps and ends at the positive identity up
+to rotation and flip.
+
+The source's Theorem 4.2 assumes that `p` is non-orientable and reduced, meaning that its
+portions tree (§2.2) is a single vertex. The hypothesis here is instead that `L_π` has no
+non-trivial orientable component. By the source's Lemmas 4.10 and 4.12, for a non-orientable `p`
+this says that `p` has no non-trivial orientable portion, the form in which the source's proof of
+its Lemma 4.3 uses reducedness. Homotopic labels, which the source identifies by cleaning, are
+allowed here. The source says that the algorithm gives a sorting sequence of length `eg(p)`; the
+statement says this of every complete run, whichever pair of maximal score and whichever of its
+reversals each step takes. The source does not prove the theorem in this form.
+
+Source: [N. Fuladi, A. Hubard and A. de Mesmay, *Degenerate crossing number and signed reversal
+distance* (Theorem 4.2, p. 17; Lemma 4.10, p. 23; Lemma 4.12, p. 24)][fuladi2025degenerate]. -/
+theorem_wanted reversalDistance_eq_eulerGenus (p : SignedOrder n)
+    (hp : ∃ j k, p.negative j ≠ p.negative k) (hred : ¬ p.HasNontrivialOrientableComponent) :
+    p.reversalDistance = p.eulerGenus ∧
+      ∀ (k : ℕ) (path : Fin (k + 1) → SignedOrder n), path 0 = p →
+        (∀ i : Fin k, (path i.castSucc).IsGreedyStep (path i.succ)) →
+        (∀ j, ¬ (path (Fin.last k)).IsReversiblePair j) →
+        k = p.eulerGenus ∧ (identity n).IsEquivalent (path (Fin.last k))
 
 end SignedOrder
 
