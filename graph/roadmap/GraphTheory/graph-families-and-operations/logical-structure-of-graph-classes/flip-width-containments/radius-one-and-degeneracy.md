@@ -19,10 +19,6 @@ In the reverse direction, excluding $K_{t,t}$ makes a radius-one width bound for
 - [Flip-width does not increase on induced subgraphs](../flip-width-induced-subgraphs.md)
 - [Radius-one flip-width bounds degeneracy in biclique-free graphs](radius-one-flip-width-bounds-degeneracy.md)
 
-## Expansion
-
-1. Prove the reverse implication from [Radius-one flip-width bounds degeneracy in biclique-free graphs](radius-one-flip-width-bounds-degeneracy.md) and [induced-subgraph monotonicity](../flip-width-induced-subgraphs.md), through [Mutual near-twins from radius-one flip-width](radius-one-mutual-near-twins.md).
-
 ## Sources
 
 - S. Toruńczyk, *Flip-width: Cops and Robber on dense graphs*, FOCS 2023; full version arXiv:2302.00352v3, Theorem 2.5(1), Theorem 4.4, Lemma 5.5 and Theorem 6.1.

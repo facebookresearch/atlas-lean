@@ -16,7 +16,6 @@ $$
 
 - [Hideouts](hideouts.md)
 - [Flip-width](../flip-width.md)
-- The initial runner position, the runner's ball invariant in the previous flip, and avoidance of the exceptional vertices in the next flip (§5.2, proof of Lemma 5.5).
 
 ## Sources
 

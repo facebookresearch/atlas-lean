@@ -14,13 +14,12 @@ Let $G$ be a [finite simple graph](../../../planar-graphs-and-minors/graph-minor
 - [Partition flips of a graph](../flip-width-partition-flips.md)
 - [Hideouts](hideouts.md)
 - [Hideouts force a flip-width lower bound](hideouts-force-flip-width.md)
-- The low-degree set in a flip and the pigeonhole step within its partition (§5.4, proof of Lemma 5.20).
 
 ## Expansion
 
-1. Prove the same-part invariance of the near-twin threshold under partition flips used in the proof.
-2. Treat the case $b=0$, where the invoked $(1,k,bk)$-hideout has a zero parameter while hideout parameters are positive.
-3. Treat the case $k=0$ as vacuous, since the flipper game's width is a positive integer.
+1. Prove that, for a $\mathcal P$-flip $G'$ of $G$, two vertices in one part of $\mathcal P$ that are $2bk$-near-twins in $G'$ are $2bk$-near-twins in $G$ (§5.4, proof of Lemma 5.20).
+2. Prove the statement when $b=0$.
+3. Prove that $\mathrm{fw}_1(G)\ge 1$ for every graph $G$, so the case $k=0$ is vacuous.
 
 ## Sources
 
