@@ -25,14 +25,14 @@ zero energies, exceptional momenta and arbitrary signed coupling and field.
 
 ## ii. Main results
 
-* `number_commute`: the actual canonical number projections commute.
+* `number_commute`: the canonical number projections commute.
 * `modeFlip_number`: a canonical flip exchanges occupancy and vacancy.
-* `occupationProjector_trace`: fixing a mode halves the actual matrix trace.
+* `occupationProjector_trace`: fixing a mode halves the matrix trace.
 * `occupationProjector_full_rank`: each full configuration has a one-dimensional range.
 * `occupationProjector_orthogonal`, `occupationProjector_sum`: the configurations give
-  mutually orthogonal projections resolving the identity of the actual qubit space.
+  mutually orthogonal projections resolving the identity of the qubit space.
 * `bogoliubovHamiltonian_occupationProjector`, `bogoliubovHamiltonian_spectral_resolution`:
-  the actual canonical Hamiltonian has the complete rank-one occupation resolution.
+  the canonical Hamiltonian has the complete rank-one occupation resolution.
 
 Equal occupation energies are retained as distinct configuration projections.
 Both boundary choices act on the same original qubit space. Selecting their
@@ -41,10 +41,10 @@ further results; the unrestricted canonical spectra are not combined here.
 
 ## iii. Table of contents
 
-* A. Actual number projections and canonical Majorana flips.
+* A. number projections and canonical Majorana flips.
 * B. Selected occupations and joint projection traces.
 * C. Orthogonality, rank and resolution of the identity.
-* D. The actual canonical many-body energy resolution.
+* D. The canonical many-body energy resolution.
 
 ## iv. References
 
@@ -63,17 +63,23 @@ open QuantumIsingJordanWigner QuantumIsingBogoliubov
 
 variable {N : ℕ} [NeZero N]
 
-/-! ## A. Actual number projections and canonical Majorana flips -/
+/-! ## A. number projections and canonical Majorana flips -/
 
-/-- The actual canonical number projection. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. This defines n_k = γ_k†γ_k. -/
 noncomputable def number (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   (bogoliubovAnnihilation J h odd k).conjTranspose * bogoliubovAnnihilation J h odd k
 
-/-- The complementary vacancy projection. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. This defines v_k = I−γ_k†γ_k. -/
 noncomputable def vacancy (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   1 - number J h odd k
 
-/-- A canonical Majorana flip on the original spin space. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. This defines the canonical Majorana flip F_k. -/
 noncomputable def modeFlip (J h : ℝ) (odd : Bool) (k : ZMod N) : Operator N :=
   bogoliubovAnnihilation J h odd k + (bogoliubovAnnihilation J h odd k).conjTranspose
 
@@ -106,7 +112,7 @@ theorem number_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
   simp only [number, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
 
 /-- The canonical flip is Hermitian. -/
-theorem modeFlip_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
+lemma modeFlip_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) :
     (modeFlip J h odd k).conjTranspose = modeFlip J h odd k := by
   simp only [modeFlip, Matrix.conjTranspose_add, Matrix.conjTranspose_conjTranspose, add_comm]
 
@@ -162,7 +168,7 @@ theorem number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) :
       (annihilation_number_commute J h odd k l hkl)
 
 /-- A mode flip preserves every other occupation. -/
-theorem modeFlip_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
+lemma modeFlip_number_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) : Commute (modeFlip J h odd k) (number J h odd l) :=
   (annihilation_number_commute J h odd k l hkl).add_left
     (creation_number_commute J h odd k l hkl)
@@ -198,20 +204,23 @@ theorem modeFlip_number (J h : ℝ) (odd : Bool) (k : ZMod N) :
         _ = c + (c.conjTranspose * c.conjTranspose) * c := by noncomm_ring
         _ = c := by rw [show c.conjTranspose * c.conjTranspose = 0 from ha]; simp
 
-/-- Conjugation by a canonical flip preserves the actual matrix trace. -/
-theorem trace_modeFlip_conjugation (J h : ℝ) (odd : Bool) (k : ZMod N) (X : Operator N) :
+/-- Conjugation by a canonical flip preserves the matrix trace. -/
+lemma trace_modeFlip_conjugation (J h : ℝ) (odd : Bool) (k : ZMod N) (X : Operator N) :
     Matrix.trace (modeFlip J h odd k * X * modeFlip J h odd k) = Matrix.trace X := by
   rw [Matrix.trace_mul_cycle, modeFlip_involution, one_mul]
 
 
 /-! ## B. Selected occupations and joint projection traces -/
 
-/-- Choose the occupied or vacant projection for a specified bit. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For a bit b, the selected operator S_k(b) is γ_k†γ_k when b=true and I−γ_k†γ_k when
+b=false. -/
 noncomputable def selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) : Operator N :=
   if b then number J h odd k else vacancy J h odd k
 
 /-- Every choice is an idempotent projection. -/
-theorem selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+lemma selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k b = selected J h odd k b := by
   cases b
   · change (1 - number J h odd k) * (1 - number J h odd k) = 1 - number J h odd k
@@ -222,12 +231,12 @@ theorem selected_idempotent (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
   · exact number_idempotent J h odd k
 
 /-- Occupancy and vacancy exhaust the mode. -/
-theorem selected_add_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+lemma selected_add_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b + selected J h odd k (!b) = 1 := by
   cases b <;> dsimp [selected, vacancy] <;> noncomm_ring
 
 /-- All selected mode projections commute. -/
-theorem selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
+lemma selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
     Commute (selected J h odd k b) (selected J h odd l d) := by
   have hc := (number_commute J h odd k l).eq
   change selected J h odd k b * selected J h odd l d =
@@ -243,7 +252,7 @@ theorem selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N) (b d : Bool) :
   · exact hc
 
 /-- A canonical flip exchanges the two selected projections. -/
-theorem modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+lemma modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     modeFlip J h odd k * selected J h odd k b =
       selected J h odd k (!b) * modeFlip J h odd k := by
   cases b
@@ -257,7 +266,7 @@ theorem modeFlip_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
   · exact modeFlip_number J h odd k
 
 /-- A canonical flip commutes with the projections of every other mode. -/
-theorem modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
+lemma modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     (hkl : k ≠ l) (b : Bool) :
     Commute (modeFlip J h odd k) (selected J h odd l b) := by
   have hc := (modeFlip_number_commute J h odd k l hkl).eq
@@ -268,32 +277,39 @@ theorem modeFlip_selected_commute (J h : ℝ) (odd : Bool) (k l : ZMod N)
     rw [hc]
   · exact modeFlip_number_commute J h odd k l hkl
 
-/-- Joint canonical occupation projection on a finite subset of actual modes. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For a finite subset s of ZMod N and σ : ZMod N → Bool, P_(s,σ) = ∏_{k∈s} (n_k if
+σ_k=true, otherwise I−n_k). The selected factors commute, so the product has no ordering choice.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 noncomputable def occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) : Operator N :=
   s.noncommProd (fun k => selected J h odd k (config k))
     (fun k _ l _ _ => selected_commute J h odd k l (config k) (config l))
 
 @[simp]
-theorem occupationProjector_empty (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
+lemma occupationProjector_empty (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     occupationProjector J h odd ∅ config = 1 := by rfl
 
 /-- Adding one new mode multiplies by its selected projection. -/
-theorem occupationProjector_insert (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
+lemma occupationProjector_insert (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     occupationProjector J h odd (insert k s) config =
       selected J h odd k (config k) * occupationProjector J h odd s config := by
   exact Finset.noncommProd_insert_of_notMem _ _ _ _ hk
 
 /-- Each selected mode commutes with every joint projection. -/
-theorem selected_occupationProjector_commute (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
+lemma selected_occupationProjector_commute (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (k : ZMod N) (b : Bool) (config : ZMod N → Bool) :
     Commute (selected J h odd k b) (occupationProjector J h odd s config) := by
   exact Finset.noncommProd_commute _ _ _ _
     (fun l _ => selected_commute J h odd k l b (config l))
 
 /-- A flip outside the selected subset preserves its joint projection. -/
-theorem modeFlip_occupationProjector_commute (J h : ℝ) (odd : Bool)
+lemma modeFlip_occupationProjector_commute (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∉ s) (config : ZMod N → Bool) :
     Commute (modeFlip J h odd k) (occupationProjector J h odd s config) := by
   exact Finset.noncommProd_commute _ _ _ _
@@ -333,7 +349,14 @@ private lemma selected_trace_half (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Boo
         Matrix.trace (selected J h odd k b * P) := by ring
     _ = Matrix.trace P := ht.symm
 
-/-- Fixing each additional canonical occupation halves the actual matrix trace. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For a finite set s of ZMod N and σ : ZMod N → Bool, P_(s,σ) = ∏_{k∈s} (n_k if
+σ_k=true, otherwise I−n_k) has tr(P_(s,σ)) = tr(I)/2^|s|.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem occupationProjector_trace (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     Matrix.trace (occupationProjector J h odd s config) =
@@ -346,7 +369,14 @@ theorem occupationProjector_trace (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
         (modeFlip_occupationProjector_commute J h odd s k hk config), ih,
       Finset.card_insert_of_notMem hk, pow_succ, div_div]
 
-/-- Every full canonical occupation configuration has trace one on the actual spin space. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
+commuting factors are multiplied over all k : ZMod N. The matrix trace satisfies tr(P_σ)=1.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem occupationProjector_full_trace (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Matrix.trace (occupationProjector J h odd Finset.univ config) = 1 := by
   rw [occupationProjector_trace, Matrix.trace_one]
@@ -356,14 +386,14 @@ theorem occupationProjector_full_trace (J h : ℝ) (odd : Bool) (config : ZMod N
 /-! ## C. Orthogonality, rank and resolution of the identity -/
 
 /-- Each selected occupation is Hermitian. -/
-theorem selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+lemma selected_hermitian (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     (selected J h odd k b).conjTranspose = selected J h odd k b := by
   cases b
   · change (1 - number J h odd k).conjTranspose = 1 - number J h odd k
     rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, number_hermitian]
   · exact number_hermitian J h odd k
 
-/-- Every joint occupation projection is idempotent on the actual finite-qubit space. -/
+/-- Every joint occupation projection is idempotent on the finite-qubit space. -/
 theorem occupationProjector_idempotent (J h : ℝ) (odd : Bool) (s : Finset (ZMod N))
     (config : ZMod N → Bool) :
     occupationProjector J h odd s config * occupationProjector J h odd s config =
@@ -395,7 +425,14 @@ theorem occupationProjector_hermitian (J h : ℝ) (odd : Bool) (s : Finset (ZMod
       selected_hermitian, ih]
     exact (selected_occupationProjector_commute J h odd s k (config k) config).eq.symm
 
-/-- No full canonical occupation configuration disappears from the actual spin space. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
+commuting factors are multiplied over all k : ZMod N. P_σ ≠ 0 for every configuration σ.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem occupationProjector_full_ne_zero (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     occupationProjector J h odd Finset.univ config ≠ 0 := by
   intro hz
@@ -405,7 +442,7 @@ theorem occupationProjector_full_ne_zero (J h : ℝ) (odd : Bool) (config : ZMod
 
 
 /-- The number projection extracts the bit encoded by a selected mode projection. -/
-theorem number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+lemma number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     number J h odd k * selected J h odd k b =
       if b then selected J h odd k b else 0 := by
   cases b
@@ -414,7 +451,7 @@ theorem number_selected (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
   · exact number_idempotent J h odd k
 
 /-- Extract one occupied or vacant factor from a joint projection. -/
-theorem selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
+lemma selected_mul_occupationProjector_erase (J h : ℝ) (odd : Bool)
     (s : Finset (ZMod N)) (k : ZMod N) (hk : k ∈ s) (config : ZMod N → Bool) :
     selected J h odd k (config k) * occupationProjector J h odd (s.erase k) config =
       occupationProjector J h odd s config := by
@@ -431,14 +468,21 @@ theorem number_occupationProjector (J h : ℝ) (odd : Bool) (s : Finset (ZMod N)
   cases config k <;> simp
 
 /-- Complementary selected projections annihilate one another. -/
-theorem selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
+lemma selected_mul_complement (J h : ℝ) (odd : Bool) (k : ZMod N) (b : Bool) :
     selected J h odd k b * selected J h odd k (!b) = 0 := by
   have hc := selected_add_complement J h odd k b
   have he : selected J h odd k (!b) = 1 - selected J h odd k b :=
     eq_sub_of_add_eq' hc
   rw [he, mul_sub, mul_one, selected_idempotent, sub_self]
 
-/-- Distinct full occupation configurations are orthogonal matrix projections. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
+commuting factors are multiplied over all k : ZMod N. For σ ≠ τ, P_σ P_τ = 0.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem occupationProjector_orthogonal (J h : ℝ) (odd : Bool)
     (config other : ZMod N → Bool) (hne : config ≠ other) :
     occupationProjector J h odd Finset.univ config *
@@ -465,7 +509,15 @@ theorem occupationProjector_orthogonal (J h : ℝ) (odd : Bool)
       rw [hz, zero_mul]
 
 
-/-- A full occupation projection has a one-dimensional range, with no spectral assumption. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
+commuting factors are multiplied over all k : ZMod N. The complex dimension of the range of P_σ,
+viewed as a linear map, is one. No spectral or nonzero-energy hypothesis is assumed.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem occupationProjector_full_rank (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) :
     Module.finrank ℂ (LinearMap.range
       (occupationProjector J h odd Finset.univ config).toLin') = 1 := by
@@ -487,7 +539,15 @@ private lemma full_projector_mul (J h : ℝ) (odd : Bool) (config other : ZMod N
     simpa only [ite_true] using occupationProjector_idempotent J h odd Finset.univ config
   · simpa only [hc, ite_false] using occupationProjector_orthogonal J h odd config other hc
 
-/-- All full occupation projections resolve the identity of the actual finite-qubit space. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
+commuting factors are multiplied over all k : ZMod N. The sum over all σ : ZMod N → Bool
+satisfies ∑_σ P_σ = I.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem occupationProjector_sum (J h : ℝ) (odd : Bool) :
     (∑ config : ZMod N → Bool, occupationProjector J h odd Finset.univ config) = 1 := by
   let S : Operator N := ∑ config : ZMod N → Bool, occupationProjector J h odd Finset.univ config
@@ -515,15 +575,30 @@ theorem occupationProjector_sum (J h : ℝ) (odd : Bool) :
     exact hz
   exact (sub_eq_zero.mp hm).symm
 
-/-! ## D. The actual canonical many-body energy resolution -/
+/-! ## D. The canonical many-body energy resolution -/
 
-/-- The many-body energy of a complete canonical occupation configuration. -/
+/-- For N ≥ 1, real J,h, spin parity q and σ : ZMod N → Bool, the many-body energy is E_q(σ) =
+∑_{k:σ_k=true} ε_k − ½∑_k ε_k. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), with κ_k = 2πk/N for
+odd spin parity and (2k+1)π/N for even spin parity.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (64), p. 15)][mbeng2024quantumIsing]. -/
 noncomputable def occupationEnergy (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) : ℝ :=
   (∑ k : ZMod N, if config k then bandEnergy J h odd k else 0) -
     (1 / 2 : ℝ) * ∑ k : ZMod N, bandEnergy J h odd k
 
-/-- The actual canonical Hamiltonian acts with the occupation energy on each rank-one projector.
-Physical spin parity must still be imposed to select the spin Hamiltonian spectrum. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
+commuting factors are multiplied over all k : ZMod N. With H_q = ∑_k ε_k γ_k†γ_k − ½(∑_k ε_k)I,
+the equality is H_q P_σ = E_q(σ) P_σ. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), κ_k = 2πk/N for
+odd spin parity and (2k+1)π/N for even spin parity, and E_q(σ) = ∑_{k:σ_k=true} ε_k − ½∑_k ε_k.
+
+Spin parity must still be imposed to select the spin Hamiltonian spectrum.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem bogoliubovHamiltonian_occupationProjector (J h : ℝ) (odd : Bool)
     (config : ZMod N → Bool) :
     bogoliubovHamiltonian J h odd * occupationProjector J h odd Finset.univ config =
@@ -548,8 +623,19 @@ theorem bogoliubovHamiltonian_occupationProjector (J h : ℝ) (odd : Bool)
   module
 
 
-/-- The actual canonical Hamiltonian has a complete rank-one spectral resolution.
-Equal occupation energies are retained as distinct configuration projections. -/
+/-- For N ≥ 1, real J,h and spin-parity sector q, let γ_k be the Bogoliubov annihilator of momentum
+label k : ZMod N on the N-qubit computational space. Put n_k = γ_k†γ_k, v_k = I−n_k and F_k =
+γ_k+γ_k†. For σ : ZMod N → Bool define P_σ = ∏_k (n_k if σ_k=true, otherwise I−n_k). The
+commuting factors are multiplied over all k : ZMod N. With H_q = ∑_k ε_k γ_k†γ_k − ½(∑_k ε_k)I,
+the complete equality is H_q = ∑_σ E_q(σ) P_σ. Here ε_k = 2√((h−J cos κ_k)²+J² sin² κ_k), κ_k =
+2πk/N for odd spin parity and (2k+1)π/N for even spin parity, and E_q(σ) = ∑_{k:σ_k=true} ε_k −
+½∑_k ε_k.
+
+Equal energies keep separate configuration projectors. Rank one is proved separately.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
+(§3, (62)–(64), p. 15)][mbeng2024quantumIsing]. The configuration projectors and these
+consequences on the spin space, for every positive length and both sectors, are derived here. -/
 theorem bogoliubovHamiltonian_spectral_resolution (J h : ℝ) (odd : Bool) :
     bogoliubovHamiltonian J h odd =
       ∑ config : ZMod N → Bool, (occupationEnergy J h odd config : ℂ) •

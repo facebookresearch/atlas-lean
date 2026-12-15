@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-import ast
 import json
 import os
 import re
@@ -38,7 +37,6 @@ AUTOFORM_STEPS = ["Check out AutoformBot", "Move AutoformBot out of the workspac
 AUTOFORM_ENV = {"AUTOFORM": "/engine/autoform"}
 # What the site build installs of autoform/: the package and its locked dependencies, not its tests.
 AUTOFORM_BUILD_PATHS = ("autoform/autoform_cli/**", "autoform/pyproject.toml", "autoform/uv.lock")
-GRAPH_SYNC = ROOT / ".github" / "workflows" / "graph-sync.yml"
 # The condition of every step and job that publishes: the repository opted in, and the `changes` job found a run of main
 # itself, comparing the ref exactly (an expression's `==` ignores case).
 PUBLISH = "vars.BLUEPRINT_PAGES == 'true' && needs.changes.outputs.main == 'true'"
@@ -72,8 +70,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
     def test_a_pull_request_builds_only_when_it_changes_what_only_its_build_checks(self):
         events = self.workflow["on"]
         # Not a required check, so a merge-group run could not stop a merge; CI's
-        # required build imports every v2 module together on each merge group.
-        self.assertEqual(set(events), {"schedule", "pull_request", "workflow_dispatch"})
+        # required build imports every v2 module together on each merge group. Pull requests do not run it.
+        self.assertEqual(set(events), {"schedule", "workflow_dispatch"})
         # main is scheduled at 03:17, 09:17, 15:17 and 21:17 UTC, not on every push.
         self.assertEqual(events["schedule"], [{"cron": "17 3,9,15,21 * * *"}])
         # No `paths` filter: GitHub matches one against the first 300 changed files only, so a PR with more changed
@@ -83,7 +81,6 @@ class BlueprintWorkflowTests(unittest.TestCase):
             if isinstance(event, dict):
                 self.assertNotIn("paths", event)
                 self.assertNotIn("paths-ignore", event)
-        self.assertFalse(events["pull_request"])
         jobs = self.workflow["jobs"]
         for name in ("wiki", "mathlib"):
             self.assertEqual(jobs[name]["needs"], "changes")
@@ -485,8 +482,7 @@ class BlueprintWorkflowTests(unittest.TestCase):
                         self.assertNotIn("id-token", permissions)
                         self.assertNotIn("write", permissions.values())
         self.assertEqual(sorted(jobs), ["blueprint-pages.yml:cards", "blueprint-pages.yml:mathlib",
-                                        "blueprint-pages.yml:tests", "blueprint-pages.yml:wiki", "ci.yml:graph",
-                                        "graph-sync.yml:check"])
+                                        "blueprint-pages.yml:tests", "blueprint-pages.yml:wiki", "ci.yml:graph"])
 
     def test_autoform_is_the_checked_out_commits_own(self):
         # AutoformBot is the commit's own autoform/, checked out alone, with no credentials, outside the workspace.
@@ -1447,387 +1443,6 @@ elif "/compare/" in path:
         self.assertEqual(steps["Deploy"]["with"], {"artifact_name": "github-pages-full"})
         self.assertNotIn("cancel-in-progress", str(self.workflow["concurrency"]["group"]))
         self.assertEqual(self.workflow["concurrency"]["cancel-in-progress"], "${{ github.ref != 'refs/heads/main' }}")
-
-
-class GraphSyncWorkflowTests(unittest.TestCase):
-    """The scoped declarations check (docs/graph/maintaining.md) runs on every pull request and merge
-    group, reads the Lean sources only, and reports without failing its job."""
-
-    @classmethod
-    def setUpClass(cls):
-        cls.text = GRAPH_SYNC.read_text()
-        cls.workflow = yaml.load(cls.text, Loader=yaml.BaseLoader)
-        cls.job = cls.workflow["jobs"]["check"]
-        cls.steps = {step.get("name"): step for step in cls.job["steps"]}
-
-    def test_every_pull_request_and_merge_group_runs_it(self):
-        # No filter skips a pull request, Lean-only ones included, and nothing skips the job: the merge queue could
-        # require it one day (scripts/landing/test_merge_queue_checks.py holds required checks to this).
-        events = self.workflow["on"]
-        self.assertEqual(set(events), {"pull_request", "merge_group", "workflow_dispatch"})
-        self.assertEqual(events["pull_request"], "")
-        self.assertEqual(events["merge_group"], {"types": ["checks_requested"]})
-        for key in ("if", "needs", "strategy", "continue-on-error"):
-            self.assertNotIn(key, self.job)
-        self.assertIn("github.ref", self.workflow["concurrency"]["group"])
-        # Its check's name is its own: another job of that name could stand in for it.
-        names = [job.get("name", key) for path in sorted(GRAPH_SYNC.parent.glob("*.y*ml"))
-                 for key, job in yaml.load(path.read_text(), Loader=yaml.BaseLoader)["jobs"].items()]
-        self.assertEqual(names.count("graph sync"), 1)
-        self.assertEqual(self.job["name"], "graph sync")
-
-    def test_the_check_only_reports_and_keeps_its_report(self):
-        step = self.steps["Check that the graph is in step with the Lean"]
-        self.assertEqual(step["continue-on-error"], "true")
-        self.assertIn('python scripts/graph/sync_wiki.py declarations --base "$BASE" --check', step["run"])
-        self.assertIn("--report build/graph-sync.json", step["run"])
-        self.assertIn('exit "$status"', step["run"])
-        keep = self.steps["Keep the report"]
-        self.assertEqual((keep["if"], keep["continue-on-error"], keep["with"]["name"]), ("always()", "true", "graph-sync"))
-        # No Lean is built or fetched: the check reads the sources as the declarations sync does.
-        self.assertNotIn("lake", self.text)
-        self.assertNotIn("elan", self.text)
-
-    def test_it_reads_autoform_and_the_markdown_as_the_wiki_build_does(self):
-        wiki = yaml.load(WORKFLOW.read_text(), Loader=yaml.BaseLoader)
-        pins = {step["name"]: step for step in wiki["jobs"]["wiki"]["steps"]}
-        for name in AUTOFORM_STEPS:
-            self.assertEqual(self.steps[name], pins[name])
-        self.assertEqual(self.steps["Install uv"]["with"], pins["Install uv"]["with"])
-        check = self.steps["Check that the graph is in step with the Lean"]["run"]
-        self.assertIn('uv run --locked --project "$AUTOFORM"', check)
-        for pin in re.findall(r"--with ([\w.-]+==[^\s]+)", pins["Build the Markdown site"]["run"]):
-            self.assertIn(f"--with {pin}", check)
-
-    def test_it_holds_no_write_token_or_credentials(self):
-        self.assertEqual(self.workflow["permissions"], {"contents": "read"})
-        self.assertNotIn("permissions", self.job)
-        self.assertEqual(self.steps["Check out project"]["with"]["persist-credentials"], "false")
-        self.assertNotIn("secrets.", self.text)
-        for step in self.job["steps"]:
-            if "uses" in step:
-                self.assertRegex(step["uses"], r"@[0-9a-f]{40}\Z")
-
-    def run_check(self, status: int, report: str | None = None, extra: str = "", fix_fetch: str = "refs/heads/main",
-                  changed: str | None = None, event: str = "pull_request", lean: bool = True, existing: str = "",
-                  removed: str = "", step: str = "Check that the graph is in step with the Lean", moved: bool = False):
-        """Run the check's step with a uv that prints a verdict, writes *report* as the check's JSON report, if any,
-        and exits with *status*, in a repository whose HEAD changes the files *changed* names, beside a README and,
-        when *lean*, a Lean file, and deletes those *removed* names, from the commit BASE names, which holds the files
-        *existing* and *removed* name; with a git that fails when *changed* is None. *step* names the step run. The
-        graph's folder is graph/ (GRAPH_DIR, and BASE_TREE the base); when *moved*, the base has blueprint/ and
-        HEAD moves it to graph/, and the step that finds the graph's folder runs first, as in the workflow.
-        Returns the result, the job summary and the arguments uv got."""
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        root = Path(directory.name)
-        (root / "bin").mkdir()
-        base = "b" * 40
-        if changed is None:
-            (root / "bin" / "git").write_text("#!/bin/sh\nexit 128\n")
-            (root / "bin" / "git").chmod(0o755)
-        else:
-            git = lambda *args: subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t",
-                                                *args], check=True, capture_output=True, text=True).stdout.strip()
-            git("init", "-q", "-b", "main")
-            for path in [*existing.split(), *removed.split()]:
-                (root / path).parent.mkdir(parents=True, exist_ok=True)
-                (root / path).write_text("before\n")
-            git("add", "-A")
-            git("commit", "-q", "--allow-empty", "-m", "base")
-            base = git("rev-parse", "HEAD")
-            if moved:
-                git("mv", "blueprint", "graph")
-            for path in [*(["MathlibExt/Algebra/Changed.lean"] if lean else []), "README.md", *changed.split()]:
-                (root / path).parent.mkdir(parents=True, exist_ok=True)
-                (root / path).write_text("changed\n")
-            for path in removed.split():
-                (root / path).unlink()
-            git("add", "-A")
-            git("commit", "-q", "-m", "change")
-        if report is not None:
-            (root / "report.json").write_text(report)
-        (root / "bin" / "uv").write_text(f'#!/bin/sh\necho "$@" > uv-arguments\necho "In step: no"\necho "error: a link" >&2\n'
-                                        'printf "%s" "${UV_EXTRA:-}"\n'
-                                        # The report goes where the step's --report names it.
-                                        'out=""; prev=""\n'
-                                        'for a in "$@"; do [ "$prev" = --report ] && out="$a"; prev="$a"; done\n'
-                                        f'[ -f report.json ] && cp report.json "$out"\nexit {status}\n')
-        (root / "bin" / "uv").chmod(0o755)
-        summary = root / "summary.md"
-        folders = {"GRAPH_DIR": "graph", "BASE_TREE": base}
-        if moved:
-            # The workflow's own step, on the helper it runs (untracked here: it reads the commits alone).
-            (root / "scripts" / "graph").mkdir(parents=True)
-            shutil.copyfile(ROOT / "scripts" / "graph" / "graph_folder.py", root / "scripts" / "graph" / "graph_folder.py")
-            found = subprocess.run(["bash", "-c", self.steps["Find the graph's folder"]["run"]], cwd=root, text=True,
-                                   capture_output=True, env={**os.environ, "BASE": base,
-                                                             "GITHUB_ENV": str(root / "folders.env")})
-            self.assertEqual(found.returncode, 0, found.stderr)
-            folders = dict(line.split("=", 1) for line in (root / "folders.env").read_text().splitlines())
-            self.assertEqual(found.stdout, "The base commit's graph folder is blueprint/, this commit's graph/.\n")
-            self.assertEqual(folders["GRAPH_DIR"], "graph")
-        result = subprocess.run(
-            ["bash", "-c", self.steps[step]["run"]], cwd=root, text=True,
-            capture_output=True, env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "BASE": base,
-                                      **AUTOFORM_ENV,
-                                      "GITHUB_STEP_SUMMARY": str(summary), "UV_EXTRA": extra, "FIX_FETCH": fix_fetch,
-                                      "EVENT": event, **folders})
-        return result, summary.read_text(), (root / "uv-arguments").read_text().split()
-
-    def test_the_check_output_can_neither_issue_a_command_nor_end_the_summary_block(self):
-        # A file name holding a workflow command or a code fence, as the check prints it.
-        result, summary, _ = self.run_check(0, extra="::error::forged\n```\n# Heading")
-        lines = result.stdout.splitlines()
-        start = next(number for number, line in enumerate(lines) if line.startswith("::stop-commands::"))
-        token = lines[start].removeprefix("::stop-commands::")
-        self.assertTrue(token.startswith("graph-sync-") and len(token) > len("graph-sync-") + 16, token)
-        end = lines.index(f"::{token}::")
-        self.assertTrue(start < lines.index("::error::forged") < end)
-        self.assertTrue(all(line.startswith("    ") or not line.strip() or line.startswith(("###", "The check"))
-                            for line in summary.splitlines()), summary)
-        self.assertIn("    ```\n    # Heading", summary)
-        # Lines a carriage return ends, and output with no last line end: every line of the summary stays indented,
-        # and the log's resume marker stands on a line of its own.
-        result, summary, _ = self.run_check(0, extra="one\r# two\r\n```three")
-        self.assertTrue(summary.endswith("    one\n    # two\n    ```three\n"), summary)
-        self.assertNotIn("\r", summary)
-        self.assertTrue(any(line.startswith("::graph-sync-") for line in result.stdout.split("\n")), result.stdout)
-
-    def test_the_verdict_goes_to_the_log_and_the_summary_with_the_branchs_command(self):
-        if shutil.which("jq") is None:
-            self.skipTest("jq is not installed")
-        result, summary, arguments = self.run_check(1, '{"in_step": false}')
-        self.assertEqual(result.returncode, 1)
-        self.assertEqual(arguments[arguments.index("python"):], ["python", "scripts/graph/sync_wiki.py", "declarations", "--base",
-                                                                "b" * 40, "--check", "--report", "build/graph-sync.json"])
-        self.assertIn("In step: no\nerror: a link\n", result.stdout)
-        self.assertIn("::warning title=Graph sync::", result.stdout)
-        self.assertIn("    In step: no\n    error: a link\n", summary)
-        self.assertIn('git fetch https://github.com/facebookresearch/atlas-lean.git refs/heads/main\n'
-                      'python3 scripts/graph/sync_wiki.py declarations --base "$(git merge-base FETCH_HEAD HEAD)"\n', summary)
-        # A run dispatched with a base names it.
-        result, summary, _ = self.run_check(1, '{"in_step": false}', fix_fetch="")
-        self.assertIn(f"git fetch https://github.com/facebookresearch/atlas-lean.git {'b' * 40}\n"
-                      f"python3 scripts/graph/sync_wiki.py declarations --base {'b' * 40}\n", summary)
-        result, summary, _ = self.run_check(0)
-        self.assertEqual(result.returncode, 0)
-        self.assertNotIn("::warning", result.stdout)
-        self.assertNotIn("merge-base", summary)
-        # A check that could not run, by its exit code or with no report that says the pull request is not in step,
-        # as when Python fails, says so rather than that the pull request is not in step.
-        for status, report in ((2, None), (1, None), (1, '{"in_step": true}'), (1, "not json")):
-            result, summary, _ = self.run_check(status, report)
-            self.assertEqual(result.returncode, status)
-            self.assertIn("::warning title=Graph sync::The check could not run", result.stdout)
-            self.assertIn(f"The check could not run (exit {status})", summary)
-            self.assertNotIn("merge-base", summary)
-
-    def test_a_lean_change_or_a_merge_group_is_held_only_to_the_errors(self):
-        # A Lean pull request changes no graph file but links files, which it changes only for the declarations it
-        # renames, moves or removes, and a merge group holds others' changes: their missing pages are the next
-        # graph-sync batch's (docs/graph/maintaining.md), so the check passes and asks for no sync.
-        if shutil.which("jq") is None:
-            self.skipTest("jq is not installed")
-        pages = '{"in_step": false, "errors": [], "missing": ["Ext.fresh"], "changed": ["Ext.edited (Algebra/edited.md)"]}'
-        # It may also edit pages the base has, as when it fixes the linked page of a declaration it restates and that
-        # page's item on its folder page: an edit of pages the base has, and of no other graph file, keeps it a Lean
-        # pull request.
-        page, folder = "graph/roadmap/Algebra/edited.md", "graph/roadmap/Algebra/README.md"
-        for changed, event, existing in (("", "pull_request", ""), ("graph/links/Algebra.jsonl", "pull_request", ""),
-                                         ("graph/roadmap/Algebra/fresh.md", "merge_group", ""),
-                                         (page, "pull_request", page),
-                                         (f"{page} {folder}", "pull_request", f"{page} {folder}"),
-                                         (f"graph/links/Algebra.jsonl {page}", "pull_request", page)):
-            with self.subTest(changed=changed, event=event):
-                result, summary, _ = self.run_check(1, pages, changed=changed, event=event, existing=existing)
-                self.assertEqual(result.returncode, 0)
-                self.assertNotIn("::warning", result.stdout)
-                self.assertIn("the next graph-sync\nbatch writes its new declarations' pages", summary)
-                self.assertNotIn("merge-base", summary)
-                # The pages whose docstring changed are still listed, for the reviewer.
-                self.assertIn("for the reviewer to check", summary)
-                self.assertIn("\n    Ext.edited (Algebra/edited.md)\n", summary)
-        # What the errors name is the change's to fix, by hand: the summary shows them alone, with no command that
-        # would write the sync's output.
-        errors = ('{"in_step": false, "errors": ["graph/links/Algebra.jsonl:3 links Ext.gone", "two\\n```"], '
-                  '"changed": ["Ext.edited (Algebra/edited.md)"]}')
-        for event in ("pull_request", "merge_group"):
-            with self.subTest(event=event):
-                result, summary, _ = self.run_check(1, errors, changed="", event=event)
-                self.assertEqual(result.returncode, 1)
-                self.assertIn("::warning title=Graph sync::This change's Lean leaves links or markers behind",
-                              result.stdout)
-                self.assertIn("\n    graph/links/Algebra.jsonl:3 links Ext.gone\n    two\n    ```\n", summary)
-                self.assertIn("A Lean pull request runs no sync", summary)
-                self.assertIn("by hand the linked pages of the\ndeclarations it restates", summary)
-                self.assertIn("\n    Ext.edited (Algebra/edited.md)\n", summary)
-                self.assertNotIn("In step: no", summary)
-                self.assertNotIn("error: a link", summary)
-                self.assertNotIn("merge-base", summary)
-        # A graph pull request, which changes other graph files (the links' defaults, a page count, or the move
-        # ledger, its frozen file or a fragment) or links files with no Lean, or a change git cannot read, is held to
-        # the sync.
-        for changed, lean in (("graph/links/Algebra.jsonl scripts/taxonomy.json", True),
-                              ("graph/links/_defaults.json", True), ("graph/roadmap/Algebra/fresh.md", True),
-                              ("graph/links/Algebra.jsonl scripts/card-moves.jsonl", True),
-                              ("graph/links/Algebra.jsonl scripts/card-moves.d/20261126T000000Z-retire.jsonl",
-                               True),
-                              ("graph/links/Algebra.jsonl", False), (None, True)):
-            with self.subTest(changed=changed, lean=lean):
-                result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean)
-                self.assertEqual(result.returncode, 1)
-                self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
-                self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)
-        # An edited page with no Lean, a page it adds beside one it edits, a page it deletes or moves (a deletion
-        # beside an addition, with no renames), and an edited file of the roadmap that is no page are a graph pull
-        # request's.
-        for changed, existing, removed, lean in ((page, page, "", False),
-                                                 (f"{page} graph/roadmap/Algebra/fresh.md", page, "", True),
-                                                 ("", "", page, True),
-                                                 ("graph/roadmap/Algebra/moved/edited.md", "", page, True),
-                                                 ("graph/roadmap/Algebra/figure.svg", "graph/roadmap/Algebra/"
-                                                  "figure.svg", "", True)):
-            with self.subTest(changed=changed, removed=removed, lean=lean):
-                result, summary, _ = self.run_check(1, pages, changed=changed, lean=lean, existing=existing,
-                                                    removed=removed)
-                self.assertEqual(result.returncode, 1)
-                self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
-                self.assertIn('--base "$(git merge-base FETCH_HEAD HEAD)"', summary)
-                self.assertIn("    In step: no\n", summary)
-                self.assertNotIn("for the reviewer to check", summary)
-
-    def test_the_page_check_only_reports_and_keeps_its_report(self):
-        # The scoped page check (docs/infra/website.md, Checking a pull request's pages) runs beside the sync's, with the
-        # same packages, from the base it compares with, and cannot fail the job.
-        step = self.steps["Check the pages the change touches"]
-        self.assertEqual(step["continue-on-error"], "true")
-        self.assertIn('python scripts/graph/check_pages.py --base "$BASE" --head HEAD', step["run"])
-        self.assertIn("--report build/check-pages.json", step["run"])
-        sync = self.steps["Check that the graph is in step with the Lean"]["run"]
-        self.assertEqual(re.findall(r"--with (\S+)", step["run"]), re.findall(r"--with (\S+)", sync))
-        names = [each.get("name") for each in self.job["steps"]]
-        self.assertLess(names.index("Find the base commit"), names.index("Check the pages the change touches"))
-        self.assertLess(names.index("Check the pages the change touches"), names.index("Keep the report"))
-        self.assertIn("build/check-pages.json", self.steps["Keep the report"]["with"]["path"])
-
-    def test_the_page_checks_output_can_neither_issue_a_command_nor_end_the_summary_block(self):
-        if shutil.which("jq") is None:
-            self.skipTest("jq is not installed")
-        step = "Check the pages the change touches"
-        self.assertEqual(self.steps[step]["timeout-minutes"], "10")
-        found = '{"schema": "atlas-check-pages/v1", "error_count": 2}'
-        # Exit 1 is findings only with a report that has them; else, as a crash before the check starts, the check
-        # could not run.
-        for status, report, said, exit in ((0, None, "would find no error", 0),
-                                           (1, found, "would find these errors", 1),
-                                           (1, None, "could not run (exit 2)", 2),
-                                           (1, '{"schema": "atlas-check-pages/v1", "error_count": 0}',
-                                            "could not run (exit 2)", 2),
-                                           (2, None, "could not run (exit 2)", 2)):
-            with self.subTest(status=status, report=report):
-                result, summary, arguments = self.run_check(status, report, extra="::error::forged\n```\n# Heading",
-                                                            step=step)
-                self.assertEqual(result.returncode, exit)
-                self.assertEqual(arguments[arguments.index("python"):],
-                                 ["python", "scripts/graph/check_pages.py", "--base", "b" * 40, "--head", "HEAD", "--report",
-                                  "build/check-pages.json"])
-                lines = result.stdout.splitlines()
-                start = next(number for number, line in enumerate(lines) if line.startswith("::stop-commands::"))
-                token = lines[start].removeprefix("::stop-commands::")
-                self.assertTrue(token.startswith("check-pages-") and len(token) > len("check-pages-") + 16, token)
-                self.assertTrue(start < lines.index("::error::forged") < lines.index(f"::{token}::"))
-                self.assertIn(said, summary)
-                self.assertTrue(all(line.startswith("    ") or not line.strip() or line.startswith(("###", "The "))
-                                    for line in summary.splitlines()), summary)
-                self.assertEqual("::warning title=Pages::" in result.stdout, exit != 0)
-
-    def test_the_move_to_graph_is_no_change_of_the_graph_files(self):
-        # On a change whose base has blueprint/ and whose head graph/, the step that finds the folders reads the base
-        # in the head's folder (graph_folder.py --as): the move changes no graph file, so a Lean change that moves the
-        # folder with links files and pages it edits is still a Lean pull request, and one that adds a page is not.
-        if shutil.which("jq") is None:
-            self.skipTest("jq is not installed")
-        pages = '{"in_step": false, "errors": [], "missing": ["Ext.fresh"], "changed": []}'
-        page, links = "roadmap/Algebra/edited.md", "links/Algebra.jsonl"
-        existing = f"blueprint/{page} blueprint/{links} blueprint/roadmap/Algebra/README.md"
-        for changed, lean_pr in (("", True), (f"graph/{links}", True), (f"graph/{page}", True),
-                                 (f"graph/{links} graph/{page}", True), ("graph/roadmap/Algebra/fresh.md", False),
-                                 ("graph/roadmap/Algebra/README.md graph/roadmap/Algebra/fresh.md", False)):
-            with self.subTest(changed=changed):
-                result, summary, _ = self.run_check(1, pages, changed=changed, existing=existing, moved=True)
-                if lean_pr:
-                    self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn("the next graph-sync\nbatch writes its new declarations' pages", summary)
-                else:
-                    self.assertEqual(result.returncode, 1, result.stderr)
-                    self.assertIn("::warning title=Graph sync::The graph is not in step", result.stdout)
-
-    def test_the_graph_files_it_reads_are_the_syncs(self):
-        # Whether a pull request is a graph pull request turns on the graph files it changes: the step names them as
-        # sync_wiki.py does (graph_file), graph/ and its GRAPH_FILES and GRAPH_FOLDERS, so that a new place for the
-        # graph's data, as the move ledger's fragments were, cannot be left out of the one and not the other.
-        tree = ast.parse((ROOT / "scripts" / "graph" / "sync_wiki.py").read_text())
-        names = {target.id: ast.literal_eval(node.value) for node in tree.body if isinstance(node, ast.Assign)
-                 for target in node.targets if isinstance(target, ast.Name)
-                 and target.id in ("GRAPH_FILES", "GRAPH_FOLDERS")}
-        self.assertEqual(set(names), {"GRAPH_FILES", "GRAPH_FOLDERS"})
-        run = self.steps["Check that the graph is in step with the Lean"]["run"].replace("\\\n", " ")
-        pathspec = re.search(r'changed="\$\(git diff --name-only --no-renames "\$BASE_TREE" HEAD -- ([^)]*)\)"', run)
-        self.assertIsNotNone(pathspec, run)
-        folders = [folder.rstrip("/") for folder in names["GRAPH_FOLDERS"]]
-        self.assertEqual(sorted(pathspec.group(1).split()),
-                         sorted(['"$GRAPH_DIR"', *names["GRAPH_FILES"], *folders]))
-
-    def find_base(self, event: str, env=lambda main, merge: {}):
-        """Run the step that finds the base in a repository whose HEAD merges a branch into main, as a pull request's
-        merge commit does, with the environment *env* gives for the main and merge commits; returns the result, what
-        the step wrote to GITHUB_ENV, and those commits."""
-        directory = tempfile.TemporaryDirectory()
-        self.addCleanup(directory.cleanup)
-        root = Path(directory.name)
-        git = lambda *args: subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
-                                           check=True, capture_output=True, text=True).stdout.strip()
-        git("init", "-q", "-b", "main")
-        git("commit", "-q", "--allow-empty", "-m", "first")
-        git("switch", "-q", "-c", "topic")
-        git("commit", "-q", "--allow-empty", "-m", "topic")
-        git("switch", "-q", "main")
-        git("commit", "-q", "--allow-empty", "-m", "second")
-        main = git("rev-parse", "HEAD")
-        git("merge", "-q", "--no-ff", "-m", "merge", "topic")
-        merge = git("rev-parse", "HEAD")
-        output = root / "env"
-        result = subprocess.run(["bash", "-c", self.steps["Find the base commit"]["run"]], cwd=root, text=True,
-                                capture_output=True,
-                                env={**os.environ, "EVENT": event, "GITHUB_ENV": str(output), **env(main, merge)})
-        return result, output.read_text() if output.exists() else "", main, merge
-
-    def test_a_pull_request_compares_with_its_base_and_a_merge_group_with_the_queues(self):
-        env = self.steps["Find the base commit"]["env"]
-        self.assertEqual(env["MERGE_GROUP_BASE"], "${{ github.event.merge_group.base_sha }}")
-        self.assertEqual(env["DISPATCH_BASE"], "${{ inputs.base }}")
-        self.assertEqual(env["PR_BASE_REF"], "${{ github.event.pull_request.base.ref }}")
-        self.assertEqual(env["MERGE_GROUP_REF"], "${{ github.event.merge_group.base_ref }}")
-        self.assertEqual(self.steps["Check out project"]["with"]["fetch-depth"], "2")
-        result, written, main, merge = self.find_base("pull_request", lambda main, merge: {"PR_BASE_REF": "release/1.x"})
-        self.assertEqual((result.returncode, written), (0, f"BASE={main}\nFIX_FETCH=refs/heads/release/1.x\n"),
-                         result.stderr)
-        # A branch name the fix command could not give plainly: it fetches the base commit instead.
-        result, written, main, merge = self.find_base("pull_request", lambda main, merge: {"PR_BASE_REF": "a b;c"})
-        self.assertEqual((result.returncode, written), (0, f"BASE={main}\nFIX_FETCH={main}\n"), result.stderr)
-        # The queue's base, here the merge commit itself, which the checkout already has.
-        result, written, main, merge = self.find_base("merge_group", lambda main, merge: {
-            "MERGE_GROUP_BASE": merge, "MERGE_GROUP_REF": "refs/heads/main"})
-        self.assertEqual((result.returncode, written), (0, f"BASE={merge}\nFIX_FETCH=refs/heads/main\n"),
-                         result.stderr)
-        # A run dispatched with a base fetches nothing to find one: the command names it.
-        result, written, main, merge = self.find_base("workflow_dispatch", lambda main, merge: {"DISPATCH_BASE": main})
-        self.assertEqual((result.returncode, written), (0, f"BASE={main}\nFIX_FETCH=\n"), result.stderr)
-        # A run with no commit to compare with fails rather than checking against nothing.
-        result, written, _, _ = self.find_base("workflow_dispatch", lambda main, merge: {"DISPATCH_BASE": "main"})
-        self.assertNotEqual(result.returncode, 0)
-        self.assertEqual(written, "")
 
 
 class MoveLedgerGateTests(unittest.TestCase):

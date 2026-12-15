@@ -60,16 +60,17 @@ open MathlibExt.Quantum.PauliXZ
 
 /-! ## A. Computational-basis Pauli and Jordan–Wigner matrices -/
 
-/-- The computational basis of `N` qubits, also the occupation basis of `N` fermions. -/
+/-- The computational basis `Fin N → ZMod 2` of `N` qubits, also the occupation basis
+of `N` fermions. Bit `0` is empty and bit `1` is occupied. -/
 abbrev Basis (N : ℕ) := Fin N → ZMod 2
 
 /-- A complex operator on the full `2^N`-dimensional computational basis. -/
 abbrev Operator (N : ℕ) := Matrix (Basis N) (Basis N) ℂ
 
-/-- The bit mask of one site. -/
+/-- The bit mask on `N` sites that is `1` at site `j` and `0` elsewhere. -/
 def siteMask {N : ℕ} (j : Fin N) : Basis N := fun k => if k = j then 1 else 0
 
-/-- The parity string on sites strictly before `j`. -/
+/-- The bit mask on `N` sites that is `1` at sites strictly before `j` and `0` elsewhere. -/
 def prefixMask {N : ℕ} (j : Fin N) : Basis N := fun k => if k < j then 1 else 0
 
 /-- Pauli `X` at site `j`, acting on the full computational basis. -/
@@ -78,7 +79,10 @@ noncomputable def spinX {N : ℕ} (j : Fin N) : Operator N := pauliXZ (siteMask 
 /-- Pauli `Z` at site `j`; bit `0` has eigenvalue `+1`. -/
 noncomputable def spinZ {N : ℕ} (j : Fin N) : Operator N := pauliXZ 0 (siteMask j)
 
-/-- The first Jordan–Wigner Majorana at site `j`, the preceding `Z` string times `X_j`. -/
+/-- The first Jordan–Wigner Majorana at site `j`, the preceding `Z` string times `X_j`.
+
+Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
+*The quantum Ising chain for beginners* (§1, (16), p. 8)][mbeng2024quantumIsing]. -/
 noncomputable def majoranaX {N : ℕ} (j : Fin N) : Operator N :=
   pauliXZ (siteMask j) (prefixMask j)
 
@@ -89,11 +93,13 @@ Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 noncomputable def majoranaY {N : ℕ} (j : Fin N) : Operator N :=
   Complex.I • pauliXZ (siteMask j) (prefixMask j + siteMask j)
 
-/-- The annihilation matrix `(a_j + i b_j) / 2` in the occupation basis. -/
+/-- On `N` qubits, the annihilation matrix `(a_j + i b_j)/2` at site `j`, where
+`a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`. -/
 noncomputable def annihilation {N : ℕ} (j : Fin N) : Operator N :=
   (1 / 2 : ℂ) • (majoranaX j + Complex.I • majoranaY j)
 
-/-- The creation matrix `(a_j - i b_j) / 2` in the occupation basis. -/
+/-- On `N` qubits, the creation matrix `(a_j - i b_j)/2` at site `j`, where
+`a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`. -/
 noncomputable def creation {N : ℕ} (j : Fin N) : Operator N :=
   (1 / 2 : ℂ) • (majoranaX j - Complex.I • majoranaY j)
 
@@ -170,7 +176,8 @@ lemma majoranaY_square {N : ℕ} (j : Fin N) : majoranaY j * majoranaY j = 1 := 
   rw [majoranaY_core, Matrix.smul_mul, Matrix.mul_smul, smul_smul, core_square]
   simp [Complex.I_mul_I]
 
-/-- The on-site Majorana product is `i Z_j`, with the empty-site convention `Z = +1`. -/
+/-- On `N` qubits, for every site `j`, `a_j b_j = i Z_j`, where
+`a_j = (∏_{r<j} Z_r) X_j`, `b_j = (∏_{r<j} Z_r) Y_j` and `Z_j` is `+1` on bit `0`. -/
 theorem majoranaXY_same {N : ℕ} (j : Fin N) :
     majoranaX j * majoranaY j = Complex.I • spinZ j := by
   unfold majoranaX majoranaY spinZ
@@ -179,7 +186,8 @@ theorem majoranaXY_same {N : ℕ} (j : Fin N) :
     rw [← add_assoc, mask_add_self, zero_add]
   simp [prefixMask, mask_add_self, hz]
 
-/-- The reverse on-site Majorana product is `-i Z_j`. -/
+/-- On `N` qubits, for every site `j`, `b_j a_j = -i Z_j`, where
+`a_j = (∏_{r<j} Z_r) X_j`, `b_j = (∏_{r<j} Z_r) Y_j` and `Z_j` is `+1` on bit `0`. -/
 lemma majoranaYX_same {N : ℕ} (j : Fin N) :
     majoranaY j * majoranaX j = (-Complex.I) • spinZ j := by
   unfold majoranaX majoranaY spinZ
@@ -505,7 +513,9 @@ lemma parity_square (N : ℕ) : parity N * parity N = 1 := by
   rw [pauliXZ_mul]
   simp [mask_add_self, pauli_zero]
 
-/-- Each interior Ising bond is a quadratic Majorana product, with the sign `b_j a_(j+1)=i XX`.
+/-- For every natural `n` and every `j < n`, on `n + 1` qubits,
+`b_j a_(j+1) = i X_j X_(j+1)`, where
+`a_j = (∏_{r<j} Z_r) X_j` and `b_j = (∏_{r<j} Z_r) Y_j`.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro,
 *The quantum Ising chain for beginners* (§1, (16)–(17), p. 8)][mbeng2024quantumIsing]. -/
@@ -706,7 +716,10 @@ theorem sector_boundary (n : ℕ) (J h : ℝ) (odd : Bool) :
   rw [hb]
   cases odd <;> simp [sub_eq_add_neg, neg_smul, smul_neg]
 
-/-- The spin Hamiltonian commutes with each parity projector. -/
+/-- For every natural `n`, real `J`, `h` and parity `q`, `H P_q = P_q H`
+on `n + 1` qubits, where
+`H = -J ∑_{j=0}^{n-1} X_j X_(j+1) - J X_n X₀ - h ∑_{j=0}^n Z_j`,
+`P₀ = (I + ∏_{j=0}^n Z_j)/2` and `P₁ = (I - ∏_{j=0}^n Z_j)/2`. -/
 lemma hamiltonian_projector_commute (n : ℕ) (J h : ℝ) (odd : Bool) :
     spinHamiltonian n J h * parityProjector (n + 1) odd =
       parityProjector (n + 1) odd * spinHamiltonian n J h := by
