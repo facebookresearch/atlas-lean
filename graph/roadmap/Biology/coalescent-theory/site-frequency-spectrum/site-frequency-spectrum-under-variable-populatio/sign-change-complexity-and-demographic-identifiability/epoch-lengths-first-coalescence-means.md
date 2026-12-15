@@ -9,7 +9,7 @@ Under a coalescent with variable population size, for a sample of $n \ge 2$ line
 - [Class Length](../class-length.md)
 - [Griffiths–Tavaré kernel](../sfs-kernel.md)
 - [Tail sums of epoch-length means](epoch-length-tail-sums.md)
-- [Epoch tail sums determine first-coalescence means](tail-sums-first-coalescence-relation.md)
+- [Tail sums of epoch means in terms of first-coalescence means](tail-sums-first-coalescence-relation.md)
 - [Expected site frequency spectrum under variable population size](../variable-sfs.md)
 - [Expected SFS under a variable population size](../integral-sfs-of-indep.md)
 - [Expected number of segregating sites](../../../kingman-s-coalescent-and-watterson-s-estimator/integral-seg-sites.md)
@@ -23,17 +23,17 @@ Under a coalescent with variable population size, for a sample of $n \ge 2$ line
 - [Sfs Matrix bijective](../sfs-matrix-bijective.md)
 - [Griffiths–Tavaré kernel vanishes beyond the diagonal](../sfs-kernel-eq-zero-of-lt.md)
 - [Positivity of the Griffiths–Tavaré kernel on the diagonal](../sfs-kernel-diag-pos.md)
-- [Epoch tail sums determine first-coalescence means](tail-sums-first-coalescence-relation.md)
-- Bhaskar–Song, §2.2, proof of Lemma 1, the identity $\xi_{n,b}=\gamma_{n,b}/\sum_{j=1}^{n-1}\gamma_{n,j}$.
+- [Tail sums of epoch means in terms of first-coalescence means](tail-sums-first-coalescence-relation.md)
 
 ## Expansion
 
-1. Find a settled source for the following claim about [segregating sites and mutation rate](../../../kingman-s-coalescent-and-watterson-s-estimator/integral-seg-sites.md). If mutations occur at a known rate $\theta/2>0$ per unit of the coalescent time scale in which $T_{m,m}$ and $c_m$ are measured, the absolute expected counts $(\theta/2)\gamma_{n,b}$ of segregating sites subtending $b$ leaves determine $(c_2,\ldots,c_n)$ exactly; the normalized spectrum $(\xi_{n,1},\ldots,\xi_{n,n-1})$ alone cannot determine the common positive multiplicative constant, even with $\theta$ known. The passages in §2.2, Lemma 1 and its proof establish unique recovery from branch lengths and recovery up to a common positive factor from the normalized spectrum; they do not state this mutation-rate claim or the assertion about determining that factor with $\theta$ known.
-2. Define the infinite-sites mutation model on the genealogy and dimorphic sites, and state and source the identity $\xi_{n,b}=\gamma_{n,b}/\sum_{j=1}^{n-1}\gamma_{n,j}$, which Bhaskar–Song, §2.2, proof of Lemma 1, state without proof. Main's [site law](../site-law.md) and [site masses](../site-mass.md) carry the normalized class lengths $\gamma_{n,b}/\sum_{j}\gamma_{n,j}$.
+1. Prove that, if mutations occur at a known rate $\theta/2>0$ per unit of the coalescent time scale in which $T_{m,m}$ and $c_m$ are measured, the absolute expected counts $(\theta/2)\gamma_{n,b}$ of segregating sites subtending $b$ leaves determine $(c_2,\ldots,c_n)$.
+2. Prove that the normalized spectrum $(\xi_{n,1},\ldots,\xi_{n,n-1})$ does not determine the common positive multiplicative constant of $(c_2,\ldots,c_n)$, even when $\theta$ is known.
+3. Define the infinite-sites mutation model on the genealogy and the dimorphic sites (Bhaskar–Song, §2.1).
+4. Prove that $\xi_{n,b}=\gamma_{n,b}/\sum_{j=1}^{n-1}\gamma_{n,j}$ (Bhaskar–Song, §2.2, proof of Lemma 1).
 
 ## Sources
 
 - A. Bhaskar and Y. S. Song, Descartes' rule of signs and the identifiability of population demographic models from genomic variation data, Ann. Statist. 42 (2014), 2469–2493. <https://arxiv.org/abs/1309.5056>
 - Original result: R. C. Griffiths and S. Tavaré, The age of a mutation in a general coalescent tree, Comm. Statist. Stochastic Models 14 (1998), 273–295. <https://doi.org/10.1080/15326349808807471> The formula follows Bhaskar and Song (2014), eq. (7).
 - Original result: A. Polanski, A. Bobrowski and M. Kimmel, A note on distributions of times to coalescence, under time-dependent population size, Theor. Popul. Biol. 63 (2003), 33–40. <https://doi.org/10.1016/s0040-5809(02)00010-2> The formula follows Bhaskar and Song (2014), eq. (8).
-- A. Bhaskar and Y. S. Song, *Descartes' rule of signs and the identifiability of population demographic models from genomic variation data*, The Annals of Statistics 42(6) (2014), 2469–2493, doi:10.1214/14-AOS1264. §2.1, coalescent definitions and eq. (3); §2.2, Lemma 1 and its proof, eqs. (7) and (8).
