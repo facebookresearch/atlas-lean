@@ -30,7 +30,7 @@ namespace OneFormReparam
 variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedAddCommGroup F]
   [NormedSpace ℝ F] {a b : E}
 
-/-- **Finitely many possible interior corners of a piecewise smooth path.**
+/-- **Finitely many interior points of nondifferentiability of a piecewise C¹ path.**
 Let a continuous path in a real normed space be continuously differentiable on the closed
 pieces of a finite, nondecreasing subdivision of the unit interval. The set of interior
 parameters where it is not differentiable is finite. Constant pieces and repeated partition
