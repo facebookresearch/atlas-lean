@@ -28,4 +28,4 @@ That is, there is a measurable map $\phi:X\to L^G$ that pushes $\mu$ to $\lambda
 
 ## Sources
 
-- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101 (refereed); [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), Theorem 1.1, arXiv PDF p. 4.
+- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101; [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), Theorem 1.1, arXiv PDF p. 4.

@@ -47,4 +47,4 @@ for $g\in G$ and $x\in X$.
 
 ## Sources
 
-- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101 (refereed); [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), §3, Lemma 3.3, arXiv PDF p. 10 (the correspondence and its hypotheses); §2, arXiv PDF p. 8 (factor actions).
+- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101; [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), §3, Lemma 3.3, arXiv PDF p. 10 (the correspondence and its hypotheses); §2, arXiv PDF p. 8 (factor actions).

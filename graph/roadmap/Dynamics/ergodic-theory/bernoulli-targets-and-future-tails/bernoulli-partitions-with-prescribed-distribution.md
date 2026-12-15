@@ -31,4 +31,4 @@ The distribution is exactly $\bar p$, and the inequality includes equality.
 
 ## Sources
 
-- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101 (refereed); [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), §9, Theorem 9.1, arXiv PDF p. 31 (partition existence with the prescribed distribution).
+- B. Seward, *Positive entropy actions of countable groups factor onto Bernoulli shifts*, J. Amer. Math. Soc., no. 1, pp. 57–101; [arXiv copy 1804.05269v3](https://arxiv.org/pdf/1804.05269v3), §9, Theorem 9.1, arXiv PDF p. 31 (partition existence with the prescribed distribution).
