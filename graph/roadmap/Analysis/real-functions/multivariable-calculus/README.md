@@ -13,6 +13,7 @@ Functions on R^n: partial derivatives and the symmetry of mixed partials, gradie
 - [A unit-norm curve in $\mathbb{R}^3$ is orthogonal to its derivative](inner-deriv-self-eq-zero-of-norm-eq-one.md)
 - [The smooth envelope theorem](the-smooth-envelope-theorem/README.md)
 - [Inverse and implicit functions](inverse-and-implicit-functions/README.md)
+- [Derivative of the implicit function of a $C^n$ map](derivative-of-an-implicit-function.md)
 - [Taylor expansions and second derivatives](taylor-expansions-and-second-derivatives/README.md)
 - [Integration in several variables](integration-in-several-variables/README.md)
 - [Path independence of line integrals and potentials](path-independence/README.md)
