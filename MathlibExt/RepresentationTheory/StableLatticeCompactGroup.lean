@@ -27,8 +27,7 @@ public import Mathlib.Algebra.Group.Submonoid.Units
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, §6.12, p. 523.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§6.12, p. 523)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -75,8 +74,8 @@ topology), and `ρ : Φ →* GL_n(K)` a continuous homomorphism. Then there is `
 `P⁻¹ ρ(s) P ∈ GL_n(O)` (`integralGL O`: the matrix and its inverse have entries in `O`) for every
 `s ∈ Φ`. Equivalently, the columns of `P` are a basis of a `Φ`-stable `O`-lattice.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-(1974), 507–530, §6.12, p. 523, for the `λ`-adic representation of an eigenform, and Remarque 6.4,
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§6.12,
+p. 523)][deligne1974formes], for the `λ`-adic representation of an eigenform, and Remarque 6.4,
 p. 521, for the compactness of its image. -/
 theorem exists_conj_mem_integralGL [TopologicalSpace K] (hO : IsOpen (O : Set K))
     [IsPrincipalIdealRing O] [IsFractionRing O K] {Φ : Type*} [Group Φ] [TopologicalSpace Φ]

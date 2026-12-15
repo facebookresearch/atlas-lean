@@ -50,9 +50,8 @@ transvections.
 * A. V. Sutherland, *Computing images of Galois representations attached to elliptic curves*,
   Forum Math. Sigma 4 (2016), e4: Proposition 3.1, p. 10, first sentence (for odd `ℓ`, `G` lies
   in a Borel subgroup, up to conjugacy, or contains `SL₂(𝔽_ℓ)`).
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: démonstration of Proposition 7.2, p. 524, alternative (a), the containment
-  of `SL₂`.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of Proposition 7.2,
+  p. 524, alternative (a))][deligne1974formes], the containment of `SL₂`.
 -/
 
 @[expose] public section
@@ -294,9 +293,8 @@ stable line has a stable complement, for every prime $\ell$: such a $G$ in a Bor
 have a stable line and a stable complement, and so lie in a conjugate of the diagonal group, of
 order prime to $\ell$.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*,
-Ann. Sci. École Norm. Sup. (4) 7 (1974), 507–530,
-démonstration of Proposition 7.2, p. 524, where the containment of $\mathrm{SL}_2$ is the
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (démonstration of
+Proposition 7.2, p. 524)][deligne1974formes], where the containment of $\mathrm{SL}_2$ is the
 alternative (a). -/
 theorem specialLinearGroup_le_of_dvd_card {ℓ : ℕ} [Fact ℓ.Prime]
     {G : Subgroup (GL (Fin 2) (ZMod ℓ))} (hdvd : ℓ ∣ Nat.card G)
