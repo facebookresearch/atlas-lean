@@ -14,6 +14,7 @@ public import Mathlib.Data.Nat.Size
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.ZMod.Units
 public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.NumberTheory.Basic
 
 /-!
 # Paillier encryption
@@ -56,12 +57,12 @@ The message and ciphertext types depend on the modulus, so the scheme fixes $N$,
 `GoldwasserMicali.scheme` does, and its key generation returns the public key $N$ and the secret key
 $\varphi(N)$. Encryption reads the modulus from the parameter rather than from its public-key
 argument. Decryption subtracts one from the representative in $\{0, \dots, N^2 - 1\}$ and divides by
-$N$ in the natural numbers; the inverse of $\varphi(N)$ modulo $N$ is `ZMod`'s inverse, a Bézout
-coefficient, which is a true inverse when $\gcd(N, \varphi(N)) = 1$. In the isomorphism, $b^N$ for a
-unit $b$ modulo $N$ is the $N$th power of a unit modulo $N^2$ chosen to reduce to $b$; all such
-units have the same $N$th power (`pow_eq_pow_of_unitsMod_eq`). Injectivity reduces modulo $N$, where
-$\gcd(N, \varphi(N)) = 1$ makes $b \mapsto b^N$ injective, and then reads $a$ off
-$(1 + N)^a = 1 + aN$; surjectivity follows from
+$N$ in the natural numbers; the inverse of $\varphi(N)$ modulo $N$ is `ZMod`'s inverse, the Bézout
+coefficient of the extended Euclidean algorithm, which is a true inverse when
+$\gcd(N, \varphi(N)) = 1$. In the isomorphism, $b^N$ for a unit $b$ modulo $N$ is the $N$th power of
+a unit modulo $N^2$ chosen to reduce to $b$; all such units have the same $N$th power
+(`pow_eq_pow_of_unitsMod_eq`). Injectivity reduces modulo $N$, where $\gcd(N, \varphi(N)) = 1$ makes
+$b \mapsto b^N$ injective, and then reads $a$ off $(1 + N)^a = 1 + aN$; surjectivity follows from
 $|\mathbb{Z}_{N^2}^*| = \varphi(N^2) = N \varphi(N)$.
 
 ## References
@@ -102,8 +103,8 @@ def onePlusN : (ZMod ((N : ℕ) ^ 2))ˣ where
 /-- **Powers of $1 + N$ modulo $N^2$.** For a positive integer $N$ and a natural number $a$,
 $(1 + N)^a = 1 + aN$ modulo $N^2$.
 
-Source: derived here, for the subgroup of the units $1 + aN$ modulo $N^2$ in [D. Boneh and V. Shoup,
-*A Graduate Course in Applied Cryptography* (Exercise 11.12, p. 462)][boneh2023graduate]. -/
+Source: derived here, for the subgroup $\{[an + 1]_{n^2}\}$ of [D. Boneh and V. Shoup, *A Graduate
+Course in Applied Cryptography* (Exercise 11.12, p. 462)][boneh2023graduate]. -/
 theorem val_onePlusN_pow (a : ℕ) :
     ((onePlusN N ^ a : (ZMod ((N : ℕ) ^ 2))ˣ) : ZMod ((N : ℕ) ^ 2)) =
       1 + (a : ZMod ((N : ℕ) ^ 2)) * ((N : ℕ) : ZMod ((N : ℕ) ^ 2)) := by
@@ -129,9 +130,11 @@ def encrypt (m : ZMod N) (r : (ZMod ((N : ℕ) ^ 2))ˣ) : (ZMod ((N : ℕ) ^ 2))
 unit $c$ modulo $N^2$, let $x \in \{0, \dots, N^2 - 1\}$ represent $c^{\varphi}$ modulo $N^2$.
 Decryption returns $\lfloor (x - 1)/N \rfloor \cdot \varphi^{-1}$ in $\mathbb{Z}_N$, where $x - 1$
 is truncated at zero and $\varphi^{-1} \in \mathbb{Z}_N$ is the inverse of $\varphi$ modulo $N$ when
-$\gcd(N, \varphi) = 1$; in general it is Mathlib's inverse modulo $N$, a residue $y$ with
-$\varphi y \equiv \gcd(\varphi, N) \pmod N$. With $\varphi = \varphi(N)$, Euler's totient of $N$,
-this is the formula $\frac{(c^{\varphi(N)} \bmod N^2) - 1}{N} \cdot \varphi(N)^{-1} \bmod N$.
+$\gcd(N, \varphi) = 1$; in general it is the coefficient $s$ of $\varphi \bmod N$ in the Bézout
+identity $s\,(\varphi \bmod N) + tN = \gcd(\varphi, N)$ computed by the extended Euclidean
+algorithm, read modulo $N$; it satisfies $\varphi s \equiv \gcd(\varphi, N) \pmod N$. With
+$\varphi = \varphi(N)$, Euler's totient of $N$, this is the formula
+$\frac{(c^{\varphi(N)} \bmod N^2) - 1}{N} \cdot \varphi(N)^{-1} \bmod N$.
 
 Source: derived here, for the decryption that Boneh and Shoup leave as an exercise: [D. Boneh and V.
 Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13(a), p. 462, stated there with the
@@ -144,17 +147,18 @@ def decrypt (φ : ℕ) (c : (ZMod ((N : ℕ) ^ 2))ˣ) : ZMod N :=
 $\varphi(N)$, Euler's totient of $N$. The message space is $\mathbb{Z}_N$ and the ciphertext space
 the units modulo $N^2$. Key generation returns $(N, \varphi(N))$. Encryption of $m \in \mathbb{Z}_N$
 draws a uniform unit $r$ modulo $N^2$ and returns $c = (1 + N)^m r^N$, with the exponent $m$ read in
-$\{0, \dots, N - 1\}$. Decryption of $c$ with the secret key $\varphi$ returns
+$\{0, \dots, N - 1\}$; it ignores its public-key argument and always uses $N$. Decryption of $c$
+with the secret key $\varphi$ returns
 $\frac{(c^{\varphi} \bmod N^2) - 1}{N} \cdot \varphi^{-1} \bmod N$, where $c^{\varphi} \bmod N^2$ is
 the representative in $\{0, \dots, N^2 - 1\}$, the subtraction is truncated at zero, the division by
 $N$ rounds down, and $\varphi^{-1}$ is the inverse of $\varphi$ modulo $N$ when
-$\gcd(N, \varphi) = 1$, and in general a residue $y$ with
-$\varphi y \equiv \gcd(\varphi, N) \pmod N$.
+$\gcd(N, \varphi) = 1$, and in general the coefficient $s$ of $\varphi \bmod N$ in the Bézout
+identity $s\,(\varphi \bmod N) + tN = \gcd(\varphi, N)$ computed by the extended Euclidean
+algorithm, read modulo $N$; it satisfies $\varphi s \equiv \gcd(\varphi, N) \pmod N$.
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462,
-stated there with the secret key $(p - 1)(q - 1)/2$ and key generation from two random
-primes)][boneh2023graduate]; the decryption is derived here, since Exercise 11.13(a) leaves it as an
-exercise. -/
+stated there with the secret key $(p - 1)(q - 1)/2$, key generation from two random primes, and
+decryption left as Exercise 11.13(a))][boneh2023graduate]; the decryption is derived here. -/
 noncomputable def scheme : PKEScheme (ZMod N) ℕ+ ℕ (ZMod ((N : ℕ) ^ 2))ˣ where
   gen := PMF.pure (N, (N : ℕ).totient)
   enc _ m := (uniformOfFintype (ZMod ((N : ℕ) ^ 2))ˣ).map (encrypt N m)
@@ -299,7 +303,7 @@ theorem enc_eq_map_dcrChallenge (pk : ℕ+) (m : ZMod N) :
 /-- **Reduction of units modulo $N$.** For a positive integer $N$, the homomorphism from the units
 modulo $N^2$ to the units modulo $N$ that reduces each unit modulo $N$.
 
-Source: derived here. -/
+Source: Mathlib's reduction of units modulo a divisor, at $N \mid N^2$. -/
 def unitsMod : (ZMod ((N : ℕ) ^ 2))ˣ →* (ZMod (N : ℕ))ˣ :=
   ZMod.unitsMap (dvd_pow_self (N : ℕ) two_ne_zero)
 
@@ -307,57 +311,28 @@ def unitsMod : (ZMod ((N : ℕ) ^ 2))ˣ →* (ZMod (N : ℕ))ˣ :=
 theorem unitsMod_surjective : Function.Surjective (unitsMod N) :=
   ZMod.unitsMap_surjective _
 
--- If `y² = 0` then `(1 + y)^n = 1 + n y`, from Mathlib's `Polynomial.eval_add_of_sq_eq_zero`.
-private theorem one_add_pow_of_sq_eq_zero {R : Type*} [CommRing R] {y : R} (hy : y ^ 2 = 0)
-    (n : ℕ) : (1 + y) ^ n = 1 + n * y := by
-  simpa [Polynomial.derivative_X_pow] using
-    Polynomial.eval_add_of_sq_eq_zero (Polynomial.X ^ n : Polynomial R) 1 y hy
-
--- A unit modulo `N²` that reduces to one modulo `N` has `N`th power one.
-private theorem pow_eq_one_of_unitsMod_eq_one {u : (ZMod ((N : ℕ) ^ 2))ˣ}
-    (hu : unitsMod N u = 1) : u ^ (N : ℕ) = 1 := by
-  rcases Nat.lt_or_ge (N : ℕ) 2 with h1 | h2
-  · have hN1 : (N : ℕ) = 1 := by have := N.pos; omega
-    have : Subsingleton (ZMod ((N : ℕ) ^ 2))ˣ := by rw [hN1, one_pow]; infer_instance
-    exact Subsingleton.elim _ _
-  have hNe : NeZero ((N : ℕ) ^ 2) := ⟨pow_ne_zero 2 N.ne_zero⟩
-  have hcast : ((u : ZMod ((N : ℕ) ^ 2)).val : ZMod (N : ℕ)) = 1 := by
-    have h := congrArg (fun v : (ZMod (N : ℕ))ˣ => (v : ZMod (N : ℕ))) hu
-    simp only [unitsMod, ZMod.unitsMap_val, Units.val_one] at h
-    rw [ZMod.natCast_val]
-    exact h
-  have hmod : (u : ZMod ((N : ℕ) ^ 2)).val % (N : ℕ) = 1 := by
-    have := (ZMod.natCast_eq_natCast_iff' ((u : ZMod ((N : ℕ) ^ 2)).val) 1 N).1
-      (by rw [hcast, Nat.cast_one])
-    rw [this, Nat.mod_eq_of_lt (by omega)]
-  set x := (u : ZMod ((N : ℕ) ^ 2)).val with hx
-  have hxu : (u : ZMod ((N : ℕ) ^ 2)) =
-      1 + ((x / (N : ℕ) : ℕ) : ZMod ((N : ℕ) ^ 2)) * ((N : ℕ) : ZMod ((N : ℕ) ^ 2)) := by
-    have hdec : x = 1 + x / (N : ℕ) * (N : ℕ) := by
-      have := Nat.mod_add_div x N
-      rw [hmod] at this
-      linarith [mul_comm (x / (N : ℕ)) (N : ℕ)]
-    conv_lhs => rw [← ZMod.natCast_zmod_val (u : ZMod ((N : ℕ) ^ 2)), ← hx, hdec]
-    push_cast
-    ring
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, hxu, Units.val_one]
-  have hsq : (((x / (N : ℕ) : ℕ) : ZMod ((N : ℕ) ^ 2)) * ((N : ℕ) : ZMod ((N : ℕ) ^ 2))) ^ 2 =
-      0 := by
-    rw [mul_pow, natCast_sq_eq_zero, mul_zero]
-  rw [one_add_pow_of_sq_eq_zero hsq]
-  linear_combination ((x / (N : ℕ) : ℕ) : ZMod ((N : ℕ) ^ 2)) * natCast_sq_eq_zero N
-
 /-- **$N$th powers modulo $N^2$ depend only on the residue modulo $N$.** For a positive integer $N$,
 if two units $r$ and $s$ modulo $N^2$ are congruent modulo $N$, then $r^N = s^N$ modulo $N^2$.
 
 Source: derived here. -/
 theorem pow_eq_pow_of_unitsMod_eq {r s : (ZMod ((N : ℕ) ^ 2))ˣ}
     (h : unitsMod N r = unitsMod N s) : r ^ (N : ℕ) = s ^ (N : ℕ) := by
-  have hu : unitsMod N (s * r⁻¹) = 1 := by rw [map_mul, map_inv, ← h, mul_inv_cancel]
-  have := pow_eq_one_of_unitsMod_eq_one N hu
-  rw [mul_pow, inv_pow, mul_inv_eq_one] at this
-  exact this.symm
+  have hNe : NeZero ((N : ℕ) ^ 2) := ⟨pow_ne_zero 2 N.ne_zero⟩
+  have hv : ((r : ZMod ((N : ℕ) ^ 2)).val : ZMod (N : ℕ)) =
+      ((s : ZMod ((N : ℕ) ^ 2)).val : ZMod (N : ℕ)) := by
+    have h' := congrArg (fun v : (ZMod (N : ℕ))ˣ => (v : ZMod (N : ℕ))) h
+    simp only [unitsMod, ZMod.unitsMap_val] at h'
+    rwa [ZMod.cast_eq_val, ZMod.cast_eq_val] at h'
+  have hm : (r : ZMod ((N : ℕ) ^ 2)).val ≡ (s : ZMod ((N : ℕ) ^ 2)).val [MOD (N : ℕ)] :=
+    (ZMod.natCast_eq_natCast_iff _ _ _).1 hv
+  have hd : ((N : ℕ) : ZMod ((N : ℕ) ^ 2)) ∣ (r : ZMod ((N : ℕ) ^ 2)) - s := by
+    have := map_dvd (Int.castRingHom (ZMod ((N : ℕ) ^ 2))) (Nat.modEq_iff_dvd.1 hm.symm)
+    simpa [ZMod.natCast_zmod_val] using this
+  -- Mathlib's `dvd_sub_pow_of_dvd_sub` at `k = 1`: `N ∣ r - s` gives `N² ∣ r^N - s^N`, and
+  -- `N² = 0` modulo `N²`.
+  have h2 := dvd_sub_pow_of_dvd_sub hd 1
+  simp only [pow_one, ← Nat.cast_pow, ZMod.natCast_self, zero_dvd_iff, sub_eq_zero] at h2
+  exact Units.ext (by simpa [Units.val_pow_eq_pow_val] using h2)
 
 /-- **The $N$th power of a unit modulo $N$, taken modulo $N^2$.** For a positive integer $N$ and a
 unit $b$ modulo $N$, the $N$th power modulo $N^2$ of a unit modulo $N^2$ that reduces to $b$ modulo
@@ -375,18 +350,18 @@ theorem liftPow_unitsMod (r : (ZMod ((N : ℕ) ^ 2))ˣ) : liftPow N (unitsMod N 
   pow_eq_pow_of_unitsMod_eq N (Function.surjInv_eq (unitsMod_surjective N) _)
 
 -- The lifted power is multiplicative.
-theorem liftPow_mul (b c : (ZMod (N : ℕ))ˣ) :
+private theorem liftPow_mul (b c : (ZMod (N : ℕ))ˣ) :
     liftPow N (b * c) = liftPow N b * liftPow N c := by
   obtain ⟨r, rfl⟩ := unitsMod_surjective N b
   obtain ⟨s, rfl⟩ := unitsMod_surjective N c
   rw [← map_mul, liftPow_unitsMod, liftPow_unitsMod, liftPow_unitsMod, mul_pow]
 
 -- The lifted power of one is one.
-theorem liftPow_one : liftPow N 1 = 1 := by
+private theorem liftPow_one : liftPow N 1 = 1 := by
   rw [← map_one (unitsMod N), liftPow_unitsMod, one_pow]
 
 -- `1 + N` has order dividing `N` modulo `N²`.
-theorem onePlusN_pow_N : onePlusN N ^ (N : ℕ) = 1 := by
+private theorem onePlusN_pow_N : onePlusN N ^ (N : ℕ) = 1 := by
   apply Units.ext
   rw [val_onePlusN_pow, Units.val_one, ← Nat.cast_mul, ← sq, ZMod.natCast_self, add_zero]
 
@@ -409,8 +384,8 @@ that sends $(a, b)$ to $(1 + N)^a b^N$, where the exponent $a$ is read in $\{0, 
 $b^N$ is the $N$th power modulo $N^2$ of a unit modulo $N^2$ that reduces to $b$ modulo $N$, chosen
 among all such units.
 
-Source: introduced here, for the Paillier encryption of [D. Boneh and V. Shoup, *A Graduate Course
-in Applied Cryptography* (Exercise 11.13, p. 462)][boneh2023graduate]. -/
+Source: derived here, from the ciphertexts $g^m h^n$ with $g = [n + 1]_{n^2}$ of [D. Boneh and V.
+Shoup, *A Graduate Course in Applied Cryptography* (Exercise 11.13, p. 462)][boneh2023graduate]. -/
 noncomputable def unitsHom :
     Multiplicative (ZMod (N : ℕ)) × (ZMod (N : ℕ))ˣ →* (ZMod ((N : ℕ) ^ 2))ˣ where
   toFun x := onePlusN N ^ (Multiplicative.toAdd x.1).val * liftPow N x.2
@@ -478,8 +453,9 @@ $N^2$, is a group isomorphism $\mathbb{Z}_N \times \mathbb{Z}_N^* \cong \mathbb{
 the exponent $a$ is read in $\{0, \dots, N - 1\}$ and $b^N$ is the $N$th power modulo $N^2$ of a
 unit modulo $N^2$ that reduces to $b$ modulo $N$, chosen among all such units.
 
-Source: derived here, for the Paillier encryption of [D. Boneh and V. Shoup, *A Graduate Course in
-Applied Cryptography* (Exercise 11.13, p. 462)][boneh2023graduate]. -/
+Source: derived here, for the isomorphism that Paillier encryption uses; the map comes from the
+ciphertexts $g^m h^n$ of [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*
+(Exercise 11.13, p. 462)][boneh2023graduate]. -/
 noncomputable def unitsEquiv (hN : Nat.Coprime (N : ℕ) (N : ℕ).totient) :
     Multiplicative (ZMod (N : ℕ)) × (ZMod (N : ℕ))ˣ ≃* (ZMod ((N : ℕ) ^ 2))ˣ :=
   MulEquiv.ofBijective (unitsHom N)
