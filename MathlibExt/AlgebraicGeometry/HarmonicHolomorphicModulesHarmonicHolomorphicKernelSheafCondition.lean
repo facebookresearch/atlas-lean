@@ -121,7 +121,7 @@ private theorem holomorphicKernel_isSheafFor
 theorem harmonic_holomorphic_kernel_sheaf_condition
     {n : ℕ} {M : Type} [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
     {r : ℕ}
-    [IsManifold 𝓘(ℝ, Coordinates n) ∞ M] [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
+    [IsManifold 𝓘(ℂ, Coordinates n) ∞ M]
     (B : SmoothComplexBundle n M r)
     (h : HermitianMetric B) (A : SmoothConnection B)
     [SectionCalculus B (unitaryPart B h A)] [BarMultiplicationCalculus B h A] :
