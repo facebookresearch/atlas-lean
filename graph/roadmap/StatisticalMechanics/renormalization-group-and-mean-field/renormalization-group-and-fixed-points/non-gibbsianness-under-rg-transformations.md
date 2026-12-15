@@ -22,15 +22,14 @@ This theorem shows that real-space Kadanoff RG maps are not globally defined on 
 
 - [Kadanoff block-spin renormalization-group transformation](kadanoff-block-spin-renormalization-map.md): Kadanoff block-spin / decimation RG transformation
 - [Existence of the Ising phase transition](../../gibbs-states-and-phase-transitions/phase-transition-of-the-ising-model/ising-phase-transition-of-two-le.md): existence of the low-temperature Ising phase transition on $\mathbb{Z}^2$
+- [Quasilocality is necessary for a nonnull Gibbs measure (Kozlov–Sullivan)](kozlov-sullivan-quasilocality-necessity.md): the route from essential discontinuity to non-Gibbsianness
 
 ## Proof depends on
 
 - [Kadanoff block-spin renormalization-group transformation](kadanoff-block-spin-renormalization-map.md): pushforward definition of the decimated measure $\mu'_\beta$
-- [Existence of the Ising phase transition](../../gibbs-states-and-phase-transitions/phase-transition-of-the-ising-model/ising-phase-transition-of-two-le.md): phase coexistence of the conditioned internal Ising system on the decorated lattice
-
-## Expansion
-
-Expand into: (1) characterization of quasilocality as a necessary condition for any Gibbs measure of a uniformly absolutely summable interaction (Kozlov–Sullivan theorem); (2) showing that conditioning the 2D Ising model on the alternating configuration $\eta^{\mathrm{alt}}$ on $(2\mathbb{Z})^2$ decouples the external fields on the remaining undecimated sites into a zero-field Ising model on the decorated square lattice; (3) Peierls phase coexistence of that conditioned internal system at large $\beta$, producing an essential point of discontinuity at $\eta^{\mathrm{alt}}$.
+- [Conditioning the decimated plus-phase Ising measure on the alternating configuration decouples into a decorated-lattice zero-field Ising model](alternating-configuration-decouples-into-decorated-ising.md): reduction of the conditioned internal system to a zero-field Ising model
+- [Peierls phase coexistence of the decorated-lattice Ising model conditioned on the alternating configuration](peierls-coexistence-of-decorated-lattice-ising-model.md): phase coexistence of the conditioned internal system producing the essential discontinuity
+- [Quasilocality is necessary for a nonnull Gibbs measure (Kozlov–Sullivan)](kozlov-sullivan-quasilocality-necessity.md): essential discontinuity of a nonnull measure's conditional probabilities implies non-Gibbsianness
 
 ## Sources
 
