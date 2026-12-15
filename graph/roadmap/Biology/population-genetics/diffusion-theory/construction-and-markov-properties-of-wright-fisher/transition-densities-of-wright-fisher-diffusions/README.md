@@ -20,6 +20,7 @@
 - [Filtering Fleming–Viot population frequencies](filtering-fleming-viot-population-frequencies/README.md)
 - [Exact likelihood inference for the Wright–Fisher diffusion](exact-likelihood-inference-for-the-wright-fisher-diffusion/README.md)
 - [Spectral expansion of the neutral multi-allele transition density](multi-allele-spectral-expansion.md)
+- [Beta-mixture expansion of the neutral Wright–Fisher bridge density](beta-mixture-expansion-of-the-neutral-wright-fisher-bridge-density.md)
 - [Exact simulation of Wright–Fisher diffusions with selection](exact-simulation-with-selection/README.md)
 - [Wright–Fisher diffusion bridges](diffusion-bridges.md)
 - [Boundary-preserving discretization of the Wright–Fisher SDE](sde-discretization-near-boundaries.md)
