@@ -17,8 +17,7 @@ In the quotient by a monic square-free polynomial, the elements fixed by Frobeni
 
 ## Related results
 
-- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](https://github.com/facebookresearch/atlas-lean/blob/c18cb45396115c525de76feb810243cbc235d8e4/graph/roadmap/FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md)
-- [The Frobenius power endomorphism](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)
+- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../structure-of-finite-fields/frobenius-is-an-automorphism.md)
 - [Polynomial evaluation commutes with the Frobenius power](../aeval-pow-card-eq-pow-card.md)
 
 ## Sources

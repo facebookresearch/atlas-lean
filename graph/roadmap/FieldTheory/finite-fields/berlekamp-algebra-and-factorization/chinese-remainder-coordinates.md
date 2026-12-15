@@ -17,13 +17,10 @@ where the $i$th copy of $F$ consists of the scalar elements of $E_i$. Each coord
 
 ## Proof depends on
 
+- [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](../structure-of-finite-fields/frobenius-is-an-automorphism.md)
 - [The cardinal-power endomorphism of a finite-field algebra](frobenius-over-the-base-field.md)
 - [The Berlekamp subalgebra](fixed-subalgebra.md)
 - [Chinese remainder theorem as an algebra isomorphism](../../../RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md)
-
-## Expansion
-
-The argument on p. 539 uses the fixed elements of the cardinal-power automorphism separately in each quotient field. See [The $q$-th power map is an automorphism fixing exactly $\mathbb{F}_q$](https://github.com/facebookresearch/atlas-lean/blob/c18cb45396115c525de76feb810243cbc235d8e4/graph/roadmap/FieldTheory/finite-fields/structure-of-finite-fields/frobenius-is-an-automorphism.md). A full proof still needs the coordinate comparison of that automorphism with the quotient-algebra endomorphism.
 
 ## Sources
 
