@@ -375,6 +375,32 @@ theorem measure_exists_ge (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y,
   rw [hmono.measure_iUnion]
   exact iSup_le hbound
 
+/-- Along the chain, while the states stay in `U`, the martingale transform is the observable's
+increment minus the clock-weighted drifts. -/
+theorem mart_eq (hκU : ∀ y ∈ U, ∀ z ∈ (P y).support, |f z - f y| ≤ κ) (q : S → ℝ)
+    (hq0 : ∀ y, 0 < q y) (x : S) (t : ℝ) {ω : ℕ → (S → S) × ℝ}
+    (hsupp : ∀ j y, (ω j).1 y ∈ (P y).support) (hE : ∀ j, 0 ≤ (ω j).2) {k : ℕ}
+    (hk : ω ∈ alive q x U t k) :
+    StepMartingale.mart (alive q x U t) (fun j ω => ctmcJumpChain x ω j) (test P f κ U) k ω =
+      f (ctmcJumpChain x ω k) - f x -
+        ∑ j ∈ Finset.range k, (ω j).2 * drift P f κ (ctmcJumpChain x ω j) := by
+  have hmono : Monotone (JumpHold.jumpTime q x ω) := monotone_nat_of_le_succ fun j => by
+    simp only [JumpHold.jumpTime, Finset.sum_range_succ]
+    exact le_add_of_nonneg_right (div_nonneg (hE j) (hq0 _).le)
+  have halive : ∀ j ≤ k, ω ∈ alive q x U t j := fun j hj =>
+    ⟨fun i hi => hk.1 i (hi.trans hj), (hmono hj).trans hk.2⟩
+  induction k with
+  | zero => simp [StepMartingale.mart, ctmcJumpChain]
+  | succ k ih =>
+    have hk' : ω ∈ alive q x U t k := halive k (Nat.le_succ k)
+    rw [StepMartingale.mart, Finset.sum_range_succ, ← StepMartingale.mart,
+      ih hk' (fun j hj => halive j (hj.trans (Nat.le_succ k))), indicator_of_mem hk']
+    have hU : ctmcJumpChain x ω k ∈ U := hk'.1 k le_rfl
+    simp only [test, indicator_of_mem hU]
+    have hstep : ctmcJumpChain x ω (k + 1) = (ω k).1 (ctmcJumpChain x ω k) := rfl
+    rw [clamp_of_abs_le (hκU _ hU _ (hsupp k _)), Finset.sum_range_succ, hstep]
+    ring
+
 end Compensated
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
