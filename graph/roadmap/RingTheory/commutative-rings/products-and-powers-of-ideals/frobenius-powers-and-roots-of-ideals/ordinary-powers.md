@@ -19,7 +19,6 @@ The inner $I^{q'}$ on the right is an ordinary power, whereas the outer brackets
 
 ## Expansion
 
-Proof inputs:
 - Prove $I^{[1/q]} = (I^{[q']})^{[1/(qq')]}$ from the comparison between a bracket power and its root.
 - Prove $I^{[q']} \subseteq I^{q'}$: a bracket power lies in the ordinary power of the same exponent.
 - Prove $(I^{[q']})^{[1/(qq')]} \subseteq (I^{q'})^{[1/(qq')]}$ from preservation of inclusion by Frobenius roots.
