@@ -8,9 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.NumberTheory.NumberField.QuadraticTwoNonuniqueProducts
+import MathlibExt.NumberTheory.NumberField.SqrtNegThirteenFactorizations
 
 #print axioms Zsqrtd.neg_thirteen_two_products
-#print axioms Zsqrtd.ten_two_products
 
-example : Irreducible (3 : Zsqrtd 10) := Zsqrtd.ten_two_products.2.2.1
+example : Irreducible (7 : Zsqrtd (-13)) := Zsqrtd.neg_thirteen_two_products.2.2.1
