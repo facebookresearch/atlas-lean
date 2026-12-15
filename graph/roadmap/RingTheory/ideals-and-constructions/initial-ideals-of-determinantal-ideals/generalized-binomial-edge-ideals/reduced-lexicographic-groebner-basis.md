@@ -41,7 +41,7 @@ Separate membership, reduction of S-pairs and reducedness as in the three steps 
 
 ## Related results
 
-- [When the edge minors form a quadratic Gröbner basis (PR #44111)](https://github.com/facebookresearch/atlas-lean/pull/44111) asks when the two-row edge generators already suffice. It is not a hypothesis of Rauh’s path formula.
+- [When the edge minors form a quadratic Gröbner basis](../when-edge-minors-form-a-groebner-basis.md) asks when the two-row edge generators already suffice. It is not a hypothesis of Rauh’s path formula.
 
 ## Sources
 
