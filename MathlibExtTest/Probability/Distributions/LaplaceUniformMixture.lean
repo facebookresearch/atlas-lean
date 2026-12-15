@@ -8,9 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import Domains.Economics.TailRiskKurtosis
+import MathlibExt.Probability.Distributions.LaplaceUniformMixture
 
-/-! # Tests for `Domains.Economics.TailRiskKurtosis.laplace_uniform_mixture_kurtosis_tail_risk`
+/-! # Tests for `ProbabilityTheory.laplace_uniform_mixture_kurtosis_tail_risk`
 
 With `σ = 1` the mixture puts weight `p` on the Laplace law with scale `1/√2` and weight `1 - p`
 on the uniform law on `[-√3, √3]`.
@@ -26,9 +26,7 @@ on the uniform law on `[-√3, √3]`.
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology
 
-namespace DomainsTest.Economics.TailRiskKurtosis
-
-open Domains.Economics.TailRiskKurtosis
+namespace MathlibExtTest.Probability.Distributions.LaplaceUniformMixture
 
 /-- With weight `1/10` on the Laplace law, the excess kurtosis is `-39/50`, which is negative. -/
 example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {y : Ω → ℝ}
@@ -69,4 +67,4 @@ example :
     ⟨by norm_num, by norm_num⟩ HasLaw.id
   exact ⟨h.2.2.2.1, h.2.2.2.2.1⟩
 
-end DomainsTest.Economics.TailRiskKurtosis
+end MathlibExtTest.Probability.Distributions.LaplaceUniformMixture

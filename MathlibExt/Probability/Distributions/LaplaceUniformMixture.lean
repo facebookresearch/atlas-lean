@@ -39,7 +39,7 @@ Chernoff bound gives `Φ(-τ) ≤ e^{-τ² / 2}`, so the ratio is at most a mult
 
 ## Main results
 
-* `Domains.Economics.TailRiskKurtosis.laplace_uniform_mixture_kurtosis_tail_risk`: the moments
+* `ProbabilityTheory.laplace_uniform_mixture_kurtosis_tail_risk`: the moments
   and excess kurtoses of the two laws and of the mixture, and the limit of the tail ratio.
 
 ## References
@@ -54,7 +54,7 @@ Chernoff bound gives `Φ(-τ) ≤ e^{-τ² / 2}`, so the ratio is at most a mult
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped Topology ENNReal
 
-namespace Domains.Economics.TailRiskKurtosis
+namespace ProbabilityTheory
 
 section Laplace
 
@@ -358,4 +358,4 @@ public theorem laplace_uniform_mixture_kurtosis_tail_risk {σ p : ℝ} (hσ : 0 
       exact div_le_div₀ (by nlinarith [Real.sqrt_nonneg 2]) (by linarith) (by positivity)
         (by linarith)
 
-end Domains.Economics.TailRiskKurtosis
+end ProbabilityTheory
