@@ -12,7 +12,7 @@ public import CSLibExt.Crypto.PublicKey.ElGamal
 public import Mathlib.NumberTheory.LegendreSymbol.Basic
 
 /-!
-# DDH fails in groups whose order has a small prime factor
+# DDH fails when the group order has a small prime factor
 
 Let $G$ be a cyclic group of order $q$ with generator $g$, and let $\ell$ be a prime divisor of
 $q$. An element $g^x$ satisfies $(g^x)^{q/\ell} = 1$ exactly when $\ell \mid x$, and
@@ -65,8 +65,8 @@ rounded down, with $q/0 = 0$.
 
 Source: introduced here; for $\ell = 2$ it is the test of [D. Boneh and V. Shoup, *A Graduate
 Course in Applied Cryptography* (§16.1.3, pp. 686–687)][boneh2023graduate], and their
-Exercise 16.2 (a) (p. 707) asks to generalize that test, with $\ell$ "the smallest prime factor
-of $q$". -/
+Exercise 16.2 (a) (p. 707) asks to extend that test to $\ell$ the least prime divisor of
+$q$. -/
 def orderTest (q ℓ : ℕ) : G → G → G → Unit → Bool := fun X Y W _ =>
   decide (W ^ (q / ℓ) = 1) == (decide (X ^ (q / ℓ) = 1) || decide (Y ^ (q / ℓ) = 1))
 
@@ -231,11 +231,11 @@ $$\mathrm{Adv}(D) = \left(1 - \frac1\ell\right)\left(\frac3\ell - \frac2{\ell^2}
 \ge \frac1\ell - \frac1{\ell^2} \ge \frac1{2\ell}.$$
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 16.2 (a),
-p. 707)][boneh2023graduate], which asks for advantage about $1/\ell$ for the smallest prime
-factor $\ell$ of $q$; [D. Boneh, *The Decision Diffie–Hellman Problem* (§1.1,
-p. 2)][boneh1998decision]: "to foil the attack it suffices to ensure the group order not have
-any small prime divisors". The exact acceptance probabilities and the two bounds, for every
-prime factor, are derived here. -/
+p. 707)][boneh2023graduate], which asks for a test whose advantage is roughly $1/\ell$, for
+$\ell$ the least prime divisor of $q$; [D. Boneh, *The Decision Diffie–Hellman Problem* (§1.1,
+p. 2)][boneh1998decision], which remarks that the attack fails when every prime factor of the
+group order is large. The exact acceptance probabilities and the two bounds, for every prime
+factor, are derived here. -/
 theorem ddhAdvantage_orderTest [Fintype G] {q ℓ : ℕ} [NeZero q] {g : G}
     (hgen : ∀ x : G, x ∈ Subgroup.zpowers g) (hcard : Fintype.card G = q) (hℓ : ℓ.Prime)
     (hdvd : ℓ ∣ q) :
@@ -289,11 +289,12 @@ probability $1$ and in the random DDH experiment with probability $\frac12$, so 
 is $\frac12$.
 
 Source: [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (Exercise 10.24,
-p. 431, and §16.1.3, pp. 686–687)][boneh2023graduate], which give advantage $\frac12$ in any
-cyclic group of even order, $\mathbb{Z}_p^*$ among them, with Lemma 16.1 (p. 687) for the clause
-that $x$ is even exactly when $(g^x)^{(p-1)/2} = 1$; [D. Boneh, *The Decision Diffie–Hellman
-Problem* (§1.1, p. 2)][boneh1998decision], through the Legendre symbol of $g^{ab}$. The
-quadratic-residue clause, through Euler's criterion, is derived here. -/
+p. 431, and §16.1.3, pp. 686–687)][boneh2023graduate], which give advantage $\frac12$ whenever
+the group is cyclic with an even number of elements, as $\mathbb{Z}_p^*$ is, with Lemma 16.1
+(p. 687) for the clause that $x$ is even exactly when $(g^x)^{(p-1)/2} = 1$; [D. Boneh, *The
+Decision Diffie–Hellman Problem* (§1.1, p. 2)][boneh1998decision], which reads off the quadratic
+character of $g^{ab}$ from $g^a$ and $g^b$. The quadratic-residue clause, through Euler's
+criterion, is derived here. -/
 theorem ddhAdvantage_orderTest_units_zmod {p q : ℕ} [Fact p.Prime] [NeZero q] (hp : p ≠ 2)
     (hq : q = p - 1) {g : (ZMod p)ˣ} (hgen : ∀ x : (ZMod p)ˣ, x ∈ Subgroup.zpowers g) :
     (∀ x : ℕ, IsSquare (g ^ x) ↔ Even x) ∧
