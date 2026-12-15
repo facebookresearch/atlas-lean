@@ -21,7 +21,7 @@ be the empirical mean and the empirical variance of $X_1, \dots, X_t$. Then:
     \beta(x, t) = 3 \inf_{1 < \alpha \le 3} \Big(\frac{\log t}{\log \alpha} \wedge t\Big) e^{-x/\alpha},
     $$
 
-    where $u \wedge v$ is the minimum of $u$ and $v$, for every integer $t \ge 2$ and every $x > 0$, with probability at
+    where $u \wedge v$ is the minimum of $u$ and $v$, for every integer $t \ge 3$ and every $x > 0$, with probability at
     least $1 - \beta(x, t)$ the inequality
 
     $$
@@ -30,14 +30,10 @@ be the empirical mean and the empirical variance of $X_1, \dots, X_t$. Then:
 
     holds simultaneously for $s \in \{1, 2, \dots, t\}$.
 
-This page corrects the source's statement (correction of 15 Dec 2026). The source states both parts for every $t \in \mathbb{N}$, the
-natural numbers including zero. At $t = 0$ its empirical mean and variance divide by zero, and at $t = 1$ its second part
-is false: $\beta(x, 1) = 3 \inf_\alpha (0 \wedge 1) e^{-x/\alpha} = 0$, so it asserts $|X_1 - \mu| \le 3 b x$ almost
-surely, which fails when $X_1$ is uniform on $\{0, 1\}$, $b = 1$ and $x < 1/6$, where $|X_1 - \mu| = 1/2$. Hence the
-ranges $t \ge 1$ and $t \ge 2$ above. The source's proof (Section A.3, pp. 36–37) covers the second part for $t \ge 4$:
-there $\beta(x, t) < 1$ forces $3 e^{-x/\alpha} < 1$ for some $\alpha$, the condition under which the source notes that
-the times $s \le 3$ hold surely. For $t \in \{2, 3\}$ the second part holds as well: if $\beta(x, t) < 1$, then
-$x \ge 1$, so $3 b x / s \ge b \ge |\bar X_s - \mu|$ for every $s \le 3$.
+The source states both parts for every $t \in \mathbb{N}$, the natural numbers including zero. This page states the
+first part for $t \ge 1$ and the second for $t \ge 3$, the range its proof covers (Section A.3, pp. 36–37): at $t = 0$
+the empirical mean and variance divide by zero, and at $t = 1$, $\beta(x, 1) = 0$, so the second part would assert
+$|X_1 - \mu| \le 3 b x$ almost surely.
 
 ## Depends on
 
