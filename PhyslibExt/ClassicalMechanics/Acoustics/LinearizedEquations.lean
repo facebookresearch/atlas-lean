@@ -12,6 +12,7 @@ public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Physlib.Mathematics.Calculus.Divergence
 
 import Mathlib.Analysis.Calculus.FDeriv.CompCLM
 import Mathlib.Analysis.InnerProductSpace.Calculus
@@ -47,7 +48,7 @@ This file proves, with classical derivatives throughout, that
 The derivatives are never taken from `deriv` or `fderiv` alone: the fields are assumed `C²` on
 `Ω × ℝ` (or on `Ω`), which makes every derivative in the statements an actual derivative. The
 gradient and the Laplacian are Mathlib's `gradient` and `Laplacian.laplacian`; the divergence is
-defined from the Fréchet derivative (`Acoustics.divergence`). The speed of sound enters through the
+Physlib's `divergence ℝ`, the trace of the Fréchet derivative. The speed of sound enters through the
 first-order state relation `p' = c₀² ρ'`, an input of the linearization.
 
 ## ii. Key results
@@ -186,11 +187,14 @@ private lemma space_fderiv_time_deriv {F : Space3 × ℝ → V} {Ω : Set Space3
   simp
 
 
-/-- The divergence `∑ i, ∂uᵢ/∂xᵢ` of a vector field on `Space3`, computed from its Fréchet
-derivative: the `i`-th component of the derivative in the `i`-th coordinate direction. It is the
-usual divergence where `u` is differentiable. -/
-noncomputable def divergence (u : Space3 → Space3) (x : Space3) : ℝ :=
-  ∑ i, fderiv ℝ u x (EuclideanSpace.single i 1) i
+/-- The divergence of a vector field on `Space3` in Physlib's `divergence ℝ`, the trace of the
+Fréchet derivative, is `∑ i, ∂uᵢ/∂xᵢ`: the `i`-th component of the derivative in the `i`-th
+coordinate direction. -/
+private lemma divergence_eq_sum (u : Space3 → Space3) (x : Space3) :
+    divergence ℝ u x = ∑ i, fderiv ℝ u x (EuclideanSpace.single i 1) i := by
+  have h := congrFun (divergence_eq_sum_fderiv' (𝕜 := ℝ) (E := Space3)
+    (EuclideanSpace.basisFun (Fin 3) ℝ).toBasis (f := u)) x
+  simpa using h
 
 private lemma gradient_apply (f : Space3 → ℝ) (y : Space3) (i : Fin 3) :
     gradient f y i = fderiv ℝ f y (EuclideanSpace.single i 1) := by
@@ -201,14 +205,14 @@ private lemma gradient_apply (f : Space3 → ℝ) (y : Space3) (i : Fin 3) :
   simpa using h
 
 private lemma divergence_gradient {f : Space3 → ℝ} {x : Space3} (hf : ContDiffAt ℝ 2 f x) :
-    divergence (gradient f) x = Laplacian.laplacian f x := by
+    divergence ℝ (gradient f) x = Laplacian.laplacian f x := by
   have hD : DifferentiableAt ℝ (fderiv ℝ f) x :=
     (hf.fderiv_right (m := 1) (by norm_num)).differentiableAt (by norm_num)
   have hg : DifferentiableAt ℝ (gradient f) x :=
     ((InnerProductSpace.toDual ℝ Space3).symm.toContinuousLinearEquiv.differentiableAt).comp x hD
   rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis f (EuclideanSpace.basisFun
       (Fin 3) ℝ)]
-  unfold divergence
+  simp only [divergence_eq_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h1 : fderiv ℝ (fun y => gradient f y i) x (EuclideanSpace.single i 1) =
       fderiv ℝ (gradient f) x (EuclideanSpace.single i 1) i := by
@@ -252,18 +256,18 @@ private lemma hasFDerivAt_timeDeriv {F : Space3 × ℝ → V} {Ω : Set Space3} 
 
 private lemma hasDerivAt_divergence_slice {U : Space3 × ℝ → Space3} {Ω : Set Space3} (hΩ : IsOpen Ω)
     (hU : ContDiffOn ℝ 2 U (Ω ×ˢ univ)) {x : Space3} (hx : x ∈ Ω) (t : ℝ) :
-    HasDerivAt (fun s => divergence (fun y => U (y, s)) x)
+    HasDerivAt (fun s => divergence ℝ (fun y => U (y, s)) x)
       (∑ i, fderiv ℝ (fderiv ℝ U) (x, t) (0, 1) (EuclideanSpace.single i 1, 0) i) t := by
-  unfold divergence
+  simp only [divergence_eq_sum]
   refine HasDerivAt.fun_sum (u := Finset.univ) fun i _ => ?_
   exact ((EuclideanSpace.proj i : Space3 →L[ℝ] ℝ).hasFDerivAt.comp_hasDerivAt t
     (time_deriv_space_fderiv hΩ hU hx t (EuclideanSpace.single i 1)))
 
 private lemma divergence_timeDeriv {U : Space3 × ℝ → Space3} {Ω : Set Space3} (hΩ : IsOpen Ω)
     (hU : ContDiffOn ℝ 2 U (Ω ×ˢ univ)) {x : Space3} (hx : x ∈ Ω) (t : ℝ) :
-    divergence (fun y => deriv (fun s => U (y, s)) t) x =
+    divergence ℝ (fun y => deriv (fun s => U (y, s)) t) x =
       ∑ i, fderiv ℝ (fderiv ℝ U) (x, t) (EuclideanSpace.single i 1, 0) (0, 1) i := by
-  unfold divergence
+  simp only [divergence_eq_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [space_fderiv_time_deriv hΩ hU hx t]
 
@@ -299,14 +303,15 @@ theorem wave_equation_of_linearized_acoustics (F : QuiescentFluid) {Ω : Set Spa
     (hρ : ContDiffOn ℝ 2 (fun z : Space3 × ℝ => ρ' z.1 z.2) (Ω ×ˢ univ))
     (hp : ContDiffOn ℝ 2 (fun z : Space3 × ℝ => p' z.1 z.2) (Ω ×ˢ univ))
     (hu : ContDiffOn ℝ 2 (fun z : Space3 × ℝ => u' z.1 z.2) (Ω ×ˢ univ))
-    (h1 : ∀ x ∈ Ω, ∀ t, deriv (fun s => ρ' x s) t + F.ρ₀ * divergence (fun y => u' y t) x = qm x t)
+    (h1 : ∀ x ∈ Ω, ∀ t,
+      deriv (fun s => ρ' x s) t + F.ρ₀ * divergence ℝ (fun y => u' y t) x = qm x t)
     (h2 : ∀ x ∈ Ω, ∀ t, F.ρ₀ • deriv (fun s => u' x s) t + gradient (fun y => p' y t) x = fv x t)
     (h3 : ∀ x ∈ Ω, ∀ t, p' x t = F.c₀ ^ 2 * ρ' x t) :
     ∀ x ∈ Ω, ∀ t,
       DifferentiableAt ℝ (fun s => qm x s) t ∧ DifferentiableAt ℝ (fun y => fv y t) x ∧
       (1 / F.c₀ ^ 2) * deriv (fun s => deriv (fun r => p' x r) s) t -
           Laplacian.laplacian (fun y => p' y t) x =
-        deriv (fun s => qm x s) t - divergence (fun y => fv y t) x := by
+        deriv (fun s => qm x s) t - divergence ℝ (fun y => fv y t) x := by
   set c0 := F.c₀ with hc0def
   set ρ0 := F.ρ₀ with hρ0def
   have hc0 : 0 < c0 := F.c₀_pos
@@ -345,10 +350,10 @@ theorem wave_equation_of_linearized_acoustics (F : QuiescentFluid) {Ω : Set Spa
   have hdiff : DifferentiableAt ℝ (fun y => ρ0 • deriv (fun s => u' y s) t + gradient (fun y => p'
       y t) y) x :=
     (hUt.differentiableAt.const_smul ρ0).add hgrad
-  have hdiv : divergence (fun y => fv y t) x =
-      ρ0 * divergence (fun y => deriv (fun s => u' y s) t) x +
-        divergence (gradient (fun y => p' y t)) x := by
-    unfold divergence
+  have hdiv : divergence ℝ (fun y => fv y t) x =
+      ρ0 * divergence ℝ (fun y => deriv (fun s => u' y s) t) x +
+        divergence ℝ (gradient (fun y => p' y t)) x := by
+    simp only [divergence_eq_sum]
     have hWd : DifferentiableAt ℝ (fun y => deriv (fun s => u' y s) t) x := hUt.differentiableAt
     have key : fderiv ℝ (fun y => ρ0 • deriv (fun s => u' y s) t + gradient (fun y => p' y t) y) x =
         ρ0 • fderiv ℝ (fun y => deriv (fun s => u' y s) t) x +
@@ -441,12 +446,13 @@ noncomputable def harmonicVec (ω : ℝ) (f : Fin 3 → Space3 → ℂ) (t : ℝ
 private lemma divergence_harmonicVec {f : Fin 3 → Space3 → ℂ} {x : Space3} (hf : ∀ i,
     DifferentiableAt ℝ (f i) x)
     (ω t : ℝ) :
-    divergence (harmonicVec ω f t) x = (divergenceC f x * phase ω t).re := by
+    divergence ℝ (harmonicVec ω f t) x = (divergenceC f x * phase ω t).re := by
   have hF : DifferentiableAt ℝ (harmonicVec ω f t) x := by
     rw [differentiableAt_euclidean]
     intro i
     exact (reMul (phase ω t)).differentiableAt.comp x (hf i)
-  unfold divergence divergenceC
+  simp only [divergence_eq_sum]
+  unfold divergenceC
   have hcomp : ∀ i v, fderiv ℝ (harmonicVec ω f t) x v i =
       reMul (phase ω t) (fderiv ℝ (f i) x v) := by
     intro i v
@@ -501,7 +507,7 @@ theorem helmholtz_of_wave_equation (F : QuiescentFluid) {ω : ℝ} (hω : 0 < ω
     (hwave : ∀ x ∈ Ω, ∀ t,
       (1 / F.c₀ ^ 2) * deriv (fun s => deriv (fun r => (p x * phase ω r).re) s) t -
           Laplacian.laplacian (fun y => (p y * phase ω t).re) x =
-        deriv (fun s => (q x * phase ω s).re) t - divergence (harmonicVec ω f t) x) :
+        deriv (fun s => (q x * phase ω s).re) t - divergence ℝ (harmonicVec ω f t) x) :
     ∀ x ∈ Ω, Laplacian.laplacian p x + ((ω / F.c₀ : ℝ) : ℂ) ^ 2 * p x =
       -(-(Complex.I * ω) * q x - divergenceC f x) := by
   set c0 := F.c₀ with hc0def

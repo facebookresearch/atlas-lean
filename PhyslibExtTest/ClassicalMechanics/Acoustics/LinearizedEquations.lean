@@ -79,9 +79,8 @@ example : air.c₀ ^ 2 = 7 / 5 * 101325 / (6 / 5) := by
 /-! ## B. The operators and the wave equation -/
 
 /-- The divergence of the position field is `3`. -/
-example : divergence (fun x : Space3 => x) 0 = 3 := by
-  unfold divergence
-  simp
+example : divergence ℝ (fun x : Space3 => x) 0 = 3 := by
+  simp [divergence]
 
 /-- With every field zero the hypotheses of the wave equation hold and the conclusion is read
 at an arbitrary position and time. -/
@@ -89,12 +88,12 @@ example (x : Space3) (t : ℝ) :
     DifferentiableAt ℝ (fun _ => (0 : ℝ)) t ∧ DifferentiableAt ℝ (fun _ => (0 : Space3)) x ∧
       (1 / air.c₀ ^ 2) * deriv (fun s => deriv (fun _ => (0 : ℝ)) s) t -
           Laplacian.laplacian (fun _ : Space3 => (0 : ℝ)) x =
-        deriv (fun _ => (0 : ℝ)) t - divergence (fun _ => (0 : Space3)) x := by
+        deriv (fun _ => (0 : ℝ)) t - divergence ℝ (fun _ => (0 : Space3)) x := by
   have h := wave_equation_of_linearized_acoustics air (Ω := Set.univ) isOpen_univ
     (ρ' := fun _ _ => 0) (p' := fun _ _ => 0) (u' := fun _ _ => 0)
     (qm := fun _ _ => 0) (fv := fun _ _ => 0)
     contDiffOn_const contDiffOn_const contDiffOn_const
-    (by intro x _ t; simp [divergence]) (by intro x _ t; simp)
+    (by intro x _ t; simp) (by intro x _ t; simp)
     (by intro x _ t; simp) x (Set.mem_univ x) t
   exact h
 
