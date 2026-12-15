@@ -19,8 +19,9 @@ public import WantedExt.Geometry.KakeyaHigherDimensionalWanted
 # Bourgain's bush argument and the Kakeya dimension lower bound
 
 Bourgain's geometric bush argument bounds from below the volume of a union of
-direction-separated `δ`-tubes in `ℝ^d`, and from that bound every Kakeya set in `ℝ^d` has
-Hausdorff dimension at least `(d + 1) / 2`.
+direction-separated `δ`-tubes in `ℝ^d`, and the same argument, in a form that keeps a fixed
+fraction of each tube, shows that every Kakeya set in `ℝ^d` has Hausdorff dimension at least
+`(d + 1) / 2`.
 
 ## Main definitions
 
@@ -57,6 +58,10 @@ Both are stated, not proved.
 * The bush argument behind the tube bound: at a point lying in many tubes, those tubes form a
   bush whose separated directions keep them nearly disjoint away from the point, so their
   union is large.
+* The dimension bound is not a formal consequence of `bourgain_bush_tube_bound` as stated: a
+  bound on the measure of a union of whole tubes gives lower Minkowski dimension, and the
+  Hausdorff bound needs the bush argument in the form that keeps a fixed fraction of each
+  tube, together with the passage from such a maximal estimate to Hausdorff dimension.
 
 ## References
 
@@ -116,22 +121,18 @@ public theorem_wanted bourgain_bush_tube_bound (hd : 2 ≤ d) :
 set $K \subseteq \mathbb R^d$, that is, every set containing a unit segment in every direction,
 has Hausdorff dimension at least $(d+1)/2$.
 
-Neither compactness nor measurability of $K$ is assumed. The sources state the bound for
-compact sets: Wolff's Remark 3 takes a compact subset of $\mathbb R^d$ containing a unit line
-segment in every direction, and neither source is quoted here for sets that are not compact.
-
-The bound is not a formal consequence of `bourgain_bush_tube_bound` as stated: a bound on the
-measure of a union of whole tubes gives lower Minkowski dimension, and the Hausdorff bound
-needs the bush argument in the form that keeps a fixed fraction of each tube, together with
-the passage from such a maximal estimate to Hausdorff dimension.
+Neither compactness nor measurability of $K$ is assumed.
 
 Source: J. Bourgain, *Besicovitch type maximal operators and applications to Fourier analysis*,
 Geom. Funct. Anal. 1(2) (1991), 147–187, doi:10.1007/bf01896376, whose bush argument T. Wolff,
 *An improved bound for Kakeya type maximal functions*, Rev. Mat. Iberoam. 11(3) (1995),
 651–674, doi:10.4171/rmi/188, locates at pp. 153–154 of that paper; Wolff's §2 gives the
 maximal estimate with this exponent as Proposition 2.1, p. 658, and his Remark on p. 658
-records that this case follows from his Lemma 2.1. The exponent $(d+2)/2$ that Wolff's §1,
-p. 652, states for Hausdorff dimension is stronger than the bound here. -/
+records that this case follows from his Lemma 2.1. For $d \ge 3$ Wolff states the stronger
+bound $(d+2)/2$, for any Besicovitch or Nikodym set in $\mathbb R^d$, as an immediate corollary
+of his Theorem 1 (§1, p. 652), without defining a Besicovitch set there; the one definition he
+gives, in Remark 3, p. 661, is of a compact set, for a bound on Minkowski dimension. The source
+does not prove the passage from a maximal estimate to Hausdorff dimension. -/
 public theorem_wanted kakeya_dimH_ge_half_dim_add_one (hd : 2 ≤ d)
     (K : Set (EuclideanSpace ℝ (Fin d)))
     (hK : MathlibExt.Geometry.KakeyaHigherDimensionalWanted.IsKakeya K) :
