@@ -14,6 +14,7 @@ import Cards, { Card, Label } from '../Cards';
 import SiteSearch from '../search/SiteSearch';
 import { useWiki, wikiPath } from './wikiData';
 import { Progress, number } from './Stage';
+import useSections from '../../sections';
 import styles from './Wiki.module.css';
 
 function FieldCard({ field }) {
@@ -31,6 +32,7 @@ function FieldCard({ field }) {
 
 export default function WikiLanding() {
   const wiki = useWiki();
+  const design = useSections().link('contribute', '/contribute#design-the-experience');
   return (
     <Page
       bands
@@ -41,7 +43,7 @@ export default function WikiLanding() {
       lead={<>
         Find your way into mathematics, from what you already know to what you want to understand. Each page explains a
         result and links to the results it builds on. This is a first version: if you’d like to make learning here clearer
-        or more engaging, <Link to="/contribute#design-the-experience">help design the experience</Link>.
+        or more engaging, {design ? <Link to={design}>help design the experience</Link> : 'help design the experience'}.
       </>}
       header={wiki.ready && <SiteSearch preset="learn" />}>
       <Band>

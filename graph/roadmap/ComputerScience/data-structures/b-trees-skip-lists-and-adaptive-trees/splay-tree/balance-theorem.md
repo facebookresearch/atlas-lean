@@ -9,10 +9,7 @@ $$\sum_{i<m} \mathrm{cost}(x_i, t_i) \le m\,(3 \log_2 n + 1) + n \log_2 n,$$
 
 where the [cost](cost.md) of a splay is its number of rotations, or one if it performs none.
 This is the explicit form of Sleator and Tarjan's Theorem 1: the total access time of $m$
-accesses on an $n$-node splay tree is $O((m + n) \log n + m)$. Since the time of a search is
-proportional to one plus the depth of the node reached, that depth is the number of rotations
-of the splay that follows, and the cost of each splay is at least one, the bound covers the
-searches as well, up to a constant factor.
+accesses on an $n$-node splay tree is $O((m + n) \log n + m)$.
 
 ## Informally uses
 
