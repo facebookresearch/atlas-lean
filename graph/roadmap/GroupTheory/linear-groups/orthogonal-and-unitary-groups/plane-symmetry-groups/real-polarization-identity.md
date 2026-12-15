@@ -1,14 +1,14 @@
 # The real polarization identity in $\mathbb R^n$
 
-Fix $x$ and $y$ in [$\mathbb R^n$](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md), with the usual dot product $\langle\cdot,\cdot\rangle$ and norm $\lVert\cdot\rVert$. Then $\langle x,y\rangle=\tfrac12(\lVert x+y\rVert^2-\lVert x\rVert^2-\lVert y\rVert^2)$.
+Fix $x$ and $y$ in $\mathbb R^n$, with the usual dot product $\langle\cdot,\cdot\rangle$ and norm $\lVert\cdot\rVert$. Then $\langle x,y\rangle=\tfrac12(\lVert x+y\rVert^2-\lVert x\rVert^2-\lVert y\rVert^2)$.
 
 ## Depends on
 
-- [Real $n$-space with the Euclidean norm](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+None.
 
 ## Proof depends on
 
-- [Real $n$-space with the Euclidean norm](../../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
+None.
 
 ## Sources
 
