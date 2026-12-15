@@ -16,6 +16,10 @@ the class of the vector $M \begin{bmatrix} z \\ w \end{bmatrix}$.
 - [Bijection from the extended complex plane to the complex projective line](extended-plane-to-projective-line-bijection.md)
 - [A Möbius transformation is a bijection of the extended complex plane](mobius-transformation-of-the-extended-plane.md)
 
+## Expansion
+
+Define the complex projective line $\mathbb{CP}^1$ (Lebl, §1.4).
+
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=23), v1.10, §1.4, pp. 23–24, the computation of $\Psi \circ f$ and $\Psi \circ f \circ \Psi^{-1}$ with the coefficient matrix $M$, including the cases $cz + d = 0$ and $w = 0$.
