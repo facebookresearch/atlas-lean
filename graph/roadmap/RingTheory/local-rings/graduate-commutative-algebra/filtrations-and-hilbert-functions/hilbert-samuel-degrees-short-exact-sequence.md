@@ -18,13 +18,6 @@ be a short exact sequence of finite $R$-modules. Then the following hold for the
 2. $\max\{\deg(\chi_{I,M'}),\deg(\chi_{I,M''})\}=\deg(\chi_{I,M})$.
 3. $\max\{d(M'),d(M'')\}=d(M)$.
 
-## Expansion
-
-- Supply the finite-colength comparison of Hilbert–Samuel polynomials
-  (The Stacks Project, Lemma 10.59.9, tag 00KB), including Lemma 10.59.2 used in its proof.
-- Supply the cases of assertion 3 in which at least one of $M$, $M'$ or $M''$ is zero,
-  omitted in the proof of The Stacks Project, Lemma 10.59.10, tag 00KC.
-
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
@@ -37,10 +30,15 @@ be a short exact sequence of finite $R$-modules. Then the following hold for the
 
 - [Hilbert–Samuel functions in a short exact sequence](hilbert-samuel-functions-short-exact-sequence.md)
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
-- The finite-colength comparison of Hilbert–Samuel polynomials
-  (The Stacks Project, Lemma 10.59.9, tag 00KB).
-- The degree drop under translation of a polynomial, and the nonnegativity of leading
-  coefficients, used in the proof of The Stacks Project, Lemma 10.59.10, tag 00KC.
+
+## Expansion
+
+- Prove that if a finite $R$-module $M$ does not have finite length and $M' \subset M$ is a
+  submodule of finite colength, then $\chi_{I,M} - \chi_{I,M'}$ is a polynomial of degree less
+  than the degree of either (The Stacks Project, Lemma 10.59.9, tag 00KB, with Lemma 10.59.2
+  that its proof uses).
+- Prove assertion 3 in the cases where one of $M$, $M'$ or $M''$ is zero, which the proof of
+  The Stacks Project, Lemma 10.59.10, tag 00KC, omits.
 
 ## Sources
 

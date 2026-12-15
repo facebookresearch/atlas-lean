@@ -23,12 +23,6 @@ $$
 \varphi_{I,M}(n) = \varphi_{I,M''}(n) + \varphi_{I,N}(n-c).
 $$
 
-## Expansion
-
-- Supply additivity of length in short exact sequences of modules of finite length
-  (the length-additivity lemma cited in the proof of The Stacks Project,
-  Lemma 10.59.3, tag 00K6).
-
 ## Depends on
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
@@ -39,10 +33,7 @@ $$
 ## Proof depends on
 
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
-- Additivity of length in short exact sequences (the length-additivity lemma cited
-  in the proof of The Stacks Project, Lemma 10.59.3, tag 00K6).
-- The relation between $\varphi_{I,M}$ and successive differences of $\chi_{I,M}$
-  used in the proof of The Stacks Project, Lemma 10.59.3, tag 00K6.
+- [Length of a module](module-length.md)
 
 ## Sources
 
