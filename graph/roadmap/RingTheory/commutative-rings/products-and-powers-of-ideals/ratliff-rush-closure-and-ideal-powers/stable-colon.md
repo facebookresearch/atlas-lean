@@ -4,6 +4,8 @@ Let $I$ be an ideal in a commutative Noetherian ring $R$ with identity. Set $C_k
 
 ## Depends on
 
+- [Colon of two ideals](../../operations-on-ideals/colon-ideal.md)
+- [Sum, intersection and product of two ideals](../../operations-on-ideals/sum-intersection-product-of-ideals.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../ideal.md)
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
@@ -16,15 +18,13 @@ Let $I$ be an ideal in a commutative Noetherian ring $R$ with identity. Set $C_k
 
 ## Expansion
 
-The proof needs the multiplication rule for consecutive powers and the ideal-quotient membership test.
+To compare consecutive colons, multiply the containment defining a colon by one more copy of the ideal, using the multiplication law for ideal powers.
 
 ## Related results
 
-- [Sum, intersection and product of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/sum-intersection-product-of-ideals.md)
-- [Colon of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-ideal.md)
 - [Testing a generating set suffices for the colon of a submodule](https://github.com/facebookresearch/atlas-lean/blob/5cc786c2cc48044a212cc87facbf4d3a18242608/graph/roadmap/RingTheory/commutative-rings/colon-ideals-and-ideal-quotients/testing-a-generating-set.md)
 
 ## Sources
 
-- Maria Evelina Rossi and Irena Swanson, [*Notes on the behavior of the Ratliff-Rush filtration*](https://arxiv.org/pdf/math/0209308v1), arXiv:math/0209308v1 (2002), introduction, p. 2, paragraph on stabilization of the union, in the regular-ideal setting.
-- Tony J. Puthenpurakal and Fahed Zulfeqarr, [*Ratliff-Rush filtrations associated with ideals and modules in a Noetherian ring*](https://arxiv.org/pdf/math/0608498v1), arXiv:math/0608498v1 (2006), §1, ascending chain and Remarks 1.1(a)–(b), p. 3, specialized to the module $R$.
+- Maria Evelina Rossi and Irena Swanson, [*Notes on the behavior of the Ratliff-Rush filtration*](https://arxiv.org/pdf/math/0209308v1), *Contemporary Mathematics* **331** (2003), 313–328, DOI `10.1090/conm/331/05916`. Locators in arXiv:math/0209308v1: introduction, p. 2, paragraph on stabilization of the union, in the regular-ideal setting.
+- Tony J. Puthenpurakal and Fahed Zulfeqarr, [*Ratliff-Rush filtrations associated with ideals and modules over a Noetherian ring*](https://arxiv.org/pdf/math/0608498v2), *Journal of Algebra* **311** (2007), 551–583, DOI `10.1016/j.jalgebra.2007.01.006`. Locators in arXiv:math/0608498v2: §1, ascending chain and Remarks 1.1(a)–(b), p. 3, specialized to the module $R$.
