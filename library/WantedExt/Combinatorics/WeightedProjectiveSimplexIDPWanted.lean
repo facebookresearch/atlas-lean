@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Topology.Instances.Real.Lemmas
 public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexAffineFreeSumNegative
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexCoefficients
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexEhrhart
 public import MathlibExt.Combinatorics.WeightedProjectiveSimplexFiniteMultiplicity
@@ -47,6 +48,9 @@ simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
 `almostIDP_hilbertBasis` in
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`, where
 `IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined,
+`affineFreeSum_reflexive_idp_hStarUnimodal` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexAffineFreeSumNegative`, where
+`affineFreeSum` and `negativeWeightVertex` are defined,
 `almostIDP_exactly_two_height_two` in
 `MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`,
 `almostIDP_hStar_factorization` in
@@ -72,32 +76,6 @@ open Filter
 /-! ## Theorems 1--9 -/
 
 
-/-- **Affine free sum.** For sets $P \subseteq \mathbb{R}^n$ and $Q \subseteq \mathbb{R}^m$ and a
-point $v \in \mathbb{R}^m$, the affine free sum $P *_v Q \subseteq \mathbb{R}^n \times \mathbb{R}^m$
-is the convex hull of $(P \times \{0\}) \cup (\{0\} \times (Q - v))$, where
-$Q - v = \{y - v : y \in Q\}$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 2. -/
-public def affineFreeSum {n m : ℕ} (P : Set (Fin n → ℝ)) (Q : Set (Fin m → ℝ))
-    (v : Fin m → ℝ) : Set (Sum (Fin n) (Fin m) → ℝ) :=
-  convexHull ℝ
-    (Set.image (fun p => Sum.elim p (fun _ => 0)) P ∪
-      Set.image (fun q => Sum.elim (fun _ => 0) (q - v)) Q)
-
-/-- **Negative weight vertex.** For natural-number weights $q = (q_1, \dots, q_n)$, the negative
-weight vertex is the point $v_0 = -\sum_{i=1}^n q_i e_i$ of $\mathbb{R}^n$, whose $i$th coordinate
-is $-q_i$; here $e_1, \dots, e_n$ is the standard basis of $\mathbb{R}^n$.
-
-The weighted projective simplex with weights $q$ is the convex hull of $e_1, \dots, e_n$ and $v_0$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 2. -/
-public def negativeWeightVertex {n : ℕ} (q : Fin n → ℕ) : Fin n → ℝ :=
-  fun i => -(q i : ℝ)
-
 /-- **Affine free sums of IDP weighted simplices at the negative weight vertex of a reflexive
 summand are IDP.** Let $q = (q_1, \dots, q_n)$ and $p = (p_1, \dots, p_m)$ be tuples of natural
 numbers, let $\Delta_{(1,q)} \subseteq \mathbb{R}^n$ and $\Delta_{(1,p)} \subseteq \mathbb{R}^m$
@@ -122,39 +100,6 @@ public theorem_wanted affineFreeSum_idp {n m : ℕ} (q : Fin n → ℕ) (p : Fin
     (hqIDP : HasIDP (weightedSimplex q)) :
     HasIDP (affineFreeSum (weightedSimplex q) (weightedSimplex p)
       (negativeWeightVertex p))
-
-/-- **Affine free sums of weighted simplices at the negative weight vertex preserve reflexivity,
-IDP and $h^\ast$-unimodality.** Let $q = (q_1, \dots, q_n)$ and $p = (p_1, \dots, p_m)$ be tuples
-of natural numbers, let $\Delta_{(1,q)} \subseteq \mathbb{R}^n$ and
-$\Delta_{(1,p)} \subseteq \mathbb{R}^m$ be the weighted projective space simplices of $q$ and $p$,
-and let $v_0 = -\sum_{i=1}^m p_i e_i$ be the negative weight vertex of $\Delta_{(1,p)}$, where
-$e_1, \dots, e_m$ is the standard basis of $\mathbb{R}^m$. Let
-$\Delta_{(1,q)} \ast_{v_0} \Delta_{(1,p)} \subseteq \mathbb{R}^n \times \mathbb{R}^m$ be the
-affine free sum, the convex hull of
-$(\Delta_{(1,q)} \times \{0\}) \cup (\{0\} \times (\Delta_{(1,p)} - v_0))$. If $\Delta_{(1,q)}$
-and $\Delta_{(1,p)}$ are both reflexive, both have the integer decomposition property and are
-both $h^*$-unimodal, then $\Delta_{(1,q)} \ast_{v_0} \Delta_{(1,p)}$ is reflexive, has the
-integer decomposition property and is $h^*$-unimodal.
-
-Lattice points of $\mathbb{R}^n \times \mathbb{R}^m$ are the points of
-$\mathbb{Z}^n \times \mathbb{Z}^m$.
-
-Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
-Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
-A60, Theorem 2. -/
-public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
-    (q : Fin n → ℕ) (p : Fin m → ℕ)
-    (hqRef : IsReflexive (weightedSimplex q)) (hpRef : IsReflexive (weightedSimplex p))
-    (hqIDP : HasIDP (weightedSimplex q)) (hpIDP : HasIDP (weightedSimplex p))
-    (hqUni : IsHStarUnimodal (weightedSimplex q))
-    (hpUni : IsHStarUnimodal (weightedSimplex p)) :
-    IsReflexive (affineFreeSum (weightedSimplex q) (weightedSimplex p)
-      (negativeWeightVertex p)) ∧
-    HasIDP (affineFreeSum (weightedSimplex q) (weightedSimplex p)
-      (negativeWeightVertex p)) ∧
-    IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
-      (negativeWeightVertex p))
-
 
 /-- **Classification of three-supported vectors satisfying the necessary condition.** For
 $c, k, s \in \mathbb{N}$ and $x \in \mathbb{N}^3$, write $F_c(k, s; x)$ for the support triple of
