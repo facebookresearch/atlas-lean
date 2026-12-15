@@ -1,6 +1,6 @@
 # Iterated Frobenius map
 
-Let $R$ be a commutative ring of prime characteristic $p$. The **Frobenius map** of $R$ is
+Let $R$ be a [commutative ring](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) of prime characteristic $p$. The **Frobenius map** of $R$ is
 
 $$
 F\colon R\longrightarrow R,\qquad F(x)=x^p\quad(x\in R).
@@ -12,9 +12,9 @@ For a positive integer $e$, $F^e$ denotes the $e$-fold iterate of $F$: $F^e(x)=x
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 
-## Proof depends on
+## Expansion
 
-None; this is a definition.
+- Define the characteristic of a commutative ring and rings of prime characteristic $p$.
 
 ## Sources
 

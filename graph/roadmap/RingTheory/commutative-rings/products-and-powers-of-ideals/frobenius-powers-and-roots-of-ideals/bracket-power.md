@@ -22,11 +22,9 @@ None; this is a definition.
 
 The local prerequisites include the iterated Frobenius map and finiteness as a module via that map; the regular ring in this definition is not required to be local.
 
-Proof inputs:
-
-- A definition of a regular ring: a Noetherian ring whose localization at every prime ideal is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md).
-- The $R$-module structure on $R$ through $F^e$, and the fact that $F^e$ is finite when $F$ is finite.
-- Kunz's theorem: the Frobenius map of a regular ring is flat.
+- Define a regular ring: a Noetherian ring whose localization at every prime ideal is a [regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md).
+- Prove that $F^e$ is finite when $F$ is finite, for the $R$-module structure on $R$ through $F^e$.
+- Prove Kunz's theorem: the Frobenius map of a regular ring is flat.
 
 ## Related results
 
