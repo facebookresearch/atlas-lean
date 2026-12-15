@@ -13,6 +13,8 @@ public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.Topology.Algebra.Module.ClosedSubmodule
 public import MathlibExt.Analysis.PDE.PoissonDirichlet
 public import MathlibExt.Analysis.Domain.BoundedLipschitzDomain
+public import MathlibExt.Analysis.PDE.H10Space
+public import MathlibExt.Analysis.InnerProductSpace.CeaLemma
 
 /-!
 # Error estimate for the weakly penalized elasticity problem
@@ -133,6 +135,696 @@ inside `X`, for the `[H¹(Ω)]ᵈ` inner product. -/
 def h1OrthogonalIn {d : ℕ} (Ω : Set (E d)) (X A : Set (Fin d → E d → ℝ)) :
     Set (Fin d → E d → ℝ) :=
   {z | z ∈ X ∧ ∀ v ∈ A, h1Inner Ω z v = 0}
+
+section Bridge
+
+open MathlibExt.Analysis.PDE.SobolevH10
+open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (partialDeriv)
+
+variable {d : ℕ} {Ω : Set (E d)}
+
+/-- The Hilbert space `[H¹₀(Ω)]ᵈ`: `d` copies of `H¹₀(Ω)` with the Euclidean product norm. -/
+def DispH (hΩ : IsOpen Ω) : Type := PiLp 2 fun _ : Fin d => H10 hΩ
+
+namespace DispH
+
+noncomputable instance (hΩ : IsOpen Ω) : NormedAddCommGroup (DispH hΩ) :=
+  inferInstanceAs (NormedAddCommGroup (PiLp 2 fun _ : Fin d => H10 hΩ))
+
+noncomputable instance (hΩ : IsOpen Ω) : InnerProductSpace ℝ (DispH hΩ) :=
+  inferInstanceAs (InnerProductSpace ℝ (PiLp 2 fun _ : Fin d => H10 hΩ))
+
+instance (hΩ : IsOpen Ω) : CompleteSpace (DispH hΩ) :=
+  inferInstanceAs (CompleteSpace (PiLp 2 fun _ : Fin d => H10 hΩ))
+
+/-- Read a point of `[H¹₀(Ω)]ᵈ` as a family of `H¹₀(Ω)` points. -/
+def ofLp (hΩ : IsOpen Ω) (V : DispH hΩ) : Fin d → H10 hΩ :=
+  WithLp.ofLp (show PiLp 2 fun _ : Fin d => H10 hΩ from V)
+
+/-- Read a family of `H¹₀(Ω)` points as a point of `[H¹₀(Ω)]ᵈ`. -/
+def toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : DispH hΩ :=
+  show PiLp 2 fun _ : Fin d => H10 hΩ from WithLp.toLp 2 V
+
+@[simp]
+theorem ofLp_toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : ofLp hΩ (toLp hΩ V) = V := rfl
+
+@[simp]
+theorem toLp_ofLp (hΩ : IsOpen Ω) (V : DispH hΩ) : toLp hΩ (ofLp hΩ V) = V := rfl
+
+@[simp]
+theorem ofLp_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
+    ofLp hΩ (V + W) = ofLp hΩ V + ofLp hΩ W := rfl
+
+@[simp]
+theorem ofLp_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
+    ofLp hΩ (c • V) = c • ofLp hΩ V := rfl
+
+theorem norm_eq (hΩ : IsOpen Ω) (V : DispH hΩ) :
+    ‖V‖ = ‖(WithLp.toLp 2 (ofLp hΩ V) : PiLp 2 fun _ : Fin d => H10 hΩ)‖ := rfl
+
+set_option synthInstance.maxHeartbeats 400000 in
+-- The product of `d` copies of a closed subspace of `L²(Ω) × (L²(Ω))ᵈ` is deep enough that
+-- instance search for the identification exceeds the default budget; it is paid once here, and
+-- the instances on `DispH` above cache the result for everything that follows.
+/-- Reading a point of `[H¹₀(Ω)]ᵈ` as a point of the `L²` product, as a continuous linear
+equivalence; the two are the same type. -/
+noncomputable def equivPiLp (hΩ : IsOpen Ω) :
+    DispH hΩ ≃L[ℝ] PiLp 2 fun _ : Fin d => H10 hΩ :=
+  ContinuousLinearEquiv.refl ℝ (DispH hΩ)
+
+/-- The `i`th component of a point of `[H¹₀(Ω)]ᵈ`, as a continuous linear map. -/
+noncomputable def proj (hΩ : IsOpen Ω) (i : Fin d) : DispH hΩ →L[ℝ] H10 hΩ :=
+  (PiLp.proj 2 (fun _ : Fin d => H10 hΩ) i).comp (equivPiLp hΩ).toContinuousLinearMap
+
+@[simp]
+theorem proj_apply (hΩ : IsOpen Ω) (i : Fin d) (V : DispH hΩ) :
+    proj hΩ i V = ofLp hΩ V i := rfl
+
+end DispH
+
+/-- When some `L²(Ω)` weak derivative exists, `weakPartial` is one. -/
+theorem weakPartial_spec {j : Fin d} {u : E d → ℝ}
+    (h : ∃ g : E d → ℝ, MemLp g 2 (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω j u g) :
+    MemLp (weakPartial Ω j u) 2 (volume.restrict Ω) ∧
+      IsWeakPartialDerivOn Ω j u (weakPartial Ω j u) := by
+  classical
+  rw [weakPartial]
+  split
+  case isTrue hh => exact hh.choose_spec
+  case isFalse hh => exact absurd h hh
+
+/-- `weakPartial` agrees almost everywhere on `Ω` with every `L²(Ω)` weak derivative. -/
+theorem weakPartial_ae_eq (hΩ : IsOpen Ω) {j : Fin d} {u g : E d → ℝ}
+    (hg : MemLp g 2 (volume.restrict Ω)) (hw : IsWeakPartialDerivOn Ω j u g) :
+    weakPartial Ω j u =ᵐ[volume.restrict Ω] g :=
+  letI h := weakPartial_spec ⟨g, hg, hw⟩
+  weakPartialDeriv_ae_eq hΩ h.1 hg h.2 hw
+
+/-- A field of `H¹₀(Ω)` points, read as a displacement field. -/
+noncomputable def ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : Fin d → E d → ℝ :=
+  fun i => ⇑(H10.value hΩ (V i))
+
+theorem ofH10_mem (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) :
+    ofH10 hΩ V ∈ displacementSpace Ω :=
+  fun i => H10.memH10On_value hΩ (V i)
+
+theorem weakPartial_ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) (i j : Fin d) :
+    weakPartial Ω j (ofH10 hΩ V i) =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ (V i) j) :=
+  weakPartial_ae_eq hΩ (Lp.memLp _) (H10.isWeakPartialDerivOn_grad hΩ (V i) j)
+
+/-- Every displacement field comes from a field of `H¹₀(Ω)` points, up to equality almost
+everywhere on `Ω`, with the weak gradient matched. -/
+theorem exists_ofH10 (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+    ∃ V : Fin d → H10 hΩ, (∀ i, ofH10 hΩ V i =ᵐ[volume.restrict Ω] v i) ∧
+      ∀ i j, weakPartial Ω j (v i) =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ (V i) j) := by
+  choose V hV hgrad using fun i => H10.exists_of_memH10On hΩ (hv i)
+  exact ⟨V, hV, fun i j => weakPartial_ae_eq hΩ (Lp.memLp _) (hgrad i j)⟩
+
+/-- The `[H¹(Ω)]ᵈ` inner product of two fields coming from `H¹₀(Ω)` is their inner product in the
+`d`-fold product of `H¹₀(Ω)`. -/
+theorem h1Inner_ofH10 (hΩ : IsOpen Ω) (V W : Fin d → H10 hΩ) :
+    h1Inner Ω (ofH10 hΩ V) (ofH10 hΩ W) =
+      ∑ i, (⟪H10.value hΩ (V i), H10.value hΩ (W i)⟫ +
+        ∑ j, ⟪H10.grad hΩ (V i) j, H10.grad hΩ (W i) j⟫) := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hV : ∀ᵐ x ∂(volume.restrict Ω), ∀ j,
+      weakPartial Ω j (ofH10 hΩ V i) x = ⇑(H10.grad hΩ (V i) j) x := by
+    rw [ae_all_iff]
+    exact fun j => weakPartial_ofH10 hΩ V i j
+  have hW : ∀ᵐ x ∂(volume.restrict Ω), ∀ j,
+      weakPartial Ω j (ofH10 hΩ W i) x = ⇑(H10.grad hΩ (W i) j) x := by
+    rw [ae_all_iff]
+    exact fun j => weakPartial_ofH10 hΩ W i j
+  have hcongr : (∫ x in Ω, (ofH10 hΩ V i x * ofH10 hΩ W i x +
+        ∑ j, weakPartial Ω j (ofH10 hΩ V i) x * weakPartial Ω j (ofH10 hΩ W i) x)) =
+      ∫ x in Ω, (⇑(H10.value hΩ (V i)) x * ⇑(H10.value hΩ (W i)) x +
+        ∑ j, ⇑(H10.grad hΩ (V i) j) x * ⇑(H10.grad hΩ (W i) j) x) := by
+    refine integral_congr_ae ?_
+    filter_upwards [hV, hW] with x hx hy
+    simp only [hx, hy]
+    rfl
+  have hvalue : Integrable (fun x => ⇑(H10.value hΩ (V i)) x * ⇑(H10.value hΩ (W i)) x)
+      (volume.restrict Ω) := (Lp.memLp _).integrable_mul (Lp.memLp _)
+  have hgradj : ∀ j ∈ Finset.univ, Integrable
+      (fun x => ⇑(H10.grad hΩ (V i) j) x * ⇑(H10.grad hΩ (W i) j) x) (volume.restrict Ω) :=
+    fun j _ => (Lp.memLp _).integrable_mul (Lp.memLp _)
+  rw [hcongr, integral_add hvalue (integrable_finsetSum _ hgradj),
+    integral_finsetSum _ hgradj]
+  congr 1
+  · exact (pairing_eq_integral Filter.EventuallyEq.rfl Filter.EventuallyEq.rfl).symm
+  · exact Finset.sum_congr rfl fun j _ =>
+      (pairing_eq_integral Filter.EventuallyEq.rfl Filter.EventuallyEq.rfl).symm
+
+/-- The `[H¹(Ω)]ᵈ` norm of a field coming from `H¹₀(Ω)` is its norm in the `d`-fold product. -/
+theorem h1Norm_ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) :
+    h1Norm Ω (ofH10 hΩ V) = ‖(WithLp.toLp 2 V : PiLp 2 fun _ : Fin d => H10 hΩ)‖ := by
+  have hsq : h1Inner Ω (ofH10 hΩ V) (ofH10 hΩ V) =
+      ‖(WithLp.toLp 2 V : PiLp 2 fun _ : Fin d => H10 hΩ)‖ ^ 2 := by
+    rw [h1Inner_ofH10, PiLp.norm_sq_eq_of_L2]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp only [real_inner_self_eq_norm_sq, ← PiLp.norm_sq_eq_of_L2]
+    exact (WithLp.prod_norm_sq_eq_of_L2 _).symm
+  rw [h1Norm, hsq, Real.sqrt_sq (norm_nonneg _)]
+
+/-- `weakPartial` respects equality almost everywhere on `Ω`, between functions of `H¹₀(Ω)`. -/
+theorem weakPartial_congr (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+    (hu' : MemH10On Ω u') (h : u =ᵐ[volume.restrict Ω] u') (j : Fin d) :
+    weakPartial Ω j u =ᵐ[volume.restrict Ω] weakPartial Ω j u' := by
+  obtain ⟨-, Du, hDu, -⟩ := hu
+  obtain ⟨-, Du', hDu', -⟩ := hu'
+  have h1 := weakPartial_spec (Ω := Ω) (j := j) (u := u) ⟨Du j, (hDu j).1, (hDu j).2⟩
+  have h2 := weakPartial_spec (Ω := Ω) (j := j) (u := u') ⟨Du' j, (hDu' j).1, (hDu' j).2⟩
+  exact weakPartialDeriv_ae_eq hΩ h1.1 h2.1 (isWeakPartialDerivOn_congr h h1.2) h2.2
+
+/-- The `[H¹(Ω)]ᵈ` inner product sees displacement fields only through their classes on `Ω`. -/
+theorem h1Inner_congr (hΩ : IsOpen Ω) {v v' w w' : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) (hv' : v' ∈ displacementSpace Ω)
+    (hw : w ∈ displacementSpace Ω) (hw' : w' ∈ displacementSpace Ω)
+    (hvv' : AEEqOn Ω v v') (hww' : AEEqOn Ω w w') :
+    h1Inner Ω v w = h1Inner Ω v' w' := by
+  refine Finset.sum_congr rfl fun i _ => ?_
+  refine integral_congr_ae ?_
+  have hdv : ∀ᵐ x ∂(volume.restrict Ω), ∀ j,
+      weakPartial Ω j (v i) x = weakPartial Ω j (v' i) x := by
+    rw [ae_all_iff]
+    exact fun j => weakPartial_congr hΩ (hv i) (hv' i) (hvv' i) j
+  have hdw : ∀ᵐ x ∂(volume.restrict Ω), ∀ j,
+      weakPartial Ω j (w i) x = weakPartial Ω j (w' i) x := by
+    rw [ae_all_iff]
+    exact fun j => weakPartial_congr hΩ (hw i) (hw' i) (hww' i) j
+  filter_upwards [hvv' i, hww' i, hdv, hdw] with x hx hy hdx hdy
+  simp only [hx, hy, hdx, hdy]
+
+/-- The `[H¹(Ω)]ᵈ` norm sees displacement fields only through their classes on `Ω`. -/
+theorem h1Norm_congr (hΩ : IsOpen Ω) {v v' : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) (hv' : v' ∈ displacementSpace Ω) (hvv' : AEEqOn Ω v v') :
+    h1Norm Ω v = h1Norm Ω v' := by
+  rw [h1Norm, h1Norm, h1Inner_congr hΩ hv hv' hv hv' hvv' hvv']
+
+/-- Membership of `H¹₀(Ω)` sees a function only through its class on `Ω`. -/
+theorem memH10On_congr {u u' : E d → ℝ} (h : u =ᵐ[volume.restrict Ω] u') (hu : MemH10On Ω u) :
+    MemH10On Ω u' := by
+  obtain ⟨huL2, Du, hDu, φ, hφ, hv, hd⟩ := hu
+  refine ⟨huL2.ae_eq h, Du, fun i => ⟨(hDu i).1, isWeakPartialDerivOn_congr h (hDu i).2⟩,
+    φ, hφ, ?_, hd⟩
+  refine hv.congr fun k => eLpNorm_congr_ae ?_
+  filter_upwards [h] with x hx
+  simp [hx]
+
+/-- `H¹₀(Ω)` is closed under addition. -/
+theorem memH10On_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+    (hu' : MemH10On Ω u') : MemH10On Ω (u + u') := by
+  obtain ⟨U, hU, -⟩ := H10.exists_of_memH10On hΩ hu
+  obtain ⟨U', hU', -⟩ := H10.exists_of_memH10On hΩ hu'
+  refine memH10On_congr (u := ⇑(H10.value hΩ (U + U'))) ?_ (H10.memH10On_value hΩ (U + U'))
+  rw [show H10.value hΩ (U + U') = H10.value hΩ U + H10.value hΩ U' from map_add _ _ _]
+  filter_upwards [Lp.coeFn_add (H10.value hΩ U) (H10.value hΩ U'), hU, hU'] with x hx hy hz
+  rw [hx]
+  simp only [Pi.add_apply]
+  rw [hy, hz]
+
+/-- `H¹₀(Ω)` is closed under scalar multiplication. -/
+theorem memH10On_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : MemH10On Ω u) :
+    MemH10On Ω (c • u) := by
+  obtain ⟨U, hU, -⟩ := H10.exists_of_memH10On hΩ hu
+  refine memH10On_congr (u := ⇑(H10.value hΩ (c • U))) ?_ (H10.memH10On_value hΩ (c • U))
+  rw [show H10.value hΩ (c • U) = c • H10.value hΩ U from map_smul _ _ _]
+  filter_upwards [Lp.coeFn_smul (c := c) (f := H10.value hΩ U), hU] with x hx hy
+  rw [hx]
+  simp only [Pi.smul_apply, smul_eq_mul]
+  rw [hy]
+
+/-- The displacement space is closed under addition. -/
+theorem displacementSpace_add (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
+    v + w ∈ displacementSpace Ω :=
+  fun i => memH10On_add hΩ (hv i) (hw i)
+
+/-- The displacement space is closed under scalar multiplication. -/
+theorem displacementSpace_smul (hΩ : IsOpen Ω) (c : ℝ) {v : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) : c • v ∈ displacementSpace Ω :=
+  fun i => memH10On_smul hΩ c (hv i)
+
+/-- The displacement space is closed under subtraction. -/
+theorem displacementSpace_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
+    v - w ∈ displacementSpace Ω := by
+  have hsum := displacementSpace_add hΩ hv (displacementSpace_smul hΩ (-1) hw)
+  refine fun i => memH10On_congr (u := (v + (-1 : ℝ) • w) i) ?_ (hsum i)
+  filter_upwards with x
+  simp [sub_eq_add_neg]
+
+/-- Up to equality almost everywhere on `Ω`, `weakPartial` is additive on `H¹₀(Ω)`. -/
+theorem weakPartial_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+    (hu' : MemH10On Ω u') (j : Fin d) :
+    weakPartial Ω j (u + u') =ᵐ[volume.restrict Ω]
+      weakPartial Ω j u + weakPartial Ω j u' := by
+  obtain ⟨U, hU, hgU⟩ := H10.exists_of_memH10On hΩ hu
+  obtain ⟨U', hU', hgU'⟩ := H10.exists_of_memH10On hΩ hu'
+  have hsum : ⇑(H10.value hΩ (U + U')) =ᵐ[volume.restrict Ω] u + u' := by
+    rw [show H10.value hΩ (U + U') = H10.value hΩ U + H10.value hΩ U' from map_add _ _ _]
+    filter_upwards [Lp.coeFn_add (H10.value hΩ U) (H10.value hΩ U'), hU, hU'] with x hx hy hz
+    rw [hx]
+    simp only [Pi.add_apply]
+    rw [hy, hz]
+  have h1 : weakPartial Ω j (u + u') =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ (U + U') j) := by
+    refine (weakPartial_congr hΩ (memH10On_congr hsum (H10.memH10On_value hΩ (U + U')))
+      (H10.memH10On_value hΩ (U + U')) hsum.symm j).trans
+      (weakPartial_ae_eq hΩ (Lp.memLp _) (H10.isWeakPartialDerivOn_grad hΩ (U + U') j))
+  refine h1.trans ?_
+  rw [show H10.grad hΩ (U + U') = H10.grad hΩ U + H10.grad hΩ U' from map_add _ _ _]
+  have h2 : weakPartial Ω j u =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ U j) :=
+    weakPartial_ae_eq hΩ (Lp.memLp _) (hgU j)
+  have h3 : weakPartial Ω j u' =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ U' j) :=
+    weakPartial_ae_eq hΩ (Lp.memLp _) (hgU' j)
+  filter_upwards [Lp.coeFn_add (H10.grad hΩ U j) (H10.grad hΩ U' j), h2, h3] with x hx hy hz
+  simp only [PiLp.add_apply, Pi.add_apply]
+  rw [hx, hy, hz]
+  simp
+
+/-- Up to equality almost everywhere on `Ω`, `weakPartial` commutes with scalars on `H¹₀(Ω)`. -/
+theorem weakPartial_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : MemH10On Ω u) (j : Fin d) :
+    weakPartial Ω j (c • u) =ᵐ[volume.restrict Ω] c • weakPartial Ω j u := by
+  obtain ⟨U, hU, hgU⟩ := H10.exists_of_memH10On hΩ hu
+  have hsmul : ⇑(H10.value hΩ (c • U)) =ᵐ[volume.restrict Ω] c • u := by
+    rw [show H10.value hΩ (c • U) = c • H10.value hΩ U from map_smul _ _ _]
+    filter_upwards [Lp.coeFn_smul (c := c) (f := H10.value hΩ U), hU] with x hx hy
+    rw [hx]
+    simp only [Pi.smul_apply, smul_eq_mul]
+    rw [hy]
+  have h1 : weakPartial Ω j (c • u) =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ (c • U) j) := by
+    refine (weakPartial_congr hΩ (memH10On_congr hsmul (H10.memH10On_value hΩ (c • U)))
+      (H10.memH10On_value hΩ (c • U)) hsmul.symm j).trans
+      (weakPartial_ae_eq hΩ (Lp.memLp _) (H10.isWeakPartialDerivOn_grad hΩ (c • U) j))
+  refine h1.trans ?_
+  rw [show H10.grad hΩ (c • U) = c • H10.grad hΩ U from map_smul _ _ _]
+  have h2 : weakPartial Ω j u =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ U j) :=
+    weakPartial_ae_eq hΩ (Lp.memLp _) (hgU j)
+  filter_upwards [Lp.coeFn_smul (c := c) (f := H10.grad hΩ U j), h2] with x hx hy
+  simp only [PiLp.smul_apply, Pi.smul_apply, smul_eq_mul]
+  rw [hx, hy]
+  simp
+
+/-- `weakPartial` is subtractive almost everywhere on `H¹₀(Ω)`. -/
+theorem weakPartial_sub (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+    (hu' : MemH10On Ω u') (j : Fin d) :
+    weakPartial Ω j (u - u') =ᵐ[volume.restrict Ω]
+      weakPartial Ω j u - weakPartial Ω j u' := by
+  have hsmul : MemH10On Ω ((-1 : ℝ) • u') := memH10On_smul hΩ (-1) hu'
+  have heq : u - u' = u + (-1 : ℝ) • u' := by
+    funext x
+    simp [sub_eq_add_neg]
+  rw [heq]
+  refine (weakPartial_add hΩ hu hsmul j).trans ?_
+  filter_upwards [weakPartial_smul hΩ (-1) hu' j] with x hx
+  simp only [Pi.add_apply, Pi.sub_apply, hx, Pi.smul_apply, smul_eq_mul]
+  ring
+
+/-- The symmetric gradient is additive almost everywhere on `Ω`. -/
+theorem symGrad_add (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+    (hw : w ∈ displacementSpace Ω) (i j : Fin d) :
+    symGrad Ω (v + w) i j =ᵐ[volume.restrict Ω] symGrad Ω v i j + symGrad Ω w i j := by
+  have hij := weakPartial_add hΩ (hv i) (hw i) j
+  have hji := weakPartial_add hΩ (hv j) (hw j) i
+  filter_upwards [hij, hji] with x hx hy
+  simp only [symGrad, Pi.add_apply] at *
+  rw [hx, hy]
+  ring
+
+/-- The symmetric gradient commutes with scalars almost everywhere on `Ω`. -/
+theorem symGrad_smul (hΩ : IsOpen Ω) (c : ℝ) {v : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) (i j : Fin d) :
+    symGrad Ω (c • v) i j =ᵐ[volume.restrict Ω] c • symGrad Ω v i j := by
+  have hij := weakPartial_smul hΩ c (hv i) j
+  have hji := weakPartial_smul hΩ c (hv j) i
+  filter_upwards [hij, hji] with x hx hy
+  simp only [symGrad, Pi.smul_apply, smul_eq_mul] at *
+  rw [hx, hy]
+  ring
+
+/-- The symmetric gradient is subtractive almost everywhere on `Ω`. -/
+theorem symGrad_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+    (hw : w ∈ displacementSpace Ω) (i j : Fin d) :
+    symGrad Ω (v - w) i j =ᵐ[volume.restrict Ω] symGrad Ω v i j - symGrad Ω w i j := by
+  have hij := weakPartial_sub hΩ (hv i) (hw i) j
+  have hji := weakPartial_sub hΩ (hv j) (hw j) i
+  filter_upwards [hij, hji] with x hx hy
+  simp only [symGrad, Pi.sub_apply] at *
+  rw [hx, hy]
+  ring
+
+/-- Swapping the two index pairs of a fourfold sum. -/
+theorem sum_swap_pairs (F : Fin d → Fin d → Fin d → Fin d → ℝ) :
+    ∑ i, ∑ j, ∑ k, ∑ l, F i j k l = ∑ i, ∑ j, ∑ k, ∑ l, F k l i j := by
+  have h1 : ∀ G : Fin d → Fin d → Fin d → Fin d → ℝ,
+      ∑ i, ∑ j, ∑ k, ∑ l, G i j k l
+        = ∑ p : Fin d × Fin d, ∑ q : Fin d × Fin d, G p.1 p.2 q.1 q.2 := by
+    intro G
+    simp [Fintype.sum_prod_type]
+  rw [h1, h1 fun i j k l => F k l i j]
+  exact Finset.sum_comm
+
+/-- **Polarization of the elastic density.** With the major symmetry of `𝔼`, the mixed density is
+a difference of diagonal ones, pointwise. -/
+theorem elasticDensity_polarization_pointwise (𝔼 : Fin d → Fin d → Fin d → Fin d → ℝ)
+    (hsymm : ∀ i j k l, 𝔼 i j k l = 𝔼 k l i j) (A B : Fin d → Fin d → ℝ) :
+    ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * A k l * B i j =
+      ((∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * (A k l + B k l) * (A i j + B i j)) -
+        ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * (A k l - B k l) * (A i j - B i j)) / 4 := by
+  have hcross : ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * B k l * A i j =
+      ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * A k l * B i j := by
+    rw [sum_swap_pairs fun i j k l => 𝔼 i j k l * B k l * A i j]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+      Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+    rw [hsymm k l i j]
+    ring
+  have hdiff : ((∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * (A k l + B k l) * (A i j + B i j)) -
+        ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * (A k l - B k l) * (A i j - B i j)) =
+      2 * ((∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * A k l * B i j) +
+        ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * B k l * A i j) := by
+    simp only [Finset.mul_sum, ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+      Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+    ring
+  rw [hdiff, hcross]
+  ring
+
+/-- The pointwise integrand `∑ 𝔼ᵢⱼₖₗ D(v)ₖₗ D(w)ᵢⱼ` of the elastic energy form. -/
+noncomputable def elasticDensity (Ω : Set (E d))
+    (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (v w : Fin d → E d → ℝ) : E d → ℝ :=
+  fun x => ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 x i j k l * symGrad Ω v k l x * symGrad Ω w i j x
+
+theorem elasticForm_eq_integral (Ω : Set (E d))
+    (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (v w : Fin d → E d → ℝ) :
+    elasticForm Ω 𝔼 v w = ∫ x in Ω, elasticDensity Ω 𝔼 v w x := rfl
+
+/-- A displacement field of zero `[H¹(Ω)]ᵈ` norm has vanishing symmetric gradient almost
+everywhere on `Ω`. -/
+theorem symGrad_ae_zero (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+    (h : h1Norm Ω v = 0) (i j : Fin d) : symGrad Ω v i j =ᵐ[volume.restrict Ω] 0 := by
+  obtain ⟨V, hV, hgrad⟩ := exists_ofH10 hΩ hv
+  have hzero : (WithLp.toLp 2 V : PiLp 2 fun _ : Fin d => H10 hΩ) = 0 := by
+    have hnorm : ‖(WithLp.toLp 2 V : PiLp 2 fun _ : Fin d => H10 hΩ)‖ = 0 := by
+      rw [← h1Norm_ofH10 hΩ V]
+      exact (h1Norm_congr hΩ (ofH10_mem hΩ V) hv hV).trans h
+    exact norm_eq_zero.mp hnorm
+  have hVi : ∀ i, V i = 0 := by
+    intro i
+    have := congrFun (congrArg WithLp.ofLp hzero) i
+    simpa using this
+  have hg : ∀ i j, weakPartial Ω j (v i) =ᵐ[volume.restrict Ω] 0 := by
+    intro i j
+    refine (hgrad i j).trans ?_
+    rw [hVi i]
+    simp only [map_zero]
+    simpa using Lp.coeFn_zero ℝ 2 (volume.restrict Ω)
+  filter_upwards [hg i j, hg j i] with x hx hy
+  simp only [symGrad, Pi.zero_apply] at *
+  rw [hx, hy]
+  norm_num
+
+/-- With coercivity, the diagonal of the elastic density is integrable on `Ω`. -/
+theorem integrable_elasticDensity_diag (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+    Integrable (elasticDensity Ω 𝔼 v v) (volume.restrict Ω) := by
+  by_cases hzero : h1Norm Ω v = 0
+  · have hdens : elasticDensity Ω 𝔼 v v =ᵐ[volume.restrict Ω] 0 := by
+      have hall : ∀ᵐ x ∂(volume.restrict Ω), ∀ p : Fin d × Fin d,
+          symGrad Ω v p.1 p.2 x = 0 := by
+        rw [ae_all_iff]
+        exact fun p => symGrad_ae_zero hΩ hv hzero p.1 p.2
+      filter_upwards [hall] with x hx
+      simp only [elasticDensity, Pi.zero_apply]
+      refine Finset.sum_eq_zero fun i _ => Finset.sum_eq_zero fun j _ =>
+        Finset.sum_eq_zero fun k _ => Finset.sum_eq_zero fun l _ => ?_
+      rw [hx (k, l)]
+      ring
+    exact (integrable_zero _ _ _).congr hdens.symm
+  · by_contra hnot
+    have hint : elasticForm Ω 𝔼 v v = 0 := by
+      rw [elasticForm_eq_integral]
+      exact integral_undef hnot
+    have hle := hcoer v hv
+    rw [hint] at hle
+    have hpos : 0 < h1Norm Ω v :=
+      lt_of_le_of_ne (Real.sqrt_nonneg _) (Ne.symm hzero)
+    exact absurd hle (not_le.mpr (mul_pos hα (pow_pos hpos 2)))
+
+/-- The mixed elastic density is a difference of diagonal ones, almost everywhere on `Ω`. -/
+theorem elasticDensity_polarization (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
+    elasticDensity Ω 𝔼 v w =ᵐ[volume.restrict Ω] fun x =>
+      (elasticDensity Ω 𝔼 (v + w) (v + w) x - elasticDensity Ω 𝔼 (v - w) (v - w) x) / 4 := by
+  have hA : ∀ᵐ x ∂(volume.restrict Ω), ∀ p : Fin d × Fin d,
+      symGrad Ω (v + w) p.1 p.2 x = symGrad Ω v p.1 p.2 x + symGrad Ω w p.1 p.2 x := by
+    rw [ae_all_iff]
+    exact fun p => symGrad_add hΩ hv hw p.1 p.2
+  have hB : ∀ᵐ x ∂(volume.restrict Ω), ∀ p : Fin d × Fin d,
+      symGrad Ω (v - w) p.1 p.2 x = symGrad Ω v p.1 p.2 x - symGrad Ω w p.1 p.2 x := by
+    rw [ae_all_iff]
+    exact fun p => symGrad_sub hΩ hv hw p.1 p.2
+  filter_upwards [ae_restrict_mem hΩ.measurableSet, hA, hB] with x hxΩ hAx hBx
+  have hAx' : ∀ i j, symGrad Ω (v + w) i j x = symGrad Ω v i j x + symGrad Ω w i j x :=
+    fun i j => hAx (i, j)
+  have hBx' : ∀ i j, symGrad Ω (v - w) i j x = symGrad Ω v i j x - symGrad Ω w i j x :=
+    fun i j => hBx (i, j)
+  simp only [elasticDensity, hAx', hBx']
+  exact elasticDensity_polarization_pointwise (𝔼 x) (h𝔼symm x hxΩ) _ _
+
+/-- With coercivity and major symmetry, the elastic density is integrable on `Ω`. -/
+theorem integrable_elasticDensity (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
+    Integrable (elasticDensity Ω 𝔼 v w) (volume.restrict Ω) := by
+  have hsum := integrable_elasticDensity_diag hΩ hα hcoer (displacementSpace_add hΩ hv hw)
+  have hdiff := integrable_elasticDensity_diag hΩ hα hcoer (displacementSpace_sub hΩ hv hw)
+  exact ((hsum.sub hdiff).div_const 4).congr
+    (elasticDensity_polarization hΩ h𝔼symm hv hw).symm
+
+/-- The elastic form is additive in its first argument. -/
+theorem elasticForm_add_left (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    {u v w : Fin d → E d → ℝ} (hu : u ∈ displacementSpace Ω) (hv : v ∈ displacementSpace Ω)
+    (hw : w ∈ displacementSpace Ω) :
+    elasticForm Ω 𝔼 (u + v) w = elasticForm Ω 𝔼 u w + elasticForm Ω 𝔼 v w := by
+  have hdens : elasticDensity Ω 𝔼 (u + v) w =ᵐ[volume.restrict Ω]
+      elasticDensity Ω 𝔼 u w + elasticDensity Ω 𝔼 v w := by
+    have hA : ∀ᵐ x ∂(volume.restrict Ω), ∀ p : Fin d × Fin d,
+        symGrad Ω (u + v) p.1 p.2 x = symGrad Ω u p.1 p.2 x + symGrad Ω v p.1 p.2 x := by
+      rw [ae_all_iff]
+      exact fun p => symGrad_add hΩ hu hv p.1 p.2
+    filter_upwards [hA] with x hAx
+    have hAx' : ∀ i j, symGrad Ω (u + v) i j x = symGrad Ω u i j x + symGrad Ω v i j x :=
+      fun i j => hAx (i, j)
+    simp only [elasticDensity, hAx', Pi.add_apply, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+      Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+    ring
+  rw [elasticForm_eq_integral, elasticForm_eq_integral, elasticForm_eq_integral,
+    integral_congr_ae hdens]
+  exact integral_add (integrable_elasticDensity hΩ hα h𝔼symm hcoer hu hw)
+    (integrable_elasticDensity hΩ hα h𝔼symm hcoer hv hw)
+
+/-- The elastic form is homogeneous in its first argument. -/
+theorem elasticForm_smul_left (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} (c : ℝ)
+    {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+    elasticForm Ω 𝔼 (c • v) w = c * elasticForm Ω 𝔼 v w := by
+  have hdens : elasticDensity Ω 𝔼 (c • v) w =ᵐ[volume.restrict Ω]
+      fun x => c * elasticDensity Ω 𝔼 v w x := by
+    have hA : ∀ᵐ x ∂(volume.restrict Ω), ∀ p : Fin d × Fin d,
+        symGrad Ω (c • v) p.1 p.2 x = c * symGrad Ω v p.1 p.2 x := by
+      rw [ae_all_iff]
+      intro p
+      filter_upwards [symGrad_smul hΩ c hv p.1 p.2] with x hx
+      simpa using hx
+    filter_upwards [hA] with x hAx
+    have hAx' : ∀ i j, symGrad Ω (c • v) i j x = c * symGrad Ω v i j x := fun i j => hAx (i, j)
+    simp only [elasticDensity, hAx', Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+      Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+    ring
+  rw [elasticForm_eq_integral, elasticForm_eq_integral, integral_congr_ae hdens,
+    integral_const_mul]
+
+/-- With major symmetry, the elastic form is symmetric. -/
+theorem elasticForm_symm (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (v w : Fin d → E d → ℝ) :
+    elasticForm Ω 𝔼 v w = elasticForm Ω 𝔼 w v := by
+  rw [elasticForm_eq_integral, elasticForm_eq_integral]
+  refine integral_congr_ae ?_
+  filter_upwards [ae_restrict_mem hΩ.measurableSet] with x hxΩ
+  simp only [elasticDensity]
+  rw [sum_swap_pairs fun i j k l =>
+    𝔼 x i j k l * symGrad Ω w k l x * symGrad Ω v i j x]
+  refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
+    Finset.sum_congr rfl fun k _ => Finset.sum_congr rfl fun l _ => ?_
+  rw [h𝔼symm x hxΩ k l i j]
+  ring
+
+/-- The elastic form is additive in its second argument. -/
+theorem elasticForm_add_right (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
+    (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
+    {u v w : Fin d → E d → ℝ} (hu : u ∈ displacementSpace Ω) (hv : v ∈ displacementSpace Ω)
+    (hw : w ∈ displacementSpace Ω) :
+    elasticForm Ω 𝔼 u (v + w) = elasticForm Ω 𝔼 u v + elasticForm Ω 𝔼 u w := by
+  rw [elasticForm_symm hΩ h𝔼symm u (v + w), elasticForm_symm hΩ h𝔼symm u v,
+    elasticForm_symm hΩ h𝔼symm u w]
+  exact elasticForm_add_left hΩ hα h𝔼symm hcoer hv hw hu
+
+/-- The elastic form is homogeneous in its second argument. -/
+theorem elasticForm_smul_right (hΩ : IsOpen Ω)
+    {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (c : ℝ)
+    {u v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+    elasticForm Ω 𝔼 u (c • v) = c * elasticForm Ω 𝔼 u v := by
+  rw [elasticForm_symm hΩ h𝔼symm u (c • v), elasticForm_symm hΩ h𝔼symm u v]
+  exact elasticForm_smul_left hΩ c hv
+
+/-- The continuity bound holds in absolute value. -/
+theorem abs_elasticForm_le (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    {γ : ℝ}
+    (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
+      elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
+    {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
+    |elasticForm Ω 𝔼 v w| ≤ γ * h1Norm Ω v * h1Norm Ω w := by
+  have hneg := hcont ((-1 : ℝ) • v) (displacementSpace_smul hΩ (-1) hv) w hw
+  rw [elasticForm_smul_left hΩ (-1) hv] at hneg
+  have hnorm : h1Norm Ω ((-1 : ℝ) • v) = h1Norm Ω v := by
+    rw [h1Norm, h1Norm]
+    congr 1
+    refine Finset.sum_congr rfl fun i _ => ?_
+    refine integral_congr_ae ?_
+    have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ j,
+        weakPartial Ω j ((-1 : ℝ) • v i) x = (-1 : ℝ) * weakPartial Ω j (v i) x := by
+      rw [ae_all_iff]
+      intro j
+      filter_upwards [weakPartial_smul hΩ (-1) (hv i) j] with x hx
+      simpa using hx
+    filter_upwards [hd] with x hx
+    simp only [Pi.smul_apply, smul_eq_mul, hx, neg_one_mul, neg_mul_neg]
+  rw [hnorm] at hneg
+  exact abs_le.mpr ⟨by linarith [hneg], hcont v hv w hw⟩
+
+/-- The elastic form sees displacement fields only through their classes on `Ω`. -/
+theorem elasticForm_congr (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+    {v v' w w' : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+    (hv' : v' ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω)
+    (hw' : w' ∈ displacementSpace Ω) (hvv' : AEEqOn Ω v v') (hww' : AEEqOn Ω w w') :
+    elasticForm Ω 𝔼 v w = elasticForm Ω 𝔼 v' w' := by
+  have hsym : ∀ {a a' : Fin d → E d → ℝ}, a ∈ displacementSpace Ω → a' ∈ displacementSpace Ω →
+      AEEqOn Ω a a' → ∀ᵐ x ∂(volume.restrict Ω), ∀ p : Fin d × Fin d,
+        symGrad Ω a p.1 p.2 x = symGrad Ω a' p.1 p.2 x := by
+    intro a a' ha ha' haa'
+    rw [ae_all_iff]
+    intro p
+    have h1 := weakPartial_congr hΩ (ha p.1) (ha' p.1) (haa' p.1) p.2
+    have h2 := weakPartial_congr hΩ (ha p.2) (ha' p.2) (haa' p.2) p.1
+    filter_upwards [h1, h2] with x hx hy
+    simp only [symGrad]
+    rw [hx, hy]
+  rw [elasticForm_eq_integral, elasticForm_eq_integral]
+  refine integral_congr_ae ?_
+  filter_upwards [hsym hv hv' hvv', hsym hw hw' hww'] with x hx hy
+  have hx' : ∀ i j, symGrad Ω v i j x = symGrad Ω v' i j x := fun i j => hx (i, j)
+  have hy' : ∀ i j, symGrad Ω w i j x = symGrad Ω w' i j x := fun i j => hy (i, j)
+  simp only [elasticDensity, hx', hy']
+
+/-- A finite sum in `L²(Ω)` is represented by the pointwise sum. -/
+theorem coeFn_finsetSum {ι : Type*} (s : Finset ι) (f : ι → ScalarL2 Ω) :
+    ⇑(∑ i ∈ s, f i) =ᵐ[volume.restrict Ω] fun x => ∑ i ∈ s, f i x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      have h0 := Lp.coeFn_zero ℝ 2 (volume.restrict Ω)
+      simp only [Finset.sum_empty]
+      filter_upwards [h0] with x hx
+      simpa using hx
+  | insert a s ha ih =>
+      rw [Finset.sum_insert ha]
+      filter_upwards [Lp.coeFn_add (f a) (∑ i ∈ s, f i), ih] with x hx hy
+      rw [hx]
+      simp only [Pi.add_apply, hy, Finset.sum_insert ha]
+
+/-- The displacement field of a point of `[H¹₀(Ω)]ᵈ`. -/
+noncomputable def rawOf (hΩ : IsOpen Ω) (V : DispH hΩ) : Fin d → E d → ℝ :=
+  ofH10 hΩ (DispH.ofLp hΩ V)
+
+theorem rawOf_mem (hΩ : IsOpen Ω) (V : DispH hΩ) : rawOf hΩ V ∈ displacementSpace Ω :=
+  ofH10_mem hΩ _
+
+theorem h1Norm_rawOf (hΩ : IsOpen Ω) (V : DispH hΩ) : h1Norm Ω (rawOf hΩ V) = ‖V‖ := by
+  rw [rawOf, h1Norm_ofH10, DispH.norm_eq]
+
+theorem rawOf_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
+    AEEqOn Ω (rawOf hΩ (V + W)) (rawOf hΩ V + rawOf hΩ W) := by
+  intro i
+  have hmap : H10.value hΩ (DispH.ofLp hΩ (V + W) i) =
+      H10.value hΩ (DispH.ofLp hΩ V i) + H10.value hΩ (DispH.ofLp hΩ W i) := by
+    rw [show DispH.ofLp hΩ (V + W) i = DispH.ofLp hΩ V i + DispH.ofLp hΩ W i from rfl]
+    exact map_add _ _ _
+  have hval : rawOf hΩ (V + W) i = ⇑(H10.value hΩ (DispH.ofLp hΩ (V + W) i)) := rfl
+  rw [hval, hmap]
+  filter_upwards [Lp.coeFn_add (H10.value hΩ (DispH.ofLp hΩ V i))
+    (H10.value hΩ (DispH.ofLp hΩ W i))] with x hx
+  rw [hx]
+  rfl
+
+theorem rawOf_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
+    AEEqOn Ω (rawOf hΩ (c • V)) (c • rawOf hΩ V) := by
+  intro i
+  have hmap : H10.value hΩ (DispH.ofLp hΩ (c • V) i) =
+      c • H10.value hΩ (DispH.ofLp hΩ V i) := by
+    rw [show DispH.ofLp hΩ (c • V) i = c • DispH.ofLp hΩ V i from rfl]
+    exact map_smul _ _ _
+  have hval : rawOf hΩ (c • V) i = ⇑(H10.value hΩ (DispH.ofLp hΩ (c • V) i)) := rfl
+  rw [hval, hmap]
+  filter_upwards [Lp.coeFn_smul (c := c) (f := H10.value hΩ (DispH.ofLp hΩ V i))] with x hx
+  rw [hx]
+  rfl
+
+/-- A finite sum of continuous linear maps, applied to a point. -/
+theorem clm_finsetSum_apply {ι M N : Type*} [NormedAddCommGroup M] [NormedSpace ℝ M]
+    [NormedAddCommGroup N] [NormedSpace ℝ N] (s : Finset ι) (f : ι → M →L[ℝ] N) (x : M) :
+    (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, add_apply, ih]
+
+/-- The weak divergence of a field of `H¹₀(Ω)` points, as an `L²(Ω)` class. -/
+noncomputable def divCLM (hΩ : IsOpen Ω) : DispH hΩ →L[ℝ] ScalarL2 Ω :=
+  ∑ i, (PiLp.proj 2 (fun _ : Fin d => ScalarL2 Ω) i).comp
+    ((H10.grad hΩ).comp (DispH.proj hΩ i))
+
+theorem coeFn_divCLM (hΩ : IsOpen Ω) (V : DispH hΩ) :
+    ⇑(divCLM hΩ V) =ᵐ[volume.restrict Ω] weakDiv Ω (rawOf hΩ V) := by
+  have hsum : divCLM hΩ V = ∑ i, H10.grad hΩ (DispH.ofLp hΩ V i) i := by
+    rw [divCLM, clm_finsetSum_apply]
+    rfl
+  rw [hsum]
+  have hco := coeFn_finsetSum Finset.univ fun i : Fin d => H10.grad hΩ (DispH.ofLp hΩ V i) i
+  have hall : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
+      weakPartial Ω i (rawOf hΩ V i) x = ⇑(H10.grad hΩ (DispH.ofLp hΩ V i) i) x := by
+    rw [ae_all_iff]
+    exact fun i => weakPartial_ofH10 hΩ (DispH.ofLp hΩ V) i i
+  filter_upwards [hco, hall] with x hx hy
+  rw [hx]
+  simp only [weakDiv]
+  exact Finset.sum_congr rfl fun i _ => (hy i).symm
+
+end Bridge
 
 /-- **Error estimate for the weakly penalized elasticity problem.** Let `Ω ⊆ ℝᵈ` be a bounded
 Lipschitz domain, `X₀ = [H¹₀(Ω)]ᵈ` with the `[H¹(Ω)]ᵈ` norm `‖·‖₁`, and `𝔼` an elasticity tensor
