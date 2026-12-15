@@ -38,7 +38,7 @@ twist `f ⊗ χ` has level `N d²`; the two factors on the right are then the ar
 `Λ(f, s)` and `Λ(f ⊗ χ, s)`.
 
 Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (condition (C3) of
-§3 and §4.1 (`M = N/4π²`))][oesterle1985nombres]. -/
+§3 and §4.1)][oesterle1985nombres], with `M = N/4π²`. -/
 theorem goldfeld_gammaFactor_eq (N d : ℝ) (hN : 0 < N) (hd : 0 < d) (s : ℂ) :
     (d : ℂ) ^ s * (((N / (4 * Real.pi ^ 2) : ℝ) : ℂ) ^ s * Gamma s ^ 2) =
       ((N : ℂ) ^ (s / 2) * (2 * Real.pi : ℂ) ^ (-s) * Gamma s) *
