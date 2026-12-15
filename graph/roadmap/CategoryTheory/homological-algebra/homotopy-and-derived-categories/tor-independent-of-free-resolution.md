@@ -8,12 +8,12 @@ Let $H$ and $G$ be abelian groups, and let $F$ and $F'$ be free resolutions of $
 
 ## Expansion
 
-- Define free resolution of an abelian group (Hatcher, Section 3.A, p. 263)
-- Define tensor product of abelian groups (Hatcher, Section 3.A, p. 262)
-- Define chain map (Hatcher, Section 3.1)
-- Define chain homotopy (Hatcher, Section 3.1)
-- Prove that any homomorphism $H \to H'$ lifts to a chain map between free resolutions, unique up to chain homotopy (Hatcher, Lemma 3.1(a))
+- Define free resolutions of abelian groups (Hatcher, Section 3.A, p. 263).
+- Define the tensor product of abelian groups (Hatcher, Section 3.A, p. 262).
+- Define chain maps (Hatcher, Section 3.1).
+- Define chain homotopies (Hatcher, Section 3.1).
+- Prove that for abelian groups $H$ and $H'$, any homomorphism $H \to H'$ lifts to a chain map between free resolutions of $H$ and $H'$, unique up to chain homotopy (cited in Hatcher, Section 3.A, proof of Lemma 3A.2, p. 263, to Section 3.1, Lemma 3.1(a)).
 
 ## Sources
 
-- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002.
+- Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, Section 3.A, Lemma 3A.2 and its proof, p. 263.
