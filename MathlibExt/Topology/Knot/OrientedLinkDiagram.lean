@@ -7,6 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
+public import MathlibExt.Combinatorics.SimpleGraph.PolygonalDrawing
 public import MathlibExt.Topology.Knot.RegularProjection
 
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -36,26 +37,22 @@ open MathlibExt.Topology.Knot.Euclidean MathlibExt.Topology.Knot.RegularProjecti
 
 namespace MathlibExt.Topology.Knot
 
-/-- **Oriented planar determinant.** For vectors $u,w$ in the standard Euclidean plane, the
-signed area of the ordered pair is $u_0 w_1 - u_1 w_0$.
+open SimpleGraph.PolygonalDrawing.Drawing (cross2)
 
-Source: derived here. -/
-@[expose] def crossingDet (u w : R2) : ℝ := u 0 * w 1 - u 1 * w 0
-
-private lemma crossingDet_swap (u w : R2) : crossingDet w u = -crossingDet u w := by
-  unfold crossingDet
+private lemma cross2_swap (u w : R2) : cross2 w u = -cross2 u w := by
+  unfold cross2
   ring
 
-private lemma crossingDet_neg_left (u w : R2) : crossingDet (-u) w = -crossingDet u w := by
-  simp only [crossingDet, PiLp.neg_apply]
+private lemma cross2_neg_left (u w : R2) : cross2 (-u) w = -cross2 u w := by
+  simp only [cross2, PiLp.neg_apply]
   ring
 
-private lemma crossingDet_neg_right (u w : R2) : crossingDet u (-w) = -crossingDet u w := by
-  simp only [crossingDet, PiLp.neg_apply]
+private lemma cross2_neg_right (u w : R2) : cross2 u (-w) = -cross2 u w := by
+  simp only [cross2, PiLp.neg_apply]
   ring
 
-private lemma crossingDet_ne_zero_of_independent {u w : R2}
-    (h : LinearIndependent ℝ ![u, w]) : crossingDet u w ≠ 0 := by
+private lemma cross2_ne_zero_of_independent {u w : R2}
+    (h : LinearIndependent ℝ ![u, w]) : cross2 u w ≠ 0 := by
   intro hd
   have hz (i : Fin 2) : u i = 0 := by
     have hz : w i • u + (-u i) • w = 0 := by
@@ -88,7 +85,7 @@ structure CrossingFrame where
   /-- Projected oriented under-strand velocity. -/
   under : R2
   /-- Transversality of the two velocities. -/
-  transverse : crossingDet over under ≠ 0
+  transverse : cross2 over under ≠ 0
 
 namespace CrossingFrame
 
@@ -100,7 +97,7 @@ under-strand tangent: $+1$ for a positive determinant and $-1$ for a negative de
 Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Fig. 3)]
 [kauffman1987statemodels]. -/
 @[expose] noncomputable def sign (X : CrossingFrame) : ℤ :=
-  if 0 < crossingDet X.over X.under then 1 else -1
+  if 0 < cross2 X.over X.under then 1 else -1
 
 /-- **Two crossing signs.** A transverse oriented crossing has sign $+1$ or $-1$.
 
@@ -115,24 +112,24 @@ projected tangent. This is the local effect of reflecting through the projection
 Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Proposition 2.7)]
 [kauffman1987statemodels]. -/
 def switch (X : CrossingFrame) : CrossingFrame :=
-  ⟨X.under, X.over, by rw [crossingDet_swap]; exact neg_ne_zero.mpr X.transverse⟩
+  ⟨X.under, X.over, by rw [cross2_swap]; exact neg_ne_zero.mpr X.transverse⟩
 
 /-- **Reverse the over-strand.** Negate the projected over-strand tangent and leave the other
 one unchanged.
 
 Source: derived here. -/
 def reverseOver (X : CrossingFrame) : CrossingFrame :=
-  ⟨-X.over, X.under, by rw [crossingDet_neg_left]; exact neg_ne_zero.mpr X.transverse⟩
+  ⟨-X.over, X.under, by rw [cross2_neg_left]; exact neg_ne_zero.mpr X.transverse⟩
 
 /-- **Reverse the under-strand.** Negate the projected under-strand tangent and leave the other
 one unchanged.
 
 Source: derived here. -/
 def reverseUnder (X : CrossingFrame) : CrossingFrame :=
-  ⟨X.over, -X.under, by rw [crossingDet_neg_right]; exact neg_ne_zero.mpr X.transverse⟩
+  ⟨X.over, -X.under, by rw [cross2_neg_right]; exact neg_ne_zero.mpr X.transverse⟩
 
 private lemma sign_neg_of_det_neg (X Y : CrossingFrame)
-    (h : crossingDet Y.over Y.under = -crossingDet X.over X.under) : Y.sign = -X.sign := by
+    (h : cross2 Y.over Y.under = -cross2 X.over X.under) : Y.sign = -X.sign := by
   unfold sign
   rw [h]
   rcases lt_or_gt_of_ne X.transverse with hlt | hgt
@@ -143,21 +140,21 @@ private lemma sign_neg_of_det_neg (X Y : CrossingFrame)
 
 Source: derived here. -/
 @[simp] theorem sign_switch (X : CrossingFrame) : X.switch.sign = -X.sign :=
-  sign_neg_of_det_neg X X.switch (crossingDet_swap _ _)
+  sign_neg_of_det_neg X X.switch (cross2_swap _ _)
 
 /-- **Sign after reversing the over-strand.** Reversing the orientation of just the over-strand
 negates the crossing sign.
 
 Source: derived here. -/
 @[simp] theorem sign_reverseOver (X : CrossingFrame) : X.reverseOver.sign = -X.sign :=
-  sign_neg_of_det_neg X X.reverseOver (crossingDet_neg_left _ _)
+  sign_neg_of_det_neg X X.reverseOver (cross2_neg_left _ _)
 
 /-- **Sign after reversing the under-strand.** Reversing the orientation of just the under-strand
 negates the crossing sign.
 
 Source: derived here. -/
 @[simp] theorem sign_reverseUnder (X : CrossingFrame) : X.reverseUnder.sign = -X.sign :=
-  sign_neg_of_det_neg X X.reverseUnder (crossingDet_neg_right _ _)
+  sign_neg_of_det_neg X X.reverseUnder (cross2_neg_right _ _)
 
 /-- **Sign after reversing both strands.** Reversing both orientations leaves the crossing sign
 unchanged.
@@ -173,17 +170,18 @@ Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399)]
 [kauffman1987statemodels]. -/
 @[expose] noncomputable def writhe [Fintype ι] (X : ι → CrossingFrame) : ℤ := ∑ i, (X i).sign
 
-/-- **Writhe after switching all crossings.** Exchanging the over-strand and the under-strand
-at every crossing negates the total writhe.
+/-- **Writhe after switching all crossings.** For a finite family of oriented crossing frames,
+exchanging the over-strand and the under-strand at every crossing negates the writhe of the
+family.
 
-Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399, Proposition 2.7)]
-[kauffman1987statemodels]. -/
+Source: [L. H. Kauffman, *State models and the Jones polynomial* (§2, p. 399,
+proof of Proposition 2.7)][kauffman1987statemodels]. -/
 theorem writhe_switch [Fintype ι] (X : ι → CrossingFrame) :
     writhe (fun i => (X i).switch) = -writhe X := by
   simp [writhe, Finset.sum_neg_distrib]
 
-/-- **Writhe after reversing all orientations.** Negating both tangents at every crossing
-preserves the total writhe.
+/-- **Writhe after reversing all orientations.** For a finite family of oriented crossing
+frames, negating both tangents at every crossing preserves the writhe of the family.
 
 Source: derived here. -/
 theorem writhe_reverseBoth [Fintype ι] (X : ι → CrossingFrame) :
@@ -244,7 +242,7 @@ Source: derived here. -/
 noncomputable def frame (D : OrientedLinkDiagram n) (v : D.link.Crossing) : CrossingFrame where
   over := D.link.tangent (D.link.overPoint D.regular v)
   under := D.link.tangent (D.link.underPoint D.regular v)
-  transverse := crossingDet_ne_zero_of_independent (D.regular.transverse _ _
+  transverse := cross2_ne_zero_of_independent (D.regular.transverse _ _
     (D.link.underPoint_ne_overPoint D.regular v).symm
     ((D.link.projPoint_overPoint D.regular v).trans
       (D.link.projPoint_underPoint D.regular v).symm))
@@ -381,13 +379,15 @@ Source: derived here from
 @[expose] def crossingSign (O : DartOrientation D) (v : D.Vertex) : ℤ :=
   if O.outgoing (v, 0) = O.outgoing (v, 1) then 1 else -1
 
-/-- **Agreement of dart and tangent signs.** If $X$ contains the outward tangents of darts 0
-and 1 and their determinant is positive, the dart sign equals the tangent sign obtained by
-negating each tangent whose dart is incoming.
+/-- **Agreement of dart and tangent signs.** Let $O$ be an orientation of a dart diagram, $v$
+one of its crossings, and $X$ an oriented crossing frame with positive determinant (as for
+the outward tangents of darts 0 and 1 in the counterclockwise labelling). Then the dart sign
+of $O$ at $v$ is the sign of the frame obtained from $X$ by negating its over tangent if dart
+0 at $v$ is incoming and its under tangent if dart 1 at $v$ is incoming.
 
 Source: derived here. -/
 theorem crossingSign_eq_frame_sign (O : DartOrientation D) (v : D.Vertex)
-    (X : CrossingFrame) (hX : 0 < crossingDet X.over X.under) :
+    (X : CrossingFrame) (hX : 0 < cross2 X.over X.under) :
     O.crossingSign v = (if O.outgoing (v, 1) then
       (if O.outgoing (v, 0) then X else X.reverseOver)
       else (if O.outgoing (v, 0) then X else X.reverseOver).reverseUnder).sign := by
