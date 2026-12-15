@@ -13,3 +13,5 @@
 - [Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K](cohomology-compact-supports.md)
 - [Compact spaces require no support restriction](is-iso-inclusion-of-compact-space.md)
 - [Compactly supported cohomology of a compact space](cohomology-iso-of-compact-space.md)
+- [Directed sets, directed systems and direct limits of abelian groups](direct-limit-abelian-groups.md)
+- [The direct limit of singular homology over a directed family of subspaces containing all compact sets](singular-homology-directed-union.md)

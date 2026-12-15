@@ -27,7 +27,7 @@ If $D_U$, $D_V$ and $D_{U \cap V}$ are isomorphisms for open $U, V \subseteq M$,
 - [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
 - [Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K](../homology-cohomology/part-01/cohomology-compact-supports.md)
 - [Relative singular cohomology](../homology-cohomology/relative-cohomology.md)
-- [Directed sets, directed systems and direct limits of abelian groups](../homology-cohomology/direct-limit-abelian-groups.md)
+- [Directed sets, directed systems and direct limits of abelian groups](../homology-cohomology/part-01/direct-limit-abelian-groups.md)
 
 ## Proof depends on
 
@@ -35,7 +35,7 @@ If $D_U$, $D_V$ and $D_{U \cap V}$ are isomorphisms for open $U, V \subseteq M$,
 - [The singular homology Mayer–Vietoris sequence](../homology-cohomology/mayer-vietoris.md)
 - [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md)
 - [Mayer–Vietoris diagram for Poincaré duality with compact supports over a union of two open sets](mayer-vietoris-duality-diagram.md)
-- [The direct limit of singular homology over a directed family of subspaces containing all compact sets](../homology-cohomology/singular-homology-directed-union.md)
+- [The direct limit of singular homology over a directed family of subspaces containing all compact sets](../homology-cohomology/part-01/singular-homology-directed-union.md)
 - [Excision in relative singular homology](../homology-cohomology/excision.md)
 
 ## Sources

@@ -2,7 +2,7 @@
 
 Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md), $M$ a [topological $n$-manifold](../../manifolds-geometric-topology/topological-manifold.md) with $n \ge 0$, and fix an [$R$-orientation](homological-orientation.md) of $M$. Let $U, V \subseteq M$ be [open](../../topological-spaces/topological-space.md) subsets with $M = U \cup V$, and give $U$, $V$ and $U \cap V$ the $R$-orientations induced by restriction of the orientation of $M$.
 
-For each open $W \subseteq M$ with its induced $R$-orientation, each compact $K \subseteq W$ [determines a unique class](manifold-homology-relative-compact-set.md) $\mu_K \in H_n(W, W \setminus K; R)$ restricting to the orientation at each point of $K$, and for each integer $k$ the [relative cap products](relative-cap-product.md) $x \mapsto \mu_K \frown x$ from [relative cohomology](../homology-cohomology/relative-cohomology.md) $H^k(W, W \setminus K; R)$ to [singular homology](../homology-cohomology/singular-homology-functor.md) $H_{n-k}(W; R)$ induce in the [direct limit](../homology-cohomology/direct-limit-abelian-groups.md) over $K$ a homomorphism $D_W \colon H^k_c(W; R) \to H_{n-k}(W; R)$, where $H^k_c$ is [cohomology with compact supports](../homology-cohomology/part-01/cohomology-compact-supports.md).
+For each open $W \subseteq M$ with its induced $R$-orientation, each compact $K \subseteq W$ [determines a unique class](manifold-homology-relative-compact-set.md) $\mu_K \in H_n(W, W \setminus K; R)$ restricting to the orientation at each point of $K$, and for each integer $k$ the [relative cap products](relative-cap-product.md) $x \mapsto \mu_K \frown x$ from [relative cohomology](../homology-cohomology/relative-cohomology.md) $H^k(W, W \setminus K; R)$ to [singular homology](../homology-cohomology/singular-homology-functor.md) $H_{n-k}(W; R)$ induce in the [direct limit](../homology-cohomology/part-01/direct-limit-abelian-groups.md) over $K$ a homomorphism $D_W \colon H^k_c(W; R) \to H_{n-k}(W; R)$, where $H^k_c$ is [cohomology with compact supports](../homology-cohomology/part-01/cohomology-compact-supports.md).
 
 Then there is a diagram of [Mayer–Vietoris sequences](../homology-cohomology/mayer-vietoris.md), commutative up to sign:
 
@@ -43,7 +43,7 @@ For compact $K \subseteq U$ and $L \subseteq V$, a relative Mayer–Vietoris seq
 - [For a compact subset $A$ of a topological $n$-manifold $M$ and a commutative ring $R$: $H_i(M, M - A; R) = 0$ for $i > n$, and a section of $M_R \to M$ determines a unique class in $H_n(M, M - A; R)$ restricting to it at each point of $A$](manifold-homology-relative-compact-set.md)
 - [Relative singular cohomology](../homology-cohomology/relative-cohomology.md)
 - [Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K](../homology-cohomology/part-01/cohomology-compact-supports.md)
-- [Directed sets, directed systems and direct limits of abelian groups](../homology-cohomology/direct-limit-abelian-groups.md)
+- [Directed sets, directed systems and direct limits of abelian groups](../homology-cohomology/part-01/direct-limit-abelian-groups.md)
 - [The singular homology Mayer–Vietoris sequence](../homology-cohomology/mayer-vietoris.md)
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
 - [Exact pair of maps and exact sequences of groups](../../../Algebra/modules/exact-sequence-groups.md)
