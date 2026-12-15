@@ -53,6 +53,13 @@ cycle and boundary diagrams used in the infinity construction.
 - [Derived inverse systems for the complete unbounded branch](../resolutions-and-derived-functors/derived-inverse-systems-and-completion.md)
 - [Milnor sequences for countable complete towers](../../../AlgebraicGeometry/grothendieck-topologies/first-pro-etale-cohomology/milnor-sequences-for-derived-limits.md)
 
+## Publication supplement
+
+15 December 2026. Public source for [native restart](https://github.com/facebookresearch/atlas-lean/pull/54713)
+and [finite-page comparison with exact target transport](https://github.com/facebookresearch/atlas-lean/pull/54731)
+provides the native comparison framework. Native validation is pending; the same-total
+convergence and cycle-image lifting obligations remain separate milestones.
+
 ## Sources
 
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Spectral Sequences”.

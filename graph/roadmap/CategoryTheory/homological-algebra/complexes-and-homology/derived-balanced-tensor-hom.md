@@ -39,6 +39,14 @@ and which stronger comparison hypotheses must be earned.
 
 - [The full Hom cochain complex](hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
+## Publication supplement
+
+15 December 2026. Public source for [supplied resolution maps](https://github.com/facebookresearch/atlas-lean/pull/54727)
+and [exact target comparison maps](https://github.com/facebookresearch/atlas-lean/pull/54731)
+provides original-model and coefficient comparison support. Native validation is pending;
+K-flat balanced tensor computation and infinite-product interchange retain their own
+model, support and preservation obligations.
+
 ## Sources
 
 - Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Homology” and “Derived Functors of Tensor Product and Hom”.

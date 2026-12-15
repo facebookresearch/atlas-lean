@@ -124,3 +124,21 @@ Jean-Louis Loday, *Cyclic Homology*, second edition, Springer, 1998
 ([cyclic homology of algebras](https://doi.org/10.1007/978-3-662-11389-9_2)). The
 [mixed-complex programme](complexes-and-homology/mixed-complexes/cyclic-totalization-methods.md)
 keeps ordinary, negative and periodic totalizations under their own support conditions.
+
+### Further published source batches
+
+Publication supplement, 15 December 2026: the four batches below have public source in
+open Draft pull requests. Native Lean validation remains pending. The existing roadmap
+IDs, planned-node markers and proof obligations retain their status.
+
+| Public contribution | Mathematical scope | Fixed public source |
+| --- | --- | --- |
+| [Native infinity restart and coherent maps](https://github.com/facebookresearch/atlas-lean/pull/54713) | Actual finite-start images, identity/composition and original infinity readouts | [d5fa4094](https://github.com/facebookresearch/atlas-lean/tree/d5fa409473be1ee8d6e441c350ba14eac442b5f0) |
+| [Coordinate translation and infinity readouts](https://github.com/facebookresearch/atlas-lean/pull/54726) | Original native page coordinates, Hom maps and genuine infinity coordinate comparisons | [06cbb55d](https://github.com/facebookresearch/atlas-lean/tree/06cbb55d8b790856ce43a4c67abd5748298173a5) |
+| [Supplied resolution models and native Ext actions](https://github.com/facebookresearch/atlas-lean/pull/54727) | Original augmentations, resolution-map homotopy classes, coefficient comparisons and faithful Ext actions | [80d15fe2](https://github.com/facebookresearch/atlas-lean/tree/80d15fe2ad2643f4073ab6bffc7f38d86e11d99c) |
+| [Finite-page comparison and exact target transport](https://github.com/facebookresearch/atlas-lean/pull/54731) | Native finite-page/infinity comparison and countable-diagram-preserving target transport | [f6cb37fb](https://github.com/facebookresearch/atlas-lean/tree/f6cb37fbaedf31c84fada614afa4f08af16af917) |
+
+The coordinate/restart interoperability remains a separate development step. The original
+unbounded Cartan–Eilenberg and complete-filtration convergence milestones retain the
+same total target and compatible cycle-image lifting obligations. Source publication
+records these reusable constructions without changing those obligations.

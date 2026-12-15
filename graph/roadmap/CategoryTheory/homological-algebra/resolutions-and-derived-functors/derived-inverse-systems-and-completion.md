@@ -72,6 +72,14 @@ countable products and a Milnor comparison retain their respective assumptions.
 - [Mittag-Leffler vanishing](../../../RepresentationTheory/group-cohomology/profinite-group-cohomology/continuous-cochain-cohomology/mittag-leffler-towers-have-vanishing-lim-one.md)
 - [The ordinary limit universal property](../../limits-and-colimits/limits-of-diagrams/limit-of-diagram.md)
 
+## Publication supplement
+
+15 December 2026. Public source for [native infinity restart](https://github.com/facebookresearch/atlas-lean/pull/54713)
+and [countable-diagram exact target transport](https://github.com/facebookresearch/atlas-lean/pull/54731)
+provides comparison support. Native validation is pending. The actual finite-window
+kernel tower and its compatible-representative connecting obstruction remain distinct
+from finite-start invariance and its preserved infinity quotient.
+
 ## Sources
 
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “Spectral Sequences” and “The Derived Category”.

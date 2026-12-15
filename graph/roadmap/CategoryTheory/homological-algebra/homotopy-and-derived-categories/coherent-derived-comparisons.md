@@ -42,6 +42,14 @@ remain morphisms in these squares.
 - [Homology comparison of totalized model isomorphisms](../complexes-and-homology/transporting-bicomplex-models-through-totalizati/homology-nat-iso-of-nat-iso.md)
 - [The homology-preserving functor comparison](../complexes-and-homology/functors-preserving-homology/map-homological-complex-homology-iso.md)
 
+## Publication supplement
+
+15 December 2026. Public source for [coordinate readouts](https://github.com/facebookresearch/atlas-lean/pull/54726),
+[exact target infinity transport](https://github.com/facebookresearch/atlas-lean/pull/54731)
+and [supplied model comparisons](https://github.com/facebookresearch/atlas-lean/pull/54727)
+adds original-map comparison strands. Native validation is pending; coordinate/restart
+interoperability keeps its own canonical-map and naturality criteria.
+
 ## Sources
 
 - Charles A. Weibel, *An Introduction to Homological Algebra*, Cambridge University Press, 1994, [book](https://doi.org/10.1017/CBO9781139644136), “The Derived Category”.

@@ -86,6 +86,13 @@ acyclicity statements are established.
 - [Spectral sequence pages and indexing](../spectral-sequences/pages-and-indexing.md)
 - [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
+## Publication supplement
+
+15 December 2026. The public [supplied resolution and faithful native Ext-action source](https://github.com/facebookresearch/atlas-lean/pull/54727)
+retains original chain terms, augmentations and higher composition, including a genuine
+integral matrix-ring control. Native validation is pending; higher-extension classification
+and the Postnikov/filtered-reader comparisons remain distinct development criteria.
+
 ## Sources
 
 - Henri Cartan and Samuel Eilenberg, *Homological Algebra*, Princeton University Press, 1956, [book](https://doi.org/10.1515/9781400883844), “Extensions,” “Spectral Sequences,” and “Hyperhomology”.

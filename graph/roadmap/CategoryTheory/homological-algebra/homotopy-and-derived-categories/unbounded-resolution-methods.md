@@ -57,6 +57,13 @@ and original maps.
 - [Homotopy equivalence](chain-homotopy-equivalence.md)
 - [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
 
+## Publication supplement
+
+15 December 2026. The public [supplied resolution model and Ext-action source](https://github.com/facebookresearch/atlas-lean/pull/54727)
+retains actual projective resolutions, augmentations and resolution-map homotopies.
+Native validation is pending. Unbounded K-model existence and the original
+Cartan–Eilenberg convergence argument retain their separate hypotheses and proof obligations.
+
 ## Sources
 
 - Nicolas Spaltenstein, [*Resolutions of unbounded complexes*](https://www.numdam.org/item/CM_1988__65_2_121_0/), Compositio Mathematica, 1988.
