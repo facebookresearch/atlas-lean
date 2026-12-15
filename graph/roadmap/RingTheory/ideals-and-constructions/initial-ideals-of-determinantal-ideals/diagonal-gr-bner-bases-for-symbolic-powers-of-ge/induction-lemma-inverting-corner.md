@@ -19,6 +19,10 @@ $$(K[X]/I_t(X))[x_{mn}^{-1}]\cong (K[Y]/I_{t-1}(Y))[X_{m1},\dots,X_{mn},X_{1n},\
 - [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md), for $I_t(X)$ and $I_{t-1}(Y)$.
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md), for inverting $X_{mn}$.
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §1, Lemma 1.9. Published in *Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66.
