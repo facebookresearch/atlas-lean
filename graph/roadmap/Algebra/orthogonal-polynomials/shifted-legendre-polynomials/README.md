@@ -1,14 +1,12 @@
 # Shifted Legendre polynomials
 
-These are algebraic identities for the shifted Legendre polynomials normalized to have constant term one. The derivative and degree statements live in the integer polynomial ring. Reflection can be read in two ways: as substitution in that ring, or as an identity at an element of another ring after mapping the integer coefficients there.
+The shifted Legendre polynomials are normalized to have constant term one. The integer-polynomial Rodrigues identity and the exact degree enter Beukers’s integral proofs.
 
 ## Definition and identities
 
 - [Shifted Legendre polynomials](../../../NumberTheory/diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md) — the existing integer-polynomial definition.
 - [Rodrigues’ formula without factorial denominators](integral-rodrigues-formula.md)
 - [Exact degree of a shifted Legendre polynomial over the integers](degree-over-the-integers.md)
-- [Reflection of a shifted Legendre polynomial](polynomial-reflection.md)
-- [Reflection after evaluation in a unital ring](reflection-after-evaluation.md)
 
 ## Related result
 
