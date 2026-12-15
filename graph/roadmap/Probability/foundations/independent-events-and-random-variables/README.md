@@ -1,6 +1,7 @@
 # Independent events and random variables
 
 - [Independence](independence/README.md)
+- [Independent random variables](i-indep-fun.md)
 - [Independence from π-systems](pi-systems-and-independence/README.md)
 - [Joint distribution of independent random variables](joint-distribution-of-independent-variables/README.md)
 - [Prescribed adjacency patterns](card-adj-pattern.md)
