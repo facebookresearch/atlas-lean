@@ -9,7 +9,7 @@ Let $n\ge 1$ and let $J\in\mathbb R[z_1,\ldots,z_n]$ have nonnegative coefficien
 
 ## Proof depends on
 
-- [Combinatorial minimality test for power series](combinatorial-minimality-test.md)
+- [Positive radial test for a combinatorial power series](../effective-critical-and-minimal-points/positive-radial-filter-for-minimal-critical-points.md)
 - [A positive root of 1 − J is the only root on its log-modulus fibre](positive-root-alone-on-its-fibre.md)
 - [Multivariate Vivanti–Pringsheim theorem](multivariate-vivanti-pringsheim.md)
 - [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
@@ -17,7 +17,9 @@ Let $n\ge 1$ and let $J\in\mathbb R[z_1,\ldots,z_n]$ have nonnegative coefficien
 
 ## Proof outline
 
-Write $J(z)=\sum_k c_kz^k$ with every $c_k\ge0$. The power series of $1/H=\sum_{m\ge0}J^m$ has nonnegative coefficients. If $r\in(0,\infty)^n$ and $J(r)=1$, then $J(tr)<J(r)=1$ for $0<t<1$, so $H(tr)\ne0$ and $r$ is minimal by the combinatorial minimality test. If $w$ is a minimal point, then so is $(|w_1|,\ldots,|w_n|)$, by the multivariate Vivanti–Pringsheim theorem applied to $1/H$, and this point is a root of $H$ with positive coordinates. Under the lattice condition, such a root is the only zero of $H$ on its log-modulus fibre, so $w=(|w_1|,\ldots,|w_n|)$, and every minimal point is strictly minimal.
+Write $J(z)=\sum_k c_kz^k$ with every $c_k\ge0$. The power series of $1/H=\sum_{m\ge0}J^m$ has nonnegative coefficients and converges absolutely exactly where $J(|z_1|,\ldots,|z_n|)<1$. Multiplication by the polynomial $A$ shows that this domain lies in the convergence domain of $A/H$. Conversely, that domain is closed under shrinking every coordinate modulus. If it contained a point $z$ with $J(|z_1|,\ldots,|z_n|)\ge1$, continuity would give $0<t\le1$ with $J(t|z_1|,\ldots,t|z_n|)=1$. This would put a zero of $H$ inside the convergence domain of $A/H$, contradicting the nonremovable-singularities theorem because $A$ and $H$ are coprime. Thus $A/H$ and $1/H$ have the same convergence domain and the same singular set $\{H=0\}$, hence the same minimal points.
+
+Apply the positive radial test and the multivariate Vivanti–Pringsheim theorem to $1/H$. If $r\in(0,\infty)^n$ and $J(r)=1$, then $J(tr)<J(r)=1$ for $0<t<1$, so $H(tr)\ne0$ and $r$ is minimal. If $w$ is minimal, then so is $(|w_1|,\ldots,|w_n|)$, and this point is a root of $H$ with positive coordinates. Under the lattice condition, such a root is the only zero of $H$ on its log-modulus fibre, so $w=(|w_1|,\ldots,|w_n|)$, and every minimal point is strictly minimal.
 
 ## Sources
 
