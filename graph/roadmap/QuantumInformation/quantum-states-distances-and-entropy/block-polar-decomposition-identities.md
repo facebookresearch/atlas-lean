@@ -30,6 +30,10 @@ All blocks are with respect to the direct sum $X\oplus Y$.
 
 - [Polar decomposition of a complex square matrix](../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
 
+## Expansion
+
+- Prove that $P^2$, $Q^2$ and $U^*PQV$ are given by the displayed block matrices (stated without proof in Watrous, proof of Lemma 3.21, equations (3.142)–(3.143), p. 151).
+
 ## Sources
 
 - J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018 (author copy), Chapter 1, equations (1.157)–(1.158), p. 30; Lemma 3.21, equations (3.141)–(3.143), p. 151. <https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf>
