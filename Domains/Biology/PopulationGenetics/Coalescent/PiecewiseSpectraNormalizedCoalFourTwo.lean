@@ -42,8 +42,6 @@ private def massPlane : AffineSubspace ℝ V3 where
     rw [sum_add_distrib, ← Finset.smul_sum, sum_sub_distrib, hp, hq, hr]
     simp
 
-private theorem mem_massPlane {v : V3} : v ∈ massPlane ↔ ∑ i, v i = 1 := Iff.rfl
-
 private def chart (v : V3) : ℝ × ℝ := (3 * v 1 / v 0, 6 * v 2 / v 0)
 
 private def unchart (p : ℝ × ℝ) : V3 :=
@@ -630,11 +628,6 @@ private def momentCurveTwoY (t : ℝ) := ∑ j ∈ Finset.range 6, t ^ j
 private def momentCurveTwo (t : ℝ) : ℝ × ℝ := (momentCurveTwoX t, momentCurveTwoY t)
 private def momentCurveTwoParam (x : ℝ) := (Real.sqrt (4 * x - 3) - 1) / 2
 private def momentCurveTwoGraph (x : ℝ) := momentCurveTwoY (momentCurveTwoParam x)
-
-private lemma momentCurveTwoY_eq (t : ℝ) :
-    momentCurveTwoY t = momentCurveTwoX t * (1 + t ^ 3) := by
-  norm_num [momentCurveTwoY, momentCurveTwoX, Finset.sum_range_succ]
-  ring
 
 private lemma momentCurveTwoParam_spec {x : ℝ} (hx : x ∈ Set.Icc 1 3) :
     momentCurveTwoParam x ∈ Set.Icc 0 1 ∧ momentCurveTwoX (momentCurveTwoParam x) = x := by
