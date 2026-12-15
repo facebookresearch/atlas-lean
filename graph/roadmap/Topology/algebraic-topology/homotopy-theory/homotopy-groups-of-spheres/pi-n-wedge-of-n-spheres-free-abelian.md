@@ -20,14 +20,17 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 - [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](../cw-subcomplex.md)
 - [Homotopy groups of a product of spaces](homotopy-group-of-product.md)
 - [The $n$-th homotopy group of the $n$-sphere is infinite cyclic](pi-n-sphere-isomorphic-to-integers.md)
+- [Topological space](../../../topological-spaces/topological-space.md)
+- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Compact subset](../../../compactness/compact-subsets/compact-subset.md)
 
 ## Expansion
 
 - Define free abelian group on a set (used without definition in Hatcher, *Algebraic Topology*, Section 4.2, Example 4.26, p. 363).
-- Define wedge sum of an arbitrary family of pointed topological spaces (used without definition in Hatcher, *Algebraic Topology*, Section 4.2, Example 4.26, p. 363).
-- Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the subspace topology (used without definition in Hatcher, *Algebraic Topology*, Section 4.2, Example 4.26, p. 363).
+- Define wedge sum of an arbitrary family of pointed [topological spaces](../../../topological-spaces/topological-space.md) (used without definition in Hatcher, *Algebraic Topology*, Section 4.2, Example 4.26, p. 363).
+- Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (used without definition in Hatcher, *Algebraic Topology*, Section 4.2, Example 4.26, p. 363).
 - Prove that a finite product of finite [CW complexes](../cw-complex.md) equipped with the product topology carries the product CW structure whose cells are the products of one cell from each factor (Hatcher, *Algebraic Topology*, Appendix, Theorem A.6, p. 523).
-- Prove that every compact subset of a [CW complex](../cw-complex.md) is contained in a finite [subcomplex](../cw-subcomplex.md) (Hatcher, *Algebraic Topology*, Appendix, Proposition A.1, p. 520).
+- Prove that every [compact subset](../../../compactness/compact-subsets/compact-subset.md) of a [CW complex](../cw-complex.md) is contained in a finite [subcomplex](../cw-subcomplex.md) (Hatcher, *Algebraic Topology*, Appendix, Proposition A.1, p. 520).
 
 ## Sources
 
