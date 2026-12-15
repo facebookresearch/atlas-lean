@@ -164,7 +164,14 @@ public theorem_wanted utility_gt_maximum_sustainable_of_nonpositive
     (h_test : netInvestment x Q t ≤ 0 ∨ Ydot t ≤ 0) :
     Um < U (x.consumption t)
 
-/-- A feasible path for a production set that may depend directly on time. -/
+/-- A feasible path for time-dependent production starts at stock `k` at time `a`,
+    has continuous consumption and integrable discounted utility on `[a, ∞)`,
+    has stock path right derivative `I(s)`, and satisfies
+    `(c(s), I(s)) ∈ S(K(s), s)` for every `s ≥ a`. This is `Feasible` with
+    `S(K(s), s)` in place of a time-independent production set `S(K(s))`.
+
+    Source: [J. C. V. Pezzey, *One-sided sustainability tests with amenities, and changes in
+    technology, trade and population* (§3, p. 620)][pezzey2004one-sided]. -/
 def TimeDependentFeasible {m n : ℕ}
     (S : (Fin n → ℝ) → ℝ → Set ((Fin m → ℝ) × (Fin n → ℝ)))
     (U : (Fin m → ℝ) → ℝ) (ρ a : ℝ) (k : Fin n → ℝ)
@@ -175,25 +182,39 @@ def TimeDependentFeasible {m n : ℕ}
       HasDerivWithinAt x.stocks (x.investment s) (Ici a) s ∧
         (x.consumption s, x.investment s) ∈ S (x.stocks s) s
 
-/-- Utility floors attained by time-dependent feasible continuations
-    from the given stock and time. -/
+/-- The utility floors `u` for which some time-dependent feasible path starts at stock `k`
+    at time `a` and satisfies `u ≤ U(c(s))` for every `s ≥ a`.
+
+    Source: [J. C. V. Pezzey, *One-sided sustainability tests with amenities, and changes in
+    technology, trade and population* (§3, p. 620)][pezzey2004one-sided]. -/
 def timeDependentSustainableFloors {m n : ℕ}
     (S : (Fin n → ℝ) → ℝ → Set ((Fin m → ℝ) × (Fin n → ℝ)))
     (U : (Fin m → ℝ) → ℝ) (ρ a : ℝ) (k : Fin n → ℝ) : Set ℝ :=
   {u | ∃ x : EconomicPath m n, TimeDependentFeasible S U ρ a k x ∧
     ∀ s ∈ Ici a, u ≤ U (x.consumption s)}
 
-/-- The current-value Hamiltonian augmented by the co-state of time. -/
+/-- The current-value Hamiltonian augmented by the co-state of time:
+    `U(c(s)) + Ψ(s) · I(s) + Ψt(s)`.
+
+    Source: [J. C. V. Pezzey, *One-sided sustainability tests with amenities, and changes in
+    technology, trade and population* (§3, p. 620)][pezzey2004one-sided]. -/
 def augmentedHamiltonian {m n : ℕ} (U : (Fin m → ℝ) → ℝ)
     (x : EconomicPath m n) (Ψ : ℝ → Fin n → ℝ) (Ψt : ℝ → ℝ) (s : ℝ) : ℝ :=
   hamiltonian U x Ψ s + Ψt s
 
-/-- Real net investment augmented by the value of time. -/
+/-- Real net investment augmented by the value of time: `Q(s) · I(s) + Qt(s)`.
+
+    Source: [J. C. V. Pezzey, *One-sided sustainability tests with amenities, and changes in
+    technology, trade and population* (§3, p. 620)][pezzey2004one-sided]. -/
 def augmentedNetInvestment {m n : ℕ} (x : EconomicPath m n)
     (Q : ℝ → Fin n → ℝ) (Qt : ℝ → ℝ) (s : ℝ) : ℝ :=
   netInvestment x Q s + Qt s
 
-/-- Green net national product augmented by the value of time. -/
+/-- Green net national product augmented by the value of time:
+    `P(s) · c(s) + Q(s) · I(s) + Qt(s)`.
+
+    Source: [J. C. V. Pezzey, *One-sided sustainability tests with amenities, and changes in
+    technology, trade and population* (§3, p. 620)][pezzey2004one-sided]. -/
 def augmentedGreenNNP {m n : ℕ} (x : EconomicPath m n)
     (P : ℝ → Fin m → ℝ) (Q : ℝ → Fin n → ℝ) (Qt : ℝ → ℝ) (s : ℝ) : ℝ :=
   greenNNP x P Q s + Qt s
