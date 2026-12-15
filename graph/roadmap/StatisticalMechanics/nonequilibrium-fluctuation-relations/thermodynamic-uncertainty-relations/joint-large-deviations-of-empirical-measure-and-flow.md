@@ -23,7 +23,7 @@ $$
 I(\mu, Q) = \sum_{(y, z) \in E} \Phi\big(Q(y, z),\, Q^\mu(y, z)\big) \quad\text{if } \operatorname{div} Q = 0 \text{ and } \textstyle\sum_x \mu(x) r(x) < \infty, \qquad I(\mu, Q) = +\infty \text{ otherwise.}
 $$
 
-**Theorem (Bertini–Faggionato–Gabrielli, 2015).** Under (A1)–(A4) and Condition C($\sigma$) with $\sigma > 0$, the function $I$ is a [good](../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md) [convex rate function](../../../Probability/large-deviations/large-deviation-principle/is-convex-rate-function.md) on $\mathcal{P}(V) \times L^1_+(E)$. For every nonempty finite set $K \subseteq V$, every closed set $C$ and every open set $A$ of $\mathcal{P}(V) \times L^1_+(E)$,
+**Theorem (Bertini–Faggionato–Gabrielli, 2015).** Under (A1)–(A4) and Condition C($\sigma$) with $\sigma > 0$, the function $I$ is a [good rate function](../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md) on $\mathcal{P}(V) \times L^1_+(E)$, convex on that convex set. For every nonempty finite set $K \subseteq V$, every closed set $C$ and every open set $A$ of $\mathcal{P}(V) \times L^1_+(E)$,
 
 $$
 \limsup_{T \to \infty} \sup_{x \in K} \frac{1}{T} \log P_x\big((\mu_T, Q_T) \in C\big) \le -\inf_{C} I, \qquad \liminf_{T \to \infty} \inf_{x \in K} \frac{1}{T} \log P_x\big((\mu_T, Q_T) \in A\big) \ge -\inf_{A} I .
@@ -36,14 +36,13 @@ The source states the theorem under (A1)–(A4) and at least one of two conditio
 ## Depends on
 
 - [Good rate function](../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md)
-- [Convex rate function](../../../Probability/large-deviations/large-deviation-principle/is-convex-rate-function.md)
 - [Path of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 
 ## Proof depends on
 
 - The Donsker–Varadhan large deviation principle for the empirical process of the chain, which the source projects onto the empirical measure and flow (its §6)
 - Exponential tightness of the empirical flow under Condition C($\sigma$) (its §3)
-- For the source's direct proof (its §5): exponential tilting of the Markov measure and a general large deviation lower bound
+- For the source's direct proof (its §5), which works only when the graph $(V, E)$ is locally finite: exponential tilting of the Markov measure and a general large deviation lower bound (its Lemma 5.2)
 
 ## Sources
 

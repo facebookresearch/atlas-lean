@@ -22,7 +22,7 @@ $$
 Q^{J, \mu}(y, z) = \frac{J(y, z) + \sqrt{J(y, z)^2 + 4 \mu(y) \mu(z) r(y, z) r(z, y)}}{2}, \qquad (y, z) \in E .
 $$
 
-**Theorem (Bertini–Faggionato–Gabrielli, 2015).** Under (A1)–(A3) and Condition C($\sigma$) with $\sigma > 0$, there is a [good](../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md) [convex rate function](../../../Probability/large-deviations/large-deviation-principle/is-convex-rate-function.md) $\tilde I$ on $\mathcal{P}(V) \times L^1_a(E_s)$ such that, for every initial state $x$, every closed set $C$ and every open set $A$,
+**Theorem (Bertini–Faggionato–Gabrielli, 2015).** Under (A1)–(A3) and Condition C($\sigma$) with $\sigma > 0$, there is a [good rate function](../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md) $\tilde I$ on $\mathcal{P}(V) \times L^1_a(E_s)$, convex on that convex set, such that, for every initial state $x$, every closed set $C$ and every open set $A$,
 
 $$
 \limsup_{T \to \infty} \frac{1}{T} \log P_x\big((\mu_T, J_T) \in C\big) \le -\inf_{C} \tilde I, \qquad \liminf_{T \to \infty} \frac{1}{T} \log P_x\big((\mu_T, J_T) \in A\big) \ge -\inf_{A} \tilde I .
@@ -36,7 +36,7 @@ $$
 
 Moreover $\tilde I(\mu, J) = 0$ exactly at $(\mu, J) = (\pi, J^\pi)$, where $\pi$ is the unique invariant probability measure.
 
-When $r(z, y) > 0$ whenever $r(y, z) > 0$, so that $E_s = E$, and moreover $\mu > 0$ everywhere, so that $a^\mu > 0$ on every edge, the source's (6.5) rewrites the rate function as
+When these three conditions hold, $r(z, y) > 0$ whenever $r(y, z) > 0$ (so that $E_s = E$) and $\mu > 0$ everywhere (so that $a^\mu > 0$ on every edge), the source's (6.5) rewrites (6.4) as
 
 $$
 \tilde I(\mu, J) = \frac{1}{2} \sum_{(y, z) \in E} \Psi\big(J(y, z),\, J^\mu(y, z);\, a^\mu(y, z)\big), \qquad \Psi(u, \bar u; a) = u \Big( \operatorname{arcsinh} \frac{u}{a} - \operatorname{arcsinh} \frac{\bar u}{a} \Big) - \Big( \sqrt{a^2 + u^2} - \sqrt{a^2 + \bar u^2} \Big)
@@ -52,7 +52,6 @@ The source's claims beyond the statement above. In §4 (p. 2791; p. 7 of arXiv:1
 
 - [Joint large deviations of the empirical measure and flow of a Markov chain](joint-large-deviations-of-empirical-measure-and-flow.md): the setting, Condition C($\sigma$), the topologies and $\Phi$
 - [Good rate function](../../../Probability/large-deviations/large-deviation-principle/is-good-rate-function.md)
-- [Convex rate function](../../../Probability/large-deviations/large-deviation-principle/is-convex-rate-function.md)
 - [Path of a continuous-time Markov chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md)
 
 ## Proof depends on
