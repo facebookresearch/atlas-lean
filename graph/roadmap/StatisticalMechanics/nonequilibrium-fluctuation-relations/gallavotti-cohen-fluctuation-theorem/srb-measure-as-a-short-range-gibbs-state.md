@@ -13,7 +13,13 @@ Under the symbolic code the steady state becomes a one-dimensional Gibbs state w
     $$
     
     Changing the point chosen in a rectangle changes its weight by a factor between $B^{-1}$ and $B$ for a constant $B$ independent of $T$ and of $\tau$, by part 1.
-4. The $\mu_+$-probability of the configurations agreeing with a given admissible word on $[-\tau/2, \tau/2]$ equals the ratio of $e^{-\sum^* h^+_X}$ at that word to the sum of the same quantity over all admissible words there, times a factor $P$ with $B_1^{-1} < P < B_1$ for a constant $B_1$ independent of the word and of $\tau$.
+4. For any point $x_w$ of the cylinder of an admissible word $w$ on $[-\tau/2, \tau/2]$, the $\mu_+$-probability of the configurations agreeing with $w$ there equals
+    
+    $$
+    \frac{\Lambda_{u,\tau}(x_w)^{-1}}{\sum_{w'} \Lambda_{u,\tau}(x_{w'})^{-1}}
+    $$
+    
+    times a factor $P$ with $B_1^{-1} < P < B_1$ for a constant $B_1$ independent of the word and of $\tau$, the sum running over the admissible words $w'$ on $[-\tau/2, \tau/2]$. By the bounded-factor remark of part 3, the choice of the points $x_w$ changes only the constant.
 
 ## Depends on
 
