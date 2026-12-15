@@ -246,6 +246,92 @@ theorem exists_zeroCostCircuit_iff_connected_transitionGraph [Finite V] [Finite 
   · rintro ⟨T, hT, hz, hc⟩
     exact M.exists_zeroCostCircuit_of_connected_transitionGraph T hT w hz hc
 
+/-- A fixed-point-free involution on the incident ports gives a transition system. Each of its
+unordered pairs occurs once in the image finset, even though it has two incident endpoints. -/
+theorem isTransitionSystem_of_involutive_ports {ι : Type*} [Fintype ι] [DecidableEq E]
+    {v : V} (ports : ι ≃ {e // M.Inc v e}) (mate : ι → ι)
+    (hinv : Function.Involutive mate) (hne : ∀ i, mate i ≠ i) :
+    M.IsTransitionSystem v (Finset.univ.image fun i => s((ports i).val, (ports (mate i)).val)) := by
+  let pair (i : ι) := s((ports i).val, (ports (mate i)).val)
+  have hports : Function.Injective (fun i => (ports i).val) :=
+    Subtype.val_injective.comp ports.injective
+  change M.IsTransitionSystem v (Finset.univ.image pair)
+  constructor
+  · intro t ht
+    obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp ht
+    exact ⟨_, _, rfl, fun h => hne i (hports h).symm, (ports i).prop, (ports (mate i)).prop⟩
+  · intro e he
+    let i := ports.symm ⟨e, he⟩
+    have hi : (ports i).val = e := congrArg Subtype.val (ports.apply_symm_apply ⟨e, he⟩)
+    refine ⟨pair i, ⟨Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩, ?_⟩, ?_⟩
+    · change e ∈ s((ports i).val, (ports (mate i)).val)
+      rw [hi]
+      exact Sym2.mem_mk_left _ _
+    · intro t ⟨ht, hm⟩
+      obtain ⟨j, -, rfl⟩ := Finset.mem_image.mp ht
+      change e ∈ s((ports j).val, (ports (mate j)).val) at hm
+      rcases Sym2.mem_iff.mp hm with h | h
+      · have hij := hports (hi.trans h)
+        rw [hij]
+      · have hij := hports (hi.trans h)
+        rw [hij]
+        change s((ports j).val, (ports (mate j)).val) =
+          s((ports (mate j)).val, (ports (mate (mate j))).val)
+        rw [hinv]
+        exact Sym2.eq_swap
+
+/-- A transition system at a vertex of degree two must pair its two incident edges. -/
+theorem mem_transitionSystem_of_degree_two [Finite E] {v : V} {T : Finset (Sym2 E)}
+    (hT : M.IsTransitionSystem v T) (hd : M.degree v = 2) {e f : E}
+    (he : M.Inc v e) (hf : M.Inc v f) (hne : e ≠ f) : s(e, f) ∈ T := by
+  have hsubset : ({e, f} : Set E) ⊆ {g | M.Inc v g} := by
+    intro g hg
+    rcases Set.mem_insert_iff.mp hg with rfl | hg
+    · exact he
+    · obtain rfl := Set.mem_singleton_iff.mp hg
+      exact hf
+  have hset := Set.eq_of_subset_of_ncard_le hsubset
+    (by rw [← degree_eq_ncard_inc, hd, Set.ncard_pair hne])
+  let ei : {g // M.Inc v g} := ⟨e, he⟩
+  obtain ⟨mate, -, hm⟩ := exists_transitionMate hT
+  have hmem : (mate ei).val ∈ {g | M.Inc v g} := (mate ei).prop
+  rw [← hset, Set.mem_insert_iff, Set.mem_singleton_iff] at hmem
+  rcases hmem with h | h
+  · exact False.elim ((hm ei).1 (Subtype.ext h))
+  · have ht := (hm ei).2
+    change s(e, (mate ei).val) ∈ T at ht
+    rwa [h] at ht
+
+/-- A nonempty proper set of edges cannot contain the selected mate at every incidence of each
+of its edges in an Eulerian circuit. Otherwise membership in the set would be preserved through
+every turn, although the circuit uses both an edge in the set and an edge outside it. -/
+theorem false_of_eulerian_closed_edge_set [DecidableEq V] [DecidableEq E] {u : V}
+    {p : M.IndexedWalk u u} (hp : p.IsEulerian) (S : Set E) {e f : E}
+    (he : e ∈ S) (hf : f ∉ S)
+    (hclosed : ∀ v a, M.Inc v a → a ∈ S →
+      ∃ b ∈ S, s(a, b) ∈ p.transitionSystem v) : False := by
+  have hforward (v : V) (a b : E) (hab : s(a, b) ∈ p.transitionSystem v) (ha : a ∈ S) :
+      b ∈ S := by
+    have hsys := isTransitionSystem_transitionSystem hp v
+    have hinc : M.Inc v a := by
+      obtain ⟨c, d, hcd, -, hc, hd⟩ := hsys.1 _ hab
+      rcases Sym2.eq_iff.mp hcd with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+      · exact hc
+      · exact hd
+    obtain ⟨c, hc, hpair⟩ := hclosed v a hinc ha
+    obtain ⟨t, -, hu⟩ := hsys.2 a hinc
+    have hab' := hu _ ⟨hab, Sym2.mem_mk_left _ _⟩
+    have hac' := hu _ ⟨hpair, Sym2.mem_mk_left _ _⟩
+    rcases Sym2.eq_iff.mp (hab'.trans hac'.symm) with ⟨-, h⟩ | ⟨-, h⟩
+    · exact h.symm ▸ hc
+    · exact h.symm ▸ ha
+  have hlabel (v : V) (a b : E) (hab : s(a, b) ∈ p.transitionSystem v) :
+      (a ∈ S) = (b ∈ S) := by
+    apply propext
+    have hba : s(b, a) ∈ p.transitionSystem v := by rwa [Sym2.eq_swap]
+    exact ⟨hforward v a b hab, hforward v b a hba⟩
+  exact hf (Eq.mp (edgeLabel_eq_of_transitionSystem hp (fun a => a ∈ S) hlabel e f) he)
+
 /-- The graph on original edge identities whose adjacencies are selected turns. It is the
 transition graph with each incidence to a middle edge contracted. -/
 def transitionPairGraph (T : V → Finset (Sym2 E)) : SimpleGraph E where

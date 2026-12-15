@@ -85,19 +85,24 @@ def junctionRingGraph {n : ℕ} (hn : 2 ≤ n) :
     · change s(Sum.inl i, Sum.inr (i, b)) = s(v, v) at he
       rcases Sym2.eq_iff.mp he with h | h <;> exact Sum.inl_ne_inr (h.1.trans h.2.symm)
 
+/-- An unattached terminal endpoint is incident to just its terminal edge. -/
+theorem junctionRing_inc_terminal_iff {n : ℕ} (hn : 2 ≤ n) (i : Fin n) (b : Bool)
+    (e : JunctionRingEdge n) :
+    (junctionRingGraph hn).Inc (.inr (i, b)) e ↔ e = .inr (i, b) := by
+  rw [(junctionRingGraph hn).inc_iff]
+  rcases e with ⟨j, r⟩ | ⟨j, c⟩
+  · simp [junctionRingGraph, junctionRingEnds, Sym2.mem_iff]
+  · simp only [junctionRingGraph, junctionRingEnds, Sym2.mem_iff, Sum.inr_ne_inl, false_or,
+      Sum.inr.injEq]
+    exact eq_comm
+
 /-- An unattached terminal endpoint has degree one. -/
 theorem junctionRing_degree_terminal {n : ℕ} (hn : 2 ≤ n) (i : Fin n) (b : Bool) :
     (junctionRingGraph hn).degree (.inr (i, b)) = 1 := by
   rw [degree_eq_ncard_inc]
-  have h : {e | (junctionRingGraph hn).Inc (.inr (i, b)) e} = {Sum.inr (i, b)} := by
-    ext e
-    rw [Set.mem_ofPred_eq, Set.mem_singleton_iff, (junctionRingGraph hn).inc_iff]
-    rcases e with ⟨j, r⟩ | ⟨j, c⟩
-    · simp [junctionRingGraph, junctionRingEnds, Sym2.mem_iff]
-    · simp only [junctionRingGraph, junctionRingEnds, Sym2.mem_iff, Sum.inr_ne_inl, false_or,
-        Sum.inr.injEq]
-      exact eq_comm
-  rw [h, Set.ncard_singleton]
+  have he : {e | (junctionRingGraph hn).Inc (.inr (i, b)) e} = {Sum.inr (i, b)} :=
+    Set.ext fun e => (junctionRing_inc_terminal_iff hn i b e).trans Set.mem_singleton_iff.symm
+  rw [he, Set.ncard_singleton]
 
 /-- The edge at a cyclically numbered port of a junction. Incoming rail indices are reversed
 when read at the successor, while outgoing rail indices are in increasing order. -/
@@ -127,6 +132,15 @@ theorem junctionRingPortEdge_left {n : ℕ} (i : Fin n) (r : Fin 3) :
     junctionRingPortEdge i (junctionRail false r) = .inl (junctionRingPrev i, r.rev) := by
   fin_cases r <;> rfl
 
+/-- Reading the local port number after selecting its edge recovers that port. -/
+theorem junctionRingPortNumber_leftInverse {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
+    Function.LeftInverse (junctionRingPortNumber i) (junctionRingPortEdge i) := by
+  have hprev : junctionRingPrev i ≠ i := fun h =>
+    junctionRingNext_ne_self hn i ((congrArg junctionRingNext h).symm.trans
+      (junctionRingNext_prev i))
+  intro p
+  fin_cases p <;> simp [junctionRingPortNumber, junctionRingPortEdge, junctionRail, hprev]
+
 /-- The eight ports at a junction enumerate exactly its incident edges, without repetition. -/
 noncomputable def junctionRingPortEquiv {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
     Fin 8 ≃ {e // (junctionRingGraph hn).Inc (.inl i) e} := by
@@ -137,14 +151,8 @@ noncomputable def junctionRingPortEquiv {n : ℕ} (hn : 2 ≤ n) (i : Fin n) :
   let ports (p : Fin 8) : {e // (junctionRingGraph hn).Inc (.inl i) e} :=
     ⟨junctionRingPortEdge i p, incident p⟩
   refine Equiv.ofBijective ports ⟨?_, ?_⟩
-  · have hprev : junctionRingPrev i ≠ i := fun h =>
-      junctionRingNext_ne_self hn i ((congrArg junctionRingNext h).symm.trans
-        (junctionRingNext_prev i))
-    have hleft : Function.LeftInverse (junctionRingPortNumber i) (junctionRingPortEdge i) := by
-      intro p
-      fin_cases p <;> simp [junctionRingPortNumber, junctionRingPortEdge, junctionRail, hprev]
-    intro p q hpq
-    exact hleft.injective (congrArg Subtype.val hpq)
+  · intro p q hpq
+    exact (junctionRingPortNumber_leftInverse hn i).injective (congrArg Subtype.val hpq)
   · rintro ⟨e, he⟩
     rw [(junctionRingGraph hn).inc_iff] at he
     rcases e with ⟨j, r⟩ | ⟨j, b⟩

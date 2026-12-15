@@ -131,11 +131,12 @@ theorem exists_junction_state {v : V} {T : Finset (Sym2 E)}
   exact ⟨state, fun i => by simpa only [← hs] using hpair i⟩
 
 /-- In an Eulerian circuit, the states of two joined junctions must agree. A disagreement pairs
- two parallel rails with each other at both ends, while a terminal supplies a third edge outside
- that two-edge circuit.
+two parallel rails with each other at both ends, while a terminal supplies a third edge outside
+that two-edge circuit. State agreement is derived here; the source proves that each subtrail
+through its variable replacement connects consecutive ports.
 
 Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
-turning costs* (§5.2, proof of Theorem 4, Figure 8)][ellisMonaghan2013turningCosts]. -/
+turning costs* (§5.2, proof of Theorem 4, p. 11, Figure 8)][ellisMonaghan2013turningCosts]. -/
 theorem junction_states_eq_of_isEulerian [DecidableEq V] [DecidableEq E]
     {u x y : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) (hxy : x ≠ y)
     (px : Fin 8 ≃ {e // M.Inc x e}) (py : Fin 8 ≃ {e // M.Inc y e}) {a b : Bool}

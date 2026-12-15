@@ -1355,10 +1355,11 @@ theorem turningCost_eq_zero_iff_transitionSystem [Finite V] [DecidableEq V] [Dec
 
 /-- If an edge label is preserved at every transition of an Eulerian circuit, it is constant on
 all edges. In particular, no proper nonempty subset of edges can be closed under its transitions.
+The label formulation is derived here; the source uses the fact that the Eulerian circuit of the
+replacement graph cannot have more than one component.
 
-Source: [J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
-complexity of Eulerian circuits with turning costs* (§5.2, proof of Theorem 4, p. 11)]
-[ellisMonaghan2013turningCosts]. -/
+Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
+turning costs* (§5.2, proof of Theorem 4, p. 11)][ellisMonaghan2013turningCosts]. -/
 theorem edgeLabel_eq_of_transitionSystem [DecidableEq V] [DecidableEq E] {α : Type*}
     {u : V} {p : M.IndexedWalk u u} (hp : p.IsEulerian) (label : E → α)
     (h : ∀ (v : V) (e f : E), s(e, f) ∈ p.transitionSystem v → label e = label f)
@@ -1380,6 +1381,8 @@ theorem edgeLabel_eq_of_transitionSystem [DecidableEq V] [DecidableEq E] {α : T
 
 /-- If two parallel edges are paired at both ends and another edge exists, their turns would form
 an isolated two-edge circuit. They cannot both occur as such a pair in an Eulerian circuit.
+This two-edge criterion is derived here; the source rules out a disconnected circuit in its
+argument for the variable replacement.
 
 Source: [Ellis-Monaghan et al., *DNA origami and the complexity of Eulerian circuits with
 turning costs* (§5.2, proof of Theorem 4, p. 11)][ellisMonaghan2013turningCosts]. -/
