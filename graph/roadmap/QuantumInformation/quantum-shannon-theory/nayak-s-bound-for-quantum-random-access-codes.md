@@ -9,9 +9,9 @@ where $H$ is the binary entropy function.
 
 ## Expansion
 
-- A stated source result establishing this averaged-success formulation. Watrous, Corollary 5.55, equation (5.308), instead assumes success at least the threshold for every string and every measured index.
-- A stated result for the monotonicity of binary entropy on $[1/2,1]$, used in the proof of Watrous, Corollary 5.55, p. 306.
-- The definitions of a quantum random access code and its vector of amounts of information revealed, referenced by Watrous, Theorem 5.53.
+- Prove that $h_2$ is decreasing on $[1/2,1]$ (used in the proof of Watrous, Corollary 5.55, p. 306).
+- Define quantum random access codes and their vectors of amounts of information revealed (Watrous, §5.3).
+- Prove the bound on the total information revealed by a quantum random access code (Watrous, Theorem 5.53, equations (5.291)–(5.292)).
 
 ## Depends on
 
@@ -24,7 +24,6 @@ where $H$ is the binary entropy function.
 - [Holevo's theorem](holevo-s-theorem.md)
 - [Binary Fano inequality with zero probabilities](binary-fano-inequality-with-zero-probabilities.md)
 - [Holevo information as classical-quantum mutual information and its bounds](classical-quantum-information/holevo-information-properties.md)
-- Watrous, Theorem 5.53, equations (5.291)–(5.292): the bound on the total information revealed by a quantum random access code.
 
 ## Sources
 
