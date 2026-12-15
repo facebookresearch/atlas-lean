@@ -361,17 +361,21 @@ def claim_ids(body: object) -> set[str]:
 
 def search(token: str, task: str, since: str) -> str:
     """Step 4: one GitHub search for *task* among the open pull requests updated since *since*: "claimed" when a
-    result names it on a `Tasks:` or `Nodes:` line, "free" when none does, else why the search failed."""
+    result names it on a `Tasks:` or `Nodes:` line, "free" when none does in a complete answer, else why the search
+    failed: a search that GitHub cut short says nothing of the results it left out."""
+    if '"' in task:
+        return "failed: the id holds a quote, which a search cannot spell"
     query = f'repo:{REPOSITORY} is:pr is:open updated:>={since} "{task}"'
     try:
         answer = json.loads(request(f"{API}/search/issues?" + urllib.parse.urlencode({"q": query, "per_page": 100}),
                                     token))
         found = set().union(*(claim_ids(item.get("body")) for item in answer["items"]))
+        complete = answer.get("incomplete_results") is False and answer.get("total_count") == len(answer["items"])
     except Failure as failure:
         return f"failed: {failure}"
     except (ValueError, KeyError, TypeError, AttributeError):
         return "failed: GitHub's search did not answer as expected"
-    return "claimed" if task in found else "free"
+    return "claimed" if task in found else "free" if complete else "failed: GitHub cut the search short"
 
 
 def shown(value: object) -> str:

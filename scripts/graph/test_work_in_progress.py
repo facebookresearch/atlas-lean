@@ -1,7 +1,9 @@
 """Tests of scripts/graph/work_in_progress.py, the indexer of in-progress.json.gz, against a fake GitHub. No network."""
 
+import contextlib
 import copy
 import gzip
+import io
 import json
 import re
 import sys
@@ -39,16 +41,18 @@ def tasks_json() -> dict:
 
 def pr(number, author="viviencabannes", body=f"Tasks: {T1}", draft=False, state="OPEN", created=None, updated=None,
        committed=None, head=None, checks=PASSING, verdicts=(), comments=(), labels=(), merged=None, base="main",
-       mergeable="MERGEABLE", timeline=(), edited=None):
-    """A pull request as the fake GitHub holds it: the fields of FIELDS and LIGHT."""
+       mergeable="MERGEABLE", timeline=(), edited=None, cut_short=()):
+    """A pull request as the fake GitHub holds it: the fields of FIELDS and LIGHT. *cut_short* names the
+    connections (contexts, reviews, labels) whose answer GitHub cut short."""
     created = created or ago(hours=3)
+    more = {name: {"hasNextPage": name in cut_short} for name in ("contexts", "reviews", "labels")}
     return {"number": number, "state": state, "isDraft": draft, "createdAt": created,
             "updatedAt": updated or created, "mergedAt": merged, "baseRefName": base,
             "headRefOid": head or f"{number:040x}", "mergeable": mergeable, "author": {"login": author}, "body": body,
-            "lastEditedAt": edited, "labels": {"nodes": [{"name": name} for name in labels]},
-            "commits": {"nodes": [{"commit": {"committedDate": committed or created,
-                                              "statusCheckRollup": {"contexts": {"nodes": list(checks)}}}}]},
-            "latestOpinionatedReviews": {"nodes": [
+            "lastEditedAt": edited, "labels": {"pageInfo": more["labels"], "nodes": [{"name": n} for n in labels]},
+            "commits": {"nodes": [{"commit": {"committedDate": committed or created, "statusCheckRollup": {
+                "contexts": {"pageInfo": more["contexts"], "nodes": list(checks)}}}}]},
+            "latestOpinionatedReviews": {"pageInfo": more["reviews"], "nodes": [
                 {"author": {"login": who}, "state": state_, "submittedAt": when, "commit": {"oid": oid}}
                 for who, state_, when, oid in verdicts]},
             "comments": {"nodes": [{"author": {"login": who}, "createdAt": when, "body": text}
@@ -191,6 +195,43 @@ class Stages(unittest.TestCase):
                                8: ("awaiting-author", ["viviencabannes"]), 9: ("ready-to-merge", []),
                                10: ("awaiting-review", []), 11: ("ongoing-review", ["bob"]),
                                12: ("awaiting-review", [])})
+
+    def test_a_cut_short_answer_is_never_ready_to_merge(self):
+        def approved(number):
+            return [("akiezun", "APPROVED", ago(hours=1), f"{number:040x}")]
+        got = self.stage(pr(1, verdicts=approved(1)), pr(2, verdicts=approved(2), cut_short=["contexts"]),
+                         pr(3, verdicts=approved(3), cut_short=["reviews"]), pr(4, verdicts=approved(4),
+                                                                              cut_short=["labels"]))
+        self.assertEqual({n: stage for n, (stage, _) in got.items()},
+                         {1: "ready-to-merge", 2: "awaiting-review", 3: "awaiting-review", 4: "awaiting-review"})
+
+    def test_a_cancelled_or_unstarted_run_of_a_check_ci_skips_on_prs_is_skipped(self):
+        def with_(name, conclusion):
+            return [c for c in PASSING if c["name"] != name] + [
+                {"__typename": "CheckRun", "name": name, "conclusion": conclusion}]
+        progress = run(FakeGitHub([pr(1, checks=with_("build", "CANCELLED")),
+                                   pr(2, checks=with_("source-diagnostics", "STARTUP_FAILURE")),
+                                   pr(3, checks=with_("check the graph", "STALE")),
+                                   pr(4, checks=with_("guard", "CANCELLED")),
+                                   pr(5, checks=with_("build", "TIMED_OUT")),
+                                   pr(6, checks=with_("repository integrity", "FAILURE"))]))
+        self.assertEqual({n: row["checks_failed"] for n, row in rows(progress).items()},
+                         {1: [], 2: [], 3: [], 4: ["guard"], 5: ["build"], 6: ["repository integrity"]})
+
+    def test_open_review_claims_are_capped_for_logins_not_in_codeowners(self):
+        def claimed(number, who):
+            return pr(number, comments=[(who, ago(hours=10 - number), "Review claim")])
+        got = self.stage(*[claimed(n, "outsider") for n in range(1, 6)],
+                         *[claimed(n, "akiezun") for n in range(6, 11)],
+                         pr(11, verdicts=[("outsider", "CHANGES_REQUESTED", ago(hours=12), "e" * 40)],
+                            committed=ago(hours=1), updated=ago(hours=1)))
+        # The outsider's three earliest open claims hold (#11's old change request, #1, #2); #3 to #5 are open
+        # again. A maintainer's claims are not capped.
+        self.assertEqual({n: got[n] for n in (11, 1, 2, 3, 4, 5)},
+                         {11: ("ongoing-review", ["outsider"]), 1: ("ongoing-review", ["outsider"]),
+                          2: ("ongoing-review", ["outsider"]), 3: ("awaiting-review", []),
+                          4: ("awaiting-review", []), 5: ("awaiting-review", [])})
+        self.assertTrue(all(got[n] == ("ongoing-review", ["akiezun"]) for n in range(6, 11)))
 
     def test_a_change_request_on_an_older_head_hands_back_to_the_reviewer(self):
         old = "e" * 40
@@ -364,6 +405,22 @@ class Labels(unittest.TestCase):
                                                      {"pr": 2, "add": ["merging"], "remove": []}], "t"), 0)
 
 
+class Redirects(unittest.TestCase):
+    def test_the_token_goes_to_the_api_only_and_redirects_away_drop_it(self):
+        handler = work_in_progress.SameOriginRedirects()
+        req = work_in_progress.urllib.request.Request("https://api.github.com/x",
+                                                      headers={"Authorization": "Bearer t0ken"})
+        away = handler.redirect_request(req, None, 302, "Found", {}, "https://objects.githubusercontent.com/y")
+        home = handler.redirect_request(req, None, 302, "Found", {}, "https://api.github.com/z")
+        self.assertEqual((away.has_header("Authorization"), home.has_header("Authorization")), (False, True))
+        sent = []
+        with mock.patch.object(work_in_progress.OPENER, "open",
+                               lambda req, timeout: sent.append(req) or contextlib.nullcontext(io.BytesIO(b"x"))):
+            work_in_progress.request("https://api.github.com/graphql", "t0ken", b"{}")
+            work_in_progress.request("https://github.com/o/r/releases/download/work-data/x.json.gz", "t0ken")
+        self.assertEqual([req.get_header("Authorization") for req in sent], ["Bearer t0ken", None])
+
+
 class Command(unittest.TestCase):
     def test_check_and_plan_from_files(self):
         progress = run(FakeGitHub([pr(1)]))
@@ -373,6 +430,14 @@ class Command(unittest.TestCase):
             tasks.write_bytes(work_tasks.dump(tasks_json()))
             with mock.patch("sys.stdout"):
                 self.assertEqual(work_in_progress.main(["--check", str(path), "--tasks", str(tasks)]), 0)
+                legacy = FIXTURES / "legacy-claims.json"
+                self.assertEqual(work_in_progress.main(["--check", str(path), "--tasks", str(tasks), "--legacy",
+                                                        str(legacy)]), 0)
+                bad = Path(temp) / "legacy.json"
+                bad.write_text('{"taken_by": [{"node_id": "x", "pull_requests": ["1"]}]}')
+                with mock.patch("sys.stderr"):
+                    self.assertEqual(work_in_progress.main(["--check", str(path), "--tasks", str(tasks), "--legacy",
+                                                            str(bad)]), 1)
 
 
 @unittest.skipUnless(WORKFLOW.exists(), "the workflow lands through its own route (github.patch)")
