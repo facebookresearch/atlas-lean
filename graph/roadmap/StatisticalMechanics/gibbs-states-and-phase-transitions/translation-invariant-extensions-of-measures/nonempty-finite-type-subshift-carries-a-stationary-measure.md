@@ -15,7 +15,7 @@ This is the multidimensional Krylov–Bogolyubov argument. Starting from a point
 
 ## Proof depends on
 
-None.
+- [Probability measures carried by a compact set](../../../Dynamics/ergodic-theory/invariant-laws-and-extensions/is-compact-set-of-measure-eq-one.md): weak compactness supplies a cluster point of the box-averaged point masses while preserving support on the closed subshift
 
 ## Informally uses
 
@@ -23,4 +23,4 @@ None.
 
 ## Sources
 
-- M. Pivato, *Building a stationary stochastic process from a finite-dimensional marginal*, Canadian Journal of Mathematics 53 (2001), 382–413, [doi:10.4153/CJM-2001-016-3](https://doi.org/10.4153/CJM-2001-016-3), Section 2.1, proof of Theorem 1, p. 8; read as [arXiv:math/0108081v1](https://arxiv.org/abs/math/0108081v1). The forward implication invokes the Krylov–Bogolyubov theorem to obtain a stationary probability measure supported on the nonempty finite-type subshift.
+- M. Pivato, *Building a stationary stochastic process from a finite-dimensional marginal*, Canadian Journal of Mathematics 53 (2001), 382–413, [doi:10.4153/CJM-2001-016-3](https://doi.org/10.4153/CJM-2001-016-3), Section 2.1, proof of Theorem 1, p. 387 (p. 8 of [arXiv:math/0108081v1](https://arxiv.org/abs/math/0108081v1)). The forward implication invokes the Krylov–Bogolyubov theorem to obtain a stationary probability measure supported on the nonempty finite-type subshift.
