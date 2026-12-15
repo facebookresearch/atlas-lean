@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.SDE.KilledDynkin
+import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
+import Mathlib.Analysis.InnerProductSpace.Laplacian
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Tactic.NormNum
@@ -89,5 +91,38 @@ example :
       using hd.2
   rw [← shifted_survival X]
   exact he
+
+-- In one dimension a quadratic test sees the nonzero diffusion coefficient.
+example (t : ℝ≥0) (x : ℝ) :
+    additiveNoiseGenerator (fun _ (_ : ℝ) => 0) 3 (fun y : ℝ => y ^ 2) t x = 3 := by
+  rw [additiveNoiseGenerator_eq_inner, inner_zero_left,
+    InnerProductSpace.laplacian_eq_iteratedDeriv_real, iteratedDeriv_pow]
+  norm_num
+
+-- The integrated formula also specializes to a one-dimensional diffusion with positive variance.
+example {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (W : Ω → C(ℝ≥0, ℝ)) (hW : Measurable W)
+    (hB : ∀ i : Fin 1, IsPreBrownianReal (fun r ω =>
+      brownianCoordinatePath (OrthonormalBasis.singleton (Fin 1) ℝ) i (W ω) r) P)
+    {θ : ℝ → ℝ} (hθ : ContDiff ℝ 2 θ) (hs : HasCompactSupport θ) :
+    let F (_ : ℝ≥0) (_ : ℝ) : ℝ := 0
+    let X (ω : Ω) := additiveNoiseSolution (F := F) measurable_const 0
+      (fun _ => LipschitzWith.of_dist_le_mul fun _ _ => by simp [F])
+      (fun _ => intervalIntegrable_const) 0 0 (Real.sqrt 3 • W ω)
+    (∫ ω, θ (X ω 1) ∂P) = θ 0 + ∫ r in (0 : ℝ)..1, ∫ ω,
+      (3 / 2) * Laplacian.laplacian θ (X ω r.toNNReal) ∂P := by
+  let F (_ : ℝ≥0) (_ : ℝ) : ℝ := 0
+  let k (_ : ℝ≥0) (_ : ℝ) : ℝ := 0
+  have hF : Measurable (Function.uncurry F) := measurable_const
+  have hK (t : ℝ≥0) : LipschitzWith 0 (F t) :=
+    LipschitzWith.of_dist_le_mul fun _ _ => by simp [F]
+  have h0 (t : ℝ≥0) :
+      IntervalIntegrable (fun r : ℝ => F r.toNNReal 0) volume 0 t := intervalIntegrable_const
+  have hk : Measurable (Function.uncurry k) := measurable_const
+  have hd := killedDynkin_additiveNoiseSolution P (OrthonormalBasis.singleton (Fin 1) ℝ)
+    (fun _ => 0) measurable_const W hW (indepFun_const_left 0 W)
+    iIndepFun.of_subsingleton hB hF 0 hK h0 hk (fun _ _ => le_rfl) (C := 0)
+    (fun _ _ => le_rfl) (by norm_num : (0 : ℝ) ≤ 3) 0 1 hθ hs
+  simpa [killedGeneratorAlong, killingSurvival, additiveNoiseGenerator_eq_inner, F, k] using hd.2
 
 end MathlibExtTest.Probability.SDE.KilledDynkin

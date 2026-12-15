@@ -30,41 +30,79 @@ open scoped ENNReal NNReal
 
 namespace WantedExt.Biology.GenerationStructuredBranchingSDEWanted
 
-/-- The founder state, or a cell together with a Brownian coordinate, clock, or mark. -/
+/-- The founder state, or a cell together with a Brownian coordinate, clock, or mark.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 abbrev DriverIndex (g : ℕ) := Unit ⊕ (Cell × (Fin g ⊕ Bool))
 
-/-- Values of the drivers, with the Brownian paths represented as continuous maps. -/
+/-- Values of the drivers, with the Brownian paths represented as continuous maps.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 abbrev DriverValue (g : ℕ) := C(ℝ≥0, ℝ) ⊕ (ℝ ⊕ State g)
 
-/-- The space of all the driving variables. -/
+/-- The space of all the driving variables.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 abbrev Driving (g : ℕ) := DriverIndex g → DriverValue g
 
 section Drivers
 
 variable {g : ℕ} {Ω : Type*}
 
-/-- Replace each real Brownian path by its continuous version in the driver product. -/
+/-- Replace each real Brownian path by its continuous version in the driver product.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def packDrivers (D : Drivers g Ω) (ω : Ω) : Driving g :=
   fun i => Sum.map liftPath id (driverFamily D i ω)
 
-/-- The initial state stored in the first driver coordinate. -/
+/-- The initial state stored in the first driver coordinate.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def drivingInitial (ξ : Driving g) : State g :=
   Sum.elim (fun _ => 0) (Sum.elim (fun _ => 0) id) (ξ (.inl ()))
 
-/-- Extract a real-valued driver, returning zero for either other summand. -/
+/-- Extract a real-valued driver, returning zero for either other summand.
+
+Source: derived here. -/
 def realDriver : DriverValue g → ℝ := Sum.elim (fun _ => 0) (Sum.elim id (fun _ => 0))
 
-/-- The exponential time-change variable at a cell. -/
+/-- The exponential time-change variable at a cell.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 def drivingClock (a : Cell) (ξ : Driving g) : ℝ := realDriver (ξ (.inr (a, .inr false)))
 
-/-- The uniform mark at a cell. -/
+/-- The uniform mark at a cell.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 def drivingMark (a : Cell) (ξ : Driving g) : ℝ := realDriver (ξ (.inr (a, .inr true)))
 
-/-- One scalar continuous driving path of a cell. -/
+/-- One scalar continuous driving path of a cell.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def drivingCoord (a : Cell) (i : Fin g) (ξ : Driving g) : C(ℝ≥0, ℝ) :=
   Sum.elim id (fun _ => 0) (ξ (.inr (a, .inl i)))
 
-/-- Assemble the scalar paths as a continuous Euclidean-valued driving path. -/
+/-- Assemble the scalar paths as a continuous Euclidean-valued driving path.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def drivingNoise (a : Cell) (ξ : Driving g) : C(ℝ≥0, State g) :=
   ⟨fun u => WithLp.toLp 2 (fun i => drivingCoord a i ξ u),
     (PiLp.continuous_toLp 2 (fun _ : Fin g => ℝ)).comp
@@ -113,7 +151,9 @@ variable {P : Measure Ω} {μ₀ : Measure (State g)} {D : Drivers g Ω} {G : Ge
   {Ψ b d : ℝ≥0 → State g → ℝ} {τ : ℝ}
 
 /-- The packed driver family is almost everywhere measurable, even when a scalar Brownian motion
-is not measurable at every exceptional sample. -/
+is not measurable at every exceptional sample.
+
+Source: derived here. -/
 theorem aemeasurable_packDrivers (h : IsBranchingSDE P μ₀ Ψ b d τ D G) :
     AEMeasurable (packDrivers D) P := by
   apply aemeasurable_pi_iff.2
@@ -126,13 +166,17 @@ theorem aemeasurable_packDrivers (h : IsBranchingSDE P μ₀ Ψ b d τ D G) :
     · exact measurable_inr.comp_aemeasurable
         (measurable_inl.comp_aemeasurable (h.2.2.2.1 a).aemeasurable)
 
-/-- Independence survives replacing each coordinate by its continuous path representative. -/
+/-- Independence survives replacing each coordinate by its continuous path representative.
+
+Source: derived here. -/
 theorem iIndepFun_packDrivers (h : IsBranchingSDE P μ₀ Ψ b d τ D G) :
     iIndepFun (fun i ω => packDrivers D ω i) P :=
   h.2.2.2.2.1.comp (fun _ => Sum.map liftPath id)
     (fun _ => measurable_liftPath.sumMap measurable_id)
 
-/-- Pushforward to the measurable product of fields. -/
+/-- Pushforward to the measurable product of fields.
+
+Source: derived here. -/
 noncomputable def drivingLaw (P : Measure Ω) (D : Drivers g Ω) : Measure (Driving g) :=
   P.map (packDrivers D)
 
@@ -145,12 +189,16 @@ lemma map_drivingLaw {Y : Type*} [MeasurableSpace Y] {f : Driving g → Y}
     (drivingLaw P D).map f = P.map (f ∘ packDrivers D) :=
   AEMeasurable.map_map_of_aemeasurable hf.aemeasurable (aemeasurable_packDrivers h)
 
-/-- The packed coordinates have the product of their individual laws. -/
+/-- The packed coordinates have the product of their individual laws.
+
+Source: derived here. -/
 theorem drivingLaw_eq_infinitePi (h : IsBranchingSDE P μ₀ Ψ b d τ D G) :
     drivingLaw P D = Measure.infinitePi (fun i => P.map (fun ω => packDrivers D ω i)) :=
   (iIndepFun_packDrivers h).map_fun_eq_infinitePi_map₀ (aemeasurable_packDrivers h)
 
-/-- On the canonical sample space the coordinate projections are jointly independent. -/
+/-- On the canonical sample space the coordinate projections are jointly independent.
+
+Source: derived here. -/
 theorem iIndepFun_drivingLaw [IsProbabilityMeasure P] (h : IsBranchingSDE P μ₀ Ψ b d τ D G) :
     iIndepFun (fun i (ξ : Driving g) => ξ i) (drivingLaw P D) := by
   have hP (i : DriverIndex g) : IsProbabilityMeasure (P.map (fun ω => packDrivers D ω i)) :=
@@ -177,7 +225,9 @@ lemma hasLaw_drivingMark (h : IsBranchingSDE P μ₀ Ψ b d τ D G) (a : Cell) :
   rw [map_drivingLaw h (measurable_drivingMark a)]
   simpa only [Function.comp_def, drivingMark_packDrivers] using (h.2.2.2.1 a).map_eq
 
-/-- Every canonical scalar driver is Brownian under the packed law. -/
+/-- Every canonical scalar driver is Brownian under the packed law.
+
+Source: derived here. -/
 theorem isBrownianReal_drivingCoord (h : IsBranchingSDE P μ₀ Ψ b d τ D G) (a : Cell) (i : Fin g) :
     IsBrownianReal (fun t ξ => drivingCoord a i ξ t) (drivingLaw P D) := by
   have hB := h.2.1 a i
@@ -193,7 +243,9 @@ theorem isBrownianReal_drivingCoord (h : IsBranchingSDE P μ₀ Ψ b d τ D G) (
   rw [drivingCoord_packDrivers, liftPath_of_continuous _ hc]
   rfl
 
-/-- The packed vector path agrees with the original driver at all ages, almost surely. -/
+/-- The packed vector path agrees with the original driver at all ages, almost surely.
+
+Source: derived here. -/
 theorem ae_drivingNoise_packDrivers (h : IsBranchingSDE P μ₀ Ψ b d τ D G) :
     ∀ᵐ ω ∂P, ∀ a : Cell, ∀ t : ℝ≥0, drivingNoise a (packDrivers D ω) t = D.brownian a t ω := by
   rw [ae_all_iff]
@@ -212,7 +264,9 @@ section Dependency
 
 variable {g : ℕ}
 
-/-- The random inputs assigned to the given cell, excluding those of its ancestors. -/
+/-- The random inputs assigned to the given cell, excluding those of its ancestors.
+
+Source: derived here. -/
 noncomputable def ownIndices (a : Cell) : Finset (DriverIndex g) := by
   classical
   exact Finset.univ.image (fun j : Fin g ⊕ Bool => .inr (a,j))
@@ -222,7 +276,9 @@ lemma mem_ownIndices {a : Cell} {i : DriverIndex g} :
   classical
   simp [ownIndices, eq_comm]
 
-/-- For a daughter, add the mother's own inputs to the inputs needed at her birth. -/
+/-- For a daughter, add the mother's own inputs to the inputs needed at her birth.
+
+Source: derived here. -/
 noncomputable def ancestorIndices : Cell → Finset (DriverIndex g)
   | [] => {Sum.inl ()}
   | _ :: a => by
@@ -243,7 +299,9 @@ private lemma ancestor_driver_shorter (a : Cell) {b : Cell} {j : Fin g ⊕ Bool}
       have hb : b = a := congrArg Prod.fst (Sum.inr.inj he)
       simp [hb]
 
-/-- Proper ancestors have smaller depth, so none of the child's own indices is among theirs. -/
+/-- Proper ancestors have smaller depth, so none of the child's own indices is among theirs.
+
+Source: derived here. -/
 theorem disjoint_ancestorIndices_ownIndices (a : Cell) :
     Disjoint (ancestorIndices (g := g) a) (ownIndices a) := by
   classical
@@ -258,7 +316,9 @@ lemma drivingNoise_congr (a : Cell) {ξ ξ' : Driving g}
   rw [drivingNoise_apply, drivingNoise_apply, drivingCoord, drivingCoord,
     h _ (mem_ownIndices.mpr ⟨.inl j, rfl⟩)]
 
-/-- Observable functions of disjoint finite sets of independent coordinates are independent. -/
+/-- Observable functions of disjoint finite sets of independent coordinates are independent.
+
+Source: derived here. -/
 theorem indepFun_of_depends_finset {I V X Y : Type*} [Inhabited V]
     [MeasurableSpace V] [MeasurableSpace X] [MeasurableSpace Y]
     {μ : Measure (I → V)} {S T : Finset I} (hST : Disjoint S T)
@@ -286,7 +346,11 @@ theorem indepFun_of_depends_finset {I V X Y : Type*} [Inhabited V]
 
 end Dependency
 
-/-- The coefficients of a branching diffusion and their measurability and growth assumptions. -/
+/-- The coefficients of a branching diffusion and their measurability and growth assumptions.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 structure LineageData (g : ℕ) where
   /-- The drift of a cell as a function of absolute time. -/
   F : ℝ≥0 → State g → State g
@@ -308,14 +372,22 @@ structure LineageData (g : ℕ) where
   /-- The diffusion covariance scale. -/
   τ : ℝ
 
-/-- Birth time (possibly infinite) and position of a cell. -/
+/-- Birth time (possibly infinite) and position of a cell.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 abbrev BirthState (g : ℕ) := ℝ≥0∞ × State g
 
 namespace LineageData
 
 variable {g : ℕ} (M : LineageData g)
 
-/-- Solve the additive-noise equation at this birth state using the cell's own noise. -/
+/-- Solve the additive-noise equation at this birth state using the cell's own noise.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def lineagePath (a : Cell) (q : BirthState g × Driving g) : C(ℝ≥0, State g) :=
   additiveNoiseSolution M.hF M.K M.hK M.h0 q.1.1.toNNReal q.1.2
     (Real.sqrt M.τ • drivingNoise a q.2)
@@ -330,7 +402,11 @@ lemma measurable_path_eval : Measurable (fun p : ℝ≥0 × C(ℝ≥0, State g) 
   measurable_uncurry_of_continuous_of_measurable
     (fun p => p.continuous) ContinuousMap.measurable_eval
 
-/-- The total rate along a continuous path started at absolute time `β`. -/
+/-- The total rate along a continuous path started at absolute time `β`.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 def lineageRate (β : ℝ≥0∞) (X : C(ℝ≥0, State g)) (r : ℝ) : ℝ :=
   M.b (β.toNNReal + r.toNNReal) (X r.toNNReal) + M.d (β.toNNReal + r.toNNReal) (X r.toNNReal)
 
@@ -348,7 +424,11 @@ lemma lineageRate_nonneg (β : ℝ≥0∞) (X : C(ℝ≥0, State g)) (r : ℝ) :
 lemma lineageRate_le (β : ℝ≥0∞) (X : C(ℝ≥0, State g)) (r : ℝ) :
     M.lineageRate β X r ≤ M.C := M.hC _ _
 
-/-- The waiting time obtained by thresholding the integrated total rate. -/
+/-- The waiting time obtained by thresholding the integrated total rate.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def lineageLifetime (a : Cell) (q : BirthState g × Driving g) : ℝ≥0∞ :=
   coxFirstPoint (M.lineageRate q.1.1 (M.lineagePath a q)) (drivingClock a q.2)
 
@@ -360,7 +440,11 @@ lemma measurable_lineageLifetime (a : Cell) : Measurable (M.lineageLifetime a) :
   exact hcox.comp ((measurable_fst.fst.prodMk (M.measurable_lineagePath a)).prodMk
     ((measurable_drivingClock a).comp measurable_snd))
 
-/-- Absolute time and position used to evaluate the mark at a finite event. -/
+/-- Absolute time and position used to evaluate the mark at a finite event.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def eventState (a : Cell) (q : BirthState g × Driving g) : ℝ≥0 × State g :=
   ((q.1.1 + M.lineageLifetime a q).toNNReal, M.lineagePath a q (M.lineageLifetime a q).toNNReal)
 
@@ -369,7 +453,11 @@ private lemma measurable_eventState (a : Cell) : Measurable (M.eventState a) :=
     (measurable_path_eval.comp ((M.measurable_lineageLifetime a).ennreal_toNNReal.prodMk
       (M.measurable_lineagePath a)))
 
-/-- The mark decides division by the model's multiplicative threshold. -/
+/-- The mark decides division by the model's multiplicative threshold.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def lineageDivides (a : Cell) (q : BirthState g × Driving g) : Bool := by
   classical
   let e := M.eventState a q
@@ -383,7 +471,11 @@ lemma measurable_lineageDivides (a : Cell) : Measurable (M.lineageDivides a) := 
     (measurableSet_lt (((measurable_drivingMark a).comp measurable_snd).mul (hb.add hd)) hb)
     measurable_const
 
-/-- The next birth state along an address, with a distinguished state for no birth. -/
+/-- The next birth state along an address, with a distinguished state for no birth.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def daughterState (a : Cell) (q : BirthState g × Driving g) : BirthState g := by
   classical
   let ℓ := M.lineageLifetime a q
@@ -400,7 +492,11 @@ private lemma measurable_daughterState (a : Cell) : Measurable (M.daughterState 
     (((measurableSet_singleton (⊤ : ℝ≥0∞)).preimage hℓ).compl.inter
       ((measurableSet_singleton true).preimage (M.measurable_lineageDivides a)))
 
-/-- The canonical state at birth, recursing from a mother to either daughter. -/
+/-- The canonical state at birth, recursing from a mother to either daughter.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def lineageState : Cell → Driving g → BirthState g
   | [], ξ => (0, drivingInitial ξ)
   | _ :: a, ξ => M.daughterState a (lineageState a ξ, ξ)
@@ -430,7 +526,9 @@ private lemma daughterState_congr (a : Cell) (y : BirthState g) {ξ ξ' : Drivin
     split_ifs with he <;> simp [he]
   simp only [daughterState, hℓ, hX, hd]
 
-/-- Changing any inputs outside the proper ancestry cannot change the state at birth. -/
+/-- Changing any inputs outside the proper ancestry cannot change the state at birth.
+
+Source: derived here. -/
 theorem lineageState_congr (a : Cell) {ξ ξ' : Driving g}
     (h : ∀ i ∈ ancestorIndices a, ξ i = ξ' i) : M.lineageState a ξ = M.lineageState a ξ' := by
   classical
@@ -446,33 +544,65 @@ theorem lineageState_congr (a : Cell) {ξ ξ' : Driving g}
     simp only [lineageState, hs]
     exact M.daughterState_congr a _ ho
 
-/-- Canonical time of birth. -/
+/-- Canonical time of birth.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def birth (a : Cell) (ξ : Driving g) : ℝ≥0∞ := (M.lineageState a ξ).1
 
-/-- Canonical starting position, defined to be zero when a daughter is not born. -/
+/-- Canonical starting position, defined to be zero when a daughter is not born.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def start (a : Cell) (ξ : Driving g) : State g := (M.lineageState a ξ).2
 
-/-- Canonical continuous position path, parametrized by age. -/
+/-- Canonical continuous position path, parametrized by age.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def path (a : Cell) (ξ : Driving g) : C(ℝ≥0, State g) :=
   M.lineagePath a (M.lineageState a ξ, ξ)
 
-/-- The canonical time since birth until the event. -/
+/-- The canonical time since birth until the event.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def life (a : Cell) (ξ : Driving g) : ℝ≥0∞ :=
   M.lineageLifetime a (M.lineageState a ξ, ξ)
 
-/-- The canonical mark test, relevant only at a finite lifetime. -/
+/-- The canonical mark test, relevant only at a finite lifetime.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def divides (a : Cell) (ξ : Driving g) : Bool :=
   M.lineageDivides a (M.lineageState a ξ, ξ)
 
-/-- The integrated hazard of a cell of canonical birth time and path. -/
+/-- The integrated hazard of a cell of canonical birth time and path.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def hazard (a : Cell) (ξ : Driving g) (u : ℝ) : ℝ :=
   integratedIntensity (M.lineageRate (M.birth a ξ) (M.path a ξ)) u
 
-/-- A canonical cell is alive from its birth, excluding the event time. -/
+/-- A canonical cell is alive from its birth, excluding the event time.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 def alive (a : Cell) (t : ℝ≥0) (ξ : Driving g) : Prop :=
   M.birth a ξ ≤ (t : ℝ≥0∞) ∧ (t : ℝ≥0∞) < M.birth a ξ + M.life a ξ
 
-/-- The canonical position at observation time `t`. -/
+/-- The canonical position at observation time `t`.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 noncomputable def pos (a : Cell) (t : ℝ≥0) (ξ : Driving g) : State g :=
   M.path a ξ ((t : ℝ) - (M.birth a ξ).toReal).toNNReal
 
@@ -518,7 +648,9 @@ variable {g : ℕ} {Ω : Type*} [MeasurableSpace Ω]
   {Ψ b d : ℝ≥0 → State g → ℝ} {τ : ℝ} {D : Drivers g Ω} {G : Genealogy g Ω}
 
 /-- The founder's drift integral and uniform spatial Lipschitzness give the drift condition
-at the origin, without any integrability hypothesis on the founder law. -/
+at the origin, without any integrability hypothesis on the founder law.
+
+Source: derived here. -/
 theorem branching_drift_integrable_at_origin (h : IsBranchingSDE P μ₀ Ψ b d τ D G)
     (hgrad : Measurable (fun p : ℝ≥0 × State g => gradient (Ψ p.1) p.2))
     (K : ℝ≥0) (hK : ∀ t, LipschitzWith K (gradient (Ψ t))) (T : ℝ≥0) :
@@ -592,7 +724,11 @@ private lemma identify_born (M : LineageData g) (hF : ∀ t x, M.F t x = -gradie
 
 omit [IsProbabilityMeasure P] in
 /-- The canonical lineage matches the original realization almost surely. For a cell not yet
-born, only equality of the infinite birth times is asserted. -/
+born, only equality of the infinite birth times is asserted.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 theorem ae_lineage (M : LineageData g) (hF : ∀ t x, M.F t x = -gradient (Ψ t) x)
     (hmodel : IsBranchingSDE P μ₀ Ψ M.b M.d M.τ D G) :
     ∀ᵐ ω ∂P, ∀ a : Cell,

@@ -27,7 +27,9 @@ open scoped ENNReal NNReal
 namespace WantedExt.Biology.GenerationStructuredBranchingSDEWanted
 
 /-- Integrate a nonnegative test of independent variables in either order dictated by their
-marginal laws; the first variable here is still represented on the original sample space. -/
+marginal laws; the first variable here is still represented on the original sample space.
+
+Source: derived here. -/
 theorem lintegral_comp_of_indepFun {Ω X Y : Type*} [MeasurableSpace Ω]
     [MeasurableSpace X] [MeasurableSpace Y] {P : Measure Ω} [IsProbabilityMeasure P]
     {x : Ω → X} {y : Ω → Y} (hx : AEMeasurable x P) (hy : AEMeasurable y P)
@@ -113,7 +115,9 @@ private lemma birth_path_depends (a : Cell) {ξ ξ' : Driving g}
   simp only [LineageData.birth, LineageData.path, lineagePath, hS, hW]
 
 /-- The observed birth time and entire diffusion path are independent of that cell's clock
-and mark; the past is present only through the canonical birth state. -/
+and mark; the past is present only through the canonical birth state.
+
+Source: derived here. -/
 theorem indepFun_birth_path_clock_mark {μ : Measure (Driving g)}
     (hind : iIndepFun (fun i (ξ : Driving g) => ξ i) μ) (a : Cell) :
     IndepFun (fun ξ => (M.birth a ξ, M.path a ξ))
@@ -128,7 +132,9 @@ theorem indepFun_birth_path_clock_mark {μ : Measure (Driving g)}
   simp only [drivingClock, drivingMark, h _ (mem_clockMarkIndices.mpr ⟨false, rfl⟩),
     h _ (mem_clockMarkIndices.mpr ⟨true, rfl⟩)]
 
-/-- The state at birth is independent of the array of fresh Brownian coordinate paths. -/
+/-- The state at birth is independent of the array of fresh Brownian coordinate paths.
+
+Source: derived here. -/
 theorem indepFun_state_coords {μ : Measure (Driving g)}
     (hind : iIndepFun (fun i (ξ : Driving g) => ξ i) μ) (a : Cell) :
     IndepFun (M.lineageState a) (fun ξ i => drivingCoord a i ξ) μ := by
@@ -169,8 +175,20 @@ private lemma waitTime_eq (a : Cell) (ξ : Driving g) :
     M.waitTime (M.birth a ξ, M.path a ξ) (drivingClock a ξ) = M.life a ξ := rfl
 
 open scoped Classical in
-/-- In a nonnegative test, survival can be replaced by the exponential of the negative
-integrated total rate. The expectation retains the requirement that the cell was born by `t`. -/
+/-- Suppose the driving coordinates are mutually independent under the probability measure $\mu$,
+and the clock at a cell has the unit exponential law. Write $B$ for the cell's birth time, $X$
+for its path at ages since birth, and $H$ for the integrated total rate along $X$. For any
+nonnegative measurable test $f$ of $(B,X)$, the expectation of the test on cells alive at time
+$t$ satisfies
+
+$$\mathbb E_{\mu}[\mathbf 1_{\mathrm{alive}(t)} f(B,X)] =
+\mathbb E_{\mu}[\mathbf 1_{B\le t}\exp(-H(t-B)) f(B,X)].$$
+
+The integrand on the right is zero for cells not yet born.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 theorem lintegral_alive {μ : Measure (Driving g)} [IsProbabilityMeasure μ]
     (hind : iIndepFun (fun i (ξ : Driving g) => ξ i) μ) (a : Cell)
     (hclock : HasLaw (drivingClock a) (expMeasure 1) μ)
@@ -302,8 +320,19 @@ private lemma daughter_observation_eq_payoff (a : Cell) (c : Bool) (ξ : Driving
     simp only [u, y, β, ℓ, toReal_toNNReal_eq]
   · rw [ite_eq_right (hcut.not.mpr h), ite_eq_right h]
 
-/-- Integrating over the mother's waiting time and mark gives the measure of a daughter's
-birth time and place. The density is `b(u) * exp(-∫₀ᵘ (b+d))`, not the unmarked event density. -/
+/-- Suppose the driving coordinates are mutually independent under the probability measure
+$\mu$, the mother's clock is unit exponential, and her mark is uniform on $[0,1]$. Write $B$
+for the mother's birth time, $X$ for her age-indexed path, and $H$ for her integrated total rate.
+The expected nonnegative measurable test $\varphi$ of the daughter's birth time and place,
+counting only births by $t$, is the expectation of
+
+$$\mathbf 1_{B\le t}\int_0^{t-B} b(B+s,X_s)\exp(-H(s))\varphi(B+s,X_s)\,ds.$$
+
+The integral is counted as zero if the mother was not born by $t$.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 theorem lintegral_daughter_birth {μ : Measure (Driving g)} [IsProbabilityMeasure μ]
     (hind : iIndepFun (fun i (ξ : Driving g) => ξ i) μ) (c : Bool) (a : Cell)
     (hclock : HasLaw (drivingClock a) (expMeasure 1) μ)

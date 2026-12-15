@@ -28,7 +28,9 @@ open scoped ENNReal NNReal
 
 namespace WantedExt.Biology.GenerationStructuredBranchingSDEWanted
 
-/-- There are `2 ^ m` binary addresses at depth `m`, counted with multiplicity one. -/
+/-- There are `2 ^ m` binary addresses at depth `m`, counted with multiplicity one.
+
+Source: derived here. -/
 theorem tsum_cells_length (m : ℕ) :
     ∑' a : Cell, (if a.length = m then (1 : ℝ≥0∞) else 0) = 2 ^ m := by
   classical
@@ -50,7 +52,9 @@ section Measures
 
 variable {g : ℕ} {Ω : Type*} [MeasurableSpace Ω] {G : Genealogy g Ω}
 
-/-- The measurability requirements on the genealogy fields in `IsBranchingSDE`. -/
+/-- The measurability requirements on the genealogy fields in `IsBranchingSDE`.
+
+Source: derived here. -/
 abbrev GenealogyMeasurable (G : Genealogy g Ω) : Prop :=
   ∀ a, Measurable (G.birth a) ∧ Measurable (G.lifetime a) ∧ Measurable (G.divides a) ∧
     Measurable (fun p : ℝ≥0 × Ω => G.path a p.2 p.1)
@@ -83,14 +87,18 @@ lemma measurable_position (t : ℝ≥0) (a : Cell) (hb : Measurable (G.birth a))
   (measurable_position_prod a hb hp).comp (measurable_const.prodMk measurable_id)
 
 omit [MeasurableSpace Ω] in
-/-- Give each living address `a` weight `w a` at its current position. -/
+/-- Give each living address `a` weight `w a` at its current position.
+
+Source: derived here. -/
 noncomputable def weightedEmpirical (w : Cell → ℝ≥0∞) (G : Genealogy g Ω)
     (t : ℝ≥0) (ω : Ω) : Measure (State g) := by
   classical
   exact Measure.sum (fun a =>
     if Alive G t ω a then w a • Measure.dirac (position G t ω a) else 0)
 
-/-- The weighted empirical measure is a measurable function of time and sample. -/
+/-- The weighted empirical measure is a measurable function of time and sample.
+
+Source: derived here. -/
 theorem measurable_weightedEmpirical_prod (w : Cell → ℝ≥0∞) (hm : GenealogyMeasurable G) :
     Measurable (fun p : ℝ≥0 × Ω => weightedEmpirical w G p.1 p.2) := by
   classical
@@ -103,13 +111,17 @@ theorem measurable_weightedEmpirical_prod (w : Cell → ℝ≥0∞) (hm : Geneal
   exact (measurable_const.mul ((Measure.measurable_coe hs).comp
     (Measure.measurable_dirac.comp hp))).ite ha measurable_const
 
-/-- The kernel at a fixed observation time. -/
+/-- The kernel at a fixed observation time.
+
+Source: derived here. -/
 theorem measurable_weightedEmpirical (w : Cell → ℝ≥0∞) (t : ℝ≥0) (hm : GenealogyMeasurable G) :
     Measurable (weightedEmpirical w G t) :=
   (measurable_weightedEmpirical_prod w hm).comp (measurable_const.prodMk measurable_id)
 
 omit [MeasurableSpace Ω] in
-/-- The generation kernel uses weight one exactly at its own depth. -/
+/-- The generation kernel uses weight one exactly at its own depth.
+
+Source: derived here. -/
 theorem generationMeasure_eq_weighted (t : ℝ≥0) (ω : Ω) (m : ℕ) :
     generationMeasure G t ω m =
       weightedEmpirical (fun a => if a.length = m then 1 else 0) G t ω := by
@@ -152,8 +164,11 @@ private lemma toReal_lintegral_bind_of_bound (P : Measure Ω) (κ : Ω → Measu
   rw [integral_toReal hv.aemeasurable (ae_lt_top hv hInt),
     Measure.lintegral_bind hκ.aemeasurable hf.aemeasurable]
 
-/-- A bounded measurable test can be integrated before or after taking the expected empirical
-measure. Only the expectation of the total mass of the kernel is required to be finite. -/
+/-- Let `κ` be a measurable kernel of measures and assume its total mass has finite integral
+against `P`. For any bounded measurable real test `θ`, the map `ω ↦ ∫ θ d(κ ω)` is integrable
+against `P`, and its integral equals the integral of `θ` against `P.bind κ`.
+
+Source: derived here. -/
 theorem integral_bind_of_bounded (P : Measure Ω) (κ : Ω → Measure X) (hκ : Measurable κ)
     (hmass : ∫⁻ ω, κ ω univ ∂P ≠ ∞) (θ : X → ℝ) (hθ : Measurable θ) (C : ℝ)
     (hC : ∀ x, |θ x| ≤ C) :

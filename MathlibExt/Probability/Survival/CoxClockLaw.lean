@@ -11,6 +11,7 @@ module
 public import MathlibExt.Probability.Survival.CoxHazard
 public import Mathlib.Probability.Distributions.Exponential
 import Mathlib.MeasureTheory.Measure.WithDensity
+import MathlibExt.MeasureTheory.Integral.IntervalIntegral.Bounded
 
 /-!
 # An exponential clock and a uniform mark
@@ -27,13 +28,6 @@ open scoped ENNReal NNReal Topology
 
 namespace ProbabilityTheory
 
-private lemma rate_int {r : ℝ → ℝ} (hr : Measurable r) {C : ℝ}
-    (hn : ∀ s, 0 ≤ r s) (hC : ∀ s, r s ≤ C) (a b : ℝ) : IntervalIntegrable r volume a b := by
-  have h (u v : ℝ) : IntegrableOn r (Ioc u v) volume :=
-    IntegrableOn.of_bound measure_Ioc_lt_top hr.aestronglyMeasurable C <|
-      ae_of_all _ fun x => by rw [Real.norm_eq_abs, abs_of_nonneg (hn x)]; exact hC x
-  exact ⟨h a b, h b a⟩
-
 private lemma measurable_coxFirstPoint (r : ℝ → ℝ) : Measurable (coxFirstPoint r) := by
   apply Monotone.measurable
   intro e₁ e₂ h
@@ -46,7 +40,7 @@ private noncomputable def eventDensity (r : ℝ → ℝ) (s : ℝ) : ℝ :=
 private lemma eventDensity_int {r : ℝ → ℝ} (hr : Measurable r) {C : ℝ}
     (hn : ∀ s, 0 ≤ r s) (hC : ∀ s, r s ≤ C) (T : ℝ) :
     IntegrableOn (eventDensity r) (Ioc 0 T) := by
-  have hi := rate_int hr hn hC
+  have hi := intervalIntegrable_of_measurable_bounded_nonneg hr hn hC
   have hE : Measurable (eventDensity r) := hr.mul <|
     Real.measurable_exp.comp (intervalIntegral.continuous_primitive hi 0).measurable.neg
   refine IntegrableOn.of_bound measure_Ioc_lt_top hE.aestronglyMeasurable C ?_
@@ -62,7 +56,7 @@ private lemma cox_event_cdf {r : ℝ → ℝ} (hr : Measurable r) {C : ℝ}
     (hn : ∀ s, 0 ≤ r s) (hC : ∀ s, r s ≤ C) {t : ℝ} (ht : 0 ≤ t) :
     expMeasure 1 {e | coxFirstPoint r e ≤ ENNReal.ofReal t} =
       ENNReal.ofReal (∫ s in (0 : ℝ)..t, eventDensity r s) := by
-  have hi := rate_int hr hn hC
+  have hi := intervalIntegrable_of_measurable_bounded_nonneg hr hn hC
   have he : {e | coxFirstPoint r e ≤ ENNReal.ofReal t} = Iic (integratedIntensity r t) := by
     ext e
     simpa only [mem_ofPred_eq, mem_Iic, not_lt] using
@@ -186,7 +180,8 @@ private lemma marked_division_density {b d : ℝ → ℝ} (hb : Measurable b) (h
   simp_rw [hinside]
   rw [clock_density hRm hR0 hRC hT]
   have hAc : Continuous (integratedIntensity R) :=
-    intervalIntegral.continuous_primitive (rate_int hRm hR0 hRC) 0
+    intervalIntegral.continuous_primitive
+      (intervalIntegrable_of_measurable_bounded_nonneg hRm hR0 hRC) 0
   have hD : Measurable (fun s => ENNReal.ofReal (eventDensity R s)) :=
     (hRm.mul (Real.measurable_exp.comp hAc.measurable.neg)).ennreal_ofReal
   have hφp : Measurable (fun s => φ s * ENNReal.ofReal (b s / R s)) :=
@@ -203,7 +198,9 @@ private lemma marked_division_density {b d : ℝ → ℝ} (hb : Measurable b) (h
       rw [mul_comm (φ s), ← mul_assoc]
       exact congrArg (· * φ s) (density_mul_split (H := integratedIntensity R s) (hb0 s) (hd0 s))
 
-/-- Measurability of a Cox first point with a measurable family of bounded rates. -/
+/-- Measurability of a Cox first point with a measurable family of bounded rates.
+
+Source: derived here. -/
 theorem measurable_coxFirstPoint_param {Y : Type*} [MeasurableSpace Y]
     {r : Y → ℝ → ℝ} (hm : Measurable (Function.uncurry r)) {C : ℝ}
     (hr : ∀ y s, 0 ≤ r y s) (hC : ∀ y s, r y s ≤ C) :
@@ -218,7 +215,8 @@ theorem measurable_coxFirstPoint_param {Y : Type*} [MeasurableSpace Y]
     ext p
     change (v : ℝ≥0∞) < coxFirstPoint (r p.1) p.2 ↔ _
     exact (ENNReal.ofReal_coe_nnreal ▸ ofReal_lt_coxFirstPoint_iff (hr p.1)
-      (rate_int hm.of_uncurry_left (hr p.1) (hC p.1)) (e := p.2) v.2)
+      (intervalIntegrable_of_measurable_bounded_nonneg hm.of_uncurry_left (hr p.1) (hC p.1))
+      (e := p.2) v.2)
   rw [he]
   have hI : Measurable (fun y => integratedIntensity (r y) v) := by
     have heq : (fun y => integratedIntensity (r y) v) = (fun y => ∫ s in Ioc (0 : ℝ) v, r y s) :=
@@ -240,7 +238,9 @@ private lemma eq_of_forall_nnreal_lt_iff {x y : ℝ≥0∞}
     lift x to ℝ≥0 using hx
     exact lt_irrefl _ ((h x).mpr hxy)
 
-/-- The survival comparisons at all finite ages determine the first point, including infinity. -/
+/-- The survival comparisons at all finite ages determine the first point, including infinity.
+
+Source: derived here. -/
 theorem lifetime_eq_coxFirstPoint {r : ℝ → ℝ} (hr : Measurable r) {C : ℝ}
     (hn : ∀ s, 0 ≤ r s) (hC : ∀ s, r s ≤ C) {e : ℝ} {life : ℝ≥0∞}
     (hl : ∀ u : ℝ≥0, (u : ℝ≥0∞) < life ↔ integratedIntensity r u < e) :
@@ -249,10 +249,15 @@ theorem lifetime_eq_coxFirstPoint {r : ℝ → ℝ} (hr : Measurable r) {C : ℝ
   intro u
   refine (hl u).trans ?_
   exact ((ENNReal.ofReal_coe_nnreal : ENNReal.ofReal (u : ℝ) = (u : ℝ≥0∞)) ▸
-    ofReal_lt_coxFirstPoint_iff hn (rate_int hr hn hC) u.2).symm
+    ofReal_lt_coxFirstPoint_iff hn
+      (intervalIntegrable_of_measurable_bounded_nonneg hr hn hC) u.2).symm
 
 /-- Integrating the independent unit exponential clock and uniform mark gives the division
-density `b * exp (-∫ (b+d))` up to the horizon. The contribution is zero when both rates vanish. -/
+density `b * exp (-∫ (b+d))` up to the horizon. The contribution is zero when both rates vanish.
+
+Source: derived here for the branching model of
+[E. Ventre et al., *Trajectory inference for a branching SDE model of cell differentiation
+via lineage tracing* (§3.2, model and Proposition 5)][ventre2026trajectory]. -/
 theorem lintegral_marked_clock {b d : ℝ → ℝ} (hb : Measurable b) (hd : Measurable d)
     {C : ℝ} (hb0 : ∀ s, 0 ≤ b s) (hd0 : ∀ s, 0 ≤ d s) (hbd : ∀ s, b s + d s ≤ C)
     {T : ℝ} (hT : 0 ≤ T) {φ : ℝ → ℝ≥0∞} (hφ : Measurable φ) :
@@ -300,7 +305,9 @@ theorem lintegral_marked_clock {b d : ℝ → ℝ} (hb : Measurable b) (hd : Mea
       exact (lintegral_map hf (hL.prodMap measurable_id)).symm
     _ = _ := marked_division_density hb hd hb0 hd0 hbd hT hφ
 
-/-- A unit exponential variable exceeds a nonnegative threshold with the exponential tail. -/
+/-- A unit exponential variable exceeds a nonnegative threshold with the exponential tail.
+
+Source: derived here. -/
 lemma expMeasure_one_Ioi {t : ℝ} (ht : 0 ≤ t) :
     expMeasure 1 (Ioi t) = ENNReal.ofReal (Real.exp (-t)) := by
   let _ := isProbabilityMeasure_expMeasure (by norm_num : (0 : ℝ) < 1)
@@ -310,21 +317,18 @@ lemma expMeasure_one_Ioi {t : ℝ} (ht : 0 ≤ t) :
   rw [← compl_Iic, measure_compl measurableSet_Iic (measure_ne_top _ _), measure_univ, hI,
     ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub 1 (sub_nonneg.mpr he), sub_sub_cancel]
 
-/-- The event occurs after age `T` precisely when the accumulated hazard is below the clock. -/
+/-- The event occurs after age `T` precisely when the accumulated hazard is below the clock.
+
+Source: derived here. -/
 theorem expMeasure_one_cox_tail {r : ℝ → ℝ} (hm : Measurable r) {C T : ℝ}
     (hr : ∀ u, 0 ≤ r u) (hC : ∀ u, r u ≤ C) (hT : 0 ≤ T) :
     expMeasure 1 {e | ENNReal.ofReal T < coxFirstPoint r e} =
       ENNReal.ofReal (Real.exp (-integratedIntensity r T)) := by
   have hset : {e | ENNReal.ofReal T < coxFirstPoint r e} = Ioi (integratedIntensity r T) := by
     ext e
-    exact ofReal_lt_coxFirstPoint_iff hr (rate_int hm hr hC) hT
+    exact ofReal_lt_coxFirstPoint_iff hr
+      (intervalIntegrable_of_measurable_bounded_nonneg hm hr hC) hT
   rw [hset]
   exact expMeasure_one_Ioi (intervalIntegral.integral_nonneg hT (fun u _ => hr u))
-
-/-- A measurable nonnegative bounded rate is integrable over any finite age interval. -/
-theorem intervalIntegrable_of_measurable_bounded_nonneg {r : ℝ → ℝ} (hr : Measurable r)
-    {C : ℝ} (hn : ∀ s, 0 ≤ r s) (hC : ∀ s, r s ≤ C) (a b : ℝ) :
-    IntervalIntegrable r volume a b :=
-  rate_int hr hn hC a b
 
 end ProbabilityTheory

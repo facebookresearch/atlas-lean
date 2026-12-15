@@ -121,7 +121,9 @@ end TaylorAlongLine
 
 section UniformGrid
 
-/-- The `i`-th point of the grid of `n` equal intervals on `[0,T]`. -/
+/-- The `i`-th point of the grid of `n` equal intervals on `[0,T]`.
+
+Source: derived here. -/
 noncomputable def grid (T : ℝ) (n i : ℕ) : ℝ := T * i / n
 
 private lemma grid_zero (T : ℝ) (n : ℕ) : grid T n 0 = 0 := by simp [grid]
@@ -154,7 +156,9 @@ private lemma grid_subinterval {T : ℝ} (hT : 0 ≤ T) {n i : ℕ} (hn : n ≠ 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 /-- Freeze a continuous linear coefficient at either endpoint of each interval. The remaining
-factor is only integrable, not assumed continuous or bounded. -/
+factor is only integrable, not assumed continuous or bounded.
+
+Source: derived here. -/
 lemma tendsto_integral_grid_apply (L : ℝ → E →L[ℝ] ℝ) (hL : Continuous L)
     (v : ℝ → E) {T : ℝ} (hT : 0 ≤ T) (hv : IntervalIntegrable v volume 0 T)
     (hLv : IntervalIntegrable (fun r => L r (v r)) volume 0 T)
@@ -230,7 +234,9 @@ end UniformGrid
 
 section TaylorSums
 
-/-- The end value minus the start value on one grid cell. -/
+/-- The end value minus the start value on one grid cell.
+
+Source: derived here. -/
 noncomputable def stepDelta {E : Type*} [Sub E] (X : ℝ → E) (T : ℝ) (n i : ℕ) : E :=
   X (grid T n (i + 1)) - X (grid T n i)
 
@@ -387,7 +393,9 @@ section WeightedExpansion
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-/-- The primitive anchored at zero, using the interval integral. -/
+/-- The primitive anchored at zero, using the interval integral.
+
+Source: derived here. -/
 noncomputable def primitive (v : ℝ → E) (t : ℝ) : E :=
   ∫ r in (0 : ℝ)..t, v r
 
@@ -413,19 +421,25 @@ private lemma primitive_grid_variation_le (v : ℝ → E)
       rw [intervalIntegral.sum_integral_adjacent_intervals (fun i _ => (hv _ _).norm),
         grid_zero, grid_top T hn]
 
-/-- The weighted first-derivative sum against the increments of `W`. -/
+/-- The weighted first-derivative sum against the increments of `W`.
+
+Source: derived here. -/
 noncomputable def linearNoise (θ : E → ℝ) (X W : ℝ → E) (A : ℝ → ℝ)
     (T : ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range n, A (grid T n i) * fderiv ℝ θ (X (grid T n i)) (stepDelta W T n i)
 
-/-- The weighted Hessian sum against pairs of increments of `W`. -/
+/-- The weighted Hessian sum against pairs of increments of `W`.
+
+Source: derived here. -/
 noncomputable def quadraticNoise (θ : E → ℝ) (X W : ℝ → E) (A : ℝ → ℝ)
     (T : ℝ) (n : ℕ) : ℝ :=
   ∑ i ∈ Finset.range n, A (grid T n i) * (1 / 2) *
     iteratedFDeriv ℝ 2 θ (X (grid T n i)) ![stepDelta W T n i,stepDelta W T n i]
 
 /-- Pathwise partition expansion with a continuous noise path and an absolutely continuous
-spatial drift and weight. This isolates the two noise sums without a stochastic integral. -/
+spatial drift and weight. This isolates the two noise sums without a stochastic integral.
+
+Source: derived here. -/
 lemma tendsto_weighted_grid_remainder {θ : E → ℝ} (hθ : ContDiff ℝ 2 θ)
     (hs : HasCompactSupport θ) {T : ℝ} (hT : 0 ≤ T) {N : ℕ → ℕ}
     (hN : Tendsto N atTop atTop) {X W : ℝ → E} (hX : Continuous X) (hW : Continuous W)

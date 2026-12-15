@@ -210,7 +210,9 @@ private lemma weighted_cell_memLp
   exact mul_le_mul_of_nonneg_right (hφC _) (abs_nonneg _)
 
 /-- If square-integrable summands are pairwise orthogonal and each has second moment at most
-`A`, their first `m` terms have total second moment at most `m * A`. -/
+`A`, their first `m` terms have total second moment at most `m * A`.
+
+Source: derived here. -/
 theorem integral_sq_sum_le_of_orthogonal
     {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     (f : ℕ → Ω → ℝ) (hf : ∀ k, MemLp (f k) 2 P) (A : ℝ)

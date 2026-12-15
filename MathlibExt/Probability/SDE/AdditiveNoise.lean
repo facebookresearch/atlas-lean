@@ -54,7 +54,9 @@ private lemma drift_measurable (hF : Measurable (Function.uncurry F)) (a : ℝ�
 
 omit [NormedSpace ℝ E] in
 /-- Under a jointly measurable drift with one spatial Lipschitz constant, time integrability
-along a continuous path on a compact interval implies time integrability at the origin. -/
+along a continuous path on a compact interval implies time integrability at the origin.
+
+Source: derived here. -/
 theorem integrable_at_origin_of_path (hF : Measurable (Function.uncurry F))
     (K : ℝ≥0) (hK : ∀ s, LipschitzWith K (F s)) {x : ℝ≥0 → E} (hx : Continuous x)
     {T : ℝ≥0} (hi : IntervalIntegrable (fun r : ℝ => F r.toNNReal (x r.toNNReal)) volume 0 T) :
@@ -125,7 +127,9 @@ private lemma shifted_origin_integrable (h0 : ∀ T : ℝ≥0,
 
 omit [NormedSpace ℝ E] in
 /-- A spatially Lipschitz drift integrable at the origin is integrable along every continuous path
-started at any absolute time `a`, on every bounded age interval. -/
+started at any absolute time `a`, on every bounded age interval.
+
+Source: derived here. -/
 theorem shifted_drift_intervalIntegrable (hF : Measurable (Function.uncurry F))
     (K : ℝ≥0) (hK : ∀ s, LipschitzWith K (F s))
     (h0 : ∀ T : ℝ≥0, IntervalIntegrable (fun r : ℝ => F r.toNNReal 0) volume 0 T)
@@ -273,7 +277,9 @@ private lemma recover_removeDrift (p : Inputs E) :
     recover hF K hK h0 (removeDrift hF K hK h0 p) = p.2.2 :=
   (removeDrift_injective hF K hK h0).extend_apply (fun z => z.2.2) (fun _ => 0) p
 
-/-- Keep a continuous path through `T` and extend it constantly at its value at `T`. -/
+/-- Keep a continuous path through `T` and extend it constantly at its value at `T`.
+
+Source: derived here. -/
 def truncatePath (T : ℝ≥0) (x : C(ℝ≥0, E)) : C(ℝ≥0, E) :=
   ⟨fun u => x (min u T), x.continuous.comp (continuous_id.min continuous_const)⟩
 
@@ -342,7 +348,9 @@ private lemma pathSamples_embedding : MeasurableEmbedding (pathSamples (E := E))
     pathSamples_injective
 
 /-- Reconstruct a continuous path from its values on a fixed countable dense sequence. If no
-continuous path has those samples, return the zero path. -/
+continuous path has those samples, return the zero path.
+
+Source: derived here. -/
 noncomputable def liftPath (f : ℝ≥0 → E) : C(ℝ≥0, E) :=
   Function.extend (pathSamples (E := E)) id (fun _ => 0)
     (fun n => f (TopologicalSpace.denseSeq ℝ≥0 n))
@@ -362,7 +370,9 @@ lemma liftPath_of_continuous (f : ℝ≥0 → E) (hf : Continuous f) :
 
 omit [NormedSpace ℝ E] in
 /-- If each sample of a process is almost everywhere measurable, its continuous-path
-reconstruction is almost everywhere measurable. Only countably many samples are required. -/
+reconstruction is almost everywhere measurable. Only countably many samples are required.
+
+Source: derived here. -/
 theorem aemeasurable_liftPath {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {B : ℝ≥0 → Ω → E} (hB : ∀ t, AEMeasurable (B t) P) :
     AEMeasurable (fun ω => liftPath (B · ω)) P := by
@@ -542,18 +552,24 @@ variable (hF : Measurable (Function.uncurry F)) (K : ℝ≥0)
   (h0 : ∀ T : ℝ≥0, IntervalIntegrable (fun r : ℝ => F r.toNNReal 0) volume 0 T)
 
 /-- The solution of the additive integral equation from starting time `a` through age `T`, with
-continuous forcing `w` including the initial state `w 0`. The path is constant after age `T`. -/
+continuous forcing `w` including the initial state `w 0`. The path is constant after age `T`.
+
+Source: derived here. -/
 noncomputable def solutionThrough (a T : ℝ≥0) (w : C(ℝ≥0, E)) : C(ℝ≥0, E) :=
   recover hF K hK h0 (a, T, truncatePath T w)
 
 /-- The solution through a finite horizon is jointly measurable in start time, horizon and
-continuous forcing. -/
+continuous forcing.
+
+Source: derived here. -/
 theorem measurable_solutionThrough :
     Measurable (fun p : ℝ≥0 × ℝ≥0 × C(ℝ≥0, E) => solutionThrough hF K hK h0 p.1 p.2.1 p.2.2) := by
   exact (measurable_recover hF K hK h0).comp (measurable_fst.prodMk
     (measurable_snd.fst.prodMk (measurable_truncatePath.comp measurable_snd)))
 
-/-- The recovered path solves the integral equation at every age `u ≤ T`. -/
+/-- The recovered path solves the integral equation at every age `u ≤ T`.
+
+Source: derived here. -/
 theorem solutionThrough_eq (a T : ℝ≥0) (w : C(ℝ≥0, E)) (u : ℝ≥0) (hu : u ≤ T) :
     solutionThrough hF K hK h0 a T w u = w u + ∫ r in (0 : ℝ)..(u : ℝ),
       F (a + r.toNNReal) (solutionThrough hF K hK h0 a T w r.toNNReal) :=
@@ -561,7 +577,9 @@ theorem solutionThrough_eq (a T : ℝ≥0) (w : C(ℝ≥0, E)) (u : ℝ≥0) (hu
 
 omit [CompleteSpace E] in
 /-- Uniqueness through `T`: any continuous solution of the integral equation on that interval
-has the same truncated path as the recovered solution. -/
+has the same truncated path as the recovered solution.
+
+Source: derived here. -/
 theorem solutionThrough_eq_truncate_of_solution {a T : ℝ≥0} {w x : C(ℝ≥0, E)}
     (hx : ∀ u ≤ T, x u = w u + ∫ r in (0 : ℝ)..(u : ℝ), F (a + r.toNNReal) (x r.toNNReal)) :
     solutionThrough hF K hK h0 a T w = truncatePath T x := by
@@ -571,7 +589,9 @@ theorem solutionThrough_eq_truncate_of_solution {a T : ℝ≥0} {w x : C(ℝ≥0
 
 omit [CompleteSpace E] in
 /-- Agreement of the forcing through `T` gives identical recovered paths through `T`, including
-their constant continuations. -/
+their constant continuations.
+
+Source: derived here. -/
 theorem solutionThrough_eq_of_eqOn {a T : ℝ≥0} {w v : C(ℝ≥0, E)}
     (h : ∀ u ≤ T, w u = v u) :
     solutionThrough hF K hK h0 a T w = solutionThrough hF K hK h0 a T v := by
@@ -581,7 +601,9 @@ theorem solutionThrough_eq_of_eqOn {a T : ℝ≥0} {w v : C(ℝ≥0, E)}
   unfold solutionThrough
   rw [htrunc]
 
-/-- The short-horizon solution is the truncated long-horizon solution. -/
+/-- The short-horizon solution is the truncated long-horizon solution.
+
+Source: derived here. -/
 theorem solutionThrough_eq_truncate {a S T : ℝ≥0} (hST : S ≤ T) (w : C(ℝ≥0, E)) :
     solutionThrough hF K hK h0 a S w = truncatePath S (solutionThrough hF K hK h0 a T w) := by
   apply solutionThrough_eq_truncate_of_solution
@@ -628,17 +650,23 @@ private lemma measurable_withInitial :
     ((ContinuousMap.measurable_eval 0).comp measurable_snd))
 
 /-- The all-time continuous solution started at position `x` at time `a`, driven by the continuous
-noise `w`. The noise itself need not start at zero: the equation uses `w u − w 0`. -/
+noise `w`. The noise itself need not start at zero: the equation uses `w u − w 0`.
+
+Source: derived here. -/
 noncomputable def additiveNoiseSolution (a : ℝ≥0) (x : E) (w : C(ℝ≥0, E)) : C(ℝ≥0, E) :=
   solutionFromPath hF K hK h0 a (withInitial x w)
 
-/-- The all-time solution is jointly measurable in starting time, position and noise path. -/
+/-- The all-time solution is jointly measurable in starting time, position and noise path.
+
+Source: derived here. -/
 theorem measurable_additiveNoiseSolution :
     Measurable (fun p : ℝ≥0 × E × C(ℝ≥0, E) => additiveNoiseSolution hF K hK h0 p.1 p.2.1 p.2.2) :=
   (measurable_solutionFromPath hF K hK h0).comp
     (measurable_fst.prodMk (measurable_withInitial.comp measurable_snd))
 
-/-- The all-time solution satisfies the integral equation at every nonnegative age. -/
+/-- The all-time solution satisfies the integral equation at every nonnegative age.
+
+Source: derived here. -/
 theorem additiveNoiseSolution_eq (a : ℝ≥0) (x : E) (w : C(ℝ≥0, E)) (u : ℝ≥0) :
     additiveNoiseSolution hF K hK h0 a x w u = x + (w u - w 0) + ∫ r in (0 : ℝ)..(u : ℝ),
       F (a + r.toNNReal) (additiveNoiseSolution hF K hK h0 a x w r.toNNReal) := by
@@ -657,7 +685,9 @@ theorem additiveNoiseSolution_eq (a : ℝ≥0) (x : E) (w : C(ℝ≥0, E)) (u : 
     (solutionFromPath_apply_of_le hF K hK h0 a u y r.toNNReal hru).symm
 
 /-- The solution through `T` only uses noise samples at ages up to `T`: pointwise agreement of
-those samples for two continuous inputs implies agreement of the solutions through that age. -/
+those samples for two continuous inputs implies agreement of the solutions through that age.
+
+Source: derived here. -/
 theorem additiveNoiseSolution_eq_of_eqOn {a T : ℝ≥0} {x : E} {w v : C(ℝ≥0, E)}
     (h : ∀ u ≤ T, w u = v u) (u : ℝ≥0) (hu : u ≤ T) :
     additiveNoiseSolution hF K hK h0 a x w u = additiveNoiseSolution hF K hK h0 a x v u := by
@@ -677,7 +707,9 @@ theorem additiveNoiseSolution_eq_of_eqOn {a T : ℝ≥0} {x : E} {w v : C(ℝ≥
   simp
 
 /-- Any continuous solution driven by the same noise, starting at the same time and position,
-is the recovered all-time solution. -/
+is the recovered all-time solution.
+
+Source: derived here. -/
 theorem additiveNoiseSolution_unique {a : ℝ≥0} {x : E} {w y : C(ℝ≥0, E)}
     (hy : ∀ u, y u = x + (w u - w 0) +
       ∫ r in (0 : ℝ)..(u : ℝ), F (a + r.toNNReal) (y r.toNNReal)) :
