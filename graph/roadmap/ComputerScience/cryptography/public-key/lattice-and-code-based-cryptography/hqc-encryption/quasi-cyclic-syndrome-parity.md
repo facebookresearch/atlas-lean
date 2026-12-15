@@ -9,6 +9,7 @@ Evaluating at $X = 1$ is a ring homomorphism $\mathcal{R} \to \mathbb{F}_2$ that
 ## Depends on
 
 - [HQC public-key encryption](hqc-public-key-encryption.md)
+- [Family](family.md)
 
 ## Sources
 

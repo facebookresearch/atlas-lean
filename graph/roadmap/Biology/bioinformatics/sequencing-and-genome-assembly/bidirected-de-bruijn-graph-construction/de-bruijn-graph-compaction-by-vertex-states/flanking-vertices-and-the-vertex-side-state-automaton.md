@@ -15,15 +15,7 @@ Every vertex is therefore either *flanking* (an endpoint of its maximal unitig) 
 
 ## Remarks
 
-Khan and Patro (2021, Section 4.2) state that an endpoint $v$ of a maximal unitig is flanking "as it is not possible to extend $p$ through $s_v^{out}$ while retaining itself a unitig, due to one of the following cases": multiple edges incident to $s_v^{out}$, or exactly one edge $(v, s_v^{out}, u, s_u)$ incident to $s_v^{out}$ with multiple edges incident to $s_u$. As a characterization of when a maximal unitig cannot be extended, these two cases fail when the single edge at $s_v^{out}$ returns to a vertex already on the unitig, as for an inverted loop (an edge joining a side of a vertex to that same side, such as the loop of the 4-mer CATG at the vertex ATG in their Figure 1a); the Expansion gives the complete criterion and an example.
-
-## Expansion
-
-A non-trivial unitig requires every internal step to leave a side with a single edge and enter a side with a single edge; condition 1 breaks the first requirement at $v$, condition 2 breaks the second at $u$, and for a single-$k$-mer unitig either condition prevents growth. Because the state set is finite and transitions only move toward "multi", the order in which occurrences are processed does not affect the final state, so the pass parallelizes over sequences with a sparse collection of access-locks guarding a per-vertex state table indexed by a minimal perfect hash of the $k$-mer set. The memory cost is a constant number of bits per distinct $k$-mer (five bits suffice for 26 states), independent of the number of edges, which is what lets the method compact graphs built from thousands of reference genomes.
-
-Adding a third case makes the criterion a characterization (derived, not stated in the source): $p$ cannot be extended through $s^{\mathrm{out}}_v$ exactly when condition 1 or condition 2 holds, or $s^{\mathrm{out}}_v$ has exactly one incident edge and it joins $s^{\mathrm{out}}_v$ to a side of a vertex already on $p$ (for example a loop at $v$).
-
-For example, take $S = \{\mathrm{AT}\}$ and $k = 1$. Both $1$-mers have canonical form A, so $G(S,1)$ has the single vertex A. The $2$-mer AT has the canonical prefix A and the non-canonical suffix T, so its edge joins the back side of A to the back side of A: an inverted loop. The front side of A is a sentinel side. The one-vertex path $(\mathrm{A})$ is a maximal unitig: it cannot be extended through the front side of A, a sentinel side, and the only edge at the back side of A returns to A, while a unitig is a path. Yet at that side neither condition 1 nor condition 2 holds: the back side has exactly one incident edge, the loop, and the side it leads to, the back side of A again, has exactly one incident edge. Only the third case explains why the unitig ends there.
+Khan and Patro (2021, Section 4.2) state that an endpoint $v$ of a maximal unitig is flanking "as it is not possible to extend $p$ through $s_v^{out}$ while retaining itself a unitig, due to one of the following cases": multiple edges incident to $s_v^{out}$, or exactly one edge $(v, s_v^{out}, u, s_u)$ incident to $s_v^{out}$ with multiple edges incident to $s_u$.
 
 ## Sources
 

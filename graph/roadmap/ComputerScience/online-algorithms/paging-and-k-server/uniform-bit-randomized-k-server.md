@@ -21,7 +21,7 @@ Define the state-install/yield convention and convert every step and output into
 
 ## Sources
 
-- [Comparator statement: `OAI.UniformKServer.uniform_squared_logarithmic_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/UniformKServer.lean#L198-L202)
+- [Claimed statement: `OAI.UniformKServer.uniform_squared_logarithmic_main`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/UniformKServer.lean#L198-L202)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/110.md)
 - [Local tape moves, transitions, exact initialization and persistent install](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/UniformKServer.lean#L35-L113)
 - [Encoding, budgets, reachability, output and finite uniform expectation](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/UniformKServer.lean#L115-L197)
