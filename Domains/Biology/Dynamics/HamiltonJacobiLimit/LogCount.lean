@@ -181,6 +181,133 @@ theorem inflow_le (K : ℕ) (b d p : Trait → ℝ) {G : ℝ → ℝ} (hG0 : ∀
           ring_nf
   linarith
 
+/-- A weight vanishing off the events changing the `i`-th count sums against the rates over
+the births, deaths and incoming mutations at `i`. -/
+theorem sum_rate_mul_eq (K : ℕ) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
+    (i : Fin (m : ℕ)) (φ : Event m → ℝ) (hφ0 : ∀ e, tgt e ≠ i → φ e = 0) :
+    ∑ e, eventRate K m b d p G e n * φ e =
+      eventRate K m b d p G (.inl i) n * φ (.inl i) +
+      eventRate K m b d p G (.inr (.inl i)) n * φ (.inr (.inl i)) +
+      ∑ j, eventRate K m b d p G (.inr (.inr (j, i))) n * φ (.inr (.inr (j, i))) := by
+  rw [Fintype.sum_sum_type, Fintype.sum_sum_type, Fintype.sum_prod_type]
+  rw [Finset.sum_eq_single i (fun x _ hx => by rw [hφ0 _ (by simpa [tgt] using hx), mul_zero])
+      (by simp),
+    Finset.sum_eq_single i (fun x _ hx => by rw [hφ0 _ (by simpa [tgt] using hx), mul_zero])
+      (by simp)]
+  rw [Finset.sum_congr rfl fun x _ => Finset.sum_eq_single i
+    (fun y _ hy => by rw [hφ0 _ (by simpa [tgt] using hy), mul_zero]) (by simp)]
+  ring
+
+/-- The generator applied to the log of the `i`-th count. -/
+noncomputable def Lf (K : ℕ) (m : ℕ+) (b d p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
+    (i : Fin (m : ℕ)) : ℝ :=
+  ∑ e, eventRate K m b d p G e n * (Real.log (successor m e n i) - Real.log (n i))
+
+/-- The mutation sum `∑_j p_j h G(·) n_j / n_i`. -/
+noncomputable def mutSum (K : ℕ) (m : ℕ+) (p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
+    (i : Fin (m : ℕ)) : ℝ :=
+  ∑ j, p (trait m j) * spacing m * Real.log K *
+    G (Grid.rep (trait m j - trait m i) * Real.log K) * ((n j : ℝ) / n i)
+
+theorem log_one_add_bounds {u : ℝ} (hu : 0 < u) :
+    u - u ^ 2 ≤ Real.log (1 + u) ∧ Real.log (1 + u) ≤ u := by
+  constructor
+  · have h := Real.one_sub_inv_le_log_of_pos (show 0 < 1 + u by linarith)
+    have : u - u ^ 2 ≤ 1 - (1 + u)⁻¹ := by
+      rw [show 1 - (1 + u)⁻¹ = u / (1 + u) by field_simp; ring, le_div_iff₀ (by linarith)]
+      nlinarith [sq_nonneg u, pow_pos hu 3]
+    linarith
+  · have := Real.log_le_sub_one_of_pos (show 0 < 1 + u by linarith); linarith
+
+theorem log_one_sub_bounds {u : ℝ} (hu : 0 < u) (hu2 : u ≤ 1 / 2) :
+    -u - 2 * u ^ 2 ≤ Real.log (1 - u) ∧ Real.log (1 - u) ≤ -u := by
+  constructor
+  · have h := Real.one_sub_inv_le_log_of_pos (show 0 < 1 - u by linarith)
+    have h1u : 1 - u ≠ 0 := by linarith
+    have : -u - 2 * u ^ 2 ≤ 1 - (1 - u)⁻¹ := by
+      rw [show 1 - (1 - u)⁻¹ = -u / (1 - u) by field_simp; ring, le_div_iff₀ (by linarith)]
+      nlinarith [sq_nonneg u, pow_pos hu 3]
+    linarith
+  · have := Real.log_le_sub_one_of_pos (show 0 < 1 - u by linarith); linarith
+
+/-- **The log-count generator is close to its continuum form.** With nonnegative coefficients
+and `n i ≥ 2`, `|Lf_i - (b_i - d_i + S_i)| ≤ (b_i + 2 d_i + S_i) / n_i`. -/
+theorem abs_Lf_sub_le (K : ℕ) {b d p : Trait → ℝ} {G : ℝ → ℝ} (hb : ∀ x, 0 ≤ b x)
+    (hd : ∀ x, 0 ≤ d x) (hp : ∀ x, 0 ≤ p x) (hG0 : ∀ y, 0 ≤ G y) (hK : 1 ≤ K)
+    (n : Population m) (i : Fin (m : ℕ)) (hn : 2 ≤ n i) :
+    |Lf K m b d p G n i - (b (trait m i) - d (trait m i) + mutSum K m p G n i)| ≤
+      (b (trait m i) + 2 * d (trait m i) + mutSum K m p G n i) / n i := by
+  have hn0 : (0 : ℝ) < n i := by exact_mod_cast (show 0 < n i by omega)
+  have hn2 : (2 : ℝ) ≤ n i := by exact_mod_cast hn
+  set u : ℝ := 1 / n i
+  have hu : 0 < u := by positivity
+  have hu2 : u ≤ 1 / 2 := by
+    simp only [u]; rw [div_le_div_iff₀ hn0 two_pos]; linarith
+  have hlogK : 0 ≤ Real.log K := Real.log_nonneg (by exact_mod_cast hK)
+  have hδ : 0 ≤ spacing m := by unfold spacing; positivity
+  have hsucc : Real.log ((n i + 1 : ℕ) : ℝ) - Real.log (n i) = Real.log (1 + u) := by
+    rw [← Real.log_div (by positivity) hn0.ne']; congr 1; push_cast
+    rw [show u = 1 / n i from rfl]; field_simp
+  have hpred : Real.log ((n i - 1 : ℕ) : ℝ) - Real.log (n i) = Real.log (1 - u) := by
+    have hc : ((n i - 1 : ℕ) : ℝ) = n i - 1 := by rw [Nat.cast_sub (by omega)]; simp
+    rw [← Real.log_div (by rw [hc]; linarith) hn0.ne', hc]; congr 1
+    rw [show u = 1 / n i from rfl]; field_simp
+  have hφ0 : ∀ e : Event m, tgt e ≠ i →
+      Real.log (successor m e n i) - Real.log (n i) = 0 := fun e he => by
+    rw [successor_apply_of_ne e n (Ne.symm he), sub_self]
+  rw [Lf, sum_rate_mul_eq K b d p G n i _ hφ0]
+  simp only [successor, Function.update_self]
+  rw [hsucc, hpred]
+  have hbr : eventRate K m b d p G (.inl i) n = n i * b (trait m i) :=
+    max_eq_right (mul_nonneg (Nat.cast_nonneg _) (hb _))
+  have hdr : eventRate K m b d p G (.inr (.inl i)) n = n i * d (trait m i) :=
+    max_eq_right (mul_nonneg (Nat.cast_nonneg _) (hd _))
+  have hmr : ∀ j, eventRate K m b d p G (.inr (.inr (j, i))) n =
+      n i * (p (trait m j) * spacing m * Real.log K *
+        G (Grid.rep (trait m j - trait m i) * Real.log K) * ((n j : ℝ) / n i)) := fun j => by
+    have hpos : 0 ≤ (n j : ℝ) * p (trait m j) * spacing m * Real.log K *
+        G (Grid.rep (trait m j - trait m i) * Real.log K) :=
+      mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (hp _)) hδ) hlogK)
+        (hG0 _)
+    change max 0 ((n j : ℝ) * p (trait m j) * spacing m * Real.log K *
+      G (Grid.rep (trait m j - trait m i) * Real.log K)) = _
+    rw [max_eq_right hpos]
+    field_simp
+  rw [hbr, hdr, Finset.sum_congr rfl fun j _ => by rw [hmr j], ← Finset.sum_mul,
+    ← Finset.mul_sum]
+  change |n i * b (trait m i) * Real.log (1 + u) + n i * d (trait m i) * Real.log (1 - u) +
+    n i * mutSum K m p G n i * Real.log (1 + u) - _| ≤ _
+  have hS : 0 ≤ mutSum K m p G n i := Finset.sum_nonneg fun j _ =>
+    mul_nonneg (mul_nonneg (mul_nonneg (mul_nonneg (hp _) hδ) hlogK) (hG0 _)) (by positivity)
+  obtain ⟨h1, h2⟩ := log_one_add_bounds hu
+  obtain ⟨h3, h4⟩ := log_one_sub_bounds hu hu2
+  have hnu : (n i : ℝ) * u = 1 := by simp only [u]; field_simp
+  have hnu2 : (n i : ℝ) * u ^ 2 = u := by rw [pow_two, ← mul_assoc, hnu, one_mul]
+  have hL1a : 1 - u ≤ n i * Real.log (1 + u) := by nlinarith [mul_le_mul_of_nonneg_left h1 hn0.le]
+  have hL1b : n i * Real.log (1 + u) ≤ 1 := by nlinarith [mul_le_mul_of_nonneg_left h2 hn0.le]
+  have hL2a : -1 - 2 * u ≤ n i * Real.log (1 - u) := by
+    nlinarith [mul_le_mul_of_nonneg_left h3 hn0.le]
+  have hL2b : n i * Real.log (1 - u) ≤ -1 := by nlinarith [mul_le_mul_of_nonneg_left h4 hn0.le]
+  set L1 := (n i : ℝ) * Real.log (1 + u)
+  set L2 := (n i : ℝ) * Real.log (1 - u)
+  have hX : (n i : ℝ) * b (trait m i) * Real.log (1 + u) + n i * d (trait m i) * Real.log (1 - u) +
+      n i * mutSum K m p G n i * Real.log (1 + u) -
+      (b (trait m i) - d (trait m i) + mutSum K m p G n i) =
+      b (trait m i) * (L1 - 1) + d (trait m i) * (L2 + 1) + mutSum K m p G n i * (L1 - 1) := by
+    simp only [L1, L2]; ring
+  rw [hX, div_eq_mul_one_div _ (n i : ℝ), show (1 : ℝ) / n i = u from rfl, abs_le]
+  have hbi := hb (trait m i)
+  have hdi := hd (trait m i)
+  have e1 := mul_le_mul_of_nonneg_left (show -u ≤ L1 - 1 by linarith) hbi
+  have e2 := mul_le_mul_of_nonneg_left (show L1 - 1 ≤ 0 by linarith) hbi
+  have e3 := mul_le_mul_of_nonneg_left (show -(2 * u) ≤ L2 + 1 by linarith) hdi
+  have e4 := mul_le_mul_of_nonneg_left (show L2 + 1 ≤ 0 by linarith) hdi
+  have e5 := mul_le_mul_of_nonneg_left (show -u ≤ L1 - 1 by linarith) hS
+  have e6 := mul_le_mul_of_nonneg_left (show L1 - 1 ≤ 0 by linarith) hS
+  have hu0 : 0 ≤ (b (trait m i) + 2 * d (trait m i) + mutSum K m p G n i) * u :=
+    mul_nonneg (by linarith) hu.le
+  constructor <;> nlinarith
+
 end LogCount
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
