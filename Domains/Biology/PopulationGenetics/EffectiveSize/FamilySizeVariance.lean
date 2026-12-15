@@ -285,7 +285,7 @@ private theorem exists_gameteContribution_eq (n : Fin N → ℕ) (hn : ∑ i, n 
 /-! ### Wright–Fisher sampling -/
 
 /-- The expectation under the uniform law on a finite type is the average. -/
-private theorem integral_uniformOn_univ {Ω : Type*} [Fintype Ω] [Nonempty Ω] [MeasurableSpace Ω]
+private theorem integral_uniformOn_univ {Ω : Type*} [Fintype Ω] [MeasurableSpace Ω]
     [MeasurableSingletonClass Ω] (g : Ω → ℝ) :
     ∫ x, g x ∂(uniformOn Set.univ) = (∑ x, g x) / Fintype.card Ω := by
   rw [integral_fintype Integrable.of_finite, sum_div]
