@@ -26,3 +26,5 @@ Singular homology and cohomology of spaces and pairs, with coefficients: relativ
 - [Local coefficient systems](local-coefficients.md)
 - [Singular homology with local coefficients](homology-with-local-coefficients.md)
 - [Singular cohomology with local coefficients](cohomology-with-local-coefficients.md)
+- [Directed sets, directed systems and direct limits of abelian groups](direct-limit-abelian-groups.md)
+- [The direct limit of singular homology over a directed family of subspaces containing all compact sets](singular-homology-directed-union.md)
