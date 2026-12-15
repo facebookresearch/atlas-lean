@@ -52,49 +52,52 @@ abbrev NonnegativeRationalCode := ℕ × ℕ
 def NonnegativeRationalCode.value (r : NonnegativeRationalCode) : ℚ :=
   (r.1 : ℚ) / (r.2 + 1 : ℕ)
 
-/-- Effective data used by finite exploration of a countable Markov chain: decidable target
-membership and reachability, a computable finite successor list, and computable rational
-transition probabilities agreeing with the chain.
+/-- Uniform effective data used by finite exploration of a family of countable Markov
+chains: decidable target membership and reachability, a computable finite successor list, and exact
+computable rational transition probabilities agreeing with each chain.
 
 Source: [A. Finkel, S. Haddad, and L. Ye, *About decisiveness of dynamic probabilistic models*
-(§2.2, Algorithm 1)][finkel2023decisiveness]. -/
-structure EffectiveReachabilityData {S AP : Type*} [Countable S] [Primcodable S]
-    (D : DTMC S AP) (A : Set S) where
-  target : S → Bool
+(§2.1, Definition 1; §2.2, Algorithm 1)][finkel2023decisiveness];
+[P. A. Abdulla, N. Ben Henda, and R. Mayr, *Decisive Markov Chains*
+(§7, Algorithm 1)][abdulla2007decisive]. -/
+structure EffectiveReachabilityFamilyData {ι S AP : Type*} [Countable S] [Primcodable ι]
+    [Primcodable S] (D : ι → DTMC S AP) (A : ι → Set S) where
+  target : ι × S → Bool
   target_computable : Computable target
-  mem_target_iff : ∀ s, target s = true ↔ s ∈ A
-  successors : S → List S
+  mem_target_iff : ∀ i s, target (i, s) = true ↔ s ∈ A i
+  successors : ι × S → List S
   successors_computable : Computable successors
-  mem_successors_iff : ∀ s t, t ∈ successors s ↔ 0 < D.transition s t
-  transitionBounds : (S × S) × NonnegativeRationalCode →
-    NonnegativeRationalCode × NonnegativeRationalCode
-  transitionBounds_computable : Computable transitionBounds
-  transitionBounds_spec : ∀ s t ε, 0 < ε.value →
-    let low := (transitionBounds ((s, t), ε)).1.value
-    let up := (transitionBounds ((s, t), ε)).2.value
-    low ≤ up ∧ ENNReal.ofReal (low : ℝ) ≤ D.transition s t ∧
-      D.transition s t ≤ ENNReal.ofReal (up : ℝ) ∧ up - low ≤ ε.value
-  canReach : S → Bool
+  mem_successors_iff : ∀ i s t, t ∈ successors (i, s) ↔ 0 < (D i).transition s t
+  probability : (ι × S) × S → NonnegativeRationalCode
+  probability_computable : Computable probability
+  probability_eq : ∀ i s t,
+    ENNReal.ofReal ((probability ((i, s), t)).value : ℝ) = (D i).transition s t
+  canReach : ι × S → Bool
   canReach_computable : Computable canReach
-  canReach_iff : ∀ s, canReach s = true ↔ Reaches D s A
+  canReach_iff : ∀ i s, canReach (i, s) = true ↔ Reaches (D i) s (A i)
 
-/-- **Finite exploration approximates decisive reachability.** For every positive rational
-precision, an effective Markov chain that is decisive for `s` and `A` has computable rational
-lower and upper bounds on the probability of eventually reaching `A`; their gap is at most the
-requested precision. This is the contract of the breadth-first exploration in Algorithm 1.
+/-- **Uniform finite exploration approximates decisive reachability.** One partial computable
+procedure takes an index for an effective Markov chain, an initial state, and a positive rational
+precision. Whenever that chain is decisive for the indexed target, the procedure terminates with
+rational lower and upper bounds on the probability of eventually reaching the target, with gap at
+most the requested precision. It need not terminate at a non-decisive index.
 
 Source: [A. Finkel, S. Haddad, and L. Ye, *About decisiveness of dynamic probabilistic models*
-(§2.2, Proposition 7 and Algorithm 1)][finkel2023decisiveness]. -/
-def_wanted decisiveReachabilityApproximation {S AP : Type*} [Countable S] [Primcodable S]
-    (D : DTMC S AP) (s : S) (A : Set S) (_effective : EffectiveReachabilityData D A)
-    (_decisive : Decisive D s A) :
-    {approx : NonnegativeRationalCode →
+(§2.2, Proposition 7 and Algorithm 1)][finkel2023decisiveness];
+[P. A. Abdulla, N. Ben Henda, and R. Mayr, *Decisive Markov Chains*
+(§7, Algorithm 1 and Lemmas 7.1–7.2)][abdulla2007decisive]. -/
+def_wanted decisiveReachabilityApproximation {ι S AP : Type*} [Countable S] [Primcodable ι]
+    [Primcodable S] (D : ι → DTMC S AP) (A : ι → Set S)
+    (effective : EffectiveReachabilityFamilyData D A) :
+    {approx : (ι × S) → NonnegativeRationalCode →.
         NonnegativeRationalCode × NonnegativeRationalCode //
-      Computable approx ∧ ∀ ε : NonnegativeRationalCode, 0 < ε.value →
-        let low := (approx ε).1.value
-        let up := (approx ε).2.value
-        low ≤ up ∧ ENNReal.ofReal (low : ℝ) ≤ reachabilityProbability D s A ∧
-          reachabilityProbability D s A ≤ ENNReal.ofReal (up : ℝ) ∧ up - low ≤ ε.value}
+      Partrec₂ approx ∧ ∀ i s ε, Decisive (D i) s (A i) → 0 < ε.value →
+        ∃ bounds, approx (i, s) ε = Part.some bounds ∧
+          let low := bounds.1.value
+          let up := bounds.2.value
+          low ≤ up ∧ ENNReal.ofReal (low : ℝ) ≤ reachabilityProbability (D i) s (A i) ∧
+            reachabilityProbability (D i) s (A i) ≤ ENNReal.ofReal (up : ℝ) ∧
+            up - low ≤ ε.value}
 
 abbrev Counters (d : ℕ) := Fin d → ℕ
 
@@ -124,7 +127,7 @@ values at natural counter vectors are positive integers. The last field is the r
 certificate needed because pCM weights themselves are positive integers.
 
 Source: [A. Finkel, S. Haddad, and L. Ye, *About decisiveness of dynamic probabilistic models*
-(§3, Definition 10)][finkel2023decisiveness]. -/
+(§3, notations after Definition 10)][finkel2023decisiveness]. -/
 structure RationalPolynomialWeight (d : ℕ) where
   coefficients : MvPolynomial (Fin d) ℚ
   coefficients_nonnegative : ∀ e, 0 ≤ coefficients.coeff e
@@ -135,9 +138,9 @@ structure RationalPolynomialWeight (d : ℕ) where
 def weightArgument (d z o : ℕ) (t : Transition z o) (m : Counters d) : ℕ :=
   Encodable.encode (t, List.ofFn m)
 
-/-- Finite weight data; polynomial weights may use natural coefficients or the source's
-nonnegative rational coefficients, and the program certificate guarantees termination and positivity
-on every encoded transition/counter-vector input. -/
+/-- Finite weight data; polynomial weights may use natural coefficients, or nonnegative rational
+coefficients with a positive constant term and positive integer values. The program certificate
+guarantees termination and positivity on every encoded transition/counter-vector input. -/
 inductive WeightData (d z o : ℕ) where
   | static (constants : Transition z o → ℕ+)
   | polynomial (coefficients : Transition z o → PolynomialWeight d)
@@ -227,10 +230,10 @@ def IsNatPolynomial (q d z o : ℕ) (M : Machine q d z o) : Prop :=
 
 /-- The source's polynomial-weight class. Each positive integer weight is the evaluation of a
 multivariate rational polynomial whose coefficients are nonnegative and whose constant term is
-positive. Rational coefficients are needed for examples such as `1 + n * (n + 1) / 2`.
+positive.
 
 Source: [A. Finkel, S. Haddad, and L. Ye, *About decisiveness of dynamic probabilistic models*
-(§3, Definition 10)][finkel2023decisiveness]. -/
+(§3, notations after Definition 10)][finkel2023decisiveness]. -/
 def IsPolynomial (q d z o : ℕ) (M : Machine q d z o) : Prop :=
   ∀ t : Transition z o, ∃ p : MvPolynomial (Fin d) ℚ,
     (∀ e, 0 ≤ p.coeff e) ∧ 0 < p.constantCoeff ∧
