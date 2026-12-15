@@ -57,14 +57,14 @@ def weakCanard (μ z : ℝ) : Plane :=
 `z`-time.
 
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
-((6.6))][berglund2010hunting]. -/
+(equation (6.6))][berglund2010hunting]. -/
 def driftMatrix (μ x : ℝ) : CovarianceMatrix :=
   !![-4 * x, 2; -2 * (μ + 1), 0]
 
 /-- **Normalized diffusion matrix.** The matrix `F⁰`, with slow-to-fast noise ratio `ρ`.
 
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
-((6.6))][berglund2010hunting]. -/
+(equation (6.6))][berglund2010hunting]. -/
 def diffusionMatrix (ρ : ℝ) : CovarianceMatrix :=
   !![Real.sqrt 2, 0; 0, Real.sqrt 2 * ρ]
 
@@ -72,7 +72,7 @@ def diffusionMatrix (ρ : ℝ) : CovarianceMatrix :=
 `μ V' = A(x) V + V A(x)ᵀ + F⁰(F⁰)ᵀ`.
 
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
-((6.8))][berglund2010hunting]. -/
+(equation (6.8))][berglund2010hunting]. -/
 def covarianceRhs (μ ρ x : ℝ) (V : CovarianceMatrix) : CovarianceMatrix :=
   driftMatrix μ x * V + V * (driftMatrix μ x).transpose +
     diffusionMatrix ρ * (diffusionMatrix ρ).transpose
@@ -81,7 +81,7 @@ def covarianceRhs (μ ρ x : ℝ) (V : CovarianceMatrix) : CovarianceMatrix :=
 `[z₀, z₁]`.
 
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
-((6.8))][berglund2010hunting]. -/
+(equation (6.8))][berglund2010hunting]. -/
 def IsCovarianceSolution (μ ρ z₀ z₁ : ℝ) (q : ℝ → Plane)
     (V : ℝ → CovarianceMatrix) : Prop :=
   ∀ z ∈ Set.Icc z₀ z₁, ∀ i j,
@@ -93,8 +93,12 @@ corresponds to `z = z₀`. The stopping time `τ` is its strictly positive maxim
 identities and path continuity are required before `τ`, and the norm tends to infinity as a
 finite lifetime is approached from below.
 
+The maximal lifetime and its blow-up clause are added here: the source assumes global strong
+solutions (§5), which the quadratic drift of (6.5) does not have, and states its results up to
+first-exit times.
+
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
-((6.5) and the exit-time formulation of §6.4)][berglund2010hunting]. -/
+(§6.4 and equation (6.5))][berglund2010hunting]. -/
 def IsWeakCanardDeviation {Ω : Type*} [mΩ : MeasurableSpace Ω]
     (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
     (w : Fin 2 → ℝ≥0 → Ω → ℝ) (μ σ ρ z₀ : ℝ)
@@ -119,14 +123,16 @@ def IsWeakCanardDeviation {Ω : Type*} [mΩ : MeasurableSpace Ω]
 `‖ζ‖² < η² z'` at every coordinate `z'` from `√μ` through `z`.
 
 Source: [N. Berglund, B. Gentz and C. Kuehn, *Hunting French ducks in a noisy environment*
-((6.18))][berglund2010hunting]. -/
+(equation (6.18))][berglund2010hunting]. -/
 def staysInEarlyEscapeTube {Ω : Type*} (z₀ μ η z : ℝ)
     (τ : Ω → WithTop ℝ≥0) (ζ : ℝ≥0 → Ω → Plane) : Set Ω :=
   {ω | ∀ t : ℝ≥0, Real.sqrt μ ≤ z₀ + t → z₀ + t ≤ z →
     (t : WithTop ℝ≥0) < τ ω ∧ ‖ζ t ω‖ ^ 2 < η ^ 2 * (z₀ + t)}
 
 /-- **Covariance growth along the weak primary canard.** Fix `-1 < z₀ < 0` and a noise ratio
-`ρ > 0`. There are positive constants depending on `z₀` and `ρ` such that, uniformly for
+`ρ > 0`. Let `V` solve the covariance equation
+`μ V' = A(-z) V + V A(-z)ᵀ + F⁰(F⁰)ᵀ` along the weak canard on `[z₀, √μ]`, with
+`V(z₀) = 0`. There are positive constants depending on `z₀` and `ρ` such that, uniformly for
 small positive `μ`, both diagonal covariance entries grow like `1 / |z|` on
 `z₀ + K μ |log μ| ≤ z ≤ -√μ` and like `1 / √μ` on `|z| ≤ √μ`. The off-diagonal entries and
 the difference of the diagonal entries remain bounded on `z₀ ≤ z ≤ √μ`. The deterministic
@@ -155,8 +161,10 @@ public theorem_wanted covariance_growth_along_weak_canard
           |V μ z 0 1| ≤ cplus ∧ |V μ z 1 0| ≤ cplus ∧
             |V μ z 1 1 - V μ z 0 0| ≤ cplus
 
-/-- **Local early escape from the weak primary canard.** Fix `ρ > 0`. For every sufficiently
-small tube factor `η > 0`, constants `κ`, `C₀`, `γ₁`, `γ₂`, `μ₀`, and `σ₀` are then chosen.
+/-- **Local early escape from the weak primary canard.** Fix `ρ > 0`, and let the driving
+coordinates be two independent standard `F`-Brownian motions, with `z`-time intensities
+`σ √(2 / μ)` and `ρ σ √(2 / μ)`. For every sufficiently small tube factor `η > 0`, constants
+`κ`, `C₀`, `γ₁`, `γ₂`, `μ₀`, and `σ₀` are then chosen.
 For `0 < μ < μ₀`, `0 < σ < σ₀`, and `z > √μ`, if
 `σ |log σ|^γ₁ ≤ μ^(3/4)`, then a maximal deviation started at zero on the weak canard at
 `z = √μ` stays alive and in the tube `‖ζ‖² < η² z'` for all `√μ ≤ z' ≤ z` with probability
