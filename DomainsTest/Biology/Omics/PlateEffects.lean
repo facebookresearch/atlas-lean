@@ -473,14 +473,7 @@ example
         κ (effects i g (plate g j) ω, bias g j ω) :=
   ⟨h.moment_model, h.count_condLaw⟩
 
-example {Ω G : Type*} {J : G → Type*} {mΩ : MeasurableSpace Ω}
-    (Q : Measure Ω) (bias : ∀ g, J g → Ω → ℝ) :
-    IsCalibratedLibrarySize Q bias bias := by
-  refine ⟨1, by positivity, ?_⟩
-  intro g j
-  simp
-
 example : IndependentCellInformationOverstatement 1 2 3 4 := by
-  exact ⟨by norm_num, by norm_num, by norm_num⟩
+  exact ⟨by norm_num, by norm_num⟩
 
 end DomainsTest.Biology.Omics.PlateEffects
