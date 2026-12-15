@@ -21,9 +21,8 @@ paths with left limits, and its law is invariant under finite permutations of $\
 
 ## Expansion
 
-- Construct coordinates indexed by $(m,q)$, where $m\ge1$ is an integer and $q\ge0$ is rational, and verify the finite-dimensional consistency needed for the Kolmogorov extension theorem using restriction in $m$ and marginalization in $q$.
-- Construct every finite restricted path at real times by right limits along rational times. Prove existence of these limits, right continuity and left limits, and almost-sure agreement with all rational-time coordinates simultaneously.
-- Prove stochastic continuity of the finite chains: for every integer $n\ge1$ and $t\ge0$, the probability that a Kingman $n$-coalescent jumps in $(t,t+h]$ tends to $0$ as $h\downarrow0$. Prove that the right-limit construction has the real-time finite-dimensional distributions of the [finite continuous-time Markov chain path](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-path.md) with [Kingman's partition rate matrix](partition-rate.md).
+- Prove that, for every integer $n\ge1$, a process indexed by the rational times with the finite-dimensional laws of a Kingman $n$-coalescent almost surely has right limits along the rationals at every real time, and that these right limits form a path that is right continuous with left limits and agrees with the process at every rational time.
+- Prove that, for every integer $n\ge1$ and $t\ge0$, the probability that a Kingman $n$-coalescent jumps in $(t,t+h]$ tends to $0$ as $h\downarrow0$.
 - Prove that the law of $(\Pi_t)_{t\ge0}$ is invariant under every permutation of $\mathbb N$ that fixes all but finitely many integers.
 
 ## Sources
