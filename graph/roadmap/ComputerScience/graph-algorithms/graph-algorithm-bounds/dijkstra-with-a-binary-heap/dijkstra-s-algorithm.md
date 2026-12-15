@@ -10,4 +10,4 @@ Let $G = (V, E)$, $c$ and $s$ be as on [Tentative distances and edge relaxation]
 ## Sources
 
 - K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 10.3, pp. 196–197 (scanning a node, and the algorithm in Fig. 10.4).
-- E. W. Dijkstra, "A note on two problems in connexion with graphs", *Numerische Mathematik* 1 (1959), pp. 269–271: Problem 2, p. 270, the original description of the method, for the minimal path between two given nodes $P$ and $Q$, which constructs the minimal paths from $P$ in order of increasing length until $Q$ is reached.
+- E. W. Dijkstra, *A note on two problems in connexion with graphs*, *Numerische Mathematik* 1 (1959), pp. 269–271: Problem 2, p. 270, the original description of the method, for a shortest path from a node $P$ to a node $Q$: it builds the shortest paths from $P$ one at a time, by increasing length, and stops once it reaches $Q$.

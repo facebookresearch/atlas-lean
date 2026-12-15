@@ -9,5 +9,5 @@ Let $G = (V, E)$ and $c$ be as on [Shortest-path distance in a directed graph wi
 ## Sources
 
 - K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 10.1, Exercise 10.2, p. 193 (if a path $pqr$ is a shortest path, then so is $q$).
-- J. Erickson, *Algorithms*, 1st ed., 2019, Sect. 8.1, p. 274: "any subpath of a shortest path is itself a shortest path".
-- E. Demaine, J. Ku and J. Solomon, *Lecture 11: Weighted Shortest Paths*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 2: "Subpaths of shortest paths are shortest paths (or else could splice in a shorter path)".
+- J. Erickson, *Algorithms*, 1st ed., 2019, Sect. 8.1, p. 274, which states the same fact.
+- E. Demaine, J. Ku and J. Solomon, *Lecture 11: Weighted Shortest Paths*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 2, which states the same fact, with the argument that a shorter subpath could otherwise be spliced in.

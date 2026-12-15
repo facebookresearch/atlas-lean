@@ -12,7 +12,7 @@ The page assumes that setting up the initial tentative distances, the parent poi
 
 ## Remarks
 
-The source's claims beyond the statement above. Mehlhorn and Sanders write: "Initializing the arrays d and parent and setting up a priority queue $Q = \{s\}$ takes time $O(n)$." (Sect. 10.3, p. 198). Of the RAM model, they write: "Our default assumption is that integers bounded by a polynomial in the size of the data being processed can be stored in a single cell." (Sect. 2.2, p. 23), and "We may also assume that there are operations which interpret the bits stored in a register as a floating-point number, i.e., a finite-precision approximation of a real number." (Sect. 2.2, p. 24).
+The source's claims beyond the statement above. Mehlhorn and Sanders bound by $O(n)$ the time to give the arrays $d$ and $\mathrm{parent}$ their initial values and to create the queue $Q = \{s\}$ (Sect. 10.3, p. 198). Of the RAM model, they assume by default that one memory cell can hold any integer bounded by a polynomial in the input size (Sect. 2.2, p. 23), and they also allow instructions that treat a register's bit pattern as a floating-point value, that is, a real number held to finite precision (Sect. 2.2, p. 24).
 
 ## Depends on
 
@@ -25,4 +25,4 @@ The source's claims beyond the statement above. Mehlhorn and Sanders write: "Ini
 ## Sources
 
 - K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 10.3, pp. 198–199 (the counts of queue operations and the total execution time $T_{\mathrm{Dijkstra}}$), Sect. 2.2, pp. 23–25 (the RAM model, one time step per instruction), and Sect. 2.1, p. 21 (the $O$ notation).
-- J. Erickson, *Algorithms*, 1st ed., 2019, Sect. 8.6, for the same algorithm: "Lemma 8.4 immediately implies that each vertex is scanned at most once, and thus that each edge is relaxed at most once." (p. 287), and "Altogether Dijkstra performs at most $E$ DecreaseKey operations, and at most $V$ Insert and ExtractMin operations." (p. 288).
+- J. Erickson, *Algorithms*, 1st ed., 2019, Sect. 8.6, for the same algorithm: by Lemma 8.4 no vertex is scanned twice, so no edge is relaxed twice (p. 287), and the algorithm makes at most $E$ calls of DecreaseKey and at most $V$ calls each of Insert and ExtractMin (p. 288).

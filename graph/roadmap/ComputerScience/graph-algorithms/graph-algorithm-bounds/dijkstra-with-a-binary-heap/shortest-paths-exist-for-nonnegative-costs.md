@@ -4,7 +4,7 @@ Let $G = (V, E)$ and $c$ be as on [Shortest-path distance in a directed graph wi
 
 ## Remarks
 
-The source's claims beyond the statement above. Erickson states the general criterion: "To be precise, a shortest path from $s$ to $t$ exists if and only if there is at least one path from $s$ to $t$, but there is no path from $s$ to $t$ that touches a negative cycle." (Sect. 8.2, p. 275).
+The source's claims beyond the statement above. Erickson states the general criterion: $s$ has a shortest path to $t$ exactly when $t$ can be reached from $s$ and no path from $s$ to $t$ meets a negative cycle (Sect. 8.2, p. 275).
 
 ## Depends on
 
@@ -12,5 +12,5 @@ The source's claims beyond the statement above. Erickson states the general crit
 
 ## Sources
 
-- K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 2.9, p. 50 (cycles), Sect. 10.1, pp. 192–193 (negative cycles), and Sect. 10.3, p. 196, opening paragraph (with nonnegative costs there is no negative cycle and shortest paths exist for all nodes reachable from $s$).
+- K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 2.9, p. 50 (cycles), Sect. 10.1, pp. 192–193 (negative cycles), and Sect. 10.3, p. 196, opening paragraph (with nonnegative costs there is no negative cycle, so every node reachable from $s$ has a shortest path).
 - J. Erickson, *Algorithms*, 1st ed., 2019, Sect. 8.2, p. 275.

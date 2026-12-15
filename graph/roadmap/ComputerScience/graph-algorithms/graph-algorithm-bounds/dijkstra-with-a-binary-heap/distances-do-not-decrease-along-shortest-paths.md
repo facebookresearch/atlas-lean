@@ -13,4 +13,4 @@ Let $G = (V, E)$ and $c$ be as on [Shortest-path distance in a directed graph wi
 ## Sources
 
 - K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 10.3, p. 196, second paragraph (along a shortest path the shortest-path distances do not decrease).
-- E. Demaine, J. Ku and J. Solomon, *Lecture 13: Dijkstra's Algorithm*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 1: "Observation 1: If weights non-negative, monotonic distance increase along shortest paths", "i.e., if vertex $u$ appears on a shortest path from $s$ to $v$, then $\delta(s, u) \le \delta(s, v)$".
+- E. Demaine, J. Ku and J. Solomon, *Lecture 13: Dijkstra's Algorithm*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 1, Observation 1: with nonnegative weights, distances grow monotonically along shortest paths, that is, $\delta(s, u) \le \delta(s, v)$ whenever $u$ lies on some shortest $s$–$v$ path.
