@@ -8,17 +8,18 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Logics.FirstOrder.HereditaryUndecidability
 public import Mathlib.ModelTheory.Complexity
 
 /-!
-# Interpretability and hereditary undecidability for classes of structures
+# Theories of classes of structures and their quantifier-alternation fragments
 
 Undecidability travels between theories, and the notions that carry it need the vocabulary of
 classes of structures. This module gives that vocabulary: the theory of a class, its finite
 members, a class holding a theory, and the quantifier-alternation fragments `Σ k` and `Π k` of
 the theory of a class. Nies's hereditary undecidability of a set of sentences is already
-`Cslib.Logic.SentenceFragments.HereditarilyUndecidable`, in the module this one imports.
+`Cslib.Logic.SentenceFragments.HereditarilyUndecidable`, in
+`CSLibExt.Logics.FirstOrder.HereditaryUndecidability`, whose namespace this module shares; no
+declaration here needs it, so it is not imported.
 
 Willard's ordering of theories by uniform interpretability is not here. He takes uniform
 interpretability from Burris and McKenzie and from McKenzie and Valeriote and does not restate
@@ -96,8 +97,7 @@ first-order syntax, not the arithmetical hierarchy on predicates of numbers, whi
 `Cslib.Computability.Decidability.IsSigma`.
 
 Source: A. Nies, "Undecidable fragments of elementary theories", *Algebra Universalis* 35(1),
-1996, Section 1, p. 8: a formula is `Σ k` if it consists of `k` alternating blocks of
-quantifiers
+1996, Section 1, p. 8: a formula is `Σ k` if it consists of `k` alternating blocks of quantifiers
 starting with `∃` followed by a quantifier-free formula. Allowing a block to be empty is this
 module's convention. -/
 inductive IsSigmaFormula {L : Language} {α : Type v} : ℕ → ∀ {n : ℕ}, L.BoundedFormula α n → Prop
@@ -114,8 +114,7 @@ formula is `Π 0`, and a `Π (k + 1)` formula is a block of universal quantifier
 formula, whose block may again be empty.
 
 Source: A. Nies, "Undecidable fragments of elementary theories", *Algebra Universalis* 35(1),
-1996, Section 1, p. 8: a formula is `Π k` if it consists of `k` alternating blocks of
-quantifiers
+1996, Section 1, p. 8: a formula is `Π k` if it consists of `k` alternating blocks of quantifiers
 starting with `∀` followed by a quantifier-free formula. Allowing a block to be empty is this
 module's convention. -/
 inductive IsPiFormula {L : Language} {α : Type v} : ℕ → ∀ {n : ℕ}, L.BoundedFormula α n → Prop
