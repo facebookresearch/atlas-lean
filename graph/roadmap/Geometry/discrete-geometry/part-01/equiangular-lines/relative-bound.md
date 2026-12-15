@@ -11,7 +11,7 @@ $$
 Equality holds precisely when the unit vectors form a tight frame: writing them as columns,
 $\sum_{i=1}^n v_i v_i^{\mathsf T}=(n/d)I_d$, where $I_d$ is the identity matrix.
 
-Source: Igor Balla, [*Equiangular lines via matrix projection*](https://arxiv.org/pdf/2110.15842v5#page=4), §1.2, p. 4, the relative bound and its equality case.
+Source: Igor Balla, [*Equiangular lines via matrix projection*](https://arxiv.org/pdf/2110.15842v5#page=4), Adv. Math. 482 (2025), article 110620, doi:10.1016/j.aim.2025.110620; locators as in arXiv:2110.15842v5: §1.2, p. 4, the relative bound and its equality case.
 
 ## Depends on
 
