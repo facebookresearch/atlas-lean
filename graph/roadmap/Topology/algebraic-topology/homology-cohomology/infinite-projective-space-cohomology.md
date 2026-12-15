@@ -19,7 +19,7 @@ does not allow infinitely many nonzero homogeneous terms.
 
 ## Expansion
 
-Prove that the restriction isomorphisms are compatible with cup products, by comparing products in a skeleton large enough for the degrees of both factors and their product, which gives the graded polynomial ring with the stated restrictions (Hatcher, §3.2, proof of Theorem 3.19).
+Prove that the restriction maps $H^*(\mathbb{CP}^{\infty};\mathbb Z)\to H^*(\mathbb{CP}^n;\mathbb Z)$ preserve cup products (Hatcher, §3.2, proof of Theorem 3.19).
 
 ## Sources
 

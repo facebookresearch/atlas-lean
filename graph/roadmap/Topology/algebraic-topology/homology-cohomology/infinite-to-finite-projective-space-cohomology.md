@@ -13,7 +13,8 @@ Let $n \ge 0$ be an integer and $i$ an integer with $i \le 2n$. With the [CW top
 
 ## Expansion
 
-Prove that restriction $H^i(\mathbb{CP}^{\infty}; \mathbb Z) \to H^i(\mathbb{CP}^n; \mathbb Z)$ is an isomorphism for $i \le 2n$ by comparing the cellular cochain groups of $\mathbb{CP}^n$ and $\mathbb{CP}^{\infty}$ in each such degree (Hatcher, §3.2, proof of Theorem 3.19).
+- Define complex projective space $\mathbb{CP}^n$ and $\mathbb{CP}^\infty$ with their CW structures.
+- Prove that restriction $H^i(\mathbb{CP}^{\infty}; \mathbb Z) \to H^i(\mathbb{CP}^n; \mathbb Z)$ is an isomorphism for $i \le 2n$ (Hatcher, §3.2, proof of Theorem 3.19).
 
 ## Sources
 
