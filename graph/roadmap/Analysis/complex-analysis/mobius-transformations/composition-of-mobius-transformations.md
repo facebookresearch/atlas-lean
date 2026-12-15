@@ -17,7 +17,7 @@ Then $f \circ g$ is a Möbius transformation of $\hat{\mathbb{C}}$, with coeffic
 
 ## Expansion
 
-Prove that $f \circ g$ is the Möbius transformation with coefficient matrix $M_f M_g$.
+Prove that $f \circ g$ is the Möbius transformation with coefficient matrix $M_f M_g$ (Lebl, §1.4, which leaves it to the exercises).
 
 ## Sources
 
