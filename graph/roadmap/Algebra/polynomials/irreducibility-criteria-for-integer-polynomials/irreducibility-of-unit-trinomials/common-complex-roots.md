@@ -2,10 +2,11 @@
 
 Let $f\in\mathbb Z[X]$ be a unit trinomial. Regard $f$ and its mirror $f^\star$ as complex polynomials via the usual coefficient inclusion. If there is no $z\in\mathbb C$ at which both vanish, then $f$ is irreducible in $\mathbb Z[X]$. This is a sufficient condition, not an assertion that every irreducible trinomial passes the test.
 
+For a nonzero polynomial $h$ with least and greatest supported exponents $a,b$, its mirror is $h^\star=\sum_{i\in\operatorname{supp} h} [X^i]h\,X^{a+b-i}$; the mirror of zero is zero.
+
 ## Related results
 
 - [An irreducibility test using common divisors with the mirror](common-divisors.md)
-- [Zeros at inverse units under polynomial reversal](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/reciprocal-zeros.md)
 
 ## Sources
 

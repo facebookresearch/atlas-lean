@@ -2,13 +2,11 @@
 
 Let $R$ be a unital semiring, not necessarily commutative. Fix $0\leq k<m<n$ and $u,v,w\in R$ with $u\neq0$ and $w\neq0$. For $f=uX^k+vX^m+wX^n$, its mirror is
 
+For a nonzero polynomial $h$ with least and greatest supported exponents $a,b$, its mirror is $h^\star=\sum_{i\in\operatorname{supp} h} [X^i]h\,X^{a+b-i}$; the mirror of zero is zero.
+
 $$f^\star=wX^k+vX^{n-m+k}+uX^n.$$
 
 The mirror reflects within the occupied range of exponents rather than starting at exponent zero. The formula does not require the middle coefficient $v$ to be nonzero.
-
-## Related results
-
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md)
 
 ## Sources
 

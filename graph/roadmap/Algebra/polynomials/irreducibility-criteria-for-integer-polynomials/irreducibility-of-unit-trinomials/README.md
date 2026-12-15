@@ -1,30 +1,27 @@
 # Irreducibility of unit trinomials
 
-Three integer coefficients of absolute value one give a sparse polynomial whose factors can be tested against a reflected copy. For a polynomial with a factor of $X$, take care about where the reflection starts: the mirror retains the least supported exponent, whereas the ordinary reversal need not. The final application treats $X^n-X-1$ uniformly, including the boundary case that is not a trinomial.
+A polynomial $f\in\mathbb Z[X]$ is a **unit trinomial** if there are nonnegative integers $k<m<n$ and signs $u,v,w\in\{-1,1\}$ such that
 
-## The three terms and their mirror
+$$f=uX^k+vX^m+wX^n.$$
+
+The first exponent need not be zero. The word “unit” refers to the coefficients, not to invertibility of $f$ in the polynomial ring.
+
+## Idea
+
+For a trinomial, the locations of the three terms matter as well as their unit coefficients. Reflecting its support interchanges the outer exponents and clarifies when reciprocal factors can occur.
+
+Related reading: [Smyth's polynomial](../../../../NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/smyth-polynomial.md), [Size of the Perrin numbers at negative indices](../../../../NumberTheory/linear-recurrences/diophantine-recurrences/perrin-numbers-that-are-perrin-squares/perrin-neg-abs-bounds.md).
+
+## Statements
 
 - [Integer trinomials with unit coefficients](unit-coefficients.md)
-- [Recognizing a unit trinomial from its support](support-test.md)
-- [The mirror of a trinomial keeps its outer exponents](reflected-exponents.md)
-- [Detecting three signed terms in a mirror product](midpoint-test.md)
-
-## Irreducibility tests
-
-- [An irreducibility test using common divisors with the mirror](common-divisors.md)
-- [An irreducibility test using common complex roots with the mirror](common-complex-roots.md)
-
-## The Selmer family
-
-- [Irreducibility of the Selmer family over the integers](selmer-over-the-integers.md)
-- [Irreducibility of the Selmer family over the rationals](selmer-over-the-rationals.md)
-
-## Related results
-
-- [Reversing the coefficients of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/c7fa5a11d4c34625bbbbfd0a03c5458f5d6c2782/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/reversal-and-reciprocal-polynomials/coefficient-reversal.md), for reversal through the top degree.
-- [Smyth's polynomial](../../../../NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/smyth-polynomial.md) and [Smyth's theorem for nonreciprocal polynomials](../../../../NumberTheory/heights-mahler-measure/lehmer-s-mahler-measure-problem/smyth1971-nonreciprocal-wanted.md), for the cubic member in the study of Mahler measure.
-- [Discriminants of power bases](https://github.com/facebookresearch/atlas-lean/blob/49b7f1874ec7f41e67cf7b1af9ed734d99a0ec5a/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/discriminants-of-power-bases/README.md), for the power-basis discriminant example involving that cubic.
-- [Size of the Perrin numbers at negative indices](../../../../NumberTheory/linear-recurrences/diophantine-recurrences/perrin-numbers-that-are-perrin-squares/perrin-neg-abs-bounds.md), for a recurrence involving its real root.
+- [Recognizing a unit trinomial from its support](support-test.md) — characterizes a unit trinomial by its support and coefficients.
+- [The mirror of a trinomial keeps its outer exponents](reflected-exponents.md) — locates the three terms after reflection.
+- [Detecting three signed terms in a mirror product](midpoint-test.md) — detects the symmetric placement of the middle exponent.
+- [An irreducibility test using common divisors with the mirror](common-divisors.md) — turns a common-divisor obstruction into an irreducibility test.
+- [An irreducibility test using common complex roots with the mirror](common-complex-roots.md) — gives a sufficient test using roots over the complex numbers.
+- [Irreducibility of the Selmer family over the integers](selmer-over-the-integers.md) — applies the criterion to the Selmer family over the integers.
+- [Irreducibility of the Selmer family over the rationals](selmer-over-the-rationals.md) — transfers the conclusion for the same family to the rationals.
 
 ## Sources
 

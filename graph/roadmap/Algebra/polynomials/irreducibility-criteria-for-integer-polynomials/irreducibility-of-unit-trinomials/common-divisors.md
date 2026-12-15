@@ -2,6 +2,8 @@
 
 Let $f\in\mathbb Z[X]$ be a unit trinomial, and let $f^\star$ be its mirror. If every polynomial in $\mathbb Z[X]$ dividing both $f$ and $f^\star$ is a unit of $\mathbb Z[X]$, then $f$ is irreducible in $\mathbb Z[X]$. The assumption concerns common factors of the two polynomials; it is not a requirement to exhibit a Bézout identity over $\mathbb Z[X]$.
 
+For a nonzero polynomial $h$ with least and greatest supported exponents $a,b$, its mirror is $h^\star=\sum_{i\in\operatorname{supp} h} [X^i]h\,X^{a+b-i}$; the mirror of zero is zero.
+
 ## Related results
 
 - [Integer trinomials with unit coefficients](unit-coefficients.md)

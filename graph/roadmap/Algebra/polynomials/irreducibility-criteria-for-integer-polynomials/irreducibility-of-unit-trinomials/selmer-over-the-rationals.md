@@ -5,7 +5,6 @@ For $n\in\mathbb N$ with $n\ne1$, the polynomial $X^n-X-1$ is irreducible in $\m
 ## Related results
 
 - [Irreducibility of the Selmer family over the integers](selmer-over-the-integers.md)
-- [Discriminants of power bases](https://github.com/facebookresearch/atlas-lean/blob/49b7f1874ec7f41e67cf7b1af9ed734d99a0ec5a/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/discriminants-of-power-bases/README.md)
 
 ## Sources
 
