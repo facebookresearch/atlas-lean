@@ -55,11 +55,12 @@ paper's variant with fixed positive class proportions, its hidden Markov model r
 whose treatment of the initial distribution is not reproduced here), and its results for random
 graph mixtures and nonparametric mixtures (Theorems 7-9) are not stated.
 
-The proof formalizes the permutation-lemma route: contraction matrices and Sylvester's rank
-inequality verify the permutation lemma separately for each factor; separating functionals then
-show that the three permutations agree and that the three row scalings multiply to one. It uses
-the upper-bound and row-independence components of each exact Kruskal-rank hypothesis; the
-final dependence witness remains in `IsKruskalRank` because the source defines the rank exactly.
+The proof formalizes Landsberg's permutation-lemma route: contraction matrices and Sylvester's
+rank inequality verify the permutation lemma separately for each factor; separating functionals
+then show that the three permutations agree and that the three row scalings multiply to one.
+Rhodes is used only as an independent source for the theorem statement. The proof uses the
+upper-bound and row-independence components of each exact Kruskal-rank hypothesis; the final
+dependence witness remains in `IsKruskalRank` because the source defines the rank exactly.
 
 ## References
 
@@ -371,7 +372,6 @@ private theorem permutation_lemma [FiniteDimensional K E] [Finite ι] (c c' : ι
   rw [← ha i, smul_smul, inv_mul_cancel₀ (ha0 i), one_smul]
 
 end KruskalPermutation
-
 
 open Matrix
 
@@ -884,7 +884,9 @@ theorem kruskal_theorem {κ₁ κ₂ κ₃ : ℕ} (M₁ : Fin r → Fin κ₁ �
 
 /-- **Parameters of a finite latent-class model.** A point of `M(r; k₁, …, kₚ)` consists of
 nonnegative class proportions `π` summing to one and, for every observed variable `j`, a matrix
-`M j` whose `r` nonnegative rows of length `k j` each sum to one.
+`M j` whose `r` nonnegative rows of length `k j` each sum to one. Allman–Matias–Rhodes take the
+class proportions in `(0, 1)^r`; this structure permits zero proportions while retaining
+normalization.
 
 Source: [E. S. Allman, C. Matias and J. A. Rhodes, *Identifiability of parameters in latent
 structure models with many observed variables* (§3, (1), pp. 9–10)][allman2009identifiability]. -/
@@ -913,9 +915,7 @@ noncomputable def joint (P : LatentClassParams r p k) (x : (j : Fin p) → Fin (
 /-- **Coordinates of a latent-class parameter.** This function records the `r` class proportions
 and every conditional probability `P.M j i u` in one real-valued coordinate family.
 
-Source: derived here from the parameterization in [E. S. Allman, C. Matias and J. A. Rhodes,
-*Identifiability of parameters in latent structure models with many observed variables* (§3,
-pp. 9–10)][allman2009identifiability]. -/
+Source: introduced here. -/
 def coords (P : LatentClassParams r p k) : Fin r ⊕ (Σ j : Fin p, Fin r × Fin (k j)) → ℝ :=
   Sum.elim P.π fun e => P.M e.1 e.2.1 e.2.2
 
@@ -924,7 +924,7 @@ def coords (P : LatentClassParams r p k) : Fin r ⊕ (Σ j : Fin p, Fin r × Fin
 `P'.π i = P.π (σ i)` and `P'.M j i u = P.M j (σ i) u` for all `i`, `j`, and `u`.
 
 Source: [E. S. Allman, C. Matias and J. A. Rhodes, *Identifiability of parameters in latent
-structure models with many observed variables* (§§2–3, pp. 3–10)][allman2009identifiability]. -/
+structure models with many observed variables* (§2, p. 3; §3, p. 10)][allman2009identifiability]. -/
 def IsIdentifiableAt (P : LatentClassParams r p k) : Prop :=
   ∀ P' : LatentClassParams r p k, P'.joint = P.joint →
     ∃ σ : Equiv.Perm (Fin r), ∀ i, P'.π i = P.π (σ i) ∧ ∀ j u, P'.M j i u = P.M j (σ i) u
