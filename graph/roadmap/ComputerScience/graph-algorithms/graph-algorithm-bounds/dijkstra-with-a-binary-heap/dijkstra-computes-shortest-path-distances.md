@@ -4,7 +4,7 @@ Let $G = (V, E)$, $c$ and $s$ be as on [Dijkstra's algorithm for nonnegative edg
 
 ## Remarks
 
-The source's claims beyond the statement above. Mehlhorn and Sanders write: "Theorem 10.5. Dijkstra's algorithm solves the single-source shortest-path problem for graphs with nonnegative edge costs." (Sect. 10.3, p. 196).
+The source's claims beyond the statement above. Mehlhorn and Sanders' Theorem 10.5 asserts that, when no edge cost is negative, the algorithm gives a solution to the single-source shortest-path problem (Sect. 10.3, p. 196).
 
 ## Depends on
 
@@ -21,4 +21,4 @@ The source's claims beyond the statement above. Mehlhorn and Sanders write: "The
 
 - K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 10.3, Theorem 10.5, p. 196, and its proof, pp. 197–198.
 - J. Erickson, *Algorithms*, 1st ed., 2019, Sect. 8.6, Theorem 8.5 and its proof, pp. 287–288.
-- E. Demaine, J. Ku and J. Solomon, *Lecture 13: Dijkstra's Algorithm*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 3, for the version that starts with every vertex in the queue (p. 2): "Claim: At end of Dijkstra's algorithm, $d(s, v) = \delta(s, v)$ for all $v \in V$".
+- E. Demaine, J. Ku and J. Solomon, *Lecture 13: Dijkstra's Algorithm*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 3, for the version that starts with every vertex in the queue (p. 2): the claim that, once the algorithm has finished, $d(s, v) = \delta(s, v)$ holds for every vertex $v$.

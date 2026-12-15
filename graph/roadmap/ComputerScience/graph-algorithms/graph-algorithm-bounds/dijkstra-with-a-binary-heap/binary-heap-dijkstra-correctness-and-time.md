@@ -6,7 +6,7 @@ The page assumes, as [Queue operations and running time of Dijkstra's algorithm 
 
 ## Remarks
 
-The source's claims beyond the statement above. Erickson states the bound in another form: "Thus, if we implement the underlying priority queue using a standard binary heap, which supports each operation in $O(\log V)$ time, Dijkstra runs in $O(E \log V)$ time." (p. 288). Of the RAM model, Mehlhorn and Sanders write: "Our default assumption is that integers bounded by a polynomial in the size of the data being processed can be stored in a single cell." (Sect. 2.2, p. 23), and "We may also assume that there are operations which interpret the bits stored in a register as a floating-point number, i.e., a finite-precision approximation of a real number." (Sect. 2.2, p. 24).
+The source's claims beyond the statement above. Erickson states the bound in another form: with a standard binary heap as the priority queue, whose operations each take $O(\log V)$ time, the algorithm runs in time $O(E \log V)$ (p. 288). Of the RAM model, Mehlhorn and Sanders assume by default that one memory cell can hold any integer bounded by a polynomial in the input size (Sect. 2.2, p. 23), and they also allow instructions that treat a register's bit pattern as a floating-point value, that is, a real number held to finite precision (Sect. 2.2, p. 24).
 
 ## Depends on
 

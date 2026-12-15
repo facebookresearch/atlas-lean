@@ -8,4 +8,4 @@ $$
 
 ## Sources
 
-- K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 2.9, pp. 49–50 (directed graphs, edge costs, paths, the convention $n = |V|$ and $m = |E|$, no self-loops unless mentioned), and Sect. 10.1, pp. 192–193 (the cost of a path, shortest paths and the shortest-path distance $\mu(s, v)$).
+- K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 2.9, pp. 49–50 (directed graphs, edge costs, paths, the notation $n = |V|$, $m = |E|$, no self-loops unless mentioned), and Sect. 10.1, pp. 192–193 (the cost of a path, shortest paths and the shortest-path distance $\mu(s, v)$).

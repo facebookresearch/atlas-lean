@@ -17,4 +17,4 @@ Let $G = (V, E)$, $c$ and $s$ be as on [Dijkstra's algorithm for nonnegative edg
 ## Sources
 
 - K. Mehlhorn and P. Sanders, *Algorithms and Data Structures: The Basic Toolbox*, Springer, 2008: Sect. 10.3, proof of Theorem 10.5, second step, pp. 197–198, and the comment at deleteMin in Fig. 10.6, p. 198.
-- E. Demaine, J. Ku and J. Solomon, *Lecture 13: Dijkstra's Algorithm*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 3, for the version that starts with every vertex in the queue (p. 2): the proof of the correctness claim shows "$d(s, v) = \delta(s, v)$ when vertex $v$ is removed from $Q$", by induction on the order of removal.
+- E. Demaine, J. Ku and J. Solomon, *Lecture 13: Dijkstra's Algorithm*, lecture notes, 6.006 Introduction to Algorithms, Massachusetts Institute of Technology, Spring 2020, p. 3, for the version that starts with every vertex in the queue (p. 2): the proof of the correctness claim shows, by induction on the order of removal from $Q$, that each vertex $v$ satisfies $d(s, v) = \delta(s, v)$ as soon as it is removed.
