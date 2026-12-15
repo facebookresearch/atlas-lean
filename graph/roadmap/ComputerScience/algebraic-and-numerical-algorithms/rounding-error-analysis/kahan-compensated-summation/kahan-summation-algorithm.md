@@ -14,7 +14,7 @@ The page assumes that the summands are binary floating-point numbers with $p$-bi
 
 ## Remarks
 
-The source's claims beyond the statement above. Goldberg calls an operation exactly rounded when its result is the exact result rounded to the nearest floating-point number, and uses round to even from Section 1.5 on (p. 13). His floating-point formats have a general base $\beta$, always taken to be even, and a precision $p$ (Section 1.1, p. 6). The page adds base 2, the unbounded exponent range and that the summands are floating-point numbers; Theorem 8 states none of them.
+The source's claims beyond the statement above. Goldberg calls an operation exactly rounded when it returns the floating-point number closest to its exact result, and uses round to even from Section 1.5 on (p. 13). His floating-point formats have a precision $p$ and a general base $\beta$, which he always takes even (Section 1.1, p. 6). The page adds base 2, the unbounded exponent range and that the summands are floating-point numbers; Theorem 8 states none of them.
 
 ## Depends on
 
