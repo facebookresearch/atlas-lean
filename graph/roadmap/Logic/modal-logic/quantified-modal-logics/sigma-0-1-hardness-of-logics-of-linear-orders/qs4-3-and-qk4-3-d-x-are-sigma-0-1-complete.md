@@ -4,9 +4,7 @@ Let $\mathbf{QS4.3}$ and $\mathbf{QK4.3.D.X}$ be the [quantified modal logics](.
 
 ## Remarks
 
-The source states: "Corollary 5.4 The logics $\mathbf{QS4.3}$ and $\mathbf{QK4.3.D.X}$ are $\Sigma^0_1$-complete in languages with two individual variables, one monadic predicate letter and one proposition letter." (p. 21). It defines: "For a propositional modal logic $L$, denote by $\mathbf{Q}L$ the minimal predicate modal logic containing $\mathbf{QCl} \cup L$." (p. 21). The page reads hardness with many-one reductions, as for [Theorem 5.2](satisfiability-is-pi-0-1-hard-over-linear-orders.md).
-
-The source's claims beyond the statement above. "Thus, $\mathbf{L} (\mathbb{Q}, \leqslant)$ and $\mathbf{L} (\mathbb{Q}, <)$ are $\Sigma^0_1$-complete in languages with two individual variables, one monadic predicate letter and one proposition letter." (p. 21). It rests this on the identities "$\mathbf{QS4.3} = \mathbf{L} (\mathbb{Q}, \leqslant)$ and $\mathbf{QK4.3.D.X} = \mathbf{L} (\mathbb{Q}, <)$" (p. 21), which it attributes to G. Corsi, *Notre Dame Journal of Formal Logic* 34(2):263–283, 1993.
+The source's claims beyond the statement above. The source infers that $\mathbf{L}(\mathbb{Q}, \leq)$ and $\mathbf{L}(\mathbb{Q}, <)$ are $\Sigma^0_1$-complete in the same restricted language (p. 21). This rests on the identities $\mathbf{QS4.3} = \mathbf{L}(\mathbb{Q}, \leq)$ and $\mathbf{QK4.3.D.X} = \mathbf{L}(\mathbb{Q}, <)$, which it calls well known and credits to G. Corsi, *Notre Dame Journal of Formal Logic* 34(2):263–283, 1993 (p. 21). The page reads hardness with many-one reductions, as for [Theorem 5.2](satisfiability-is-pi-0-1-hard-over-linear-orders.md).
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # Σ⁰₁-hardness of first-order modal logics of linear orders
 
-Rybakov and Shkatov state that the first-order modal logics of the rationals and of the reals, ordered by $\leq$ or by $<$, with expanding or with constant domains, are $\Sigma^0_1$-hard already in the language with two individual variables, one monadic predicate letter and one proposition letter, and that the finitely axiomatizable logics $\mathbf{QS4.3}$, $\mathbf{QK4.3.D.X}$ and $\mathbf{QK4.3}$ are $\Sigma^0_1$-complete in that language.
+Rybakov and Shkatov state that the first-order modal logics of the rationals and of the reals, ordered by $\leq$ or by $<$, with expanding or with constant domains, are $\Sigma^0_1$-hard already in a language with only two individual variables, one monadic letter and one proposition letter, and that the finitely axiomatizable logics $\mathbf{QS4.3}$, $\mathbf{QK4.3.D.X}$ and $\mathbf{QK4.3}$ are $\Sigma^0_1$-complete in that language.
 
 - [The two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md)
 - [The modal logic S4.3](s4-3.md)
