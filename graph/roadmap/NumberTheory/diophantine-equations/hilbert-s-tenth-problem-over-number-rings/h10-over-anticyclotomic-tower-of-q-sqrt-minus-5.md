@@ -27,8 +27,10 @@ Conventions: the fields $K_n$ for $n > 0$ are totally imaginary, not abelian ove
 
 ## Expansion
 
-- Prove that for an imaginary quadratic field $K$ and an odd prime $p$ split in $K$, the conditions on the pair of $p$-congruent elliptic curves $E_1$ and $E_2$ in Theorem 1.4 imply a negative answer to Hilbert's tenth problem over $\mathcal{O}_{K_n}$ for every $n \ge 0$ (Ray and Weston, Section 4).
-- Prove that the curves $56b1$ and $392c1$ over $\mathbb{Q}(\sqrt{-5})$ with $p = 3$ satisfy the conditions of Theorem 1.4 (verified by computer in Ray and Weston, Section 5).
+- Prove that the elliptic curve $392c1$ over $K = \mathbb{Q}(\sqrt{-5})$, with $p = 3$, satisfies the hypotheses of the [lambda-invariant criterion](lambda-invariant-criterion-anticyclotomic-h10.md): good ordinary reduction at the primes above $3$, a $\Lambda$-cotorsion Selmer group over the anticyclotomic $\mathbb{Z}_3$-extension with $\mu$-invariant $0$, positive rank over $K$, and $\lambda$-invariant equal to that rank (Ray and Weston, proof of Theorem 1.5).
+- Prove that if an elliptic curve $E$ over $K$ satisfies the hypotheses of the [lambda-invariant criterion](lambda-invariant-criterion-anticyclotomic-h10.md), then $\operatorname{rank} E(K_n) = \operatorname{rank} E(K)$ for every $n \ge 0$ (Ray and Weston, proof of Theorem 4.1).
+- Prove that $\mathbb{Z}$ is Diophantine over $\mathcal{O}_K$ when $K$ is imaginary quadratic (used without proof in Ray and Weston, proof of Theorem 4.1, citing Denef).
+- Prove that if $F \subseteq L$ are number fields such that $\mathcal{O}_F$ is Diophantine over $\mathcal{O}_L$ and $\mathbb{Z}$ is Diophantine over $\mathcal{O}_F$, then $\mathbb{Z}$ is Diophantine over $\mathcal{O}_L$ (used without proof in Ray and Weston, Section 2.2, citing Shlapentokh).
 
 ## Sources
 
