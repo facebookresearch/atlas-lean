@@ -21,7 +21,7 @@ can be written as $G=\gamma v$ with $\gamma\in\mathbb C\setminus\{0\}$ and $v\in
 
 ## Proof outline
 
-A minimal point is a point where $A/H$ is not holomorphic, so $H(w)=0$. If $\nabla H(w)=0$ then $G=0$, which is $1\cdot 0$. Otherwise the tangent spaces at $w$ of $\{H=0\}$ and of $T_{\ell(w)}$ do not together span $\mathbb C^n$, so $G=\gamma v$ with $v$ real. If $G\ne 0$ then $v\ne 0$, and the hyperplane through $\ell(w)$ with normal $v$ supports $\overline U$. For an outward $v$, $-v\cdot u\ge -v\cdot\ell(w)$ on $U$, and $\ell(w)$ lies in the closure of $U$ since $w$ lies on the boundary of $\ell^{-1}(U)$, so the infimum is $-v\cdot\ell(w)$.
+A minimal point is a point where $A/H$ is not holomorphic, so $H(w)=0$. If $\nabla H(w)=0$ then $G=0$, which is $1\cdot 0$. Otherwise the subspaces $K$ and $L$ of [Tangent spaces at a smooth minimal point](tangent-spaces-at-a-smooth-minimal-point.md) do not together span $\mathbb C^n$, so $G=\gamma v$ with $v$ real by [A real direction for the logarithmic gradient](real-direction-of-the-log-gradient.md). If $G\ne 0$ then $v\ne 0$, and the hyperplane through $\ell(w)$ with normal $v$ supports $\overline U$. For an outward $v$, $-v\cdot u\ge -v\cdot\ell(w)$ on $U$, and $\ell(w)$ lies in the closure of $U$ since $w$ lies on the boundary of $\ell^{-1}(U)$, so the infimum is $-v\cdot\ell(w)$.
 
 ## Sources
 

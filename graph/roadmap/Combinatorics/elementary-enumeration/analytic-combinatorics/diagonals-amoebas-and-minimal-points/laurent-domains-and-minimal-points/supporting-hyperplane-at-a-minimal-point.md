@@ -11,6 +11,7 @@ Let $A,H$ be real polynomials in $n\ge 1$ variables, relatively prime when viewe
 ## Proof depends on
 
 - [Logarithmic convexity of Laurent convergence](log-convex-laurent-convergence.md)
+- [Nonremovable singularities of a reduced rational function](singular-locus-of-reduced-rational-function.md)
 
 ## Expansion
 
