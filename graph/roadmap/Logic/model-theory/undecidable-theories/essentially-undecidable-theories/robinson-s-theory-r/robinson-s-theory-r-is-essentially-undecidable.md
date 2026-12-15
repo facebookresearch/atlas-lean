@@ -6,7 +6,7 @@ The page assumes that the terms and formulas of the language of arithmetic are c
 
 ## Remarks
 
-Kurahashi and Visser state: "It was proved in [15] that the original R is essentially undecidable, that is, every consistent extension of R is undecidable." (p. 290), and Murwanashyaka, Pakhomov and Visser: "Salient examples of essentially undecidable theories are R and Q. See [13]." (p. 1161), where [15] and [13] are Tarski, Mostowski and Robinson, *Undecidable Theories*. Jeřábek describes the route of that book: "The primary reason for discussing representability of recursive functions in [12] is that it implies essential undecidability." (p. 7). The sources fix no coding; the page adds it.
+The source's claims beyond the statement above. Kurahashi and Visser credit Tarski, Mostowski and Robinson, *Undecidable Theories*, with proving the essential undecidability of the original R, that is, the undecidability of all its consistent extensions (p. 290), and Murwanashyaka, Pakhomov and Visser cite R and Q, with a reference to the same book, as prime instances of essential undecidability (p. 1161). Jeřábek notes that the book discusses representability of recursive functions chiefly because it implies essential undecidability (p. 7). The sources fix no coding; the page adds it.
 
 ## Depends on
 
@@ -20,7 +20,7 @@ Kurahashi and Visser state: "It was proved in [15] that the original R is essent
 ## Proof depends on
 
 - [Every total recursive function is represented in Robinson's theory R](recursive-functions-are-represented-in-r.md)
-- [A predicate is represented when its characteristic function is](predicate-represented-through-its-characteristic-function.md)
+- [A decidable predicate is represented when its characteristic function is](predicate-represented-through-its-characteristic-function.md)
 - [A theory that represents every recursive set of naturals is essentially undecidable](representing-every-recursive-set-gives-essential-undecidability.md)
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
 - [A set is decidable iff its characteristic function is partial recursive](../../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)

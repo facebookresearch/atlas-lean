@@ -6,7 +6,7 @@ The page assumes that the sentences of $L$ are coded by natural numbers through 
 
 ## Remarks
 
-Murwanashyaka, Pakhomov and Visser define: "A theory is essentially undecidable iff all its consistent extensions in the same language are undecidable." (p. 1161). Jeřábek describes "essential undecidability, meaning that all consistent extensions of the theory are undecidable. This notion was isolated by Tarski, Mostowski, and Robinson [12]." (p. 1), where [12] is *Undecidable Theories*, and takes "A theory is a deductively closed set of sentences in a particular language." with "We will often consider theories specified by a set of axioms, in which case the theory is taken to be their deductive closure" (p. 3). The page reads a set of sentences through its theorems, as the second source does. Neither source fixes a coding of sentences; the page adds it.
+The source's claims beyond the statement above. Murwanashyaka, Pakhomov and Visser give this definition, with the extensions taken in the language of the theory (p. 1161). Jeřábek describes essential undecidability likewise, as undecidability of every consistent extension, and credits the notion to Tarski, Mostowski and Robinson, *Undecidable Theories* (p. 1). He takes theories to be sets of sentences of a fixed language that are closed under deduction, a theory presented by axioms standing for the deductive closure of its axioms (p. 3). The page reads a set of sentences through its theorems, as the second source does. Neither source fixes a coding of sentences; the page adds it.
 
 ## Depends on
 

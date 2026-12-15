@@ -8,7 +8,7 @@ in which $y$ is free, whenever $n_0, \dots, n_{k-1}, m \in \mathbb N$ are such t
 
 ## Remarks
 
-The source defines: "A partial recursive function (prf) $F : \mathbb N^k \rightharpoonup \mathbb N$ is *represented* w.r.t. $\sigma$ by a formula $\varphi(\overline x, y)$ if $T \vdash \varphi(\underline{n_0}, \dots, \underline{n_{k-1}}, y) \leftrightarrow y = \underline m$ whenever $n_0, \dots, n_{k-1}, m \in \mathbb N$ are such that $F(\overline n) = m$." (Definition 2.2, p. 6), and notes: "Definition 2.2 formally makes sense for representation of *arbitrary* predicates or partial functions in $T$." (p. 7). The page states the definition for every partial function, as the second sentence allows. On the original source the paper says: "In fact, [12] only considers representation of total recursive functions (trf), but it can be obviously generalized to partial functions in the indicated fashion." (p. 6), and, in a footnote, "In the terminology of [12], *definable*." (p. 6), where [12] is Tarski, Mostowski and Robinson, *Undecidable Theories*.
+The source's claims beyond the statement above. The source gives the definition for partial recursive functions (Definition 2.2, p. 6) and remarks that, formally, Definition 2.2 makes sense for arbitrary predicates and partial functions (p. 7); the page states the definition for every partial function, as that remark allows. On the original source the paper notes that Tarski, Mostowski and Robinson, *Undecidable Theories*, treat only total recursive functions, and that the notion clearly extends to partial functions in this way (p. 6); in a footnote it records that their term for representable is *definable* (p. 6).
 
 ## Depends on
 

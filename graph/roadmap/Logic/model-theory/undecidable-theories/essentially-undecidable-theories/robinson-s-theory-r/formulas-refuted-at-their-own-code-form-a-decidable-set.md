@@ -10,7 +10,7 @@ The page assumes that the terms and formulas of $L$ are coded by natural numbers
 
 ## Remarks
 
-The source's proof of its Proposition 2.3, for a theory $T$ with a recursive sequence of numerals, opens: "Let $S \supseteq T$ be decidable. This makes the predicate $P(n) \iff n$ is the Gödel number of a formula $\varphi(x)$ s.t. $S \vdash \neg\varphi(\underline n)$ recursive" (p. 7), and the paper calls the sequence recursive in the sense "A desirable condition that we did not include in the definition is that the sequence of numerals $\sigma$ be *recursive*: that is, we can compute the term $\underline n$ on input $n$." (p. 7). The source fixes no coding; the page adds it, and reads computing the term $t_n$ as computing its code, and a recursive predicate as one decidable by a multi-stack machine.
+The source's claims beyond the statement above. The source states this as the first step of its proof of Proposition 2.3, for a theory $T$ with a recursive sequence of numerals (p. 7). It calls a sequence of numerals recursive when the term $\underline n$ can be computed from $n$, and mentions this as a desirable condition that its definition leaves out (p. 7). The source fixes no coding; the page adds it, and reads computing the term $t_n$ as computing its code, and a recursive predicate as one decidable by a multi-stack machine.
 
 ## Depends on
 
