@@ -26,10 +26,8 @@ degree `s`. These are the ingredients of a local degree for maps `ℝˢ → ℝ�
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1,
-  pp. 118–119 (maps of pairs and homotopy invariance). Page numbers here are those of that
-  edition.
+* [A. Hatcher, *Algebraic Topology* (§2.1, Proposition 2.19, p. 118)][hatcher2022online]
+* [A. Hatcher, *Algebraic Topology* (§2.1, proof of Theorem 2.26, p. 126)][hatcher2022online]
 -/
 
 @[expose] public section
@@ -38,7 +36,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Set Topology AlgebraicTopology
 
-namespace GlobalDeterminantCriterion
+namespace LocalDegree
 
 variable {s : ℕ}
 
@@ -252,4 +250,4 @@ theorem isIso_Hs_map_ballIncl (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0
     (s : ℤ) (ballIncl p hR)
   exact (NatIso.isIso_map_iff (intIso s) _).1 this
 
-end GlobalDeterminantCriterion
+end LocalDegree

@@ -27,9 +27,9 @@ Jacobian determinant of `classField`. A nonzero `det M(x)` makes `x` nondegenera
 
 ## References
 
-* C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, "Identifying parameter regions for
-  multistationarity", PLoS Computational Biology 13 (2017) e1005751, arXiv:1608.03993, main
-  text, the definition of `φ_c` and `M(x)` before Theorem 1.
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (main text, Eq. (6) and the definition of `M(x)` before Theorem
+  1)][conradi2017multistationarity]
 -/
 
 @[expose] public section

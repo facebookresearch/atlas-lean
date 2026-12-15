@@ -25,9 +25,10 @@ nonnegative orthant, and two trajectories from the same point agree.
 
 ## References
 
-* C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, "Identifying parameter regions for
-  multistationarity", PLoS Computational Biology 13 (2017) e1005751, arXiv:1608.03993,
-  Supporting Information, condition (22), which makes the nonnegative orthant forward invariant.
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (Supporting Information, §3.1, (22) and (23))][conradi2017multistationarity]:
+  under condition (22) on the
+  rates the nonnegative orthant is forward invariant, which the source cites from another work.
 -/
 
 @[expose] public section

@@ -25,10 +25,8 @@ generator; by additivity it is the number of zeros times one common local contri
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.2,
-  Proposition 2.30 and its proof, pp. 136–137 (local degrees). Page numbers here are those of
-  that edition.
+* [A. Hatcher, *Algebraic Topology* (§2.2, Proposition 2.30 and its proof, p.
+  136)][hatcher2022online]
 -/
 
 @[expose] public section
@@ -37,7 +35,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Set Topology AlgebraicTopology Metric
 
-namespace GlobalDeterminantCriterion
+namespace LocalDegree
 
 variable {s : ℕ}
 
@@ -248,8 +246,8 @@ theorem continuous_blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ 
 the localization of `J` at `z` and the map `y ↦ A (y - z)` induce the same map
 `H_s(ℝˢ, ℝˢ ∖ {z}) → H_s(ℝˢ, ℝˢ ∖ {0})`.
 
-Source: A. Hatcher, *Algebraic Topology*, §2.2, Proposition 2.30, p. 136; the homotopy
-`t ↦ t⁻¹ J (z + t w)` is the standard blow-up. -/
+Source: derived here; the local degree is that of
+[A. Hatcher, *Algebraic Topology* (§2.2, Proposition 2.30, p. 136)][hatcher2022online]. -/
 theorem Hs_map_localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     {z : EuclideanSpace ℝ (Fin s)} {δ : ℝ} (hδ : 0 < δ) (hJz : J z = 0)
     (hJ : ∀ y ∈ closedBall z δ, y ≠ z → J y ≠ 0)
@@ -381,9 +379,10 @@ Suppose `J` induces the same map `H_s(ℝˢ, ℝˢ ∖ closedBall p R) → H_s(�
 and `J` is differentiable at each zero with derivatives joined pairwise by paths of injective
 linear maps. Then `J` has exactly one zero.
 
-Source: derived here, from the local degree of A. Hatcher, *Algebraic Topology*, §2.2,
-Proposition 2.30: the degree of `J` on the ball is that of `y ↦ y - p`, a unit, and it is also the
-number of zeros times the common local degree. -/
+Source: derived here: the degree of `J` on the ball is that of `y ↦ y - p`, a unit, and by
+[A. Hatcher, *Algebraic Topology* (§2.2, Proposition 2.30, p. 136)][hatcher2022online] it is also
+the number of zeros times the common local
+degree. -/
 theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R)
     (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (Z : Finset (EuclideanSpace ℝ (Fin s))) (hZ : ∀ y, J y = 0 ↔ y ∈ Z)
@@ -483,4 +482,4 @@ theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR 
     · have : (0 : ℤ) ≤ Z.card := Int.natCast_nonneg _
       omega
 
-end GlobalDeterminantCriterion
+end LocalDegree

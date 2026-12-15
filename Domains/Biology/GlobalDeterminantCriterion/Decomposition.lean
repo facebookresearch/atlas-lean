@@ -23,11 +23,10 @@ from excision to the union of the balls and the additivity of homology over the 
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.1,
-  Theorem 2.20 (excision), and §2.2, proof of Proposition 2.30, p. 136, which splits the local
-  homology at finitely many points over small disjoint balls. Page numbers here are those of
-  that edition.
+* [A. Hatcher, *Algebraic Topology* (§2.1, Theorem 2.20, p. 119)][hatcher2022online]
+* [A. Hatcher, *Algebraic Topology* (§2.2, proof of Proposition 2.30, p. 136)][hatcher2022online],
+  which splits the local homology at
+  finitely many points over small disjoint balls in the same way.
 -/
 
 @[expose] public section
@@ -36,7 +35,7 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Set Topology AlgebraicTopology Metric
 
-namespace GlobalDeterminantCriterion
+namespace LocalDegree
 
 /-- Morphisms of abelian groups, as additive maps, depend additively on the morphism. -/
 def homAddHom (G H : AddCommGrpCat.{0}) : (G ⟶ H) →+ (G →+ H) where
@@ -269,8 +268,9 @@ def localToComplement (hZ : Separated Z δ) (z : Z) :
 `H_s(ℝˢ, ℝˢ ∖ Z)` is a sum of images of classes of the local pairs
 `(B(z, δ), B(z, δ) ∖ {z})`.
 
-Source: A. Hatcher, *Algebraic Topology*, §2.2, proof of Proposition 2.30, p. 136, by excision
-and the additivity of homology. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.2, proof of Proposition 2.30, p.
+136)][hatcher2022online], by
+excision and the additivity of homology. -/
 theorem exists_eq_sum_localToComplement (hZ : Separated Z δ) (hδ : 0 < δ)
     (a : (Hs s).obj (subPair s (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ)) :
     ∃ b : (z : Z) → (Hs s).obj (localPair δ (z : EuclideanSpace ℝ (Fin s))),
@@ -357,7 +357,8 @@ self-map with no zeros off `{z}` that agrees with `H` on `B(z, δ)`. Then on `H_
 the map induced by `H` is the sum over `z` of the maps induced by the `H_z`, each precomposed with
 the inclusion `(ℝˢ, ℝˢ ∖ Z) → (ℝˢ, ℝˢ ∖ {z})`.
 
-Source: A. Hatcher, *Algebraic Topology*, §2.2, proof of Proposition 2.30, p. 136. -/
+Source: [A. Hatcher, *Algebraic Topology* (§2.2, proof of Proposition 2.30, p.
+136)][hatcher2022online]. -/
 theorem Hs_map_pairMap_eq_sum (hZ : Separated Z δ) (hδ : 0 < δ)
     (H : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (hH : MapsTo H (Z : Set (EuclideanSpace ℝ (Fin s)))ᶜ ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ)
@@ -391,4 +392,4 @@ theorem Hs_map_pairMap_eq_sum (hZ : Separated Z δ) (hδ : 0 < δ)
     rfl
   · intro h; exact absurd (Finset.mem_univ _) h
 
-end GlobalDeterminantCriterion
+end LocalDegree

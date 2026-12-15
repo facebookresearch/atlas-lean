@@ -25,10 +25,9 @@ matrix `M(x)`, and nondegenerate equilibria.
 
 ## References
 
-* C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, "Identifying parameter regions for
-  multistationarity", PLoS Computational Biology 13 (2017) e1005751, arXiv:1608.03993,
-  Supporting Information, condition (22) and Definition 2 (main text: Theorem 1 and Eq. (2));
-  numbers are those of the arXiv version.
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (main text, Eqs. (2)–(6) and Theorem 1; Supporting Information, §3.1, (22),
+  and §3.2, Definition 2)][conradi2017multistationarity]
 -/
 
 @[expose] public section

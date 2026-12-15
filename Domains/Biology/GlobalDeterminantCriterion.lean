@@ -42,21 +42,20 @@ The sign of the determinant enters only through `det M(x) ≠ 0`.
 
 ## References
 
-* C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, "Identifying parameter regions for
-  multistationarity", PLoS Computational Biology 13 (2017) e1005751, arXiv:1608.03993,
-  Eqs. (2)-(6), Theorem 1 and Corollary 1, and Supporting Information, Definition 2.
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §2.2,
-  Proposition 2.30 (local degrees). Page numbers here are those of that edition.
-* J. Hofbauer, "An index theorem for dissipative semiflows", Rocky Mountain Journal of
-  Mathematics 20 (1990), 1017–1031.
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (main text, Eqs. (2)–(6), Theorem 1 and Corollary
+  1)][conradi2017multistationarity]
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (Supporting Information, §3.2, Definition 2, and §3.3, proof of Theorem
+  3)][conradi2017multistationarity]
+* [A. Hatcher, *Algebraic Topology* (§2.2, Proposition 2.30, p. 136)][hatcher2022online]
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Set Filter Topology Metric GlobalDeterminantCriterion
+open Set Filter Topology Metric LocalDegree SemiflowHomotopy
 
 namespace WantedExt.Biology.GlobalDeterminantCriterionWanted
 

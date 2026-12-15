@@ -19,9 +19,9 @@ some time on.
 
 ## References
 
-* C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, "Identifying parameter regions for
-  multistationarity", PLoS Computational Biology 13 (2017) e1005751, arXiv:1608.03993,
-  Supporting Information, Definition 2 (dissipativity).
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (Supporting Information, §3.2, Definition 2 and Lemma 2
+  (ii))][conradi2017multistationarity]
 -/
 
 @[expose] public section

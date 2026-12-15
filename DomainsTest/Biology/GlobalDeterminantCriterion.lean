@@ -11,9 +11,9 @@ import Domains.Biology.GlobalDeterminantCriterion
 
 /-! # The zero count on a translation, and isolated zeros -/
 
-namespace DomainsTest.GlobalDeterminantCriterion
+namespace DomainsTest.ZeroCount
 
-open _root_.GlobalDeterminantCriterion Metric Set
+open LocalDegree SemiflowHomotopy Metric Set
 
 /-- The translation `y ↦ y - p` of the plane meets the hypotheses of the zero count, with its
 single zero `p`. -/
@@ -39,4 +39,4 @@ example (p : EuclideanSpace ℝ (Fin 3)) :
   intro a b h
   simpa using h
 
-end DomainsTest.GlobalDeterminantCriterion
+end DomainsTest.ZeroCount
