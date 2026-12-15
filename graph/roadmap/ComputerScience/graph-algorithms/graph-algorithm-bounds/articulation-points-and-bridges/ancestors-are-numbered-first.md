@@ -7,12 +7,6 @@ $T$ be the set of its tree arcs. If $u$ is a proper
 in $T$, that is, $u \ne v$ and $v$ is reached from $u$ by one or more tree arcs, then
 $\mathrm{NUMBER}(u) < \mathrm{NUMBER}(v)$.
 
-## Remarks
-
-The source, which refers to vertices by their numbers, writes "If u is an ancestor of v in the
-spanning tree T of P, then u < v" (p. 150), while "Every vertex is an ancestor and a descendant of
-itself" (p. 146); the page states the inequality for proper ancestors.
-
 ## Depends on
 
 - [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md)

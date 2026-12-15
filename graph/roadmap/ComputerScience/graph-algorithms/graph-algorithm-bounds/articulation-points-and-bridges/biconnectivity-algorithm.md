@@ -26,11 +26,6 @@ $v$ in order:
 The output is the list of components, in the order in which they are started; the source calls
 each of them a biconnected component.
 
-## Remarks
-
-The source's undirected graphs have edges that are "unordered pairs of vertices" (p. 146). The page
-adds the assumptions that $V$ is finite and that the two ends of each edge are distinct.
-
 ## Depends on
 
 - [Directed adjacency graph](../../traversal-and-connectivity/adjacency-list/directed-adjacency.md),
