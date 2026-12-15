@@ -76,9 +76,10 @@ theorem homologyKernelLift_ι (j : ι) :
 theorem connectingDesc_kernelLift_zero (hS : S.ShortExact)
     (i j : ι) (hij : c.Rel i j) :
     connectingDesc S hS i j hij ≫ homologyKernelLift S j = 0 := by
+  dsimp only [connectingDesc, cokernelTerm, homologyKernelLift, kernelTerm]
   apply (cancel_epi (cokernel.π (HomologicalComplex.homologyMap S.g i))).1
   apply (cancel_mono (kernel.ι (HomologicalComplex.homologyMap S.g j))).1
-  simp only [Category.assoc, connectingDesc_π_assoc, homologyKernelLift_ι,
+  simp only [Category.assoc, cokernel.π_desc_assoc, kernel.lift_ι,
     comp_zero, zero_comp]
   exact hS.δ_comp i j hij
 
@@ -92,13 +93,17 @@ theorem extensionSequence_shortExact (hS : S.ShortExact) (i j : ι) (hij : c.Rel
   let δ := hS.δ i j hij
   let g := HomologicalComplex.homologyMap S.f j
   let A := ShortComplex.mk (connectingDesc S hS i j hij) g (by
+    dsimp only [connectingDesc, cokernelTerm]
     apply (cancel_epi (cokernel.π (HomologicalComplex.homologyMap S.g i))).1
-    simp only [Category.assoc, connectingDesc_π_assoc, comp_zero]
+    simp only [Category.assoc, cokernel.π_desc_assoc, comp_zero]
     exact hS.δ_comp i j hij)
   let B := ShortComplex.mk δ g (hS.δ_comp i j hij)
   let φ : B ⟶ A := ShortComplex.homMk
     (cokernel.π (HomologicalComplex.homologyMap S.g i)) (𝟙 _) (𝟙 _)
-    (by simp only [A, B, connectingDesc_π, Category.comp_id])
+    (by
+      change cokernel.π (HomologicalComplex.homologyMap S.g i) ≫
+        connectingDesc S hS i j hij = δ ≫ 𝟙 _
+      exact (connectingDesc_π S hS i j hij).trans (Category.comp_id δ).symm)
     (by simp only [A, B, Category.id_comp, Category.comp_id])
   letI : Epi φ.τ₁ := by change Epi (cokernel.π _); infer_instance
   letI : IsIso φ.τ₂ := by change IsIso (𝟙 _); infer_instance
@@ -109,7 +114,10 @@ theorem extensionSequence_shortExact (hS : S.ShortExact) (i j : ι) (hij : c.Rel
   let ψ : T ⟶ A := ShortComplex.homMk (𝟙 _) (𝟙 _)
     (kernel.ι (HomologicalComplex.homologyMap S.g j))
     (by simp only [T, extensionSequence, A, Category.id_comp, Category.comp_id])
-    (by simp only [T, extensionSequence, A, homologyKernelLift_ι, Category.id_comp])
+    (by
+      change 𝟙 _ ≫ g = homologyKernelLift S j ≫
+        kernel.ι (HomologicalComplex.homologyMap S.g j)
+      exact (Category.id_comp g).trans (homologyKernelLift_ι S j).symm)
   letI : Epi ψ.τ₁ := by change Epi (𝟙 _); infer_instance
   letI : IsIso ψ.τ₂ := by change IsIso (𝟙 _); infer_instance
   letI : Mono ψ.τ₃ := by change Mono (kernel.ι _); infer_instance
@@ -152,28 +160,32 @@ theorem cokernelMap_id (S : ShortComplex (HomologicalComplex C c)) (i : ι) :
   apply (cancel_epi (cokernel.π (HomologicalComplex.homologyMap S.g i))).1
   simp only [cokernelMap_π, ShortComplex.id_τ₃, HomologicalComplex.homologyMap_id,
     Category.id_comp, Category.comp_id]
+  exact (Category.comp_id _).symm
 
 @[simp]
 theorem kernelMap_id (S : ShortComplex (HomologicalComplex C c)) (j : ι) :
     kernelMap (𝟙 S) j = 𝟙 (kernelTerm S j) := by
+  dsimp only [kernelMap, kernelTerm]
   apply (cancel_mono (kernel.ι (HomologicalComplex.homologyMap S.g j))).1
-  simp only [kernelMap_ι, ShortComplex.id_τ₂, HomologicalComplex.homologyMap_id,
+  simp only [kernel.lift_ι, ShortComplex.id_τ₂, HomologicalComplex.homologyMap_id,
     Category.id_comp, Category.comp_id]
 
 @[reassoc]
 theorem cokernelMap_comp {U : ShortComplex (HomologicalComplex C c)}
     (φ : S ⟶ T) (ψ : T ⟶ U) (i : ι) :
     cokernelMap (φ ≫ ψ) i = cokernelMap φ i ≫ cokernelMap ψ i := by
+  dsimp only [cokernelMap, cokernelTerm]
   apply (cancel_epi (cokernel.π (HomologicalComplex.homologyMap S.g i))).1
-  simp only [Category.assoc, cokernelMap_π, cokernelMap_π_assoc,
+  simp only [Category.assoc, cokernel.π_desc, cokernel.π_desc_assoc,
     ShortComplex.comp_τ₃, HomologicalComplex.homologyMap_comp]
 
 @[reassoc]
 theorem kernelMap_comp {U : ShortComplex (HomologicalComplex C c)}
     (φ : S ⟶ T) (ψ : T ⟶ U) (j : ι) :
     kernelMap (φ ≫ ψ) j = kernelMap φ j ≫ kernelMap ψ j := by
+  dsimp only [kernelMap, kernelTerm]
   apply (cancel_mono (kernel.ι (HomologicalComplex.homologyMap U.g j))).1
-  simp only [Category.assoc, kernelMap_ι, kernelMap_ι_assoc,
+  simp only [Category.assoc, kernel.lift_ι, kernel.lift_ι_assoc,
     ShortComplex.comp_τ₂, HomologicalComplex.homologyMap_comp]
 
 /-- Naturality is the connecting-map square, after cokernel descent. -/
@@ -182,16 +194,18 @@ theorem cokernelMap_connectingDesc (φ : S ⟶ T) (hS : S.ShortExact) (hT : T.Sh
     (i j : ι) (hij : c.Rel i j) :
     cokernelMap φ i ≫ connectingDesc T hT i j hij =
       connectingDesc S hS i j hij ≫ HomologicalComplex.homologyMap φ.τ₁ j := by
+  dsimp only [cokernelMap, connectingDesc, cokernelTerm]
   apply (cancel_epi (cokernel.π (HomologicalComplex.homologyMap S.g i))).1
-  simp only [Category.assoc, cokernelMap_π_assoc, connectingDesc_π, connectingDesc_π_assoc]
+  simp only [Category.assoc, cokernel.π_desc, cokernel.π_desc_assoc]
   exact (HomologicalComplex.HomologySequence.δ_naturality φ hS hT i j hij).symm
 
 @[reassoc]
 theorem homologyKernelLift_kernelMap (φ : S ⟶ T) (j : ι) :
     homologyKernelLift S j ≫ kernelMap φ j =
       HomologicalComplex.homologyMap φ.τ₁ j ≫ homologyKernelLift T j := by
+  dsimp only [homologyKernelLift, kernelMap, kernelTerm]
   apply (cancel_mono (kernel.ι (HomologicalComplex.homologyMap T.g j))).1
-  simp only [Category.assoc, kernelMap_ι, homologyKernelLift_ι_assoc, homologyKernelLift_ι]
+  simp only [Category.assoc, kernel.lift_ι, kernel.lift_ι_assoc]
   simpa only [HomologicalComplex.homologyMap_comp] using
     congrArg (fun f => HomologicalComplex.homologyMap f j) φ.comm₁₂.symm
 
@@ -215,13 +229,27 @@ def extraKernelReader (φ : S ⟶ T) (hS : S.ShortExact) (i j : ι) (hij : c.Rel
 theorem extraKernelReader_comparison_zero (φ : S ⟶ T) (hS : S.ShortExact) (hT : T.ShortExact)
     (i j : ι) (hij : c.Rel i j) :
     extraKernelReader φ hS i j hij ≫ HomologicalComplex.homologyMap φ.τ₁ j = 0 := by
-  rw [extraKernelReader, Category.assoc, ← cokernelMap_connectingDesc φ hS hT i j hij,
-    ← Category.assoc, kernel.condition, zero_comp]
+  change (kernel.ι (cokernelMap φ i) ≫ connectingDesc S hS i j hij) ≫
+    HomologicalComplex.homologyMap φ.τ₁ j = 0
+  calc
+    _ = kernel.ι (cokernelMap φ i) ≫
+        (connectingDesc S hS i j hij ≫ HomologicalComplex.homologyMap φ.τ₁ j) :=
+      Category.assoc _ _ _
+    _ = kernel.ι (cokernelMap φ i) ≫
+        (cokernelMap φ i ≫ connectingDesc T hT i j hij) :=
+      congrArg (fun f : cokernelTerm S i ⟶ T.X₁.homology j =>
+        kernel.ι (cokernelMap φ i) ≫ f) (cokernelMap_connectingDesc φ hS hT i j hij).symm
+    _ = (kernel.ι (cokernelMap φ i) ≫ cokernelMap φ i) ≫
+        connectingDesc T hT i j hij := (Category.assoc _ _ _).symm
+    _ = 0 ≫ connectingDesc T hT i j hij :=
+      congrArg (fun f : kernel (cokernelMap φ i) ⟶ cokernelTerm T i =>
+        f ≫ connectingDesc T hT i j hij) (kernel.condition (cokernelMap φ i))
+    _ = 0 := zero_comp
 
 theorem extraKernelReader_mono (φ : S ⟶ T) (hS : S.ShortExact)
     (i j : ι) (hij : c.Rel i j) : Mono (extraKernelReader φ hS i j hij) := by
   letI : Mono (connectingDesc S hS i j hij) := (extensionSequence_shortExact S hS i j hij).mono_f
-  unfold extraKernelReader
+  change Mono (kernel.ι (cokernelMap φ i) ≫ connectingDesc S hS i j hij)
   infer_instance
 
 /-- For a morphism between short exact sequences of complexes and adjacent homology degrees,

@@ -19,7 +19,7 @@ Let $n\geq 1$ and write $[m]$ for the class of $m\in\mathbb Z$ in $\mathbb Z/n\m
 
 ## Sources
 
-Source: S. Basu and S. Ghosh, [*Equivariant maps related to the topological Tverberg conjecture*](https://arxiv.org/pdf/1510.01470v1), arXiv:1510.01470v1, §3.1, opening display and its explanation, pp. 7–8, for the trivial and sign real lines and for the remaining conjugate pairs of complex characters with two-dimensional real restrictions.
+Source: S. Basu and S. Ghosh, [*Equivariant maps related to the topological Tverberg conjecture*](https://arxiv.org/pdf/1510.01470v2), arXiv:1510.01470v2, §3.1, opening display and its explanation, p. 6, for the trivial and sign real lines and for the remaining conjugate pairs of complex characters with two-dimensional real restrictions.
 
 Source: C. Teleman, [*Representation Theory*](https://math.berkeley.edu/~teleman/math/RepThry.pdf), Lent 2005, §2.5, Proposition 2.6, p. 4, for the parametrization of complex irreducibles by the root of unity acting on a generator.
 
