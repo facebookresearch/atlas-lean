@@ -54,9 +54,9 @@ The hypotheses include $R=0$ and allow $H=0$ when $R=0$.
 
 ## Expansion
 
-- Account for the boundary case $R=H=0$ in Lemma 2.2. The source's posted-price tail estimate divides by $H$, and its displayed argument does not separately treat this case.
-- Supply the arbitrary-independent-block product bound cited in the source's Theorem 2.1 from Hart and Nisan. The linked Hart–Nisan page states the two-single-item case; the double-tail argument uses the bound for blocks of items.
-- Supply a stated result and proof for the comparison used in the source's double-tail calculation: the sum of the optimal revenues of the two single-item blocks and the complementary block is at most $\mathrm{Rev}(F)$. This comparison concerns suprema over arbitrary IC and IR mechanisms, including an empty complementary block when $n=2$.
+- Prove conclusions 1–3 in the case $R=H=0$.
+- Prove the product bound $\mathrm{Rev}(F\times G)\le2(\mathrm{Rev}(F)+\mathrm{Rev}(G))$ for independent blocks of items of arbitrary sizes (the source's Theorem 2.1, from Hart and Nisan).
+- Prove that the sum of the optimal revenues of two single-item blocks and of the complementary block of items is at most $\mathrm{Rev}(F)$ (the source's double-tail calculation in §2.3).
 
 ## Depends on
 
@@ -66,9 +66,6 @@ The hypotheses include $R=0$ and allow $H=0$ when $R=0$.
 
 - [Subdomain and finite-cover revenue bounds](subdomain-and-cover-revenue-bounds.md)
 - [Hart–Nisan, Theorem 1](../../revenue-maximization-with-multiple-items/optimal-revenue-prod-le-two-mul-add-opti.md)
-- The source's Theorem 2.1: the product bound for arbitrary independent blocks, cited there from Hart and Nisan.
-- The source's proof of Lemma 2.2 in §2.3: the posted-price tail estimate, the positive-probability estimate, the double-tail revenue estimate, and the weighted conditional-revenue inequality.
-- The source's double-tail comparison of the sum of optimal revenues of disjoint blocks with the full optimal revenue, and its decomposition of the revenue of the same mechanism over the conditioning event and its complement.
 
 ## Sources
 

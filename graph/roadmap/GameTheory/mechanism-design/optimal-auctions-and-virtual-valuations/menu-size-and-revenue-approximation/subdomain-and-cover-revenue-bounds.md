@@ -30,16 +30,11 @@ The following two inequalities hold.
    \mathrm{Rev}(F)\le\sum_{i=1}^m F(A_i)\mathrm{Rev}(F|_{A_i}).
    $$
 
-The sets in the cover may overlap. The quantifiers include $n=0$, when $\mathbb{R}_+^0$ consists of the empty vector. Empty sets and sets of probability zero are allowed. For $m=0$ the cover hypothesis cannot hold: the empty union is empty and $\mathbb{R}_+^n$ is nonempty.
+The sets in the cover may overlap. The quantifiers include $n=0$, when $\mathbb{R}_+^0$ consists of the empty vector. Empty sets and sets of probability zero are allowed.
 
 ## Depends on
 
 - [Menu-size-restricted revenue and the revenue approximation complexity](revenue-approximation-complexity.md)
-
-## Proof depends on
-
-- The source's proof of Sublemma 2.2.1(1) in §2.3: nonnegative mechanism payments, conditioning on nested measurable sets, and the definition of optimal revenue as a supremum.
-- The source's proof of Sublemma 2.2.1(2) in §2.3: partitioning a finite cover into disjoint measurable sets, decomposition of expected mechanism revenue over that partition, and part (1). The source includes the full proof of the partition inequality it credits as “subdomain stitching.”
 
 ## Sources
 

@@ -10,11 +10,9 @@ For $n\ge 2$ the source also gives the quantitative bound $C(n, \varepsilon) \le
 
 ## Expansion
 
-This node states a precise result. Its proof (the source's §2.3–§2.7) combines the linked steps and the remaining steps below. [At most one high value](at-most-one-high-value.md) records the source's Lemma 2.2 and its outstanding proof prerequisites.
-
-- Proof prerequisite, the source's Lemma 2.3: for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E = 4(n-1)H/\varepsilon^2$, every IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one, in which every outcome of price above $E$ allocates at most one item with positive probability.
-- Proof prerequisite, the source's Lemma 2.4: for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E \ge \max(nH + 2, ((n-1)H + 1)/\varepsilon)$, an $E$-exclusive IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one whose outcomes are some of its outcomes of price at most $E$ and at most $2n$ new ones. Its proof uses Myerson's analysis of one item.
-- The combination of the source's §2.7. The cases $n = 1$ (Myerson's characterization), $\max_i \mathrm{Rev}(F_i) = 0$ and $\max_i \mathrm{Rev}(F_i) = \infty$ are separate. In the last, posted prices for one item alone, each a menu with one entry, have unbounded revenues, so $\mathrm{Rev}_1 = \infty$. Otherwise the currency is scaled so that the additive loss $\varepsilon$ of the rounding step is absorbed into the multiplicative loss.
+- Prove the source's Lemma 2.3: for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E = 4(n-1)H/\varepsilon^2$, every IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one, in which every outcome of price above $E$ allocates at most one item with positive probability.
+- Prove the source's Lemma 2.4: for $n \ge 2$, $0 < \varepsilon < 1$, $H \ge 0$, a law on $\mathrm{EU}^n_H$ and $E \ge \max(nH + 2, ((n-1)H + 1)/\varepsilon)$, an $E$-exclusive IC and IR mechanism can be replaced, losing a factor $1 - \varepsilon$, by an $E$-exclusive one whose outcomes are some of its outcomes of price at most $E$ and at most $2n$ new ones.
+- Prove the combination of the source's §2.7, treating separately the cases $n = 1$, $\max_i \mathrm{Rev}(F_i) = 0$ and $\max_i \mathrm{Rev}(F_i) = \infty$.
 
 ## Depends on
 
