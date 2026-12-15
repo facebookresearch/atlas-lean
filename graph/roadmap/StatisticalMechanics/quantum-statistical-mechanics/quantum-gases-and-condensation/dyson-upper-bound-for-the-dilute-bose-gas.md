@@ -36,6 +36,7 @@ The source states both bounds with one constant, for all $b > a$ and all $Y < 1$
 ## Proof depends on
 
 - [Variational characterization of the scattering length](variational-characterization-of-the-scattering-length.md): the minimizer $f_0$ defines the factor $f$ of the trial function, and the bound $f_0 \ge (1 - a/r)/(1 - a/R)$ controls its norm
+- [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md): the scattering length of a potential of infinite range as the limit of those of its cut-offs
 
 ## Sources
 

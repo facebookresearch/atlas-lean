@@ -30,6 +30,7 @@ The source writes the energies with $\mu = \hbar^2/(2m)$, so the bound reads $e_
 ## Proof depends on
 
 - [Dyson's lemma: trading kinetic energy for a soft potential](dysons-lemma-for-the-dilute-bose-gas.md): replacing $v$ by a soft potential in each cell
+- [Scattering length of an infinite-range potential](scattering-length-of-an-infinite-range-potential.md): cutting off a potential of infinite range, in part 2
 - [Temple’s inequality for an isolated eigenvalue](../../../Analysis/operator-theory/eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/temple-inequality-for-an-isolated-eigenvalue.md): the lower bound for the ground-state energy of each cell
 
 ## Sources
