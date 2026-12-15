@@ -19,15 +19,28 @@ By contrast, over deterministic one-counter automata, model checking these logic
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [One-counter automata](one-counter-automaton.md)
+- [Deterministic one-counter automata](deterministic-one-counter-automaton.md)
+- [LTL with registers](ltl-with-registers.md)
+- [Model checking one-counter automata against LTL with registers](model-checking-one-counter-automata-against-ltl-with-registers.md)
 
 ## Proof depends on
 
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
 - [Recurring computations of two-counter machines are Σ¹₁-hard](../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Purification for LTL with registers](purification-for-ltl-with-registers.md)
 
 ## Expansion
 
-The finitary bound reduces the halting problem for Minsky machines, the infinitary one their recurrence problem. The one-register freeze formula describes a run of the Minsky machine, coding counter values by repetitions of data values, as in the Demri–Lazić reduction for satisfiability; that reduction alone allows incrementing errors, because the logic cannot say that each decremented datum occurred earlier, and the one-counter automaton is used to exclude such faulty decrements. A purification lemma (Lemma 5 of the source) removes state atoms. The upper bounds hold because a finite accepting run is coded by a natural number, and an infinite one by a function $\mathbb N\to\mathbb N$ whose conditions are arithmetical. A good expansion links pages for the analytical hierarchy, its level $\Sigma^1_1$ and the reductions that define hardness for it, which the statement uses.
+- Prove that model checking nondeterministic one-counter automata against one-register sentences of LTL with registers using only the next and eventually operators is $\Sigma^1_1$-complete over infinite accepting runs (Demri, Lazić and Sangnier, Theorem 18).
+- Prove that model checking nondeterministic one-counter automata against one-register sentences of LTL with registers using only the next and eventually operators is $\Sigma^0_1$-complete over finite accepting runs (Demri, Lazić and Sangnier, Theorem 17).
+- Prove that pure one-register model checking against LTL with registers using only the next and eventually operators is $\Sigma^0_1$-complete over finite accepting runs and $\Sigma^1_1$-complete over infinite accepting runs (Demri, Lazić and Sangnier, Theorem 19).
+- Prove that model checking weakly deterministic one-counter automata against pure one-register LTL with registers with all temporal operators is $\Sigma^0_1$-complete over finite runs and $\Sigma^1_1$-complete over infinite runs (Demri, Lazić and Sangnier, Theorem 21).
+- Prove that model checking first-order logic with data equality over runs of one-counter automata is $\Sigma^1_1$-complete over infinite runs and $\Sigma^0_1$-complete over finite runs, already for two variables without the successor predicate and for four variables without state predicates (Demri, Lazić and Sangnier, Corollary 20).
+- Prove that infinitary model checking of first-order logic with data equality over deterministic one-counter automata is PSPACE-complete (Demri, Lazić and Sangnier, Theorem 14).
+- Prove that finitary model checking of first-order logic with data equality over deterministic one-counter automata is PSPACE-complete (Demri, Lazić and Sangnier, Theorem 15).
+- Prove that finitary and infinitary model checking of LTL with registers over deterministic one-counter automata is PSPACE-complete (Demri, Lazić and Sangnier, Corollary 16).
+- Prove that finitary satisfiability of one-register freeze LTL is decidable (Demri, Lazić and Sangnier, Theorem 1).
 
 ## Sources
 
