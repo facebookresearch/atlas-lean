@@ -6,7 +6,7 @@ The page assumes that tile types are natural numbers, so that an instance is a t
 
 ## Remarks
 
-Kazakov states: "The periodic tiling problem for domino systems is undecidable as well. In fact sets of domino systems that admit, respectively, periodic tiling, and no tiling are recursively inseparable, i.e., there is no decidable set of domino problems which contain the first sets but does not intersect with the second." (§3.4, p. 77). The source fixes no supply of tile types and no coding of instances; the page adds both.
+Kazakov states the same for domino systems, together with the stronger fact that the domino systems admitting a periodic tiling and those admitting no tiling are recursively inseparable: no decidable set of domino systems contains the first and is disjoint from the second (§3.4, p. 77). The source fixes no supply of tile types and no coding of instances; the page adds both.
 
 ## Depends on
 
