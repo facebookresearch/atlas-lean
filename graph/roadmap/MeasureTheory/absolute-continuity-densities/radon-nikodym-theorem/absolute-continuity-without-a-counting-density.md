@@ -8,6 +8,8 @@ Thus null-set absolute continuity does not by itself imply the existence of a de
 
 ## Depends on
 
+- [Measurable function](../../measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Lower Lebesgue integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Absolute continuity of a vector measure with respect to another](../../signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md): for these nonnegative measures the condition says that every $\kappa$-null Borel set is $m$-null. Only the empty set is $\kappa$-null.
 - [σ-finite measure](../../measures/measures-and-countable-additivity/measures/sigma-finite.md): each set of finite counting measure is finite, so no countable collection of such sets covers the real line.
 - [Lebesgue measure on the real line](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md): restrict real Lebesgue measure to the Borel sets.
