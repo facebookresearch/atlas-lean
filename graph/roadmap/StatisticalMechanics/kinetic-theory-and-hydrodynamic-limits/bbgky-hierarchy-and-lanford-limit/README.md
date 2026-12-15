@@ -12,6 +12,7 @@ The microscopic hard-sphere flow is time-reversible, whereas the limiting Boltzm
 - [Hard-sphere Boltzmann hierarchy](hard-sphere-boltzmann-hierarchy.md)
 - [Maxwellian bounds for hard-sphere hierarchy collision operators](hard-sphere-hierarchy-collision-operator-bounds.md)
 - [Short-time solutions of the filtered BBGKY and Boltzmann hierarchies](short-time-bbgky-and-boltzmann-hierarchy-solutions.md)
+- [Short-time tensorization of the hard-sphere Boltzmann hierarchy](short-time-tensorization-of-hard-sphere-boltzmann-hierarchy.md)
 - [Admissible Boltzmann hierarchy data](admissible-boltzmann-hierarchy-data.md)
 - [Conditioned products give admissible Boltzmann data](conditioned-products-give-admissible-boltzmann-data.md)
 - [Observable convergence outside collision diagonals](observable-convergence-outside-collision-diagonals.md)
@@ -23,7 +24,8 @@ The microscopic hard-sphere flow is time-reversible, whereas the limiting Boltzm
 - [Proximity of BBGKY and Boltzmann pseudo-trajectories](bbgky-and-boltzmann-pseudotrajectory-proximity.md)
 - [Termwise convergence of truncated hierarchy observables](termwise-convergence-of-truncated-hierarchy-observables.md)
 - [Convergence of the hard-sphere BBGKY hierarchy to the Boltzmann hierarchy](hard-sphere-bbgky-to-boltzmann-hierarchy-convergence.md)
-- [Lanford's hard-sphere Boltzmann–Grad limit](lanford-hard-sphere-boltzmann-grad-limit.md)
+- [Lanford hierarchy convergence for conditioned hard-sphere data](lanford-hard-sphere-boltzmann-grad-limit.md)
+- [Lanford's tensorized hard-sphere Boltzmann–Grad limit](lanford-hard-sphere-tensorized-boltzmann-limit.md)
 - [DiPerna–Lions global existence of renormalized Boltzmann solutions](diperna-lions-renormalized-boltzmann-solutions.md)
 - [Golse–Saint-Raymond incompressible Navier–Stokes hydrodynamic limit](incompressible-navier-stokes-hydrodynamic-limit.md)
 

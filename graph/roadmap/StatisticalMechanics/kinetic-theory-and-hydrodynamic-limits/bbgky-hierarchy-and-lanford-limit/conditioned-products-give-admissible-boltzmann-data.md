@@ -13,7 +13,7 @@ f_{0,N}^{(N)}(Z_N)=\mathcal Z_N^{-1}\mathbf1_{\mathcal D_N^\varepsilon}(Z_N)
 f_0^{\otimes N}(Z_N)
 $$
 
-and let $F_{0,N}$ be its marginals. For every $\mu_0'<\mu_0$, these marginals are uniformly bounded in $\mathbf X_{\varepsilon,\beta_0,\mu_0'}$ for all sufficiently small $\varepsilon$, and for every fixed $s$,
+and let $F_{0,N}$ be its marginals. For every $\mu_0'<\mu_0$, these marginals are uniformly bounded in $X_{\varepsilon,\beta_0,\mu_0'}$ for all sufficiently small $\varepsilon$, and for every fixed $s$,
 
 $$
 f_{0,N}^{(s)}\longrightarrow f_0^{\otimes s}

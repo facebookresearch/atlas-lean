@@ -1,6 +1,6 @@
 # Convergence of the hard-sphere BBGKY hierarchy to the Boltzmann hierarchy
 
-Let $\beta_0>0$ and $\mu_0\in\mathbb R$. There is $T>0$ such that, for every admissible Boltzmann datum $F_0\in\mathbf X_{0,\beta_0,\mu_0}$ and every associated uniformly bounded family of hard-sphere BBGKY data $F_{0,N}\in\mathbf X_{\varepsilon,\beta_0,\mu_0}$ with $N\varepsilon^{d-1}=1$, the corresponding hierarchy solutions satisfy
+Let $\beta_0>0$ and $\mu_0\in\mathbb R$. There is $T>0$ such that, for every admissible Boltzmann datum $F_0\in X_{0,\beta_0,\mu_0}$ and every associated uniformly bounded family of hard-sphere BBGKY data $F_{0,N}\in X_{\varepsilon,\beta_0,\mu_0}$ with $N\varepsilon^{d-1}=1$, the corresponding hierarchy solutions satisfy
 
 $$
 F_N\longrightarrow F

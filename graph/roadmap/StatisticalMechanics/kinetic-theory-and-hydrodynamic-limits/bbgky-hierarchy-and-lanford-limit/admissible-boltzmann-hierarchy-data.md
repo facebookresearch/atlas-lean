@@ -12,7 +12,7 @@ $$
 \int_{\mathbb R^{2d}}f_0^{(s+1)}(Z_s,z_{s+1})\,dz_{s+1}=f_0^{(s)}(Z_s);
 $$
 
-and there are $\beta_0>0$ and $\mu_0\in\mathbb R$ and hard-sphere BBGKY initial data $F_{0,N}\in\mathbf X_{\varepsilon,\beta_0,\mu_0}$, uniformly bounded under $N\varepsilon^{d-1}=1$, such that for every fixed $s$,
+and there are $\beta_0>0$ and $\mu_0\in\mathbb R$ and hard-sphere BBGKY initial data $F_{0,N}\in X_{\varepsilon,\beta_0,\mu_0}$, uniformly bounded under $N\varepsilon^{d-1}=1$, such that for every fixed $s$,
 
 $$
 f_{0,N}^{(s)}\longrightarrow f_0^{(s)}
