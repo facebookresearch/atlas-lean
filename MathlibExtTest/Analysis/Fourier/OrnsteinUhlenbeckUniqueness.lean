@@ -13,19 +13,18 @@ import MathlibExt.Analysis.Fourier.OrnsteinUhlenbeckUniqueness
 
 namespace MathlibExtTest.Analysis.Fourier.OrnsteinUhlenbeckUniqueness
 
-open MathlibExt.Analysis.Fourier.OrnsteinUhlenbeck
+open MathlibExt.Analysis.Fourier.OrnsteinUhlenbeck Laplacian
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
-  [MeasurableSpace V] [BorelSpace V] {ι : Type*} [Fintype ι]
+  [MeasurableSpace V] [BorelSpace V]
 
 -- The coefficient `δ` may be negative: uniqueness does not use its sign.
-example (b : OrthonormalBasis ι ℝ V) (y : V) {u : V → ℝ} (hu : ContDiff ℝ 2 u) {C : ℝ}
+example (y : V) {u : V → ℝ} (hu : ContDiff ℝ 2 u) {C : ℝ}
     (hdec : ∀ x, (1 + ‖x‖) ^ (Module.finrank ℝ V + 2) *
       (‖u x‖ + ‖fderiv ℝ u x‖ + ‖fderiv ℝ (fderiv ℝ u) x‖) ≤ C)
-    (heq : ∀ x, (Fintype.card ι : ℝ) * u x + fderiv ℝ u x (x - y) +
-      (-1) * ∑ i, fderiv ℝ (fun z => fderiv ℝ u z (b i)) x (b i) = 0)
+    (heq : ∀ x, (Module.finrank ℝ V : ℝ) * u x + fderiv ℝ u x (x - y) + (-1) * Δ u x = 0)
     (hint : ∫ x, u x = 0) : u = 0 :=
-  eq_zero_of_ou_real b y hu hdec heq hint
+  eq_zero_of_ou_real y hu hdec heq hint
 
 -- Polynomial decay of order `dim + 2` gives integrability.
 example {g : V → ℝ} (hg : Continuous g) {C : ℝ}
