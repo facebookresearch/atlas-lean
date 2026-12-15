@@ -23,6 +23,7 @@ Then:
 ## Proof depends on
 
 - [Time reversal exchanges the stable and unstable Jacobians](time-reversal-exchanges-the-jacobians.md)
+- [Sinai–Ruelle–Bowen theorem for Axiom A attractors](../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/sinai-ruelle-bowen-theorem-for-axiom-a-attractors.md)
 
 ## Sources
 
