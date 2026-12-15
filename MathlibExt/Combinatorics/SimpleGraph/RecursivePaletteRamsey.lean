@@ -1851,7 +1851,9 @@ def singletonZeroColouring :
   | _ u v =>
       exact hedge (Subsingleton.elim u v)
 
--- Quantify the order attained after each recursion, then remove the factorial loss.
+/-- **Palette growth bound.** `PaletteGrowthBound a s j n` states
+$(j!)^{as}\le n\,s^{j}\,(e^{2}a^{2})^{sj}\,(j!)^{s}$, the bound on the order $n$ reached after $j$
+recursion stages with palette parameters $a,s$. -/
 def PaletteGrowthBound (a s j n : ℕ) : Prop :=
   (j.factorial : ℝ) ^ (a * s) ≤
     (n : ℝ) * (s : ℝ) ^ j *
