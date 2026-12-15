@@ -26,4 +26,4 @@ No-cycle constraint: the pages "A menu preference has a Lipschitz affine represe
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.1 (Definition 2, Theorem 2, footnote 7). This settles the statement as quoted, not its proof. Footnote 7 says the normalized form is equivalent to the original definition of Dekel, Lipman and Rustichini (2001).
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.1 (Definition 2, Theorem 2, footnote 7). This settles the statement as quoted, not its proof. Footnote 7 says the normalized form is equivalent to the original definition of Dekel, Lipman and Rustichini (2001). (not read; unverified)
