@@ -30,10 +30,9 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 
 ## Expansion
 
-- Prove that for a ring spectrum $E$ and a spectrum $X$, setting $X_0 = X$, $K_s = E \wedge X_s$ and $X_{s+1}$ the fiber of $X_s \to K_s$ for all $s \ge 0$ gives an $E_*$-Adams resolution of $X$ (Ravenel, Section 2.2, Lemma 2.2.9).
-- Prove that if $X$ is connective and $E$ satisfies Ravenel's Assumption 2.2.5(a)–(e), then $X$ has an $E$-completion $X \to X_b$, an $E_*$-homology isomorphism to a spectrum with an $E_*$-Adams resolution whose inverse limit is a point, with $X_b = X_{(p)}$ when $\pi_0(E) = \mathbb{Z}_{(p)}$ (used without proof in Ravenel, Section 2.2, Theorem 2.2.13, citing Adams, Theorem 14.6 and §15).
-- Prove that $BP$ satisfies Assumption 2.2.5(a)–(e) (Ravenel, Section 2.2, Proposition 2.2.6).
-- Prove that for $E = BP$ and a bounded-below $p$-local spectrum $X$, the map from $X$ to its $BP$-completion is an equivalence (Ravenel, Section 4.4, Theorem 4.4.1(b)).
+- Prove that if $E$ is a commutative associative connective ring spectrum for which $\pi_0(E) \otimes \pi_0(E) \to \pi_0(E)$ is an isomorphism, $E_*(E)$ is flat over $\pi_*(E)$, and $H_r(E; R)$ is finitely generated over $R$ for every $r$, where $R \subset \mathbb{Q}$ is the largest subring to which $\mathbb{Z} \to \pi_0(E)$ extends, then for every spectrum $X$, setting $X_0 = X$, $K_s = E \wedge X_s$ and $X_{s+1}$ the fiber of $X_s \to K_s$ for all $s \ge 0$ gives an $E_*$-Adams resolution of $X$ (Ravenel, Section 2.2, Lemma 2.2.9).
+- Prove that if $X$ is connective and $E$ is a commutative associative connective ring spectrum for which $\pi_0(E) \otimes \pi_0(E) \to \pi_0(E)$ is an isomorphism, $E_*(E)$ is flat over $\pi_*(E)$, and $H_r(E; R)$ is finitely generated over $R$ for every $r$, where $R \subset \mathbb{Q}$ is the largest subring to which $\mathbb{Z} \to \pi_0(E)$ extends, then $X$ has an $E$-completion $X \to X_b$, an $E_*$-homology isomorphism to a spectrum with an $E_*$-Adams resolution whose inverse limit is a point, with $X_b = X_{(p)}$ when $\pi_0(E) = \mathbb{Z}_{(p)}$ (used without proof in Ravenel, Section 2.2, Theorem 2.2.13, citing Adams, Theorem 14.6 and §15).
+- Prove that $BP$ is a commutative associative connective ring spectrum for which $\pi_0(BP) \otimes \pi_0(BP) \to \pi_0(BP)$ is an isomorphism, $BP_*(BP)$ is flat over $\pi_*(BP)$, and $H_r(BP; \mathbb{Z}_{(p)})$ is finitely generated over $\mathbb{Z}_{(p)}$ for every $r$ (Ravenel, Section 2.2, Proposition 2.2.6).
 
 ## Sources
 
