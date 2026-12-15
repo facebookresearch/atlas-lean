@@ -20,6 +20,7 @@ Sequent calculi and algebraic logics whose derivability or theoremhood problem i
 - [Multiplicative subexponential logic with two linear subexponentials is undecidable](multiplicative-subexponential-logic-is-undecidable.md)
 - [Simple and spineless equations over commutative residuated lattices](simple-and-spineless-equations-over.md)
 - [Commutative residuated lattices with spineless equations have undecidable word problem](spineless-extensions-of-crl-have-undecidable.md)
+- [Undecidability of expansive spineless extensions of FLe](expansive-spineless-undecidability/README.md)
 - [Expansive spineless extensions of FLe have undecidable theoremhood](expansive-spineless-extensions-of-fle-have.md)
 - [Positive relevant logics and Routley–Meyer frames](positive-relevant-logics-and-routley-meyer-frames.md)
 - [Positive relevant logics between TWJ⁺ and the logic of finite sets are undecidable](positive-relevant-logics-above-twj-are.md)

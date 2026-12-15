@@ -14,10 +14,12 @@ Equivalently, theoremhood in the extension of $\mathsf{FL_e}$ by the correspondi
 ## Proof depends on
 
 - [Commutative residuated lattices with spineless equations have undecidable word problem](spineless-extensions-of-crl-have-undecidable.md)
+- [An expansive simple equation makes a variety of commutative residuated lattices negatively n-potent](expansive-spineless-undecidability/expansive-equations-give-negative-n-potency.md)
+- [The equational theory of a negatively n-potent variety containing a machine algebra is at least as hard as acceptance](expansive-spineless-undecidability/equational-theory-at-least-as-hard-as-machine-acceptance.md)
 
 ## Expansion
 
-An expansive equation makes $\mathsf{CRL} + \Gamma$ negatively $n$-potent for some $n$, and in commutative, negatively $n$-potent residuated lattices congruences are characterized well enough for a form of the deduction theorem: a quasiequation can be converted into an equation equivalent to it over the variety. Hence deciding the equational theory is at least as hard as acceptance of an and-branching counter machine (Corollary 5.8), and the word-problem encoding of the spineless case yields undecidability. A good expansion links a page for the description of congruences of commutative residuated lattices by convex normal submonoids (the source's reference [6], Galatos, Jipsen, Kowalski and Ono, *Residuated lattices*), which the proof of Lemma 5.6 uses.
+- Prove that the linearization over $\mathsf{CRL}$ of a one-variable basic equation $[n,P]$ whose set $P$ contains at least two distinct positive integers is a spineless simple equation equivalent to $[n,P]$ over $\mathsf{CRL}$ (Galatos and St. John, Lemma 5.4 and Equation (4)).
 
 ## Sources
 
