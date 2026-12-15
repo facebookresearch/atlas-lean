@@ -6,10 +6,6 @@ For $x, y \in \mathbb{R}$ with $y \ne 0$, let $n \in \mathbb{Z}$ be the unique i
 
 Prove Weyl's equidistribution (or density) of the fractional parts $\{n\alpha\}_1$ in $[0, 1)$ for irrational $\alpha$ (Kuipers and Niederreiter, Example 2.1).
 
-## Proof depends on
-
-- Weyl equidistribution of fractional parts $\{n\alpha\}_1$ for irrational $\alpha$ (Kuipers and Niederreiter, Example 2.1).
-
 ## Sources
 
 - L. Liehr, *Arithmetic progressions and holomorphic phase retrieval*, Bull. London Math. Soc. 56 (2024), 3316–3330, Section 2, Lemma 2.1, [doi:10.1112/blms.13134](https://doi.org/10.1112/blms.13134).
