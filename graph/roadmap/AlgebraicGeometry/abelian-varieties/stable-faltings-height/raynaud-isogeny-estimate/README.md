@@ -12,6 +12,8 @@ bounds the change of height and gives its invariance under duality.
 - [Different of an isogeny](different-of-an-isogeny.md)
 - [Archimedean factor of the different of an isogeny](archimedean-factor-of-the-different.md)
 - [Degree formula for an isogeny](degree-formula-for-an-isogeny.md)
+- [Dimension of the cokernel of an isogeny on Greenberg realizations](cokernel-of-an-isogeny-on-greenberg-realizations.md)
+- [Different of an isogeny and of its dual over an algebraically closed residue field](different-times-dual-different-algebraically-closed-residue-field.md)
 - [Different of an isogeny and of its dual](different-times-dual-different.md)
 - [Duality invariance of the degree of an abelian variety](duality-invariance-of-the-degree.md)
 - [Raynaud's bound for the degree under isogeny](isogeny-degree-bound.md)
