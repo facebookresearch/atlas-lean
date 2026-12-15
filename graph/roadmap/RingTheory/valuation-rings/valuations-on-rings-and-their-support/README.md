@@ -1,30 +1,31 @@
 # Valuations on rings and their support
 
-The support of a multiplicative valuation is where its value is zero, not where it is nonzero. It determines which quotients retain the value of every representative. In the usual ordered-group-with-zero setting the support is a prime ideal (Wedhorn, Remark 1.25, p. 7). The quotient constructions below keep the target fixed and do not require inversion of nonzero values.
+Let $R$ be a commutative ring with identity and let $M$ be a linearly ordered commutative monoid with least, absorbing element $0$ and strictly order-preserving multiplication by each positive element. For a multiplicative valuation $v:R\to M$, its **support** is the ideal
 
-## Valuations and their vanishing ideals
+$$
+ \operatorname{supp}(v)=\{r\in R:v(r)=0\}.
+$$
 
-- [Multiplicative valuations on a ring](multiplicative-valuation.md)
+Here $0$ denotes the absorbing element of $M$. The definition allows a one-element target, in which $0=1$.
+
+## Idea
+
+Elements of the support can be added to a representative without changing its value. This explains both why the valuation descends to a quotient by an ideal in the support and why quotienting out the whole support makes the induced support zero.
+
+Related reading: [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md), [Ideal of a ring](../../commutative-rings/ideal.md).
+
+## Statements
+
 - [The support ideal of a multiplicative valuation](support-ideal.md)
+- [Multiplicative valuations on a ring](multiplicative-valuation.md)
 - [Adding an element of the support does not change a value](translation-by-the-support.md)
 - [The support of a pulled-back valuation](pullback-of-support.md)
-
-## Descent and pullback
-
 - [Inducing a valuation on a quotient ring](induced-quotient-valuation.md)
 - [Pullback from a quotient vanishes on its defining ideal](support-contains-the-kernel.md)
 - [Pulling an induced quotient valuation back to the original ring](recover-the-upstairs-valuation.md)
 - [Descending a pulled-back valuation recovers the quotient valuation](recover-the-downstairs-valuation.md)
-
-## Support downstairs
-
 - [The support ideal after passing to a quotient](support-after-quotienting.md)
 - [Quotienting by the whole support gives zero support](zero-support-quotient.md)
-
-## Related results
-
-- [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
-- [Ideal of a ring](../../commutative-rings/ideal.md)
 
 ## Sources
 
