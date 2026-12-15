@@ -82,11 +82,6 @@ theorem continuous_vOf : Continuous (vOf (d := d) (n := n) piv) := by
   unfold vOf
   fun_prop
 
-theorem xOf_add_smul (v w : ClassSpace piv) (a : ℝ) :
-    xOf W piv c (v + a • w) = xOf W piv c v + a • ((classMat W piv).mulVec (eucl piv w)) := by
-  simp only [xOf, classPoint, map_add, map_smul, Matrix.mulVec_add, Matrix.mulVec_smul]
-  abel
-
 /- The class `P_c` in Euclidean coordinates. -/
 def PV (W : Matrix (Fin d) (Fin n) ℝ) (piv : Fin d → Fin n) (c : Fin d → ℝ) :
     Set (ClassSpace piv) :=

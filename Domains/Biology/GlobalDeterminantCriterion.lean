@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.GlobalDeterminantCriterion.Euclidean
-public import Domains.Biology.GlobalDeterminantCriterion.Homotopies
+public import MathlibExt.AlgebraicTopology.SingularHomology.EuclideanPair.FlowHomotopy
 
 /-!
 # The global determinant criterion
@@ -55,7 +55,7 @@ The sign of the determinant enters only through `det M(x) ≠ 0`.
 
 noncomputable section
 
-open Set Filter Topology Metric LocalDegree SemiflowHomotopy
+open Set Filter Topology Metric MathlibExt.AlgebraicTopology.EuclideanPair
 
 namespace WantedExt.Biology.GlobalDeterminantCriterionWanted
 
@@ -156,11 +156,16 @@ public theorem existsUnique_equilibrium_in_every_class {n ℓ d : ℕ}
     fun z _ => ((contDiff_FV hG).differentiable one_ne_zero z).hasFDerivAt
   have hinjZ : ∀ z ∈ UV W piv c, Function.Injective (fderiv ℝ (FV G W piv c) z) :=
     fun z hz => injective_fderiv_FV hG hW (hdet _ hz)
-  have hiso : ∀ z ∈ Zset, ∃ ε > 0, ∀ v ∈ Zset, dist v z < ε → v = z := by
-    intro z hz
-    obtain ⟨ε, hε, h⟩ := exists_ne_zero_of_hasFDerivAt (hderiv z hz) hz.2 (hinjZ z (hZU hz))
-    exact ⟨ε, hε, fun v hv hd => by_contra fun hne => h v hd hne hv.2⟩
-  have hfin : Zset.Finite := finite_of_isolated hZcpt hiso
+  have hdisc : IsDiscrete Zset := by
+    refine isDiscrete_iff_forall_mem_exists_isOpen.2 fun z hz => ?_
+    obtain ⟨L, -, hL⟩ := (LinearMap.injective_iff_antilipschitz
+      (fderiv ℝ (FV G W piv c) z).toLinearMap).1 (hinjZ z (hZU hz))
+    obtain ⟨u, hu, huo, hzu⟩ := _root_.eventually_nhds_iff.1
+      (eventually_nhdsWithin_iff.1 ((hderiv z hz).eventually_ne (c := 0) ⟨L, hL⟩))
+    refine ⟨u, huo, Set.eq_singleton_iff_unique_mem.2 ⟨⟨hzu, hz⟩, fun v hv => ?_⟩⟩
+    by_contra hne
+    exact hu v hv.1 hne hv.2.2
+  have hfin : Zset.Finite := hZcpt.finite hdisc
   set Z := hfin.toFinset with hZdef
   have hZball : ∀ v ∈ Zset, v ∈ ball p R := fun v hv => hKball (hZK hv)
   have hJzero : ∀ y, D.J0map p hR y = 0 ↔ y ∈ Z := by

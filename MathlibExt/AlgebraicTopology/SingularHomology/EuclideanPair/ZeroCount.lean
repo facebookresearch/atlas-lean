@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.GlobalDeterminantCriterion.Decomposition
+public import MathlibExt.AlgebraicTopology.SingularHomology.EuclideanPair.Decomposition
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Topology.UnitInterval
 
@@ -35,43 +35,48 @@ noncomputable section
 
 open CategoryTheory CategoryTheory.Limits Set Topology AlgebraicTopology Metric
 
-namespace LocalDegree
+namespace MathlibExt.AlgebraicTopology.EuclideanPair
 
 variable {s : ℕ}
 
-theorem pairMap_comp (f g : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
+private theorem pairMap_comp (f g : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     {A B C : Set (EuclideanSpace ℝ (Fin s))} (hf : MapsTo f A B) (hg : MapsTo g B C) :
     pairMap f hf ≫ pairMap g hg = pairMap (g.comp f) (hg.comp hf) :=
-  topPair_hom_ext (fun _ => rfl) (fun _ => rfl)
+  by ext <;> rfl
 
-theorem pairMap_id {A : Set (EuclideanSpace ℝ (Fin s))} :
+private theorem pairMap_id {A : Set (EuclideanSpace ℝ (Fin s))} :
     pairMap (ContinuousMap.id _) (mapsTo_id A) = 𝟙 _ :=
-  topPair_hom_ext (fun _ => rfl) (fun _ => rfl)
+  by ext <;> rfl
 
-theorem pairMap_congr {f g : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s))}
+private theorem pairMap_congr {f g : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s))}
     {A B : Set (EuclideanSpace ℝ (Fin s))} (h : f = g) (hf : MapsTo f A B) :
     pairMap f hf = pairMap g (h ▸ hf) := by
   subst h; rfl
 
-/- Translation by `-v`. -/
+/-- **Translation by `-v`.** For `v ∈ ℝˢ`, the continuous map `y ↦ y - v` of `ℝˢ`.
+
+Source: introduced here. -/
 def translate (v : EuclideanSpace ℝ (Fin s)) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun y => y - v, by fun_prop⟩
 
+/-- **Value of a translation.** For `v, y ∈ ℝˢ`, `translate v y = y - v`.
+
+Source: derived here. -/
 @[simp] theorem translate_apply (v y : EuclideanSpace ℝ (Fin s)) : translate v y = y - v := rfl
 
-theorem mapsTo_translate (v : EuclideanSpace ℝ (Fin s)) :
+private theorem mapsTo_translate (v : EuclideanSpace ℝ (Fin s)) :
     MapsTo (translate v) ({v} : Set (EuclideanSpace ℝ (Fin s)))ᶜ
       ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := fun y hy h =>
   hy (by simpa [sub_eq_zero] using h)
 
-theorem mapsTo_translate_neg (v : EuclideanSpace ℝ (Fin s)) :
+private theorem mapsTo_translate_neg (v : EuclideanSpace ℝ (Fin s)) :
     MapsTo (translate (-v)) ({0} : Set (EuclideanSpace ℝ (Fin s)))ᶜ
       ({v} : Set (EuclideanSpace ℝ (Fin s)))ᶜ := fun y hy h =>
   hy (by simpa using h)
 
 /- Translation induces an isomorphism on local homology. -/
-theorem isIso_Hs_map_translate (v : EuclideanSpace ℝ (Fin s)) :
+private theorem isIso_Hs_map_translate (v : EuclideanSpace ℝ (Fin s)) :
     IsIso ((Hs s).map (pairMap (translate v) (mapsTo_translate v))) := by
   have h1 : (translate (-v)).comp (translate v) = ContinuousMap.id _ := by
     ext y i; simp
@@ -84,7 +89,7 @@ theorem isIso_Hs_map_translate (v : EuclideanSpace ℝ (Fin s)) :
   infer_instance
 
 /- An automorphism of `ℤ` sends `1` to `1` or `-1`. -/
-theorem int_iso_one (e : AddCommGrpCat.of ℤ ≅ AddCommGrpCat.of ℤ) :
+private theorem int_iso_one (e : AddCommGrpCat.of ℤ ≅ AddCommGrpCat.of ℤ) :
     e.hom (1 : ℤ) = 1 ∨ e.hom (1 : ℤ) = -1 := by
   have hmul : ∀ n : ℤ, e.hom n = n * e.hom (1 : ℤ) := by
     intro n
@@ -98,10 +103,16 @@ theorem int_iso_one (e : AddCommGrpCat.of ℤ ≅ AddCommGrpCat.of ℤ) :
 
 /-! ### Localization and linearization at a zero -/
 
-/- The radial retraction of `ℝˢ` onto the closed ball of radius `δ` about `0`. -/
+/-- **The radial retraction onto a ball about `0`.** For `δ : ℝ` and `w ∈ ℝˢ`,
+`shrink δ w = (δ / max δ ‖w‖) • w`.
+
+Source: introduced here. -/
 def shrink (δ : ℝ) (w : EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) :=
   (δ / max δ ‖w‖) • w
 
+/-- **Continuity of the radial retraction.** For `δ > 0`, the map `shrink δ` of `ℝˢ` is continuous.
+
+Source: derived here. -/
 theorem continuous_shrink {δ : ℝ} (hδ : 0 < δ) :
     Continuous (shrink δ : EuclideanSpace ℝ (Fin s) → EuclideanSpace ℝ (Fin s)) := by
   unfold shrink
@@ -109,14 +120,21 @@ theorem continuous_shrink {δ : ℝ} (hδ : 0 < δ) :
     (lt_of_lt_of_le hδ (le_max_left _ _)).ne'
   fun_prop (disch := exact this _)
 
-theorem shrink_coeff_pos {δ : ℝ} (hδ : 0 < δ) (w : EuclideanSpace ℝ (Fin s)) :
+private theorem shrink_coeff_pos {δ : ℝ} (hδ : 0 < δ) (w : EuclideanSpace ℝ (Fin s)) :
     0 < δ / max δ ‖w‖ :=
   div_pos hδ (lt_of_lt_of_le hδ (le_max_left _ _))
 
+/-- **The radial retraction fixes its ball.** For `δ > 0` and `w ∈ ℝˢ` with `‖w‖ ≤ δ`,
+`shrink δ w = w`.
+
+Source: derived here. -/
 theorem shrink_of_norm_le {δ : ℝ} {w : EuclideanSpace ℝ (Fin s)} (hδ : 0 < δ) (h : ‖w‖ ≤ δ) :
     shrink δ w = w := by
   rw [shrink, max_eq_left h, div_self hδ.ne', one_smul]
 
+/-- **The radial retraction lands in its ball.** For `δ > 0` and `w ∈ ℝˢ`, `‖shrink δ w‖ ≤ δ`.
+
+Source: derived here. -/
 theorem norm_shrink_le {δ : ℝ} (hδ : 0 < δ) (w : EuclideanSpace ℝ (Fin s)) :
     ‖shrink δ w‖ ≤ δ := by
   rw [shrink, norm_smul, Real.norm_eq_abs, abs_of_pos (shrink_coeff_pos hδ w)]
@@ -124,23 +142,31 @@ theorem norm_shrink_le {δ : ℝ} (hδ : 0 < δ) (w : EuclideanSpace ℝ (Fin s)
   rw [div_mul_eq_mul_div, div_le_iff₀ hm]
   exact mul_le_mul_of_nonneg_left (le_max_right _ _) hδ.le
 
-theorem shrink_ne_zero {δ : ℝ} (hδ : 0 < δ) {w : EuclideanSpace ℝ (Fin s)} (hw : w ≠ 0) :
+private theorem shrink_ne_zero {δ : ℝ} (hδ : 0 < δ) {w : EuclideanSpace ℝ (Fin s)} (hw : w ≠ 0) :
     shrink δ w ≠ 0 :=
   smul_ne_zero (shrink_coeff_pos hδ w).ne' hw
 
-/- The localization `y ↦ J (z + shrink δ (y - z))` of `J` at `z`. -/
+/-- **Localization of a map at a point.** For a continuous map `J : ℝˢ → ℝˢ`, a point `z ∈ ℝˢ` and
+`δ > 0`, the continuous map `y ↦ J (z + shrink δ (y - z))`.
+
+Source: introduced here. -/
 def localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (z : EuclideanSpace ℝ (Fin s)) {δ : ℝ} (hδ : 0 < δ) :
     C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun y => J (z + shrink δ (y - z)), J.continuous.comp
     (continuous_const.add ((continuous_shrink hδ).comp (continuous_id.sub continuous_const)))⟩
 
-theorem localize_apply_of_mem (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
+private theorem localize_apply_of_mem (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     {z y : EuclideanSpace ℝ (Fin s)} {δ : ℝ} (hδ : 0 < δ) (hy : y ∈ closedBall z δ) :
     localize J z hδ y = J y := by
   change J (z + shrink δ (y - z)) = J y
   rw [shrink_of_norm_le hδ (by rwa [← dist_eq_norm]), add_sub_cancel]
 
+/-- **A localization has no zeros off its center.** Let `J : ℝˢ → ℝˢ` be continuous, `z ∈ ℝˢ` and
+`δ > 0`. If `J y ≠ 0` for every `y ≠ z` in `closedBall z δ`, then the localization of `J` at `z`
+maps `ℝˢ ∖ {z}` into `ℝˢ ∖ {0}`.
+
+Source: derived here. -/
 theorem mapsTo_localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     {z : EuclideanSpace ℝ (Fin s)} {δ : ℝ} (hδ : 0 < δ)
     (hJ : ∀ y ∈ closedBall z δ, y ≠ z → J y ≠ 0) :
@@ -153,11 +179,19 @@ theorem mapsTo_localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (F
   · intro h'
     exact shrink_ne_zero hδ hyz (by simpa using congrArg (· - z) h')
 
-/- A linear map composed with a translation. -/
+/-- **A linear map centered at a point.** For a continuous linear map `A : ℝˢ →L[ℝ] ℝˢ` and
+`z ∈ ℝˢ`, the continuous map `y ↦ A (y - z)`.
+
+Source: introduced here. -/
 def linearAt (A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s))
     (z : EuclideanSpace ℝ (Fin s)) : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)) :=
   ⟨fun y => A (y - z), by fun_prop⟩
 
+/-- **A centered injective linear map vanishes only at its center.** For an injective continuous
+linear map `A : ℝˢ →L[ℝ] ℝˢ`, a set `Z ⊆ ℝˢ` and `z ∈ Z`, the map `y ↦ A (y - z)` sends `ℝˢ ∖ Z`
+into `ℝˢ ∖ {0}`.
+
+Source: derived here. -/
 theorem mapsTo_linearAt {A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)}
     (hA : Function.Injective A) (z : EuclideanSpace ℝ (Fin s)) {Z : Set (EuclideanSpace ℝ (Fin s))}
     (hz : z ∈ Z) :
@@ -168,13 +202,13 @@ theorem mapsTo_linearAt {A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace
   exact hy (this ▸ hz)
 
 /- The blow-up homotopy `t ↦ t⁻¹ J (z + t w)`, extended at `t = 0` by the derivative. -/
-def blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
+private def blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)) (z : EuclideanSpace ℝ (Fin s))
     (δ : ℝ) (q : unitInterval × EuclideanSpace ℝ (Fin s)) : EuclideanSpace ℝ (Fin s) :=
   if (q.1 : ℝ) = 0 then A (shrink δ (q.2 - z))
   else (q.1 : ℝ)⁻¹ • J (z + (q.1 : ℝ) • shrink δ (q.2 - z))
 
-theorem continuous_blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
+private theorem continuous_blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     {A : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)} {z : EuclideanSpace ℝ (Fin s)}
     {δ : ℝ} (hδ : 0 < δ) (hJz : J z = 0) (hA : HasFDerivAt J A z) :
     Continuous (blowUp J A z δ) := by
@@ -242,12 +276,14 @@ theorem continuous_blowUp (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ 
       ((continuous_subtype_val.comp continuous_fst).continuousAt).inv₀ ht₀
     exact hc.smul (J.continuous.continuousAt.comp (by fun_prop))
 
-/- **Local linearization.** Near an isolated zero `z` where `J` has an injective derivative `A`,
-the localization of `J` at `z` and the map `y ↦ A (y - z)` induce the same map
-`H_s(ℝˢ, ℝˢ ∖ {z}) → H_s(ℝˢ, ℝˢ ∖ {0})`.
+/-- **Local linearization.** Let `J : ℝˢ → ℝˢ` be continuous, `z ∈ ℝˢ` and `δ > 0`, with `J z = 0`
+and `J y ≠ 0` for every `y ≠ z` in `closedBall z δ`. If `J` has an injective derivative `A` at
+`z`, then the localization of `J` at `z` and the map `y ↦ A (y - z)` induce the same map
+`H_s(ℝˢ, ℝˢ ∖ {z}; ℤ) → H_s(ℝˢ, ℝˢ ∖ {0}; ℤ)`.
 
-Source: derived here; the local degree is that of
-[A. Hatcher, *Algebraic Topology* (§2.2, Proposition 2.30, p. 136)][hatcher2022online]. -/
+Source: derived here, from the homotopy `t ↦ t⁻¹ J (z + t w)` that ends at the derivative; the
+local degree is that of [A. Hatcher, *Algebraic Topology* (§2.2, Proposition 2.30, p.
+136)][hatcher2022online]. -/
 theorem Hs_map_localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     {z : EuclideanSpace ℝ (Fin s)} {δ : ℝ} (hδ : 0 < δ) (hJz : J z = 0)
     (hJ : ∀ y ∈ closedBall z δ, y ≠ z → J y ≠ 0)
@@ -312,7 +348,8 @@ theorem Hs_map_localize (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (F
 /-! ### The count -/
 
 /- Finitely many points are separated by some positive radius. -/
-theorem exists_separated (Z : Finset (EuclideanSpace ℝ (Fin s))) : ∃ δ > 0, Separated Z δ := by
+private theorem exists_separated
+    (Z : Finset (EuclideanSpace ℝ (Fin s))) : ∃ δ > 0, Separated Z δ := by
   classical
   let D := (Z ×ˢ Z).filter (fun q => q.1 ≠ q.2)
   by_cases hD : D.Nonempty
@@ -330,9 +367,11 @@ theorem exists_separated (Z : Finset (EuclideanSpace ℝ (Fin s))) : ∃ δ > 0,
   · refine ⟨1, one_pos, fun z hz z' hz' hzz' => absurd ⟨(z, z'), ?_⟩ hD⟩
     exact Finset.mem_filter.2 ⟨Finset.mem_product.2 ⟨hz, hz'⟩, hzz'⟩
 
-/- **Moving the center and the linear part.** Along a path of injective linear maps and a
-segment of centers inside `B(p, R)`, the maps `y ↦ γ(t) (y - c(t))` give a homotopy of maps of
-pairs `(ℝˢ, ℝˢ ∖ closedBall p R) → (ℝˢ, ℝˢ ∖ {0})`. -/
+/-- **Moving the center and the linear part.** Let `p ∈ ℝˢ`, `z ∈ B(p, R)`, and let `γ` be a path
+of injective continuous linear maps of `ℝˢ`. Then the maps `y ↦ γ 0 (y - z)` and `y ↦ γ 1 (y - p)`
+induce the same map `H_s(ℝˢ, ℝˢ ∖ closedBall p R; ℤ) → H_s(ℝˢ, ℝˢ ∖ {0}; ℤ)`.
+
+Source: derived here, from the homotopy `y ↦ γ t (y - ((1 - t) z + t p))`. -/
 theorem Hs_map_linearAt_eq {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z ∈ ball p R)
     (γ : C(unitInterval, EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)))
     (hγ : ∀ t, Function.Injective (γ t)) :
@@ -362,7 +401,7 @@ theorem Hs_map_linearAt_eq {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z 
     fun t => mapsTo_linearAt (hγ t) (c t) (hc t)
   exact Hs_map_eq_of_homotopy K hK _ _
 
-theorem Hs_map_linearAt_eq' {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z ∈ ball p R)
+private theorem Hs_map_linearAt_eq' {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z ∈ ball p R)
     {A₀ A₁ : EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)}
     (hA₀ : Function.Injective A₀) (hA₁ : Function.Injective A₁)
     (γ : C(unitInterval, EuclideanSpace ℝ (Fin s) →L[ℝ] EuclideanSpace ℝ (Fin s)))
@@ -373,16 +412,15 @@ theorem Hs_map_linearAt_eq' {p z : EuclideanSpace ℝ (Fin s)} {R : ℝ} (hz : z
   subst hγ0 hγ1
   exact Hs_map_linearAt_eq hz γ hγ
 
-/- **Counting zeros with the local degree.** Let `J` be a continuous self-map of `ℝˢ` whose zeros
-form a finite set `Z` inside the open ball `B(p, R)` and which has no zeros outside the closed ball.
-Suppose `J` induces the same map `H_s(ℝˢ, ℝˢ ∖ closedBall p R) → H_s(ℝˢ, ℝˢ ∖ {0})` as `y ↦ y - p`,
-and `J` is differentiable at each zero with derivatives joined pairwise by paths of injective
-linear maps. Then `J` has exactly one zero.
+/-- **Counting zeros with the local degree.** Let `J` be a continuous self-map of `ℝˢ` whose zeros
+form a finite set `Z` inside the open ball `B(p, R)`, with `R > 0`, and which has no zeros outside
+the closed ball. Suppose `J` induces the same map `H_s(ℝˢ, ℝˢ ∖ closedBall p R; ℤ) →
+H_s(ℝˢ, ℝˢ ∖ {0}; ℤ)` as `y ↦ y - p`, and `J` is differentiable at each zero with derivatives joined
+pairwise by paths of injective linear maps. Then `J` has exactly one zero.
 
 Source: derived here: the degree of `J` on the ball is that of `y ↦ y - p`, a unit, and by
 [A. Hatcher, *Algebraic Topology* (§2.2, Proposition 2.30, p. 136)][hatcher2022online] it is also
-the number of zeros times the common local
-degree. -/
+the number of zeros times the common local degree. -/
 theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR : 0 < R)
     (J : C(EuclideanSpace ℝ (Fin s), EuclideanSpace ℝ (Fin s)))
     (Z : Finset (EuclideanSpace ℝ (Fin s))) (hZ : ∀ y, J y = 0 ↔ y ∈ Z)
@@ -410,7 +448,7 @@ theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR 
   have hg : (punctureIso 0).hom g = 1 ∨ (punctureIso 0).hom g = -1 := by
     have hfac : pairMap (translate p) hτ =
         ballIncl p hR.le ≫ pairMap (translate p) (mapsTo_translate p) :=
-      topPair_hom_ext (fun _ => rfl) (fun _ => rfl)
+      by ext <;> rfl
     have := isIso_Hs_map_translate p
     let e : AddCommGrpCat.of ℤ ≅ AddCommGrpCat.of ℤ := (punctureIso p).symm ≪≫
       asIso ((Hs s).map (pairMap (translate p) (mapsTo_translate p))) ≪≫ punctureIso 0
@@ -426,7 +464,7 @@ theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR 
   have hZB : (Z : Set (EuclideanSpace ℝ (Fin s))) ⊆ closedBall p R := fun z hz =>
     ball_subset_closedBall (hZp z hz)
   have hfac2 : pairMap J hB = complIncl hZB ≫ pairMap J hJZ :=
-    topPair_hom_ext (fun _ => rfl) (fun _ => rfl)
+    by ext <;> rfl
   have hJloc : ∀ z : Z, ∀ y ∈ closedBall (z : EuclideanSpace ℝ (Fin s)) δ,
       y ≠ z → J y ≠ 0 := by
     intro z y hy hyz hJy
@@ -462,7 +500,7 @@ theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR 
           ≫ pairMap (linearAt (A z) z) (mapsTo_linearAt (hinj z z.2) z (mem_singleton _)) =
           pairMap (linearAt (A z) z) (mapsTo_linearAt (hinj z z.2) z
             (ball_subset_closedBall (hZp z z.2))) :=
-        topPair_hom_ext (fun _ => rfl) (fun _ => rfl)
+        by ext <;> rfl
       rw [hcomp]
       obtain ⟨γ, h0, h1, hγ⟩ := hjoin z z.2 z₀ hz₀
       rw [Hs_map_linearAt_eq' (hZp z z.2) (hinj z z.2) (hinj z₀ hz₀) γ h0 h1 hγ]
@@ -482,4 +520,4 @@ theorem card_eq_one_of_Hs_map_eq (p : EuclideanSpace ℝ (Fin s)) {R : ℝ} (hR 
     · have : (0 : ℤ) ≤ Z.card := Int.natCast_nonneg _
       omega
 
-end LocalDegree
+end MathlibExt.AlgebraicTopology.EuclideanPair
