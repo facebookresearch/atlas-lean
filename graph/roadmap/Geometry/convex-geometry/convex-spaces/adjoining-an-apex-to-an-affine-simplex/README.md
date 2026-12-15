@@ -4,8 +4,13 @@ Let $R$ be a partially ordered semiring in which $0<1$, adding a fixed scalar pr
 
 ## Idea
 
-The construction keeps the old simplex as the face opposite the new vertex. When $n=0$ the new simplex has just one vertex, sent to the chosen apex.
+The construction keeps the old simplex as the face opposite the new vertex. The apex is a new first value, rather than a replacement for one of the old ones. When $n=0$ the new simplex has just one vertex, sent to the chosen apex.
 
 ## Statements
 
 - [The cone of an affine simplex with a chosen apex (`Convexity.ConvexSpace.AffineMap.cone`)](the-cone-of-an-affine-simplex-with-a-chosen-apex.md)
+- [Coning commutes with affine postcomposition (`Convexity.ConvexSpace.AffineMap.cone_comp`)](coning-commutes-with-affine-postcomposition.md)
+
+## Background
+
+- [Affine maps between convex spaces](../affine-maps-between-convex-spaces/README.md)

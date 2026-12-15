@@ -6,6 +6,21 @@ Let $R$ be a linearly ordered commutative ring with $0<1$, order-preserving addi
 
 On a generating tensor the test reads $\varphi(x)\psi(y)\ge0$. Adding generating tensors or scaling them by a nonnegative coefficient preserves this inequality. No dimension, topology or simpliciality condition is imposed.
 
+The two constructions describe tensors from opposite sides: the minimal tensor cone specifies generators, while the maximal tensor cone specifies tests by functionals.
+
+Sources:
+
+- Mathlib, [`PointedCone.minTensorProduct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Cone/TensorProduct.lean#L57 "PointedCone.minTensorProduct").
+- Mathlib, [`PointedCone.mem_maxTensorProduct`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Geometry/Convex/Cone/TensorProduct.lean#L71 "PointedCone.mem_maxTensorProduct").
+
 ## Statements
 
 - [Inclusion of the minimal in the maximal tensor cone (`PointedCone.minTensorProduct_le_maxTensorProduct`)](inclusion-of-the-minimal-in-the-maximal-tensor-c.md)
+- [Generation of the minimal cone tensor product (`PointedCone.minTensorProduct`)](minimal-cone-tensor-product.md)
+- [Construction of the maximal cone tensor product by duality (`PointedCone.maxTensorProduct`)](maximal-cone-tensor-product.md)
+- [Testing the maximal product on elementary dual tensors (`PointedCone.mem_maxTensorProduct`)](testing-elementary-dual-tensors.md)
+
+## Background
+
+- [Pointed convex cones](../pointed-convex-cones/README.md)
+- [Dual cones](../dual-cones/README.md)
