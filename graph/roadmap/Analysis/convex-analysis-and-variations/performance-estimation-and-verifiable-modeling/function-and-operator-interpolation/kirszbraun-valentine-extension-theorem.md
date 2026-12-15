@@ -17,7 +17,7 @@ For $L = 0$ any constant extension works; for $L > 0$, rescaling by $1/L$ reduce
 ## Proof depends on
 
 - [Nonexpansive self-map](../../../fixed-point-theory/browder-g-hde-kirk-fixed-point-theorem/is-nonexpansive-self-map.md)
-- [Convex hull of a compact set is compact](../../../../Geometry/convex-geometry/straszewicz-s-theorem/convex-hull-of-compact.md)
+- [Convex hull of a compact set is compact](../../../../Geometry/convex-geometry/exposed-and-extreme-faces/straszewicz-s-theorem/convex-hull-of-compact.md)
 
 ## Sources
 
