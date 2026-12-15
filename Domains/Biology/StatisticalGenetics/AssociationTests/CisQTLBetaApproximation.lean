@@ -535,4 +535,89 @@ public theorem cisQTL_permutation_beta_adjustment
     simpa only [betaAdjustedPValue, ← cdf_eq_real] using
       (beta_transform θ.1 θ.2 hα hβ).fun_comp hU
 
+section StrictPermutation
+
+/-- **Strict count of permutation minima.** Given permutation minima `p`, an observed minimum
+`pn`, and a prefix length `R`, count only the first `R` minima with `p j < pn`. An exact tie
+is not more extreme. This is a deterministic count; no sampling or no-ties hypothesis is needed.
+
+Source: introduced here to formalize the strict comparison in the cis-QTL procedure. -/
+noncomputable def strictExtremeCount (p : ℕ → ℝ) (pn : ℝ) (R : ℕ) : ℕ :=
+  (Finset.univ.filter fun j : Fin R => p j < pn).card
+
+/-- **Direct permutation value with strict counts.** For `R` sampled minima, report
+`(r + 1) / (R + 1)`, where `r` counts only minima strictly below `pn`. The `+1` is the
+observed-draw correction, not an instruction to count ties. The rule is defined even at `R = 0`.
+
+Source: introduced here to formalize the direct cis-QTL counting procedure. -/
+noncomputable def strictDirectPValue (p : ℕ → ℝ) (pn : ℝ) (R : ℕ) : ℝ :=
+  ((strictExtremeCount p pn R : ℝ) + 1) / ((R : ℝ) + 1)
+
+/-- **Adaptive stopping with strict counts.** Stop at the least prefix whose strict count
+reaches the target `B` or whose length is the budget `M`. A tie does not advance the count.
+If either `B` or `M` is zero, the stop is at the empty prefix.
+
+Source: introduced here to formalize the adaptive cis-QTL stopping procedure. -/
+noncomputable def strictAdaptiveStop (p : ℕ → ℝ) (pn : ℝ) (B M : ℕ) : ℕ :=
+  Nat.find (show ∃ t, B ≤ strictExtremeCount p pn t ∨ t = M from ⟨M, Or.inr rfl⟩)
+
+/-- **Adaptive permutation value with strict counts.** If `t` is the strict adaptive stop, use
+`(min(r_t, B) + 1) / (min(t, M) + 1)`, where `r_t` counts strictly smaller minima in the first
+`t` draws. This statistic is defined without any assumption about ties or the sampling law.
+
+Source: introduced here to formalize the adaptive cis-QTL adjustment. -/
+noncomputable def strictAdaptivePValue (p : ℕ → ℝ) (pn : ℝ) (B M : ℕ) : ℝ :=
+  let t := strictAdaptiveStop p pn B M
+  ((min (strictExtremeCount p pn t) B : ℕ) + 1 : ℝ) / ((min t M : ℕ) + 1 : ℝ)
+
+private theorem strictExtremeCount_succ (p : ℕ → ℝ) (pn : ℝ) (n : ℕ) :
+    strictExtremeCount p pn (n + 1) = strictExtremeCount p pn n + if p n < pn then 1 else 0 := by
+  classical
+  simp only [strictExtremeCount, Finset.card_filter, Fin.sum_univ_castSucc]
+  rfl
+
+/-- **Direct floor and least-prefix rule for strict cis-QTL permutation counts.** For arbitrary
+permutation minima, observed minimum, fixed draw count `R`, adaptive target `B` and budget `M`,
+the direct value is at least `1 / (R + 1)`. At the adaptive stop `t`, neither budget nor target is
+exceeded, and one is attained. Every earlier prefix is strictly below both thresholds. Thus the
+adaptive value at `t` is `(r_t + 1) / (t + 1)`. No null-validity or no-ties claim is made.
+
+Source: derived here from the strict-count definitions. -/
+public theorem strictPermutationPValue_spec (p : ℕ → ℝ) (pn : ℝ) (R B M : ℕ) :
+    let t := strictAdaptiveStop p pn B M
+    1 / ((R : ℝ) + 1) ≤ strictDirectPValue p pn R ∧
+      t ≤ M ∧ strictExtremeCount p pn t ≤ B ∧
+      (t = M ∨ strictExtremeCount p pn t = B) ∧
+      (∀ s < t, s < M ∧ strictExtremeCount p pn s < B) ∧
+      strictAdaptivePValue p pn B M =
+        ((strictExtremeCount p pn t : ℝ) + 1) / ((t : ℝ) + 1) := by
+  change _ ∧ strictAdaptiveStop p pn B M ≤ M ∧ _
+  let t := strictAdaptiveStop p pn B M
+  have htM : t ≤ M := Nat.find_min' _ (Or.inr rfl)
+  have hprev (s : ℕ) (hs : s < t) : s < M ∧ strictExtremeCount p pn s < B := by
+    have h := Nat.find_min (show ∃ t, B ≤ strictExtremeCount p pn t ∨ t = M from
+      ⟨M, Or.inr rfl⟩) hs
+    exact ⟨hs.trans_le htM, Nat.lt_of_not_ge fun hc => h (Or.inl hc)⟩
+  have hcount : strictExtremeCount p pn t ≤ B := by
+    cases ht : t with
+    | zero => simp [strictExtremeCount]
+    | succ n =>
+      have hc := (hprev n (by omega)).2
+      rw [strictExtremeCount_succ]
+      split_ifs <;> omega
+  have hstop : t = M ∨ strictExtremeCount p pn t = B := by
+    rcases Nat.find_spec (show ∃ t, B ≤ strictExtremeCount p pn t ∨ t = M from
+      ⟨M, Or.inr rfl⟩) with hc | ht
+    · exact Or.inr (Nat.le_antisymm hcount hc)
+    · exact Or.inl ht
+  refine ⟨?_, htM, hcount, hstop, hprev, ?_⟩
+  · unfold strictDirectPValue
+    apply div_le_div_of_nonneg_right _ (by positivity)
+    exact le_add_of_nonneg_left (Nat.cast_nonneg _)
+  · change ((min (strictExtremeCount p pn t) B : ℕ) + 1 : ℝ) /
+      ((min t M : ℕ) + 1 : ℝ) = _
+    rw [min_eq_left hcount, min_eq_left htM]
+
+end StrictPermutation
+
 end WantedExt.Biology.CisQTLBetaApproximationWanted
