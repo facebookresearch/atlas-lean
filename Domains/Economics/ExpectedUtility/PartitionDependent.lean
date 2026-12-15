@@ -34,9 +34,9 @@ on how the state space is described.
 * A filtration is a sequence `π : ℕ → Finpartition univ` with a horizon `T ∈ ℕ ∪ {∞}`; only the
   indices `t ≤ T` are used. Preferences are a family `R t`, `R t f g` reading `f ≿_{π_t} g`, and
   only their values on `ℱ_{π_t}` are used.
-* Lotteries are `StdSimplex ℝ X` with main's `mix`. The integral `∫_S u ∘ f dμ_π` of an act
-  `f ∈ ℱ_π`, which is constant on each cell, is written as the finite sum over the cells of `π` of
-  `μ_π(E)` times the utility of `f` at a point of `E`.
+* Lotteries are `StdSimplex ℝ X` with `MathlibExt.Economics.ExpectedUtility.mix`. The integral
+  `∫_S u ∘ f dμ_π` of an act `f ∈ ℱ_π`, which is constant on each cell, is written as the finite
+  sum over the cells of `π` of `μ_π(E)` times the utility of `f` at a point of `E`.
 * A support function is a real-valued `ν` on events; only its values on the cells of the
   filtration are used, as the source's `ν` is defined on those cells.
 
@@ -114,7 +114,7 @@ written `(f on E, h on Eᶜ)`.
 Source: [D. S. Ahn and H. Ergin, *Framing contingencies* (§2, p. 661)][ahn2010framing], the act
 defined from a partition and a list of acts, for the partition `{E, Eᶜ}`. -/
 noncomputable def actOnEvent (E : Set S) (f h : S → StdSimplex ℝ X) : S → StdSimplex ℝ X :=
-  open Classical in fun s ↦ if s ∈ E then f s else h s
+  open Classical in E.piecewise f h
 
 /-- **Null event.** For a description `π_t`, an event `E ∈ σ(π_t)` is `π_t`-null when
 `(p on E, f on Eᶜ) ∼_{π_t} (q on E, f on Eᶜ)` for all `f ∈ ℱ_{π_t}` and lotteries `p` and `q`.
@@ -137,9 +137,10 @@ def IsSupportFunction (π : ℕ → Finpartition (univ : Set S)) (T : ℕ∞) (�
 
 /-- **Expected utility under a description.** For a utility `u` on lotteries, a set function `ν`
 and a description `π`, the sum over the cells `E` of `π` of `ν(E) / ∑_{F ∈ π} ν(F)` times
-`u(f(s_E))`, for a point `s_E` of `E`. For an act `f ∈ ℱ_π`, which is constant on each cell, it
-is `∫_S u ∘ f dμ_π`, where `μ_π` is the probability on `σ(π)` with `μ_π(E) = ν(E) / ∑_{F ∈ π} ν(F)`
-for `E ∈ π`.
+`u(f(s_E))`, for a point `s_E` of `E`; when `∑_{F ∈ π} ν(F) = 0` every term is `0` (`x / 0 = 0`).
+When `ν` is nonnegative on the cells of `π` with a positive sum, then for an act `f ∈ ℱ_π`, which is
+constant on each cell, it is `∫_S u ∘ f dμ_π`, where `μ_π` is the probability on `σ(π)` with
+`μ_π(E) = ν(E) / ∑_{F ∈ π} ν(F)` for `E ∈ π`.
 
 Source: [D. S. Ahn and H. Ergin, *Framing contingencies* (§3, Definition 3 and (1),
 p. 662)][ahn2010framing]. The finite-sum form is derived here. -/
