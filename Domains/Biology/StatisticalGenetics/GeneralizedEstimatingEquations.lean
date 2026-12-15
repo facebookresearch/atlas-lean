@@ -69,23 +69,19 @@ differentiable, variance factors and estimated scale are positive, and working c
 are positive definite. Admissibility records the regularity and nonsingularity needed
 to interpret the displayed derivative and inverse covariance. Square-integrability makes
 the two marginal moments finite; no joint response distribution is specified.
-The definition does not use that the underlying measure is a probability measure, the
-independence of the clusters, the square-integrability of the responses, the positivity of the
-scale or the hypotheses on the marginal means and variances; the statement keeps them as part of
-the model.
 
 Source: K.-Y. Liang and S. L. Zeger, "Longitudinal data analysis using generalized linear
 models", Biometrika 73 (1986), 13–22, https://doi.org/10.1093/biomet/73.1.13. -/
 noncomputable def generalizedEstimatingEquations
     (K p q : ℕ) (n : Fin K → ℕ)
-    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [_hP : IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
     (Y : (i : Fin K) → Ω → Fin (n i) → ℝ)
-    (_hIndependent : iIndepFun Y P)
-    (_hMoments : ∀ i t, MemLp (fun ω => Y i ω t) 2 P)
+    (hIndependent : iIndepFun Y P)
+    (hMoments : ∀ i t, MemLp (fun ω => Y i ω t) 2 P)
     (x : (i : Fin K) → Fin (n i) → Fin p → ℝ) (h v : ℝ → ℝ)
-    (βstar : Fin p → ℝ) (φ : ℝ) (_hφ : 0 < φ)
-    (_hMean : ∀ i t, ∫ ω, Y i ω t ∂P = h (dotProduct (x i t) βstar))
-    (_hVariance : ∀ i t, variance (fun ω => Y i ω t) P =
+    (βstar : Fin p → ℝ) (φ : ℝ) (hφ : 0 < φ)
+    (hMean : ∀ i t, ∫ ω, Y i ω t ∂P = h (dotProduct (x i t) βstar))
+    (hVariance : ∀ i t, variance (fun ω => Y i ω t) P =
       φ * v (h (dotProduct (x i t) βstar)))
     (R : (i : Fin K) → (Fin q → ℝ) → Matrix (Fin (n i)) (Fin (n i)) ℝ)
     (hCorrelationDiagonal : ∀ i α t, R i α t t = 1)
@@ -154,7 +150,13 @@ noncomputable def generalizedEstimatingEquations
   refine ⟨(fun β => GEE.geeEstFun μ V (fun i => Y i ω) β,
       {βhat | admissible βhat ∧ GEE.geeEstFun μ V (fun i => Y i ω) βhat = 0}),
     fun β _ => rfl, fun βhat => Iff.rfl, ?_, ?_⟩
-  · intro β hβ hR k
+  · have _ : IsProbabilityMeasure P := inferInstance
+    have _ := hIndependent
+    have _ := hMoments
+    have _ := hφ
+    have _ := hMean
+    have _ := hVariance
+    intro β hβ hR k
     exact hdiagFun β _ (fun i => hdiag β hβ i (Or.inl (hR i))) (hne β hβ) k
   · intro β hβ hn t₀ k
     dsimp only
