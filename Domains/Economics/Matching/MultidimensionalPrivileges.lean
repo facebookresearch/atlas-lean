@@ -274,9 +274,9 @@ are defined by:
   the others give $s$, by some report $\delta'_s$, a program (or being unmatched) that she prefers
   under $\succ^*_s$ to the one she gets by reporting $(\succ^*_s, t_s)$ (`IsAssigned`).
 
-The individual-rationality clause of stability is stated with weak preference: in the source it
-reads "$Y_s \succ_s \varnothing$", under which, with strict preference, no student could be
-unmatched.
+The individual-rationality clause of stability is stated with weak preference: the source's
+Definition 5 (i) (Section III) requires every student to strictly prefer her contracts in $Y$ to
+the null contract, under which no student could be unmatched.
 
 Source: Orhan Aygün and Inácio Bó, "College admission with multidimensional privileges: The
 Brazilian affirmative action case", American Economic Journal: Microeconomics 13(3) (2021), 1–28;
