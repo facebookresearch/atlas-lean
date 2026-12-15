@@ -1,6 +1,6 @@
 # The weight lattice
 
-Let $\Phi$ be a [finite reduced root system](root-system.md) in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$. The **weight lattice** of $\Phi$ is
+Let $\Phi$ be a [finite reduced root system](root-system.md) in a real [vector space](../../../Algebra/modules/module.md) $V$ with positive definite inner product $(\cdot,\cdot)$. The **weight lattice** of $\Phi$ is
 
 $$
 P(\Phi)=\{v\in V:(v,\alpha^\vee)\in\mathbb Z
@@ -12,6 +12,7 @@ where $\alpha^\vee=2\alpha/(\alpha,\alpha)$ is the [coroot](dual-root-system.md)
 ## Depends on
 
 - [Finite reduced root systems](root-system.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
 
 ## Proof depends on
 

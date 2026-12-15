@@ -13,6 +13,10 @@ Choose simple roots in a finite, reduced, irreducible crystallographic root syst
 - [The highest root](highest-root.md)
 - [Minuscule weights](minuscule-weight.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that, for $\Phi$ finite, reduced, irreducible and crystallographic, the dual root system $\Phi^\vee$ is irreducible and crystallographic and has the simple coroots $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$ as a choice of simple roots (§3.3(b), p. 10).

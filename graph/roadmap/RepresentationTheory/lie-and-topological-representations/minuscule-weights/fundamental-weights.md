@@ -1,6 +1,6 @@
 # Fundamental weights
 
-Let $\Phi$ be a [finite reduced](root-system.md) crystallographic root system in a real vector space $V$ with positive definite inner product $(\cdot,\cdot)$, and choose ordered [simple roots](simple-roots.md) $(\alpha_1,\ldots,\alpha_\ell)$. The **fundamental weights** $(\omega_1,\ldots,\omega_\ell)$ are the basis of $V$ dual to the basis of simple [coroots](dual-root-system.md) $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$:
+Let $\Phi$ be a [finite reduced](root-system.md) crystallographic root system in a real [vector space](../../../Algebra/modules/module.md) $V$ with positive definite inner product $(\cdot,\cdot)$, and choose ordered [simple roots](simple-roots.md) $(\alpha_1,\ldots,\alpha_\ell)$. The **fundamental weights** $(\omega_1,\ldots,\omega_\ell)$ are the basis of $V$ dual to the basis of simple [coroots](dual-root-system.md) $(\alpha_1^\vee,\ldots,\alpha_\ell^\vee)$:
 
 $$
 (\omega_i,\alpha_j^\vee)=\delta_{ij}
@@ -15,6 +15,7 @@ where $\delta_{ij}=1$ if $i=j$ and $\delta_{ij}=0$ otherwise.
 - [Dual root systems](dual-root-system.md)
 - [Simple roots and positive roots](simple-roots.md)
 - [The weight lattice](weight-lattice.md)
+- [Module over a semiring](../../../Algebra/modules/module.md)
 
 ## Proof depends on
 

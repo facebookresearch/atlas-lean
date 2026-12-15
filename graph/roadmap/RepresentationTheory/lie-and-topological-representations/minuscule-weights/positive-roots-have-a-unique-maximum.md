@@ -7,10 +7,14 @@ Let $\Phi$ be a nonempty [finite reduced](root-system.md) irreducible crystallog
 - [Finite reduced root systems](root-system.md)
 - [Simple roots and positive roots](simple-roots.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that $\Phi^+$ has a unique maximum element in the root order (§3.3(b), p. 10).
 
 ## Sources
 
-- G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5); [arXiv:1601.06849v2](https://arxiv.org/pdf/1601.06849v2), §3.3(b), p. 10 ("the highest root $\widetilde\alpha:=\widetilde\alpha(\Phi)$, which is the unique maximum element relative to the root order on $\Phi^+$").
+- G. Benkart, C. Klivans and V. Reiner, *Chip firing on Dynkin diagrams and McKay quivers*, Math. Z. 290 (2018), [doi:10.1007/s00209-017-2034-5](https://doi.org/10.1007/s00209-017-2034-5); [arXiv:1601.06849v2](https://arxiv.org/pdf/1601.06849v2), §3.3(b), p. 10.
