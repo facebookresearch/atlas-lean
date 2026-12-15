@@ -5,7 +5,8 @@ non-alternating domino game on $\mathbb{Z}^d$ is at least as hard as the emptine
 undecidable for $d \ge 2$, when $0 < f_A \le 1/2$; for $f_A = 0$ and for $f_A > 1/2$ it is decidable.
 
 **Theorem.** Let $d > 0$, let $s \in \{A, B\}^{\mathbb{N}}$ be a [balanced](non-alternating-domino-games.md) turn order, and let
-$f_A(s)$ be the frequency of $A$ in $s$.
+$f_A(s)$ be the [frequency](non-alternating-domino-games.md) of $A$ in $s$, which the source asserts exists for every
+balanced word (its Proposition 5, quoted on the page of definitions).
 
 1. If $0 < f_A(s) \le 1/2$, then the
    [domino problem](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/domino-problem-of-a-group.md)
