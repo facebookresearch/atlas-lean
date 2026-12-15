@@ -4,6 +4,7 @@ Let $H_0=-\Delta$ on $L^2(\mathbb R^n;\mathbb C)$, $n\ge1$, with domain $H^2(\ma
 
 ## Depends on
 
+- [Fourier realization of the negative Laplacian](../../../integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
@@ -11,6 +12,7 @@ Let $H_0=-\Delta$ on $L^2(\mathbb R^n;\mathbb C)$, $n\ge1$, with domain $H^2(\ma
 
 ## Proof depends on
 
+- [Compactness of products of multiplication and Fourier multipliers](../../../integral-and-multiplication/free-laplacian/products-of-position-and-fourier-multipliers.md): the bounded spatial cutoff of the free resolvent is compact.
 - [Decaying and square-integrable potential terms](decaying-and-square-integrable-potential-terms.md): apply the relative compactness conclusion also to the bounded, compactly supported multiplier $K=\mathbf1_\Omega$ with reference $H_0$. The source transfers this to $H$ by (6.40): $KR_H(z)=KR_0(z)(I-VR_H(z))$. The right factor is bounded: $R_H(z)$ maps into $D(H)=H^2$ boundedly in the graph norm, the two graph norms are equivalent, and $V$ is bounded in the free graph norm.
 - [Multiplication operator on $L^2$](../../../integral-and-multiplication/multiplication-operators-on-l/lp-mul-clm.md): the ball indicators have multiplier norm at most one; for each $u\in L^2$ the squared norm of the error is its squared mass outside the expanding ball, which tends to zero.
 
