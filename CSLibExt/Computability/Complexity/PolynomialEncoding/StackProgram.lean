@@ -29,7 +29,10 @@ open Turing MetaMathlibExt.TM2Program
 
 variable {K : Type} [DecidableEq K] {Γ : K → Type}
 
-/-- A finite TM2 subprogram with a family of exits indexed by its result type. -/
+/-- **Finite TM2 subprogram with typed exits.**
+A finite TM2 subprogram with a family of exits indexed by its result type.
+
+Source: Factored here from the repository's monotone 3SAT machine. -/
 structure Code (Γ : K → Type) (α : Type) where
   /-- Local instruction labels. -/
   Lab : Type
@@ -45,10 +48,13 @@ namespace Code
 
 variable {α β : Type}
 
-/-- The contents of all stacks, listed top-first. -/
+-- The contents of all stacks, listed top-first.
 abbrev Stores (Γ : K → Type) := ∀ k, List (Γ k)
 
-/-- A subprogram's verified run bound and postcondition under any embedding into a host. -/
+/-- **Bounded subprogram runs under any host embedding.**
+A subprogram's verified run bound and postcondition under any embedding into a host.
+
+Source: Factored here from the repository's monotone 3SAT machine. -/
 def Runs (p : Code Γ α) (B : Nat) (S : Stores Γ) (post : α → Stores Γ → Prop) : Prop :=
   ∀ (L : Type) (prog : L → TM2.Stmt Γ L Bool) (pc : p.Lab → L) (ret : α → L),
     (∀ l, prog (pc l) = p.prog pc ret l) → ∀ v : Bool,
@@ -61,26 +67,29 @@ theorem Runs.weaken {p : Code Γ α} {B B' : Nat} {S : Stores Γ} {P Q : α → 
   obtain ⟨a, T, w, run, hp⟩ := h L m pc ret hm v
   exact ⟨a, T, w, run.mono hB, hPQ _ _ hp⟩
 
-/-- A single instruction whose destinations are exits. -/
+-- A single instruction whose destinations are exits.
 def atom (f : {L : Type} → (α → L) → TM2.Stmt Γ L Bool) : Code Γ α where
   Lab := Unit
   start := ()
   prog _ ret _ := f ret
 
-/-- Return a fixed result without changing the stacks. -/
+-- Return a fixed result without changing the stacks.
 def pure (a : α) : Code Γ α := atom fun ret => .goto fun _ => ret a
 
 theorem pure_run {a : α} (S : Stores Γ) : (pure a).Runs 1 S (fun a' T => a' = a ∧ T = S) := by
   intro L m pc ret hm v
   exact ⟨a, S, v, (Run.single (by rw [hm]; rfl)).le le_rfl, rfl, rfl⟩
 
-/-- A finite-control program with an additional failure exit. -/
+-- A finite-control program with an additional failure exit.
 abbrev Partial (Γ : K → Type) (α : Type) := Code Γ (Option α)
 
 namespace Partial
 
-/-- A successful subprogram returns its value and stacks; a failing subprogram need only
-reach its failure exit. -/
+/-- **Bounded runs with success and failure exits.**
+A successful subprogram returns its value and stacks; a failing subprogram need only
+reach its failure exit.
+
+Source: Factored here from the repository's monotone 3SAT machine. -/
 def Works (p : Partial Γ α) (B : Nat) (S : Stores Γ) (out : Option (α × Stores Γ)) :=
   p.Runs B S fun a T => (a.map (·, T)) = out
 
@@ -88,19 +97,22 @@ theorem Works.mono {p : Partial Γ α} {B C : Nat} {S : Stores Γ} {o}
     (h : Works p B S o) (hle : B ≤ C) : Works p C S o :=
   h.weaken hle (fun _ _ h => h)
 
-/-- Return successfully with a fixed result and unchanged stacks. -/
+-- Return successfully with a fixed result and unchanged stacks.
 def pure (a : α) : Partial Γ α := Code.pure (some a)
 
 theorem pure_run (a : α) (S : Stores Γ) : Works (pure a) 1 S (some (a, S)) :=
   (Code.pure_run (a := some a) S).weaken le_rfl (fun _ _ h => by rw [h.1, h.2]; rfl)
 
-/-- Take the failure exit. -/
+-- Take the failure exit.
 def fail : Partial Γ α := Code.pure none
 
 theorem fail_run (S : Stores Γ) : Works (fail (α := α)) 1 S none :=
   (Code.pure_run (a := (none : Option α)) S).weaken le_rfl (fun _ _ h => by rw [h.1]; rfl)
 
-/-- Run one subprogram and continue according to its finite set of possible results. -/
+/-- **Sequential composition of bounded stack programs.**
+Run one subprogram and continue according to its finite set of possible results.
+
+Source: Factored here from the repository's monotone 3SAT machine. -/
 noncomputable def bind [Fintype α] (p : Partial Γ α) (q : α → Partial Γ β) : Partial Γ β where
   Lab := p.Lab ⊕ Σ a, (q a).Lab
   fin := by
@@ -135,7 +147,10 @@ theorem bind_none [Fintype α] {p : Partial Γ α} {q : α → Partial Γ β}
   · exact ⟨none, T', w, h, rfl⟩
   cases he
 
-/-- Continue on `true`, quit normally on `false`, and propagate failure. -/
+/-- **Iteration of a bounded stack program.**
+Continue on `true`, quit normally on `false`, and propagate failure.
+
+Source: Factored here from the repository's monotone 3SAT machine. -/
 def iterate (p : Partial Γ Bool) : Partial Γ Unit where
   Lab := p.Lab
   start := p.start
@@ -181,8 +196,11 @@ theorem repeat_fail {p : Partial Γ Bool} {B : Nat} {S : Stores Γ}
   · exact ⟨none, _, w, h, rfl⟩
   cases he
 
-/-- A finite trace of loop iterations, with a uniform bound on the cost of a single iteration.
-The counter includes the final iteration, even when it takes the failure exit. -/
+/-- **Bounded traces of stack program iterations.**
+A finite trace of loop iterations, with a uniform bound on the cost of a single iteration.
+The counter includes the final iteration, even when it takes the failure exit.
+
+Source: Introduced here. -/
 inductive LoopTrace (p : Partial Γ Bool) (stepBound : Nat) :
     Nat → Stores Γ → Option (Unit × Stores Γ) → Prop
   | stop {S T} (h : Works p stepBound S (some (false, T))) :
@@ -191,7 +209,10 @@ inductive LoopTrace (p : Partial Γ Bool) (stepBound : Nat) :
   | more {n S T o} (h : Works p stepBound S (some (true, T)))
       (rest : LoopTrace p stepBound n T o) : LoopTrace p stepBound (1 + n) S o
 
-/-- A bounded loop trace yields an actual machine run with the product step bound. -/
+/-- **Bounded traces yield actual TM2 runs.**
+A bounded loop trace yields an actual machine run with the product step bound.
+
+Source: Derived here. -/
 theorem LoopTrace.run {p : Partial Γ Bool} {stepBound n : Nat} {S : Stores Γ} {out}
     (h : LoopTrace p stepBound n S out) : Works (iterate p) (n * stepBound) S out := by
   induction h with

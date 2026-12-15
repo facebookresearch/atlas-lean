@@ -29,7 +29,10 @@ open StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- Read the first delimiter frame from `a` and prepend its payload to `b`. -/
+/-- **Read the first framed stack word.**
+Read the first delimiter frame from `a` and prepend its payload to `b`.
+
+Source: Introduced here. -/
 def splitFrame (a b tmp : K) : Program K Unit where
   Lab := Bool
   start := false
@@ -37,7 +40,10 @@ def splitFrame (a b tmp : K) : Program K Unit where
     | false => FramedCNF.Block.read a tmp some id (pc false) (pc true) (ret none)
     | true => moveB tmp b some id (pc true) (ret (some ()))
 
-/-- The split implements the canonical frame decoder, including the failure exit. -/
+/-- **The stack frame reader implements canonical decoding.**
+The split implements the canonical frame decoder, including the failure exit.
+
+Source: Derived here. -/
 theorem splitFrame_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b ≠ tmp)
     (S : Store K) (ht : S tmp = []) :
     Works (splitFrame a b tmp) ((S a).length + 2) S
@@ -78,7 +84,10 @@ theorem splitFrame_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b 
         exact hUt.trans ht.symm
       · exact (hU k hkt hk).trans (hT k hka hkt)
 
-/-- Compare two whole words, restoring the input words and both scratch stacks before exit. -/
+/-- **Compare two stack words without consuming them.**
+Compare two whole words, restoring the input words and both scratch stacks before exit.
+
+Source: Introduced here. -/
 def equalWord (a b ta tb : K) : Program K Bool where
   Lab := Option (Bool × Bool)
   start := none
@@ -88,8 +97,11 @@ def equalWord (a b ta tb : K) : Program K Bool where
     | some (eq, false) => moveB ta a some id (pc (some (eq, false))) (pc (some (eq, true)))
     | some (eq, true) => moveB tb b some id (pc (some (eq, true))) (ret (some eq))
 
-/-- The comparison result agrees with equality of the complete words. Its cost is bounded by
-three times the first word's length plus three, even on distinct or noncanonical words. -/
+/-- **The stack word comparison is correct and bounded.**
+The comparison result agrees with equality of the complete words. Its cost is bounded by
+three times the first word's length plus three, even on distinct or noncanonical words.
+
+Source: Derived here. -/
 theorem equalWord_run (a b ta tb : K) (hd : Distinct4 a b ta tb) (S : Store K)
     (hta : S ta = []) (htb : S tb = []) :
     Works (equalWord a b ta tb) (3 * (S a).length + 3) S (some (decide (S a = S b), S)) := by

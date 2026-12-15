@@ -28,13 +28,16 @@ open Turing Function MetaMathlibExt.TM2Program
 
 variable {K α : Type} [DecidableEq K]
 
-/-- Install the subprogram's local instructions in a machine with one terminal exit. -/
+-- Install the subprogram's local instructions in a machine with one terminal exit.
 def close (p : Code (fun _ : K => Bool) α) : p.Lab ⊕ Unit →
     TM2.Stmt (fun _ : K => Bool) (p.Lab ⊕ Unit) Bool
   | .inl l => p.prog Sum.inl (fun _ => .inr ()) l
   | .inr _ => .halt
 
-/-- Close a bounded program's finite control and list its stacks for the canonical host. -/
+/-- **Host a finite-control bit-stack program.**
+Close a bounded program's finite control and list its stacks for the canonical host.
+
+Source: Introduced here. -/
 noncomputable def host [Fintype K] (p : Code (fun _ : K => Bool) α)
     (ks : List K) (hnd : ks.Nodup) (hk : ∀ k, k ∈ ks) : Host.Comp := by
   classical
@@ -47,8 +50,11 @@ noncomputable def host [Fintype K] (p : Code (fun _ : K => Bool) α)
     ks_nodup := hnd
     mem_ks := hk }
 
-/-- A polynomial bound on a verified finite-control run gives canonical bitstring polynomial
-runtime. The postcondition must specify the exact output for every input word. -/
+/-- **Polynomial stack runs give canonical bitstring polynomial time.**
+A polynomial bound on a verified finite-control run gives canonical bitstring polynomial
+runtime. The postcondition must specify the exact output for every input word.
+
+Source: Derived here. -/
 theorem isPolyTime_of_runs [Finite K] (p : Code (fun _ : K => Bool) α)
     (ks : List K) (hnd : ks.Nodup) (hk : ∀ k, k ∈ ks) (input out : K)
     (B : Polynomial ℕ) (f : List Bool → List Bool)

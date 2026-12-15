@@ -30,13 +30,13 @@ open StackProgram.Code StackProgram.Code.Partial
 
 variable {K : Type} [DecidableEq K]
 
-/-- A store with one Boolean word at each stack. -/
+-- A store with one Boolean word at each stack.
 abbrev Store (K : Type) := K → List Bool
 
-/-- A subprogram whose stacks all have alphabet `Bool`. -/
+-- A subprogram whose stacks all have alphabet `Bool`.
 abbrev Program (K : Type) := Partial (fun _ : K => Bool)
 
-/-- Replace the source and destination words in a single postcondition. -/
+-- Replace the source and destination words in a single postcondition.
 def setTwo (S : Store K) (a b : K) (x y : List Bool) : Store K := update (update S a x) b y
 
 private theorem setTwo_eq {S T : Store K} {a b : K} {x y : List Bool} (hab : a ≠ b)
@@ -51,7 +51,7 @@ private theorem setTwo_eq {S T : Store K} {a b : K} {x y : List Bool} (hab : a �
     simpa [setTwo] using hb
   simp [setTwo, hka, hkb, h k hka hkb]
 
-/-- Prepend a fixed word. The word is fixed in the compiled statement, not read from a stack. -/
+-- Prepend a fixed word. The word is fixed in the compiled statement, not read from a stack.
 def pushWord (k : K) (x : List Bool) : Program K Unit :=
   atom fun ret => emitR k x (ret (some ()))
 
@@ -60,7 +60,7 @@ theorem pushWord_run (k : K) (x : List Bool) (S : Store K) :
   intro L m pc ret hm v
   exact ⟨_, _, v, (emitR_run (hm ()) v S).le le_rfl, rfl⟩
 
-/-- Read and consume the first bit, distinguishing an empty stack from either bit. -/
+-- Read and consume the first bit, distinguishing an empty stack from either bit.
 def pop (k : K) : Program K (Option Bool) := atom fun ret =>
   .peek k (fun _ o => o.isSome) <| .branch id
     (.pop k (fun _ o => o.getD false) (.goto fun b => ret (some (some b))))
@@ -82,7 +82,7 @@ theorem pop_run (k : K) (S : Store K) :
       simp [pop, atom, TM2.stepAux, hs]
     · simp
 
-/-- Return whether a word is empty without consuming it. -/
+-- Return whether a word is empty without consuming it.
 def empty (k : K) : Program K Bool := atom fun ret =>
   .peek k (fun _ o => o.isNone) (.goto fun b => ret (some b))
 
@@ -93,7 +93,7 @@ theorem empty_run (k : K) (S : Store K) :
   rw [hm]
   cases h : S k <;> simp [empty, atom, TM2.stepAux, h]
 
-/-- Clear one word, taking one step for each bit and one additional step. -/
+-- Clear one word, taking one step for each bit and one additional step.
 def clear (k : K) : Program K Unit where
   Lab := Unit
   start := ()
@@ -115,7 +115,10 @@ theorem clear_run (k : K) (S : Store K) :
       simpa only [List.length_cons, update_idem, Nat.add_left_comm 1] using h₁.trans h₂
   exact ⟨_, _, Flag.tag false, (hlo (S k) S rfl v).le le_rfl, rfl⟩
 
-/-- Move a word onto another stack, reversing its bits as it is pushed. -/
+/-- **Move a stack word in reverse order.**
+Move a word onto another stack, reversing its bits as it is pushed.
+
+Source: Introduced here. -/
 def move (a b : K) : Program K Unit where
   Lab := Unit
   start := ()
@@ -131,7 +134,10 @@ theorem move_run (a b : K) (hab : a ≠ b) (S : Store K) :
   exact ⟨_, _, w, h.le le_rfl, congrArg (fun U : Store K => some ((), U))
     (setTwo_eq hab ha (by simpa using hb) hk)⟩
 
-/-- Use the canonical single-field frame, prepending its reverse onto the accumulator. -/
+/-- **Write a single canonical stack frame.**
+Use the canonical single-field frame, prepending its reverse onto the accumulator.
+
+Source: Introduced here. -/
 def frame (a b : K) : Program K Unit where
   Lab := Unit
   start := ()
@@ -146,7 +152,10 @@ theorem frame_run (a b : K) (hab : a ≠ b) (S : Store K) :
   exact ⟨_, _, _, h.le le_rfl, congrArg (fun U : Store K => some ((), U))
     (setTwo_eq hab ha (by simpa using hb) hk)⟩
 
-/-- Prepend the source word to a destination without changing its order or consuming it. -/
+/-- **Copy a stack word without changing its order.**
+Prepend the source word to a destination without changing its order or consuming it.
+
+Source: Introduced here. -/
 def copy (a b tmp : K) : Program K Unit where
   Lab := Bool
   start := false
@@ -178,7 +187,10 @@ theorem copy_run (a b tmp : K) (hab : a ≠ b) (hat : a ≠ tmp) (hbt : b ≠ tm
     exact hT k hka hkb hkt
   exact ⟨_, _, false, h.le le_rfl, congrArg (fun U : Store K => some ((), U)) he⟩
 
-/-- Increment a little-endian binary word in place, using an initially empty scratch stack. -/
+/-- **Increment a binary word in a stack program.**
+Increment a little-endian binary word in place, using an initially empty scratch stack.
+
+Source: Derived here. -/
 def bump (a tmp : K) : Program K Unit where
   Lab := Bool
   start := false

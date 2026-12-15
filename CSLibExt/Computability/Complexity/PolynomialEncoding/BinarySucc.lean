@@ -28,7 +28,10 @@ open Turing Function Computability MetaMathlibExt.TM2Program
 
 set_option autoImplicit false
 
-/-- Successor on little-endian words, extending the word if the carry reaches its end. -/
+/-- **Binary successor on little-endian words.**
+Successor on little-endian words, extending the word if the carry reaches its end.
+
+Source: From the repository's permutation-consensus binary successor. -/
 def incBits : List Bool → List Bool
   | [] => [true]
   | false :: p => true :: p
@@ -42,7 +45,10 @@ private theorem inc_num (p : Num) : incBits (encodeNum p) = encodeNum p.succ := 
   | zero => rfl
   | pos p => exact inc_pos p
 
-/-- The bit routine agrees with the standard Nat encoder. -/
+/-- **Binary successor agrees with natural-number successor.**
+The bit routine agrees with the standard Nat encoder.
+
+Source: From the repository's permutation-consensus binary successor. -/
 theorem incBits_encodeNat (n : ℕ) : incBits (encodeNat n) = encodeNat (n + 1) := by
   unfold encodeNat
   rw [inc_num]
@@ -50,12 +56,12 @@ theorem incBits_encodeNat (n : ℕ) : incBits (encodeNat n) = encodeNat (n + 1) 
   apply Num.to_nat_inj.mp
   simp [Num.cast_succ]
 
-/-- The number of leading one bits, each of which propagates the carry. -/
+-- The number of leading one bits, each of which propagates the carry.
 def carryLength : List Bool → ℕ
   | true :: p => carryLength p + 1
   | _ => 0
 
-/-- The suffix strictly after the first zero bit, or empty if the carry reaches the end. -/
+-- The suffix strictly after the first zero bit, or empty if the carry reaches the end.
 def carryRest : List Bool → List Bool
   | true :: p => carryRest p
   | false :: p => p
@@ -74,7 +80,7 @@ private theorem incBits_eq (p : List Bool) :
 
 variable {K L : Type} [DecidableEq K] {M : L → TM2.Stmt (fun _ : K => Bool) L Bool}
 
-/-- Consume a carry bit. A popped one becomes a pending zero; zero or blank stops the carry. -/
+-- Consume a carry bit. A popped one becomes a pending zero; zero or blank stops the carry.
 def carry (a t : K) (self back : L) : TM2.Stmt (fun _ : K => Bool) L Bool :=
   .pop a (fun _ b => b.getD false) <| .branch id
     (.push t (fun _ => false) (.goto fun _ => self))
@@ -121,8 +127,11 @@ private theorem carry_run {a t : K} {self back : L} (hp : M self = carry a t sel
       rw [he] at h₂
       exact (h₁.trans h₂).of_eq (by simp [carryLength]; omega)
 
-/-- In an arbitrary host, increment a complete binary word using only the target and a scratch
-stack. Both the time bound and temporary storage are governed by the input bit length. -/
+/-- **The binary successor machine's bounded run.**
+In an arbitrary host, increment a complete binary word using only the target and a scratch
+stack. Both the time bound and temporary storage are governed by the input bit length.
+
+Source: Derived here from the repository's permutation-consensus binary successor. -/
 theorem run_bits {a t : K} {self back next : L} (hc : M self = carry a t self back)
     (hb : M back = moveB t a some id back next) (hat : a ≠ t)
     (S : K → List Bool) (v : Bool) (ht : S t = []) :
@@ -158,7 +167,10 @@ theorem run_bits {a t : K} {self back next : L} (hc : M self = carry a t self ba
   change _ ≤ 2 * p.length + 2
   omega
 
-/-- Increment a canonical natural in place; the scratch is empty again at exit. -/
+/-- **Increment a canonical binary natural in place.**
+Increment a canonical natural in place; the scratch is empty again at exit.
+
+Source: Derived here from the repository's permutation-consensus binary successor. -/
 theorem run_encodeNat {a t : K} {self back next : L} (hc : M self = carry a t self back)
     (hb : M back = moveB t a some id back next) (hat : a ≠ t)
     (S : K → List Bool) (v : Bool) (ht : S t = []) (n : ℕ) (ha : S a = encodeNat n) :
