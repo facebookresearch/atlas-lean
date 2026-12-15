@@ -8,7 +8,7 @@ Together with [The Pinsker factor has zero entropy](pinsker-factor-has-zero-entr
 
 ## Remarks
 
-The source asks to show that the Pinsker factor "est un facteur d’entropie nulle de $(X, \mathcal{B}, \mu, \phi)$ qui est maximal (au sens que toute semi-conjugaison mesurée de $(X, \mathcal{B}, \mu, \phi)$ à valeurs dans un système dynamique probabilisé à temps discret d’entropie nulle est $\Pi(\phi)$-mesurable)" (Paulin, E.39, p. 140). For semi-conjugacies of measured systems it states: "nous demandons que la semi-conjugaison soit seulement définie sur des ensembles invariants (voir la partie 0.2 pour une définition) de mesure totale, et on ne demande pas la condition de surjectivité de la semi-conjugaison" (footnote 4, p. 11).
+The source's claims beyond the statement above. Exercise E.39 asks for a proof that the Pinsker factor is a maximal factor of zero entropy, maximality meaning that every measured semi-conjugacy from $(X, \mathcal{B}, \mu, \phi)$ to a discrete-time probability dynamical system of zero entropy is $\Pi(\phi)$-measurable (Paulin, p. 140). In the source's definition of a semi-conjugacy between measured dynamical systems, the map need only be defined on invariant sets of full measure and need not be surjective (Paulin, p. 11, footnote 4).
 
 ## Depends on
 
