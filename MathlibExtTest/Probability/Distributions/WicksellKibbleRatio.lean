@@ -7,9 +7,13 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import MathlibExt.Probability.Distributions.WicksellKibbleRatio
+import all MathlibExt.Probability.Distributions.WicksellKibbleRatio
+import Batteries.Tactic.OpenPrivate
 
 /-! # A concrete asymmetric Wicksell–Kibble ratio law -/
+
+open private joint_marginals_and_cross_moment
+  from MathlibExt.Probability.Distributions.WicksellKibbleRatio
 
 namespace MathlibExtTest.Probability.Distributions.WicksellKibbleRatio
 

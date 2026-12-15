@@ -426,7 +426,7 @@ integral of the coordinate product is `(α² + α ρ) / (p q)`.
 Source: [L. Weinhold et al., *A statistical model for the analysis of beta values in DNA
 methylation studies* (Eqs. (6)–(8) and the correlation statement, p. 3)][weinhold2016betavalues];
 the mixed-moment evaluation is derived here from the mixture. -/
-public theorem joint_marginals_and_cross_moment {α p q ρ : ℝ} (hα : 0 < α) (hp : 0 < p)
+private theorem joint_marginals_and_cross_moment {α p q ρ : ℝ} (hα : 0 < α) (hp : 0 < p)
     (hq : 0 < q) (hρ : ρ ∈ Ioo 0 1) :
     let μ : Measure (ℝ × ℝ) := volume.withDensity (jointPDF α p q ρ)
     (∀ᵐ z ∂μ, 0 < z.1 ∧ 0 < z.2) ∧

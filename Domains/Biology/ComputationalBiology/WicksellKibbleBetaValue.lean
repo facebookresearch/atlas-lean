@@ -10,16 +10,19 @@ module
 public import MathlibExt.Probability.Distributions.WicksellKibbleRatio
 public import Mathlib.Probability.HasLaw
 
+import all MathlibExt.Probability.Distributions.WicksellKibbleRatio
 import MathlibExt.Probability.Distributions.GammaMoments
 import Mathlib.Probability.Moments.Covariance
+import Batteries.Tactic.OpenPrivate
 
 /-!
 # Beta-value density under the Wicksell–Kibble bivariate gamma law
 
-The general probability results in `MathlibExt.Probability.Distributions.WicksellKibbleRatio`
-identify the marginals, mixed moment and ratio density. Transfer them along the hypothesized joint
-law and use the gamma means and variances to identify the Pearson correlation and ratio of means.
-This application of the general statements is derived here.
+The ratio theorem and the private joint-law calculation in
+`MathlibExt.Probability.Distributions.WicksellKibbleRatio` identify the ratio density, marginals,
+and mixed moment. Transfer them along the hypothesized joint law and use the gamma means and
+variances to identify the Pearson correlation and ratio of means. This application of the general
+statements is derived here.
 
 ## References
 
@@ -30,11 +33,13 @@ This application of the general statements is derived here.
 
 @[expose] public section
 
+open private joint_marginals_and_cross_moment
+  from MathlibExt.Probability.Distributions.WicksellKibbleRatio
+
 namespace WantedExt.Biology.WicksellKibbleBetaValueWanted
 
 open MeasureTheory ProbabilityTheory Set
-open ProbabilityTheory.WicksellKibble
-  (jointPDF ratioPDFReal joint_marginals_and_cross_moment map_ratio_eq_withDensity)
+open ProbabilityTheory.WicksellKibble (jointPDF ratioPDFReal map_ratio_eq_withDensity)
 open scoped ENNReal BigOperators
 
 private noncomputable abbrev Joint (a p q r : ℝ) : Measure (ℝ × ℝ) :=
