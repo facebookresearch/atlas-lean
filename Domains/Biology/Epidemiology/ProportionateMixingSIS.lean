@@ -614,14 +614,6 @@ private theorem monotoneOn_Ici_of_hasDerivAt {g g' : ℝ → ℝ} {a : ℝ}
     MonotoneOn g (Ici a) :=
   MathlibExt.Biology.Epidemiology.SIR.monotoneOn_Ici_of_hasDerivAt hg fun t ht => hg' t ht.le
 
--- Main's `SIR.monotoneOn_Ici_of_hasDerivAt` for a nonpositive derivative.
-private theorem antitoneOn_Ici_of_hasDerivAt {g g' : ℝ → ℝ} {a : ℝ}
-    (hg : ∀ t, a ≤ t → HasDerivAt g (g' t) t) (hg' : ∀ t, a ≤ t → g' t ≤ 0) :
-    AntitoneOn g (Ici a) := fun _ hx _ hy hxy =>
-  neg_le_neg_iff.1 (MathlibExt.Biology.Epidemiology.SIR.monotoneOn_Ici_of_hasDerivAt
-    (f := fun t => -g t) (fun t ht => (hg t ht).neg) (fun t ht => neg_nonneg.2 (hg' t ht.le))
-    hx hy hxy)
-
 /-- Integrating factor: if `g` has derivative `g'` with `-a g ≤ g'` at every `t ≥ 0`, then
 `e^{a s} g(s)` is monotone on `[0, ∞)`. -/
 private theorem monotoneOn_exp_mul_of_le_deriv {g g' : ℝ → ℝ} {a : ℝ}
