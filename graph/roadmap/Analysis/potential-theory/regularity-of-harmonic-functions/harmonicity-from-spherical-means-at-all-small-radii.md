@@ -10,6 +10,7 @@ Here $dS$ is surface measure and the denominator is the surface area of that sph
 
 ## Depends on
 
+- [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
 - [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md)
@@ -23,7 +24,7 @@ Here $dS$ is surface measure and the denominator is the surface area of that sph
 
 ## Expansion
 
-Attach the radius-derivative identity for spherical means from the proof of Kinnunen’s Theorem 4.45 and the continuous-data step deferred after Theorem 4.47, keeping the center-dependent radii of Remark 4.48.
+Attach the radius-derivative identity for spherical means from the proof of Kinnunen’s Theorem 4.45 and the convolution step for continuous data posed as an exercise in the proof of Theorem 4.47, p. 130, keeping the center-dependent radii of Remark 4.48.
 
 ## Related topics
 
