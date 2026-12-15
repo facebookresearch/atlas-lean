@@ -20,6 +20,8 @@ $$\dim H \le \operatorname{Card}(S)\,\nu(H).$$
 
 ## Expansion
 
+- Define simplicity of a complex abelian variety (used in Gaudron and Rémond 2014, §8, Lemme 8.1, pp. 2091–2092).
+- Define isogeny of complex abelian varieties (used in Gaudron and Rémond 2014, §8, Lemme 8.1, pp. 2091–2092).
 - Prove that $\nu(H)$ depends only on the isogeny class of $H$ and satisfies $\nu(A) \le \nu(B)$ whenever $A$ is an abelian subvariety of $B$ (Gaudron and Rémond 2014, §8, p. 2091).
 - Establish the rank identity $\operatorname{rk}_{\operatorname{End}_{\mathbb{C}}(A)} \Omega_A = 2\dim A / \operatorname{rk}_{\mathbb{Z}}(\operatorname{End}_{\mathbb{C}}(A))$ for a simple complex abelian variety $A$.
 
