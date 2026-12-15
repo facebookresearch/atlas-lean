@@ -13,7 +13,7 @@ integer $i$.
 
 ## Expansion
 
-- Prove that homotopic maps of complexes induce the same maps on cohomology (Stacks Lemma 10.71.2, Tag 00LR).
+- Prove that homotopic maps of complexes induce the same maps on cohomology (Stacks, Tag 00LR).
 
 ## Sources
 

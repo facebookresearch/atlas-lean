@@ -16,7 +16,8 @@ $f_1^{e_1},\ldots,f_r^{e_r}$ is an
 ## Expansion
 
 - Prove that for a short exact sequence of $R$-modules $0 \to M' \to M \to M'' \to 0$, a sequence regular on $M'$ and on $M''$ is regular on $M$ (Stacks Lemma 10.68.8).
-- Prove that a power of a nonzerodivisor on $M$, and a divisor of a nonzerodivisor on $M$, are nonzerodivisors on $M$ (Stacks Lemma 10.68.9, proof).
+- Prove that a power of a nonzerodivisor on $M$ is a nonzerodivisor on $M$ (Stacks Lemma 10.68.9, proof).
+- Prove that a divisor of a nonzerodivisor on $M$ is a nonzerodivisor on $M$ (Stacks Lemma 10.68.9, proof).
 
 ## Sources
 
