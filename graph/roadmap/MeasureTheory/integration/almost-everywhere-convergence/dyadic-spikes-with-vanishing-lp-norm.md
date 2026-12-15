@@ -31,9 +31,10 @@ In particular the full sequence does not converge almost everywhere.
 
 ## Proof depends on
 
+- [Lebesgue measure of a closed interval](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/closed-interval.md): gives the length of every dyadic support interval.
 - [Integral of a constant on a set](../nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): each interval has length $2^{-k}$, so the integral of $|f_{2^k+j}|^p$ is $k^p2^{-k}$. Taking its $p$-th root gives the same norm throughout the block. Exponential decay dominates the factor $k$, and $m\to\infty$ forces its block index to tend to infinity.
 - [Dyadic interval](../../../Analysis/harmonic-analysis/real-variable-methods/dyadic-maximal-function/dyadic-interval.md): take the closures of the level-$k$ intervals between zero and one. Every $x\in[0,1]$ lies in at least one and at most two of these closures, including at shared endpoints. For $k\ge2$ the block therefore contains a term equal to $k$ at $x$ and another equal to zero there.
 
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§1.4, Example 1.36(3), printed p. 19](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=22).
+- Juha Kinnunen, *Real Analysis* (Aalto University, 2026; 153-page author PDF, creation metadata 2 April 2026), [§1.4, Example 1.36(3), printed p. 19](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=22).
