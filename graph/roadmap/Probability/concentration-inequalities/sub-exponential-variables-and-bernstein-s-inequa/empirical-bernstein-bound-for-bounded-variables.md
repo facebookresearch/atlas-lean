@@ -1,6 +1,6 @@
 # Empirical Bernstein bound for bounded variables
 
-Let $b > 0$ and let $X_1, X_2, \dots$ be i.i.d. random variables taking their values in $[0, b]$, with common expected
+Let $b > 0$ and let $X_1, X_2, \dots$ be independent, identically distributed real random variables with values in $[0, b]$, with common expected
 value $\mu = \mathbb{E}[X_1]$. For an integer $t \ge 1$ let
 
 $$
@@ -30,7 +30,7 @@ be the empirical mean and the empirical variance of $X_1, \dots, X_t$. Then:
 
     holds simultaneously for $s \in \{1, 2, \dots, t\}$.
 
-The source states both parts for every $t \in \mathbb{N}$, the natural numbers including zero. This page states the
+The source states both parts for every $t \in \mathbb{N}$, where $\mathbb{N}$ contains $0$. This page states the
 first part for $t \ge 1$ and the second for $t \ge 3$, the range its proof covers (Section A.3, pp. 36–37): at $t = 0$
 the empirical mean and variance divide by zero, and at $t = 1$, $\beta(x, 1) = 0$, so the second part would assert
 $|X_1 - \mu| \le 3 b x$ almost surely.
@@ -52,4 +52,4 @@ p. 34).
 
 ## Sources
 
-- J.-Y. Audibert, R. Munos and Cs. Szepesvári, "Exploration–exploitation tradeoff using variance estimates in multi-armed bandits", *Theoretical Computer Science* 410(19) (2009), 1876–1902; the version read is the authors' copy, whose numbering and pages are used here, <https://imagine.enpc.fr/publications/papers/TCS08.pdf>: Theorem 1 (pp. 8–9), with the set $\mathbb{N}$ of natural numbers including zero (p. 6) and the rewards in $[0, b]$ for some $b > 0$ (Section 3, p. 7), and its proof, Lemma 5 and Section A.3 (pp. 34–37).
+- J.-Y. Audibert, R. Munos and Cs. Szepesvári, "Exploration–exploitation tradeoff using variance estimates in multi-armed bandits", *Theoretical Computer Science* 410(19) (2009), 1876–1902; the version read is the authors' copy, whose numbering and pages are used here, <https://imagine.enpc.fr/publications/papers/TCS08.pdf>: Theorem 1 (pp. 8–9), with $0 \in \mathbb{N}$ (p. 6) and the rewards in $[0, b]$ for some $b > 0$ (Section 3, p. 7), and its proof, Lemma 5 and Section A.3 (pp. 34–37).

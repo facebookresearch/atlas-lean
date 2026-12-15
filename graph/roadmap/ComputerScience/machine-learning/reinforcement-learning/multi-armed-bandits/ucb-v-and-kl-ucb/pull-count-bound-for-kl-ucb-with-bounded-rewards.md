@@ -1,6 +1,6 @@
 # Pull-count bound for kl-UCB with bounded rewards
 
-Consider a bandit problem with $K \ge 2$ arms whose rewards are bounded in $[0, 1]$: arm $a$ has a reward distribution over
+Take a bandit with $K \ge 2$ arms whose rewards are bounded in $[0, 1]$: arm $a$ has a reward distribution over
 $[0, 1]$ with mean $\mu_a$, and $\mu^\star = \max_a \mu_a$. Run [kl-UCB with the divergence $d_{\mathrm{BER}}$](kl-ucb-for-bounded-rewards.md)
 with $f(t) = \log(t) + 3 \log\log(t)$ for $t \ge 3$ and $f(1) = f(2) = f(3)$, and let $N_a(T)$ be the number of times arm
 $a$ is pulled in the rounds $1, \dots, T$. Suppose that $\mu^\star < 1$. Then for every suboptimal arm $a$ with
@@ -31,8 +31,8 @@ $$
 ## Proof depends on
 
 None. The source obtains the bound from its Theorem 1, for one-parameter exponential families, whose proof is in its
-supplemental article, through its Lemma 1, which bounds the moment-generating function of a distribution over $[0, 1]$ by
-that of the Bernoulli distribution with the same mean (Section 6.1, p. 17).
+supplemental article, through its Lemma 1, which compares the moment generating function of a law on $[0, 1]$ with that
+of the Bernoulli law of equal mean (Section 6.1, p. 17).
 
 ## Sources
 

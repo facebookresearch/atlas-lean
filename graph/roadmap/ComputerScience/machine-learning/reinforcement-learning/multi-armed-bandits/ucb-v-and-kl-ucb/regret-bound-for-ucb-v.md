@@ -6,8 +6,8 @@ $\mu^* = \max_k \mu_k$, $\Delta_k = \mu^* - \mu_k$, and let $R_n = \sum_{k=1}^K 
 pseudo-regret of the first $n$ plays, where $T_k(n)$ is the number of times arm $k$ is chosen during the first $n$ plays.
 Its expectation equals the [regret](../canonical-bandit-model/regret.md) of the policy.
 
-Run UCB-V with $c = 1$ and the exploration function $E_{s,t} = \zeta \log t$, for some $\zeta > 1$. Then there exists a
-constant $c_\zeta$ that depends on $\zeta$ only such that for $n \ge 2$
+Run UCB-V with $c = 1$ and the exploration function $E_{s,t} = \zeta \log t$, for some $\zeta > 1$. Then some constant
+$c_\zeta$, depending on $\zeta$ alone, satisfies, for every $n \ge 2$,
 
 $$
 \mathbb{E}[R_n] \le c_\zeta \Big(\sum_{k : \Delta_k > 0} \Big(\frac{\sigma_k^2}{\Delta_k} + 2b\Big)\Big) \log n.
@@ -29,7 +29,7 @@ $$
 - [Regret decomposition for stochastic bandits](../regret-decomposition-for-stochastic-bandits.md)
 
 The equality of the expected pseudo-regret and the regret is the regret decomposition (the source's Eq. (5)). The
-source proves the bound from its Theorem 3, which bounds the expected sampling times of the suboptimal arms through
+source proves the bound from its Theorem 3, which bounds the expected pull counts of the suboptimal arms through
 its Theorem 2, its Lemma 1 and the uniform deviation bound (9) of its Theorem 1, the empirical Bernstein bound (Theorem 3 and its proof,
 pp. 11–13, and the proof of Theorem 4, p. 13).
 

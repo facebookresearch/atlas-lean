@@ -1,8 +1,7 @@
 # Simple regret of a forecaster
 
 Let $K \ge 2$ arms be given, arm $i$ with a fixed probability distribution $\nu_i$ over $[0, 1]$ with expectation $\mu_i$;
-at the rounds when arm $i$ is pulled, its reward is drawn at random according to $\nu_i$, independently of all previous
-rewards. A forecaster is a pair of an allocation strategy and a recommendation strategy: at each round $t = 1, 2, \dots$,
+each pull of arm $i$ returns a reward with law $\nu_i$, independent of the rewards obtained before it. A forecaster is a pair of an allocation strategy and a recommendation strategy: at each round $t = 1, 2, \dots$,
 it chooses an arm $I_t$ to pull, based on the rewards of the rounds before $t$, gets to see the reward of $I_t$, and outputs
 a recommendation $J_t \in \{1, \dots, K\}$, based on the rewards of the rounds up to $t$; both choices may also use an
 external randomization. Let $\mu^* = \max_{i = 1, \dots, K} \mu_i$ and $\Delta_i = \mu^* - \mu_i$. The simple regret at
