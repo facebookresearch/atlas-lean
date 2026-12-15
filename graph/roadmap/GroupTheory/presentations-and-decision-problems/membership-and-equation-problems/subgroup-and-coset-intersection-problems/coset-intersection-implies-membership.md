@@ -9,10 +9,6 @@ Let $G$ be a finitely generated [group](../../../group-basics/group.md) with fin
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Membership problem for a subset of a finitely generated group](../submonoid-and-rational-subset-membership/membership-problem-for-a-subset.md)
 
-## Proof depends on
-
-- The singleton-coset characterization of subgroup membership (Remark 2.2, its complete argument).
-
 ## Sources
 
 - J. Delgado, E. Ventura and A. Zakharov, "Intersection problem for Droms RAAGs", International Journal of Algebra and Computation 28 (2018), no. 7, 1129–1162, https://doi.org/10.1142/S0218196718500509; read in arXiv:1709.01155v3, Remark 2.2, arXiv p. 5.
