@@ -96,6 +96,7 @@ lemma PeriodicGraph.mem_canonicalConnectionShellPairs_dist
 
 /-! ## B. Counting bounds -/
 
+omit [Countable V] in
 lemma PeriodicGraph.orbitShellCandidatePairs_card_le
     (P : PeriodicGraph V) (n : Nat) :
     (P.orbitShellCandidatePairs n).card ≤ (P.orbitBox n).card ^ 2 := by

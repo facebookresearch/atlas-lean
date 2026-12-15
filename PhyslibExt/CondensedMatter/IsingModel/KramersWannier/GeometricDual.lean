@@ -626,7 +626,7 @@ lemma kwg_walkFaceColour_split_iff_odd (P : PlanarZ2Subgraph) {x : P.V}
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
-lemma kwg_even_sum_iff_even_odd_filter {E : Type*} [DecidableEq E]
+lemma kwg_even_sum_iff_even_odd_filter {E : Type*}
     (F : Finset E) (n : E → ℕ) :
     Even (∑ e ∈ F, n e) ↔ Even (F.filter (fun e => Odd (n e))).card := by
   classical
