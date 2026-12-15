@@ -42,8 +42,8 @@ frustration with social distancing of Johnston and Pell is the planar system `x'
 the only nonnegative equilibrium and is locally exponentially stable; in the endemic regime
 `0 < β − γ`, `ω(β − γ) < γ` the disease-free equilibrium is unstable and the endemic equilibrium is
 locally exponentially stable, with a stable-node linearization and eventually monotone compartments
-along nearby solutions; above the frustration threshold `γ < ω(β − γ)` every solution with an
-infected seed has both compartments tending to infinity.
+along nearby solutions; above the frustration threshold `γ < ω(β − γ)` every solution in the
+quadrant with an infected seed has both compartments tending to infinity.
 
 ## Main results
 
@@ -69,8 +69,10 @@ States are vectors `x : Fin 2 → ℝ` with the sup norm, and `Q` is the closed 
   `∂F₁/∂E = κ > 0`), so after the sign flip of `I` it is competitive, and Hirsch's theorem
   (`eventually_monotone_of_competitive`) makes each compartment eventually monotone.
 * **Growth.** Above the frustration threshold `β (1 − h) ≥ βω/(1 + ω) > γ` on `Q`, so
-  `E + (1 + d) I` grows exponentially; with eventual monotonicity, a bounded compartment would force
-  the other to grow at least linearly and then exceed its bound.
+  `E + (1 + d) I` grows exponentially and the two compartments are not both bounded. By eventual
+  monotonicity each one tends to infinity or is bounded; if one tended to infinity while the other
+  stayed bounded, the rate of the bounded one would eventually be at least `1`, so it would grow
+  at least linearly and pass its bound.
 
 ## References
 
@@ -375,24 +377,26 @@ private lemma den_pos {κ M q ω E : ℝ} (hκ : 0 < κ) (hM : 0 < M) (hω : 0 �
 
 /-! ### Global solutions in the nonnegative quadrant -/
 
-/-- The nonnegative part of a state. -/
-private def pos (x : Fin 2 → ℝ) : Fin 2 → ℝ := fun i => max (x i) 0
+/-- The nonnegative part `x⁺` of a state, coordinatewise. -/
+private def nonnegPart (x : Fin 2 → ℝ) : Fin 2 → ℝ := fun i => max (x i) 0
 
-private lemma norm_pos_sub_le (x y : Fin 2 → ℝ) : ‖pos x - pos y‖ ≤ ‖x - y‖ := by
+private lemma norm_nonnegPart_sub_le (x y : Fin 2 → ℝ) :
+    ‖nonnegPart x - nonnegPart y‖ ≤ ‖x - y‖ := by
   refine (pi_norm_le_iff_of_nonneg (norm_nonneg _)).2 fun i => ?_
   rw [Pi.sub_apply, Real.norm_eq_abs]
   exact (abs_max_sub_max_le_abs _ _ _).trans (by
     have := norm_le_pi_norm (x - y) i
     rwa [Pi.sub_apply, Real.norm_eq_abs] at this)
 
-private lemma norm_pos_le (x : Fin 2 → ℝ) : ‖pos x‖ ≤ ‖x‖ := by
-  have h := norm_pos_sub_le x 0
-  have h0 : pos 0 = 0 := by ext i; simp [pos]
+private lemma norm_nonnegPart_le (x : Fin 2 → ℝ) : ‖nonnegPart x‖ ≤ ‖x‖ := by
+  have h := norm_nonnegPart_sub_le x 0
+  have h0 : nonnegPart 0 = 0 := by ext i; simp [nonnegPart]
   simpa [h0] using h
 
-private lemma pos_nonneg (x : Fin 2 → ℝ) (i : Fin 2) : 0 ≤ pos x i := le_max_right _ _
+private lemma nonnegPart_nonneg (x : Fin 2 → ℝ) (i : Fin 2) : 0 ≤ nonnegPart x i :=
+  le_max_right _ _
 
-private lemma pos_eq {x : Fin 2 → ℝ} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) : pos x = x := by
+private lemma nonnegPart_eq {x : Fin 2 → ℝ} (h0 : 0 ≤ x 0) (h1 : 0 ≤ x 1) : nonnegPart x = x := by
   ext i; fin_cases i
   · exact max_eq_left h0
   · exact max_eq_left h1
@@ -425,12 +429,13 @@ private lemma exists_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < 
     ∃ x : ℝ → Fin 2 → ℝ, x 0 = x₀ ∧ ∀ t, 0 ≤ t →
       HasDerivAt x (field β κ γ M q ω (x t)) t ∧ 0 ≤ x t 0 ∧ 0 ≤ x t 1 := by
   set F := field β κ γ M q ω with hF
-  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun z => F (pos z) with hG
-  have hCD : ∀ z : Fin 2 → ℝ, ContDiffAt ℝ 1 F (pos z) := fun z =>
-    contDiffAt_field hq (den_pos hκ hM hω (pos_nonneg z 0)).ne'
+  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun z => F (nonnegPart z) with hG
+  have hCD : ∀ z : Fin 2 → ℝ, ContDiffAt ℝ 1 F (nonnegPart z) := fun z =>
+    contDiffAt_field hq (den_pos hκ hM hω (nonnegPart_nonneg z 0)).ne'
   have hGc : Continuous G := by
     refine continuous_iff_continuousAt.2 fun z => ?_
-    have hp : Continuous pos := continuous_pi fun i => (continuous_apply i).max continuous_const
+    have hp : Continuous nonnegPart :=
+      continuous_pi fun i => (continuous_apply i).max continuous_const
     exact (hCD z).continuousAt.comp hp.continuousAt
   have hGlip : ∀ p ∈ (Set.univ : Set (ℝ × (Fin 2 → ℝ))), ∃ C : NNReal, ∃ s ∈ 𝓝 p,
       ∀ t : ℝ, ∀ x y : Fin 2 → ℝ, (t, x) ∈ s ∩ Set.univ → (t, y) ∈ s ∩ Set.univ →
@@ -438,15 +443,17 @@ private lemma exists_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < 
           ((fun q : ℝ × (Fin 2 → ℝ) => G q.2) (t, y)) ≤ C * dist x y := by
     rintro ⟨t₀, z⟩ -
     obtain ⟨K, W, hW, hlip⟩ := (hCD z).exists_lipschitzOnWith
-    have hp : Continuous pos := continuous_pi fun i => (continuous_apply i).max continuous_const
-    refine ⟨K, Set.univ ×ˢ (pos ⁻¹' W),
+    have hp : Continuous nonnegPart :=
+      continuous_pi fun i => (continuous_apply i).max continuous_const
+    refine ⟨K, Set.univ ×ˢ (nonnegPart ⁻¹' W),
       prod_mem_nhds univ_mem (hp.continuousAt.preimage_mem_nhds hW), fun t x y hx hy => ?_⟩
-    have hxW : pos x ∈ W := hx.1.2
-    have hyW : pos y ∈ W := hy.1.2
-    calc dist (G x) (G y) ≤ K * dist (pos x) (pos y) := hlip.dist_le_mul _ hxW _ hyW
+    have hxW : nonnegPart x ∈ W := hx.1.2
+    have hyW : nonnegPart y ∈ W := hy.1.2
+    calc dist (G x) (G y) ≤ K * dist (nonnegPart x) (nonnegPart y) :=
+          hlip.dist_le_mul _ hxW _ hyW
       _ ≤ K * dist x y := by
         rw [dist_eq_norm, dist_eq_norm]
-        exact mul_le_mul_of_nonneg_left (norm_pos_sub_le x y) K.2
+        exact mul_le_mul_of_nonneg_left (norm_nonnegPart_sub_le x y) K.2
   obtain ⟨I, x, hx0, hIo, h0I, hIconn, hsol, hexit⟩ :=
     MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_maximal_solution_exit_compact
       Set.univ (fun q => G q.2) 0 x₀ isOpen_univ (mem_univ _)
@@ -462,20 +469,20 @@ private lemma exists_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < 
       (by rw [hx0]; exact h0) (fun s _ hs => ?_) t (right_mem_Icc.2 ht0),
       MathlibExt.Analysis.ODE.nonneg_of_derivative_nonneg_below_zero (hd 1)
       (by rw [hx0]; exact h1) (fun s _ hs => ?_) t (right_mem_Icc.2 ht0)⟩
-    · have hp0 : pos (x s) 0 = 0 := max_eq_right hs
+    · have hp0 : nonnegPart (x s) 0 = 0 := max_eq_right hs
       simp only [hG, hF]
       rw [field_apply_zero, hp0, hill_zero κ M q ω (by linarith)]
-      have := pos_nonneg (x s) 1
+      have := nonnegPart_nonneg (x s) 1
       nlinarith
-    · have hp1 : pos (x s) 1 = 0 := max_eq_right hs
+    · have hp1 : nonnegPart (x s) 1 = 0 := max_eq_right hs
       simp only [hG, hF]
       rw [field_apply_one, hp1]
-      have := pos_nonneg (x s) 0
+      have := nonnegPart_nonneg (x s) 0
       nlinarith
   -- `I` contains `[0, ∞)`
   have hL : ∀ z : Fin 2 → ℝ, ‖G z‖ ≤ (β + κ + γ) * ‖z‖ := fun z =>
-    (norm_field_le hβ hκ hγ hM hω (pos_nonneg z 0) (pos_nonneg z 1)).trans
-      (mul_le_mul_of_nonneg_left (norm_pos_le z) (by positivity))
+    (norm_field_le hβ hκ hγ hM hω (nonnegPart_nonneg z 0) (nonnegPart_nonneg z 1)).trans
+      (mul_le_mul_of_nonneg_left (norm_nonnegPart_le z) (by positivity))
   have hglob : ∀ t, 0 ≤ t → t ∈ I := by
     intro b hb
     by_contra hbI
@@ -512,7 +519,7 @@ private lemma exists_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < 
   obtain ⟨hn0, hn1⟩ := hnn t (hglob t ht) ht
   refine ⟨?_, hn0, hn1⟩
   have := hder t (hglob t ht)
-  rwa [show G (x t) = F (x t) by simp only [hG, pos_eq hn0 hn1]] at this
+  rwa [show G (x t) = F (x t) by simp only [hG, nonnegPart_eq hn0 hn1]] at this
 
 /-- Uniqueness: a solution segment in the quadrant agrees with a global solution in the quadrant
 from the same initial state. -/
@@ -690,14 +697,14 @@ private lemma eq_global {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < κ) 
     hy0.symm t ⟨ht, le_rfl⟩
 
 /-- The sign flip `(z₀, z₁) ↦ (z₀, -z₁)`. -/
-private def flip : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
+private def flipI : (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ) :=
   LinearMap.toContinuousLinearMap (Matrix.toLin' !![1, 0; 0, -1])
 
-private lemma flip_apply (z : Fin 2 → ℝ) : flip z = ![z 0, -z 1] := by
-  ext i; fin_cases i <;> simp [flip, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+private lemma flipI_apply (z : Fin 2 → ℝ) : flipI z = ![z 0, -z 1] := by
+  ext i; fin_cases i <;> simp [flipI, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
-private lemma flip_flip (z : Fin 2 → ℝ) : flip (flip z) = z := by
-  ext i; fin_cases i <;> simp [flip_apply]
+private lemma flipI_flip (z : Fin 2 → ℝ) : flipI (flipI z) = z := by
+  ext i; fin_cases i <;> simp [flipI_apply]
 
 /-- Eventual monotonicity of each compartment along a solution in the quadrant: the field is
 cooperative there, and the sign flip of the second coordinate makes it competitive. -/
@@ -722,20 +729,20 @@ private lemma eventually_monotone {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ 
     intro t ht
     have hu : 0 ≤ (κ * y t 0) ^ q := Real.rpow_nonneg (by have := hyQ t ht; positivity) q
     exact ⟨den_pos hκ hM hω (hyQ t ht), by positivity⟩
-  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun z => flip (F (flip z)) with hG
-  set V := flip ⁻¹' U with hV
-  have hVo : IsOpen V := hUo.preimage flip.continuous
-  have hJ : ∀ z ∈ V, HasFDerivAt G (flip.comp ((LinearMap.toContinuousLinearMap
-      (Matrix.toLin' (jac β κ γ M q ω (flip z)))).comp flip)) z := fun z hz =>
-    flip.hasFDerivAt.comp z ((hasFDerivAt_field hq hz.1.ne').comp z flip.hasFDerivAt)
+  set G : (Fin 2 → ℝ) → Fin 2 → ℝ := fun z => flipI (F (flipI z)) with hG
+  set V := flipI ⁻¹' U with hV
+  have hVo : IsOpen V := hUo.preimage flipI.continuous
+  have hJ : ∀ z ∈ V, HasFDerivAt G (flipI.comp ((LinearMap.toContinuousLinearMap
+      (Matrix.toLin' (jac β κ γ M q ω (flipI z)))).comp flipI)) z := fun z hz =>
+    flipI.hasFDerivAt.comp z ((hasFDerivAt_field hq hz.1.ne').comp z flipI.hasFDerivAt)
   have hGc : ContDiffOn ℝ 1 G V := fun z hz =>
-    (flip.contDiff.contDiffAt.comp z ((contDiffAt_field hq hz.1.ne').comp z
-      flip.contDiff.contDiffAt)).contDiffWithinAt
+    (flipI.contDiff.contDiffAt.comp z ((contDiffAt_field hq hz.1.ne').comp z
+      flipI.contDiff.contDiffAt)).contDiffWithinAt
   have hcomp : ∀ z ∈ V, fderiv ℝ G z (Pi.single 1 1) 0 ≤ 0 ∧
       fderiv ℝ G z (Pi.single 0 1) 1 ≤ 0 := by
     intro z hz
     rw [(hJ z hz).fderiv]
-    have hz0 : flip z 0 = z 0 := by simp [flip_apply]
+    have hz0 : flipI z 0 = z 0 := by simp [flipI_apply]
     have h1 : 0 ≤ 1 - hill κ M q ω (z 0) := by
       have hD := hz.1
       have hω' := hz.2
@@ -744,18 +751,18 @@ private lemma eventually_monotone {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ 
       unfold den at hD
       rw [sub_nonneg, div_le_one hD]
       linarith
-    simpa [flip_apply, jac] using And.intro (mul_nonneg hβ h1) hκ.le
-  have hz : ∀ t, 0 ≤ t → HasDerivAt (fun s => flip (y s)) (G (flip (y t))) t := by
+    simpa [flipI_apply, jac] using And.intro (mul_nonneg hβ h1) hκ.le
+  have hz : ∀ t, 0 ≤ t → HasDerivAt (fun s => flipI (y s)) (G (flipI (y t))) t := by
     intro t ht
-    have := flip.hasFDerivAt.comp_hasDerivAt t (hy t ht)
-    rw [show G (flip (y t)) = flip (F (y t)) by simp only [hG, flip_flip]]
+    have := flipI.hasFDerivAt.comp_hasDerivAt t (hy t ht)
+    rw [show G (flipI (y t)) = flipI (F (y t)) by simp only [hG, flipI_flip]]
     exact this
   obtain ⟨t₀, ht₀, hmon⟩ :=
     MathlibExt.Analysis.ODE.PlanarCompetitive.eventually_monotone_of_competitive hVo hGc hcomp hz
-      (fun t ht => by simp only [hV, mem_preimage, flip_flip]; exact hyU t ht)
-  have e1 : ∀ t, flip (y t) 1 = -y t 1 := fun t => by simp [flip_apply]
+      (fun t ht => by simp only [hV, mem_preimage, flipI_flip]; exact hyU t ht)
+  have e1 : ∀ t, flipI (y t) 1 = -y t 1 := fun t => by simp [flipI_apply]
   have h0 : MonotoneOn (fun t => y t 0) (Ici t₀) ∨ AntitoneOn (fun t => y t 0) (Ici t₀) := by
-    simpa [flip_apply] using hmon 0
+    simpa [flipI_apply] using hmon 0
   have h1 : MonotoneOn (fun t => y t 1) (Ici t₀) ∨ AntitoneOn (fun t => y t 1) (Ici t₀) := by
     rcases hmon 1 with h | h
     · right
@@ -795,7 +802,7 @@ private lemma sub_le_of_one_le_deriv {f f' : ℝ → ℝ} {T : ℝ}
   simp only at this
   linarith
 
-/-- An eventually monotone or antitone nonnegative function tends to `∞` or is bounded above. -/
+/-- A function monotone or antitone on `[t₀, ∞)` tends to `∞` or is bounded above there. -/
 private lemma tendsto_or_bdd {f : ℝ → ℝ} {t₀ : ℝ}
     (h : MonotoneOn f (Ici t₀) ∨ AntitoneOn f (Ici t₀)) :
     Tendsto f atTop atTop ∨ ∃ B, ∀ t, t₀ ≤ t → f t ≤ B := by
@@ -857,7 +864,7 @@ private lemma diverge {β κ γ M q ω : ℝ} (hβ : 0 ≤ β) (hκ : 0 < κ) (h
   obtain ⟨t₀, ht₀, hmon⟩ := eventually_monotone hβ hκ hM hq hω (fun t ht => (hy t ht).1)
     (fun t ht => (hy t ht).2.1)
   have hb0 : 0 < b := hγ.trans hbγ
-  -- a bounded susceptible-exposed compartment forces a bounded infected compartment, and back
+  -- one compartment tending to infinity while the other stays bounded is impossible, both ways
   have hA : ∀ B, (∀ t, t₀ ≤ t → y t 0 ≤ B) → ¬ Tendsto (fun t => y t 1) atTop atTop := by
     intro B hB hI
     obtain ⟨T, hT⟩ := (tendsto_atTop.1 hI ((κ * B + 1) / b)).exists_forall_of_atTop
@@ -1088,7 +1095,7 @@ theorem fear_frustration_seir_regimes (β κ γ M q ω : ℝ)
       by_contra hc
       push Not at hc
       nlinarith
-    have hγβ : γ < β := by nlinarith [hω.2]
+    have hγβ : γ < β := by linarith
     refine ⟨fun a ha hFa => eq_zero_of_gt hκ hγ hM hω0 hgt ha.2 hFa,
       unstable_of hκ hγ hM hq hω0 hγβ, fun x₀ hx₀ _ => ?_, fun x hx hpos i => ?_⟩
     · obtain ⟨y, hy0, hy⟩ := exists_global hβ hκ hγ hM hq hω0 hx₀.1 hx₀.2

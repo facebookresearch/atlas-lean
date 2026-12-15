@@ -47,8 +47,9 @@ proof follows.
 Let `U ⊆ ℝ²` be open and `F : ℝ² → ℝ²` be `C¹` on `U` with `∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` on `U`,
 and let `γ` be an integral curve of `F` on `[0, ∞)`.
 
-* `eventually_monotone_of_competitive`: if `γ` stays in `U`, then after some time each coordinate
-  of `γ` is monotone or antitone (Hirsch's Theorem 2.7).
+* `eventually_monotone_of_competitive`: if `γ` stays in `U` and its derivative at `0` is
+  two-sided too, then after some time each coordinate of `γ` is monotone or antitone (Hirsch's
+  Theorem 2.7).
 * `exists_tendsto_of_competitive`: if `γ` stays in a compact set `K ⊆ U`, then it converges to a
   zero of `F` in `K`.
 * `eq_of_periodic_of_competitive`: if `γ` stays in `U` and `γ (t + T) = γ t` for all `t ≥ 0`, for
@@ -181,8 +182,8 @@ private theorem velocity_sign (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
 
 /-- **Planar competitive systems: eventual monotonicity.** Let `U ⊆ ℝ²` be open and
 `F : ℝ² → ℝ²` be `C¹` on `U` with `∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` at every point of `U`. If `γ` has
-derivative `F (γ t)` at every `t ≥ 0` and stays in `U`, then there is `t₀ ≥ 0` after which each
-coordinate of `γ` is monotone or antitone.
+derivative `F (γ t)` at every `t ≥ 0` (two-sided also at `0`) and stays in `U`, then there is
+`t₀ ≥ 0` after which each coordinate of `γ` is monotone or antitone.
 
 Source: M. W. Hirsch, *Systems of differential equations that are competitive or cooperative II:
 convergence almost everywhere*, SIAM J. Math. Anal. 16 (1985), 423–439, Theorem 2.7, for `F` `C¹`
