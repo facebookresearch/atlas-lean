@@ -29,7 +29,7 @@ $$
 \lbrace b^1,\dots,b^n\rbrace\cup\lbrace e_{n+1},e_{2n+2}\rbrace
 $$
 
-of $\ker\Sigma_n$ satisfy the [block-supported kernel-basis condition](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition31.md). The nonzero entries of each basis vector [have the same sign](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition34.md), and the [logarithmic binomial system of the blocks has a real solution](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition36.md). An explicit positive steady state is
+of $\ker\Sigma_n$ is block-supported: it is a basis of $\ker\Sigma_n$, and the support of each basis vector is exactly one of the blocks $I_1,\dots,I_{n+2}$. The nonzero entries of each basis vector have the same sign, and there is one $v\in\mathbb{R}^{3n+3}$ with $v\cdot(y_c-y_{c'})=\ln(w_c/w_{c'})$ for every basis vector $w$, with block $I$, and all $c,c'\in I$. An explicit positive steady state is
 
 $$
 \tilde{x}=\left(
@@ -52,11 +52,7 @@ $$
 - [Determinant data for the n-site phosphorylation system](n-site-phosphorylation-determinants.md)
 - [Complex blocks for the n-site phosphorylation system](n-site-phosphorylation-complex-partition.md)
 - [Determinant vectors for the n-site phosphorylation system](n-site-phosphorylation-determinant-vectors.md)
-- [Mass Action Field](../reaction-network-structure/disguised-toric-locus/toric-steady-states/mass-action-field.md)
-- [Toric Steady State Ideal](../reaction-network-structure/disguised-toric-locus/toric-dynamical-systems/toric-steady-state-ideal.md)
-- [Condition 3.1](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition31.md)
-- [Condition 3.4](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition34.md)
-- [Condition 3.6](../reaction-network-structure/disguised-toric-locus/toric-steady-states/condition36.md)
+- [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
 
 ## Proof depends on
 
