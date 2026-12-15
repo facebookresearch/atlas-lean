@@ -1,7 +1,7 @@
 # Recursive trees on partition blocks
 
 Let $A$ be a finite nonempty set of positive integers, and let
-$\pi=(B_1,\ldots,B_b)$ be a [partition of $A$](../../../../Combinatorics/set-partitions/README.md)
+$\pi=(B_1,\ldots,B_b)$ be a [partition of $A$](../../../../SetTheory/sets-functions-relations/set-partition.md)
 into $b\ge1$ nonempty blocks, ordered by their least elements.
 
 A recursive tree on $\pi$ is a labelled rooted tree with one vertex
@@ -11,11 +11,7 @@ The definition includes $b=1$.
 
 ## Depends on
 
-- [Set partitions](../../../../Combinatorics/set-partitions/README.md)
-
-## Proof depends on
-
-None.
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md)
 
 ## Sources
 

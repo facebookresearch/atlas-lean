@@ -1,7 +1,7 @@
 # Counting recursive-tree reconstruction pairs
 
 Let $n\ge1$, and let $\pi=(B_1,\ldots,B_b)$ be a
-[partition of $[n]=\{1,\ldots,n\}$](../../../../Combinatorics/set-partitions/README.md)
+[partition of $[n]=\{1,\ldots,n\}$](../../../../SetTheory/sets-functions-relations/set-partition.md)
 into $b\ge2$ nonempty blocks, ordered by their least elements.
 Choose indices $i_1<\cdots<i_k$ with $2\le k\le b$.
 Let $\pi_S$ be the partition obtained by replacing the blocks
@@ -27,7 +27,7 @@ The cases $k=2$ and $k=b$ are included.
 
 ## Depends on
 
-- [Set partitions](../../../../Combinatorics/set-partitions/README.md)
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md)
 - [Recursive trees on partition blocks](recursive-tree-on-a-partition.md)
 
 ## Proof depends on
