@@ -108,7 +108,7 @@ private theorem integrable_of_bound [IsProbabilityMeasure μ] {f : Ω → ℝ} (
   Integrable.of_bound hf.aestronglyMeasurable C (Filter.Eventually.of_forall fun ω => by
     simpa [Real.norm_eq_abs] using hC ω)
 
-private theorem integral_prod_eq_zero [IsProbabilityMeasure μ] (hmeas : ∀ i, Measurable (ε i))
+private theorem integral_prod_eq_zero (hmeas : ∀ i, Measurable (ε i))
     (hmean : ∀ i, μ[ε i] = 0) (hind : FourWiseIndependent ε μ) (S : Finset ι)
     (hS : S.Nonempty) (hcard : S.card ≤ 4) : ∫ ω, ∏ i ∈ S, ε i ω ∂μ = 0 := by
   have h := (hind S hcard).integral_fun_prod_eq_prod_integral
