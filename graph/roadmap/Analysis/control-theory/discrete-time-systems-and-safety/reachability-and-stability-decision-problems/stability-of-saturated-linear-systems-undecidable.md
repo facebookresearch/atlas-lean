@@ -24,12 +24,8 @@ The dimension $n$ is part of the input. The map $x \mapsto \mathrm{sat}(Ax)$ is 
 
 ## Expansion
 
-- Define the Turing machine quintuple model, its configuration space and partial successor function, and mortal and immortal configurations by whether successive configurations eventually reach a terminal configuration (Section 3, pp. 448–449).
-- Prove Hooper's theorem that determining whether a Turing machine has an immortal configuration is undecidable (Theorem 3.2, Section 3, p. 449, citing P. K. Hooper, "The undecidability of the Turing machine immortality problem", *Journal of Symbolic Logic* 31, 1966, pp. 219–234).
-- Define the saturation function $\sigma$ and its componentwise extension, a saturated linear function $x\mapsto\sigma(Ax)$ with a rational matrix $A$, and a $\sigma_0^*$-function as a composition of finitely many saturated linear functions (Section 2, pp. 444–445; Section 6, p. 455).
-- Define global convergence, mortality and nilpotence for a function $f:X\to X$ fixing $0$: respectively, every trajectory converges to $0$; every initial point reaches $0$ at some integer time $t\geq 0$; and some iterate $f^k$, with $k\geq 1$, is identically $0$ (Section 2, p. 444).
-- Prove Lemma 6.4 by reducing Theorem 5.1 to deciding each of global convergence, [global asymptotic stability](global-asymptotic-stability-of-discrete-time-maps.md), mortality and nilpotence for $\sigma_0^*$-functions $\mathbb R^4\to\mathbb R^4$, using Lemmas 6.1–6.3 (Section 6, pp. 457–458).
-- Prove Theorem 2.1 for all four properties of saturated linear functions by the deduction from Lemma 6.4 (Section 6, pp. 458–459).
+- Define a $\sigma_0^*$-function as a composition of finitely many maps $x\mapsto\sigma(Ax)$, with $\sigma$ the componentwise saturation function and $A$ a rational matrix (Section 6, p. 455).
+- Prove that it is undecidable whether a given $\sigma_0^*$-function $\mathbb R^4\to\mathbb R^4$ is [globally asymptotically stable](global-asymptotic-stability-of-discrete-time-maps.md) (Lemma 6.4(ii), p. 457).
 
 ## Sources
 
