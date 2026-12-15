@@ -33,19 +33,23 @@ close to `kᴴ` (`hopf_bifurcation`).
 
 ## Implementation notes
 
-On the open set of fear levels and states with `S > 0` and positive fear denominators
-`1 + k₁ P` and `1 + k₂ P`, the vector field is `C¹` jointly in the fear level and the state, with
-derivative the source's Jacobian matrix (`Params.hasFDerivAt_fieldAt`), whose entries are `C¹`
-there. The Hopf bifurcation theorem on `ℝ³`,
-`MathlibExt.Analysis.ODE.HopfBifurcationFinThree.hopf_bifurcation_fin_three`, then applies, with
-`Ψ₂ > 0` from `Ψ₁ > 0`, `Ψ₃ > 0` and `Ψ₁ Ψ₂ = Ψ₃`.
+The proof of `hopf_bifurcation` applies the Hopf bifurcation theorem on `ℝ³`,
+`MathlibExt.Analysis.ODE.HopfBifurcationFinThree.hopf_bifurcation_fin_three`, at the fear levels
+`κ k`, on the open set of fear levels `k` and states `(S, I, P)` with `S > 0` and both fear
+denominators `1 + k₁ P` and `1 + k₂ P` positive. There the vector field is `C¹` jointly in `k` and
+the state, with derivative the source's Jacobian matrix `J` (`Params.hasFDerivAt_fieldAt`), whose
+entries are `C¹` too. `Ψ₂(kᴴ) > 0` follows from `Ψ₁(kᴴ) > 0`, `Ψ₃(kᴴ) > 0` and
+`Ψ₁(kᴴ) Ψ₂(kᴴ) = Ψ₃(kᴴ)`.
 
 ## References
 
 * K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, *Dual fear phenomenon in an
   eco-epidemiological model with prey aggregation*, Eur. Phys. J. Plus 139 (2024) 518,
-  <https://doi.org/10.1140/epjp/s13360-024-05324-7>; numbering of arXiv:2308.06772v1 (the version
-  read), Theorems 5.3 and 5.4 (pp. 14–16).
+  <https://doi.org/10.1140/epjp/s13360-024-05324-7>. Numbering of arXiv:2308.06772v1
+  (<https://arxiv.org/abs/2308.06772v1>, the version read): Theorem 5.3 (conditions (13) and
+  (14), p. 14), the transversality computation in its proof (p. 15), and Theorem 5.4 (conditions
+  (19) and (20), p. 16). The source invokes the Hopf bifurcation theorem for these conditions;
+  the proof of `hopf_bifurcation` is derived here.
 -/
 
 @[expose] public section
@@ -110,18 +114,10 @@ The source's version: a Hopf bifurcation occurs near the coexistence equilibrium
 (Theorem 5.3) or `k₁` (Theorem 5.4) crosses a critical value `kᴴ` with `Ψ₁(kᴴ) > 0`,
 `Ψ₃(kᴴ) > 0`, `Ψ₁(kᴴ) Ψ₂(kᴴ) = Ψ₃(kᴴ)` and `(Ψ₁ Ψ₂)'(kᴴ) ≠ Ψ₃'(kᴴ)`.
 
-Proof: `MathlibExt.Analysis.ODE.HopfBifurcationFinThree.hopf_bifurcation_fin_three`, applied on
-the open set of fear levels `k` and states `(S, I, P)` with `S > 0` and both fear denominators
-`1 + k₁ P` and `1 + k₂ P` positive, at the fear levels `κ k`; there the field is `C¹` jointly in
-`k` and the state, with derivative the Jacobian matrix `J`, whose entries are `C¹` too.
-`Ψ₂(kᴴ) > 0` follows from `Ψ₁(kᴴ) > 0`, `Ψ₃(kᴴ) > 0` and `Ψ₁(kᴴ) Ψ₂(kᴴ) = Ψ₃(kᴴ)`.
-
 Source: K. Antwi-Fordjour, S. P. Westmoreland and K. H. Bearden, "Dual fear phenomenon in an
 eco-epidemiological model with prey aggregation", Eur. Phys. J. Plus 139 (2024) 518,
-arXiv:2308.06772v1, <https://arxiv.org/abs/2308.06772v1>, Theorems 5.3 (conditions (13) and
-(14), p. 14) and 5.4 (conditions (19) and (20), p. 16), with the transversality computation of
-the proof of Theorem 5.3 (p. 15); the periodic solutions are those of the Hopf bifurcation
-theorem, and the proof is derived here. -/
+arXiv:2308.06772v1, Theorems 5.3 and 5.4; the periodic solutions are those of the Hopf
+bifurcation theorem. -/
 theorem hopf_bifurcation (p : Params) (κ : ℝ → ℝ × ℝ)
     (hκ : κ = (fun k => (k, p.k₂)) ∨ κ = (fun k => (p.k₁, k))) (kH : ℝ) (hk : 0 < kH)
     (e : ℝ → Fin 3 → ℝ) (he : ∀ᶠ k in 𝓝 kH, p.fieldAt (κ k).1 (κ k).2 (e k) = 0)
