@@ -1,5 +1,7 @@
 # Wirtinger derivatives and the Cauchy–Green transform with parameters
 
+- [Dolbeault exactness on products of discs](dolbeault-exactness-on-product-discs/README.md)
+
 ## Wirtinger derivatives along a direction
 
 - [Bar Deriv Along](bar-deriv-along.md)

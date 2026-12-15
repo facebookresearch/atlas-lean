@@ -45,10 +45,10 @@ worktree as data, each in a child with a scrubbed environment: no token, credent
 setting, a PATH with no folder of the worktree, an empty home, and a Git that reads no user or system configuration and
 reaches no network. No Git command on the worktree, its own or a child's, runs a hook, filter, Git LFS or submodule. A
 head that changes any file it runs (the modules of main's scripts/ it uses, found by reading their imports, and
-website/mkdocs.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check files out
-(.gitattributes at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the merge's
-cannot differ, and a child refuses any import that would load a file of the worktree. With the files resolved it runs,
-so: main's card_moves.py check and taxonomy tests, and the installed `autoform check graph`, each skipped when it
+scripts/graph/site_markdown.yml, whose Markdown extensions the sync loads) or any file that tells Git how to check
+files out (.gitattributes at any depth, .lfsconfig, .gitmodules, a submodule) is refused, so that main's copy and the
+merge's cannot differ, and a child refuses any import that would load a file of the worktree. With the files resolved it
+runs, so: main's card_moves.py check and taxonomy tests, and the installed `autoform check graph`, each skipped when it
 cannot run here. It does not run `scripts/check.sh`, which runs the checkout's own scripts and tests: CI runs it on the
 pushed head. --proof writes the mechanical proof as JSON: the merge's tree compared with Git's own merge of the head and
 main, identical outside the resolved files, every one of them a bookkeeping file, and for each resolved file the rows of
@@ -120,10 +120,10 @@ SCRATCH_IDENTITY = {"GIT_AUTHOR_NAME": "remerge-bookkeeping", "GIT_AUTHOR_EMAIL"
 EXIT_RESOLVED, EXIT_ERROR, EXIT_REFUSED, EXIT_CLEAN, EXIT_CHECKS = 0, 1, 2, 3, 4
 OUTPUT_TAIL = 40  # lines of a check's output kept in the report
 # The code this script runs on the merge, always main's (see Sandbox): these entry points of main's scripts/, every
-# module of main's scripts/ they import, found by reading their sources, and the site configuration, whose Markdown
-# extensions the sync and Autoform load by name.
+# module of main's scripts/ they import, found by reading their sources, and the sync's list of the site's Markdown
+# extensions, which it loads by name.
 PINNED_ENTRIES = ("sync_wiki", "card_moves", "test_blueprint_taxonomy")
-SITE_CONFIG = "website/mkdocs.yml"
+SITE_CONFIG = "scripts/graph/site_markdown.yml"
 # What a child's environment keeps of this one (see child_env), and the Git settings it overrides.
 ENV_KEPT = ("PATH", "LANG", "LANGUAGE", "TZ", "TMPDIR")
 # The Git settings of every Git command that checks out, reads or stages the worktree, this script's or a child's: no

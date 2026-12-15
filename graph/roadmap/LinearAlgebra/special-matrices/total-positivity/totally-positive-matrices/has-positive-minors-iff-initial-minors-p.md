@@ -9,4 +9,4 @@ positive determinant.
 
 ## Sources
 
-- Abdelhak Taane, Ihab-Eddine Djellas and Mohammed Mekkaoui, *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5, Theorem 3, p. 4 (<https://cs.uwaterloo.ca/journals/JIS/VOL29/Djellas/djellas7.pdf#page=4>), attributed there to M. Gasca and J. M. Peña, reference [18]. The square real-matrix criterion is proved here.
+- A. Taane, I.-E. Djellas and M. Mekkaoui, *Total Positivity of Toeplitz Matrices Involving Generalized Hyper-Fibonacci Numbers*, Journal of Integer Sequences 29 (2026), Article 26.2.5. The criterion of M. Gasca and J. M. Peña for square real matrices is proved here.
