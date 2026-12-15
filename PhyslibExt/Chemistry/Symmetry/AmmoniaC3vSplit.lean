@@ -80,6 +80,8 @@ theorem internalAxisStandardEquiv_equivariant (mN mH : ℝ) (g : Equiv.Perm (Fin
       ((Representation.trivial ℝ (Equiv.Perm (Fin 3)) ℝ).prod standardRepresentation) g
         (axisStandardEquiv (internalCartesianEquiv mN mH v).2))
   rw [internalCartesianEquiv_equivariant]
+  simp only [cartesianRepresentation, Representation.prod, MonoidHom.coe_mk,
+    OneHom.coe_mk, LinearMap.prodMap_apply]
   exact Prod.ext (axisStandardEquiv_equivariant g _) (axisStandardEquiv_equivariant g _)
 
 end Chemistry.Symmetry.AmmoniaC3v
