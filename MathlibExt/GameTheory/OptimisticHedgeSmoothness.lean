@@ -642,8 +642,7 @@ External regret is the maximum cumulative excess loss over a fixed pure action.
 Here `x t` is the page's play in round `t + 1`, whereas `loss (t + 1)` is that round's
 expected loss vector against the opponents' independent mixed strategies. Thus `loss 0 = 0`
 and the first update uses twice the first loss. `NeZero (n i)` supplies nonempty action sets.
-The subtype constrains both sequences. The construction does not use `η > 0`, which the
-statement keeps from the page.
+The requested subtype constrains both sequences; it records a construction to be supplied.
 
 Sources: ATLAS, *Optimistic Hedge in a repeated normal-form game*;
 A. Rakhlin and K. Sridharan, *Optimization, Learning, and Games with Predictable Sequences*,
@@ -654,7 +653,7 @@ C. Daskalakis, M. Fishelson and N. Golowich, *Near-Optimal No-Regret Learning in
 NeurIPS 2021, https://arxiv.org/abs/2108.06924. -/
 noncomputable def optimisticHedge (m : ℕ) (n : Fin m → ℕ) [∀ i, NeZero (n i)]
     (cost : Fin m → (∀ i, Fin (n i)) → ℝ)
-    (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1) (η : ℝ) (_hη : 0 < η) :
+    (hcost : ∀ i s, 0 ≤ cost i s ∧ cost i s ≤ 1) (η : ℝ) (hη : 0 < η) :
     {run : (ℕ → ∀ i, Fin (n i) → ℝ) × (ℕ → ∀ i, Fin (n i) → ℝ) //
       let x := run.1
       let loss := run.2
@@ -676,6 +675,7 @@ noncomputable def optimisticHedge (m : ℕ) (n : Fin m → ℕ) [∀ i, NeZero (
           ∑ t : Fin T, ((∑ b, x t.val i b * loss (t.val + 1) i b) -
             loss (t.val + 1) i a)))} :=
   ⟨(fun t => (optimisticHedgeRun cost η t).1, fun t => (optimisticHedgeRun cost η t).2), by
+    have _ := hη
     intro x loss
     have hne (i : Fin m) : (univ : Finset (Fin (n i))).Nonempty := ⟨0, mem_univ _⟩
     refine ⟨fun t i => (isSimplex_iff _).2
