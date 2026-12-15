@@ -15,6 +15,10 @@ of nonzero [finite](../../modules/finitely-generated-module.md) $R$-modules. The
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove Stacks Lemma 10.72.6.

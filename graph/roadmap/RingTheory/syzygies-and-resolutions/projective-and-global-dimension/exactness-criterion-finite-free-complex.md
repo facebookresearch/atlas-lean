@@ -25,6 +25,10 @@ The following are equivalent:
 - [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 - [Regular sequence on a module](../../local-rings/regular-sequence.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove Proposition 10.102.9 via Lemmas 10.102.6–10.102.8 and [WhatExact, Corollary 1].
