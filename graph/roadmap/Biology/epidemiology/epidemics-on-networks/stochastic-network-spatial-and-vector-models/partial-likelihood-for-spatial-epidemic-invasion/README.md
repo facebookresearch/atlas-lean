@@ -10,7 +10,6 @@ the baseline hazard.
 - [Invasion Weight](invasion-weight.md)
 - [Intensity](intensity.md)
 - [Onset Probability](onset-probability.md)
-- [Log Partial Likelihood](log-partial-likelihood.md)
 - [Baseline Free Log Likelihood](baseline-free-log-likelihood.md)
 - [Parameter Domain](parameter-domain.md)
 - [Is Estimate](is-estimate.md)
