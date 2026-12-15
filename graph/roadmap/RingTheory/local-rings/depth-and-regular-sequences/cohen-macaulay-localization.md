@@ -6,13 +6,6 @@ ideal of $R$. Then the local ring $R_{\mathfrak p}$ is Cohen–Macaulay. More ge
 localization $M_{\mathfrak p}$ is a Cohen–Macaulay module over $R_{\mathfrak p}$ (when
 nonzero).
 
-## Expansion
-
-Establish the maximal-prime-chain reduction and induction, and the extension
-of chains in the support of a localized module, used in the proof of Stacks
-Lemma 10.103.11. Stacks Lemma 10.104.5 uses the module
-localization result as its special case.
-
 ## Depends on
 
 - [Cohen–Macaulay local ring](cohen-macaulay-local-ring.md)
@@ -23,8 +16,6 @@ localization result as its special case.
 ## Proof depends on
 
 - [Depth under localization](depth-under-localization.md)
-- Maximal prime chains and induction along a maximal prime chain: Stacks, proof of Lemma 10.103.11.
-- Extension of prime chains in module support under localization: Stacks, proof of Lemma 10.103.11.
 - [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](depth-at-most-dimension.md)
 
 ## Sources

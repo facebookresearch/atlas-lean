@@ -28,7 +28,6 @@ $$
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)
 - [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top-add-one.md)
 - [Depth drops by one modulo a nonzerodivisor](depth-quot-smul-top.md)
-- The depth bound at associated primes (Stacks, Tag 0BK4).
 
 ## Sources
 
