@@ -13,13 +13,20 @@ Both proofs use computer-assisted estimates. This page states the existence resu
 
 The perturbative existence results for small $\epsilon > 0$, for the fast pulse by Hastings (1976) and Carpenter (1977) and for the slow pulse by Flores (1991), which Arioli and Koch recall in Section 1 without their hypotheses on $a$ and $\gamma$, are not part of this statement; they are separate targets in the Expansion.
 
+## Proof depends on
+
+- [Fixed-point reduction for periodic FitzHugh-Nagumo travelling pulses](periodic-pulse-fixed-point-reduction-fitzhugh-nagumo.md)
+- [Computer-assisted contraction and sign change for the periodic FitzHugh-Nagumo pulse](computer-assisted-contraction-for-periodic-fitzhugh-nagumo-pulse.md)
+- [Local invariant manifolds and homoclinic intersection for the FitzHugh-Nagumo pulse](homoclinic-manifold-intersection-for-fitzhugh-nagumo-pulse.md)
+
 ## Expansion
 
-1. The model and the travelling-wave system, with the conditions on $f$, $a$, $\gamma$ under which the rest state is the only equilibrium.
-2. The singular limit $\epsilon = 0$: the fast front and back (heteroclinic orbits of the fast subsystem) joined by slow segments.
-3. Separate target: persistence of a homoclinic orbit for small $\epsilon > 0$, by Hastings's shooting argument or by geometric singular perturbation theory (Carpenter), with the hypotheses on $a$ and $\gamma$ recovered from the original papers.
-4. The slow pulse and periodic wave trains, as separate statements.
-5. The computer-assisted proof of Arioli and Koch for $\epsilon = 1/100$, $\gamma = 5$, $a = 1/10$, the statement of this page, and the [stability of the fast pulse](jones-stability-of-the-fitzhugh-nagumo-travelling-pulse.md).
+1. Deduce Theorem 1.1 from Lemma 2.1 using the Banach contraction mapping theorem and the intermediate value theorem, after reconciling the scalar condition (2.12) with the projection (2.11).
+2. Deduce Theorem 1.2 from Lemma 2.2 by joining the stable and unstable trajectories at the zero of $\Upsilon$ and proving nonconstancy, real analyticity, and exponential decay at both infinities.
+3. Recover the hypotheses on $a$ and $\gamma$ in Hastings (1976) and prove the separate small-$\epsilon$ fast-pulse existence result by shooting.
+4. Recover the hypotheses on $a$ and $\gamma$ in Carpenter (1977) and prove the separate small-$\epsilon$ fast-pulse existence result by geometric singular perturbation theory.
+5. Recover the hypotheses on $a$ and $\gamma$ in Flores (1991) and prove the separate small-$\epsilon$ slow-pulse existence result.
+6. Establish the [stability of the fast pulse](jones-stability-of-the-fitzhugh-nagumo-travelling-pulse.md).
 
 ## Sources
 
