@@ -28,4 +28,4 @@ the statement in the proof of his Theorem 3.4.
 
 - F. Pazuki, *Theta height and Faltings height*, Bull. Soc. Math. France 140 (2012), 19–49,
   <https://doi.org/10.24033/bsmf.2623>: Theorem 3.4 (vi), p. 34, with its proof reference on p. 34;
-  the numbering agrees with arXiv:0907.1458v2.
+  the numbering agrees with arXiv:0907.1458v2. (not read; unverified)

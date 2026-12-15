@@ -15,6 +15,7 @@ p-adic integers and expansions, valuations of integer sequences, Hensel lifting,
 - [The field of p-adic complex numbers](the-field-of-p-adic-complex-numbers/README.md)
 - [Cassels' embedding theorem](exists-injective-ring-hom-closure-padic.md)
 - [p-adic integrality is equivalent to norm at most one](is-integral-padic-int-iff-norm-le-one.md)
+- [Strassmann’s zero bound](strassmann-zero-bound.md)
 - [Strassmann's theorem](strassmann.md)
 - [Valuation of a finite product](padic-val-rat-finset-prod.md)
 - [The p-adic exponential on a neighbourhood of zero](p-adic-exponential.md)

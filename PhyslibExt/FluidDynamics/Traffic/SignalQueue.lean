@@ -97,6 +97,19 @@ theorem queueLen_cycle_end {lam mu R G : ℝ} (hlam : 0 < lam)
       linarith
     exact max_eq_left hX
 
+/-- After the red phase (`R < t`) the queue is the draining formula
+`max 0 (lam * R - (mu - lam) * (t - R))`. -/
+private lemma queueLen_of_lt {lam mu R t : ℝ} (h : R < t) :
+    queueLen lam mu R t = max 0 (lam * R - (mu - lam) * (t - R)) := by
+  simp [queueLen, not_le_of_gt h]
+
+/-- For `0 < mu - lam`, time `t` is at or past the clearance time
+`R + lam * R / (mu - lam)` iff the drained amount `(mu - lam) * (t - R)`
+covers the red-phase build-up `lam * R`. -/
+private lemma clearance_le_iff {lam mu R t : ℝ} (hpos : 0 < mu - lam) :
+    R + lam * R / (mu - lam) ≤ t ↔ lam * R ≤ (mu - lam) * (t - R) := by
+  rw [← le_sub_iff_add_le', div_le_iff₀' hpos]
+
 /-- Clearance offset: the queue is zero from time
 `R + lam * R / (mu - lam)` onward. -/
 theorem queueLen_eq_zero_of_clearance {lam mu R : ℝ} (hlam : 0 < lam)
@@ -107,23 +120,16 @@ theorem queueLen_eq_zero_of_clearance {lam mu R : ℝ} (hlam : 0 < lam)
   have hnn : 0 ≤ lam * R / (mu - lam) :=
     div_nonneg (mul_nonneg (le_of_lt hlam) hR) (le_of_lt hpos)
   have hRt : R ≤ t := by linarith
-  unfold queueLen
-  split_ifs with h
+  have h4 : lam * R ≤ (mu - lam) * (t - R) := (clearance_le_iff hpos).mp ht
+  by_cases h : t ≤ R
   · have htR : t = R := le_antisymm h hRt
-    have hle : lam * R / (mu - lam) ≤ 0 := by linarith
-    have hle2 : lam * R ≤ 0 := by
-      have h3 := (div_le_iff₀ hpos).mp hle
-      rwa [zero_mul] at h3
+    rw [htR, sub_self, mul_zero] at h4
     have hlamR : lam * R = 0 :=
-      le_antisymm hle2 (mul_nonneg (le_of_lt hlam) hR)
+      le_antisymm h4 (mul_nonneg (le_of_lt hlam) hR)
     rw [htR]
-    exact hlamR
-  · have _ : ¬ (t ≤ R) := h
-    have h1 : lam * R / (mu - lam) ≤ t - R := by linarith
-    have h4 : lam * R ≤ (mu - lam) * (t - R) :=
-      calc lam * R ≤ (t - R) * (mu - lam) := (div_le_iff₀ hpos).mp h1
-        _ = (mu - lam) * (t - R) := mul_comm _ _
-    have hX : lam * R - (mu - lam) * (t - R) ≤ 0 := by linarith
+    simpa [queueLen] using hlamR
+  · have hX : lam * R - (mu - lam) * (t - R) ≤ 0 := by linarith
+    rw [queueLen_of_lt (lt_of_not_ge h)]
     exact max_eq_left hX
 
 /-- Nonnegativity at every nonnegative time. -/
@@ -134,9 +140,7 @@ theorem queueLen_nonneg {lam mu R : ℝ} (hlam : 0 < lam)
   · have heq : queueLen lam mu R t = lam * t := by simp [queueLen, h]
     rw [heq]
     exact mul_nonneg (le_of_lt hlam) ht0
-  · have heq : queueLen lam mu R t = max 0 (lam * R - (mu - lam) * (t - R)) := by
-      simp [queueLen, h]
-    rw [heq]
+  · rw [queueLen_of_lt (lt_of_not_ge h)]
     exact le_max_left _ _
 
 /-- Continuity on the cycle interval `[0, R + G]`. -/
@@ -198,13 +202,11 @@ theorem queueLen_hasDerivAt_green {lam mu R G t : ℝ} (hlam : 0 < lam)
   filter_upwards [Ioi_mem_nhds htR, Iio_mem_nhds htc] with t' htR' htc'
   have htR'' : R < t' := htR'
   have htc'' : t' < R + lam * R / (mu - lam) := htc'
-  have h1 : t' - R < lam * R / (mu - lam) := by linarith
   have h4 : (mu - lam) * (t' - R) < lam * R :=
-    calc (mu - lam) * (t' - R) = (t' - R) * (mu - lam) := mul_comm _ _
-      _ < lam * R := (lt_div_iff₀ hpos).mp h1
+    (lt_iff_lt_of_le_iff_le (clearance_le_iff hpos)).mp htc''
   have hX : 0 < lam * R - (mu - lam) * (t' - R) := by linarith
   show queueLen lam mu R t' = lam * R - (mu - lam) * (t' - R)
-  simp [queueLen, not_le_of_gt htR'', max_eq_right (le_of_lt hX)]
+  rw [queueLen_of_lt htR'', max_eq_right (le_of_lt hX)]
 
 /-- Green-phase rate before clearance: the derivative is
 `-(mu - lam)`. -/
@@ -221,22 +223,12 @@ theorem queueLen_hasDerivAt_after_clearance {lam mu R G t : ℝ}
     (ht : R + lam * R / (mu - lam) < t) :
     HasDerivAt (queueLen lam mu R) 0 t := by
   have _ : t ≤ R + G := htG
-  have hpos : 0 < mu - lam := sub_pos.mpr hmu
-  have hnn : 0 ≤ lam * R / (mu - lam) :=
-    div_nonneg (mul_nonneg (le_of_lt hlam) hR) (le_of_lt hpos)
-  have hclear : R ≤ R + lam * R / (mu - lam) := by linarith
   have hbase := hasDerivAt_const t (0 : ℝ)
   refine hbase.congr_of_eventuallyEq ?_
   filter_upwards [Ioi_mem_nhds ht] with t' ht'
   have hc'' : R + lam * R / (mu - lam) < t' := ht'
-  have htR'' : R < t' := lt_of_le_of_lt hclear hc''
-  have h1 : lam * R / (mu - lam) < t' - R := by linarith
-  have h4 : lam * R < (mu - lam) * (t' - R) :=
-    calc lam * R < (t' - R) * (mu - lam) := (div_lt_iff₀ hpos).mp h1
-      _ = (mu - lam) * (t' - R) := mul_comm _ _
-  have hX : lam * R - (mu - lam) * (t' - R) ≤ 0 := by linarith
   show queueLen lam mu R t' = 0
-  simp [queueLen, not_le_of_gt htR'', max_eq_left hX]
+  exact queueLen_eq_zero_of_clearance hlam hmu hR (le_of_lt hc'')
 
 /-- After clearance the queue stays at zero: derivative `0`. -/
 theorem queueLen_deriv_after_clearance {lam mu R G t : ℝ} (hlam : 0 < lam)
