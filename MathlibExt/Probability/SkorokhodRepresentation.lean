@@ -55,7 +55,7 @@ private theorem exists_null_singleton_mem_Ioo {ν : Measure ℝ} [SFinite ν]
 
 private theorem tendsto_cdfQuantile_of_continuousAt
     (ν : ℕ → Measure ℝ) (ν₀ : Measure ℝ)
-    [∀ n, IsProbabilityMeasure (ν n)] [IsProbabilityMeasure ν₀]
+    [IsProbabilityMeasure ν₀]
     (hconv : ∀ t : ℝ, ν₀ {t} = 0 →
       Filter.Tendsto (fun n => ProbabilityTheory.cdf (ν n) t) Filter.atTop
         (nhds (ProbabilityTheory.cdf ν₀ t)))
