@@ -53,14 +53,17 @@ namespace MathlibExt.Combinatorics.GoodLTC
 
 open Finset
 
-/-- **Labelled symmetric generating family.** A family $(g_i)_{i < r}$ of non-identity elements of
-a group $G$, together with a fixed-point-free involution $\iota$ of the labels such that
-$g_{\iota(i)} = g_i^{-1}$. Repetitions among the $g_i$ are allowed, and the $g_i$ need not
-generate $G$. -/
+/-- **Labelled symmetric generating family.** For a group $G$ and $r \in \mathbb{N}$, a family
+$(g_i)_{i < r}$ of elements of $G$ different from the identity, together with an involution $\iota$
+of $\{0, \dots, r - 1\}$ without fixed points such that $g_{\iota(i)} = g_i^{-1}$ for every $i$.
+Repetitions among the $g_i$ are allowed, and the $g_i$ need not generate $G$.
+
+Source: after the symmetric subsets of Definition 2.1 of I. Dinur, S. Evra, R. Livne, A. Lubotzky
+and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
 structure SymmGen (G : Type*) [Group G] (r : ℕ) where
-  /-- The element carried by each label. -/
+  /-- The element $g_i$ of $G$ carried by the label $i$. -/
   gen : Fin r → G
-  /-- The inverse label. -/
+  /-- The involution $\iota$ of the labels, with $g_{\iota(i)} = g_i^{-1}$. -/
   invLabel : Fin r → Fin r
   invLabel_invLabel : ∀ i, invLabel (invLabel i) = i
   invLabel_ne : ∀ i, invLabel i ≠ i
@@ -71,22 +74,22 @@ namespace SymmGen
 
 variable {G : Type*} [Group G] {r : ℕ} (S : SymmGen G r)
 
-/-- **Two-sided normalized spectral expansion.** The Cayley graph of the family is a
-$\lambda$-expander if the operator $(Mf)(g) = \sum_{i} f(g_i g)$ satisfies
-$\lVert M f \rVert \le \lambda r \lVert f \rVert$ for every $f : G \to \mathbb{R}$ with
-$\sum_g f(g) = 0$. The bound is two-sided: it controls the eigenvalues of $M$ near $-r$ as well
-as near $r$ on mean-zero functions, which is stronger than the one-sided expansion of
-Definitions 2.7 and 2.8 of Dinur–Evra–Livne–Lubotzky–Mozes (a bound on the second largest
-eigenvalue only). Only the left Cayley graph is constrained; since the same family acts on both
-sides, the right Cayley graph is isomorphic to it under $g \mapsto g^{-1}$. The definition squares
-both sides, so `IsExpander λ` and `IsExpander (-λ)` are equivalent; it is meant for `λ ≥ 0`, where
-it reads $\lVert M f \rVert \le \lambda r \lVert f \rVert$. -/
+/-- **Two-sided normalized spectral expansion.** For a finite group $G$, a labelled symmetric
+generating family $(g_i)_{i < r}$ of $G$ and $\lambda \in \mathbb{R}$, the family is a
+$\lambda$-expander if
+$\sum_{g \in G} \bigl(\sum_{i < r} f(g_i g)\bigr)^2 \le (\lambda r)^2 \sum_{g \in G} f(g)^2$ for
+every $f : G \to \mathbb{R}$ with $\sum_{g \in G} f(g) = 0$.
+
+Source: a two-sided form of Definitions 2.7 and 2.8 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and
+S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
 def IsExpander [Fintype G] (lam : ℝ) : Prop :=
   ∀ f : G → ℝ, ∑ g, f g = 0 →
     ∑ g, (∑ i, f (S.gen i * g)) ^ 2 ≤ (lam * r) ^ 2 * ∑ g, f g ^ 2
 
 variable {S} in
-/-- **Monotonicity of expansion.** If `0 ≤ λ ≤ λ'`, a `λ`-expander is a `λ'`-expander. -/
+/-- **Monotonicity of expansion.** Let $G$ be a finite group, $(g_i)_{i < r}$ a labelled symmetric
+generating family of $G$ and $0 \le \lambda \le \lambda'$. If the family is a $\lambda$-expander,
+it is a $\lambda'$-expander. -/
 theorem IsExpander.mono [Fintype G] {lam lam' : ℝ} (h : S.IsExpander lam) (h0 : 0 ≤ lam)
     (hle : lam ≤ lam') : S.IsExpander lam' := by
   intro f hf
@@ -94,13 +97,15 @@ theorem IsExpander.mono [Fintype G] {lam lam' : ℝ} (h : S.IsExpander lam) (h0 
   have : 0 ≤ lam * r := mul_nonneg h0 r.cast_nonneg
   gcongr
 
-/-- Re-root a square `(g, i, j)` at its left neighbor `gen i * g`, replacing `i` by its inverse
-label. -/
+/-- **Re-rooting at the left neighbor.** For a group $G$ and a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels, the map
+$(g, i, j) \mapsto (g_i g, \iota(i), j)$ on $G \times \{0, \dots, r - 1\}^2$. -/
 def flipL (s : G × Fin r × Fin r) : G × Fin r × Fin r :=
   (S.gen s.2.1 * s.1, S.invLabel s.2.1, s.2.2)
 
-/-- Re-root a square `(g, i, j)` at its right neighbor `g * gen j`, replacing `j` by its inverse
-label. -/
+/-- **Re-rooting at the right neighbor.** For a group $G$ and a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels, the map
+$(g, i, j) \mapsto (g g_j, i, \iota(j))$ on $G \times \{0, \dots, r - 1\}^2$. -/
 def flipR (s : G × Fin r × Fin r) : G × Fin r × Fin r :=
   (s.1 * S.gen s.2.2, s.2.1, S.invLabel s.2.2)
 
@@ -116,8 +121,11 @@ theorem flipL_flipR (s : G × Fin r × Fin r) : S.flipL (S.flipR s) = S.flipR (S
   obtain ⟨g, i, j⟩ := s
   simp [flipL, flipR, mul_assoc]
 
-/-- Two rooted squares describe the same square when one is obtained from the other by re-rooting
-at a left neighbor, a right neighbor, or both. -/
+/-- **Equivalence of rooted squares.** For a group $G$ and a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels, the equivalence relation on
+$G \times \{0, \dots, r - 1\}^2$ under which the triples equivalent to $(g, i, j)$ are exactly
+$(g, i, j)$, $(g_i g, \iota(i), j)$, $(g g_j, i, \iota(j))$ and
+$(g_i g g_j, \iota(i), \iota(j))$. -/
 def squareSetoid : Setoid (G × Fin r × Fin r) where
   r s t := t = s ∨ t = S.flipL s ∨ t = S.flipR s ∨ t = S.flipL (S.flipR s)
   iseqv := by
@@ -129,43 +137,58 @@ def squareSetoid : Setoid (G × Fin r × Fin r) where
       rcases h₁ with rfl | rfl | rfl | rfl <;> rcases h₂ with rfl | rfl | rfl | rfl <;>
         simp [flipL_flipR]
 
-/-- **Squares of the left-right Cayley complex.** The classes of rooted squares `(g, i, j)` under
-re-rooting. -/
+/-- **Squares of the left-right Cayley complex.** For a group $G$ and a labelled symmetric
+generating family $(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels, the squares are the
+classes of triples $(g, i, j) \in G \times \{0, \dots, r - 1\}^2$ under the equivalence that
+identifies $(g, i, j)$ with $(g_i g, \iota(i), j)$, $(g g_j, i, \iota(j))$ and
+$(g_i g g_j, \iota(i), \iota(j))$. The class $[g, i, j]$ of $(g, i, j)$ is the square with corners
+$g$, $g_i g$, $g g_j$ and $g_i g g_j$; the corners need not be distinct.
+
+Source: after the squares of Definition 2.1 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and
+S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1, with the same family on both sides. -/
 def Square := Quotient S.squareSetoid
 
 noncomputable instance [Fintype G] : Fintype S.Square := by
   classical
   exact Quotient.fintype _
 
-/-- The square with rooted representative `(g, i, j)`. -/
+/-- **Square of a rooted triple.** For a group $G$, a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$, $g \in G$ and labels $i, j < r$, the square $[g, i, j]$ of the left-right
+Cayley complex: the class of $(g, i, j)$. -/
 def mkSquare (g : G) (i j : Fin r) : S.Square :=
   Quotient.mk S.squareSetoid (g, i, j)
 
-/-- **Local view.** The local view of `f` at a vertex `g` is the `r × r` array
-`(i, j) ↦ f [g, i, j]`. -/
+/-- **Local view at a vertex.** For a group $G$, a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$, a function $f$ from the squares of the left-right Cayley complex to a set
+$A$ and $g \in G$, the $r \times r$ array $(i, j) \mapsto f([g, i, j])$ over $A$, where $[g, i, j]$
+is the square with corners $g$, $g_i g$, $g g_j$ and $g_i g g_j$. -/
 def localView {α : Type*} (f : S.Square → α) (g : G) : Fin r → Fin r → α :=
   fun i j => f (S.mkSquare g i j)
 
 end SymmGen
 
-/-- **Membership in the tensor code.** An `r × r` array lies in the tensor code `C ⊗ C` when each
-row `w i` and each column `fun i => w i j` lies in `C`. -/
+/-- **Membership in the tensor code.** An $r \times r$ array $w = (w_{ij})$ over $\mathbb{F}_2$ lies
+in the tensor code $C \otimes C$ of a linear code $C \subseteq \mathbb{F}_2^r$ if every row
+$(w_{ij})_{j < r}$ and every column $(w_{ij})_{i < r}$ of $w$ lies in $C$. -/
 def InTensor {r : ℕ} (C : Submodule (ZMod 2) (Fin r → ZMod 2)) (w : Fin r → Fin r → ZMod 2) :
     Prop :=
   (∀ i, w i ∈ C) ∧ ∀ j, (fun i => w i j) ∈ C
 
-/-- **Relative distance bound.** Every nonzero codeword of `C ⊆ 𝔽₂^r` has Hamming weight at
-least `δ r`. -/
+/-- **Lower bound on the relative distance.** A linear code $C \subseteq \mathbb{F}_2^r$ has
+relative distance at least $\delta \in \mathbb{R}$ if every nonzero codeword of $C$ has Hamming
+weight at least $\delta r$. The zero code satisfies this for every $\delta$. -/
 def RelDistAtLeast {r : ℕ} (C : Submodule (ZMod 2) (Fin r → ZMod 2)) (δ : ℝ) : Prop :=
   ∀ c ∈ C, c ≠ 0 → δ * r ≤ hammingNorm c
 
-/-- **Agreement testability.** For every array `f` whose rows lie in `C` and every array `h`
-whose columns lie in `C`, there is a tensor codeword `w` such that
-$\sigma \, r \, (\#\{i : f_i \ne w_i\} + \#\{j : h^j \ne w^j\})
-\le \#\{(i,j) : f_{ij} \ne h_{ij}\}$: a row word and a column word that nearly agree are both
-close to a common tensor codeword. With the row-column distance
-$d_{rc} = \tfrac12 (d_{row} + d_{col})$ of Definition 3.6 of Dinur–Evra–Livne–Lubotzky–Mozes, this
-holds exactly when their agreement testability parameter of `C` is at least `2 σ`. -/
+/-- **Agreement testability.** A linear code $C \subseteq \mathbb{F}_2^r$ is agreement testable
+with constant $\sigma \in \mathbb{R}$ if for all $r \times r$ arrays $f$ and $h$ over $\mathbb{F}_2$
+such that every row of $f$ and every column of $h$ lies in $C$, there is an array $w$ whose rows and
+columns all lie in $C$ with $\sigma r (a + b) \le e$, where $a$ is the number of rows in which $f$
+and $w$ differ, $b$ the number of columns in which $h$ and $w$ differ, and $e$ the number of
+positions in which $f$ and $h$ differ.
+
+Source: after the agreement testability parameter of Definition 3.6 of I. Dinur, S. Evra, R. Livne,
+A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
 def AgreementTestable {r : ℕ} (C : Submodule (ZMod 2) (Fin r → ZMod 2)) (σ : ℝ) : Prop :=
   ∀ f h : Fin r → Fin r → ZMod 2, (∀ i, f i ∈ C) → (∀ j, (fun i => h i j) ∈ C) →
     ∃ w, InTensor C w ∧
@@ -177,8 +200,14 @@ namespace SymmGen
 
 variable {G : Type*} [Group G] {r : ℕ} (S : SymmGen G r)
 
-/-- **Left-right Cayley expander code.** The functions on squares whose local view at every vertex
-lies in the tensor code `C ⊗ C`. -/
+/-- **Left-right Cayley expander code.** For a group $G$, a labelled symmetric generating family
+$(g_i)_{i < r}$ of $G$ and a linear code $C \subseteq \mathbb{F}_2^r$, the code of all functions $f$
+from the squares of the left-right Cayley complex to $\mathbb{F}_2$ such that, for every $g \in G$,
+every row and every column of the local view $(i, j) \mapsto f([g, i, j])$ lies in $C$, where
+$[g, i, j]$ is the square with corners $g$, $g_i g$, $g g_j$ and $g_i g g_j$.
+
+Source: Definition 3.2 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally
+testable codes*, arXiv:2207.11929v1, with the same family on both sides. -/
 def squareCode (C : Submodule (ZMod 2) (Fin r → ZMod 2)) :
     Submodule (ZMod 2) (S.Square → ZMod 2) where
   carrier := {f | ∀ g, InTensor C (S.localView f g)}
@@ -195,14 +224,22 @@ theorem mem_squareCode_iff (C : Submodule (ZMod 2) (Fin r → ZMod 2)) (f : S.Sq
 
 variable [Fintype G]
 
-/-- The Hamming distance from `f` to a code `D` of functions on squares. -/
+/-- **Distance to a code on the squares.** For a finite group $G$, a labelled symmetric generating
+family $(g_i)_{i < r}$ of $G$, a linear code $D$ of functions from the squares of the left-right
+Cayley complex to $\mathbb{F}_2$ and such a function $f$, the Hamming distance from $f$ to $D$: the
+least number of squares on which $f$ differs from a codeword of $D$. -/
 noncomputable def distToCode (D : Submodule (ZMod 2) (S.Square → ZMod 2))
     (f : S.Square → ZMod 2) : ℕ :=
   sInf {d | ∃ c ∈ D, hammingNorm (f - c) = d}
 
 open Classical in
-/-- The number of vertices whose local view of `f` is not in the tensor code: the vertices at
-which the vertex test rejects `f`. -/
+/-- **Rejections of the vertex tester.** For a finite group $G$, a labelled symmetric generating
+family $(g_i)_{i < r}$ of $G$, a linear code $C \subseteq \mathbb{F}_2^r$ and a function $f$ from
+the squares of the left-right Cayley complex to $\mathbb{F}_2$, the number of $g \in G$ whose local
+view $(i, j) \mapsto f([g, i, j])$ has a row or a column outside $C$.
+
+Source: after the vertex tester of Definition 4.3 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and
+S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
 noncomputable def rejectCount (C : Submodule (ZMod 2) (Fin r → ZMod 2))
     (f : S.Square → ZMod 2) : ℕ :=
   (univ.filter fun g => ¬ InTensor C (S.localView f g)).card

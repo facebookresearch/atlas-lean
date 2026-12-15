@@ -571,10 +571,13 @@ end
 
 end SymmGen
 
-/-- **Local testability with explicit constants.** Let `σ > 0`, let `S` be a labelled symmetric
-generating family of size `r` of a finite group `G` whose Cayley graph is a `σ / 4`-expander, and
-let `C` be agreement testable with constant `σ`. Then for every `f` on squares,
-`min σ 1 / (36 (r + 1)) · dist(f, squareCode C) / #squares ≤ rejectCount C f / |G|`. -/
+/-- **Local testability of the left-right Cayley expander code, with explicit constants.** Let
+$\sigma > 0$, $G$ a finite group, $(g_i)_{i < r}$ a labelled symmetric generating family of $G$ that
+is a $\sigma / 4$-expander, $C \subseteq \mathbb{F}_2^r$ a linear code that is agreement testable
+with constant $\sigma$, and $f$ a function from the $N$ squares of the left-right Cayley complex to
+$\mathbb{F}_2$. If $d$ is the Hamming distance from $f$ to the left-right Cayley expander code of
+$C$, and $m$ is the number of $g \in G$ whose local view of $f$ has a row or a column outside $C$,
+then $\frac{\min(\sigma, 1)}{36 (r + 1)} \cdot \frac{d}{N} \le \frac{m}{|G|}$. -/
 theorem SymmGen.squareCode_testable_of_isExpander {G : Type*} [Group G] [Fintype G] {r : ℕ}
     (S : SymmGen G r) {σ : ℝ} (hσ : 0 < σ) (hS : S.IsExpander (σ / 4))
     {C : Submodule (ZMod 2) (Fin r → ZMod 2)} (hC : AgreementTestable C σ)
@@ -657,24 +660,18 @@ theorem SymmGen.squareCode_testable_of_isExpander {G : Type*} [Group G] [Fintype
       _ = κ * Fintype.card G * Fintype.card S.Square := by ring
       _ ≤ _ := by gcongr
 
-/-- **Local testability of the left-right Cayley expander code.** For `σ₁ > 0` there is `λ₀ > 0`
-(the proof takes `λ₀ = σ₁ / 4`) such that for every `r` there is `κ > 0` (the proof takes
-`κ = min σ₁ 1 / (36 (r + 1))`) with the following property. For every finite group `G` with a
-labelled symmetric generating family of size `r` whose Cayley graph is a `λ₀`-expander, every code
-`C` of length `r` with `AgreementTestable C σ₁` (agreement testability `σ(C) ≥ 2 σ₁` in the
-source's normalization), and every function `f` on squares, the fraction of vertices whose local
-view of `f` is not in `C ⊗ C` is at least `κ` times the relative distance from `f` to the square
-code.
+/-- **Local testability of the left-right Cayley expander code.** Let $\sigma_1 > 0$. There is
+$\lambda_0 > 0$ such that for every $r \in \mathbb{N}$ there is $\kappa > 0$ with the following
+property. Let $G$ be a finite group, a labelled symmetric generating family $(g_i)_{i < r}$ of $G$
+that is a $\lambda_0$-expander, $C \subseteq \mathbb{F}_2^r$ a linear code that is agreement
+testable with constant $\sigma_1$, and $f$ a function from the $N$ squares of the left-right Cayley
+complex to $\mathbb{F}_2$. If $d$ is the Hamming distance from $f$ to the left-right Cayley expander
+code of $C$, and $m$ is the number of $g \in G$ whose local view of $f$ has a row or a column
+outside $C$, then $\kappa\, d / N \le m / |G|$.
 
-This is a form of Theorem 4.5 of arXiv:2207.11929 for the vertex tester of Definition 4.3, for the
-complex `Cay²(A; G; A)` with the same family on both sides, generators allowed to repeat and no
-total no-conjugacy condition. The expansion hypothesis is two-sided (`SymmGen.IsExpander`),
-whereas the source bounds only the second largest eigenvalue; the proof uses this in the mixing
-inequality of `Testability/Mixing.lean`. The source assumes `λ` small in terms of both the relative
-distance and the agreement testability of `C`; here `λ₀` depends only on `σ₁`, which is
-`σ(C) / 8` in the source's units when `σ(C) = 2 σ₁`, and no assumption on the distance of `C` is
-made. The constants differ from the source's; as there, `κ` depends on `r` but not on the
-group. -/
+Source: after Theorem 4.5 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally
+testable codes*, arXiv:2207.11929v1, for the vertex tester of Definition 4.3, with the same family
+on both sides. -/
 theorem squareCode_testable :
     ∀ σ₁ : ℝ, 0 < σ₁ → ∃ lam₀ : ℝ, 0 < lam₀ ∧ ∀ r : ℕ, ∃ κ : ℝ, 0 < κ ∧
       ∀ (G : Type) [Group G] [Fintype G] (S : SymmGen G r), S.IsExpander lam₀ →

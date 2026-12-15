@@ -53,10 +53,14 @@ open Finset
 
 variable {G : Type*} [Group G] {r : ℕ} {S : SymmGen G r} [Fintype G]
 
-/-- **Sipser–Spielman distance bound** on the left Cayley graph. Let the Cayley graph of `S` be a
-`λ`-expander with `λ ≥ 0` and let `C` have relative distance at least `δ ≥ 0`. If
-`h : G → Fin r → 𝔽₂` is nonzero, satisfies `h (gen i * g) (invLabel i) = h g i`, and `h g ∈ C` for
-every `g`, then $\delta (\delta - \lambda) \lvert G\rvert r \le \sum_g \operatorname{wt}(h_g)$. -/
+/-- **Distance bound for codewords on the edges of a Cayley expander.** Let $G$ be a finite group,
+$(g_i)_{i < r}$ a labelled symmetric generating family of $G$ with involution $\iota$ of the labels
+that is a $\lambda$-expander, with $\lambda \ge 0$, and $C \subseteq \mathbb{F}_2^r$ a linear code
+whose nonzero codewords all have weight at least $\delta r$, with $\delta \ge 0$. Let
+$h : G \to \mathbb{F}_2^r$ be nonzero, with $h(g) \in C$ and $h(g_i g)_{\iota(i)} = h(g)_i$ for
+every $g \in G$ and every label $i$. Then
+$\delta (\delta - \lambda) \lvert G\rvert r \le \sum_{g \in G} \operatorname{wt}(h(g))$, where
+$\operatorname{wt}$ is the Hamming weight. -/
 theorem IsExpander.mul_le_sum_hammingNorm {lam δ : ℝ} (hS : S.IsExpander lam) (hlam : 0 ≤ lam)
     (hδ : 0 ≤ δ) {C : Submodule (ZMod 2) (Fin r → ZMod 2)} (hC : RelDistAtLeast C δ)
     (h : G → Fin r → ZMod 2) (hinv : ∀ g i, h (S.gen i * g) (S.invLabel i) = h g i)
@@ -104,10 +108,12 @@ theorem IsExpander.mul_le_sum_hammingNorm {lam δ : ℝ} (hS : S.IsExpander lam)
     _ ≤ δ * r * #R := by gcongr
     _ ≤ _ := hsum.trans htot
 
-/-- **Distance of the left-right Cayley expander code.** Let the Cayley graph of `S` be a
-`λ`-expander with `λ ≥ 0` and let `C` have relative distance at least `δ ≥ 0`. Every nonzero `f`
-in the square code `S.squareCode C` has Hamming weight at least `δ² (δ - λ)` times the number of
-squares. -/
+/-- **Distance of the left-right Cayley expander code.** Let $G$ be a finite group, $(g_i)_{i < r}$
+a labelled symmetric generating family of $G$ that is a $\lambda$-expander, with $\lambda \ge 0$,
+and $C \subseteq \mathbb{F}_2^r$ a linear code whose nonzero codewords all have weight at least
+$\delta r$, with $\delta \ge 0$. Then every nonzero codeword of the left-right Cayley expander code
+of $C$ has Hamming weight at least $\delta^2 (\delta - \lambda) N$, where $N$ is the number of
+squares of the left-right Cayley complex. -/
 theorem IsExpander.le_hammingNorm_of_mem_squareCode {lam δ : ℝ} (hS : S.IsExpander lam)
     (hlam : 0 ≤ lam) (hδ : 0 ≤ δ) {C : Submodule (ZMod 2) (Fin r → ZMod 2)}
     (hC : RelDistAtLeast C δ)
