@@ -7,7 +7,7 @@ Two rational examples distinguish a holomorphic extension near the original data
 
 ## Depends on
 
-- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): real analyticity refers to a local convergent power series in real coordinates; in the second example the coordinates are the real and imaginary parts of $z$.
+- [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): real analyticity refers to a local convergent power series in real coordinates; in the second example the coordinates are the real and imaginary parts of $z$.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the complexification must be complex differentiable on an open set in the independent complex variables.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): an open neighborhood of the real line contains some disc centered at the origin. The radius of that disc is positive before the parameter is chosen.
 
