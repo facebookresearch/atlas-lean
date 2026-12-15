@@ -24,7 +24,12 @@
 - [Kourovka Problem 4.20(a) (m-reducibility of the Cartesian square of a normal subgroup)](cartesian-square-many-one-reducible.md)
 - [The Cartesian square of a normal subgroup of a free group need not be m-reducible to it](cartesian-square-many-one-reducible-refu.md)
 - [Conjugacy problem for groups](conjugacy-problem-for-groups/README.md)
+- [Almost quadratic function](almost-quadratic-function.md)
+- [Time of an accepted input](accepting-computation-time.md)
+- [Good numbers for a Turing machine](h-good-numbers.md)
+- [A non-recursive language with infinitely many good numbers](sparse-recognizer-good-numbers.md)
 - [A finitely presented group with undecidable word problem and almost quadratic Dehn function](undecidable-word-problem-almost-quadratic-dehn.md)
+- [Immunity of almost quadratic lengths](immune-almost-quadratic-lengths.md)
 
 For stackability, the uniform bound on replacement lengths matters. Without it, in any finitely generated group one could replace each edge by the path in a spanning tree between its endpoints.
 
