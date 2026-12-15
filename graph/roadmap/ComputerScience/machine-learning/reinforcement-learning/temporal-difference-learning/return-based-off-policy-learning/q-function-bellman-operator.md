@@ -30,4 +30,4 @@ Munos et al., Theorem 2, p. 5.
   Advances in Neural Information Processing Systems 29 (NIPS 2016), arXiv:1606.02647v2,
   <https://arxiv.org/abs/1606.02647v2>: Section 1 (p. 2, the setting, the definitions of $P^\pi$ and of the Bellman
   operator $\mathcal{T}^\pi$, and the supremum norm), Section 2 (p. 3, the notation $\mathbb{E}_\pi Q$), Theorem 2
-  (p. 5, the vector $e$).
+  (p. 5, the vector $e$) (not read; unverified).
