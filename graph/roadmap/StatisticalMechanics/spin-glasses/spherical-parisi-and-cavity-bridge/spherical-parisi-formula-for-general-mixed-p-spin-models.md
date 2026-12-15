@@ -8,7 +8,7 @@ $$H_N(\sigma) = \sum_{p \ge 1} \beta_p H_{N,p}(\sigma), \qquad H_{N,p}(\sigma) =
 
 with i.i.d. standard Gaussian $g_{i_1, \dots, i_p}$, so that $\mathbb{E} H_N(\sigma^1) H_N(\sigma^2) = N \xi(R_{1,2})$ for the overlap $R_{1,2} = N^{-1} \sum_{i \le N} \sigma^1_i \sigma^2_i$. Its partition function is $Z_N = \int_{S_N} \exp H_N(\sigma)\, d\lambda_N(\sigma)$.
 
-**Theorem (Chen, Theorem 1).** For every such mixture $\xi$,
+**Theorem (Chen, Theorem 1.1).** For every such mixture $\xi$,
 
 $$\lim_{N \to \infty} \frac1N \mathbb{E} \log Z_N = \inf_x \mathcal P(x),$$
 
@@ -29,7 +29,7 @@ where the infimum is over all distribution functions $x$ given by triplets $(k, 
 
 ## Expansion
 
-Break into, following §3 of the source: (1) the Aizenman–Sims–Starr scheme for the Hamiltonian with a small perturbation $H^{\mathrm{pert}}_N$, (3.1) (Proposition 1), and the Ghirlanda–Guerra identities along a sequence of perturbation parameters (Proposition 2 and (3.3)–(3.4)); (2) continuity of the cavity functional $\Psi_M$ in the law of a Gram–de Finetti overlap array (Lemma 6); (3) the identification, through ultrametricity and the Baffioni–Rosati theorem, of the discretized asymptotic Gibbs measures with Ruelle probability cascades, which gives $\Psi_M(\mathcal L^M_k) = \mathcal P_M(x^M_k)$ ((3.7)–(3.8)); (4) the Lipschitz bound $|\mathcal P_M(x) - \mathcal P_M(x')| \le \frac{\xi'(1)}{2} \int_0^1 |x(q) - x'(q)|\, dq$ (Lemma 7), and the limit over $M$ and the discretization in the proof of Theorem 1.
+Break into, following §3 of the source: (1) the Aizenman–Sims–Starr scheme for the Hamiltonian with a small perturbation $H^{\mathrm{pert}}_N$, (3.1) (Proposition 3.1), and the Ghirlanda–Guerra identities along a sequence of perturbation parameters (Proposition 3.2 and (3.3)–(3.4)); (2) continuity of the cavity functional $\Psi_M$ in the law of a Gram–de Finetti overlap array (Lemma 3.4); (3) the identification, through ultrametricity and the Baffioni–Rosati theorem, of the discretized asymptotic Gibbs measures with Ruelle probability cascades, which gives $\Psi_M(\mathcal L^M_k) = \mathcal P_M(x^M_k)$ ((3.7)–(3.8)); (4) the Lipschitz bound $|\mathcal P_M(x) - \mathcal P_M(x')| \le \frac{\xi'(1)}{2} \int_0^1 |x(q) - x'(q)|\, dq$ (Lemma 3.5), and the limit over $M$ and the discretization in the proof of Theorem 1.1.
 
 ## Remarks
 
@@ -37,4 +37,4 @@ The source's claims beyond the statement above. "The quantity in the limit on th
 
 ## Sources
 
-- W.-K. Chen, "The Aizenman–Sims–Starr scheme and Parisi formula for mixed $p$-spin spherical models", *Electronic Journal of Probability* 18 (2013), no. 94, 1–14, [doi:10.1214/EJP.v18-2580](https://doi.org/10.1214/EJP.v18-2580); numbering of arXiv:1204.5115v1 ([arXiv](https://arxiv.org/abs/1204.5115v1)): §1 (the model (1.1)–(1.2) and Theorem 1) and §3 (its proof).
+- W.-K. Chen, "The Aizenman–Sims–Starr scheme and Parisi formula for mixed $p$-spin spherical models", *Electronic Journal of Probability* 18 (2013), no. 94, 1–14, [doi:10.1214/EJP.v18-2580](https://doi.org/10.1214/EJP.v18-2580): §1 (the model (1.1)–(1.2) and Theorem 1.1) and §3 (its proof).

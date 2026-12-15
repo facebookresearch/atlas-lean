@@ -8,7 +8,7 @@ $$
 F_N(\xi, h) := \frac{1}{N} \mathbb{E}\log \int_{S^{N-1}(\sqrt{N})} \exp\Bigl(H_N(\sigma) + h \sum_{i = 1}^{N} \sigma_i\Bigr)\, d\sigma_N(\sigma).
 $$
 
-**Theorem (Talagrand, 2006, Theorem 1.1; Chen, 2013, Theorem 1, with Talagrand, 2006, Theorem 4.1).** For every even mixture $\xi$ and every external field $h \in \mathbb{R}$ (Talagrand, 2006), and for every mixture $\xi$ with $h = 0$ (Chen, 2013, Theorem 1, in Parisi form, with the Crisanti–Sommers representation of Talagrand, 2006, Theorem 4.1), the thermodynamic limit of $F_N(\xi, h)$ exists and equals the infimum of the Crisanti–Sommers spherical Parisi functional over admissible probability measures $\mathcal{M}_0([0, 1])$:
+**Theorem (Talagrand, 2006, Theorem 1.1; Chen, 2013, Theorem 1.1).** For every even mixture $\xi$ and every external field $h \in \mathbb{R}$ (Talagrand, 2006), and for every mixture $\xi$ with $h = 0$ (Chen, 2013, Theorem 1.1, in Parisi form, with the Crisanti–Sommers representation that Chen, §1, cites as Talagrand, 2006, Theorem 4.1), the thermodynamic limit of $F_N(\xi, h)$ exists and equals the infimum of the Crisanti–Sommers spherical Parisi functional over admissible probability measures $\mathcal{M}_0([0, 1])$:
 
 $$
 \lim_{N \to \infty} F_N(\xi, h) = \inf_{\mu \in \mathcal{M}_0([0, 1])}\, \mathcal{P}_{\mathrm{CS}}(\mu).
@@ -37,4 +37,4 @@ Break into: (1) the Crisanti–Sommers representation of the spherical Parisi fo
 ## Sources
 
 - M. Talagrand, "Free energy of the spherical mean field model", *Probability Theory and Related Fields* 134 (2006), 339–382, Theorem 1.1, [doi:10.1007/s00440-005-0433-8](https://doi.org/10.1007/s00440-005-0433-8).
-- W.-K. Chen, "The Aizenman–Sims–Starr scheme and Parisi formula for mixed $p$-spin spherical models", *Electronic Journal of Probability* 18 (2013), no. 94, 1–14, Theorem 1, [doi:10.1214/EJP.v18-2580](https://doi.org/10.1214/EJP.v18-2580); numbering of arXiv:1204.5115v1 ([arXiv](https://arxiv.org/abs/1204.5115v1)), whose §1 cites Talagrand 2006, Theorem 4.1, for the Crisanti–Sommers representation.
+- W.-K. Chen, "The Aizenman–Sims–Starr scheme and Parisi formula for mixed $p$-spin spherical models", *Electronic Journal of Probability* 18 (2013), no. 94, 1–14, Theorem 1.1, [doi:10.1214/EJP.v18-2580](https://doi.org/10.1214/EJP.v18-2580); its §1 cites Talagrand 2006, Theorem 4.1, for the Crisanti–Sommers representation.
