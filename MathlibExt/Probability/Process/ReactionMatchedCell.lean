@@ -20,11 +20,13 @@ public import MathlibExt.Probability.Process.ReactionOneEventCell
 open Set
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonProcess
 
-/-- The states reachable from `x` before a second count give a local rate bound. -/
+-- The states reachable from `x` before a second count give a local rate bound.
 def RatesBoundAtNeighbours {ι E : Type*} [AddCommMonoid E]
     (r : ι → E → ℝ≥0) (ζ : ι → E) (x : E) (M : ℝ≥0) : Prop :=
   ∀ i, r i x ≤ M ∧ ∀ j, r i (x + ζ j) ≤ M
@@ -75,12 +77,13 @@ lemma jointLeft_integerVector {d : ℕ} (x : Fin (d + d) → ℤ) :
 lemma jointRight_integerVector {d : ℕ} (x : Fin (d + d) → ℤ) :
     jointRight (integerVector (d + d) x) = integerVector d (jointRight x) := rfl
 
-/-- **A bounded one-event cell agrees at both endpoints.** Given one split block and its spliced
-common block, assume all starting and one-jump-neighbour rates are bounded by `M`, and that at
-most one split count falls in its operational envelope. The split path and the two separately
-decoded local paths then agree at the right endpoint, and each path is constant or one step.
-
-Source: derived here by freezing each one-event path and matching the resulting terminal counts. -/
+-- A bounded one-event cell agrees at both endpoints. Given one split block and its spliced common
+-- block, assume all starting and one-jump-neighbour rates are bounded by `M`, and that at most
+-- one split count falls in its operational envelope. The split path and the two separately
+-- decoded local paths then agree at the right endpoint, and each path is constant or one step.
+--
+-- Source: derived here by freezing each one-event path and matching the resulting terminal
+-- counts.
 theorem match_oneEvent_cell {d R : ℕ} (x z : Fin d → ℤ) (ζ : Fin R → Fin d → ℤ)
     (r r' : Fin R → (Fin d → ℝ) → ℝ≥0) (T M : ℝ≥0)
     (w : Fin 3 × Fin R → ℝ≥0 → ℕ) (U : ℝ≥0 → Fin (d + d) → ℝ)
@@ -155,4 +158,4 @@ theorem match_oneEvent_cell {d R : ℕ} (x z : Fin d → ℤ) (ζ : Fin R → Fi
         (mul_le_mul_of_nonneg_right (hMz i).1 zero_le)).trans hcap)).comp
       (integerVector d)).congr zero_le (fun _ hu ↦ (hR' _ hu).symm)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

@@ -37,12 +37,12 @@ lemma measurable_waitTime {Ω : Type*} [MeasurableSpace Ω] {w : Ω → ℝ≥0 
   have hr' : Measurable (fun ω ↦ (rate ω : ℝ≥0∞)) := ENNReal.continuous_coe.measurable.comp hr
   exact Measurable.ite (hr (measurableSet_singleton 0)) measurable_const ((hb.sub hc').div hr')
 
-/-- **Next firing with a frozen rate.** At operational reading $c$, a nondecreasing,
-right-continuous counting path advances to $c+r\Delta$ in physical time $\Delta$ at rate $r$.
-Its count increases exactly when the next firing time is at most $\Delta$. A rate of zero is
-represented by an infinite waiting time.
-
-Source: derived here by expressing the next event as the threshold for the next count. -/
+-- Next firing with a frozen rate. At operational reading $c$, a nondecreasing, right-continuous
+-- counting path advances to $c+r\Delta$ in physical time $\Delta$ at rate $r$. Its count
+-- increases exactly when the next firing time is at most $\Delta$. A rate of zero is represented
+-- by an infinite waiting time.
+--
+-- Source: derived here by expressing the next event as the threshold for the next count.
 theorem waitTime_le_iff {w : ℝ≥0 → ℕ} (hm : Monotone w) (hR : IsRightContinuous w)
     (c rate Δ : ℝ≥0) : waitTime w c rate ≤ (Δ : ℝ≥0∞) ↔ w c < w (c + rate * Δ) := by
   classical
@@ -79,11 +79,11 @@ lemma delay_le_deadline {ι : Type*} (w : ι → ℝ≥0 → ℕ) (c rate : ι �
   rw [coe_delay]
   exact min_le_left _ _
 
-/-- **No counting changes before the minimum waiting time.** For a vector of monotone,
-right-continuous counting paths, if all rates are frozen, each count stays at its old value
-strictly before the first waiting time or the deadline.
-
-Source: derived here from the individual threshold characterization. -/
+-- No counting changes before the minimum waiting time. For a vector of monotone, right-continuous
+-- counting paths, if all rates are frozen, each count stays at its old value strictly before the
+-- first waiting time or the deadline.
+--
+-- Source: derived here from the individual threshold characterization.
 theorem count_eq_before_delay {ι : Type*} (w : ι → ℝ≥0 → ℕ)
     (hm : ∀ i, Monotone (w i)) (hR : ∀ i, IsRightContinuous (w i))
     (c rate : ι → ℝ≥0) (deadline Δ : ℝ≥0) (hΔ : Δ < delay w c rate deadline) (i : ι) :

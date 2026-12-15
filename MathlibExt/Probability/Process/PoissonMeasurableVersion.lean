@@ -54,8 +54,10 @@ theorem exists_measurable_count_version {Ω : Type*} [MeasurableSpace Ω] {P : M
   apply stableNat_eq
   exact he.mono (fun n hn ↦ (hve n (upperIndex n t)).trans hn)
 
-/-- **Poisson process laws are invariant under indistinguishability.** Replacing the count path
-by one that agrees at every time almost surely preserves its Poisson process laws.
+/-- **Poisson process laws are invariant under indistinguishability.** Let $N$ be a Poisson
+process of rate $r$ on a measure space. If the count path $M$ satisfies $M(t)=N(t)$ at all
+$t\geq 0$ on one common full-measure event, then $M$ is a Poisson process of rate $r$ for the
+same measure.
 
 Source: derived here by almost-sure congruence of all increment laws and independence. -/
 theorem of_ae_path_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}

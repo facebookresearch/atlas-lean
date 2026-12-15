@@ -30,9 +30,15 @@ integrable on $(s, t]$. -/
 noncomputable def intensityClock (a : ℝ≥0 → ℝ≥0) (s t : ℝ≥0) : ℝ≥0 :=
   (∫ v in Ioc (s : ℝ) (t : ℝ), (a v.toNNReal : ℝ)).toNNReal
 
-/-- **Continuity of an integrated clock.** For an integrable nonnegative rate on a closed time
-interval, the integrated intensity from the left endpoint varies continuously with the right
-endpoint within that interval.
+end WantedExt.Biology.LocalCommonReactionPathWanted
+
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
+
+/-- **Continuity of an integrated clock.** Let $a:[0,\infty)\to[0,\infty)$ be Lebesgue
+integrable on $[s,T]$, where $0\leq s\leq T$. The map $t\mapsto\int_{(s,t]}a(v)\,dv$
+is continuous on $[s,T]$ with the subspace topology.
 
 Source: derived here from continuity of the integral with a moving upper limit. -/
 theorem continuousOn_intensityClock {a : ℝ≥0 → ℝ≥0} {s T : ℝ≥0} (hs : s ≤ T)
@@ -51,10 +57,11 @@ theorem continuousOn_intensityClock {a : ℝ≥0 → ℝ≥0} {s T : ℝ≥0} (h
   simp only [Function.comp_def, intensityClock, intervalIntegral.integral_of_le
     (NNReal.coe_le_coe.mpr ht.1)]
 
-/-- **An integrated clock is nondecreasing.** On an interval where its nonnegative rate is
-integrable, the intensity accumulated from its left endpoint cannot decrease.
+/-- **An integrated clock is nondecreasing.** Let $a:[0,\infty)\to[0,\infty)$ be
+Lebesgue integrable on the closed interval $[s,T]$, with $s,T\geq 0$. The function
+$t\mapsto\int_{(s,t]}a(v)\,dv$ is nondecreasing on $[s,T]$.
 
-Source: derived here by monotonicity of integrals over nested sets. -/
+Source: derived here from monotonicity of integrals over nested sets. -/
 theorem monotoneOn_intensityClock {a : ℝ≥0 → ℝ≥0} {s T : ℝ≥0}
     (h : IntegrableOn (fun v : ℝ ↦ (a v.toNNReal : ℝ)) (Icc (s : ℝ) (T : ℝ))) :
     MonotoneOn (intensityClock a s) (Icc s T) := by
@@ -65,9 +72,9 @@ theorem monotoneOn_intensityClock {a : ℝ≥0 → ℝ≥0} {s T : ℝ≥0}
   · exact Eventually.of_forall fun _ hv ↦ ⟨hv.1, hv.2.trans (NNReal.coe_le_coe.mpr htu)⟩
   · exact fun _ hv ↦ ⟨hv.1.le, hv.2.trans (NNReal.coe_le_coe.mpr hu.2)⟩
 
-/-- **The integrated clock before a rate change.** If a rate is constant in the interior of
-$[s,t]$, the clock increment is the rate multiplied by $t-s$. The rates at the endpoints may
-be different.
+/-- **Integrated clock for a rate constant between its endpoints.** Let $0\leq s\leq t$
+and let $a:[0,\infty)\to[0,\infty)$ equal $c\geq 0$ for all $v\in(s,t)$. Then
+$\int_{(s,t]}a(v)\,dv=c(t-s)$, whatever the values of $a$ at the endpoints.
 
 Source: derived here from the integral of a constant and null mass of the endpoints. -/
 theorem intensityClock_eq_mul_of_const_on {a : ℝ≥0 → ℝ≥0} {s t c : ℝ≥0} (hst : s ≤ t)
@@ -88,11 +95,11 @@ theorem intensityClock_eq_mul_of_const_on {a : ℝ≥0 → ℝ≥0} {s t c : ℝ
   rw [Real.coe_toNNReal _ (mul_nonneg (sub_nonneg.mpr hst') (NNReal.coe_nonneg c)),
     NNReal.coe_mul, NNReal.coe_sub hst, mul_comm]
 
-/-- **Integrated clocks add across a cut.** If the nonnegative intensity is integrable from
-$s$ to $u$ and $s\le t\le u$, integrating from $s$ to $t$ and then from $t$ to $u$ gives the
-same clock increment as integrating from $s$ to $u$.
+/-- **Integrated clocks add across a cut.** Let $0\leq s\leq t\leq u$ and let
+$a:[0,\infty)\to[0,\infty)$ be Lebesgue integrable on $[s,u]$. Then
+$\int_{(s,t]}a(v)\,dv+\int_{(t,u]}a(v)\,dv=\int_{(s,u]}a(v)\,dv$.
 
-Source: derived here by additivity of the interval integral. -/
+Source: derived here from additivity of the interval integral. -/
 theorem intensityClock_add_adjacent {a : ℝ≥0 → ℝ≥0} {s t u : ℝ≥0} (hst : s ≤ t) (htu : t ≤ u)
     (h : IntegrableOn (fun v : ℝ ↦ (a v.toNNReal : ℝ)) (Icc (s : ℝ) (u : ℝ))) :
     intensityClock a s t + intensityClock a t u = intensityClock a s u := by
@@ -128,4 +135,4 @@ lemma intensityClock_congr_Ioo {a b : ℝ≥0 → ℝ≥0} {s t : ℝ≥0} (hst 
   exact congrArg NNReal.toReal (h ⟨NNReal.coe_lt_coe.mp (hx'.symm ▸ hx.1),
     NNReal.coe_lt_coe.mp (hx'.symm ▸ hx.2)⟩)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

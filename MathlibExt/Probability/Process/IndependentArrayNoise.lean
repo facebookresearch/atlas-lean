@@ -19,12 +19,14 @@ open MeasureTheory
 
 namespace ProbabilityTheory
 
-/-- **Freshness after exposing preceding auxiliary samples.** Let the primary sample and all
-auxiliary samples be independent. If a function of the primary sample and the current auxiliary
-sample is independent of a history of the primary sample, then it remains independent when the
-whole strict prefix of auxiliary samples is added to that history.
+/-- **Independence after adding earlier auxiliary samples.**
+Let $P$ and $Q$ be probability measures on measurable spaces $\Omega$ and $A$.
+Let $H(\omega)$ and $V(\omega,a)$ be measurable maps with values in measurable spaces, and
+assume $H(\omega)$ is independent of $V(\omega,a)$ under $P\otimes Q$. For any
+$m\in\mathbb N$, under $P\otimes Q^{\otimes\mathbb N}$ the pair
+$(H(\omega),(a_j)_{j<m})$ is independent of $V(\omega,a_m)$.
 
-Source: derived here using a product law for the three inputs and independence on the first pair. -/
+Source: derived here from the product law of the primary, current, and earlier samples. -/
 theorem IndepFun.with_infinitePi_prefix {Ω A H V : Type*}
     [MeasurableSpace Ω] [MeasurableSpace A] [MeasurableSpace H] [MeasurableSpace V]
     {P : Measure Ω} {Q : Measure A} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]

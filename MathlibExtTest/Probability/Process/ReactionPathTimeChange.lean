@@ -15,7 +15,9 @@ import Mathlib.Tactic.NormNum
 open Set
 open scoped NNReal
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted.Test
+namespace ProbabilityTheory.ReactionTimeChange.Test
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 -- Large, different endpoint rates do not change the accumulated intensity in a cell.
 private noncomputable def endpointRates (t : ℝ≥0) : ℝ≥0 := if t ∈ Ioo 1 2 then 3 else 100
@@ -40,4 +42,4 @@ example : ∃ g : ℝ≥0 ≃o ℝ≥0, g 0 = 0 ∧ g 2 = 2 ∧ g 3 = 4 ∧ g 5 
   · have hx : |((g x : ℝ≥0) : ℝ) - (x : ℝ)| ≤ |(4 : ℝ) - 3| := hd x
     exact hx.trans_eq (by norm_num)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted.Test
+end ProbabilityTheory.ReactionTimeChange.Test

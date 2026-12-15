@@ -19,11 +19,13 @@ import Mathlib.Tactic.Positivity
 open Set Filter Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ReactionGrid ReactionPathTimeChange
 
-/-- The grid's maximum sampling lag on its finite horizon. -/
+-- The grid's maximum sampling lag on its finite horizon.
 noncomputable def gridDelay (k : ℕ) : ℝ≥0 := 1 / ((k : ℝ≥0) + 1)
 
 lemma gridDelay_pos (k : ℕ) : 0 < gridDelay k := by unfold gridDelay; positivity
@@ -38,11 +40,11 @@ private lemma continuousAt_reaction_zero {d : ℕ} (X : ReactionPath d) :
   have he : Ici (0 : ℝ≥0) = univ := by ext t; simp
   rwa [he, continuousWithinAt_univ] at h
 
-/-- **Exact retiming of a grid sampled from a matched prefix.** Fix a continuity horizon of
-the reference path. If the mesh and grid lag are small compared to its jump gaps and distance
-from those jumps to the horizon, shift the moved jumps to the grid and align them exactly.
-
-Source: derived here by aligning the reached step flags, including steps at cell boundaries. -/
+-- Exact retiming of a grid sampled from a matched prefix. Fix a continuity horizon of the
+-- reference path. If the mesh and grid lag are small compared to its jump gaps and distance from
+-- those jumps to the horizon, shift the moved jumps to the grid and align them exactly.
+--
+-- Source: derived here by aligning the reached step flags, including steps at cell boundaries.
 theorem exists_retime_matched_grid {d : ℕ} (X : ReactionPath d) (Y : ℝ≥0 → Fin d → ℝ)
     {s : ℕ → ℝ≥0} (hs : IsPartition s) {K : ℕ} (hm : MatchedStepPrefix s K X.toFun Y)
     {T δ : ℝ≥0} (hT : T ≤ s K) (hTc : ContinuousAt X.toFun T)
@@ -189,12 +191,12 @@ theorem exists_retime_matched_grid {d : ℕ} (X : ReactionPath d) (Y : ℝ≥0 �
     exact iff_of_false (huT.not_ge ∘ fun h ↦ h.trans t.2.2)
       (hvT.not_ge ∘ fun h ↦ h.trans ((sample_le _ _).trans (γ t).2.2))
 
-/-- **Matched prefixes with vanishing mesh and grid lag converge in J1.** The approximating
-evaluations need not themselves already define a path on the whole half-line. It suffices
-that, eventually on each compact horizon, their cells match those of the lattice reference.
-The finite grids turn those evaluations into whole càdlàg paths.
-
-Source: derived here by exact alignment on each continuity horizon. -/
+-- Matched prefixes with vanishing mesh and grid lag converge in J1. The approximating evaluations
+-- need not themselves already define a path on the whole half-line. It suffices that, eventually
+-- on each compact horizon, their cells match those of the lattice reference. The finite grids
+-- turn those evaluations into whole càdlàg paths.
+--
+-- Source: derived here by exact alignment on each continuity horizon.
 theorem j1Converges_matched_prefix_grids {d : ℕ} (X : ReactionPath d)
     (hX : ∀ t, X t ∈ range (integerVector d))
     (Y : ℕ → ℝ≥0 → Fin d → ℝ) (s : ℕ → ℕ → ℝ≥0) (hs : ∀ n, IsPartition (s n))
@@ -245,4 +247,4 @@ theorem j1Converges_matched_prefix_grids {d : ℕ} (X : ReactionPath d)
       hG ⟨t, ht, htc⟩ ⟨u, hu, huc⟩ (fun eq ↦ hne (congrArg Subtype.val eq)))
   exact ⟨γ, hγ, hEq⟩
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

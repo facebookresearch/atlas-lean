@@ -15,7 +15,9 @@ import Mathlib.Tactic.NormNum
 open Set
 open scoped NNReal
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted.Test
+namespace ProbabilityTheory.ReactionTimeChange.Test
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 -- A step at the right endpoint of a cell must be matched, not discarded.
 example :
@@ -53,4 +55,4 @@ example :
   · intro m _ _
     exact iff_of_true le_rfl le_rfl
 
-end WantedExt.Biology.LocalCommonReactionPathWanted.Test
+end ProbabilityTheory.ReactionTimeChange.Test

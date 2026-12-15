@@ -21,14 +21,16 @@ open scoped NNReal ENNReal Topology
 
 namespace WantedExt.Biology.LocalCommonReactionPathWanted
 
+open ProbabilityTheory.ReactionTimeChange
+
 open ProbabilityTheory ReactionGrid
 
-/-- **The reconstructed local paths eventually match on each compact horizon.** With a
-geometrically decreasing bound on the mesh, the single split sample and all its auxiliary
-samples work simultaneously on every bounded prefix. For each sample the finite lattice
-range allows a local rate envelope; no deterministic bound on the original rates is imposed.
-
-Source: derived here by countable Borel–Cantelli, compact localization, and the matched prefix. -/
+-- The reconstructed local paths eventually match on each compact horizon. With a geometrically
+-- decreasing bound on the mesh, the single split sample and all its auxiliary samples work
+-- simultaneously on every bounded prefix. For each sample the finite lattice range allows a local
+-- rate envelope; no deterministic bound on the original rates is imposed.
+--
+-- Source: derived here by countable Borel–Cantelli, compact localization, and the matched prefix.
 theorem IsSplitCoupling.ae_eventually_matched_prefix {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ}
     {ζ : Fin R → Fin d → ℤ} {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}
@@ -78,11 +80,19 @@ theorem IsSplitCoupling.ae_eventually_matched_prefix {Ω : Type*} [MeasurableSpa
     exact hM (s n m) (partition_time_le_of_lt_prefixIndex (hs n) H hm)
   · exact hGood
 
-/-- **Bounded whole-path tests converge along geometrically bounded meshes.** The same split
-sample is used for all partitions. On that space the decoded local tests have the original
-local test law and converge pointwise by separately retiming the two paths.
+end WantedExt.Biology.LocalCommonReactionPathWanted
 
-Source: derived here by the matched-prefix construction and dominated convergence. -/
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory ReactionGrid
+
+-- Bounded whole-path tests converge along geometrically bounded meshes. The same split sample is
+-- used for all partitions. On that space the decoded local tests have the original local test law
+-- and converge pointwise by separately retiming the two paths.
+--
+-- Source: derived here by the matched-prefix construction and dominated convergence.
 theorem localCRP_tests_tendsto_of_geometric_mesh
     {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     {d R : ℕ} {P : Measure Ω} {P' : Measure Ω'} [IsProbabilityMeasure P] [IsProbabilityMeasure P']
@@ -175,4 +185,4 @@ theorem localCRP_tests_tendsto_of_geometric_mesh
   rw [hTarget] at hIntegral
   exact hIntegral.congr (fun n ↦ (htest n).symm)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

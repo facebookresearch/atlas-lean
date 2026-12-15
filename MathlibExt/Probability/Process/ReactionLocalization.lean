@@ -17,12 +17,15 @@ public import MathlibExt.Probability.Process.ReactionCoupledPrefix
 open Set
 open scoped NNReal
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
 
-/-- **Finite state image on a compact horizon.** A lattice-valued càdlàg path takes only
-finitely many distinct values on a bounded closed time interval.
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
-Source: derived here by reading its value at the last discontinuity or at time zero. -/
+/-- **Finite state image on a compact horizon.** Let $X:[0,\infty)\to\mathbb R^d$ be càdlàg
+and lattice-valued, meaning $X(t)\in\mathbb Z^d$ for every $t\geq 0$. Then $X([0,T])$ is
+finite for every $T\geq 0$.
+
+Source: derived here from finiteness of the discontinuity set and constancy between jumps. -/
 theorem finite_lattice_image_Icc {d : ℕ} (X : ReactionPath d)
     (hX : ∀ t, X t ∈ range (integerVector d)) (T : ℝ≥0) :
     (X.toFun '' Icc 0 T).Finite := by
@@ -49,7 +52,7 @@ theorem finite_lattice_image_Icc {d : ℕ} (X : ReactionPath d)
     rw [lattice_path_eq_of_no_discontinuity X hX zero_le hcont]
     exact mem_insert _ _
 
-/-- The maximum of the rates at the initial state and all one-jump neighbours. -/
+-- The maximum of the rates at the initial state and all one-jump neighbours.
 noncomputable def neighbourRateBound {ι E : Type*} [Fintype ι] [AddCommMonoid E]
     (r : ι → E → ℝ≥0) (ζ : ι → E) (x : E) : ℝ≥0 :=
   Finset.univ.sup (fun i ↦ max (r i x) (Finset.univ.sup fun j ↦ r i (x + ζ j)))
@@ -65,7 +68,7 @@ lemma ratesBoundAtNeighbours_of_neighbourRateBound {ι E : Type*} [Fintype ι] [
   exact (Finset.le_sup (f := fun j ↦ r i (x + ζ j)) (Finset.mem_univ j)).trans
     ((le_max_right _ _).trans hi)
 
-/-- A bound for the two separate rates and the joint split rates at one pair of states. -/
+-- A bound for the two separate rates and the joint split rates at one pair of states.
 noncomputable def commonNeighbourBound {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) (x z : Fin d → ℤ) : ℝ≥0 :=
   max (neighbourRateBound (fun i v ↦ r i (integerVector d v)) ζ x)
@@ -83,10 +86,10 @@ lemma hasCellRateEnvelope_of_commonNeighbourBound {d R : ℕ}
     ratesBoundAtNeighbours_of_neighbourRateBound _ _ _ h.2.1,
     ratesBoundAtNeighbours_of_neighbourRateBound _ _ _ h.2.2⟩
 
-/-- **A single finite rate bound suffices along a compact split-path segment.** The bound can
-include the possible one-jump neighbours without assuming that the rates are globally bounded.
-
-Source: derived here by maximizing over the finite lattice state images of the two paths. -/
+-- A single finite rate bound suffices along a compact split-path segment. The bound can include
+-- the possible one-jump neighbours without assuming that the rates are globally bounded.
+--
+-- Source: derived here by maximizing over the finite lattice state images of the two paths.
 theorem exists_commonNeighbourBound_on_Icc {d R : ℕ}
     (X Z : ReactionPath d) (hX : ∀ t, X t ∈ range (integerVector d))
     (hZ : ∀ t, Z t ∈ range (integerVector d)) (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
@@ -108,4 +111,4 @@ theorem exists_commonNeighbourBound_on_Icc {d R : ℕ}
       mem_image_of_mem _ (mem_image_of_mem _ ht')⟩
   exact (Finset.le_sup (f := f) he).trans hM
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

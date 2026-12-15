@@ -20,10 +20,10 @@ open scoped NNReal
 
 namespace WantedExt.Biology.LocalCommonReactionPathWanted
 
-/-- **A measurable version of a unit Poisson driver array.** The whole array agrees on one
-full-measure event, so random operational times may also be substituted.
-
-Source: derived here by preserving the càdlàg property under whole-path equality. -/
+-- A measurable version of a unit Poisson driver array. The whole array agrees on one full-measure
+-- event, so random operational times may also be substituted.
+--
+-- Source: derived here by preserving the càdlàg property under whole-path equality.
 theorem IsUnitPoissonFamily.exists_measurable_version {Ω ι : Type*}
     [MeasurableSpace Ω] [Countable ι] {P : Measure Ω} {N : ι → ℝ≥0 → Ω → ℕ}
     (h : IsUnitPoissonFamily P N) :
@@ -35,9 +35,9 @@ theorem IsUnitPoissonFamily.exists_measurable_version {Ω ι : Type*}
   filter_upwards [he, h.2.1 i] with ω hω hc
   exact (funext (hω i)).symm ▸ hc
 
-/-- **Replacing the split drivers leaves the same coupling.**
-
-Source: derived here by substituting the almost surely identical drivers in the equations. -/
+-- Replacing the split drivers leaves the same coupling.
+--
+-- Source: derived here by substituting the almost surely identical drivers in the equations.
 theorem IsSplitCoupling.exists_measurable_drivers {Ω : Type*} [MeasurableSpace Ω]
     {d R : ℕ} {P : Measure Ω} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}
@@ -53,9 +53,9 @@ theorem IsSplitCoupling.exists_measurable_drivers {Ω : Type*} [MeasurableSpace 
     intro t j
     simpa only [hw] using hEq t j
 
-/-- **Replacing the local drivers leaves the same coupling.**
-
-Source: derived here by substituting the almost surely identical drivers in the cell equations. -/
+-- Replacing the local drivers leaves the same coupling.
+--
+-- Source: derived here by substituting the almost surely identical drivers in the cell equations.
 theorem IsLocalCRPCoupling.exists_measurable_drivers {Ω : Type*} [MeasurableSpace Ω]
     {d R : ℕ} {P : Measure Ω} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {s : ℕ → ℝ≥0} {X Z : Ω → ReactionPath d}

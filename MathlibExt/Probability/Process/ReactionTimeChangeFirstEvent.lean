@@ -19,15 +19,17 @@ public import MathlibExt.Probability.Process.PoissonMeasurableThreshold
 open MeasureTheory Set
 open scoped NNReal ENNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
 
-/-- **First firing agrees with frozen rates.** A state path obtained by integrating its
-state-dependent rates against counting drivers stays in its initial state before the first
-firing. There is a firing by time $T$ if and only if at least one counting driver fires by
-its initial rate times $T$. A driver is required to count a first event at the given threshold
-and all later times, so equality at the threshold is included.
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
-Source: derived here by combining the constant pre-firing rate with the first-crossing lemma. -/
+-- First firing agrees with frozen rates. A state path obtained by integrating its state-dependent
+-- rates against counting drivers stays in its initial state before the first firing. There is a
+-- firing by time $T$ if and only if at least one counting driver fires by its initial rate times
+-- $T$. A driver is required to count a first event at the given threshold and all later times, so
+-- equality at the threshold is included.
+--
+-- Source: derived here by combining the constant pre-firing rate with the first-crossing lemma.
 theorem exists_firing_iff_frozen {ι E : Type*} [Fintype ι] [AddCommMonoid E]
     (N : ι → ℝ≥0 → ℕ) (b : ι → ℝ≥0) (rate : ι → E → ℝ≥0) (ζ : ι → E)
     (X : ℝ≥0 → E) (x₀ : E) (T : ℝ≥0)
@@ -90,11 +92,11 @@ private lemma eq_of_le_budget_of_exists_pos_iff {ι : Type*} [Fintype ι] {f g p
     have hg0 : ¬ 0 < g i := fun hi ↦ hex (he.mpr ⟨i, hi⟩)
     omega
 
-/-- **Matching all counts on a one-event interval.** On a cell containing at most one event
-in a common envelope for the actual and frozen clocks, every endpoint count of a state-dependent
-time change agrees with the endpoint count computed using the initial rates.
-
-Source: derived here from the first-firing equivalence and the common one-event envelope. -/
+-- Matching all counts on a one-event interval. On a cell containing at most one event in a common
+-- envelope for the actual and frozen clocks, every endpoint count of a state-dependent time
+-- change agrees with the endpoint count computed using the initial rates.
+--
+-- Source: derived here from the first-firing equivalence and the common one-event envelope.
 theorem counts_eq_frozen_of_at_most_one {ι E : Type*} [Fintype ι] [AddCommMonoid E]
     (N : ι → ℝ≥0 → ℕ) (b : ι → ℝ≥0) (rate : ι → E → ℝ≥0) (ζ : ι → E)
     (X : ℝ≥0 → E) (x₀ : E) (T : ℝ≥0) (upper : ι → ℝ≥0)
@@ -109,11 +111,11 @@ theorem counts_eq_frozen_of_at_most_one {ι E : Type*} [Fintype ι] [AddCommMono
     (exists_firing_iff_frozen N b rate ζ X x₀ T hthreshold hI hX)
   exact fun i ↦ congrFun h i
 
-/-- **Frozen counts without a finite first-hit assumption.** For right-continuous, nondecreasing
-count paths in a one-event envelope, the state-dependent endpoint counts equal the endpoint
-counts at frozen initial rates. Drivers which never fire are allowed.
-
-Source: derived here using extended first-hit thresholds and the one-event count comparison. -/
+-- Frozen counts without a finite first-hit assumption. For right-continuous, nondecreasing count
+-- paths in a one-event envelope, the state-dependent endpoint counts equal the endpoint counts at
+-- frozen initial rates. Drivers which never fire are allowed.
+--
+-- Source: derived here using extended first-hit thresholds and the one-event count comparison.
 theorem counts_eq_frozen_of_at_most_one_of_rightContinuous {ι E : Type*} [Fintype ι]
     [AddCommMonoid E] (N : ι → ℝ≥0 → ℕ) (rate : ι → E → ℝ≥0) (ζ : ι → E)
     (X : ℝ≥0 → E) (x₀ : E) (T : ℝ≥0) (upper : ι → ℝ≥0)
@@ -154,4 +156,4 @@ theorem counts_eq_frozen_of_at_most_one_of_rightContinuous {ι E : Type*} [Finty
     (fun i ↦ hm i (hupper i).1) (fun i ↦ hm i (hupper i).2) hbudget he
   exact fun i ↦ congrFun h i
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

@@ -19,7 +19,9 @@ import Mathlib.Tactic.Linarith
 open Filter Set Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 private lemma eq_of_lattice_dist_lt {d : ℕ} {v w : Fin d → ℝ}
     (hv : v ∈ range (integerVector d)) (hw : w ∈ range (integerVector d))
@@ -49,9 +51,9 @@ private lemma locally_const_right {d : ℕ} (x : ReactionPath d)
   obtain ⟨δ, hδ, h⟩ := Metric.continuousWithinAt_iff.mp hR 1 zero_lt_one
   exact ⟨δ, hδ, fun a ha ↦ eq_of_lattice_dist_lt (hZ a) (hZ t) (h ha.2 ha.1)⟩
 
-/-- **Finitely many jumps of a lattice-valued càdlàg path on compact horizons.** A càdlàg path
-whose states all belong to the integer lattice has only finitely many discontinuities on each
-bounded closed time interval.
+/-- **Finitely many jumps of a lattice-valued càdlàg path on compact horizons.** Let
+$X:[0,\infty)\to\mathbb R^d$ be càdlàg with every value in $\mathbb Z^d$. For any $T\geq 0$,
+the set of times $t\in[0,T]$ at which $X$ is not continuous is finite.
 
 Source: derived here using unit separation on each side of the path's one-sided limits. -/
 theorem finite_discontinuities_on_Icc {d : ℕ} (x : ReactionPath d)
@@ -124,4 +126,4 @@ theorem lattice_path_eq_of_no_discontinuity {d : ℕ} (x : ReactionPath d)
   have ht : dist (x t) (x s) < 1 / 2 := hin ⟨t, ⟨hst, le_rfl⟩, rfl⟩
   exact eq_of_lattice_dist_lt (hZ t) (hZ s) (ht.trans (by norm_num))
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

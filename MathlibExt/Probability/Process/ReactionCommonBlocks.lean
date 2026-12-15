@@ -22,15 +22,17 @@ public import MathlibExt.Probability.Process.IndependentArrayNoise
 open MeasureTheory Set
 open scoped NNReal
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonStoppingLine
 
-/-- The observed split state and driver history at a physical time. -/
+-- The observed split state and driver history at a physical time.
 abbrev SplitHistory (d R : ℕ) (T : ℝ≥0) :=
   (Fin (d + d) → ℤ) × (Iic T → ReactionReadings (Fin 3 × Fin R) (d + d))
 
-/-- The retained history of the observed split coupling. -/
+-- The retained history of the observed split coupling.
 noncomputable def splitHistoryAt {Ω : Type*} {d R : ℕ}
     (N : Fin 3 × Fin R → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X Z : Ω → ReactionPath d)
     (r r' : Fin R → (Fin d → ℝ) → ℝ≥0) (T : ℝ≥0) : Ω → SplitHistory d R T :=
@@ -47,7 +49,7 @@ lemma measurable_splitHistoryAt {Ω : Type*} [MeasurableSpace Ω] {d R : ℕ}
     (X := fun ω t ↦ jointState (X ω t) (Z ω t))
     (measurable_jointReactionEval hX hZ) (measurable_jointSplitRate hr hr') T
 
-/-- The two integer component states at an observed instant. -/
+-- The two integer component states at an observed instant.
 noncomputable def stateIndex {d R : ℕ} {s T : ℝ≥0} (hs : s ≤ T)
     (H : SplitHistory d R T) : (Fin d → ℤ) × (Fin d → ℤ) :=
   let x := (H.2 ⟨s, hs⟩).1
@@ -64,7 +66,7 @@ private lemma measurable_stateIndex {d R : ℕ} {s T : ℝ≥0} (hs : s ≤ T) :
   exact ((measurable_readIntegerState d).comp (h₁.comp h)).prodMk
     ((measurable_readIntegerState d).comp (h₂.comp h))
 
-/-- Splice a driver block at the frozen rates of a pair of integer states. -/
+-- Splice a driver block at the frozen rates of a pair of integer states.
 noncomputable def spliceAtState {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     (Δ : ℝ≥0) (j : (Fin d → ℤ) × (Fin d → ℤ)) :=
   commonCellDrivers (fun k ↦ r k (integerVector d j.1)) (fun k ↦ r' k (integerVector d j.2)) Δ
@@ -75,7 +77,7 @@ private lemma measurable_spliceAtState {d R : ℕ} (r r' : Fin R → (Fin d → 
     (fun j ↦ measurable_fst (measurableSet_singleton j))
     (fun j ↦ (measurable_commonCellDrivers _ _ _).comp measurable_snd)
 
-/-- Construct a common driver block entirely from the observed cell and the padding paths. -/
+-- Construct a common driver block entirely from the observed cell and the padding paths.
 noncomputable def commonBlockOfHistory {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     {s T : ℝ≥0} (hs : s ≤ T)
     (data : SplitHistory d R T × (Fin 3 × Fin R → ℝ≥0 → ℕ)) : Fin R → ℝ≥0 → ℕ :=
@@ -95,8 +97,8 @@ private lemma measurable_commonBlockOfHistory {d R : ℕ} (r r' : Fin R → (Fin
     fun p : Data ↦ (stateIndex (d := d) (R := R) hs p.1, paddedReactionDrivers hs p))
   exact h
 
-/-- The common local drivers obtained from a fixed split path and one independent padding
-sample per cell. The first sample stays the same as the partition varies. -/
+-- The common local drivers obtained from a fixed split path and one independent padding sample
+-- per cell. The first sample stays the same as the partition varies.
 noncomputable def commonBlocksAlongSplit {Ω : Type*} {d R : ℕ}
     (N : Fin 3 × Fin R → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X Z : Ω → ReactionPath d)
     (r r' : Fin R → (Fin d → ℝ) → ℝ≥0) (s : ℕ → ℝ≥0) (hs : IsPartition s)
@@ -122,11 +124,19 @@ private lemma hasLaw_spliceAtState {Ω : Type*} [MeasurableSpace Ω] {P : Measur
   rw [← hVLaw.map_eq, Measure.map_map hm hV]
   exact h.map_eq
 
-/-- **The entire sequence of common blocks has the original local input law.** On a product
-space, keep one split path and provide one independent auxiliary sample per cell. The
-resulting common driver blocks are independent of the initial state and each other.
+end ProbabilityTheory.ReactionTimeChange
 
-Source: derived here from chronological freshness and law-preserving splicing at observed states. -/
+namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
+open ProbabilityTheory PoissonStoppingLine
+
+-- The entire sequence of common blocks has the original local input law. On a product space, keep
+-- one split path and provide one independent auxiliary sample per cell. The resulting common
+-- driver blocks are independent of the initial state and each other.
+--
+-- Source: derived here from chronological freshness and law-preserving splicing at observed
+-- states.
 theorem IsSplitCoupling.hasLaw_commonBlocksAlongSplit {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ}
     {ζ : Fin R → Fin d → ℤ} {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}

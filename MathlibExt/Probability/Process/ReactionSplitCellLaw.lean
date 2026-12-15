@@ -19,12 +19,14 @@ public import MathlibExt.Probability.Process.IndependentProductNoise
 open MeasureTheory Filter Set
 open scoped NNReal
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonStoppingLine
 
-/-- Retain the split counts consumed on the cell and fill the unused tails from the separate
-sample, keeping the original split process on the first sample. -/
+-- Retain the split counts consumed on the cell and fill the unused tails from the separate
+-- sample, keeping the original split process on the first sample.
 noncomputable def paddedSplitCell {Ω : Type*} {d R : ℕ} {s T : ℝ≥0} (hs : s ≤ T)
     (N : Fin 3 × Fin R → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X Z : Ω → ReactionPath d)
     (r r' : Fin R → (Fin d → ℝ) → ℝ≥0) (pair : Ω × Ω) : Fin 3 × Fin R → ℝ≥0 → ℕ :=
@@ -33,11 +35,19 @@ noncomputable def paddedSplitCell {Ω : Type*} {d R : ℕ} {s T : ℝ≥0} (hs :
   paddedReactionDrivers hs
     (observedReactionHistory N J W (jointSplitRate r r') T pair.1, fun i t ↦ N i t pair.2)
 
-/-- **Law of a padded split cell on independent samples.** Its block has the full joint
-split-driver law and is independent of the original initial state, state history, and stopped
-count and clock observations through the left endpoint.
+end ProbabilityTheory.ReactionTimeChange
 
-Source: derived here by using the second sample as independent replacement tails. -/
+namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
+
+open ProbabilityTheory PoissonStoppingLine
+
+-- Law of a padded split cell on independent samples. Its block has the full joint split-driver
+-- law and is independent of the original initial state, state history, and stopped count and
+-- clock observations through the left endpoint.
+--
+-- Source: derived here by using the second sample as independent replacement tails.
 theorem IsSplitCoupling.hasLaw_paddedSplitCell {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}

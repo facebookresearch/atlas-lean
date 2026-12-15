@@ -19,11 +19,13 @@ public import MathlibExt.Probability.Process.IndependentInputReplacement
 open MeasureTheory Filter Set
 open scoped NNReal
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonProcess PoissonStoppingLine
 
-/-- Retain the counts consumed between `s` and `T`, and pad each unused tail independently. -/
+-- Retain the counts consumed between `s` and `T`, and pad each unused tail independently.
 noncomputable def paddedReactionDrivers {ι : Type*} {d : ℕ} {s T : ℝ≥0} (hs : s ≤ T)
     (data : ((Fin d → ℤ) × (Iic T → ReactionReadings ι d)) × (ι → ℝ≥0 → ℕ)) :
     ι → ℝ≥0 → ℕ :=
@@ -47,11 +49,11 @@ lemma measurable_paddedReactionDrivers {ι : Type*} {d : ℕ} {s T : ℝ≥0} (h
     ((measurable_pi_apply i).comp (measurable_snd.comp (measurable_snd.comp h₂)))
     ((measurable_pi_apply i).comp measurable_snd)
 
-/-- **The original future reconstructs the whole driver shifted to the start of the cell.**
-In each coordinate, the observed driver interval followed by the original tail reconstructs
-all counts after the starting clock reading. The two physical times have finite clocks.
-
-Source: derived here by recovering the stopped counts and recombining the two pieces. -/
+-- The original future reconstructs the whole driver shifted to the start of the cell. In each
+-- coordinate, the observed driver interval followed by the original tail reconstructs all counts
+-- after the starting clock reading. The two physical times have finite clocks.
+--
+-- Source: derived here by recovering the stopped counts and recombining the two pieces.
 theorem paddedReactionDrivers_eq_future {ι Ω : Type*} {d : ℕ} {s T : ℝ≥0} (hs : s ≤ T)
     (N : ι → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X : Ω → ℝ≥0 → Fin d → ℝ)
     (r : ι → (Fin d → ℝ) → ℝ≥0) (ω : Ω)
@@ -73,11 +75,11 @@ theorem paddedReactionDrivers_eq_future {ι Ω : Type*} {d : ℕ} {s T : ℝ≥0
   rw [hp]
   exact padCountWindow_eq_shift (hm i) (hR i) hle t
 
-/-- **A padded reaction block agrees on every consumed count.** Padding changes only the tail
-strictly beyond the integrated clock increment in each coordinate. The retained closed prefix
-therefore also includes any event at the right physical boundary of the cell.
-
-Source: derived here from the equality before a count-window padding point. -/
+-- A padded reaction block agrees on every consumed count. Padding changes only the tail strictly
+-- beyond the integrated clock increment in each coordinate. The retained closed prefix therefore
+-- also includes any event at the right physical boundary of the cell.
+--
+-- Source: derived here from the equality before a count-window padding point.
 theorem paddedReactionDrivers_eqOn_consumed {ι Ω : Type*} {d : ℕ} {s T : ℝ≥0} (hs : s ≤ T)
     (N : ι → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X : Ω → ℝ≥0 → Fin d → ℝ)
     (r : ι → (Fin d → ℝ) → ℝ≥0) (ω : Ω) (pad : ι → ℝ≥0 → ℕ)
@@ -103,13 +105,13 @@ theorem paddedReactionDrivers_eqOn_consumed {ι Ω : Type*} {d : ℕ} {s T : ℝ
   change t ≤ intensityClock (r i ∘ X ω) s T at ht
   exact padCountWindow_agrees_before (hR i) (hPad i) (h0 i) hle (ht.trans_eq he)
 
-/-- **Independent tail replacement preserves the joint law of a shifted driver block.** Given
-an observable history at the right boundary and independent replacement tails with the same law
-as the original tails, the padded block has the same law jointly with that history as the
-original driver shifted to the left boundary. An enlarged history may be used, provided both
-sets of tails are independent of it.
-
-Source: derived here by independent-input replacement and reconstruction of the original block. -/
+-- Independent tail replacement preserves the joint law of a shifted driver block. Given an
+-- observable history at the right boundary and independent replacement tails with the same law as
+-- the original tails, the padded block has the same law jointly with that history as the original
+-- driver shifted to the left boundary. An enlarged history may be used, provided both sets of
+-- tails are independent of it.
+--
+-- Source: derived here by independent-input replacement and reconstruction of the original block.
 theorem identDistrib_paddedReactionDrivers {ι Ω E : Type*} [MeasurableSpace Ω]
     [MeasurableSpace E] {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ}
     {s T : ℝ≥0} (hs : s ≤ T) (N : ι → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ)
@@ -138,7 +140,7 @@ theorem identDistrib_paddedReactionDrivers {ι Ω E : Type*} [MeasurableSpace Ω
   exact congrArg (fun v ↦ (H ω, v)) (by
     simpa only [f, he, hc] using paddedReactionDrivers_eq_future hs N I X r ω hw.1 hw.2.1 hw.2.2)
 
-/-- The history at the left boundary, extracted from the history at the right boundary. -/
+-- The history at the left boundary, extracted from the history at the right boundary.
 def restrictReactionHistory {ι : Type*} {d : ℕ} {s T : ℝ≥0} (hs : s ≤ T)
     (h : (Fin d → ℤ) × (Iic T → ReactionReadings ι d)) :
     (Fin d → ℤ) × (Iic s → ReactionReadings ι d) :=
@@ -148,12 +150,12 @@ lemma measurable_restrictReactionHistory {ι : Type*} {d : ℕ} {s T : ℝ≥0} 
     Measurable (restrictReactionHistory (ι := ι) (d := d) hs) :=
   measurable_fst.prodMk (Measurable.of_eval fun _ ↦ (measurable_pi_apply _).comp measurable_snd)
 
-/-- **Fresh law of a padded block conditional on the observed past.** If independent tails are
-substituted at the right boundary of a physical cell, the resulting block has the original
-full Poisson driver law and is independent of the history at the left boundary. Its counts
-through the cell's clock increments are the original counts.
-
-Source: derived here from the two reaction clock restart laws and independent tail replacement. -/
+-- Fresh law of a padded block conditional on the observed past. If independent tails are
+-- substituted at the right boundary of a physical cell, the resulting block has the original full
+-- Poisson driver law and is independent of the history at the left boundary. Its counts through
+-- the cell's clock increments are the original counts.
+--
+-- Source: derived here from the two reaction clock restart laws and independent tail replacement.
 theorem hasLaw_indepFun_paddedReactionDrivers {ι Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ}
     {s T : ℝ≥0} (hs : s ≤ T) (N : ι → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ)
@@ -183,4 +185,4 @@ theorem hasLaw_indepFun_paddedReactionDrivers {ι Ω : Type*} [MeasurableSpace �
     ((measurable_restrictReactionHistory hs).comp measurable_fst).prodMk measurable_snd
   exact ⟨(hh.comp measurable_snd).hasLaw hleft.1, (hh.comp hR).indepFun_prodMk_right hleft.2⟩
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

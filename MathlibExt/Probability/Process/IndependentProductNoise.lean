@@ -18,11 +18,14 @@ open MeasureTheory
 
 namespace ProbabilityTheory
 
-/-- **Adding independent noise preserves independence from the history.** After taking a
-product with another probability space, arbitrary measurable data from that second space may
-be added to the first variable of an independent pair.
+/-- **Independence after adding observations from another probability space.**
+Let $H,V$ be almost surely measurable maps on a probability space with measure $P$, with
+values in measurable spaces, and suppose they are independent under $P$. Let $Z$ be an almost
+surely measurable map on a second probability space with measure $Q$. Under $P\otimes Q$,
+the map $(\omega,\xi)\mapsto(H(\omega),Z(\xi))$ is independent of
+$(\omega,\xi)\mapsto V(\omega)$.
 
-Source: derived here by reassociating and permuting the three marginal measures. -/
+Source: derived here by permuting the three product factors. -/
 theorem IndepFun.with_product_noise {Ω Ξ H V E : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace H] [MeasurableSpace V]
     [MeasurableSpace E] {P : Measure Ω} {Q : Measure Ξ} [IsProbabilityMeasure P]
@@ -56,8 +59,8 @@ theorem IndepFun.with_product_noise {Ω Ξ H V E : Type*}
     exact h₃.comp (h₂.comp h₁)
   exact (indepFun_iff_hasLaw_prodMk_prod hHN hF').mpr (hg.hasLaw.comp hAll)
 
-/-- Pulling independent variables back along a map with the correct input law preserves their
-independence. -/
+-- Pulling independent variables back along a map with the correct input law preserves their
+-- independence.
 lemma IndepFun.comp_of_hasLaw {Ω Ξ E F : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ξ] [MeasurableSpace E] [MeasurableSpace F]
     {P : Measure Ω} {Q : Measure Ξ} [IsProbabilityMeasure P] [IsProbabilityMeasure Q]

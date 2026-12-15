@@ -19,7 +19,9 @@ import Mathlib.Tactic.Linarith
 open MeasureTheory Set Filter Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 namespace ReactionGrid
 
 private lemma size_pos (n : ℕ) : (0 : ℝ≥0) < (n : ℝ≥0) + 1 := by positivity
@@ -126,4 +128,4 @@ lemma measurable_approximation {d : ℕ} (n : ℕ) :
     (Measurable.of_eval fun _ ↦ measurable_reactionPath_eval _)
 
 end ReactionGrid
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

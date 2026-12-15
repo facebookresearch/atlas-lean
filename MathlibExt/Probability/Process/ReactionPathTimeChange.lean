@@ -341,11 +341,11 @@ theorem exists_retime_support_Ioo {a b u v : ℝ≥0} (hu : u ∈ Ioo a b) (hv :
       exact h
     · simpa only [hfix _ hx, sub_self, abs_zero] using abs_nonneg ((v : ℝ) - u)
 
-/-- **Aligning finitely separated knots.** In each of a disjoint family of open intervals,
-align one pair of interior knots. The increasing bijection fixes both horizon endpoints and
-has at most the greatest allowed knot displacement.
-
-Source: derived here by joining the one-knot time changes on their disjoint supports. -/
+-- Aligning finitely separated knots. In each of a disjoint family of open intervals, align one
+-- pair of interior knots. The increasing bijection fixes both horizon endpoints and has at most
+-- the greatest allowed knot displacement.
+--
+-- Source: derived here by joining the one-knot time changes on their disjoint supports.
 theorem exists_align_knots {ι : Type*} {T : ℝ≥0} {D : ℝ}
     (hD : 0 ≤ D) (a b u v : ι → ℝ≥0)
     (hu : ∀ i, u i ∈ Ioo (a i) (b i)) (hv : ∀ i, v i ∈ Ioo (a i) (b i))
@@ -379,12 +379,12 @@ theorem exists_align_knots {ι : Type*} {T : ℝ≥0} {D : ℝ}
       exact hD
   · exact (hg i _ (hu i)).trans (he_jump i)
 
-/-- **Retiming paths with one corresponding jump in each cell.** Let disjoint open cells lie
-within $[0,T]$. Two paths have the same values before and after their respective jumps in each
-cell, and agree elsewhere. If corresponding jump times differ by at most $D\geq 0$, an increasing
-bijection of $[0,T]$ identifies the paths exactly and displaces time by at most $D$.
-
-Source: derived here by interpolating in each cell with a jump and fixing the remaining times. -/
+-- Retiming paths with one corresponding jump in each cell. Let disjoint open cells lie within
+-- $[0,T]$. Two paths have the same values before and after their respective jumps in each cell,
+-- and agree elsewhere. If corresponding jump times differ by at most $D\geq 0$, an increasing
+-- bijection of $[0,T]$ identifies the paths exactly and displaces time by at most $D$.
+--
+-- Source: derived here by interpolating in each cell with a jump and fixing the remaining times.
 theorem exists_retime_of_matching_single_jumps {ι E : Type*} {T : ℝ≥0} {D : ℝ}
     (hD : 0 ≤ D) (a b u v : ι → ℝ≥0) (L R : ι → E) (X Y : ℝ≥0 → E)
     (hu : ∀ i, u i ∈ Ioo (a i) (b i)) (hv : ∀ i, v i ∈ Ioo (a i) (b i))

@@ -20,12 +20,14 @@ public import MathlibExt.Probability.Process.IndependentPathBlocks
 open Set MeasureTheory Filter ProbabilityTheory
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
 
-/-- Initial integer state and the count-path blocks for all partition cells. -/
+open WantedExt.Biology.LocalCommonReactionPathWanted
+
+-- Initial integer state and the count-path blocks for all partition cells.
 abbrev LocalDriverData (d R : ℕ) := (Fin d → ℤ) × (ℕ → Fin R → ℝ≥0 → ℕ)
 
-/-- Compute the integer endpoint at each partition point by repeated one-cell decoding. -/
+-- Compute the integer endpoint at each partition point by repeated one-cell decoding.
 noncomputable def decodeLocalEndpoint {d R : ℕ} (r : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) (s : ℕ → ℝ≥0) (data : LocalDriverData d R) : ℕ → Fin d → ℤ
   | 0 => data.1
@@ -41,7 +43,7 @@ lemma measurable_decodeLocalEndpoint {d R : ℕ} (r : Fin R → (Fin d → ℝ) 
     exact (measurable_decodeReactionState r ζ _).comp
       (hm.prodMk ((measurable_pi_apply m).comp measurable_snd))
 
-/-- Decode the state at a specified time inside a specified partition cell. -/
+-- Decode the state at a specified time inside a specified partition cell.
 noncomputable def decodeLocalInCell {d R : ℕ} (r : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) (s : ℕ → ℝ≥0) (m : ℕ) (t : ℝ≥0) (data : LocalDriverData d R) :
     Fin d → ℤ :=
@@ -53,11 +55,11 @@ lemma measurable_decodeLocalInCell {d R : ℕ} (r : Fin R → (Fin d → ℝ) �
   (measurable_decodeReactionState _ _ _).comp ((measurable_decodeLocalEndpoint r ζ s m).prodMk
     ((measurable_pi_apply m).comp measurable_snd))
 
-/-- **The original local path is recovered from its inputs.** The measurable cell decoder
-recovers all state evaluations of a right-continuous local time-change solution with finite
-clocks. This uses the original cell equations including their right endpoints.
-
-Source: derived here by translating each cell to zero and inducting through the endpoints. -/
+-- The original local path is recovered from its inputs. The measurable cell decoder recovers all
+-- state evaluations of a right-continuous local time-change solution with finite clocks. This
+-- uses the original cell equations including their right endpoints.
+--
+-- Source: derived here by translating each cell to zero and inducting through the endpoints.
 theorem decodeLocalInCell_eq {d R : ℕ} (r : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) (s : ℕ → ℝ≥0) (hs : IsPartition s) (data : LocalDriverData d R)
     (X : ℝ≥0 → Fin d → ℝ) (hX : IsRightContinuous X) (hX0 : X 0 = integerVector d data.1)
@@ -102,11 +104,17 @@ theorem decodeLocalInCell_eq {d R : ℕ} (r : Fin R → (Fin d → ℝ) → ℝ�
       exact hstep m _ hm (s (m + 1)) ⟨hs.2.1.monotone (Nat.le_succ m), le_rfl⟩
   exact fun m t ht ↦ hstep m _ (hstart m) t ht
 
-/-- **Decoding both original local components.** The two right-continuous paths are almost
-surely recovered from their common initial state and common array of drivers, using each
-component's own rates in the deterministic decoder.
+end ProbabilityTheory.ReactionTimeChange
 
-Source: derived here by applying the local decoder separately to the two exact equations. -/
+namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
+
+-- Decoding both original local components. The two right-continuous paths are almost surely
+-- recovered from their common initial state and common array of drivers, using each component's
+-- own rates in the deterministic decoder.
+--
+-- Source: derived here by applying the local decoder separately to the two exact equations.
 theorem IsLocalCRPCoupling.ae_decodeInCell {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {s : ℕ → ℝ≥0} {X Z : Ω → ReactionPath d}
@@ -148,11 +156,11 @@ theorem IsLocalCRPCoupling.ae_decodeInCell {Ω : Type*} [MeasurableSpace Ω] {P 
     decodeLocalInCell_eq r' ζ s hs data (Z ω).toFun (Z ω).cadlag.isRightContinuous hZ0
       (fun m k ↦ (hd m k).1) (fun m k ↦ (hd m k).2.1) (fun m k ↦ (hd m k).2.2) hIZ heZ m t ht⟩
 
-/-- **The full input law of the local coupling.** With measurable driver versions, the local
-input has the given initial-state law and independent blocks of canonical unit Poisson paths.
-The same law is used for the two separately decoded components.
-
-Source: derived here by grouping the independent paths by partition cell. -/
+-- The full input law of the local coupling. With measurable driver versions, the local input has
+-- the given initial-state law and independent blocks of canonical unit Poisson paths. The same
+-- law is used for the two separately decoded components.
+--
+-- Source: derived here by grouping the independent paths by partition cell.
 theorem IsLocalCRPCoupling.hasLaw_inputData {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {s : ℕ → ℝ≥0} {X Z : Ω → ReactionPath d}

@@ -18,18 +18,20 @@ public import MathlibExt.Probability.Process.ReactionClockFutureLaw
 open MeasureTheory Set Filter Topology
 open scoped NNReal BigOperators Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonStoppingLine
 
-/-- The integer lattice embeds measurably into the real state space. -/
+-- The integer lattice embeds measurably into the real state space.
 theorem integerVectorEmbedding (d : ℕ) : MeasurableEmbedding (integerVector d) := by
   refine ⟨?_, measurable_of_countable _, fun s _ ↦ ?_⟩
   · intro x y h
     exact integerVector_eq_of_dist_lt_one (by rw [h, dist_self]; exact zero_lt_one)
   · exact ((Set.to_countable s).image (integerVector d)).measurableSet
 
-/-- Recover the integer coordinates of a lattice state, with an arbitrary value off the lattice. -/
+-- Recover the integer coordinates of a lattice state, with an arbitrary value off the lattice.
 noncomputable def readIntegerState (d : ℕ) : (Fin d → ℝ) → Fin d → ℤ :=
   (integerVectorEmbedding d).invFun
 
@@ -41,15 +43,15 @@ lemma integerVector_readIntegerState {d : ℕ} {x : Fin d → ℝ}
   obtain ⟨z, rfl⟩ := hx
   exact congrArg (integerVector d) ((integerVectorEmbedding d).leftInverse_invFun z)
 
-/-- The two state vectors set side by side. -/
+-- The two state vectors set side by side.
 abbrev jointState {d : ℕ} {E : Type*} (x z : Fin d → E) : Fin (d + d) → E :=
   Fin.addCases x z
 
-/-- Left projection of a joint reaction state. -/
+-- Left projection of a joint reaction state.
 abbrev jointLeft {d : ℕ} {E : Type*} (x : Fin (d + d) → E) : Fin d → E :=
   fun i ↦ x (Fin.castAdd d i)
 
-/-- Right projection of a joint reaction state. -/
+-- Right projection of a joint reaction state.
 abbrev jointRight {d : ℕ} {E : Type*} (x : Fin (d + d) → E) : Fin d → E :=
   fun i ↦ x (Fin.natAdd d i)
 
@@ -95,12 +97,12 @@ lemma continuous_jointState {α E : Type*} [TopologicalSpace α] [TopologicalSpa
     rw [he]
     exact (continuous_apply i).comp hz
 
-/-- The rate of a split driver applied to the joint state vector. -/
+-- The rate of a split driver applied to the joint state vector.
 abbrev jointSplitRate {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     (i : Fin 3 × Fin R) (x : Fin (d + d) → ℝ) : ℝ≥0 :=
   splitRate d R r r' i.1 i.2 (jointLeft x) (jointRight x)
 
-/-- The common jump changes both components; a residual jump changes only its own component. -/
+-- The common jump changes both components; a residual jump changes only its own component.
 def jointSplitJump {d R : ℕ} (ζ : Fin R → Fin d → ℤ) (i : Fin 3 × Fin R) : Fin (d + d) → ℤ :=
   jointState (if i.1 = 2 then 0 else ζ i.2) (if i.1 = 1 then 0 else ζ i.2)
 
@@ -137,11 +139,19 @@ lemma measurable_jointReactionEval {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     measurable_reactionPath_eval_time.comp ((hz.comp measurable_fst).prodMk measurable_snd)
   exact measurable_jointState h₁ h₂
 
-/-- **Joint time-change form for the split model.** View the two particle states as one vector.
-The common and residual split equations then form one integer reaction equation, with finite
-integrated rates on each compact interval and right-continuous state paths.
+end ProbabilityTheory.ReactionTimeChange
 
-Source: derived here by collecting the three kinds of jumps into one vector equation. -/
+namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
+
+open ProbabilityTheory PoissonStoppingLine
+
+-- Joint time-change form for the split model. View the two particle states as one vector. The
+-- common and residual split equations then form one integer reaction equation, with finite
+-- integrated rates on each compact interval and right-continuous state paths.
+--
+-- Source: derived here by collecting the three kinds of jumps into one vector equation.
 theorem IsSplitCoupling.ae_jointTimeChange {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}
@@ -210,11 +220,11 @@ theorem IsSplitCoupling.ae_jointTimeChange {Ω : Type*} [MeasurableSpace Ω] {P 
       simpa only [W, jointState, Fin.addCases_right, integerVector, AddMonoidHom.coe_mk,
         ZeroHom.coe_mk, hA] using (hEq t j).2
 
-/-- **Fresh split drivers at a physical partition point.** The shifted common and residual
-counting paths have the original joint law, independent of the initial state and observed
-state and clock history.
-
-Source: derived here from the joint time-change form and rectangular clock restart. -/
+-- Fresh split drivers at a physical partition point. The shifted common and residual counting
+-- paths have the original joint law, independent of the initial state and observed state and
+-- clock history.
+--
+-- Source: derived here from the joint time-change form and rectangular clock restart.
 theorem IsSplitCoupling.hasLaw_restart {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}

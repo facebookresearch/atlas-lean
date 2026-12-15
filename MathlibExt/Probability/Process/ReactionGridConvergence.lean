@@ -20,7 +20,9 @@ import Mathlib.Tactic.Linarith
 open Filter MeasureTheory Set Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ReactionGrid
 
@@ -258,4 +260,4 @@ theorem aemeasurable_test_of_ae_lattice_paths {Ω : Type*} [MeasurableSpace Ω] 
     (tendsto_pair_of_j1 (j1Converges_grid_approximation (X ω) hω.1)
       (j1Converges_grid_approximation (Z ω) hω.2))
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

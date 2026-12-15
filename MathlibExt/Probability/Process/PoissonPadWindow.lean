@@ -43,8 +43,8 @@ lemma rightContinuous_shiftCount {w : ℝ≥0 → ℕ} (hw : IsRightContinuous w
   change c + t < c + u
   exact add_lt_add_right hu c
 
-/-- Reconstruct a driver's counts from clock `a` through `b` using the stopped prefix `p`;
-append counts from `v` after the retained interval of length `b - a`. -/
+-- Reconstruct a driver's counts from clock `a` through `b` using the stopped prefix `p`; append
+-- counts from `v` after the retained interval of length `b - a`.
 noncomputable def padCountWindow (a b : ℝ≥0) (p v : ℝ≥0 → ℕ) (t : ℝ≥0) : ℕ :=
   readAt (p, a + min (b - a) t) - readAt (p, a) + readAt (v, t - (b - a))
 
@@ -62,11 +62,11 @@ lemma measurable_padCountWindow {Ω : Type*} [MeasurableSpace Ω] {a b : Ω → 
     measurable_readAt.comp (hv.prodMk (measurable_const.sub hc))
   exact (h₁.sub h₂).add h₃
 
-/-- **Padding a clock interval with its original future preserves its shifted counts.**
-The stopped prefix through `b` and the true shifted future from `b` reconstruct the full
-count path shifted from `a`, provided `a ≤ b`.
-
-Source: derived here by adding the nonnegative count increments across the split. -/
+-- Padding a clock interval with its original future preserves its shifted counts. The stopped
+-- prefix through `b` and the true shifted future from `b` reconstruct the full count path shifted
+-- from `a`, provided `a ≤ b`.
+--
+-- Source: derived here by adding the nonnegative count increments across the split.
 theorem padCountWindow_eq_shift {w : ℝ≥0 → ℕ} (hm : Monotone w) (hR : IsRightContinuous w)
     {a b : ℝ≥0} (hab : a ≤ b) (t : ℝ≥0) :
     padCountWindow a b (fun s ↦ w (min b s)) (fun s ↦ w (b + s) - w b) t =

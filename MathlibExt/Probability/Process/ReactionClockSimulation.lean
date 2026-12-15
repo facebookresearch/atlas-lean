@@ -76,12 +76,12 @@ lemma totalSeen_lt_advance_of_before {ι E : Type*} [Fintype ι] [AddCommMonoid 
   | 0 => (0, 0, x₀)
   | n + 1 => advance w rate ζ x₀ T (simulate w rate ζ x₀ T n)
 
-/-- **A simulation with bounded drivers reaches its deadline after finitely many steps.** If
-each driver is monotone, right-continuous, and bounded by a given number of events, the exact
-next-event simulation reaches its physical deadline after at most one step more than the sum
-of those bounds. Events that leave the state unchanged still count toward the bound.
-
-Source: derived here because every step not yet at the deadline consumes a new count. -/
+-- A simulation with bounded drivers reaches its deadline after finitely many steps. If each
+-- driver is monotone, right-continuous, and bounded by a given number of events, the exact
+-- next-event simulation reaches its physical deadline after at most one step more than the sum of
+-- those bounds. Events that leave the state unchanged still count toward the bound.
+--
+-- Source: derived here because every step not yet at the deadline consumes a new count.
 theorem simulate_reaches_deadline {ι E : Type*} [Fintype ι] [AddCommMonoid E]
     (w : ι → ℝ≥0 → ℕ) (rate : ι → E → ℝ≥0) (ζ : ι → E) (x₀ : E) (T : ℝ≥0)
     (hm : ∀ i, Monotone (w i)) (hR : ∀ i, IsRightContinuous (w i))
@@ -130,13 +130,13 @@ lemma measurable_simulate {ι E Ω : Type*} [Fintype ι] [AddCommMonoid E] [Coun
     have hu : Measurable update := measurable_of_countable _
     exact (ht.add hΔ).prodMk ((Measurable.of_eval hc').prodMk (hu.comp (hI.prodMk hm)))
 
-/-- **Measurable final readings of the bounded-driver simulation.** If the input count paths
-are measurable in the evaluation σ-algebra and the initial state is measurable in a countable
-state space, then the terminal configuration obtained by performing one more step than the
-sum of the specified cut counts is measurable. In particular these computations are observable
-from those count-path inputs and the initial state alone.
-
-Source: derived here using measurable event updates and a countably valued iteration bound. -/
+-- Measurable final readings of the bounded-driver simulation. If the input count paths are
+-- measurable in the evaluation σ-algebra and the initial state is measurable in a countable state
+-- space, then the terminal configuration obtained by performing one more step than the sum of the
+-- specified cut counts is measurable. In particular these computations are observable from those
+-- count-path inputs and the initial state alone.
+--
+-- Source: derived here using measurable event updates and a countably valued iteration bound.
 theorem measurable_simulate_at_cap {ι E Ω : Type*} [Fintype ι] [AddCommMonoid E] [Countable E]
     [MeasurableSpace E] [MeasurableSingletonClass E] [MeasurableSpace Ω]
     {W : Ω → ι → ℝ≥0 → ℕ} (hW : Measurable W) {I : Ω → E} (hI : Measurable I)

@@ -19,9 +19,11 @@ open scoped BigOperators
 
 namespace ProbabilityTheory
 
-/-- **Independent coordinate blocks after grouping an array.** For an independent array of
-coordinates indexed by `ι × κ`, its `ι`-indexed array of full `κ`-blocks has the product of
-its `κ`-block laws. Both index types may be infinite.
+/-- **Product law after grouping an independent array.**
+Let $X_{ij}$, indexed by arbitrary sets $i\in A$ and $j\in B$, be mutually independent
+measurable maps into a measurable space $E$ with probability laws $\mu_{ij}$. The grouped
+array $((X_{ij})_{j\in B})_{i\in A}$ has law
+$\bigotimes_{i\in A}\bigl(\bigotimes_{j\in B}\mu_{ij}\bigr)$ on the iterated product sigma-algebra.
 
 Source: derived here by currying the independent product law. -/
 theorem iIndepFun.hasLaw_grouped_infinitePi {Ω ι κ E : Type*} [MeasurableSpace Ω]
@@ -38,9 +40,12 @@ theorem iIndepFun.hasLaw_grouped_infinitePi {Ω ι κ E : Type*} [MeasurableSpac
     (Measure.infinitePi_map_curry μ)
   exact h₂.comp h₁
 
-/-- **A coordinate draw is independent of the entire strict prefix.**
+/-- **Independence of a product coordinate and its strict prefix.**
+Let $(\mu_j)_{j\in\mathbb N}$ be probability measures on a measurable space $E$, and give
+$E^{\mathbb N}$ the product measure $\bigotimes_j\mu_j$. For each $m\in\mathbb N$, the map
+$w\mapsto(w_j)_{j<m}$ is independent of $w\mapsto w_m$. For $m=0$ the prefix is empty.
 
-Source: derived here by separating disjoint index sets in the infinite product. -/
+Source: derived here from independence of the product coordinates. -/
 theorem indepFun_prefix_eval_infinitePi {E : Type*} [MeasurableSpace E]
     (μ : ℕ → Measure E) [∀ i, IsProbabilityMeasure (μ i)] (m : ℕ) :
     IndepFun (fun w (j : Fin m) ↦ w j.val) (fun w ↦ w m) (Measure.infinitePi μ) := by

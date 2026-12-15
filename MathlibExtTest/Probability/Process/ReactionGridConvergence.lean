@@ -14,7 +14,9 @@ import Mathlib.Tactic.NormNum
 open Set Filter
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted.Test
+namespace ProbabilityTheory.ReactionTimeChange.Test
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 -- A jump at 1/2, with distinct values on either side and the new value at the jump itself.
 private noncomputable def halfStep : ReactionPath 1 :=
@@ -38,4 +40,4 @@ example : Tendsto (fun n ↦ ReactionGrid.approximation n halfStep) atTop (𝓝 
   intro t
   exact ⟨fun _ ↦ if (ReactionGrid.index 1 t).val = 0 then 0 else 1, rfl⟩
 
-end WantedExt.Biology.LocalCommonReactionPathWanted.Test
+end ProbabilityTheory.ReactionTimeChange.Test

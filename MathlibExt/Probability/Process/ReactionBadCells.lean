@@ -18,21 +18,30 @@ public import MathlibExt.Probability.Distributions.PoissonMultipleEvents
 open MeasureTheory Set Filter
 open scoped NNReal ENNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonStoppingLine
 
-/-- The padded split block in each cell, with a separate auxiliary draw for that cell. -/
+-- The padded split block in each cell, with a separate auxiliary draw for that cell.
 noncomputable def paddedBlocksAlongSplit {Ω : Type*} {d R : ℕ}
     (N : Fin 3 × Fin R → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X Z : Ω → ReactionPath d)
     (r r' : Fin R → (Fin d → ℝ) → ℝ≥0) (s : ℕ → ℝ≥0) (hs : IsPartition s)
     (m : ℕ) (w : Ω × (ℕ → Ω)) : Fin 3 × Fin R → ℝ≥0 → ℕ :=
   paddedSplitCell (hs.2.1.monotone (Nat.le_succ m)) N I X Z r r' (w.1, w.2 m)
 
-/-- **Independent cutoff counts for a padded split block.** Keeping the actual split segment
-and filling the unused tails gives independent Poisson counts at deterministic cutoff times.
+end ProbabilityTheory.ReactionTimeChange
 
-Source: derived here by transporting the complete block law to its cutoff evaluations. -/
+namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
+open ProbabilityTheory PoissonStoppingLine
+
+-- Independent cutoff counts for a padded split block. Keeping the actual split segment and
+-- filling the unused tails gives independent Poisson counts at deterministic cutoff times.
+--
+-- Source: derived here by transporting the complete block law to its cutoff evaluations.
 theorem IsSplitCoupling.hasLaw_paddedBlock_counts {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ}
     {ζ : Fin R → Fin d → ℤ} {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}
@@ -70,13 +79,19 @@ theorem IsSplitCoupling.hasLaw_paddedBlock_counts {Ω : Type*} [MeasurableSpace 
   have hOut := (hId.comp (Measurable.of_eval hmEval)).hasLaw hJoint
   exact ⟨(iIndepFun_iff_hasLaw_pi_pi hA).mpr hOut, hA⟩
 
-/-- An unbounded partition has a boundary strictly after any fixed time. -/
+end WantedExt.Biology.LocalCommonReactionPathWanted
+
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
+
+-- An unbounded partition has a boundary strictly after any fixed time.
 lemma exists_partition_after {s : ℕ → ℝ≥0} (hs : IsPartition s) (H : ℝ≥0) :
     ∃ m, H < s m :=
   ((hs.2.2.eventually_ge_atTop (H + 1)).mono fun _ hh ↦
     (lt_add_of_pos_right H zero_lt_one).trans_le hh).exists
 
-/-- The first partition boundary strictly beyond the given horizon. -/
+-- The first partition boundary strictly beyond the given horizon.
 noncomputable def partitionPrefixIndex {s : ℕ → ℝ≥0} (hs : IsPartition s) (H : ℝ≥0) : ℕ := by
   classical
   exact Nat.find (exists_partition_after hs H)
@@ -111,11 +126,18 @@ lemma partitionPrefixIndex_time_le {s : ℕ → ℝ≥0} (hs : IsPartition s) (H
         (add_tsub_cancel_of_le (hs.2.1.monotone (Nat.le_succ _))).symm
       _ ≤ H + δ := add_le_add hm (partition_width_le_of_mesh_le hδ m)
 
-/-- **Probability of any two-event cell on a bounded prefix.** The bad probability is at
-most the square of the envelope intensity times the mesh bound times one enlarged horizon.
-No independence between cells is needed for this estimate.
+end ProbabilityTheory.ReactionTimeChange
 
-Source: derived here from the Poisson bound and the sum of the partition widths. -/
+namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
+open ProbabilityTheory PoissonStoppingLine
+
+-- Probability of any two-event cell on a bounded prefix. The bad probability is at most the
+-- square of the envelope intensity times the mesh bound times one enlarged horizon. No
+-- independence between cells is needed for this estimate.
+--
+-- Source: derived here from the Poisson bound and the sum of the partition widths.
 theorem IsSplitCoupling.measureReal_badPrefix_le {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ}
     {ζ : Fin R → Fin d → ℤ} {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}
@@ -155,12 +177,12 @@ theorem IsSplitCoupling.measureReal_badPrefix_le {Ω : Type*} [MeasurableSpace �
     _ ≤ _ := mul_le_mul_of_nonneg_left (by exact_mod_cast partitionPrefixIndex_time_le hs H δ hδ)
       (mul_nonneg (sq_nonneg c) (NNReal.coe_nonneg δ))
 
-/-- **Almost every sample eventually has no bad cell on each bounded prefix.** For a
-geometrically decreasing mesh bound, the probabilities of two or more counts in any cell
-of a fixed prefix are summable. The same conclusion holds simultaneously for all natural
-horizons and rate envelopes, even though partition refinements reuse the same samples.
-
-Source: derived here by the finite-prefix probability bound and the first Borel–Cantelli lemma. -/
+-- Almost every sample eventually has no bad cell on each bounded prefix. For a geometrically
+-- decreasing mesh bound, the probabilities of two or more counts in any cell of a fixed prefix
+-- are summable. The same conclusion holds simultaneously for all natural horizons and rate
+-- envelopes, even though partition refinements reuse the same samples.
+--
+-- Source: derived here by the finite-prefix probability bound and the first Borel–Cantelli lemma.
 theorem IsSplitCoupling.ae_eventually_all_good {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d R : ℕ} {I : Ω → Fin d → ℤ}
     {ζ : Fin R → Fin d → ℤ} {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {X Z : Ω → ReactionPath d}

@@ -19,11 +19,13 @@ public import MathlibExt.Probability.Process.ReactionTimeChangeUniqueness
 open MeasureTheory Set
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonStoppingLine PoissonProcess
 
-/-- The pathwise properties needed for the drivers of an integer reaction equation. -/
+-- The pathwise properties needed for the drivers of an integer reaction equation.
 def GoodCountFamily {ι : Type*} (w : ι → ℝ≥0 → ℕ) : Prop :=
   ∀ i, Monotone (w i) ∧ IsRightContinuous (w i) ∧ w i 0 = 0
 
@@ -49,12 +51,12 @@ lemma goodCountFamily_paddedReactionDrivers {ι Ω : Type*} {d : ℕ} {s T : ℝ
     rightContinuous_padCountWindow hR (hPad i).2.1 a b,
     padCountWindow_zero hR (hPad i).2.1 (hPad i).2.2 a b⟩
 
-/-- **The original segment is a solution with the padded drivers.** Keep all operational counts
-consumed up to the right boundary of a physical interval, and fill the unused tails. Once the
-physical interval is translated to zero, the original state satisfies its time-change equation
-using the padded cell's drivers and the actual state at the left boundary.
-
-Source: derived here by translating the equation and using agreement on the consumed prefix. -/
+-- The original segment is a solution with the padded drivers. Keep all operational counts
+-- consumed up to the right boundary of a physical interval, and fill the unused tails. Once the
+-- physical interval is translated to zero, the original state satisfies its time-change equation
+-- using the padded cell's drivers and the actual state at the left boundary.
+--
+-- Source: derived here by translating the equation and using agreement on the consumed prefix.
 theorem time_change_on_padded_cell {ι Ω : Type*} [Fintype ι] {d : ℕ}
     (N : ι → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X : Ω → ℝ≥0 → Fin d → ℝ)
     (r : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ) (ω : Ω)
@@ -87,4 +89,4 @@ theorem time_change_on_padded_cell {ι Ω : Type*} [Fintype ι] {d : ℕ}
     (he s ⟨zero_le, hs⟩) (he (s + t) ⟨zero_le, htT⟩)]
   simp only [Ha, heq]
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

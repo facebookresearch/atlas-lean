@@ -17,15 +17,17 @@ public import MathlibExt.Probability.Process.ReactionTimeChangeUniqueness
 open MeasureTheory Set
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
 
-/-- **Rectangle determinacy for integer time changes.** Consider two reaction paths satisfying the
-same time-change equations, with the same integer initial state, integer jumps and rates. Suppose
-that their counting drivers agree up to specified operational bounds, one per driver. If one
-path's clock readings stay within those bounds through the given physical horizon, the paths agree
-throughout that horizon; in particular the other path reaches the same clock readings.
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
-Source: derived here by using the common drivers below the rectangle and pathwise uniqueness. -/
+-- Rectangle determinacy for integer time changes. Consider two reaction paths satisfying the same
+-- time-change equations, with the same integer initial state, integer jumps and rates. Suppose
+-- that their counting drivers agree up to specified operational bounds, one per driver. If one
+-- path's clock readings stay within those bounds through the given physical horizon, the paths
+-- agree throughout that horizon; in particular the other path reaches the same clock readings.
+--
+-- Source: derived here by using the common drivers below the rectangle and pathwise uniqueness.
 theorem reaction_paths_agree_within_clock_budget {ι : Type*} [Fintype ι] {d : ℕ}
     (X Y : ℝ≥0 → Fin d → ℝ) (x₀ : Fin d → ℤ) (T : ℝ≥0) (N M : ι → ℝ≥0 → ℕ)
     (rate : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ) (u : ι → ℝ≥0)
@@ -47,12 +49,12 @@ theorem reaction_paths_agree_within_clock_budget {ι : Type*} [Fintype ι] {d : 
   rw [hX t ht]
   simp only [he]
 
-/-- **A reaction clock budget depends only on the stopped drivers.** Two right-continuous integer
-reaction paths with common rates and initial state, whose drivers agree up to a vector of
-operational bounds, either both respect that budget at the physical horizon or both exceed it.
-This uses integrability of the reaction rates along both paths on the horizon.
-
-Source: derived here by applying rectangle determinacy in both directions. -/
+-- A reaction clock budget depends only on the stopped drivers. Two right-continuous integer
+-- reaction paths with common rates and initial state, whose drivers agree up to a vector of
+-- operational bounds, either both respect that budget at the physical horizon or both exceed it.
+-- This uses integrability of the reaction rates along both paths on the horizon.
+--
+-- Source: derived here by applying rectangle determinacy in both directions.
 theorem reaction_clock_budget_iff {ι : Type*} [Fintype ι] {d : ℕ}
     (X Y : ℝ≥0 → Fin d → ℝ) (x₀ : Fin d → ℤ) (T : ℝ≥0) (N M : ι → ℝ≥0 → ℕ)
     (rate : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ) (u : ι → ℝ≥0)
@@ -79,4 +81,4 @@ theorem reaction_clock_budget_iff {ι : Type*} [Fintype ι] {d : ℕ}
       hRY hRX hIY (fun i ↦ (hNm i).symm) hY hX h).symm]
     exact h i
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

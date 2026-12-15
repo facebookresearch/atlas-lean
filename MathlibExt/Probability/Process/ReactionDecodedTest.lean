@@ -18,11 +18,13 @@ public import MathlibExt.Probability.Process.RealObservationLimit
 open MeasureTheory Filter Set Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory ReactionGrid
 
-/-- Evaluate the local path at a time using the cell containing that time. -/
+-- Evaluate the local path at a time using the cell containing that time.
 noncomputable def decodeLocalEval {d R : ℕ} (r : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) {s : ℕ → ℝ≥0} (hs : IsPartition s) (t : ℝ≥0)
     (data : LocalDriverData d R) : Fin d → ℝ :=
@@ -61,7 +63,7 @@ lemma decodeLocalEval_eq_inCell {d R : ℕ} (r : Fin R → (Fin d → ℝ) → �
   · rw [h]
   · exact (adj m l h ht hl).symm
 
-/-- The càdlàg path reconstructed from the local data's evaluations on the finite grid. -/
+-- The càdlàg path reconstructed from the local data's evaluations on the finite grid.
 noncomputable def decodedLocalGrid {d R : ℕ} (r : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) {s : ℕ → ℝ≥0} (hs : IsPartition s) (n : ℕ)
     (data : LocalDriverData d R) : ReactionPath d :=
@@ -81,7 +83,7 @@ lemma measurable_decodedLocalGridTest {d R : ℕ} (r r' : Fin R → (Fin d → �
   exact (hf.comp ((continuous_fromSamples (d := d) n).prodMap (continuous_fromSamples n)))
     |>.measurable.comp (hA.prodMk hB)
 
-/-- The limit of the grid tests when it exists, and zero on inputs where it does not. -/
+-- The limit of the grid tests when it exists, and zero on inputs where it does not.
 noncomputable def decodedLocalTest {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) {s : ℕ → ℝ≥0} (hs : IsPartition s)
     (f : ReactionPath d × ReactionPath d → ℝ) : LocalDriverData d R → ℝ :=
@@ -94,10 +96,18 @@ lemma measurable_decodedLocalTest {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) 
     Measurable (decodedLocalTest r r' ζ hs f) :=
   measurable_realObservationLimit fun n ↦ measurable_decodedLocalGridTest r r' ζ hs n hf
 
-/-- **Local path tests recovered on the original input law.** On the given local coupling,
-the decoded grid tests converge to the actual whole-path pair test, almost surely.
+end ProbabilityTheory.ReactionTimeChange
 
-Source: derived here from input decoding and product-J1 convergence of lattice grid paths. -/
+namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
+
+open ProbabilityTheory ReactionGrid
+
+-- Local path tests recovered on the original input law. On the given local coupling, the decoded
+-- grid tests converge to the actual whole-path pair test, almost surely.
+--
+-- Source: derived here from input decoding and product-J1 convergence of lattice grid paths.
 theorem IsLocalCRPCoupling.ae_tendsto_decodedLocalGridTest {Ω : Type*}
     [MeasurableSpace Ω] {P : Measure Ω} {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
     {r r' : Fin R → (Fin d → ℝ) → ℝ≥0} {s : ℕ → ℝ≥0} {X Z : Ω → ReactionPath d}
@@ -124,11 +134,11 @@ theorem IsLocalCRPCoupling.ae_tendsto_decodedLocalGridTest {Ω : Type*}
   exact (hf.tendsto (X ω, Z ω)).comp (tendsto_pair_of_j1
     (j1Converges_grid_approximation (X ω) hlat.1) (j1Converges_grid_approximation (Z ω) hlat.2))
 
-/-- **Transferring a whole-path test by the local input law.** On any other probability space
-with that same input law, the measurable decoded test has the same integral as the original
-local path test. This does not require a measurability assumption on the whole path product.
-
-Source: derived here by transporting the measurable scalar limit of the finite grid tests. -/
+-- Transferring a whole-path test by the local input law. On any other probability space with that
+-- same input law, the measurable decoded test has the same integral as the original local path
+-- test. This does not require a measurability assumption on the whole path product.
+--
+-- Source: derived here by transporting the measurable scalar limit of the finite grid tests.
 theorem IsLocalCRPCoupling.integral_decodedLocalTest_of_same_input {Ω Ω' : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω} {Q : Measure Ω'}
     {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}
@@ -145,9 +155,9 @@ theorem IsLocalCRPCoupling.integral_decodedLocalTest_of_same_input {Ω Ω' : Typ
   exact (integral_congr_ae hEq).trans
     ((hl.comp (measurable_decodedLocalTest r r' ζ hs hf)).integral_eq)
 
-/-- **Grid tests also converge after transferring the input law.**
-
-Source: derived here by transporting the measurable Cauchy event of the decoded observations. -/
+-- Grid tests also converge after transferring the input law.
+--
+-- Source: derived here by transporting the measurable Cauchy event of the decoded observations.
 theorem IsLocalCRPCoupling.ae_tendsto_decodedLocalGridTest_of_same_input {Ω Ω' : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ω'] {P : Measure Ω} {Q : Measure Ω'}
     {d R : ℕ} {I : Ω → Fin d → ℤ} {ζ : Fin R → Fin d → ℤ}

@@ -65,16 +65,26 @@ lemma J1Converges.tendsto {d : ℕ} {u : ℕ → ReactionPath d} {x : ReactionPa
       {U | ∀ u x, J1Converges d u x → x ∈ U → ∀ᶠ n in atTop, u n ∈ U}) x)
   exact TopologicalSpace.tendsto_nhds_generateFrom_iff.mpr (fun _ hU hx ↦ hU _ _ h hx)
 
+end WantedExt.Biology.LocalCommonReactionPathWanted
+
+namespace ProbabilityTheory.ReactionTimeChange
+
+open Filter MeasureTheory Set Topology
+open WantedExt.Biology.LocalCommonReactionPathWanted
+open scoped NNReal Topology
+
 -- The product topology uses separate changes of time, one for each vector path.
 lemma tendsto_pair_of_j1 {d : ℕ} {u v : ℕ → ReactionPath d} {x y : ReactionPath d}
     (hu : J1Converges d u x) (hv : J1Converges d v y) :
     Tendsto (fun n ↦ (u n, v n)) atTop (𝓝 (x, y)) :=
   hu.tendsto.prodMk_nhds hv.tendsto
 
-/-- **Convergence by exact retiming.** On each positive horizon where the limit path is continuous
-at the right endpoint, suppose that eventually an increasing bijection of the horizon identifies
-the paths pointwise and moves every time by at most $e_n$. If $e_n\to 0$, the paths converge in
-the sequential J1 criterion.
+/-- **Convergence by exact retiming.** Let $X_n,X$ be $\mathbb R^d$-valued càdlàg paths on
+the nonnegative half-line, and let $e_n\to 0$ be real. For every $T>0$ at which $X$ is
+continuous, assume that for all sufficiently large $n$ there is an increasing bijection
+$\gamma_n:[0,T]\to[0,T]$ such that $|\gamma_n(t)-t|\leq e_n$ and
+$X_n(\gamma_n(t))=X(t)$ for every $t\in[0,T]$. Then $X_n$ converges to $X$ in the
+sequential J1 criterion.
 
 Source: derived here by taking zero spatial error in the J1 criterion. -/
 theorem j1Converges_of_exact_retiming {d : ℕ} {u : ℕ → ReactionPath d} {x : ReactionPath d}
@@ -90,13 +100,13 @@ theorem j1Converges_of_exact_retiming {d : ℕ} {u : ℕ → ReactionPath d} {x 
   rw [hp, dist_self]
   exact hε
 
-/-- **Bounded path tests under almost-sure componentwise J1 convergence.** On a common probability
-space, let two measurable paths in $\mathbb R^d$ converge almost surely in the sequential J1
-criterion, separately in each component. Assume the product σ-algebra contains its open sets.
-The expected value of every bounded continuous real test of the pair converges to its expected
-value on the limiting pair.
-
-Source: derived here by continuity in the product topology and dominated convergence. -/
+-- Bounded path tests under almost-sure componentwise J1 convergence. On a common probability
+-- space, let two measurable paths in $\mathbb R^d$ converge almost surely in the sequential J1
+-- criterion, separately in each component. Assume the product σ-algebra contains its open sets.
+-- The expected value of every bounded continuous real test of the pair converges to its expected
+-- value on the limiting pair.
+--
+-- Source: derived here by continuity in the product topology and dominated convergence.
 theorem tendsto_integral_of_ae_componentwise_j1 {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ}
     [OpensMeasurableSpace (ReactionPath d × ReactionPath d)]
@@ -114,4 +124,4 @@ theorem tendsto_integral_of_ae_componentwise_j1 {Ω : Type*} [MeasurableSpace Ω
   · filter_upwards [h] with ω hω
     exact (hf.tendsto (x ω, y ω)).comp (tendsto_pair_of_j1 hω.1 hω.2)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

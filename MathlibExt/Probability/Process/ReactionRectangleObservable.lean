@@ -20,17 +20,19 @@ public import MathlibExt.Probability.Process.ReactionClockSimulationPath
 open Set Filter MeasureTheory Topology
 open scoped NNReal Topology MeasureTheory BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonProcess PoissonStoppingLine ReactionFrozenStep
 
-/-- **Computing a clock budget from the stopped counting paths.** For a right-continuous
-solution of the integer time-change equations, whether its operational readings at a fixed
-physical horizon are below prescribed bounds can be decided by simulating only the stopped
-counting paths and initial state. A finite number of simulation steps suffices: one more
-than the sum of the counts at the operational bounds.
-
-Source: derived here by applying time-change uniqueness to the bounded-driver simulation. -/
+-- Computing a clock budget from the stopped counting paths. For a right-continuous solution of
+-- the integer time-change equations, whether its operational readings at a fixed physical horizon
+-- are below prescribed bounds can be decided by simulating only the stopped counting paths and
+-- initial state. A finite number of simulation steps suffices: one more than the sum of the
+-- counts at the operational bounds.
+--
+-- Source: derived here by applying time-change uniqueness to the bounded-driver simulation.
 theorem clock_budget_and_state_simulate_stopped {ι : Type*} [Fintype ι] {d : ℕ}
     (w : ι → ℝ≥0 → ℕ) (r : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ)
     (x₀ : Fin d → ℤ) (T : ℝ≥0) (u : ι → ℝ≥0) (X : ℝ≥0 → Fin d → ℝ)
@@ -81,11 +83,11 @@ theorem clock_budget_and_state_simulate_stopped {ι : Type*} [Fintype ι] {d : �
       intensityClock_congr_Ioo zero_le (fun t ht ↦ congrArg (r i) (heq ⟨ht.1.le, ht.2.le⟩))
     exact hh.trans (hYread i)
 
-/-- State, accumulated clock readings, and the count observations through those readings. -/
+-- State, accumulated clock readings, and the count observations through those readings.
 abbrev ReactionReadings (ι : Type*) (d : ℕ) :=
   (Fin d → ℝ) × (ι → ℝ≥0) × (ι → ℝ≥0 → ℕ)
 
-/-- Initial input and all observations made by a reaction equation up to physical time `T`. -/
+-- Initial input and all observations made by a reaction equation up to physical time `T`.
 noncomputable def observedReactionHistory {ι Ω : Type*} {d : ℕ}
     (N : ι → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X : Ω → ℝ≥0 → Fin d → ℝ)
     (r : ι → (Fin d → ℝ) → ℝ≥0) (T : ℝ≥0) (ω : Ω) :
@@ -94,12 +96,12 @@ noncomputable def observedReactionHistory {ι Ω : Type*} {d : ℕ}
     let clock (i : ι) := intensityClock (r i ∘ X ω) 0 t.val
     (X ω t.val, clock, fun i v ↦ PoissonProcess.readAt (fun s ↦ N i s ω, min (clock i) v)))
 
-/-- **A reaction clock rectangle and its full observed history are measurable up to null sets.**
-Intersect an event of the state, clock, and count history through a physical horizon with the
-condition that all clocks are within prescribed bounds. The intersection agrees almost surely
-with an event measurable from the initial state and the drivers stopped at those bounds.
-
-Source: derived here by computing the historical configurations by finite stopped simulations. -/
+-- A reaction clock rectangle and its full observed history are measurable up to null sets.
+-- Intersect an event of the state, clock, and count history through a physical horizon with the
+-- condition that all clocks are within prescribed bounds. The intersection agrees almost surely
+-- with an event measurable from the initial state and the drivers stopped at those bounds.
+--
+-- Source: derived here by computing the historical configurations by finite stopped simulations.
 theorem ae_rectangle_and_history_observable {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {P : Measure Ω} {d : ℕ} (N : ι → ℝ≥0 → Ω → ℕ) (r : ι → (Fin d → ℝ) → ℝ≥0)
     (ζ : ι → Fin d → ℤ)
@@ -196,4 +198,4 @@ theorem ae_rectangle_and_history_observable {ι Ω : Type*} [Fintype ι] [Measur
     rw [heq hB]
     exact hC'
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

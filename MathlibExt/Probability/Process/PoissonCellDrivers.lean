@@ -41,8 +41,8 @@ private lemma indepFun_grouped {Ω ι κ E : Type*} [MeasurableSpace Ω] [Measur
   exact (iIndepFun_iff_hasLaw_pi_pi (fun i ↦
     (measurePreserving_eval (fun j ↦ Measure.pi (μ j)) i).hasLaw.comp h')).mpr h'
 
-/-- From the common split clock and the residual clock of the faster component, construct
-one common reaction path with a switch at the smaller frozen rate times the cell length. -/
+-- From the common split clock and the residual clock of the faster component, construct one
+-- common reaction path with a switch at the smaller frozen rate times the cell length.
 noncomputable def commonCellDrivers {ι : Type*} (a b : ι → ℝ≥0) (Δ : ℝ≥0)
     (w : Fin 3 × ι → ℝ≥0 → ℕ) (k : ι) : ℝ≥0 → ℕ :=
   appendCount (min (a k) (b k) * Δ) (w (0, k), w (if b k ≤ a k then 1 else 2, k))
@@ -54,12 +54,12 @@ lemma measurable_commonCellDrivers {ι : Type*} (a b : ι → ℝ≥0) (Δ : ℝ
   exact (measurable_appendCount _).comp
     ((measurable_pi_apply (0, k)).prodMk (measurable_pi_apply (if b k ≤ a k then 1 else 2, k)))
 
-/-- **Correct driver law for a common reaction cell sampled from a split block.** For fixed
-starting rates, concatenate each common driver with the independent residual driver on the
-faster side. The resulting common paths have the independent unit Poisson path law across
-reactions, with no restriction on which side is faster or whether their rates coincide.
-
-Source: derived here by concatenating independent Poisson paths reaction by reaction. -/
+-- Correct driver law for a common reaction cell sampled from a split block. For fixed starting
+-- rates, concatenate each common driver with the independent residual driver on the faster side.
+-- The resulting common paths have the independent unit Poisson path law across reactions, with no
+-- restriction on which side is faster or whether their rates coincide.
+--
+-- Source: derived here by concatenating independent Poisson paths reaction by reaction.
 theorem hasLaw_commonCellDrivers {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
     {P : Measure Ω} [IsProbabilityMeasure P] {N : Fin 3 × ι → ℝ≥0 → Ω → ℕ}
     (hN : ∀ i, IsPoissonProcess (N i) 1 P) (hm : ∀ i t, Measurable (N i t))
@@ -80,11 +80,12 @@ theorem hasLaw_commonCellDrivers {Ω ι : Type*} [MeasurableSpace Ω] [Fintype �
   exact hasLaw_appendCount (hN (0, k)) (hN (side k, k)) (hm (0, k)) (hm (side k, k))
     (hi.indepFun hne) _
 
-/-- **The frozen common and split counts agree.** With the local driver assembled by
-`commonCellDrivers`, each component has exactly the same frozen count as the sum of its common
-and residual split counts. This holds also when the frozen rates tie or the cell has length zero.
-
-Source: derived here by evaluating on the two sides of the splice. -/
+-- The frozen common and split counts agree. With the local driver assembled by
+-- `commonCellDrivers`, each component has exactly the same frozen count as the sum of its common
+-- and residual split counts. This holds also when the frozen rates tie or the cell has length
+-- zero.
+--
+-- Source: derived here by evaluating on the two sides of the splice.
 theorem commonCellDrivers_frozen_counts {ι : Type*} (a b : ι → ℝ≥0) (Δ : ℝ≥0)
     (w : Fin 3 × ι → ℝ≥0 → ℕ) (h0 : ∀ i, w i 0 = 0) (k : ι) :
     let c := min (a k) (b k)
@@ -101,11 +102,11 @@ theorem commonCellDrivers_frozen_counts {ι : Type*} (a b : ι → ℝ≥0) (Δ 
     refine ⟨(appendCount_at_common_and_larger (w (0, k)) (w (2, k)) hle).1, ?_⟩
     rw [appendCount_at_larger _ _ (h0 _) hle, tsub_mul]
 
-/-- **A shared cell's envelope is bounded by the split block's envelope.** On a fixed common
-cap `u` no smaller than any splice point, the number of events observed by the new common
-paths is at most the total number in the three split paths per reaction at that cap.
-
-Source: derived here by bounding the two pieces of each concatenated path by the full cap. -/
+-- A shared cell's envelope is bounded by the split block's envelope. On a fixed common cap `u` no
+-- smaller than any splice point, the number of events observed by the new common paths is at most
+-- the total number in the three split paths per reaction at that cap.
+--
+-- Source: derived here by bounding the two pieces of each concatenated path by the full cap.
 theorem commonCellDrivers_sum_le {ι : Type*} [Fintype ι] (a b : ι → ℝ≥0) (Δ u : ℝ≥0)
     (w : Fin 3 × ι → ℝ≥0 → ℕ) (hm : ∀ i, Monotone (w i))
     (hcap : ∀ k, min (a k) (b k) * Δ ≤ u) :

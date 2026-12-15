@@ -18,9 +18,9 @@ import Mathlib.Topology.Order.LeftRightNhds
 open Set Filter Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
 
-/-- The step time can also be specified on a constant cell by taking its right endpoint. -/
+-- The step time can also be specified on a constant cell by taking its right endpoint.
 lemma HasAtMostOneStep.exists_stepTime {E : Type*} {a b : ℝ≥0} {X : ℝ≥0 → E}
     (h : HasAtMostOneStep a b X) (hab : a < b) :
     ∃ u ∈ Ioc a b, ∀ t ∈ Icc a b, X t = if t < u then X a else X b := by
@@ -30,7 +30,7 @@ lemma HasAtMostOneStep.exists_stepTime {E : Type*} {a b : ℝ≥0} {X : ℝ≥0 
     simp
   · exact h
 
-/-- Read the initial value, then update to each reached active cell's right endpoint. -/
+-- Read the initial value, then update to each reached active cell's right endpoint.
 noncomputable def readStepPrefix {E : Type*} (s : ℕ → ℝ≥0) (X : ℝ≥0 → E)
     (u : ℕ → ℝ≥0) (t : ℝ≥0) : ℕ → E
   | 0 => X (s 0)
@@ -81,11 +81,11 @@ lemma eq_readStepPrefix {E : Type*} (s : ℕ → ℝ≥0) (X : ℝ≥0 → E) (u
         · simp [h, hprev, ht₀, ht₀.not_ge]
         · simp [h, ht₀, le_of_not_gt ht₀]
 
-/-- **Equal step flags give equal states.** For two paths on matching cells, the value at a
-point is determined by which active cells have already made their step. The two time arguments
-need not belong to the same cell.
-
-Source: derived here by comparing the ordered prefix updates. -/
+-- Equal step flags give equal states. For two paths on matching cells, the value at a point is
+-- determined by which active cells have already made their step. The two time arguments need not
+-- belong to the same cell.
+--
+-- Source: derived here by comparing the ordered prefix updates.
 theorem eq_of_matching_step_flags {E : Type*} (s : ℕ → ℝ≥0) (X Y : ℝ≥0 → E)
     (u v : ℕ → ℝ≥0) (hs : Monotone s) {K : ℕ} (h : ∀ m ≤ K, X (s m) = Y (s m))
     (hu : ∀ m < K, u m ∈ Ioc (s m) (s (m + 1))) (hv : ∀ m < K, v m ∈ Ioc (s m) (s (m + 1)))
@@ -126,4 +126,4 @@ lemma not_continuousAt_stepTime {d : ℕ} {X : ℝ≥0 → Fin d → ℝ} {a b t
   have hh := tendsto_nhds_unique hc.continuousWithinAt (tendsto_const_nhds.congr' he.symm)
   exact h (hh.symm.trans hAt)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

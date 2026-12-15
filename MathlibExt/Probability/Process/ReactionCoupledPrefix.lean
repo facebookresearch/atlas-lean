@@ -20,18 +20,20 @@ public import MathlibExt.Probability.Process.ReactionPaddedCellIdentity
 open MeasureTheory Set Filter
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonProcess
 
-/-- Two functions match the endpoints of each cell in the prefix and each makes at most one
-step in that cell. Their step times can differ, including at right endpoints. -/
+-- Two functions match the endpoints of each cell in the prefix and each makes at most one step in
+-- that cell. Their step times can differ, including at right endpoints.
 def MatchedStepPrefix {E : Type*} (s : ℕ → ℝ≥0) (K : ℕ) (X Y : ℝ≥0 → E) : Prop :=
   (∀ m ≤ K, X (s m) = Y (s m)) ∧
     ∀ m < K, HasAtMostOneStep (s m) (s (m + 1)) X ∧ HasAtMostOneStep (s m) (s (m + 1)) Y
 
-/-- The common rate envelope needed at a split boundary, including the one-jump neighbours of
-both local endpoints and the joint endpoint. -/
+-- The common rate envelope needed at a split boundary, including the one-jump neighbours of both
+-- local endpoints and the joint endpoint.
 def HasCellRateEnvelope {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥0)
     (ζ : Fin R → Fin d → ℤ) (x z : Fin d → ℤ) (M : ℝ≥0) : Prop :=
   RatesBoundAtNeighbours (fun i a ↦ r i (integerVector d a)) ζ x M ∧
@@ -39,12 +41,12 @@ def HasCellRateEnvelope {d R : ℕ} (r r' : Fin R → (Fin d → ℝ) → ℝ≥
     RatesBoundAtNeighbours (fun i a ↦ jointSplitRate r r' i (integerVector (d + d) a))
       (jointSplitJump ζ) (jointState x z) M
 
-/-- **A good prefix matches the split and local paths cell by cell.** Keep the original split
-path and use the common blocks constructed from it. If each cell of the prefix has at most one
-firing in its local envelope, the two decoded local paths match the split endpoints and step
-at most once per cell. The rates only need to be bounded at the specified neighbourhoods.
-
-Source: derived here by endpoint induction using the deterministic one-event cell comparison. -/
+-- A good prefix matches the split and local paths cell by cell. Keep the original split path and
+-- use the common blocks constructed from it. If each cell of the prefix has at most one firing in
+-- its local envelope, the two decoded local paths match the split endpoints and step at most once
+-- per cell. The rates only need to be bounded at the specified neighbourhoods.
+--
+-- Source: derived here by endpoint induction using the deterministic one-event cell comparison.
 theorem matches_commonBlocks_of_good_prefix {Ω : Type*} {d R : ℕ}
     (N : Fin 3 × Fin R → ℝ≥0 → Ω → ℕ) (I : Ω → Fin d → ℤ) (X Z : Ω → ReactionPath d)
     (r r' : Fin R → (Fin d → ℝ) → ℝ≥0) (ζ : Fin R → Fin d → ℤ)
@@ -190,4 +192,4 @@ theorem matches_commonBlocks_of_good_prefix {Ω : Type*} {d R : ℕ}
     change _ = integerVector d (decodeReactionState r' ζ t (z m, C m p))
     rw [hc]
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

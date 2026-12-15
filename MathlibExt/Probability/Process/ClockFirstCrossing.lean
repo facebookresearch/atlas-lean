@@ -47,10 +47,12 @@ theorem clock_threshold_iff_mul {c : ℝ≥0 → ℝ≥0} {T a b : ℝ≥0}
     have he := hlinear T hT (fun s hs ↦ (hm ⟨hs.1, hs.2.le⟩ hT hs.2.le).trans_lt hfail)
     exact hfail.not_ge (he.symm ▸ h)
 
-/-- **First crossing among finitely many clocks.** Suppose the continuous, nondecreasing
-clocks on `[0,T]` agree with nondecreasing reference clocks until the first threshold,
-including its crossing time. At least one reaches its threshold by `T` exactly when a
-reference clock does. The clock values may lie in any ordered space with closed order.
+/-- **First crossing among finitely many clocks.** Let $T\geq 0$ and let $i$ range over a
+finite set. The clocks $c_i$ on $[0,T]$ are continuous and nondecreasing, the reference
+clocks $g_i$ are nondecreasing on $[0,\infty)$, and each has a threshold $b_i$. All values
+lie in a linearly ordered topological space with closed order. Assume $c_i(t)=g_i(t)$ for
+every $i$ whenever $t\in[0,T]$ and $c_j(s)<b_j$ for all $j$ and all $0\leq s<t$.
+Then some $c_i(T)$ is at least $b_i$ if and only if some $g_i(T)$ is at least $b_i$.
 
 Source: derived here by taking the least point of the finite union of the crossing sets. -/
 theorem exists_clock_threshold_iff_exists_reference {ι C : Type*} [Finite ι]
@@ -84,9 +86,11 @@ theorem exists_clock_threshold_iff_exists_reference {ι C : Type*} [Finite ι]
       (fun s hs j ↦ ((hm j) ⟨hs.1, hs.2.le⟩ hT hs.2.le).trans_lt (hfail j)) i
     exact (hfail i).not_ge (hl.symm ▸ hi)
 
-/-- **First crossing among finitely many constant-rate clocks.** Up to the first crossing,
-clock `i` runs at the constant rate `a i`. Some actual clock reaches its threshold by `T`
-exactly when some constant-rate clock does.
+/-- **First crossing among finitely many constant-rate clocks.** Let $T\geq 0$ and
+let $(c_i)_i$ be a finite family of continuous, nondecreasing nonnegative clocks on $[0,T]$,
+with rates $a_i\geq 0$ and thresholds $b_i\geq 0$. If $c_i(t)=a_it$ for every $i$ whenever
+$t\in[0,T]$ and $c_j(s)<b_j$ for every $j$ and every $s\in[0,t)$, then some $c_i(T)\geq b_i$
+if and only if some $a_iT\geq b_i$.
 
 Source: derived here from comparison with monotone reference clocks. -/
 theorem exists_clock_threshold_iff_exists_mul {ι : Type*} [Finite ι]

@@ -20,6 +20,8 @@ open scoped NNReal BigOperators
 
 namespace WantedExt.Biology.LocalCommonReactionPathWanted
 
+open ProbabilityTheory.ReactionTimeChange
+
 lemma IsPartition.exists_mem_cell {s : ℕ → ℝ≥0} (hs : IsPartition s) (t : ℝ≥0) :
     ∃ m, t ∈ Icc (s m) (s (m + 1)) := by
   classical

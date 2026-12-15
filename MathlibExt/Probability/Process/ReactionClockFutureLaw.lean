@@ -18,15 +18,17 @@ public import MathlibExt.Probability.Process.ReactionRectangleObservable
 open MeasureTheory Set Filter
 open scoped NNReal BigOperators MeasureTheory
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonStoppingLine
 
-/-- **Measurability of the observed reaction history.** Its initial input, state evaluations,
-clock readings, and stopped count-path evaluations are all measurable.
-
-Source: derived here using jointly measurable evaluation of the state and measurable
-right-hand evaluations of the drivers. -/
+-- Measurability of the observed reaction history. Its initial input, state evaluations, clock
+-- readings, and stopped count-path evaluations are all measurable.
+--
+-- Source: derived here using jointly measurable evaluation of the state and measurable right-hand
+-- evaluations of the drivers.
 theorem measurable_observedReactionHistory {ι Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     {N : ι → ℝ≥0 → Ω → ℕ} (hm : ∀ i t, Measurable (N i t))
     {I : Ω → Fin d → ℤ} (hI : Measurable I)
@@ -45,13 +47,22 @@ theorem measurable_observedReactionHistory {ι Ω : Type*} [MeasurableSpace Ω] 
   exact PoissonProcess.measurable_readAt.comp
     ((Measurable.of_eval (hm i)).prodMk ((hτ i).min measurable_const))
 
-/-- **The joint law after an actual reaction clock cut.** At a fixed physical time, restart
-each driver of an integer time-change solution at its own accumulated clock reading. These
-shifted future paths have their original joint product law, independent of the initial state,
-physical state history, accumulated clock readings and stopped count paths through the cut.
+/-- **Joint Poisson future at the accumulated reaction clocks.** On a probability space,
+let $(N_i)_i$ be finitely many mutually independent unit-rate Poisson count paths, with
+measurable evaluations and almost surely right-continuous paths. A measurable initial state
+$I\in\mathbb Z^d$ is independent of the full driver array. Fix $T\geq 0$, measurable rates
+$r_i:\mathbb R^d\to[0,\infty)$, and increments $\zeta_i\in\mathbb Z^d$. Suppose $X$ is
+jointly measurable in sample and time, is almost surely right-continuous, and almost surely
+has integrable rates along its trajectory on $[0,T]$. Define
+$c_i(u)=\int_0^u r_i(X(v))\,dv$, and suppose almost surely at every $u\in[0,T]$,
+$X(u)=I+\sum_i N_i(c_i(u))\zeta_i$.
 
-Source: derived here by observing each rectangle condition in the corresponding stopped paths
-and applying the almost-sure rectangular stopping-line law. -/
+The shifted counts $N_i(c_i(T)+t)-N_i(c_i(T))$ for $t\geq 0$ have the product of the
+original count-path laws. They are independent of the joint observations of $I$ and, at
+each $u\in[0,T]$, $X(u)$, all $c_i(u)$, and all $N_i(\min(c_i(u),v))$ for $v\geq 0$.
+These arrays carry their evaluation sigma-algebras; count differences use truncated subtraction.
+
+Source: derived here from the rectangular Poisson future law. -/
 theorem hasLaw_future_at_reaction_clocks {ι Ω : Type*} [Fintype ι] [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {d : ℕ} {N : ι → ℝ≥0 → Ω → ℕ}
     (hN : ∀ i, IsPoissonProcess (N i) 1 P) (hm : ∀ i t, Measurable (N i t))
@@ -97,4 +108,4 @@ theorem hasLaw_future_at_reaction_clocks {ι Ω : Type*} [Fintype ι] [Measurabl
   rw [hA']
   exact (hfactor C hC).2 A hA
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

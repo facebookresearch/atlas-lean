@@ -19,7 +19,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 open MeasureTheory Set
 open scoped NNReal
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 private lemma coe_add_toNNReal_shift (s : ℝ≥0) {v : ℝ} (hv : 0 ≤ v) :
     ((s : ℝ) + v).toNNReal = s + v.toNNReal := by
@@ -36,8 +38,10 @@ lemma isRightContinuous_reaction_shift {E : Type*} [TopologicalSpace E] {X : ℝ
     change s + t < s + u
     exact add_lt_add_right hu s)
 
-/-- **Translation of an integrated reaction clock.** Running the rate `a (s + t)` from
-zero through `t` gives the same clock increment as running `a` on `(s, s+t]`.
+/-- **Translation of an integrated nonnegative rate.** For $a:[0,\infty)\to[0,\infty)$
+and $s,t\geq 0$, the integral of $v\mapsto a(s+v)$ on $(0,t]$ is equal to the integral of
+$a$ on $(s,s+t]$. Both integrals are Lebesgue integrals with value zero when the integrand
+is not integrable.
 
 Source: derived here by translating the interval integral. -/
 theorem intensityClock_translate (a : ℝ≥0 → ℝ≥0) (s t : ℝ≥0) :
@@ -57,9 +61,12 @@ theorem intensityClock_translate (a : ℝ≥0 → ℝ≥0) (s t : ℝ≥0) :
     ← intervalIntegral.integral_of_le hst, h]
   rw [intervalIntegral.integral_comp_add_left, add_zero, NNReal.coe_add]
 
-/-- **Clock finiteness is preserved by shifting a physical interval.**
+/-- **Integrability of a translated nonnegative rate.**
+Let $a:[0,\infty)\to[0,\infty)$ and $s,t\geq 0$. If $a$, viewed as a real-valued function,
+is Lebesgue integrable on $[s,s+t]$, then $v\mapsto a(s+v)$ is Lebesgue integrable on $[0,t]$.
+Both intervals are closed, and $t=0$ is allowed.
 
-Source: derived here by translation of the interval on which the rate is integrable. -/
+Source: derived here by translation of the interval integral. -/
 theorem integrableOn_reaction_shift (a : ℝ≥0 → ℝ≥0) (s t : ℝ≥0)
     (h : IntegrableOn (fun v : ℝ ↦ (a v.toNNReal : ℝ)) (Icc (s : ℝ) (↑(s + t) : ℝ))) :
     IntegrableOn (fun v : ℝ ↦ (a (s + v.toNNReal) : ℝ)) (Icc (0 : ℝ) (t : ℝ)) := by
@@ -78,4 +85,4 @@ theorem integrableOn_reaction_shift (a : ℝ≥0 → ℝ≥0) (s t : ℝ≥0)
   rw [integrableOn_Icc_iff_integrableOn_Ioc]
   exact (intervalIntegrable_iff_integrableOn_Ioc_of_le h0).mp hf
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

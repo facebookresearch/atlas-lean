@@ -19,7 +19,9 @@ import Mathlib.Tactic.Linarith
 open Set Filter Topology
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 -- Take the infimum of disagreement times and use right continuity to exclude a new disagreement.
 lemma eqOn_of_prefix_determines {E : Type*} [MetricSpace E] {T : ℝ≥0} {X Y : ℝ≥0 → E}
@@ -61,12 +63,13 @@ lemma eqOn_of_prefix_determines {E : Type*} [MetricSpace E] {T : ℝ≥0} {X Y :
   rw [ha, dist_self, Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg] at hfinal
   exact (hsep t ht.1 ht.2).not_gt hfinal
 
-/-- **Pathwise uniqueness under separated states.** Two right-continuous solutions of the same
-reaction time-change equation with the same initial state, rates, and counting drivers agree
-on the whole interval if differing states of the two paths are separated by a positive distance.
-
-Source: derived here since the integrated clocks at a first disagreement depend only on the
-preceding open interval, and right continuity and separation rule out accumulating disagreements. -/
+-- Pathwise uniqueness under separated states. Two right-continuous solutions of the same reaction
+-- time-change equation with the same initial state, rates, and counting drivers agree on the
+-- whole interval if differing states of the two paths are separated by a positive distance.
+--
+-- Source: derived here since the integrated clocks at a first disagreement depend only on the
+-- preceding open interval, and right continuity and separation rule out accumulating
+-- disagreements.
 theorem reaction_time_change_eqOn {ι E : Type*} [Fintype ι] [MetricSpace E] [AddCommMonoid E]
     (X Y : ℝ≥0 → E) (x₀ : E) (T : ℝ≥0) (N : ι → ℝ≥0 → ℕ)
     (rate : ι → E → ℝ≥0) (ζ : ι → E) (hRX : IsRightContinuous X) (hRY : IsRightContinuous Y)
@@ -97,10 +100,12 @@ lemma integerVector_eq_of_dist_lt_one {d : ℕ} {x y : Fin d → ℤ}
   have h' : (1 : ℝ) ≤ |((x j : ℤ) : ℝ) - ((y j : ℤ) : ℝ)| := by exact_mod_cast hc
   exact h'.not_gt hd
 
-/-- **Pathwise uniqueness for integer reaction jumps.** Consider real-vector reaction
-paths with a common integer initial state and integer reaction increments, driven by the
-same counting clocks and the same state-dependent rates. If both are right-continuous and
-satisfy the integrated time-change equations, they agree on the whole time interval.
+/-- **Pathwise uniqueness for integer reaction jumps.** Fix $T\geq 0$, an initial state
+$x_0\in\mathbb Z^d$, and finitely many count paths $N_i:[0,\infty)\to\mathbb N$, rates
+$r_i:\mathbb R^d\to[0,\infty)$, and jumps $\zeta_i\in\mathbb Z^d$. Suppose each of two
+right-continuous real-vector paths $X,Y$ satisfies, for $U=X,Y$ and every $t\in[0,T]$,
+$U(t)=x_0+\sum_iN_i(\int_{(0,t]}r_i(U(v))\,dv)\zeta_i$. Then $X=Y$ on $[0,T]$.
+The clock integral is read as zero when the integrand is not Lebesgue integrable.
 
 Source: derived here by pathwise uniqueness with the unit separation of the integer lattice. -/
 theorem reaction_time_change_eqOn_integer {ι : Type*} [Fintype ι] {d : ℕ}
@@ -132,12 +137,17 @@ theorem reaction_time_change_eqOn_integer {ι : Type*} [Fintype ι] {d : ℕ}
 -- Subtracting the value at the cut restarts the counting driver at zero.
 @[nolint docBlame] def shiftCount (N : ℝ≥0 → ℕ) (c : ℝ≥0) (v : ℝ≥0) : ℕ := N (c + v) - N c
 
-/-- **Shifting the random time-change equation at a physical cut.** Restart a solution from
-its state at time $s$. The time-change identity on $[s,t]$ uses each counting path shifted by
-its own accumulated clock at $s$, and counts only increments after that clock reading. This
-is a path identity; it does not assert independence or a law for the shifted drivers.
+/-- **Shifting the random time-change equation at a physical cut.** Let $E$ be a commutative
+additive monoid, and let $X:[0,\infty)\to E$ with initial input $x_0\in E$. For a finite
+family of nondecreasing counts $N_i:[0,\infty)\to\mathbb N$, rates $r_i:E\to[0,\infty)$,
+and increments $\zeta_i\in E$, write $c_i(a,b)=\int_{(a,b]} r_i(X(v))\,dv$.
+Suppose the rates along $X$ are Lebesgue integrable on $[0,t]$, where $0\leq s\leq t$.
+If $X(u)=x_0+\sum_iN_i(c_i(0,u))\zeta_i$ at both $u=s$ and $u=t$, then
+$X(t)=X(s)+\sum_i\widetilde N_i(c_i(s,t))\zeta_i$. Here
+$\widetilde N_i(v)=N_i(c_i(0,s)+v)-N_i(c_i(0,s))$ with truncated count subtraction, and
+multiplication by counts means repeated monoid addition.
 
-Source: derived here by additivity of the intensity clocks and subtraction of prior counts. -/
+Source: derived here from additivity of the intensity clocks. -/
 theorem reaction_time_change_after_cut {ι E : Type*} [Fintype ι] [AddCommMonoid E]
     (X : ℝ≥0 → E) (x₀ : E) {s t : ℝ≥0} (hst : s ≤ t) (N : ι → ℝ≥0 → ℕ)
     (rate : ι → E → ℝ≥0) (ζ : ι → E) (hN : ∀ i, Monotone (N i))
@@ -159,4 +169,4 @@ theorem reaction_time_change_after_cut {ι E : Type*} [Fintype ι] [AddCommMonoi
   intro i _
   rw [hn, add_nsmul]
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

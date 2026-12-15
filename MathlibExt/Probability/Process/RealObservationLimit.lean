@@ -22,7 +22,7 @@ open Filter Topology MeasureTheory Set
 
 namespace MeasureTheory
 
-/-- Take the limit when the observations form a Cauchy sequence, and return zero otherwise. -/
+-- Take the limit when the observations form a Cauchy sequence, and return zero otherwise.
 noncomputable def realObservationLimit {E : Type*} (g : ℕ → E → ℝ) (x : E) : ℝ := by
   classical
   exact if CauchySeq (fun n ↦ g n x) then limUnder atTop (fun n ↦ g n x) else 0
@@ -66,9 +66,12 @@ lemma measurableSet_realObservationCauchy {E : Type*} [MeasurableSpace E]
   exact MeasurableSet.iInter fun e ↦ MeasurableSet.iUnion fun n ↦
     MeasurableSet.iInter fun i ↦ MeasurableSet.iInter fun j ↦ hA e n i j
 
-/-- **The total limit of measurable real observations is measurable.**
+/-- **Measurability of the real pointwise limit with a fallback value.**
+Let $g_n:E\to\mathbb R$ be measurable on a measurable space $E$ for every $n\in\mathbb N$.
+The function equal to $\lim_n g_n(x)$ when $(g_n(x))_n$ is Cauchy and to $0$ otherwise is
+measurable on $E$. The limit in the Cauchy case is taken in the real numbers.
 
-Source: derived here by replacing the sequence by zero where the countable Cauchy test fails. -/
+Source: derived here from the countable Cauchy criterion and measurability of limits. -/
 theorem measurable_realObservationLimit {E : Type*} [MeasurableSpace E]
     {g : ℕ → E → ℝ} (hg : ∀ n, Measurable (g n)) : Measurable (realObservationLimit g) := by
   classical

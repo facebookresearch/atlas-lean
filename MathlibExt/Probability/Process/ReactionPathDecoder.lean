@@ -17,7 +17,9 @@ public import MathlibExt.Probability.Process.ReactionRectangleObservable
 open MeasureTheory Set
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonStoppingLine ReactionFrozenStep
 
@@ -60,8 +62,9 @@ private lemma measurableSet_fits {ι : Type*} [Fintype ι] {d : ℕ}
       (measurable_fst.comp (measurable_snd.comp (measurable_cappedConfiguration r ζ T n))))
     measurable_const
 
-/-- Evaluate the integer reaction state at a fixed time from the initial state and driver paths.
-Choose the first finite operational cap that suffices, returning the initial state if none does. -/
+-- Evaluate the integer reaction state at a fixed time from the initial state and driver paths.
+-- Choose the first finite operational cap that suffices, returning the initial state if none
+-- does.
 noncomputable def decodeReactionState {ι : Type*} [Fintype ι] {d : ℕ}
     (r : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ) (T : ℝ≥0)
     (data : (Fin d → ℤ) × (ι → ℝ≥0 → ℕ)) : Fin d → ℤ := by
@@ -120,12 +123,12 @@ lemma measurable_decodeReactionState {ι : Type*} [Fintype ι] {d : ℕ}
   rw [he]
   exact measurable_select_countable cut V hc hV
 
-/-- **Recovery of the state of an existing time-change solution.** Whenever a right-continuous
-integer reaction path satisfies its time-change equation on a compact interval with finite
-integrated clocks, the measurable evaluator returns its state at the end of the interval.
-This is a recovery statement; it does not require that all drivers admit global solutions.
-
-Source: derived here since some natural cap bounds all the actual clock readings. -/
+-- Recovery of the state of an existing time-change solution. Whenever a right-continuous integer
+-- reaction path satisfies its time-change equation on a compact interval with finite integrated
+-- clocks, the measurable evaluator returns its state at the end of the interval. This is a
+-- recovery statement; it does not require that all drivers admit global solutions.
+--
+-- Source: derived here since some natural cap bounds all the actual clock readings.
 theorem decodeReactionState_eq {ι : Type*} [Fintype ι] {d : ℕ}
     (w : ι → ℝ≥0 → ℕ) (r : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ)
     (x₀ : Fin d → ℤ) (T : ℝ≥0) (X : ℝ≥0 → Fin d → ℝ)
@@ -160,4 +163,4 @@ lemma decodeReactionState_zero {ι : Type*} [Fintype ι] {d : ℕ}
       simp [ht', intensityClock, hzero])
   exact integerVector_eq_of_dist_lt_one (by rw [hh, dist_self]; exact zero_lt_one)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

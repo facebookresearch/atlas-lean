@@ -21,7 +21,9 @@ public import MathlibExt.Probability.Process.ReactionPathDecoder
 open MeasureTheory Set Filter
 open scoped NNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory PoissonProcess ReactionFrozenStep
 
@@ -61,13 +63,15 @@ private lemma sum_jumps_eq_zero_or_one {ι E : Type*} [Fintype ι] [AddCommMonoi
   · refine Or.inl (Finset.sum_eq_zero fun i _ ↦ ?_)
     rw [Nat.eq_zero_of_not_pos (fun hn ↦ hp ⟨i, hn⟩), zero_nsmul]
 
-/-- **One-event cells do not need globally bounded rates.** For a finite family of right-continuous
-counting paths starting at zero, suppose their total count through the common cap `M * T` is at
-most one. Bound the rates only at the initial state and its one-jump neighbours by `M`. Then
-there is a time-change solution through `T` with clocks below the cap. Each of its values is
-the initial state or a one-jump neighbour, and the total number of consumed counts is at most one.
-
-Source: derived here by solving first with bounded drivers and proving the solution fits the cap. -/
+-- One-event cells do not need globally bounded rates. For a finite family of right-continuous
+-- counting paths starting at zero, suppose their total count through the common cap `M * T` is at
+-- most one. Bound the rates only at the initial state and its one-jump neighbours by `M`. Then
+-- there is a time-change solution through `T` with clocks below the cap. Each of its values is
+-- the initial state or a one-jump neighbour, and the total number of consumed counts is at most
+-- one.
+--
+-- Source: derived here by solving first with bounded drivers and proving the solution fits the
+-- cap.
 theorem exists_time_change_solution_oneEvent {ι E : Type*} [Fintype ι]
     [AddCommMonoid E] [TopologicalSpace E] (w : ι → ℝ≥0 → ℕ)
     (rate : ι → E → ℝ≥0) (ζ : ι → E) (x₀ : E) (T M : ℝ≥0)
@@ -111,12 +115,13 @@ theorem exists_time_change_solution_oneEvent {ι E : Type*} [Fintype ι]
   · exact ⟨fun i ↦ hReading i t ht,
       (Finset.sum_le_sum fun i _ ↦ hm i (hReading i t ht)).trans hbudget⟩
 
-/-- **An integer reaction path agrees with frozen rates on a one-event cell.** If the driving
-budget and the rates at the initial state and one-jump neighbours satisfy the one-event bound,
-any right-continuous solution has the frozen-rate path throughout the cell. No global rate
-bound is imposed.
-
-Source: derived here by comparing with the bounded-driver solution and then freezing its counts. -/
+-- An integer reaction path agrees with frozen rates on a one-event cell. If the driving budget
+-- and the rates at the initial state and one-jump neighbours satisfy the one-event bound, any
+-- right-continuous solution has the frozen-rate path throughout the cell. No global rate bound is
+-- imposed.
+--
+-- Source: derived here by comparing with the bounded-driver solution and then freezing its
+-- counts.
 theorem reaction_eq_frozen_of_oneEvent {ι : Type*} [Fintype ι] {d : ℕ}
     (w : ι → ℝ≥0 → ℕ) (r : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ)
     (x₀ : Fin d → ℤ) (T M : ℝ≥0) (X : ℝ≥0 → Fin d → ℝ)
@@ -154,11 +159,11 @@ theorem reaction_eq_frozen_of_oneEvent {ι : Type*} [Fintype ι] {d : ℕ}
   rw [hYeq t ht]
   simp only [hh, rate]
 
-/-- **Decoded evaluations on a one-event cell.** The measurable decoder agrees with the
-frozen-rate expression throughout the cell as soon as the one-event bound holds. This does
-not assume an already given local reaction path on that probability space.
-
-Source: derived here by decoding the solution constructed from the bounded drivers. -/
+-- Decoded evaluations on a one-event cell. The measurable decoder agrees with the frozen-rate
+-- expression throughout the cell as soon as the one-event bound holds. This does not assume an
+-- already given local reaction path on that probability space.
+--
+-- Source: derived here by decoding the solution constructed from the bounded drivers.
 theorem decodeReactionState_eq_frozen_of_oneEvent {ι : Type*} [Fintype ι] {d : ℕ}
     (w : ι → ℝ≥0 → ℕ) (r : ι → (Fin d → ℝ) → ℝ≥0) (ζ : ι → Fin d → ℤ)
     (x₀ : Fin d → ℤ) (T M : ℝ≥0)
@@ -191,4 +196,4 @@ theorem decodeReactionState_eq_frozen_of_oneEvent {ι : Type*} [Fintype ι] {d :
   rw [hYt] at he
   exact integerVector_eq_of_dist_lt_one (by rw [he, dist_self]; exact zero_lt_one)
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

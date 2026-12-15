@@ -43,10 +43,11 @@ lemma measurable_select_countable {Ω J E : Type*} [MeasurableSpace Ω] [Measura
   rw [he]
   exact MeasurableSet.iUnion fun j ↦ (hc j).inter (hV j hA)
 
-/-- **Factoring a law over countably many cut values.** Let $B$ be an event and let a measurable
-partition select one of countably many random variables. If, in each slice of $B$, the selected
-variable has a common conditional law, the unfactored mass on $B$ is the mass of $B$ times that
-same law. The hypothesis is written as a mass identity, so zero-mass slices are allowed.
+/-- **Factoring a measure over a countable choice of maps.** Let $P$ be a measure and $B$ a
+measurable event. Let a selector $c$ take values in a countable set, with each fiber $\{c=j\}$
+measurable, and let the maps $V_j$ be measurable into the same measurable space with measure
+$\mu$. If $P(B\cap\{c=j\}\cap\{V_j\in A\})=P(B\cap\{c=j\})\mu(A)$ for every $j$ and every
+measurable $A$, then $P(B\cap\{V_{c}\in A\})=P(B)\mu(A)$. No positive-mass slice is required.
 
 Source: derived here by countable additivity on the slices of $B$. -/
 theorem measure_select_countable_factor {Ω J E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]

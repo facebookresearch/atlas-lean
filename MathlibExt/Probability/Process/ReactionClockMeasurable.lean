@@ -20,7 +20,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 open MeasureTheory Set Filter Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 open ProbabilityTheory
 
@@ -50,9 +52,11 @@ theorem measurable_reactionPath_eval_time {d : ℕ} :
       (isRightContinuous_iff_continuousWithinAt_Ici.mp p.1.cadlag.isRightContinuous) p.2
     exact hr.comp (tendsto_nhdsWithin_iff.mpr ⟨ht, hle⟩)
 
-/-- **Measurability of an integrated rate from jointly measurable evaluations.** A jointly
-measurable state process and a measurable state-dependent rate give measurable clock readings at
-fixed endpoints, without any assumption on the σ-algebra of a path type.
+/-- **Measurability of an integrated rate along a jointly measurable process.** Let
+$X:\Omega\times[0,\infty)\to E$ be jointly measurable and $r:E\to[0,\infty)$ measurable,
+where $\Omega$ and $E$ are measurable spaces. For any fixed $s,t\geq 0$, the nonnegative
+clock reading $\omega\mapsto\int_{(s,t]}r(X(\omega,v))\,dv$ is measurable. The reading
+is zero for $t\leq s$ or when the integrand is not Lebesgue integrable on the interval.
 
 Source: derived here from measurability of a parameterized integral. -/
 theorem measurable_intensityClock_of_eval {Ω E : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
@@ -68,11 +72,11 @@ theorem measurable_intensityClock_of_eval {Ω E : Type*} [MeasurableSpace Ω] [M
       (ν := volume.restrict (Ioc (s : ℝ) (t : ℝ)))).measurable
   exact measurable_real_toNNReal.comp h
 
-/-- **Measurability of an accumulated reaction clock.** For a measurable state-dependent rate
-and a measurable random càdlàg path, integrating the rate along the path up to a fixed time
-produces a measurable clock reading.
-
-Source: derived here from joint path evaluation and measurability of a parameterized integral. -/
+-- Measurability of an accumulated reaction clock. For a measurable state-dependent rate and a
+-- measurable random càdlàg path, integrating the rate along the path up to a fixed time produces
+-- a measurable clock reading.
+--
+-- Source: derived here from joint path evaluation and measurability of a parameterized integral.
 theorem measurable_reaction_intensityClock {Ω : Type*} [MeasurableSpace Ω] {d : ℕ}
     {X : Ω → ReactionPath d} (hX : Measurable X) {rate : (Fin d → ℝ) → ℝ≥0}
     (hRate : Measurable rate) (s t : ℝ≥0) :
@@ -81,4 +85,4 @@ theorem measurable_reaction_intensityClock {Ω : Type*} [MeasurableSpace Ω] {d 
     measurable_reactionPath_eval_time.comp ((hX.comp measurable_fst).prodMk measurable_snd)
   exact measurable_intensityClock_of_eval (X := fun ω ↦ (X ω).toFun) h hRate s t
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

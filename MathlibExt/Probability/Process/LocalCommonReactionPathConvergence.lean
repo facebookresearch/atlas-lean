@@ -21,12 +21,14 @@ is retained as stated by the source; the argument uses only finiteness of the re
 
 * [D. F. Anderson and M. Koyama, *An asymptotic relationship between coupling methods for
   stochastically modeled population processes* (v2, §§3–4, Theorem 4.8 and the split-rate
-  instance of Theorem 4.9, pp. 9–18)][andersonkoyama2014coupling].
+  instance of Theorem 4.9, pp. 4–18)][andersonkoyama2014coupling].
 -/
 
 @[expose] public section
 
 namespace WantedExt.Biology.LocalCommonReactionPathWanted
+
+open ProbabilityTheory.ReactionTimeChange
 
 open MeasureTheory ProbabilityTheory Filter Set
 open scoped NNReal ENNReal BigOperators Topology

@@ -17,12 +17,12 @@ public import MathlibExt.Probability.Process.ReactionFrozenStep
 open Set
 open scoped NNReal ENNReal BigOperators
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
 
 open ProbabilityTheory.ReactionFrozenStep
 
-/-- A path is constant on the cell or steps once from its left value to its right value.
-The step may occur at the right endpoint but not at the left endpoint. -/
+-- A path is constant on the cell or steps once from its left value to its right value. The step
+-- may occur at the right endpoint but not at the left endpoint.
 def HasAtMostOneStep {E : Type*} (u v : ℝ≥0) (X : ℝ≥0 → E) : Prop :=
   (∀ t ∈ Icc u v, X t = X u) ∨
     ∃ t₀ ∈ Ioc u v, ∀ t ∈ Icc u v, X t = if t < t₀ then X u else X v
@@ -62,11 +62,11 @@ lemma HasAtMostOneStep.of_shift {E : Type*} {u v : ℝ≥0} {X : ℝ≥0 → E} 
       rw [← add_lt_add_iff_right u, tsub_add_cancel_of_le ht.1, add_comm a u]
     simpa only [hc] using he
 
-/-- **A frozen path with one allowed count is a single step.** At most one count among all the
-frozen clocks through the right endpoint forces the state to be constant or a step with the
-same left and right endpoint states as the original path.
-
-Source: derived here from the first threshold of the unique positive count. -/
+-- A frozen path with one allowed count is a single step. At most one count among all the frozen
+-- clocks through the right endpoint forces the state to be constant or a step with the same left
+-- and right endpoint states as the original path.
+--
+-- Source: derived here from the first threshold of the unique positive count.
 theorem frozenPath_hasAtMostOneStep {ι E : Type*} [Fintype ι] [AddCommMonoid E]
     (w : ι → ℝ≥0 → ℕ) (a : ι → ℝ≥0) (ζ : ι → E) (x₀ : E) (T : ℝ≥0)
     (hm : ∀ i, Monotone (w i)) (hr : ∀ i, IsRightContinuous (w i)) (h0 : ∀ i, w i 0 = 0)
@@ -122,4 +122,4 @@ theorem frozenPath_hasAtMostOneStep {ι E : Type*} [Fintype ι] [AddCommMonoid E
     change X t = X 0
     simp only [X, hx0, hz, zero_nsmul, Finset.sum_const_zero, add_zero]
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

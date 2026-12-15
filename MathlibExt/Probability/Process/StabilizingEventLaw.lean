@@ -21,11 +21,11 @@ open scoped ENNReal Topology
 
 namespace ProbabilityTheory
 
-/-- **Constant probability through an almost-sure stabilizing limit.** If membership in
-measurable events of equal mass eventually agrees almost surely with membership in a limiting
-event, the limiting event has the same mass. The limiting event need not be given as measurable.
-
-Source: derived here using a measurable liminf and dominated convergence of indicators. -/
+-- Constant probability through an almost-sure stabilizing limit. If membership in measurable
+-- events of equal mass eventually agrees almost surely with membership in a limiting event, the
+-- limiting event has the same mass. The limiting event need not be given as measurable.
+--
+-- Source: derived here using a measurable liminf and dominated convergence of indicators.
 theorem measure_eq_const_of_ae_eventually_mem_iff {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {E : ℕ → Set Ω} {A : Set Ω} {c : ℝ≥0∞}
     (hm : ∀ n, MeasurableSet (E n)) (hc : ∀ n, P (E n) = c)

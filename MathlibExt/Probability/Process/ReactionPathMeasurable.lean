@@ -19,7 +19,9 @@ import Mathlib.Tactic.Linarith
 open MeasureTheory Set Filter Topology
 open scoped NNReal Topology
 
-namespace WantedExt.Biology.LocalCommonReactionPathWanted
+namespace ProbabilityTheory.ReactionTimeChange
+
+open WantedExt.Biology.LocalCommonReactionPathWanted
 
 -- In each open interval there are continuity times, by the small-oscillation form of Baire.
 private lemma dense_continuity_times {E : Type*} [PseudoMetricSpace E]
@@ -148,4 +150,4 @@ theorem measurable_reactionPath_eval {d : ℕ} (s : ℝ≥0) :
   exact MeasurableSet.iInter fun n ↦
     (isOpen_hits_open (isOpen_Iio.preimage (continuous_apply j))).measurableSet
 
-end WantedExt.Biology.LocalCommonReactionPathWanted
+end ProbabilityTheory.ReactionTimeChange

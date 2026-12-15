@@ -21,11 +21,11 @@ open scoped BigOperators
 
 namespace ProbabilityTheory
 
-/-- **Factoring successive fresh draws from an initial input.** If each draw is independent
-of the initial input and all strictly preceding draws together, every finite collection of
-coordinate events factors, including any measurable event of the initial input.
-
-Source: derived here by removing the latest draw from a finite collection. -/
+-- Factoring successive fresh draws from an initial input. If each draw is independent of the
+-- initial input and all strictly preceding draws together, every finite collection of coordinate
+-- events factors, including any measurable event of the initial input.
+--
+-- Source: derived here by removing the latest draw from a finite collection.
 theorem measure_inter_finite_draws_eq_mul_prod {Ω E F : Type*}
     [MeasurableSpace Ω] [MeasurableSpace E] [MeasurableSpace F] {P : Measure Ω}
     {I : Ω → E} {W : ℕ → Ω → F}
@@ -60,8 +60,10 @@ theorem measure_inter_finite_draws_eq_mul_prod {Ω E F : Type*}
     rw [hsets, hfact, Finset.prod_insert hn]
     ac_rfl
 
-/-- **Independent draws from chronological freshness.** To prove independence for a sequence
-it suffices to prove that each draw is independent of the full finite prefix before it.
+/-- **Independence from each preceding prefix.**
+Let $(W_m)_{m\in\mathbb N}$ be maps from a probability space to a measurable space.
+If each $W_m$ is independent of the vector $(W_j)_{j<m}$, with its product sigma-algebra,
+then the whole family $(W_m)_{m\in\mathbb N}$ is mutually independent.
 
 Source: derived here from finite coordinate event factorization. -/
 theorem iIndepFun_nat_of_indepFun_prefix {Ω F : Type*} [MeasurableSpace Ω] [MeasurableSpace F]
@@ -73,10 +75,14 @@ theorem iIndepFun_nat_of_indepFun_prefix {Ω F : Type*} [MeasurableSpace Ω] [Me
   simpa only [preimage_univ, univ_inter, measure_univ, one_mul] using
     measure_inter_finite_draws_eq_mul_prod hh (A := Set.univ) MeasurableSet.univ S B hB
 
-/-- **Product law of the initial input and the entire chronological sequence.** Freshness at
-each index determines the joint law even on events depending on infinitely many draws.
+/-- **Joint law of an initial input and successive independent draws.**
+On a probability space with measure $P$, let $I$ take values in a measurable space $E$ and
+have law $\mu_0$. Let each measurable $W_m$ take values in a measurable space $F$ and have
+probability law $\mu_m$. Assume $W_m$ is independent of $(I,(W_j)_{j<m})$ for each
+$m\in\mathbb N$. Then $(I,(W_m)_{m\in\mathbb N})$ has law
+$\mu_0\otimes\bigotimes_{m\in\mathbb N}\mu_m$ on the product sigma-algebra.
 
-Source: derived here by first working on finite rectangles and extending the conditional measure. -/
+Source: derived here from the finite-coordinate laws. -/
 theorem hasLaw_initial_and_fresh_sequence {Ω E F : Type*}
     [MeasurableSpace Ω] [MeasurableSpace E] [MeasurableSpace F] {P : Measure Ω}
     [IsProbabilityMeasure P] {I : Ω → E} {W : ℕ → Ω → F} {μ₀ : Measure E}

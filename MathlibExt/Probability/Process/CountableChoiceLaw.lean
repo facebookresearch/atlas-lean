@@ -18,12 +18,14 @@ open MeasureTheory Filter Set
 
 namespace ProbabilityTheory
 
-/-- **Choosing a transformation without changing the fresh law.** Start with independent
-history and fresh randomness. Choose a transformation of the fresh randomness from a
-countable set using the history. If each choice has the same output law, the transformed
-random variable has that law and is independent of the entire history.
+/-- **A countable choice of law-preserving maps keeps the fresh input independent.**
+Let $H$ and $V$ be independent measurable maps on a probability space, with values in
+measurable spaces, and let $V$ have law $\nu$. Let $j(H)$ be a measurable choice in a
+countable measurable space with measurable singletons. For each possible $j$, let $F_j$ be
+measurable and take law $\nu$ to the same law $\mu$. Then $F_{j(H)}(V)$ has law $\mu$ and is
+independent of $H$.
 
-Source: derived here by factoring over the countably many possible choices. -/
+Source: derived here by factoring over the countably many choices. -/
 theorem IndepFun.hasLaw_indepFun_of_countable_choice {Ω H V W J : Type*}
     [MeasurableSpace Ω] [MeasurableSpace H] [MeasurableSpace V] [MeasurableSpace W]
     [MeasurableSpace J] [Countable J] [MeasurableSingletonClass J]

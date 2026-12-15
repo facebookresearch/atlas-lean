@@ -16,7 +16,7 @@ public import MathlibExt.Probability.Process.IntegratedIntensityClock
 @[expose] public section
 
 open Filter Set Topology MeasureTheory
-open WantedExt.Biology.LocalCommonReactionPathWanted
+open WantedExt.Biology.LocalCommonReactionPathWanted ProbabilityTheory.ReactionTimeChange
 open scoped NNReal Topology BigOperators
 
 namespace ProbabilityTheory.ReactionFrozenStep
@@ -86,13 +86,13 @@ lemma timeIndex_same_time_at_deadline {time : ℕ → ℝ≥0} {T : ℝ≥0}
   · exact (hs.not_ge (hbound _)).elim
   · exact hs
 
-/-- **Bounded drivers admit a time-change solution.** For a finite family of right-continuous
-nondecreasing counting paths that start at zero and are bounded, the finite next-event
-simulation defines a càdlàg solution up to the chosen physical horizon. Its final operational
-readings are the integrated rates along the solution. Rates can be zero at some states.
-
-Source: derived here by reading the simulated state between firing times and integrating its
-constant rates over each of those intervals. -/
+-- Bounded drivers admit a time-change solution. For a finite family of right-continuous
+-- nondecreasing counting paths that start at zero and are bounded, the finite next-event
+-- simulation defines a càdlàg solution up to the chosen physical horizon. Its final operational
+-- readings are the integrated rates along the solution. Rates can be zero at some states.
+--
+-- Source: derived here by reading the simulated state between firing times and integrating its
+-- constant rates over each of those intervals.
 theorem exists_time_change_solution_of_bounded_drivers {ι E : Type*} [Fintype ι]
     [AddCommMonoid E] [TopologicalSpace E] (w : ι → ℝ≥0 → ℕ)
     (rate : ι → E → ℝ≥0) (ζ : ι → E) (x₀ : E) (T : ℝ≥0) (q : ι → ℕ)
