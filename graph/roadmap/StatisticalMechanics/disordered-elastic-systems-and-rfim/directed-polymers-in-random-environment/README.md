@@ -1,6 +1,6 @@
 # Directed polymers in random environments
 
-Lattice directed polymers in i.i.d. random environments: normalized partition-function martingales, quenched free energy via superadditivity, Bolthausen's high-dimensional weak-disorder regime, Comets–Shiga–Yoshida overlap localization, strong disorder in low dimensions, and 1+1D KPZ scaling. The log-gamma polymer is the subject of Chapter 7, "Log-Gamma Polymer Model", of F. Comets, *Directed Polymers in Random Environments*, LNM 2175, Springer, 2017, [doi:10.1007/978-3-319-50487-2](https://doi.org/10.1007/978-3-319-50487-2).
+Lattice directed polymers in i.i.d. random environments: normalized partition-function martingales, quenched free energy via superadditivity, Bolthausen's high-dimensional weak-disorder regime, Comets–Shiga–Yoshida overlap localization, strong disorder in low dimensions, and 1+1D KPZ scaling. The log-gamma polymer is the subject of Chapter 7, "Log-Gamma Polymer Model", of F. Comets, *Directed Polymers in Random Environments*, LNM 2175, Springer, 2017, [doi:10.1007/978-3-319-50487-2_7](https://doi.org/10.1007/978-3-319-50487-2_7).
 
 - [Directed polymer partition function and Gibbs measure](directed-polymer-partition-function.md)
 - [Normalized partition-function martingale and zero–one dichotomy](normalized-partition-function-martingale.md)
