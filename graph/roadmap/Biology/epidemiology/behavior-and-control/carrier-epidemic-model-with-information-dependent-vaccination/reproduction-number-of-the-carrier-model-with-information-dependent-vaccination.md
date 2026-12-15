@@ -29,11 +29,11 @@ Buonomo, d'Onofrio, Kassa and Workineh, arXiv:2005.11823v1, Section 6: "The BRN 
 
 **The source's version.**
 
-Buonomo, d'Onofrio, Kassa and Workineh, arXiv:2005.11823v1, Section 2: "This choice has the advantage of making the corresponding integro-differential system reducible into ordinary differential equations through the *linear chain trick*".
+Buonomo, d'Onofrio, Kassa and Workineh, arXiv:2005.11823v1, Section 2: with this choice the integro-differential system can be reduced to ordinary differential equations by the *linear chain trick*, which the authors count as its advantage.
 
-Buonomo, d'Onofrio, Kassa and Workineh, arXiv:2005.11823v1, Theorem 1: "The set … is positively invariant and absorbing."
+Buonomo, d'Onofrio, Kassa and Workineh, arXiv:2005.11823v1, Theorem 1: the set it defines there is absorbing and positively invariant.
 
-Buonomo, d'Onofrio, Kassa and Workineh, arXiv:2005.11823v1, proof of Theorem 1: "it follows $\limsup_{t\rightarrow\infty}N(t)\leq\tilde{N}$. $\liminf_{t\rightarrow\infty}N(t)\leq\frac{\Lambda}{\mu+d}=\tilde{N}\frac{\mu}{\mu+d}$. Then, the rest of the proof follows from standard arguments".
+Buonomo, d'Onofrio, Kassa and Workineh, arXiv:2005.11823v1, proof of Theorem 1: it derives $\limsup_{t\rightarrow\infty}N(t)\leq\tilde{N}$ and $\liminf_{t\rightarrow\infty}N(t)\leq\frac{\Lambda}{\mu+d}=\tilde{N}\frac{\mu}{\mu+d}$, and leaves the remaining steps to standard arguments.
 
 ## Expansion
 

@@ -1,20 +1,20 @@
 # Supremum estimate on the low-dimensional Laplacian domain
 
-Let $H_0=-\Delta$ on $L^2(\mathbb R^n;\mathbb C)$, $n\ge1$, with domain $H^2(\mathbb R^n)$. If $1\le n\le3$, each $u\in H^2(\mathbb R^n)$ has a continuous representative tending to zero as $|x|\to\infty$. For every $a>0$ there exists $b_a>0$, independent of $u$, such that
+Let $H_0=-\Delta$ on $L^2(\mathbb R^n;\mathbb C)$, $1\le n\le3$, with domain $H^2(\mathbb R^n)$. Each $u\in H^2(\mathbb R^n)$ has a continuous representative tending to zero as $|x|\to\infty$. For every $a>0$ there exists $b_a>0$, independent of $u$, such that
 
 $$\|u\|_\infty\le a\|H_0u\|_2+b_a\|u\|_2.$$
 
-The gradient is not the high-order norm: the first term uses the free Laplacian itself.
 
 ## Depends on
 
+- [Fourier realization of the negative Laplacian](../../../integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Sobolev class `W^{k,p}(U)`](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 
 ## Proof depends on
 
 - [Hölder's inequality for functions with values in $[0, \infty]$](../../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): factor the momentum amplitude as $(|p|^2+\gamma^2)^{-1} (|p|^2+\gamma^2)\widehat u(p)$. The first factor has finite $L^2$ norm precisely in dimensions below four, since its squared radial tail is of order $r^{n-5}$.
-- [Weak derivative of order `m` on a set](../../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md): for $u\in H^2$, the $L^2$ function $H_0u=-\sum_jD_j^2u$ represents the negative distributional Laplacian: their pairings agree on compactly supported smooth tests by the weak derivative identity, hence on Schwartz tests by density. Fourier transformation gives $\widehat{H_0u}(\xi)=4\pi^2|\xi|^2\widehat u(\xi)$ almost everywhere in the cycles-per-unit convention, or $|p|^2\widehat u(p)$ in angular frequency. Both sides of the distributional identity are locally integrable, so equality on tests identifies their representatives almost everywhere.
+- [Fourier realization of the negative Laplacian](../../../integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md): supplies the Fourier multiplier of the free Laplacian.
 - [Plancherel inner-product identity on $L^2$](../../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): in angular frequency $p=2\pi\xi$, the second factor has norm at most $\|H_0u\|_2+\gamma^2\|u\|_2$. The first factor has norm proportional to $\gamma^{n/2-2}$. Letting $\gamma$ grow makes the coefficient of $\|H_0u\|_2$ arbitrarily small.
 - [The L² Fourier transform agrees with the Fourier integral on L¹ ∩ L²](../../../../harmonic-analysis/fourier-transform/the-l2-fourier-transform-agrees-with-the-fourier-integral-on-l1-cap-l2.md): the momentum amplitude is now in $L^1\cap L^2$, so its inverse integral is a representative of $u$; inverse and forward integrals are interchanged by reflection of the argument.
 - [Smooth compactly supported functions are dense in $L^p$](../../../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md): approximate the integrable amplitude in $L^1$ by smooth compactly supported functions. The absolute-integral bound makes their inverse transforms converge uniformly.

@@ -37,4 +37,4 @@ Each run has depth $k + 1$ and draws $k n$ shared random bits.
 
 ## Sources
 
-- E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, Section 3.2, [https://doi.org/10.1017/CBO9780511574948](https://doi.org/10.1017/CBO9780511574948).
+- E. Kushilevitz and N. Nisan, *Communication Complexity*, Cambridge University Press, 1997, Section 3.2, [https://doi.org/10.1017/CBO9780511574948](https://doi.org/10.1017/CBO9780511574948). (not read; unverified)
