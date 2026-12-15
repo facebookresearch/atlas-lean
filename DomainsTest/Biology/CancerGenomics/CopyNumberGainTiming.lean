@@ -20,7 +20,11 @@ Exact inversion for the single gains `3:1` (timing `(1/3, 2/3)`, `q = (7/8, 1/8)
 `5:1`, the singular history with a segment of timings, the lead-time bound `3/8 < 1` and the
 identified initiation time `1/4`; an incompatible `q` with an empty feasible set; and the
 detection-conditioned likelihood of one mutation in a `3:1` region with three reads, one of them
-mutant, which is `30/53` (the unconditioned mixture probability is `5/12`).
+mutant, which is `30/53` (the unconditioned mixture probability is `5/12`); the gain sequences of
+`4:0`, `4:2`, `5:0` and `5:2`, whose history matrices are those of Supplementary Fig. S28 of the
+source; the allele-state law of a randomly acquired mutation for `3:1`; the bound over both
+histories of `5:1`; the slack-relaxed program without a cost on the slack; and the number of
+bootstrap replicates.
 -/
 
 public section
@@ -218,5 +222,92 @@ example : (30 : ℝ) / 53 ≠ 5 / 12 := by norm_num
 example : alleleStateLogLikelihood 3 1 ![7 / 8, 1 / 8] ![3, 5] ![1, 5] ≤ 0 :=
   alleleStateLogLikelihood_nonpos (fun j => by fin_cases j <;> norm_num)
     (by norm_num [Fin.sum_univ_succ]) fun i => by fin_cases i <;> simp
+
+/-! ### Gain sequences
+
+The gain sequences reproduce the history matrices of Supplementary Fig. S28 of the source for
+`4:0` (two), `4:2` (one), `5:0` (four) and `5:2` (two); the single gain `3:1` gives the
+allele-state law `(7/8, 1/8)` at the timing `(1/3, 2/3)`; the bound over both histories of `5:1`
+is `3/8`. -/
+
+example : (∀ g : GainSequence 1 3, g.Reaches 4 0 →
+      (∀ j k, g.copies 4 j k = (![![0, 1, 2, 4], ![0, 0, 1, 0], ![0, 1, 0, 0], ![1, 0, 0, 0]] :
+        Fin 4 → Fin 4 → ℕ) j k) ∨
+      (∀ j k, g.copies 4 j k = (![![0, 0, 2, 4], ![0, 2, 1, 0], ![0, 0, 0, 0], ![1, 0, 0, 0]] :
+        Fin 4 → Fin 4 → ℕ) j k)) ∧
+    (∃ g : GainSequence 1 3, g.Reaches 4 0 ∧
+      ∀ j k, g.copies 4 j k = (![![0, 1, 2, 4], ![0, 0, 1, 0], ![0, 1, 0, 0], ![1, 0, 0, 0]] :
+        Fin 4 → Fin 4 → ℕ) j k) ∧
+    ∃ g : GainSequence 1 3, g.Reaches 4 0 ∧
+      ∀ j k, g.copies 4 j k = (![![0, 0, 2, 4], ![0, 2, 1, 0], ![0, 0, 0, 0], ![1, 0, 0, 0]] :
+        Fin 4 → Fin 4 → ℕ) j k := by
+  decide
+
+example : (∀ g : GainSequence 2 2, g.Reaches 4 2 →
+      ∀ j k, g.copies 2 j k = (![![0, 2, 4], ![2, 1, 0]] : Fin 2 → Fin 3 → ℕ) j k) ∧
+    ∃ g : GainSequence 2 2, g.Reaches 4 2 := by
+  decide
+
+example : ∀ g : GainSequence 1 4, g.Reaches 5 0 →
+    (∀ j k, g.copies 5 j k = (![![0, 1, 2, 3, 5], ![0, 0, 0, 1, 0], ![0, 0, 1, 0, 0],
+      ![0, 1, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) ∨
+    (∀ j k, g.copies 5 j k = (![![0, 1, 1, 3, 5], ![0, 0, 2, 1, 0], ![0, 0, 0, 0, 0],
+      ![0, 1, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) ∨
+    (∀ j k, g.copies 5 j k = (![![0, 0, 2, 3, 5], ![0, 1, 0, 1, 0], ![0, 1, 1, 0, 0],
+      ![0, 0, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) ∨
+    (∀ j k, g.copies 5 j k = (![![0, 0, 1, 3, 5], ![0, 1, 2, 1, 0], ![0, 1, 0, 0, 0],
+      ![0, 0, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) := by
+  decide
+
+example : (∀ g : GainSequence 2 3, g.Reaches 5 2 →
+      (∀ j k, g.copies 3 j k = (![![0, 2, 3, 5], ![1, 0, 1, 0], ![1, 1, 0, 0]] :
+        Fin 3 → Fin 4 → ℕ) j k) ∨
+      (∀ j k, g.copies 3 j k = (![![0, 1, 3, 5], ![1, 2, 1, 0], ![1, 0, 0, 0]] :
+        Fin 3 → Fin 4 → ℕ) j k)) ∧
+    (∃ g : GainSequence 2 3, g.Reaches 5 2 ∧
+      ∀ j k, g.copies 3 j k = (![![0, 2, 3, 5], ![1, 0, 1, 0], ![1, 1, 0, 0]] :
+        Fin 3 → Fin 4 → ℕ) j k) ∧
+    ∃ g : GainSequence 2 3, g.Reaches 5 2 ∧
+      ∀ j k, g.copies 3 j k = (![![0, 1, 3, 5], ![1, 2, 1, 0], ![1, 0, 0, 0]] :
+        Fin 3 → Fin 4 → ℕ) j k := by
+  decide
+
+/-- The gain sequence of `3:1`: its one gain duplicates the major copy. -/
+def gain31Sequence : GainSequence 2 1 := ⟨fun _ => ⟨0, by omega⟩⟩
+
+example : gain31Sequence.Reaches 3 1 := by decide
+
+/-- Under a constant mutation rate per copy and the timing `(1/3, 2/3)`, a randomly acquired
+clonal mutation of `3:1` ends on one copy with probability `7/8` and on two with `1/8`, the
+allele-state distribution `gain31.stateFreq ![1/3, 2/3]` of `stateFreq_31`. -/
+example : gain31Sequence.mutationStateProb 2 ![1 / 3, 2 / 3] = ![7 / 8, 1 / 8] := by
+  have h00 : gain31Sequence.descendants 0 0 = 2 := by decide
+  have h01 : gain31Sequence.descendants 0 1 = 1 := by decide
+  have h10 : gain31Sequence.descendants 1 0 = 1 := by decide
+  have h11 : gain31Sequence.descendants 1 1 = 1 := by decide
+  have h12 : gain31Sequence.descendants 1 2 = 1 := by decide
+  funext j
+  fin_cases j <;>
+    simp [GainSequence.mutationStateProb, Fin.sum_univ_two, sum_range_succ, h00, h01, h10, h11,
+      h12] <;> norm_num
+
+/-- The bound over the two histories of `5:1` on the lead time is `3/8`. -/
+example : historyStageBound 5 1 2 3 q51 (Fin.last 3) = 3 / 8 := by
+  rw [historyStageBound, historyMatrices_51, Set.image_pair]
+  change sSup {gain51a.leadBound q51, gain51b.leadBound q51} = 3 / 8
+  rw [leadBound_gain51a, leadBound_gain51b, csSup_pair]
+  norm_num
+
+/-- Without a cost on the slack variables, the slack-relaxed linear program ignores the data:
+the timing `(0, 1)` of `3:1` is optimal for `max t₁` whatever `q`. -/
+example (q : Fin 2 → ℝ) : gain31.IsSlackOptimum (fun _ => 0) q 1 ![0, 1] := by
+  refine ⟨⟨fun k => by fin_cases k <;> norm_num, by simp [Fin.sum_univ_succ]⟩, fun u hu => ?_⟩
+  have := (timeSimplex_subset_pi hu 1 (Set.mem_univ _)).2
+  simpa using this
+
+/-- The bootstrap has `M ^ M` replicates. -/
+example {α : Type*} {M : ℕ} (x : Fin M → α) (T : (Fin M → α) → ℝ) :
+    Multiset.card (bootstrapReplicates x T) = M ^ M := by
+  simp [bootstrapReplicates]
 
 end DomainsTest.Biology.CancerGenomics.CopyNumberGainTiming

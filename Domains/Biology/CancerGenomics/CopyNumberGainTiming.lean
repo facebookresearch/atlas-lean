@@ -70,6 +70,16 @@ clonal mutation has allele state `j` is
 * `le_familyStageBound`, `exists_eq_familyStageBound`: the maximum of these optima over a finite
   nonempty family of candidate histories bounds every timing feasible for any of them, and is
   attained when one of them is feasible.
+* `GainSequence`, `GainSequence.copies`, `GainSequence.Reaches`, `historyMatrices`: the gain
+  histories of a state `N_t : N_b` as sequences of single-copy gains from the retained parental
+  copies, and their history matrices; `GainSequence.mutationStateProb` is the allele-state law of
+  a randomly acquired clonal mutation under a constant mutation rate per copy.
+* `historyStageBound`, `le_historyStageBound`, `exists_eq_historyStageBound`: the maximum of the
+  optima over all history matrices of a state bounds every compatible timing and is attained.
+* `historyMatrices_31`, `historyMatrices_20`, `historyMatrices_41`, `historyMatrices_30`,
+  `historyMatrices_51`: the gain sequences reaching `3:1`, `2:0`, `4:1` and `3:0` all have the
+  history matrices `gain31`, `gain20`, `gain41` and `gain30`, and those reaching `5:1` have
+  exactly `gain51a` and `gain51b`.
 * `isUnit_det_gain51a`, `det_gain51b`, `feasible_gain51a`, `feasible_gain51b`,
   `not_identified_gain51b`, `leadBound_gain51b`, `familyLeadBound_gain51`: for the state `5:1`
   reached by three single-copy gains, the two possible histories have an invertible and a
@@ -93,8 +103,12 @@ clonal mutation has allele state `j` is
   Eq. (3) is the case where that probability is the allele state `a_j` itself
   (`alleleStateLogLikelihood`).
 * The source fits `q` by expectation maximization, absorbs noise in the estimated `q` by slack
-  variables on the equality constraints and bootstraps the mutations for confidence intervals;
-  these estimation procedures are not modelled here.
+  variables on the equality constraints and bootstraps the mutations for confidence intervals.
+  `IsAlleleStateEstimate` states the estimate as a maximizer of the log-likelihood over the
+  allele-state distributions; `HistoryMatrix.IsSlackOptimum` takes the cost of the slack
+  variables as a parameter; `IsEstimatedBound` combines them over the history matrices of a
+  state; `bootstrapReplicates` and `IsBootstrapInterval` take the interval rule as a parameter.
+  The algorithm's starting point and stopping rule are not modelled.
 
 Source: Z. Wang, Y. Xia, L. Mills, A. N. Nikolakopoulos, N. Maeser, S. M. Dehm, J. M. Sheltzer,
 R. Sun, *Evolving copy number gains promote tumor expansion and bolster mutational
@@ -544,6 +558,200 @@ theorem familyStageBound_le_one {F : Finset α} (hF : F.Nonempty) (H : α → Hi
 
 end Family
 
+/-! ### Gain sequences and their history matrices
+
+A region with total and minor copy numbers `N_t : N_b` (`2 N_b ≤ N_t`) is reached from the
+diploid state by single-copy gains, deletions being ignored: the copies whose point mutations
+are lost are not counted, so a region with `N_b = 0` starts from its one retained parental copy
+(`retainedCopies`). Copies are numbered by birth: copy `0` is the major parental copy, copy `1`
+(when `N_b ≠ 0`) the minor one, and the copy made by gain `k + 1` is copy `r + k`, where `r` is
+the number of retained copies. Stage `k` (after `k` gains) has the `r + k` copies numbered below
+`r + k`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Results, "A computational framework to
+estimate the arrival time of SCNA gains", p. 3 (each stage duplicates one existing copy; the history
+matrix), Methods, "Estimating the upper bounds of SCNA timing", p. 12 (deletions disregarded), and
+Supplementary Fig. S28, p. 30 of the Supplementary Information (the history matrices for total copy
+number below `6`), https://doi.org/10.1038/s41467-024-46414-5. -/
+
+/-- The number of parental copies of a region with minor copy number `N_b` that are carried into
+the founder cell: both (`2`) when `N_b ≠ 0`, the major copy alone (`1`) when `N_b = 0`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Supplementary Information,
+Supplementary Fig. S28, p. 30 (for `2:0`, `3:0`, `4:0` and `5:0` the lost parental copy is crossed
+out and stage `0` has one copy), https://doi.org/10.1038/s41467-024-46414-5. -/
+def retainedCopies (Nb : ℕ) : ℕ := if Nb = 0 then 1 else 2
+
+/-- A **gain sequence**: `K` successive single-copy gains starting from `r` retained parental
+copies. Gain `k + 1` duplicates copy `target k` of the `r + k` copies present in stage `k`, and
+the new copy is copy `r + k`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Results, "A computational framework to
+estimate the arrival time of SCNA gains", p. 3 ("keeps 'climbing up' by duplicating one of its
+existing copies in each subsequent stage"); Methods, "Estimating the upper bounds of SCNA timing",
+p. 12 (different orderings of the gain events reach the same state),
+https://doi.org/10.1038/s41467-024-46414-5. -/
+structure GainSequence (r K : ℕ) where
+  /-- The copy of stage `k` duplicated by gain `k + 1`. -/
+  target : (k : Fin K) → Fin (r + k)
+
+namespace GainSequence
+
+variable {r K : ℕ} (g : GainSequence r K)
+
+/-- `ancestorAux k n c` follows the lineage of copy `c` back for at most `n` gains: while `c` was
+born after stage `k` (`r + k ≤ c < r + K`), it replaces `c` by the copy that the gain making `c`
+duplicated. -/
+def ancestorAux (k : ℕ) : ℕ → ℕ → ℕ
+  | 0, c => c
+  | n + 1, c =>
+    if h : r + k ≤ c ∧ c < r + K then ancestorAux k n (g.target ⟨c - r, by omega⟩) else c
+
+/-- The **ancestor in stage `k`** of a copy `c < r + K` of the founder cell: the copy present in
+stage `k` from which `c` descends (for `c ≥ r + K`, `c` itself). Each step back lowers the
+copy's index, so `c` steps suffice. -/
+def ancestor (k c : ℕ) : ℕ := g.ancestorAux k c c
+
+/-- The number of copies of the founder cell (copies `0, …, r + K - 1`) that descend from copy
+`i` of stage `k`: the number of copies carrying a point mutation acquired on copy `i` during
+stage `k`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Results, "A computational framework to
+estimate the arrival time of SCNA gains", p. 3 (mutations of stage `k` on a copy duplicated later
+remain on the duplicated copies), https://doi.org/10.1038/s41467-024-46414-5. -/
+def descendants (k i : ℕ) : ℕ := ((range (r + K)).filter fun c => g.ancestor k c = i).card
+
+/-- The number of copies of the founder cell descending from the minor parental copy, copy `1`
+of stage `0` (none when only the major copy is retained). -/
+def minorCopies : ℕ := g.descendants 0 1
+
+/-- A gain sequence **reaches the copy-number state** `N_t : N_b` when it starts from the
+retained copies of `N_b`, ends with `N_t` copies, `N_b` is a minor copy number (`2 N_b ≤ N_t`),
+and the minor parental copy ends with `N_b` copies. -/
+def Reaches (Nt Nb : ℕ) : Prop :=
+  r = retainedCopies Nb ∧ r + K = Nt ∧ 2 * Nb ≤ Nt ∧ g.minorCopies = Nb
+
+instance (Nt Nb : ℕ) : Decidable (g.Reaches Nt Nb) := by
+  unfold Reaches
+  infer_instance
+
+/-- Gain sequences are their gain targets. -/
+def equivTarget : GainSequence r K ≃ ((k : Fin K) → Fin (r + k)) where
+  toFun g := g.target
+  invFun f := ⟨f⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
+
+instance : Fintype (GainSequence r K) := Fintype.ofEquiv _ equivTarget.symm
+
+/-- The **history matrix** of a gain sequence, with allele states `j = 0, …, n - 1` for point
+mutations on `j + 1` copies of the founder cell: entry `(j, k)` is the number of copies present
+in stage `k` whose point mutations end on `j + 1` copies. For a state `N_t : N_b` it is used with
+`n = N_t - N_b`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Results, "A computational framework to
+estimate the arrival time of SCNA gains", p. 3, and Methods, "Estimating the upper bounds of SCNA
+timing", p. 12 (`A_{jk}`, the number of copies in stage `k` that result in allele state `j / N_t`),
+https://doi.org/10.1038/s41467-024-46414-5. -/
+def copies (n : ℕ) (j : Fin n) (k : Fin (K + 1)) : ℕ :=
+  ((range (r + k)).filter fun i => g.descendants k i = j + 1).card
+
+/-- **Allele-state law of a randomly acquired clonal mutation** under a constant mutation rate
+per copy: a mutation arises during stage `k` on each of the `r + k` copies then present with
+probability `t k / ∑_{k'} (r + k') t_{k'}`, proportional to the time `t k` the copy spends in
+stage `k`, and it ends on `descendants k i` copies. Entry `j` is the probability that it ends on
+`j + 1` copies (allele state `j`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12 (the probability of a mutation in stage `k` is proportional to the stage's
+time fraction times its number of copies, before Eq. (4)),
+https://doi.org/10.1038/s41467-024-46414-5. -/
+noncomputable def mutationStateProb (n : ℕ) (t : Fin (K + 1) → ℝ) (j : Fin n) : ℝ :=
+  ∑ k : Fin (K + 1), ∑ i ∈ range (r + k),
+    if g.descendants k i = j + 1 then t k / ∑ k' : Fin (K + 1), ((r + k' : ℕ) : ℝ) * t k'
+    else 0
+
+end GainSequence
+
+section Histories
+
+variable {Nt Nb r K : ℕ}
+
+/-- The **history matrices of the state** `N_t : N_b`: those of the gain sequences with `r`
+retained copies and `K` gains that reach it (allele states `j = 0, …, N_t - N_b - 1`). It is
+empty unless `r = retainedCopies N_b` and `r + K = N_t`.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12 ("all possible history matrices for the corresponding CN configuration"), and
+Supplementary Fig. S28, p. 30, https://doi.org/10.1038/s41467-024-46414-5. -/
+def historyMatrices (Nt Nb r K : ℕ) : Set (HistoryMatrix (Fin (Nt - Nb)) K) :=
+  {H | ∃ g : GainSequence r K, g.Reaches Nt Nb ∧ H.copies = g.copies (Nt - Nb)}
+
+/-- The **bound over all histories** of the state `N_t : N_b`: the largest optimum `max tₖ` of
+the linear programs of its history matrices (`sSup ∅ = 0` when no gain sequence reaches it).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12 (the upper bounds of timings across all possible history matrices),
+https://doi.org/10.1038/s41467-024-46414-5. -/
+noncomputable def historyStageBound (Nt Nb r K : ℕ) (q : Fin (Nt - Nb) → ℝ)
+    (k : Fin (K + 1)) : ℝ :=
+  sSup ((fun H => H.stageBound q k) '' historyMatrices Nt Nb r K)
+
+/-- A history matrix is determined by its entries. -/
+theorem HistoryMatrix.copies_injective {ι : Type*} [Fintype ι] {K : ℕ} :
+    Function.Injective (HistoryMatrix.copies : HistoryMatrix ι K → ι → Fin (K + 1) → ℕ) := by
+  rintro ⟨A, hA⟩ ⟨B, hB⟩ h
+  cases h
+  rfl
+
+/-- A state has finitely many history matrices. -/
+theorem finite_historyMatrices : (historyMatrices Nt Nb r K).Finite := by
+  refine (Set.finite_range fun g : GainSequence r K => g.copies (Nt - Nb)).preimage
+    HistoryMatrix.copies_injective.injOn |>.subset ?_
+  rintro H ⟨g, -, hg⟩
+  exact ⟨g, hg.symm⟩
+
+/-- **The bound over histories bounds every compatible timing**: a timing feasible for a history
+matrix of the state has `tₖ` at most the bound over histories.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12, https://doi.org/10.1038/s41467-024-46414-5. -/
+theorem le_historyStageBound {q : Fin (Nt - Nb) → ℝ} {H : HistoryMatrix (Fin (Nt - Nb)) K}
+    (hH : H ∈ historyMatrices Nt Nb r K) {t : Fin (K + 1) → ℝ} (ht : t ∈ H.feasible q)
+    (k : Fin (K + 1)) : t k ≤ historyStageBound Nt Nb r K q k :=
+  (H.le_stageBound ht k).trans <| le_csSup ⟨1, by
+    rintro _ ⟨H', -, rfl⟩
+    exact H'.stageBound_le_one q k⟩ ⟨H, hH, rfl⟩
+
+/-- **The bound over histories is attained** by a timing feasible for a history matrix of the
+state, when one of them has a feasible timing. The source does not state the attainment; it is
+derived here. -/
+theorem exists_eq_historyStageBound {q : Fin (Nt - Nb) → ℝ}
+    (h : ∃ H ∈ historyMatrices Nt Nb r K, (H.feasible q).Nonempty) (k : Fin (K + 1)) :
+    ∃ H ∈ historyMatrices Nt Nb r K, ∃ t ∈ H.feasible q,
+      t k = historyStageBound Nt Nb r K q k := by
+  obtain ⟨H₁, hH₁, hne₁⟩ := h
+  have hbdd : BddAbove ((fun H => H.stageBound q k) '' historyMatrices Nt Nb r K) := ⟨1, by
+    rintro _ ⟨H', -, rfl⟩
+    exact H'.stageBound_le_one q k⟩
+  obtain ⟨H₀, hH₀, he⟩ : historyStageBound Nt Nb r K q k ∈
+      (fun H => H.stageBound q k) '' historyMatrices Nt Nb r K :=
+    Set.Nonempty.csSup_mem (Set.Nonempty.image _ ⟨H₁, hH₁⟩) (finite_historyMatrices.image _)
+  change H₀.stageBound q k = historyStageBound Nt Nb r K q k at he
+  rw [← he]
+  by_cases hne : (H₀.feasible q).Nonempty
+  · obtain ⟨t, ht, htk⟩ := H₀.exists_eq_stageBound hne k
+    exact ⟨H₀, hH₀, t, ht, htk⟩
+  · obtain ⟨t, ht, htk⟩ := H₁.exists_eq_stageBound hne₁ k
+    have h0 : H₀.stageBound q k = 0 :=
+      H₀.stageBound_of_feasible_eq_empty (Set.not_nonempty_iff_eq_empty.1 hne) k
+    have hle : H₁.stageBound q k ≤ H₀.stageBound q k := he ▸ le_csSup hbdd ⟨H₁, hH₁, rfl⟩
+    refine ⟨H₁, hH₁, t, ht, ?_⟩
+    rw [htk, h0]
+    exact le_antisymm (h0 ▸ hle) (H₁.stageBound_nonneg q k)
+
+end Histories
+
 /-! ### Single and double gains
 
 Allele states are listed by the number of mutant copies, `j = 0` for one copy. A history with
@@ -810,6 +1018,111 @@ theorem familyLeadBound_gain51 :
   · exact le_sup'_of_le (fun a => (gain51 a).stageBound HistoryMatrix.q51 (Fin.last 3))
       (mem_univ 1) hb.ge
 
+/-! ### The gain sequences of the examples -/
+
+namespace GainSequence
+
+open HistoryMatrix
+
+private theorem history31 :
+    (∀ g : GainSequence 2 1, g.Reaches 3 1 → g.copies 2 = gain31.copies) ∧
+      ∃ g : GainSequence 2 1, g.Reaches 3 1 ∧ g.copies 2 = gain31.copies := by
+  decide
+
+private theorem history20 :
+    (∀ g : GainSequence 1 1, g.Reaches 2 0 → g.copies 2 = gain20.copies) ∧
+      ∃ g : GainSequence 1 1, g.Reaches 2 0 ∧ g.copies 2 = gain20.copies := by
+  decide
+
+private theorem history41 :
+    (∀ g : GainSequence 2 2, g.Reaches 4 1 → g.copies 3 = gain41.copies) ∧
+      ∃ g : GainSequence 2 2, g.Reaches 4 1 ∧ g.copies 3 = gain41.copies := by
+  decide
+
+private theorem history30 :
+    (∀ g : GainSequence 1 2, g.Reaches 3 0 → g.copies 3 = gain30.copies) ∧
+      ∃ g : GainSequence 1 2, g.Reaches 3 0 ∧ g.copies 3 = gain30.copies := by
+  decide
+
+private theorem history51 :
+    (∀ g : GainSequence 2 3, g.Reaches 5 1 →
+      g.copies 4 = gain51a.copies ∨ g.copies 4 = gain51b.copies) ∧
+      (∃ g : GainSequence 2 3, g.Reaches 5 1 ∧ g.copies 4 = gain51a.copies) ∧
+      ∃ g : GainSequence 2 3, g.Reaches 5 1 ∧ g.copies 4 = gain51b.copies := by
+  decide
+
+end GainSequence
+
+private theorem historyMatrices_eq_singleton {Nt Nb r K : ℕ}
+    {G : HistoryMatrix (Fin (Nt - Nb)) K}
+    (h : (∀ g : GainSequence r K, g.Reaches Nt Nb → g.copies (Nt - Nb) = G.copies) ∧
+      ∃ g : GainSequence r K, g.Reaches Nt Nb ∧ g.copies (Nt - Nb) = G.copies) :
+    historyMatrices Nt Nb r K = {G} := by
+  ext H
+  constructor
+  · rintro ⟨g, hg, hH⟩
+    exact HistoryMatrix.copies_injective (hH.trans (h.1 g hg))
+  · rintro rfl
+    obtain ⟨g, hg, hc⟩ := h.2
+    exact ⟨g, hg, hc.symm⟩
+
+/-- **`3:1` has one history**: one single-copy gain of the major copy, with the invertible
+history matrix `gain31` (`isUnit_det_gain31`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12 (for single and double gains `A` is unique and invertible), and Supplementary
+Fig. S28, p. 30, https://doi.org/10.1038/s41467-024-46414-5. -/
+theorem historyMatrices_31 : historyMatrices 3 1 2 1 = {HistoryMatrix.gain31} :=
+  historyMatrices_eq_singleton GainSequence.history31
+
+/-- **`2:0` has one history**: one gain of the retained copy, with the invertible history matrix
+`gain20` (`isUnit_det_gain20`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12, and Supplementary Fig. S28, p. 30,
+https://doi.org/10.1038/s41467-024-46414-5. -/
+theorem historyMatrices_20 : historyMatrices 2 0 1 1 = {HistoryMatrix.gain20} :=
+  historyMatrices_eq_singleton GainSequence.history20
+
+/-- **`4:1` has one history matrix**: both gain sequences reaching `4:1` (the second gain
+duplicating either major copy) have the invertible history matrix `gain41`
+(`isUnit_det_gain41`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12, and Supplementary Fig. S28, p. 30,
+https://doi.org/10.1038/s41467-024-46414-5. -/
+theorem historyMatrices_41 : historyMatrices 4 1 2 2 = {HistoryMatrix.gain41} :=
+  historyMatrices_eq_singleton GainSequence.history41
+
+/-- **`3:0` has one history matrix**: both gain sequences reaching `3:0` have the invertible
+history matrix `gain30` (`isUnit_det_gain30`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper bounds
+of SCNA timing", p. 12, and Supplementary Fig. S28, p. 30,
+https://doi.org/10.1038/s41467-024-46414-5. -/
+theorem historyMatrices_30 : historyMatrices 3 0 1 2 = {HistoryMatrix.gain30} :=
+  historyMatrices_eq_singleton GainSequence.history30
+
+/-- **`5:1` has two histories**: the gain sequences reaching `5:1` (three single-copy gains of
+the major copy, in different orders) have exactly the history matrices `gain51a`, which is
+invertible (`isUnit_det_gain51a`), and `gain51b`, which is singular (`det_gain51b`).
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Fig. 1D, p. 2, Methods, "Estimating
+the upper bounds of SCNA timing", p. 12 (history A(a) invertible, history A(b) singular), and
+Supplementary Fig. S28, p. 30, https://doi.org/10.1038/s41467-024-46414-5. -/
+theorem historyMatrices_51 :
+    historyMatrices 5 1 2 3 = {HistoryMatrix.gain51a, HistoryMatrix.gain51b} := by
+  obtain ⟨hall, ⟨ga, hga, hca⟩, gb, hgb, hcb⟩ := GainSequence.history51
+  ext H
+  constructor
+  · rintro ⟨g, hg, hH⟩
+    rcases hall g hg with h | h
+    · exact Or.inl (HistoryMatrix.copies_injective (hH.trans h))
+    · exact Or.inr (HistoryMatrix.copies_injective (hH.trans h))
+  · rintro (rfl | rfl)
+    · exact ⟨ga, hga, hca.symm⟩
+    · exact ⟨gb, hgb, hcb.symm⟩
+
 /-! ### The detection-conditioned binomial likelihood -/
 
 section Likelihood
@@ -1000,5 +1313,92 @@ theorem alleleStateLogLikelihood_nonpos {Nt Nb M : ℕ} {q : Fin (Nt - Nb) → �
     detectionProb_alleleState_pos hq0 hq (by have := hm i; simp only [mem_Icc] at this; omega)
 
 end Likelihood
+
+/-! ### Estimation from read counts
+
+The source estimates the allele-state distribution `q` from the read counts by expectation
+maximization of the detection-conditioned likelihood (Eq. (3)), absorbs the noise of the
+estimate by slack variables on the equality constraints of the linear programs, and bootstraps
+the mutations for confidence intervals. The source does not fix the algorithm's starting point
+or stopping rule, the form of the slack penalty, or the interval rule; the last two are explicit
+parameters below. -/
+
+section Estimation
+
+/-- An **estimate of the allele-state distribution** from the read counts `mᵢ` out of `dᵢ` of `M`
+clonal mutations in a region `N_t : N_b`: a distribution `q` (`q ≥ 0`, `∑_j q_j = 1`) maximizing
+the detection-conditioned log-likelihood of Eq. (3) (`alleleStateLogLikelihood`) over all
+distributions. The source computes it by the expectation-maximization algorithm, which aims at
+this maximum.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Allele state
+distribution of SSNVs in an SCNA", Eq. (3), p. 12,
+https://doi.org/10.1038/s41467-024-46414-5. -/
+def IsAlleleStateEstimate (Nt Nb : ℕ) {M : ℕ} (d m : Fin M → ℕ) (q : Fin (Nt - Nb) → ℝ) :
+    Prop :=
+  ((∀ j, 0 ≤ q j) ∧ ∑ j, q j = 1) ∧
+    ∀ q' : Fin (Nt - Nb) → ℝ, (∀ j, 0 ≤ q' j) → ∑ j, q' j = 1 →
+      alleleStateLogLikelihood Nt Nb q' d m ≤ alleleStateLogLikelihood Nt Nb q d m
+
+namespace HistoryMatrix
+
+variable {ι : Type*} [Fintype ι] {K : ℕ} (H : HistoryMatrix ι K)
+
+/-- The **slack vector** `(A - q sᵀ) t` of the equality constraints `(A - q sᵀ) t = 0` at a
+timing `t`. -/
+def slack (q : ι → ℝ) (t : Fin (K + 1) → ℝ) : ι → ℝ :=
+  (H.toMatrix - vecMulVec q H.stageCopies) *ᵥ t
+
+/-- An **optimum of the slack-relaxed linear program** `max tₖ`: a timing `t` on the time simplex
+maximizing `tₖ - pen ((A - q sᵀ) t)`. Each equality constraint of `(A - q sᵀ) t = 0` gets a slack
+variable, the corresponding entry of `(A - q sᵀ) t`, and the cost `pen` of the slack vector is
+subtracted from the objective; `t ≥ 0` and `1 ⬝ t = 1` are kept. The source gives the slack
+variables a penalty cost of `100` without stating the form of the cost, so `pen` is a
+parameter.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
+bounds of SCNA timing", p. 12 (the slack variables after the linear program),
+https://doi.org/10.1038/s41467-024-46414-5. -/
+def IsSlackOptimum (pen : (ι → ℝ) → ℝ) (q : ι → ℝ) (k : Fin (K + 1)) (t : Fin (K + 1) → ℝ) :
+    Prop :=
+  t ∈ timeSimplex K ∧ ∀ u ∈ timeSimplex K, u k - pen (H.slack q u) ≤ t k - pen (H.slack q t)
+
+end HistoryMatrix
+
+/-- An **estimated bound over histories** for stage `k` from read data `y` (the depth `dᵢ` and
+the mutant read count `mᵢ` of each of the `M` mutations, as `y i = (dᵢ, mᵢ)`): for an estimate `q`
+of the allele-state distribution from `y` and an optimum `t H` of the slack-relaxed linear program
+`max tₖ` of each history matrix `H` of the state `N_t : N_b`, the largest stage fraction `t H k`
+over these history matrices.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
+bounds of SCNA timing", p. 12, https://doi.org/10.1038/s41467-024-46414-5. -/
+def IsEstimatedBound (Nt Nb r K : ℕ) (pen : (Fin (Nt - Nb) → ℝ) → ℝ) (k : Fin (K + 1))
+    {M : ℕ} (y : Fin M → ℕ × ℕ) (b : ℝ) : Prop :=
+  ∃ q, IsAlleleStateEstimate Nt Nb (fun i => (y i).1) (fun i => (y i).2) q ∧
+    ∃ t : HistoryMatrix (Fin (Nt - Nb)) K → Fin (K + 1) → ℝ,
+      (∀ H ∈ historyMatrices Nt Nb r K, H.IsSlackOptimum pen q k (t H)) ∧
+      IsGreatest ((fun H => t H k) '' historyMatrices Nt Nb r K) b
+
+/-- The **bootstrap replicates** of a statistic `T` of the data `x` of `M` mutations: the values
+`T (x ∘ ω)` over the `M ^ M` maps `ω : Fin M → Fin M`, each resampling the mutations with
+replacement. As a multiset of equally likely values it is the bootstrap distribution of `T`. -/
+def bootstrapReplicates {α : Type*} {M : ℕ} (x : Fin M → α) (T : (Fin M → α) → ℝ) :
+    Multiset ℝ :=
+  (univ : Finset (Fin M → Fin M)).val.map fun ω => T (x ∘ ω)
+
+/-- A **bootstrap confidence interval of the estimated bound over histories**: `I` is the
+interval that the rule `ci` assigns to the bootstrap replicates of a statistic `T` that returns,
+for every data set, an estimated bound over histories. The source fixes neither the interval rule
+nor its level, so `ci` is a parameter.
+
+Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
+bounds of SCNA timing", p. 12 (the last sentence), https://doi.org/10.1038/s41467-024-46414-5. -/
+def IsBootstrapInterval (Nt Nb r K : ℕ) (pen : (Fin (Nt - Nb) → ℝ) → ℝ) (k : Fin (K + 1))
+    (ci : Multiset ℝ → Set ℝ) {M : ℕ} (x : Fin M → ℕ × ℕ) (I : Set ℝ) : Prop :=
+  ∃ T : (Fin M → ℕ × ℕ) → ℝ, (∀ y, IsEstimatedBound Nt Nb r K pen k y (T y)) ∧
+    I = ci (bootstrapReplicates x T)
+
+end Estimation
 
 end Domains.Biology.CancerGenomics.CopyNumberGainTiming
