@@ -23,9 +23,7 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 
 ## Expansion
 
-- Prove that the conclusion holds on $\{D_{t+1} \ne \{0\}\}$ also when $\{D_{t+1} = \{0\}\}$ has positive probability (Rásonyi–Stettner, Proposition 3.3).
 - Prove that there is an $\mathcal F_t$-measurable $\beta_t > 0$ such that $P(\langle p, \Delta S_{t+1} \rangle < -\beta_t \mid \mathcal F_t) > 0$ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$ (Rásonyi–Stettner, Proposition 3.3).
-- Prove that there is a single positive $\mathcal F_t$-measurable $\kappa_t$ giving the displayed lower bound for every $p \in \tilde\Xi_t$ (Rásonyi–Stettner, Proposition 3.3, equation (6)).
 
 ## Sources
 

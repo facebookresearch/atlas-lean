@@ -8,6 +8,7 @@ In the setting of the [discrete-time utility maximization problem](discrete-time
 - [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
 - [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Submodule](../../../../../Algebra/modules/submodule.md)
+- [Probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Proof depends on
 
@@ -15,7 +16,7 @@ None.
 
 ## Expansion
 
-- Define the smallest affine subspace of $\mathbb R^d$ containing the support of a probability measure on $\mathbb R^d$ (Rásonyi–Stettner, Section 3).
+- Define the smallest affine subspace of $\mathbb R^d$ containing the support of a [probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^d$ (Rásonyi–Stettner, Section 3).
 - Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (Jacod and Shiryaev 1998, Theorem 3).
 
 ## Sources
