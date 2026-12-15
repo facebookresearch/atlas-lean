@@ -2,9 +2,9 @@
 
 A *counter machine* is a tuple $\mathcal M = (Q, q_{\mathsf{init}}, n, \Delta, H)$ where
 
-- $Q$ is a finite set of control states and $q_{\mathsf{init}} \in Q$ is the initial state;
+- the control states form a finite set $Q$, and $q_{\mathsf{init}} \in Q$ is the initial state;
 - $n < \omega$ is the number of counters, which are numbered $0, \dots, n - 1$ (the case $n = 0$, with no counters, is included);
-- $\Delta \subseteq Q \times \mathit{Op}_n \times Q$ is a set of labelled transitions, whose labels are taken from the set $\mathit{Op}_n$ of counter operations $i^{++}$ (increment counter $i$ by one), $i^{--}$ (decrement counter $i$ by one) and $i^{??}$ (test whether counter $i$ is zero), for $i < n$;
+- $\Delta \subseteq Q \times \mathit{Op}_n \times Q$ is a set of labelled transitions, each labelled by an element of the set $\mathit{Op}_n$ of counter operations, which consists of $i^{++}$, $i^{--}$ and $i^{??}$ for each $i < n$: $i^{++}$ adds one to counter $i$, $i^{--}$ subtracts one from it, and $i^{??}$ tests whether it is zero;
 - $H \subseteq Q$ is the set of halting states, which $\Delta$ determines: $q \in H$ exactly when there is no transition $(q, \alpha, q') \in \Delta$ with $\alpha \in \mathit{Op}_n$ and $q' \in Q$.
 
 A *configuration* of $\mathcal M$ is a pair $(q, v)$ of a state $q \in Q$ and a function $v : \{0, \dots, n - 1\} \to \omega$, where $v(i)$ is the value held by counter $i$. The set of configurations of $\mathcal M$ is $\mathrm{Conf}_{\mathcal M}$.
