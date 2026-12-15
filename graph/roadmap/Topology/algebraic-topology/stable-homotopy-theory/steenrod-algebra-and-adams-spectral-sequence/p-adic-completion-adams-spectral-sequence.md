@@ -19,8 +19,10 @@ Let $X$ be a spectrum. Then for the [mod-$p$ Adams spectral sequence](classical-
 
 ## Expansion
 
-- Define the Moore spectrum $S_G$ for an abelian group $G$ (J. F. Adams, Stable Homotopy and Generalised Homology, 1974, p. 200).
-- Define the spectra $X_G = X \wedge S_G$ for an abelian group $G$, the $p$-adic completion $X_b = X_{\mathbb{Z}_p}$ and $X_m = X_{\mathbb{Z}/(p^m)}$ (Ravenel, Section 2.1, Definition 2.1.14).
+- Define the Moore spectrum $S_G$ for an [abelian group](../../../../GroupTheory/group-basics/abelian-group.md) $G$ (J. F. Adams, Stable Homotopy and Generalised Homology, 1974, p. 200).
+- Define the spectrum $X_G = X \wedge S_G$ for an abelian group $G$ (Ravenel, Section 2.1, Definition 2.1.14).
+- Define the $p$-adic completion $X_b = X_{\mathbb{Z}_p}$ of a spectrum $X$ (Ravenel, Section 2.1, Definition 2.1.14).
+- Define the spectra $X_m = X_{\mathbb{Z}/(p^m)}$ for integers $m \ge 1$ (Ravenel, Section 2.1, Definition 2.1.14).
 - Define the homotopy inverse limit $\operatorname{holim}_i X_i$ of a tower of spectra (Ravenel, Section 2.1, Definition 2.1.10).
 - Prove that the map $X \to X_b$ induces an isomorphism in mod-$p$ homology (J. F. Adams, Stable Homotopy and Generalised Homology, 1974, Part III, Proposition 6.7).
 - Prove that $\pi_*(X_b) \cong \pi_*(X) \otimes_{\mathbb{Z}} \mathbb{Z}_p$ (J. F. Adams, Stable Homotopy and Generalised Homology, 1974, Part III, Proposition 6.7).

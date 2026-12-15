@@ -18,7 +18,9 @@ $$
 
 ## Expansion
 
-- Define the spectra $X_G = X \wedge S_G$ for an abelian group $G$, the $p$-adic completion $X_b = X_{\mathbb{Z}_p}$ and $X_m = X_{\mathbb{Z}/(p^m)}$ (Ravenel, Section 2.1, Definition 2.1.14).
+- Define the spectrum $X_G = X \wedge S_G$ for an [abelian group](../../../../GroupTheory/group-basics/abelian-group.md) $G$ (Ravenel, Section 2.1, Definition 2.1.14).
+- Define the $p$-adic completion $X_b = X_{\mathbb{Z}_p}$ of a spectrum $X$ (Ravenel, Section 2.1, Definition 2.1.14).
+- Define the spectra $X_m = X_{\mathbb{Z}/(p^m)}$ for integers $m \ge 1$ (Ravenel, Section 2.1, Definition 2.1.14).
 
 ## Sources
 
