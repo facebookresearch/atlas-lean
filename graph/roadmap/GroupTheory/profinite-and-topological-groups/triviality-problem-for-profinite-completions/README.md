@@ -5,6 +5,8 @@ Undecidability of the existence of finite quotients of finitely presented groups
 - [Large group](large-group.md)
 - [A finitely presented group in which triviality in all finite quotients is undecidable](triviality-in-finite-quotients-undecidable.md)
 - [Having a proper finite-index subgroup is undecidable for finitely presented groups](proper-finite-index-subgroup-undecidable.md)
+- [Profinite rank of a free product of copies of a group](profinite-rank-of-free-product-copies.md)
+- [Algorithmic residually finite Rips construction](residually-finite-rips-construction.md)
 - [Largeness and virtual first Betti number of torsion-free hyperbolic groups are undecidable](hyperbolic-largeness-undecidable.md)
 - [Profinite rank of residually finite hyperbolic groups is undecidable](hyperbolic-profinite-rank-undecidable.md)
 - [Isomorphism of profinitely isomorphic pairs of finitely presented groups is undecidable](isomorphism-of-profinitely-isomorphic-pairs-undecidable.md)
