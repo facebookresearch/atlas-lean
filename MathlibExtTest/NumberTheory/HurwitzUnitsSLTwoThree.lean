@@ -14,10 +14,10 @@ open MathlibExt.NumberTheory
 
 #print axioms hurwitzUnitsModThreeEquiv
 
-example : Nonempty (integralHurwitzSubringˣ ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :=
+example : Nonempty (Quaternion.hurwitzOrderˣ ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 3)) :=
   ⟨hurwitzUnitsModThreeEquiv⟩
 
-example (u : integralHurwitzSubringˣ) (h : u.val.val = (⟨0,1,0,0⟩ : Quaternion ℚ)) :
+example (u : Quaternion.hurwitzOrderˣ) (h : u.val.val = (⟨0,1,0,0⟩ : Quaternion ℚ)) :
     (hurwitzUnitsModThreeEquiv u).val = !![0,-1;1,0] := by
   apply (hurwitzUnitsModThreeEquiv_apply u 0 1 0 0 (by simpa using h)).trans
   decide +kernel

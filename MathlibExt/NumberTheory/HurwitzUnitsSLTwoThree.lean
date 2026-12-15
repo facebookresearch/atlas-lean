@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Quaternion
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import MathlibExt.NumberTheory.QuadraticForms.HurwitzDivision
 import Mathlib.LinearAlgebra.Matrix.Notation
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -60,29 +61,13 @@ private def times (v w : V) : V := ![
 private lemma pack_times (v w : V) : pack (times v w) = pack v * pack w := by
   ext <;> simp [pack,times] <;> ring
 
-/-- **Integral coordinate model of the Hurwitz order.**
-In the rational Hamilton quaternions, with $i^2=j^2=-1$ and $k=ij$, the Hurwitz order is
-the integer span of $1,i,j,(1+i+j+k)/2$, with the inherited quaternion ring operations.
-
-Source: J. Voight, *Quaternion Algebras*, v1.0.7u, Lemma 11.1.2, p. 160,
-<https://jvoight.github.io/quat-book.pdf>. -/
-@[expose] public def integralHurwitzSubring : Subring (Quaternion ℚ) where
-  carrier := Set.range fun v : Fin 4 → ℤ ↦ (⟨v 0 + (v 3 : ℚ)/2, v 1 + (v 3 : ℚ)/2,
-    v 2 + (v 3 : ℚ)/2, (v 3 : ℚ)/2⟩ : Quaternion ℚ)
-  zero_mem' := by exact ⟨0,by ext <;> simp⟩
-  one_mem' := by exact ⟨![1,0,0,0],by ext <;> simp⟩
-  add_mem' := by
-    change ∀ {x y}, x ∈ Set.range pack → y ∈ Set.range pack → x+y ∈ Set.range pack
-    rintro _ _ ⟨v,rfl⟩ ⟨w,rfl⟩; exact ⟨v+w,by ext <;> simp [pack] <;> ring⟩
-  neg_mem' := by
-    change ∀ {x}, x ∈ Set.range pack → -x ∈ Set.range pack
-    rintro _ ⟨v,rfl⟩; exact ⟨-v,by ext <;> simp [pack] <;> ring⟩
-  mul_mem' := by rintro _ _ ⟨v,rfl⟩ ⟨w,rfl⟩; exact ⟨times v w,pack_times v w⟩
-
-private abbrev O := integralHurwitzSubring
-private noncomputable def coord (x : O) : V := x.property.choose
-private lemma pack_coord (x : O) : pack (coord x) = x.val := x.property.choose_spec
-private def elt (v : V) : O := ⟨pack v,v,rfl⟩
+private abbrev O := Quaternion.hurwitzOrder
+private lemma mem_range (x : O) : ∃ v : V, pack v = x.val := by
+  obtain ⟨a,b,c,d,h⟩ := x.property
+  exact ⟨![a,b,c,d],by rw [h]; ext <;> simp [pack]⟩
+private noncomputable def coord (x : O) : V := (mem_range x).choose
+private lemma pack_coord (x : O) : pack (coord x) = x.val := (mem_range x).choose_spec
+private def elt (v : V) : O := ⟨pack v,v 0,v 1,v 2,v 3,rfl⟩
 private lemma coord_elt (v : V) : coord (elt v) = v := pack_inj (pack_coord (elt v))
 private lemma coord_one : coord (1 : O) = ![1,0,0,0] := by
   apply pack_inj; rw [pack_coord]; ext <;> simp [pack]
@@ -179,12 +164,13 @@ private lemma red_surj : Function.Surjective reduceUnit := by
   rw [coord_elt,hm]; ext j k; fin_cases j <;> fin_cases k <;> rfl
 
 /-- **The Hurwitz unit group is the special linear group modulo three.**
-Let $O$ be the rational Hamilton quaternion order with integral basis $1,i,j,(1+i+j+ij)/2$.
+Let $O$ be the Hurwitz order `Quaternion.hurwitzOrder`, the rational Hamilton quaternion order
+with integral basis $1,i,j,(1+i+j+ij)/2$.
 Its unit group is isomorphic to the determinant-one matrices of size two over $\mathbb F_3$.
 
 Source: J. Voight, *Quaternion Algebras*, v1.0.7u, Lemma 11.2.1, pp. 160–161,
 <https://jvoight.github.io/quat-book.pdf>. -/
-public noncomputable def hurwitzUnitsModThreeEquiv : integralHurwitzSubringˣ ≃*
+public noncomputable def hurwitzUnitsModThreeEquiv : Quaternion.hurwitzOrderˣ ≃*
     Matrix.SpecialLinearGroup (Fin 2) (ZMod 3) :=
   MulEquiv.ofBijective reduceUnit ⟨red_inj,red_surj⟩
 
@@ -196,7 +182,7 @@ rows $(a+c-d,-b+c-d)$ and $(b+c,a-c-d)$, with entries reduced modulo three.
 Source: J. Voight, *Quaternion Algebras*, v1.0.7u, Lemma 11.2.1, pp. 160–161,
 <https://jvoight.github.io/quat-book.pdf>. The coordinate matrix is derived here from
 the displayed images of the two quaternion generators. -/
-public theorem hurwitzUnitsModThreeEquiv_apply (u : integralHurwitzSubringˣ) (a b c d : ℤ)
+public theorem hurwitzUnitsModThreeEquiv_apply (u : Quaternion.hurwitzOrderˣ) (a b c d : ℤ)
     (hu : u.val.val = (⟨a + (d : ℚ) / 2, b + (d : ℚ) / 2,
       c + (d : ℚ) / 2, (d : ℚ) / 2⟩ : Quaternion ℚ)) :
     (hurwitzUnitsModThreeEquiv u).val =
