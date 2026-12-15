@@ -16,7 +16,7 @@ public import CSLibExt.Coding.Hadamard
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §2.7, Exercise 2.32(1)–(2), p. 50. The exercise asks for
-self-orthogonality of even-length repetition and of the Hadamard code. Here repetition is
+self-orthogonality for an even number of copies of one bit and for the Hadamard code. Repetition is
 characterized in both directions and the Hadamard claim is corrected at orders one and two.
 -/
 
