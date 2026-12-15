@@ -9,6 +9,7 @@
 - [Homotopy excision theorem: for a CW complex X = A ∪ B of subcomplexes with A ∩ B = C nonempty and connected, if (A, C) is m-connected and (B, C) is n-connected, then π_i(A, C) → π_i(X, B) is an isomorphism for i < m + n and a surjection for i = m + n](homotopy-excision-theorem.md)
 - [A based map $f\colon (S^k, s_0) \to (X, x_0)$ represents zero in $\pi_k(X, x_0)$ iff $f$ extends to a continuous map $D^{k+1} \to X$](homotopy-group-zero-iff-extends-disk.md)
 - [An $(n-1)$-connected CW complex is homotopy equivalent to a CW complex with a single $0$-cell and no cells of dimensions $1$ through $n-1$](connected-cw-complex-cell-reduction.md)
+- [Change of basepoint for relative homotopy groups](relative-homotopy-basepoint-change/README.md)
 - [A CW pair (X, A) in which every cell of X − A has dimension greater than n is n-connected](cw-pair-high-cells-connected.md)
 - [Exact sequence of pointed sets: a sequence of basepoint-preserving maps in which, at each term, the image of the incoming map equals the preimage of the basepoint under the outgoing map](exact-sequence-pointed-sets.md)
 - [Compression criterion: a map (D^n, S^{n−1}, s_0) → (X, A, x_0) represents zero in π_n(X, A, x_0) iff it is homotopic rel S^{n−1} to a map into A](homotopy-compression-criterion.md)
