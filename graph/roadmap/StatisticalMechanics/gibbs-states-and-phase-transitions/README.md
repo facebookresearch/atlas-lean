@@ -6,10 +6,12 @@ Infinite-volume states of the Ising model and its phase transition: weak limits 
 - [Peierls argument for the Ising model](peierls-argument-for-the-ising-model/README.md)
 - [Translation invariance and ergodicity of the plus state](translation-invariance-and-ergodicity-of-the-plu/README.md)
 - [Phase transition of the Ising model](phase-transition-of-the-ising-model/README.md)
+- [Correlation functions of the canonical ensemble of classical particles](canonical-correlation-functions-of-classical-particles.md)
+- [Crystallization at positive temperature](crystallization-at-positive-temperature.md)
+- [Crystalline order at positive temperature in three dimensions](crystalline-order-at-positive-temperature-in-three-dimensions.md)
 
 - [The disordered XY model on the Nishimori line](disordered-xy-model-on-the-nishimori-line.md)
 - [Long-range order for the disordered XY model on the Nishimori line](xy-long-range-order-on-the-nishimori-line.md)
-- [Crystalline order at positive temperature](crystalline-order-at-positive-temperature.md)
 
 - [Ground-state condensation for the dilute hard-sphere gas](dilute-hard-sphere-ground-state-condensation.md)
 - [Spontaneous magnetization of the quantum Heisenberg ferromagnet](low-temperature-heisenberg-ferromagnet.md)
