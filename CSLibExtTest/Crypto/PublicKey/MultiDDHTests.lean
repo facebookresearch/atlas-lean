@@ -21,7 +21,9 @@ All in the group `Multiplicative (ZMod 3)` of prime order 3 with generator `g = 
   advantage is `2/3`. The bound of `multiDDHAdvantage_le` then forces the DDH distinguisher made
   from it to have advantage at least `1/3`.
 * With no secrets (`s = 0`) the two experiments agree, and the bound reads `0 ≤ 0`.
-* The reduction with hybrid index `k` gives its first input to the distinguisher as `u k`.
+* The reduction with hybrid index `1` gives its first input to the distinguisher as `u 1`, and
+  row `0` is a random row: with `α 0 = 2`, `β 0 0 = 0` and `γ 0 0 = 1` it has `w 0 0 = g`, where a
+  real row would have `g ^ (2 * 0) = 1`.
 * For the constant family `n ↦ Multiplicative (ZMod 3)`, `isDH` has advantage `2/3` at every `n`,
   which is not negligible, so the conclusion of the asymptotic statement is not trivially true.
 -/
@@ -89,10 +91,11 @@ example (D : (Fin 0 → G₃) → (Fin 0 → Fin 2 → G₃) → (Fin 0 → Fin 
   exact le_antisymm h (abs_nonneg _)
 
 /-- With hybrid index `1`, the reduction gives its first input to the distinguisher as `u 1`, and
-row `0` is a random row with `u 0 = g ^ α 0`. -/
-example : ddhOfMultiDDH 3 g (fun (u : Fin 2 → G₃) (_ _ : Fin 2 → Fin 1 → G₃) (_ : Unit) =>
-      decide (u 1 = g ∧ u 0 = gpow g (2 : ZMod 3)))
-    g 1 1 (1, fun _ => (0, 0), fun _ => 2, fun _ _ => 0, fun _ _ => 0, ()) = true := by
+row `0` is a random row: `u 0 = g ^ α 0` and `w 0 0 = g ^ γ 0 0 = g`, where a real row would have
+`w 0 0 = g ^ (α 0 * β 0 0) = 1`. -/
+example : ddhOfMultiDDH 3 g (fun (u : Fin 2 → G₃) (_ : Fin 2 → Fin 1 → G₃) (w : Fin 2 → Fin 1 → G₃)
+      (_ : Unit) => decide (u 1 = g ∧ u 0 = gpow g (2 : ZMod 3) ∧ w 0 0 = g))
+    g 1 1 (1, fun _ => (0, 0), fun _ => 2, fun _ _ => 0, fun _ _ => 1, ()) = true := by
   decide
 
 /-- For the constant family `n ↦ G₃`, with one description, `isDH` has advantage `2/3` at every

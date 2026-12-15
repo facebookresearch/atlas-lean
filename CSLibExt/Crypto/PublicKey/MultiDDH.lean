@@ -31,11 +31,7 @@ by `g`.
   `(X, Y, Z)` by `p` independent rerandomizations with first coordinate `X`
   (`DDHRerandomization.rerandomize`).
 * `multiDDHAdvantage_le`:
-  `multiDDHAdvantage q g D ≤ s * ElGamal.ddhAdvantage q g (ddhOfMultiDDH q g D) + s / q`. With
-  index `k`, the reduction run on a real DDH triple is hybrid `k`, whose rows `i < k` are random
-  (part (a) of `DDHRerandomization.rerandomize_spec`); run on a random triple, it is hybrid `k + 1`
-  unless the triple is a Diffie–Hellman triple, which has probability `1 / q` (part (b)). The
-  average over `k` telescopes.
+  `multiDDHAdvantage q g D ≤ s * ElGamal.ddhAdvantage q g (ddhOfMultiDDH q g D) + s / q`.
 * `multiDDH_hard_of_ddh` states the bound in each group of a prime-order group family, and the
   asymptotic statement: if `s n` is polynomially bounded, `1 / q` is negligible and DDH holds for an
   admissible class of DDH distinguishers containing the reductions, then every admissible family
@@ -45,6 +41,17 @@ by `g`.
 parameters, and there is no polynomial-time model. The hypothesis that the reduction maps
 admissible families to admissible families stands for the efficiency of the reduction, which runs
 the distinguisher once on `s (2 p + 1)` group elements that it computes with exponentiations.
+
+## Implementation notes
+
+Probabilities over uniform samples are written as Mathlib's averages `𝔼`. Hybrid `k` has rows
+`i < k` random and rows `i ≥ k` real. With index `k`, the reduction run on a real DDH triple is
+hybrid `k` (part (a) of `DDHRerandomization.rerandomize_spec`, applied to `p` independent
+rerandomizations); run on a random triple, it is hybrid `k + 1` unless the triple is a
+Diffie–Hellman triple, which has probability `1 / q` (part (b)). The average over `k` telescopes
+with Mathlib's `Finset.sum_range_sub'`. The bound is proved in signed form: the multi-DDH
+difference minus `s` times the DDH difference lies within `s / q`, and this form survives averaging
+over the group descriptions of a family, which the asymptotic statement needs.
 
 ## References
 
@@ -204,12 +211,6 @@ private theorem expect_swap₄ {A B C E : Type*} [Fintype A] [Fintype B] [Fintyp
         congrArg Finset.univ.expect (funext fun a => expect_swap₃ fun b c e => F a b c e)
     _ = _ := Finset.expect_comm _ _ fun a e => 𝔼 b : B, 𝔼 c : C, F a b c e
 
--- A point of `ZMod q` has probability `1 / q`.
-private theorem expect_ite_eq_one_div {q : ℕ} [NeZero q] (a : ZMod q) :
-    (𝔼 z : ZMod q, if z = a then (1 : ℝ) else 0) = 1 / q := by
-  simp only [Fintype.expect_eq_sum_div_card, Finset.sum_ite_eq', Finset.mem_univ, ite_true,
-    ZMod.card]
-
 /-! ### The multi-DDH experiments -/
 
 -- `max n 1` is positive, so the hybrid indices below it form a nonempty type of coins.
@@ -304,12 +305,12 @@ $u = (u_i)_{i < s}$, $v = (v_{ij})$ and $w = (w_{ij})$ of elements of $G$, index
 $j < p$, and coins in a finite nonempty set $S$ to a bit. The multi-DDH advantage of $A$ is the
 real number $|p_{\mathrm{real}} - p_{\mathrm{rand}}|$, where $p_{\mathrm{real}}$ and
 $p_{\mathrm{rand}}$ are the probabilities that $A$ outputs true in the real and in the random
-multi-DDH experiment for $g$ with exponents in $\mathbb{Z}/q$: for $\alpha_i, \beta_{ij},
-\gamma_{ij} \in \mathbb{Z}/q$ and coins drawn independently and uniformly, $A$ receives
-$u_i = g^{\alpha_i}$ and $v_{ij} = g^{\beta_{ij}}$ in both, and $w_{ij} = g^{\alpha_i \beta_{ij}}$
-in the real one and $w_{ij} = g^{\gamma_{ij}}$ in the random one, where a power $g^a$ with
-$a \in \mathbb{Z}/q$ means $g^{\bar a}$ for the representative $\bar a$ of $a$ in
-$\{0, \dots, q - 1\}$. For $s = 0$ or $p = 0$ the family $w$ is empty, the two experiments
+multi-DDH experiment for $g$ with exponents in $\mathbb{Z}/q$: for
+$\alpha_i, \beta_{ij}, \gamma_{ij} \in \mathbb{Z}/q$ and coins drawn independently and uniformly,
+$A$ receives $u_i = g^{\alpha_i}$ and $v_{ij} = g^{\beta_{ij}}$ in both, and
+$w_{ij} = g^{\alpha_i \beta_{ij}}$ in the real one and $w_{ij} = g^{\gamma_{ij}}$ in the random one,
+where a power $g^a$ with $a \in \mathbb{Z}/q$ means $g^{\bar a}$ for the representative $\bar a$ of
+$a$ in $\{0, \dots, q - 1\}$. For $s = 0$ or $p = 0$ the family $w$ is empty, the two experiments
 coincide, and the advantage is $0$.
 
 Source: the advantage $\mathrm{Distadv}[A, D, R]$ of [D. Boneh and V. Shoup, *A Graduate Course in
@@ -563,7 +564,9 @@ private theorem abs_expect_rand_sub_hybrid_le (hgen : ∀ x : G, x ∈ Subgroup.
         if z = x * y then 1 else 0 :=
         expect_le_expect fun x _ => expect_le_expect fun y _ => expect_le_expect fun z _ =>
           hbound x y z
-    _ = 1 / q := by simp only [expect_ite_eq_one_div, Fintype.expect_const]
+    _ = 1 / q := by
+        simp only [Fintype.expect_ite_eq', ZMod.card, NNRat.smul_def, NNRat.cast_inv,
+          NNRat.cast_natCast, mul_one, one_div, Fintype.expect_const]
 
 omit [Fintype G] in
 -- The success probabilities of the reduction in the two DDH experiments, averaged over the
@@ -783,10 +786,11 @@ $r$ are uniform and independent and $B$ receives $(g^x, g^y, g^{xy})$, in the ra
 it receives $(g^x, g^y, g^z)$ for a further uniform $z \in \mathbb{Z}/q$, and the DDH advantage of
 $B$ is the absolute difference of its probabilities of outputting true in the two.
 
-The DDH distinguisher $B(A)$ made from $A$ has coins $(k, (\sigma_j, \tau_j)_j, \alpha, \beta,
-\gamma, c)$, with $k < \max(s(n), 1)$, $\sigma_j, \tau_j \in \mathbb{Z}/q$ for $j < p(n)$,
-exponents $\alpha_i, \beta_{ij}, \gamma_{ij} \in \mathbb{Z}/q$ and $c \in S_n$. On $(X, Y, Z)$ it
-outputs $A(u, v, w, c)$, where row $k$ is $u_k = X$, $v_{kj} = g^{\sigma_j} Y^{\tau_j}$ and
+The DDH distinguisher $B(A)$ made from $A$ has coins
+$(k, (\sigma_j, \tau_j)_j, \alpha, \beta, \gamma, c)$, with $k < \max(s(n), 1)$,
+$\sigma_j, \tau_j \in \mathbb{Z}/q$ for $j < p(n)$, exponents
+$\alpha_i, \beta_{ij}, \gamma_{ij} \in \mathbb{Z}/q$ and $c \in S_n$. On $(X, Y, Z)$ it outputs
+$A(u, v, w, c)$, where row $k$ is $u_k = X$, $v_{kj} = g^{\sigma_j} Y^{\tau_j}$ and
 $w_{kj} = X^{\sigma_j} Z^{\tau_j}$, a row $i < k$ is $u_i = g^{\alpha_i}$, $v_{ij} = g^{\beta_{ij}}$
 and $w_{ij} = g^{\gamma_{ij}}$, and a row $i > k$ is $u_i = g^{\alpha_i}$, $v_{ij} = g^{\beta_{ij}}$
 and $w_{ij} = g^{\alpha_i \beta_{ij}}$. Then:
