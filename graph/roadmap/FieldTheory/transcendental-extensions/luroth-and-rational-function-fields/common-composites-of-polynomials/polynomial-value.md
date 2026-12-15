@@ -1,6 +1,6 @@
 # A reduced fraction with polynomial value has constant denominator
 
-Let $K$ be a field, let $x$ and $T$ be indeterminates over $K$, and let $h\in K[x]$ be nonconstant. Let $a,b\in K[T]$ satisfy $b\ne 0$ and $\gcd(a,b)=1$. The expressions $a(h)$ and $b(h)$ denote substitution, and $a(h)/b(h)$ is viewed in the rational function field $K(x)$.
+Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md), let $x$ and $T$ be indeterminates over $K$, and let $h\in K[x]$ be nonconstant. Let $a,b\in K[T]$ satisfy $b\ne 0$ and $\gcd(a,b)=1$. The expressions $a(h)$ and $b(h)$ denote substitution, and $a(h)/b(h)$ is viewed in the rational function field $K(x)$.
 
 If
 
@@ -8,24 +8,22 @@ $$
 \frac{a(h)}{b(h)}\in K[x],
 $$
 
-then $b$ is a nonzero constant polynomial. The numerator $a$ may be zero, so the statement includes a zero polynomial value.
+then $b$ is a nonzero constant [polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md). The numerator $a$ may be zero, so the statement includes a zero polynomial value.
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), over $K$.
-- [Lüroth’s theorem and rational function fields](../README.md), for $K(x)$.
-- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md), for the coprimality hypothesis.
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
-- [Coprimality is preserved by polynomial substitution](coprime-substitution.md).
-- [Nonconstant rational functions are transcendental over the constants](../nonconstant-transcendental.md), for substitution into the nonzero denominator.
-- The nonconstancy-under-substitution step named in Expansion.
-- Beals–Wetherell–Zieve, first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2: the divisibility and constant-denominator argument for the reduced fraction $r=a/b$ in the second paragraph.
+- [Coprimality is preserved by polynomial substitution](coprime-substitution.md)
+- [Nonconstant rational functions are transcendental over the constants](../nonconstant-transcendental.md)
 
 ## Expansion
 
-The first proof uses that $b(h)$ cannot be constant when both $b$ and $h$ are nonconstant. Provide a dependency page stating and proving the degree formula for composition that justifies this step; the passage uses the step without stating that formula as a separate result.
+- Prove that $\deg u(h)=\deg u\cdot\deg h$ for nonconstant $u\in K[T]$ and $h\in K[x]$.
+- Define the rational function field $K(x)$ in an indeterminate $x$ over a field $K$.
 
 ## Sources
 

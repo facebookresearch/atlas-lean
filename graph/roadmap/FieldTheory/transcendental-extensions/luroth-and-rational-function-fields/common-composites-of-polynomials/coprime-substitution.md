@@ -1,6 +1,6 @@
 # Coprimality is preserved by polynomial substitution
 
-Let $K$ be a field, let $x$ and $T$ be indeterminates over $K$, let $h\in K[x]$ be nonconstant, and let $a,b\in K[T]$ satisfy $\gcd(a,b)=1$. Here $a(h)$ and $b(h)$ denote polynomial substitution. Then
+Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md), let $x$ and $T$ be indeterminates over $K$, let $h\in K[x]$ be nonconstant, and let $a,b\in K[T]$ satisfy $\gcd(a,b)=1$. Here $a(h)$ and $b(h)$ denote [polynomial](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) substitution. Then
 
 $$
 \gcd(a(h),b(h))=1.
@@ -10,13 +10,12 @@ The hypothesis allows either $a$ or $b$ to be zero; it excludes the pair $a=b=0$
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), over $K$.
-- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md), for coprimality in $K[T]$ and $K[x]$.
+- [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Field](../../../../Algebra/rings-and-fields/field.md)
 
 ## Proof depends on
 
-- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md).
-- Beals–Wetherell–Zieve, first proof of Theorem 3.1, §3, p. 4 of arXiv:0707.1552v2: substitution in a polynomial linear combination equal to $1$.
+- [Bézout’s identity for a greatest common divisor](../../../../RingTheory/factorization-domains/euclidean-domains/bezout.md)
 
 ## Sources
 
