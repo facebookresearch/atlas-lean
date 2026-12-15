@@ -30,7 +30,7 @@ The source's claims beyond the statement above. Lieb asks, in Problem C of his n
 
 ## Related topics
 
-- [Dyson–Lieb–Simon infrared bound and Néel order in the quantum Heisenberg antiferromagnet](dyson-lieb-simon-quantum-infrared-bound.md): the case of equal couplings
+- [Low-temperature Néel order in the Heisenberg antiferromagnet](low-temperature-neel-order-in-the-heisenberg-antiferromagnet.md): the case of equal couplings
 - [Lower bounds on the couplings do not suffice for Néel order](lower-bounds-on-couplings-do-not-give-neel-order.md): an upper bound on the couplings cannot be omitted
 
 ## Sources
