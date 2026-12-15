@@ -1,12 +1,13 @@
 # Definable integers or polynomial rings make the theory of a field hereditarily undecidable
 
-Let $\mathcal L$ be a finite expansion of the language of rings. An $\mathcal L$-theory is *hereditarily undecidable* if every $\mathcal L$-theory contained in it is not [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md). Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md) of characteristic $0$ in which $\mathbb Z$ is $\mathcal L$-definable with parameters, and let $L$ be a field of characteristic $p > 0$ containing an element $t$ transcendental over $\mathbb F_p$ such that $\mathbb F_p[t]$ is $\mathcal L$-definable with parameters in $L$. Then the [complete $\mathcal L$-theories](../../../first-order-logic/theory-of-structure.md) of $K$ and of $L$ are hereditarily undecidable.
+Let $\mathcal L$ be a finite expansion of the language of rings. An $\mathcal L$-theory is *hereditarily undecidable* if every $\mathcal L$-theory contained in it is not [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md). Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md) of [characteristic](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) $0$ in which $\mathbb Z$ is $\mathcal L$-definable with parameters, and let $L$ be a field of characteristic $p > 0$ containing an element $t$ transcendental over $\mathbb F_p$ such that $\mathbb F_p[t]$ is $\mathcal L$-definable with parameters in $L$. Then the [complete $\mathcal L$-theories](../../../first-order-logic/theory-of-structure.md) of $K$ and of $L$ are hereditarily undecidable.
 
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 
 ## Proof depends on
 
