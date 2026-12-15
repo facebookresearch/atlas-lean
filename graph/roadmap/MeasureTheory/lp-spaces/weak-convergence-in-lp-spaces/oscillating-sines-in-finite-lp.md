@@ -10,6 +10,9 @@ Thus the convergence is not in norm, and the norm of the weak limit is strictly 
 
 ## Depends on
 
+- [Bochner integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Lebesgue measure on the real line](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
+- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md)
 - [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 
 ## Proof depends on
