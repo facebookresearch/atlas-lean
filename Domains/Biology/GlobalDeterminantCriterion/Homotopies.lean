@@ -20,18 +20,20 @@ the flow, or equilibria at `τ = 0`. Further deformations end at `v ↦ v - p`.
 
 ## References
 
-* J. Hofbauer, "An index theorem for dissipative semiflows", Rocky Mountain Journal of
-  Mathematics 20 (1990), 1017–1031, which compares the index of an equilibrium with that of a
-  time-`τ` map; the deformation below follows the same idea.
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (Supporting Information, §3.3, proof of Theorem
+  3)][conradi2017multistationarity], which compares
+  the vector field with the time-`T` map `x ↦ (φ(x, T) - x) / T`; the deformation here follows
+  the same idea.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Set Filter Topology Metric MathlibExt.Analysis.InnerProductSpace.ConvexProjection
+open Set Filter Topology Metric MathlibExt.Analysis.InnerProductSpace.ConvexProjection LocalDegree
 
-namespace GlobalDeterminantCriterion
+namespace SemiflowHomotopy
 
 variable {s : ℕ}
 
@@ -361,8 +363,10 @@ the time-`τ` maps lie in a set `K ⊆ B(p, R)`, and the time-`T` map carries th
 sphere `S(p, R)` into `B(p, R)`. Then `G₀ ∘ ballRet` and `v ↦ v - p` induce the same map
 `H_s(ℝˢ, ℝˢ ∖ closedBall p R) → H_s(ℝˢ, ℝˢ ∖ {0})`.
 
-Source: derived here; the comparison of an equilibrium index with the time-`τ` map follows
-J. Hofbauer, Rocky Mountain J. Math. 20 (1990). -/
+Source: derived here; the use of the time-`T` map follows
+[C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+multistationarity* (Supporting Information, §3.3, proof of Theorem
+3)][conradi2017multistationarity]. -/
 theorem Hs_map_G0_eq {p : EuclideanSpace ℝ (Fin s)} (hp : p ∈ D.P) {R : ℝ} (hR : 0 < R)
     {T : ℝ} (hT : 0 < T) {Kset : Set (EuclideanSpace ℝ (Fin s))} (hKball : Kset ⊆ ball p R)
     (hFK : ∀ u ∈ D.P, D.F u = 0 → u ∈ Kset)
@@ -536,4 +540,4 @@ theorem finite_of_isolated {E : Type*} [MetricSpace E] {S : Set E} (hS : IsCompa
   rw [hiso' z (htS z hz) v hv hvz]
   exact hz
 
-end GlobalDeterminantCriterion
+end SemiflowHomotopy

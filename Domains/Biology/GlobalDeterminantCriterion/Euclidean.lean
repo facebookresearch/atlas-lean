@@ -23,10 +23,10 @@ with the Euclidean space `ℝˢ`, `s` the number of non-pivot coordinates, and t
 
 ## References
 
-* C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, "Identifying parameter regions for
-  multistationarity", PLoS Computational Biology 13 (2017) e1005751, arXiv:1608.03993,
-  Supporting Information, around Eq. (21), where the class is parametrized by the non-pivot
-  coordinates.
+* [C. Conradi, E. Feliu, M. Mincheva and C. Wiuf, *Identifying parameter regions for
+  multistationarity* (Supporting Information, §2.2, (15)–(17))][conradi2017multistationarity], where
+  a point of the class is
+  determined by its non-pivot coordinates.
 -/
 
 @[expose] public section
