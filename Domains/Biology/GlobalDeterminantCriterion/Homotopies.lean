@@ -492,4 +492,47 @@ theorem Hs_map_G0_eq {p : EuclideanSpace ℝ (Fin s)} (hp : p ∈ D.P) {R : ℝ}
 
 end FlowData
 
+/-! ### Isolated zeros -/
+
+/-- An injective linear endomorphism of a finite-dimensional space is bounded below. -/
+theorem exists_pos_le_norm_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {A : E →L[ℝ] E} (hA : Function.Injective A) :
+    ∃ c > 0, ∀ w, c * ‖w‖ ≤ ‖A w‖ := by
+  let e := (LinearEquiv.ofInjectiveEndo (A : E →ₗ[ℝ] E) hA).toContinuousLinearEquiv
+  set M := ‖(e.symm : E →L[ℝ] E)‖
+  refine ⟨(M + 1)⁻¹, by positivity, fun w => ?_⟩
+  have hew : e w = A w := rfl
+  have h1 : ‖w‖ ≤ M * ‖A w‖ := by
+    calc ‖w‖ = ‖(e.symm : E →L[ℝ] E) (A w)‖ := by
+          rw [← hew]; simp
+      _ ≤ M * ‖A w‖ := (e.symm : E →L[ℝ] E).le_opNorm _
+  rw [inv_mul_le_iff₀ (by positivity)]
+  nlinarith [norm_nonneg (A w), norm_nonneg (e.symm : E →L[ℝ] E)]
+
+/-- **A zero with injective derivative is isolated.** -/
+theorem exists_ne_zero_of_hasFDerivAt {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] {f : E → E} {A : E →L[ℝ] E} {z : E} (hf : HasFDerivAt f A z)
+    (hz : f z = 0) (hA : Function.Injective A) :
+    ∃ ε > 0, ∀ v, dist v z < ε → v ≠ z → f v ≠ 0 := by
+  obtain ⟨c, hc, hcA⟩ := exists_pos_le_norm_apply hA
+  have := hf.isLittleO.def (c := c / 2) (by positivity)
+  obtain ⟨ε, hε, hball⟩ := Metric.eventually_nhds_iff.1 this
+  refine ⟨ε, hε, fun v hv hvz h => ?_⟩
+  have h1 := hball hv
+  rw [hz, h, sub_zero, zero_sub, norm_neg] at h1
+  have h2 := hcA (v - z)
+  have h3 : 0 < ‖v - z‖ := norm_pos_iff.2 (sub_ne_zero.2 hvz)
+  nlinarith
+
+/-- A compact set of isolated points is finite. -/
+theorem finite_of_isolated {E : Type*} [MetricSpace E] {S : Set E} (hS : IsCompact S)
+    (hiso : ∀ z ∈ S, ∃ ε > 0, ∀ v ∈ S, dist v z < ε → v = z) : S.Finite := by
+  choose! ε hε hiso' using hiso
+  obtain ⟨t, htS, hcover⟩ := hS.elim_nhds_subcover (fun z => ball z (ε z))
+    (fun z hz => ball_mem_nhds z (hε z hz))
+  refine t.finite_toSet.subset fun v hv => ?_
+  obtain ⟨z, hz, hvz⟩ := mem_iUnion₂.1 (hcover hv)
+  rw [hiso' z (htS z hz) v hv hvz]
+  exact hz
+
 end GlobalDeterminantCriterion
