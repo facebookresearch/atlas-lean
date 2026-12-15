@@ -16,7 +16,7 @@ open MathlibExt.Analysis.PDE.SobolevH10
 open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (E partialDeriv)
 open MathlibExt.Analysis.PDE.EllipticRegularityWanted (IsWeakPartialDerivOn MemH10On)
 
-namespace SobolevH10Test
+namespace MathlibExtTest.Analysis.PDE.H10Space
 
 variable {n : ℕ} {U : Set (E n)}
 
@@ -69,4 +69,4 @@ example (hU : IsOpen U) :
   · rw [map_zero]
     simpa using Lp.coeFn_zero ℝ 2 (volume.restrict U)
 
-end SobolevH10Test
+end MathlibExtTest.Analysis.PDE.H10Space

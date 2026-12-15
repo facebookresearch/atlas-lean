@@ -33,9 +33,12 @@ The elasticity tensor field is only constrained on `Ω`, where the problem lives
 The existence and uniqueness of the continuous solution is a Lax–Milgram argument, as for the
 abstract weak problem of `MathlibExt.Analysis.PDE.WeakSolutions.existsUnique_weakSolution`.
 
-The proof works in the Hilbert space `MathlibExt.Analysis.PDE.SobolevH10` and uses the
-variational solutions of `MathlibExt.Analysis.InnerProductSpace.CeaLemma`. Everything between
-the definitions above and the theorem is private machinery for that proof.
+The proof works in the Hilbert space of `d` copies of `MathlibExt.Analysis.PDE.SobolevH10.H10`
+(module `MathlibExt.Analysis.PDE.H10Space`), with the Euclidean product norm
+`‖V‖² = ∑ᵢ ‖Vᵢ‖²`, in which each `‖Vᵢ‖` is the Sobolev norm of `H¹₀(Ω)`; that norm agrees with
+`h1Norm` on the displacement field of a point. The variational solutions come from
+`MathlibExt.Analysis.InnerProductSpace.CeaLemma`. Everything between the definitions above and
+the theorem is private machinery for that proof.
 -/
 
 @[expose] public section
@@ -169,18 +172,7 @@ private def toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : DispH hΩ :=
   show PiLp 2 fun _ : Fin d => H10 hΩ from WithLp.toLp 2 V
 
 @[simp]
-private theorem ofLp_toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : ofLp hΩ (toLp hΩ V) = V := rfl
-
-@[simp]
 private theorem toLp_ofLp (hΩ : IsOpen Ω) (V : DispH hΩ) : toLp hΩ (ofLp hΩ V) = V := rfl
-
-@[simp]
-private theorem ofLp_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
-    ofLp hΩ (V + W) = ofLp hΩ V + ofLp hΩ W := rfl
-
-@[simp]
-private theorem ofLp_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
-    ofLp hΩ (c • V) = c • ofLp hΩ V := rfl
 
 private theorem norm_eq (hΩ : IsOpen Ω) (V : DispH hΩ) :
     ‖V‖ = ‖(WithLp.toLp 2 (ofLp hΩ V) : PiLp 2 fun _ : Fin d => H10 hΩ)‖ := rfl
@@ -198,10 +190,6 @@ private noncomputable def equivPiLp (hΩ : IsOpen Ω) :
 /-- The `i`th component of a point of `[H¹₀(Ω)]ᵈ`, as a continuous linear map. -/
 private noncomputable def proj (hΩ : IsOpen Ω) (i : Fin d) : DispH hΩ →L[ℝ] H10 hΩ :=
   (PiLp.proj 2 (fun _ : Fin d => H10 hΩ) i).comp (equivPiLp hΩ).toContinuousLinearMap
-
-@[simp]
-private theorem proj_apply (hΩ : IsOpen Ω) (i : Fin d) (V : DispH hΩ) :
-    proj hΩ i V = ofLp hΩ V i := rfl
 
 end DispH
 
@@ -1080,12 +1068,6 @@ private theorem exists_unique_weaklyPenalizedSolution (hΩ : IsOpen Ω)
   intro i
   rw [← heqU]
   exact (hrawU' i).symm
-
-private theorem rawOf_zero (hΩ : IsOpen Ω) : AEEqOn Ω (rawOf hΩ (0 : DispH hΩ)) 0 := by
-  intro i
-  have hval : rawOf hΩ (0 : DispH hΩ) i = ⇑(H10.value hΩ (0 : H10 hΩ)) := rfl
-  rw [hval, map_zero]
-  simpa using Lp.coeFn_zero ℝ 2 (volume.restrict Ω)
 
 /-- A point of `[H¹₀(Ω)]ᵈ` is determined by its displacement field, up to equality almost
 everywhere on `Ω`: the weak gradient is determined by the function. -/
