@@ -17,7 +17,7 @@ $$\lim_{N\to\infty} \int_{\{x_1 > 0\}} Q_x\Bigl(\min_{t \in [T_0, T]} m_N(X_t^\b
 
 ## Background
 
-- [Spiked Gaussian tensor model and maximum-likelihood landscape](../kac-rice-and-random-landscapes/spiked-tensor-model-and-mle-landscape.md): the spiked Gaussian $p$-tensor landscape $f$ on the unit sphere; for integer $k = p$, $H(x) = -N f(x/\sqrt N)$ is the case $\xi(t) = t^k/2$
+- [Spiked Gaussian tensor model and maximum-likelihood landscape](../kac-rice-and-random-landscapes/spiked-tensor-model-and-mle-landscape.md): the spiked Gaussian $p$-tensor landscape $f$ on the unit sphere; for integer $k = p$ and $u = e_1$, $H(x) = -N f(x/\sqrt N)$ is the case $\xi(t) = t^k/2$
 - [Equatorial vanishing obstruction for degree-p rank-one spikes (p >= 3)](spiked-p3-equatorial-band-obstruction.md): the vanishing curvature of the spike near the equator, where the uniform start has correlation of order $N^{-1/2}$
 - [Low-degree hardness of tensor principal component analysis](../../../Probability/statistical-estimation/minimax-lower-bounds/low-degree-likelihood-ratio-method/tensor-pca-low-degree-hardness.md): low-degree polynomial algorithmic threshold $\lambda \asymp N^{(p-2)/4}$ for spiked tensor PCA
 

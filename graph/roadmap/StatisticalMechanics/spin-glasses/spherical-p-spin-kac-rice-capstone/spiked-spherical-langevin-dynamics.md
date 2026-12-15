@@ -19,6 +19,8 @@ Ben Arous, Gheissari and Jagannath study the recovery of a planted direction $e_
 ## Depends on
 
 - [Riemannian gradient and Hessian on the sphere](../kac-rice-and-random-landscapes/riemannian-gradient-and-hessian-on-the-sphere.md)
+- [Laplace–Beltrami operator](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian.md): the Laplacian $\Delta$ of $\mathcal S^N$ in the generators
+- [Martingale problems](../../../Probability/markov-chains/martingale-problems/martingale-problems-generic-definition.md): the well-posed martingale problem that defines the dynamics
 
 ## Background
 
