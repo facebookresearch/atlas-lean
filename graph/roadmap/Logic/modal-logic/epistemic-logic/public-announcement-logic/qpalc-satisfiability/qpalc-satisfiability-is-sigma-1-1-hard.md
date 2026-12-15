@@ -6,7 +6,7 @@ The page assumes that the set of agents has exactly three elements, the agents $
 
 ## Remarks
 
-The source states: "**Theorem 2.** The satisfiability problem of QPALCs is $\Sigma^1_1$-hard." (Section 3.2, p. 269), where "We call extensions of APAL, GAL, and CAL with common knowledge APALC [4], GALC, and CALC, correspondingly, or QPALCs if we refer to all of them at the same time." (Section 1, p. 261). Its setting is "Let $A$ be a finite set of agents, and $P$ be a countable set of propositional variables." (Section 2, p. 262), and its construction uses "only three" agents (Section 3.1, p. 264). It does not fix the number of agents, the set of variables or a coding of formulas, and does not say which reductions its hardness is under; the page adds all three, and reads $\Sigma^1_1$-hard as hardness under many-one reductions.
+The statement is Theorem 2 of the source, which says that satisfiability is $\Sigma^1_1$-hard for each of the QPALCs (Section 3.2, p. 269), the source's collective name for APALC, GALC and CALC, the extensions of APAL, GAL and CAL by common knowledge (Section 1, p. 261). The source works with a finite set $A$ of agents and a countable set $P$ of propositional variables (Section 2, p. 262), and its construction needs three agents (Section 3.1, p. 264). It does not fix the number of agents, the set of variables or a coding of formulas, and does not say which reductions its hardness is under; the page adds all three, and reads $\Sigma^1_1$-hard as hardness under many-one reductions.
 
 ## Depends on
 
@@ -23,9 +23,9 @@ The source states: "**Theorem 2.** The satisfiability problem of QPALCs is $\Sig
 
 ## Expansion
 
-The source obtains the theorem from its Theorem 1 and "the $\Sigma^1_1$-completeness of the recurring tiling problem [18]" (p. 269), its reference [18] being D. Harel, *Journal of the ACM* 33 (1986). Four steps have no page:
+The source obtains the theorem from its Theorem 1 and from the fact that the recurring tiling problem is $\Sigma^1_1$-complete, which it cites to its reference [18], D. Harel, *Journal of the ACM* 33 (1986) (p. 269). Four steps have no page:
 
-- The $\Sigma^1_1$-hardness of the recurring tiling problem restricted to tilings in which the designated tile occurs only in the first column, the form that Theorem 1 reduces. The source makes this restriction "without loss of generality" (p. 263) and gives no reduction to it.
+- The $\Sigma^1_1$-hardness of the recurring tiling problem restricted to tilings that place the designated tile in the first column only, the form that Theorem 1 reduces. The source asserts that this restriction loses no generality (p. 263) and gives no reduction to it.
 - The versions of Lemmas 1 and 2 and of Theorem 1 for GALC and CALC, with $[!]$ replaced by $[\{h, v, s\}]$ and $[\langle\{h, v, s\}\rangle]$ and PALC by $\mathrm{PALC}^{\{h,v,s\}}$, which the source claims in one sentence (p. 269).
 - The computability of the map from instances to the codes of the formulas of Theorem 1, with the grid formula's variables taken as distinct members of $x_0, x_1, \dots$, which the source leaves implicit.
 - The composition of two many-one reductions, which the source leaves implicit.

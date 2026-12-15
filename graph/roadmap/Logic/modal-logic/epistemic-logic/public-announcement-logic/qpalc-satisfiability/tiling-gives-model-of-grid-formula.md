@@ -12,7 +12,7 @@ The page assumes, as the source does throughout its Section 3, that the designat
 
 ## Remarks
 
-The source states: "**Lemma 1.** Let T be an instance of the recurring tiling problem. If T can tile $\mathbb N \times \mathbb N$, then $\Psi_{\mathrm T}$ is satisfiable." (Section 3.1, p. 266). Its notion of a tiling is: "A solution to an instance of the tiling problem is a function $f : \mathbb N \times \mathbb N \to \mathrm T$ such that for all $(i, j) \in \mathbb N \times \mathbb N$, $f(i, j)(\mathit{north}) = f(i, j + 1)(\mathit{south})$ and $f(i, j)(\mathit{east}) = f(i + 1, j)(\mathit{west})$." (Definition 3.1, p. 263), with the convention "Throughout the paper we assume that $0 \in \mathbb N$." (footnote 2, p. 263). After Definition 3.2 it states: "We assume without loss of generality that the designated tile $\tau^*$ occurs only in the first column." (p. 263). The page adds that assumption to the statement of the lemma.
+The statement is Lemma 1 of the source (Section 3.1, p. 266), with tilings as the solutions of its Definition 3.1 (p. 263) and with $0 \in \mathbb N$, a convention that its footnote 2 (p. 263) fixes for the whole paper. After Definition 3.2 the source assumes, and says that it loses no generality in doing so, that the designated tile $\tau^*$ occurs in the first column only (p. 263). The page adds that assumption to the statement of the lemma.
 
 ## Depends on
 
