@@ -13,7 +13,7 @@ There is a set $\mathcal A$ of special non-logical axioms such that derivability
 
 ## Expansion
 
-- Prove that every recursively enumerable language without the empty word is the language of an unrestricted grammar all of whose productions have the form $x \to y_1 y_2$ or $x_1 x_2 \to y$ (used without proof in Kanovich, Kuznetsov and Scedrov, Section 8).
+- Prove that every recursively enumerable language without the empty word is the language of an [unrestricted grammar](../../../../TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy/context-sensitive-grammars/csgrammar.md) all of whose productions have the form $x \to y_1 y_2$ or $x_1 x_2 \to y$ (used without proof in Kanovich, Kuznetsov and Scedrov, Section 8).
 - Prove that some recursively enumerable language is undecidable (used without proof in Kanovich, Kuznetsov and Scedrov, Section 8).
 
 ## Sources

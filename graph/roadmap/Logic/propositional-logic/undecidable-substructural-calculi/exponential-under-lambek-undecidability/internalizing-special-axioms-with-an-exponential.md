@@ -12,6 +12,10 @@ where $\mathbf{EL}^-_/$ is the right-division fragment of the calculus $\mathbf{
 
 - [The Lambek calculus with special non-logical axioms](lambek-calculus-with-special-non-logical-axioms.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the calculus $\mathbf{EL}^-$ (Kanovich, Kuznetsov and Scedrov, Section 3).

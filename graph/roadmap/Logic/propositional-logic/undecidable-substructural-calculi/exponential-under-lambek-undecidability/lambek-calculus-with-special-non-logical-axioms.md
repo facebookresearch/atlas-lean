@@ -18,6 +18,10 @@ The calculus $\mathbf L_/ + \mathcal A$ is its fragment whose types are built fr
 
 - [Derivability in the Lambek calculus](../../../../TheoryOfComputation/np-completeness/strings-and-puzzles/lambek-calculus-derivability/derivable.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - M. Kanovich, S. Kuznetsov and A. Scedrov, "Reconciling Lambek's restriction, cut-elimination and substitution in the presence of exponential modalities", *Journal of Logic and Computation* 30(1):239–256, 2020, <https://doi.org/10.1093/logcom/exaa010>; numbers from arXiv:1608.02254v2, <https://arxiv.org/abs/1608.02254v2>: Section 1.3 (Lambek's restriction) and Section 8 (special non-logical axioms, the calculus $\mathbf L + \mathcal A$ and Buszkowski's rules).

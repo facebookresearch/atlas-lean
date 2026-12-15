@@ -8,6 +8,14 @@ $$
 
 where $\mathbf{EL}^-$ is the product-free Lambek calculus with the exponential $!$ under Lambek's restriction and $\mathbf{EL}_{mk}$ is its variant with marked types.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the calculus $\mathbf{EL}_{mk}$ with marked types (Kanovich, Kuznetsov and Scedrov, Section 6).
