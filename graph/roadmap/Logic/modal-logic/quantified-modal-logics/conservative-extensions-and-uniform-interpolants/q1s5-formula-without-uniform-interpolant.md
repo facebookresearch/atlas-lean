@@ -8,9 +8,7 @@ Then $a(x) \wedge \varphi_0$ has no $\sigma$-uniform interpolant in $\mathsf{Q^1
 
 ## Remarks
 
-The source states, in its notation, which omits the variable $x$: "Example 5.4. Suppose $\sigma = \{a, p_1, p_2\}$ and $\varphi_0 = \Box\forall\bigl(a \to \Diamond(p_1 \wedge b)\bigr) \wedge \Box\forall\bigl(p_1 \wedge b \to \exists(p_2 \wedge b)\bigr) \wedge \Box\forall\bigl(p_2 \wedge b \to \Diamond(p_1 \wedge b)\bigr)$. To show that $a \wedge \varphi_0$ has no $\sigma$-uniform interpolant in $\mathsf{Q^1S5}$, …" (Section 5, p. 6:28). It introduces the predicate symbols as "fresh predicates $a, b, p_1, p_2$" where it uses the example in the proof of Theorem 5.1 (ii) (p. 6:28). The page adds the assumption that $a$, $p_1$, $p_2$ and $b$ are pairwise distinct.
-
-The source's claims beyond the statement above. "The undecidability proof for the UIEP merges the counterexample to the UIP from Example 5.4 below with the formulas constructed to prove the undecidability of CEP above." (p. 6:28).
+The source's claims beyond the statement above. The source states this result as Example 5.4 (Section 5, p. 6:28), in a notation that omits the variable $x$, and uses it in the proof of Theorem 5.1 (ii), where $a$, $b$, $p_1$ and $p_2$ are taken to be fresh, that is, absent from the formulas of its tiling reduction (p. 6:28); the page adds the assumption that $a$, $p_1$, $p_2$ and $b$ are pairwise distinct. The source obtains the undecidability of uniform interpolant existence by combining this counterexample to the uniform interpolation property with the formulas of its undecidability proof for conservative extensions (p. 6:28).
 
 ## Depends on
 

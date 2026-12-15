@@ -1,10 +1,6 @@
 # A model conservative extension is a strong conservative extension
 
-Let $L$ be $\mathsf{Q^1S5}$ or $\mathsf{Q^1K}$, with the formulas, signatures and strong conservative extensions of the page on [one-variable first-order modal logics](../one-variable-first-order-modal-logics-q1k-and.md). If a formula $\alpha$ is a [model conservative extension](model-conservative-extension.md) of a formula $\beta$ in $L$, then $\alpha$ is a strong $L$-conservative extension of $\beta$: $\models_L \alpha \to \beta$, and $\models_L \beta \to \chi$ for every formula $\chi$ with $\mathrm{sig}(\chi) \cap \mathrm{sig}(\alpha) \subseteq \mathrm{sig}(\beta)$ and $\models_L \alpha \to \chi$.
-
-## Remarks
-
-The source states: "Clearly, if $\alpha$ is a model conservative extension of $\beta$, then $\alpha$ is also a strong conservative extension of $\beta$." (Section 5, p. 6:27).
+Let $L$ be $\mathsf{Q^1S5}$ or $\mathsf{Q^1K}$, with the formulas, signatures and strong conservative extensions of the page on [one-variable first-order modal logics](../one-variable-first-order-modal-logics-q1k-and.md). If $\alpha$ and $\beta$ are formulas and $\alpha$ is a [model conservative extension](model-conservative-extension.md) of $\beta$ in $L$, then $\alpha$ is a strong $L$-conservative extension of $\beta$: $\models_L \alpha \to \beta$, and $\models_L \beta \to \chi$ for every formula $\chi$ with $\mathrm{sig}(\chi) \cap \mathrm{sig}(\alpha) \subseteq \mathrm{sig}(\beta)$ and $\models_L \alpha \to \chi$.
 
 ## Depends on
 
