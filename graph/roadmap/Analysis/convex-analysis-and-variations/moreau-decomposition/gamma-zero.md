@@ -12,6 +12,10 @@ The supremum of the empty family is the constant function $-\infty$. The class $
 
 - [Hilbert space](../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - J.-J. Moreau, "Proximité et dualité dans un espace hilbertien", *Bulletin de la Société Mathématique de France* 93 (1965), 273–299, <http://www.numdam.org/item/BSMF_1965__93__273_0/>, §2.a, pp. 275–276.
