@@ -66,7 +66,11 @@ Sources:
   $(\mathbb{Z}, \mathbb{Z}[X]/(X^2), \epsilon, \Delta)$: $\Delta$ is a coassociative,
   cocommutative $A$-bimodule map with $(\epsilon \otimes \mathrm{Id})\Delta = \mathrm{Id}$) and
   "Base change" (the base change of a Frobenius system along a ring map $\mathbb{Z} \to R$ is a
-  Frobenius system). -/
+  Frobenius system).
+
+The sources do not state these identities for $R[X]/(X^2)$ over a general $R$; Khovanov (2006)
+states that the extension of scalars $A \otimes_{\mathbb{Z}} R$ is a Frobenius system, which
+`baseChange` identifies with $A_R$. -/
 theorem_wanted isFrobenius (R : Type*) [CommRing R] :
     mul R ∘ₗ (TensorProduct.comm R _ _).toLinearMap = mul R ∧
     mul R ∘ₗ (mul R).rTensor _ =
@@ -135,10 +139,11 @@ extension of scalars $\mathrm{id}_R \otimes \varepsilon$ followed by
 $R \otimes_{\mathbb{Z}} \mathbb{Z} \cong R$, and $\Delta_R \circ e$ is
 $\mathrm{id}_R \otimes \Delta$ followed by the canonical isomorphism
 $R \otimes_{\mathbb{Z}} (A \otimes_{\mathbb{Z}} A) \cong
-(R \otimes_{\mathbb{Z}} A) \otimes_R (R \otimes_{\mathbb{Z}} A)$ and $e \otimes e$. Being an
-algebra isomorphism, $e$ also carries the extended unit and multiplication of $A$ to those of
-$A_R$, and it sends $1 \otimes v_\pm$ to $v_\pm$, so the grading of $A_R$ is the extended grading
-of $A$, with $R$ in degree $0$.
+(R \otimes_{\mathbb{Z}} A) \otimes_R (R \otimes_{\mathbb{Z}} A)$ and $e \otimes e$; and $e$
+carries the extended grading of $A$, with $R$ in degree $0$, to the quantum grading of $A_R$: for
+every $j \in \mathbb{Z}$, $e$ maps $R \otimes_{\mathbb{Z}} A_j$ (the extension of scalars of the
+degree-$j$ component $A_j$) onto $(A_R)_j$. Being an algebra isomorphism, $e$ also carries the
+extended unit and multiplication of $A$ to those of $A_R$.
 
 Source: M. Khovanov, *Link homology and Frobenius extensions*, Fund. Math. 190 (2006), 179-190,
 arXiv:math/0411447v2, "Base change" (the Frobenius system $A' = A \otimes_R R'$ with
@@ -153,6 +158,7 @@ theorem_wanted baseChange (R : Type*) [CommRing R] :
       comul R ∘ₗ e.toLinearMap =
         TensorProduct.map e.toLinearMap e.toLinearMap ∘ₗ
           (AlgebraTensorModule.distribBaseChange ℤ R _ _).toLinearMap ∘ₗ
-            (comul ℤ).baseChange R
+            (comul ℤ).baseChange R ∧
+      ∀ j : ℤ, Submodule.map e.toLinearMap ((grading ℤ j).baseChange R) = grading R j
 
 end MathlibExt.Topology.Knot.Khovanov.KhovanovAlgebra

@@ -62,8 +62,10 @@ arXiv:math/9908171v2, §2.1, uses the opposite convention $N\{n\}_i = N_{i+n}$. 
 def shift (𝒱 : ℤ → Submodule R M) (k : ℤ) : ℤ → Submodule R M :=
   fun j ↦ 𝒱 (j - k)
 
-/-- Shifting a grading by `k` raises the degree of a homogeneous element by `k`: `x` has degree
-`j` in `𝒱` exactly when it has degree `j + k` in `shift 𝒱 k`. -/
+/-- **Shifting raises degrees.** Shifting a grading by $k$ raises the degree of every homogeneous
+element by $k$: an element $x$ lies in $M_j$ exactly when it lies in $(M\{k\})_{j + k}$.
+
+Source: derived here. -/
 theorem mem_shift_add_iff (𝒱 : ℤ → Submodule R M) (k j : ℤ) (x : M) :
     x ∈ shift 𝒱 k (j + k) ↔ x ∈ 𝒱 j := by
   simp [shift]
@@ -101,8 +103,9 @@ def base : ℤ → Submodule R R :=
 
 /-- **Graded rank.** For a $\mathbb{Z}$-grading $(M_j)$ of an $R$-module, the Laurent polynomial
 $\sum_j \operatorname{rank}_R(M_j)\, q^j$, where $\operatorname{rank}_R$ is `Module.finrank` and
-the sum is a finite sum (`finsum`): it is the graded dimension when only finitely many components
-have nonzero rank, and is `0` otherwise.
+the sum is a finite sum (`finsum`). It is the graded dimension when every component is free of
+finite rank and only finitely many are nonzero; `Module.finrank` is `0` on a component that is not
+of finite rank, and the sum is `0` when infinitely many terms are nonzero.
 
 Source: D. Bar-Natan, *On Khovanov's categorification of the Jones polynomial*, Algebr. Geom.
 Topol. 2 (2002), 337-370, arXiv:math/0201043v3, Definition 3.1 (graded dimension
@@ -115,8 +118,9 @@ end ZGrading
 variable (R : Type*) [CommRing R]
 
 /-- **Khovanov's algebra over a commutative ring.** For a commutative ring $R$, the commutative
-$R$-algebra $A_R = R[X]/(X^2)$ (`AdjoinRoot (X ^ 2)`), free as an $R$-module on $v_+ = 1$ and
-$v_- = X$. For $R = \mathbb{Z}$ it is Khovanov's algebra $A = \mathbb{Z}[X]/(X^2)$.
+$R$-algebra $A_R = R[X]/(X^2)$ (`AdjoinRoot (X ^ 2)`), with $v_+ = 1$ and $v_- = X$ (that they
+form a basis is `KhovanovAlgebra.isGraded`). For $R = \mathbb{Z}$ it is Khovanov's algebra
+$A = \mathbb{Z}[X]/(X^2)$.
 
 Source: M. Khovanov, *A categorification of the Jones polynomial*, Duke Math. J. 101 (2000),
 359-426, arXiv:math/9908171v2, §2.2, (11)-(12), and §7.1, (149) (the algebra over $\mathbb{Z}$
@@ -189,7 +193,7 @@ Jones polynomial*, Algebr. Geom. Topol. 2 (2002), 337-370, arXiv:math/0201043v3,
 def comul : KhovanovAlgebra R →ₗ[R] KhovanovAlgebra R ⊗[R] KhovanovAlgebra R :=
   (coeff R 0).smulRight (1 ⊗ₜ X R + X R ⊗ₜ 1) + (coeff R 1).smulRight (X R ⊗ₜ X R)
 
-/-- `X ^ 2 = 0` in $A_R$. -/
+-- `X ^ 2 = 0` in `A_R`.
 @[simp]
 theorem X_sq : X R ^ 2 = 0 := by
   have h := AdjoinRoot.eval₂_root (Polynomial.X ^ 2 : R[X])
