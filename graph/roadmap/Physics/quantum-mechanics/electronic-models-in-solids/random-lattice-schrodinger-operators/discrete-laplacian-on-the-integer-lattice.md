@@ -7,6 +7,10 @@ $$
 \qquad n\in\mathbb Z^d.
 $$
 
+## Expansion
+
+- Define the Hilbert space $\ell^2(\mathbb Z^d;\mathbb C)$ of square-summable functions $\mathbb Z^d\to\mathbb C$ (Kirsch, §3.1).
+
 ## Sources
 
 - W. Kirsch, *An invitation to random Schrödinger operators*, in M. Disertori et al., *Random Schrödinger operators*, Panoramas et Synthèses 25, Société Mathématique de France, Paris, 2008, pp. 1–119, §3.1, definition of the kinetic energy operator. [Open copy, arXiv:0709.3707v1](https://arxiv.org/pdf/0709.3707v1).

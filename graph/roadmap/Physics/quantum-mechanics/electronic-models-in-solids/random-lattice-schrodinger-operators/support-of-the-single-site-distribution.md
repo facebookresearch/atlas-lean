@@ -1,6 +1,6 @@
 # Support of the single-site distribution
 
-Let $P_0$ be a Borel probability measure on $\mathbb R$. Its support is
+Let $P_0$ be a Borel [probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R$. Its support is
 
 $$
 \operatorname{supp}P_0
@@ -8,6 +8,10 @@ $$
 \{x\in\mathbb R:P_0((x-\varepsilon,x+\varepsilon))>0
 \text{ for every }\varepsilon>0\}.
 $$
+
+## Depends on
+
+- [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Sources
 

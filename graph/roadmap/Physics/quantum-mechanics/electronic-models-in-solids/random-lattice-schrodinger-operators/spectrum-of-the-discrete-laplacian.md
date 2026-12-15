@@ -12,12 +12,16 @@ where the interval is regarded as a subset of $\mathbb C$.
 
 - [Discrete Laplacian on the integer lattice](discrete-laplacian-on-the-integer-lattice.md)
 
-## Proof depends on
-
-
 ## Expansion
 
-Establish the unitarity of the lattice Fourier transform and the spectral characterization of multiplication by its symbol $h_0$.
+- Define the Hilbert space $\ell^2(\mathbb Z^d;\mathbb C)$ of square-summable functions $\mathbb Z^d\to\mathbb C$ (Kirsch, §3.1).
+- Define the spectrum $\sigma(A)$ of a bounded linear operator $A$ on a complex Hilbert space (used without definition in Kirsch, §3.1).
+- Define the lattice Fourier transform on $\ell^2(\mathbb Z^d;\mathbb C)$ (Kirsch, §3.1).
+- Define the symbol $h_0$ of the discrete Laplacian (Kirsch, §3.1).
+- Define a unitary operator between complex Hilbert spaces (used without definition in Kirsch, §3.1).
+- Define the operator of multiplication by a bounded measurable function on an $L^2$ space (Kirsch, §3.1).
+- Prove that the lattice Fourier transform is unitary (Kirsch, §3.1).
+- Prove that the spectrum of the operator of multiplication by the symbol $h_0$ is the closure of the range of $h_0$ (Kirsch, §3.1).
 
 ## Sources
 

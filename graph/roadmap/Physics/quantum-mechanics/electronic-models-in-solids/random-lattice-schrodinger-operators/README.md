@@ -1,6 +1,6 @@
 # Random lattice Schrödinger operators
 
-The discrete Laplacian on the integer lattice, the support of a single-site law and the recurrence of finite potential patterns, as used for the almost-sure spectrum of the planar Anderson operator.
+The discrete Laplacian on the integer lattice, its spectrum and translation invariance, the support of a single-site law and the recurrence of finite potential patterns.
 
 - [Discrete Laplacian on the integer lattice](discrete-laplacian-on-the-integer-lattice.md)
 - [Spectrum of the discrete Laplacian](spectrum-of-the-discrete-laplacian.md)

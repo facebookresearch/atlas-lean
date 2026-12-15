@@ -28,9 +28,9 @@ for every $u$ and every site, and its spectrum in the complex bounded-operator a
 
 ## Expansion
 
-Prove that every point of the spectrum of the discrete Laplacian on $\ell^2(\mathbb Z^2)$ is an approximate eigenvalue with finitely supported approximate eigenvectors, the part of the Weyl criterion that Kirsch's proof of Theorem 3.9 cites to M. Reed and B. Simon, *Methods of Modern Mathematical Physics I*, and to J. Weidmann, *Linear Operators in Hilbert Spaces*.
-
-Prove that $H=4I-(H_0+V')$, where $H_0$ is the discrete Laplacian and $V'=-V$ has independent site values with the same uniform law on $[-h,h]$ (whose support is $[-h,h]$), so that Kirsch's equality $\sigma(H_0+V')=[0,8]+[-h,h]$ (Theorem 3.9 with $d=2$) gives the stated spectrum.
+- Prove that every point of the spectrum of the [discrete Laplacian](electronic-models-in-solids/random-lattice-schrodinger-operators/discrete-laplacian-on-the-integer-lattice.md) on $\ell^2(\mathbb Z^2)$ is an [approximate eigenvalue](../../Analysis/operator-theory/spectral-theory/approximate-point-spectrum/is-approximate-eigenvalue.md) with finitely supported approximate eigenvectors (Kirsch, proof of Theorem 3.9).
+- Prove that $H=4I-(H_0+V')$ with $V'=-V$ (not covered in Kirsch, §3.4).
+- Prove that the site values of $-V$ are independent with common law $\operatorname{Leb}|_{[-h,h]}/(2h)$ (not covered in Kirsch, §3.4).
 
 ## Sources
 
