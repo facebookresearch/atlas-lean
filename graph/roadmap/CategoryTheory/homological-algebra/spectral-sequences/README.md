@@ -10,7 +10,6 @@ Spectral objects and spectral sequences, their pages and convergence, and the sp
 - [Page Relations](page-relations.md)
 - [Filtered complexes](filtered-complexes.md)
 - [Exact couples](exact-couples.md)
-- [Convergence for finite filtered cochain complexes](finite-filtration-cochain-convergence.md)
 - [Convergence and extensions](convergence-and-extensions.md)
 - [Actual total coordinates of an outer zero extension](actual-total-coordinates-of-an-outer-zero-extens/README.md)
 - [Adjacent first-page intervals of a partial-total filtration](adjacent-first-page-intervals-of-a-partial-total/README.md)

@@ -1,9 +1,9 @@
 # Convergence for finite filtered cochain complexes
 
 Let $\mathcal A$ be an abelian category and let $(K^\bullet,F)$ be a
-[filtered complex](filtered-complexes.md) of $\mathcal A$ with a decreasing
+[filtered complex](../filtered-complexes.md) of $\mathcal A$ with a decreasing
 filtration that is finite on every $K^n$. Write $(E_r,d_r)_{r\geq0}$ for the
-associated [spectral sequence](pages-and-indexing.md).
+associated [spectral sequence](../pages-and-indexing.md).
 
 Then:
 
@@ -13,12 +13,12 @@ Then:
 
 ## Depends on
 
-- [Filtered complexes](filtered-complexes.md)
-- [Spectral sequence pages and indexing](pages-and-indexing.md)
+- [Filtered complexes](../filtered-complexes.md)
+- [Spectral sequence pages and indexing](../pages-and-indexing.md)
 
 ## Proof depends on
 
-- [Filtered complexes](filtered-complexes.md)
+- [Filtered complexes](../filtered-complexes.md)
 
 ## Expansion
 

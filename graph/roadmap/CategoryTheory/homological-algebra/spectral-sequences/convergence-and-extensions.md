@@ -29,7 +29,7 @@ A sequence *collapses* at a page if all subsequent differentials vanish. This id
 ## Proof depends on
 
 - [Exact couples](exact-couples.md)
-- [Convergence for finite filtered cochain complexes](finite-filtration-cochain-convergence.md)
+- [Convergence for finite filtered cochain complexes](filtered-chain-complexes/finite-filtration-cochain-convergence.md)
 
 ## Expansion
 
