@@ -31,7 +31,8 @@ variable {n : ℕ} (φ : TriangleFormula n)
 def variableRingRows : List (ℕ × ℕ) := φ.usedVariables.flatMap fun v =>
   (ringEdgeEnumeration (φ.ringSize v)).entries.map (fun e => φ.printedEdge (φ.ringEdge v e))
 
-private theorem ringOffset_append (pre rest : List φ.UsedVariable) (v : φ.UsedVariable)
+-- A variable after an exact prefix has that prefix's junction count as its offset.
+theorem ringOffset_append (pre rest : List φ.UsedVariable) (v : φ.UsedVariable)
     (h : φ.usedVariables = pre ++ v :: rest) :
     φ.ringJunctionOffset v = (pre.map φ.ringSize).sum := by
   have hn := φ.usedVariables_nodup
