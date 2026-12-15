@@ -175,19 +175,17 @@ theorem greedy_bound (b : ℕ → Fin n → Bool) (pick : ℕ → Fin n)
 For $n>0$ experts with binary losses, predict each round by sampling uniformly from those at
 the least cumulative loss. The expected total loss over any fixed finite sequence is at most
 $H_n L_* + H_n-1$, where $H_n$ is the $n$th harmonic number and $L_*$ is the best expert's
-total loss on the whole sequence. Consequently it is at most $(1+\ln n)L_*+\ln n$.
+total loss on the whole sequence.
 The leaders are recomputed after every round, including rounds on which they all lose.
 
 Source: Blum and Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
 *Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.4, pp. 10–11 of the author-hosted chapter,
-states the natural-logarithm inequality for binary losses. Its proof charges fractions of
-lost leaders to a harmonic sum; the explicit $H_n$ coefficient for all completed levels of
-the minimum and the zero-horizon formulation are proved here. -/
+states the natural-logarithm inequality for binary losses. The bound with the explicit $H_n$
+coefficient, including the zero-horizon case, is proved here. -/
 theorem uniform_bound (b : ℕ → Fin n → Bool) (T : ℕ) :
     let R := ∑ t ∈ range T, (((leaders b t).filter (fun i => b t i = true)).card : ℝ) /
       (leaders b t).card
-    R ≤ (harmonic n : ℝ) * best b T + harmonic n - 1 ∧
-      R ≤ (1 + log n) * best b T + log n := by
+    R ≤ (harmonic n : ℝ) * best b T + harmonic n - 1 := by
   let cost := fun t => ((losing b t).card : ℝ) / (leaders b t).card
   have inv (t) : (∑ u ∈ range t, cost u) + (harmonic (leaders b t).card : ℝ) ≤
       (harmonic n : ℝ) * best b t + harmonic n := by
@@ -218,8 +216,7 @@ theorem uniform_bound (b : ℕ → Fin n → Bool) (T : ℕ) :
   have hl : 1 ≤ (harmonic (leaders b T).card : ℝ) := by
     have h := harm_mono (card_pos.mpr (inhabited b T))
     norm_num [harmonic_succ] at h; exact_mod_cast h
-  have endb := inv T; have q := harmonic_le_one_add_log n
-  change (∑ t ∈ range T, cost t) ≤ _ ∧ (∑ t ∈ range T, cost t) ≤ _
-  constructor <;> nlinarith [mul_le_mul_of_nonneg_right q (show (0 : ℝ) ≤ best b T by positivity)]
+  change (∑ t ∈ range T, cost t) ≤ _
+  linarith [inv T]
 
 end Cslib.MachineLearning.MinimumLossLeaders

@@ -43,3 +43,9 @@ example : (∑ t ∈ range 5, (((leaders (n := 1) (fun _ _ => true) t).filter
   constructor
   · simp [nonempty]
   · decide
+
+-- The public uniform bound is a single harmonic inequality, not a pair of bounds.
+example {n : ℕ} [NeZero n] (b : ℕ → Fin n → Bool) (T : ℕ) :
+    (∑ t ∈ range T, (((leaders b t).filter fun i => b t i = true).card : ℝ) / (leaders b t).card) ≤
+      (harmonic n : ℝ) * best b T + harmonic n - 1 :=
+  uniform_bound b T
