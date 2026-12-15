@@ -1,6 +1,6 @@
 # Dual of boundaries and quasimorphisms
 
-Let $G$ be a group. Write $\widehat Q(G)$ for the vector space of real-valued [quasimorphisms](quasimorphism-and-defect.md) on $G$, and $H^1(G;\mathbb{R})$ for the first real cohomology of $G$. The bounded linear dual of $B_1(G;\mathbb{R})$, with the [Gersten boundary norm](gersten-boundary-norm.md), is identified by restriction with
+Let $G$ be a [group](../../../group-basics/group.md). Write $\widehat Q(G)$ for the vector space of real-valued [quasimorphisms](quasimorphism-and-defect.md) on $G$, and $H^1(G;\mathbb{R})$ for the first real cohomology of $G$. The bounded linear dual of $B_1(G;\mathbb{R})$, with the [Gersten boundary norm](gersten-boundary-norm.md), is identified by restriction with
 
 $$
 \widehat Q(G)/H^1(G;\mathbb{R}).
@@ -19,6 +19,7 @@ where $\delta\phi$ is the coboundary of $\phi$.
 
 - [Quasimorphism and defect](quasimorphism-and-defect.md)
 - [Gersten boundary norm](gersten-boundary-norm.md)
+- [Group](../../../group-basics/group.md)
 
 ## Expansion
 

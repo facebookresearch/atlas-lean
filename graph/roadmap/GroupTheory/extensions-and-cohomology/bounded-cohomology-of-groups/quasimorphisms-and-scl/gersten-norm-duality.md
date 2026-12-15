@@ -1,6 +1,6 @@
 # Gersten boundary norm duality
 
-Let $G$ be a group and let $a \in [G,G]$, viewed as a boundary in $B_1(G;\mathbb{R})$. Its [Gersten boundary norm](gersten-boundary-norm.md) satisfies
+Let $G$ be a [group](../../../group-basics/group.md) and let $a$ be an element of the [commutator subgroup](../../../commutators-and-engel-conditions/commutator-subgroup.md) $[G,G]$, viewed as a boundary in $B_1(G;\mathbb{R})$. Its [Gersten boundary norm](gersten-boundary-norm.md) satisfies
 
 $$
 \|a\|_B =
@@ -14,6 +14,8 @@ where $\widehat Q(G)$ is the space of real-valued [quasimorphisms](quasimorphism
 
 - [Gersten boundary norm](gersten-boundary-norm.md)
 - [Quasimorphism and defect](quasimorphism-and-defect.md)
+- [Group](../../../group-basics/group.md)
+- [Commutator subgroup](../../../commutators-and-engel-conditions/commutator-subgroup.md)
 
 ## Proof depends on
 
