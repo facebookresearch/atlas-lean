@@ -1,6 +1,6 @@
 # Gorensteinness along a flat local homomorphism
 
-Let $A \to B$ be a flat [local](../local-rings-and-residue-fields/local-ring-homomorphism.md) homomorphism of [Noetherian](../../noetherian-and-artinian-rings/noetherian-ring.md)
+Let $A \to B$ be a flat local homomorphism of [Noetherian](../../noetherian-and-artinian-rings/noetherian-ring.md)
 [local rings](../local-rings-and-residue-fields/local-ring.md), and let
 $\mathfrak m_A$ be the [maximal ideal](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) of $A$. Then $B$ is a
 [Gorenstein local ring](gorenstein-local-ring.md) if and only if both $A$ and
@@ -8,7 +8,6 @@ $B/\mathfrak m_A B$ are [Gorenstein local rings](gorenstein-local-ring.md).
 
 ## Depends on
 
-- [Local maps between monoids](../local-rings-and-residue-fields/local-ring-homomorphism.md)
 - [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../local-rings-and-residue-fields/local-ring.md)
 - [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
@@ -21,6 +20,7 @@ $B/\mathfrak m_A B$ are [Gorenstein local rings](gorenstein-local-ring.md).
 ## Expansion
 
 - Define flat ring homomorphisms (Stacks, Tag 00HB).
+- Define local homomorphisms of local rings (Stacks, Tag 07BI).
 - Prove that a Gorenstein Noetherian local ring $A$ has finite injective dimension as an $A$-module (Stacks, proof of Lemma 47.21.9).
 - Prove that a flat local homomorphism of local rings is faithfully flat (Stacks, Tag 00HR).
 - Prove that a Noetherian local ring $(A, \mathfrak m, \kappa)$ is Gorenstein if and only if $\operatorname{Ext}^i_A(\kappa, A) = 0$ for $i \gg 0$ (Stacks, Tag 0BJI).
