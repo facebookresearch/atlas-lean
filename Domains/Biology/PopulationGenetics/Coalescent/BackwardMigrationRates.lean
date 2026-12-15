@@ -45,8 +45,9 @@ proofs are derived here; the source states the model.
 ## References
 
 * J. Heled, D. Bryant and A. J. Drummond, *Simulating gene trees under the multispecies
-  coalescent and time-dependent migration*, BMC Evolutionary Biology 13 (2013), 44, Methods,
-  Equations 1–5 and the multispecies extension. <https://doi.org/10.1186/1471-2148-13-44>
+  coalescent and time-dependent migration*, BMC Evolutionary Biology 13 (2013), 44,
+  Implementation, Equations 1–5, “Migration under a species tree” and “Simulating a gene
+  tree with migration under the multispecies coalescent”. <https://doi.org/10.1186/1471-2148-13-44>
 -/
 
 @[expose] public section
@@ -847,6 +848,9 @@ finite and the cumulative hazards continuous. No finite total hazard or strictly
 hazard is assumed: finite-time densities may be defective, `∞` records no event, and inversion
 selects the earliest solution. The process laws are required only for `τ ≥ 0`.
 
+The construction uses neither `_hνmeas` nor `_hmmeas`: the window integrability `hloc`
+already supplies the measurability it needs.
+
 Source: J. Heled, D. Bryant and A. J. Drummond, "Simulating gene trees under the multispecies
 coalescent and time-dependent migration", BMC Evolutionary Biology 13 (2013), 44, Methods,
 Equations 1–5 and the multispecies extension, https://doi.org/10.1186/1471-2148-13-44. -/
@@ -854,8 +858,8 @@ noncomputable def backwardMigrationRates (K : Type*) [Fintype K] [DecidableEq K]
     (ν : K → ℝ → ℝ) (m : K → K → ℝ → ℝ)
     (hν : ∀ k t, 0 ≤ t → 0 < ν k t)
     (hm : ∀ k j t, 0 ≤ t → 0 ≤ m k j t)
-    (hνmeas : ∀ k, Measurable (ν k))
-    (hmmeas : ∀ k j, Measurable (m k j))
+    (_hνmeas : ∀ k, Measurable (ν k))
+    (_hmmeas : ∀ k j, Measurable (m k j))
     (hloc : ∀ (l : K → ℕ) (e : Channel K) (τ T : ℝ), 0 ≤ τ → τ ≤ T →
       IntegrableOn (eventRate ν m l e) (Icc τ T)) :
     {P : (K → ℕ) → ℝ → Measure (Channel K → Measure ℝ) //
@@ -917,8 +921,6 @@ noncomputable def backwardMigrationRates (K : Type*) [Fintype K] [DecidableEq K]
         F₁ / νB₁ = mAB * νA / νB ∧ F₂ / νB₂ = mAB * νA / νB ∧
         mBA * νB₁ / νA + mBA * νB₂ / νA = mBA * νB / νA)} :=
   ⟨fun l τ => Measure.pi fun e => clockLaw (eventRate ν m l e) τ, by
-    have _ := hνmeas
-    have _ := hmmeas
     refine ⟨fun l τ hτ => ?_, iIndepFun_noiseLaw K, hasLaw_noiseLaw K,
       fun k j a₁ b₁ a₂ b₂ a₃ b₃ L R h =>
         backwardRate_eq_linearMigrationRate ν m k j a₁ b₁ a₂ b₂ a₃ b₃ L R h,
