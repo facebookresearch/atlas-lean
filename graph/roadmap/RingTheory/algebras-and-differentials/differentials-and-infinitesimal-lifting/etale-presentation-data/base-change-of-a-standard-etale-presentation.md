@@ -1,6 +1,6 @@
 # Changing scalars in a chosen standard étale presentation
 
-Suppose $S$ and $T$ are commutative unital algebras over a commutative ring $R$ with identity. Give $S$ a standard étale presentation over $R$ with polynomials $f,g\in R[X]$ and distinguished element $x\in S$. The induced presentation of the $T$-algebra $T\otimes_R S$ has as its polynomials the images of $f,g$ under $R[X]\to T[X]$ and as its distinguished element $1\otimes x$. No flatness is assumed for $R\to T$.
+Suppose $S$ and $T$ are commutative unital algebras over a commutative ring $R$ with identity. Give $S$ a standard étale presentation over $R$ with polynomials $f,g\in R[X]$ and distinguished element $x\in S$. This gives a [standard étale presentation](a-chosen-standard-etale-presentation.md) of $T\otimes_R S$ over $T$. Its polynomials are the images of $f,g$ under $R[X]\to T[X]$ and its distinguished element is $1\otimes x$. No flatness is assumed for $R\to T$.
 
 ## Sources
 

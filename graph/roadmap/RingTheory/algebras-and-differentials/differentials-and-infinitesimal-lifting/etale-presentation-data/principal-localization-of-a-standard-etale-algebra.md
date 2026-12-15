@@ -1,6 +1,6 @@
 # Principal localization preserves standard étaleness over the original base
 
-Let $R\to S$ make a commutative ring $S$ standard étale over the commutative ring $R$, with both rings unital. For $s\in S$, let $S\to T$ exhibit $T$ as the localization of $S$ at the powers of $s$. Give $T$ its compatible $R$-algebra structure through $S$. Then $T$ is standard étale **over $R$**. The element being inverted belongs to $S$; it need not come from $R$.
+Let $R\to S$ give the commutative ring $S$ a [standard étale presentation](a-chosen-standard-etale-presentation.md) over the commutative ring $R$, with both rings unital. For $s\in S$, let $S\to T$ exhibit $T$ as the localization of $S$ at the powers of $s$. Give $T$ its compatible $R$-algebra structure through $S$. Then $T$ also admits a standard étale presentation over $R$. The element being inverted belongs to $S$; it need not come from $R$.
 
 ## Sources
 
