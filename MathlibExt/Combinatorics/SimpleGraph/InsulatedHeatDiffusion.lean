@@ -14,6 +14,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
 public import Mathlib.Topology.Instances.Matrix
 import Mathlib.Analysis.SpecificLimits.Basic
+import MathlibExt.Probability.MarkovChain.GraphWalk
 
 /-!
 # The insulated heat diffusion matrix of a graph
@@ -79,30 +80,8 @@ private noncomputable abbrev normAdj : Matrix V V ℝ :=
   Matrix.of fun i j ↦ if G.Adj i j then (G.degree j : ℝ)⁻¹ else 0
 
 omit [DecidableEq V] in
-/-- Detailed balance of `W` with respect to the degrees: both sides are `[i ∼ j]`. -/
-private theorem normAdj_mul_degree (i j : V) :
-    normAdj G i j * G.degree j = normAdj G j i * G.degree i := by
-  by_cases h : G.Adj i j
-  · have hj : (G.degree j : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.2 ((G.degree_pos_iff_exists_adj j).2 ⟨i, h.symm⟩).ne'
-    have hi : (G.degree i : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.2 ((G.degree_pos_iff_exists_adj i).2 ⟨j, h⟩).ne'
-    simp [h, h.symm, hi, hj]
-  · have h' : ¬ G.Adj j i := fun h' ↦ h h'.symm
-    simp [h, h']
-
-/-- Without isolated vertices, `W` is column-stochastic. -/
-private theorem normAdj_mem_colStochastic (hG : ∀ v, 0 < G.degree v) :
-    normAdj G ∈ colStochastic ℝ V := by
-  rw [mem_colStochastic_iff_sum]
-  refine ⟨fun i j ↦ ?_, fun j ↦ ?_⟩
-  · simp only [of_apply]
-    split_ifs <;> positivity
-  · have hcard : (univ.filter fun i ↦ G.Adj i j).card = G.degree j := by
-      rw [← G.card_neighborFinset_eq_degree, G.neighborFinset_eq_filter]
-      simp [G.adj_comm]
-    simp only [of_apply, sum_ite, sum_const_zero, add_zero, sum_const, hcard, nsmul_eq_mul]
-    exact mul_inv_cancel₀ (Nat.cast_ne_zero.2 (hG j).ne')
+private lemma normAdj_eq_transpose : normAdj G = G.simpleWalkMatrixᵀ := by
+  ext i j; simp [normAdj, simpleWalkMatrix, G.adj_comm]
 
 /-- The powers of the absorbing chain: the walking block is `A ^ t`, and the block from walking
 to stopped is `β ∑_{s < t} A ^ s`. -/
@@ -153,7 +132,9 @@ theorem insulatedHeatDiffusionMatrix_spec (hG : ∀ v, 0 < G.degree v) {β : ℝ
   intro W F K
   change Matrix V V ℝ at W
   have hWdef : W = normAdj G := rfl
-  have hW := normAdj_mem_colStochastic G hG
+  obtain ⟨hrow, hbalance⟩ := G.simpleWalkMatrix_stochastic_balance hG
+  have hW : normAdj G ∈ colStochastic ℝ V := by
+    rw [normAdj_eq_transpose, transpose_mem_colStochastic_iff_mem_rowStochastic]; exact hrow
   rw [← hWdef] at hW
   set c : ℝ := 1 - β with hc
   have hc₀ : 0 ≤ c := by rw [hc]; linarith
@@ -200,7 +181,8 @@ theorem insulatedHeatDiffusionMatrix_spec (hG : ∀ v, 0 < G.degree v) {β : ℝ
   have hWD : W * D = D * Wᵀ := by
     ext i j
     rw [hD, mul_diagonal, diagonal_mul, transpose_apply, mul_comm (G.degree i : ℝ)]
-    exact normAdj_mul_degree G i j
+    change normAdj G i j * _ = normAdj G j i * _
+    rw [normAdj_eq_transpose]; simpa only [transpose_apply, mul_comm] using hbalance j i
   have hMD : M * D = D * Mᵀ := by
     rw [hM, transpose_sub, transpose_one, transpose_smul, sub_mul, mul_sub, one_mul, mul_one,
       smul_mul_assoc, mul_smul_comm, hWD]

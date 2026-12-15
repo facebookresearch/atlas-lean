@@ -162,6 +162,14 @@ public theorem ringHom_ext_of_isNilpotent_natCast
 
 set_option autoImplicit false
 
+/-- If `(r : 𝒪)` lies in the ideal spanned by `π`, and the image of `π` in an `𝒪`-algebra `B`
+satisfies `π ^ N = 0`, then `(r : B) ^ N = 0`. -/
+private theorem natCast_pow_eq_zero_of_mem_span {𝒪 B : Type*} [CommRing 𝒪] [CommRing B]
+    [Algebra 𝒪 B] {r : ℕ} {π : 𝒪} (hrπ : (r : 𝒪) ∈ Ideal.span {π}) {N : ℕ}
+    (hB : algebraMap 𝒪 B π ^ N = 0) : ((r : ℕ) : B) ^ N = 0 := by
+  obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 hrπ
+  rw [← map_natCast (algebraMap 𝒪 B), ← ha, map_mul, mul_pow, hB, mul_zero]
+
 namespace P8W2
 
 private theorem surjective_of_forall_sub_mem_span {A B : Type*} [CommRing A] [CommRing B] (f : A
@@ -199,12 +207,14 @@ private theorem surjective_of_comp_eq_of_ker_le {W B K : Type*} [CommRing W] [Co
   refine ⟨w, hker ?_⟩
   rw [RingHom.mem_ker, map_sub, ← RingHom.comp_apply, hcomp, hw, sub_self]
 
-private theorem surjective_quotient_pow_of_comp_eq {𝒪 Onr : Type*} [CommRing 𝒪] [CommRing Onr]
-  [Algebra 𝒪 Onr]
-    (r : ℕ) (π : 𝒪) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π}) (N : ℕ)
-    {W K : Type*} [CommRing W] [CommRing K]
-    (f : W →+* Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1))
-    (ρ : Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1) →+* K)
+/-- Let `r` and `π` span the same ideal of `𝒪`, and let `J` be an ideal of the `𝒪`-algebra `Onr`
+containing `algebraMap 𝒪 Onr π ^ N`. Let `ρ : Onr ⧸ J →+* K` kill the class of `y` only if `y`
+lies in the ideal spanned by `algebraMap 𝒪 Onr π`. Then every `f : W →+* Onr ⧸ J` for which
+`ρ.comp f` is a surjective map `c` is itself surjective. -/
+private theorem surjective_quotient_of_comp_eq {𝒪 Onr : Type*} [CommRing 𝒪] [CommRing Onr]
+    [Algebra 𝒪 Onr] (r : ℕ) (π : 𝒪) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
+    (J : Ideal Onr) (N : ℕ) (hJ : algebraMap 𝒪 Onr π ^ N ∈ J)
+    {W K : Type*} [CommRing W] [CommRing K] (f : W →+* Onr ⧸ J) (ρ : Onr ⧸ J →+* K)
     (hρ : ∀ y : Onr, ρ (Ideal.Quotient.mk _ y) = 0 → y ∈ Ideal.span {algebraMap 𝒪 Onr π})
     (c : W →+* K) (hc : Function.Surjective c) (hcomp : ρ.comp f = c) :
     Function.Surjective f := by
@@ -213,26 +223,30 @@ private theorem surjective_quotient_pow_of_comp_eq {𝒪 Onr : Type*} [CommRing 
     obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.1 this
     refine Ideal.mem_span_singleton'.2 ⟨algebraMap 𝒪 Onr s, ?_⟩
     rw [← hs, map_mul, map_natCast]
-  have hrπ : ((r : ℕ) : Onr) ∈ Ideal.span {algebraMap 𝒪 Onr π} := by
-    have : ((r : ℕ) : 𝒪) ∈ Ideal.span {π} := by rw [← hunr]; exact Ideal.mem_span_singleton_self _
-    obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.1 this
-    refine Ideal.mem_span_singleton'.2 ⟨algebraMap 𝒪 Onr s, ?_⟩
-    rw [← map_mul, hs, map_natCast]
-  have hrange : ((r : ℕ) : Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1)) ∈ Set.range f :=
-    ⟨(r : W), map_natCast f r⟩
-  refine surjective_of_comp_eq_of_ker_le f ρ c hc hcomp
-    ((r : ℕ) : Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1)) ?_ hrange (N + 1) ?_
+  refine surjective_of_comp_eq_of_ker_le f ρ c hc hcomp ((r : ℕ) : Onr ⧸ J) ?_
+    ⟨(r : W), map_natCast f r⟩ N ?_
   · intro x hx
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective x
     have hy : y ∈ Ideal.span {algebraMap 𝒪 Onr π} := hρ y hx
     obtain ⟨s, hs⟩ := Ideal.mem_span_singleton'.1 hy
     obtain ⟨t, ht⟩ := Ideal.mem_span_singleton'.1 hπr
     refine Ideal.mem_span_singleton'.2 ⟨Ideal.Quotient.mk _ (s * t), ?_⟩
-    rw [← map_natCast (Ideal.Quotient.mk ((Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1))) r, ←
-      map_mul, mul_assoc, ht, hs]
-  · rw [← map_natCast (Ideal.Quotient.mk ((Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1))) r, ←
-      map_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.pow_mem_pow hrπ (N + 1)
+    rw [← map_natCast (Ideal.Quotient.mk J) r, ← map_mul, mul_assoc, ht, hs]
+  · refine natCast_pow_eq_zero_of_mem_span (hunr ▸ Ideal.mem_span_singleton_self _) ?_
+    rw [← Ideal.Quotient.mk_algebraMap, ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
+    exact hJ
+
+private theorem surjective_quotient_pow_of_comp_eq {𝒪 Onr : Type*} [CommRing 𝒪] [CommRing Onr]
+  [Algebra 𝒪 Onr]
+    (r : ℕ) (π : 𝒪) (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π}) (N : ℕ)
+    {W K : Type*} [CommRing W] [CommRing K]
+    (f : W →+* Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1))
+    (ρ : Onr ⧸ (Ideal.span {algebraMap 𝒪 Onr π}) ^ (N + 1) →+* K)
+    (hρ : ∀ y : Onr, ρ (Ideal.Quotient.mk _ y) = 0 → y ∈ Ideal.span {algebraMap 𝒪 Onr π})
+    (c : W →+* K) (hc : Function.Surjective c) (hcomp : ρ.comp f = c) :
+    Function.Surjective f :=
+  surjective_quotient_of_comp_eq r π hunr _ (N + 1)
+    (Ideal.pow_mem_pow (Ideal.mem_span_singleton_self _) (N + 1)) f ρ hρ c hc hcomp
 
 end P8W2
 
@@ -371,39 +385,22 @@ private theorem algebraMap_pi_ne_zero (hunr : Ideal.span {((r : ℕ) : 𝒪)} = 
 
 private theorem fN_surjective (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (hker : RingHom.ker ρ₁ = Ideal.span {algebraMap 𝒪 Onr π}) (hρ₁ : Function.Surjective ρ₁) (N :
-      ℕ) : Function.Surjective (fN hker hρ₁ N) := by
-  obtain ⟨u, hu⟩ := exists_r_eq_mul hunr
-  obtain ⟨v, hv⟩ := exists_pi_eq_mul hunr
-  have hrπ : ((r : ℕ) : Onr) ∈ Ideal.span {algebraMap 𝒪 Onr π} :=
-    Ideal.mem_span_singleton'.2 ⟨algebraMap 𝒪 Onr u, by rw [← map_natCast (algebraMap 𝒪 Onr) r, hu,
-      map_mul]⟩
-  refine P8W2.surjective_of_comp_eq_of_ker_le (fN hker hρ₁ N) (rhoBar hker N)
-    WittVector.constantCoeff
-    (WittVector.constantCoeff_surjective r) (rhoBar_comp_fN hker hρ₁ N)
-    ((r : ℕ) : Onr ⧸ I π Onr (N + 1)) ?_ ⟨(r : WittVector r k), map_natCast _ r⟩ (N + 1) ?_
-  · rw [ker_rhoBar hker N, Ideal.span_le, Set.singleton_subset_iff, SetLike.mem_coe]
-    refine Ideal.mem_span_singleton'.2 ⟨Ideal.Quotient.mk _ (algebraMap 𝒪 Onr v), ?_⟩
-    rw [← map_natCast (Ideal.Quotient.mk (I π Onr (N + 1))) r, ← map_mul, ← map_natCast (algebraMap
-      𝒪 Onr) r,
-      ← map_mul, ← hv]
-  · rw [← map_natCast (Ideal.Quotient.mk (I π Onr (N + 1))) r, ← map_pow,
-    Ideal.Quotient.eq_zero_iff_mem]
-    rw [show I π Onr (N + 1) = Ideal.span {algebraMap 𝒪 Onr π} ^ (N + 1) from
-      (Ideal.span_singleton_pow _ _).symm]
-    exact Ideal.pow_mem_pow hrπ (N + 1)
+      ℕ) : Function.Surjective (fN hker hρ₁ N) :=
+  P8W2.surjective_quotient_of_comp_eq r π hunr (I π Onr (N + 1)) (N + 1)
+    (Ideal.mem_span_singleton_self _) (fN hker hρ₁ N) (rhoBar hker N)
+    (fun y hy => by rw [rhoBar_mk] at hy; rw [← hker]; exact hy)
+    WittVector.constantCoeff (WittVector.constantCoeff_surjective r) (rhoBar_comp_fN hker hρ₁ N)
 
 private theorem fN_apply_eq_zero_of_mem (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
     (hker : RingHom.ker ρ₁ = Ideal.span {algebraMap 𝒪 Onr π}) (hρ₁ : Function.Surjective ρ₁) (N :
       ℕ) (w : WittVector r k)
     (hw : w ∈ Ideal.span {((r : ℕ) : WittVector r k) ^ (N + 1)}) : fN hker hρ₁ N w = 0 := by
-  obtain ⟨u, hu⟩ := exists_r_eq_mul hunr
   obtain ⟨c, rfl⟩ := Ideal.mem_span_singleton'.1 hw
   rw [map_mul, map_pow, map_natCast]
   have hr : ((r : ℕ) : Onr ⧸ I π Onr (N + 1)) ^ (N + 1) = 0 := by
-    rw [← map_natCast (Ideal.Quotient.mk (I π Onr (N + 1))) r, ← map_natCast (algebraMap 𝒪 Onr) r,
-      hu, map_mul,
-      ← map_pow, mul_pow, Ideal.Quotient.eq_zero_iff_mem]
-    exact Ideal.mul_mem_left _ _ (Ideal.mem_span_singleton_self _)
+    refine natCast_pow_eq_zero_of_mem_span (hunr ▸ Ideal.mem_span_singleton_self _) ?_
+    rw [← Ideal.Quotient.mk_algebraMap, ← map_pow, Ideal.Quotient.eq_zero_iff_mem]
+    exact Ideal.mem_span_singleton_self _
   rw [hr, mul_zero]
 
 private theorem mem_of_fN_apply_eq_zero (hunr : Ideal.span {((r : ℕ) : 𝒪)} = Ideal.span {π})
@@ -548,13 +545,8 @@ private theorem core (r : ℕ) (π : 𝒪) (hrπ : (r : 𝒪) ∈ Ideal.span {π
     ∃! ψ : Onr →ₐ[𝒪] B, p.comp ψ = ψ₀ := by
   classical
 
-  have hrB : IsNilpotent ((r : ℕ) : B) := by
-    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 hrπ
-    refine ⟨N, ?_⟩
-    rw [← map_natCast (algebraMap 𝒪 B), ← ha, map_mul, mul_pow, hB, mul_zero]
-  have hrNB : ((r : ℕ) : B) ^ N = 0 := by
-    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 hrπ
-    rw [← map_natCast (algebraMap 𝒪 B), ← ha, map_mul, mul_pow, hB, mul_zero]
+  have hrNB : ((r : ℕ) : B) ^ N = 0 := natCast_pow_eq_zero_of_mem_span hrπ hB
+  have hrB : IsNilpotent ((r : ℕ) : B) := ⟨N, hrNB⟩
   have hB₀ : algebraMap 𝒪 B₀ π ^ N = 0 := by
     rw [← p.commutes, ← map_pow, hB, map_zero]
 
@@ -672,10 +664,7 @@ public theorem existsUnique_algHom_comp_eq_of_surjective_of_isNilpotent
   obtain ⟨N, hN⟩ := hB
 
   have hrπ : ((r : ℕ) : 𝒪) ∈ Ideal.span {π} := by rw [← hunr]; exact Ideal.mem_span_singleton_self _
-  have hrB : IsNilpotent ((r : ℕ) : B) := by
-    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 hrπ
-    refine ⟨N, ?_⟩
-    rw [← map_natCast (algebraMap 𝒪 B), ← ha, map_mul, mul_pow, hN, mul_zero]
+  have hrB : IsNilpotent ((r : ℕ) : B) := ⟨N, natCast_pow_eq_zero_of_mem_span hrπ hN⟩
 
   haveI hmax : (Ideal.span {algebraMap 𝒪 Onr π}).IsMaximal := hOnr_max
   letI : Field (Onr ⧸ Ideal.span {algebraMap 𝒪 Onr π}) := Ideal.Quotient.field _
