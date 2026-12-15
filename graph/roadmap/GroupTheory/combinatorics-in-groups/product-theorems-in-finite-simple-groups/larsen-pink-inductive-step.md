@@ -46,13 +46,12 @@ Here $A^4$ is the four-fold [product set](../product-growth-in-special-linear-gr
 ## Proof depends on
 
 - [Product-conjugation phenomenon for varieties](product-conjugation-phenomenon-for-varieties.md)
-- Breuillard–Green–Tao (2011, Section 3), the definitions and complexity properties of essential products and $O_M(1)$-generic points.
-- Breuillard–Green–Tao (2011, Section 3), the slicing lemma and its ultrafilter-appendix proof.
-- Breuillard–Green–Tao (2011, Section 4), the composition lemma invoked in Case 1 and the exceptional-subvariety and fibre-dimension bounds used there.
 
 ## Expansion
 
-- Prove that the composition lemma invoked in Case 1 of the proof of Lemma 4.2 holds (Breuillard–Green–Tao 2011, Section 4).
+- Define essential products and $O_M(1)$-generic points (Breuillard–Green–Tao 2011, Section 3).
+- Prove that the composition of two regular maps of complexity at most $M$ is a regular map of complexity $O_M(1)$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Composition]).
+- Prove that the image and the preimage of a variety of complexity at most $M$ under a regular map of complexity at most $M$ are constructible sets of complexity $O_M(1)$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Composition]).
 - Prove that for varieties $V, W$ of complexity at most $M$ and a subvariety $S$ of $V \times W$ of complexity at most $M$ with $\dim S < \dim V + \dim W$, for $O_M(1)$-generic $v \in V$ the fibre $\{w \in W : (v,w) \in S\}$ has complexity $O_M(1)$ and dimension $< \dim W$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Slicing lemma]).
 
 ## Sources

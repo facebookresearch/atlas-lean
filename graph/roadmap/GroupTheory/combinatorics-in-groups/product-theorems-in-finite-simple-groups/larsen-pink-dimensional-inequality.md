@@ -24,12 +24,10 @@ When $A$ is a sufficiently Zariski-dense $K$-approximate subgroup of an almost s
 - [Tao's non-commutative tripling-to-approximate-subgroup theorem](tao-noncommutative-tripling-approximate-subgroup.md)
 - [Product-conjugation phenomenon for varieties](product-conjugation-phenomenon-for-varieties.md)
 - [Larsen–Pink inductive step for symmetric subsets](larsen-pink-inductive-step.md)
-- Breuillard–Green–Tao (2011, Section 3), Weak Bezout and the slicing lemma, with their proofs in the ultrafilter appendix.
-- Breuillard–Green–Tao (2011, Corollary 4.3), for the approximate-subgroup conclusion.
 
 ## Expansion
 
-- Prove that a $0$-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Weak Bezout], used at the zero-dimensional endpoint of the proof of Theorem 4.1).
+- Prove that a $0$-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$ (Breuillard–Green–Tao 2011, Section 3, Lemma [Weak Bezout]).
 
 ## Sources
 

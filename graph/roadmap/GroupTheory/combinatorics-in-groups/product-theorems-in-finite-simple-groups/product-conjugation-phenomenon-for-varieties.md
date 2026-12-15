@@ -39,13 +39,9 @@ For the essential product $(V^a \cdot W)^{\mathrm{ess}}$ in alternative 2, the d
 - [Is Zariski Closed In](is-zariski-closed-in.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 
-## Proof depends on
-
-- Breuillard–Green–Tao (2011, Section 3), the dimension lemma and its appendix proof establishing the existence of essential ranges.
-
 ## Expansion
 
-Prove that essential ranges exist (Breuillard–Green–Tao 2011, Section 3, dimension lemma).
+Prove that for varieties $V, W$ of complexity at most $M$ and a regular map $\phi: V \to W$ of complexity at most $M$ there are an $O_M(1)$-Zariski open subset $V' \subseteq V$ and a subvariety $W' \subseteq W$ of dimension at most $\dim V$ such that $\phi(V') \subseteq W'$ and, for every $w \in W'$, the set $\{v \in V' : \phi(v) = w\}$ is a constructible set of complexity $O_M(1)$ and dimension at most $\dim V - \dim W'$ (Breuillard–Green–Tao 2011, Section 3, dimension lemma).
 
 ## Sources
 
