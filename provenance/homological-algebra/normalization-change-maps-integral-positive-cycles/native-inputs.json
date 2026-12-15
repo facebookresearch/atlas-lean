@@ -1,0 +1,67 @@
+{
+  "Native": "UNPERFORMED",
+  "existing_Atlas_owner_inventory_source_commit": "deed95f7fa558cb40817a6e511fb7a3e64478528",
+  "mathlib_commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "native_mathematical_inputs": [
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/Algebra/Homology/ShortComplex/ModuleCat.lean",
+      "sha256": "696f7e62c6132de4366daa894c6e5df622024cebc3134b9607eaa332b4abab8c",
+      "source_lines": 274
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/Algebra/Homology/ShortComplex/HomologicalComplex.lean",
+      "sha256": "dcd75b4625bbae288f5a1238034cb108543463ab851794da353d76ab2a13dec6",
+      "source_lines": 960
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/Algebra/Homology/Homotopy.lean",
+      "sha256": "da303be2d8c17146584a78980e1b20896b9864cebee006d588ad1dcbc61a24fd",
+      "source_lines": 952
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/Algebra/Category/ModuleCat/ChangeOfRings.lean",
+      "sha256": "c6d00cae251a4293f1aeb275169e2912ec94b7d5e0806764ab11c1919827f229",
+      "source_lines": 1060
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/AlgebraicTopology/DoldKan/PInfty.lean",
+      "sha256": "d3b99f634ef4b0f68cba8c4f6340d7f64ab65cc4c0325d7a03ebabfd81898875",
+      "source_lines": 210
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/Algebra/Polynomial/Derivative.lean",
+      "sha256": "e21dce027405250ff1e9b43f97b5a9a9e1290b92dad016ee8bf7030cb6ac53f3",
+      "source_lines": 803
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/Algebra/Polynomial/Coeff.lean",
+      "sha256": "402652eea83ff243e0e25eaa63f71054acfeb654fc084e73a18bc36ecd2ce9a6",
+      "source_lines": 365
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/RingTheory/Flat/TorsionFree.lean",
+      "sha256": "7930da286518d5051e1401aad9d1c80b74c059ebdc7a975573843545aa8ce75f",
+      "source_lines": 149
+    },
+    {
+      "commit": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+      "path": "Mathlib/Algebra/Algebra/Bilinear.lean",
+      "sha256": "e216ac11b55a0428f0e6fe9003883061018086cc4ba3b1c478fabf6a31666eb2",
+      "source_lines": 210
+    }
+  ],
+  "new_prerequisites": [
+    "TensorPower shuffle-cut and proper-convolution naturality",
+    "Native module cycle classes at explicit neighbouring degrees",
+    "Full degree-two bimodule Hochschild boundary coordinates"
+  ],
+  "retained_provider_parent": "deed95f7fa558cb40817a6e511fb7a3e64478528"
+}
