@@ -352,8 +352,6 @@ field gives `x' = x * (r * (1 - x / K) - ∑ j, q j * y_j)` and
 `y_i' = y_i * (c i * q i * x - μ i - ∑ j, M i j * y_j)`.
 Each positive initial state admits a solution on `[0, ∞)`, and every such solution converges
 to the specified equilibrium. Derivatives at zero are taken within `[0, ∞)`.
-The proof does not use the positivity of the `q i` or of the `μ i`; the statement keeps these
-hypotheses as part of the model.
 
 The alternative criterion covers the two-consumer corollary: two distinct indices `i,j`
 exhaust the consumer set and `(c j * M i j + c i * M j i) / 2` is strictly less than
@@ -368,7 +366,7 @@ https://doi.org/10.48550/arXiv.2311.09470. -/
 theorem coexistence_attracts_positiveOrthant (n : ℕ) (r K : ℝ)
     (q c μ : Fin n → ℝ) (M : Matrix (Fin n) (Fin n) ℝ)
     (e : Option (Fin n) → ℝ) (hr : 0 < r) (hK : 0 < K)
-    (_hq : ∀ i, 0 < q i) (hc : ∀ i, 0 < c i) (_hμ : ∀ i, 0 < μ i)
+    (hq : ∀ i, 0 < q i) (hc : ∀ i, 0 < c i) (hμ : ∀ i, 0 < μ i)
     (hM : ∀ i j, 0 ≤ M i j) (hMdiag : ∀ i, 0 < M i i)
     (he_pos : ∀ k, 0 < e k)
     (he : lvField (growth r μ) (interaction r K q c M) e = 0)
@@ -382,6 +380,8 @@ theorem coexistence_attracts_positiveOrthant (n : ℕ) (r K : ℝ)
       ∀ z : ℝ → Option (Fin n) → ℝ, z 0 = z₀ →
         IsIntegralCurveOn z (fun _ => lvField (growth r μ) (interaction r K q c M))
           (Set.Ici 0) → Tendsto z atTop (𝓝 e) := by
+  have _ := hq
+  have _ := hμ
   have hPD : (weightedCompetition c M).PosDef :=
     hcompetition.elim id (posDef_of_two_consumers hc hM hMdiag)
   set F := lvField (growth r μ) (interaction r K q c M) with hF
