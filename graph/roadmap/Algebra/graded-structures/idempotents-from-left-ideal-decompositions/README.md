@@ -1,21 +1,21 @@
 # Idempotents from a direct sum of left ideals
 
-Suppose the elements of a semiring split uniquely into coordinates in prescribed left ideals. One element records all the coordinate maps: decompose the identity. If $e_i$ is its $i$th coordinate, the same coordinate of any $x$ is obtained by multiplying $x$ by $e_i$ on the right. The distinction between left and right matters when multiplication is not commutative.
+Let $R$ be a unital semiring, not necessarily commutative. Suppose $R$ is the internal direct sum of a finite family $(V_i)_{i\in I}$ of left ideals of $R$, viewed as left $R$-modules, with decidable equality on $I$. Write $e_i$ for the $V_i$-coordinate of $1_R$. These elements form a complete family of orthogonal idempotents:
 
-## Recovering the coordinate maps
+$$e_i^2=e_i,\qquad e_i e_j=0\quad(i\ne j),\qquad \sum_{i\in I} e_i=1_R.$$
 
-- [The elements obtained by projecting the identity](coordinates-of-the-identity.md)
-- [Right multiplication gives the projection onto a left ideal](projection-by-right-multiplication.md)
+The orthogonality equation holds for every ordered pair of distinct indices. It is the **index set** that is finite; the ideals themselves need not be finite sets. If the index set is empty, the last equality reads $0_R=1_R$.
 
-## Idempotence and orthogonality
+## Idea
 
-- [Each coordinate of the identity is idempotent](idempotence-of-a-coordinate.md)
+Decomposing the identity provides one element in each left ideal. Projection is multiplication on the right by that element; this order matters in a noncommutative semiring.
+
+## Statements
+
 - [A finite left-ideal decomposition gives complete orthogonal idempotents](orthogonality-and-completeness.md)
-
-## Related results
-
-- [A complete family of central idempotents splits a semiring](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/central-idempotents-split-a-semiring.md)
-- [Lifting a finite orthogonal family whose sum is one](https://github.com/facebookresearch/atlas-lean/blob/bb48284e3e579a84f8b3a85415224d346ba99751/graph/roadmap/Algebra/rings-and-fields/idempotent-lifts-through-nil-ideals/lifting-a-complete-family.md)
+- [The elements obtained by projecting the identity](coordinates-of-the-identity.md) — defines the elements to which the result applies.
+- [Right multiplication gives the projection onto a left ideal](projection-by-right-multiplication.md) — identifies the projections without assuming centrality.
+- [Each coordinate of the identity is idempotent](idempotence-of-a-coordinate.md) — gives the single-coordinate conclusion without a finite index set.
 
 ## Sources
 
