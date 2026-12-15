@@ -118,9 +118,9 @@ real number `U`, `G(U, s) = ∏_{p<U} G_p(s)`. Then
 On `Re s > 1/2` each `|α'_p p^{-s}|, |β'_p p^{-s}| ≤ p^{1/2 - Re s} < 1`, so the denominators do
 not vanish; at `s = 1` also `|α_p p^{-1}|, |β_p p^{-1}| ≤ p^{-1/2} < 1`.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §3.2, p. 315 (the holomorphy of `G(U, s)` used
-for the residue evaluation of `J(U)`). -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§3.2,
+p. 315)][oesterle1985nombres] (the holomorphy of `G(U, s)` used for the residue evaluation of
+`J(U)`). -/
 theorem partialEuler_holomorphic
     (hC2 : ∀ p : ℕ, p.Prime → ‖α p‖ ≤ √p ∧ ‖β p‖ ≤ √p ∧ ‖α' p‖ ≤ √p ∧ ‖β' p‖ ≤ √p)
     (U : ℝ) :
