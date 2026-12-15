@@ -17,9 +17,10 @@ does not depend on the choice of the basis $e_1, \dots, e_n$, and it lies in the
 - [Lie algebra](../solvable-and-nilpotent-lie-algebras/lie-algebra.md)
 - [Dual basis with respect to a perfect pairing](../../../../LinearAlgebra/linear-maps-and-duality/dual-spaces-and-linear-functionals/dual-bases-of-perfect-pairings/dual-basis.md)
 
-## Expansion
+## Proof depends on
 
-Attach the finite-dimensional tensor–endomorphism identification that sends the tensor of a basis and its dual, summed over the basis, to the identity (Milne, equation (37), p. 51).
+- [The tensor–endomorphism identification](tensor-endomorphism-identification.md)
+- [The tensor of a basis and its dual corresponds to the identity](dual-basis-tensor-identity.md)
 
 ## Sources
 

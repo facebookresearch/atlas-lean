@@ -19,6 +19,8 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 - [Characterization of semisimplicity by finite products of simple factors](semisimple-iff-product-of-simple.md)
 - [A semisimple Lie algebra equals its derived algebra](semisimple-lie-algebra-is-perfect.md)
 - [The inner derivations form an ideal of the derivation algebra](inner-derivations-form-an-ideal.md)
+- [The tensor–endomorphism identification](tensor-endomorphism-identification.md)
+- [The tensor of a basis and its dual corresponds to the identity](dual-basis-tensor-identity.md)
 - [The Killing orthogonal of the inner derivations](adjoints-of-values-of-orthogonal-derivations.md)
 - [The adjoint map identifies a semisimple Lie algebra with its derivations](adjoint-isomorphism-onto-derivations.md)
 - [The Casimir element of a nondegenerate invariant form](casimir-element.md)
