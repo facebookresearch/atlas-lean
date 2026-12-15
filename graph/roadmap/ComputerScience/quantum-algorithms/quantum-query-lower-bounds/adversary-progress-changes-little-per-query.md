@@ -22,5 +22,5 @@ None.
 
 ## Sources
 
-- R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §12.1, Claim 2 (proved there in Exercise 3). <https://arxiv.org/pdf/1907.09415v6>
-- P. Høyer, T. Lee and R. Špalek, "Negative weights make adversaries stronger", *Proceedings of the 39th Annual ACM Symposium on Theory of Computing (STOC 2007)*, pp. 526–535, arXiv:quant-ph/0611054v2, Theorem 2 (the generalized adversary bound, in which this per-query bound is claim 2 of the proof).
+- R. de Wolf, *Quantum Computing: Lecture Notes*, arXiv:1907.09415v6, §12.1, p. 100, Claim 2 (proved there in Exercise 3 of Chapter 12, p. 106). <https://arxiv.org/pdf/1907.09415v6>
+- P. Høyer, T. Lee and R. Špalek, "Negative weights make adversaries stronger", *Proceedings of the 39th Annual ACM Symposium on Theory of Computing (STOC 2007)*, pp. 526–535, arXiv:quant-ph/0611054v2, Theorem 2, p. 3, the generalized adversary bound: item 2 of its proof (pp. 7–8) bounds the decrease of the proof's progress function in one query by $2\max_i \|\Gamma \circ D_i\|$.
