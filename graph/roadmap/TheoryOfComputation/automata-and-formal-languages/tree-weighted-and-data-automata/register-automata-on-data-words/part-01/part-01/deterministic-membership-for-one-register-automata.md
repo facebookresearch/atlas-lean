@@ -14,10 +14,12 @@ When the number $k$ of registers of the deterministic automaton is fixed, the pr
 ## Proof depends on
 
 - [Finiteness of reachability sets of lossy counter machines is Σ⁰₁-complete](../../../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/parameterized-and-infinite-state-verification/lossy-counter-machines/finiteness-for-lossy-counter-machines-sigma01-complete.md)
+- [A lossy counter machine has finitely many reachable configurations exactly when its bad run encodings form a DRA language](lcm-finiteness-is-dra-membership-of-the-bad-encodings.md)
 
 ## Expansion
 
-The proof reduces the finiteness problem for lossy counter machines, which is undecidable (Mayr): does a given machine with $4$ counters, whose counters may spontaneously decrease, reach only finitely many configurations? Runs are encoded as data words over the locations, transitions and counters of the machine, each counter value being written as a block of distinct data values, with reversed matching of values between consecutive blocks. A one-register automaton $A$ accepts exactly the words that are *not* correct encodings. If the reachable set is finite, counter values are bounded by some $k$, the correct encodings form a $k$-register DRA language, and since DRA languages are closed under complement, $L(A)$ is a DRA language. If it is infinite, a DRA with $k$ registers reading a block of more than $k+1$ values must forget one of them, and repeating a forgotten value yields an incorrect encoding that it misclassifies; so $L(A)$ is not a DRA language.
+- Prove that for every lossy counter machine $M$ with four counters a nondeterministic one-register automaton recognizing the complement of the language $L_M$ of reversal run encodings of [the finiteness reduction](lcm-finiteness-is-dra-membership-of-the-bad-encodings.md) exists (stated without proof in Clemente, Lasota and Piórkowski, Section 8.2.1).
+- Prove that this one-register automaton is computable from $M$ (not covered in Clemente, Lasota and Piórkowski).
 
 ## Sources
 
