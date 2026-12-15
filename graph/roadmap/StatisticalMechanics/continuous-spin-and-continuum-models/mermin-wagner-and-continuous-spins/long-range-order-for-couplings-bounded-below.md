@@ -20,7 +20,7 @@ translations, and no upper bound on them is assumed.
 
 ## Depends on
 
-- [Fröhlich–Simon–Spencer infrared bound and long-range order in d >= 3](frohlich-simon-spencer-infrared-bound.md), for the
+- [Classical O(N) spin model on the periodic torus](classical-o-n-model-on-the-periodic-torus.md), for the
   model on the torus with equal couplings; here the couplings depend on the edge
 
 ## Proof depends on
@@ -44,7 +44,7 @@ $O(n)$ symmetry (not read; unverified).
 
 ## Related topics
 
-- [Fröhlich–Simon–Spencer infrared bound and long-range order in d >= 3](frohlich-simon-spencer-infrared-bound.md): the case of equal couplings
+- [Lower bound on the zero mode of the O(N) spin field on the periodic torus](lower-bound-on-the-o-n-torus-zero-mode.md): the case of equal couplings
 
 ## Sources
 

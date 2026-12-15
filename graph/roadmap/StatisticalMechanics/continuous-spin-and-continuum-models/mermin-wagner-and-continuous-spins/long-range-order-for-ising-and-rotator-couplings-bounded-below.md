@@ -21,7 +21,7 @@ for $n = 2$.
 
 ## Proof depends on
 
-- [Fröhlich–Simon–Spencer infrared bound and long-range order in d >= 3](frohlich-simon-spencer-infrared-bound.md)
+- [Lower bound on the zero mode of the O(N) spin field on the periodic torus](lower-bound-on-the-o-n-torus-zero-mode.md)
 - [Correlations of plane rotators increase with the couplings](plane-rotator-correlations-increase-with-the-couplings.md)
 - [Griffiths' second inequality for inhomogeneous couplings](../../correlation-inequalities/griffiths-inequalities/gks-second-j.md)
 
