@@ -28,16 +28,28 @@ degree of the Hilbert–Samuel polynomial by at least one at each step.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: finiteness of the set of minimal primes of a Noetherian ring (Stacks Lemma 10.31.6); prime avoidance (Stacks Lemma 10.15.2); the behavior of the degree of the Hilbert–Samuel polynomial in short exact sequences, which uses the Artin–Rees lemma (Stacks Lemmas 10.59.3 and 10.59.10).
+- Supply the finiteness of the set of minimal primes of a Noetherian ring
+  (The Stacks Project, Lemma 10.31.6, tag 00FR), including the topological results
+  and the correspondence with irreducible components used in its proof.
+- Supply the induction base case $\dim R = 0 \Leftrightarrow d(R) = 0$
+  (The Stacks Project, Lemma 10.60.6, tag 00KI).
+- Supply the induction base case for dimension one, including the equivalence with
+  $d(R) = 1$ and the least number of generators of an ideal of definition
+  (The Stacks Project, Lemma 10.60.8, tag 00KK).
 
 ## Depends on
 
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
 
 ## Proof depends on
 
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
+- [Prime avoidance](../../../commutative-rings/prime-ideals-and-radicals/prime-avoidance.md)
+- [Dividing a Noetherian local ring by one element lowers its dimension by at most one](../../krull-dimension/dimension-of-quotient-by-one-element.md)
+- [Degrees of Hilbert–Samuel polynomials in a short exact sequence](hilbert-samuel-degrees-short-exact-sequence.md)
 
 ## Sources
 
