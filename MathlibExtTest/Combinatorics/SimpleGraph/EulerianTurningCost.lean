@@ -232,6 +232,16 @@ example : circB.turningCost crossCost =
 example (v : Fin 2) : quad.IsTransitionSystem v (circB.transitionSystem v) :=
   isTransitionSystem_transitionSystem circB_eulerian v
 
+example (v : Fin 2) (s : Sym2 (Fin 4)) (hs : s ∈ circA.transitionSystem v) :
+    crossCost v s = 0 :=
+  (turningCost_eq_zero_iff_transitionSystem crossCost circA_eulerian).mp circA_cost v s hs
+
+example {p : quad.IndexedWalk 0 0} (hp : p.IsEulerian) :
+    ¬ (s(0, 1) ∈ p.transitionSystem 0 ∧ s(0, 1) ∈ p.transitionSystem 1) := by
+  rintro ⟨h₀, h₁⟩
+  exact false_of_closed_parallelPair hp (quad_ends 0) (quad_ends 1)
+    (by decide : (2 : Fin 4) ≠ 0) (by decide) h₀ h₁
+
 /-! ### Optimal Eulerian circuits -/
 
 example : quad.IsOptimalEulerianCircuit crossCost circA :=
