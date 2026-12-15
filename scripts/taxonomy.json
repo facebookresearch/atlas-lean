@@ -1592,6 +1592,7 @@
   "MathlibExt/CategoryTheory/Transport/IsoWords": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
   "MathlibExt/CategoryTheory/Transport/MappedIsoWords": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
   "MathlibExt/CategoryTheory/Transport/TwoIsoPastings": {"to": "CategoryTheory/categories-and-functors", "title": "Isomorphism words and functor transport"},
+  "MathlibExt/Combinatorics/NeighborUnionOracleInversion": {"to": "Combinatorics/probabilistic-combinatorics", "title": "Reconstructing right-neighborhood multiplicities", "folder": "neighbor-union-oracle-inversion"},
   "MathlibExt/Computability/AkraBazzi/MasterTheorem": {"to": "Analysis/asymptotic-analysis", "title": "Master theorem for divide-and-conquer recurrences"},
   "MathlibExt/Computability/AkraBazzi/RecurrenceFamilies": {"to": "Analysis/asymptotic-analysis", "title": "Akra–Bazzi theorem"},
   "MathlibExt/Combinatorics/CyclicPolytopeFaceCount": {"to": "Combinatorics/polytopes-simplicial-complexes", "title": "Upper bound theorem for simplicial spheres"},
