@@ -1,4 +1,4 @@
-# A surjective endomorphism of a Noetherian module is bijective
+# Surjectivity forces injectivity for self-maps of a Noetherian module
 
 Let $M$ be a Noetherian left module over an associative ring $R$ with identity. If $u:M\to M$ is a surjective $R$-linear endomorphism, then $u$ is bijective. Equivalently, each $y\in M$ has exactly one preimage under $u$. No commutativity assumption on $R$ is needed.
 
