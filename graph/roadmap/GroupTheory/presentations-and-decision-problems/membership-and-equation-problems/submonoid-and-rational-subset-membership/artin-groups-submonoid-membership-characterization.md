@@ -26,7 +26,15 @@ The source also gives the condition in terms of induced subgraphs of $\Gamma$, e
 
 ## Expansion
 
-$A(C_4) = F_2 \times F_2$ has a finitely generated subgroup with undecidable membership (Mihailova) and $A(P_4)$ a finitely generated submonoid with undecidable membership (Lohrey and Steinberg); these pass to every group containing them. The uniform form of Mihailova's theorem is on [the page for membership in F₂ × F₂](../subgroup-membership-problem/membership-problem-in-f2-times-f2-unsolvable.md), whose construction gives the fixed subgroup used here; a good expansion adds pages for that fixed-subgroup form and for the Lohrey–Steinberg theorem on $A(P_4)$. Conversely, Artin groups without such subgroups are built from Artin groups of rank at most $2$ by free products and direct products with $\mathbb{Z}$, which preserve decidability of rational subset membership; the source combines this with the Almeida–Lima characterization of subgroup separable Artin groups.
+- Prove that every finitely generated submonoid of a group is a rational subset (Foniqi, Remark 1.4).
+- Prove that the uniform form of Mihailova's theorem yields one fixed finitely generated subgroup of $A(C_4) = F_2 \times F_2$ with undecidable membership (used without proof in Foniqi, Theorem 2.2, citing Mihailova).
+- Prove that if a finitely generated subgroup $H$ of a group $G$ has a finitely generated submonoid with undecidable membership, then the submonoid membership problem of $G$ is undecidable (used without proof in Foniqi, proof of Theorem 3.4).
+- Prove that the right-angled Artin group $A(P_4)$ has a finitely generated submonoid with undecidable membership (used without proof in Foniqi, Theorem 2.3, citing Lohrey and Steinberg).
+- Prove that the class of groups with decidable rational subset membership contains the trivial group and is closed under direct products with $\mathbb Z$, finitely generated subgroups, finite extensions and fundamental groups of graphs of groups with finite edge groups (used without proof in Foniqi, Theorem 1.3, citing Lohrey and Steinberg).
+- Prove that an Artin group is subgroup separable if and only if its graph contains none of the induced subgraphs $P_4$, $C_4$, the chordal Artin squares $S_p$ and $S_{p,q}$ with $p, q > 2$, the paths $P3_{m,n}$ with $m + n > 4$ and the triangles $\Delta_{l,m,n}$ with at most one label $2$ (used without proof in Foniqi, Theorem 3.2, citing Almeida and Lima).
+- Prove that if the graph $\Gamma$ contains one of the induced subgraphs $P_4$, $C_4$, the chordal Artin squares $S_p$ and $S_{p,q}$ with $p, q > 2$, the paths $P3_{m,n}$ with $m + n > 4$ and the triangles $\Delta_{l,m,n}$ with at most one label $2$ then $A(\Gamma)$ contains a subgroup isomorphic to $A(P_4)$ or to $A(C_4)$ (Foniqi, Remark 3.3).
+- Prove that every dihedral Artin group $\langle a, b \mid (a, b)_m = (b, a)_m \rangle$ with $m \ge 2$ has decidable rational subset membership (Foniqi, Corollary 3.8).
+- Prove that an Artin group whose graph contains none of the induced subgraphs $P_4$, $C_4$, the chordal Artin squares $S_p$ and $S_{p,q}$ with $p, q > 2$, the paths $P3_{m,n}$ with $m + n > 4$ and the triangles $\Delta_{l,m,n}$ with at most one label $2$ has decidable rational subset membership (Foniqi, Theorem 3.20).
 
 ## Sources
 
