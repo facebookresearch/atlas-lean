@@ -21,11 +21,6 @@ An independent Poisson clock changes the time of an iterated random map. Its fin
 probabilities are those of the matrix-exponential semigroup with generator `r • (P - 1)`.
 The proof first fixes the numbers of marks in each observation interval, then averages against
 the independent Poisson increment laws. Empty intervals are allowed.
-
-## References
-
-J. R. Norris, *Markov Chains*, Cambridge University Press, 1997, §§2.1 and 2.8: matrix-exponential
-semigroup and finite-dimensional characterization. The marked-clock identity is derived here.
 -/
 
 public section
@@ -37,17 +32,25 @@ namespace ProbabilityTheory.IteratedRandomMap
 
 variable {S D : Type*} [MeasurableSpace D]
 
-/-- The one-mark transition matrix: row `x` is the law of the state after applying a fresh mark. -/
+/-- **One-mark transition matrix.** Row `x` is the law of the state after applying a fresh mark.
+
+Source: introduced here for finite-state iterated random maps. -/
 noncomputable def markTransition (μ : Measure D) (f : S → D → S) : Matrix S S ℝ :=
   fun x y ↦ μ.real {d | f x d = y}
 
-/-- The entry at `(x, y)` is the probability that the update from `x` returns `y`. -/
+/-- **Entries of the one-mark transition matrix.** The entry at `(x, y)` is the probability that
+the update from `x` returns `y`.
+
+Source: derived here from `markTransition`. -/
 theorem markTransition_apply (μ : Measure D) (f : S → D → S) (x y : S) :
     markTransition μ f x y = μ.real {d | f x d = y} := by
   simp only [markTransition]
 
-/-- Subtracting the identity from the one-mark transition and scaling by the clock rate gives a
-rate matrix. The diagonal includes the possibility that an event leaves the state unchanged. -/
+/-- **Rate matrix of a Poisson-clocked random map.** Subtracting the identity from the one-mark
+transition and scaling by the clock rate gives a rate matrix. The diagonal includes the possibility
+that an event leaves the state unchanged.
+
+Source: derived here from finite additivity of the mark law. -/
 theorem isRateMatrix_smul_markTransition_sub_one [MeasurableSpace S] [DiscreteMeasurableSpace S]
     [Fintype S] [DecidableEq S] (μ : Measure D) [IsProbabilityMeasure μ]
     {f : S → D → S} (hf : Measurable (fun p : S × D ↦ f p.1 p.2)) (r : ℝ≥0) :
@@ -211,8 +214,11 @@ private lemma measureReal_markCylinder {n : ℕ} (d : Fin n → ℕ) (j : Fin (n
 
 end Marks
 
-/-- Averaging powers of `P` over the Poisson count of mean `r * t` yields the transition
-matrix of `r • (P - 1)` at time `t`. This identity does not require stochasticity of `P`. -/
+/-- **Poisson average of transition powers.** Averaging powers of `P` over the Poisson count of
+mean `r * t` yields the transition matrix of `r • (P - 1)` at time `t`. This identity does not
+require stochasticity of `P`.
+
+Source: derived here from the matrix exponential series. -/
 theorem integral_poissonMeasure_pow_eq_ctmcTransition [Fintype S] [DecidableEq S]
     (P : Matrix S S ℝ) (r t : ℝ≥0) (x y : S) :
     (∫ n : ℕ, (P ^ n) x y ∂poissonMeasure (r * t)) =
@@ -236,13 +242,14 @@ section Clock
 variable {Ω : Type*} [MeasurableSpace Ω] {ν : Measure Ω} [IsProbabilityMeasure ν]
   [MeasurableSpace S] [DiscreteMeasurableSpace S] [Fintype S] [DecidableEq S]
 
-/-- With independent i.i.d. marks and a rate-`r` Poisson count, the state obtained
-by reading the iterated map at the count has the matrix-exponential finite-dimensional laws.
-The observation grid starts at time zero; the initial state is `j 0`. The remaining coordinates
-of `j` specify the event. A nondecreasing grid, including repeated times, is sufficient.
+/-- **Finite-dimensional laws of a Poisson-clocked random map.** With independent i.i.d. marks
+and a rate-`r` Poisson count, the state obtained by reading the iterated map at the count has the
+matrix-exponential finite-dimensional laws. The observation grid starts at time zero; the initial
+state is `j 0`. The remaining coordinates of `j` specify the event. A nondecreasing grid, including
+repeated times, is sufficient.
 
-The semigroup and finite-dimensional characterization are in Norris (1997), §§2.1 and 2.8;
-the marked-clock identity is derived here. -/
+Source: derived here from independent Poisson increments and the matrix-exponential uniformization
+identity. -/
 theorem measureReal_run_poisson_fdd (μ : Measure D) [IsProbabilityMeasure μ]
     {f : S → D → S} (hf : Measurable (fun p : S × D ↦ f p.1 p.2))
     {W : ℕ → Ω → D} (hW : ∀ k, HasLaw (W k) μ ν) (hWi : iIndepFun W ν)

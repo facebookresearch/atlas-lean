@@ -23,10 +23,6 @@ For each time grid, first condition on the unmarked counts at its endpoints. The
 resulting disjoint blocks have independent multinomial histograms. Averaging over the independent
 Poisson block sizes yields a product law for the full array of marked increments. A common grid
 then recovers the finite observations of all the marked paths.
-
-## References
-
-* J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), §5.1.
 -/
 
 @[expose] public section
@@ -40,11 +36,14 @@ variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
 variable {ι : Type*} [DecidableEq ι] [MeasurableSpace ι]
   [MeasurableSingletonClass ι] {ν : Measure ι} [IsProbabilityMeasure ν]
 
-/-- The number of arrivals with mark `c` among the first `N t ω` arrivals. Arrival indices
-start at zero. -/
-def PoissonProcess.markedCount (N : ℝ≥0 → Ω → ℕ) (Z : ℕ → Ω → ι) (c : ι)
+/-- **Categorical thinning count.** The number of arrivals with mark `c` among the first `N t ω`
+arrivals. Arrival indices start at zero. This specializes `PoissonProcess.thinning` to the Boolean
+predicate that an i.i.d. categorical mark equals `c`.
+
+Source: introduced here as a categorical specialization of `PoissonProcess.thinning`. -/
+noncomputable def PoissonProcess.markedCount (N : ℝ≥0 → Ω → ℕ) (Z : ℕ → Ω → ι) (c : ι)
     (t : ℝ≥0) (ω : Ω) : ℕ :=
-  ((Finset.range (N t ω)).filter fun j ↦ Z j ω = c).card
+  PoissonProcess.thinning N (fun j ω => decide (Z j ω = c)) t ω
 
 private noncomputable def histogramMeasure (ν : Measure ι) (m : ℕ) : Measure (ι → ℕ) :=
   (Measure.pi fun _ : Fin m ↦ ν).map (fun (z : Fin m → ι) c ↦ #{j | z j = c})
@@ -206,7 +205,8 @@ private lemma markedCount_sub {N : ℝ≥0 → Ω → ℕ} {Z : ℕ → Ω → �
     {s t : ℝ≥0} {ω : Ω} (h : N s ω ≤ N t ω) :
     PoissonProcess.markedCount N Z c t ω - PoissonProcess.markedCount N Z c s ω =
       ((Finset.Ico (N s ω) (N t ω)).filter fun j ↦ Z j ω = c).card := by
-  unfold PoissonProcess.markedCount
+  unfold PoissonProcess.markedCount PoissonProcess.thinning
+  simp only [decide_eq_true_eq]
   rw [← Finset.card_sdiff_of_subset (Finset.filter_subset_filter _ (Finset.range_mono h))]
   congr 1
   ext j
@@ -356,10 +356,13 @@ private lemma isPoissonProcess_of_grid [IsProbabilityMeasure P]
     let μ (i : Fin 1) := poissonMeasure (r * (ts i.succ - ts i.castSucc))
     exact hasLaw_pi_eval μ (hgrid ts hts) 0
 
-/-- **Finite marking** (Kingman 1993, §5.1). Independently assigning i.i.d. marks with law `ν`
-to the arrivals of a rate-`r` Poisson process gives jointly independent counting processes,
-one for each mark `c`, of rates `r * ν.real {c}`. Independence is of the entire random paths,
-with the product measurable space on time-indexed counts. -/
+/-- **Joint finite marking of a Poisson process.** Independently assigning i.i.d. marks with law
+`ν` to the arrivals of a rate-`r` Poisson process gives jointly independent counting processes,
+one for each mark `c`, of rates `r * ν.real {c}`. Independence is of the entire random paths, with
+the product measurable space on time-indexed counts. This extends `IsPoissonProcess.thinning`,
+which proves the Poisson law of one Boolean-thinned path.
+
+Source: derived here from independent multinomial histograms on disjoint arrival blocks. -/
 theorem IsPoissonProcess.markedCount [Finite ι]
     {N : ℝ≥0 → Ω → ℕ} {r : ℝ≥0} {Z : ℕ → Ω → ι}
     (hN : IsPoissonProcess N r P) (hZ : ∀ j, HasLaw (Z j) ν P) (hiZ : iIndepFun Z P)
@@ -384,7 +387,7 @@ theorem IsPoissonProcess.markedCount [Finite ι]
   have hP (c : ι) : IsPoissonProcess (M c) (R c) P := by
     apply isPoissonProcess_of_grid (hgrid := fun t ht ↦ hcol t ht c)
     · filter_upwards [hN.ae_zero] with ω hω
-      simp [M, PoissonProcess.markedCount, hω]
+      simp [M, PoissonProcess.markedCount, PoissonProcess.thinning, hω]
     · filter_upwards [hN.ae_monotone] with ω hω
       exact markedCount_mono (Z := Z) hω c
   refine ⟨hP, indep_paths_of_grid hP ?_⟩

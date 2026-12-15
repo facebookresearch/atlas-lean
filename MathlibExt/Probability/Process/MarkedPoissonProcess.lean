@@ -36,11 +36,6 @@ continuous-time Markov chain whose generator is the sum of the marked update gen
 * `ProbabilityTheory.MarkedPoissonProcess.inputMeasure`: independent exponential interarrivals and
   categorical marks.
 * `ProbabilityTheory.MarkedPoissonProcess.eventStream`: the marked arrival stream.
-
-## References
-
-* J. F. C. Kingman, *Poisson Processes*, Oxford University Press (1993), §§2.2, 5.1.
-* J. R. Norris, *Markov Chains*, Cambridge University Press (1997), §§2.1, 2.8.
 -/
 
 @[expose] public section
@@ -56,20 +51,19 @@ variable {E S Ω : Type*}
 The intended streams have positive strictly increasing times and finitely many events in every
 bounded interval.
 
-Source: derived here for the finite marked Poisson construction. -/
+Source: introduced here for the finite marked Poisson construction. -/
 abbrev EventStream (E : Type*) := ℕ → ℝ≥0 × E
 
 /-- **Total channel rate.** The sum of the rates of all marks in a finite channel type.
 
-Source: derived here for the finite marked Poisson construction. -/
+Source: introduced here for the finite marked Poisson construction. -/
 noncomputable def totalRate [Fintype E] (rate : E → ℝ≥0) : ℝ≥0 :=
   ∑ e, rate e
 
 /-- **Categorical law of a Poisson mark.** When the total rate is positive, mark `e` has probability
 `rate e / ∑ f, rate f`.
 
-Source: J. F. C. Kingman, *Poisson Processes* (1993), §5.1; formalized here for a
-finite mark type. -/
+Source: introduced here by normalizing the finite family of rates. -/
 noncomputable def markPMF [Fintype E] (rate : E → ℝ≥0) (hR : 0 < totalRate rate) : PMF E :=
   PMF.ofFintype (fun e => ENNReal.ofReal ((rate e : ℝ) / totalRate rate)) (by
     rw [← ENNReal.ofReal_sum_of_nonneg]
@@ -80,14 +74,17 @@ noncomputable def markPMF [Fintype E] (rate : E → ℝ≥0) (hR : 0 < totalRate
     · intro e _
       positivity)
 
-/-- The canonical input consists of a real interarrival sequence and a mark sequence. -/
+/-- **Canonical input space for a finite marked Poisson process.** A real interarrival sequence
+paired with a mark sequence.
+
+Source: introduced here for the canonical product construction. -/
 abbrev Input (E : Type*) := (ℕ → ℝ) × (ℕ → E)
 
 /-- **Canonical law of a finite marked Poisson process.** The interarrivals are independent
 exponentials of rate `∑ e, rate e`; independently, the marks are i.i.d. with categorical law
 `rate e / ∑ f, rate f`.
 
-Source: J. F. C. Kingman, *Poisson Processes* (1993), §§2.2, 5.1. -/
+Source: introduced here as the product law of the interarrival and mark sequences. -/
 noncomputable def inputMeasure [Fintype E] [MeasurableSpace E] [MeasurableSingletonClass E]
     (rate : E → ℝ≥0) (hR : 0 < totalRate rate) :
     Measure (Input E) :=
@@ -102,25 +99,35 @@ instance [Fintype E] [MeasurableSpace E] [MeasurableSingletonClass E]
   unfold inputMeasure
   infer_instance
 
-/-- The interarrival coordinates on the canonical input space. -/
+/-- **Canonical interarrival coordinate.** The `n`-th real interarrival on the canonical input
+space.
+
+Source: introduced here as a coordinate projection. -/
 def interarrival (n : ℕ) (ω : Input E) : ℝ := ω.1 n
 
 /-- **Chronological marked stream.** Its `k`-th time is the sum of the first `k + 1`
 interarrivals, totalized by `Real.toNNReal`, and its mark is the `k`-th categorical mark.
 
-Source: J. F. C. Kingman, *Poisson Processes* (1993), §2.2. -/
+Source: introduced here from cumulative interarrival times and the corresponding marks. -/
 noncomputable def eventStream (ω : Input E) : EventStream E := fun k =>
   (Real.toNNReal (PoissonProcess.arrivalTime interarrival (k + 1) ω), ω.2 k)
 
-/-- The total number of marked events at or before `t`. -/
+/-- **Event count of a finite marked stream.** The total number of events at or before `t`.
+
+Source: introduced here for chronological marked streams. -/
 noncomputable def eventCount (g : EventStream E) (t : ℝ≥0) : ℕ :=
   {k : ℕ | (g k).1 ≤ t}.ncard
 
-/-- **Count of one mark in a finite marked event stream.** -/
+/-- **Count of one mark in a finite marked event stream.**
+
+Source: introduced here for chronological marked streams. -/
 noncomputable def markedCount [DecidableEq E] (g : EventStream E) (e : E) (t : ℝ≥0) : ℕ :=
   {k : ℕ | (g k).1 ≤ t ∧ (g k).2 = e}.ncard
 
-/-- The chronological marked-stream map is measurable. -/
+/-- **Measurability of the chronological stream map.** The map from canonical inputs to their
+chronological marked stream is measurable.
+
+Source: derived here from coordinatewise measurability. -/
 theorem measurable_eventStream [MeasurableSpace E] [DiscreteMeasurableSpace E] :
     Measurable (eventStream : Input E → EventStream E) := by
   rw [measurable_pi_iff]
@@ -129,7 +136,10 @@ theorem measurable_eventStream [MeasurableSpace E] [DiscreteMeasurableSpace E] :
     (Finset.measurable_sum _ fun i _ => measurable_pi_apply i |>.comp measurable_fst)).prodMk
       (measurable_pi_apply k |>.comp measurable_snd)
 
-/-- The total event count is measurable as a function of the stream. -/
+/-- **Measurability of the event count.** The total event count at a fixed time is measurable as a
+function of the stream.
+
+Source: derived here from measurability of set cardinality. -/
 theorem measurable_eventCount [MeasurableSpace E] (t : ℝ≥0) :
     Measurable (fun g : EventStream E => eventCount g t) := by
   have heval (k : ℕ) : Measurable (fun g : EventStream E => g k) := measurable_pi_apply k
@@ -140,7 +150,10 @@ theorem measurable_eventCount [MeasurableSpace E] (t : ℝ≥0) :
   exact measurableSet_setOfPred.mp <|
     measurableSet_le (measurable_fst.comp (heval k)) measurable_const
 
-/-- Counts of a fixed mark are measurable as functions of the stream. -/
+/-- **Measurability of a marked count.** Counts of a fixed mark at a fixed time are measurable as
+functions of the stream.
+
+Source: derived here from measurability of set cardinality. -/
 theorem measurable_markedCount [MeasurableSpace E] [MeasurableSingletonClass E]
     [DecidableEq E] (e : E) (t : ℝ≥0) :
     Measurable (fun g : EventStream E => markedCount g e t) := by
@@ -262,14 +275,16 @@ theorem indepFun_interarrival_mark [Fintype E] [MeasurableSpace E]
       (ν := Measure.infinitePi fun _ : ℕ => (markPMF rate hR).toMeasure)
       (X := fun x : ℕ → ℝ => x) (Y := fun x : ℕ → E => x) measurable_id measurable_id)
 
-/-- **Total count of the canonical marked-Poisson process.** -/
+/-- **Total count of the canonical marked-Poisson process.**
+
+Source: introduced here by counting the canonical exponential arrivals. -/
 noncomputable def countingProcess (t : ℝ≥0) (ω : Input E) : ℕ :=
   PoissonProcess.count interarrival t ω
 
 /-- **Poisson law of the total canonical count.** The total event count is a Poisson process whose
 rate is the sum of the mark rates.
 
-Source: J. F. C. Kingman, *Poisson Processes* (1993), §§2.2, 5.1. -/
+Source: derived here from the exponential-interarrival counting theorem. -/
 theorem isPoissonProcess_countingProcess [Fintype E] [MeasurableSpace E]
     [MeasurableSingletonClass E] (rate : E → ℝ≥0) (hR : 0 < totalRate rate) :
     IsPoissonProcess (countingProcess (E := E)) (totalRate rate) (inputMeasure rate hR) := by
@@ -309,7 +324,9 @@ theorem ae_eventStream_regular [Fintype E] [MeasurableSpace E]
     rw [heq]
     exact PoissonProcess.finite_arrivals htend t
 
-/-- **Law of the canonical finite marked-Poisson event stream.** -/
+/-- **Law of the canonical finite marked-Poisson event stream.**
+
+Source: introduced here as the pushforward of `inputMeasure` by `eventStream`. -/
 noncomputable def eventStreamMeasure [Fintype E] [MeasurableSpace E]
     [MeasurableSingletonClass E] [DiscreteMeasurableSpace E]
     (rate : E → ℝ≥0) (hR : 0 < totalRate rate) : Measure (EventStream E) :=
@@ -391,7 +408,10 @@ theorem ae_eventStreamMeasure_regular [Fintype E] [MeasurableSpace E]
     ae_map_iff measurable_eventStream.aemeasurable measurableSet_eventStream_regular]
   exact ae_eventStream_regular rate hR
 
-/-- The total event count of the canonical stream equals its exponential-arrival count. -/
+/-- **Canonical event-count identity.** The total event count of the canonical stream equals its
+exponential-arrival count.
+
+Source: derived here from the definitions of `eventStream` and `countingProcess`. -/
 theorem eventCount_eventStream (ω : Input E) (t : ℝ≥0) :
     eventCount (eventStream ω) t = countingProcess t ω := by
   unfold eventCount eventStream countingProcess PoissonProcess.count
@@ -428,7 +448,8 @@ theorem markedCount_eventStream [DecidableEq E] (ω : Input E)
       Filter.atTop Filter.atTop) (e : E) (t : ℝ≥0) :
     markedCount (eventStream ω) e t =
       PoissonProcess.markedCount (countingProcess (E := E)) (fun i ω => ω.2 i) e t ω := by
-  unfold markedCount eventStream PoissonProcess.markedCount countingProcess
+  unfold markedCount eventStream PoissonProcess.markedCount PoissonProcess.thinning countingProcess
+  simp only [decide_eq_true_eq]
   rw [show {k : ℕ | Real.toNNReal (PoissonProcess.arrivalTime interarrival (k + 1) ω) ≤ t ∧
       ω.2 k = e} =
       {k : ℕ | PoissonProcess.arrivalTime interarrival (k + 1) ω ≤ t ∧ ω.2 k = e} by
@@ -458,7 +479,7 @@ private theorem indepFun_countingProcess_mark [Fintype E] [MeasurableSpace E]
 /-- **Finite marked channel processes on the canonical input.** Every marked count is a Poisson
 process at its unnormalized rate, and the whole marked counting paths are mutually independent.
 
-Source: J. F. C. Kingman, *Poisson Processes* (1993), §5.1. -/
+Source: derived here from joint finite marking and the normalized categorical law. -/
 theorem markedCount_input_processes [Fintype E] [DecidableEq E] [MeasurableSpace E]
     [MeasurableSingletonClass E] (rate : E → ℝ≥0) (hR : 0 < totalRate rate) :
     (∀ e, IsPoissonProcess
@@ -483,7 +504,9 @@ theorem markedCount_input_processes [Fintype E] [DecidableEq E] [MeasurableSpace
     simpa only [hrate] using h.1 e
   · exact h.2
 
-/-- **Canonical and chronological marked counts agree almost surely.** -/
+/-- **Almost-sure equality of canonical and chronological marked counts.**
+
+Source: derived here from `markedCount_eventStream` and regularity of exponential arrivals. -/
 theorem ae_markedCount_eventStream [Fintype E] [DecidableEq E] [MeasurableSpace E]
     [MeasurableSingletonClass E] (rate : E → ℝ≥0) (hR : 0 < totalRate rate) :
     ∀ᵐ ω ∂inputMeasure rate hR, ∀ e t,
