@@ -6,16 +6,16 @@ There is a unitary $U:H_1\to H_2$ such that $U D(A_1)=D(A_2)$ and $UA_1x=A_2Ux$ 
 
 ## Depends on
 
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md): the spectral projection measure of each self-adjoint operator.
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): self-adjointness and equality of operators take their actual domains into account.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): the ambient complex Hilbert spaces are separable.
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md): a vector and its spectral projections give a finite positive scalar measure on the real line.
 - [Absolute continuity of a vector measure with respect to another](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md): mutual absolute continuity requires both directions of null-set preservation.
-- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the multiplication representation uses square-integrable equivalence classes with respect to each finite cyclic measure.
 
 ## Proof depends on
 
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the multiplication representations act on these spaces.
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../separable-unbounded-spectral-multiplication.md): use the cyclic representation from (3.35)–(3.38), in which the operator is multiplication by the real coordinate $t$ on the domain of those $g$ with $tg\in L^2(\mu_j)$; a general separable multiplication model alone need not identify the measure of the specified cyclic vector.
-- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md): an intertwining unitary transports the spectral projections by uniqueness of the spectral resolution. In the two cyclic models, put $h=U1$. For each Borel set $E$, the indicator is the spectral projection applied to $1$, so $U\mathbf 1_E=\mathbf 1_Eh$. Taking squared norms gives $\mu_1(E)=\int_E|h|^2\,d\mu_2$; applying the argument to $U^{-1}$ proves the reverse absolute continuity.
 - [Lebesgue decomposition theorem](../../../../MeasureTheory/absolute-continuity-densities/lebesgue-decomposition-of-measures/have-lebesgue-decomposition-of-sigma-finite.md): the cyclic measures are finite. If $\mu_1\ll\mu_2$, the singular part is zero, giving $w=d\mu_1/d\mu_2$; mutual absolute continuity makes $w>0$ almost everywhere for $\mu_2$, and finiteness gives $w<\infty$ almost everywhere.
 - [Integrating against a Radon–Nikodym derivative](../../../../MeasureTheory/absolute-continuity-densities/radon-nikodym-theorem/lintegral-rn-deriv-mul.md): apply the identity to $|g|^2$ and $|tg|^2$. Multiplication by $\sqrt w$ is isometric from $L^2(\mu_1)$ to $L^2(\mu_2)$, with inverse given almost everywhere by division by $\sqrt w$. The second norm identity carries the maximal coordinate-multiplication domains onto each other.
 
