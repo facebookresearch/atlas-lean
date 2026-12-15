@@ -36,10 +36,13 @@ supported matrix coefficients, the
 
 - [Smooth and admissible representations of p-adic groups](smooth-representations-of-p-adic-groups.md)
 - [Parabolic induction and Jacquet functors](parabolic-induction-and-jacquet-functors.md)
+- [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for Iwahori factorizations and the cones $A^-_\Theta$
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md)
 
 ## Proof depends on
 
+- [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md), for the compact open subgroups with an Iwahori factorization in Jacquet's lemmas and for the cones $A^-_\Theta$
+- [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](cartan-decomposition-and-satake-isomorphism.md), for a Cartan decomposition for every connected reductive group in terms of the minimal Levi subgroup $M = Z_G(A_\emptyset)$: for the special maximal compact subgroup $\tilde K$ fixing a special vertex in the apartment of $A_\emptyset$ (this compatibility is needed; an independently chosen $\tilde K$ may fail), $\tilde K \backslash G / \tilde K \cong W \backslash M(F)/M(F)^1$ (Haines–Rostami, Introduction, pp. 1–2, after Cartier)
 - [Jacquet projection and compact averaging](jacquet-projection-and-compact-averaging.md)
 - [Jacquet's second lemma](jacquets-second-lemma.md)
 - [Invariance and non-degeneracy of the canonical Jacquet pairing](canonical-jacquet-pairing.md)
