@@ -1,17 +1,18 @@
-# Goldfeld's dichotomy lemma for L(1, \chi)
+# Goldfeld's dichotomy lemma for L(1, χ)
 
-Let $g \ge 0$ be an integer and let $\chi \pmod d$ be a real primitive Dirichlet character with
-$d > \exp(500 g^3)$, including $g = 0$, for which the hypothesis is $d > 1$. Let $U$ be Goldfeld's
-auxiliary prime bound and let $P(2, U)$ be the partial Euler product of Goldfeld's function $G$ at
-$s = 2$ over the [primes](../../primes-primality/prime-number.md) $p \le U$. Then either
+Let $g \ge 0$ and $N \ge 1$ be integers, let $\chi \pmod d$ be a real primitive Dirichlet character with $d > \max(16, \exp(500 g^3))$, and let $\mu \in \{1, 2\}$ satisfy $\chi(-N) = (-1)^{g - \mu}$. Put
 
-$$L(1, \chi) > B_1 \quad\text{or}\quad P(2, U) > B_2,$$
+$$
+P = \prod_{\substack{p < (\log d)^{8g} \\ \chi(p) \neq -1}} \bigl(1 + p^{-1/2}\bigr)^{-4},
+$$
 
-where $B_1$ and $B_2$ are the bounds Goldfeld gives.
+the product over the [primes](../../primes-primality/prime-number.md) $p < (\log d)^{8g}$ with $\chi(p) \neq -1$. Then either
 
-## Expansion
-
-Prove that Goldfeld's upper bound for the partial sums of the Dirichlet coefficients holds (Lemma 4).
+$$
+L(1, \chi) > (\log d)^{g - \mu - 1} d^{-1/2}
+\qquad\text{or}\qquad
+|\log P| < 20 g^{1/2} (\log \log d)^{1/2}.
+$$
 
 ## Depends on
 
@@ -21,6 +22,10 @@ Prove that Goldfeld's upper bound for the partial sums of the Dirichlet coeffici
 
 None.
 
+## Expansion
+
+- Prove that for $d > 4$, $\sum_{n < \sqrt d / 4} v_n < \frac{1}{4 \log 2} L(1, \chi) \sqrt d$, where $v_n$ is the $n$-th coefficient of the Dirichlet series of $\zeta(s) L(s, \chi) / \zeta(2s)$ (Goldfeld, Lemma 4).
+
 ## Sources
 
-- Dorian M. Goldfeld, *The class number of quadratic fields and the conjectures of Birch and Swinnerton-Dyer*, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 3 (1976), 623–663, §4, Lemma 9, [https://www.numdam.org/item/ASNSP_1976_4_3_4_623_0/](https://www.numdam.org/item/ASNSP_1976_4_3_4_623_0/).
+- Dorian M. Goldfeld, *The class number of quadratic fields and the conjectures of Birch and Swinnerton-Dyer*, Ann. Scuola Norm. Sup. Pisa Cl. Sci. (4) 3 (1976), 623–663, Lemma 9 and its proof (pp. 643–644), [https://www.numdam.org/item/ASNSP_1976_4_3_4_623_0/](https://www.numdam.org/item/ASNSP_1976_4_3_4_623_0/).
