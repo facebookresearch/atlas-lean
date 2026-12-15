@@ -10,7 +10,7 @@ None.
 
 ## Proof depends on
 
-- [Maximal ideals of a polynomial ring over an algebraically closed field](../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/maximal-ideals-of-polynomial-ring-over-alg-closed-field.md)
+- [Weak Nullstellensatz: every proper ideal of a polynomial ring over an algebraically closed field has a zero](../../../RingTheory/ideals-and-constructions/hilbert-s-nullstellensatz/proper-ideal-has-a-zero.md)
 
 ## Sources
 
