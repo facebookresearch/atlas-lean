@@ -16,7 +16,16 @@ import CSLibExt.Computability.Complexity.Karp.CliqueCorrect
 import Mathlib.Data.Nat.Size
 import Mathlib.Data.Nat.Bitwise
 import Mathlib.Data.List.Perm.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.SplitIfs
+import Mathlib.Tactic.Choose
+import Mathlib.Tactic.Set
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Num.Lemmas
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ClampedUnary
 import CSLibExt.Computability.CookLevin
@@ -28,13 +37,35 @@ import CSLibExt.Computability.Complexity.MapFirst
 /-!
 # TOURNAMENT FIXING (balanced knockout tournaments) belongs to NP
 
-Work in progress.
+An instance gives the number $c$ of rounds, the list $P$ of the pairs $(j, k)$ such that player
+$j$ beats player $k$, and the distinguished player $i^*$. A seeding of the $2^c$ players makes
+$i^*$ the winner exactly when the players can be given distinct leaf positions below $2^c$ and
+win counts, with $i^*$ winning all $c$ rounds, such that every listed pair $(j, k)$ agrees with
+the match that $j$ and $k$ would play: the highest bit in which their positions differ gives the
+round in which they would meet, and when both reach it, $j$ wins it and $k$ stops there.
+
+The certificate gives the code of $i^*$ and, for each listed pair, the codes of its two players
+interleaved bit by bit; the code of a player writes its position and its win count in $3c + 3$
+bits. The verifier composes GRAPH COLORING's certificate check
+(`GraphColoring.Verification.gcCheck`) three times, to check that the listed pairs form a
+tournament on the $2^c$ players, that $i^*$ is a player, and that each player has a single code;
+the pair count of CLIQUE's verifier (`Cslib.Complexity.Karp.KGVerify.kgCheck`), to check that
+every pair of players is listed; and finite-state scans of the certificate, to check each pair of
+codes and the code of $i^*$. The clamped unary of the instance
+(`Cslib.Complexity.PolynomialEncoding.clampedUnary`) gives $2^{\min(c, r)}$, where $r$ is the
+length of the instance after its first field, so the checks stay polynomial in the input length
+when $c$ is large.
+
+Source:
+H. Aziz, S. Gaspers, S. Mackenzie, N. Mattei, P. Stursberg and T. Walsh, "Fixing a balanced
+knockout tournament", Proceedings of the Twenty-Eighth AAAI Conference on Artificial Intelligence
+(AAAI 2014), 552-558, doi:10.1609/aaai.v28i1.8805 (defines the problem); membership is derived
+here.
 -/
 
 @[expose] public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.BalancedKnockoutTournamentFixing
-
 
 /-- The leaves of block `β` at level `t` of a seeding. -/
 private def block (s : List ℕ) (t β : ℕ) : List ℕ := (s.drop (β * 2 ^ t)).take (2 ^ t)
@@ -102,7 +133,6 @@ private theorem meet_eq {p q t : ℕ} (h₁ : p / 2 ^ (t + 1) = q / 2 ^ (t + 1))
 counts `wu`, `wv`: if both reach their meeting round `r`, `u` wins it and `v` stops there. -/
 private def MatchOk (pu wu pv wv : ℕ) : Prop :=
   meet pu pv ≤ wu + 1 → meet pu pv ≤ wv + 1 → meet pu pv ≤ wu ∧ wv + 1 = meet pu pv
-
 
 private theorem knockoutWinner_mem (i : BalancedKnockoutTournamentFixingInstance) :
     ∀ (t : ℕ) (l : List ℕ), l.length = 2 ^ t → knockoutWinner i t l ∈ l := by
@@ -442,9 +472,6 @@ and `true`. -/
 private def code (p w L : ℕ) : List Bool :=
   (List.range L).flatMap (fun j => [true, p.testBit j, decide (w = j)]) ++
     [false, decide (w = L), true]
-
-/-- The interleaving `a₀ b₀ a₁ b₁ …` of two lists, as a list of pairs. -/
-private def pairsOf : List Bool → List Bool → List (Bool × Bool) := List.zip
 
 /-- The check on the paired codes of a record: slot by slot, track whether each player's marker
 has appeared and, at each slot where the positions differ, the verdict of the match condition for
@@ -1671,7 +1698,8 @@ open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding.Stream
 
 /-! ### Framing -/
 
-private theorem delimit_eq (l : List Bool) : delimit l = l.flatMap (fun b => [true, b]) ++ [false] := by
+private theorem delimit_eq (l : List Bool) :
+    delimit l = l.flatMap (fun b => [true, b]) ++ [false] := by
   induction l with
   | nil => rfl
   | cons b l ih => simp [delimit, ih]
@@ -1684,12 +1712,14 @@ private theorem flatten_of_undelimitBlocksAux :
   | zero =>
     intro x bs h
     cases x with
-    | nil => simp [undelimitBlocksAux] at h; subst h; rfl
+    | nil => obtain rfl : bs = [] := by simpa [undelimitBlocksAux] using h.symm
+             rfl
     | cons b x => simp [undelimitBlocksAux] at h
   | succ n ih =>
     intro x bs h
     cases x with
-    | nil => simp [undelimitBlocksAux] at h; subst h; rfl
+    | nil => obtain rfl : bs = [] := by simpa [undelimitBlocksAux] using h.symm
+             rfl
     | cons b x =>
       simp only [undelimitBlocksAux] at h
       cases hu : undelimit (b :: x) with
@@ -1715,7 +1745,8 @@ private def enc1 (l : List Bool) : List Bool := l.flatMap fun y => [true, y]
 private theorem delimit_eq' (l : List Bool) : delimit l = enc1 l ++ [false] := delimit_eq l
 
 @[simp] private theorem enc1_nil : enc1 [] = [] := rfl
-@[simp] private theorem enc1_cons (y : Bool) (l : List Bool) : enc1 (y :: l) = true :: y :: enc1 l := rfl
+@[simp] private theorem enc1_cons (y : Bool) (l : List Bool) :
+    enc1 (y :: l) = true :: y :: enc1 l := rfl
 private theorem enc1_append (l l' : List Bool) : enc1 (l ++ l') = enc1 l ++ enc1 l' := by
   simp [enc1, List.flatMap_append]
 
@@ -1739,7 +1770,8 @@ private def recStep (a b : List Bool) : Fin 7 → Bool → Fin 7 × List Bool
 `delimit (delimit (a ++ p) ++ (b ++ r))`. -/
 private def recT (a b : List Bool) : List Bool → List Bool := scan (recStep a b) (fun _ => []) 0
 
-private theorem polyRecT (a b : List Bool) : MetaMathlibExt.ComplexityTheory.IsPolyTime (recT a b) :=
+private theorem polyRecT (a b : List Bool) :
+    MetaMathlibExt.ComplexityTheory.IsPolyTime (recT a b) :=
   polyScan _ _ _
 
 private theorem recT_frame (a b p r rest : List Bool) :
@@ -1834,11 +1866,11 @@ private theorem decodeNat_flipT (p : List Bool) :
     apply Nat.eq_of_testBit_eq
     intro j
     cases j with
-    | zero => cases b <;> simp [Nat.testBit_zero] <;> omega
+    | zero => cases b <;> simp [Nat.testBit_zero]; omega
     | succ j =>
       rw [Nat.testBit_xor, Nat.testBit_succ, Nat.testBit_succ, Nat.testBit_succ]
-      have h1 : ((if (!b) = true then 1 else 0) + 2 * k) / 2 = k := by cases b <;> simp <;> omega
-      have h2 : ((if b = true then 1 else 0) + 2 * k) / 2 = k := by cases b <;> simp <;> omega
+      have h1 : ((if (!b) = true then 1 else 0) + 2 * k) / 2 = k := by cases b <;> simp; omega
+      have h2 : ((if b = true then 1 else 0) + 2 * k) / 2 = k := by cases b <;> simp; omega
       rw [h1, h2]
       simp
 
@@ -1973,23 +2005,24 @@ private theorem cfold_chk (z : List (Bool × Bool)) (mu mv : Bool) (vd : Option 
   | case1 pa pb ma mb rest mu mv vd ih =>
     simp only [List.foldl_cons, cStep]
     by_cases hb : ((mu && ma) || (mv && mb)) = true
-    · rw [if_pos hb, cfold_dead _ _ rfl]
-      rw [chk]
+    · simp only [hb, ↓reduceIte]
+      rw [cfold_dead _ _ rfl, chk]
       cases mu <;> cases ma <;> cases mv <;> cases mb <;> simp_all
-    · rw [if_neg hb, ih]
-      rw [chk]
+    · simp only [hb, Bool.false_eq_true, ↓reduceIte]
+      rw [ih, chk]
       cases mu <;> cases ma <;> cases mv <;> cases mb <;> simp_all
   | case2 fa fb mu mv vd =>
     simp only [List.foldl_cons, List.foldl_nil, cStep]
     rw [chk]
     by_cases hf : ((mu != fa) && (mv != fb)) = true
-    · rw [if_pos hf]; simp [cAcc, hf]
-    · rw [if_neg hf]; simp only [cAcc]; simp_all
+    · simp only [hf, ↓reduceIte]; simp [cAcc]
+    · simp only [hf, Bool.false_eq_true, ↓reduceIte, cAcc]; simp_all
   | case3 z mu mv vd h1 h2 =>
     rw [chk]
     · have h3 : ∀ (y : Bool × Bool) (l : List (Bool × Bool)),
           cAcc (l.foldl cStep (cStep (3, mu, mv, vd, d, false) y)) = false ∨
-            (l = [(true, true)] ∧ cStep (3, mu, mv, vd, d, false) y = (4, mu, mv, vd, d, false)) := by
+            (l = [(true, true)] ∧
+              cStep (3, mu, mv, vd, d, false) y = (4, mu, mv, vd, d, false)) := by
         intro y l
         obtain ⟨fa, fb⟩ := y
         simp only [cStep]
@@ -2023,7 +2056,8 @@ private theorem cfold_chk (z : List (Bool × Bool)) (mu mv : Bool) (vd : Option 
     · exact h1
     · exact h2
 
-private theorem scan_silent {Q : Type} (f : Q → Bool → Q) (fin : Q → List Bool) (q : Q) (z : List Bool) :
+private theorem scan_silent {Q : Type} (f : Q → Bool → Q) (fin : Q → List Bool) (q : Q)
+    (z : List Bool) :
     scan (fun q b => (f q b, [])) fin q z = fin (z.foldl f q) := by
   induction z generalizing q with
   | nil => rfl
@@ -2122,7 +2156,8 @@ private theorem chfold_champ (z : List Bool) : decide (z.foldl chStep 0 = 3) = c
 private theorem bitDecode_nat (l : List Bool) :
     bitDecode (α := ℕ) l = some (Computability.decodeNat l) := rfl
 
-private theorem bitDecode_prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β] (l : List Bool) :
+private theorem bitDecode_prod {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    (l : List Bool) :
     bitDecode (α := α × β) l = (undelimit l).bind fun pr =>
       (bitDecode (α := α) pr.1).bind fun a => (bitDecode (α := β) pr.2).map fun b => (a, b) := by
   change (match undelimit l with
@@ -2154,7 +2189,9 @@ private theorem decode_pairs_inv {pP : List Bool} {P : List (ℕ × ℕ)}
     subst hx
     clear hb
     induction blocks generalizing P with
-    | nil => simp at h; subst h; exact ⟨[], rfl, rfl⟩
+    | nil =>
+      obtain rfl : P = [] := by simpa using h.symm
+      exact ⟨[], rfl, rfl⟩
     | cons b blocks ih =>
       simp only [List.mapM_cons, Option.bind_eq_bind, Option.bind_eq_some_iff,
         Option.pure_def, Option.some.injEq] at h
@@ -2228,10 +2265,13 @@ private theorem decode_triple_inv {x : List Bool} {i : ℕ × List (ℕ × ℕ) 
 private def mapT (f : Bool → List Bool) (fin : List Bool) : List Bool → List Bool :=
   scan (fun (_ : Unit) b => ((), f b)) (fun _ => fin) ()
 
-private theorem mapT_eq (f : Bool → List Bool) (fin l : List Bool) : mapT f fin l = l.flatMap f ++ fin := by
+private theorem mapT_eq (f : Bool → List Bool) (fin l : List Bool) :
+    mapT f fin l = l.flatMap f ++ fin := by
   induction l with
   | nil => rfl
-  | cons b l ih => simp [mapT, scan] at ih ⊢; rw [ih]
+  | cons b l ih =>
+    unfold mapT at ih ⊢
+    simp only [scan, List.flatMap_cons, List.append_assoc, ih]
 
 private theorem polyMapT (f : Bool → List Bool) (fin : List Bool) :
     MetaMathlibExt.ComplexityTheory.IsPolyTime (mapT f fin) := polyScan _ _ _
@@ -2260,7 +2300,9 @@ private theorem decodeNat_append {a : List Bool} (ha : a.getLast? = some true) (
   | nil => simp at ha
   | cons b a ih =>
     rcases eq_or_ne a [] with rfl | hne
-    · simp at ha; subst ha; simp [decodeNat_true_cons]; rfl
+    · obtain rfl : b = true := by simpa using ha
+      simp [decodeNat_true_cons]
+      rfl
     · have ha' : a.getLast? = some true := by
         obtain ⟨c, a', rfl⟩ := List.exists_cons_of_ne_nil hne
         rw [List.getLast?_cons_cons] at ha; exact ha
@@ -2299,7 +2341,8 @@ private def kgX (x : List Bool) : List Bool := [false] ++ (mapT (fun b => [!b]) 
 private def kgW (x : List Bool) : List Bool := mapT (fun _ => [false]) [] (eK x)
 
 /-- GRAPH COLORING's instance and certificate checking that the records are a tournament. -/
-private def xB (x : List Bool) : List Bool := delimit (eN x) ++ (delimit (fP x) ++ ([false] ++ eN x))
+private def xB (x : List Bool) : List Bool :=
+  delimit (eN x) ++ (delimit (fP x) ++ ([false] ++ eN x))
 private def wB (x : List Bool) : List Bool := recT [true] [true] (fP x)
 
 /-- GRAPH COLORING's instance and certificate checking that `i*` is a player. -/
@@ -2429,8 +2472,8 @@ private theorem verify_eq (pc ps pcs : List Bool) (bs : List (List Bool × List 
     (I : List (List Bool)) :
     verify (delimit pc ++ (delimit (pairFrames bs) ++ ps), delimit pcs ++ (I.map delimit).flatten) =
       okD (Computability.decodeNat pc) (bs.map dec2) (Computability.decodeNat ps)
-        (delimit (pairFrames bs) ++ ps).length (delimit pc ++ (delimit (pairFrames bs) ++ ps)).length
-        pcs I := by
+        (delimit (pairFrames bs) ++ ps).length
+        (delimit pc ++ (delimit (pairFrames bs) ++ ps)).length pcs I := by
   set x := delimit pc ++ (delimit (pairFrames bs) ++ ps) with hx
   set w := delimit pcs ++ (I.map delimit).flatten with hw
   set c := Computability.decodeNat pc with hc
@@ -2522,8 +2565,9 @@ private theorem verify_eq (pc ps pcs : List Bool) (bs : List (List Bool × List 
     simp
   have hxA : bitDecode (α := ℕ × List (ℕ × ℕ) × ℕ) (xA x) =
       some (2 ^ (x.length + 4),
-        P.map (fun e => (8 * e.1 + 4, 8 * e.2 + 5)) ++ P.map (fun e => (8 * e.1 + 5, 8 * e.2 + 4)) ++
-          [(8 * s + 4, 6)], 2 ^ (3 * min c r + 3)) := by
+        P.map (fun e => (8 * e.1 + 4, 8 * e.2 + 5)) ++
+          P.map (fun e => (8 * e.1 + 5, 8 * e.2 + 4)) ++ [(8 * s + 4, 6)],
+        2 ^ (3 * min c r + 3)) := by
     have h1 : (bs.map fun pr => ([false, false, true] ++ pr.1, [true, false, true] ++ pr.2)).map
         dec2 = P.map fun e => (8 * e.1 + 4, 8 * e.2 + 5) := by
       rw [hP, List.map_map, List.map_map]
@@ -2689,8 +2733,9 @@ private theorem verify_complete {x : List Bool} (h : balancedKnockoutTournamentF
     set s := Computability.decodeNat pb with hs
     change WellFormed (c, bs.map dec2, s) at hw
     change BalancedKnockoutTournamentFixingFeasible (c, bs.map dec2, s) at hf
-    change ∃ w : List Bool, w.length ≤ 12 * (delimit pa ++ (delimit (pairFrames bs) ++ pb)).length ^ 2 +
-      19 * (delimit pa ++ (delimit (pairFrames bs) ++ pb)).length + 7 ∧
+    change ∃ w : List Bool,
+      w.length ≤ 12 * (delimit pa ++ (delimit (pairFrames bs) ++ pb)).length ^ 2 +
+        19 * (delimit pa ++ (delimit (pairFrames bs) ++ pb)).length + 7 ∧
       verify (delimit pa ++ (delimit (pairFrames bs) ++ pb), w) = true
     set r := (delimit (pairFrames bs) ++ pb).length with hr
     set n := (delimit pa ++ (delimit (pairFrames bs) ++ pb)).length with hn
@@ -2743,14 +2788,15 @@ private theorem polyFold {Q : Type} [Finite Q] (f : Q → Bool → Q) (q₀ : Q)
   have hhead : IsPolyTime (fun x : List Bool => x.headD false) :=
     isPolyTime_dup.comp (isPolyTime_heads fun a _ => a)
   have h := hs.comp hhead
-  have he : (fun x : List Bool => x.headD false) ∘ scan (fun q b => (f q b, [])) (fun q => [out q]) q₀ =
-      fun l => out (l.foldl f q₀) := by
+  have he : (fun x : List Bool => x.headD false) ∘
+      scan (fun q b => (f q b, [])) (fun q => [out q]) q₀ = fun l => out (l.foldl f q₀) := by
     funext l; simp [scan_silent]
   exact he ▸ h
 
 private theorem polyIsEmpty : IsPolyTime (fun l : List Bool => l.isEmpty) := by
   have h := polyFold (fun (_ : Bool) _ => false) true id
-  have hf : ∀ (l : List Bool) (b : Bool), l.foldl (fun (_ : Bool) _ => false) b = (l.isEmpty && b) := by
+  have hf : ∀ (l : List Bool) (b : Bool),
+      l.foldl (fun (_ : Bool) _ => false) b = (l.isEmpty && b) := by
     intro l
     induction l with
     | nil => simp
@@ -2781,7 +2827,8 @@ private theorem polyVerify : IsPolyTime verify := by
   have hkg : IsPolyTime (fun x => Cslib.Complexity.Karp.KGVerify.kgCheck .clique (kgX x) (kgW x)) :=
     (polyPair' hkgX hkgW).comp (Cslib.Complexity.Karp.isPolyTime_kgCheck .clique)
   have hxB : IsPolyTime xB :=
-    polyAppend (heN.comp polyDelimit) (polyAppend (hfP.comp polyDelimit) (polyAppend (polyConst _) heN))
+    polyAppend (heN.comp polyDelimit)
+      (polyAppend (hfP.comp polyDelimit) (polyAppend (polyConst _) heN))
   have hwB : IsPolyTime wB := hfP.comp (polyRecT _ _)
   have hB : IsPolyTime (fun x => gcCheck (xB x) (wB x)) :=
     (polyPair' hxB hwB).comp GraphColoring.Verification.isPolyTime_gcCheck
