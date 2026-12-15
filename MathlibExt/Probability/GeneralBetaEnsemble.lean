@@ -27,57 +27,68 @@ open scoped ENNReal Topology
 
 namespace MathlibExt.Probability.GeneralBetaEnsemble
 
-/-- The logarithmic growth condition for a confining potential `V : ℝ → ℝ` at inverse temperature
-`β`: $\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$. The limit inferior is taken as
-`|x| → ∞` (the cobounded filter of `ℝ`) in the extended reals, so the condition also holds when
-the quotient tends to `+∞`, as it does for potentials growing faster than any multiple of
-`log |x|`. -/
+/-- **Logarithmic growth condition on a confining potential.** For an inverse temperature
+$\beta$ and a potential $V:\mathbb R\to\mathbb R$, the condition is
+$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$. The limit inferior is taken in the
+extended reals, so the condition also holds when the quotient tends to $+\infty$, as it does for
+potentials growing faster than any multiple of $\log|x|$. The formulation with an extended-real
+limit inferior is introduced here. -/
 def Confines (β : ℝ) (V : ℝ → ℝ) : Prop :=
   ((max 2 (2 / β) : ℝ) : EReal) <
     liminf (fun x : ℝ => ((V x / Real.log |x| : ℝ) : EReal)) (cobounded ℝ)
 
-/-- The real-valued unnormalized density of the `N`-particle beta ensemble at inverse temperature
-`β` with potential `V : ℝ → ℝ`. At a configuration `x : Fin N → ℝ` it is
-$\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$, with the product
-over the pairs `i < j` of indices in `Fin N` (empty, hence `1`, for one particle) and real
-powers. It is nonnegative. -/
+/-- **Unnormalized density of the beta-ensemble (real-valued).** For an inverse temperature
+$\beta$, $N$ particles and a potential $V:\mathbb R\to\mathbb R$, the unnormalized density at
+$x\in\mathbb R^N$ is
+$w(x)=\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}2\sum_i V(x_i)\bigr)$,
+as a real number, with the product over unordered pairs of coordinates (empty, hence one, for one
+particle) and real powers.
+
+Source: G. Borot and A. Guionnet, *Asymptotic expansion of $\beta$ matrix models in the
+one-cut regime*, [arXiv:1107.1167v3](https://arxiv.org/abs/1107.1167v3), §1.1, Eq. (1-1),
+p. 1, with $[b_-,b_+]=\mathbb R$. -/
 noncomputable def weightReal (β : ℝ) (N : ℕ) (V : ℝ → ℝ) (x : Fin N → ℝ) : ℝ :=
   (∏ i, ∏ j ∈ Finset.univ.filter (fun j => i < j), |x i - x j| ^ β) *
     Real.exp (-(β * N / 2) * ∑ i, V (x i))
 
-/-- The unnormalized weight of the `N`-particle one-dimensional `β`-ensemble with potential
-`V : ℝ → ℝ`, as an extended nonnegative real. At a configuration `x : Fin N → ℝ` it is
-$\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$, the value of
-`weightReal β N V x`. The Vandermonde product is over unordered pairs (written `i < j`), and is
-`1` for one particle. The coefficient in the exponential is `-β * N / 2`. -/
+/-- **Unnormalized weight of the beta-ensemble.** For an inverse temperature $\beta$, $N$
+particles and a potential $V:\mathbb R\to\mathbb R$, the unnormalized weight at $x\in\mathbb R^N$ is
+$w(x)=\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}2\sum_i V(x_i)\bigr)$,
+regarded as an extended nonnegative real. The product is over unordered pairs of coordinates and is
+one for one particle. The coefficient in the exponential is $-\frac{\beta N}2$.
+
+Source: G. Borot and A. Guionnet, *Asymptotic expansion of $\beta$ matrix models in the
+one-cut regime*, [arXiv:1107.1167v3](https://arxiv.org/abs/1107.1167v3), §1.1, Eq. (1-1),
+p. 1, with $[b_-,b_+]=\mathbb R$. -/
 noncomputable def weight (β : ℝ) (N : ℕ) (V : ℝ → ℝ) (x : Fin N → ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal (weightReal β N V x)
 
-/-- For inverse temperature `β : ℝ`, particle count `N : ℕ`, and potential `V : ℝ → ℝ`, the
-partition function is the nonnegative Lebesgue integral of
-$\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$
-over the whole configuration space `Fin N → ℝ` (all of `ℝ^N`, not an ordered chamber) against
-product Lebesgue measure. Its value is an extended nonnegative real. -/
+/-- **Partition function of the beta-ensemble.** For an inverse temperature $\beta$, $N$
+particles and a potential $V:\mathbb R\to\mathbb R$, the partition function $Z_{N,\beta,V}$ is the
+nonnegative Lebesgue integral of
+$w(x)=\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}2\sum_i V(x_i)\bigr)$
+over all of $\mathbb R^N$ (not an ordered chamber) against product Lebesgue measure. Its value is an
+extended nonnegative real.
+
+Source: G. Borot and A. Guionnet, *Asymptotic expansion of $\beta$ matrix models in the
+one-cut regime*, [arXiv:1107.1167v3](https://arxiv.org/abs/1107.1167v3), §1.1, Eq. (1-1),
+p. 1, with $[b_-,b_+]=\mathbb R$. -/
 noncomputable def partition (β : ℝ) (N : ℕ) (V : ℝ → ℝ) : ℝ≥0∞ :=
   ∫⁻ x, weight β N V x
 
-/-- **General one-dimensional beta-ensemble with confining potential.** Let `β : ℝ`, `N : ℕ`,
-and `V : ℝ → ℝ`. For a configuration $x\in\mathbb R^N$ the unnormalized weight is
-$w(x)=\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}{2}\sum_i V(x_i)\bigr)$.
-The product is over unordered pairs of coordinates, and an empty product is one. Let $Z$ be the
-nonnegative Lebesgue integral of $w$ over all of $\mathbb R^N$ against product Lebesgue measure.
-For any measurable set $A\subseteq\mathbb R^N$, this measure assigns mass
-$Z^{-1}\int_A w(x)\,dx$, using the nonnegative Lebesgue integral and extended nonnegative real
-arithmetic.
+/-- **General one-dimensional beta-ensemble with confining potential.** Let $\beta\in\mathbb R$,
+$N\in\mathbb N$ and $V:\mathbb R\to\mathbb R$. For a configuration $x\in\mathbb R^N$ the
+unnormalized weight is
+$w(x)=\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}2\sum_i V(x_i)\bigr)$.
+The product is over unordered pairs of coordinates, and an empty product is one. Let
+$Z=Z_{N,\beta,V}$ be the nonnegative Lebesgue integral of $w$ over all of $\mathbb R^N$ against
+product Lebesgue measure. The beta-ensemble $\mathbb P_{N,\beta,V}$ is the measure on $\mathbb R^N$
+that assigns to each measurable set $A\subseteq\mathbb R^N$ the mass $Z^{-1}\int_A w(x)\,dx$, using
+the nonnegative Lebesgue integral and extended nonnegative real arithmetic.
 
-If `N ≥ 1`, `β > 0`, `V` is continuous, and
-$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (with an extended-real limit inferior),
-then $0<Z<\infty$ and this probability measure has density $w(x)/Z$ with respect to product
-Lebesgue measure. For `β > 0` the choice `V x = x^2 / 2` gives the existing Gaussian beta ensemble.
-
-Source: G. W. Anderson, A. Guionnet and O. Zeitouni, *An Introduction to Random Matrices*,
-Cambridge University Press, 2010, §2.6, Eqs. (2.6.1)–(2.6.3) in the authors' copy. Their
-potential is `β / 2` times the potential used here. The normalization proof is derived here. -/
+Source: G. Borot and A. Guionnet, *Asymptotic expansion of $\beta$ matrix models in the
+one-cut regime*, [arXiv:1107.1167v3](https://arxiv.org/abs/1107.1167v3), §1.1, Eq. (1-1),
+p. 1, with $[b_-,b_+]=\mathbb R$. The normalization proof is derived here. -/
 noncomputable def betaEnsembleWithPotential (β : ℝ) (N : ℕ) (V : ℝ → ℝ) :
     Measure (Fin N → ℝ) :=
   (partition β N V)⁻¹ • volume.withDensity (weight β N V)
@@ -97,8 +108,8 @@ private theorem continuous_weightReal {β : ℝ} (hβ : 0 ≤ β) (N : ℕ) {V :
   exact (Real.continuous_rpow_const hβ).comp
     ((continuous_apply i).sub (continuous_apply j)).abs
 
-/-- For `β > 0` and a continuous potential `V`, the partition function `partition β N V` is
-positive, for every number `N` of particles. Derived here. -/
+/-- **The partition function is positive.** For $\beta>0$, a continuous potential $V$ and any number
+$N$ of particles, the partition function $Z_{N,\beta,V}$ is positive. Derived here. -/
 theorem partition_pos {β : ℝ} (hβ : 0 < β) (N : ℕ) {V : ℝ → ℝ} (hV : Continuous V) :
     0 < partition β N V := by
   have hc := continuous_weightReal hβ.le N hV
@@ -197,9 +208,9 @@ private theorem weightReal_le {β : ℝ} (hβ : 0 ≤ β) (N : ℕ) (V : ℝ →
       refine Finset.prod_congr rfl fun i _ => ?_
       rw [Real.rpow_mul (by positivity : 0 ≤ 1 + |x i|), Real.rpow_natCast]
 
-/-- For `N ≥ 1`, `β > 0` and a continuous potential `V` with
-$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (`Confines β V`, an extended-real limit
-inferior), the partition function `partition β N V` is finite. Derived here. -/
+/-- **The partition function is finite.** For $N\ge1$, $\beta>0$ and a continuous potential $V$ with
+$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (an extended-real limit inferior), the
+partition function $Z_{N,\beta,V}$ is finite. Derived here. -/
 theorem partition_lt_top {β : ℝ} (hβ : 0 < β) {N : ℕ} (hN : 0 < N) {V : ℝ → ℝ}
     (hV : Continuous V) (hg : Confines β V) : partition β N V < ∞ := by
   obtain ⟨c, hc, hlim⟩ := EReal.exists_between_coe_real hg
@@ -234,10 +245,10 @@ theorem partition_lt_top {β : ℝ} (hβ : 0 < β) {N : ℕ} (hN : 0 < N) {V : �
   exact (hasFiniteIntegral_iff_ofReal
     (Filter.Eventually.of_forall (weightReal_nonneg β N V))).mp hweight.2
 
-/-- Under the page's four hypotheses, `N ≥ 1`, `β > 0`, `V` continuous and
-$\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (`Confines β V`, an extended-real limit
-inferior), the beta ensemble `betaEnsembleWithPotential β N V` is a probability measure.
-Derived here. -/
+/-- **The beta-ensemble is a probability measure.** Under the four hypotheses $N\ge1$, $\beta>0$,
+$V$ continuous and $\liminf_{|x|\to\infty} V(x)/\log|x| > \max(2, 2/\beta)$ (an extended-real
+limit inferior), the beta-ensemble $\mathbb P_{N,\beta,V}$ is a probability measure. Derived
+here. -/
 theorem isProbabilityMeasure_betaEnsembleWithPotential {β : ℝ} (hβ : 0 < β) {N : ℕ}
     (hN : 0 < N) {V : ℝ → ℝ} (hV : Continuous V) (hg : Confines β V) :
     IsProbabilityMeasure (betaEnsembleWithPotential β N V) := by
@@ -245,7 +256,11 @@ theorem isProbabilityMeasure_betaEnsembleWithPotential {β : ℝ} (hβ : 0 < β)
     MeasurableSet.univ, Measure.restrict_univ, smul_eq_mul]
   exact ENNReal.inv_mul_cancel (partition_pos hβ N hV).ne' (partition_lt_top hβ hN hV hg).ne
 
-/-- The potential `V x = x^2 / 2` yields the existing Gaussian unnormalized density. -/
+/-- **The quadratic potential gives the Gaussian weight.** For $V(x)=x^2/2$ the unnormalized weight
+is the unnormalized density of the Gaussian $\beta$-ensemble,
+$w(x)=\prod_{i<j} |x_i - x_j|^\beta \exp\bigl(-\frac{\beta N}4\sum_i x_i^2\bigr)$.
+
+Derived here. -/
 theorem weight_quadratic (β : ℝ) (N : ℕ) :
     weight β N (fun x => x ^ 2 / 2) =
       MathlibExt.Probability.BenArousGuionnetWanted.betaEnsembleWeight β N := by
@@ -256,8 +271,11 @@ theorem weight_quadratic (β : ℝ) (N : ℕ) :
     ring
   rw [h]
 
-/-- At the quadratic potential `V x = x^2 / 2`, the normalized law is the existing Gaussian
-beta ensemble, with the same full-space normalization. -/
+/-- **The quadratic potential gives the Gaussian beta-ensemble.** For $\beta>0$ and $V(x)=x^2/2$,
+the beta-ensemble $\mathbb P_{N,\beta,V}$ is the Gaussian $\beta$-ensemble, with the same full-space
+normalization.
+
+Derived here. -/
 theorem betaEnsembleWithPotential_quadratic (β : ℝ) (hβ : 0 < β) (N : ℕ) :
     betaEnsembleWithPotential β N (fun x => x ^ 2 / 2) =
       MathlibExt.Probability.BenArousGuionnetWanted.betaEnsemble β hβ N := by
