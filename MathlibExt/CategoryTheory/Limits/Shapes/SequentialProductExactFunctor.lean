@@ -12,6 +12,7 @@ public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialLimOne
 public import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Basic
 public import Mathlib.CategoryTheory.Abelian.FunctorCategory
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
+public import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
 public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 public import Mathlib.CategoryTheory.Whiskering
 
@@ -39,14 +40,19 @@ variable {C : Type u} [Category.{v} C] [Abelian C] [HasCountableProducts C]
 
 /-- The original tower products and their original coordinate maps form a functor. -/
 def sequentialProductFunctor : (ℕᵒᵖ ⥤ C) ⥤ C where
-  obj := sequentialProduct
-  map := sequentialProductMap
-  map_id := sequentialProductMap_id
-  map_comp α β := (sequentialProductMap_comp α β).symm
+  obj A := sequentialProduct A
+  map {A B} α := sequentialProductMap α
+  map_id A := by
+    change sequentialProductMap (𝟙 A) = 𝟙 (sequentialProduct A)
+    exact sequentialProductMap_id A
+  map_comp α β := by
+    change sequentialProductMap (α ≫ β) = sequentialProductMap α ≫ sequentialProductMap β
+    exact (sequentialProductMap_comp α β).symm
 
 instance sequentialProductFunctor_preservesZeroMorphisms :
     (sequentialProductFunctor (C := C)).PreservesZeroMorphisms where
   map_zero A B := by
+    change sequentialProductMap (0 : A ⟶ B) = (0 : sequentialProduct A ⟶ sequentialProduct B)
     apply Pi.hom_ext
     intro n
     rw [sequentialProductMap_π, zero_comp]
@@ -90,14 +96,27 @@ theorem sequentialProductDiscreteIso_naturality {A B : ℕᵒᵖ ⥤ C} (α : A 
   intro n
   cases n with
   | mk n =>
+      change (sequentialProductMap α ≫ (sequentialProductDiscreteIso B).hom) ≫
+          limit.π (ι ⋙ B) (Discrete.mk n) =
+        ((sequentialProductDiscreteIso A).hom ≫ limMap (Functor.whiskerLeft ι α)) ≫
+          limit.π (ι ⋙ B) (Discrete.mk n)
       rw [Category.assoc, sequentialProductDiscreteIso_π, sequentialProductMap_π,
-        Category.assoc, limMap_π, ← Category.assoc, sequentialProductDiscreteIso_π] <;> rfl
+        Category.assoc, limMap_π]
+      change Pi.π (fun n : ℕ => A.obj (op n)) n ≫ α.app (op n) =
+        (sequentialProductDiscreteIso A).hom ≫
+          (limit.π (ι ⋙ A) (Discrete.mk n) ≫ α.app (op n))
+      rw [← Category.assoc, sequentialProductDiscreteIso_π]
 
 /-- The original sequential product functor is naturally the native exact discrete product. -/
 def sequentialProductDiscreteNatIso : sequentialProductFunctor (C := C) ≅
     sequentialDiscreteProductFunctor :=
-  NatIso.ofComponents sequentialProductDiscreteIso
-    (fun α => sequentialProductDiscreteIso_naturality α)
+  NatIso.ofComponents (fun A => by
+    change sequentialProduct A ≅ sequentialDiscreteProductFunctor.obj A
+    exact sequentialProductDiscreteIso A) (by
+      intro A B α
+      change sequentialProductMap α ≫ (sequentialProductDiscreteIso B).hom =
+        (sequentialProductDiscreteIso A).hom ≫ sequentialDiscreteProductFunctor.map α
+      exact sequentialProductDiscreteIso_naturality α)
 
 instance sequentialProductFunctor_preservesFiniteLimits :
     PreservesFiniteLimits (sequentialProductFunctor (C := C)) := by

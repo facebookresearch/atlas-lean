@@ -60,10 +60,11 @@ theorem row_shortExact (d : ℕ) (hd : 0 < d) : (row d).ShortExact where
     apply (ModuleCat.mono_iff_injective _).mpr
     intro a b h
     change (scalar (d : ℤ)).hom a = (scalar (d : ℤ)).hom b at h
-    rw [scalar_apply, scalar_apply, smul_eq_mul, smul_eq_mul] at h
+    simp only [scalar_apply, smul_eq_mul] at h
     exact mul_left_cancel₀ (show (d : ℤ) ≠ 0 from by omega) h
   epi_g := by
     apply (ModuleCat.epi_iff_surjective _).mpr
+    change Function.Surjective (fun z : ℤ => (z : ZMod d))
     exact ZMod.intCast_surjective
   exact := by
     rw [ShortComplex.moduleCat_exact_iff]

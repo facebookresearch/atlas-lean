@@ -108,7 +108,10 @@ theorem productComparison_id (A : ℕᵒᵖ ⥤ C) :
     productComparison (𝟭 C) A = 𝟙 (sequentialProduct A) := by
   apply Pi.hom_ext
   intro m
-  simp only [productComparison_π, Functor.id_map, Category.id_comp]
+  change productComparison (𝟭 C) A ≫ Pi.π (fun n : ℕ => A.obj (op n)) m =
+    𝟙 (sequentialProduct A) ≫ Pi.π (fun n : ℕ => A.obj (op n)) m
+  rw [productComparison_π, Category.id_comp]
+  rfl
 
 section Composition
 
@@ -133,7 +136,13 @@ theorem productComparison_comp (A : ℕᵒᵖ ⥤ C) :
         congrArg J.map (productComparison_π H A m).symm
     _ = (J.map (productComparison H A) ≫ productComparison J (A ⋙ H)) ≫
         Pi.π (fun m : ℕ => (A ⋙ H ⋙ J).obj (op m)) m := by
-        rw [J.map_comp, Category.assoc, productComparison_π]
+        rw [J.map_comp, Category.assoc]
+        change J.map (productComparison H A) ≫
+            J.map (Pi.π (fun m : ℕ => (A ⋙ H).obj (op m)) m) =
+          J.map (productComparison H A) ≫
+            (productComparison J (A ⋙ H) ≫
+              Pi.π (fun m : ℕ => ((A ⋙ H) ⋙ J).obj (op m)) m)
+        rw [productComparison_π]
 
 end Composition
 

@@ -47,7 +47,7 @@ def sequentialConstantDifferenceSection : P ⟶ P :=
 theorem sequentialConstantDifferenceSection_π (n : ℕ) :
     sequentialConstantDifferenceSection B ≫ Pi.π (fun _ : ℕ => B) n =
       -∑ k : Fin n, Pi.π (fun _ : ℕ => B) k.val :=
-  Pi.lift_π _ _
+  Pi.lift_comp_π _ _
 
 /-- The same finite sums split the literal original identity-minus-shift map. -/
 theorem sequentialConstantDifferenceSection_comp :
@@ -55,8 +55,8 @@ theorem sequentialConstantDifferenceSection_comp :
         (𝟙 P - Pi.lift (fun n => Pi.π (fun _ : ℕ => B) (n + 1))) = 𝟙 P := by
   apply Pi.hom_ext
   intro n
-  simp only [comp_sub, sub_comp, Category.assoc, Category.comp_id, Category.id_comp, Pi.lift_π,
-    sequentialConstantDifferenceSection_π]
+  simp only [Preadditive.comp_sub, Preadditive.sub_comp, Category.assoc, Category.comp_id,
+    Category.id_comp, Pi.lift_comp_π, sequentialConstantDifferenceSection_π]
   rw [Fin.sum_univ_castSucc]
   simp only [Fin.val_castSucc, Fin.val_last]
   abel
@@ -82,7 +82,7 @@ theorem sequentialDifference_const :
   intro n
   rw [sequentialDifference_π]
   change Pi.π (fun _ : ℕ => B) n - Pi.π (fun _ : ℕ => B) (n + 1) ≫ 𝟙 B = _
-  simp only [Category.comp_id, sub_comp, Category.id_comp, Pi.lift_π]
+  simp only [Category.comp_id, Preadditive.sub_comp, Category.id_comp, Pi.lift_comp_π]
 
 /-- The actual public constant-tower sequential difference is epi by the computed section. -/
 theorem sequentialDifference_const_epi :
