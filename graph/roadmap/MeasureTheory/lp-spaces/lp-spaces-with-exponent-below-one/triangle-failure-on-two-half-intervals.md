@@ -6,7 +6,7 @@ $$
 Q_p(f)=Q_p(g)=2^{-1/p},\qquad Q_p(f)+Q_p(g)=2^{1-1/p}<1=Q_p(f+g).
 $$
 
-Thus $Q_p$ has ordinary homogeneity, $Q_p(ah)=|a|Q_p(h)$, but fails the norm triangle inequality. On the almost-everywhere classes in $L^p(\mathbb R)$ it is instead
+The functional $Q_p$ has ordinary homogeneity, $Q_p(ah)=|a|Q_p(h)$, but fails the norm triangle inequality. On the almost-everywhere classes in $L^p(\mathbb R)$ it is instead
 
 $$
 d_p(u,v)=Q_p(u-v)^p=\int_{\mathbb R}|u-v|^p\,dx
@@ -24,6 +24,9 @@ that is a metric. For real scalars $a$, it satisfies $d_p(au,av)=|a|^p d_p(u,v)$
 
 ## Proof depends on
 
+- [Additivity of the integral when one function is measurable](../../integration/nonnegative-lebesgue-integral/additivity-of-the-integral/lintegral-add-left.md)
+- [Lebesgue measure of a closed interval](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/closed-interval.md)
+- [Lebesgue measure with the left endpoint included](../../lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/left-closed-interval.md)
 - [Integral of a constant on a set](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): each half-interval has Lebesgue length $1/2$ and their union has length one. A positive power of an indicator is the same indicator, so their $p$-th power integrals are $1/2$, $1/2$ and $1$.
 - [Monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): apply the ordinary absolute-value triangle inequality, monotonicity of the positive power, and $(s+t)^p\le s^p+t^p$ for $s,t\ge0$ from (1.30). Integrating gives $d_p(u,w)\le d_p(u,v)+d_p(v,w)$; taking $v=0$ bounds the distance by two finite integrals. The integrands are measurable and changing representatives leaves them unchanged almost everywhere. Symmetry and the scalar law follow from absolute values.
 - [A nonnegative function with integral zero vanishes almost everywhere](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-eq-zero-iff.md): $d_p(u,v)=0$ holds exactly when $|u-v|^p=0$ almost everywhere, that is, when $u$ and $v$ are the same class. For two distinct classes, doubling both arguments scales the distance by $2^p$, rather than by $2$.

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Data.Set.Card
 public import Mathlib.NumberTheory.Padics.PadicNumbers
 
 import Mathlib.Analysis.Normed.Group.Ultra
@@ -18,7 +19,12 @@ import Mathlib.Topology.Algebra.InfiniteSum.Nonarchimedean
 # Strassmann's theorem over the p-adic numbers
 
 A nonzero p-adic power series whose coefficients tend to zero has finitely many zeros in
-the closed unit ball.
+the closed unit ball. The quantitative bound uses the last coefficient of maximal norm.
+
+## References
+
+* Keith Conrad, [*Strassmann’s theorem and an application*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/strassmannapplication.pdf),
+  §4, Theorem 4.1, pp. 6–8.
 -/
 
 namespace Padic
@@ -331,6 +337,83 @@ private theorem norm_tsum_shift_eq_of_dominant (p : ℕ) [Fact p.Prime] (c : ℕ
 
 @[expose] public section
 
+/-- **Strassmann’s zero bound.** Suppose $b_m\to0$ in $\mathbb Q_p$. If $N$ is the last index
+where $|b_m|_p$ attains its maximum and $b_N\ne0$, then the power series $\sum_m b_m x^m$ has
+at most $N$ distinct zeros in $\mathbb Z_p$.
+
+Source: Keith Conrad, [*Strassmann’s theorem and an application*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/strassmannapplication.pdf),
+§4, Theorem 4.1, pp. 6–8. -/
+public theorem strassmann_zero_bound (p : ℕ) [Fact p.Prime] (N : ℕ) (c : ℕ → ℚ_[p])
+    (hc : Filter.Tendsto c Filter.cofinite (nhds 0)) (hne : c N ≠ 0)
+    (hle : ∀ m, ‖c m‖ ≤ ‖c N‖) (hlt : ∀ m > N, ‖c m‖ < ‖c N‖) :
+    {y : ℚ_[p] | ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0}.encard ≤ N := by
+  classical
+  revert c
+  induction N with
+  | zero =>
+    intro c hc hc0 hle hlt
+    obtain ⟨C, hClt, hCbound⟩ := strassmann_gap p c 0 hc hlt
+    have hno : ∀ y : ℚ_[p], ‖y‖ ≤ 1 → ∑' m, c m * y ^ m ≠ 0 := by
+      intro y hy hcon
+      have h1 := norm_tsum_shift_eq_of_dominant p c hc y hy 0 C hClt hCbound
+      simp only [Nat.add_zero] at h1
+      rw [hcon, norm_zero] at h1
+      exact norm_ne_zero_iff.mpr hc0 h1.symm
+    rw [show {y : ℚ_[p] | ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0} = ∅ from
+        Set.eq_empty_iff_forall_notMem.mpr (fun y hy => by
+      have hy' : ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 := hy
+      exact absurd hy'.2 (hno y hy'.1))]; simp
+  | succ N ih =>
+    intro c hc hcSN hle hlt
+    by_cases hzero : ∃ y : ℚ_[p], ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0
+    · obtain ⟨α₀, hα₀, hα₀z⟩ := hzero
+      obtain ⟨-, hcb, hclim⟩ := strassmann_factor p c hc α₀ α₀ hα₀ hα₀
+      obtain ⟨C, hClt, hCbound⟩ := strassmann_gap p c (N + 1) hc hlt
+      have hc_le : ∀ i, ‖∑' m, c (m + (i + 1)) * α₀ ^ m‖ ≤ ‖c (N + 1)‖ :=
+        fun i => hcb i _ (fun m _ => hle m)
+      have hc_lt : ∀ i > N, ‖∑' m, c (m + (i + 1)) * α₀ ^ m‖ ≤ C := by
+        intro i hi
+        apply hcb i C
+        intro m hm
+        exact hCbound m (by omega)
+      have hcN : ‖∑' m, c (m + (N + 1)) * α₀ ^ m‖ = ‖c (N + 1)‖ :=
+        norm_tsum_shift_eq_of_dominant p c hc α₀ hα₀ (N + 1) C hClt hCbound
+      have hcNne : (∑' m, c (m + (N + 1)) * α₀ ^ m) ≠ 0 := by
+        have hposN : 0 < ‖c (N + 1)‖ := norm_pos_iff.mpr hcSN
+        intro h0
+        rw [h0, norm_zero] at hcN
+        linarith
+      have hIH := ih (fun i => ∑' m, c (m + (i + 1)) * α₀ ^ m) hclim hcNne
+        (fun i => by rw [hcN]; exact hc_le i)
+        (fun i hi => by rw [hcN]; exact lt_of_le_of_lt (hc_lt i hi) hClt)
+      rw [Nat.cast_succ]
+      refine (Set.encard_le_encard (t := insert α₀ _) ?_).trans
+        ((Set.encard_insert_le _ _).trans (add_le_add_left hIH 1))
+      intro y hy
+      have hy' : ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 := hy
+      obtain ⟨hyy, hyz⟩ := hy'
+      by_cases heq : y = α₀
+      · subst heq
+        exact Set.mem_insert_iff.mpr (Or.inl rfl)
+      · have hfac_y := (strassmann_factor p c hc α₀ y hα₀ hyy).1
+        rw [hyz, hα₀z] at hfac_y
+        have hT0 : (∑' i, (∑' m, c (m + (i + 1)) * α₀ ^ m) * y ^ i) = 0 := by
+          have hne' : y - α₀ ≠ 0 := sub_ne_zero.mpr heq
+          simp only [sub_self] at hfac_y
+          rcases mul_eq_zero.mp hfac_y.symm with h | h
+          · exact absurd h hne'
+          · exact h
+        exact Set.mem_insert_iff.mpr (Or.inr ⟨hyy, hT0⟩)
+    · rw [show {y : ℚ_[p] | ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0} = ∅ from ?_]
+      · simp
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro y hy
+      have hy' : ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 := hy
+      obtain ⟨hyy, hyz⟩ := hy'
+      have hcon : ∃ y : ℚ_[p], ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 :=
+        ⟨y, hyy, hyz⟩
+      exact absurd hcon hzero
+
 /-- **Strassmann's theorem.** Let $p$ be a prime and let $(b_m)_{m \ge 0}$ be a sequence in
 $\mathbb{Q}_p$, not identically zero, with $b_m \to 0$. Then the power series
 $\sum_{m \ge 0} b_m y^m$ has only finitely many zeros $y \in \mathbb{Q}_p$ with $|y|_p \le 1$.
@@ -340,70 +423,6 @@ public theorem strassmann (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
     (hb : Filter.Tendsto b Filter.cofinite (nhds 0)) (hne : b ≠ 0) :
     {y : ℚ_[p] | ‖y‖ ≤ 1 ∧ ∑' m, b m * y ^ m = 0}.Finite := by
   classical
-  have key : ∀ N (c : ℕ → ℚ_[p]),
-      Filter.Tendsto c Filter.cofinite (nhds 0) → c N ≠ 0 →
-      (∀ m, ‖c m‖ ≤ ‖c N‖) → (∀ m > N, ‖c m‖ < ‖c N‖) →
-      {y : ℚ_[p] | ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0}.Finite := by
-    intro N
-    induction N with
-    | zero =>
-      intro c hc hc0 hle hlt
-      obtain ⟨C, hClt, hCbound⟩ := strassmann_gap p c 0 hc hlt
-      have hno : ∀ y : ℚ_[p], ‖y‖ ≤ 1 → ∑' m, c m * y ^ m ≠ 0 := by
-        intro y hy hcon
-        have h1 := norm_tsum_shift_eq_of_dominant p c hc y hy 0 C hClt hCbound
-        simp only [Nat.add_zero] at h1
-        rw [hcon, norm_zero] at h1
-        exact norm_ne_zero_iff.mpr hc0 h1.symm
-      exact Set.Finite.subset Set.finite_empty (fun y hy => by
-        have hy' : ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 := hy
-        exact absurd hy'.2 (hno y hy'.1))
-    | succ N ih =>
-      intro c hc hcSN hle hlt
-      by_cases hzero : ∃ y : ℚ_[p], ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0
-      · obtain ⟨α₀, hα₀, hα₀z⟩ := hzero
-        obtain ⟨-, hcb, hclim⟩ := strassmann_factor p c hc α₀ α₀ hα₀ hα₀
-        obtain ⟨C, hClt, hCbound⟩ := strassmann_gap p c (N + 1) hc hlt
-        have hc_le : ∀ i, ‖∑' m, c (m + (i + 1)) * α₀ ^ m‖ ≤ ‖c (N + 1)‖ :=
-          fun i => hcb i _ (fun m _ => hle m)
-        have hc_lt : ∀ i > N, ‖∑' m, c (m + (i + 1)) * α₀ ^ m‖ ≤ C := by
-          intro i hi
-          apply hcb i C
-          intro m hm
-          exact hCbound m (by omega)
-        have hcN : ‖∑' m, c (m + (N + 1)) * α₀ ^ m‖ = ‖c (N + 1)‖ :=
-          norm_tsum_shift_eq_of_dominant p c hc α₀ hα₀ (N + 1) C hClt hCbound
-        have hcNne : (∑' m, c (m + (N + 1)) * α₀ ^ m) ≠ 0 := by
-          have hposN : 0 < ‖c (N + 1)‖ := norm_pos_iff.mpr hcSN
-          intro h0
-          rw [h0, norm_zero] at hcN
-          linarith
-        have hIH := ih (fun i => ∑' m, c (m + (i + 1)) * α₀ ^ m) hclim hcNne
-          (fun i => by rw [hcN]; exact hc_le i)
-          (fun i hi => by rw [hcN]; exact lt_of_le_of_lt (hc_lt i hi) hClt)
-        apply Set.Finite.subset (Set.Finite.insert α₀ hIH)
-        intro y hy
-        have hy' : ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 := hy
-        obtain ⟨hyy, hyz⟩ := hy'
-        by_cases heq : y = α₀
-        · subst heq
-          exact Set.mem_insert_iff.mpr (Or.inl rfl)
-        · have hfac_y := (strassmann_factor p c hc α₀ y hα₀ hyy).1
-          rw [hyz, hα₀z] at hfac_y
-          have hT0 : (∑' i, (∑' m, c (m + (i + 1)) * α₀ ^ m) * y ^ i) = 0 := by
-            have hne' : y - α₀ ≠ 0 := sub_ne_zero.mpr heq
-            simp only [sub_self] at hfac_y
-            rcases mul_eq_zero.mp hfac_y.symm with h | h
-            · exact absurd h hne'
-            · exact h
-          exact Set.mem_insert_iff.mpr (Or.inr ⟨hyy, hT0⟩)
-      · apply Set.Finite.subset Set.finite_empty
-        intro y hy
-        have hy' : ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 := hy
-        obtain ⟨hyy, hyz⟩ := hy'
-        have hcon : ∃ y : ℚ_[p], ‖y‖ ≤ 1 ∧ ∑' m, c m * y ^ m = 0 :=
-          ⟨y, hyy, hyz⟩
-        exact absurd hcon hzero
   obtain ⟨m₀, hm₀⟩ := Function.ne_iff.mp hne
   have hm₀' : b m₀ ≠ 0 := hm₀
   have hpos : 0 < ‖b m₀‖ := norm_pos_iff.mpr hm₀'
@@ -462,7 +481,8 @@ public theorem strassmann (p : ℕ) [Fact p.Prime] (b : ℕ → ℚ_[p])
       Finset.mem_filter.mpr ⟨hmT, heqM⟩
     have hleN : m ≤ N := Finset.le_max' _ _ hmfilt
     omega
-  exact key N b hb hNe (fun m => by rw [hNbN]; exact hglob m) hNmax
+  exact Set.finite_of_encard_le_coe (strassmann_zero_bound p N b hb hNe
+    (fun m => by rw [hNbN]; exact hglob m) hNmax)
 
 end
 

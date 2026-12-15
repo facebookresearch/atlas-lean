@@ -38,15 +38,11 @@ variable (R : Type u) (S : Type v) [CommRing R] [CommRing S] [Algebra R S]
   [Module R M] [Module S M] [IsScalarTower R S M]
   [Module R N] [Module S N] [IsScalarTower R S N]
 
-local instance coefficientScalarComm : SMulCommClass R S M where
-  smul_comm r s m := by
-    rw [← IsScalarTower.algebraMap_smul S r (s • m),
-      ← IsScalarTower.algebraMap_smul S r m, smul_smul, smul_smul, mul_comm]
+local instance coefficientScalarComm : SMulCommClass R S M :=
+  IsScalarTower.to_smulCommClass
 
-local instance exteriorScalarComm : SMulCommClass R S N where
-  smul_comm r s n := by
-    rw [← IsScalarTower.algebraMap_smul S r (s • n),
-      ← IsScalarTower.algebraMap_smul S r n, smul_smul, smul_smul, mul_comm]
+local instance exteriorScalarComm : SMulCommClass R S N :=
+  IsScalarTower.to_smulCommClass
 
 variable (h : Function.Surjective (algebraMap R S))
 
@@ -108,15 +104,11 @@ section OriginalCoefficientScalar
 variable (T : Type*) [CommRing T] [Algebra R T] [Algebra S T]
   [Module T M] [IsScalarTower R T M] [IsScalarTower S T M]
 
-local instance coefficientTargetComm : SMulCommClass S T M where
-  smul_comm s t m := by
-    rw [← IsScalarTower.algebraMap_smul T s (t • m),
-      ← IsScalarTower.algebraMap_smul T s m, smul_smul, smul_smul, mul_comm]
+local instance coefficientTargetComm : SMulCommClass S T M :=
+  IsScalarTower.to_smulCommClass
 
-local instance coefficientBaseTargetComm : SMulCommClass R T M where
-  smul_comm r t m := by
-    rw [← IsScalarTower.algebraMap_smul T r (t • m),
-      ← IsScalarTower.algebraMap_smul T r m, smul_smul, smul_smul, mul_comm]
+local instance coefficientBaseTargetComm : SMulCommClass R T M :=
+  IsScalarTower.to_smulCommClass
 
 /-- The same scalar comparison is linear for an additional original
 coefficient action. Only the scalar towers on M are required; no scalar
