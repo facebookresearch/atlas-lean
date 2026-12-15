@@ -1,31 +1,28 @@
 # Conjugate elements and their minimal polynomials
 
-Equality of minimal polynomials is the starting point. Testing that equality at a root, realizing it by an automorphism, and writing the polynomial as a product over its distinct roots require different hypotheses. In particular, an orbit description for a normal extension does not by itself give a factorization without repeated roots.
+Let $R$ be a commutative ring with identity and $A$ a unital $R$-algebra, not necessarily commutative. Write $m_x\in R[X]$ for the chosen minimal polynomial of $x\in A$: a monic polynomial of least degree annihilating $x$ when $x$ is integral over $R$, and the zero polynomial otherwise. The **conjugate-root relation over $R$** is defined by
 
-## The relation and its root test
+$$x\sim_R y\quad\Longleftrightarrow\quad m_x=m_y.$$
+
+No integrality assumption is part of this definition. In particular the comparison uses the same zero-polynomial convention for both arguments.
+
+## Idea
+
+The relation compares minimal polynomials over a specified base field. Under the stated normality and separability hypotheses it can also be read from roots or from automorphism orbits.
+
+Related reading: [Separable extension](../../separable-extension.md).
+
+## Statements
 
 - [Conjugacy by equality of minimal polynomials](equality-of-minimal-polynomials.md)
 - [Injective algebra maps preserve and reflect conjugacy](transport-by-an-injective-map.md)
 - [Testing conjugacy by evaluating one minimal polynomial](integral-root-test.md)
-
-## Automorphisms and distinct conjugates
-
 - [Conjugacy and automorphism orbits in a normal extension](orbits-in-a-normal-extension.md)
 - [When a separable element has a different conjugate in the same field](detecting-a-distinct-conjugate.md)
-
-## The class, the root set and multiplicities
-
 - [Classes of field elements with the same minimal polynomial](conjugacy-classes.md)
 - [The roots in an algebraic extension are the elements of the conjugate class](class-as-a-root-set.md)
 - [The multiset of roots in a separable extension](roots-counted-with-multiplicity.md)
 - [Factoring the minimal polynomial over a conjugate class](product-over-a-conjugate-class.md)
-
-## Related results
-
-- [Separable extension](../../separable-extension.md)
-- [Embeddings of a simple algebraic extension correspond to roots](https://github.com/facebookresearch/atlas-lean/blob/8f94662b10766b84c9a12c0654e7d66b98b6fe1e/graph/roadmap/FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/embeddings-of-a-simple-algebraic-extension.md)
-- [Extending a base-field isomorphism to splitting fields](https://github.com/facebookresearch/atlas-lean/blob/d56afed6ea4616d3caed3a19d61a23af82b51d0c/graph/roadmap/FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/extending-isomorphisms-to-splitting-fields.md)
-- [Roots of the minimal polynomials suffice for a field embedding](https://github.com/facebookresearch/atlas-lean/blob/c11afde079f30b40899421443ee4f440e911b545/graph/roadmap/FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/determination-of-extensions-by-their-minimal-pol/roots-give-an-embedding.md)
 
 ## Sources
 
