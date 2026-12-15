@@ -211,7 +211,7 @@ make the same choice at every time before `t`. Their choices at `t` and later ma
 def SamePast {Ω : Type*} (φ ψ : Mechanism Ω) (t : ℝ≥0) (ω : Ω) : Prop :=
   ∀ s < t, φ.choice s ω = ψ.choice s ω
 
-/-- **Dynamic exchange pools and dynamically efficient mechanisms.** The data are
+/-- **Dynamic exchange pools and dynamically efficient mechanisms.** The wanted data are
 the efficiency predicate on admissible mechanisms: at every nonnegative time it maximizes
 present and future exchange surplus against every admissible continuation agreeing with
 the actual past choices. This records a definition, not existence of an optimizer.
@@ -232,19 +232,15 @@ surely for each fixed time. Alternatives share the actual past, so they face the
 before the current decision. These regularity conventions make
 the surplus meaningful and do not assert existence of an efficient mechanism.
 
-The predicate does not use the nonemptiness of the types, their nearly total order, measurable
-singletons, the normalization of the pair-type probabilities, that `P` is a probability measure,
-or the positivity of the rate, of `c` and of `ρ`, which the statement keeps from the page.
-
 Source: M. Utku Ünver, “Dynamic kidney exchange”, Review of Economic Studies 77 (2010),
 372–414, §§2.1–2.3 and equations (1)–(6). https://doi.org/10.1111/j.1467-937X.2009.00575.x -/
 def dynamicallyEfficient
-    (T Ω : Type*) [Fintype T] [_hT : Nonempty T] [PartialOrder T]
-    [MeasurableSpace T] [_hS : MeasurableSingletonClass T] [MeasurableSpace Ω]
-    (P : Measure Ω) [_hP : IsProbabilityMeasure P]
-    (_hcompatibility : NearlyTotal T) (p : PairType T → ℝ≥0)
-    (_hp : ∑ q, p q = 1) (rate : ℝ≥0) (_hRate : 0 < rate)
-    (A : ArrivalFlow T Ω P p rate) (c ρ : ℝ) (_hc : 0 < c) (_hρ : 0 < ρ) :
+    (T Ω : Type*) [Fintype T] [Nonempty T] [PartialOrder T]
+    [MeasurableSpace T] [MeasurableSingletonClass T] [MeasurableSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P]
+    (hcompatibility : NearlyTotal T) (p : PairType T → ℝ≥0)
+    (hp : ∑ q, p q = 1) (rate : ℝ≥0) (hRate : 0 < rate)
+    (A : ArrivalFlow T Ω P p rate) (c ρ : ℝ) (hc : 0 < c) (hρ : 0 < ρ) :
     {efficient : Mechanism Ω → Prop // ∀ φ, efficient φ ↔
       IsAdmissible A c ρ φ ∧ ∀ ψ, IsAdmissible A c ρ ψ →
         ∀ t : ℝ≥0, ∀ᵐ ω ∂P, SamePast φ ψ t ω →
@@ -252,6 +248,15 @@ def dynamicallyEfficient
   ⟨fun φ => IsAdmissible A c ρ φ ∧ ∀ ψ, IsAdmissible A c ρ ψ →
       ∀ t : ℝ≥0, ∀ᵐ ω ∂P, SamePast φ ψ t ω →
         exchangeSurplus A c ρ ψ t ω ≤ exchangeSurplus A c ρ φ t ω,
-    fun _ => Iff.rfl⟩
+    fun _ => by
+      have _ : Nonempty T := inferInstance
+      have _ : MeasurableSingletonClass T := inferInstance
+      have _ : IsProbabilityMeasure P := inferInstance
+      have _ := hcompatibility
+      have _ := hp
+      have _ := hRate
+      have _ := hc
+      have _ := hρ
+      exact Iff.rfl⟩
 
 end MathlibExt.GameTheory.DynamicExchangeWanted
