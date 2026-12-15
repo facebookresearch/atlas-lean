@@ -20,16 +20,20 @@ such that the assignment $m_{M,v}\mapsto M_v$ induces an isomorphism from its [a
 
 If every matrix in $\mathcal M$ has nonzero determinant, then $\mathcal T_{\mathcal M}$ is [inverse-deterministic](automaton-semigroups.md).
 
-(Lemma 3.5 as printed omits "nonempty" and "nonzero"; without them $Q_{\mathcal M}$ can be empty, while automata have a nonempty state set (Section 2).)
-
 ## Depends on
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the ring $\mathbb Z_n$ of $n$-adic integers, for an integer $n\ge2$, as the projective limit of the rings $\mathbb Z/n^k\mathbb Z$ for integers $k\ge1$ (D'Angeli, Rodaro and Wächter, Section 3, proof of Lemma 3.5).
-- Prove that, for an invertible integer matrix $M$ and an integer base $n\ge2$ coprime to $\det M$, Šunić and Ventura's construction computes a complete inverse-deterministic [S-automaton](automaton-semigroups.md) $\mathcal A_{M,n}$ with states indexed by $V_M$ acting as $u\mapsto v+Mu$ on vectors of $n$-adic integers (Šunić and Ventura, Lemma 4.5, used without proof in D'Angeli, Rodaro and Wächter, Section 3, proof of Lemma 3.5).
+- Define the encoding of $\mathbb Z_n^d$ by infinite words over the alphabet $\{0,\ldots,n-1\}^d$: the word $a_0a_1a_2\cdots$ with letters $a_k\in\{0,\ldots,n-1\}^d$ encodes the vector $\sum_{k\ge0}n^ka_k$ (used without definition in D'Angeli, Rodaro and Wächter, Section 3, proof of Lemma 3.5).
+- Prove that, for a $d\times d$ integer matrix $M$ with $\det M\ne0$ and an integer $n\ge2$ coprime to $\det M$, one can compute a complete inverse-deterministic [S-automaton](automaton-semigroups.md) over the alphabet $\{0,\ldots,n-1\}^d$ with states $m_v$ for $v\in V_M$, where $m_v$ acts on encoded vectors as $w\mapsto v+Mw$ (Šunić and Ventura, Lemma 4.5).
+- Prove that, for a nonzero $d\times d$ integer matrix $M$ with $\det M=0$ and an integer $n\ge2$, one can compute a complete [S-automaton](automaton-semigroups.md) over the alphabet $\{0,\ldots,n-1\}^d$ with states $m_v$ for $v\in V_M$, where $m_v$ acts on encoded vectors as $w\mapsto v+Mw$ (used without proof in D'Angeli, Rodaro and Wächter, Section 3, proof of Lemma 3.5).
 
 ## Sources
 

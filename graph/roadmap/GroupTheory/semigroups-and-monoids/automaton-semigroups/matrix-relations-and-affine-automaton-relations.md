@@ -26,12 +26,14 @@ m_{M_1,v_1}\cdots m_{M_k,v_k}
 \text{ acts as the identity}.
 $$
 
-(Lemma 3.6 as printed omits "nonempty" and "nonzero"; it fails for the zero matrix, whose $V_M$ is empty.)
-
 ## Depends on
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
 - [Affine transformation automata](affine-transformation-automata.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
