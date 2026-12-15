@@ -8,12 +8,19 @@ $$
 H(F_\varepsilon^{\mathrm{in}}\mid M)\le C^{\mathrm{in}}\varepsilon^2.
 $$
 
-Assume also that
+Assume also that there are divergence-free fields $u_\varepsilon^{\mathrm{in}}\in L^2(\mathbb R^3;\mathbb R^3)$ such that, for every divergence-free $\varphi\in C_c^\infty(\mathbb R^3;\mathbb R^3)$,
 
 $$
-\mathbb P\left(\frac1\varepsilon\int_{\mathbb R^3}vF_\varepsilon^{\mathrm{in}}\,dv\right)
- \rightharpoonup u^{\mathrm{in}}
-\quad\text{in }L^2(\mathbb R^3),
+\int_{\mathbb R^3}u_\varepsilon^{\mathrm{in}}\cdot\varphi\,dx
+ =\frac1\varepsilon\int_{\mathbb R^3}\int_{\mathbb R^3}
+  vF_\varepsilon^{\mathrm{in}}\cdot\varphi\,dv\,dx,
+$$
+
+and
+
+$$
+u_\varepsilon^{\mathrm{in}}\rightharpoonup u^{\mathrm{in}}
+\quad\text{in }L^2(\mathbb R^3;\mathbb R^3),
 $$
 
 and
@@ -48,7 +55,6 @@ $$
 
 - [Navier–Stokes-scaled renormalized Boltzmann solutions relative to a Maxwellian](navier-stokes-scaled-renormalized-solutions-relative-to-maxwellian.md): the kinetic solution notion and the relative-entropy inequality
 - [Navier–Stokes–Fourier weak and Leray solutions](navier-stokes-fourier-weak-and-leray-solutions.md): the limiting weak-solution notion
-- [Leray projection on $\mathbb R^3$](leray-projection-on-r3.md): $\mathbb P$ in the initial-data assumption
 - [Linearized collision operator, Burnett functions, and transport coefficients](linearized-collision-operator-burnett-functions-and-transport-coefficients.md): (H1)–(H2), $\nu$, and $\kappa$
 
 ## Proof depends on

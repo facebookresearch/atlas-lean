@@ -12,8 +12,6 @@ $$
 \widehat{\mathbb Pu}(\xi)=\left(I-\frac{\xi\otimes\xi}{|\xi|^2}\right)\hat u(\xi).
 $$
 
-This formula also defines $\mathbb P$ on every tempered field whose Fourier transform is represented by a locally integrable function (an extension introduced here). This includes $L^1+L^2$ fields and their distributional derivatives, which are the only extensions used on the limit pages.
-
 ## Depends on
 
 - [A complete subspace has an orthogonal projection](../../../Analysis/hilbert-spaces/of-complete-space.md): existence of the orthogonal projection after the divergence-free subspace is shown closed

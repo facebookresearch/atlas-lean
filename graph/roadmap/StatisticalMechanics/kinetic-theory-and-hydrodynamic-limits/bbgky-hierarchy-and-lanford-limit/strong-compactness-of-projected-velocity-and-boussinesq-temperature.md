@@ -25,6 +25,8 @@ $$
 \left\langle\left(\frac{|v|^2}{3}-1\right){}^\flat g_\varepsilon\right\rangle.
 $$
 
+The $L^\infty_t(L^2(M\,dv\,dx))$ bound above and the Cauchy–Schwarz inequality give ${}^\flat u_\varepsilon\in L^\infty_t(L^2_x)$. Thus $\mathbb P{}^\flat u_\varepsilon$ below is the $L^2_x$ Leray projection at almost every time.
+
 Then
 
 $$
