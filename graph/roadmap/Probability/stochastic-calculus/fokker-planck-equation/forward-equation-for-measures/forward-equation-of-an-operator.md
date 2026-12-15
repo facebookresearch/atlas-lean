@@ -1,8 +1,8 @@
 # Solution of the forward equation for an operator
 
-Let $E$ be a complete [separable](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md) metric space with its [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md), let $B(E)$ be the set of bounded Borel measurable functions $f \colon E \to \mathbb{R}$, and let $\mathcal P(E)$ be the set of Borel [probability measures](../../../foundations/probability-measures/is-probability-measure.md) on $E$. For $\mu \in \mathcal P(E)$ and $f \in B(E)$ write $\mu f = \int_E f \, d\mu$. Let $A$ be a map from a subset $\mathcal D(A)$ of $B(E)$ to $B(E)$, not necessarily linear.
+Let $E$ be a metric space that is complete and [separable](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md), with its [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md), let $B(E)$ be the set of bounded Borel measurable functions $f \colon E \to \mathbb{R}$, and let $\mathcal P(E)$ be the set of Borel [probability measures](../../../foundations/probability-measures/is-probability-measure.md) on $E$. For $\mu \in \mathcal P(E)$ and $f \in B(E)$ write $\mu f = \int_E f \, d\mu$. Let $A$ be a map from a subset $\mathcal D(A)$ of $B(E)$ to $B(E)$, not necessarily linear.
 
-A function $t \mapsto \nu_t$ from $[0, \infty)$ to $\mathcal P(E)$ such that $t \mapsto \nu_t(\Gamma)$ is Borel measurable for every Borel set $\Gamma \subseteq E$ is a *solution of the forward equation for* $(A, \nu_0)$ if
+A function $t \mapsto \nu_t$ from $[0, \infty)$ to $\mathcal P(E)$ such that $t \mapsto \nu_t(\Gamma)$ is Borel measurable for every Borel set $\Gamma \subseteq E$ is called a *solution of the forward equation for* $(A, \nu_0)$ when
 
 $$\nu_t f = \nu_0 f + \int_0^t \nu_s A f \, ds$$
 
