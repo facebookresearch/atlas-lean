@@ -53,7 +53,7 @@ attribute [local instance] Ideal.Quotient.field
 
 private theorem formallySmooth_of_maximalIdeal_eq_span_of_isSeparable_residueField
     (K₀ : Type u) [Field K₀] (𝒪 : Type v) [CommRing 𝒪] [IsLocalRing 𝒪]
-    [IsDomain 𝒪] [IsNoetherianRing 𝒪]
+    [IsDomain 𝒪]
     [Algebra K₀ 𝒪] [Algebra.EssFiniteType K₀ 𝒪]
     (u : 𝒪) (hu0 : u ≠ 0) (hu : maximalIdeal 𝒪 = Ideal.span {u})
     [Algebra.IsAlgebraic K₀ (ResidueField 𝒪)]
