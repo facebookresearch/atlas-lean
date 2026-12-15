@@ -7,12 +7,12 @@ used for discrete modules, and their properties, which are the same as for discr
 
 ## Expansion
 
-- corestriction for an open subgroup by the cochain formula of
-  [The cochain formula for corestriction](cochain-formula-for-corestriction.md), with
-  $\operatorname{cor} \circ \operatorname{res} = (G : U)$;
-- their compatibility with the connecting homomorphisms of the
-  [long exact sequence for continuous cohomology](../../continuous-cochain-cohomology/long-exact-sequence-for-continuous-cohomology.md),
-  and their agreement with the maps for discrete coefficients when $A$ is discrete.
+Prove that, for an open subgroup $U$ of $G$, corestriction $H^n_{\mathrm{cts}}(U,A)\to H^n_{\mathrm{cts}}(G,A)$, given by the cochain formula of [The cochain formula for corestriction](cochain-formula-for-corestriction.md), satisfies $\operatorname{cor}\circ\operatorname{res}=(G:U)$ (Neukirch, Schmidt and Wingberg, Chapter II, §7, p. 138).
+
+Prove that inflation, restriction and corestriction commute with the connecting homomorphisms of the [long exact sequence for continuous cohomology](../../continuous-cochain-cohomology/long-exact-sequence-for-continuous-cohomology.md) (Neukirch, Schmidt and Wingberg, Chapter II, §7, p. 138).
+
+Prove that, when $A$ is discrete, inflation, restriction and corestriction agree with the maps for discrete coefficients (Neukirch, Schmidt and Wingberg, Chapter II, §7, p. 138).
+
 ## Depends on
 
 - [Continuous cohomology](../../continuous-cochain-cohomology/continuous-cohomology.md), for $H^n_{\mathrm{cts}}$
