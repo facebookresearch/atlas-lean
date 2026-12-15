@@ -25,7 +25,8 @@ import Mathlib.Tactic
 namespace Nat
 
 /-- **A coprime term among ten consecutive integers.** Every interval of ten positive integers
-contains an integer relatively prime to the product of all the others.
+contains an integer relatively prime to the product of all the others. Positivity of $n$ follows
+the source; the proof does not use it, and the statement also holds for $n = 0$.
 
 Source: A. Kumar, [*18.781 Theory of Numbers*, solutions to Problem Set
 7](https://ocw.mit.edu/courses/18-781-theory-of-numbers-spring-2012/resources/mit18_781s12_pset7sol/),
