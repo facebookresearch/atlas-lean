@@ -105,9 +105,11 @@ def sourceClass (_d : shb_ExplorationDomain V) :
   | [s, t] => pairSourceClass s t
   | _ => ∅
 
+omit [LinearOrder V] in
 @[simp] lemma sourceClass_nil (d : shb_ExplorationDomain V) :
     sourceClass d [] = ∅ := rfl
 
+omit [LinearOrder V] in
 @[simp] lemma sourceClass_pair
     (d : shb_ExplorationDomain V) (s t : shb_ExplorationSegment V) :
     sourceClass d [s, t] = pairSourceClass s t := rfl
@@ -160,6 +162,7 @@ lemma IsDesignatedPair.ne
   intro hef
   exact (List.nodup_cons.mp hnodup).1 (by simp [hef])
 
+omit [LinearOrder V] in
 lemma scan_edgeOrder_initial_of_designated
     {d : shb_ExplorationDomain V} {e f : d.graph.edgeFinset}
     (h : IsDesignatedPair d e f) :
@@ -167,6 +170,7 @@ lemma scan_edgeOrder_initial_of_designated
   rcases h with ⟨tail, horder⟩
   simp [scan, horder]
 
+omit [LinearOrder V] in
 lemma scan_edgeOrder_second_of_designated
     {d : shb_ExplorationDomain V} {e f : d.graph.edgeFinset}
     (h : IsDesignatedPair d e f) :
@@ -230,6 +234,7 @@ lemma sources_twoUnitFlux (G : SimpleGraph V) (e f : G.edgeFinset) :
   rw [← ofEdgeFun_add, sources_add, sources_unitFlux, sources_unitFlux]
   rfl
 
+omit [LinearOrder V] in
 lemma segmentEnds_canonicalEdgeSegment
     (G : SimpleGraph V) (e : G.edgeFinset) :
     segmentEnds (canonicalEdgeSegment G e) = e.1.toFinset := by
@@ -283,6 +288,7 @@ lemma scan_selects_twoUnitFlux
   rw [sources_boolCurrent_oddBit]
   simp
 
+omit [LinearOrder V] in
 lemma scan_firstAdmissible_ne_diagonal_initial
     (d : shb_ExplorationDomain V) (omega : Sym2 V -> Bool) (x : V) :
     scan.firstAdmissible (fun _ e => omega e) ⟨d, []⟩ ≠ some s(x, x) := by
@@ -297,6 +303,7 @@ lemma scan_firstAdmissible_ne_diagonal_initial
     simp [SimpleGraph.mem_edgeFinset] at hedge
   exact d.graph.loopless.irrefl x hadj
 
+omit [LinearOrder V] in
 @[simp] lemma encode_pair_of_edges
     (d : shb_ExplorationDomain V) (s t : shb_ExplorationSegment V)
     (e f : d.graph.edgeFinset)

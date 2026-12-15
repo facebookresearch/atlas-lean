@@ -287,6 +287,7 @@ def SupportedInCut
     (P : Finset (FluxEdgeCopy.Copy G m)) : Prop :=
   ∀ i ∈ P, endsM G m i ∈ cut
 
+omit [LinearOrder V] in
 lemma outsideCopies_symmDiff_eq
     (m : G.edgeFinset -> Nat) (cut : Set (Sym2 V))
     (S P : Finset (FluxEdgeCopy.Copy G m))

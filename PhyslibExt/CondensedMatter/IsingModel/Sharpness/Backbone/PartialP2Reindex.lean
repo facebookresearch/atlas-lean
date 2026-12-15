@@ -175,6 +175,7 @@ open FluxEdgeCopy
 variable (G : SimpleGraph V) [DecidableRel G.Adj]
 
 /-! ## B. Toggles supported in a determining cut -/
+omit [LinearOrder V] in
 lemma compl_symmDiff (m : G.edgeFinset -> Nat)
     (S P : Finset (FluxEdgeCopy.Copy G m)) :
     univ \ (S ∆ P) = (univ \ S) ∆ P := by
@@ -235,6 +236,7 @@ noncomputable def actualMass
       if S.Fiber d word m then weight d.graph beta J (ofEdgeFun d.graph m)
       else 0
 
+omit [LinearOrder V] in
 lemma actualMass_nil
     (S : shb_PartialCurrentDynamicSelector (V := V))
     (beta : Real) (J : Sym2 V -> Real) (d : shb_ExplorationDomain V) :
@@ -312,6 +314,7 @@ lemma pairMass_eq_of_contributingToggle
     rw [not_or] at hm
     exact (not_ne_iff.mp hm.1).trans (not_ne_iff.mp hm.2).symm
 
+omit [LinearOrder V] in
 lemma source_eq_empty_of_zero_contributes
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (beta : Real) (J : Sym2 V -> Real) (A C : Finset V)

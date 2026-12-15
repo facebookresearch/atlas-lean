@@ -168,6 +168,7 @@ def BondwiseSuffixSpec.toRunSpec
   bit := E.bit
   terminal := fun _ _ => True
 
+omit [LinearOrder V] in
 @[simp] lemma BondwiseSuffixSpec.toRunSpec_event
     (E : BondwiseSuffixSpec V) (G : SimpleGraph V) [DecidableRel G.Adj]
     (m : G.edgeFinset -> Nat) :
@@ -191,6 +192,7 @@ noncomputable def BondwiseRunSpec.ofPredicate
   bit := fun _ => false
   terminal := fun _ omega => Q (fun e => (omega e.1).getD 0)
 
+omit [LinearOrder V] in
 @[simp] lemma BondwiseRunSpec.ofPredicate_event
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (Q : (G.edgeFinset -> Nat) -> Prop)
@@ -359,6 +361,7 @@ def BondwiseSegmentProgram.suffixSpec
   suffix := P.encode d word
   bit := P.bit
 
+omit [LinearOrder V] in
 @[simp] lemma BondwiseSegmentProgram.suffixSpec_event
     (P : BondwiseSegmentProgram V)
     (d : shb_ExplorationDomain V)
