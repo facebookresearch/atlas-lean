@@ -9,7 +9,7 @@ $$
 \qquad O_1\cap f^t(O_2)\ne\varnothing.
 $$
 
-Here $f^t(O_2)=\{f^t(x):x\in O_2\}$.
+Here $f^t(O_2)=\{f^t(x):x\in O_2\}$. The quantifier is over nonempty open sets, and the time condition uses both signs of $t$ and includes equality $|t|=T$. If $B=\varnothing$, there are no such pairs of open sets and the defining condition is vacuous.
 
 ## Depends on
 

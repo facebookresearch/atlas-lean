@@ -34,7 +34,7 @@ $$
 \qquad\text{for }\bar\rho\text{-almost every }\alpha.
 $$
 
-Here absolute continuity means that $v_\alpha(N)=0$ implies $\sigma_\alpha(N)=0$ for every measurable $N\subset\Sigma_\alpha$.
+Here absolute continuity means that $v_\alpha(N)=0$ implies $\sigma_\alpha(N)=0$ for every measurable $N\subset\Sigma_\alpha$. The probability-measure hypothesis requires total mass one, so there is no such $\rho$ when $B=\varnothing$.
 
 ## Depends on
 
