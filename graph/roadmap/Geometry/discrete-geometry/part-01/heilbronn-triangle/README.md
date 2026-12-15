@@ -6,7 +6,7 @@ These pages cover the smallest triangle determined by a point set in the unit sq
 
 - [The Komlós–Pintz–Szemerédi lower bound for Heilbronn’s triangle function](komlos-pintz-szemeredi-lower-bound.md)
 
-- [The Komlós–Pintz–Szemerédi upper bound for Heilbronn’s triangle function](komlos-pintz-szemeredi-upper-bound.md)
+- [The Komlós–Pintz–Szemerédi upper bound $n^{-8/7+\varepsilon}$ for Heilbronn’s triangle function](komlos-pintz-szemeredi-upper-bound.md)
 
 - [The almost-quadratic Heilbronn conjecture](almost-quadratic-heilbronn-conjecture.md)
 
