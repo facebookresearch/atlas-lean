@@ -6,7 +6,7 @@
 
 - [Simple polygons](../../polygons-and-triangulations/simple-polygons.md)
 - [Diagonals and triangulations of a simple polygon](../../polygons-and-triangulations/diagonals-and-triangulations-of-a-simple-polygon.md)
-- [Chazelle's linear-time polygon triangulation](../../polygons-and-triangulations/chazelle-s-linear-time-polygon-triangulation.md)
+- [Chazelle's deterministic linear-time polygon triangulation](../../polygons-and-triangulations/chazelle-deterministic-linear-time-polygon-triangulation.md)
 
 ## Proof depends on
 
