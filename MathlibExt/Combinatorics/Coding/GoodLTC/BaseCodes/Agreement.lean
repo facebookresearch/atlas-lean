@@ -60,23 +60,23 @@ section Generic
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- **Short check.** A vector `k` is a short check of degree `D` of the binary code `C` if
-`c ⬝ᵥ k = 0` for every `c ∈ C` and `k` has at most `D` nonzero entries. -/
+/-- **Short check of a binary code.** For a finite set $E$, a linear code
+$C \subseteq \mathbb{F}_2^E$ and $D \in \mathbb{N}$, a word $k \in \mathbb{F}_2^E$ is a short
+check of degree $D$ of $C$ if $\sum_{e \in E} c_e k_e = 0$ for every $c \in C$ and $k$ has at
+most $D$ nonzero entries. -/
 def IsShortCheck (C : Submodule (ZMod 2) (ι → ZMod 2)) (D : ℕ) (k : ι → ZMod 2) : Prop :=
   (∀ c ∈ C, c ⬝ᵥ k = 0) ∧ hammingNorm k ≤ D
 
-/-- **Smooth code.** The binary code `C` of length `n = |ι|` is smooth with parameters
-`(D, α, β, δ)` if for every set `I` of coordinates with `|I| ≤ α n` there is a set `J ⊇ I` with
-`|J| ≤ β |I|` such that every word `x` with `x ⬝ᵥ k = 0` for all short checks `k` of degree `D`
-vanishing on `I` either vanishes outside `J` or has at least `δ n` nonzero entries outside `J`.
+/-- **Smooth binary code.** For a finite set $E$ with $n = \lvert E \rvert$ elements, a linear code
+$C \subseteq \mathbb{F}_2^E$, $D \in \mathbb{N}$ and $\alpha, \beta, \delta \in \mathbb{R}$, the
+code $C$ is smooth with parameters $(D, \alpha, \beta, \delta)$ if for every $I \subseteq E$ with
+$\lvert I \rvert \le \alpha n$ there is $J \subseteq E$ with $I \subseteq J$ and
+$\lvert J \rvert \le \beta \lvert I \rvert$ such that every $x \in \mathbb{F}_2^E$ with
+$\sum_{e \in E} x_e k_e = 0$ for all short checks $k$ of degree $D$ of $C$ that vanish on $I$
+either vanishes outside $J$ or has at least $\delta n$ nonzero entries outside $J$.
 
-This is a variant of `(α, 1/β, δ, D)`-uniform smoothness (Dinur, Evra, Livne, Lubotzky and
-Mozes, arXiv:2207.11929, Definition 3.9). It differs in four ways:
-* the source bounds `|J| ≤ β⁻¹ |I|`, so the `β` here is the inverse of the source's;
-* the source measures the distance of `C(I, J)` relative to its length `|[n] ∖ J|`, while here
-  `δ n` nonzero entries outside `J` are required, which is stronger;
-* the source requires `C` to be a `D`-LDPC code, which is not required here;
-* the source requires `0 < α, β, δ < 1` and `D ≤ n`, while here the parameters are unrestricted. -/
+Source: after the $(\alpha, 1/\beta, \delta, D)$-uniform smoothness of Definition 3.9 of I. Dinur,
+S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
 def IsSmooth (C : Submodule (ZMod 2) (ι → ZMod 2)) (D : ℕ) (α β δ : ℝ) : Prop :=
   ∀ I : Finset ι, (I.card : ℝ) ≤ α * Fintype.card ι →
     ∃ J : Finset ι, I ⊆ J ∧ (J.card : ℝ) ≤ β * I.card ∧
@@ -84,9 +84,13 @@ def IsSmooth (C : Submodule (ZMod 2) (ι → ZMod 2)) (D : ℕ) (α β δ : ℝ)
         (∀ i ∉ J, x i = 0) ∨
           δ * Fintype.card ι ≤ (univ.filter fun i => i ∉ J ∧ x i ≠ 0).card
 
-/-- **Smooth codes have large distance.** If `C` is smooth with parameters `(D, α, β, δ)` and
-`α ≥ 0`, every nonzero codeword of `C` has Hamming weight at least `δ n`, where `n = |ι|`. This
-is the remark after Definition 3.9 of Dinur, Evra, Livne, Lubotzky and Mozes (take `I = ∅`). -/
+/-- **Smooth codes have large distance.** Let $E$ be a finite set with $n = \lvert E \rvert$
+elements, $C \subseteq \mathbb{F}_2^E$ a linear code that is smooth with parameters
+$(D, \alpha, \beta, \delta)$, where $\alpha \ge 0$. Then every nonzero codeword of $C$ has at
+least $\delta n$ nonzero entries.
+
+Source: after the remark following Definition 3.9 of I. Dinur, S. Evra, R. Livne, A. Lubotzky
+and S. Mozes, *Good locally testable codes*, arXiv:2207.11929v1. -/
 theorem IsSmooth.le_hammingNorm {C : Submodule (ZMod 2) (ι → ZMod 2)} {D : ℕ} {α β δ : ℝ}
     (h : IsSmooth C D α β δ) (hα : 0 ≤ α) {c : ι → ZMod 2} (hc : c ∈ C) (hne : c ≠ 0) :
     δ * Fintype.card ι ≤ hammingNorm c := by
@@ -112,11 +116,13 @@ private def keepOn (K : Finset (Fin r)) : (Fin r → ZMod 2) →ₗ[ZMod 2] (Fin
 private theorem keepOn_apply (K : Finset (Fin r)) (x : Fin r → ZMod 2) (i : Fin r) :
     keepOn K x i = if i ∈ K then x i else 0 := rfl
 
-/-- **Common tensor codeword.** Let `C ⊆ 𝔽₂^r` be a code such that every codeword vanishing on
-the set `K` of coordinates is `0`. Let `f` be an `r × r` array whose rows lie in `C` and `h` an
-array whose columns lie in `C`, with `f i j = h i j` for `i ∈ K` and `j ∈ L`. Then there is an
-array `w` in the tensor code `C ⊗ C` whose column `j` equals the column `j` of `h` for every
-`j ∈ L`. -/
+/-- **Common tensor codeword extending given columns.** Let $C \subseteq \mathbb{F}_2^r$ be a linear
+code and $K, L \subseteq \{0, \dots, r - 1\}$ such that the only codeword of $C$ vanishing on $K$
+is $0$. Let $f = (f_{ij})$ and $h = (h_{ij})$ be $r \times r$ arrays over $\mathbb{F}_2$ such that
+every row of $f$ and every column of $h$ lies in $C$, with $f_{ij} = h_{ij}$ for all $i \in K$
+and $j \in L$. Then there is an $r \times r$ array $w$ in the tensor code $C \otimes C$, whose
+rows and columns all lie in $C$, such that the column $j$ of $w$ equals the column $j$ of $h$ for
+every $j \in L$. -/
 theorem exists_inTensor_extension (C : Submodule (ZMod 2) (Fin r → ZMod 2))
     (K L : Finset (Fin r)) (hK : ∀ c ∈ C, (∀ i ∈ K, c i = 0) → c = 0)
     (f h : Fin r → Fin r → ZMod 2) (hf : ∀ i, f i ∈ C) (hh : ∀ j, (fun i => h i j) ∈ C)
@@ -202,10 +208,13 @@ private theorem card_filter_prod_eq_sum_left (P : Fin r → Fin r → Prop) [Dec
   · simp only [mem_filter, mem_univ, true_and] at hj
     exact ⟨(i, j), by simp [hj], rfl⟩
 
-/-- **Rows of the difference satisfy the light short checks.** Let `C ⊆ 𝔽₂^r` have relative
-distance at least `δ`, let `f` have rows in `C` and `h` columns in `C`, and let `k` be a short
-check of degree `D` of `C` vanishing on every column `j` with `δ r ≤ D · #{i : f i j ≠ h i j}`.
-Then every row of `f - h` is orthogonal to `k`. -/
+/-- **Rows of the difference pass the short checks away from heavy columns.** Let
+$C \subseteq \mathbb{F}_2^r$ be a linear code whose nonzero codewords all have Hamming weight at
+least $\delta r$, with $\delta \in \mathbb{R}$, let $D \in \mathbb{N}$, and let $f = (f_{ij})$
+and $h = (h_{ij})$ be $r \times r$ arrays over $\mathbb{F}_2$ such that every row of $f$ and
+every column of $h$ lies in $C$. Let $k$ be a short check of degree $D$ of $C$ with $k_j = 0$
+for every column $j$ such that $\delta r \le D \cdot \lvert \{i : f_{ij} \ne h_{ij}\} \rvert$.
+Then $\sum_{j < r} (f_{ij} - h_{ij}) k_j = 0$ for every row $i < r$. -/
 theorem dotProduct_sub_eq_zero_of_isShortCheck {C : Submodule (ZMod 2) (Fin r → ZMod 2)}
     {δ : ℝ} (hC : RelDistAtLeast C δ) {D : ℕ}
     {f h : Fin r → Fin r → ZMod 2} (hf : ∀ i, f i ∈ C) (hh : ∀ j, (fun i => h i j) ∈ C)
@@ -281,10 +290,13 @@ theorem dotProduct_sub_eq_zero_of_isShortCheck {C : Submodule (ZMod 2) (Fin r �
   have hv0 : v ≠ 0 := fun h0 => hne (congrFun h0 i)
   exact absurd (hC v hvC hv0) (not_le.mpr hw)
 
-/-- The agreement testability constant `min (τ / 2, 1 / (1 / δ + β D / δ₁))` of a smooth code,
-where `τ = min (α δ₁ / D, δ₁ δ, δ₁² / (β D))` is the relative number of disagreements below which
-the proof of `agreementTestable_of_isSmooth` builds a common tensor codeword. The constant is
-derived here; it is not the one of Lemma 3.10 of the source. -/
+/-- **Agreement constant of a smooth code.** For $D \in \mathbb{N}$ and
+$\delta_1, \alpha, \beta, \delta \in \mathbb{R}$, the real number
+
+$$\min\Bigl\{\frac{\tau}{2}, \frac{1}{1/\delta + \beta D / \delta_1}\Bigr\}, \qquad
+\tau = \min\Bigl\{\frac{\alpha \delta_1}{D}, \delta_1 \delta, \frac{\delta_1^2}{\beta D}\Bigr\},$$
+
+with the convention $x / 0 = 0$. -/
 noncomputable def agreementConst (D : ℕ) (δ₁ α β δ : ℝ) : ℝ :=
   min (min (min (α * δ₁ / D) (δ₁ * δ)) (δ₁ ^ 2 / (β * D)) / 2) (1 / (1 / δ + β * D / δ₁))
 
@@ -294,17 +306,16 @@ theorem agreementConst_pos {D : ℕ} {δ₁ α β δ : ℝ} (hD : 0 < D) (hδ₁
   unfold agreementConst
   exact lt_min (by positivity) (by positivity)
 
-/-- **Smooth codes are agreement testable.** Let `C ⊆ 𝔽₂^r` have relative distance at least
-`δ₁ > 0` and be smooth with parameters `(D, α, β, δ)`, where `D ≥ 1` and `α, β, δ > 0`. Then `C`
-is agreement testable with constant `agreementConst D δ₁ α β δ`.
+/-- **Smooth codes are agreement testable.** Let $D \ge 1$ be an integer,
+$\delta_1, \alpha, \beta, \delta > 0$, and $C \subseteq \mathbb{F}_2^r$ a linear code whose
+nonzero codewords all have Hamming weight at least $\delta_1 r$ and which is smooth with
+parameters $(D, \alpha, \beta, \delta)$. Then $C$ is agreement testable with constant
 
-This is a variant of Lemma 3.10 of Dinur, Evra, Livne, Lubotzky and Mozes (arXiv:2207.11929),
-whose proof (after Dinur, Sudan and Wigderson) it follows. The source assumes
-`α β < min {1/2, δ}` (with the `β` of `IsSmooth`) and `D ≥ 2`, takes the distance of `C` from
-the smoothness parameter, and gives a lower bound on `σ(C)` in terms of `α`, `δ` and `D`; here
-the distance `δ₁` is a separate hypothesis, there is no condition linking `α` and `β`, and the
-constant `agreementConst` and the treatment of many disagreements (the zero codeword) are derived
-here. -/
+$$\sigma = \min\Bigl\{\frac{\tau}{2}, \frac{1}{1/\delta + \beta D / \delta_1}\Bigr\}, \qquad
+\tau = \min\Bigl\{\frac{\alpha \delta_1}{D}, \delta_1 \delta, \frac{\delta_1^2}{\beta D}\Bigr\}.$$
+
+Source: after Lemma 3.10 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally
+testable codes*, arXiv:2207.11929v1. -/
 theorem agreementTestable_of_isSmooth {C : Submodule (ZMod 2) (Fin r → ZMod 2)} {D : ℕ}
     {δ₁ α β δ : ℝ} (hD : 0 < D) (hδ₁ : 0 < δ₁) (hα : 0 < α) (hβ : 0 < β) (hδ : 0 < δ)
     (hC : RelDistAtLeast C δ₁) (hsm : IsSmooth C D α β δ) :
