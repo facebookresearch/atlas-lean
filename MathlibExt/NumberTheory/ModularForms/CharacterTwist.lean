@@ -204,8 +204,8 @@ The cusp conditions hold because each translate of `f` is a cusp form for a conj
 an element of `GL(2, ℚ)`, again an arithmetic group. The coefficients follow from
 `∑_u χ̄(u) e^{2πinu/D} = χ(n) g(χ̄)`, valid for every `n` as `χ` is primitive.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631 (1985), §2.2, p. 313, which states `a_n(f ⊗ χ) = a_n(f) χ(n)` for a newform `f` of
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§2.2,
+p. 313)][oesterle1985nombres], which states `a_n(f ⊗ χ) = a_n(f) χ(n)` for a newform `f` of
 weight `2` and level `N` on `Γ₀(N)` and a quadratic `χ` of conductor `d` with `gcd(N, d²)`
 squarefree. The twisting operator and this proof are worked out here. -/
 theorem twistFun_properties {Γ : Subgroup (GL (Fin 2) ℝ)} [Γ.IsArithmetic] {k : ℤ}
