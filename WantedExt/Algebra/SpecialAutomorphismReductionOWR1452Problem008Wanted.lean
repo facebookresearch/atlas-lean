@@ -30,7 +30,7 @@ namespace MathlibExt.Algebra.SpecialAutomorphismReductionOWR1452Problem008Wanted
 Source: S. Vénéreau (with A. van den Essen and S. Maubach), The special automorphism group of
 R[t]/(t^m)[x_1,...,x_n] and coordinates of a subring of R[t][x_1,...,x_n], in Affine Algebraic
 Geometry, Oberwolfach Reports 4 (2007), no. 1, p. 26, Question 1, DOI 10.4171/OWR/2007/01.
-UnsolvedMath record UM-30000644 (`OWR-1452-008`), dataset ulamai/UnsolvedMath v1.8.0.
+UnsolvedMath record UM-30000644 (`OWR-1452-008`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 `SAut` is the group of algebra automorphisms with Jacobian determinant `1`; the reduction map
 reduces the images of the variables coefficientwise modulo `tᵐ`, so surjectivity says that every

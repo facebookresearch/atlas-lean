@@ -7,6 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 
 /-
+Portions of this file are adapted from:
+
+`FormalConjectures/Wikipedia/BoundedBurnsideProblem.lean` (google-deepmind/formal-conjectures,
+commit 599cfdfc8758de33186b134b3da34563305b7e9c):
+Copyright 2025 The Formal Conjectures Authors.
+Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
+Authors: The Formal Conjectures Authors.
+-/
+
+/-
 # Bounded Burnside problem
 -/
 module
@@ -33,7 +43,8 @@ def bounded_burnside_problem : Prop :=
     (n : ℕ) (_hn : n > 0) (_bounded : ∀ g : G, g ^ n = 1), Finite G
 
 /--
-Resolved false: Refuted. For odd n>=665 (Novikov-Adian, Adian), the free Burnside group B(2,n)
+**Negative answer to the bounded Burnside problem for some exponents.** Novikov and Adian showed
+that for odd n>=665 (Novikov-Adian, Adian) the free Burnside group B(2,n)
 is finitely generated, satisfies g^n=1, and is infinite, so the universal finiteness statement
 is false. The encoding (G : Type, Group.FG, n>0, exponent condition) admits this witness. This
 records external mathematics; no external Lean proof was replayed or imported by this migration.

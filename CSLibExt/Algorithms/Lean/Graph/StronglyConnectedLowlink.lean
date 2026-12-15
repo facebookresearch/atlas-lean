@@ -110,23 +110,35 @@ theorem stronglyConnected_of_treeAncestor_between (h : IsDFSNumbering adj parent
   ⟨treeAncestor_edge_reachable h hbd,
     had.2.trans (treeAncestor_edge_reachable h hab)⟩
 
+/-- Following a path from `v` to `u` either stays among the descendants of `v` or takes an edge
+from a descendant of `v` to a vertex numbered before `v` from which `u` is still reachable. -/
+private theorem descendant_or_exit (h : IsDFSNumbering adj parents num) {v u : V} :
+    ∀ y, adj.Reachable v y → adj.Reachable y u →
+      TreeAncestor parents v y ∨
+        ∃ d w, TreeAncestor parents v d ∧ adj.Edge d w ∧ num w < num v ∧
+          adj.Reachable v w ∧ adj.Reachable w u := by
+  intro y hvy
+  induction hvy with
+  | refl => intro _; exact Or.inl .refl
+  | @tail b c hvb hbc ih =>
+      intro hcu
+      rcases ih (Relation.ReflTransGen.head hbc hcu) with hanc | hexit
+      · rcases h.edge_cases b c hbc with hbc' | hlt
+        · exact Or.inl (hanc.trans hbc')
+        · by_cases hvc : num v ≤ num c
+          · exact Or.inl (h.treeAncestor_of_between v b c hanc hvc hlt.le)
+          · exact Or.inr ⟨b, c, hanc, hbc, by omega, hvb.tail hbc, hcu⟩
+      · exact Or.inr hexit
+
 /-- The first vertex of a component reaches every vertex reachable from it and reaching it by a
 path of descendants. -/
 private theorem treeAncestor_of_min (h : IsDFSNumbering adj parents num) {u : V}
     (hmin : ∀ x, StronglyConnected adj u x → num u ≤ num x) :
     ∀ y, adj.Reachable u y → adj.Reachable y u → TreeAncestor parents u y := by
-  intro y huy
-  induction huy with
-  | refl => intro _; exact .refl
-  | @tail b c hub hbc ih =>
-      intro hcu
-      have hbu : adj.Reachable b u := Relation.ReflTransGen.head hbc hcu
-      have hanc := ih hbu
-      rcases h.edge_cases b c hbc with hbc' | hlt
-      · exact hanc.trans hbc'
-      · have hsc : StronglyConnected adj u c := ⟨hub.tail hbc, hcu⟩
-        exact h.treeAncestor_of_between u b c hanc (hmin c hsc)
-          (le_of_lt hlt |>.trans (h.num_le_of_treeAncestor _ _ .refl))
+  intro y huy hyu
+  rcases descendant_or_exit h y huy hyu with hanc | ⟨_, w, _, _, hlt, huw, hwu⟩
+  · exact hanc
+  · exact absurd (hmin w ⟨huw, hwu⟩) (not_le.2 hlt)
 
 /-- **The first vertex of a component is an ancestor of all of it.** If `u` has the smallest
 number in its strongly connected component, every vertex of the component is a descendant of
@@ -173,26 +185,6 @@ theorem stronglyConnected_of_highest_commonAncestor (h : IsDFSNumbering adj pare
   have hanc : TreeAncestor parents u₀ u :=
     h.treeAncestor_of_between u₀ v u hu₀v hle (h.num_le_of_treeAncestor u v huv)
   exact stronglyConnected_of_treeAncestor_between h hanc huv hsc
-
-/-- Following a path from `v` to `u` either stays among the descendants of `v` or takes an edge
-from a descendant of `v` to a vertex numbered before `v` from which `u` is still reachable. -/
-private theorem descendant_or_exit (h : IsDFSNumbering adj parents num) {v u : V} :
-    ∀ y, adj.Reachable v y → adj.Reachable y u →
-      TreeAncestor parents v y ∨
-        ∃ d w, TreeAncestor parents v d ∧ adj.Edge d w ∧ num w < num v ∧
-          adj.Reachable v w ∧ adj.Reachable w u := by
-  intro y hvy
-  induction hvy with
-  | refl => intro _; exact Or.inl .refl
-  | @tail b c hvb hbc ih =>
-      intro hcu
-      rcases ih (Relation.ReflTransGen.head hbc hcu) with hanc | hexit
-      · rcases h.edge_cases b c hbc with hbc' | hlt
-        · exact Or.inl (hanc.trans hbc')
-        · by_cases hvc : num v ≤ num c
-          · exact Or.inl (h.treeAncestor_of_between v b c hanc hvc hlt.le)
-          · exact Or.inr ⟨b, c, hanc, hbc, by omega, hvb.tail hbc, hcu⟩
-      · exact Or.inr hexit
 
 /-- **Tarjan's lowlink test for component roots.** A vertex `v` has the smallest number in its
 strongly connected component, that is, `v` is the root of the subtree formed by its component in

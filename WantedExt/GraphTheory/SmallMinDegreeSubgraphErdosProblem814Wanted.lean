@@ -27,7 +27,7 @@ namespace MathlibExt.GraphTheory.SmallMinDegreeSubgraphErdosProblem814Wanted
 
 /-!
 Source: T. F. Bloom, Erdős Problems, Problem #814, https://www.erdosproblems.com/814 (status
-PROVED). UnsolvedMath record UM-30007046 (`EP-814`), dataset ulamai/UnsolvedMath v1.8.0.
+PROVED). UnsolvedMath record UM-30007046 (`EP-814`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 Stated for at least `(k - 1)(n - k + 2) + C(k - 2, 2) + 1` edges, Sauermann's form (deleting edges
 reduces it to the exact count, and a subgraph of minimum degree `k` in a subgraph of `G` gives one
