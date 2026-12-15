@@ -1,6 +1,6 @@
 # No nonpositive spatial eigenvalues of a hinged unit beam
 
-No real number $\lambda\le0$ is a [spatial eigenvalue](hinged-spatial-eigenproblem.md) for the hinged beam of length $1$.
+No real number $\lambda\le0$ is a [spatial eigenvalue](hinged-spatial-eigenproblem.md) for the hinged beam of length $1$. This excludes both negative $\lambda$ and $\lambda=0$.
 
 ## Depends on
 

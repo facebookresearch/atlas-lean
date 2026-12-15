@@ -8,7 +8,7 @@ is of the form
 
 $$X(x)=Ae^{\omega x}+Be^{-\omega x}+C\sin(\omega x)+D\cos(\omega x)\quad\text{for all }x\in(0,1)$$
 
-for some real constants $A$, $B$, $C$ and $D$.
+for some real constants $A$, $B$, $C$ and $D$. The identically zero function is included, with $A=B=C=D=0$.
 
 ## Proof depends on
 
