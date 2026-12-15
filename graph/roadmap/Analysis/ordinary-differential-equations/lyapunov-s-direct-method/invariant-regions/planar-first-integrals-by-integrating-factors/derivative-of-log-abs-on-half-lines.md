@@ -8,7 +8,7 @@ For real $y$, on each of the two open half-lines $y>0$ and $y<0$, the function $
 
 ## Expansion
 
-- Prove the derivative of $y\mapsto\log|y|$ on each half-line from the derivative of the real logarithm and, for $y<0$, the chain rule with $y\mapsto -y$ (Lebl, §1.8.2, Example 1.8.7, p. 70).
+- Prove that $\frac{d}{dy}\log|y|=\frac1y$ for $y>0$ and for $y<0$ (Lebl, §1.8.2, Example 1.8.7, p. 70).
 
 ## Sources
 
