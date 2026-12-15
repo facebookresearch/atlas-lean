@@ -18,7 +18,8 @@ At position $0.1$ and time $0.6$ the two arguments are $-0.5$ and $0.7$. The ref
 
 ## Expansion
 
-- Prove that $y(x,t)=\tfrac12\bigl(F(x-t)+F(x+t)\bigr)$, with $F$ the odd $2$-periodic extension of the initial displacement, solves the fixed-end problem for this continuous piecewise linear initial displacement with zero initial velocity (not covered in Lebl, §4.8.2, Example 4.8.1, p. 254, which assumes $F$ differentiable).
+- Prove that $u$ is continuous, that $u(0,t)=u(1,t)=0$, that $u(x,0)=f(x)$ for all $x$, and that $\partial_t u(x,0)=0$ for every $x$ that is not a corner of $f$ (not covered in Lebl, §4.8.2, Example 4.8.1, p. 254).
+- Prove that $\partial_t^2 u=\partial_x^2 u$ holds away from the finitely many characteristic lines $x-t=c$ and $x+t=c$ through the corners $c$ of $F$ (not covered in Lebl, §4.8.2, Example 4.8.1, p. 254).
 
 ## Related topics
 
