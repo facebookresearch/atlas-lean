@@ -8,10 +8,38 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import Domains.Biology.Biophysics.NeuralPopulation.Field
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Data.Matrix.Mul
+
+/-!
+# Coupled Wilson–Cowan connectome model
+
+The coupled Wilson–Cowan connectome model places an excitatory–inhibitory Wilson–Cowan population
+at each of `N` brain regions and couples their excitatory activities through a nonnegative
+structural matrix with a global coupling strength. `coupled_wilson_cowan_connectome` constructs
+its vector field on regional states: each coordinate is the right-hand side of the model's
+equation for that activity divided by its time constant (derived here). Its defining equations
+hold because the time constants are nonzero, its trajectories are the solutions of the system by
+the definition of `IsTrajectory`, and with no coupling the coupling term vanishes. The other
+hypotheses (at least one region; nonnegative weights, refractory constants, coupling and
+structural matrix; smooth, strictly increasing gains with values in `[0, 1]`) describe the model's
+setting, and the construction does not need them.
+
+The three declarations keep the names and docstrings with which they were stated in `WantedExt`.
+
+## References
+
+* [G. Deco, V. Jirsa, A. R. McIntosh, O. Sporns and R. Kötter, *Key role of coupling, delay, and
+  noise in resting brain fluctuations* (Results, "Brain's Intrinsic Properties" and "Collective
+  Neurodynamics"; Methods, "Network Dynamics")][deco2009coupling]: Wilson–Cowan nodes coupled
+  through anatomical connectivity with a global coupling strength. That model also has
+  transmission delays and noise, which this one omits, and states its equations in its
+  supplementary information.
+* [H. R. Wilson and J. D. Cowan, *Excitatory and inhibitory interactions in localized populations
+  of model neurons* (abstract)][wilson1972excitatory]: coupled nonlinear differential equations
+  for a localized population of excitatory and inhibitory model neurons.
+-/
 
 @[expose] public section
 
@@ -53,7 +81,7 @@ G. Deco, V. Jirsa, A. R. McIntosh, O. Sporns, and R. Kötter, "Key role of coupl
 and noise in resting brain fluctuations", PNAS 106(25) (2009), 10302–10307,
 https://doi.org/10.1073/pnas.0901831106 (Wilson–Cowan nodes coupled through structural
 connectivity; that model also has transmission delays and noise, which this declaration omits). -/
-def_wanted coupled_wilson_cowan_connectome (N : ℕ) (hN : 1 ≤ N)
+noncomputable def coupled_wilson_cowan_connectome (N : ℕ) (hN : 1 ≤ N)
     (cEE cEI cIE cII τE τI rE rI κ : ℝ)
     (hcEE : 0 ≤ cEE) (hcEI : 0 ≤ cEI) (hcIE : 0 ≤ cIE) (hcII : 0 ≤ cII)
     (hτE : 0 < τE) (hτI : 0 < τI)
@@ -83,6 +111,35 @@ def_wanted coupled_wilson_cowan_connectome (N : ℕ) (hN : 1 ≤ N)
       (N = 1 → κ = 0 → ∀ (e i : ℝ),
         F ((fun _ => e), (fun _ => i)) =
           ((fun k => (-e + (1 - rE * e) * SE (cEE * e - cEI * i + P k)) / τE),
-           (fun k => (-i + (1 - rI * i) * SI (cIE * e - cII * i + Q k)) / τI))) }
+           (fun k => (-i + (1 - rI * i) * SI (cIE * e - cII * i + Q k)) / τI))) } :=
+  -- Each coordinate of the field is the right-hand side of its equation divided by the time
+  -- constant.
+  ⟨fun x =>
+      ((fun k => (-x.1 k + (1 - rE * x.1 k) *
+          SE (cEE * x.1 k - cEI * x.2 k + κ * ∑ j, C k j * x.1 j + P k)) / τE),
+       (fun k => (-x.2 k + (1 - rI * x.2 k) * SI (cIE * x.1 k - cII * x.2 k + Q k)) / τI)),
+    by
+      -- The remaining hypotheses describe the model's setting; the construction does not use
+      -- them.
+      have _ := hN
+      have _ := hcEE
+      have _ := hcEI
+      have _ := hcIE
+      have _ := hcII
+      have _ := hrE
+      have _ := hrI
+      have _ := hκ
+      have _ := hC
+      have _ := hSE_smooth
+      have _ := hSI_smooth
+      have _ := hSE_increasing
+      have _ := hSI_increasing
+      have _ := hSE_range
+      have _ := hSI_range
+      refine ⟨fun E I k => ⟨?_, ?_⟩, fun x => Iff.rfl, fun _ hκ0 e i => ?_⟩
+      · exact mul_div_cancel₀ _ hτE.ne'
+      · exact mul_div_cancel₀ _ hτI.ne'
+      · subst hκ0
+        simp only [zero_mul, add_zero]⟩
 
 end WantedExt.Biology.WilsonCowanConnectomeWanted
