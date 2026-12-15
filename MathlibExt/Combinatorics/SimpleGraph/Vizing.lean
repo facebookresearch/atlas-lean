@@ -1134,8 +1134,8 @@ vertex) has a proper coloring, that $\deg_G(v) \le |K|$, that $\deg_G(u) \le |K|
 neighbor $u$ of $v$, and that at most one neighbor of $v$ has degree exactly $|K|$ in $G$. Then
 $G$ itself has a proper coloring.
 
-Source: A. Ehrenfeucht, V. Faber and H. A. Kierstead, *A new method of proving theorems on
-chromatic index*, Discrete Math. 52 (1984), 159–164. -/
+Source: [A. Ehrenfeucht, V. Faber and H. A. Kierstead, *A new method of proving theorems on
+chromatic index*][ehrenfeucht1984new]. -/
 theorem exists_isProperSym2Coloring_of_deleteIncidenceSet {V : Type*} [Fintype V]
     {K : Type} [Fintype K] {G : _root_.SimpleGraph V} [DecidableRel G.Adj] (v : V)
     (hc : ∃ c : Sym2 V → K, IsProperSym2Coloring (G.deleteIncidenceSet v) c)
