@@ -1,4 +1,4 @@
 # Thompson Group FAmenable
 
 - [Conjecture](conjecture.md)
-- [Conjecture refuted](conjecture-refuted.md)
+- [Thompson's group F is not amenable (claim)](conjecture-refuted.md)
