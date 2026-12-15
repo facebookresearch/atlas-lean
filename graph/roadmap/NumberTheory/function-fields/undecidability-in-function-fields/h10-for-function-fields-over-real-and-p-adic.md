@@ -22,10 +22,13 @@ In particular, in cases 2 and 3 there is no algorithm that takes a polynomial $F
 ## Proof depends on
 
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
+- [Hilbert's tenth problem for formally real function fields](h10-for-formally-real-function-fields.md)
 
 ## Expansion
 
-In each case the source builds a Diophantine (positive-existentially definable) subset of $A^d$ or $K^d$, with $d = 2$ in cases 1 and 2, carrying a Diophantine ring structure isomorphic to $\mathbb{Z}$; undecidability over $\mathbb{Z}$ then transfers. By enlarging $k$ one may assume in cases 1 and 2 that $V$ is a smooth projective geometrically connected curve. The construction follows Denef's method for $k(t)$ with $k$ real: it uses elliptic curves over $K$ whose groups of points have rank one, obtained as specializations of a family of curves, and the main new input is a theorem describing the parameters with the required behavior: they include every element transcendental over $k$ and, when $k$ is finitely generated over the prime field, a Hilbert subset of $k$. Case 3 adapts the argument of Kim and Roush for $k(t)$ with $k$ $p$-adic, which is the source of the restriction $p \neq 2$. Earlier special cases include Denef's theorem for $k(t)$ with $k$ formally real. A good expansion links pages for Moret-Bailly's specialization theorem for families of elliptic curves, for Denef's method for $k(t)$ with $k$ real, for the Kim–Roush argument over $p$-adic fields, and for the transfer of undecidability along a Diophantine model of $\mathbb{Z}$.
+- Prove that there is a Diophantine ring $\Lambda \subset A^2$ isomorphic to $\mathbb{Z}$, where $A$ is the semilocal ring of a nonempty effective divisor on a curve (Theorem 10.3).
+- Prove that to prove part 1, one may assume $V$ is a smooth projective geometrically connected curve (Introduction).
+- Prove that there is a Diophantine ring $\Lambda \subset K^d$ for some $d$, isomorphic to $\mathbb{Z}$, where $p$ is an odd prime, $k$ is a subfield of a finite extension of $\mathbb{Q}_p$, and $K$ is a finitely generated transcendental extension of $k$ (Theorem 12.1).
 
 ## Sources
 
