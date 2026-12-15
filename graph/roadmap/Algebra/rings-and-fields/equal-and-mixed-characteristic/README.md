@@ -1,32 +1,28 @@
 # Equal and mixed characteristic
 
-The characteristic of a ring and that of its quotients need not agree. For a characteristic-zero ring, the question is whether nonzero integers act as units, allowing rational scalars, or whether some proper quotient has positive characteristic. The distinction between a general quotient and a residue field matters when recording the integer that occurs.
+Let $R$ be a commutative ring with identity. The characteristic of a ring is the nonnegative generator of the kernel of its canonical map from $\mathbb Z$. For a natural number $n$, the mixed-characteristic predicate $M_R(n)$ means that both of the following conditions hold:
 
-## Quotients and residue fields
+- The map $\mathbb Z\to R$ is injective.
+- There is an ideal $I\ne R$ for which the characteristic of $R/I$ is $n$.
+
+The parameter in this predicate is any natural number, not necessarily prime or positive. In particular, at $n=0$ the second condition asks for a characteristic-zero quotient; it does not express a change to positive characteristic. The witness is a proper ideal, not necessarily a maximal one.
+
+## Idea
+
+Characteristic zero in a ring need not pass to every nonzero quotient. Looking at the residue characteristics distinguishes mixed characteristic from admitting rational scalars.
+
+Related reading: [The additive order of one determines the characteristic](../integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md), [A positive characteristic of an integral domain is prime](../integral-domains-and-fields-of-fractions/characteristic-of-an-integral-domain.md), [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md), [Characteristic of the residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/char-p-residue-field-of-nat-cast-mem-max.md), [Residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md).
+
+## Statements
 
 - [Mixed characteristic witnessed by a proper quotient](mixed-characteristic-via-quotients.md)
 - [Testing positive quotient characteristics only at primes](testing-only-prime-characteristics.md)
 - [A prime quotient characteristic can be detected at a maximal ideal](prime-characteristic-at-a-maximal-ideal.md)
-
-## When rational scalars exist
-
 - [Rational scalars are detected by the characteristics of proper quotients](proper-quotients-and-rational-scalars.md)
 - [Positive quotient characteristic obstructs rational scalars](obstruction-to-rational-scalars.md)
-
-## Using characteristic cases
-
 - [Proof by characteristic cases for a commutative ring](cases-for-commutative-rings.md)
 - [Proof by characteristic cases for an integral domain](cases-for-domains.md)
 - [Proof by characteristic cases for a local ring](cases-for-local-rings.md)
-
-## Related results
-
-- [The additive order of one determines the characteristic](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md)
-- [A positive characteristic of an integral domain is prime](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-of-an-integral-domain.md)
-- [Exponential characteristic](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/exponential-characteristic.md)
-- [Quotient ring of a commutative ring by an ideal](../../../RingTheory/commutative-rings/quotient-ring.md)
-- [Characteristic of the residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/char-p-residue-field-of-nat-cast-mem-max.md)
-- [Residue field of a local ring](../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 
 ## Sources
 
