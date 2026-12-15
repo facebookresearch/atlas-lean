@@ -24,9 +24,9 @@ where $dx$ is [Lebesgue measure](../../../../MeasureTheory/lebesgue-measure/lebe
 
 ## Expansion
 
-The source's proof applies the definition of a boundary-coupled weak solution to the test functions $\zeta(t) e^{-\frac12\int_0^x \Xi(s) \, ds} \tilde\varphi(x)$ with $\tilde\varphi$ supported in $(0, 1)$ and concludes with "a standard Galerkin approximation procedure" (p. 496). It rests on results of the source's Section 2 that have no page:
+The source's proof applies the definition of a boundary-coupled weak solution to the test functions $\zeta(t) e^{-\frac12\int_0^x \Xi(s) \, ds} \tilde\varphi(x)$ with $\tilde\varphi$ supported in $(0, 1)$ and concludes with a Galerkin approximation, which it calls standard and does not write out (p. 496). It rests on results of the source's Section 2 that have no page:
 
-1. Proposition 2.4 (p. 493): the initial value problem for the self-adjoint form (2.3) of the equation, with initial measure in $BM_+((0,1))$, has the solution (2.7), $\sum_{j \ge 0} \hat w^0(j) e^{-t\lambda_j} \varphi_j$, unique in $C^\infty(\mathbb R_+; C^\infty([0,1]))$; the source obtains it from M. E. Taylor, *Partial Differential Equations I*, Springer, 1996, "with minor modifications".
+1. Proposition 2.4 (p. 493): the initial value problem for the self-adjoint form (2.3) of the equation, with initial measure in $BM_+((0,1))$, has the solution (2.7), $\sum_{j \ge 0} \hat w^0(j) e^{-t\lambda_j} \varphi_j$, unique in $C^\infty(\mathbb R_+; C^\infty([0,1]))$; the source obtains it by adapting, with small changes, a result of M. E. Taylor, *Partial Differential Equations I*, Springer, 1996.
 2. The spectral facts it uses: the Sturm–Liouville problem above is self-adjoint in $L^2([0, 1], \theta(x) \, dx)$ with a complete set of eigenfunctions (p. 493), it is positive definite (Lemma 2.2, proved in Appendix A.1, p. 500), its eigenvalues satisfy $\lambda_j / j^2 \to K$ (p. 493, citing Coddington and Levinson and Pryce), and $\|\varphi_j\|_\infty \le C_1$ and $\|q_j\|_\infty \le C_2 \lambda_j^{3/4}$ (Lemma 2.3, proved in Appendix A.2, pp. 500–501, after Olver).
 
 A good expansion gives each of these a page of its own from the source, or from the texts it cites.

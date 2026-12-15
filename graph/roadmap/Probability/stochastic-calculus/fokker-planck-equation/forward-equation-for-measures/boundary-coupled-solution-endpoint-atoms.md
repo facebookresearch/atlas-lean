@@ -12,7 +12,7 @@ $$a(t) = a^0 + \Psi(0) \int_0^t q(s, 0) \, ds, \qquad b(t) = b^0 + \Psi(1) \int_
 
 ## Remarks
 
-The source's claims beyond the statement above. "We also have that $a(t)$ and $b(t)$ belong to $C([0,\infty)) \cap C^\infty(\mathbb R_+)$." and "For large time, we have that $\lim_{t\to\infty} q(t,x) = 0$, uniformly, and that $a(t)$ and $b(t)$ are monotonically increasing functions such that $a^\infty := \lim_{t\to\infty} a(t) = \int_0^1 (1 - \psi(x))\, p^0(x) \, dx$ and $b^\infty := \lim_{t\to\infty} b(t) = \int_0^1 \psi(x)\, p^0(x) \, dx$." (Chalub and Souza, Theorem 1.2, p. 491), where $\psi$ satisfies "$F(x)\psi'' + G(x)\psi' = 0$, $\psi(0) = 0$, and $\psi(1) = 1$" ((1.3), p. 490).
+The source's claims beyond the statement above. Chalub and Souza add that $a$ and $b$ are continuous on $[0, \infty)$ and infinitely differentiable on $\mathbb R_+$, and that as $t \to \infty$ the density $q(t, x)$ tends to $0$ uniformly while $a(t)$ and $b(t)$ increase monotonically to the limits $a^\infty = \int_0^1 (1 - \psi(x))\, p^0(x) \, dx$ and $b^\infty = \int_0^1 \psi(x)\, p^0(x) \, dx$ (Theorem 1.2, p. 491), where $\psi$ is the solution of $F\psi'' + G\psi' = 0$ with $\psi(0) = 0$ and $\psi(1) = 1$ ((1.3), p. 490).
 
 ## Depends on
 
@@ -29,8 +29,8 @@ The source's claims beyond the statement above. "We also have that $a(t)$ and $b
 The source's proof (pp. 496–497) substitutes the form of $p(t)$ into the definition of a boundary-coupled weak solution, integrates by parts in $x$, and determines the masses at the endpoints by test functions that vanish at the other endpoint. Three of its steps have no page:
 
 1. The splitting of a Radon measure on $[0, 1]$ into its parts on $\{0\}$, $(0, 1)$ and $\{1\}$, by which the source writes $p^0$ and $p(t)$ (Lemma 4.1 and the text after it, p. 495).
-2. The conclusion, from $-\int_0^\infty a(t)\, \partial_t \varphi(t, 0) \, dt = \int_0^\infty q(t, 0) \Psi(0) \varphi(t, 0) \, dt$ for the test functions that vanish at $x = 1$, that $a(t) - \Psi(0) \int_0^t q(s, 0) \, ds - a^0$ is constant, "everywhere, in as much as the integral is continuous" (p. 497), and the same for $b$.
-3. Integration by parts in $x$ on $[0, 1]$, with its boundary terms ("integrating by parts we obtain that", p. 496). Lead: Mathlib's `intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt` (`Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.lean`), for functions continuous on the closed interval and differentiable inside it.
+2. The conclusion, from $-\int_0^\infty a(t)\, \partial_t \varphi(t, 0) \, dt = \int_0^\infty q(t, 0) \Psi(0) \varphi(t, 0) \, dt$ for the test functions that vanish at $x = 1$, that $a(t) - \Psi(0) \int_0^t q(s, 0) \, ds - a^0$ is constant at every $t$, which the source infers from the continuity of the integral (p. 497), and the same for $b$.
+3. Integration by parts in $x$ on $[0, 1]$, with its boundary terms, by which the source obtains the first identity of its proof (p. 496). Lead: Mathlib's `intervalIntegral.integral_mul_deriv_eq_deriv_mul_of_hasDerivAt` (`Mathlib/MeasureTheory/Integral/IntervalIntegral/IntegrationByParts.lean`), for functions continuous on the closed interval and differentiable inside it.
 
 [Interior regularity of boundary-coupled weak solutions](interior-regularity-of-boundary-coupled-solutions.md) is itself a node to expand. A good expansion gives the three steps pages, from the source or from a text that proves them.
 
