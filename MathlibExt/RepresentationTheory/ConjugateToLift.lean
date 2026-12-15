@@ -22,8 +22,7 @@ import Mathlib.RepresentationTheory.Maschke
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530, §8.6, p. 526.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.6, p. 526)][deligne1974formes].
 -/
 
 @[expose] public section
@@ -41,10 +40,10 @@ reduction of `σ(h)` modulo the maximal ideal of `𝒪`. Suppose that `det(T - �
 for every `h ∈ H`. Then there is `P ∈ GL n 𝒪` such that the reduction of `P σ(h) P⁻¹` is `r(h)` for
 every `h ∈ H`.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, §8.6, p. 526 (states, "par un argument standard", that the identity
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (§8.6,
+p. 526)][deligne1974formes], which states, as the result of a standard argument, that the identity
 representation of the group G_l there, of order prime to l, into GL₂(F_l) is the reduction of a
-representation into GL₂ over the ring of the valuation λ); the source does not state this
+representation into GL₂ over the ring of the valuation λ; the source does not state this
 conjugation statement. -/
 theorem exists_conj_map_eq {𝒪 : Type*} [CommRing 𝒪] [IsLocalRing 𝒪] {H : Type*} [Group H]
     [Finite H] (hH : IsUnit (Nat.card H : IsLocalRing.ResidueField 𝒪))
