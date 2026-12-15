@@ -8,7 +8,7 @@ The page assumes that $\mathcal{L}_{\mathrm{ring}}$-sentences are coded by natur
 
 ## Remarks
 
-The source states this step in its proof of Corollary 1.3: were the theory of $\langle \mathbb{Z}; +, \cdot; 0, 1 \rangle$ decidable, the theory of $\mathcal{N}$ would be decidable, because the natural numbers are exactly the sums of four squares of integers (Section 1.3, p. 9 of the copy read; credited paraphrase). It defines $\mathcal{N}$ as $\langle \mathbb{N}; +, \cdot; 0, 1 \rangle$, an $\mathcal{L}_{\mathrm{ring}}$-structure, at the start of Section 1 (p. 6), and codes formulas by prime factorization in Section 1.2 (p. 7). The page adds the coding assumption above in place of that particular coding, which is computable in both directions, and reads the source's algorithms, Turing machines (Section 1.1, pp. 6–7), as multi-stack machines.
+The source states this step in its proof of Corollary 1.3: were the theory of $\langle \mathbb{Z}; +, \cdot; 0, 1 \rangle$ decidable, the theory of $\mathcal{N}$ would be decidable, because an integer is a natural number exactly when it is a sum of four squares (Section 1.3, p. 9 of the copy read; credited paraphrase). It defines $\mathcal{N}$ as $\langle \mathbb{N}; +, \cdot; 0, 1 \rangle$, an $\mathcal{L}_{\mathrm{ring}}$-structure, at the start of Section 1 (p. 6), and codes formulas by prime factorization in Section 1.2 (p. 7). The page adds the coding assumption above in place of that particular coding, which is computable in both directions, and reads the source's algorithms, Turing machines (Section 1.1, pp. 6–7), as multi-stack machines.
 
 ## Depends on
 
@@ -22,7 +22,7 @@ The source states this step in its proof of Corollary 1.3: were the theory of $\
 
 ## Expansion
 
-The source's proof (p. 9) is one sentence, and two of its steps have no page. A good expansion adds pages, each resting on a source that proves it, for:
+The source's proof (p. 9) is one sentence. A good expansion adds pages, each resting on a source that proves it, for:
 
 - relativization to a defined subset: if an $\mathcal{L}_{\mathrm{ring}}$-formula $S(x)$ defines, in an $\mathcal{L}_{\mathrm{ring}}$-structure, a subset that contains the values of $0$ and $1$ and is closed under $+$ and $\cdot$, and $\varphi^S$ is obtained from $\varphi$ by replacing each subformula $\forall v\, \psi$ by $\forall v\, (S(v) \to \psi)$, then a sentence $\varphi$ holds in the substructure on that subset if and only if $\varphi^S$ holds in the structure; with $S(x)$ saying that $x$ is a sum of four squares, the substructure of $(\mathbb{Z}, +, \cdot, 0, 1)$ is $\mathcal{N}$ by [the four-squares page](natural-numbers-are-sums-of-four-integer-squares.md);
 - the computability of $\varphi \mapsto \varphi^S$ on codes, which with [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) gives the lemma.

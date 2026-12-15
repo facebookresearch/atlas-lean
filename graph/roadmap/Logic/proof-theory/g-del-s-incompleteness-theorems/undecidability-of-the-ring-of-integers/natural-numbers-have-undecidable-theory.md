@@ -25,13 +25,13 @@ The source states the theorem as Theorem 1.1, credited to Gödel and called a we
 
 ## Expansion
 
-The source's sketch (Section 1.3, p. 8) uses steps that no page states. A good expansion adds pages, each resting on a source that proves it, for:
+A good expansion of the source's sketch (Section 1.3, p. 8) adds pages, each resting on a source that proves it, for:
 
 - the computability on codes of the syntactic operations that the sketch applies to a decision machine: recognizing the codes of sentences and of formulas whose only free variable is $v_0$, and sending the code of a formula $\rho(v_0)$ to the code of $\neg \rho(\lceil \rho \rceil)$, so that the two functions of the sketch are computable from the machine;
 - the passage from the [definability of computable relations in the standard model](computable-relations-are-definable-in-the-standard-model.md) to defining formulas for those two functions, through their graphs;
 - the translation of the language of that page, with $0$, ${}'$, $+$, $\times$ and $<$, into $\mathcal{L}_{\mathrm{ring}}$ over $\mathcal{N}$.
 
-For the first step, the graph has pages for one fixed coding of the sentences of a first-order language over a finite alphabet: [the range of the sentence numbering is computable](../../../model-theory/undecidable-theories/computable-pred-range-code-sentence.md), [forming a negation is computable on codes](../../../model-theory/undecidable-theories/computable-negate-code.md) and [decoding the code of a sentence returns it](../../../model-theory/undecidable-theories/decode-sentence-code-sentence.md); none covers the substitution of a numeral or the page's own coding.
+Leads for the first step, for one fixed coding of the sentences of a first-order language over a finite alphabet: [the range of the sentence numbering is computable](../../../model-theory/undecidable-theories/computable-pred-range-code-sentence.md), [forming a negation is computable on codes](../../../model-theory/undecidable-theories/computable-negate-code.md) and [decoding the code of a sentence returns it](../../../model-theory/undecidable-theories/decode-sentence-code-sentence.md).
 
 ## Sources
 
