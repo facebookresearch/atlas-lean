@@ -8,6 +8,7 @@ The adjacent cluster $\mathbf x^{(j)}$ retains every $x_i$ except $x_j$, which i
 
 ## Depends on
 
+- [Transcendence basis](../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/transcendence-basis.md)
 - [Torsion-free abelian group](../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
 
 ## Proof depends on
@@ -16,7 +17,7 @@ None; this page defines the object.
 
 ## Expansion
 
-The coefficient-bearing seed needs the group ring, its fraction field and the cluster as a transcendence basis. The coefficient-free mutation page uses a more specialized seed.
+The coefficient-bearing seed needs the group ring and its fraction field.
 
 ## Related results
 

@@ -4,6 +4,7 @@ For a BFZ seed $\Sigma$ over $D=\mathbb Z[\mathbb P]$, the standard monomials, e
 
 ## Depends on
 
+- [Linearly independent family](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
 - [The lower bound from one-step exchange variables](one-step-lower-bound.md)
 - [Acyclicity of a seed from its exchange matrix](acyclic-seed.md)
 - [Standard monomials in exchange pairs](standard-monomials.md)

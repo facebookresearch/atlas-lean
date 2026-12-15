@@ -1,6 +1,6 @@
 # The two seed bounds agree for a coprime acyclic seed
 
-Let $\Sigma$ be an acyclic BFZ seed over $D=\mathbb Z[\mathbb P]$. Assume that its exchange polynomials $P_1,\ldots,P_n$ are pairwise coprime in $D[x_1,\ldots,x_n]$ (BFZ’s coprime-seed condition). Then the two subalgebras of the ambient field are equal:
+Let $\Sigma$ be an acyclic BFZ seed over $D=\mathbb Z[\mathbb P]$. Assume that its exchange polynomials $P_1,\ldots,P_n$ are pairwise coprime in $D[x_1,\ldots,x_n]$ (BFZ’s coprime-seed condition). This means that for $i\ne j$ every common divisor of $P_i$ and $P_j$ is a unit, of the form $\pm p$ with $p\in\mathbb P$. It does not require the Bézout condition $(P_i,P_j)=D[\mathbf x]$. Then the two subalgebras of the ambient field are equal:
 
 $$L(\Sigma)=U(\Sigma).$$
 
