@@ -24,13 +24,9 @@ There exists a cuspidal automorphic representation $A=\bigotimes'_vA_v$ of $\mat
 - Prove that $L(s,A_v\otimes\chi_v)=1$ for $v\in T$ when $\chi_v$ is sufficiently ramified, where $A_v$ is the local adjoint lift of $\sigma_v$ (used without proof in Gelbart and Jacquet, 1978, §9.5, citing [JPSS], §5.1)
 - Prove that $\varepsilon(s,A_v\otimes\chi_v;\psi_v)=\varepsilon(s,\chi_v;\psi_v)^3$ for $v\in T$ when $\chi_v$ is sufficiently ramified and $\psi_v$ is a nontrivial additive character of $K_v$ (used without proof in Gelbart and Jacquet, 1978, §9.5, citing [JPSS], §5.1)
 - Prove that the character-twist data constructed from $\sigma$ give a realization by slowly increasing smooth functions on $\mathrm{GL}_3(K)Z_3(\mathbb{A}_K)\backslash\mathrm{GL}_3(\mathbb{A}_K)$, where $Z_3$ is the center of $\mathrm{GL}_3$ (used without proof in Gelbart and Jacquet, 1978, §9.2, citing Jacquet, Piatetski-Shapiro and Shalika, Automorphic forms on GL(3), §13)
-- Prove that the representations produced at the finite places where local lifting has not yet been established satisfy the defining local adjoint factor identities for every quasicharacter (not covered in Gelbart and Jacquet, 1978, §9.4)
-- Prove that the converse-theorem realization associated with $\sigma$ can only be the cuspidal alternative (stated without proof in Gelbart and Jacquet, 1978, §9.8)
+- Prove that the representations produced at the finite places where local lifting has not yet been established satisfy the defining local adjoint factor identities for every quasicharacter (Gelbart and Jacquet, 1978, §9.4)
+- Prove that the converse-theorem realization associated with $\sigma$ can only be the cuspidal alternative (Gelbart and Jacquet, 1978, §§9.6–9.8)
 - Prove that comparison of the global functional equations identifies the prescribed local adjoint lift with the local component of the cuspidal representation at every place in $T$ (Gelbart and Jacquet, 1978, §9.8)
-
-## Remarks
-
-This page is not_ready because the supplied passages do not complete the local factor comparison begun in §9.4 or provide the exclusion of the noncuspidal converse-theorem alternatives invoked in §9.8.
 
 ## Sources
 
