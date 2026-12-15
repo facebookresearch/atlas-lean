@@ -10,7 +10,7 @@ An $(M, \varepsilon)$-code for $P_{Y \mid X}$ is an $M$-code $(f, g)$ for $P_{Y 
 
 ## Remarks
 
-The source's claims beyond the statement above. Polyanskiy, Poor and Verdú: "A codebook and a decoder whose average probability of error is smaller than $\epsilon$ are called an $(M, \epsilon)$-code (average probability of error)" (Section II, p. 4 of the copy read).
+The source's claims beyond the statement above. Polyanskiy, Poor and Verdú call a codebook together with a decoder an $(M, \epsilon)$-code for the average probability of error when its average error probability is less than $\epsilon$ (Section II, p. 4 of the copy read).
 
 ## Depends on
 

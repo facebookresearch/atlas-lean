@@ -12,7 +12,7 @@ $$\mathbb P[i(\bar X; Y) > t] \le \exp(-t).$$
 
 ## Remarks
 
-The source's claims beyond the statement above. "This estimate has been used by us several times before. In the hypothesis testing part we used (Corollary 14.12): $Q\big[\log \frac{dP}{dQ} \ge t\big] \le \exp(-t)$" (Remark 18.1, (18.7), p. 353 of the copy read).
+The source's claims beyond the statement above. The book remarks that it has used this estimate several times before, in its part on hypothesis testing in the form $Q\big[\log \frac{dP}{dQ} \ge t\big] \le \exp(-t)$ of Corollary 14.12 (Remark 18.1, (18.7), p. 353 of the copy read).
 
 ## Depends on
 

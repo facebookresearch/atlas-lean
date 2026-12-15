@@ -10,7 +10,7 @@ that is, an $M$-code for $P_{Y \mid X}$ whose average error probability is at mo
 
 ## Remarks
 
-The source's claims beyond the statement above. Polyanskiy, Poor and Verdú: "Theorem 2 (Shannon): For any distribution $P_X$, and any $\beta > 0$, there exists an $(M, \epsilon)$ code (average probability of error) such that $\epsilon \le \frac{M - 1}{\beta} + \mathbb P[i(X; Y) \le \log \beta]$" (Section II-A, p. 5 of the copy read).
+The source's claims beyond the statement above. Polyanskiy, Poor and Verdú state Shannon's bound as their Theorem 2: for every input distribution $P_X$ and every $\beta > 0$ there is an $(M, \epsilon)$-code for the average probability of error with $\epsilon \le \frac{M - 1}{\beta} + \mathbb P[i(X; Y) \le \log \beta]$ (Section II-A, p. 5 of the copy read).
 
 ## Depends on
 
