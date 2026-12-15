@@ -67,6 +67,9 @@ An area is vacuum precisely when it is zero. Both quotients are represented by
 `some` of their real formulas at positive area and by `none` at vacuum; they
 receive no real value there. No balance law is imposed at vacuum.
 
+The hypotheses on `ρ`, `α`, `μ`, `Aᵣ`, `G₀` and `β` are the source's parameter
+ranges and are not used: the formulas define the data for all real parameters.
+
 Source: T. Li and K. Zhao, "Global existence and long-time behavior of entropy
 weak solutions to a quasilinear hyperbolic blood flow model", Networks and
 Heterogeneous Media 6(4) (2011), 625–646,
@@ -74,8 +77,8 @@ https://doi.org/10.3934/nhm.2011.6.625, Section 1, pp. 626–627, systems (1) an
 (2), the tube law, pressure function (3), and definition of vacuum. -/
 noncomputable def one_dimensional_blood_flow_model_with_viscous_damping
     (ρ α μ Aᵣ G₀ β : ℝ)
-    (hρ : 0 < ρ) (hα : 1 ≤ α) (hμ : 0 < μ)
-    (hAᵣ : 0 < Aᵣ) (hG₀ : 0 < G₀) (hβ : 0 < β) :
+    (_hρ : 0 < ρ) (_hα : 1 ≤ α) (_hμ : 0 < μ)
+    (_hAᵣ : 0 < Aᵣ) (_hG₀ : 0 < G₀) (_hβ : 0 < β) :
     { model : ModelData //
       model.pressureCoefficient = β * G₀ / ((β + 2) * ρ * Real.rpow Aᵣ (β / 2)) ∧
       model.pressureExponent = β / 2 + 1 ∧
@@ -101,12 +104,6 @@ noncomputable def one_dimensional_blood_flow_model_with_viscous_damping
             model.dampingQuotient (A x t) (m x t) = some v ∧
             a_t + m_x = 0 ∧
             m_t + α * flux_x + pressure_x = -μ * v } :=
-  have _ := hρ
-  have _ := hα
-  have _ := hμ
-  have _ := hAᵣ
-  have _ := hG₀
-  have _ := hβ
   let coefficient : ℝ := β * G₀ / ((β + 2) * ρ * Real.rpow Aᵣ (β / 2))
   let exponent : ℝ := β / 2 + 1
   let pressure : ℝ≥0 → ℝ := fun a => coefficient * Real.rpow (a : ℝ) exponent
