@@ -6,6 +6,7 @@
 - [Mean-field tails and two-point decay on nonamenable bond graphs, as a statement](critical-mean-field-laws.md)
 - [No infinite critical bond or site cluster on the cubic lattice, as a statement](no-critical-clusters-cubic-lattice.md)
 - [Absence of infinite critical clusters on quasi-transitive bond graphs, as a statement](no-critical-infinite-cluster.md)
+- [Rootwise null events for infinite bond clusters](rootwise-null-events-for-infinite-bond-clusters.md)
 - [Critical two-point boundedness and a coupled nonuniqueness interval, as a statement](operator-threshold-and-simultaneous-nonuniqueness.md)
 
 - [Cubic bond and site percolation and their origin thresholds](cubic-bond-and-site-laws.md)
