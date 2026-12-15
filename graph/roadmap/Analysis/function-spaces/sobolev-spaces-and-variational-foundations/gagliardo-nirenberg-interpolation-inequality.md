@@ -24,10 +24,18 @@ The page assumes $u \in W^{m,r}(\mathbb{R}^n)$ and states only the range $1 \le 
 
 - [Gagliardo–Nirenberg–Sobolev inequality on Euclidean space](gagliardo-nirenberg-sobolev-inequality-rn.md)
 - [Local smooth approximation of Sobolev functions by mollification](friedrichs-mollifier-sobolev-approximation.md)
+- [One-dimensional first-derivative interpolation inequality](one-dimensional-derivative-interpolation-inequality.md)
+- [First-derivative interpolation inequality on $\mathbb{R}^n$](derivative-interpolation-inequality-on-rn.md)
 
 ## Expansion
 
-A complete decomposition requires separate pages for: (1) the one-dimensional ($n = 1$) derivative interpolation inequalities via Taylor expansion and scale optimization; (2) the base first-order case ($j = 0, m = 1$) combining the Gagliardo–Nirenberg–Sobolev inequality on $\mathbb{R}^n$ with Hölder interpolation; (3) induction on derivative order $m$ and intermediate order $j$ via integration by parts and the base cases; and (4) the critical/exceptional endpoint analysis when $m - j - n/r \in \mathbb{N}_0$ ($1 < r < \infty$).
+Prove that (2.2) for every $a$ follows from the extreme values $a = j/m$ and $a = 1$ (stated without proof in Nirenberg, Lecture II).
+
+Prove that the Sobolev case (2.4) holds for $1 < r \le \infty$ with $r \ne n$ (stated without proof in Nirenberg, Lecture II).
+
+Prove that (2.2) holds in exceptional case 2 (stated without proof in Nirenberg, Lecture II).
+
+Prove that the case $a = j/m$ for general $m$ follows from the case $j = 1$, $m = 2$ by induction on $m$ (stated without proof in Nirenberg, Lecture II).
 
 ## Sources
 
