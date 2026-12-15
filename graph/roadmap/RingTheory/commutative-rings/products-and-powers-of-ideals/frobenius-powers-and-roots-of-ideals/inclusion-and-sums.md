@@ -16,10 +16,11 @@ The intersection assertion here is containment; the equality for Frobenius power
 
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
+- [Frobenius power of an ideal](bracket-power.md)
 
 ## Expansion
 
-The remaining proof ingredient is that the Frobenius power of the sum of two ideals is the sum of their Frobenius powers. Leastness then supplies the reverse inclusion in the sum formula.
+- Prove that the [Frobenius power](bracket-power.md) of a sum of two ideals is the sum of their Frobenius powers: $(I+J)^{[q]}=I^{[q]}+J^{[q]}$ for all ideals $I,J$ of $R$ (stated without proof in Blickle, Mustață and Smith (2007), proof of Lemma 2.4).
 
 ## Related results
 
