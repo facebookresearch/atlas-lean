@@ -25,10 +25,11 @@ The conclusion also holds unconditionally: Alpöge, Bhargava, Ho and Shnidman, a
 
 ## Proof depends on
 
-- [Under the 2-parity conjecture the ring of integers of a number field is Diophantine in that of every cyclic extension](integers-diophantine-in-cyclic-extensions-under-2-parity.md)
+- [Hilbert's tenth problem over a ring of integers is undecidable given a rank-one elliptic curve](h10-undecidable-given-a-rank-one-elliptic-curve.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Under the 2-parity conjecture the ring of integers of a number field is Diophantine in that of every cyclic extension](integers-diophantine-in-cyclic-extensions-under-2-parity.md)
 
 ## Expansion
 
