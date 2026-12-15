@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/FiniteSubgraphChromaticGrowthErdosProblem110Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "03d9b36376aa7c60bf21ee08b27d6d566fffca5908f683a87d680a0a65435565", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9dfbfbcbaf991113827b609bdc333cbd3c039714a14e3a6b3ae1a2db1da76958"}
-  ]
-}

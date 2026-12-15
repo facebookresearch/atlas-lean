@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Probability/GaussianMatrixNormMaxColumnAMR27Problem0402Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fb615b967661bbb1ba6e19f58d1d36186773b885a568f50652edc4ebc85b51d7", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bc04a4ae98acad6b25cb7c77eb5af5ab72fa596a14c765acead3584389d266ee"}
-  ]
-}

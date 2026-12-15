@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/PolysizeColoringList.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c2d7e4268acfc773cc4976f91073d11950f9ee6cac710754a57b77ad8ae6eb3e", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #979). Also: Moved from WantedExt/Combinatorics/PolysizeColoringListWanted.lean when the wanted statement was proved, with the same declaration names and statements. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)"}
-  ]
-}

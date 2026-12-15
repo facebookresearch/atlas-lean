@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/MonsterTorsionFreeCentralExtensionKourovka14Problem104Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0135b2f900d60ede700eab471cdf9cd7dacc2122a4500f3063b5c66d4fd63ea4", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #982). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f3eb4c6dd7ad057e3c60687e036bd69a630d0b51f2411affee8871e1220496c4"}
-  ]
-}

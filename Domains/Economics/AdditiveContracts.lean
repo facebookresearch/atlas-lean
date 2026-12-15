@@ -40,7 +40,8 @@ Source: Dütting, Ezra, Feldman and Kesselheim, *Combinatorial Contracts*, arXiv
 
 namespace Domains.Economics.AdditiveContracts
 
-/-- A normalized additive binary technology on `n` elementary actions. -/
+/-- **Normalized additive binary technology on elementary actions.**
+A normalized additive binary technology on `n` elementary actions. -/
 structure Model (n : ℕ) (K : Type*) [Field K] [LinearOrder K] where
   /-- The contribution of each action to the probability of success. -/
   weight : Fin n → K
@@ -66,7 +67,8 @@ def cost (S : Finset (Fin n)) : K := ∑ i ∈ S, M.itemCost i
 /-- A bundle's expected payment less its cost. -/
 def agentUtility (a : K) (S : Finset (Fin n)) : K := a * M.success S - M.cost S
 
-/-- The principal keeps the unpaid fraction of the unit reward for success. -/
+/-- **Principal's profit in the additive contract model.**
+The principal keeps the unpaid fraction of the unit reward for success. -/
 def profit (a : K) (S : Finset (Fin n)) : K := (1 - a) * M.success S
 
 /-- A best response maximizes the agent's utility over every feasible bundle. -/

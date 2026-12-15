@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FreeGroupCharacteristicSimpleQuotientKourovka6Problem45Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b1f71aed4bad51ba70da1ea94c8b7e331a5a306db4dbd39ed167262082b8e3ac", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "502add1fb6297136f33475851e240592d43fb4cc7e2875468f1c20f76e0342fa"}
-  ]
-}

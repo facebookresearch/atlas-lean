@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExtTest/Computability/Complexity/Karp/SubsetSumVerifyTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "30a341043ceea721259b6f723a28040342320bd60c334e050a5a1fdec55c7a39", "rationale": "Check the 33-bit powers-of-two input, rejection when decoding fails, and certificate soundness for masks of arbitrary length.", "upstream_sha256": "af5d63de5e5f04a283cfd3afbc2c594aebf6493cf26eb821fd89a7d4a38f7297"}
-  ]
-}

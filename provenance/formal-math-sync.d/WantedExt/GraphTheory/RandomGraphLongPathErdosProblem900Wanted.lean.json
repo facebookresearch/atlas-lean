@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/RandomGraphLongPathErdosProblem900Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c2c749191b119e57676951782751643deba5113b2c71ff72a2b01f5843db8cc5", "rationale": "ATLAS-side docstring edit not in formal-math: the longPathProportion docstring states the value 0 when there are more edges than vertex pairs (division by zero). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e19d7dc0940d9bc31aebcf0624e799592c7d618e6037f6f84d5d391396e048bb"}
-  ]
-}

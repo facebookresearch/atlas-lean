@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/UnitWeightedZeroSumPrimePowerParity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "24b774c4d2d1317c49a97c00145358a8df228a26b40481dcac60461d1bfffe64", "rationale": "Move and prove unitWeightedZeroSum_of_even_nonDivisible from WantedExt/NumberTheory/UnitWeightedZeroSumConstantsWanted.lean, preserving its statement and docstring. Also: Move and prove `eExtremal_of_unitEquiv_profile` from `WantedExt/NumberTheory/UnitWeightedZeroSumConstantsWanted.lean`, preserving its statement and docstring."}
-  ]
-}

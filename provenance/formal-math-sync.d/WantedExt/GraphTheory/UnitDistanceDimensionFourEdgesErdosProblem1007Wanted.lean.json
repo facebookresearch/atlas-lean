@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/UnitDistanceDimensionFourEdgesErdosProblem1007Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "94524ed262fe775f8cc95b9a7f2b3ebf7b1175ea17749bfffea59e524aa00749", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "77c2d21a969ecc73ebd8461b707e348eaa2c05e44e5d8864ac3bf2c8a217378e"}
-  ]
-}

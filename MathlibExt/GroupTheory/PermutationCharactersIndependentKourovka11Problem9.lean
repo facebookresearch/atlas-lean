@@ -89,9 +89,9 @@ private theorem permChar_eq_of_cyclicClass_eq {G : Type*} [Group G] (H : Subgrou
   change ((MulAction.fixedBy (G ⧸ H) g).ncard : ℚ) = (MulAction.fixedBy (G ⧸ H) h).ncard
   rw [hfixed, ConjAct.smul_def, ← MulAction.smul_fixedBy, Set.ncard_smul_set]
 
-/-- **No insoluble group has independent permutation characters (Kourovka 11.9).** There is no
-finite non-soluble group $G$ such that, choosing a representative $H$ of each conjugacy class of
-subgroups of $G$, the rational-valued permutation characters $1_H^G$ of $G$ on the left cosets of
+/-- **Negation of Kourovka 11.9 on independence of permutation characters, as a statement.** There
+is no finite non-soluble group $G$ such that, choosing a representative $H$ of each conjugacy class
+of subgroups of $G$, the rational-valued permutation characters $1_H^G$ of $G$ on the left cosets of
 these subgroups $H$ are linearly independent over $\mathbb{Q}$.
 
 Brescia, Ingrosso and Trombetti prove that these permutation characters are linearly independent

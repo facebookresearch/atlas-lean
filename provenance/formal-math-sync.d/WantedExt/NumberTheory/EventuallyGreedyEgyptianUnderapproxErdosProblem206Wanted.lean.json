@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/EventuallyGreedyEgyptianUnderapproxErdosProblem206Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5f7a324821ddc8f8fd53b7fd99229441812f25d23e1598fd75b12087ff3996e8", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "9565903ee22c57c0be8ef12d7319e3c3b7951c580fdf7e10210de991c3b2fc0c"}
-  ]
-}

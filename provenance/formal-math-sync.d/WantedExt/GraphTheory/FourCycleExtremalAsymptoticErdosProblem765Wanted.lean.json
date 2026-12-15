@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/FourCycleExtremalAsymptoticErdosProblem765Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1556bf9179f55fb7ac7a66772b1d65fa771b89f20741512b2bcdf40c39c1ae4f", "rationale": "The module comment points to MathlibExt.Combinatorics.SimpleGraph.FourCycleExtremalValues and MathlibExt.Combinatorics.SimpleGraph.FourCycleProjectivePlaneExtremal, which prove the small and projective-plane values of ex(n; C4), instead of WantedExt/Combinatorics/SimpleGraph/FourCycleExtremalValuesWanted.lean, which was retired when they were proved, as a review of #8143 asked. Also: Re-export the moved definition and proved asymptotic formula without changing their names or the shim's other lines. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "7f4abf0380c1d074503d35eb01df4ab823ab578c3e411f66568f1a21bc65e91f"}
-  ]
-}

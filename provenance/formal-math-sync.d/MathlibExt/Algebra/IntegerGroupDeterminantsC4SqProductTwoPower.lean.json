@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqProductTwoPower.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "77c248965f8fe52a32ff7280a3275f140434bbaa10c64af074b6a8e9f3f4dc93", "rationale": "Move and prove Lemma 15 from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean, preserving the declaration name, statement, and docstring. Also: Prove and incorporate Lemma 17 using the existing per-factor valuation cases and the norm-product bound."}
-  ]
-}

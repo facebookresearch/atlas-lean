@@ -308,11 +308,11 @@ private lemma exists_counterexample (m : ℕ) (hm : 1300 ≤ m) :
   exact ⟨H, fun e he => hr e (hH he), hc, hnc,
     (card_le_card hH).trans_lt (coveringEdges_card_lt_choose m hm)⟩
 
-/-- **Alon's refutation of Erdős Problem 832.** There is an integer $r \ge 3$ such that for
+/-- **Negation of Erdős Problem 832, as a statement.** There is an integer $r \ge 3$ such that for
 infinitely many $k$ there are an $n$ and an $r$-uniform hypergraph $H$ on the vertex set
-$\{0, \dots, n-1\}$ with chromatic number $k$ (it is $k$-colorable but not $(k-1)$-colorable)
-that either has fewer than $\binom{(r-1)(k-1)+1}{r}$ edges, or has exactly that many edges but is
-not the complete $r$-uniform hypergraph on any set of $(r-1)(k-1)+1$ of its vertices.
+$\{0, \dots, n-1\}$ with chromatic number $k$ (it is $k$-colorable but not $(k-1)$-colorable) that
+either has fewer than $\binom{(r-1)(k-1)+1}{r}$ edges, or has exactly that many edges but is not the
+complete $r$-uniform hypergraph on any set of $(r-1)(k-1)+1$ of its vertices.
 
 Alon deduced this from an upper bound through Turán numbers: for an absolute constant $C$, every
 $r \ge C$ and every $k \ge Cr$, some $r$-uniform hypergraph with chromatic number at least $k$ has

@@ -151,60 +151,6 @@ variable (ρ : Ren Γ Δ)
 
 end RenameEquations
 
-theorem rename_congr {ρ ρ' : Ren Γ Δ} (h : ∀ {A} (x : Var Γ A), ρ x = ρ' x)
-    (t : Tm Γ A) : rename ρ t = rename ρ' t := by
-  induction t generalizing Δ with
-  | var x => simp [h]
-  | lam body ih =>
-      simp only [rename]
-      congr 1
-      apply ih
-      intro C x
-      cases x with
-      | zero => rfl
-      | succ x => simp [h]
-  | app f a ihf iha => simp [ihf h, iha h]
-  | zero => rfl
-  | succ t ih => simp [ih h]
-  | pred t ih => simp [ih h]
-  | ifz t s₁ s₂ iht ih₁ ih₂ => simp [iht h, ih₁ h, ih₂ h]
-  | fix t ih => simp [ih h]
-
-/-- **Renaming a PCF term by the identity.** For every context $\Gamma$, type $A$ and term $t$ of
-type $A$ in $\Gamma$, renaming $t$ along the identity renaming of $\Gamma$ gives $t$. -/
-@[simp] theorem rename_id (t : Tm Γ A) : rename (Stlc.Var.id : Ren Γ Γ) t = t := by
-  induction t with
-  | var => rfl
-  | lam body ih =>
-      simp only [rename_lam]
-      congr 1
-      rw [rename_congr (ρ' := Stlc.Var.id) (fun x => Stlc.Var.lift_id_apply x)]
-      exact ih
-  | app f a ihf iha => simp [ihf, iha]
-  | zero => rfl
-  | succ t ih => simp [ih]
-  | pred t ih => simp [ih]
-  | ifz t s₁ s₂ iht ih₁ ih₂ => simp [iht, ih₁, ih₂]
-  | fix t ih => simp [ih]
-
-theorem rename_rename (ρ : Ren Γ Δ) (ρ' : Ren Δ Ξ) (t : Tm Γ A) :
-    rename ρ' (rename ρ t) = rename (fun x => ρ' (ρ x)) t := by
-  induction t generalizing Δ Ξ with
-  | var => rfl
-  | lam body ih =>
-      simp only [rename]
-      congr 1
-      rw [ih]
-      apply rename_congr
-      intro C x
-      cases x <;> rfl
-  | app f a ihf iha => simp [ihf, iha]
-  | zero => rfl
-  | succ t ih => simp [ih]
-  | pred t ih => simp [ih]
-  | ifz t s₁ s₂ iht ih₁ ih₂ => simp [iht, ih₁, ih₂]
-  | fix t ih => simp [ih]
-
 end Tm
 
 namespace Sub
@@ -357,6 +303,32 @@ theorem subst_rename (ρ : Ren Γ Δ) (σ : Sub Δ Ξ) (t : Tm Γ A) :
   | pred t ih => simp [ih]
   | ifz t s₁ s₂ iht ih₁ ih₂ => simp [iht, ih₁, ih₂]
   | fix t ih => simp [ih]
+
+/-- **Renaming as substitution.** Renaming a PCF term along a renaming $\rho$ from $\Gamma$ to
+$\Delta$ is the same as applying the substitution that sends each variable $x$ of $\Gamma$ to the
+variable $\rho(x)$ of $\Delta$. -/
+private theorem rename_eq_subst (ρ : Ren Γ Δ) (t : Tm Γ A) :
+    rename ρ t = subst (fun x => .var (ρ x)) t := by
+  simpa only [subst_id, Sub.id] using (subst_rename ρ (Sub.id : Sub Δ Δ) t)
+
+theorem rename_congr {ρ ρ' : Ren Γ Δ} (h : ∀ {A} (x : Var Γ A), ρ x = ρ' x)
+    (t : Tm Γ A) : rename ρ t = rename ρ' t := by
+  rw [rename_eq_subst, rename_eq_subst]
+  exact subst_congr (fun x => by rw [h x]) t
+
+/-- **Renaming a PCF term by the identity.** For every context $\Gamma$, type $A$ and term $t$ of
+type $A$ in $\Gamma$, renaming $t$ along the identity renaming of $\Gamma$ gives $t$. -/
+@[simp] theorem rename_id (t : Tm Γ A) : rename (Stlc.Var.id : Ren Γ Γ) t = t := by
+  rw [rename_eq_subst]
+  exact subst_id t
+
+theorem rename_rename (ρ : Ren Γ Δ) (ρ' : Ren Δ Ξ) (t : Tm Γ A) :
+    rename ρ' (rename ρ t) = rename (fun x => ρ' (ρ x)) t := by
+  rw [rename_eq_subst ρ', subst_rename, rename_eq_subst]
+
+end Tm
+
+namespace Tm
 
 /-- **Renaming after substitution in PCF.** Let $\sigma$ be a substitution from a context $\Gamma$
 to a context $\Delta$ and $\rho$ a renaming from $\Delta$ to a context $\Xi$. For every PCF term

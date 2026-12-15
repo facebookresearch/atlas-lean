@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/IrwinSeriesLeadingLimit.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "6e3a1a18463004aaa2b38caa639a0795fe9a8d8efc88b6ed6f866552d791323e", "rationale": "Move the statement and docstring of the prefix-restricted Irwin sums limit from WantedExt/NumberTheory/Digits/IrwinSeriesMeasuresWanted.lean and prove summability and the logarithmic limit. Also: Use the support reindexing identity to identify the prefix sum with the integral."}
-  ]
-}

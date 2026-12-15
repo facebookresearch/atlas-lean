@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Algebra/ForsgardShapiroParityBoundAMR21Problem0015Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7237b4f93e7f19ce31965d91d66736789464f800abb9bd22bfa65d8c2e1ba086", "rationale": "Move the definitions and refutation to `MathlibExt/Algebra/ForsgardShapiroParityBound.lean` and publicly re-export them under their existing qualified names. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "e369b606eabd69059524132e4eee00de60c75d6cdd281f53f245e9c34f32ea65"}
-  ]
-}

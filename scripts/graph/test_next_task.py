@@ -1,0 +1,308 @@
+"""Tests of scripts/graph/next_task.py, the task picker, on fixture files and a fake GitHub API. No network."""
+
+import contextlib
+import io
+import json
+import os
+import sys
+import tempfile
+import unittest
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+from unittest import mock
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+import next_task  # noqa: E402
+import work_in_progress  # noqa: E402
+import work_tasks  # noqa: E402
+from test_work_in_progress import COMMA_NODE, NODE, T1, T2, T3, T4, FakeGitHub, pr  # noqa: E402
+
+FIXTURES = HERE / "fixtures" / "work"
+NOW = datetime.now(timezone.utc).replace(microsecond=0)
+
+
+def ago(**delta):
+    return work_in_progress.stamp(NOW - timedelta(**delta))
+
+
+def tasks_json():
+    return work_tasks.build(json.loads((FIXTURES / "work-list.json").read_text()),
+                            json.loads((FIXTURES / "graph-tasks.json").read_text()), "c" * 40, ago(hours=6),
+                            NOW - timedelta(minutes=30))
+
+
+def progress_json(*prs, now=NOW):
+    return work_in_progress.index(FakeGitHub(list(prs)), tasks_json(), None, None, None, {"viviencabannes", "akiezun"},
+                            now)
+
+
+class Picker(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.data = Path(self.temp.name)
+        self.calls = []
+        self.answers = {}
+        patches = [mock.patch.object(next_task, "request", self.fake_request),
+                   mock.patch.object(next_task, "RNG", mock.Mock(shuffle=lambda items: None)),
+                   mock.patch.dict(os.environ, {}, clear=True),
+                   mock.patch.object(next_task, "gh_token", lambda user=None: None),
+                   # Equal priorities unless a test gives some: tasks.json's order decides.
+                   mock.patch.object(next_task, "PRIORITIES", self.data / "no-priorities.json")]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+        self.addCleanup(self.temp.cleanup)
+
+    def write(self, progress, tasks=None):
+        (self.data / "tasks.json.gz").write_bytes(work_tasks.dump(tasks or tasks_json()))
+        (self.data / "in-progress.json.gz").write_bytes(work_tasks.dump(progress))
+
+    def fake_request(self, url, token=None, data=None, received=None):
+        self.calls.append((url, token))
+        if url.startswith(next_task.API + "/graphql"):
+            if "viewer" not in self.answers:
+                raise next_task.Failure("unexpected viewer query")
+            login, permission, scopes = self.answers["viewer"]
+            if received is not None:
+                received["x-oauth-scopes"] = scopes
+            return json.dumps({"data": {"viewer": {"login": login}, "repository": {
+                "nameWithOwner": next_task.REPOSITORY, "viewerPermission": permission}}}).encode()
+        if url.startswith(next_task.API + "/search/issues?"):
+            answer = self.answers.get("search")
+            if isinstance(answer, Exception):
+                raise answer
+            return json.dumps(answer).encode()
+        raise AssertionError(f"unexpected request to {url}")
+
+    def pick(self, *args, env=None):
+        os.environ.update(env or {})
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = next_task.main(["--data", str(self.data), "--json", *args])
+        return code, (json.loads(out.getvalue()) if out.getvalue() else None), err.getvalue()
+
+
+class Offline(Picker):
+    def test_no_token_reads_only_the_files_and_picks_statements_first(self):
+        self.write(progress_json(pr(1, body=f"Tasks: {T1}")))
+        code, report, err = self.pick("--type", "formalization", "-n", "1")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.calls, [])
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T2])
+        self.assertEqual(report["next"][0]["lean_targets"], [{"declaration": "Domains.Biology.hardyWeinberg"}])
+        self.assertEqual((report["check"]["status"], report["viewer_login"]), ("no token", None))
+        self.assertIn("tasks.json is 30 min old", err)
+
+    def test_free_skips_live_and_merged_claims_but_not_lapsed_drafts(self):
+        progress = progress_json(pr(1, body=f"Tasks: {T2}"),
+                                 pr(2, body=f"Tasks: {T1}", draft=True, created=ago(days=9)),
+                           pr(3, state="MERGED", merged=ago(hours=1), updated=ago(hours=1), body=f"Tasks: {T3}"))
+        self.write(progress)
+        code, report, _ = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T1, T4])
+
+    def test_priorities_order_each_phase(self):
+        self.write(progress_json())
+        weights = self.data / "priorities.json"
+        weights.write_text(json.dumps({"schema": "atlas-task-priorities/v1", "default": 1,
+                                       "weights": {"Algebra": 3, "Combinatorics/ramsey": 4}}))
+        with mock.patch.object(next_task, "PRIORITIES", weights):
+            code, report, _ = self.pick("--type", "formalization", "-n", "4")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T4, T1, T3, T2])
+        self.assertEqual([row["priority"] for row in report["next"]], [4, 3, 3, 1])
+        code, report, _ = self.pick("--type", "proof", "--domain", "algebra", "-n", "1")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T3])
+
+    def test_random_among_the_top_few(self):
+        self.write(progress_json())
+        with mock.patch.object(next_task, "RNG", mock.Mock(shuffle=lambda items: items.reverse())):
+            code, report, _ = self.pick("--type", "formalization", "-n", "1")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T4])
+
+    def test_one_graph_task_in_four(self):
+        self.write(progress_json())
+        code, report, _ = self.pick()
+        self.assertEqual((report["allocation"]["next_type"], report["next"][0]["claim_target"]), ("graph", NODE))
+        self.write(progress_json(pr(1, body=f"Nodes: {COMMA_NODE}", created=ago(hours=2)),
+                              pr(2, body=f"Tasks: {T1}", created=ago(hours=1))))
+        code, report, _ = self.pick()
+        self.assertEqual((report["allocation"]["feedback"]["balance"], report["allocation"]["next_type"]),
+                         (-2, "formalization"))
+
+    def test_stale_lists_warn_then_stop_new_work(self):
+        self.write(progress_json(now=NOW - timedelta(hours=2)))
+        code, _, err = self.pick()
+        self.assertEqual(code, 0)
+        self.assertIn("more than an hour old", err)
+        self.write(progress_json(pr(1, comments=[("me", ago(hours=1), "x")]), now=NOW - timedelta(hours=7)))
+        code, report, err = self.pick()
+        self.assertEqual((code, report), (1, None))
+        self.assertIn("--allow-stale", err)
+        self.assertEqual(self.pick("--allow-stale")[0], 0)
+
+    def test_a_list_still_being_built_is_said(self):
+        self.write(dict(progress_json(), cursor="Y3Vyc29yOjI="))
+        code, report, err = self.pick()
+        self.assertEqual(code, 0)
+        self.assertIn("still being built", err)
+
+    def test_data_from_an_address_is_tried_twice(self):
+        self.write(progress_json())
+        files = {name: (self.data / name).read_bytes() for name in ("tasks.json.gz", "in-progress.json.gz")}
+        tries = []
+
+        def flaky(url, token=None, data=None, received=None):
+            tries.append(url)
+            if len(tries) == 1:
+                raise next_task.Failure("HTTP 404")
+            return files[url.rsplit("/", 1)[1]]
+        with mock.patch.object(next_task, "request", flaky), mock.patch.object(next_task.time, "sleep"):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual(next_task.main(["--json", "--type", "proof"]), 0)
+        self.assertEqual(tries[0], next_task.RELEASE + "tasks.json.gz")
+        self.assertEqual(len(tries), 3)
+
+    def test_malformed_data_stops(self):
+        self.write({"schema": "atlas-in-progress/v1", "rows": [{"pr": "1"}]})
+        self.assertEqual(self.pick()[0], 1)
+
+
+class Mine(Picker):
+    def progress(self):
+        head = f"{2:040x}"
+        return progress_json(
+            pr(1, author="me", verdicts=[("akiezun", "CHANGES_REQUESTED", ago(hours=1), f"{1:040x}")]),
+            pr(2, author="other", head=head, verdicts=[("me", "CHANGES_REQUESTED", ago(hours=3), "e" * 40)],
+               committed=ago(hours=1), updated=ago(hours=1)),
+            pr(3, author="me", draft=True), pr(4, author="other"))
+
+    def test_mine_lists_only_what_waits_on_the_login(self):
+        self.write(self.progress())
+        code, report, _ = self.pick("--mine", "--login", "me")
+        self.assertEqual([(row["number"], row["role"], row["stage"]) for row in report["next"]],
+                         [(1, "author", "awaiting-author"), (2, "reviewer", "ongoing-review")])
+        self.assertEqual(self.calls, [])
+        code, report, _ = self.pick("--mine", "--login", "nobody")
+        self.assertEqual((report["next"], report["allocation"]["next_type"]), ([], None))
+
+    def test_order_mine_then_review_then_new_work(self):
+        self.write(self.progress())
+        self.answers["viewer"] = ("me", "WRITE", "repo")
+        self.answers["search"] = {"total_count": 0, "incomplete_results": False, "items": []}
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual((report["allocation"]["next_type"], report["viewer_login"]), ("mine", "me"))
+        self.write(progress_json(pr(4, author="other"), pr(5, author="me")))
+        code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertEqual([(row["phase"], row["number"]) for row in report["next"]], [("review", 4)])  # 5 asked, 1 there
+        code, report, err = self.pick("--active-review", "4", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual(report["allocation"]["next_type"], "graph")
+        self.assertEqual(len([u for u, _ in self.calls if "/search/" in u]), 1)
+
+    def test_review_turns_need_verified_write_access_and_say_why_not(self):
+        self.write(progress_json(pr(4, author="other")))
+        self.answers["search"] = {"total_count": 0, "incomplete_results": False, "items": []}
+        for viewer, why in ((("me", "READ", "repo"), "no write access"),
+                            (("me", "WRITE", ""), "no repo or public_repo")):
+            self.answers["viewer"] = viewer
+            code, report, err = self.pick(env={"GH_TOKEN": "t0ken"})
+            self.assertEqual(report["allocation"]["next_type"], "graph")
+            self.assertIn(why, err)
+        del self.answers["viewer"]
+        code, report, err = self.pick(env={"GH_TOKEN": "t0ken"})
+        self.assertIn("review-first: the account could not be read", err)
+        self.assertNotIn("no awaiting-review", err)
+
+
+class Search(Picker):
+    def test_one_search_for_the_chosen_task_drops_it_when_claimed(self):
+        self.write(progress_json())
+        self.answers["viewer"] = ("me", "READ", "repo")
+        self.answers["search"] = {"items": [{"number": 9, "body": f"Some text\nTasks: {T1}"}]}
+        code, report, _ = self.pick("--type", "formalization", "-n", "3", env={"GH_TOKEN": "t0ken"})
+        searches = [url for url, _ in self.calls if "/search/" in url]
+        self.assertEqual(len(searches), 1)
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(searches[0]).query)["q"][0]
+        self.assertEqual(query, f'repo:{next_task.REPOSITORY} is:pr is:open '
+                                f'updated:>={report["data"]["indexed_through"]} "{T1}"')
+        self.assertEqual(report["check"], {"task": T1, "status": "claimed"})
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T2, T3, T4])
+        # A mention outside a claim line, or a claim line in an HTML comment, claims nothing.
+        self.answers["search"] = {"items": [{"number": 9, "body": f"Naming {T1}\n<!--\nTasks: {T1}\n-->"}]}
+        code, report, _ = self.pick("--type", "formalization", "-n", "1", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual((report["check"]["status"], report["next"][0]["claim_target"]), ("free", T1))
+
+    def test_search_results_are_read_in_linear_time(self):
+        for body in ("Tasks:x" + " " * 65000 + "y", "Nodes:" + "\t" * 70000 + "y", "<!--" * 20000):
+            start = next_task.time.monotonic()
+            next_task.claim_ids(body)
+            self.assertLess(next_task.time.monotonic() - start, 1.0)
+        self.assertEqual(next_task.claim_ids(" " * 65536 + f"\nTasks: {T1}") & {T1}, set())
+        self.assertIn(T1, next_task.claim_ids(f"Tasks:  {T1} \n"))
+
+    def test_a_failed_search_still_picks_and_says_so(self):
+        self.write(progress_json())
+        self.answers["viewer"] = ("me", "READ", "repo")
+        self.answers["search"] = next_task.Failure("HTTP 422")
+        code, report, _ = self.pick("--type", "proof", env={"GH_TOKEN": "t0ken"})
+        self.assertEqual((code, report["check"]["status"], report["next"][0]["claim_target"]),
+                         (0, "failed: HTTP 422", T3))
+
+
+class Tokens(unittest.TestCase):
+    def test_the_token_goes_to_the_api_only_and_redirects_drop_it(self):
+        sent = []
+        with mock.patch.object(next_task.OPENER, "open", lambda req, timeout: sent.append(req) or io.BytesIO(b"x")):
+            next_task.request("https://api.github.com/graphql", "t0ken", b"{}")
+            next_task.request("https://github.com/x/releases/download/work-data/in-progress.json.gz", "t0ken")
+        self.assertEqual([req.get_header("Authorization") for req in sent], ["Bearer t0ken", None])
+        handler = next_task.SameOriginRedirects()
+        req = urllib.request.Request("https://api.github.com/x", headers={"Authorization": "Bearer t0ken"})
+        away = handler.redirect_request(req, None, 302, "Found", {}, "https://objects.githubusercontent.com/y")
+        home = handler.redirect_request(req, None, 302, "Found", {}, "https://api.github.com/z")
+        self.assertEqual((away.has_header("Authorization"), home.has_header("Authorization")), (False, True))
+
+    def test_a_named_account_is_used_alone(self):
+        with mock.patch.dict(os.environ, {"ATLAS_GITHUB_LOGIN": "neelsomani", "GH_TOKEN": "other"}, clear=True), \
+                mock.patch.object(next_task, "gh_token", lambda user: f"tok_{user}"):
+            token, named, notes = next_task.github_token()
+        self.assertEqual((token, named), ("tok_neelsomani", "neelsomani"))
+        self.assertIn("GH_TOKEN is not used", notes[0])
+        with mock.patch.dict(os.environ, {"ATLAS_GITHUB_LOGIN": "neelsomani", "GH_TOKEN": "other"}, clear=True), \
+                mock.patch.object(next_task, "gh_token", lambda user: None), \
+                self.assertRaises(next_task.Failure):
+            next_task.github_token()
+        with mock.patch.dict(os.environ, {"ATLAS_GITHUB_LOGIN": "--hostname"}, clear=True), \
+                self.assertRaises(next_task.Failure):
+            next_task.github_token()
+        with mock.patch.dict(os.environ, {"GITHUB_TOKEN": "env"}, clear=True):
+            self.assertEqual(next_task.github_token(), ("env", None, []))
+
+
+class Priorities(unittest.TestCase):
+    def test_load_priorities_and_priority(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "p.json"
+            path.write_text('{"schema": "atlas-task-priorities/v1", "default": 0.5, '
+                            '"weights": {"Algebra": 2, "Algebra/groups": 3}}')
+            weights = next_task.load_priorities(path)
+            self.assertEqual([next_task.priority({"node_id": n}, weights) for n in
+                              ("Algebra/groups/sylow", "Algebra/rings/x", "Biology/x")], [3, 2, 0.5])
+            self.assertEqual(next_task.priority({"node_id": "x"}, None), 1)
+            for text in ('{"schema": "atlas-task-priorities/v1", "default": 1, "default": 2, "weights": {}}',
+                         '{"schema": "atlas-task-priorities/v1", "default": 0, "weights": {}}',
+                         '{"schema": "atlas-task-priorities/v1", "default": 1, "weights": {"A/": 1}}'):
+                path.write_text(text)
+                with self.assertRaises(next_task.Failure):
+                    next_task.load_priorities(path)
+
+    def test_the_checkout_s_priorities_file_is_valid(self):
+        if next_task.PRIORITIES.is_file():
+            next_task.load_priorities(next_task.PRIORITIES)
+
+
+if __name__ == "__main__":
+    unittest.main()

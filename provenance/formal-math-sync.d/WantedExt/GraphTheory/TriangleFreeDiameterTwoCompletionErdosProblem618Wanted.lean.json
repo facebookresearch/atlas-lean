@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/TriangleFreeDiameterTwoCompletionErdosProblem618Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "57c9798aeb203bdeef9c12b4f63cfb22a0cdc963830c2d78252ed6f9ff773336", "rationale": "ATLAS-side docstring edit not in formal-math: the diameterTwoCompletionSubquadratic_holds docstring cites Alon's theorem (Problems and results in Extremal Combinatorics V, preprint, Theorem 3.2; Theorem 1.2 of his note) for 0 < c <= 1/10, not every c in (0, 1/2], takes c = min(eps / 2.5, 1/10) and names the Lean formalization (erdos_618 in plby/lean-proofs, Erdos618.lean, cited at a pinned commit). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c8a8392403bb96baa9884c717665ac0acc8439df2831cc036a7c1c1adca51a70"}
-  ]
-}

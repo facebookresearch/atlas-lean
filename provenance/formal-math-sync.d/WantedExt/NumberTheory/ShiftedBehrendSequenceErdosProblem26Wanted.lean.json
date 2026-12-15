@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ShiftedBehrendSequenceErdosProblem26Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "73668261c1c1208e4810817616988197f845430aee6b9d794daed98a7bac1ac8", "rationale": "Move the proved `existsShiftWithDensityOneMultiples_refuted`, and the definitions it uses, to MathlibExt/NumberTheory/ShiftedBehrendSequenceErdosProblem26Wanted.lean and re-export them here.", "upstream_sha256": "13b97cdf24d17617c7d7343a4ea18c8c9e5b194ed8b13c5a06e5f3814dc0f806"}
-  ]
-}

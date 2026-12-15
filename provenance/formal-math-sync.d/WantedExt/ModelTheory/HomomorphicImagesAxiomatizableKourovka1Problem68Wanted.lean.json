@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/HomomorphicImagesAxiomatizableKourovka1Problem68Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "15f2b1a50a6d68349cffc4311a50f9f470319128285632e56164716dbfd90847", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "87324f9efaf40bbac0d47f591d33adafcfddb272f8ffacd60a46b420e4efc077"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/HallGroupSelfExtensionKourovka12Problem44Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "95209b59e49b5b6d869221a390a24a47202f1e1f9150a9000b086f82d29d9b3b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b551b3c805b21f883e63e3b2dc62cd3ba254c3002f869ee746ba85685de70f69"}
-  ]
-}
