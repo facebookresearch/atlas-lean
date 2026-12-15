@@ -6,6 +6,8 @@ The [Nielsen–Schreier theorem](../../free-groups-and-actions-on-trees/nielsen-
 
 - [Schreier transversal for a subgroup of a free group](schreier-transversal.md)
 - [Every subgroup of a free group has a Schreier transversal](existence-of-a-schreier-transversal.md)
+- [The standard wreath-product embedding](standard-wreath-product-embedding.md)
+- [Coset projections of the standard embedding](coset-projections-of-the-standard-embedding.md)
 - [The free basis associated to a Schreier transversal](explicit-schreier-basis.md)
 - [Schreier generators from a finite right transversal](generation-by-schreier-factors.md)
 - [Counting the generator positions outside the coset tree](count-of-schreier-generator-positions.md)
