@@ -12,8 +12,6 @@ $$
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 - [Uniform distribution on a finite set](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md)
 
-## Proof depends on
-
 ## Expansion
 
 Prove that $\Pr(U\text{ is an identity sequence})\le (2/d)^t$.

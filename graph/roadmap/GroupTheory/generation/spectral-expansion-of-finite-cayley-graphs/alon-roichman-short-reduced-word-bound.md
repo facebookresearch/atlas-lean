@@ -19,8 +19,6 @@ $$
 
 - [Identity probability for a random free word](alon-roichman-free-word-identity-bound.md)
 
-## Expansion
-
 ## Sources
 
 - N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, Random Structures & Algorithms 5(2) (1994), 271–284, Section 2.1, equation (3), in the proof of Lemma 1, [DOI: 10.1002/rsa.3240050203](https://doi.org/10.1002/rsa.3240050203).

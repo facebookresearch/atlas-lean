@@ -13,8 +13,6 @@ $$
 - [Free group](../../free-groups/free-group.md)
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 
-## Proof depends on
-
 ## Expansion
 
 Prove the first-occurrence exposure estimate $2^{\ell(W)}(\ell(W)/(2k))^{\ell(W)/2}$ for words without a singleton in an explicitly defined exposure probability space for the [Alon–Roichman free-word experiment](alon-roichman-free-word-experiment.md), including the bound $\ell(W)/(2k)$ for each repeated-letter exposure and at most $2^{\ell(W)}$ choices of first-occurrence positions.
