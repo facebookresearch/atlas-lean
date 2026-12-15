@@ -26,10 +26,12 @@ $$
 
 ## Expansion
 
-- Prove that if $\rho(G)>\frac{r}{s}$ then there exists $x\in G$ with $[G:\langle x\rangle]<\frac{s}{r}\prod_{i=1}^{k}\frac{p_i+1}{p_i}$, including $n=1$ with empty product (Baniasad Azad and Khosravi, 2022, *A criterion for solvability of a finite group by the sum of element orders*, 2018, Lemma 2.1).
+- Prove that $\psi(C_n)\geq\prod_{i=1}^{k}\frac{p_i}{p_i+1}\,n^2$, the empty product being $1$ when $n=1$ (Baniasad Azad and Khosravi, 2018, proof of Lemma 2.1).
+- Prove that if $\psi(G)>c\,n^2$ for a real number $c$, then some $x\in G$ has order $o(x)>c\,n$ (Baniasad Azad and Khosravi, 2018, proof of Lemma 2.1).
 
 ## Sources
 
 - M. Baniasad Azad and B. Khosravi, *On two conjectures about the sum of element orders*, Canadian Mathematical Bulletin 65 (2022), no. 1, 30–38, [doi:10.4153/S0008439521000047](https://doi.org/10.4153/S0008439521000047), Section 1, Lemma 1.7.
 - Open copy: [arXiv:1905.00815v1](https://arxiv.org/abs/1905.00815v1), Section 1, Lemma 1.7.
 - M. Baniasad Azad and B. Khosravi, *A criterion for solvability of a finite group by the sum of element orders*, Journal of Algebra 516 (2018), 115–124, [doi:10.1016/j.jalgebra.2018.09.009](https://doi.org/10.1016/j.jalgebra.2018.09.009), Lemma 2.1.
+- Open copy of the same paper: [arXiv:1808.00253v1](https://arxiv.org/abs/1808.00253v1), Lemma 2.1 and its proof.

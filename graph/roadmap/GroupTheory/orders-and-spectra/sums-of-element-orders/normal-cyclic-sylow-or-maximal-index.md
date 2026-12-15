@@ -27,7 +27,7 @@ None.
 
 ## Expansion
 
-- Prove that if $[G:\langle x\rangle]<2p$ then $G$ has a normal cyclic Sylow $p$-subgroup or $G$ is solvable with $\langle x\rangle$ maximal of index $p$ or $p+1$ (Herzog, Longobardi and Maj, *An exact upper bound for sums of element orders in non-cyclic finite groups*, 2018, Proposition 2.5).
+- Prove that if $[G:\langle x\rangle]<2p$ then $G$ has a normal cyclic Sylow $p$-subgroup or $G$ is solvable with $\langle x\rangle$ maximal of index $p$ or $p+1$ (used without proof in Baniasad Azad and Khosravi, 2022, Lemma 1.5, citing Herzog, Longobardi and Maj, 2018, Proposition 2.5).
 - Define maximal subgroups of a group (used without definition in Herzog, Longobardi and Maj, 2018, Proposition 2.5).
 
 ## Sources
