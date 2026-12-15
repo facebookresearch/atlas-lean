@@ -12,9 +12,11 @@ the distance from $x$ to the medial axis.
 
 $$d(p, x) \le \varepsilon f(x).$$
 
+If $\Sigma$ is a surface and $f(x_0) = 0$ for some $x_0 \in \Sigma$, then $\Sigma$ has no $\varepsilon$-sample with $\varepsilon < 1$: since $f(x) \le d(x, x_0)$ (Amenta and Bern, Lemma 1), every point $x \ne x_0$ of $\Sigma$ needs a sample point $p \ne x_0$ with $d(p, x_0) \le 2 d(x, x_0)$, and since such points $x$ come arbitrarily close to $x_0$, a finite set cannot supply them all. The theorems that use this page therefore concern surfaces with positive local feature size.
+
 ## Remarks
 
-The source's claims beyond the statement above. Amenta and Bern: "Since LFS(p) is at most the radius of the smaller medial ball, W is also confined between the two tangent balls of radius LFS(p). We call these the tangent balls at p; we shall use the tangent balls to bound the curvature of W in terms of LFS(p)." (Section 5, p. 487.) "Let W be a smooth (twice differentiable) curve embedded in $\mathbb{R}^2$" (Section 3, p. 483.)
+The source's claims beyond the statement above. Amenta and Bern: "Since LFS(p) is at most the radius of the smaller medial ball, W is also confined between the two tangent balls of radius LFS(p). We call these the tangent balls at p; we shall use the tangent balls to bound the curvature of W in terms of LFS(p)." (Section 5, p. 487.) Amenta and Bern write $W$ for the surface and LFS for $f$.
 
 ## Depends on
 
@@ -28,4 +30,4 @@ None.
 ## Sources
 
 - T. K. Dey, "Curve and surface reconstruction", Chapter 35 of *Handbook of Discrete and Computational Geometry*, 3rd edition, J. E. Goodman, J. O'Rourke and C. D. Tóth (editors), CRC Press, 2017; read in the preliminary version dated July 19, 2017, <http://www.csun.edu/~ctoth/Handbook/chap35.pdf>: the glossary entries "Sample", "Medial axis" (p. 915), "Local feature size" and "ε-sample" (p. 916), the glossary entries "Surface", "Smooth Surface" and "Smooth Closed Surface" (p. 921).
-- N. Amenta and M. Bern, "Surface reconstruction by Voronoi filtering", *Discrete & Computational Geometry* 22 (1999), 481–504, <https://doi.org/10.1007/PL00009475>: Definitions 1–3 (medial axis, local feature size and $r$-sample), pp. 485–486; Section 3, p. 483, and Section 5, p. 487.
+- N. Amenta and M. Bern, "Surface reconstruction by Voronoi filtering", *Discrete & Computational Geometry* 22 (1999), 481–504, <https://doi.org/10.1007/PL00009475>: Definitions 1–3 (medial axis, local feature size and $r$-sample), pp. 485–486; Section 5, p. 487, and Lemma 1, read in the authors' version dated August 25, 1998, <http://www.cs.ucdavis.edu/~amenta/pubs/crustTheory.pdf>, p. 7.
