@@ -119431,6 +119431,8 @@
 "MathlibExt.GameTheory.BestReplyAlternative.mixedPayoff": "1c301feb78fbc017",
 "MathlibExt.GameTheory.BestReplyAlternative.mixedPayoff_single": "c4269d690dae29c5",
 "MathlibExt.GameTheory.BestReplyAlternative.sum_mul_mixedPayoff": "8c7ee11bb5c3abac",
+"MathlibExt.GameTheory.BidCreditRevenue.bestCredit": "513f4eb4c8e917bb",
+"MathlibExt.GameTheory.BidCreditRevenue.receipts": "5a16a010bb8e6f34",
 "MathlibExt.GameTheory.BimatrixSymmetrization.symmetrization_isBimatrixNash": "e5de24b778f47132",
 "MathlibExt.GameTheory.BinaryPersuasion.Policy": "4b3c507f5e5da92f",
 "MathlibExt.GameTheory.BinaryPersuasion.Policy.IsDownplay": "63a7b1429f489e87",
