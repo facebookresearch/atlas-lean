@@ -73,11 +73,12 @@ Sources:
 - W. Ballmann, *Basic Differential Geometry: Variational Theory of Geodesics*, lecture notes,
   Universität Bonn (PDF of 15 January 2011),
   <https://people.mpim-bonn.mpg.de/hwbllmnn/archiv/dg4var02.pdf>, First Variation of Energy 3.1
-  and Second Variation of Energy 3.3 (clause 1, for the one-parameter variation
-  $s \mapsto \Gamma_s$; the boundary terms vanish because the variation is proper).
+  (p. 9) and Second Variation of Energy 3.3 (p. 10). The source does not prove clause 1: it
+  states 3.1 and 3.3, for general and two-parameter variations of a geodesic, and leaves their
+  proofs as an exercise (p. 9).
 - U. Lang, *Riemannian and Metric Geometry*, lecture notes, ETH Zürich (preliminary version of
-  January 5, 2026), <https://people.math.ethz.ch/~lang/RG.pdf>, Theorem 3.1 and the proper and
-  normal cases after it (clause 2). -/
+  January 5, 2026), <https://people.math.ethz.ch/~lang/RG.pdf>, Theorem 3.1 (p. 35) and the proper
+  and normal cases after it (clause 2). -/
 theorem_wanted secondVariation_eq_indexForm (I : ModelWithCorners ℝ E H) [I.Boundaryless]
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
     [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
