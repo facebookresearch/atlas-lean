@@ -47,8 +47,9 @@ example : genEigenChain shift 0 2 ![0, 1] ⟨1, by norm_num⟩ = ![0, 1] :=
 
 private def jordan2 : Matrix (Fin 2) (Fin 2) ℚ := !![2, 1; 0, 2]
 
-/-- With a nonzero eigenvalue the shift is exercised: the chain of length two of `!![2, 1; 0, 2]`
-at the eigenvalue `2`, ending at the second basis vector, starts at the first basis vector. -/
+/-- With a nonzero eigenvalue the shift is exercised: the chain of length two of the Jordan
+block `!![2, 1; 0, 2]` at the eigenvalue `2`, ending at the second basis vector, starts at the
+first basis vector. -/
 example : genEigenChain jordan2 2 2 ![0, 1] ⟨0, by norm_num⟩ = ![1, 0] := by
   ext i
   fin_cases i <;>
