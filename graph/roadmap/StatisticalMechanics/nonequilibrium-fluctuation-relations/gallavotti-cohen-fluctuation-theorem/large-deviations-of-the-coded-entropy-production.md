@@ -34,7 +34,7 @@ The source's claims beyond the statement above.
 
 ## Proof depends on
 
-None.
+- [Gärtner–Ellis theorem (differentiable case)](../../../Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md)
 
 ## Sources
 
