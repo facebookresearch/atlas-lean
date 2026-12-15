@@ -30,7 +30,6 @@ Moreover, each of $\alpha_s$ and $\alpha_n$ is a [polynomial](../../../Algebra/p
 - Prove that if the [characteristic polynomial](../characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/characteristic-polynomial.md) of $\alpha$ is a product of linear factors over $k$, then $V$ is the internal direct sum of the primary spaces of $\alpha$ (used without proof in Milne, 1.21).
 - Prove that if the characteristic polynomial of $\alpha$ is a product of linear factors over $k$, then a decomposition of $\alpha$ satisfying conditions 1 to 3 is unique (used without proof in Milne, proof of Proposition 1.22).
 - Prove that, for $k$ perfect, the characteristic polynomial of $\alpha$ is a product of linear factors over some finite Galois extension of $k$ (used without proof in Milne, proof of Proposition 1.22).
-- Prove that $\alpha_s$ and $\alpha_n$ are polynomials in $\alpha$ with coefficients in $k$ (not covered in Milne, proof of Proposition 1.22).
 
 ## Sources
 
