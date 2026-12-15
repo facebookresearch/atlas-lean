@@ -1,6 +1,6 @@
 # Complex-to-species rate matrix of the n-site phosphorylation system
 
-Fix the [n-site phosphorylation network](n-site-phosphorylation-network.md), with positive integer $n$ and strictly positive reaction-rate vector $\kappa$. Use its species order and complex numbering. Let $Y$ be the matrix whose rows are the complex vectors $y_1,\dots,y_{4n+2}$, and let $A_\kappa$ be the complex rate matrix used in the definition of the [Sigma Matrix](../reaction-network-structure/disguised-toric-locus/toric-steady-states/sigma-matrix.md).
+Fix the [n-site phosphorylation network](n-site-phosphorylation-network.md), with positive integer $n$ and strictly positive reaction-rate vector $\kappa$. Use its species order and complex numbering. Let $Y$ be the matrix whose rows are the complex vectors $y_1,\dots,y_{4n+2}$, and let $A_\kappa\in\mathbb{R}^{(4n+2)\times(4n+2)}$ be the complex rate matrix: for $c\neq c'$ its entry $(A_\kappa)_{cc'}$ is the rate of the reaction $y_c\to y_{c'}$ (and $0$ if there is no such reaction), and each diagonal entry is $(A_\kappa)_{cc}=-\sum_{c'\neq c}(A_\kappa)_{cc'}$.
 
 The network's complex-to-species rate matrix is defined by
 
@@ -14,7 +14,6 @@ where $t$ denotes transpose. The rows of $\Sigma_n$ follow the species order, an
 ## Depends on
 
 - [The n-site phosphorylation network](n-site-phosphorylation-network.md)
-- [Sigma Matrix](../reaction-network-structure/disguised-toric-locus/toric-steady-states/sigma-matrix.md)
 
 ## Proof depends on
 

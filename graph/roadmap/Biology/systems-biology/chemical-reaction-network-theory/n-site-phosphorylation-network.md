@@ -44,9 +44,6 @@ Here $y_a$ also denotes the vector of species multiplicities of complex $a$ in t
 ## Depends on
 
 - [Mass-action vector field](../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md)
-- [Mass Action Field](../reaction-network-structure/disguised-toric-locus/toric-steady-states/mass-action-field.md)
-- [State](multisite-phosphorylation/futile-cycle-steady-states/state.md)
-- [Rates](multisite-phosphorylation/futile-cycle-steady-states/rates.md)
 
 ## Proof depends on
 
