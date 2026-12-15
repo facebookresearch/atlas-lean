@@ -22,7 +22,6 @@ for every integer $i$.
 
 ## Expansion
 
-Proof inputs:
 - Prove that a finitely generated module over a Noetherian ring has a resolution by finite free modules, by iterating finite presentations on the kernels (cited in the proof of Stacks Lemma 10.71.9).
 
 ## Sources

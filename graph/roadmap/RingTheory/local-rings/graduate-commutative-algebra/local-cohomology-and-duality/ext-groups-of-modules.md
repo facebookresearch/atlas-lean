@@ -21,7 +21,6 @@ For every integer $i < 0$, set $\operatorname{Ext}^i_R(M,N)=0$.
 
 ## Expansion
 
-Proof inputs:
 - Define free resolutions of an $R$-module and the complex $\operatorname{Hom}_R(F_\bullet, N)$.
 - Prove that every $R$-module has a free resolution and that $\operatorname{Ext}^i_R(M,N)$ does not depend, up to canonical isomorphism, on the chosen resolution (Stacks Section 10.71).
 

@@ -9,12 +9,8 @@ with $IM \ne M$. Then the following three integers are equal:
 
 ## Expansion
 
-Proof inputs:
-- Prove $\operatorname{depth}_I(M)=\operatorname{depth}_{I^n}(M)$ for every integer $n \geq 1$ under the hypotheses above.
 - Prove that $\operatorname{depth}_I(M)$ is finite and, when it is positive, that some nonzerodivisor $f \in I$ on $M$ has $\operatorname{depth}_I(M/fM)=\operatorname{depth}_I(M)-1$ (used in the induction in Stacks Lemma 47.11.1).
 - Prove the long exact sequence of $\operatorname{Ext}$ groups for a short exact sequence of modules.
-- Prove that $\operatorname{Ext}^i_R(N,M)=0$ for $i<\operatorname{depth}_I(M)$ when $N$ is a finitely generated $R$-module annihilated by a power of $I$ (Stacks Lemma 47.11.1).
-- Prove that $H^i_I(M)$ is the colimit of $\operatorname{Ext}^i_R(R/I^n, M)$ and that the map $\operatorname{Ext}^{d}_R(R/I,M)\to H^{d}_I(M)$ is injective for $d=\operatorname{depth}_I(M)$ (Stacks Lemma 47.11.1).
 
 ## Depends on
 

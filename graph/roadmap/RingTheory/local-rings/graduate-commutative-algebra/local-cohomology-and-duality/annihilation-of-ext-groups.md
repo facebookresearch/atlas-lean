@@ -13,7 +13,6 @@ integer $i$.
 
 ## Expansion
 
-Proof inputs:
 - Prove that a map of modules induces maps on $\operatorname{Ext}$ groups independent of the chosen comparison of free resolutions, using homotopy invariance of cohomology (Stacks Section 10.71); apply it to multiplication by $x$ on $M$ or on $N$.
 
 ## Sources
