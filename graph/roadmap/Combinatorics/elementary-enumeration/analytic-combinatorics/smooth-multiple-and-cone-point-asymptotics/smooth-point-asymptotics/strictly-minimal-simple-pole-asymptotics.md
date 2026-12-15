@@ -24,7 +24,7 @@ The source's claims beyond the statement above. "The square-root of the matrix d
 - [Saddle-point form of the local residue integral at a simple pole](saddle-form-of-the-local-residue-integral.md)
 - [Stationarity of the implicit logarithmic phase](stationarity-of-the-implicit-log-phase.md)
 - [Real part of the phase at a strictly minimal point](phase-real-part-at-a-strictly-minimal-point.md)
-- [Gaussian expansion at a complex stationary saddle](complex-stationary-saddle-expansion.md)
+- [Gaussian expansion at a complex stationary saddle](stationary-saddle-gaussian-expansion.md)
 - [Exponential decay against real powers](exponential-decay-against-real-powers.md), for the exponentially small error terms
 
 ## Proof outline

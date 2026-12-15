@@ -22,7 +22,7 @@ Establish the polynomial-in-$\lambda$ amplitude reduction for the local angular 
 ## Proof depends on
 
 - [Normal torus integral at transverse poles](normal-torus-integral-at-transverse-poles.md)
-- [Gaussian expansion at a complex stationary saddle](../smooth-point-asymptotics/complex-stationary-saddle-expansion.md)
+- [Gaussian expansion at a complex stationary saddle](../smooth-point-asymptotics/stationary-saddle-gaussian-expansion.md)
 
 ## Sources
 
