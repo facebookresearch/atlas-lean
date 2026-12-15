@@ -4,5 +4,5 @@ Let $R,S$ be unital semirings whose multiplications need not be associative or c
 
 ## Sources
 
-- Stanley Burris and H. P. Sankappanavar, [*A Course in Universal Algebra*](https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), Millennium Edition, 2012 update, Chapter II, Theorem 6.10, p. 45, and the first paragraph of the proof of Theorem 6.12, p. 46, where a factorization determines the values on all classes. The declaration permits a congruence smaller than the kernel and an arbitrary target map.
+- Stanley Burris and H. P. Sankappanavar, [*A Course in Universal Algebra*](https://www.math.uwaterloo.ca/~snburris/htdocs/UALG/univ-algebra2012.pdf), Millennium Edition, 2012 update, Chapter II, Theorem 6.10, p. 45, and the first paragraph of the proof of Theorem 6.12, p. 46, where a factorization determines the values on all classes. In the formal result the congruence need only lie inside the kernel; surjectivity of $f$ is not a hypothesis.
 - Mathlib, revision `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`: [RingCon.lift_unique](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Congruence/Hom.lean#L190 "RingCon.lift_unique").
