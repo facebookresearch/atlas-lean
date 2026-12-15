@@ -10,7 +10,7 @@ is true at some point of $\mathcal M$, where $\mathsf U$ is the [universal modal
 
 ## Remarks
 
-The source states, in the proof of its Theorem 5.3, right after deriving from (*Func*) that $R_u$ and $R_r$ are functions: "The formula (*Conf*) then guarantees that the functions commute: $R_{u}\circ R_{r} = R_{r}\circ R_{u}$." (Section 5.2, p. 23). The page assumes the functionality as a hypothesis; the source derives it from the (*Func*) conjuncts, as [the functionality conjuncts](functionality-conjuncts-force-functions.md) page states.
+The source's claims beyond the statement above. In the proof of its Theorem 5.3 the source obtains the functionality of $R_u$ and $R_r$, which the page assumes as a hypothesis, from the (*Func*) conjuncts, as [the functionality conjuncts](functionality-conjuncts-force-functions.md) page states, before it draws the commutation from (*Conf*) (Section 5.2, p. 23).
 
 ## Depends on
 

@@ -4,7 +4,7 @@ Let $\mathcal M = (W, (R_i)_i, V)$ be a relational model and $\varphi$ a formula
 
 ## Remarks
 
-The source names the formula the universal modality when it introduces it: "let $\mathsf{U}$ be the universal modality (i.e., $\mathsf{U}\varphi = \varphi\wedge [-\neg\varphi]\bot$)" (Section 2, p. 4). The page reads "the universal modality" as the equivalence above.
+The source's claims beyond the statement above. The source introduces the formula $\mathsf U\varphi = \varphi \wedge [-\neg\varphi]\bot$ under the name universal modality (Section 2, p. 4); the page reads that name as the equivalence above.
 
 ## Depends on
 

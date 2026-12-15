@@ -6,9 +6,7 @@ The page assumes that the proposition letters are $p_0, p_1, \dots$, one for eac
 
 ## Remarks
 
-The source states: "**Theorem 5.3.** *The satisfiability problem for $\mathsf{MLSR}$ with two binary accessibility relations $R_u$ and $R_r$ is undecidable.*" (Section 5.2, p. 23). It does not fix the set of proposition letters or a coding of formulas; the page adds both.
-
-The source's claims beyond the statement above. "The two standard modalities used in this proof can be reduced to one using standard techniques [Kracht and Wolter, 1999], but we forego details here because of the syntactic cost involved in writing the formulas." (p. 24), and "But it will also work with languages that are less expressive than $\mathsf{MLSR}$. In particular, one can replace the universal modality by an extra standard modality that can survey the domain by employing the well-known 'spypoint technique' from hybrid logic." (p. 24). The source gives neither construction.
+The source's claims beyond the statement above. The source remarks that standard techniques, for which it cites Kracht and Wolter (1999), reduce the two standard modalities of its proof to one, and that it omits the details because the formulas would be costly to write out (Section 5.2, p. 24). It adds that the argument also works for languages less expressive than $\mathsf{MLSR}$: an extra standard modality that surveys the domain by the spypoint technique of hybrid logic can take the place of the universal modality (p. 24). The source gives neither construction. It does not fix the set of proposition letters or a coding of formulas; the page adds both.
 
 ## Depends on
 
@@ -27,7 +25,7 @@ The source's claims beyond the statement above. "The two standard modalities use
 
 ## Expansion
 
-The source reduces to satisfiability, through [the satisfiability of the tiling formula](tiling-formula-satisfiable-iff-quadrant-tiling.md), the problem whether a finite set of Wang tiles tiles $\mathbb N \times \mathbb N$, and refers readers to Blackburn, de Rijke and Venema and to Marx "for details" (p. 23). Two steps have no page:
+The source reduces to satisfiability, through [the satisfiability of the tiling formula](tiling-formula-satisfiable-iff-quadrant-tiling.md), the problem whether a finite set of Wang tiles tiles $\mathbb N \times \mathbb N$, and refers readers to Blackburn, de Rijke and Venema and to Marx for the details (p. 23). Two steps have no page:
 
 - The undecidability of that quadrant problem for Wang tiles. The linked [plane tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md) gives it once a page states that a finite set of Wang tiles tiles $\mathbb N \times \mathbb N$ if and only if it tiles $\mathbb Z \times \mathbb Z$, as E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997, Proposition 3.1.3 (p. 89), state for domino systems; the [restriction](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md) and [compactness](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md) pages give the two directions only for regions of $\mathbb Z \times \mathbb Z$, without the passage from a tiling of the quadrant to tilings of centered squares. The page [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md) states undecidability for arbitrary horizontal and vertical matching relations, which give the Wang case only through a computable conversion of such relations into colors.
 - The computability of the map from finite sets of Wang tiles, with colors coded by natural numbers, to the codes of their tiling formulas, with the letter $t_i$ taken as $p_i$, which the source leaves implicit.

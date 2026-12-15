@@ -17,9 +17,7 @@ Here $\top$ is $\neg\bot$, $\alpha \wedge \beta$ abbreviates $\neg(\neg\alpha \v
 
 ## Remarks
 
-The source defines the formula in the proof of its Theorem 5.3: "Let $\mathcal{T}= \{T_1, ..., T_n\}$ be a finite set of tile types. Given a tile type $T_i$, $u(T_i), r(T_i)$, $d(T_i)$ and $l(T_i)$ will represent the colors of the upper, right, lower and left edges of $T_i$, respectively. For each tile type $T_i$, we fix a proposition letter $t_i$ that is going to encode $T_i$." and "The formula $\varphi_\mathcal{T}$ is the conjunction of the following $\mathsf{MLSR}$ formulas. The first three describe the relational structure of a grid, the last three encode the behavior of a tiling of the grid" (Section 5.2, p. 23), followed by the six formulas above.
-
-The source's language (Definition 2.1, p. 4) has neither $\bot$ nor $\top$ as a primitive and does not define $\wedge$ and $\to$; the page adds their readings, the reading of the source's tile types as Wang tiles, the readings of empty conjunctions and disjunctions, the order and bracketing of the conjuncts, and the requirement that the letters $t_i$ be distinct.
+The source's claims beyond the statement above. The source defines the formula in the proof of its Theorem 5.3 and explains that the first three of the six formulas make the two relations form a grid, while the last three express that the tiles cover that grid as a tiling (Section 5.2, p. 23). The source's language (Definition 2.1, p. 4) has neither $\bot$ nor $\top$ as a primitive and does not define $\wedge$ and $\to$; the page adds their readings, the reading of the source's tile types as Wang tiles, the readings of empty conjunctions and disjunctions, the order and bracketing of the conjuncts, and the requirement that the letters $t_i$ be distinct.
 
 ## Depends on
 

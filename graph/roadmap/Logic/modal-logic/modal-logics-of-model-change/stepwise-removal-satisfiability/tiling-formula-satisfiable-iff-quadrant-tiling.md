@@ -8,7 +8,7 @@ $$
 
 ## Remarks
 
-The source states, in the proof of its Theorem 5.3: "We will now define an $\mathsf{MLSR}$ formula $\varphi_\mathcal{T}$ such that the following holds: $\varphi_\mathcal{T}$ is satisfiable if and only if $\mathcal{T}$ tiles the discrete quadrant $\mathbb{N}\times\mathbb{N}$." (Section 5.2, p. 23). It introduces the proof as "a reduction from the tiling problem, a standard technique in modal logic (cf. [Blackburn et al., 2011; Marx, 2006], to which we refer for details)" (p. 23), and its proof places the successors so that "for all $(n,m)\in\mathbb{N}^{2}$, we have $R_{u}(f(n,m), f(n,m+1))$ and $R_{r}(f(n,m), f(n+1,m))$" (p. 24). The page adds the reading of tiling above, which the source does not define, with the matching conditions that (*Vert*) and (*Horiz*) encode in this orientation.
+The source's claims beyond the statement above. The source presents its proof of Theorem 5.3 as a reduction from the tiling problem, which it calls a standard technique in modal logic, and refers to Blackburn et al. (2011) and to Marx (2006) for the details (Section 5.2, p. 23). Its proof places the successors so that, for every $(n, m) \in \mathbb N^2$, the point $f(n, m)$ has $f(n, m+1)$ as an $R_u$-successor and $f(n+1, m)$ as an $R_r$-successor (p. 24). The page adds the reading of tiling above, which the source does not define, with the matching conditions that (*Vert*) and (*Horiz*) encode in this orientation.
 
 ## Depends on
 
