@@ -14,10 +14,12 @@ Since model checking the vectorial atomic μ-calculus over orbit-finite models i
 ## Proof depends on
 
 - [Satisfiability of atomic LTL is undecidable](satisfiability-of-atomic-ltl-is-undecidable.md)
+- [Satisfiability of the Turing-machine atomic LTL formulas reduces to atomic CTL* model checking](atomic-ltl-satisfiability-reduces-to-atomic-ctl-star-model-checking.md)
 
 ## Expansion
 
-For the atomic LTL formula $\varphi$ built from a Turing machine $M$ with states $Q$ and tape alphabet $\Gamma$ in the satisfiability proof, take the orbit-finite equivariant model with states $(\mathbb A \times \Gamma \times (Q \cup \{\mathit{nohead}\})) \cup \{\#\}$, the obvious basic predicates, and transitions in both directions between every two states. Every candidate word model is a path of this model starting at $\#$, so $\exists\varphi$ holds at $\#$ iff $\varphi$ is satisfiable. Since $\varphi$ forces its models to be finitely supported, the choice of path semantics does not matter. A good expansion links a page for the finite presentation of orbit-finite sets by set-builder expressions (Section 3 of the source, (3.1)), which the statement uses for its instances. The proof uses Theorem 9.1 for the formulas its proof builds: that the models of the atomic LTL formula $\varphi$ obtained from $M$ are finitely supported word models over that proof's propositions; a good expansion links a page stating this strengthened form.
+- Prove that the atomic LTL formula $\varphi_M$ of a Turing machine $M$ is satisfiable if and only if $M$ accepts the empty word (Klin and Łełyk, proof of Theorem 9.1).
+- Prove that the orbit-finite presentation of the model $\mathcal K_M$, its state $\$$ and the formula $\exists \varphi_M$ are computable from $M$ (not covered in Klin and Łełyk).
 
 ## Sources
 
