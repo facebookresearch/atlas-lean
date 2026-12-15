@@ -38,7 +38,7 @@ quadratic form of a positive operator on `M`.
 
 @[expose] public section
 
--- The namespace is kept from `WantedExt/Analysis/GleasonWanted.lean`.
+-- The namespace is kept from the wanted statements of Gleason's theorem.
 set_option linter.dupNamespace false
 
 namespace MathlibExt.Analysis.Gleason

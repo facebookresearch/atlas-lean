@@ -52,7 +52,7 @@ on both sides. Gleason's theorem for `ℂᴺ` (`ProjectionPackage.gleason_repres
 
 @[expose] public section
 
--- The declaration names are kept from `WantedExt/Analysis/GleasonWanted.lean`.
+-- The declaration names are kept from the wanted statements they prove.
 set_option linter.dupNamespace false
 
 namespace MathlibExt.Analysis.Gleason

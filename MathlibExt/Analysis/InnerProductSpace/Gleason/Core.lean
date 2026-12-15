@@ -32,7 +32,8 @@ not proved here.
 ## Source
 
 Gleason 1957, *J. Math. Mech.* **6**, 885 (Theorem 2.8, the nonnegative core lemma;
-Theorem 3.1, the theorem); Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.*
+Theorem 3.5, regularity in dimension at least three; Theorem 4.1, the trace representation);
+Cooke, Keane, Moran 1985, *Math. Proc. Cambridge Philos. Soc.*
 **98**, 117 (the elementary proof of the core lemma followed in `Gleason/Sphere.lean` through
 `Gleason/General.lean`).
 -/

@@ -23,14 +23,6 @@ public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.LinearAlgebra.Trace
 
-@[expose] public section
-
--- The declaration names are kept from `WantedExt/Analysis/GleasonWanted.lean`.
-set_option linter.dupNamespace false
-
-namespace MathlibExt.Analysis.GleasonWanted
-namespace Analysis
-
 /-!
 # Definitions for Gleason's theorem
 
@@ -39,6 +31,14 @@ The notions in the statements of Gleason's theorem (`Gleason/Finite.lean`,
 unit sphere of a complex Hilbert space, and the real part of the trace of an operator on a
 finite-dimensional space.
 -/
+
+@[expose] public section
+
+-- The declaration names are kept from the wanted statements these definitions served.
+set_option linter.dupNamespace false
+
+namespace MathlibExt.Analysis.GleasonWanted
+namespace Analysis
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 

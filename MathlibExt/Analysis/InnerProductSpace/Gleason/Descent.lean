@@ -40,8 +40,8 @@ Hermitian matrix on the unit sphere.
 
 ## Source
 
-Gleason 1957, *J. Math. Mech.* **6**, 885, §1 (frame functions and their weights) and the
-end of §3.
+Gleason 1957, *J. Math. Mech.* **6**, 885, §1 (frame functions and their weights) and
+Theorem 4.1 (the trace representation, pp. 892–893).
 -/
 
 @[expose] public section

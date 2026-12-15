@@ -51,7 +51,7 @@ polarization of `q` is a bounded sesquilinear form, and the Riesz representation
 
 @[expose] public section
 
--- The declaration names are kept from `WantedExt/Analysis/GleasonWanted.lean`.
+-- The declaration names are kept from the wanted statements they prove.
 set_option linter.dupNamespace false
 
 namespace MathlibExt.Analysis.Gleason
