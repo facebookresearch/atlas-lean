@@ -37,8 +37,7 @@ private lemma countJoint (S T : Finset ℕ) (h : ∀ p ∈ S, p.Prime) (hTS : T 
 
 /-- **Prime-indicator generating function over a complete period.** Let $S$ be a finite set of
 primes and $Q$ their product. If $w(n)$ counts the members of $S$ dividing $n$, then the sum
-of $(1+X)^{w(n)}$ for $1\le n\le Q$ is the polynomial $\prod_{p\in S}(p+X)$. Dividing by
-$Q$ gives the generating function centered at one for independent Bernoulli parameters $1/p$.
+of $(1+X)^{w(n)}$ for $1\le n\le Q$ is the polynomial $\prod_{p\in S}(p+X)$.
 
 Source: E. Kowalski, [*An introduction to probabilistic number theory*](https://people.math.ethz.ch/~kowalski/probabilistic-number-theory.pdf), 10 May 2021, §1.3, Proposition 1.3.7, p. 12 and §2.3, (2.5)–(2.7), p. 27. The complete-period polynomial is derived here. -/
 public theorem prime_indicator_generating (S : Finset ℕ) (hs : ∀ p ∈ S, p.Prime) :
@@ -66,9 +65,9 @@ public theorem prime_indicator_generating (S : Finset ℕ) (hs : ∀ p ∈ S, p.
 
 /-- **Binomial moments of prime divisibility.** Over a full period, the sum of
 $\binom{w(n)}k$ is the coefficient of $X^k$ in $\prod_{p\in S}(p+X)$, where $w(n)$ counts
-prime divisors drawn from $S$. Multiplication by $k!$ gives the falling-factorial moment sum.
+prime divisors drawn from $S$.
 
-Source: E. Kowalski, [*An introduction to probabilistic number theory*](https://people.math.ethz.ch/~kowalski/probabilistic-number-theory.pdf), 10 May 2021, §2.3, (2.5)–(2.7), p. 27. The coefficient formula is derived here from the full-period Bernoulli model. -/
+Source: E. Kowalski, [*An introduction to probabilistic number theory*](https://people.math.ethz.ch/~kowalski/probabilistic-number-theory.pdf), 10 May 2021, §2.3, (2.5)–(2.7), p. 27. The coefficient formula is derived here from the complete-period polynomial identity. -/
 public theorem prime_indicator_binomial_moments (S : Finset ℕ) (hs : ∀ p ∈ S, p.Prime) (k : ℕ) :
     (∑ n ∈ range (∏ p ∈ S, p), ((S.filter (· ∣ n + 1)).card).choose k) =
       (∏ p ∈ S, ((p : ℕ[X]) + X)).coeff k := by
