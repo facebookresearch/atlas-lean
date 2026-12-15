@@ -116,3 +116,8 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Tensor Contraction Symmetry](sum-symm-mul-antisymm-eq-zero-and-sum-bi.md)
 - [Column–row factorization](exists-eq-mul-of-rank.md)
 - [The unique Frobenius-best Kronecker product can be poor in spectral norm](frobenius-spectral-gap.md)
+- [When the kernel and range are complementary](ker-range-is-compl-tfae.md)
+- [Convergence of preconditioned conjugate gradients](preconditioned-conjugate-gradient.md)
+- [Normalized QR factorization](exists-unique-unitary-mul-upper-triangul.md)
+- [Minimal polynomial criterion for an eigenbasis](exists-eigenbasis-iff-minpoly-eq-prod-x.md)
+- [Dimension criterion for uniqueness of a subspace decomposition](i-sup-indep-iff-finrank-i-sup-eq-sum.md)
