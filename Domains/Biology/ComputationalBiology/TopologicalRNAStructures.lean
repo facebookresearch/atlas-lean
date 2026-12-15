@@ -44,9 +44,11 @@ have length at least `r`. Here:
 
 The chord-diagram series `𝐂_g` and its Harer–Zagier form are
 `MetaMathlibExt.HarerZagier.chordSeries` and `MetaMathlibExt.HarerZagier.chordFormula`. The
-theorems of the source on RNA structures (the genus-`0` functional equation, the closed form of
-`𝐒_g`, the shape decomposition, the singular expansion and the central limit theorem) are stated
-in `WantedExt.Biology.ComputationalBiology.TopologicalRNAStructuresWanted`.
+genus-`0` functional equation of the source is proved in
+`Domains.Biology.ComputationalBiology.TopologicalRNAStructuresGenusZero`; its other theorems on RNA
+structures (the closed form of `𝐒_g`, the shape decomposition, the singular expansion and the
+central limit theorem) are stated in
+`WantedExt.Biology.ComputationalBiology.TopologicalRNAStructuresWanted`.
 
 ## Main results
 
