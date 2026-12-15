@@ -28,8 +28,7 @@ $$f = \frac{g(\omega)}{2\pi}\Bigl[1 + \sum_{n \ge 1}\bigl(\alpha(\omega, t)^n e^
 
 ## Expansion
 
-1. Prove that the analyticity and decay conditions defining the invariant manifold are preserved by Eq. (6) (Section III).
-2. Prove that for the externally driven model, Eq. (13), with a Lorentzian frequency distribution of unit width centered at $\omega_0$, the order parameter on the invariant manifold satisfies Eq. (14), $\dot r+\tfrac12\{(Kr+\Lambda)^*r^2-(Kr+\Lambda)\}+[1+i(\Omega-\omega_0)]r=0$ (Section IV.b).
+1. Prove that with external forcing $\Lambda$ the Ott–Antonsen ansatz remains invariant and closes on the order parameter (Ott and Antonsen 2008, Section IV.b).
 
 ## Sources
 
