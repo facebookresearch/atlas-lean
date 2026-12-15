@@ -36,6 +36,8 @@ strongly in $L^1((0,\theta)\times\mathbb{R}^d_x)$.
 
 ## Depends on
 
+- [Truncated Boltzmann approximations with uniform entropy bounds](diperna-lions-truncated-boltzmann-approximations.md): the kernels $q_n$, collision frequencies $A_n$, and normalized gain and loss terms $Q_n^\pm$
+- [Gérard's Boltzmann collision operator and entropy production](gerard-boltzmann-collision-operator-and-entropy-production.md): the collision frequency $A$ and gain and loss terms $Q^\pm$
 - [Weak $L^1$ compactness of the DiPerna–Lions approximations](diperna-lions-weak-l1-compactness.md): the weakly convergent subsequence
 
 ## Proof depends on
