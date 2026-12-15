@@ -7,3 +7,4 @@
 - [Spectrum bounds over all vectors](self-adjoint-spectrum-subset-icc.md)
 - [Singular sequences and the essential spectrum](mem-essential-spectrum-tfae.md)
 - [Singular sequences and the essential spectrum of a self-adjoint operator](singular-sequences.md)
+- [The spectrum of a self-adjoint operator from its interval projections](the-spectrum-from-projections-of-open-intervals.md)
