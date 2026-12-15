@@ -12,7 +12,7 @@ So to first order both neighbourhood sizes depend only on $n$ and $k$, and shape
 
 ## Remarks
 
-In the source, Section 4 prints, for $T \in UB(n, c)$, "$|N_{NNI}^3(T)| = \frac{4}{3}n^3 - 8n^2 - \frac{70}{3}n + 8cn + 12p_3(T) + 164$, where $p_3(T)$ is the number of internal paths of length three in $T$", proved in its Appendix A. As printed, it fails: see the Expansion.
+In the source, Section 4 states, for $T \in UB(n, c)$, that $|N_{NNI}^3(T)| = \frac{4}{3}n^3 - 8n^2 - \frac{70}{3}n + 8cn + 12p_3(T) + 164$, with $p_3(T)$ counting the length-three internal paths of $T$, proved in its Appendix A. As printed, it fails: see the Expansion.
 
 ## Expansion
 
