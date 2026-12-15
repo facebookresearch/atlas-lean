@@ -5,4 +5,4 @@ Let $\Omega$ carry a σ-algebra $\mathcal A$ and a measure $\mu$, let $\iota$ be
 1. each $f_i$ is strongly measurable for $\mathcal F_i$, and
 2. $\mu[f_j\mid\mathcal F_i]=f_i$ $\mu$-almost everywhere whenever $i\le j$.
 
-Here $\mu[g\mid\mathcal F_i]$ is the conditional expectation of $g$ given $\mathcal F_i$, which is defined to be $0$ when $g$ is not $\mu$-integrable or when the restriction of $\mu$ to $\mathcal F_i$ is not σ-finite.
+Here $\mu[g\mid\mathcal F_i]$ is the conditional expectation of $g$ given $\mathcal F_i$, with Mathlib's conventions: it is $0$ when $g$ is not $\mu$-integrable or when the restriction of $\mu$ to $\mathcal F_i$ is not σ-finite, and otherwise, when $E$ is not complete, it is $0$ (almost everywhere) unless $g$ is $\mathcal F_i$-strongly measurable, in which case it is $g$.
