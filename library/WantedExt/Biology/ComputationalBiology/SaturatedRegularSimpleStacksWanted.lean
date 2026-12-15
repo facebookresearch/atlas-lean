@@ -14,6 +14,7 @@ public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksK
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfEven
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfOdd
 public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksFormula
+public import Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfEven
 
 /-!
 # Enumeration of saturated regular simple stacks
@@ -36,11 +37,12 @@ The theorem `saturatedCount_eq_saturatedFormula` is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksFormula`.
 The theorem `saturatedCount_two_eq_saturatedFormulaTwo` is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksBinomial`.
+The theorem `kSaturatedCount_one_of_even` is
+proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountOneOfEven`.
 
 The statements recorded here:
 
-* `kSaturatedCount_one_of_even`: for every even `n` with $n \ge 2$,
-  $LO_1(n) = \frac{(n-2)(n-4)}{9216}(n^4 + 12n^3 + 68n^2 - 288n - 2304)$ (Corollary 2).
 * `extendedSaturatedCount_eq_extendedFormula`: for natural numbers `n` and `k` with $n \ge 6$
   and $k \ge 3$, $ELO(n, k)$ is the double sum of Theorem 1.
 
@@ -56,17 +58,6 @@ P. Clote, *Combinatorics of saturated secondary structures of RNA*, J. Comput. B
 namespace WantedExt.Biology.ComputationalBiology.SaturatedRegularSimpleStacksWanted
 
 open Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacks
-
-/-- **Number of 1-saturated 2-regular simple stacks on an even number of vertices.** For every
-even natural number `n` with $n \ge 2$, the number of 1-saturated 2-regular simple stacks on $[n]$
-is
-
-$$LO_1(n) = \frac{(n-2)(n-4)}{9216}\,(n^4 + 12n^3 + 68n^2 - 288n - 2304).$$
-
-Source: Guo, Jin, Sun and Weng, arXiv:2112.13087 (2021), Corollary 2, equation (3.7). -/
-public theorem_wanted kSaturatedCount_one_of_even (n : ℕ) (hn : Even n) (h2 : 2 ≤ n) :
-    (kSaturatedCount 1 n : ℚ) = ((n : ℚ) - 2) * ((n : ℚ) - 4) / 9216 *
-      ((n : ℚ) ^ 4 + 12 * (n : ℚ) ^ 3 + 68 * (n : ℚ) ^ 2 - 288 * n - 2304)
 
 /-- **Enumeration of saturated extended 2-regular simple stacks.** For natural numbers
 `n` and `k` with $n \ge 6$ and $k \ge 3$, the number of saturated extended 2-regular simple stacks
