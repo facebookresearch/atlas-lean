@@ -33,8 +33,7 @@ None.
 
 ## Proof depends on
 
-- Lemma 4.1 (Section 4, pp. 450–451).
-- Lemma 4.2 and Corollary 4.1 (Section 4, p. 451).
+None.
 
 ## Expansion
 

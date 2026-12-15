@@ -18,8 +18,6 @@ belongs to $\{0\}\times\mathbb R^2$ for every integer $t\geq 0$?
 ## Proof depends on
 
 - [Strong simulation of Turing machines by sigma-star functions in dimension two](strong-simulation-of-turing-machines-by-sigma-star-functions.md)
-- Lemma 5.1 (Section 5, p. 454), using the construction in the proof of Lemma 4.2 (Section 4, p. 451).
-- Turing machine immortality, Theorem 3.2 (Section 3, p. 449), citing Hooper 1966, pp. 219–234.
 
 ## Expansion
 

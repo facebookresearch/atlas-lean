@@ -21,8 +21,6 @@ The dimension $n$ is part of the input. The map $x \mapsto \mathrm{sat}(Ax)$ is 
 
 - [Strong simulation of Turing machines by sigma-star functions in dimension two](strong-simulation-of-turing-machines-by-sigma-star-functions.md)
 - [The hyperplane trajectory problem for sigma-star functions is undecidable](hyperplane-trajectories-of-sigma-star-functions-undecidable.md)
-- Turing machine immortality, Theorem 3.2 (Section 3, p. 449), citing Hooper 1966, pp. 219–234.
-- Lemmas 6.1–6.3 (Section 6), Lemma 6.4 (pp. 457–458), and the deduction of Theorem 2.1 (pp. 458–459).
 
 ## Expansion
 
