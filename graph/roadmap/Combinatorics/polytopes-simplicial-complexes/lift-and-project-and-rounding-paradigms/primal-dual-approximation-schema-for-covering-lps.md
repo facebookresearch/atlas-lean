@@ -28,11 +28,11 @@ where $\mathrm{OPT}_{\mathrm{LP}}$ and $\mathrm{OPT}_{\mathrm{IP}}$ are the infi
 
 Statement prerequisites:
 
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
 
 Proof prerequisites:
 
-- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/weak-linear-programming-duality.md)
+- [Weak duality for linear programs](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/weak-linear-programming-duality.md)
 
 ## Sources
 
