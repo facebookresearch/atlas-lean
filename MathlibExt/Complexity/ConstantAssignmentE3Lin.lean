@@ -26,8 +26,9 @@ of equations satisfied is the larger of the two right-hand-side counts and is at
 of the total. Equations are counted with their multiplicities.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.3, Example 7.32, p. 188.
-The proof does not require distinct variable indices within a constraint. -/
+May 2021 edition, Example 7.32, p. 188: choosing the better constant assignment satisfies at
+least half of an E3-Lin instance. The exact count with multiplicities, true-on-ties convention
+and repeated indices are handled here. -/
 theorem constant_assignment_e3lin {I V : Type*} [Fintype I] (scope : I → Fin 3 → V)
     (rhs : I → Bool) :
     let sat := fun (v : V → Bool) i => ((v (scope i 0) ^^ v (scope i 1)) ^^ v (scope i 2)) == rhs i
