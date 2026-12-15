@@ -25,7 +25,7 @@ An empty product is one. The last angle, $\theta_{n-1}$, occurs in the map but n
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../change-of-variables-on-an-injective-differentiable-image.md): item 38 identifies the local volume factor as the absolute determinant of the derivative; item 39 displays this factor for the stated angular parametrization.
+- [Chain rule for Jacobian matrices](jacobian-matrix-comp.md): computes the derivative matrix of the coordinate composition.
 
 ## Related topics
 
