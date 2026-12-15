@@ -7,6 +7,7 @@ Transcendental methods for complex algebraic varieties: the complex analytic spa
 - [Algebraic cycles, Lefschetz theorems, and standard conjectures](algebraic-cycles-and-lefschetz/README.md)
 - [Variations of Hodge structure and period maps](variations-of-hodge-structure/README.md)
 - [Mixed Hodge structures and degenerations](mixed-hodge-structures-and-degenerations/README.md)
+- [Logarithmic de Rham complexes and cyclic covers](logarithmic-de-rham-complexes-and-cyclic-covers/README.md)
 - [Limiting Hodge Structures](limiting-hodge-structures/README.md)
 - [Rational Hodge Structures](rational-hodge-structures/README.md)
 - [Real Coefficient Hodge Structures](pure-polarization.md)
