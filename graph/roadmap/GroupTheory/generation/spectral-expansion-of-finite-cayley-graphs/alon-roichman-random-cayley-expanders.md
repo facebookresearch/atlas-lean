@@ -10,6 +10,7 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 
 - [Spectral expander](../../../GraphTheory/graph-families-and-operations/expander-graphs/is-spectral-expander.md)
 - [Finite Cayley graphs are vertex-transitive](../finite-cayley-and-schreier-graphs/cayley-graph-vertex-transitivity.md)
+- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md)
 
 ## Proof depends on
 
@@ -20,7 +21,7 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 
 ## Expansion
 
-- Prove that the statement's model, independent uniform generators and the symmetric Cayley multigraph they span, satisfies the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements and the Cayley graph with unordered edges.
+- Prove that the statement's model, independent uniform generators and the symmetric Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) they span, satisfies the bound of Alon–Roichman, Theorem 1, which is proved for a set of random elements and the Cayley graph with unordered edges.
 - Prove the statement for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$.
 
 ## Sources

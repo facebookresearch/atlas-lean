@@ -35,10 +35,11 @@ $$
 
 - [Alon–Roichman trace-method reduction](alon-roichman-trace-method-reduction.md)
 - [Alon–Roichman closed-walk probability bound](alon-roichman-closed-walk-probability-bound.md)
+- [Multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md)
 
 ## Expansion
 
-Define the Cayley multigraph of a finite group with respect to a list of elements.
+Define the Cayley [multigraph](../../../AlgebraicGeometry/elliptic-curves/isogeny-volcanoes/multigraph.md) of a finite group with respect to a list of elements.
 
 Define the adjacency matrix of a finite multigraph.
 

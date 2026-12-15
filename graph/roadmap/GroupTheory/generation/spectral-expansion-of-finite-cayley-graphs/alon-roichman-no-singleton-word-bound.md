@@ -13,6 +13,10 @@ $$
 - [Free group](../../free-groups/free-group.md)
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Prove that, for a reduced word $W$ with no singleton letter, the probability that $W$ evaluates to $1_G$ is at most $2^{\ell(W)}(\ell(W)/(2k))^{\ell(W)/2}$ (Alon–Roichman, Section 2.1, equation (4)).
