@@ -10,7 +10,7 @@ Let $(\mathcal S,\mathcal C,\mathcal R,\kappa)$ be a [$\kappa$-variable mass-act
 
 ## Expansion
 
-- Prove that $(c^0+S)\cap\mathbb R_{>0}^d$ is forward invariant for the system.
+- Prove that $(c^0+S)\cap\mathbb R_{>0}^d$ is forward invariant for the system (§2.2, paragraph after Definition 2.6).
 
 ## Sources
 

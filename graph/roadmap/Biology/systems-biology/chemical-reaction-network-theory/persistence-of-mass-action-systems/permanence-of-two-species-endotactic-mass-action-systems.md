@@ -21,10 +21,15 @@ A reaction network is endotactic if for every direction $v$ the following holds 
 
 ## Expansion
 
-1. Define the polygon boundary $\mathcal P(\alpha)$ of the source's Section 5, for $\alpha$ in the source's interval $(0,\alpha_0)$, by its conditions (P1)–(P5) and (P*).
+1. Define the polygon boundary $\mathcal P(\alpha)$, for $\alpha\in(0,\alpha_0)$, by conditions (P1)–(P5) and (P*) (§5).
 2. Prove that $\mathcal P(\alpha)$ exists and is the boundary of a convex polygon, that it varies continuously with $\alpha$, and that the convex hulls $\operatorname{conv}(\mathcal P(\alpha))$ decrease in $\alpha$ and cover $\mathbb R^2_{>0}$ (Section 5, equation (5.1)).
-3. Prove the uniform positive directional estimate on a compact region of $\mathbb R^2_{>0}$ that the proof of Theorem 6.4 obtains by modifying the [dominant source-monomial directional estimate](dominant-source-monomial-directional-estimate.md) (Section 6.2).
-4. Define the subgradient and strict continuity, and prove the generalized mean value theorem and the chain rule used in the proof of Theorem 6.4: R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Grundlehren der mathematischen Wissenschaften 317, Springer, 1998, Definitions 8.3 and 9.1 and Theorems 10.48 and 10.6.
+3. Let $\Phi(x,y)=\alpha$ for $(x,y)\in\mathcal P(\alpha)$, and let $\Phi_1,\Phi_2$ be the smooth functions that define $\Phi$ on the two sides of a fractional index curve. Prove that for every compact set $K\subset\mathbb R^2_{>0}$ there is $\zeta>0$ such that $\nabla\Phi_1(c(t))\cdot\dot c(t)>\zeta$ and $\nabla\Phi_2(c(t))\cdot\dot c(t)>\zeta$ whenever $c(t)\in K$ (§6.2, proof of Theorem 6.4).
+4. Define the subgradient (Rockafellar and Wets, Definition 8.3).
+5. Define strict continuity (Rockafellar and Wets, Definition 9.1).
+6. Prove the generalized mean value theorem for strictly continuous functions (Rockafellar and Wets, Theorem 10.48).
+7. Prove the chain rule for subgradients (Rockafellar and Wets, Theorem 10.6).
+
 ## Sources
 
 - G. Craciun, F. Nazarov and C. Pantea, Persistence and permanence of mass-action and power-law dynamical systems, SIAM J. Appl. Math. 73 (2013), 305–329, Theorem 6.4. <https://arxiv.org/abs/1010.3050>
+- R. T. Rockafellar and R. J.-B. Wets, *Variational Analysis*, Grundlehren der mathematischen Wissenschaften 317, Springer, 1998, Definitions 8.3 and 9.1, Theorems 10.6 and 10.48.
