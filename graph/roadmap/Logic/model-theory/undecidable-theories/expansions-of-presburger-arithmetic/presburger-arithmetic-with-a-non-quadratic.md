@@ -17,7 +17,9 @@ Here $\alpha$ is fixed, given by its defining polynomial over $\mathbb Z$ and an
 
 ## Expansion
 
-If the degree of $\alpha$ over $\mathbb Q$ is at least three, then $1, \alpha, \alpha^2$ are linearly independent over $\mathbb Q$, and $\mathbb Q(\alpha, \alpha^2) = \mathbb Q(\alpha)$. Applying the theorem for two independent scalars with $\beta = \alpha^2$, and clearing denominators so that all coefficients lie in $\mathbb Z[\alpha]$, gives the result. Undecidability of $\alpha$-PA for non-quadratic algebraic irrational $\alpha$ can also be obtained from a careful analysis of the proof (not the statement) that the theory of $(\mathbb R, <, +, \mathbb Z, x \mapsto \alpha x)$ is undecidable (Hieronymi and Tychonievich; Section 1.2 of the source), without an explicit quantifier-alternation bound from that argument; Theorem 1.5 supplies the bound of four blocks.
+- Prove that if $\alpha$ is a real algebraic irrational of degree $d \ge 3$ over $\mathbb{Q}$, then $1, \alpha, \alpha^2$ are [linearly independent](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) over $\mathbb{Q}$ (stated without proof in Hieronymi, Nguyen, and Pak 2021, arXiv:1805.03624v7, Section 7, p. 4:25).
+- Prove that for any real number $\alpha$, $\mathbb{Q}(\alpha, \alpha^2) = \mathbb{Q}(\alpha)$ (stated without proof in Hieronymi, Nguyen, and Pak 2021, arXiv:1805.03624v7, Section 7, p. 4:25).
+- Prove that clearing denominators converts any sentence of Presburger arithmetic with scalars in $\mathbb{Q}(\alpha)$ into an equivalent sentence whose coefficients are integer combinations of $1, \alpha, \ldots, \alpha^{d-1}$, with the same quantifier blocks and the same number of variables in each (stated without proof in Hieronymi, Nguyen, and Pak 2021, arXiv:1805.03624v7, Section 7, p. 4:25).
 
 ## Sources
 
