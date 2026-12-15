@@ -18,10 +18,9 @@ public import Mathlib.Data.ZMod.Defs
 
 import Mathlib.Data.List.OfFn
 import Mathlib.Data.List.Pairwise
-import Mathlib.Data.Nat.Choose.Lucas
 import Mathlib.Logic.Equiv.Bool
 import Mathlib.Tactic.Linarith
-import all MathlibExt.NumberTheory.GlaisherOddBinomialCount
+import MathlibExt.NumberTheory.GlaisherOddBinomialCount
 
 /-!
 # Binary Ulam words

@@ -10,7 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Words.UlamWords
 import all MathlibExt.Combinatorics.Words.UlamWords
-import all MathlibExt.NumberTheory.GlaisherOddBinomialCount
+import MathlibExt.NumberTheory.GlaisherOddBinomialCount
 
 /-!
 # Ulam words and the discrete Sierpiński triangle
