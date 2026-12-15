@@ -4,7 +4,7 @@ A [succinct game](succinct-game.md) $G = (I, T, U)$ is *of polynomial type* if t
 
 ## Remarks
 
-Papadimitriou and Roughgarden write: "If $n$ and the $t_p$'s are polynomially bounded in $|z|$, the game is said to be *of polynomial type*." (§2, p. 14:7). Jiang and Leyton-Brown state the property for game representations: "*polynomial type*: for all instances of the game representation, the number of players and the number of pure strategies for each player are bounded by polynomials in the size of the game instance." (§2, p. 7 of the authors' copy).
+Jiang and Leyton-Brown state the property for game representations: in every instance, both the count of players and each player's count of pure strategies are at most polynomial in the instance's size (§2, p. 7 of the authors' copy).
 
 ## Depends on
 
