@@ -53,8 +53,8 @@ open Matrix
 
 /-- `MemLp` of a coordinate of `A *ᵥ ε`, from `MemLp` of each error coordinate. -/
 private theorem memLp_mulVec_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
-    [DecidableEq k] {ε : Ω → m → ℝ} (hL2 : ∀ i, MemLp (fun ω => ε ω i) 2 μ)
+    {m k : Type*} [Fintype m]
+    {ε : Ω → m → ℝ} (hL2 : ∀ i, MemLp (fun ω => ε ω i) 2 μ)
     (A : Matrix k m ℝ) (a : k) :
     MemLp (fun ω => (A *ᵥ ε ω) a) 2 μ := by
   have h_each : ∀ i : m, MemLp (fun ω => A a i * ε ω i) 2 μ := by
@@ -72,8 +72,8 @@ private theorem memLp_mulVec_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measu
 /-- Integrability of a coordinate of `A *ᵥ (c + ε)`, from integrability of each
 error coordinate. The constant vector `c` is typically `X *ᵥ β`. -/
 private theorem integrable_mulVec_apply {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {m k : Type*} [Fintype m] [DecidableEq m] [Fintype k]
-    [DecidableEq k] {ε : Ω → m → ℝ} (hint : ∀ i, Integrable (fun ω => ε ω i) μ)
+    [IsProbabilityMeasure μ] {m k : Type*} [Fintype m]
+    {ε : Ω → m → ℝ} (hint : ∀ i, Integrable (fun ω => ε ω i) μ)
     (A : Matrix k m ℝ) (a : k) (c : m → ℝ) :
     Integrable (fun ω => (A *ᵥ (c + ε ω)) a) μ := by
   have h_each : ∀ i : m, Integrable (fun ω => A a i * (c i + ε ω i)) μ := by

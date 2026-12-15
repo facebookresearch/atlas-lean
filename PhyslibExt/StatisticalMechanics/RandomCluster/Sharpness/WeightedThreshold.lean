@@ -669,7 +669,7 @@ lemma weightedThresholdLogRatio_isCobounded
     (Real.log_le_log hc hsig))
 
 lemma weightedThresholdSet_mem_of_selectedPhaseSum_pos
-    (d : Nat) {P : Type*} [Fintype P] [Nonempty P]
+    (d : Nat) {P : Type*} [Fintype P]
     (phaseJ : P -> Sym2 (Site d) -> Real)
     (hJ : forall a e, 0 < phaseJ a e)
     (Jmin Jmax q beta0 beta : Real) (hJmin : 0 < Jmin)
