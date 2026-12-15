@@ -209,8 +209,8 @@ Source: E. A. Carlen and E. H. Lieb, *Short proofs of theorems of Mirsky and Hor
 and eigenvalues of matrices*, Electronic Journal of Linear Algebra 18 (2009), 438–441,
 doi:10.13001/1081-3810.1323, Horn's theorem and (1.1), p. 1, and proof on pp. 2–3 of
 arXiv:0904.0734v3 (https://arxiv.org/pdf/0904.0734v3), for orthogonal conjugation of the
-diagonal eigenvalue matrix using the largest-$k$ sum criterion in positive order. The subset-sum
-formulation and the empty case are derived here. -/
+diagonal eigenvalue matrix using sums of the largest entries at each cardinality. The
+subset-sum formulation and the empty case are derived here. -/
 theorem exists_orthogonal_diagonal_of_majorization {ι : Type*} [Fintype ι] [DecidableEq ι]
     (x d : ι → ℝ) (ht : ∑ i, d i = ∑ i, x i)
     (hs : ∀ s : Finset ι, ∃ t : Finset ι, t.card = s.card ∧ ∑ i ∈ s, d i ≤ ∑ i ∈ t, x i) :
@@ -261,14 +261,15 @@ theorem exists_orthogonal_diagonal_of_majorization {ι : Type*} [Fintype ι] [De
 /-- **The real Schur–Horn converse for symmetric matrices.**
 For a real symmetric matrix $A$, every real list $d$ majorized by its eigenvalues occurs,
 in the prescribed coordinate order, as the diagonal of $Q^{\mathsf T} A Q$ for a single
-real orthogonal $Q$. Majorization means that the totals agree and every $k$-entry sum of
-$d$ is bounded by some $k$-entry eigenvalue sum, with eigenvalues counted with multiplicity.
+real orthogonal $Q$. Majorization means that the totals agree and, for each cardinality $k$ from
+zero to the number of rows of $A$, every sum of $k$ entries of $d$ is bounded by some sum of $k$
+eigenvalues, counted with multiplicity.
 
 Source: E. A. Carlen and E. H. Lieb, *Short proofs of theorems of Mirsky and Horn on diagonals
 and eigenvalues of matrices*, Electronic Journal of Linear Algebra 18 (2009), 438–441,
 doi:10.13001/1081-3810.1323, Horn's theorem and (1.1), p. 1, and proof on pp. 2–3 of
 arXiv:0904.0734v3 (https://arxiv.org/pdf/0904.0734v3), for orthogonal conjugation of the
-diagonal eigenvalue matrix in positive order. The transfer to a given symmetric matrix, the
+diagonal eigenvalue matrix. The transfer to a given symmetric matrix, the
 subset-sum formulation and the empty case are derived here. -/
 theorem IsHermitian.exists_orthogonal_conj_diagonal_of_majorization {ι : Type*} [Fintype ι]
     [DecidableEq ι] {A : Matrix ι ι ℝ} (hA : A.IsHermitian) (d : ι → ℝ)

@@ -147,7 +147,7 @@ $p,q\in[0,1/2]$ and $0<\tau<1$ with $h(p)\le\tau$ and $h(q)\le\tau$, and let
 $s=p(1-q)+q(1-p)$, the probability that the XOR of two independent bits with success
 probabilities $p$ and $q$ equals $1$. Then $h(s)\ge(1-9/\log_2(1/\tau))(h(p)+h(q))$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
+Source: For the entropy inequality, see V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §16.5.2, Lemma 16.5.10(3), p. 331; §16.6.2, pp. 340–341.
 Part (3) gives this bound, with the same constant $9$, under the further assumptions $p<q$ and

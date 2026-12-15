@@ -19,7 +19,7 @@ The source's claims beyond the statement above. Its proof takes the grammar $G$ 
 
 - [From unary conjunctive grammars to future TEL◯-TBoxes](unary-conjunctive-grammar-to-future-tbox.md)
 - [Entailment in TEL◯ coincides with derivability](entailment-iff-derivable.md)
-- [Mem language powers Of Four Grammar iff](../../../../../TheoryOfComputation/context-free-languages/conjunctive-grammars-over-a-unary-alphabet/mem-language-powers-of-four-grammar-iff.md)
+- [Mem language powers Of Four Grammar iff](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/mem-language-powers-of-four-grammar-iff.md)
 
 ## Sources
 
