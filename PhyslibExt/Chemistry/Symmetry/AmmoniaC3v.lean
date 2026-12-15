@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import PhyslibExt.Chemistry.Symmetry.GroupRepresentations
+public import MathlibExt.RepresentationTheory.PermutationFinThree
 public import Mathlib.LinearAlgebra.Isomorphisms
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 
@@ -21,8 +22,10 @@ vectors. The hydrogen triangle is equilateral, and coordinate permutations reali
 its C3v symmetry. This exact symmetry-class model does not specify ammonia's
 experimental equilibrium angle or vibrational frequencies.
 
-The six strain coordinates are the diagonal and symmetric off-diagonal entries of
-the matrix of hydrogen displacements relative to nitrogen. Their kernel is exactly
+Writing `M_ij` for coordinate `i` of hydrogen `j`'s displacement relative to nitrogen,
+the strain triples are `(M₀₀, M₁₁, M₂₂)` and
+`(M₁₂ + M₂₁, M₀₂ + M₂₀, M₀₁ + M₁₀)`. The second triple is twice the
+off-diagonal part of `(M + Mᵀ)/2`, indexed by the omitted axis. Their kernel is exactly
 the rigid translations and rotations in the existing `InternalModeSpace` quotient.
 The diagonal and off-diagonal triples each carry the same Cartesian permutation
 representation. The statements allow arbitrary real mass parameters; positive
@@ -66,7 +69,10 @@ def positions : Fin 4 → Fin 3 → ℝ :=
 def relativeMatrix (u : Fin 4 → Fin 3 → ℝ) : Matrix (Fin 3) (Fin 3) ℝ :=
   fun i j => u j.succ i - u 0 i
 
-/-- Diagonal strain followed by the off-diagonal strain indexed by the omitted axis. -/
+/-- The strain triples `(M₀₀, M₁₁, M₂₂)` and
+`(M₁₂ + M₂₁, M₀₂ + M₂₀, M₀₁ + M₁₀)`, concatenated in this order, where
+`M_ij` is coordinate `i` of hydrogen `j`'s displacement relative to nitrogen.
+The second triple is twice the symmetric off-diagonal part, indexed by omitted axis. -/
 def strainMap : (Fin 4 → Fin 3 → ℝ) →ₗ[ℝ] (Fin 6 → ℝ) where
   toFun u := ![relativeMatrix u 0 0, relativeMatrix u 1 1, relativeMatrix u 2 2,
     relativeMatrix u 1 2 + relativeMatrix u 2 1,
@@ -255,16 +261,18 @@ def internalRepresentation (mN mH : ℝ) :
   internalModeRepresentation cartesianAction nuclearAction (masses mN mH) positions
     (symmetry_compatible mN mH)
 
-/-- The real Cartesian representation of this concrete point group. -/
-def cartesianRepresentation : Representation ℝ (Equiv.Perm (Fin 3)) (Fin 3 → ℝ) where
-  toFun g := Matrix.toLin' (cartesianAction g : Matrix (Fin 3) (Fin 3) ℝ)
-  map_one' := by simp; rfl
-  map_mul' g h := by simp [Matrix.toLin'_mul]; rfl
+/-- The real Cartesian action of this molecular point group is the generic
+permutation representation `ρ(g)v = v ∘ g.symm` of `Equiv.Perm (Fin 3)`. -/
+abbrev cartesianRepresentation : Representation ℝ (Equiv.Perm (Fin 3)) (Fin 3 → ℝ) :=
+  MathlibExt.RepresentationTheory.PermutationFinThree.permutationRepresentation
+
+/-- The molecular Cartesian representation equals the generic real permutation action. -/
+lemma cartesianRepresentation_eq : cartesianRepresentation =
+    MathlibExt.RepresentationTheory.PermutationFinThree.permutationRepresentation := rfl
 
 /-- The real Cartesian representation acts by the inverse coordinate permutation. -/
 lemma cartesianRepresentation_apply (g : Equiv.Perm (Fin 3)) (v : Fin 3 → ℝ) :
-    cartesianRepresentation g v = v ∘ g.symm :=
-  (Matrix.toLin'_apply _ _).trans (cartesianAction_mulVec g v)
+    cartesianRepresentation g v = v ∘ g.symm := rfl
 
 /-- Coordinates identify the underlying internal-mode space with two Cartesian triples. -/
 def internalCartesianEquiv (mN mH : ℝ) :
@@ -320,7 +328,9 @@ lemma strain_displacement_equivariant (g : Equiv.Perm (Fin 3)) (u : Fin 4 → Fi
 `g` and internal displacement class `v`, the quotient by rigid translations and
 rotations at nitrogen `0` and hydrogen positions `e₀,e₁,e₂` is carried by
 `internalCartesianEquiv` to two triples acted on by `w ↦ w ∘ g.symm`. The two triples
-are the diagonal and symmetric off-diagonal relative-displacement strains.
+are `(M₀₀, M₁₁, M₂₂)` and `(M₁₂ + M₂₁, M₀₂ + M₂₀, M₀₁ + M₁₀)`,
+where `M_ij` is coordinate `i` of hydrogen `j`'s displacement relative to nitrogen.
+The second triple is twice the off-diagonal part of `(M + Mᵀ)/2`, indexed by omitted axis.
 
 Source: [Purdue University, *Vibrational Modes of Ammonia*][purdue-ammonia-vibrations]
 illustrates the molecular symmetry labels. The exact equivariant quotient construction

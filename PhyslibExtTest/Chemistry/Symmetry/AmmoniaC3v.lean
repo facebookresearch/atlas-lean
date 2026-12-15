@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import PhyslibExt.Chemistry.Symmetry.AmmoniaC3vIrreducible
+public import PhyslibExt.Chemistry.Symmetry.AmmoniaC3vSplit
 
 /-!
 # Concrete internal-mode tests for the ammonia C3v model
@@ -25,6 +25,7 @@ noncomputable section
 namespace Chemistry.Symmetry.AmmoniaC3vTest
 
 open Chemistry.Symmetry Chemistry.Symmetry.AmmoniaC3v
+open MathlibExt.RepresentationTheory.PermutationFinThree
 open scoped Matrix
 
 /-- Uniform relative radial expansion of the three hydrogen positions. -/
