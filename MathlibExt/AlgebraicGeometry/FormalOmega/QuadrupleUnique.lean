@@ -793,7 +793,7 @@ set_option linter.unusedVariables false in
 /-- Two Drinfeld quadruples of the same Deligne datum with the same lattices `N₀` and `N₁` at
 every point are isomorphic. -/
 theorem CerednikDrinfeld.FormalOmega.DrinfeldDatum.IsQuadrupleOf.isIsomorphic_of_N_eq
-    {𝒪 : Type} [CommRing 𝒪] [IsDomain 𝒪] {K : Type} [Field K]
+    {𝒪 : Type} [CommRing 𝒪] {K : Type} [Field K]
     [Algebra 𝒪 K] {π : 𝒪} (hπ : Irreducible π)
     {B : Type} [CommRing B] [Algebra 𝒪 B] (hB : IsNilpotent (algebraMap 𝒪 B π))
     {Q : DrinfeldDatum (K := K) π B} {d : DeligneDatum (K := K) π B} (h : Q.IsQuadrupleOf d)

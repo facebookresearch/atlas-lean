@@ -124,7 +124,7 @@ See also A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner mas
 symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236. -/
 @[nolint unusedArguments]
 public theorem posSemidef_map_exp
-    {n : Type*}
+    {n : Type*} [Fintype n] [DecidableEq n]
     {A : Matrix n n ℝ} (hA : A.PosSemidef) :
     (A.map Real.exp).PosSemidef :=
   hA.map_exp
