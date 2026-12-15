@@ -6,11 +6,13 @@ Let $p$ be a natural number and let $F$ and $K$ be fields of characteristic $p$.
 
 ## Depends on
 
-None.
+- [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 
 ## Proof depends on
 
-None.
+- [Every field has a smallest subfield, a copy of the rationals or of a prime field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/smallest-subfield-of-a-field.md)
+- [Every vector space has a basis](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/existence-of-bases/exists-basis.md)
+- [A product basis for the tensor product of free modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/basis.md)
 
 ## Sources
 

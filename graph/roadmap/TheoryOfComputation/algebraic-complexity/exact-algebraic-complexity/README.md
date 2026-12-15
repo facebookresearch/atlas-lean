@@ -6,6 +6,7 @@
 - [Strict separation of arithmetic formulas from affine branching programs](exact-arithmetic-formulas-versus-branching-programs.md)
 - [Exact VP and VNP differ on families with two-n variables](exact-vp-ne-vnp-on-two-n-variables.md)
 - [Strict inclusion of exact VP in VNP over every field](exact-vp-strictly-contained-in-vnp.md)
+- [Finitely many elements of a nonzero algebra over an algebraically closed field lie in a subring with a homomorphism to the field](finitely-many-elements-of-a-nonzero-algebra-over-an-algebraically-closed-field-lie-in-a-subring-with-a-homomorphism-to-the-field.md)
 - [Gate-list circuits for polynomial families](gate-lists-for-polynomial-families.md)
 - [Uniform exact circuit lower bounds for directed Hamiltonian cycles and permanents](hamiltonian-cycle-and-permanent-exact-circuit-lower-bound.md)
 - [Exact gate bounds for the Hamiltonian cycle polynomial and the permanent](hamiltonian-cycle-and-permanent-exact-gate-bound.md)
@@ -21,4 +22,3 @@
 - [The Hamiltonian cycle polynomial is complete for grid sums](the-hamiltonian-cycle-polynomial-is-complete-for-grid-sums.md)
 - [The permanent is complete for grid sums](the-permanent-is-complete-for-grid-sums.md)
 - [Two fields of the same characteristic have homomorphisms to a common nonzero ring](two-fields-of-the-same-characteristic-have-a-common-nonzero-ring.md)
-- [Zariski's lemma, in the form of the Nullstellensatz](zariski-lemma-in-nullstellensatz-form.md)

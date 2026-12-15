@@ -9,7 +9,7 @@ There is one real $c>0$ such that for every natural characteristic $p$ there is 
 Take $c=1/1600^2$. Fix $p$, zero or a prime (for any other $p$ no field has characteristic $p$, so the claim is empty), and let $K$ be an algebraically closed field of characteristic $p$ (the algebraic closure of $\mathbb Q$, or of $\mathbb F_p$).
 
 1. By the [dichotomy for fields](every-field-is-flat-or-contracting.md), $K$ is in the flat case or in the contracting case. In the flat case the [flat-case bound](the-flat-case-exact-gate-bound.md) gives $M_1$ with: for $m\ge M_1$, every exact circuit over $K$ for $H_m$ has more than $2^{(\log_2 m)^{4/3}/1600^2}$ gates. In the contracting case the [contracting-case bound](the-contracting-case-exact-gate-bound.md) gives $c'>0$ and $M_1$ such that every such circuit has more than $2^{c'(\log_2 m)^2/\log_2\log_2 m}$ gates, and for large $m$ this exponent is at least $(\log_2 m)^{4/3}/1600^2$, so the same bound holds after enlarging $M_1$.
-2. If $p\ne2$ then $2\ne0$ in $K$, and the same argument with the permanent clauses of the two bounds gives $M_2$ such that for $m\ge M_2$ every exact circuit over $K$ for $P_m$ has more than $2^{(\log_2 m)^{4/3}/1600^2}$ gates.
+2. If $p\ne2$ then $2\ne0$ in $K$, and the same argument with the permanent clauses of the two bounds gives $M_2$ such that for $m\ge M_2$ every exact circuit over $K$ for $P_m$ has more than $2^{(\log_2 m)^{4/3}/1600^2}$ gates. If $p=2$, set $M_2=0$.
 3. Let $F$ be any field of characteristic $p$ and $m\ge M_1+M_2+2$. The polynomials $H_m$ and $P_m$ over $F$ are the images of the corresponding polynomials with integer coefficients. By the [same-characteristic transfer](same-characteristic-transfer-of-exact-gate-lists.md), an exact circuit with $s$ gates over $F$ for $H_m$, or for $P_m$ when $p\ne2$, gives one with $s$ gates over $K$, so $s>2^{(\log_2 m)^{4/3}/1600^2}$.
 4. Finally $2^{(\log_2 m)^{4/3}/1600^2}=m^{(\log_2 m)^{1/3}/1600^2}=m^{c(\log_2 m)^{1/3}}$, which is the stated bound. Take $m_0=M_1+M_2+2$.
 
@@ -21,6 +21,7 @@ Take $c=1/1600^2$. Fix $p$, zero or a prime (for any other $p$ no field has char
 
 - [Same-characteristic transfer of exact gate lists](same-characteristic-transfer-of-exact-gate-lists.md)
 - [Every field has an algebraic closure](../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
+- [A positive characteristic of an integral domain is prime](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-of-an-integral-domain.md)
 - [Every field is in the flat case or in the contracting case](every-field-is-flat-or-contracting.md)
 - [The flat case: exact gate bound for the Hamiltonian cycle polynomial and the permanent](the-flat-case-exact-gate-bound.md)
 - [The contracting case: exact gate bound for the Hamiltonian cycle polynomial and the permanent](the-contracting-case-exact-gate-bound.md)

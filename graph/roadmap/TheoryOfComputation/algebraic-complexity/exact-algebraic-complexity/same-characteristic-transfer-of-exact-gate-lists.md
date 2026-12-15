@@ -7,11 +7,12 @@ Let $p$ be a natural number, let $F$ and $K$ be fields of characteristic $p$ wit
 ## Depends on
 
 - [Gate-list circuits](gate-lists-for-polynomial-families.md)
+- [Characteristic of a field](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md)
 
 ## Proof depends on
 
 - [Two fields of the same characteristic have homomorphisms to a common nonzero ring](two-fields-of-the-same-characteristic-have-a-common-nonzero-ring.md)
-- [Zariski's lemma, in the form of the Nullstellensatz](zariski-lemma-in-nullstellensatz-form.md)
+- [Finitely many elements of a nonzero algebra over an algebraically closed field lie in a subring with a homomorphism to the field](finitely-many-elements-of-a-nonzero-algebra-over-an-algebraically-closed-field-lie-in-a-subring-with-a-homomorphism-to-the-field.md)
 
 ## Sources
 

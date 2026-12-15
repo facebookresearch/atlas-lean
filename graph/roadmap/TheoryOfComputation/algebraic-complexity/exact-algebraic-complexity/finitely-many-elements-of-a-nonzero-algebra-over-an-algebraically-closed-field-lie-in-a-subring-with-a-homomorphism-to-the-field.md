@@ -1,4 +1,4 @@
-# Zariski's lemma, in the form of the Nullstellensatz
+# Finitely many elements of a nonzero algebra over an algebraically closed field lie in a subring with a homomorphism to the field
 
 Let $K$ be an algebraically closed field, let $T$ be a nonzero commutative ring, let $g:K\to T$ be a ring homomorphism, and let $S\subseteq T$ be a finite set.
 
