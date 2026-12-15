@@ -32,5 +32,3 @@ For the map on individual elements see [The Frobenius power endomorphism](https:
 ## Sources
 
 - M. Blickle, M. Mustață and K. E. Smith, [*Discreteness and rationality of F-thresholds*](https://arxiv.org/pdf/math/0607660v2), arXiv:math/0607660v2 (1 May 2007), §2 notation and §2.1, pp. 3–6, especially Definition 2.2, Lemma 2.4, Proposition 2.5 and Lemma 2.7.
-
-- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, Michigan Math. J. 57 (2008), 43–61; [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (1 May 2007), §2, standing notation and Example 2.1, arXiv p. 3; §2.1, proof of Lemma 2.7(2), arXiv p. 6.
