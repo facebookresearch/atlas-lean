@@ -17,7 +17,7 @@ public import Mathlib.Data.Tree.Basic
 public import Mathlib.Data.Set.Card
 public import MathlibExt.Combinatorics.Enumerative.RootedBinaryTreeCount
 
-/-! # Markov branching in Ford's alpha-model of ordered binary tree shapes -/
+/-! # Ford's alpha-model: shapes, cladograms and Markov branching -/
 
 @[expose] public section
 
@@ -81,22 +81,9 @@ carrying a drawing to the ordered tree of this module's unlabelled trees.
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
 under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, the forgetful map
 `π_*` from ordered cladograms to ordered trees. -/
-def shapeOf {α : Type*} : PlaneTree α → BinaryTree Unit
+def shapeOf {L : Type*} : PlaneTree L → BinaryTree Unit
   | .leaf _ => .nil
   | .node l r => .node () (shapeOf l) (shapeOf r)
-
-/-- **The drawings of one labelled tree.** The drawings obtained by exchanging the two subtrees
-at any set of internal vertices, which is the class that main's `PlaneTree.Swap` generates and
-that a `RootedBinaryTree` collects, as `orderings` does for unlabelled trees.
-
-Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
-under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.1, p. 2, where a cladogram is a
-tree with labelled leaves taken up to isomorphism and `π_o` drops an ordering. -/
-def drawings {α : Type*} [DecidableEq α] : PlaneTree α → Finset (PlaneTree α)
-  | .leaf x => {.leaf x}
-  | .node l r =>
-      (drawings l).biUnion fun l' =>
-        (drawings r).biUnion fun r' => {.node l' r', .node r' l'}
 
 /-- **The ordered trees with `n` leaves**, the source's `OT*ₙ`, as this module draws them.
 
@@ -200,15 +187,15 @@ def cladogramsOfShape (n : ℕ) (t : BinaryTree Unit) : Set (Cladogram n) :=
   (Quotient.mk (PlaneTree.swapSetoid (Finset.univ : Finset (Fin n)))) ''
     orderedCladogramsOfShape n t
 
-/-- **Ford's law on cladograms**, the source's `P_{α,n}`, read at a drawing: the probability of
-the tree that `c` draws, spread uniformly over the cladograms of that shape. Its value depends
-only on the cladogram that `c` draws.
+/-- **Ford's law on cladograms**, the source's `P_{α,n}`: the probability of the tree that `T`
+has as its shape, spread uniformly over the cladograms of that shape.
 
 Source: T. M. Coronado, A. Mir and F. Rosselló, "The probabilities of trees and cladograms
 under Ford's alpha-model", arXiv:1801.03843v1 (2018), Section 2.2, p. 3, which imposes that a
 tree's probability is equally distributed among its preimages under `π`. -/
-def cladogramProbability (α : ℝ) (n : ℕ) (c : OrderedCladogram n) : ℝ :=
-  shapeProbability α n (shapeOf c.1) / (cladogramsOfShape n (shapeOf c.1)).ncard
+def cladogramProbability (α : ℝ) (n : ℕ) (T : Cladogram n) : ℝ :=
+  shapeProbability α n (shapeOf (Quotient.out T).1) /
+    (cladogramsOfShape n (shapeOf (Quotient.out T).1)).ncard
 
 /-- **Ford's law on ordered cladograms**, the source's `P^{(o)}_{α,n}`: the probability of the
 tree that `c` draws, spread uniformly over the ordered cladograms of that shape.
