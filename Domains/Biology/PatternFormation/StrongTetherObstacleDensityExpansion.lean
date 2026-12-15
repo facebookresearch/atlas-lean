@@ -3145,8 +3145,9 @@ pointwise in $(x, t)$, as $(\gamma, \delta) \to (0^+, 0^+)$ for $\rho_f$ and as 
 $\rho_0$.
 
 The hypotheses `_hn`, `_hη`, `_hφ`, `_hφeven`, `_hρg`, `_hconv` and `_hmodel` belong to the
-source's setting but are not used: the coefficient equations and the expansion bounds assumed here
-already determine the conclusion.
+source's setting but are not used: the conclusion follows from the bounds on $\bar\rho_g$ (`hr`),
+the coefficient equations and masses (`hcoeff`), the expansion bounds (`hexpansion`) and the
+limit $\rho_0$ (`hzero`).
 
 Source: Aceves-Sanchez P, Degond P, Keaveny EE, Manhart A, Merino-Aceituno S, Peurichard D.
 Large-scale dynamics of self-propelled particles moving through obstacles: model derivation and
