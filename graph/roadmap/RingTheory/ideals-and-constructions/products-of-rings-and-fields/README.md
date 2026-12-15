@@ -15,4 +15,4 @@
 ## Idempotents and products
 
 - [Idempotents and decompositions](idempotents-and-decompositions/README.md)
-- [Ideals and spectra of products](ideals-and-spectra-of-products/README.md)
+- [Prime left ideals of a product](ideals-and-spectra-of-products/README.md)
