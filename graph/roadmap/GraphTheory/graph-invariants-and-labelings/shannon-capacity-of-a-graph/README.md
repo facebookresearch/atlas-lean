@@ -61,6 +61,7 @@
 - [Seventy-two-block BPZ profile of the thirteen-cycle](bpz-c13-pi72.md)
 - [One-block BPZ profile of the fifteen-cycle](bpz-c15-pi1.md)
 - [BPZ profile of the fifteen-cycle after ten squarings](bpz-c15-pi1024.md)
+- [Independent codes from every squaring of the fifteen-cycle profile](fifteen-cycle-code-of-squaring.md)
 - [Buys–Polak–Zuiddam one-block profile for the 19-cycle](bpz-c19-pi1.md)
 - [Buys–Polak–Zuiddam 4096-block profile for the 19-cycle](bpz-c19-pi4096.md)
 - [Buys–Polak–Zuiddam one-block profile for the 21-cycle](bpz-c21-pi1.md)
@@ -113,3 +114,8 @@
 ## Research directions
 
 - [Shannon capacity of the seven-cycle](shannon-capacity-of-the-seven-cycle.md): what is the exact value, beyond the lower bounds from codes and the upper bound from Lovász's theta function?
+
+## Amplification of indexed cycle-code certificates
+
+- [Confusable words on a modular cycle](cycle-words-close.md)
+- [Cycle codes from repeated squaring of a certified profile](exists-cycle-code-of-profile-squaring.md)

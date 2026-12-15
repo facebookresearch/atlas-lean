@@ -32,6 +32,12 @@ FRAGMENTS = "scripts/card-moves.d/**"
 # The folder of the Mathlib pages' own move record (docs/graph/mathlib-pages.md), listed before its first row lands.
 MATHLIB_MOVES = "scripts/mathlib-moves.d/**"
 WORKFLOW = ROOT / ".github" / "workflows" / "blueprint-pages.yml"
+# AutoformBot comes from autoform/, as the commit a job checks out has it, in two steps that check it out on its own
+# and move it out of the workspace, where the steps that run it find it as $AUTOFORM.
+AUTOFORM_STEPS = ["Check out AutoformBot", "Move AutoformBot out of the workspace"]
+AUTOFORM_ENV = {"AUTOFORM": "/engine/autoform"}
+# What the site build installs of autoform/: the package and its locked dependencies, not its tests.
+AUTOFORM_BUILD_PATHS = ("autoform/autoform_cli/**", "autoform/pyproject.toml", "autoform/uv.lock")
 GRAPH_SYNC = ROOT / ".github" / "workflows" / "graph-sync.yml"
 # The condition of every step and job that publishes: the repository opted in, and the `changes` job found a run of main
 # itself, comparing the ref exactly (an expression's `==` ignores case).
@@ -116,8 +122,8 @@ class BlueprintWorkflowTests(unittest.TestCase):
             # An exact path, or a directory and all it holds: what the job's matcher reads.
             self.assertRegex(path, r"\A[^*?\[\]!\s]+(/\*\*)?\Z")
         self.assertCountEqual(paths, (
-            # Every workflow, which the wiki job's tests read, and the Autoform pin it installs.
-            ".github/workflows/**", ".github/autoform-ref",
+            # Every workflow, which the wiki job's tests read, and the AutoformBot it installs.
+            ".github/workflows/**", *AUTOFORM_BUILD_PATHS,
             # The toolchain pins, the Python toolchain uv would read from the root, and the site configuration.
             "lean-toolchain", "lake-manifest.json", "lakefile.toml", "lakefile.lean", ".python-version",
             ".python-versions", "uv.toml", "pyproject.toml", ".venv/**", "scripts/__init__.py",
@@ -181,6 +187,13 @@ class BlueprintWorkflowTests(unittest.TestCase):
                                                "scripts/graph/__init__.py", "scripts/website/__init__.py",
                                                "scripts/landing/__init__.py", FRAGMENTS,
                                                MATHLIB_MOVES, other, *OUTPUTS):
+                continue
+            if path in AUTOFORM_BUILD_PATHS:
+                # The tests and wiki jobs' sparse checkouts leave autoform/ out: its paths are looked up in the commit.
+                kind = "tree" if path.endswith("/**") else "blob"
+                listed = subprocess.run(["git", "-C", str(ROOT), "ls-tree", "HEAD", "--", path.removesuffix("/**")],
+                                        capture_output=True, text=True, check=True).stdout.split()
+                self.assertEqual(listed[1:2], [kind], path)
                 continue
             target = ROOT / path.removesuffix("/**")
             self.assertTrue(target.is_dir() if path.endswith("/**") else target.is_file(), path)
@@ -401,15 +414,15 @@ class BlueprintWorkflowTests(unittest.TestCase):
             "test the site scripts", ["changes", "scope"],
             "${{ !cancelled() && needs.changes.outputs.build == 'false' && needs.scope.outputs.site_tests != 'false' }}"))
         self.assertNotIn("permissions", tests)
-        # The wiki job's first four steps: its checkout, the notice of the merge commit tested, the Autoform pin and uv.
-        self.assertEqual(tests["steps"][:4], jobs["wiki"]["steps"][:4])
-        self.assertEqual([step.get("name") for step in tests["steps"][:4]],
-                         ["Check out project", "Annotate the merge commit tested", "Read the reviewed Autoform pin",
-                          "Install uv"])
+        # The wiki job's first steps: its checkout, the notice of the merge commit tested, AutoformBot and uv.
+        first = 3 + len(AUTOFORM_STEPS)
+        self.assertEqual(tests["steps"][:first], jobs["wiki"]["steps"][:first])
+        self.assertEqual([step.get("name") for step in tests["steps"][:first]],
+                         ["Check out project", "Annotate the merge commit tested", *AUTOFORM_STEPS, "Install uv"])
         # Then every unit test step of the build's jobs, as written there.
         unit = [step for name in ("wiki", "mathlib", "mathlib-pages", "cards") for step in jobs[name]["steps"]
                 if "python -m unittest" in step.get("run", "")]
-        self.assertEqual(tests["steps"][4:], unit)
+        self.assertEqual(tests["steps"][first:], unit)
         self.assertEqual([step["name"] for step in unit], ["Test the wiki scripts", "Test the Mathlib pages script",
                                                            "Test the Pages packing script", "Test the card scripts"])
 
@@ -451,11 +464,40 @@ class BlueprintWorkflowTests(unittest.TestCase):
             outputs, _, _ = self.decide("pull_request", {"README.md": "x\n"}, [{"README.md": "y\n"}], ref=ref)
             self.assertEqual(outputs["main"], "false")
 
-    def test_reviewed_pin_is_a_full_sha(self):
-        pin = (ROOT / ".github" / "autoform-ref").read_text().strip()
-        self.assertRegex(pin, r"\A[0-9a-f]{40}\Z")
-        self.assertIn("^[0-9a-f]{40}$", self.step(
-            "Read the reviewed Autoform pin")["run"])
+    def test_every_copy_of_autoformbot_is_the_commits_own_in_a_job_that_cannot_write(self):
+        # Every job that checks AutoformBot out takes the commit's own autoform/ in the same way, with no ref and no
+        # credentials, and none of them can write: no write permission, no id-token, no pull_request_target.
+        expected = {"persist-credentials": "false", "path": "autoform-engine", "sparse-checkout": "/autoform/",
+                    "sparse-checkout-cone-mode": "false"}
+        jobs = []
+        for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+            workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+            for name, job in workflow.get("jobs", {}).items():
+                for step in job.get("steps", []):
+                    if step.get("name") != "Check out AutoformBot":
+                        continue
+                    jobs.append(f"{path.name}:{name}")
+                    with self.subTest(job=jobs[-1]):
+                        self.assertEqual(step["with"], expected)
+                        self.assertNotIn("pull_request_target", workflow["on"])
+                        permissions = job.get("permissions", workflow.get("permissions"))
+                        self.assertIsInstance(permissions, dict)
+                        self.assertNotIn("id-token", permissions)
+                        self.assertNotIn("write", permissions.values())
+        self.assertEqual(sorted(jobs), ["blueprint-pages.yml:cards", "blueprint-pages.yml:mathlib",
+                                        "blueprint-pages.yml:tests", "blueprint-pages.yml:wiki", "ci.yml:graph",
+                                        "graph-sync.yml:check"])
+
+    def test_autoform_is_the_checked_out_commits_own(self):
+        # AutoformBot is the commit's own autoform/, checked out alone, with no credentials, outside the workspace.
+        checkout, move = self.step("Check out AutoformBot"), self.step("Move AutoformBot out of the workspace")
+        self.assertEqual(checkout["with"], {"persist-credentials": "false", "path": "autoform-engine",
+                                            "sparse-checkout": "/autoform/", "sparse-checkout-cone-mode": "false"})
+        self.assertNotIn("ref", checkout["with"])
+        self.assertIn('mv autoform-engine "$RUNNER_TEMP/autoform-engine"', move["run"])
+        self.assertIn('echo "AUTOFORM=$RUNNER_TEMP/autoform-engine/autoform" >> "$GITHUB_ENV"', move["run"])
+        self.assertNotIn("autoform-bot", self.text)
+        self.assertFalse((ROOT / ".github" / "autoform-ref").exists())
         self.assertNotIn("git ls-remote", self.text)
         self.assertNotIn("AUTOFORM_AUTOPIN", self.text)
         self.assertNotIn("pin", self.workflow["jobs"])
@@ -595,14 +637,14 @@ class BlueprintWorkflowTests(unittest.TestCase):
                     result = subprocess.run(
                         ["bash", "-c", step["run"]], cwd=root, text=True, capture_output=True, check=False,
                         env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "BASE_SHA": base,
-                             "AUTOFORM_SOURCE": "https://example.com/autoform.git", "AUTOFORM_REF": "0" * 40},
+                             **AUTOFORM_ENV},
                     )
                     self.assertEqual(result.returncode, 0, result.stderr)
                     calls = (root / "calls.txt").read_text().splitlines()
                     command = "python scripts/graph/check_mathgraph_map.py"
                     if base:
                         self.assertEqual(calls[0], f"git fetch --no-tags --depth=1 origin {base}")
-                        self.assertTrue(calls[1].startswith("uv run --no-project"))
+                        self.assertTrue(calls[1].startswith('uv run --locked --project /engine/autoform'))
                         self.assertTrue(calls[1].endswith(f"{command} --base {base}"))
                     else:
                         self.assertEqual(len(calls), 1)
@@ -867,8 +909,7 @@ elif "/compare/" in path:
         step = self.step(name)
         script = step["run"]
         self.assertIn("set -euo pipefail", script)
-        self.assertIn('uvx --from "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}" autoform work list "$GRAPH_DIR" --json',
-                      script)
+        self.assertIn('uv run --locked --project "$AUTOFORM" autoform work list "$GRAPH_DIR" --json', script)
         self.assertIn("cp build/tasks.json site-src/tasks.json", script)
         # The format it accepts is the one next_task.py reads.
         self.assertIn(f'.schema != "{next_task.SCHEMA}"', script)
@@ -974,10 +1015,9 @@ elif "/compare/" in path:
         for folder in ("build", "site-src", "bin"):
             (root / folder).mkdir()
         (root / "output.json").write_text(output)
-        (root / "bin" / "uvx").write_text(f'#!/bin/sh\necho "$@" > uvx-arguments\ncat output.json\nexit {status}\n')
-        (root / "bin" / "uvx").chmod(0o755)
-        environment = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}",
-                       "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "a" * 40,
+        (root / "bin" / "uv").write_text(f'#!/bin/sh\necho "$@" > uv-arguments\ncat output.json\nexit {status}\n')
+        (root / "bin" / "uv").chmod(0o755)
+        environment = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", **AUTOFORM_ENV,
                        "GRAPH_DIR": "graph"}
         result = subprocess.run(["bash", "-c", self.step("List the ready formalization tasks")["run"]], cwd=root,
                                 env=environment, text=True, capture_output=True, check=False)
@@ -985,17 +1025,17 @@ elif "/compare/" in path:
                                            check=True).stdout.strip()
         return root, result, git("rev-parse", "--verify", "HEAD"), git("log", "-1", "--format=%cI", "HEAD", "--")
 
-    def test_tasks_json_is_autoforms_list_with_the_commit_and_the_pin(self):
+    def test_tasks_json_is_autoforms_list_with_the_commit(self):
         work = {"schema": next_task.SCHEMA, "open_statements": False, "source_revision": "f" * 64,
                 "items": [{"article_id": "af_" + "0" * 24, "node_id": "Algebra/t", "phase": "proof", "ready": True,
                            "state": "can_prove", "lean_targets": [{"declaration": "Ext.t", "source_file": None}]}]}
         root, result, commit, date = self.run_task_step(json.dumps(work))
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual((root / "uvx-arguments").read_text().split(), [
-            "--from", "git+https://example.invalid/autoform.git@" + "a" * 40,
+        self.assertEqual((root / "uv-arguments").read_text().split(), [
+            "run", "--locked", "--project", "/engine/autoform",
             "autoform", "work", "list", "graph", "--json"])
         published = json.loads((root / "site-src" / "tasks.json").read_text())
-        self.assertEqual(published, {**work, "commit": commit, "commit_date": date, "autoform_ref": "a" * 40})
+        self.assertEqual(published, {**work, "commit": commit, "commit_date": date})
         self.assertEqual((root / "build" / "tasks.json").read_text(), (root / "site-src" / "tasks.json").read_text())
 
     def test_a_file_named_head_leaves_the_task_list_whole(self):
@@ -1080,9 +1120,10 @@ elif "/compare/" in path:
         check_moves = self.step(moves)["run"]
         self.assertLess(check_moves.index("rm -f build/card-moves.json"),
                         check_moves.index("python scripts/cards.py moves build/card-moves.json"))
-        self.assertIn('uv run --no-project --with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"', check_moves)
+        self.assertIn('uv run --locked --project "$AUTOFORM"', check_moves)
         checkout = next(step for step in cards["steps"] if step.get("name") == "Check out project")
         self.assertEqual(checkout["with"]["persist-credentials"], "false")
+        self.assertIn("!/autoform/", checkout["with"]["sparse-checkout"])
         steps = {step.get("name"): step for step in cards["steps"]}
         self.assertEqual(steps["Fetch the v2 extraction"]["with"]["name"], "blueprint-dependencies")
         names = list(steps)
@@ -1179,7 +1220,7 @@ elif "/compare/" in path:
                                              'exit "$STATUS"\n')
             (root / "bin" / "uv").chmod(0o755)
             env = {**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "RUNNER_TEMP": directory,
-                   "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "0" * 40}
+                   **AUTOFORM_ENV}
             env.pop("BASE_LEDGER", None)
 
             def run(status, out, err):
@@ -1450,11 +1491,11 @@ class GraphSyncWorkflowTests(unittest.TestCase):
     def test_it_reads_autoform_and_the_markdown_as_the_wiki_build_does(self):
         wiki = yaml.load(WORKFLOW.read_text(), Loader=yaml.BaseLoader)
         pins = {step["name"]: step for step in wiki["jobs"]["wiki"]["steps"]}
-        self.assertEqual(self.steps["Read the reviewed Autoform pin"]["run"], pins["Read the reviewed Autoform pin"]["run"])
+        for name in AUTOFORM_STEPS:
+            self.assertEqual(self.steps[name], pins[name])
         self.assertEqual(self.steps["Install uv"]["with"], pins["Install uv"]["with"])
-        self.assertEqual(self.workflow["env"]["AUTOFORM_SOURCE"], wiki["env"]["AUTOFORM_SOURCE"])
         check = self.steps["Check that the graph is in step with the Lean"]["run"]
-        self.assertIn('--with "git+${AUTOFORM_SOURCE}@${AUTOFORM_REF}"', check)
+        self.assertIn('uv run --locked --project "$AUTOFORM"', check)
         for pin in re.findall(r"--with ([\w.-]+==[^\s]+)", pins["Build the Markdown site"]["run"]):
             self.assertIn(f"--with {pin}", check)
 
@@ -1529,7 +1570,7 @@ class GraphSyncWorkflowTests(unittest.TestCase):
         result = subprocess.run(
             ["bash", "-c", self.steps[step]["run"]], cwd=root, text=True,
             capture_output=True, env={**os.environ, "PATH": f"{root / 'bin'}:{os.environ['PATH']}", "BASE": base,
-                                      "AUTOFORM_SOURCE": "https://example.invalid/autoform.git", "AUTOFORM_REF": "a" * 40,
+                                      **AUTOFORM_ENV,
                                       "GITHUB_STEP_SUMMARY": str(summary), "UV_EXTRA": extra, "FIX_FETCH": fix_fetch,
                                       "EVENT": event, **folders})
         return result, summary.read_text(), (root / "uv-arguments").read_text().split()
@@ -1816,7 +1857,7 @@ class MoveLedgerGateTests(unittest.TestCase):
                          names.index("Check the declarations and dependencies") + 1)
         checkout = self.job["steps"][0]
         self.assertEqual(checkout["with"]["fetch-depth"], "2")
-        self.assertEqual(checkout["with"]["sparse-checkout"].split(), ["/*"])
+        self.assertEqual(checkout["with"]["sparse-checkout"].split(), ["/*", "!/autoform/"])
         # Required: no condition and no tolerated failure.
         self.assertNotIn("if", self.gate)
         self.assertNotIn("continue-on-error", self.gate)
@@ -1899,7 +1940,7 @@ class MoveLedgerGateTests(unittest.TestCase):
         try:
             result = subprocess.run(["bash", "-c", self.gate["run"]], cwd=root, capture_output=True, text=True, env={
                 **os.environ, "PATH": f"{tools}{os.pathsep}{os.environ['PATH']}", "PYTHON": sys.executable,
-                "UV_ARGUMENTS": str(tools / "arguments"), "RUNNER_TEMP": str(tools), "AUTOFORM_REF": "0" * 40,
+                "UV_ARGUMENTS": str(tools / "arguments"), "RUNNER_TEMP": str(tools),
                 "EVENT": event, "GROUP_BASE": "", "BEFORE": "",
                 "PYTHONDONTWRITEBYTECODE": self.gate["env"]["PYTHONDONTWRITEBYTECODE"], **env})
         finally:
