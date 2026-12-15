@@ -1,0 +1,14 @@
+# Wave equation in higher dimensions
+
+The unit-speed wave equation on Euclidean space: its spherical means, the sphere and disk formulas for the Cauchy problem, and the support of the wave kernel. The final page treats forcing in three space dimensions.
+
+- [Classical wave Cauchy problem in Euclidean space](classical-wave-cauchy-problem.md)
+- [Spherical mean](spherical-mean.md)
+- [Sine and cosine propagators for the free wave equation](sine-and-cosine-wave-propagators.md)
+- [Euler–Poisson–Darboux equation for spherical means of waves](euler-poisson-darboux-equation.md)
+- [Wave propagators as spherical means in three dimensions](wave-propagators-as-spherical-means-in-three-dimensions.md)
+- [Kirchhoff’s formula for the three-dimensional wave equation](kirchhoff-formula.md)
+- [Poisson’s formula for the two-dimensional wave equation](poisson-formula-by-descent.md)
+- [Spherical mean formulas for wave propagators in odd dimensions](wave-propagators-in-odd-dimensions.md)
+- [Huygens’ principle for the free wave](huygens-principle-for-the-free-wave.md)
+- [Retarded potential for the forced three-dimensional wave equation](retarded-potential-for-the-forced-wave.md)

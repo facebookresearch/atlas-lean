@@ -119,6 +119,15 @@ private lemma indicator_comp_preimage {Y : Ω → S} {B : Set S} :
   · rw [Set.indicator_of_notMem hω,
       Set.indicator_of_notMem (fun h => hω (Set.mem_preimage.mp h))]
 
+omit [IsProbabilityMeasure μ] in
+/-- For a measurable `Y : Ω → S` and a measurable `B`, the integral over any set `C` of the
+indicator of `B` composed with `Y` is the real-valued mass `μ (C ∩ Y ⁻¹' B)`. -/
+private lemma setIntegral_indicator_comp_eq {Y : Ω → S} (hY : Measurable Y)
+    {B : Set S} (hB : MeasurableSet B) (C : Set Ω) :
+    ∫ ω in C, ((B.indicator (fun _ => (1 : ℝ))) ∘ Y) ω ∂μ = (μ (C ∩ Y ⁻¹' B)).toReal := by
+  rw [indicator_comp_preimage, setIntegral_indicator (hY hB)]
+  exact MeasureTheory.setIntegral_one_eq_measureReal
+
 /-- One-step form of the transition law, as a measure identity: for `C ∈ ℱ k`,
 the mass of `C ∩ {X (k+1) ∈ B}` equals the `κ`-average of `B` over `C`.
 This is the set-integral form of the defining `markov_prop`. -/
@@ -141,32 +150,30 @@ private lemma measure_inter_preimage_eq_lintegral
     (ae_restrict_iff' ((ℱ.le k) C hC)).mp (ae_restrict_of_ae (hMC.markov_prop k B hB))
   rw [setIntegral_congr_ae ((ℱ.le k) C hC) h_ae'] at h_set
   have h_lhs : ∫ ω in C, ((B.indicator (fun _ => (1 : ℝ))) ∘ (X (k + 1))) ω ∂μ =
-      (μ (C ∩ X (k + 1) ⁻¹' B)).toReal := by
-    rw [indicator_comp_preimage, setIntegral_indicator (hX_meas hB),
-      setIntegral_const, smul_eq_mul, mul_one]
-    rfl
+      (μ (C ∩ X (k + 1) ⁻¹' B)).toReal :=
+    setIntegral_indicator_comp_eq hX_meas hB C
   have h_rhs : ∫ ω in C, (κ (X k ω) B).toReal ∂μ =
-      (∫⁻ ω in C, κ (X k ω) B ∂μ).toReal := by
-    rw [integral_eq_lintegral_of_nonneg_ae]
-    · congr 1
-      apply lintegral_congr_ae
-      filter_upwards with ω
-      rw [ENNReal.ofReal_toReal]
-      exact (measure_lt_top _ _).ne
-    · exact Filter.Eventually.of_forall fun ω => ENNReal.toReal_nonneg
-    · exact ((Kernel.measurable_coe κ hB).comp hXk_meas).ennreal_toReal.aestronglyMeasurable
+      (∫⁻ ω in C, κ (X k ω) B ∂μ).toReal :=
+    integral_toReal ((Kernel.measurable_coe κ hB).comp hXk_meas).aemeasurable
+      (ae_of_all _ fun ω => measure_lt_top _ _)
   rw [h_lhs, h_rhs] at h_set
   have h_fin_lhs : μ (C ∩ X (k + 1) ⁻¹' B) ≠ ⊤ := (measure_lt_top _ _).ne
-  have h_fin_rhs : ∫⁻ ω in C, κ (X k ω) B ∂μ ≠ ⊤ := by
-    have h_le : ∫⁻ ω in C, κ (X k ω) B ∂μ ≤ 1 := by
-      calc ∫⁻ ω in C, κ (X k ω) B ∂μ ≤ ∫⁻ ω, κ (X k ω) B ∂μ :=
-            setLIntegral_le_lintegral _ _
-        _ ≤ ∫⁻ _ : Ω, (1 : ℝ≥0∞) ∂μ := lintegral_mono fun ω => by
-              calc κ (X k ω) B ≤ κ (X k ω) Set.univ := measure_mono (Set.subset_univ _)
-                _ = 1 := measure_univ
-        _ = 1 := by simp [lintegral_const, measure_univ]
-    exact (lt_of_le_of_lt h_le ENNReal.one_lt_top).ne
+  have h_fin_rhs : ∫⁻ ω in C, κ (X k ω) B ∂μ ≠ ⊤ :=
+    (setLIntegral_lt_top_of_le_nnreal (measure_ne_top μ C)
+      ⟨1, fun ω _ => by simpa using prob_le_one⟩).ne
   exact (ENNReal.toReal_eq_toReal_iff' h_fin_lhs h_fin_rhs).mp h_set.symm
+
+omit [IsProbabilityMeasure μ] in
+/-- For measurable `Y Z : Ω → S`, any set `C` and any kernel `η`, the law of `Z` under
+`μ.restrict C` equals the law of `Y` under `μ.restrict C` bound with `η` if and only if
+`μ (C ∩ Z ⁻¹' A) = ∫⁻ ω in C, η (Y ω) A ∂μ` for every measurable `A`. -/
+private lemma map_restrict_eq_bind_iff {Y Z : Ω → S} (hY : Measurable Y) (hZ : Measurable Z)
+    {C : Set Ω} {η : Kernel S S} :
+    (μ.restrict C).map Z = ((μ.restrict C).map Y).bind (fun x => η x) ↔
+      ∀ A, MeasurableSet A → μ (C ∩ Z ⁻¹' A) = ∫⁻ ω in C, η (Y ω) A ∂μ := by
+  refine Measure.ext_iff.trans (forall₂_congr fun A hA => ?_)
+  rw [Measure.map_apply hZ hA, Measure.restrict_apply (hZ hA), Set.inter_comm,
+    Measure.bind_apply hA (Kernel.aemeasurable η), lintegral_map (Kernel.measurable_coe η hA) hY]
 
 /-- The `n`-step transition law, as a measure identity: restricting `μ` to
 any `C ∈ ℱ m` and pushing forward through `X (m + n)` is the same as
@@ -184,11 +191,7 @@ private lemma map_restrict_eq_bind_pow (hMC : IsMarkovChain X ℱ κ μ)
       exact Kernel.id_apply x
     rw [h_fun, Measure.bind_dirac]
   | succ n ih =>
-    ext A hA
-    have h_lhs : ((μ.restrict C).map (X (m + (n + 1)))) A =
-        μ (C ∩ X (m + (n + 1)) ⁻¹' A) := by
-      rw [Measure.map_apply (hMC.measurable _) hA,
-        Measure.restrict_apply (hMC.measurable _ hA), Set.inter_comm]
+    refine (map_restrict_eq_bind_iff (hMC.measurable m) (hMC.measurable _)).2 fun A hA => ?_
     have h_step1 : μ (C ∩ X (m + (n + 1)) ⁻¹' A) =
         ∫⁻ ω in C, κ (X (m + n) ω) A ∂μ :=
       hMC.measure_inter_preimage_eq_lintegral (m + n) hA
@@ -210,12 +213,7 @@ private lemma map_restrict_eq_bind_pow (hMC : IsMarkovChain X ℱ κ μ)
       apply setLIntegral_congr_fun ((ℱ.le m) C hC)
       intro ω _
       exact (Kernel.pow_succ_apply_eq_lintegral κ n (X m ω) hA).symm
-    have h_rhs : (((μ.restrict C).map (X m)).bind (fun x => (κ ^ (n + 1)) x)) A =
-        ∫⁻ a, (κ ^ (n + 1)) a A ∂(((μ.restrict C).map (X m))) := by
-      rw [Measure.bind_apply hA (Kernel.aemeasurable (κ ^ (n + 1)))]
-    rw [h_lhs, h_step1, h_step2, h_step3, h_step4, h_step5, h_rhs]
-    exact (lintegral_map (Kernel.measurable_coe (κ ^ (n + 1)) hA)
-      (hMC.measurable m)).symm
+    rw [h_step1, h_step2, h_step3, h_step4, h_step5]
 
 /-- **Chapman–Kolmogorov equations, conditional form.** Let $X = (X_n)_{n \in \mathbb{N}}$ be a
 Markov chain with state space $S$, with respect to a filtration $(\mathcal{F}_n)$, with Markov
@@ -238,38 +236,19 @@ theorem condExp_indicator_eq (hMC : IsMarkovChain X ℱ κ μ)
       (((Kernel.measurable_coe (κ ^ n) hB).comp (hMC.measurable m)).ennreal_toReal
         |>.aestronglyMeasurable.restrict)
       (ae_of_all _ fun ω => by
-        have h1 : ((κ ^ n) (X m ω) B).toReal ≤ 1 := by
-          apply ENNReal.toReal_le_of_le_ofReal (by norm_num)
-          rw [ENNReal.ofReal_one]
-          calc (κ ^ n) (X m ω) B ≤ (κ ^ n) (X m ω) Set.univ :=
-                measure_mono (Set.subset_univ _)
-            _ = 1 := measure_univ
-        simpa using h1)
+        simpa using ENNReal.toReal_mono ENNReal.one_ne_top
+          (prob_le_one (μ := (κ ^ n) (X m ω)) (s := B)))
   · intro s hs _
     have h_lhs : ∫ x in s, ((B.indicator (fun _ => (1 : ℝ))) ∘ (X (m + n))) x ∂μ =
-        (μ (s ∩ X (m + n) ⁻¹' B)).toReal := by
-      rw [indicator_comp_preimage, setIntegral_indicator ((hMC.measurable _) hB),
-        setIntegral_const, smul_eq_mul, mul_one]
-      rfl
+        (μ (s ∩ X (m + n) ⁻¹' B)).toReal :=
+      setIntegral_indicator_comp_eq (hMC.measurable _) hB s
     have h_rhs : ∫ x in s, (fun ω => ((κ ^ n) (X m ω) B).toReal) x ∂μ =
-        (∫⁻ x in s, (κ ^ n) (X m x) B ∂μ).toReal := by
-      rw [integral_eq_lintegral_of_nonneg_ae]
-      · congr 1
-        apply lintegral_congr_ae
-        filter_upwards with ω
-        rw [ENNReal.ofReal_toReal]
-        exact (measure_lt_top _ _).ne
-      · exact Filter.Eventually.of_forall fun ω => ENNReal.toReal_nonneg
-      · exact ((Kernel.measurable_coe (κ ^ n) hB).comp (hMC.measurable m)).ennreal_toReal.aestronglyMeasurable
-    have h_key : μ (s ∩ X (m + n) ⁻¹' B) = ∫⁻ x in s, (κ ^ n) (X m x) B ∂μ := by
-      have h1 : μ (s ∩ X (m + n) ⁻¹' B) = ((μ.restrict s).map (X (m + n))) B := by
-        rw [Measure.map_apply (hMC.measurable _) hB,
-          Measure.restrict_apply ((hMC.measurable _) hB), Set.inter_comm]
-      have h2 : (∫⁻ x in s, (κ ^ n) (X m x) B ∂μ) =
-          (((μ.restrict s).map (X m)).bind (fun x => (κ ^ n) x)) B := by
-        rw [Measure.bind_apply hB (Kernel.aemeasurable (κ ^ n)),
-          lintegral_map (Kernel.measurable_coe (κ ^ n) hB) (hMC.measurable m)]
-      rw [h1, hMC.map_restrict_eq_bind_pow n m hs, ← h2]
+        (∫⁻ x in s, (κ ^ n) (X m x) B ∂μ).toReal :=
+      integral_toReal ((Kernel.measurable_coe (κ ^ n) hB).comp (hMC.measurable m)).aemeasurable
+        (ae_of_all _ fun ω => measure_lt_top _ _)
+    have h_key : μ (s ∩ X (m + n) ⁻¹' B) = ∫⁻ x in s, (κ ^ n) (X m x) B ∂μ :=
+      (map_restrict_eq_bind_iff (hMC.measurable m) (hMC.measurable _)).1
+        (hMC.map_restrict_eq_bind_pow n m hs) B hB
     rw [h_lhs, h_rhs, h_key]
   · have h_meas : Measurable[ℱ m] (fun ω => ((κ ^ n) (X m ω) B).toReal) := by
       have h1 : Measurable (fun x : S => ((κ ^ n) x B).toReal) :=
