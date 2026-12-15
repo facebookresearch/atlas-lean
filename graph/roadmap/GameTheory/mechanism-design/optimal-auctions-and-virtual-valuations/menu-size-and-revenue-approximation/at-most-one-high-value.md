@@ -54,7 +54,7 @@ The hypotheses include $R=0$ and allow $H=0$ when $R=0$.
 
 ## Expansion
 
-- Prove the product bound $\mathrm{Rev}(F\times G)\le2(\mathrm{Rev}(F)+\mathrm{Rev}(G))$ for independent blocks of items of arbitrary sizes (Theorem 2.1).
+- Prove the product bound $\mathrm{Rev}(F\times G)\le2(\mathrm{Rev}(F)+\mathrm{Rev}(G))$ for independent blocks of items of arbitrary sizes (used without proof in Babaioff, Gonczarowski and Nisan, Theorem 2.1, citing Hart and Nisan).
 
 ## Depends on
 
