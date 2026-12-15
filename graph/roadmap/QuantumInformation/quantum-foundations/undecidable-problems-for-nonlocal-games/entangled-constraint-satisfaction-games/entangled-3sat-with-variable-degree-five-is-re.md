@@ -23,7 +23,7 @@ The instances are given explicitly; the source proves the result in this direct 
 
 ## Expansion
 
-Expand the expander-replacement soundness theorem (Theorem 28) with its replacement construction (Definition 24), and check that the replacement accepts the multigraphs of the linked arithmetic-expanders page or removes their loops and parallel edges.
+A good expansion links the soundness of the expander replacement (Definition 24 and Theorem 28 of the ICALP 2026 article; Theorem 33 of arXiv:2510.03477v3) and checks that the replacement accepts the multigraphs of the linked arithmetic-expanders page or removes their loops and parallel edges.
 
 ## Sources
 
