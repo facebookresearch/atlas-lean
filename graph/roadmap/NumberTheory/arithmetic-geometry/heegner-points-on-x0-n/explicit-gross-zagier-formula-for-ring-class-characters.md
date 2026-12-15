@@ -17,11 +17,12 @@ where $\mu(N, D)$ is the number of prime factors of $\gcd(N, D)$, $u = [\mathcal
 
 $$(\varphi, \varphi)_{\Gamma_0(N)} = \iint_{\Gamma_0(N) \backslash \mathfrak{H}} \lvert \varphi(z) \rvert^2 \, dx \, dy, \qquad z = x + iy,$$
 
-and $\hat h_K$ is the Néron–Tate height on $E$ over $K$, as in the source.
+and $\hat h_K\bigl(P_\chi(f)\bigr) = \langle P_\chi(f), P_{\chi^{-1}}(f) \rangle_K$, where
+$P_{\chi^{-1}}(f) = \sum_{[\mathfrak{a}] \in \mathrm{Pic}(\mathcal{O}_c)} f(P_{\mathfrak{a}}) \otimes \chi^{-1}([\mathfrak{a}])$ and $\langle \cdot, \cdot \rangle_K$ is the height pairing of the [Néron–Tate height](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md) of $E$ over $K$, extended $\mathbb{C}$-bilinearly to $E(H_c) \otimes_{\mathbb{Z}} \mathbb{C}$. Heights are taken over $K$, as on the [Gross–Zagier formula](../gross-zagier-formula.md) page.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion derives it from the source's general explicit Gross–Zagier formula, its Theorem 1.5 (p. 2532), through its Special case 2 and the Example after it (p. 2534); Theorem 1.5 is proved in its §3 (p. 2553), from its Proposition 2.5 and Lemmas 3.13 and 3.14.
+This node is still to be broken down. A good expansion derives it from the source's general explicit Gross–Zagier formula, its Theorem 1.5 (p. 2532), through its Special case 2 (pp. 2533–2534) and the Example after it (p. 2534); Theorem 1.5 is proved in its §2D (p. 2553), from its Proposition 2.5 and its Lemmas 3.13 and 3.14 of §3.
 
 ## Depends on
 
@@ -29,6 +30,7 @@ This node is still to be broken down. A good expansion derives it from the sourc
 - [Complex points of $X_0(N)$ as cyclic $N$-isogenies](complex-points-of-x0-n-as-cyclic-isogenies.md), for the points $P_{\mathfrak{a}}$
 - [Ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md), for $H_c$
 - [Galois group of a ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field-galois-group.md), for $\mathrm{Pic}(\mathcal{O}_c) \cong \mathrm{Gal}(H_c/K)$
+- [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for $\hat h_K$
 
 ## Proof depends on
 
@@ -36,4 +38,4 @@ Its proof is that of the source below, as the Expansion describes.
 
 ## Sources
 
-- L. Cai, J. Shu and Y. Tian, *Explicit Gross–Zagier and Waldspurger formulae*, Algebra & Number Theory 8 (2014), no. 10, 2523–2572, [doi:10.2140/ant.2014.8.2523](https://doi.org/10.2140/ant.2014.8.2523): Theorem 1.1 and the notation before it, pp. 2524–2525.
+- L. Cai, J. Shu and Y. Tian, *Explicit Gross–Zagier and Waldspurger formulae*, Algebra & Number Theory 8 (2014), no. 10, 2523–2572, [doi:10.2140/ant.2014.8.2523](https://doi.org/10.2140/ant.2014.8.2523): Theorem 1.1 and the notation before it, pp. 2524–2525; the Néron–Tate height pairing over $K$, p. 2531; Theorem 1.5, p. 2532; its Special case 2 and the Example after it, pp. 2533–2534; heights over $K$, p. 2551.
