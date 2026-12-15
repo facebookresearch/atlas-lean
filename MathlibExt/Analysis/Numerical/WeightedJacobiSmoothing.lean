@@ -126,7 +126,7 @@ private lemma dirichletStencil1D_mulVec_sin (N j : ℕ) :
     exact sin_nat_mul_pi j
 
 /-- **Weighted Jacobi smoothing for the one-dimensional model problem.** For $N \ge 1$, let $K$
-be the $N \times N$ matrix `dirichletStencil1D N`, with $2$ on the diagonal and $-1$ on the two
+be the $N \times N$ matrix with $2$ on the diagonal and $-1$ on the two
 adjacent diagonals: the second-difference matrix of $-u'' = f$, $u(0) = u(1) = 0$, on $N$ interior
 points. For a weight $\omega \in (0, 1]$, the weighted Jacobi iteration
 $x \mapsto x + \frac{\omega}{2}(b - Kx)$ has the iteration matrix
