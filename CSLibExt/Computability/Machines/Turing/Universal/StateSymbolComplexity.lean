@@ -31,10 +31,17 @@ A configuration carries the state, the head position and a bi-infinite tape, `Co
 `v` repeated to the right of it and the background `u` repeated to the left, the symbol `b`
 standing in where a background is empty.
 
-Universality is stratified by what the backgrounds may be. `SimulatesAll` says that one pair of
-encoding and decoding maps, and one pair of backgrounds, serve every machine and input: the
-machine halts exactly when the simulated one does, and its decoded tape is then the simulated
-output. The simulated machines are the codes of
+Universality is stratified by what the backgrounds may be. `SimulatesAll` says that one
+encoding, one pair of backgrounds, one halting convention and one way of reading the output
+serve every machine and input: the machine halts exactly when the simulated one does, and its
+tape then decodes to the simulated output. `IsLocalConvention` is the halting convention the
+weaker classes allow, a fixed pattern of the state and a window of fixed radius around the head;
+its domain is finite, so it is decidable, and the explicit halting transition is of this form
+with radius `0` (`isLocalConvention_step_eq_none`). `DecodesContent` reads the finite content of
+a blank-background tape, the same value being required of every window that covers it, and
+`DecodesWindow` reads some window, which is all a nowhere-blank tape admits.
+
+The simulated machines are the codes of
 `Cslib.Turing.Universal.Code`, whose `evalSteps` is the clocked semantics of the single-tape
 machine a code denotes.
 
@@ -42,13 +49,13 @@ machine a code denotes.
 - `IsSemiWeaklyUniversal`: one background is a fixed nonempty word and the other is blank.
 - `IsWeaklyUniversal`: both backgrounds are fixed nonempty words.
 
-Two renderings are worth naming. The decoded output is read from a finite window of the halting
-tape, `Machine.readRight`, with the window length existentially quantified, because a weak
-machine's tape is nowhere blank and so carries no finite content of its own. And the halting
-convention of the weaker classes, which the sources allow to be a fixed computable tape pattern
-rather than an explicit halting transition, is rendered as a halting predicate fixed before the
-simulated machine and input; computability of such a convention is not expressible here, where
-a configuration carries a bi-infinite tape, so it is not required.
+Two renderings are worth naming. A weak machine's tape is nowhere blank, so it carries no finite
+content of its own and its output is read from some window, which leaves a decoding map free to
+read the length of the window it is given; the strong class, whose tape is blank off a finite
+part, does not allow this, since `DecodesContent` requires the same value of every window that
+covers the content. And the halting convention of the weaker classes is local rather than
+arbitrary: an arbitrary predicate on configurations could carry the halting problem itself, and
+then a machine with no transitions at all would satisfy the weaker notions.
 
 ## References
 
@@ -141,24 +148,61 @@ letter of `w` and the machine in its initial state. -/
 def initialConfig {m n : ℕ} (U : Machine m n) (u w v : List (Fin n)) : Config m n :=
   { state := U.start, head := 0, tape := tapeOf U.blank u w v }
 
-/-- **Simulation of every machine and input under fixed backgrounds and a fixed halting
-convention.** One encoding `e`, one decoding `d`, one pair of backgrounds `u`, `v` and one
-halting predicate `stop`, all independent of the simulated machine and input, such that for every
-code `c` and input `x`: started on `u^ω e(c, x) v^ω`, the machine `U` reaches a configuration
-satisfying `stop` exactly when the machine of `c` halts on `x`, and at each such configuration
-some window of the tape to the right of the head decodes to the output of `c` on `x`.
+/-- **A local halting convention.** The convention looks only at the state and at a window of
+fixed radius `r` around the head: it holds exactly at the pairs of a state and a window that
+belong to a fixed set `P`. Its domain is finite, so every such `P` is decidable, which is what
+the sources mean by signalling termination through a fixed computable tape pattern. The explicit
+halting transition is of this form, with radius `0`. -/
+def IsLocalConvention {m n : ℕ} (stop : Config m n → Prop) : Prop :=
+  ∃ (r : ℕ) (P : Set (Fin m × (Fin (2 * r + 1) → Fin n))),
+    ∀ D : Config m n,
+      stop D ↔ (D.state, fun i : Fin (2 * r + 1) => D.tape (D.head + (i : ℕ) - (r : ℤ))) ∈ P
+
+/-- **Decoding the finite content of a halting tape.** The tape at and to the right of the head
+is blank from some cell onwards, and every window that reaches that far decodes to `out`. The
+decoded value is then the content of the tape, not a choice of window: a decoding map cannot read
+the length of the window it is given as a bound, since the same value is required of every window
+that covers the content. -/
+def DecodesContent {m n : ℕ} (b : Fin n) (d : List (Fin n) → List ℕ) (D : Config m n)
+    (out : List ℕ) : Prop :=
+  (∃ ℓ : ℕ, ∀ j : ℕ, ℓ ≤ j → D.tape (D.head + j) = b) ∧
+    ∀ ℓ : ℕ, (∀ j : ℕ, ℓ ≤ j → D.tape (D.head + j) = b) → d (Machine.readRight D ℓ) = out
+
+/-- **Decoding some window of a halting tape.** Some window at and to the right of the head
+decodes to `out`. This is the reading of the weaker classes, whose tape is nowhere blank and so
+has no finite content of its own; the sources leave the convention for reading a weak machine's
+output informal, and a decoding map may here use the length of the window it is given. -/
+def DecodesWindow {m n : ℕ} (d : List (Fin n) → List ℕ) (D : Config m n) (out : List ℕ) : Prop :=
+  ∃ ℓ : ℕ, d (Machine.readRight D ℓ) = out
+
+/-- **Simulation of every machine and input under fixed backgrounds, a fixed halting convention
+and a fixed reading of the output.** One encoding `e`, one pair of backgrounds `u`, `v`, one
+halting predicate `stop` and one way `decodes` of reading the output, all independent of the
+simulated machine and input, such that for every code `c` and input `x`: started on
+`u^ω e(c, x) v^ω`, the machine `U` reaches a configuration satisfying `stop` exactly when the
+machine of `c` halts on `x`, and every such configuration decodes to the output of `c` on `x`.
 
 The simulated machines are the codes of `Cslib.Turing.Universal.Code`, whose `evalSteps c x T` is
 the output of the machine of `c` on `x` after at most `T` steps, and `none` when it has not
 halted by then. -/
 def SimulatesAll {m n : ℕ} (U : Machine m n) (stop : Config m n → Prop)
-    (e : Code × List Bool → List (Fin n)) (d : List (Fin n) → List ℕ)
+    (decodes : Config m n → List ℕ → Prop) (e : Code × List Bool → List (Fin n))
     (u v : List (Fin n)) : Prop :=
   ∀ (c : Code) (x : List Bool),
     ((∃ k D, U.run (initialConfig U u (e (c, x)) v) k = some D ∧ stop D)
         ↔ ∃ T, (Code.evalSteps c x T).isSome) ∧
       ∀ k D, U.run (initialConfig U u (e (c, x)) v) k = some D → stop D →
-        ∀ T out, Code.evalSteps c x T = some out → ∃ ℓ, d (Machine.readRight D ℓ) = out
+        ∀ T out, Code.evalSteps c x T = some out → decodes D out
+
+/-- **The explicit halting transition is a local convention**, of radius `0`: it depends only on
+the state and the scanned symbol. -/
+theorem isLocalConvention_step_eq_none {m n : ℕ} (U : Machine m n) :
+    IsLocalConvention fun D => U.step D = none := by
+  classical
+  refine ⟨0, {p | U.trans p.1 (p.2 ⟨0, by omega⟩) = none}, fun D => ?_⟩
+  have h : D.head + ((⟨0, by omega⟩ : Fin (2 * 0 + 1)) : ℕ) - ((0 : ℕ) : ℤ) = D.head := by
+    simp
+  simp only [Machine.step, Set.mem_ofPred_eq, Option.map_eq_none_iff, h]
 
 /-- **Strong, or standard, universality.** A machine of `TM(m, n)` is strongly universal if one
 computable encoding and one computable decoding serve every machine and input on the finitely
@@ -172,7 +216,7 @@ Section 1. -/
 def IsStronglyUniversal {m n : ℕ} (U : Machine m n) : Prop :=
   ∃ (e : Code × List Bool → List (Fin n)) (d : List (Fin n) → List ℕ),
     Computable e ∧ Computable d ∧
-      SimulatesAll U (fun D => U.step D = none) e d [] []
+      SimulatesAll U (fun D => U.step D = none) (DecodesContent U.blank d) e [] []
 
 /-- **Semi-weak universality.** One infinite side of the initial tape carries a fixed nonempty
 word repeated and the other is blank: the machine simulates every machine and input on
@@ -185,8 +229,9 @@ Source: D. Woods and T. Neary, "The complexity of small universal Turing machine
 def IsSemiWeaklyUniversal {m n : ℕ} (U : Machine m n) : Prop :=
   ∃ (e : Code × List Bool → List (Fin n)) (d : List (Fin n) → List ℕ)
     (w : List (Fin n)) (stop : Config m n → Prop),
-    Computable e ∧ Computable d ∧ w ≠ [] ∧
-      (SimulatesAll U stop e d w [] ∨ SimulatesAll U stop e d [] w)
+    Computable e ∧ Computable d ∧ w ≠ [] ∧ IsLocalConvention stop ∧
+      (SimulatesAll U stop (DecodesWindow d) e w [] ∨
+        SimulatesAll U stop (DecodesWindow d) e [] w)
 
 /-- **Weak universality.** Both infinite ends of the initial tape are periodic: the machine
 simulates every machine and input on `u^ω e(M, x) v^ω` for fixed nonempty words `u` and `v`
@@ -199,6 +244,7 @@ Source: D. Woods and T. Neary, "The complexity of small universal Turing machine
 def IsWeaklyUniversal {m n : ℕ} (U : Machine m n) : Prop :=
   ∃ (e : Code × List Bool → List (Fin n)) (d : List (Fin n) → List ℕ)
     (u v : List (Fin n)) (stop : Config m n → Prop),
-    Computable e ∧ Computable d ∧ u ≠ [] ∧ v ≠ [] ∧ SimulatesAll U stop e d u v
+    Computable e ∧ Computable d ∧ u ≠ [] ∧ v ≠ [] ∧ IsLocalConvention stop ∧
+      SimulatesAll U stop (DecodesWindow d) e u v
 
 end Cslib.Turing.Universal.StateSymbol

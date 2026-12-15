@@ -65,4 +65,20 @@ example :
       = [1, 0, 1] := by
   decide
 
+/-- The explicit halting transition is a local convention. -/
+example : IsLocalConvention fun D : Config 1 2 => writeOne.step D = none :=
+  isLocalConvention_step_eq_none writeOne
+
+/-- A configuration whose tape is blank from the head onwards has empty content under a decoding
+map that drops trailing blanks, and the same value is required of every covering window. -/
+example :
+    DecodesContent (0 : Fin 2) (fun w => (w.dropWhile (· = 0)).map (fun a => (a : ℕ)))
+      ({ state := 0, head := 0, tape := fun _ => 0 } : Config 1 2) [] := by
+  refine ⟨⟨0, fun j _ => rfl⟩, fun ℓ _ => ?_⟩
+  induction ℓ with
+  | zero => rfl
+  | succ k ih =>
+    simp only [Machine.readRight, List.range_succ] at ih ⊢
+    simp
+
 end CSLibExtTest.Computability.Turing.StateSymbol
