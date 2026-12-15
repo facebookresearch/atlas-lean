@@ -85,7 +85,8 @@ multivariate power series over `ℚ` in `x = X 0` and `y = X 1`.
 
 The coefficient formula for $R_s(n, k; m)$ is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksFormula`.
-Its binomial form for $m = 2$, the closed forms of
+Its binomial form for $m = 2$ is proved in
+`Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksBinomial`. The closed forms of
 $LO_0$ and $LO_1$ (except `kSaturatedCount_zero_of_odd`, which is proved in
 `Domains.Biology.ComputationalBiology.SaturatedRegularSimpleStacksKSaturatedCountZeroOfOdd`,
 the closed form of $LO_0$ for even $n$, which is proved in
