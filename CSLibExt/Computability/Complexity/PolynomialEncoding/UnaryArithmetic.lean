@@ -88,7 +88,8 @@ theorem multiplyUnary_run (l : Fin 5 ↪ K) (S : Store K) (n m p : ℕ)
 def unaryToBinary (l : Fin 4 ↪ K) : Program K Unit :=
   forUnary (l 0) (l 1) (bump (l 2) (l 3))
 
-private theorem encodeNat_length_le_value (n : ℕ) : (encodeNat n).length ≤ n := by
+/-- The bit width of a generated natural number is bounded by the length of its unary count. -/
+theorem encodeNat_length_le_value (n : ℕ) : (encodeNat n).length ≤ n := by
   have hpow (n : ℕ) : n < 2 ^ n := by
     induction n with
     | zero => decide

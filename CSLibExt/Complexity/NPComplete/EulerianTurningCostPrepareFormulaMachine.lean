@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Complexity.NPComplete.EulerianTurningCostPrepareClauseRun
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StackFrameMap
+import Mathlib.Tactic.FinCases
 
 /-!
 # Preparing the whole framed formula on the machine
@@ -104,9 +105,9 @@ name's numerical value. The result is the exact reversed prepared encoding. -/
 theorem prepareClauseFrames_run (l : Fin 15 ↪ K) (S : Store K) (φ : CNF) (N : ℕ)
     (hw : ∀ c ∈ φ, c.length ≤ 3) (h₀ : S (l 0) = bitEncode φ) (hN : (S (l 0)).length ≤ N)
     (hEmpty : ∀ i : Fin 15, i ≠ 0 → S (l i) = []) :
-    ∃ T, Works (prepareClauseFrames l)
-        ((N + 1) * (N + (1000 * (N + 1) + 5000) + (200 * N + 1000) + 6)) S
-        (some ((), T)) ∧ T (l 0) = [] ∧ T (l 3) = (bitEncode (prepareFormula φ)).reverse := by
+    Works (prepareClauseFrames l)
+      ((N + 1) * (N + (1000 * (N + 1) + 5000) + (200 * N + 1000) + 6)) S
+      (some ((), setTwo S (l 0) (l 3) [] (bitEncode (prepareFormula φ)).reverse)) := by
   let frames := shiftedLayout l 0 4 (by decide)
   let payload := preparePayloadLayout l
   let safe (Q : Store K) := ∀ j : Fin 12, j ≠ 0 → Q (payload j) = []
@@ -152,15 +153,58 @@ theorem prepareClauseFrames_run (l : Fin 15 ↪ K) (S : Store K) (φ : CNF) (N :
     have h := preparedClauseWord_length_le c (hw c hc)
     have hn := hwsize (bitEncode c) (List.mem_map_of_mem hc)
     omega
-  obtain ⟨T, hrun, he₁, -, -, hT, -⟩ := mapFrames_run frames (prepareClauseProgram payload)
+  obtain ⟨T, hrun, he₀, he₁, he₂, hT, hOutside⟩ :=
+    mapFrames_run frames (prepareClauseProgram payload)
     preparePayload safe hfSafe (1000 * (N + 1) + 5000) N (200 * N + 1000)
     rows hbody hsize S hSafe hinput hN (hEmpty 1 (by decide)) (hEmpty 2 (by decide))
   have hrows : rows.length ≤ N := (frame_count_le_length rows).trans (hinput ▸ hN)
   have hmul := Nat.mul_le_mul_right (N + (1000 * (N + 1) + 5000) + (200 * N + 1000) + 6)
     (Nat.add_le_add_right hrows 1)
-  refine ⟨T, hrun.mono hmul, he₁, ?_⟩
+  change T (l 0) = [] at he₀
+  change T (l 1) = [] at he₁
+  change T (l 2) = [] at he₂
   change T (l 3) = (rows.flatMap preparePayload).reverse ++ S (l 3) at hT
-  rw [hEmpty 3 (by decide), List.append_nil] at hT
-  exact hT.trans (congrArg List.reverse (prepared_frames_eq φ))
+  rw [hEmpty 3 (by decide), List.append_nil, prepared_frames_eq] at hT
+  have hStore : T = setTwo S (l 0) (l 3) [] (bitEncode (prepareFormula φ)).reverse := by
+    have ne {i j : Fin 15} (h : i ≠ j) : l i ≠ l j := fun e => h (l.injective e)
+    funext k
+    by_cases hk : k ∈ Set.range frames
+    · obtain ⟨i, rfl⟩ := hk
+      fin_cases i
+      · change T (l 0) = setTwo S (l 0) (l 3) [] _ (l 0)
+        rw [he₀]
+        simp [setTwo, ne (show (0 : Fin 15) ≠ 3 by decide)]
+      · change T (l 1) = setTwo S (l 0) (l 3) [] _ (l 1)
+        rw [he₁]
+        simp [setTwo, ne (show (1 : Fin 15) ≠ 0 by decide),
+          ne (show (1 : Fin 15) ≠ 3 by decide), hEmpty 1 (by decide)]
+      · change T (l 2) = setTwo S (l 0) (l 3) [] _ (l 2)
+        rw [he₂]
+        simp [setTwo, ne (show (2 : Fin 15) ≠ 0 by decide),
+          ne (show (2 : Fin 15) ≠ 3 by decide), hEmpty 2 (by decide)]
+      · change T (l 3) = setTwo S (l 0) (l 3) [] _ (l 3)
+        rw [hT]
+        simp [setTwo]
+    · have h0 : k ≠ l 0 := fun e => hk ⟨0, e.symm⟩
+      have h3 : k ≠ l 3 := fun e => hk ⟨3, e.symm⟩
+      rw [hOutside k hk, setTwo, update_of_ne h3, update_of_ne h0]
+  rw [hStore] at hrun
+  exact hrun.mono hmul
+
+/-- After prepending the generated nested frames, the output length is still linear in the
+canonical original formula's length. This counts input frame delimiters, not numeric names. -/
+theorem preparedFormulaWord_length_le (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3) :
+    (bitEncode (prepareFormula φ)).length ≤ 1200 * (bitEncode φ).length := by
+  have encAppend (xs ys : CNF) : bitEncode (xs ++ ys) = bitEncode xs ++ bitEncode ys := by
+    simp only [encodeList_frames, List.map_append, List.flatMap_append]
+  induction φ with
+  | nil => exact Nat.le_refl 0
+  | cons c φ ih =>
+    have hc := preparedClauseWord_length_le c (hw c (by simp))
+    have ht := ih (fun d hd => hw d (by simp [hd]))
+    change (bitEncode (prepareClause c ++ prepareFormula φ)).length ≤
+      1200 * (delimit (bitEncode c) ++ bitEncode φ).length
+    rw [encAppend, List.length_append, List.length_append, length_delimit]
+    omega
 
 end MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
