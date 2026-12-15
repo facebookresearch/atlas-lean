@@ -21,7 +21,8 @@ For every integer $i < 0$, set $\operatorname{Ext}^i_R(M,N)=0$.
 
 ## Expansion
 
-- Define free resolutions of an $R$-module and the complex $\operatorname{Hom}_R(F_\bullet, N)$.
+- Define free resolutions of an $R$-module and the complex $\operatorname{Hom}_R(F_\bullet, N)$ (Stacks Section 10.71).
+- Define cochain complexes of $R$-modules and their cohomology groups (used without definition in Stacks Section 10.71).
 - Prove that every $R$-module has a free resolution (Stacks Lemma 10.71.1).
 
 ## Sources

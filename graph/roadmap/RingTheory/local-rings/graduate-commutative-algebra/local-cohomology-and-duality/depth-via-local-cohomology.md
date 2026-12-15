@@ -9,8 +9,7 @@ with $IM \ne M$. Then the following three integers are equal:
 
 ## Expansion
 
-- Prove that $\operatorname{depth}_I(M)$ is finite and, when it is positive, that some nonzerodivisor $f \in I$ on $M$ has $\operatorname{depth}_I(M/fM)=\operatorname{depth}_I(M)-1$ (used in the induction in Stacks Lemma 47.11.1).
-- Prove the long exact sequence of $\operatorname{Ext}$ groups for a short exact sequence of modules.
+- Prove that a short exact sequence $0\to N'\to N\to N''\to 0$ of $R$-modules gives a long exact sequence of the groups $\operatorname{Ext}^i_R(M,-)$ (used in Stacks Lemma 47.11.1; Stacks Section 10.71).
 
 ## Depends on
 

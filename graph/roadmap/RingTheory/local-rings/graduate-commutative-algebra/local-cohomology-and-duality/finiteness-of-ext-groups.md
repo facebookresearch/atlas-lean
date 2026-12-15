@@ -20,10 +20,6 @@ for every integer $i$.
 - [Submodules inherit the Noetherian property](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/submodules.md)
 - [Quotients of Noetherian modules are Noetherian](../../../noetherian-and-artinian-rings/noetherian-modules-and-rings-basics/quotient-modules.md)
 
-## Expansion
-
-- Prove that a finitely generated module over a Noetherian ring has a resolution by finite free modules, by iterating finite presentations on the kernels (cited in the proof of Stacks Lemma 10.71.9).
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 10.71 (Ext groups), Lemma 10.71.9.
