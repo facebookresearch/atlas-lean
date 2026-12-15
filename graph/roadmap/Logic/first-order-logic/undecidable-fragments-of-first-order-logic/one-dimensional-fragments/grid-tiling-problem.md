@@ -12,7 +12,7 @@ The page assumes that the colours are the natural numbers, $C = \mathbb N$, and 
 
 ## Remarks
 
-The source states: "We recall the tiling problem of the infinite grid $\mathbb N \times \mathbb N$. A tile is a map $t : \{R, L, T, B\} \to C$, where $C$ is a countably infinite set of colours. We use the notation $t_X := t(X)$ for $X \in \{R, L, T, B\}$. Intuitively, $t_R$, $t_L$, $t_T$ and $t_B$ are the colours of the right edge, left edge, top edge and bottom edge of the tile $t$. Let $\mathbb T$ be a finite set of tiles. A $\mathbb T$-tiling of $\mathbb N \times \mathbb N$ is a function $f : \mathbb N \times \mathbb N \to \mathbb T$ that satisfies the following horizontal and vertical tiling conditions: $(T_H)$ For all $i, j \in \mathbb N$, if $f(i, j) = t$ and $f(i + 1, j) = t'$, then $t_R = t'_L$. $(T_V)$ For all $i, j \in \mathbb N$, if $f(i, j) = t$ and $f(i, j + 1) = t'$, then $t_T = t'_B$. Thus, $f$ is a proper tiling iff the colors on the matching edges of any two adjacent tiles coincide. The tiling problem for $\mathbb N \times \mathbb N$ asks whether for a finite set $\mathbb T$ of tiles, there is a $\mathbb T$-tiling of $\mathbb N \times \mathbb N$." (Appendix C, p. 290). It fixes no set of colours and no coding of sets of tiles; the page adds the colours as natural numbers and the coding.
+The source (Appendix C, p. 290) fixes no set of colours and no coding of sets of tiles; the page adds the colours as natural numbers and the coding.
 
 ## Depends on
 
