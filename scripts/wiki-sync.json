@@ -133181,6 +133181,8 @@
 "MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker": "0f85a4406f7a8882",
 "MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_nonneg": "46bb9980160ec8be",
 "MathlibExt.InformationTheory.Pinsker.csiszar_kullback_pinsker_of_support": "ec0fd794e6e8ad3e",
+"MathlibExt.InformationTheory.PricedSwapWordGauge.fibers": "a843c69365cd5880",
+"MathlibExt.InformationTheory.PricedSwapWordGauge.readings": "eb332d3318125027",
 "MathlibExt.InformationTheory.RandomCodingBound.blockInputProb": "88b29e1319044e72",
 "MathlibExt.InformationTheory.RandomCodingBound.blockTransition": "9f0a4ab736ca8671",
 "MathlibExt.InformationTheory.RandomCodingBound.exists_code_avgError_le": "ac438c5fcfb6b6dc",
