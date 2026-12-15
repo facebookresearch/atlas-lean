@@ -25,8 +25,8 @@ The fixed-length single-challenge predicate `pubCCA1Secure` is a separate defini
 used here.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6
-(January 2023), Section 12.1: Attack Game 12.1 and Definitions 12.1 and 12.2 (pp. 467–468), and
-Exercise 12.28 (p. 522).
+(January 2023), Section 12.1: Attack Game 12.1 and Definitions 12.1 and 12.2 (pp. 467–468) and
+their bit-guessing version (p. 469); Section 12.11: Exercise 12.28 (p. 522).
 -/
 
 @[expose] public section
@@ -38,7 +38,11 @@ open MetaMathlibExt MetaMathlibExt.ComplexityTheory
 /-- **Variants of public-key chosen-ciphertext security.** `single` allows one challenge pair
 and decryption queries before and after it; `nonAdaptive` allows one challenge pair and
 decryption queries only before it; `multiChallenge` allows any number of challenge pairs, with
-decryption queries before, between and after them. -/
+decryption queries before, between and after them.
+
+Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6
+(January 2023): Definition 12.2 (p. 468) for `single`, Exercise 12.28 (p. 522) for
+`nonAdaptive`, and Attack Game 12.1 with Definition 12.1 (pp. 467–468) for `multiChallenge`. -/
 inductive PubCCAVariant where
   /-- One challenge pair, with decryption queries before and after it. -/
   | single
@@ -52,12 +56,16 @@ inductive PubCCAVariant where
 the random tape and the oracle transcript. A transcript entry `(isChallenge, x, y, answer)`
 records the challenge pair `(x, y)` with its ciphertext `answer` when `isChallenge` is true, and
 the decryption query `x` with its answer when it is false, `y` then being empty. A decryption
-answer is `[false]` for `⊥` and `true :: m` for the message `m`. -/
+answer is `[false]` for `⊥` and `true :: m` for the message `m`.
+
+Source: introduced here. -/
 abbrev PubCCAView :=
   List Bool × List Bool × List Bool × List (Bool × List Bool × List Bool × List Bool)
 
 /-- **Challenge ciphertexts of a view.** The ciphertexts returned so far for challenge pairs,
-in order. -/
+in order.
+
+Source: introduced here. -/
 def PubCCAView.challenges (view : PubCCAView) : List (List Bool) :=
   (view.2.2.2.filter fun e => e.1).map fun e => e.2.2.2
 
@@ -72,7 +80,15 @@ scheme `S` with key pair `(pk, sk)` and challenge bit `b`. The query function `n
 - A decryption query `x` of length at most `cap` is answered with `[false]` if `x` is one of the
   challenge ciphertexts returned so far, and otherwise with the encoded decryption of `x` under
   `sk`. For `nonAdaptive` it is admitted only before the challenge.
-- A query that is not admitted stops the rounds. -/
+- A query that is not admitted stops the rounds.
+
+Each answered query is appended to the transcript with its answer, and the result is the
+distribution of the final view.
+
+Source: the queries of Attack Game 12.1 of D. Boneh and V. Shoup, *A Graduate Course in Applied
+Cryptography*, version 0.6 (January 2023), pp. 467–468, restricted as in Definition 12.2 (p. 468)
+and Exercise 12.28 (p. 522); the fuel, the length cap, the stopping rules and the `⊥` answer to a
+challenge ciphertext are introduced here. -/
 noncomputable def pubCCAVariantRounds (v : PubCCAVariant)
     (S : PKEScheme (List Bool) (List Bool) (List Bool) (List Bool)) (pk sk : List Bool)
     (b : Bool) (cap : ℕ) (next : PubCCAView → Bool × Bool × List Bool × List Bool) :
@@ -102,7 +118,12 @@ noncomputable def pubCCAVariantRounds (v : PubCCAVariant)
 /-- **Chosen-ciphertext experiment with challenge bit `b`.** Generate a key pair with `S.gen`
 and a uniform random tape of `budget` bits, run at most `budget` oracle rounds with query
 length cap `budget`, starting from the view with unary security parameter `n`, the public key,
-the tape and the empty transcript, and output `guess` of the final view. -/
+the tape and the empty transcript, and output `guess` of the final view. The rounds are those
+of the variant `v`.
+
+Source: Experiment `b` of Attack Game 12.1 of D. Boneh and V. Shoup, *A Graduate Course in
+Applied Cryptography*, version 0.6 (January 2023), pp. 467–468; the random tape, the budget and
+the starting view are introduced here. -/
 noncomputable def pubCCAVariantExp (v : PubCCAVariant)
     (S : PKEScheme (List Bool) (List Bool) (List Bool) (List Bool)) (budget n : ℕ)
     (next : PubCCAView → Bool × Bool × List Bool × List Bool) (guess : PubCCAView → Bool)
@@ -122,14 +143,14 @@ In the experiment the adversary receives the public key and queries a challenger
 - A challenge query is a pair `(m₀, m₁)` of messages of the same length; the challenger returns
   an encryption of `m_b` under the public key.
 - A decryption query is a ciphertext; the challenger returns its decryption under the secret
-  key, or `⊥` when it is a ciphertext already returned for a challenge query. So the decryption
-  of a challenge ciphertext is never revealed.
+  key, or `⊥` when it is a ciphertext already returned for a challenge query. So a challenge
+  ciphertext is never decrypted once it has been returned.
 - At the end the adversary outputs a guess `b̂` for the bit.
 
 The variant `v` restricts the queries.
 - `single` (1CCA): one challenge query, with decryption queries before and after it.
 - `nonAdaptive`: one challenge query, with every decryption query before it.
-- `multiChallenge` (batch CCA): polynomially many challenge queries under the common bit `b`,
+- `multiChallenge`: polynomially many challenge queries under the common bit `b`,
   with decryption queries before, between and after them.
 
 An efficient adversary is a polynomial `budget` and two polynomial-time functions of the view
@@ -140,10 +161,11 @@ interaction, after which the adversary can only guess. Correctness and efficienc
 itself are separate properties.
 
 Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6
-(January 2023), Section 12.1: Attack Game 12.1 and Definition 12.1 (pp. 467–468) for the
-multi-challenge notion, Definition 12.2 (p. 468) for 1CCA, and Exercise 12.28 (p. 522) for the
-non-adaptive notion. There the adversary may not submit a challenge ciphertext for decryption;
-here such a query is answered with `⊥`. -/
+(January 2023): Section 12.1, Attack Game 12.1 and Definition 12.1 (pp. 467–468) for the
+multi-challenge notion and Definition 12.2 (p. 468) for 1CCA, in the bit-guessing version of
+(12.1) and (12.2) (p. 469), whose advantage is half that of those definitions; and Section 12.11,
+Exercise 12.28 (p. 522), for the non-adaptive notion. There the adversary may not submit a
+challenge ciphertext for decryption; here such a query is answered with `⊥`. -/
 def pubCCAVariantSecure (v : PubCCAVariant)
     (Sch : (n : ℕ) → PKEScheme (List Bool) (List Bool) (List Bool) (List Bool)) : Prop :=
   ∀ (budget : Polynomial ℕ) (next : PubCCAView → Bool × Bool × List Bool × List Bool)
