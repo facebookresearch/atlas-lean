@@ -139,8 +139,8 @@ section Supports
 variable {n L : ℕ}
 
 open Classical in
-/-- On vectors supported on layer `i`, the column-block truncation `A⁽ⁱ⁾` of a block-diagonal
-matrix acts as `A`, and its image is again supported on layer `i`. -/
+/-- On vectors supported on layer `i`, the column-block truncation `A⁽ⁱ⁾` of a matrix `A`
+acts as `A`. -/
 private lemma colBlockZero_mulVec_of_support (A : Matrix (Fin n × Fin L) (Fin n × Fin L) ℝ)
     (i : Fin L) (v : Fin n × Fin L → ℝ) (hv : ∀ x, x.2 ≠ i → v x = 0) :
     colBlockZero n L A i *ᵥ v = A *ᵥ v := by
@@ -226,8 +226,8 @@ theorem multicens_decomposability
     (hA_nonneg : ∀ x y, 0 ≤ A x y)
     (hC_nonneg : ∀ x y, 0 ≤ C x y)
     (hA_block : ∀ x y, x.2 ≠ y.2 → A x y = 0)
-    (hC_block : ∀ x y, x.2 = y.2 → C x y = 0)
-    (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p < 1)
+    (_hC_block : ∀ x y, x.2 = y.2 → C x y = 0)
+    (p : ℝ) (hp0 : 0 ≤ p) (_hp1 : p < 1)
     (hρ : matrixSpectralRadius (p • (A + C)) < 1) :
     (∀ (x l g : Fin n × Fin L → ℝ),
       (x = p • ((A + C) *ᵥ x) +
@@ -272,8 +272,6 @@ theorem multicens_decomposability
       (∀ k, q k = p • (((A + C) *ᵥ (q k)) + (C *ᵥ (s k))) +
         ((1 - p) / ((n * L : ℕ) : ℝ)) • queryIndicator n L i (Q k)) →
       ∑ k, q k = gi0) := by
-  -- The proof does not need the zero diagonal blocks of `C`, only its nonnegativity.
-  have _hC_block := hC_block
   -- entrywise bounds for the three matrices that occur
   have hAC0 : ∀ x y, 0 ≤ (A + C) x y := fun x y => add_nonneg (hA_nonneg x y) (hC_nonneg x y)
   have hAle : ∀ x y, A x y ≤ (A + C) x y := fun x y => by
