@@ -283,6 +283,43 @@ class Takeovers(unittest.TestCase):
         self.assertEqual(got[6][1], ago(days=1, minutes=19))
         self.assertEqual(progress["stats"]["takeover"], 2)
 
+    def test_another_author_s_claim_takes_a_stalled_pull_request_over(self):
+        # The stalled pull request's claims yield: the first open pull request by another author that claims one of
+        # its ids takes it over, and it is no longer a takeover.
+        stalled = self.asked(1, body=f"Tasks: {T1} {T2}")
+        progress = run(FakeGitHub([stalled, pr(2, author="akiezun", draft=True, body=f"Tasks: {T2}"),
+                                   pr(3, author="charlesarnal", body=f"Tasks: {T1}", created=ago(hours=1))]))
+        got = rows(progress)
+        self.assertEqual((got[1]["takeover"], got[1]["taken_over_by"]), (False, 2))
+        self.assertEqual((got[2]["taken_over_by"], got[3]["taken_over_by"]), (None, None))
+        self.assertEqual(progress["stats"]["takeover"], 0)
+        # A merged one counts too, until the next job list drops the tasks it did.
+        merged = pr(4, author="akiezun", state="MERGED", merged=ago(hours=1), updated=ago(hours=1),
+                    body=f"Tasks: {T1}")
+        self.assertEqual(rows(run(FakeGitHub([stalled, merged])))[1]["taken_over_by"], 4)
+        # Not by the author's own pull request, a lapsed draft, or another stalled pull request.
+        for other in (pr(2, body=f"Tasks: {T1}"),
+                      pr(2, author="akiezun", draft=True, body=f"Tasks: {T1}", created=ago(days=8)),
+                      dict(self.asked(2, body=f"Tasks: {T1}"), author={"login": "charlesarnal"})):
+            with self.subTest(other=other["number"]):
+                got = rows(run(FakeGitHub([stalled, other])))
+                self.assertEqual((got[1]["takeover"], got[1]["taken_over_by"]), (True, None))
+
+    def test_a_pull_request_whose_author_is_active_keeps_its_claim(self):
+        active = pr(1, created=ago(days=10), committed=ago(days=1), updated=ago(days=1), body=f"Tasks: {T1}",
+                    verdicts=[("akiezun", "CHANGES_REQUESTED", ago(hours=12), f"{1:040x}")])
+        got = rows(run(FakeGitHub([active, pr(2, author="akiezun", body=f"Tasks: {T1}")])))
+        self.assertEqual((got[1]["stage"], got[1]["takeover"], got[1]["taken_over_by"]),
+                         ("awaiting-author", False, None))
+
+    def test_a_stalled_pull_request_claiming_no_work_is_not_offered(self):
+        got = rows(run(FakeGitHub([self.asked(1, body="no claim line")])))
+        self.assertEqual((got[1]["stage"], got[1]["takeover"]), ("awaiting-author", False))
+        broken = run(FakeGitHub([self.asked(1)]))
+        broken["rows"][0]["taken_over_by"] = "#2"
+        with self.assertRaises(work_in_progress.Failure):
+            work_in_progress.check(broken)
+
     def test_stats_count_stages_and_their_median_ages(self):
         progress = run(FakeGitHub([pr(1, draft=True), pr(2, draft=True, created=ago(hours=5)), pr(3),
                                    pr(4, created=ago(hours=30)), pr(5, created=ago(hours=40)), self.asked(6)]))

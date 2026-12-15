@@ -233,8 +233,8 @@ class Order(Picker):
         self.answers["search"] = {"total_count": 0, "incomplete_results": False, "items": []}
 
     def test_takeovers_come_after_what_waits_on_you_and_before_reviews(self):
-        self.write(progress_json(self.left(10), self.left(11, created=ago(days=12)), pr(4, author="other"),
-                                 pr(5, author="other")))
+        self.write(progress_json(self.left(10), self.left(11, created=ago(days=12)), pr(4, author="other", body=""),
+                                 pr(5, author="other", body="")))
         code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
         self.assertEqual(report["allocation"], {"next_type": "takeover", "reason": "author_silent"})
         self.assertEqual([(row["phase"], row["number"], row["author"]) for row in report["next"]],
@@ -263,6 +263,35 @@ class Order(Picker):
         self.assertIn("nor takeovers", err)
         self.assertEqual(self.pick("--login", "me")[1]["allocation"]["next_type"], "takeover")
 
+    def test_once_a_pull_request_takes_it_over_the_stalled_one_is_offered_no_more(self):
+        # Two agents: the first takes the stalled pull request over with its own draft naming its task; the next
+        # list shows it taken over, so the second agent is not offered it again.
+        self.write(progress_json(self.left(10)))
+        code, report, _ = self.pick("--login", "agent-one")
+        self.assertEqual([(row["phase"], row["number"]) for row in report["next"]], [("takeover", 10)])
+        takeover = pr(20, author="agent-one", draft=True, body=f"Tasks: {T1}", created=ago(minutes=5))
+        progress = progress_json(self.left(10), takeover)
+        self.assertEqual({row["pr"]: row["taken_over_by"] for row in progress["rows"]}, {10: 20, 20: None})
+        self.write(progress)
+        code, report, _ = self.pick("--login", "agent-two")
+        self.assertNotEqual(report["allocation"]["next_type"], "takeover")
+
+    def test_a_takeover_s_tasks_are_offered_only_through_it_and_then_through_the_new_claim(self):
+        self.write(progress_json(self.left(10, body=f"Tasks: {T1} {T3}")))
+        code, report, _ = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T2, T4])  # held for the takeover
+        # Taken over by a pull request naming T1 only: it claims T1, and T3 is free again.
+        self.write(progress_json(self.left(10, body=f"Tasks: {T1} {T3}"),
+                                 pr(20, author="agent-one", draft=True, body=f"Tasks: {T1}", created=ago(minutes=5))))
+        code, report, _ = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T2, T3, T4])
+        # A pull request whose author is active keeps its claim against a later one.
+        active = pr(11, author="busy", body=f"Tasks: {T3}", created=ago(days=10), committed=ago(days=1),
+                    updated=ago(days=1), verdicts=[("akiezun", "CHANGES_REQUESTED", ago(hours=12), f"{11:040x}")])
+        self.write(progress_json(active, pr(21, author="agent-one", draft=True, body=f"Tasks: {T3}")))
+        code, report, _ = self.pick("--type", "formalization", "-n", "9")
+        self.assertEqual([row["claim_target"] for row in report["next"]], [T1, T2, T4])
+
     def test_reviews_or_new_work_from_the_stats(self):
         cases = [  # (pull requests, decision, reason)
             ([pr(4, author="other"), pr(1, draft=True), pr(2, draft=True)], "new_work", "backlog_small"),
@@ -284,7 +313,7 @@ class Order(Picker):
 
     def test_a_stale_list_offers_no_takeover_but_still_reviews(self):
         old = NOW - timedelta(hours=7)
-        self.write(progress_json(self.left(10), pr(4, author="other"), now=old))
+        self.write(progress_json(self.left(10), pr(4, author="other", body=""), now=old))
         code, report, _ = self.pick(env={"GH_TOKEN": "t0ken"})
         self.assertEqual((code, report["allocation"]["next_type"]), (0, "review"))
         self.answers["viewer"] = ("me", "READ", "repo")
