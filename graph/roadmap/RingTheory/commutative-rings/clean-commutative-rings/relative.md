@@ -8,6 +8,7 @@ The last condition concerns the product of $a$ itself with $e$.
 
 ## Depends on
 
+- [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../ideal.md)
 - [Clean commutative ring](clean-decomposition.md)
@@ -18,12 +19,12 @@ None; this is a definition.
 
 ## Expansion
 
-The remaining local prerequisites are the definitions of idempotence and invertibility in a ring.
+The remaining prerequisite is the definition of an idempotent element.
 
 ## Related results
 
 - [Idempotent element for a multiplication](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotent-element.md)
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Sources
 

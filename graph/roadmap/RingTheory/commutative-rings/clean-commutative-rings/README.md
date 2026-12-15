@@ -2,10 +2,9 @@
 
 A clean decomposition writes a ring element as the sum of an invertible element and an idempotent. One way to recognize rings that admit these decompositions is to examine the maximal ideals; another question is whether a decomposition can satisfy an extra condition modulo a specified ideal.
 
-## Decompositions and local rings
+## Clean decompositions
 
 - [Clean commutative ring](clean-decomposition.md)
-- [Every commutative local ring is clean](local.md)
 
 ## Tests on the maximal spectrum
 
@@ -21,5 +20,5 @@ A clean decomposition writes a ring element as the sum of an invertible element 
 
 ## Sources
 
-- François Couchot, [*Indecomposable modules and Gelfand rings*](https://arxiv.org/pdf/math/0510068v2), arXiv:math/0510068v2 (2007), §1, Theorem 1.1, pp. 2–3.
+- François Couchot, [*Indecomposable modules and Gelfand rings*](https://arxiv.org/pdf/math/0510068v2), *Communications in Algebra* **35** (2007), no. 1, 231–241, DOI `10.1080/00927870601041615`. Locators in arXiv:math/0510068v2: §1, Theorem 1.1, pp. 2–3.
 - Wolf Iberkleid and Warren Wm. McGovern, [*Classes of Commutative Clean Rings*](https://www.numdam.org/item/AFST_2010_6_19_S1_101_0.pdf), Annales de la Faculté des Sciences de Toulouse, série 6, 19, special issue (2010), §§1–2, pp. 101, 105–109.

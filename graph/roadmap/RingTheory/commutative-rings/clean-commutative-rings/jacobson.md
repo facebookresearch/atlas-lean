@@ -7,6 +7,7 @@ Let $R$ be a commutative ring with identity, let $J$ be its Jacobson radical and
 
 ## Depends on
 
+- [Jacobson radical of a commutative ring](../prime-ideals-and-radicals/jacobson-radical.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Clean decompositions relative to an ideal](relative.md)
 - [Ideal of a ring](../ideal.md)
@@ -26,7 +27,7 @@ For the quotient argument, the missing prerequisites are idempotent lifting modu
 ## Related results
 
 - [Idempotent element for a multiplication](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotent-element.md)
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Sources
 
