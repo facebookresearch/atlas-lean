@@ -49,20 +49,19 @@ identities between them, and does not by itself give smoothness.
 - [First comparison theorem for coherent cohomology and completion](first-comparison-theorem-for-coherent-cohomology-and-completion.md)
 - [Existence theorem for projective morphisms](existence-theorem-for-projective-morphisms.md)
 - [Algebraization of proper closed formal subschemes](algebraization-of-proper-closed-formal-subschemes.md)
+- [Grothendieck's existence theorem in the quasi-projective case](grothendieck-existence-quasi-projective.md)
+- [Extensions of algebraizable coherent modules](algebraizable-coherent-modules-extensions.md)
+- [Algebraizability from the target, kernel and cokernel](algebraizability-from-kernel-and-cokernel.md)
+- [Proper direct images preserve algebraizability](proper-direct-image-preserves-algebraizability.md)
+- [Annihilation of the kernel and cokernel of the completion adjunction map](proper-modification-adjunction-annihilation.md)
 
 ## Expansion
 
-1. Prove Lemme (5.3.1) (EGA III, §5.3).
-2. Prove Lemme (5.3.2) (EGA III, §5.3).
-3. Prove Lemme (5.3.3) (EGA III, §5.3).
-4. Prove Lemme (5.3.4) (EGA III, §5.3).
-5. Prove the existence equivalence in item (1) by Chow's lemma and noetherian
-   induction (EGA III, 5.3.5).
-6. Define formal schemes (EGA I, chapter I, §10).
-7. Define formal completion along the closed fibre using the
+1. Define formal schemes (EGA I, chapter I, §10).
+2. Define formal completion along the closed fibre using the
    [adic thickenings of a scheme over an affine base](../../schemes-and-morphisms/projective-schemes-and-adic-thickenings/adic-thickenings-of-a-scheme-over-an-affine-base/adic-thickening.md)
    (EGA I, 10.8).
-8. Define coherent modules on formal schemes (EGA I, chapter I, §10).
+3. Define coherent modules on formal schemes (EGA I, chapter I, §10).
 
 ## Sources
 

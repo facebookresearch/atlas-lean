@@ -18,6 +18,7 @@ $\mathcal F$.
 ## Proof depends on
 
 - [Standard results of coherent cohomology on projective varieties](../../birational-geometry/standard-results-of-coherent-cohomology.md)
+- [Is Ample Line](../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md)
 
 ## Expansion
 
@@ -25,12 +26,11 @@ $\mathcal F$.
 2. Define formal completion along a closed subset (EGA I, 10.8).
 3. Define coherent modules on formal schemes (EGA I, chapter I, §10).
 4. Define projective morphisms (EGA II, §5.5).
-5. Define ample invertible modules (EGA II, §4.5).
-6. Prove that the kernel, image and cokernel of every morphism between
+5. Prove that the kernel, image and cokernel of every morphism between
    coherent $\mathcal O_{\hat X}$-modules isomorphic to completions of coherent
    $\mathcal O_X$-modules with support proper over $Y$ are isomorphic to such
    completions (EGA III, Lemme (5.2.2), p. 151).
-7. Prove that, for a proper formal scheme $\mathfrak X$ over
+6. Prove that, for a proper formal scheme $\mathfrak X$ over
    $\operatorname{Spf} A$, an invertible module $\mathcal L$ whose restriction
    to $X_0 = \mathfrak X \times_{\operatorname{Spf} A}
    \operatorname{Spec}(A/I)$ is ample, and a coherent module $\mathcal E$,
