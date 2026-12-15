@@ -1,13 +1,11 @@
 # Tensor product with a product and finite generation
 
-Let $R$ be a commutative ring with identity and let $M$ be an $R$-module. The following are equivalent:
+Let $R$ be a [commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) and let $M$ be an $R$-[module](../../../Algebra/modules/module.md). For a set $A$ and an $R$-module $N$, write $N^A$ for the direct product of $A$-indexed copies of $N$. The following are equivalent:
 
-1. $M$ is finitely generated.
-2. For every set $A$ and every family $(Q_{\alpha})_{\alpha \in A}$ of $R$-modules, the canonical map $M \otimes_R (\prod_{\alpha \in A} Q_{\alpha}) \to \prod_{\alpha \in A} (M \otimes_R Q_{\alpha})$ is surjective.
+1. $M$ is [finitely generated](../finitely-generated-module.md).
+2. For every set $A$ and every family $(Q_{\alpha})_{\alpha \in A}$ of $R$-modules, the canonical map $M \otimes_R (\prod_{\alpha \in A} Q_{\alpha}) \to \prod_{\alpha \in A} (M \otimes_R Q_{\alpha})$, sending $x \otimes (q_{\alpha})_{\alpha}$ to $(x \otimes q_{\alpha})_{\alpha}$, of [tensor products](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md) is surjective.
 3. For every $R$-module $Q$ and every set $A$, the canonical map $M \otimes_R Q^A \to (M \otimes_R Q)^A$ is surjective.
 4. For every set $A$, the canonical map $M \otimes_R R^A \to M^A$ is surjective.
-
-Here $R^A$, $Q^A$ and $M^A$ denote the direct products of $A$-indexed copies of $R$, $Q$ and $M$ respectively. The sets $A$ range over arbitrary sets, including the empty set, and the families in (2) include the empty family.
 
 ## Depends on
 
@@ -18,13 +16,12 @@ Here $R^A$, $Q^A$ and $M^A$ denote the direct products of $A$-indexed copies of 
 
 ## Proof depends on
 
-- [Finitely generated module](../finitely-generated-module.md)
-- [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
+- [Tensor Pi Finite Factor bijective](../../../Algebra/categories-of-algebraic-structures/modules/tensor-products-and-module-products/tensor-pi-finite-factor-bijective.md)
+- [Tensor products of surjective module maps are surjective](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/surjections.md)
 
 ## Expansion
 
-- Prove that for every nonnegative integer $n$ and every family $(Q_{\alpha})_{\alpha \in A}$ of $R$-modules, the canonical map $R^n \otimes_R (\prod_{\alpha \in A} Q_{\alpha}) \to \prod_{\alpha \in A} (R^n \otimes_R Q_{\alpha})$ is an isomorphism (used without proof in The Stacks Project, *Algebra*, Proposition 10.89.2, proof of (1) implies (2)).
-- Prove that for every surjection $R^n \to M$, the induced maps $R^n \otimes_R (\prod_{\alpha} Q_{\alpha}) \to M \otimes_R (\prod_{\alpha} Q_{\alpha})$ and $\prod_{\alpha} (R^n \otimes_R Q_{\alpha}) \to \prod_{\alpha} (M \otimes_R Q_{\alpha})$ are surjective (used without proof in The Stacks Project, *Algebra*, Proposition 10.89.2, proof of (1) implies (2)).
+- Prove that for every set $A$ and every family of surjective $R$-linear maps $f_{\alpha} : M_{\alpha} \to N_{\alpha}$, $\alpha \in A$, the product map $\prod_{\alpha} f_{\alpha} : \prod_{\alpha} M_{\alpha} \to \prod_{\alpha} N_{\alpha}$ is surjective (stated without proof in The Stacks Project, proof of Proposition 10.89.2, Tag 059J).
 
 ## Sources
 
