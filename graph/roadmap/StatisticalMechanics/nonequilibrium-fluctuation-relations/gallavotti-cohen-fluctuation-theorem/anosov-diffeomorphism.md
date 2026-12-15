@@ -30,9 +30,18 @@ Here $f^n$ and $f^{-n}$ are the iterates of $f$ and its inverse, respectively, a
 
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Define smooth manifolds with a Riemannian metric, $C^{1+\alpha}$ diffeomorphisms and flows, tangent spaces, the tangent bundle and its continuous subbundles (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
+- Define smooth manifolds (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
+- Define Riemannian metrics on a smooth manifold (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
+- Define diffeomorphisms of a smooth manifold (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
+- Define the tangent space of a smooth manifold at a point (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
+- Define the tangent bundle of a smooth manifold (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
+- Define continuous subbundles of the tangent bundle (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
 
 ## Sources
 

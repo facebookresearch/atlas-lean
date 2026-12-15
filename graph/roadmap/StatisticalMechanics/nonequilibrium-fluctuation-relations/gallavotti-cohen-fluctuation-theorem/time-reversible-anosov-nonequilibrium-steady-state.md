@@ -30,24 +30,23 @@ $$
 
 ## Depends on
 
-- [Anosov diffeomorphism of a compact connected manifold](anosov-diffeomorphism.md).
-- [Topological transitivity of a dynamical system](topological-transitivity.md).
-- [Topological mixing of a dynamical system](topological-mixing.md).
-- [SRB measure on an attractor](srb-measure-on-an-attractor.md).
+- [Anosov diffeomorphism of a compact connected manifold](anosov-diffeomorphism.md)
+- [Topological transitivity of a dynamical system](topological-transitivity.md)
+- [Topological mixing of a dynamical system](topological-mixing.md)
+- [SRB measure on an attractor](srb-measure-on-an-attractor.md)
 
 ## Proof depends on
 
-- [Sinai–Ruelle–Bowen theorem for Axiom A attractors](../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/sinai-ruelle-bowen-theorem-for-axiom-a-attractors.md), for existence and uniqueness of the SRB measure on a topologically mixing Axiom A attractor.
-- The weak-limit statement discussed in Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2, Section 4, equation (10) and the subsequent mixing-attractor statement.
-- A stated result giving the phase-space contraction sign reversal under the isometric time-reversal relation.
+- [Sinai–Ruelle–Bowen theorem for Axiom A attractors](../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/sinai-ruelle-bowen-theorem-for-axiom-a-attractors.md)
 
 ## Expansion
 
-The definition pages under Depends on supply the Anosov diffeomorphism, topological transitivity, topological mixing, and SRB defining conditions. The attractor and basic-set prerequisites of the SRB page remain open.
-
-The linked [Sinai–Ruelle–Bowen theorem for Axiom A attractors](../../../Dynamics/smooth-dynamics/bifurcations-and-chaotic-attractors/sinai-ruelle-bowen-theorem-for-axiom-a-attractors.md) gives existence and uniqueness for a $C^2$ diffeomorphism with a topologically mixing Axiom A attractor. Still open: a stated result that the whole manifold of a topologically mixing $C^{1+\alpha}$ Anosov diffeomorphism is such an attractor in the setting used here, and the discrete-time, unaveraged convergence of $\Phi_*^n m$ for normalized Riemannian volume used above; the continuous-time averaged formula (10) alone does not supply that statement.
-
-Give a separate result for $\sigma(i\Phi(x))=-\sigma(x)$ under the stated isometric involution hypothesis. Locate source statements supporting the precise whole-volume contraction normalization and the symmetric integer window used above; Gallavotti–Cohen, arXiv copy chao-dyn/9501015v1, Section 2(A), uses a contraction rate per degree of freedom. Keep the dense-orbit definition of topological transitivity separate from Gallavotti–Cohen's density-of-stable-and-unstable-manifolds formulation unless a sourced equivalence is provided.
+- Define Axiom A diffeomorphisms (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2, Section 3).
+- Define attractors of an Axiom A diffeomorphism (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2, Section 3).
+- Prove that a topologically mixing $C^{1+\alpha}$ Anosov diffeomorphism of a compact connected manifold satisfies Axiom A (not covered in Ruelle, arXiv copy chao-dyn/9812032v1, or Gallavotti and Cohen, arXiv copy chao-dyn/9501015v1).
+- Prove that for a topologically mixing $C^{1+\alpha}$ Anosov diffeomorphism of a compact connected manifold the whole manifold is a topologically mixing attractor (not covered in Ruelle, arXiv copy chao-dyn/9812032v1, or Gallavotti and Cohen, arXiv copy chao-dyn/9501015v1).
+- Prove that for a topologically mixing attractor the push-forwards $\Phi_*^n m$ of an absolutely continuous probability measure $m$ supported in its basin converge weakly to the SRB measure (used without proof in Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2, Section 4, after (10), citing Sinai, Ruelle, and Bowen and Ruelle).
+- Prove that $a_\tau(x)=-a_\tau(ix)$ for the phase-space contraction $a_\tau$ averaged over time $\tau$ of a reversible system with time-reversal isometry $i$ (Gallavotti and Cohen, arXiv copy chao-dyn/9501015v1, Section 7, (7.5)).
 
 ## Sources
 
