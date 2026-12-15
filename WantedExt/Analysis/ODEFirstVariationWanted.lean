@@ -37,7 +37,7 @@ end.
 
 ## References
 
-* [F. Paulin, *Topologie, analyse et calcul différentiel* (§7.5)][paulin2009topologie]
+* [F. Paulin, *Topologie, analyse et calcul différentiel* (§§7.5–7.6)][paulin2009topologie]
 -/
 
 @[expose] public section
@@ -53,14 +53,17 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 /-- **Solution of a differential equation on an open interval.** Let $F$ be a real normed space,
 $U \subseteq \mathbb{R} \times F$ and $f : \mathbb{R} \times F \to F$. A map $u$ is a solution of
 $y' = f(r, y)$ on $I$ if $I$ is an open interval of $\mathbb{R}$ (open and order-connected,
-possibly unbounded) and for every $r \in I$ the pair $(r, u(r))$ lies in $U$ and $u$ is
+possibly unbounded), for every $r \in I$ the pair $(r, u(r))$ lies in $U$, and $u$ is an integral
+curve on $I$ of the time-dependent field $(r, y) \mapsto f(r, y)$ (`IsIntegralCurveOn`): $u$ has
+derivative $f(r, u(r))$ within $I$ at each $r \in I$, which for an open $I$ means that $u$ is
 differentiable at $r$ with $u'(r) = f(r, u(r))$. Values of $u$ outside $I$ play no role.
 
 Source: introduced here, for the solutions of the differential equation defined by $f$ in
 [F. Paulin, *Topologie, analyse et calcul différentiel* (§7.5, p. 255)][paulin2009topologie],
 which are maps defined on the open interval itself. -/
 def IsSolutionOn (U : Set (ℝ × F)) (f : ℝ × F → F) (I : Set ℝ) (u : ℝ → F) : Prop :=
-  IsOpen I ∧ I.OrdConnected ∧ ∀ r ∈ I, (r, u r) ∈ U ∧ HasDerivAt u (f (r, u r)) r
+  IsOpen I ∧ I.OrdConnected ∧ (∀ r ∈ I, (r, u r) ∈ U) ∧
+    IsIntegralCurveOn u (fun r y => f (r, y)) I
 
 /-- **Maximal solution taking a given value at a given time.** Let $F$ be a real normed space,
 $U \subseteq \mathbb{R} \times F$ and $f : \mathbb{R} \times F \to F$. A solution $u$ of
@@ -108,7 +111,7 @@ the maximal solution through each point of $U$ exists and is unique. Values of `
 `I p`, of `f` and `f₂` outside $U$, and of $R$ outside $D$ play no role.
 
 Source: [F. Paulin, *Topologie, analyse et calcul différentiel* (§7.5, Théorème 7.21(1),(3),
-pp. 255–258; Lemme 7.29, pp. 268–270; Théorème 7.30(3) and its proof,
+pp. 255–258; Lemme 7.29, pp. 268–270; §7.6, Théorème 7.30(3) and its proof,
 pp. 273–274)][paulin2009topologie]. -/
 theorem_wanted resolvent_first_variation [CompleteSpace E] (U : Set (ℝ × E)) (f : ℝ × E → E)
     (f₂ : ℝ × E → E →L[ℝ] E) (hU : IsOpen U) (hf : ContinuousOn f U)
