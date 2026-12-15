@@ -11,9 +11,9 @@ $$
 
 ## Expansion
 
-Prove that $H_*(MU;\mathbb{Z})=\mathbb{Z}[b_1,b_2,\ldots]$ with $b_i\in H_{2i}(MU)$ (Ravenel, Lemma 3.1.4(a)).
+- Prove that $H_*(MU;\mathbb{Z})=\mathbb{Z}[b_1,b_2,\ldots]$ with $b_i\in H_{2i}(MU)$ (Ravenel, Lemma 3.1.4(a)).
 
-Prove that $E_*(\mathbb{CP}^\infty)$ is a [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) $\pi_*(E)$-module on the classes $\beta_j^E$ (Ravenel, Section 4.1, before Lemma 4.1.7).
+- Prove that $E_*(\mathbb{CP}^\infty)$ is a [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) $\pi_*(E)$-module on the classes $\beta_j^E$ (Ravenel, Section 4.1, before Lemma 4.1.7).
 
 ## Depends on
 

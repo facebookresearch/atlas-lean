@@ -14,7 +14,7 @@ $$
 
 ## Expansion
 
-Prove that $E\wedge MU$ is complex oriented whenever $E$ is (Ravenel, Section 4.1, before Lemma 4.1.8).
+- Prove that $E\wedge MU$ is complex oriented whenever $E$ is (Ravenel, Section 4.1, before Lemma 4.1.8).
 
 ## Depends on
 
