@@ -110,8 +110,8 @@ unrestricted; the separately printed Fourier indexing and Tikhonov closed form a
 
 The construction uses only the observations, the forward matrix, the basis and the coefficient:
 the hypotheses on dimensions, conductivity, distances, source activity, noise, observations and
-coefficient describe the source's setting and are not needed to define the sets, so their names
-start with an underscore.
+coefficient, and the instance that `μ` is a probability measure, describe the source's setting
+and are not needed to define the sets, so their names start with an underscore.
 
 Source: A. B. Allegra, A. A. Gharibans, G. E. Schamberg, D. C. Kunkel and T. P. Coleman,
 "Bayesian inverse methods for spatiotemporal characterization of gastric electrical activity
@@ -124,7 +124,7 @@ def penalizedEstimators
     (_hr : ∀ n i, 0 < r n i) (H : Matrix (Fin K) (Fin D) ℝ)
     (W : Matrix (Fin K) (Fin T) ℝ) (X : Matrix (Fin D) (Fin T) ℝ)
     (_hX : X = sourceActivity H W)
-    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [_hμ : IsProbabilityMeasure μ]
     (Y ε : Ω → Matrix (Fin N) (Fin T) ℝ) (v : ℝ≥0)
     (_hIndependent : iIndepFun (fun nt : Fin N × Fin T => fun ω => ε ω nt.1 nt.2) μ)
     (_hGaussian : ∀ n t, HasLaw (fun ω => ε ω n t) (gaussianReal 0 v) μ)
