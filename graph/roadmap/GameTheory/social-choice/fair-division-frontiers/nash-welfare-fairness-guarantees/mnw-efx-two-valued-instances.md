@@ -9,7 +9,7 @@ Throughout, $N = \{1, \dots, n\}$ is a finite set of agents and $M$ a finite set
 
 ## Proof depends on
 
-- [Local swap inequality at a maximum Nash welfare allocation](mnw-local-swap-inequality.md)
+- [Exchange le](../../../cooperative-games/fair-division-of-indivisible-goods/maximum-nash-welfare-and-ef1/exchange-le.md)
 
 ## Sources
 
