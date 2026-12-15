@@ -402,7 +402,6 @@ private theorem sum_firstHit_eq (X : Fin n → α → ℝ) (lam : ℝ) (k : Fin 
 omit [DecidableEq α] [Nonempty α] in
 /-- Future mean zero: a future coordinate has zero mean under the future weight. -/
 private theorem sum_fut_weight_mul_coord (p : Fin n → α → ℝ)
-    (_hp_sum : ∀ i, ∑ a : α, p i a = 1)
     (X : Fin n → α → ℝ)
     (h_mean : ∀ i, ∑ a : α, p i a * X i a = 0)
     (k : Fin n) (j₀ : {j : Fin n // ¬ j ≤ k}) :
@@ -470,7 +469,7 @@ private theorem cross_term_zero
       (∏ j : {j : Fin n // ¬ j ≤ k}, p ↑j (v j))
         * (∑ j : {j : Fin n // ¬ j ≤ k}, X ↑j (v j))) = 0 := by
     rw [Finset.sum_congr rfl (fun v _ => hexpand v), Finset.sum_comm]
-    exact Finset.sum_eq_zero fun j₀ _ => sum_fut_weight_mul_coord p hp_sum X h_mean k j₀
+    exact Finset.sum_eq_zero fun j₀ _ => sum_fut_weight_mul_coord p X h_mean k j₀
   have hsum : (∑ v : {j : Fin n // ¬ j ≤ k} → α,
       weight p ((splitEquiv k).symm (u, v)) *
         (partialSum X k ((splitEquiv k).symm (u, v)) *
