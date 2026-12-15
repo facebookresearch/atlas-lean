@@ -121,9 +121,9 @@ private lemma other_ne_five : ¬ other 5 := by
     simpa using congrArg (fun z : ℤ ↦ (z : ZMod 4)) h
   exact (by decide +kernel : ∀ a b : ZMod 4, 2*a^2 + 2*a*b + 3*b^2 ≠ 5) _ _ hc
 
-/-- **Prime values of the forms of discriminant $-20$.** The principal form $x^2+5y^2$
-represents $5$ and the primes $1,9\pmod{20}$. The other reduced form $2x^2+2xy+3y^2$
-represents $2$ and the primes $3,7\pmod{20}$.
+/-- **Prime values of the forms of discriminant $-20$.** A prime $p$ is of the form $x^2+5y^2$
+if and only if $p = 5$ or $p \equiv 1, 9 \pmod{20}$, and of the form $2x^2+2xy+3y^2$ if and
+only if $p = 2$ or $p \equiv 3, 7 \pmod{20}$.
 
 Source: F. Lemmermeyer, [*Elementary Number Theory*](http://www.fen.bilkent.edu.tr/~franz/nth06/nth.pdf), Bilkent, 10 May 2006, §4.2, Corollary 4.11 and the discriminant −20 example, p. 66. The two ramified cases are checked directly here. -/
 public theorem prime_representations_neg_twenty {p : ℕ} (hp : p.Prime) :
