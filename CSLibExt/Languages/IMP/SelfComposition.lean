@@ -67,7 +67,8 @@ variable {State : Type*}
 $\Sigma$, and let $k \in \mathbb{N}$. The $k$-product $S^k$ is the set of infinite traces over
 $\Sigma^k$, the maps $\{0, \dots, k - 1\} \to \Sigma$, whose $k$ components, read position by
 position, are traces of $S$. For $k = 2$ it is the parallel self-composition $S \times S$, with
-$\Sigma^2$ read as pairs.
+$\Sigma^2$ read as pairs. For $k = 0$, $\Sigma^0$ has one element, and $S^0$ consists of the one
+trace over it, whatever $S$ is.
 
 Source: [M. R. Clarkson and F. B. Schneider, *Hyperproperties*
 (§4, p. 1170)][clarkson2010hyperproperties]. -/
@@ -174,7 +175,9 @@ theorem forall_bigStep_iff_valid_twoRunProduct (c : Cmd)
    each element of $M$ is a prefix of some trace lies in $K$. Then there is a safety property
    $\hat K$ over $\Sigma^k$, a set of infinite traces that is closed in the product of discrete
    topologies, so that every trace outside $\hat K$ has a finite prefix none of whose infinite
-   extensions lies in $\hat K$, such that $S \in K$ if and only if $S^k \subseteq \hat K$.
+   extensions lies in $\hat K$, such that $S \in K$ if and only if $S^k \subseteq \hat K$. The
+   case $k = 0$ is included: then $S^0$ consists of the one trace over the one-element set
+   $\Sigma^0$.
 2. Let $c$ be a command of IMP, whose variables are $x_i$ for $i \in \mathbb{N}$ and whose states
    are maps $s : \mathbb{N} \to \mathbb{N}$, with big-step semantics
    $\langle c, s \rangle \Downarrow t$. Let $c^{(0)}$ and $c^{(1)}$ be the copies of $c$ in which
