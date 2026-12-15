@@ -21,7 +21,7 @@ given by $g \otimes x \mapsto g(x)$ for $g \in \operatorname{Hom}_A(X, V)$ and $
 
 ## Expansion
 
-- Prove that the map is an isomorphism.
+- Prove that the natural map $\bigoplus_{X} \operatorname{Hom}_A(X, V) \otimes_k X \to V$ is an isomorphism of left $A$-modules (Etingof et al., §3.1, Remark 3.1.3, p. 43).
 
 ## Sources
 
