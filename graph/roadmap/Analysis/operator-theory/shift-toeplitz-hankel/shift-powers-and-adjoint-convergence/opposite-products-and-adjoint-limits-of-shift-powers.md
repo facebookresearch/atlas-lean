@@ -6,7 +6,7 @@ On $\ell^2(\mathbb N;\mathbb C)$ let $S(x_0,x_1,\ldots)=(0,x_0,x_1,\ldots)$ and 
 
 - [The unilateral shift operator](../unilateral-shift/shift-clm.md)
 - [Backward shift](../unilateral-shift/backward-clm.md)
-- [Strong operator convergence characterized by weak operator convergence](../../bounded-operators/tendsto-apply-iff-tendsto-inner-and-tend.md)
+- [Strong convergence of bounded operators](../../bounded-operators/bounded-extension-and-operator-convergence/strong-convergence-of-operators.md)
 
 ## Proof depends on
 
@@ -19,6 +19,10 @@ On $\ell^2(\mathbb N;\mathbb C)$ let $S(x_0,x_1,\ldots)=(0,x_0,x_1,\ldots)$ and 
 ## Expansion
 
 Attach the strong convergence of the backward shift powers to zero used in (1.52)–(1.54), p. 57; the adjoint and product comparison uses this limit as an input.
+
+## Related topics
+
+- [Adjoint limits for strongly convergent normal operators](../../bounded-operators/bounded-extension-and-operator-convergence/adjoint-limits-for-strongly-convergent-normal-operators.md): the corresponding implication for normal operators.
 
 ## Sources
 

@@ -12,6 +12,6 @@ Conrad (Theorem 4.1, p. 21) and Milne (Lemma 5.1, p. 78) state the result for a 
 
 ## Sources
 
-- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf (PDF dated 8 December 2025), Theorem 4.1, p. 21, for a finite group of order a power of $p$.
+- K. Conrad, *Group actions*, expository notes, https://kconrad.math.uconn.edu/blurbs/grouptheory/gpaction.pdf, Theorem 4.1, p. 21, for a finite group of order a power of $p$.
 - J. S. Milne, *Group Theory*, version 4.01 (2025), https://www.jmilne.org/math/CourseNotes/GT.pdf, Chapter 5, Lemma 5.1, p. 78, for a finite group of order a power of $p$ (a $p$-group in the sense of p. 8); the case of an infinite group is settled by the credited declaration.
 - The mathlib Community, *mathlib4* at revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`IsPGroup.card_modEq_card_fixedPoints`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/PGroup.lean#L314 "IsPGroup.card_modEq_card_fixedPoints"), in `Mathlib.GroupTheory.PGroup`.

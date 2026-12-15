@@ -35,7 +35,19 @@ universe u v
 
 variable {Symbol : Type u} {State : Type v}
 
-/-- Restrict the syntactic action of a minimal DFA to its transition monoid. -/
+/-- **From the syntactic monoid to the transition monoid of a minimal automaton.**
+A deterministic automaton $M$ over an alphabet $\Sigma$ has states, a start state, a transition
+function and a set of accepting states; it accepts the language $L(M)$. It is accessible when every
+state is reached from the start state by some word, and state-separated when two states accepting
+exactly the same words from them are equal. The transition monoid of $M$ is the monoid of the state
+transformations $T_x : q \mapsto$ (the state reached from $q$ after reading $x$), over all words
+$x$, with multiplication in reading order, $(f \cdot g)(q) = g(f(q))$, so that $T_{xy} = T_x \cdot
+T_y$. The syntactic monoid of a language $L$ is the monoid of words modulo the syntactic congruence,
+which identifies $u$ and $v$ when $xuy \in L \iff xvy \in L$ for all words $x, y$. If $M$ is
+accessible and state-separated, two syntactically congruent words induce the same state
+transformation of $M$, so sending the class of a word to its state transformation is a well-defined
+monoid homomorphism from the syntactic monoid of $L(M)$ to the transition monoid of $M$. No
+finiteness of the states is assumed. -/
 def syntacticToTransitionMonoid (M : DFA Symbol State) (hacc : Accessible M)
     (hsep : StateSeparated M) : SyntacticMonoid M.accepts →* TransitionMonoid M :=
   (syntacticActionHom M hacc hsep).codRestrict (TransitionMonoid M) <| by
@@ -70,8 +82,18 @@ theorem syntacticToTransitionMonoid_surjective (M : DFA Symbol State) (hacc : Ac
   exact ⟨syntacticMorphism M.accepts x,
     syntacticToTransitionMonoid_morphism M hacc hsep x⟩
 
-/-- The syntactic monoid is canonically isomorphic to the transition monoid of every accessible,
-state-separated DFA recognizing the language. -/
+/-- **The syntactic monoid is the transition monoid of the minimal automaton.**
+A deterministic automaton $M$ over an alphabet $\Sigma$ has states, a start state, a transition
+function and a set of accepting states; it accepts the language $L(M)$. It is accessible when every
+state is reached from the start state by some word, and state-separated when two states accepting
+exactly the same words from them are equal. The transition monoid of $M$ is the monoid of the state
+transformations $T_x : q \mapsto$ (the state reached from $q$ after reading $x$), over all words
+$x$, with multiplication in reading order, $(f \cdot g)(q) = g(f(q))$, so that $T_{xy} = T_x \cdot
+T_y$. The syntactic monoid of a language $L$ is the monoid of words modulo the syntactic congruence,
+which identifies $u$ and $v$ when $xuy \in L \iff xvy \in L$ for all words $x, y$. If $M$ is
+accessible and state-separated, then the syntactic monoid of $L(M)$ is isomorphic, as a monoid, to
+the transition monoid of $M$, by the map sending the class of a word $x$ to the state transformation
+of $x$. No finiteness of the states is assumed. -/
 noncomputable def syntacticMonoidEquivTransitionMonoid (M : DFA Symbol State)
     (hacc : Accessible M) (hsep : StateSeparated M) :
     SyntacticMonoid M.accepts ≃* TransitionMonoid M :=
@@ -93,15 +115,38 @@ theorem syntacticMonoidEquivTransitionMonoid_morphism (M : DFA Symbol State)
       toTransitionMonoid M x :=
   syntacticToTransitionMonoid_morphism M hacc hsep x
 
-/-- Minimal DFAs have a transition monoid with exactly as many elements as the syntactic monoid. -/
+/-- **A minimal automaton has as many word-induced state transformations as the syntactic monoid has
+elements.**
+A deterministic finite automaton $M$ over an alphabet $\Sigma$ has states, a start state, a
+transition function and a set of accepting states; it accepts the language $L(M)$. It is accessible
+when every state is reached from the start state by some word, and state-separated when two states
+accepting exactly the same words from them are equal. The transition monoid of $M$ is the monoid of
+the state transformations $T_x : q \mapsto$ (the state reached from $q$ after reading $x$), over all
+words $x$, with multiplication in reading order, $(f \cdot g)(q) = g(f(q))$, so that $T_{xy} = T_x
+\cdot T_y$. The syntactic monoid of a language $L$ is the monoid of words modulo the syntactic
+congruence, which identifies $u$ and $v$ when $xuy \in L \iff xvy \in L$ for all words $x, y$. Let
+$M$ be accessible and state-separated, and suppose the syntactic monoid of $L(M)$ and the transition
+monoid of $M$ are finite. Then they have the same number of elements: the number of distinct state
+transformations induced by words equals the number of syntactic classes. -/
 theorem card_syntacticMonoid_eq_card_transitionMonoid (M : DFA Symbol State)
     (hacc : Accessible M) (hsep : StateSeparated M)
     [Fintype (SyntacticMonoid M.accepts)] [Fintype (TransitionMonoid M)] :
     Fintype.card (SyntacticMonoid M.accepts) = Fintype.card (TransitionMonoid M) :=
   Fintype.card_congr (syntacticMonoidEquivTransitionMonoid M hacc hsep).toEquiv
 
-/-- The quotient map from an arbitrary transition monoid becomes the inverse of the canonical
-isomorphism when the DFA is accessible and state-separated. -/
+/-- **The quotient map inverts the canonical isomorphism.**
+A deterministic automaton $M$ over an alphabet $\Sigma$ has states, a start state, a transition
+function and a set of accepting states; it accepts the language $L(M)$. It is accessible when every
+state is reached from the start state by some word, and state-separated when two states accepting
+exactly the same words from them are equal. The transition monoid of $M$ is the monoid of the state
+transformations $T_x : q \mapsto$ (the state reached from $q$ after reading $x$), over all words
+$x$, with multiplication in reading order, $(f \cdot g)(q) = g(f(q))$, so that $T_{xy} = T_x \cdot
+T_y$. The syntactic monoid of a language $L$ is the monoid of words modulo the syntactic congruence,
+which identifies $u$ and $v$ when $xuy \in L \iff xvy \in L$ for all words $x, y$. For any automaton
+$M$, the map from its transition monoid to the syntactic monoid of $L(M)$ sends the transformation
+of a word $x$ to the syntactic class of $x$. If $M$ is accessible and state-separated, composing the
+isomorphism from the syntactic monoid to the transition monoid with this map gives the identity of
+the syntactic monoid. No finiteness of the states is assumed. -/
 theorem transitionMonoidToSyntactic_rightInverse (M : DFA Symbol State)
     (hacc : Accessible M) (hsep : StateSeparated M) :
     Function.LeftInverse (transitionMonoidToSyntactic M)
@@ -124,7 +169,18 @@ theorem transitionMonoidToSyntactic_leftInverse (M : DFA Symbol State)
   rw [transitionMonoidToSyntactic_word,
     syntacticMonoidEquivTransitionMonoid_morphism]
 
-/-- Consequently, on a minimal DFA the transition-monoid quotient map is injective. -/
+/-- **On a minimal automaton the quotient map to the syntactic monoid is injective.**
+A deterministic automaton $M$ over an alphabet $\Sigma$ has states, a start state, a transition
+function and a set of accepting states; it accepts the language $L(M)$. It is accessible when every
+state is reached from the start state by some word, and state-separated when two states accepting
+exactly the same words from them are equal. The transition monoid of $M$ is the monoid of the state
+transformations $T_x : q \mapsto$ (the state reached from $q$ after reading $x$), over all words
+$x$, with multiplication in reading order, $(f \cdot g)(q) = g(f(q))$, so that $T_{xy} = T_x \cdot
+T_y$. The syntactic monoid of a language $L$ is the monoid of words modulo the syntactic congruence,
+which identifies $u$ and $v$ when $xuy \in L \iff xvy \in L$ for all words $x, y$. For any automaton
+$M$, the map from its transition monoid to the syntactic monoid of $L(M)$ sends the transformation
+of a word $x$ to the syntactic class of $x$. If $M$ is accessible and state-separated, this map is
+injective. No finiteness of the states is assumed. -/
 theorem transitionMonoidToSyntactic_injective_of_minimal (M : DFA Symbol State)
   (hacc : Accessible M) (hsep : StateSeparated M) :
     Function.Injective (transitionMonoidToSyntactic M) :=
