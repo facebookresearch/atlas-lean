@@ -18,16 +18,17 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 /-!
 # Picard iterates and the equation x y' = 2 y
 
-For $f'=xf$ with $f(0)=2$ the Picard iterates are the partial sums of $2e^{x^2/2}$. For
-$xy'=2y$ the parabolas $Cx^2$ are solutions, the Lipschitz hypotheses of Picard's theorem hold
-near every point off the line $x=0$, and an initial value at $x=0$ forces $y(0)=0$.
+For $f'=xf$ with $f(0)=2$ the Picard iterates are the partial sums of the Taylor series of
+$2e^{x^2/2}$. For $xy'=2y$ the parabolas $Cx^2$ are solutions, the Lipschitz hypotheses of
+Picard's theorem hold near every point off the line $x=0$, and an initial value at $x=0$ forces
+$y(0)=0$.
 -/
 
 public section
 
-open Finset intervalIntegral
+open Finset intervalIntegral Real
 
-namespace Real
+namespace PicardExamples
 
 /-- **Picard iterates for f' = x f with f(0) = 2.** The iterates of the equation $f'=xf$ with
 $f(0)=2$ are $f_0=2$ and $f_{k+1}(x)=2+\int_0^x t\,f_k(t)\,dt$.
@@ -85,7 +86,7 @@ theorem picardIterate_zero_to_four (x : ℝ) :
     simp [sum_range_succ, Nat.factorial]
     ring
 
-/-- **The Picard iterates for f' = x f converge to the solution.** For every real $x$, the
+/-- **The Picard iterates for f' = x f converge to $2e^{x^2/2}$.** For every real $x$, the
 Picard iterates $f_k(x)$ of $f'=xf$, $f(0)=2$ converge to $2e^{x^2/2}$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
@@ -150,7 +151,7 @@ and $y(0)=y_0$ if and only if $y_0=0$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, *Basic Analysis I*, v6.3, Exercise
 6.3.9(c), p. 253, https://www.jirka.org/ra/. -/
-theorem exists_solution_at_zero_iff (y₀ : ℝ) :
+theorem exists_solution_mul_deriv_eq_two_mul_at_zero_iff (y₀ : ℝ) :
     (∃ (r : ℝ) (y : ℝ → ℝ), 0 < r ∧ y 0 = y₀ ∧
       ∀ x ∈ Set.Ioo (-r) r, ∃ v : ℝ, HasDerivAt y v x ∧ x * v = 2 * y x) ↔ y₀ = 0 := by
   constructor
@@ -161,4 +162,4 @@ theorem exists_solution_at_zero_iff (y₀ : ℝ) :
   · rintro rfl
     exact ⟨1, fun _ ↦ 0, one_pos, rfl, fun x _ ↦ ⟨0, hasDerivAt_const x 0, by simp⟩⟩
 
-end Real
+end PicardExamples
