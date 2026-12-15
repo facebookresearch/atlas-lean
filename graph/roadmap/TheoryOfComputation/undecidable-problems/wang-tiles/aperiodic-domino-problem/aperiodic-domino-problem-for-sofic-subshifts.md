@@ -22,7 +22,7 @@ For every $d \ge 3$, deciding whether a given sofic subshift of $\Sigma^{\mathbb
 
 The source's claims beyond the statement above.
 
-- In dimension $2$ the problem is $\Pi^0_1$-complete for SFTs, sofic and effective subshifts alike, so the complexity jumps between dimensions $2$ and $3$; for SFTs, $\Sigma^1_1$-completeness is known from dimension $4$ (see [the SFT case](aperiodic-domino-problem-for-sfts.md)), and the three-dimensional SFT case is open; the source conjectures it to be arithmetical.
+- In dimension $2$ the problem is $\Pi^0_1$-complete for SFTs, sofic and effective subshifts alike, so the complexity jumps between dimensions $2$ and $3$; for SFTs, $\Sigma^1_1$-completeness is known from dimension $4$ (see [the SFT case](aperiodic-domino-problem-for-sfts-from-dimension-4.md)), and the three-dimensional SFT case is open; the source conjectures it to be arithmetical.
 
 ## Sources
 
