@@ -15,10 +15,20 @@ The parameters are Siegel parameters: $c = \lambda/2 - \lambda^2/4$ with $\lambd
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [Right-computable reals are dense in the noncomputable reals](right-computable-reals-dense-in-noncomputable-reals.md)
+- [Conformal radii at computable rotation numbers](conformal-radii-at-computable-rotation-numbers.md)
+- [Conformal radius computable with an oracle if and only if the Julia set is](conformal-radius-computable-iff-julia-set-computable.md)
 
 ## Expansion
 
-Let $r(\theta)$ be the conformal radius of the Siegel disk $\Delta_\theta$ of $P_\theta$ (and $r(\theta) = 0$ when $\theta$ is not a Brjuno number), and $r_{\sup} = \sup_\theta r(\theta)$. The source shows that $J_\theta$ is computable by a machine with an oracle for $\theta$ if and only if $r(\theta)$ is (Theorem 6.4), and characterizes the conformal radii at computable rotation numbers: a real $r \in (0, r_{\sup})$ equals $r(\theta)$ for some computable $\theta$ if and only if $r$ is right-computable, that is, the limit of a computable nonincreasing sequence of rationals (Theorem 6.6). Right-computable numbers that are not computable are dense in $\mathbb{R}$ (Proposition 2.2); taking such an $r_*$ gives a computable $\theta_*$ with $r(\theta_*) = r_*$ not computable even with an oracle for $\theta_*$, so $J_{\theta_*}$, and $J_c$ for the corresponding computable $c$, is not computable. By contrast, the filled Julia set of every polynomial is computable from its coefficients (Theorem 5.1), and $J_\theta$ is computable with an oracle for $\theta$ when $\theta$ has bounded type (Proposition 6.5). The result first appeared in the authors' paper on non-computable Julia sets.
+- Define the Siegel disk of $P_\theta$ at its fixed point $0$ (Braverman and Yampolsky, Section 3).
+- Define a Brjuno number (Braverman and Yampolsky, Section 3).
+- Define $r(\theta)$ as the conformal radius of the Siegel disk of $P_\theta$ at $0$ when $\theta$ is a Brjuno number and $r(\theta) = 0$ otherwise (Braverman and Yampolsky, Section 6).
+- Define $r_{\sup} = \sup_\theta r(\theta)$, the supremum over all real $\theta$ (Braverman and Yampolsky, Section 6).
+- Prove that there is a right-computable real number $r_* \in (0, r_{\sup})$ that is not computable (Braverman and Yampolsky, proof of Corollary 6.7).
+- Prove that if $\theta$ is computable and $r(\theta)$ is computable by a Turing machine with an oracle for $\theta$, then $r(\theta)$ is computable (Braverman and Yampolsky, proof of Corollary 6.7).
+- Prove that if $\theta$ is computable then $c(\theta) = \lambda/2 - \lambda^2/4$ with $\lambda = e^{2\pi i\theta}$ is computable (Braverman and Yampolsky, Section 6.1).
+- Prove that if $J_\theta$ is not computable by a Turing machine with an oracle for $\theta$, then $J_c$ with $c = c(\theta)$ is not computable by a Turing machine with an oracle for $c$ (used without proof in Braverman and Yampolsky, Section 6.1).
 
 ## Sources
 
