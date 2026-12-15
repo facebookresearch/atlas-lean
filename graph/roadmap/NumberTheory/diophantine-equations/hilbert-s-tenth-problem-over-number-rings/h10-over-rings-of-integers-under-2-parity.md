@@ -25,18 +25,17 @@ The conclusion also holds unconditionally: Alpöge, Bhargava, Ho and Shnidman, a
 
 ## Proof depends on
 
-- [Hilbert's tenth problem over a ring of integers is undecidable given a rank-one elliptic curve](h10-undecidable-given-a-rank-one-elliptic-curve.md)
+- [Under the 2-parity conjecture the ring of integers of a number field is Diophantine in that of every cyclic extension](integers-diophantine-in-cyclic-extensions-under-2-parity.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 
 ## Expansion
 
-Mazur and Rubin control the $2$-Selmer rank of quadratic twists over two fields at once. For a cyclic extension $L/K$ of prime degree they show that, if $\mathrm{ST}_2(K)$ holds, some elliptic curve $E$ over $K$ has $\operatorname{rk} E(L) = \operatorname{rk} E(K) = 1$ (Theorem 1.13 of arXiv:0904.3709v3). Poonen's criterion then makes $\mathcal{O}_K$ Diophantine over $\mathcal{O}_L$, and splitting any cyclic extension into a tower of cyclic steps of prime degree extends this to all cyclic extensions. The deduction of the theorem, due to Poonen and Shlapentokh, takes the Galois closure $L$ of $K/\mathbb{Q}$: for each $g \in \operatorname{Gal}(L/\mathbb{Q})$ the extension of $L$ over the fixed field of $g$ is cyclic, so the ring of integers of each such fixed field is Diophantine over $\mathcal{O}_L$. Their intersection is $\mathcal{O}_L^{\operatorname{Gal}(L/\mathbb{Q})} = \mathbb{Z}$, and a finite intersection of Diophantine sets is Diophantine, so $\mathbb{Z}$ is Diophantine over $\mathcal{O}_L$, hence over $\mathcal{O}_K$ by a lemma of Denef and Lipshitz. Matiyasevich's theorem finishes the proof. The proof needs $\mathrm{ST}_2$ only for the subfields of the Galois closure of $K/\mathbb{Q}$ (Theorem 8.1 of arXiv:0904.3709v3).
-
-By a theorem of Eisenträger, the same hypothesis gives a negative answer to Hilbert's tenth problem over every infinite ring that is finitely generated over $\mathbb{Z}$ (Corollary 1.14 of arXiv:0904.3709v3); this conclusion also holds unconditionally, by Koymans and Pagano.
-
-A good expansion adds and links pages for Mazur and Rubin's rank result for cyclic extensions of prime degree (Theorem 1.13 of arXiv:0904.3709v3), Poonen's criterion from a rank-one elliptic curve, the Denef–Lipshitz lemma passing Diophantine definitions from $\mathcal{O}_L$ to $\mathcal{O}_K$, and the Poonen–Shlapentokh reduction over the Galois closure.
+- Prove that for a finite Galois extension $L/\mathbb{Q}$ and $g \in \operatorname{Gal}(L/\mathbb{Q})$, the extension $L/L^{\langle g \rangle}$ of $L$ over the fixed field of $g$ is cyclic (stated without proof in Mazur and Rubin, *Ranks of twists of elliptic curves and Hilbert's tenth problem*, arXiv:0904.3709v3, proof of Theorem 8.1).
+- Prove that for a finite Galois extension $L/\mathbb{Q}$, $\bigcap_{g \in \operatorname{Gal}(L/\mathbb{Q})} \mathcal{O}_{L^{\langle g \rangle}} = \mathbb{Z}$ (stated without proof in Mazur and Rubin, *Ranks of twists of elliptic curves and Hilbert's tenth problem*, arXiv:0904.3709v3, proof of Theorem 8.1).
+- Prove that for a number field $L$, the intersection of two [Diophantine subsets](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md) of $\mathcal{O}_L$ is Diophantine over $\mathcal{O}_L$ (used without proof in Mazur and Rubin, *Ranks of twists of elliptic curves and Hilbert's tenth problem*, arXiv:0904.3709v3, Lemma 8.3 (i), citing Denef and Lipshitz, Proposition 1).
+- Prove that for number fields $K \subseteq L$, if $\mathbb{Z}$ is Diophantine over $\mathcal{O}_L$, then $\mathbb{Z}$ is Diophantine over $\mathcal{O}_K$ (used without proof in Mazur and Rubin, *Ranks of twists of elliptic curves and Hilbert's tenth problem*, arXiv:0904.3709v3, Lemma 8.3 (iii), citing Denef and Lipshitz, Proposition 1).
 
 ## Sources
 
