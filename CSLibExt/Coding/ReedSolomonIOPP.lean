@@ -8,12 +8,17 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Coding.ReedSolomon
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 
 /-!
 # Interactive oracle proofs of proximity for Reed–Solomon codes
+
+A model of interactive oracle verifiers for proximity to a Reed–Solomon code: finite oracle
+messages committed by a randomized prover, a well-founded verifier computation with private fair
+coins, and the joint law of acceptance and of the distinct oracle locations read. The set
+`interactiveOracleProofsOfProximity` collects the verifiers with perfect completeness, soundness
+error at most `ε` on `δ`-far words and query complexity at most `q`.
 -/
 
 @[expose] public section
@@ -107,22 +112,31 @@ challenges lie in `C`.
 The well-founded verifier computation models terminating interaction with private fair coins;
 prover messages are committed before later challenges and queries, and local computation is
 abstracted. No particular FRI or STIR query bound is asserted.
+The hypotheses `_hα`, `_hn`, `_hd`, `_hρ` and `_hε` record these conventions of the sources
+(an injective enumeration of a nonempty domain, `d ≤ n`, the rate `ρ = d / n` and `0 ≤ ε`);
+the set itself is defined without them.
 
 Sources: E. Ben-Sasson, I. Bentov, Y. Horesh, M. Riabzev, "Fast Reed-Solomon Interactive Oracle
 Proofs of Proximity", ICALP 2018; E. Ben-Sasson, A. Chiesa, N. Spooner, "Interactive Oracle
 Proofs", TCC 2016; G. Arnon, A. Chiesa, G. Fenzi, E. Yogev, "STIR: Reed–Solomon Proximity Testing
 with Fewer Queries", CRYPTO 2024, IACR ePrint 2024/390. -/
-def_wanted interactiveOracleProofsOfProximity
+def interactiveOracleProofsOfProximity
     {F A C : Type*} [Field F] [DecidableEq F] {n d : ℕ}
-    (α : Fin n → F) (hα : Function.Injective α) (hn : 0 < n)
-    (hd : d ≤ n) (ρ δ ε : ℝ) (hρ : ρ = (d : ℝ) / n) (hε : 0 ≤ ε) (q : ℕ) :
+    (α : Fin n → F) (_hα : Function.Injective α) (_hn : 0 < n)
+    (_hd : d ≤ n) (ρ δ ε : ℝ) (_hρ : ρ = (d : ℝ) / n) (_hε : 0 ≤ ε) (q : ℕ) :
     {S : Set (Verifier F A C n []) // ∀ v, v ∈ S ↔
       (∀ f : Fin n → F, f ∈ code α d →
         ∃ P : Prover A C, ((execution v f P).map Prod.fst) true = 1) ∧
       (∀ f : Fin n → F, IsFar α d δ f →
         ∀ P : Prover A C, ((execution v f P).map Prod.fst) true ≤ ENNReal.ofReal ε) ∧
       (∀ (f : Fin n → F) (P : Prover A C) (r : Bool × Finset (OracleLocation n)),
-        r ∈ (execution v f P).support → r.2.card ≤ q)}
+        r ∈ (execution v f P).support → r.2.card ≤ q)} :=
+  ⟨{v | (∀ f : Fin n → F, f ∈ code α d →
+        ∃ P : Prover A C, ((execution v f P).map Prod.fst) true = 1) ∧
+      (∀ f : Fin n → F, IsFar α d δ f →
+        ∀ P : Prover A C, ((execution v f P).map Prod.fst) true ≤ ENNReal.ofReal ε) ∧
+      (∀ (f : Fin n → F) (P : Prover A C) (r : Bool × Finset (OracleLocation n)),
+        r ∈ (execution v f P).support → r.2.card ≤ q)}, fun _ => Iff.rfl⟩
 
 end Cslib.CodingTheory.ReedSolomon.IOPP
 
