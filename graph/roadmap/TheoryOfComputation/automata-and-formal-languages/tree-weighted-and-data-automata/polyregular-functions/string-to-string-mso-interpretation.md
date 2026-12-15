@@ -17,11 +17,15 @@ The ordered model matters. With the successor relation instead of the order, MSO
 
 ## Proof depends on
 
-None.
+- [The halting problem for single-tape machines is undecidable](../../../computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
 
 ## Expansion
 
-The successor-model facts (Theorem 4 of the first source) are results and deserve their own page; a page for MSO over general relational structures would let the general definition stand apart from the string case.
+- Prove that if an alphabet $\Sigma$ contains two endmarkers $\vdash,\dashv$, there are a successor-MSO string-to-string interpretation $f\colon\Sigma^*\to(\Sigma\times\Sigma)^*$ and a regular language $L\subseteq(\Sigma\times\Sigma)^*$ such that $f(w)\in L$ if and only if $w=\vdash v\dashv$ for a palindrome $v$ containing neither endmarker (Bojańczyk–Kiefer–Lhote, Appendix A, proof of Theorem 4(1)).
+- Prove that a language $L\subseteq\Sigma^*$ is regular if and only if its characteristic function, viewed as a string-to-string function into $\{0,1\}^*$, is a successor-MSO string-to-string interpretation (stated without proof in Bojańczyk–Kiefer–Lhote, Appendix A, Claim 18).
+- Prove that if an alphabet $\Sigma$ contains two endmarkers $\vdash,\dashv$ and at least two further letters, the language $\{\vdash v\dashv : v\text{ a palindrome containing neither endmarker}\}$ is not regular (used without proof in Bojańczyk–Kiefer–Lhote, Appendix A, proof of Theorem 4(1)).
+- Prove that every string-to-string MSO interpretation is a successor-MSO string-to-string interpretation (Bojańczyk–Kiefer–Lhote, Section 2.2).
+- Prove that from a Turing machine $M$ one can compute alphabets $\Sigma,\Gamma$, a successor-first-order string-to-string interpretation $f\colon\Sigma^*\to\Gamma^*$ and a regular language $L\subseteq\Gamma^*$ such that $f^{-1}(L)$ is nonempty if and only if $M$ has an accepting computation (stated without proof in Bojańczyk–Kiefer–Lhote, Appendix A, proof of Theorem 4(2)).
 
 ## Sources
 
