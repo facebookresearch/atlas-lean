@@ -8866,7 +8866,7 @@ threads read 2026-10-22; the page as last edited on 31 August 2026, read in a st
 November 2026), https://www.erdosproblems.com/146; OpenAI, Ten Advances in Mathematics and
 Theoretical Computer Science (2026; an unrefereed preprint),
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf. Moved from
-`OpenConjectures/Combinatorics/ErdosProblem146`.
+`OpenConjectures/Combinatorics/ErdosProblem146` (not read; unverified).
 -/
 public theorem DegenerateExtremalClaim_refuted : ¬ EP146.DegenerateExtremalClaim := by
   obtain ⟨baseSize, depth, _, _, _, hlower⟩ :=
