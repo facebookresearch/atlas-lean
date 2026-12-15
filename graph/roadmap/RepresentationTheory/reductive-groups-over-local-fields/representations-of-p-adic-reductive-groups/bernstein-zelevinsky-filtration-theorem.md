@@ -4,8 +4,9 @@ This node is still to be broken down. It covers Bernstein and Zelevinsky's Theor
 restriction functor applied to an induction functor, with characters, and of which the geometric lemma for
 parabolic induction is the case of trivial characters. Let $G$ be an $\ell$-group, countable at infinity, with
 closed subgroups $M, U, N, V$ and closed subgroups $P = MU$ and $Q = NV$, where $M$ normalizes $U$, $N$ normalizes $V$ and $M \cap U = N \cap V = \{e\}$, $U$ and
-$V$ limits of compact subgroups, and characters $\theta$ of $U$ and $\psi$ of $V$ normalized by $M$ and $N$. Write
-$\mathrm{Alg}\, H$ for the category of smooth representations of an $\ell$-group $H$
+$V$ limits of compact subgroups, and locally constant characters $\theta \colon U \to \mathbb{C}^\times$ and
+$\psi \colon V \to \mathbb{C}^\times$ normalized by $M$ and $N$. Write
+$\mathrm{Alg}\, H$ for the category of smooth representations of an $\ell$-group $H$ on complex vector spaces
 ([smooth representations](l-spaces-distributions-and-smooth-representations-of-l-groups.md)). For $g$ normalizing $U$, $\mathrm{mod}_U(g)$ is the
 module of the automorphism $u \mapsto g u g^{-1}$ of $U$, defined by $d(g u g^{-1}) = \mathrm{mod}_U(g) \, du$ for a Haar measure $du$; it is a
 character of the normalizer, distinct from the modular character of the group $U$ itself, which is trivial when $U$ is a
@@ -29,23 +30,24 @@ limit of compact subgroups.
 
 ## Expansion
 
-A good expansion has definition pages for the functors $i_{U,\theta}$, $I_{U,\theta}$ and $r_{U,\theta}$ with their exactness and
-adjunction, and a statement page for the theorem, with the functors $\Phi_Z$ written out as in Bernstein and Zelevinsky's
-§5.1, citing the source below with locators. The proof filters the induced space by the functions supported on the
-open sets $P(Z_1 \cup \dots \cup Z_i)$, an $\ell$-sheaf argument, and the exactness of $r_{V,\psi}$ makes the subquotients
-$F_{Z_i}$ of this filtration (§§5.3–5.4); the identification of each $F_Z$ with $\Phi_Z$ takes the rest of the section,
-§§5.5–5.17, through an explicit isomorphism given by an integral over $V \cap w(P) \backslash V$ and a reduction to free
-representations.
+- Prove that for $G, P, M, U, Q, N, V, \theta, \psi$ as in [Functors attached to an orbit](decomposable-subgroups-and-orbit-functors.md) and every $Q$-orbit $Z$ on $X = P\backslash G$, the [subquotient functor $F_Z$](filtration-by-invariant-open-sets.md) is isomorphic to the [functor $\Phi_Z$ attached to $Z$](decomposable-subgroups-and-orbit-functors.md) (Bernstein–Zelevinsky 1977, §§5.5–5.17, pp. 461–467).
+- Prove that the induction functors $I_{U,\theta}$ and $i_{U,\theta}$ are exact (used without proof in Bernstein–Zelevinsky 1977, §1.9, Proposition (a), p. 445, citing Bernstein–Zelevinsky 1976, Chapter I).
+- Prove that the localization $r_{U,\theta}$ is left adjoint to $I_{U,\theta}$: for every smooth representation $\rho$ of $M$ and $\pi$ of $G$ there is a natural isomorphism $\operatorname{Hom}(r_{U,\theta}(\pi), \rho) \cong \operatorname{Hom}(\pi, I_{U,\theta}(\rho))$ (used without proof in Bernstein–Zelevinsky 1977, §1.9, Proposition (b), p. 445, citing Bernstein–Zelevinsky 1976, Chapter I).
 
 ## Depends on
 
 - [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md), for $\ell$-groups and the
   category $\mathrm{Alg}$ of smooth representations
+- [Induction with a character of a normalized subgroup](induction-with-character.md)
+- [Normalized compact induction with a character of a normalized subgroup](normalized-compact-induction-with-character.md)
+- [Twisted localization at a character of a normalized subgroup](twisted-localization-with-character.md)
+- [Functors attached to an orbit](decomposable-subgroups-and-orbit-functors.md)
 
 ## Proof depends on
 
 - [ℓ-spaces, distributions and smooth representations of ℓ-groups](l-spaces-distributions-and-smooth-representations-of-l-groups.md), for the exact sequences of
   Schwartz–Bruhat functions along the orbit filtration
+- [Filtration of a localized compact induction by Q-invariant open sets](filtration-by-invariant-open-sets.md)
 
 ## Sources
 
