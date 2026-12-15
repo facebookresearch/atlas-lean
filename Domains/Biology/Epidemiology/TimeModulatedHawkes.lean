@@ -1944,9 +1944,12 @@ have the law of `F t` (`hrec`). Then there is `θc > 0` such that for all comple
 `G(t, z) = e^z E exp(∫_t^τ (G(v, z) - 1) μ(v) ν(v - t, M₁) dv)`. Moreover
 `E N(τ) = ∫₀^τ E₁ σ` and `E N(τ)² = ∫₀^τ E₂ σ + (∫₀^τ E₁ σ)²`, where `E₁(t) = 1 + ∫_t^τ E₁ μ ν̄` and
 `E₂(t) = 1 + ∫_t^τ E₂ μ ν̄ + 2 ∫_t^τ E₁ μ ν̄ + E (∫_t^τ E₁(v) μ(v) ν(v - t, M₁) dv)²`, and the last
-term reduces to `(∫_t^τ E₁ μ ν̄)²` when the kernel does not depend on the mark. Neither
-`R₀ = ∫₀^∞ ν̄ < ∞` nor the measurability of the marks is assumed: on the finite horizon the bounds
-`K₁` and `K₂` alone make the cluster sizes exponentially integrable.
+term reduces to `(∫_t^τ E₁ μ ν̄)²` when the kernel does not depend on the mark. Eq. (15) of the
+source writes the last term as `(∫_t^τ E₁ μ ν̄)²`, which holds when
+`∫_t^τ E₁(v) μ(v) ν(v - t, m) dv` does not depend on `m` (for instance for a mark-independent
+kernel) and otherwise misses the variance over `M₁`; the expectation over `M₁` is the general form.
+Neither `R₀ = ∫₀^∞ ν̄ < ∞` nor the measurability of the marks is assumed: on the finite horizon the
+bounds `K₁` and `K₂` alone make the cluster sizes exponentially integrable.
 
 Source: Michele Garetto, Emilio Leonardi and Giovanni Luca Torrisi, "A
 time-modulated Hawkes process to model the spread of COVID-19 and the impact
@@ -2271,4 +2274,5 @@ theorem mgf_moments_timeModulatedHawkes {M : Type} {Ω : Type*}
           clusterMean P F v * μ v * meanKernel ν Q (v - t) ∂volume) ^ 2) :=
   mgf_moments_timeModulatedHawkes_of_bounded Q P σ μ ν τ K T S F mark Z hτ hσmeas hσnn hσint
     hμmeas hμnn hK2 hνmeas hνnn hK1 hKmeas hKlaw hSTmeas hSTlaw hFmeas hZmeas hindep hmix hrec
+
 end WantedExt.Biology.Epidemiology.TimeModulatedHawkesWanted
