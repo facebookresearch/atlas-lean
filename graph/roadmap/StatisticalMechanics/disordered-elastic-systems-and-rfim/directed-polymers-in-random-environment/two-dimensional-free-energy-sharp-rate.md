@@ -2,7 +2,7 @@
 
 In dimension $1 + 2$ the logarithm of the free-energy gap is asymptotically $-\pi/\beta^2$ as the temperature rises, which fixes the constant that the earlier stretched bounds left open.
 
-Let $d = 2$ and let $(\omega(i, x))_{i \ge 1,\, x \in \mathbb{Z}^2}$ be i.i.d., centred, of unit variance, with $\lambda(\beta) = \log \mathbb{E}[e^{\beta \omega(1,0)}] < \infty$ for every $\beta$ in a neighbourhood of $0$. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy.
+Let $d = 2$ and let $(\omega(i, x))_{i \ge 1,\, x \in \mathbb{Z}^2}$ be i.i.d., centred, of unit variance, with $\lambda(\beta') = \log \mathbb{E}[e^{\beta' \omega(1,0)}] < \infty$ for every $\beta'$ in a neighbourhood of $0$. Write $\Delta(\beta) := \lambda(\beta) - p(\beta) \ge 0$ for the gap at the quenched free energy.
 
 **Theorem.**
 
