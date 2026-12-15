@@ -74,8 +74,9 @@ follows; the article was published in *Econometrica* 85(1) (2017), 67–105. The
 Lipschitz bound and the almost everywhere differentiability under its bound on marginal rates of
 substitution for prices in the image of $c$ only. Its proofs of continuity and of item 1 use the
 Lipschitz bound of its Lemma 2 on the prices of perturbations, which needs the bound for all
-prices from $0$ to the largest cost; the source does not prove continuity or item 1 under the
-bound for prices in the image of $c$ only. -/
+prices from $0$ to the largest cost, and its proof of item 2 (Lemma 5) uses that every point of
+the support of $\alpha^\ast$ is optimal, which rests on item 1 and on continuity; the source does
+not prove continuity, item 1 or item 2 under the bound for prices in the image of $c$ only. -/
 public theorem_wanted properties_of_mem_equilibrium (Θ X : Type*)
     [MetricSpace Θ] [CompactSpace Θ] [SeparableSpace Θ]
     [MeasurableSpace Θ] [BorelSpace Θ]
