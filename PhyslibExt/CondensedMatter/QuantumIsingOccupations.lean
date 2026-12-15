@@ -582,7 +582,10 @@ theorem occupationProjector_sum (J h : ℝ) (odd : Bool) :
 odd spin parity and (2k+1)π/N for even spin parity.
 
 Source: [G. B. Mbeng, A. Russomanno and G. E. Santoro, *The quantum Ising chain for beginners*
-(§3, (64), p. 15)][mbeng2024quantumIsing]. -/
+(§3, (64), p. 15)][mbeng2024quantumIsing].
+
+The source uses even lengths and J > 0. The energy formula for odd lengths and
+arbitrary real J,h is defined here. -/
 noncomputable def occupationEnergy (J h : ℝ) (odd : Bool) (config : ZMod N → Bool) : ℝ :=
   (∑ k : ZMod N, if config k then bandEnergy J h odd k else 0) -
     (1 / 2 : ℝ) * ∑ k : ZMod N, bandEnergy J h odd k
