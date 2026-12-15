@@ -28,4 +28,4 @@ State Lemma 2.1 (the independence of the local energies on the Nishimori line, f
 
 ## Sources
 
-- C. Garban and T. Spencer, "Continuous symmetry breaking along the Nishimori line", *Journal of Mathematical Physics* 63(9) (2022), 093302, <https://doi.org/10.1063/5.0087024>, read in [arXiv:2109.01617v3](https://arxiv.org/abs/2109.01617v3) (March 27, 2023): §1.2.2 and §1.2.3, Theorem 1.3 and Remark 1, p. 4; Corollary 1.4, p. 5; §2, Lemma 2.1, Theorem 2.4 and Step 2 of the proof of Theorem 1.3, p. 12; Remark 14(2), p. 19.
+- C. Garban and T. Spencer, "Continuous symmetry breaking along the Nishimori line", *Journal of Mathematical Physics* 63(9) (2022), 093302, <https://doi.org/10.1063/5.0087024>, read in [arXiv:2109.01617v3](https://arxiv.org/abs/2109.01617v3) (March 27, 2023): §1.2.2 and §1.2.3, Theorem 1.3 and Remark 1, p. 4; Corollary 1.4, p. 5; §2: Lemma 2.1, p. 7; Theorem 2.4, p. 10; Step 2 of the proof of Theorem 1.3, p. 12; Remark 14(2), p. 19.
