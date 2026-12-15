@@ -16,10 +16,10 @@ public import MathlibExt.Topology.MetricSpace.GeodesicSpace
 # Quadratic Wasserstein spaces and dynamical optimal plans
 
 This file packages the finite-second-moment probability measures on a Polish metric space and
-states the missing completeness, separability and geodesic-superposition results for the existing
-quadratic Wasserstein distance.
+states completeness, separability and geodesic-superposition results for the quadratic Wasserstein
+distance.
 
-The transport cost, Wasserstein distance, couplings, finiteness and metric laws are reused from
+The transport cost, Wasserstein distance, couplings, finiteness and metric laws are those of
 `MathlibExt.MeasureTheory.OptimalTransport.Wasserstein`.
 -/
 
@@ -36,7 +36,10 @@ namespace MathlibExt.MeasureTheory.OptimalTransport.QuadraticWassersteinWanted
 /-- **Metric measure space.** A complete separable metric space with its Borel σ-algebra, equipped
 with a nonzero measure that is finite on bounded sets.
 
-Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (§2)][sturm2006geometry1]. -/
+Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (§3.1, p.
+83)][sturm2006geometry1], for a complete separable metric space with a Borel measure, there only
+locally finite (finite on all sufficiently small balls); finiteness on bounded sets and
+`measure ≠ 0` are introduced here, following the page. -/
 structure MetricMeasureSpace (X : Type*) [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
     [CompleteSpace X] [SecondCountableTopology X] where
   /-- The reference measure. -/
@@ -51,21 +54,22 @@ variable {X : Type*} [MetricSpace X] [MeasurableSpace X] [BorelSpace X]
 /-- A probability measure has finite second moment if its squared distance from some base point has
 finite integral.
 
-Source: [C. Villani, *Optimal Transport: Old and New* (Definition 6.4)][villani2009optimal]. -/
+Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (§2.3, p.
+76)][sturm2006geometry1]. -/
 def HasFiniteSecondMoment (μ : ProbabilityMeasure X) : Prop :=
   ∃ x₀ : X, ∫⁻ x, edist x₀ x ^ (2 : ℝ) ∂(μ : Measure X) < ∞
 
 /-- The quadratic Wasserstein space `P₂(X)` consists of the probability measures on `X` with finite
 second moment.
 
-Source: [C. Villani, *Optimal Transport: Old and New* (Definition 6.4)][villani2009optimal]. -/
+Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (§2.3, p.
+76)][sturm2006geometry1]. -/
 abbrev QuadraticWassersteinSpace := {μ : ProbabilityMeasure X // HasFiniteSecondMoment μ}
 
-/-- The quadratic Wasserstein distance on `P₂(X)`, using the existing extended-valued transport
-cost. It is finite on this subtype by `wasserstein_lt_top`.
+/-- The quadratic Wasserstein distance on `P₂(X)`, defined from the quadratic transport cost.
 
-Source: [C. Villani, *Optimal Transport: Old and New* (Definition 6.1 and Definition
-6.4)][villani2009optimal]. -/
+Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (§2.3, equation (2.6), p.
+76)][sturm2006geometry1]. -/
 noncomputable def quadraticWassersteinEDist
     (μ ν : QuadraticWassersteinSpace (X := X)) : ℝ≥0∞ :=
   wasserstein 2 μ.1 ν.1
@@ -73,17 +77,17 @@ noncomputable def quadraticWassersteinEDist
 /-- **Finite second moments are independent of the base point.** A probability measure has finite
 second moment about some point if and only if it has finite second moment about every point.
 
-Source: [C. Villani, *Optimal Transport: Old and New* (Definition 6.4)][villani2009optimal]. -/
+Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (§2.3, p.
+76)][sturm2006geometry1]. -/
 theorem_wanted hasFiniteSecondMoment_iff_forall (μ : ProbabilityMeasure X) :
     HasFiniteSecondMoment μ ↔
       ∀ x₀ : X, ∫⁻ x, edist x₀ x ^ (2 : ℝ) ∂(μ : Measure X) < ∞
 
 /-- **The quadratic Wasserstein space is complete and separable.** If `X` is Polish, every
 `W₂`-Cauchy sequence in `P₂(X)` converges in `W₂`, and `P₂(X)` has a countable `W₂`-dense family.
-The distance is the existing `wasserstein 2`; its metric laws and its finiteness on `P₂(X)` are
-already supplied by the imported Wasserstein module.
 
-Source: [C. Villani, *Optimal Transport: Old and New* (Theorem 6.18)][villani2009optimal]. -/
+Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (Proposition 2.10(i), p.
+76)][sturm2006geometry1]. -/
 theorem_wanted quadraticWassersteinSpace_complete_separable [CompleteSpace X]
     [SecondCountableTopology X] [Nonempty X] :
     (∀ μ : ℕ → QuadraticWassersteinSpace (X := X),
@@ -98,7 +102,7 @@ theorem_wanted quadraticWassersteinSpace_complete_separable [CompleteSpace X]
 /-- Continuous paths on the unit interval that are constant-speed minimizing geodesics.
 
 Source: [S. Lisini, *Characterization of absolutely continuous curves in Wasserstein spaces*
-(Section 4, equation (58))][lisini2007curves]. -/
+(author's version, Section 4, equation (58))][lisini2008curves-author]. -/
 structure GeodesicPath (X : Type*) [MetricSpace X] where
   /-- The underlying continuous path. -/
   toContinuousMap : C(Set.Icc (0 : ℝ) 1, X)
@@ -114,7 +118,7 @@ instance : CoeFun (GeodesicPath X) (fun _ => Set.Icc (0 : ℝ) 1 → X) :=
 noncomputable instance : MeasurableSpace (GeodesicPath X) :=
   MeasurableSpace.comap GeodesicPath.toContinuousMap (borel _)
 
-/-- Evaluation at a fixed time is measurable for the Borel structure inherited from the uniform
+/- Evaluation at a fixed time is measurable for the Borel structure inherited from the uniform
 metric on continuous paths. -/
 theorem measurable_geodesicPath_eval (t : Set.Icc (0 : ℝ) 1) :
     Measurable (fun γ : GeodesicPath X => γ t) := by
@@ -124,7 +128,7 @@ theorem measurable_geodesicPath_eval (t : Set.Icc (0 : ℝ) 1) :
     continuous_eval_const t
   exact h.measurable.comp (comap_measurable _)
 
-/-- Taking the two endpoints of a geodesic path is measurable. -/
+/- Taking the two endpoints of a geodesic path is measurable. -/
 theorem measurable_geodesicPath_endpoints :
     Measurable (fun γ : GeodesicPath X =>
       (γ ⟨0, by norm_num⟩, γ ⟨1, by norm_num⟩)) :=
@@ -134,7 +138,7 @@ theorem measurable_geodesicPath_endpoints :
 /-- The law at time `t` of a probability measure on constant-speed minimizing geodesics.
 
 Source: [S. Lisini, *Characterization of absolutely continuous curves in Wasserstein spaces*
-(Theorem 4.2, condition (ii))][lisini2007curves]. -/
+(author's version, Theorem 4.2, condition (ii))][lisini2008curves-author]. -/
 noncomputable def evalPushforward (π : ProbabilityMeasure (GeodesicPath X))
     (t : Set.Icc (0 : ℝ) 1) : ProbabilityMeasure X :=
   π.map (fun γ => γ t)
@@ -142,14 +146,15 @@ noncomputable def evalPushforward (π : ProbabilityMeasure (GeodesicPath X))
 /-- The joint law of the two endpoints of a probability measure on geodesics.
 
 Source: [S. Lisini, *Characterization of absolutely continuous curves in Wasserstein spaces*
-(Theorem 4.2, condition (iii))][lisini2007curves]. -/
+(author's version, Theorem 4.2, condition (iii))][lisini2008curves-author]. -/
 noncomputable def endpointPushforward
     (π : ProbabilityMeasure (GeodesicPath X)) : ProbabilityMeasure (X × X) :=
   π.map fun γ => (γ ⟨0, by norm_num⟩, γ ⟨1, by norm_num⟩)
 
 /-- A coupling is quadratic-optimal if its quadratic cost attains `transportCost 2`.
 
-Source: [C. Villani, *Optimal Transport: Old and New* (Definition 6.1)][villani2009optimal]. -/
+Source: [K.-T. Sturm, *On the geometry of metric measure spaces. I* (§2.3, equation (2.6), p.
+76)][sturm2006geometry1]. -/
 def IsQuadraticOptimalCoupling (μ ν : ProbabilityMeasure X)
     (κ : ProbabilityMeasure (X × X)) : Prop :=
   IsCoupling μ ν κ ∧
@@ -159,7 +164,7 @@ def IsQuadraticOptimalCoupling (μ ν : ProbabilityMeasure X)
 its endpoint pushforward is an optimal quadratic coupling.
 
 Source: [S. Lisini, *Characterization of absolutely continuous curves in Wasserstein spaces*
-(Theorem 4.2, conditions (i) and (iii))][lisini2007curves]. -/
+(author's version, Theorem 4.2, conditions (i) and (iii))][lisini2008curves-author]. -/
 def IsOptimalDynamicalPlan (μ ν : QuadraticWassersteinSpace (X := X))
     (π : ProbabilityMeasure (GeodesicPath X)) : Prop :=
   IsQuadraticOptimalCoupling μ.1 ν.1 (endpointPushforward π)
@@ -168,7 +173,7 @@ def IsOptimalDynamicalPlan (μ ν : QuadraticWassersteinSpace (X := X))
 linearly with the difference of the parameters.
 
 Source: [S. Lisini, *Characterization of absolutely continuous curves in Wasserstein spaces*
-(Section 4 and Theorem 4.2)][lisini2007curves]. -/
+(author's version, Section 4 and Theorem 4.2)][lisini2008curves-author]. -/
 def IsConstantSpeedWassersteinGeodesic
     (μ : Set.Icc (0 : ℝ) 1 → QuadraticWassersteinSpace (X := X)) : Prop :=
   ∀ s t, quadraticWassersteinEDist (μ s) (μ t) =
@@ -180,9 +185,8 @@ geodesic space, every constant-speed `W₂`-geodesic `μ_t` in `P₂(X)` is the 
 marginals of a probability measure on constant-speed minimizing geodesics whose endpoint
 pushforward is an optimal quadratic coupling.
 
-Source: [C. Villani, *Optimal Transport: Old and New* (Theorem 7.21)][villani2009optimal];
-[S. Lisini, *Characterization of absolutely continuous curves in Wasserstein spaces* (Theorem
-4.2)][lisini2007curves]. -/
+Source: [S. Lisini, *Characterization of absolutely continuous curves in Wasserstein spaces*
+(author's version, Theorem 4.2)][lisini2008curves-author]. -/
 theorem_wanted exists_optimalDynamicalPlan_of_isConstantSpeedWassersteinGeodesic
     [CompleteSpace X] [SecondCountableTopology X] (hX : Metric.IsGeodesicSpace X)
     (μ : Set.Icc (0 : ℝ) 1 → QuadraticWassersteinSpace (X := X))
