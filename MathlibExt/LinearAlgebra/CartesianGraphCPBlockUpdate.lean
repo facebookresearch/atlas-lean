@@ -342,19 +342,27 @@ private lemma cp_loss_deriv (Gp : SimpleGraph (Fin p)) (Gy : SimpleGraph (Fin y)
   simp only [Pi.sub_apply]; ring
 
 open Classical in
-/-- Fix two CP factors and update the remaining factor. The two derivatives are those of the
+/-- **Derivatives and update of one CP factor block.** Fix two CP factors and update the
+remaining factor. The two derivatives are those of the
 actual half-energy and masked regularized objective along a single matrix entry. Their formulas
-use only the individual graphs, factor matrices and observed entries. In particular the positive
-and negative terms come from the degree and adjacency matrices, respectively, not from taking
-the positive and negative parts of the *already subtracted* gradient.
+use only the individual graphs, the factor matrices, the observed entries and the regularization
+weight $\mu$. The positive term `posPart` is the data term of the current fit plus $\mu$ times the
+graph term built from the degree matrices, and the negative term `negPart` is the data term of the
+observations plus $\mu$ times the graph term built from the adjacency matrices; the objective's
+derivative along an entry is the positive term at that entry minus the negative term at that entry
+(`cp_block_derivative_and_update`).
 
-For nonnegative inputs the ratio, where its denominator is positive, stays nonnegative. A fixed
-entry is exactly one satisfying complementary slackness; this does not assert dual feasibility
-at a zero entry. Updating a whole block with defined ratios cannot increase the objective when
-the other two factors are held fixed. This declaration updates the first-mode factor `A`; the
-corresponding rules for the other two factors, obtained by permuting the data, mask, graphs and
-factors together, are not proved here. No ratio at zero denominator or convergence of the factors
-is specified. -/
+Assume the regularization weight, the observed data and all three factors are nonnegative.
+At an entry where the positive term is strictly positive, multiply the current entry by the
+negative term divided by the positive term. The result is nonnegative, and it equals the current
+entry exactly when that entry times the objective's derivative along it is zero; this does not
+assert dual feasibility at a zero entry. If the positive term is strictly positive at every
+entry, updating the whole first-mode factor this way, with the other two factors held fixed,
+cannot increase the objective. This declaration updates the first-mode factor $A$ only; it does
+not prove update rules for the other two factors. No update guarantee at a zero denominator or
+convergence claim is made here.
+
+Source: The first-mode derivative, entry update and block descent statements are proved here. -/
 public theorem cp_block_derivative_and_update (Gp : SimpleGraph (Fin p))
     (Gy : SimpleGraph (Fin y)) (Gx : SimpleGraph (Fin x)) (Ω : Finset (Vertex p y x))
     (T : Vertex p y x → ℝ) (A : Factor p r) (B : Factor y r) (C : Factor x r) (μ : ℝ) :

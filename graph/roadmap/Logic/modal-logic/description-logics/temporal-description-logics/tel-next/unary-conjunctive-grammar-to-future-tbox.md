@@ -1,6 +1,6 @@
 # From unary conjunctive grammars to future TEL◯-TBoxes
 
-There is an algorithm that, given a [conjunctive grammar](../../../../../TheoryOfComputation/context-free-languages/conjunctive-grammars-over-a-unary-alphabet/conjunctive-grammars.md) $G$ with a set $N$ of nonterminals over the one-letter alphabet $\{c\}$, constructs in time polynomial in the size of $G$ a TBox $\mathcal T_G$ of the [future fragment](future-fragment.md) of TEL◯ and a concept name $A \in \mathsf{N_C}(\mathcal T_G)$ such that for every nonterminal $\mathcal B \in N$ there is a concept name $B \in \mathsf{N_C}(\mathcal T_G)$ with
+There is an algorithm that, given a [conjunctive grammar](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/conjunctive-grammars.md) $G$ with a set $N$ of nonterminals over the one-letter alphabet $\{c\}$, constructs in time polynomial in the size of $G$ a TBox $\mathcal T_G$ of the [future fragment](future-fragment.md) of TEL◯ and a concept name $A \in \mathsf{N_C}(\mathcal T_G)$ such that for every nonterminal $\mathcal B \in N$ there is a concept name $B \in \mathsf{N_C}(\mathcal T_G)$ with
 
 $$
 \mathcal T_G \models A \sqsubseteq \bigcirc^n B \iff c^n \in L_G(\mathcal B) \qquad \text{for every } n \in \mathbb N,
@@ -14,7 +14,7 @@ The source states: "Theorem 14 (Grammars to TBoxes). For every unary conjunctive
 
 ## Depends on
 
-- [Conjunctive grammars](../../../../../TheoryOfComputation/context-free-languages/conjunctive-grammars-over-a-unary-alphabet/conjunctive-grammars.md)
+- [Conjunctive grammars](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/conjunctive-grammars.md)
 - [The future fragment of TEL◯](future-fragment.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 

@@ -33,7 +33,7 @@ If that `a` is at position `j = p_a(n)`, the first `j` letters of `w` contain `n
 and `j - n + 1` letters `b`, hence
 `p_b(n) = (n - 1)(k + l + 1) + (p_a(n) - n + 1) m + k`;
 solving this identity for `p_a(n)` gives the formula for `r(n)`. The hypothesis `w 0 = true` of
-the main result follows from the fixed point equation, and the proof does not use it.
+the main result follows from the fixed point equation.
 -/
 
 namespace MetaMathlibExt
@@ -131,12 +131,26 @@ private theorem le_length_img (hk : 1 ≤ k) (hm : 1 ≤ m) (j : ℕ) :
     · rw [length_pisa_true]
       omega
 
-/-- The letter `a` occurs infinitely often in the fixed point. -/
-private theorem infinite_true (hk : 1 ≤ k) (hm : 1 ≤ m)
-    (hfix : IsSubstitutionImage (pisa k l m) w w) : (Set.ofPred fun i => w i = true).Infinite :=
-  Set.infinite_of_forall_exists_gt fun N =>
+end pisa_relativePosition_of_letterPosition_b
+
+open pisa_relativePosition_of_letterPosition_b in
+/-- **Infinitely many occurrences of $a$ in a Pisa fixed point.** Let $k,m \ge 1$ and $l \ge 0$
+be integers. In every one-sided fixed point of the substitution $a \mapsto a^k b a^l$,
+$b \mapsto a^m$, the set of positions occupied by $a$ is infinite.
+
+Source: Proved here from the defining substitution. -/
+public theorem pisa_infinite_true {k l m : ℕ} {w : ℕ → Bool} (hk : 1 ≤ k) (hm : 1 ≤ m)
+    (hfix : IsSubstitutionImage (fun x : Bool => if x then List.replicate k true ++ [false] ++
+      List.replicate l true else List.replicate m true) w w) :
+    (Set.ofPred fun i => w i = true).Infinite := by
+  change IsSubstitutionImage (pisa k l m) w w at hfix
+  exact Set.infinite_of_forall_exists_gt fun N =>
     ⟨_, apply_length_img hk hm hfix (N + 1),
       Nat.lt_of_lt_of_le (Nat.lt_succ_self N) (le_length_img (w := w) (l := l) hk hm (N + 1))⟩
+
+namespace pisa_relativePosition_of_letterPosition_b
+
+variable {k l m : ℕ} {w : ℕ → Bool}
 
 private theorem count_add_count (j : ℕ) :
     Nat.count (fun i => w i = true) j + Nat.count (fun i => w i = false) j = j := by
@@ -175,13 +189,26 @@ private theorem count_false_length_img (hfix : IsSubstitutionImage (pisa k l m) 
       Nat.count_congr fun i hi => eq_false_iff_of_lt_length hfix j hi]
     cases w j <;> simp [length_pisa_true, hone]
 
-/-- The `(n + 1)`-th `b` of the fixed point is the `b` of the block of its `(n + 1)`-th `a`:
-`p_b(n + 1) + n m = n (k + 1 + l) + p_a(n + 1) m + k`. -/
-private theorem letterPosition_false_succ (hk : 1 ≤ k) (hm : 1 ≤ m)
-    (hfix : IsSubstitutionImage (pisa k l m) w w) (n : ℕ) :
+end pisa_relativePosition_of_letterPosition_b
+
+open pisa_relativePosition_of_letterPosition_b in
+/-- **Positions of successive $b$'s in a Pisa fixed point.** Let $k,m \ge 1$ and $l \ge 0$
+be integers, and let $w$ be a one-sided fixed point of $a \mapsto a^k b a^l$, $b \mapsto a^m$.
+Write $p_a(r)$ and $p_b(r)$ for the positions, counted from zero, of the $r$-th $a$ and $b$.
+For every integer $n \ge 0$,
+$$p_b(n+1)+nm=n(k+1+l)+mp_a(n+1)+k.$$
+
+Source: Michael Coons, Christopher Ramsey and Nicolae Strungaru, *Relative Position in Binary
+Substitutions*, Journal of Integer Sequences 28 (2025), Article 25.1.5,
+[proof of Theorem 57, p. 26](https://cs.uwaterloo.ca/journals/JIS/VOL28/Coons/coons6.pdf#page=26),
+with occurrence rank $n+1$. -/
+public theorem pisa_letterPosition_false_succ {k l m : ℕ} {w : ℕ → Bool} (hk : 1 ≤ k) (hm : 1 ≤ m)
+    (hfix : IsSubstitutionImage (fun x : Bool => if x then List.replicate k true ++ [false] ++
+      List.replicate l true else List.replicate m true) w w) (n : ℕ) :
     letterPosition w false (n + 1) + n * m =
       n * (k + 1 + l) + letterPosition w true (n + 1) * m + k := by
-  have hinf := infinite_true hk hm hfix
+  change IsSubstitutionImage (pisa k l m) w w at hfix
+  have hinf := pisa_infinite_true hk hm hfix
   have hwj : w (Nat.nth (fun i => w i = true) n) = true := Nat.nth_mem_of_infinite hinf n
   have hcj := Nat.count_nth_of_infinite hinf n
   have hj : letterPosition w true (n + 1) = Nat.nth (fun i => w i = true) n := by
@@ -208,10 +235,6 @@ private theorem letterPosition_false_succ (hk : 1 ≤ k) (hm : 1 ≤ m)
   subst hsum
   ring
 
-end pisa_relativePosition_of_letterPosition_b
-
--- The hypothesis `h₀` follows from `hfix` and is kept for fidelity with the source statement.
-set_option linter.unusedVariables false in
 /-- **Relative position of the extended Pisa fixed point via the positions of $b$.** Let
 $k \ge 1$, $l \ge 0$ and $m \ge 1$ be natural numbers, let $\sigma$ be the substitution
 $a \mapsto a^k b a^l$, $b \mapsto a^m$, and let $w$ be a one-sided fixed point of $\sigma$ (so
@@ -231,7 +254,7 @@ public theorem pisa_relativePosition_of_letterPosition_b (k l m : ℕ) (hk : 1 �
     (relativePosition w n : ℚ) = (m - 1) / m * letterPosition w false n +
       (k + l + 1 - m) / m * n + (m - l - 1) / m := by
   obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hn
-  have h := pisa_relativePosition_of_letterPosition_b.letterPosition_false_succ hk hm hfix n
+  have h := pisa_letterPosition_false_succ hk hm hfix n
   have hq : (letterPosition w false (n + 1) : ℚ) + n * m =
       n * (k + 1 + l) + letterPosition w true (n + 1) * m + k := by
     exact_mod_cast h
@@ -239,6 +262,11 @@ public theorem pisa_relativePosition_of_letterPosition_b (k l m : ℕ) (hk : 1 �
   simp only [relativePosition, Int.cast_sub, Int.cast_natCast]
   field_simp
   push_cast
-  linear_combination hq
+  by_cases hfirst : n = 0
+  · subst n
+    have ha := letterPosition_one_of_head h₀
+    simp only [ha, Nat.cast_zero, zero_mul, zero_add] at hq ⊢
+    linear_combination hq
+  · linear_combination hq
 
 end MetaMathlibExt
