@@ -104,8 +104,9 @@ clonal mutation has allele state `j` is
   (`alleleStateLogLikelihood`).
 * The source fits `q` by expectation maximization, absorbs noise in the estimated `q` by slack
   variables on the equality constraints and bootstraps the mutations for confidence intervals.
-  `IsAlleleStateEstimate` states the estimate as a maximizer of the log-likelihood over the
-  allele-state distributions; `HistoryMatrix.IsSlackOptimum` takes the cost of the slack
+  `IsAlleleStateEstimate` states the estimate as a maximizer over the allele-state
+  distributions of the detection-conditioned likelihood, whose logarithm is the log-likelihood
+  above; `HistoryMatrix.IsSlackOptimum` takes the cost of the slack
   variables as a parameter; `IsEstimatedBound` combines them over the history matrices of a
   state; `bootstrapReplicates` and `IsBootstrapInterval` take the interval rule as a parameter.
   The algorithm's starting point and stopping rule are not modelled.
@@ -1326,10 +1327,13 @@ parameters below. -/
 section Estimation
 
 /-- An **estimate of the allele-state distribution** from the read counts `mᵢ` out of `dᵢ` of `M`
-clonal mutations in a region `N_t : N_b`: a distribution `q` (`q ≥ 0`, `∑_j q_j = 1`) maximizing
-the detection-conditioned log-likelihood of Eq. (3) (`alleleStateLogLikelihood`) over all
-distributions. The source computes it by the expectation-maximization algorithm, which aims at
-this maximum.
+clonal mutations in a region `N_t : N_b`: a distribution `q` (`q ≥ 0`, `∑_j q_j = 1`) maximizing,
+over all distributions, the detection-conditioned likelihood
+`∏ᵢ (∑_j Pr(mᵢ | fᵢ = a_j) q_j) / (1 - ∑_j (1 - a_j)^{dᵢ} q_j)`, whose logarithm is Eq. (3)
+(`alleleStateLogLikelihood`). The likelihood, not its logarithm, is maximized: Lean's
+`Real.log 0 = 0` would score a distribution under which an observed read count has probability
+`0` above every genuine log-probability. The source computes the estimate by the
+expectation-maximization algorithm, which aims at this maximum.
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Allele state
 distribution of SSNVs in an SCNA", Eq. (3), p. 12,
@@ -1338,7 +1342,8 @@ def IsAlleleStateEstimate (Nt Nb : ℕ) {M : ℕ} (d m : Fin M → ℕ) (q : Fin
     Prop :=
   ((∀ j, 0 ≤ q j) ∧ ∑ j, q j = 1) ∧
     ∀ q' : Fin (Nt - Nb) → ℝ, (∀ j, 0 ≤ q' j) → ∑ j, q' j = 1 →
-      alleleStateLogLikelihood Nt Nb q' d m ≤ alleleStateLogLikelihood Nt Nb q d m
+      ∏ i, detectedPmf (alleleState Nt Nb) q' (d i) (m i) ≤
+        ∏ i, detectedPmf (alleleState Nt Nb) q (d i) (m i)
 
 namespace HistoryMatrix
 
@@ -1354,7 +1359,9 @@ maximizing `tₖ - pen ((A - q sᵀ) t)`. Each equality constraint of `(A - q s�
 variable, the corresponding entry of `(A - q sᵀ) t`, and the cost `pen` of the slack vector is
 subtracted from the objective; `t ≥ 0` and `1 ⬝ t = 1` are kept. The source gives the slack
 variables a penalty cost of `100` without stating the form of the cost, so `pen` is a
-parameter.
+parameter. Taking each slack variable to be the whole residual of its constraint, free in sign,
+is a choice made here: the source does not say whether its slack variables are signed, and a
+real-valued `pen` cannot forbid residuals of one sign, as one-sided slack variables would.
 
 Source: Z. Wang et al., Nature Communications 15 (2024) 2025, Methods, "Estimating the upper
 bounds of SCNA timing", p. 12 (the slack variables after the linear program),

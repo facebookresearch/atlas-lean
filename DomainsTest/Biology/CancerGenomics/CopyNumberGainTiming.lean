@@ -23,8 +23,10 @@ detection-conditioned likelihood of one mutation in a `3:1` region with three re
 mutant, which is `30/53` (the unconditioned mixture probability is `5/12`); the gain sequences of
 `4:0`, `4:2`, `5:0` and `5:2`, whose history matrices are those of Supplementary Fig. S28 of the
 source; the allele-state law of a randomly acquired mutation for `3:1`; the bound over both
-histories of `5:1`; the slack-relaxed program without a cost on the slack; and the number of
-bootstrap replicates.
+histories of `5:1`; the slack-relaxed program without a cost on the slack; the number of
+bootstrap replicates; and the allele-state estimate for one mutation in a `2:0` region, which is
+`(1, 0)` and not the distribution `(0, 1)` that the log-likelihood with `Real.log 0 = 0` would
+favour.
 -/
 
 public section
@@ -225,8 +227,8 @@ example : alleleStateLogLikelihood 3 1 ![7 / 8, 1 / 8] ![3, 5] ![1, 5] ≤ 0 :=
 
 /-! ### Gain sequences
 
-The gain sequences reproduce the history matrices of Supplementary Fig. S28 of the source for
-`4:0` (two), `4:2` (one), `5:0` (four) and `5:2` (two); the single gain `3:1` gives the
+The gain sequences reaching `4:0`, `4:2`, `5:0` and `5:2` have exactly the history matrices of
+Supplementary Fig. S28 of the source (two, one, four and two); the single gain `3:1` gives the
 allele-state law `(7/8, 1/8)` at the timing `(1/3, 2/3)`; the bound over both histories of `5:1`
 is `3/8`. -/
 
@@ -248,15 +250,17 @@ example : (∀ g : GainSequence 2 2, g.Reaches 4 2 →
     ∃ g : GainSequence 2 2, g.Reaches 4 2 := by
   decide
 
-example : ∀ g : GainSequence 1 4, g.Reaches 5 0 →
-    (∀ j k, g.copies 5 j k = (![![0, 1, 2, 3, 5], ![0, 0, 0, 1, 0], ![0, 0, 1, 0, 0],
-      ![0, 1, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) ∨
-    (∀ j k, g.copies 5 j k = (![![0, 1, 1, 3, 5], ![0, 0, 2, 1, 0], ![0, 0, 0, 0, 0],
-      ![0, 1, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) ∨
-    (∀ j k, g.copies 5 j k = (![![0, 0, 2, 3, 5], ![0, 1, 0, 1, 0], ![0, 1, 1, 0, 0],
-      ![0, 0, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) ∨
-    (∀ j k, g.copies 5 j k = (![![0, 0, 1, 3, 5], ![0, 1, 2, 1, 0], ![0, 1, 0, 0, 0],
-      ![0, 0, 0, 0, 0], ![1, 0, 0, 0, 0]] : Fin 5 → Fin 5 → ℕ) j k) := by
+/-- The four history matrices of `5:0` in Supplementary Fig. S28. -/
+def matrices50 : Fin 4 → Fin 5 → Fin 5 → ℕ :=
+  ![![![0, 1, 2, 3, 5], ![0, 0, 0, 1, 0], ![0, 0, 1, 0, 0], ![0, 1, 0, 0, 0], ![1, 0, 0, 0, 0]],
+    ![![0, 1, 1, 3, 5], ![0, 0, 2, 1, 0], ![0, 0, 0, 0, 0], ![0, 1, 0, 0, 0], ![1, 0, 0, 0, 0]],
+    ![![0, 0, 2, 3, 5], ![0, 1, 0, 1, 0], ![0, 1, 1, 0, 0], ![0, 0, 0, 0, 0], ![1, 0, 0, 0, 0]],
+    ![![0, 0, 1, 3, 5], ![0, 1, 2, 1, 0], ![0, 1, 0, 0, 0], ![0, 0, 0, 0, 0], ![1, 0, 0, 0, 0]]]
+
+/-- The gain sequences reaching `5:0` have exactly the four history matrices of `matrices50`. -/
+example : (∀ g : GainSequence 1 4, g.Reaches 5 0 →
+      ∃ a, ∀ j k, g.copies 5 j k = matrices50 a j k) ∧
+    ∀ a, ∃ g : GainSequence 1 4, g.Reaches 5 0 ∧ ∀ j k, g.copies 5 j k = matrices50 a j k := by
   decide
 
 example : (∀ g : GainSequence 2 3, g.Reaches 5 2 →
@@ -309,5 +313,47 @@ example (q : Fin 2 → ℝ) : gain31.IsSlackOptimum (fun _ => 0) q 1 ![0, 1] := 
 example {α : Type*} {M : ℕ} (x : Fin M → α) (T : (Fin M → α) → ℝ) :
     Multiset.card (bootstrapReplicates x T) = M ^ M := by
   simp [bootstrapReplicates]
+
+/-! ### The allele-state estimate
+
+For `2:0` (allele states `1/2` and `1`) and one mutation with `5` mutant reads out of `10`, the
+maximum-likelihood distribution is `(1, 0)`, with likelihood `252/1023 = 84/341`. The
+distribution `(0, 1)`, under which `5` mutant reads out of `10` have probability `0`, is no
+estimate, although Lean's `Real.log 0 = 0` gives it log-likelihood `0`, above `log (84/341)`. -/
+
+theorem alleleState_20 : alleleState 2 0 = ![1 / 2, 1] := by
+  funext j
+  fin_cases j <;> norm_num [alleleState]
+
+theorem detectedPmf_20 (q : Fin 2 → ℝ) :
+    detectedPmf (alleleState 2 0) q 10 5 = 252 / 1024 * q 0 / (1 - q 0 / 1024) := by
+  rw [alleleState_20]
+  norm_num [detectedPmf, readPmf, detectionProb, binomPmf, Fin.sum_univ_succ, Nat.choose]
+  ring_nf
+
+example : IsAlleleStateEstimate 2 0 ![10] ![5] ![1, 0] := by
+  refine ⟨⟨fun j => by fin_cases j <;> norm_num, by simp [Fin.sum_univ_two]⟩,
+    fun q' hq0 hq => ?_⟩
+  simp only [Fin.prod_univ_one, Matrix.cons_val_fin_one, detectedPmf_20]
+  have h1 : q' 0 ≤ 1 := by
+    have := hq0 1
+    rw [Fin.sum_univ_two] at hq
+    linarith
+  have h0 := hq0 0
+  rw [div_le_div_iff₀ (by linarith) (by norm_num)]
+  norm_num
+  nlinarith
+
+example : ¬ IsAlleleStateEstimate 2 0 ![10] ![5] ![0, 1] := by
+  rintro ⟨-, h⟩
+  have := h ![1, 0] (fun j => by fin_cases j <;> norm_num) (by simp [Fin.sum_univ_two])
+  simp only [Fin.prod_univ_one, Matrix.cons_val_fin_one, detectedPmf_20] at this
+  norm_num at this
+
+example : alleleStateLogLikelihood 2 0 ![0, 1] ![10] ![5] = 0 ∧
+    alleleStateLogLikelihood 2 0 ![1, 0] ![10] ![5] = Real.log (84 / 341) := by
+  simp only [alleleStateLogLikelihood, detectionLogLikelihood_eq, Fin.sum_univ_one,
+    Matrix.cons_val_fin_one, detectedPmf_20]
+  norm_num
 
 end DomainsTest.Biology.CancerGenomics.CopyNumberGainTiming
