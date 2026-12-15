@@ -7,4 +7,4 @@ Neither the alphabet nor the languages need be finite.
 
 ## Sources
 
-- Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 2, Exercise 1(d), p. 9, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for counting distinct concatenations. The necessary and sufficient condition is proved here.
+- Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 2, Exercise 1(d), p. 9, <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for counting distinct concatenations. The necessary and sufficient condition is proved here.
