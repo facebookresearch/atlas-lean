@@ -26,7 +26,7 @@ Here $\int_E$ is the integral against the restriction of $\mu$ to $E$. The page 
 
 ## Remarks
 
-The page adds the assumption that $f$ is real-valued: Benoist and Paulin state Théorème 4.3 "Pour tout $\varphi$ dans $L^1(X, \mu)$" (p. 29), and Paulin states Théorème 2.2 "Pour tout $f$ dans $L^1(X, \mu)$" (p. 40).
+The page adds the assumption that $f$ is real-valued: Benoist and Paulin state Théorème 4.3 for every function in $L^1(X, \mu)$ (p. 29), and Paulin states Théorème 2.2 for every function in $L^1(X, \mu)$ (p. 40).
 
 ## Sources
 
