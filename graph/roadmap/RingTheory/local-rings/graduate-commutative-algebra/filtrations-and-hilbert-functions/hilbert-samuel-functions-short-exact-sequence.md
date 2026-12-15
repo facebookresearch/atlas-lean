@@ -9,7 +9,7 @@ $$
 $$
 
 be a short exact sequence of [finite $R$-modules](../../../modules/finitely-generated-module.md). For the
-[Hilbert–Samuel functions](hilbert-samuel-function.md), there exist a submodule
+[Hilbert–Samuel functions](hilbert-samuel-function.md), there exist a [submodule](../../../../Algebra/modules/submodule.md)
 $N \subset M'$ of finite [colength $l = \ell_R(M'/N)$](module-length.md) and an integer
 $c \ge 0$ such that, for every integer $n \ge c$,
 
@@ -30,6 +30,7 @@ $$
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Hilbert–Samuel function of a module over a Noetherian local ring](hilbert-samuel-function.md)
 - [Length of a module](module-length.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
 
 ## Proof depends on
 

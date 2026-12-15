@@ -31,6 +31,7 @@ eventual polynomials and degrees:
 - [Hilbert–Samuel functions in a short exact sequence](hilbert-samuel-functions-short-exact-sequence.md)
 - [Artin–Rees lemma for modules over a commutative Noetherian ring](../../artin-rees-lemma.md)
 - [The Hilbert–Samuel function is eventually polynomial](hilbert-samuel-polynomial.md)
+- [Submodule](../../../../Algebra/modules/submodule.md)
 
 ## Expansion
 
@@ -39,7 +40,7 @@ eventual polynomials and degrees:
 - Define the degree $\deg(\chi_{I,M})$ of the polynomial with which $\chi_{I,M}$ eventually agrees (The Stacks Project, Section 10.59).
 - Define $d(M)$ for a finite $R$-module $M$ (The Stacks Project, Section 10.59).
 - Prove that if a finite $R$-module $M$ does not have finite length and $M' \subset M$ is a
-  submodule of finite colength, then $\chi_{I,M} - \chi_{I,M'}$ is a polynomial of degree less
+  [submodule](../../../../Algebra/modules/submodule.md) of finite colength, then $\chi_{I,M} - \chi_{I,M'}$ is a polynomial of degree less
   than the degree of either (The Stacks Project, Lemma 10.59.9, tag 00KB).
 - Prove that $\max\{d(M'),d(M'')\}=d(M)$ when one of $M$, $M'$, $M''$ is zero (not covered in
   The Stacks Project, Lemma 10.59.10, tag 00KC).
