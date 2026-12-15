@@ -4,7 +4,7 @@ Let $R$ be a commutative ring with identity and $M$ an $R$-module. Its **free lo
 
 $$U_R(M)=\{\mathfrak p\in\operatorname{Spec}R\mid M_{\mathfrak p}\text{ is free over }R_{\mathfrak p}\}.$$
 
-Here the module and ring are both localized away from the prime ideal. A prime is tested on its stalk, not on the vector space obtained by tensoring with the residue field. The definition does not require finite generation or finite presentation.
+Here the module and ring are localized at $\mathfrak p$, inverting all elements of $R\setminus\mathfrak p$. A prime is tested on its stalk, not on the vector space obtained by tensoring with the residue field. The definition does not require finite generation or finite presentation.
 
 ## Sources
 
