@@ -19,13 +19,13 @@ variable {K V : Type*} [DivisionRing K] [AddCommGroup V] [Module K V] [FiniteDim
 -- A trivial intersection suffices for a decomposition of every vector.
 example (T : V →ₗ[K] V) (h : ker T ⊓ range T = ⊥) (x : V) :
     ∃ u ∈ ker T, ∃ v ∈ range T, u + v = x := by
-  have htop : ker T ⊔ range T = ⊤ := (T.ker_range_isCompl_tfae.out 3 2).mp h
+  have htop : ker T ⊔ range T = ⊤ := (T.isCompl_ker_range_tfae.out 3 2).mp h
   exact Submodule.mem_sup.mp (htop.ge (Submodule.mem_top : x ∈ ⊤))
 
 -- Conversely, spanning rules out nonzero vectors in both subspaces.
 example (T : V →ₗ[K] V) (h : ker T ⊔ range T = ⊤) {x : V} (hx : x ∈ ker T) (hy : x ∈ range T) :
     x = 0 := by
-  have hbot : ker T ⊓ range T = ⊥ := (T.ker_range_isCompl_tfae.out 2 3).mp h
+  have hbot : ker T ⊓ range T = ⊥ := (T.isCompl_ker_range_tfae.out 2 3).mp h
   have hmem : x ∈ ker T ⊓ range T := ⟨hx, hy⟩
   rwa [hbot, Submodule.mem_bot] at hmem
 
