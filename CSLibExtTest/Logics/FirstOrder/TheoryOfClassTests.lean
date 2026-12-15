@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Logics.FirstOrder.InterpretabilityHereditaryUndecidability
+import CSLibExt.Logics.FirstOrder.TheoryOfClass
 
 /-! # Classes of structures, their theories and the quantifier-alternation fragments -/
 
@@ -65,8 +65,9 @@ example {L : Language} (k : ℕ) (𝒦 : StructureClass.{0} L) :
 example {L : Language} (k : ℕ) (𝒦 : StructureClass.{0} L) :
     piTheoryOfClass k 𝒦 ⊆ theoryOfClass 𝒦 := fun _ h => h.1
 
--- Mathlib's existential and universal formulas are the `Σ 1` and `Π 1` of this hierarchy under
--- the empty-block convention: one existential quantifier over a quantifier-free matrix.
+-- One existential quantifier over a quantifier-free matrix is both `Σ 1` here, under the
+-- empty-block convention, and `IsExistential` in Mathlib. This example checks that one formula,
+-- not an equivalence between the two notions.
 example {L : Language} :
     IsSigmaFormula (L := L) (α := Empty) 1
       (∃' (BoundedFormula.falsum : L.BoundedFormula Empty 1)) ∧

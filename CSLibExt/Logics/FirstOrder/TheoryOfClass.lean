@@ -15,8 +15,8 @@ public import Mathlib.ModelTheory.Complexity
 
 Undecidability travels between theories, and the notions that carry it need the vocabulary of
 classes of structures. This module gives that vocabulary: the theory of a class, its finite
-members, a class holding a theory, and the quantifier-alternation fragments `Σ k` and `Π k` of
-the theory of a class. Nies's hereditary undecidability of a set of sentences is already
+members, and the quantifier-alternation fragments `Σ k` and `Π k` of the theory of a class.
+Nies's hereditary undecidability of a set of sentences is already
 `Cslib.Logic.SentenceFragments.HereditarilyUndecidable`, in
 `CSLibExt.Logics.FirstOrder.HereditaryUndecidability`, whose namespace this module shares; no
 declaration here needs it, so it is not imported.
@@ -35,7 +35,8 @@ unspecified relation would not be his.
 * A. Nies, "Undecidable fragments of elementary theories", *Algebra Universalis* 35(1):8–33,
   1996, read in the author's open-access copy of the journal pages: Section 1, p. 8 for the
   `Σ k` and `Π k` formulas, p. 10 for hereditary undecidability of a set of sentences, and the
-  Conventions on p. 11 for `Th(C)`, `F-C` and `Σ k-Th(C)`.
+  Conventions on p. 11 for `Th(C)`, `F-C` and `Σ k-Th(C)`, and Transfer Lemma 3.1(ii), p. 16,
+  for `Π k-Th(C)`.
 -/
 
 @[expose] public section
@@ -77,15 +78,6 @@ elementary theories", *Algebra Universalis* 35(1), 1996, Conventions, p. 11, wri
 the same class. -/
 def StructureClass.finitePart {L : Language} (𝒦 : StructureClass.{u} L) : StructureClass.{u} L :=
   fun M inst => 𝒦 M inst ∧ Finite M
-
-/-- **A theory holds of a class.** Every member of `𝒦` is a model of `T`, which is Willard's
-`𝒦 ⊆ Mod(T)`.
-
-Source: R. Willard, "Hereditary undecidability of some theories of finite structures", *Journal
-of Symbolic Logic* 59(4), 1994, Section 1, p. 1 of the author's copy, "there exists
-`𝒦₁ ⊆ Mod(T₁)`". -/
-def StructureClass.ModelsTheory {L : Language} (𝒦 : StructureClass.{u} L) (T : L.Theory) : Prop :=
-  ∀ (M : Type u) (inst : L.Structure M), 𝒦 M inst → ∀ φ ∈ T, @Sentence.Realize L M inst φ
 
 mutual
 
@@ -141,8 +133,9 @@ def sigmaTheoryOfClass {L : Language} (k : ℕ) (𝒦 : StructureClass.{u} L) : 
 of `𝒦`.
 
 Source: A. Nies, "Undecidable fragments of elementary theories", *Algebra Universalis* 35(1),
-1996, Conventions at the end of Section 1, p. 11, which writes `Π k-Th(C)` for the same
-intersection with the `Π k` sentences. -/
+1996, Conventions at the end of Section 1, p. 11, define `Σ k-Th(C)` as `Σ k ∩ Th(C)`;
+`Π k-Th(C)`, the same intersection with the `Π k` sentences, is used from Transfer Lemma
+3.1(ii), p. 16. -/
 def piTheoryOfClass {L : Language} (k : ℕ) (𝒦 : StructureClass.{u} L) : L.Theory :=
   {φ ∈ theoryOfClass 𝒦 | IsPiFormula k φ}
 
