@@ -26,10 +26,11 @@ is both $\Sigma^0_1$-hard and $\Pi^0_1$-hard (Theorem 7.3), and so is its positi
 - [Positive fragments of superintuitionistic predicate logics between QLC and the logic of ⟨ℕ, ≤⟩ with constant domain ℕ are Σ⁰₁-hard with two variables, one binary letter and unary letters](two-variable-qlc/positive-logics-between-qlc-and-omega-are-hard.md)
 - [Tiling with an eventually constant left column is $\Sigma^0_1$-hard](tiling-with-an-eventually-constant-left-column-is-sigma-0-1-hard.md)
 - [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md)
+- [Finite set](../../../../SetTheory/finite-sets/finite-set.md)
 
 ## Expansion
 
-- Define the formulas $\psi_T$ for a finite set $T = \{t_0, \dots, t_n\}$ of tile types (Rybakov, Sections 5 and 7).
+- Define the formulas $\psi_T$ for a [finite set](../../../../SetTheory/finite-sets/finite-set.md) $T = \{t_0, \dots, t_n\}$ of tile types (Rybakov, Sections 5 and 7).
 - Prove that if there is a $T$-tiling satisfying (T1) to (T4) in the sense of [Tiling with a fixed origin and an eventually constant left column](tiling-with-a-fixed-origin-and-an-eventually-constant-left-column.md) then $\psi_T$ is refuted at $0$ in some model over $\langle \mathbb{N}, \leq \rangle$ with constant domain $\mathbb{N}$ (Rybakov, Lemma 7.1).
 - Prove that if $\psi_T$ is refuted on the frame $\langle \mathbb{N}, \leq \rangle$ then there is a $T$-tiling satisfying (T1) to (T4) (Rybakov, Lemma 7.2).
 - Define the positive formulas $\psi^+_T$ (Rybakov, Section 8).
