@@ -212,8 +212,9 @@ theorem exists_cross (hℓ : 3 ≤ ℓ) {o : List Bool × List Bool} (ho : o ∈
 
 open scoped Classical in
 include hL₀ hnd₀ hL₁ hpos₀ hpos₁ hMM in
-/- **Good pairs that are not useful are few** (derived here): each shares a realizing edge
-with a pair that is not good, and at most two good pairs of one cluster share an edge. -/
+/- **Good pairs that are not useful are few** (the counterpart, for overlap pairs, of the source's
+§5.6, step 2): each shares a realizing edge with a pair that is not good, and at most two good
+pairs of one cluster share an edge. -/
 theorem count_nonuseful (hℓ : 3 ≤ ℓ) {f g : ℝ} (hf : 0 < f)
     (hfg₀ : ∀ w ∈ utreeEdgeLengths T₀, f ≤ w ∧ w ≤ g)
     (hfg₁ : ∀ w ∈ utreeEdgeLengths T₁, f ≤ w ∧ w ≤ g) {L₀ : ℕ}

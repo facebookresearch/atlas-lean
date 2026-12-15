@@ -211,7 +211,7 @@ theorem wit_side {c y v f : List Bool} {S : Finset X} {y₁ : List Bool} {Y : RT
 
 include hL₀ hL₁ hpos₀ hpos₁ hnd₀ hnd₁ hMM hf hfg₀ in
 /- **A good panel from two good overlap pairs of different clusters sharing a realizing
-edge** (derived here). -/
+edge** (the counterpart, for overlap pairs and clean witnesses, of the source's §5.6, steps 3–5). -/
 theorem pair_panel (hℓ : 3 ≤ ℓ) (C : ℕ) {o o' : List Bool × List Bool}
     (hg : Good ℓ M T₀ T₁ C o) (hg' : Good ℓ M T₀ T₁ C o') (hc : o.1 ∈ CR ℓ M T₀)
     (hc' : o'.1 ∈ CR ℓ M T₀) (hne : o.1 ≠ o'.1) {e : List Bool}

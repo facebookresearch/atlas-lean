@@ -269,7 +269,11 @@ theorem exists_code {f g Δ : ℝ} (hΔ : 0 < Δ) {T₀ T : UTree (Fin n)}
 `0 < Δ` and `0 < f`, every `n ≥ 2`, every regular phylogeny `T₀` on `n` taxa and every `D`, at most
 `(C n³)^D` distinct leaf laws come from regular phylogenies within blow-up distance `D` of `T₀`.
 Roch–Sly, Claim 5.1, bound the number of phylogenies obtained from a phylogeny by a `D`-blowup by
-`(12 (g / Δ) n²)^D`; the bound here and its proof are derived here. -/
+`(12 (g / Δ) n²)^D`; the bound here, with `p = 3`, counts leaf laws rather than phylogenies, for
+this formalization's blow-up relation.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (Claim 5.1)][roch2017phase]. -/
 theorem blowupCount {f g Δ : ℝ} (hΔ : 0 < Δ) (hf : 0 < f) :
     BlowupCount f g Δ (100 * (⌊g / Δ⌋₊ + 1)) 3 := by
   intro n hn T₀ h₀ D

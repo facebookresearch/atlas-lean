@@ -18,8 +18,8 @@ A function of the states on a label set `S` expands in the characters `∏_{i �
 sets `S₁, …, S_m` no two of which are split by a common edge of the tree, the moment formula
 for the leaf law makes the characters of even subsets of different `S_j` uncorrelated, so
 flip-invariant statistics of different `S_j` are independent: the expectation of their product
-is the product of their expectations. (This is the independence of the proximal terms in the
-proof of Roch–Sly's Claim 3.3, obtained here from the moment formula.)
+is the product of their expectations. (This is the independence of the proximal and semi-proximal
+terms in the proof of Roch–Sly's Claim 3.3, obtained here from the moment formula.)
 -/
 
 @[expose] public section

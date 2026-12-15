@@ -204,10 +204,10 @@ theorem cand_nonempty {S : Finset X} {y y₁ : List Bool} (h : Cand T₀ T₁ S 
   · exact ⟨a1, ha1⟩
 
 include hpos₀ hpos₁ hL₀ hL₁ hnd₀ hnd₁ hMM in
-/- **A panel from a crossing quartet of witnesses** (derived here): witnesses `y, z` of one
-cluster and `y', z'` of another, with an edge of `T#` separating the images of `y, y'` from those
-of `z, z'`, give a raw panel with a nonzero gap rooted near `y, y'` or near `z, z'`, its test sets
-in the witnesses' clean leaf sets. -/
+/- **A panel from a crossing quartet of witnesses** (the source's §5.6, steps 4–5, with clean test
+sets): witnesses `y, z` of one cluster and `y', z'` of another, with an edge of `T#` separating the
+images of `y, y'` from those of `z, z'`, give a raw panel with a nonzero gap rooted near `y, y'` or
+near `z, z'`, its test sets in the witnesses' clean leaf sets. -/
 theorem quartet_panel (hℓ : 3 ≤ ℓ) {c c' : List Bool} (hc : c ∈ CR ℓ M T₀) (hc' : c' ∈ CR ℓ M T₀)
     (hne : c ≠ c') {y z y' z' y₁ z₁ y₁' z₁' : List Bool} {Sy Sz Sy' Sz' : Finset X}
     {Y Z Y' Z' : RTreeU X} (wy : IsWit ℓ M T₀ T₁ c y Sy y₁ Y) (wz : IsWit ℓ M T₀ T₁ c z Sz z₁ Z)

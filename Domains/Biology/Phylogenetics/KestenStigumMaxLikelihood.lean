@@ -39,21 +39,24 @@ following steps are derived here:
 * the polynomial regime, through metric-short quartets and an induction on cherries;
 * in the proof of Proposition 1, the bound on the peeled terms, which replaces the source's
   conditional independence;
-* in the blow-up bound: the bound `2 K (1 + 2 r) + 2 o`, with `r` the number of red vertices,
-  `o` the number of overlap pairs and the explicit constant `K = 2^(2ℓ+1) + 2ℓ + 8`; counting
-  overlap pairs instead of overlap edges, which avoids the source's Claim 5.2; and the embedding
-  behind it: kept edges realize splits (by a pure-clade lemma and a transfer of quartets), medians
-  of matched leaves have isometric images and separate clusters, candidate edges outside the
-  overlap embed with disjoint single-edge image paths, and the other edges are charged to red,
-  yellow or root vertices within `2ℓ + 1` levels;
+* in the blow-up bound, whose strategy is the source's Claim 5.4 (charge the edges outside the
+  clusters to red and yellow vertices, remove the overlap, and keep the edges whose image is a
+  single edge): the bound `2 K (1 + 2 r) + 2 o`, with `r` the number of red vertices, `o` the
+  number of overlap pairs and the explicit constant `K = 2^(2ℓ+1) + 2ℓ + 8`, from charging each
+  remaining edge to a red, yellow or root vertex within `2ℓ + 1` levels; counting overlap pairs
+  instead of overlap edges, which avoids the source's Claim 5.2; and the proof that the kept edges
+  embed: they realize splits (by a pure-clade lemma and a transfer of quartets), and medians of
+  matched leaves have isometric images and separate clusters, so that the candidate edges outside
+  the overlap have disjoint single-edge image paths;
 * in the many-R case, the route to each panel;
 * in sparsification, local `(ℓ, 5)`-density and the pull-back of cut points through Gromov
   products;
 * in the large-overlap case: the forest count of full vertices, the bound on realizing edges per
   pair, the cyclic pairing of the clusters crossing an edge, and clean witnesses; restricting to
   clean subclusters gives the disjointness of the test subtrees in `T#`;
-* with no red vertex and no overlap pair, the two trees have the same leaf distances and so the
-  same splits, by the four-point identity.
+* with no red vertex and no overlap pair, the two trees have the same leaf distances, and so the
+  same splits (a tree metric determines its phylogeny, as the source notes after (8)), proved here
+  from the four-point identity.
 
 ## References
 

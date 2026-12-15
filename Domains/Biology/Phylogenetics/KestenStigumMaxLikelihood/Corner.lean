@@ -112,7 +112,11 @@ theorem edgeDist_eq_edist {T : UTree X} (hnd : T.labels.Nodup) {x y : X} (hx : x
 
 /-- **Trees with the same leaf distances have the same sides.** Two unrooted trees with distinct
 labels, the same label set and positive branch lengths, whose distances between any two labels
-agree, have the same sides. Derived here, from the four-point identity. -/
+agree, have the same sides. The source notes, after its four-point condition (8), that a tree
+metric determines its phylogeny; the proof here is derived from the four-point identity.
+
+Source: [S. Roch and A. Sly, *Phase transition in the sample complexity of likelihood-based
+phylogeny inference* (§3.1, the remark after (8))][roch2017phase]. -/
 theorem sideSet_eq_of_dist {T₀ T₁ : UTree X} (hnd₀ : T₀.labels.Nodup) (hnd₁ : T₁.labels.Nodup)
     (hL : labelSet T₁ = labelSet T₀) (hpos₀ : ∀ w ∈ utreeEdgeLengths T₀, 0 < w)
     (hpos₁ : ∀ w ∈ utreeEdgeLengths T₁, 0 < w)

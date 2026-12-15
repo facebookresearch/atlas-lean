@@ -86,8 +86,8 @@ variable (hL₀ : ∀ x : X, x ∈ T₀.labels) (hL₁ : ∀ x : X, x ∈ T₁.l
 
 open scoped Classical in
 include hL₀ hL₁ hpos₀ hpos₁ hnd₀ hnd₁ hMM hf hfg₀ hfg₁ hΔ0 hΔ₀ hΔ₁ in
-/- **Case II** (the large-overlap case of the source's proof of Proposition 3, §5.6, by a route
-derived here): the overlap pairs give a battery of comparable size. -/
+/- **Case II** (the large-overlap case of the source's proof of Proposition 3, §5.6): the overlap
+pairs give a battery of comparable size. -/
 theorem caseTwo_battery (hℓ : 4 ≤ ℓ) {L₀ : ℕ} (hL₀' : g * (2 * ℓ + 1) < f * (L₀ + 1)) {C : ℕ}
     (hC : ℓ ≤ C)
     (hCF : 2 * ((1 + 2 * L₀) * (1 + 2 ^ (ℓ + 1))) * C ≤ (2 ^ ℓ - 1) ^ (C / ℓ - 1) - 1)
