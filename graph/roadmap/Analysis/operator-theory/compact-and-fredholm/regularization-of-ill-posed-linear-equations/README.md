@@ -4,6 +4,8 @@ A linear equation $Ax = y$ with a compact operator $A$ between Hilbert spaces, w
 
 - [Singular value expansion of a compact operator](singular-value-expansion-of-a-compact-operator.md)
 - [Picard criterion](picard-criterion.md)
+- [Residual monotonicity and convergence of Landweber iteration](landweber-residual-monotonicity-and-convergence.md)
+- [Error monotonicity inequality for Landweber iteration before discrepancy stopping](landweber-error-monotonicity.md)
 - [Landweber iteration stopped by the discrepancy principle](landweber-iteration-with-the-discrepancy-principle.md)
 
 ## Related topics
