@@ -12,6 +12,8 @@ where $\Delta$ acts on each spatial component. This is an implication of the red
 
 ## Depends on
 
+- [Divergence from coordinate derivatives](../electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-divergence.md)
+- [Curl from coordinate derivatives](../electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-curl.md)
 - [Maxwell's equations in a homogeneous linear medium](../../waves-and-acoustics/rectangular-waveguides/maxwell-equations-in-a-homogeneous-linear-medium.md): write $B=\mu H$ for the constant-permeability medium. The full Ampère equation on the linked page includes a displacement current; here it is explicitly omitted.
 - [Local Ohm law for the current density](../electromagnetic-fields-and-waves/ohm-s-law-for-a-uniform-conductor/ohm-current-density.md): the linked law is the scalar component relation. Isotropy gives the same conductivity in each Cartesian component, so $J=\sigma E$.
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md): take the ordinary positive-second-derivative convention $\Delta=\partial_1^2+\partial_2^2+\partial_3^2$ on each field component.
