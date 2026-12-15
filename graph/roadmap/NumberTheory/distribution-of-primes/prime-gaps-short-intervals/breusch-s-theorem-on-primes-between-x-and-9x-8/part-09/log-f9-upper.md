@@ -1,4 +1,4 @@
-# Upper bound for $\log F_9(n)$ when $(1890n, 2100n)$ has no prime
+# Upper bound for $\log F_9(n)$ when $(1890n, 2100n]$ has no prime
 
 Let $n \ge 1$ be a
 natural number such that no prime $p$ satisfies $1890n < p \le 2100n$, and let
