@@ -14,7 +14,12 @@ Swap regret against $\delta$ decomposes as $\sum_{a} \sum_t p_t(a)(\ell_t(a) - \
 
 ## Depends on
 
-- [Regret against a family of modification rules; internal regret](modification-rule-regret-and-internal-regret.md)
+- [Internal regret](internal-regret.md)
+- [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
+
+## Proof depends on
+
+- [Internal regret as the best single switch](internal-regret-eq-sup.md)
 
 ## Sources
 
