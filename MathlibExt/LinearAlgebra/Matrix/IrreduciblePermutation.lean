@@ -65,7 +65,7 @@ private theorem exists_perm_of_cut {n : ℕ} (s : Set (Fin n)) (hs : s.Nonempty)
       Equiv.sumCongr_apply, Sum.map_inr, Equiv.Set.sumCompl_apply_inr]
     exact ((Fintype.equivFin (↥sᶜ)).symm ⟨i.val - k, hb⟩).property
 
-/-- **Support irreducibility and permuted block upper triangular forms.**
+/-- **Support irreducibility and permuted block upper triangular forms, as a statement.**
 A real or complex square matrix of positive dimension is support-irreducible exactly when
 no permutation matrix makes it block upper triangular with two positive-size diagonal blocks.
 The split `0 < k < n` gives blocks of sizes `k` and `n - k`. The reused support predicate means
