@@ -148,8 +148,7 @@ edges of $G$ such that any two distinct edges sharing a vertex receive different
 Fournier states the case $\Delta(G) = D$; the case $\Delta(G) < D$, where no vertex has degree
 $D$, is derived here.
 
-Source: J.-C. Fournier, *Colorations des arêtes d'un graphe*, Cahiers du CERO 15 (1973),
-311–314.
+Source: [J.-C. Fournier, *Colorations des arêtes d'un graphe*][fournier1973colorations].
 -/
 theorem fournier :
     ∀ {V : Type*} (G : _root_.SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (D : ℕ),
@@ -178,10 +177,10 @@ $\Delta(G) \le D$. If at most two vertices of $G$ have degree exactly $D$, then 
 edge coloring with $D$ colors: there is an assignment of colors from $\{0, 1, \dots, D - 1\}$ to
 the edges of $G$ such that any two distinct edges sharing a vertex receive different colors.
 
-This is the second part of Theorem 4.5 in D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and
-D. Osthus, *A proof of the Erdős–Faber–Lovász conjecture*, Ann. of Math. 198 (2023), 537–618.
-
-Source: V. G. Vizing, *The chromatic class of a multigraph*, Cybernetics 1 (1965), no. 3, 32–41.
+Sources:
+- [V. G. Vizing, *The chromatic class of a multigraph*][vizing1965chromatic].
+- [D. Y. Kang, T. Kelly, D. Kühn, A. Methuku and D. Osthus, *A proof of the Erdős–Faber–Lovász
+  conjecture* (Theorem 4.5, second part)][kang2023efl].
 -/
 theorem vizing_of_card_filter_degree_eq_le_two :
     ∀ {V : Type*} (G : _root_.SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (D : ℕ),
