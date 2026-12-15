@@ -29,24 +29,19 @@ namespace WantedExt.GraphTheory.KhandekarRaoVaziraniCutMatchingGame
 open MeasureTheory ProbabilityTheory
 open scoped BigOperators
 
-/-- Independent Gaussian vectors, one for each round. Centering and normalizing each vector gives
-the source's random unit direction orthogonal to the all-ones vector.
+/-- A choice of a real vector on `Fin n` for each round.
 
-The Gaussian realization is this module's: the source chooses a uniformly random unit vector
-orthogonal to the all-ones vector, and centering and normalizing a standard Gaussian vector gives
-that law, a standard fact the source does not state.
+This module uses the centered, normalized vector (`randomProjectionDirection`) in place of the
+source's uniformly random unit vector orthogonal to the all-ones vector.
 
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
 STOC 2006, FINDBISECTION, printed p. 387. -/
 abbrev ProjectionSeed (n : ℕ) := ℕ → Fin n → ℝ
 
-/-- The product law of independent standard Gaussian coordinates in every round. After centering
-and normalizing, this realizes the uniform law on the unit sphere orthogonal to the all-ones
-vector used by FINDBISECTION.
+/-- The product law under which all coordinates in all rounds are independent standard Gaussians.
 
-The Gaussian realization is this module's: the source chooses a uniformly random unit vector
-orthogonal to the all-ones vector, and centering and normalizing a standard Gaussian vector gives
-that law, a standard fact the source does not state.
+This module uses the centered, normalized vector (`randomProjectionDirection`) in place of the
+source's uniformly random unit vector orthogonal to the all-ones vector.
 
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
 STOC 2006, FINDBISECTION, printed p. 387. -/
@@ -58,8 +53,9 @@ instance instIsProbabilityMeasureRandomProjectionSeedLaw (n : ℕ) :
   unfold randomProjectionSeedLaw
   infer_instance
 
-/-- Center and normalize a Gaussian vector. Outside the null event on which the centered vector
-vanishes, this is a unit vector orthogonal to the all-ones vector.
+/-- Subtract the mean of `z` from each coordinate and divide by the Euclidean length of the
+result. When the coordinates of `z` are not all equal, this is a unit vector orthogonal to the
+all-ones vector; when they are all equal, it is the zero vector (`x / 0 = 0`).
 
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
 STOC 2006, FINDBISECTION, printed p. 387. -/
@@ -169,10 +165,11 @@ public theorem_wanted randomProjection_expectedPotentialDrop :
               randomWalkPotential n t.val
                 (game.run (randomProjectionCutPlayer n seed) response t.castSucc)
 
-/-- **High-probability mixing in logarithmic-squared rounds.** For every positive failure
-exponent `c`, there is a positive constant `C` such that, against every matching-player strategy,
-after `C * (⌊log₂ n⌋ + 1)²` rounds the random-projection strategy produces a mixing sequence and a
-terminal multigraph of edge expansion at least `1 / 2` with probability at least `1 - n⁻ᶜ`.
+/-- **High-probability mixing in logarithmic-squared rounds.** For every positive integer `c`
+there is a positive integer `C` such that, for every even `n ≥ 2` and against every matching-player
+strategy, after `C * (⌊log₂ n⌋ + 1)²` rounds the random-projection strategy produces a mixing
+sequence and a terminal multigraph of edge expansion at least `1 / 2` with probability at least
+`1 - n⁻ᶜ`.
 
 Source: R. Khandekar, S. Rao and U. Vazirani, *Graph Partitioning using Single Commodity Flows*,
 STOC 2006, the mixing criterion, printed p. 386, FINDBISECTION and Lemmas 3.1–3.3, printed p. 387,
