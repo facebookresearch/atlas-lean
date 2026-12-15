@@ -38,36 +38,40 @@ namespace WantedExt.EarthScience.ProtoplanetaryDiskStabilityMigrationWanted
 
 noncomputable section
 
-/-- Squared epicyclic frequency `κ²(R) = R dΩ²/dR + 4Ω²`. -/
+/-- **Squared epicyclic frequency.** $\kappa^2(R) = R\,d\Omega^2/dR + 4\Omega^2$. -/
 def epicyclicSq (Ω : ℝ → ℝ) (R : ℝ) : ℝ :=
   R * deriv (fun r => Ω r ^ 2) R + 4 * Ω R ^ 2
 
 /-! ## Toomre–Safronov -/
 
-/-- Local axisymmetric WKB dispersion relation of a razor-thin barotropic gas disk:
-`ω²(k) = κ² - 2πGΣ|k| + c_s² k²`. -/
+/-- **Gas-disk dispersion relation.** Local axisymmetric WKB dispersion relation of a
+razor-thin barotropic gas disk: $\omega^2(k) = \kappa^2 - 2\pi G\Sigma|k| + c_s^2 k^2$. -/
 def gasDiskOmegaSq (κsq G Sd cs k : ℝ) : ℝ :=
   κsq - 2 * Real.pi * G * Sd * |k| + cs ^ 2 * k ^ 2
 
-/-- Toomre parameter `Q = c_s κ/(πGΣ)`. -/
+/-- **Toomre parameter.** $Q = c_s\kappa/(\pi G\Sigma)$. -/
 def toomreQ (cs κ G Sd : ℝ) : ℝ := cs * κ / (Real.pi * G * Sd)
 
-/-- Modified Bessel function `I₀(χ) = (1/π) ∫_0^π exp (χ cos τ) dτ`. -/
+/-- **Modified Bessel function of order zero.**
+$I_0(\chi) = \frac{1}{\pi}\int_0^\pi e^{\chi\cos\tau}\,d\tau$. -/
 def besselI0 (χ : ℝ) : ℝ :=
   (1 / Real.pi) * ∫ τ in (0 : ℝ)..Real.pi, Real.exp (χ * Real.cos τ)
 
-/-- Axisymmetric marginal reduction factor of a stellar disk with Schwarzschild
-distribution, `F(0, χ) = (1 - e^{-χ} I₀(χ))/χ`, `χ = k²σ_R²/κ²`. -/
+/-- **Stellar reduction factor.** Axisymmetric marginal reduction factor of a stellar
+disk with Schwarzschild distribution, $F(0, \chi) = (1 - e^{-\chi} I_0(\chi))/\chi$, where
+$\chi = k^2\sigma_R^2/\kappa^2$. -/
 def stellarReduction (χ : ℝ) : ℝ := (1 - Real.exp (-χ) * besselI0 χ) / χ
 
 /-- **Toomre–Safronov disk gravitational instability criterion.**
-For a disk with `Σ, c_s, G > 0` and `κ² = R dΩ²/dR + 4Ω² > 0` at radius `R > 0`
-(`κ = √κ²`): `ω²(k) > 0` for every `k` iff `Q > 1`; if `Q < 1`, `ω²(k) < 0` exactly for
-`|k|` strictly between `(πGΣ ∓ √((πGΣ)² - c_s²κ²))/c_s²`; `ω²` is minimal (fastest
-growth) at `|k| = πGΣ/c_s²` with `ω² = κ² - (πGΣ/c_s)²`. For a stellar disk with radial
-dispersion `σ_R > 0`, local axisymmetric stability
-(`κ² > 2πGΣ|k| F(0, k²σ_R²/κ²)` for all `k ≠ 0`) holds iff `σ_R κ/(Q₀ G Σ) > 1` for a
-constant `Q₀ ≈ 3.36`.
+For a disk with $\Sigma, c_s, G > 0$ and $\kappa^2 = R\,d\Omega^2/dR + 4\Omega^2 > 0$ at
+radius $R > 0$ (with $\kappa = \sqrt{\kappa^2}$): $\omega^2(k) > 0$ for every $k$ iff $Q > 1$;
+if $Q < 1$, then $\omega^2(k) < 0$ exactly for $|k|$ strictly between
+$\left(\pi G\Sigma \mp \sqrt{(\pi G\Sigma)^2 - c_s^2\kappa^2}\right)/c_s^2$; $\omega^2$ is
+minimal (fastest growth) at $|k| = \pi G\Sigma/c_s^2$ with
+$\omega^2 = \kappa^2 - (\pi G\Sigma/c_s)^2$. For a stellar disk with radial dispersion
+$\sigma_R > 0$, local axisymmetric stability
+($\kappa^2 > 2\pi G\Sigma|k|\,F(0, k^2\sigma_R^2/\kappa^2)$ for all $k \ne 0$) holds iff
+$\sigma_R\kappa/(Q_0 G\Sigma) > 1$ for a constant $Q_0 \approx 3.36$.
 
 Sources: V. S. Safronov, Annales d'Astrophysique (1960); A. Toomre, *On the
 gravitational stability of a disk of stars*, The Astrophysical Journal (1964);
@@ -98,25 +102,26 @@ public theorem_wanted toomre_safronov_disk_gravitational_instability
 
 /-! ## Balbus–Hawley -/
 
-/-- Local axisymmetric ideal-MHD dispersion relation in `x = ω²`, with
-`K = k_z² v_A²`, shear `S = dΩ²/d ln R` and `κ² = S + 4Ω²`:
-`x² - x (κ² + 2K) + K (K + S)`. -/
+/-- **Magnetorotational dispersion relation.** Local axisymmetric ideal-MHD dispersion
+relation in $x = \omega^2$, with $K = k_z^2 v_A^2$, shear $S = d\Omega^2/d\ln R$ and
+$\kappa^2 = S + 4\Omega^2$: $x^2 - x(\kappa^2 + 2K) + K(K + S)$. -/
 def mriDispersion (K S Ωsq x : ℝ) : ℝ :=
   x ^ 2 - x * (S + 4 * Ωsq + 2 * K) + K * (K + S)
 
-/-- Alfvén speed `v_A = B₀/√(4πρ)`. -/
+/-- **Alfvén speed.** $v_A = B_0/\sqrt{4\pi\rho}$. -/
 def alfvenSpeed (B₀ ρ : ℝ) : ℝ := B₀ / Real.sqrt (4 * Real.pi * ρ)
 
 /-- **Balbus–Hawley magnetorotational instability theorem.**
-Let `Ω` be differentiable at `R > 0` with `Ω(R) > 0`, density `ρ > 0`, and
-`S = dΩ²/d ln R = R dΩ²/dR` (so `κ² = S + 4Ω²`). For `k_z ≠ 0` and `B₀ ≠ 0`:
-1. a mode with `ω² < 0` exists iff `k_z² v_A² < -S`; hence if `dΩ²/dR < 0` the flow is
-   unstable for every `B₀ ≠ 0`, whatever the sign of `κ²`;
-2. every growth rate obeys `√(-ω²) ≤ (1/2)|dΩ/d ln R|`, attained for some `k_z` when
-   `-8Ω² < S < 0`; for Keplerian `Ω ∝ R^{-3/2}` the maximum is `(3/4)Ω` at
-   `k_z² v_A² = (15/16)Ω²`;
-3. as `B₀ → 0` the unstable band reaches arbitrarily large `k_z`, while the bound and
-   its attainment in 2 do not depend on `B₀`.
+Let $\Omega$ be differentiable at $R > 0$ with $\Omega(R) > 0$, density $\rho > 0$, and
+$S = d\Omega^2/d\ln R = R\,d\Omega^2/dR$ (so $\kappa^2 = S + 4\Omega^2$). For $k_z \ne 0$ and
+$B_0 \ne 0$:
+1. a mode with $\omega^2 < 0$ exists iff $k_z^2 v_A^2 < -S$; hence if $d\Omega^2/dR < 0$ the
+   flow is unstable for every $B_0 \ne 0$, whatever the sign of $\kappa^2$;
+2. every growth rate obeys $\sqrt{-\omega^2} \le \frac{1}{2}|d\Omega/d\ln R|$, attained for
+   some $k_z$ when $-8\Omega^2 < S < 0$; for Keplerian $\Omega \propto R^{-3/2}$ the maximum
+   is $\frac{3}{4}\Omega$ at $k_z^2 v_A^2 = \frac{15}{16}\Omega^2$;
+3. as $B_0 \to 0$ the unstable band reaches arbitrarily large $k_z$, while the bound and
+   its attainment in 2 do not depend on $B_0$.
 
 Sources: S. A. Balbus and J. F. Hawley, *A powerful local shear instability in weakly
 magnetized disks. I. Linear analysis*, The Astrophysical Journal (1991);
@@ -153,31 +158,35 @@ public theorem_wanted balbus_hawley_magnetorotational_instability
 
 /-! ## Goldreich–Tremaine -/
 
-/-- Lindblad discriminant `D(r) = κ² - m²(Ω - Ω_p)²`. -/
+/-- **Lindblad discriminant.** $D(r) = \kappa^2 - m^2(\Omega - \Omega_p)^2$. -/
 def lindbladD (Ω κ : ℝ → ℝ) (Ωp : ℝ) (m : ℕ) (r : ℝ) : ℝ :=
   κ r ^ 2 - (m : ℝ) ^ 2 * (Ω r - Ωp) ^ 2
 
-/-- Forcing amplitude `Ψ(r) = r dΦ_m/dr + (2Ω/(Ω - Ω_p)) Φ_m`. -/
+/-- **Lindblad forcing amplitude.**
+$\Psi(r) = r\,d\Phi_m/dr + \frac{2\Omega}{\Omega - \Omega_p}\Phi_m$. -/
 def lindbladForcing (Ω Φm : ℝ → ℝ) (Ωp r : ℝ) : ℝ :=
   r * deriv Φm r + 2 * Ω r / (Ω r - Ωp) * Φm r
 
-/-- Goldreich–Tremaine torque on the disk at a Lindblad resonance `r_L`:
-`T_m = -(m π² Σ/(r dD/dr)) Ψ²` evaluated at `r = r_L`. -/
+/-- **Lindblad resonant torque.** Goldreich–Tremaine torque on the disk at a Lindblad
+resonance $r_L$: $T_m = -\frac{m\pi^2\Sigma}{r\,dD/dr}\Psi^2$ evaluated at $r = r_L$. -/
 def lindbladTorque (Sd Ω κ Φm : ℝ → ℝ) (Ωp : ℝ) (m : ℕ) (rL : ℝ) : ℝ :=
   -((m : ℝ) * Real.pi ^ 2 * Sd rL / (rL * deriv (lindbladD Ω κ Ωp m) rL)) *
     lindbladForcing Ω Φm Ωp rL ^ 2
 
 /-- **Goldreich–Tremaine Lindblad resonant torque theorem.**
-For a disk `(Σ, Ω, κ)` forced by the `m`-th component `Φ_m` of a potential rotating at
-`Ω_p`, at a Lindblad resonance `r_L > 0` (`D(r_L) = 0`, `D'(r_L) ≠ 0`):
-1. the torque absorbed with weak local (Lorentzian) damping of strength `ε`,
-   `∫ -(mπΣΨ²/r)(|D'(r_L)|/D'(r_L)) ε/(D² + ε²) dr` over a neighborhood of `r_L` free of
-   other zeros of `D`, tends as `ε → 0⁺` to `T_m`, independently of the damping;
-2. for a Keplerian disk (`κ = Ω = √(GM/r³)`) perturbed at `Ω_p = Ω(r_p)` and `m ≥ 2`,
-   the inner (`m(Ω - Ω_p) = κ`) and outer (`m(Ω - Ω_p) = -κ`) resonances satisfy
-   `r_I < r_p < r_O`, are nondegenerate, and `T_m ≤ 0` at `r_I`, `T_m ≥ 0` at `r_O`
-   (strictly when `Ψ ≠ 0`): the perturber loses angular momentum to the outer disk and
-   gains it from the inner disk.
+For a disk $(\Sigma, \Omega, \kappa)$ forced by the $m$-th component $\Phi_m$ of a potential
+rotating at $\Omega_p$, at a Lindblad resonance $r_L > 0$ ($D(r_L) = 0$, $D'(r_L) \ne 0$):
+1. the torque absorbed with weak local (Lorentzian) damping of strength $\epsilon$,
+   $\int w\,dr$ with
+   $w = -\operatorname{sgn}(D'(r_L))\frac{m\pi\Sigma\Psi^2}{r}\frac{\epsilon}{D^2 + \epsilon^2}$
+   over a neighborhood of $r_L$ free of other zeros of $D$, tends as $\epsilon \to 0^+$
+   to $T_m$, independently of the damping;
+2. for a Keplerian disk ($\kappa = \Omega = \sqrt{GM/r^3}$) perturbed at
+   $\Omega_p = \Omega(r_p)$ and $m \ge 2$, the inner ($m(\Omega - \Omega_p) = \kappa$) and
+   outer ($m(\Omega - \Omega_p) = -\kappa$) resonances satisfy $r_I < r_p < r_O$, are
+   nondegenerate, and $T_m \le 0$ at $r_I$, $T_m \ge 0$ at $r_O$ (strictly when
+   $\Psi \ne 0$): the perturber loses angular momentum to the outer disk and gains it
+   from the inner disk.
 
 Sources: P. Goldreich and S. Tremaine, *The excitation of density waves at the Lindblad
 and corotation resonances by an external potential*, The Astrophysical Journal (1979);
@@ -225,35 +234,39 @@ public theorem_wanted goldreich_tremaine_lindblad_resonant_torque :
 
 /-! ## Lynden-Bell–Pringle -/
 
-/-- Power-law viscosity `ν(R) = ν₁ (R/R₁)^γ`. -/
+/-- **Power-law viscosity.** $\nu(R) = \nu_1(R/R_1)^\gamma$. -/
 def lbpViscosity (ν₁ R₁ γ R : ℝ) : ℝ := ν₁ * (R / R₁) ^ γ
 
-/-- Viscous time `t_ν = R₁²/(3(2 - γ)² ν₁)`. -/
+/-- **Viscous time.** $t_\nu = R_1^2/(3(2 - \gamma)^2\nu_1)$. -/
 def lbpViscousTime (ν₁ R₁ γ : ℝ) : ℝ := R₁ ^ 2 / (3 * (2 - γ) ^ 2 * ν₁)
 
-/-- Self-similar surface density, with `r = R/R₁` and `T = 1 + t/t_ν`:
-`Σ = C/(3πν₁ r^γ) T^{-(5/2 - γ)/(2 - γ)} exp(-r^{2-γ}/T)`. -/
+/-- **Self-similar surface density.** With $r = R/R_1$ and $T = 1 + t/t_\nu$:
+$\Sigma = \frac{C}{3\pi\nu_1 r^\gamma}\,T^{-(5/2 - \gamma)/(2 - \gamma)}\exp(-r^{2-\gamma}/T)$. -/
 def lbpSigma (C ν₁ R₁ γ R t : ℝ) : ℝ :=
   C / (3 * Real.pi * ν₁ * (R / R₁) ^ γ) *
     (1 + t / lbpViscousTime ν₁ R₁ γ) ^ (-((5 / 2 - γ) / (2 - γ))) *
     Real.exp (-((R / R₁) ^ (2 - γ) / (1 + t / lbpViscousTime ν₁ R₁ γ)))
 
-/-- Radial velocity `v_R = -(3/(Σ R^{1/2})) ∂_R(ν Σ R^{1/2})`. -/
+/-- **Radial velocity.** $v_R = -\frac{3}{\Sigma R^{1/2}}\,\partial_R(\nu\Sigma R^{1/2})$. -/
 def lbpRadialVelocity (C ν₁ R₁ γ R t : ℝ) : ℝ :=
   -(3 / (lbpSigma C ν₁ R₁ γ R t * Real.sqrt R)) *
     deriv (fun r => lbpViscosity ν₁ R₁ γ r * lbpSigma C ν₁ R₁ γ r t * Real.sqrt r) R
 
-/-- Transition radius `R_t(t) = R₁ (T/(2(2 - γ)))^{1/(2-γ)}`, `T = 1 + t/t_ν`. -/
+/-- **Transition radius.**
+$R_t(t) = R_1\left(\frac{T}{2(2 - \gamma)}\right)^{1/(2-\gamma)}$, where $T = 1 + t/t_\nu$. -/
 def lbpTransitionRadius (ν₁ R₁ γ t : ℝ) : ℝ :=
   R₁ * ((1 + t / lbpViscousTime ν₁ R₁ γ) / (2 * (2 - γ))) ^ (1 / (2 - γ))
 
 /-- **Lynden-Bell–Pringle self-similar viscous disk spreading theorem.**
-For a thin Keplerian disk about mass `M` (`Ω = √(GM/R³)`, `GM > 0`) with viscosity
-`ν = ν₁ (R/R₁)^γ`, `R₁, ν₁ > 0`, `γ < 2`, and every `C > 0`, the profile `Σ` is an exact
-solution of `∂_tΣ = (3/R) ∂_R[R^{1/2} ∂_R(νΣR^{1/2})]` for `t ≥ 0`, and:
-1. the disk mass `M_d(t) = ∫_0^∞ 2πRΣ dR` equals `M_d(0) T^{-1/(2(2-γ))}`;
-2. the angular momentum `∫_0^∞ 2πR³ΩΣ dR` is independent of `t`;
-3. `v_R < 0` for `R < R_t(t)` and `v_R > 0` for `R > R_t(t)`, with `R_t(t) → ∞`:
+For a thin Keplerian disk about mass $M$ ($\Omega = \sqrt{GM/R^3}$, $GM > 0$) with
+viscosity $\nu = \nu_1(R/R_1)^\gamma$, $R_1, \nu_1 > 0$, $\gamma < 2$, and every $C > 0$, the
+profile $\Sigma$ is an exact solution of
+$\partial_t\Sigma = \frac{3}{R}\partial_R\left[R^{1/2}\partial_R(\nu\Sigma R^{1/2})\right]$
+for $t \ge 0$, and:
+1. the disk mass $M_d(t) = \int_0^\infty 2\pi R\Sigma\,dR$ equals
+   $M_d(0)\,T^{-1/(2(2-\gamma))}$;
+2. the angular momentum $\int_0^\infty 2\pi R^3\Omega\Sigma\,dR$ is independent of $t$;
+3. $v_R < 0$ for $R < R_t(t)$ and $v_R > 0$ for $R > R_t(t)$, with $R_t(t) \to \infty$:
    the mass is accreted while the angular momentum is carried to arbitrarily large radii.
 
 Sources: D. Lynden-Bell and J. E. Pringle, *The evolution of viscous discs and the origin
