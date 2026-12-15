@@ -9,7 +9,7 @@ Its Levi form on the complex tangent space is nondegenerate and indefinite. For 
 ## Depends on
 
 - [Is Local Defining Function](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md): use the side $r<0$, where $r=|z_1|^2-|z_2|^2-\operatorname{Im}w$; its differential is nonzero along $M$.
-- [Complex Hessian](complex-hessian.md): the Levi form is the Hermitian form of the mixed complex second derivatives of $r$ restricted to the complex tangent space $\sum_j r_{z_j}v_j=0$.
+- [Complex Hessian](complex-hessian.md): the Levi form is the Hermitian form of the mixed complex second derivatives of $r$ restricted to the complex tangent space $r_{z_1}v_1+r_{z_2}v_2+r_wv_3=0$.
 - [Zero Set](../analytic-nullstellensatz/zero-set.md): a complex analytic subvariety is locally a common holomorphic zero set near every ambient point; the linked notion describes common zeros of germ representatives.
 
 ## Proof depends on
