@@ -1,6 +1,6 @@
 # Interpolants for jointly unsatisfiable finite sets of PDL formulas
 
-Let $\Gamma_1$ and $\Gamma_2$ be finite sets of [PDL formulas](../propositional-dynamic-logic-pdl/formula.md) such that $\Gamma_1 \cup \Gamma_2$ is unsatisfiable: no world of any [PDL model](../propositional-dynamic-logic-pdl/model.md) makes every formula of $\Gamma_1 \cup \Gamma_2$ [true](../propositional-dynamic-logic-pdl/sat.md). An *interpolant* for $\Gamma_1$ and $\Gamma_2$ is a PDL formula $\theta$ such that
+Let $\Gamma_1$ and $\Gamma_2$ be finite sets of [PDL formulas](../propositional-dynamic-logic-pdl/formula.md) such that $\Gamma_1 \cup \Gamma_2$ is unsatisfiable: no world of any [PDL model](../propositional-dynamic-logic-pdl/model.md) makes every formula of $\Gamma_1 \cup \Gamma_2$ [true](../propositional-dynamic-logic-pdl/sat.md). A PDL formula $\theta$ is called an *interpolant* for $\Gamma_1$ and $\Gamma_2$ when it has the following three properties:
 
 - $\operatorname{voc}(\theta) \subseteq \operatorname{voc}(\Gamma_1) \cap \operatorname{voc}(\Gamma_2)$, for the [vocabulary](vocabulary.md) of formulas and of finite sets of formulas;
 - $\theta$ is true at every world of every PDL model at which every formula of $\Gamma_1$ is true; and
@@ -8,7 +8,7 @@ Let $\Gamma_1$ and $\Gamma_2$ be finite sets of [PDL formulas](../propositional-
 
 ## Remarks
 
-The source's definition reads: "Let $\Gamma_1$ and $\Gamma_2$ be two sequents such that $\Gamma_1 \cup \Gamma_2$ is unsatisfiable. An interpolant for $\Gamma_1$ and $\Gamma_2$ is a formula $\theta$ such that: $\operatorname{voc}(\theta) \subseteq \operatorname{voc}(\Gamma_1) \cap \operatorname{voc}(\Gamma_2)$, $\Gamma_1 \models \theta$, and $\Gamma_2 \models \neg\theta$." (Definition 7.6, p. 23:60). There "A sequent is a finite set of formulas." (Section 2.3, p. 23:11), and "We say that $\varphi$ is a (local) semantic consequence of $X$ (written $X \models \varphi$), if for all pointed models $(M, v)$, if $M, v \Vdash X$ then $M, v \Vdash \varphi$." (Definition 2.14, p. 23:10). The source also writes the pair as a split sequent: "Thus, an interpolant for $\Sigma_1 ; \Sigma_2$ is an interpolant for $\Sigma_1$ and $\Sigma_2$ as per Definition 7.6." (Section 7.2, p. 23:61).
+The source's claims beyond the statement above. The source identifies an interpolant for the split sequent $\Sigma_1 ; \Sigma_2$ with an interpolant for $\Sigma_1$ and $\Sigma_2$ in the sense of this definition (Section 7.2, p. 23:61).
 
 ## Depends on
 

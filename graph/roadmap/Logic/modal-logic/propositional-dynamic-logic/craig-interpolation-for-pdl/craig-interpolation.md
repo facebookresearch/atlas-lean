@@ -4,9 +4,7 @@ Let the type of atoms and the type of atomic programs of [PDL formulas](../propo
 
 ## Remarks
 
-The source states: "PDL has the Craig Interpolation Property. That is, for all formulas $\varphi$ and $\psi$ such that $\models \varphi \to \psi$, there exists an interpolant for $\varphi \to \psi$." (Theorem 7.3, p. 23:59). It fixes the atoms and atomic programs once for the whole article: "Fix $F_0$ to be a countably infinite set of proposition letters and $P_0$ to be a countably infinite set of atomic programs." (Section 2.1, p. 23:6). Its formulas are built from $\bot$, atoms, $\neg$, $\wedge$ and boxes: "Other connectives $\vee$, $\to$ and $\leftrightarrow$ are defined as usual in terms of $\neg$ and $\wedge$." (Definition 2.1, p. 23:6). The page adds the reading of the source's formulas as those of the linked PDL syntax, with $\neg\chi$ for $\chi \to \bot$ and $\chi_1 \wedge \chi_2$ for $\neg(\chi_1 \to \neg\chi_2)$.
-
-The source's claims beyond the statement above. "The proof is constructive and we show how to compute interpolants." (Abstract, p. 23:1).
+The source's claims beyond the statement above. The source says that its proof is constructive and gives a way to compute interpolants (Abstract, p. 23:1). The source's formulas take $\bot$, atoms, $\neg$, $\wedge$ and boxes as primitives, and it defines $\vee$, $\to$ and $\leftrightarrow$ from $\neg$ and $\wedge$ in the usual way (Definition 2.1, p. 23:6). The page adds the reading of the source's formulas as those of the linked PDL syntax, with $\neg\chi$ for $\chi \to \bot$ and $\chi_1 \wedge \chi_2$ for $\neg(\chi_1 \to \neg\chi_2)$.
 
 ## Depends on
 
