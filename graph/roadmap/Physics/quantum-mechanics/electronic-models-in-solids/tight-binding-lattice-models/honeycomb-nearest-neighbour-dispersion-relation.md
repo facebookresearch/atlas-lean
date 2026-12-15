@@ -30,6 +30,10 @@ $$
 - [Honeycomb Sites](honeycomb-sites.md)
 - [Honeycomb nearest-neighbour tight-binding model](honeycomb-nearest-neighbour-tight-binding-model.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - C. L. Fefferman, J. P. Lee-Thorp and M. I. Weinstein, "Honeycomb Schrödinger operators in the strong binding regime", *Communications on Pure and Applied Mathematics* 71, 1178–1270 (2018), [doi.org](https://doi.org/10.1002/cpa.21735); locator in the accepted open version arXiv:1610.04930v2, Section 1.2, Eqs. (1.1)–(1.4) (nearest-neighbour equations, Bloch matrices, and dispersion relation).
