@@ -12,8 +12,8 @@ $$
 ## Depends on
 
 - [Riccati equations of the interbank lending game have explicit solutions](riccati-equations-of-the-interbank-lending-game-have-unique-solutions.md): the solutions and their explicit form.
-- [Interbank lending closed-loop Nash equilibrium](interbank-lending-closed-loop-nash-equilibrium.md): the function $\eta$ and the effective lending rate.
-- [Interbank lending open-loop Nash equilibrium](interbank-lending-open-loop-nash-equilibrium.md): the function $\varphi$.
+- [Interbank lending closed-loop Nash equilibrium](interbank-lending-closed-loop-nash-equilibrium.md)
+- [Interbank lending open-loop Nash equilibrium](interbank-lending-open-loop-nash-equilibrium.md)
 
 ## Proof depends on
 
