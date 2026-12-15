@@ -205,6 +205,7 @@ public theorem gammaLift_apply_11 {M ℓ : ℕ} [NeZero M] (hℓ : ℓ.Prime)
   simp [unitOfPrimeNotDvd, CongruenceSubgroup.val_gamma0Units] at h
   exact h
 
+omit [NeZero M] in
 private theorem mul_inv_mem_gammaH_of_gamma0Units_eq {H : Subgroup (ZMod M)ˣ}
     (ρ σ : Gamma0 M)
     (h : CongruenceSubgroup.gamma0Units M ρ = CongruenceSubgroup.gamma0Units M σ) :
