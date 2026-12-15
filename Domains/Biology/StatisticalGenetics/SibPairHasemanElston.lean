@@ -20,16 +20,19 @@ import MathlibExt.Probability.FiniteProbability
 /-!
 # Sib-pair Haseman–Elston heritability from realized genome-wide IBD
 
-Visscher et al. (2006) estimate the narrow-sense heritability of a trait from `n` full-sib
-pairs by regressing the squared phenotype differences on the realized genome-wide proportions
-of alleles that the pairs share identical by descent. `sib_pair_haseman_elston` proves the
-least-squares slope and its mean `-2 a`, the heritability estimate and its mean, the working
-variances and Wald noncentrality, the single-locus specialization and the QTL equivalence, the
-variance of genome-wide sharing under Haldane's model, and the cancellation of a shared family
-shift, which Visscher et al. state or use. It also proves results derived here: the exact
-conditional slope variance under joint normality with a relative error bound for the working
-approximation, the variance of the linearized estimate, and the convergence of the empirical
-sharing variance.
+Visscher et al. (2006) derive the sampling variance of the narrow-sense heritability estimated
+from `n` full-sib pairs by the Haseman–Elston regression of the squared phenotype differences
+on the realized genome-wide proportions of alleles that the pairs share identical by descent.
+`sib_pair_haseman_elston` proves the least-squares slope and its mean `-2 a`, the heritability
+estimate and its mean, the heritability working variance `2 (1 - t)² / (n v)` and the Wald
+noncentrality, the single-locus specialization and the QTL equivalence, the variance of
+genome-wide sharing under Haldane's model, and the cancellation of a shared family shift, which
+Visscher et al. state or use. It also proves results derived here: the working slope variance
+`8 p² (1 - t)² / (n v)`, the leading term of their slope variance; the exact conditional slope
+variance under joint normality, with a relative error bound for the working approximation; the
+variance of the linearized estimate; and the convergence of the empirical sharing variance.
+Here `a` is the additive variance, `p` the phenotypic variance, `t` the sib correlation and
+`v` the variance of the sharing.
 
 The declarations keep the namespace `WantedExt.Biology.SibPairHasemanElstonWanted` of the
 wanted statement that this module proves, so their full names, and the pages that link them,
