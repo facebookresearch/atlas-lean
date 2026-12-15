@@ -10,7 +10,7 @@ Let $U\subseteq\mathbb C$ be [open](../../../../Topology/topological-spaces/topo
 
 ## Expansion
 
-Prove that a holomorphic function on an open set is continuous (Lebl leaves the proof of Proposition 2.1.3 as an exercise).
+- Prove that a holomorphic function on an open set is continuous (Lebl, §2.1, Proposition 2.1.3 and Exercise 2.1.1, p. 27).
 
 ## Sources
 
