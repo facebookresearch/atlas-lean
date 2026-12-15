@@ -18,20 +18,22 @@ The comodule records strict $p$-typical coordinate changes, so calculations can 
 - [Spectral sequence pages and indexing](../../../CategoryTheory/homological-algebra/spectral-sequences/pages-and-indexing.md)
 - [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
 - [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md)
+- [$E_*$-Adams resolution](e-star-adams-resolution.md)
+- [Cobar resolution and complex](../complex-oriented-cohomology/cobar-complex-comodule.md)
 
 ## Proof depends on
 
-- [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md), for flatness and identification of the cobar terms.
-- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md), for passage from the tower to its abutment.
+- [The Brown–Peterson spectrum](../complex-oriented-cohomology/brown-peterson-spectrum.md)
+- [Brown–Peterson cooperations](../complex-oriented-cohomology/bp-cooperations.md)
+- [The canonical $E_*$-Adams resolution](canonical-e-star-adams-resolution.md)
+- [The $E_2$-term of the Adams spectral sequence](adams-spectral-sequence-e2-term.md)
+- [$E$-completion of a connective spectrum](e-completion-adams.md)
+- [Convergence and extensions](../../../CategoryTheory/homological-algebra/spectral-sequences/convergence-and-extensions.md)
 
 ## Expansion
 
-Construct the $BP$-Adams tower from the fiber of the unit and
-identify its exact couple. Use the flat Hopf algebroid to compare
-the resulting cochain complex to the comodule cobar resolution,
-with its grading. Separate the connectivity estimate for successive
-fiber smash powers from that $E_2$ identification; it is the step
-that justifies convergence for bounded-below $p$-local spectra.
+- Prove that $BP$ satisfies Assumption 2.2.5(a)–(e) (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., §2.2, Proposition 2.2.6).
+- Prove that for $BP$ the $E$-completion of a bounded-below $p$-local $X$ is $X$ itself, giving convergence to $\pi_{t-s}X$ with $p$-local target (Ravenel, *Complex Cobordism and Stable Homotopy Groups of Spheres*, 2nd ed., §2.2, Theorem 2.2.13 and §4.4, Theorem 4.4.1(b)).
 
 ## Sources
 
