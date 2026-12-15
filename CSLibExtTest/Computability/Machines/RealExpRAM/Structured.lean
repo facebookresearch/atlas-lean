@@ -53,6 +53,21 @@ example (mem : ℕ → ℝ) (h1 : mem 1 = 1) (h5 : mem 5 = 3) :
     · rw [Function.update_of_ne (by norm_num), Function.update_of_ne (by norm_num)]; exact h2
   · simp
 
+/-- The primed rules name the final memory: writing `2` to word `0` and then adding word `0` to
+itself in word `1` ends with word `1` holding `4`, within two instructions. -/
+example (mem : ℕ → ℝ) :
+    Spec (.seq (iLit 0 2) (iAdd 1 0 0)) mem (1 + 1) (fun m => m 1 = 4 ∧ Keeps (· ≤ 1) mem m) := by
+  refine Spec.seq (Spec.lit' 0 2 mem) fun m₁ e₁ => ?_
+  refine (Spec.add' 1 0 0 m₁).mono le_rfl fun m₂ e₂ => ?_
+  subst e₁ e₂
+  refine ⟨?_, fun x hx => ?_⟩
+  · simp only [Function.update_self]
+    norm_num
+  · rw [Function.update_of_ne (by omega), Function.update_of_ne (by omega)]
+
+/-- The Boolean words are `0` and `1`. -/
+example : bv true = 1 ∧ bv false = 0 := by simp [bv]
+
 /-- The structured programs of the examples above contain no `exp` instruction. -/
 example : (forLoop 4 5 1 (.op (.add 3 3 2))).noExp = true := rfl
 

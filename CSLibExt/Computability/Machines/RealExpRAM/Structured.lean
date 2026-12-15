@@ -34,6 +34,11 @@ big-step semantics within a cost bound therefore halts under `run` within that b
 * `Prog.noExp`: the check that a program has no `exp` instruction.
 * `Prog.Spec p mem C Q`: `p` started on `mem` ends within `C` instructions on a memory satisfying
   `Q`.
+* `Prog.iLit`, `Prog.iAdd`, `Prog.iSub`, `Prog.iMul`, `Prog.iRead` and `Prog.iWrite`: the
+  one-instruction programs, with the specifications `Prog.Spec.lit'`, `Prog.Spec.add'` and so on,
+  whose postconditions name the final memory.
+* `Prog.Keeps S mem mem'`: the frame condition that cells outside `S` keep their values, and
+  `Prog.bv`, a Boolean as the real `0` or `1`.
 
 ## Main results
 
@@ -412,6 +417,8 @@ private theorem exp_not_mem_compile {p : Prog} (h : p.noExp = true) (o a b : ℕ
     simp only [noExp] at h
     simp [compile, ih h]
 
+/-- **Code without `exp`.** If `p.noExp` holds, then no instruction `exp a b` occurs in the code
+`p.toCode`. -/
 theorem exp_not_mem_toCode {p : Prog} (h : p.noExp = true) (a b : ℕ) :
     Instruction.exp a b ∉ p.toCode := by
   simp [toCode, exp_not_mem_compile h]
@@ -481,6 +488,11 @@ theorem Spec.ite_neg {a b : ℕ} {p q : Prog} {mem : ℕ → ℝ} {C : ℕ} {Q :
   obtain ⟨m, c, he, hc, hQ⟩ := hq
   exact ⟨m, c + 1, Exec.iteFalse h he, by omega, hQ⟩
 
+/-- **Loop rule.** Let `I t` be predicates on memories, for natural numbers `t`. Suppose that
+for every `t < N`, every memory `mem` satisfying `I t` passes the test `mem a ≤ mem b` and `body`
+started on `mem` ends within `C` instructions on a memory satisfying `I (t + 1)`, and that every
+memory satisfying `I N` fails the test. Then `Prog.loop a b body` started on a memory satisfying
+`I 0` ends within `N * (C + 2) + 1` instructions on a memory satisfying `I N`. -/
 theorem Spec.loop {a b : ℕ} {body : Prog} (I : ℕ → (ℕ → ℝ) → Prop) (N C : ℕ)
     (hstep : ∀ t < N, ∀ mem, I t mem → mem a ≤ mem b ∧ Spec body mem C (I (t + 1)))
     (hstop : ∀ mem, I N mem → ¬ mem a ≤ mem b) {mem : ℕ → ℝ} (h0 : I 0 mem) :
@@ -490,6 +502,15 @@ theorem Spec.loop {a b : ℕ} {body : Prog} (I : ℕ → (ℕ → ℝ) → Prop)
     exact ⟨hab, m', c', he', hc', hI'⟩) hstop h0
   exact ⟨m, c, he, hc, hI⟩
 
+/-- **Counting loop rule.** Let `I t` be predicates on memories, for natural numbers `t`, and let
+word `i` differ from words `lim` and `one`. Suppose that for every `t < N`, `body` started on a
+memory satisfying `I t` in which words `i`, `lim` and `one` hold `t`, the real number `N - 1` and
+`1` ends within `C` instructions on a memory `m'` in which these words still hold `t`, `N - 1` and
+`1` and such that `m'` with word `i` set to `t + 1` satisfies `I (t + 1)`. Then
+`Prog.forLoop i lim one body`, started on a memory `mem` in which words `lim` and `one` hold
+`N - 1` and `1` and such that `mem` with word `i` set to `0` satisfies `I 0`, ends within
+`N * (C + 3) + 2` instructions on a memory satisfying `I N` in which words `i`, `lim` and `one`
+hold `N`, `N - 1` and `1`. -/
 theorem Spec.forLoop {i lim one : ℕ} {body : Prog} (N C : ℕ) (I : ℕ → (ℕ → ℝ) → Prop)
     (hil : i ≠ lim) (hio : i ≠ one)
     (hbody : ∀ t < N, ∀ mem, I t mem → mem i = t → mem lim = (N : ℝ) - 1 → mem one = 1 →
@@ -504,6 +525,56 @@ theorem Spec.forLoop {i lim one : ℕ} {body : Prog} (N C : ℕ) (I : ℕ → (�
       obtain ⟨m', c', he', hc', h1, h2, h3, h4⟩ := hbody t ht m hI hmi hml hmo
       exact ⟨m', c', he', hc', h1, h2, h3, h4⟩) hlim hone h0
   exact ⟨m, c, he, hc, hI, hi, hl, ho⟩
+
+/-! ### Instruction shorthands, frames and Boolean words -/
+
+/-- **Literal instruction.** `iLit d k` is the one-instruction program `op (.literal d k)`. -/
+abbrev iLit (d k : ℕ) : Prog := .op (.literal d k)
+
+/-- **Addition instruction.** `iAdd d a b` is the one-instruction program `op (.add d a b)`. -/
+abbrev iAdd (d a b : ℕ) : Prog := .op (.add d a b)
+
+/-- **Subtraction instruction.** `iSub d a b` is the one-instruction program `op (.sub d a b)`. -/
+abbrev iSub (d a b : ℕ) : Prog := .op (.sub d a b)
+
+/-- **Multiplication instruction.** `iMul d a b` is the one-instruction program
+`op (.mul d a b)`. -/
+abbrev iMul (d a b : ℕ) : Prog := .op (.mul d a b)
+
+/-- **Indirect read instruction.** `iRead d a` is the one-instruction program `op (.read d a)`. -/
+abbrev iRead (d a : ℕ) : Prog := .op (.read d a)
+
+/-- **Indirect write instruction.** `iWrite a b` is the one-instruction program
+`op (.write a b)`. -/
+abbrev iWrite (a b : ℕ) : Prog := .op (.write a b)
+
+theorem Spec.add' (d a b : ℕ) (mem : ℕ → ℝ) :
+    Spec (iAdd d a b) mem 1 (· = Function.update mem d (mem a + mem b)) := Spec.add rfl
+
+theorem Spec.sub' (d a b : ℕ) (mem : ℕ → ℝ) :
+    Spec (iSub d a b) mem 1 (· = Function.update mem d (mem a - mem b)) := Spec.sub rfl
+
+theorem Spec.mul' (d a b : ℕ) (mem : ℕ → ℝ) :
+    Spec (iMul d a b) mem 1 (· = Function.update mem d (mem a * mem b)) := Spec.mul rfl
+
+theorem Spec.lit' (d k : ℕ) (mem : ℕ → ℝ) :
+    Spec (iLit d k) mem 1 (· = Function.update mem d k) := Spec.literal rfl
+
+theorem Spec.read' {d a : ℕ} {mem : ℕ → ℝ} {n : ℕ} (ha : mem a = n) :
+    Spec (iRead d a) mem 1 (· = Function.update mem d (mem n)) := Spec.read ha rfl
+
+theorem Spec.write' {a b : ℕ} {mem : ℕ → ℝ} {n : ℕ} (ha : mem a = n) :
+    Spec (iWrite a b) mem 1 (· = Function.update mem n (mem b)) := Spec.write ha rfl
+
+/-- **Frame condition.** `Keeps S mem mem'`: every cell `x` with `¬ S x` holds the same value in
+`mem'` as in `mem`. -/
+abbrev Keeps (S : ℕ → Prop) (mem mem' : ℕ → ℝ) : Prop := ∀ x, ¬ S x → mem' x = mem x
+
+/-- **Boolean word.** `bv b` is the real number `b.toNat`: `1` for `true` and `0` for `false`. -/
+abbrev bv (b : Bool) : ℝ := (b.toNat : ℝ)
+
+theorem one_le_bv {b : Bool} : (1 : ℝ) ≤ bv b ↔ b = true := by
+  cases b <;> simp [bv]
 
 end Prog
 
