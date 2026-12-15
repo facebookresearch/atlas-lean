@@ -3,22 +3,15 @@
 In the [stationary Poisson-relabeling model of local ancestry](poisson-switch-markov-model-of-local-ancestry-al.md),
 fix a recombination-exposure parameter $T>0$ per Morgan and an ancestry
 proportion $\alpha\in[0,1]$. Let $I_x$ be the ancestry indicator at position
-$x\in\mathbb R$. For every $x,y\in\mathbb R$,
-
-$$
-\mathbb P(\text{no candidate relabeling point between }x\text{ and }y)
-=e^{-T|x-y|}.
-$$
-
-The [expected value](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
+$x\in\mathbb R$. The [expected value](../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 and covariance satisfy
 
 $$
 \mathbb E[I_x]=\alpha,\qquad
-\operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}.
+\operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}
 $$
 
-For $\alpha>0$, the equivalent conditional-probability formula is
+for every $x,y\in\mathbb R$. For $\alpha>0$, the conditional probability satisfies
 
 $$
 \mathbb P(I_y=1\mid I_x=1)=\alpha+(1-\alpha)e^{-T|x-y|}.
@@ -31,16 +24,14 @@ $$
 
 ## Proof depends on
 
-- Poisson zero-count probability on an interval of length $|x-y|$
-- [Bernoulli random variable](../../../Probability/distributions/discrete/poisson-binomial-distribution/poisson-binomial-law/is-bernoulli-rv.md) interval labels with parameter $\alpha$, independent of the candidate points
-- Equality of labels within one candidate interval
-- Independence of labels on distinct candidate intervals
-- Total expectation and the identity $\operatorname{Cov}(I_x,I_y)=\mathbb E[I_xI_y]-\mathbb E[I_x]\mathbb E[I_y]$
+- [Equivalence of Poisson relabeling and a two-state spatial Markov chain](poisson-relabeling-two-state-markov-equivalence.md)
+- [Bernoulli distribution on the Booleans](../../../Probability/random-fields/bernoulli-product-measures-and-cylinder-events/bernoulli-measure.md)
 
 ## Expansion
 
-Compute the probability $e^{-T|x-y|}$ of zero candidate relabeling points between $x$ and $y$. Deduce $\mathbb E[I_x]=\alpha$ from stationarity. Compute $\mathbb E[I_xI_y]$ by conditioning on whether a candidate point falls between $x$ and $y$ to obtain $\operatorname{Cov}(I_x,I_y)=\alpha(1-\alpha)e^{-T|x-y|}$, and deduce the conditional probability for $\alpha>0$.
+- Define covariance of two real random variables (used without definition in Gravel 2012, *Genetics* 191, Appendix 3, p. 618).
+- Prove that the stationary two-state continuous-time Markov chain with transition rates $q_1, q_2 \ge 0$ ($q_1 + q_2 > 0$) and stationary proportion $\alpha = q_1/(q_1+q_2)$ satisfies $\mathbb P(I_y=1\mid I_x=1) = \alpha + (1-\alpha)e^{-(q_1+q_2)|x-y|}$ for $\alpha > 0$ (stated without proof in Gravel 2012, *Genetics* 191, Appendix 3, p. 618).
 
 ## Sources
 
-- S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, <https://arxiv.org/abs/1202.4811>, Appendix 3, equation (x2x2) and the following two-state Markov conditional-probability formula.
+- S. Gravel, *Population genetics models of local ancestry*, Genetics 191 (2012), 607–619, <https://doi.org/10.1534/genetics.112.139808>, Appendix 3, p. 618; <https://arxiv.org/abs/1202.4811>, Appendix 3.
