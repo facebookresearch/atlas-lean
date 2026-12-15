@@ -45,8 +45,6 @@ He, Jauslin, Lebowitz and Peled (2026, abstract) proved a phase transition, in d
 ## Depends on
 
 - [Canonical radial Gibbs weight in a finite box](canonical-radial-weight.md)
-- [Stable bounded radial potential family and thermodynamic functions](stable-bounded-radial-family-and-thermodynamic-functions.md)
-- [Multiscale bounded radial potential with a common free-energy corner](multiscale-bounded-radial-potential-with-a-common-free-energy-corner.md)
 
 ## Proof depends on
 

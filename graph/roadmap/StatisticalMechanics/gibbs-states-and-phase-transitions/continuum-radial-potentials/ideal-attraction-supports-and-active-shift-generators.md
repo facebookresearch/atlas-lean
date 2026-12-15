@@ -50,6 +50,10 @@ The closure and the local active-shift hypotheses are part of the statement.
 
 - [Ideal-attraction transform and active shifts](ideal-attraction-transform-and-pressure-supports.md)
 
+## Expansion
+
+Split this section-level node into separate low-level pages for the active-shift parabola bound, identification of the density coordinate of a support, the active-generator support theorem, and the closed-convex-hull description of the full support set.
+
 ## Sources
 
 - Checked active-shift parabola and density identification [`active_parabola` and `active_support_density`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/RadialTransition/IdealAttraction.lean#L27-L63).
