@@ -15,6 +15,14 @@ open PhyslibExt.CondensedMatter.GinzburgLandau
 open Matrix
 open scoped ContDiff
 
+/-!
+# Stationary points of the Ginzburg–Landau functional
+
+The first Ginzburg–Landau equation, Maxwell's equation with the supercurrent and the natural
+boundary conditions, as the conditions for a pair `(ψ, A)` to be a stationary point of
+`PhyslibExt.CondensedMatter.GinzburgLandau.freeEnergy`.
+-/
+
 namespace WantedExt.Physics
 
 /-- **Stationary points of the Ginzburg–Landau functional.** Let `P` be the parameters of the
@@ -40,9 +48,10 @@ is that of `-∇×∇×A`, since `∇×∇×A = -∇²A` in that gauge.  The sen
 Eq. (5) writes `j = ∇×H`, with a right-hand side that prints a single curl, `μ₀⁻¹ (∇×A)`; it is
 read here as `∇×B = μ₀ j` for `Bₐ = 0`.  For a closed system it states the first boundary
 condition as `n · (iħ∇ - 2eA)Ψ = 0` (Eq. (32), p. 6), printed with `+iħ`, the opposite sign to the
-covariant derivative of its Eqs. (4) and (5) and to the one here.  The source does not state the
-second boundary condition, the applied field `Bₐ` (in particular inside the curl), or the converse
-direction. -/
+covariant derivative of its Eqs. (4) and (5) and to the one here.  It imposes Eq. (32) because no
+current may cross the boundary of a closed system, and does not derive it, or any boundary
+condition, from stationarity.  The source does not state the second boundary condition, the
+applied field `Bₐ` (in particular inside the curl), or the converse direction. -/
 public theorem_wanted ginzburg_landau_stationarity (P : Parameters)
     (ρ : Space → ℝ) (hρ : ContDiff ℝ ∞ ρ) (hρ' : ∀ x, ρ x = 0 → Space.grad ρ x ≠ 0)
     (hbdd : Bornology.IsBounded {x | ρ x < 0}) (_hconn : IsConnected {x | ρ x < 0})

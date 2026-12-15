@@ -359,7 +359,9 @@ without a modulus or a square; that it is the density `|Ψ|² = -α/β` is read 
 /-- **Coherence length** `ξ_GL = ħ / √(2 m* |α|)`; meaningful for `α < 0`.
 
 Source: [A. J. Leggett, *PHYS598 Lecture 10: Ginzburg–Landau Theory: Simple Applications*
-(Eq. (37), p. 7, and the gradient coefficient ħ²/2m of p. 1)][leggett2008ginzburglandau]. -/
+(p. 1 and Eq. (37), p. 7)][leggett2008ginzburglandau].  Page 1 defines the healing length
+`ξ(T) = (γ₀ / |α₀ (T - T_c)|)^(1/2)`, with the modulus, and `γ₀ = ħ²/2m`; Eq. (37) calls it the
+coherence length and prints `(γ/α(T))^(1/2)`, without the modulus. -/
 @[expose] public noncomputable def coherenceLength (P : Parameters) : ℝ :=
   P.hbar / Real.sqrt (2 * P.mStar * |P.alpha|)
 
@@ -425,8 +427,7 @@ public lemma criticalField_pos (P : Parameters) (hα : P.alpha < 0) : 0 < critic
   exact Real.sqrt_pos.mpr h
 
 /-- **The Ginzburg–Landau parameter** is `κ = (m*/(ħ|q*|)) √(2β/μ₀)`, which does not depend on
-`α`, hence not on the temperature.  It is stated for `α < 0` and is false at `α = 0`, where
-`κ = 0/0 = 0` in Lean.
+`α`.  It is stated for `α < 0` and is false at `α = 0`, where `κ = 0/0 = 0` in Lean.
 
 Derived here; the source does not state it. -/
 public lemma ginzburgLandauParameter_eq (P : Parameters) (hα : P.alpha < 0) :
