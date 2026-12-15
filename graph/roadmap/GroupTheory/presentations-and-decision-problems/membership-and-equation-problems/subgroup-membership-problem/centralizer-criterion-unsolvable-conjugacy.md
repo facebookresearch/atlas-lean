@@ -13,6 +13,10 @@ If [membership](../submonoid-and-rational-subset-membership/membership-problem-f
 - [Membership problem for a subset of a finitely generated group](../submonoid-and-rational-subset-membership/membership-problem-for-a-subset.md)
 - [Subgroup](../../../group-basics/subgroup.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Gilbert Baumslag, Martin R. Bridson, Charles F. Miller III and Hamish Short, *Fibre products, non-positive curvature, and decision problems*, Comment. Math. Helv. 75 (2000), no. 3, 457–477, https://doi.org/10.1007/s000140050136, read in the open-access publisher copy at https://ems.press/content/serial-article-files/42872: Lemma 3.3 and its proof, pp. 467–468.
