@@ -1,6 +1,6 @@
 # The function $\gamma_t$ is invariant under KRS
 
-Fix an integer $t$. For a sequence of integers $(s_1,\dots,s_u)$ let
+Fix an integer $t\ge 1$. For a sequence of integers $(s_1,\dots,s_u)$ let
 
 $$\gamma_t(s_1,\dots,s_u)=\sum_{i=1}^u \max(s_i-t+1,0).$$
 
@@ -15,7 +15,7 @@ $$\hat\gamma_t(r)=\gamma_t(\mathrm{Ins}(r)).$$
 ## Expansion
 
 - Define the insertion of an integer into a tableau and the standard tableau $\mathrm{Ins}(r)$ obtained by inserting $r_1,\dots,r_k$ in turn (Bruns–Conca, §4).
-- Prove that for each shape $\lambda$ and each integer $u$, $\gamma_t(\lambda)\ge u$ if and only if $\alpha_k(\lambda)\ge(t-1)k+u$ for some $k$ with $1\le k\le t$, where $\alpha_k(\lambda)=\sum_{i\le k}\lambda_i$ (Bruns–Conca, Lemma 4.12, whose proof is left to the reader).
+- Prove that for each shape $\lambda$ and each integer $u\ge 1$, $\gamma_t(\lambda)\ge u$ if and only if $\alpha_k(\lambda)\ge(t-1)k+u$ for some $k$ with $1\le k\le t$, where $\alpha_k(\lambda)=\sum_{i\le k}\lambda_i$ (Bruns–Conca, Lemma 4.12, whose proof is left to the reader).
 - Prove that $\hat\gamma_t(r)=\gamma_t(\mathrm{Ins}(r))$ from Lemma 4.12 and Greene's theorem relating inc-decompositions of $r$ to the shape of $\mathrm{Ins}(r)$ (asserted in Bruns–Conca, §4, after Theorem 4.11).
 
 ## Sources
