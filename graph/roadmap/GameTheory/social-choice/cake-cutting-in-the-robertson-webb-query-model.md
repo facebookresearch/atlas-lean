@@ -17,6 +17,10 @@ complexity of a protocol is the worst-case number of queries.
 - [Is Proportional](cake-cutting-and-the-robertson-webb-model/is-proportional.md)
 - [Is Envy Free](cake-cutting-and-the-robertson-webb-model/is-envy-free.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define protocols in the Robertson–Webb query model and the number of queries a protocol makes (Procaccia, §13.4).
