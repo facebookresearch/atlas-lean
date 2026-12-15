@@ -183,7 +183,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Winding Ear Induction](winding-ear-induction/README.md)
 - [Winding Witness](winding-witness/README.md)
 - [Word Inversions](word-inversions/README.md)
-- [Zeta Polynomial](zeta-polynomial/README.md)
 - [Nonnegativity of a transfer step](nonneg-transfer-step.md)
 - [Alon Boppana](alon-boppana/README.md)
 - [Arc Network Demand](arc-network-demand/README.md)

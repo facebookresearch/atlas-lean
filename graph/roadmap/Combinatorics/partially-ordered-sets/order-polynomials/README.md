@@ -20,6 +20,8 @@ maps. Order polynomials, $P$-partitions and their reciprocity go back to Stanley
 - [Expansion of the order polynomial in binomial coefficients](order-polynomial-value-eq-sum.md)
 - [The order polynomial is a polynomial](exists-order-polynomial.md)
 - [Reciprocity theorem for order polynomials](order-polynomial-reciprocity.md)
+- [Zeta polynomials of finite posets](zeta-polynomial/README.md): instead of counting maps from the poset
+  into a chain, count multichains, or weakly increasing sequences in the poset itself.
 
 ## Related topics
 
