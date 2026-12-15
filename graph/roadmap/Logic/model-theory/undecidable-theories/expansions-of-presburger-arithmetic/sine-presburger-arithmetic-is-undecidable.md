@@ -21,11 +21,12 @@ Without sine the truth of such sentences is decidable, since [Presburger arithme
 
 ## Proof depends on
 
-None.
+- [Member codes every finite subset of the grid](member-codes-every-finite-subset-of-the-grid.md)
+- [Admissible and Member are exists-forall definable](member-is-exists-forall-definable.md)
 
 ## Expansion
 
-The proof gives an $\exists^{10}\forall^{14}$ $\sin$-PA formula $\mathrm{Member}(\mathbf{X}, s, t)$ with $\mathbf{X} \in \mathbb{N}^4$ such that every finite set $S \subseteq \mathbb{N}^2$ equals $\{(s,t) : \mathrm{Member}(\mathbf{X}, s, t)\}$ for some $\mathbf{X}$; the construction codes finite sets through best approximations of $\sin X$ from below by values $\sin Y$ with $Y \le d$, using that the values $\sin n$, $n \in \mathbb{N}$, are dense in $[-1,1]$, in place of the Ostrowski representations used for irrational scalar multiplication. A result implicit in Hieronymi, Nguyen and Pak then shows that any expansion of $(\mathbb{N}, <, +)$ by a $6$-ary predicate coding all finite subsets of $\mathbb{N}^2$ in this way has an undecidable set of true $\exists^{50}\forall^3$ sentences with at most $242$ occurrences of the predicate, because it interprets the weak monadic second-order theory of the grid $(\mathbb{N}^2, s_1, s_2)$, which is undecidable. Substituting $\mathrm{Member}$ gives the bound $K = 3388$. A complete expansion links pages for the undecidability of the weak monadic second-order theory of the grid and for the coding result of Hieronymi, Nguyen and Pak.
+- Prove that if $\mathcal{N}$ is a first-order expansion of $(\mathbb{N}, <, +)$ by a $6$-ary predicate $P$ such that for every finite $S \subseteq \mathbb{N}^2$ there is $\mathbf{X} \in \mathbb{N}^4$ with $(s, t) \in S \iff (\mathbf{X}, s, t) \in P$ for all $(s, t) \in \mathbb{N}^2$, then the truth in $\mathcal{N}$ of $\exists^{50}\forall^3$-sentences containing at most $242$ appearances of $P$ is undecidable (used without proof in Blanchard and Hieronymi, Fact 3.1, citing Hieronymi, Nguyen and Pak, Presburger arithmetic with algebraic scalar multiplications, proof of Theorem 7.1).
 
 ## Sources
 
