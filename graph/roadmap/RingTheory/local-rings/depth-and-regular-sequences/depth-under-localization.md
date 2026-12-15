@@ -11,12 +11,18 @@ $$
 \geq \operatorname{depth}(M).
 $$
 
+where $\dim$ is the [Krull dimension](../krull-dimension/krull-dimension.md).
+
 ## Expansion
 
 - Prove that $\dim(R/\mathfrak p) \geq \operatorname{depth}(M)$ for every associated prime $\mathfrak p$ of $M$ (Stacks, Tag 0BK4).
 
 ## Depends on
 
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Finitely generated module](../../modules/finitely-generated-module.md)
+- [Krull dimension of a commutative semiring](../krull-dimension/krull-dimension.md)
 - [Prime ideal](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 - [Localization of a module](../../../Algebra/modules/module-localization.md)
 - [Depth of a module over a local ring](local-depth.md)
