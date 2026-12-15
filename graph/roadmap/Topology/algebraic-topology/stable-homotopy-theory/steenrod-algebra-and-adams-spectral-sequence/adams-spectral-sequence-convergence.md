@@ -21,8 +21,8 @@ In particular, $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F
 
 ## Expansion
 
-- Prove that strong convergence for homotopy groups implies strong convergence for finite $X$ and bounded-below finite-type $Y$ with $[X, Y^\wedge_p]_n \cong [X, Y]_n \otimes_{\mathbb{Z}} \mathbb{Z}_p$ (J. F. Adams, Commentarii Mathematici Helvetici 32 (1958), Theorem 2.2).
-- Prove that $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F}_2) = 0$ whenever $s < t < U(s)$, with $U$ as in the statement (stated without proof in Ravenel, Section 3.4, Theorem 3.4.5(a), p. 89).
+- Prove that for a finite spectrum $X$ and a bounded-below spectrum $Y$ whose homotopy groups are finitely generated in every degree, the mod-$p$ Adams spectral sequence converges strongly to $[X, Y^\wedge_p]_{t-s}$ (stated without proof in Ravenel, Section 2.1; J. F. Adams, Commentarii Mathematici Helvetici 32 (1958), Theorem 2.2).
+- Prove that $\operatorname{Ext}_{\mathcal{A}_2}^{s,t}(\mathbb{F}_2, \mathbb{F}_2) = 0$ whenever $s < t < U(s)$, with $U$ as in the statement (stated without proof in Ravenel, Section 3.4, Theorem 3.4.5(a), p. 88).
 
 ## Depends on
 
