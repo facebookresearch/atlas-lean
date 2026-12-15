@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import MathlibExt.Analysis.Calculus.GlobalUnivalenceNewton
+import MathlibExt.Analysis.Calculus.NewtonLocalExistence
 
 /-! A test for the Newton-type local existence lemma: the identity map, whose Jacobian is
 invertible everywhere, has a zero of every small perturbation `x ↦ x + e • x` near its own zero
@@ -16,7 +16,7 @@ invertible everywhere, has a zero of every small perturbation `x ↦ x + e • x
 
 open Matrix MetaMathlibExt
 
-namespace MathlibExtTest.Analysis.Calculus.GlobalUnivalenceNewton
+namespace MathlibExtTest.Analysis.Calculus.NewtonLocalExistence
 
 example :
     ∃ r ∈ Set.Ioc (0:ℝ) 1, ∃ eps0 > 0, Metric.closedBall (0 : Fin 2 → ℝ) r ⊆ Set.univ ∧
@@ -33,4 +33,4 @@ example :
   rw [heq, Matrix.det_one]
   exact isUnit_one
 
-end MathlibExtTest.Analysis.Calculus.GlobalUnivalenceNewton
+end MathlibExtTest.Analysis.Calculus.NewtonLocalExistence

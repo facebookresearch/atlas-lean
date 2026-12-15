@@ -37,7 +37,7 @@ example (x : Fin 2 → ℝ) (hx1 : (1 : Matrix (Fin 2) (Fin 2) ℝ).mulVec x ≤
   IsPMatrix.eq_zero_of_mulVec_nonpos_of_nonneg 2 1 isPMatrix_one x hx1 hx2
 
 /-- Corollary 2: the identity has a strictly positive vector `x` with `1.mulVec x` also
-strictly positive (witnessed directly by `x = 1`). -/
+strictly positive. -/
 example : ∃ x : Fin 2 → ℝ, (∀ i, 0 < x i) ∧ ∀ i, 0 < (1 : Matrix (Fin 2) (Fin 2) ℝ).mulVec x i :=
   isPMatrix_one.exists_pos_mulVec_pos (by norm_num)
 

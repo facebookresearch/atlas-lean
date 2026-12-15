@@ -32,7 +32,8 @@ example : IsPMatrix (1 : Matrix (Fin 2) (Fin 2) ℝ) := by
 
 /-- The zero matrix is a P₀-matrix (every principal minor, including the full determinant, is
 `0 ≥ 0`) but not a (strict) P-matrix (the `1 × 1` minor `0` is not `> 0`). -/
-example : IsP0Matrix (0 : Matrix (Fin 2) (Fin 2) ℝ) ∧ ¬ IsPMatrix (0 : Matrix (Fin 2) (Fin 2) ℝ) := by
+example :
+    IsP0Matrix (0 : Matrix (Fin 2) (Fin 2) ℝ) ∧ ¬ IsPMatrix (0 : Matrix (Fin 2) (Fin 2) ℝ) := by
   constructor
   · intro ι' _ _ f hf
     have heq : (0 : Matrix (Fin 2) (Fin 2) ℝ).submatrix f f = (0 : Matrix ι' ι' ℝ) := by
@@ -42,13 +43,13 @@ example : IsP0Matrix (0 : Matrix (Fin 2) (Fin 2) ℝ) ∧ ¬ IsPMatrix (0 : Matr
     · simp [Matrix.det_isEmpty]
     · rw [Matrix.det_eq_zero_of_row_eq_zero (Classical.arbitrary ι') (by simp)]
   · intro hP
-    have h0 : (0:Fin 2) ∈ (Set.univ : Set (Fin 2)) := Set.mem_univ 0
     have := hP Unit (fun _ => (0 : Fin 2)) (fun a b _ => Subsingleton.elim a b)
     simp at this
 
 /-- A P₀-matrix (here, the zero matrix) plus a positive multiple of the identity is a strict
 P-matrix. -/
-example : IsPMatrix ((0 : Matrix (Fin 1) (Fin 1) ℝ) + (1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
+example :
+    IsPMatrix ((0 : Matrix (Fin 1) (Fin 1) ℝ) + (1 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) := by
   have h0 : IsP0Matrix (0 : Matrix (Fin 1) (Fin 1) ℝ) := by
     intro ι' _ _ f hf
     have heq : (0 : Matrix (Fin 1) (Fin 1) ℝ).submatrix f f = (0 : Matrix ι' ι' ℝ) := by
@@ -58,5 +59,18 @@ example : IsPMatrix ((0 : Matrix (Fin 1) (Fin 1) ℝ) + (1 : ℝ) • (1 : Matri
     · simp [Matrix.det_isEmpty]
     · rw [Matrix.det_eq_zero_of_row_eq_zero (Classical.arbitrary ι') (by simp)]
   exact h0.add_smul_one_isPMatrix one_pos
+
+/-- A matrix whose `Finset`-indexed principal minors are all nonnegative (here, the zero
+matrix) is a P₀-matrix. -/
+example : IsP0Matrix (0 : Matrix (Fin 2) (Fin 2) ℝ) := by
+  apply isP0Matrix_of_forall_finset
+  intro I
+  have heq : (0 : Matrix (Fin 2) (Fin 2) ℝ).submatrix (fun i : I => (i : Fin 2))
+      (fun i : I => (i : Fin 2)) = (0 : Matrix I I ℝ) := by
+    ext i j; simp
+  rw [heq]
+  rcases isEmpty_or_nonempty I with h | h
+  · simp [Matrix.det_isEmpty]
+  · rw [Matrix.det_eq_zero_of_row_eq_zero (Classical.arbitrary I) (by simp)]
 
 end MathlibExtTest.LinearAlgebra.Matrix.PMatrix

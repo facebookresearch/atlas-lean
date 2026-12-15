@@ -30,6 +30,8 @@ of P₀-matrices.
   identity is a (strict) P-matrix, via the expansion of `det (B + μ • 1)` as a sum over `k` of
   `μ ^ (d - k)` times the sum of the `k × k` principal minors of `B`
   (`Matrix.det_add_smul_one_eq_sum_minors`).
+* `Matrix.isP0Matrix_of_forall_finset`: a matrix all of whose `Finset`-indexed principal minors
+  are nonnegative is a P₀-matrix.
 
 ## References
 
@@ -66,6 +68,34 @@ def IsPMatrix (A : Matrix ι ι ℝ) : Prop :=
   ∀ (ι' : Type) [Fintype ι'] [DecidableEq ι'] (f : ι' → ι), Function.Injective f →
     0 < (A.submatrix f f).det
 
+/-- **A P₀-matrix characterized by `Finset`-indexed minors.** A real square matrix $A$ indexed
+by a type $\iota$ with decidable equality is a P₀-matrix if every principal minor indexed by a
+`Finset` $I \subseteq \iota$ is nonnegative: $\det A_I \ge 0$ for every finite $I \subseteq \iota$.
+
+Source: derived here. -/
+theorem isP0Matrix_of_forall_finset [DecidableEq ι] {A : Matrix ι ι ℝ}
+    (h : ∀ I : Finset ι, 0 ≤ (A.submatrix (fun i : I => (i : ι)) (fun i : I => (i : ι))).det) :
+    IsP0Matrix A := by
+  classical
+  intro ι' _ _ f hf
+  set I : Finset ι := Finset.univ.image f with hI_def
+  have hmem : ∀ i : ι', f i ∈ I := fun i => by simp [hI_def]
+  set g : ι' → ↥I := fun i => ⟨f i, hmem i⟩ with hg_def
+  have hg_inj : Function.Injective g := by
+    intro i j hij
+    exact hf (congrArg Subtype.val hij)
+  have hg_surj : Function.Surjective g := by
+    intro j
+    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp j.2
+    exact ⟨i, by simp [hg_def, hi]⟩
+  set e : ι' ≃ ↥I := Equiv.ofBijective g ⟨hg_inj, hg_surj⟩ with he_def
+  have hmat_eq : (A.submatrix f f) =
+      (A.submatrix (fun i : I => (i : ι)) (fun i : I => (i : ι))).submatrix e e := by
+    ext i j
+    simp only [Matrix.submatrix_apply, he_def, Equiv.ofBijective_apply, hg_def]
+  rw [hmat_eq, Matrix.det_submatrix_equiv_self]
+  exact h I
+
 -- `det (B + μ • 1)` equals `charpoly B` evaluated at `-μ`, up to the sign `(-1) ^ card ι'`.
 private theorem det_add_smul_one {ι' : Type} [Fintype ι'] [DecidableEq ι'] (B : Matrix ι' ι' ℝ)
     (μ : ℝ) :
@@ -75,7 +105,7 @@ private theorem det_add_smul_one {ι' : Type} [Fintype ι'] [DecidableEq ι'] (B
     ext i j
     simp only [Matrix.scalar_apply, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply,
       Matrix.one_apply, Matrix.neg_apply, smul_eq_mul]
-    by_cases h : i = j <;> simp [h] <;> ring
+    by_cases h : i = j <;> simp [h]; ring
   rw [hneg, Matrix.det_neg]
   have hone : (-1:ℝ) ^ Fintype.card ι' * (-1) ^ Fintype.card ι' = 1 := by
     rw [← pow_add, ← two_mul, pow_mul]

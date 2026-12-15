@@ -27,7 +27,8 @@ example {a b : Fin 1 → ℝ} (ha0 : IsNondegenerateZero (fun x : Fin 1 → ℝ 
   have hJ : ∀ x : Fin 1 → ℝ, jacobian (fun x : Fin 1 → ℝ => -x) x = -1 := by
     intro x
     funext i j
-    show (fderiv ℝ (fun x : Fin 1 → ℝ => -x) x) (Pi.single j 1) i = (-1 : Matrix (Fin 1) (Fin 1) ℝ) i j
+    show (fderiv ℝ (fun x : Fin 1 → ℝ => -x) x) (Pi.single j 1) i =
+      (-1 : Matrix (Fin 1) (Fin 1) ℝ) i j
     have hd : HasFDerivAt (fun x : Fin 1 → ℝ => -x) (-(ContinuousLinearMap.id ℝ (Fin 1 → ℝ))) x :=
       (hasFDerivAt_id x).neg
     rw [hd.fderiv]

@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import MathlibExt.Analysis.Calculus.GlobalUnivalence
+public import MathlibExt.Analysis.Calculus.Jacobian
 public import MathlibExt.Analysis.Convex.BrouwerFixedPoint
 
 /-!
@@ -131,7 +131,7 @@ theorem exists_zero_near_of_nondegenerate {n : ℕ} {g : (Fin n → ℝ) → Fin
           M.mulVec (g x - (jacobianMatrix g a).mulVec (x - a)) + M.mulVec (e • x) from by
         rw [← Matrix.mulVec_add, ← Matrix.mulVec_add]]
       rw [hMJ, Matrix.mulVec_smul]
-      abel
+      abel_nf
     rw [hphix_eq]
     have hnorm1 : ‖M.mulVec (g x - (jacobianMatrix g a).mulVec (x - a))‖ ≤
         C * ((1/(4*C')) * r) := by

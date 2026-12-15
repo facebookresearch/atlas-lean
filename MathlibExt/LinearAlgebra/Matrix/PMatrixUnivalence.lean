@@ -194,6 +194,39 @@ theorem IsPMatrix.transpose {n : ℕ} {A : Matrix (Fin n) (Fin n) ℝ} (hA : IsP
   rw [heq, Matrix.det_transpose]
   exact hA ι' f hf
 
+/-- **Changing the signs of matching rows and columns keeps a P-matrix.** If $A$ is a real
+$n \times n$ P-matrix and $s_i = 1$ for $i \in K$, $s_i = -1$ otherwise, then $(s_i s_j A_{ij})$
+is a P-matrix.
+
+Source: D. Gale and H. Nikaido, Math. Ann. 159 (1965) 81–93, proof of Theorem 2 (p. 83). -/
+theorem IsPMatrix.signFlip_conj {n : ℕ} (K : Finset (Fin n)) {A : Matrix (Fin n) (Fin n) ℝ}
+    (hA : IsPMatrix A) :
+    IsPMatrix (Matrix.of (fun i j =>
+      (if i ∈ K then (1:ℝ) else -1) * (if j ∈ K then (1:ℝ) else -1) * A i j)) := by
+  set signVec : Fin n → ℝ := fun i => if i ∈ K then 1 else -1 with hsignVec_def
+  change IsPMatrix (Matrix.of (fun i j => signVec i * signVec j * A i j))
+  intro ι' _ _ f hf
+  have heq : (Matrix.of (fun i j => signVec i * signVec j * A i j)).submatrix f f =
+      Matrix.diagonal (signVec ∘ f) * A.submatrix f f * Matrix.diagonal (signVec ∘ f) := by
+    ext i' j'
+    simp only [Matrix.submatrix_apply, Matrix.of_apply, Matrix.diagonal_mul, Matrix.mul_diagonal,
+      Function.comp_apply]
+    ring
+  rw [heq, Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal]
+  have hsq : (∏ i, (signVec ∘ f) i) * (∏ i, (signVec ∘ f) i) = 1 := by
+    rw [← Finset.prod_mul_distrib]
+    have : ∀ i ∈ (Finset.univ : Finset ι'), (signVec ∘ f) i * (signVec ∘ f) i = 1 := by
+      intro i _
+      simp only [Function.comp_apply, hsignVec_def]
+      split <;> ring
+    rw [Finset.prod_congr rfl this]
+    simp
+  calc (∏ i, (signVec ∘ f) i) * (A.submatrix f f).det * (∏ i, (signVec ∘ f) i)
+      = ((∏ i, (signVec ∘ f) i) * (∏ i, (signVec ∘ f) i)) * (A.submatrix f f).det := by ring
+    _ = 1 * (A.submatrix f f).det := by rw [hsq]
+    _ = (A.submatrix f f).det := by ring
+    _ > 0 := hA ι' f hf
+
 /-- **A P-matrix maps some nonnegative vector to a positive vector.** If $n > 0$ and $A$ is a
 real $n \times n$ P-matrix, there is $x \ge 0$ with $(Ax)_i > 0$ for every $i$.
 
