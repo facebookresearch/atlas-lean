@@ -37,6 +37,9 @@ then there is a partition $\alpha$ with $\operatorname{dist}(\alpha)=\bar p$ whi
 - [Group](../../../GroupTheory/group-basics/group.md)
 - [Action of a monoid or a group on a set](../../../GroupTheory/permutation-groups/group-actions/group-action.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+
+## Proof depends on
+
 - [Orbit of a point under a group action](../../../GroupTheory/permutation-groups/group-actions/orbit.md)
 
 ## Sources
