@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/PebblingCompleteFourOneThreshold.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9b8a8cf3266b38246670414b4009f0d3a9f92bf07f4cd71c851d13787baf73f6", "rationale": "Move the K_4 all-N threshold from WantedExt/Combinatorics/ImpartialPebblingGameWanted.lean with its name, statement, and docstring intact, and prove it by a kernel-checked finite certificate."}
-  ]
-}

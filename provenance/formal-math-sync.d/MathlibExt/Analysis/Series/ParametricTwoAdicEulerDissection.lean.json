@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/Series/ParametricTwoAdicEulerDissection.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c5ce035ae310651feb4a73e6f507ea769ac0fcb0985c69655ff0e1475dbcc9a2", "rationale": "Prove the real case of Vignat and Milgram Proposition 19 (150) by splitting the Euler product into odd and even factors and telescoping summable weighted logarithms for arbitrary real p."}
-  ]
-}

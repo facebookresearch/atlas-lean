@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/Euclidean/ConwayCircle.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2ed1586b701db3b869a03ea4fe6aa6ddedd48171655fddef87b5182376f86730", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "b6fed6bf2b78ecbc94c5ee18ebe3ece77b6c0088f8b4e365132440647315a1e4"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Additive/BoundedSubsetSumsComputations.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c0bd5448726b926212d48a7f9d66987d6faaf4ee750f2eb52a3104c5abd14ae3", "rationale": "Move and prove the Formal-Math-derived statement and docstring of Raj Kumar Mistri’s Theorem 6 from WantedExt/Combinatorics/Additive/BoundedSubsetSumsWanted.lean."}
-  ]
-}

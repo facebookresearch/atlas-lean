@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/NColorCompositionProhibitedRecurrence.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0219933083ea6c28f084a4074ad9e25d3e130da97ff7a5d8ae7fd1af472d2164", "rationale": "Prove ccoProhibitedZ_recurrence (Hopkins and Wang, Proposition 11, p. 12) at its original name and type. Move the statement and the two count definitions from WantedExt/Combinatorics/Enumerative/NColorCompositionsWanted.lean with their original docstrings."}
-  ]
-}

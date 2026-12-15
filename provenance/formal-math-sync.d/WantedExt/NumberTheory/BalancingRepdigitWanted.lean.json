@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/BalancingRepdigitWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e6b63281722538034c9acd1993ec0c0ca237d1a8c88cb2b42ce625fbdd8bb17a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #983). Also: Move the proved `lucasBalancingNum_concatTwoRepdigits` to MathlibExt/NumberTheory/BalancingRepdigit.lean and re-export it here. Also: Move the proved `lucasBalancingNum_repdigitDiff` to MathlibExt/NumberTheory/BalancingRepdigitLucasBalancingNumRepdigitDiff.lean and re-export it here.", "upstream_sha256": "d89994186d6741021ebf2113583676da81fed6ebbfb5d85533a7a63884a094b5"}
-  ]
-}

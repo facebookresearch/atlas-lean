@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/KBoxPaths.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e130759bffb17dd9f2b37f4397554da040fdb0090cb017f1f4720c930dd9778", "rationale": "Move the completed declarations from WantedExt/Combinatorics/Enumerative/KBoxPathsWanted.lean and prove the minimum semilength theorem, preserving the public names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/KBoxPathsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose the size-zero computation for augmented Dyck paths used in the decomposition."}
-  ]
-}

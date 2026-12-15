@@ -19,7 +19,9 @@ public import MathlibExt.Combinatorics.Additive.AtLeastDistinctSumset
 public import MathlibExt.Combinatorics.Additive.NathansonRestrictedSumset
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTerms
+public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsDiasDaSilvaHamidoune
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsAtLeastDistinctSumsetCardGeInt
+public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsPlagneMinNsmulCard
 
 namespace MetaMathlibExt
 
@@ -48,17 +50,6 @@ theorem atLeastDistinctSumset_three_two_zero_one_two :
     atLeastDistinctSumset 3 2 ({0, 1, 2} : Finset ℤ) = {1, 2, 3, 4, 5} := by
   decide
 
-/-- **Dias da Silva–Hamidoune theorem.** Let $p$ be a prime, $A$ a nonempty subset of
-$\mathbb{Z}/p\mathbb{Z}$ with $|A| = k$, and $h$ a natural number with $1 \le h \le k$. Then the
-restricted sumset $h^{\wedge}A$ of sums of $h$ distinct elements of $A$ satisfies
-$|h^{\wedge}A| \ge \min(p,\ hk - h^2 + 1)$.
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 2 (Dias da Silva–Hamidoune theorem) (`integers-2025-A12-thm-2`). -/
-public theorem_wanted dias_da_silva_hamidoune {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p))
-    (hA : A.Nonempty) (h : ℕ) (hh : 1 ≤ h) (hhk : h ≤ A.card) :
-    min p (h * A.card - h ^ 2 + 1) ≤ (restrictedSumset h A).card
-
 /-- **Freiman's $3k - 4$ theorem.** Let $A$ be a finite set of integers with $|A| = k \ge 3$,
 $\min A = 0$ and $\gcd(A) = 1$, and let $b$ be a natural number. If
 $|2A| = 2k - 1 + b \le 3k - 4$, where $2A = \{a + a' : a, a' \in A\}$, then $A$ is contained in
@@ -72,20 +63,6 @@ public theorem_wanted freiman_three_k_sub_four (A : Finset ℤ) (hk : 3 ≤ A.ca
     (hnonneg : ∀ a ∈ A, 0 ≤ a) (hgcd : A.gcd id = 1) (b : ℕ)
     (hcard : (2 • A).card = 2 * A.card - 1 + b) (hb : 2 * A.card - 1 + b ≤ 3 * A.card - 4) :
     ∃ (P : Set ℤ) (l : ℕ), l ≤ A.card + b ∧ P.IsAPOfLength l ∧ (A : Set ℤ) ⊆ P
-
-/-- **Plagne's theorem on the smallest iterated sumsets in cyclic groups.** Let $m$, $k$ and $h$
-be natural numbers with $1 \le k \le m$ and $h \ge 1$. For a subset $A$ of
-$\mathbb{Z}_m = \mathbb{Z}/m\mathbb{Z}$ let $hA = \{a_1 + \dots + a_h : a_1, \dots, a_h \in A\}$
-be its $h$-fold sumset. Then the minimum of $|hA|$ over all $k$-element subsets
-$A \subseteq \mathbb{Z}_m$ is
-$$\min\{(h \lceil k/d \rceil - h + 1)\, d : d \text{ a positive divisor of } m\}.$$
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 6 (Plagne) (`integers-2025-A12-thm-6`). -/
-public theorem_wanted plagne_min_nsmul_card (m k h : ℕ) (hk : 1 ≤ k) (hkm : k ≤ m)
-    (hh : 1 ≤ h) :
-    sInf ((fun A : Finset (ZMod m) => (h • A).card) '' {A | A.card = k}) =
-      sInf ((fun d => (h * ((k + d - 1) / d) - h + 1) * d) '' (m.divisors : Set ℕ))
 
 /-- **Sharp lower bound for sums with at least $r$ distinct terms modulo a prime.** Let $p$ be a
 prime, and for natural numbers $h, r$ and a finite set $A \subseteq \mathbb{Z}/p\mathbb{Z}$ write

@@ -17,6 +17,7 @@ orbits?
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.Dynamics.ProjectiveSpaceSelfMapLift
 public import Mathlib.Analysis.CStarAlgebra.Classes
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 public import Mathlib.Analysis.Complex.Polynomial.Basic
@@ -33,7 +34,7 @@ namespace MathlibExt.Dynamics.RepellingPeriodicPointsProjectiveSpaceAMR119Proble
 /-!
 Source: G. Buzzard, J. E. Fornæss, E. A. Gavosto, S. G. Krantz (eds.), The Several Complex Variables
 Problem List, arXiv:math/9509202 (1995), Problem 68. UnsolvedMath record UM-00800269
-(`AMR-119-0065`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AMR-119-0065`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 A holomorphic self-map of `ℙᵏ` of degree `d` is given by a homogeneous lift `P` of degree `d`
 without common zeros other than `0`; `[x]` is periodic when `Pⁿ(x) = c x` with `c ≠ 0`, and it is
@@ -45,18 +46,6 @@ neither the maps nor how points of indeterminacy are treated.
 -/
 
 open Polynomial
-
-/-- The polynomial map `ℂᵏ⁺¹ → ℂᵏ⁺¹` given by a tuple `P` of polynomials (the `ℙᵏ` version of
-`OpenConjectures.Analysis.SCVProjectivePlaneRepellingFixedPoint.liftMap`). -/
-noncomputable def liftMap {k : ℕ} (P : Fin (k + 1) → MvPolynomial (Fin (k + 1)) ℂ)
-    (x : Fin (k + 1) → ℂ) : Fin (k + 1) → ℂ :=
-  fun i => MvPolynomial.eval x (P i)
-
-/-- `P` is a homogeneous lift of degree `d` of a holomorphic self-map of `ℙᵏ`: its components are
-homogeneous of degree `d` and have no common zero other than `0`. -/
-def IsHolomorphicSelfMapLift {k : ℕ} (P : Fin (k + 1) → MvPolynomial (Fin (k + 1)) ℂ) (d : ℕ) :
-    Prop :=
-  (∀ i, (P i).IsHomogeneous d) ∧ ∀ x : Fin (k + 1) → ℂ, liftMap P x = 0 → x = 0
 
 /-- The map of `ℙᵏ` with lift `P` of degree `d` has a repelling periodic point: for some `n ≥ 1`
 and `x ≠ 0`, `Pⁿ(x) = c x` with `c ≠ 0` (so `[x]` has period dividing `n`), and every eigenvalue of

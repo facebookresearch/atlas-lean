@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/SDiophantineTuples.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42053c2b9186a95e7f27a9e4e6b3b5010ca48f8ef4d7ec8c72db69f602243f2b", "rationale": "Move the statement and docstring of Ziegler, INTEGERS 25 (2025), Article A92, Lemma 7 from WantedExt/NumberTheory/PQDiophantineTuplesWanted.lean and prove it, preserving its name. Move the tuple predicate that it uses without changing its definition or docstring. Also: Prove the Case III bounds and move the unchanged statement and docstring here from the Wanted module, reusing the private two-prime factorization."}
-  ]
-}

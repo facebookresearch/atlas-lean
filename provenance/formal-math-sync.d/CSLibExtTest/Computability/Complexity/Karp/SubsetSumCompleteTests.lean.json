@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExtTest/Computability/Complexity/Karp/SubsetSumCompleteTests.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "62958a9474dbfe589a3e17b092c44afe9718c99787c87ed7d21671143d5f913b", "rationale": "Instantiate the implications from binary SUBSET-SUM membership in P to NP being contained in P and to P = NP.", "upstream_sha256": "cab33fe18a633c97094f34beb895f41b5e98a425154c9fd501e7bc5c2dcc2e0d"}
-  ]
-}

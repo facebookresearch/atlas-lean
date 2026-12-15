@@ -10041,7 +10041,7 @@ private theorem Dfn_lintegral_le_v2 (n : ℕ) (hn : 0 < n) {p : ENNReal} (hp1 : 
         p.toReal) * C)
         * ((∑ i, ∑ j, secondPartialModulus n φ i j ‖y‖) * (R + ‖y‖) ^ n * ‖y‖ ^ (2 * p.toReal))) :=
           by
-  -- `hSub` glue (coordinator): domination + modulus monotonicity.
+  -- `hSub` glue: domination + modulus monotonicity.
   have hSub : ∀ (n' : ℕ) {φ' : EuclideanSpace ℝ (Fin n') → ℝ} (i j : Fin n'),
       Continuous (secondPartialFn n' φ' i j) → HasCompactSupport (secondPartialFn n' φ' i j) →
       (∀ (x z : EuclideanSpace ℝ (Fin n')), |secondPartialFn n' φ' i j (x - z) - secondPartialFn n'

@@ -1,0 +1,523 @@
+#!/usr/bin/env python3
+"""Pick ATLAS work: what waits on you first, then a review if you may give one, then a free task.
+
+    python3 scripts/graph/next_task.py [--json] [-n N] [--mine] [--login LOGIN] [--type TYPE] [--domain AREA]...
+                                       [--active-review PR] [--data DIR_OR_URL] [--allow-stale]
+
+docs/contributing/picking-work.md says how to pick and claim; docs/infra/work-in-progress.md describes the
+in-progress list and its stages. The picker downloads tasks.json.gz (the job list) and in-progress.json.gz (the work
+under way) from the release `work-data`, with no token, trying a failed download once more; --data reads them from a
+folder or another address. It prints both files' ages, warns when the in-progress list is more than an hour old
+or still being built, and refuses new work past six hours unless --allow-stale. It writes nothing.
+
+1. What waits on you: the open pull requests whose `waiting_on` holds your login (--login, else the token's).
+   --mine prints only these.
+2. Reviews, for an account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
+   `public_repo` scope of a classic or OAuth token (other tokens cannot show one): awaiting-review pull requests you
+   did not open, oldest first. Not with --active-review PR (the review you hold) or another --type than all.
+3. Free tasks: claimed by no open pull request (a draft with no push for 7 days claims nothing) and by none merged
+   since tasks.json's commit; by area weight (graph/priorities.json; load_priorities and priority below), statements
+   before proofs, then tasks.json's order. Toward one graph task in four, the picker replays every claiming pull
+   request of the list, oldest first, from a balance of 0: +1 for a formalization claim, -3 for a graph one, each
+   step bounded to +/-45; graph when the balance is at least 0. It takes one of the first TOP (or -n) free tasks of
+   that kind at random, and lists -n alternatives after it.
+4. With a token, one GitHub search for the chosen task among the open pull requests updated since the list's
+   `indexed_through`; if one of them claims it on a `Tasks:` or `Nodes:` line, the task is dropped and another one
+   of the first few is chosen.
+
+--type statement, proof, formalization or graph picks that kind, for work you were assigned; author skips step 2;
+all is the default. --domain narrows step 3 to node ids at or under an area. The token comes from
+ATLAS_GITHUB_LOGIN (that gh account's token, and no other; GH_TOKEN and GITHUB_TOKEN are then ignored, with a
+note), else GH_TOKEN or GITHUB_TOKEN. It goes only to api.github.com; a redirect elsewhere drops it. Standard library
+only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import math
+import os
+import random
+import re
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+REPOSITORY = "facebookresearch/atlas-lean"
+API = "https://api.github.com"
+RELEASE = f"https://github.com/{REPOSITORY}/releases/download/work-data/"
+TASKS_SCHEMA = "atlas-work-tasks/v1"
+PROGRESS_SCHEMA = "atlas-in-progress/v1"
+PRIORITIES_SCHEMA = "atlas-task-priorities/v1"
+STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
+          "ongoing-review", "awaiting-review")
+TOP = 5
+STALE, REFUSE = timedelta(hours=1), timedelta(hours=6)  # in-progress list ages that warn, and that stop new-work picks
+LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}")
+# As the in-progress list reads them: a claim line in linear time, in a body's first BODY_MAX characters only.
+CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):([^\n]*)$", re.MULTILINE)
+BODY_MAX = 65536
+HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+# The feedback balance toward one graph task in four (step 3).
+FORMALIZATION_UNIT, GRAPH_UNIT, FEEDBACK_BOUND = 1, 3, 45
+
+
+def wiki_folder(root: Path) -> str:
+    """The wiki's folder of the checkout at *root*: graph when it has graph/roadmap, else blueprint, as
+    scripts/graph/graph_folder.py decides."""
+    return "graph" if (root / "graph" / "roadmap").is_dir() else "blueprint"
+
+
+CHECKOUT = Path(__file__).resolve().parents[2]
+VAULT = wiki_folder(CHECKOUT)
+PRIORITIES = CHECKOUT / VAULT / "priorities.json"
+RNG = random.SystemRandom()
+
+
+class Failure(Exception):
+    """Why the picker stops."""
+
+
+class SameOriginRedirects(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect, without the token when it leads away from the GitHub API."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None and urllib.parse.urlsplit(newurl)[:2] != urllib.parse.urlsplit(API)[:2]:
+            new.remove_header("Authorization")
+        return new
+
+
+OPENER = urllib.request.build_opener(SameOriginRedirects)
+
+
+def request(url: str, token: str | None = None, data: bytes | None = None, received: dict | None = None) -> bytes:
+    """The body *url* answers with; only a request to the GitHub API carries *token*. *received*, when given, gets the
+    answer's headers by their names in lower case."""
+    headers = {"User-Agent": "atlas-next-task"}
+    if url.startswith(API + "/"):
+        headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    try:
+        with OPENER.open(urllib.request.Request(url, data=data, headers=headers), timeout=60) as answer:
+            if received is not None:
+                received.update((name.lower(), value) for name, value in answer.headers.items())
+            return answer.read()
+    except urllib.error.HTTPError as error:
+        if error.code in (403, 429) and error.headers.get("X-RateLimit-Remaining") == "0":
+            raise Failure("GitHub's API limit is used up") from None
+        raise Failure(f"{url.split('?')[0]}: HTTP {error.code}") from None
+    except OSError as error:
+        raise Failure(f"{url.split('?')[0]}: {getattr(error, 'reason', None) or error}") from None
+
+
+def fetch(source: str, name: str) -> object:
+    """The JSON file *name* (gzipped or not) in the folder or at the address *source*, tried twice."""
+    url = re.match(r"https?://", source) is not None
+    where = source.rstrip("/") + "/" + name if url else os.path.join(source, name)
+    for attempt in (1, 2):
+        try:
+            data = request(where) if url else Path(where).read_bytes()
+            return json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
+        except (Failure, OSError, ValueError, EOFError) as error:
+            if attempt == 2:
+                raise Failure(f"{where}: {error}") from None
+            time.sleep(0 if not url else 2)
+
+
+def load_data(source: str) -> tuple[dict, dict]:
+    """tasks.json and in-progress.json, with the shapes the picker reads; anything else stops it."""
+    tasks, progress = fetch(source, "tasks.json.gz"), fetch(source, "in-progress.json.gz")
+    try:
+        if tasks["schema"] != TASKS_SCHEMA or progress["schema"] != PROGRESS_SCHEMA:
+            raise ValueError
+        for task in tasks["tasks"]:
+            if not (re.fullmatch(r"af_[0-9a-f]{24}", task["id"]) and isinstance(task["node"], str)
+                    and task["phase"] in ("statement", "proof") and isinstance(task["lean"], list)):
+                raise ValueError
+        if not all(isinstance(node["id"], str) for node in tasks["nodes"]):
+            raise ValueError
+        for row in progress["rows"] + progress["merged"]:
+            if type(row["pr"]) is not int or not all(isinstance(i, str) for claims in (row["claims"],
+                                                                                        row.get("legacy", {}))
+                                                     for ids in claims.values() for i in ids):
+                raise ValueError
+        for row in progress["rows"]:
+            if row["stage"] not in STAGES or not isinstance(row["waiting_on"], list) \
+                    or not isinstance(row["head"], str):
+                raise ValueError
+        moment(progress["indexed_through"]), moment(tasks["built_at"])
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise Failure(f"{source} does not hold a job list ({TASKS_SCHEMA}) and an in-progress list "
+                      f"({PROGRESS_SCHEMA})") from None
+    return tasks, progress
+
+
+def moment(text: str) -> datetime:
+    when = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    if when.tzinfo is None:
+        raise ValueError(text)
+    return when
+
+
+def weight(value: object) -> bool:
+    """Whether *value* can be a priority: a positive number, neither infinite nor a boolean."""
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < math.inf
+
+
+def area_name(text: str) -> bool:
+    """Whether *text* names an area: a node id or the start of one that ends before a slash, each part nonempty and
+    without spaces around it. priorities.json and --domain name areas so."""
+    return all(part != "" and part.strip() == part for part in text.split("/"))
+
+
+def load_priorities(source: str | os.PathLike) -> dict:
+    """graph/priorities.json from a URL or a file, checked: its schema, an optional `about`, the `default` priority
+    and the `weights`, each a positive number for an area (see area_name). A key given twice is refused."""
+    source = os.fspath(source)
+
+    def unique(pairs: list) -> dict:
+        if len({key for key, _ in pairs}) != len(pairs):
+            raise ValueError("a key is given twice")
+        return dict(pairs)
+
+    def not_json(constant: str) -> float:
+        raise ValueError(f"{constant} is not JSON")
+    try:
+        data = request(source) if re.match(r"https?://", source) else Path(source).read_bytes()
+        priorities = json.loads(data, object_pairs_hook=unique, parse_constant=not_json)
+    except OSError as error:
+        raise Failure(f"{source}: {error.strerror or error}") from None
+    except ValueError as error:
+        raise Failure(f"{source} is not JSON with each key once: {error}") from None
+    if not isinstance(priorities, dict) or priorities.get("schema") != PRIORITIES_SCHEMA:
+        raise Failure(f"{source} is not a list of priorities ({PRIORITIES_SCHEMA})")
+    if set(priorities) - {"schema", "about", "default", "weights"} or not isinstance(priorities.get("about", ""), str):
+        raise Failure(f"{source} has a key it should not, or an about that is not a text")
+    if not weight(priorities.get("default")) or not isinstance(priorities.get("weights"), dict):
+        raise Failure(f"{source}: its default is not a positive number, or its weights are not an object")
+    for key, value in priorities["weights"].items():
+        if not area_name(key) or not weight(value):
+            raise Failure(f"{source}: {key!r} is not an area with a positive weight")
+    return priorities
+
+
+def priority(item: dict, priorities: dict | None) -> int | float:
+    """A task's priority: the weight *priorities* gives its node id, or else the longest start of it that ends
+    before a slash and has one, or else their default; 1 without priorities."""
+    if priorities is None:
+        return 1
+    parts = str(item.get("node_id") or "").split("/")
+    for end in range(len(parts), 0, -1):
+        found = priorities["weights"].get("/".join(parts[:end]))
+        if found is not None:
+            return found
+    return priorities["default"]
+
+
+def within(node_id: str, domains: list[str]) -> bool:
+    """Whether *node_id* is one of *domains* or under one, compared without regard to case."""
+    parts = node_id.casefold().split("/")
+    return not domains or any(parts[:len(names)] == names for names in (name.casefold().split("/") for name in domains))
+
+
+def gh_token(user: str) -> str | None:
+    """The token gh keeps for *user* on github.com (a gh that keeps several accounts), if it has one."""
+    try:
+        done = subprocess.run(["gh", "auth", "token", "--hostname", "github.com", "--user", user],
+                              stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=10, check=True)
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return None
+    token = done.stdout.strip()
+    return token if re.fullmatch(r"[A-Za-z0-9_]+", token) else None
+
+
+def github_token() -> tuple[str | None, str | None, list[str]]:
+    """The token, the account ATLAS_GITHUB_LOGIN names (None without it) and the notes to print."""
+    named = os.environ.get("ATLAS_GITHUB_LOGIN")
+    if named:
+        if not LOGIN.fullmatch(named):
+            raise Failure("ATLAS_GITHUB_LOGIN is not a GitHub login")
+        token = gh_token(named)
+        if not token:
+            raise Failure(f"gh gave no token for ATLAS_GITHUB_LOGIN={named} (it needs gh 2.40 or later, signed in to "
+                          "that account); no other account is used")
+        ignored = [name for name in ("GH_TOKEN", "GITHUB_TOKEN") if os.environ.get(name)]
+        verb = "is" if len(ignored) == 1 else "are"
+        notes = [f"ATLAS_GITHUB_LOGIN is set, so {' and '.join(ignored)} {verb} not used"] if ignored else []
+        return token, named, notes
+    return os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN"), None, []
+
+
+def viewer(token: str, named: str | None) -> tuple[str | None, str | None]:
+    """The token's login, and why it may not take review turns (None when it may): one GraphQL query that reads its
+    permission on upstream ATLAS, and the scopes GitHub lists for it. Nothing is written to find out."""
+    owner, name = REPOSITORY.split("/")
+    query = ("query($owner: String!, $name: String!) { viewer { login } "
+             "repository(owner: $owner, name: $name) { nameWithOwner viewerPermission } }")
+    headers: dict[str, str] = {}
+    try:
+        answer = json.loads(request(f"{API}/graphql", token, json.dumps(
+            {"query": query, "variables": {"owner": owner, "name": name}}).encode(), headers))
+        data = answer["data"]
+        login, repo = data["viewer"]["login"], data["repository"]
+    except Failure as failure:
+        return None, f"the account could not be read ({failure})"
+    except (ValueError, KeyError, TypeError):
+        return None, "GitHub did not say whose token this is"
+    if not isinstance(login, str) or not LOGIN.fullmatch(login):
+        return None, "GitHub did not say whose token this is"
+    if named and login.casefold() != named.casefold():
+        raise Failure(f"the token of ATLAS_GITHUB_LOGIN={named} belongs to {login}")
+    scopes = {scope.strip() for scope in headers.get("x-oauth-scopes", "").split(",")}
+    if not isinstance(repo, dict) or repo.get("nameWithOwner") != REPOSITORY \
+            or repo.get("viewerPermission") not in ("WRITE", "MAINTAIN", "ADMIN"):
+        return login, "GitHub shows no write access to upstream ATLAS for this account"
+    if not scopes & {"repo", "public_repo"}:
+        return login, "the token shows no repo or public_repo scope (only classic and OAuth tokens can)"
+    return login, None
+
+
+def pr_url(number: int) -> str:
+    return f"https://github.com/{REPOSITORY}/pull/{number}"
+
+
+def waiting(progress: dict, login: str) -> list[dict]:
+    """Step 1: the open pull requests that wait on *login*, oldest first."""
+    rows = [row for row in progress["rows"] if row["stage"] != "in-work"
+            and login.casefold() in (name.casefold() for name in row["waiting_on"])]
+    return [{"phase": "mine", "number": row["pr"], "stage": row["stage"], "head": row["head"], "url": pr_url(row["pr"]),
+             "role": "author" if (row.get("author") or "").casefold() == login.casefold() else "reviewer"}
+            for row in sorted(rows, key=lambda row: (row["since"], row["pr"]))]
+
+
+def reviews(progress: dict, logins: set[str], count: int) -> list[dict]:
+    """Step 2: awaiting-review pull requests none of *logins* opened, oldest first."""
+    rows = [row for row in progress["rows"] if row["stage"] == "awaiting-review"
+            and (row.get("author") or "").casefold() not in logins]
+    return [{"phase": "review", "number": row["pr"], "head": row["head"], "url": pr_url(row["pr"]),
+             "since": row["since"]} for row in sorted(rows, key=lambda row: (row["created"], row["pr"]))][:count]
+
+
+def claimed(progress: dict) -> tuple[set[str], list[tuple[datetime, int, bool]]]:
+    """The ids that live claims hold (open rows whose claims have not lapsed, and the rows merged since tasks.json's
+    commit), and the claiming pull requests, as (created, number, graph)."""
+    ids: set[str] = set()
+    recent = []
+    for row in progress["rows"] + progress["merged"]:
+        if row.get("lapsed"):
+            continue
+        claims = {kind: list(row["claims"][kind]) + list(row.get("legacy", {}).get(kind, [])) for kind in row["claims"]}
+        ids.update(claims["tasks"] + claims["nodes"])
+        if claims["tasks"] or claims["nodes"]:
+            recent.append((moment(row["created"]), row["pr"], bool(claims["nodes"])))
+    return ids, recent
+
+
+def balance(recent: list[tuple[datetime, int, bool]]) -> int:
+    value = 0
+    for _, _, graph in sorted(recent):
+        value = max(-FEEDBACK_BOUND, min(FEEDBACK_BOUND, value - GRAPH_UNIT if graph else value + FORMALIZATION_UNIT))
+    return value
+
+
+def allocate(value: int, formalization_free: bool, graph_free: bool) -> dict:
+    """Toward one graph task in four: graph when the balance is at least 0, unless that pool is empty."""
+    preferred = "graph" if value >= 0 else "formalization"
+    other = "formalization" if preferred == "graph" else "graph"
+    available = {"formalization": formalization_free, "graph": graph_free}
+    chosen = preferred if available[preferred] else other if available[other] else None
+    return {"graph_share": {"numerator": 1, "denominator": 4},
+            "feedback": {"balance": value, "bound": FEEDBACK_BOUND, "formalization_unit": FORMALIZATION_UNIT,
+                         "graph_unit": -GRAPH_UNIT},
+            "preferred_type": preferred, "next_type": chosen,
+            "reason": "share" if chosen == preferred else f"{preferred}_pool_empty" if chosen else "no_free_tasks"}
+
+
+def claim_ids(body: object) -> set[str]:
+    """The items of the `Tasks:` and `Nodes:` lines of a body, outside HTML comments, read as the in-progress list
+    reads them."""
+    found: set[str] = set()
+    text = body[:BODY_MAX].replace("\r\n", "\n").replace("\r", "\n") if isinstance(body, str) else ""
+    for kind, value in CLAIM_LINE.findall(HTML_COMMENT.sub("", text)):
+        value = value.strip()
+        if kind == "Tasks":
+            found.update(item.strip("`") for item in re.split(r"[\s,]+", value))
+        else:
+            found.add(value.strip("`").strip())
+            found.update(item.strip().removeprefix("`").removesuffix("`").strip() for item in value.split(","))
+    return found
+
+
+def search(token: str, task: str, since: str) -> str:
+    """Step 4: one GitHub search for *task* among the open pull requests updated since *since*: "claimed" when a
+    result names it on a `Tasks:` or `Nodes:` line, "free" when none does, else why the search failed."""
+    query = f'repo:{REPOSITORY} is:pr is:open updated:>={since} "{task}"'
+    try:
+        answer = json.loads(request(f"{API}/search/issues?" + urllib.parse.urlencode({"q": query, "per_page": 100}),
+                                    token))
+        found = set().union(*(claim_ids(item.get("body")) for item in answer["items"]))
+    except Failure as failure:
+        return f"failed: {failure}"
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return "failed: GitHub's search did not answer as expected"
+    return "claimed" if task in found else "free"
+
+
+def shown(value: object) -> str:
+    """*value* as text that cannot steer a terminal."""
+    return "".join(c if c.isprintable() else c.encode("unicode_escape").decode("ascii") for c in str(value))
+
+
+def positive(text: str) -> int:
+    if not text.isdigit() or int(text) < 1:
+        raise argparse.ArgumentTypeError("expected a positive whole number")
+    return int(text)
+
+
+def domain(text: str) -> str:
+    if not area_name(text):
+        raise argparse.ArgumentTypeError("expected a node id or the start of one, such as Biology")
+    return text
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("-n", "--count", type=positive, default=5,
+                        help="how many alternatives for one task or review (default 5)")
+    parser.add_argument("--json", action="store_true", help="print JSON for agents")
+    parser.add_argument("--mine", action="store_true", help="only list the pull requests waiting on you")
+    parser.add_argument("--login", type=lambda t: t if LOGIN.fullmatch(t) else parser.error("--login: not a login"),
+                        help="your GitHub login, for step 1 (default the token's account)")
+    parser.add_argument("--type", choices=("statement", "proof", "formalization", "graph", "author", "all"),
+                        default="all", help="the kind of work you were assigned (default all)")
+    parser.add_argument("--domain", action="append", type=domain, default=[], metavar="AREA",
+                        help="authoring under this node id or area only, such as Biology; repeat for several")
+    parser.add_argument("--active-review", type=positive, metavar="PR",
+                        help="the review you hold: no review turn while you wait on it")
+    parser.add_argument("--data", metavar="DIR_OR_URL", default=RELEASE,
+                        help="where tasks.json.gz and in-progress.json.gz are (default the release work-data)")
+    parser.add_argument("--allow-stale", action="store_true",
+                        help="pick new work even from an in-progress list more than six hours old")
+    args = parser.parse_args(argv)
+    now = datetime.now(timezone.utc)
+    notes: list[str] = []
+    try:
+        token, named, notes = github_token()
+        login, refusal = viewer(token, named) if token else (None, "no token")
+        tasks, progress = load_data(args.data)
+        priorities = load_priorities(PRIORITIES) if PRIORITIES.is_file() else None
+    except Failure as failure:
+        print(f"error: {shown(failure)}", file=sys.stderr)
+        return 1
+    age = {"tasks": now - moment(tasks["built_at"]), "progress": now - moment(progress["indexed_through"])}
+    minutes = {name: int(value.total_seconds() // 60) for name, value in age.items()}
+    notes.append(f"tasks.json is {minutes['tasks']} min old (commit {tasks['commit'][:12]}); in-progress.json is "
+                 f"{minutes['progress']} min old")
+    if age["progress"] > STALE:
+        notes.append("the in-progress list is more than an hour old: claims made since may be missing")
+    if progress.get("cursor") is not None:
+        notes.append("the in-progress list is still being built (a full pass is under way): claims may be missing")
+    if progress["tasks_commit"] != tasks["commit"]:
+        notes.append("the in-progress list was computed against another tasks.json commit; it is catching up")
+    me = args.login or login
+    report: dict = {"viewer_login": login, "data": {
+        "source": args.data, "commit": tasks["commit"], "commit_date": tasks["commit_date"],
+        "built_at": tasks["built_at"], "indexed_through": progress["indexed_through"],
+        "tasks_age_minutes": minutes["tasks"], "in_progress_age_minutes": minutes["progress"]}}
+    mine = waiting(progress, me) if me else []
+    if not me:
+        notes.append("no login (pass --login or a token), so the pull requests waiting on you are not listed")
+    unassigned = args.type in ("all", "author")
+    if args.mine or (mine and unassigned):
+        report.update(allocation={"next_type": "mine" if mine else None, "reason": "waiting_on_you"}, next=mine)
+    elif args.type == "all" and args.active_review is None and refusal is None and (
+            found := reviews(progress, {me.casefold(), login.casefold()}, args.count)):
+        report.update(allocation={"next_type": "review", "reason": "review_first"}, next=found)
+    elif age["progress"] > REFUSE and not args.allow_stale:
+        for note in notes:
+            print(f"note: {shown(note)}", file=sys.stderr)
+        print("error: the in-progress list is more than six hours old, so its claims cannot be trusted for new work; "
+              "try again later, or pass --allow-stale", file=sys.stderr)
+        return 1
+    else:
+        if args.type == "all" and args.active_review is None:
+            notes.append(f"review-first: {refusal}" if refusal else "review-first: no awaiting-review pull request "
+                         "on the in-progress list that you did not open")
+        held, recent = claimed(progress)
+        kinds = {"statement": ("statement",), "proof": ("proof",), "formalization": ("statement", "proof")}
+        formal = sorted((dict(task, node_id=task["node"]) for task in tasks["tasks"]
+                         if task["id"] not in held and within(task["node"], args.domain)
+                         and task["phase"] in kinds.get(args.type, ("statement", "proof"))),
+                        key=lambda t: (-priority(t, priorities), t["phase"] != "statement"))
+        graph = sorted((dict(node, node_id=node["id"]) for node in tasks["nodes"]
+                        if node["id"] not in held and within(node["id"], args.domain)),
+                       key=lambda node: -priority(node, priorities))
+        if unassigned:
+            allocation = allocate(balance(recent), bool(formal), bool(graph))
+        else:
+            kind = "graph" if args.type == "graph" else "formalization"
+            allocation = {"next_type": kind if (graph if kind == "graph" else formal) else None,
+                          "reason": "assigned"}
+        pool = graph if allocation["next_type"] == "graph" else formal if allocation["next_type"] else []
+        ids = [row["node_id"] if allocation["next_type"] == "graph" else row["id"] for row in pool]
+        top = ids[:max(args.count, TOP)]
+        RNG.shuffle(top)
+        chosen = top + [i for i in ids if i not in top]
+        report["check"] = {"task": chosen[0] if chosen else None,
+                           "status": search(token, chosen[0], progress["indexed_through"]) if token and chosen
+                           else "no token" if chosen else "nothing to check"}
+        if report["check"]["status"] == "claimed":
+            chosen = chosen[1:]
+        chosen = chosen[:args.count]
+        by_id = {row["node_id"] if allocation["next_type"] == "graph" else row["id"]: row for row in pool}
+        rows = []
+        for item in chosen:
+            row = by_id[item]
+            common = {"node_id": row["node_id"], "article_path": f"{VAULT}/roadmap/{row['node_id']}.md",
+                      "priority": priority(row, priorities)}
+            if allocation["next_type"] == "graph":
+                rows.append({"phase": "graph", "claim_target": row["node_id"], **common})
+            else:
+                rows.append({"phase": row["phase"], "article_id": row["id"], "claim_target": row["id"],
+                             "lean_targets": [{"declaration": name} for name in row["lean"]], **common})
+        report.update(allocation=allocation, next=rows)
+    for note in notes:
+        print(f"note: {shown(note)}", file=sys.stderr)
+    if args.json:
+        print(json.dumps(report, indent=2))  # ASCII only: nothing downloaded reaches the terminal unescaped
+        return 0
+    kind = report["allocation"]["next_type"]
+    if kind in ("mine", None) and (args.mine or kind == "mine"):
+        print("Waiting on you:" if report["next"] else "Nothing waits on you.")
+        for row in report["next"]:
+            print(f"  #{row['number']} {row['stage']} ({row['role']}) {row['url']}")
+    elif kind == "review":
+        print(f"Next: review as {shown(login)}. Check and claim one with atlas-review-pr:")
+        for row in report["next"]:
+            print(f"  #{row['number']} awaiting review since {row['since']} {row['url']}")
+    elif kind is None:
+        print("No free task.")
+    else:
+        print(f"Next: {kind} ({report['allocation']['reason']}; search: {shown(report['check']['status'])}).")
+        for row in report["next"]:
+            print(f"  {row['phase']}: {shown(row['claim_target'])}  node {shown(row['node_id'])}  priority "
+                  f"{row['priority']}")
+        anchor = "graph-tasks" if kind == "graph" else "claim-the-work-you-start"
+        print(f"Claim the first with a draft pull request naming its claim_target on a "
+              f"{'Nodes:' if kind == 'graph' else 'Tasks:'} line (docs/contributing/picking-work.md#{anchor}).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

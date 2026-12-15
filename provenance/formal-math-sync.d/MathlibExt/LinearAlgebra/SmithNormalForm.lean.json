@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/LinearAlgebra/SmithNormalForm.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "7b4a9af55c3fa2b0094ab556fe00e4d5d4baf01521d24ad00756759a488fc263", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #991). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "5ac5f400c268a6901a7e81840cc6f55118e278f44beee798e690fa7c1e2cbf36"}
-  ]
-}

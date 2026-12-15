@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Algebra/IntegerGroupDeterminantsC4SqOddMemIntegerGroupDeterminantsC4Sq.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f53e1db4d93bfef9cb4a3e4fbf33a8a5c5d17f2e7f5c6dbafef666e757c3e30e", "rationale": "Moved `c4SqExceptionalSet` from WantedExt/Algebra/IntegerGroupDeterminantsC4SqWanted.lean when `odd_mem_integerGroupDeterminants_c4Sq` was proved, preserving their names, definitions and statements."}
-  ]
-}

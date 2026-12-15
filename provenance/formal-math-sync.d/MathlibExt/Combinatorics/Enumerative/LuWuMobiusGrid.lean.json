@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/LuWuMobiusGrid.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8f9cd1f3fefb995569a4abfe76ea8816177973f8bd0cd9858d4a51a4b3a0fb08", "rationale": "Moved from WantedExt/Combinatorics/Enumerative/LuWuMobiusGridWanted.lean (retired row) when its wanted statement was proved: same declaration names, statements and docstrings, narrower Mathlib imports instead of Batteries.Util.ProofWanted, the source comment carried into the module docstring, and the proof. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
