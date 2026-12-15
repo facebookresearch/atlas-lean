@@ -40,12 +40,17 @@ variable {C : Type uC} [Category.{vC} C] [Preadditive C] [HasBinaryBiproducts C]
   (H : C ⥤ D) [H.Additive]
   {F G K : HomologicalComplex C c} (φ : F ⟶ G) (q : homotopyCofiber φ ⟶ K)
 
-/-- Let H:C → D be additive, where C and D are preadditive with binary
-biproducts, and let c have decidable differential relation.
-For φ:F → G and q:Cofib(φ) → K, write
-ε:H(Cofib(φ)) ≅ Cofib(H(φ)) and q′=H(q)∘ε⁻¹.
-If c.Rel(j,i), the shifted-source inclusions satisfy
-q′ⱼ ∘ inl_{Hφ}(i,j) = H(qⱼ ∘ inl_φ(i,j)). -/
+/-- **Shifted-source coordinate under an additive functor.** Let $T:\mathcal C\to\mathcal D$ be an
+additive functor between preadditive categories with binary biproducts, and let $c$ have
+decidable differential relation. For complex maps $\varphi:F\to G$ and
+$q:\operatorname{Cofib}(\varphi)\to K$, write
+$\varepsilon:T(\operatorname{Cofib}(\varphi))\cong\operatorname{Cofib}(T\varphi)$ and
+$q'=T(q)\circ\varepsilon^{-1}$. If the shape permits $j\to i$, write
+$v_{ij}:F_i\to\operatorname{Cofib}(\varphi)_j$ and
+$v'_{ij}:T(F_i)\to\operatorname{Cofib}(T\varphi)_j$ for the shifted-source inclusions. Then
+$q'_j\circ v'_{ij}=T(q_j\circ v_{ij})$.
+
+Source: derived here. -/
 @[reassoc]
 theorem inlX_mapHomologicalComplexObjIso_inv_comp (i j : ι) (hji : c.Rel j i) :
     inlX ((H.mapHomologicalComplex c).map φ) i j hji ≫
@@ -55,12 +60,15 @@ theorem inlX_mapHomologicalComplexObjIso_inv_comp (i j : ι) (hji : c.Rel j i) :
       (mapHomologicalComplexObjXIso φ H j).inv ≫ H.map (q.f j) = _
   rw [inlX_mapHomologicalComplexObjXIso_inv_assoc, H.map_comp]
 
-/-- Let H:C → D be additive between preadditive categories with binary
-biproducts, and let c have decidable differential relation.
-For φ:F → G and q:Cofib(φ) → K, put
-q′=H(q)∘ε⁻¹ using ε:H(Cofib(φ)) ≅ Cofib(H(φ)).
-The target components satisfy, in every degree i,
-q′ᵢ ∘ inr_{Hφ}(i) = H(qᵢ ∘ inr_φ(i)). -/
+/-- **Target coordinate under an additive functor.** Let $T:\mathcal C\to\mathcal D$ be an additive
+functor between preadditive categories with binary biproducts, and let $c$ have decidable
+differential relation. For complex maps $\varphi:F\to G$ and $q:\operatorname{Cofib}(\varphi)\to
+K$, write $\varepsilon:T(\operatorname{Cofib}(\varphi))\cong\operatorname{Cofib}(T\varphi)$ and
+$q'=T(q)\circ\varepsilon^{-1}$. If $u_i:G_i\to\operatorname{Cofib}(\varphi)_i$ and
+$u'_i:T(G_i)\to\operatorname{Cofib}(T\varphi)_i$ are the target inclusions, then $q'_i\circ
+u'_i=T(q_i\circ u_i)$ in every degree $i$.
+
+Source: derived here. -/
 @[reassoc]
 theorem inrX_mapHomologicalComplexObjIso_inv_comp (i : ι) :
     inrX ((H.mapHomologicalComplex c).map φ) i ≫

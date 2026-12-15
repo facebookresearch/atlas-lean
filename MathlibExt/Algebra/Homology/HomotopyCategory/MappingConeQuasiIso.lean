@@ -44,13 +44,14 @@ variable {C : Type u} [Category.{v} C] [Preadditive C] [HasBinaryBiproducts C]
 variable {K₁ L₁ K₂ L₂ : CochainComplex C ℤ}
 variable {φ₁ : K₁ ⟶ L₁} {φ₂ : K₂ ⟶ L₂} {a : K₁ ⟶ K₂} {b : L₁ ⟶ L₂}
 
-/-- Let `C` be preadditive with binary biproducts, and let
-`φ₁ : K₁ → L₁`, `φ₂ : K₂ → L₂` be integer cochain maps.
-For `a : K₁ → K₂`, `b : L₁ → L₂` and a homotopy
-`H : φ₁ ≫ b ≃ a ≫ φ₂`, the cone map in degree `j` has first
-component `a_(j+1)`, second component `b_j`, cross component
-`+H_(j+1,j)` from the shifted first source to the second target,
-and zero in the other off-diagonal position. -/
+/-- **Components of a homotopy-square cone map.** Let $\mathcal C$ be a preadditive category with
+binary biproducts, and let $\varphi_1:K_1\to L_1$ and $\varphi_2:K_2\to L_2$ be integer-indexed
+cochain maps. For $a:K_1\to K_2$, $b:L_1\to L_2$ and a homotopy
+$H:b\circ\varphi_1\simeq\varphi_2\circ a$, the induced map between mapping cones has, in degree
+$j\in\mathbb Z$, the block matrix $\begin{pmatrix}a_{j+1}&0\\H_{j+1,j}&b_j\end{pmatrix}:
+K_1^{j+1}\oplus L_1^j\to K_2^{j+1}\oplus L_2^j$. The homotopy component has a positive sign.
+
+Source: derived here. -/
 theorem mapOfHomotopy_f (H : Homotopy (φ₁ ≫ b) (a ≫ φ₂)) (j : ℤ) :
     (mapOfHomotopy H).f j =
       (fst φ₁).1.v j (j + 1) rfl ≫
@@ -72,10 +73,13 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
 variable {K₁ L₁ K₂ L₂ : CochainComplex C ℤ}
 variable {φ₁ : K₁ ⟶ L₁} {φ₂ : K₂ ⟶ L₂} {a : K₁ ⟶ K₂} {b : L₁ ⟶ L₂}
 
-/-- In an abelian category `C`, let `φ₁,φ₂` be integer cochain
-maps and `a,b` their two vertex maps, with homotopy
-`φ₁ ≫ b ≃ a ≫ φ₂`. If `a,b` are quasi-isomorphisms, the induced
-map `Cone(φ₁) → Cone(φ₂)` is a quasi-isomorphism. -/
+/-- **Quasi-isomorphism of homotopy-square cones.** Let $\mathcal C$ be an abelian category, and let
+$\varphi_1:K_1\to L_1$, $\varphi_2:K_2\to L_2$ be integer-indexed cochain maps. For $a:K_1\to
+K_2$, $b:L_1\to L_2$ and a homotopy $H:b\circ\varphi_1\simeq\varphi_2\circ a$, if $a$ and $b$
+are quasi-isomorphisms, then the induced map
+$\operatorname{Cone}(\varphi_1)\to\operatorname{Cone}(\varphi_2)$ is a quasi-isomorphism.
+
+Source: derived here. -/
 theorem quasiIso_mapOfHomotopy (H : Homotopy (φ₁ ≫ b) (a ≫ φ₂))
     (ha : QuasiIso a) (hb : QuasiIso b) : QuasiIso (mapOfHomotopy H) := by
   let _ := HasDerivedCategory.standard C

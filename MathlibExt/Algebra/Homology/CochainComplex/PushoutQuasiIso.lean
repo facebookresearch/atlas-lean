@@ -47,21 +47,24 @@ variable {A B Z P A' B' Z' P' : CochainComplex V ℤ}
 variable {i : A ⟶ B} {f : A ⟶ Z} {inB : B ⟶ P} {inZ : Z ⟶ P}
 variable {i' : A' ⟶ B'} {f' : A' ⟶ Z'} {inB' : B' ⟶ P'} {inZ' : Z' ⟶ P'}
 
-/-- Let V be abelian and let a pushout square of integer-indexed cochain
-complexes have maps i:A → B, f:A → Z and legs inB:B → P, inZ:Z → P.
-The associated short complex is
-A —(i,−f)→ B ⊞ Z —[inB,inZ]→ P.
-The composite is zero by the commuting-square identity. -/
+/-- **Signed short complex of a pushout.** Let $\mathcal V$ be an abelian category, and let $i:A\to
+B$, $f:A\to Z$, $u:B\to P$ and $v:Z\to P$ form a pushout square of integer-indexed cochain
+complexes, so $u\circ i=v\circ f$. The associated short complex is $A\xrightarrow{(i,-f)}B\oplus
+Z\xrightarrow{[u,v]}P$, where $[u,v]$ is the biproduct copairing. Its composite is zero.
+
+Source: derived here. -/
 @[simps! X₁ X₂ X₃ f g]
 def pushoutShortComplex (hP : IsPushout i f inB inZ) :
     ShortComplex (CochainComplex V ℤ) :=
   ShortComplex.mk (biprod.lift i (-f)) (biprod.desc inB inZ) (by
     rw [biprod.lift_desc, Preadditive.neg_comp, hP.w, add_neg_cancel])
 
-/-- For a pushout square of integer-indexed cochain complexes in an abelian
-category V, with maps i:A → B, f:A → Z and legs inB:B → P, inZ:Z → P,
-the map [inB,inZ]:B ⊞ Z → P is the cokernel of
-(i,−f):A → B ⊞ Z. The corresponding cokernel cofork is a colimit. -/
+/-- **Cokernel presentation of a pushout.** Let $\mathcal V$ be an abelian category, and let $i:A\to
+B$, $f:A\to Z$, $u:B\to P$ and $v:Z\to P$ form a pushout square of integer-indexed cochain
+complexes. The copairing $[u,v]:B\oplus Z\to P$ is a cokernel of $(i,-f):A\to B\oplus Z$;
+equivalently, its cokernel cofork is a colimit.
+
+Source: derived here. -/
 def pushoutShortComplexIsColimit (hP : IsPushout i f inB inZ) :
     IsColimit (CokernelCofork.ofπ (pushoutShortComplex hP).g (pushoutShortComplex hP).zero) := by
   let S := pushoutShortComplex hP
@@ -102,11 +105,12 @@ def pushoutShortComplexIsColimit (hP : IsPushout i f inB inZ) :
       exact (congrArg (fun t => t ≫ m) (biprod.inr_desc inB inZ)).symm.trans
         ((Category.assoc biprod.inr (biprod.desc inB inZ) m).trans h₂)
 
-/-- For a pushout square of integer-indexed cochain complexes in an abelian
-category V, if its distinguished map i:A → B is monic, the signed
-biproduct sequence
-0 → A —(i,−f)→ B ⊞ Z —[inB,inZ]→ P → 0
-is short exact. -/
+/-- **Short exact sequence of a pushout along a monomorphism.** Let $\mathcal V$ be an abelian
+category, and let $i:A\to B$, $f:A\to Z$, $u:B\to P$ and $v:Z\to P$ form a pushout square of
+integer-indexed cochain complexes. If $i$ is monic, the signed sequence $0\to
+A\xrightarrow{(i,-f)}B\oplus Z\xrightarrow{[u,v]}P\to0$ is short exact.
+
+Source: derived here. -/
 theorem pushoutShortComplex_shortExact (hP : IsPushout i f inB inZ) [Mono i] :
     (pushoutShortComplex hP).ShortExact := by
   let S := pushoutShortComplex hP
@@ -178,13 +182,14 @@ private theorem quasiIso_biprod_map {K L K' L' : CochainComplex V ℤ}
   rw [heq]
   infer_instance
 
-/-- Let V be abelian, and consider two pushout squares of integer-indexed
-cochain complexes with maps i,f,inB,inZ and i′,f′,inB′,inZ′.
-Suppose x:A → A′, y:B → B′, z:Z → Z′ and p:P → P′ satisfy
-y ∘ i=i′ ∘ x, z ∘ f=f′ ∘ x,
-p ∘ inB=inB′ ∘ y and p ∘ inZ=inZ′ ∘ z.
-They induce a map of the signed pushout short complexes with three
-components x, y ⊞ z and p. -/
+/-- **Map of signed pushout short complexes.** Let $\mathcal V$ be an abelian category, and consider
+pushout squares of integer-indexed cochain complexes with maps $(i,f,u,v)$ on $(A,B,Z,P)$ and
+$(i',f',u',v')$ on $(A',B',Z',P')$. Suppose $x:A\to A'$, $y:B\to B'$, $z:Z\to Z'$ and $p:P\to
+P'$ satisfy $y\circ i=i'\circ x$, $z\circ f=f'\circ x$, $p\circ u=u'\circ y$ and $p\circ
+v=v'\circ z$. They induce a map of the signed pushout short complexes with components $x$,
+$y\oplus z$ and $p$.
+
+Source: derived here. -/
 @[simps! τ₁ τ₂ τ₃]
 def pushoutShortComplexMap (hP : IsPushout i f inB inZ) (hP' : IsPushout i' f' inB' inZ')
     (x : A ⟶ A') (y : B ⟶ B') (z : Z ⟶ Z') (p : P ⟶ P')
@@ -208,12 +213,13 @@ def pushoutShortComplexMap (hP : IsPushout i f inB inZ) (hP' : IsPushout i' f' i
     · simpa only [pushoutShortComplex, Category.assoc, biprod.inr_map_assoc,
         biprod.inr_desc, biprod.inr_desc_assoc] using wZ.symm
 
-/-- Let V be an abelian category. For a commuting map between two pushout
-squares of integer-indexed cochain complexes, with monic distinguished
-maps i:A → B and i′:A′ → B′, let the four vertex maps be
-x:A → A′, y:B → B′, z:Z → Z′ and p:P → P′, commuting with the two
-span maps and the two pushout legs. If x, y and z are quasi-isomorphisms,
-then p is a quasi-isomorphism. -/
+/-- **Quasi-isomorphism on a pushout.** Let $\mathcal V$ be an abelian category, and consider a
+commuting map between two pushout squares of integer-indexed cochain complexes, with monic
+distinguished maps $i:A\to B$ and $i':A'\to B'$. Write the four vertex maps as $x:A\to A'$,
+$y:B\to B'$, $z:Z\to Z'$ and $p:P\to P'$, and assume they commute with both span maps and both
+pushout legs. If $x$, $y$ and $z$ are quasi-isomorphisms, then $p$ is a quasi-isomorphism.
+
+Source: derived here. -/
 theorem quasiIso_of_pushout (hP : IsPushout i f inB inZ) (hP' : IsPushout i' f' inB' inZ')
     [Mono i] [Mono i'] (x : A ⟶ A') (y : B ⟶ B') (z : Z ⟶ Z') (p : P ⟶ P')
     (wi : i ≫ y = x ≫ i') (wf : f ≫ z = x ≫ f')

@@ -46,12 +46,15 @@ variable {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
 variable {F G F' G' : HomologicalComplex C c} {φ : F ⟶ G} {ψ : F' ⟶ G'}
 variable (h : ∀ j, ∃ i, c.Rel i j) (a : Arrow.mk φ ⟶ Arrow.mk ψ)
 
-/-- Let C be preadditive with binary biproducts and let c have decidable
-differential relation and a predecessor in every degree. For a
-commuting square (a,b) from φ:F → G to ψ:F′ → G′ and c.Rel(j,i),
-write β_φ:Cofib(φ)ⱼ ≅ Fᵢ ⊞ Gⱼ and
-β_ψ:Cofib(ψ)ⱼ ≅ F′ᵢ ⊞ G′ⱼ. Its induced cofiber map M satisfies
-β_ψ ∘ Mⱼ ∘ β_φ⁻¹ = aᵢ ⊞ bⱼ. -/
+/-- **Cofiber map in biproduct coordinates.** Let $\mathcal C$ be a preadditive category with binary
+biproducts, and let $c$ have decidable differential relation with every degree the target of a
+differential. A commuting square $(a,b)$ from $\varphi:F\to G$ to $\psi:F'\to G'$ induces a
+cofiber map $M$. Whenever the shape permits $j\to i$, let
+$\beta_\varphi:\operatorname{Cofib}(\varphi)_j\cong F_i\oplus G_j$ and
+$\beta_\psi:\operatorname{Cofib}(\psi)_j\cong F'_i\oplus G'_j$ be the canonical charts. Then
+$\beta_\psi\circ M_j\circ\beta_\varphi^{-1}=a_i\oplus b_j$.
+
+Source: derived here. -/
 theorem XIsoBiprod_inv_mapArrowHom_hom (i j : ι) (hji : c.Rel j i)
  :
     (XIsoBiprod φ j i hji).inv ≫ (mapArrowHom φ ψ h a).f j ≫
@@ -64,11 +67,13 @@ theorem XIsoBiprod_inv_mapArrowHom_hom (i j : ι) (hji : c.Rel j i)
       inrX_XIsoBiprod_hom, biprod.inr_map]
     rfl
 
-/-- Let C be preadditive with binary biproducts, c have decidable
-differential relation and predecessors in every degree, and let
-(a,b) be a commuting square from φ:F → G to ψ:F′ → G′.
-If c.Rel(j,i) and aᵢ,bⱼ are monomorphisms, then the degree-j
-component of the induced cofiber map is a monomorphism. -/
+/-- **Monic component of a cofiber map.** Let $\mathcal C$ be a preadditive category with binary
+biproducts, and let $c$ have decidable differential relation with every degree the target of a
+differential. Let $(a,b)$ be a commuting square from $\varphi:F\to G$ to $\psi:F'\to G'$,
+inducing a cofiber map $M$. If the shape permits $j\to i$ and $a_i:F_i\to F'_i$ and $b_j:G_j\to
+G'_j$ are monomorphisms, then $M_j$ is a monomorphism.
+
+Source: derived here. -/
 theorem mono_mapArrowHom_f (i j : ι) (hji : c.Rel j i)
     [Mono (a.left.f i)] [Mono (a.right.f j)] : Mono ((mapArrowHom φ ψ h a).f j) := by
   have hf : (mapArrowHom φ ψ h a).f j =
@@ -86,22 +91,30 @@ theorem mono_mapArrowHom_f (i j : ι) (hji : c.Rel j i)
   rw [hf]
   infer_instance
 
-/-- Let C be preadditive with binary biproducts, c have decidable
-differential relation, φ:F → G and ψ:F′ → G′ be complex maps,
-and c.Rel(j,i). Reverse maps r:F′ᵢ → Fᵢ and s:G′ⱼ → Gⱼ define
-the term map Cofib(ψ)ⱼ → Cofib(φ)ⱼ given by
-β_φ⁻¹ ∘ (r ⊞ s) ∘ β_ψ, using the canonical biproduct charts. -/
+/-- **Reverse cofiber component in biproduct coordinates.** Let $\mathcal C$ be a preadditive
+category with binary biproducts, let $c$ have decidable differential relation, and let
+$\varphi:F\to G$ and $\psi:F'\to G'$ be complex maps. If the shape permits $j\to i$, let
+$\beta_\varphi:\operatorname{Cofib}(\varphi)_j\cong F_i\oplus G_j$ and
+$\beta_\psi:\operatorname{Cofib}(\psi)_j\cong F'_i\oplus G'_j$ be the canonical charts. Maps
+$r:F'_i\to F_i$ and $s:G'_j\to G_j$ define the reverse component
+$R_j=\beta_\varphi^{-1}\circ(r\oplus s)\circ\beta_\psi$.
+
+Source: derived here. -/
 def mapArrowHomTermRetraction (i j : ι) (hji : c.Rel j i)
     (r : F'.X i ⟶ F.X i) (s : G'.X j ⟶ G.X j) :
     (homotopyCofiber ψ).X j ⟶ (homotopyCofiber φ).X j :=
   (XIsoBiprod ψ j i hji).hom ≫ biprod.map r s ≫ (XIsoBiprod φ j i hji).inv
 
-/-- Let C be preadditive with binary biproducts and c have decidable
-differential relation and predecessors in every degree. For a commuting
-square (a,b) from φ to ψ and c.Rel(j,i), suppose r:F′ᵢ → Fᵢ
-and s:G′ⱼ → Gⱼ satisfy r∘aᵢ=1 and s∘bⱼ=1.
-Then the reverse term map Rⱼ=β_φ⁻¹ ∘ (r ⊞ s) ∘ β_ψ retracts
-the induced cofiber component Mⱼ: Rⱼ ∘ Mⱼ=1. -/
+/-- **Retraction of a cofiber-map component.** Let $\mathcal C$ be a preadditive category with
+binary biproducts, and let $c$ have decidable differential relation with every degree the target
+of a differential. Let $(a,b)$ be a commuting square from $\varphi:F\to G$ to $\psi:F'\to G'$,
+inducing a cofiber map $M$. Suppose the shape permits $j\to i$ and maps $r:F'_i\to F_i$,
+$s:G'_j\to G_j$ satisfy $r\circ a_i=\mathrm{id}_{F_i}$ and $s\circ b_j=\mathrm{id}_{G_j}$. The
+reverse component $R_j=\beta_\varphi^{-1}\circ(r\oplus s)\circ\beta_\psi$, defined by the
+canonical biproduct charts, satisfies $R_j\circ
+M_j=\mathrm{id}_{\operatorname{Cofib}(\varphi)_j}$.
+
+Source: derived here. -/
 theorem mapArrowHom_f_retraction (i j : ι) (hji : c.Rel j i)
     (r : F'.X i ⟶ F.X i) (s : G'.X j ⟶ G.X j)
     (hr : a.left.f i ≫ r = 𝟙 (F.X i)) (hs : a.right.f j ≫ s = 𝟙 (G.X j)) :
@@ -138,11 +151,13 @@ theorem mapArrowHom_f_retraction (i j : ι) (hji : c.Rel j i)
       exact Category.id_comp _
     _ = _ := (Category.comp_id _).symm
 
-/-- Let C be preadditive with binary biproducts, c have decidable
-differential relation and predecessors in every degree, and let
-(a,b) be a commuting square from φ:F → G to ψ:F′ → G′.
-If c.Rel(j,i) and aᵢ,bⱼ are split monomorphisms, then the degree-j
-component of the induced cofiber map is split monic. -/
+/-- **Split monic component of a cofiber map.** Let $\mathcal C$ be a preadditive category with
+binary biproducts, and let $c$ have decidable differential relation with every degree the target
+of a differential. Let $(a,b)$ be a commuting square from $\varphi:F\to G$ to $\psi:F'\to G'$,
+inducing a cofiber map $M$. If the shape permits $j\to i$ and $a_i:F_i\to F'_i$ and $b_j:G_j\to
+G'_j$ are split monomorphisms, then $M_j$ is split monic.
+
+Source: derived here. -/
 theorem isSplitMono_mapArrowHom_f (i j : ι) (hji : c.Rel j i)
     [IsSplitMono (a.left.f i)] [IsSplitMono (a.right.f j)] :
     IsSplitMono ((mapArrowHom φ ψ h a).f j) := by

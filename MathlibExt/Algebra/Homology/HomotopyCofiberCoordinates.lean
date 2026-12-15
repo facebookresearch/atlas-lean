@@ -45,12 +45,14 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
   {F G : HomologicalComplex C c} (φ : F ⟶ G) [HasHomotopyCofiber φ]
 
-/-- Let C be preadditive, c a complex shape with decidable relation,
-and φ:F → G have a homotopy cofiber. Suppose c.Rel(i,j), c.Rel(j,k),
-and the biproducts Fⱼ ⊞ Gᵢ and Fₖ ⊞ Gⱼ exist.
-Under the canonical cofiber term charts, the differential from i to j
-is the block matrix
-[[−d_F(j,k),0],[φⱼ,d_G(i,j)]]. -/
+/-- **Differential in cofiber coordinates.** Let $\mathcal C$ be a preadditive category, let $c$ be
+a complex shape with decidable differential relation, and let $\varphi:F\to G$ have a homotopy
+cofiber. Suppose the shape permits $i\to j$ and $j\to k$, and the biproducts $F_j\oplus G_i$ and
+$F_k\oplus G_j$ exist. Under the canonical charts $\operatorname{Cofib}(\varphi)_i\cong
+F_j\oplus G_i$ and $\operatorname{Cofib}(\varphi)_j\cong F_k\oplus G_j$, its differential is the
+matrix $\begin{pmatrix}-d^F_{jk}&0\\\varphi_j&d^G_{ij}\end{pmatrix}$.
+
+Source: derived here. -/
 theorem XIsoBiprod_inv_d_hom (i j k : ι) (hij : c.Rel i j) (hjk : c.Rel j k)
     [HasBinaryBiproduct (F.X j) (G.X i)] [HasBinaryBiproduct (F.X k) (G.X j)] :
     (XIsoBiprod φ i j hij).inv ≫ (homotopyCofiber φ).d i j ≫

@@ -34,9 +34,13 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {ι : Type w} {c : ComplexShape ι}
 variable {K L K' L' : HomologicalComplex C c}
 
-/-- The inverse square of a homotopy-equivalence square commutes up to homotopy.
+/-- **Inverse naturality for homotopy equivalences.** Let $\mathcal C$ be a preadditive category,
+and let $e:K\simeq L$ and $e':K'\simeq L'$ be homotopy equivalences of complexes of one shape.
+Write their forward maps as $e_+,e'_+$ and inverse maps as $e_-,e'_-$. If $a:K\to K'$ and
+$b:L\to L'$ satisfy $b\circ e_+=e'_+\circ a$, there is a homotopy $a\circ e_-\simeq e'_-\circ
+b$.
 
-From e.hom ≫ b = a ≫ e′.hom, construct a homotopy between e.inv ≫ a and b ≫ e′.inv. -/
+Source: derived here. -/
 def invNaturality
     (e : HomotopyEquiv K L) (e' : HomotopyEquiv K' L')
     (a : K ⟶ K') (b : L ⟶ L')

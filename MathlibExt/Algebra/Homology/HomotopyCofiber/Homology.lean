@@ -43,11 +43,13 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   {ι : Type w} {c : ComplexShape ι} [DecidableRel c.Rel]
   {F G : HomologicalComplex C c} (φ : F ⟶ G) [HasHomotopyCofiber φ]
 
-/-- In a preadditive category C, for a complex shape c with decidable
-differential relation and a map φ:F → G whose homotopy cofiber exists,
-the target inclusion G → Cofib(φ) is a monomorphism. Its component
-in every degree is split monic with the target-coordinate projection
-as retraction. -/
+/-- **Monic target inclusion in a homotopy cofiber.** Let $\mathcal C$ be a preadditive category,
+let $c$ be a complex shape with decidable differential relation, and let $\varphi:F\to G$ be a
+map of complexes of shape $c$ whose homotopy cofiber exists. The target inclusion
+$u:G\to\operatorname{Cofib}(\varphi)$ is a monomorphism. In each degree, its component is split
+monic, with the target-coordinate projection as retraction.
+
+Source: derived here. -/
 theorem mono_inr : Mono (inr φ) := by
   apply HomologicalComplex.mono_of_mono_f
   intro j
@@ -55,13 +57,15 @@ theorem mono_inr : Mono (inr φ) := by
     { retraction := sndX φ j
       id := inrX_sndX φ j }).mono
 
-/-- Let C be preadditive, c a complex shape with decidable differential
-relation, and φ:F → G have a homotopy cofiber. For c.Rel(i,j),
-assume F has its chosen homology object at j. Write
-i_Z:Zⱼ(F) → Fⱼ, uⱼ:Gⱼ → Cofib(φ)ⱼ and
-v:Fⱼ → Cofib(φ)ᵢ for the cycle and cofiber inclusions. Then
-uⱼ ∘ φⱼ ∘ i_Z = d_Cofib(i,j) ∘ v ∘ i_Z:
-the composite takes cycles to boundaries. -/
+/-- **Cycles map to cofiber boundaries.** Let $\mathcal C$ be a preadditive category, let $c$ be a
+complex shape with decidable differential relation, and let $\varphi:F\to G$ have a homotopy
+cofiber. Suppose the shape permits a differential $i\to j$ and $F$ has its chosen homology
+object at $j$. Write $\iota_Z:Z_j(F)\to F_j$ for the cycle inclusion,
+$u_j:G_j\to\operatorname{Cofib}(\varphi)_j$ for the target inclusion, and
+$v_{ji}:F_j\to\operatorname{Cofib}(\varphi)_i$ for the shifted-source inclusion. Then
+$u_j\circ\varphi_j\circ\iota_Z=d^{\operatorname{Cofib}(\varphi)}_{ij}\circ v_{ji}\circ\iota_Z$.
+
+Source: derived here. -/
 theorem cycles_comp_inr_eq_boundary (i j : ι) (hij : c.Rel i j) [F.HasHomology j] :
     F.iCycles j ≫ φ.f j ≫ inrX φ j =
       F.iCycles j ≫ inlX φ j i hij ≫ (homotopyCofiber φ).d i j := by
@@ -80,10 +84,13 @@ theorem cycles_comp_inr_eq_boundary (i j : ι) (hij : c.Rel i j) [F.HasHomology 
       _ = _ := rfl
   · exact (congrArg (fun a => F.iCycles j ≫ a) (inlX_d' φ i j hij hj)).symm
 
-/-- Let C be preadditive, c a complex shape with decidable differential
-relation, and φ:F → G have a homotopy cofiber. If c.Rel(i,j) and
-F and Cofib(φ) have their chosen homology objects at j, then the
-composite F → G → Cofib(φ) induces the zero homology map in degree j. -/
+/-- **Zero homology map into a cofiber.** Let $\mathcal C$ be a preadditive category, let $c$ be a
+complex shape with decidable differential relation, and let $\varphi:F\to G$ have a homotopy
+cofiber with target inclusion $u:G\to\operatorname{Cofib}(\varphi)$. Suppose the shape permits a
+differential $i\to j$ and both $F$ and $\operatorname{Cofib}(\varphi)$ have their chosen
+homology objects at $j$. Then $H_j(u\circ\varphi)=0$.
+
+Source: derived here. -/
 theorem homologyMap_comp_inr_eq_zero (i j : ι) (hij : c.Rel i j)
     [F.HasHomology j] [(homotopyCofiber φ).HasHomology j] :
     homologyMap (φ ≫ inr φ) j = 0 := by

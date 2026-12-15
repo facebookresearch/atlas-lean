@@ -45,10 +45,14 @@ section CokernelDescent
 
 variable {R : Type u} [Ring R]
 
-/-- The homotopy component induced on a cokernel.
+/-- **Homotopy component on a cokernel.** Let $R$ be a ring, let $a:L\to K$ be a map of nonnegative
+chain complexes of $R$-modules, and let $H:f\simeq g$ and $H':f'\simeq g'$ be homotopies between
+endomorphisms of $K$ and $L$, respectively. Suppose $H_{nm}\circ a_n=a_m\circ H'_{nm}$ for all
+$n,m\in\mathbb N$. If $\pi:K\to\operatorname{coker}(a)$ is the cokernel projection, the map
+$\pi_m\circ H_{nm}$ descends to a component $\overline
+H_{nm}:\operatorname{coker}(a)_n\to\operatorname{coker}(a)_m$.
 
-Using the compatible homotopy components H and H′, descend H(n,m) followed by the target
-cokernel projection to a map (coker a)_n → (coker a)_m. -/
+Source: derived here. -/
 noncomputable def cokernelDescHomotopyHom {KX KY : ChainComplex (ModuleCat.{v} R) ℕ}
     (a : KY ⟶ KX) {f g : KX ⟶ KX} {f' g' : KY ⟶ KY}
     (H : Homotopy f g) (H' : Homotopy f' g')
@@ -67,10 +71,13 @@ noncomputable def cokernelDescHomotopyHom {KX KY : ChainComplex (ModuleCat.{v} R
         rw [HomologicalComplex.eval_map, ← Category.assoc, hcompat n m,
           Category.assoc, hkill, comp_zero])
 
-/-- The descended component commutes with the cokernel projection.
+/-- **Projection formula for a descended homotopy component.** Let $R$ be a ring, let $a:L\to K$ be
+a map of nonnegative chain complexes of $R$-modules, and let $H:f\simeq g$ and $H':f'\simeq g'$
+be homotopies between endomorphisms of $K$ and $L$ satisfying $H_{nm}\circ a_n=a_m\circ H'_{nm}$
+for all $n,m\in\mathbb N$. With $\pi:K\to\operatorname{coker}(a)$ the cokernel projection, the
+descended component $\overline H_{nm}$ satisfies $\overline H_{nm}\circ\pi_n=\pi_m\circ H_{nm}$.
 
-The projection in degree n followed by the descended component equals H(n,m) followed by the
-projection in degree m. -/
+Source: derived here. -/
 theorem cokernelDescHomotopyHom_compat {KX KY : ChainComplex (ModuleCat.{v} R) ℕ}
     (a : KY ⟶ KX) {f g : KX ⟶ KX} {f' g' : KY ⟶ KY}
     (H : Homotopy f g) (H' : Homotopy f' g')
@@ -83,10 +90,14 @@ theorem cokernelDescHomotopyHom_compat {KX KY : ChainComplex (ModuleCat.{v} R) �
   unfold cokernelDescHomotopyHom
   rw [← Category.assoc, PreservesCokernel.π_iso_hom, cokernel.π_desc]
 
-/-- The homotopy on supplied descended endomorphisms.
+/-- **Homotopy on a cokernel.** Let $R$ be a ring, let $a:L\to K$ be a map of nonnegative chain
+complexes of $R$-modules, and write $\pi:K\to\operatorname{coker}(a)$ for its projection. Let
+$H:f\simeq g$ and $H':f'\simeq g'$ be homotopies between endomorphisms of $K$ and $L$ satisfying
+$H_{nm}\circ a_n=a_m\circ H'_{nm}$ for every $n,m$. If endomorphisms $F,G$ of
+$\operatorname{coker}(a)$ satisfy $F\circ\pi=\pi\circ f$ and $G\circ\pi=\pi\circ g$, the
+descended components $\overline H_{nm}$ form a homotopy $F\simeq G$.
 
-For F,G on coker(a) obeying the endpoint projection squares and compatible H,H′, the
-components descended through the cokernel form a homotopy from F to G. -/
+Source: derived here. -/
 noncomputable def cokernelDescHomotopy {KX KY : ChainComplex (ModuleCat.{v} R) ℕ}
     (a : KY ⟶ KX) {f g : KX ⟶ KX} {f' g' : KY ⟶ KY}
     (F G : cokernel a ⟶ cokernel a)

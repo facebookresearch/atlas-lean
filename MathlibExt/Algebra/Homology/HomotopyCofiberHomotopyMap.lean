@@ -58,15 +58,15 @@ variable {C : Type u} [Category.{v} C] [Preadditive C]
   (a : F ⟶ F') (b : G ⟶ G')
   (H : _root_.Homotopy (φ ≫ b) (a ≫ ψ))
 
-/-- Let C be preadditive with binary biproducts, and let c be a complex shape
-with decidable differential relation and a predecessor in every degree.
-For maps φ:F → G and ψ:F′ → G′, take a:F → F′, b:G → G′
-and a homotopy H:b∘φ ∼ ψ∘a.
+/-- **Nullhomotopy used by a homotopy-square cofiber map.** Let $\mathcal C$ be a preadditive
+category with binary biproducts, and let $c$ have decidable differential relation with every
+degree the target of a differential. For complex maps $\varphi:F\to G$, $\psi:F'\to G'$, $a:F\to
+F'$, $b:G\to G'$ and a homotopy $H:b\circ\varphi\simeq\psi\circ a$, let
+$u_\psi:G'\to\operatorname{Cofib}(\psi)$ be the target inclusion. Compose $H$ with $u_\psi$,
+then append the canonical nullhomotopy of $u_\psi\circ\psi$ precomposed with $a$. This gives a
+nullhomotopy of $u_\psi\circ b\circ\varphi$.
 
-The nullhomotopy of the composite F → G → G′ → Cofib(ψ),
-using b and the target cofiber inclusion, obtained by composing H with
-that inclusion and the canonical nullhomotopy of ψ followed by its
-cofiber inclusion. -/
+Source: derived here. -/
 def mapOfHomotopyNull :
     _root_.Homotopy (φ ≫ (b ≫ inr ψ)) 0 :=
   (_root_.Homotopy.ofEq ((Category.assoc φ b (inr ψ)).symm)).trans
@@ -75,39 +75,43 @@ def mapOfHomotopyNull :
         (((inrCompHomotopy ψ hc).compLeft a).trans
           (_root_.Homotopy.ofEq (comp_zero : a ≫ 0 = 0)))))
 
-/-- Let C be preadditive with binary biproducts, and let c be a complex shape
-with decidable differential relation and a predecessor in every degree.
-For maps φ:F → G and ψ:F′ → G′, take a:F → F′, b:G → G′
-and a homotopy H:b∘φ ∼ ψ∘a.
+/-- **Map of homotopy cofibers from a homotopy-commuting square.** Let $\mathcal C$ be a preadditive
+category with binary biproducts, and let $c$ have decidable differential relation with every
+degree the target of a differential. For complex maps $\varphi:F\to G$, $\psi:F'\to G'$, $a:F\to
+F'$ and $b:G\to G'$, a homotopy $H:b\circ\varphi\simeq\psi\circ a$ induces
+$M:\operatorname{Cofib}(\varphi)\to\operatorname{Cofib}(\psi)$. Whenever the shape permits $j\to
+i$, its degree-$j$ coordinates are $(x,y)\mapsto(a_i x,H_{ij}x+b_jy)$ on $F_i\oplus G_j$. The
+homotopy component is the positive off-diagonal term.
 
-The induced cofiber map M:Cofib(φ) → Cofib(ψ), obtained from b
-on the target and the nullhomotopy of inr_ψ∘b∘φ.
-For c.Rel(j,i), its degree-j coordinates are
-(x,y)↦(aᵢ(x),Hᵢⱼ(x)+bⱼ(y)). -/
+Source: derived here. -/
 def mapOfHomotopy : homotopyCofiber φ ⟶ homotopyCofiber ψ :=
   desc φ (b ≫ inr ψ) (mapOfHomotopyNull φ ψ hc a b H)
 
-/-- Let C be preadditive with binary biproducts, and let c be a complex shape
-with decidable differential relation and a predecessor in every degree.
-For maps φ:F → G and ψ:F′ → G′, take a:F → F′, b:G → G′
-and a homotopy H:b∘φ ∼ ψ∘a.
+/-- **Target inclusion for a homotopy-square cofiber map.** Let $\mathcal C$ be a preadditive
+category with binary biproducts, and let $c$ have decidable differential relation with every
+degree the target of a differential. For complex maps $\varphi:F\to G$, $\psi:F'\to G'$, $a:F\to
+F'$, $b:G\to G'$ and a homotopy $H:b\circ\varphi\simeq\psi\circ a$, let $M$ be the induced
+cofiber map and let $u_\varphi:G\to\operatorname{Cofib}(\varphi)$ and
+$u_\psi:G'\to\operatorname{Cofib}(\psi)$ be the target inclusions. Then $M\circ
+u_\varphi=u_\psi\circ b$.
 
-For the induced cofiber map M, the target inclusions commute with b:
-M ∘ inr_φ = inr_ψ ∘ b as maps G → Cofib(ψ). -/
+Source: derived here. -/
 @[reassoc]
 theorem inr_mapOfHomotopy :
     inr φ ≫ mapOfHomotopy φ ψ hc a b H = b ≫ inr ψ :=
   inr_desc φ (b ≫ inr ψ) (mapOfHomotopyNull φ ψ hc a b H)
 
-/-- Let C be preadditive with binary biproducts, and let c be a complex shape
-with decidable differential relation and a predecessor in every degree.
-For maps φ:F → G and ψ:F′ → G′, take a:F → F′, b:G → G′
-and a homotopy H:b∘φ ∼ ψ∘a.
+/-- **Shifted-source coordinate of a homotopy-square cofiber map.** Let $\mathcal C$ be a
+preadditive category with binary biproducts, and let $c$ have decidable differential relation
+with every degree the target of a differential. For complex maps $\varphi:F\to G$, $\psi:F'\to
+G'$, $a:F\to F'$, $b:G\to G'$ and a homotopy $H:b\circ\varphi\simeq\psi\circ a$, let $M$ be the
+induced cofiber map. Whenever the shape permits $j\to i$, write
+$v^\varphi_{ij}:F_i\to\operatorname{Cofib}(\varphi)_j$ and
+$v^\psi_{ij}:F'_i\to\operatorname{Cofib}(\psi)_j$ for the shifted-source inclusions and
+$u^\psi_j:G'_j\to\operatorname{Cofib}(\psi)_j$ for the target inclusion. Then $M_j\circ
+v^\varphi_{ij}=u^\psi_j\circ H_{ij}+v^\psi_{ij}\circ a_i$.
 
-For c.Rel(j,i), the shifted-source component of the induced map M is
-Mⱼ ∘ inl_φ(i,j)
-= inr_ψ(j) ∘ Hᵢⱼ + inl_ψ(i,j) ∘ aᵢ.
-Thus the homotopy component is the positive off-diagonal term. -/
+Source: derived here. -/
 @[reassoc]
 theorem inlX_mapOfHomotopy (i j : ι) (hji : c.Rel j i) :
     inlX φ i j hji ≫ (mapOfHomotopy φ ψ hc a b H).f j =
@@ -118,13 +122,14 @@ theorem inlX_mapOfHomotopy (i j : ι) (hji : c.Rel j i) :
     _root_.Homotopy.compLeft_hom, Pi.zero_apply, zero_add, add_zero,
     inrCompHomotopy_hom ψ hc i j hji, inr_f]
 
-/-- Let C be preadditive with binary biproducts, and let c be a complex shape
-with decidable differential relation and a predecessor in every degree.
-For maps φ:F → G and ψ:F′ → G′, take a:F → F′, b:G → G′
-and a homotopy H:b∘φ ∼ ψ∘a.
+/-- **Target coordinate of a homotopy-square cofiber map.** Let $\mathcal C$ be a preadditive
+category with binary biproducts, and let $c$ have decidable differential relation with every
+degree the target of a differential. For complex maps $\varphi:F\to G$, $\psi:F'\to G'$, $a:F\to
+F'$, $b:G\to G'$ and a homotopy $H:b\circ\varphi\simeq\psi\circ a$, let $M$ be the induced
+cofiber map. With $u^\varphi_j$ and $u^\psi_j$ the degree-$j$ target inclusions, one has
+$M_j\circ u^\varphi_j=u^\psi_j\circ b_j$ in every degree $j$.
 
-In every degree j the target component of the induced map M satisfies
-Mⱼ ∘ inr_φ(j) = inr_ψ(j) ∘ bⱼ. -/
+Source: derived here. -/
 @[reassoc]
 theorem inrX_mapOfHomotopy (j : ι) :
     inrX φ j ≫ (mapOfHomotopy φ ψ hc a b H).f j =
@@ -132,11 +137,13 @@ theorem inrX_mapOfHomotopy (j : ι) :
   simpa only [HomologicalComplex.comp_f, inr_f] using
     congrArg (fun f => f.f j) (inr_mapOfHomotopy φ ψ hc a b H)
 
-/-- Let C be preadditive with binary biproducts and let c have decidable
-differential relation and a predecessor in every degree.
-For φ:F → G, ψ:F′ → G′ and maps a:F → F′, b:G → G′ satisfying
-b∘φ=ψ∘a, the cofiber map formed with the equality's zero-component
-homotopy equals the map induced by this commuting arrow square. -/
+/-- **Cofiber map of a strictly commuting square.** Let $\mathcal C$ be a preadditive category with
+binary biproducts, and let $c$ have decidable differential relation with every degree the target
+of a differential. Suppose complex maps $\varphi:F\to G$, $\psi:F'\to G'$, $a:F\to F'$ and
+$b:G\to G'$ satisfy $b\circ\varphi=\psi\circ a$. The cofiber map formed using the equality's
+homotopy with zero components equals the cofiber map induced directly by that commuting square.
+
+Source: derived here. -/
 theorem mapOfHomotopy_ofEq (h : φ ≫ b = a ≫ ψ) :
     mapOfHomotopy φ ψ hc a b (_root_.Homotopy.ofEq h) =
       mapArrowHom φ ψ hc (Arrow.homMk' a b h.symm) := by
@@ -161,20 +168,33 @@ section TargetSequence
 
 variable [HasZeroObject C]
 
-/-- In a preadditive category C with a zero object and binary biproducts,
-for a complex F of shape c with decidable differential relation, the
-zero-target cofiber Cofib(0:F → 0). -/
+/-- **Cofiber of a map to zero.** Let $\mathcal C$ be a preadditive category with a zero object and
+binary biproducts, let $c$ have decidable differential relation, and let $F$ be a complex of
+shape $c$. Its zero-target cofiber is $\operatorname{Cofib}(0:F\to0)$.
+
+Source: derived here. -/
 abbrev zeroTarget (F : HomologicalComplex C c) :=
   homotopyCofiber (0 : F ⟶ (HomologicalComplex.zero : HomologicalComplex C c))
 
-/-- Let C be preadditive with a zero object and binary biproducts, and let
-c have decidable differential relation. For a complex map φ:F → G,
-the commuting square from φ to the zero-target map F → 0 whose
-source side is 1_F and whose target side is G → 0. -/
+/-- **Square defining the zero-target projection.** Let $\mathcal C$ be a preadditive category with
+a zero object and binary biproducts, let $c$ have decidable differential relation, and let
+$\varphi:F\to G$ be a map of complexes of shape $c$. The commuting square from $\varphi$ to the
+zero map $F\to0$ has source component $\mathrm{id}_F$ and target component the zero map $G\to0$.
+
+Source: derived here. -/
 def targetProjectionArrow :
     Arrow.mk φ ⟶ Arrow.mk (0 : F ⟶ (HomologicalComplex.zero : HomologicalComplex C c)) :=
   Arrow.homMk' (𝟙 F) (0 : G ⟶ (HomologicalComplex.zero : HomologicalComplex C c)) (by simp)
 
+/-- **Projection from a homotopy cofiber to the cofiber of the zero map.** Let $\mathcal C$ be a
+preadditive category with a zero object and binary biproducts, and let $c$ have decidable
+differential relation with every degree $j$ the target of a differential $i\to j$. For a map
+$\varphi:F\to G$ of complexes of shape $c$, the projection
+$p_\varphi:\operatorname{Cofib}(\varphi)\to\operatorname{Cofib}(F\to0)$ is induced by the
+commuting square from $\varphi$ to $F\to0$ whose components are $\mathrm{id}_F$ and the zero map
+$G\to0$.
+
+Source: derived here. -/
 def targetProjection : homotopyCofiber φ ⟶ zeroTarget F :=
   mapArrowHom φ (0 : F ⟶ (HomologicalComplex.zero : HomologicalComplex C c)) hc
     (targetProjectionArrow φ)
@@ -198,11 +218,14 @@ theorem inlX_targetProjection (i j : ι) (hji : c.Rel j i) :
       inlX (0 : F ⟶ (HomologicalComplex.zero : HomologicalComplex C c)) i j hji at h
   exact h.trans (by simp only [HomologicalComplex.id_f, Category.id_comp])
 
-/-- Let C be preadditive with a zero object and binary biproducts, c have
-decidable differential relation and a predecessor in every degree,
-and φ:F → G be a complex map. The short complex
-G —inr_φ→ Cofib(φ) —p_φ→ Cofib(F → 0),
-where p_φ is induced by the square (1_F,G → 0); its composite is zero. -/
+/-- **Target short complex of a homotopy cofiber.** Let $\mathcal C$ be a preadditive category with
+a zero object and binary biproducts, and let $c$ have decidable differential relation with every
+degree the target of a differential. For a complex map $\varphi:F\to G$, the target inclusion
+$u_\varphi$ and zero-target projection $p_\varphi$ form the short complex
+$G\xrightarrow{u_\varphi}\operatorname{Cofib}(\varphi)
+\xrightarrow{p_\varphi}\operatorname{Cofib}(F\to0)$. Its composite is zero.
+
+Source: derived here. -/
 abbrev targetShortComplex : ShortComplex (HomologicalComplex C c) :=
   ShortComplex.mk (inr φ) (targetProjection φ hc) (by
     have h := inr_mapArrowHom hc (targetProjectionArrow φ)
@@ -211,23 +234,27 @@ abbrev targetShortComplex : ShortComplex (HomologicalComplex C c) :=
         inr (0 : F ⟶ (HomologicalComplex.zero : HomologicalComplex C c)) at h
     exact h.trans (by simp only [zero_comp]))
 
-/-- Let C be preadditive with a zero object and binary biproducts, c have
-decidable differential relation, and φ:F → G be a complex map.
-For each degree j, the map Cofib(F → 0)ⱼ → Cofib(φ)ⱼ that includes
-the shifted-source coordinate. If j has no outgoing shape relation,
-it is zero. -/
+/-- **Section of the zero-target cofiber projection in one degree.** Let $\mathcal C$ be a
+preadditive category with a zero object and binary biproducts, let $c$ have decidable
+differential relation, and let $\varphi:F\to G$ be a complex map. In degree $j$, the map
+$\operatorname{Cofib}(F\to0)_j\to\operatorname{Cofib}(\varphi)_j$ includes the shifted-source
+coordinate. If there is no shape differential out of $j$, this map is zero.
+
+Source: derived here. -/
 def targetSection (j : ι) : (zeroTarget F).X j ⟶ (homotopyCofiber φ).X j :=
   if hj : c.Rel j (c.next j) then
     fstX (0 : F ⟶ (HomologicalComplex.zero : HomologicalComplex C c)) j (c.next j) hj ≫
       inlX φ (c.next j) j hj
   else 0
 
-/-- Let C be preadditive with a zero object and binary biproducts, c have
-decidable differential relation and a predecessor in every degree,
-and φ:F → G be a complex map. The sequence
-Gⱼ → Cofib(φ)ⱼ → Cofib(F → 0)ⱼ has a splitting in each degree j:
-the retraction onto Gⱼ is the target-coordinate projection and the
-section from the zero-target cofiber includes the shifted-source coordinate. -/
+/-- **Degreewise splitting of the target short complex.** Let $\mathcal C$ be a preadditive category
+with a zero object and binary biproducts, and let $c$ have decidable differential relation with
+every degree the target of a differential. For a complex map $\varphi:F\to G$, the short complex
+$G_j\to\operatorname{Cofib}(\varphi)_j\to\operatorname{Cofib}(F\to0)_j$ splits in every degree
+$j$. Its retraction onto $G_j$ is the target-coordinate projection, and its section includes the
+shifted-source coordinate.
+
+Source: derived here. -/
 def targetShortComplexSplitting (j : ι) :
     ((targetShortComplex φ hc).map (HomologicalComplex.eval C c j)).Splitting where
   r := sndX φ j
@@ -266,11 +293,13 @@ def targetShortComplexSplitting (j : ι) :
     · simp only [r, i, targetSection, dite_eq_right hj, comp_zero, add_zero, sndX_inrX φ j hj]
       rfl
 
-/-- Let C be preadditive with a zero object and binary biproducts and let
-c have decidable differential relation and a predecessor in every
-degree. For a complex map a:F → F′, the induced map
-Cofib(F → 0) → Cofib(F′ → 0), given by the arrow square with source
-map a and the unique map of zero targets. -/
+/-- **Map of zero-target cofibers.** Let $\mathcal C$ be a preadditive category with a zero object
+and binary biproducts, and let $c$ have decidable differential relation with every degree the
+target of a differential. A map $a:F\to F'$ of complexes of shape $c$ induces
+$\operatorname{Cofib}(F\to0)\to\operatorname{Cofib}(F'\to0)$ through the commuting square whose
+source component is $a$ and whose target component is the unique map between the zero targets.
+
+Source: derived here. -/
 def zeroTargetMap (a : F ⟶ F') : zeroTarget F ⟶ zeroTarget F' :=
   mapArrowHom
     (0 : F ⟶ (HomologicalComplex.zero : HomologicalComplex C c))
@@ -290,16 +319,15 @@ theorem inlX_zeroTargetMap (a : F ⟶ F') (i j : ι) (hji : c.Rel j i) :
       HomologicalComplex.zero) (by simp)
   exact inlX_mapArrowHom hc s i j hji
 
-/-- Let C be preadditive with binary biproducts, and let c be a complex shape
-with decidable differential relation and a predecessor in every degree.
-For maps φ:F → G and ψ:F′ → G′, take a:F → F′, b:G → G′
-and a homotopy H:b∘φ ∼ ψ∘a.
+/-- **Map of target short complexes.** Let $\mathcal C$ be a preadditive category with a zero object
+and binary biproducts, and let $c$ have decidable differential relation with every degree the
+target of a differential. For complex maps $\varphi:F\to G$, $\psi:F'\to G'$, $a:F\to F'$,
+$b:G\to G'$ and a homotopy $H:b\circ\varphi\simeq\psi\circ a$, the induced map between the
+target short complexes $G\to\operatorname{Cofib}(\varphi)\to\operatorname{Cofib}(F\to0)$ and
+$G'\to\operatorname{Cofib}(\psi)\to\operatorname{Cofib}(F'\to0)$ has components $b$, the
+homotopy-square cofiber map $M(a,b,H)$, and the zero-target cofiber map induced by $a$.
 
-Assume also that C has a zero object. The induced morphism between
-G → Cofib(φ) → Cofib(F → 0) and
-G′ → Cofib(ψ) → Cofib(F′ → 0) has first component b,
-middle component M(a,b,H), and third component the zero-target
-cofiber map induced by a. -/
+Source: derived here. -/
 def targetShortComplexMap :
     targetShortComplex φ hc ⟶ targetShortComplex ψ hc where
   τ₁ := b
@@ -334,11 +362,13 @@ variable {C : Type u} [Category.{v} C] [Abelian C]
   {F G : HomologicalComplex C c} (φ : F ⟶ G)
   (hc : ∀ j : ι, ∃ i, c.Rel i j)
 
-/-- Let C be abelian and c a complex shape with decidable differential
-relation and a predecessor in every degree. For a complex map
-φ:F → G, the sequence
-0 → G → Cofib(φ) → Cofib(F → 0) → 0
-with its target inclusion and zero-target projection is short exact. -/
+/-- **Short exact target sequence of a homotopy cofiber.** Let $\mathcal C$ be an abelian category,
+and let $c$ have decidable differential relation with every degree the target of a differential.
+For a map $\varphi:F\to G$ of complexes of shape $c$, the target inclusion and zero-target
+projection give the short exact sequence $0\to
+G\to\operatorname{Cofib}(\varphi)\to\operatorname{Cofib}(F\to0)\to0$.
+
+Source: derived here. -/
 theorem targetShortComplex_shortExact :
     (targetShortComplex φ hc).ShortExact :=
   HomologicalComplex.shortExact_of_degreewise_shortExact _
@@ -348,10 +378,12 @@ section DownNat
 
 variable {F G F' G' : ChainComplex C ℕ}
 
-/-- In an abelian category C, if a:F → F′ is a quasi-isomorphism of
-nonnegative chain complexes, the induced zero-target cofiber map
-Cofib(F → 0) → Cofib(F′ → 0), using the predecessors n+1,
-is a quasi-isomorphism. -/
+/-- **Quasi-isomorphism of zero-target cofibers.** Let $\mathcal C$ be an abelian category, and let
+$a:F\to F'$ be a quasi-isomorphism of nonnegative chain complexes. The induced map
+$\operatorname{Cofib}(F\to0)\to\operatorname{Cofib}(F'\to0)$ is a quasi-isomorphism. The
+chain-shape incoming degree at $n$ is $n+1$.
+
+Source: derived here. -/
 theorem quasiIso_zeroTargetMap_downNat (a : F ⟶ F') (ha : QuasiIso a) :
     QuasiIso (zeroTargetMap (fun j : ℕ => ⟨j + 1, by simp⟩) a) := by
   let Z : ChainComplex C ℕ := HomologicalComplex.zero
@@ -364,11 +396,13 @@ theorem quasiIso_zeroTargetMap_downNat (a : F ⟶ F') (ha : QuasiIso a) :
     infer_instance
   exact quasiIso_mapArrowHom_downNat q ha hRight
 
-/-- Let C be abelian, φ:F → G and ψ:F′ → G′ maps of nonnegative
-chain complexes, and a:F → F′, b:G → G′ quasi-isomorphisms.
-For any homotopy H:b∘φ ∼ ψ∘a, the induced map
-M(a,b,H):Cofib(φ) → Cofib(ψ), using predecessors n+1,
-is a quasi-isomorphism. -/
+/-- **Quasi-isomorphism of homotopy-square cofibers.** Let $\mathcal C$ be an abelian category, let
+$\varphi:F\to G$ and $\psi:F'\to G'$ be maps of nonnegative chain complexes, and let $a:F\to F'$
+and $b:G\to G'$ be quasi-isomorphisms. Any homotopy $H:b\circ\varphi\simeq\psi\circ a$ induces a
+quasi-isomorphism $M(a,b,H):\operatorname{Cofib}(\varphi)\to\operatorname{Cofib}(\psi)$. The
+chain-shape incoming degree at $n$ is $n+1$.
+
+Source: derived here. -/
 theorem quasiIso_mapOfHomotopy_downNat
     {φ : F ⟶ G} {ψ : F' ⟶ G'} (a : F ⟶ F') (b : G ⟶ G')
     (H : _root_.Homotopy (φ ≫ b) (a ≫ ψ))

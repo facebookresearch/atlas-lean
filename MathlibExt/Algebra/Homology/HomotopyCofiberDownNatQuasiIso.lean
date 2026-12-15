@@ -53,11 +53,13 @@ private theorem downIntHasPrev :
     ∀ j : ℤ, ∃ i, (ComplexShape.down ℤ).Rel i j :=
   fun j ↦ ⟨j + 1, by simp⟩
 
-/-- Let C be abelian and let a:K → K′, b:L → L′ form a commuting square
-between nonnegative chain maps f:K → L and g:K′ → L′.
-If a and b are quasi-isomorphisms, the induced map
-Cofib(f) → Cofib(g), using the chain-shape predecessors n+1,
-is a quasi-isomorphism. -/
+/-- **Quasi-isomorphism of strict-square cofibers.** Let $\mathcal C$ be an abelian category, and
+let $f:K\to L$ and $g:K'\to L'$ be maps of nonnegative chain complexes. A commuting square with
+vertical maps $a:K\to K'$ and $b:L\to L'$ satisfies $b\circ f=g\circ a$ and induces
+$M:\operatorname{Cofib}(f)\to\operatorname{Cofib}(g)$. If $a$ and $b$ are quasi-isomorphisms,
+then $M$ is a quasi-isomorphism. The chain-shape incoming degree at $n$ is $n+1$.
+
+Source: derived here. -/
 theorem quasiIso_mapArrowHom_downNat
     {K L K' L' : ChainComplex C ℕ} {f : K ⟶ L} {g : K' ⟶ L'}
     (a : Arrow.mk f ⟶ Arrow.mk g)
@@ -99,10 +101,12 @@ theorem quasiIso_mapArrowHom_downNat
     exact htransport
   exact (quasiIso_extendDownNatToInt_iff _).1 hext
 
-/-- In an abelian category C, for a short exact sequence
-K —f→ L —g→ M of nonnegative chain complexes, the canonical
-cofiber map Cofib(f) → M induced by g and g∘f=0 is a
-quasi-isomorphism. -/
+/-- **Cofiber of a short exact sequence.** Let $\mathcal C$ be an abelian category, and let $0\to
+K\xrightarrow{f}L\xrightarrow{g}M\to0$ be a short exact sequence of nonnegative chain complexes.
+The canonical map $\operatorname{Cofib}(f)\to M$, induced by $g$ and the identity $g\circ f=0$,
+is a quasi-isomorphism.
+
+Source: derived here. -/
 theorem quasiIso_descShortComplex_downNat
     (S : ShortComplex (ChainComplex C ℕ)) (hS : S.ShortExact) :
     QuasiIso
@@ -134,9 +138,11 @@ namespace HomotopyEquiv
 
 variable {C : Type u} [Category.{v} C] [Abelian C]
 
-/-- In an abelian category C, if e is a homotopy equivalence between
-nonnegative chain complexes K and L, the homotopy cofiber of its
-forward map e:K → L is acyclic in every nonnegative degree. -/
+/-- **Acyclic cofiber of a homotopy equivalence.** Let $\mathcal C$ be an abelian category, and let
+$e:K\simeq L$ be a homotopy equivalence of nonnegative chain complexes, with forward map
+$e_+:K\to L$. Then $\operatorname{Cofib}(e_+)$ is acyclic in every nonnegative degree.
+
+Source: derived here. -/
 theorem homotopyCofiber_acyclic
     {K L : ChainComplex C ℕ} (e : HomotopyEquiv K L) :
     (HomologicalComplex.homotopyCofiber e.hom).Acyclic := by

@@ -39,10 +39,14 @@ namespace Homotopy
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {I : Type w} {c : ComplexShape I}
 
-/-- A homotopy descends along epic components with supplied factorizations.
+/-- **Descent of a homotopy along epic components.** Let $\mathcal C$ be a preadditive category, and
+let $\pi:K\to L$ be a map of complexes of one shape with every $\pi_i$ epic. Let $f,g$ be
+endomorphisms of $K$ and $f',g'$ endomorphisms of $L$ satisfying $\pi\circ f=f'\circ\pi$ and
+$\pi\circ g=g'\circ\pi$. Given a homotopy $H:f\simeq g$ and maps $\overline H_{ij}:L_i\to L_j$
+satisfying $\overline H_{ij}\circ\pi_i=\pi_j\circ H_{ij}$ for every $i,j$, these maps form a
+homotopy $f'\simeq g'$.
 
-For the endpoint squares and component factorizations through π, the given h̄ components
-satisfy the homotopy equations on L. -/
+Source: derived here. -/
 def descOfComponentwiseEpi
     {K L : HomologicalComplex C c}
     (pi : K ⟶ L) [∀ i, Epi (pi.f i)]
