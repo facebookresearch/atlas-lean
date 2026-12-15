@@ -8,6 +8,7 @@ extensions of $A$ are uniquely isomorphic over $A$.
 
 ## Depends on
 
+- [Nilradical of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/nilradical.md)
 - [Subintegral extension of rings](subintegral.md)
 - [Seminormal ring in the sense of Swan](swan.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
