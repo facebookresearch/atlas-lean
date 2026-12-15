@@ -70,9 +70,9 @@ Then `min(1, ∏_{p ∈ P(d)} |G_p(1)|/(1 + p^{-1})) log d ≤ sup(λ, (c₅/|c�
 The statement is existential; it does not record Oesterlé's claim (p. 319) that `c₇` is
 effectively computable.
 
-Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (end of §3.5
-(p. 319))][oesterle1985nombres], for the case distinction `d ≥ e^{λh}` and the constant of
-Théorème 2. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (end of §3.5,
+Théorème 2, p. 319)][oesterle1985nombres], for the case distinction `d ≥ e^{λh}` and the choice of
+`c₆`. -/
 theorem oesterle_theorem_two_closing {M : ℝ} (hM : 0 < M) {W : Set ℂ} {Ψ' Ψ₁ : ℂ → ℂ}
     {ψ : ℕ → ℂ} (hWo : IsOpen W) (hsub : {s : ℂ | 1 ≤ s.re} ⊆ W)
     (hΨ'eq : ∀ s : ℂ, 1 < s.re → Ψ' s = LSeries ψ s)
