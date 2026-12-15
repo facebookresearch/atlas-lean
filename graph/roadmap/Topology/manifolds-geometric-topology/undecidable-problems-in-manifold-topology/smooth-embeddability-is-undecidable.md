@@ -20,7 +20,9 @@ Conventions: the dimensions are fixed and the manifold is the input; manifolds w
 
 ## Expansion
 
-The proof reduces from the undecidability of smooth immersibility (clause (ii) of the immersion theorem). For $n \ge m + 2$, a manifold $M$ immerses smoothly in $\mathbb R^n$ iff $M \times D^k$ immerses smoothly in $\mathbb R^{n+k}$. In general position the self-intersection of an immersion $M \to \mathbb R^n$ is a $(2m - n)$-dimensional complex, which embeds in $\mathbb R^k$ once $k \ge 4m - 2n + 1$; pushing a neighborhood of the self-intersection off itself in the $\mathbb R^k$ direction then deforms $f \times \mathrm{id} : M \times D^k \to \mathbb R^{n+k}$ into an embedding. Conversely, if $M$ does not immerse in $\mathbb R^n$, then $M \times D^k$ does not embed in $\mathbb R^{n+k}$. With $m = 4c$, $n = 5c$ and $k = 6c + 1$ this shows that embeddability of $(10c + 1)$-manifolds with boundary in $\mathbb R^{11c + 1}$ is undecidable for even $c$. A good expansion links the stability of immersibility under products with discs and the general-position step that turns $f \times \mathrm{id}$ into an embedding.
+- Prove that for $n \ge m + 2$ and any integer $k \ge 1$, a compact smooth $m$-manifold $M$ immerses smoothly in $\mathbb{R}^n$ if and only if $M \times D^k$ immerses smoothly in $\mathbb{R}^{n+k}$ (Manin and Weinberger, arXiv:1812.09413v4, Section 4.2, proof of Theorem 4.2, p. 17).
+- Prove that in general position, the self-intersection locus of a smooth immersion $f \colon M^m \to \mathbb{R}^n$ of a compact smooth $m$-manifold $M$ is a finite $(2m - n)$-dimensional [CW complex](../../algebraic-topology/homotopy-theory/cw-complex.md) (stated without proof in Manin and Weinberger, arXiv:1812.09413v4, Section 4.2, proof of Theorem 4.2, p. 17).
+- Prove that every finite $(2m - n)$-dimensional CW complex embeds in $\mathbb{R}^k$ whenever $k \ge 4m - 2n + 1$ (used without proof in Manin and Weinberger, arXiv:1812.09413v4, Section 4.2, proof of Theorem 4.2, p. 17).
 
 ## Sources
 
