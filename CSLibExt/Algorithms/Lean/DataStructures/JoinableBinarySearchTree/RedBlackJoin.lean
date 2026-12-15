@@ -192,15 +192,22 @@ public def rbtJoin (l : Tree α Color) (x : α) (r : Tree α Color) : Tree α Co
 
 
 -- Helpers for `RNode` / `BNode`.
+omit [LinearOrder α] in
 public theorem set_RNode (l r : Tree α Color) (a : α) :
     set_tree (RNode l a r) = set_tree l ∪ {a} ∪ set_tree r := rfl
+omit [LinearOrder α] in
 public theorem set_BNode (l r : Tree α Color) (a : α) :
     set_tree (BNode l a r) = set_tree l ∪ {a} ∪ set_tree r := rfl
+omit [LinearOrder α] in
 public theorem col_RNode (l r : Tree α Color) (a : α) : col (RNode l a r) = .Red := rfl
+omit [LinearOrder α] in
 public theorem col_BNode (l r : Tree α Color) (a : α) : col (BNode l a r) = .Black := rfl
+omit [LinearOrder α] in
 public theorem bheight_RNode (l r : Tree α Color) (a : α) : bheight (RNode l a r) = bheight l := rfl
+omit [LinearOrder α] in
 public theorem bheight_BNode (l r : Tree α Color) (a : α) : bheight (BNode l a r) = bheight l + 1 := rfl
 
+omit [LinearOrder α] in
 public theorem baliL_set (l : Tree α Color) (a : α) (r : Tree α Color) :
     set_tree (baliL l a r) = set_tree l ∪ {a} ∪ set_tree r := by
   cases l with
@@ -235,6 +242,7 @@ public theorem baliL_set (l : Tree α Color) (a : α) (r : Tree α Color) :
             | Black => simp [baliL, BNode]
       | Black => simp [baliL, BNode]
 
+omit [LinearOrder α] in
 public theorem baliR_set (l : Tree α Color) (a : α) (r : Tree α Color) :
     set_tree (baliR l a r) = set_tree l ∪ {a} ∪ set_tree r := by
   cases r with
@@ -1738,12 +1746,14 @@ public def inorder : Tree α Color → List α
   | .Node l (a, _) r => inorder l ++ a :: inorder r
 
 
+omit [LinearOrder α] in
 public theorem inorder_paint (c : Color) (t : Tree α Color) :
     inorder (paint c t) = inorder t := by
   cases t with
   | Leaf => rfl
   | Node l kv r => obtain ⟨a, _⟩ := kv; rfl
 
+omit [LinearOrder α] in
 public theorem tsize_paint (c : Color) (t : Tree α Color) :
     tsize (paint c t) = tsize t := by
   cases t with
