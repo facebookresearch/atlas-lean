@@ -4,8 +4,6 @@ Let $m,n$ be coprime positive integers, let $D^2=\{z\in\mathbb C:|z|\leq1\}$ and
 
 ## Depends on
 
-- [Standard solid-torus decomposition of the three-sphere](standard-solid-torus-decomposition.md)
-- [Two mapping cylinders with a common domain circle](torus-knot-mapping-cylinder-halves.md)
 - [Complement of a knot](knot-complement.md)
 - [The quotient-cylinder complex for two circle power maps](torus-knot-quotient-cylinder.md)
 

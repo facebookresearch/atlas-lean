@@ -8,8 +8,6 @@ The generators represent the core circles of the two solid tori in $S^3$. In the
 
 ## Depends on
 
-- [Standard solid-torus decomposition of the three-sphere](standard-solid-torus-decomposition.md)
-- [Two mapping cylinders with a common domain circle](torus-knot-mapping-cylinder-halves.md)
 - [Complement of a knot](knot-complement.md)
 - [Knot group](knot-group.md)
 - [Standard torus curve in three-space](../distortion-of-knots/standard-torus-curve.md)

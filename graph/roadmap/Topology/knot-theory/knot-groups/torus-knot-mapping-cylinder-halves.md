@@ -10,10 +10,6 @@ $$
 
 - [The quotient-cylinder complex for two circle power maps](torus-knot-quotient-cylinder.md)
 
-## Expansion
-
-- Prove that for positive integers $m,n$ and the quotient-cylinder complex $X_{m,n}$ with halves $X_m,X_n$, the spaces $X_m$ and $X_n$ are the mapping cylinders of $p_m,p_n:S^1\to S^1$, defined by $p_m(z)=z^m$ and $p_n(z)=z^n$ for $S^1=\{z\in\mathbb C:|z|=1\}$, with target-circle identifications $[z,0]\mapsto z^m$ and $[z,1]\mapsto z^n$ and common domain circle $X_m\cap X_n=\{[z,1/2]:z\in S^1\}$, where $[z,t]$ denotes the image of $(z,t)$ in $X_{m,n}$ (Section 1.2, Example 1.24).
-
 ## Sources
 
 - A. Hatcher, _Algebraic Topology_, Cambridge University Press, 2002, Section 1.2, Example 1.24.

@@ -16,10 +16,6 @@ $$
 
 - [Seifert–van Kampen for an open two-set cover (groupoid form)](../../not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
 
-## Expansion
-
-- Prove that for positive coprime integers $m,n$, the image $K_{m,n}\subset\mathbb R^3$ of $z\mapsto(z^m,z^n)$ on the standard torus $S^1\times S^1$ for $S^1=\{z\in\mathbb C:|z|=1\}$, and a closed ball $D\subset\mathbb R^3$ containing $K_{m,n}$ in its interior, both $B=\{\infty\}\cup(\mathbb R^3\setminus D)$ and $B\cap(\mathbb R^3\setminus K_{m,n})$ are simply connected, where $S^3=\mathbb R^3\cup\{\infty\}$ is the one-point compactification (Section 1.2, Example 1.24).
-
 ## Sources
 
 - A. Hatcher, _Algebraic Topology_, Cambridge University Press, 2002, Section 1.2, Example 1.24.
