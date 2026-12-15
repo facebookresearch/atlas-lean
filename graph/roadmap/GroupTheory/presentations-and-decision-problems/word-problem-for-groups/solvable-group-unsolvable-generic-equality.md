@@ -15,14 +15,24 @@ These are the first finitely presented groups with unsolvable generic equality p
 - [Amenable group](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md)
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Generic subsets of a finitely generated free group](generic-subsets-of-free-group.md)
 
 ## Proof depends on
 
-None.
+- [Word problem and computable one-to-one Følner preimages](word-problem-computable-injective-folner-preimages.md)
+- [Equality algorithms enumerate injective finite sets](equality-algorithm-enumerates-injective-finite-sets.md)
+- [Generic subsets contain translates of every finite set](generic-subsets-contain-finite-translates.md)
+- [Generic images contain Følner sets](generic-images-contain-folner-sets.md)
 
 ## Expansion
 
-Solvable groups are amenable, so Theorem 5.1 applies to $G(M)$. For the nontrivial direction, if the equality problem is solvable on a generic set $S$, then for every finite $F \subseteq F_X$ some translate $Fy$ lies in $S$, so $\pi_\Gamma(S)$ contains Følner sets; in a recursively presented amenable group, computing one-to-one preimages of Følner sets for every $n$ solves the word problem, and the equality algorithm on $S$ provides them through an enumeration of candidate finite sets. A good expansion links pages for the unsolvability of the word problem in the groups $G(M)$ of Kharlampovich, for the characterization of solvable word problem by computable one-to-one preimages of Følner sets (Theorem 4.1 of the source), and for Lemma 5.2.
+- Define $n$-invariant functions $\Gamma\to\mathbb R^+$ with respect to $X$ (Cavaleri, arXiv:1703.04133v2, Section 2, Definition 2.1).
+- Prove that $\Omega\in\mathfrak{Føl}_{\Gamma,X}(2n)$ if and only if the characteristic function of $\Omega$ is $n$-invariant with respect to $X$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
+- Prove that the support of every $n$-invariant function with respect to $X$ contains a set in $\mathfrak{Føl}_{\Gamma,X}(n)$ (used without proof in Cavaleri, arXiv:1703.04133v2, Section 2, Remark 2.2).
+- Prove that if $\Gamma$ is recursively presented, there is a procedure which, given $n$ and a finitely supported function $f\colon F_X\to\mathbb Q^+$, halts exactly when the pushforward of $f$ to $\Gamma$ is $n$-invariant with respect to $X$ (Cavaleri, arXiv:1703.04133v2, Section 3, proof of Theorem 3.1, the subroutine $\mathfrak K(n)$).
+- Prove that the finitely presented groups $G(M)$ of Kharlampovich are solvable (used without proof in Cavaleri, arXiv:1703.04133v2, Sections 1 and 5, citing Kharlampovich).
+- Prove that the finitely presented groups $G(M)$ of Kharlampovich have unsolvable word problem (used without proof in Cavaleri, arXiv:1703.04133v2, Sections 1 and 5, citing Kharlampovich).
+- Prove that every [solvable group](../../soluble-finite-groups/solvable-group.md) is [amenable](../../../Geometry/geometric-group-theory/amenable-groups/is-amenable.md) (used without proof in Cavaleri, arXiv:1703.04133v2, Section 1 after Theorem B, and Section 5 after Theorem 5.1).
 
 ## Sources
 
