@@ -8,5 +8,5 @@ whose maximal ideal the maximal ideal of `R` maps (`R'` dominates `R`), and whic
 of finite type over `R`.
 
 This is the Stacks project, Lemma 10.119.1 (Tag 00P8), which, for a local Noetherian domain `R`
-with fraction field `K` that is not a field, gives a local Noetherian ring `R'` of dimension one
+that is not a field, with fraction field `K`, gives a local Noetherian ring `R'` of dimension one
 with `R ⊂ R' ⊂ K` that dominates `R` and is essentially of finite type over `R`.
