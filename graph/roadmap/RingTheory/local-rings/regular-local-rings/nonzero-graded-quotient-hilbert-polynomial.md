@@ -2,7 +2,7 @@
 
 Let $k$ be a [field](../../../Algebra/rings-and-fields/field.md). Suppose that
 $I \subseteq k[X_1, \ldots, X_d]$ is a nonzero graded ideal, and let
-$M = k[X_1, \ldots, X_d]/I$ be the quotient
+$M = k[X_1, \ldots, X_d]/I$ be the [quotient](../../commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md)
 [graded module](graded-rings-and-modules.md).
 The [Hilbert function](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
 $n \mapsto \dim_k(M_n)$ is eventually a [numerical polynomial](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md).
@@ -12,6 +12,7 @@ This polynomial has degree strictly less than $d-1$, or is zero if $d=1$.
 
 - [Graded rings, graded modules, and homogeneous elements](graded-rings-and-modules.md)
 - [Hilbert polynomial of a finitely generated graded module](../graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md)
+- [Graded Algebra](../../commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md)
 
 ## Proof depends on
 
@@ -21,8 +22,8 @@ This polynomial has degree strictly less than $d-1$, or is zero if $d=1$.
 
 ## Expansion
 
-- Define graded ideals and graded quotient rings.
-- Define multivariate polynomial rings and their grading by total degree.
+- Define graded ideals of a graded ring (used without definition in Stacks, Lemma 10.58.10, tag 00K3).
+- Define polynomial rings $k[X_1,\ldots,X_d]$ over a field and their grading by total degree (used without definition in Stacks, Example 10.58.9, tag 00K2).
 - Prove that the numerical polynomial of $k[X_1, \ldots, X_d]$ is
   $n \mapsto \binom{n-1+d}{d-1}$ for $d \geq 1$ (Stacks, proof of Lemma 10.58.10, tag 00K3).
 - Prove that for $d=0$ the numerical polynomial $n \mapsto \dim_k(M_n)$ is zero (Stacks, Lemma 10.58.10, tag 00K3).
