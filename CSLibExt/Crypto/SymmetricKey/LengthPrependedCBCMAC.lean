@@ -25,10 +25,8 @@ runs raw CBC-MAC (`cbcMacList`) on the message with its number of blocks prepend
 
 ## References
 
-* D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, version 0.6 (2023),
-  Section 6.6.1 (Method 1: prepend length).
-* M. Bellare, J. Kilian and P. Rogaway, *The Security of the Cipher Block Chaining Message
-  Authentication Code*, Journal of Computer and System Sciences 61(3) (2000).
+* [D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography* (§6.6.1, Method 1: prepend
+  length, p. 235)][boneh2023graduate]
 -/
 
 @[expose] public section
