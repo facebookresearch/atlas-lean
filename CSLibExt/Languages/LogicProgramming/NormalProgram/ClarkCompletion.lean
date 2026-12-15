@@ -45,12 +45,15 @@ The completion contains exactly the equivalences between each atom in `A` and th
 of the bodies of rules with that head. `GroundRule.BodyHolds` interprets positive body atoms
 conjunctively and negation as failure as classical negation. The existential disjunction is
 false when there is no rule with the given head, including atoms of `A` outside `P.heads`.
+The hypothesis `P.atoms ⊆ A` records the convention of Lifschitz (1996), §3.8, p. 38, that the
+completion has one formula for every atom, so that `A` contains every atom of `P`; the
+construction does not use it.
 
 Sources: V. Lifschitz, *Foundations of logic programming* (1996), §3.8, pp. 37–38,
 https://www.cs.utexas.edu/~vl/papers/flp.ps; E. Erdem and V. Lifschitz,
 *Tight logic programs* (2003), §3, p. 5, https://arxiv.org/abs/cs/0302038. -/
 noncomputable def clark_completion {α : Type*} (P : NormalProgram α) (A : Finset α)
-    (hPA : P.atoms ⊆ A) :
+    (_hPA : P.atoms ⊆ A) :
     { Γ : Finset (Set α → Prop) //
       ∀ φ, φ ∈ Γ ↔ ∃ a ∈ A,
         φ = fun I => (a ∈ I ↔ ∃ r ∈ P, r.head = a ∧ r.BodyHolds I) } :=
