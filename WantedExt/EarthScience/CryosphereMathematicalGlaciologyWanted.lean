@@ -49,10 +49,11 @@ noncomputable section
 
 /-! ## Schoof's marine ice-sheet instability theorem -/
 
-/-- Parameters of Schoof's leading-order flowline marine ice-sheet model on `0 < x < x_g(t)`:
-ice density `ρi > 0`, sea-water density `ρw > ρi`, gravity `g > 0`, Glen rate factor `A > 0`,
-flow exponent `n ≥ 1`, sliding coefficient `C > 0`, sliding exponent `m > 0`, a `C¹` bed depth
-`b(x) > 0` below sea level for `x ≥ 0`, and a continuous accumulation rate `a(x)`. -/
+/-- **Marine ice-sheet parameters.** Parameters of Schoof's leading-order flowline marine
+ice-sheet model on $0 < x < x_g(t)$: ice density $\rho_i > 0$, sea-water density
+$\rho_w > \rho_i$, gravity $g > 0$, Glen rate factor $A > 0$, flow exponent $n \ge 1$, sliding
+coefficient $C > 0$, sliding exponent $m > 0$, a $C^1$ bed depth $b(x) > 0$ below sea level for
+$x \ge 0$, and a continuous accumulation rate $a(x)$. -/
 structure MarineIceSheet where
   ρi : ℝ
   ρw : ℝ
@@ -76,35 +77,41 @@ structure MarineIceSheet where
 
 namespace MarineIceSheet
 
-/-- Flotation thickness `h_f(x) = (ρw / ρi) b(x)`. -/
+/-- **Flotation thickness.** The thickness $h_f(x) = (\rho_w / \rho_i)\, b(x)$ at which grounded
+ice over bed depth $b(x)$ begins to float. -/
 def flotationThickness (M : MarineIceSheet) (x : ℝ) : ℝ :=
   M.ρw / M.ρi * M.b x
 
-/-- Boundary-layer grounding-line flux
-`q_g(x) = (A (ρi g)^(n+1) (1 - ρi/ρw)^n / (4^n C))^(1/(m+1)) h_f(x)^((m+n+3)/(m+1))`. -/
+/-- **Grounding-line flux.** The boundary-layer grounding-line flux
+$q_g(x) = \kappa^{1/(m+1)} h_f(x)^{(m+n+3)/(m+1)}$, where
+$\kappa = A (\rho_i g)^{n+1} (1 - \rho_i/\rho_w)^n / (4^n C)$. -/
 def groundingLineFlux (M : MarineIceSheet) (x : ℝ) : ℝ :=
   (M.A * (M.ρi * M.g) ^ (M.n + 1) * (1 - M.ρi / M.ρw) ^ M.n /
         ((4 : ℝ) ^ M.n * M.C)) ^ (1 / (M.m + 1)) *
     M.flotationThickness x ^ ((M.m + M.n + 3) / (M.m + 1))
 
-/-- Cumulative accumulation `𝒜(x) = ∫_0^x a(s) ds`. -/
+/-- **Cumulative accumulation.** The integrated accumulation
+$\mathcal{A}(x) = \int_0^x a(s)\,ds$. -/
 def cumulativeAccumulation (M : MarineIceSheet) (x : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..x, M.a s
 
-/-- Sliding-dominated ice flux `Q(h, s) = -(ρi g h / C)^(1/m) h |s|^(1/m - 1) s`, as a function
-of the thickness `h` and the surface slope `s = ∂_x (h - b)`. -/
+/-- **Sliding-dominated ice flux.** The flux
+$Q(h, s) = -(\rho_i g h / C)^{1/m}\, h\, |s|^{1/m - 1} s$, as a function of the thickness $h$ and
+the surface slope $s = \partial_x (h - b)$. -/
 def slidingFlux (M : MarineIceSheet) (h s : ℝ) : ℝ :=
   -((M.ρi * M.g * h / M.C) ^ (1 / M.m) * h * |s| ^ (1 / M.m - 1) * s)
 
-/-- Steady flux `q(x) = Q(h(x), h'(x) - b'(x))` of a thickness profile `h`. -/
+/-- **Steady flux of a profile.** The flux $q(x) = Q(h(x), h'(x) - b'(x))$ of a thickness profile
+$h$. -/
 def steadyFlux (M : MarineIceSheet) (h : ℝ → ℝ) (x : ℝ) : ℝ :=
   M.slidingFlux (h x) (deriv h x - deriv M.b x)
 
-/-- Steady state of the leading-order model with grounding line at `x_g > 0`: a thickness `h`,
-continuous and positive on `[0, x_g]`, differentiable on `(0, x_g)` and left-differentiable at
-`x_g`, whose flux `q = Q(h, ∂_x(h - b))` satisfies the steady mass balance `∂_x q = a` on
-`(0, x_g)`, the no-flux divide condition `q(0⁺) = 0`, flotation `h(x_g) = h_f(x_g)` and the
-boundary-layer flux condition `q(x_g⁻) = q_g(x_g)`. -/
+/-- **Steady state with grounding line.** A steady state of the leading-order model with
+grounding line at $x_g > 0$: a thickness $h$, continuous and positive on $[0, x_g]$,
+differentiable on $(0, x_g)$ and left-differentiable at $x_g$, whose flux
+$q = Q(h, \partial_x(h - b))$ satisfies the steady mass balance $\partial_x q = a$ on $(0, x_g)$,
+the no-flux divide condition $q(0^+) = 0$, flotation $h(x_g) = h_f(x_g)$ and the boundary-layer
+flux condition $q(x_g^-) = q_g(x_g)$. -/
 def IsSteadyState (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) : Prop :=
   0 < xg ∧
   ContinuousOn h (Icc 0 xg) ∧
@@ -116,26 +123,29 @@ def IsSteadyState (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) : Prop :=
   h xg = M.flotationThickness xg ∧
   Tendsto (M.steadyFlux h) (𝓝[<] xg) (𝓝 (M.groundingLineFlux xg))
 
-/-- Linearized flux coefficient `Q_h(x) = ∂Q/∂h` evaluated at the steady state
-`(h(x), h'(x) - b'(x))`. -/
+/-- **Thickness flux coefficient.** The linearized flux coefficient
+$Q_h(x) = \partial Q / \partial h$ evaluated at the steady state $(h(x), h'(x) - b'(x))$. -/
 def fluxCoeffH (M : MarineIceSheet) (h : ℝ → ℝ) (x : ℝ) : ℝ :=
   deriv (fun k => M.slidingFlux k (deriv h x - deriv M.b x)) (h x)
 
-/-- Linearized flux coefficient `Q_s(x) = ∂Q/∂s` evaluated at the steady state
-`(h(x), h'(x) - b'(x))`. -/
+/-- **Slope flux coefficient.** The linearized flux coefficient
+$Q_s(x) = \partial Q / \partial s$ evaluated at the steady state $(h(x), h'(x) - b'(x))$. -/
 def fluxCoeffS (M : MarineIceSheet) (h : ℝ → ℝ) (x : ℝ) : ℝ :=
   deriv (fun s => M.slidingFlux (h x) s) (deriv h x - deriv M.b x)
 
-/-- Linearized flux perturbation `q₁ = Q_h h₁ + Q_s h₁'` of a complex thickness perturbation
-`h₁` about the steady profile `h` (the bed `b` is not perturbed). -/
+/-- **Linearized flux perturbation.** The flux perturbation $q_1 = Q_h h_1 + Q_s h_1'$ of a
+complex thickness perturbation $h_1$ about the steady profile $h$ (the bed $b$ is not perturbed). -/
 def linearizedFlux (M : MarineIceSheet) (h : ℝ → ℝ) (h₁ : ℝ → ℂ) (x : ℝ) : ℂ :=
   (M.fluxCoeffH h x : ℂ) * h₁ x + (M.fluxCoeffS h x : ℂ) * deriv h₁ x
 
-/-- Normal mode `h = h⋆ + ε e^{σt} h₁`, `x_g = x_g⋆ + ε e^{σt} x₁` of the model linearized about
-the steady state `h⋆ = h` with grounding line `x_g`: on `(0, x_g)` the perturbation obeys
-`σ h₁ + ∂_x q₁ = 0` with `q₁ = Q_h h₁ + Q_s h₁'`; the divide condition is `q₁(0⁺) = 0`; the
-linearized flotation and flux conditions are `h₁(x_g⁻) = (h_f'(x_g) - h⋆'(x_g)) x₁` and
-`q₁(x_g⁻) = (q_g'(x_g) - a(x_g)) x₁` (using `∂_x q⋆ = a`); and `(h₁, x₁)` is nontrivial. -/
+/-- **Normal mode of the linearized model.** A normal mode
+$h = h^\star + \varepsilon e^{\sigma t} h_1$, $x_g = x_g^\star + \varepsilon e^{\sigma t} x_1$ of
+the model linearized about the steady state $h^\star = h$ with grounding line $x_g$: on
+$(0, x_g)$ the perturbation obeys $\sigma h_1 + \partial_x q_1 = 0$ with
+$q_1 = Q_h h_1 + Q_s h_1'$; the divide condition is $q_1(0^+) = 0$; the linearized flotation and
+flux conditions are $h_1(x_g^-) = (h_f'(x_g) - (h^\star)'(x_g))\, x_1$ and
+$q_1(x_g^-) = (q_g'(x_g) - a(x_g))\, x_1$ (using $\partial_x q^\star = a$); and $(h_1, x_1)$ is
+nontrivial. -/
 def IsLinearMode (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) (σ : ℂ) (h₁ : ℝ → ℂ) (x₁ : ℂ) :
     Prop :=
   DifferentiableOn ℝ h₁ (Ioo 0 xg) ∧
@@ -147,11 +157,13 @@ def IsLinearMode (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) (σ : ℂ) (h
     (𝓝 (((deriv M.groundingLineFlux xg - M.a xg : ℝ) : ℂ) * x₁)) ∧
   (x₁ ≠ 0 ∨ ∃ x ∈ Ioo 0 xg, h₁ x ≠ 0)
 
-/-- Linear stability of a steady state: every normal mode has growth rate with `Re σ < 0`. -/
+/-- **Linear stability.** A steady state is linearly stable when every normal mode has growth
+rate with $\operatorname{Re} \sigma < 0$. -/
 def IsLinearlyStable (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) : Prop :=
   ∀ (σ : ℂ) (h₁ : ℝ → ℂ) (x₁ : ℂ), M.IsLinearMode xg h σ h₁ x₁ → σ.re < 0
 
-/-- Linear instability of a steady state: some normal mode has growth rate with `Re σ > 0`. -/
+/-- **Linear instability.** A steady state is linearly unstable when some normal mode has growth
+rate with $\operatorname{Re} \sigma > 0$. -/
 def IsLinearlyUnstable (M : MarineIceSheet) (xg : ℝ) (h : ℝ → ℝ) : Prop :=
   ∃ (σ : ℂ) (h₁ : ℝ → ℂ) (x₁ : ℂ), M.IsLinearMode xg h σ h₁ x₁ ∧ 0 < σ.re
 
@@ -159,17 +171,18 @@ end MarineIceSheet
 
 /-- **Schoof's marine ice-sheet instability theorem.**
 For the leading-order flowline marine ice-sheet model with sliding-dominated flux
-`q = -(ρi g h / C)^(1/m) h |∂_x(h - b)|^(1/m - 1) ∂_x(h - b)`, mass balance `∂_t h + ∂_x q = a`,
-divide condition `q(0, t) = 0` and grounding-line conditions `h(x_g) = h_f(x_g)`,
-`q(x_g) = q_g(x_g)`:
-1. a steady state with grounding line at `x_g > 0` exists only if `q_g(x_g) = 𝒜(x_g)`, where
-   `𝒜(x) = ∫_0^x a`;
-2. a steady state is linearly stable if `q_g'(x_g) > a(x_g)` and linearly unstable if
-   `q_g'(x_g) < a(x_g)`;
-3. for `x > 0`, `q_g'(x) = ((m + n + 3)/(m + 1)) (ρw/ρi) (q_g(x)/h_f(x)) b'(x)`, so a steady
-   grounding line with `b'(x_g) < 0` (a retrograde bed deepening inland) and `a(x_g) ≥ 0` is
-   unstable; hence with nonnegative accumulation a stable steady grounding line has
-   `b'(x_g) ≥ 0`.
+$q = -(\rho_i g h / C)^{1/m} h\, |\partial_x(h - b)|^{1/m - 1} \partial_x(h - b)$, mass balance
+$\partial_t h + \partial_x q = a$, divide condition $q(0, t) = 0$ and grounding-line conditions
+$h(x_g) = h_f(x_g)$, $q(x_g) = q_g(x_g)$:
+1. a steady state with grounding line at $x_g > 0$ exists only if $q_g(x_g) = \mathcal{A}(x_g)$,
+   where $\mathcal{A}(x) = \int_0^x a$;
+2. a steady state is linearly stable if $q_g'(x_g) > a(x_g)$ and linearly unstable if
+   $q_g'(x_g) < a(x_g)$;
+3. for $x > 0$,
+   $q_g'(x) = \frac{m + n + 3}{m + 1} \frac{\rho_w}{\rho_i} \frac{q_g(x)}{h_f(x)} b'(x)$, so a
+   steady grounding line with $b'(x_g) < 0$ (a retrograde bed deepening inland) and $a(x_g) \ge 0$
+   is unstable; hence with nonnegative accumulation a stable steady grounding line has
+   $b'(x_g) \ge 0$.
 
 Sources: C. Schoof, *Ice sheet grounding line dynamics: Steady states, stability, and
 hysteresis*, Journal of Geophysical Research 112, F03S28 (2007); K. M. Cuffey and
@@ -192,42 +205,45 @@ public theorem_wanted schoof_marine_ice_sheet_instability (M : MarineIceSheet) :
 
 /-! ## Vialov–Nye–Halfar shallow-ice profiles -/
 
-/-- Shallow-ice constant `Γ = 2 A (ρ g)^n / (n + 2)`. -/
+/-- **Shallow-ice constant.** The rate constant $\Gamma = 2 A (\rho g)^n / (n + 2)$. -/
 def siaConstant (A ρ g n : ℝ) : ℝ :=
   2 * A * (ρ * g) ^ n / (n + 2)
 
-/-- One-dimensional shallow-ice flux `-Γ H^(n+2) |H'|^(n-1) H'` of a profile `H` at `x`. -/
+/-- **One-dimensional shallow-ice flux.** The flux $-\Gamma H^{n+2} |H'|^{n-1} H'$ of a profile
+$H$ at $x$. -/
 def siaFlux1D (Γ n : ℝ) (H : ℝ → ℝ) (x : ℝ) : ℝ :=
   -(Γ * H x ^ (n + 2) * |deriv H x| ^ (n - 1) * deriv H x)
 
-/-- Vialov steady profile
-`H(x) = (2^n M / Γ)^(1/(2n+2)) L^(1/2) (1 - (|x|/L)^((n+1)/n))^(n/(2n+2))` on `|x| ≤ L`. -/
+/-- **Vialov steady profile.** The profile
+$H(x) = (2^n M / \Gamma)^{1/(2n+2)} L^{1/2} (1 - (|x|/L)^{(n+1)/n})^{n/(2n+2)}$ on $|x| \le L$. -/
 def vialovProfile (Γ M L n : ℝ) (x : ℝ) : ℝ :=
   ((2 : ℝ) ^ n * M / Γ) ^ (1 / (2 * n + 2)) * Real.sqrt L *
     (1 - (|x| / L) ^ ((n + 1) / n)) ^ (n / (2 * n + 2))
 
-/-- Partial derivative `∂_i f(x) = Df(x) eᵢ` of `f : ℝ^d → ℝ` in the `i`-th coordinate
-direction. -/
+/-- **Coordinate partial derivative.** The partial derivative $\partial_i f(x) = Df(x)\, e_i$ of
+$f : \mathbb{R}^d \to \mathbb{R}$ in the $i$-th coordinate direction. -/
 def partialDeriv {d : ℕ} (f : (Fin d → ℝ) → ℝ) (i : Fin d) (x : Fin d → ℝ) : ℝ :=
   fderiv ℝ f x (Pi.single i (1 : ℝ))
 
-/-- Euclidean norm `|x| = √(∑ᵢ xᵢ²)` on `ℝ^d`. -/
+/-- **Euclidean norm.** The norm $|x| = \sqrt{\sum_i x_i^2}$ on $\mathbb{R}^d$. -/
 def euclidNorm {d : ℕ} (x : Fin d → ℝ) : ℝ :=
   Real.sqrt (∑ i, x i ^ 2)
 
-/-- Euclidean gradient norm `|∇f(x)| = √(∑ᵢ (∂_i f(x))²)`. -/
+/-- **Euclidean gradient norm.** The norm $|\nabla f(x)| = \sqrt{\sum_i (\partial_i f(x))^2}$. -/
 def gradNorm {d : ℕ} (f : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
   Real.sqrt (∑ i, partialDeriv f i x ^ 2)
 
-/-- Shallow-ice flux paired with a test-function gradient:
-`Γ H^(n+2) |∇H|^(n-1) ∇H · ∇φ` at `x`. -/
+/-- **Shallow-ice flux against a test gradient.** The shallow-ice flux paired with a
+test-function gradient, $\Gamma H^{n+2} |\nabla H|^{n-1} \nabla H \cdot \nabla \varphi$ at $x$. -/
 def siaFluxDotGrad (Γ n : ℝ) {d : ℕ} (H φ : (Fin d → ℝ) → ℝ) (x : Fin d → ℝ) : ℝ :=
   Γ * H x ^ (n + 2) * gradNorm H x ^ (n - 1) * ∑ i, partialDeriv H i x * partialDeriv φ i x
 
-/-- Weak solution of the shallow-ice equation `∂_t H = ∇·(Γ H^(n+2) |∇H|^(n-1) ∇H)` (zero
-accumulation) on `ℝ^d × (0, ∞)`: for every `C¹` test function `φ` with compact support in
-`ℝ^d × (0, ∞)`, the integrand `H ∂_t φ - Γ H^(n+2) |∇H|^(n-1) ∇H · ∇φ` is integrable with
-integral `0`. -/
+/-- **Weak shallow-ice solution.** A weak solution of the shallow-ice equation
+$\partial_t H = \nabla \cdot (\Gamma H^{n+2} |\nabla H|^{n-1} \nabla H)$ (zero accumulation) on
+$\mathbb{R}^d \times (0, \infty)$: for every $C^1$ test function $\varphi$ with compact support
+in $\mathbb{R}^d \times (0, \infty)$, the integrand
+$H \partial_t \varphi - \Gamma H^{n+2} |\nabla H|^{n-1} \nabla H \cdot \nabla \varphi$ is
+integrable with integral $0$. -/
 def IsWeakSIASolution (Γ n : ℝ) {d : ℕ} (H : (Fin d → ℝ) → ℝ → ℝ) : Prop :=
   ∀ φ : (Fin d → ℝ) × ℝ → ℝ, ContDiff ℝ 1 φ → HasCompactSupport φ →
     tsupport φ ⊆ (univ : Set (Fin d → ℝ)) ×ˢ Ioi (0 : ℝ) →
@@ -238,20 +254,22 @@ def IsWeakSIASolution (Γ n : ℝ) {d : ℕ} (H : (Fin d → ℝ) → ℝ → �
       (H p.1 p.2 * deriv (fun s => φ (p.1, s)) p.2 -
         siaFluxDotGrad Γ n (fun y => H y p.2) (fun y => φ (y, p.2)) p.1) = 0
 
-/-- Halfar exponent `β = 1 / ((2n + 1) d + n + 1)`. -/
+/-- **Halfar spreading exponent.** The exponent $\beta = 1 / ((2n + 1) d + n + 1)$. -/
 def halfarBeta (n d : ℝ) : ℝ :=
   1 / ((2 * n + 1) * d + n + 1)
 
-/-- Halfar exponent `α = d β`. -/
+/-- **Halfar thinning exponent.** The exponent $\alpha = d \beta$. -/
 def halfarAlpha (n d : ℝ) : ℝ :=
   d * halfarBeta n d
 
-/-- Halfar reference time `t₀ = (β/Γ) ((2n+1)/(n+1))^n R₀^(n+1) / H₀^(2n+1)`. -/
+/-- **Halfar reference time.** The time
+$t_0 = (\beta/\Gamma) ((2n+1)/(n+1))^n R_0^{n+1} / H_0^{2n+1}$. -/
 def halfarT0 (Γ n d H₀ R₀ : ℝ) : ℝ :=
   halfarBeta n d / Γ * ((2 * n + 1) / (n + 1)) ^ n * (R₀ ^ (n + 1) / H₀ ^ (2 * n + 1))
 
-/-- Halfar similarity solution
-`H(x,t) = H₀ (t₀/t)^α [1 - ((t₀/t)^β |x|/R₀)^((n+1)/n)]₊^(n/(2n+1))` on `ℝ^d`. -/
+/-- **Halfar similarity solution.** The function
+$H(x,t) = H_0 (t_0/t)^\alpha [1 - \xi^{(n+1)/n}]_+^{n/(2n+1)}$ on $\mathbb{R}^d$, where
+$\xi = (t_0/t)^\beta |x| / R_0$. -/
 def halfarSolution (Γ n : ℝ) (d : ℕ) (H₀ R₀ : ℝ) (x : Fin d → ℝ) (t : ℝ) : ℝ :=
   H₀ * (halfarT0 Γ n (d : ℝ) H₀ R₀ / t) ^ halfarAlpha n (d : ℝ) *
     (max 0 (1 - ((halfarT0 Γ n (d : ℝ) H₀ R₀ / t) ^ halfarBeta n (d : ℝ) *
@@ -259,17 +277,17 @@ def halfarSolution (Γ n : ℝ) (d : ℕ) (H₀ R₀ : ℝ) (x : Fin d → ℝ) 
 
 /-- **Vialov–Nye–Halfar exact shallow-ice sheet profiles.**
 For the isothermal shallow-ice equation
-`∂_t H = ∇·(Γ H^(n+2) |∇H|^(n-1) ∇H) + M` on a flat bed, with `Γ = 2A(ρg)^n/(n+2)`, `A > 0`,
-`ρ, g > 0` and `n ≥ 1`, and nonnegative thickness `H`:
-1. (Vialov) for `d = 1`, constant `M > 0` and `L > 0`, the Vialov profile is even, continuous on
-   `[-L, L]`, `C¹` on `(-L, L)`, nonnegative, vanishes at `±L`, has steady flux
-   `-Γ H^(n+2) |H'|^(n-1) H' = M x` on `(-L, L)`, and is the unique such function;
-2. (Nye) a nonnegative profile, continuous on `[-L, L]`, vanishing at `±L`, differentiable with
-   `ρ g H |H'| = τ₀` on `0 < |x| < L` equals `√(2 τ₀ (L - |x|)/(ρ g))`;
-3. (Halfar) for `M = 0`, `d ∈ {1, 2}` and `H₀, R₀ > 0`, the Halfar function is a weak solution on
-   `ℝ^d × (0, ∞)`, conserves volume `∫ H dx`, has support the ball of radius
-   `R(t) = R₀ (t/t₀)^β`, has flux `Γ H^(n+2) |∇H|^n → 0` at the margin, satisfies
-   `H(0, t₀) = H₀`, and for `d = 2`, `n = 3` has `α = 1/9`, `β = 1/18`.
+$\partial_t H = \nabla \cdot (\Gamma H^{n+2} |\nabla H|^{n-1} \nabla H) + M$ on a flat bed, with
+$\Gamma = 2A(\rho g)^n/(n+2)$, $A > 0$, $\rho, g > 0$ and $n \ge 1$, and nonnegative thickness $H$:
+1. (Vialov) for $d = 1$, constant $M > 0$ and $L > 0$, the Vialov profile is even, continuous on
+   $[-L, L]$, $C^1$ on $(-L, L)$, nonnegative, vanishes at $\pm L$, has steady flux
+   $-\Gamma H^{n+2} |H'|^{n-1} H' = M x$ on $(-L, L)$, and is the unique such function;
+2. (Nye) a nonnegative profile, continuous on $[-L, L]$, vanishing at $\pm L$, differentiable with
+   $\rho g H |H'| = \tau_0$ on $0 < |x| < L$ equals $\sqrt{2 \tau_0 (L - |x|)/(\rho g)}$;
+3. (Halfar) for $M = 0$, $d \in \{1, 2\}$ and $H_0, R_0 > 0$, the Halfar function is a weak solution
+   on $\mathbb{R}^d \times (0, \infty)$, conserves volume $\int H\,dx$, has support the ball of
+   radius $R(t) = R_0 (t/t_0)^\beta$, has flux $\Gamma H^{n+2} |\nabla H|^n \to 0$ at the margin,
+   satisfies $H(0, t_0) = H_0$, and for $d = 2$, $n = 3$ has $\alpha = 1/9$, $\beta = 1/18$.
 
 Sources: J. F. Nye, *A method of calculating the thicknesses of the ice-sheets*, Nature 169
 (1952); S. S. Vialov, *Regularities of glacial shields movement and the theory of plastic
@@ -319,24 +337,25 @@ public theorem_wanted vialov_nye_halfar_shallow_ice_sheet
 
 /-! ## Iken's bound on basal drag with cavitation -/
 
-/-- Overburden ice pressure from vertical force balance over one bed period:
-`p_i = (1/ℓ) ∫_0^ℓ P(x) dx`. -/
+/-- **Overburden ice pressure.** The overburden pressure from vertical force balance over one bed
+period: $p_i = \frac{1}{\ell} \int_0^\ell P(x)\,dx$. -/
 def overburdenPressure (ℓ : ℝ) (P : ℝ → ℝ) : ℝ :=
   (1 / ℓ) * ∫ x in (0 : ℝ)..ℓ, P x
 
-/-- Mean basal drag over one bed period: `τ_b = (1/ℓ) ∫_0^ℓ P(x) s'(x) dx`, where `s` is the
-lower ice surface and `P` the normal pressure exerted by bed or cavity water. -/
+/-- **Mean basal drag.** The mean basal drag over one bed period,
+$\tau_b = \frac{1}{\ell} \int_0^\ell P(x)\, s'(x)\,dx$, where $s$ is the lower ice surface and
+$P$ the normal pressure exerted by bed or cavity water. -/
 def meanBasalDrag (ℓ : ℝ) (P s : ℝ → ℝ) : ℝ :=
   (1 / ℓ) * ∫ x in (0 : ℝ)..ℓ, P x * deriv s x
 
 /-- **Iken's bound on basal drag with cavitation.**
-Let the rigid bed `z = b(x)` and the lower ice surface `z = s(x) ≥ b(x)` be Lipschitz and
-`ℓ`-periodic, with `tan β_max = ess sup b' > 0`. Suppose contact is frictionless, the normal
-pressure `P ≥ 0` equals the cavity water pressure `p_w` wherever `s > b`, and `P ≥ p_w` on the
-contact set `s = b`. With overburden `p_i = (1/ℓ) ∫_0^ℓ P` and effective pressure
-`N = p_i - p_w ≥ 0`, the mean basal drag `τ_b = (1/ℓ) ∫_0^ℓ P s'` satisfies
-`τ_b ≤ N tan β_max`; in particular no steady cavitating sliding state has
-`τ_b > N tan β_max`.
+Let the rigid bed $z = b(x)$ and the lower ice surface $z = s(x) \ge b(x)$ be Lipschitz and
+$\ell$-periodic, with $\tan \beta_{\max} = \operatorname{ess\,sup} b' > 0$. Suppose contact is
+frictionless, the normal pressure $P \ge 0$ equals the cavity water pressure $p_w$ wherever $s > b$,
+and $P \ge p_w$ on the contact set $s = b$. With overburden $p_i = \frac{1}{\ell} \int_0^\ell P$ and
+effective pressure $N = p_i - p_w \ge 0$, the mean basal drag
+$\tau_b = \frac{1}{\ell} \int_0^\ell P s'$ satisfies $\tau_b \le N \tan \beta_{\max}$; in particular
+no steady cavitating sliding state has $\tau_b > N \tan \beta_{\max}$.
 
 Sources: A. Iken, *The effect of the subglacial water pressure on the sliding velocity of a
 glacier in an idealized numerical model*, Journal of Glaciology 27 (1981); C. Schoof, *The
@@ -359,32 +378,33 @@ public theorem_wanted iken_bound_subglacial_basal_cavitation
 
 /-! ## Röthlisberger subglacial channel equilibrium -/
 
-/-- Channel area rate `dS/dt = Q Ψ / (ρi L) - 2 A (N/n)^n S`: wall melting by viscous
-dissipation minus Glen-law creep closure of a cylindrical cavity. -/
+/-- **Channel area rate.** The rate $dS/dt = Q \Psi / (\rho_i L) - 2 A (N/n)^n S$: wall melting
+by viscous dissipation minus Glen-law creep closure of a cylindrical cavity. -/
 def channelAreaRate (ρi Lf A n Q Ψ N S : ℝ) : ℝ :=
   Q * Ψ / (ρi * Lf) - 2 * A * (N / n) ^ n * S
 
-/-- Equilibrium channel area `S⋆ = (Q / (k Ψ^(1/2)))^(1/α)`. -/
+/-- **Equilibrium channel area.** The area $S^\star = (Q / (k \Psi^{1/2}))^{1/\alpha}$. -/
 def channelEqArea (k α Q Ψ : ℝ) : ℝ :=
   (Q / (k * Real.sqrt Ψ)) ^ (1 / α)
 
-/-- Equilibrium effective pressure
-`N⋆ = (n^n k^(1/α) / (2 A ρi L))^(1/n) Q^((α-1)/(nα)) Ψ^((2α+1)/(2nα))`. -/
+/-- **Equilibrium effective pressure.** The pressure
+$N^\star = c_N\, Q^{(\alpha-1)/(n\alpha)} \Psi^{(2\alpha+1)/(2n\alpha)}$, where
+$c_N = (n^n k^{1/\alpha} / (2 A \rho_i L))^{1/n}$. -/
 def channelEqPressure (ρi Lf A n k α Q Ψ : ℝ) : ℝ :=
   (n ^ n * k ^ (1 / α) / (2 * A * ρi * Lf)) ^ (1 / n) * Q ^ ((α - 1) / (n * α)) *
     Ψ ^ ((2 * α + 1) / (2 * n * α))
 
 /-- **Röthlisberger subglacial channel equilibrium.**
-For a channel of area `S > 0` carrying discharge `Q > 0` under hydraulic gradient `Ψ > 0`, with
-`dS/dt = Q Ψ/(ρi L) - 2A (N/n)^n S` and turbulent resistance law `Q = k S^α Ψ^(1/2)` (`k > 0`,
-`α > 1`), and ice density `ρi > 0`, latent heat `L > 0`, `A > 0`, `n ≥ 1`:
-1. the steady states `(S, N)` with `S > 0`, `N ≥ 0` are exactly `(S⋆, N⋆)`;
-2. `∂N⋆/∂Q > 0`;
-3. at fixed `Q`, `Ψ` and `N = N⋆`, the area rate is strictly decreasing in `S` and every solution
-   of the area ODE tends to `S⋆`;
-4. at fixed `Ψ` and `N = N⋆` with `Q = k S^α Ψ^(1/2)` following the channel, the rate
-   `G(S) = k Ψ^(3/2) S^α/(ρi L) - 2A (N/n)^n S` vanishes at `S⋆` with
-   `G'(S⋆) = (α - 1) 2A (N/n)^n > 0`, so the equilibrium is unstable.
+For a channel of area $S > 0$ carrying discharge $Q > 0$ under hydraulic gradient $\Psi > 0$, with
+$dS/dt = Q \Psi/(\rho_i L) - 2A (N/n)^n S$ and turbulent resistance law $Q = k S^\alpha \Psi^{1/2}$
+($k > 0$, $\alpha > 1$), and ice density $\rho_i > 0$, latent heat $L > 0$, $A > 0$, $n \ge 1$:
+1. the steady states $(S, N)$ with $S > 0$, $N \ge 0$ are exactly $(S^\star, N^\star)$;
+2. $\partial N^\star / \partial Q > 0$;
+3. at fixed $Q$, $\Psi$ and $N = N^\star$, the area rate is strictly decreasing in $S$ and every
+   solution of the area ODE tends to $S^\star$;
+4. at fixed $\Psi$ and $N = N^\star$ with $Q = k S^\alpha \Psi^{1/2}$ following the channel, the
+   rate $G(S) = k \Psi^{3/2} S^\alpha/(\rho_i L) - 2A (N/n)^n S$ vanishes at $S^\star$ with
+   $G'(S^\star) = (\alpha - 1)\, 2A (N/n)^n > 0$, so the equilibrium is unstable.
 
 Sources: H. Röthlisberger, *Water pressure in intra- and subglacial channels*, Journal of
 Glaciology 11 (1972); J. F. Nye, *The flow law of ice from measurements in glacier tunnels,
