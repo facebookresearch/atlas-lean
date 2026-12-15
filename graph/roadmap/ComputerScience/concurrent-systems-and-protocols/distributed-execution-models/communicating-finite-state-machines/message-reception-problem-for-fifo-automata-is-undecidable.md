@@ -16,7 +16,7 @@ None.
 
 ## Expansion
 
-- Prove that it is undecidable, given a finite set of tiles $T$, an initial tile $t_0\in T$, a final tile $t_F\in T$, and horizontal and vertical compatibility relations $H,V\subseteq T\times T$ such that some tile $\bullet\in T$ satisfies $(t,\bullet)\in H\cap V$ for every $t\in T$, whether there is an integer $n\ge 1$ for which an $n$-tiling exists. Here an $n$-tiling is a function $f:\mathbb{N}\times\{1,\ldots,n\}\to T$, with $\mathbb{N}=\{0,1,\ldots\}$, such that $f(0,1)=t_0$, there exist $i_F\in\mathbb{N}$ and $j_F\in\{1,\ldots,n\}$ with $f(i_F,j_F)=t_F$, $(f(i,j),f(i,j+1))\in H$ for every $i\in\mathbb{N}$ and $j\in\{1,\ldots,n-1\}$, and $(f(i,j),f(i+1,j))\in V$ for every $i\in\mathbb{N}$ and $j\in\{1,\ldots,n\}$ (used without proof in Finkel–Lozes, proof of Lemma 3.3, citing Lewis and Papadimitriou).
+- Prove that it is undecidable, given a finite set of tiles $T$, an initial tile $t_0\in T$, a final tile $t_F\in T$, and horizontal and vertical compatibility relations $H,V\subseteq T\times T$ such that some tile $\bullet\in T$ satisfies $(t,\bullet)\in H\cap V$ for every $t\in T$, whether there is an integer $n\ge 1$ for which an $n$-tiling exists. Here an $n$-tiling is a function $f:\mathbb{N}\times\{1,\ldots,n\}\to T$, with $\mathbb{N}=\{0,1,\ldots\}$, such that $f(0,1)=t_0$, there exist $i_F\in\mathbb{N}$ and $j_F\in\{1,\ldots,n\}$ with $f(i_F,j_F)=t_F$, $(f(i,j),f(i,j+1))\in H$ for every $i\in\mathbb{N}$ and $j\in\{1,\ldots,n-1\}$, and $(f(i,j),f(i+1,j))\in V$ for every $i\in\mathbb{N}$ and $j\in\{1,\ldots,n\}$ (used without proof in Finkel and Lozes, 2023, proof of Lemma 3.3, citing Lewis and Papadimitriou, 1998).
 
 ## Sources
 
