@@ -22,14 +22,16 @@ Validity here is with respect to the standard interpretation over $\mathbb{N}$, 
 ## Proof depends on
 
 - [Model checking for $\mathrm{SL}_{\mathbb{N}}$ is decidable](model-checking-for-sl-n-is-decidable.md)
+- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 
 - Prove that every $\Pi^0_1$ set of natural numbers many-one reduces to the set of $\Pi^0_1$ sentences of Peano arithmetic true in the standard model (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
-- Prove that a $\Pi^0_1$ formula $A$ of Peano arithmetic is valid in the standard model if and only if its translation $A^{\square\circ}$, defined in Definitions 4.4 and 5.2, is valid in the standard interpretation of $\mathrm{SL}_{\mathbb{N}}$ (Ito and Tatsuta, 2026, Theorem 5.4).
+- Define the translation $A \mapsto A^{\square\circ}$ from $\Pi^0_1$ formulas of Peano arithmetic to $\mathrm{SL}_{\mathbb{N}}$ formulas (Ito and Tatsuta, 2026, Definitions 4.4 and 5.2).
+- Prove that a $\Pi^0_1$ formula $A$ of Peano arithmetic is valid in the standard model if and only if $A^{\square\circ}$ is valid in the standard interpretation of $\mathrm{SL}_{\mathbb{N}}$ (Ito and Tatsuta, 2026, Theorem 5.4).
 - Prove that the translation $A \mapsto A^{\square\circ}$ is computable (used without proof in Ito and Tatsuta, 2026, Proposition 7.1).
 - Prove that finite variable assignments $\sigma$ and finite heaps $h$ can be coded by natural numbers so that $\sigma,h\models A$ is a decidable predicate of the codes (used without proof in Ito and Tatsuta, 2026, proof of Proposition 7.9, citing Shoenfield, Mathematical Logic, Chapter 6).
-- Prove that the halting problem, whose complement is defined by a $\Pi^0_1$ formula using Kleene's primitive recursive $T$-predicate, is undecidable (used without proof in Ito and Tatsuta, 2026, proof of Corollary 5.5, citing Shoenfield, Mathematical Logic).
+- Prove that the complement of the halting problem is defined by a $\Pi^0_1$ formula, through Kleene's primitive recursive $T$-predicate (used without proof in Ito and Tatsuta, 2026, proof of Corollary 5.5, citing Shoenfield, Mathematical Logic).
 
 ## Sources
 

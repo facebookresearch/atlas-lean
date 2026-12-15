@@ -6,7 +6,7 @@ $$
 A ::= t = t \mid t \hookrightarrow t \mid \neg A \mid A \wedge A \mid A \vee A \mid \exists x\, A \mid \forall x\, A.
 $$
 
-Addresses and values are natural numbers, $0$ and $s$ denote zero and successor, and a heap is a finite partial function $h : \mathbb{N} \rightharpoonup \mathbb{N}$. Quantifiers range over $\mathbb{N}$. For a variable assignment $\sigma$, the points-to atom satisfies $\sigma,h\models t_1\hookrightarrow t_2$ if and only if $h(\sigma(t_1))=\sigma(t_2)$. The fragment contains neither separating conjunction nor magic wand.
+Addresses and values are natural numbers, $0$ and $s$ denote zero and successor, and a heap is a finite partial function $h : \mathbb{N} \rightharpoonup \mathbb{N}$. Quantifiers range over $\mathbb{N}$. For a variable assignment $\sigma$, the points-to atom satisfies $\sigma,h\models t_1\hookrightarrow t_2$ if and only if $h(\sigma(t_1))=\sigma(t_2)$.
 
 Given a formula $A$ of $\mathrm{SL}_{\mathbb{N}}$, the values $\sigma(x)\in\mathbb{N}$ for every free variable $x$ of $A$, and a finite heap $h$ specified by its finite graph, it is [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) whether $\sigma,h\models A$. This includes formulas with no free variables and the empty heap.
 
