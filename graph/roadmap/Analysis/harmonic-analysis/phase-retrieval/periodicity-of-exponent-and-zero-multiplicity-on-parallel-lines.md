@@ -10,11 +10,6 @@ For a nonzero function $F \colon \mathbb{C} \to \mathbb{C}$ [holomorphic](../../
 
 - [Schwarz reflection principle](../../complex-analysis/cauchy-theory/schwarz-reflection.md)
 
-## Expansion
-
-- Define the order of a zero of a nonzero entire function $F \colon \mathbb{C} \to \mathbb{C}$.
-- Prove part (2): that equal modulus of nonzero entire functions $F, H$ on two distinct parallel lines $\mathbb{R} + iX$ implies $2i(x - y)$-periodicity of $m_F - m_H$ (Wellershoff 2022, Lemma 2).
-
 ## Sources
 
 - L. Liehr, *Arithmetic progressions and holomorphic phase retrieval*, Bull. London Math. Soc. 56 (2024), 3316–3330, Section 2, Lemma 2.2, [doi:10.1112/blms.13134](https://doi.org/10.1112/blms.13134).
