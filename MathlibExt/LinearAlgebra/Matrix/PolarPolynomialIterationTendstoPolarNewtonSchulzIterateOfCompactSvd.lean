@@ -69,7 +69,14 @@ private lemma newtonSchulz_tendsto_of_mem_Ioc (x : ℝ) (hx : x ∈ Ioc 0 1) :
     exact (lt_irrefl l) hinc
   simpa only [hl] using ht
 
-private lemma newtonSchulz_tendsto_of_mem_Ioo (x : ℝ) (hx : x ∈ Ioo 0 (Real.sqrt 3)) :
+/-- The cubic scalar iteration tends to one from every positive start
+strictly below `√3`.
+
+Derived here by mapping into `(0,1]` on the first step.
+
+Source: [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*
+(Appendix A, (36))][bernstein2024oldOptimizer]. -/
+public lemma newtonSchulz_tendsto_of_mem_Ioo (x : ℝ) (hx : x ∈ Ioo 0 (Real.sqrt 3)) :
     Tendsto (fun k : ℕ => (polarNewtonSchulzScalar^[k]) x) atTop (𝓝 1) := by
   have ht := newtonSchulz_tendsto_of_mem_Ioc (polarNewtonSchulzScalar x)
     (polarNewtonSchulzScalar_mem_Ioc hx.1 hx.2)

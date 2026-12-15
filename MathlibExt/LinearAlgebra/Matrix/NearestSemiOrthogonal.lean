@@ -49,7 +49,13 @@ private theorem trace_transpose_mul_eq_sum (A B : Matrix (Fin m) (Fin n) ℝ) :
   simp_rw [Matrix.mul_apply, Matrix.transpose_apply]
   exact Finset.sum_comm
 
-private theorem frobenius_sq_eq_trace (A : Matrix (Fin m) (Fin n) ℝ) :
+/-- The squared Frobenius norm is the trace of the real column Gram matrix.
+
+Derived here by summing the diagonal entries of the Gram matrix.
+
+Source: [J. Bernstein and L. Newhouse, *Old Optimizer, New Norm*
+(Appendix B, (44)–(47))][bernstein2024oldOptimizer]. -/
+theorem frobenius_sq_eq_trace (A : Matrix (Fin m) (Fin n) ℝ) :
     ‖A‖ ^ (2 : ℕ) = trace (Aᵀ * A) := by
   have hnonneg : 0 ≤ ∑ i : Fin m, ∑ j : Fin n, ‖A i j‖ ^ (2 : ℝ) :=
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
