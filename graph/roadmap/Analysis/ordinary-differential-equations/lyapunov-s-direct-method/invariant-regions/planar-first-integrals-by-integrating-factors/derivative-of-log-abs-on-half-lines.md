@@ -6,13 +6,9 @@ For real $y$, on each of the two open half-lines $y>0$ and $y<0$, the function $
 
 - [Real logarithm](../../../../special-functions/elementary-transcendental-functions/real-logarithm/log.md)
 
-## Proof depends on
-
-- Lebl, §1.8.2, Example 1.8.7, p. 70.
-
 ## Expansion
 
-Prove the derivative of $y\mapsto\log|y|$ on each half-line from the derivative of the real logarithm and, for $y<0$, the chain rule with $y\mapsto -y$ (Lebl, §1.8.2, Example 1.8.7, p. 70, states the result).
+- Prove the derivative of $y\mapsto\log|y|$ on each half-line from the derivative of the real logarithm and, for $y<0$, the chain rule with $y\mapsto -y$ (Lebl, §1.8.2, Example 1.8.7, p. 70).
 
 ## Sources
 
