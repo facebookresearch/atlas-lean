@@ -140,7 +140,7 @@ lemma fmu_integrable_moInd_mul_shift [Countable E] (g : G) (T T' : Finset E) :
 lemma fmu_integral_moInd [Countable E] (T : Finset E) :
     (∫ ω, fmu_moInd T ω ∂μ) = μ.real (fmu_multiOpen T) := by
   simp_rw [fmu_moInd_eq_indicator]
-  rw [MeasureTheory.integral_indicator_const (1 : ℝ) (fmu_multiOpen_measurable T)]; simp
+  exact integral_indicator_one (fmu_multiOpen_measurable T)
 
 /-! ## B. Expanding cylinder events -/
 
@@ -232,8 +232,8 @@ lemma fmu_real_eq_sum [Countable E] {C : Set (ConfigSpace E)} (hC : MeasurableSe
     (P : Finset (Finset E)) (c : Finset E → ℝ)
     (hexp : ∀ ω, C.indicator (fun _ => (1 : ℝ)) ω = ∑ T ∈ P, c T * fmu_moInd T ω) :
     μ.real C = ∑ T ∈ P, c T * μ.real (fmu_multiOpen T) := by
-  have h1 : μ.real C = ∫ ω, C.indicator (fun _ => (1 : ℝ)) ω ∂μ := by
-    rw [MeasureTheory.integral_indicator_const (1 : ℝ) hC]; simp
+  have h1 : μ.real C = ∫ ω, C.indicator (fun _ => (1 : ℝ)) ω ∂μ :=
+    (integral_indicator_one hC).symm
   rw [h1]
   simp_rw [hexp]
   rw [MeasureTheory.integral_finsetSum]
@@ -258,8 +258,7 @@ lemma fmu_real_inter_shift_eq_sum [Countable E] (g : G) {C : Set (ConfigSpace E)
           := by
     rw [show μ.real (C ∩ (shift g : ConfigSpace E → ConfigSpace E) ⁻¹' C)
           = ∫ ω, (C ∩ (shift g : ConfigSpace E → ConfigSpace E) ⁻¹' C).indicator
-            (fun _ => (1 : ℝ)) ω ∂μ from by
-      rw [MeasureTheory.integral_indicator_const (1 : ℝ) hmeas2]; simp]
+            (fun _ => (1 : ℝ)) ω ∂μ from (integral_indicator_one hmeas2).symm]
     apply MeasureTheory.integral_congr_ae
     filter_upwards with ω
     have hcomp : C.indicator (fun _ => (1 : ℝ)) (shift g ω)
@@ -284,10 +283,8 @@ lemma fmu_real_inter_shift_eq_sum [Countable E] (g : G) {C : Set (ConfigSpace E)
       rw [MeasureTheory.integral_const_mul]
       congr 1
       rw [fmu_moInd_mul_shift_eq g T T']
-      rw [MeasureTheory.integral_indicator_const (1 : ℝ)
-        ((fmu_multiOpen_measurable T).inter
-          ((fmu_multiOpen_measurable T').preimage (measurable_shift g)))]
-      simp
+      exact integral_indicator_one ((fmu_multiOpen_measurable T).inter
+        ((fmu_multiOpen_measurable T').preimage (measurable_shift g)))
     · intro T' hT'
       exact (fmu_integrable_moInd_mul_shift g T T').const_mul _
   · intro T hT
@@ -473,21 +470,30 @@ lemma fmu_pair_fkg_lower [Countable E] {μ : Measure (ConfigSpace E)} [IsProbabi
   have hfkg := hPA hTinc hT'inc hTmeas hT'meas
   rwa [fmc_real_preimage_shift hμ g (fmu_multiOpen_measurable T')] at hfkg
 
-lemma fmu_pairMixing_of_upperDecay [Countable E] {μ : Measure (ConfigSpace E)}
-    [IsProbabilityMeasure μ]
-    (hμ : IsTranslationInvariant (G := G) μ)
-    (hPA : ∀ {A B : Set (ConfigSpace E)}, IsIncreasing A → IsIncreasing B →
-      MeasurableSet A → MeasurableSet B → μ.real A * μ.real B ≤ μ.real (A ∩ B))
+/-- If `μ(O_T) μ(O_{T'}) ≤ μ(O_T ∩ g⁻¹O_{T'})` for all `g, T, T'`, then upper decay of `μ`
+gives pair mixing of `μ`. -/
+private lemma fmu_pairMixing_of_lower_of_upperDecay {μ : Measure (ConfigSpace E)}
+    (hlow : ∀ (g : G) (T T' : Finset E), μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')
+      ≤ μ.real (fmu_multiOpen T ∩ (shift g : ConfigSpace E → ConfigSpace E) ⁻¹' fmu_multiOpen T'))
     (hup : fmu_UpperDecay (G := G) μ) :
     fmu_PairMixing (G := G) μ := by
   intro P δ hδ
   obtain ⟨g, hg⟩ := hup P (δ / 2) (by linarith)
   refine ⟨g, ?_⟩
   intro T hT T' hT'
-  have hlow := fmu_pair_fkg_lower hμ hPA g T T'
+  have hlow := hlow g T T'
   have hup' := hg T hT T' hT'
   rw [abs_of_nonneg (by linarith)]
   linarith
+
+lemma fmu_pairMixing_of_upperDecay [Countable E] {μ : Measure (ConfigSpace E)}
+    [IsProbabilityMeasure μ]
+    (hμ : IsTranslationInvariant (G := G) μ)
+    (hPA : ∀ {A B : Set (ConfigSpace E)}, IsIncreasing A → IsIncreasing B →
+      MeasurableSet A → MeasurableSet B → μ.real A * μ.real B ≤ μ.real (A ∩ B))
+    (hup : fmu_UpperDecay (G := G) μ) :
+    fmu_PairMixing (G := G) μ :=
+  fmu_pairMixing_of_lower_of_upperDecay (fun g T T' => fmu_pair_fkg_lower hμ hPA g T T') hup
 
 lemma fmu_upperDecay_dirac [Countable E] [MeasurableSingletonClass (ConfigSpace E)] :
     fmu_UpperDecay (G := G) (Measure.dirac (fun _ : E => true)) := by
@@ -548,25 +554,15 @@ lemma fmu_wiredIV_pairMixing_of_upperDecay {d : ℕ} {p : ℝ} (hp : 0 < p) (hp1
     : Measure (ConfigSpace (Sym2 (Site d)))) with hμdef
   have hμ : IsTranslationInvariant (G := Multiplicative (Site d)) μ :=
     flc_wiredIV_isTranslationInvariant hp hp1
-  intro P δ hδ
-  obtain ⟨g, hg⟩ := hup P (δ / 2) (by linarith)
-  refine ⟨g, ?_⟩
-  intro T hT T' hT'
-  have hlow : μ.real (fmu_multiOpen T) * μ.real (fmu_multiOpen T')
-      ≤ μ.real (fmu_multiOpen T ∩
-          (shift g : ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d)))
-            ⁻¹' fmu_multiOpen T') := by
-    rw [fmu_shift_multiOpen g T']
-    have hfkg := fmu_wiredIV_fkg_multiOpen hp hp1 T (T'.image (fun e => g⁻¹ • e))
-    have htrans : μ.real (fmu_multiOpen (T'.image (fun e => g⁻¹ • e))) = μ.real (fmu_multiOpen T')
-        := by
-      rw [← fmu_shift_multiOpen g T']
-      exact fmc_real_preimage_shift hμ g (fmu_multiOpen_measurable T')
-    rw [htrans] at hfkg
-    exact hfkg
-  have hup' := hg T hT T' hT'
-  rw [abs_of_nonneg (by linarith)]
-  linarith
+  refine fmu_pairMixing_of_lower_of_upperDecay (fun g T T' => ?_) hup
+  rw [fmu_shift_multiOpen g T']
+  have hfkg := fmu_wiredIV_fkg_multiOpen hp hp1 T (T'.image (fun e => g⁻¹ • e))
+  have htrans : μ.real (fmu_multiOpen (T'.image (fun e => g⁻¹ • e))) = μ.real (fmu_multiOpen T')
+      := by
+    rw [← fmu_shift_multiOpen g T']
+    exact fmc_real_preimage_shift hμ g (fmu_multiOpen_measurable T')
+  rw [htrans] at hfkg
+  exact hfkg
 
 variable {d : ℕ}
 

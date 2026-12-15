@@ -108,6 +108,14 @@ def torusEdgeOfCode (L : ℕ) [Fact (2 < L)] :
   | ((x, y), .horizontal) => torusHorizontalEdge L x y
   | ((x, y), .vertical) => torusVerticalEdge L x y
 
+/-- For `2 < L`, every horizontal edge of the `L × L` torus is distinct from every vertical edge. -/
+private lemma torusHorizontalEdge_ne_torusVerticalEdge (L : ℕ) [Fact (2 < L)] (x y x' y' : ZMod L) :
+    torusHorizontalEdge L x y ≠ torusVerticalEdge L x' y' := by
+  have : Fact (1 < L) := ⟨by have := (Fact.out : 2 < L); omega⟩
+  simp only [Ne, Subtype.ext_iff, torusHorizontalEdge_val, torusVerticalEdge_val, Sym2.eq_iff,
+    Prod.mk.injEq]
+  rintro (h | h) <;> exact one_ne_zero (by linear_combination h.2.1 - h.1.1)
+
 lemma torusEdgeOfCode_injective (L : ℕ) [Fact (2 < L)] :
     Function.Injective (torusEdgeOfCode L) := by
   have htwo : (2 : ZMod L) ≠ 0 := by
@@ -118,10 +126,6 @@ lemma torusEdgeOfCode_injective (L : ℕ) [Fact (2 < L)] :
       have := (Fact.out : 2 < L)
       omega
     simpa using h
-  have hone : (1 : ZMod L) ≠ 0 := by
-    intro h
-    apply htwo
-    linear_combination 2 * h
   rintro ⟨⟨x, y⟩, o⟩ ⟨⟨x', y'⟩, o'⟩ h
   cases o <;> cases o'
   · simp only [torusEdgeOfCode, Subtype.ext_iff, torusHorizontalEdge_val,
@@ -132,24 +136,8 @@ lemma torusEdgeOfCode_injective (L : ℕ) [Fact (2 < L)] :
     · exfalso
       apply htwo
       linear_combination hyy.1 - hxx.1
-  · simp only [torusEdgeOfCode, Subtype.ext_iff, torusHorizontalEdge_val,
-      torusVerticalEdge_val, Sym2.eq_iff, Prod.mk.injEq] at h
-    rcases h with h | h
-    · exfalso
-      apply hone
-      linear_combination h.2.1 - h.1.1
-    · exfalso
-      apply hone
-      linear_combination h.2.1 - h.1.1
-  · simp only [torusEdgeOfCode, Subtype.ext_iff, torusHorizontalEdge_val,
-      torusVerticalEdge_val, Sym2.eq_iff, Prod.mk.injEq] at h
-    rcases h with h | h
-    · exfalso
-      apply hone
-      linear_combination h.2.2 - h.1.2
-    · exfalso
-      apply hone
-      linear_combination h.2.2 - h.1.2
+  · exact absurd h (torusHorizontalEdge_ne_torusVerticalEdge L x y x' y')
+  · exact absurd h.symm (torusHorizontalEdge_ne_torusVerticalEdge L x' y' x y)
   · simp only [torusEdgeOfCode, Subtype.ext_iff, torusVerticalEdge_val,
       Sym2.eq_iff, Prod.mk.injEq] at h
     rcases h with ⟨hxy, _⟩ | ⟨hxx, hyy⟩
@@ -225,30 +213,16 @@ noncomputable def torusCellCrossing (L : ℕ) [Fact (2 < L)] :
 @[simp] lemma torusCellCrossing_horizontal
     (L : ℕ) [Fact (2 < L)] (x y : ZMod L) :
     torusCellCrossing L (torusHorizontalEdge L x y) =
-      torusVerticalEdge L x (y - 1) := by
-  have hcode : (torusEdgeCodeEquiv L).symm
-      (torusHorizontalEdge L x y) = ((x, y), .horizontal) := by
-    apply (torusEdgeCodeEquiv L).injective
-    simp [torusEdgeCodeEquiv_apply, torusEdgeOfCode]
-  change torusEdgeCodeEquiv L
-      (torusCellCrossingCode L
-        ((torusEdgeCodeEquiv L).symm (torusHorizontalEdge L x y))) = _
-  rw [hcode]
-  rfl
+      torusVerticalEdge L x (y - 1) :=
+  (Equiv.semiconj_conj (torusEdgeCodeEquiv L) (torusCellCrossingCode L)
+    ((x, y), .horizontal)).symm
 
 @[simp] lemma torusCellCrossing_vertical
     (L : ℕ) [Fact (2 < L)] (x y : ZMod L) :
     torusCellCrossing L (torusVerticalEdge L x y) =
-      torusHorizontalEdge L (x - 1) y := by
-  have hcode : (torusEdgeCodeEquiv L).symm
-      (torusVerticalEdge L x y) = ((x, y), .vertical) := by
-    apply (torusEdgeCodeEquiv L).injective
-    simp [torusEdgeCodeEquiv_apply, torusEdgeOfCode]
-  change torusEdgeCodeEquiv L
-      (torusCellCrossingCode L
-        ((torusEdgeCodeEquiv L).symm (torusVerticalEdge L x y))) = _
-  rw [hcode]
-  rfl
+      torusHorizontalEdge L (x - 1) y :=
+  (Equiv.semiconj_conj (torusEdgeCodeEquiv L) (torusCellCrossingCode L)
+    ((x, y), .vertical)).symm
 
 @[simp] lemma torusCellCrossing_horizontal_val
     (L : ℕ) [Fact (2 < L)] (x y : ZMod L) :
