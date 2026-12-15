@@ -20,12 +20,14 @@ $$
 a_n^*=\max_{1\le\ell<n}a_{\ell,n}.
 $$
 
-The condition $n\ge2$ ensures that this maximum is over a nonempty set.
-
 ## Depends on
 
-- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a Hilbert space, assumed separable.
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+
+## Expansion
+
+- Define positive-semidefinite real symmetric matrices.
 
 ## Sources
 
