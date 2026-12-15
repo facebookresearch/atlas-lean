@@ -26,20 +26,8 @@ $$\mathbb{E}\bigl[\lambda(X(G, S))\bigr] \le 1 - \delta.$$
 - Identify the relationship between the statement's independent uniform generators and symmetric multigraph and the source's set of random elements and unordered-edge Cayley graph of degree $|S\cup S^{-1}|\le 2|S|$. Specify the multigraph's loop and multiplicity conventions. The source passages do not establish an identification of these models.
 - Supply the rounding and finite-order argument needed for $k=\lceil c(\delta)\log_2 n\rceil$ and every $n\ge 2$. Section 2.1 omits floor and ceiling signs when not crucial and concludes with an asymptotic moment choice. Preserve Theorem 1's strict inequality in any statement of the source's result; the displayed inequality above retains this page's multigraph formulation.
 
-## Remarks
-
-The source's claims beyond the statement above.
-
-> Theorem 1: For every $1 > \delta > 0$ there is a $c(\delta) > 0$ such that the following holds. Let $G$ be a group of order $n$ and let $S$ be a set of $c(\delta) \log_2 n$ random elements of $G$. Then
->
-> $$
-> E(|\mu^*_1[X(G, S)]|) < 1 - \delta.
-> $$
-
-Alon–Roichman, Theorem 1 (open copy, printed p. 1).
-
 ## Sources
 
 - N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, Random Structures Algorithms 5(2) (1994), 271–284, Theorem 1, [DOI: 10.1002/rsa.3240050203](https://doi.org/10.1002/rsa.3240050203).
-- Open author's copy: N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, [exp1.pdf](https://www.tau.ac.il/~nogaa/PDFS/exp1.pdf), Theorem 1 and Section 2.1, Lemma 1 and equations (1)–(5); page numbers marked "open copy, printed p." refer to it.
+- Open author's copy: N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, [exp1.pdf](https://www.tau.ac.il/~nogaa/PDFS/exp1.pdf), Theorem 1 and Section 2.1, Lemma 1 and equations (1)–(5).
 - A. Naor, *On the Banach-space-valued Azuma inequality and small-set isoperimetry of Alon–Roichman graphs*, Combin. Probab. Comput. 21(4) (2012), 623–634, [DOI: 10.1017/s0963548311000757](https://doi.org/10.1017/s0963548311000757).

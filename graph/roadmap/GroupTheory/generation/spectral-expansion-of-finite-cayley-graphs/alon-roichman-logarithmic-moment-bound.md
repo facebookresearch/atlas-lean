@@ -42,18 +42,6 @@ Here $\ln$ is the natural logarithm, $\log_2$ is the base-two logarithm, $e$ is 
 
 Resolve the identity-sequence Fact cited as [BS] or [Lu], Section 4.5, and the other open dependencies of the closed-walk bound. State the source's root estimates separately, and justify any rounded generator formulation. This asymptotic estimate does not give an explicit constant valid for every finite $n$.
 
-## Remarks
-
-The source's claims beyond the statement above.
-
-> For every fixed $1 > \delta > 0$ one can obviously choose $b$ and $c$ so that the last quantity is smaller than $1 - \delta$.
-
-Alon–Roichman, Section 2.1, end of the proof of Theorem 1 (open copy, printed p. 5).
-
-> In particular, if $\delta < 1 - \frac{1}{e}$ then $b = 1$ and $c \ge (1 + o(1)) 2e^4 \ln 2/[(1 - \delta)e - 1]^2$ imply $E|\mu^*_1| \le 1 - \delta$.
-
-Alon–Roichman, Section 2.1, end of the proof of Theorem 1 (open copy, printed p. 5).
-
 ## Sources
 
 - N. Alon and Y. Roichman, *Random Cayley graphs and expanders*, Random Structures & Algorithms 5(2) (1994), 271–284, Section 2.1, end of the proof of Theorem 1, [DOI: 10.1002/rsa.3240050203](https://doi.org/10.1002/rsa.3240050203). Open copy: the authors' posted version, [exp1.pdf](https://www.tau.ac.il/~nogaa/PDFS/exp1.pdf); page numbers marked "open copy, printed p." refer to it.
