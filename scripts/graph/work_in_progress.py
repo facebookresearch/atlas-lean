@@ -1,0 +1,692 @@
+#!/usr/bin/env python3
+"""Build in-progress.json.gz, the in-progress list: every open pull request's claims, stage and next mover.
+
+    python3 scripts/graph/work_in_progress.py --output in-progress.json.gz [--tasks FILE_OR_URL]
+                                              [--previous FILE_OR_URL] [--full] [--labels-out FILE] [--plan]
+    python3 scripts/graph/work_in_progress.py --check in-progress.json.gz [--tasks FILE_OR_URL]
+    python3 scripts/graph/work_in_progress.py --sync-labels labels.json
+
+docs/infra/work-in-progress.md is the specification; this docstring says how the script reads it. The job list is
+tasks.json.gz (docs/contributing/picking-work.md#the-job-list); both files default to the release `work-data`.
+
+A run reads the previous list and GitHub's GraphQL API with GITHUB_TOKEN, within about 150 points. It lists the pull
+requests by last update, newest first, down to the previous `indexed_through` less OVERLAP, with a few cheap fields,
+and reads in full: those updated since their row was read, unless the only change is a stage label this workflow
+wrote (LABEL_ACTOR); those whose required checks were pending (`pending`), as a finished check does not change a
+pull request's update time; and the rows least recently read (`verified_at`), so that every row is read again about
+daily. Closed pull requests leave the list; those merged into main since the job list's commit stay in `merged`.
+Without a previous list, or with --full, a pass reads every open pull request by creation, FULL_PAGES pages a run,
+resuming from the header's `cursor` (null once the pass is done). Every run recomputes every stage, as lapses and
+cut.json (the release asset) move without GitHub noticing. When nothing changed, it writes nothing.
+
+Only GitHub metadata is kept: no title, body, comment or review text is stored, printed or logged. From a body the
+script keeps only its `Tasks:` and `Nodes:` lines outside HTML comments, and only the ids on them that tasks.json
+lists (an article id for a task, a node id compared as a whole string). From a comment it keeps only whether its
+first line is `Review claim`. An author not onboarded (not named in .github/CODEOWNERS) claims at most OUTSIDER_CAP
+ids per pull request, the first in the body. A verdict review is an approval or a change request. An approval counts
+when it is at the head and comes from a login CODEOWNERS names, other than the author's. The required checks are
+REQUIRED_CHECKS (docs/infra/checks.md). `pushed` is the head commit's committer date, no earlier than the pull
+request's creation and no later than its last update: GitHub's API gives no push time.
+
+Pull requests created before LEGACY_CUTOVER also keep the claims today's picker gave them, from the release asset
+legacy-claims.json: that picker's `--type author --json` report, made once at the cutover. LEGACY: delete
+LEGACY_CUTOVER, load_legacy and the `legacy` field once `legacy_open` in the list's header is 0.
+
+--labels-out writes the stage label changes (the seven LABELS; drafts carry none) for the pull requests whose stage
+changed or that were read this run, which reverts hand edits; --plan prints them. --sync-labels makes them with
+GITHUB_TOKEN, one a second, touching no other label, and stops at the first refusal. Standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import gzip
+import json
+import os
+import re
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+REPOSITORY = "facebookresearch/atlas-lean"
+API = "https://api.github.com"
+RELEASE = f"https://github.com/{REPOSITORY}/releases/download/work-data/"
+SCHEMA = "atlas-in-progress/v1"
+TASKS_SCHEMA = "atlas-work-tasks/v1"
+CUT_SCHEMA = "atlas-cut/v1"
+CHECKOUT = Path(__file__).resolve().parents[2]
+STAGES = ("in-work", "merging", "awaiting-dependency", "awaiting-author", "needs-maintainer", "ready-to-merge",
+          "ongoing-review", "awaiting-review")
+LABELS = STAGES[1:]
+REQUIRED_CHECKS = ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")
+FAILED = {"FAILURE", "TIMED_OUT", "CANCELLED", "ACTION_REQUIRED", "STARTUP_FAILURE", "ERROR"}
+PASSED = {"SUCCESS", "NEUTRAL", "SKIPPED"}
+DRAFT_LAPSE = timedelta(days=7)
+REVIEW_LAPSE = timedelta(hours=24)
+OVERLAP = timedelta(minutes=10)
+FROZEN_MAX = timedelta(hours=12)  # a cut.json older than this freezes nothing: its route has stopped
+OUTSIDER_CAP = 5
+LEGACY_CUTOVER = datetime(2026, 12, 16, tzinfo=timezone.utc)  # LEGACY: see the module docstring
+PAGE = 50
+FULL_PAGES = 30  # pages of a full pass per run: 1,500 pull requests, about 90 points
+MAX_REFRESH = 2000  # rows read again per run at most, about 100 points
+LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?")
+OID = re.compile(r"[0-9a-f]{40}")
+CURSOR = re.compile(r"[A-Za-z0-9+/=:_-]{1,200}")
+ARTICLE_ID = re.compile(r"af_[0-9a-f]{24}")
+CLAIM_LINE = re.compile(r"^[ \t]*(Tasks|Nodes):[ \t]*(.*?)[ \t]*$", re.MULTILINE)
+HTML_COMMENT = re.compile(r"<!--.*?(?:-->|\Z)", re.DOTALL)
+# What a row is computed from, and the cheap listing that says which pull requests to read again: one whose only
+# change since the last run is the label this workflow wrote is not read again.
+FIELDS = """number state isDraft createdAt updatedAt mergedAt baseRefName headRefOid mergeable author { login } body
+labels(first: 20) { nodes { name } }
+commits(last: 1) { nodes { commit { committedDate statusCheckRollup { contexts(first: 50) { nodes {
+  __typename ... on CheckRun { name conclusion } ... on StatusContext { context state } } } } } } }
+latestOpinionatedReviews(first: 30) { nodes { author { login } state submittedAt commit { oid } } }
+comments(last: 20) { nodes { author { login } createdAt body } }"""
+LIGHT = """number state updatedAt mergedAt baseRefName lastEditedAt labels(first: 20) { nodes { name } }
+timelineItems(since: $since, first: 20) { totalCount nodes { __typename
+  ... on LabeledEvent { actor { login } } ... on UnlabeledEvent { actor { login } } } }"""
+LABEL_ACTOR = "github-actions"  # the login GraphQL shows for the workflow's GITHUB_TOKEN
+DETAIL_BATCH = 25
+
+
+def list_query(fields: str) -> str:
+    since = ", $since: DateTime" if "$since" in fields else ""
+    return ("query($owner: String!, $name: String!, $states: [PullRequestState!], $field: IssueOrderField!, "
+            f"$direction: OrderDirection!, $first: Int!, $after: String{since}) {{ rateLimit {{ cost remaining }} "
+            "repository(owner: $owner, name: $name) { pullRequests(states: $states, orderBy: {field: $field, "
+            "direction: $direction}, first: $first, after: $after) { pageInfo { endCursor hasNextPage } "
+            f"nodes {{ {fields} }} }} }} }}")
+
+
+def detail_query(numbers: list[int]) -> str:
+    return ("query($owner: String!, $name: String!) { rateLimit { cost remaining } repository(owner: $owner, "
+            "name: $name) { " + " ".join(f"p{n}: pullRequest(number: {n}) {{ {FIELDS} }}" for n in numbers) + " } }")
+
+
+class Failure(Exception):
+    """Why the run stops; it then publishes nothing and the previous progress stays."""
+
+
+def need(condition: object) -> None:
+    """Refuse malformed input (a ValueError, which the callers turn into their own refusal)."""
+    if not condition:
+        raise ValueError("malformed")
+
+
+def moment(text: str) -> datetime:
+    return datetime.fromisoformat(text.replace("Z", "+00:00"))
+
+
+def stamp(when: datetime) -> str:
+    return when.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def login(actor: object) -> str | None:
+    """A GitHub login, or None for a deleted account or anything that is not a login."""
+    name = actor.get("login") if isinstance(actor, dict) else None
+    return name if isinstance(name, str) and LOGIN.fullmatch(name) else None
+
+
+def request(url: str, token: str | None = None, data: bytes | None = None, method: str | None = None) -> bytes:
+    """The body *url* answers with; only the GitHub API gets *token* (downloads go without one)."""
+    headers = {"User-Agent": "atlas-in-progress", "Accept": "application/vnd.github+json"}
+    if token and url.startswith(API + "/"):
+        headers["Authorization"] = f"Bearer {token}"
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=120) as answer:
+        return answer.read()
+
+
+def download(source: str | None) -> object | None:
+    """The JSON at a URL or in a file (gzipped or not); None when it does not exist."""
+    if not source:
+        return None
+    try:
+        if re.match(r"https?://", source):
+            try:
+                data = request(source)
+            except urllib.error.HTTPError as error:
+                if error.code == 404:
+                    return None
+                raise
+        elif os.path.exists(source):
+            data = Path(source).read_bytes()
+        else:
+            return None
+        return json.loads(gzip.decompress(data) if data[:2] == b"\x1f\x8b" else data)
+    except (OSError, ValueError, EOFError) as error:
+        raise Failure(f"{source}: {error}") from None
+
+
+def owners(path: Path) -> set[str]:
+    """The logins CODEOWNERS names, in lower case: the onboarded authors and the approvals that count."""
+    found = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        for word in line.split("#", 1)[0].split()[1:]:
+            if word.startswith("@") and LOGIN.fullmatch(word[1:]):
+                found.add(word[1:].lower())
+    return found
+
+
+def load_tasks(tasks: object) -> tuple[dict, set[str], set[str]]:
+    if not isinstance(tasks, dict) or tasks.get("schema") != TASKS_SCHEMA or not isinstance(tasks.get("tasks"), list) \
+            or not isinstance(tasks.get("nodes"), list) or not isinstance(tasks.get("commit_date"), str):
+        raise Failure(f"the task list is not {TASKS_SCHEMA}")
+    return tasks, {task["id"] for task in tasks["tasks"]}, {node["id"] for node in tasks["nodes"]}
+
+
+def claims_of(body: object, task_ids: set[str], node_ids: set[str], cap: int | None) -> dict:
+    """The ids that the `Tasks:` and `Nodes:` lines of *body* name and tasks.json lists, in order, at most *cap*."""
+    found: list[tuple[str, str]] = []
+    text = HTML_COMMENT.sub("", body.replace("\r\n", "\n").replace("\r", "\n")) if isinstance(body, str) else ""
+    for match in CLAIM_LINE.finditer(text):
+        kind, value = match.groups()
+        if kind == "Tasks":
+            items = [item.strip("`") for item in re.split(r"[\s,]+", value)]
+            found += [("tasks", item) for item in items if ARTICLE_ID.fullmatch(item) and item in task_ids]
+        else:
+            whole = value.strip("`").strip()
+            items = [whole] if whole in node_ids else [item.strip().removeprefix("`").removesuffix("`").strip()
+                                                       for item in value.split(",")]
+            found += [("nodes", item) for item in items if item in node_ids]
+    kept: list[tuple[str, str]] = []
+    for pair in found:
+        if pair not in kept and (cap is None or len(kept) < cap):
+            kept.append(pair)
+    return {"tasks": [i for k, i in kept if k == "tasks"], "nodes": [i for k, i in kept if k == "nodes"]}
+
+
+def checks(commit: dict) -> tuple[list[str], bool]:
+    """The required checks that failed at the head (a result failed and none passed), and whether one is pending."""
+    contexts = (((commit or {}).get("statusCheckRollup") or {}).get("contexts") or {}).get("nodes") or []
+    results: dict[str, set[str]] = {}
+    for context in contexts:
+        if not isinstance(context, dict):
+            continue
+        run = context.get("__typename") == "CheckRun"
+        name = context.get("name") if run else context.get("context")
+        result = (context.get("conclusion") if run else context.get("state")) or "PENDING"
+        if name in REQUIRED_CHECKS:
+            results.setdefault(name, set()).add(result)
+    failed = sorted(name for name, seen in results.items() if seen & FAILED and not seen & PASSED)
+    return failed, any(not seen & (FAILED | PASSED) for seen in results.values())
+
+
+def reviewers_of(node: dict, author: str | None, previous: list[dict]) -> list[dict]:
+    """The review claimants, earliest first: those whose comment's first line is `Review claim`, and those whose
+    latest verdict is an approval or a change request, with when they first claimed (as far as the previous list
+    and the last comments show), when they last acted (a comment or a verdict), and their verdict and its commit."""
+    found = {entry["login"]: dict(entry) for entry in previous}
+    acted: dict[str, datetime] = {}
+
+    def note(name: str | None, when: str, claim: bool) -> None:
+        if name is None or name == author:
+            return
+        acted[name] = max(acted.get(name, moment(when)), moment(when))
+        if claim:
+            entry = found.setdefault(name, {"login": name, "claimed": when, "acted": when, "verdict": None,
+                                            "at": None})
+            entry["claimed"] = stamp(min(moment(entry["claimed"]), moment(when)))
+    for comment in node["comments"]["nodes"]:
+        first = (comment.get("body") or "").strip().split("\n", 1)[0].strip()
+        note(login(comment.get("author")), comment["createdAt"], first == "Review claim")
+    verdicts = {}
+    for review in node["latestOpinionatedReviews"]["nodes"]:
+        name = login(review.get("author"))
+        if review.get("state") in ("APPROVED", "CHANGES_REQUESTED") and review.get("submittedAt") and name:
+            note(name, review["submittedAt"], True)
+            verdicts[name] = ("approved" if review["state"] == "APPROVED" else "changes_requested",
+                              (review.get("commit") or {}).get("oid"))
+    for name, entry in found.items():
+        entry["verdict"], entry["at"] = verdicts.get(name, (None, None))
+        if name in acted:
+            entry["acted"] = stamp(max(moment(entry["acted"]), acted[name]))
+    return sorted(found.values(), key=lambda entry: (entry["claimed"], entry["login"]))
+
+
+def row_of(node: dict, tasks: tuple, onboarded: set[str], previous: dict | None, now: datetime) -> dict:
+    """The facts a row keeps about an open pull request, before its stage."""
+    _, task_ids, node_ids = tasks
+    author = login(node.get("author"))
+    commit = (node["commits"]["nodes"] or [{}])[-1].get("commit") or {}
+    created, updated = moment(node["createdAt"]), moment(node["updatedAt"])
+    committed = moment(commit["committedDate"]) if commit.get("committedDate") else created
+    head = node.get("headRefOid")
+    if not isinstance(head, str) or not OID.fullmatch(head) or not isinstance(node.get("number"), int):
+        raise Failure("GitHub's GraphQL API gave a pull request without its number or head")
+    cap = None if author and author.lower() in onboarded else OUTSIDER_CAP
+    pushed = min(max(created, committed), updated)
+    failed, pending = checks(commit)
+    return {"pr": node["number"], "author": author, "draft": node["isDraft"] is True,
+            "base": node["baseRefName"] if node.get("baseRefName") == "main" else "other",
+            "head": head, "created": stamp(created), "updated": stamp(updated),
+            "pushed": stamp(pushed),
+            "claims": claims_of(node.get("body"), task_ids, node_ids, cap),
+            "reviewers": reviewers_of(node, author, (previous or {}).get("reviewers", [])),
+            "checks_failed": failed, "checks_pending": pending, "conflict": node.get("mergeable") == "CONFLICTING",
+            "labels": sorted({label.get("name") for label in node["labels"]["nodes"]} & set(LABELS)),
+            "verified_at": stamp(now)}
+
+
+def load_cut(cut: object, now: datetime) -> dict:
+    """cut.json (docs/infra/work-in-progress.md gives its format), or nothing when it is absent or malformed."""
+    empty = {"frozen": {}, "holds": set(), "after": {}}
+    if cut is None:
+        return empty
+    try:
+        need(isinstance(cut, dict) and cut["schema"] == CUT_SCHEMA)
+        updated = moment(cut["updated"])
+        frozen = {entry["pr"]: entry["head"] for entry in cut.get("frozen", [])}
+        holds = set(cut.get("holds", []))
+        after = {entry["pr"]: set(entry["after"]) for entry in cut.get("merge_after", [])}
+        numbers = list(frozen) + list(holds) + list(after) + [n for ns in after.values() for n in ns]
+        need(all(type(n) is int and n > 0 for n in numbers) and all(map(OID.fullmatch, frozen.values())))
+    except (KeyError, TypeError, ValueError, AttributeError):
+        print("::warning::cut.json is malformed, so the in-progress list reads no cut", file=sys.stderr)
+        return empty
+    return {"frozen": frozen if now - updated <= FROZEN_MAX else {}, "holds": holds, "after": after}
+
+
+def load_legacy(report: object, tasks: tuple) -> dict[int, dict]:
+    """LEGACY: the claims of today's picker report (its `taken_by` and `graph.taken_by`), by pull request, mapped to
+    tasks.json's ids; empty when there is none, refused when it is malformed."""
+    if report is None:
+        return {}
+    data, task_ids, node_ids = tasks
+    by_node = {task["node"]: task["id"] for task in data["tasks"]}
+    found: dict[int, dict] = {}
+    try:
+        rows = list(report["taken_by"]) + list((report.get("graph") or {}).get("taken_by", []))
+        for row in rows:
+            node, numbers = row["node_id"], row["pull_requests"]
+            need(isinstance(node, str) and isinstance(numbers, list)
+                 and all(type(n) is int and n > 0 for n in numbers))
+            kind, value = ("tasks", by_node[node]) if node in by_node else ("nodes", node)
+            if value in task_ids or value in node_ids:
+                for number in numbers:
+                    claims = found.setdefault(number, {"tasks": [], "nodes": []})
+                    if value not in claims[kind]:
+                        claims[kind].append(value)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        raise Failure("the legacy claims are not a report of today's picker") from None
+    return found
+
+
+def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], now: datetime) -> dict:
+    """The row with its stage, the logins whose move it is, its review holder and whether its claims lapsed:
+    the first stage of docs/infra/work-in-progress.md that applies."""
+    head, author = row["head"], row["author"]
+    pushed = moment(row["pushed"])
+    live = [r for r in row["reviewers"]
+            if r["at"] == head or now - max(moment(r["acted"]), pushed) < REVIEW_LAPSE]
+    holder = live[0] if live else None
+    at_head = [r for r in row["reviewers"] if r["at"] == head]
+    if row["draft"]:
+        stage, waiting = "in-work", [author]
+    elif cut["frozen"].get(row["pr"]) == head:
+        stage, waiting = "merging", []
+    elif row["base"] != "main" or cut["after"].get(row["pr"], set()) & open_numbers:
+        stage, waiting = "awaiting-dependency", []
+    elif any(r["verdict"] == "changes_requested" for r in at_head) or row["checks_failed"] or row["conflict"]:
+        stage, waiting = "awaiting-author", [author]
+    elif row["pr"] in cut["holds"]:
+        stage, waiting = "needs-maintainer", []
+    elif any(r["verdict"] == "approved" and r["login"].lower() in onboarded for r in at_head):
+        stage, waiting = "ready-to-merge", []
+    elif holder is not None and holder["at"] != head:
+        stage, waiting = "ongoing-review", [holder["login"]]
+    else:
+        stage, waiting = "awaiting-review", []
+    review = ({"claimed_by": holder["login"], "verdict": holder["verdict"], "at": holder["at"]}
+              if holder else None)
+    return dict(row, stage=stage, waiting_on=[name for name in waiting if name], review=review,
+                lapsed=row["draft"] and now - pushed >= DRAFT_LAPSE)
+
+
+def graphql(token: str, query: str, variables: dict) -> dict:
+    """The repository part of GitHub's answer to *query*; any error stops the run, as a partial answer could drop a
+    claim. Only error types and counts are printed, never text from GitHub."""
+    data = json.dumps({"query": query, "variables": variables}).encode()
+    try:
+        answer = json.loads(request(f"{API}/graphql", token, data))
+    except urllib.error.HTTPError as error:
+        raise Failure(f"GitHub's GraphQL API answered HTTP {error.code}") from None
+    except (OSError, ValueError) as error:
+        raise Failure(f"GitHub's GraphQL API could not be read: {type(error).__name__}") from None
+    if not isinstance(answer, dict) or answer.get("errors") or not isinstance(answer.get("data"), dict):
+        types = sorted({str(e.get("type")) for e in answer.get("errors") or [] if isinstance(e, dict)}) \
+            if isinstance(answer, dict) else []
+        raise Failure(f"GitHub's GraphQL API refused the query ({', '.join(types) or 'no data'})")
+    cost = answer["data"].get("rateLimit") or {}
+    print(f"graphql: cost {cost.get('cost')}, remaining {cost.get('remaining')}", file=sys.stderr)
+    return answer["data"]["repository"]
+
+
+def walk(api, fields: str, states: list[str], field: str, direction: str, stop: datetime | None,
+         since: datetime | None = None):
+    """The pull requests GitHub lists in that order, until one updated before *stop*."""
+    owner, name = REPOSITORY.split("/")
+    cursor, seen = None, set()
+    while True:
+        variables = {"owner": owner, "name": name, "states": states, "field": field, "direction": direction,
+                     "first": PAGE, "after": cursor, **({"since": stamp(since)} if since else {})}
+        page = api(list_query(fields), variables)["pullRequests"]
+        for node in page["nodes"]:
+            if stop is not None and moment(node["updatedAt"]) < stop:
+                return
+            yield node
+        cursor = page["pageInfo"]["endCursor"]
+        if not page["pageInfo"]["hasNextPage"]:
+            return
+        if not cursor or cursor in seen:
+            raise Failure("GitHub's GraphQL API repeated a page")
+        seen.add(cursor)
+
+
+def full_pass(api, after: str | None) -> tuple[list[dict], str | None]:
+    """At most FULL_PAGES pages of open pull requests by creation, from the cursor *after*, and the cursor to resume
+    from, None once the last page is read."""
+    owner, name = REPOSITORY.split("/")
+    found: list[dict] = []
+    for _ in range(FULL_PAGES):
+        page = api(list_query(FIELDS), {"owner": owner, "name": name, "states": ["OPEN"], "field": "CREATED_AT",
+                                        "direction": "ASC", "first": PAGE, "after": after})["pullRequests"]
+        found += page["nodes"]
+        if not page["pageInfo"]["hasNextPage"]:
+            return found, None
+        after = page["pageInfo"]["endCursor"]
+        if not isinstance(after, str) or not CURSOR.fullmatch(after):
+            raise Failure("GitHub's GraphQL API gave no usable cursor")
+    return found, after
+
+
+def details(api, numbers: list[int]) -> list[dict]:
+    """The pull requests *numbers*, with FIELDS, DETAIL_BATCH at a time."""
+    owner, name = REPOSITORY.split("/")
+    found = []
+    for start in range(0, len(numbers), DETAIL_BATCH):
+        batch = numbers[start:start + DETAIL_BATCH]
+        answer = api(detail_query(batch), {"owner": owner, "name": name})
+        for number in batch:
+            node = answer.get(f"p{number}")
+            if not isinstance(node, dict) or node.get("number") != number:
+                raise Failure(f"GitHub's GraphQL API gave no pull request #{number}")
+            found.append(node)
+    return found
+
+
+def label_only(node: dict, previous: dict | None, since: datetime) -> bool:
+    """Whether the only change to an open pull request since *since* is a stage label this workflow wrote."""
+    events = node.get("timelineItems") or {}
+    edited = node.get("lastEditedAt")
+    return (previous is not None and (edited is None or moment(edited) < since)
+            and 0 < (events.get("totalCount") or 0) <= len(events.get("nodes") or [])
+            and all(item.get("__typename") in ("LabeledEvent", "UnlabeledEvent")
+                    and login(item.get("actor")) == LABEL_ACTOR for item in events["nodes"]))
+
+
+def index(api, tasks_json: object, previous: object, cut_json: object, legacy_json: object, onboarded: set[str],
+          now: datetime, full: bool = False) -> dict:
+    """The new in-progress list (see the module docstring); *api* answers one GraphQL query with the repository
+    part."""
+    tasks = load_tasks(tasks_json)
+    commit_date = moment(tasks[0]["commit_date"])
+    old = previous if isinstance(previous, dict) and previous.get("schema") == SCHEMA else None
+    before = {row["pr"]: row for row in old["rows"]} if old else {}
+    rows = dict(before)
+    merged = {row["pr"]: row for row in old["merged"]} if old else {}
+    cursor = "" if full or old is None else old.get("cursor")  # "": start a full pass; None: none under way
+    reread: set[int] = set()
+    legacy = load_legacy(legacy_json, tasks)
+
+    def take(node: dict) -> None:
+        number = node["number"]
+        if node["state"] == "OPEN":
+            rows[number] = row_of(node, tasks, onboarded, before.get(number), now)
+            reread.add(number)
+            return
+        rows.pop(number, None)
+        merged.pop(number, None)
+        if node["state"] == "MERGED" and node.get("baseRefName") == "main" and moment(node["mergedAt"]) >= commit_date:
+            author = login(node.get("author"))
+            cap = None if author and author.lower() in onboarded else OUTSIDER_CAP
+            merged[number] = {"pr": number, "author": author, "created": stamp(moment(node["createdAt"])),
+                              "merged": stamp(moment(node["mergedAt"])),
+                              "claims": claims_of(node.get("body"), tasks[1], tasks[2], cap)}
+    if cursor is not None:
+        found, cursor = full_pass(api, cursor or None)
+        for node in found:
+            take(node)
+    stop = (moment(old["indexed_through"]) if old else min(now, commit_date)) - OVERLAP
+    # Read again: the pull requests whose required checks were pending (a finished check does not change a pull
+    # request's update time), and those updated since their row was read, unless only by this workflow's labels.
+    wanted = [n for n in (old or {}).get("pending", []) if n in rows and n not in reread]
+    for node in walk(api, LIGHT, ["OPEN", "CLOSED", "MERGED"], "UPDATED_AT", "DESC", stop, stop):
+        number, row = node["number"], rows.get(node["number"])
+        if node["state"] == "OPEN":
+            if row is not None and moment(node["updatedAt"]) <= moment(row["updated"]):
+                continue
+            if label_only(node, row, stop):
+                rows[number] = dict(row, updated=stamp(moment(node["updatedAt"])), labels=sorted(
+                    {label.get("name") for label in node["labels"]["nodes"]} & set(LABELS)))
+                continue
+        else:
+            rows.pop(number, None)
+            if node["state"] != "MERGED" or node.get("baseRefName") != "main" \
+                    or moment(node["mergedAt"]) < commit_date:
+                merged.pop(number, None)
+                continue
+            if number in merged:
+                continue
+        if number not in wanted:
+            wanted.append(number)
+    # And the rows least recently read, enough of them that every row is read again about daily (80 runs a day).
+    stale = sorted((row["verified_at"], number) for number, row in rows.items()
+                   if number not in reread and number not in wanted)
+    wanted += [number for _, number in stale[:min(MAX_REFRESH, len(rows) // 80 + 1)]]
+    for node in details(api, wanted):
+        take(node)
+    cut = load_cut(cut_json, now)
+    out = []
+    for number in sorted(rows):
+        row = rows[number]
+        # Claims shrink as tasks.json moves on: a task done or no longer ready is no longer claimed.
+        row["claims"] = {kind: [i for i in row["claims"][kind] if i in tasks[1] | tasks[2]] for kind in row["claims"]}
+        row.pop("legacy", None)
+        if moment(row["created"]) < LEGACY_CUTOVER and number in legacy:
+            cap = None if row["author"] and row["author"].lower() in onboarded else OUTSIDER_CAP
+            extra = [(k, i) for k in ("tasks", "nodes") for i in legacy[number][k] if i not in row["claims"][k]]
+            room = len(extra) if cap is None else max(0, cap - sum(map(len, row["claims"].values())))
+            if extra[:room]:
+                row["legacy"] = {k: [i for kk, i in extra[:room] if kk == k] for k in ("tasks", "nodes")}
+        done = classify({k: v for k, v in row.items() if k not in ("stage", "since", "waiting_on", "review",
+                                                                    "lapsed")}, cut, onboarded, set(rows), now)
+        prior = before.get(number)
+        if prior and prior.get("stage") == done["stage"]:
+            done["since"] = prior["since"]
+        else:
+            done["since"] = stamp(max(moment(done["created"]), min(now, moment(done["updated"])))
+                                  if number in reread else now)
+        out.append(done)
+    kept = [row for _, row in sorted(merged.items()) if moment(row["merged"]) >= commit_date]
+    return {"schema": SCHEMA, "indexed_through": stamp(now), "tasks_commit": tasks[0]["commit"],
+            "built_at": stamp(datetime.now(timezone.utc)), "cursor": cursor,
+            "legacy_open": sum(moment(row["created"]) < LEGACY_CUTOVER for row in out),
+            "pending": [row["pr"] for row in out if row["checks_pending"] and not row["draft"]],
+            "rows": out, "merged": kept}
+
+
+def label_plan(progress: dict, previous: object) -> list[dict]:
+    """The stage label changes, for the pull requests whose stage changed since *previous* or that were read this run
+    (which reverts hand edits): each gets its stage's label and loses the other stage labels; a draft loses them
+    all."""
+    before = {row["pr"]: row["stage"] for row in previous["rows"]} \
+        if isinstance(previous, dict) and previous.get("schema") == SCHEMA else {}
+    plan = []
+    for row in progress["rows"]:
+        if before.get(row["pr"]) == row["stage"] and row["verified_at"] != progress["indexed_through"]:
+            continue
+        want = None if row["stage"] == "in-work" else row["stage"]
+        add = [want] if want and want not in row["labels"] else []
+        remove = [label for label in row["labels"] if label != want]
+        if add or remove:
+            plan.append({"pr": row["pr"], "add": add, "remove": remove})
+    return plan
+
+
+def unchanged(progress: dict, previous: object) -> bool:
+    """Whether *progress* says nothing *previous* did not: then the run publishes nothing."""
+    keys = ("tasks_commit", "cursor", "legacy_open", "pending", "rows", "merged")
+    return isinstance(previous, dict) and all(progress[key] == previous.get(key) for key in keys)
+
+
+def check(progress: object, tasks: object | None = None) -> dict:
+    """*progress* when it holds only what an in-progress list may: metadata of the shapes above, and claims of
+    known ids."""
+    def ok_time(text: object) -> bool:
+        try:
+            return isinstance(text, str) and moment(text).tzinfo is not None
+        except ValueError:
+            return False
+    ids = None
+    if tasks is not None:
+        _, task_ids, node_ids = load_tasks(tasks)
+        ids = task_ids | node_ids
+
+    def ok_claims(claims: object) -> bool:
+        return (isinstance(claims, dict) and set(claims) == {"tasks", "nodes"}
+                and all(isinstance(v, list) and all(isinstance(i, str) and (ids is None or i in ids) for i in v)
+                        for v in claims.values())
+                and all(ARTICLE_ID.fullmatch(i) for i in claims["tasks"]))
+
+    def ok_login(name: object, empty: bool = False) -> bool:
+        return (empty and name is None) or (isinstance(name, str) and LOGIN.fullmatch(name) is not None)
+    row_keys = {"pr", "author", "draft", "base", "head", "created", "updated", "pushed", "claims", "reviewers",
+                "checks_failed", "checks_pending", "conflict", "labels", "stage", "since", "waiting_on", "review",
+                "lapsed", "verified_at"}
+    try:
+        good = (isinstance(progress, dict) and progress["schema"] == SCHEMA and ok_time(progress["indexed_through"])
+                and ok_time(progress["built_at"]) and OID.fullmatch(progress["tasks_commit"])
+                and type(progress["legacy_open"]) is int and all(type(n) is int for n in progress["pending"])
+                and (progress["cursor"] is None or CURSOR.fullmatch(progress["cursor"]))
+                and set(progress) == {"schema", "indexed_through", "tasks_commit", "built_at", "cursor",
+                                      "legacy_open", "pending", "rows", "merged"})
+        for row in progress["rows"]:
+            good = good and (set(row) - {"legacy"} == row_keys and type(row["pr"]) is int and row["pr"] > 0
+                             and ok_login(row["author"], True) and type(row["draft"]) is bool
+                             and row["base"] in ("main", "other") and OID.fullmatch(row["head"])
+                             and all(ok_time(row[k]) for k in ("created", "updated", "pushed", "since",
+                                                               "verified_at"))
+                             and ok_claims(row["claims"]) and ok_claims(row.get("legacy", {"tasks": [], "nodes": []}))
+                             and all(set(r) == {"login", "claimed", "acted", "verdict", "at"} and ok_login(r["login"])
+                                     and ok_time(r["claimed"]) and ok_time(r["acted"])
+                                     and r["verdict"] in (None, "approved", "changes_requested")
+                                     and (r["at"] is None or OID.fullmatch(r["at"])) for r in row["reviewers"])
+                             and all(name in REQUIRED_CHECKS for name in row["checks_failed"])
+                             and type(row["conflict"]) is bool and type(row["checks_pending"]) is bool
+                             and all(label in LABELS for label in row["labels"])
+                             and row["stage"] in STAGES and all(ok_login(name) for name in row["waiting_on"])
+                             and (row["review"] is None or (set(row["review"]) == {"claimed_by", "verdict", "at"}
+                                                            and ok_login(row["review"]["claimed_by"])))
+                             and type(row["lapsed"]) is bool)
+        for row in progress["merged"]:
+            good = good and (set(row) - {"legacy"} == {"pr", "author", "created", "merged", "claims"}
+                             and type(row["pr"]) is int and ok_login(row["author"], True)
+                             and ok_time(row["created"]) and ok_time(row["merged"]) and ok_claims(row["claims"]))
+    except (KeyError, TypeError, AttributeError):
+        good = False
+    if not good:
+        raise Failure(f"not an in-progress list of the format {SCHEMA}")
+    return progress
+
+
+def sync_labels(plan: object, token: str) -> int:
+    """Make the label changes of *plan*, stage labels only, one a second; stop at the first refusal."""
+    if not isinstance(plan, list) or not all(
+            isinstance(entry, dict) and type(entry.get("pr")) is int and entry["pr"] > 0
+            and all(isinstance(entry.get(k), list) and set(entry[k]) <= set(LABELS) for k in ("add", "remove"))
+            for entry in plan):
+        raise Failure("the label plan is malformed")
+    writes = 0
+    for entry in plan:
+        issue = f"{API}/repos/{REPOSITORY}/issues/{entry['pr']}/labels"
+        calls = [(issue, json.dumps({"labels": entry["add"]}).encode(), "POST")] if entry["add"] else []
+        calls += [(f"{issue}/{urllib.parse.quote(label)}", None, "DELETE") for label in entry["remove"]]
+        for url, data, method in calls:
+            try:
+                request(url, token, data, method)
+            except urllib.error.HTTPError as error:
+                if error.code == 404 and method == "DELETE":
+                    continue
+                print(f"labels: GitHub answered HTTP {error.code} on #{entry['pr']}; stopping", file=sys.stderr)
+                return writes
+            writes += 1
+            time.sleep(1)
+    return writes
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--tasks", metavar="FILE_OR_URL", help="tasks.json.gz (default the release asset)")
+    parser.add_argument("--previous", metavar="FILE_OR_URL", default=RELEASE + "in-progress.json.gz",
+                        help="the previous progress (default the release asset)")
+    parser.add_argument("--full", action="store_true",
+                        help="start a full pass over every open pull request, which goes on over the next runs")
+    parser.add_argument("--output", metavar="FILE", help="where to write in-progress.json.gz")
+    parser.add_argument("--labels-out", metavar="FILE", help="where to write the label changes")
+    parser.add_argument("--plan", action="store_true", help="print the label changes")
+    parser.add_argument("--check", metavar="FILE", help="only check an in-progress list (with --tasks, its claims too)")
+    parser.add_argument("--sync-labels", metavar="FILE", help="make the label changes of this plan")
+    args = parser.parse_args(argv)
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
+    try:
+        if args.check:
+            progress = check(download(args.check), download(args.tasks) if args.tasks else None)
+            print(f"ok: {len(progress['rows'])} open and {len(progress['merged'])} merged pull requests, "
+                  f"indexed through {progress['indexed_through']}")
+            return 0
+        if args.sync_labels:
+            if not token:
+                raise Failure("syncing labels needs GITHUB_TOKEN")
+            print(f"labels: {sync_labels(download(args.sync_labels), token)} writes")
+            return 0
+        if not args.output or not token:
+            parser.error("indexing needs --output and GITHUB_TOKEN")
+        tasks = download(args.tasks or RELEASE + "tasks.json.gz")
+        previous = download(args.previous)
+        progress = index(lambda query, variables: graphql(token, query, variables), tasks, previous,
+                         download(RELEASE + "cut.json"), download(RELEASE + "legacy-claims.json"),
+                         owners(CHECKOUT / ".github" / "CODEOWNERS"),
+                         datetime.now(timezone.utc).replace(microsecond=0), full=args.full)
+        check(progress, tasks)
+        if unchanged(progress, previous):
+            print(f"no change since {previous['indexed_through']}: nothing to publish")
+            return 0
+        plan = label_plan(progress, previous)
+        Path(args.output).write_bytes(gzip.compress(json.dumps(progress, separators=(",", ":")).encode(), mtime=0))
+        if args.labels_out:
+            Path(args.labels_out).write_text(json.dumps(plan), encoding="utf-8")
+        if args.plan:
+            for entry in plan:
+                changes = [f"+{x}" for x in entry["add"]] + [f"-{x}" for x in entry["remove"]]
+                print(f"#{entry['pr']}: " + " ".join(changes))
+    except Failure as failure:
+        print(f"error: {failure}", file=sys.stderr)
+        return 1
+    stages = {stage: sum(row["stage"] == stage for row in progress["rows"]) for stage in STAGES}
+    print(f"in-progress list: {len(progress['rows'])} open, {len(progress['merged'])} merged, "
+          f"{len(plan)} label changes; "
+          + ", ".join(f"{k} {v}" for k, v in stages.items()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
