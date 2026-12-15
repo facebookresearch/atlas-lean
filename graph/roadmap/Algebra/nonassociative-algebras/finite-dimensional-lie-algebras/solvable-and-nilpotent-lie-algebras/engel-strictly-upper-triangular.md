@@ -22,10 +22,12 @@ For the criterion involving the adjoint action, see [Engel's theorem](engel-theo
 
 ## Proof depends on
 
+- [Lie subalgebra](lie-subalgebra.md), for the induction over a maximal proper subalgebra
+- [Ideal of a Lie algebra](../../lie-algebra-ideal.md)
+- [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md), applied to the image inside the strictly upper triangular algebra
 - [A common nonzero fixed vector for nilpotent operators](engel-common-fixed-vector.md)
 - [The Lie algebra that lowers a maximal flag](lie-algebra-of-maximal-flag.md)
 - [Nilpotence of the Lie algebra that lowers a maximal flag](nilpotent-lie-algebra-of-maximal-flag.md)
-- [A Lie algebra that embeds in a nilpotent Lie algebra is nilpotent](nilpotent-of-injective-hom.md), applied to the image inside the strictly upper triangular algebra
 
 ## Sources
 
