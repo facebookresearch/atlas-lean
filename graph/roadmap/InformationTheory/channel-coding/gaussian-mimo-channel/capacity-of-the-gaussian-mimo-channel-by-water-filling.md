@@ -13,18 +13,18 @@ $H^{\mathsf T}R^{-1}H$ with entries $(\mu - 1/\sigma_i)^+$.
 ## Depends on
 
 - [Mutual information of a joint probability measure](../../entropy-and-mutual-information/conditional-entropy-and-mutual-information/measure-mutual-information.md)
-- [Canonical joint law of `(X, H X + Z)`](../../information-inequalities/gaussian-channels-and-kl-divergence/linear-gaussian-joint-law/map-prod-eq-comp-prod-noise-kernel.md)
 - [Power Constraint](../../information-inequalities/gaussian-channels-and-kl-divergence/linear-gaussian-joint-law/power-constraint.md)
 - [Channel matrix HᵀR⁻¹H](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-gram.md)
 - [Channel eigenvalues](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/channel-eigenvalues.md)
 - [Orthogonal eigenbasis of the channel Gram matrix](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/input-basis.md)
-- [Determinant ratio of a Gaussian channel](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/det-ratio.md)
 - [Water-level sum](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/water-level-sum.md)
 - [Water-filling allocation](../../../Analysis/convex-analysis-and-variations/water-filling-certificate/water-filling.md)
 
 ## Proof depends on
 
+- [Canonical joint law of `(X, H X + Z)`](../../information-inequalities/gaussian-channels-and-kl-divergence/linear-gaussian-joint-law/map-prod-eq-comp-prod-noise-kernel.md)
 - [Measure Mutual Information linear Gaussian Channel le i Sup](log-determinant-converse-for-the-linear-gaussian/measure-mutual-information-linear-gaussi-2.md)
+- [Determinant ratio of a Gaussian channel](../../../LinearAlgebra/positive-definite-matrices/diagonal-reduction-of-gaussian-channel-determina/det-ratio.md)
 - [Log det ratio nonneg](log-determinant-mutual-information-of-a-gaussian/log-det-ratio-nonneg.md)
 - [Mutual information of the Gaussian-input linear Gaussian channel](log-determinant-mutual-information-of-a-gaussian/measure-mutual-information-linear-gaussi.md)
 - [Integral quadratic multivariate Gaussian](../../information-inequalities/gaussian-channels-and-kl-divergence/vector-gaussian-kl-divergence/integral-quadratic-multivariate-gaussian.md)
