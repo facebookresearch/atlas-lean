@@ -39,8 +39,10 @@ all configurations, and the probability of `n` is `P n = w n / Ξ`. With
 
 The states are occupation numbers, as for non-interacting bosons; no Fock space or Hamiltonian
 is constructed. Means are sums over the countable configuration space, stated with `HasSum`, so
-each asserts convergence. The ensemble is Physlib's canonical ensemble on the configurations, with
-counting measure and energy `E - μ * N` (`tsum_weight_eq_mathematicalPartitionFunction`).
+each asserts convergence. `Ξ μ` is Physlib's mathematical partition function
+(`CanonicalEnsemble.mathematicalPartitionFunction`) of a canonical ensemble on the configurations
+with counting measure and energy `E - μ * N`, at the temperature of inverse temperature `β`
+(`tsum_weight_eq_mathematicalPartitionFunction`).
 
 ## ii. Key results
 
@@ -56,8 +58,7 @@ counting measure and energy `E - μ * N` (`tsum_weight_eq_mathematicalPartitionF
 
 ## iv. References
 
-[D. Tong, *Lectures on Statistical Physics* (§3.5.1, pp. 78–79, (3.16) and
-(3.17))][tong2021statistical].
+[D. Tong, *Statistical Physics* (§3.5.1, pp. 78–79, (3.16) and (3.17))][tong2021statistical].
 -/
 
 @[expose] public section
@@ -198,10 +199,10 @@ particle number `N n = ∑ k, n k` and energy `E n = ∑ k, n k * ε k`. Put
 Means are sums over all configurations weighted by `P`, stated with `HasSum`, so each also
 asserts that its series converges. The derivative is in `μ`, at fixed `β`.
 
-Source: [D. Tong, *Lectures on Statistical Physics* (§3.5.1, pp. 78–79: the grand partition
-function of one state, which converges only for E_r − μ > 0, (3.16), the product over states,
-the mean particle number as a μ-derivative of log Z, and (3.17))][tong2021statistical]. The
-geometric laws, the mean energy and the variance are derived here. -/
+Source: [D. Tong, *Statistical Physics* (§3.5.1, pp. 78–79: the grand partition function of one
+state, which converges only for E_r − μ > 0, (3.16), the product over states, the mean particle
+number as a μ-derivative of log Z, and (3.17))][tong2021statistical]. The geometric laws, the
+mean energy and the variance are derived here. -/
 theorem boseEinstein_occupation {K : Type*} [Fintype K] [Nonempty K] (ε : K → ℝ) {β : ℝ}
     (hβ : 0 < β) {μ : ℝ} (hμ : μ < Finset.univ.inf' Finset.univ_nonempty ε) :
     let N : (K → ℕ) → ℝ := fun n => ∑ k, (n k : ℝ)

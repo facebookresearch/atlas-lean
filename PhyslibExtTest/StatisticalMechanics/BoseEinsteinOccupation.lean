@@ -37,7 +37,8 @@ for an explicit ensemble.
 
 ## iv. References
 
-D. Tong, *Lectures on Statistical Physics*, §3.5.1.
+D. Tong, *Statistical Physics*, University of Cambridge Part II Mathematical Tripos lecture
+notes, §3.5.1.
 -/
 
 open Real BoseEinsteinOccupation
