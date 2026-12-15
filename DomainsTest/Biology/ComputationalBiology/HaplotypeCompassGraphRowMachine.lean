@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphRowMachine
+import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphRowRun
 
 namespace DomainsTest.Biology.ComputationalBiology.HaplotypeCompassGraphRowMachine
 
@@ -71,5 +72,34 @@ example : Run (prog false) 26 ⟨some .copyL, false, initial 2 0 1⟩
 example : Run (prog true) 26 ⟨some .copyL, false, initial 2 0 1⟩
     ⟨some .done, false, finished 2 0 1 true⟩ :=
   run_of_observe true 26 _ _ (by decide)
+
+-- Coincident positions retain the existing left-position precedence.
+example : Run (prog false) 24 ⟨some .copyL, false, initial 2 0 0⟩
+    ⟨some .done, false, finished 2 0 0 false⟩ :=
+  run_of_observe false 24 _ _ (by decide)
+
+-- Reversing the two positions changes the row's alleles, not its counter restoration.
+example : Run (prog false) 26 ⟨some .copyL, false, initial 2 1 0⟩
+    ⟨some .done, false, finished 2 1 0 false⟩ :=
+  run_of_observe false 26 _ _ (by decide)
+
+-- The general theorem is callable at arbitrary widths/positions and preserves any output suffix.
+example (same : Bool) (width left right : ℕ) (suffix : List Bool) :
+    RunLe (prog same) (3 * left + 3 * right + 6 * width + 12)
+      ⟨some .copyL, false, update (initial width left right) .Z suffix⟩
+      ⟨some .done, false, update (initial width left right) .Z
+        ((rowChunk width ⟨left, right, same⟩).reverse ++ suffix)⟩ := by
+  have hr := run same width left right false (update (initial width left right) .Z suffix)
+    rfl rfl rfl rfl rfl rfl rfl
+  have heq (bits : List Bool) :
+      update (update (initial width left right) .Z suffix) .Z bits =
+        update (initial width left right) .Z bits := by
+    funext k
+    by_cases hk : k = K.Z
+    · subst k
+      simp
+    · simp [update_of_ne hk]
+  rw [heq] at hr
+  simpa only [update_self] using hr
 
 end DomainsTest.Biology.ComputationalBiology.HaplotypeCompassGraphRowMachine

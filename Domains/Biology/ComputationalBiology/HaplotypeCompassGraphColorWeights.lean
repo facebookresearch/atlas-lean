@@ -33,8 +33,9 @@ private def unitEntry (e : PhaseConstraint) (k : ℕ) : Option Bool :=
   if k = e.left then some false else
     if k = e.right then some (if e.same then false else true) else none
 
-/-- The number of constraint fragments covering the unordered pair of distinct SNPs `u,v`.
-Multiplicity is counted, including repeated constraints. -/
+/-- The number of fragments whose recorded endpoints are `u,v`, in either order.
+Multiplicity is counted, including repeated constraints. The definition also permits `u=v`;
+the compass-weight theorems assume distinct SNPs. -/
 def constraintPairCount (width : ℕ) (cs : List PhaseConstraint)
     (u v : Fin width) : ℕ :=
   #{r : Fin (cs.map (constraintRow width)).length |

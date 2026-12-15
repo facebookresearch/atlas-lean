@@ -40,11 +40,12 @@ instance : Fintype K := ⟨{.W, .L, .R, .T, .A, .B, .C, .Z}, by
   intro k
   cases k <;> simp⟩
 
-/-- All row-printer alphabets are Boolean; true is a counter unit and false is a passed marker. -/
+/-- All row-printer alphabets are Boolean. Counter stacks use true units; working positions
+use a false passed marker. Output `Z` holds canonical encoding bits, not counter markers. -/
 abbrev Γ (_ : K) : Type := Bool
 
-/-- The row printer has finitely many labels. The right-position label remembers whether the
-left position was reached, and the write label carries one of the three SNP codes. -/
+/-- The row printer has finitely many labels. The right-position label remembers whether
+this column hits the left position, and the write label carries one of the three SNP codes. -/
 inductive Lab
   | copyL | restoreL | copyR | restoreR | copyW | restoreW
   | column | left | right (hitLeft : Bool) | write (code : Fin 3)

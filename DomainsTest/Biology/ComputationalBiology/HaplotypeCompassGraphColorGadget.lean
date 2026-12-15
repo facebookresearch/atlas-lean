@@ -10,6 +10,7 @@ module
 
 import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphColorCosts
 import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphCost
+import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphColorCorrect
 
 /-! # Tests for the finite three-coloring gadget
 
@@ -45,6 +46,18 @@ example : reduceMwer (encodeE 1 [(0, 0)]) = reduceMwer (encodeE 1 []) := by
 example : mwerDec [] = false := mwerDec_nil
 
 private def selectsFirst : ℕ → Bool := fun k => decide (k = 1)
+
+-- Actual matrix weights retain the multiplicity and sign of their fragment constraints.
+example : weight (matrixOf (instanceOfGraph 1 [])) (0 : Fin 4) (1 : Fin 4) = 2 := by decide
+example : weight (matrixOf (instanceOfGraph 1 [])) (1 : Fin 4) (2 : Fin 4) = -2 := by decide
+example : mwerPhasingCost (matrixOf (instanceOfGraph 1 [])) (fun k => selectsFirst k.val) = 4 := by
+  have hw := mwerPhasingCost_constraintMatrix 4 (constraints 1 [])
+    (constraints_valid 1 [] (by simp)) selectsFirst
+  have hc : (constraintListCost selectsFirst (constraints 1 []) : ℤ) = 4 := by decide
+  have he := congrArg (fun M : Fin ((constraints 1 []).map (constraintRow 4)).length →
+      Fin 4 → Option Bool => mwerPhasingCost M (fun k => selectsFirst k.val))
+    (matrixOf_instanceOfGraph 1 [])
+  exact he.trans (hw.trans hc)
 
 example : constraintListCost selectsFirst (vertexConstraints 0) = 4 := by decide
 example : IsOneHot selectsFirst 0 := by simp [IsOneHot, IsSelected, selectsFirst, site]
