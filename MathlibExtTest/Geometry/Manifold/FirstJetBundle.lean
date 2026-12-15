@@ -125,12 +125,12 @@ example (v : ℝ) :
 /-- The first prolongation of the section for `f y = y` over the whole line lies over `x` and
 over `(x, x)`. -/
 example (x : Set.univ) :
-    (prolongation (IE := 𝓘(ℝ, ℝ × ℝ)) (IM := 𝓘(ℝ, ℝ)) (π := Prod.fst) (fun y : ℝ => (y, y))
-        isOpen_univ (contDiff_id.prodMk contDiff_id).contMDiff.contMDiffOn (fun _ _ => rfl)
-        x).sourceProj = x ∧
-      (prolongation (IE := 𝓘(ℝ, ℝ × ℝ)) (IM := 𝓘(ℝ, ℝ)) (π := Prod.fst) (fun y : ℝ => (y, y))
-        isOpen_univ (contDiff_id.prodMk contDiff_id).contMDiff.contMDiffOn (fun _ _ => rfl)
-        x).targetProj = ((x : ℝ), (x : ℝ)) :=
+    (FirstJetBundle.prolongation (IE := 𝓘(ℝ, ℝ × ℝ)) (IM := 𝓘(ℝ, ℝ)) (π := Prod.fst)
+        (fun y : ℝ => (y, y)) isOpen_univ (contDiff_id.prodMk contDiff_id).contMDiff.contMDiffOn
+        (fun _ _ => rfl) x).sourceProj = x ∧
+      (FirstJetBundle.prolongation (IE := 𝓘(ℝ, ℝ × ℝ)) (IM := 𝓘(ℝ, ℝ)) (π := Prod.fst)
+        (fun y : ℝ => (y, y)) isOpen_univ (contDiff_id.prodMk contDiff_id).contMDiff.contMDiffOn
+        (fun _ _ => rfl) x).targetProj = ((x : ℝ), (x : ℝ)) :=
   ⟨rfl, rfl⟩
 
 end MathlibExtTest.Geometry.Manifold.FirstJetBundle

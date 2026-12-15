@@ -39,7 +39,8 @@ of `E` at the two equal points.
 * `LocalSection.OneEquivalent`: `1`-equivalence at `x`, the same value and the same tangent map.
 * `OneJet IE IM π x` and `FirstJetBundle IE IM π`: the `1`-jets at `x` and the first jet bundle.
 * `FirstJetBundle.sourceProj`, `FirstJetBundle.targetProj`: the projections to `M` and to `E`.
-* `prolongation`: the first prolongation `j¹φ` of a smooth section `φ` over an open set.
+* `FirstJetBundle.prolongation`: the first prolongation `j¹φ` of a smooth section `φ` over an
+  open set.
 
 ## Main results
 
@@ -52,8 +53,8 @@ of `E` at the two equal points.
 * `LocalSection.mfderiv_proj_mfderiv`: for a fibered manifold, the tangent map of a local
   section at `x` is a right inverse of the tangent map of `π` at its value; it holds whenever `π`
   is differentiable there (`LocalSection.mfderiv_proj_mfderiv_of_mdifferentiableAt`).
-* `sourceProj_prolongation`, `targetProj_prolongation`: `j¹φ` is a section of the source
-  projection over `U` lying over `φ`.
+* `FirstJetBundle.sourceProj_prolongation`, `FirstJetBundle.targetProj_prolongation`: `j¹φ` is
+  a section of the source projection over `U` lying over `φ`.
 
 ## Not covered
 
@@ -64,7 +65,7 @@ smoothness of `j¹φ`, and the first prolongation of projectable vector fields a
 ## References
 
 * [I. Kolář, P. W. Michor and J. Slovák, *Natural Operations in Differential Geometry*
-  (§1.1 p. 4, Definition 2.4 p. 11, §12.2 p. 117, §12.5 pp. 118–119 and
+  (§1.1 p. 4, Lemma 2.2 and Definition 2.4 p. 11, §12.2 p. 117, §12.5 pp. 118–119 and
   §12.16 pp. 124–125)][kolar1993natural]
 -/
 
@@ -92,7 +93,8 @@ Mathlib's sense (`IsSubmersion`): near every point of `E` there are charts of `E
 which `π` is the projection `(u, v) ↦ u` of `EM × F` onto `EM`, for a complement `F`.
 
 Source: [I. Kolář, P. W. Michor and J. Slovák, *Natural Operations in Differential Geometry*
-(§1.1, p. 4, and Definition 2.4, p. 11)][kolar1993natural]. -/
+(§1.1, p. 4, Lemma 2.2 and Definition 2.4, p. 11)][kolar1993natural], which puts no bound on
+the dimensions; the bounds `m ≥ 1` and `r ≥ 1` are added here. -/
 structure IsFiberedManifold (π : E → M) : Prop where
   /-- The base is a Hausdorff space. -/
   t2Space_base : T2Space M
@@ -306,8 +308,6 @@ theorem exists_jet_eq (j : FirstJetBundle IE IM π) :
   induction q using Quotient.inductionOn with
   | h φ => exact ⟨φ, rfl⟩
 
-end FirstJetBundle
-
 /-- **First prolongation of a smooth section.** Let `φ` be a smooth (`C^∞`) section of
 `π : E → M` on an open set `U` of `M`: `π (φ y) = y` for every `y ∈ U`. Its first prolongation
 `j¹φ : U → J¹E` sends `x ∈ U` to the `1`-jet `j¹ₓ φ`.
@@ -337,5 +337,7 @@ theorem targetProj_prolongation (φ : M → E) {U : Set M} (hU : IsOpen U)
     (hφ : ContMDiffOn IM IE ∞ φ U) (hπφ : ∀ y ∈ U, π (φ y) = y) (x : U) :
     (prolongation φ hU hφ hπφ x).targetProj = φ x :=
   rfl
+
+end FirstJetBundle
 
 end Manifold
