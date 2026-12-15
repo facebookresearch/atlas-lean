@@ -12,10 +12,14 @@ Then $f$ is finite.
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-- Prove that $f$ is proper from Morphisms, Lemma, Tag 01W6, as cited in the source proof.
-- Prove that $f$ is finite over an open neighbourhood of each point $y \in Y$ that is the image of a closed point of $X$, from More on Morphisms, Lemma, Tag 02UP, or, when $Y$ is Noetherian, from Cohomology of Schemes, Lemma, Tag 02OH, as cited in the source proof.
+- Prove that $f$ is proper (Stacks Project, proof of Lemma 53.2.4, Tag 0CCL, citing Morphisms, Lemma, Tag 01W6).
+- Prove that $f$ is finite over an open neighbourhood of each point $y \in Y$ that is the image of a closed point of $X$ (Stacks Project, proof of Lemma 53.2.4, Tag 0CCL, citing More on Morphisms, Lemma, Tag 02UP).
 
 ## Sources
 
