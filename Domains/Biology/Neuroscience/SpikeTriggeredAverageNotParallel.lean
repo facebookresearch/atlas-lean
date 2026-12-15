@@ -39,11 +39,12 @@ from `Σ k`. This module proves that necessity statement,
 
 ## The proof (derived here)
 
-The proof is not Paninski's, whose proof was not read for this module. It argues by contradiction.
-Suppose the population spike-triggered average is parallel to `Σ k` for every filter `k` and every
-nonnegative nonlinearity `g` that satisfies the integrability conditions. If `∫ g(k · x) dν = 0`
-the weighted mean is `0`, which is parallel to `Σ k` as well. So, taking positive and negative
-parts, `∫ g(k · x) • x dν = c • Σ k` for some `c` and every bounded measurable `g`.
+The proof was derived here; Paninski's proof was not read for this module. It argues by
+contradiction. Suppose the population spike-triggered average is parallel to `Σ k` for every
+filter `k` and every nonnegative nonlinearity `g` that satisfies the integrability conditions. If
+`∫ g(k · x) dν = 0` the weighted mean is `0`, which is parallel to `Σ k` as well. So, taking
+positive and negative parts, `∫ g(k · x) • x dν = c • Σ k` for some `c` and every bounded
+measurable `g`.
 
 For `a`, `b` with `aᵀ Σ b = 0` and `bᵀ Σ b = aᵀ Σ a > 0`, put `k_t = cos t • a + sin t • b`. Then
 `k_tᵀ Σ k_t` is constant and the velocity `k_t'` satisfies `k_t'ᵀ Σ k_t = 0`. Differentiating
@@ -570,18 +571,21 @@ restrictions are needed: for `n = 1` every vector is a multiple of `Σ k ≠ 0`,
 supported on a line in `ℝ²` is not elliptical but has its population average along `Σ k` for
 every such `k` and `g`; positive definiteness of `Σ` excludes such laws.
 
+The proof uses neither `_hsq` nor the centering in `hcent`, only the integrability of each
+`x_i`: both are the source's standing assumptions (zero mean and finite second moments), kept so
+that `covMatrix ν` is the covariance of `ν`.
+
 Source: L. Paninski, "Convergence properties of three spike-triggered analysis techniques",
 Network: Comput. Neural Syst. 14 (2003) 437–464, Theorem 1 and Appendix A.1, Eq. (9). -/
 public theorem exists_spikeTriggeredAverage_not_parallel (hn : 2 ≤ n)
     (ν : Measure (Fin n → ℝ)) [IsProbabilityMeasure ν]
     (hcent : ∀ i, Integrable (fun x => x i) ν ∧ ∫ x, x i ∂ν = 0)
-    (hsq : ∀ i j, Integrable (fun x => x i * x j) ν) (hpd : (covMatrix ν).PosDef)
+    (_hsq : ∀ i j, Integrable (fun x => x i * x j) ν) (hpd : (covMatrix ν).PosDef)
     (hell : ¬ IsElliptical ν) :
     ∃ k : Fin n → ℝ, 0 < k ⬝ᵥ covMatrix ν *ᵥ k ∧ ∃ g : ℝ → ℝ, Measurable g ∧ (∀ s, 0 ≤ g s) ∧
       Integrable (fun x => g (k ⬝ᵥ x)) ν ∧ Integrable (fun x => g (k ⬝ᵥ x) • x) ν ∧
       0 < ∫ x, g (k ⬝ᵥ x) ∂ν ∧
       ∀ c : ℝ, (∫ x, g (k ⬝ᵥ x) ∂ν)⁻¹ • ∫ x, g (k ⬝ᵥ x) • x ∂ν ≠ c • (covMatrix ν *ᵥ k) := by
-  have _ := hsq
   by_contra hcon
   apply hell
   have hxi : ∀ i, Integrable (fun x : Fin n → ℝ => x i) ν := fun i => (hcent i).1
