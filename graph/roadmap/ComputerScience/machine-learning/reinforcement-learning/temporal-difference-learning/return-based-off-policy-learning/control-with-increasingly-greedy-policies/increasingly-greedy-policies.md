@@ -12,7 +12,7 @@ $Q$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare write: "Many natural sequences of policies are increasingly greedy, including $\varepsilon_k$-greedy policies (with non-increasing $\varepsilon_k$) and softmax policies (with non-increasing temperature). See proofs in the appendix." (Section 3.2, p. 5). In Appendix B they write: "It is obvious to see that this property holds if all policies $\pi_k$ are greedy w.r.t. $Q_k$. Indeed in such case, $\mathcal{T}^{\pi_{k+1}} Q_{k+1} = \mathcal{T} Q_{k+1} \ge \mathcal{T}^\pi Q_{k+1}$ for any $\pi$." and "Of course not all policies satisfy this property (a counter-example being $\pi_k(a|x) := \arg\min_{a'} Q_k(x, a')$)." (p. 10). The source states the second of these without proof. They state: "Lemma 3. Let $(\beta_k)$ be a non-decreasing sequence of soft-max parameters. Then the sequence of policies $(\pi_k)$ which are soft-max (with parameter $\beta_k$) w.r.t. the sequence of functions $(Q_k)$ is increasingly greedy w.r.t. that sequence." (p. 10). The source's proof of Lemma 3 (p. 11), to which Section 3.2 refers for soft-max policies, compares with the soft-max policy of $\beta_k Q_{k+1}$, which is $\pi_k$ only when $\beta_k \bigl(Q_{k+1}(y, b) - Q_k(y, b)\bigr)$ is the same for every action $b$ at every state $y$.
+The source's claims beyond the statement above. Munos, Stepleton, Harutyunyan and Bellemare (Section 3.2, p. 5). In Appendix B (p. 10). The source's proof of Lemma 3 (p. 11), to which Section 3.2 refers for soft-max policies, compares with the soft-max policy of $\beta_k Q_{k+1}$, which is $\pi_k$ only when $\beta_k \bigl(Q_{k+1}(y, b) - Q_k(y, b)\bigr)$ is the same for every action $b$ at every state $y$.
 
 ## Sources
 

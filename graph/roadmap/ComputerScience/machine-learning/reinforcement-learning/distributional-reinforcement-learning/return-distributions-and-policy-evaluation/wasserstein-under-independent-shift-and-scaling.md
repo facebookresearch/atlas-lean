@@ -21,15 +21,7 @@ properties: $d_p(aU, aV) \le |a| d_p(U, V)$ (P1) $d_p(A + U, A + V) \le d_p(U, V
 "Let $\mathcal{Z}$ denote the space of value distributions with bounded moments." (p. 3), their proof of Lemma 3
 continues: "$d_p(\mathcal{T}^\pi Z_1(x, a), \mathcal{T}^\pi Z_2(x, a)) = d_p(R(x, a) + \gamma P^\pi Z_1(x, a),
 R(x, a) + \gamma P^\pi Z_2(x, a)) \le \gamma d_p(P^\pi Z_1(x, a), P^\pi Z_2(x, a))$" (Appendix B, p. 12).
-Gerstenberg, Neininger and Spiegel state: "The random pairs $(R_1, J_1), \dots, (R_d, J_d)$
-together with some constant $\gamma \in (0, 1)$ define (a version of) the distributional Bellman operator as
-follows: [...] $\mathcal{T}_i(\eta) = \mathcal{T}_i(\eta_1, \dots, \eta_d) = \mathcal{L}(R_i + \gamma G_{J_i})$,
-(1.5) where on the right hand side $\mathcal{L}(G_j) = \eta_j$ for each $j \in [d]$ and
-$G_1, \dots, G_d, (R_i, J_i)$ are independent." (Section 1.2, p. 5), and, in Remark 3, for "$p \ge 1$" and
-"$d'_p(\eta, \nu) = \max_{i \in [d]} d_p(\eta_i, \nu_i)$": "if for all $j \in [d]$ it holds that
-$\mathbb{E}[|R_j|^p] < \infty$, that is $\mathcal{L}(R_j) \in \mathscr{P}_p(\mathbb{R})$, then the restriction
-$\mathcal{T}_{|\mathscr{P}_p(\mathbb{R})^d}$ of $\mathcal{T}$ to $\mathscr{P}_p(\mathbb{R})^d$ maps to
-$\mathscr{P}_p(\mathbb{R})^d$ and is a $\gamma$-contraction with respect to $d'_p$." (p. 8).
+Gerstenberg, Neininger and Spiegel (Section 1.2, p. 5; Remark 3, p. 8).
 
 *How the page extends the sources.* The statement takes all Borel probability measures on $\mathbb{R}$, with no
 moment assumption, and every real $\gamma$, with the factor $|\gamma|$. Bellemare, Dabney and Munos take
