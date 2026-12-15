@@ -1,6 +1,6 @@
 # Adversary progress changes little per query
 
-Let $f : D \to \{0,1\}$ with $D \subseteq \{0,1\}^N$, let $\Gamma$ be an [adversary matrix](../adversary-output-condition/is-adversary-matrix.md) for $f$, and let $\alpha$ be a unit vector indexed by $D$. For $i \in [N]$ let $\Gamma_i = \Gamma \circ D_i$ be the matrix obtained from $\Gamma$ by setting $\Gamma_{xy}$ to $0$ whenever $x_i = y_i$, where $(D_i)_{xy} = 1$ if $x_i \ne y_i$ and $0$ otherwise and $\circ$ is the entrywise product. Let $A = U_T O_x U_{T-1} \cdots U_1 O_x U_0$ be a $T$-query [quantum query algorithm](query-algorithm.md), with an initial state that does not depend on the input and with $O_x$ the [bit oracle](bit-oracle.md) of the input $x$, and let $|\psi_x^t\rangle$ be its state after $U_t$ on input $x$. For $t \in \{0, \dots, T\}$ let
+Let $f : D \to \{0,1\}$ with $D \subseteq \{0,1\}^N$, let $\Gamma$ be an [adversary matrix](../adversary-output-condition/is-adversary-matrix.md) for $f$, and let $\alpha$ be a unit vector indexed by $D$. For $i \in [N]$ let $\Gamma_i = \Gamma \circ D_i$ be the matrix obtained from $\Gamma$ by setting $\Gamma_{xy}$ to $0$ whenever $x_i = y_i$, where $(D_i)_{xy} = 1$ if $x_i \ne y_i$ and $0$ otherwise and $\circ$ is the entrywise product. Let $A = U_T O_x U_{T-1} \cdots U_1 O_x U_0$ be a $T$-query [quantum query algorithm](query-algorithm.md), with an initial state that does not depend on the input and with $O_x$ the [bit oracle](bit-oracle.md) of the input $x$, and let $|\psi_x^t\rangle$ be its [state after $U_t$](query-state.md) on input $x$. For $t \in \{0, \dots, T\}$ let
 
 $$S_t = \sum_{x,y \in D} \Gamma_{xy}\,\alpha_x^* \alpha_y\,\langle \psi_x^t | \psi_y^t \rangle.$$
 
@@ -15,6 +15,7 @@ where $\|\cdot\|$ is the operator norm.
 - [Adversary matrix](../adversary-output-condition/is-adversary-matrix.md)
 - [Query algorithm](query-algorithm.md)
 - [Bit oracle](bit-oracle.md)
+- [State after `t` queries](query-state.md)
 
 ## Proof depends on
 
