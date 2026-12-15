@@ -66,6 +66,7 @@ def IsTrajectory (N : ℕ) (F : RegionalState N → RegionalState N)
     HasDerivAt (fun s => (x s).1 k) ((F (x t)).1 k) t ∧
       HasDerivAt (fun s => (x s).2 k) ((F (x t)).2 k) t
 
+set_option linter.unusedVariables false in
 /-- **Coupled macroscale Wilson–Cowan connectome model.** For `N ≥ 1` regions, local weights
 `cEE, cEI, cIE, cII ≥ 0`, time constants `τE, τI > 0`, refractory constants `rE, rI ≥ 0`, global
 coupling `κ ≥ 0`, a structural matrix `C` with `C k j ≥ 0`, inputs `P k, Q k`, and gains `SE, SI`
@@ -127,21 +128,6 @@ noncomputable def coupled_wilson_cowan_connectome (N : ℕ) (hN : 1 ≤ N)
     by
       -- The remaining hypotheses describe the model's setting; the construction does not use
       -- them.
-      have _ := hN
-      have _ := hcEE
-      have _ := hcEI
-      have _ := hcIE
-      have _ := hcII
-      have _ := hrE
-      have _ := hrI
-      have _ := hκ
-      have _ := hC
-      have _ := hSE_smooth
-      have _ := hSI_smooth
-      have _ := hSE_increasing
-      have _ := hSI_increasing
-      have _ := hSE_range
-      have _ := hSI_range
       refine ⟨fun E I k => ⟨?_, ?_⟩, fun x => Iff.rfl, fun _ hκ0 e i => ?_⟩
       · exact mul_div_cancel₀ _ hτE.ne'
       · exact mul_div_cancel₀ _ hτI.ne'
