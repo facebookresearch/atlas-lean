@@ -17,9 +17,16 @@ Here $\mathbf 1_{C_j}$ is the trivial character; its induction is the permutatio
 - [Induced class function](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-class-function.md)
 - [Complex permutation character on the cosets of a subgroup](../../../../GroupTheory/characters-of-finite-groups/permutation-characters/perm-char.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
-Proof inputs to attach: Boltje’s description of the integral span of the cyclic permutation characters and the group-order bound on its Artin exponent.
+- Define the ring $R_{\mathbb Q}(G)$ of virtual characters of representations of $G$ over $\mathbb Q$ (Boltje, *A canonical Brauer induction formula*, §3).
+- Define the Artin exponent $A(G)$ of $G$ (Boltje, *A canonical Brauer induction formula*, §3, before (3.15)).
+- Prove that for a finite cyclic group $H$ the group $R_{\mathbb Q}(H)$ is spanned over $\mathbb Z$ by the permutation characters $\operatorname{Ind}_K^H\mathbf 1_K$ for the subgroups $K\le H$ (used without proof in Boltje, *A canonical Brauer induction formula*, §3, before (3.15), citing Curtis and Reiner, (76.6)).
+- Prove that the Artin exponent $A(G)$ divides $|G|$ (Boltje, *A canonical Brauer induction formula*, (3.5) and Theorem (3.17)(a)).
 
 ## Sources
 
