@@ -13,7 +13,6 @@ As a consequence, Stallings' theorem that a finitely generated group with more t
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Group given by generators and relations](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
-- [Minimal number of generators of a subgroup](../../../finite-p-groups/coclass-and-rank-of-p-groups/min-generators.md)
 
 ## Proof depends on
 
@@ -22,7 +21,7 @@ As a consequence, Stallings' theorem that a finitely generated group with more t
 ## Expansion
 
 - Define perfect groups (Chiodo, arXiv:1002.2786v3, §2).
-- Prove that an explicit recursive procedure constructs, for $m,n\in\mathbb{N}$, finite presentations $\Pi_{m,n}$ of perfect groups such that the group $\overline{\Pi}_{m,n}$ [presented](../../finite-generation-and-presentation/generators-and-relations/presented-group.md) by $\Pi_{m,n}$ is trivial if and only if $n\in W_m$, the domain of the $m$th partial recursive function, and every non-trivial $\overline{\Pi}_{m,n}$ has [rank](../../../finite-p-groups/coclass-and-rank-of-p-groups/min-generators.md) $2$ (Chiodo, arXiv:1002.2786v3, §2, Theorem 2.6 and Corollary 2.5).
+- Prove that an explicit recursive procedure constructs, for $m,n\in\mathbb{N}$, finite presentations $\Pi_{m,n}$ of perfect groups such that the group $\overline{\Pi}_{m,n}$ [presented](../../finite-generation-and-presentation/generators-and-relations/presented-group.md) by $\Pi_{m,n}$ is trivial if and only if $n\in W_m$, the domain of the $m$th partial recursive function, and every non-trivial $\overline{\Pi}_{m,n}$ has rank $2$ (the least number of elements generating it is $2$) (Chiodo, arXiv:1002.2786v3, §2, Theorem 2.6 and Corollary 2.5).
 
 ## Sources
 

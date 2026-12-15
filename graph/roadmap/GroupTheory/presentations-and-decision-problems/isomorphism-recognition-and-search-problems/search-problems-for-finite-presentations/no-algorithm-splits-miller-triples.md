@@ -1,6 +1,6 @@
 # No algorithm splits the promised triple free products in Miller's family
 
-Let $W_m$ be the domain of the $m$th partial recursive function, and for a finite presentation $P$ write $\overline{P}$ for the [group](../../../group-basics/group.md) it [presents](../../finite-generation-and-presentation/generators-and-relations/presented-group.md). Fix a recursive construction of finite presentations $\Pi_{m,n}$, for $m,n\in\mathbb{N}$, of perfect groups such that $\overline{\Pi}_{m,n}=\{1\}$ if and only if $n\in W_m$, and such that every non-trivial $\overline{\Pi}_{m,n}$ has [rank](../../../finite-p-groups/coclass-and-rank-of-p-groups/min-generators.md) $2$.
+Let $W_m$ be the domain of the $m$th partial recursive function, and for a finite presentation $P$ write $\overline{P}$ for the [group](../../../group-basics/group.md) it [presents](../../finite-generation-and-presentation/generators-and-relations/presented-group.md). Fix a recursive construction of finite presentations $\Pi_{m,n}$, for $m,n\in\mathbb{N}$, of perfect groups such that $\overline{\Pi}_{m,n}=\{1\}$ if and only if $n\in W_m$, and such that every non-trivial $\overline{\Pi}_{m,n}$ has rank $2$ (the least number of elements generating it is $2$).
 
 No algorithm terminates on every input finite presentation of the form
 
@@ -22,7 +22,6 @@ $$
 - [Free product of monoids and groups](../../../free-groups/free-products/free-product.md)
 - [Group isomorphism](../../../group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Group given by generators and relations](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
-- [Minimal number of generators of a subgroup](../../../finite-p-groups/coclass-and-rank-of-p-groups/min-generators.md)
 
 ## Proof depends on
 
