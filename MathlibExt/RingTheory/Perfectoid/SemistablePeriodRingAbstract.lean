@@ -199,17 +199,13 @@ theorem toBDeRham_algebraMap (x : 𝔸cris) :
   simp only [toBDeRham, AlgHom.coe_mk, IsLocalization.Away.lift_eq, RingHom.comp_apply]
 
 /-- **The embedding `B_cris^+ → B_dR` is injective.** -/
-theorem toBDeRham_injective : Function.Injective (toBDeRham p) := by
-  rw [injective_iff_map_eq_zero]
-  intro x hx
-  obtain ⟨a, s, rfl⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers (p : 𝔸cris)) x
-  have h : algebraMap 𝔹⁺ 𝔹 (toBDeRhamPlus (ker_fontaineTheta_eq_span_xi p) a) = 0 := by
-    rw [← toBDeRham_algebraMap, ← IsLocalization.mk'_spec (BCrisPlus p) a s, map_mul, hx,
-      zero_mul]
-  have ha : a = 0 := toBDeRhamPlus_injective _ ((algebraMap_bDeRham_injective p
-    (h.trans (map_zero (algebraMap 𝔹⁺ 𝔹)).symm)).trans
-      (map_zero (toBDeRhamPlus (ker_fontaineTheta_eq_span_xi p))).symm)
-  rw [ha, IsLocalization.mk'_zero]
+theorem toBDeRham_injective : Function.Injective (toBDeRham p) :=
+  IsLocalization.injective_of_map_algebraMap_zero (M := Submonoid.powers (p : 𝔸cris))
+    (BCrisPlus p) (toBDeRham p : BCrisPlus p →+* 𝔹) fun a ha => by
+      rw [RingHom.coe_coe, toBDeRham_algebraMap,
+        map_eq_zero_iff _ (algebraMap_bDeRham_injective p),
+        map_eq_zero_iff _ (toBDeRhamPlus_injective _)] at ha
+      rw [ha, map_zero]
 
 /-- **The embedding `B_cris^+ → B_dR` is Galois equivariant.** -/
 theorem toBDeRham_galois (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : BCrisPlus p) :
@@ -357,15 +353,13 @@ private theorem toBDeRham_algebraMap_crystallineCompletion (x : 𝔸cris) :
     BCrisPlus.toBDeRham_algebraMap]
 
 /-- **The embedding `B_cris → B_dR` is injective.** -/
-theorem toBDeRham_injective : Function.Injective (toBDeRham p) := by
-  rw [injective_iff_map_eq_zero]
-  intro x hx
-  obtain ⟨y, s, rfl⟩ := IsLocalization.exists_mk'_eq (Submonoid.powers
-    (algebraMap 𝔸cris (BCrisPlus p) (logTeichmullerCrystalline p (untilt_epsilon p)))) x
-  have h : BCrisPlus.toBDeRham p y = 0 := by
-    rw [← toBDeRham_algebraMap, ← IsLocalization.mk'_spec (BCris p) y s, map_mul, hx, zero_mul]
-  rw [(injective_iff_map_eq_zero' _).mp (BCrisPlus.toBDeRham_injective p) y |>.mp h,
-    IsLocalization.mk'_zero]
+theorem toBDeRham_injective : Function.Injective (toBDeRham p) :=
+  IsLocalization.injective_of_map_algebraMap_zero (M := Submonoid.powers
+    (algebraMap 𝔸cris (BCrisPlus p) (logTeichmullerCrystalline p (untilt_epsilon p))))
+    (BCris p) (toBDeRham p : BCris p →+* 𝔹) fun y hy => by
+      rw [RingHom.coe_coe, toBDeRham_algebraMap,
+        map_eq_zero_iff _ (BCrisPlus.toBDeRham_injective p)] at hy
+      rw [hy, map_zero]
 
 /-- **The embedding `B_cris → B_dR` is Galois equivariant.** -/
 theorem toBDeRham_galois (σ : Gal(PadicAlgCl p/ℚ_[p])) (x : BCris p) :
