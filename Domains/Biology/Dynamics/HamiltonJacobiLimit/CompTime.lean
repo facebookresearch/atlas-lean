@@ -103,6 +103,126 @@ theorem abs_sub_comp_le {P : S → PMF S} {f : S → ℝ} {κ : ℝ} {U : Set S}
           q (ctmcJumpChain x ω k) * D (ctmcJumpChain x ω k)| := by ring_nf
     _ ≤ _ := (abs_sub _ _).trans (add_le_add le_rfl hbd)
 
+section Clock
+
+variable [Countable S] [MeasurableSingletonClass S]
+
+omit [Countable S] [MeasurableSingletonClass S] in
+theorem measureReal_clock_gt (P : S → PMF S) {y : ℝ} (hy : 0 ≤ y) :
+    (JumpHold.stepMeasure P).real {e | y < e.2} = Real.exp (-y) := by
+  have hlaw : HasLaw (fun e : (S → S) × ℝ => e.2) (expMeasure 1) (JumpHold.stepMeasure P) :=
+    ⟨measurable_snd.aemeasurable, Compensated.map_snd_stepMeasure⟩
+  have h := measureReal_le_of_hasLaw_expMeasure one_pos hlaw hy
+  have hc : {e : (S → S) × ℝ | y < e.2} = {e | e.2 ≤ y}ᶜ := by ext e; simp
+  rw [hc, measureReal_compl (measurableSet_le measurable_snd measurable_const), probReal_univ, h]
+  ring_nf
+
+/-- **Few long clocks.** With rates at most `Q` on `U`, the probability that some jump before
+`t` while in `U` has clock above `y` is at most `e^{-y} Q (t + 1) / c₀`. -/
+theorem measure_exists_clock_gt (P : S → PMF S) {q : S → ℝ} (hq0 : ∀ y, 0 < q y) (x : S)
+    {U : Set S} (hq1 : ∀ y ∈ U, 1 ≤ q y) {Q : ℝ} (hQ0 : 0 ≤ Q) (hQ : ∀ y ∈ U, q y ≤ Q) {t : ℝ}
+    (ht : 0 ≤ t)
+    {y : ℝ} (hy : 0 ≤ y) :
+    JumpHold.inputMeasure P {ω | ∃ k, ω ∈ Compensated.alive q x U t k ∧ y < (ω k).2} ≤
+      ENNReal.ofReal (Real.exp (-y) * (Q * (t + 1)) /
+        ∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P) := by
+  set ν := JumpHold.stepMeasure P
+  set μ := JumpHold.inputMeasure P
+  set c₀ := ∫ e, min (max e.2 0) 1 ∂ν
+  have hc₀ : 0 < c₀ := Compensated.clockMean_pos
+  -- Each jump: the alive event and the clock are independent.
+  have hterm : ∀ k, μ.real (Compensated.alive q x U t k ∩ {ω | y < (ω k).2}) =
+      μ.real (Compensated.alive q x U t k) * Real.exp (-y) := by
+    intro k
+    have hA := Compensated.measurableSet_alive q x U t k
+    have hB : MeasurableSet {e : (S → S) × ℝ | y < e.2} :=
+      measurableSet_lt measurable_const measurable_snd
+    have hBω : MeasurableSet {ω : ℕ → (S → S) × ℝ | y < (ω k).2} :=
+      measurableSet_lt measurable_const (measurable_pi_apply k).snd
+    have h := StepFiltration.setIntegral_step_eq ν k hA
+      (g := {e : (S → S) × ℝ | y < e.2}.indicator (1 : (S → S) × ℝ → ℝ))
+      (measurable_one.indicator hB) ((integrable_const (1 : ℝ)).indicator hB)
+    rw [integral_indicator_one hB, measureReal_clock_gt P hy] at h
+    have hcomp : (fun ω : ℕ → (S → S) × ℝ =>
+        {e : (S → S) × ℝ | y < e.2}.indicator (1 : (S → S) × ℝ → ℝ) (ω k)) =
+        {ω : ℕ → (S → S) × ℝ | y < (ω k).2}.indicator (1 : (ℕ → (S → S) × ℝ) → ℝ) := by
+      funext ω; by_cases hω : y < (ω k).2 <;> simp [hω]
+    rw [hcomp, integral_indicator_one hBω, measureReal_restrict_apply hBω,
+      inter_comm] at h
+    exact h
+  -- The expected number of alive jumps.
+  have hcount : ∀ n, ∑ k ∈ Finset.range n, μ.real (Compensated.alive q x U t k) ≤
+      Q * (t + 1) / c₀ := by
+    intro n
+    by_cases hU : U.Nonempty
+    · obtain ⟨z, hz⟩ := hU
+      have hclock : ∀ᵐ e ∂ν, 0 ≤ e.2 := by
+        have h := JumpHold.ae_clock_nonneg P
+        have hmap : (JumpHold.inputMeasure P).map (fun ω => ω 0) = ν := by
+          unfold JumpHold.inputMeasure; exact Measure.infinitePi_map_eval _ 0
+        have hs : MeasurableSet {e : (S → S) × ℝ | 0 ≤ e.2} :=
+          measurableSet_le measurable_const measurable_snd
+        rw [← hmap]
+        exact (ae_map_iff (measurable_pi_apply 0).aemeasurable hs).2 (h.mono fun ω hω => hω 0)
+      have hocc := TimeBound.occupation_le ν hclock q hq0 x (alive := Compensated.inU x U)
+        (fun j => Compensated.measurableSet_inU x U j) (U.indicator q)
+        (fun w => indicator_nonneg (fun w _ => (hq0 w).le) w)
+        (fun w hw => by
+          by_contra h
+          have hwU : w ∉ U := fun hU => h (hq1 w hU)
+          rw [indicator_of_notMem hwU] at hw; exact lt_irrefl 0 hw)
+        (fun w => by
+          by_cases hw : w ∈ U
+          · rw [indicator_of_mem hw]; exact hQ w hw
+          · rw [indicator_of_notMem hw]; exact hQ0) ht n
+      have heq : ∀ j, ∫ ω in Compensated.inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t},
+          U.indicator q (ctmcJumpChain x ω j) / q (ctmcJumpChain x ω j)
+            ∂Measure.infinitePi (fun _ : ℕ => ν) = μ.real (Compensated.alive q x U t j) := by
+        intro j
+        have hAm : MeasurableSet (Compensated.inU x U j ∩
+            {ω | JumpHold.jumpTime q x ω j ≤ t}) :=
+          (StepFiltration.past_le j) _ (Compensated.measurableSet_alive q x U t j)
+        calc ∫ ω in Compensated.inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t},
+              U.indicator q (ctmcJumpChain x ω j) / q (ctmcJumpChain x ω j)
+                ∂Measure.infinitePi (fun _ : ℕ => ν)
+            = ∫ ω in Compensated.inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t}, (1 : ℝ)
+                ∂Measure.infinitePi (fun _ : ℕ => ν) :=
+              setIntegral_congr_fun hAm fun ω hω => by
+                have hY : ctmcJumpChain x ω j ∈ U := hω.1 j le_rfl
+                simp only [indicator_of_mem hY]
+                exact div_self (hq0 _).ne'
+          _ = μ.real (Compensated.alive q x U t j) := by
+              rw [setIntegral_const, smul_eq_mul, mul_one]; rfl
+      rw [Finset.sum_congr rfl fun j _ => heq j] at hocc
+      rw [le_div_iff₀ hc₀]
+      linarith
+    · have : ∀ k, Compensated.alive q x U t k = ∅ := fun k => by
+        ext ω
+        simp only [mem_empty_iff_false, iff_false]
+        intro h
+        exact hU ⟨_, h.1 0 (Nat.zero_le _)⟩
+      simp only [this, measureReal_empty, Finset.sum_const_zero]
+      positivity
+  have hU : {ω : ℕ → (S → S) × ℝ | ∃ k, ω ∈ Compensated.alive q x U t k ∧ y < (ω k).2} =
+      ⋃ k, (Compensated.alive q x U t k ∩ {ω | y < (ω k).2}) := by
+    ext ω; simp
+  rw [hU]
+  refine (measure_iUnion_le _).trans (ENNReal.tsum_le_of_sum_range_le fun n => ?_)
+  calc ∑ k ∈ Finset.range n, μ (Compensated.alive q x U t k ∩ {ω | y < (ω k).2})
+      = ∑ k ∈ Finset.range n, ENNReal.ofReal
+          (μ.real (Compensated.alive q x U t k) * Real.exp (-y)) := by
+        refine Finset.sum_congr rfl fun k _ => ?_
+        rw [← hterm k, ofReal_measureReal (measure_ne_top _ _)]
+    _ = ENNReal.ofReal (∑ k ∈ Finset.range n,
+          μ.real (Compensated.alive q x U t k) * Real.exp (-y)) :=
+        (ENNReal.ofReal_sum_of_nonneg fun k _ => by positivity).symm
+    _ ≤ ENNReal.ofReal (Real.exp (-y) * (Q * (t + 1)) / c₀) := by
+        refine ENNReal.ofReal_le_ofReal ?_
+        rw [← Finset.sum_mul, mul_div_assoc, mul_comm (Real.exp (-y))]
+        exact mul_le_mul_of_nonneg_right (hcount n) (Real.exp_pos _).le
+
+end Clock
+
 end CompTime
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
