@@ -12,10 +12,6 @@ where $F_n(x^n)$ is the [cumulative probability](cumulative-probability-of-a-blo
 
 The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
-## Remarks
-
-The page adds the assumptions that the alphabet is finite and that its ordering is a strict total order, as on [Cumulative probability of a block](cumulative-probability-of-a-block.md).
-
 ## Depends on
 
 - [Cumulative probability of a block](cumulative-probability-of-a-block.md)

@@ -6,10 +6,6 @@ Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Orde
 
 The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
-## Remarks
-
-The page adds the assumptions that the alphabet is finite and that its ordering is a strict total order, as on [Cumulative probability of a block](cumulative-probability-of-a-block.md).
-
 ## Depends on
 
 - [Interval of a block](interval-of-a-block.md)

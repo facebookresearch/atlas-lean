@@ -6,10 +6,6 @@ Let $\mathcal{X}$ be a finite alphabet with a [strict total order](../../../Orde
 
 The page assumes that $Q_{X^n}(x^n) > 0$, that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
-## Remarks
-
-The page follows the book, whose display (13.1) (Section 13.1, p. 245 of the copy read) selects the left-most of the largest dyadic intervals contained in $I_{x^n}$ when there are two possibilities, and takes the dyadic intervals to be the intervals $[m 2^{-k}, (m+1) 2^{-k})$ with $m$ an integer. The lecture notes print instead: "Recall that dyadic intervals are intervals of the type $[m2^{-k}, (m+1)2^{-k}]$ where $a$ is an odd integer." (Section 9.1, p. 102), a closed interval with an undefined $a$. Neither source treats blocks of probability $0$. The page adds the assumption that $Q_{X^n}(x^n) > 0$, and the assumptions that the alphabet is finite and that its ordering is a strict total order, as on [Cumulative probability of a block](cumulative-probability-of-a-block.md).
-
 ## Depends on
 
 - [Interval of a block](interval-of-a-block.md)

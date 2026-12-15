@@ -12,10 +12,6 @@ the sum of $Q_{X^n}(y^n)$ over the blocks $y^n \in \mathcal{X}^n$ with $y^n < x^
 
 The page assumes that the alphabet $\mathcal{X}$ is finite and that its ordering is a strict total order.
 
-## Remarks
-
-The lecture notes print: "Then let $F_n(x^n) = \sum_{y^n < x^n} Q_{X^n}(x^n)$." (Section 9.1, p. 102), with the summand $Q_{X^n}(x^n)$; the page follows the book, whose Section 13.1 (p. 245 of the copy read) sums $Q_{X^n}(y^n)$ over the blocks $y^n < x^n$. Neither Section 9.1 nor Section 13.1 states that the alphabet is finite; the book's Exercise II.13 (p. 268 of the copy read) takes a distribution on an ordered finite alphabet. The page adds the assumption that the alphabet is finite, and the assumption that its ordering is a strict total order, as on [Lexicographic order on blocks](lexicographic-order-on-blocks.md).
-
 ## Depends on
 
 - [Lexicographic order on blocks](lexicographic-order-on-blocks.md)
