@@ -23,7 +23,7 @@ Criteria for convergence of discrete laws, Gaussian approximation from marked se
 - [Uniform coefficient transfer for power remainders](uniform-power-remainder-transfer.md)
 - [Uniform coefficient estimate under a variable singular exponent](variable-exponent-uniform-coefficients.md)
 - [Gaussian limit law under a variable singular exponent](variable-exponent-gaussian-limit.md)
-- [Component-count limits for labelled sets of logarithmic components](logarithmic-set-component-normal-limit.md)
+- [Component counts in labelled logarithmic sets are asymptotically normal](labelled-logarithmic-set-component-normal-limit.md)
 - [Uniform extraction at a moving algebraic singularity](moving-algebraic-singularity-coefficients.md)
 - [Normal convergence from a moving algebraic singularity](normal-limit-at-a-moving-algebraic-singularity.md)
 - [Normal convergence with a varying analytic exponent](normal-limit-for-generalised-quasi-powers.md)
