@@ -12,10 +12,10 @@ None.
 
 ## Expansion
 
-- Define the Turing machine model with blank-tape halting (Section 10).
-- Define the tile set $T_M$ with distinguished tiles $t_0$ and $t_1$ (Section 10).
-- Prove that there is a unique $T_M$-tiling satisfying (T1) to (T3) whose rows encode the blank-tape computation (Section 10).
+- Define the Turing machine model with blank-tape halting (Rybakov, Section 10).
+- Define the tile set $T_M$ with distinguished tiles $t_0$ and $t_1$ (Rybakov, Section 10).
+- Prove that there is a unique $T_M$-tiling $f$ satisfying (T1) to (T3), and that for every $k \in \mathbb{N}$ the $k$th configuration $C_k$ of the computation of $M$ on the blank tape is the sequence of top colors $U(f(0,k))\,U(f(1,k))\,U(f(2,k))\dots$ (Rybakov, Lemma 10.1).
 
 ## Sources
 
-- M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, doi:10.1016/j.apal.2026.103811; read as arXiv:2505.00531v2, <https://arxiv.org/abs/2505.00531v2>: Section 10, Lemma and Proposition of arXiv:2505.00531v2.
+- M. Rybakov, "Superintuitionistic predicate logics of linear Kripke frames: undecidability with two individual variables", *Annals of Pure and Applied Logic* 177(10), 2026, article 103811, doi:10.1016/j.apal.2026.103811; read as arXiv:2505.00531v2, <https://arxiv.org/abs/2505.00531v2>: Lemma 10.1 and Proposition 10.2 of arXiv:2505.00531v2.
