@@ -205,7 +205,7 @@ omit [Fintype ι] [DecidableEq ι] in
 countable space with measurable singletons, of the first `k + 1` states of the jump chain is
 measurable. -/
 theorem measurable_comp_ctmcJumpPrefix [Finite ι] (i : ι) (k : ℕ) {β : Type*} [MeasurableSpace β]
-    [MeasurableSingletonClass β] [Countable β] (F : List ι → β) :
+    [Countable β] (F : List ι → β) :
     Measurable fun ω ↦ F (ctmcJumpPrefix i ω k) := by
   refine measurable_to_countable' fun b ↦ ?_
   have : (fun ω ↦ F (ctmcJumpPrefix i ω k)) ⁻¹' {b} =
