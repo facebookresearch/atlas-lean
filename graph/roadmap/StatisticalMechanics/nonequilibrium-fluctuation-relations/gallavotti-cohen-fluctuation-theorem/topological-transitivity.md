@@ -1,6 +1,6 @@
 # Topological transitivity of a dynamical system
 
-Let $M$ be a compact connected manifold. Let the time set $\mathcal T$ be $\mathbb Z$ for the iterates $f^t$ of a diffeomorphism $f:M\to M$, or $\mathbb R$ for a flow $(f^t)$ on $M$. Let $B\subset M$ be invariant, meaning that $f^t(B)=B$ for every $t\in\mathcal T$, and give $B$ its relative topology.
+Let $M$ be a [compact](../../../Topology/topological-spaces/compact-space.md) connected manifold. Let the time set $\mathcal T$ be $\mathbb Z$ for the iterates $f^t$ of a diffeomorphism $f:M\to M$, or $\mathbb R$ for a flow $(f^t)$ on $M$. Let $B\subset M$ be invariant, meaning that $f^t(B)=B$ for every $t\in\mathcal T$, and give $B$ its relative topology.
 
 The dynamical system $(f^t)$ is **topologically transitive on $B$** if there is a point $x\in B$ whose orbit is dense in $B$:
 
@@ -8,16 +8,17 @@ $$
 \overline{\{f^t(x):t\in\mathcal T\}}^{\,B}=B.
 $$
 
-The bar denotes closure in $B$. The defining condition requires $x\in B$, including when $B=\varnothing$; in that case the existential condition is false.
+The bar denotes closure in $B$.
 
 ## Depends on
 
-- [Anosov diffeomorphism of a compact connected manifold](anosov-diffeomorphism.md), for the discrete-time Anosov setting.
-- [Anosov flow and hyperbolic cotangent splitting](../../../Analysis/operator-theory/microlocal-anosov-dynamics/anosov-and-contact-flows/anosov-flow-and-hyperbolic-splitting.md), for the continuous-time Anosov setting.
+- [Anosov diffeomorphism of a compact connected manifold](anosov-diffeomorphism.md)
+- [Anosov flow and hyperbolic cotangent splitting](../../../Analysis/operator-theory/microlocal-anosov-dynamics/anosov-and-contact-flows/anosov-flow-and-hyperbolic-splitting.md)
+- [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
-## Proof depends on
+## Expansion
 
-None.
+- Define smooth manifolds with a Riemannian metric, $C^{1+\alpha}$ diffeomorphisms and flows, tangent spaces, the tangent bundle and its continuous subbundles (Ruelle, arXiv copy chao-dyn/9812032v1, Chapter 2).
 
 ## Sources
 
