@@ -21,7 +21,7 @@ $$
 ## Depends on
 
 - [Kuramoto complex order parameter and mean-field form](kuramoto-order-parameter-and-mean-field-form.md)
-- [Ott–Antonsen invariant manifold for globally coupled phase oscillators](../../../Biology/mathematical-neuroscience/coupled-oscillators/ott-antonsen-invariant-manifold-for-globally-coupled-phase-oscillators.md)
+- [Ott–Antonsen invariant manifold for globally coupled phase oscillators](../../../Biology/mathematical-neuroscience/oscillators-populations-and-mean-field-models/coupled-oscillators/ott-antonsen-invariant-manifold-for-globally-coupled-phase-oscillators.md)
 
 ## Proof depends on
 

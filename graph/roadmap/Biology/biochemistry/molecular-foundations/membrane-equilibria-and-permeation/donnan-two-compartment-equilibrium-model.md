@@ -12,7 +12,7 @@ A configuration $(c_{i,1}, c_{i,2}, \phi_1, \phi_2)$ is a **two-compartment Gibb
     \sum_{i=1}^n z_i c_{i,1} + Q_1 = 0, \qquad \sum_{i=1}^n z_i c_{i,2} + Q_2 = 0.
     $$
 
-2. *Intercompartment electrochemical equilibrium* holds for every permeating species $i \in \{1, \dots, n\}$: its [molar electrochemical potentials](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md) with a common standard chemical potential $\mu_i^\circ$ satisfy
+2. *Intercompartment electrochemical equilibrium* holds for every permeating species $i \in \{1, \dots, n\}$: its [molar electrochemical potentials](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md) with a common standard chemical potential $\mu_i^\circ$ satisfy
 
     $$
     \mu_i^\circ + R T \ln c_{i,1} + z_i F \phi_1 = \mu_i^\circ + R T \ln c_{i,2} + z_i F \phi_2.
@@ -26,7 +26,7 @@ $$
 
 ## Depends on
 
-- [Molar electrochemical potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md)
+- [Molar electrochemical potential of an ion species](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/electrochemical-potential.md)
 
 ## Proof depends on
 

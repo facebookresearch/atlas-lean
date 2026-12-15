@@ -18,8 +18,8 @@ Setting $N = 1$ and $\kappa = 0$ gives the two-variable system $\tau_E \frac{dE}
 
 Statement prerequisites:
 
-- [Partial derivatives of the excitatory Wilson–Cowan field](../../../../wilson-cowan-neural-population-model/rate-field-e-deriv.md)
-- [Partial derivatives of the inhibitory Wilson–Cowan field](../../../../wilson-cowan-neural-population-model/rate-field-i-deriv.md)
+- [Partial derivatives of the excitatory Wilson–Cowan field](../../../../oscillators-populations-and-mean-field-models/wilson-cowan-neural-population-model/rate-field-e-deriv.md)
+- [Partial derivatives of the inhibitory Wilson–Cowan field](../../../../oscillators-populations-and-mean-field-models/wilson-cowan-neural-population-model/rate-field-i-deriv.md)
 
 ## Sources
 

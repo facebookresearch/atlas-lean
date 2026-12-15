@@ -24,6 +24,6 @@ Functional and effective multivariate connectivity for multichannel EEG/MEG time
 
 ## Related topics
 
-- [Information partial directed coherence and mutual information rate](../../../Biology/mathematical-neuroscience/part-01/learning-connectivity-and-behaviour/frequency-domain-connectivity-measures/information-partial-directed-coherence-and-mutual-information-rate.md)
+- [Information partial directed coherence and mutual information rate](../../../Biology/mathematical-neuroscience/synaptic-plasticity-learning-and-memory/learning-connectivity-and-behaviour/frequency-domain-connectivity-measures/information-partial-directed-coherence-and-mutual-information-rate.md)
 - [Conditional Granger causality of differenced series in time and frequency](../../../Biology/systems-biology/identifiability-and-inference/conditional-granger-causality-network-inference/conditional-granger-causality-of-differenced-series-in-time-and-frequency.md)
-- [De-biased deviance test for latent Granger causality](../../../Biology/mathematical-neuroscience/part-02/neural-dynamics-connectivity-inference-and-network-statistics/granger-causality-of-latent-cortical-sources/de-biased-deviance-test-for-latent-granger-causality.md)
+- [De-biased deviance test for latent Granger causality](../../../Biology/mathematical-neuroscience/brain-networks-connectivity-and-control/neural-dynamics-connectivity-inference-and-network-statistics/granger-causality-of-latent-cortical-sources/de-biased-deviance-test-for-latent-granger-causality.md)

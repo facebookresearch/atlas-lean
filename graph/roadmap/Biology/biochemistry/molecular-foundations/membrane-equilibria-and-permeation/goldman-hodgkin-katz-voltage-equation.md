@@ -26,7 +26,7 @@ and assume $A > 0$ and $B > 0$. Write $w = F V / (R T)$, let $I_{\mathrm{tot}}$ 
 
     In particular, $V_r = 0$ if and only if $A = B$.
 
-3. *Single-ion and bi-ionic reductions.* If only one of the three species has positive permeability (with positive inside and outside concentrations), $V_r$ equals its [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md). In a bi-ionic configuration with two distinct permeant monovalent cations $X^+, Y^+$ (for instance, $\{X, Y\} = \{\mathrm{K}, \mathrm{Na}\}$ with $P_{\mathrm{Cl}} = 0$) where $X^+$ is present only outside ($P_X [X]_{\mathrm{out}} > 0$) and $Y^+$ is present only inside ($P_Y [Y]_{\mathrm{in}} > 0$), with all other permeant terms zero,
+3. *Single-ion and bi-ionic reductions.* If only one of the three species has positive permeability (with positive inside and outside concentrations), $V_r$ equals its [Nernst potential of an ion species](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md). In a bi-ionic configuration with two distinct permeant monovalent cations $X^+, Y^+$ (for instance, $\{X, Y\} = \{\mathrm{K}, \mathrm{Na}\}$ with $P_{\mathrm{Cl}} = 0$) where $X^+$ is present only outside ($P_X [X]_{\mathrm{out}} > 0$) and $Y^+$ is present only inside ($P_Y [Y]_{\mathrm{in}} > 0$), with all other permeant terms zero,
 
     $$
     V_r = \frac{R T}{F}\ln\frac{P_X [X]_{\mathrm{out}}}{P_Y [Y]_{\mathrm{in}}}.
@@ -36,13 +36,13 @@ and assume $A > 0$ and $B > 0$. Write $w = F V / (R T)$, let $I_{\mathrm{tot}}$ 
 
 - [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md)
 - [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
-- [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
+- [Nernst potential of an ion species](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
 
 ## Proof depends on
 
 - [Goldman–Hodgkin–Katz current equation](goldman-hodgkin-katz-current-equation.md)
 - [Constant-field boundary-value and Bernoulli-factor lemma](constant-field-boundary-value-and-bernoulli-factor-lemma.md)
-- [Nernst potential of an ion species](../../../mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
+- [Nernst potential of an ion species](../../../mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md)
 
 ## Expansion
 

@@ -15,14 +15,14 @@ where $q \in \mathbb{R}^p$ stacks the dipole amplitudes, $y \in \mathbb{R}^m$ is
 - [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
 - [Geselowitz boundary integral equations for piecewise-homogeneous conductors](geselowitz-boundary-integral-equations.md)
 - [Sarvas closed-form MEG formula for a spherically symmetric head](sarvas-spherical-head-meg-formula.md)
-- [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
+- [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/neural-coding-information-and-decisions/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
 
 ## Proof depends on
 
 - [Existence and uniqueness of the quasistatic EEG potential up to reference](eeg-poisson-uniqueness-up-to-reference.md)
 - [Geselowitz boundary integral equations for piecewise-homogeneous conductors](geselowitz-boundary-integral-equations.md)
 - [Sarvas closed-form MEG formula for a spherically symmetric head](sarvas-spherical-head-meg-formula.md)
-- [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/part-02/part-04/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
+- [Source ambiguity in an EEG or MEG lead field](../../../Biology/mathematical-neuroscience/neural-coding-information-and-decisions/brain-and-cognitive-science/neural-measurement/eeg-meg-lead-field.md)
 
 ## Sources
 

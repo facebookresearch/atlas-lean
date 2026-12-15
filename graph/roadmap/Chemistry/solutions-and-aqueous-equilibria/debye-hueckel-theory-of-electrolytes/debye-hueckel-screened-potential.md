@@ -36,7 +36,7 @@ Graduate physical chemistry. $1/\kappa$ is the Debye screening length of the ele
 
 ## Proof depends on
 
-- [A bounded steady state on the half-line decays as e^(−x/λ)](../../../Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/eq-exp-of-bounded.md)
+- [A bounded steady state on the half-line decays as e^(−x/λ)](../../../Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/eq-exp-of-bounded.md)
 
 ## Expansion
 

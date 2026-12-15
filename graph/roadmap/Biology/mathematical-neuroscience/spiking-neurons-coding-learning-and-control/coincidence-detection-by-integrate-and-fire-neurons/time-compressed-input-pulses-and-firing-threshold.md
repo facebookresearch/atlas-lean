@@ -12,7 +12,7 @@
 
 ## Depends on
 
-- [First hit of the threshold under superthreshold drive](../../leaky-integrate-and-fire-neuron/lif-first-hit.md)
+- [First hit of the threshold under superthreshold drive](../../membranes-excitability-and-single-neurons/leaky-integrate-and-fire-neuron/lif-first-hit.md)
 
 ## Expansion
 

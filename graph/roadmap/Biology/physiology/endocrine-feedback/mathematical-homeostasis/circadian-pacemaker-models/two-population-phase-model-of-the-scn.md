@@ -16,7 +16,7 @@ with locations (medians) $\omega_0^v,\omega_0^d$, which the source calls the mea
 
 ## Context
 
-In the source, seasonal day length enters through the inter-cluster couplings $K_{vd}$, $K_{dv}$, which set the phase difference between the clusters. In the continuum limit, the source uses the approximate $m^2$ closure $Z_m=|Z_1|^{m^2-m}Z_1^m$, equivalently $R_m=R_1^{m^2}$ and $\psi_m=m\psi_1$, to obtain a low-dimensional model for $R^v,R^d$ and the phase difference. The source notes that in the absence of noise ($D=0$) and with Cauchy frequencies the [Ott–Antonsen reduction](../../../../mathematical-neuroscience/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/README.md), a different ansatz, is exact. The source's conclusions on collective phase response curves and seasonal light resetting are drawn from its approximate reduction and simulation.
+In the source, seasonal day length enters through the inter-cluster couplings $K_{vd}$, $K_{dv}$, which set the phase difference between the clusters. In the continuum limit, the source uses the approximate $m^2$ closure $Z_m=|Z_1|^{m^2-m}Z_1^m$, equivalently $R_m=R_1^{m^2}$ and $\psi_m=m\psi_1$, to obtain a low-dimensional model for $R^v,R^d$ and the phase difference. The source notes that in the absence of noise ($D=0$) and with Cauchy frequencies the [Ott–Antonsen reduction](../../../../mathematical-neuroscience/oscillators-populations-and-mean-field-models/ott-antonsen-ansatz-for-the-continuum-kuramoto-m/README.md), a different ansatz, is exact. The source's conclusions on collective phase response curves and seasonal light resetting are drawn from its approximate reduction and simulation.
 
 ## Expansion
 

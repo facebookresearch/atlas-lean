@@ -20,7 +20,7 @@ reaction equation by $c>0$ multiplies $z$ and $\ln Q_{\mathrm{rxn}}$ by $c$ and 
 
 ## Context
 
-Undergraduate electrochemistry. The same logarithmic law, applied to normalized ion concentrations across a membrane, is the [Nernst potential](../../../Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md); applied to a lattice of intercalation sites it gives the sloping open-circuit voltage of an intercalation electrode.
+Undergraduate electrochemistry. The same logarithmic law, applied to normalized ion concentrations across a membrane, is the [Nernst potential](../../../Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/nernst-potential.md); applied to a lattice of intercalation sites it gives the sloping open-circuit voltage of an intercalation electrode.
 
 ## Depends on
 

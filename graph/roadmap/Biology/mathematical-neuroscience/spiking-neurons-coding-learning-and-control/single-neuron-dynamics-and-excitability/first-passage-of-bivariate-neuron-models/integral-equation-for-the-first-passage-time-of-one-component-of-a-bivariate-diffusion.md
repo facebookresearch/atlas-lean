@@ -20,7 +20,7 @@ Examples include integrated Brownian motion, the integrated Ornstein–Uhlenbeck
 
 ## Related topics
 
-- [Leaky integrate-and-fire neuron](../../../leaky-integrate-and-fire-neuron/README.md)
+- [Leaky integrate-and-fire neuron](../../../membranes-excitability-and-single-neurons/leaky-integrate-and-fire-neuron/README.md)
 
 ## Sources
 

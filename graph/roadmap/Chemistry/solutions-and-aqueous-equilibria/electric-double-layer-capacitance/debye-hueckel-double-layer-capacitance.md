@@ -22,7 +22,7 @@ Graduate electrochemistry. Electric double-layer capacitors, including the condu
 
 ## Expansion
 
-With $V=\psi$ and $I=-\psi'$, $(V,I)$ is a [steady state of the passive cable](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-steady-state.md) with $r_i=1$, $r_m=\ell^2$ on $[0,\infty)$; the [half-line lemma](../../../Biology/mathematical-neuroscience/nernst-potential-and-the-steady-state-cable-equa/eq-exp-of-bounded.md) gives $\psi=\psi_De^{-x/\ell}$ for bounded $\psi$. Then $\rho=-\varepsilon\psi_De^{-x/\ell}/\ell^2$ integrates to $q=-\varepsilon\psi_D/\ell$, and differentiating in $\psi_D$ gives $C_D$ (Lecture 25, Eqs. (5)–(6)).
+With $V=\psi$ and $I=-\psi'$, $(V,I)$ is a [steady state of the passive cable](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/is-steady-state.md) with $r_i=1$, $r_m=\ell^2$ on $[0,\infty)$; the [half-line lemma](../../../Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/nernst-potential-and-the-steady-state-cable-equa/eq-exp-of-bounded.md) gives $\psi=\psi_De^{-x/\ell}$ for bounded $\psi$. Then $\rho=-\varepsilon\psi_De^{-x/\ell}/\ell^2$ integrates to $q=-\varepsilon\psi_D/\ell$, and differentiating in $\psi_D$ gives $C_D$ (Lecture 25, Eqs. (5)–(6)).
 
 ## Remarks
 

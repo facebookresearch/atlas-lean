@@ -13,14 +13,14 @@ For uniform synaptic delay $D$, linearizing the delayed population Fokker–Plan
 ## Depends on
 
 - [van Vreeswijk–Sompolinsky sparse balanced excitatory–inhibitory network](van-vreeswijk-sompolinsky-balanced-network-model.md)
-- [Siegert formula](../../../siegert-mean-first-passage-formula/integral-firing-time.md)
-- [Fokker–Planck equation for a population of leaky integrate-and-fire neurons](../../../fokker-planck-population-density-of-integrate-and-fire-neurons/fokker-planck-equation-for-a-population-of-leaky-integrate-and-fire-neurons.md)
+- [Siegert formula](../../../stochastic-neurons-and-spike-train-statistics/siegert-mean-first-passage-formula/integral-firing-time.md)
+- [Fokker–Planck equation for a population of leaky integrate-and-fire neurons](../../../stochastic-neurons-and-spike-train-statistics/fokker-planck-population-density-of-integrate-and-fire-neurons/fokker-planck-equation-for-a-population-of-leaky-integrate-and-fire-neurons.md)
 
 ## Proof depends on
 
 - [van Vreeswijk–Sompolinsky sparse balanced excitatory–inhibitory network](van-vreeswijk-sompolinsky-balanced-network-model.md)
-- [Siegert formula](../../../siegert-mean-first-passage-formula/integral-firing-time.md)
-- [Fokker–Planck equation for a population of leaky integrate-and-fire neurons](../../../fokker-planck-population-density-of-integrate-and-fire-neurons/fokker-planck-equation-for-a-population-of-leaky-integrate-and-fire-neurons.md)
+- [Siegert formula](../../../stochastic-neurons-and-spike-train-statistics/siegert-mean-first-passage-formula/integral-firing-time.md)
+- [Fokker–Planck equation for a population of leaky integrate-and-fire neurons](../../../stochastic-neurons-and-spike-train-statistics/fokker-planck-population-density-of-integrate-and-fire-neurons/fokker-planck-equation-for-a-population-of-leaky-integrate-and-fire-neurons.md)
 
 ## Expansion
 

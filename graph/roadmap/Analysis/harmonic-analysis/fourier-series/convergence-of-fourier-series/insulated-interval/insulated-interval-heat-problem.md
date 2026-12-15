@@ -15,7 +15,7 @@ Here $x$ is position and $t$ is time. The insulation conditions prescribe the sp
 ## Depends on
 
 - [Partial derivative on Euclidean coordinate space](../../../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv.md): one time derivative and two successive spatial derivatives in the interior.
-- [Sealed-end boundary conditions](../../../../../Biology/mathematical-neuroscience/time-dependent-passive-cable-equation/sealed-ends.md): zero spatial slope at each end.
+- [Sealed-end boundary conditions](../../../../../Biology/mathematical-neuroscience/membranes-excitability-and-single-neurons/time-dependent-passive-cable-equation/sealed-ends.md): zero spatial slope at each end.
 
 ## Sources
 
