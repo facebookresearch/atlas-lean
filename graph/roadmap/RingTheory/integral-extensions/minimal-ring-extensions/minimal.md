@@ -12,4 +12,4 @@ $S$ itself. In other words, $R$ is a maximal proper unital subring of $S$.
 ## Sources
 
 - M. Ben Nasr and N. Jarboui, [*A simple proof of the Ferrand–Olivier classification of the minimal ring extensions of a field*](https://pjm.ppu.edu/sites/default/files/papers/PJM_December_2022_31_to_32.pdf), Palestine Journal of Mathematics 11(4) (2022), §1, p. 31, definition preceding Theorem 1.
-- R. Kumar and A. Gaur, [*On minimal ring extensions*](https://arxiv.org/pdf/2005.07217v1), arXiv:2005.07217v1, §1, pp. 1–2, maximal-subring formulation.
+- Atul Gaur and Rahul Kumar, [*On minimal ring extensions*](https://arxiv.org/pdf/2005.07217v1), *Palestine Journal of Mathematics* **12** (2023), Special Issue III, 73–78. Locators in arXiv:2005.07217v1: §1, pp. 1–2, maximal-subring formulation.
