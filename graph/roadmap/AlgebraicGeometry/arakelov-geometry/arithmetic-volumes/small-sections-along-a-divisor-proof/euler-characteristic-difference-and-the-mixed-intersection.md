@@ -46,6 +46,12 @@ $\bar{\mathcal{E}} + N\bar{\mathcal{L}} - j\bar{\mathcal{M}} + \bar{\mathcal{M}}
 
 - [Euler characteristic comparison along a small section](euler-characteristic-comparison-along-a-small-section.md)
 - [Euler characteristic along a prime divisor of a small section](euler-characteristic-along-a-prime-divisor-of-a-small-section.md)
+- [Standard results of coherent cohomology on projective varieties](../../../birational-geometry/standard-results-of-coherent-cohomology.md),
+  items 2 and 3, for $\operatorname{rank} \Gamma(N\mathcal{L}) = N^{n-1}
+  \deg_{\mathcal{L}_\mathbb{Q}}(X_\mathbb{Q}) / (n - 1)! + O(N^{n-2})$: by Serre vanishing the rank
+  is the Euler characteristic of $N\mathcal{L}_\mathbb{Q}$ on $X_\mathbb{Q}$ for large $N$, whose
+  Riemann–Roch polynomial has this leading term; a twist by a fixed line bundle changes only
+  lower-order terms
 
 ## Sources
 

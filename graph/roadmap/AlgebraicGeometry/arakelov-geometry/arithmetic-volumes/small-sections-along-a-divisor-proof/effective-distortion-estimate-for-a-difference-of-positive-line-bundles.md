@@ -17,8 +17,8 @@ for all $x \in X$, all integers $a \ge 1$ and all integers $b \ge 3C_2$.
 
 ## Proof
 
-By the [asymptotics of distortion functions](asymptotics-of-distortion-functions.md) for $\bar A$
-and for $\bar B$, after enlarging the constants, $\dim H^0(aA)(1 - C_1/a) \le \operatorname{dist}(a\bar
+By the asymptotics of distortion functions of Bouche and Tian for $\bar A$ and for $\bar B$, after
+enlarging the constants, $\dim H^0(aA)(1 - C_1/a) \le \operatorname{dist}(a\bar
 A, \Omega(\bar A)) \le \dim H^0(aA)(1 + C_1/a)$ for all $a \ge 1$, and the same for $b\bar B$ with
 $\Omega(\bar B)$ and $C_2$. Fix $x$ and take the member $s(b)$ of an orthonormal basis of
 $H^0(bB)$ that is the only one nonzero at $x$; then $h_{b\bar B}(s(b), s(b))(x) / \lVert s(b)
@@ -30,25 +30,14 @@ t_i \rVert^2$ by $\dim H^0(aA)(1 + C_1/a)$, and $\lVert s(b) t_i \rVert^2 \le \l
 A))(x) \le \dim H^0(aA)(1 + C_1/a)(1 + C_2/b)/(1 - C_2/b)$, and for $b \ge 3C_2$ the quotient
 $(1 + C_1/a)(1 + C_2/b)/(1 - C_2/b)$ is at most $1 + 2C_1/a + 3C_2/b$.
 
-## Remarks
-
-Moriwaki presents this as a result of Yuan and reproves it for the reader. Yuan's
-[distortion bound](distortion-bound-for-a-twisted-difference-of-positive-line-bundles.md) allows an
-extra twist $\bar{\mathcal{E}}$ but is only asymptotic in $N$ and $j$; this page has no twist and
-explicit constants valid for all $a \ge 1$ and $b \ge 3C_2$.
-
 ## Depends on
 
 - [Positivity of hermitian line bundles](../../positivity-of-hermitian-line-bundles.md), for
   positive hermitian line bundles
 
-## Proof depends on
-
-- [Asymptotics of distortion functions](asymptotics-of-distortion-functions.md)
-
 ## Sources
 
 - A. Moriwaki, "Continuity of volumes on arithmetic varieties", J. Algebraic Geom. 18 (2009),
   407–457, arXiv:math/0612269 (version 2), <https://arxiv.org/abs/math/0612269v2>: §1.2 and
-  Theorem 1.2.1, p. 10, with its proof, pp. 10–11, reproved after Yuan. The arXiv version was read;
-  it was not compared with the published text.
+  Theorem 1.2.1, p. 10, which Moriwaki credits to Yuan, with the proof Moriwaki gives again,
+  pp. 10–11. The arXiv version was read; it was not compared with the published text.
