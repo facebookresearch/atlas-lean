@@ -49,11 +49,11 @@ The case $u=0$ is the zero-counting form used in Kac–Rice arguments.
 
 ## Depends on
 
-None.
+- [Hausdorff measure](../../../../MeasureTheory/geometric-measure-theory/hausdorff-measure/d-dimensional-hausdorff-measure/hausdorff-measure.md): the Hausdorff dimension of $\partial B$
 
 ## Proof depends on
 
-- Adler–Taylor, Theorem 11.2.1: the Euclidean Kac–Rice theorem, applied chart by chart (no existing graph page)
+- [Adler–Taylor Euclidean Kac–Rice expectation formula](../../../../Probability/random-fields/adler-taylor-euclidean-kac-rice-expectation-formula.md): the Euclidean theorem applied chart by chart
 
 ## Sources
 

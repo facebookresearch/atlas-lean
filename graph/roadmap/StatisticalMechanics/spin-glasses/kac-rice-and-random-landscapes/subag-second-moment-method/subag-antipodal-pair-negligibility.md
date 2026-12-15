@@ -2,7 +2,7 @@
 
 When the expected critical-point count diverges, pairs at overlap $1$ or $-1$ are negligible in the second moment, so restricting the overlap to $(-1,1)$ does not change the asymptotics.
 
-Let $p\ge3$, let $B\subset\mathbb R$ be a finite union of non-degenerate open intervals, and let $[\operatorname{Crt}_N(B,I)]_2$ be the ordered critical-point pair counter from the two-point Kac–Rice page. Then
+Let $p\ge3$ and let $B\subset\mathbb R$ be a finite union of non-degenerate open intervals. For every $I\subseteq[-1,1]$, let $[\operatorname{Crt}_N(B,I)]_2$ denote the number of ordered pairs $(\sigma,\sigma')$ of critical points with $H_N(\sigma),H_N(\sigma')\in NB$ and overlap $R(\sigma,\sigma')\in I$. Then
 
 $$
 [\operatorname{Crt}_N(B,[-1,1])]_2=\operatorname{Crt}_N(B)^2.
@@ -26,8 +26,7 @@ $$
 
 ## Depends on
 
-- [Pure spherical p-spin Hamiltonian and critical-point counters](../pure-spherical-p-spin-hamiltonian.md): $\operatorname{Crt}_N(B)$ and overlap
-- [Two-point Kac–Rice on a fixed-overlap manifold](subag-two-point-kac-rice-on-overlap-manifold.md): the ordered pair counter $[\operatorname{Crt}_N(B,I)]_2$
+- [Pure spherical p-spin Hamiltonian and critical-point counters](../pure-spherical-p-spin-hamiltonian.md): $\operatorname{Crt}_N(B)$, the Hamiltonian, and overlap
 
 ## Proof depends on
 

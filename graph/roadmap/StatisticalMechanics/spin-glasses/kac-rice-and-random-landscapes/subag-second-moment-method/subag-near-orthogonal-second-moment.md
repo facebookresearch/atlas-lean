@@ -1,6 +1,6 @@
 # Subag's near-orthogonal second-moment upper bound
 
-In an energy interval shrinking to a level below the threshold, critical-point pairs whose overlap also shrinks to zero have second factorial moment at most the square of the corresponding first-moment asymptotic.
+In an energy interval shrinking to a level below the threshold, the expected number of ordered critical-point pairs whose overlap also shrinks to zero is at most the square of the corresponding first-moment asymptotic.
 
 Let $p\ge3$, let $u<-E_\infty(p)$, and use $\mathfrak S(u)$ and $\mathfrak C_N(u)$ from Subag's local first-moment asymptotic. For $B\subset\mathbb R$ and $\rho\in(0,1)$, write
 
