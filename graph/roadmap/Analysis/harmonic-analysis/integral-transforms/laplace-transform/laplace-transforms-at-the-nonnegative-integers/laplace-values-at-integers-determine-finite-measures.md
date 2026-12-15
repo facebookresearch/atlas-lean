@@ -36,16 +36,20 @@ Chapter XIII; and the
 
 ## Remarks
 
-The source's claims beyond the statement above. Widder states the theorem not for measures but for a complex-valued
-function $\alpha$ on $[0, \infty)$ of bounded variation on every interval $[0, R]$, normalized by $\alpha(0) = 0$ and
-$\alpha(t) = (\alpha(t+) + \alpha(t-))/2$ for $t > 0$, whose Laplace–Stieltjes integral
-$\int_0^\infty e^{-s t} \, d\alpha(t) = \lim_{R \to \infty} \int_0^R e^{-s t} \, d\alpha(t)$ converges at a point
-$s_0$: if the integral vanishes at $s_0 + n l$ for some $l > 0$ and every $n = 0, 1, 2, \dots$, then $\alpha(t) = 0$
-for every $t \ge 0$ (Chapter I, Definition 8, p. 13; Chapter II, §1, p. 35, and Theorem 6.2 with its footnote,
-pp. 61–62).
+The source's claims beyond the statement above. Theorem 6.2, pp. 61–62: "If $s_0$ is a point in the region of
+convergence of §6(1) and $l$ is a positive number, if $\alpha(t)$ is normalized, and if
+$f(s_0 + nl) = \int_0^\infty e^{-(s_0 + nl) t} \, d\alpha(t) = 0$ $(n = 0, 1, 2, \cdots)$, then $\alpha(t) = 0$
+$(0 \le t < \infty)$." Its footnote, p. 61: "Compare Definition 8 of Chapter I. Here we mean, of course, that
+$\alpha(t)$ is normalized in the interval $(0, R)$ for every positive $R$". Chapter II, §6, equation (1), p. 59:
+"$f(s) = \int_0^\infty e^{-s t} \, d\alpha(t)$." Chapter I, §8, Definition 8, p. 13: "If $\alpha(x)$ is of bounded
+variation in $a \le x \le b$, it is said to be normalized there if $\alpha(a) = 0$,
+$\alpha(x) = \frac{\alpha(x+) + \alpha(x-)}{2}$ $(a < x < b)$." Chapter II, §1, p. 35: "Let $\alpha(t)$ be a complex
+function of the real variable $t$ defined on the interval $0 \le t < \infty$"; "Let $\alpha(t)$ be of bounded
+variation in the interval $0 \le t \le R$ for every positive $R$"; "We now define the improper integral
+$\int_0^\infty e^{-s t} \, d\alpha(t) = \lim_{R \to \infty} \int_0^R e^{-s t} \, d\alpha(t)$."
 
 ## Sources
 
 - D. V. Widder, *The Laplace Transform*, Princeton Mathematical Series 6, Princeton University Press, 1941, Chapter I,
-  §8, Definition 8, p. 13, Chapter II, §1, p. 35, and §6.2, Theorem 6.2, pp. 61–62; read in the second printing (1946),
-  [Internet Archive copy](https://archive.org/details/dli.ernet.206074).
+  §8, Definition 8, p. 13, Chapter II, §1, p. 35, §6, equation (1), p. 59, and §6.2, Theorem 6.2, pp. 61–62; read in
+  the second printing (1946), [Internet Archive copy](https://archive.org/details/dli.ernet.206074).
