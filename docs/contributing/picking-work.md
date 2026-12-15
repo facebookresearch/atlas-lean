@@ -48,15 +48,16 @@ to the GitHub API.
 
 - **Open a draft pull request** whose description names the task on a
   `Tasks: af_…` line (formalization) or a `Nodes: …` line (graph, the node's
-  `claim_target`). Nothing else claims a task: not a title, a branch name or a
-  mention in prose. If the work takes on an issue, comment there with a link
-  to the draft.
+  `claim_target`). Nothing else claims a task: not a title, a branch name, a
+  mention in prose or a line inside an HTML comment. If the work takes on an
+  issue, comment there with a link to the draft.
 - **The earliest claim wins.** When two drafts name one task, the earlier keeps
   it; the other picks again.
 - **Claims lapse.** A draft with no push for 7 days no longer holds its tasks.
   Anyone may then take the work over by saying so on the pull request.
 - **Outsiders' claims are capped:** a pull request from an author who is not
-  onboarded claims at most 5 tasks.
+  onboarded (named in `.github/CODEOWNERS`) claims at most 5 tasks and nodes,
+  the first ones in its description.
 - Pull requests opened before this mechanism started keep the claims the old
   picker gave them (declarations named in the title, body or branch), until
   they close.
@@ -95,10 +96,11 @@ change by pull request.
 - `nodes`: the graph nodes still to expand, as `autoform work nodes` gives
   them: node id, area.
 
-Whether a statement can be written or a proof attempted depends on facts the
-Lean build adds, so CI builds this file after each push to `main` whose build
-passes. A task disappears from it once the pull request that does it has
-merged and `main` has been built again.
+An area is the node's folder, its id without the last part. Whether a
+statement can be written or a proof attempted depends on facts the Lean build
+adds, so CI builds this file after each push to `main` whose build passes. A
+task disappears from it once the pull request that does it has merged and
+`main` has been built again.
 
 ## Why this shape
 

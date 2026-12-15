@@ -21,23 +21,41 @@ hold GitHub metadata only, never titles, bodies or comments:
 
 ```json
 {"pr": 53081, "author": "neelsomani", "draft": false, "base": "main",
- "head": "0dc6f382", "created": "2026-12-14T20:30Z", "pushed": "2026-12-14T20:30Z",
- "claims": {"tasks": ["af_…"], "nodes": []},
- "stage": "awaiting-author", "since": "2026-12-14T23:33Z",
- "waiting_on": ["neelsomani"],
- "review": {"claimed_by": "akiezun", "verdict": "changes_requested", "at": "0dc6f382"},
- "checks_failed": ["build"], "lapsed": false}
+ "head": "0dc6f382…", "created": "2026-12-14T20:30:00Z", "updated": "2026-12-14T23:33:00Z",
+ "pushed": "2026-12-14T20:30:00Z", "claims": {"tasks": ["af_…"], "nodes": []},
+ "reviewers": [{"login": "akiezun", "claimed": "2026-12-14T21:02:00Z", "acted": "2026-12-14T23:33:00Z",
+                "verdict": "changes_requested", "at": "0dc6f382…"}],
+ "checks_failed": ["build"], "checks_pending": false, "conflict": false, "labels": ["awaiting-author"],
+ "stage": "awaiting-author", "since": "2026-12-14T23:33:00Z", "waiting_on": ["neelsomani"],
+ "review": {"claimed_by": "akiezun", "verdict": "changes_requested", "at": "0dc6f382…"},
+ "lapsed": false}
 ```
+
+A run recomputes every stage from the rows alone, so they keep what that needs:
+`updated`, the review claimants (`reviewers`: first claim, last comment or
+verdict, verdict and its commit), `checks_pending`, `conflict` and the stage
+`labels` GitHub showed. Heads are full commit ids; `base` is `main` or
+`other`; `review` is `null` when no claim is live; `lapsed` concerns a draft's
+claims. GitHub's API gives no push time, so `pushed` is the head commit's
+committer date, no earlier than the creation and no later than the last
+update. A pull request opened before the cutover may carry `legacy` claims.
+The header also gives `built_at`, `cursor`, `pending` and `legacy_open`; rows
+also keep `verified_at`, when they were last read; a merged row
+keeps `pr`, `author`, `created`, `merged` and `claims`.
 
 ## Claiming a review
 
-- Comment `Review claim` as the first line, or post a verdict review. Either
-  claims every later head until the reviewer stops.
+- Comment `Review claim` as the first line, or post a verdict review (an
+  approval or a change request: a Comment review cannot be told from a remark
+  without reading it, so it claims nothing). Either claims every later head
+  until the reviewer stops.
 - Before claiming, read the pull request's comments and reviews: a claim made
   since the list was last built is there, not yet in the list.
 - A review claim whose holder has not acted for 24 hours while something waits
   on it (a new head, a reply, a failed check) lapses. Anyone eligible may then
-  take the review over by saying so.
+  take the review over by saying so. The list cannot read replies: it counts a
+  head the holder has given no verdict on, from the later of that push and the
+  holder's last comment or verdict, and the next live claim then holds.
 
 How task claims work is in [Claim the work you start](../contributing/picking-work.md#claim-the-work-you-start).
 
@@ -55,6 +73,15 @@ Each open pull request has one stage, the first that applies:
 | `ready-to-merge` | Approved at the head by an approval that counts, checks green | maintainers |
 | `ongoing-review` | A live review claim, no verdict yet at this head | the reviewer |
 | `awaiting-review` | Ready, unclaimed | any eligible reviewer |
+
+An approval counts when it is at the head and comes from a login that
+`.github/CODEOWNERS` names, other than the author's; the same file names the
+onboarded authors. A required check
+([GitHub CI](github-ci.md#required-checks)) has failed when a result at the
+head failed and none passed; one still running holds nothing back. A conflict
+is GitHub's `CONFLICTING` (`UNKNOWN` counts as none). `waiting_on` lists logins
+only, so it is empty when the move is the maintainers', any reviewer's or
+another pull request's.
 
 `since` records when the pull request entered its stage. The stage of a task
 is the stage of the pull request that claims it; a task with no live claim is
@@ -78,6 +105,18 @@ flowchart LR
 release, lists the rows of the merge batch now frozen, the holds and the
 recorded merge-after orders: the stages GitHub itself cannot show.
 
+```json
+{"schema": "atlas-cut/v1", "updated": "2026-12-15T12:00:00Z",
+ "frozen": [{"pr": 123, "head": "<40 hex digits>"}], "holds": [456],
+ "merge_after": [{"pr": 789, "after": [790, 791]}]}
+```
+
+`frozen` rows are `merging` while their head is the one frozen, and none is
+once `updated` is more than 12 hours old; `holds` are `needs-maintainer`;
+`merge_after` keeps a pull request `awaiting-dependency` while one of `after`
+is open. Keys other than `schema` and `updated` may be left out, and a
+malformed file is ignored, with a warning in the run's log.
+
 ## Stage labels
 
 The labels on GitHub are the list's stages, shown where people look, so the
@@ -85,9 +124,13 @@ pull request list can be filtered by stage (`in-work` has none: drafts carry no
 label). They are redundant with the list on purpose:
 
 - the same CI run writes them, right after it publishes the list, only for the
-  pull requests whose stage changed, so they lag exactly as much;
+  pull requests whose stage changed or that it read again, so they lag exactly
+  as much;
 - nothing reads them back: the list is computed from GitHub's facts, never
-  from labels, and a hand edit is reverted by the next nightly run.
+  from labels, and a hand edit is reverted when the pull request is next read,
+  within about a day;
+- they are written only once the repository variable `WORK_DATA_LABELS` is
+  `true` (or a manual run asks for it).
 
 ## Source of truth
 
@@ -103,7 +146,7 @@ lands.
 `.github/workflows/work-data.yml` builds the list:
 
 - **When:** every 15 minutes (at off-peak minutes), after each update of the
-  job list, every night as a full rebuild, and on demand. A maintainer tool
+  job list, and on demand. A maintainer tool
   that posts a verdict or a review claim, or freezes a merge batch, starts a
   run at once (`workflow_dispatch`), so those show within a minute or two.
   Other changes show on the next scheduled run.
@@ -111,13 +154,21 @@ lands.
   last update, newest first, down to `indexed_through` (whatever changed in the
   window, usually a few GraphQL pages); and the pull requests whose checks
   were still pending last time, since a finished check does not change a pull
-  request's update time. It skips those whose only change is its own label
-  write, and recomputes every lapse, since time passing changes nothing on
-  GitHub.
+  request's update time; and the rows least recently read (`verified_at`),
+  enough that every row is read again about daily, within about 150 GraphQL
+  points a run. It skips those whose only change is its own label write
+  (every timeline event since the last run is a label event by the workflow's
+  account, and the description was not edited), and recomputes every lapse,
+  since time passing changes nothing on GitHub. When nothing changed, it
+  publishes nothing.
 - **No lost updates, no lock files:** every run catches up from
   `indexed_through` instead of applying one event. Runs are serialised by the
   workflow's `concurrency` group, so when GitHub drops a queued run, the next
-  one covers it. The nightly full rebuild corrects any drift.
+  one covers it. Reading every row again about daily corrects any drift. A
+  first build, or a full pass started by hand, reads every open pull request
+  over several runs, resuming from the header's `cursor`, and the picker warns
+  until it ends; rows keep `since` and their first-claim times, which GitHub's
+  last 20 comments may no longer show.
 - **No event triggers:** nothing runs on pull request, issue or comment
   events. A fork's events get a read-only token, the trigger that would give a
   write token (`pull_request_target`) is a known risk, and a reviewer reads a
