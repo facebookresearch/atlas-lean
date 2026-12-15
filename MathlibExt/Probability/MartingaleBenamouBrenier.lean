@@ -76,7 +76,7 @@ This file states the definitions; their theory is not proved here.
 
 * [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale Benamou–Brenier:
   a probabilistic perspective* (Sections 1.2, 1.6 and 2; arXiv version
-  2)][backhoffveraguas2020martingale] defines the problem (MBB) and (2.1) (pp. 2 and 7), the
+  2)][backhoffveraguas2019martingale] defines the problem (MBB) and (2.1) (pp. 2 and 7), the
   stretched Brownian motion and the martingale displacement interpolation (Definition 1.6, p. 3),
   the standard stretched Brownian motion (Definition 1.8, p. 3), the convex order (Section 1.6,
   p. 6), and the weak transport problem (WOT) (Section 2, p. 7).
@@ -91,15 +91,16 @@ namespace MathlibExt.Probability.MartingaleBenamouBrenier
 
 section ConvexOrder
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E]
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E]
 
 /-- **The convex order.** Two measures `μ` and `ν` on a normed space `E` are in convex order,
 `μ ≤_c ν`, when `∫ φ dμ ≤ ∫ φ dν` for every convex `φ : E → ℝ` that is integrable with respect
-to both. The page leaves the integrability convention of the inequality implicit.
+to both. The source asks it for every convex real-valued `φ`; for probability measures with finite
+first moments the two agree, which is not proved here.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 1.6, Notation, p. 6; arXiv version
-2)][backhoffveraguas2020martingale]. -/
+2)][backhoffveraguas2019martingale]. -/
 def IsConvexOrder (μ ν : Measure E) : Prop :=
   ∀ φ : E → ℝ, ConvexOn ℝ Set.univ φ → Integrable φ μ → Integrable φ ν →
     ∫ x, φ x ∂μ ≤ ∫ x, φ x ∂ν
@@ -118,12 +119,12 @@ of couplings of `πₓ` and the standard Gaussian measure `γᵈ`.
 The value is an extended nonnegative real: the inner supremum is `≥ 0` (the product coupling has
 `∫ m · b = 0`), the outer integral is the lower Lebesgue integral, which does not require the
 inner supremum to be measurable in `x`, and the supremum over the empty set of kernels is `0`. For
-`ν` with finite second moment the integrals `∫ m · b dq` converge absolutely by the
-Cauchy–Schwarz inequality.
+`ν` with finite second moment, `πₓ` has finite second moment for `μ`-almost every `x`, and for such
+`x` the integrals `∫ m · b dq` converge absolutely by the Cauchy–Schwarz inequality.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 2, (WOT), p. 7; arXiv version
-2)][backhoffveraguas2020martingale]. -/
+2)][backhoffveraguas2019martingale]. -/
 noncomputable def weakTransportValue (μ ν : Measure (EuclideanSpace ℝ (Fin d))) : ℝ≥0∞ :=
   ⨆ (π : Kernel (EuclideanSpace ℝ (Fin d)) (EuclideanSpace ℝ (Fin d)))
     (_ : IsMarkovKernel π)
@@ -149,7 +150,7 @@ component an `F`-Brownian motion in the sense of the hypotheses of
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 2, the paragraph after (2.1), p. 7; arXiv
-version 2)][backhoffveraguas2020martingale] uses a `d`-dimensional `F`-Brownian motion `B`. -/
+version 2)][backhoffveraguas2019martingale] uses a `d`-dimensional `F`-Brownian motion `B`. -/
 structure IsFBrownianMotion (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
     (B : Fin d → ℝ≥0 → Ω → ℝ) : Prop where
   /-- Each component is a real Brownian motion. -/
@@ -170,7 +171,7 @@ time).
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 1.2, (MBB), p. 2; arXiv version
-2)][backhoffveraguas2020martingale]. -/
+2)][backhoffveraguas2019martingale]. -/
 noncomputable def mbbProcess (P : Measure Ω) (F : Filtration ℝ≥0 mΩ) (B : Fin d → ℝ≥0 → Ω → ℝ)
     (σ : ℝ≥0 → Ω → Matrix (Fin d) (Fin d) ℝ) (M₀ : Ω → EuclideanSpace ℝ (Fin d)) (t : ℝ≥0)
     (ω : Ω) : EuclideanSpace ℝ (Fin d) :=
@@ -181,7 +182,7 @@ Benamou–Brenier problem.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 1.2, (MBB), p. 2; arXiv version
-2)][backhoffveraguas2020martingale]. -/
+2)][backhoffveraguas2019martingale]. -/
 noncomputable def mbbCost (P : Measure Ω) (σ : ℝ≥0 → Ω → Matrix (Fin d) (Fin d) ℝ) : ℝ :=
   ∫ ω, (∫ t in Set.Ioc (0 : ℝ) 1, Matrix.trace (σ t.toNNReal ω)) ∂P
 
@@ -189,11 +190,13 @@ noncomputable def mbbCost (P : Measure Ω) (σ : ℝ≥0 → Ω → Matrix (Fin 
 space `(Ω, F, P)`, `B` is a `d`-dimensional `F`-Brownian motion, `σ` is an `F`-progressive process
 with values in `ℝ^{d × d}` with `E ∫₀¹ (σⁱʲ)² dt < ∞`, `M₀` is `F 0`-measurable, and the process
 `M = M₀ + ∫ σ dB` (`mbbProcess`) is a martingale on `[0, 1]` (the process stopped at time `1`) with
-`M₀ ∼ μ` and `M₁ ∼ ν`.
+`M₀ ∼ μ` and `M₁ ∼ ν`. The square integrability of `σ` is added here, so that the stochastic
+integrals are the repository's `L²` Itô integrals; for `μ`, `ν` with finite second moments every
+feasible point of the source satisfies it, by the Itô isometry.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 2, (2.1) and the paragraph after it, p. 7;
-arXiv version 2)][backhoffveraguas2020martingale]. -/
+arXiv version 2)][backhoffveraguas2019martingale]. -/
 structure IsMBBFeasible (μ ν : Measure (EuclideanSpace ℝ (Fin d))) (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (B : Fin d → ℝ≥0 → Ω → ℝ)
     (σ : ℝ≥0 → Ω → Matrix (Fin d) (Fin d) ℝ) (M₀ : Ω → EuclideanSpace ℝ (Fin d)) : Prop where
@@ -205,7 +208,9 @@ structure IsMBBFeasible (μ ν : Measure (EuclideanSpace ℝ (Fin d))) (P : Meas
   initial_measurable : Measurable[F 0] M₀
   /-- The volatility is progressive. -/
   progressive : ∀ i j, IsProgressive F (fun t ω ↦ σ t ω i j)
-  /-- The volatility is square integrable on `[0, 1]`, so that the Itô integrals are defined. -/
+  /-- The volatility is square integrable on `[0, 1]`, so that the Itô integrals are defined. This
+  is added here so that the integrals are the repository's `L²` Itô integrals; for `μ`, `ν` with
+  finite second moments every feasible point of the source satisfies it (Itô isometry). -/
   square_integrable : ∀ i j,
     ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) 1, ‖σ u.toNNReal ω i j‖ₑ ^ 2) ∂P ≠ ∞
   /-- The process `M₀ + ∫ σ dB`, stopped at time `1`, is a martingale. -/
@@ -218,11 +223,11 @@ structure IsMBBFeasible (μ ν : Measure (EuclideanSpace ℝ (Fin d))) (P : Meas
 /-- **The martingale Benamou–Brenier problem** `MT(μ, ν)`: the supremum of the costs
 `E ∫₀¹ tr(σₜ) dt` of the feasible points `(Ω, F, P, B, σ, M₀)`, `M = M₀ + ∫ σ dB` a martingale from
 `μ` to `ν`, over all filtered probability spaces with `Ω : Type u`. It is `⊥` when there is none,
-that is, when `μ` and `ν` are not in convex order (`IsMBBFeasible.isConvexOrder`).
+in particular when `μ` and `ν` are not in convex order (`IsMBBFeasible.isConvexOrder`).
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Section 1.2, (MBB), p. 2, and Section 2, (2.1),
-p. 7; arXiv version 2)][backhoffveraguas2020martingale]. -/
+p. 7; arXiv version 2)][backhoffveraguas2019martingale]. -/
 noncomputable def martingaleBenamouBrenierValue.{u} {d : ℕ}
     (μ ν : Measure (EuclideanSpace ℝ (Fin d))) : EReal :=
   sSup {c : EReal | ∃ (Ω : Type u) (mΩ : MeasurableSpace Ω) (P : Measure Ω)
@@ -239,7 +244,7 @@ definition.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Theorem 1.5 and Definition 1.6, pp. 2–3; arXiv
-version 2)][backhoffveraguas2020martingale]. -/
+version 2)][backhoffveraguas2019martingale]. -/
 def IsStretchedBrownianMotion.{u} {d : ℕ} {Ω : Type u} {mΩ : MeasurableSpace Ω}
     (μ ν : Measure (EuclideanSpace ℝ (Fin d))) (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
     (B : Fin d → ℝ≥0 → Ω → ℝ) (σ : ℝ≥0 → Ω → Matrix (Fin d) (Fin d) ℝ)
@@ -249,12 +254,14 @@ def IsStretchedBrownianMotion.{u} {d : ℕ} {Ω : Type u} {mΩ : MeasurableSpace
 
 /-- **Martingale displacement interpolation.** The measure `ρ` is `[μ, ν]ₜ`, the law at time
 `t ∈ [0, 1]` of a stretched Brownian motion `M*` from `μ` to `ν` on a space of universe `u`:
-`ρ = law(M*ₜ)`. By the uniqueness in law of the stretched Brownian motion, `ρ` does not depend on
-the choice of `M*`.
+`ρ = law(M*ₜ)`.
+
+Source claims: for `μ`, `ν` with finite second moments in convex order the optimizer is unique in
+law (Theorem 1.5), so `ρ` does not depend on the choice of `M*`.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Definition 1.6, (1.5), p. 3; arXiv version
-2)][backhoffveraguas2020martingale]. -/
+2)][backhoffveraguas2019martingale]. -/
 def IsMartingaleDisplacementInterpolation.{u} {d : ℕ} (μ ν : Measure (EuclideanSpace ℝ (Fin d)))
     (t : ℝ≥0) (ρ : Measure (EuclideanSpace ℝ (Fin d))) : Prop :=
   t ≤ 1 ∧ ∃ (Ω : Type u) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
@@ -268,14 +275,16 @@ to `ν` when it is a martingale on `[0, 1]` with `M₀ ∼ μ`, and there are a 
 on `ℝᵈ` and a convex function `Φ : ℝᵈ → ℝ` whose gradient pushes `α ∗ γᵈ` forward to `ν`
 (`γᵈ` the standard Gaussian measure), and a Brownian motion `B = B₀ + W` started at `B₀ ∼ α`
 (`W` a `d`-dimensional `F`-Brownian motion, `B₀` an `F 0`-measurable variable), such that
-`Mₜ = E[∇Φ(B₁) | Fₜ]` almost surely for `t ∈ [0, 1]`.
+`∇Φ(B₁)` is integrable and `Mₜ = E[∇Φ(B₁) | Fₜ]` almost surely for `t ∈ [0, 1]`. The
+integrability is required because Lean's conditional expectation of a non-integrable function is
+`0`.
 
 `gradient Φ` is the gradient of `Φ` where `Φ` is differentiable, which is almost everywhere with
 respect to the absolutely continuous measure `α ∗ γᵈ` for a convex `Φ`.
 
 Source: [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S. Källblad, *Martingale
 Benamou–Brenier: a probabilistic perspective* (Definition 1.8, p. 3; arXiv version
-2)][backhoffveraguas2020martingale]. -/
+2)][backhoffveraguas2019martingale]. -/
 def IsStandardStretchedBrownianMotion (μ ν : Measure (EuclideanSpace ℝ (Fin d))) (P : Measure Ω)
     (F : Filtration ℝ≥0 mΩ) (M : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin d)) : Prop :=
   IsProbabilityMeasure P ∧ (∀ ω, ContinuousOn (fun t ↦ M t ω) (Set.Icc 0 1)) ∧
@@ -286,6 +295,7 @@ def IsStandardStretchedBrownianMotion (μ ν : Measure (EuclideanSpace ℝ (Fin 
       (α ∗ stdGaussian (EuclideanSpace ℝ (Fin d))).map (gradient Φ) = ν ∧
       ∃ (W : Fin d → ℝ≥0 → Ω → ℝ) (B₀ : Ω → EuclideanSpace ℝ (Fin d)),
         IsFBrownianMotion P F W ∧ Measurable[F 0] B₀ ∧ P.map B₀ = α ∧
+        Integrable (fun ω ↦ gradient Φ (B₀ ω + WithLp.toLp 2 fun j ↦ W j 1 ω)) P ∧
         ∀ t ≤ 1, M t =ᵐ[P]
           P[fun ω ↦ gradient Φ (B₀ ω + WithLp.toLp 2 fun j ↦ W j 1 ω) | F t]
 
@@ -337,7 +347,9 @@ the conditional Jensen inequality `φ(M₀) = φ(E[M₁ | F₀]) ≤ E[φ(M₁) 
 problem has no feasible point unless `μ` and `ν` are in convex order, as in the source.
 
 Source: derived here, from the conditional Jensen inequality; the necessity of the convex order is
-standard (Strassen's theorem, which the source cites in Section 1.6, p. 6, for the converse). -/
+standard (Strassen's theorem, which [J. Backhoff-Veraguas, M. Beiglböck, M. Huesmann and S.
+Källblad, *Martingale Benamou–Brenier: a probabilistic perspective* (Section 1.6, p. 6; arXiv
+version 2)][backhoffveraguas2019martingale] cites for the converse). -/
 theorem IsMBBFeasible.isConvexOrder (h : IsMBBFeasible μ ν P F B σ M₀) :
     IsConvexOrder μ ν := by
   have := h.isProbabilityMeasure

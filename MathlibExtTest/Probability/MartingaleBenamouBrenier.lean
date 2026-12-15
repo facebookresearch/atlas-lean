@@ -76,17 +76,20 @@ private theorem integral_sq_proj_stdGaussian (d : ℕ) (i : Fin d) :
   rw [hn] at h
   simpa [hL] using h
 
+private theorem integrable_sq_proj_stdGaussian (d : ℕ) (i : Fin d) :
+    Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦ (x i) ^ 2)
+      (stdGaussian (EuclideanSpace ℝ (Fin d))) := by
+  set L : StrongDual ℝ (EuclideanSpace ℝ (Fin d)) :=
+    innerSL ℝ (EuclideanSpace.single i (1 : ℝ))
+  have hL : ∀ x : EuclideanSpace ℝ (Fin d), L x = x i := fun x ↦ by
+    simp [L, EuclideanSpace.inner_single_left]
+  have := (IsGaussian.memLp_dual (stdGaussian (EuclideanSpace ℝ (Fin d))) L 2
+    (by simp)).integrable_sq
+  simpa [hL] using this
+
 private theorem integral_norm_sq_stdGaussian (d : ℕ) :
     ∫ x, ‖x‖ ^ 2 ∂(stdGaussian (EuclideanSpace ℝ (Fin d))) = d := by
-  have hint : ∀ i : Fin d, Integrable (fun x : EuclideanSpace ℝ (Fin d) ↦ (x i) ^ 2)
-      (stdGaussian (EuclideanSpace ℝ (Fin d))) := fun i ↦ by
-    set L : StrongDual ℝ (EuclideanSpace ℝ (Fin d)) :=
-      innerSL ℝ (EuclideanSpace.single i (1 : ℝ))
-    have hL : ∀ x : EuclideanSpace ℝ (Fin d), L x = x i := fun x ↦ by
-      simp [L, EuclideanSpace.inner_single_left]
-    have := (IsGaussian.memLp_dual (stdGaussian (EuclideanSpace ℝ (Fin d))) L 2
-      (by simp)).integrable_sq
-    simpa [hL] using this
+  have hint := integrable_sq_proj_stdGaussian d
   simp_rw [EuclideanSpace.norm_sq_eq, Real.norm_eq_abs, sq_abs]
   rw [integral_finsetSum _ fun i _ ↦ hint i]
   simp [integral_sq_proj_stdGaussian]
@@ -299,6 +302,130 @@ private theorem one_le_value :
 
 
 
+/-! ## The Bass martingale is optimal -/
+
+private theorem cost_le_one {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {F : Filtration ℝ≥0 mΩ} {B : Fin 1 → ℝ≥0 → Ω → ℝ}
+    {σ : ℝ≥0 → Ω → Matrix (Fin 1) (Fin 1) ℝ} {M₀ : Ω → EuclideanSpace ℝ (Fin 1)}
+    (h : IsMBBFeasible (Measure.dirac 0) (stdGaussian (EuclideanSpace ℝ (Fin 1))) P F B σ M₀) :
+    mbbCost P σ ≤ 1 := by
+  have hP := h.isProbabilityMeasure
+  have hM₀ : Measurable M₀ := h.initial_measurable.mono (F.le 0) le_rfl
+  have hM₀0 : M₀ =ᵐ[P] fun _ ↦ 0 := by
+    have : ∀ᵐ x ∂(P.map M₀), x = 0 := by
+      rw [h.law_initial]
+      exact (ae_dirac_iff (measurableSet_singleton 0)).2 rfl
+    exact (ae_of_ae_map hM₀.aemeasurable this)
+  have hprog : IsProgressive F (fun u ω ↦ σ u ω 0 0) := h.progressive 0 0
+  have hB := h.brownian
+  have hiso := lintegral_itoIntegral_sq_of_isProgressive (hB.brownian 0).toIsPreBrownianReal
+    (hB.adapted 0) (hB.indep_increment_apply 0) hprog 1 (by simpa using h.square_integrable 0 0)
+  have hM1 : ∀ᵐ ω ∂P, mbbProcess P F B σ M₀ 1 ω 0 =
+      itoIntegral P F (B 0) (fun u ω ↦ σ u ω 0 0) 1 ω := by
+    filter_upwards [hM₀0] with ω hω
+    simp [mbbProcess, hω]
+  have hlaw : ∫⁻ ω, ‖mbbProcess P F B σ M₀ 1 ω 0‖ₑ ^ 2 ∂P = 1 := by
+    have hmeas : Measurable fun x : EuclideanSpace ℝ (Fin 1) ↦ ‖x 0‖ₑ ^ 2 := by fun_prop
+    have hm1 : AEMeasurable (mbbProcess P F B σ M₀ 1) P := by
+      have := h.martingale.integrable 1
+      simpa using this.aemeasurable
+    calc ∫⁻ ω, ‖mbbProcess P F B σ M₀ 1 ω 0‖ₑ ^ 2 ∂P
+        = ∫⁻ x, ‖x 0‖ₑ ^ 2 ∂(P.map (mbbProcess P F B σ M₀ 1)) :=
+          (lintegral_map' hmeas.aemeasurable hm1).symm
+      _ = ∫⁻ x, ‖x 0‖ₑ ^ 2 ∂(stdGaussian (EuclideanSpace ℝ (Fin 1))) := by
+          rw [h.law_terminal]
+      _ = 1 := by
+          have hint := integrable_sq_proj_stdGaussian 1 0
+          have h2 := integral_sq_proj_stdGaussian 1 0
+          have : ∀ x : EuclideanSpace ℝ (Fin 1), ‖x 0‖ₑ ^ 2 = ENNReal.ofReal ((x 0) ^ 2) := by
+            intro x
+            rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs,
+              sq_abs]
+          simp_rw [this]
+          rw [← ofReal_integral_eq_lintegral_ofReal hint (Filter.Eventually.of_forall
+            fun x ↦ sq_nonneg _), h2]
+          simp
+  -- the second moment of the volatility
+  have hsq : ∫⁻ ω, (∫⁻ u in Set.Ioc (0 : ℝ) 1, ‖σ u.toNNReal ω 0 0‖ₑ ^ 2) ∂P = 1 := by
+    have e : ∫⁻ ω, ‖mbbProcess P F B σ M₀ 1 ω 0‖ₑ ^ 2 ∂P =
+        ∫⁻ ω, ‖itoIntegral P F (B 0) (fun u ω ↦ σ u ω 0 0) 1 ω‖ₑ ^ 2 ∂P :=
+      lintegral_congr_ae (hM1.mono fun ω hω ↦ by simp only [hω])
+    rw [← hlaw, e, hiso]
+    simp
+  -- the product measure and the integrand
+  set ν : Measure ℝ := volume.restrict (Set.Ioc (0 : ℝ) 1) with hν
+  have : IsProbabilityMeasure ν := ⟨by simp [hν]⟩
+  have hmeas : Measurable fun p : ℝ × Ω ↦ σ p.1.toNNReal p.2 0 0 :=
+    IsProgressive.measurable_toNNReal hprog
+  have hL2 : ∫⁻ p, ‖σ p.1.toNNReal p.2 0 0‖ₑ ^ 2 ∂(ν.prod P) = 1 := by
+    rw [lintegral_prod_symm _ ((hmeas.eNorm.pow_const 2).aemeasurable)]
+    exact hsq
+  have hint2 : Integrable (fun p : ℝ × Ω ↦ (σ p.1.toNNReal p.2 0 0) ^ 2) (ν.prod P) := by
+    refine ⟨(hmeas.pow_const 2).aestronglyMeasurable, ?_⟩
+    rw [hasFiniteIntegral_iff_eNorm]
+    simp_rw [eNorm_pow]
+    rw [hL2]
+    exact ENNReal.one_lt_top
+  have hint1 : Integrable (fun p : ℝ × Ω ↦ σ p.1.toNNReal p.2 0 0) (ν.prod P) := by
+    refine Integrable.mono' (hint2.add (integrable_const (1 : ℝ))) hmeas.aestronglyMeasurable
+      (ae_of_all _ fun p ↦ ?_)
+    simp only [Real.norm_eq_abs, Pi.add_apply]
+    nlinarith [sq_nonneg (|σ p.1.toNNReal p.2 0 0| - 1), sq_abs (σ p.1.toNNReal p.2 0 0),
+      abs_nonneg (σ p.1.toNNReal p.2 0 0)]
+  have h3 : ∫ p : ℝ × Ω, (σ p.1.toNNReal p.2 0 0) ^ 2 ∂(ν.prod P) = 1 := by
+    have e := ofReal_integral_eq_lintegral_ofReal hint2 (ae_of_all _ fun p ↦ sq_nonneg _)
+    have e2 : ∀ x : ℝ, ENNReal.ofReal (x ^ 2) = ‖x‖ₑ ^ 2 := fun x ↦ by
+      rw [← ofReal_norm, ← ENNReal.ofReal_pow (norm_nonneg _), Real.norm_eq_abs, sq_abs]
+    simp_rw [e2] at e
+    rw [hL2] at e
+    exact ENNReal.ofReal_eq_one.1 e
+  have hcost : mbbCost P σ = ∫ p : ℝ × Ω, σ p.1.toNNReal p.2 0 0 ∂(ν.prod P) := by
+    rw [integral_prod_symm _ hint1, mbbCost]
+    refine integral_congr_ae (ae_of_all _ fun ω ↦ ?_)
+    simp [hν, Matrix.trace]
+  rw [hcost]
+  calc ∫ p : ℝ × Ω, σ p.1.toNNReal p.2 0 0 ∂(ν.prod P)
+      ≤ ∫ p : ℝ × Ω, ((σ p.1.toNNReal p.2 0 0) ^ 2 + 1) / 2 ∂(ν.prod P) := by
+        refine integral_mono hint1 ((hint2.add (integrable_const (1 : ℝ))).div_const 2) fun p ↦ ?_
+        simp only
+        nlinarith [sq_nonneg (σ p.1.toNNReal p.2 0 0 - 1)]
+    _ = 1 := by
+        rw [integral_div, integral_add hint2 (integrable_const _), h3]
+        simp
+
+/-- The value of the problem from `δ₀` to `γ¹` is `1`: the cost of a feasible point is at most
+`E ∫₀¹ σ dt ≤ (E ∫₀¹ σ² dt)^{1/2} = (E M₁²)^{1/2} = 1`, by Cauchy–Schwarz and the Itô isometry. -/
+private theorem value_eq_one :
+    martingaleBenamouBrenierValue.{0} (Measure.dirac (0 : EuclideanSpace ℝ (Fin 1)))
+      (stdGaussian (EuclideanSpace ℝ (Fin 1))) = 1 := by
+  refine le_antisymm (sSup_le ?_) one_le_value
+  rintro c ⟨Ω, mΩ, P, F, B, σ, M₀, hfeas, rfl⟩
+  have := EReal.coe_le_coe_iff.2 (cost_le_one hfeas)
+  simpa using this
+
+-- The Bass martingale is a stretched Brownian motion from `δ₀` to `γ¹`.
+private theorem bass_isStretched :
+    ∃ (Ω : Type) (mΩ : MeasurableSpace Ω) (P : Measure Ω) (F : Filtration ℝ≥0 mΩ)
+      (B : Fin 1 → ℝ≥0 → Ω → ℝ) (σ : ℝ≥0 → Ω → Matrix (Fin 1) (Fin 1) ℝ)
+      (M₀ : Ω → EuclideanSpace ℝ (Fin 1)),
+      IsStretchedBrownianMotion.{0} (Measure.dirac 0) (stdGaussian (EuclideanSpace ℝ (Fin 1)))
+        P F B σ M₀ := by
+  obtain ⟨P, F, B, σ, M₀, hfeas, hcost⟩ := bass_feasible
+  exact ⟨_, _, P, F, B, σ, M₀, hfeas, by rw [hcost, value_eq_one]; simp⟩
+
+-- The martingale displacement interpolation from `δ₀` to `γ¹` starts at `δ₀` and ends at `γ¹`.
+example : IsMartingaleDisplacementInterpolation.{0} (Measure.dirac (0 : EuclideanSpace ℝ (Fin 1)))
+    (stdGaussian (EuclideanSpace ℝ (Fin 1))) 1 (stdGaussian (EuclideanSpace ℝ (Fin 1))) := by
+  obtain ⟨Ω, mΩ, P, F, B, σ, M₀, hs⟩ := bass_isStretched
+  exact ⟨le_rfl, Ω, mΩ, P, F, B, σ, M₀, hs, hs.1.law_terminal⟩
+
+example : IsMartingaleDisplacementInterpolation.{0} (Measure.dirac (0 : EuclideanSpace ℝ (Fin 1)))
+    (stdGaussian (EuclideanSpace ℝ (Fin 1))) 0 (Measure.dirac 0) := by
+  obtain ⟨Ω, mΩ, P, F, B, σ, M₀, hs⟩ := bass_isStretched
+  refine ⟨zero_le_one, Ω, mΩ, P, F, B, σ, M₀, hs, ?_⟩
+  have hP := hs.1.isProbabilityMeasure
+  rw [Measure.map_congr hs.1.mbbProcess_zero_ae, hs.1.law_initial]
+
 /-! ## The standard stretched Brownian motion: the Brownian motion itself -/
 
 private theorem hasGradientAt_half_norm_sq {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
@@ -353,9 +480,15 @@ private theorem bass_isStandard :
   have h0 := hBr.toIsPreBrownianReal.eval_zero_ae_eq_zero
   have hgrad : gradient (fun y : EuclideanSpace ℝ (Fin 1) ↦ ‖y‖ ^ 2 / 2) = id :=
     funext fun x ↦ (hasGradientAt_half_norm_sq x).gradient
+  have hint : Integrable (W 1) P := hmart.integrable 1
+  have hfun : (fun ω ↦ id ((fun _ : (ℝ≥0 → ℝ) ↦ (0 : EuclideanSpace ℝ (Fin 1))) ω +
+      WithLp.toLp 2 fun _ : Fin 1 ↦ W 1 ω)) = fun ω ↦ emb (W 1 ω) := by
+    funext ω
+    rw [emb_apply]
+    simp
   refine ⟨P, F, fun t ω ↦ emb (W t ω), hP, fun ω ↦ (emb.continuous.comp (hWc ω)).continuousOn,
     martingale_clm (martingale_min hmart 1) emb, ?_, Measure.dirac 0, inferInstance,
-    fun y ↦ ‖y‖ ^ 2 / 2, ?_, ?_, fun _ ↦ W, fun _ ↦ 0, hF, ?_, ?_, ?_⟩
+    fun y ↦ ‖y‖ ^ 2 / 2, ?_, ?_, fun _ ↦ W, fun _ ↦ 0, hF, ?_, ?_, ?_, ?_⟩
   · rw [Measure.map_congr (h0.mono fun ω hω ↦ by simp [hω])
       (g := fun _ ↦ (0 : EuclideanSpace ℝ (Fin 1)))]
     simp [Measure.map_const]
@@ -367,15 +500,10 @@ private theorem bass_isStandard :
     simp
   · exact @measurable_const (EuclideanSpace ℝ (Fin 1)) (ℝ≥0 → ℝ) _ (F 0) 0
   · simp [Measure.map_const]
+  · rw [hgrad, hfun]
+    exact emb.integrable_comp hint
   · intro t ht
-    rw [hgrad]
-    have hint : Integrable (W 1) P := hmart.integrable 1
-    have hfun : (fun ω ↦ id ((fun _ : (ℝ≥0 → ℝ) ↦ (0 : EuclideanSpace ℝ (Fin 1))) ω +
-        WithLp.toLp 2 fun _ : Fin 1 ↦ W 1 ω)) = fun ω ↦ emb (W 1 ω) := by
-      funext ω
-      rw [emb_apply]
-      simp
-    rw [hfun]
+    rw [hgrad, hfun]
     have h1 := emb.comp_condExp_comm (m := (F t : MeasurableSpace (ℝ≥0 → ℝ))) hint
     filter_upwards [h1, hmart.condExp_ae_eq ht] with ω h1 h2
     have h3 : P[fun ω ↦ emb (W 1 ω) | F t] ω = emb (P[W 1 | F t] ω) := h1.symm
