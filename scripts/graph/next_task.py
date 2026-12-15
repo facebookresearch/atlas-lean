@@ -16,6 +16,8 @@ or still being built, and refuses takeovers and new work past six hours unless -
    list's `takeover`, never one another author's pull request has taken over, `taken_over_by`), longest silent
    first, none that you opened or reviewed (so it needs your login), and with --domain only those claiming work
    there. Not with an explicit --type other than author. Their tasks are not free tasks: they are offered only here.
+   With a token, the same one search as step 4's, for the first takeover's first claimed id: it is dropped when a
+   pull request by another author than its own already names that id (the next list shows it taken over).
 3. Reviews or new work. An account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
    `public_repo` scope of a classic or OAuth token (other tokens cannot show one) reviews when the list's `stats`
    show the awaiting-review backlog's median age over REVIEW_AGE hours, or more than REVIEW_RATIO times as many
@@ -340,8 +342,25 @@ def takeovers(progress: dict, logins: set[str], domains: list[str], tasks: dict,
                 and (not domains or any(within(node, domains) for node in nodes))):
             rows.append(row)
     return [{"phase": "takeover", "number": row["pr"], "head": row["head"], "url": pr_url(row["pr"]),
-             "author": row.get("author"), "silent_since": row["author_acted"]}
+             "author": row.get("author"), "silent_since": row["author_acted"], "claims": row_claims(row)}
             for row in sorted(rows, key=lambda row: (row["author_acted"], row["pr"]))[:count]]
+
+
+def row_claims(row: dict) -> dict:
+    """A row's claims with its legacy ones, each id once: what a pull request taking it over names."""
+    return {kind: list(dict.fromkeys(list(row["claims"][kind]) + list(row.get("legacy", {}).get(kind, []))))
+            for kind in ("tasks", "nodes")}
+
+
+def takeover_check(token: str | None, rows: list[dict], since: str) -> tuple[list[dict], dict]:
+    """Step 2's live check, step 4's search for the first takeover's first claimed id: *rows* without it when a pull
+    request by another author than its own already names the id, and the check's report."""
+    first = rows[0]
+    ids = first["claims"]["tasks"] + first["claims"]["nodes"]
+    if not ids:
+        return rows, {"pr": first["number"], "task": None, "status": "nothing to check"}
+    status = search(token, ids[0], since, skip=(first["number"], first["author"])) if token else "no token"
+    return (rows[1:] if status == "claimed" else rows), {"pr": first["number"], "task": ids[0], "status": status}
 
 
 def review_turn(progress: dict, list_age: timedelta) -> dict:
@@ -412,23 +431,33 @@ def claim_ids(body: object) -> set[str]:
     return found
 
 
-def search(token: str, task: str, since: str) -> str:
+def search(token: str, task: str, since: str, skip: tuple[int, str | None] | None = None) -> str:
     """Step 4: one GitHub search for *task* among the open pull requests updated since *since*: "claimed" when a
     result names it on a `Tasks:` or `Nodes:` line, "free" when none does in a complete answer, else why the search
-    failed: a search that GitHub cut short says nothing of the results it left out."""
+    failed: a search that GitHub cut short says nothing of the results it left out. *skip*, a pull request's number
+    and author, leaves out that pull request and the others of that author (a takeover's own claims)."""
     if '"' in task:
         return "failed: the id holds a quote, which a search cannot spell"
     query = f'repo:{REPOSITORY} is:pr is:open updated:>={since} "{task}"'
     try:
         answer = json.loads(request(f"{API}/search/issues?" + urllib.parse.urlencode({"q": query, "per_page": 100}),
                                     token))
-        found = set().union(*(claim_ids(item.get("body")) for item in answer["items"]))
+        found = set().union(*(claim_ids(item.get("body")) for item in answer["items"] if not skipped(item, skip)))
         complete = answer.get("incomplete_results") is False and answer.get("total_count") == len(answer["items"])
     except Failure as failure:
         return f"failed: {failure}"
     except (ValueError, KeyError, TypeError, AttributeError):
         return "failed: GitHub's search did not answer as expected"
     return "claimed" if task in found else "free" if complete else "failed: GitHub cut the search short"
+
+
+def skipped(item: dict, skip: tuple[int, str | None] | None) -> bool:
+    """Whether a search result is the pull request *skip* names, or another of its author's."""
+    if skip is None:
+        return False
+    login = (item.get("user") or {}).get("login")
+    return item.get("number") == skip[0] or (bool(skip[1]) and isinstance(login, str)
+                                             and login.casefold() == skip[1].casefold())
 
 
 def shown(value: object) -> str:
@@ -502,8 +531,13 @@ def main(argv: list[str] | None = None) -> int:
         and refusal is None else None
     if args.mine or (mine and unassigned):
         report.update(allocation={"next_type": "mine" if mine else None, "reason": "waiting_on_you"}, next=mine)
-    elif unassigned and logins and not stale and (left := takeovers(progress, logins, args.domain, tasks, args.count)):
-        report.update(allocation={"next_type": "takeover", "reason": "author_silent"}, next=left)
+    elif unassigned and logins and not stale \
+            and (left := takeovers(progress, logins, args.domain, tasks, args.count + 1)) \
+            and (checked := takeover_check(token, left, progress["indexed_through"]))[0]:
+        # The one search went to the first takeover; one just taken by someone else gives way to the next, or to
+        # reviews or new work when it was the only one (whose own search is then a second one).
+        report.update(allocation={"next_type": "takeover", "reason": "author_silent"}, next=checked[0][:args.count],
+                      check=checked[1])
     elif turn and turn["decision"] == "review" and (found := reviews(progress, logins, args.count)):
         report.update(allocation={"next_type": "review", "reason": turn["reason"], "review_backlog": turn},
                       next=found)

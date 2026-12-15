@@ -56,7 +56,8 @@ pull requests or issues.
 5. **A last check on the chosen task, then claim.** The in-progress list can be
    up to 15 minutes old, so before you open the draft the picker asks GitHub's
    search whether an open pull request already names that task. If one does,
-   it drops the task and picks another.
+   it drops the task and picks another. It checks the first takeover it offers
+   the same way, by its first task, against pull requests by other authors.
 
 The picker writes nothing. It works without a token; with one, it sends it only
 to the GitHub API.
