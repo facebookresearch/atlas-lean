@@ -186,7 +186,7 @@ private lemma factorization_glOrderProduct (hp : p.Prime) (n : ℕ) :
 product `∏ i : Fin n, (p ^ n - p ^ i.val)`, with `p`-multiplicity `n * (n - 1) / 2`.
 The upper unitriangular subgroup has order `p ^ (n * (n - 1) / 2)` and is the
 underlying subgroup of a `Sylow p` of this general linear group. -/
-theorem upperUnitriangular_sylow (p n : ℕ) [Fact p.Prime] (_hn : 1 ≤ n) :
+theorem upperUnitriangular_sylow (p n : ℕ) [Fact p.Prime] :
     Nat.card (GL (Fin n) (ZMod p)) = (∏ i : Fin n, (p ^ n - p ^ i.val)) ∧
       (Nat.card (GL (Fin n) (ZMod p))).factorization p = n * (n - 1) / 2 ∧
       Nat.card (upperUnitriangular p n) = p ^ (n * (n - 1) / 2) ∧
