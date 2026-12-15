@@ -4,6 +4,10 @@ Let $V$ be a valuation domain with fraction field $K$ and $\dim V>1$. Then some 
 
 ## Depends on
 
+- [Prime ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
+- [Maximal ideal of a commutative ring](../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
+- [Fraction classes of an integral domain form a field](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
+- [The canonical map into the field of fractions is injective](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../Algebra/rings-and-fields/domain.md)
 - [Krull dimension of a commutative semiring](../../local-rings/krull-dimension/krull-dimension.md)
 - [Almost integral elements and a common denominator for their powers](almost-integral-element.md)
@@ -11,23 +15,19 @@ Let $V$ be a valuation domain with fraction field $K$ and $\dim V>1$. Then some 
 
 ## Proof depends on
 
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../../commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 - [Krull dimension of a commutative semiring](../../local-rings/krull-dimension/krull-dimension.md)
 - [Almost integral elements and a common denominator for their powers](almost-integral-element.md)
 - [Completely integrally closed domain](completely-integrally-closed-domain.md)
 
 ## Expansion
 
-The proof uses comparison of a nonzero fraction and its inverse in a valuation ring, the prime-ideal test for powers of $y$, and the fact that an element of the maximal ideal is not a unit (Stacks, proof of Lemma 110.12.6). The statement also needs the fraction-field embedding, valuation-ring condition, and prime and maximal ideals; the proof needs locality and the unit criterion. These companion statements are listed below until they can be linked locally.
+Link the valuation-subring criterion comparing a fraction with its inverse, and the theorem that a valuation ring is local. These are the valuation-specific steps in Stacks, proof of Lemma 110.12.6.
 
 ## Related results
 
 - [Valuation subrings of a field](https://github.com/facebookresearch/atlas-lean/blob/6e1014c77afdddf2beee6a453635a497c75b9edf/graph/roadmap/RingTheory/valuation-rings/discrete-valuation-rings/valuation-subring.md)
-- [Fraction classes of an integral domain form a field](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md)
-- [The canonical map into the field of fractions is injective](https://github.com/facebookresearch/atlas-lean/blob/b415e207de8646d11c350e4037de67ec95d97624/graph/roadmap/Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
-- [Prime ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Maximal ideal of a commutative ring](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Valuation rings are local](https://github.com/facebookresearch/atlas-lean/blob/6e1014c77afdddf2beee6a453635a497c75b9edf/graph/roadmap/RingTheory/valuation-rings/discrete-valuation-rings/valuation-ring-local.md)
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Sources
 
