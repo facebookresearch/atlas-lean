@@ -28,12 +28,15 @@ jobs:
   preflight:
     name: repository integrity
     # Merge groups run this job, `graph` and `build` on the standard runner, as
-    # pull requests do; see `build`. On the 16-core runner, which merge groups
-    # used until December 2026, it took 6.1 minutes (median of 30). When a
-    # change reaches autoform/ or this workflow, it also runs AutoformBot's own
-    # lint and tests, so that this required check fails when they fail; the
-    # tests take about 6 minutes on four cores, more on the standard runner.
-    runs-on: ubuntu-24.04
+    # pull requests do; a push to main and a manual dispatch from main run all
+    # three on the 16-core runner (see `build`), so that main's required checks
+    # do not wait behind pull requests for the standard runner. On the 16-core
+    # runner, which merge groups used until December 2026, it took 6.1 minutes
+    # (median of 30). When a change reaches autoform/ or this workflow, it also
+    # runs AutoformBot's own lint and tests, so that this required check fails
+    # when they fail; the tests take about 6 minutes on four cores, more on the
+    # standard runner.
+    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -136,8 +139,9 @@ jobs:
     # On the standard runner in December 2026 it took 11.5 minutes in pull
     # requests (median of 30, at most 14.4), and one run passed 15; 25 leaves
     # about 1.7 times the longest. Merge groups ran it on the 16-core runner
-    # until December 2026, in 7.3 minutes.
-    runs-on: ubuntu-24.04
+    # until December 2026, in 7.3 minutes. A push to main and a manual dispatch
+    # from main run it on the 16-core runner, as `build` (see `preflight`).
+    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: 25
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
