@@ -653,24 +653,46 @@ jobs:
         with:
           version: "0.12.1"
 
-      - name: Add the Lean-owned facts to the graph
-        id: lean-facts
+      # One step each, so that a slow part shows by its name. Their limits are generous: the four together timed out
+      # at 20 minutes on main's first push run (December 2026), and the old site build never timed them.
+      - name: List the Mathlib declarations the graph credits
+        id: mathlib-names
         if: success() && steps.uv.outcome == 'success'
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 15
+        run: uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
+
+      - name: Dump the declarations' dependencies
+        id: dump
+        if: success() && steps.mathlib-names.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 60
         run: |
           set -euo pipefail
-          uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
           scripts/checks/list_v2_modules.sh v2-modules.txt
           lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
             build/mathlib-names.txt > v2-dependencies.jsonl
           test -s v2-dependencies.jsonl
           gzip -9 v2-dependencies.jsonl
-          uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py \
-            v2-dependencies.jsonl.gz build/lean-dependencies.json \
-            --registry build/mathlib-registry.json --names build/mathlib-names.txt
-          uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
-            --registry build/mathlib-registry.json
+
+      - name: Collapse the dependencies onto the graph's articles
+        id: collapse
+        if: success() && steps.dump.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: >-
+          uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py
+          v2-dependencies.jsonl.gz build/lean-dependencies.json
+          --registry build/mathlib-registry.json --names build/mathlib-names.txt
+
+      - name: Add the Lean-owned facts to the graph
+        id: lean-facts
+        if: success() && steps.collapse.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: >-
+          uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json
+          --registry build/mathlib-registry.json
 
       # `autoform work list --json` and `autoform work nodes --json` as they print them, each one JSON object, checked
       # as blueprint-pages.yml checks the ready tasks and the nodes still to expand: an autoform-work/v2 list with at
