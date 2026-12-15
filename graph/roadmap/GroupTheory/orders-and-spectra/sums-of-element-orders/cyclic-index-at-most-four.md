@@ -21,7 +21,7 @@ None.
 
 ## Expansion
 
-Prove that if $\sigma(G)>31/144$, there exists $x\in G$ such that $[G:\langle x\rangle]<144/31$ (Theorem 1.1(d), §2).
+- Prove that if $\sigma(G)>31/144$, there exists $x\in G$ such that $[G:\langle x\rangle]<144/31$ (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
 
 ## Sources
 

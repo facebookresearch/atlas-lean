@@ -18,9 +18,8 @@ None.
 
 ## Expansion
 
-Prove that the [sum of element orders](sum-of-element-orders.md) satisfies $\psi(S_4)=67$ (Theorem 1.1(d), §2).
-
-Prove that $\sigma(S_4)=67/576$ (Theorem 1.1(d), §2).
+- Prove that the [sum of element orders](sum-of-element-orders.md) satisfies $\psi(S_4)=67$ (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
+- Prove that $\sigma(S_4)=67/576$ (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
 
 ## Sources
 

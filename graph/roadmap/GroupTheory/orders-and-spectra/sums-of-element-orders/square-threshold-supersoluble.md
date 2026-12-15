@@ -12,13 +12,13 @@ The denominator in $\sigma(G)$ is $|G|^2$, not $\psi(C_{|G|})$.
 
 ## Depends on
 
-- [Normalization of an order sum by the square of the group order](square-normalized-sum.md)
+- [Normalization by the square of the group order](square-normalized-sum.md)
 - [Supersoluble groups via cyclic normal series](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md)
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
 
 ## Proof depends on
 
-- [Order-sum bound under a normal quotient](normal-quotient-bound.md)
+- [Normal quotient bound](normal-quotient-bound.md)
 - [Cyclic index at most four above the square-normalized threshold](cyclic-index-at-most-four.md)
 - [Cyclic-by-supersoluble groups are supersoluble](cyclic-by-supersoluble.md)
 - [Normal core of a subgroup](../../group-basics/cosets-index-and-normality/normal-core.md)

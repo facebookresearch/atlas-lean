@@ -1,11 +1,10 @@
 # The non-supersoluble subgroups of the symmetric group of degree four
 
-Let $S_4$ be the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) on $\{1,2,3,4\}$, and let $A_4$ be its [alternating group](../../permutation-groups/symmetric-groups/alternating-group.md). For every [subgroup](../../group-basics/subgroup.md) $H\leq S_4$, $H$ is not [supersoluble](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md) if and only if $H=A_4$ or $H=S_4$.
+Let $S_4$ be the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) on $\{1,2,3,4\}$, and let $A_4$ be its [alternating group](../../permutation-groups/symmetric-groups/alternating-group.md). For every [subgroup](../../group-basics/subgroup.md) $H\leq S_4$, $H$ is not supersoluble if and only if $H=A_4$ or $H=S_4$.
 
 ## Depends on
 
 - [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Supersoluble groups via cyclic normal series](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md)
 - [Alternating group on a finite set](../../permutation-groups/symmetric-groups/alternating-group.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
@@ -15,11 +14,10 @@ None.
 
 ## Expansion
 
-Prove that $A_4$ is not supersoluble (Theorem 1.1(d), §2).
-
-Prove that $S_4$ is not supersoluble (Theorem 1.1(d), §2).
-
-Prove that every subgroup of $S_4$ other than $A_4$ and $S_4$ is supersoluble (Theorem 1.1(d), §2).
+- Define supersoluble groups: groups with a normal series with cyclic factors whose terms are all normal in the group (used without definition in Tărnăuceanu, 2020, Theorem 1.1(d)).
+- Prove that $A_4$ is not supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
+- Prove that $S_4$ is not supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
+- Prove that every subgroup of $S_4$ other than $A_4$ and $S_4$ is supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
 
 ## Sources
 

@@ -1,11 +1,10 @@
 # Cyclic-by-supersoluble groups are supersoluble
 
-Let $G$ be a [group](../../group-basics/group.md) and let $C\trianglelefteq G$ be a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [normal subgroup](../../group-basics/normal-subgroup.md). If the [quotient group](../../group-basics/quotient-group.md) $G/C$ is [supersoluble](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md), then $G$ is supersoluble.
+Let $G$ be a [group](../../group-basics/group.md) and let $C\trianglelefteq G$ be a [cyclic](../../group-basics/cyclic-groups/cyclic-group.md) [normal subgroup](../../group-basics/normal-subgroup.md). If the [quotient group](../../group-basics/quotient-group.md) $G/C$ is supersoluble, then $G$ is supersoluble.
 
 ## Depends on
 
 - [Group](../../group-basics/group.md)
-- [Supersoluble groups via cyclic normal series](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md)
 - [Cyclic group](../../group-basics/cyclic-groups/cyclic-group.md)
 - [Normal subgroup](../../group-basics/normal-subgroup.md)
 - [Quotient group by a normal subgroup](../../group-basics/quotient-group.md)
@@ -16,7 +15,8 @@ None.
 
 ## Expansion
 
-Prove that a group with a cyclic normal subgroup and a supersoluble quotient is supersoluble (Theorem 1.1(d), §2).
+- Define supersoluble groups: groups with a normal series with cyclic factors whose terms are all normal in the group (used without definition in Tărnăuceanu, 2020, Theorem 1.1(d)).
+- Prove that a group with a cyclic normal subgroup and a supersoluble quotient is supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
 
 ## Sources
 

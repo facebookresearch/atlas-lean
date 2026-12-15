@@ -1,11 +1,10 @@
 # Subgroups of the symmetric group of degree three are supersoluble
 
-Let $S_3$ be the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) on $\{1,2,3\}$. Every [subgroup](../../group-basics/subgroup.md) $H\leq S_3$ is [supersoluble](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md).
+Let $S_3$ be the [symmetric group](../../automorphisms/automorphism-groups/symmetric-group.md) on $\{1,2,3\}$. Every [subgroup](../../group-basics/subgroup.md) $H\leq S_3$ is supersoluble.
 
 ## Depends on
 
 - [Symmetric group: the group of permutations of a set](../../automorphisms/automorphism-groups/symmetric-group.md)
-- [Supersoluble groups via cyclic normal series](../../soluble-finite-groups/abnormal-supersoluble-factorizations/is-supersoluble.md)
 - [Subgroup](../../group-basics/subgroup.md)
 
 ## Proof depends on
@@ -14,7 +13,8 @@ None.
 
 ## Expansion
 
-Prove that every subgroup of $S_3$ is supersoluble (Theorem 1.1(d), §2).
+- Define supersoluble groups: groups with a normal series with cyclic factors whose terms are all normal in the group (used without definition in Tărnăuceanu, 2020, Theorem 1.1(d)).
+- Prove that every subgroup of $S_3$ is supersoluble (Tărnăuceanu, 2020, Theorem 1.1(d), §2).
 
 ## Sources
 
