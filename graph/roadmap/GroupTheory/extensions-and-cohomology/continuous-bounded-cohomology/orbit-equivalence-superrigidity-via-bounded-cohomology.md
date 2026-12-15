@@ -23,4 +23,4 @@ Let $\Lambda$ be any torsion-free countable group and let $(Y, \nu)$ be any esse
 
 ## Sources
 
-- Nicolas Monod and Yehuda Shalom, *Orbit equivalence rigidity and bounded cohomology*, Ann. of Math. (2) 164 (2006), no. 3, 825–878, [DOI 10.4007/annals.2006.164.825](https://doi.org/10.4007/annals.2006.164.825); [arXiv:math/0703165v1](https://arxiv.org/abs/math/0703165v1), Notation 1.2, Theorems 1.3, 1.6, 1.9, and 1.10, Corollary 7.2, and the paragraph after Corollary 2.21.
+- Nicolas Monod and Yehuda Shalom, *Orbit equivalence rigidity and bounded cohomology*, Ann. of Math. (2) 164 (2006), no. 3, 825–878, [DOI 10.4007/annals.2006.164.825](https://doi.org/10.4007/annals.2006.164.825); [arXiv:math/0703165v1](https://arxiv.org/abs/math/0703165v1), Notation 1.2, Theorems 1.3, 1.6, 1.9, and 1.10.
