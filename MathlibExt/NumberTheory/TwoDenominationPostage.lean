@@ -59,7 +59,7 @@ private lemma range_of_first (h r f : ℕ) (hr : 1 ≤ r)
   by_contra! H
   exact hn ((stamps_iff _ _ _ hr).mpr (hprev n H))
 
-/-- **Range for a fixed second denomination.** If $h\ge1$ and $r\ge2$, the two-denomination
+/-- **Range for a fixed second denomination.** If $r\ge2$, the two-denomination
 range equals $h$ for $h\le r-2$ and equals $r(h+3-r)-2$ otherwise.
 
 Source: A. Tripathi, *The Postage Stamp Problem and Arithmetic in Base r*, Corollary 1, p. 3,
