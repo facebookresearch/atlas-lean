@@ -30,12 +30,19 @@ Conventions: the rank of $E$ over $K$ is that of its base change; elements of $\
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Diophantine divisibility of fractional, denominator, and numerator ideals](diophantine-ideal-divisibility.md)
+- [A divisibility bound for coefficients in a power basis](power-basis-coefficient-bound-from-divisibility.md)
+- [A congruence bound forcing an algebraic integer into a subfield](power-basis-congruence-bound.md)
+- [Smooth reduction and finite-index subgroups of local elliptic-curve points](smooth-reduction-subgroups-of-an-elliptic-curve.md)
+- [Denominators of nontrivial multiples are distinct](distinct-denominators.md)
+- [Denominator divisibility characterizes integral multiples](denominator-divisibility-characterizes-multiples.md)
+- [Every nonzero ideal divides a point denominator](every-nonzero-ideal-divides-a-point-denominator.md)
+- [Coordinate ratios approximate squares modulo denominator ideals](coordinate-ratios-approximate-squares.md)
+- [A Diophantine subset contains every positive integer square](diophantine-subset-containing-positive-squares.md)
 
 ## Expansion
 
-For clause 1, the proof follows the older Denef–Lipshitz argument with the elliptic curve in place of the one-dimensional torus of a Pell equation. Over $\mathcal{O}_K$, divisibility between fractional ideals, and in particular between the denominator ideals of elements of $K$, is Diophantine. Because $\operatorname{rk} E(F) = \operatorname{rk} E(K) = 1$, the group $E(F)$ has finite index in $E(K)$, so a fixed multiple of any point of $E(K)$ lies in $E(F)$. The denominators of the $x$-coordinates of the multiples $nP$ of a point $P$ of infinite order grow and divide each other in a controlled way. Combined with a bound saying that if $\mu \in \mathcal{O}_K$ and $\mu(\mu+1)\cdots(\mu+[K:\mathbb{Q}])$ divides a nonzero nonunit ideal $I$ of $\mathcal{O}_K$, then the coordinates $a_i$ of $\mu$ in a fixed power basis of $K$ over $F$ with discriminant $D$ satisfy $N_{K/\mathbb{Q}}(D a_i) \le N_{K/\mathbb{Q}}(I)^c$ for a constant $c$, and with the fact that an element $\mu \in \mathcal{O}_K$ congruent modulo $I\mathcal{O}_K$ to an element of $\mathcal{O}_F$, for a nonzero ideal $I$ of $\mathcal{O}_F$ whose norm is large compared with every $N_{K/\mathbb{Q}}(D a_i)$, lies in $\mathcal{O}_F$ (Lemmas 4 and 5 of the source), these divisibilities give a Diophantine condition that cuts $\mathcal{O}_F$ out of $\mathcal{O}_K$.
-
-For clause 2, the cited works of Denef, Denef and Lipshitz, Pheidas, and Shlapentokh give a Diophantine definition of $\mathbb{Z}$ over $\mathcal{O}_F$ for the three types of $F$. Composing it with clause 1 gives a Diophantine definition of $\mathbb{Z}$ over $\mathcal{O}_K$, which reduces Hilbert's original problem over $\mathbb{Z}$ to the problem over $\mathcal{O}_K$. The original problem is undecidable because every listable subset of $\mathbb{Z}$, including one with non-listable complement such as the halting set, is Diophantine. A good expansion adds and links pages for the Diophantine definitions of $\mathbb{Z}$ over $\mathcal{O}_F$ due to Denef, Denef and Lipshitz, Pheidas, and Shlapentokh, and for the Diophantine divisibility and denominator facts of clause 1.
+- Prove that $\mathbb{Z}$ has a Diophantine definition over $\mathcal{O}_F$ when $F$ is totally real, a quadratic extension of a totally real number field, or has exactly one pair of complex conjugate nonreal embeddings (stated without proof in Poonen, Section 2, list preceding Theorem 2.1, citing Denef, Denef and Lipshitz, Pheidas, and Shlapentokh).
 
 ## Sources
 

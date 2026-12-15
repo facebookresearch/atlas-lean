@@ -3,6 +3,15 @@
 Undecidability of deciding whether a polynomial equation has a solution in the ring of integers of a number field or of an infinite algebraic extension of the rationals.
 
 - [Hilbert's tenth problem over a ring of integers is undecidable given a rank-one elliptic curve](h10-undecidable-given-a-rank-one-elliptic-curve.md)
+- [Diophantine divisibility of fractional, denominator, and numerator ideals](diophantine-ideal-divisibility.md)
+- [A divisibility bound for coefficients in a power basis](power-basis-coefficient-bound-from-divisibility.md)
+- [A congruence bound forcing an algebraic integer into a subfield](power-basis-congruence-bound.md)
+- [Smooth reduction and finite-index subgroups of local elliptic-curve points](smooth-reduction-subgroups-of-an-elliptic-curve.md)
+- [Denominators of nontrivial multiples are distinct](distinct-denominators.md)
+- [Denominator divisibility characterizes integral multiples](denominator-divisibility-characterizes-multiples.md)
+- [Every nonzero ideal divides a point denominator](every-nonzero-ideal-divides-a-point-denominator.md)
+- [Coordinate ratios approximate squares modulo denominator ideals](coordinate-ratios-approximate-squares.md)
+- [A Diophantine subset contains every positive integer square](diophantine-subset-containing-positive-squares.md)
 - [Hilbert's tenth problem over every ring of integers is undecidable under the 2-parity conjecture](h10-over-rings-of-integers-under-2-parity.md)
 - [Uncountably many totally real fields have undecidable Hilbert's tenth problem over their integers](uncountably-many-totally-real-fields-undecidable.md)
 - [An elliptic curve that keeps its positive rank makes a ring of integers Diophantine in a larger one](rank-preserving-elliptic-curve-gives-diophantine.md)
