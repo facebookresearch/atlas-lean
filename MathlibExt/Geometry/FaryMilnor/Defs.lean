@@ -67,17 +67,16 @@ $s \mapsto \langle v, r(s) \rangle$ has a strict local maximum. -/
 def maxCount (r : ℝ → Space) (v : Space) : ℕ∞ :=
   {t ∈ Ico (0 : ℝ) period | IsStrictLocalMaxAt (height r v) t}.encard
 
-/-- **Surface measure on the unit sphere of `ℝ³`.** The measure on the unit sphere of
-$\mathbb{R}^3$ induced by Lebesgue measure through cones over the origin; its total mass is
-$4\pi$. -/
+/-- **Surface measure on the unit sphere.** The measure on the unit sphere of $\mathbb{R}^3$
+induced by Lebesgue measure through cones over the origin; its total mass is $4\pi$. -/
 abbrev sphereMeasure : Measure (Metric.sphere (0 : Space) 1) :=
   (volume : Measure Space).toSphere
 
-/-- **`C¹` isotopy of closed space curves.** A map $H \colon \mathbb{R} \to \mathbb{R} \to
-\mathbb{R}^3$ is a `C¹` isotopy of closed curves when, for every $s \in [0, 1]$, the curve
-$t \mapsto H(t, s)$ is continuously differentiable, $2\pi$-periodic, regular and injective on
-$[0, 2\pi)$, and both $(t, s) \mapsto H(t, s)$ and $(t, s) \mapsto \partial_t H(t, s)$ are
-continuous on $\mathbb{R} \times [0, 1]$. -/
+/-- **Isotopy of closed space curves of class $C^1$.** A map
+$H \colon \mathbb{R} \to \mathbb{R} \to \mathbb{R}^3$ is an isotopy of closed curves of class $C^1$
+when, for every $s \in [0, 1]$, the curve $t \mapsto H(t, s)$ is continuously differentiable,
+$2\pi$-periodic, regular and injective on $[0, 2\pi)$, and both $(t, s) \mapsto H(t, s)$ and
+$(t, s) \mapsto \partial_t H(t, s)$ are continuous on $\mathbb{R} \times [0, 1]$. -/
 structure IsC1KnotIsotopy (H : ℝ → ℝ → Space) : Prop where
   contDiff : ∀ s ∈ Icc (0 : ℝ) 1, ContDiff ℝ 1 (fun t => H t s)
   continuousOn : ContinuousOn (fun p : ℝ × ℝ => H p.1 p.2) (univ ×ˢ Icc 0 1)
@@ -87,9 +86,10 @@ structure IsC1KnotIsotopy (H : ℝ → ℝ → Space) : Prop where
   regular : ∀ s ∈ Icc (0 : ℝ) 1, ∀ t, deriv (fun t => H t s) t ≠ 0
   injOn : ∀ s ∈ Icc (0 : ℝ) 1, InjOn (fun t => H t s) (Ico 0 period)
 
-/-- **`C¹`-isotopic closed curves.** Two curves $r_0, r_1 \colon \mathbb{R} \to \mathbb{R}^3$ are
-`C¹`-isotopic when a `C¹` isotopy of closed curves $H$ has $H(t, 0) = r_0(t)$ and
-$H(t, 1) = r_1(t)$ for every $t$. -/
+/-- **Closed curves isotopic through curves of class $C^1$.** Two curves
+$r_0, r_1 \colon \mathbb{R} \to \mathbb{R}^3$ are isotopic through closed curves of class $C^1$ when
+an isotopy of closed curves of class $C^1$ $H$ has $H(t, 0) = r_0(t)$ and $H(t, 1) = r_1(t)$ for
+every $t$. -/
 def C1Isotopic (r₀ r₁ : ℝ → Space) : Prop :=
   ∃ H : ℝ → ℝ → Space, IsC1KnotIsotopy H ∧ (∀ t, H t 0 = r₀ t) ∧ ∀ t, H t 1 = r₁ t
 
@@ -125,18 +125,20 @@ structure IsHeightNormalForm (ρ : ℝ → Space) (e : Space) : Prop where
 
 /-! ### Basic facts shared by the steps of the proof -/
 
-/-- The period `2π` of a parametrised knot is positive. -/
+/-- **Positivity of the period.** The period $2\pi$ of a parametrised knot is positive. -/
 theorem period_pos : 0 < period := by
   unfold period; positivity
 
-/-- Two points of `[0, 2π)` that differ by an integer multiple of `2π` are equal. -/
+/-- **Points of one period.** If $x, y \in [0, 2\pi)$ and $y = x + 2\pi k$ for an integer $k$,
+then $y = x$. -/
 theorem eq_of_mem_Ico_of_eq_add {x y : ℝ} (hx : x ∈ Ico 0 period) (hy : y ∈ Ico 0 period)
     (k : ℤ) (h : y = x + k * period) : y = x := by
   have e1 : toIcoMod period_pos 0 y = y := (toIcoMod_eq_self period_pos).2 (by simpa using hy)
   have e2 : toIcoMod period_pos 0 x = x := (toIcoMod_eq_self period_pos).2 (by simpa using hx)
   rw [← e1, ← e2, h, ← zsmul_eq_mul, toIcoMod_add_zsmul]
 
-/-- Any two vectors of `ℝ³` are orthogonal to a common unit vector. -/
+/-- **Common orthogonal unit vector.** For any two vectors $a, c \in \mathbb{R}^3$ there is a
+unit vector $B$ with $\langle B, a \rangle = \langle B, c \rangle = 0$. -/
 theorem exists_unit_orthogonal (a c : Space) :
     ∃ B : Space, ‖B‖ = 1 ∧ inner ℝ B a = 0 ∧ inner ℝ B c = 0 := by
   set K := Submodule.span ℝ (Set.range ![a, c]) with hK
@@ -165,7 +167,8 @@ theorem exists_unit_orthogonal (a c : Space) :
 
 variable {r : ℝ → Space}
 
-/-- The height of a smooth knot in any direction is real-analytic on `ℝ`. -/
+/-- **Analyticity of heights.** For a smooth knot $r$ and a vector $v \in \mathbb{R}^3$, the height
+$t \mapsto \langle v, r(t) \rangle$ is real-analytic at every point of $\mathbb{R}$. -/
 theorem analyticOnNhd_height (hr : IsSmoothKnot r) (v : Space) :
     AnalyticOnNhd ℝ (height r v) univ := by
   have hA : AnalyticOnNhd ℝ r univ := hr.smooth.analyticOnNhd
@@ -174,12 +177,15 @@ theorem analyticOnNhd_height (hr : IsSmoothKnot r) (v : Space) :
   change AnalyticAt ℝ (fun x => inner ℝ v (r x)) t
   simpa [Function.comp_def] using this
 
-/-- The height of a smooth knot in any direction is `2π`-periodic. -/
+/-- **Periodicity of heights.** For a smooth knot $r$ and a vector $v \in \mathbb{R}^3$, the height
+$t \mapsto \langle v, r(t) \rangle$ is $2\pi$-periodic. -/
 theorem periodic_height (hr : IsSmoothKnot r) (v : Space) :
     Function.Periodic (height r v) period := fun t => by
   simp only [height, hr.periodic t]
 
-/-- The height `⟪v, r⟫` of a smooth knot has derivative `⟪v, r'(t)⟫` at every `t`. -/
+/-- **Derivative of a height.** For a smooth knot $r$, a vector $v \in \mathbb{R}^3$ and
+$t \in \mathbb{R}$, the height $s \mapsto \langle v, r(s) \rangle$ has derivative
+$\langle v, r'(t) \rangle$ at $t$. -/
 theorem hasDerivAt_height (hr : IsSmoothKnot r) (v : Space) (t : ℝ) :
     HasDerivAt (height r v) (inner ℝ v (deriv r t)) t :=
   ((innerSL ℝ v).hasFDerivAt (x := r t)).comp_hasDerivAt t

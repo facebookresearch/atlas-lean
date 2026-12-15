@@ -299,7 +299,7 @@ end SphereMeasure
 
 open SphereMeasure
 
-/-- The unit sphere of `ℝ³` has area `4π`. -/
+/-- **Area of the unit sphere.** The unit sphere of $\mathbb{R}^3$ has area $4\pi$. -/
 theorem sphereMeasure_univ : sphereMeasure univ = ENNReal.ofReal (4 * π) := by
   rw [sphereMeasure, Measure.toSphere_apply_univ, EuclideanSpace.volume_ball_fin_three]
   simp only [finrank_euclideanSpace_fin, ENNReal.ofReal_one, one_pow, one_mul]
@@ -307,12 +307,13 @@ theorem sphereMeasure_univ : sphereMeasure univ = ENNReal.ofReal (4 * π) := by
   congr 1
   ring
 
-/-- A nonempty open subset of the unit sphere of `ℝ³` has positive area. -/
+/-- **Open sets have positive area.** A nonempty open subset of the unit sphere of $\mathbb{R}^3$
+has positive area. -/
 theorem sphereMeasure_pos_of_isOpen {U : Set (Metric.sphere (0 : Space) 1)} (hU : IsOpen U)
     (hne : U.Nonempty) : 0 < sphereMeasure U :=
   hU.measure_pos _ hne
 
-/-- A point of the unit sphere of `ℝ³` has area `0`. -/
+/-- **Points have zero area.** A point of the unit sphere of $\mathbb{R}^3$ has area $0$. -/
 theorem sphereMeasure_singleton (x : Metric.sphere (0 : Space) 1) : sphereMeasure {x} = 0 := by
   rw [sphereMeasure, Measure.toSphere_apply' _ (measurableSet_singleton x)]
   have hx : (x : Space) ≠ 0 := by
@@ -331,8 +332,9 @@ theorem sphereMeasure_singleton (x : Metric.sphere (0 : Space) 1) : sphereMeasur
   subst hy
   exact Submodule.smul_mem _ t (Submodule.mem_span_singleton_self _)
 
-/-- **Area of a lune.** For unit vectors `a` and `b` of `ℝ³`, the set of unit vectors `v` with
-`⟪v, a⟫ > 0 ≥ ⟪v, b⟫` has area twice the angle between `a` and `b`. -/
+/-- **Area of a lune.** For unit vectors $a, b \in \mathbb{R}^3$, the set of unit vectors $v$
+with $\langle v, a \rangle > 0 \ge \langle v, b \rangle$ has area $2\theta$, where $\theta$ is the
+angle between $a$ and $b$. -/
 theorem sphereMeasure_lune {a b : Space} (ha : ‖a‖ = 1) (hb : ‖b‖ = 1) :
     sphereMeasure {v | 0 < inner ℝ (v : Space) a ∧ inner ℝ (v : Space) b ≤ 0} =
       ENNReal.ofReal (2 * InnerProductGeometry.angle a b) := by

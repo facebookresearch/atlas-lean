@@ -131,8 +131,9 @@ private theorem sphereMeasure_constant_height_null (hr : IsSmoothKnot r) :
   simp only [height] at this
   simp only [C, mem_ofPred_eq, ha, inner_smul_right, inner_sub_right, this, sub_self, mul_zero]
 
-/-- A smooth knot of total curvature at most `4π` has a unit direction in which its height is
-nonconstant and has exactly one strict local maximum in `[0, 2π)`. -/
+/-- **A direction with one maximum.** A smooth knot $r$ of total curvature at most $4\pi$ has a
+unit vector $v$ for which the height $t \mapsto \langle v, r(t) \rangle$ is nonconstant and has
+exactly one strict local maximum in $[0, 2\pi)$. -/
 theorem exists_maxCount_eq_one {r : ℝ → Space} (hr : IsSmoothKnot r)
     (hK : totalCurvature r ≤ 4 * π) :
     ∃ v : Space, ‖v‖ = 1 ∧ (∃ t, height r v t ≠ height r v 0) ∧ maxCount r v = 1 := by

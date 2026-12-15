@@ -34,7 +34,8 @@ variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
 
 /-! ### Periodicity and parity -/
 
-/-- A vector equal to its negative is zero. -/
+/-- **A vector equal to its negative.** A vector $v$ of a real vector space with $v = -v$ is
+$0$. -/
 theorem eq_zero_of_eq_neg {v : F} (h : v = -v) : v = 0 := by
   have h2 : (2 : ℝ) • v = 0 := by
     rw [two_smul]
@@ -56,14 +57,16 @@ private theorem periodic_eq_neg_of_sin_eq_zero {α : Type*} {f : ℝ → α} (hf
   rw [hk]
   exact hf.int_mul k t
 
-/-- An odd `2π`-periodic function vanishes where `sin` does. -/
+/-- **Odd periodic functions at the zeros of the sine.** If $f$ is odd and $2\pi$-periodic, then
+$f(t) = 0$ for every $t$ with $\sin t = 0$. -/
 theorem eq_zero_of_odd_of_periodic {f : ℝ → F} (hodd : ∀ t, f (-t) = -f t)
     (hf : Periodic f period) {t : ℝ} (h : Real.sin t = 0) : f t = 0 := by
   have h1 := periodic_eq_neg_of_sin_eq_zero hf h
   rw [hodd] at h1
   exact eq_zero_of_eq_neg h1.symm
 
-/-- The derivative of an even function is odd. -/
+/-- **Derivative of an even function.** If $f(-t) = f(t)$ for every $t$, then
+$f'(-t) = -f'(t)$ for every $t$. -/
 theorem deriv_neg_of_even {f : ℝ → F} (heven : ∀ t, f (-t) = f t) (t : ℝ) :
     deriv f (-t) = -deriv f t := by
   have h : (fun x => f (-x)) = f := funext heven
@@ -71,7 +74,8 @@ theorem deriv_neg_of_even {f : ℝ → F} (heven : ∀ t, f (-t) = f t) (t : ℝ
   rw [h, neg_neg] at h2
   exact h2
 
-/-- The derivative of an odd function is even. -/
+/-- **Derivative of an odd function.** If $f(-t) = -f(t)$ for every $t$, then $f'(-t) = f'(t)$
+for every $t$. -/
 theorem deriv_neg_of_odd {f : ℝ → F} (hodd : ∀ t, f (-t) = -f t) (t : ℝ) :
     deriv f (-t) = deriv f t := by
   have h : (fun x => f (-x)) = fun x => -f x := funext hodd
@@ -79,14 +83,15 @@ theorem deriv_neg_of_odd {f : ℝ → F} (hodd : ∀ t, f (-t) = -f t) (t : ℝ)
   rw [h, deriv.fun_neg] at h2
   exact neg_injective h2.symm
 
-/-- The derivative of an even `2π`-periodic function vanishes where `sin` does. -/
+/-- **Even periodic functions at the zeros of the sine.** If $f$ is even and $2\pi$-periodic,
+then $f'(t) = 0$ for every $t$ with $\sin t = 0$. -/
 theorem deriv_eq_zero_of_even_of_periodic {f : ℝ → F} (heven : ∀ t, f (-t) = f t)
     (hf : Periodic f period) {t : ℝ} (h : Real.sin t = 0) : deriv f t = 0 := by
   have h1 := deriv_neg_of_even heven t
   rw [periodic_eq_neg_of_sin_eq_zero hf.deriv h] at h1
   exact eq_zero_of_eq_neg h1
 
-/-- `cos t ≠ 0` where `sin t = 0`. -/
+/-- **Cosine at the zeros of the sine.** If $\sin t = 0$, then $\cos t \ne 0$. -/
 theorem cos_ne_zero_of_sin_eq_zero {t : ℝ} (h : Real.sin t = 0) : Real.cos t ≠ 0 := by
   intro hc
   have := Real.sin_sq_add_cos_sq t
@@ -110,8 +115,8 @@ private theorem eq_zero_or_eq_pi_of_sin_eq_zero {x : ℝ} (hx : x ∈ Ico 0 peri
   have h2' : n < 2 := by exact_mod_cast h2
   interval_cases n <;> simp
 
-/-- For a `2π`-periodic map injective on `[0, 2π)`, two times with the same value differ by an
-integer multiple of the period. -/
+/-- **Equal values of a periodic map.** If $r$ is $2\pi$-periodic and injective on $[0, 2\pi)$ and
+$r(x) = r(y)$, then $y = x + 2\pi k$ for some integer $k$. -/
 theorem exists_int_of_injOn {α : Type*} {r : ℝ → α} (hp : Periodic r period)
     (hinj : InjOn r (Ico 0 period)) {x y : ℝ} (h : r x = r y) :
     ∃ k : ℤ, y = x + k * period := by
@@ -159,7 +164,9 @@ private theorem injOn_cos_smul_add {a : Space} (ha : a ≠ 0) {g : ℝ → Space
       simp only [period]
       ring
 
-/-- A derivative of a curve orthogonal to a fixed vector is orthogonal to it. -/
+/-- **Derivative of an orthogonal curve.** If $g \colon \mathbb{R} \to \mathbb{R}^3$ is
+differentiable and $\langle a, g(t) \rangle = 0$ for every $t$, then
+$\langle a, g'(t) \rangle = 0$ for every $t$. -/
 theorem inner_deriv_eq_zero {a : Space} {g : ℝ → Space} (hg : Differentiable ℝ g)
     (horth : ∀ t, inner ℝ a (g t) = 0) (t : ℝ) : inner ℝ a (deriv g t) = 0 := by
   have h1 := (innerSL ℝ a).hasFDerivAt.comp_hasDerivAt t (hg t).hasDerivAt
@@ -172,7 +179,8 @@ private theorem deriv_cos_smul_add {a : F} {g : ℝ → F} {t : ℝ} (hg : Diffe
     deriv (fun t => Real.cos t • a + g t) t = -Real.sin t • a + deriv g t :=
   (((Real.hasDerivAt_cos t).smul_const a).add hg.hasDerivAt).deriv
 
-/-- The derivative of `sin t • v t`. -/
+/-- **Derivative of a product with the sine.** If $v$ is differentiable at $t$, then
+$t \mapsto \sin t \, v(t)$ has derivative $\sin t \, v'(t) + \cos t \, v(t)$ at $t$. -/
 theorem deriv_sin_smul {v : ℝ → F} {t : ℝ} (hv : DifferentiableAt ℝ v t) :
     deriv (fun t => Real.sin t • v t) t = Real.sin t • deriv v t + Real.cos t • v t :=
   ((Real.hasDerivAt_sin t).smul hv.hasDerivAt).deriv
@@ -228,10 +236,13 @@ private theorem isC1KnotIsotopy_of_contDiff {H : ℝ → ℝ → Space}
   regular := hreg
   injOn := hinj
 
-/-- **Isotopy criterion.** A jointly `C¹` family `cos t • a s + g t s`, with `a s ≠ 0`,
-`g t s ⊥ a s`, `g · s` `2π`-periodic, `g t s ≠ g (-t) s` whenever `sin t ≠ 0` and
-`∂ₜ g t s ≠ 0` whenever `sin t = 0`, for `s ∈ [0, 1]`, joins its stage `s = 0` to its stage `s = 1`
-by a `C¹` isotopy. -/
+/-- **Isotopy criterion.** Let $a \colon \mathbb{R} \to \mathbb{R}^3$ and
+$g \colon \mathbb{R} \to \mathbb{R} \to \mathbb{R}^3$ be such that
+$(t, s) \mapsto \cos t \, a(s) + g(t, s)$ is of class $C^1$ and, for every $s \in [0, 1]$:
+$a(s) \ne 0$, $g(t, s) \perp a(s)$, $t \mapsto g(t, s)$ is $2\pi$-periodic,
+$g(t, s) \ne g(-t, s)$ whenever $\sin t \ne 0$, and $\partial_t g(t, s) \ne 0$ whenever
+$\sin t = 0$. Then the stage $s = 0$ of this family is isotopic to its stage $s = 1$ through
+closed curves of class $C^1$. -/
 theorem c1Isotopic_of_cos_smul_add {a : ℝ → Space} {g : ℝ → ℝ → Space} {r₀ r₁ : ℝ → Space}
     (hC : ContDiff ℝ 1 fun p : ℝ × ℝ => Real.cos p.1 • a p.2 + g p.1 p.2)
     (ha : ∀ s ∈ Icc (0 : ℝ) 1, a s ≠ 0)
@@ -342,9 +353,9 @@ private theorem standardCircle_eq (t : ℝ) :
   ext i
   fin_cases i <;> simp [standardCircle]
 
-/-- **From a circle to the standard circle.** For every unit vector `e` of `ℝ³` there is a unit
-vector `f ⊥ e` such that the circle `cos t • (-e) + sin t • f` is `C¹`-isotopic to the standard
-circle. -/
+/-- **From a circle to the standard circle.** For every unit vector $e \in \mathbb{R}^3$ there is
+a unit vector $f \perp e$ such that the circle $t \mapsto -\cos t \, e + \sin t \, f$ is isotopic
+to the standard circle $t \mapsto (\cos t, \sin t, 0)$ through closed curves of class $C^1$. -/
 theorem exists_c1Isotopic_standardCircle {e : Space} (he : ‖e‖ = 1) :
     ∃ f : Space, ‖f‖ = 1 ∧ inner ℝ e f = 0 ∧
       C1Isotopic (fun t => Real.cos t • (-e) + Real.sin t • f) standardCircle := by

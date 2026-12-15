@@ -31,7 +31,8 @@ namespace MathlibExt.Geometry.FaryMilnor
 
 open NormalForm
 
-/-- A curve in height normal form is `C¹`-isotopic to the standard circle. -/
+/-- **Height normal form to the standard circle.** A curve in height normal form is isotopic,
+through closed curves of class $C^1$, to the standard circle $t \mapsto (\cos t, \sin t, 0)$. -/
 theorem IsHeightNormalForm.c1Isotopic_standardCircle {ρ : ℝ → Space} {e : Space}
     (h : IsHeightNormalForm ρ e) : C1Isotopic ρ standardCircle := by
   have he := h.norm_eq_one

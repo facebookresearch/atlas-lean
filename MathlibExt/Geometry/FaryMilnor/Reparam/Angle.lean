@@ -112,43 +112,46 @@ private lemma eq_of_hasDerivAt_zero {D : ℝ → ℝ} {a b : ℝ} (hc : Continuo
   rw [eq_div_iff (sub_ne_zero.2 hax.ne')] at h
   linarith
 
-/-- **Cosine-like periodic function.** A function `f : ℝ → ℝ` is cosine-like with minimum time
-`t₁` and maximum time `t₂` when it is smooth and `2π`-periodic, `t₁ < t₂ < t₁ + 2π`,
-`f t₁ = -1`, `f t₂ = 1`, `f' > 0` on `(t₁, t₂)`, `f' < 0` on `(t₂, t₁ + 2π)`, `f'' t₁ > 0` and
-`f'' t₂ < 0`. -/
+/-- **Cosine-like periodic function.** A function $f \colon \mathbb{R} \to \mathbb{R}$ is
+cosine-like with minimum time $t_1$ and maximum time $t_2$ when it is smooth and $2\pi$-periodic,
+$t_1 < t_2 < t_1 + 2\pi$, $f(t_1) = -1$, $f(t_2) = 1$, $f' > 0$ on $(t_1, t_2)$, $f' < 0$ on
+$(t_2, t_1 + 2\pi)$, $f''(t_1) > 0$ and $f''(t_2) < 0$. -/
 structure IsCosLike (f : ℝ → ℝ) (t₁ t₂ : ℝ) : Prop where
-  /-- The function is smooth. -/
+  /-- **Smoothness.** The function is smooth. -/
   smooth : ContDiff ℝ ∞ f
-  /-- The function is `2π`-periodic. -/
+  /-- **Periodicity.** The function is $2\pi$-periodic. -/
   periodic : Periodic f (2 * π)
-  /-- The minimum time comes before the maximum time. -/
+  /-- **Order of the extrema.** The minimum time $t_1$ is less than the maximum time $t_2$. -/
   lt : t₁ < t₂
-  /-- The maximum time comes before the next minimum time. -/
+  /-- **Order within a period.** The maximum time is less than $t_1 + 2\pi$. -/
   lt_add : t₂ < t₁ + 2 * π
-  /-- The value at the minimum time is `-1`. -/
+  /-- **Minimum value.** The value at the minimum time is $-1$. -/
   map_min : f t₁ = -1
-  /-- The value at the maximum time is `1`. -/
+  /-- **Maximum value.** The value at the maximum time is $1$. -/
   map_max : f t₂ = 1
-  /-- The derivative is positive between the minimum and the maximum. -/
+  /-- **Increase.** The derivative is positive on $(t_1, t_2)$. -/
   deriv_pos : ∀ t ∈ Ioo t₁ t₂, 0 < deriv f t
-  /-- The derivative is negative between the maximum and the next minimum. -/
+  /-- **Decrease.** The derivative is negative on $(t_2, t_1 + 2\pi)$. -/
   deriv_neg : ∀ t ∈ Ioo t₂ (t₁ + 2 * π), deriv f t < 0
-  /-- The minimum is nondegenerate. -/
+  /-- **Nondegenerate minimum.** The second derivative at $t_1$ is positive. -/
   deriv2_min : 0 < deriv (deriv f) t₁
-  /-- The maximum is nondegenerate. -/
+  /-- **Nondegenerate maximum.** The second derivative at $t_2$ is negative. -/
   deriv2_max : deriv (deriv f) t₂ < 0
 
-/-- **Square of the angular speed.** For `f : ℝ → ℝ`, the function equal to
-`f' t ^ 2 / (1 - f t ^ 2)` where `f t ^ 2 ≠ 1`, and to `-(f t * f'' t)` where `f t ^ 2 = 1`. -/
+/-- **Square of the angular speed.** For $f \colon \mathbb{R} \to \mathbb{R}$ and
+$t \in \mathbb{R}$, the number $f'(t)^2 / (1 - f(t)^2)$ when $f(t)^2 \ne 1$, and
+$-f(t) f''(t)$ when $f(t)^2 = 1$. -/
 def angleSpeedSq (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   if f t ^ 2 = 1 then -(f t * deriv (deriv f) t) else deriv f t ^ 2 / (1 - f t ^ 2)
 
-/-- **Angular speed.** The square root of `FaryMilnor.Reparam.angleSpeedSq f`. -/
+/-- **Angular speed.** For $f \colon \mathbb{R} \to \mathbb{R}$ and $t \in \mathbb{R}$, the square
+root of the square of the angular speed: of $f'(t)^2 / (1 - f(t)^2)$ when $f(t)^2 \ne 1$, and of
+$-f(t) f''(t)$ when $f(t)^2 = 1$. -/
 def angleSpeed (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   √(angleSpeedSq f t)
 
-/-- **Angle function.** The primitive `t ↦ ∫ x in t₁..t, FaryMilnor.Reparam.angleSpeed f x` of the
-angular speed vanishing at `t₁`. -/
+/-- **Angle function.** For $f \colon \mathbb{R} \to \mathbb{R}$ and $t_1, t \in \mathbb{R}$, the
+integral from $t_1$ to $t$ of the angular speed of $f$. -/
 def angle (f : ℝ → ℝ) (t₁ t : ℝ) : ℝ :=
   ∫ x in t₁..t, angleSpeed f x
 
@@ -443,8 +446,9 @@ private lemma cos_angle (hf : IsCosLike f t₁ t₂) (t : ℝ) : Real.cos (angle
   rw [e, Real.cos_add_int_mul_two_pi, hf.periodic.int_mul n t']
   exact hf.cos_angle_of_mem ⟨ht'.1, ht'.2.le⟩
 
-/-- **Angle reparametrization.** For a cosine-like `f`, there is a smooth `φ : ℝ → ℝ` with
-`φ' > 0`, `φ (x + 2π) = φ x + 2π` and `f (φ x) = -cos x` for every `x`. -/
+/-- **Angle reparametrization.** For a cosine-like $f$, there is a smooth
+$\varphi \colon \mathbb{R} \to \mathbb{R}$ with $\varphi' > 0$,
+$\varphi(x + 2\pi) = \varphi(x) + 2\pi$ and $f(\varphi(x)) = -\cos x$ for every $x$. -/
 theorem exists_reparam (hf : IsCosLike f t₁ t₂) :
     ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ (∀ x, 0 < deriv φ x) ∧
       (∀ x, φ (x + 2 * π) = φ x + 2 * π) ∧ ∀ x, f (φ x) = -Real.cos x := by

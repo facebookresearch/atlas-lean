@@ -50,8 +50,9 @@ private theorem continuousOn_concat {X : Type*} [TopologicalSpace X] {F G₀ G�
     rintro ⟨t, s⟩ ⟨-, hs0, hs1⟩
     exact ⟨mem_univ _, by dsimp only; linarith, by dsimp only; linarith⟩
 
-/-- The constant family of a `C¹`, `2π`-periodic, regular curve injective on `[0, 2π)` is a `C¹`
-isotopy of closed curves. -/
+/-- **Constant isotopy.** If $r \colon \mathbb{R} \to \mathbb{R}^3$ is continuously differentiable,
+$2\pi$-periodic, regular and injective on $[0, 2\pi)$, then the constant family
+$(t, s) \mapsto r(t)$ is an isotopy of closed curves of class $C^1$. -/
 theorem IsC1KnotIsotopy.const {r : ℝ → Space} (hr : ContDiff ℝ 1 r)
     (hp : Function.Periodic r period) (hreg : ∀ t, deriv r t ≠ 0)
     (hinj : InjOn r (Ico 0 period)) : IsC1KnotIsotopy (fun t _ => r t) where
@@ -62,13 +63,16 @@ theorem IsC1KnotIsotopy.const {r : ℝ → Space} (hr : ContDiff ℝ 1 r)
   regular _ _ := hreg
   injOn _ _ := hinj
 
-/-- A `C¹`, `2π`-periodic, regular curve injective on `[0, 2π)` is `C¹`-isotopic to itself. -/
+/-- **Reflexivity of isotopy.** A continuously differentiable, $2\pi$-periodic, regular curve
+$r \colon \mathbb{R} \to \mathbb{R}^3$ that is injective on $[0, 2\pi)$ is isotopic to itself
+through closed curves of class $C^1$. -/
 theorem C1Isotopic.refl {r : ℝ → Space} (hr : ContDiff ℝ 1 r)
     (hp : Function.Periodic r period) (hreg : ∀ t, deriv r t ≠ 0)
     (hinj : InjOn r (Ico 0 period)) : C1Isotopic r r :=
   ⟨fun t _ => r t, IsC1KnotIsotopy.const hr hp hreg hinj, fun _ => rfl, fun _ => rfl⟩
 
-/-- `C¹` isotopy of closed curves is symmetric. -/
+/-- **Symmetry of isotopy.** If $r_0$ is isotopic to $r_1$ through closed curves of class $C^1$,
+then $r_1$ is isotopic to $r_0$ through closed curves of class $C^1$. -/
 theorem C1Isotopic.symm {r₀ r₁ : ℝ → Space} (h : C1Isotopic r₀ r₁) : C1Isotopic r₁ r₀ := by
   obtain ⟨H, hH, h0, h1⟩ := h
   have hmem : ∀ s ∈ Icc (0 : ℝ) 1, 1 - s ∈ Icc (0 : ℝ) 1 := fun s hs =>
@@ -83,7 +87,9 @@ theorem C1Isotopic.symm {r₀ r₁ : ℝ → Space} (h : C1Isotopic r₀ r₁) :
   · exact hH.continuousOn.comp hc.continuousOn hmaps
   · exact hH.continuousOn_deriv.comp hc.continuousOn hmaps
 
-/-- `C¹` isotopy of closed curves is transitive. -/
+/-- **Transitivity of isotopy.** If $r_0$ is isotopic to $r_1$ and $r_1$ is isotopic to $r_2$
+through closed curves of class $C^1$, then $r_0$ is isotopic to $r_2$ through such closed
+curves. -/
 theorem C1Isotopic.trans {r₀ r₁ r₂ : ℝ → Space} (h₀₁ : C1Isotopic r₀ r₁)
     (h₁₂ : C1Isotopic r₁ r₂) : C1Isotopic r₀ r₂ := by
   classical

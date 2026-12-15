@@ -397,7 +397,9 @@ end Analytic
 open Analytic
 
 
-/-- A smooth knot that is `C¹`-isotopic to the standard circle is unknotted. -/
+/-- **From an isotopy of class $C^1$ to an analytic isotopy.** A smooth knot that is isotopic to
+the standard circle $t \mapsto (\cos t, \sin t, 0)$ through closed curves of class $C^1$ is
+unknotted: it is joined to the standard circle by a real-analytic isotopy through smooth knots. -/
 theorem isUnknotted_of_c1Isotopic {r : ℝ → Space} (hr : IsSmoothKnot r)
     (h : C1Isotopic r standardCircle) : IsUnknotted r := by
   obtain ⟨H, hH, h0, h1⟩ := h

@@ -28,9 +28,10 @@ open Set Filter Topology
 
 namespace MathlibExt.Geometry.FaryMilnor.Crofton
 
-/-- **Sign window at a strict local maximum.** If `f : ℝ → ℝ` is differentiable with continuous
-derivative, the derivative is analytic at `a`, and `f` has a strict local maximum at `a`, then for
-some `ζ > 0` the derivative is positive on `(a - ζ, a)` and negative on `(a, a + ζ)`. -/
+/-- **Sign window at a strict local maximum.** If $f \colon \mathbb{R} \to \mathbb{R}$ is
+differentiable with continuous derivative, $f'$ is analytic at $a$, and $f$ has a strict local
+maximum at $a$, then for some $\zeta > 0$ the derivative $f'$ is positive on $(a - \zeta, a)$ and
+negative on $(a, a + \zeta)$. -/
 theorem exists_sign_window {f : ℝ → ℝ} {a : ℝ} (hd : Differentiable ℝ f)
     (hc : Continuous (deriv f)) (ha : AnalyticAt ℝ (deriv f) a)
     (hmax : ∀ᶠ s in 𝓝[≠] a, f s < f a) :
@@ -97,8 +98,8 @@ theorem exists_sign_window {f : ℝ → ℝ} {a : ℝ} (hd : Differentiable ℝ 
       have h2 := (hw t (by linarith [ht.1]) ht.2 ht.1.ne').2
       linarith
 
-/-- **Grid points.** For a period `P` and `N, k : ℕ`, the point `P k / N` of the uniform grid of
-mesh `P / N`. -/
+/-- **Grid points.** For a period $P$ and natural numbers $N$ and $k$, the point $P k / N$ of
+the uniform grid of mesh $P / N$. -/
 def gridPoint (P : ℝ) (N k : ℕ) : ℝ :=
   P * k / N
 
@@ -156,10 +157,10 @@ private theorem liftPeriod_injOn {P : ℝ} : InjOn (liftPeriod P) (Ico 0 P) := b
   · exact absurd hxy (ne_of_lt hx.2)
   · exact hxy
 
-/-- **Many drops on fine grids.** Let `g` be `P`-periodic and `F` a finite set of points of
-`[0, P)` at each of which `g` is positive just left of the point and nonpositive on a right
-half-neighbourhood containing the point. Then for all large `N`, the number of `k < N` with
-`g (P k / N) > 0 ≥ g (P (k + 1) / N)` is at least the cardinality of `F`. -/
+/-- **Many drops on fine grids.** Let $g$ be $P$-periodic with $P > 0$, and let $F$ be a finite
+subset of $[0, P)$ such that at each $a \in F$, for some $\zeta > 0$, $g > 0$ on $(a - \zeta, a)$
+and $g \le 0$ on $[a, a + \zeta)$. Then for all large $N$, the number of $k < N$ with
+$g(P k / N) > 0 \ge g(P (k + 1) / N)$ is at least the number of elements of $F$. -/
 theorem eventually_card_le_card_drops {g : ℝ → ℝ} {P : ℝ} (hP : 0 < P)
     (hg : Function.Periodic g P) (F : Finset ℝ) (hF : ∀ a ∈ F, a ∈ Ico 0 P)
     (hwin : ∀ a ∈ F, ∃ ζ > 0, (∀ t ∈ Ioo (a - ζ) a, 0 < g t) ∧ ∀ t ∈ Ico a (a + ζ), g t ≤ 0) :

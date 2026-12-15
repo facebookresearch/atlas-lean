@@ -30,18 +30,21 @@ open WithLp
 
 namespace MathlibExt.Geometry.FaryMilnor.Crofton
 
-/-- **Unit tangent.** For a curve `r : ℝ → ℝ³` and `t : ℝ`, the unit tangent
-`‖r'(t)‖⁻¹ • r'(t)` of `r` at `t`. -/
+/-- **Unit tangent.** For a curve $r \colon \mathbb{R} \to \mathbb{R}^3$ and $t \in \mathbb{R}$,
+the vector $r'(t) / \lVert r'(t) \rVert$ (which is $0$ when $r'(t) = 0$). -/
 def unitTangent (r : ℝ → Space) (t : ℝ) : Space :=
   ‖deriv r t‖⁻¹ • deriv r t
 
-/-- **Derivative of the unit tangent.** For a curve `r : ℝ → ℝ³` and `t : ℝ`, the vector
-`‖r'‖⁻¹ • r'' - (⟪r', r''⟫ / ‖r'‖ ^ 3) • r'` evaluated at `t`. -/
+/-- **Derivative of the unit tangent.** For a curve $r \colon \mathbb{R} \to \mathbb{R}^3$ and
+$t \in \mathbb{R}$, the vector
+$r''(t) / \lVert r'(t) \rVert - (\langle r'(t), r''(t) \rangle / \lVert r'(t) \rVert^3) \, r'(t)$.
+-/
 def unitTangentDeriv (r : ℝ → Space) (t : ℝ) : Space :=
   ‖deriv r t‖⁻¹ • deriv (deriv r) t -
     (inner ℝ (deriv r t) (deriv (deriv r) t) / ‖deriv r t‖ ^ 3) • deriv r t
 
-/-- The unit tangent of a curve at a time where its velocity is nonzero has norm `1`. -/
+/-- **The unit tangent is a unit vector.** For a curve $r$ and a time $t$ with $r'(t) \ne 0$, the
+unit tangent $r'(t) / \lVert r'(t) \rVert$ has norm $1$. -/
 theorem norm_unitTangent {r : ℝ → Space} {t : ℝ} (h : deriv r t ≠ 0) :
     ‖unitTangent r t‖ = 1 := by
   rw [unitTangent, norm_smul, norm_inv, norm_norm, inv_mul_cancel₀ (norm_ne_zero_iff.2 h)]
@@ -57,8 +60,11 @@ private theorem norm_crossProduct_sq (u w : Space) :
     Matrix.head_cons, Matrix.tail_cons]
   ring
 
-/-- The unit tangent of a curve with differentiable velocity has derivative `unitTangentDeriv`
-at every time where the velocity is nonzero. -/
+/-- **Differentiating the unit tangent.** If the velocity $r'$ of a curve
+$r \colon \mathbb{R} \to \mathbb{R}^3$ is differentiable at $t$ and $r'(t) \ne 0$, then the unit
+tangent $T = r' / \lVert r' \rVert$ is differentiable at $t$ with
+$T'(t) = r''(t) / \lVert r'(t) \rVert
+- (\langle r'(t), r''(t) \rangle / \lVert r'(t) \rVert^3) \, r'(t)$. -/
 theorem hasDerivAt_unitTangent {r : ℝ → Space} {t : ℝ} (hd : DifferentiableAt ℝ (deriv r) t)
     (h : deriv r t ≠ 0) : HasDerivAt (unitTangent r) (unitTangentDeriv r t) t := by
   set u := deriv r with hu
@@ -80,8 +86,10 @@ theorem hasDerivAt_unitTangent {r : ℝ → Space} {t : ℝ} (hd : Differentiabl
   congr 2
   field_simp
 
-/-- The derivative of the unit tangent has norm `κ ‖r'‖`, the curvature times the speed, at every
-time where the velocity is nonzero. -/
+/-- **Speed of the unit tangent.** For a curve $r$ and a time $t$ with $r'(t) \ne 0$, the vector
+$r''(t) / \lVert r'(t) \rVert - (\langle r'(t), r''(t) \rangle / \lVert r'(t) \rVert^3) \, r'(t)$,
+the derivative of the unit tangent, has norm $\kappa(t) \lVert r'(t) \rVert$, the curvature times
+the speed. -/
 theorem norm_unitTangentDeriv {r : ℝ → Space} {t : ℝ} (h : deriv r t ≠ 0) :
     ‖unitTangentDeriv r t‖ = curvature r t * ‖velocity r t‖ := by
   simp only [unitTangentDeriv]
@@ -103,8 +111,8 @@ theorem norm_unitTangentDeriv {r : ℝ → Space} {t : ℝ} (h : deriv r t ≠ 0
   ring
 
 open InnerProductGeometry in
-/-- **Angle and chord.** For unit vectors `u, w`, the angle between them is at most
-`‖u - w‖ + ‖u - w‖ ^ 3`. -/
+/-- **Angle and chord.** For unit vectors $u, w \in \mathbb{R}^3$, the angle $\theta$ between
+them satisfies $\theta \le \lVert u - w \rVert + \lVert u - w \rVert^3$. -/
 theorem angle_le_chord_add_cube {u w : Space} (hu : ‖u‖ = 1) (hw : ‖w‖ = 1) :
     InnerProductGeometry.angle u w ≤ ‖u - w‖ + ‖u - w‖ ^ 3 := by
   set θ := InnerProductGeometry.angle u w

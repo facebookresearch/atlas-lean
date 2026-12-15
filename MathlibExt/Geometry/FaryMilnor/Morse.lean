@@ -261,8 +261,9 @@ private def perturb (r : ℝ → Space) (v : Space) (ε : ℝ) (w : ℝ → ℝ)
 end Morse
 
 open Morse in
-/-- A smooth knot whose height in the unit direction `v` is nonconstant and has exactly one strict
-local maximum in `[0, 2π)` is `C¹`-isotopic to a Morse unimodal curve in the direction `v`. -/
+/-- **Making the height Morse.** A smooth knot whose height in the unit direction $v$ is
+nonconstant and has exactly one strict local maximum in $[0, 2\pi)$ is isotopic, through closed
+curves of class $C^1$, to a Morse unimodal curve in the direction $v$. -/
 theorem exists_isMorseUnimodal {r : ℝ → Space} (hr : IsSmoothKnot r) {v : Space}
     (hv : ‖v‖ = 1) (hnc : ∃ t, height r v t ≠ height r v 0) (h1 : maxCount r v = 1) :
     ∃ r' : ℝ → Space, ∃ t₁ t₂ : ℝ, IsMorseUnimodal r' v t₁ t₂ ∧ C1Isotopic r r' := by

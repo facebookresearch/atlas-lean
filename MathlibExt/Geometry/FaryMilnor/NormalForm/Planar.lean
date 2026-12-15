@@ -51,8 +51,9 @@ private theorem planeCoord_re (f₁ f₂ v : Space) : (planeCoord f₁ f₂ v).r
 /-- The imaginary part of `planeCoord f₁ f₂ v` is `⟪f₂, v⟫`. -/
 private theorem planeCoord_im (f₁ f₂ v : Space) : (planeCoord f₁ f₂ v).im = inner ℝ f₂ v := rfl
 
-/-- A unit vector `e` and a unit vector `f ⊥ e` extend to an orthonormal basis `e, f, g` of `ℝ³`,
-so every `v ⊥ e` is `⟪f, v⟫ • f + ⟪g, v⟫ • g`. -/
+/-- **Completing an orthonormal pair.** For orthogonal unit vectors $e, f \in \mathbb{R}^3$ there
+is a unit vector $g$ orthogonal to both such that every $v \perp e$ equals
+$\langle f, v \rangle f + \langle g, v \rangle g$. -/
 theorem exists_orthonormal_completion {e f : Space} (he : ‖e‖ = 1) (hf : ‖f‖ = 1)
     (hef : inner ℝ e f = 0) :
     ∃ g : Space, ‖g‖ = 1 ∧ inner ℝ f g = 0 ∧ inner ℝ e g = 0 ∧
@@ -76,10 +77,11 @@ theorem exists_orthonormal_completion {e f : Space} (he : ‖e‖ = 1) (hf : ‖
     rw [Fin.sum_univ_three, hb0, hb1, hw, zero_smul, zero_add] at this
     exact this.symm
 
-/-- **From an odd horizontal part to a circle.** Let `e, f₁, f₂` be orthonormal with every
-`v ⊥ e` in the span of `f₁, f₂`, and let `O` be an odd, `2π`-periodic `C²` curve in `e^⊥` with
-`O t ≠ 0` whenever `sin t ≠ 0` and `O' t ≠ 0` whenever `sin t = 0`. Then `cos t • (-e) + O t` is
-`C¹`-isotopic to the circle `cos t • (-e) + sin t • f₁`. -/
+/-- **From an odd horizontal part to a circle.** Let $e, f_1, f_2 \in \mathbb{R}^3$ be orthonormal,
+so that every $v \perp e$ lies in the span of $f_1, f_2$, and let $O$ be an odd, $2\pi$-periodic
+curve of class $C^2$ in $e^\perp$ with $O(t) \ne 0$ whenever $\sin t \ne 0$ and $O'(t) \ne 0$
+whenever $\sin t = 0$. Then $t \mapsto -\cos t \, e + O(t)$ is isotopic to the circle
+$t \mapsto -\cos t \, e + \sin t \, f_1$ through closed curves of class $C^1$. -/
 theorem c1Isotopic_circle_of_odd {e f₁ f₂ : Space} (he : ‖e‖ = 1) (hf₁ : ‖f₁‖ = 1)
     (hf₂ : ‖f₂‖ = 1) (h12 : inner ℝ f₁ f₂ = 0) (he1 : inner ℝ e f₁ = 0)
     (he2 : inner ℝ e f₂ = 0)

@@ -305,9 +305,9 @@ end Crofton
 
 open Crofton
 
-/-- **Milnor's bound.** For a smooth knot `r`, the integral over the unit sphere of the number of
-strict local maxima of the height `t ↦ ⟪v, r t⟫` on one period is at most twice the total
-curvature of `r`. -/
+/-- **Milnor's bound.** For a smooth knot $r$, the integral over the unit sphere of the number of
+strict local maxima in $[0, 2\pi)$ of the height $t \mapsto \langle v, r(t) \rangle$ is at most
+twice the total curvature of $r$. -/
 theorem lintegral_maxCount_le {r : ℝ → Space} (hr : IsSmoothKnot r) :
     ∫⁻ v, maxCount r (v : Space) ∂sphereMeasure ≤ ENNReal.ofReal (2 * totalCurvature r) := by
   calc ∫⁻ v, (maxCount r (v : Space) : ℝ≥0∞) ∂sphereMeasure

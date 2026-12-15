@@ -310,26 +310,28 @@ private theorem secantVec_eq_smul (hz : Differentiable ℝ z) (hz' : Continuous 
   rw [f1, f2, ← hθ, ← neg_sub (z t) (z s)]
   simp only [smul_neg, neg_neg, smul_smul, add_smul]
 
-/-- A **simple closed regular curve with a continuous angle** in the plane `ℂ`, with period
-`L > 0`: the curve `z : ℝ → ℂ` is differentiable with continuous derivative, `L`-periodic and
-injective on `[0, L)`, its derivative never vanishes, and `α : ℝ → ℝ` is a continuous angle of
-its velocity, `z'(t) = ‖z'(t)‖ exp (i α(t))` for every `t`. -/
+/-- **Simple closed regular curve with a continuous angle.** A curve
+$z \colon \mathbb{R} \to \mathbb{C}$ with period $L > 0$ and a function
+$\alpha \colon \mathbb{R} \to \mathbb{R}$ form a simple closed regular curve with a continuous
+angle when $z$ is differentiable with continuous derivative, $L$-periodic and injective on
+$[0, L)$, $z'$ never vanishes, and $\alpha$ is a continuous angle of the velocity:
+$z'(t) = \lVert z'(t) \rVert e^{i \alpha(t)}$ for every $t$. -/
 structure IsSimpleClosedCurve (z : ℝ → ℂ) (L : ℝ) (α : ℝ → ℝ) : Prop where
-  /-- The period is positive. -/
+  /-- **Positive period.** The period $L$ is positive. -/
   pos : 0 < L
-  /-- The curve is differentiable. -/
+  /-- **Differentiability.** The curve is differentiable. -/
   diff : Differentiable ℝ z
-  /-- The derivative of the curve is continuous. -/
+  /-- **Continuous velocity.** The derivative of the curve is continuous. -/
   cont_deriv : Continuous (deriv z)
-  /-- The curve is `L`-periodic. -/
+  /-- **Periodicity.** The curve is $L$-periodic. -/
   periodic : Function.Periodic z L
-  /-- The curve is injective on `[0, L)`. -/
+  /-- **Simplicity.** The curve is injective on $[0, L)$. -/
   inj : InjOn z (Ico 0 L)
-  /-- The angle is continuous. -/
+  /-- **Continuous angle.** The angle $\alpha$ is continuous. -/
   cont : Continuous α
-  /-- The derivative never vanishes. -/
+  /-- **Regularity.** The derivative of the curve never vanishes. -/
   deriv_ne : ∀ t, deriv z t ≠ 0
-  /-- The angle is an angle of the velocity. -/
+  /-- **Angle of the velocity.** For every $t$, $z'(t) = \lVert z'(t) \rVert e^{i \alpha(t)}$. -/
   deriv_eq : ∀ t, deriv z t = ((‖deriv z t‖ : ℝ) : ℂ) * exp (α t * I)
 
 private theorem IsSimpleClosedCurve.deriv_ne_zero (h : IsSimpleClosedCurve z L α) (t : ℝ) :
@@ -570,10 +572,11 @@ private theorem IsSimpleClosedCurve.periodic_integrand (h : IsSimpleClosedCurve 
     Function.Periodic (fun t => deriv z t / (z t - p)) L := fun t => by
   simp only [h.periodic.deriv t, h.periodic t]
 
-/-- **The winding sweep off the curve.** Let `z` be a simple closed regular curve of period `L`
-with a continuous angle `α` of its velocity, and let `p` be a point that the curve never meets.
-Then the imaginary part of `∫₀^L z'(t) / (z(t) - p) dt`, the total change of the angle of
-`z t - p` over a period, is `(α L - α 0) / 2 + σ` with `σ = π` or `σ = -π`. -/
+/-- **The winding sweep off the curve.** Let $z$ be a simple closed regular curve of period $L$
+with a continuous angle $\alpha$ of its velocity, and let $p$ be a point that the curve never meets.
+Then the imaginary part of $\int_0^L z'(t) / (z(t) - p) \, dt$, the total change of the angle of
+$z(t) - p$ over a period, is $(\alpha(L) - \alpha(0)) / 2 + \sigma$ with $\sigma = \pi$ or
+$\sigma = -\pi$. -/
 theorem IsSimpleClosedCurve.sweep_eq (h : IsSimpleClosedCurve z L α) {p : ℂ} (hp : ∀ t, z t ≠ p) :
     ∃ σ : ℝ, (σ = π ∨ σ = -π) ∧
       (∫ t in (0 : ℝ)..L, deriv z t / (z t - p)).im = (α L - α 0) / 2 + σ := by
@@ -682,9 +685,10 @@ theorem IsSimpleClosedCurve.sweep_eq (h : IsSimpleClosedCurve z L α) {p : ℂ} 
   simp only [d] at hφv_diff ⊢
   linarith
 
-/-- **No winding far from the curve.** Let `z` be a simple closed regular curve of period `L`
-with a continuous angle `α` of its velocity, and let `p` satisfy `‖z t‖ < ‖p‖` for every `t`.
-Then the imaginary part of `∫₀^L z'(t) / (z(t) - p) dt` is `0`. -/
+/-- **No winding far from the curve.** Let $z$ be a simple closed regular curve of period $L$
+with a continuous angle $\alpha$ of its velocity, and let $p$ satisfy
+$\lvert z(t) \rvert < \lvert p \rvert$ for every $t$. Then the imaginary part of
+$\int_0^L z'(t) / (z(t) - p) \, dt$ is $0$. -/
 theorem IsSimpleClosedCurve.sweep_eq_zero_of_far (h : IsSimpleClosedCurve z L α) {p : ℂ}
     (hp : ∀ t, ‖z t‖ < ‖p‖) :
     (∫ t in (0 : ℝ)..L, deriv z t / (z t - p)).im = 0 := by
@@ -739,9 +743,10 @@ theorem IsSimpleClosedCurve.sweep_eq_zero_of_far (h : IsSimpleClosedCurve z L α
 
 end Proof
 
-/-- **Rotation index of a simple closed curve.** If `z : ℝ → ℂ` is a simple closed regular curve
-of period `L` with a continuous angle `α` of its velocity (`IsSimpleClosedCurve z L α`), then
-either `α (t + L) - α t = 2π` for every `t`, or `α (t + L) - α t = -2π` for every `t`. -/
+/-- **Rotation index of a simple closed curve.** If $z \colon \mathbb{R} \to \mathbb{C}$ is a simple
+closed regular curve of period $L$ with a continuous angle $\alpha$ of its velocity, then either
+$\alpha(t + L) - \alpha(t) = 2\pi$ for every $t$, or $\alpha(t + L) - \alpha(t) = -2\pi$ for every
+$t$. -/
 theorem angle_add_period_sub {z : ℝ → ℂ} {L : ℝ} {α : ℝ → ℝ} (hC : IsSimpleClosedCurve z L α) :
     (∀ t, α (t + L) - α t = 2 * π) ∨ (∀ t, α (t + L) - α t = -(2 * π)) := by
   -- a radius containing the curve

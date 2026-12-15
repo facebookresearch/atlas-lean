@@ -59,11 +59,14 @@ private theorem exists_contDiff_eq_sub_smul [CompleteSpace F] {f : ℝ → F} (h
       show a + 0 * (x - a) = a by ring, ha, sub_zero] at h
     exact h.symm
 
-/-- The quotient `Z t / sin t`, extended by `Z' t / cos t` where `sin t = 0`. -/
+/-- **Division by the sine.** For a curve $Z$ and $t \in \mathbb{R}$, the vector
+$Z(t) / \sin t$ when $\sin t \ne 0$, and $Z'(t) / \cos t$ when $\sin t = 0$. -/
 def divSin (Z : ℝ → F) (t : ℝ) : F :=
   if Real.sin t = 0 then (Real.cos t)⁻¹ • deriv Z t else (Real.sin t)⁻¹ • Z t
 
-/-- If `Z` vanishes where `sin` does, then `sin t • divSin Z t = Z t`. -/
+/-- **Multiplying back by the sine.** If $Z(t) = 0$ whenever $\sin t = 0$, then $\sin t$ times
+the quotient of $Z$ by the sine at $t$ (extended by $Z'(t) / \cos t$ where $\sin t = 0$) is
+$Z(t)$. -/
 theorem sin_smul_divSin {Z : ℝ → F} (h0 : ∀ t, Real.sin t = 0 → Z t = 0) (t : ℝ) :
     Real.sin t • divSin Z t = Z t := by
   unfold divSin
@@ -71,7 +74,9 @@ theorem sin_smul_divSin {Z : ℝ → F} (h0 : ∀ t, Real.sin t = 0 → Z t = 0)
   · rw [h, zero_smul, h0 t h]
   · rw [smul_smul, mul_inv_cancel₀ h, one_smul]
 
-/-- If `Z` is `C²` and vanishes where `sin` does, then `divSin Z` is `C¹`. -/
+/-- **Smoothness of the quotient by the sine.** If $Z$ is of class $C^2$ and $Z(t) = 0$ whenever
+$\sin t = 0$, then the quotient $Z(t) / \sin t$, extended by $Z'(t) / \cos t$ where $\sin t = 0$,
+is of class $C^1$. -/
 theorem contDiff_divSin [CompleteSpace F] {Z : ℝ → F} (hZ : ContDiff ℝ 2 Z)
     (h0 : ∀ t, Real.sin t = 0 → Z t = 0) : ContDiff ℝ 1 (divSin Z) := by
   rw [contDiff_iff_contDiffAt]
@@ -104,7 +109,9 @@ theorem contDiff_divSin [CompleteSpace F] {Z : ℝ → F} (hZ : ContDiff ℝ 2 Z
     exact ((Real.contDiff_sin.contDiffAt.inv ht).smul
       (hZ.contDiffAt.of_le (by norm_num))).congr_of_eventuallyEq heq
 
-/-- `divSin Z` vanishes nowhere when `Z t ≠ 0` off the zeros of `sin` and `Z' t ≠ 0` on them. -/
+/-- **The quotient by the sine vanishes nowhere.** If $Z(t) \ne 0$ whenever $\sin t \ne 0$ and
+$Z'(t) \ne 0$ whenever $\sin t = 0$, then the quotient $Z(t) / \sin t$, extended by
+$Z'(t) / \cos t$ where $\sin t = 0$, vanishes nowhere. -/
 theorem divSin_ne_zero {Z : ℝ → F} (h1 : ∀ t, Real.sin t ≠ 0 → Z t ≠ 0)
     (h2 : ∀ t, Real.sin t = 0 → deriv Z t ≠ 0) (t : ℝ) : divSin Z t ≠ 0 := by
   unfold divSin
@@ -112,7 +119,9 @@ theorem divSin_ne_zero {Z : ℝ → F} (h1 : ∀ t, Real.sin t ≠ 0 → Z t ≠
   · exact smul_ne_zero (inv_ne_zero (cos_ne_zero_of_sin_eq_zero h)) (h2 t h)
   · exact smul_ne_zero (inv_ne_zero h) (h1 t h)
 
-/-- `divSin Z` is even when `Z` is odd. -/
+/-- **The quotient of an odd curve by the sine is even.** If $Z(-t) = -Z(t)$ for every $t$, then
+the quotient $Z(t) / \sin t$, extended by $Z'(t) / \cos t$ where $\sin t = 0$, takes the same value
+at $-t$ and at $t$. -/
 theorem divSin_neg {Z : ℝ → F} (hodd : ∀ t, Z (-t) = -Z t) (t : ℝ) :
     divSin Z (-t) = divSin Z t := by
   simp only [divSin, Real.sin_neg, Real.cos_neg, neg_eq_zero, deriv_neg_of_odd hodd, hodd]
@@ -120,15 +129,17 @@ theorem divSin_neg {Z : ℝ → F} (hodd : ∀ t, Z (-t) = -Z t) (t : ℝ) :
   · rfl
   · rw [inv_neg, neg_smul_neg]
 
-/-- `divSin Z` is `2π`-periodic when `Z` is. -/
+/-- **Periodicity of the quotient by the sine.** If $Z$ is $2\pi$-periodic, so is the quotient
+$Z(t) / \sin t$, extended by $Z'(t) / \cos t$ where $\sin t = 0$. -/
 theorem divSin_periodic {Z : ℝ → F} (hper : Periodic Z period) : Periodic (divSin Z) period := by
   intro t
   have hd := hper.deriv t
   unfold divSin
   rw [hd, hper t, show period = 2 * π from rfl, Real.sin_add_two_pi, Real.cos_add_two_pi]
 
-/-- **Lifting through `exp`.** An even, `2π`-periodic, nowhere vanishing `C¹` curve `W` in `ℂ` is
-`exp ∘ L` for an even, `2π`-periodic `C¹` curve `L` in `ℂ`. -/
+/-- **Lifting through the exponential.** If $W \colon \mathbb{R} \to \mathbb{C}$ is of class $C^1$,
+vanishes nowhere, is even and $2\pi$-periodic, then $W = \exp \circ L$ for a curve
+$L \colon \mathbb{R} \to \mathbb{C}$ of class $C^1$ that is even and $2\pi$-periodic. -/
 theorem exists_log_lift {W : ℝ → ℂ} (hW : ContDiff ℝ 1 W) (hW0 : ∀ t, W t ≠ 0)
     (heven : ∀ t, W (-t) = W t) (hper : Periodic W period) :
     ∃ L : ℝ → ℂ, ContDiff ℝ 1 L ∧ (∀ t, Complex.exp (L t) = W t) ∧ (∀ t, L (-t) = L t) ∧

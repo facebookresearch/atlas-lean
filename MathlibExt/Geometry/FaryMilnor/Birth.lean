@@ -1045,8 +1045,9 @@ private theorem exists_hasThreeBumps (hr : IsSmoothKnot r)
 
 end Birth
 
-/-- If in every unit direction with nonconstant height a smooth knot has at least two strict local
-maxima of the height on a period, then on a nonempty open set of unit directions it has at least
+/-- **A third maximum.** If, for every unit vector $v$ for which the height
+$t \mapsto \langle v, r(t) \rangle$ of a smooth knot $r$ is nonconstant, that height has at least
+two strict local maxima in $[0, 2\pi)$, then on a nonempty open set of unit vectors it has at least
 three. -/
 theorem exists_isOpen_three_le_maxCount {r : ℝ → Space} (hr : IsSmoothKnot r)
     (h2 : ∀ v : Space, ‖v‖ = 1 → (∃ t, height r v t ≠ height r v 0) → 2 ≤ maxCount r v) :

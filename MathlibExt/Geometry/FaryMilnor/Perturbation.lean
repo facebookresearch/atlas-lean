@@ -99,10 +99,12 @@ private lemma exists_far_lower_bound {H : ℝ → ℝ → Space} (hH : IsC1KnotI
       simp only at this; linarith)
   exact ⟨d, hd0, fun s hs t ht t' ht' h1 h2 => hd (t, t', s) ⟨⟨⟨ht, ht', hs⟩, h1⟩, h2⟩⟩
 
-/-- **Stability of embedded closed curves under `C¹` perturbation.** For a `C¹` isotopy of closed
-curves `H` there is `δ > 0` such that every family `G` of `C¹`, `2π`-periodic curves with
-`‖G t s - H t s‖ < δ` and `‖∂ₜG t s - ∂ₜH t s‖ < δ` for all `t` and `s ∈ [0, 1]` consists, for
-`s ∈ [0, 1]`, of regular curves injective on `[0, 2π)`. -/
+/-- **Stability of embedded closed curves under small perturbations.** For an isotopy $H$ of
+closed curves of class $C^1$ there is $\delta > 0$ such that every family $G$ of continuously
+differentiable, $2\pi$-periodic curves $t \mapsto G(t, s)$, $s \in [0, 1]$, with
+$\lVert G(t, s) - H(t, s) \rVert < \delta$ and
+$\lVert \partial_t G(t, s) - \partial_t H(t, s) \rVert < \delta$ for all $t$ and all
+$s \in [0, 1]$, consists of regular curves that are injective on $[0, 2\pi)$. -/
 theorem IsC1KnotIsotopy.exists_stable {H : ℝ → ℝ → Space} (hH : IsC1KnotIsotopy H) :
     ∃ δ > 0, ∀ G : ℝ → ℝ → Space,
       (∀ s ∈ Icc (0 : ℝ) 1, ContDiff ℝ 1 (fun t => G t s)) →

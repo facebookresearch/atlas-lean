@@ -252,8 +252,9 @@ private lemma isCosLike_affine {r : ℝ → Space} {e : Space} {t₁ t₂ : ℝ}
 end Reparam
 
 open Reparam in
-/-- A Morse unimodal curve in the unit direction `e` is `C¹`-isotopic to a curve in height normal
-form for `e`. -/
+/-- **Normalizing the height.** A Morse unimodal curve in the unit direction $e$ is isotopic,
+through closed curves of class $C^1$, to a curve in height normal form for $e$, whose height is
+$\theta \mapsto -\cos \theta$. -/
 theorem IsMorseUnimodal.exists_isHeightNormalForm {r : ℝ → Space} {e : Space} {t₁ t₂ : ℝ}
     (h : IsMorseUnimodal r e t₁ t₂) :
     ∃ ρ : ℝ → Space, IsHeightNormalForm ρ e ∧ C1Isotopic r ρ := by
