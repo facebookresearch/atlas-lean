@@ -23,23 +23,13 @@ Then $I^{[1/q]}$ is generated over $R$ by the **$a_{ij}$**, not by their $q$th p
 - [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
-- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md), for the coordinate functionals of the chosen finite free basis.
-- Faithful flatness of the Frobenius map of $R$.
-- Independence of the resulting ideal from the chosen basis and generating family.
+- [Evaluation of the dual basis](../../../../LinearAlgebra/linear-maps-and-duality/dual-bases-of-perfect-pairings/dual-basis-apply.md)
 
 ## Expansion
 
-Proof inputs:
-
-- The iterated Frobenius membership test: for every ideal $J$ of $R$, every $u\in R$ and every integer $e\geq1$,
-
-$$
-u^{p^e}\in J^{[p^e]}\quad\Longleftrightarrow\quad u\in J.
-$$
-
-  It is the iteration of [the prime-exponent membership test](prime-frobenius-membership.md) using, for every integer $r\geq1$, the identity $(J^{[p^r]})^{[p]}=J^{[p^{r+1}]}$ from [Generators and iteration of Frobenius powers](generators-and-iteration.md).
-
-[Coefficient powers in a containing Frobenius power](coefficient-powers.md) gives $a_{ij}^q\in J^{[q]}$; the iterated test then gives $a_{ij}\in J$.
+- Prove that the Frobenius map of $R$ is faithfully flat.
+- Prove that, when the Frobenius map of $R$ is faithfully flat, for every [ideal](../../ideal.md) $J$ of $R$, every $u\in R$ and every integer $e\geq1$, $u^{p^e}\in J^{[p^e]}$ if and only if $u\in J$.
+- Prove that the resulting ideal does not depend on the chosen basis or generating family.
 
 ## Related results
 
