@@ -50,9 +50,10 @@ of the kernel.
 
 ## Depends on
 
-- [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md)
+- [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md), for $u$,
+  $u^0$, $\mathcal{M}$ and the finite part $\widehat{\mathcal{M}}$
 - [Néron model of an abelian variety](../../neron-model.md)
-- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
 - [Smooth morphisms of schemes](../../../schemes-and-morphisms/smooth-morphisms/smooth-morphism-of-schemes.md)
 - [Group schemes over a base](../../flatness-and-etaleness-criteria-steps/group-schemes-over-a-base.md)
 - [Flat morphisms of schemes](../../../schemes-and-morphisms/flat-morphism-of-schemes.md)
