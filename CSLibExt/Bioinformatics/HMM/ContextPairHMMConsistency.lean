@@ -58,8 +58,8 @@ The source omits its proofs and refers them to Arribas-Gil, Gassiat and Matias (
 * A. Arribas-Gil and C. Matias, *A context dependent pair hidden Markov model for statistical
   alignment*, arXiv:1107.2798 (2011), Sections 2 and 3.
 * A. Arribas-Gil, E. Gassiat and C. Matias, *Parameter estimation in pair-hidden Markov
-  models*, Scand. J. Statist. 33 (2006), 651–671; arXiv:math/0509280v2, Section 3; the page
-  numbers above are those of the arXiv version.
+  models*, Scand. J. Statist. 33 (2006), 651–671; arXiv:math/0509280v2, Sections 3 and 4; the
+  page numbers above are those of the arXiv version.
 -/
 
 @[expose] public section
