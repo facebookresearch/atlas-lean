@@ -24,8 +24,6 @@ $K \cong \omega_A^\bullet[n]$ in the [derived category](../../../../CategoryTheo
 ## Proof depends on
 
 - [Two dualizing complexes differ by an invertible derived object](dualizing-complexes-differ-by-invertible-object.md)
-- Stacks Tag 0A7L: derived Hom from the residue field into a dualizing complex is a shift of the residue field.
-- Stacks Tag 0FNT: the characterization of invertible objects of the derived category, applied over a local ring.
 
 ## Sources
 

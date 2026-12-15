@@ -29,11 +29,6 @@ Under these equivalent conditions, $A[0]$ is a
 ## Proof depends on
 
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
-- Rings with a dualizing complex are universally catenary of finite dimension (Stacks, Tag 0A80).
-- Gorenstein rings and invertible dualizing complexes (Stacks, Tag 0DW9).
-- Injective amplitude via Ext (Stacks, Tag 0A5T).
-- Base change for derived Hom (Stacks, Tag 0A6A).
-- Degree bounds for Ext into a normalized dualizing complex (Stacks, Tag 0A7U).
 
 ## Sources
 

@@ -27,10 +27,6 @@ The following are equivalent:
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Cohen–Macaulay local ring](../../depth-and-regular-sequences/cohen-macaulay-local-ring.md)
 
-## Proof depends on
-
-- Cohen–Macaulay modules over a Noetherian local ring with normalized dualizing complex (Stacks, Tag 0B5A).
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 47.20 (Cohen-Macaulay rings), Lemma 47.20.2, <https://stacks.math.columbia.edu/tag/0AWS>.

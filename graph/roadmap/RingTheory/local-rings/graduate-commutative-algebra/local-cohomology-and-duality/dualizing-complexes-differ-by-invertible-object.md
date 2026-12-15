@@ -22,12 +22,6 @@ $\omega_A^\bullet \otimes_A^{\mathbf L} L$.
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 
-## Proof depends on
-
-- Duality on $D_{Coh}(A)$ (Stacks, Tag 0A7C).
-- Equivalences of $D^b_{Coh}(A)$ come from invertible objects (Stacks, Tag 0A7E).
-- The evaluation isomorphism for derived Hom (Stacks, Tag 0A69).
-
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 47.15 (Dualizing complexes), Lemma 47.15.5, <https://stacks.math.columbia.edu/tag/0A7F>.
