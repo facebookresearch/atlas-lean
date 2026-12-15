@@ -6,10 +6,13 @@ $$E[W]\ge\Delta F.$$
 
 ## Depends on
 
-- [Jarzynski equality for the isolated system](../../../Biology/not-yet-classified/jarzynski-equality/jarzynski.md)
+- [Hypotheses](../../../Biology/not-yet-classified/jarzynski-equality/hypotheses.md)
+- [Partition Function](../../../Biology/not-yet-classified/jarzynski-equality/partition-function.md)
+- [Work](../../../Biology/not-yet-classified/jarzynski-equality/work.md)
 
 ## Proof depends on
 
+- [Jarzynski equality for the isolated system](../../../Biology/not-yet-classified/jarzynski-equality/jarzynski.md)
 - [Jensen's inequality](../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
 
 ## Sources
