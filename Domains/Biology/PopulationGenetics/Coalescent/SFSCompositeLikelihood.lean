@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Domains.Biology.PopulationGenetics.Coalescent.Mutation
 public import Domains.Biology.PopulationGenetics.Coalescent.SFSFolded
 public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -150,18 +151,18 @@ theorem poissonMixture_zero {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 /-- **Class-resolved mutation counts of a site.** For a genealogy law `P`, measurable class
 lengths `t ω i ≥ 0` and a mutation rate `μ ≥ 0` per unit branch length, the law of the count
 vector `N : ι → ℕ` of one site, where `N i` is the number of its mutations on the branches of
-class `i`: given the genealogy `ω` the counts are independent Poisson with means `μ * t ω i`, and
-the law mixes them over `P`. The vector `0` records a site with no mutation, and `Pi.single i 1`
-a site with exactly one mutation, on a branch of class `i`.
+class `i`: given the genealogy `ω` the counts are independent Poisson with means `μ * t ω i`
+(`branchMutationKernel`, with each class taken as one branch class), and the law mixes them
+over `P`. The vector `0` records a site with no mutation, and `Pi.single i 1` a site with
+exactly one mutation, on a branch of class `i`.
 
 Source: [L. Excoffier, I. Dupanloup, E. Huerta-Sánchez, V. C. Sousa and M. Foll, *Robust
 Demographic Inference from Genomic and SNP Data* (Methods, "Composite likelihoods",
 p. 10)][excoffier2013robust], which takes the mutations on the tree to be Poisson at rate `μ`;
-resolving the counts by class is original to this formalization. -/
+the source does not resolve the counts by class. -/
 def siteCountLaw {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι] (P : Measure Ω)
     (t : Ω → ι → ℝ≥0) (ht : Measurable t) (μ : ℝ≥0) : Measure (ι → ℕ) :=
-  (ProbabilityTheory.piPoissonKernel ι).comap (fun ω i => μ * t ω i)
-    (Measurable.of_eval fun i => (ht.eval (a := i)).const_mul μ) ∘ₘ P
+  MathlibExt.Biology.PopulationGenetics.Coalescent.branchMutationKernel μ t ht ∘ₘ P
 
 /-- Uniform mean of `exp (-(μ * T k))` over a nonempty finite batch. For nonnegative `μ` and
 nonnegative tree lengths `T k`, it is the empirical Poisson no-mutation probability. The real
