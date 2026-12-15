@@ -33,5 +33,5 @@ Proof: since $x$ solves every equation, $x_{k+1} - x$ is orthogonal to $x_{k+1} 
 
 ## Sources
 
-- T. Strohmer and R. Vershynin, A randomized Kaczmarz algorithm with exponential convergence, *J. Fourier Anal. Appl.* 15 (2009), 262–278, <https://doi.org/10.1007/s00041-008-9030-4>; preprint arXiv:math/0702226v1 (2007), Section 1 (the condition numbers $k(A)$ and $\kappa(A) = \|A\|_F\|A^{-1}\|_2$ with the left inverse, and (3)), Section 2, Algorithm 1, Theorem 2, (5), and its proof (6)–(9), and Section 3.2 (the upper estimate is attained). <https://arxiv.org/abs/math/0702226>
+- T. Strohmer and R. Vershynin, A randomized Kaczmarz algorithm with exponential convergence, *J. Fourier Anal. Appl.* 15 (2009), 262–278, DOI 10.1007/s00041-008-9030-4; preprint arXiv:math/0702226v1 (2007), Section 1 (the condition numbers $k(A)$ and $\kappa(A) = \|A\|_F\|A^{-1}\|_2$ with the left inverse, and (3)), Section 2, Algorithm 1, Theorem 2, (5), and its proof (6)–(9), and Section 3.2 (the upper estimate is attained).
 - R. Barrett et al., *Templates for the Solution of Linear Systems: Building Blocks for Iterative Methods*, second edition, SIAM, 1994, Section 5.6, Row Projection Methods. <https://www.netlib.org/templates/templates.pdf>

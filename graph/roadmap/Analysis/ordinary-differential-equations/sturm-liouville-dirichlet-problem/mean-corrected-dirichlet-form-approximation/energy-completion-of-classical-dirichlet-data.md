@@ -1,9 +1,10 @@
 # Energy completion of classical Dirichlet data
 
-Complete $D_0=\{f\in C^2[0,\pi]:f(0)=f(\pi)=0\}$ in $\|f\|_A=(\|f'\|_2^2+\|f\|_2^2)^{1/2}$. Under its identification by spatial $L^2$ limits, this completion is $H^1_0(0,\pi)$: it consists of the $L^2$ classes that admit an absolutely continuous representative on $[0,\pi]$ with square-integrable derivative and both endpoint values zero. This is the form completion; it is not the completion in the graph norm of the second derivative.
+Complete $D_0=\{f\in C^2[0,\pi]:f(0)=f(\pi)=0\}$ in $\|f\|_A=(\|f'\|_2^2+\|f\|_2^2)^{1/2}$. Under its identification by spatial $L^2$ limits, this completion is $H^1_0(0,\pi)$: it consists of the $L^2$ classes that admit an absolutely continuous representative on $[0,\pi]$ with square-integrable derivative and both endpoint values zero.
 
 ## Depends on
 
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Absolutely continuous function on an interval](../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
 - [Dirichlet energy norm on classical interval data](dirichlet-energy-norm-on-classical-interval-data.md)

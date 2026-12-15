@@ -24,7 +24,7 @@ namespace MathlibExtTest.Topology.Covering.NumberOfSheets
 
 variable {E X : Type*} [TopologicalSpace E] [TopologicalSpace X] {p : E → X}
 
--- Over a connected base, a finite fiber forces every fiber to have the same finite size.
+-- Over a preconnected base, all fibers have the same number of points (as Nat.card).
 example [PreconnectedSpace X] (hp : IsCoveringMap p) (x y : X) :
     Nat.card (p ⁻¹' {x}) = Nat.card (p ⁻¹' {y}) := by
   simp only [Nat.card, hp.cardinalMk_fiber_eq x y]
@@ -42,6 +42,12 @@ example [SimplyConnectedSpace E] (hp : IsCoveringMap p) {x : X} (e : p ⁻¹' {x
   have : Subsingleton H := (Set.subsingleton_coe _).mpr (MonoidHom.subsingleton_coe_range _)
   rw [hp.natCard_fiber_eq_index e]
   exact (congrArg Subgroup.index (Subgroup.eq_bot_of_subsingleton H)).trans Subgroup.index_bot
+
+-- The bijection sends the coset of a loop class to its monodromy at `e`.
+example [PathConnectedSpace E] (hp : IsCoveringMap p) {x : X} (e : p ⁻¹' {x})
+    (γ : FundamentalGroup X x) :
+    hp.quotientRangeEquivFiber e (QuotientGroup.mk γ) = hp.monodromy γ.asHom e :=
+  hp.quotientRangeEquivFiber_mk e γ
 
 -- A homeomorphism from a path-connected space is one-sheeted, so it is onto on `π₁`.
 example [PathConnectedSpace E] (h : E ≃ₜ X) {x : X} (e : h ⁻¹' {x}) :
