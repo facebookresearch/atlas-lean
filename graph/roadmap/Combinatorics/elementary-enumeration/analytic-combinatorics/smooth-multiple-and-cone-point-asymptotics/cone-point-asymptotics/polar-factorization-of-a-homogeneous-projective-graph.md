@@ -1,14 +1,14 @@
 # Polar factorization of a homogeneous projective graph
 
-Let $d\ge1$, and let $\eta:\mathbb{R}^d\setminus\{0\}\to\mathbb{R}^d$ be continuously differentiable and positively homogeneous of degree one. Let $S$ be a compact subset of the unit sphere that is a finite union of oriented, continuously differentiable $(d-1)$-dimensional pieces, and define
+Let $d\ge1$, and let $\eta:\mathbb{R}^d\setminus\{0\}\to\mathbb{R}^d$ be smooth and positively homogeneous of degree one. Let $S^{d-1}$ be the unit sphere with its outward boundary orientation, and define
 
 $$
 \Phi(t,\omega)=\eta(t\omega)+it\omega
 =t\bigl(\eta(\omega)+i\omega\bigr),
-\qquad t>0,\quad \omega\in S.
+\qquad t>0,\quad \omega\in S^{d-1}.
 $$
 
-**Lemma.** There is a continuous complex-valued $(d-1)$-form $\sigma$ on the smooth pieces of $S$ such that
+**Lemma.** There is a continuous complex-valued $(d-1)$-form $\sigma$ on $S^{d-1}$ such that
 
 $$
 \Phi^*\!\left(dz_1\wedge\cdots\wedge dz_d\right)
@@ -16,7 +16,7 @@ $$
 t^{d-1}\,dt\wedge\sigma(\omega).
 $$
 
-In particular, the total variation of $\sigma$ on $S$ is finite.
+In particular, the total variation of $\sigma$ on $S^{d-1}$ is finite.
 
 ## Depends on
 
