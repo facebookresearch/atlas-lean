@@ -4,8 +4,6 @@ This node is still to be broken down. It covers the cup products on the cohomolo
 [Tate cohomology](tate-cohomology-and-the-herbrand-quotient/tate-cohomology.md) of a finite group that Tate's theorem uses. Let $G$ be a group and $M, N$
 $G$-modules, with $G$ acting diagonally on $M \otimes N$.
 
-## Remarks
-
 - **Cup products.** There are unique bi-additive pairings $H^r(G, M) \times H^s(G, N) \to H^{r+s}(G, M \otimes N)$ for $r, s \ge 0$,
   natural in $M$ and $N$, given in degree $0$ by $M^G \otimes N^G \to (M \otimes N)^G$, $m \otimes n \mapsto m \otimes n$, and compatible
   with connecting homomorphisms in the following sense. If $0 \to M' \to M \to M'' \to 0$ is exact and stays exact after

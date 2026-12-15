@@ -15,21 +15,14 @@ bi-additive pairings $(m, n) \mapsto m \cup n$, defined for all $G$-modules $M, 
 
 Here $\delta$ denotes the connecting homomorphisms of the cohomology sequences.
 
-Milne's printed proof is a sketch. Uniqueness follows by dimension shifting: the embedding of a module into its
-coinduced module [splits over the integers](coinduced-embedding-splits-over-the-integers.md), so it stays exact
-after tensoring with any $G$-module, and conditions 2–4 then determine the pairings in each degree from those of
-lower degree, as for [natural endomorphisms](../group-homology-and-cohomology/map-eq-map-of-naturality.md).
-Existence is the verification that the pairing given by the cochain formula has properties 1–4.
-
-## Remarks
-
-See also on main: [Cup products for profinite groups](../profinite-group-cohomology/discrete-coefficients/cup-products.md).
-
 ## Expansion
 
-Milne omits the verification that the cochain pairing satisfies conditions 1–4 and the details of the
-dimension-shifting argument for uniqueness; he says that writing them out takes several pages but is not
-difficult. A good expansion supplies them, or a source that prints them.
+For the pairing given by the cochain formula, conditions 1, 3 and 4 are proved in Lean on main (the last three
+pages under Proof depends on); those results are stated over a commutative ring $k$ and are used here at
+$k = \mathbb{Z}$. Milne omits the remaining verification and the details of the dimension-shifting argument for
+uniqueness; he says that writing them out takes several pages but is not difficult. A good expansion supplies
+condition 2, that for $r = s = 0$, with $H^0(G, -)$ identified with invariants, the cochain pairing is
+$m \otimes n \mapsto m \otimes n$, and the details of the uniqueness argument, or a source that prints them.
 
 ## Depends on
 
@@ -40,6 +33,9 @@ difficult. A good expansion supplies them, or a source that prints them.
 
 - [The coinduced embedding splits over the integers](coinduced-embedding-splits-over-the-integers.md), for the exactness after tensoring used in the dimension shifting
 - [Dimension shifting for natural endomorphisms](../group-homology-and-cohomology/map-eq-map-of-naturality.md), for the dimension-shifting pattern
+- [Cup naturality](../../not-yet-classified/cup-product-naturality/cup-naturality.md), for condition 1
+- [Cup delta left](../../not-yet-classified/cup-product-connector/cup-delta-left.md), for condition 3
+- [Cup delta right](../../not-yet-classified/cup-product-connector/cup-delta-right.md), for condition 4
 
 ## Sources
 
