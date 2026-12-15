@@ -27,21 +27,41 @@ mirabolic subgroup $P_n$ of matrices with last row $(0, \dots, 0, 1)$, which the
 
 ## Expansion
 
-A good expansion has definition pages for the functors and for derivatives, and statement pages
-for the exactness and adjunctions, the Gelfand–Kazhdan theorem on derivatives, the Leibniz rule,
-the derivatives of $\langle \Delta \rangle$, the irreducibility of highest derivatives and the
-Gelfand–Kazhdan theorem on invariant distributions, each citing the sources below with locators.
-
-A good expansion also writes out these steps of its own proof:
-
-- the application of Bernstein and Zelevinsky's Theorem 5.2 in the mirabolic situations of their Proposition 4.13 (proved in their §7), which gives the filtration of the derivatives of a product by products of derivatives (their Lemma 4.5, proved in 4.14 (c)), and Corollary 4.6 in the Grothendieck group, for the Leibniz rule.
-- Bernstein's $P$-invariant distributions, by the method of invariant distributions.
+- Prove that the [functors](../../../CategoryTheory/categories-and-functors/functor.md) $\Psi^-$, $\Psi^+$, $\Phi^-$ and $\Phi^+$ are exact (Bernstein and Zelevinsky, 1977, §3.2, Proposition 3.2 (a)).
+- Prove that $\Psi^-$ is left [adjoint](../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md) to $\Psi^+$ (Bernstein and Zelevinsky, 1977, §3.2, Proposition 3.2 (b)).
+- Prove that $\Phi^+$ is left adjoint to $\Phi^-$ (Bernstein and Zelevinsky, 1977, §3.2, Proposition 3.2 (b)).
+- Prove that every $\tau$ in $\mathrm{Alg}\, P_n$ has a natural filtration $0 \subseteq \tau_n \subseteq \dots \subseteq \tau_1 = \tau$ with $\tau_k = (\Phi^+)^{k-1}(\Phi^-)^{k-1}(\tau)$ and $\tau_k / \tau_{k+1} \cong (\Phi^+)^{k-1} \Psi^+(\tau^{(k)})$ for $1 \le k \le n$, where $\tau_{n+1} = 0$ (Bernstein and Zelevinsky, 1977, §3.5).
+- Prove that if $\pi$ in $\mathrm{Alg}\, G_n$ is quasicuspidal, then $\pi^{(k)} = 0$ for $0 < k < n$ (used without proof in Bernstein and Zelevinsky, 1977, §4.4, Theorem 4.4, citing Bernstein and Zelevinsky, 1976, Chapter III).
+- Prove that if $\pi$ in $\mathrm{Alg}\, G_n$ is cuspidal and irreducible, then $\pi^{(n)}$ is one-dimensional (used without proof in Bernstein and Zelevinsky, 1977, §4.4, Theorem 4.4, citing Bernstein and Zelevinsky, 1976, Chapter III).
+- Define, for $\rho$ in $\mathrm{Alg}\, G_n$ and $\sigma$ in $\mathrm{Alg}\, G_m$, the product $\rho \times \sigma$ in $\mathrm{Alg}\, G_{n+m}$ as the normalized parabolic induction $i_{U,1}(\rho \otimes \sigma)$, where $M = G_n \times G_m$ is the [subgroup](../../../GroupTheory/group-basics/subgroup.md) of block-diagonal matrices and $U$ is the subgroup of matrices that differ from the identity only in the upper right $n \times m$ block (Bernstein and Zelevinsky, 1977, §4.1).
+- Define, for $k \ge 0$, $m \ge 1$, $n = k + m$, $\rho$ in $\mathrm{Alg}\, G_k$ and $\tau$ in $\mathrm{Alg}\, P_m$, the product $\rho \times \tau$ in $\mathrm{Alg}\, P_n$ as the [compact induction](bernstein-zelevinsky-psi-functors.md) $i_{U,1}(\rho \otimes \tau)$, where $G_k \times P_m$ is embedded in $P_n$ block-diagonally, with $G_k$ in the upper left $k \times k$ block and $P_m$ in the lower right $m \times m$ block, and $U$ is the subgroup of matrices that differ from the identity only in the upper right $k \times m$ block (Bernstein and Zelevinsky, 1977, §4.12, case (II)).
+- Define, for $k \ge 0$, $m \ge 1$, $n = k + m$, $\tau$ in $\mathrm{Alg}\, P_m$ and $\sigma$ in $\mathrm{Alg}\, G_k$, the product $\tau \times \sigma$ in $\mathrm{Alg}\, P_n$ as the [compact induction](bernstein-zelevinsky-psi-functors.md) $i_{U,1}(\varepsilon \cdot (\tau \otimes \sigma))$ with $\varepsilon(p, g) = |\det g|^{-1/2}$, where $P_m$ is embedded in $P_n$ on the coordinates $1, \dots, m-1$ and $n$, $G_k$ is embedded on the coordinates $m, \dots, n-1$, and $U$ is the subgroup of matrices that differ from the identity only in rows $1, \dots, m-1$ and columns $m, \dots, n-1$ (Bernstein and Zelevinsky, 1977, §4.12, case (III)).
+- Prove that for $\rho$ in $\mathrm{Alg}\, G_n$ and $\sigma$ in $\mathrm{Alg}\, G_m$ there is a functorial exact sequence $0 \to (\rho|_{P_n}) \times \sigma \to (\rho \times \sigma)|_{P_{n+m}} \to \rho \times (\sigma|_{P_m}) \to 0$ (Bernstein and Zelevinsky, 1977, §4.13, Proposition 4.13 (a)).
+- Prove that for $\rho$ in $\mathrm{Alg}\, G_n$, $\tau$ in $\mathrm{Alg}\, P_m$ and $Q$ one of $\Psi^-$, $\Psi^+$, $\Phi^-$, $\Phi^+$, there is a functorial isomorphism $\rho \times Q(\tau) \cong Q(\rho \times \tau)$ (Bernstein and Zelevinsky, 1977, §4.13, Proposition 4.13 (b)).
+- Prove that for $\rho$ in $\mathrm{Alg}\, G_n$, $\sigma$ in $\mathrm{Alg}\, G_m$ and each $k$, the derivative $(\rho \times \sigma)^{(k)}$ has a finite filtration whose successive quotients are the representations $\rho^{(i)} \times \sigma^{(k-i)}$ for $i = 0, 1, \dots, k$, where $\rho^{(i)} = 0$ for $i > n$ and $\sigma^{(j)} = 0$ for $j > m$ (Bernstein and Zelevinsky, 1977, §4.5, Lemma 4.5).
+- Prove that, with $R$ the Grothendieck ring of finite-length representations of the groups $G_n$, $n \ge 0$, under the product $\times$, and $\mathscr{D}$ the additive map with $\mathscr{D}\pi = \pi^{(0)} + \pi^{(1)} + \dots + \pi^{(n)}$ for $\pi$ of finite length in $\mathrm{Alg}\, G_n$, one has $\mathscr{D}(\rho_1 \times \dots \times \rho_r) = \mathscr{D}\rho_1 \times \dots \times \mathscr{D}\rho_r$ in $R$ (Bernstein and Zelevinsky, 1977, §4.6, Corollary 4.6).
+- Define, for an irreducible cuspidal representation $\rho$ of some $G_d$, $\nu = |\det|$ and an integer $k \ge 0$, the segment $[\rho, \nu^k \rho] = \{\rho, \nu\rho, \dots, \nu^k\rho\}$ (Zelevinsky, 1980, Introduction).
+- Define, for a segment $\Delta = [\rho, \nu^k \rho]$, its truncation $\Delta^- = [\rho, \nu^{k-1}\rho]$, which is empty when $k = 0$ (Zelevinsky, 1980, §3.5).
+- Define, for a segment $\Delta = [\rho, \nu^k \rho]$, the representation $\langle \Delta \rangle$ as the unique irreducible subrepresentation of $\rho \times \nu\rho \times \dots \times \nu^k\rho$ (Zelevinsky, 1980, Introduction and §3.1).
+- Define $\langle \emptyset \rangle$, for the empty segment, as the trivial representation of $G_0$ (Zelevinsky, 1980, §3.5).
+- Prove that for every segment $\Delta$ exactly one derivative $\langle \Delta \rangle^{(k)}$ with $k > 0$ is nonzero (Zelevinsky, 1980, §3.5, Theorem 3.5).
+- Prove that for every segment $\Delta$ the nonzero derivative $\langle \Delta \rangle^{(k)}$ with $k > 0$ is isomorphic to $\langle \Delta^- \rangle$ (Zelevinsky, 1980, §3.5, Theorem 3.5).
+- Prove that the highest derivative of every irreducible representation of $G_n$ is irreducible (Zelevinsky, 1980, §8.1, Theorem 8.1).
+- Prove that for every irreducible representation $\pi$ of $G_n$, the representation $g \mapsto \pi(s_n\, {}^t g^{-1} s_n^{-1})$, where $(s_n)_{ij} = (-1)^i \delta_{i, n+1-j}$, is isomorphic to the contragredient $\tilde\pi$ (used without proof in Zelevinsky, 1980, §1.9, proof of Theorem 1.9, Lemma (b), citing Gelfand and Kazhdan).
+- Prove that every distribution on $G_n$ that is invariant under conjugation by the subgroup of $G_n$ fixing a nonzero vector of $F^n$ is invariant under conjugation by $G_n$ (used without proof in Aizenbud, Gourevitch, Rallis and Schiffmann, *Multiplicity one theorems*, arXiv:0709.4215v1, 2007, Introduction, citing Bernstein, 1984, Theorem B).
 
 ## Depends on
 
 - [Smooth and admissible representations of p-adic groups](../representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md)
 - [Parabolic induction and Jacquet functors](../representations-of-p-adic-reductive-groups/parabolic-induction-and-jacquet-functors.md)
 - [Cuspidal representations and Jacquet's embedding theorem](../representations-of-p-adic-reductive-groups/cuspidal-representations-and-jacquet-embedding.md), for quasicuspidal representations
+- [Mirabolic subgroup of GLₙ](mirabolic-subgroup-of-gl-n.md)
+- [The Bernstein–Zelevinsky functors Ψ⁻ and Ψ⁺](bernstein-zelevinsky-psi-functors.md)
+- [The Bernstein–Zelevinsky functors Φ⁻ and Φ⁺](bernstein-zelevinsky-phi-functors.md)
+- [Bernstein–Zelevinsky derivatives of representations of Gₙ and Pₙ](derivatives-of-representations-of-gn-and-pn.md)
+- [Subgroup](../../../GroupTheory/group-basics/subgroup.md)
+- [Functor](../../../CategoryTheory/categories-and-functors/functor.md)
+- [Adjunction between functors](../../../CategoryTheory/adjunctions-and-kan-extensions/adjunction.md)
 
 ## Proof depends on
 
