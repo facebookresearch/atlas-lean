@@ -24,6 +24,7 @@ open scoped ENNReal
 
 variable {J : Type*} [Fintype J] [DecidableEq J]
 
+omit [DecidableEq J] in
 private theorem mem_varietiesOf_self (quality : J → ℝ) (j : J) :
     j ∈ varietiesOf quality (quality j) := by
   simp [varietiesOf]
@@ -53,6 +54,7 @@ private theorem sum_qualityShare [Nonempty J] (quality : J → ℝ) (θ : ℝ �
     exact Finset.sum_pos (fun _ _ ↦ Real.exp_pos _) ⟨j, mem_varietiesOf_self quality j⟩
   · exact Finset.univ_nonempty.image quality
 
+omit [Fintype J] [DecidableEq J] in
 private theorem choiceProbability_le_one (μ : Measure (J → ℝ)) [IsProbabilityMeasure μ]
     (quality : J → ℝ) (p : J → ℝ) (y : ℝ) (j : J) :
     choiceProbability μ quality p y j ≤ 1 :=
@@ -75,21 +77,24 @@ private theorem varietyShare_of_unique [Unique J] (quality : J → ℝ) (θ : �
     rwa [hQ, Finset.sum_singleton] at this
   rw [varietyShare, hw, hq, one_mul]
 
+omit [Fintype J] [DecidableEq J] in
 private theorem choiceProbability_of_unique [Unique J] (μ : Measure (J → ℝ))
     [IsProbabilityMeasure μ] (quality : J → ℝ) (p : J → ℝ) (y : ℝ) (j : J) :
     choiceProbability μ quality p y j = 1 := by
   have hset : {ε : J → ℝ | ∀ l ≠ j, utility (y - p l) (quality l) (ε l) <
       utility (y - p j) (quality j) (ε j)} = Set.univ := by
     ext ε
-    simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
+    simp only [Set.mem_ofPred_eq, Set.mem_univ, iff_true]
     intro l hl
     exact absurd (Subsingleton.elim l j) hl
   rw [choiceProbability, hset, measure_univ]
 
+omit [DecidableEq J] in
 private theorem gevCDF_pos (quality : J → ℝ) (θ : ℝ → ℝ) (ε : J → ℝ) :
     0 < gevCDF quality θ ε :=
   Real.exp_pos _
 
+omit [DecidableEq J] in
 private theorem gevCDF_le_one (quality : J → ℝ) (θ : ℝ → ℝ) (ε : J → ℝ) :
     gevCDF quality θ ε ≤ 1 := by
   rw [gevCDF, Real.exp_le_one_iff, neg_nonpos]
