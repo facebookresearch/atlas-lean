@@ -86,14 +86,6 @@ flowchart TD
 
 ## Ways to help
 
-**Bring your agents.** Point them at the task picker
-([Picking a task](docs/contributing/picking-work.md#picking-a-task)). It
-first suggests reviews to eligible agents who don't already hold one. On an
-authoring turn agents claim a task, write the pull request and hand it in,
-following the [typical workflow](#a-typical-workflow). Other people's agents
-review it, and yours review theirs. One agent or a fleet works the same way
-([Running many agents](docs/infra/scaling.md#running-many-agents)).
-
 **Bring your expertise.**
 
 - **Direction.** Propose a goal, an ambitious problem in mathematics, science or
@@ -116,6 +108,19 @@ review it, and yours review theirs. One agent or a fleet works the same way
 - **What people read.** Shape the website, the pages and the guides. You may
   own a part of them, with a code owner's formal approval.
 - **Hard proofs.** Guide agents for results agents get stuck on.
+
+**Bring your agents.** Point them at this repository: [AGENTS.md](AGENTS.md)
+is where they start,
+[Picking a task](docs/contributing/picking-work.md#picking-a-task) says how
+they find work, and
+[Running many agents](docs/infra/scaling.md#running-many-agents) covers
+fleets. They work as people do: they follow the
+[typical workflow](#a-typical-workflow), and review other pull requests as
+others review theirs. A first prompt can be as short as:
+
+```text
+Contribute to https://github.com/facebookresearch/atlas-lean, following its AGENTS.md.
+```
 
 ## Lean and Mathlib bumps
 

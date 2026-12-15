@@ -44,7 +44,8 @@ broken, on what the change touches:
 - a changed path with a `..`, `.` or empty part, or an absolute one, which a crafted tree may hold and no checkout
   writes: the check reads nothing of it.
 
-Warnings: a page or folder the change adds that its folder page does not list; a folder the change adds whose name is
+Warnings: a page or folder the change adds that its folder page does not list (a part of a folder split into parts is
+listed by the heading that links it, as the sync writes one); a folder the change adds whose name is
 longer than the 48 characters of a title's slug or holds a character that is not ASCII, or that is its title's slug
 but for generate_wiki.slugify's cut at 48 characters or the letters that are not ASCII, which slugify drops, so that
 the tools would name the topic otherwise (slugify is mirrored, not imported: nothing of folder layout is); a card the
@@ -67,9 +68,9 @@ all, up to 1,000 of each kind, as JSON (schema `atlas-check-pages/v1`). It exits
 otherwise, and 2 when it cannot run, as on a revision Git cannot read or a step that fails; every path and text it
 prints or reports has its control characters and bytes that are not UTF-8 escaped.
 
-It reads the rows with this checkout's tools and the site's Markdown with this checkout's website/mkdocs.yml, as the
-graph-sync check does. Run it with a Python that has Autoform installed from autoform/ and the site's Markdown
-extensions (see blueprint-pages.yml).
+It reads the rows with this checkout's tools and the site's Markdown with the extensions this checkout's
+scripts/graph/site_markdown.yml lists, as the graph-sync check does. Run it with a Python that has Autoform installed
+from autoform/ and those Markdown extensions (see blueprint-pages.yml).
 """
 
 from __future__ import annotations
@@ -108,8 +109,8 @@ else:
 # to them fails the tests rather than this check.
 IMPORTED = {
     "sync_wiki": ("renderer", "published", "rendered", "merged", "subject_of", "split_frontmatter", "listed_links",
-                  "masked_item", "ITEM_LABEL", "held_name", "LINKS", "LINKS_FILE", "template_of", "page_owner",
-                  "CreditError"),
+                  "blocks", "PART_HEADING", "masked_item", "ITEM_LABEL", "held_name", "LINKS", "LINKS_FILE",
+                  "template_of", "page_owner", "CreditError"),
     "graph_batch": ("math_findings",),
     "generate_wiki": ("ROOT", "VAULT", "docstring_before", "safe_math_markdown"),
     "card_moves": ("FROZEN", "FRAGMENTS", "MOVES", "read_revision", "base_at", "check", "live_folders"),
@@ -1714,6 +1715,10 @@ class Check:
                         copy = Path(folder) / "README.md"
                         copy.write_text(text, encoding="utf-8")
                         listed_cache[readme] = {unquote(link) for link in sync.listed_links(copy)}
+                    # A folder split into parts lists each part by the heading that links it, "## [Part N of M]
+                    # (part-NN/README.md)", as the sync writes it (sync_wiki.PART_HEADING; none in code or a comment).
+                    listed_cache[readme] |= {heading.group(2) for block in sync.blocks(text)
+                                             if (heading := sync.PART_HEADING.match(block))}
             return listed_cache[readme]
 
         taxonomy = None

@@ -15,8 +15,9 @@ public import Mathlib.Topology.Instances.Real.Lemmas
 /-!
 # When extremal limits are additive
 
-The two terms must approach their respective extremal limits along a common subsequence,
-not merely along separate ones. Complementary oscillations can make both inequalities strict.
+For bounded real sequences, the two terms must approach their respective extremal limits
+along a common subsequence, not merely along separate ones. Complementary oscillations can make
+both inequalities strict.
 -/
 
 public section

@@ -43,7 +43,7 @@ $1-\varepsilon$ for all distinct $g,h\in F$.
 
 Ceccherini-Silberstein, Coornaert and Phung (2025, §1) write that "no example of a non-surjunctive
 group, not even of a non-sofic group, has been found up to now". The unrefereed preprint OpenAI,
-"Ten Advances in Mathematics and Theoretical Computer Science" (version of 6 August 2026), states in
+"Ten Advances in Mathematics and Theoretical Computer Science", states in
 its Chapter 3, "Nonsofic groups exist", Theorem 1.1: "The unit group $L_{\mathbb F_2}(1,2)^\times$
 is not sofic." The unrefereed preprints F. Fournier-Facio, "A torsion-free non-sofic group",
 arXiv:2608.02025 (2026), G. Kun and A. Thom, "Nonsofic wreath products of residually finite groups",
@@ -55,7 +55,7 @@ two-dimensional, word-hyperbolic one (abstract).
 Source: T. Ceccherini-Silberstein, M. Coornaert and X. K. Phung, First-order model theory and
 Kaplansky's stable finiteness conjecture for surjunctive groups, Groups Geom. Dyn. 19(2) (2025),
 495–503, §1, https://doi.org/10.4171/ggd/885; OpenAI, Ten Advances in Mathematics and Theoretical
-Computer Science (preprint, version of 6 August 2026), Chapter 3, Nonsofic groups exist, Theorem
+Computer Science (preprint), Chapter 3, Nonsofic groups exist, Theorem
 1.1, https://cdn.openai.com/pdf/ten-proofs-oai.pdf; F. Fournier-Facio, A torsion-free
 non-sofic group, arXiv:2608.02025v2 (2026), https://arxiv.org/abs/2608.02025v2; G. Kun and A. Thom,
 Nonsofic wreath products of residually finite groups, arXiv:2608.06222v3 (2026),
