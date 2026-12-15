@@ -12,13 +12,12 @@ Let $Z_n$ and $B_n$ be the cycles and boundaries of $C$; subgroups of free abeli
 
 ## Expansion
 
-- Define chain complex of abelian groups (Hatcher, Section 3.B, p. 273).
 - Define direct sum of abelian groups (Hatcher, Section 3.B, p. 274).
 - Define tensor product of abelian groups (Hatcher, Section 3.A, p. 262).
 - Define split short exact sequence of abelian groups (Hatcher, Section 3.B, p. 274).
 - Prove that every subgroup of a free abelian group is free abelian (used without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 274).
 - Prove that a short exact sequence $0 \to A \to B \to F \to 0$ of abelian groups with $F$ free abelian splits (used without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 274).
-- Prove that tensoring a degreewise split short exact sequence of chain complexes of abelian groups with any chain complex of abelian groups gives a short exact sequence of chain complexes (used without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 274).
+- Prove that tensoring a degreewise split short exact sequence of chain complexes of abelian groups with any [chain complex](../complexes-and-homology/cochain-complex.md) of abelian groups gives a short exact sequence of chain complexes (used without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 274).
 - Prove that the short exact sequence of the statement is natural in $C$ and $C'$ (stated without proof in Hatcher, Section 3.B, proof of Theorem 3B.5, p. 275).
 
 ## Depends on
@@ -27,6 +26,7 @@ Let $Z_n$ and $B_n$ be the cycles and boundaries of $C$; subgroups of free abeli
 - [Tensor product of homological complexes](../complexes-and-homology/tensor-product-chain-complexes.md)
 - [Homology of a chain complex](../classes-of-concrete-module-cycles/homology-of-chain-complex.md)
 - [$\operatorname{Tor}(H, G)$ of abelian groups: the first homology group of $F \otimes G$ for a free resolution $F$ of $H$](tor-abelian-groups.md)
+- [Cochain complexes](../complexes-and-homology/cochain-complex.md)
 
 ## Proof depends on
 
