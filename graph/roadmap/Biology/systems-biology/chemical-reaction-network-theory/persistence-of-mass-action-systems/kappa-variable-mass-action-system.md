@@ -14,7 +14,7 @@ $$
 \dot c(t)=\sum_{P\to P'\in\mathcal R}\kappa_{P\to P'}(t)c(t)^P(P'-P).
 $$
 
-Here $\kappa_{P\to P'}$ is the coordinate of $\kappa$ indexed by the reaction $P\to P'$, and $P'-P$ is its reaction vector.
+Here $\kappa_{P\to P'}$ is the coordinate of $\kappa$ indexed by the reaction $P\to P'$, and $P'-P$ is its reaction vector. The initial condition may have zero coordinates. The definition also includes an empty reaction set; its reaction sum is then $0$.
 
 ## Depends on
 

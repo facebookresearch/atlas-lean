@@ -25,6 +25,8 @@ $$
 \right)\cdot v>0.
 $$
 
+The set $\mathcal U$ may be empty, in which case its monomial condition is vacuous and the displayed sum is empty. The hypothesis on $v$ excludes $v=0$ and a zero selected reaction vector.
+
 ## Depends on
 
 - [$\kappa$-variable mass-action system](kappa-variable-mass-action-system.md)
