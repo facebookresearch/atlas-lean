@@ -23,8 +23,9 @@ The two-rate model: stepping rates, heat/work bookkeeping, balance and the stall
 ## i. Overview
 
 `WantedExt.Physics.twoTemperatureRatchetPawl_balance_stall` gives the two rates,
-forward and backward heat/work bookkeeping, equal-temperature balance and backward stepping
-under positive load, the positive-rate load threshold, and the stall work and Carnot ratio.
+forward and backward heat/work bookkeeping, balance at equal temperatures and zero load, and
+backward stepping at equal temperatures under positive load, the positive-rate load threshold,
+and the stall work and Carnot ratio.
 Its hypotheses are positive real attempt frequency, barrier energy, step angle, bath temperatures
 and Boltzmann constant,
 and nonnegative real load. The stall conclusions assume the second bath is colder.
@@ -34,8 +35,9 @@ The ratio concerns per-step bookkeeping; conduction through the coupling is outs
 ## ii. Main results
 
 - `WantedExt.Physics.twoTemperatureRatchetPawl_balance_stall`: rate decomposition,
-  both bookkeeping directions, equal-temperature balance and backward stepping under positive
-  load, the positive-rate threshold, and the stall identities when the second bath is colder.
+  both bookkeeping directions, balance at equal temperatures and zero load and backward stepping
+  at equal temperatures under positive load, the positive-rate threshold, and the stall identities
+  when the second bath is colder.
 
 ## iii. Table of contents
 
