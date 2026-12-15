@@ -30,8 +30,8 @@ The FORS address `ADRS` of FIPS 205, of type `FORS_TREE` with layer address `0` 
 key pair addresses set, is given here by those two fields. The node, public-key and secret-value
 addresses are the `Address.forsTree`, `Address.forsRoots` and `Address.forsPRF` addresses with the
 same fields, whose layer is zero by construction, and heights and tree indices enter 32-bit
-address words through `BitVec.ofNat 32`. Addresses are passed by value. No security statement is
-made.
+address words through `BitVec.ofNat 32`, that is, modulo `2 ^ 32`. Addresses are passed by value.
+No security statement is made.
 
 ## References
 
@@ -47,14 +47,13 @@ namespace Cslib.Crypto.Signatures.SLHDSA
 namespace FORS
 
 /-- **FORS parameters.** FORS has $k$ trees of height $a$, each with $t = 2^a$ leaves, where
-$k \ge 1$, $a \ge 1$ and $k \cdot 2^a \le 2^{32}$. The tree indices of the nodes at height $z$ range
-over $\{0, \dots, k \cdot 2^{a-z} - 1\}$, so the bound makes every tree index fit the 4-byte
-tree-index word of an address.
+$k \ge 1$, $a \ge 1$ and $k \cdot 2^a \le 2^{32}$.
 
 Source: [National Institute of Standards and Technology, *Stateless Hash-Based Digital Signature
 Standard* (FIPS 205, §8, p. 29, and §4.2, p. 13)][nist2024fips205], which takes $t = 2^a$ and counts
-tree indices up to $k \cdot 2^{a-j} - 1$ at level $j$ in a 4-byte word; the bound
-$k \cdot 2^a \le 2^{32}$ is not stated there and is introduced here. -/
+the tree indices of the nodes at height $z$ up to $k \cdot 2^{a-z} - 1$ in a 4-byte word; the
+conditions $k \ge 1$, $a \ge 1$ and $k \cdot 2^a \le 2^{32}$ are not stated there and are introduced
+here, the bound so that every tree index fits that word. -/
 def ValidParams (k a : Nat) : Prop := 1 ≤ k ∧ 1 ≤ a ∧ k * 2 ^ a ≤ 2 ^ 32
 
 variable {l t n m : Nat} (H : AddressedHashes (Address l t) n m)
@@ -64,8 +63,8 @@ which maps a public seed, a secret seed and an address to an $n$-byte value. For
 $\mathit{SK.seed}$, the public seed $\mathit{PK.seed}$ and the tree and key pair address words of a
 FORS key, the secret value with index $j$ is
 $\mathit{sk}_j = \mathbf{PRF}(\mathit{PK.seed}, \mathit{SK.seed}, \mathrm{ADRS})$, where
-$\mathrm{ADRS}$ is the FORS PRF address with those words, tree height $0$ and tree index $j$ (as a
-32-bit word).
+$\mathrm{ADRS}$ is the FORS PRF address with those words, tree height $0$ and tree index word
+$j \bmod 2^{32}$.
 
 Source: [National Institute of Standards and Technology, *Stateless Hash-Based Digital Signature
 Standard* (FIPS 205, §8.1, Algorithm 14, p. 29)][nist2024fips205]. -/
@@ -77,9 +76,10 @@ def sk (skSeed pkSeed : Vector UInt8 n) (tree : BitVec t) (keyPair : BitVec 32) 
 hashes of SLH-DSA, which map a public seed, an address and an $n$-byte, respectively $2n$-byte,
 input to an $n$-byte block. For the secret seed $\mathit{SK.seed}$, the public seed
 $\mathit{PK.seed}$ and the tree and key pair address words of a FORS key, write
-$\mathrm{ADRS}[z, i]$ for the FORS tree address with those words, tree height $z$ and tree index $i$
-(as 32-bit words), and $\mathit{sk}_i$ for the secret value with index $i$ (the addressed PRF of the
-seeds under the FORS PRF address with tree index $i$). The node with height $z$ and index $i$ is
+$\mathrm{ADRS}[z, i]$ for the FORS tree address with those words, tree height word $z \bmod 2^{32}$
+and tree index word $i \bmod 2^{32}$, and $\mathit{sk}_i$ for the secret value with index $i$ (the
+addressed PRF of the seeds under the FORS PRF address with tree index word $i \bmod 2^{32}$). The
+node with height $z$ and index $i$ is
 $N(i, 0) = \mathbf{F}(\mathit{PK.seed}, \mathrm{ADRS}[0, i], \mathit{sk}_i)$ and
 $N(i, z) = \mathbf{H}(\mathit{PK.seed}, \mathrm{ADRS}[z, i], N(2i, z - 1) \| N(2i + 1, z - 1))$ for
 $z \ge 1$.
@@ -115,13 +115,13 @@ def pkGen (k a : Nat) (skSeed pkSeed : Vector UInt8 n) (tree : BitVec t) (keyPai
 with the bytes in order and each byte most significant bit first, and natural numbers $k$ and $a$,
 the array of $k$ indices has as entry $i < k$ the integer whose $a$ binary digits, most significant
 first, are bits $i a, \dots, (i + 1) a - 1$ of $\mathit{md}$. A bit beyond the end of $\mathit{md}$
-is read as $0$; the source takes $\mathit{md}$ of at least $\lceil k a / 8 \rceil$ bytes, so that no
-such bit is read. Each index lies in $\{0, \dots, 2^a - 1\}$.
+is read as $0$.
 
 Source: [National Institute of Standards and Technology, *Stateless Hash-Based Digital Signature
 Standard* (FIPS 205, §8.3, Algorithm 16, line 2, p. 31, and §4.4, Algorithm 4, p.
 16)][nist2024fips205], where the indices are the base-$2^a$ representation of the first $k a$ bits
-of $\mathit{md}$, computed there digit by digit from a running buffer of input bytes. -/
+of $\mathit{md}$, stated there for $\mathit{md}$ of at least $\lceil k a / 8 \rceil$ bytes, so that
+no bit beyond its end is read, and computed digit by digit from a running buffer of input bytes. -/
 def indices (k a : Nat) (md : List UInt8) : Vector Nat k :=
   Vector.ofFn fun i : Fin k => (List.range a).foldl (fun acc q =>
     2 * acc + ((md.getD ((i.val * a + q) / 8) 0).toNat >>> (7 - (i.val * a + q) % 8)) % 2) 0
@@ -130,11 +130,12 @@ def indices (k a : Nat) (md : List UInt8) : Vector Nat k :=
 $\mathit{SK.seed}$, the public seed $\mathit{PK.seed}$ and the tree and key pair address words of a
 FORS key, let $\mathit{indices}[i]$, for $i < k$, be the integer whose $a$ binary digits, most
 significant first, are bits $i a, \dots, (i + 1) a - 1$ of $\mathit{md}$ (read with each byte most
-significant bit first), let $\mathit{sk}_j$ be the secret value with index $j$ (the addressed PRF of
-the seeds under the FORS PRF address with tree index $j$), and let $N(i, z)$ be the FORS tree node
-with height $z$ and index $i$. The signature is the array of the $k (a + 1)$ blocks of $n$ bytes
-made of, for $i = 0, \dots, k - 1$ in turn, the secret value
-$\mathit{sk}_{i \cdot 2^a + \mathit{indices}[i]}$ followed by the authentication path
+significant bit first), a bit beyond the end of $\mathit{md}$ being read as $0$, let $\mathit{sk}_j$
+be the secret value with index $j$ (the addressed PRF of the seeds under the FORS PRF address with
+tree index word $j \bmod 2^{32}$), and let $N(i, z)$ be the FORS tree node with height $z$ and index
+$i$. The signature is the array of the $k (a + 1)$ blocks of $n$ bytes made of, for
+$i = 0, \dots, k - 1$ in turn, the secret value $\mathit{sk}_{i \cdot 2^a + \mathit{indices}[i]}$
+followed by the authentication path
 $\mathrm{AUTH}_i[j] = N(i \cdot 2^{a-j} + (\lfloor \mathit{indices}[i] / 2^j \rfloor \oplus 1), j)$
 for $j = 0, \dots, a - 1$, where $\oplus 1$ flips the lowest bit.
 
@@ -158,14 +159,15 @@ $\mathrm{AUTH}_i[0]$, …, $\mathrm{AUTH}_i[a - 1]$ for $i = 0, \dots, k - 1$ in
 digest $\mathit{md}$, the public seed $\mathit{PK.seed}$ and the tree and key pair address words of
 a FORS key, let $\mathit{indices}[i]$, for $i < k$, be the integer whose $a$ binary digits, most
 significant first, are bits $i a, \dots, (i + 1) a - 1$ of $\mathit{md}$ (read with each byte most
-significant bit first). Write $\mathbf{F}_\iota(x)$ for
-$\mathbf{F}(\mathit{PK.seed}, \mathrm{ADRS}[0, \iota], x)$ and $\mathbf{H}_{z, \iota}(x)$ for
-$\mathbf{H}(\mathit{PK.seed}, \mathrm{ADRS}[z, \iota], x)$, where $\mathrm{ADRS}[z, \iota]$ is the
-FORS tree address with the tree and key pair words, tree height $z$ and tree index $\iota$ (as
-32-bit words). For each $i < k$, set $\iota_0 = i \cdot 2^a + \mathit{indices}[i]$ and
-$\nu_0 = \mathbf{F}_{\iota_0}(\sigma_i)$; for $j = 0, \dots, a - 1$, if
-$\lfloor \mathit{indices}[i] / 2^j \rfloor$ is even, set $\iota_{j+1} = \lfloor \iota_j / 2 \rfloor$
-and $\nu_{j+1} = \mathbf{H}_{j + 1, \iota_{j+1}}(\nu_j \| \mathrm{AUTH}_i[j])$, and otherwise
+significant bit first), a bit beyond the end of $\mathit{md}$ being read as $0$. Write
+$\mathbf{F}_\iota(x)$ for $\mathbf{F}(\mathit{PK.seed}, \mathrm{ADRS}[0, \iota], x)$ and
+$\mathbf{H}_{z, \iota}(x)$ for $\mathbf{H}(\mathit{PK.seed}, \mathrm{ADRS}[z, \iota], x)$, where
+$\mathrm{ADRS}[z, \iota]$ is the FORS tree address with the tree and key pair words, tree height
+word $z \bmod 2^{32}$ and tree index word $\iota \bmod 2^{32}$. For each $i < k$, set
+$\iota_0 = i \cdot 2^a + \mathit{indices}[i]$ and $\nu_0 = \mathbf{F}_{\iota_0}(\sigma_i)$; for
+$j = 0, \dots, a - 1$, if $\lfloor \mathit{indices}[i] / 2^j \rfloor$ is even, set
+$\iota_{j+1} = \lfloor \iota_j / 2 \rfloor$ and
+$\nu_{j+1} = \mathbf{H}_{j + 1, \iota_{j+1}}(\nu_j \| \mathrm{AUTH}_i[j])$, and otherwise
 $\iota_{j+1} = \lfloor (\iota_j - 1) / 2 \rfloor$, with truncated subtraction, and
 $\nu_{j+1} = \mathbf{H}_{j + 1, \iota_{j+1}}(\mathrm{AUTH}_i[j] \| \nu_j)$. With $\nu^{(i)}_a$ the
 final node of tree $i$, the reconstructed key is the multi-block hash
