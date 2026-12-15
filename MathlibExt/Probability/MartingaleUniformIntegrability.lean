@@ -215,20 +215,9 @@ theorem Martingale.uniformIntegrable_tfae
       ∃ X_inf, Integrable X_inf μ ∧ ∀ n, X n =ᵐ[μ] μ[X_inf | ℱ n]
     ] := by
   have hsub := hmart.submartingale
-  tfae_have 1 → 2 := by
-    intro hUI
-    have hmeas : ∀ n, AEStronglyMeasurable (X n) μ := hUI.aestronglyMeasurable
-    set X_inf := ℱ.limitProcess X μ
-    have hint_lim : Integrable X_inf μ :=
-      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hUI.iSup_eLpNorm_lt).integrable le_rfl
-    have hae := hsub.ae_tendsto_limitProcess_of_uniformIntegrable hUI
-    have hL1 := hsub.tendsto_eLpNorm_one_limitProcess hUI
-    exact ⟨X_inf, hint_lim, hae,
-      tendsto_integral_norm_zero_of_tendsto_eLpNorm
-        (fun n => (hsub.integrable n).sub hint_lim) hL1⟩
-  tfae_have 2 → 3 := by
-    rintro ⟨X_inf, hint, _, hL1⟩
-    exact ⟨X_inf, hint, hL1⟩
+  have hsub_tfae := hsub.uniformIntegrable_tfae
+  tfae_have 1 → 2 := (hsub_tfae.out 1 2).mp
+  tfae_have 2 → 3 := (hsub_tfae.out 2 3).mp
   tfae_have 3 → 4 := by
     rintro ⟨X_inf, hint, hL1⟩
     have hint_sub : ∀ n, Integrable (X n - X_inf) μ := fun n =>
