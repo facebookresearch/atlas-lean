@@ -1,6 +1,6 @@
 # One-dimensional linear programming in linear time
 
-Let $\ell$ be a line in $\mathbb{R}^2$, let $H$ be a set of $m$ closed half-planes, and let $K_c(p)=(c\cdot p,-p_x,-p_y)$ be restricted to $\ell$. In $O(m)$ time one can intersect the intervals $h\cap\ell$ for $h\in H$ and either report that their common intersection is empty, return the point in it that maximizes $K_c$, or return a ray in it along which $K_c$ increases. In the infeasible case, a conflicting lower and upper bound on $\ell$ give one or two certificate half-planes.
+Let $\ell$ be a line in $\mathbb{R}^2$, let $H$ be a set of $m$ closed half-planes, and let $K_c(p)=(c\cdot p,-p_x,-p_y)$ be restricted to $\ell$. In $O(m)$ time one can intersect the intervals $h\cap\ell$ for $h\in H$ and either report that their common intersection is empty, return the point in it that maximizes $K_c$, or return a ray in it along which $K_c$ increases. In the infeasible case, either a single half-plane $h$ with $h\cap\ell=\varnothing$, whose boundary is parallel to $\ell$, or two half-planes whose rays on $\ell$ are disjoint, certify emptiness.
 
 ## Depends on
 

@@ -1,6 +1,6 @@
 # A violated constraint contains the new lexicographic optimum
 
-Let $h_1,\ldots,h_i$ be closed half-planes in $\mathbb{R}^2$, let $c\in\mathbb{R}^2$, and compare points by the lexicographic objective $K_c(p)=(c\cdot p,-p_x,-p_y)$. Suppose the program over $h_1\cap\cdots\cap h_{i-1}$ has a canonical optimum $v_{i-1}$. If $v_{i-1}\notin h_i$ and the program over $h_1\cap\cdots\cap h_i$ is feasible and bounded for $K_c$, then its canonical optimum lies on the line bounding $h_i$.
+Let $h_1,\ldots,h_i$ be closed half-planes in $\mathbb{R}^2$, let $c\in\mathbb{R}^2$, and compare points by the lexicographic objective $K_c(p)=(c\cdot p,-p_x,-p_y)$. Suppose the program over $h_1\cap\cdots\cap h_{i-1}$ has a canonical optimum $v_{i-1}$, the unique maximizer of $K_c$. If $v_{i-1}\notin h_i$, the program over $h_1\cap\cdots\cap h_i$ is feasible, and $K_c$ has a maximizer on it, then its canonical optimum lies on the line bounding $h_i$.
 
 ## Depends on
 
