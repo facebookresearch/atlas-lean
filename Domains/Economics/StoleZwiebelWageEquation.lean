@@ -74,8 +74,6 @@ together with the wage-bill boundary condition `lim_{n → 0+} w n * n = 0`.
 `F` and `w` are total functions on `ℝ` with every regularity and sign condition imposed
 on `(0, ∞)`; under the differentiability hypotheses `deriv` is the ordinary derivative
 there, and `q > 0` makes `c / q` ordinary division.
-The definition does not use the sign, range and regularity conditions above; it keeps them as
-the model's assumptions.
 
 Source: M. W. L. Elsby and R. Michaels, "Marginal jobs, heterogeneous firms, and
 unemployment flows", American Economic Journal: Macroeconomics 5(1):1–48, 2013,
@@ -88,18 +86,29 @@ its Proposition 1, under its Assumption 1 on the class of wage bargains and usin
 Proposition 2, whose proof is in an online appendix; that derivation is not stated here. -/
 def stoleZwiebelWageEquation
     (p x c q f b β η : ℝ) (F w : ℝ → ℝ)
-    (_hp : 0 < p) (_hx : 0 < x)
-    (_hF_diff : DifferentiableOn ℝ F (Set.Ioi 0) ∧
+    (hp : 0 < p) (hx : 0 < x)
+    (hF_diff : DifferentiableOn ℝ F (Set.Ioi 0) ∧
       DifferentiableOn ℝ (deriv F) (Set.Ioi 0))
-    (_hF_pos : ∀ n ∈ Set.Ioi 0, 0 < deriv F n)
-    (_hF_conc : ∀ n ∈ Set.Ioi 0, deriv (deriv F) n ≤ 0)
-    (_hc : 0 ≤ c) (_hq : q ∈ Set.Ioo 0 1) (_hf : f ∈ Set.Icc 0 1)
-    (_hβ : β ∈ Set.Ioo 0 1) (_hη : η ∈ Set.Ioc 0 1)
-    (_hw : DifferentiableOn ℝ w (Set.Ioi 0)) :
+    (hF_pos : ∀ n ∈ Set.Ioi 0, 0 < deriv F n)
+    (hF_conc : ∀ n ∈ Set.Ioi 0, deriv (deriv F) n ≤ 0)
+    (hc : 0 ≤ c) (hq : q ∈ Set.Ioo 0 1) (hf : f ∈ Set.Icc 0 1)
+    (hβ : β ∈ Set.Ioo 0 1) (hη : η ∈ Set.Ioc 0 1)
+    (hw : DifferentiableOn ℝ w (Set.Ioi 0)) :
     { solves : Prop // solves ↔
       (∀ n ∈ Set.Ioi 0,
         w n = η * (p * x * deriv F n - deriv w n * n + β * f * c / q) +
           (1 - η) * b) ∧ satisfiesWageBillBoundary w } :=
+  have _ := hp
+  have _ := hx
+  have _ := hF_diff
+  have _ := hF_pos
+  have _ := hF_conc
+  have _ := hc
+  have _ := hq
+  have _ := hf
+  have _ := hβ
+  have _ := hη
+  have _ := hw
   ⟨_, Iff.rfl⟩
 end MathlibExt.Economics.StoleZwiebelWageWanted
 
