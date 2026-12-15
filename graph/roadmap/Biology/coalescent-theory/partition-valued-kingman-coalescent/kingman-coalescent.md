@@ -6,16 +6,13 @@ $$
 \pi|_{[n]}=\{B\cap[n]:B\in\pi,\ B\cap[n]\ne\varnothing\}.
 $$
 
-A process $(\Pi_t)_{t\ge0}$ with values in $\mathcal P$ is called Kingman's coalescent if, for every integer $n\ge1$, the restricted process $(\Pi_t|_{[n]})_{t\ge0}$ has the law of a [Kingman $n$-coalescent](kingman-n-coalescent.md), with partitions of $[n]$ identified with $\mathcal P_n$ as on that page.
+A process $(\Pi_t)_{t\ge0}$ with values in $\mathcal P$ is called Kingman's coalescent if, for every integer $n\ge1$, the restricted process $(\Pi_t|_{[n]})_{t\ge0}$ has the law of a [Kingman $n$-coalescent](kingman-n-coalescent.md), where the partitions of $[n]$ are identified with the set $\mathcal P_n$ of [set partitions of the labeled sample](sample-partition.md) $\{0,\ldots,n-1\}$ by $j\mapsto j-1$.
 
 ## Depends on
 
 - [Partition of a set into nonempty pairwise disjoint blocks](../../../SetTheory/sets-functions-relations/set-partition.md)
 - [Kingman's n-coalescent](kingman-n-coalescent.md)
-
-## Proof depends on
-
-- Berestycki, Proposition 2.1, naming of Kingman's coalescent.
+- [Set partitions of a labeled sample](sample-partition.md)
 
 ## Sources
 
