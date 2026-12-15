@@ -6,6 +6,10 @@ Let $Y$ be a topological space and $U_1\subseteq U_2\subseteq\cdots$ a nested se
 
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=178), Cambridge University Press (2002), §2.B, Proposition 2B.1, proof of (a), pp.169–170.

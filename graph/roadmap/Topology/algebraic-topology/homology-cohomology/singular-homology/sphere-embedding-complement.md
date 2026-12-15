@@ -37,6 +37,9 @@ For a knot $K\subset S^3$, take $n=3$ and $k=1$. Its **complement** has $H_0(S^3
 
 ## Proof depends on
 
+- [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md): with integer coefficients this distinguishes a closed cube from $S^n$, so the cube cannot fill the ambient sphere.
+- [Homology invariance under weak homotopy equivalences](weak-equivalence-homology-isomorphism.md): a homotopy equivalence is a weak homotopy equivalence. Apply the result to the additive group of $R$ in the point and radial-retraction cases; the induced maps are $R$-linear and preserve the augmentation.
+- [The singular homology Mayer–Vietoris sequence](../mayer-vietoris.md): its signed open-cover chain sequence, augmented as above, gives the half-cube injection and the hemisphere connecting isomorphism.
 - [A contractible space has trivial reduced singular homology](contractible-reduced-homology-vanishes.md)
 - [Homology invariance under weak homotopy equivalences](weak-equivalence-homology-isomorphism.md)
 - [Homotopic maps induce the same maps on singular homology](homology-homotopy-invariance.md)
@@ -46,9 +49,9 @@ For a knot $K\subset S^3$, take $n=3$ and $k=1$. Its **complement** has $H_0(S^3
 
 ## Expansion
 
-- Prove the reduced Mayer–Vietoris sequence for an open cover from the unreduced one, by adjoining the augmentation row (Hatcher uses the reduced form without derivation, §2.B, pp. 169–170).
-- Prove that $\widetilde H_j(S^m;R)$ is $R$ for $j=m$ and zero otherwise, for any coefficient module $R$ and $m\ge0$.
-- Prove that $H_0(X;R)$ is a direct sum of copies of $R$, one for each path component of $X$.
+- Prove that the reduced Mayer–Vietoris sequence for an open cover follows from the unreduced one by adjoining the augmentation row (stated without proof in Hatcher, §2.B, pp. 169–170).
+- Prove that $\widetilde H_j(S^m;R)$ is $R$ for $j=m$ and zero otherwise, for any coefficient module $R$ and $m\ge0$ (used without proof in Hatcher, §2.B, proof of Proposition 2B.1).
+- Prove that $H_0(X;R)$ is a direct sum of copies of $R$, one for each path component of $X$ (used without proof in Hatcher, §2.B, proof of Proposition 2B.1).
 
 ## Sources
 
