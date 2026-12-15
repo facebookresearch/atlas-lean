@@ -2,7 +2,7 @@
 
 Along the one-loop functional RG flow without rescaling, the curvature at the origin of a smooth even force correlator diverges at the finite scale $\ell_c = -1/(3\Delta_0''(0))$, so that the correlator cannot stay smooth at $u = 0$ beyond it.
 
-**Theorem (Wiese).** Let $(\Delta_\ell)_{0 \le \ell < L}$ solve the [one-loop flow of the force correlator without rescaling](one-loop-functional-rg-flow-equation.md),
+**Theorem (Wiese).** Let $L > 0$ and let $(\Delta_\ell)_{0 \le \ell < L}$ solve the [one-loop flow of the force correlator without rescaling](one-loop-functional-rg-flow-equation.md),
 
 $$
 \partial_\ell \Delta_\ell(u) = -\partial_u^2\, \frac12 \bigl[\Delta_\ell(u) - \Delta_\ell(0)\bigr]^2,
@@ -16,7 +16,7 @@ $$
 \Delta_\ell''(0) = \frac{\Delta_0''(0)}{1 + 3\Delta_0''(0)\, \ell} = -\frac13\, \frac{1}{\ell_c - \ell}
 $$
 
-for $0 \le \ell < \min(L, \ell_c)$. In particular $\Delta_\ell''(0) \to -\infty$ as $\ell \uparrow \ell_c$, and $L \le \ell_c$.
+for $0 \le \ell < \min(L, \ell_c)$. In particular $L \le \ell_c$, and if $L = \ell_c$ then $\Delta_\ell''(0) \to -\infty$ as $\ell \uparrow \ell_c$.
 
 ## Depends on
 
@@ -32,7 +32,7 @@ for $0 \le \ell < \min(L, \ell_c)$. In particular $\Delta_\ell''(0) \to -\infty$
 
 ## Remarks
 
-The source's claims beyond the statement above. "Integrating further, a cusp forms, i.e. $\Delta''(0) \to \infty$, and as a consequence $\Delta'(0^+)$ becomes non-zero. This is best seen by taking two more derivatives of Eq. (68), and then taking the limit of $u \to 0$, $\partial_\ell \Delta''(0^+) = -3\Delta''(0^+)^2 - 4\Delta'(0^+)\Delta'''(0^+)$. Since in the beginning $\Delta'(0^+) = 0$, only the first term survives. Its behavior crucially depends on the sign of $\Delta''(0)$." (§2.4, (71)). "This is true in general, as can be seen by rewriting Eq. (10) for the unrescaled microscopic disorder correlator at $x = x'$, as $\Delta(0) - \Delta(u - u') = \frac12 \overline{\bigl\langle [F(x, u) - F(x, u')]^2 \bigr\rangle} \ge 0$. Developing the l.h.s. for small $u - u'$ with a vanishing first derivative implies that $\Delta''(0) < 0$, valid also for the rescaled $\Delta''(0)$." (§2.4, (72)). "With this, $\Delta_\ell''(0)$ diverges at $\ell = \frac13$, thus $\Delta_\ell(u)$ acquires a cups, i.e. $\Delta_\ell'(0^+) \ne 0$ for all $\ell > 1/3$. Physically, this is the scale where multiple minima appear. In terms of the Larkin-scale $L_c$ defined in section 1.7 $\ell_c = \ln(L_c/a)$." (§2.4, (74)), for the initial condition $\Delta_{\ell=0}(u) = e^{-u^2/2}$ of (70). "Interpreting derivatives in this sense is an assumption, to be justified, without which one cannot continue to integrate the flow equations." (§2.4). "This equation tells us that as long as $\Delta'(0^+) = 0$, $\zeta_{\ell < \ell_c} \simeq \zeta_{\mathrm{DR}} = \frac{\varepsilon}{2} = \frac{4 - d}{2}$, the dimensional-reduction result." (§2.4, (76)), where "this equation" is the flow of $\tilde\Delta(0)$ with rescaling, $\partial_\ell \tilde\Delta(0) = (\varepsilon - 2\zeta)\tilde\Delta(0) - \tilde\Delta'(0^+)^2$, (75).
+The source's claims beyond the statement above. "Integrating further, a cusp forms, i.e. $\Delta''(0) \to \infty$, and as a consequence $\Delta'(0^+)$ becomes non-zero. This is best seen by taking two more derivatives of Eq. (68), and then taking the limit of $u \to 0$, $\partial_\ell \Delta''(0^+) = -3\Delta''(0^+)^2 - 4\Delta'(0^+)\Delta'''(0^+)$. Since in the beginning $\Delta'(0^+) = 0$, only the first term survives. Its behavior crucially depends on the sign of $\Delta''(0)$." (§2.4, (71)). "In the example (70), $\Delta_{\ell=0}''(0) < 0$. This is true in general, as can be seen by rewriting Eq. (10) for the unrescaled microscopic disorder correlator at $x = x'$, as $\Delta(0) - \Delta(u - u') = \frac12 \overline{\bigl\langle [F(x, u) - F(x, u')]^2 \bigr\rangle} \ge 0$. Developing the l.h.s. for small $u - u'$ with a vanishing first derivative implies that $\Delta''(0) < 0$, valid also for the rescaled $\Delta''(0)$." (§2.4, (72)). "With this, $\Delta_\ell''(0)$ diverges at $\ell = \frac13$, thus $\Delta_\ell(u)$ acquires a cups, i.e. $\Delta_\ell'(0^+) \ne 0$ for all $\ell > 1/3$. Physically, this is the scale where multiple minima appear. In terms of the Larkin-scale $L_c$ defined in section 1.7 $\ell_c = \ln(L_c/a)$." (§2.4, (74)), for the initial condition $\Delta_{\ell=0}(u) = e^{-u^2/2}$ of (70). "Interpreting derivatives in this sense is an assumption, to be justified, without which one cannot continue to integrate the flow equations." (§2.4). "This equation tells us that as long as $\Delta'(0^+) = 0$, $\zeta_{\ell < \ell_c} \simeq \zeta_{\mathrm{DR}} = \frac{\varepsilon}{2} = \frac{4 - d}{2}$, the dimensional-reduction result." (§2.4, (76)), where "this equation" is the flow of $\tilde\Delta(0)$ with rescaling, $\partial_\ell \tilde\Delta(0) = (\varepsilon - 2\zeta)\tilde\Delta(0) - \tilde\Delta'(0^+)^2$, (75).
 
 ## Sources
 
