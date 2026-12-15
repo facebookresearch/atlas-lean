@@ -13,11 +13,11 @@ The source remarks that if unboundedness of matrix products is undecidable for $
 
 ## Proof depends on
 
-None.
+- [Consistency of a generating set of transformations for fixed unit effect is undecidable](bounded-matrix-products-and-gpt-consistency.md)
 
 ## Expansion
 
-Given rational $d \times d$ matrices $M_1, \dots, M_k$, the proof places them in the lower-right blocks of candidate transformations on $\mathbb{R}^{d+1}$, with $u = (1, 0, \dots, 0)^\top$, and adds one more transformation. If all products $M_w$ are bounded, sufficiently small hypersphere state and effect spaces keep every probability $e^\top T_w \omega$ non-negative. If the products are unbounded, every full-dimensional state and effect space contains small balls, and a long enough product drives some probability negative. So consistency of $\mathcal{T}_0$ is equivalent to boundedness of the products, which is undecidable (Blondel and Tsitsiklis, by a reduction from strict emptiness of probabilistic automata, which keeps the dimension and adds one matrix). A good expansion links the undecidability of boundedness of all products of a finite set of rational matrices (Theorem 2 of the source; Vincent D. Blondel and John N. Tsitsiklis, "The boundedness of all products of a pair of matrices is undecidable", *Systems and Control Letters* 41(2):135–140, 2000, doi:[10.1016/S0167-6911(00)00049-9](https://doi.org/10.1016/S0167-6911(00)00049-9)).
+- Prove that given $k$ rational $d \times d$ matrices $M_1, \dots, M_k$, it is undecidable whether there is $\Lambda > 0$ with $\|M_w\| \le \Lambda$ for every word $w$, where $M_w = M_{i_L} \cdots M_{i_1}$ for $w = i_1, \dots, i_L$ and $\|\cdot\|$ is the spectral norm (used without proof in Massar, Section 3, citing Blondel and Tsitsiklis).
 
 ## Sources
 
