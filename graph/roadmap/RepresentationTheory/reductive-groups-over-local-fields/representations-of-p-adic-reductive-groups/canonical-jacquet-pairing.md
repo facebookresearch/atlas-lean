@@ -30,7 +30,7 @@ None.
 
 ## Expansion
 
-- Define the canonical lift of $u\in V_N^{M_0}$ with respect to a compact open subgroup $K_0$ with an Iwahori factorization: its preimage in $\pi(K_0aK_0)V^{K_0}$ for $a\in A^{-}$ with $|\alpha(a)|$ small enough for every root $\alpha$ in $N$ (Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, §4.2).
+- Define the canonical lift of $u\in V_N^{M_0}$ with respect to a [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) open subgroup $K_0$ with an Iwahori factorization: its preimage in $\pi(K_0aK_0)V^{K_0}$ for $a\in A^{-}$ with $|\alpha(a)|$ small enough for every root $\alpha$ in $N$ (Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, §4.2).
 - Define the canonical bilinear form by $\langle u,\widetilde u\rangle_N=\langle v,\widetilde v\rangle$ for canonical lifts $v,\widetilde v$ of $u,\widetilde u$ (Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, §4.2).
 - Prove that for $v\in V$ and $\widetilde v\in\widetilde V$ with images $u\in V_N$ and $\widetilde u\in\widetilde V_{N^{-}}$ there is $\epsilon>0$ with $\langle\pi(a)v,\widetilde v\rangle=\langle\pi_N(a)u,\widetilde u\rangle_N$ for all $a\in A^{-}(\epsilon)$, and that this property determines the form (Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, Proposition 4.2.3).
 - Prove that a vector $v\in V^{K_0}$ with $\langle v,\widetilde v\rangle=0$ for every $\widetilde v\in\widetilde V^{K_0}$ is zero (used without proof in Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, proof of Theorem 4.2.4).

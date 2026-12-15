@@ -1,6 +1,6 @@
 # Casselman's square-integrability criterion
 
-Let $G=\mathbf G(F)$, where $\mathbf G$ is a connected reductive group over a non-archimedean local field $F$, and let $Z_G$ be its centre. Fix a [minimal parabolic subgroup](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md) $P_\emptyset$, with simple roots $\Delta$. For each $\Theta\subseteq\Delta$, write $P_\Theta=M_\Theta N_\Theta$. Let $A_\emptyset$ be the maximal split torus of the Levi subgroup of $P_\emptyset$ and $A_\emptyset(\mathcal O)$ its maximal compact subgroup. Let $A_\Theta$ be the split centre of $M_\Theta$, $A_\Theta^{-}=\{a\in A_\Theta:|\alpha(a)|\le1$ for every $\alpha\in\Delta\setminus\Theta\}$, $A_\Delta$ the split centre of $G$, and $\delta_\emptyset(p)=|\det\operatorname{Ad}(p)|_{\mathfrak n_\emptyset}|$ the modulus character of $P_\emptyset$, where $\mathfrak n_\emptyset$ is the Lie algebra of its unipotent radical.
+Let $G=\mathbf G(F)$, where $\mathbf G$ is a connected reductive group over a non-archimedean local field $F$, and let $Z_G$ be its centre. Fix a [minimal parabolic subgroup](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md) $P_\emptyset$, with simple roots $\Delta$. For each $\Theta\subseteq\Delta$, write $P_\Theta=M_\Theta N_\Theta$. Let $A_\emptyset$ be the maximal split torus of the Levi subgroup of $P_\emptyset$ and $A_\emptyset(\mathcal O)$ its maximal [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) subgroup. Let $A_\Theta$ be the split centre of $M_\Theta$, $A_\Theta^{-}=\{a\in A_\Theta:|\alpha(a)|\le1$ for every $\alpha\in\Delta\setminus\Theta\}$, $A_\Delta$ the split centre of $G$, and $\delta_\emptyset(p)=|\det\operatorname{Ad}(p)|_{\mathfrak n_\emptyset}|$ the modulus character of $P_\emptyset$, where $\mathfrak n_\emptyset$ is the [Lie algebra](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/solvable-and-nilpotent-lie-algebras/lie-algebra.md) of its unipotent radical.
 
 Let $\omega$ be a character of $Z_G$ and let $(\pi,V)$ be an [admissible representation](smooth-representations-of-p-adic-groups.md) on which $Z_G$ acts through $\omega$. Then $(\pi,V)$ is square-integrable modulo $Z_G$ if and only if $\omega$ is unitary and, for every $\Theta\subseteq\Delta$ and every central exponent $\chi$ of $\pi$ with respect to $P_\Theta$, in the [Jacquet-module notation](parabolic-induction-and-jacquet-functors.md),
 
@@ -16,6 +16,8 @@ $$
 - [Smooth and admissible representations of p-adic groups](smooth-representations-of-p-adic-groups.md)
 - [Parabolic induction and Jacquet functors](parabolic-induction-and-jacquet-functors.md)
 - [Parabolic subgroups, Bruhat–Tits buildings and Moy–Prasad filtrations](parabolic-subgroups-buildings-and-moy-prasad-filtrations.md)
+- [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Lie algebra](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/solvable-and-nilpotent-lie-algebras/lie-algebra.md)
 
 ## Proof depends on
 

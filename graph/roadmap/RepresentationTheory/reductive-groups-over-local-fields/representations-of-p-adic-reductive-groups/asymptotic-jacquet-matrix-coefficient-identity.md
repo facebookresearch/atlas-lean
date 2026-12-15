@@ -25,7 +25,7 @@ None.
 
 ## Expansion
 
-- Let $K_0$ be a compact open subgroup with an Iwahori factorization relative to every parabolic subgroup containing $P_\emptyset$. Prove that for $v\in V^{K_0}$ there is $\epsilon>0$ such that $\pi(K_0aK_0)v$ is a canonical lift of its image in $V_{N_\Theta}$ whenever $a\in A_\emptyset^{-}$ satisfies $|\alpha(a)|\le\epsilon$ for every $\alpha\in\Delta\setminus\Theta$ (Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, Lemma 4.3.2).
+- Let $K_0$ be a [compact](../../../Topology/compactness/compact-subsets/compact-subset.md) open subgroup with an Iwahori factorization relative to every parabolic subgroup containing $P_\emptyset$. Prove that for $v\in V^{K_0}$ there is $\epsilon>0$ such that $\pi(K_0aK_0)v$ is a canonical lift of its image in $V_{N_\Theta}$ whenever $a\in A_\emptyset^{-}$ satisfies $|\alpha(a)|\le\epsilon$ for every $\alpha\in\Delta\setminus\Theta$ (Casselman, *Introduction to the theory of admissible representations of p-adic reductive groups*, Lemma 4.3.2).
 
 ## Sources
 
