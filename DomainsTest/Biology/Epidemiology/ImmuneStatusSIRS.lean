@@ -286,12 +286,18 @@ theorem isBoostingLaw_general : PGeneral.IsBoostingLaw where
     simp only [PGeneral, P₀] at *
     have h : 0 < (1 : ℝ) - v := by linarith
     positivity
-  p0_continuous := by
-    simp only [PGeneral, P₀]
-    refine continuousOn_const.div (continuousOn_const.sub continuous_snd.continuousOn) ?_
-    rintro x ⟨hx₀, hx₁, hx₂⟩
-    change (1 : ℝ) - x.2 ≠ 0
-    linarith
+  p0_continuous v hv := by
+    simp only [PGeneral]
+    exact continuousOn_const
+  p0_aestronglyMeasurable := by
+    have hcont : ContinuousOn (Function.uncurry PGeneral.p0)
+        {x : ℝ × ℝ | PGeneral.zmin ≤ x.2 ∧ x.2 < x.1 ∧ x.1 < PGeneral.zmax} := by
+      simp only [PGeneral, P₀]
+      refine continuousOn_const.div (continuousOn_const.sub continuous_snd.continuousOn) ?_
+      rintro x ⟨hx₀, hx₁, hx₂⟩
+      change (1 : ℝ) - x.2 ≠ 0
+      linarith
+    exact hcont.aestronglyMeasurable (by measurability)
   p0_integrable v hv := by
     simp only [PGeneral]
     exact intervalIntegrable_const

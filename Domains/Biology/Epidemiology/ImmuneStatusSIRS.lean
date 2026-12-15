@@ -406,10 +406,9 @@ theorem IsWeakSolutionWithOutflow.integral_outflow_eq {S I : ℝ → ℝ} {r : �
 
 /-! ### General measure-valued boost law -/
 
-/-- **Parameters of the general boost model.** The structure extends the existing
-`Parameters` only to reuse its unchanged status endpoints and demographic and epidemiological data;
-the inherited narrower-model kernel `p` is not read by the general model. Its boost law is instead
-given separately by `cmax`, `c0`, and `p0`.
+/-- **Parameters of the general boost model.** The inherited `Parameters` fields supply the status
+endpoints and demographic and epidemiological data. The boost law is specified separately by
+`cmax`, `c0`, and `p0`; the inherited kernel `p` is not used by the general-model definitions below.
 
 Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
 (arXiv:1411.3195v1, §2.2, decomposition of `p`)][barbarossa2014immuno]. -/
@@ -432,10 +431,13 @@ def c1 (P : GeneralBoostParameters) (v : ℝ) : ℝ :=
   1 - P.cmax v - P.c0 v
 
 /-- **General boosting law.**
-`c_max(v) δ_{zmax} + c₀(v) p₀(·, v) + c₁(v) δ_v`: `cmax` and `c0` are nonnegative `C¹`
-functions with sum at most one; `p0` is jointly continuous and nonnegative on
-`zmin ≤ v < z < zmax` and integrates to one for every `v < zmax`. The endpoint condition
-`c0(zmax) = 0` is derived here from the support and total-mass-one condition.
+`c_max(v) δ_{zmax} + c₀(v) p₀(·, v) + c₁(v) δ_v`: on `[zmin, zmax]`, `cmax` and
+`c0` are nonnegative `C¹` functions with sum at most one. On
+`zmin ≤ v < z < zmax`, `p0` is nonnegative; for every `v ∈ [zmin, zmax)`, the function
+`p0(·, v)` is continuous on `(v, zmax)`, interval-integrable there, and has total mass one. The
+uncurried density is a.e. strongly measurable on the triangular support, an explicit formalization
+condition for the iterated integrals. The endpoint condition `c0(zmax) = 0` is derived here from the
+support and total-mass-one condition.
 
 Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
 (arXiv:1411.3195v1, §2.2, decomposition and normalization of `p`)][barbarossa2014immuno]. -/
@@ -447,16 +449,17 @@ structure IsBoostingLaw (P : GeneralBoostParameters) : Prop where
   contDiffOn_c0 : ContDiffOn ℝ 1 P.c0 (Icc P.zmin P.zmax)
   c0_at_max : P.c0 P.zmax = 0
   p0_nonneg : ∀ z v, P.zmin ≤ v → v < z → z < P.zmax → 0 ≤ P.p0 z v
-  p0_continuous : ContinuousOn (Function.uncurry P.p0)
-    {x : ℝ × ℝ | P.zmin ≤ x.2 ∧ x.2 < x.1 ∧ x.1 < P.zmax}
+  p0_continuous : ∀ v ∈ Ico P.zmin P.zmax,
+    ContinuousOn (fun z => P.p0 z v) (Ioo v P.zmax)
+  p0_aestronglyMeasurable : AEStronglyMeasurable (Function.uncurry P.p0)
+    (volume.restrict {x : ℝ × ℝ | P.zmin ≤ x.2 ∧ x.2 < x.1 ∧ x.1 < P.zmax})
   p0_integrable : ∀ v ∈ Ico P.zmin P.zmax,
     IntervalIntegrable (fun z => P.p0 z v) volume v P.zmax
   p0_total : ∀ v ∈ Ico P.zmin P.zmax, ∫ z in v..P.zmax, P.p0 z v = 1
 
-/-- **Assumptions of the general boost model.** The unchanged demographic,
-epidemiological, birth and waning assumptions of `Parameters.Assumptions`, with `IsBoostingLaw` in
-place of the narrower
-`BoostingKernel` normalization.
+/-- **Assumptions of the general boost model.** The demographic, epidemiological, birth and
+waning assumptions recorded by `Parameters.Assumptions`, together with the general boost law
+`IsBoostingLaw`.
 
 Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
 (arXiv:1411.3195v1, §§2.1–2.2, Assumptions 1–3 and model (M1))][barbarossa2014immuno]. -/
@@ -479,8 +482,8 @@ Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured b
 noncomputable def boostGain (P : GeneralBoostParameters) (r : ℝ → ℝ) (z : ℝ) : ℝ :=
   ∫ v in P.zmin..z, P.c0 v * P.p0 z v * r v
 
-/-- **Maximal boost mass under the general boost law.** The total rate-weighted immune mass
-boosted to maximal immunity:
+/-- **Maximal boost mass under the general boost law.** The immune mass weighted by the
+probability of a boost to maximal immunity:
 `∫_{zmin}^{zmax} c_max(v) r(v) dv`.
 
 Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
@@ -488,19 +491,24 @@ Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured b
 noncomputable def boostToMax (P : GeneralBoostParameters) (r : ℝ → ℝ) : ℝ :=
   ∫ v in P.zmin..P.zmax, P.cmax v * r v
 
-/-- **Boundary inflow under the general boost law.** The inflow at maximal immunity:
-`γ I + β (I / N) ∫ c_max(v) r(v) dv`.
+/-- **Boundary inflow under the general boost law.** The inflow at maximal immunity is
+`γ I + β (I / N) ∫_{zmin}^{zmax} c_max(v) r(v) dv`, where
+`N = totalPopulation P.toParameters S I r`.
 
 Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
 (arXiv:1411.3195v1, §2.2, (4))][barbarossa2014immuno]. -/
 noncomputable def boundaryInflow (P : GeneralBoostParameters) (S I : ℝ) (r : ℝ → ℝ) : ℝ :=
   P.γ * I + P.β * (I / totalPopulation P.toParameters S I r) * P.boostToMax r
 
-/-- **Immune rate under the general boost law.** Its contact term is
-`β (I / N) ∫ f(z) (∫ c₀(v) p₀(z, v) r(v) dv + c₁(z) r(z) - r(z)) dz`.
-
-The weak formulation is derived here from the source's model (M1); joint continuity of `p0` makes
-the measurability presupposed by its integrals explicit.
+/-- **Immune rate under the general boost law.** For a test function `f` and outflow `Λ`, the
+weak immune-status rate is
+`B f(zmax) - Λ f(zmin) - ∫_{zmin}^{zmax} g(z) f'(z) r(z) dz`
+`  - d ∫_{zmin}^{zmax} f(z) r(z) dz`
+`  + β (I / N) ∫_{zmin}^{zmax} f(z)`
+`      (∫_{zmin}^{z} c₀(v) p₀(z, v) r(v) dv + c₁(z) r(z) - r(z)) dz`,
+where `B = boundaryInflow P S I r` and `N = totalPopulation P.toParameters S I r`. The weak
+formulation is derived here from model (M1). A.e. joint measurability of the uncurried `p0` is an
+explicit formalization condition for these iterated integrals.
 
 Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
 (arXiv:1411.3195v1, §§2.2–2.3, (3)–(6))][barbarossa2014immuno]. -/
@@ -512,9 +520,18 @@ noncomputable def immuneRate (P : GeneralBoostParameters) (S I : ℝ) (r : ℝ �
     P.β * (I / totalPopulation P.toParameters S I r) *
       ∫ z in P.zmin..P.zmax, f z * (P.boostGain r z + P.c1 z * r z - r z)
 
-/-- **Weak solution with outflow under the general boost law.** The common integrability,
-continuity, population, susceptible and infective clauses are the existing model's, and the immune
-clause uses `GeneralBoostParameters.immuneRate`.
+/-- **Weak solution with outflow under the general boost law.** A weak solution on `[0, ∞)`
+with an outflow `Λ` of immune hosts at `zmin` has:
+* integrable immune profiles `r(t, ·)` that are continuous in `L¹`, and continuous `S` and `I`;
+* positive total population `N(t) = S(t) + I(t) + ∫ r(t, ·)`;
+* an interval-integrable outflow `Λ`, with
+  `S(t) = S(0) + ∫₀ᵗ susceptibleRate P.toParameters (S s) (I s) (r s) (Λ s) ds` and
+  `I(t) = I(0) + ∫₀ᵗ infectiveRate P.toParameters (S s) (I s) (r s) ds`, where both
+  integrands are interval-integrable;
+* for every `C¹` test function `f`, the interval-integrable immune rate and weak identity
+  `∫_{zmin}^{zmax} f(z) r(t, z) dz = ∫_{zmin}^{zmax} f(z) r(0, z) dz`
+  `  + ∫₀ᵗ immuneRate P (S s) (I s) (r s) (Λ s) f ds`.
+Values at `t < 0`, and of `r(t, z)` for `z ∉ [zmin, zmax]`, are not read.
 
 Source: Derived here from [Barbarossa and Röst, *Immuno-epidemiology of a population structured by
 immune status* (arXiv:1411.3195v1, §§2.2–3, (3)–(4) and the proof of
@@ -550,7 +567,8 @@ Theorems 3.1–3.2)][barbarossa2014immuno]. -/
 def IsWeakSolution (P : GeneralBoostParameters) (S I : ℝ → ℝ) (r : ℝ → ℝ → ℝ) : Prop :=
   ∃ Λ : ℝ → ℝ, P.IsWeakSolutionWithOutflow S I r Λ
 
-/-- **Equilibrium under the general boost law.** A constant-in-time weak solution.
+/-- **Equilibrium under the general boost law.** A triple `(S, I, r)` whose constant-in-time
+paths form a weak solution.
 
 Source: Made precise here from [Barbarossa and Röst, *Immuno-epidemiology of a population
 structured by immune status* (arXiv:1411.3195v1, §4, disease-free equilibrium before
@@ -558,8 +576,10 @@ Theorem 4.1)][barbarossa2014immuno]. -/
 def IsEquilibrium (P : GeneralBoostParameters) (S I : ℝ) (r : ℝ → ℝ) : Prop :=
   P.IsWeakSolution (fun _ => S) (fun _ => I) (fun _ => r)
 
-/-- **Disease-free stability under the general boost law.** Stability for nonnegative weak
-solutions, made precise in the existing distance `distDiseaseFree`.
+/-- **Disease-free stability under the general boost law.** Stability of the disease-free state
+`(Nstar, 0, 0)` for weak solutions whose initial state lies in the nonnegative cone: for every
+`ε > 0` there is `δ > 0` such that every such solution starting within `δ` of `(Nstar, 0, 0)` in
+`distDiseaseFree P.toParameters` stays within `ε` at every time `t ≥ 0`.
 
 Source: Made precise here from [Barbarossa and Röst, *Immuno-epidemiology of a population
 structured by immune status* (arXiv:1411.3195v1, §4, Theorem 4.1 and
@@ -570,8 +590,10 @@ def IsStableDiseaseFree (P : GeneralBoostParameters) (Nstar : ℝ) : Prop :=
       distDiseaseFree P.toParameters Nstar (S 0) (I 0) (r 0) < δ →
         ∀ t, 0 ≤ t → distDiseaseFree P.toParameters Nstar (S t) (I t) (r t) < ε
 
-/-- **Global disease-free stability under the general boost law.** Stability and convergence
-of every nonnegative weak solution in `distDiseaseFree`.
+/-- **Global disease-free stability under the general boost law.** The disease-free state
+`(Nstar, 0, 0)` is stable, and every weak solution whose initial state lies in the nonnegative cone
+converges to it:
+`distDiseaseFree P.toParameters Nstar (S t) (I t) (r t) → 0` as `t → ∞`.
 
 Source: Made precise here from [Barbarossa and Röst, *Immuno-epidemiology of a population
 structured by immune status* (arXiv:1411.3195v1, §4,

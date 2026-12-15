@@ -136,9 +136,10 @@ Proposition 2, for the full boost law
 5. The equilibrium is stable when `R0 P.toParameters < 1`, unstable when that quantity exceeds one,
    and globally asymptotically stable when `tildeR0 P.toParameters < 1`.
 
-The weak formulation is derived here from the source's mild-solution argument; joint continuity of
-`p0` makes the measurability presupposed by the source's integrals explicit; and `c0 zmax = 0` is
-derived from the support `(v, zmax)` and total mass one.
+The weak formulation is derived here from the source's mild-solution argument. Continuity of
+`p0(·, v)` is stated for each `v`; a.e. joint measurability of the uncurried density is imposed
+separately as an explicit formalization condition for the source's iterated integrals. The endpoint
+condition `c0 zmax = 0` is derived from the support `(v, zmax)` and total mass one.
 
 Source: [Barbarossa and Röst, *Immuno-epidemiology of a population structured by immune status*
 (arXiv:1411.3195v1, §§2.2–2.3, (2)–(6), Theorems 3.1–3.2, Proposition 1,
