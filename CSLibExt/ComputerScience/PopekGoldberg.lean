@@ -1796,7 +1796,6 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
 private theorem pgb_trap_gap_entry (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
-    (MemTrap : Instr → MachineState q w → Prop)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
     (entryPSW : PSW q)
     (cA cR cFlag cWin : Fin q)
@@ -2159,7 +2158,6 @@ private theorem gapTrap (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (copyBefore copyAfter : Instr → List Instr)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
     (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     : (∀ (i : Instr) (s : MachineState q w)
         (h : WindowSupported q w hw 1 s),
         MemTrap i s →
@@ -2194,7 +2192,7 @@ private theorem gapTrap (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
       encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
       hEntryLand dA dWin dR dFlag copyDispBefore copyDispAfter hCompD hDA
       hDWin hDR hDFlag hCodec hTrap
-  · exact pgb_trap_gap_entry q w hq hw Instr step MemTrap encodePSW
+  · exact pgb_trap_gap_entry q w hq hw Instr step encodePSW
       decodePSW entryPSW cA cR cFlag cWin hDistinct allocator
       encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
       hEntryLand dA dWin dR dFlag copyDispBefore copyDispAfter hCompD hDA
@@ -3874,7 +3872,7 @@ theorem popek_goldberg_window_construction (q w : Nat) (hq : 2 ≤ q) (hw : 0 < 
       ⟨hRetNe, hcR0, hcR1, hRetPre, hRetBody⟩ hEntryMode
       hEntryLand dA dWin dR dFlag copyDispBefore copyDispAfter
       hCompD hDA hDWin hDR hDFlag classify copyBefore copyAfter hCodec
-      hTrap hLocal
+      hTrap
   obtain ⟨hCommSens, hResCtrl, hSupExec⟩ :=
     gapSensitive q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW cA cR cFlag cWin
       hCells hDistinct allocator encodeReloc ⟨hAllocNe, hcA0, hcA1, hAllocPre, hAllocBody⟩ retSeq
