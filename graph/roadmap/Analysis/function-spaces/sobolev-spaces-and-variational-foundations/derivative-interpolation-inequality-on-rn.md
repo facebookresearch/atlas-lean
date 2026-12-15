@@ -6,7 +6,7 @@ $$
 \frac{1}{p} = \frac{1}{2}\left(\frac{1}{r} + \frac{1}{q}\right),
 $$
 
-with $1 \le p \le \infty$. Then there exists an absolute constant $c > 0$ such that for every $u \in L^q(\mathbb{R}^n)$ in the [Sobolev space](../sobolev-embedding-theorem/mem-sobolev-wk.md) $W^{2,r}(\mathbb{R}^n)$,
+with $1 \le p \le \infty$. Then there exists an absolute constant $c > 0$ such that for every $u \in L^q(\mathbb{R}^n)$ in the Sobolev space $W^{2,r}(\mathbb{R}^n)$,
 
 $$
 \|D u\|_{L^p(\mathbb{R}^n)} \le c \|D^2 u\|_{L^r(\mathbb{R}^n)}^{1/2} \|u\|_{L^q(\mathbb{R}^n)}^{1/2},
@@ -16,7 +16,7 @@ where $\|D u\|_{L^p(\mathbb{R}^n)}$ is the largest $L^p$ norm of a first-order p
 
 ## Depends on
 
-- [Sobolev space $W^{k,p}(\mathbb{R}^n)$](../sobolev-embedding-theorem/mem-sobolev-wk.md)
+None.
 
 ## Proof depends on
 
