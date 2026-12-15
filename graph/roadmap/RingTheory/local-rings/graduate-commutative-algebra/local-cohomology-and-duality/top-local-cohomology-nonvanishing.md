@@ -19,7 +19,7 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 
 ## Expansion
 
-Prove that a dualizing complex of a Noetherian local ring $R$ can be shifted to a normalized dualizing complex.
+- Prove that a dualizing complex of a Noetherian local ring $R$ can be shifted to a normalized dualizing complex.
 - Prove that a Noetherian local ring $R$ of dimension $d$ has a minimal prime $\mathfrak p$ with $\dim(R/\mathfrak p)=d$.
 - Prove that if the localization $H^{-d}(\omega_R^\bullet)_\mathfrak p$ is nonzero, then $H^{-d}(\omega_R^\bullet)$ is nonzero.
 
