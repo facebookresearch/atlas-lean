@@ -57,7 +57,7 @@ private def scale (r : ℚ) : V ⟶ V :=
   ModuleCat.ofHom (r • (LinearMap.id : ℚ →ₗ[ℚ] ℚ))
 
 private lemma projectiveTerms (X : C) : Projective X :=
-  ModuleCat.projective_of_free (Basis.ofVectorSpace ℚ X)
+  ModuleCat.projective_of_free (Module.Basis.ofVectorSpace ℚ X)
 
 private abbrev chosen (r : ℚ) := comparisonHom R R (scale r) (fun n => projectiveTerms (R.complex.X
   n)) (fun n => projectiveTerms (R.complex.X n))
@@ -70,11 +70,11 @@ private lemma component {N M : ℕ} {f : V ⟶ V}
   have h : a ≫ (𝟙 V) = (𝟙 V) ≫ f := by
     have h' := HomologicalComplex.congr_hom φ.augmentation_comm 0
     change a ≫ (𝟙 V) = (𝟙 V) ≫ ((ChainComplex.single₀ C).map f).f 0 at h'
-    simpa only [ChainComplex.single₀_map_f_zero] using h'
+    simpa only [ChainComplex.single₀_map_f_zero] using! h'
   simpa only [Category.comp_id, Category.id_comp] using h
 
 -- The noncanonical lift is detected through its actual augmentation square.
-example : ModuleCat.Hom.hom ((chosen 2).map.f 0) (3 : ℚ) = 6 := by
+example : ModuleCat.Hom.hom ((chosen 2).map.f 0) (3 : ℚ) = (6 : ℚ) := by
   rw [component]
   change (2 : ℚ) * 3 = 6
   norm_num
@@ -87,7 +87,7 @@ example : (chosen 2).map.f 0 ≠ 0 := by
   norm_num at h'
 
 -- Addition is tested on actual comparison maps, then in the homotopy category.
-example : ModuleCat.Hom.hom (((chosen 2).add (chosen 3)).map.f 0) (3 : ℚ) = 15 := by
+example : ModuleCat.Hom.hom (((chosen 2).add (chosen 3)).map.f 0) (3 : ℚ) = (15 : ℚ) := by
   rw [FiniteResolution.Hom.add_map, HomologicalComplex.add_f_apply, component, component]
   change (2 : ℚ) * 3 + 3 * 3 = 15
   norm_num
@@ -103,9 +103,8 @@ example :
 -- Zero padding leaves the degree-zero comparison equal to the identity.
 example : ModuleCat.Hom.hom ((comparisonHom R S (𝟙 V) (fun n => projectiveTerms (R.complex.X n))
   (fun n => projectiveTerms (S.complex.X n))).map.f 0)
-    (3 : ℚ) = 3 := by
-  rw [component]
-  rfl
+    (3 : ℚ) = (3 : ℚ) := by
+  rw [component, ModuleCat.hom_id, LinearMap.id_apply]
 
 example :
     (finiteResolutionComparisonIso R S projectiveTerms).hom ≫
@@ -115,7 +114,8 @@ example :
 
 -- The target coefficient universe changes from zero to one; the source map remains.
 example : ModuleCat.Hom.hom
-    (((chosen 3).mapTarget U (Functor.leftUnitor U)).map.f 0) (2 : ℚ) = 6 := by
+    (((chosen 3).mapTarget U (Functor.leftUnitor U)).map.f 0)
+      (2 : ℚ) = (6 : ℚ) := by
   rw [FiniteResolution.Hom.mapTarget_map_f, component]
   change (3 : ℚ) * 2 = 6
   norm_num
@@ -142,7 +142,7 @@ example : ModuleCat.Hom.hom (lifted.f 0) (3 : ℚ) = (18 : ℚ) := by
     have h' := liftFromProjectiveComplex_f_zero_comp sourceComplex twiceAugmentation
       sourceProjective R (scale 3) projectiveTerms
     change a ≫ (𝟙 V) = twiceAugmentation.f 0 ≫ scale 3 at h'
-    simpa only [ChainComplex.single₀_map_f_zero] using h'
+    simpa only [ChainComplex.single₀_map_f_zero] using! h'
   have ha : a = scale 2 ≫ scale 3 := by
     simpa only [Category.comp_id] using h
   change ModuleCat.Hom.hom a (3 : ℚ) = (18 : ℚ)
