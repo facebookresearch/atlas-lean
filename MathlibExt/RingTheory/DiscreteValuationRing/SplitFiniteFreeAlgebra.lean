@@ -47,19 +47,18 @@ For `K'` take the splitting field over `K` of the product of the minimal polynom
 `1 ⊗ b_i` is a root of the minimal polynomial of `b_i`, which splits in `K'`, so it lies in `K'`;
 as the `1 ⊗ b_i` span over `K'`, `F = K'`
 (`Algebra.TensorProduct.surjective_algebraMap_quotient_of_splits`). This passes to
-`K' ⊗[O] H ≅ K' ⊗[K] (K ⊗[O] H)`. Deligne and Serre take a finite normal extension into which every
-residue field of `K ⊗ H` embeds; the splitting field used here is one. For `O'`: the integral
+`K' ⊗[O] H ≅ K' ⊗[K] (K ⊗[O] H)`. Deligne and Serre make a finite extension of scalars after which
+every residue field of `K ⊗ H` is `K`; the splitting field used here is one. For `O'`: the integral
 closure `B` of `O` in `K'` is noetherian of dimension at most one by the Krull–Akizuki theorem and
 integrally closed, so its localizations at nonzero primes are discrete valuation rings; take
 `O' = B_P` for a maximal ideal `P` of `B` above `𝔪`, which exists as `B` is integral over `O`.
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: proof of Lemme 6.11, p. 522 ("Quitte à faire une extension finie des scalaires,
-  on peut supposer que K ⊗ ℋ est un produit d'anneaux artiniens de corps résiduel K"), with the
-  statement of the lemma, p. 522, for the extension `O'` of `O` with `O ∩ 𝔪' = 𝔪` and `K'` finite
-  over `K`.
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (proof of Lemme 6.11,
+  p. 522)][deligne1974formes], where after a finite extension of scalars K ⊗ ℋ may be assumed to be
+  a product of artinian rings with residue field K, with the statement of the lemma, p. 522, for
+  the extension `O'` of `O` with `O ∩ 𝔪' = 𝔪` and `K'` finite over `K`.
 -/
 
 @[expose] public section
@@ -77,9 +76,9 @@ extension of $K$ in which the minimal polynomial over $K$ of every $b_i$ splits.
 ideal $Q$ of $L \otimes_K B$ has residue field $L$: the map $L \to (L \otimes_K B)/Q$ is
 surjective.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, proof of Lemme 6.11, p. 522 (the extension of scalars after which
-$K \otimes \mathcal{H}$ is a product of local artinian rings with residue field $K$). -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (proof of Lemme 6.11,
+p. 522)][deligne1974formes], for the extension of scalars after which $K \otimes \mathcal{H}$ is a
+product of artinian rings with residue field $K$. -/
 theorem Algebra.TensorProduct.surjective_algebraMap_quotient_of_splits {K L B : Type*} [Field K]
     [Field L] [Algebra K L] [CommRing B] [Algebra K B] [FiniteDimensional K B] {ι : Type*}
     (b : Module.Basis ι K B) (hsplit : ∀ i, ((minpoly K (b i)).map (algebraMap K L)).Splits)
@@ -139,8 +138,8 @@ ring homomorphism `ι`, which agrees with $\mathcal{O} \to K \to K'$, and
 $\mathfrak{m}' \cap \mathcal{O} = \mathfrak{m}$ is the equality of the preimage of $\mathfrak{m}'$
 under `ι` with $\mathfrak{m}$; $K'$ lies in the universe of $K$.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, proof of Lemme 6.11, p. 522. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (proof of Lemme 6.11,
+p. 522)][deligne1974formes]. -/
 theorem IsDiscreteValuationRing.exists_finite_extension_forall_isMaximal_surjective
     {O H : Type*} (K : Type w) [CommRing O] [IsDomain O] [IsDiscreteValuationRing O] [Field K]
     [Algebra O K] [IsFractionRing O K] [CommRing H] [Algebra O H] [Module.Free O H]

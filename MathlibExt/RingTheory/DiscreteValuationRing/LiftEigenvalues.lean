@@ -47,10 +47,9 @@ multiple `f'` of `f″` lies in `O' ⊗ M`.
 
 ## References
 
-* P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4) 7
-  (1974), 507–530: Lemme 6.11 and its proof, p. 522 ("Soit M un module libre de type fini sur un
-  anneau de valuation discrète 𝔒 […] Noter qu'on n'affirme pas que les vecteurs propres se
-  relèvent, mais seulement les valeurs propres").
+* [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Lemme 6.11 and its proof,
+  p. 522)][deligne1974formes], for a free module M of finite type over a discrete valuation ring 𝔒,
+  with the remark that only the eigenvalues are claimed to lift, not the eigenvectors.
 -/
 
 @[expose] public section
@@ -351,8 +350,8 @@ $\mathcal{O} \cap \mathfrak{m}' = \mathfrak{m}$ is the equality of the preimage 
 $\mathfrak{m}'$ with $\mathfrak{m}$, and $T$ acts on $M'$ as `T.baseChange O'`. $K'$ lies in the
 universe of $K$.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Lemme 6.11 and its proof, p. 522. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Lemme 6.11 and its proof,
+p. 522)][deligne1974formes]. -/
 theorem IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq
     {O M : Type*} (K : Type w) [CommRing O] [IsDomain O] [IsDiscreteValuationRing O] [Field K]
     [Algebra O K] [IsFractionRing O K] [AddCommGroup M] [Module O M] [Module.Free O M]
@@ -448,8 +447,8 @@ This is `IsDiscreteValuationRing.exists_eigenvector_baseChange_residue_eq` with 
 condition written as `Module.End.HasEigenvector`; its conventions are the same. The separate
 `f' ≠ 0` covers an empty $\mathcal{T}$.
 
-Source: P. Deligne and J.-P. Serre, *Formes modulaires de poids 1*, Ann. Sci. École Norm. Sup. (4)
-7 (1974), 507–530, Lemme 6.11 and its proof, p. 522. -/
+Source: [P. Deligne and J.-P. Serre, *Formes modulaires de poids 1* (Lemme 6.11 and its proof,
+p. 522)][deligne1974formes]. -/
 theorem IsDiscreteValuationRing.exists_hasEigenvector_baseChange_residue_eq
     {O M : Type*} (K : Type w) [CommRing O] [IsDomain O] [IsDiscreteValuationRing O] [Field K]
     [Algebra O K] [IsFractionRing O K] [AddCommGroup M] [Module O M] [Module.Free O M]
