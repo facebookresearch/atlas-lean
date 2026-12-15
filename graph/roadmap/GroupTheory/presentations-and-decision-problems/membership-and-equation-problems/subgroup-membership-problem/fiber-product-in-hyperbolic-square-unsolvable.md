@@ -13,14 +13,30 @@ Conventions: membership refers to the fixed subgroup $P$ of the fixed group $\Ga
 - [Solvable conjugacy problem for a quotient of a free group](../../decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Subgroup](../../../group-basics/subgroup.md)
+- [Direct product of two groups](../../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
+- [Normalizer of a subset of a group](../../../conjugacy-classes/conjugation-and-the-class-equation/normalizer.md)
+- [Closed geodesic](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-closed-geodesic.md)
 
 ## Proof depends on
 
-None.
+- [The 1-2-3 Theorem](one-two-three-theorem.md)
+- [A centralizer criterion for an unsolvable conjugacy problem](centralizer-criterion-unsolvable-conjugacy.md)
 
 ## Expansion
 
-Start from a finitely presented group $Q$ with a finite $2$-dimensional classifying space and unsolvable word problem, which exists by a theorem of Collins and Miller. An enhanced Rips construction gives a short exact sequence $1 \to N \to \Gamma \to Q \to 1$ with $\Gamma$ torsion-free hyperbolic and $N$ finitely generated. The fiber product $P = \{(\gamma, \gamma') : \gamma N = \gamma' N\} \subseteq \Gamma \times \Gamma$ is finitely presented by the 1-2-3 Theorem of the same paper. As in Mikhailova's construction for $F_2 \times F_2$ (see the [page on membership in F₂ × F₂](membership-problem-in-f2-times-f2-unsolvable.md)), a word $w$ in the generators of the first factor defines an element of $P$ exactly when it represents $1$ in $Q$, so membership in $P$ is undecidable, and an analysis of centralizers in $P$, using that centralizers of nontrivial elements of $\Gamma$ are cyclic, shows that its conjugacy problem is unsolvable. The Collins–Miller groups, the enhanced Rips construction and the 1-2-3 Theorem are the results a good expansion links.
+- Define torsion-free groups (used without definition in Baumslag–Bridson–Miller–Short, Theorem A, p. 458).
+- Define the fundamental group of a path-connected space (used without definition in Baumslag–Bridson–Miller–Short, Theorem A, p. 458).
+- Define compact negatively curved $2$-complexes (used without definition in Baumslag–Bridson–Miller–Short, Theorem A, p. 458).
+- Define non-positively curved spaces (used without definition in Baumslag–Bridson–Miller–Short, Theorem 3.1 and the paragraph after it, p. 466).
+- Define piecewise hyperbolic $2$-complexes (used without definition in Baumslag–Bridson–Miller–Short, Theorem 3.1 and the paragraph after it, p. 466).
+- Define right-angled hyperbolic pentagons (used without definition in Baumslag–Bridson–Miller–Short, Theorem 3.1 and the paragraph after it, p. 466).
+- Define biautomatic groups (used without definition in Baumslag–Bridson–Miller–Short, remark after Theorem B, p. 458).
+- Prove that there is a finitely presented group $Q$ with a finite $2$-dimensional [Eilenberg–MacLane space](../../../../Topology/algebraic-topology/homotopy-theory/is-eilenberg-maclane-space.md) $K(Q,1)$ and unsolvable [word problem](../../word-problem-for-groups/word-problem-solvable.md) (cited from Collins and Miller in the proof of Theorem A′, p. 467).
+- Prove that there is an algorithm associating to every finite presentation of a group $Q$ a compact, negatively curved, piecewise hyperbolic $2$-complex $K$ with a single vertex $x_0$, whose $2$-cells are right-angled hyperbolic pentagons, and a short exact sequence $1 \to N \to \pi_1(K,x_0) \to Q \to 1$ in which $N$ has a finite generating set $a$ of cardinality at least $2$, each $1$-cell of $K$ is the unique [closed geodesic](../../../../Geometry/metric-geometry/geodesics-in-metric-spaces/is-closed-geodesic.md) in its homotopy class, and each element of $a$ is represented by a $1$-cell of $K$ (Theorem 3.1(1)–(7), p. 466, cited from Wise and from Bridson–Haefliger).
+- Prove that the fundamental group of a compact non-positively curved space is torsion-free (cited from Bridson–Haefliger after Theorem 3.1, p. 466).
+- Prove that the fundamental group of a compact strictly negatively curved $2$-complex is [word-hyperbolic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md) (used without proof after Theorem 3.1, p. 466).
+- Prove that in a torsion-free word-hyperbolic group the centralizer of every nontrivial element is cyclic (used without proof after Theorem 3.1, p. 466).
 
 ## Sources
 
