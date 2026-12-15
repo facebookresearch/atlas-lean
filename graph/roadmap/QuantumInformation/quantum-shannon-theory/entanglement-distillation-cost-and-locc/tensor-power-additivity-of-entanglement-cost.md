@@ -18,6 +18,10 @@ Let $E_C$ be the asymptotic [LOCC](local-operations-and-classical-communication-
 - [Density matrices, pure states and reduced states](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 - [Fidelity of positive semidefinite matrices](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Define the distance convention

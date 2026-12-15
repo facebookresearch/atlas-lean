@@ -17,6 +17,7 @@ Because $E_F$ is not generally additive—its additivity is equivalent to additi
 - [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md)
 - [Von Neumann entropy and Holevo information](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md)
 - [Local operations and classical communication (LOCC) and separable operations](local-operations-and-classical-communication-locc.md)
+- [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 
 ## Proof depends on
 
