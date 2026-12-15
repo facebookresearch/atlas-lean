@@ -322,4 +322,116 @@ theorem inner_FV_nonpos {q : ClassSpace piv} (hq : q ∈ PV W piv c) {ν : Class
 
 end FlowV
 
+/-- `vOf` as a continuous linear map. -/
+def vOfL (piv : Fin d → Fin n) : (Fin n → ℝ) →L[ℝ] ClassSpace piv :=
+  (eucl piv).symm.toContinuousLinearMap.comp (restrictNonPivot piv)
+
+theorem vOfL_apply (x : Fin n → ℝ) : vOfL piv x = vOf piv x := rfl
+
+section FlowV2
+
+variable (hG : G.Admissible) (hW : IsRowReducedConservation G.N W piv)
+  (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajectory x y)
+include hG hW hex
+
+/-- **The flow is differentiable at time `0`, uniformly on compact subsets of the class**, in
+Euclidean coordinates. -/
+theorem flowV_sub_le {C : Set (ClassSpace piv)} (hC : IsCompact C) (hCP : C ⊆ PV W piv c)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ τ₀ > 0, ∀ τ ∈ Ioc 0 τ₀, ∀ q ∈ C,
+      ‖flowV G W piv c τ q - q - τ • FV G W piv c q‖ ≤ ε * τ := by
+  set L := vOfL piv
+  obtain ⟨τ₀, hτ₀, h⟩ := G.flow_sub_le hG hex (hC.image continuous_xOf)
+    (by rintro _ ⟨q, hq, rfl⟩; exact mem_classSet_xOf hW (hCP hq)) (ε := ε / (‖L‖ + 1))
+    (by positivity)
+  refine ⟨τ₀, hτ₀, fun τ hτ q hq => ?_⟩
+  have hx := h τ hτ (xOf W piv c q) ⟨q, hq, rfl⟩
+  have heq : flowV G W piv c τ q - q - τ • FV G W piv c q =
+      L (G.flow τ (xOf W piv c q) - xOf W piv c q - τ • G.f (xOf W piv c q)) := by
+    rw [map_sub, map_sub, map_smul]
+    simp only [L, vOfL_apply, flowV, FV, vOf_xOf]
+  rw [heq]
+  calc ‖L (G.flow τ (xOf W piv c q) - xOf W piv c q - τ • G.f (xOf W piv c q))‖
+      ≤ ‖L‖ * ‖G.flow τ (xOf W piv c q) - xOf W piv c q - τ • G.f (xOf W piv c q)‖ :=
+        L.le_opNorm _
+    _ ≤ ‖L‖ * (ε / (‖L‖ + 1) * τ) := mul_le_mul_of_nonneg_left hx (norm_nonneg _)
+    _ ≤ ε * τ := by
+        have hτ0 : 0 ≤ τ := hτ.1.le
+        have : ‖L‖ * (ε / (‖L‖ + 1)) ≤ ε := by
+          rw [mul_div_assoc', div_le_iff₀ (by positivity)]
+          nlinarith [norm_nonneg L]
+        nlinarith
+
+end FlowV2
+
+section Dissip
+
+variable (hG : G.Admissible) (hW : IsRowReducedConservation G.N W piv)
+  (hex : ∀ x ∈ classSet W c, ∃ y, G.IsTrajectory x y)
+  {K : Set (Fin n → ℝ)} (habs : ∀ x ∈ classSet W c, ∀ᶠ t in atTop, G.flow t x ∈ K)
+include hG hW hex habs
+
+/-- **Periodic points lie in the absorbing set**, in Euclidean coordinates. -/
+theorem mem_image_of_flowV_eq_self {v : ClassSpace piv} (hv : v ∈ PV W piv c) {τ : ℝ}
+    (hτ : 0 < τ) (hfix : flowV G W piv c τ v = v) : v ∈ vOf piv '' K := by
+  have h1 : G.flow τ (xOf W piv c v) = xOf W piv c v := by
+    rw [← xOf_flowV hG hW hex hv hτ.le, hfix]
+  exact ⟨_, G.mem_of_flow_eq_self hG hex habs (mem_classSet_xOf hW hv) hτ h1, vOf_xOf v⟩
+
+/-- **Equilibria lie in the absorbing set**, in Euclidean coordinates. -/
+theorem mem_image_of_FV_eq_zero {v : ClassSpace piv} (hv : v ∈ PV W piv c)
+    (hF : FV G W piv c v = 0) : v ∈ vOf piv '' K := by
+  have h1 : G.f (xOf W piv c v) = 0 := (FV_eq_zero_iff hW hW.2.1 v).1 hF
+  exact ⟨_, G.mem_of_f_eq_zero hG hex habs (mem_classSet_xOf hW hv) h1, vOf_xOf v⟩
+
+include hG hW hex habs in
+/-- **A compact set absorbing compact sets**, in Euclidean coordinates. -/
+theorem exists_absorbingV (hK : IsCompact K) (hKc : K ⊆ classSet W c) :
+    ∃ A : Set (ClassSpace piv), IsCompact A ∧ A ⊆ PV W piv c ∧ vOf piv '' K ⊆ A ∧
+      ∀ C, IsCompact C → C ⊆ PV W piv c →
+        ∃ T, ∀ t, T ≤ t → ∀ v ∈ C, flowV G W piv c t v ∈ A := by
+  obtain ⟨A, hA, hAc, hKA, habsA⟩ := G.exists_absorbing hG hex hK hKc habs hW.2.1
+  refine ⟨vOf piv '' A, hA.image continuous_vOf, ?_, image_mono hKA, ?_⟩
+  · rintro _ ⟨x, hx, rfl⟩; exact vOf_mem_PV hW (hAc hx)
+  · intro C hC hCP
+    obtain ⟨T, hT⟩ := habsA (xOf W piv c '' C) (hC.image continuous_xOf)
+      (by rintro _ ⟨v, hv, rfl⟩; exact mem_classSet_xOf hW (hCP hv))
+    exact ⟨T, fun t ht v hv => ⟨_, hT t ht _ ⟨v, hv, rfl⟩, rfl⟩⟩
+
+end Dissip
+
+/-- **The derivative of the vector field is injective on the positive class** when `det M ≠ 0`. -/
+theorem injective_fderiv_FV (hG : G.Admissible) (hW : IsRowReducedConservation G.N W piv)
+    {v : ClassSpace piv} (hdet : (G.M W piv (xOf W piv c v)).det ≠ 0) :
+    Function.Injective (fderiv ℝ (FV G W piv c) v) := by
+  classical
+  have hf : DifferentiableAt ℝ G.f (classPoint W piv c (eucl piv v)) :=
+    (ReactionSystem.contDiff_f hG).differentiable one_ne_zero _
+  set D := (restrictNonPivot piv).comp ((fderiv ℝ G.f (classPoint W piv c (eucl piv v))).comp
+    (classLin W piv)) with hD
+  have hFV : HasFDerivAt (FV G W piv c)
+      ((eucl piv).symm.toContinuousLinearMap.comp (D.comp (eucl piv).toContinuousLinearMap)) v := by
+    have h1 := hasFDerivAt_classField (G := G) (c := c) hf
+    have h2 := (eucl piv).symm.hasFDerivAt.comp v (h1.comp v (eucl piv).hasFDerivAt)
+    convert h2 using 1
+    funext w
+    rfl
+  rw [hFV.fderiv]
+  have hmat : LinearMap.toMatrix' (D : (NonPivot piv → ℝ) →ₗ[ℝ] NonPivot piv → ℝ) =
+      classJac G W piv c (eucl piv v) := by
+    ext i j
+    rw [LinearMap.toMatrix'_apply, classJac, (hasFDerivAt_classField hf).fderiv]
+    rfl
+  have hdetD : LinearMap.det (D : (NonPivot piv → ℝ) →ₗ[ℝ] NonPivot piv → ℝ) ≠ 0 := by
+    rw [← LinearMap.det_toMatrix', hmat, ← det_M_classPoint hW hf]
+    exact hdet
+  have hDinj : Function.Injective D := by
+    have hu : IsUnit (D : (NonPivot piv → ℝ) →ₗ[ℝ] NonPivot piv → ℝ) :=
+      (LinearMap.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hdetD)
+    exact (Module.End.isUnit_iff _).1 hu |>.injective
+  intro a b hab
+  simp only [ContinuousLinearMap.coe_comp, ContinuousLinearEquiv.coe_coe,
+    Function.comp_apply] at hab
+  exact (eucl piv).injective (hDinj ((eucl piv).symm.injective hab))
+
 end WantedExt.Biology.Biophysics.MultistationarityDegreeCriterionWanted
