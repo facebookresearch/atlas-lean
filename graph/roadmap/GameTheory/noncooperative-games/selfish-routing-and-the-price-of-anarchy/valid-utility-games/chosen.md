@@ -1,3 +1,3 @@
 # Chosen
 
-The finite set of selected elements, counting repeated selections once.
+The set of elements selected in a profile, with duplicate elements counted only once.
