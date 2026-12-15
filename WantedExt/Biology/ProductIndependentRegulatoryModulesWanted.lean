@@ -8,7 +8,18 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.LaplacianDynamicsMatrixTreeWanted
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Data.Matrix.Mul
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Basic.Real.Basic
+public import Mathlib.Logic.Relation
+public import Mathlib.Logic.Function.Iterate
+public import Mathlib.Data.Set.Basic
+public import Mathlib.Analysis.Calculus.Deriv.Basic
+public import Domains.Biology.Dynamics.SystemsBiology
+public import Domains.Biology.Dynamics.LaplacianDynamicsMatrixTree
 public import Mathlib.LinearAlgebra.Basis.Defs
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 

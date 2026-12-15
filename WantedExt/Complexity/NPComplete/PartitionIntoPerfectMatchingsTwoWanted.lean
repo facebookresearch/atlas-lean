@@ -24,9 +24,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import WantedExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsWanted
+public import CSLibExt.Complexity.NPComplete.PartitionIntoPerfectMatchingsTwoDefs
 
 @[expose] public section
 
@@ -60,20 +58,6 @@ The module states the two halves of NP-completeness described in `WantedExt/READ
 in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
 from SAT (`Cslib.CookLevin.satDec`).
 -/
-
-/-- Well-formedness of an instance: a well-formed PARTITION INTO PERFECT MATCHINGS instance
-(simple edge list, `0 < K ≤ |V|`) whose bound is `K = 2`. -/
-def WellFormed (i : PartitionIntoPerfectMatchingsInstance) : Prop :=
-  PartitionIntoPerfectMatchings.WellFormed i ∧ i.2.2 = 2
-
-open Classical in
-/-- PARTITION INTO PERFECT MATCHINGS with `K = 2` as a decision problem over bitstrings. -/
-noncomputable def partitionIntoPerfectMatchingsTwoDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := PartitionIntoPerfectMatchingsInstance) x with
-  | some i => decide (WellFormed i ∧ PartitionIntoPerfectMatchingsFeasible i)
-  | none => false
 
 /-- **PARTITION INTO PERFECT MATCHINGS with `K = 2` belongs to NP.** A yes-instance has a
 polynomially bounded certificate checkable in polynomial time. -/

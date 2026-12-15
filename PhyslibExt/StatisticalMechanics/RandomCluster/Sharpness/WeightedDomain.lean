@@ -287,52 +287,9 @@ lemma activeBCProb_mono_bc (C' : SimpleGraph V) [DecidableRel C'.Adj]
   · rw [activeBCProb_sum_eq_one G C hpf hpf1 hq0,
       activeBCProb_sum_eq_one G C' hpf hpf1 hq0]
   · intro a b
-    have hcluster :
-        q ^ numClustersBC G C (extendActive G a) *
-            q ^ numClustersBC G C' (extendActive G b) <=
-          q ^ numClustersBC G C (extendActive G (a ⊓ b)) *
-            q ^ numClustersBC G C' (extendActive G (a ⊔ b)) := by
-      rw [extendActive_inf, extendActive_sup, ← pow_add, ← pow_add]
-      exact pow_le_pow_right₀ hq
-        (mixed_supermodular_bc G C C' hCC' (extendActive G a) (extendActive G b))
-    have hedge := edgeProductW_logModular G pf
+    have hweight := bcWeightW_cross_bc G C C' hCC' hpf hpf1 hq
       (extendActive G a) (extendActive G b)
-    have hedge' : edgeProductW G pf (extendActive G a) *
-        edgeProductW G pf (extendActive G b) =
-          edgeProductW G pf (extendActive G (a ⊓ b)) *
-            edgeProductW G pf (extendActive G (a ⊔ b)) := by
-      rw [hedge, extendActive_inf, extendActive_sup]
-      ring
-    have hedge0 : 0 <= edgeProductW G pf (extendActive G (a ⊓ b)) *
-        edgeProductW G pf (extendActive G (a ⊔ b)) :=
-      mul_nonneg (edgeProductW_pos G hpf hpf1 _).le
-        (edgeProductW_pos G hpf hpf1 _).le
-    have hweight : activeBCWeight G C pf q a * activeBCWeight G C' pf q b <=
-        activeBCWeight G C pf q (a ⊓ b) * activeBCWeight G C' pf q (a ⊔ b) := by
-      unfold activeBCWeight
-      calc
-        (edgeProductW G pf (extendActive G a) *
-              q ^ numClustersBC G C (extendActive G a)) *
-            (edgeProductW G pf (extendActive G b) *
-              q ^ numClustersBC G C' (extendActive G b)) =
-          (edgeProductW G pf (extendActive G a) *
-              edgeProductW G pf (extendActive G b)) *
-            (q ^ numClustersBC G C (extendActive G a) *
-              q ^ numClustersBC G C' (extendActive G b)) := by ring
-        _ = (edgeProductW G pf (extendActive G (a ⊓ b)) *
-              edgeProductW G pf (extendActive G (a ⊔ b))) *
-            (q ^ numClustersBC G C (extendActive G a) *
-              q ^ numClustersBC G C' (extendActive G b)) := by
-            rw [hedge']
-        _ <= (edgeProductW G pf (extendActive G (a ⊓ b)) *
-              edgeProductW G pf (extendActive G (a ⊔ b))) *
-            (q ^ numClustersBC G C (extendActive G (a ⊓ b)) *
-              q ^ numClustersBC G C' (extendActive G (a ⊔ b))) :=
-            mul_le_mul_of_nonneg_left hcluster hedge0
-        _ = (edgeProductW G pf (extendActive G (a ⊓ b)) *
-              q ^ numClustersBC G C (extendActive G (a ⊓ b))) *
-            (edgeProductW G pf (extendActive G (a ⊔ b)) *
-              q ^ numClustersBC G C' (extendActive G (a ⊔ b))) := by ring
+    rw [← extendActive_inf, ← extendActive_sup] at hweight
     have hZ : 0 < activeBCZ G C pf q := activeBCZ_pos G C hpf hpf1 hq0
     have hZ' : 0 < activeBCZ G C' pf q := activeBCZ_pos G C' hpf hpf1 hq0
     unfold activeBCProb
@@ -560,6 +517,21 @@ lemma ocd_condBcProbW_psiExt_eq_bcProbW
     mul_div_mul_right _ _
       (ocd_psiShiftW_pos Gout iota bdryOut hpfOut hpfOut1 hq psi).ne']
 
+/-- A sum of `f rho` weighted by the conditional measure `condBcProbW G C pf q F psi` over all
+  configurations equals the same sum over the fibre `condFibre F psi`, since the conditional
+  measure vanishes off the fibre. -/
+private lemma sum_mul_condBcProbW_eq_sum_condFibre (pf : Sym2 V -> Real) (q : Real)
+    (F : Finset (Sym2 V)) (psi : ConfigSpace (Sym2 V))
+    (f : ConfigSpace (Sym2 V) -> Real) :
+    (∑ rho, f rho * condBcProbW G C pf q F psi rho) =
+      ∑ rho ∈ condFibre F psi, f rho * condBcProbW G C pf q F psi rho := by
+  symm
+  apply Finset.sum_subset (Finset.subset_univ _)
+  intro rho _ hnot
+  rw [mem_condFibre] at hnot
+  unfold condBcProbW
+  rw [ite_eq_right hnot, mul_zero]
+
 lemma ocd_condBcProbW_psiExt_sum_eq_inducedBox
     (hiota : Function.Injective iota)
     (hadjm : ocd_AdjMatch Gin Gout iota)
@@ -576,20 +548,9 @@ lemma ocd_condBcProbW_psiExt_sum_eq_inducedBox
         (ocd_psiExt iota psi ⁻¹' B).indicator (fun _ => (1 : Real)) omega *
           bcProbW Gin (ocd_inducedWiring Gout iota bdryOut psi)
             pfIn q omega := by
-  classical
-  have hsupp : forall rho, rho ∉
-      condFibre (ocd_innerEdgeFinset (Vin := Vin) iota) psi ->
-      B.indicator (fun _ => (1 : Real)) rho *
-        condBcProbW Gout (Lattice.boundaryCliqueGraph bdryOut) pfOut q
-          (ocd_innerEdgeFinset (Vin := Vin) iota) psi rho = 0 := by
-    intro rho hrho
-    rw [mem_condFibre] at hrho
-    unfold condBcProbW
-    rw [ite_eq_right hrho, mul_zero]
-  rw [← Finset.sum_subset
-    (Finset.subset_univ
-      (condFibre (ocd_innerEdgeFinset (Vin := Vin) iota) psi))
-    (fun rho _ hrho => hsupp rho hrho)]
+  rw [sum_mul_condBcProbW_eq_sum_condFibre Gout
+    (Lattice.boundaryCliqueGraph bdryOut) pfOut q
+    (ocd_innerEdgeFinset (Vin := Vin) iota) psi (B.indicator fun _ => (1 : Real))]
   rw [ocd_condFibre_eq_image_psiExt hiota]
   rw [Finset.sum_image (fun a _ b _ hab => by
     have h := congrArg (ocd_innerRestrict iota) hab
@@ -716,19 +677,9 @@ lemma ocd_bcProbW_decompose (hiota : Function.Injective iota)
   intro psi hpsi
   rw [Finset.mem_filter] at hpsi
   rw [ocd_filter_outProj_eq_condFibre hiota psi hpsi.2]
-  have hsupp : (∑ rho, B.indicator (fun _ => (1 : Real)) rho *
-      condBcProbW Gout (Lattice.boundaryCliqueGraph bdryOut) pfOut q F psi rho) =
-      ∑ rho ∈ condFibre F psi,
-        B.indicator (fun _ => (1 : Real)) rho *
-          condBcProbW Gout (Lattice.boundaryCliqueGraph bdryOut)
-            pfOut q F psi rho := by
-    symm
-    apply Finset.sum_subset (Finset.subset_univ _)
-    intro rho hrho hnot
-    rw [mem_condFibre] at hnot
-    unfold condBcProbW
-    rw [ite_eq_right hnot, mul_zero]
-  rw [hsupp, Finset.mul_sum]
+  rw [sum_mul_condBcProbW_eq_sum_condFibre Gout
+    (Lattice.boundaryCliqueGraph bdryOut) pfOut q F psi
+    (B.indicator fun _ => (1 : Real)), Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro rho hrho
   rw [mem_condFibre] at hrho
@@ -883,31 +834,8 @@ lemma ocd_wired_inner_dominated_bcProbW
           bcProbW Gout (Lattice.boundaryCliqueGraph bdryOut) pfOut q sigma) * c := by
       rw [Finset.sum_mul]
     _ = c := by
-      rw [show (∑ psi ∈ Finset.univ.filter
-          (fun psi => ocd_outProj iota psi = psi),
-        ∑ sigma ∈ condFibre
-            (ocd_innerEdgeFinset (Vin := Vin) iota) psi,
-          bcProbW Gout (Lattice.boundaryCliqueGraph bdryOut) pfOut q sigma) = 1 by
-        rw [show (∑ psi ∈ Finset.univ.filter
-            (fun psi => ocd_outProj iota psi = psi),
-          ∑ sigma ∈ condFibre
-              (ocd_innerEdgeFinset (Vin := Vin) iota) psi,
-            bcProbW Gout (Lattice.boundaryCliqueGraph bdryOut) pfOut q sigma) =
-          ∑ psi ∈ Finset.univ.filter
-            (fun psi => ocd_outProj iota psi = psi),
-          ∑ sigma ∈ Finset.univ.filter
-              (fun rho => ocd_outProj iota rho = psi),
-            bcProbW Gout (Lattice.boundaryCliqueGraph bdryOut) pfOut q sigma by
-          apply Finset.sum_congr rfl
-          intro psi hpsi
-          rw [Finset.mem_filter] at hpsi
-          rw [ocd_filter_outProj_eq_condFibre hiota psi hpsi.2]]
-        rw [Finset.sum_fiberwise_of_maps_to
-          (fun rho _ => Finset.mem_filter.mpr
-            ⟨Finset.mem_univ _, ocd_outProj_idem hiota rho⟩)]
-        exact bcProbW_sum_eq_one Gout
-          (Lattice.boundaryCliqueGraph bdryOut) hpfOut hpfOut1
-            (zero_lt_one.trans_le hq), one_mul]
+      rw [ocd_sum_fibreMassW_eq_one Gout iota bdryOut hiota
+        hpfOut hpfOut1 (zero_lt_one.trans_le hq), one_mul]
 
 lemma ocd_latticeWired_inner_dominatedW
     {d : Nat} {Sin Sout : Set (Lattice.Site d)}
