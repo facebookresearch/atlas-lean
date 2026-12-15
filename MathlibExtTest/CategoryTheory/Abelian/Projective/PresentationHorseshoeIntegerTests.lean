@@ -159,7 +159,7 @@ private abbrev F := HorseshoeData.Hom.id H
 private def G : HorseshoeData.Hom (H := H) (H' := H) (φ := 𝟙 S)
     (u := leftId) (w := rightTriple) :=
   Classical.choice (HorseshoeData.nonempty_hom
-    (H := H) (H' := H) (sH := spec) (sH' := spec)
+    (H := H) (H' := H)
     (φ := 𝟙 S) (u := leftId) (w := rightTriple))
 
 private lemma rightCoordinate :
