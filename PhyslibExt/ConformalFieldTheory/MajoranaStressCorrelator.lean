@@ -81,19 +81,37 @@ noncomputable def insertionContraction : Insertion → Insertion → ℂ
   | .derivative z, .field w => -((z - w) ^ 2)⁻¹
   | .derivative z, .derivative w => -2 / (z - w) ^ 3
 
+/-- Interchanging two odd insertions negates their contraction. -/
+lemma insertionContraction_skew (a b : Insertion) :
+    insertionContraction a b = -insertionContraction b a := by
+  rcases a with z | z <;> rcases b with w | w
+  all_goals
+    by_cases h : z = w
+    · subst w
+      simp [insertionContraction, fermionContraction]
+    · have hn := sub_ne_zero.mpr h
+      have hnr := sub_ne_zero.mpr (Ne.symm h)
+      dsimp [insertionContraction, fermionContraction]
+      field_simp [hn, hnr]
+      ring
+
 /-- The left kernel derivative is the contraction with `∂χ(z)`. -/
 lemma hasDerivAt_fermionContraction_left {z w : ℂ} (hzw : z ≠ w) :
     HasDerivAt (fun ζ => fermionContraction ζ w)
       (insertionContraction (.derivative z) (.field w)) z := by
-  simpa [fermionContraction, insertionContraction] using
-    ((hasDerivAt_id z).sub_const w).inv (sub_ne_zero.mpr hzw)
+  have h := ((hasDerivAt_id z).sub_const w).inv (sub_ne_zero.mpr hzw)
+  change HasDerivAt (fun ζ => fermionContraction ζ w) (-1 / (z - w) ^ 2) z at h
+  refine h.congr_deriv ?_
+  simp only [insertionContraction, neg_div, one_div]
 
 /-- The right kernel derivative is the contraction with `∂χ(w)`. -/
 lemma hasDerivAt_fermionContraction_right {z w : ℂ} (hzw : z ≠ w) :
     HasDerivAt (fermionContraction z)
       (insertionContraction (.field z) (.derivative w)) w := by
-  simpa [fermionContraction, insertionContraction] using
-    ((hasDerivAt_const w z).sub (hasDerivAt_id w)).inv (sub_ne_zero.mpr hzw)
+  have h := ((hasDerivAt_const w z).sub (hasDerivAt_id w)).inv (sub_ne_zero.mpr hzw)
+  change HasDerivAt (fermionContraction z) (-(0 - 1 : ℂ) / (z - w) ^ 2) w at h
+  refine h.congr_deriv ?_
+  simp only [insertionContraction, zero_sub, neg_neg, one_div]
 
 private lemma hasDerivAt_inverse_square_left {z w : ℂ} (hzw : z ≠ w) :
     HasDerivAt (fun ζ : ℂ => ((ζ - w) ^ 2)⁻¹)
@@ -103,14 +121,15 @@ private lemma hasDerivAt_inverse_square_left {z w : ℂ} (hzw : z ≠ w) :
   refine h.congr_deriv ?_
   dsimp [insertionContraction]
   field_simp [hn]
-  ring
 
 /-- The mixed contraction is the actual left derivative of the right kernel derivative. -/
 lemma hasDerivAt_fermionContraction_mixed {z w : ℂ} (hzw : z ≠ w) :
     HasDerivAt (fun ζ => deriv (fermionContraction ζ) w)
       (insertionContraction (.derivative z) (.derivative w)) z := by
   have hclosed : IsClosed ({w} : Set ℂ) := isClosed_singleton
-  have hopen : IsOpen {ζ : ℂ | ζ ≠ w} := by simpa using hclosed.isOpen_compl
+  have hopen : IsOpen {ζ : ℂ | ζ ≠ w} := by
+    change IsOpen (({w} : Set ℂ)ᶜ)
+    exact hclosed.isOpen_compl
   have heq : (fun ζ => deriv (fermionContraction ζ) w) =ᶠ[𝓝 z]
       fun ζ => ((ζ - w) ^ 2)⁻¹ := by
     filter_upwards [hopen.mem_nhds hzw] with ζ hζ

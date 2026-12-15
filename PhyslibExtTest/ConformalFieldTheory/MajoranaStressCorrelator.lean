@@ -24,7 +24,7 @@ example : moment insertionContraction [.field 0, .field 1, .field 2, .field 3] =
 example : deriv (fun z => fermionContraction z 0) 2 = (-1 / 4 : ℂ) := by
   have h := (hasDerivAt_fermionContraction_left (z := 2) (w := 0) (by norm_num)).deriv
   norm_num [insertionContraction] at h
-  exact h
+  simpa only [neg_div] using h
 
 example : deriv (fermionContraction 2) 0 = (1 / 4 : ℂ) := by
   have h := (hasDerivAt_fermionContraction_right (z := 2) (w := 0) (by norm_num)).deriv
@@ -35,13 +35,14 @@ example : deriv (fermionContraction 2) 0 = (1 / 4 : ℂ) := by
 example : deriv (fun z => deriv (fermionContraction z) 0) 2 = (-1 / 4 : ℂ) := by
   have h := (hasDerivAt_fermionContraction_mixed (z := 2) (w := 0) (by norm_num)).deriv
   norm_num [insertionContraction] at h
-  exact h
+  simpa only [neg_div] using h
 
 -- At separation two the positive TT coefficient is 1/64.
 example : splitStressCorrelator 2 0 (0, 0) = (1 / 64 : ℂ) := by
   rw [splitStressCorrelator_zero]
   norm_num
 
+#print axioms ConformalFieldTheory.Majorana.insertionContraction_skew
 #print axioms ConformalFieldTheory.Majorana.hasDerivAt_fermionContraction_left
 #print axioms ConformalFieldTheory.Majorana.hasDerivAt_fermionContraction_right
 #print axioms ConformalFieldTheory.Majorana.hasDerivAt_fermionContraction_mixed
