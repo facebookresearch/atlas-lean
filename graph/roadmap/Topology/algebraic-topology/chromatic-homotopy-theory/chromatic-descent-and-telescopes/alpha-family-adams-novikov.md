@@ -14,6 +14,11 @@ Write $\alpha_{k / (1 + v_p(k))}$ for the canonical generator in bidegree $(s, t
 2. In stems $t - 1 = 2k(p - 1) - 1$, these classes realize the exact $p$-primary component of the image of $J$ (matching the $p$-part of $\operatorname{denom}(B_{2m}/(4m))$ when $2m = k(p-1)$).
 3. In particular, at $k = 1$, $\alpha_1 \in \operatorname{Ext}_{BP_*BP}^{1, 2(p-1)}(BP_*, BP_*) \cong \mathbb{Z}/p$ detects a generator of the first $p$-torsion stem $(\pi_{2p-3}^s)_{(p)} \cong \mathbb{Z}/p$; for $p = 3$ this yields the $3$-primary summand $\mathbb{Z}/3 \subset \pi_3^s \cong \mathbb{Z}/24$.
 
+## Expansion
+
+- Prove that for an odd prime $p$, with $q = 2(p-1)$, the mod-$p$ Moore spectrum admits a self-map $\Sigma^{q}\mathbb{S}/p \to \mathbb{S}/p$ inducing multiplication by $v_1$ in $BP$-homology (stated without proof in Ravenel, Section 5.3).
+- Prove that for an odd prime $p$ and $j \ge 2$, with $q = 2(p-1)$, the mod-$p^j$ Moore spectrum admits a self-map $\Sigma^{p^{j-1}q}\mathbb{S}/p^j \to \mathbb{S}/p^j$ inducing multiplication by $v_1^{p^{j-1}}$ in $BP$-homology (not covered in Ravenel, Section 5.3).
+
 ## Depends on
 
 - [The Adams–Novikov spectral sequence](../adams-novikov-spectral-sequence.md)
