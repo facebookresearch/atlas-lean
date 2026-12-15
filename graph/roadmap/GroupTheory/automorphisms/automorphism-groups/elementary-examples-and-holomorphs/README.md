@@ -4,8 +4,6 @@ The [cyclic-group calculation](../../inner-automorphisms-and-characteristic-subg
 
 - [Automorphisms of an elementary abelian group](automorphisms-of-an-elementary-abelian-group.md)
 
-The six-object constructions are described by B. Howard, J. Millson, A. Snowden and R. Vakil, [*A description of the outer automorphism of S₆, and the invariants of six points in projective space*](https://arxiv.org/pdf/0710.5916v1), *Journal of Combinatorial Theory, Series A* 115 (2008), 1296–1303, §§1.1–1.3.
-
 - [Admissible triangle divisions](admissible-triangle-divisions.md)
 - [There are six admissible triangle divisions](six-admissible-triangle-divisions.md)
 - [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md)

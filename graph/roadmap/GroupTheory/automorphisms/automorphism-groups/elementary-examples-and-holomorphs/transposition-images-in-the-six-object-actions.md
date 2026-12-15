@@ -18,7 +18,6 @@ $$
 - [Antipodally labeled icosahedra](antipodally-labeled-icosahedra.md)
 - [Opposite antipodally labeled icosahedra](opposite-antipodally-labeled-icosahedra.md)
 - [Symmetric group: the group of permutations of a set](../symmetric-group.md)
-- [Transpositions](../../../../AlgebraicGeometry/algebraic-curves/moduli-of-curves/hurwitz-and-topological-recursion/jucys-murphy-elements-and-specht-modules/transpositions.md)
 - [Full cycle type of a permutation of a finite set, fixed points included](../../../permutation-groups/symmetric-groups/permutation-cycle-type.md)
 - [Two permutations of a finite set are conjugate if and only if they have the same cycle type](../../../permutation-groups/symmetric-groups/conjugate-permutations-have-same-cycle-type.md)
 - [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md)
@@ -31,7 +30,7 @@ $$
 
 ## Expansion
 
-Prove that $|T_X|=|U_Y|=15$, or that $\rho_Y$ maps conjugacy classes of $S_X$ onto conjugacy classes of $\operatorname{Sym}(Y)$.
+Prove that $|T_X|=|U_Y|=15$.
 
 ## Sources
 

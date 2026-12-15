@@ -25,7 +25,7 @@ For any bijection $b:\mathcal P\to X$, the automorphism $g\mapsto b\circ\rho_{\m
 
 ## Expansion
 
-Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the admissible triangle divisions of [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md), or to the mystic pentagons of Howard–Millson–Snowden–Vakil, §1.1.
+Prove that there is an $S_X$-equivariant bijection from $\mathcal P$ to the admissible triangle divisions of [The triangle-division action gives an outer isomorphism](outer-isomorphism-from-triangle-divisions.md).
 
 ## Sources
 
