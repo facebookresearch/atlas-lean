@@ -131,8 +131,9 @@ maximal estimate with this exponent as Proposition 2.1, p. 658, and his Remark o
 records that this case follows from his Lemma 2.1. For $d \ge 3$ Wolff states the stronger
 bound $(d+2)/2$, for any Besicovitch or Nikodym set in $\mathbb R^d$, as an immediate corollary
 of his Theorem 1 (§1, p. 652), without defining a Besicovitch set there; the one definition he
-gives, in Remark 3, p. 661, is of a compact set, for a bound on Minkowski dimension. The source
-does not prove the passage from a maximal estimate to Hausdorff dimension. -/
+gives, in Remark 3, p. 661, is of a compact set, for a bound on Minkowski dimension. Wolff does
+not prove the passage from a maximal estimate to Hausdorff dimension; for it he refers to
+Bourgain ("cf. [1]", §1, p. 652). -/
 public theorem_wanted kakeya_dimH_ge_half_dim_add_one (hd : 2 ≤ d)
     (K : Set (EuclideanSpace ℝ (Fin d)))
     (hK : MathlibExt.Geometry.KakeyaHigherDimensionalWanted.IsKakeya K) :
