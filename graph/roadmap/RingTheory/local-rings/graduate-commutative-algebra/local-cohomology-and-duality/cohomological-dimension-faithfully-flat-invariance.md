@@ -12,14 +12,11 @@ Let $A \to B$ be a ring map. Let $I \subset A$ be a finitely generated ideal. Th
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 
-## Proof depends on
-
-- Dualizing Complexes, Tag 0ALZ (used with the definition to compare $\text{cd}(B, IB)$ and $\text{cd}(A, I)$).
-
 ## Expansion
 
 - Define the spectrum $\operatorname{Spec}(A)$ of a ring and the closed subset $V(I)$ of primes containing $I$, and ring maps.
-- Prove Lemma 51.4.5 from the definition and Dualizing Complexes, Tag 0ALZ.
+- Define the derived category $D(A)$, the derived tensor product $-\otimes_A^{\mathbf L} B$ and the functor $R\Gamma_Z$ with $H^i_Z = H^i \circ R\Gamma_Z$.
+- Prove that for a ring map $A \to B$, a finitely generated ideal $I \subset A$, $Z = V(I)$ and $Y = V(IB)$, one has $R\Gamma_Z(K) \otimes_A^{\mathbf L} B = R\Gamma_Y(K \otimes_A^{\mathbf L} B)$ functorially in $K \in D(A)$ (Stacks, Dualizing Complexes, Tag 0ALZ).
 
 ## Sources
 
