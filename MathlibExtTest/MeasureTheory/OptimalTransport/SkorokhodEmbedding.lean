@@ -14,8 +14,9 @@ public import MathlibExt.MeasureTheory.OptimalTransport.SkorokhodEmbedding
 # Tests for the optimal Skorokhod embedding problem
 
 Distances between constant stopped paths, the Polish structure, concatenation, going paths,
-stop-go pairs, barriers, and the problem for the Dirac target `δ_0`: the stopping time `0` solves
-(SEP), and for a constant cost the problem is well posed, with value the constant, attained at `0`.
+stop-go pairs (none for a constant cost, as the defining inequality is strict), barriers, and the
+problem for the Dirac target `δ_0`: the stopping time `0` solves (SEP), and for a constant cost the
+problem is well posed, with value the constant, attained at `0`.
 -/
 
 @[expose] public section
@@ -121,6 +122,24 @@ private lemma hasIntegral_const [IsProbabilityMeasure P] (B : ℝ≥0 → Ω →
       (fun ω => ((fun _ : StoppedPath => c) (stoppedPathOf B τ ω) : EReal)) (c : ℝ) P := by
   simpa using hasExtendedLebesgueIntegral_of_integrable (μ := P) (g := fun _ : Ω => c)
     measurable_const (integrable_const c)
+
+-- For a constant cost there are no stop-go pairs: with `σ ≡ 1`, both sides of the inequality are
+-- `2c`, and the inequality is strict.
+example [IsProbabilityMeasure P] (c : ℝ) : stopGoPairs B P (fun _ => c) = ∅ := by
+  refine eq_empty_of_forall_notMem fun x hx => ?_
+  have hσ : ∀ t : ℝ≥0, MeasurableSet[⨆ u ≤ t, MeasurableSpace.comap (B u) inferInstance]
+      {ω : Ω | ((1 : ℝ≥0) : WithTop ℝ≥0) ≤ t} := fun t => MeasurableSet.const _
+  have h1 : ∫⁻ _ : Ω, (((1 : ℝ≥0) : WithTop ℝ≥0) : ℝ≥0∞) ∂P = 1 := by
+    change ∫⁻ _ : Ω, (1 : ℝ≥0∞) ∂P = 1
+    simp
+  have hc : ∀ q : StoppedPath, HasExtendedLebesgueIntegral
+      (fun ω => (continuationCost (fun _ => c) q
+        (stoppedPathOf B (fun _ => ((1 : ℝ≥0) : WithTop ℝ≥0)) ω) : EReal)) (c : ℝ) P := fun q => by
+    simpa [continuationCost] using hasExtendedLebesgueIntegral_of_integrable (μ := P)
+      (g := fun _ : Ω => c) measurable_const (integrable_const c)
+  have := hx.2 _ hσ (by rw [h1]; exact one_pos) (by rw [h1]; exact ENNReal.one_lt_top) c c
+    (hc x.1) (hc x.2) (EReal.coe_ne_bot c) (EReal.coe_ne_top c)
+  exact lt_irrefl _ (by simpa only [add_comm] using this)
 
 -- For a constant cost `c` and the target `δ_0`, the problem is well posed, its value is `c`,
 -- and the stopping time `0` is optimal.

@@ -191,8 +191,7 @@ lemma distS_eq : p.distS q = max (dist p.time q.time) (dist p.extendBCF q.extend
   · rw [aux_eq q p (le_of_not_ge h), dist_comm, dist_comm q.extendBCF]
 
 /-- **Stopped paths as pairs.** A stopped path `(f, s)` as the pair of its time `s` and its path
-held at its end (`StoppedPath.extendBCF`); this map is an isometric embedding of `S` into
-`ℝ≥0 × (ℝ≥0 →ᵇ ℝ)`, with the uniform metric on the second factor.
+held at its end (`StoppedPath.extendBCF`), an element of `ℝ≥0 × (ℝ≥0 →ᵇ ℝ)`.
 
 Source: defined here. -/
 noncomputable def toProd : ℝ≥0 × (ℝ≥0 →ᵇ ℝ) := (p.time, p.extendBCF)
@@ -299,16 +298,15 @@ instance : TopologicalSpace.SeparableSpace StoppedPath := by
   exact TopologicalSpace.IsSeparable.iUnion fun n =>
     TopologicalSpace.isSeparable_range (continuous_ofIcc n)
 
-/-- **The space of stopped paths is Polish.** With the metric `d_S`
-(`StoppedPath.dist_of_time_le`), the space of stopped paths is complete and separable.
+/-- **The space of stopped paths is Polish.** With the topology of the metric `d_S`
+(`StoppedPath.dist_of_time_le`), the space of stopped paths is a Polish space.
 
 Source: stated without proof in [M. Beiglböck, A. M. G. Cox and M. Huesmann, *Optimal transport
-and Skorokhod embedding* (§3.1, p. 344)][beiglbock2017optimal]; the proof is derived here.
-`S` embeds isometrically, with closed image, into `ℝ≥0 × (ℝ≥0 →ᵇ ℝ)`, and for every `n` the
-stopped paths of time at most `n` are a continuous image of a separable space of continuous
-functions on `[0, n]`. -/
+and Skorokhod embedding* (§3.1, p. 344)][beiglbock2017optimal]; the proof is derived here:
+`d_S` is complete, as `S` embeds isometrically, with closed image, into `ℝ≥0 × (ℝ≥0 →ᵇ ℝ)`,
+and `S` is separable, as for every `n` the stopped paths of time at most `n` are a continuous
+image of a separable space of continuous functions on `[0, n]`. -/
 theorem polishSpace : PolishSpace StoppedPath := inferInstance
-
 
 /-- **Concatenation of stopped paths.** For stopped paths `(f, s)` and `(h, u)`, the stopped path
 `(f ⊕ h, s + u)` with `(f ⊕ h) r = f r` for `r ≤ s` and `(f ⊕ h) r = f s + h (r - s)` for
@@ -377,12 +375,17 @@ noncomputable def stoppedPathOf (B : ℝ≥0 → Ω → ℝ) (τ : Ω → WithTo
 `(Ω, 𝒢, (𝒢_t)_{t ≥ 0}, P)` supports a Brownian motion `B` started at `0` and a uniformly
 distributed `𝒢_0`-measurable random variable independent of `B`. Here `B` is a Brownian motion
 for the filtration: `IsBrownianReal B P`, adapted to `𝒢`, with each increment `B_t - B_s`,
-`s ≤ t`, independent of `𝒢_s`, and the uniform variable takes values in `[0, 1]`.
+`s ≤ t`, independent of `𝒢_s`; every path `t ↦ B_t(ω)` is continuous and starts at `0`; and the
+uniform variable takes values in `[0, 1]`.
 
 Source: [M. Beiglböck, A. M. G. Cox and M. Huesmann, *Optimal transport and Skorokhod embedding*
 (§1.2, p. 329; §1.7, p. 337)][beiglbock2017optimal]. The source speaks of a Brownian motion on the
-basis; reading it as one for the filtration (adapted, with increments independent of the past),
-as its Lemma 3.11 (p. 349) uses, is the reading here. -/
+basis. Reading it as one for the filtration (adapted, with increments independent of the past),
+and as a process whose every path lies in `C₀(ℝ₊)`, follows its Lemma 3.11 (pp. 349–350), which
+maps `ω` to the path `(B_t(ω))_{t ≥ 0} ∈ C₀(ℝ₊)` and uses that `B` is a Brownian motion for the
+augmented filtration; these conditions are the reading here. With every path continuous and
+started at `0`, `stoppedPathOf B τ ω` always reads the path of `B` itself, never the convention of
+`StoppedPath.ofPath`. -/
 structure IsSkorokhodBasis (𝒢 : Filtration ℝ≥0 mΩ) (B : ℝ≥0 → Ω → ℝ) (P : Measure Ω) :
     Prop where
   /-- `P` is a probability measure. -/
@@ -394,6 +397,10 @@ structure IsSkorokhodBasis (𝒢 : Filtration ℝ≥0 mΩ) (B : ℝ≥0 → Ω �
   /-- The increments of `B` are independent of the past of `𝒢`. -/
   indep_increment : ∀ s t, s ≤ t →
     Indep (MeasurableSpace.comap (fun ω => B t ω - B s ω) inferInstance) (𝒢 s) P
+  /-- Every path of `B` is continuous. -/
+  continuous_path : ∀ ω, Continuous fun t => B t ω
+  /-- Every path of `B` starts at `0`. -/
+  path_zero : ∀ ω, B 0 ω = 0
   /-- There is a `𝒢_0`-measurable uniform random variable on `[0, 1]` independent of `B`. -/
   exists_uniform : ∃ U : Ω → ℝ, Measurable[𝒢 0] U ∧ pdf.IsUniform U (Icc 0 1) P ∧
     IndepFun U (fun ω t => B t ω) P
