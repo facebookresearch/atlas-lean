@@ -1,20 +1,22 @@
-# The function gamma_t is invariant under KRS
+# The function $\gamma_t$ is invariant under KRS
 
 Fix an integer $t$. For a sequence of integers $(s_1,\dots,s_u)$ let
 
 $$\gamma_t(s_1,\dots,s_u)=\sum_{i=1}^u \max(s_i-t+1,0).$$
 
-For every sequence of integers $r$, with $\hat\gamma_t$ and $\mathrm{Ins}$ as in §4,
+Let $r=r_1,\dots,r_k$ be a sequence of integers and let $\mathrm{Ins}(r)$ be the standard tableau determined by the iterated insertions of $r_1,\dots,r_k$; write $\gamma_t(\mathrm{Ins}(r))$ for the value of $\gamma_t$ on its shape. An inc-decomposition of $r$ is a partition $(U_1,\dots,U_s)$ of $\{1,\dots,k\}$ with $|U_1|\ge\dots\ge|U_s|$ whose associated subsequences of $r$ are increasing; its shape is $(|U_1|,\dots,|U_s|)$. Set
+
+$$\hat\gamma_t(r)=\max\{\gamma_t(\lambda): r\text{ has an inc-decomposition of shape }\lambda\}.$$
+
+Then
 
 $$\hat\gamma_t(r)=\gamma_t(\mathrm{Ins}(r)).$$
 
-## Proof depends on
-
-- Lemma 4.12 and the argument analogous to Greene's theorem, as named after Theorem 4.11 in §4.
-
 ## Expansion
 
-Prove Lemma 4.12 and the dual version of the theorem. Prove the invariance via Lemma 4.12 or via the Greene's theorem argument as in [BC1]. State the definitions of $\mathrm{Ins}$, $\hat\gamma_t$ and inc-decomposition from the earlier sections.
+- Define the insertion of an integer into a tableau and the standard tableau $\mathrm{Ins}(r)$ obtained by inserting $r_1,\dots,r_k$ in turn (Bruns–Conca, §4).
+- Prove that for each shape $\lambda$ and each integer $u$, $\gamma_t(\lambda)\ge u$ if and only if $\alpha_k(\lambda)\ge(t-1)k+u$ for some $k$ with $1\le k\le t$, where $\alpha_k(\lambda)=\sum_{i\le k}\lambda_i$ (Bruns–Conca, Lemma 4.12, whose proof is left to the reader).
+- Prove that $\hat\gamma_t(r)=\gamma_t(\mathrm{Ins}(r))$ from Lemma 4.12 and Greene's theorem relating inc-decompositions of $r$ to the shape of $\mathrm{Ins}(r)$ (asserted in Bruns–Conca, §4, after Theorem 4.11).
 
 ## Sources
 

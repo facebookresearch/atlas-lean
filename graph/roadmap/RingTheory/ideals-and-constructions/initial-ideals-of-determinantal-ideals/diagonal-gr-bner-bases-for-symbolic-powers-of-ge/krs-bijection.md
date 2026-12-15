@@ -6,13 +6,10 @@ Let $m$ and $n$ be positive integers, $K$ a [field](../../../../Algebra/rings-an
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 
-## Proof depends on
-
-- The definitions of standard bitableaux, two-line arrays and $\mathrm{KRS}$ in §4 of the source.
-
 ## Expansion
 
-Prove that $\mathrm{KRS}$ is injective and surjective. State the definitions of standard bitableaux, two-line arrays and $\mathrm{KRS}$ from §4.
+- Define bitableaux, standard bitableaux, two-line arrays and the map $\mathrm{KRS}$ from standard bitableaux to monomials of $K[X]$ (Bruns–Conca, §§1 and 4).
+- Prove that $\mathrm{KRS}$ is injective and surjective (Bruns–Conca, Theorem 4.4).
 
 ## Sources
 
