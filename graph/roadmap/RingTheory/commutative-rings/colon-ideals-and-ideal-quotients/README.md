@@ -1,6 +1,6 @@
 # Calculating colon ideals
 
-For a submodule $N$ and a set $S$ of elements, $(N:S)$ is an ideal of *scalars*. It is not the quotient module $M/N$. For the starting notation see [Colon of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-ideal.md) and [The colon of an ideal by an element](https://github.com/facebookresearch/atlas-lean/blob/b4c3ddfa93ecb75a57a30911acaafd85b244555b/graph/roadmap/RingTheory/noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md). The laws here explain which tests can be combined, and what a colon tells us about the ideal we started with.
+For a submodule $N$ and a set $S$ of elements, $(N:S)$ is an ideal of *scalars*. It is not the quotient module $M/N$. For the starting notation see [Colon of two ideals](../operations-on-ideals/colon-ideal.md) and [The colon of an ideal by an element](../../noetherian-and-artinian-rings/primary-decomposition/colon-by-an-element.md). The laws here explain which tests can be combined, and what a colon tells us about the ideal we started with.
 
 ## Containment and generators
 
@@ -17,7 +17,7 @@ For a submodule $N$ and a set $S$ of elements, $(N:S)$ is an ideal of *scalars*.
 - [Lifting principality from a colon and an enlarged ideal](../../factorization-domains/principality-from-a-colon.md)
 - [The short exact sequence from multiplication by a ring element](exact-sequence-from-a-colon.md)
 
-Over the integers this gives $((m):(n))=(m/\gcd(m,n))$ for positive $m,n$ (Lynn, *Ideal Quotients*, integer example). For the different factorization statement when a principal ideal contains the numerator ideal, see [An ideal inside a principal ideal is that ideal times a colon](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-by-principal-ideal.md). For the behavior of the radical when the numerator ideal is primary, see [Colons of a primary ideal](https://github.com/facebookresearch/atlas-lean/blob/b4c3ddfa93ecb75a57a30911acaafd85b244555b/graph/roadmap/RingTheory/noetherian-and-artinian-rings/primary-decomposition/colon-of-primary.md).
+Over the integers this gives $((m):(n))=(m/\gcd(m,n))$ for positive $m,n$ (Lynn, *Ideal Quotients*, integer example). For the different factorization statement when a principal ideal contains the numerator ideal, see [An ideal inside a principal ideal is that ideal times a colon](../operations-on-ideals/colon-by-principal-ideal.md). For the behavior of the radical when the numerator ideal is primary, see [Colons of a primary ideal](../../noetherian-and-artinian-rings/primary-decomposition/colon-of-primary.md).
 
 ## Sources
 

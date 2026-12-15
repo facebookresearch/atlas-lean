@@ -10,6 +10,8 @@ The product is $1$ for an empty list.
 
 ## Depends on
 
+- [Colon of two ideals](../operations-on-ideals/colon-ideal.md)
+- [Prime elements in a commutative monoid with zero](../../../Algebra/divisibility-and-gcd/prime-elements.md)
 - [Principal ideal ring and principal ideal domain](../../factorization-domains/principal-ideal-ring.md)
 - [Ideal of a ring](../ideal.md)
 - [Finite set](../../../SetTheory/finite-sets/finite-set.md)
@@ -20,10 +22,6 @@ The product is $1$ for an empty list.
 - [Every principal ideal domain is a unique factorization domain](../../factorization-domains/principal-ideal-domain-is-unique-factorization-domain.md)
 - [Ideal of a ring](../ideal.md)
 
-## Expansion
-
-Gathmann’s Example 1.4(d) computes the generator by comparing the prime exponents in the divisibility condition $a\mid rb$.
-
 ## Sources
 
 - Andreas Gathmann, [*Commutative Algebra*](https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf), TU Kaiserslautern course notes, 2013/14, Example 1.4(d), p. 10, with the common list of primes and the nonzero-ideal hypotheses in the introduction to that example.
@@ -31,4 +29,4 @@ Gathmann’s Example 1.4(d) computes the generator by comparing the prime expone
 
 ## Related reading
 
-- [Colon of two ideals](https://github.com/facebookresearch/atlas-lean/blob/663630daf529d73a9d8a8100d07ef7235c8b87e4/graph/roadmap/RingTheory/commutative-rings/operations-on-ideals/colon-ideal.md)
+- [Colon of two ideals](../operations-on-ideals/colon-ideal.md)
