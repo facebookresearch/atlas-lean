@@ -26,11 +26,13 @@ import Mathlib.Tactic.NormNum
 namespace MetaMathlibExt
 open Polynomial
 
-/-- **Third intersection of a tangent with a difference-of-cubes curve.** Let $r,s$ lie in a field
-of characteristic zero, with $r^3-s^3$ and $r^3+s^3$ nonzero. On $x^3-y^3=r^3-s^3$, the tangent
-through $(r,s)$ has parametrization $(r+s^2t,s+r^2t)$. Substitution gives a double factor $t^2$ and
-a third intersection at $t=-3rs/(r^3+s^3)$, with coordinates $u=r(r^3-2s^3)/(r^3+s^3)$ and
-$v=s(s^3-2r^3)/(r^3+s^3)$. If $rs=0$ the third point coincides with the original point.
+/-- **Third intersection of a tangent with a difference-of-cubes curve.** Let $r,s$ lie in any
+field $K$, with $r^3-s^3$ and $r^3+s^3$ nonzero (the nonvanishing of $r^3-s^3$ is kept for the
+curve statement and is not used in the proof). On $x^3-y^3=r^3-s^3$, the line through $(r,s)$
+with parametrization $(r+s^2t,s+r^2t)$ (which is the tangent line when $3\ne 0$ in $K$) gives a
+double factor $t^2$ upon substitution and a third intersection at $t=-3rs/(r^3+s^3)$, with
+coordinates $u=r(r^3-2s^3)/(r^3+s^3)$ and $v=s(s^3-2r^3)/(r^3+s^3)$. If $rs=0$ or the
+characteristic of $K$ is $3$, this point coincides with $(r,s)$.
 
 Source: posed as an exercise in F. Lemmermeyer,
 [*Elliptic Curves*, Homework 1](http://www.fen.bilkent.edu.tr/~franz/ta/ehw01.pdf), problem 5, p. 1, via the tangent

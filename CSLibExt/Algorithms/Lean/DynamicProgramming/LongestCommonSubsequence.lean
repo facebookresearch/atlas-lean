@@ -313,7 +313,7 @@ private lemma optimal_unique {α : Type u} {xs ys : List α} {k l : Nat}
   have hlk := hk.2 v hvx hvy
   omega
 
-private lemma cell_match {α : Type u} [BEq α] (xs ys : Array α)
+private lemma cell_match {α : Type u} (xs ys : Array α)
     (table : Table xs.size ys.size)
     (ho : ∀ p q (hp : p ≤ xs.size) (hq : q ≤ ys.size),
       CellOptimal (xs.toList.take p) (ys.toList.take q) (cell table p q hp hq))
@@ -327,7 +327,7 @@ private lemma cell_match {α : Type u} [BEq α] (xs ys : Array α)
     Array.getElem_toList, Array.getElem_toList, ← heq] at hc
   exact optimal_unique hc (optimal_append (ho i j (by omega) (by omega)) _)
 
-private lemma cell_nonmatch {α : Type u} [BEq α] (xs ys : Array α)
+private lemma cell_nonmatch {α : Type u} (xs ys : Array α)
     (table : Table xs.size ys.size)
     (ho : ∀ p q (hp : p ≤ xs.size) (hq : q ≤ ys.size),
       CellOptimal (xs.toList.take p) (ys.toList.take q) (cell table p q hp hq))

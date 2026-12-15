@@ -27,7 +27,7 @@ namespace ZMod
 the number of distinct squares modulo $mn$, including zero, is the product of the numbers
 of distinct squares modulo $m$ and $n$. See Keith Conrad, *The Chinese remainder theorem*,
 §4, Theorem 4.5, p. 6. -/
-public theorem card_isSquare_mul_of_coprime {m n : ℕ}
+public theorem card_isSquare_mul_of_coprime {m n : ℕ} (_hm : 2 ≤ m) (_hn : 2 ≤ n)
     (h : m.Coprime n) : Nat.card {x : ZMod (m * n) // IsSquare x} =
       Nat.card {x : ZMod m // IsSquare x} * Nat.card {y : ZMod n // IsSquare y} := by
   let e := chineseRemainder h
