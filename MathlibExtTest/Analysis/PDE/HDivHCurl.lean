@@ -50,7 +50,7 @@ example (Ω : Set (E 3)) : IsWeakCurlOn Ω 0 0 := fun φ _ => by simp
 example (Ω : Set (E 3)) : MemHCurlOn Ω 0 :=
   ⟨fun _ => MemLp.zero, 0, fun _ => MemLp.zero, fun φ _ => by simp⟩
 
-example (Ω : Set (E 2)) : hDivNorm Ω 0 0 = 0 := by
+example {d : ℕ} (Ω : Set (E d)) : hDivNorm Ω 0 0 = 0 := by
   simp [hDivNorm]
 
 example (Ω : Set (E 3)) : hCurlNorm Ω 0 0 = 0 := by
