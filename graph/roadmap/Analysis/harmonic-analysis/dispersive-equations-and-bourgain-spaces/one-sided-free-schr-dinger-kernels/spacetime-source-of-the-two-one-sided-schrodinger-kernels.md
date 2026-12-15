@@ -8,13 +8,13 @@ Here the spacetime delta evaluates a test at $x=0,t=0$. The minus sign on the ne
 
 ## Depends on
 
+- [Two-sided delta trace of the free Schrödinger kernel](two-sided-delta-trace-of-the-free-schrodinger-kernel.md): specifies the free Schrödinger kernel used on each open time ray.
 - [Test function on an open set](../../../partial-differential-equations/weak-solutions-of-elliptic-equations/is-test-function-on.md): use real test functions or extend the pairing complex linearly; there is no Hermitian conjugation in the distributional pairing.
 - [The full derivative of a distribution](../../../distributions/distributional-derivatives/exists-fderiv-distribution.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
 
 ## Proof depends on
 
-- [Two-sided delta trace of the free Schrödinger kernel](two-sided-delta-trace-of-the-free-schrodinger-kernel.md): truncate time at $+\varepsilon$ or $-\varepsilon$. After cancellation of the interior terms the surviving pairing has a plus sign on either ray: the reversed boundary orientation for $t<0$ is offset by the minus in $H^-$. As the cut approaches zero, the trace yields the spacetime test value at the origin.
 - [Free Schrödinger propagator and dispersive $L^1$ to $L^\infty$ decay](../free-schrodinger-propagator-dispersive-decay.md): away from the time cut the free equation holds; transferring the spatial Laplacian to the compactly supported test uses two integrations by parts.
 - [Fourier transform on the Schwartz space](../../fourier-transform/fourier-transform-clm.md): for a smooth spacetime test $\Phi$, its spatial Fourier transforms at times near zero have uniformly rapid decay (integrate by parts in space on its fixed compact support). Their values converge pointwise to the transform at time zero.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): the common integrable spatial Fourier majorant justifies the time-dependent trace test and bounds the half-line pairing near zero; no absolute spacetime integrability of the bare kernel is assumed.
