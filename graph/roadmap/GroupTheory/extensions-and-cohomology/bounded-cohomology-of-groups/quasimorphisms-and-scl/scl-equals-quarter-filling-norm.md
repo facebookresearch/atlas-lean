@@ -1,6 +1,6 @@
 # Stable commutator length equals one quarter of the filling norm
 
-Let $G$ be a group and let $a \in [G,G]$. With the [Gersten boundary norm](gersten-boundary-norm.md), put
+Let $G$ be a [group](../../../group-basics/group.md) and let $a$ be an element of the [commutator subgroup](../../../commutators-and-engel-conditions/commutator-subgroup.md) $[G,G]$. With the [Gersten boundary norm](gersten-boundary-norm.md), put
 
 $$
 \operatorname{fill}(a)=\lim_{n\to\infty}\frac{\|a^n\|_B}{n}.
@@ -16,6 +16,8 @@ $$
 
 - [Gersten boundary norm](gersten-boundary-norm.md)
 - [Stable commutator length of an element in the derived subgroup](commutator-length-and-stable-commutator-length.md)
+- [Group](../../../group-basics/group.md)
+- [Commutator subgroup](../../../commutators-and-engel-conditions/commutator-subgroup.md)
 
 ## Proof depends on
 
