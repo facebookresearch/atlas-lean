@@ -24,6 +24,8 @@ example in which a class on the two-sphere makes the theory periodic.
 - [Ring spectra](ring-spectra.md)
 - [Finite spectra](finite-spectra.md)
 - [Reduced generalized cohomology theories](generalized-cohomology.md)
+- [The suspension-loop identification on based homotopy classes](suspension-loop-homotopy-classes.md)
+- [Exactness of the Puppe sequence on based homotopy classes](puppe-sequence-exactness.md)
 - [The reduced cohomology theory of a spectrum](spectrum-cohomology.md)
 - [Generalized homology represented by a spectrum](generalized-homology.md)
 - [Brown representability for reduced cohomology theories](brown-representability.md)
