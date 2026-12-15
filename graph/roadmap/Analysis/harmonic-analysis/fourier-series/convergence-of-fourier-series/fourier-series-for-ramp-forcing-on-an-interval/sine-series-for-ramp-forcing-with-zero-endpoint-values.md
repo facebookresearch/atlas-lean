@@ -1,6 +1,6 @@
 # Sine series for ramp forcing with zero endpoint values
 
-On the unit interval let $u$ solve
+Let $u$ be continuous on $[0,1]$ and twice differentiable on $(0,1)$, satisfying
 
 $$
  u''(t)+2u(t)=t\quad(0<t<1),\qquad u(0)=u(1)=0.
@@ -16,7 +16,7 @@ The sine coefficient of the forcing $t$ is $2(-1)^{n+1}/(n\pi)$. Applying the di
 
 ## Depends on
 
-- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the primes denote ordinary derivatives in the interval variable.
+- [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the derivatives are interior derivatives; the endpoint values are continuous traces.
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md): the odd extension gives a real sine sum when frequencies of opposite signs are paired.
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
