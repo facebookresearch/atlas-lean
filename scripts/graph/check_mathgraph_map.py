@@ -9,7 +9,7 @@ nothing: a check that fails names the problems found and exits 1. These are the 
 scripts/import_mathgraph.py, ran with --check-map. Symbolic links are refused on the files whose content it reads, each
 checked on the path, from the repository root down, before it is opened (see symlink_on).
 
-Run it with a Python that has Autoform installed (see blueprint-pages.yml).
+Run it with a Python that has Autoform installed, as CI's `check the graph` does.
 """
 
 from __future__ import annotations
@@ -432,7 +432,7 @@ def base_map(rev: str) -> tuple[bytes, str]:
     relative = MAP.relative_to(wiki.ROOT).as_posix()
     found = git("rev-parse", "--verify", "--quiet", f"{rev}^{{commit}}") if rev and not rev.startswith("-") else None
     if found is None or found.returncode != 0:
-        raise Refused([f"--base {rev!r} names no commit of the repository; fetch it first, as Blueprint Pages does "
+        raise Refused([f"--base {rev!r} names no commit of the repository; fetch it first, as CI's check of the graph does "
                        "(git fetch --no-tags --depth=1 origin <commit>)"])
     commit = found.stdout.decode("ascii").strip()
     listed = git("ls-tree", "-z", commit, "--", relative)
