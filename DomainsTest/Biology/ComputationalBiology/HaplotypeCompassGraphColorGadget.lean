@@ -1,0 +1,76 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphColorCosts
+import Domains.Biology.ComputationalBiology.HaplotypeCompassGraphCost
+
+/-! # Tests for the finite three-coloring gadget
+
+The tests cover zero vertices, a nonloop edge, ignored loops, malformed input, invalid
+endpoints, and the local one-hot and edge cost conditions. They make no assertion that
+the complete polynomial-time SAT reduction has yet been constructed.
+-/
+
+open Domains.Biology.ComputationalBiology.HaplotypeCompassGraph
+  Domains.Biology.ComputationalBiology.HaplotypeCompassGraph.ColorGadget
+  WantedExt.Biology.ComputationalBiology.HaplotypeCompassGraphWanted
+  Cslib.Complexity.Karp
+
+example : (instanceOfGraph 0 []).1 = 1 := rfl
+example : (instanceOfGraph 0 []).2.1 = [] := rfl
+example : (instanceOfGraph 0 []).2.2 = 0 := rfl
+example : (instanceOfGraph 2 [(0, 1)]).1 = 7 := rfl
+example : (instanceOfGraph 2 [(0, 1)]).2.1.length = 33 := rfl
+example : (instanceOfGraph 2 [(0, 1)]).2.2 = 11 := rfl
+example : (instanceOfGraph 1 [(0, 0)]).2.1.length = 12 := rfl
+example : (instanceOfGraph 1 [(0, 0)]).2.2 = 4 := rfl
+example : reduceMwer [] = [] := rfl
+example : reduceMwer (encodeE 1 [(0, 1)]) = [] := by
+  rw [reduceMwer, decodeE_encodeE]
+  rfl
+example : mwerDec [] = false := mwerDec_nil
+
+private def selectsFirst : ℕ → Bool := fun k => decide (k = 1)
+
+example : constraintListCost selectsFirst (vertexConstraints 0) = 4 := by decide
+example : IsOneHot selectsFirst 0 := by simp [IsOneHot, IsSelected, selectsFirst, site]
+example : constraintListCost (fun _ => false) (vertexConstraints 0) = 6 := by decide
+example : ¬ IsOneHot (fun _ => false) 0 := by simp [IsOneHot, IsSelected]
+example : constraintListCost (fun _ => false) (edgeConstraints (0, 1)) = 3 := by decide
+example : HasDifferentSelectedColors (fun _ => false) 0 1 := by
+  simp [HasDifferentSelectedColors, IsSelected]
+
+private def selectsSame : ℕ → Bool := fun k => decide (k = 1 ∨ k = 4)
+
+example : constraintListCost selectsSame (edgeConstraints (0, 1)) = 5 := by decide
+example : ¬ HasDifferentSelectedColors selectsSame 0 1 := by
+  simp [HasDifferentSelectedColors, IsSelected, selectsSame, site]
+
+private def emptyMatrix : Fin 0 → Fin 3 → Option Bool := fun r => Fin.elim0 r
+
+example : IsMWERFeasible emptyMatrix 0 := by
+  classical
+  have hG : compassGraph emptyMatrix = ⊥ := by
+    ext u v
+    constructor
+    · rintro ⟨-, r, -⟩
+      exact Fin.elim0 r
+    · intro h
+      cases h
+  have hnz : ∀ ⦃u v : Fin 3⦄, (compassGraph emptyMatrix).Adj u v →
+      weight emptyMatrix u v ≠ 0 := by
+    intro u v h
+    rw [hG] at h
+    cases h
+  apply (isMWERFeasible_iff_exists_phasingCost emptyMatrix hnz 0).mpr
+  refine ⟨fun _ => false, ?_⟩
+  have he : (compassGraph emptyMatrix).edgeFinset = ∅ :=
+    SimpleGraph.edgeFinset_eq_empty.mpr hG
+  simp [mwerPhasingCost, mwerBadEdges, he]
