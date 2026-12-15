@@ -24,16 +24,21 @@ For $x\ne K'(0)$, this minimum is strictly less than $1$, so $W(x)>0$.
 
 - [Logarithmic mean and variance coefficients](../gaussian-and-discrete-schemas/analytic-mean-and-variance.md)
 - [Mean and variance of the Boltzmann size](../../saddle-point-methods/univariate-coefficient-estimates/boltzmann-size-moments.md)
+- [Intermediate value theorem](../../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
 
 ## Proof outline
 
-The two relations (89) of the source are
+For real $t\in J$ the point $e^t$ lies inside the disc of convergence of $p_n$, whose coefficients are nonnegative. By the [Boltzmann-size moments](../../saddle-point-methods/univariate-coefficient-estimates/boltzmann-size-moments.md), the second derivative of $t\mapsto\log p_n(e^t)$ is the variance of the tilted law of $X_n$ at radius $e^t$, so this function is convex on $J$. On the real segment $A$ is positive and $L$ is real, so the approximation gives $\beta_n^{-1}\log p_n(e^t)\to K(t)$ for every $t\in J$. A pointwise limit of convex functions is convex, hence $K''\ge0$ on $J$.
+
+The function $t\mapsto L(e^t)$ is holomorphic on a connected complex neighbourhood of $J$, so if $K''$ had infinitely many zeros in the compact interval $J$ it would vanish identically by the identity theorem, against $K''(0)>0$. So $K''$ vanishes at only finitely many points of $J$, and $K'(t)=e^tL'(e^t)$, which equals $uB'(u)/B(u)$ at $u=e^t$, is strictly increasing. By the intermediate value theorem, each $x$ in the stated interval is the value of $uB'(u)/B(u)$ at exactly one $u_x\in[u_-,u_+]$.
+
+The derivative of $B(u)/u^x$ factors as
 
 $$
-\frac{d}{du}\frac{B(u)}{u^x}=\Bigl(\frac{uB'(u)}{B(u)}-x\Bigr)\frac{B(u)}{u^{x+1}},\qquad \frac{d}{du}\frac{uB'(u)}{B(u)}=\frac1u\,v_t(B(ut)),
+\frac{d}{du}\frac{B(u)}{u^x}=\Bigl(\frac{uB'(u)}{B(u)}-x\Bigr)\frac{B(u)}{u^{x+1}},
 $$
 
-where $v_t(B(ut))$ is the analytic variance of $t\mapsto B(ut)$. The variance is nonnegative, so $uB'(u)/B(u)$ is increasing. This gives a root of $uB'(u)/B(u)=x$, at which $B(u)/u^x$ attains its minimum by the first relation; since $B(1)=1$, the minimum is strictly less than $1$ when $x$ differs from $B'(1)$. The rate is $W(x)=-\min_{u}\log(B(u)/u^x)$, which in the variable $t=\log u$ is the maximum of $xt-K(t)$ over $J$.
+the first relation of (89) in the source. The second factor is positive, so $B(u)/u^x$ falls strictly on $[u_-,u_x]$ and rises strictly on $[u_x,u_+]$, and $u_x$ is the unique minimizer. Its value at $u=1$ is $B(1)=1$, and $u_x=1$ exactly when $x=K'(0)$; for any other $x$ the minimum is therefore below $1$. With $t=\log u$ one has $xt-K(t)=-\log\bigl(B(u)/u^x\bigr)$, so the maximum of $xt-K(t)$ over $J$ is minus the logarithm of the minimum, which is $x\log u_x-\log B(u_x)$, and it is positive when $x\ne K'(0)$.
 
 ## Sources
 

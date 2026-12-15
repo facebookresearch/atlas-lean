@@ -35,4 +35,4 @@ The shifted PGFs satisfy a quasi-power approximation with base $B(\lambda u)/B(\
 
 ## Sources
 
-- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.10, proof of Theorem IX.15, Eqs. (92)–(93), printed p. 702, with "the case of right tails being similar", printed p. 700; §IX.5, Theorem IX.8 and its variability condition, printed p. 645](https://ac.cs.princeton.edu/home/AC.pdf).
+- Philippe Flajolet and Robert Sedgewick, *Analytic Combinatorics*, 1st ed., Cambridge University Press, 2009, [§IX.10, proof of Theorem IX.15, Eqs. (92)–(93), printed p. 702, with the remark at the start of the proof of Theorem IX.15 that right tails are handled in the same way as left tails, printed p. 700; §IX.5, Theorem IX.8 and its variability condition, printed p. 645](https://ac.cs.princeton.edu/home/AC.pdf).
