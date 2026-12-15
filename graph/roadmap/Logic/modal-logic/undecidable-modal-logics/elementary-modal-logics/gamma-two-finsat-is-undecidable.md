@@ -10,9 +10,9 @@
 
 ## Proof depends on
 
+- [A universal frame condition with undecidable global satisfiability and finite satisfiability](../a-universal-frame-condition-undecidable-globally.md)
 - [The square-torus domino problem is undecidable](square-torus-domino-problem-is-undecidable.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [A universal frame condition with undecidable global satisfiability and finite satisfiability](../a-universal-frame-condition-undecidable-globally.md)
 
 ## Proof sketch
 
@@ -20,9 +20,9 @@ A computable many-one reduction from the square-torus domino problem to $\mathca
 
 ## Expansion
 
-- Define, for a domino system $\mathcal D = (D, D_H, D_V)$ with a fresh letter $P_d$ for each $d \in D$, the modal formula $\lambda_{\mathcal D} = \lambda_0 \wedge \bigwedge_{0 \le i, j \le 2} (\lambda^H_{ij} \wedge \lambda^V_{ij})$, where $\lambda_0$ says that every world satisfying some $P_{ij}$ satisfies some $P_d$, $\lambda^H_{ij} = \bigwedge_{d \in D} \big((P_d \wedge P_{ij}) \to \Box(P_{(i+1) \bmod 3,\, j} \to \bigvee_{(d, d') \in D_H} P_{d'})\big)$ and $\lambda^V_{ij}$ is defined likewise with $P_{i,\, (j+1) \bmod 3}$ and $D_V$ (Michaliszyn, Otop and Witkowski, Section 3).
-- Prove that if $\mathcal D$ tiles $\mathbb Z_m \times \mathbb Z_m$ for some $m$, then $\tau_2 \wedge \lambda_{\mathcal D}$, with $\tau_2$ the [grid-label formula](tau-two-grid-label-formula.md), has a finite model whose frame satisfies $\Gamma_2$ (Michaliszyn, Otop and Witkowski, proof of Lemma 9).
-- Prove that if $\tau_2 \wedge \lambda_{\mathcal D}$ has a finite model whose frame satisfies $\Gamma_2$, then $\mathcal D$ tiles $\mathbb Z_m \times \mathbb Z_m$ for some $m$ (Michaliszyn, Otop and Witkowski, proof of Lemma 9).
+- Define, for a domino system $\mathcal D = (D, D_H, D_V)$ with a fresh letter $P_d$ for each $d \in D$ and with the letters $P_{ij}$, $0 \le i, j \le 2$, of the [grid-label formula](tau-two-grid-label-formula.md) $\tau_2$, the [modal formula](../../kripke-semantics/formula.md) $\lambda_{\mathcal D} = \lambda_0 \wedge \bigwedge_{0 \le i, j \le 2} (\lambda^H_{ij} \wedge \lambda^V_{ij})$, where $\lambda_0$ says that every world satisfying some $P_{ij}$ satisfies some $P_d$, $\lambda^H_{ij} = \bigwedge_{d \in D} \big((P_d \wedge P_{ij}) \to \Box(P_{(i+1) \bmod 3,\, j} \to \bigvee_{(d, d') \in D_H} P_{d'})\big)$ and $\lambda^V_{ij}$ is defined likewise with $P_{i,\, (j+1) \bmod 3}$ and $D_V$ (Michaliszyn, Otop and Witkowski, 2012, Section 3).
+- Prove that if $\mathcal D$ tiles $\mathbb Z_m \times \mathbb Z_m$ for some $m$, then $\tau_2 \wedge \lambda_{\mathcal D}$, with $\tau_2$ the [grid-label formula](tau-two-grid-label-formula.md), has a finite model whose frame satisfies $\Gamma_2$ (Michaliszyn, Otop and Witkowski, 2012, Lemma 9).
+- Prove that if $\tau_2 \wedge \lambda_{\mathcal D}$ has a finite model whose frame satisfies $\Gamma_2$, then $\mathcal D$ tiles $\mathbb Z_m \times \mathbb Z_m$ for some $m$ (Michaliszyn, Otop and Witkowski, 2012, Lemma 9).
 
 ## Sources
 
