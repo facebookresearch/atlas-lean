@@ -9,31 +9,25 @@ complexity of a protocol is the worst-case number of queries.
 
 ## Depends on
 
-- [RWValuation](cake-cutting-and-the-robertson-webb-model/rwvaluation.md): the agents' valuations.
-- [Atomless measure](../../MeasureTheory/measures/atomless-measures/is-atomless.md): the valuations are nonatomic.
-- [Eval](cake-cutting-and-the-robertson-webb-model/eval.md): evaluation queries.
-- [Cut](cake-cutting-and-the-robertson-webb-model/cut.md): cut queries.
-- [Least cut point](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut.md): existence of the least endpoint asserted by the statement.
-- [Is Proportional](cake-cutting-and-the-robertson-webb-model/is-proportional.md): proportional allocations.
-- [Is Envy Free](cake-cutting-and-the-robertson-webb-model/is-envy-free.md): envy-free allocations.
+- [RWValuation](cake-cutting-and-the-robertson-webb-model/rwvaluation.md)
+- [Atomless measure](../../MeasureTheory/measures/atomless-measures/is-atomless.md)
+- [Eval](cake-cutting-and-the-robertson-webb-model/eval.md)
+- [Cut](cake-cutting-and-the-robertson-webb-model/cut.md)
+- [Least cut point](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut.md)
+- [Is Proportional](cake-cutting-and-the-robertson-webb-model/is-proportional.md)
+- [Is Envy Free](cake-cutting-and-the-robertson-webb-model/is-envy-free.md)
+- [Piecewise Constant Density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md)
+- [Measure](cake-cutting-and-the-robertson-webb-model/measure.md)
+- [To RWValuation](cake-cutting-and-the-robertson-webb-model/to-rwvaluation.md)
+- [Least cut point for a piecewise constant density](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md)
 
 ## Expansion
 
-This node states a precise definition. A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: the query-counting cost model.
-- Statement prerequisite: the rational specialization of valuations with piecewise-constant densities given by rational breakpoints and rational
-  nonnegative densities, as a finite representation on which queries with rational arguments are answered exactly: an
-  evaluation with rational endpoints is a finite sum of products of rational lengths and densities, and a cut with rational
-  start $x$ and rational target $\alpha$ returns the least point reaching $\alpha$, which is rational (for $\alpha = 0$ it is
-  $x$; across a zero-density stretch it is the left end of that stretch).
-  [Piecewise Constant Density](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md),
-  [Measure](cake-cutting-and-the-robertson-webb-model/measure.md),
-  [To RWValuation](cake-cutting-and-the-robertson-webb-model/to-rwvaluation.md), and
-  [Least cut point for a piecewise constant density](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md)
-  cover the representation with real heights; the rational specialization and exact rational query answers are further prerequisites.
-- Statement prerequisite: allocations assigning to each agent a finite union of intervals, with disjoint interiors.
-- Statement prerequisite: the query complexity of a protocol as its worst-case number of queries.
+- Define the query-counting cost model of a protocol.
+- Define the rational specialization of valuations with [piecewise constant densities](cake-cutting-and-the-robertson-webb-model/piecewise-constant-density.md): rational breakpoints and rational nonnegative densities, with the [measure](cake-cutting-and-the-robertson-webb-model/measure.md) and the [valuation](cake-cutting-and-the-robertson-webb-model/to-rwvaluation.md) they determine.
+- Prove that for such a valuation an evaluation query with rational endpoints is a finite sum of products of rational lengths and densities, and that a cut query with rational start $x$ and rational target $\alpha$ returns a rational point: the [least cut point](cake-cutting-and-the-robertson-webb-model/exists-unique-is-least-cut-2.md), which for $\alpha = 0$ is $x$ and across a zero-density stretch is the left end of that stretch.
+- Define allocations assigning to each agent a finite union of intervals with disjoint interiors.
+- Define the query complexity of a protocol as its worst-case number of queries.
 
 ## Sources
 
