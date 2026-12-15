@@ -40,12 +40,6 @@ None.
 - Establish the preservation of soundness, projecta and standard parameters along branches without drops (Lemma 2.23 and Theorem 3.8). With the closeness of $E_\alpha$ to $\mathcal M^*_{\alpha+1}$, on [the extenders of an iteration tree are close to the models they apply to](extenders-of-an-iteration-tree-are-close.md), these results justify the degree and the iteration embeddings $i_{\alpha,\beta}$. Steel refers to Mitchell–Steel (1994), §§4.5–4.7, for the proofs.
 - Missing definitions used by the game and by $n$-embeddings: the $r\Sigma_n$ formulas over $C_0(\mathcal M)$, and the $\Sigma_n$ ultrapower $\operatorname{Ult}_n(C_0(\mathcal M), E)$ formed from $r\Sigma_n$-definable functions when $\operatorname{crit}(E) < \rho_n(\mathcal M)$ and $\mathcal M$ is $n$-sound (source p. 19, which refers to Mitchell–Steel 1994, §4). Their basic property, that the canonical embedding of a $\Sigma_n$ ultrapower is an $n$-embedding (source Lemma 2.21, p. 19), is a missing subresult too.
 
-## Remarks
-
-This page stated the agreement of the models of an iteration tree before that result had a page of its own; that sentence, unchanged:
-
-The rules guarantee agreement between models: for $\alpha < \beta < \operatorname{lh}(\mathcal T)$, $\mathcal M_\alpha$ and $\mathcal M_\beta$ agree below $\operatorname{lh}(E_\alpha)$, and $\operatorname{lh}(E_\alpha)$ is a cardinal of $\mathcal M_\beta$.
-
 ## Sources
 
 - [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): §2.4, the conventions on ρ₀, p₀ and 0-soundness and Definition 2.20 (p. 19), and the definition of Ult_n(M, E) after Lemma 2.23 (p. 20); §3, the discussion of linear iteration, comparison below a strong cardinal and moving generators beyond one (pp. 21–22); §3.1, Definitions 3.1–3.3 and the rules of G_k(M, θ) (pp. 22–25), Definition 3.4 and Lemma 3.5 (p. 25), Definition 3.7 and Definition 3.9 (p. 26), the remark on the informal use of ‘mouse’ (p. 27); §3.2, Definition 3.10 (p. 27). Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.

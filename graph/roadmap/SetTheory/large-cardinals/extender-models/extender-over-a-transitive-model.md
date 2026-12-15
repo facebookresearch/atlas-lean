@@ -38,11 +38,6 @@ The definition also uses notions that have no page yet. A good expansion adds th
 - $\Sigma_0$-elementary embeddings between transitive rudimentarily closed structures, and the critical point $\operatorname{crit}(j)$ of such an embedding;
 - the wellfounded part $\operatorname{wfp}(N)$ of a possibly illfounded structure, used for pre-extenders and for $\operatorname{Ult}(M, E)$.
 
-## Remarks
-
-- See also on main: [Normal ultrafilter](../measures-and-ultrapowers/normal-ultrafilter.md).
-- See also on main: [Ultrapowers of the universe by measures](../measures-and-ultrapowers/ultrapowers-of-the-universe.md).
-
 ## Sources
 
 - [J. R. Steel, *An Outline of Inner Model Theory*, author's preprint dated October 26, 2006](https://math.berkeley.edu/~steel/papers/steel1.pdf): §2.1, Definition 2.1 and the construction of Ult(M, E) with compatibility, normality, Łoś's theorem for Σ₀ formulas, the factor map and generators (pp. 6–8); Definition 2.2 and the remarks after it on what an extender captures (p. 9); §2, the opening paragraph on models of the form L[E] (p. 6). Published in M. Foreman and A. Kanamori (eds.), *Handbook of Set Theory*, Springer, 2010, pp. 1595–1684, [doi:10.1007/978-1-4020-5764-9_20](https://doi.org/10.1007/978-1-4020-5764-9_20); numbering and pages were checked in the preprint only.
