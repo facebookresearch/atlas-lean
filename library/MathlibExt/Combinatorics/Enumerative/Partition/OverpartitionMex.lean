@@ -23,7 +23,9 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import MathlibExt.NumberTheory.ModularForms.JacobiTheta.RamanujanPsiFChi
 import MathlibExt.NumberTheory.ModularForms.QParamProduct
-import MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.Count
+import Mathlib.Data.ZMod.Basic
+import MathlibExt.Combinatorics.Enumerative.Partition.QEulerProductCongruence
+import all MathlibExt.Combinatorics.Enumerative.ColoredPartitionsJensen.Count
 
 /-!
 # Minimal excludants of overpartitions
@@ -42,6 +44,14 @@ times `ψ(q^r)`. The overpartition series converges on the unit disk, since each
 the corresponding coefficient of the square of the partition series. Evaluating the identity
 `p̄(q) f(q)² = f(q²)` of integer power series there, together with Gauss's identity at `q^r`, gives
 the product form.
+
+The eta-quotient congruence uses the shifted series at `q^24`. A factor congruent to `1`
+modulo `2^k` changes this series into the quotient, with the same integer coefficient residues.
+
+## References
+
+* [V. M. R. Aricheta and J. A. L. Donato, *A Minimal Excludant over Overpartitions*
+  (§4.2, Proposition 16, pp. 13–14)][aricheta2024overpartitions].
 -/
 
 namespace MetaMathlibExt
@@ -728,6 +738,213 @@ public theorem sigmaMexOverpartition_generating_function
     linear_combination hP'
   rw [hO, ← hneg]
   field_simp
+
+namespace OverpartitionMexEta
+
+open PowerSeries UpperHalfPlane Function QPochhammer
+open sigmaMexOverpartition_eq_D3 sigmaMexOverpartition_generating_function
+
+local notation "𝕢" => Periodic.qParam 1
+local notation "𝔣" => qEulerProduct
+
+-- Eliminate the upper-half-plane parameter at a nonzero point of the disk.
+private theorem repAt {F : ℤ⟦X⟧} {f : ℂ → ℂ} (h : Represents F f)
+    {q : ℂ} (hq : ‖q‖ < 1) (hq0 : q ≠ 0) :
+    HasSum (fun n : ℕ => (F.coeff n : ℂ) * q ^ n) (f q) := by
+  let τ : ℍ := ⟨Periodic.invQParam 1 q, Periodic.im_invQParam_pos_of_norm_lt_one one_pos hq hq0⟩
+  have hτ : 𝕢 (τ : ℂ) = q := Periodic.qParam_right_inv one_ne_zero hq0
+  simpa only [hτ] using h τ
+
+private theorem repExpand {F : ℤ⟦X⟧} {f : ℂ → ℂ} (h : Represents F f)
+    (d : ℕ) (hd : d ≠ 0) : Represents (expand d hd F) (fun q => f (q ^ d)) := by
+  intro τ
+  have hh := repAt h (norm_pow_lt_one (Periodic.norm_qParam_lt_one one_pos τ.im_pos) hd)
+    (pow_ne_zero _ (Periodic.qParam_ne_zero _))
+  have hi : Injective (d * ·) := mul_right_injective₀ hd
+  apply (hi.hasSum_iff ?_).mp
+  · refine hh.congr_fun fun n => ?_
+    rw [Function.comp_apply, coeff_expand_mul, pow_mul]
+  · intro n hn
+    have hn' : ¬ d ∣ n := by simpa [dvd_def, eq_comm] using hn
+    simp [coeff_expand_of_not_dvd _ _ _ hn']
+
+private theorem repOne : Represents (1 : ℤ⟦X⟧) (fun _ => 1) := by
+  intro τ
+  refine (hasSum_ite_eq (0 : ℕ) (1 : ℂ)).congr_fun fun n => ?_
+  rw [coeff_one]
+  split_ifs with h <;> simp_all
+
+private theorem repX : Represents X (fun q => q) := by
+  intro τ
+  simpa +contextual [coeff_X, ite_mul] using hasSum_ite_eq (1 : ℕ) (𝕢 τ)
+
+private theorem repPow {F : ℤ⟦X⟧} {f : ℂ → ℂ} (h : Represents F f) (n : ℕ) :
+    Represents (F ^ n) (fun q => f q ^ n) := by
+  induction n with
+  | zero => simpa using repOne
+  | succ n ih => simpa only [pow_succ] using ih.mul h
+
+private theorem repEuler (d : ℕ) (hd : d ≠ 0) :
+    Represents (𝔣 d) (fun q => eulerFunction (q ^ d)) := by
+  rw [qEulerProduct_eq_expand d hd]
+  exact repExpand represents_pentagonal d hd
+
+-- The reciprocal Euler product has the ordinary partition numbers as its coefficients.
+private noncomputable def partSeries : ℤ⟦X⟧ :=
+  PowerSeries.mk fun n => Fintype.card (Nat.Partition n)
+
+private theorem repPart : Represents partSeries (fun q => (eulerFunction q)⁻¹) := by
+  intro τ
+  have hq : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
+  have h := (ColoredPartitionsJensen.hasSum_card_partition hq).1
+  change HasSum (fun n : ℕ => (partSeries.coeff n : ℂ) * 𝕢 τ ^ n) (eulerFunction (𝕢 τ))⁻¹
+  rw [eulerFunction_eq_tprod hq]
+  simpa [ColoredPartitionsJensen.partGen, ColoredPartitionsJensen.eulerP, partSeries] using h
+
+private theorem euler_mul_part (d : ℕ) (hd : d ≠ 0) :
+    𝔣 d * expand d hd partSeries = 1 := by
+  refine ((repEuler d hd).mul (repExpand repPart d hd)).eq_of_eval repOne ?_
+  intro q hq
+  exact mul_inv_cancel₀ (eulerFunction_ne_zero (norm_pow_lt_one hq hd))
+
+-- Multiplication by this series changes none of the coefficients modulo `2 ^ k`.
+private noncomputable def correction (d k : ℕ) (hd : d ≠ 0) : ℤ⟦X⟧ :=
+  𝔣 d ^ (2 ^ k) * (expand (d * 2) (Nat.mul_ne_zero hd two_ne_zero) partSeries) ^ (2 ^ (k - 1))
+
+private theorem map_correction (d k : ℕ) (hd : d ≠ 0) (hk : 1 ≤ k) :
+    PowerSeries.map (Int.castRingHom (ZMod (2 ^ k))) (correction d k hd) = 1 := by
+  let ρ := Int.castRingHom (ZMod (2 ^ k))
+  have hpow : PowerSeries.map ρ (𝔣 d ^ (2 ^ k)) =
+      PowerSeries.map ρ (𝔣 (d * 2) ^ (2 ^ (k - 1))) := by
+    ext n
+    simp only [coeff_map, ρ, Int.coe_castRingHom]
+    apply (ZMod.intCast_eq_intCast_iff _ _ _).2
+    simpa only [Nat.cast_pow, Nat.cast_ofNat, pow_one, mul_one, Nat.sub_add_cancel hk] using
+      qEulerProduct_iterated_primePower_congruence 2 k d 1 1 Nat.prime_two
+        (Nat.pos_of_ne_zero hd) one_pos one_pos hk n
+  rw [correction, map_mul, hpow, ← map_mul, ← mul_pow,
+    euler_mul_part (d * 2) (Nat.mul_ne_zero hd two_ne_zero), one_pow, map_one]
+
+-- Evaluation of the mex series in Euler-product form, with summability retained.
+private theorem repMex (r : ℕ) (hr : 0 < r) :
+    Represents (opSeries * triSeriesR r) (fun q =>
+      eulerFunction (q ^ 2) / eulerFunction q ^ 2 *
+        (eulerFunction (q ^ (2 * r)) ^ 2 / eulerFunction (q ^ r))) := by
+  intro τ
+  have hq : ‖𝕢 τ‖ < 1 := Periodic.norm_qParam_lt_one one_pos τ.im_pos
+  have hop := (((represents_op.mul represents_pentagonal).mul represents_pentagonal) τ)
+  rw [distinct_mul_pentagonal] at hop
+  have hop' := hop.unique (represents_expand_two τ)
+  have he : opFun (𝕢 τ) = eulerFunction (𝕢 τ ^ 2) / eulerFunction (𝕢 τ) ^ 2 := by
+    apply (eq_div_iff (pow_ne_zero _ (eulerFunction_ne_zero hq))).2
+    simpa only [pow_two, mul_assoc] using hop'
+  have hrq := norm_pow_lt_one hq hr.ne'
+  have hψ := gauss_analytic hrq
+  have hf : ramanujanThetaRaw ((𝕢 τ ^ r) ^ 3) (𝕢 τ ^ r) =
+      eulerFunction (𝕢 τ ^ (2 * r)) ^ 2 / eulerFunction (𝕢 τ ^ r) := by
+    apply (eq_div_iff (eulerFunction_ne_zero hrq)).2
+    have hpow : (𝕢 τ ^ r) ^ 2 = 𝕢 τ ^ (2 * r) := by rw [← pow_mul, Nat.mul_comm r 2]
+    rw [hpow] at hψ
+    simpa only [pow_two] using hψ
+  simpa only [he, hf] using (represents_op.mul (represents_triSeriesR hr)) τ
+
+-- The analytic simplification uses integer powers, including the negative exponent at `k = 1`.
+private theorem foldFactors (x a b c d : ℂ) (hc : c ≠ 0) (hd : d ≠ 0)
+    (n m : ℕ) (hn : 1 ≤ n) :
+    x * (a / b ^ 2 * (d ^ 2 / c)) * (c ^ n * d⁻¹ ^ m) =
+      x * a * c ^ (n - 1) / (b ^ 2 * d ^ ((m : ℤ) - 2)) := by
+  have hn' : c ^ n / c = c ^ (n - 1) := by
+    apply (div_eq_iff hc).2
+    rw [← pow_succ, Nat.sub_add_cancel hn]
+  have hm' : d ^ ((m : ℤ) - 2) = d ^ m / d ^ 2 := by
+    rw [zpow_sub₀ hd]
+    simp
+  rw [hm', ← hn']
+  simp only [div_eq_mul_inv, mul_inv_rev, inv_inv, inv_pow]
+  ac_rfl
+
+end OverpartitionMexEta
+
+open PowerSeries QPochhammer UpperHalfPlane Function OverpartitionMexEta
+  sigmaMexOverpartition_eq_D3 sigmaMexOverpartition_generating_function in
+/--
+**Eta-quotient congruence for sums of overpartition minimal excludants.** Let $r \ge 1$ and
+$k \ge 1$ be integers, and for $n \ge 0$ let $\sigma_r \overline{\mathrm{mex}}(n)$ be the sum, over
+all overpartitions of $n$, of the least positive integer occurring fewer than $r$ times among the
+non-overlined parts. Then there are integers $c_0, c_1, c_2, \dots$ such that for every complex $q$
+with $|q| < 1$, writing $f_d = (q^d; q^d)_\infty = \prod_{m \ge 1} (1 - q^{dm})$,
+$$q^{3r} \frac{f_{48} f_{24r}^{2^k - 1}}{f_{24}^2 f_{48r}^{2^{k-1} - 2}} = \sum_{j \ge 0} c_j q^j,$$
+and for every $j \ge 0$ we have $c_j \equiv \sigma_r \overline{\mathrm{mex}}(n) \pmod{2^k}$ when
+$j = 24n + 3r$ with $n \ge 0$, and $c_j \equiv 0 \pmod{2^k}$ otherwise.
+
+The exponent $2^{k-1} - 2$ is an integer; at $k = 1$ it equals $-1$, so $f_{48r}$ then appears
+in the numerator.
+
+Source: Victor Manuel R. Aricheta, Judy Ann L. Donato, *A Minimal Excludant over Overpartitions*,
+Journal of Integer Sequences 27 (2024), Article 24.7.1, Proposition 16.
+-/
+public theorem etaQuotient_sigmaMexOverpartition_modEq
+    (r k : ℕ) (hr : 1 ≤ r) (hk : 1 ≤ k) :
+    ∃ c : ℕ → ℤ,
+      (∀ q : ℂ, ‖q‖ < 1 →
+        q ^ (3 * r) *
+            qPochhammerInfRaw (q ^ 48) (q ^ 48) *
+            qPochhammerInfRaw (q ^ (24 * r)) (q ^ (24 * r)) ^
+              ((2 : ℕ) ^ k - 1) /
+          (qPochhammerInfRaw (q ^ 24) (q ^ 24) ^ 2 *
+            qPochhammerInfRaw (q ^ (48 * r)) (q ^ (48 * r)) ^
+              ((2 : ℤ) ^ (k - 1) - 2)) =
+          ∑' j : ℕ, (c j : ℂ) * q ^ j) ∧
+      ∀ j : ℕ,
+        Int.ModEq ((2 : ℤ) ^ k) (c j)
+          (if 3 * r ≤ j ∧ 24 ∣ j - 3 * r then
+            (sigmaMexOverpartition r ((j - 3 * r) / 24) : ℤ)
+          else 0) := by
+  classical
+  have hr' : 0 < r := hr
+  have hd : 24 * r ≠ 0 := by positivity
+  let B : ℤ⟦X⟧ := X ^ (3 * r) * expand 24 (by decide) (opSeries * triSeriesR r)
+  let F := B * correction (24 * r) k hd
+  refine ⟨fun j => F.coeff j, ?_, ?_⟩
+  · intro q hq
+    rcases eq_or_ne q 0 with rfl | hq0
+    · have hs : 3 * r ≠ 0 := by positivity
+      rw [tsum_eq_single 0 fun n hn => by simp [hn]]
+      have hF : F.coeff 0 = 0 := by
+        simp [F, B, mul_assoc, coeff_X_pow_mul', show ¬3 * r ≤ 0 by omega]
+      simp [hs, hF]
+    have hB := (repPow repX (3 * r)).mul (repExpand (repMex r hr') 24 (by decide))
+    have hp := repEuler (24 * r) hd
+    have hi := repExpand repPart (24 * r * 2) (Nat.mul_ne_zero hd two_ne_zero)
+    have h := repAt (hB.mul ((repPow hp (2 ^ k)).mul (repPow hi (2 ^ (k - 1))))) hq hq0
+    have hexp : (24 * r) * 2 = 48 * r := by omega
+    have h24 := norm_pow_lt_one hq (show 24 ≠ 0 by decide)
+    have h48 := norm_pow_lt_one hq (show 48 ≠ 0 by decide)
+    have h24r := norm_pow_lt_one hq hd
+    have h48r := norm_pow_lt_one hq (show 48 * r ≠ 0 by positivity)
+    change HasSum (fun j : ℕ => (F.coeff j : ℂ) * q ^ j) _ at h
+    rw [h.tsum_eq, qPochhammerInfRaw_eq_eulerFunction h24,
+      qPochhammerInfRaw_eq_eulerFunction h48, qPochhammerInfRaw_eq_eulerFunction h24r,
+      qPochhammerInfRaw_eq_eulerFunction h48r]
+    simp only [← pow_mul, hexp, show (24 : ℕ) * (2 * r) = 48 * r by omega]
+    have hm : ((2 ^ (k - 1) : ℕ) : ℤ) = (2 : ℤ) ^ (k - 1) := by push_cast; rfl
+    rw [← hm]
+    have hn : 1 ≤ (2 : ℕ) ^ k := pow_pos (show 0 < (2 : ℕ) by decide) k
+    exact (foldFactors (q ^ (3 * r)) (eulerFunction (q ^ 48)) (eulerFunction (q ^ 24))
+      (eulerFunction (q ^ (24 * r))) (eulerFunction (q ^ (48 * r)))
+      (eulerFunction_ne_zero h24r) (eulerFunction_ne_zero h48r) _ _ hn).symm
+  · intro j
+    have hm : PowerSeries.map (Int.castRingHom (ZMod (2 ^ k))) F =
+        PowerSeries.map (Int.castRingHom (ZMod (2 ^ k))) B := by
+      simp only [F, map_mul, map_correction (24 * r) k hd hk, mul_one]
+    have hj := congrArg (PowerSeries.coeff j) hm
+    simp only [coeff_map, Int.coe_castRingHom] at hj
+    have hc := (ZMod.intCast_eq_intCast_iff (F.coeff j) (B.coeff j) (2 ^ k)).mp hj
+    have he : B.coeff j = if 3 * r ≤ j ∧ 24 ∣ j - 3 * r then
+        (sigmaMexOverpartition r ((j - 3 * r) / 24) : ℤ) else 0 := by
+      simp only [B, coeff_X_pow_mul', coeff_expand]
+      simp [coeff_opSeries_mul_triSeriesR _ hr', ite_and]
+    simpa only [he, Nat.cast_pow, Nat.cast_ofNat] using hc
 
 end
 
