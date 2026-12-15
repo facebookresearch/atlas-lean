@@ -1,5 +1,5 @@
 # Weight Data
 
-Finite weight data; polynomial weights may use natural coefficients or the source's
-nonnegative rational coefficients, and the program certificate guarantees termination and positivity
-on every encoded transition/counter-vector input.
+Finite weight data; polynomial weights may use natural coefficients, or nonnegative rational
+coefficients with a positive constant term and positive integer values. The program certificate
+guarantees termination and positivity on every encoded transition/counter-vector input.
