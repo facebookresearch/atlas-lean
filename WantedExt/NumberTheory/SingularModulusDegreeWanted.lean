@@ -35,9 +35,6 @@ definite forms contains exactly one reduced form, and these form classes corresp
 ideal classes of the order of discriminant $\Delta$ (D. A. Cox, *Primes of the Form
 $x^2 + ny^2$*, 2nd ed., Wiley (2013), Theorems 2.8 and 7.7).
 
-Fowler defines the discriminant of a singular modulus on p. 612 and states the degree formula on
-p. 613.
-
 Source: [G. Fowler, *Some uniform effective results on André–Oort for sums of powers in
 $\mathbb{C}^n$* (§2·1, pp. 612–613)][fowler2026andreoort]. -/
 public theorem_wanted finrank_adjoin_jFunction_eq_gaussClassNumber (τ : ℍ) (a b c : ℤ)

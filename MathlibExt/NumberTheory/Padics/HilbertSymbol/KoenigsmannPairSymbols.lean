@@ -161,16 +161,6 @@ $(2p, q)_\ell = (1 + j, q)_\ell = 1$ by `padicHilbertSymbol.eq_formula_of_ne_two
 $v_\ell(p) = v_\ell(2p)$ and $v_\ell(q)$ were both even, the same formula would give
 $(2p, q)_\ell = 1$; so one of them is odd, and the hypotheses give $\ell \equiv 1$ or $3 \pmod 8$.
 
-In Koenigsmann, the sets $\Phi_k$ and $\Psi$ are defined in Corollary 15 (p. 13): $\Phi_k$ consists
-of the positive rationals $p \equiv k \pmod{8\mathbb{Z}_{(2)}}$ with
-$\mathbb{P}(p) \subseteq \mathbb{P}^{[1]} \cup \mathbb{P}^{[k]}$, and $\Psi$ of the pairs
-$(p, q) \in \Phi_1 \times \Phi_3$ with $p \in 2 (\mathbb{Q}^\times)^2 (1 + J(R^{[3]}_q))$. The sets
-$\mathbb{P}(p)$ of primes at which $p$ has odd valuation, $\mathbb{P}^{[k]}$ of primes congruent to
-$k$ modulo $8$, and $\mathbb{P}^{[k]}(p) = \mathbb{P}(p) \cap \mathbb{P}^{[k]}$ are those of
-Definition 9 (p. 9), and $J(R^{[3]}_q) = \bigcap_{\ell \in \mathbb{P}^{[3]}(q)} \ell\,\mathbb{Z}_{(\ell)}$
-for $q \in \Phi_3$ (proof of Corollary 15(b), p. 14). The step stated here is the one after Hilbert
-reciprocity in the proof of Proposition 16(a) (pp. 14–15).
-
 Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (preprint arXiv:1011.3424v2,
 Corollary 15, p. 13; Definition 9, p. 9; proof of Corollary 15(b), p. 14; proof of
 Proposition 16(a), pp. 14–15)][koenigsmann2016defining]. -/
@@ -271,13 +261,6 @@ $(-1, q)_\ell = 1$ (`padicHilbertSymbol.neg_one_left_eq_one_of_rat`), and by bil
 (`padicHilbertSymbol.mul_left`) $(-2p, q)_\ell = (-1, q)_\ell (2p, q)_\ell = -1$. Both symbols
 being $-1$ means $\ell \in \Delta_{-2p,q} \cap \Delta_{2p,q}$
 (`Rat.mem_quaternionRamifiedPrimes_iff`).
-
-This follows Koenigsmann's proof of Proposition 16(a) (pp. 14–15), where
-$\mathbb{P}(p, q) = \Delta_{-2p,q} \cap \Delta_{2p,q}$ (p. 14): Observation 5 gives $(2p, q)_2 = -1$,
-Hilbert reciprocity then gives an odd prime $\ell$ with $(2p, q)_\ell = -1$, the definition of $\Psi$
-and Observation 5 again give $\ell \equiv 1, 3 \pmod 8$ and $\ell \notin \mathbb{P}^{[3]}(q)$, these
-give $(-1, q)_\ell = 1$, and multiplying gives $(-2p, q)_\ell = -1$, so that
-$\ell \in \mathbb{P}(p, q)$.
 
 Source: [J. Koenigsmann, *Defining $\mathbb{Z}$ in $\mathbb{Q}$* (preprint arXiv:1011.3424v2,
 Proposition 16(a) and its proof, pp. 14–15; definition of $\mathbb{P}(p, q)$,
