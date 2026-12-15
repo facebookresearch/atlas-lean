@@ -17,6 +17,7 @@ When $A$ is a sufficiently Zariski-dense $K$-approximate subgroup of an almost s
 - [Has Algebraic Group Complexity](has-algebraic-group-complexity.md)
 - [Has Variety Complexity](has-variety-complexity.md)
 - [Is Zariski Closed In](is-zariski-closed-in.md)
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
 
 ## Proof depends on
 
