@@ -96,7 +96,7 @@ theorem fsc2_dirichlet_fourier {p : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
 
 omit [Fintype E] in
 
-theorem fsc2_reindex_setOpen {κ : Type*} [Fintype κ] [DecidableEq κ]
+theorem fsc2_reindex_setOpen {κ : Type*} [DecidableEq κ]
     (σ : κ ≃ E) (e' : κ) (ω : ConfigSpace κ) :
     (fun i : E => StatMech.setOpen e' ω (σ.symm i))
       = StatMech.setOpen (σ e') (fun i : E => ω (σ.symm i)) := by
@@ -105,7 +105,7 @@ theorem fsc2_reindex_setOpen {κ : Type*} [Fintype κ] [DecidableEq κ]
 
 omit [Fintype E] in
 
-theorem fsc2_reindex_setClosed {κ : Type*} [Fintype κ] [DecidableEq κ]
+theorem fsc2_reindex_setClosed {κ : Type*} [DecidableEq κ]
     (σ : κ ≃ E) (e' : κ) (ω : ConfigSpace κ) :
     (fun i : E => StatMech.setClosed e' ω (σ.symm i))
       = StatMech.setClosed (σ e') (fun i : E => ω (σ.symm i)) := by

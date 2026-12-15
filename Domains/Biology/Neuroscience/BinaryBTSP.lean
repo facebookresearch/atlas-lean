@@ -253,7 +253,7 @@ instance isProbabilityMeasure_sampleLaw {n d : ℕ} {p q w : I} :
   unfold sampleLaw; infer_instance
 
 private lemma conditional_of_joint {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω)
-    [IsFiniteMeasure μ] (A E : Set Ω) (hA : MeasurableSet A) (hpos : 0 < μ.real A)
+    (A E : Set Ω) (hA : MeasurableSet A) (hpos : 0 < μ.real A)
     (t : ℝ) (hjoint : μ.real (A ∩ E) = μ.real A * t) : (cond μ A).real E = t := by
   rw [Measure.real_def, cond_apply hA, ENNReal.toReal_mul, ENNReal.toReal_inv,
     ← Measure.real_def, ← Measure.real_def, hjoint, ← mul_assoc, inv_mul_cancel₀ hpos.ne', one_mul]
