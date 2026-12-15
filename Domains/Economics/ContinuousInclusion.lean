@@ -8,13 +8,26 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Algebra.Group.Defs
 public import Mathlib.Topology.Algebra.MulAction
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 public import Mathlib.Topology.Separation.Hausdorff
+
+/-!
+# The local intersection and continuous inclusion properties
+
+For a correspondence `ψ : X → Set Y` between Hausdorff real topological vector spaces,
+`continuousInclusionProperty ψ` gives the two predicates of He and Yannelis: the local
+intersection property at a point, and the continuous inclusion property at a point.
+
+## References
+
+* W. He and N. C. Yannelis, "Existence of Walrasian equilibria with discontinuous, non-ordered,
+  interdependent and price-dependent preferences", Economic Theory 61(3):497–513, 2016,
+  Section 2 and Definition 1.
+-/
 
 @[expose] public section
 
@@ -33,7 +46,7 @@ Source: W. He and N. C. Yannelis, "Existence of Walrasian equilibria with
 discontinuous, non-ordered, interdependent and price-dependent preferences",
 Economic Theory 61(3):497–513, 2016, https://doi.org/10.1007/s00199-015-0875-x,
 Section 2, the local intersection property and Definition 1 (pages 498–499). -/
-def_wanted continuousInclusionProperty
+def continuousInclusionProperty
     {X Y : Type*} [TopologicalSpace X] [TopologicalSpace Y]
     [AddCommGroup X] [AddCommGroup Y] [Module ℝ X] [Module ℝ Y]
     [IsTopologicalAddGroup X] [IsTopologicalAddGroup Y]
@@ -47,6 +60,13 @@ def_wanted continuousInclusionProperty
           IsOpen O ∧ x ∈ O ∧
           (∀ z : ↥O, (F z).Nonempty) ∧
           (∀ z : ↥O, F z ⊆ ψ ↑z) ∧
-          IsClosed { p : ↥O × Y | p.2 ∈ convexHull ℝ (F p.1) }) }
+          IsClosed { p : ↥O × Y | p.2 ∈ convexHull ℝ (F p.1) }) } :=
+  ⟨(fun x => ∃ O : Set X, IsOpen O ∧ x ∈ O ∧ (⋂ z ∈ O, ψ z).Nonempty,
+      fun x => ∃ (O : Set X) (F : ↥O → Set Y),
+        IsOpen O ∧ x ∈ O ∧
+        (∀ z : ↥O, (F z).Nonempty) ∧
+        (∀ z : ↥O, F z ⊆ ψ ↑z) ∧
+        IsClosed { p : ↥O × Y | p.2 ∈ convexHull ℝ (F p.1) }),
+    fun _ => ⟨Iff.rfl, Iff.rfl⟩⟩
 
 end MathlibExt.Economics.ContinuousInclusionWanted
