@@ -108,7 +108,7 @@ respectively, for every natural number $n$.
 
 Source: The problem is posed as an exercise in Jiří Lebl, [*Basic Analysis
 I*](https://www.jirka.org/ra/realanal.pdf), v6.3, §5.5, Exercise 5.5.10, p. 225; the result for
-arbitrary prescribed real heights at integer indices is derived here. -/
+arbitrary prescribed nonnegative heights at the natural numbers is derived here. -/
 theorem integrableSpikeTrain_spec (a : ℕ → ℝ≥0) :
     Continuous (integrableSpikeTrain a) ∧ (∀ x, 0 ≤ integrableSpikeTrain a x) ∧
     Integrable (integrableSpikeTrain a) ∧
