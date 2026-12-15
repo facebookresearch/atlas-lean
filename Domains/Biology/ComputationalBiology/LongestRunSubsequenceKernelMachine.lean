@@ -11,6 +11,7 @@ module
 public import CSLibExt.Bioinformatics.LongestRunSubsequence
 public import CSLibExt.Computability.Complexity.Host
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+public import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 
 /-!
 # A machine for the run-subsequence kernel
@@ -47,27 +48,9 @@ The input lies on stack `X` and the output is built on `O`. The machine:
 namespace Domains.Biology.ComputationalBiology.LongestRunSubsequenceKernel
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding Cslib.Bioinformatics.LongestRunSubsequence
+open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 
 /-! ### The kernel on raw bits -/
-
-/-- **Value of a bit list, least significant bit first.** -/
-def bitsVal : List Bool → ℕ
-  | [] => 0
-  | b :: l => (if b then 1 else 0) + 2 * bitsVal l
-
-theorem bitsVal_encodePosNum (p : PosNum) : bitsVal (Computability.encodePosNum p) = p := by
-  induction p with
-  | one => rfl
-  | bit1 p ih => simp [Computability.encodePosNum, bitsVal, ih, PosNum.cast_bit1]; ring
-  | bit0 p ih => simp [Computability.encodePosNum, bitsVal, ih, PosNum.cast_bit0]; ring
-
-theorem bitsVal_encodeNat (k : ℕ) : bitsVal (Computability.encodeNat k) = k := by
-  rcases h : (k : Num) with _ | p
-  · have : k = 0 := by simpa using congrArg (fun n : Num => (n : ℕ)) h
-    subst this; rfl
-  · have hk : k = (p : ℕ) := by simpa using congrArg (fun n : Num => (n : ℕ)) h
-    simp only [Computability.encodeNat, h, Computability.encodeNum]
-    rw [bitsVal_encodePosNum, hk]
 
 /-- The largest number of occurrences of an entry in the part of the list starting at it. -/
 def sufMax : List (List Bool) → ℕ
@@ -917,8 +900,8 @@ theorem foldl_dbl_reverse : ∀ (R : List Bool), R.reverse.foldl dbl 0 = bitsVal
     | cons b R ih =>
       intro u
       simp only [List.reverse_cons, List.foldl_append, ih, List.foldl_cons, List.foldl_nil,
-        bitsVal, dbl, List.length_cons, pow_succ]
-      ring
+        bitsVal, List.foldr_cons, dbl, List.length_cons, pow_succ]
+      cases b <;> simp <;> ring
   intro R
   simpa using key R 0
 
