@@ -15,8 +15,9 @@ public import Domains.Biology.ComputationalBiology.ShortestPathCount
 The hypotheses of `shortestCount_distribution` can be met: on the quiver with one vertex and no
 arrows, the only `s`–`t` path is the empty one, no edge is sampled and `μ` is the point mass at the
 empty edge set. There the number of shortest paths is `1`, and the theorem's expectation formula
-gives `1` as well. Two small families of edge sets check `shortestCount` and `selectedCount` on
-their own.
+gives `1` as well. Two small families of edge sets check `shortestCount` on its own, and two
+exponent vectors check `selectedCount`: the multiplicity at the smallest occurring length, and `0`
+for a constant monomial.
 -/
 
 @[expose] public section
@@ -91,5 +92,23 @@ example : shortestCount (fun i : Fin 2 => if i = 0 then ({0} : Finset ℕ) else 
   refine ⟨0, ?_⟩
   ext i
   fin_cases i <;> simp [presentPaths, Fin.forall_fin_two]
+
+/-- Two paths of length `3` and one of length `5`: the selected exponent is the multiplicity `2`
+at the smallest occurring length. -/
+example : selectedCount (Finsupp.single 3 2 + Finsupp.single 5 1) = 2 := by
+  have hs : (Finsupp.single 3 2 + Finsupp.single 5 1 : ℕ →₀ ℕ).support = {3, 5} := by
+    ext n
+    by_cases h3 : n = 3 <;> by_cases h5 : n = 5 <;> simp [h3, h5]
+  have hn : (Finsupp.single 3 2 + Finsupp.single 5 1 : ℕ →₀ ℕ).support.Nonempty := by
+    rw [hs]; exact Finset.insert_nonempty _ _
+  have hmin : (Finsupp.single 3 2 + Finsupp.single 5 1 : ℕ →₀ ℕ).support.min' hn = 3 := by
+    apply le_antisymm
+    · exact Finset.min'_le _ _ (by rw [hs]; simp)
+    · exact Finset.le_min' _ _ _ fun y hy => by rw [hs] at hy; simp at hy; omega
+  simp [selectedCount, hn, hmin]
+
+/-- A constant monomial, with no shortest path present, gets `y^0`. -/
+example : selectedCount 0 = 0 := by
+  simp [selectedCount]
 
 end DomainsTest.Biology.ComputationalBiology.ShortestPathCount
