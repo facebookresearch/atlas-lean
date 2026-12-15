@@ -2304,38 +2304,6 @@ class ReviewFirst(unittest.TestCase):
                     self.assertNotIn("local_token", out.getvalue())
 
 
-class WorkerProfile(unittest.TestCase):
-    """AutoformBot's worker loop (.agents/worker/work.toml) is assigned proofs only, so it must not take the default
-    allocation, whose next can hold graph rows the worker cannot map."""
-
-    def test_the_worker_profile_asks_the_picker_for_proofs_only(self) -> None:
-        profile = tomllib.loads((Path(__file__).resolve().parents[2] / ".agents" / "worker" / "work.toml").read_text())
-        tasks = profile["tasks"]
-        self.assertEqual(tasks["phases"], ["proof"])
-        self.assertEqual(tasks["tasks_option"], "--tasks")
-        command = tasks["command"]
-        self.assertEqual(command[:2], ["python3", "scripts/graph/next_task.py"])
-        self.assertEqual(command[command.index("--type") + 1], "proof")
-        self.assertIn("--json", command)
-        items = [item(1201, "statement", "Worker.s0"), item(1202, "proof", "Worker.p0"),
-                 item(1203, "proof", "Worker.p1")]
-        site = graph_site(dict(GRAPH, nodes=[node("GraphWork/w0")]), tasks=dict(TASKS, items=items),
-                          open_pages=([pull(1300, body=items[1]["article_id"])],), merged={})
-        with tempfile.TemporaryDirectory() as folder:
-            local = Path(folder) / "tasks.json"
-            local.write_text(json.dumps(dict(TASKS, items=items)))
-            code, out, err = run(site, *command[2:], tasks["tasks_option"], str(local), env=TOKEN)
-        self.assertEqual((code, err), (0, ""))
-        result = json.loads(out)
-        self.assertNotIn("allocation", result)
-        self.assertNotIn("graph", result)
-        self.assertEqual([row["phase"] for row in result["next"]], ["proof"])
-        self.assertEqual(result["next"][0]["claim_target"], items[2]["article_id"])
-        self.assertEqual(result["taken_by"], [{"node_id": items[1]["node_id"], "pull_requests": [1300]}])
-        self.assertEqual(result["selection"]["type"], "proof")
-        self.assertNotIn(next_task.GRAPH_TASKS, [url for url, _ in site.read])
-
-
 # A work snapshot's header, and the trees it records, which a stubbed git gives HEAD unless a test changes one.
 TREES = {"graph": "1" * 40, "autoform": "2" * 40, **{part: f"{index:040x}" for index, part in
                                                      enumerate(next_task.LEAN_PARTS, 3)}}

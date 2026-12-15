@@ -146,8 +146,7 @@ SCHEMA = "autoform-work/v2"
 
 def wiki_folder(root: Path) -> str:
     """The wiki's folder of the checkout at *root*: graph when it has a directory graph/roadmap, else blueprint, as
-    scripts/graph/graph_folder.py decides for constants (its expected(), a checkout with both aside). Written out here:
-    AutoformBot loads this file alone, as the work loop's taken_module, with nothing beside it importable."""
+    scripts/graph/graph_folder.py decides for constants (its expected(), a checkout with both aside)."""
     return "graph" if (root / "graph" / "roadmap").is_dir() else "blueprint"
 
 
