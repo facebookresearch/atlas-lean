@@ -79,6 +79,25 @@ theorem compactNameCount_eq (φ : CNF) (a : ℕ) (ha : a ∈ occurringVars φ) :
   · have h' : (occurringVars φ).idxOf l.1 ≠ (occurringVars φ).idxOf a := fun eq => h (hn.mp eq)
     simp [h, h']
 
+/-- Counting a selected variable before an ordinal is invariant under compact renaming. -/
+theorem compactNamePrefixCount_eq (φ : CNF) (a : ℕ) (ha : a ∈ occurringVars φ) (j : ℕ) :
+    (((compactFormula φ).flatten.take j).filter
+      fun l => decide (l.1 = (occurringVars φ).idxOf a)).length =
+      numWordMatches (encodeNat a) ((occurrenceWords φ).take j) := by
+  rw [occurrenceWords_eq, ← List.map_take, numWordMatches_encodeNat, compactFormula_flatten,
+    ← List.map_take, ← List.map_take, List.filter_map, List.filter_map, List.length_map,
+    List.length_map]
+  congr 1
+  apply List.filter_congr
+  intro l hl
+  have hmem : l ∈ φ.flatten := (List.take_sublist j φ.flatten).subset hl
+  have hn := compactName_eq_iff (mem_occurringVars_of_flatten hmem) ha
+  change decide ((occurringVars φ).idxOf l.1 = (occurringVars φ).idxOf a) = decide (l.1 = a)
+  by_cases h : l.1 = a
+  · simp [h]
+  · have h' : (occurringVars φ).idxOf l.1 ≠ (occurringVars φ).idxOf a := fun eq => h (hn.mp eq)
+    simp [h, h']
+
 /-- In the canonical graph, filter by the compact name to obtain the same count as the
 bounded machine's word comparisons in the prepared occurrence table. -/
 theorem prepareTriangles_count_eq (φ : CNF) (hw : ∀ c ∈ φ, c.length ≤ 3)

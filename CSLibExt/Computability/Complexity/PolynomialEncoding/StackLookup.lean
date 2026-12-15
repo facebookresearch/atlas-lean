@@ -53,12 +53,17 @@ omit [DecidableEq K] in
 private theorem neq_at (l : Fin 8 ↪ K) {i j : Fin 8} (h : i ≠ j) : l i ≠ l j :=
   fun he => h (l.injective he)
 
+/-- Positions other than the unread input, ordinal, and found marker are preserved. -/
+def LookupFrame (l : Fin 8 ↪ K) (S T : Store K) : Prop :=
+  ∀ k, k ≠ l 0 → k ≠ l 6 → k ≠ l 7 → T k = S k
+
 private theorem lookup_nonempty (l : Fin 8 ↪ K) (S : Store K) (row needle : List Bool)
     (rows : List (List Bool)) (seen N : ℕ) (hS : LookupReady l S (row :: rows) needle seen)
     (hN : (S (l 0)).length ≤ N) :
     ∃ T, Works (lookupStep l) (5 * N + 12) S (some (decide (row ≠ needle), T)) ∧
       (if row = needle then T (l 6) = List.replicate seen true ∧ T (l 7) = [true]
-        else LookupReady l T rows needle (seen + 1)) := by
+        else LookupReady l T rows needle (seen + 1)) ∧
+      T (l 0) = rows.flatMap delimit ∧ LookupFrame l S T := by
   obtain ⟨h₀, h₁, h₂, h₃, h₄, h₅, h₆, h₇⟩ := hS
   let S' := setTwo S (l 0) (l 2) (rows.flatMap delimit) row
   let U := update S' (l 2) []
@@ -97,6 +102,11 @@ private theorem lookup_nonempty (l : Fin 8 ↪ K) (S : Store K) (row needle : Li
       neq_at l (by decide), neq_at l (by decide)⟩
   have hCompare := equalWord_run _ _ _ _ hd S' (by simp [hS', h₄]) (by simp [hS', h₅])
   have hClear := clear_run (l 2) S'
+  have hFrame (k : K) (hk : k ≠ l 0) : U k = S k := by
+    by_cases h : k = l 2
+    · subst k
+      exact (update_self _ _ _).trans h₂.symm
+    simp only [U, S', setTwo, update_of_ne h, update_of_ne hk]
   by_cases he : row = needle
   · let T := update U (l 7) (true :: U (l 7))
     have hPush := pushWord_run (l 7) [true] U
@@ -104,7 +114,7 @@ private theorem lookup_nonempty (l : Fin 8 ↪ K) (S : Store K) (row needle : Li
     have hCompare' : Works (equalWord (l 2) (l 1) (l 4) (l 5))
         (3 * row.length + 3) S' (some (true, S')) := by
       simpa [hS', h₁, he] using hCompare
-    refine ⟨T, ?_, ?_⟩
+    refine ⟨T, ?_, ?_, ?_, ?_⟩
     · simp only [he, ne_eq, not_true_eq_false, decide_false]
       unfold lookupStep
       refine (bind_some hEmpty (bind_some hSplit' (bind_some hCompare'
@@ -112,13 +122,16 @@ private theorem lookup_nonempty (l : Fin 8 ↪ K) (S : Store K) (row needle : Li
       simp only [hS', ite_true]
       omega
     · simp [he, T, hU, h₆, h₇, neq_at l (show (6 : Fin 8) ≠ 7 by decide)]
+    · simp [T, hU, neq_at l (show (0 : Fin 8) ≠ 7 by decide)]
+    · intro k hk _ hk₇
+      exact (update_of_ne hk₇ _ _).trans (hFrame k hk)
   · let T := update U (l 6) (true :: U (l 6))
     have hPush := pushWord_run (l 6) [true] U
     have hLast := bind_some (q := fun _ => pure true) hPush (pure_run true T)
     have hCompare' : Works (equalWord (l 2) (l 1) (l 4) (l 5))
         (3 * row.length + 3) S' (some (false, S')) := by
       simpa [hS', h₁, he] using hCompare
-    refine ⟨T, ?_, ?_⟩
+    refine ⟨T, ?_, ?_, ?_, ?_⟩
     · simp only [he, ne_eq, not_false_eq_true, decide_true]
       unfold lookupStep
       refine (bind_some hEmpty (bind_some hSplit' (bind_some hCompare'
@@ -131,15 +144,19 @@ private theorem lookup_nonempty (l : Fin 8 ↪ K) (S : Store K) (row needle : Li
         · subst i; simp [T]
         · simp [T, hi, neq_at l hi]
       simp [he, LookupReady, hT, hU, h₁, h₃, h₄, h₅, h₆, h₇, List.replicate_succ]
+    · simp [T, hU, neq_at l (show (0 : Fin 8) ≠ 6 by decide)]
+    · intro k hk hk₆ _
+      exact (update_of_ne hk₆ _ _).trans (hFrame k hk)
 
-/-- On a well-framed list, the actual machine returns the first matching index, or the list
-length if there is no match. The bound is in the input bits and the number of rows. -/
-theorem lookupProgram_run (l : Fin 8 ↪ K) (S : Store K) (rows : List (List Bool))
+/-- On a well-framed list, the actual lookup returns its first matching index, or the list
+length on a miss. The unread suffix does not grow, and other registers are preserved. -/
+theorem lookupProgram_framed_run (l : Fin 8 ↪ K) (S : Store K) (rows : List (List Bool))
     (needle : List Bool) (seen N : ℕ) (hS : LookupReady l S rows needle seen)
     (hN : (S (l 0)).length ≤ N) :
     ∃ T, Works (lookupProgram l) ((rows.length + 1) * (5 * N + 12)) S (some ((), T)) ∧
       T (l 6) = List.replicate (seen + rows.idxOf needle) true ∧
-      T (l 7) = if needle ∈ rows then [true] else [] := by
+      T (l 7) = (if needle ∈ rows then [true] else []) ∧
+      (T (l 0)).length ≤ (S (l 0)).length ∧ LookupFrame l S T := by
   induction rows generalizing S seen with
   | nil =>
     have hEmpty : Works (empty (l 0)) 1 S (some (true, S)) :=
@@ -147,26 +164,44 @@ theorem lookupProgram_run (l : Fin 8 ↪ K) (S : Store K) (rows : List (List Boo
     have h : Works (lookupStep l) (1 + 1) S (some (false, S)) := by
       unfold lookupStep
       exact bind_some hEmpty (pure_run false S)
-    exact ⟨S, (repeat_stop h).mono (by simp), by simpa using hS.2.2.2.2.2.2⟩
+    obtain ⟨_, _, _, _, _, _, h₆, h₇⟩ := hS
+    exact ⟨S, (repeat_stop h).mono (by simp), by simpa using h₆, by simpa using h₇,
+      le_rfl, fun _ _ _ _ => rfl⟩
   | cons row rows ih =>
-    obtain ⟨U, h, hU⟩ := lookup_nonempty l S row needle rows seen N hS hN
+    obtain ⟨U, h, hU, hTail, hFrame⟩ := lookup_nonempty l S row needle rows seen N hS hN
+    have hLen : (U (l 0)).length ≤ (S (l 0)).length := by
+      have hStart : S (l 0) = delimit row ++ rows.flatMap delimit := hS.1
+      rw [hTail, hStart, List.length_append]
+      omega
     by_cases he : row = needle
     · have hh : Works (lookupStep l) (5 * N + 12) S (some (false, U)) := by simpa [he] using h
-      refine ⟨U, (repeat_stop hh).mono ?_, ?_⟩
-      · simp only [List.length_cons, Nat.add_mul, one_mul]
-        omega
-      · simpa [he] using hU
+      have hi : U (l 6) = List.replicate (seen + (row :: rows).idxOf needle) true ∧
+          U (l 7) = (if needle ∈ row :: rows then [true] else []) := by
+        simpa [he] using hU
+      refine ⟨U, (repeat_stop hh).mono ?_, hi.1, hi.2, hLen, hFrame⟩
+      simp only [List.length_cons, Nat.add_mul, one_mul]
+      omega
     · have hh : Works (lookupStep l) (5 * N + 12) S (some (true, U)) := by simpa [he] using h
       have hReady : LookupReady l U rows needle (seen + 1) := by simpa [he] using hU
-      have hNU : (U (l 0)).length ≤ N := by
-        rw [hReady.1]
-        rw [hS.1, List.flatMap_cons, List.length_append] at hN
-        omega
-      obtain ⟨T, hRun, hidx, hflag⟩ := ih U (seen + 1) hReady hNU
-      refine ⟨T, (repeat_more hh hRun).mono ?_, ?_⟩
+      obtain ⟨T, hRun, hidx, hflag, hLen', hFrame'⟩ := ih U (seen + 1) hReady (hLen.trans hN)
+      have hi : T (l 6) = List.replicate (seen + (row :: rows).idxOf needle) true ∧
+          T (l 7) = (if needle ∈ row :: rows then [true] else []) := by
+        simpa [List.idxOf_cons, he, Ne.symm he, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
+          using And.intro hidx hflag
+      refine ⟨T, (repeat_more hh hRun).mono ?_, hi.1, hi.2, hLen'.trans hLen, ?_⟩
       · simp only [List.length_cons, Nat.add_mul, one_mul]
         omega
-      · simpa [List.idxOf_cons, he, Ne.symm he, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
-          using And.intro hidx hflag
+      · intro k hk₀ hk₆ hk₇
+        exact (hFrame' k hk₀ hk₆ hk₇).trans (hFrame k hk₀ hk₆ hk₇)
+
+/-- The first-index contract, without needing the frame facts. -/
+theorem lookupProgram_run (l : Fin 8 ↪ K) (S : Store K) (rows : List (List Bool))
+    (needle : List Bool) (seen N : ℕ) (hS : LookupReady l S rows needle seen)
+    (hN : (S (l 0)).length ≤ N) :
+    ∃ T, Works (lookupProgram l) ((rows.length + 1) * (5 * N + 12)) S (some ((), T)) ∧
+      T (l 6) = List.replicate (seen + rows.idxOf needle) true ∧
+      T (l 7) = if needle ∈ rows then [true] else [] := by
+  obtain ⟨T, hr, hi, hf, -, -⟩ := lookupProgram_framed_run l S rows needle seen N hS hN
+  exact ⟨T, hr, hi, hf⟩
 
 end Cslib.Complexity.PolynomialEncoding.StackWords

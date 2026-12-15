@@ -87,4 +87,32 @@ theorem extractNameFrame_run (l : Fin 4 ↪ K) (S : Store K) (a : ℕ) (b : Bool
   simp only [List.length_cons, List.length_nil]
   omega
 
+/-- Read a raw canonical literal, retaining its binary name and returning its sign. -/
+noncomputable def readRawLiteral (l : Fin 3 ↪ K) : Program K Bool :=
+  bind (splitFrame (l 0) (l 1) (l 2)) fun _ =>
+    bind (pop (l 0)) fun tag => tag.elim fail pure
+
+/-- The input is consumed and its original binary name and sign are recovered exactly. -/
+theorem readRawLiteral_run (l : Fin 3 ↪ K) (S : Store K) (a : ℕ) (b : Bool)
+    (h₀ : S (l 0) = bitEncode (a, b)) (h₁ : S (l 1) = []) (h₂ : S (l 2) = []) :
+    Works (readRawLiteral l) ((S (l 0)).length + 4) S
+      (some (b, setTwo S (l 0) (l 1) [] (encodeNat a))) := by
+  have ne {i j : Fin 3} (h : i ≠ j) : l i ≠ l j := fun e => h (l.injective e)
+  let T := setTwo S (l 0) (l 1) [b] (encodeNat a)
+  let U := setTwo S (l 0) (l 1) [] (encodeNat a)
+  have h := splitFrame_run (l 0) (l 1) (l 2) (ne (by decide)) (ne (by decide)) (ne (by decide)) S h₂
+  have hd : undelimit (S (l 0)) = some (encodeNat a, [b]) :=
+    (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mpr h₀
+  have hs : Works (splitFrame (l 0) (l 1) (l 2)) ((S (l 0)).length + 2) S (some ((), T)) := by
+    simpa only [hd, Option.map_some, h₁, List.append_nil] using h
+  have ht : T (l 0) = [b] := by simp [T, setTwo]
+  have he : update T (l 0) [] = U := by
+    simp only [T, U, setTwo]
+    rw [update_comm (ne (show (1 : Fin 3) ≠ 0 by decide)), update_idem]
+  have hp : Works (pop (l 0)) 1 T (some (some b, U)) := by
+    simpa only [ht, List.head?_cons, List.tail_cons, he] using pop_run (l 0) T
+  have hb := bind_some (q := fun tag : Option Bool => tag.elim fail pure) hp (pure_run b U)
+  have hr := bind_some (q := fun _ => bind (pop (l 0)) (fun tag => tag.elim fail pure)) hs hb
+  exact hr.mono (by omega)
+
 end MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost.Machine
