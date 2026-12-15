@@ -10,7 +10,7 @@ The page assumes base 2, so that the unit roundoff is $2^{-p}$, an unbounded exp
 
 ## Remarks
 
-The source's claims beyond the statement above. Goldberg states the three relations in his proof of Theorem 8, with every Greek letter bounded by $\epsilon$, and starts from $s_0 = c_0 = 0$ (Appendix, p. 46); the page instead numbers the steps as the program of Theorem 8 does, from $s_1 = x_1$ and $c_1 = 0$ with $j = 2, \dots, N$ (p. 34). His $\epsilon$ is machine epsilon, the largest of the bounds in his (2), $(\beta/2)\beta^{-p}$, which bounds the relative error of rounding a real number to the nearest floating-point number (Section 1.2, p. 8). The page adds base 2, so that $\varepsilon = 2^{-p}$, the unbounded exponent range and floating-point summands.
+The source's claims beyond the statement above. Goldberg states the three relations in his proof of Theorem 8, with every Greek letter bounded by $\epsilon$, and starts from $s_0 = c_0 = 0$ (Appendix, p. 46); the page instead numbers the steps as the program of Theorem 8 does, from $s_1 = x_1$ and $c_1 = 0$ with $j = 2, \dots, N$ (p. 34). His $\epsilon$ is machine epsilon, the maximum of the bounds in his (2), $(\beta/2)\beta^{-p}$, which bounds the relative error of rounding a real number to the nearest floating-point number (Section 1.2, p. 8). The page adds base 2, so that $\varepsilon = 2^{-p}$, the unbounded exponent range and floating-point summands.
 
 ## Depends on
 
