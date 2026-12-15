@@ -140,6 +140,13 @@ theorem inr_mem_suffixKey (c : Bool) (k : ℕ) : Sum.inr c ∈ suffixKey s₁ s�
 theorem inr_not_mem_map_inl (b : Bool) (w : List α) : Sum.inr b ∉ w.map Sum.inl := by
   simp
 
+-- The only terminator in a suffix key is its own.
+theorem inr_mem_suffixKey_iff {b c : Bool} {k : ℕ} :
+    Sum.inr b ∈ suffixKey s₁ s₂ c k ↔ b = c := by
+  unfold suffixKey
+  rw [List.mem_append, List.mem_singleton, Sum.inr.injEq]
+  exact or_iff_right (inr_not_mem_map_inl b _)
+
 -- A word of letters that is a prefix of a suffix is a prefix of its suffix key.
 theorem map_inl_prefix_suffixKey {c : Bool} {k : ℕ} {w : List α}
     (hw : w <+: (sourceString s₁ s₂ c).drop k) : w.map Sum.inl <+: suffixKey s₁ s₂ c k := by
@@ -160,9 +167,10 @@ theorem eq_map_inl_of_prefix_suffixKey {c c' : Bool} {k k' : ℕ} {P : List (Sum
     · exact (inr_not_mem_map_inl c' w (by rw [hww]; exact inr_mem_suffixKey c' k')).elim
   · rcases prefix_suffixKey_iff.mp h' with ⟨w', hw', hww⟩ | hww
     · exact (inr_not_mem_map_inl c w' (by rw [← hww]; exact inr_mem_suffixKey c k)).elim
-    · have hmem : Sum.inr c ∈ suffixKey s₁ s₂ c' k' := hww ▸ inr_mem_suffixKey c k
-      have hc : c = c' := by simpa [suffixKey] using hmem
-      exact absurd hc hcc
+    · have hmem : Sum.inr c ∈ suffixKey s₁ s₂ c' k' := by
+        rw [← hww]
+        exact inr_mem_suffixKey c k
+      exact absurd (inr_mem_suffixKey_iff.mp hmem) hcc
 
 -- Suffix keys form a prefix-free family: one is a prefix of another only when they are equal.
 theorem suffixKey_prefix_suffixKey {c c' : Bool} {k k' : ℕ}
