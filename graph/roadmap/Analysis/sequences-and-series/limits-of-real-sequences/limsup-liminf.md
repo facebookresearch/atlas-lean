@@ -22,6 +22,10 @@ $$
 - [Greatest lower bound of a subset](../../../SetTheory/number-systems/order-completeness-of-the-real-line/greatest-lower-bound.md)
 - [Convergence to a real limit](limit.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §2.3, Definition 2.3.1.
