@@ -4,7 +4,8 @@ Let $G$ be a connected undirected graph with vertex set $V$ and edge set $E$. Th
 that $V$ is finite and that each edge is an unordered pair $(v, w)$ of distinct vertices. An
 adjacency structure of $G$ gives each vertex $v$ an ordered list of the vertices $w$ with
 $(v, w) \in E$, so that each edge $(v, w)$ appears twice, once in the list of $v$ and once in the
-list of $w$; it is a [directed adjacency graph](../../traversal-and-connectivity/adjacency-list/directed-adjacency.md)
+list of $w$; together with a list of the vertices, each listed once, it is a
+[directed adjacency graph](../../traversal-and-connectivity/adjacency-list/directed-adjacency.md)
 on $V$. Fix an adjacency structure and a start vertex $s$.
 
 The depth-first search of $G$ from $s$ is the procedure $\mathrm{DFS}$, run as the call
@@ -22,14 +23,6 @@ $\mathrm{NUMBER}(v)$ is the rank of $v$ in the order in which the search reaches
 procedure is the [left-first depth-first search](../../traversal-and-connectivity/depth-first-search/dfs.md)
 of the adjacency structure from $s$, written recursively: a vertex is numbered when that search
 discovers it, and the tree arc $v \to w$ is constructed when it records $v$ as the parent of $w$.
-
-## Remarks
-
-The source's undirected graphs have edges that are "unordered pairs of vertices" (p. 146), and its
-bounds count vertices and edges: "where V is the number of vertices and E is the number of edges
-of the graph being examined" (abstract, p. 146). Its proof of Theorem 1 uses that for each edge
-$(v, w)$ "either NUMBER (v) < NUMBER (w) or NUMBER (v) > NUMBER (w)" (p. 149). The page adds the
-assumptions that $V$ is finite and that the two ends of each edge are distinct.
 
 ## Depends on
 

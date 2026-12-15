@@ -38,9 +38,8 @@ expansion also states and links:
   Leiserson, Rivest and Stein, and R. E. Tarjan, "A note on finding the bridges of a graph",
   *Information Processing Letters* 2(6) (1974), 160–161;
 - the biconnected components, which Tarjan defines as the subgraphs spanned by the classes of edges
-  that lie on a common cycle (Lemma 3, p. 150). As printed, an edge on no cycle has no class, and
-  part (iii) of the lemma fails for an isolated vertex. With a settling source for the definition,
-  his Corollary 6 (p. 151) and the correctness of the
+  that lie on a common cycle (Lemma 3, p. 150). Lemma 3 needs a settling source for the definition
+  of biconnected components. With such a source, his Corollary 6 (p. 151) and the correctness of the
   [biconnectivity algorithm](biconnectivity-algorithm.md) (Theorem 8, p. 154) can be stated, and
   with [its linear bound](biconnectivity-algorithm-linear-time.md) they give the components in
   linear time;
