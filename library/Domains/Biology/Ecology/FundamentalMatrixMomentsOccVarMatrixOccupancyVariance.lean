@@ -162,13 +162,6 @@ private theorem hasSum_of_path_recursion {U : Matrix S S ℝ} (hU0 : ∀ x j, 0 
   intro j
   exact (congrFun hav j) ▸ (hs j).hasSum
 
-private theorem pathWeight_nonneg (U : Matrix S S ℝ) (hU0 : ∀ i j, 0 ≤ U i j)
-    (hUsub : ∀ j, ∑ i, U i j ≤ 1) (j : S) (l : List S) :
-    0 ≤ pathWeight U j l := by
-  induction l generalizing j with
-  | nil => exact sub_nonneg.mpr (hUsub j)
-  | cons x l ih => exact mul_nonneg (hU0 x j) (ih x)
-
 private theorem hasSum_pathWeight {U : Matrix S S ℝ} (hU0 : ∀ i j, 0 ≤ U i j)
     (hUsub : ∀ j, ∑ i, U i j ≤ 1) (hunit : IsUnit (1 - U)) :
     ∀ j, HasSum (pathWeight U j) 1 := by
