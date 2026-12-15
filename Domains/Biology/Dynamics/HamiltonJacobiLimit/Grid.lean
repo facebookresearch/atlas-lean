@@ -92,6 +92,18 @@ theorem exists_sum_eq (m : ℕ+) (i : Fin (m : ℕ)) (F : ℝ → ℝ) :
   rw [Finset.sum_image fun j _ j' _ h => hinj h]
   exact Finset.sum_congr rfl fun j _ => by rw [hℓ]
 
+theorem trait_add (m : ℕ+) (i ℓ : Fin (m : ℕ)) : trait m (i + ℓ) = trait m i + trait m ℓ := by
+  unfold trait
+  rw [← AddCircle.coe_add, Fin.val_add]
+  rcases lt_or_ge ((i : ℕ) + ℓ) m with h | h
+  · rw [Nat.mod_eq_of_lt h]; push_cast; ring_nf
+  · rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
+    have hm : (m : ℝ) ≠ 0 := by positivity
+    have : (((i : ℕ) + ℓ - m : ℕ) : ℝ) * spacing m =
+        ((i : ℕ) * spacing m + (ℓ : ℕ) * spacing m) - 1 := by
+      rw [Nat.cast_sub h]; push_cast; unfold spacing; field_simp
+    rw [this, AddCircle.coe_sub, AddCircle.coe_period, sub_zero]
+
 end Grid
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted

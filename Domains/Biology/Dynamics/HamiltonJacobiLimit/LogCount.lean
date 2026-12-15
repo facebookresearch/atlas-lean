@@ -308,6 +308,28 @@ theorem abs_Lf_sub_le (K : ℕ) {b d p : Trait → ℝ} {G : ℝ → ℝ} (hb : 
     mul_nonneg (by linarith) hu.le
   constructor <;> nlinarith
 
+theorem div_eq_exp_exponent {K : ℕ} (hK : 1 < K) {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    (a : ℝ) / b = Real.exp (Real.log K * (exponent K a - exponent K b)) := by
+  have hlog : Real.log K ≠ 0 := (Real.log_pos (by exact_mod_cast hK)).ne'
+  have ha' : (0 : ℝ) < a := by exact_mod_cast Nat.pos_of_ne_zero ha
+  have hb' : (0 : ℝ) < b := by exact_mod_cast Nat.pos_of_ne_zero hb
+  simp only [exponent, ha, hb, ↓reduceIte]
+  rw [mul_sub, mul_div_cancel₀ _ hlog, mul_div_cancel₀ _ hlog, Real.exp_sub,
+    Real.exp_log ha', Real.exp_log hb']
+
+/-- The mutation sum as a translation-invariant weighted sum over offsets. -/
+theorem mutSum_eq {K : ℕ} (hK : 1 < K) (p : Trait → ℝ) (G : ℝ → ℝ) (n : Population m)
+    (hn : ∀ j, n j ≠ 0) (i : Fin (m : ℕ)) :
+    mutSum K m p G n i = ∑ ℓ, spacing m * Real.log K *
+      G (Grid.rep (trait m ℓ) * Real.log K) * p (trait m (i + ℓ)) *
+        Real.exp (Real.log K * (exponent K (n (i + ℓ)) - exponent K (n i))) := by
+  unfold mutSum
+  rw [← Equiv.sum_comp (Equiv.addLeft i)]
+  refine Finset.sum_congr rfl fun ℓ _ => ?_
+  simp only [Equiv.coe_addLeft]
+  rw [Grid.trait_add, add_sub_cancel_left, div_eq_exp_exponent hK (hn _) (hn _)]
+  ring
+
 end LogCount
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
