@@ -8,15 +8,6 @@ $$
 
 where the differences of exponent vectors are truncated at $0$ in each coordinate, so that $x^{\deg g - \deg f} x^{\deg f} = x^{\deg f - \deg g} x^{\deg g}$ is the least common multiple of the two leading monomials.
 
-## Depends on
-
-- [Monomial order](monomial-order.md)
-- [Multivariate polynomial ring](multivariate-polynomial-ring.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - H. Sterk, *Algebra 3: algorithms in algebra*, lecture notes, 2003–2004 (<https://sterk.win.tue.nl/algebra3/hoofd.pdf>): Definition 1.6.6.
