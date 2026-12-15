@@ -78,6 +78,13 @@ private theorem transMat_comp (η : ℕ) (Υ : ℕ → Matrix (Fin η) (Fin η) 
     rw [transMat_succ η Υ n u hmn, mul_assoc, IH]
     exact (transMat_succ η Υ n s (le_trans hsu hmn)).symm
 
+/-- Entrywise nonnegativity is preserved by matrix multiplication. -/
+private theorem mul_nonneg_of_nonneg (η : ℕ) (A B : Matrix (Fin η) (Fin η) ℝ)
+    (hA : ∀ i j : Fin η, 0 ≤ A i j) (hB : ∀ i j : Fin η, 0 ≤ B i j) (i j : Fin η) :
+    0 ≤ (A * B) i j := by
+  rw [Matrix.mul_apply]
+  exact Finset.sum_nonneg (fun k _ => mul_nonneg (hA i k) (hB k j))
+
 /-- Transition matrices of a nonnegative sequence are nonnegative. -/
 private theorem transMat_nonneg (η : ℕ) (Υ : ℕ → Matrix (Fin η) (Fin η) ℝ)
     (hΥ_nonneg : ∀ (t : ℕ) (i j : Fin η), 0 ≤ Υ t i j) (t s : ℕ) :
@@ -95,8 +102,7 @@ private theorem transMat_nonneg (η : ℕ) (Υ : ℕ → Matrix (Fin η) (Fin η
     | succ n IH =>
       intro i j
       rw [Nat.rec_add_one]
-      simp only [Matrix.mul_apply]
-      exact Finset.sum_nonneg (fun k _ => mul_nonneg (hΥ_nonneg _ _ _) (IH k j))
+      exact mul_nonneg_of_nonneg η _ _ (hΥ_nonneg _) IH i j
   exact fun i j => key (t - s) s i j
 
 /-- The transition matrix is invariant under joint shifts by multiples of the period. -/
@@ -183,13 +189,6 @@ private theorem solution_shift (η p : ℕ) (Υ : ℕ → Matrix (Fin η) (Fin �
   change x (t + 1 + p) = Υ t *ᵥ x (t + p) + Λ t
   rw [heq, hx', hΥ t, hΛ t]
 
-/-- Entrywise nonnegativity is preserved by matrix multiplication. -/
-private theorem mul_nonneg_of_nonneg (η : ℕ) (A B : Matrix (Fin η) (Fin η) ℝ)
-    (hA : ∀ i j : Fin η, 0 ≤ A i j) (hB : ∀ i j : Fin η, 0 ≤ B i j) (i j : Fin η) :
-    0 ≤ (A * B) i j := by
-  rw [Matrix.mul_apply]
-  exact Finset.sum_nonneg (fun k _ => mul_nonneg (hA i k) (hB k j))
-
 /-- Entrywise nonnegativity is preserved by matrix-vector multiplication. -/
 private theorem mulVec_nonneg_of_nonneg (η : ℕ) (M : Matrix (Fin η) (Fin η) ℝ)
     (v : Fin η → ℝ) (hM : ∀ i j : Fin η, 0 ≤ M i j) (hv : ∀ i : Fin η, 0 ≤ v i)
@@ -266,6 +265,13 @@ private theorem gelfandRadius_monodromy_lt_one (η p : ℕ)
   rw [spectrum.spectralRadius_eq_gelfandRadius] at h
   exact ENNReal.ofReal_lt_one.mp h
 
+/-- Each entry of `M *ᵥ v` is bounded in absolute value by `‖M‖ * ‖v‖`, where `‖·‖` is the
+`L∞` operator norm on matrices and the sup norm on vectors. -/
+private theorem abs_mulVec_apply_le (η : ℕ) (M : Matrix (Fin η) (Fin η) ℝ) (v : Fin η → ℝ)
+    (i : Fin η) : |(M *ᵥ v) i| ≤ ‖M‖ * ‖v‖ := by
+  rw [← Real.norm_eq_abs]
+  exact (norm_le_pi_norm (M *ᵥ v) i).trans (Matrix.linfty_opNorm_mulVec M v)
+
 /-- **Periodic orbit of a periodically forced linear difference equation.**
 Let `p ≥ 1` and let `Υ (t)` be a nonnegative `η × η` real matrix and `Λ (t)` a nonnegative
 real `η`-vector, both `p`-periodic. If every eigenvalue of the monodromy matrix `Φ = Φ (p, 0)` lies
@@ -336,9 +342,10 @@ public theorem forced_linear_recurrence_periodic_orbit
   obtain ⟨C0, hC0pos, hC0⟩ :=
     norm_pow_le_mul_pow_of_gelfandRadius_lt
       ((monodromy η Υ p).map (algebraMap ℝ ℂ)) hgs
-  have hRC : ∀ q : ℕ, ‖Φ ^ q‖ = ‖(Φ.map (algebraMap ℝ ℂ)) ^ q‖ := by
+  have hpowbound : ∀ q : ℕ, ‖Φ ^ q‖ ≤ C0 * s ^ q := by
     intro q
-    rw [← Matrix.map_pow, opNorm_map_algebraMap]
+    rw [← opNorm_map_algebraMap, Matrix.map_pow]
+    exact hC0 q
   have hconv : ∀ x : ℕ → (Fin η → ℝ), IsSolution η Υ Λ x →
       ∃ C r : ℝ, 0 ≤ C ∧ 0 ≤ r ∧ r < 1 ∧
         ∀ (t : ℕ) (i : Fin η), |x t i - xstar t i| ≤ C * r ^ t := by
@@ -380,32 +387,20 @@ public theorem forced_linear_recurrence_periodic_orbit
       have hA : ‖transMat η Υ t (p * q)‖ ≤ M := by
         rw [hrem_eq]
         exact hmax rem (Finset.mem_range.mpr hrem)
-      have hB : ‖Φ ^ q‖ ≤ C0 * s ^ q := by
-        rw [hRC q]
-        exact hC0 q
       have hnorm_trans : ‖transMat η Υ t 0‖ ≤ M * (C0 * s ^ q) := by
         rw [hdecomp]
-        exact (norm_mul_le _ _).trans (mul_le_mul hA hB (norm_nonneg _) hM0)
-      have hd : ∀ u : ℕ, x (u + 1) - xstar (u + 1) = Υ u *ᵥ (x u - xstar u) := by
+        exact (norm_mul_le _ _).trans (mul_le_mul hA (hpowbound q) (norm_nonneg _) hM0)
+      have hd : IsSolution η Υ 0 (fun u => x u - xstar u) := by
         intro u
-        have hx' := hx u
-        have hxs' := hxstar_sol u
-        rw [hx', hxs', Matrix.mulVec_sub]
+        show x (u + 1) - xstar (u + 1) = Υ u *ᵥ (x u - xstar u) + 0
+        rw [add_zero, hx u, hxstar_sol u, Matrix.mulVec_sub]
         abel
-      have hdt : ∀ u : ℕ, x u - xstar u = transMat η Υ u 0 *ᵥ (x 0 - xstar 0) := by
-        intro u
-        induction u with
-        | zero => rw [transMat_self, Matrix.one_mulVec]
-        | succ u IH =>
-          rw [hd u, IH, Matrix.mulVec_mulVec,
-            ← transMat_succ η Υ u 0 (Nat.zero_le u)]
-      have hnorm_d : ‖x t - xstar t‖ ≤ M * (C0 * s ^ q) * ‖x 0 - xstar 0‖ := by
-        rw [hdt t]
-        exact (Matrix.linfty_opNorm_mulVec _ _).trans
+      have hdt : x t - xstar t = transMat η Υ t 0 *ᵥ (x 0 - xstar 0) := by
+        simpa using solution_formula η Υ 0 (fun u => x u - xstar u) hd t
+      have hpt : |x t i - xstar t i| ≤ M * (C0 * s ^ q) * ‖x 0 - xstar 0‖ := by
+        rw [← Pi.sub_apply, hdt]
+        exact (abs_mulVec_apply_le η _ _ i).trans
           (mul_le_mul_of_nonneg_right hnorm_trans (norm_nonneg _))
-      have hpt : |x t i - xstar t i| ≤ ‖x t - xstar t‖ := by
-        rw [← Real.norm_eq_abs]
-        exact norm_le_pi_norm (x t - xstar t) i
       have hexp : (p : ℝ)⁻¹ * (t : ℝ) ≤ (q : ℝ) + 1 := by
         have hpR : (0 : ℝ) < (p : ℝ) := by exact_mod_cast Nat.pos_of_ne_zero hp0
         rw [mul_comm, ← div_eq_mul_inv, div_le_iff₀ hpR, add_mul, one_mul]
@@ -424,7 +419,7 @@ public theorem forced_linear_recurrence_periodic_orbit
       have hsq : s ^ q ≤ s⁻¹ * r ^ t := by
         rw [← Real.rpow_natCast s q, ← Real.rpow_natCast r t, hr_eq, ← hsplit]
         exact hpow_le
-      refine hpt.trans (hnorm_d.trans ?_)
+      refine hpt.trans ?_
       rw [show M * C0 * ‖x 0 - xstar 0‖ * s⁻¹ * r ^ t =
         M * (C0 * (s⁻¹ * r ^ t)) * ‖x 0 - xstar 0‖ by ring]
       exact mul_le_mul_of_nonneg_right
@@ -436,19 +431,10 @@ public theorem forced_linear_recurrence_periodic_orbit
     exact Finset.sum_nonneg (fun s _ =>
       mulVec_nonneg_of_nonneg η _ _ (transMat_nonneg η Υ hΥ_nonneg p (s + 1))
         (hΛ_nonneg s) i)
-  have hΦ_nonneg : ∀ i j : Fin η, 0 ≤ Φ i j :=
-    transMat_nonneg η Υ hΥ_nonneg p 0
   have hpow_nonneg : ∀ (q : ℕ) (i j : Fin η), 0 ≤ (Φ ^ q) i j := by
     intro q
-    induction q with
-    | zero =>
-      intro i j
-      rw [pow_zero, Matrix.one_apply]
-      split_ifs <;> positivity
-    | succ q IH =>
-      intro i j
-      rw [pow_succ]
-      exact mul_nonneg_of_nonneg η _ _ IH hΦ_nonneg i j
+    rw [← transMat_pow η p Υ hΥ q]
+    exact transMat_nonneg η Υ hΥ_nonneg (q * p) 0
   have hS_nonneg : ∀ (k : ℕ) (i : Fin η),
       0 ≤ (∑ j ∈ Finset.range k, (Φ ^ j) *ᵥ b) i := by
     intro k i
@@ -473,12 +459,8 @@ public theorem forced_linear_recurrence_periodic_orbit
     intro i
     refine squeeze_zero_norm (a := fun k : ℕ => (C0 * ‖x0‖) * s ^ k) ?_ ?_
     · intro k
-      have hqk : ‖(Φ ^ k)‖ ≤ C0 * s ^ k := by
-        rw [hRC k]
-        exact hC0 k
-      calc ‖(((Φ ^ k) *ᵥ x0) i)‖ ≤ ‖((Φ ^ k) *ᵥ x0)‖ := norm_le_pi_norm _ _
-        _ ≤ ‖(Φ ^ k)‖ * ‖x0‖ := Matrix.linfty_opNorm_mulVec _ _
-        _ ≤ (C0 * s ^ k) * ‖x0‖ := mul_le_mul_of_nonneg_right hqk (norm_nonneg _)
+      calc ‖(((Φ ^ k) *ᵥ x0) i)‖ ≤ ‖(Φ ^ k)‖ * ‖x0‖ := abs_mulVec_apply_le η _ _ i
+        _ ≤ (C0 * s ^ k) * ‖x0‖ := mul_le_mul_of_nonneg_right (hpowbound k) (norm_nonneg _)
         _ = (C0 * ‖x0‖) * s ^ k := by ring
     · have h0 : Filter.Tendsto (fun k : ℕ => s ^ k) Filter.atTop (𝓝 0) :=
         tendsto_pow_atTop_nhds_zero_of_lt_one (le_of_lt hs0) hs1
