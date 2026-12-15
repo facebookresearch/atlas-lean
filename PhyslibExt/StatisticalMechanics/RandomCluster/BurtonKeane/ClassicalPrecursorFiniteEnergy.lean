@@ -118,7 +118,7 @@ lemma bc49_classicalTrif_of_precursor_mem (ω : ConfigSpace (Sym2 (Site d)))
   bc49_precursor_subset_force_classicalTrif a₁ a₂ a₃ hω
 
 lemma bc49_classicalTrif_pos_of_precursor_pos
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ) (a₁ a₂ a₃ : Site d)
     (hpos : 0 < μ (NeighborTrifPrecursor d a₁ a₂ a₃)) :
     0 < μ {ω | IsEncounterPoint d ω 0} := by

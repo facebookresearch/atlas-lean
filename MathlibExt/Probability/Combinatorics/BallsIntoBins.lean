@@ -514,7 +514,7 @@ theorem eventually_measureReal_lt_maxLoad_le_inv :
 /-- **Independent uniform placements.** If the bins `X i` of the `n` balls are independent random
 variables, each uniform on `Fin m`, then the random placement `ω ↦ (i ↦ X i ω)` has the uniform
 law on `Fin n → Fin m`. -/
-theorem map_eq_uniformOn {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+theorem map_eq_uniformOn {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {n m : ℕ} {X : Fin n → Ω → Fin m} (hX : ∀ i, AEMeasurable (X i) μ) (hind : iIndepFun X μ)
     (hunif : ∀ i, μ.map (X i) = uniformOn Set.univ) :
     μ.map (fun ω i => X i ω) = uniformOn Set.univ := by
