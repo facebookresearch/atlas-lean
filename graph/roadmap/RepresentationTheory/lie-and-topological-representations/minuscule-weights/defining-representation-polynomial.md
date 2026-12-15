@@ -10,7 +10,7 @@ For every integer $n\ge 1$, the [standard representation](../../../GroupTheory/l
 
 ## Expansion
 
-Prove that the matrix coefficients of $V$ are polynomial functions of the entries of $g$ and $g^{-1}$ (Etingof et al., the example after Definition 4.65).
+Prove that $V$ is algebraic in the sense of Etingof et al., Definition 4.65 (Etingof et al., the example after Definition 4.65).
 
 ## Sources
 

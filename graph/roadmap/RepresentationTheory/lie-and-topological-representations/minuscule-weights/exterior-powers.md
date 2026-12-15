@@ -22,7 +22,7 @@ Its action is $g\cdot[T]=[g^{\otimes m}T]$, where $[T]$ denotes the class of $T$
 
 ## Expansion
 
-Define the $m$-fold tensor product $V^{\otimes m}$ of a complex vector space over $\mathbb C$.
+Define the $m$-fold tensor product $V^{\otimes m}$ of a complex vector space over $\mathbb C$ (as used in Etingof et al., §4.18).
 
 ## Sources
 
