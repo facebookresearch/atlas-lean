@@ -10,6 +10,7 @@ Here the center is the subring of elements commuting with every element of the g
 
 ## Depends on
 
+- [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Subfield](../../../rings-and-fields/subfield.md)
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
@@ -24,7 +25,7 @@ Here the center is the subring of elements commuting with every element of the g
 
 ## Expansion
 
-The coefficient comparison of Remark 2.3 tests commutation both with the variable and with every scalar: it must force fixed coefficients and exponents divisible by the order of the twist, including negative exponents in the Laurent case. For the fixed-subfield construction see [Fixed subfield of a monoid action](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md).
+The coefficient comparison of Remark 2.3 tests commutation both with the variable and with every scalar: it must force fixed coefficients and exponents divisible by the order of the twist, including negative exponents in the Laurent case. For the fixed-subfield construction see [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md).
 
 ## Sources
 

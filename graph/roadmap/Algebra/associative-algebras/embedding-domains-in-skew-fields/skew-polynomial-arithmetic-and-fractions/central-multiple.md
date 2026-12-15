@@ -10,6 +10,7 @@ The same $g$ works on both sides.
 
 ## Depends on
 
+- [Fixed subfield of a monoid action](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md)
 - [Field](../../../rings-and-fields/field.md)
 - [Subfield](../../../rings-and-fields/subfield.md)
 - [Skew Laurent polynomials with an invertible variable](skew-laurent-ring.md)
@@ -17,6 +18,7 @@ The same $g$ works on both sides.
 
 ## Proof depends on
 
+- [Artin's degree formula for a fixed field](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md)
 - [Centers for a twist of finite order](centers.md)
 - [The twisted convolution product of skew polynomials](twisted-convolution.md)
 - [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../rings-and-fields/domain.md)
@@ -27,7 +29,7 @@ The same $g$ works on both sides.
 
 ## Expansion
 
-Caruso uses finite dimension of the vector-space quotient by the right ideal $fB$ over the fixed field to get a nontrivial relation among powers of $Y$. That finite-dimension step is still needed; the quotient is not assumed to be a ring. The degree of the coefficient field over the fixed field is covered by [Artin's degree formula for a fixed field](https://github.com/facebookresearch/atlas-lean/blob/4e8d884b29d6df2ee5a1aa4102bc4f6e56eb01b2/graph/roadmap/FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md) (Caruso, §1, p. 1161, and Lemma 1.2.2, p. 1163).
+Caruso uses finite dimension of the vector-space quotient by the right ideal $fB$ over the fixed field to get a nontrivial relation among powers of $Y$. That finite-dimension step is still needed; the quotient is not assumed to be a ring. The degree of the coefficient field over the fixed field is covered by [Artin's degree formula for a fixed field](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/artin-fixed-field-degree.md) (Caruso, §1, p. 1161, and Lemma 1.2.2, p. 1163).
 
 ## Sources
 
