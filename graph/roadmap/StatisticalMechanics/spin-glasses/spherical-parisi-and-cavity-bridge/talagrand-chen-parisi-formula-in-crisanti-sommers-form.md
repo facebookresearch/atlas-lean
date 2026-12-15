@@ -17,8 +17,6 @@ $$
 ## Depends on
 
 - [Crisanti–Sommers variational functional for mixed spherical spin glasses](crisanti-sommers-spherical-parisi-functional.md): Crisanti–Sommers spherical Parisi functional $\mathcal{P}_{\mathrm{CS}}(\mu)$
-- [Aizenman–Sims–Starr extended variational cavity principle](aizenman-sims-starr-extended-variational-principle.md): Aizenman–Sims–Starr extended variational cavity lower bound
-- [Talagrand's positivity principle for spin-glass overlaps](talagrand-positivity-principle.md): nonnegativity of asymptotic overlaps restricting $\mu$ to $[0, 1]$
 
 ## Proof depends on
 
@@ -26,6 +24,11 @@ $$
 - [Guerra's replica-symmetry-breaking bound for spherical mixed p-spin models](guerra-bound-for-spherical-mixed-p-spin-models.md): the upper bound
 - [Bolthausen–Sznitman invariance of Ruelle probability cascades](ruelle-cascade-bolthausen-sznitman-invariance.md): Bolthausen–Sznitman Gaussian integration over the spherical constraint
 - [Concentration of Lipschitz functions of Gaussian variables](../../../Probability/concentration-inequalities/sub-exponential-variables-and-bernstein-s-inequa/lipschitz-concentration-std-gaussian.md): Gaussian concentration of $N^{-1} \log Z_N$ around its expectation
+
+## Background
+
+- [Aizenman–Sims–Starr extended variational cavity principle](aizenman-sims-starr-extended-variational-principle.md): the Ising form of the cavity lower bound, whose spherical form is [the spherical Aizenman–Sims–Starr scheme](spherical-aizenman-sims-starr-scheme.md)
+- [Talagrand's positivity principle for spin-glass overlaps](talagrand-positivity-principle.md): nonnegativity of asymptotic overlaps, used in Guerra's bound for general mixtures
 
 ## Expansion
 

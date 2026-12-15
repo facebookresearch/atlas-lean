@@ -14,7 +14,11 @@ and for $b > d_1$ let $D_\ell = b - d_\ell$ for $1 \le \ell \le k$ and $D_{k+1} 
 
 $$\mathcal P(x) = \inf_{b > d_1} \frac12 \Bigl(b - 1 - \log b + \frac{\xi'(q_1)}{D_1} + \sum_{1 \le \ell \le k} \frac{1}{m_\ell} \log \frac{D_{\ell+1}}{D_\ell} - \sum_{1 \le \ell \le k} m_\ell \bigl(\theta(q_{\ell+1}) - \theta(q_\ell)\bigr)\Bigr).$$
 
-Since $d_1 \ge d_2 \ge \dots \ge d_k \ge 0$, every $D_\ell$ is positive. When $m_\ell = 0$, $d_\ell = d_{\ell+1}$, so $D_{\ell+1} = D_\ell$ and the term $\frac{1}{m_\ell} \log \frac{D_{\ell+1}}{D_\ell}$ is read as $0$.
+Since $d_1 \ge d_2 \ge \dots \ge d_k \ge 0$, every $D_\ell$ is positive. Since $D_\ell = D_{\ell+1} - m_\ell\bigl(\xi'(q_{\ell+1}) - \xi'(q_\ell)\bigr)$, a term with $m_\ell = 0$ is read as its limit as $m_\ell \downarrow 0$,
+
+$$\frac{1}{m_\ell} \log \frac{D_{\ell+1}}{D_\ell} = \frac{\xi'(q_{\ell+1}) - \xi'(q_\ell)}{D_{\ell+1}} \qquad (m_\ell = 0),$$
+
+so that $\mathcal P(x)$ depends only on the distribution function $x$ and not on the triplet chosen to describe it.
 
 ## Depends on
 
@@ -30,4 +34,4 @@ The source's claims beyond the statement above. "One may think of the triplet $(
 
 ## Sources
 
-- W.-K. Chen, "The Aizenman–Sims–Starr scheme and Parisi formula for mixed $p$-spin spherical models", *Electronic Journal of Probability* 18 (2013), no. 94, 1–14, [doi:10.1214/EJP.v18-2580](https://doi.org/10.1214/EJP.v18-2580); numbering of arXiv:1204.5115v1 ([arXiv](https://arxiv.org/abs/1204.5115v1)): §1, the definition of $\mathcal P$ before Theorem 1. The source leaves the case $m_\ell = 0$ implicit.
+- W.-K. Chen, "The Aizenman–Sims–Starr scheme and Parisi formula for mixed $p$-spin spherical models", *Electronic Journal of Probability* 18 (2013), no. 94, 1–14, [doi:10.1214/EJP.v18-2580](https://doi.org/10.1214/EJP.v18-2580); numbering of arXiv:1204.5115v1 ([arXiv](https://arxiv.org/abs/1204.5115v1)): §1, the definition of $\mathcal P$ before Theorem 1. The source leaves the case $m_\ell = 0$ implicit; the reading above is its limit, as for the term $\xi'(q_1)/D_1$ at $m_0 = 0$, and matches the source's convention $X_p^M = \mathbb E_p X_{p+1}^M$ when $m_p = 0$ for the functional $\mathcal P_M$ whose limit $\mathcal P$ is.
