@@ -7,7 +7,7 @@ In particular, $g$ represents the same $L^p$ class without having to assume this
 ## Depends on
 
 - [The space $L^p$ of a measure](../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Weak topology and weak convergence](../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/README.md)
+- [Continuous dual of a topological module](../../../Topology/topological-modules/dual-space.md): tests for weak convergence are continuous linear functionals.
 - [Almost everywhere](../../measures/measures-and-countable-additivity/measures/ae.md)
 
 ## Proof sketch
