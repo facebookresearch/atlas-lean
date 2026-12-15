@@ -34,6 +34,7 @@ $$
 ## Depends on
 
 - [Quantum Heisenberg and Fermi–Hubbard lattice Hamiltonians](quantum-spin-and-hubbard-lattice-hamiltonians.md): quantum Heisenberg and Hubbard lattice Hamiltonians on a periodic torus
+- [Odd-sublattice $\pi$-rotation of the Heisenberg antiferromagnet](odd-sublattice-pi-rotation-for-heisenberg-antiferromagnet.md): real/imaginary coupling form occurring in the antiferromagnetic Gaussian-domination statement
 
 ## Proof depends on
 
