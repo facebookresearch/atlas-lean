@@ -528,10 +528,7 @@ Source: derived here, for Theorem 4 and its proof of E. Anshelevich, O. Bhardwaj
 J. Postl and P. Skowron, *Approximating optimal social choice under metric preferences*,
 Artificial Intelligence 264 (2018) 27–51 (the accepted manuscript, read on the Oxford University
 Research Archive), Section 3 (p. 8 of the manuscript), which are stated there for voting rules
-defined on every election: the proof takes two alternatives, each ranked first by half of the
-agents, places the agents who rank the rule's choice first near the midpoint, at a perturbation
-$\varepsilon > 0$ towards the choice, and the other agents at the other alternative, and the ratio
-approaches $3$ as $\varepsilon \to 0$. -/
+defined on every election. -/
 theorem three_le_distortion [Fintype V] (hV : Even (Fintype.card V))
     (hV0 : 0 < Fintype.card V) (hC : Nat.card C = 2) (f : Profile C V → C) :
     (∀ ε > 0, ∃ (σ : Profile C V) (d : PseudoMetric (V ⊕ C) ℝ), IsConsistent σ d ∧
