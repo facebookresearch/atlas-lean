@@ -18,19 +18,12 @@ This node is still to be broken down into the steps of the classification.
 
 ## Proof depends on
 
-- [The number of Sylow p-subgroups is congruent to 1 modulo p](../sylow-theorems/number-of-sylow-subgroups-is-congruent-to-one.md), for the number of Sylow $3$-subgroups
-- [The number of Sylow p-subgroups divides the index of a Sylow p-subgroup](../sylow-theorems/number-of-sylow-subgroups-divides-the-index.md), for the number of Sylow $3$-subgroups
-- [A group with a normal subgroup and a complement is a semidirect product](../../extensions-and-cohomology/semidirect-products-and-split-extensions/a-group-with-a-normal-subgroup-and-a-complement-is-a-semidirect-product.md), for the case of a normal Sylow $3$-subgroup
-- [Compatible isomorphisms of the factors give an isomorphism of semidirect products](../../extensions-and-cohomology/semidirect-products-and-split-extensions/compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md), to identify semidirect products whose actions differ by automorphisms of the factors
-
-## Expansion
-
-A good expansion has pages for:
-
-1. if the Sylow $3$-subgroup $P$ of a group $G$ of order $12$ is not normal, then the action of $G$ on the four left cosets of $P$ is faithful and identifies $G$ with $A_4$ (Milne uses that the $8$ elements of order $3$ in $S_4$ lie in $A_4$);
-2. if $P$ is normal, then $G = P \rtimes Q$ for a Sylow $2$-subgroup $Q \in \{C_4, C_2 \times C_2\}$, with one nonabelian group for each choice of $Q$, by listing the homomorphisms $Q \to \operatorname{Aut}(P) \cong C_2$ and applying [Compatible isomorphisms of the factors give an isomorphism of semidirect products](../../extensions-and-cohomology/semidirect-products-and-split-extensions/compatible-isomorphisms-of-factors-give-an-isomorphism-of-semidirect-products.md);
-3. the two abelian groups of order $12$, from the invariant-factor decomposition of finite abelian groups ([Invariant factor decomposition of finite abelian groups](../../abelian-groups/structure-of-finitely-generated-abelian-groups/equiv-direct-sum-invariant-factors-of-fi.md));
-4. the five groups are pairwise nonisomorphic (element orders and centres distinguish them).
+- [A nonnormal Sylow 3-subgroup in a group of order 12 gives A_4](nonnormal-sylow-three-subgroup-in-order-twelve.md)
+- [A normal Sylow 3-subgroup in a group of order 12 has a complement of order four](normal-sylow-three-subgroup-in-order-twelve.md)
+- [The nontrivial action of C_4 on C_3 and its semidirect product](nontrivial-cyclic-complement-action-in-order-twelve.md)
+- [The nontrivial actions of C_2 times C_2 on C_3 give S_3 times C_2](nontrivial-noncyclic-complement-actions-in-order-twelve.md)
+- [The abelian groups of order 12](abelian-groups-of-order-twelve.md)
+- [The five groups of order 12 are pairwise nonisomorphic](five-groups-of-order-twelve-are-pairwise-nonisomorphic.md)
 
 ## Sources
 
