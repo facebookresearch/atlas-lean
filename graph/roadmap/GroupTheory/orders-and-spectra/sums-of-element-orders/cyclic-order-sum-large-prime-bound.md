@@ -23,7 +23,7 @@ $$
 
 ## Expansion
 
-Prove that if $p\geq11$ then $\psi(C_n)\geq\frac{385}{96}\frac{n^2}{p+1}$ (Herzog, Longobardi and Maj, *Two new criteria for solvability of finite groups*, 2018, Lemmas 2.4 and 2.5).
+- Prove that if $p\geq11$ then $\psi(C_n)\geq\frac{385}{96}\frac{n^2}{p+1}$ (Herzog, Longobardi and Maj, *Two new criteria for solvability of finite groups*, 2018, Lemmas 2.4 and 2.5).
 
 ## Sources
 

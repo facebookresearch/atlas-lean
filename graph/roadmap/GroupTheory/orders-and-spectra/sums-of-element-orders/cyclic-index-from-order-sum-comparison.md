@@ -26,7 +26,7 @@ $$
 
 ## Expansion
 
-Prove that if $\rho(G)>\frac{r}{s}$ then there exists $x\in G$ with $[G:\langle x\rangle]<\frac{s}{r}\prod_{i=1}^{k}\frac{p_i+1}{p_i}$, including $n=1$ with empty product (Baniasad Azad and Khosravi, *A criterion for solvability of a finite group by the sum of element orders*, 2018, Lemma 2.1).
+- Prove that if $\rho(G)>\frac{r}{s}$ then there exists $x\in G$ with $[G:\langle x\rangle]<\frac{s}{r}\prod_{i=1}^{k}\frac{p_i+1}{p_i}$, including $n=1$ with empty product (Baniasad Azad and Khosravi, 2022, *A criterion for solvability of a finite group by the sum of element orders*, 2018, Lemma 2.1).
 
 ## Sources
 
