@@ -20,4 +20,4 @@ The length of the first row of $\mathrm{Ins}(r)$ is the length of the longest in
 
 ## Sources
 
-- Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §4, Theorem 4.8 (Schensted) and the definitions of subsequence and insertion tableau there; §5, proof of Theorem 5.3 for the strict inequality in an increasing subsequence. Published in *Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66.
+- Winfried Bruns and Aldo Conca, [*Gröbner bases and determinantal ideals*](https://arxiv.org/pdf/math/0302058v3), arXiv:math/0302058v3 (11 August 2003), §4, Theorem 4.8; §5, proof of Theorem 5.3. Published in *Commutative Algebra, Singularities and Computer Algebra* (2003), 9–66.
