@@ -10,6 +10,19 @@ module
 
 public import MathlibExt.Computability.CommunicationComplexity.NewmanPrivateCoins
 
+/-!
+# Public simulation of private coins
+
+`exists_public_simulation_private` gives one public-coin protocol for each private-coin protocol.
+It uses a shared pair of seeds, preserves communication cost, and preserves the error probability
+for every Boolean function at every input pair.
+
+## References
+
+- T. Roughgarden, *Communication Complexity (for Algorithm Designers)*, September 2015,
+  §2.2, p. 21, <https://arxiv.org/abs/1509.06257v1>.
+-/
+
 @[expose] public section
 
 namespace MathlibExt.Computability.CommunicationComplexity
@@ -27,13 +40,14 @@ private theorem depth_fixSeeds {X Y A B : Type*} (a : A) (b : B)
     (p : Protocol (X × A) (Y × B)) : (fixSeeds a b p).depth = p.depth := by
   induction p <;> simp_all [fixSeeds, Protocol.depth]
 
-/-- **Public simulation of independent private coins.** Suppose the parties choose private seeds
-independently and uniformly from nonempty finite sets $A,B$. A public-coin protocol using a
-uniform seed in $A\times B$ has the same communication cost and, for any Boolean function and
-input, exactly the same error probability as the given private-coin protocol.
+/-- **Public simulation of independent private coins.** Let $p$ be a private-coin protocol whose
+parties draw their seeds independently and uniformly from nonempty finite sets $A$ and $B$.
+There exists a public-coin protocol $P$ with a uniform seed in $A\times B$ whose communication
+cost equals the depth of $p$. For every Boolean function $f$ of the parties' inputs and every
+input pair $(x,y)$, this same $P$ has exactly the error probability of $p$ on $(x,y)$ for $f$.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+*Communication Complexity and Applications* (not read; unverified).
 T. Roughgarden, [*Communication Complexity (for Algorithm
 Designers)*](https://arxiv.org/abs/1509.06257v1), September 2015, §2.2, p. 21, states that
 public random bits simulate independent private coins without loss. The finite seed-pair
