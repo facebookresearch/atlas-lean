@@ -17,10 +17,16 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.HittingTi
 
 Under a curing budget exceeding the cutwidth of the contact network by a polylogarithmic
 factor, a curing policy within that budget drives the epidemic to extinction in expected time
-`O(n log² n / r)`. The controlled process is the continuous-time Markov chain on the infected
-sets whose rate matrix `curingRateMatrix` this module defines: a susceptible node is infected at
-the rate of its infected neighbours, and an infected node is cured at the rate the policy gives
-it in the current state. Its expected extinction time is the mean hitting time of the empty set,
+`O(n log² n / r)`.
+
+The source's policy depends on the history, not on the current infected set alone: it computes a
+crusade at the start of a segment and keeps that segment's target until the target is reached,
+and it runs waiting periods during which nothing is cured. A controller with memory carries
+exactly that information. `CuringController` is such a controller: a finite memory, a curing
+rate for each node in each pair of an infected set and a memory, and the memory's new value
+after an infection and after a cure. The controlled process is then the continuous-time Markov
+chain on those pairs whose rate matrix `curingRateMatrix` this module defines, and the expected
+extinction time is the mean hitting time of the pairs with an empty infected set,
 `ProbabilityTheory.ctmcHittingTime` integrated against `ctmcInputMeasure`.
 
 The vocabulary of networks, cuts, crusades, impedance and fair impedance is
@@ -48,53 +54,74 @@ universe u
 
 variable {V : Type u} [Fintype V] [DecidableEq V]
 
-/-- **The jump rate of the controlled SIS process.** For a contact network `N` and a policy `ρ`
-giving, in each infected set, a curing rate to each node, the rate of the transition from the
-infected set `S` to the infected set `T` is `N.infectionRate S v` when `T = insert v S` for a
-susceptible `v`, and `ρ S v` when `T = S.erase v` for an infected `v`.
+/-- **A curing controller with memory.** A finite memory `M`, a curing rate `rate (S, m) v` for
+each node `v` in each state, and the memory's new value after an infection (`onInfect`) and
+after a cure (`onCure`). A controller of this shape carries the information the source's policy
+uses: its memory can hold the current segment's target bag and whether a waiting period is
+running, both of which the source updates at the events of the process. A policy depending only
+on the current infected set is the case `M = Unit`.
+
+Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, §3.1, p. 6, whose policy
+computes a crusade at the start of a segment, keeps that segment's target fixed, and runs
+waiting periods; the proof of Theorem 1, p. 10, ends a waiting period when the cut of the
+infected set falls below a threshold. Carrying that information in a finite memory is derived
+here; the source's own memory is finite, being a target bag and a flag. -/
+structure CuringController (V : Type u) (M : Type u) where
+  /-- The curing rate of each node in each state. -/
+  rate : Finset V × M → V → ℝ
+  /-- The memory after the node `v` is infected. -/
+  onInfect : Finset V × M → V → M
+  /-- The memory after the node `v` is cured. -/
+  onCure : Finset V × M → V → M
+
+/-- **The jump rate of the controlled SIS process.** For a contact network `N` and a controller
+`c`, the rate of the transition from the state `(S, m)` to the state `(T, m')` is
+`N.infectionRate S v` when `v ∉ S`, `T = insert v S` and `m' = c.onInfect (S, m) v`, and
+`c.rate (S, m) v` when `v ∈ S`, `T = S.erase v` and `m' = c.onCure (S, m) v`.
 
 Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, §2.2, p. 5: a susceptible node
 `v` becomes infected at rate `∑_{u ∈ I(t)} w u v` and an infected node `u` is cured at rate
-`ρ_u(t)`. Reading the rates as a jump rate between infected sets is derived here. -/
-noncomputable def curingJumpRate (N : ContactNetwork V) (ρ : Finset V → V → ℝ)
-    (S T : Finset V) : ℝ :=
-  ∑ v, ((if v ∉ S ∧ T = insert v S then N.infectionRate S v else 0) +
-    (if v ∈ S ∧ T = S.erase v then ρ S v else 0))
+`ρ_u(t)`. Reading the rates, with the controller's memory, as a jump rate between states is
+derived here. -/
+noncomputable def curingJumpRate {M : Type u} [DecidableEq M] (N : ContactNetwork V)
+    (c : CuringController V M) (s t : Finset V × M) : ℝ :=
+  ∑ v, ((if v ∉ s.1 ∧ t = (insert v s.1, c.onInfect s v) then N.infectionRate s.1 v else 0) +
+    (if v ∈ s.1 ∧ t = (s.1.erase v, c.onCure s v) then c.rate s v else 0))
 
-/-- **The rate matrix of the controlled SIS process** on the infected sets: off the diagonal the
-jump rates `curingJumpRate`, and on the diagonal minus the total rate out of the state. Under a
+/-- **The rate matrix of the controlled SIS process** on the states: off the diagonal the jump
+rates `curingJumpRate`, and on the diagonal minus the total rate out of the state. Under a
 policy its off-diagonal entries are nonnegative and its rows sum to zero, so it is a rate matrix
 in the sense of `ProbabilityTheory.IsRateMatrix`; the statement below carries that fact as a
 hypothesis rather than assuming it.
 
 Source: derived here, for the process of Yi, Shan, Wang, Paré and Johansson,
 arXiv:2211.06028v2, §2.2, p. 5. -/
-noncomputable def curingRateMatrix (N : ContactNetwork V) (ρ : Finset V → V → ℝ) :
-    Matrix (Finset V) (Finset V) ℝ :=
-  Matrix.of fun S T =>
-    if T = S then -∑ T' ∈ univ.erase S, curingJumpRate N ρ S T' else curingJumpRate N ρ S T
+noncomputable def curingRateMatrix {M : Type u} [Fintype M] [DecidableEq M]
+    (N : ContactNetwork V) (c : CuringController V M) :
+    Matrix (Finset V × M) (Finset V × M) ℝ :=
+  Matrix.of fun s t =>
+    if t = s then -∑ t' ∈ univ.erase s, curingJumpRate N c s t' else curingJumpRate N c s t
 
-/-- **A curing policy within the budget `r`**: in every infected set the curing rates are a
-curing allocation of `r`, that is, nonnegative and of total at most `r`.
-
-The source's own policy is not of this form: it depends on the history, through the target of
-the segment it is in, which §3.1 computes from the infected bag at the moment the segment
-starts, and through whether a waiting period is running, which the proof of Theorem 1 ends only
-when `c(I(t))` has fallen below a threshold. For one infected set it may therefore wait or cure
-according to the history. The bound below, for a policy depending on the current infected set
-alone, is not proved in the source.
+/-- **A controller within the budget `r`**: in every state the curing rates are a curing
+allocation of `r`, that is, nonnegative and of total at most `r`.
 
 Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, §2.2, p. 5, the budget
-`∑_u ρ_u(t) ≤ r`; §3.1, p. 6, for the policy's segments and waiting periods. Restricting the
-allocation to a function of the current infected set is derived here. -/
-def IsPolicy (r : ℝ) (ρ : Finset V → V → ℝ) : Prop :=
-  ∀ S : Finset V, ContactNetwork.IsCuringAllocation r (ρ S)
+`∑_u ρ_u(t) ≤ r`. -/
+def IsPolicy {M : Type u} (r : ℝ) (c : CuringController V M) : Prop :=
+  ∀ s : Finset V × M, ContactNetwork.IsCuringAllocation r (c.rate s)
 
 /-- **Curing under a polylogarithmic budget.** There are absolute constants `α` and `C` such
 that, for every contact network on `n ≥ 2` nodes with cutwidth `𝒲` and every budget `r > 0`
-with `r ≥ α 𝒲 (log₂ n)²` and `r ≥ 8 d_max log₂ n`, some policy within the budget drives the
+with `r ≥ α 𝒲 (log₂ n)²` and `r ≥ 8 d_max log₂ n`, some controller within the budget drives the
 epidemic to extinction in expected time at most `C n (log₂ n)² / r` from every initial infected
-set: the mean hitting time of the empty set by the controlled chain.
+set: the mean hitting time of the states whose infected set is empty, from that set with the
+controller's initial memory.
+
+The controller has a memory, so the policy is history-dependent, as the source's is: the
+information its memory carries, the segment's target and whether a waiting period is running,
+is exactly what the source's policy uses, and the process stays a Markov chain on the pairs.
+Nothing here restricts the policy to the current infected set. The memory is finite and carries
+a measurable structure, which the chain's state space needs; the source's own memory is finite.
 
 The constants come before the network, so they do not depend on it, which is what the source's
 "fixed constant" and `O(n log² n / r)` ask for. The restriction to `n ≥ 2` excludes the one-node
@@ -103,13 +130,10 @@ expected time at least `1 / r`. The logarithms are to base two, as the source's 
 Theorem 1 writes them; the constant `8` is fixed there, so its base cannot be absorbed into a
 constant.
 
-This statement asks only for the existence of a policy with the bound, as the Lean statement of
-the approximation of the impedance, `width_order_le_log_sq`, asks only for the width of a
+This statement asks only for the existence of a controller with the bound, as the Lean statement
+of the approximation of the impedance, `width_order_le_log_sq`, asks only for the width of a
 constructed order: the source's claim that its policy is computable in polynomial time is not
-part of it, there being no model here of the running time of a policy. The source's policy also
-depends on the history, as `IsPolicy` records; for the expected time to reach the empty set, a
-policy depending on the current infected set alone is no worse, but the source proves the bound
-only for its own.
+part of it, there being no model here of the running time of a policy.
 
 Source: Yi, Shan, Wang, Paré and Johansson, arXiv:2211.06028v2, Theorem 1, p. 8: "Given a graph
 `G`, suppose the curing budget `r ≥ max{α𝒲 log² n, 8 d_max log n}`, where `𝒲` is the cutwidth of
@@ -122,9 +146,12 @@ theorem_wanted exists_policy_lintegral_extinctionTime_le :
         2 ≤ Fintype.card V → ∀ (N : ContactNetwork V) (r : ℝ), 0 < r →
         α * cutwidth N.w * Real.logb 2 (Fintype.card V) ^ 2 ≤ r →
         8 * N.maxDegree * Real.logb 2 (Fintype.card V) ≤ r →
-        ∃ ρ : Finset V → V → ℝ, IsPolicy r ρ ∧
-          ∃ hQ : IsRateMatrix (curingRateMatrix N ρ), ∀ S₀ : Finset V,
-            ∫⁻ ω, ctmcHittingTime (curingRateMatrix N ρ) S₀ {∅} ω ∂ctmcInputMeasure hQ ≤
+        ∃ (M : Type u) (_ : Fintype M) (_ : DecidableEq M) (_ : MeasurableSpace M)
+          (c : CuringController V M) (m₀ : M),
+          IsPolicy r c ∧
+          ∃ hQ : IsRateMatrix (curingRateMatrix N c), ∀ S₀ : Finset V,
+            ∫⁻ ω, ctmcHittingTime (curingRateMatrix N c) (S₀, m₀) {s | s.1 = ∅} ω
+                ∂ctmcInputMeasure hQ ≤
               ENNReal.ofReal
                 (C * Fintype.card V * Real.logb 2 (Fintype.card V) ^ 2 / r)
 
