@@ -28,8 +28,8 @@ Consequently, for every $1 \le d \le \infty$ there is no algorithm that determin
 ## Expansion
 
 - Prove that the fundamental group of a connected finite non-positively curved square complex is torsion-free (used without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
-- Prove that there is an algorithm that takes a [finite presentation](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a non-elementary hyperbolic group $H$ and a finite presentation of a group $G$ and outputs a presentation of a hyperbolic group $\Gamma$ in a short exact sequence $1\to N\to\Gamma\to G\to1$ with $N$ isomorphic to a quotient of $H$ (Bridson–Wilton, Section 9, Theorem 9.1).
-- Prove that when $H$ and $G$ are torsion-free, the group $\Gamma$ produced by that algorithm can be taken torsion-free (Bridson–Wilton, Section 9, Theorem 9.1).
+- Prove that there is an algorithm that takes a [finite presentation](../../presentations-and-decision-problems/finite-generation-and-presentation/finitely-presented-group.md) of a non-elementary hyperbolic group $H$ and a finite presentation of a group $G$ and outputs a presentation of a hyperbolic group $\Gamma$ in a short exact sequence $1\to N\to\Gamma\to G\to1$ with $N$ isomorphic to a quotient of $H$ (used without proof in Bridson–Wilton, Section 9, Theorem 9.1, citing Belegradek and Osin).
+- Prove that when $H$ and $G$ are torsion-free, the group $\Gamma$ produced by that algorithm can be taken torsion-free (used without proof in Bridson–Wilton, Section 9, Theorem 9.1, citing Belegradek and Osin).
 - Define Kazhdan's Property (T) for a discrete group (used without definition in Bridson–Wilton, Section 9, proof of Theorem 9.2).
 - Prove that there is a torsion-free non-elementary hyperbolic group with Property (T) (stated without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
 - Prove that every quotient of a group with Property (T) has Property (T) (stated without proof in Bridson–Wilton, Section 9, proof of Theorem 9.2).
