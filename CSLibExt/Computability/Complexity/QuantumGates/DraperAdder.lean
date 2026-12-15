@@ -94,7 +94,7 @@ def draperRegisterGates (n : ℕ) : List QFTGate :=
 
 /-- **Banded approximate quantum Fourier transform circuit on $n$ qubits.** For natural numbers $n$
 and $k_{\max}$, take the exact circuit for the $2^n$-point quantum Fourier transform on $n$ qubits
-(`qftGates n`: Hadamard gates and controlled gates $R_k = \operatorname{diag}(1, e^{2\pi i/2^k})$,
+(Hadamard gates and controlled gates $R_k = \operatorname{diag}(1, e^{2\pi i/2^k})$,
 then swaps reversing the qubit order). The banded circuit removes its controlled gates $R_k$ with
 $k > k_{\max}$ and keeps the other gates in order.
 
