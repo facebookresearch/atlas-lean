@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/databases/conjunctive-queries-and-join-processing/conjunctive-queries/admissible.md"}], "id": "af_6808a33bc4ed64e844ee840e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Databases.ConjunctiveQueries.WithConstants.Query.Admissible"}}]}

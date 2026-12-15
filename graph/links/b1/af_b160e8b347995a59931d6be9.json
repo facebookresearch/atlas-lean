@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/decision-procedures/cooper-normalization/minus-inf.md"}], "id": "af_b160e8b347995a59931d6be9", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.CooperWanted.CooperFormula.minusInf"}}]}

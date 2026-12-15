@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-algebras/commutative-algebras-and-constructions/unitization/unitization-linear-extension-nonneg.md"}], "id": "af_b9317424a2649b3e3b7d2458", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "PositiveContinuousLinearMap.unitizationLinearExtension_nonneg"}}]}

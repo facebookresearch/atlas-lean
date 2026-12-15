@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Logic/propositional-logic/intuitionistic-many-valued-and-substructural-logics/intuitionistic-propositional-logic/heyting-eval.md"}], "id": "af_615af931943cde763672777a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Logic.PL.Proposition.heytingEval"}}]}

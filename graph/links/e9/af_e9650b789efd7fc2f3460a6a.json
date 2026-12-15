@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/operator-theory/compact-and-fredholm/calkin/subsingleton-iff-finite-dimensional.md"}], "id": "af_e9650b789efd7fc2f3460a6a", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CalkinAlgebra.subsingleton_iff_finiteDimensional"}}]}

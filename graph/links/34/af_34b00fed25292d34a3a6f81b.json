@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Analysis/complex-analysis/several-complex-variables/pseudoconvex-domains/an-exhaustion-by-compact-sets-fixed-by-the-relative-holomorphic-hull.md"}], "id": "af_34b00fed25292d34a3a6f81b", "extensions": {"org.atlas-wiki": {"kind": "theorem", "counterpart": [{"mathlib": "CompactExhaustion.choice", "relation": "variant"}]}}}

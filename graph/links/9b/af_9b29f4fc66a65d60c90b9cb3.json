@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/matrix-algebra/matrix-spaces-wong-sequences-and-blow-ups/grid-reduction-preserving-a-nonzero-matrix-minor/minor-grid-reduce-on.md"}], "id": "af_9b29f4fc66a65d60c90b9cb3", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Matrix.minorGridReduceOn"}}]}

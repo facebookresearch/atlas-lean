@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/semantics-of-key-blind-hash-games/win-prob-difference-game-map.md"}], "id": "af_6e553ad4ab04133c9ff2762e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.UniversalHashing.winProb_differenceGame_map"}}]}

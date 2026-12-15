@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/modular-forms-q-series/modular-forms/component-groups-and-periods-of-modular-curves/period-map-hecke/period-map.md"}], "id": "af_5fe83bac63055b7cf3c752c0", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "ModularCurve.periodMap"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/birational-geometry/k-stability/nonarchimedean-cartier-models/is-semipositive.md"}], "id": "af_c9fd58c6444d30c0b6bd4983", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.AlgebraicGeometry.NonarchimedeanCartierModels.IsSemipositive"}}]}

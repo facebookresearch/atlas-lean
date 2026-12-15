@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/GroupTheory/group-basics/cyclic-groups/cyclic-group.md"}], "id": "af_2bf5ef5593c48c10b7f0f858", "extensions": {"org.autoform": {"mathlib": true}}, "object": [{"type": "lean", "uri": "https://github.com/leanprover-community/mathlib4", "location": {"declaration": "IsCyclic", "module": "Mathlib.Algebra.Group.DivInvMonoid"}}]}

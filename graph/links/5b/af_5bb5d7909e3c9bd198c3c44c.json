@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/cryptography/symmetric-key/block-cipher-modes-of-operation/nonce-enc-scheme.md"}], "id": "af_5bb5d7909e3c9bd198c3c44c", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Cslib.Crypto.Modes.NonceEncScheme"}}]}

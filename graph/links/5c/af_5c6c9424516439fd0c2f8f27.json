@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Algebra/not-yet-classified/perfect-torsion-determinants/differential-coefficient.md"}], "id": "af_5c6c9424516439fd0c2f8f27", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Algebra.Homology.PerfectTorsionDeterminants.differentialCoefficient"}}]}

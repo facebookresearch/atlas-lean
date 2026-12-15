@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/QuantumInformation/not-yet-classified/part-01/chapter4/tendsto-pow-exp-smul-mul-exp-smul.md"}], "id": "af_a36c37eb58bf633efa8afac5", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.Analysis.Normed.Algebra.ExponentialSplitting.tendsto_pow_exp_smul_mul_exp_smul"}}]}

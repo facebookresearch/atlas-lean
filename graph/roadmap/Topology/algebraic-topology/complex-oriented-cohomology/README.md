@@ -14,7 +14,7 @@ A complex orientation gives a multiplicative cohomology theory a first Chern cla
 
 ## Formal groups
 
-The algebraic starting point is the definition of [a one-dimensional formal group law](../../../RingTheory/formal-power-series/formal-group-law.md) and its [commutativity condition](../../../RingTheory/formal-power-series/commutative-formal-group-law.md).
+The algebraic starting point is the definition of [a one-dimensional formal group law](../../../RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/formal-group-law.md) and its [commutativity condition](../../../RingTheory/formal-power-series/formal-group-laws-and-cartier-modules/commutative-formal-group-law.md).
 
 - [Formal group law of a complex orientation](orientation-formal-group-law.md)
 - [Strict isomorphisms of formal group laws](formal-group-isomorphisms.md)
@@ -27,6 +27,7 @@ The algebraic starting point is the definition of [a one-dimensional formal grou
 - [Complex cobordism](complex-cobordism.md)
 - [Pontryagin–Thom identification of complex bordism](pontryagin-thom.md)
 - [Chern numbers and the Newton number](characteristic-numbers.md)
+- [Homology and orientations of complex cobordism](homology-and-orientations-of-complex-cobordism/README.md)
 - [Quillen's theorem on complex cobordism](quillen-theorem.md)
 - [Complex cobordism cooperations](mu-cooperations.md)
 - [The Brown–Peterson spectrum](brown-peterson-spectrum.md)

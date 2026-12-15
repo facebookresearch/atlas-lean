@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/LinearAlgebra/bilinear-and-quadratic-forms/isotropy-pfister-and-round-forms/diagonal-isotropy-rat-func-iff.md"}], "id": "af_2a6a2911501f05ef1c5151a7", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "MathlibExt.NumberTheory.diagonal_isotropy_ratFunc_iff"}}]}

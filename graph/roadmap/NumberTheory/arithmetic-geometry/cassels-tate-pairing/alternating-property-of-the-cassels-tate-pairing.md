@@ -1,7 +1,7 @@
 # The Cassels–Tate pairing is alternating for a polarization coming from a line bundle
 
 Let $K$ be a number field, $A$ an [abelian variety](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
-over $K$ with [dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md) $A^\vee$,
+over $K$ with [dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md) $A^\vee$,
 and let $\langle\,,\rangle \colon \text{Ш}(K, A) \times \text{Ш}(K, A^\vee) \to \mathbb{Q}/\mathbb{Z}$ be the
 [Cassels–Tate pairing](construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md). Let $D$ be a $K$-rational divisor on $A$,
 $L = \mathcal{O}(D)$ its line bundle, and let
@@ -26,13 +26,14 @@ $H^2(G_K, \bar K(X)^\times/\bar K^\times)$ is zero, and so is $\langle a, \varph
 ## Depends on
 
 - [The Cassels–Tate pairing of an abelian variety](construction-of-the-cassels-tate-pairing/cassels-tate-pairing-of-an-abelian-variety.md)
-- [Dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for the homomorphism $\varphi_L$ (its item 2)
+- [Abelian scheme](../../../AlgebraicGeometry/abelian-varieties/abelian-schemes/abelian-scheme.md)
+- [Dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for the homomorphism $\varphi_L$ (its item 2)
 
 ## Proof depends on
 
 - [The homogeneous space description of the Cassels–Tate pairing](proof-of-the-homogeneous-space-description/homogeneous-space-description-of-the-cassels-tate-pairing.md)
-- [Dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/dual-abelian-variety.md), for $A^\vee(\bar K) = \operatorname{Pic}^0(A_{\bar K})$ (its item 1)
-- [Theorem of the cube, theorem of the square and the seesaw principle](../../../AlgebraicGeometry/abelian-varieties/theorem-of-the-cube.md), for the theorem of the square, by which $t_x^* D - D$ has class in $\operatorname{Pic}^0$ and translations act trivially on $\operatorname{Pic}^0(A_{\bar K})$
+- [Dual abelian variety](../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/dual-abelian-variety.md), for $A^\vee(\bar K) = \operatorname{Pic}^0(A_{\bar K})$ (its item 1)
+- [Theorem of the cube, theorem of the square and the seesaw principle](../../../AlgebraicGeometry/abelian-varieties/rigidity-line-bundles-and-duality/theorem-of-the-cube.md), for the theorem of the square, by which $t_x^* D - D$ has class in $\operatorname{Pic}^0$ and translations act trivially on $\operatorname{Pic}^0(A_{\bar K})$
 
 ## Sources
 

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Biology/bioinformatics/statistical-models-of-genomic-data/confounded-exponential-family-glms/second-moment.md"}], "id": "af_d2824c09362cbc2344933ea8", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "Domains.Biology.Omics.ConfoundedGLM.secondMoment"}}]}

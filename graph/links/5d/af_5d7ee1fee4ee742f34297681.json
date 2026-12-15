@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/TheoryOfComputation/hierarchy-theorems-and-barriers/time-hierarchy-theorem/exists-mem-p-not-mem-code-time-sq-add-on.md"}], "id": "af_5d7ee1fee4ee742f34297681", "object": [{"location": {"declaration": "Cslib.Turing.Universal.exists_mem_P_not_mem_codeTime_sq_add_one"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/NumberTheory/algebraic-number-theory/adeles-class-field-theory/adeles-and-ideles/adelic-kernel-local-finiteness.md"}], "id": "af_aa80899075e1c2270e8fd22b", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "NumberField.AdelicKernelLocalFiniteness"}}]}

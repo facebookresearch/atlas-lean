@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Topology/simplicial-homotopy-theory/nerve-homotopies/nerve-map-as-small-up-eq-nerve-map-commo.md"}], "id": "af_eed3a5887a40a0084951c93f", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "CategoryTheory.nerveMapAsSmallUp_eq_nerveMapCommonHomUp"}}]}

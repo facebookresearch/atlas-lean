@@ -15,3 +15,6 @@ Algebraic combinatorics of symmetric functions and Young tableaux, Gaussian bino
 - [The $q$-TSPP theorem](q-tspp.md)
 - [Zeilberger's lemma for gamma vectors](zeilberger-gamma-coefficient.md)
 - [Elementary expansion for natural unit interval graph colorings](chromatic-quasisymmetric-elementary-expansion.md)
+- [Gaussian binomials at roots of unity](gaussian-binomial-root-of-unity/README.md)
+- [Finite $q$-binomial theorem](prod-one-add-mul-pow-eq-sum-gauss-binom.md)
+- [Inversions of words and q-multinomial coefficients](word-inversions/README.md)

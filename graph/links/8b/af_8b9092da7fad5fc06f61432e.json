@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/AlgebraicGeometry/schemes-and-morphisms/schemes-and-varieties-over-a-field/scheme-tangent-space/differential.md"}], "id": "af_8b9092da7fad5fc06f61432e", "extensions": {"org.atlas-wiki": {"from": "docstring"}}, "object": [{"location": {"declaration": "AlgebraicGeometry.Scheme.Hom.differential"}}]}

@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/Probability/stochastic-calculus/markov-properties-and-paths-of-brownian-motion/markov-property-of-processes-with-independent-in/indep-bm-centered-shift.md"}], "id": "af_f4d6072f876b6ed63fe14f8e", "object": [{"location": {"declaration": "MathlibExt.Probability.IndependentIncrementsMarkovProperty.indep_bmCenteredShift"}}]}
