@@ -58,6 +58,7 @@ Mémoli, JMLR 11 (2010), Example 1; Carlsson, *Topology and data*, Bull. AMS 200
 def SLEquiv (d : X → X → ℝ) (r : ℝ) : X → X → Prop :=
   EqvGen fun x y => d x y ≤ r
 
+@[deprecated "Use `Relation.EqvGen.is_equivalence`." (since := "2026-12-15")]
 theorem SLEquiv.equivalence (d : X → X → ℝ) (r : ℝ) : Equivalence (SLEquiv d r) :=
   EqvGen.is_equivalence _
 
@@ -85,7 +86,7 @@ theorem SLEquiv.map {Y : Type*} {d : X → X → ℝ} {e : Y → Y → ℝ} (f :
     (hf : ∀ x y, e (f x) (f y) ≤ d x y) {r : ℝ} {x y : X} (h : SLEquiv d r x y) :
     SLEquiv e r (f x) (f y) := by
   let R : X → X → Prop := fun a b => SLEquiv e r (f a) (f b)
-  have : IsEquiv X R := ((SLEquiv.equivalence e r).comap f).isEquiv
+  have : IsEquiv X R := ((Relation.EqvGen.is_equivalence (fun x y => e x y ≤ r)).comap f).isEquiv
   exact EqvGen.eqvGen_le (r' := R) (fun a b hab => EqvGen.rel _ _ ((hf a b).trans hab)) x y h
 
 /-- **Perturbing the dissimilarity shifts the scale.** If `d₂ ≤ d₁ + η` pointwise, then

@@ -123,6 +123,7 @@ theorem covolume_eq (L : PeriodPair) : L.covolume = |(starRingEnd ℂ L.ω₁ * 
     Complex.volume_fundamentalDomain_basisOneI, ENNReal.toReal_one, mul_one]
 
 /-- The covolume of a period pair is positive (Mathlib's `ZLattice.covolume_pos`). -/
+@[deprecated "Use `ZLattice.covolume_pos`." (since := "2026-12-15")]
 theorem covolume_pos (L : PeriodPair) : 0 < L.covolume :=
   ZLattice.covolume_pos L.lattice volume
 
@@ -244,7 +245,7 @@ noncomputable def normSq (D : W.UniformizationDatum) : ℝ :=
 
 /-- The squared norm computed through a uniformization datum is positive. -/
 theorem normSq_pos (D : W.UniformizationDatum) : 0 < D.normSq :=
-  mul_pos (zpow_pos (norm_pos_iff.mpr D.C.u.ne_zero) _) D.L.covolume_pos
+  mul_pos (zpow_pos (norm_pos_iff.mpr D.C.u.ne_zero) _) (ZLattice.covolume_pos D.L.lattice volume)
 
 /-- **The discriminant of the lattice of a uniformization datum.** For a uniformization datum
 `D = (L, C)` of `W`, `g₂(L)³ - 27 g₃(L)² = u⁻¹² Δ(W)`, from the transformation law of the
@@ -291,7 +292,8 @@ theorem log_normSq (D : W.UniformizationDatum) :
         Real.log ‖W.Δ‖) := by
   have hΔL : D.L.g₂ ^ 3 - 27 * D.L.g₃ ^ 2 ≠ 0 := D.L.discriminant_ne_zero
   have hA : ‖D.L.g₂ ^ 3 - 27 * D.L.g₃ ^ 2‖ * D.L.covolume ^ 6 ≠ 0 :=
-    mul_ne_zero (norm_ne_zero_iff.mpr hΔL) (pow_ne_zero _ D.L.covolume_pos.ne')
+    mul_ne_zero (norm_ne_zero_iff.mpr hΔL)
+      (pow_ne_zero _ (ZLattice.covolume_pos D.L.lattice volume).ne')
   have hB : ‖W.Δ‖ ≠ 0 := norm_ne_zero_iff.mpr D.Δ_ne_zero
   have h6 : Real.log (D.normSq ^ 6) = 6 * Real.log D.normSq := by
     rw [Real.log_pow]; norm_num
