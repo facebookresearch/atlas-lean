@@ -8,7 +8,7 @@ $$
 0 \to M' \to M \to M'' \to 0
 $$
 
-be a short exact sequence of finite $R$-modules. For the
+be a short exact sequence of [finite $R$-modules](../../../modules/finitely-generated-module.md). For the
 [Hilbert–Samuel functions](hilbert-samuel-function.md), there exist a submodule
 $N \subset M'$ of finite [colength $l = \ell_R(M'/N)$](module-length.md) and an integer
 $c \ge 0$ such that, for every integer $n \ge c$,
@@ -27,6 +27,7 @@ $$
 
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
 - [Local ring](../../local-rings-and-residue-fields/local-ring.md)
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Hilbert–Samuel function of a module over a Noetherian local ring](hilbert-samuel-function.md)
 - [Length of a module](module-length.md)
 
