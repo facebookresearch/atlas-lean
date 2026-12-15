@@ -22,10 +22,11 @@ where $\delta\phi$ is the coboundary of $\phi$.
 - [Group](../../../group-basics/group.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../../../Analysis/operator-theory/bounded-operators/bounded-linear-operator.md)
 - [Continuous dual of a topological module](../../../../Topology/topological-modules/dual-space.md)
+- [Multiplication-preserving maps and group homomorphisms](../../../semigroups-and-monoids/group-homomorphism.md)
 
 ## Expansion
 
-- Define the first real cohomology $H^1(G;\mathbb R)$ of $G$, the homomorphisms $G \to \mathbb R$, and the coboundary $\delta\phi(g,h) = \phi(g) + \phi(h) - \phi(gh)$ of a function $\phi \colon G \to \mathbb R$ (Calegari, Section 2.4).
+- Define the first real cohomology $H^1(G;\mathbb R)$ of $G$, the [homomorphisms](../../../semigroups-and-monoids/group-homomorphism.md) $G \to \mathbb R$, and the coboundary $\delta\phi(g,h) = \phi(g) + \phi(h) - \phi(gh)$ of a function $\phi \colon G \to \mathbb R$ (Calegari, Section 2.4).
 - Define a vector space over $\mathbb R$: a set with an addition making it an abelian group and a scalar multiplication by real numbers satisfying the distributive, associative and unit laws.
 
 ## Sources
