@@ -39,8 +39,7 @@ to $N(0, \Sigma)$ as $t \to \infty$.
 
 ## Expansion
 
-No source read states the statement in this form. The pages under `## Proof depends on` state some of its steps; a full
-expansion still needs the following.
+The pages under `## Proof depends on` state some of its steps; a full expansion still needs the following.
 
 - The Gaussian law of $\int_0^t e^{A(t-s)}B\,dW_s$, centred with covariance $\Sigma(t) = \int_0^t e^{As}BB^{\mathsf T}e^{A^{\mathsf T}s}\,ds$.
   Leads: M. Zakai and J. Snyders, *J. Differential Equations* 8 (1970), 27–33, equations (7)–(8), p. 30; S. Särkkä and
