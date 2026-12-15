@@ -25,9 +25,7 @@ Let $F$ be a [field](../../../rings-and-fields/field.md), and let $A$ be a [ring
 
 ## Expansion
 
-- Prove that every left $A$-module of finite dimension over $F$ is a quotient of a direct sum of copies of the regular left module ${}_AA$ (Milne, definition of semisimple algebras on p. 108 and proof of Theorem 7.27, p. 111).
-- Prove that, if ${}_AA$ is isotypic, a direct sum of copies of ${}_AA$ is isotypic and every simple quotient of such a direct sum is isomorphic to the simple module type of ${}_AA$ (Milne, proof of Theorem 7.27, p. 111).
-- Prove that, if any two simple left $A$-modules are isomorphic, the semisimple regular left module ${}_AA$ is isotypic (Milne, proof of Theorem 7.27, p. 111).
+- Prove that every left $A$-module of finite dimension over $F$ is a quotient of a direct sum of finitely many copies of the regular left module ${}_AA$ (stated without proof in Milne, p. 108).
 
 ## Sources
 

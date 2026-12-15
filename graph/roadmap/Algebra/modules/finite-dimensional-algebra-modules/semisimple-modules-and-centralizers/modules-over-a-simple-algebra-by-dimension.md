@@ -18,11 +18,6 @@ Let $A$ be a nonzero finite-dimensional unital algebra over a field $F$ that is 
 - [Simplicity, isotypy and uniqueness of simple modules](simplicity-isotypy-and-simple-module-uniqueness.md)
 - [Decomposition of a semisimple module into simple modules](../../simple-and-semisimple-modules/decomposition.md)
 
-## Expansion
-
-- Prove that, if a direct sum of copies of a fixed nonzero simple left $A$-module has finite dimension over $F$, its index set is finite, including the empty index set for the zero module (Milne, conventions on p. 101 and Corollary 7.29 and its proof, p. 111).
-- Prove that two finite direct sums of copies of a fixed simple left $A$-module with equal dimension over $F$ have the same number of summands (Milne, Corollary 7.29 and its proof, p. 111).
-
 ## Sources
 
 Source: J. S. Milne, [*Group Theory*](https://www.jmilne.org/math/CourseNotes/GT.pdf), version 4.01, Chapter 7, conventions on p. 101 and Corollary 7.29, p. 111.
