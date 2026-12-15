@@ -526,7 +526,7 @@ theorem map_eq_uniformOn {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
 independent bins `X i`, each uniform on `Fin n`, then for `c ≥ 0` some bin receives at least
 `(c + 2) ln n / ln ln n` balls with probability at most `n ^ (-c)`. -/
 theorem measureReal_exists_le_load_le_rpow_of_iIndepFun {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {X : Fin n → Ω → Fin n}
+    {μ : Measure Ω} {n : ℕ} {X : Fin n → Ω → Fin n}
     (hX : ∀ i, AEMeasurable (X i) μ) (hind : iIndepFun X μ)
     (hunif : ∀ i, μ.map (X i) = uniformOn Set.univ) (hn : 3 ≤ n) {c : ℝ} (hc : 0 ≤ c) :
     μ.real {ω | ∃ j, (c + 2) * log n / log (log n) ≤ load (fun i => X i ω) j} ≤

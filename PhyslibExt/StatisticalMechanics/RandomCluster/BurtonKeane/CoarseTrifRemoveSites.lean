@@ -420,7 +420,7 @@ lemma bc62_coarseTrif_of_precursor_mem (ω : ConfigSpace (Sym2 (Site d))) (L : �
   bc62_precursor_subset_force_coarseTrif L a₁ a₂ a₃ b₁ b₂ b₃ hω
 
 lemma bc62_coarseTrif_pos_of_precursor_pos
-    (μ : Measure (ConfigSpace (Sym2 (Site d))))
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
     (hfe : HasFiniteEnergyMerge μ) (L : ℕ) (a₁ a₂ a₃ b₁ b₂ b₃ : Site d)
     (hpos : 0 < μ (bc62_CoarseTrifPrecursor d L a₁ a₂ a₃ b₁ b₂ b₃)) :
     0 < μ {ω | bc61_IsCoarseTrifurcation ω L 0} := by

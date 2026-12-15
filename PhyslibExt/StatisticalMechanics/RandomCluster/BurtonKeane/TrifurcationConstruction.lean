@@ -219,7 +219,7 @@ lemma exists_threeMeetBox_pos
   exact absurd (le_antisymm hle bot_le) (ne_of_gt hpos)
 
 lemma htrif_discharged
-    (μ : Measure (ConfigSpace (Sym2 (Site d)))) [IsProbabilityMeasure μ]
+    (μ : Measure (ConfigSpace (Sym2 (Site d))))
     (hfe : HasFiniteEnergyMerge μ)
     (hroute : ∀ n : ℕ, 0 < μ (threeMeetBox d n) →
       ∃ a₁ a₂ a₃ : Site d, 0 < μ (NeighborTrifPrecursor d a₁ a₂ a₃)) :
