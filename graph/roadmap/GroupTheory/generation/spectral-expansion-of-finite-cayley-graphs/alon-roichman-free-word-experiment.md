@@ -1,7 +1,7 @@
 # Alon–Roichman free-word experiment
 
-Let $G$ be a finite group of order $n\ge 2$, and let $k,m$ be positive integers. The free monoid on the alphabet
-$\{a_1,a_1^{-1},\ldots,a_k,a_k^{-1}\}$ consists of words in these formal symbols, including the empty word. Choose a random word $U$ of length $2m$ uniformly from this alphabet, and reduce it in the free group $F_k$ to a word $W$. Write $\ell(W)$ for its reduced length, with $\ell(W)=0$ for the empty word.
+Let $G$ be a finite [group](../../group-basics/group.md) of order $n\ge 2$, and let $k,m$ be positive integers. The free monoid on the alphabet
+$\{a_1,a_1^{-1},\ldots,a_k,a_k^{-1}\}$ consists of words in these formal symbols, including the empty word. Choose a random word $U$ of length $2m$ [uniformly](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md) from this alphabet, and reduce it in the [free group](../../free-groups/free-group.md) $F_k$ to a [reduced word](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md) $W$. Write $\ell(W)$ for its reduced length, with $\ell(W)=0$ for the empty word.
 
 The group-assignment step assigns a random element $x_i\in G$ to each generator $a_i$; the formal inverse $a_i^{-1}$ is evaluated as $x_i^{-1}$. The evaluated word is denoted $W(x_1,\ldots,x_k)$, with the empty word evaluated as the identity $1_G$.
 
@@ -11,7 +11,7 @@ $$
 L=2m\left(1-\frac{\ln\ln(2m)}{\ln(2m)}\right),
 $$
 
-where $\ln$ is the natural logarithm. Define the following events:
+and define the following events:
 
 - $A$: $\ell(W)<L$.
 - $B$: $\ell(W)\ge L$ and no generator occurs exactly once in $W$, counting a generator and its formal inverse together.
@@ -22,10 +22,12 @@ where $\ln$ is the natural logarithm. Define the following events:
 - [Free group](../../free-groups/free-group.md)
 - [Reduced-word normal form of an element of a free group](../../free-groups/reduced-words-and-normal-forms/normal-form-for-free-groups.md)
 - [Finite Cayley graphs are vertex-transitive](../finite-cayley-and-schreier-graphs/cayley-graph-vertex-transitivity.md)
+- [Group](../../group-basics/group.md)
+- [Uniform distribution on a finite set](../../../Probability/distributions/discrete/discrete-uniform-distribution/uniform-finset.md)
 
 ## Expansion
 
-Specify the probability law of the group-assignment step from Section 2.1, including whether assignments must be distinct. The passages describe a random set and use an exposure denominator $n-2m$; they do not establish an identification with independent uniform assignments or with a Cayley multigraph that retains repeated generators. Keep this definition open until that sampling convention is resolved.
+Define the probability law of the group-assignment step in Section 2.1, including its distinctness convention.
 
 ## Sources
 
