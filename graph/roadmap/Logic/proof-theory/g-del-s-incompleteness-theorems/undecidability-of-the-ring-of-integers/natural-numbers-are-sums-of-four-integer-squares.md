@@ -10,7 +10,7 @@ where $\mathbb{N} = \{0, 1, 2, \dots\}$ is read as a subset of $\mathbb{Z}$.
 
 ## Remarks
 
-The source uses this statement in its proof of Corollary 1.3, that the natural numbers are exactly the sums of four squares of integers (Section 1.3, p. 9 of the copy read; credited paraphrase).
+The source uses this statement in its one-sentence proof of Corollary 1.3 (Section 1.3, p. 9 of the copy read).
 
 ## Depends on
 
