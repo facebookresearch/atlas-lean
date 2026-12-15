@@ -26,16 +26,16 @@ is a [fault-tolerant gate gadget](../fault-tolerance-and-threshold/fault-toleran
 
 ## Expansion
 
-1. Define a triorthogonal matrix: a binary matrix in which the entry-wise product of every two distinct rows, and of every three distinct rows, has even Hamming weight ('Stabilizer codes based on triorthogonal matrices').
-2. Define $\mathcal{G}_0$ as the linear span of even-weight rows of $G$ ('Toffoli construction').
-3. Define $\mathcal{G}_1$ as the coset $\{f_\star + g : g \in \mathcal{G}_0\}$ ('Toffoli construction').
-4. Define the one-encoded-qubit stabilizer code with $X$ stabilizers from even-weight rows and $Z$ stabilizers from $G^\perp$ ('Stabilizer codes based on triorthogonal matrices', citing Bravyi and Haah).
-5. Define the encoded basis states $|\overline{a}\rangle$ as uniform superpositions over $\mathcal{G}_a$ for $a \in \{0,1\}$ ('Toffoli construction').
-6. Prove that $\mathcal{G}_0 \subseteq G^\perp$ ('Toffoli construction').
-7. Define $d_Z$, the distance of the code against $Z$ errors, determined by the $X$ stabilizers of $\mathcal{G}_0$ ('Toffoli construction').
-8. Define $d_X$, the distance of the code against $X$ errors, determined by the $Z$ stabilizers of $G^\perp$ ('Toffoli construction').
-9. Prove that $d_Z \le d_X$ ('Toffoli construction').
-10. Prove that Steane $X$ error correction with an encoded $|\overline{+}\rangle$ ancilla is a [fault-tolerant error-correction gadget](../fault-tolerance-and-threshold/fault-tolerant-error-correction-gadget.md) for this code (used without proof in 'Toffoli construction', citing Steane 1996 and 2004).
+- Define a triorthogonal matrix: a binary matrix in which the entry-wise product of every two distinct rows, and of every three distinct rows, has even Hamming weight (Paetznick and Reichardt, 2013, section on stabilizer codes based on triorthogonal matrices).
+- Define $\mathcal{G}_0$ as the linear span of even-weight rows of $G$ (Paetznick and Reichardt, 2013, section on the Toffoli construction).
+- Define $\mathcal{G}_1$ as the coset $\{f_\star + g : g \in \mathcal{G}_0\}$ (Paetznick and Reichardt, 2013, section on the Toffoli construction).
+- Define the one-encoded-qubit stabilizer code with $X$ stabilizers from even-weight rows and $Z$ stabilizers from $G^\perp$ (Paetznick and Reichardt, 2013, section on stabilizer codes based on triorthogonal matrices, citing Bravyi and Haah).
+- Define the encoded basis states $|\overline{a}\rangle$ as uniform superpositions over $\mathcal{G}_a$ for $a \in \{0,1\}$ (Paetznick and Reichardt, 2013, section on the Toffoli construction).
+- Prove that $\mathcal{G}_0 \subseteq G^\perp$ (Paetznick and Reichardt, 2013, section on the Toffoli construction).
+- Define $d_Z$, the distance of the code against $Z$ errors, determined by the $X$ stabilizers of $\mathcal{G}_0$ (Paetznick and Reichardt, 2013, section on the Toffoli construction).
+- Define $d_X$, the distance of the code against $X$ errors, determined by the $Z$ stabilizers of $G^\perp$ (Paetznick and Reichardt, 2013, section on the Toffoli construction).
+- Prove that $d_Z \le d_X$ (Paetznick and Reichardt, 2013, section on the Toffoli construction).
+- Prove that Steane $X$ error correction with an encoded $|\overline{+}\rangle$ ancilla is a [fault-tolerant error-correction gadget](../fault-tolerance-and-threshold/fault-tolerant-error-correction-gadget.md) for this code (used without proof in Paetznick and Reichardt, 2013, section on the Toffoli construction, citing Steane 1996 and 2004).
 
 ## Sources
 

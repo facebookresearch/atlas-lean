@@ -27,10 +27,10 @@ cannot approximate $\operatorname{diag}(1, i) \otimes I$. The scheme escapes the
 
 ## Expansion
 
-1. Define the controlled-controlled-$Z$ gate by $CCZ|a,b,c\rangle = (-1)^{abc}|a,b,c\rangle$ for bits $a,b,c$ (introduction).
-2. Define the gauge group of the $[[15,1,3]]$ code as a subsystem code of the $[[15,7,3]]$ Hamming code (introduction).
-3. Prove that measurement of gauge-qubit logical $Z$ operators admits fault-tolerant implementation (introduction, citing Shor and Steane).
-4. Prove that {H, CCZ} is computationally universal (used without proof in the introduction, citing Shi and Aharonov).
+- Define the controlled-controlled-$Z$ gate by $CCZ|a,b,c\rangle = (-1)^{abc}|a,b,c\rangle$ for bits $a,b,c$ (Paetznick and Reichardt, 2013, introduction).
+- Define the gauge group of the $[[15,1,3]]$ code as a subsystem code of the $[[15,7,3]]$ Hamming code (Paetznick and Reichardt, 2013, introduction).
+- Prove that measurement of gauge-qubit logical $Z$ operators admits fault-tolerant implementation (Paetznick and Reichardt, 2013, introduction, citing Shor and Steane).
+- Prove that {H, CCZ} is computationally universal (used without proof in Paetznick and Reichardt, 2013, introduction, citing Shi and Aharonov).
 
 ## Related topics
 
