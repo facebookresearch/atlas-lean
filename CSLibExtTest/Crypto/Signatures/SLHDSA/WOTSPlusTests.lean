@@ -14,9 +14,10 @@ import CSLibExt.Crypto.Signatures.SLHDSA.WOTSPlus
 # WOTS+ tests
 
 The parameter values are those FIPS 205 §5 gives for `lg w = 4`: `len₁ = 2n`, `len₂ = 3` and
-`len = 2n + 3` for `n = 16, 24, 32`. The digit examples follow Algorithm 4 by hand, and the
-16-byte zero message has the checksum `32 · 15 = 0x1e0`, which footnote 11's two-byte encoding
-shifts to `0x1e00`, giving the checksum digits `1, 14, 0`. A toy hash call set with one-byte
+`len = 2n + 3` for `n = 16, 24, 32`. The digit examples follow Algorithm 4 by hand, two of them
+past the end of the string, where bits are read as zero. The 16-byte zero message has the
+checksum `32 · 15 = 0x1e0`, which footnote 11's two-byte encoding shifts to `0x1e00`, giving the
+checksum digits `1, 14, 0`. A toy hash call set with one-byte
 blocks, whose `F` adds one to the byte, checks the chain function and that an honest signature
 verifies, and a signature fails for another message there; it says nothing about security.
 -/
@@ -32,17 +33,18 @@ example : [WOTS.len₁ 32 4, WOTS.len₂ 32 4, WOTS.len 32 4] = [64, 3, 67] := b
 example : base2b [0x12, 0x34] 4 4 = [1, 2, 3, 4] := by decide
 example : base2b [0xff, 0x00] 6 2 = [63, 48] := by decide
 
+-- Bits beyond the end of the string are read as zero: `1111 1111 0000` and
+-- `101 101 01|0`.
+example : base2b [0xff] 4 3 = [15, 15, 0] := by decide
+example : base2b [0b10110101] 3 3 = [5, 5, 2] := by decide
+
 -- The 16-byte zero message: 32 zero digits, then the checksum digits of `0x1e0`.
 example : WOTS.digits 4 (Vector.replicate 16 (0 : UInt8)) =
-    List.replicate 32 0 ++ [1, 14, 0] := by
-  simp only [WOTS.digits, bytesBE_eq]
-  decide
+    List.replicate 32 0 ++ [1, 14, 0] := by decide
 
 -- The 16-byte message of `0xff` bytes: all digits `15`, and a zero checksum.
 example : WOTS.digits 4 (Vector.replicate 16 (0xff : UInt8)) =
-    List.replicate 32 15 ++ [0, 0, 0] := by
-  simp only [WOTS.digits, bytesBE_eq]
-  decide
+    List.replicate 32 15 ++ [0, 0, 0] := by decide
 
 -- A toy hash call set on one-byte blocks: `F` adds one, `T` reads its blocks as the digits of
 -- a base-3 number, and `PRF` returns the secret seed plus the chain address word.
@@ -65,18 +67,14 @@ example : WOTS.chain toy #v[0] 0 0 0 0 (WOTS.chain toy #v[0] 0 0 0 0 #v[5] 2 3) 
 -- With one-byte messages and `lg w = 4` there are four chains: two message digits and two
 -- checksum digits. The digits of `0x2a` are `2, 10`, with the checksum `13 + 5 = 18 = 0x12`.
 example : WOTS.len 1 4 = 4 := by decide
-example : WOTS.digits 4 #v[(0x2a : UInt8)] = [2, 10, 1, 2] := by
-  simp only [WOTS.digits, bytesBE_eq]
-  decide
+example : WOTS.digits 4 #v[(0x2a : UInt8)] = [2, 10, 1, 2] := by decide
 
 -- An honest signature verifies against the public key, and here not for another message.
 example : WOTS.verify toy 4 (WOTS.pkGen toy 4 #v[7] #v[0] 0 0 3)
     (WOTS.sign toy 4 #v[0x2a] #v[7] #v[0] 0 0 3) #v[0x2a] #v[0] 0 0 3 = true := by
-  simp only [WOTS.verify, WOTS.pkFromSig, WOTS.pkGen, WOTS.sign, WOTS.digits, bytesBE_eq]
   decide +kernel
 example : WOTS.verify toy 4 (WOTS.pkGen toy 4 #v[7] #v[0] 0 0 3)
     (WOTS.sign toy 4 #v[0x2a] #v[7] #v[0] 0 0 3) #v[0x2b] #v[0] 0 0 3 = false := by
-  simp only [WOTS.verify, WOTS.pkFromSig, WOTS.pkGen, WOTS.sign, WOTS.digits, bytesBE_eq]
   decide +kernel
 
 end Cslib.Crypto.Signatures.SLHDSA
