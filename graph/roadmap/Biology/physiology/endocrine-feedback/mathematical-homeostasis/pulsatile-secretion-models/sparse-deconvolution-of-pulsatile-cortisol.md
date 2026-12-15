@@ -2,7 +2,7 @@
 
 Sparse deconvolution recovers the times and sizes of the secretory events behind a sampled cortisol series by fitting a two-compartment model driven by impulses, under the constraint that only a few impulses occur. The estimation is a sparsity-constrained least-squares problem, relaxed by a power-norm penalty and approached using coordinate descent.
 
-**Definition.** Let $\mathbf u=(q_1,\dots,q_N)\ge0$, with $N=1440$, be the vector of minute-grid input amounts over $24$ hours. Let $y_{t_k}$ be the measured serum cortisol concentration at minute $k\in\{10,20,\dots,10M\}$, with $M=144$, let $y_0$ be the initial serum level, and let $\mathbf v$ be Gaussian measurement noise. Write $\theta_1$ for the infusion rate from the adrenal glands into serum and $\theta_2$ for the clearance rate, restricted here to $\theta_1>\theta_2\ge0$ (see Expansion). The source's discrete input-output model is
+**Definition.** Let $\mathbf u=(q_1,\dots,q_N)\ge0$, with $N=1440$, be the vector of minute-grid input amounts over $24$ hours. Let $y_{t_k}$ be the measured serum cortisol concentration at minute $k\in\{10,20,\dots,10M\}$, with $M=144$, let $y_0$ be the initial serum level, and let $\mathbf v$ be Gaussian measurement noise. Write $\theta_1$ for the infusion rate from the adrenal glands into serum and $\theta_2$ for the clearance rate, restricted here to $\theta_1>\theta_2\ge0$. The source's discrete input-output model is
 
 $$\mathbf y=A_\theta\,y_0+B_\theta\,\mathbf u+\mathbf v,\qquad a_{t_k}=e^{-\theta_2k},$$
 
