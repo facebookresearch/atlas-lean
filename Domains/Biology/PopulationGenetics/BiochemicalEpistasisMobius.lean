@@ -209,14 +209,15 @@ private theorem sum_powerset_ite_self {α : Type*} [DecidableEq α] (s : Finset 
   simp [Finset.mem_powerset]
 
 /-- The Möbius transform of an order-`K` truncated zeta transform: for a cutoff `K : ℕ`, a type
-`α` with decidable equality, `β : Finset α → ℝ` and a finite set `c : Finset α`,
+`α`, `β : Finset α → ℝ` and a finite set `c : Finset α`,
 `∑_{b ⊆ c} (-1)^{|c|-|b|} ∑_{S ⊆ b, |S| ≤ K} β S` equals `β c` if `|c| ≤ K` and `0`
 otherwise. -/
-private theorem mobius_truncated_zeta {α : Type*} [DecidableEq α] (K : ℕ)
+private theorem mobius_truncated_zeta {α : Type*} (K : ℕ)
     (β : Finset α → ℝ) (c : Finset α) :
     (∑ b ∈ c.powerset, (-1 : ℝ) ^ (c.card - b.card)
         * ∑ S ∈ b.powerset.filter (fun S => S.card ≤ K), β S)
       = if c.card ≤ K then β c else 0 := by
+  classical
   simp_rw [Finset.mul_sum]
   rw [sum_powerset_swap_filter c K]
   calc (∑ S ∈ c.powerset.filter (fun S => S.card ≤ K),
