@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.FixedKColorabilityDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -99,28 +100,13 @@ private theorem isPolyTime_eqConst (c : List Bool) : IsPolyTime (eqConst c) :=
 
 /-! ### The bits that decode to a number -/
 
--- Appending `true` to bits that do not end in `true` does not change the positive number they
--- decode to: the decoder reads a missing leading bit as `1`.
-private theorem decodePosNum_append_true :
-    ∀ s : List Bool, s.getLast? ≠ some true → decodePosNum (s ++ [true]) = decodePosNum s
-  | [], _ => rfl
-  | [false], _ => rfl
-  | [true], h => absurd rfl h
-  | false :: c :: s, h => by
-    have ih := decodePosNum_append_true (c :: s) (by simpa [List.getLast?_cons_cons] using h)
-    simp only [List.cons_append, decodePosNum] at ih ⊢
-    rw [ih]
-  | true :: c :: s, h => by
-    have ih := decodePosNum_append_true (c :: s) (by simpa [List.getLast?_cons_cons] using h)
-    simp only [List.cons_append, decodePosNum, reduceCtorEq, ite_false] at ih ⊢
-    rw [ih]
-
+-- Appending `true` to bits that end in `false` does not change the number they decode to: the
+-- decoder reads a missing leading bit as `1`.
 private theorem decodeNat_append_true {s : List Bool} (h : s.getLast? = some false) :
     decodeNat (s ++ [true]) = decodeNat s := by
-  have hs : s ≠ [] := by rintro rfl; simp at h
-  have hp := decodePosNum_append_true s (by rw [h]; simp)
-  simp only [decodeNat, decodeNum, hs, List.append_eq_nil_iff, List.cons_ne_nil, and_false,
-    ite_false, hp]
+  have e := Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode s
+  rw [Cslib.Complexity.FramedCNF.normalizeNat, ite_eq_left h] at e
+  rw [e, decode_encodeNat]
 
 -- The binary code of `k` without its final bit, when the bit below the leading `1` is `0`, and
 -- the binary code itself otherwise.
