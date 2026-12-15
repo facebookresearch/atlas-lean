@@ -128,7 +128,7 @@ theorem genotypeProb_nonneg {f : Bool × Bool → ℝ} (hf : ∀ h, 0 ≤ f h) (
   refine sum_nonneg fun h _ => sum_nonneg fun k _ => ?_
   exact ite_nonneg (mul_nonneg (hf h) (hf k)) le_rfl
 
-/-- For a nonnegative haplotype law `f` of total mass one, let `g = genotypeProb f` be the nine
+/-- For a haplotype law `f` of total mass one, let `g = genotypeProb f` be the nine
 unphased probabilities under random union of gametes. For `n ≥ 4` independent diploids, the
 expectation of `squaredLDEstimator n N` over the multinomial counts `N` equals `(linkageDiseq f)²`,
 including when some cell probabilities vanish. -/
