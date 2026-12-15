@@ -6,12 +6,14 @@ The statement concerns the unrooted topology only: quartets do not identify the 
 
 ## Depends on
 
+- [Total quartet support of a tree](quartet-score.md)
+- [Empirical quartet frequencies eventually recover the species quartets](positive-quartet-margin-and-eventual-strict-plur.md)
+- [Under strict plurality other topologies have smaller support](quartet-score-lt-of-not-iso.md)
 - [Unrooted binary phylogenetic tree](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/unrooted-binary-tree.md)
 - [Isomorphism of unrooted binary phylogenetic trees](../../../../Combinatorics/elementary-enumeration/counting-binary-phylogenetic-trees/iso.md)
 - [Four-taxon subsets](quartets.md)
 - [Splits of a taxon set with a two-element side](resolutions.md)
 - [Resolution of a taxon set induced by a tree](induces.md)
-- [Total quartet support of a tree](quartet-score.md)
 - [Strict plurality of the induced resolutions](is-strict-plurality.md)
 - [The multispecies coalescent](../../../coalescent-theory/multispecies-coalescent/gene-tree-prob.md)
 
