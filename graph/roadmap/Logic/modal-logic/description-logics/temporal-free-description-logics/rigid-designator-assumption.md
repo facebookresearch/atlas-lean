@@ -4,9 +4,9 @@ A [partial trace](partial-and-total-traces.md) $\mathfrak M = ((\mathbb N, <), \
 
 ## Remarks
 
-The source states: "Given $\mathfrak M = (\mathfrak F, \Delta, \mathcal I)$, with $\mathfrak F = (W, \sim)$, we say that $\mathfrak M$ satisfies the rigid designator assumption (RDA) if, for every individual name $a \in \mathsf N_I$ and every $w, v \in W$, the following condition holds: if $a^{\mathcal I_w}$ is defined, then $a^{\mathcal I_w} = a^{\mathcal I_v}$, i.e., $a$ is a rigid designator." (Section 2, p. 2), for the epistemic interpretations on which partial traces are modelled ("defined as in the epistemic case", p. 3). The page writes out that $a^{\mathcal I_v}$ is then defined, as the equation $a^{\mathcal I_w} = a^{\mathcal I_v}$ presupposes.
+The source defines the assumption for epistemic interpretations $\mathfrak M = (\mathfrak F, \Delta, \mathcal I)$ with $\mathfrak F = (W, \sim)$: for every individual name $a$ and all $w, v \in W$, $a^{\mathcal I_w} = a^{\mathcal I_v}$ whenever $a^{\mathcal I_w}$ is defined, so that $a$ is a rigid designator (Section 2, p. 2); partial traces are defined as those interpretations are (p. 3). The page writes out that $a^{\mathcal I_v}$ is then defined, as the equation $a^{\mathcal I_w} = a^{\mathcal I_v}$ presupposes.
 
-The source's claims beyond the statement above. "Moreover, $a$ is called a ghost in $\mathfrak M$ if, for every $w \in W$, $a$ does not denote in $\mathcal I_w$." and "Note that a ghost individual is vacuously rigid." (Section 2, pp. 2–3).
+The source's claims beyond the statement above. The source calls $a$ a ghost in $\mathfrak M$ when $a$ denotes in no $\mathcal I_w$, $w \in W$, and remarks that a ghost satisfies the condition of rigidity vacuously (Section 2, pp. 2–3).
 
 ## Depends on
 
