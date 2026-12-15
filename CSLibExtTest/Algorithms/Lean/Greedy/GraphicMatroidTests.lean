@@ -80,7 +80,7 @@ example {I : Finset (Sym2 (Fin 4))} (hI : IsForestSet (⊤ : SimpleGraph (Fin 4)
   kruskal_optimal wt hsorted hI hIes
 
 #print axioms exists_insert_isAcyclic
-#print axioms ncard_edgeSet_add_card_connectedComponent
+#print axioms SimpleGraph.IsAcyclic.ncard_edgeSet_add_card_connectedComponent
 #print axioms forestOracle_iff
 #print axioms kruskal_optimal
 #print axioms kruskal_isBase

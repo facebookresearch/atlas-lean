@@ -70,10 +70,10 @@ noncomputable instance imageCompMap_mono : Mono (imageCompMap a b) :=
 
 /-- A morphism killed by `b` is also killed by the epimorphism onto
 `image b`. -/
+@[deprecated "Use `CategoryTheory.Limits.comp_factorThruImage_eq_zero`." (since := "2026-12-15")]
 theorem comp_factorThruImage_eq_zero (hxb : x ≫ b = 0) :
-    x ≫ factorThruImage b = 0 := by
-  apply (cancel_mono (image.ι b)).1
-  rw [Category.assoc, image.fac, hxb, zero_comp]
+    x ≫ factorThruImage b = 0 :=
+  CategoryTheory.Limits.comp_factorThruImage_eq_zero hxb
 
 /-- Forward comparison from the quotient by `a` and an exact-kernel map to
 the quotient of the two nested images. -/
@@ -86,7 +86,7 @@ noncomputable def imageQuotientForward (hxb : x ≫ b = 0) :
           ← Category.assoc, ← factorThruImage_imageCompMap,
           Category.assoc, cokernel.condition, comp_zero, comp_zero]
       · rw [biprod.inr_desc_assoc,
-          ← Category.assoc, comp_factorThruImage_eq_zero x b hxb,
+          ← Category.assoc, CategoryTheory.Limits.comp_factorThruImage_eq_zero hxb,
           zero_comp, comp_zero])
 
 /-- The forward comparison computes on the canonical cokernel projection. -/
@@ -100,7 +100,7 @@ theorem cokernel_π_imageQuotientForward (hxb : x ≫ b = 0) :
 noncomputable def exactToImageShortComplex (hxb : x ≫ b = 0) :
     ShortComplex C :=
   ShortComplex.mk x (factorThruImage b)
-    (comp_factorThruImage_eq_zero x b hxb)
+    (CategoryTheory.Limits.comp_factorThruImage_eq_zero hxb)
 
 /-- Exactness is preserved when the final map is replaced by its image
 epimorphism. -/
