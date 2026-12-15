@@ -8,11 +8,6 @@ On $\Omega=\mathbb R^n$, the following are equivalent:
 2. $\int_{B(0,R)} |f|^p\,dx<\infty$ for each $0<R<\infty$.
 3. $\int_A |f|^p\,dx<\infty$ for each bounded Lebesgue-measurable $A\subseteq\mathbb R^n$.
 
-These are separate finiteness tests, not a uniform bound. For $f=1$, each ball integral is $|B(0,1)|R^n$, finite for each $R$ but unbounded as $R\to\infty$. The same is true for closed balls, so even the supremum over compact sets is infinite.
-
-## Why the domain matters
-
-The bounded-set test cannot replace the compact-set test on an arbitrary open domain. Let $\Omega=B(0,1)\setminus\{0\}$ and $f(x)=|x|^{-n/p}$. Every nonempty compact $K\subseteq\Omega$ has positive distance from zero, so $f$ is bounded on $K$ and $\int_K |f|^p\,dx<\infty$. Example 1.63(4) states this local membership for $1<p<\infty$; at $p=1$ it follows from the same compact-set argument (Remark 1.64(2)). Nevertheless $f\notin L^p(\Omega)$, even though $\Omega$ is bounded. Indeed $|f|^p=|x|^{-n}$. On each shell $2^{-j-1}\le|x|<2^{-j}$, $j\ge0$, its integral is at least $|B(0,1)|(1-2^{-n})$, independent of $j$. Thus the disjoint shells have infinite total integral. No value at the missing point enters the example.
 
 ## Depends on
 
@@ -28,9 +23,13 @@ The bounded-set test cannot replace the compact-set test on an arbitrary open do
 - [Monotonicity of the integral](../../integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral-mono.md): restricting the nonnegative integrand to a smaller set cannot increase its integral.
 - [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): dilation by a positive radius multiplies ball volume by its $n$th power; subtract the two ball volumes to get the shell bound.
 
+## Remarks
+
+The source's claims beyond the statement above. Remark 1.64(4), p. 32, distinguishes finiteness on each test set from uniform control across all such sets. Example 1.63(4), p. 31, gives local but not global $L^p$ membership on the punctured unit ball for the indicated inverse power when $1<p<\infty$.
+
 ## Sources
 
-- Juha Kinnunen, *Real Analysis* (Aalto University, 2026), [§1.8, Remarks 1.64(2–4), p. 32](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=35); [Definition 1.62 and Examples 1.63(1), (4), p. 31](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=34); [§1.1, Example 1.3, dyadic shell calculation, p. 2](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=5).
+- Juha Kinnunen, *Real Analysis* (Aalto University, 2026; 153-page author PDF, SHA-256 prefix `c0d0ddb237bb`), [§1.8, Remarks 1.64(2–4), p. 32](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=35); [Definition 1.62 and Examples 1.63(1), (4), p. 31](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=34); [§1.1, Example 1.3, dyadic shell calculation, p. 2](https://math.aalto.fi/~jkkinnun/files/real_analysis.pdf#page=5).
 
 ## Related topics
 
