@@ -27,7 +27,7 @@ defining condition holds of the earlier stages. Two facts follow by induction on
 
 1. *A win of $A$ inside a box survives anything placed outside it.* If $(p, \rho)$ is winning for $A$ in
    $\Gamma(\mathcal{A}, \mathcal{F}, \Lambda_n)$, then for every $E \supseteq \Lambda_n$ (a larger box, or $\mathbb{Z}^d$) and
-   every pattern $q$ with support in $E \setminus \Lambda_n$, the position $(p \cup q, \rho)$ is winning for $A$ in
+   every finite pattern $q$ with support in $E \setminus \Lambda_n$, the position $(p \cup q, \rho)$ is winning for $A$ in
    $\Gamma(\mathcal{A}, \mathcal{F}, E)$. A final position stays final, since its forbidden pattern stays in place; a
    move of $A$ inside $\Lambda_n$ stays legal; a move of $B$ inside $\Lambda_n$ leads to a position covered by the
    induction; and a move of $B$ outside $\Lambda_n$ adds a tile to $q$ while leaving the box position that a pass would
