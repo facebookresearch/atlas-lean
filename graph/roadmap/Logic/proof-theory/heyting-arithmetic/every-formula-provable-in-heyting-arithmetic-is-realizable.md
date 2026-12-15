@@ -4,7 +4,7 @@ Let $\varphi$ be a formula of the language of [Heyting arithmetic](heyting-arith
 
 ## Remarks
 
-Sørensen and Urzyczyn state the theorem as "If $\vdash_{HA} \varphi$ then $\varphi$ is realizable." (Theorem 11.5.2, p. 178). Their Definition 11.5.1 defines realizability for closed formulas "of arithmetic" (p. 176), and the theorem applies it to the formulas of HA, whose language has a function symbol for each primitive recursive function (Section 11.4, p. 174); the page reads a closed atomic formula of that language as true when it holds in $\mathbb{N}$ with each such symbol read as its function. The notes' numeral of $n$ is the term $1 + 1 + \dots + 1$ with $n$ copies of $1$ (Section 11.1, p. 169), in their signature with $1$ in place of a successor symbol; the page uses the numerals of [Numerals](../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md), built from $0$ and $S$, as the Kleene realizability page does.
+Sørensen and Urzyczyn's Definition 11.5.1 defines realizability for closed formulas of the language of arithmetic (p. 176), and their Theorem 11.5.2 (p. 178) applies it to the formulas of HA, whose language has a function symbol for each primitive recursive function (Section 11.4, p. 174); the page reads a closed atomic formula of that language as true when it holds in $\mathbb{N}$ with each such symbol read as its function. The notes' numeral of $n$ is the term $1 + 1 + \dots + 1$ with $n$ copies of $1$ (Section 11.1, p. 169), in their signature with $1$ in place of a successor symbol; the page uses the numerals of [Numerals](../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md), built from $0$ and $S$, as the Kleene realizability page does.
 
 ## Depends on
 

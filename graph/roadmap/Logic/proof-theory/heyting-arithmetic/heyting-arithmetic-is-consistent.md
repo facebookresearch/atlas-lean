@@ -4,7 +4,7 @@
 
 ## Remarks
 
-Sørensen and Urzyczyn state "HA is consistent." (Corollary 11.5.3, p. 178); the page reads consistency as the unprovability of $\bot$, a formula of the language of HA.
+The page reads the consistency of HA in Sørensen and Urzyczyn's Corollary 11.5.3 (p. 178) as the unprovability of $\bot$, a formula of the language of HA.
 
 ## Depends on
 
