@@ -311,7 +311,7 @@ and the cases $k_\infty \le 1$, where no flux exists, are included.
 
 [ragheb]: https://mragheb.com/NPRE%20402%20ME%20405%20Nuclear%20Power%20Engineering/One%20Group%20Reactor%20Theory.pdf -/
 public theorem bareSlab_criticality {a D sa kinf : ℝ} (ha : 0 < a) (hD : 0 < D)
-    (hsa : 0 < sa) (_hk : 0 < kinf) :
+    (hsa : 0 < sa) (hk : 0 < kinf) :
     let IsFlux : (ℝ → ℝ) → Prop := fun φ =>
       ContinuousOn φ (Icc (-a / 2) (a / 2)) ∧ ContDiffOn ℝ 2 φ (Ioo (-a / 2) (a / 2)) ∧
         (∀ x ∈ Ioo (-a / 2) (a / 2),
@@ -321,6 +321,7 @@ public theorem bareSlab_criticality {a D sa kinf : ℝ} (ha : 0 < a) (hD : 0 < D
     ((∃ φ, IsFlux φ) ↔ kinf = 1 + D / sa * (π / a) ^ 2) ∧
     (∀ φ, IsFlux φ → ∃ A : ℝ, 0 < A ∧ ∀ x ∈ Icc (-a / 2) (a / 2), φ x = A * cos (π * x / a)) ∧
     (kinf = 1 + D / sa * (π / a) ^ 2 → ∀ A : ℝ, 0 < A → IsFlux (fun x => A * cos (π * x / a))) := by
+  have _ := hk
   intro IsFlux
   have hclass : ∀ φ, IsFlux φ → kinf = 1 + D / sa * (π / a) ^ 2 ∧
       ∃ A : ℝ, 0 < A ∧ ∀ x ∈ Icc (-a / 2) (a / 2), φ x = A * cos (π * x / a) := by
