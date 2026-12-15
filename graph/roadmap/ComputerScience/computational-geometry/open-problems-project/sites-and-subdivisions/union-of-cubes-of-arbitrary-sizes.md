@@ -18,7 +18,7 @@ The source derives the theorem from [the bound for fat tetrahedra](union-of-fat-
 
 This page becomes ready once:
 
-- a page states that there are constants $k$ and $\alpha>0$ such that every cube in $\mathbb{R}^3$ is the union of at most $k$ tetrahedra with pairwise disjoint interiors, each with all four solid angles at least $\alpha$, with a source that settles it (proof prerequisite; not yet stated)
+- a page states that there are constants $k$ and $\beta>0$ such that every cube in $\mathbb{R}^3$ is the union of at most $k$ tetrahedra with pairwise disjoint interiors, each with all four solid angles at least $\beta$ (so each is $\beta$-fat in the sense of [the tetrahedra page](union-of-fat-tetrahedra.md)), with a source that settles it (proof prerequisite; not yet stated)
 
 ## Remarks
 

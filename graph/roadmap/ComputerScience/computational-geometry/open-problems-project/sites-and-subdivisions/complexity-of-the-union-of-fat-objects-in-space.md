@@ -2,6 +2,8 @@
 
 **Question as posed (TOPP 4).** Fix a constant $\kappa\ge1$, the same for every object and every $n$. Call a bounded set in $\mathbb{R}^3$ with nonempty interior *$\kappa$-fat* if the ratio of its circumradius to its inradius is at most $\kappa$. What is the complexity of the union of $n$ $\kappa$-fat objects in $\mathbb{R}^3$, as $n$ grows?
 
+TOPP does not define the complexity of a union at either pinned revision. Agarwal, Pach and Sharir take the combinatorial complexity of a union of semi-algebraic objects to be the number of faces, of all dimensions, on its boundary (Section 1, p. 6), and they pose the question for fat convex objects of constant description complexity (Open Problem 6, quoted under Remarks), the setting that TOPP's entry revision of 4 December 2026 calls a standard one.
+
 ## Depends on
 
 - [Circumradius of a set in $\mathbb{R}^n$](../../../../Geometry/convex-geometry/convex-bodies/brunn-minkowski-and-pr-kopa-leindler-inequalitie/root-bounds-for-steiner-polynomials/circumradius.md)
