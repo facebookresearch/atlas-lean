@@ -108,6 +108,7 @@ TOOL_TESTS = [
     "scripts/graph test_rename_blueprint_to_graph.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
+    "scripts/labels test_apply_stage_labels.py",
 ]
 ALWAYS = [
     "scripts/landing test_merge_queue_checks.py",
