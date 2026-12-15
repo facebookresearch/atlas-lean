@@ -17,8 +17,9 @@ This is a variant of the generalized Descartes rule of signs of Bhaskar and Song
 
 ## Expansion
 
-1. Prove that $G$ has at most $\sigma(f)$ zeros in $(c, \infty)$, counted with multiplicity.
-2. Prove that for $f = 1$ on $[0, 1)$, $f(t) = -A(t - 3)\sin^2(\pi/(t - 3))$ on $(3, 4)$ and $f = 0$ elsewhere, with $A > 0$ chosen so that $G(1) = 0$, $f$ has no [sign change point](bhaskar-song-sign-change-points-and-count.md), so $\nu(f) = 0$, while $\sigma(f) = 1$.
+1. Prove that for every real $t_0$ and every $x > c$, $\frac{d}{dx}\bigl(e^{t_0 x} G(x)\bigr) = \int_0^\infty (t_0 - t) f(t) e^{-(t - t_0) x}\,dt$ (used without proof in Bhaskar and Song (2014), Section 3, proof of Theorem 4, citing the Leibniz integral rule).
+2. Prove that for $f = 1$ on $[0, 1)$, $f(t) = -A(t - 3)\sin^2(\pi/(t - 3))$ on $(3, 4)$ and $f = 0$ elsewhere, with $A > 0$ chosen so that $G(1) = 0$, $f$ has no [sign change point](bhaskar-song-sign-change-points-and-count.md), so $\nu(f) = 0$, while $\sigma(f) = 1$ (not covered in Bhaskar and Song (2014), Section 2, Definition 3).
+3. Prove that if $F$ is real analytic and not identically zero on an open interval $I$, then the number of zeros of $F$ in $I$, counted with multiplicity, is at most one more than the number of zeros of $F'$ in $I$, counted with multiplicity (used without proof in Bhaskar and Song (2014), Section 3, proof of Theorem 4, citing [Rolle's theorem](../../../real-functions/differential-calculus/rolle-theorem.md)).
 
 ## Sources
 

@@ -24,8 +24,12 @@ The interval $(t,t')$ is empty when $t'=t$, so its zero condition is then vacuou
 
 ## Depends on
 
-- None.
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 
-- A. Bhaskar and Y. S. Song, *Descartes' rule of signs and the identifiability of population demographic models from genomic variation data*, The Annals of Statistics 42(6) (2014), 2469–2493. <https://arxiv.org/abs/1309.5056> Locator: Section 2, Definition 3.
+- A. Bhaskar and Y. S. Song, *Descartes' rule of signs and the identifiability of population demographic models from genomic variation data*, The Annals of Statistics 42(6) (2014), 2469–2493, <https://arxiv.org/abs/1309.5056>: Section 2, Definition 3.
