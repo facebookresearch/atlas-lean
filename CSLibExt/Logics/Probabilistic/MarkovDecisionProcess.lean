@@ -8,17 +8,32 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.Logics.Probabilistic.DiscreteTimeMarkovChain
-public import Mathlib.Probability.ProbabilityMassFunction.Constructions
+public import Mathlib.Probability.ProbabilityMassFunction.Monad
 
 /-!
-# Markov decision processes and adversaries
+# Markov decision processes
+
+A Markov decision process has finite types of states and actions, an initial state, a set of
+atomic propositions labelling each state, and, at each state and action, either no transition
+(the action is disabled) or a probability mass function on successor states; every state has an
+enabled action. This file defines its histories, which record the first state and every action
+and successor of a legal finite path; the adversaries, which assign to each history a law on
+actions charging only actions enabled at its last state; deterministic and memoryless
+adversaries; infinite paths, their encoding by previous actions and current states, and the
+σ-algebra that history cylinders generate on them; the probability of a history under an
+adversary; and reward structures.
+`CSLibExt.Logics.Probabilistic.MarkovDecisionProcessAdversary` proves that an adversary induces
+a discrete-time Markov chain on histories, and a probability measure on infinite paths.
+
+## References
+
+* [V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated verification techniques for
+  probabilistic systems* (§3, Definitions 4, 5, 7 and 8, pp. 5–7)][forejt2011automated]
 -/
 
 @[expose] public section
 
-open MeasureTheory Set
+open Set
 open scoped ENNReal NNReal
 
 namespace Cslib.Probabilistic.MarkovDecisionProcessWanted
@@ -72,7 +87,7 @@ def History {S A AP : Type*} [Fintype S] [Fintype A]
     (M : MDP S A AP) :=
   {p : S × List (A × S) // Legal M p.1 p.2}
 
-instance {S A AP : Type*} [Fintype S] [Fintype A] (M : MDP S A AP) :
+instance instCountableHistory {S A AP : Type*} [Fintype S] [Fintype A] (M : MDP S A AP) :
     Countable (History M) :=
   Subtype.countable
 
@@ -149,7 +164,7 @@ def cylinder {S A AP : Type*} [Fintype S] [Fintype A]
     {M : MDP S A AP} (s : S) (ρ : History M) : Set (InfinitePath M s) :=
   {x | x.trace ρ.length = ρ.val}
 
-instance {S A AP : Type*} [Fintype S] [Fintype A]
+instance instMeasurableSpaceInfinitePath {S A AP : Type*} [Fintype S] [Fintype A]
     (M : MDP S A AP) (s : S) : MeasurableSpace (InfinitePath M s) :=
   MeasurableSpace.generateFrom (range (cylinder s : History M → Set (InfinitePath M s)))
 
@@ -158,64 +173,5 @@ noncomputable def History.probability {S A AP : Type*} [Fintype S] [Fintype A]
   ∏ i : Fin ρ.length,
     σ.actionLaw (ρ.prefix i) (ρ.val.2.get i).1 *
       weight M (ρ.prefix i).last (ρ.val.2.get i).1 (ρ.val.2.get i).2
-
-/--
-A labelled finite MDP and an admissible randomized adversary induce a labelled DTMC on the
-countable type of action-sensitive finite histories. Exactly the one-step extensions can
-receive mass, with weight equal to the adversary's action probability times the transition
-probability. For every chosen start, decoding the induced chain gives a probability measure
-on the cylinder σ-algebra of infinite MDP paths, with the corresponding product formula.
-Deterministic adversaries are enabled-action selectors; memoryless adversaries are state-based
-action laws and have a finite labelled quotient on `Option A × S`, retaining both the previous
-action and the current state. Its path law agrees with the encoded action-and-state path law
-from every chosen start, with `none` marking time zero. The finite state and optional-action
-types have discrete σ-algebras; encoded sequences have the product σ-algebra.
-
-Source: V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, *Automated verification techniques
-for probabilistic systems*, SFM 2011, LNCS 6659, §3, Definitions 4, 7, 8 and 10, and the
-quotient-chain discussion following Definition 11.
-https://www.prismmodelchecker.org/papers/sfm11.pdf
--/
-public theorem_wanted adversary_induced_chain_exists
-    (S A AP : Type*) [Fintype S] [Fintype A]
-    [MeasurableSpace S] [DiscreteMeasurableSpace S]
-    [MeasurableSpace (Option A)] [DiscreteMeasurableSpace (Option A)]
-    (M : MDP S A AP) (σ : Adversary M) :
-    (σ.Deterministic ↔
-      ∃ d : History M → A,
-        (∀ ρ, Enabled M ρ.last (d ρ)) ∧
-        ∀ ρ, σ.actionLaw ρ = PMF.pure (d ρ)) ∧
-    (σ.Memoryless ↔
-      ∃ policy : S → PMF A,
-        (∀ s a, 0 < policy s a → Enabled M s a) ∧
-        ∀ ρ, σ.actionLaw ρ = policy ρ.last) ∧
-    ∃ D : DTMC (History M) AP,
-      D.initial = root M M.initial ∧
-      (∀ ρ, D.label ρ = M.label ρ.last) ∧
-      (∀ (ρ η : History M) (a : A) (t : S), IsExtension ρ η a t →
-        D.transition ρ η = σ.actionLaw ρ a * weight M ρ.last a t) ∧
-      (∀ ρ η, (¬ ∃ a t, IsExtension ρ η a t) → D.transition ρ η = 0) ∧
-      ∃ (decode : ∀ s, D.InfinitePath (root M s) → InfinitePath M s)
-        (μ : ∀ s, Measure (InfinitePath M s)),
-        (∀ s,
-          Measurable (decode s) ∧
-          (∀ x n, (x.states n).val = (decode s x).trace n) ∧
-          μ s = Measure.map (decode s) (D.pathMeasure (root M s)) ∧
-          IsProbabilityMeasure (μ s) ∧
-          ∀ ρ : History M, ρ.origin = s → μ s (cylinder s ρ) = ρ.probability σ) ∧
-        (σ.Memoryless →
-          ∃ F : DTMC (Option A × S) AP,
-            F.initial = (none, M.initial) ∧
-            (∀ q, F.label q = M.label q.2) ∧
-            (∀ (o : Option A) (s : S) (a : A) (t : S),
-              F.transition (o, s) (some a, t) =
-                σ.actionLaw (root M s) a * weight M s a t) ∧
-            (∀ (o : Option A) (s t : S), F.transition (o, s) (none, t) = 0) ∧
-            ∀ s,
-              Measurable (fun x : InfinitePath M s => x.encode) ∧
-              Measurable (fun x : F.InfinitePath (none, s) => x.states) ∧
-              Measure.map (fun x : InfinitePath M s => x.encode) (μ s) =
-                Measure.map (fun x : F.InfinitePath (none, s) => x.states)
-                  (F.pathMeasure (none, s)))
 
 end Cslib.Probabilistic.MarkovDecisionProcessWanted
