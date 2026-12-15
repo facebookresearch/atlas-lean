@@ -19,7 +19,7 @@ For all integers $t$, $\operatorname{Ext}^{1,t}(BP_*)$ equals $\operatorname{Ext
 ## Expansion
 
 - Prove that for $p > 2$, $\operatorname{Ext}(M^0_1) = K(1)_* \otimes E(h_0)$, where $h_0 \in \operatorname{Ext}^{1,q}$ is represented by $t_1$ (stated in Ravenel, Section 5.2, Theorem 5.2.2(a), p. 159, and proved later there as Theorem 6.3.21).
-- Prove the change-of-rings method of Ravenel, Section 5.1, 5.1.16–5.1.17, that computes $\operatorname{Ext}^0(M^1)$ from $\operatorname{Ext}(M^0_1)$ (used without proof in Ravenel, Section 5.2, proof of Theorem 5.2.6(a), p. 159).
+- Prove that multiplication by $p$ gives a short exact sequence of comodules $0 \to M^0_1 \to M^1 \to M^1 \to 0$ whose connecting homomorphism $\delta \colon \operatorname{Ext}^0(M^1) \to \operatorname{Ext}^1(M^0_1)$ is the map of Ravenel, 5.1.16–5.1.17 (used without proof in Ravenel, Section 5.2, proof of Theorem 5.2.6(a), p. 159).
 - Prove that the chromatic spectral sequence gives a short exact sequence $0 \to E_\infty^{1,0} \to \operatorname{Ext}^1(BP_*) \to E_\infty^{0,1} \to 0$ (used without proof in Ravenel, Section 5.2, proof of Theorem 5.2.6(b), p. 160).
 
 ## Sources
