@@ -60,3 +60,53 @@ example : coupleWeight (n := 4) 2 {0} {1} = 1 := by simp [coupleWeight]
 -- total weight `3·1 + 1·2 = 5` (swapping the branches would give `7`).
 example : ∑ B ∈ sized 4 1, coupleWeight 2 ({0} : Finset (Fin 4)) B = 5 := by
   rw [sum_coupleWeight (by rfl) 1 2]; unfold denom; norm_num [Nat.choose]
+
+/-! Tests for the exact multinomial model and posterior algebra. -/
+
+private def emptyConfiguration : Configuration (Fin 2) (Fin 1) := fun _ => ∅
+
+-- With zero predictors, the control and two disease classes are equiprobable.
+example : multinomialProbability emptyConfiguration (fun _ => 0) (fun _ _ => 0)
+    (fun _ _ => 0) (0 : Fin 1) none = 1 / 3 := by
+  norm_num [multinomialProbability, multinomialNormalizer, linearPredictor, emptyConfiguration]
+
+example : ∀ y : Option (Fin 2),
+    multinomialProbability emptyConfiguration (fun _ => 0) (fun _ _ => 0)
+      (fun _ _ => 0) (0 : Fin 1) y = 1 / 3 := by
+  intro y
+  cases y <;>
+    norm_num [multinomialProbability, multinomialNormalizer, linearPredictor, emptyConfiguration]
+
+-- Conditioning on one disease and control recovers the binary logistic probability.
+example : conditionalDiseaseProbability emptyConfiguration (fun _ => 0) (fun _ _ => 0)
+    (fun _ _ => 0) (0 : Fin 1) (0 : Fin 2) = 1 / 2 := by
+  norm_num [conditionalDiseaseProbability, linearPredictor, emptyConfiguration]
+
+-- Separate disease/control datasets have a product Bayes factor.
+example : independentBayesFactor (Disease := Fin 2)
+    (fun d => if d = 0 then 2 else 3) (fun _ => 1) = 6 := by
+  norm_num [independentBayesFactor, Fin.prod_univ_two]
+
+-- A control and a disease observation have joint likelihood `(1/3)²` under zero predictors.
+example : multinomialLikelihood emptyConfiguration (fun _ => 0) (fun _ _ => 0)
+    (fun _ _ => 0) (fun i : Fin 2 => if i = 0 then none else some 0) = 1 / 9 := by
+  norm_num [multinomialLikelihood, multinomialProbability, multinomialNormalizer,
+    linearPredictor, emptyConfiguration, Fin.prod_univ_two]
+
+-- The coupled prior cancels its overlap upweighting inside this singleton size class.
+example : pairScore 1 2 (fun _ => 1) (fun _ => 1) (fun _ => 1) (fun _ => 1)
+    ({0} : Finset (Fin 1)) {0} = 1 := by
+  norm_num [pairScore, pairPriorWeight, tau, denom, coupleWeight, Nat.choose]
+
+-- At `n = 0` there is one model pair, so its marginal posterior is exactly one.
+example : marginalPosteriorFirst 0 3 (fun _ => 1) (fun _ => 1)
+    (fun _ => 1) (fun _ => 1) ∅ = 1 := by
+  norm_num [marginalPosteriorFirst, pairPosterior, pairNormalizer, marginalScoreFirst,
+    pairScore, pairPriorWeight, allModels, tau, denom, coupleWeight, Nat.choose]
+
+-- The memory-efficient decomposition is an identity for arbitrary real component evidence.
+example (g : ℕ → ℝ) (evidence : Finset (Fin 3) → ℝ) (A : Finset (Fin 3)) :
+    partnerWeightedEvidence 3 4 g evidence A =
+      partnerBaseEvidence 3 4 g evidence A +
+        (4 - 1) * partnerOverlapEvidence 3 4 g evidence A :=
+  partnerWeightedEvidence_eq 3 4 g evidence A
