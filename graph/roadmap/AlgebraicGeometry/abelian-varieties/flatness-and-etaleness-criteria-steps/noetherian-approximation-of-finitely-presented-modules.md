@@ -2,7 +2,7 @@
 
 Let $R \to S$ be a [local homomorphism](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md). Assume that $S$ is essentially of finite
 presentation over $R$, and let $M$ be a [finitely presented](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md) $S$-[module](../../../Algebra/modules/module.md). There exist a directed set
-$(\Lambda, \leq)$ and a [directed system](../../../RingTheory/ideals-and-constructions/finitely-presented-algebras-over-a-direct-limit/is-direct-limit.md) of local homomorphisms $R_\lambda \to S_\lambda$ of local
+$(\Lambda, \leq)$ and a directed system of local homomorphisms $R_\lambda \to S_\lambda$ of local
 rings together with $S_\lambda$-modules $M_\lambda$, with the following properties:
 
 1. The colimit of the system $R_\lambda \to S_\lambda$ is $R \to S$. The colimit of the system
@@ -10,7 +10,7 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
 2. Each $R_\lambda$ is essentially of finite type over $\mathbf{Z}$.
 3. Each $S_\lambda$ is essentially of finite type over $R_\lambda$.
 4. Each $M_\lambda$ is finite over $S_\lambda$.
-5. For each $\lambda \leq \mu$, the map from the [tensor product](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
+5. For each $\lambda \leq \mu$, the map
 
    $$
    S_\lambda \otimes_{R_\lambda} R_\mu \longrightarrow S_\mu
@@ -33,8 +33,6 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 - [Module over a semiring](../../../Algebra/modules/module.md)
 - [Prime ideal of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
-- [Direct limit of a directed system](../../../RingTheory/ideals-and-constructions/finitely-presented-algebras-over-a-direct-limit/is-direct-limit.md)
-- [The universal property of the tensor product of modules](../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/universal-property.md)
 
 ## Proof depends on
 
@@ -42,7 +40,8 @@ rings together with $S_\lambda$-modules $M_\lambda$, with the following properti
 
 ## Expansion
 
-- Define a directed set (Stacks, Tag 00D3).
+- Define a directed set and the colimit of a directed system of rings and of modules (Stacks, Tags 00D3 and 00D4).
+- Define the tensor product of modules over a ring (Stacks, Section 00CV).
 - Define ring maps essentially of finite type and essentially of finite presentation (Stacks, Tag 00QM).
 - Prove that properties (1)–(6) above hold (Stacks, Tag 00QX).
 

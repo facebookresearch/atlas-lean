@@ -10,15 +10,10 @@ is essentially of finite presentation and flat over $R$, and $M$ is flat over $S
 
 ## Proof depends on
 
-- [Fibrewise criterion with both ring maps essentially of finite presentation](fibrewise-criterion-with-both-ring-maps-of-finite-presentation.md),
-  The Stacks project, Algebra, Lemma 10.128.8, Tag 00R7
-- [Injectivity and a flat cokernel from the closed fibre](injectivity-and-flat-cokernel-from-the-closed-fibre.md),
-  The Stacks project, Algebra, Lemma 10.128.4, Tag 046Y
+- [Fibrewise criterion with both ring maps essentially of finite presentation](fibrewise-criterion-with-both-ring-maps-of-finite-presentation.md)
+- [Injectivity and a flat cokernel from the closed fibre](injectivity-and-flat-cokernel-from-the-closed-fibre.md)
 - [Fibrewise criterion of flatness, Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md),
   for the case reached by Noetherian approximation
-- The polynomial-localization presentation, finite generation on the closed fibre, and
-  comparison of finitely generated subideals in the proof of The Stacks project, Algebra,
-  Lemma 10.128.9, Tag 05UV
 
 ## Sources
 
