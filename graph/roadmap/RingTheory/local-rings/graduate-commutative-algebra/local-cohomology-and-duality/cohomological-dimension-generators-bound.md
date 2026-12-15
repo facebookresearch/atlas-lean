@@ -13,6 +13,10 @@ Let $r \geq 0$ be an integer. If there exist $f_1, \ldots, f_r \in A$ such that 
 - [Support of a module](../../../modules/module-support.md)
 - [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the spectrum $\operatorname{Spec}(A)$ of a ring and the closed subset $V(I)$ of primes containing $I$.

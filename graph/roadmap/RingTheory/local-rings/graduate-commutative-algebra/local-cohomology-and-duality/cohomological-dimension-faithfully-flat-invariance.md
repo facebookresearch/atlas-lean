@@ -12,12 +12,17 @@ Let $A \to B$ be a ring map. Let $I \subset A$ be a finitely generated ideal. Th
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [Derived balanced tensor and tensor–Hom](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
 - Define the spectrum $\operatorname{Spec}(A)$ of a ring and the closed subset $V(I)$ of primes containing $I$, and ring maps.
-- Define the derived tensor product $-\otimes_A^{\mathbf L} B$ and the functor $R\Gamma_Z$ with $H^i_Z = H^i \circ R\Gamma_Z$.
-- Prove that for a ring map $A \to B$, a finitely generated ideal $I \subset A$, $Z = V(I)$ and $Y = V(IB)$, one has $R\Gamma_Z(K) \otimes_A^{\mathbf L} B = R\Gamma_Y(K \otimes_A^{\mathbf L} B)$ functorially in $K$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(A)$ (Stacks, Dualizing Complexes, Tag 0ALZ).
+- Define the functor $R\Gamma_Z$ with $H^i_Z = H^i \circ R\Gamma_Z$ (Stacks, Dualizing Complexes, Section 47.9, Equation (47.9.0.1)).
+- Prove that for a ring map $A \to B$, a finitely generated ideal $I \subset A$, $Z = V(I)$ and $Y = V(IB)$, one has, with $\otimes_A^{\mathbf L}$ the [derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md), $R\Gamma_Z(K) \otimes_A^{\mathbf L} B = R\Gamma_Y(K \otimes_A^{\mathbf L} B)$ functorially in $K$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(A)$ (Stacks, Dualizing Complexes, Tag 0ALZ).
 
 ## Sources
 
