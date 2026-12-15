@@ -158,8 +158,11 @@ of communicated bits, and $I(Y;M\mid X)$ is at most Bob's. Information is in bit
 expected lengths refer to the actual runs, not the maximum depth.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 7, Lemma 7.1, p. 93. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+M. M. Prabhakaran and V. M. Prabhakaran,
+[*Tension Bounds for Information Complexity*](https://arxiv.org/abs/1408.6285v1), §2, p. 5,
+and §4, Lemma 1, p. 8, bound each directional information cost by the expected communication
+in that direction. The deterministic finite-law case is proved here. -/
 theorem information_le_expected_bits {X Y : Type*} [Fintype X] [Fintype Y]
     (P : Protocol X Y) (μ : PMF (X × Y)) :
     let M := fun z : X × Y => (⟨P.transcript z.1 z.2, P.transcript_mem_leaves z.1 z.2⟩ : P.leaves)
