@@ -1,10 +1,10 @@
 # The size-biased Galton–Watson tree and its spine
 
-Let $p_k=\mathbb P(L=k)$ be an offspring law on $\mathbb N$ with
+Let $p_k=\mathbb P(L=k)$ be an offspring law on $\mathbb N=\{0,1,2,\ldots\}$ with
 $0<m=\mathbb EL<\infty$. Work on the
 [labelled and marked tree spaces](ulam-harris-labelled-galton-watson-trees-and-pro.md),
 with ordinary tree law $P=\mathrm{GW}$, finite-level sigma-fields
-$\mathcal F_n$, and [martingale](galton-watson-martingale-w-n-z-n-m-n.md)
+$\mathcal F_n$, and [martingale](galton-watson-martingale/normalized-galton-watson-martingale.md)
 $W_n=Z_n/m^n$. Here $Z_n$ is the number of vertices at level $n$.
 The size-biased offspring law is $\mathbb P(\widehat L=k)=kp_k/m$.
 
@@ -32,7 +32,7 @@ reproduction. The distinguished individual itself is not an immigrant.
 ## Depends on
 
 - [Labelled and marked Galton–Watson trees](ulam-harris-labelled-galton-watson-trees-and-pro.md)
-- [The Galton–Watson martingale](galton-watson-martingale-w-n-z-n-m-n.md)
+- [The Galton–Watson martingale](galton-watson-martingale/normalized-galton-watson-martingale.md)
 
 ## Proof depends on
 
@@ -40,4 +40,4 @@ reproduction. The distinguished individual itself is not an immigrant.
 
 ## Sources
 
-- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.1, equations (12.1)--(12.3), Figure 12.1, Exercise 12.5 and the off-spine immigration discussion.
+- R. Lyons and Y. Peres, *Probability on Trees and Networks*, corrected edition of August 19, 2026, <https://rdlyons.pages.iu.edu/prbtree/book.pdf>, Section 12.1, equations (12.1)–(12.3), Figure 12.1, Exercise 12.5 (posed as an exercise there) and the off-spine immigration discussion.
