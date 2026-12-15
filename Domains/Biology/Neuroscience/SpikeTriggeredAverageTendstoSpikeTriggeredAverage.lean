@@ -64,7 +64,7 @@ noncomputable def spikeTriggeredAverage {Ω : Type*} (Z : ℕ → Ω → (Fin n 
   (∑ i ∈ range N, (Z i ω).2)⁻¹ • ∑ i ∈ range N, (Z i ω).2 • (Z i ω).1
 
 private lemma response_weighted_limit {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) (Z : ℕ → Ω → (Fin n → ℝ) × ℝ)
+    (P : Measure Ω) [IsProbabilityMeasure P] (Z : ℕ → Ω → (Fin n → ℝ) × ℝ)
     (hmeas : ∀ i, Measurable (Z i)) (hindep : Pairwise ((· ⟂ᵢ[P] ·) on Z))
     (hident : ∀ i, IdentDistrib (Z i) (Z 0) P P)
     (hy : ∀ ω, 0 ≤ (Z 0 ω).2) (hyint : Integrable (fun ω => (Z 0 ω).2) P)
