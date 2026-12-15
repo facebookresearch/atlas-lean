@@ -14,7 +14,7 @@ In particular, three parallel lines with irrational spacing ratio $(\lambda_3 - 
 
 ## Expansion
 
-For entire functions, the Weierstrass factorization $F(z) = z^m e^{f(z)} P(z)$ gives $F/H = e^{f-h}$ whenever $Z(F) = Z(H)$.
+Establish the Weierstrass factorization $F(z) = z^m e^{f(z)} P(z)$ for entire functions, yielding $F/H = e^{f - h}$ whenever $F$ and $H$ have the same zeros with the same multiplicities.
 
 ## Depends on
 
