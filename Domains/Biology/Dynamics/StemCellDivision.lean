@@ -57,7 +57,7 @@ The theorem's docstring cites two sources for the balanced case.
 * Clayton et al. (2007), Supplementary Information, its Supplementary Discussion file. Eq. (5)
   on p. 6 defines the single-progenitor model, in which a progenitor divides at rate `λ` into two
   progenitors, one progenitor and one post-mitotic cell, or two post-mitotic cells, with
-  probabilities `r`, `1 - 2r` and `r`, and p. 6 gives the master equation for the joint law of
+  probabilities `r`, `1 - 2r` and `r`, and pp. 6–7 give the master equation for the joint law of
   the numbers of progenitors and post-mitotic cells of a clone from one labelled cell. On
   pp. 7–8 the progenitors alone divide at rate `2 r λ` into two progenitors or none, with
   probability `1/2` each; eq. (6) gives the law of their number at time `t` from one progenitor,
@@ -66,8 +66,10 @@ The theorem's docstring cites two sources for the balanced case.
   `N_A ≫ 1`, the approximate extinction probability `e^{-N_A / (r λ t)}`. On pp. 13–14 two
   further channels, `A → A + C` and `A → B + C` at rates `µ` and `ν` (divisions perpendicular to
   the basal layer), are added to the master equation and treated by numerical integration only.
-* Klein and Simons (2011) is cited by its bibliographic data only: its content was not verified
-  through permitted access for this formalization, and nothing in this file rests on it.
+* Klein and Simons (2011): the theorem's docstring, kept byte for byte as `WantedExt/README.md`
+  requires, also describes its content. That description was not verified through permitted
+  access for this formalization; this file otherwise cites the paper by its bibliographic data
+  only, and nothing in this file rests on it.
 
 The Supplementary Discussion gives no result for unequal fate probabilities beyond the numerical
 study of pp. 13–14, no law at a finite time from more than one progenitor, and no conditional law

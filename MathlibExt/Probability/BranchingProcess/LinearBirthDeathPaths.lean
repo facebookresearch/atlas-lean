@@ -63,33 +63,34 @@ open scoped ENNReal
 
 namespace MathlibExt.Probability.LinearBirthDeath
 
-/-- The path `X` takes the values `ks` at the times `t + h₁`, `t + h₁ + h₂`, …: for `hs = h :: hs'`
-and `ks = k :: ks'`, `X (t + h) = k` and the rest of the path from `t + h` takes the values
-`ks'` after the increments `hs'`. The empty lists give `True`, lists of different lengths
-`False`.
+/-- **Path through given values.** The path `X` takes the values `ks` at the times `t + h₁`,
+`t + h₁ + h₂`, …: for `hs = h :: hs'` and `ks = k :: ks'`, `X (t + h) = k` and the rest of the
+path from `t + h` takes the values `ks'` after the increments `hs'`. The empty lists give `True`,
+lists of different lengths `False`.
 
-Source: derived here. -/
+Source: introduced here. -/
 def PathEvent (X : ℝ → ℕ) : ℝ → List ℝ → List ℕ → Prop
   | _, [], [] => True
   | t, h :: hs, k :: ks => X (t + h) = k ∧ PathEvent X (t + h) hs ks
   | _, [], _ :: _ => False
   | _, _ :: _, [] => False
 
-/-- The Markov product of the transition probabilities of the linear birth–death process from
-`x` along the increments `hs` and the values `ks`:
-`p(x → k₁, h₁) p(k₁ → k₂, h₂) ⋯`, equal to `1` on empty lists and `0` when the lengths differ.
+/-- **Markov product of birth–death transition probabilities.** The Markov product of the
+transition probabilities of the linear birth–death process from `x` along the increments `hs`
+and the values `ks`: `p(x → k₁, h₁) p(k₁ → k₂, h₂) ⋯`, equal to `1` on empty lists and `0` when
+the lengths differ.
 
-Source: derived here. -/
+Source: introduced here. -/
 noncomputable def pathProb (b d : ℝ) : ℕ → List ℝ → List ℕ → ℝ
   | _, [], [] => 1
   | x, h :: hs, k :: ks => transitionProb b d h x k * pathProb b d k hs ks
   | _, [], _ :: _ => 0
   | _, _ :: _, [] => 0
 
-/-- The finite set of the pairs `(a, c)` of lists of naturals of the length of `ks` whose
-entrywise sum is `ks`.
+/-- **Splits of a list of naturals.** The finite set of the pairs `(a, c)` of lists of naturals
+of the length of `ks` whose entrywise sum is `ks`.
 
-Source: derived here. -/
+Source: introduced here. -/
 def listSplits : List ℕ → Finset (List ℕ × List ℕ)
   | [] => {([], [])}
   | k :: ks => ((antidiagonal k) ×ˢ (listSplits ks)).image
