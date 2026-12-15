@@ -4,6 +4,8 @@ Extensions of HyperLTL that compare traces asynchronously, by trajectories, stut
 
 - [Asynchronous HyperLTL](asynchronous-hyperltl.md)
 - [Model checking asynchronous HyperLTL is equivalent to second-order arithmetic](model-checking-asynchronous-hyperltl-is.md)
+- [Model checking asynchronous HyperLTL reduces to truth in second-order arithmetic](model-checking-asynchronous-hyperltl-reduces-to-second-order-arithmetic.md)
+- [Truth in second-order arithmetic reduces to model checking asynchronous HyperLTL with a universal trajectory](second-order-arithmetic-reduces-to-model-checking-universal-trajectory-hyperltl.md)
 - [Satisfiability of existential asynchronous HyperLTL is Σ¹₁-complete](satisfiability-of-existential-asynchronous.md)
 - [Single-trace satisfiability of asynchronous HyperLTL is Σ¹₁-hard](single-trace-satisfiability-of-asynchronous.md)
 - [Model checking stuttering HyperLTL is undecidable](model-checking-stuttering-hyperltl-is.md)
