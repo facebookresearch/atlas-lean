@@ -6,15 +6,15 @@ $$
 L(t)=\sup_{\substack{u,v\in\mathbb R^n\\u\ne v}}\frac{\lVert f(t,u)-f(t,v)\rVert}{\lVert u-v\rVert}.
 $$
 
-Regard $L$ as a nonnegative extended-real function. If its Lebesgue integral on $[t_0,T]$ is finite, then for each $x_0\in\mathbb R^n$ the initial value problem $x'=f(t,x)$, $x(t_0)=x_0$, has a unique classical solution on the full interval $[t_0,T]$, with one-sided derivatives at its endpoints. This requires an integrable rate in time, not a single Lipschitz constant valid throughout the slab.
+Regard $L$ as a nonnegative extended-real function. If its Lebesgue integral on $[t_0,T]$ is finite, then for each $x_0\in\mathbb R^n$ the initial value problem $x'=f(t,x)$, $x(t_0)=x_0$, has a unique classical solution on the full interval $[t_0,T]$, with one-sided derivatives at its endpoints.
 
 In particular, if $U=\mathbb R\times\mathbb R^n$ and $L$ has finite nonnegative Lebesgue integral on $[-R,R]$ for every $R>0$, the solution from any initial time and state is defined for all real times.
 
 ## Depends on
 
+- [Lower Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
 - [Real $n$-space with the Euclidean norm](../../function-spaces/radial-sobolev-embedding/rn.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): this is used for the Picard path integral. The finiteness assumption on the nonnegative rate means genuine Lebesgue integrability, not a bound on a Bochner integral assigned zero for a nonintegrable function.
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): a classical solution is continuously differentiable on its time interval.
 
 ## Proof sketch
@@ -35,6 +35,7 @@ The primitive $A$ is absolutely continuous and $A'=L$ almost everywhere. Since $
 
 ## Proof depends on
 
+- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the integral in the Picard map.
 - [Fixed points of maps whose iterates have null Lipschitz constants](../../fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md): apply to the Picard map on the full continuous-path space.
 - [Power series of the exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md): the factorial bounds are terms of a convergent exponential series.
 - [Derivative of an interval integral at the upper endpoint](../../real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): differentiate the time integral of the continuous field along its fixed path.
