@@ -6,14 +6,9 @@ $$
 E_C(\rho^{\otimes k})=kE_C(\rho).
 $$
 
-The asymptotic LOCC entanglement cost $E_C(\omega)$ of a bipartite density operator $\omega$ uses inputs $|\Psi_-\rangle\langle\Psi_-|^{\otimes m}$, where $|\Psi_-\rangle$ is the singlet in $\mathbb C^2\otimes\mathbb C^2$ and $m$ is a nonnegative integer counting the input singlets; $m=0$ means no input singlets. Its operational definition is given on [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md). The distance convention is
+The statement includes $k=1$ and excludes $k=0$.
 
-$$
-D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)},\qquad
-F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}},
-$$
-
-for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
+Let $E_C$ be the asymptotic [LOCC](local-operations-and-classical-communication-locc.md) [entanglement cost](distillable-entanglement-and-entanglement-cost.md), $D$ the distance convention, and $|\Psi_-\rangle$ the singlet. The cost uses inputs $|\Psi_-\rangle\langle\Psi_-|^{\otimes m}$ where $m$ is a nonnegative integer counting the input singlets; $m=0$ means no input singlets.
 
 ## Depends on
 
@@ -23,14 +18,20 @@ for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-ro
 - [Density matrices, pure states and reduced states](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md)
 - [Fidelity of positive semidefinite matrices](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md)
 
-## Proof depends on
-
-- The operational definition of entanglement cost on [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md).
-- The source's assertion that the set of LOCC operations is closed, its argument that the output block length can be arbitrarily large, repetition of an exact finite-block protocol, and discarding subsystems without increasing the Bures approximation error (authors' open copy, Section 2, proof of Lemma 1).
-
 ## Expansion
 
-Proof inputs: the source's LOCC-closedness assertion, the arbitrarily-large-block argument that uses it, repetition of an exact protocol, and the error bound after discarding subsystems. The statement includes $k=1$ and excludes $k=0$.
+Define the distance convention
+
+$$
+D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)},\qquad
+F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}},
+$$
+
+for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
+
+Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$.
+
+Prove that if for fixed $\epsilon,\delta>0$ and $N$ it is impossible to choose $n\geq N$, $m$, and ${\cal L}$ in the closure $\overline{\mathrm{LOCC}}$ of LOCC with $|E_C(\rho)-m/n|\leq\delta$ and $D({\cal L}(|\Psi_-\rangle\langle\Psi_-|^{\otimes m}),\rho^{\otimes n})\leq\epsilon$, then there exist $n<N$, $m$, and ${\cal L}$ in the closure $\overline{\mathrm{LOCC}}$ of LOCC with $E_C(\rho)=m/n$ and ${\cal L}(|\Psi_-\rangle\langle\Psi_-|^{\otimes m})=\rho^{\otimes n}$ (Section 2, proof of Lemma 1).
 
 ## Sources
 

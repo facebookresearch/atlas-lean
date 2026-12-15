@@ -2,23 +2,7 @@
 
 Let $\mathcal H_A,\mathcal H_B$ be finite-dimensional complex [Hilbert spaces](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) of positive dimensions, and let $\rho$ be a [density operator](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) on $\mathcal H_A\otimes\mathcal H_B$.
 
-For a bipartite density operator $\omega$, its entanglement of formation is
-
-$$
-E_F(\omega)=\inf_{\{p_i,|\psi_i\rangle\}_{i=1}^{q}}
-\sum_{i=1}^{q}p_i S\!\left(\operatorname{Tr}_B|\psi_i\rangle\langle\psi_i|\right),
-$$
-
-where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$. Here $\operatorname{Tr}_B$ is the [partial trace](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) over the second subsystem and $S$ is the von Neumann entropy of the reduced density operator, with logarithms to base $2$. Write $E_F^\infty(\rho)=\lim_{n\to\infty}E_F(\rho^{\otimes n})/n$, with $n$ ranging over positive integers.
-
-The asymptotic LOCC entanglement cost $E_C(\omega)$ of a bipartite density operator $\omega$ uses inputs $|\Psi_-\rangle\langle\Psi_-|^{\otimes m}$, where $|\Psi_-\rangle$ is the singlet in $\mathbb C^2\otimes\mathbb C^2$ and $m$ is a nonnegative integer counting the input singlets; $m=0$ means no input singlets. Its operational definition is given on [Distillable entanglement, entanglement cost and extremal monotone bounds](distillable-entanglement-and-entanglement-cost.md). The distance convention is
-
-$$
-D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)},\qquad
-F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}},
-$$
-
-for density operators $\omega,\tau$ on the same Hilbert space; $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
+The asymptotic [LOCC](local-operations-and-classical-communication-locc.md) [entanglement cost](distillable-entanglement-and-entanglement-cost.md) $E_C(\omega)$ of a bipartite density operator $\omega$ uses inputs $|\Psi_-\rangle\langle\Psi_-|^{\otimes m}$, where $m$ is a nonnegative integer counting the input singlets; $m=0$ means no input singlets.
 
 Suppose a finite ensemble $\{p_i,|\psi_i\rangle\}_{i=1}^{q}$ attains the entanglement of formation of $\rho$, so that
 
@@ -33,13 +17,7 @@ $$
 E_C(\rho)\leq E_F(\rho).
 $$
 
-The hypothesis permits $q=1$ and zero weights. Moreover, for every positive integer $k$,
-
-$$
-E_C(\rho)\leq\frac{E_F(\rho^{\otimes k})}{k},
-\qquad
-E_C(\rho)\leq E_F^\infty(\rho).
-$$
+The hypothesis permits $q=1$ and zero weights.
 
 ## Depends on
 
@@ -52,16 +30,22 @@ $$
 
 ## Proof depends on
 
-- [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md).
-- [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md).
-- The asymptotic equipartition theorem for the strongly typical set, joint concavity of square-root fidelity, preparation of a convex combination from the same EPR pairs, and the triangle inequality for the Bures distance (authors' open copy, Section 2, proof of Lemma 2).
-- Finite optimal ensembles for tensor powers and the regularized limit used in the paragraph immediately following Lemma 2 (authors' open copy, Section 2, Theorem 1 and the paragraph following Lemma 2).
+- [Tensor-power additivity of entanglement cost](tensor-power-additivity-of-entanglement-cost.md)
+- [Asymptotic reversibility of pure-state entanglement under LOCC (BBPS theorem)](asymptotic-reversibility-for-pure-bipartite-states.md)
 
 ## Expansion
 
-Proof inputs: the asymptotic equipartition theorem cited by the source, joint concavity of square-root fidelity, preparation of convex combinations using the same EPR pairs, the Bures triangle inequality, and the source's typical-sequence construction with its uniform resource and approximation bounds.
+Define the entanglement of formation $E_F(\omega)$ of a bipartite density operator $\omega$ by $E_F(\omega)=\inf_{\{p_i,|\psi_i\rangle\}_{i=1}^{q}} \sum_{i=1}^{q}p_i S\!\left(\operatorname{Tr}_B|\psi_i\rangle\langle\psi_i|\right)$, where $q$ is a positive integer, the vectors $|\psi_i\rangle$ are unit vectors, $p_i\geq0$, $\sum_{i=1}^{q}p_i=1$, and $\omega=\sum_{i=1}^{q}p_i|\psi_i\rangle\langle\psi_i|$, with $\operatorname{Tr}_B$ the [partial trace](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/density-matrices-and-reduced-states.md) over the second subsystem and $S$ the [von Neumann entropy](../classical-quantum-information/von-neumann-entropy-and-holevo-information.md) of the reduced density operator, with logarithms to base $2$.
 
-Clarify the proof's typical-probability display and its normalization of the truncated ensemble. Cover the pure-state case and zero ensemble weights without the proof's expressions involving logarithms of the weights. Proof inputs: finite optimal ensembles for tensor powers and the regularized limit.
+Define the singlet $|\Psi_-\rangle$ in $\mathbb C^2\otimes\mathbb C^2$.
+
+Define the Bures distance $D(\omega,\tau)=2\sqrt{1-F(\omega,\tau)}$ with $F(\omega,\tau)=\operatorname{Tr}\sqrt{\omega^{1/2}\tau\omega^{1/2}}$ for density operators $\omega,\tau$ on the same Hilbert space, where $F$ is [square-root fidelity](../../quantum-states-distances-and-entropy/density-matrices-and-fidelity/root-fidelity.md).
+
+Prove that the strongly typical set of an i.i.d. index sequence has probability tending to 1 and at most $2^{n(H+\delta)}$ elements (Section 2, proof of Lemma 2).
+
+Prove that square-root fidelity is jointly concave (Section 2, proof of Lemma 2).
+
+Prove that the Bures distance satisfies the triangle inequality (Section 2, proof of Lemma 2).
 
 ## Sources
 
