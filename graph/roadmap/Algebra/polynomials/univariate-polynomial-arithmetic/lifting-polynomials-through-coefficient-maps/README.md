@@ -1,21 +1,20 @@
 # Lifting polynomials through coefficient maps
 
-A coefficient homomorphism keeps the variable fixed and may identify coefficients. The lifting problem starts with a polynomial over the target and asks for a polynomial over the source that maps to it. When a lift exists, one may also ask for a lift with prescribed support or a monic lift. These are questions about coefficients, not about lifting a root or lifting a factorization.
+Let $f:R\to S$ be a unital homomorphism of semirings, not necessarily commutative. Write $f_*:R[X]\to S[X]$ for the map that applies $f$ to the coefficients and leaves $X$ fixed. The **subsemiring of polynomials that lift through $f$** is the image of $f_*$. Its underlying set consists of the polynomials $p\in S[X]$ for which $p=f_*(q)$ for some $q\in R[X]$.
 
-## Image of the coefficient map
+## Idea
+
+The variable is unchanged by the coefficient map. A lift therefore exists precisely when each coefficient has a preimage; the more refined lifting questions ask what can be preserved when choosing those preimages.
+
+Related reading: [Polynomials in one variable over a semiring](../polynomial-ring.md).
+
+## Statements
 
 - [The subsemiring of polynomials that lift](image-subsemiring.md)
 - [A polynomial lifts exactly when all its coefficients lift](coefficient-test.md)
 - [Surjective coefficient maps lift every polynomial](surjective-coefficients.md)
-
-## Choosing a lift
-
 - [A lift with the same nonzero coefficient positions](same-support.md)
 - [A monic lift with the same natural degree](monic-lift.md)
-
-## Related article
-
-- [Polynomials in one variable over a semiring](../polynomial-ring.md)
 
 ## Sources
 
