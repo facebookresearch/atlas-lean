@@ -1,28 +1,26 @@
 # Zero divisors in formal power series rings
 
-A general series and a single monomial admit different tests for being a non-zero-divisor. For a series, its constant coefficient supplies a sufficient condition. For a monomial, its one coefficient gives an equivalence. The distinction between multiplying on the left and on the right matters when the coefficients need not commute. When the coefficient semiring has no zero divisors, one can also read products by the least weight of a nonzero term.
+Let $R$ be a unital semiring, not necessarily commutative, and $I$ any set. Write $A=R[[X_i:i\in I]]$ for formal series in commuting central indeterminates, with a coefficient for each finitely supported exponent vector $I\to\mathbb N$. Assume that $ab=0$ in $R$ implies $a=0$ or $b=0$. The corresponding implication holds for series: for $F,G\in A$,
 
-## Multiplication on each side
+$$FG=0\quad\Longrightarrow\quad F=0\ \text{or}\ G=0.$$
 
-- [Detecting zero products with the series on the left](constant-term-on-the-left.md)
-- [Detecting zero products with the series on the right](constant-term-on-the-right.md)
+No separate $1_R\ne0_R$ assumption is needed. This is a statement about zero products, not an assertion of cancellation for equal nonzero products in arbitrary semirings.
 
-## Monomials and variables
+## Idea
 
-- [When a monomial is a two-sided non-zero-divisor](regular-monomials.md)
-- [Multiplication by an indeterminate detects zero on either side](each-variable-is-regular.md)
+A nonzero initial coefficient detects whether a series can annihilate another. This connects coefficient regularity, regular monomials, and the product of nonzero formal series.
 
-## Products and weighted order
+Related reading: [Units of the power series ring](../../units-order-and-completion/unit-criterion.md), [Order of a product of formal power series](../../units-order-and-completion/order-of-a-product.md), [Power series over a domain form a domain](../../units-order-and-completion/power-series-over-a-domain.md).
+
+## Statements
 
 - [Formal series inherit the absence of zero divisors](absence-of-zero-divisors.md)
-- [The weighted order of a product is the sum of the weighted orders](weighted-order-of-a-product.md)
-- [Weighted order is additive over a finite product of series](weighted-order-of-a-finite-product.md)
-
-## Related results in one variable
-
-- [Units of the power series ring](https://github.com/facebookresearch/atlas-lean/blob/1e226caaf4e57868f713c3b315f0be98abde7ceb/graph/roadmap/RingTheory/formal-power-series/units-order-and-completion/unit-criterion.md)
-- [Order of a product of formal power series](https://github.com/facebookresearch/atlas-lean/blob/1e226caaf4e57868f713c3b315f0be98abde7ceb/graph/roadmap/RingTheory/formal-power-series/units-order-and-completion/order-of-a-product.md)
-- [Power series over a domain form a domain](https://github.com/facebookresearch/atlas-lean/blob/1e226caaf4e57868f713c3b315f0be98abde7ceb/graph/roadmap/RingTheory/formal-power-series/units-order-and-completion/power-series-over-a-domain.md)
+- [Detecting zero products with the series on the left](constant-term-on-the-left.md) — detects left regularity from the constant coefficient.
+- [Detecting zero products with the series on the right](constant-term-on-the-right.md) — gives the corresponding right-sided test.
+- [When a monomial is a two-sided non-zero-divisor](regular-monomials.md) — specializes regularity to a single monomial.
+- [Multiplication by an indeterminate detects zero on either side](each-variable-is-regular.md) — applies the monomial test to the indeterminates.
+- [The weighted order of a product is the sum of the weighted orders](weighted-order-of-a-product.md) — relates nonzero initial terms to the order of a product.
+- [Weighted order is additive over a finite product of series](weighted-order-of-a-finite-product.md) — iterates the product calculation over finitely many factors.
 
 ## Sources
 

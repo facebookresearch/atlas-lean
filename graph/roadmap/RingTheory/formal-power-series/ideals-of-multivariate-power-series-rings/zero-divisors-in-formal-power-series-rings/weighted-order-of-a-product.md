@@ -8,7 +8,7 @@ The two factors need not be nonzero, and multiplication in $R$ need not be commu
 
 ## Related results
 
-- [Order of a product of formal power series](https://github.com/facebookresearch/atlas-lean/blob/1e226caaf4e57868f713c3b315f0be98abde7ceb/graph/roadmap/RingTheory/formal-power-series/units-order-and-completion/order-of-a-product.md)
+- [Order of a product of formal power series](../../units-order-and-completion/order-of-a-product.md)
 
 ## Sources
 
