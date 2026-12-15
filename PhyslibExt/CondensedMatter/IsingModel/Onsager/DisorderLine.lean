@@ -51,8 +51,6 @@ additional topology and is outside this module.
 
 - [E. Fradkin, *Disorder Operators and their Descendants*
   (§II.A, (2.2), (2.4), pp.4–6)][fradkin2016disorder-v1]
-- L. Kadanoff and H. Ceva introduced the disorder construction described in that source.
-  The existing periodic model preserves its original Lean FRO / Kim Morrison attribution.
 -/
 
 @[expose] public section
@@ -102,7 +100,9 @@ noncomputable def flipCouplings (Γ : Finset (Bond L)) (J : Bond L → ℝ) : Bo
   fun e => if e ∈ Γ then -J e else J e
 
 /-- The Kadanoff–Ceva spin insertion `exp(-2β ∑ e ∈ Γ, J_e σ_src σ_dst)`.
-Its Gibbs expectation is to be identified with the seam partition ratio.
+Fradkin defines the disorder correlator as the seam partition ratio in (2.2), with the
+modified partition sum in (2.4). Writing that ratio as the Gibbs expectation of this
+explicit insertion is derived here and proved by `gibbsExpectation_disorderObservable`.
 
 Source: [E. Fradkin, *Disorder Operators and their Descendants*
 (§II.A, (2.2), (2.4), pp.4–5)][fradkin2016disorder-v1]. -/
@@ -164,8 +164,10 @@ lemma weight_mul_disorderObservable (β : ℝ) (J : Bond L → ℝ)
   ring
 
 /-- The explicit spin insertion has the Kadanoff–Ceva seam partition ratio as its actual
-finite Gibbs expectation. No sign condition on the real couplings or inverse temperature is
-needed for this finite-volume identity.
+finite Gibbs expectation (derived here). Fradkin supplies the ratio definition (2.2) and
+the modified partition sum (2.4), for a uniform ferromagnetic coupling. The insertion
+identity and its extension to arbitrary real bond couplings and inverse temperature are
+derived here; no sign condition is needed for this finite-volume identity.
 
 Source: [E. Fradkin, *Disorder Operators and their Descendants*
 (§II.A, (2.2), (2.4), pp.4–5)][fradkin2016disorder-v1]. -/
@@ -219,6 +221,8 @@ lemma exchange_flip_cut (J : Bond L → ℝ) (η σ : IsingSite L → Bool) :
 
 /-- Local spin flips preserve the actual zero-field finite partition sum when the incident
 cut couplings are reversed. This includes all self and parallel bonds of the periodic model.
+Fradkin states the gauge invariance for a uniform coupling with bond signs `τ = ±1`.
+The extension to arbitrary real bond couplings and flips of a whole region is derived here.
 
 Source: [E. Fradkin, *Disorder Operators and their Descendants*
 (§II.A, paragraph following (2.4), p.5)][fradkin2016disorder-v1]. -/
