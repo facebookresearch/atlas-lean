@@ -20,13 +20,13 @@ $$
 \in L^1_{\mathrm{loc}}(\mathbb{R}_+ \times \mathbb{R}^d_x \times \mathbb{R}^d_v)
 $$
 
-and, for every Lipschitz function $\beta : \mathbb{R}_+ \to \mathbb{R}$ for which there is a constant $C$ such that
+and, for every Lipschitz function $\beta : \mathbb{R}_+ \to \mathbb{R}$, differentiable on $\mathbb{R}_+$, for which there is a constant $C$ such that
 
 $$
 |\beta'(s)| \le \frac{C}{1+s}
 $$
 
-for almost every $s \ge 0$, one has
+for every $s \ge 0$, one has
 
 $$
 T\beta(f) = \beta'(f)Q(f,f)

@@ -64,13 +64,15 @@ Q^n(g,g)
   \overline{Q}_n(g,g).
 $$
 
-Then there is a unique global nonnegative smooth solution $f_n$ of
+Then there is a unique solution $f_n$ of
 
 $$
 Tf_n = Q^n(f_n,f_n),
 \qquad
 f_n(0,x,v) = f_n^0(x,v).
 $$
+
+in the class of Proposition 1: $f_n$ is positive, lies in $C^1(\mathbb{R}_+; \mathcal{S}(\mathbb{R}^d\times\mathbb{R}^d))$, and $|\log f_n|$ has polynomial growth in $(x,v)$ locally uniformly in $t$.
 
 For every $\theta > 0$, these solutions obey the uniform bounds
 

@@ -46,7 +46,7 @@ $$
 T\log(1+f)=\frac{Q(f,f)}{1+f}
 $$
 
-in the sense of distributions, then $f$ is a tempered solution.
+in the sense of distributions, then $f$ is a tempered solution with initial datum $f(0)$.
 
 Conversely, if $f$ is a tempered solution and the two normalized gain and loss terms above are locally integrable, then $f$ is a renormalized solution.
 
