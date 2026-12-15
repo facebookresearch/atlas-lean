@@ -23,10 +23,6 @@ open Cslib.Circuits Cslib.RangeAvoidanceWanted Cslib.SearchProblemsWanted
 open Cslib.CircuitComplexityWanted Cslib.Complexity.Classes
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 
-/-- The natural number with binary digits `bits`, least significant digit first. -/
-def ofBinary (bits : List Bool) : ℕ :=
-  bits.foldr (fun b k => 2 * k + b.toNat) 0
-
 /-- The wire with index `k` of a program with `n` inputs and `g` gates: input `k` when
 `k < n`, gate `k - n` when `n ≤ k < n + g`, and no wire otherwise. -/
 def wireOf (n g k : ℕ) : Option (Wire n g) :=
@@ -58,20 +54,22 @@ def programOfReversed (n : ℕ) :
         (lineOf n rest.length op a b).map fun line => .gate p line
 
 /-- **Gate-list descriptions of circuits.** A description lists, as binary numerals with the
-least significant digit first, the number of inputs `n` and outputs `m`, then the gates in
-order, each as an operation code and two wire indices (`lineOf`), then the output wires.
-Wire `k` is input `k` when `k < n` and gate `k - n` otherwise. -/
+least significant digit first (read by `qNumOf`), the number of inputs `n` and outputs `m`,
+then the gates in order, each as an operation code and two wire indices (`lineOf`), then the
+output wires. Wire `k` is input `k` when `k < n` and gate `k - n` otherwise. -/
 abbrev CircuitDescription :=
   (List Bool × List Bool) × List (List Bool × List Bool × List Bool) × List (List Bool)
 
 /-- The Avoid instance a gate-list description describes, if the description is well formed:
-every gate reads only inputs and earlier gates, and there are exactly `m` output wires. -/
+every gate has an operation code at most `4` and reads only inputs and earlier gates, every
+output wire is an input or a gate, and there are exactly `m` output wires. Otherwise there is
+no instance. -/
 def ofDescription (d : CircuitDescription) : Option (AvoidInstance Boolean.signature) :=
-  let n := ofBinary d.1.1
-  let m := ofBinary d.1.2
-  let gates := (d.2.1.map fun r => (ofBinary r.1, ofBinary r.2.1, ofBinary r.2.2)).reverse
+  let n := qNumOf d.1.1
+  let m := qNumOf d.1.2
+  let gates := (d.2.1.map fun r => (qNumOf r.1, qNumOf r.2.1, qNumOf r.2.2)).reverse
   (programOfReversed n gates).bind fun p =>
-    (d.2.2.mapM fun w => wireOf n gates.length (ofBinary w)).bind fun outs =>
+    (d.2.2.mapM fun w => wireOf n gates.length (qNumOf w)).bind fun outs =>
       if h : outs.length = m then
         some ⟨n, m, ⟨p, fun j => outs[j.val]'(Nat.lt_of_lt_of_eq j.isLt h.symm)⟩⟩
       else none
