@@ -1,6 +1,6 @@
 # Integrable large-time interaction on each time ray
 
-Let $H_0=-\Delta$ on $L^2(\mathbb R^3)$, $V\in L^2(\mathbb R^3)$ real and $\psi\in L^1(\mathbb R^3)\cap L^2(\mathbb R^3)$. On either time ray one has
+Let $H_0=-\Delta$ on $L^2(\mathbb R^3)$, $V\in L^2(\mathbb R^3)$ and $\psi\in L^1(\mathbb R^3)\cap L^2(\mathbb R^3)$. On either time ray the interaction norm is integrable from time parameter $s=1$ to infinity and obeys
 
 $$\int_1^\infty \|V e^{\mp isH_0}\psi\|_2\,ds\le \frac{1}{4\pi^{3/2}}\|\psi\|_1\|V\|_2.$$
 
@@ -8,6 +8,8 @@ The lower integration limit is positive. The dispersive majorant here is not int
 
 ## Depends on
 
+- [Self-adjointness of the free Laplacian](../../../operator-theory/integral-and-multiplication/free-laplacian/self-adjointness-of-the-free-laplacian.md)
+- [The unitary exponential of a self-adjoint operator](../../../operator-theory/spectral-theory/partial-hilbert-operators/unitary-evolution-and-product-formulas/unitary-exponential-and-its-domain.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 
