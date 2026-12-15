@@ -86,7 +86,9 @@ def size (m V k : ℕ) : ℕ := (m + 1) * (V + 1) * g.blockSize k
 /-- **Offset kind.** For a grid rule with $B_0$ fixed vertices and $B_1$ ladders per cell and a
 ladder length $k$, an offset $\alpha < B_0$ has kind $\alpha$ (fixed vertex $\alpha$); an offset
 $\alpha \ge B_0$ with $\ell = \lfloor (\alpha - B_0) / k \rfloor < B_1$ has kind $B_0 + \ell$ (a
-vertex of ladder $\ell$); every other offset has kind $B_0 + B_1$. -/
+vertex of ladder $\ell$); every other offset has kind $B_0 + B_1$. For $k = 0$ the division
+is read as $\lfloor n / 0 \rfloor = 0$, so every offset $\alpha \ge B_0$ has kind $B_0$ if
+$B_1 > 0$ and kind $B_0 + B_1$ otherwise. -/
 def kind (k α : ℕ) : Fin (g.B₀ + g.B₁ + 1) :=
   if h : α < g.B₀ then ⟨α, by omega⟩
   else if h' : (α - g.B₀) / k < g.B₁ then ⟨g.B₀ + (α - g.B₀) / k, by omega⟩
@@ -94,7 +96,8 @@ def kind (k α : ℕ) : Fin (g.B₀ + g.B₁ + 1) :=
 
 /-- **Ladder index of an offset.** For a grid rule with $B_0$ fixed vertices per cell and a
 ladder length $k$, the index $(\alpha - B_0) \bmod k$ of an offset $\alpha \ge B_0$ within its
-ladder, and $0$ for $\alpha < B_0$. -/
+ladder, and $0$ for $\alpha < B_0$. For $k = 0$ the remainder is read as $n \bmod 0 = n$, so the
+index of an offset $\alpha \ge B_0$ is then $\alpha - B_0$. -/
 def ladderIdx (k α : ℕ) : ℕ := if α < g.B₀ then 0 else (α - g.B₀) % k
 
 end GridRule
@@ -112,7 +115,8 @@ variable (g : GridRule)
 /-- **Entry of a grid matrix.** Fix a grid rule, a dense CNF formula $\varphi$, $m, V, k \in
 \mathbb{N}$ and the block size $B$. Vertex $i$ lies in cell $(r, s)$ at offset $\alpha$, where
 $\alpha = i \bmod B$, $r = \lfloor \lfloor i / B \rfloor / (V + 1) \rfloor$ and
-$s = \lfloor i / B \rfloor \bmod (V + 1)$. The entry between vertices $i$ and $i'$ is the entry
+$s = \lfloor i / B \rfloor \bmod (V + 1)$ (for $B = 0$, read $\lfloor n / 0 \rfloor = 0$ and
+$n \bmod 0 = n$). The entry between vertices $i$ and $i'$ is the entry
 rule applied to the slots of their cells, the comparison features of their rows below $m + 1$, of
 their columns below $V + 1$, their offset kinds, and the comparison features of their ladder
 indices below $k$. -/

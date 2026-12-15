@@ -28,7 +28,7 @@ the weight of the edge $a \to b$. -/
 def xorGadget : Matrix (Fin 4) (Fin 4) R :=
   !![0, 0, 1, 0; 1, 1, 1, -1; 1, -1, 1, 1; 0, 1, 0, 0]
 
-/-- **The exclusive-or gadget alone has no cycle cover.** Over every commutative ring, the
+/-- **The permanent of the exclusive-or gadget vanishes.** Over every commutative ring, the
 permanent of the exclusive-or gadget is $0$. -/
 theorem pm_xorGadget : pm (xorGadget : Matrix (Fin 4) (Fin 4) R) = 0 := by
   simp [pm_fin_expand, Fin.sum_univ_succ, pm_fin_zero, xorGadget, Fin.succ]

@@ -56,10 +56,11 @@ theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEn
   rfl
 
 /-- **Decoding a matrix input.** A bit string $x$ decodes, in the canonical bit-string encoding of
-$\mathbb{N} \times \mathrm{List}\,\mathbb{N}$, to the pair $(n, e)$ exactly when there are bit
-strings $d$ and $b_0, \dots, b_{k-1}$ such that $x$ is the self-delimited form of $d$ followed by
-the self-delimited forms of $b_0, \dots, b_{k-1}$, $n$ is the number that $d$ encodes in binary,
-and $e$ is the list of the numbers that $b_0, \dots, b_{k-1}$ encode in binary. -/
+pairs of a natural number and a finite list of natural numbers, to the pair $(n, e)$ exactly
+when there are bit strings $d$ and $b_0, \dots, b_{k-1}$ such that $x$ is the self-delimited form
+of $d$ followed by the self-delimited forms of $b_0, \dots, b_{k-1}$, $n$ is the number that $d$
+encodes in binary, and $e$ is the list of the numbers that $b_0, \dots, b_{k-1}$ encode in
+binary. -/
 theorem decode_pair (x : List Bool) (n : ℕ) (es : List ℕ) :
     bitDecode (α := ℕ × List ℕ) x = some (n, es) ↔
       ∃ (nb : List Bool) (bs : List (List Bool)), x = delimit nb ++ (bs.map delimit).flatten ∧

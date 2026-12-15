@@ -303,8 +303,8 @@ theorem verifier_iff (x w : List Bool) (hw : w.length = x.length) :
 end Membership
 
 /-- **The permanent of a 0-1 matrix is in #P.** The function on bit strings that sends a bit
-string $x$ that decodes, in the canonical bit-string encoding of
-$\mathbb{N} \times \mathrm{List}\,\mathbb{N}$, to a pair $(n, e)$ with $|e| = n^2$ and every
+string $x$ that decodes, in the canonical bit-string encoding of pairs of a natural number and a
+finite list of natural numbers, to a pair $(n, e)$ with $|e| = n^2$ and every
 entry of $e$ at most $1$ to the permanent
 $\sum_{\sigma \in S_n} \prod_{i < n} e_{i n + \sigma(i)}$ of the $n \times n$ matrix with
 row-major entries $e$, and every other bit string to $0$, is in $\#\mathsf{P}$. -/

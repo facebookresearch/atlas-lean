@@ -338,7 +338,7 @@ theorem varCyc_cond_iff (occ : Fin m → Option (Bool × Bool)) (b : Bool) :
 
 end Cover
 
-/-- **The variable gadget has two covers.** For $0 < m$ and occurrences $\omega$, the permanent of
+/-- **The permanent of the variable gadget.** For $0 < m$ and occurrences $\omega$, the permanent of
 the variable gadget of length $m$ with occurrences $\omega$ is $[A] + [B]$, where $A$ says that
 every position $r$ with $\omega(r) = (\mathrm{true}, u)$ has $u = \mathrm{true}$ and every
 position with $\omega(r) = (\mathrm{false}, u)$ has $u = \mathrm{false}$, $B$ says the same with
