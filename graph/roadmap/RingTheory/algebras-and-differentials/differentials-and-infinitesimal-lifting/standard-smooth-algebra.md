@@ -38,11 +38,12 @@ $R[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ as an $R$-algebra.
 ## Depends on
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
-- [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Expansion
 
 - Define polynomial rings in finitely many variables over a ring.
+- Define the formal partial derivatives of a polynomial in several variables.
+- Define the determinant of a square matrix over a commutative ring.
 
 ## Sources
 

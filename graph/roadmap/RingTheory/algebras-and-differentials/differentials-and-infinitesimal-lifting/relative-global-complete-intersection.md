@@ -9,7 +9,9 @@ Let $R \to S$ be a ring map. Then $R \to S$ is a relative global complete inters
 
 ## Expansion
 
-- Define ring maps, polynomial rings in finitely many variables over a ring, and the fibres of $\operatorname{Spec}(S) \to \operatorname{Spec}(R)$.
+- Define ring maps.
+- Define polynomial rings in finitely many variables over a ring.
+- Define the fibres of $\operatorname{Spec}(S) \to \operatorname{Spec}(R)$.
 
 ## Sources
 
