@@ -52,6 +52,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.Probability.ChenSteinConditionalMeans
+public import MathlibExt.Probability.ChenSteinPoissonApproximationDefs
 public import Mathlib.MeasureTheory.Measure.TotalVariation.Defs
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.ProductMeasure
@@ -124,54 +125,6 @@ public theorem_wanted sSup_integral_eq_tvDist (μ ν : Measure ℕ) [IsProbabili
 end Norms
 
 variable {Ω I : Type*} [MeasurableSpace Ω] [Countable I]
-
-/-- **Sum of the means.** `λ = ∑_α p_α` as a real number: the `ENNReal.toReal` of the sum, so `0`
-when the sum is infinite. In the dependent Bernoulli setting the sum is finite. -/
-noncomputable def lam (P : Measure Ω) (X : I → Ω → ℕ) : ℝ :=
-  (∑' a, pr P X a).toReal
-
-/-- `W = ∑_α X_α`, pointwise, as a function `Ω → ℕ∞`. It is a random element of `ℕ∞` when it is
-measurable, for example when every `X_α` is, as in the dependent Bernoulli setting. -/
-noncomputable def W (X : I → Ω → ℕ) (ω : Ω) : ℕ∞ :=
-  ∑' a, (X a ω : ℕ∞)
-
-/-- The pushforward `P.map fun ω => (W X ω).toNat`, where `ENat.toNat` sends `⊤` to `0`. When
-`W.toNat` is almost everywhere measurable it is the law on `ℕ` of `W.toNat`. In the dependent
-Bernoulli setting every `X_α` is measurable and `λ = E W < ∞`, so `W < ⊤` almost surely and
-this is the law of `W`. Without that measurability it is not a pushforward law: Mathlib's
-`Measure.map` of a map that is not almost everywhere measurable is a Dirac mass at an arbitrary
-point. -/
-noncomputable def lawWToNat (P : Measure Ω) (X : I → Ω → ℕ) : Measure ℕ :=
-  P.map fun ω => (W X ω).toNat
-
-/-- `b₁ = ∑_α ∑_{β ∈ B_α} p_α p_β`. -/
-noncomputable def b₁ (P : Measure Ω) (X : I → Ω → ℕ) (B : I → Set I) : ℝ≥0∞ :=
-  ∑' a, ∑' b : B a, pr P X a * pr P X b
-
-/-- `b₂ = ∑_α ∑_{β ∈ B_α, β ≠ α} E(X_α X_β)`, each term the lower Lebesgue integral of
-`X_α X_β`, which is its expectation when the `X_α` are measurable, as in the dependent Bernoulli
-setting. -/
-noncomputable def b₂ (P : Measure Ω) (X : I → Ω → ℕ) (B : I → Set I) : ℝ≥0∞ :=
-  ∑' a, ∑' b : (B a \ {a} : Set I), ∫⁻ ω, (X a ω * X b ω : ℝ≥0∞) ∂P
-
-/-- **Poisson approximation for the number of occurrences** (Arratia, Goldstein and Gordon 1989,
-Theorem 1, first part): in the dependent Bernoulli setting under a probability measure
-(nonempty countable `I`, measurable `X_α ∈ {0, 1}`, every `p_α > 0`, `λ = ∑ p_α < ∞`,
-`α ∈ B_α`; then `λ > 0`), with `Z` Poisson of mean `λ` and `L(W)` the law of `W.toNat` (equal to
-the law of `W`, as `W < ⊤` almost surely),
-`‖L(W) - L(Z)‖ ≤ 2[(b₁ + b₂)(1 - e^{-λ})/λ + b₃'(1 ∧ 1.4 λ^{-1/2})] ≤ 2(b₁ + b₂ + b₃)`.
-
-Source: Arratia, Goldstein and Gordon (1989), Theorem 1. -/
-public theorem_wanted tvDist_lawWToNat_poisson_le (P : Measure Ω) [IsProbabilityMeasure P]
-    (X : I → Ω → ℕ) (B : I → Set I) (hX : BernoulliSetting P X B) :
-    ENNReal.ofReal (tvDist (lawWToNat P X) (poissonMeasure (lam P X).toNNReal)) ≤
-        2 * ((b₁ P X B + b₂ P X B) *
-            ENNReal.ofReal ((1 - Real.exp (-lam P X)) / lam P X) +
-          b₃' P X B * ENNReal.ofReal (min 1 (1.4 / Real.sqrt (lam P X)))) ∧
-      2 * ((b₁ P X B + b₂ P X B) *
-            ENNReal.ofReal ((1 - Real.exp (-lam P X)) / lam P X) +
-          b₃' P X B * ENNReal.ofReal (min 1 (1.4 / Real.sqrt (lam P X)))) ≤
-        2 * (b₁ P X B + b₂ P X B + b₃ P X B)
 
 /-- **Probability of no occurrence** (Arratia, Goldstein and Gordon 1989, Theorem 1, second part):
 in the dependent Bernoulli setting under a probability measure (nonempty countable `I`, measurable
