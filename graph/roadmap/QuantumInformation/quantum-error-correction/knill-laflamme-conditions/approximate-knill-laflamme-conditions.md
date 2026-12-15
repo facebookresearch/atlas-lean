@@ -21,9 +21,6 @@ A code with projector $P$ is $\varepsilon$-correctable under $\mathcal{N}(\rho) 
 
 ## Expansion
 
-- Define the entanglement fidelity of channels $\mathcal{N}, \mathcal{M}$ on a state $\rho$ by $F_\rho(\mathcal{N}, \mathcal{M}) = f((\mathcal{N} \otimes \mathrm{id})(|\psi\rangle\langle\psi|), (\mathcal{M} \otimes \mathrm{id})(|\psi\rangle\langle\psi|))$, where $|\psi\rangle$ is a purification of $\rho$ (Bény and Oreshkov, Main result section).
-- Define the Bures distance of channels by $d(\mathcal{N}, \mathcal{M}) = \max_\rho \sqrt{1 - F_\rho(\mathcal{N}, \mathcal{M})}$ (Bény and Oreshkov, equation (5)).
-- Define $\varepsilon$-correctability of a code with encoding channel $\mathcal{E}$ under noise $\mathcal{N}$ by the existence of a recovery channel $\mathcal{R}$ with $d(\mathcal{R}\mathcal{N}\mathcal{E}, \mathrm{id}) \le \varepsilon$ (Bény and Oreshkov, Definition 1).
 - Define a channel complementary to $\mathcal{N}(\rho) = \operatorname{Tr}_K(W \rho W^{*})$, where $W$ is an isometry into a target space $B$ tensored with an environment space $K$, by $\widehat{\mathcal{N}}(\rho) = \operatorname{Tr}_B(W \rho W^{*})$ (Bény and Oreshkov, Background paragraph before equation (1)).
 - Prove that the channels complementary to $\mathcal{N}(\rho) = \sum_i E_i \rho E_i^{*}$ are exactly those of the form $\widehat{\mathcal{N}}(\rho) = \sum_{ij} \operatorname{Tr}(E_i \rho E_j^{*}) |i\rangle\langle j|$ for a choice of orthonormal family $|i\rangle$ in the environment (Bény and Oreshkov, equation (1) and the sentence after it).
 - Prove that channels $\mathcal{N}, \mathcal{M}$ with the same input space and complementary channels $\widehat{\mathcal{N}}, \widehat{\mathcal{M}}$ satisfy $\max_{\mathcal{R}} \min_\rho F_\rho(\mathcal{R}\mathcal{N}, \mathcal{M}) = \max_{\mathcal{R}'} \min_\rho F_\rho(\widehat{\mathcal{N}}, \mathcal{R}'\widehat{\mathcal{M}})$, where the maxima range over channels with the appropriate source and target spaces (Bény and Oreshkov, Theorem 1).
@@ -32,4 +29,4 @@ A code with projector $P$ is $\varepsilon$-correctable under $\mathcal{N}(\rho) 
 
 ## Sources
 
-- C. Bény and O. Oreshkov, *General conditions for approximate quantum error correction and near-optimal recovery channels*, Phys. Rev. Lett. 104 (2010), 120501, arXiv:0907.5391, Definition 1 and Corollary 2; Background paragraph before equation (1), equation (1) and the sentence after it, Theorem 1, Knill–Laflamme conditions section, proof of Corollary 2, Main result section, and equation (5).
+- C. Bény and O. Oreshkov, *General conditions for approximate quantum error correction and near-optimal recovery channels*, Phys. Rev. Lett. 104 (2010), 120501, arXiv:0907.5391, Definition 1 and Corollary 2; equation (1) with the paragraph before it and the sentence after it, Theorem 1, the Knill–Laflamme conditions section and the proof of Corollary 2.
