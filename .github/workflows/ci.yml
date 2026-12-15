@@ -135,8 +135,7 @@ jobs:
           uv run --frozen pytest -q
           tests/ui/test_site_mathjax_node.py tests/ui/test_explorer_title_math.py tests/ui/test_site_check.py
 
-  # The graph as committed, with no Lean build. The wiki build's own check runs
-  # after `lean-facts` has unlinked any stale link, so it cannot catch one.
+  # The graph as committed, with no Lean build, and the graph scripts' tests.
   graph:
     name: check the graph
     # Pull requests skip this job (see `preflight`).
@@ -146,8 +145,13 @@ jobs:
     # about 1.7 times the longest. Merge groups ran it on the 16-core runner
     # until December 2026, in 7.3 minutes. A push to main and a manual dispatch
     # from main run it on the 16-core runner, as `build` (see `preflight`).
+    # The steps moved here from blueprint-pages.yml and graph-sync.yml add
+    # about 2 minutes off GitHub (December 2026, one core: the page check and
+    # the fast tests 1 each), 11 more when the slow tests run, and in a merge
+    # group the graph-sync check's 14 (on a real pair of main); 60 keeps a
+    # margin for a merge group that runs them all.
     runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
-    timeout-minutes: 25
+    timeout-minutes: 60
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
       # the base the move ledger is checked against.
@@ -200,8 +204,7 @@ jobs:
       # pull request and merge group: fragments have distinct names, so Git
       # merges them without the shared end-of-file conflict of one file, and
       # only this step checks them together before they merge. It runs
-      # scripts/card_moves.py (scripts/graph/card_moves.py, through its temporary
-      # shim), which needs no package and reads the ledger's
+      # scripts/graph/card_moves.py, which needs no package and reads the ledger's
       # files and, of the rest of the tree, only Git tree-entry metadata (names,
       # modes and types) for regular roadmap README.md files, not page contents:
       # its rows are checked as one logical ledger, by the
@@ -210,7 +213,7 @@ jobs:
       # independent of each other and of the base's fragments that sort after
       # them. What needs the rest of the tree, whether each move ends at a live
       # page of its article and whether every move since the base has its row,
-      # is the card script's, in the site build and `check the cards`. The base
+      # is scripts/graph/check_pages.py's, in `Check the pages the change touches`. The base
       # is the commit this checkout was made from: a pull request's merge
       # commit's first parent, and a merge group's base commit; one that cannot
       # be read stops the step. A push to main and a manual run check the
@@ -244,7 +247,170 @@ jobs:
               base=(--base "$GROUP_BASE")
               ;;
           esac
-          python3 scripts/card_moves.py check "${base[@]}"
+          python3 scripts/graph/card_moves.py check "${base[@]}"
+
+      # scripts/mathgraph-map.jsonl (docs/graph/maintaining.md#the-map), as blueprint-pages.yml checked it until its
+      # retirement: each line valid and, in a merge group, the map at the group's base commit the start of this one,
+      # unchanged, with each line appended since recording a page the change adds. A push to main and a manual run
+      # check the lines alone. It writes nothing.
+      - name: Check that the import map only grows
+        timeout-minutes: 5
+        env:
+          GROUP_BASE: ${{ github.event.merge_group.base_sha || '' }}
+        run: |
+          set -euo pipefail
+          base=()
+          if [[ -n "$GROUP_BASE" ]]; then
+            git cat-file -e "$GROUP_BASE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$GROUP_BASE"
+            base=(--base "$GROUP_BASE")
+          fi
+          uv run --locked --project "$AUTOFORM" --with jsonschema==4.26.0 \
+            python scripts/graph/check_mathgraph_map.py "${base[@]}"
+
+      # The commit the two report-only checks below compare with: a merge group's base commit, the commit a push moved
+      # main from, or a manual run's first parent, fetched when the checkout lacks it. Without one, they are skipped.
+      - name: Find the base commit
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GIVEN_BASE: ${{ github.event.merge_group.base_sha || github.event.before || '' }}
+        run: |
+          set -euo pipefail
+          base="${GIVEN_BASE:-$(git rev-parse --verify 'HEAD^1')}"
+          [[ "$base" =~ ^[0-9a-f]{40}$ ]] || { echo "No base commit for this run" >&2; exit 1; }
+          git cat-file -e "$base^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$base"
+          echo "GRAPH_BASE=$base" >> "$GITHUB_ENV"
+
+      # Report-only, as the retired graph-sync.yml ran them: whether the graph is in step with the Lean (exit 1 when it
+      # is not, mostly for pages the next graph-sync batch writes), and the pages, annotation rows and ledger fragments
+      # the change touches (exit 1 on findings, 2 when the check cannot run). Their output names the change's files, so
+      # it is replayed with workflow commands stopped. Neither can fail this job. The Markdown packages both scripts
+      # import, markdown, pymdown-extensions and PyYAML (pymdown-extensions' dependency), are AutoformBot's, at
+      # autoform/uv.lock's versions and hashes.
+      # The graph sync runs in merge groups only, the backstop: it took 14 minutes on one core off GitHub on a real
+      # pair of main (December 2026), and the maintainers' batches run it off GitHub before every push.
+      - name: Check that the graph is in step with the Lean
+        if: env.GRAPH_BASE != '' && github.event_name == 'merge_group'
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          status=0
+          uv run --locked --project "$AUTOFORM" \
+            python scripts/graph/sync_wiki.py declarations --base "$GRAPH_BASE" --check \
+            --report build/graph-sync.json > build/graph-sync.txt 2>&1 || status=$?
+          token="graph-sync-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          echo "::stop-commands::$token"
+          cat build/graph-sync.txt
+          printf '\n::%s::\n' "$token"
+          exit "$status"
+
+      # check_pages.py reads both commits from Git objects alone and refuses a partial clone, which this job's sparse
+      # checkout is: it runs from a clone of the two commits fetched whole, with only scripts/, the graph's roadmap
+      # README and its links' defaults checked out (the check compares the head's defaults with this checkout's).
+      - name: Check the pages the change touches
+        if: env.GRAPH_BASE != ''
+        continue-on-error: true
+        timeout-minutes: 10
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          pages="$RUNNER_TEMP/pages"
+          git init -q "$pages"
+          git -C "$pages" sparse-checkout set --no-cone /scripts/ "/$GRAPH_DIR/roadmap/README.md" \
+            "/$GRAPH_DIR/links/_defaults.json"
+          git -C "$pages" fetch -q --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            "$GITHUB_SHA" "$GRAPH_BASE"
+          git -C "$pages" -c advice.detachedHead=false checkout -q "$GITHUB_SHA"
+          status=0
+          uv run --locked --project "$AUTOFORM" \
+            python "$pages/scripts/graph/check_pages.py" --base "$GRAPH_BASE" --head HEAD \
+            --report build/check-pages.json > build/check-pages.txt 2>&1 || status=$?
+          token="check-pages-$(od -An -N16 -tx1 /dev/urandom | tr -d ' \n')"
+          echo "::stop-commands::$token"
+          cat build/check-pages.txt
+          printf '\n::%s::\n' "$token"
+          exit "$status"
+
+      - name: Keep the graph reports
+        if: always() && env.GRAPH_BASE != ''
+        continue-on-error: true
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: graph-sync
+          path: |
+            build/graph-sync.json
+            build/graph-sync.txt
+            build/check-pages.json
+            build/check-pages.txt
+          if-no-files-found: warn
+          retention-days: 3
+
+      # The graph scripts' unit tests, which blueprint-pages.yml ran until its retirement, with AutoformBot's packages
+      # (jsonschema for the import map's). These read the committed graph data, so they run every time.
+      - name: Test the graph scripts
+        timeout-minutes: 10
+        run: >-
+          uv run --locked --project "$AUTOFORM" --with jsonschema==4.26.0
+          python -m unittest
+          scripts.graph.test_generate_wiki_navigation
+          scripts.graph.test_generate_wiki_docstrings
+          scripts.graph.test_check_mathgraph_map
+          scripts.graph.test_extract_v2_lean_dependencies
+          scripts.graph.test_blueprint_taxonomy
+          scripts.graph.test_check_pages
+          scripts.graph.test_graph_workflows
+
+      # The slow ones, minutes each, run only when what they test or read changed since the base, the merge group's
+      # base commit or the commit a push moved main from: scripts/, website/, AutoformBot, this workflow or the
+      # graph's annotations (graph/links/), which some of them check as committed. A manual run, or a base that cannot
+      # be read, runs them.
+      - name: Decide whether to run the slow graph script tests
+        id: slow
+        timeout-minutes: 5
+        env:
+          BASE: ${{ github.event.merge_group.base_sha || github.event.before || '' }}
+        run: |
+          set -euo pipefail
+          run=true
+          if [[ "$BASE" =~ ^[0-9a-f]{40}$ ]] \
+              && { git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch --no-tags --depth=1 origin "$BASE"; } \
+              && git diff --quiet "$BASE" HEAD -- scripts website autoform .github/workflows/ci.yml graph/links; then
+            run=false
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
+
+      # One process a suite, side by side, so that the step takes about as long as test_graph_batch alone; each log
+      # is printed whole once all have ended. bash starts a background command with SIGINT ignored, and
+      # test_regroup_folder interrupts its tool with SIGINT: `env --default-signal=INT` gives the signal back.
+      - name: Test the slow graph scripts
+        if: steps.slow.outputs.run != 'false'
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          suites=(scripts.graph.test_sync_wiki scripts.graph.test_cards scripts.graph.test_regroup_folder
+                  scripts.graph.test_graph_batch)
+          pids=()
+          for suite in "${suites[@]}"; do
+            env --default-signal=INT uv run --locked --project "$AUTOFORM" python -m unittest "$suite" \
+              > "$RUNNER_TEMP/$suite.log" 2>&1 &
+            pids+=("$!")
+          done
+          status=0
+          for i in "${!suites[@]}"; do
+            wait "${pids[$i]}" || { status=1; echo "::error title=${suites[$i]}::failed (its log follows)"; }
+          done
+          for suite in "${suites[@]}"; do
+            echo "::group::${suite}"
+            cat "$RUNNER_TEMP/$suite.log"
+            echo "::endgroup::"
+          done
+          exit "$status"
 
   # On a pull request, whether it needs `build` (scripts/ci_scope.py): one that
   # changes only graph data and documentation does not. Other runs skip this

@@ -981,7 +981,7 @@ for library in NotALibrary Linked; do
 done
 rm "$TMP_ROOT/repo/Linked"
 grep -qx '          scripts/checks/list_v2_modules.sh v2-modules.txt' \
-  "$REPO_ROOT/.github/workflows/blueprint-pages.yml" ||
+  "$REPO_ROOT/.github/workflows/ci.yml" ||
   fail "wiki dump does not use the shared module list"
 grep -qx 'scripts/checks/list_v2_modules.sh "$modules" "${libraries\[@\]}" || {' \
   "$REPO_ROOT/scripts/checks/check_declaration_collisions.sh" ||

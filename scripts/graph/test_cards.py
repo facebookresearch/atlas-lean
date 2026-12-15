@@ -6688,21 +6688,6 @@ class SiteHistory(Vault):
         self.assertNotIn('id="fresh"', site.files[f"roadmap/{g}/old/README.md"])
 
 
-class Workflow(unittest.TestCase):
-    def test_the_card_inputs_exist_and_trigger_the_check(self) -> None:
-        # The wiki job's workflow test leaves the card files' presence on disk to the card job.
-        import yaml
-
-        from scripts.website.test_blueprint_workflow import CARD_INPUTS, build_paths
-
-        root = Path(__file__).resolve().parents[2]
-        workflow = yaml.safe_load((root / ".github" / "workflows" / "blueprint-pages.yml").read_text())
-        paths = build_paths(workflow)
-        for path in CARD_INPUTS:
-            self.assertIn(path, paths)
-            self.assertTrue((root / path).is_file(), path)
-
-
 class StronglyConnected(unittest.TestCase):
     def test_components_and_one_cycle_each(self) -> None:
         edges = {"a": ["b"], "b": ["c", "a"], "c": ["d"], "d": ["c"], "e": []}
