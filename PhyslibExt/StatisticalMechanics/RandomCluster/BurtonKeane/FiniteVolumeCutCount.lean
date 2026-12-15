@@ -107,7 +107,6 @@ lemma bc86_fiber_arms_can_coincide (ω : ConfigSpace (Sym2 (Site d))) (L : ℕ) 
     bc81_infinite_clusters_coincide_of_le_one ω hN hinf₁ hinf₁'⟩
 
 lemma bc86_count_holds_of_le_one_and_gnData (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
-    (_hN : numInfiniteClusters d ω ≤ 1)
     (hgn : ∀ c : Fin d → Fin (2 * L + 1), bc75_FiberGnTrifData ω L R c) :
     bc73_SublatticeForest ω L R :=
   StatMech.Walls.bc75_sublatticeForest_of_gnTrifData ω L R hgn
