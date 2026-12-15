@@ -43,9 +43,12 @@ open Finset MathlibExt.Combinatorics.Coding.TannerCode
 variable {ι V : Type*} [Fintype ι] [DecidableEq ι] [Fintype V] {d : ℕ}
   (T : RegularIncidence ι V d)
 
-/-- **Local views of words passing the light checks.** If `x` is orthogonal to every short check
-of degree `d` of `T.code C₀` that vanishes on `I`, and no coordinate attached to `v` lies in
-`I`, then the local view `x ∘ port v` lies in `C₀`. -/
+/-- **Local views of words passing the short checks.** Let $T$ be a regular incidence structure of
+degree $d$ with vertex set $V$, coordinate set $E$ and maps $p_v$, let
+$C_0 \subseteq \mathbb{F}_2^d$ be a linear code, $x \in \mathbb{F}_2^E$, $I \subseteq E$ and $v$
+a vertex none of whose attached coordinates lies in $I$. If $\sum_{e \in E} x_e k_e = 0$ for
+every short check $k$ of degree $d$ of the Tanner code of $C_0$ on $T$ that vanishes on $I$, then
+the local view $x \circ p_v = (x(p_v(t)))_{t < d}$ lies in $C_0$. -/
 theorem comp_port_mem_of_forall_isShortCheck {C₀ : Submodule (ZMod 2) (Fin d → ZMod 2)}
     {x : ι → ZMod 2} {I : Finset ι} {v : V} (hvI : Disjoint (T.inc v) I)
     (hx : ∀ k, IsShortCheck (T.code C₀) d k → (∀ i ∈ I, k i = 0) → x ⬝ᵥ k = 0) :
@@ -64,21 +67,14 @@ theorem comp_port_mem_of_forall_isShortCheck {C₀ : Submodule (ZMod 2) (Fin d �
     exact LinearMap.le_ker_iff_map.mpr hφC ((T.mem_code).mp hc v)
   · exact T.liftCheck_apply_eq_zero a (Finset.disjoint_right.mp hvI hi)
 
-/-- **Tanner codes on expanding incidence structures are smooth.** Let `T` expand with parameter
-`μ`, let `d > 0` and `δ₀ > 0` with `μ ≤ δ₀ d / 4`, and let every nonzero word of `C₀` have
-Hamming weight at least `δ₀ d`. Then `T.code C₀` is smooth (`IsSmooth`) with parameters
-`(d, δ₀ / (16 d), 4 d, δ₀² / 8)`.
+/-- **Tanner codes on expanding incidence structures are smooth.** Let $d \ge 1$, $\delta_0 > 0$ and
+$\mu \le \delta_0 d / 4$, let $T$ be a regular incidence structure of degree $d$ that expands with
+parameter $\mu$, and let $C_0 \subseteq \mathbb{F}_2^d$ be a linear code whose nonzero codewords
+all have Hamming weight at least $\delta_0 d$. Then the Tanner code of $C_0$ on $T$ is smooth with
+parameters $(d, \delta_0 / (16 d), 4 d, \delta_0^2 / 8)$.
 
-This is a variant of Lemma 3.11 of Dinur, Evra, Livne, Lubotzky and Mozes (arXiv:2207.11929),
-whose proof it follows. The differences:
-* the source assumes a graph whose normalized second eigenvalue `λ` satisfies `λ < δ₀ / 4`; here
-  the incidence structure satisfies the edge-count bound `Expands μ` with `μ ≤ δ₀ d / 4`;
-* the source allows a different local code `C_v` at each vertex; here every vertex uses `C₀`;
-* the source obtains `(δ₀ / (8 d), 1 / (4 d), δ₀² / 8, d)`-uniform smoothness; here the
-  conclusion is `IsSmooth`, whose distance clause is stronger (counted on all `n` coordinates,
-  see `IsSmooth`); the `d`-LDPC property in the source's definition is not part of `IsSmooth`
-  and is not concluded. Here `α = δ₀ / (16 d)`, half of the source's, and `β = 4 d`, the
-  inverse of the source's `β`. -/
+Source: after Lemma 3.11 of I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally
+testable codes*, arXiv:2207.11929v1. -/
 theorem isSmooth_code {μ : ℝ} (hE : T.Expands μ)
     {C₀ : Submodule (ZMod 2) (Fin d → ZMod 2)} {δ₀ : ℝ} (hδ₀ : 0 < δ₀) (hd : 0 < d)
     (hμ : μ ≤ δ₀ * d / 4) (hC₀ : ∀ c ∈ C₀, c ≠ 0 → δ₀ * d ≤ hammingNorm c) :

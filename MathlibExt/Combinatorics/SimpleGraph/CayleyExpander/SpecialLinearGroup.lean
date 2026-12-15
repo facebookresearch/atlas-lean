@@ -54,7 +54,9 @@ namespace MathlibExt.Combinatorics.CayleyExpander
 
 open Finset Matrix Matrix.SpecialLinearGroup MathlibExt.GroupTheory.PropertyT
 
-/-- Labels of the elementary generators: a sign and an ordered pair of distinct indices. -/
+/-- **Labels of the elementary transvections.** The set of pairs $(b, (i, j))$ of a Boolean value
+$b \in \{\mathrm{true}, \mathrm{false}\}$ and an ordered pair $(i, j)$ of distinct indices in
+$\{0, 1, 2\}$. -/
 abbrev ElementaryLabel : Type :=
   Bool × {x : Fin 3 × Fin 3 // x.1 ≠ x.2}
 
@@ -63,9 +65,13 @@ theorem card_elementaryLabel : Fintype.card ElementaryLabel = 12 := by
 
 variable (p : ℕ)
 
-/-- The twelve elementary transvections `E_ij(±1)`, `i ≠ j`, of `SL₃(ZMod p)`: the label
-`(b, (i, j))` carries `E_ij(1)` if `b` and `E_ij(-1)` otherwise, and its inverse label is
-`(!b, (i, j))`. -/
+/-- **Elementary transvections of $\mathrm{SL}_3(\mathbb{Z}/p\mathbb{Z})$.** For $p \in \mathbb{N}$,
+the symmetric family of elements of $\mathrm{SL}_3(\mathbb{Z}/p\mathbb{Z})$ indexed by the pairs
+$(b, (i, j))$ of a Boolean value $b$ and an ordered pair of distinct indices
+$i, j \in \{0, 1, 2\}$, in which $(\mathrm{true}, (i, j))$ carries $E_{ij}(1)$ and
+$(\mathrm{false}, (i, j))$ carries $E_{ij}(-1)$, with involution
+$(b, (i, j)) \mapsto (\lnot b, (i, j))$. Here $E_{ij}(t)$ is the identity matrix with $t$ added
+in position $(i, j)$, and $\mathbb{Z}/0\mathbb{Z} = \mathbb{Z}$. -/
 noncomputable def elementaryFamily :
     SymmFamily (SpecialLinearGroup (Fin 3) (ZMod p)) ElementaryLabel where
   gen x := transvection x.2.2 (if x.1 then 1 else -1)
@@ -297,8 +303,7 @@ private theorem exists_gen_antifar (f : SpecialLinearGroup (Fin 3) (ZMod p) → 
   have := norm_nonneg (WithLp.toLp 2 f)
   linarith
 
-/-- The two-sided spectral gap of `elementaryFamily p`, independent of `p`:
-`elementarySpectralGap = (1 / 1160000) ^ 2 / 2`. -/
+/-- **A constant for the uniform spectral gap.** The real number $c = (1/1160000)^2 / 2$. -/
 noncomputable def elementarySpectralGap : ℝ :=
   (1 / 1160000) ^ 2 / 2
 
@@ -308,9 +313,20 @@ theorem elementarySpectralGap_pos : 0 < elementarySpectralGap := by
 theorem elementarySpectralGap_lt_twelve : elementarySpectralGap < 12 := by
   norm_num [elementarySpectralGap]
 
-/-- **Uniform two-sided spectral gap.** For every prime `p`, the twelve elementary transvections
-`E_ij(±1)` of `SL₃(ZMod p)` satisfy `‖op f‖ ≤ (12 - elementarySpectralGap) ‖f‖` for every real `f`
-with `∑ g, f g = 0`. -/
+/-- **Uniform spectral gap for the elementary transvections of $\mathrm{SL}_3(\mathbb{F}_p)$.** Let
+$p$ be a prime and $c = (1/1160000)^2 / 2$. The symmetric family of the twelve elementary
+transvections $E_{ij}(\pm 1)$, $i \ne j$ in $\{0, 1, 2\}$, of $\mathrm{SL}_3(\mathbb{F}_p)$,
+where $E_{ij}(t)$ is the identity matrix with $t$ added in position $(i, j)$, has operator bound
+$12 - c$: for every $f : \mathrm{SL}_3(\mathbb{F}_p) \to \mathbb{R}$ with
+$\sum_{g} f(g) = 0$,
+
+$$\Bigl\lVert g \mapsto \sum_{i \ne j} \bigl(f(E_{ij}(1)\, g) + f(E_{ij}(-1)\, g)\bigr)
+\Bigr\rVert \le (12 - c) \lVert f \rVert,$$
+
+where $\lVert \cdot \rVert$ is the Euclidean norm of functions on $\mathrm{SL}_3(\mathbb{F}_p)$.
+
+Source: after G. A. Margulis, *Explicit constructions of concentrators*, Problems Inform.
+Transmission 9 (1973), 325–332. -/
 theorem hasBound_elementaryFamily :
     (elementaryFamily p).HasBound (12 - elementarySpectralGap) := by
   have hc := elementarySpectralGap_lt_twelve

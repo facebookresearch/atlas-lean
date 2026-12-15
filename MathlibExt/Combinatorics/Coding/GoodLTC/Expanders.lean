@@ -58,13 +58,18 @@ open MathlibExt.Combinatorics.GoodLTC
 
 variable {G : Type*} [Group G] {r : ℕ}
 
-/-- A symmetric family indexed by `Fin r` with no identity label, as a labelled symmetric
-generating family of size `r`. -/
+/-- **Labelled symmetric generating family of a symmetric family.** For a group $G$,
+$r \in \mathbb{N}$ and a symmetric family $(g_i)_{i < r}$ of elements of $G$ indexed by
+$\{0, \dots, r - 1\}$ with no identity label, the labelled symmetric generating family with the
+same elements $g_i$ and the same involution of the labels. -/
 def toSymmGen (S : SymmFamily G (Fin r)) (hS : S.NeOne) : SymmGen G r :=
   ⟨S.gen, S.inv, S.inv_inv, S.inv_ne, S.gen_inv, hS⟩
 
-/-- If a symmetric family `S` indexed by `Fin r` with no identity label satisfies
-`HasBound (λ r)`, then `S.toSymmGen hS` is a two-sided `λ`-expander. -/
+/-- **Expansion from an operator bound.** Let $G$ be a finite group, $r \in \mathbb{N}$,
+$\lambda \in \mathbb{R}$ and $(g_i)_{i < r}$ a symmetric family of elements of $G$ indexed by
+$\{0, \dots, r - 1\}$ with no identity label that has operator bound $\lambda r$. Then the
+labelled symmetric generating family with the same elements and the same involution of the
+labels is a $\lambda$-expander. -/
 theorem isExpander_toSymmGen [Fintype G] (S : SymmFamily G (Fin r)) (hS : S.NeOne) {lam : ℝ}
     (hb : S.HasBound (lam * r)) : (S.toSymmGen hS).IsExpander lam := by
   intro f hf
@@ -79,22 +84,29 @@ namespace MathlibExt.Combinatorics.GoodLTC
 
 open Finset CayleyExpander
 
-/-- A labelled symmetric generating family of size `r`, as a symmetric family indexed by
-`Fin r`. -/
+/-- **Symmetric family of a labelled symmetric generating family.** For a group $G$ and a labelled
+symmetric generating family $(g_i)_{i < r}$ of $G$ with involution $\iota$ of the labels, the
+symmetric family of elements of $G$ indexed by $\{0, \dots, r - 1\}$ with the same elements
+$g_i$ and the same involution $\iota$. -/
 def SymmGen.toSymmFamily {G : Type*} [Group G] {r : ℕ} (S : SymmGen G r) :
     SymmFamily G (Fin r) :=
   ⟨S.gen, S.invLabel, S.invLabel_invLabel, S.invLabel_ne, S.gen_invLabel⟩
 
-/-- The two adjacency matrices of the Cayley graph of a labelled symmetric generating family
-agree. -/
+/-- **The two adjacency matrices of a labelled symmetric generating family agree.** For a group $G$
+and a labelled symmetric generating family $(g_i)_{i < r}$ of $G$, its adjacency matrix equals
+the adjacency matrix of the same family viewed as a symmetric family indexed by
+$\{0, \dots, r - 1\}$; both have entry at $(g, h)$ the number of labels $i$ with $g_i g = h$. -/
 theorem SymmGen.toSymmFamily_cayleyMatrix {G : Type*} [Group G] [DecidableEq G]
     {r : ℕ} (S : SymmGen G r) : S.toSymmFamily.cayleyMatrix = S.cayleyMatrix :=
   rfl
 
-/-- **Amplification.** Let `S` be a family with an even number `d` of labels and `HasBound μ`,
-`μ ≥ 0`, in a finite group with an element `g₀ ≠ 1`. For every `n` and every even
-`r ≥ d ^ 3 ^ n` there is a labelled symmetric generating family of size `r` that is a two-sided
-`λ`-expander with $\lambda = 3 (\mu/d)^{3^n} + 2/|G| + d^{3^n}/r$. -/
+/-- **Amplification of an operator bound.** Let $G$ be a finite group with an element $g_0 \ne 1$,
+and $(s_i)_{i \in I}$ a symmetric family of elements of $G$ indexed by a finite set $I$ with an
+even and positive number $d = |I|$ of labels, that has operator bound $\mu$, where $\mu \ge 0$.
+Let $n \in \mathbb{N}$ and let $r$ be an even natural number with $d^{3^n} \le r$. Then there is
+a labelled symmetric generating family $(g_i)_{i < r}$ of $G$ that is a $\lambda$-expander for
+
+$$\lambda = 3 \Bigl(\frac{\mu}{d}\Bigr)^{3^n} + \frac{2}{|G|} + \frac{d^{3^n}}{r}.$$ -/
 theorem exists_symmGen_isExpander_of_hasBound {G : Type} [Group G] [Fintype G] {ι : Type}
     [Fintype ι] (S : SymmFamily G ι) (hd0 : 0 < Fintype.card ι) (hd : Even (Fintype.card ι))
     {μ : ℝ} (hμ : 0 ≤ μ)
@@ -177,16 +189,14 @@ theorem exists_symmGen_isExpander_of_hasBound {G : Type} [Group G] [Fintype G] {
     linarith
   linarith [key]
 
-/-- **Cayley expander families of every large even degree.** For every `λ > 0` there is `R₀`
-such that for every even `r ≥ R₀` and every `N` there are a finite group `G` with at least `N`
-elements and a labelled symmetric generating family of size `r` of `G` whose Cayley graph is a
-two-sided `λ`-expander.
+/-- **Cayley expander families of every large even degree.** For every $\lambda > 0$ there is
+$R_0 \in \mathbb{N}$ such that for every even $r \ge R_0$ and every $N \in \mathbb{N}$ there are
+a finite group $G$ with $|G| \ge N$ and a labelled symmetric generating family $(g_i)_{i < r}$
+of $G$ that is a $\lambda$-expander.
 
-This is only the existence statement used in Dinur, Evra, Livne, Lubotzky and Mozes
-(arXiv:2207.11929), who obtain such families explicitly from Ramanujan generating sets of
-`PSL₂(𝔽_q)` (their Theorem 2.17 and Proposition 2.18). Here the groups are `SL₃(ZMod p)`, `p`
-prime, and the spectral gap of the elementary transvections, uniform in `p`, comes from relative
-property (T) for the finite plane and bounded generation, after Shalom. -/
+Source: after I. Dinur, S. Evra, R. Livne, A. Lubotzky and S. Mozes, *Good locally testable
+codes*, arXiv:2207.11929v1, which uses Cayley expander families obtained from Ramanujan
+generating sets of $\mathrm{PSL}_2(\mathbb{F}_q)$ (Theorem 2.17 and Proposition 2.18). -/
 theorem exists_symmGen_isExpander :
     ∀ lam : ℝ, 0 < lam → ∃ R₀ : ℕ, ∀ r ≥ R₀, Even r → ∀ N : ℕ,
       ∃ (G : Type) (_ : Group G) (_ : Fintype G), N ≤ Fintype.card G ∧

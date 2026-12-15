@@ -163,11 +163,20 @@ private theorem sum_abs_mass_sub_le (φ : ZMod p × ZMod p → G) (t : G)
         mul_le_mul hd hs (norm_nonneg _) (norm_nonneg _)
     _ = 2 * ‖WithLp.toLp 2 (leftTranslate t F - F)‖ * ‖WithLp.toLp 2 F‖ := by ring
 
-/-- **Relative property (T) for the finite plane.** Let `φ : ZMod p × ZMod p → G` turn sums into
-products, and let `t₁ * φ v = φ (planeTransvecFst v) * t₁` and
-`t₂ * φ v = φ (planeTransvecSnd v) * t₂` for all `v`. If `0 ≤ ε ≤ 1` and
-`‖leftTranslate s F - F‖ ≤ ε ‖F‖` (`L²` norms) for `s = φ (1, 0), φ (0, 1), t₁, t₂`, then
-`‖leftTranslate (φ w) F - F‖² ≤ 116 ε ‖F‖²` for every `w`. -/
+/-- **Relative property (T) for the plane over $\mathbb{Z}/p\mathbb{Z}$, uniformly in $p$.** Let $p$
+be a positive integer, $P = (\mathbb{Z}/p\mathbb{Z})^2$, $G$ a finite group and $\varphi : P \to G$
+with $\varphi(v + w) = \varphi(v) \varphi(w)$ for all $v, w \in P$. Let $t_1, t_2 \in G$ with
+$t_1 \varphi(x, y) = \varphi(x + y, y)\, t_1$ and $t_2 \varphi(x, y) = \varphi(x, y + x)\, t_2$ for
+all $(x, y) \in P$. For $F : G \to \mathbb{C}$ and $s \in G$ let $F_s(g) = F(s g)$, and let
+$\lVert F \rVert_2 = \bigl(\sum_{g \in G} \lvert F(g) \rvert^2\bigr)^{1/2}$. If
+$0 \le \varepsilon \le 1$ and $\lVert F_s - F \rVert_2 \le \varepsilon \lVert F \rVert_2$ for each
+of $s = \varphi(1, 0)$, $\varphi(0, 1)$, $t_1$ and $t_2$, then for every $w \in P$,
+
+$$\Vert F_{\varphi(w)} - F \Vert_2^2 \le 116\, \varepsilon\, \Vert F \Vert_2^2.$$
+
+Source: a finite, quantitative form, for the left-regular representation, of the relative
+property (T) of the pair $(\mathrm{SL}_2(\mathbb{Z}) \ltimes \mathbb{Z}^2, \mathbb{Z}^2)$, after
+M. Burger, *Kazhdan constants for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67. -/
 theorem sq_norm_toLp_leftTranslate_sub_le_of_almost_invariant (φ : ZMod p × ZMod p → G)
     (hφ : ∀ v w, φ (v + w) = φ v * φ w) (t₁ t₂ : G)
     (ht₁ : ∀ v, t₁ * φ v = φ (planeTransvecFst v) * t₁)

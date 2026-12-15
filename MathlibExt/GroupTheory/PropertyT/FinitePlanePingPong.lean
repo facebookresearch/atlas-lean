@@ -39,7 +39,11 @@ that are not near the origin, then `∑_{ξ ≠ 0} b ξ ≤ 9 η + 10 δ`.
   constant for `SLₙ(ℤ)`.
 -/
 
-/-- The displacement of `b` under `T⁻¹` equals its displacement under `T`. -/
+/-- **Displacement under the inverse bijection.** For a finite set $\alpha$, a bijection
+$T : \alpha \to \alpha$ and $b : \alpha \to \mathbb{R}$,
+
+$$\sum_{\xi \in \alpha} \lvert b(T^{-1} \xi) - b(\xi) \rvert
+= \sum_{\xi \in \alpha} \lvert b(T \xi) - b(\xi) \rvert.$$ -/
 theorem Equiv.sum_abs_comp_symm_sub {α : Type*} [Fintype α] (T : α ≃ α) (b : α → ℝ) :
     ∑ ξ, |b (T.symm ξ) - b ξ| = ∑ ξ, |b (T ξ) - b ξ| := by
   rw [← Equiv.sum_comp T]
@@ -51,22 +55,29 @@ open Finset
 
 variable {p : ℕ} [NeZero p]
 
-/-- A point of the finite plane is *near* the origin when both centered representatives `X`, `Y`
-of its coordinates satisfy `-p < 4 X < p` and `-p < 4 Y < p`. -/
+/-- **Points near the origin of the plane over $\mathbb{Z}/p\mathbb{Z}$.** Let $p$ be a positive
+integer and, for $a \in \mathbb{Z}/p\mathbb{Z}$, let $\tilde a$ be its centered representative,
+the integer congruent to $a$ modulo $p$ with $-p < 2 \tilde a \le p$. A point
+$\xi = (x, y) \in (\mathbb{Z}/p\mathbb{Z})^2$ is near the origin if $-p < 4 \tilde x < p$ and
+$-p < 4 \tilde y < p$. -/
 def IsNearOrigin (ξ : ZMod p × ZMod p) : Prop :=
   (-(p : ℤ) < 4 * ξ.1.valMinAbs ∧ 4 * ξ.1.valMinAbs < p) ∧
     (-(p : ℤ) < 4 * ξ.2.valMinAbs ∧ 4 * ξ.2.valMinAbs < p)
 
 instance : DecidablePred (IsNearOrigin (p := p)) := fun _ => by unfold IsNearOrigin; infer_instance
 
-/-- The transvection `(x, y) ↦ (x + y, y)` of the finite plane. -/
+/-- **Transvection of the plane fixing the first axis.** For a positive integer $p$, the bijection
+$(x, y) \mapsto (x + y, y)$ of $(\mathbb{Z}/p\mathbb{Z})^2$, with inverse
+$(x, y) \mapsto (x - y, y)$. -/
 def planeTransvecFst : ZMod p × ZMod p ≃ ZMod p × ZMod p where
   toFun ξ := (ξ.1 + ξ.2, ξ.2)
   invFun ξ := (ξ.1 - ξ.2, ξ.2)
   left_inv ξ := by simp
   right_inv ξ := by simp
 
-/-- The transvection `(x, y) ↦ (x, y + x)` of the finite plane. -/
+/-- **Transvection of the plane fixing the second axis.** For a positive integer $p$, the bijection
+$(x, y) \mapsto (x, y + x)$ of $(\mathbb{Z}/p\mathbb{Z})^2$, with inverse
+$(x, y) \mapsto (x, y - x)$. -/
 def planeTransvecSnd : ZMod p × ZMod p ≃ ZMod p × ZMod p where
   toFun ξ := (ξ.1, ξ.2 + ξ.1)
   invFun ξ := (ξ.1, ξ.2 - ξ.1)
@@ -106,9 +117,19 @@ private theorem sum_le_of_mapsTo {α : Type*} [Fintype α] (b : α → ℝ) (hb 
     sum_le_sum_of_subset_of_nonneg (subset_univ A) fun ξ _ _ => abs_nonneg _
   linarith
 
-/-- **Ping-pong lemma.** Let `b ≥ 0` on `ZMod p × ZMod p` with
-$\sum_\xi \lvert b(T_i\xi) - b(\xi) \rvert \le \delta$ for `i = 1, 2`, and mass at most `η` on the
-points that are not near the origin. Then $\sum_{\xi \ne 0} b(\xi) \le 9\eta + 10\delta$. -/
+/-- **Ping-pong lemma on the plane over $\mathbb{Z}/p\mathbb{Z}$.** Let $p$ be a positive integer,
+$T_1(x, y) = (x + y, y)$ and $T_2(x, y) = (x, y + x)$ on $P = (\mathbb{Z}/p\mathbb{Z})^2$, and call
+$(x, y) \in P$ near the origin if $-p < 4 \tilde x < p$ and $-p < 4 \tilde y < p$, where
+$\tilde a$ is the integer congruent to $a$ modulo $p$ with $-p < 2 \tilde a \le p$. Let
+$b : P \to \mathbb{R}$ with $b \ge 0$, and $\delta, \eta \in \mathbb{R}$ such that
+$\sum_{\xi \in P} \lvert b(T_l \xi) - b(\xi) \rvert \le \delta$ for $l = 1, 2$ and
+$\sum b(\xi) \le \eta$ over the $\xi \in P$ not near the origin. Then
+
+$$\sum_{\xi \in P,\ \xi \ne 0} b(\xi) \le 9 \eta + 10 \delta.$$
+
+Source: after the ping-pong argument of the proof of the relative property (T) of the pair
+$(\mathrm{SL}_2(\mathbb{Z}) \ltimes \mathbb{Z}^2, \mathbb{Z}^2)$ in M. Burger, *Kazhdan constants
+for SL(3, ℤ)*, J. reine angew. Math. 413 (1991), 36–67, transplanted to the finite plane. -/
 theorem sum_filter_ne_zero_le_of_almost_invariant (b : ZMod p × ZMod p → ℝ)
     (hb : ∀ ξ, 0 ≤ b ξ) {δ η : ℝ}
     (h₁ : ∑ ξ : ZMod p × ZMod p, |b (planeTransvecFst ξ) - b ξ| ≤ δ)

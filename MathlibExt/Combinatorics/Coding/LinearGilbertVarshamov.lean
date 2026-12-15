@@ -54,9 +54,11 @@ namespace MathlibExt.Combinatorics.Coding.LinearGilbertVarshamov
 
 open Finset
 
-/-- **A maximal linear code is covering.** For `D ≥ 1` there is a binary linear code `C` of
-length `n` whose nonzero codewords have Hamming weight at least `D`, such that every word `x`
-has a codeword `c` with `hammingNorm (x - c) < D`. -/
+/-- **Covering by a binary linear code of given minimum weight.** Let $n, D \in \mathbb{N}$ with
+$D \ge 1$. There is a linear code $C \subseteq \mathbb{F}_2^n$ whose nonzero codewords all have
+Hamming weight at least $D$ such that every $x \in \mathbb{F}_2^n$ has a codeword $c \in C$ with
+$\operatorname{wt}(x - c) < D$, where the Hamming weight $\operatorname{wt}$ of a word is its
+number of nonzero entries. -/
 theorem exists_submodule_covering (n D : ℕ) (hD : 1 ≤ D) :
     ∃ C : Submodule (ZMod 2) (Fin n → ZMod 2), (∀ c ∈ C, c ≠ 0 → D ≤ hammingNorm c) ∧
       ∀ x : Fin n → ZMod 2, ∃ c ∈ C, hammingNorm (x - c) < D := by
@@ -89,9 +91,15 @@ theorem exists_submodule_covering (n D : ℕ) (hD : 1 ≤ D) :
   simp only at h2
   omega
 
-/-- **Gilbert–Varshamov bound for binary linear codes, counting form.** For `D ≥ 1` there is a
-binary linear code `C` of length `n` whose nonzero codewords have Hamming weight at least `D` and
-whose dimension `k` satisfies `2 ^ n ≤ 2 ^ k ∑_{i < D} C(n, i)`. -/
+/-- **Gilbert–Varshamov bound for binary linear codes, counting form.** Let $n, D \in \mathbb{N}$
+with $D \ge 1$. There is a linear code $C \subseteq \mathbb{F}_2^n$ whose nonzero codewords all
+have Hamming weight (number of nonzero entries) at least $D$ and whose dimension $k$ over
+$\mathbb{F}_2$ satisfies
+
+$$2^n \le 2^k \sum_{i = 0}^{D - 1} \binom{n}{i}.$$
+
+Source: after R. R. Varshamov, *Estimate of the number of signals in error correcting codes*,
+Dokl. Akad. Nauk SSSR 117 (1957), 739–741. -/
 theorem two_pow_le_two_pow_finrank_mul (n D : ℕ) (hD : 1 ≤ D) :
     ∃ C : Submodule (ZMod 2) (Fin n → ZMod 2), (∀ c ∈ C, c ≠ 0 → D ≤ hammingNorm c) ∧
       2 ^ n ≤ 2 ^ Module.finrank (ZMod 2) C * ∑ k ∈ range D, n.choose k := by
@@ -118,9 +126,13 @@ theorem two_pow_le_two_pow_finrank_mul (n D : ℕ) (hD : 1 ≤ D) :
     _ ≤ _ := (card_le_card hsub).trans card_image_le
     _ = _ := by rw [card_product, hSC, hball]
 
-/-- **Gilbert–Varshamov bound for binary linear codes, rate form.** For every `ε > 0` there is
-`δ₀` with `0 < δ₀ ≤ 1/2` such that for every `n` there is a binary linear code `C` of length `n`
-with `dim C ≥ (1 - ε) n` whose nonzero codewords have Hamming weight at least `δ₀ n`. -/
+/-- **Gilbert–Varshamov bound for binary linear codes, rate form.** For every $\varepsilon > 0$
+there is $\delta_0$ with $0 < \delta_0 \le 1/2$ such that for every $n \in \mathbb{N}$ there is a
+linear code $C \subseteq \mathbb{F}_2^n$ with $\dim C \ge (1 - \varepsilon) n$ whose nonzero
+codewords all have Hamming weight (number of nonzero entries) at least $\delta_0 n$.
+
+Source: after the Gilbert–Varshamov bound of Section 4.2 of V. Guruswami, A. Rudra and M. Sudan,
+*Essential Coding Theory*, draft of August 26, 2025. -/
 theorem exists_linear_code_rate_dist {ε : ℝ} (hε : 0 < ε) :
     ∃ δ₀ : ℝ, 0 < δ₀ ∧ δ₀ ≤ 1 / 2 ∧ ∀ n : ℕ, ∃ C : Submodule (ZMod 2) (Fin n → ZMod 2),
       (1 - ε) * n ≤ Module.finrank (ZMod 2) C ∧ ∀ c ∈ C, c ≠ 0 → δ₀ * n ≤ hammingNorm c := by
