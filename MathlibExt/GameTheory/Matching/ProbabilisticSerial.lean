@@ -63,7 +63,7 @@ lasting until time `1` or until a type that some agent eats runs out.
   published open-access version), Section 2 (the model, p. 257) and Section 4 (the simultaneous
   eating algorithm, p. 260).
 * A. Bogomolnaia and H. Moulin, *A new solution to the random assignment problem*, Journal of
-  Economic Theory 100 (2001), 295–328 (not read).
+  Economic Theory 100 (2001), 295–328 (not read; unverified).
 -/
 
 @[expose] public section
@@ -145,7 +145,7 @@ state happens within $|N|$ steps, for agents with strict preferences and quotas 
 $\sum_a q_a \ge |N|$; here every $q_a \ge 1$.
 
 Source: A. Bogomolnaia and H. Moulin, "A new solution to the random assignment problem", Journal of
-Economic Theory 100 (2001), 295–328 (not read). -/
+Economic Theory 100 (2001), 295–328 (not read; unverified). -/
 noncomputable def probabilisticSerial (S : Supply N A) (pr : N → StrictTotalOrder A) :
     N → A → ℝ :=
   (eatingState S pr (Fintype.card N)).2
