@@ -25,3 +25,7 @@ Finite fields and polynomials over them: irreducible and primitive polynomials, 
 - [$U_q + U_q = \mathbb{F}_q$ for $q \ge 15$](traces-of-irreducible-quadratics-add-sel-6.md)
 - [Poonen's step for $q \ge 23$](traces-of-irreducible-quadratics-add-sel-7.md)
 - [Every element of a finite field with more than 11 elements is a sum of two elements of $U_q$](sums-of-two-irreducible-quadratic-traces.md)
+- [Pencil No Common Zero](exists-eval-add-ne-zero-of-no-common-roo.md)
+- [Local Permutation Polynomial](exists-local-permutation-polynomial-tota.md)
+- [Permutation Polynomial Roots Of Unity](is-permutation-polynomial-x-pow-mul-comp.md)
+- [Fermat-type power identities in finite fields and their products](pow-card-sub-one/README.md)
