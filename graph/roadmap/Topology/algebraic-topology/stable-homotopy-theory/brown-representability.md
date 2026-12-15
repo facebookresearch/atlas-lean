@@ -29,15 +29,13 @@ maps of an $\Omega$-spectrum representing the graded theory.
 - [Sequential spectra of based spaces](sequential-spectra.md)
 - [Sequential and symmetric models of spectra](sequential-spectrum-comparison.md)
 
+## Proof depends on
+
+- [Degreewise Brown representability](degreewise-brown-representability.md)
+
 ## Expansion
 
-First isolate degreewise Brown representability on the based homotopy
-category of CW complexes, checking the wedge and Mayer–Vietoris
-conditions. Compare the functors represented by adjacent degrees via
-the given suspension isomorphisms, then use the representing identity
-maps to assemble the representing spaces into an $\Omega$-spectrum.
-Iterate the based suspension-loop adjunction to obtain the formula
-with $[\Sigma^m X,E_{m+q}]_*$ and check that it is compatible with suspension.
+Prove that each $\widetilde h^n$ satisfies the Mayer–Vietoris axiom, from the Mayer–Vietoris exact sequences of the theory (Hatcher, §4.E, p. 449), and that for maps $f, g \colon \Sigma X \to K$ the induced maps satisfy $(f+g)^* = f^* + g^*$ (Hatcher, Lemma 4.60, cited in §4.E).
 
 ## Sources
 
