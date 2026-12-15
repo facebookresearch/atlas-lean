@@ -33,7 +33,7 @@ The page reads an empty conjunction, as for $n = 1$, as $\top$.
 
 The thesis writes these formulas as $\mathsf{fix}^{fw}_i$, $\mathsf{inc}^{fw}_i$ and $\mathsf{dec}^{fw}_i$, (8.13)–(8.15) (p. 118), and $\mathsf{Do}^{fw}_\alpha$, (8.16) (p. 120), with $\Box^+_v$ and $\Diamond^{=1}_v$ for $\Box^+_1$ and $\Diamond^{=1}_1$, and defines $\Diamond^{=1}$ as (4.2) (Section 4.2, p. 41). The page adds the reading of the empty conjunction.
 
-The source's claims beyond the statement above. Hampson and Kurucz write: "If $\mathfrak M$ is a model based on a rooted pseudo-equivalence frame, then we can express the uniqueness of a modally definable property in $\mathfrak M$. For any formula $\phi$, $\Diamond^{=1}\phi := \Diamond^+(\phi \wedge \Box\neg\phi)$. Then, $\Diamond^{=1}\phi$ is satisfied in $\mathfrak M$ iff there is a unique $w$ with $\mathfrak M, w \models \phi$." (p. 6).
+The source's claims beyond the statement above. Hampson and Kurucz introduce $\Diamond^{=1}\phi := \Diamond^+(\phi \wedge \Box\neg\phi)$, for any formula $\phi$, to express in a model $\mathfrak M$ over a rooted pseudo-equivalence frame that a modally definable property holds at exactly one point: $\Diamond^{=1}\phi$ is satisfied in $\mathfrak M$ exactly when $\mathfrak M, w \models \phi$ for a unique $w$ (Section 2.1, p. 6).
 
 ## Depends on
 

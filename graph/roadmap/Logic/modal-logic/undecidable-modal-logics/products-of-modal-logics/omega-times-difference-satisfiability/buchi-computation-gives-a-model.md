@@ -1,6 +1,6 @@
 # A computation visiting a state infinitely often gives a model of ψ on ω × ω
 
-Let $\mathcal M = (Q, q_{\mathsf{init}}, n, \Delta, H)$ be a [counter machine](counter-machines-given-by-labelled-transitions.md) and $\ell \in Q - H$. If $\mathcal M$ has a [reliable computation](reliable-computations-of-a-counter-machine.md) in which $\ell$ occurs infinitely often, then the [formula $\psi_{\mathcal M, \ell}$](buchi-formula-of-a-counter-machine.md) is true at the point $\langle 0, 0\rangle$ of some model based on the [product](../products-of-linear-orders-and-difference-frames.md) $\langle\omega, <\rangle \times \langle\omega, \neq\rangle$ of the natural numbers with their order and the difference frame on the natural numbers.
+Let $\mathcal M = (Q, q_{\mathsf{init}}, n, \Delta, H)$ be a [counter machine](counter-machines-given-by-labelled-transitions.md) and $\ell \in Q - H$. If $\mathcal M$ has a [reliable computation](reliable-computations-of-a-counter-machine.md) that visits $\ell$ infinitely often, then the [formula $\psi_{\mathcal M, \ell}$](buchi-formula-of-a-counter-machine.md) is true at the point $\langle 0, 0\rangle$ of some model whose frame is the [product](../products-of-linear-orders-and-difference-frames.md) $\langle\omega, <\rangle \times \langle\omega, \neq\rangle$ of the natural numbers with their order and the difference frame on the natural numbers.
 
 ## Remarks
 

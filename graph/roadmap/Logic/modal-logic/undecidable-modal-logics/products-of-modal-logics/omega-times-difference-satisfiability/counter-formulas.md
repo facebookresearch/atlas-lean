@@ -8,7 +8,7 @@ $$
 \Box_0^+\Box_1^+(p \to \Box_0 p),
 $$
 
-and let $\mathsf{counter}$ be the conjunction of the formulas $\mathsf{counter}(p)$ for all $p \in \{p_i, q_i : i < n\}$ together with the formulas
+and let $\mathsf{counter}$ denote the conjunction of the formulas $\mathsf{counter}(p)$ for all $p \in \{p_i, q_i : i < n\}$ together with the formulas
 
 $$
 \Box_0^+\Box_1^+(q_i \to p_i) \qquad (i < n).

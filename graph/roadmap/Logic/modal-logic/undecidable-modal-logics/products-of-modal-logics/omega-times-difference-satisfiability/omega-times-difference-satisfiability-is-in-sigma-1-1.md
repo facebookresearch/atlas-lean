@@ -1,12 +1,12 @@
 # Satisfiability over products of ω with difference frames is in Σ¹₁
 
-Whether a bimodal formula is $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiable, that is, true at some point of some model based on the [product](../products-of-linear-orders-and-difference-frames.md) of the natural numbers $\langle\omega, <\rangle$ with a difference frame $\langle W, \neq\rangle$, is a decision problem in the [analytical class $\Sigma^1_1$](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md).
+Whether a bimodal formula is $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiable, that is, true at some point of some model whose frame is the [product](../products-of-linear-orders-and-difference-frames.md) of the natural numbers $\langle\omega, <\rangle$ with a difference frame $\langle W, \neq\rangle$, is a decision problem in the [analytical class $\Sigma^1_1$](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md).
 
 The page assumes that the propositional variables are $P_0, P_1, \dots$, and that bimodal formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. The decision problem is the predicate on $\mathbb N$ that holds at $m$ exactly when $m$ codes a formula that is $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiable.
 
 ## Remarks
 
-Hampson and Kurucz give this as the upper bound in their proof of Theorem 3.1: "As concerns the $\Sigma^1_1$ upper bound, it is not hard to see that $\langle\omega, <\rangle \times \mathcal C_{\mathrm{diff}}$-satisfiability of a bimodal formula $\phi$ is expressible by a $\Sigma^1_1$-formula over $\omega$ in the first-order language having binary predicate symbols $<$ and $\mathsf P^+$, for each propositional variable $\mathsf P$ in $\phi$." (p. 12). The source fixes neither the propositional variables nor a coding of formulas; the page adds the assumption on the variables and the coding.
+The source's claims beyond the statement above. Hampson and Kurucz give the upper bound of Theorem 3.1 in one sentence of its proof. They assert, without an argument, that a $\Sigma^1_1$ definition over $\omega$ captures whether a bimodal formula $\phi$ is $\langle\omega, <\rangle \times \mathcal C_{\mathrm{diff}}$-satisfiable, its first-order part using the order $<$ and one binary predicate symbol $\mathsf P^+$ per propositional variable $\mathsf P$ of $\phi$ (p. 12). The source fixes neither the propositional variables nor a coding of formulas; the page adds the assumption on the variables and the coding.
 
 ## Depends on
 
@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-The source's proof is the one sentence quoted above. A difference frame may be uncountable, while a $\Sigma^1_1$ definition quantifies over sets of natural numbers, so the argument also needs that a formula satisfied in a model based on $\langle\omega, <\rangle \times \langle W, \neq\rangle$ is satisfied in one whose set $W$ is countable, and that truth of a formula at a point of a model on $\langle\omega, <\rangle \times \langle W, \neq\rangle$ with $W \subseteq \omega$ is arithmetical in the valuation, uniformly in the formula. A good expansion gives these two steps pages from a settled source and links them under `## Proof depends on`. A lead for the first step is the closure of a set of points under witnesses for the $\Diamond_1$-subformulas, which Hampson and Kurucz use for finite linear orders in the proof of their Claim 3.10 (p. 13).
+The source's proof is the one sentence paraphrased in the Remarks above. A difference frame may be uncountable, while a $\Sigma^1_1$ definition quantifies over sets of natural numbers, so the argument also needs that a formula satisfied in a model based on $\langle\omega, <\rangle \times \langle W, \neq\rangle$ is satisfied in one whose set $W$ is countable, and that truth of a formula at a point of a model on $\langle\omega, <\rangle \times \langle W, \neq\rangle$ with $W \subseteq \omega$ is arithmetical in the valuation, uniformly in the formula. A good expansion gives these two steps pages from a settled source and links them under `## Proof depends on`. A lead for the first step is the closure of a set of points under witnesses for the $\Diamond_1$-subformulas, which Hampson and Kurucz use for finite linear orders in the proof of their Claim 3.10 (p. 13).
 
 ## Sources
 
