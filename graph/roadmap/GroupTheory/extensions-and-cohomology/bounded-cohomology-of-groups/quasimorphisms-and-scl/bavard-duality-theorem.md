@@ -26,10 +26,6 @@ where the denominator satisfies $D(\phi) > 0$ for every $\phi \in Q^h(G) \setmin
 - [Conjugacy invariance and abelian additivity of homogeneous quasimorphisms](conjugacy-invariance-and-commutator-bounds.md)
 - [Hahn–Banach extension with the same norm](../../../../Analysis/banach-spaces/duality-and-weak-topologies/hahn-banach-theorem/hahn-banach-norm-preserving-extension.md)
 
-## Expansion
-
-- Prove that when $\mathrm{scl}_G(g) > 0$ the supremum is attained by an extremal homogeneous quasimorphism (Calegari, Proposition 2.88).
-
 ## Sources
 
 - Christophe Bavard, *Longueur stable des commutateurs*, Enseign. Math. (2) 37 (1991), 109–150, [DOI 10.5169/seals-58734](https://doi.org/10.5169/seals-58734), Section 3, Theorem.
