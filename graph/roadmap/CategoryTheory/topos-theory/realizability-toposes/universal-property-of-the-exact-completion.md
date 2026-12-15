@@ -1,6 +1,6 @@
 # Universal property of the exact completion of a regular category
 
-Let $\mathcal C$ be a regular category, with [exact completion](standard-realizability-topos.md) $I : \mathcal C \to \mathrm{EC}(\mathcal C)$. For regular categories $\mathcal D$ and $\mathcal E$, write $\mathbf{Ex}[\mathcal D, \mathcal E]$ for the category of exact functors $\mathcal D \to \mathcal E$ and all [natural transformations](../../categories-and-functors/natural-transformation.md) between them. For every [exact category](standard-realizability-topos.md) $\mathcal E$, the functor
+Let $\mathcal C$ be a regular category, with [exact completion](standard-realizability-topos.md) $I : \mathcal C \to \mathrm{EC}(\mathcal C)$. For regular categories $\mathcal D$ and $\mathcal E$, write $\mathbf{Ex}[\mathcal D, \mathcal E]$ for the category of exact [functors](../../categories-and-functors/functor.md) $\mathcal D \to \mathcal E$ and all [natural transformations](../../categories-and-functors/natural-transformation.md) between them. For every [exact category](standard-realizability-topos.md) $\mathcal E$, the functor
 
 $$
 (-) \circ I : \mathbf{Ex}[\mathrm{EC}(\mathcal C), \mathcal E] \to \mathbf{Ex}[\mathcal C, \mathcal E]
@@ -13,6 +13,11 @@ is part of an [equivalence of categories](../../categories-and-functors/equivale
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
 - [Natural transformation](../../categories-and-functors/natural-transformation.md)
 - [Equivalence of categories](../../categories-and-functors/equivalence-of-categories.md)
+- [Functor](../../categories-and-functors/functor.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 

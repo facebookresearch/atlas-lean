@@ -1,6 +1,6 @@
 # The global-sections functor of a realizability topos has a right adjoint
 
-Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems-and-lambda-calculi/partial-combinatory-algebras/partial-combinatory-algebra.md). Let $\Gamma : \mathbf{Ass}(A) \to \mathbf{Set}$ be the underlying-set functor, $\Gamma X = |X|$, on [assemblies](assemblies-over-a-partial-combinatory-algebra.md), let $\nabla : \mathbf{Set} \to \mathbf{Ass}(A)$ be the functor with $|\nabla S| = S$ and $\|s\| = A$ for every $s \in S$, and let $I : \mathbf{Ass}(A) \to \mathbf{RT}(A)$ be the embedding into the [standard realizability topos](standard-realizability-topos.md). Put $\Gamma' = \mathbf{RT}(A)(1, -) : \mathbf{RT}(A) \to \mathbf{Set}$, where $1$ is a [terminal object](../../limits-and-colimits/shapes-of-limits/terminal-object.md) of $\mathbf{RT}(A)$, and $\nabla' = I \nabla$. Then $\Gamma'$ and $\nabla'$ are exact functors, $\Gamma \cong \Gamma' I$, $\Gamma' \nabla' \cong \mathrm{id}_{\mathbf{Set}}$, and $\Gamma'$ is [left adjoint](../../adjunctions-and-kan-extensions/adjunction.md) to $\nabla'$.
+Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems-and-lambda-calculi/partial-combinatory-algebras/partial-combinatory-algebra.md). Let $\Gamma : \mathbf{Ass}(A) \to \mathbf{Set}$ be the underlying-set [functor](../../categories-and-functors/functor.md), $\Gamma X = |X|$, on [assemblies](assemblies-over-a-partial-combinatory-algebra.md), let $\nabla : \mathbf{Set} \to \mathbf{Ass}(A)$ be the functor with $|\nabla S| = S$ and $\|s\| = A$ for every $s \in S$, and let $I : \mathbf{Ass}(A) \to \mathbf{RT}(A)$ be the embedding into the [standard realizability topos](standard-realizability-topos.md). Put $\Gamma' = \mathbf{RT}(A)(1, -) : \mathbf{RT}(A) \to \mathbf{Set}$, where $1$ is a [terminal object](../../limits-and-colimits/shapes-of-limits/terminal-object.md) of $\mathbf{RT}(A)$, and $\nabla' = I \nabla$. Then $\Gamma'$ and $\nabla'$ are exact functors, $\Gamma \cong \Gamma' I$, $\Gamma' \nabla' \cong \mathrm{id}_{\mathbf{Set}}$, and $\Gamma'$ is [left adjoint](../../adjunctions-and-kan-extensions/adjunction.md) to $\nabla'$.
 
 ## Depends on
 
@@ -9,6 +9,7 @@ Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
 - [Adjunction between functors](../../adjunctions-and-kan-extensions/adjunction.md)
 - [Terminal object](../../limits-and-colimits/shapes-of-limits/terminal-object.md)
+- [Functor](../../categories-and-functors/functor.md)
 
 ## Proof depends on
 

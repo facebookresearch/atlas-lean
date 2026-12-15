@@ -8,6 +8,10 @@ Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems
 - [Assemblies, modest sets and partitioned assemblies](assemblies-over-a-partial-combinatory-algebra.md)
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define exponential object (used without definition in Longley, Theorem 1.3.8).

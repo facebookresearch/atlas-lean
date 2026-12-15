@@ -11,6 +11,10 @@ The source states this result for the realizability topos built from the realiza
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
 - [Equivalence of categories](../../categories-and-functors/equivalence-of-categories.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the exact completion of a finite-limit category (Frey, Section 4).

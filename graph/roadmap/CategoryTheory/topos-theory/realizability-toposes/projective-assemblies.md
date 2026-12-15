@@ -7,6 +7,10 @@ Let $A$ be a [partial combinatory algebra](../../../ComputerScience/type-systems
 - [Partial combinatory algebra](../../../ComputerScience/type-systems-and-lambda-calculi/partial-combinatory-algebras/partial-combinatory-algebra.md)
 - [Assemblies, modest sets and partitioned assemblies](assemblies-over-a-partial-combinatory-algebra.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define regular epimorphism (Longley, Section 1.2.2, the paragraph after Definition 1.2.9).

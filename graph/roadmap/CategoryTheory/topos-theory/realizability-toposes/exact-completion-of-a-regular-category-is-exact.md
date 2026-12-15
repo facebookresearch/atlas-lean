@@ -1,10 +1,15 @@
 # The exact completion of a regular category is exact
 
-Let $\mathcal C$ be a regular category, and let $\mathrm{EC}(\mathcal C)$ be its [exact completion](standard-realizability-topos.md), with the functor $I : \mathcal C \to \mathrm{EC}(\mathcal C)$ given by $I(X) = (X, \delta_X)$ on objects, with $\delta_X : X \rightarrowtail X \times X$ the diagonal relation on $X$, and by $I(f) = \langle \mathrm{id}_X, f \rangle : X \rightarrowtail X \times Y$ on a morphism $f : X \to Y$. Then $\mathrm{EC}(\mathcal C)$ is an [exact category](standard-realizability-topos.md), and $I$ is an exact functor.
+Let $\mathcal C$ be a regular category, and let $\mathrm{EC}(\mathcal C)$ be its [exact completion](standard-realizability-topos.md), with the [functor](../../categories-and-functors/functor.md) $I : \mathcal C \to \mathrm{EC}(\mathcal C)$ given by $I(X) = (X, \delta_X)$ on objects, with $\delta_X : X \rightarrowtail X \times X$ the diagonal relation on $X$, and by $I(f) = \langle \mathrm{id}_X, f \rangle : X \rightarrowtail X \times Y$ on a morphism $f : X \to Y$. Then $\mathrm{EC}(\mathcal C)$ is an [exact category](standard-realizability-topos.md), and $I$ is an exact functor.
 
 ## Depends on
 
 - [The standard realizability topos over a partial combinatory algebra](standard-realizability-topos.md)
+- [Functor](../../categories-and-functors/functor.md)
+
+## Proof depends on
+
+None.
 
 ## Expansion
 
