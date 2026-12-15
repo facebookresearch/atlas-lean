@@ -1,22 +1,15 @@
 # Algebraic independence under substitution
 
-Polynomial substitution involves two families: the polynomials being evaluated and the elements inserted into their variables. The two substitution results below separate what independence of the output says about the polynomials from the assumptions that ensure independence of the output.
+The variables of a polynomial algebra form an algebraically independent family, and an algebraically independent family is linearly independent. These facts are used in the proofs on roots, symbolic points, and recurrences.
 
-## Examples and a necessary condition
+## Independence of families
 
 - [The variables of a polynomial algebra are algebraically independent](polynomial-variables.md)
-- [When the empty family is algebraically independent](empty-family.md)
 - [An algebraically independent family is linearly independent](linear-independence.md)
-
-## Transport and substitution
-
-- [Preserving independence by an injection on the generated subalgebra](injectivity-on-the-generated-subalgebra.md)
-- [Substituting independent elements into independent polynomials](evaluating-independent-polynomials.md)
-- [Independent values imply independence of the input polynomials](reflecting-independence-of-polynomials.md)
 
 ## Related articles
 
-- [Algebraically independent family](https://github.com/facebookresearch/atlas-lean/blob/090b4e71bbd43ced45bd1f3905af022527640905/graph/roadmap/FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md)
+- [Algebraically independent family](../transcendence-bases-and-transcendence-degree/algebraically-independent-family.md)
 - [Injective algebra maps preserve algebraic independence](../../galois-theory/essential-dimension-of-symmetric-groups/algebraic-independent-map.md)
 
 ## Sources
