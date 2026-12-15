@@ -7,9 +7,8 @@ $$
 \qquad 5B(x,r)=B(x,5r).
 $$
 
-It is the selected **original** balls that are disjoint, not their enlargements. The empty family has the empty selection. Remark 2.16(3) states that the same conclusion holds if only the radii are uniformly bounded, even when the union is unbounded; the notes refer elsewhere for this extension.
+It is the selected **original** balls that are disjoint, not their enlargements. The empty family has the empty selection.
 
-Without a bound on the radii the conclusion can fail. The balls $B(0,i)$ for integers $i\ge1$ cover $\mathbb R^n$, but all contain the origin. A disjoint selection has at most one member, and no single $B(0,5i)$ covers $\mathbb R^n$.
 
 ## Depends on
 
@@ -22,7 +21,10 @@ Without a bound on the radii the conclusion can fail. The balls $B(0,i)$ for int
 - [Euclidean Volume](../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md): a positive-radius ball has volume $\omega_n r^n$ with $0<\omega_n<\infty$. The bounded union lies inside one ball of finite volume.
 - [Measure](../measures/measures-and-countable-additivity/measures/measure.md): an original ball of radius $r>0$ missed forever stays eligible, so every selected radius exceeds $r/2$. Countable additivity on the pairwise disjoint open balls would then give infinite volume inside the bounded union. In the finite case, a missed ball contradicts the stopping rule.
 - [Normed vector space](../../Analysis/banach-spaces/normed-spaces/normed-space.md): let $i$ be the first index whose selected ball meets $B(x,r)$. The original ball was eligible then, so $r\le d_i<2r_i$. For $z$ in the intersection and $y\in B(x,r)$, the norm triangle inequality gives $|y-x_i|\le |y-x|+|x-z|+|z-x_i|<2r+r_i<5r_i$. This proves containment in the open dilate.
-- [Separable space](../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): for the bounded-radii extension of Remark 2.16(3), the pinned open-ball covering theorem gives a pairwise disjoint selection at factor five. Each selected ball is nonempty and open, so it contains a point of the countable dense set $\mathbb Q^n$; disjoint balls receive distinct points. Thus the selection is countable even when the original union has infinite volume. This is not an application of the bounded-union volume contradiction.
+
+## Remarks
+
+The source's claims beyond the statement above. Kinnunen, Remark 2.16(3), p. 42, allows unbounded unions when the radii have a common upper bound. Remark 2.16(4), pp. 42–43, shows with concentric balls why an unrestricted family of radii does not suffice.
 
 ## Sources
 
