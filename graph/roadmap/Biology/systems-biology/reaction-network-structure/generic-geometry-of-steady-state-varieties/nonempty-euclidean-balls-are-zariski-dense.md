@@ -14,7 +14,7 @@ Its Zariski closure in $\mathbb R^m$ is $\mathbb R^m$: every real polynomial in 
 
 ## Proof depends on
 
-- The assertion "As any Euclidean ball is Zariski dense" at the end of the proof of Proposition 3.6(a).
+None.
 
 ## Expansion
 

@@ -1,6 +1,6 @@
 # Deficient-Jacobian equilibrium locus
 
-Let $G$ be a mass-action reaction network with $n$ species, $m$ reactions and stoichiometric codimension $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its mass-action vector field, and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. In the real variables $(x,\kappa)\in\mathbb R^{n+m}$, define the deficient-Jacobian equilibrium locus by
+Let $G$ be a mass-action [reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with $n$ species, $m$ reactions and [stoichiometric codimension](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md) $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its [mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md), and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. In the real variables $(x,\kappa)\in\mathbb R^{n+m}$, define the deficient-Jacobian equilibrium locus by
 
 $$
 V_{\mathrm{rank}}=\lbrace(x,\kappa)\in\mathbb R^{n+m}:h(x,\kappa)=0, \operatorname{rank}J(x,\kappa)<r\rbrace.

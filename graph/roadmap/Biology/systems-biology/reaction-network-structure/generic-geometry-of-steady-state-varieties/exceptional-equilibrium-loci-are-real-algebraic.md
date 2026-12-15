@@ -1,6 +1,6 @@
 # Exceptional equilibrium loci are real algebraic
 
-Let $G$ be a mass-action reaction network with $n$ species, $m$ reactions and stoichiometric codimension $s^\ast$, where $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Let $V_{\mathrm{rank}}$ be its [deficient-Jacobian equilibrium locus](deficient-jacobian-equilibrium-locus.md) and $V_{\mathrm H}$ its [vanishing-Hurwitz-determinant equilibrium locus](vanishing-hurwitz-determinant-equilibrium-locus.md).
+Let $G$ be a mass-action [reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with $n$ species, $m$ reactions and [stoichiometric codimension](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md) $s^\ast$, where $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Let $V_{\mathrm{rank}}$ be its [deficient-Jacobian equilibrium locus](deficient-jacobian-equilibrium-locus.md) and $V_{\mathrm H}$ its [vanishing-Hurwitz-determinant equilibrium locus](vanishing-hurwitz-determinant-equilibrium-locus.md).
 
 Each of $V_{\mathrm{rank}}$ and $V_{\mathrm H}$ is a real algebraic subset of $\mathbb R^{n+m}$, meaning a common zero set of real polynomials.
 
@@ -15,8 +15,7 @@ Each of $V_{\mathrm{rank}}$ and $V_{\mathrm H}$ is a real algebraic subset of $\
 
 ## Proof depends on
 
-- Section 3.1, proof of Proposition 3.6(a), the assertion that the exceptional locus is a real algebraic variety.
-- Section 2.1, systems (1) and (2), for the polynomial mass-action field.
+None.
 
 ## Expansion
 

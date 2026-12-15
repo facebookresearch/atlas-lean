@@ -1,6 +1,6 @@
 # Hurwitz determinants for the reduced mass-action characteristic polynomial
 
-Let $G$ be a mass-action reaction network with $n$ species, $m$ reactions and stoichiometric codimension $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its mass-action vector field, and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. Fix $\kappa^\ast\in\mathbb R^m_{>0}$ and $x^\ast\in\mathbb R^n_{>0}$ with $h(x^\ast,\kappa^\ast)=0$ and $\operatorname{rank}J(x^\ast,\kappa^\ast)=r$. Let $\tau$ be the polynomial indeterminate, let $I_n$ be the $n$ by $n$ identity matrix, and write
+Let $G$ be a mass-action [reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with $n$ species, $m$ reactions and [stoichiometric codimension](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md) $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its [mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md), and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. Fix $\kappa^\ast\in\mathbb R^m_{>0}$ and $x^\ast\in\mathbb R^n_{>0}$ with $h(x^\ast,\kappa^\ast)=0$ and $\operatorname{rank}J(x^\ast,\kappa^\ast)=r$. Let $\tau$ be the polynomial indeterminate, let $I_n$ be the $n$ by $n$ identity matrix, and write
 
 $$
 q(\tau)=\frac{\det(\tau I_n-J(x^\ast,\kappa^\ast))}{\tau^{s^\ast}}.
@@ -18,7 +18,6 @@ Let $\Delta_1,\ldots,\Delta_r$ be the [Hurwitz determinants](../../../../Analysi
 ## Proof depends on
 
 - [Routh–Hurwitz criterion](../../../../Analysis/numerical-analysis/linear-multistep-methods/absolute-stability-and-a-stability/routh-hurwitz-criterion.md)
-- Section 2.1, systems (1) and (2) and Definition 2.2, for the stoichiometric rank bound and the factor $\tau^{s^\ast}$ used in the proof.
 
 ## Expansion
 

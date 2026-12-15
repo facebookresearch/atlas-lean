@@ -1,6 +1,6 @@
 # Positive zeros persist in a parameter ball
 
-Let $G$ be a mass-action reaction network with $n$ species, $m$ reactions and stoichiometric codimension $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its mass-action vector field, and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. Fix $\kappa^\ast\in\mathbb R^m_{>0}$ and $x^\ast\in\mathbb R^n_{>0}$ such that $h(x^\ast,\kappa^\ast)=0$ and $\operatorname{rank}J(x^\ast,\kappa^\ast)=r$. Let $U\subseteq\mathbb R^{n+m}_{>0}$ be an open Euclidean ball containing $(x^\ast,\kappa^\ast)$, and let
+Let $G$ be a mass-action [reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with $n$ species, $m$ reactions and [stoichiometric codimension](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md) $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its [mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md), and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. Fix $\kappa^\ast\in\mathbb R^m_{>0}$ and $x^\ast\in\mathbb R^n_{>0}$ such that $h(x^\ast,\kappa^\ast)=0$ and $\operatorname{rank}J(x^\ast,\kappa^\ast)=r$. Let $U\subseteq\mathbb R^{n+m}_{>0}$ be an open Euclidean ball containing $(x^\ast,\kappa^\ast)$, and let
 
 $$
 \widehat U=\lbrace\kappa\in\mathbb R^m_{>0}:(x,\kappa)\in U\text{ for some }x\in\mathbb R^n_{>0}\rbrace
@@ -17,12 +17,10 @@ be its projection onto the rate-constant variables. There is an open Euclidean b
 ## Proof depends on
 
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
-- Section 3.1, proof of Proposition 3.6(a), the application of the implicit function theorem at $(x^\ast,\kappa^\ast)$.
 
 ## Expansion
 
-1. Reduce to coordinates in which the partial derivative is square and invertible, so that the linked implicit function theorem applies to a Jacobian of rank $n-s^\ast$.
-2. Treat the cases $r=0$ and $m=0$, where one variable block is empty.
+1. Prove the statement when $r=0$ or $m=0$.
 
 ## Sources
 

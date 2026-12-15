@@ -25,18 +25,6 @@ If a mass-action system has, for one vector of positive rate constants, a positi
 - [Positive zeros persist in a parameter ball](positive-zeros-persist-in-a-parameter-ball.md)
 - [A positive equilibrium has a local good neighbourhood](a-positive-equilibrium-has-a-local-good-neighbourhood.md)
 
-## Expansion
-
-*Proof in the source.* Proposition 3.6(a) uses the exceptional algebraic loci and a local good neighbourhood, invokes the implicit function theorem to obtain a parameter ball centered at the original rate vector, and uses the Zariski density of Euclidean balls. The eigenvalue clause uses the reduced-characteristic-polynomial Hurwitz criterion, and the component-dimension clause uses the tangent-space dimension theorem.
-
-*Proof inputs.*
-
-1. Prove the tangent-space dimension theorem (Cox, Little and O'Shea, section 9.6, Theorem 9) and the Zariski density of Euclidean balls.
-2. Prove the stoichiometric Jacobian rank bound, the characteristic-polynomial factor $\tau^{s^\ast}$, the polynomial descriptions of the exceptional loci, and that positive Hurwitz determinants stay positive on the chosen ball.
-3. Apply the implicit function theorem in reduced coordinates, including the zero-dimensional cases, so that the positive equilibria over the parameter ball centered at $\kappa^\ast$ lie in the chosen state-parameter neighbourhood.
-
-Part (b) of the proposition, on Tikhonov–Fenichel parameter values, is not stated here.
-
 ## Sources
 
 - E. Feliu, S. Walcher and C. Wiuf, *Critical parameters for singular perturbation reductions of chemical reaction networks*, Journal of Nonlinear Science 32 (2022) 83, <https://doi.org/10.1007/s00332-022-09843-4>; published version, Definition 2.2 (stoichiometric subspace, dimension and codimension of a network), system (2), and Proposition 3.6(a) with its proof.

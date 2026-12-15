@@ -1,6 +1,6 @@
 # A positive equilibrium has a local good neighbourhood
 
-Let $G$ be a mass-action reaction network with $n$ species, $m$ reactions and stoichiometric codimension $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its mass-action vector field, and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. Fix $\kappa^\ast\in\mathbb R^m_{>0}$ and $x^\ast\in\mathbb R^n_{>0}$ such that $h(x^\ast,\kappa^\ast)=0$ and $\operatorname{rank}J(x^\ast,\kappa^\ast)=r$. Let $V_{\mathrm{rank}}$ and $V_{\mathrm H}$ be the exceptional equilibrium loci. Let $\Delta_1(x,\kappa),\ldots,\Delta_r(x,\kappa)$ be the [Hurwitz determinants](../../../../Analysis/numerical-analysis/linear-multistep-methods/absolute-stability-and-a-stability/routh-hurwitz-criterion.md) of $\det(\tau I_n-J(x,\kappa))/\tau^{s^\ast}$, where $\tau$ is the polynomial indeterminate and $I_n$ is the identity matrix.
+Let $G$ be a mass-action [reaction network](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/reaction-network.md) with $n$ species, $m$ reactions and [stoichiometric codimension](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/stoichiometric-subspace.md) $s^\ast$. Here $n,m$ are nonnegative integers and $0\le s^\ast\le n$. Write $r=n-s^\ast$, let $h(x,\kappa)$ be its [mass-action vector field](../../../../Dynamics/smooth-dynamics/polynomial-networks-and-deficiency/mass-action-field.md), and let $J(x,\kappa)=D_1h(x,\kappa)$ be its Jacobian with respect to $x$. Fix $\kappa^\ast\in\mathbb R^m_{>0}$ and $x^\ast\in\mathbb R^n_{>0}$ such that $h(x^\ast,\kappa^\ast)=0$ and $\operatorname{rank}J(x^\ast,\kappa^\ast)=r$. Let $V_{\mathrm{rank}}$ be the [deficient-Jacobian equilibrium locus](deficient-jacobian-equilibrium-locus.md) and $V_{\mathrm H}$ the [vanishing-Hurwitz-determinant equilibrium locus](vanishing-hurwitz-determinant-equilibrium-locus.md). Let $\Delta_1(x,\kappa),\ldots,\Delta_r(x,\kappa)$ be the [Hurwitz determinants](../../../../Analysis/numerical-analysis/linear-multistep-methods/absolute-stability-and-a-stability/routh-hurwitz-criterion.md) of $\det(\tau I_n-J(x,\kappa))/\tau^{s^\ast}$, where $\tau$ is the polynomial indeterminate and $I_n$ is the identity matrix.
 
 There is an open Euclidean ball $U$ containing $(x^\ast,\kappa^\ast)$ and contained in $\mathbb R^{n+m}_{>0}\setminus V_{\mathrm{rank}}$, such that its nonempty intersection with the zero set of $h$ consists of points $(x,\kappa)$ with $\operatorname{rank}J(x,\kappa)=r$. If, additionally, $J(x^\ast,\kappa^\ast)$ has $r$ eigenvalues with negative real part, $U$ can instead be chosen in $\mathbb R^{n+m}_{>0}\setminus V_{\mathrm H}$ so that every equilibrium in $U$ has rank $r$ and $\Delta_j(x,\kappa)>0$ for every $1\le j\le r$.
 
@@ -21,15 +21,12 @@ In the respective case, the projection of $U$ onto $\mathbb R^m_{>0}$ contains a
 - [Exceptional equilibrium loci are real algebraic](exceptional-equilibrium-loci-are-real-algebraic.md)
 - [Hurwitz determinants for the reduced mass-action characteristic polynomial](hurwitz-determinants-for-the-reduced-mass-action-characteristic-polynomial.md)
 - [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md)
-- Section 3.1, proof of Proposition 3.6(a), the choice of $U$, the maximal-rank and positive-determinant conclusions on its equilibria, and the projection assertion.
-- Section 2.1, systems (1) and (2) and Definition 2.2, for the stoichiometric rank bound used there.
-- Localization of the implicit-function-theorem equilibria inside $U$, used in the projection step without an explicit statement in the source.
 
 ## Expansion
 
-1. Prove the stoichiometric upper bound on the Jacobian rank.
-2. Prove that the Hurwitz determinants stay positive, not merely nonzero, on the chosen ball.
-3. Apply the implicit function theorem so that the projected equilibria lie inside $U$, not merely somewhere in the positive orthant.
+1. Prove that $\operatorname{rank}J(x,\kappa)\le r$ for all $(x,\kappa)\in\mathbb R^n_{>0}\times\mathbb R^m_{>0}$ (Section 2.1).
+2. Prove that the Hurwitz determinants are positive on the chosen ball (used without proof in §3.1, proof of Proposition 3.6(a)).
+3. Prove that the projected equilibria lie inside $U$ (used without proof in §3.1, proof of Proposition 3.6(a)).
 
 ## Sources
 
