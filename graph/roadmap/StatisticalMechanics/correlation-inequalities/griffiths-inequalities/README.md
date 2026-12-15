@@ -9,6 +9,7 @@
 - [Finite-volume Ising expectation](ising-expectation.md)
 - [Boltzmann weight as a product of cosh-plus-sinh factors](ising-weight-factor.md)
 - [First Griffiths inequality (GKS I)](gks-first.md)
+- [Griffiths' first inequality for inhomogeneous couplings](gks-first-j.md)
 - [Pointwise product of two configurations](xnor.md)
 - [Duplicated-variable involution on configuration pairs](dbl-fun.md)
 - [Ginibre's duplicated-variable change of variables](dbl-equiv.md)
