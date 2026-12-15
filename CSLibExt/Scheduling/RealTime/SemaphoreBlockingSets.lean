@@ -24,10 +24,12 @@ dispatched by current priority and then first come, first served, and no job sus
 
 The paper's phrase is a necessity: the victim cannot continue *unless* the owner leaves the
 section. So a blocking episode asks that on every relaxed continuation from the boundary along
-which the victim advances at all, the owner has passed the section's `V`. Blocking by a section
-the victim merely sits through, whose exit it does not need, is thereby excluded, while blocking
-that reaches the victim through a chain of other jobs is included, as the paper's transitive
-inheritance requires.
+which the victim advances at all, the owner has passed the section's `V`, and that such a
+continuation exists at all. Together these exclude a section the victim merely sits through,
+whose exit it does not need, and a section held while the victim cannot move for other reasons,
+as inside a deadlock, where necessity alone would hold of anything. Blocking that reaches the
+victim through a chain of other jobs is included, as the paper's transitive inheritance
+requires.
 
 The relaxation `ProtectedMove` is the one the imported module uses: it drops ordinary processor
 competition and release gates, so necessity under it is a sufficient test rather than an exact
