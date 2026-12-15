@@ -24,6 +24,10 @@ homomorphisms, with the following properties:
 - [Localization of a module at a multiplicatively closed subset](../../../Algebra/modules/module-localization.md)
 - [Prime ideal of a commutative ring](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define a directed set and the colimit of a directed system of rings and of modules (Stacks, Tags 00D3 and 00D4).

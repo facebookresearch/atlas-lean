@@ -22,8 +22,8 @@ Then there exists $\lambda \in \Lambda$ such that $M_\lambda$ is flat over $R_\l
 - Define a flat module (Stacks, Tag 00HB).
 - Define the tensor product of modules over a ring (Stacks, Section 00CV).
 - Define the Tor groups of modules over a ring (Stacks, Section 00LY).
-- Prove that $\operatorname{Tor}_1^R(M,R/I)$ is the kernel of the map $I\otimes_R M\to M$ for every ideal $I$ of a ring $R$ and every $R$-module $M$ (Stacks, Tag 00M6).
-- Prove that for a commutative square of local homomorphisms of local Noetherian rings $R\to S$, $R'\to S'$, $R\to R'$, $S\to S'$, a proper ideal $I\subset R$ and a finite $S$-module $M$, with $I'=IR'$ and $M'=M\otimes_S S'$, if $S'$ is a localization of $S\otimes_R R'$, $M/IM$ is flat over $R/I$ and $\operatorname{Tor}_1^R(M,R/I)\to\operatorname{Tor}_1^{R'}(M',R'/I')$ is zero, then $M'$ is flat over $R'$ (Stacks, Tag 00MO).
+- Prove that $\operatorname{Tor}_1^R(M,R/I)$ is the kernel of the map $I\otimes_R M\to M$ for every [ideal](../../../RingTheory/commutative-rings/ideal.md) $I$ of a ring $R$ and every $R$-module $M$ (Stacks, Tag 00M6).
+- Prove that for a commutative square of local homomorphisms of local [Noetherian rings](../../../RingTheory/noetherian-and-artinian-rings/noetherian-ring.md) $R\to S$, $R'\to S'$, $R\to R'$, $S\to S'$, a proper ideal $I\subset R$ and a finite $S$-module $M$, with $I'=IR'$ and $M'=M\otimes_S S'$, if $S'$ is a localization of $S\otimes_R R'$, $M/IM$ is flat over $R/I$ and $\operatorname{Tor}_1^R(M,R/I)\to\operatorname{Tor}_1^{R'}(M',R'/I')$ is zero, then $M'$ is flat over $R'$ (Stacks, Tag 00MO).
 
 ## Sources
 

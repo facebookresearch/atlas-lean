@@ -8,6 +8,10 @@ $R \to S$ is essentially of finite type, that $M$ is a nonzero $S'$-module of fi
 that $M / \mathfrak m M$ is flat over $S / \mathfrak m S$ and that $M$ is flat over $R$. Then $S$
 is essentially of finite presentation and flat over $R$, and $M$ is flat over $S$.
 
+## Depends on
+
+None.
+
 ## Proof depends on
 
 - [Fibrewise criterion with both ring maps essentially of finite presentation](fibrewise-criterion-with-both-ring-maps-of-finite-presentation.md)
