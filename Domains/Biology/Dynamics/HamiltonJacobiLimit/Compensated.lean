@@ -145,6 +145,134 @@ theorem integral_test (hκ : 0 ≤ κ) (y : S) :
     simp [drift]
   · simp [indicator_of_notMem hy]
 
+/-- The second moment of the test is controlled by the second moment of the clamped jump and the
+drift. -/
+theorem integral_test_sq_le (hκ : 0 ≤ κ) (y : S) :
+    ∫ e, (test P f κ U y e) ^ 2 ∂JumpHold.stepMeasure P ≤
+      2 * ∫ e, (clamp κ (f (e.1 y) - f y)) ^ 2 ∂JumpHold.stepMeasure P +
+        4 * (drift P f κ y) ^ 2 := by
+  have hsq : ∫ e : (S → S) × ℝ, e.2 ^ 2 ∂JumpHold.stepMeasure P = 2 := by
+    have h := integral_map (φ := Prod.snd) (f := fun x : ℝ => x ^ 2)
+      (μ := JumpHold.stepMeasure P) measurable_snd.aemeasurable (by fun_prop)
+    rw [map_snd_stepMeasure] at h
+    rw [← h]
+    simpa using integral_sq_expMeasure (r := 1) one_pos
+  have hc2 : Integrable (fun e : (S → S) × ℝ => (clamp κ (f (e.1 y) - f y)) ^ 2)
+      (JumpHold.stepMeasure P) :=
+    (integrable_const (κ ^ 2)).mono' ((measurable_clampJump y).pow_const 2).aestronglyMeasurable
+      (Eventually.of_forall fun e => by
+        rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs]
+        exact pow_le_pow_left₀ (abs_nonneg _) (abs_clamp_le hκ _) 2)
+  have he2 : Integrable (fun e : (S → S) × ℝ => e.2 ^ 2) (JumpHold.stepMeasure P) :=
+    (memLp_snd_stepMeasure (P := P)).integrable_sq
+  unfold test
+  by_cases hy : y ∈ U
+  · simp only [indicator_of_mem hy]
+    calc ∫ e, (clamp κ (f (e.1 y) - f y) - e.2 * drift P f κ y) ^ 2 ∂JumpHold.stepMeasure P
+        ≤ ∫ e, (2 * (clamp κ (f (e.1 y) - f y)) ^ 2 + 2 * (drift P f κ y) ^ 2 * e.2 ^ 2)
+            ∂JumpHold.stepMeasure P := by
+          refine integral_mono_of_nonneg (Eventually.of_forall fun _ => sq_nonneg _)
+            ((hc2.const_mul 2).add (he2.const_mul _)) (Eventually.of_forall fun e => ?_)
+          nlinarith [sq_nonneg (clamp κ (f (e.1 y) - f y) + e.2 * drift P f κ y)]
+      _ = 2 * ∫ e, (clamp κ (f (e.1 y) - f y)) ^ 2 ∂JumpHold.stepMeasure P +
+            4 * (drift P f κ y) ^ 2 := by
+          rw [integral_add (hc2.const_mul 2) (he2.const_mul _), integral_const_mul,
+            integral_const_mul, hsq]
+          ring
+  · simp only [indicator_of_notMem hy]
+    have h1 : 0 ≤ ∫ e, (clamp κ (f (e.1 y) - f y)) ^ 2 ∂JumpHold.stepMeasure P :=
+      integral_nonneg fun _ => sq_nonneg _
+    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, integral_zero]
+    positivity
+
+/-- The states have been in `U` up to step `j`. -/
+def inU (x : S) (U : Set S) (j : ℕ) : Set (ℕ → (S → S) × ℝ) :=
+  {ω | ∀ i ≤ j, ctmcJumpChain x ω i ∈ U}
+
+theorem measurableSet_inU (x : S) (U : Set S) (j : ℕ) :
+    MeasurableSet[StepFiltration.past S j] (inU x U j) := by
+  have : inU x U j = ⋂ i ∈ Finset.range (j + 1), {ω | ctmcJumpChain x ω i ∈ U} := by
+    ext ω; simp [inU]
+  rw [this]
+  refine MeasurableSet.biInter (Finset.range (j + 1)).countable_toSet fun i hi => ?_
+  exact StepFiltration.measurable_jumpChain_past x
+    (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) ((Set.to_countable U).measurableSet)
+
+/-- The alive events: in `U` up to step `j`, and the `j`-th jump before `t`. -/
+def alive (q : S → ℝ) (x : S) (U : Set S) (t : ℝ) (j : ℕ) : Set (ℕ → (S → S) × ℝ) :=
+  inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t}
+
+theorem measurableSet_alive (q : S → ℝ) (x : S) (U : Set S) (t : ℝ) (j : ℕ) :
+    MeasurableSet[StepFiltration.past S j] (alive q x U t j) :=
+  (measurableSet_inU x U j).inter
+    (measurableSet_le (TimeBound.measurable_jumpTime_past q x j) measurable_const)
+
+/-- **Doob bound for the compensated increments.** -/
+theorem integral_sup_sq_le (hκ : 0 ≤ κ) (x : S) (q : S → ℝ) (hq0 : ∀ y, 0 < q y)
+    (hq1 : ∀ y ∈ U, 1 ≤ q y) {G₀ : ℝ} (hG₀ : 0 ≤ G₀)
+    (hG : ∀ y ∈ U, q y * ∫ e, (test P f κ U y e) ^ 2 ∂JumpHold.stepMeasure P ≤ G₀)
+    {t : ℝ} (ht : 0 ≤ t) (n : ℕ) :
+    (∫ e, min (max e.2 0) 1 ∂JumpHold.stepMeasure P) *
+      ∫ ω, ((Finset.range (n + 1)).sup' Finset.nonempty_range_add_one fun k =>
+        |StepMartingale.mart (alive q x U t) (fun j ω => ctmcJumpChain x ω j)
+          (test P f κ U) k ω|) ^ 2 ∂JumpHold.inputMeasure P ≤ 4 * (G₀ * (t + 1)) := by
+  set ν := JumpHold.stepMeasure P
+  have hc₀ : 0 ≤ ∫ e, min (max e.2 0) 1 ∂ν :=
+    integral_nonneg fun e => le_min (le_max_right _ _) zero_le_one
+  have hDoob := StepMartingale.integral_sup_sq_mart_le ν (alive := alive q x U t)
+    (Z := fun j ω => ctmcJumpChain x ω j) (φ := test P f κ U)
+    (w := fun e => κ + κ * |e.2|) (fun j => measurableSet_alive q x U t j)
+    (fun j => StepFiltration.measurable_jumpChain_past x le_rfl) measurable_test
+    (memLp_weight (P := P)) (fun y e => abs_test_le hκ y e) (fun y => integral_test hκ y) n
+  set g : S → ℝ := U.indicator fun y => q y * ∫ e, (test P f κ U y e) ^ 2 ∂ν
+  have hg0 : ∀ y, 0 ≤ g y := fun y => indicator_nonneg (fun y _ => mul_nonneg (hq0 y).le
+    (integral_nonneg fun _ => sq_nonneg _)) y
+  have hgG : ∀ y, g y ≤ G₀ := fun y => by
+    by_cases hy : y ∈ U
+    · rw [show g y = _ from indicator_of_mem hy _]; exact hG y hy
+    · rw [show g y = 0 from indicator_of_notMem hy _]; exact hG₀
+  have hgq : ∀ y, 0 < g y → 1 ≤ q y := fun y hy => by
+    by_contra h
+    have hyU : y ∉ U := fun hU => h (hq1 y hU)
+    rw [show g y = 0 from indicator_of_notMem hyU _] at hy
+    exact lt_irrefl 0 hy
+  have hclock : ∀ᵐ e ∂ν, 0 ≤ e.2 := by
+    have h := JumpHold.ae_clock_nonneg P
+    have hmap : (JumpHold.inputMeasure P).map (fun ω => ω 0) = ν := by
+      unfold JumpHold.inputMeasure; exact Measure.infinitePi_map_eval _ 0
+    have hs : MeasurableSet {e : (S → S) × ℝ | 0 ≤ e.2} :=
+      measurableSet_le measurable_const measurable_snd
+    rw [← hmap]
+    exact (ae_map_iff (measurable_pi_apply 0).aemeasurable hs).2 (h.mono fun ω hω => hω 0)
+  have hocc := TimeBound.occupation_le ν hclock q hq0 x (alive := inU x U)
+    (fun j => measurableSet_inU x U j) g hg0 hgq hgG ht n
+  have heq : ∀ j, ∫ ω in alive q x U t j, (∫ e, (test P f κ U (ctmcJumpChain x ω j) e) ^ 2 ∂ν)
+      ∂Measure.infinitePi (fun _ : ℕ => ν) =
+      ∫ ω in inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t},
+        g (ctmcJumpChain x ω j) / q (ctmcJumpChain x ω j)
+          ∂Measure.infinitePi (fun _ : ℕ => ν) := by
+    intro j
+    refine setIntegral_congr_fun ((StepFiltration.past_le j) _ (measurableSet_alive q x U t j))
+      fun ω hω => ?_
+    have hU : ctmcJumpChain x ω j ∈ U := hω.1 j le_rfl
+    simp only [g, indicator_of_mem hU]
+    field_simp [(hq0 _).ne']
+  rw [Finset.sum_congr rfl fun j _ => heq j] at hDoob
+  unfold JumpHold.inputMeasure
+  calc (∫ e, min (max e.2 0) 1 ∂ν) * ∫ ω, ((Finset.range (n + 1)).sup'
+        Finset.nonempty_range_add_one fun k => |StepMartingale.mart (alive q x U t)
+          (fun j ω => ctmcJumpChain x ω j) (test P f κ U) k ω|) ^ 2
+          ∂Measure.infinitePi (fun _ : ℕ => ν)
+      ≤ (∫ e, min (max e.2 0) 1 ∂ν) * (4 * ∑ j ∈ Finset.range n,
+          ∫ ω in inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t},
+            g (ctmcJumpChain x ω j) / q (ctmcJumpChain x ω j)
+            ∂Measure.infinitePi (fun _ : ℕ => ν)) := mul_le_mul_of_nonneg_left hDoob hc₀
+    _ = 4 * ((∫ e, min (max e.2 0) 1 ∂ν) * ∑ j ∈ Finset.range n,
+          ∫ ω in inU x U j ∩ {ω | JumpHold.jumpTime q x ω j ≤ t},
+            g (ctmcJumpChain x ω j) / q (ctmcJumpChain x ω j)
+            ∂Measure.infinitePi (fun _ : ℕ => ν)) := by ring
+    _ ≤ 4 * (G₀ * (t + 1)) := by linarith [hocc]
+
 end Compensated
 
 end WantedExt.Biology.HamiltonJacobiLimitWanted
