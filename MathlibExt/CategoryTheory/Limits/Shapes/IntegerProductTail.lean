@@ -58,9 +58,15 @@ theorem integerProductTailCoordinate_comp_eq (p s t : ℤ) (hst : s = t) :
 theorem integerProductTailCoordinate_nat (p : ℤ) (m : ℕ) :
     integerProductTailCoordinate A p (p + (m : ℤ)) =
       Pi.π (fun m : ℕ => A (p + (m : ℤ))) m := by
-  have hm : (p + (m : ℤ) - p).toNat = m := by omega
-  simp only [integerProductTailCoordinate, dif_pos (show p ≤ p + (m : ℤ) from by omega),
-    hm, eqToHom_refl, Category.comp_id]
+  dsimp only [integerProductTailCoordinate]
+  rw [dif_pos (show p ≤ p + (m : ℤ) from by omega)]
+  have h (k : ℕ) (hk : p + (k : ℤ) = p + (m : ℤ)) :
+      Pi.π (fun j : ℕ => A (p + (j : ℤ))) k ≫ eqToHom (congrArg A hk) =
+        Pi.π (fun j : ℕ => A (p + (j : ℤ))) m := by
+    have hkm : k = m := by omega
+    subst k
+    simp only [eqToHom_refl, Category.comp_id]
+  exact h (p + (m : ℤ) - p).toNat (by omega)
 
 /-- Coordinates below the ORIGINAL cutoff are zero. -/
 @[simp]
@@ -81,7 +87,7 @@ theorem integerProductTailMap_coordinate (p q s : ℤ) (hpq : p ≤ q) :
       integerProductTailCoordinate A q s := by
   by_cases hps : p ≤ s
   · rw [integerProductTailCoordinate, dif_pos hps, ← Category.assoc,
-      integerProductTailMap, Pi.lift_π,
+      integerProductTailMap, Pi.lift_comp_π,
       integerProductTailCoordinate_comp_eq]
   · have hsp : s < p := by omega
     rw [integerProductTailCoordinate_below A p s hsp,
@@ -101,7 +107,7 @@ theorem integerProductTail_hom_ext (p : ℤ) {W : C}
 theorem integerProductTailMap_self (p : ℤ) : integerProductTailMap A p p le_rfl = 𝟙 _ := by
   apply Pi.hom_ext
   intro m
-  simp only [integerProductTailMap, Pi.lift_π, integerProductTailCoordinate_nat,
+  simp only [integerProductTailMap, Pi.lift_comp_π, integerProductTailCoordinate_nat,
     Category.id_comp]
 
 /-- All ORIGINAL zero-prepending maps compose through the SAME integer coordinates. -/

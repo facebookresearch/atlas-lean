@@ -76,11 +76,9 @@ theorem sequentialLimOne_retract_π (R : Retract A B) :
 /-- A split retract of a zero Roos cokernel is zero through the actual functor maps. -/
 theorem sequentialLimOne_isZero_of_retract (R : Retract A B)
     (hB : IsZero (sequentialLimOne B)) : IsZero (sequentialLimOne A) := by
-  let r := R.map (sequentialLimOneFunctor (C := C))
   apply (IsZero.iff_id_eq_zero _).2
-  calc
-    𝟙 (sequentialLimOne A) = r.i ≫ r.r := r.retract.symm
-    _ = 0 := by rw [hB.eq_of_tgt r.i 0, zero_comp]
+  have h := sequentialLimOneMap_retract R
+  rw [← h, hB.eq_of_tgt (sequentialLimOneMap R.i) 0, zero_comp]
 
 end Products
 
@@ -97,7 +95,9 @@ theorem limMap_retract (R : Retract A B) :
 theorem limMap_epi_of_retract {f : A ⟶ B} {g : A' ⟶ B'} (R : RetractArrow f g)
     [Epi (limMap g)] : Epi (limMap f) :=
   MorphismProperty.of_retract (P := MorphismProperty.epimorphisms C)
-    (R.map (lim (J := ℕᵒᵖ) (C := C))) inferInstance
+    (R.map (lim (J := ℕᵒᵖ) (C := C))) (by
+      change Epi (limMap g)
+      infer_instance)
 
 end Limits
 

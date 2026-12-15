@@ -43,7 +43,7 @@ local instance exactFunctor_preservesEpimorphisms : H.PreservesEpimorphisms :=
   CategoryTheory.preservesEpimorphisms_of_preservesColimitsOfShape H
 
 local instance exactFunctor_preservesHomology : H.PreservesHomology :=
-  ((Functor.exact_tfae H).out 4 3).mp ⟨inferInstance, inferInstance⟩
+  Functor.preservesHomology_of_preservesMonos_and_cokernels H
 
 /-- Map the ORIGINAL native Snake certificates using actual finite exactness. -/
 def mapExact (S : SnakeInput C) : SnakeInput D where
@@ -72,14 +72,20 @@ def mapExact (S : SnakeInput C) : SnakeInput D where
       rw [← H.map_comp, S.w₁₃_τ₃, H.map_zero]
   h₀ := by
     apply ShortComplex.isLimitOfIsLimitπ
-    · exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₁ S.h₀τ₁
-    · exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₂ S.h₀τ₂
-    · exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₃ S.h₀τ₃
+    · apply (KernelFork.isLimitMapConeEquiv _ π₁).symm
+      exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₁ S.h₀τ₁
+    · apply (KernelFork.isLimitMapConeEquiv _ π₂).symm
+      exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₂ S.h₀τ₂
+    · apply (KernelFork.isLimitMapConeEquiv _ π₃).symm
+      exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₃ S.h₀τ₃
   h₃ := by
     apply ShortComplex.isColimitOfIsColimitπ
-    · exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₁ S.h₃τ₁
-    · exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₂ S.h₃τ₂
-    · exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₃ S.h₃τ₃
+    · apply (CokernelCofork.isColimitMapCoconeEquiv _ π₁).symm
+      exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₁ S.h₃τ₁
+    · apply (CokernelCofork.isColimitMapCoconeEquiv _ π₂).symm
+      exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₂ S.h₃τ₂
+    · apply (CokernelCofork.isColimitMapCoconeEquiv _ π₃).symm
+      exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₃ S.h₃τ₃
   L₁_exact := S.L₁_exact.map H
   epi_L₁_g := by change Epi (H.map S.L₁.g); infer_instance
   L₂_exact := S.L₂_exact.map H

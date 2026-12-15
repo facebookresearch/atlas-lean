@@ -39,14 +39,16 @@ theorem shortExact_of_evaluations (S : ShortComplex (J ⥤ C))
     (hS : ∀ j : J, (S.map ((evaluation J C).obj j)).ShortExact) : S.ShortExact where
   mono_f := by
     letI : ∀ j : J, Mono (S.f.app j) := fun j => (hS j).mono_f
-    infer_instance
+    exact NatTrans.mono_of_mono_app S.f
   epi_g := by
     letI : ∀ j : J, Epi (S.g.app j) := fun j => (hS j).epi_g
-    infer_instance
+    exact NatTrans.epi_of_epi_app S.g
   exact := by
     apply exact_of_f_is_kernel
     apply evaluationJointlyReflectsLimits
     intro j
+    apply (KernelFork.isLimitMapConeEquiv (KernelFork.ofι S.f S.zero)
+      ((evaluation J C).obj j)).symm
     exact (hS j).fIsKernel
 
 end CategoryTheory.ShortComplex

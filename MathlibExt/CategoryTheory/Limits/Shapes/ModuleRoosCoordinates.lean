@@ -39,29 +39,32 @@ variable {R : Type u} [Ring R] (A : ℕᵒᵖ ⥤ ModuleCat.{v} R)
 local notation "E" => ModuleCat.piIsoPi (fun m : ℕ => A.obj (op m))
 
 /-- The native product chart reads each original chosen-product projection. -/
-theorem moduleRoos_product_coordinate (a : sequentialProduct A) (m : ℕ) :
-    (E.hom.hom a) m = (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a := by
+theorem moduleRoos_product_coordinate
+    (a : (sequentialProduct A : ModuleCat.{v} R).carrier) (m : ℕ) :
+    ((E).hom.hom a) m = (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a := by
   have h := congrArg
     (fun f : sequentialProduct A ⟶ A.obj (op m) => f.hom a)
     (ModuleCat.piIsoPi_hom_ker_subtype (fun m : ℕ => A.obj (op m)) m)
-  change (E.hom.hom a) m = (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a at h
+  change ((E).hom.hom a) m = (Pi.π (fun m : ℕ => A.obj (op m)) m).hom a at h
   exact h
 
 /-- The inverse product chart assembles the actual prescribed carrier coordinates. -/
 theorem moduleRoos_product_inverse_coordinate (a : ∀ m : ℕ, A.obj (op m)) (m : ℕ) :
-    (Pi.π (fun m : ℕ => A.obj (op m)) m).hom (E.inv.hom a) = a m := by
+    (Pi.π (fun m : ℕ => A.obj (op m)) m).hom ((E).inv.hom a) = a m := by
   have h := congrArg
     (fun f : ModuleCat.of R (∀ m : ℕ, A.obj (op m)) ⟶ A.obj (op m) => f.hom a)
     (ModuleCat.piIsoPi_inv_kernel_ι (fun m : ℕ => A.obj (op m)) m)
-  change (Pi.π (fun m : ℕ => A.obj (op m)) m).hom (E.inv.hom a) = a m at h
+  change (Pi.π (fun m : ℕ => A.obj (op m)) m).hom ((E).inv.hom a) = a m at h
   exact h
 
 /-- The original categorical difference has the existing identity-minus-shift coordinates. -/
-theorem moduleRoos_difference_coordinates (a : sequentialProduct A) :
-    E.hom.hom ((sequentialDifference A).hom a) =
+theorem moduleRoos_difference_coordinates
+    (a : (sequentialProduct A : ModuleCat.{v} R).carrier) :
+    (E).hom.hom ((sequentialDifference A).hom a) =
       _root_.LimOne.differenceMap
+        (A := fun m : ℕ => (A.obj (op m)).carrier)
         (fun m : ℕ => (A.map (homOfLE (Nat.le_succ m)).op).hom.toAddMonoidHom)
-        (E.hom.hom a) := by
+        ((E).hom.hom a) := by
   funext m
   rw [moduleRoos_product_coordinate, _root_.LimOne.differenceMap_apply,
     moduleRoos_product_coordinate, moduleRoos_product_coordinate]
@@ -81,16 +84,17 @@ theorem moduleRoos_difference_epi
       (A.map (homOfLE (Nat.le_succ m)).op).hom.toAddMonoidHom :=
     (ModuleCat.epi_iff_surjective _).mp (hA m)
   obtain ⟨a, ha⟩ := _root_.LimOne.differenceMap_surjective
+    (A := fun m : ℕ => (A.obj (op m)).carrier)
     (fun m : ℕ => (A.map (homOfLE (Nat.le_succ m)).op).hom.toAddMonoidHom) ht
-    (E.hom.hom b)
-  refine ⟨E.inv.hom a, ?_⟩
-  apply (ModuleCat.mono_iff_injective E.hom).mp inferInstance
-  change E.hom.hom ((sequentialDifference A).hom (E.inv.hom a)) = E.hom.hom b
+    ((E).hom.hom b)
+  refine ⟨(E).inv.hom a, ?_⟩
+  apply (ModuleCat.mono_iff_injective (E).hom).mp inferInstance
+  change (E).hom.hom ((sequentialDifference A).hom ((E).inv.hom a)) = (E).hom.hom b
   rw [moduleRoos_difference_coordinates]
-  have he : E.hom.hom (E.inv.hom a) = a := by
+  have he : (E).hom.hom ((E).inv.hom a) = a := by
     have h := congrArg
       (fun f : ModuleCat.of R (∀ m : ℕ, A.obj (op m)) ⟶
-        ModuleCat.of R (∀ m : ℕ, A.obj (op m)) => f.hom a) E.inv_hom_id
+        ModuleCat.of R (∀ m : ℕ, A.obj (op m)) => f.hom a) (E).inv_hom_id
     simpa only [ModuleCat.hom_comp, LinearMap.comp_apply, ModuleCat.hom_id,
       LinearMap.id_apply] using h
   rw [he]
