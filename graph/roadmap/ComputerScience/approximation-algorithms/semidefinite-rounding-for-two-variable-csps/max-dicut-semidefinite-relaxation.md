@@ -10,13 +10,7 @@ the sum running over all ordered pairs of vertices, loops included; it is $0$ wh
 
 ## Remarks
 
-The source's claims beyond the statement above. "The maximum directed cut problem is that of finding the set of vertices $S$ that maximizes the weight of the edges with their tails in $S$ and their heads in $\bar{S}$" (Section 7.3, p. 1138). With "a variable $y_0$ that will denote the $S$ side of the cut. Thus, $i \in S$ iff $y_i = y_0$. Then arc $(i, j)$ contributes weight $\frac{1}{4} w_{ij}(1 + y_i y_0)(1 - y_j y_0) = \frac{1}{4} w_{ij}(1 + y_i y_0 - y_j y_0 - y_i y_j)$ to the cut" (p. 1138): see [Sdp Objective sign eq cut Weight](sdp-objective-sign-eq-cut-weight.md) and [Arc Score sign eq one iff](arc-score-sign-eq-one-iff.md). (P″) is taken "subject to: $v_i \in S_n$" (p. 1138): see [Is Relaxation Solution](is-relaxation-solution.md). "As we will show, the performance guarantee $\beta$ is slightly weaker, namely"
-
-$$
-\beta = \min_{0 \le \theta < \arccos(-1/3)} \frac{2}{\pi}\,\frac{2\pi - 3\theta}{1 + 3\cos\theta} > 0.79607
-$$
-
-(p. 1138): see [Is Least beta and lt](is-least-beta-and-lt.md). Lemma 7.3.2, "For any $v_i, v_j, v_k \in S_n$" (p. 1139): see [Beta mul arc Score le](beta-mul-arc-score-le.md).
+The source's claims beyond the statement above. The maximum directed cut problem asks for a vertex set $S$ that maximizes the total weight of the arcs with tail in $S$ and head outside $S$ (Section 7.3, p. 1138). A further variable $y_0$ marks the side $S$, so that $i \in S$ exactly when $y_i = y_0$, and the arc $(i, j)$ then adds $\frac{1}{4} w_{ij}(1 + y_i y_0)(1 - y_j y_0) = \frac{1}{4} w_{ij}(1 + y_i y_0 - y_j y_0 - y_i y_j)$ to the weight of the cut (p. 1138): see [Sdp Objective sign eq cut Weight](sdp-objective-sign-eq-cut-weight.md) and [Arc Score sign eq one iff](arc-score-sign-eq-one-iff.md). The constraint of (P″) puts every $v_i$ on the unit sphere $S_n$ (p. 1138): see [Is Relaxation Solution](is-relaxation-solution.md). For MAX-DICUT the paper proves, for the same rounding algorithm, the performance guarantee $\beta = \min_{0 \le \theta < \arccos(-1/3)} \frac{2}{\pi}\,\frac{2\pi - 3\theta}{1 + 3\cos\theta} > 0.79607$ (p. 1138): see [Is Least beta and lt](is-least-beta-and-lt.md). Lemma 7.3.2 holds for any three vectors $v_i, v_j, v_k$ of $S_n$ (p. 1139): see [Beta mul arc Score le](beta-mul-arc-score-le.md).
 
 ## Sources
 
