@@ -65,6 +65,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 def configHammingCount (omega eta : ConfigSpace (Sym2 V)) : Nat :=
   (diffSet G omega eta).card + (diffSet G eta omega).card
 
+omit [DecidableEq V] in
 lemma openCount_add_diffSet_card
     (omega eta : ConfigSpace (Sym2 V)) :
     openCount G omega + (diffSet G omega eta).card =
