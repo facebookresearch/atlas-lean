@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.SuffixTree
+public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.Defs
 
 /-! # Existence of compact generalized suffix trees
 
@@ -127,6 +127,7 @@ theorem exists_suffixKey_of_mem_nodeKeys {P : List (Sum α Bool)} (hP : P ∈ no
   obtain ⟨c, k, hk, rfl⟩ := mem_suffixKeys.mp hK
   exact ⟨c, k, hk, hPK⟩
 
+omit [DecidableEq α] in
 theorem suffixKey_length_self (c : Bool) :
     suffixKey s₁ s₂ c (sourceString s₁ s₂ c).length = [Sum.inr c] := by
   simp [suffixKey]
@@ -233,7 +234,7 @@ theorem sampleOf_spec {P : List (Sum α Bool)} (hP : P ∈ nodeKeys s₁ s₂) :
   have h : ∃ ck : Bool × ℕ, ck.2 ≤ (sourceString s₁ s₂ ck.1).length ∧
       P <+: suffixKey s₁ s₂ ck.1 ck.2 := ⟨(c, k), hk, hPK⟩
   unfold sampleOf
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   exact Classical.choose_spec h
 
 theorem nodeKey_mkNode {P : List (Sum α Bool)} (hP : P ∈ nodeKeys s₁ s₂) :
@@ -246,11 +247,11 @@ theorem leafOf_eq_some {P : List (Sum α Bool)} {c : Bool} {k : ℕ}
   unfold leafOf at h
   by_cases h' : ∃ ck : Bool × ℕ, ck.2 ≤ (sourceString s₁ s₂ ck.1).length ∧
       suffixKey s₁ s₂ ck.1 ck.2 = P
-  · rw [dif_pos h', Option.some.injEq] at h
+  · rw [dite_eq_left h', Option.some.injEq] at h
     have := Classical.choose_spec h'
     rw [h] at this
     exact this
-  · rw [dif_neg h'] at h
+  · rw [dite_eq_right h'] at h
     exact Option.noConfusion h
 
 theorem leafOf_suffixKey {c : Bool} {k : ℕ} (hk : k ≤ (sourceString s₁ s₂ c).length) :
@@ -258,7 +259,7 @@ theorem leafOf_suffixKey {c : Bool} {k : ℕ} (hk : k ≤ (sourceString s₁ s�
   have h : ∃ ck : Bool × ℕ, ck.2 ≤ (sourceString s₁ s₂ ck.1).length ∧
       suffixKey s₁ s₂ ck.1 ck.2 = suffixKey s₁ s₂ c k := ⟨(c, k), hk, rfl⟩
   unfold leafOf
-  rw [dif_pos h]
+  rw [dite_eq_left h]
   obtain ⟨hk', he⟩ := Classical.choose_spec h
   obtain ⟨h1, h2⟩ := suffixKey_prefix_suffixKey hk' hk (he ▸ List.prefix_rfl)
   rw [Option.some.injEq]
@@ -303,7 +304,7 @@ theorem exists_child_key {P K : List (Sum α Bool)} (hP : P ∈ nodeKeys s₁ s�
   have h1 := hmax P hP hPQ (by omega)
   have h2 : (parentKey s₁ s₂ (K.take (Nat.find hex))).length ≤ P.length := by
     by_contra h
-    push_neg at h
+    push Not at h
     refine Nat.find_min hex (m := (parentKey s₁ s₂ (K.take (Nat.find hex))).length)
       (by omega) ⟨h, ?_⟩
     rw [← List.prefix_iff_eq_take.mp (hRQ.trans (List.take_prefix _ _))]
@@ -367,7 +368,7 @@ theorem sibling_keys {U V : List (Sum α Bool)} (hU : U ∈ nodeKeys s₁ s₂)
     intro h
     refine Nat.findGreatest_is_greatest (P := fun j => U.take j = V.take j)
       (Nat.lt_succ_self g) (by omega) ?_
-    show U.take (g + 1) = V.take (g + 1)
+    change U.take (g + 1) = V.take (g + 1)
     rw [List.take_add_one, List.take_add_one, hgspec, h]
   -- The common prefix of length `g` is a branching label, longer than `R`.
   obtain ⟨cU, kU, hkU, hUK⟩ := exists_suffixKey_of_mem_nodeKeys hU
@@ -402,19 +403,19 @@ theorem generalizedSuffixTree_suffixTreeArray :
     obtain ⟨hqi, hqP⟩ := getElem_nodeIndex hQ
     rw [hnode w hw]
     refine ⟨?_, rfl⟩
-    show (suffixTreeArray s₁ s₂).getD (nodeIndex s₁ s₂ (parentKey s₁ s₂ _)) default = _
+    change (suffixTreeArray s₁ s₂).getD (nodeIndex s₁ s₂ (parentKey s₁ s₂ _)) default = _
     rw [hnode _ hqi, hqP]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hsize]
     exact length_nodeList_pos
   · rw [hnode 0 length_nodeList_pos]
-    show nodeIndex s₁ s₂ (parentKey s₁ s₂ _) = 0
+    change nodeIndex s₁ s₂ (parentKey s₁ s₂ _) = 0
     have h := nodeIndex_getElem (s₁ := s₁) (s₂ := s₂) length_nodeList_pos
     rw [getElem_zero_nodeList] at h ⊢
     rw [parentKey_nil]
     exact h
   · rw [hnode 0 length_nodeList_pos]
-    show ((nodeList s₁ s₂)[0]).length = 0
+    change ((nodeList s₁ s₂)[0]).length = 0
     simp [getElem_zero_nodeList]
   · intro v hv
     rw [hsize] at hv
@@ -432,7 +433,7 @@ theorem generalizedSuffixTree_suffixTreeArray :
       obtain ⟨hqi, hqP⟩ := getElem_nodeIndex hQ
       refine ⟨?_, hQlen, ?_⟩
       · by_contra hle
-        push_neg at hle
+        push Not at hle
         rcases Nat.lt_or_ge v (nodeIndex s₁ s₂ (parentKey s₁ s₂ ((nodeList s₁ s₂)[v]))) with
           hlt | hge
         · have := length_le_of_lt hv hqi hlt
@@ -501,7 +502,7 @@ theorem generalizedSuffixTree_suffixTreeArray :
           intro Q hQ hpQ
           obtain ⟨hi, he⟩ := getElem_nodeIndex hQ
           rw [hnode _ hi]
-          show nodeIndex s₁ s₂ (parentKey s₁ s₂ _) = v
+          change nodeIndex s₁ s₂ (parentKey s₁ s₂ _) = v
           rw [he, hpQ, nodeIndex_getElem hv]
         refine ⟨nodeIndex s₁ s₂ Q₁, nodeIndex s₁ s₂ Q₂, by rw [hsize]; exact hi₁,
           by rw [hsize]; exact hi₂, hne0 hQ₁ hlt₁, hne0 hQ₂ hlt₂, ?_, hparent hQ₁ hpar₁,
@@ -525,7 +526,7 @@ theorem generalizedSuffixTree_suffixTreeArray :
     have hR : parentKey s₁ s₂ ((nodeList s₁ s₂)[u]) = parentKey s₁ s₂ ((nodeList s₁ s₂)[v]) := by
       rw [← (getElem_nodeIndex hRU).2, ← (getElem_nodeIndex hRV).2]
       simp only [hp]
-    show ((nodeKey s₁ s₂ (mkNode s₁ s₂ _))[(parentKey s₁ s₂ _).length]? ≠
+    change ((nodeKey s₁ s₂ (mkNode s₁ s₂ _))[(parentKey s₁ s₂ _).length]? ≠
       (nodeKey s₁ s₂ (mkNode s₁ s₂ _))[(parentKey s₁ s₂ _).length]?)
     rw [nodeKey_mkNode hU, nodeKey_mkNode hV, ← hR]
     refine sibling_keys hU hV (getElem_ne_nil hu hu0) (getElem_ne_nil hv hv0) ?_ hR
@@ -537,7 +538,7 @@ theorem generalizedSuffixTree_suffixTreeArray :
     obtain ⟨hi, he⟩ := getElem_nodeIndex hK
     refine ⟨nodeIndex s₁ s₂ (suffixKey s₁ s₂ c k), ⟨by rw [hsize]; exact hi, ?_⟩, ?_⟩
     · rw [hnode _ hi]
-      show leafOf s₁ s₂ _ = _
+      change leafOf s₁ s₂ _ = _
       rw [he]
       exact leafOf_suffixKey hk
     · rintro y ⟨hy, hyl⟩

@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.Extraction
+public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.SuffixTree
 public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.SuffixTreeExists
 public import CSLibExt.Algorithms.Lean.DataStructures.SuffixTree
 public import Mathlib.Data.Set.Card
@@ -44,6 +45,7 @@ variable {α : Type*} [DecidableEq α]
 def StartsUncovered (l : ℕ → ℕ) (k : ℕ) : Prop :=
   0 < l k ∧ (k = 0 ∨ l (k - 1) ≤ l k)
 
+omit [DecidableEq α] in
 -- An uncovered occurrence starts at a position before the end of the string.
 theorem lt_length_of_matchAt {w s : List α} {k : ℕ} (hw : w ≠ []) (hk : MatchAt w s k) :
     k < s.length := by
@@ -179,55 +181,55 @@ theorem alloc0_default : Alloc0 0 default :=
 theorem alloc0_step {i : ℕ} {x : ExtractionState} (hi : i < t.size) (h : Alloc0 i x) :
     Alloc0 (i + 1) (extractionStep t n m x) := by
   obtain ⟨hp, hidx, hf, hms, hm, hbs, hb, hks, hk, h1, h2, ho⟩ := h
-  rw [step_phase0 hp, if_pos (by rw [hidx]; exact hi)]
+  rw [step_phase0 hp, ite_eq_left (by rw [hidx]; exact hi)]
   refine ⟨hp, by simp [hidx], hf, by simp [hms], ?_, by simp [hbs], ?_, by simp [hks], ?_,
     h1, h2, ho⟩
   · intro u
     rw [getD_push]
-    split_ifs <;> simp [hm]
+    split_ifs <;> first | rfl | exact hm u
   · intro u
     rw [getD_push]
-    split_ifs <;> simp [hb]
+    split_ifs <;> first | rfl | exact hb u
   · intro u
     rw [getD_push]
-    split_ifs <;> simp [hk]
+    split_ifs <;> first | rfl | exact hk u
 
 theorem alloc0_last {x : ExtractionState} (h : Alloc0 t.size x) :
     Alloc1 t.size 0 (extractionStep t n m x) := by
   obtain ⟨hp, hidx, hf, hms, hm, hbs, hb, hks, hk, h1, h2, ho⟩ := h
-  rw [step_phase0 hp, if_neg (by rw [hidx]; exact lt_irrefl _)]
+  rw [step_phase0 hp, ite_eq_right (by rw [hidx]; exact lt_irrefl _)]
   exact ⟨by simp [nextPass, hp], rfl, rfl, hms, hm, hbs, hb, hks, hk, by simp [nextPass, h1],
     fun k => by simp [nextPass, h1], h2, ho⟩
 
 theorem alloc1_step {i : ℕ} {x : ExtractionState} (hi : i < n + 1) (h : Alloc1 t.size i x) :
     Alloc1 t.size (i + 1) (extractionStep t n m x) := by
   obtain ⟨hp, hidx, hf, hms, hm, hbs, hb, hks, hk, hfs, hfi, h2, ho⟩ := h
-  rw [step_phase1 hp, if_pos (by rw [hidx]; exact hi)]
+  rw [step_phase1 hp, ite_eq_left (by rw [hidx]; exact hi)]
   refine ⟨hp, by simp [hidx], hf, hms, hm, hbs, hb, hks, hk, by simp [hfs], ?_, h2, ho⟩
   intro u
   rw [getD_push]
-  split_ifs <;> simp [hfi]
+  split_ifs <;> first | rfl | exact hfi u
 
 theorem alloc1_last {x : ExtractionState} (h : Alloc1 t.size (n + 1) x) :
     Alloc2 t.size n 0 (extractionStep t n m x) := by
   obtain ⟨hp, hidx, hf, hms, hm, hbs, hb, hks, hk, hfs, hfi, h2, ho⟩ := h
-  rw [step_phase1 hp, if_neg (by rw [hidx]; exact lt_irrefl _)]
+  rw [step_phase1 hp, ite_eq_right (by rw [hidx]; exact lt_irrefl _)]
   exact ⟨by simp [nextPass, hp], rfl, rfl, hms, hm, hbs, hb, hks, hk, hfs, hfi,
     by simp [nextPass, h2], fun k => by simp [nextPass, h2], ho⟩
 
 theorem alloc2_step {i : ℕ} {x : ExtractionState} (hi : i < m + 1) (h : Alloc2 t.size n i x) :
     Alloc2 t.size n (i + 1) (extractionStep t n m x) := by
   obtain ⟨hp, hidx, hf, hms, hm, hbs, hb, hks, hk, hfs, hfi, hss, hsi, ho⟩ := h
-  rw [step_phase2 hp, if_pos (by rw [hidx]; exact hi)]
+  rw [step_phase2 hp, ite_eq_left (by rw [hidx]; exact hi)]
   refine ⟨hp, by simp [hidx], hf, hms, hm, hbs, hb, hks, hk, hfs, hfi, by simp [hss], ?_, ho⟩
   intro u
   rw [getD_push]
-  split_ifs <;> simp [hsi]
+  split_ifs <;> first | rfl | exact hsi u
 
 theorem alloc2_last {x : ExtractionState} (h : Alloc2 t.size n (m + 1) x) :
     StartColour t n m (extractionStep t n m x) := by
   obtain ⟨hp, hidx, hf, hms, hm, hbs, hb, hks, hk, hfs, hfi, hss, hsi, ho⟩ := h
-  rw [step_phase2 hp, if_neg (by rw [hidx]; exact lt_irrefl _)]
+  rw [step_phase2 hp, ite_eq_right (by rw [hidx]; exact lt_irrefl _)]
   exact ⟨by simp [nextPass, hp], rfl, rfl, hms, hm, hbs, hb, hks, hk, hfs, hfi, hss, hsi, ho⟩
 
 theorem startColour_run :
@@ -306,12 +308,12 @@ theorem maskWrite_spec (hT : GeneralizedSuffixTree s₁ s₂ t) {M : Array (Bool
   unfold maskWrite
   by_cases hv0 : v = 0
   · subst hv0
-    rw [if_pos rfl, getD_setIfInBounds M hvM]
+    rw [ite_eq_left rfl, getD_setIfInBounds M hvM]
     by_cases hu0 : 0 = u
     · subst hu0
-      rw [if_pos rfl, hc b, maskSpec_of_le le_rfl]
-    · rw [if_neg hu0, hspec b u hu, maskSpec_of_le (by omega), maskSpec_of_le (by omega)]
-  · rw [if_neg hv0]
+      rw [ite_eq_left rfl, hc b, maskSpec_of_le le_rfl]
+    · rw [ite_eq_right hu0, hspec b u hu, maskSpec_of_le (by omega), maskSpec_of_le (by omega)]
+  · rw [ite_eq_right hv0]
     obtain ⟨hpv, -, -⟩ := hT.parent_spec hv hv0
     have hM1 : (t.getD v default).parent < (M.setIfInBounds v c).size := by
       rw [Array.size_setIfInBounds]
@@ -319,8 +321,8 @@ theorem maskWrite_spec (hT : GeneralizedSuffixTree s₁ s₂ t) {M : Array (Bool
     rw [getD_setIfInBounds _ hM1]
     by_cases hup : (t.getD v default).parent = u
     · subst hup
-      rw [if_pos rfl, sel_or, Bool.or_eq_true, getD_setIfInBounds M hvM,
-        if_neg (by omega), hspec b _ hu, hc b, maskSpec_of_lt (s := v + 1) (by omega),
+      rw [ite_eq_left rfl, sel_or, Bool.or_eq_true, getD_setIfInBounds M hvM,
+        ite_eq_right (by omega), hspec b _ hu, hc b, maskSpec_of_lt (s := v + 1) (by omega),
         maskSpec_of_lt hpv]
       constructor
       · rintro (⟨w, hw, hwT, hw0, hwp, hwc⟩ | hvc)
@@ -331,11 +333,11 @@ theorem maskWrite_spec (hT : GeneralizedSuffixTree s₁ s₂ t) {M : Array (Bool
         · subst hwv
           exact Or.inr hwc
         · exact Or.inl ⟨w, by omega, hwT, hw0, hwp, hwc⟩
-    · rw [if_neg hup, getD_setIfInBounds M hvM]
+    · rw [ite_eq_right hup, getD_setIfInBounds M hvM]
       by_cases hvu : v = u
       · subst hvu
-        rw [if_pos rfl, hc b, maskSpec_of_le le_rfl]
-      · rw [if_neg hvu, hspec b u hu]
+        rw [ite_eq_left rfl, hc b, maskSpec_of_le le_rfl]
+      · rw [ite_eq_right hvu, hspec b u hu]
         by_cases hlt : v < u
         · rw [maskSpec_of_le (by omega), maskSpec_of_le (by omega)]
         · rw [maskSpec_of_lt (by omega), maskSpec_of_lt (by omega)]
@@ -453,9 +455,9 @@ theorem bestInv_start {x : ExtractionState}
   rw [step_phase3_ge hp (by rw [hidx]; exact lt_irrefl _)] at hmask ⊢
   refine ⟨by simp [nextPass, hp], rfl, rfl, hms, hmask, hbs, fun u _ => ?_, hfs, fun k _ => ?_,
     hss, fun k _ => ?_, hks, hk, ho⟩
-  · simp [nextPass, hb]
-  · simp [nextPass, hfi]
-  · simp [nextPass, hsi]
+  · simp only [nextPass, hb, Nat.not_lt_zero, ↓reduceIte]
+  · simp only [nextPass, hfi, Nat.not_lt_zero, ↓reduceIte]
+  · simp only [nextPass, hsi, Nat.not_lt_zero, ↓reduceIte]
 
 -- A node other than the leaf of a suffix.
 theorem GeneralizedSuffixTree.leafNode_ne (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {c : Bool}
@@ -477,13 +479,13 @@ theorem bestValue_eq (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : Ext
     exact and_congr (hmask false i hi) (hmask true i hi)
   unfold bestValue
   by_cases hm : IsMixed t i
-  · rw [if_pos (hmix.mpr hm), bestNode_of_isMixed hm]
-  · rw [if_neg (fun h => hm (hmix.mp h))]
+  · rw [ite_eq_left (hmix.mpr hm), bestNode_of_isMixed hm]
+  · rw [ite_eq_right (fun h => hm (hmix.mp h))]
     by_cases h0 : i = 0
     · subst h0
-      rw [hT.root_parent, hbest 0 hi, if_neg (lt_irrefl 0), bestNode_zero]
+      rw [hT.root_parent, hbest 0 hi, ite_eq_right (lt_irrefl 0), bestNode_zero]
     · have hp := (hT.parent_spec hi h0).1
-      rw [hbest _ (lt_trans hp hi), if_pos hp, hT.bestNode_of_not_isMixed hi h0 hm]
+      rw [hbest _ (lt_trans hp hi), ite_eq_left hp, hT.bestNode_of_not_isMixed hi h0 hm]
 
 -- The new entries of `best` after the transition at node `i`.
 theorem best_getD_succ {i : ℕ} {B : Array ℕ} (hB : B.size = t.size) (hi : i < t.size)
@@ -495,7 +497,7 @@ theorem best_getD_succ {i : ℕ} {B : Array ℕ} (hB : B.size = t.size) (hi : i 
   by_cases hiu : i = u
   · subst hiu
     simp
-  · rw [if_neg hiu, hbest u hu, ite_lt_succ _ _ (Ne.symm hiu)]
+  · rw [ite_eq_right hiu, hbest u hu, ite_lt_succ _ _ (Ne.symm hiu)]
 
 theorem bestInv_step (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : ExtractionState}
     (hi : i < t.size) (h : BestInv s₁ s₂ t i x) :
@@ -529,12 +531,12 @@ theorem bestInv_step (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : Ext
       rw [hidx] at hl
       refine ⟨hp, rfl, hf, hms, hmask, by simp [hbs], hnew, by simp [hfs], fun k hk => ?_, hss,
         fun k hk => ?_, hks, hk, ho⟩
-      · show (x.first.setIfInBounds k₀ (bestNode t i)).getD k 0 = _
+      · change (x.first.setIfInBounds k₀ (bestNode t i)).getD k 0 = _
         rw [getD_setIfInBounds _ (by rw [hfs]; omega)]
         by_cases hkk : k₀ = k
         · subst hkk
-          rw [if_pos rfl, ← hℓ, if_pos (Nat.lt_succ_self _)]
-        · rw [if_neg hkk, hfi k hk,
+          rw [ite_eq_left rfl, ← hℓ, ite_eq_left (Nat.lt_succ_self _)]
+        · rw [ite_eq_right hkk, hfi k hk,
             hkeep false k (by rw [sourceString_false]; exact hk) (by rw [hl]; simpa using hkk)]
       · rw [hsi k hk, hkeep true k (by rw [sourceString_true]; exact hk) (by rw [hl]; simp)]
     · rw [sourceString_true] at hk₀
@@ -544,12 +546,12 @@ theorem bestInv_step (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : Ext
       refine ⟨hp, rfl, hf, hms, hmask, by simp [hbs], hnew, hfs, fun k hk => ?_,
         by simp [hss], fun k hk => ?_, hks, hk, ho⟩
       · rw [hfi k hk, hkeep false k (by rw [sourceString_false]; exact hk) (by rw [hl]; simp)]
-      · show (x.second.setIfInBounds k₀ (bestNode t i)).getD k 0 = _
+      · change (x.second.setIfInBounds k₀ (bestNode t i)).getD k 0 = _
         rw [getD_setIfInBounds _ (by rw [hss]; omega)]
         by_cases hkk : k₀ = k
         · subst hkk
-          rw [if_pos rfl, ← hℓ, if_pos (Nat.lt_succ_self _)]
-        · rw [if_neg hkk, hsi k hk,
+          rw [ite_eq_left rfl, ← hℓ, ite_eq_left (Nat.lt_succ_self _)]
+        · rw [ite_eq_right hkk, hsi k hk,
             hkeep true k (by rw [sourceString_true]; exact hk) (by rw [hl]; simpa using hkk)]
 
 -- At the end of the forward pass, `first` and `second` hold the deepest mixed ancestors of the
@@ -560,8 +562,10 @@ theorem bestInv_last (hT : GeneralizedSuffixTree s₁ s₂ t) {x : ExtractionSta
       ∀ k ≤ s₂.length, x.second.getD k 0 = bestNode t (leafNode t true k) := by
   obtain ⟨-, -, -, -, -, -, -, -, hfi, -, hsi, -⟩ := h
   refine ⟨fun k hk => ?_, fun k hk => ?_⟩
-  · rw [hfi k hk, if_pos (hT.leafNode_spec (c := false) (by rw [sourceString_false]; exact hk)).1]
-  · rw [hsi k hk, if_pos (hT.leafNode_spec (c := true) (by rw [sourceString_true]; exact hk)).1]
+  · rw [hfi k hk,
+      ite_eq_left (hT.leafNode_spec (c := false) (by rw [sourceString_false]; exact hk)).1]
+  · rw [hsi k hk,
+      ite_eq_left (hT.leafNode_spec (c := true) (by rw [sourceString_true]; exact hk)).1]
 
 end BestPass
 
@@ -627,7 +631,7 @@ theorem marked_getD_iff {K : Array Bool} (hK : K.size = t.size) {β : ℕ} (hβ 
     (if c then K.setIfInBounds β true else K).getD u false = true ↔
       K.getD u false = true ∨ (c ∧ β = u) := by
   by_cases hc : c
-  · rw [if_pos hc, getD_setIfInBounds K (hK ▸ hβ)]
+  · rw [ite_eq_left hc, getD_setIfInBounds K (hK ▸ hβ)]
     by_cases hβu : β = u
     · simp [hβu, hc]
     · simp [hβu]
@@ -653,11 +657,11 @@ theorem scan1Inv_step (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : Ex
     exact hfirst i hi.le
   have hβ := hT.bestNode_lt_size
     (hT.leafNode_spec (c := false) (k := i) (by rw [sourceString_false]; exact hi.le)).1
-  rw [step_phase5 hp, if_pos (by rw [hidx]; exact hi), e1, hT.depth_first hi.le, hidx, hf]
+  rw [step_phase5 hp, ite_eq_left (by rw [hidx]; exact hi), e1, hT.depth_first hi.le, hidx, hf]
   refine ⟨hp, rfl, rfl, hfirst, hsecond, ho, ?_, fun u hu => ?_⟩
-  · show (if _ then _ else _ : Array Bool).size = _
+  · change (if _ then _ else _ : Array Bool).size = _
     split_ifs <;> simp [hks]
-  · show (if _ then _ else _ : Array Bool).getD u false = true ↔ _
+  · change (if _ then _ else _ : Array Bool).getD u false = true ↔ _
     rw [marked_getD_iff hks hβ, hmarked u hu, exists_lt_succ_iff]
     constructor
     · rintro (h | ⟨hc, hβu⟩)
@@ -670,9 +674,9 @@ theorem scan1Inv_step (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : Ex
 theorem scan2Inv_start {x : ExtractionState} (h : Scan1Inv s₁ s₂ t s₁.length x) :
     Scan2Inv s₁ s₂ t 0 (extractionStep t s₁.length s₂.length x) := by
   obtain ⟨hp, hidx, -, -, hsecond, ho, hks, hmarked⟩ := h
-  rw [step_phase5 hp, if_neg (by rw [hidx]; exact lt_irrefl _)]
+  rw [step_phase5 hp, ite_eq_right (by rw [hidx]; exact lt_irrefl _)]
   refine ⟨by simp [nextPass, hp], rfl, rfl, hsecond, ho, hks, fun u hu => ?_⟩
-  show x.marked.getD u false = true ↔ _
+  change x.marked.getD u false = true ↔ _
   rw [hmarked u hu]
   simp [Marks1]
 
@@ -685,11 +689,11 @@ theorem scan2Inv_step (hT : GeneralizedSuffixTree s₁ s₂ t) {i : ℕ} {x : Ex
     exact hsecond i hi.le
   have hβ := hT.bestNode_lt_size
     (hT.leafNode_spec (c := true) (k := i) (by rw [sourceString_true]; exact hi.le)).1
-  rw [step_phase6 hp, if_pos (by rw [hidx]; exact hi), e1, hT.depth_second hi.le, hidx, hf]
+  rw [step_phase6 hp, ite_eq_left (by rw [hidx]; exact hi), e1, hT.depth_second hi.le, hidx, hf]
   refine ⟨hp, rfl, rfl, hsecond, ho, ?_, fun u hu => ?_⟩
-  · show (if _ then _ else _ : Array Bool).size = _
+  · change (if _ then _ else _ : Array Bool).size = _
     split_ifs <;> simp [hks]
-  · show (if _ then _ else _ : Array Bool).getD u false = true ↔ _
+  · change (if _ then _ else _ : Array Bool).getD u false = true ↔ _
     rw [marked_getD_iff hks hβ, hmarked u hu, exists_lt_succ_iff]
     constructor
     · rintro ((h | h) | ⟨hc, hβu⟩)
@@ -711,21 +715,22 @@ theorem outInv_start {x : ExtractionState} (h : Scan2Inv s₁ s₂ t s₂.length
       x.marked.size = t.size ∧
       ∀ u < t.size, x.marked.getD u false = true ↔ Marks1 s₁ s₂ t u ∨ Marks2 s₁ s₂ t u := by
   obtain ⟨hp, hidx, -, -, hout, hks, hmarked⟩ := h
-  rw [step_phase6 hp, if_neg (by rw [hidx]; exact lt_irrefl _)]
+  rw [step_phase6 hp, ite_eq_right (by rw [hidx]; exact lt_irrefl _)]
   exact ⟨⟨by simp [nextPass, hp], rfl, rfl, by simp [nextPass, hout]⟩, hks, hmarked⟩
 
 theorem filter_range_succ (p : ℕ → Bool) (i : ℕ) :
     ((List.range (i + 1)).filter p).reverse =
-      if p i then i :: ((List.range i).filter p).reverse else ((List.range i).filter p).reverse := by
+      if p i then i :: ((List.range i).filter p).reverse
+      else ((List.range i).filter p).reverse := by
   rw [List.range_succ, List.filter_append, List.reverse_append]
   cases h : p i <;> simp [h]
 
 theorem outInv_step {K : Array Bool} {i : ℕ} {x : ExtractionState} (hi : i < t.size)
     (h : OutInv K i x) {n m : ℕ} : OutInv K (i + 1) (extractionStep t n m x) := by
   obtain ⟨hp, hidx, hK, ho⟩ := h
-  rw [step_phase7 hp, if_pos (by rw [hidx]; exact hi)]
+  rw [step_phase7 hp, ite_eq_left (by rw [hidx]; exact hi)]
   refine ⟨hp, by simp [hidx], hK, ?_⟩
-  show (if x.marked.getD x.index false then x.index :: x.output else x.output) = _
+  change (if x.marked.getD x.index false then x.index :: x.output else x.output) = _
   rw [hidx, hK, ho, filter_range_succ]
 
 end ScanPass
@@ -800,7 +805,7 @@ theorem GeneralizedSuffixTree.run_output (hT : GeneralizedSuffixTree s₁ s₂ t
     Function.iterate_succ_apply' f s₂.length (f^[s₁.length + 1]
       (f^[t.size + 1] (f^[t.size + 1] (f^[A] default))))]
   obtain ⟨hp, hidx, -, ho⟩ := hO
-  rw [step_phase7 hp, if_neg (by rw [hidx]; exact lt_irrefl _)]
+  rw [step_phase7 hp, ite_eq_right (by rw [hidx]; exact lt_irrefl _)]
   exact ho
 
 theorem GeneralizedSuffixTree.extract_spec (hT : GeneralizedSuffixTree s₁ s₂ t) :

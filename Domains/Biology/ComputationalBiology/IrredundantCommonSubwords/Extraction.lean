@@ -7,7 +7,8 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.SuffixTree
+public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.Defs
+import Mathlib.Tactic.IntervalCases
 
 /-! # The extraction machine for irredundant common subwords
 
@@ -157,7 +158,8 @@ theorem extractionRun_eq : ∀ (fuel j : ℕ) (x : ExtractionState),
       | succ j =>
         have ih := extractionRun_eq fuel j (extractionStep t n m x)
           (fun i hi => hlt (i + 1) (by omega)) hj
-        rw [extractionRun, if_neg hx, ih, show min (fuel + 1) (j + 1) = min fuel j + 1 by omega]
+        rw [extractionRun, ite_eq_right hx, ih,
+          show min (fuel + 1) (j + 1) = min fuel j + 1 by omega]
         rfl
 
 -- A loop invariant carried through `N` transitions.
@@ -273,7 +275,7 @@ theorem step_phase6 (hp : x.phase = 6) : extractionStep t n m x = if x.index < m
           x.furthest < x.index + (t.getD (x.second.getD x.index 0) default).depth then
         x.marked.setIfInBounds (x.second.getD x.index 0) true else x.marked }
     else nextPass x := by
-  simp only [extractionStep, hp, eq_false (by decide : (6 : ℕ) ≠ 5), ↓reduceIte]
+  simp only [extractionStep, hp, ↓reduceIte]
 
 theorem step_phase7 (hp : x.phase = 7) : extractionStep t n m x = if x.index < t.size then
     { x with index := x.index + 1,
@@ -346,10 +348,8 @@ theorem default_second : (default : ExtractionState).second = #[] := rfl
 theorem default_output : (default : ExtractionState).output = [] := rfl
 
 theorem shape_default : Shape t.size n m default := by
-  simp only [Shape, phaseBound, default_phase, default_index, default_masks, default_best,
-    default_marked, default_first, default_second, default_output, List.size_toArray,
-    List.length_nil]
-  omega
+  simp [Shape, phaseBound, default_phase, default_index, default_masks, default_best,
+    default_marked, default_first, default_second, default_output]
 
 theorem remaining_default :
     remaining t.size n m default = 4 * t.size + 2 * n + 2 * m + 10 := by

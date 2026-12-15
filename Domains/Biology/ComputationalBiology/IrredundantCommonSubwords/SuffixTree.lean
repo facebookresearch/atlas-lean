@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords
+public import Domains.Biology.ComputationalBiology.IrredundantCommonSubwords.Defs
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -31,176 +31,6 @@ common subwords", https://doi.org/10.1186/1748-7188-7-34.
 namespace WantedExt.Biology.IrredundantCommonSubwordsWanted
 
 open Domains.Biology.ComputationalBiology.IrredundantCommonSubwords
-
-/-- A compact tree node. `sample` describes its path by a suffix and a depth;
-`leaf` is absent at internal nodes. Suffix offsets and node IDs are zero-based. -/
-structure TreeNode where
-  parent : ℕ
-  depth : ℕ
-  sample : Bool × ℕ
-  leaf : Option (Bool × ℕ)
-  deriving Inhabited
-
-/-- `false` selects the first string, `true` the second. -/
-def sourceString {α : Type*} (s₁ s₂ : List α) (c : Bool) : List α :=
-  if c then s₂ else s₁
-
-/-- The suffix of the selected string from the zero-based offset `k`, followed by that string's
-own terminator; the two strings get distinct terminators. -/
-def suffixKey {α : Type*} (s₁ s₂ : List α) (c : Bool) (k : ℕ) : List (Sum α Bool) :=
-  ((sourceString s₁ s₂ c).drop k).map Sum.inl ++ [Sum.inr c]
-
-/-- The label of the path from the root to the node: the first `depth` letters of its sample
-suffix key. -/
-def nodeKey {α : Type*} (s₁ s₂ : List α) (v : TreeNode) : List (Sum α Bool) :=
-  (suffixKey s₁ s₂ v.sample.1 v.sample.2).take v.depth
-
-/-- A supplied compact generalized suffix tree, numbered with parents before children.
-The conditions describe its edges, branching and exactly one leaf per terminated suffix. -/
-def GeneralizedSuffixTree {α : Type*} (s₁ s₂ : List α) (t : Array TreeNode) : Prop :=
-  0 < t.size ∧ (t.getD 0 default).parent = 0 ∧ (t.getD 0 default).depth = 0 ∧
-  (∀ v, v < t.size →
-    let a := t.getD v default
-    a.sample.2 ≤ (sourceString s₁ s₂ a.sample.1).length ∧
-    (nodeKey s₁ s₂ a).length = a.depth ∧
-    (v ≠ 0 → a.parent < v ∧ (t.getD a.parent default).depth < a.depth ∧
-      nodeKey s₁ s₂ (t.getD a.parent default) <+: nodeKey s₁ s₂ a) ∧
-    (match a.leaf with
-      | some (c, k) => k ≤ (sourceString s₁ s₂ c).length ∧
-          nodeKey s₁ s₂ a = suffixKey s₁ s₂ c k ∧
-          ¬ ∃ u, u < t.size ∧ u ≠ 0 ∧ (t.getD u default).parent = v
-      | none => ∃ u z, u < t.size ∧ z < t.size ∧ u ≠ 0 ∧ z ≠ 0 ∧ u ≠ z ∧
-          (t.getD u default).parent = v ∧ (t.getD z default).parent = v)) ∧
-  (∀ u v, u < t.size → v < t.size → u ≠ 0 → v ≠ 0 → u ≠ v →
-    (t.getD u default).parent = (t.getD v default).parent →
-    (nodeKey s₁ s₂ (t.getD u default))[(t.getD (t.getD u default).parent default).depth]? ≠
-      (nodeKey s₁ s₂ (t.getD v default))[(t.getD (t.getD v default).parent default).depth]?) ∧
-  (∀ c k, k ≤ (sourceString s₁ s₂ c).length →
-    ∃! v, v < t.size ∧ (t.getD v default).leaf = some (c, k))
-
-/-- Word denoted by a node ID, without either terminator. -/
-def nodeWord {α : Type*} (s₁ s₂ : List α) (t : Array TreeNode) (v : ℕ) : List α :=
-  let a := t.getD v default
-  ((sourceString s₁ s₂ a.sample.1).drop a.sample.2).take a.depth
-
-/-! ### Suffix keys -/
-
-section Keys
-
-variable {α : Type*} {s₁ s₂ : List α}
-
-theorem sourceString_false : sourceString s₁ s₂ false = s₁ := by
-  simp [sourceString]
-
-theorem sourceString_true : sourceString s₁ s₂ true = s₂ := by
-  simp [sourceString]
-
-theorem length_suffixKey (c : Bool) (k : ℕ) :
-    (suffixKey s₁ s₂ c k).length = (sourceString s₁ s₂ c).length - k + 1 := by
-  simp [suffixKey]
-
--- An entry of a list read through a prefix.
-theorem getElem?_eq_of_prefix {β : Type*} {l₁ l₂ : List β} (h : l₁ <+: l₂) {i : ℕ}
-    (hi : i < l₁.length) : l₂[i]? = l₁[i]? := by
-  rw [List.prefix_iff_getElem?.mp h i hi]
-  exact (List.getElem?_eq_some_iff.mpr ⟨hi, rfl⟩).symm
-
--- An infix of `s` is a prefix of a suffix of `s`.
-theorem exists_prefix_drop_of_infix {β : Type*} {w s : List β} (h : w <:+: s) :
-    ∃ k, k ≤ s.length ∧ w <+: s.drop k := by
-  obtain ⟨r, hwr, hrs⟩ := List.infix_iff_prefix_suffix.mp h
-  refine ⟨s.length - r.length, Nat.sub_le _ _, ?_⟩
-  rw [← List.suffix_iff_eq_drop.mp hrs]
-  exact hwr
-
--- The prefixes of a suffix key: the words of letters of the suffix, and the whole key.
-theorem prefix_suffixKey_iff {c : Bool} {k : ℕ} {P : List (Sum α Bool)} :
-    P <+: suffixKey s₁ s₂ c k ↔
-      (∃ w, w <+: (sourceString s₁ s₂ c).drop k ∧ P = w.map Sum.inl) ∨
-        P = suffixKey s₁ s₂ c k := by
-  constructor
-  · intro h
-    by_cases hlen : P.length ≤ ((sourceString s₁ s₂ c).drop k).length
-    · left
-      refine ⟨((sourceString s₁ s₂ c).drop k).take P.length, List.take_prefix _ _, ?_⟩
-      calc P = (suffixKey s₁ s₂ c k).take P.length := List.prefix_iff_eq_take.mp h
-        _ = _ := by
-          rw [suffixKey, List.take_append_of_le_length (by simpa using hlen), List.map_take]
-    · right
-      have h2 := h.length_le
-      rw [length_suffixKey] at h2
-      simp only [List.length_drop] at hlen
-      calc P = (suffixKey s₁ s₂ c k).take P.length := List.prefix_iff_eq_take.mp h
-        _ = suffixKey s₁ s₂ c k := List.take_of_length_le (by rw [length_suffixKey]; omega)
-  · rintro (⟨w, hw, rfl⟩ | rfl)
-    · exact (hw.map Sum.inl).trans (List.prefix_append _ _)
-    · exact List.prefix_rfl
-
--- A suffix key contains its own terminator.
-theorem inr_mem_suffixKey (c : Bool) (k : ℕ) : Sum.inr c ∈ suffixKey s₁ s₂ c k := by
-  simp [suffixKey]
-
--- A word of letters contains no terminator.
-theorem inr_not_mem_map_inl (b : Bool) (w : List α) : Sum.inr b ∉ w.map Sum.inl := by
-  simp
-
--- A common prefix of suffix keys of different strings is a word of letters, a prefix of both
--- suffixes.
-theorem eq_map_inl_of_prefix_suffixKey {c c' : Bool} {k k' : ℕ} {P : List (Sum α Bool)}
-    (hcc : c ≠ c') (h : P <+: suffixKey s₁ s₂ c k) (h' : P <+: suffixKey s₁ s₂ c' k') :
-    ∃ w, w <+: (sourceString s₁ s₂ c).drop k ∧ w <+: (sourceString s₁ s₂ c').drop k' ∧
-      P = w.map Sum.inl := by
-  rcases prefix_suffixKey_iff.mp h with ⟨w, hw, rfl⟩ | rfl
-  · rcases prefix_suffixKey_iff.mp h' with ⟨w', hw', hww⟩ | hww
-    · have hw' : w = w' := List.map_injective_iff.mpr Sum.inl_injective hww
-      subst hw'
-      exact ⟨w, hw, hw', rfl⟩
-    · exact (inr_not_mem_map_inl c' w (by rw [hww]; exact inr_mem_suffixKey c' k')).elim
-  · rcases prefix_suffixKey_iff.mp h' with ⟨w', hw', hww⟩ | hww
-    · exact (inr_not_mem_map_inl c w' (by rw [← hww]; exact inr_mem_suffixKey c k)).elim
-    · have hlast := congrArg List.getLast? hww
-      simp [suffixKey] at hlast
-      exact absurd hlast hcc
-
--- Suffix keys form a prefix-free family: one is a prefix of another only when they are equal.
-theorem suffixKey_prefix_suffixKey {c c' : Bool} {k k' : ℕ}
-    (hk : k ≤ (sourceString s₁ s₂ c).length) (hk' : k' ≤ (sourceString s₁ s₂ c').length)
-    (h : suffixKey s₁ s₂ c k <+: suffixKey s₁ s₂ c' k') : c = c' ∧ k = k' := by
-  rcases prefix_suffixKey_iff.mp h with ⟨w, -, hw⟩ | hw
-  · exact (inr_not_mem_map_inl c w (by rw [← hw]; exact inr_mem_suffixKey c k)).elim
-  · have hc : c = c' := by
-      have hlast := congrArg List.getLast? hw
-      simpa [suffixKey] using hlast
-    subst hc
-    have hlen := congrArg List.length hw
-    simp only [length_suffixKey] at hlen
-    exact ⟨rfl, by omega⟩
-
--- A node key is a prefix of the node's sample suffix key.
-theorem nodeKey_prefix_suffixKey (a : TreeNode) :
-    nodeKey s₁ s₂ a <+: suffixKey s₁ s₂ a.sample.1 a.sample.2 :=
-  List.take_prefix _ _
-
--- A node whose key is a word of letters denotes that word.
-theorem nodeWord_eq_of_nodeKey_eq {t : Array TreeNode} {v : ℕ} {w : List α}
-    (h : nodeKey s₁ s₂ (t.getD v default) = w.map Sum.inl) : nodeWord s₁ s₂ t v = w := by
-  show ((sourceString s₁ s₂ (t.getD v default).sample.1).drop
-    (t.getD v default).sample.2).take (t.getD v default).depth = w
-  unfold nodeKey suffixKey at h
-  by_cases hd : (t.getD v default).depth ≤
-      ((sourceString s₁ s₂ (t.getD v default).sample.1).drop (t.getD v default).sample.2).length
-  · rw [List.take_append_of_le_length (by simpa using hd), ← List.map_take] at h
-    exact List.map_injective_iff.mpr Sum.inl_injective h
-  · exfalso
-    simp only [List.length_drop, not_le] at hd
-    rw [List.take_of_length_le (by simp only [List.length_append, List.length_map,
-      List.length_drop, List.length_singleton]; omega)] at h
-    have hmem : Sum.inr (t.getD v default).sample.1 ∈ w.map Sum.inl := by
-      rw [← h]
-      simp
-    exact inr_not_mem_map_inl _ w hmem
-
-end Keys
 
 /-! ### Ancestors in a compact generalized suffix tree -/
 
@@ -308,7 +138,7 @@ theorem GeneralizedSuffixTree.iterate_le (hT : GeneralizedSuffixTree s₁ s₂ t
     rw [Function.iterate_succ_apply']
     have hlt := hT.iterate_lt_size hy j
     generalize (fun u => (t.getD u default).parent)^[j] y = z at ih hlt ⊢
-    show (t.getD z default).parent ≤ y - (j + 1)
+    change (t.getD z default).parent ≤ y - (j + 1)
     by_cases h0 : z = 0
     · subst h0
       rw [hT.root_parent]
@@ -412,8 +242,8 @@ theorem GeneralizedSuffixTree.isAncestor_of_prefix (hT : GeneralizedSuffixTree s
 theorem GeneralizedSuffixTree.eq_of_nodeKey_eq (hT : GeneralizedSuffixTree s₁ s₂ t) {x y : ℕ}
     (hx : x < t.size) (hy : y < t.size)
     (h : nodeKey s₁ s₂ (t.getD x default) = nodeKey s₁ s₂ (t.getD y default)) : x = y :=
-  le_antisymm (hT.isAncestor_le hy (hT.isAncestor_of_prefix hx hy (by simp [h])))
-    (hT.isAncestor_le hx (hT.isAncestor_of_prefix hy hx (by simp [h])))
+  le_antisymm (hT.isAncestor_le hy (hT.isAncestor_of_prefix hx hy (h ▸ List.prefix_refl _)))
+    (hT.isAncestor_le hx (hT.isAncestor_of_prefix hy hx (h ▸ List.prefix_refl _)))
 
 -- A leaf has no descendant other than itself.
 theorem GeneralizedSuffixTree.eq_of_isAncestor_leaf (hT : GeneralizedSuffixTree s₁ s₂ t)
@@ -435,7 +265,7 @@ theorem GeneralizedSuffixTree.leafNode_spec (hT : GeneralizedSuffixTree s₁ s�
     leafNode t c k < t.size ∧ (t.getD (leafNode t c k) default).leaf = some (c, k) := by
   have h : ∃ v, v < t.size ∧ (t.getD v default).leaf = some (c, k) :=
     (hT.existsUnique_leaf hk).exists
-  rw [leafNode, dif_pos h]
+  rw [leafNode, dite_eq_left h]
   exact Nat.find_spec h
 
 theorem GeneralizedSuffixTree.eq_leafNode (hT : GeneralizedSuffixTree s₁ s₂ t) {v : ℕ}
@@ -524,7 +354,8 @@ theorem GeneralizedSuffixTree.not_isMixed_of_leaf (hT : GeneralizedSuffixTree s�
 -- Along the path from the leaf of the suffix at position `k` of the string selected by `c`, a
 -- node has leaves of both strings below it exactly when its depth is at most the matching
 -- statistic at `k`.
-theorem GeneralizedSuffixTree.isMixed_iff (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
+theorem GeneralizedSuffixTree.isMixed_iff [DecidableEq α]
+    (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
     {k u : ℕ} (hk : k ≤ (sourceString s₁ s₂ c).length) (hu : u < t.size)
     (h : IsAncestor t u (leafNode t c k)) :
     IsMixed t u ↔ (t.getD u default).depth ≤
@@ -557,7 +388,7 @@ theorem GeneralizedSuffixTree.isMixed_iff (hT : GeneralizedSuffixTree s₁ s₂ 
         ((isInfix_iff_length_le_matchingStatistic hw).mpr hle)
       refine ⟨k', hk', ?_⟩
       rw [hkey]
-      exact (hw'.map Sum.inl).trans (List.prefix_append _ _)
+      exact map_inl_prefix_suffixKey hw'
     · rw [hkey, length_suffixKey] at hle
       omega
 
@@ -568,18 +399,18 @@ open Classical in
 -- (the root when there is none).
 noncomputable def bestNode (t : Array TreeNode) (v : ℕ) : ℕ :=
   if IsMixed t v then v
-  else if h : v ≠ 0 ∧ (t.getD v default).parent < v then bestNode t (t.getD v default).parent
+  else if _h : v ≠ 0 ∧ (t.getD v default).parent < v then bestNode t (t.getD v default).parent
   else 0
 termination_by v
-decreasing_by exact h.2
+decreasing_by exact _h.2
 
 theorem bestNode_of_isMixed {v : ℕ} (hm : IsMixed t v) : bestNode t v = v := by
-  rw [bestNode, if_pos hm]
+  rw [bestNode, ite_eq_left hm]
 
 theorem GeneralizedSuffixTree.bestNode_of_not_isMixed (hT : GeneralizedSuffixTree s₁ s₂ t)
     {v : ℕ} (hv : v < t.size) (h0 : v ≠ 0) (hm : ¬IsMixed t v) :
     bestNode t v = bestNode t (t.getD v default).parent := by
-  rw [bestNode, if_neg hm, dif_pos ⟨h0, (hT.parent_spec hv h0).1⟩]
+  rw [bestNode, ite_eq_right hm, dite_eq_left ⟨h0, (hT.parent_spec hv h0).1⟩]
 
 theorem bestNode_zero : bestNode t 0 = 0 := by
   rw [bestNode]
@@ -615,7 +446,8 @@ theorem GeneralizedSuffixTree.bestNode_lt_size (hT : GeneralizedSuffixTree s₁ 
 
 -- The deepest mixed ancestor of the leaf of the suffix at position `k` of the string selected by
 -- `c` has depth the matching statistic at `k`.
-theorem GeneralizedSuffixTree.depth_bestNode (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
+theorem GeneralizedSuffixTree.depth_bestNode [DecidableEq α]
+    (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
     {k : ℕ} (hk : k ≤ (sourceString s₁ s₂ c).length) :
     (t.getD (bestNode t (leafNode t c k)) default).depth =
       matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k := by
@@ -626,18 +458,22 @@ theorem GeneralizedSuffixTree.depth_bestNode (hT : GeneralizedSuffixTree s₁ s�
   have hle := (hT.isMixed_iff hk hβ hβℓ).mp hβm
   refine le_antisymm hle ?_
   by_contra hlt
-  push_neg at hlt
+  push Not at hlt
   -- The longest prefix of the suffix that occurs in the other string.
-  have hM := matchingStatistic_le (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k
-  have hwlen := length_take_matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k
-  obtain ⟨k', hk', hw'⟩ := exists_prefix_drop_of_infix
-    (take_matchingStatistic_isInfix (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k)
-  set w := ((sourceString s₁ s₂ c).drop k).take
-    (matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k) with hwdef
-  have hwK : w.map Sum.inl <+: suffixKey s₁ s₂ c k :=
-    ((List.take_prefix _ _).map Sum.inl).trans (List.prefix_append _ _)
-  have hwK' : w.map Sum.inl <+: suffixKey s₁ s₂ (!c) k' :=
-    (hw'.map Sum.inl).trans (List.prefix_append _ _)
+  obtain ⟨w, hwdef⟩ : ∃ w, w = ((sourceString s₁ s₂ c).drop k).take
+      (matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k) := ⟨_, rfl⟩
+  have hwlen : w.length =
+      matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k := by
+    rw [hwdef]
+    exact length_take_matchingStatistic _ _ _
+  have hwinf : w <:+: sourceString s₁ s₂ (!c) := by
+    rw [hwdef]
+    exact take_matchingStatistic_isInfix _ _ _
+  obtain ⟨k', hk', hw'⟩ := exists_prefix_drop_of_infix hwinf
+  have hwK : w.map Sum.inl <+: suffixKey s₁ s₂ c k := by
+    rw [hwdef]
+    exact map_inl_prefix_suffixKey (List.take_prefix _ _)
+  have hwK' : w.map Sum.inl <+: suffixKey s₁ s₂ (!c) k' := map_inl_prefix_suffixKey hw'
   obtain ⟨hℓ', hℓ'l⟩ := hT.leafNode_spec hk'
   have hkeyℓ' := hT.nodeKey_leafNode hk'
   -- The key of the deepest mixed ancestor is a proper prefix of `w`.
@@ -695,7 +531,8 @@ theorem GeneralizedSuffixTree.depth_bestNode (hT : GeneralizedSuffixTree s₁ s�
 
 -- The key of the deepest mixed ancestor of the leaf of a suffix is its longest prefix occurring
 -- in the other string.
-theorem GeneralizedSuffixTree.nodeKey_bestNode (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
+theorem GeneralizedSuffixTree.nodeKey_bestNode [DecidableEq α]
+    (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
     {k : ℕ} (hk : k ≤ (sourceString s₁ s₂ c).length) :
     nodeKey s₁ s₂ (t.getD (bestNode t (leafNode t c k)) default) =
       (((sourceString s₁ s₂ c).drop k).take
@@ -709,7 +546,7 @@ theorem GeneralizedSuffixTree.nodeKey_bestNode (hT : GeneralizedSuffixTree s₁ 
   have hwK : (((sourceString s₁ s₂ c).drop k).take
       (matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k)).map Sum.inl <+:
         suffixKey s₁ s₂ c k :=
-    ((List.take_prefix _ _).map Sum.inl).trans (List.prefix_append _ _)
+    map_inl_prefix_suffixKey (List.take_prefix _ _)
   have hlen : (nodeKey s₁ s₂ (t.getD (bestNode t (leafNode t c k)) default)).length =
       ((((sourceString s₁ s₂ c).drop k).take
         (matchingStatistic (sourceString s₁ s₂ c) (sourceString s₁ s₂ (!c)) k)).map
@@ -718,7 +555,8 @@ theorem GeneralizedSuffixTree.nodeKey_bestNode (hT : GeneralizedSuffixTree s₁ 
       length_take_matchingStatistic]
   exact (List.prefix_of_prefix_length_le hβK hwK hlen.le).eq_of_length hlen
 
-theorem GeneralizedSuffixTree.nodeWord_bestNode (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
+theorem GeneralizedSuffixTree.nodeWord_bestNode [DecidableEq α]
+    (hT : GeneralizedSuffixTree s₁ s₂ t) {c : Bool}
     {k : ℕ} (hk : k ≤ (sourceString s₁ s₂ c).length) :
     nodeWord s₁ s₂ t (bestNode t (leafNode t c k)) =
       ((sourceString s₁ s₂ c).drop k).take
@@ -726,6 +564,10 @@ theorem GeneralizedSuffixTree.nodeWord_bestNode (hT : GeneralizedSuffixTree s₁
   nodeWord_eq_of_nodeKey_eq (hT.nodeKey_bestNode hk)
 
 /-! ### The number of nodes -/
+
+-- The label of a leaf node, read with a fixed default at internal nodes.
+def leafLabel (t : Array TreeNode) (v : ℕ) : Bool × ℕ :=
+  ((t.getD v default).leaf).getD (false, 0)
 
 theorem GeneralizedSuffixTree.size_le (hT : GeneralizedSuffixTree s₁ s₂ t) :
     t.size ≤ 2 * (s₁.length + s₂.length) + 3 := by
@@ -739,29 +581,29 @@ theorem GeneralizedSuffixTree.size_le (hT : GeneralizedSuffixTree s₁ s₂ t) :
       (fun v => (t.getD v default).leaf ≠ none)
     rw [Finset.card_range] at h
     exact h
-  let g : ℕ → Bool × ℕ := fun v => ((t.getD v default).leaf).getD (false, 0)
-  have hg : ∀ v ∈ Lf, (t.getD v default).leaf = some (g v) := by
+  have hg : ∀ v ∈ Lf, (t.getD v default).leaf = some (leafLabel t v) := by
     intro v hv
     rw [hLf, Finset.mem_filter] at hv
     obtain ⟨p, hp⟩ := Option.ne_none_iff_exists'.mp hv.2
-    simp [g, hp]
-  have hinj : Set.InjOn g Lf := by
+    unfold leafLabel
+    simp only [hp, Option.getD_some]
+  have hinj : Set.InjOn (leafLabel t) Lf := by
     intro v hv w hw hvw
     have hv' := hv
     have hw' := hw
     rw [Finset.mem_coe, hLf, Finset.mem_filter, Finset.mem_range] at hv' hw'
     have h1 := hT.eq_leafNode hv'.1 (hg v hv)
     have h2 := hT.eq_leafNode hw'.1 (hg w hw)
-    rw [h1, h2, hvw]
-  have hmaps : Lf.image g ⊆ (Finset.range (s₁.length + 1)).image (fun k => (false, k)) ∪
+    exact h1.trans ((congrArg (fun p => leafNode t p.1 p.2) hvw).trans h2.symm)
+  have hmaps : Lf.image (leafLabel t) ⊆ (Finset.range (s₁.length + 1)).image (fun k => (false, k)) ∪
       (Finset.range (s₂.length + 1)).image (fun k => (true, k)) := by
     intro p hp
     obtain ⟨v, hv, rfl⟩ := Finset.mem_image.mp hp
     have hv' := hv
     rw [hLf, Finset.mem_filter, Finset.mem_range] at hv'
     have hl := hg v hv
-    generalize g v = p at hl ⊢
-    obtain ⟨c, k⟩ := p
+    rcases hcl : leafLabel t v with ⟨c, k⟩
+    rw [hcl] at hl
     have hk := (hT.leaf_spec hv'.1 hl).1
     cases c
     · rw [sourceString_false] at hk
