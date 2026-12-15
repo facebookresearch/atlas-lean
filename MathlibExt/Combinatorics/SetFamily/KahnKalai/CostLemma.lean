@@ -100,7 +100,7 @@ private lemma sum_powerset_filter_le (L : ℕ) {ℓ m : ℕ} {T : Finset X} (hT 
         sum_le_sum_of_subset_of_nonneg (range_subset_range.2 (by omega))
           fun j _ _ => mul_nonneg (Nat.cast_nonneg _) (hf0 j)
 
-/-- **The `q`-cost lemma** (Park–Vondrák, Lemma 1, for a single sampling probability
+/-- **The q-cost lemma** (Park–Vondrák, Lemma 1, for a single sampling probability
 and a natural number $L$; any $m$). Let $L \ge 1$ be a natural number,
 $q \in (0, 1)$, $p = 1 - (1 - q)^L$, and let every member of $H$ have at most $\ell$ elements.
 Then

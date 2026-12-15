@@ -34,12 +34,12 @@ $x / 0 = 0$ (so $s_0(i) = 0$; it is used for $L \ge 1$). -/
 noncomputable def roundError (L i : ℕ) : ℝ :=
   ∑ j ∈ Icc (2 ^ i) (2 ^ (i + 1) - 1), ((2 ^ (i + 1) - 1).choose j : ℝ) / (L : ℝ) ^ j
 
-/-- **Total error of `k` rounds.** $\sigma_L(k) = \sum_{i < k} s_L(i)$, where
+/-- **Total error of k rounds.** $\sigma_L(k) = \sum_{i < k} s_L(i)$, where
 $s_L(i) = \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} / L^j$ (with $x / 0 = 0$). -/
 noncomputable def errorSum (L k : ℕ) : ℝ :=
   ∑ i ∈ range k, roundError L i
 
-/-- Each round's error term is nonnegative. -/
+-- Each round's error term is nonnegative.
 theorem roundError_nonneg (L i : ℕ) : 0 ≤ roundError L i :=
   sum_nonneg fun _ _ => by positivity
 
@@ -103,7 +103,9 @@ private lemma errorSum_six_add_le (k : ℕ) :
     rw [hx]
     nlinarith
 
-/-- **The total error for `L = 6` is at most `1 / 2`.** -/
+/-- **The total error for L = 6 is at most 1/2.** For every natural number $k$,
+$\sigma_6(k) \le 1/2$, where
+$\sigma_L(k) = \sum_{i < k} \sum_{j = 2^i}^{2^{i+1} - 1} \binom{2^{i+1} - 1}{j} / L^j$. -/
 theorem errorSum_six_le_half (k : ℕ) : errorSum 6 k ≤ 1 / 2 := by
   have h := errorSum_six_add_le k
   have hx : 0 ≤ (2 / 3 : ℝ) ^ (2 ^ (k + 2)) := by positivity
@@ -113,14 +115,14 @@ theorem errorSum_six_le_half (k : ℕ) : errorSum 6 k ≤ 1 / 2 := by
   linarith
 
 /-- **Bernoulli's inequality, in the form used for the sampling probability.**
-For real $q \le 2$, $1 - (1 - q)^n \le n q$. -/
+For real $q \le 2$ and every natural number $n$, $1 - (1 - q)^n \le n q$. -/
 theorem one_sub_one_sub_pow_le {q : ℝ} (hq2 : q ≤ 2) (n : ℕ) :
     1 - (1 - q) ^ n ≤ n * q := by
   have h := one_add_mul_le_pow (a := -q) (by linarith) n
   simp only [mul_neg, ← sub_eq_add_neg] at h
   linarith
 
-/-- For $q \in [0, 1]$ and a natural $L$, $L q (1 - q)^L \le 1 - (1 - q)^L$. -/
+-- For $q \in [0, 1]$ and a natural $L$, $L q (1 - q)^L \le 1 - (1 - q)^L$.
 theorem mul_mul_one_sub_pow_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (L : ℕ) :
     L * q * (1 - q) ^ L ≤ 1 - (1 - q) ^ L := by
   have h1 := one_add_mul_le_pow (a := q) (by linarith) L
@@ -130,14 +132,14 @@ theorem mul_mul_one_sub_pow_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q ≤ 1) (L : �
   have h3 : 0 ≤ (1 - q) ^ L := pow_nonneg (by linarith) _
   nlinarith [mul_le_mul_of_nonneg_left h1 h3]
 
-/-- Every natural number $r$ satisfies $r \le 2^{\lfloor \log_2 r \rfloor + 1} - 1$. -/
+-- Every natural number $r$ satisfies $r \le 2^{\lfloor \log_2 r \rfloor + 1} - 1$.
 theorem le_two_pow_log_succ_sub_one (r : ℕ) :
     r ≤ 2 ^ (Nat.log 2 r + 1) - 1 := by
   have h := Nat.lt_pow_succ_log_self (by norm_num : 1 < 2) r
   rw [Nat.succ_eq_add_one] at h
   omega
 
-/-- For `1 ≤ r`, $\lfloor \log_2 r \rfloor + 1 \le \log_2 (2 r)$. -/
+-- For `1 ≤ r`, $\lfloor \log_2 r \rfloor + 1 \le \log_2 (2 r)$.
 theorem log_succ_le_logb {r : ℕ} (hr : 1 ≤ r) :
     ((Nat.log 2 r + 1 : ℕ) : ℝ) ≤ Real.logb 2 (2 * r) := by
   have h := Real.natLog_le_logb r 2
