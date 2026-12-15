@@ -1,6 +1,6 @@
 # Sums and products of convergent non-archimedean power series at a point
 
-Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md) [complete](../../../../Topology/uniform-spaces/complete-space.md) for a nontrivial non-archimedean absolute value $|\cdot|$ (an absolute value satisfying $|x + y| \le \max(|x|, |y|)$ for all $x, y \in K$). If $\sum_{n \ge 0} a_n x^n$ and $\sum_{n \ge 0} b_n x^n$ both converge at a point $x \in K$, then
+Let $K$ be a [field](../../../Algebra/rings-and-fields/field.md) [complete](../../../Topology/uniform-spaces/complete-space.md) for a nontrivial non-archimedean absolute value $|\cdot|$ (an absolute value satisfying $|x + y| \le \max(|x|, |y|)$ for all $x, y \in K$). If $\sum_{n \ge 0} a_n x^n$ and $\sum_{n \ge 0} b_n x^n$ both converge at a point $x \in K$, then
 
 $$
 \sum_{n \ge 0} a_n x^n + \sum_{n \ge 0} b_n x^n = \sum_{n \ge 0} (a_n + b_n) x^n, \qquad \left(\sum_{m \ge 0} a_m x^m\right)\left(\sum_{n \ge 0} b_n x^n\right) = \sum_{\ell \ge 0} \left(\sum_{m=0}^\ell a_m b_{\ell - m}\right) x^\ell.
@@ -8,8 +8,8 @@ $$
 
 ## Depends on
 
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
+- [Field](../../../Algebra/rings-and-fields/field.md)
+- [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on
 

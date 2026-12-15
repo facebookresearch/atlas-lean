@@ -1,6 +1,6 @@
 # Cauchy product of convergent non-archimedean series
 
-Let $K$ be a [field](../../../../Algebra/rings-and-fields/field.md) [complete](../../../../Topology/uniform-spaces/complete-space.md) for a nontrivial non-archimedean absolute value $|\cdot|$ (an absolute value satisfying $|x + y| \le \max(|x|, |y|)$ for all $x, y \in K$). If $\sum_{m \ge 0} a_m$ and $\sum_{n \ge 0} b_n$ converge in $K$, then the Cauchy product series $\sum_{\ell \ge 0} \bigl(\sum_{m + n = \ell} a_m b_n\bigr)$ converges in $K$ and satisfies
+Let $K$ be a [field](../../../Algebra/rings-and-fields/field.md) [complete](../../../Topology/uniform-spaces/complete-space.md) for a nontrivial non-archimedean absolute value $|\cdot|$ (an absolute value satisfying $|x + y| \le \max(|x|, |y|)$ for all $x, y \in K$). If $\sum_{m \ge 0} a_m$ and $\sum_{n \ge 0} b_n$ converge in $K$, then the Cauchy product series $\sum_{\ell \ge 0} \bigl(\sum_{m + n = \ell} a_m b_n\bigr)$ converges in $K$ and satisfies
 
 $$
 \left(\sum_{m \ge 0} a_m\right)\left(\sum_{n \ge 0} b_n\right) = \sum_{\ell \ge 0} \sum_{m + n = \ell} a_m b_n.
@@ -8,8 +8,8 @@ $$
 
 ## Depends on
 
-- [Field](../../../../Algebra/rings-and-fields/field.md)
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md)
+- [Field](../../../Algebra/rings-and-fields/field.md)
+- [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on
 
