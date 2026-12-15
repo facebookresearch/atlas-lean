@@ -1,6 +1,6 @@
 # Subinterval rescaling for moment-curve decoupling
 
-Let $n\ge2$ be an integer, $2\le p<\infty$, $0<\delta\le1$, and $0<\rho\le1$. Let $I\subseteq[0,1]$ be an interval of length $\delta^\rho$, let $B\subset\mathbb R^n$ be a ball of radius $\delta^{-n}$, and let $g\in L^1([0,1])$ be complex valued. At scales for which the equal-length interval sums and $V_{p,n}(\delta^{1-\rho})$ are defined, one has
+Let $n\ge2$ be an integer, $2\le p<\infty$, $0<\delta\le1$, and $0<\rho\le1$. Let $I\subseteq[0,1]$ be an interval of length $\delta^\rho$, let $B\subset\mathbb R^n$ be a ball of radius $\delta^{-n}$, and let $g\in L^1([0,1])$ be complex valued. Here $E^{(n)}$ is the [extension operator](moment-curve-extension-operator.md), $L^p(w_B)$ its [weighted norm](moment-curve-extension-operator.md), and $V_{p,n}$ the [decoupling constant](moment-curve-extension-decoupling-constant.md). At scales for which the equal-length interval sums and $V_{p,n}(\delta^{1-\rho})$ are defined, one has
 
 $$
 \|E_I^{(n)}g\|_{L^p(w_B)}
@@ -18,13 +18,9 @@ The sum is over the partition of $I$ into intervals of length $\delta$; assume $
 - [Moment-curve extension decoupling constant](moment-curve-extension-decoupling-constant.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
-## Proof depends on
-
-- The rescaling proof cited in Section 7 of the work designated [BD6] by the source.
-
 ## Expansion
 
-State the cited rescaling result and its proof inputs. Specify the source's interval-sum convention when an equal-length partition does not exist.
+- Prove that the inequality above holds (BDG, Section 7, Lemma 7.3; the source refers to Section 7 of Bourgain and Demeter's paper on decouplings for curves and hypersurfaces with nonzero Gaussian curvature for the proof).
 
 ## Sources
 

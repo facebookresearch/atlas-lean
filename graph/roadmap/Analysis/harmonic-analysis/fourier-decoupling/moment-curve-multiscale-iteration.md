@@ -1,6 +1,6 @@
 # Multiscale iteration for moment-curve decoupling
 
-Fix an integer $n\ge3$, and let $p<n(n+1)$ be sufficiently close to $n(n+1)$. Assume the moment-curve decoupling theorem holds in every integer dimension $m$ with $2\le m<n$. Fix $K\ge2n!$ and the separated intervals used to define $D_t$ and $A_p$.
+Fix an integer $n\ge3$, and let $p<n(n+1)$ be sufficiently close to $n(n+1)$. Assume that for every integer $m$ with $2\le m<n$ and every $\varepsilon>0$, the [decoupling constant](moment-curve-extension-decoupling-constant.md) satisfies $V_{m(m+1),m}(\delta)\lesssim_\varepsilon\delta^{-\varepsilon}$ for $0<\delta\le1$. Fix $K\ge2n!$ and the separated intervals used to define the [multiscale quantity $D_t$](moment-curve-multiscale-decoupling-quantity.md) and the [averaged quantity $A_p$](moment-curve-averaged-decoupling-quantity.md).
 
 For every $W>0$, there exist a finite index set $\mathcal I$ and positive real numbers $b_\alpha,\gamma_\alpha$, $\alpha\in\mathcal I$, such that
 
@@ -38,14 +38,13 @@ The implicit constant depends only on $\varepsilon$, $K$, $W$, $n$ and $p$.
 - [Orthogonality decoupling for moment-curve intervals](moment-curve-l2-orthogonality.md)
 - [Lower-dimensional decoupling for moment-curve arcs](moment-curve-lower-dimensional-decoupling.md)
 - [Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid](bourgain-demeter-paraboloid-decoupling.md)
-- Theorem 1.2 in dimensions $2\le m<n$.
-- The Brascamp–Lieb and plate inputs of Section 6, Theorem 6.1 and Proposition 6.2.
-- The multilinear inequalities and ball-inflation input of Section 6, Theorems 6.5 and 6.6.
-- The remaining iteration steps in Section 8.
 
 ## Expansion
 
-State Theorems 6.5 and 6.6 and the remaining iteration steps, including every cited proof input. Specify the range of $p$, the interval conventions for every scale in this inequality, and the ball-cover conventions in $A_p$. This theorem assumes lower-dimensional decoupling and does not contain the critical-exponent closure of Section 9, Theorem 9.1.
+- Prove that for orthogonal projections $\pi_j$ onto $k$-dimensional subspaces $V_j$ of $\mathbb R^n$, $j=1,\ldots,m$, the Brascamp–Lieb quantity $\sup\|(\prod_j|g_j\circ\pi_j|)^{1/m}\|_{L^{2n/k}(\mathbb R^n)}/(\prod_j\|g_j\|_{L^2(V_j)})^{1/m}$ is finite if and only if $\dim V\le\frac{n}{km}\sum_{j=1}^m\dim\pi_j(V)$ for every linear subspace $V\subset\mathbb R^n$ (BDG, Section 6, Theorem 6.1).
+- Prove that under that condition, $m$ families of plates in a ball of radius $4R$, whose $k$ short axes of length $R^{1/2}$ span $V_j$ and whose other axes have length $R$, satisfy the multilinear Kakeya inequality of Proposition 6.2 (BDG, Section 6, Proposition 6.2).
+- Prove that $M_n$ families of such plates, oriented along the spaces $V_k(t)$ with $t\in I_j$, satisfy the multilinear Kakeya inequality of Theorem 6.5 with loss $R^\varepsilon$ (BDG, Section 6, Theorem 6.5).
+- Prove that for $1\le k\le n-1$ and $p\ge2n$, the average over a finitely overlapping cover of a ball of radius $\rho^{-(k+1)}$ by balls of radius $\rho^{-k}$ satisfies the ball-inflation inequality of Theorem 6.6 with loss $\rho^{-\varepsilon}$ (BDG, Section 6, Theorem 6.6).
 
 ## Sources
 

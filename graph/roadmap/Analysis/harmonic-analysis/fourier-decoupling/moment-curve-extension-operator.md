@@ -28,9 +28,6 @@ Here $|B|$ is Lebesgue measure, $|x-c_B|$ is Euclidean distance, and $E_J$ abbre
 
 - [The moment curve](../../../Combinatorics/polytopes-simplicial-complexes/cyclic-polytopes/moment-curve.md)
 
-## Proof depends on
-
-None.
 
 ## Sources
 
