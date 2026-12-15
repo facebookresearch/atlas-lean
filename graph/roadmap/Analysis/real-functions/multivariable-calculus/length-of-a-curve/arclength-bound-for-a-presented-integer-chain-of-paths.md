@@ -12,6 +12,8 @@ In particular, if $|f|\le M$ on the path images, then $\big|\int_\Gamma f(z)\,dz
 
 ## Depends on
 
+- [Complex integral along a piecewise smooth path](../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md): integrate on each smooth path with its given orientation.
+- [Piecewise smooth path in the complex plane](../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/piecewise-smooth-plane-path.md): Lebl also requires nonzero velocity up to the one-sided endpoints.
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): each summand follows a continuous parametrized path; its parameter interval can be identified with the unit interval.
 - [Partition of an interval](../../integration/riemann-integral/partition.md): the pieces are the intervals between consecutive partition points. The one-sided velocities on the two sides of a corner need not agree.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): on each closed parameter subinterval the derivative is continuous up to the two ends, using one-sided derivatives there.
@@ -21,11 +23,11 @@ In particular, if $|f|\le M$ on the path images, then $\big|\int_\Gamma f(z)\,dz
 ## Proof depends on
 
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): apply the integral triangle inequality on each smooth parameter interval. Summing first over pieces, then over paths, the finite triangle inequality replaces each integer coefficient by its absolute value.
-- [Length of a $C^1$ curve](curve-length-eq-integral-norm-deriv.md): on each smooth piece the integral of the speed is its length.
 - [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): if $|f|\le M$, bound $|f(\gamma_j(t))|\,|\gamma'_j(t)|$ by $M|\gamma'_j(t)|$ before summing the lengths with their nonnegative weights.
 
 ## Related topics
 
+- [Length of a $C^1$ curve](curve-length-eq-integral-norm-deriv.md): identifies the speed integral with arclength.
 - [ML estimate for contour integrals](../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md): compares a single smooth unit-interval path with a uniform bound on its speed. Here the right-hand side first integrates the actual speed weighted by the varying modulus of the integrand.
 - [Length bound for a grid-contour integral](../../../not-yet-classified/riesz-integral/norm-to-cycle-integral-le-of-norm-le.md): the grid result counts surviving boundary edges after cancellation, rather than the absolute multiplicities of a given chain presentation.
 
