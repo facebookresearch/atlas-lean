@@ -17,6 +17,10 @@ The tile set $\mathcal W$ admits a $y$-recurrent quadrant tiling if and only if 
 
 - [Wang tiles and valid tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that a finite Wang tile set admitting a valid plane tiling invariant under a nonzero translation admits a valid plane tiling $f$ and an integer $v_y>0$ such that $f(x,y)=f(x,y+v_y)$ for every $(x,y)\in\mathbb Z^2$ (used without proof in D'Angeli, Rodaro and Wächter, §4, proof of Lemma 4.4).

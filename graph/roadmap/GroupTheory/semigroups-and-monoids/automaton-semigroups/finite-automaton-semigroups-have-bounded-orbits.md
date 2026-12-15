@@ -11,6 +11,10 @@ $$
 
 - [Automaton semigroups and monoids](automaton-semigroups.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - D. D'Angeli, E. Rodaro and J. P. Wächter, "Automaton semigroups and groups: on the undecidability of problems related to freeness and finiteness", *Israel Journal of Mathematics* 237 (2020), 15–52, doi:10.1007/s11856-020-1972-5; read as arXiv:1712.07408v3, <https://arxiv.org/abs/1712.07408v3>: §4, Proposition 4.1 and its proof.
