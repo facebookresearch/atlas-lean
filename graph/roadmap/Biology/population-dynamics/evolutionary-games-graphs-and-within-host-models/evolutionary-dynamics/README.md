@@ -97,3 +97,6 @@ Fixation and invasion in Moran and Wright-Fisher processes, amplifiers and suppr
 - [Basin condition of the infinite quasispecies system](in-basin.md)
 - [Basins of attraction of the infinite quasispecies system](eigen-infinite-basins.md)
 - [Basins of attraction of the infinite deterministic Moran quasispecies model](moran-infinite-basins.md)
+- [Average payoff of a strategy in a $d$-player game](payoff-avg.md)
+- [Replicator–mutator field of a $d$-player two-strategy game](replicator-mutator-field-2.md)
+- [Equilibrium polynomial of the $d$-player two-strategy replicator–mutator dynamics](equilibrium-poly.md)
