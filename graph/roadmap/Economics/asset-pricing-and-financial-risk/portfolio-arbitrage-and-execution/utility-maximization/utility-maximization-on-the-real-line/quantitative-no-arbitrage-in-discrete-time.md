@@ -10,6 +10,7 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 
 - [Discrete-time utility maximization with utility on the whole real line](discrete-time-utility-maximization-problem.md)
 - [Existence of regular conditional distributions (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/exists-regular-conditional-distribution.md)
+- [Regular conditional distribution (kernel form)](../../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
 - [Measurability of the affine hull of a conditional support](../one-step-and-dynamic-programming-lemmas/measurability-of-the-affine-hull-of-a-conditional-support.md)
 
 ## Proof depends on
@@ -22,9 +23,9 @@ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$.
 
 ## Expansion
 
-Establish the conclusion on $\{D_{t+1} \ne \{0\}\}$ also when $\{D_{t+1} = \{0\}\}$ has positive probability; the proof of Proposition 3.3 supposes $D_{t+1} \ne \{0\}$ almost surely.
-
-For the threshold $\beta_t$ constructed in the proof of Proposition 3.3, prove that $P(\langle p, \Delta S_{t+1} \rangle < -\beta_t \mid \mathcal F_t) > 0$ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$; the proof asserts this as easy to see. Construct a single positive $\mathcal F_t$-measurable $\kappa_t$ giving the displayed lower bound for every $p \in \tilde\Xi_t$ (Proposition 3.3, equation (6)); the final display of that proof states strict positivity for each direction without constructing a common bound. Prove the converse implication to (NA) asserted after that proof.
+- Prove that the conclusion holds on $\{D_{t+1} \ne \{0\}\}$ also when $\{D_{t+1} = \{0\}\}$ has positive probability (Rásonyi–Stettner, Proposition 3.3).
+- Prove that there is an $\mathcal F_t$-measurable $\beta_t > 0$ such that $P(\langle p, \Delta S_{t+1} \rangle < -\beta_t \mid \mathcal F_t) > 0$ almost surely on $\{D_{t+1} \ne \{0\}\}$ for every $p \in \tilde\Xi_t$ (Rásonyi–Stettner, Proposition 3.3).
+- Prove that there is a single positive $\mathcal F_t$-measurable $\kappa_t$ giving the displayed lower bound for every $p \in \tilde\Xi_t$ (Rásonyi–Stettner, Proposition 3.3, equation (6)).
 
 ## Sources
 
