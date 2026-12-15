@@ -14,8 +14,8 @@
 # Kept for the core maintainers: Vivien, Charles and Adam.
 #
 # The front page, the contributing guide and the code of conduct.
-/README.md                        @VivienCabannes @CharlesArnal @akiezun
-/CONTRIBUTING.md                  @VivienCabannes @CharlesArnal @akiezun
+/README.md                        @VivienCabannes
+/CONTRIBUTING.md                  @VivienCabannes
 /CODE_OF_CONDUCT.md               @VivienCabannes @CharlesArnal @akiezun
 /docs/contributing/               @VivienCabannes @CharlesArnal @akiezun
 /docs/infra/                      @VivienCabannes @CharlesArnal @akiezun
@@ -25,11 +25,17 @@
 /lean-toolchain                   @VivienCabannes @CharlesArnal @akiezun
 /lake-manifest.json               @VivienCabannes @CharlesArnal @akiezun
 /lakefile.toml                    @VivienCabannes @CharlesArnal @akiezun
+/lakefile.lean                    @VivienCabannes @CharlesArnal @akiezun
 # CI and this file, and the agents' entry point.
 /.github/                         @VivienCabannes @CharlesArnal @akiezun
-/AGENTS.md                        @VivienCabannes @CharlesArnal @akiezun
+/AGENTS.md                        @VivienCabannes
+/CLAUDE.md                        @VivienCabannes
+/.claude/                         @VivienCabannes @CharlesArnal @akiezun
+/.codex/                          @VivienCabannes @CharlesArnal @akiezun
 
 # Agent skills: any maintainer can ship one in .agents/skills/, under the
 # general rule. The security skill, which AGENTS.md sends every agent to
 # first, stays with the core maintainers.
 /.agents/skills/atlas-security/   @VivienCabannes @CharlesArnal @akiezun
+/.claude/skills/                  @VivienCabannes @CharlesArnal @akiezun @Anuj-meta @Deicyde @Logan-Cole-Luna @neelsomani @rammalahmad @rmunos @toskua @zibo-yang
+/.claude/skills/atlas-security    @VivienCabannes @CharlesArnal @akiezun
