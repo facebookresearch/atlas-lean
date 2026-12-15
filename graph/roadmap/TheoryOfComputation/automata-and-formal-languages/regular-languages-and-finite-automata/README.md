@@ -23,4 +23,5 @@ equivalence test for regular expressions.
 - [Quantum finite automata](quantum-finite-automata/README.md)
 - [Operational state complexity](operational-state-complexity/README.md)
 - [Synchronizing automata](synchronizing-automata/README.md)
+- [Regular expressions and their languages](regular-expressions-and-their-languages/README.md)
 - [MSO-definable languages are regular](mso-definable-languages-are-regular.md)

@@ -95,24 +95,19 @@ LEAN = [
 ]
 # The suites of scripts/test_scripts.sh that ATLAS_TOOL_TESTS=skip leaves out, and those that always run.
 TOOL_TESTS = [
-    "scripts/metrics test_llm_metrics_tau_ceti.py",
-    "scripts/metrics test_llm_metrics_statement_quality.py",
-    "scripts/metrics test_llm_metrics_readiness.py",
     "scripts/checks test_audit_parallel.py",
-    "scripts/landing test_remerge_bookkeeping.py",
     "scripts/checks test_public_references.py",
     "scripts/checks test_public_reference_workflow.py",
     "scripts/checks test_bump_cache_workflow.py",
-    "scripts/metrics test_pipeline_health.py",
     "scripts/graph test_graph_folder.py",
     "scripts/graph test_rename_blueprint_to_graph.py",
     "scripts/bump/test_pinned_bump.py",
     "scripts/bump/test_bump_branch.py",
+    "scripts/labels test_apply_stage_labels.py",
 ]
 ALWAYS = [
     "scripts/landing test_merge_queue_checks.py",
     "scripts test_ci_scope.py",
-    "scripts test_shims.py",
     "scripts/checks test_ci_build_trims.py",
     "scripts/graph test_next_task.py",
     "scripts/landing test_preflight.py",
