@@ -19,7 +19,7 @@ $n>1$.
 
 ## Depends on
 
-- [Set partitions](../../../../Combinatorics/set-partitions/README.md)
+- [Partition of a set into nonempty pairwise disjoint blocks](../../../../SetTheory/sets-functions-relations/set-partition.md)
 - [Recursive trees on partition blocks](recursive-tree-on-a-partition.md)
 
 ## Proof depends on
@@ -27,15 +27,7 @@ $n>1$.
 - [Number of recursive trees on partition blocks](number-of-recursive-trees-on-a-partition.md)
 - [Counting recursive-tree reconstruction pairs](recursive-tree-reconstruction-count.md)
 
-## Expansion
-
-- Separate into result pages the exact characterization of lifting
-  preimages, the joint probability for a specified merged block set and
-  output tree (equation (156)), and the probability of a specified block
-  merger.
-
 ## Sources
 
 - N. Berestycki, *Recent progress in coalescent theory* (2009), <https://arxiv.org/abs/0909.3985>, Section 6.1.1, Definitions 6.2–6.3, Lemma 6.1 and equations (156)–(157).
 - C. Goldschmidt and J. B. Martin, *Random recursive trees and the Bolthausen–Sznitman coalescent*, EJP 10 (2005), 718–745, <https://doi.org/10.1214/EJP.v10-265>, original attribution via Berestycki. The full finite preimage count is given above.
-- N. Berestycki, *Recent progress in coalescent theory*, *Ensaios Matemáticos* 16 (2009), <https://doi.org/10.21711/217504322009/em161>. Section 1.1 and Section 6.1.1, Definitions 6.2–6.3 and the two paragraphs after Definition 6.2, Lemma 6.1 and its proof, equation (156), and the passage explaining equation (157); numbering as in <https://arxiv.org/abs/0909.3985>.
