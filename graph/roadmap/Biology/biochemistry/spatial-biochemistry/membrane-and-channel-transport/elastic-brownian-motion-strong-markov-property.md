@@ -8,6 +8,10 @@ The process $Z$ is a strong Markov process on $[0,\infty)\cup\{\dagger\}$.
 
 - [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Prove that elastic Brownian motion is a strong Markov process on $[0,\infty)\cup\{\dagger\}$ (Lejay, Section 2).

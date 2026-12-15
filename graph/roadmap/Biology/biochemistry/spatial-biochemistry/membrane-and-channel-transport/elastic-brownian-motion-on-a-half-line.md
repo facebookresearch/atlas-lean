@@ -1,6 +1,6 @@
 # Elastic Brownian motion on a half-line
 
-Let $B$ be a [standard real Brownian motion](../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md), let $(R_t)_{t\geq0}$ be a reflected Brownian motion on $[0,\infty)$ built from $B$, and let $(L_t)_{t\geq0}$ be its symmetric local time at $0$. Fix $\kappa>0$ and an exponential random variable $\xi$ with parameter $\kappa$, independent of $B$. Let $\dagger$ be a cemetery point outside $[0,\infty)$.
+Let $B$ be a [standard real Brownian motion](../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md), let $(R_t)_{t\geq0}$ be a reflected Brownian motion on $[0,\infty)$ built from $B$, and let $(L_t)_{t\geq0}$ be its symmetric local time at $0$. Fix $\kappa>0$ and an [exponential](../../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md) random variable $\xi$ with parameter $\kappa$, [independent](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md) of $B$. Let $\dagger$ be a cemetery point outside $[0,\infty)$.
 
 The *elastic Brownian motion* with parameter $\kappa$ is the process $(Z_t)_{t\geq0}$ with values in $[0,\infty)\cup\{\dagger\}$ defined by
 
@@ -15,6 +15,8 @@ $$
 ## Depends on
 
 - [Standard real Brownian motion](../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md)
+- [Exponential Law](../../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md)
+- [Independence of sigma-fields](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
 
 ## Proof depends on
 

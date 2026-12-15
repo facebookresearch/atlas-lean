@@ -23,6 +23,10 @@ Here $\nabla u(0)$ denotes the common boundary value in the preceding equality.
 
 - [Snapping out Brownian motion](snapping-out-brownian-motion.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 - Define the resolvent family $(G_\alpha)_{\alpha>0}$ of a strong Markov process (Lejay, Section 4).
