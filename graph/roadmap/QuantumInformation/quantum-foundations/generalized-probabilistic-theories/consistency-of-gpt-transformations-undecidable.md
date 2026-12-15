@@ -13,11 +13,12 @@ The source remarks that if unboundedness of matrix products is undecidable for $
 
 ## Proof depends on
 
-- [Consistency of a generating set of transformations for fixed unit effect is undecidable](bounded-matrix-products-and-gpt-consistency.md)
+- [Interior balls in GPT state and effect spaces](interior-balls-of-gpt-state-spaces.md)
+- [Bounded block transformations admit hypersphere completions](hypersphere-completion.md)
 
 ## Expansion
 
-- Prove that given $k$ rational $d \times d$ matrices $M_1, \dots, M_k$, it is undecidable whether there is $\Lambda > 0$ with $\|M_w\| \le \Lambda$ for every word $w$, where $M_w = M_{i_L} \cdots M_{i_1}$ for $w = i_1, \dots, i_L$ and $\|\cdot\|$ is the spectral norm (used without proof in Massar, Section 3, citing Blondel and Tsitsiklis).
+- Prove that given integers $k, d \ge 1$ and rational $d \times d$ matrices $M_1, \dots, M_k$, it is undecidable whether there is $\Lambda > 0$ with $\|M_w\| \le \Lambda$ for every word $w$, where $M_w = M_{i_L} \cdots M_{i_1}$ for $w = i_1, \dots, i_L$ and $\|\cdot\|$ is the spectral norm (used without proof in Massar, Theorem 2, citing Blondel and Tsitsiklis).
 
 ## Sources
 

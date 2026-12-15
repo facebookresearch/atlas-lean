@@ -4,10 +4,9 @@ Decision problems about generalized probabilistic theories, the framework of sta
 
 - [Generalized probabilistic theories and consistency of transformations](generalized-probabilistic-theories.md)
 - [Consistency of a finite set of GPT transformations is undecidable](consistency-of-gpt-transformations-undecidable.md)
-- [Hypersphere theories are single-system GPTs](hypersphere-gpt.md)
+- [Hypersphere theories are single-party GPTs](hypersphere-gpt.md)
 - [Interior balls in GPT state and effect spaces](interior-balls-of-gpt-state-spaces.md)
 - [Bounded block transformations admit hypersphere completions](hypersphere-completion.md)
-- [Consistency of a generating set of transformations for fixed unit effect is undecidable](bounded-matrix-products-and-gpt-consistency.md)
 - [Effect probabilities](probability-mem-icc.md)
 - [Word images belong to the generated state space](word-mem-generated-state-space.md)
 - [State generation without generators](generated-state-space-empty.md)

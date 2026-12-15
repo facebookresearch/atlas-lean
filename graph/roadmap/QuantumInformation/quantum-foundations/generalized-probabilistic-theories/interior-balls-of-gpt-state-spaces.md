@@ -1,8 +1,8 @@
 # Interior balls in GPT state and effect spaces
 
-Let $d \ge 0$ be an integer and $(\mathcal{S}, \mathcal{E})$ a [single-party GPT](generalized-probabilistic-theories.md) on $\mathbb{R}^{d+1}$ whose state and effect cones are full-dimensional. Choose coordinates with unit effect $u = (1, 0, \dots, 0)^\top$ and normalized states $\omega(v) = (1, v)^\top$ for $v \in \mathbb{R}^d$. Let $\|\cdot\|$ be the Euclidean norm and $\Sigma_{a,\epsilon} = \{(a, v) : v \in \mathbb{R}^d,\ \|v\| \le \epsilon\}$ for $a \in \mathbb{R}$ and $\epsilon > 0$.
+Let $d \ge 0$ be an integer and $(\mathcal{S}, \mathcal{E})$ a [single-party GPT](generalized-probabilistic-theories.md) on $\mathbb{R}^{d+1}$ whose state and effect cones are full-dimensional. Choose coordinates with unit effect $u = (1, 0, \dots, 0)^\top$ and normalized states $\omega(v) = (1, v)^\top$ for $v \in \mathbb{R}^d$. Let $\|\cdot\|$ be the Euclidean norm and $\Sigma_{a,\epsilon} = \{a\,(1, v) : v \in \mathbb{R}^d,\ \|v\| \le \epsilon\}$ for $a > 0$ and $\epsilon > 0$.
 
-Then there exist $v_* \in \mathbb{R}^d$ and $\epsilon, \epsilon' > 0$ with $\{(1, v_* + x) : x \in \mathbb{R}^d,\ \|x\| \le \epsilon\} \subseteq \mathcal{S}$ and $\Sigma_{1/2,\epsilon'} \subseteq \mathcal{E}$. If every $\omega(v) = (1, v)^\top \in \mathcal{S}$ also satisfies $\omega^-(v) = (1, -v)^\top \in \mathcal{S}$, equivalently if $J = \begin{pmatrix} 1 & 0 \\ 0 & -\mathbb{I} \end{pmatrix}$ with $\mathbb{I}$ the $d \times d$ identity preserves $\mathcal{S}$, then the state inclusion holds with $v_* = 0$, i.e. $\Sigma_{1,\epsilon} \subseteq \mathcal{S}$ for some $\epsilon > 0$. For $d = 0$, the inclusions are $\{(1)\} \subseteq \mathcal{S}$ and $\{(1/2)\} \subseteq \mathcal{E}$, and $J = (1)$.
+Then there exist $v_* \in \mathbb{R}^d$ and $\epsilon, \epsilon' > 0$ with $\{(1, v_* + x) : x \in \mathbb{R}^d,\ \|x\| \le \epsilon\} \subseteq \mathcal{S}$ and $\Sigma_{1/2,\epsilon'} \subseteq \mathcal{E}$. If every $\omega(v) = (1, v)^\top \in \mathcal{S}$ also satisfies $\omega^-(v) = (1, -v)^\top \in \mathcal{S}$, equivalently if $J = \begin{pmatrix} 1 & 0 \\ 0 & -\mathbb{I} \end{pmatrix}$ with $\mathbb{I}$ the $d \times d$ identity preserves $\mathcal{S}$, then the state inclusion holds with $v_* = 0$, i.e. $\Sigma_{1,\epsilon} \subseteq \mathcal{S}$ for some $\epsilon > 0$.
 
 ## Depends on
 
@@ -11,6 +11,10 @@ Then there exist $v_* \in \mathbb{R}^d$ and $\epsilon, \epsilon' > 0$ with $\{(1
 ## Proof depends on
 
 None.
+
+## Expansion
+
+- Prove that a convex subset of $\mathbb{R}^n$ that is contained in no affine hyperplane has nonempty interior (used without proof in Massar, proof of Lemma 2).
 
 ## Sources
 
