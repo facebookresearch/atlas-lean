@@ -19,7 +19,7 @@ The pieces come from a common polygonal dissection of the family in which every 
 
 ## Expansion
 
-The Lowry–Wallace–Bolyai–Gerwien theorem in the orientation-preserving form this proof uses has no page of its own. A good expansion adds a planned theorem page stating that equal-area simple polygons $P_1,\dots,P_n$ have a common dissection into finitely many polygons, each placed in every $P_i$ by an orientation-preserving rigid motion, with a source that states that form, and then links it here.
+A good expansion adds a planned theorem page stating the Lowry–Wallace–Bolyai–Gerwien theorem in the orientation-preserving form this proof uses: equal-area simple polygons $P_1,\dots,P_n$ have a common dissection into finitely many polygons, each placed in every $P_i$ by an orientation-preserving rigid motion, with a source that states that form, and then links it here.
 
 ## Sources
 
