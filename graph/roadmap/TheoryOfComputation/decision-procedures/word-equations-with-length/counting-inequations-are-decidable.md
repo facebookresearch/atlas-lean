@@ -15,8 +15,8 @@ The problem *word equations with rational constraints and counting inequations*,
 
 ## Proof depends on
 
-- [Semilinear set of vectors](../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/is-semilinear.md)
-- [Parikh image of a language](../../context-free-languages/closure-and-pumping/parikh-images-and-semilinear-sets/parikh-image.md)
+- [Semilinear set of vectors](../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/is-semilinear.md)
+- [Parikh image of a language](../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/parikh-image.md)
 
 ## Expansion
 
