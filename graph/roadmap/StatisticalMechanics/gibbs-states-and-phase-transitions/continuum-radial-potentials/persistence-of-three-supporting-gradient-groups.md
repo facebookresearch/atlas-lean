@@ -33,7 +33,11 @@ $$g\in\partial P(\lambda'),
 
 ## Depends on
 
-- [Physical Kac attractions converge to the quadratic pressure transform](physical-kac-approximation.md)
+None.
+
+## Proof depends on
+
+None.
 
 ## Sources
 

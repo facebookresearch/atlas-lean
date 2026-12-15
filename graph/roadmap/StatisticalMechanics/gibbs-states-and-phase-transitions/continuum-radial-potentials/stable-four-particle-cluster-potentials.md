@@ -1,6 +1,17 @@
 # Stable four-particle-cluster potentials have canonical thermodynamics
 
-Let $s$ be Mathlib's `Real.smoothTransition`, let
+Let $s$ be Mathlib's `Real.smoothTransition`, so that
+
+$$
+s(x)=
+\begin{cases}
+0,&x\leq0,\\
+\displaystyle\frac{e^{-1/x}}{e^{-1/x}+e^{-1/(1-x)}},&0<x<1,\\
+1,&x\geq1,
+\end{cases}
+$$
+
+and let
 
 $$c=\int_{\mathbb R^3}s(2-2\lVert y\rVert)\,dy,
 \qquad
@@ -41,22 +52,28 @@ exists. With
 
 $$\Xi_L^\Phi(\beta,h_0)=\sum_{N\ge0}e^{t h_0N}Z_{L,N}^\Phi(\beta),$$
 
-the finite pressure
+for every $\beta>0$ and $h_0\in\mathbb R$, the finite pressure
 
 $$Q_\Phi(\beta,h_0)=\lim_{L\to\infty}
 \frac{\log\Xi_L^\Phi(\beta,h_0)}{tL^3}$$
 
-exists pointwise, and the two thermodynamic functions are partial conjugates:
+exists and satisfies
 
-$$Q_\Phi(\beta,h_0)=\sup_{d\ge0}\{h_0d-H_\Phi(\beta,d)\},
-\qquad
-H_\Phi(\beta,d)=\sup_{h_0\in\mathbb R}\{h_0d-Q_\Phi(\beta,h_0)\}.$$
+$$Q_\Phi(\beta,h_0)=\sup_{d\ge0}\{h_0d-H_\Phi(\beta,d)\}.$$
+
+For every $\beta>0$ and $d\ge0$,
+
+$$H_\Phi(\beta,d)=\sup_{h_0\in\mathbb R}\{h_0d-Q_\Phi(\beta,h_0)\}.$$
 
 ## Depends on
 
 - [Canonical radial Gibbs weight in a finite box](canonical-radial-weight.md)
 
+## Proof depends on
+
+- [Canonical radial Gibbs weight in a finite box](canonical-radial-weight.md): finite-volume partition functions whose thermodynamic limits are controlled
+
 ## Sources
 
-- Formal development at openai/math commit `3344da59`: the exact [`coreProfile`, `baseKernel`, and normalized `kernel`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/RadialKernel.lean#L15-L80); [`physicalProfile_stable`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/Stability.lean#L119-L139); [`finiteCanonical_tendsto` and `hasCanonicalFreeEnergy_of_core`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/CanonicalLimit.lean#L163-L205); [`physicalPressure_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/PhysicalPressure.lean#L81-L93); and [`physical_partialConjugate`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/PressureDuality.lean#L112-L140).
+- Formal development at openai/math commit `3344da59`: the exact [`coreProfile`, `baseKernel`, normalized `kernel`, `scaledKernelProfile`, and `kernelHeight`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/RadialKernel.lean#L15-L120); [`attraction` and `physicalProfile`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/ProfileTail.lean); [`physicalProfile_stable`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/Stability.lean#L119-L139); [`finiteCanonical_tendsto` and `hasCanonicalFreeEnergy_of_core`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/CanonicalLimit.lean#L163-L205); [`physicalPressure_tendsto`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/PhysicalPressure.lean#L81-L93); and [`physical_partialConjugate`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Probability/ContinuumTransition/PressureDuality.lean#L112-L140).
 - OpenAI, *A continuum temperature singularity for a radial pair potential* (24 September 2026), Section 2, especially Lemma 2.1 and Propositions 2.2–2.4, [paper](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-continuum-temperature-singularity-for-a-radial-pair-potential-September-24-2026/paper.pdf).
