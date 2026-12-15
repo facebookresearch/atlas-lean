@@ -12,9 +12,10 @@ or still being built, and refuses takeovers and new work past six hours unless -
 
 1. What waits on you: the open pull requests whose `waiting_on` holds your login (--login, else the token's).
    --mine prints only these.
-2. Takeovers: awaiting-author pull requests whose author has been silent for a week (the list's `takeover`),
-   longest silent first, none that you opened or reviewed (so it needs your login), and with --domain only those
-   claiming work there. Not with an explicit --type other than author.
+2. Takeovers: awaiting-author pull requests that claim work and whose author has been silent for a week (the
+   list's `takeover`, never one another author's pull request has taken over, `taken_over_by`), longest silent
+   first, none that you opened or reviewed (so it needs your login), and with --domain only those claiming work
+   there. Not with an explicit --type other than author. Their tasks are not free tasks: they are offered only here.
 3. Reviews or new work. An account whose token shows WRITE, MAINTAIN or ADMIN on upstream ATLAS and the `repo` or
    `public_repo` scope of a classic or OAuth token (other tokens cannot show one) reviews when the list's `stats`
    show the awaiting-review backlog's median age over REVIEW_AGE hours, or more than REVIEW_RATIO times as many
@@ -22,7 +23,8 @@ or still being built, and refuses takeovers and new work past six hours unless -
    `allocation.review_backlog` gives the numbers and the decision. Not with --active-review PR (the review you hold)
    or another --type than all.
 4. Free tasks: claimed by no open pull request (a draft with no push for 7 days claims nothing) and by none merged
-   since tasks.json's commit; by area weight (graph/priorities.json; load_priorities and priority below), statements
+   since tasks.json's commit (a pull request taken over holds nothing; one that can be taken over holds its claims);
+   by area weight (graph/priorities.json; load_priorities and priority below), statements
    before proofs, then tasks.json's order. Toward one graph task in four, the picker replays every claiming pull
    request of the list, oldest first, from a balance of 0: +1 for a formalization claim, -3 for a graph one, each
    step bounded to +/-45; graph when the balance is at least 0. It takes one of the first TOP (or -n) free tasks of
@@ -163,7 +165,8 @@ def load_data(source: str) -> tuple[dict, dict]:
         for row in progress["rows"]:
             if row["stage"] not in STAGES or not isinstance(row["waiting_on"], list) \
                     or not isinstance(row["head"], str) \
-                    or (row.get("takeover") is True and not isinstance(row["author_acted"], str)):
+                    or (row.get("takeover") is True and not isinstance(row["author_acted"], str)) \
+                    or row.get("taken_over_by") is not None and type(row["taken_over_by"]) is not int:
                 raise ValueError
         stats = progress.get("stats")  # none in a list written before them
         if stats is not None and not (type(stats["count"]["awaiting-review"]) is type(stats["count"]["in-work"]) is int
@@ -331,7 +334,8 @@ def takeovers(progress: dict, logins: set[str], domains: list[str], tasks: dict,
     for row in progress["rows"]:
         nodes = [node_of.get(i, i) for part in (row["claims"], row.get("legacy", {})) for ids in part.values()
                  for i in ids]
-        if (row.get("takeover") is True and (row.get("author") or "").casefold() not in logins
+        if (row.get("takeover") is True and not row.get("taken_over_by")
+                and (row.get("author") or "").casefold() not in logins
                 and not any(str(r.get("login")).casefold() in logins for r in row.get("reviewers", []))
                 and (not domains or any(within(node, domains) for node in nodes))):
             rows.append(row)
@@ -358,11 +362,13 @@ def review_turn(progress: dict, list_age: timedelta) -> dict:
 
 def claimed(progress: dict) -> tuple[set[str], list[tuple[datetime, int, bool]]]:
     """The ids that live claims hold (open rows whose claims have not lapsed, and the rows merged since tasks.json's
-    commit), and the claiming pull requests, as (created, number, graph)."""
+    commit), and the claiming pull requests, as (created, number, graph). A pull request taken over holds nothing,
+    as a lapsed draft; one that can be taken over keeps its ids out of the free tasks, as only its takeover row
+    offers them."""
     ids: set[str] = set()
     recent = []
     for row in progress["rows"] + progress["merged"]:
-        if row.get("lapsed"):
+        if row.get("lapsed") or row.get("taken_over_by"):
             continue
         claims = {kind: list(row["claims"][kind]) + list(row.get("legacy", {}).get(kind, [])) for kind in row["claims"]}
         ids.update(claims["tasks"] + claims["nodes"])

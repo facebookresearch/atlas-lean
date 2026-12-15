@@ -26,15 +26,17 @@ pull requests or issues.
    `--login`), the picker lists the pull requests waiting on you: a change
    request, a failed check or a conflict on yours, a new head on one you
    review. `--mine` shows only these.
-2. **Then takeovers:** `awaiting-author` pull requests whose author has been
-   silent for a week (no push, comment or review reply), longest silent
-   first. Finishing nearly-done work beats starting new work. The picker skips
-   those you opened or reviewed, so it offers them only with your login; check
-   that neither you nor whoever runs you reviewed it or wrote any of its
-   commits, and say on it that you take it over. Taking over always means
-   opening your own pull request that carries its work over, with its
-   `Tasks:` or `Nodes:` line and a link to it; never push to someone else's
-   branch.
+2. **Then takeovers:** `awaiting-author` pull requests that claim work and
+   whose author has been silent for a week (no push, comment or review reply),
+   longest silent first. Finishing nearly-done work beats starting new work.
+   The picker skips those you opened or reviewed, so it offers them only with
+   your login; check that neither you nor whoever runs you reviewed it or
+   wrote any of its commits, and say on it that you take it over. Taking over
+   always means opening your own pull request that carries its work over, with
+   its `Tasks:` or `Nodes:` line and a link to it; never push to someone
+   else's branch. That line takes the work even though the stalled pull
+   request claimed it first, and once the in-progress list shows it, the
+   stalled one is taken over and no longer offered.
 3. **Then reviews, when the backlog needs them:** callers with verified write
    access on upstream review when the in-progress list's
    [stats](../infra/work-in-progress.md#what-it-holds) show the

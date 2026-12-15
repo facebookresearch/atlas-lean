@@ -28,7 +28,7 @@ hold GitHub metadata only, never titles, bodies or comments:
  "checks_failed": ["build"], "checks_pending": false, "conflict": false, "labels": ["awaiting-author"],
  "stage": "awaiting-author", "since": "2026-12-14T23:33:00Z", "waiting_on": ["neelsomani"],
  "review": {"claimed_by": "akiezun", "verdict": "changes_requested", "at": "0dc6f382…"},
- "lapsed": false, "author_acted": "2026-12-14T20:30:00Z", "takeover": false}
+ "lapsed": false, "author_acted": "2026-12-14T20:30:00Z", "takeover": false, "taken_over_by": null}
 ```
 
 A run recomputes every stage from the rows alone, so they keep what that needs:
@@ -46,10 +46,15 @@ keeps `pr`, `author`, `created`, `merged` and `claims`.
 `author_acted` is when the author last pushed, commented or replied to a
 review, never earlier than the list can prove from the last 20 comments and
 reviews it reads. `takeover` is true for an `awaiting-author` pull request
-whose author has been silent for 7 days: anyone may take it over by saying so
-on it and carrying its work over in a pull request of their own, never on its
-branch, and the picker offers it before reviews and new work
-([Picking a task](../contributing/picking-work.md#picking-a-task)). `stats`
+that claims work and whose author has been silent for 7 days: anyone may take
+it over by saying so on it and carrying its work over in a pull request of
+their own, never on its branch, and the picker offers it before reviews and
+new work ([Picking a task](../contributing/picking-work.md#picking-a-task)).
+Its claims then yield: once a pull request by another author, open or merged
+since the job list's commit, claims one of its tasks or nodes, it is taken
+over (`taken_over_by`, the first such pull request), is no longer offered and
+holds none of its tasks; until then its tasks are not free, and only its
+takeover offers them. `stats`
 counts the open pull requests per stage (`count`), gives their median age in
 that stage in hours, from `since` as of `indexed_through`
 (`median_age_hours`, `null` for an empty stage), and counts the takeovers

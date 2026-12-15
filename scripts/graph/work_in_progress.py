@@ -28,8 +28,12 @@ when it is at the head and comes from a login CODEOWNERS names, other than the a
 REQUIRED_CHECKS (docs/infra/checks.md). `pushed` is the head commit's committer date, no earlier than the pull
 request's creation and no later than its last update: GitHub's API gives no push time. An awaiting-author pull
 request whose author has neither pushed nor commented nor reviewed for AUTHOR_LAPSE can be taken over
-(`takeover`). The header's `stats` count the open pull requests per stage, give their median age in that stage as
-of `indexed_through`, and count the takeovers.
+(`takeover`) when it claims work. Its claims stop counting for precedence: once another author's pull request, open
+or merged since the job list's commit, claims one of its tasks or nodes, it is taken over (`taken_over_by`), no
+longer offered, and holds none of its claims; until then they are not free tasks either, and are offered only
+through it. The header's `stats` count the
+open pull requests per stage, give their median age in that stage as of `indexed_through`, and count the
+takeovers.
 
 Pull requests created before LEGACY_CUTOVER also keep the claims today's picker gave them, from --legacy (by
 default the release asset legacy-claims.json): that picker's `--type author --json` report, which work-data.yml
@@ -424,7 +428,33 @@ def classify(row: dict, cut: dict, onboarded: set[str], open_numbers: set[int], 
               if holder else None)
     return dict(row, stage=stage, waiting_on=[name for name in waiting if name], review=review,
                 lapsed=row["draft"] and now - pushed >= DRAFT_LAPSE,
-                takeover=stage == "awaiting-author" and now - moment(row["author_acted"]) >= AUTHOR_LAPSE)
+                takeover=stage == "awaiting-author" and bool(claimed_ids(row))
+                and now - moment(row["author_acted"]) >= AUTHOR_LAPSE)
+
+
+def claimed_ids(row: dict) -> set[str]:
+    """The task and node ids a row claims, legacy claims included."""
+    return {i for part in (row["claims"], row.get("legacy", {})) for ids in part.values() for i in ids}
+
+
+def hand_over(rows: list[dict], merged: list[dict]) -> None:
+    """Mark the stalled pull requests (`takeover`) that another author's pull request has taken over by claiming one
+    of their tasks or nodes: `taken_over_by` the earliest such pull request, and `takeover` false, so that the picker
+    offers them no more. One merged since the job list's commit counts too, until the next job list drops the tasks
+    it did. A lapsed draft claims nothing, and one stalled pull request does not take over another. Every other row
+    has `taken_over_by` null."""
+    stalled = {row["pr"] for row in rows if row["takeover"]}
+    for row in rows:
+        row["taken_over_by"] = None
+    for row in rows:
+        if row["pr"] not in stalled:
+            continue
+        ids, author = claimed_ids(row), (row["author"] or "").casefold()
+        by = [(other["created"], other["pr"]) for other in rows + merged
+              if other["pr"] not in stalled and not other.get("lapsed")
+              and (other["author"] or "").casefold() != author and claimed_ids(other) & ids]
+        if by:
+            row["takeover"], row["taken_over_by"] = False, min(by)[1]
 
 
 def stats(rows: list[dict], now: datetime) -> dict:
@@ -599,8 +629,8 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
             if extra[:room]:
                 row["legacy"] = {k: [i for kk, i in extra[:room] if kk == k] for k in ("tasks", "nodes")}
         done = classify({k: v for k, v in row.items() if k not in ("stage", "since", "waiting_on", "review",
-                                                                    "lapsed", "takeover")}, cut, onboarded,
-                        set(rows), now,
+                                                                    "lapsed", "takeover", "taken_over_by")},
+                        cut, onboarded, set(rows), now,
                         excluded.get(number, set()))
         prior = before.get(number)
         if prior and prior.get("stage") == done["stage"]:
@@ -610,6 +640,7 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
                                   if number in reread else now)
         out.append(done)
     kept = [row for _, row in sorted(merged.items()) if moment(row["merged"]) >= commit_date]
+    hand_over(out, kept)
     return {"schema": SCHEMA, "indexed_through": stamp(now), "tasks_commit": tasks[0]["commit"],
             "built_at": stamp(datetime.now(timezone.utc)), "cursor": cursor,
             "legacy_open": sum(moment(row["created"]) < LEGACY_CUTOVER for row in out),
@@ -664,7 +695,7 @@ def check(progress: object, tasks: object | None = None) -> dict:
         return (empty and name is None) or (isinstance(name, str) and LOGIN.fullmatch(name) is not None)
     row_keys = {"pr", "author", "draft", "base", "head", "created", "updated", "pushed", "claims", "reviewers",
                 "checks_failed", "checks_pending", "conflict", "labels", "stage", "since", "waiting_on", "review",
-                "lapsed", "verified_at", "truncated", "author_acted", "takeover"}
+                "lapsed", "verified_at", "truncated", "author_acted", "takeover", "taken_over_by"}
     try:
         good = (isinstance(progress, dict) and progress["schema"] == SCHEMA and ok_time(progress["indexed_through"])
                 and ok_time(progress["built_at"]) and OID.fullmatch(progress["tasks_commit"])
@@ -696,7 +727,9 @@ def check(progress: object, tasks: object | None = None) -> dict:
                              and row["stage"] in STAGES and all(ok_login(name) for name in row["waiting_on"])
                              and (row["review"] is None or (set(row["review"]) == {"claimed_by", "verdict", "at"}
                                                             and ok_login(row["review"]["claimed_by"])))
-                             and type(row["lapsed"]) is bool and type(row["takeover"]) is bool)
+                             and type(row["lapsed"]) is bool and type(row["takeover"]) is bool
+                             and (row["taken_over_by"] is None
+                                  or (type(row["taken_over_by"]) is int and row["taken_over_by"] > 0)))
         for row in progress["merged"]:
             good = good and (set(row) - {"legacy"} == {"pr", "author", "created", "merged", "claims"}
                              and type(row["pr"]) is int and ok_login(row["author"], True)
