@@ -8,7 +8,7 @@ $$\alpha_k(\sigma)=\sum_{i\le k}s_i.$$
 
 Define $\sigma\le\tau$ when $\alpha_k(\sigma)\le\alpha_k(\tau)$ for all $k\ge1$.
 
-Let $\Delta$ be a bitableau and let $\sum x_\Sigma\Sigma$ be its standard representation as a $K$-linear combination of standard bitableaux (Theorem 1.1). Every $\Sigma$ with $x_\Sigma\ne0$ satisfies $|\Delta|\le|\Sigma|$. That is, straightening does not decrease shape.
+Let $\Delta$ be a bitableau and let $\sum x_\Sigma\Sigma$ be its standard representation as a $K$-linear combination of standard bitableaux (Theorem 1.1). Every $\Sigma$ with $x_\Sigma\ne0$ satisfies $|\Delta|\le|\Sigma|$.
 
 ## Depends on
 
@@ -18,6 +18,10 @@ Let $\Delta$ be a bitableau and let $\sum x_\Sigma\Sigma$ be its standard repres
 ## Proof depends on
 
 - [The straightening law for standard bitableaux](straightening-law.md), for Theorem 1.1(b) and (c).
+
+## Expansion
+
+- Prove that straightening does not decrease shape, from Theorem 1.1(b) and (c) (asserted in Bruns–Conca, §1, after Remark 1.4).
 
 ## Sources
 

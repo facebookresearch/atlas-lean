@@ -20,17 +20,11 @@ For a minor $\gamma$ of size $t$ with rows $a_1<\dots<a_t$ and columns $b_1<\dot
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for minors as determinants of submatrices.
 - [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md), for the vector-space basis.
 
-## Proof depends on
-
-Bruns–Conca prove spanning via the Plücker relations (Lemma 1.2) and linear independence via the KRS correspondence (§4) or the alternatives in Remark 1.4.
-
 ## Expansion
 
-Prove (a) spanning in Bruns–Conca, §1, Theorem 1.1: every element of $R$ is a $K$-linear combination of standard bitableaux, via the Plücker relations (Lemma 1.2).
-
-Prove (a) linear independence: the standard bitableaux are linearly independent over $K$, via the KRS correspondence (§4) or the alternatives in Remark 1.4.
-
-Prove (b) the straightening relations for a nonstandard product of two minors, and (c) that the standard representation can be found by successive application of the relations in (b).
+- Prove (a) spanning in Bruns–Conca, §1, Theorem 1.1: every element of $R$ is a $K$-linear combination of standard bitableaux, via the Plücker relations (Lemma 1.2).
+- Prove (a) linear independence: the standard bitableaux are linearly independent over $K$, via the KRS correspondence (§4) or the alternatives in Remark 1.4.
+- Prove (b) the straightening relations for a nonstandard product of two minors, and (c) that the standard representation can be found by successive application of the relations in (b).
 
 ## Sources
 
