@@ -1,11 +1,12 @@
 # The suspension-loop identification on based homotopy classes
 
-Let $X$ and $K$ be [based spaces](based-space.md) that are CW complexes. Write $\langle X,K\rangle$ for basepoint-preserving homotopy classes of maps $X\to K$. Let $\Sigma X$ be the [reduced suspension](smash-product-of-based-spaces.md) of $X$ and $\Omega K$ the loop space of $K$. Then $\langle\Sigma X,K\rangle$ and $\langle X,\Omega K\rangle$ are in bijection as sets.
+Let $X$ and $K$ be [based spaces](based-space.md) that are [CW complexes](../homotopy-theory/cw-complex.md). Write $\langle X,K\rangle$ for basepoint-preserving homotopy classes of maps $X\to K$. Let $\Sigma X$ be the [reduced suspension](smash-product-of-based-spaces.md) of $X$ and $\Omega K$ the loop space of $K$. Then $\langle\Sigma X,K\rangle$ and $\langle X,\Omega K\rangle$ are in bijection as sets.
 
 ## Depends on
 
 - [Based Space](based-space.md)
 - [Smash product of based spaces](smash-product-of-based-spaces.md)
+- [CW complexes](../homotopy-theory/cw-complex.md)
 
 ## Proof depends on
 
