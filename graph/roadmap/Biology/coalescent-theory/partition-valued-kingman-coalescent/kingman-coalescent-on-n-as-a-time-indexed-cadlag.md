@@ -29,4 +29,4 @@ Berestycki's Proposition 2.1 and the following paragraph state existence and uni
 ## Sources
 
 - J. F. C. Kingman, "The coalescent", Stochastic Processes and their Applications 13 (1982), 235–248, <https://doi.org/10.1016/0304-4149(82)90011-4>, Section 4, Theorems 3 and 4.
-- N. Berestycki, *Recent progress in coalescent theory*, Ensaios Matemáticos 16, Sociedade Brasileira de Matemática (2009), Section 2.1.1 (Consistency), Proposition 2.1 and the following paragraph, arXiv copy PDF pp. 32–33, <https://arxiv.org/abs/0909.3985>.
+- N. Berestycki, *Recent progress in coalescent theory*, Ensaios Matemáticos 16, Sociedade Brasileira de Matemática (2009), preprint <https://arxiv.org/abs/0909.3985>, Section 2.1, Proposition 2.1 and the paragraph after it.
