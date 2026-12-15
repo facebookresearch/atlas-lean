@@ -15,7 +15,8 @@ For a homogeneous hyperbolic polynomial $A$ and a selected cone $C$, use the loc
 
 ## Expansion
 
-- A good expansion has, from a source that settles it, a proof that $A$ passes the strong test of local hyperbolicity at each of its real zeros in every direction of $C$.
+- A good expansion has, from a source that settles it, a proof that $A$ passes the strong test of local hyperbolicity in every direction of $C$ at each real zero of $A$ in the closure of $C$.
+- A good expansion has, from a source that settles it, a proof of the conclusion at the real zeros of $A$ outside the closure of $C$. Pemantle, Wilson and Melczer note that their semicontinuity results are also discussed in M. F. Atiyah, R. Bott and L. Gårding, “Lacunas for hyperbolic differential operators with constant coefficients I”, *Acta Mathematica* 124 (1970), Lemma 3.22, and in L. Gårding, “Linear hyperbolic partial differential equations with constant coefficients”, *Acta Mathematica* 85 (1950), and L. Hörmander, *The Analysis of Linear Partial Differential Operators I* (Springer, 1983) (printed p. 370).
 - A good expansion has, from a source that settles it, a proof that the strong test at $a$ along the segment from a direction of $C$ to $u$ places $u$ in $K_{A,C}(a_n)$ for all sufficiently large $n$.
 - A good expansion has, from a source that settles it, a proof that a polynomial passing the strong test at a zero in a direction $w$ has an initial form hyperbolic in direction $w$.
 
