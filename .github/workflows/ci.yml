@@ -27,13 +27,19 @@ concurrency:
 jobs:
   preflight:
     name: repository integrity
+    # Pull requests skip this job, `graph`, `build` and source-diagnostics.yml's job (a skipped
+    # required check counts as passed); merge groups, pushes to main and manual dispatches run them.
+    if: github.event_name != 'pull_request'
     # Merge groups run this job, `graph` and `build` on the standard runner, as
-    # pull requests do; see `build`. On the 16-core runner, which merge groups
-    # used until December 2026, it took 6.1 minutes (median of 30). When a
-    # change reaches autoform/ or this workflow, it also runs AutoformBot's own
-    # lint and tests, so that this required check fails when they fail; the
-    # tests take about 6 minutes on four cores, more on the standard runner.
-    runs-on: ubuntu-24.04
+    # pull requests did; a push to main and a manual dispatch from main run all
+    # three on the 16-core runner (see `build`), so that main's required checks
+    # do not wait behind pull requests for the standard runner. On the 16-core
+    # runner, which merge groups used until December 2026, it took 6.1 minutes
+    # (median of 30). When a change reaches autoform/ or this workflow, it also
+    # runs AutoformBot's own lint and tests, so that this required check fails
+    # when they fail; the tests take about 6 minutes on four cores, more on the
+    # standard runner.
+    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,11 +139,14 @@ jobs:
   # after `lean-facts` has unlinked any stale link, so it cannot catch one.
   graph:
     name: check the graph
+    # Pull requests skip this job (see `preflight`).
+    if: github.event_name != 'pull_request'
     # On the standard runner in December 2026 it took 11.5 minutes in pull
     # requests (median of 30, at most 14.4), and one run passed 15; 25 leaves
     # about 1.7 times the longest. Merge groups ran it on the 16-core runner
-    # until December 2026, in 7.3 minutes.
-    runs-on: ubuntu-24.04
+    # until December 2026, in 7.3 minutes. A push to main and a manual dispatch
+    # from main run it on the 16-core runner, as `build` (see `preflight`).
+    runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
     timeout-minutes: 25
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
@@ -239,10 +248,12 @@ jobs:
 
   # On a pull request, whether it needs `build` (scripts/ci_scope.py): one that
   # changes only graph data and documentation does not. Other runs skip this
-  # job, so that `build` starts without waiting for a runner to run it.
+  # job, so that `build` starts without waiting for a runner to run it. Pull
+  # requests now skip `build` too (see `preflight`), so this job never runs; its
+  # pull-request clause stays, so that dropping the second clause restores it.
   changes:
     name: decide which checks to run
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
@@ -288,13 +299,13 @@ jobs:
           git diff-tree -r -z --no-commit-id --name-only HEAD^1 HEAD -- > "$RUNNER_TEMP/changed-paths"
           python3 -I scripts/ci_scope.py "$RUNNER_TEMP/changed-paths" >> "$GITHUB_OUTPUT"
 
-  # A skipped required check counts as passed, so only a pull request can skip
-  # `build`, and only when `changes` succeeds and says it needs none. Merge
-  # groups, pushes and manual runs always build: `!cancelled()` runs `build`
-  # when `changes` is skipped.
+  # A skipped required check counts as passed. Pull requests skip `build` (see
+  # `preflight`). Merge groups, pushes and manual runs always build: `!cancelled()`
+  # runs `build` when `changes` is skipped. The clause on `changes` stays for when
+  # pull requests run `build` again.
   build:
     needs: changes
-    if: ${{ !cancelled() && (github.event_name != 'pull_request' || needs.changes.outputs.build != 'false') }}
+    if: ${{ !cancelled() && github.event_name != 'pull_request' && (github.event_name != 'pull_request' || needs.changes.outputs.build != 'false') }}
     # Merge groups, pull requests and pushes all run on the standard runner,
     # which costs nothing in a public repository; merge groups used the 16-core
     # runner until December 2026. In probes on 25 November 2026, a merge group's build took
@@ -606,8 +617,8 @@ jobs:
           key: lake-checkpoint-${{ runner.os }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       # Merge-group caches are scoped to the queue's ref, where pull requests
-      # cannot read them. build-cache.yml saves this fully checked build for
-      # main once the queue fast-forwards main to this commit.
+      # cannot read them. This keeps the merge group's fully checked build as
+      # an artifact for a day; no workflow reads it at present.
       - name: Pack the merge group's build
         id: pack
         if: success() && github.event_name == 'merge_group'
@@ -625,3 +636,102 @@ jobs:
           path: ${{ runner.temp }}/lake-build.tar.zst
           retention-days: 1
           compression-level: 0
+
+      # The work lists of main (docs/contributing/picking-work.md, Computing the lists), for work-data.yml, which
+      # downloads this run's `work-lists` artifact: on a push to main or a dispatch from main whose build passed, from
+      # that build, with blueprint-pages.yml's commands and checks (its `build the wiki` job). Readiness depends on the
+      # facts the Lean adds to the graph (`sync_wiki.py lean-facts`), so these come first, from the dependency dump of
+      # the v2 libraries built above; AutoformBot is the checkout's own autoform/, whose Lean files lean-facts leaves
+      # out. Pull requests and merge groups skip these steps. They can neither fail this job nor hold it past their
+      # timeouts: when one fails, the run has no `work-lists` artifact.
+      - name: Install uv
+        id: uv
+        if: success() && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main'
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9 # v9.0.0
+        with:
+          version: "0.12.1"
+
+      - name: Add the Lean-owned facts to the graph
+        id: lean-facts
+        if: success() && steps.uv.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          uv run --locked --project autoform python scripts/graph/sync_wiki.py mathlib-names build/mathlib-names.txt
+          scripts/checks/list_v2_modules.sh v2-modules.txt
+          lake env lean --run scripts/graph/dump_v2_dependencies.lean v2-modules.txt \
+            build/mathlib-names.txt > v2-dependencies.jsonl
+          test -s v2-dependencies.jsonl
+          gzip -9 v2-dependencies.jsonl
+          uv run --locked --project autoform python scripts/graph/extract_v2_lean_dependencies.py \
+            v2-dependencies.jsonl.gz build/lean-dependencies.json \
+            --registry build/mathlib-registry.json --names build/mathlib-names.txt
+          uv run --locked --project autoform python scripts/graph/sync_wiki.py lean-facts build/lean-dependencies.json \
+            --registry build/mathlib-registry.json
+
+      # `autoform work list --json` and `autoform work nodes --json` as they print them, each one JSON object, checked
+      # as blueprint-pages.yml checks the ready tasks and the nodes still to expand: an autoform-work/v2 list with at
+      # least one task, each with its node, article id, ready phase and Lean declarations (which only a statement
+      # still to write may lack), no node or article id twice; and autoform-work-nodes/v1 nodes, each with an id on
+      # one line, none twice and none also a task.
+      - name: List the ready tasks and the nodes still to expand
+        id: work-lists
+        if: success() && steps.lean-facts.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          # The vault by name: a directory roadmap/ at the root would make `.` ambiguous.
+          graph="$(python3 -I scripts/graph/graph_folder.py HEAD)"
+          uv run --locked --project autoform autoform work list "$graph" --json > build/work-list.json
+          jq --slurp \
+            'if length != 1 or (.[0] | type) != "object"
+             then error("autoform work list did not write one JSON object") else .[0] end
+             | if .schema != "autoform-work/v2" or (.items | type) != "array"
+               then error("autoform work list wrote another format than autoform-work/v2")
+               elif .items == [] then error("autoform work list found no ready task")
+               elif any(.items[]; type != "object"
+                        or ((.node_id | type) == "string" and (.node_id | test("\\S")) | not)
+                        or ((.article_id | type) == "string" and (.article_id | test("\\Aaf_[0-9a-f]{24}\\z")) | not)
+                        or .ready != true
+                        or ([.phase, .state] | IN(["statement", "can_state"], ["proof", "can_prove"]) | not)
+                        or (.lean_targets | type) != "array" or (.phase == "proof" and .lean_targets == [])
+                        or any(.lean_targets[]; type != "object"
+                               or ((.declaration | type) == "string" and (.declaration | test("\\S")) | not)))
+               then error("autoform work list wrote a task without its node, id, ready phase or Lean declarations")
+               elif (.items | map(.node_id) | unique | length) != (.items | length)
+                 or (.items | map(.article_id) | unique | length) != (.items | length)
+               then error("autoform work list gave two tasks one node or article id")
+               else empty end' \
+            build/work-list.json
+          uv run --locked --project autoform autoform work nodes "$graph" --json > build/graph-tasks.json
+          jq --slurp --slurpfile tasks build/work-list.json \
+            'if length != 1 or (.[0] | type) != "object"
+             then error("autoform work nodes did not write one JSON object") else .[0] end
+             | if .schema != "autoform-work-nodes/v1" or (.items | type) != "array" or any(.items[]; type != "object")
+               then error("autoform work nodes wrote another format than autoform-work-nodes/v1") else . end
+             | if any(.items[]; (.node_id | type) != "string" or (.node_id | test("\\S") | not)
+                                or (.node_id | test("[\\n\\r]")))
+                  or (.items | map(.node_id) | unique | length) != (.items | length)
+               then error("autoform work nodes gave a node to expand without an id, with a line break in its id (a "
+                          + "`Nodes:` claim line cannot spell it), or one id twice") else . end
+             | ($tasks[0].items | map({key: .node_id, value: true}) | from_entries) as $ready
+             | if any(.items[]; $ready[.node_id])
+               then error("a node is both a task and a node to expand") else empty end' \
+            build/graph-tasks.json
+
+      - name: Upload the work lists
+        if: success() && steps.work-lists.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 5
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: work-lists
+          path: |
+            build/work-list.json
+            build/graph-tasks.json
+          if-no-files-found: error
+          retention-days: 3

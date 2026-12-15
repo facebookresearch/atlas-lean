@@ -42,4 +42,4 @@ Split the aggregate into angular area, angular coverage, the two ruled approxima
 
 ## Sources
 
-- OpenAI Math, [`fourPaperMain`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CylinderCovering.lean#L561-L570) (statement and local definitions).
+- OpenAI Math, [`fourPaperMain`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CylinderCovering.lean#L561-L570) (not read; unverified) (statement and local definitions).
