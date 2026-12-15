@@ -32,14 +32,6 @@ whenever the norms on the right are finite. The constant $C$ is independent of $
 - [The decoupled $L^p$ norm for paraboloid frequency caps](paraboloid-decoupled-lp-norm.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 
-## Proof depends on
-
-- The affine Fourier change of variables, transformed $L^p$ norms and cap correspondence in Bourgain–Demeter, proof of Proposition 4.1.
-
-## Expansion
-
-Separate the affine Fourier change-of-variables identities and the cap correspondence in the proof of Proposition 4.1 into stated proof dependencies.
-
 ## Sources
 
 - J. Bourgain and C. Demeter, *The proof of the $\ell^2$ decoupling conjecture*, Annals of Mathematics **182** (2015), 351–389, Section 4, Proposition 4.1 and its proof, [DOI: 10.4007/annals.2015.182.1.9](https://doi.org/10.4007/annals.2015.182.1.9).

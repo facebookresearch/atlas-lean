@@ -11,11 +11,6 @@ $$
 ## Depends on
 
 - [Frequency caps for the truncated paraboloid](paraboloid-frequency-caps.md)
-- [Transversal hypersurfaces and the multilinear extension operator](../oscillatory-integrals-and-restriction/transversal-multilinear-restriction-setup.md)
-
-## Proof depends on
-
-None; this page defines $\nu$-transversality for caps.
 
 ## Sources
 

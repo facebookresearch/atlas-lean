@@ -15,15 +15,15 @@ $$
 \|f_\theta\|_{L^p(\mathbb R^n)}^2\right)^{1/2}.
 $$
 
-Here $\mathbf 1_\theta$ is the indicator of $\theta$, and $L^p$ uses Lebesgue measure; $L^\infty$ uses the essential supremum.
+Here $\mathbf 1_\theta$ is the indicator of $\theta$, and $L^p$ is the [$L^p$ norm](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md) for Lebesgue measure; $L^\infty$ uses the [essential supremum](../../../MeasureTheory/lp-spaces/essential-supremum/ess-sup.md).
 
 ## Depends on
 
 - [Frequency caps for the truncated paraboloid](paraboloid-frequency-caps.md)
 
-## Proof depends on
+## Expansion
 
-None; this page defines the decoupled norm.
+- Define the Fourier transform $\widehat f$ of the functions on $\mathbb R^n$ considered here (Bourgain–Demeter, Section 1).
 
 ## Sources
 

@@ -28,7 +28,7 @@ The constant is independent of $\delta$, the ball and the functions. The norm on
 
 ## Expansion
 
-Resolve the Bennett–Carbery–Tao restriction result cited in Section 6 and the passage to the Fourier-neighborhood formulation of Theorem 6.1. The citation does not supply these proof dependencies.
+- Prove the estimate above (Bourgain–Demeter, Section 6, Theorem 6.1, citing Bennett, Carbery and Tao).
 
 ## Sources
 
