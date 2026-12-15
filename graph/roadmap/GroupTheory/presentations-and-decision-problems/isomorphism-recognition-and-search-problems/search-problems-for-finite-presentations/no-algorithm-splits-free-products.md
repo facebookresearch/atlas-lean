@@ -12,14 +12,17 @@ As a consequence, Stallings' theorem that a finitely generated group with more t
 
 - [Group](../../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Group given by generators and relations](../../finite-generation-and-presentation/generators-and-relations/presented-group.md)
+- [Minimal number of generators of a subgroup](../../../finite-p-groups/coclass-and-rank-of-p-groups/min-generators.md)
 
 ## Proof depends on
 
-- [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [No algorithm splits the promised triple free products in Miller's family](no-algorithm-splits-miller-triples.md)
 
 ## Expansion
 
-Lemma 5.4: no algorithm, given a presentation $\Pi_{n,a} * \Pi_{n,b} * \Pi_{n,c}$ in which at most one of $a, b, c$ lies in $W_n$, outputs two finite presentations of non-trivial groups whose free product is isomorphic to the given group. The proof shows that such a splitting would single out a factor that is non-trivial, contradicting Lemma 3.4 of the source: no partial recursive function picks, from finitely many numbers at most one of which lies in a recursively enumerable set $W_n$, one that lies outside $W_n$.
+- Define perfect groups (Chiodo, arXiv:1002.2786v3, §2).
+- Prove that an explicit recursive procedure constructs, for $m,n\in\mathbb{N}$, finite presentations $\Pi_{m,n}$ of perfect groups such that the group $\overline{\Pi}_{m,n}$ [presented](../../finite-generation-and-presentation/generators-and-relations/presented-group.md) by $\Pi_{m,n}$ is trivial if and only if $n\in W_m$, the domain of the $m$th partial recursive function, and every non-trivial $\overline{\Pi}_{m,n}$ has [rank](../../../finite-p-groups/coclass-and-rank-of-p-groups/min-generators.md) $2$ (Chiodo, arXiv:1002.2786v3, §2, Theorem 2.6 and Corollary 2.5).
 
 ## Sources
 
