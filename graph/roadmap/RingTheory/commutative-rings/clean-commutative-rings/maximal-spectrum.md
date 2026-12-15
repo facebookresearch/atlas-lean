@@ -9,6 +9,8 @@ Total disconnectedness means that no connected subset has more than one point.
 
 ## Depends on
 
+- [Maximal ideal of a commutative ring](../prime-ideals-and-radicals/maximal-ideal.md)
+- [Prime ideal of a commutative ring](../prime-ideals-and-radicals/prime-ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Clean commutative ring](clean-decomposition.md)
 - [Gelfand ring](gelfand.md)
@@ -18,7 +20,7 @@ Total disconnectedness means that no connected subset has more than one point.
 
 ## Proof depends on
 
-- [Every commutative local ring is clean](local.md)
+- Couchot uses the cleanness of every commutative local ring in the proof of Theorem 1.1, (2) ⇒ (3) (arXiv v2, p. 2).
 - [Ideal of a ring](../ideal.md)
 - [Compact space](../../../Topology/topological-spaces/compact-space.md)
 
@@ -30,8 +32,8 @@ For this proof the graph still needs the Zariski topology on the maximal spectru
 
 - [Idempotents and clopen subsets of the prime spectrum](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/idempotents-and-clopen-subsets.md)
 - [The complement of an idempotent](https://github.com/facebookresearch/atlas-lean/blob/7e270bd7a3851ef00b5001d61a42df8540f42901/graph/roadmap/RingTheory/ideals-and-constructions/products-of-rings-and-fields/complement-of-idempotent.md)
-- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](https://github.com/facebookresearch/atlas-lean/blob/21e84019b94bc2888ccce1566dab4c22ae0c9b00/graph/roadmap/RingTheory/commutative-rings/prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
+- [An element of a commutative ring is a unit if and only if it lies in no maximal ideal](../prime-ideals-and-radicals/unit-iff-in-no-maximal-ideal.md)
 
 ## Sources
 
-- François Couchot, [*Indecomposable modules and Gelfand rings*](https://arxiv.org/pdf/math/0510068v2), arXiv:math/0510068v2 (2007), §1, Theorem 1.1, conditions (1) and (3), pp. 2–3; the topology is fixed on p. 1.
+- François Couchot, [*Indecomposable modules and Gelfand rings*](https://arxiv.org/pdf/math/0510068v2), *Communications in Algebra* **35** (2007), no. 1, 231–241, DOI `10.1080/00927870601041615`. Locators in arXiv:math/0510068v2: §1, Theorem 1.1, conditions (1) and (3), pp. 2–3; the topology is fixed on p. 1.
