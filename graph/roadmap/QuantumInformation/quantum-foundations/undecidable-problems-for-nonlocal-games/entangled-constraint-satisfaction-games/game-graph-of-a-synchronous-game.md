@@ -20,12 +20,14 @@ $$
 V(q,q';a,a')=0\ \text{or}\ V(q',q;a',a)=0.
 $$
 
-If $A$ is empty, the vertex set $Q\times A$ is empty.
-
 ## Depends on
 
 - [Two-prover one-round game and its value](../../../../TheoryOfComputation/pcp-and-inapproximability/two-prover-games-and-parallel-repetition/two-prover-one-round-game.md)
 - [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
