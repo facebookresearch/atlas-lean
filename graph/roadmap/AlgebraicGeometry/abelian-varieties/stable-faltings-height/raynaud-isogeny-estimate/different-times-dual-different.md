@@ -26,9 +26,10 @@ $\operatorname{Spec} \mathcal{O}$, so it suffices to prove it over a local field
 ## Depends on
 
 - [Different of an isogeny](different-of-an-isogeny.md)
-- [Dual abelian variety](../../dual-abelian-variety.md)
-- [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md)
-- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md)
+- [Dual abelian variety](../../dual-abelian-variety.md), for $A^\vee$, $B^\vee$ and the dual isogeny
+- [Extension of an isogeny to Néron models](extension-of-an-isogeny-to-neron-models.md), for $u$
+  and $u'$
+- [Abelian scheme](../../abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian varieties
 
 ## Proof depends on
 
