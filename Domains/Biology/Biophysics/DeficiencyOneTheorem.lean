@@ -8,10 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Domains.Biology.Dynamics.ComplexBalanced
 public import Domains.Biology.Dynamics.DeficiencyOne
-public import Domains.Biology.Dynamics.DeficiencyZero.RankIdentities
-public import Mathlib.Logic.Relation
 
 /-!
 # Feinberg's deficiency-one theorem: uniqueness
@@ -48,11 +45,17 @@ then forces `e / v`, and hence `u / v`, to be constant on `C`. So `log x - log y
 to the stoichiometric subspace of every linkage class, hence to the stoichiometric subspace, and
 Birch's theorem (`eq_of_sub_mem_log_orthogonal`) gives `x = y`.
 
+The decoupling, the dimension bound and the second salt theorem are the steps of Deshpande and
+Müller's proof of their Theorem 18 (Fact 17, Lemma 19 and Lemma 20 there). The constant sign of
+kernel vectors, the superlevel-set form of the second salt theorem with its proof, and the
+summation by parts with the appeal to Birch's theorem, which replace their Corollary 15, are
+derived here.
+
 ## References
 
 * M. Feinberg, "Chemical reaction network structure and the stability of complex isothermal
   reactors — I. The deficiency zero and deficiency one theorems", Chem. Eng. Sci. 42 (1987)
-  2229–2268, Section 6.2, Theorem 6.2.1.
+  2229–2268, Section 6.2, Theorem 6.2.1 (not read; unverified).
 * M. D. Johnston, "A linear programming approach to dynamical equivalence, linear conjugacy, and
   the Deficiency One Theorem", J. Math. Chem. 54 (2016) 1612–1631, Section 2.4, Theorem 2.2
   (arXiv:1602.08396v2).
