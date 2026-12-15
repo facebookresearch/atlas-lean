@@ -4,23 +4,23 @@ For a power basis of a finite separable field extension, the discriminant can be
 
 ## From traces to a determinant
 
-- [The trace matrix of an indexed family](trace-matrix.md)
-- [The matrix of a family evaluated by algebra maps](matrix-of-algebra-maps.md)
-- [The trace matrix as a product of an embedding matrix and its transpose](trace-matrix-from-embeddings.md)
-- [The discriminant of a family as the square of an embedding determinant](discriminant-from-embeddings.md)
+- [The trace matrix of an indexed family](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Basic.lean#L338 "Algebra.traceMatrix")
+- [The matrix of a family evaluated by algebra maps](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Basic.lean#L405 "Algebra.embeddingsMatrix")
+- [The trace matrix as a product of an embedding matrix and its transpose](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Basic.lean#L437 "Algebra.traceMatrix_eq_embeddingsMatrix_mul_trans")
+- [The discriminant of a family as the square of an embedding determinant](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Discriminant.lean#L144 "Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two")
 
 ## For a power basis
 
-- [Evaluating a power basis gives a transposed Vandermonde matrix](vandermonde-matrix.md)
-- [The discriminant of a power basis from differences of conjugates](product-of-conjugate-differences.md)
-- [The discriminant of a power basis as a signed norm](norm-of-the-derivative.md)
+- [Evaluating a power basis gives a transposed Vandermonde matrix](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Trace/Basic.lean#L424 "Algebra.embeddingsMatrixReindex_eq_vandermonde")
+- [The discriminant of a power basis from differences of conjugates](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Discriminant.lean#L151 "Algebra.discr_powerBasis_eq_prod")
+- [The discriminant of a power basis as a signed norm](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Discriminant.lean#L198 "Algebra.discr_powerBasis_eq_norm")
 
 ## Related reading
 
 - [Discriminants under a change of basis](../../discriminant-change-of-basis.md)
 - [Discriminant and nondegeneracy of the trace form](../../tale-algebras-and-the-trace-form/discr-ne-zero-iff-trace-form-nondegenera.md)
-- [Trace as a sum over the embeddings of a separable extension](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-sum-of-embeddings.md)
-- [Norm as a product over the embeddings of a separable extension](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/norm-product-of-embeddings.md)
+- [Trace as a sum over the embeddings of a separable extension](../trace-sum-of-embeddings.md)
+- [Norm as a product over the embeddings of a separable extension](../norm-product-of-embeddings.md)
 
 ## Sources
 
