@@ -25,6 +25,7 @@ import Mathlib.LinearAlgebra.Projection
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 import Mathlib.Topology.Homeomorph.Lemmas
 import Mathlib.Tactic
+import MathlibExt.Analysis.Convex.LinearProgrammingDuality
 
 /-!
 # Flux parametrization of the disguised toric locus
@@ -63,7 +64,7 @@ and the locus is contractible and a topological manifold with boundary of dimens
 * The flux cone is the closed convex cone of fluxes realizable by nonnegative balanced fluxes on
   pairs of vertices of `G`, cut by the open orthant. A vertex of a realization outside `G` is
   eliminated by rerouting the flux through it, and finitely generated cones are closed by conic
-  Carathéodory.
+  Carathéodory (`PointedCone.isClosed_hull_finset`).
 * An open subset of a closed convex set with an interior point is a manifold with boundary:
   charts at interior points, and radial charts built from the gauge at boundary points.
 
@@ -1469,97 +1470,6 @@ private theorem realizable_of_mem_fluxCone {n : ℕ} {G : EGraph n} {β : G.Edge
 
 /-! ### Finitely generated cones are closed -/
 
-/-- Conic Carathéodory: a nonnegative combination of finitely many vectors is a nonnegative
-combination of a linearly independent subfamily. -/
-private theorem exists_linearIndependent_nonneg {ι Z : Type*} [Fintype ι]
-    [AddCommGroup Z] [Module ℝ Z] (v : ι → Z) (N : ℕ) :
-    ∀ c : ι → ℝ, (Finset.univ.filter fun i => c i ≠ 0).card ≤ N → (∀ i, 0 ≤ c i) →
-      ∃ s : Finset ι, LinearIndependent ℝ (fun i : s => v i) ∧
-        ∃ d : s → ℝ, (∀ i, 0 ≤ d i) ∧ ∑ i, c i • v i = ∑ i, d i • v i := by
-  classical
-  induction N with
-  | zero =>
-    intro c hc _
-    have hc0 : ∀ i, c i = 0 := by
-      intro i
-      by_contra h
-      have hi : i ∈ Finset.univ.filter fun i => c i ≠ 0 :=
-        Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩
-      have := Finset.card_pos.2 ⟨i, hi⟩
-      omega
-    refine ⟨∅, linearIndependent_empty_type, fun _ => 0, fun _ => le_rfl, ?_⟩
-    simp [hc0]
-  | succ N ih =>
-    intro c hc hc0
-    set s := Finset.univ.filter fun i => c i ≠ 0 with hs
-    have hsum_s : ∀ f : ι → Z, (∀ i, c i = 0 → f i = 0) → ∑ i, f i = ∑ i : s, f i := by
-      intro f hf
-      rw [Finset.sum_coe_sort s f]
-      refine (Finset.sum_subset (Finset.subset_univ s) fun i _ hi => hf i ?_).symm
-      by_contra h
-      exact hi (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
-    by_cases hli : LinearIndependent ℝ (fun i : s => v i)
-    · refine ⟨s, hli, fun i => c i, fun i => hc0 i, ?_⟩
-      exact hsum_s (fun i => c i • v i) fun i hi => by rw [hi, zero_smul]
-    · obtain ⟨g, hg, i₀, hi₀⟩ := Fintype.not_linearIndependent_iff.1 hli
-      obtain ⟨g', hg', i₁, hi₁⟩ : ∃ g' : s → ℝ, ∑ i, g' i • v i = 0 ∧ ∃ i, 0 < g' i := by
-        rcases lt_or_gt_of_ne hi₀ with h | h
-        · refine ⟨fun i => -g i, ?_, i₀, neg_pos.2 h⟩
-          simp only [neg_smul, Finset.sum_neg_distrib, hg, neg_zero]
-        · exact ⟨g, hg, i₀, h⟩
-      set G' : ι → ℝ := fun i => if h : i ∈ s then g' ⟨i, h⟩ else 0 with hG'
-      have hG'v : ∑ i, G' i • v i = 0 := by
-        rw [hsum_s (fun i => G' i • v i) fun i hi => by
-          have : i ∉ s := fun h => (Finset.mem_filter.1 h).2 hi
-          simp [hG', this]]
-        rw [← hg']
-        exact Finset.sum_congr rfl fun i _ => by simp [hG', i.2]
-      have hG's : ∀ i, G' i ≠ 0 → i ∈ s := fun i hi => by
-        by_contra h
-        exact hi (by simp [hG', h])
-      set P := Finset.univ.filter fun i => 0 < G' i with hP
-      have hPne : P.Nonempty :=
-        ⟨i₁.1, Finset.mem_filter.2 ⟨Finset.mem_univ _, by simpa [hG', i₁.2] using hi₁⟩⟩
-      obtain ⟨i₂, hi₂P, hmin⟩ := P.exists_min_image (fun i => c i / G' i) hPne
-      have hi₂ : 0 < G' i₂ := (Finset.mem_filter.1 hi₂P).2
-      set t := c i₂ / G' i₂ with ht
-      have ht0 : 0 ≤ t := div_nonneg (hc0 i₂) hi₂.le
-      set c' : ι → ℝ := fun i => c i - t * G' i with hc'
-      have hc'0 : ∀ i, 0 ≤ c' i := by
-        intro i
-        simp only [hc']
-        by_cases hpos : 0 < G' i
-        · have := hmin i (Finset.mem_filter.2 ⟨Finset.mem_univ _, hpos⟩)
-          rw [le_div_iff₀ hpos] at this
-          linarith
-        · have : t * G' i ≤ 0 := mul_nonpos_of_nonneg_of_nonpos ht0 (not_lt.1 hpos)
-          linarith [hc0 i]
-      have hc'i₂ : c' i₂ = 0 := by
-        simp only [hc', ht]
-        rw [div_mul_cancel₀ _ hi₂.ne', sub_self]
-      have hsupp : (Finset.univ.filter fun i => c' i ≠ 0) ⊆ s.erase i₂ := by
-        intro i hi
-        have hi' := (Finset.mem_filter.1 hi).2
-        refine Finset.mem_erase.2 ⟨fun h => hi' (h ▸ hc'i₂), ?_⟩
-        by_contra hni
-        have hc0i : c i = 0 := by
-          by_contra h
-          exact hni (Finset.mem_filter.2 ⟨Finset.mem_univ _, h⟩)
-        have hG0 : G' i = 0 := by
-          by_contra h
-          exact hni (hG's i h)
-        exact hi' (by simp [hc', hc0i, hG0])
-      have hcard : (Finset.univ.filter fun i => c' i ≠ 0).card ≤ N := by
-        have h1 := Finset.card_le_card hsupp
-        have h2 := Finset.card_erase_of_mem (hG's i₂ hi₂.ne')
-        omega
-      obtain ⟨s', hs', d, hd, hsum⟩ := ih c' hcard hc'0
-      refine ⟨s', hs', d, hd, ?_⟩
-      rw [← hsum]
-      have : ∑ i, c' i • v i = ∑ i, c i • v i - t • ∑ i, G' i • v i := by
-        simp only [hc', sub_smul, Finset.sum_sub_distrib, Finset.smul_sum, smul_smul]
-      rw [this, hG'v, smul_zero, sub_zero]
-
 /-- The nonnegative combinations of finitely many vectors of a real normed space form a closed
 set. -/
 private theorem isClosed_nonneg_combinations {ι Z : Type*} [Fintype ι] [NormedAddCommGroup Z]
@@ -1567,32 +1477,17 @@ private theorem isClosed_nonneg_combinations {ι Z : Type*} [Fintype ι] [Normed
     IsClosed {z | ∃ c : ι → ℝ, (∀ i, 0 ≤ c i) ∧ ∑ i, c i • v i = z} := by
   classical
   have key : {z | ∃ c : ι → ℝ, (∀ i, 0 ≤ c i) ∧ ∑ i, c i • v i = z} =
-      ⋃ s : {s : Finset ι // LinearIndependent ℝ (fun i : s => v i)},
-        Fintype.linearCombination ℝ (fun i : s.1 => v i) '' {d | ∀ i, 0 ≤ d i} := by
+      (PointedCone.hull ℝ (↑(Finset.univ.image v) : Set Z) : Set Z) := by
     ext z
-    simp only [Set.mem_ofPred_eq, Set.mem_iUnion, Set.mem_image]
+    rw [SetLike.mem_coe, Finset.coe_image, Finset.coe_univ, Set.image_univ,
+      Submodule.mem_span_range_iff_exists_fun, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨c, hc, rfl⟩
-      obtain ⟨s, hs, d, hd, hsum⟩ := exists_linearIndependent_nonneg v _ c le_rfl hc
-      exact ⟨⟨s, hs⟩, d, hd, by rw [Fintype.linearCombination_apply, hsum]⟩
-    · rintro ⟨⟨s, hs⟩, d, hd, rfl⟩
-      refine ⟨fun i => if h : i ∈ s then d ⟨i, h⟩ else 0, fun i => ?_, ?_⟩
-      · dsimp only
-        split_ifs
-        exacts [hd _, le_rfl]
-      · rw [Fintype.linearCombination_apply]
-        rw [← Finset.sum_subset (Finset.subset_univ s) (fun i _ hi => by simp [hi]),
-          ← Finset.sum_coe_sort s]
-        exact Finset.sum_congr rfl fun i _ => by simp [i.2]
+      exact ⟨fun i => ⟨c i, hc i⟩, rfl⟩
+    · rintro ⟨c, rfl⟩
+      exact ⟨fun i => c i, fun i => (c i).2, rfl⟩
   rw [key]
-  refine isClosed_iUnion_of_finite fun s => ?_
-  have hemb := LinearMap.isClosedEmbedding_of_injective
-    (f := Fintype.linearCombination ℝ (fun i : s.1 => v i))
-    (LinearMap.ker_eq_bot.2 s.2.fintypeLinearCombination_injective)
-  have hcl : IsClosed {d : s.1 → ℝ | ∀ i, 0 ≤ d i} := by
-    simp only [Set.ofPred_forall]
-    exact isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)
-  exact hemb.isClosedMap _ hcl
+  exact PointedCone.isClosed_hull_finset _
 
 private theorem isClosed_realizable {n : ℕ} (G : EGraph n) : IsClosed (realizable G) := by
   classical
