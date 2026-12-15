@@ -83,7 +83,7 @@ lemma fmu_moInd_eq_indicator (T : Finset E) (ω : ConfigSpace E) :
   · rw [Set.indicator_of_notMem h]; simp only [Set.mem_ofPred_eq, not_forall] at h
     obtain ⟨e, he, hee⟩ := h; apply Finset.prod_eq_zero he; rw [ite_eq_right (by simpa using hee)]
 
-lemma fmu_multiOpen_measurable (T : Finset E) :
+lemma fmu_multiOpen_measurable [Countable E] (T : Finset E) :
     MeasurableSet (fmu_multiOpen T) := by
   have : fmu_multiOpen T = ⋂ e ∈ T, {ω : ConfigSpace E | ω e = true} := by
     ext ω; simp only [fmu_multiOpen, Set.mem_ofPred_eq, Set.mem_iInter]
@@ -117,7 +117,7 @@ lemma fmu_moInd_comp_shift (g : G) (T : Finset E) (ω : ConfigSpace E) :
   exact (Set.indicator_comp_right (s := fmu_multiOpen T)
     (f := (shift g : ConfigSpace E → ConfigSpace E)) (g := fun _ => (1 : ℝ)) (x := ω)).symm
 
-lemma fmu_moInd_mul_shift_eq (g : G) (T T' : Finset E) :
+lemma fmu_moInd_mul_shift_eq [Countable E] (g : G) (T T' : Finset E) :
     (fun ω => fmu_moInd T ω * fmu_moInd T' (shift g ω))
       = (fmu_multiOpen T ∩ (shift g : ConfigSpace E → ConfigSpace E) ⁻¹' fmu_multiOpen T').indicator
           (fun _ => (1 : ℝ)) := by
@@ -125,20 +125,19 @@ lemma fmu_moInd_mul_shift_eq (g : G) (T T' : Finset E) :
 
 variable {μ : Measure (ConfigSpace E)} [IsProbabilityMeasure μ]
 
-lemma fmu_integrable_moInd (T : Finset E) : Integrable (fmu_moInd T) μ := by
+lemma fmu_integrable_moInd [Countable E] (T : Finset E) : Integrable (fmu_moInd T) μ := by
   have : fmu_moInd T = (fmu_multiOpen T).indicator (fun _ => (1 : ℝ)) := by
     funext ω; exact fmu_moInd_eq_indicator T ω
   rw [this]; exact (MeasureTheory.integrable_const (1 : ℝ)).indicator (fmu_multiOpen_measurable T)
 
-lemma fmu_integrable_moInd_mul_shift (g : G) (T T' : Finset E) :
+lemma fmu_integrable_moInd_mul_shift [Countable E] (g : G) (T T' : Finset E) :
     Integrable (fun ω => fmu_moInd T ω * fmu_moInd T' (shift g ω)) μ := by
   rw [fmu_moInd_mul_shift_eq g T T']
   exact (MeasureTheory.integrable_const (1 : ℝ)).indicator
     ((fmu_multiOpen_measurable T).inter
       ((fmu_multiOpen_measurable T').preimage (measurable_shift g)))
 
-omit [IsProbabilityMeasure μ] in
-lemma fmu_integral_moInd (T : Finset E) :
+lemma fmu_integral_moInd [Countable E] (T : Finset E) :
     (∫ ω, fmu_moInd T ω ∂μ) = μ.real (fmu_multiOpen T) := by
   simp_rw [fmu_moInd_eq_indicator]
   rw [MeasureTheory.integral_indicator_const (1 : ℝ) (fmu_multiOpen_measurable T)]; simp
@@ -476,7 +475,6 @@ lemma fmu_pair_fkg_lower [Countable E] {μ : Measure (ConfigSpace E)}
   rwa [fmc_real_preimage_shift hμ g (fmu_multiOpen_measurable T')] at hfkg
 
 lemma fmu_pairMixing_of_upperDecay [Countable E] {μ : Measure (ConfigSpace E)}
-    [IsProbabilityMeasure μ]
     (hμ : IsTranslationInvariant (G := G) μ)
     (hPA : ∀ {A B : Set (ConfigSpace E)}, IsIncreasing A → IsIncreasing B →
       MeasurableSet A → MeasurableSet B → μ.real A * μ.real B ≤ μ.real (A ∩ B))
@@ -491,7 +489,7 @@ lemma fmu_pairMixing_of_upperDecay [Countable E] {μ : Measure (ConfigSpace E)}
   rw [abs_of_nonneg (by linarith)]
   linarith
 
-lemma fmu_upperDecay_dirac [Countable E] [MeasurableSingletonClass (ConfigSpace E)] :
+lemma fmu_upperDecay_dirac [Countable E] :
     fmu_UpperDecay (G := G) (Measure.dirac (fun _ : E => true)) := by
   intro P δ hδ
   obtain ⟨g, hg⟩ := fmu_pairMixing_dirac (G := G) (E := E) P δ hδ
