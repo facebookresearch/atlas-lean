@@ -56,9 +56,8 @@ The proof: $P(|D|)$ has at most $v_2(h(D)) \le k$ elements by genus theory
 $\vartheta(|D|) \ge \mathrm{tableBound}(k) > 0$ (`tableBound_le_prod_factor`), and
 $\log |D| \ge 0$.
 
-Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
-Bourbaki exp. 631, Astérisque 121–122 (1985), 309–323, Théorème 1 (p. 310) and the deduction on
-pp. 310–311. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (Théorème 1
+(p. 310) and the deduction on pp. 310–311)][oesterle1985nombres]. -/
 theorem log_le_of_padicValNat_le {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     {C : ℝ}
@@ -93,9 +92,9 @@ $$\log |D| \le \mathrm{tableBound}(k)^{-1}\, C\, h(D).$$
 For $k = 0, 1, 2, 3$ the constants are $1, 4, 12, 36$
 (`MetaMathlibExt.oesterle_log_le_of_class_number_mod`), and $6 \cdot 2^k$ for $k \ge 4$.
 
-Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
-Bourbaki exp. 631, Astérisque 121–122 (1985), 309–323, pp. 310–311, which lists the cases
-$k \le 3$ and ends with « etc... ». -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*
+(pp. 310–311)][oesterle1985nombres], which lists the cases $k \le 3$ and indicates that the
+pattern continues. -/
 theorem log_le_of_mod_two_pow {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     {C : ℝ}
@@ -132,9 +131,8 @@ The proof: by genus theory $P(|D|)$ has at most $v_2(h(D))$ elements, and the fa
 $\vartheta$ are $\tfrac13, \tfrac14, \tfrac13, \tfrac38$ at $p = 2, 3, 5, 7$ and at least
 $\tfrac12$ at every other prime (`OesterleTwoAdic.log_le_of_mod_two_pow`).
 
-Source: Joseph Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire
-Bourbaki exp. 631, Astérisque 121–122 (1985), 309–323, Théorème 1 (p. 310) and the four
-implications on pp. 310–311. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (Théorème 1
+(p. 310) and the four implications on pp. 310–311)][oesterle1985nombres]. -/
 theorem oesterle_log_le_of_class_number_mod {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D)
     {C : ℝ}

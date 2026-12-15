@@ -32,9 +32,9 @@ so Mathlib's finite Euler product
 
 ## Source
 
-J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, the notation `A ≪ B` (§3, p. 314) and the proof of
-Lemme 1 of §3.5 (p. 318), "(cf. 1.4)".
+[J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (the notation `A ≪ B` (§3,
+p. 314) and the proof of Lemme 1 of §3.5 (p. 318))][oesterle1985nombres], where the source refers
+to §1.4 for the domination of the split-prime Euler factors.
 -/
 
 @[expose] public section
@@ -146,9 +146,9 @@ Here `ν_D` is `MetaMathlibExt.AbsMoebiusKronecker.nu D`, whose L-series is the 
 `ζ_K = ζ · L(s, χ_D)` makes the right side `ζ_K(s)/ζ(2s)` (Oesterlé's (1.3.2), stated there for
 imaginary `K`); that identification is not part of this statement.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, the notation `A ≪ B` (§3, p. 314) and, for two
-split primes, the proof of Lemme 1 of §3.5 (p. 318), "(cf. 1.4)". -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (the notation
+`A ≪ B` (§3, p. 314) and, for two split primes, the proof of Lemme 1 of §3.5
+(p. 318))][oesterle1985nombres], where the source refers to §1.4 for this domination. -/
 theorem splitPrime_eulerFactors_le_absMoebius_mul_kroneckerSym {D : ℤ}
     (hD : IsFundamentalDiscriminant D) {S : Finset ℕ}
     (hS : ∀ p ∈ S, p.Prime ∧ kroneckerSym D p = 1) :

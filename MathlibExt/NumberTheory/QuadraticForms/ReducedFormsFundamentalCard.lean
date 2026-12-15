@@ -31,9 +31,8 @@ fundamental discriminant `D < 0`, the set of Gauss-reduced integral forms `ax² 
 is primitive (`BinaryQuadraticForm.gcd_eq_one_of_isFundamentalDiscriminant`), and the primitive
 reduced forms of discriminant `D` number `h(D)` (`MetaMathlibExt.card_primitiveReducedForms`).
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki
-exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312), the cardinality of
-`Q_d^{réd}`. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], the cardinality of `Q_d^{réd}`. -/
 theorem card_reducedFormsOfDiscriminant_of_isFundamental {D : ℤ}
     (hD : ImaginaryQuadraticDiscriminant.IsFundamentalImaginaryQuadraticDiscriminant D) :
     (reducedFormsOfDiscriminant D).card = gaussClassNumber D := by

@@ -28,8 +28,8 @@ a fundamental discriminant and $d \ne 4$), and the lower bound $q(m, n) \ge c$ f
 $m, n$ with $n \ne 0$. Consequently the number of pairs $(m, n) \in \mathbb{Z} \times
 \mathbb{Z}_{\ge 1}$ with $q(m, n) \le t$ is $0$ for $t < c$, and so for $t < \sqrt d / 2$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312).
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres].
 -/
 
 @[expose] public section
@@ -78,9 +78,8 @@ Let $ax^2 + bxy + cy^2$ be Gauss reduced: $a > 0$, $b^2 - 4ac < 0$, $|b| \le a \
 $b \ge 0$ whenever $|b| = a$ or $a = c$. Put $d = 4ac - b^2 > 0$. Then
 $$a \le \sqrt{d/3}, \qquad \frac{\sqrt d}{2} \le c \le \frac{d}{3a}.$$
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312): "Pour une telle
-forme, on a $a \le \sqrt{d/3}$, $\frac{d}{3a} \ge c \ge \frac{\sqrt d}{2}$". -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], which states these bounds for a reduced form. -/
 theorem IsGaussReduced.coefficient_bounds (h : IsGaussReduced a b c) :
     (0 : ℝ) < ((4 * a * c - b ^ 2 : ℤ) : ℝ) ∧
       (a : ℝ) ≤ √(((4 * a * c - b ^ 2 : ℤ) : ℝ) / 3) ∧
@@ -111,10 +110,9 @@ theorem IsGaussReduced.coefficient_bounds (h : IsGaussReduced a b c) :
 /-- **Strict coefficient bound.** For a Gauss-reduced form $ax^2 + bxy + cy^2$ with
 $d = 4ac - b^2$ not of the form $4k^2$ with $k$ an integer, $c > \sqrt d / 2$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312), "(et même
-$c > \frac{\sqrt d}{2}$ si $d \ne 4$)", stated there for $-d$ the discriminant of an imaginary
-quadratic field. -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], which adds the strict bound $c > \frac{\sqrt d}{2}$ for
+$d \ne 4$, stated there for $-d$ the discriminant of an imaginary quadratic field. -/
 theorem IsGaussReduced.sqrt_discr_div_two_lt (h : IsGaussReduced a b c)
     (hd : ¬ ∃ k : ℤ, 4 * a * c - b ^ 2 = 4 * k ^ 2) :
     √((4 * a * c - b ^ 2 : ℤ) : ℝ) / 2 < c := by
@@ -143,9 +141,9 @@ $ax^2 + bxy + cy^2$ such that $-d = b^2 - 4ac$ is a fundamental discriminant and
 $c > \sqrt d / 2$. Indeed a fundamental discriminant $-4k^2$ is $4m$ with $m = -k^2$ squarefree,
 so $k^2 = 1$ and $d = 4$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312), "(et même
-$c > \frac{\sqrt d}{2}$ si $d \ne 4$)". -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], which adds the strict bound $c > \frac{\sqrt d}{2}$ for
+$d \ne 4$. -/
 theorem IsGaussReduced.sqrt_discr_div_two_lt_of_isFundamentalDiscriminant
     (h : IsGaussReduced a b c) (hD : MetaMathlibExt.IsFundamentalDiscriminant (b ^ 2 - 4 * a * c))
     (hd4 : 4 * a * c - b ^ 2 ≠ 4) :
@@ -162,10 +160,9 @@ theorem IsGaussReduced.sqrt_discr_div_two_lt_of_isFundamentalDiscriminant
 Gauss-reduced form with integer coefficients. Then $q(m, n) \ge c$ for all integers $m, n$ with
 $n \ne 0$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312), where it underlies
-"Le nombre $N_q(t)$ des couples $(m,n) \in \mathbb{Z} \times \mathbb{N}^*$ tels que
-$q(m,n) \le t$ est nul pour $t < c$". -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], where it underlies the statement that the number $N_q(t)$ of
+pairs $(m,n) \in \mathbb{Z} \times \mathbb{N}^*$ with $q(m,n) \le t$ is zero for $t < c$. -/
 theorem IsGaussReduced.le_eval_of_ne_zero (h : IsGaussReduced a b c) {m n : ℤ} (hn : n ≠ 0) :
     c ≤ a * m ^ 2 + b * m * n + c * n ^ 2 := by
   have ha := h.pos
@@ -206,10 +203,8 @@ $q(x, y) = ax^2 + bxy + cy^2$, the set of pairs
 $(m, n) \in \mathbb{Z} \times \mathbb{Z}_{\ge 1}$ with $q(m, n) \le t$ is empty for every real
 $t < c$; so its cardinality $N_q(t)$ is $0$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312): "Le nombre $N_q(t)$
-des couples $(m,n) \in \mathbb{Z} \times \mathbb{N}^*$ tels que $q(m,n) \le t$ est nul pour
-$t < c$". -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], which states that this number $N_q(t)$ is zero for $t < c$. -/
 theorem IsGaussReduced.setOf_eval_le_eq_empty (h : IsGaussReduced a b c) {t : ℝ}
     (ht : t < c) :
     {p : ℤ × ℤ | 1 ≤ p.2 ∧ ((a * p.1 ^ 2 + b * p.1 * p.2 + c * p.2 ^ 2 : ℤ) : ℝ) ≤ t} =
@@ -227,10 +222,9 @@ $d = 4ac - b^2$. Then $q(m, n) \ge c$ for all integers $m, n$ with $n \ne 0$. Co
 number $N_q(t)$ of pairs $(m, n) \in \mathbb{Z} \times \mathbb{Z}_{\ge 1}$ with $q(m, n) \le t$ is
 $0$ for every real $t < c$, and in particular for every $t < \sqrt d / 2$.
 
-Source: J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires*, Séminaire Bourbaki,
-vol. 1983/84, exposé 631, Astérisque 121–122 (1985), 309–323, §1.3 (p. 312): "Le nombre $N_q(t)$
-des couples $(m,n) \in \mathbb{Z} \times \mathbb{N}^*$ tels que $q(m,n) \le t$ est nul pour
-$t < c$ (et a fortiori pour $t < \frac{\sqrt d}{2}$)". -/
+Source: [J. Oesterlé, *Nombres de classes des corps quadratiques imaginaires* (§1.3
+(p. 312))][oesterle1985nombres], which states that $N_q(t)$ is zero for $t < c$, hence for
+$t < \frac{\sqrt d}{2}$. -/
 theorem IsGaussReduced.values_off_axis (h : IsGaussReduced a b c) :
     (∀ m n : ℤ, n ≠ 0 → c ≤ a * m ^ 2 + b * m * n + c * n ^ 2) ∧
       (∀ t : ℝ, t < c →

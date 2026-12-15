@@ -94,9 +94,9 @@ $$\hat\mu(s) = \int_{(0, \infty)} t^{-s} \, d\mu(t)
 Here `n ≥ 1` is written `k + 1` for `k : ℕ`, and the measures are written as in
 `MetaMathlibExt.lintegral_reducedForm_values_le`.
 
-Source: recomputed; Oesterlé states the transforms in his first example, J. Oesterlé, *Nombres de
-classes des corps quadratiques imaginaires*, Séminaire Bourbaki exposé 631, Astérisque 121–122
-(1985), 309–323, §3.3, Exemples 1) (p. 316). -/
+Source: recomputed; Oesterlé states the transforms in his first example, [J. Oesterlé, *Nombres
+de classes des corps quadratiques imaginaires* (§3.3, Exemples 1)
+(p. 316))][oesterle1985nombres]. -/
 theorem reducedForm_measures_transforms {a b c : ℤ} (ha : 0 < a) (hba : |b| ≤ a) (hac : a ≤ c) :
     (∀ σ : ℝ, 1 < σ →
       IntegrableOn (fun t : ℝ => t ^ (-σ)) (Ioi 0) (Measure.sum fun p : ℕ × ℤ =>
