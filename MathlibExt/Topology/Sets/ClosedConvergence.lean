@@ -13,21 +13,23 @@ public import Mathlib.Topology.Compactness.Compact
 /-!
 # The topology of closed convergence
 
-`closedConvergenceTopology Y` is the topology of closed convergence on the subsets of a
-topological space `Y`, given by its usual subbasis.
+`closedConvergenceTopology Y` is a topology of closed convergence on the subsets of a
+topological space `Y`, given by the subbasis of the sets missing a compact set and the sets
+meeting an open set.
 -/
 
 @[expose] public section
 
 namespace MathlibExt.Topology
 
-/-- The topology of closed convergence on subsets of a space `Y`, given by its subbasis: the sets
-`{F | F ∩ K = ∅}` for compact `K ⊆ Y` and `{F | F ∩ U ≠ ∅}` for open `U ⊆ Y`. On the closed
-subsets of a locally compact space this is the usual topology of closed convergence.
+/-- The topology of closed convergence on subsets of a space `Y`, given by the subbasis of the
+sets `{F | F ∩ K = ∅}` for compact `K ⊆ Y` and `{F | F ∩ U ≠ ∅}` for open `U ⊆ Y`. Noguchi and
+Zame use the topology of closed convergence of subsets of a locally compact space "in its usual
+meaning" and print no definition of it; this subbasis is the definition taken here.
 
 Source: M. Noguchi and W. R. Zame, "Competitive markets with externalities", Theoretical
-Economics 1 (2006), 143–166, Section 3, pp. 148–149 (closed convergence in a locally compact
-space). -/
+Economics 1 (2006), 143–166, Section 3, p. 149 ("Since the latter space is locally compact,
+closed convergence has its usual meaning"). -/
 def closedConvergenceTopology (Y : Type*) [TopologicalSpace Y] : TopologicalSpace (Set Y) :=
   TopologicalSpace.generateFrom
     ({S | ∃ K : Set Y, IsCompact K ∧ S = {F | Disjoint F K}} ∪
