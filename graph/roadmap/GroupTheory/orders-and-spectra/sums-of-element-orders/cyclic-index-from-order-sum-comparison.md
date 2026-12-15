@@ -27,7 +27,7 @@ $$
 
 ## Expansion
 
-Supply the proof of Lemma 2.1 of Baniasad Azad and Khosravi's earlier paper. Include the case $n=1$, where the prime factorization is empty.
+Prove that if $\rho(G)>\frac{r}{s}$ then there exists $x\in G$ with $[G:\langle x\rangle]<\frac{s}{r}\prod_{i=1}^{k}\frac{p_i+1}{p_i}$, including $n=1$ with empty product (Baniasad Azad and Khosravi's earlier paper, Lemma 2.1).
 
 ## Sources
 

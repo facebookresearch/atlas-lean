@@ -27,7 +27,7 @@ then at least one of the following holds:
 
 ## Expansion
 
-Supply the proof of Herzog–Longobardi–Maj, Proposition 2.5.
+Prove that if $[G:\langle x\rangle]<2p$ then $G$ has a normal cyclic Sylow $p$-subgroup or $G$ is solvable with $\langle x\rangle$ maximal of index $p$ or $p+1$ (Herzog–Longobardi–Maj, Proposition 2.5).
 
 Define maximal subgroups of a group.
 
