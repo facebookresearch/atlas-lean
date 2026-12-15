@@ -25,4 +25,4 @@ The missing input is the weight-zero Rota–Baxter identity for this particular 
 
 ## Sources
 
-- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), arXiv:2208.07697v1, §2, p. 3, the integral operator and the differential Rota–Baxter structure following (1); §2.1, proof of Proposition 2.1(d), p. 4, uses the weight-zero integration identity.
+- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), *Colloquium Mathematicum* **178** (2025), no. 2, 131–155, DOI `10.4064/cm9423-2-2025`. Locators in arXiv:2208.07697v1: §2, p. 3, the integral operator and the differential Rota–Baxter structure following (1); §2.1, proof of Proposition 2.1(d), p. 4, uses the weight-zero integration identity.

@@ -26,4 +26,4 @@ The cited induction also uses how the integral advances the nonzero coordinate, 
 
 ## Sources
 
-- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), arXiv:2208.07697v1, §2, equation (2), p. 3, and Proposition 2.1(d), equation (6), p. 4.
+- S. Zheng, [*Interlacing, integrals of Hurwitz series and differential equations*](https://arxiv.org/pdf/2208.07697v1), *Colloquium Mathematicum* **178** (2025), no. 2, 131–155, DOI `10.4064/cm9423-2-2025`. Locators in arXiv:2208.07697v1: §2, equation (2), p. 3, and Proposition 2.1(d), equation (6), p. 4.
