@@ -149,42 +149,42 @@ open MathlibExt.Analysis.SobolevMorreyWanted.Analysis.SobolevMorreyProblem (part
 variable {d : ℕ} {Ω : Set (E d)}
 
 /-- The Hilbert space `[H¹₀(Ω)]ᵈ`: `d` copies of `H¹₀(Ω)` with the Euclidean product norm. -/
-def DispH (hΩ : IsOpen Ω) : Type := PiLp 2 fun _ : Fin d => H10 hΩ
+private def DispH (hΩ : IsOpen Ω) : Type := PiLp 2 fun _ : Fin d => H10 hΩ
 
 namespace DispH
 
-noncomputable instance (hΩ : IsOpen Ω) : NormedAddCommGroup (DispH hΩ) :=
+private noncomputable instance (hΩ : IsOpen Ω) : NormedAddCommGroup (DispH hΩ) :=
   inferInstanceAs (NormedAddCommGroup (PiLp 2 fun _ : Fin d => H10 hΩ))
 
-noncomputable instance (hΩ : IsOpen Ω) : InnerProductSpace ℝ (DispH hΩ) :=
+private noncomputable instance (hΩ : IsOpen Ω) : InnerProductSpace ℝ (DispH hΩ) :=
   inferInstanceAs (InnerProductSpace ℝ (PiLp 2 fun _ : Fin d => H10 hΩ))
 
-instance (hΩ : IsOpen Ω) : CompleteSpace (DispH hΩ) :=
+private instance (hΩ : IsOpen Ω) : CompleteSpace (DispH hΩ) :=
   inferInstanceAs (CompleteSpace (PiLp 2 fun _ : Fin d => H10 hΩ))
 
 /-- Read a point of `[H¹₀(Ω)]ᵈ` as a family of `H¹₀(Ω)` points. -/
-def ofLp (hΩ : IsOpen Ω) (V : DispH hΩ) : Fin d → H10 hΩ :=
+private def ofLp (hΩ : IsOpen Ω) (V : DispH hΩ) : Fin d → H10 hΩ :=
   WithLp.ofLp (show PiLp 2 fun _ : Fin d => H10 hΩ from V)
 
 /-- Read a family of `H¹₀(Ω)` points as a point of `[H¹₀(Ω)]ᵈ`. -/
-def toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : DispH hΩ :=
+private def toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : DispH hΩ :=
   show PiLp 2 fun _ : Fin d => H10 hΩ from WithLp.toLp 2 V
 
 @[simp]
-theorem ofLp_toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : ofLp hΩ (toLp hΩ V) = V := rfl
+private theorem ofLp_toLp (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : ofLp hΩ (toLp hΩ V) = V := rfl
 
 @[simp]
-theorem toLp_ofLp (hΩ : IsOpen Ω) (V : DispH hΩ) : toLp hΩ (ofLp hΩ V) = V := rfl
+private theorem toLp_ofLp (hΩ : IsOpen Ω) (V : DispH hΩ) : toLp hΩ (ofLp hΩ V) = V := rfl
 
 @[simp]
-theorem ofLp_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
+private theorem ofLp_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
     ofLp hΩ (V + W) = ofLp hΩ V + ofLp hΩ W := rfl
 
 @[simp]
-theorem ofLp_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
+private theorem ofLp_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
     ofLp hΩ (c • V) = c • ofLp hΩ V := rfl
 
-theorem norm_eq (hΩ : IsOpen Ω) (V : DispH hΩ) :
+private theorem norm_eq (hΩ : IsOpen Ω) (V : DispH hΩ) :
     ‖V‖ = ‖(WithLp.toLp 2 (ofLp hΩ V) : PiLp 2 fun _ : Fin d => H10 hΩ)‖ := rfl
 
 set_option synthInstance.maxHeartbeats 400000 in
@@ -193,22 +193,22 @@ set_option synthInstance.maxHeartbeats 400000 in
 -- the instances on `DispH` above cache the result for everything that follows.
 /-- Reading a point of `[H¹₀(Ω)]ᵈ` as a point of the `L²` product, as a continuous linear
 equivalence; the two are the same type. -/
-noncomputable def equivPiLp (hΩ : IsOpen Ω) :
+private noncomputable def equivPiLp (hΩ : IsOpen Ω) :
     DispH hΩ ≃L[ℝ] PiLp 2 fun _ : Fin d => H10 hΩ :=
   ContinuousLinearEquiv.refl ℝ (DispH hΩ)
 
 /-- The `i`th component of a point of `[H¹₀(Ω)]ᵈ`, as a continuous linear map. -/
-noncomputable def proj (hΩ : IsOpen Ω) (i : Fin d) : DispH hΩ →L[ℝ] H10 hΩ :=
+private noncomputable def proj (hΩ : IsOpen Ω) (i : Fin d) : DispH hΩ →L[ℝ] H10 hΩ :=
   (PiLp.proj 2 (fun _ : Fin d => H10 hΩ) i).comp (equivPiLp hΩ).toContinuousLinearMap
 
 @[simp]
-theorem proj_apply (hΩ : IsOpen Ω) (i : Fin d) (V : DispH hΩ) :
+private theorem proj_apply (hΩ : IsOpen Ω) (i : Fin d) (V : DispH hΩ) :
     proj hΩ i V = ofLp hΩ V i := rfl
 
 end DispH
 
 /-- When some `L²(Ω)` weak derivative exists, `weakPartial` is one. -/
-theorem weakPartial_spec {j : Fin d} {u : E d → ℝ}
+private theorem weakPartial_spec {j : Fin d} {u : E d → ℝ}
     (h : ∃ g : E d → ℝ, MemLp g 2 (volume.restrict Ω) ∧ IsWeakPartialDerivOn Ω j u g) :
     MemLp (weakPartial Ω j u) 2 (volume.restrict Ω) ∧
       IsWeakPartialDerivOn Ω j u (weakPartial Ω j u) := by
@@ -219,27 +219,27 @@ theorem weakPartial_spec {j : Fin d} {u : E d → ℝ}
   case isFalse hh => exact absurd h hh
 
 /-- `weakPartial` agrees almost everywhere on `Ω` with every `L²(Ω)` weak derivative. -/
-theorem weakPartial_ae_eq (hΩ : IsOpen Ω) {j : Fin d} {u g : E d → ℝ}
+private theorem weakPartial_ae_eq (hΩ : IsOpen Ω) {j : Fin d} {u g : E d → ℝ}
     (hg : MemLp g 2 (volume.restrict Ω)) (hw : IsWeakPartialDerivOn Ω j u g) :
     weakPartial Ω j u =ᵐ[volume.restrict Ω] g :=
   letI h := weakPartial_spec ⟨g, hg, hw⟩
   weakPartialDeriv_ae_eq hΩ h.1 hg h.2 hw
 
 /-- A field of `H¹₀(Ω)` points, read as a displacement field. -/
-noncomputable def ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : Fin d → E d → ℝ :=
+private noncomputable def ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) : Fin d → E d → ℝ :=
   fun i => ⇑(H10.value hΩ (V i))
 
-theorem ofH10_mem (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) :
+private theorem ofH10_mem (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) :
     ofH10 hΩ V ∈ displacementSpace Ω :=
   fun i => H10.memH10On_value hΩ (V i)
 
-theorem weakPartial_ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) (i j : Fin d) :
+private theorem weakPartial_ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) (i j : Fin d) :
     weakPartial Ω j (ofH10 hΩ V i) =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ (V i) j) :=
   weakPartial_ae_eq hΩ (Lp.memLp _) (H10.isWeakPartialDerivOn_grad hΩ (V i) j)
 
 /-- Every displacement field comes from a field of `H¹₀(Ω)` points, up to equality almost
 everywhere on `Ω`, with the weak gradient matched. -/
-theorem exists_ofH10 (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+private theorem exists_ofH10 (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
     ∃ V : Fin d → H10 hΩ, (∀ i, ofH10 hΩ V i =ᵐ[volume.restrict Ω] v i) ∧
       ∀ i j, weakPartial Ω j (v i) =ᵐ[volume.restrict Ω] ⇑(H10.grad hΩ (V i) j) := by
   choose V hV hgrad using fun i => H10.exists_of_memH10On hΩ (hv i)
@@ -247,7 +247,7 @@ theorem exists_ofH10 (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ d
 
 /-- The `[H¹(Ω)]ᵈ` inner product of two fields coming from `H¹₀(Ω)` is their inner product in the
 `d`-fold product of `H¹₀(Ω)`. -/
-theorem h1Inner_ofH10 (hΩ : IsOpen Ω) (V W : Fin d → H10 hΩ) :
+private theorem h1Inner_ofH10 (hΩ : IsOpen Ω) (V W : Fin d → H10 hΩ) :
     h1Inner Ω (ofH10 hΩ V) (ofH10 hΩ W) =
       ∑ i, (⟪H10.value hΩ (V i), H10.value hΩ (W i)⟫ +
         ∑ j, ⟪H10.grad hΩ (V i) j, H10.grad hΩ (W i) j⟫) := by
@@ -281,7 +281,7 @@ theorem h1Inner_ofH10 (hΩ : IsOpen Ω) (V W : Fin d → H10 hΩ) :
       (pairing_eq_integral Filter.EventuallyEq.rfl Filter.EventuallyEq.rfl).symm
 
 /-- The `[H¹(Ω)]ᵈ` norm of a field coming from `H¹₀(Ω)` is its norm in the `d`-fold product. -/
-theorem h1Norm_ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) :
+private theorem h1Norm_ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) :
     h1Norm Ω (ofH10 hΩ V) = ‖(WithLp.toLp 2 V : PiLp 2 fun _ : Fin d => H10 hΩ)‖ := by
   have hsq : h1Inner Ω (ofH10 hΩ V) (ofH10 hΩ V) =
       ‖(WithLp.toLp 2 V : PiLp 2 fun _ : Fin d => H10 hΩ)‖ ^ 2 := by
@@ -292,7 +292,7 @@ theorem h1Norm_ofH10 (hΩ : IsOpen Ω) (V : Fin d → H10 hΩ) :
   rw [h1Norm, hsq, Real.sqrt_sq (norm_nonneg _)]
 
 /-- `weakPartial` respects equality almost everywhere on `Ω`, between functions of `H¹₀(Ω)`. -/
-theorem weakPartial_congr (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+private theorem weakPartial_congr (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
     (hu' : MemH10On Ω u') (h : u =ᵐ[volume.restrict Ω] u') (j : Fin d) :
     weakPartial Ω j u =ᵐ[volume.restrict Ω] weakPartial Ω j u' := by
   obtain ⟨-, Du, hDu, -⟩ := hu
@@ -302,7 +302,7 @@ theorem weakPartial_congr (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On 
   exact weakPartialDeriv_ae_eq hΩ h1.1 h2.1 (isWeakPartialDerivOn_congr h h1.2) h2.2
 
 /-- The `[H¹(Ω)]ᵈ` inner product sees displacement fields only through their classes on `Ω`. -/
-theorem h1Inner_congr (hΩ : IsOpen Ω) {v v' w w' : Fin d → E d → ℝ}
+private theorem h1Inner_congr (hΩ : IsOpen Ω) {v v' w w' : Fin d → E d → ℝ}
     (hv : v ∈ displacementSpace Ω) (hv' : v' ∈ displacementSpace Ω)
     (hw : w ∈ displacementSpace Ω) (hw' : w' ∈ displacementSpace Ω)
     (hvv' : AEEqOn Ω v v') (hww' : AEEqOn Ω w w') :
@@ -321,13 +321,14 @@ theorem h1Inner_congr (hΩ : IsOpen Ω) {v v' w w' : Fin d → E d → ℝ}
   simp only [hx, hy, hdx, hdy]
 
 /-- The `[H¹(Ω)]ᵈ` norm sees displacement fields only through their classes on `Ω`. -/
-theorem h1Norm_congr (hΩ : IsOpen Ω) {v v' : Fin d → E d → ℝ}
+private theorem h1Norm_congr (hΩ : IsOpen Ω) {v v' : Fin d → E d → ℝ}
     (hv : v ∈ displacementSpace Ω) (hv' : v' ∈ displacementSpace Ω) (hvv' : AEEqOn Ω v v') :
     h1Norm Ω v = h1Norm Ω v' := by
   rw [h1Norm, h1Norm, h1Inner_congr hΩ hv hv' hv hv' hvv' hvv']
 
 /-- Membership of `H¹₀(Ω)` sees a function only through its class on `Ω`. -/
-theorem memH10On_congr {u u' : E d → ℝ} (h : u =ᵐ[volume.restrict Ω] u') (hu : MemH10On Ω u) :
+private theorem memH10On_congr {u u' : E d → ℝ} (h : u =ᵐ[volume.restrict Ω] u')
+    (hu : MemH10On Ω u) :
     MemH10On Ω u' := by
   obtain ⟨huL2, Du, hDu, φ, hφ, hv, hd⟩ := hu
   refine ⟨huL2.ae_eq h, Du, fun i => ⟨(hDu i).1, isWeakPartialDerivOn_congr h (hDu i).2⟩,
@@ -337,7 +338,7 @@ theorem memH10On_congr {u u' : E d → ℝ} (h : u =ᵐ[volume.restrict Ω] u') 
   simp [hx]
 
 /-- `H¹₀(Ω)` is closed under addition. -/
-theorem memH10On_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+private theorem memH10On_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
     (hu' : MemH10On Ω u') : MemH10On Ω (u + u') := by
   obtain ⟨U, hU, -⟩ := H10.exists_of_memH10On hΩ hu
   obtain ⟨U', hU', -⟩ := H10.exists_of_memH10On hΩ hu'
@@ -349,7 +350,7 @@ theorem memH10On_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
   rw [hy, hz]
 
 /-- `H¹₀(Ω)` is closed under scalar multiplication. -/
-theorem memH10On_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : MemH10On Ω u) :
+private theorem memH10On_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : MemH10On Ω u) :
     MemH10On Ω (c • u) := by
   obtain ⟨U, hU, -⟩ := H10.exists_of_memH10On hΩ hu
   refine memH10On_congr (u := ⇑(H10.value hΩ (c • U))) ?_ (H10.memH10On_value hΩ (c • U))
@@ -360,18 +361,18 @@ theorem memH10On_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : MemH10
   rw [hy]
 
 /-- The displacement space is closed under addition. -/
-theorem displacementSpace_add (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ}
+private theorem displacementSpace_add (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ}
     (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
     v + w ∈ displacementSpace Ω :=
   fun i => memH10On_add hΩ (hv i) (hw i)
 
 /-- The displacement space is closed under scalar multiplication. -/
-theorem displacementSpace_smul (hΩ : IsOpen Ω) (c : ℝ) {v : Fin d → E d → ℝ}
+private theorem displacementSpace_smul (hΩ : IsOpen Ω) (c : ℝ) {v : Fin d → E d → ℝ}
     (hv : v ∈ displacementSpace Ω) : c • v ∈ displacementSpace Ω :=
   fun i => memH10On_smul hΩ c (hv i)
 
 /-- The displacement space is closed under subtraction. -/
-theorem displacementSpace_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ}
+private theorem displacementSpace_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ}
     (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
     v - w ∈ displacementSpace Ω := by
   have hsum := displacementSpace_add hΩ hv (displacementSpace_smul hΩ (-1) hw)
@@ -380,7 +381,7 @@ theorem displacementSpace_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ}
   simp [sub_eq_add_neg]
 
 /-- Up to equality almost everywhere on `Ω`, `weakPartial` is additive on `H¹₀(Ω)`. -/
-theorem weakPartial_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+private theorem weakPartial_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
     (hu' : MemH10On Ω u') (j : Fin d) :
     weakPartial Ω j (u + u') =ᵐ[volume.restrict Ω]
       weakPartial Ω j u + weakPartial Ω j u' := by
@@ -408,7 +409,8 @@ theorem weakPartial_add (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω
   simp
 
 /-- Up to equality almost everywhere on `Ω`, `weakPartial` commutes with scalars on `H¹₀(Ω)`. -/
-theorem weakPartial_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : MemH10On Ω u) (j : Fin d) :
+private theorem weakPartial_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : MemH10On Ω u)
+    (j : Fin d) :
     weakPartial Ω j (c • u) =ᵐ[volume.restrict Ω] c • weakPartial Ω j u := by
   obtain ⟨U, hU, hgU⟩ := H10.exists_of_memH10On hΩ hu
   have hsmul : ⇑(H10.value hΩ (c • U)) =ᵐ[volume.restrict Ω] c • u := by
@@ -431,7 +433,7 @@ theorem weakPartial_smul (hΩ : IsOpen Ω) (c : ℝ) {u : E d → ℝ} (hu : Mem
   simp
 
 /-- `weakPartial` is subtractive almost everywhere on `H¹₀(Ω)`. -/
-theorem weakPartial_sub (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
+private theorem weakPartial_sub (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω u)
     (hu' : MemH10On Ω u') (j : Fin d) :
     weakPartial Ω j (u - u') =ᵐ[volume.restrict Ω]
       weakPartial Ω j u - weakPartial Ω j u' := by
@@ -446,7 +448,7 @@ theorem weakPartial_sub (hΩ : IsOpen Ω) {u u' : E d → ℝ} (hu : MemH10On Ω
   ring
 
 /-- The symmetric gradient is additive almost everywhere on `Ω`. -/
-theorem symGrad_add (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+private theorem symGrad_add (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
     (hw : w ∈ displacementSpace Ω) (i j : Fin d) :
     symGrad Ω (v + w) i j =ᵐ[volume.restrict Ω] symGrad Ω v i j + symGrad Ω w i j := by
   have hij := weakPartial_add hΩ (hv i) (hw i) j
@@ -457,7 +459,7 @@ theorem symGrad_add (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ 
   ring
 
 /-- The symmetric gradient commutes with scalars almost everywhere on `Ω`. -/
-theorem symGrad_smul (hΩ : IsOpen Ω) (c : ℝ) {v : Fin d → E d → ℝ}
+private theorem symGrad_smul (hΩ : IsOpen Ω) (c : ℝ) {v : Fin d → E d → ℝ}
     (hv : v ∈ displacementSpace Ω) (i j : Fin d) :
     symGrad Ω (c • v) i j =ᵐ[volume.restrict Ω] c • symGrad Ω v i j := by
   have hij := weakPartial_smul hΩ c (hv i) j
@@ -468,7 +470,7 @@ theorem symGrad_smul (hΩ : IsOpen Ω) (c : ℝ) {v : Fin d → E d → ℝ}
   ring
 
 /-- The symmetric gradient is subtractive almost everywhere on `Ω`. -/
-theorem symGrad_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+private theorem symGrad_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
     (hw : w ∈ displacementSpace Ω) (i j : Fin d) :
     symGrad Ω (v - w) i j =ᵐ[volume.restrict Ω] symGrad Ω v i j - symGrad Ω w i j := by
   have hij := weakPartial_sub hΩ (hv i) (hw i) j
@@ -479,7 +481,7 @@ theorem symGrad_sub (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ 
   ring
 
 /-- Swapping the two index pairs of a fourfold sum. -/
-theorem sum_swap_pairs (F : Fin d → Fin d → Fin d → Fin d → ℝ) :
+private theorem sum_swap_pairs (F : Fin d → Fin d → Fin d → Fin d → ℝ) :
     ∑ i, ∑ j, ∑ k, ∑ l, F i j k l = ∑ i, ∑ j, ∑ k, ∑ l, F k l i j := by
   have h1 : ∀ G : Fin d → Fin d → Fin d → Fin d → ℝ,
       ∑ i, ∑ j, ∑ k, ∑ l, G i j k l
@@ -491,7 +493,7 @@ theorem sum_swap_pairs (F : Fin d → Fin d → Fin d → Fin d → ℝ) :
 
 /-- **Polarization of the elastic density.** With the major symmetry of `𝔼`, the mixed density is
 a difference of diagonal ones, pointwise. -/
-theorem elasticDensity_polarization_pointwise (𝔼 : Fin d → Fin d → Fin d → Fin d → ℝ)
+private theorem elasticDensity_polarization_pointwise (𝔼 : Fin d → Fin d → Fin d → Fin d → ℝ)
     (hsymm : ∀ i j k l, 𝔼 i j k l = 𝔼 k l i j) (A B : Fin d → Fin d → ℝ) :
     ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * A k l * B i j =
       ((∑ i, ∑ j, ∑ k, ∑ l, 𝔼 i j k l * (A k l + B k l) * (A i j + B i j)) -
@@ -515,17 +517,17 @@ theorem elasticDensity_polarization_pointwise (𝔼 : Fin d → Fin d → Fin d 
   ring
 
 /-- The pointwise integrand `∑ 𝔼ᵢⱼₖₗ D(v)ₖₗ D(w)ᵢⱼ` of the elastic energy form. -/
-noncomputable def elasticDensity (Ω : Set (E d))
+private noncomputable def elasticDensity (Ω : Set (E d))
     (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (v w : Fin d → E d → ℝ) : E d → ℝ :=
   fun x => ∑ i, ∑ j, ∑ k, ∑ l, 𝔼 x i j k l * symGrad Ω v k l x * symGrad Ω w i j x
 
-theorem elasticForm_eq_integral (Ω : Set (E d))
+private theorem elasticForm_eq_integral (Ω : Set (E d))
     (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (v w : Fin d → E d → ℝ) :
     elasticForm Ω 𝔼 v w = ∫ x in Ω, elasticDensity Ω 𝔼 v w x := rfl
 
 /-- A displacement field of zero `[H¹(Ω)]ᵈ` norm has vanishing symmetric gradient almost
 everywhere on `Ω`. -/
-theorem symGrad_ae_zero (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+private theorem symGrad_ae_zero (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
     (h : h1Norm Ω v = 0) (i j : Fin d) : symGrad Ω v i j =ᵐ[volume.restrict Ω] 0 := by
   obtain ⟨V, hV, hgrad⟩ := exists_ofH10 hΩ hv
   have hzero : (WithLp.toLp 2 V : PiLp 2 fun _ : Fin d => H10 hΩ) = 0 := by
@@ -549,7 +551,7 @@ theorem symGrad_ae_zero (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v �
   norm_num
 
 /-- With coercivity, the diagonal of the elastic density is integrable on `Ω`. -/
-theorem integrable_elasticDensity_diag (hΩ : IsOpen Ω)
+private theorem integrable_elasticDensity_diag (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
     {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
@@ -578,7 +580,7 @@ theorem integrable_elasticDensity_diag (hΩ : IsOpen Ω)
     exact absurd hle (not_le.mpr (mul_pos hα (pow_pos hpos 2)))
 
 /-- The mixed elastic density is a difference of diagonal ones, almost everywhere on `Ω`. -/
-theorem elasticDensity_polarization (hΩ : IsOpen Ω)
+private theorem elasticDensity_polarization (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω) :
@@ -601,7 +603,7 @@ theorem elasticDensity_polarization (hΩ : IsOpen Ω)
   exact elasticDensity_polarization_pointwise (𝔼 x) (h𝔼symm x hxΩ) _ _
 
 /-- With coercivity and major symmetry, the elastic density is integrable on `Ω`. -/
-theorem integrable_elasticDensity (hΩ : IsOpen Ω)
+private theorem integrable_elasticDensity (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -613,7 +615,7 @@ theorem integrable_elasticDensity (hΩ : IsOpen Ω)
     (elasticDensity_polarization hΩ h𝔼symm hv hw).symm
 
 /-- The elastic form is additive in its first argument. -/
-theorem elasticForm_add_left (hΩ : IsOpen Ω)
+private theorem elasticForm_add_left (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -639,7 +641,7 @@ theorem elasticForm_add_left (hΩ : IsOpen Ω)
     (integrable_elasticDensity hΩ hα h𝔼symm hcoer hv hw)
 
 /-- The elastic form is homogeneous in its first argument. -/
-theorem elasticForm_smul_left (hΩ : IsOpen Ω)
+private theorem elasticForm_smul_left (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} (c : ℝ)
     {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
     elasticForm Ω 𝔼 (c • v) w = c * elasticForm Ω 𝔼 v w := by
@@ -661,7 +663,7 @@ theorem elasticForm_smul_left (hΩ : IsOpen Ω)
     integral_const_mul]
 
 /-- With major symmetry, the elastic form is symmetric. -/
-theorem elasticForm_symm (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+private theorem elasticForm_symm (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (v w : Fin d → E d → ℝ) :
     elasticForm Ω 𝔼 v w = elasticForm Ω 𝔼 w v := by
   rw [elasticForm_eq_integral, elasticForm_eq_integral]
@@ -676,7 +678,7 @@ theorem elasticForm_symm (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → F
   ring
 
 /-- The elastic form is additive in its second argument. -/
-theorem elasticForm_add_right (hΩ : IsOpen Ω)
+private theorem elasticForm_add_right (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -688,7 +690,7 @@ theorem elasticForm_add_right (hΩ : IsOpen Ω)
   exact elasticForm_add_left hΩ hα h𝔼symm hcoer hv hw hu
 
 /-- The elastic form is homogeneous in its second argument. -/
-theorem elasticForm_smul_right (hΩ : IsOpen Ω)
+private theorem elasticForm_smul_right (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (c : ℝ)
     {u v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
@@ -697,7 +699,7 @@ theorem elasticForm_smul_right (hΩ : IsOpen Ω)
   exact elasticForm_smul_left hΩ c hv
 
 /-- The continuity bound holds in absolute value. -/
-theorem abs_elasticForm_le (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+private theorem abs_elasticForm_le (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     {γ : ℝ}
     (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
       elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
@@ -722,7 +724,7 @@ theorem abs_elasticForm_le (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d →
   exact abs_le.mpr ⟨by linarith [hneg], hcont v hv w hw⟩
 
 /-- The elastic form sees displacement fields only through their classes on `Ω`. -/
-theorem elasticForm_congr (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
+private theorem elasticForm_congr (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     {v v' w w' : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
     (hv' : v' ∈ displacementSpace Ω) (hw : w ∈ displacementSpace Ω)
     (hw' : w' ∈ displacementSpace Ω) (hvv' : AEEqOn Ω v v') (hww' : AEEqOn Ω w w') :
@@ -745,33 +747,17 @@ theorem elasticForm_congr (hΩ : IsOpen Ω) {𝔼 : E d → Fin d → Fin d → 
   have hy' : ∀ i j, symGrad Ω w i j x = symGrad Ω w' i j x := fun i j => hy (i, j)
   simp only [elasticDensity, hx', hy']
 
-/-- A finite sum in `L²(Ω)` is represented by the pointwise sum. -/
-theorem coeFn_finsetSum {ι : Type*} (s : Finset ι) (f : ι → ScalarL2 Ω) :
-    ⇑(∑ i ∈ s, f i) =ᵐ[volume.restrict Ω] fun x => ∑ i ∈ s, f i x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-      have h0 := Lp.coeFn_zero ℝ 2 (volume.restrict Ω)
-      simp only [Finset.sum_empty]
-      filter_upwards [h0] with x hx
-      simpa using hx
-  | insert a s ha ih =>
-      rw [Finset.sum_insert ha]
-      filter_upwards [Lp.coeFn_add (f a) (∑ i ∈ s, f i), ih] with x hx hy
-      rw [hx]
-      simp only [Pi.add_apply, hy, Finset.sum_insert ha]
-
 /-- The displacement field of a point of `[H¹₀(Ω)]ᵈ`. -/
-noncomputable def rawOf (hΩ : IsOpen Ω) (V : DispH hΩ) : Fin d → E d → ℝ :=
+private noncomputable def rawOf (hΩ : IsOpen Ω) (V : DispH hΩ) : Fin d → E d → ℝ :=
   ofH10 hΩ (DispH.ofLp hΩ V)
 
-theorem rawOf_mem (hΩ : IsOpen Ω) (V : DispH hΩ) : rawOf hΩ V ∈ displacementSpace Ω :=
+private theorem rawOf_mem (hΩ : IsOpen Ω) (V : DispH hΩ) : rawOf hΩ V ∈ displacementSpace Ω :=
   ofH10_mem hΩ _
 
-theorem h1Norm_rawOf (hΩ : IsOpen Ω) (V : DispH hΩ) : h1Norm Ω (rawOf hΩ V) = ‖V‖ := by
+private theorem h1Norm_rawOf (hΩ : IsOpen Ω) (V : DispH hΩ) : h1Norm Ω (rawOf hΩ V) = ‖V‖ := by
   rw [rawOf, h1Norm_ofH10, DispH.norm_eq]
 
-theorem rawOf_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
+private theorem rawOf_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
     AEEqOn Ω (rawOf hΩ (V + W)) (rawOf hΩ V + rawOf hΩ W) := by
   intro i
   have hmap : H10.value hΩ (DispH.ofLp hΩ (V + W) i) =
@@ -785,7 +771,7 @@ theorem rawOf_add (hΩ : IsOpen Ω) (V W : DispH hΩ) :
   rw [hx]
   rfl
 
-theorem rawOf_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
+private theorem rawOf_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
     AEEqOn Ω (rawOf hΩ (c • V)) (c • rawOf hΩ V) := by
   intro i
   have hmap : H10.value hΩ (DispH.ofLp hΩ (c • V) i) =
@@ -798,28 +784,19 @@ theorem rawOf_smul (hΩ : IsOpen Ω) (c : ℝ) (V : DispH hΩ) :
   rw [hx]
   rfl
 
-/-- A finite sum of continuous linear maps, applied to a point. -/
-theorem clm_finsetSum_apply {ι M N : Type*} [NormedAddCommGroup M] [NormedSpace ℝ M]
-    [NormedAddCommGroup N] [NormedSpace ℝ N] (s : Finset ι) (f : ι → M →L[ℝ] N) (x : M) :
-    (∑ i ∈ s, f i) x = ∑ i ∈ s, f i x := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-      rw [Finset.sum_insert ha, Finset.sum_insert ha, add_apply, ih]
-
 /-- The weak divergence of a field of `H¹₀(Ω)` points, as an `L²(Ω)` class. -/
-noncomputable def divCLM (hΩ : IsOpen Ω) : DispH hΩ →L[ℝ] ScalarL2 Ω :=
+private noncomputable def divCLM (hΩ : IsOpen Ω) : DispH hΩ →L[ℝ] ScalarL2 Ω :=
   ∑ i, (PiLp.proj 2 (fun _ : Fin d => ScalarL2 Ω) i).comp
     ((H10.grad hΩ).comp (DispH.proj hΩ i))
 
-theorem coeFn_divCLM (hΩ : IsOpen Ω) (V : DispH hΩ) :
+private theorem coeFn_divCLM (hΩ : IsOpen Ω) (V : DispH hΩ) :
     ⇑(divCLM hΩ V) =ᵐ[volume.restrict Ω] weakDiv Ω (rawOf hΩ V) := by
   have hsum : divCLM hΩ V = ∑ i, H10.grad hΩ (DispH.ofLp hΩ V i) i := by
-    rw [divCLM, clm_finsetSum_apply]
+    rw [divCLM, sum_apply]
     rfl
   rw [hsum]
-  have hco := coeFn_finsetSum Finset.univ fun i : Fin d => H10.grad hΩ (DispH.ofLp hΩ V i) i
+  have hco := Lp.coeFn_fun_finsetSum Finset.univ fun i : Fin d =>
+    H10.grad hΩ (DispH.ofLp hΩ V i) i
   have hall : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
       weakPartial Ω i (rawOf hΩ V i) x = ⇑(H10.grad hΩ (DispH.ofLp hΩ V i) i) x := by
     rw [ae_all_iff]
@@ -830,11 +807,11 @@ theorem coeFn_divCLM (hΩ : IsOpen Ω) (V : DispH hΩ) :
   exact Finset.sum_congr rfl fun i _ => (hy i).symm
 
 /-- The weakly penalized bilinear form, on the Hilbert space `[H¹₀(Ω)]ᵈ`. -/
-noncomputable def penalizedForm (hΩ : IsOpen Ω)
+private noncomputable def penalizedForm (hΩ : IsOpen Ω)
     (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ) (V W : DispH hΩ) : ℝ :=
   elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) + k * ⟪divCLM hΩ V, divCLM hΩ W⟫
 
-theorem penalizedForm_add_left (hΩ : IsOpen Ω)
+private theorem penalizedForm_add_left (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -850,7 +827,7 @@ theorem penalizedForm_add_left (hΩ : IsOpen Ω)
   simp only [penalizedForm, helastic, map_add, inner_add_left]
   ring
 
-theorem penalizedForm_smul_left (hΩ : IsOpen Ω)
+private theorem penalizedForm_smul_left (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} (k c : ℝ) (V W : DispH hΩ) :
     penalizedForm hΩ 𝔼 k (c • V) W = c * penalizedForm hΩ 𝔼 k V W := by
   have helastic : elasticForm Ω 𝔼 (rawOf hΩ (c • V)) (rawOf hΩ W) =
@@ -862,13 +839,13 @@ theorem penalizedForm_smul_left (hΩ : IsOpen Ω)
   simp only [penalizedForm, helastic, map_smul, real_inner_smul_left]
   ring
 
-theorem penalizedForm_symm (hΩ : IsOpen Ω)
+private theorem penalizedForm_symm (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (k : ℝ) (V W : DispH hΩ) :
     penalizedForm hΩ 𝔼 k V W = penalizedForm hΩ 𝔼 k W V := by
   rw [penalizedForm, penalizedForm, elasticForm_symm hΩ h𝔼symm, real_inner_comm]
 
-theorem penalizedForm_add_right (hΩ : IsOpen Ω)
+private theorem penalizedForm_add_right (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -878,7 +855,7 @@ theorem penalizedForm_add_right (hΩ : IsOpen Ω)
     penalizedForm_symm hΩ h𝔼symm k U W]
   exact penalizedForm_add_left hΩ hα h𝔼symm hcoer k V W U
 
-theorem penalizedForm_smul_right (hΩ : IsOpen Ω)
+private theorem penalizedForm_smul_right (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (k c : ℝ) (V W : DispH hΩ) :
     penalizedForm hΩ 𝔼 k V (c • W) = c * penalizedForm hΩ 𝔼 k V W := by
@@ -886,7 +863,7 @@ theorem penalizedForm_smul_right (hΩ : IsOpen Ω)
   exact penalizedForm_smul_left hΩ k c W V
 
 /-- The penalized form is bounded. -/
-theorem abs_penalizedForm_le (hΩ : IsOpen Ω)
+private theorem abs_penalizedForm_le (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {γ : ℝ}
     (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
       elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
@@ -918,7 +895,7 @@ theorem abs_penalizedForm_le (hΩ : IsOpen Ω)
     _ = (γ + |k| * ‖divCLM hΩ‖ ^ 2) * ‖V‖ * ‖W‖ := by ring
 
 /-- The weakly penalized form as a continuous bilinear map. -/
-noncomputable def penalizedCLM (hΩ : IsOpen Ω)
+private noncomputable def penalizedCLM (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -935,7 +912,7 @@ noncomputable def penalizedCLM (hΩ : IsOpen Ω)
     (fun V W => abs_penalizedForm_le hΩ hcont k V W)
 
 @[simp]
-theorem penalizedCLM_apply (hΩ : IsOpen Ω)
+private theorem penalizedCLM_apply (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -946,7 +923,7 @@ theorem penalizedCLM_apply (hΩ : IsOpen Ω)
 
 /-- The weakly penalized form is coercive: the elastic part is coercive by hypothesis and the
 penalty term is a nonnegative multiple of a square. -/
-theorem isCoercive_penalizedCLM (hΩ : IsOpen Ω)
+private theorem isCoercive_penalizedCLM (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -968,16 +945,16 @@ theorem isCoercive_penalizedCLM (hΩ : IsOpen Ω)
   linarith
 
 /-- The load functional `w ↦ ∫_Ω f · w` on `[H¹₀(Ω)]ᵈ`, as a continuous linear functional. -/
-noncomputable def loadCLM (hΩ : IsOpen Ω) {f : Fin d → E d → ℝ}
+private noncomputable def loadCLM (hΩ : IsOpen Ω) {f : Fin d → E d → ℝ}
     (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω)) : DispH hΩ →L[ℝ] ℝ :=
   ∑ i, (innerSL ℝ ((hf i).toLp (f i))).comp ((H10.value hΩ).comp (DispH.proj hΩ i))
 
-theorem loadCLM_apply (hΩ : IsOpen Ω) {f : Fin d → E d → ℝ}
+private theorem loadCLM_apply (hΩ : IsOpen Ω) {f : Fin d → E d → ℝ}
     (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω)) (V : DispH hΩ) :
     loadCLM hΩ hf V = loadForm Ω f (rawOf hΩ V) := by
   have hsum : loadCLM hΩ hf V =
       ∑ i, ⟪(hf i).toLp (f i), H10.value hΩ (DispH.ofLp hΩ V i)⟫ := by
-    rw [loadCLM, clm_finsetSum_apply]
+    rw [loadCLM, sum_apply]
     rfl
   rw [hsum, loadForm]
   have hint : ∀ i ∈ Finset.univ, Integrable
@@ -989,7 +966,8 @@ theorem loadCLM_apply (hΩ : IsOpen Ω) {f : Fin d → E d → ℝ}
   rfl
 
 /-- The load functional sees a field only through its class on `Ω`. -/
-theorem loadForm_congr (f : Fin d → E d → ℝ) {w w' : Fin d → E d → ℝ} (hww' : AEEqOn Ω w w') :
+private theorem loadForm_congr (f : Fin d → E d → ℝ) {w w' : Fin d → E d → ℝ}
+    (hww' : AEEqOn Ω w w') :
     loadForm Ω f w = loadForm Ω f w' := by
   refine integral_congr_ae ?_
   have hall : ∀ᵐ x ∂(volume.restrict Ω), ∀ i, w i x = w' i x := by
@@ -999,7 +977,8 @@ theorem loadForm_congr (f : Fin d → E d → ℝ) {w w' : Fin d → E d → ℝ
   exact Finset.sum_congr rfl fun i _ => by rw [hx i]
 
 /-- The penalty term of the form, written as the integral the problem uses. -/
-theorem penalizedForm_eq (hΩ : IsOpen Ω) (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
+private theorem penalizedForm_eq (hΩ : IsOpen Ω)
+    (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
     (V W : DispH hΩ) :
     penalizedForm hΩ 𝔼 k V W = elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) +
       ∫ x in Ω, k * weakDiv Ω (rawOf hΩ V) x * weakDiv Ω (rawOf hΩ W) x := by
@@ -1010,7 +989,7 @@ theorem penalizedForm_eq (hΩ : IsOpen Ω) (𝔼 : E d → Fin d → Fin d → F
   ring
 
 /-- The penalized problem, read on the Hilbert space. -/
-theorem isWeaklyPenalizedSolution_iff (hΩ : IsOpen Ω)
+private theorem isWeaklyPenalizedSolution_iff (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1051,7 +1030,7 @@ theorem isWeaklyPenalizedSolution_iff (hΩ : IsOpen Ω)
     exact h
 
 /-- Solving the weakly penalized problem is a property of the class on `Ω`. -/
-theorem isWeaklyPenalizedSolution_congr (hΩ : IsOpen Ω)
+private theorem isWeaklyPenalizedSolution_congr (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {k : ℝ} {f u u' : Fin d → E d → ℝ}
     (hu' : u' ∈ displacementSpace Ω) (h : AEEqOn Ω u u')
     (hsol : IsWeaklyPenalizedSolution Ω 𝔼 k f u) :
@@ -1075,7 +1054,7 @@ theorem isWeaklyPenalizedSolution_congr (hΩ : IsOpen Ω)
 
 /-- **Existence and uniqueness for the weakly penalized problem**, by the Lax–Milgram theorem on
 `[H¹₀(Ω)]ᵈ`. Uniqueness is up to equality almost everywhere on `Ω`. -/
-theorem exists_unique_weaklyPenalizedSolution (hΩ : IsOpen Ω)
+private theorem exists_unique_weaklyPenalizedSolution (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1104,7 +1083,7 @@ theorem exists_unique_weaklyPenalizedSolution (hΩ : IsOpen Ω)
   rw [← heqU]
   exact (hrawU' i).symm
 
-theorem rawOf_zero (hΩ : IsOpen Ω) : AEEqOn Ω (rawOf hΩ (0 : DispH hΩ)) 0 := by
+private theorem rawOf_zero (hΩ : IsOpen Ω) : AEEqOn Ω (rawOf hΩ (0 : DispH hΩ)) 0 := by
   intro i
   have hval : rawOf hΩ (0 : DispH hΩ) i = ⇑(H10.value hΩ (0 : H10 hΩ)) := rfl
   rw [hval, map_zero]
@@ -1112,7 +1091,7 @@ theorem rawOf_zero (hΩ : IsOpen Ω) : AEEqOn Ω (rawOf hΩ (0 : DispH hΩ)) 0 :
 
 /-- A point of `[H¹₀(Ω)]ᵈ` is determined by its displacement field, up to equality almost
 everywhere on `Ω`: the weak gradient is determined by the function. -/
-theorem rawOf_injective (hΩ : IsOpen Ω) {V W : DispH hΩ}
+private theorem rawOf_injective (hΩ : IsOpen Ω) {V W : DispH hΩ}
     (h : AEEqOn Ω (rawOf hΩ V) (rawOf hΩ W)) : V = W := by
   have hcomp : ∀ i, DispH.ofLp hΩ V i = DispH.ofLp hΩ W i := by
     intro i
@@ -1138,16 +1117,17 @@ theorem rawOf_injective (hΩ : IsOpen Ω) {V W : DispH hΩ}
     _ = W := DispH.toLp_ofLp hΩ W
 
 /-- The point of `[H¹₀(Ω)]ᵈ` of a displacement field, chosen once for each field. -/
-noncomputable def liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+private noncomputable def liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
+    (hv : v ∈ displacementSpace Ω) :
     DispH hΩ :=
   DispH.toLp hΩ (exists_ofH10 hΩ hv).choose
 
-theorem rawOf_liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
+private theorem rawOf_liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω) :
     AEEqOn Ω (rawOf hΩ (liftRaw hΩ hv)) v :=
   (exists_ofH10 hΩ hv).choose_spec.1
 
 /-- The lift of a subspace of displacement fields to a linear map into `[H¹₀(Ω)]ᵈ`. -/
-noncomputable def liftLinear (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+private noncomputable def liftLinear (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
     (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) : Vh →ₗ[ℝ] DispH hΩ where
   toFun v := liftRaw hΩ (hVh v.2)
   map_add' v w := by
@@ -1170,11 +1150,11 @@ noncomputable def liftLinear (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E 
     rfl
 
 /-- The image in `[H¹₀(Ω)]ᵈ` of a space of displacement fields. -/
-noncomputable def discreteSpace (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+private noncomputable def discreteSpace (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
     (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) : Submodule ℝ (DispH hΩ) :=
   LinearMap.range (liftLinear hΩ Vh hVh)
 
-theorem mem_discreteSpace_iff (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+private theorem mem_discreteSpace_iff (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
     (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) (V : DispH hΩ) :
     V ∈ discreteSpace hΩ Vh hVh ↔ ∃ v ∈ Vh, AEEqOn Ω (rawOf hΩ V) v := by
   constructor
@@ -1186,21 +1166,23 @@ theorem mem_discreteSpace_iff (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E
     intro i
     exact (hV i).trans (rawOf_liftRaw hΩ (hVh hv) i).symm
 
-instance finiteDimensional_discreteSpace (hΩ : IsOpen Ω) (Vh : Submodule ℝ (Fin d → E d → ℝ))
+private instance finiteDimensional_discreteSpace (hΩ : IsOpen Ω)
+    (Vh : Submodule ℝ (Fin d → E d → ℝ))
     (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) [FiniteDimensional ℝ Vh] :
     FiniteDimensional ℝ (discreteSpace hΩ Vh hVh) :=
   inferInstanceAs (FiniteDimensional ℝ (LinearMap.range (liftLinear hΩ Vh hVh)))
 
-theorem rawOf_mem_of_mem_discreteSpace (hΩ : IsOpen Ω) {Vh : Submodule ℝ (Fin d → E d → ℝ)}
+private theorem rawOf_mem_of_mem_discreteSpace (hΩ : IsOpen Ω) {Vh : Submodule ℝ (Fin d → E d → ℝ)}
     (hVh : (Vh : Set (Fin d → E d → ℝ)) ⊆ displacementSpace Ω) {V : DispH hΩ}
     (hV : V ∈ discreteSpace hΩ Vh hVh) : ∃ v ∈ Vh, AEEqOn Ω (rawOf hΩ V) v :=
   (mem_discreteSpace_iff hΩ Vh hVh V).mp hV
 
 /-- The `L²(Ω)`-orthogonal projection onto a closed subspace, as a continuous linear map. -/
-noncomputable def projCLM (S : ClosedSubmodule ℝ (ScalarL2 Ω)) : ScalarL2 Ω →L[ℝ] ScalarL2 Ω :=
+private noncomputable def projCLM (S : ClosedSubmodule ℝ (ScalarL2 Ω)) :
+    ScalarL2 Ω →L[ℝ] ScalarL2 Ω :=
   S.toSubmodule.starProjection
 
-theorem inner_projCLM_self_nonneg (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : ScalarL2 Ω) :
+private theorem inner_projCLM_self_nonneg (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : ScalarL2 Ω) :
     0 ≤ ⟪projCLM S g, g⟫ := by
   have hmem : projCLM S g ∈ S.toSubmodule := S.toSubmodule.starProjection_apply_mem g
   have hzero : ⟪g - projCLM S g, projCLM S g⟫ = 0 :=
@@ -1214,7 +1196,7 @@ theorem inner_projCLM_self_nonneg (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : S
   exact real_inner_self_nonneg
 
 /-- The projection of an `L²(Ω)` function, read through its class. -/
-theorem l2Proj_toLp (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g : E d → ℝ}
+private theorem l2Proj_toLp (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g : E d → ℝ}
     (hg : MemLp g 2 (volume.restrict Ω)) : l2Proj S g = ⇑(projCLM S (hg.toLp g)) := by
   classical
   rw [l2Proj]
@@ -1224,7 +1206,7 @@ theorem l2Proj_toLp (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g : E d → ℝ}
   case isFalse h => exact absurd hg h
 
 /-- The projection sees a function only through its class on `Ω`. -/
-theorem l2Proj_congr (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g g' : E d → ℝ}
+private theorem l2Proj_congr (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g g' : E d → ℝ}
     (hgg' : g =ᵐ[volume.restrict Ω] g') (hg : MemLp g 2 (volume.restrict Ω)) :
     l2Proj S g = l2Proj S g' := by
   have hg' : MemLp g' 2 (volume.restrict Ω) := hg.ae_eq hgg'
@@ -1234,7 +1216,7 @@ theorem l2Proj_congr (S : ClosedSubmodule ℝ (ScalarL2 Ω)) {g g' : E d → ℝ
 
 /-- The projection of the weak divergence, as the statement writes it, agrees almost everywhere
 with the projection of the divergence class. -/
-theorem l2Proj_weakDiv (hΩ : IsOpen Ω) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V : DispH hΩ) :
+private theorem l2Proj_weakDiv (hΩ : IsOpen Ω) (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V : DispH hΩ) :
     l2Proj S (weakDiv Ω (rawOf hΩ V)) =ᵐ[volume.restrict Ω] ⇑(projCLM S (divCLM hΩ V)) := by
   have hmem : MemLp (weakDiv Ω (rawOf hΩ V)) 2 (volume.restrict Ω) :=
     (Lp.memLp (divCLM hΩ V)).ae_eq (coeFn_divCLM hΩ V)
@@ -1244,12 +1226,12 @@ theorem l2Proj_weakDiv (hΩ : IsOpen Ω) (S : ClosedSubmodule ℝ (ScalarL2 Ω))
   rw [heq]
 
 /-- The discrete bilinear form: the elastic form with the projected penalty term. -/
-noncomputable def discreteForm (hΩ : IsOpen Ω)
+private noncomputable def discreteForm (hΩ : IsOpen Ω)
     (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
     (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) : ℝ :=
   elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) + k * ⟪projCLM S (divCLM hΩ V), divCLM hΩ W⟫
 
-theorem discreteForm_add_left (hΩ : IsOpen Ω)
+private theorem discreteForm_add_left (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1265,7 +1247,7 @@ theorem discreteForm_add_left (hΩ : IsOpen Ω)
   simp only [discreteForm, helastic, map_add, inner_add_left]
   ring
 
-theorem discreteForm_smul_left (hΩ : IsOpen Ω)
+private theorem discreteForm_smul_left (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} (k c : ℝ)
     (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
     discreteForm hΩ 𝔼 k S (c • V) W = c * discreteForm hΩ 𝔼 k S V W := by
@@ -1278,7 +1260,7 @@ theorem discreteForm_smul_left (hΩ : IsOpen Ω)
   simp only [discreteForm, helastic, map_smul, real_inner_smul_left]
   ring
 
-theorem discreteForm_add_right (hΩ : IsOpen Ω)
+private theorem discreteForm_add_right (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1294,7 +1276,7 @@ theorem discreteForm_add_right (hΩ : IsOpen Ω)
   simp only [discreteForm, helastic, map_add, inner_add_right]
   ring
 
-theorem discreteForm_smul_right (hΩ : IsOpen Ω)
+private theorem discreteForm_smul_right (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ}
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j) (k c : ℝ)
     (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
@@ -1308,7 +1290,7 @@ theorem discreteForm_smul_right (hΩ : IsOpen Ω)
   simp only [discreteForm, helastic, map_smul, real_inner_smul_right]
   ring
 
-theorem abs_discreteForm_le (hΩ : IsOpen Ω)
+private theorem abs_discreteForm_le (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {γ : ℝ}
     (hcont : ∀ v ∈ displacementSpace Ω, ∀ w ∈ displacementSpace Ω,
       elasticForm Ω 𝔼 v w ≤ γ * h1Norm Ω v * h1Norm Ω w)
@@ -1344,7 +1326,7 @@ theorem abs_discreteForm_le (hΩ : IsOpen Ω)
     _ = (γ + |k| * (‖projCLM S‖ * ‖divCLM hΩ‖ ^ 2)) * ‖V‖ * ‖W‖ := by ring
 
 /-- The discrete form as a continuous bilinear map. -/
-noncomputable def discreteCLM (hΩ : IsOpen Ω)
+private noncomputable def discreteCLM (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1361,7 +1343,7 @@ noncomputable def discreteCLM (hΩ : IsOpen Ω)
     (fun V W => abs_discreteForm_le hΩ hcont k S V W)
 
 @[simp]
-theorem discreteCLM_apply (hΩ : IsOpen Ω)
+private theorem discreteCLM_apply (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1371,7 +1353,7 @@ theorem discreteCLM_apply (hΩ : IsOpen Ω)
     discreteCLM hΩ hα h𝔼symm hcoer hcont k S V W = discreteForm hΩ 𝔼 k S V W := rfl
 
 /-- The discrete form is coercive: the projection makes its penalty term nonnegative. -/
-theorem isCoercive_discreteCLM (hΩ : IsOpen Ω)
+private theorem isCoercive_discreteCLM (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1393,7 +1375,8 @@ theorem isCoercive_discreteCLM (hΩ : IsOpen Ω)
   linarith
 
 /-- The discrete form, written with the integral the problem uses. -/
-theorem discreteForm_eq (hΩ : IsOpen Ω) (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
+private theorem discreteForm_eq (hΩ : IsOpen Ω)
+    (𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ) (k : ℝ)
     (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (V W : DispH hΩ) :
     discreteForm hΩ 𝔼 k S V W = elasticForm Ω 𝔼 (rawOf hΩ V) (rawOf hΩ W) +
       ∫ x in Ω, k * l2Proj S (weakDiv Ω (rawOf hΩ V)) x * weakDiv Ω (rawOf hΩ W) x := by
@@ -1406,7 +1389,7 @@ theorem discreteForm_eq (hΩ : IsOpen Ω) (𝔼 : E d → Fin d → Fin d → Fi
 
 /-- **Existence and uniqueness for the discrete problem** on a finite-dimensional subspace of
 displacement fields. Uniqueness is up to equality almost everywhere on `Ω`. -/
-theorem exists_unique_discreteSolution (hΩ : IsOpen Ω)
+private theorem exists_unique_discreteSolution (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1529,7 +1512,7 @@ theorem exists_unique_discreteSolution (hΩ : IsOpen Ω)
     rw [show liftRaw hΩ hu'mem = (U : DispH hΩ) from congrArg Subtype.val hUU']
   exact ((rawOf_liftRaw hΩ hu'mem i).symm.trans (by rw [hlift])).trans (hurawU i)
 
-theorem rawOf_sub (hΩ : IsOpen Ω) (V W : DispH hΩ) :
+private theorem rawOf_sub (hΩ : IsOpen Ω) (V W : DispH hΩ) :
     AEEqOn Ω (rawOf hΩ (V - W)) (rawOf hΩ V - rawOf hΩ W) := by
   intro i
   have hmap : H10.value hΩ (DispH.ofLp hΩ (V - W) i) =
@@ -1544,7 +1527,7 @@ theorem rawOf_sub (hΩ : IsOpen Ω) (V W : DispH hΩ) :
   rfl
 
 /-- The `[H¹(Ω)]ᵈ` distance between two displacement fields, read in the Hilbert space. -/
-theorem h1Norm_sub_eq (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
+private theorem h1Norm_sub_eq (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v ∈ displacementSpace Ω)
     (hw : w ∈ displacementSpace Ω) :
     h1Norm Ω (v - w) = ‖liftRaw hΩ hv - liftRaw hΩ hw‖ := by
   rw [← h1Norm_rawOf hΩ (liftRaw hΩ hv - liftRaw hΩ hw)]
@@ -1555,7 +1538,7 @@ theorem h1Norm_sub_eq (hΩ : IsOpen Ω) {v w : Fin d → E d → ℝ} (hv : v �
   simp only [Pi.sub_apply, hx, hy]
 
 /-- An orthogonal projection does not increase the norm. -/
-theorem norm_projCLM_apply_le (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : ScalarL2 Ω) :
+private theorem norm_projCLM_apply_le (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : ScalarL2 Ω) :
     ‖projCLM S g‖ ≤ ‖g‖ := by
   have hmem : projCLM S g ∈ S.toSubmodule := S.toSubmodule.starProjection_apply_mem g
   have hzero : ⟪g - projCLM S g, projCLM S g⟫ = 0 :=
@@ -1573,7 +1556,7 @@ theorem norm_projCLM_apply_le (S : ClosedSubmodule ℝ (ScalarL2 Ω)) (g : Scala
   · nlinarith [hcs, hpos]
 
 /-- The divergence of a divergence-free field vanishes in `L²(Ω)`. -/
-theorem divCLM_eq_zero_of_divFree (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
+private theorem divCLM_eq_zero_of_divFree (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
     (hv : v ∈ divFreeSpace Ω) : divCLM hΩ (liftRaw hΩ hv.1) = 0 := by
   refine Lp.ext ?_
   have hdiv : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
@@ -1589,7 +1572,7 @@ theorem divCLM_eq_zero_of_divFree (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
   exact hz
 
 /-- The variational form of the weakly penalized problem, for a solution given as a field. -/
-theorem weaklyPenalizedSolution_variational (hΩ : IsOpen Ω)
+private theorem weaklyPenalizedSolution_variational (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
@@ -1606,7 +1589,7 @@ theorem weaklyPenalizedSolution_variational (hΩ : IsOpen Ω)
   rwa [penalizedCLM_apply] at this
 
 /-- The variational form of the discrete problem, for a solution given as a field. -/
-theorem discreteSolution_variational (hΩ : IsOpen Ω)
+private theorem discreteSolution_variational (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {k : ℝ} {f : Fin d → E d → ℝ}
     (hf : ∀ i, MemLp (f i) 2 (volume.restrict Ω))
     {Vh : Submodule ℝ (Fin d → E d → ℝ)}
@@ -1649,14 +1632,14 @@ theorem discreteSolution_variational (hΩ : IsOpen Ω)
   exact hu.2 w hwVh
 
 /-- The `L²(Ω)` norm of a function, read as the norm of its class. -/
-theorem l2Norm_eq_norm {g : E d → ℝ} {G : ScalarL2 Ω} (hg : g =ᵐ[volume.restrict Ω] ⇑G) :
+private theorem l2Norm_eq_norm {g : E d → ℝ} {G : ScalarL2 Ω} (hg : g =ᵐ[volume.restrict Ω] ⇑G) :
     l2Norm Ω g = ‖G‖ := by
   rw [l2Norm, Lp.norm_def]
   congr 1
   exact eLpNorm_congr_ae hg
 
 /-- The divergence of a field, as the class of the statement's `weakDiv`. -/
-theorem coeFn_divCLM_liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
+private theorem coeFn_divCLM_liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
     (hv : v ∈ displacementSpace Ω) :
     weakDiv Ω v =ᵐ[volume.restrict Ω] ⇑(divCLM hΩ (liftRaw hΩ hv)) := by
   have hd : ∀ᵐ x ∂(volume.restrict Ω), ∀ i,
@@ -1672,7 +1655,7 @@ theorem coeFn_divCLM_liftRaw (hΩ : IsOpen Ω) {v : Fin d → E d → ℝ}
 /-- The arithmetic of the error estimate, over plain real numbers: the triangle inequality, the
 coercivity bound on the error and the bound on the trial function combine into the stated
 constant. -/
-theorem error_arith {α γ D C err e q a1 a2 a3 kk : ℝ} (hα : 0 < α) (hγ : 0 < γ)
+private theorem error_arith {α γ D C err e q a1 a2 a3 kk : ℝ} (hα : 0 < α) (hγ : 0 < γ)
     (hD : 0 ≤ D) (hCdef : C = 1 + γ / α + D / α + D ^ 2 / α) (hkk : 0 < kk)
     (ha1 : 0 ≤ a1) (ha2 : 0 ≤ a2) (ha3 : 0 ≤ a3)
     (htri : err ≤ q + e) (he : e ≤ γ / α * q + D / α * a1 + D ^ 2 / α * a3)
@@ -1703,7 +1686,7 @@ set_option maxHeartbeats 1000000 in
 /-- **Céa-type error estimate for the weakly penalized problem.** The constant depends only on
 the coercivity and continuity constants, the penalty, and the norm of the divergence operator,
 so it does not depend on the discretization. -/
-theorem weaklyPenalized_error_bound (hΩ : IsOpen Ω)
+private theorem weaklyPenalized_error_bound (hΩ : IsOpen Ω)
     {𝔼 : E d → Fin d → Fin d → Fin d → Fin d → ℝ} {α γ : ℝ} (hα : 0 < α) (hαγ : α ≤ γ)
     (h𝔼symm : ∀ x ∈ Ω, ∀ i j k l, 𝔼 x i j k l = 𝔼 x k l i j)
     (hcoer : ∀ v ∈ displacementSpace Ω, α * h1Norm Ω v ^ 2 ≤ elasticForm Ω 𝔼 v v)
