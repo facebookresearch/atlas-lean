@@ -35,6 +35,7 @@ Conversely, fix a height $b\in\mathbb R$. In each sufficiently late angular wind
 
 ## Proof depends on
 
+- [Forward uniqueness](../../smooth-dynamics/stability-of-equilibria/eq-on-ici-of-is-integral-curve-on.md): uniqueness for the smooth field and its time reversal identifies the constructed trajectory on both sides of its initial time.
 - [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the spiral in its new parameter solves $d(X+iY)/ds=(1+i)(X+iY)$.
 - [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): in these coordinates $dt/ds=\sqrt{1+X(s)^2}\ge1$. Integrating from zero gives a strictly increasing time function onto $\mathbb R$.
 - [Inverse function theorem](../../../Analysis/calculus-in-normed-spaces/inverse-function-theorem.md): the positive time derivative supplies a differentiable inverse for the change of time.
