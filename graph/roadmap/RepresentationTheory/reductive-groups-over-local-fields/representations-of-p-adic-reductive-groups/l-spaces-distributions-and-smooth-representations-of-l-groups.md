@@ -24,19 +24,18 @@ $\ell$-group is a [topological group](../../../Topology/topological-groups/topol
 
 ## Expansion
 
-A good expansion has definition pages for $\ell$-spaces, $\ell$-groups, Schwartz–Bruhat functions and distributions,
-$\ell$-sheaves, and smooth and admissible representations, and statement pages for the exact sequences and for the
-two theorems on invariant distributions, each citing the sources below with locators. Bernstein and Zelevinsky prove
-the theorems on invariant distributions by localization over a Hausdorff space of orbits (§§2.36–2.37) and by
-induction over the open strata of a constructive action, on which the action is regular (§§6.4 and 6.6–6.10).
+- Define distributions on an $\ell$-sheaf (Bernstein–Zelevinsky 1976, Chapter I, 1.13–1.16).
+- Prove that for any representation of an $\ell$-group, its algebraic part is a subrepresentation (stated without proof in Bernstein–Zelevinsky 1977, §1.2).
 
 ## Depends on
 
-- [Topological group](../../../Topology/topological-groups/topological-group.md), for $\ell$-groups
+- [Topological group](../../../Topology/topological-groups/topological-group.md)
+- [ℓ-space](l-space.md)
+- [ℓ-sheaf](l-sheaf.md)
 
 ## Proof depends on
 
-Its proof is that of the sources below, as the Expansion describes.
+None.
 
 ## Sources
 
