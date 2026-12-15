@@ -16,12 +16,15 @@ The generators represent the core circles of the two solid tori in $S^3$. In the
 
 ## Proof depends on
 
+- [Seifert–van Kampen for an open two-set cover (groupoid form)](../../not-yet-classified/van-kampen/seifert-van-kampen-fundamental-groupoid.md)
+- [Fundamental group of the circle](../../algebraic-topology/homotopy-theory/homotopy-groups-of-spheres/pi1-circle-mul-equiv-int.md)
+- [Fundamental groups under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
+- [A mapping cylinder retracts onto its target](../../algebraic-topology/homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
 - [Standard solid-torus decomposition of the three-sphere](standard-solid-torus-decomposition.md)
 - [Two mapping cylinders with a common domain circle](torus-knot-mapping-cylinder-halves.md)
 - [A torus-knot complement retracts onto the quotient-cylinder complex](torus-knot-complement-deformation-retraction.md)
 - [Compactification preserves the fundamental group of a torus-knot complement](torus-knot-compactification-fundamental-group.md)
 - [Fundamental group of the quotient-cylinder complex](torus-knot-quotient-cylinder-fundamental-group.md)
-- [Fundamental groups under homotopy equivalence](../../not-yet-classified/fundamental-group-iso/mul-equiv-of-homotopy-equiv-at.md)
 
 ## Sources
 
