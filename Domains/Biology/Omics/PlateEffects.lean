@@ -13,6 +13,8 @@ public import Mathlib.Probability.CondVar
 public import Mathlib.MeasureTheory.Function.ConditionalExpectation.PullOut
 public import Mathlib.Analysis.SpecificLimits.Basic
 public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Probability.Independence.Conditional
+public import Mathlib.Probability.Kernel.CondDistrib
 
 /-!
 # Plate effects, within-plate correlation and summation over cells
@@ -25,25 +27,33 @@ Marioni model the count `Y_j` of one gene in cell `j` of plate `k` of one group 
 
 with independent plate effects `δ_k > 0` of mean `1` and variance `v`, independent cell biases
 `θ_j > 0` of mean `1`, independent of the plate effects, and counts conditionally independent given
-all the effects; `c` is the expected count of the gene in the group. This file assumes less than
-that model: it keeps conditional means and a factorization of conditional second moments, and
-derives, at the level of first and second moments, what the shared plate effect does to the counts
-and what summing the counts of each plate does. It does not formalize the source's statement as a
-whole.
+all the effects; `c` is the expected count of the gene in the group. `IsPlateEffectModel` keeps the
+conditional first and second moments used by the proved results below. `IsJointPlateEffectModel`
+records the source's full multi-gene, multi-group count model, including natural-valued counts,
+local conditional count laws and joint conditional independence given every effect.
 
 ## Model
 
-`IsPlateEffectModel m μ plate δ θ Y c v` states the model for one gene and one group. The
+`IsPlateEffectModel m μ plate δ θ Y c v` states the moment model for one gene and one group. The
 conditioning σ-algebra `m` carries the full effects (every `δ k` and every `θ j` is
 `m`-measurable): the conditional statements are given all the effects at once, not only the own
-plate's. The structure does not assume the source's conditional independence: it assumes, for
-distinct cells, only the factorization `E (Y_j Y_j' | m) = E (Y_j | m) E (Y_j' | m)`. Independence
-of plate sums is a statement about laws, not moments, and is not derived from the structure: the
-generic lemmas `iIndepFun_plateSum` and `indepFun_count_of_iIndepFun_block` take independence of
-the plate blocks of values as an extra hypothesis.
+plate's. The structure assumes, for distinct cells, the factorization
+`E (Y_j Y_j' | m) = E (Y_j | m) E (Y_j' | m)`.
+
+`IsJointPlateEffectModel` packages these moment models across genes and groups with the source's
+natural-valued counts, joint independence of all plate effects and cell biases, joint conditional
+independence of all counts given all effects, and the condition that each count's conditional law
+depends only on its own plate effect and cell bias. `IsCalibratedLibrarySize` relates an observed
+cell-size family to the model's cell biases up to one common positive calibration. The missing
+consequences of these definitions are stated in `WantedExt.Biology.PlateEffectSummationWanted`.
 
 ## Main results
 
+* Model helpers: `IsJointPlateEffectModel` adds the source's natural count law,
+  local conditional law and joint conditional independence to the proved moment models;
+  `IndependentCellInformationOverstatement` names the mean-variance and
+  residual-degrees-of-freedom inequalities in the source's information claim;
+  `IsCalibratedLibrarySize` relates observed size factors to the model's cell biases.
 * Within-plate correlation: `covariance_count_samePlate` (`cov (Y_j, Y_j') = c² v` for distinct
   cells of one plate), `covariance_count_samePlate_pos_iff` (for `v > 0` it is positive exactly
   when `c ≠ 0`), `covariance_count_otherPlate` (cells of different plates are uncorrelated),
@@ -96,22 +106,23 @@ qualitatively.
 
 ## Implementation notes
 
-* Only first and second moments of the counts are used; no conditional law is assumed, and the
-  negative binomial clause uses only its mean–variance relation.
+* `IsPlateEffectModel` uses only first and second moments. `IsJointPlateEffectModel` separately
+  records natural-valued counts, their joint conditional independence given all effects and the
+  locality of each count's conditional law. It does not choose a parametric distribution.
 * Positivity of the effects is used where the results need it: for the division by the latent
   bias sum and for the conditional coefficient of variation. A positive within-plate covariance
   needs `c ≠ 0` besides `v > 0`.
-* Conditional independence and independence across plates are not derived: the structure assumes a
-  factorization of conditional moments, and block independence is a hypothesis of the generic
-  lemmas that use it.
+* Cross-plate independence is not derived here: the existing generic lemmas take block independence
+  as a hypothesis, while the corresponding consequence of `IsJointPlateEffectModel` remains a
+  wanted theorem.
 * Reuse: `Domains.Biology.Omics.Pseudobulk` (`IsRandomIntercept`, `variance_cellMean`,
   `naiveVar_lt_trueVar`, `covariance_pseudobulk`), and from Mathlib the conditional expectation
   and conditional variance API (`integral_condVar_add_variance_condExp`,
   `condExp_mul_of_stronglyMeasurable_right`, `condExp_finsetSum`), `covariance_fun_sum_fun_sum'`
   and independence of products and sums of independent families.
-* Not covered: joint conditional independence and a conditional law of the counts, independence
-  across plates as a consequence of the model, the simulations and error rates of the paper, and the
-  variant of the expansion with one bias shared by two cells.
+* Not covered by proved theorems: cross-plate independence as a consequence of the joint model,
+  the source's inferential information claim, calibrated observed-library normalization, the
+  simulations and error rates, and the expansion's variant with one bias shared by two cells.
 -/
 
 @[expose] public section
@@ -155,6 +166,78 @@ structure IsPlateEffectModel {Ω ι κ : Type*} (m : MeasurableSpace Ω) {mΩ : 
   memLp_count : ∀ j, MemLp (Y j) 2 μ
   condExp_count : ∀ j, μ[Y j | m] =ᵐ[μ] fun ω ↦ δ (plate j) ω * θ j ω * c
   condExp_mul_count : ∀ j j', j ≠ j' → μ[Y j * Y j' | m] =ᵐ[μ] μ[Y j | m] * μ[Y j' | m]
+
+/-- **The joint plate-effect count model.** Across genes `i : I`, groups `g : G`, plates `k : K`
+and cells `j : J g`, this packages `IsPlateEffectModel` with the clauses of Lun and Marioni's full
+model that the moment structure omits: counts are almost surely natural-valued; the conditioning
+σ-algebra is generated by all plate effects and cell biases; all plate-effect vectors and all cell
+biases are mutually independent; all counts are jointly conditionally independent given those
+effects; and the conditional law of each count depends only on its own plate effect and cell bias.
+No parametric conditional count distribution is imposed.
+
+Source: [A. T. L. Lun and J. C. Marioni, *Overcoming confounding plate effects in differential
+expression analyses of single-cell RNA-seq data* (§2.1)][lun2017overcoming]. -/
+structure IsJointPlateEffectModel
+    {Ω I G K : Type*} {mΩ : MeasurableSpace Ω} [StandardBorelSpace Ω]
+    (P : Measure Ω) [IsProbabilityMeasure P] (m : MeasurableSpace Ω) (hm : m ≤ mΩ)
+    (J : G → Type*) (plate : ∀ g, J g → K)
+    (δ : I → G → K → Ω → ℝ) (θ : ∀ g, J g → Ω → ℝ)
+    (Y : I → ∀ g, J g → Ω → ℝ) (c : I → G → ℝ) (v : ℝ) : Prop where
+  /-- Counts are nonnegative integers almost surely. -/
+  count_nat : ∀ i g j, ∀ᵐ ω ∂P, ∃ n : ℕ, Y i g j ω = n
+  /-- Every gene and group obeys the proved first- and second-moment model. -/
+  moment_model : ∀ i g, IsPlateEffectModel m P (plate g) (δ i g) (θ g) (Y i g) (c i g) v
+  /-- The conditioning σ-algebra carries exactly all plate effects and cell biases. -/
+  conditioning : m = MeasurableSpace.comap
+    (fun ω => ((fun i g k => δ i g k ω), fun g j => θ g j ω)) inferInstance
+  /-- Plate-effect vectors of distinct group/plate pairs are mutually independent. -/
+  plateEffect_indep : iIndepFun (fun p : G × K => fun ω i => δ i p.1 p.2 ω) P
+  /-- Cell biases are mutually independent across all groups and cells. -/
+  cellBias_indep : iIndepFun (fun p : (Σ g, J g) => θ p.1 p.2) P
+  /-- The full plate-effect array is independent of the full cell-bias array. -/
+  plateEffect_cellBias_indep :
+    IndepFun (fun ω i g k => δ i g k ω) (fun ω g j => θ g j ω) P
+  /-- All counts are jointly conditionally independent given all effects. -/
+  count_condIndep :
+    iCondIndepFun m hm (fun p : I × (Σ g, J g) => Y p.1 p.2.1 p.2.2) P
+  /-- Each count's regular conditional distribution given all effects is a kernel of only that
+  count's own plate effect and cell bias. -/
+  count_condLaw : ∀ i g j, ∃ κ : Kernel (ℝ × ℝ) ℝ, ∀ᵐ ω ∂P,
+    condDistrib (Y i g j)
+      (fun ω => ((fun i g k => δ i g k ω), fun g j => θ g j ω)) P
+      ((fun i g k => δ i g k ω), fun g j => θ g j ω) =
+      κ (δ i g (plate g j) ω, θ g j ω)
+
+/-- **Information overstated by treating cells as independent.** The independent-cell calculation
+uses `naiveMeanVariance` instead of the larger `trueMeanVariance` for a group mean, and assigns more
+residual degrees of freedom than the plate-level calculation to both variance and negative-binomial
+dispersion estimation.
+
+Source: [A. T. L. Lun and J. C. Marioni, *Overcoming confounding plate effects in differential
+expression analyses of single-cell RNA-seq data* (§2.3)][lun2017overcoming]. The three inequalities
+are a formalization of the source's qualitative information claim and residual-d.f. explanation. -/
+structure IndependentCellInformationOverstatement
+    (naiveMeanVariance trueMeanVariance : ℝ)
+    (plateResidualDf cellResidualDf : ℕ) : Prop where
+  /-- The independent-cell variance of the group mean is too small. -/
+  groupMean : naiveMeanVariance < trueMeanVariance
+  /-- Variance estimation is credited with too many residual degrees of freedom. -/
+  variance : plateResidualDf < cellResidualDf
+  /-- Negative-binomial dispersion estimation is credited with too many residual degrees of
+  freedom. -/
+  nbDispersion : plateResidualDf < cellResidualDf
+
+/-- An observed cell-library-size family is calibrated to the latent cell biases when it is, almost
+surely, one common positive multiple of them across every group and cell. The common factor allows
+arbitrary measurement units and cancels from between-group fold changes.
+
+Source: Derived here to state precisely the observed-library normalization mentioned by
+[Lun and Marioni, *Overcoming confounding plate effects in differential expression analyses of
+single-cell RNA-seq data* (§§2.1, 3.2)][lun2017overcoming]. The source does not specify a stochastic
+model for estimated library sizes. -/
+def IsCalibratedLibrarySize {Ω G : Type*} {J : G → Type*} {mΩ : MeasurableSpace Ω}
+    (P : Measure Ω) (θ observed : ∀ g, J g → Ω → ℝ) : Prop :=
+  ∃ a : ℝ, 0 < a ∧ ∀ g j, observed g j =ᵐ[P] fun ω => a * θ g j ω
 
 variable {Ω ι κ : Type*} {m mΩ : MeasurableSpace Ω} {μ : Measure Ω}
 
