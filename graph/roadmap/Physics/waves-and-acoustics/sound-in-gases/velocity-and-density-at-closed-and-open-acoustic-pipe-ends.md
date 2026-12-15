@@ -1,6 +1,6 @@
 # Velocity and density at closed and open acoustic pipe ends
 
-Consider small, source-free, one-dimensional acoustic disturbances of a gas at rest in a pipe. Write $v$ for the axial velocity, $r$ for the excess density above the constant $\rho_0>0$, and $p_1=c^2r$ for the excess pressure, with $c^2=p'(\rho_0)>0$ in the chosen pressure law. Assume the fields and their first derivatives extend continuously to the fixed left end $x=0$ and satisfy
+Consider small, source-free, one-dimensional acoustic disturbances of a gas at rest on the pipe side $x>0$ of an endpoint, for times in an open interval $I$. Write $v$ for the axial velocity, $r$ for the excess density above the constant $\rho_0>0$, and $p_1=c^2r$ for the excess pressure, with $c^2=p'(\rho_0)>0$ in the chosen pressure law. Assume the fields and their first derivatives extend continuously to the fixed left end $x=0$ and satisfy
 
 $$\rho_0 v_t+c^2 r_x=0,\qquad r_t+\rho_0 v_x=0.$$
 
@@ -16,11 +16,11 @@ The second condition in each pair follows from the first-order equations; these 
 
 ## Depends on
 
-- [Speed of sound in an ideal gas](speed-of-sound-in-an-ideal-gas.md): the linked ideal-gas case distinguishes equilibrium and perturbed fields and gives $p_1=c^2 r$. The endpoint argument only requires the stated positive derivative of the pressure law, not the ideal-gas adiabatic expression for $c$.
+None.
 
 ## Proof depends on
 
-- [Linearized acoustic wave equation, Helmholtz equation and characteristic impedance](../acoustic-helmholtz-and-radiation/linearized-acoustic-helmholtz-equation.md): take zero mass and force sources and dependence on the axial coordinate only. At the closed end the identically zero velocity trace has $v_t=0$, so momentum balance gives $r_x=0$. At the open end $p_1=0$ gives $r=0$ and hence $r_t=0$; mass balance gives $v_x=0$. The order of these implications matters.
+None.
 
 ## Sources
 
