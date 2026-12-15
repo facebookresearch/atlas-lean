@@ -1,6 +1,6 @@
 # Models of computation and computability
 
-Turing machines, register and counter machines, cellular automata and other models of computation, computability theory, degrees of unsolvability and hierarchies, and computable analysis; undecidable problems and Kolmogorov complexity remain in their current fields for follow-up PRs.
+Turing machines, register and counter machines, cellular automata and other models of computation, computability theory, degrees of unsolvability and hierarchies, and computable analysis.
 
 - [Turing machines](turing-machines/README.md)
 - [RAM, register and alternative models](ram-and-alternative-models/README.md)
