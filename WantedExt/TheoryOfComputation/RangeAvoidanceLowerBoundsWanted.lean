@@ -139,7 +139,9 @@ noncomputable def avoidRel (Valid : (n : ℕ) → MultiCircuit n → Prop) : Sea
 outputs and depth at most `d`, and every output is computed by a circuit of depth at most `d`
 with no mod gates and at most `N ^ k + k` gates, the last of which gives the output.
 
-And and or gates have unbounded fan-in. Every gate, a negation included, adds one to the depth.
+And and or gates have unbounded fan-in. Input and constant gates have depth `0`, and every other
+gate, a negation included, has depth one more than the largest depth of the gates it reads (`1`
+when it reads none).
 
 Source: [H. Ren, R. Santhanam and Z. Wang, *On the Range Avoidance Problem for Circuits*
 (Theorem 5.2 and Corollary 5.4)][ren2022range]. -/
