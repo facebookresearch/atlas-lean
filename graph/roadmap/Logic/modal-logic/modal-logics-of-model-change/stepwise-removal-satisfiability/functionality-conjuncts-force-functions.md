@@ -8,10 +8,6 @@ $$
 
 are true at some point of $\mathcal M$, where $\mathsf U$ is the [universal modality](universal-modality.md). Then every point $x \in W$ has exactly one $R_u$-successor $R_u[x]$ and exactly one $R_r$-successor $R_r[x]$, and $R_u[x] \neq R_r[x]$.
 
-## Remarks
-
-The source states, in the proof of its Theorem 5.3: "The formula (*Func*) ensures that the relations $R_u$ and $R_r$ are functions, and that for every point $x$, that $R_u[x]\neq R_r[x]$ (the $R_u$ and $R_r$-images of $x$ are different)." (Section 5.2, p. 23). The page reads "functions" as functions defined at every point of $W$.
-
 ## Depends on
 
 - [Modal logic of stepwise removal](../modal-logic-of-stepwise-removal.md)

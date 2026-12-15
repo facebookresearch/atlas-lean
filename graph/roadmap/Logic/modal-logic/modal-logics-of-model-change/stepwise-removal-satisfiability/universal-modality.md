@@ -10,7 +10,7 @@ where $[-\alpha]\beta = \neg\langle -\alpha\rangle\neg\beta$ is the [dual of rem
 
 ## Remarks
 
-The source introduces it among the notions the language defines: "let $\mathsf{U}$ be the universal modality (i.e., $\mathsf{U}\varphi = \varphi\wedge [-\neg\varphi]\bot$)" (Section 2, p. 4), for the language of its Definition 2.1, of which it says "Dual modal operators $\Box, [-\varphi]$ are defined as usual." (p. 4). The page adds the definition for every set of relation indices: the source gives it for the single diamond of Definition 2.1 and uses it with two diamonds in the proof of Theorem 5.3 (p. 23). The page also adds the reading of $\wedge$, which the source does not define from its primitive connectives $\neg$ and $\vee$.
+The source's claims beyond the statement above. The source introduces $\mathsf U$, under the name universal modality, among the notions that the language of its Definition 2.1 can define, and leaves the dual operators $\Box$ and $[-\varphi]$ to their standard definitions (Section 2, p. 4). The page adds the definition for every set of relation indices: the source gives it for the single diamond of Definition 2.1 and uses it with two diamonds in the proof of Theorem 5.3 (p. 23). The page also adds the reading of $\wedge$, which the source does not define from its primitive connectives $\neg$ and $\vee$.
 
 ## Depends on
 
