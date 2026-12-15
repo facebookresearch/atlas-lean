@@ -766,6 +766,9 @@ def main(argv: list[str] | None = None) -> int:
         if not args.output or not token:
             parser.error("indexing needs --output and GITHUB_TOKEN")
         tasks = download(args.tasks or RELEASE + "tasks.json.gz")
+        if tasks is None:  # no job list published yet (or no such file): nothing to index against, and no error
+            print("no job list yet: nothing to index")
+            return 0
         previous = download(args.previous)
         progress = index(lambda query, variables: graphql(token, query, variables), tasks, previous,
                          download(RELEASE + "cut.json"), download(args.legacy or RELEASE + "legacy-claims.json"),

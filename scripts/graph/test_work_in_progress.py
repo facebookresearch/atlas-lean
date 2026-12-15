@@ -473,6 +473,25 @@ class Redirects(unittest.TestCase):
 
 
 class Command(unittest.TestCase):
+    def test_no_job_list_yet_waits_quietly_and_a_malformed_one_fails(self):
+        def answer(url, *args):
+            if url.startswith(work_in_progress.RELEASE):  # no asset published yet
+                raise work_in_progress.urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+            raise AssertionError(f"called {url}: GitHub's API is read only once there is a job list")
+        token = mock.patch.dict(work_in_progress.os.environ, {"GITHUB_TOKEN": "t"})
+        with tempfile.TemporaryDirectory() as temp, token, mock.patch.object(work_in_progress, "request", answer):
+            out = Path(temp) / "in-progress.json.gz"
+            printed = io.StringIO()
+            with contextlib.redirect_stdout(printed):
+                self.assertEqual(work_in_progress.main(["--output", str(out)]), 0)
+            self.assertEqual(printed.getvalue(), "no job list yet: nothing to index\n")
+            self.assertFalse(out.exists())
+            bad = Path(temp) / "tasks.json.gz"
+            bad.write_bytes(gzip.compress(b'{"schema": "atlas-work-tasks/v1"}'))
+            with mock.patch("sys.stderr"):
+                self.assertEqual(work_in_progress.main(["--output", str(out), "--tasks", str(bad)]), 1)
+            self.assertFalse(out.exists())
+
     def test_check_and_plan_from_files(self):
         progress = run(FakeGitHub([pr(1)]))
         with tempfile.TemporaryDirectory() as temp:
