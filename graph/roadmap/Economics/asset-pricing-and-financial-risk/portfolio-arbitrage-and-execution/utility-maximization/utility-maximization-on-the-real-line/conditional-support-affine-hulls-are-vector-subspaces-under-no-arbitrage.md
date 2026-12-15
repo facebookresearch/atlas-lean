@@ -17,7 +17,7 @@ None.
 ## Expansion
 
 - Define the smallest affine subspace of $\mathbb R^d$ containing the support of a [probability measure](../../../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\mathbb R^d$ (Rásonyi–Stettner, Section 3).
-- Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (Jacod and Shiryaev 1998, Theorem 3).
+- Prove that under (NA) the set $D_t(\omega)$ is a vector subspace of $\mathbb R^d$ almost surely (used without proof in Rásonyi–Stettner, proof of Proposition 3.2, citing Jacod and Shiryaev 1998, Theorem 3).
 
 ## Sources
 
